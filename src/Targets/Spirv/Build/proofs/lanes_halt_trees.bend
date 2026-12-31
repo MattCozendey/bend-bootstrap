@@ -470,9 +470,9 @@ type Stop is Data:
 # the machine has them, and the old space goes from o to z, as the checkpoint asks. The first nursery is before that of one lane
 def Stop.is(e: Stop, +y: Rt.Layout, +n: Lr.Nums, +two: Nat, +ck: Maybe<&2, Ss.Call>, +m: Words(), +v: Mm.Buffers) -> Data:
   match e:
-    case Stop{_, +start, +lim, +base, +o, +z, +gaps, +r, +p, _, _, +b, +x}:
+    case Stop{+shown, +start, +lim, +base, +o, +z, +gaps, +r, +p, _, _, +b, +x}:
       Gc.And(Gc.And(Ls.Words(Gc.Regs.words(r), n, v, 0, 8n), Ls.Words(P.Us(start, lim, base, o, z, gaps), n, v, 0, 16n)), Gc.And(Gc.And(Ls.Counts(v, 1, 16n, p), Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v)),
-        Gc.And(Gc.Le(base, Rt.Layout.start(y)), Gc.And(S.Link.is(v, two, G.At.last(), x), N.Halted.from(ck, y, b, x, o, z)))))
+        Gc.And(Gc.Le(base, Rt.Layout.start(y)), Gc.And(S.Link.is(v, two, G.At.last(), x), N.Halted.from(ck, y, b, x, shown, o, z)))))
 
 def Stop.goes(e: Stop, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +m: Words(), +c: Ss.Call, +ws: Words(), +a: Nat, +f: Nt.Fn) -> Type:
   match e:
