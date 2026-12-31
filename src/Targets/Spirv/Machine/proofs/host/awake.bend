@@ -280,7 +280,7 @@ def Then(stop: Bool, -c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, 
 
 # what a turn from the buffers u on gives
 def Takes(+c: Md.Cfg, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32) -> Type:
-  @+stop: Bool -> @+pc2: U32 -> @+fp2: U32 -> @+alt2: U32 -> @+sp2: U32 -> @+acc2: U32 -> @+m2: Mm.Buffers -> Pg.step_Turns(two, pc, fp, alt, sp, acc, u, stop, pc2, fp2, alt2, sp2, acc2, m2) -> Then(stop, Su.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs)
+  @+stop: Bool -> @+pc2: U32 -> @+fp2: U32 -> @+alt2: U32 -> @+sp2: U32 -> @+acc2: U32 -> @+m2: Mm.Buffers -> Pg.step_Turns(two, pc, fp, alt, sp, acc, u, stop, pc2, fp2, alt2, sp2, acc2, m2) -> Ac.Dry(two, pc, fp, alt, sp, acc, u, stop, pc2, fp2, alt2, sp2, acc2, m2) -> Then(stop, Su.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs)
 
 def Looked(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32) -> Type:
   Sigma<&2, &1, Mm.Buffers, u => Ac.More(m, u, most) & Ac.Seen(c, left, two, pc, fp, alt, sp, acc, m, u, b, Md.Rest{ts, gs, xs, qs}, most) & Takes(c, two, pc, fp, alt, sp, acc, u, gs, xs, qs, most)>
@@ -295,8 +295,8 @@ def then.if(stop: Bool, +c: Md.Cfg, +left: U32, +two: U32, +pc2: U32, +fp2: U32,
 def looks.in(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +p: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +h: L.Le(1n+U32.to_nat(left), 1n+p),
   k: Sigma<&2, &1, Mm.Buffers, u => Ac.More(m, u, most) & Ac.Seen(c, left, two, pc, fp, alt, sp, acc, m, u, 1n+p, Md.Rest{ts, gs, xs, qs}, most) & Ac.Takes(c, left, two, pc, fp, alt, sp, acc, u, p, Md.Rest{ts, gs, xs, qs}, most)>) -> Looked(c, left, two, pc, fp, alt, sp, acc, m, 1n+p, ts, gs, xs, qs, most):
   (+u2, (mo, (se, tk))) = k
-  (u2, (mo, (se, +stop => +pc2 => +fp2 => +alt2 => +sp2 => +acc2 => +m2 => t =>
-    then.if(stop, Su.Step(c, most), left, two, pc2, fp2, alt2, sp2, acc2, m2, p, ts, gs, xs, qs, h, tk(stop)(pc2)(fp2)(alt2)(sp2)(acc2)(m2)(t)))))
+  (u2, (mo, (se, +stop => +pc2 => +fp2 => +alt2 => +sp2 => +acc2 => +m2 => t => dr =>
+    then.if(stop, Su.Step(c, most), left, two, pc2, fp2, alt2, sp2, acc2, m2, p, ts, gs, xs, qs, h, tk(stop)(pc2)(fp2)(alt2)(sp2)(acc2)(m2)(t)(dr)))))
 
 def looks.of(b: Nat, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), k: {Su.Told(m) == True{} : Bool}) -> Looked(c, left, two, pc, fp, alt, sp, acc, m, b, ts, gs, xs, qs, most):
   match b u:
