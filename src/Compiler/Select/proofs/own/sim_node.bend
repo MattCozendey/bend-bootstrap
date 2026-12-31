@@ -85,7 +85,7 @@ def space.each(+own9: Ow.Own, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Li
     case Inr{Tuple{+ds, Tuple{_, Tuple{+ys, Tuple{_, p}}}}}:
       space.regs(own9, m, r, g, t, ws, Ow.cell.test(own9, y, fine, q, max, m, r, g, new, old, live, t, ws, ys, p, shape, room))
 
-def space(+own9: Ow.Own, x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: SsQ.Here.live(own9, x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: SsQ.Here.all(own9, h, zs, ws), +shape: Hp.Cell.shape(t, ws), +room: Ss.Here.room(h, Nv.Wds.length(ws))) -> Aj.Space(SsQ.Here.state(own9, h), t, ws):
+def space(+own9: Ow.Own, x: Ss.Fix, fine: SsQ.Fix.fine(own9, x), h: Ss.Here, live: SsQ.Here.live(own9, x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: SsQ.Here.all(own9, h, zs, ws), +shape: Hp.Cell.shape(t, ws), +room: Ss.Here.room(h, Nv.Wds.length(ws))) -> Aj.Space(SsQ.Here.state(own9, h), t, ws):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
       space.each(own9, y, layout, q, max, m, r, g, new, old, ShQ.live.out(own9, y, q, max, st, ps, m, r, g, new, old, live), t, ws, zs, shape, Sh.cell.most(y, r, Nv.Wds.length(ws), room), Ow.all.each(own9, zs, m, new, old, ws, holds))
@@ -134,11 +134,11 @@ def cell.gives(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +k: Ss.Here, +v: Nt.Wd, +
   (b, (i, (Equal.trans(Nt.Res, r, Nt.Res.ret{a, u}, Nt.Res.ret{b, SsQ.Here.state(own9, i)}, er, Equal.cong(Nt.Made, Nt.Res, q => Nt.Res.ret{Me9.made.wd(q), Me9.made.state(q)}, Nt.Made{a, u}, Nt.Made{b, SsQ.Here.state(own9, i)}, e)),
     (live, (after.more(own9, 2n, h, k, i, after, more), holds)))))
 
-def noded(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +t: Nt.State, +ds: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res, +room: Ss.Here.room(h, 2n), +holds: SsQ.Here.all(own9, h, Me9.Node.trees(z1, z2), [v, w]), a: SfQ.After(own9, x, h, t, ds), n: Aj.Noded(t, v, w, r)) -> Made(own9, x, h, v, w, z1, z2, r):
+def noded(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +t: Nt.State, +ds: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res, +room: Ss.Here.room(h, 2n), +holds: SsQ.Here.all(own9, h, Me9.Node.trees(z1, z2), [v, w]), a: SfQ.After(own9, x, h, t, ds), n: Aj.Noded(t, v, w, r)) -> Made(own9, x, h, v, w, z1, z2, r):
   (+k, (et, (+live, (+after, _)))) = a
   (+b, (+u, (c, er))) = n
   cell.gives(own9, x, h, k, v, w, z1, z2, r, b, u, after, (%et : {Nt.State.cell(_, Aj.Node(), [v, w]) == Nt.Made{b, u} : Nt.Made}; c), er,
-    ShQ.cell(own9, x, fine, k, live, Aj.Node(), [v, w], Me9.Node.trees(z1, z2), ShQ.keep.all(own9, 0n, h, k, after, Me9.Node.trees(z1, z2), [v, w], holds), ({==}, ({==}, {==})), ShQ.room.after(own9, 0n, h, k, after, 2n, room)))
+    ShQ.cell(own9, x, fine, k, live, Aj.Node(), [v, w], Me9.Node.trees(z1, z2), ShQ.keep.all(own9, 0n, h, k, after, Me9.Node.trees(z1, z2), [v, w], holds), Unit{}, ({==}, ({==}, {==})), ShQ.room.after(own9, 0n, h, k, after, 2n, room)))
 
 def arr.holds(+own9: Ow.Own, k: Ss.Here, +z: Gc.Tree, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +j: Nat, +u: Bool, +dir: Ah.Dir.of(Sf.Here.mem(k), ds), +h: A.Arr(ds, a, s, j, z)) -> SsQ.Here.holds(own9, k, z, Nt.Wd.arr{a, s, j, u}):
   match k:
@@ -154,7 +154,7 @@ def arr.gives(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +xs: List<&2
   (+k, (et, (live, (after, dir)))) = f
   (Nt.Wd.arr{a, 0n, j, True{}}, (k, ((%et : {r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, _} : Nt.Res}; er), (live, (after.two(own9, h, k, after), arr.holds(own9, k, z, xs, a, 0n, j, True{}, dir, arr))))))
 
-def joins(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res, +isf: A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x)), +most: Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())), +room: Ss.Here.room(h, 2n), +holds: SsQ.Here.all(own9, h, Me9.Node.trees(z1, z2), [v, w]),
+def joins(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.Tree, +r: Nt.Res, +isf: A.Flat.is(Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), ds, Ss.Fix.max(x)), +most: Gc.Le(Ss.Fix.max(x), U32.to_nat(Gc.Pages.most())), +room: Ss.Here.room(h, 2n), +holds: SsQ.Here.all(own9, h, Me9.Node.trees(z1, z2), [v, w]),
   n: An.Nodes(ds, Ss.Fix.max(x), SsQ.Here.state(own9, h), r, v, w, Me9.Node.tree(v, w, z1, z2))) -> Made(own9, x, h, v, w, z1, z2, r):
   match n:
     case Tuple{_, Inl{Tuple{+t, Tuple{mv, Tuple{to, noded0}}}}}:
@@ -167,25 +167,25 @@ def both(+own9: Ow.Own, h: Ss.Here, +v: Nt.Wd, +w: Nt.Wd, +z1: Gc.Tree, +z2: Gc.
     case Ss.Here{_, _, _, _, _}:
       (one, (two, Unit{}))
 
-def leaf.gives(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +d: Bool, +z: Gc.Tree, +r: Nt.Res, l: An.Leafs(SsQ.Here.state(own9, h), r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)})) -> SsQ.Gives(own9, x, Sl.Row.most(), h, z, r):
+def leaf.gives(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +d: Bool, +z: Gc.Tree, +r: Nt.Res, l: An.Leafs(SsQ.Here.state(own9, h), r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)})) -> SsQ.Gives(own9, x, Sl.Row.most(), h, z, r):
   (+t, (+v, (reads, (q, (sh, row))))) = l
   %Equal.sym(Gc.Tree, z, A.Row.tree(t, v), Equal.cong(Gc.Tree, Gc.Tree, y => Me9.Tree.one(y), Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, A.Leaf.tree(A.Row.tree(t, v)), q)) : SsQ.Gives(own9, x, Sl.Row.most(), h, _, r)
   SwQ.reads(own9, x, fine, h, live, room, t, v, sh, row, r, reads)
 
-def leaf.at(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Flats(own9, x, h, ds), +d: Bool, +z: Gc.Tree, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +e: {k == 0n : Nat}, +r: A.Arr(ds, a, s, k, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}), -G: @-r: Nt.Res -> Data, f1: @+r: Nt.Res -> An.Leafs(SsQ.Here.state(own9, h), r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}) -> G(r)) ->
+def leaf.at(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Flats(own9, x, h, ds), +d: Bool, +z: Gc.Tree, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +e: {k == 0n : Nat}, +r: A.Arr(ds, a, s, k, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}), -G: @-r: Nt.Res -> Data, f1: @+r: Nt.Res -> An.Leafs(SsQ.Here.state(own9, h), r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}) -> G(r)) ->
   G(SsQ.Helper.run(own9, x, Me9.Leaf.steps(x), Sl.Rt.leaf(), [Nt.Wd.arr{a, s, k, u}], h)):
   %Equal.sym(Nat, k, 0n, e) : G(SsQ.Helper.run(own9, x, Me9.Leaf.steps(x), Sl.Rt.leaf(), [Nt.Wd.arr{a, s, _, u}], h))
   f1(An.Leaf.run(Me9.Leaf.steps(x), Nt.Wd.arr{a, s, 0n, u}, SsQ.Here.state(own9, h), Ss.Fix.fs(x)),
     An.leaf.run(Nat.add(10n, Ss.Far(x)), a, s, u, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, ds, Ss.Fix.max(x), SsQ.Here.state(own9, h), Ss.Fix.fs(x), Sd.leaf.found(x), flats.most(own9, x, h, ds, f),
       (%Equal.sym(Nt.Wd, Nt.State.flat(SsQ.Here.state(own9, h)), Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), flat.eq(own9, h)) : A.Flat.is(_, ds, Ss.Fix.max(x)); flats.is(own9, x, h, ds, f)), SwQ.roomy(own9, x, fine, h, live, room), Me9.leaf.steps(x), (%e : A.Arr(ds, a, s, _, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}); r)))
 
-def leaf.in(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Flats(own9, x, h, ds), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, Sf.Here.mem(h), w), -G: @-r: Nt.Res -> Data, f1: @+r: Nt.Res -> An.Leafs(SsQ.Here.state(own9, h), r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}) -> G(r)) -> G(SsQ.Helper.run(own9, x, Me9.Leaf.steps(x), Sl.Rt.leaf(), [w], h)):
+def leaf.in(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Flats(own9, x, h, ds), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, Sf.Here.mem(h), w), -G: @-r: Nt.Res -> Data, f1: @+r: Nt.Res -> An.Leafs(SsQ.Here.state(own9, h), r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}) -> G(r)) -> G(SsQ.Helper.run(own9, x, Me9.Leaf.steps(x), Sl.Rt.leaf(), [w], h)):
   (+es, (+a, (+s, (+k, (+u, (e, (di, r))))))) = i
   +q = {(%Ah.dir.of.same(Sf.Here.mem(h), es, ds, di, Ah.dir.in(Sf.Here.mem(h), ds, Ss.Fix.max(x), flats.most(own9, x, h, ds, f), flats.is(own9, x, h, ds, f))) : A.Arr(_, a, s, k, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}); r) : A.Arr(ds, a, s, k, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)})}
   %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k, u}, e) : G(SsQ.Helper.run(own9, x, Me9.Leaf.steps(x), Sl.Rt.leaf(), [_], h))
   leaf.at(own9, x, fine, h, live, room, ds, f, d, z, a, s, k, u, Me9.leaf.zero(k, ds, a, s, d, z, q), q, G, f1)
 
-def leaf.with(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, Sf.Here.mem(h), w), f: Hp.Ex(List<&2, A.Blk>, ds => Flats(own9, x, h, ds)), -G: @-r: Nt.Res -> Data, f1: @+r: Nt.Res -> An.Leafs(SsQ.Here.state(own9, h), r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}) -> G(r)) -> G(SsQ.Helper.run(own9, x, Me9.Leaf.steps(x), Sl.Rt.leaf(), [w], h)):
+def leaf.with(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, Sf.Here.mem(h), w), f: Hp.Ex(List<&2, A.Blk>, ds => Flats(own9, x, h, ds)), -G: @-r: Nt.Res -> Data, f1: @+r: Nt.Res -> An.Leafs(SsQ.Here.state(own9, h), r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}) -> G(r)) -> G(SsQ.Helper.run(own9, x, Me9.Leaf.steps(x), Sl.Rt.leaf(), [w], h)):
   (+ds, g) = f
   leaf.in(own9, x, fine, h, live, room, ds, g, d, z, w, i, G, f1)
 
@@ -203,7 +203,7 @@ def taken(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +ws: Lis
   (+w, (+k, (e, (live, (after, holds))))) = g
   taken.later(own9, x, h, z, n, SsQ.Helper.run(own9, x, n, Sl.Rt.leaf(), ws, h), w, k, live, after, holds, Gt.later(n, Me9.Leaf.steps(x), Nt.Fn.rt{Sl.Rt.leaf()}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), w, SsQ.Here.state(own9, k), e))
 
-def leaf(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, Sf.Here.mem(h), w), +n: Nat) -> Taken(own9, x, h, z, n, SsQ.Helper.run(own9, x, n, Sl.Rt.leaf(), [w], h)):
+def leaf(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, Sf.Here.mem(h), w), +n: Nat) -> Taken(own9, x, h, z, n, SsQ.Helper.run(own9, x, n, Sl.Rt.leaf(), [w], h)):
   taken(own9, x, h, z, n, [w], leaf.with(own9, x, fine, h, live, room, d, z, w, i, flats(own9, x, h, live), r => SsQ.Gives(own9, x, Sl.Row.most(), h, z, r), +r => +l => leaf.gives(own9, x, fine, h, live, room, d, z, r, l)))
 
 def cell.mem(+own9: Ow.Own, h: Ss.Here, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +u: Nt.State, e: {Nt.State.cell(SsQ.Here.state(own9, h), t, ws) == Nt.Made{w, u} : Nt.Made}) -> {Me9.State.mem(u) == Nt.Mem.put(ws, Sf.Here.mem(h), Me9.Here.hp(h)) : List<&2, Nt.Wd>}:
@@ -251,5 +251,5 @@ def clear.of(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +ws: 
   (+w, (+k, (+e, (live, (after, holds))))) = g
   clear.later(own9, x, h, z, n, SsQ.Helper.run(own9, x, n, Sl.Rt.leaf(), ws, h), w, k, live, after, holds, (%e : Me9.Stays(h, _); stays), Gt.later(n, Me9.Leaf.steps(x), Nt.Fn.rt{Sl.Rt.leaf()}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), w, SsQ.Here.state(own9, k), e))
 
-def leaf.clear(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, Sf.Here.mem(h), w), +n: Nat) -> Gc.Alt(Ss.Ends.more(Me9.Leaf.steps(x), n, SsQ.Helper.run(own9, x, n, Sl.Rt.leaf(), [w], h)), Clear(own9, x, h, z, SsQ.Helper.run(own9, x, n, Sl.Rt.leaf(), [w], h))):
+def leaf.clear(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +d: Bool, +z: Gc.Tree, +w: Nt.Wd, i: Ah.Flat(Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, Sf.Here.mem(h), w), +n: Nat) -> Gc.Alt(Ss.Ends.more(Me9.Leaf.steps(x), n, SsQ.Helper.run(own9, x, n, Sl.Rt.leaf(), [w], h)), Clear(own9, x, h, z, SsQ.Helper.run(own9, x, n, Sl.Rt.leaf(), [w], h))):
   clear.of(own9, x, h, z, n, [w], leaf.with(own9, x, fine, h, live, room, d, z, w, i, flats(own9, x, h, live), r => Clear(own9, x, h, z, r), +r => +l => (leaf.gives(own9, x, fine, h, live, room, d, z, r, l), stays.leaf(own9, h, r, Gc.Tree.cell{Me9.Leaf(), d, Me9.One(z)}, l))))

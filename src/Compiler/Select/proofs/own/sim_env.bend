@@ -86,7 +86,7 @@ def exp.imm(+own9: Ow.Own, h: Ss.Here, +w: Nt.Wd, +ls: List<&2, Nt.Wd>) -> {Nt.S
 def Evals(+own9: Ow.Own, e: Nt.Exp, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here) -> Data:
   Hp.Ex(Nt.Wd, w => Gc.And({Nt.State.exp(SsQ.Here.state(own9, h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, SsQ.Here.holds(own9, h, z, w)))
 
-def load.eval(+own9: Ow.Own, e: Nt.Exp, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Load.holds(own9, e, i, z, ls, h)) ->
+def load.eval(+own9: Ow.Own, e: Nt.Exp, +i: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Load.holds(own9, e, i, z, ls, h)) ->
   Evals(own9, Nt.Exp.load{e, i}, z, ls, h):
   match e holds:
     case Nt.Exp.loc{+l} Tuple{+w, Tuple{+t, Tuple{+d, Tuple{+zs, Tuple{g, Tuple{no, Tuple{c, at}}}}}}}:
@@ -99,12 +99,12 @@ def load.eval(+own9: Ow.Own, e: Nt.Exp, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(
     case Nt.Exp.op{+o, +u, +v} _: Empty.absurd(Evals(own9, Nt.Exp.load{Nt.Exp.op{o, u, v}, i}, z, ls, h), holds)
     case Nt.Exp.if{+o, +u, +v, +a, +b} _: Empty.absurd(Evals(own9, Nt.Exp.load{Nt.Exp.if{o, u, v, a, b}, i}, z, ls, h), holds)
 
-def half.eval(+own9: Ow.Own, +e: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Half.holds(own9, e, z, ls, h)) -> Evals(own9, e, z, ls, h):
+def half.eval(+own9: Ow.Own, +e: Nt.Exp, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Half.holds(own9, e, z, ls, h)) -> Evals(own9, e, z, ls, h):
   (+l, (+first, (+w, (+d, (+zs, (e1, (g, (c, at)))))))) = holds
   %Equal.sym(Nt.Exp, e, Sl.Exp.half(l, first), e1) : Evals(own9, _, z, ls, h)
   SyQ.half(own9, x, fine, h, live, first, l, ls, w, d, zs, z, value, g, c, at)
 
-def exp.eval(+own9: Ow.Own, e: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Exp.holds(own9, e, z, ls, h)) -> Evals(own9, e, z, ls, h):
+def exp.eval(+own9: Ow.Own, e: Nt.Exp, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Exp.holds(own9, e, z, ls, h)) -> Evals(own9, e, z, ls, h):
   match e holds:
     case Nt.Exp.loc{+i} Tuple{+w, Tuple{g, c}}: (w, (exp.loc(own9, h, i, ls, w, g), c))
     case Nt.Exp.imm{+w} c: (w, (exp.imm(own9, h, w, ls), c))
