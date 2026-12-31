@@ -255,7 +255,6 @@ import ./Targets/Spirv/Build/proofs/lanes_halt_places.bend as LanesHaltPlaces
 import ./Targets/Spirv/Build/proofs/lanes_halt_trees.bend as LanesHaltTrees
 import ./Targets/Spirv/Build/proofs/lanes_halt_real.bend as LanesHaltReal
 import ./Targets/Spirv/Build/proofs/lanes_quits.bend as LanesQuits
-import ./Targets/Spirv/Build/proofs/lanes_turns.bend as LanesTurnsText
 import ./Targets/Spirv/Build/proofs/lanes_pushes.bend as LanesPushes
 import ./Targets/Spirv/Link/proofs/ruled_ins_step.bend as RuledSteps
 import ./Targets/Spirv/Link/proofs/ruled_ins_turns.bend as RuledTurns

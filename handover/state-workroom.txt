@@ -1,4 +1,11 @@
 Track workroom: the pair proof, how a helper asks for room
+MARKED TURNS (base: the link 6f51692f7)
+- Build/proofs/lanes_scans.bend, 2746 of 2746: the marked turns of Rt.scan on the slice of a lane (N.Bulk, N.Break.puts). FACT turn, goes, host; LAW piece (from any place of a scan the lane can go on in bulk to its end) and LAW inside (what no act changes).
+  The buffers of the end are NOT those of a plain run of the loop: that one writes its frame from the local 1 on and the frames above, the bulk writes six words of control.
+- Next: one bulk turn on the state of the link (H.SI of ins_hop.bend, any callers): the state with the words and the top of Ts.Kept. All parts but the cells, the register top and the local 0 are the same words. The sizes of the buffers: a run of any code
+  keeps them, which is not a lemma yet. Where the frame lies in the slice (Fit) comes from Fr.Fp. Then the same for Rt.slide (marked_slide.bend, slide_spec.bend).
+- src/main.bend does not import lanes_turns.bend here: with lanes_track.bend it needs the newer lanes_now.bend (N.Since, N.Enters) and lanes_walk_more.bend, which are on wip/lanescells, wip/lanesorder and wip/codec.
+
 THE ONE LINK (the base for turnsend, linkgo, rolemsg, rolecall, lanesslice, link3, codec)
 - It joins: workroom 314de316f, turnsend 05c04b921, patches 1-4 of linkgo's handover/gifts (5 is not in it), are_named out of Va.Program.is_valid (rolemsg), scan_word 11441443, border and turn_border 19cb4bc0c, lanes_bodies of rolemsg c2f3ea53d,
   and of link3: lanes_boots_act, lanes_areas, lanes_areas_real, lanes_ground, lanes_ground_start, young of lanes_boots_real.
