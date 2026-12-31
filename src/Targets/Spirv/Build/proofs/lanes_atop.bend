@@ -183,10 +183,6 @@ def Known(+vs: List<&2, U32>, +c: Nat, +k: Nat, +rl: U32) -> Le.Sets():
 def known(+vs: List<&2, U32>, +c: Nat, +k: Nat, +rl: U32, +r: Le.Room(vs), he: S.Vars.has(vs, G.Ent(), Gr.U(c)), hk: S.Vars.has(vs, G.Fc(), Gr.U(k)), hl: S.Vars.has(vs, G.Rel(), rl)) -> {Le.Puts(Known(vs, c, k, rl), vs) == vs : List<&2, U32>}:
   Le.selfs(Known(vs, c, k, rl), vs, (he, (hk, (T.held(vs, G.Me(), r, {==}), (T.held(vs, G.Mode(), r, {==}), (T.held(vs, G.Aged(), r, {==}), (T.held(vs, G.Ripe(), r, {==}), (T.held(vs, G.Spec(), r, {==}), (T.held(vs, G.Ready(), r, {==}), (hl, Unit{}))))))))))
 
-# the variables that Top may change
-def Vars() -> List<&2, U32>:
-  [G.Aged(), G.Fc(), G.Ripe(), G.Spec(), G.Ready(), G.Watch(), G.Phase()]
-
 def Spec(+vs: List<&2, U32>, +c: Nat, +k: Nat, +rl: U32, +v: Mm.Buffers) -> U32:
   Tp.Spec(Gr.U(c), Gr.U(k), T.D(vs, G.Me()), T.D(vs, G.Mode()), T.D(vs, G.Aged()), T.D(vs, G.Ripe()), T.D(vs, G.Spec()), T.D(vs, G.Ready()), rl, vs, v)
 
@@ -208,7 +204,7 @@ def cs(+vs: List<&2, U32>, +b: Nat, +c: Nat) -> {Cs(vs, b, c) == Td2.Cs(b, c, Ke
 
 # what the run of Top comes to: the variables us are set, and the last frame is there
 def Run(+vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +s: S.Space, +c: Nat, +k1: Nat, +ds: St.Stores()) -> Data:
-  Hp.Ex(Le.Sets(), us => Gc.And(J.Runs(G.Top(), vs, v, Le.Puts(us, vs), St.After(ds, v)), Gc.And(Le.Yes(Le.Sets.ok(us)), Gc.And(Le.Yes(Le.Sets.of(us, Vars())),
+  Hp.Ex(Le.Sets(), us => Gc.And(J.Runs(G.Top(), vs, v, Le.Puts(us, vs), St.After(ds, v)), Gc.And(Le.Yes(Le.Sets.ok(us)), Gc.And(Le.Yes(Le.Sets.of(us, J.Top.vars())),
     Gc.And(S.Vars.has(Le.Puts(us, vs), G.Fc(), Gr.U(k1)), J.Last(c, k1, Le.Puts(us, vs), St.After(ds, v), two, s))))))
 
 def long(+b: Nat, +q: Nat, h: Nl.Long(b, q)) -> Td2.Long(b, q):
@@ -344,11 +340,11 @@ def Tops(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>,
   +c = J.Count(own, es, xs)
   +ds = {Cs(vs, b, c) : St.Stores()}
   +s = {S.Space{start, lim, Nat.add(960n, b), old, r, y} : S.Space}
-  Hp.Ex(Le.Sets(), us => Gc.And(J.Runs(G.Top(), vs, v, Le.Puts(us, vs), St.After(ds, v)), Gc.And(Le.Yes(Le.Sets.ok(us)), Gc.And(Le.Yes(Le.Sets.of(us, Vars())),
+  Hp.Ex(Le.Sets(), us => Gc.And(J.Runs(G.Top(), vs, v, Le.Puts(us, vs), St.After(ds, v)), Gc.And(Le.Yes(Le.Sets.ok(us)), Gc.And(Le.Yes(Le.Sets.of(us, J.Top.vars())),
     Gc.And(J.Tracks(own, es, xs, False{}, False{}, Le.Puts(us, vs), St.After(ds, v), n, ms, two, S.Cells{Mem(vs, m, b, c), shown, notes, ss}, s), Nw.Room.now(Mem(vs, m, b, c), s, c))))))
 
-def stays(+us: Le.Sets(), +vs: List<&2, U32>, +i: U32, +x: U32, +room: Le.Room(vs), +ok: Le.Yes(Le.Sets.ok(us)), +of: Le.Yes(Le.Sets.of(us, Vars())), +no: {Bt.Numbers.has(Vars(), i) == False{} : Bool}, h: S.Vars.has(vs, i, x)) -> S.Vars.has(Le.Puts(us, vs), i, x):
-  Le.knows(us, vs, i, x, room, ok, Equal.trans(Maybe<&2, U32>, Le.Look(us, vs, i), Me.At(U32, vs, i, 0), Some{x}, Le.look.but(us, Vars(), vs, i, of, no), h))
+def stays(+us: Le.Sets(), +vs: List<&2, U32>, +i: U32, +x: U32, +room: Le.Room(vs), +ok: Le.Yes(Le.Sets.ok(us)), +of: Le.Yes(Le.Sets.of(us, J.Top.vars())), +no: {Bt.Numbers.has(J.Top.vars(), i) == False{} : Bool}, h: S.Vars.has(vs, i, x)) -> S.Vars.has(Le.Puts(us, vs), i, x):
+  Le.knows(us, vs, i, x, room, ok, Equal.trans(Maybe<&2, U32>, Le.Look(us, vs, i), Me.At(U32, vs, i, 0), Some{x}, Le.look.but(us, J.Top.vars(), vs, i, of, no), h))
 
 def tops.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +lane: Nat, +q: Nat, +c0: Nat, +x0: Nat, +room: Le.Room(vs), +hc: Gc.Le(1n+J.Count(own, es, xs), 25n), +fine: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +of: A.Of(ss, lane, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +hb: Gc.Le(64n, b),
   +hr: S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +ho: S.Vars.has(vs, G.On(), 1), +he: S.Vars.has(vs, G.Ent(), Gr.U(J.Count(own, es, xs))), +hj: S.Vars.has(vs, G.Join(), 0),
