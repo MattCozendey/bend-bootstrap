@@ -372,3 +372,14 @@ def tops.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Note
           (%Equal.sym(St.Stores(), Cs(vs, b, c), Td2.Cs(b, c, x), cs(vs, b, c)) : Lw.Words(Mem(vs, m, b, c), n, ms, St.After(_, v), 1, 0n);
             Td2.words(m, b, c, x, c0, x0, n, ms, v, q, fq, pg, long(b, q, le), Nl.few(c, Wa.before(c, 25n, hc)), Td2.small(x, Td2.keep.few(Td2.Alone(T.D(vs, G.Me()), T.D(vs, G.Mode())))), e0, f0, hwo)))))))),
     now(Mem(vs, m, b, c), start, lim, b, old, r, y, c, (Wa.fst({Nt.Mem.get(Mem(vs, m, b, c), b) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(Mem(vs, m, b, c), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, fd), (x, (Wa.snd({Nt.Mem.get(Mem(vs, m, b, c), b) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(Mem(vs, m, b, c), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, fd), Td2.keep.few(Td2.Alone(T.D(vs, G.Me()), T.D(vs, G.Mode()))))))))))))
+
+# the places of the two writes
+def slots(+v: Mm.Buffers, +vs: List<&2, U32>, +b: Nat, +c: Nat, +q: Nat, +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q)) -> St.There(Cs(vs, b, c), v):
+  (Td2.slot(v, Td2.Late(b), q, fq, pg, long(b, q, le)), (Td2.slot(v, b, q, fq, pg, Nl.long.low(b, q, le)), Unit{}))
+
+def writes(+v: Mm.Buffers, +vs: List<&2, U32>, +b: Nat, +c: Nat, +t: St.There(Cs(vs, b, c), v)) -> J.Writes(v, St.After(Cs(vs, b, c), v), Nil{}, [U32.sub(Ls.At(Nl.Spot(b, 0n)), 2), Ls.At(Nl.Spot(b, 958n))]):
+  (Cs(vs, b, c), ({==}, (t, (Inr{({==}, Inr{Inl{Equal.cong(Nat, U32, z => Ls.At(z), Td2.Late(b), Nl.Spot(b, 958n), Equal.sym(Nat, Nl.Spot(b, 958n), Td2.Late(b), spot.late(b)))}})}, (Inr{({==}, Inl{Nl.count.root(b)})}, Unit{})))))
+
+def wrote(+m: H.Mem(), +vs: List<&2, U32>, +b: Nat, +c: Nat, +ls: H.Spots()) -> S.Wrote(m, Mem(vs, m, b, c), Con{Gc.Spot{Nat.sub(Nl.Spot(b, 0n), 1n), 960n}, ls}):
+  %Equal.sym(Nat, Nat.sub(Nl.Spot(b, 0n), 1n), b, spot.count(b)) : S.Wrote(m, Mem(vs, m, b, c), Con{Gc.Spot{_, 960n}, ls})
+  (Td2.Puts(b, c, Keep(vs)), ({==}, (Inl{(K.le.refl(b), Li.le([b], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{960n}, Li.E.v{0n}}, Unit{}, {==}))}, (Inl{(K.le.right(959n, b), K.le.refl(960n+b))}, Unit{}))))
