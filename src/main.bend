@@ -254,17 +254,13 @@ import ./Targets/shared/roles/proofs/closed.bend as RolesClosed
 import ./Targets/shared/roles/proofs/end_main.bend as RolesEndMain
 import ./Targets/shared/roles/proofs/done_law.bend as RolesDoneLaw
 import ./Targets/shared/roles/proofs/enter_main.bend as RolesEnterMain
-import ./Targets/shared/roles/proofs/act_first.bend as RolesActFirst
 import ./Targets/shared/roles/proofs/run_pages.bend as RolesRunPages
 import ./Targets/shared/roles/proofs/turn_open.bend as RolesTurnOpen
 import ./Targets/shared/roles/proofs/end_role.bend as RolesEndRole
-import ./Targets/shared/roles/proofs/main_turn.bend as MainTurnProof
-import ./Targets/shared/roles/proofs/main_end.bend as MainEndProof
 import ./Targets/shared/roles/proofs/names_law.bend as NamesLawProof
 import ./Targets/shared/roles/proofs/main_act.bend as RolesMainAct
 import ./Targets/shared/roles/proofs/main_answer.bend as RolesMainAnswer
 import ./Targets/shared/roles/proofs/main_joined.bend as RolesMainJoined
-import ./Targets/shared/roles/proofs/main_pays.bend as RolesMainPays
 import ./Targets/shared/roles/proofs/work_start.bend as RolesWorkStart
 import ./Targets/shared/roles/proofs/work_on.bend as RolesWorkOn
 import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
@@ -273,7 +269,6 @@ import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/main_go.bend as RolesMainGo
 import ./Targets/shared/roles/proofs/main_room.bend as MainRoomP
 import ./Targets/shared/roles/proofs/main_anew.bend as MainAnewP
-import ./Targets/shared/roles/proofs/main_step.bend as MainStepP
 import ./Targets/Wasm/proofs/role_module.bend as RoleWasmProof
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
