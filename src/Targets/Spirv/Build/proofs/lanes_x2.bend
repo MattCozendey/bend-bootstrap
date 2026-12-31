@@ -1,7 +1,7 @@
 # X2: all dispatches of a run
 # ===========================
 #
-# UNFINISHED: Done.steps, Dispatch.most, Linked are stand-ins for texts of other tracks, each with its owner. The invariant of lanes_loop.bend for the module with lanes, and a step of it from named premises. A place of the run is one of three:
+# The invariant of lanes_loop.bend for the module with lanes, and a step of it from named premises. A place of the run is one of three:
 #   first   the module that every program starts with (Wait.shader), with one lane, as long as the driver says that the other one is not ready. Its state: lanesorder, lanesslice
 #   boots   one lane between the last call of a turn and the first call of the next one, or at the start: lanes_boots.bend of lanesorder. The word says how far it is with the host
 #   works   all lanes at work for a turn: N.State of lanes_now.bend, with what the first lane asks the host for
@@ -54,6 +54,9 @@ import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/proofs/host/model.bend as Md
 import ./lanes_four.bend as R
 import ./lanes_loop.bend as Lo
+import ./lanes_host_starts.bend as Hs
+import ./lanes_linked_prog.bend as Lp
+import ./lanes_done_steps.bend as Dn
 import ./lanes_x2_reserve.bend as Rv
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
@@ -256,18 +259,10 @@ def Fixed.two(z: Fixed) -> Nat:
 def Fixed.driver(+z: Fixed) -> Br.Driver:
   Br.Driver{Run.free(Fixed.run(z)), Fixed.most(z)}
 
-# STAND-IN, lanesslice: the most steps that the model takes for a dispatch of the module of many lanes, whose code has `two` registers. It has to do for each number of turns and of lanes, as Module.law says
-def Dispatch.most(+two: Nat) -> Nat:
-  0n
-
-# STAND-IN, lanesslice and simspirv: the code is that of the bodies of q, and g has the places and the numbers of its functions, their marks, and how many registers there are
-def Linked(g: N.Prog, code: List<&2, U32>, q: Fs.Prog) -> Data:
-  Unit
-
 # m is what Build/group.bend makes of the program q: Wait.shader and Group.shader, as the model takes them, and the code
 def Built(+m: Made, +q: Fs.Prog) -> Data:
   Hp.Ex(Sv.Spirv.Part, a => Hp.Ex(Sv.Spirv.Part, b => Gc.And(Gc.And({Sv.Spirv.part(G.Wait.words()) == Some{a} : Maybe<&2, Sv.Spirv.Part>}, Gc.And({Sv.Spirv.part(G.Group.words()) == Some{b} : Maybe<&2, Sv.Spirv.Part>}, {Made.parts(m) == [a, b] : List<&2, Sv.Spirv.Part>})),
-    Gc.And({Made.b(m) == Dispatch.most(N.Prog.two(Made.g(m))) : Nat}, Gc.And({N.Prog.layout(Made.g(m)) == Tune.layout() : Rt.Layout}, Linked(Made.g(m), Made.code(m), q))))))
+    Gc.And(Hs.Enough(Made.b(m)), Gc.And({N.Prog.layout(Made.g(m)) == Tune.layout() : Rt.Layout}, Lp.Linked(Made.g(m), Made.code(m), q))))))
 
 # The book bytes p with the measure ns give a trace, and a driver with so many pages has the memory that the law asks for
 def Ample(+ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
@@ -474,9 +469,11 @@ def Work(+z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
 def Cap(+m: Size, +b: Nat) -> Nat:
   Rk.Cap(b, We.Top(Calls()))
 
-# STAND-IN, lanesorder: the number k of Br.Done.law, as a function
-def Done.steps(+m: Size, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
-  0n
+# the number k of Br.Done.law, as a function. It counts the pages of the driver, and not if it is free
+def Done.steps(m: Size, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
+  match m:
+    case Size{_, +x, +most, _}:
+      Dn.Done.steps(x, Br.Driver{False{}, most}, v, xs)
 
 # what the buffers have in the whole run: control has a slice for each lane that there can be, the code says how many registers there are, the memory and the arrays have whole pages, at most those of the driver, and the code is that of the start
 def Sized(+z: Fixed, +bs: Mm.Buffers) -> Data:

@@ -79,6 +79,31 @@ def epoch(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buf
       (w, (view.of(ws, w, cs, Ko.Start(l, two), Ko.Size(two), after(l, two, vs, bs, ws, cs, v, w, p)), Equal.trans(Mu(), S.Link(w, two, G.At.epoch()), S.Link(v, two, G.At.epoch()), Some{x}, Kn.link(two, v, w, alt, e, 47n, {==}, sl, wt),
         Equal.trans(Mu(), S.Link(v, two, G.At.epoch()), S.Link(v1, two, G.At.epoch()), Some{x}, view.link(two, v, v1, bs, Ko.Start(l, two), 47n, f, {==}, view.of(vs, v, bs, Ko.Start(l, two), Ko.Size(two), before(l, two, vs, bs, ws, cs, v, w, p)), vo), k))))
 
+# as well the word that says that it works
+def doing(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, +x: U32, t: Turn(l, two, vs, bs, ws, cs, v, w, alt, e), h: Nw.Lane.link(bs, two, l, 17, x)) -> Nw.Lane.link(cs, two, l, 17, x):
+  match t h:
+    case Tuple{+p, Tuple{+sl, +wt}} Tuple{+v1, Tuple{+vo, +k}}:
+      +f = {Ko.fits.of(l, two, vs, bs, ws, cs, v, w, p) : Fn.Fits(Ko.Size(two))}
+      (w, (view.of(ws, w, cs, Ko.Start(l, two), Ko.Size(two), after(l, two, vs, bs, ws, cs, v, w, p)), Equal.trans(Mu(), S.Link(w, two, 17), S.Link(v, two, 17), Some{x}, Kn.link(two, v, w, alt, e, 17n, {==}, sl, wt),
+        Equal.trans(Mu(), S.Link(v, two, 17), S.Link(v1, two, 17), Some{x}, view.link(two, v, v1, bs, Ko.Start(l, two), 17n, f, {==}, view.of(vs, v, bs, Ko.Start(l, two), Ko.Size(two), before(l, two, vs, bs, ws, cs, v, w, p)), vo), k))))
+
+def own.word(+two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, +k: Nat, +x: U32, +lt: Gc.Le(1n+k, 128n), t: Turn(0n, two, vs, bs, ws, cs, v, w, alt, e), h: S.Link.is(bs, two, Gr.U(k), x)) -> S.Link.is(cs, two, Gr.U(k), x):
+  match t:
+    case Tuple{+p, Tuple{+sl, +wt}}:
+      +q = {U32.add(Ko.Rel(two), Gr.U(k)) : U32}
+      Equal.trans(Mu(), S.Link(cs, two, Gr.U(k)), S.Link(bs, two, Gr.U(k)), Some{x}, (%Kn.first(q) : Ko.Reads(cs, bs, 0, _); Ko.own(0n, two, vs, bs, ws, cs, v, w, q, Ko.link.lt(two, k, Ko.fits.of(0n, two, vs, bs, ws, cs, v, w, p), lt), Kn.link(two, v, w, alt, e, k, lt, sl, wt), p)), h)
+
+# LEMMA: the lane has work behind the turn too
+def busy(l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, +t: Turn(l, two, vs, bs, ws, cs, v, w, alt, e), h: L.Either.lane(l, Gc.Alt(S.Link.is(bs, two, G.At.park(), 0), S.Link.is(bs, two, 17, 1)), Nw.Lane.link(bs, two, l, 17, 1))) ->
+  L.Either.lane(l, Gc.Alt(S.Link.is(cs, two, G.At.park(), 0), S.Link.is(cs, two, 17, 1)), Nw.Lane.link(cs, two, l, 17, 1)):
+  match l h:
+    case 0n Inl{a}:
+      Inl{own.word(two, vs, bs, ws, cs, v, w, alt, e, 119n, 0, {==}, t, a)}
+    case 0n Inr{a}:
+      Inr{own.word(two, vs, bs, ws, cs, v, w, alt, e, 17n, 1, {==}, t, a)}
+    case 1n+(+k) a:
+      doing(1n+k, two, vs, bs, ws, cs, v, w, alt, e, 1, t, a)
+
 # The phase of the last entry
 # ---------------------------
 
@@ -173,7 +198,7 @@ def status(+two: Nat, +vs: Vs(), +a: Mm.Buffers, +b: Mm.Buffers, +bs: Mm.Buffers
   Equal.trans(Mu(), Me.Read(b, 0, 0), Me.Read(bs, 0, U32.add(start, 0)), Some{0}, Sc.word.at(b, bs, start, Ko.Size(two), 0, f, lt, wb), Equal.trans(Mu(), Me.Read(bs, 0, U32.add(start, 0)), Me.Read(a, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(a, 0, 0), Me.Read(bs, 0, U32.add(start, 0)), Sc.word.at(a, bs, start, Ko.Size(two), 0, f, lt, wa)), h))
 
 def sound(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +lw: Tl.Long(Me.St{ws, cs}), p: Ko.Passed(l, two, vs, bs, ws, cs, v, w), +st: S.Control.is(w, 0, 0)) -> L.Sound(Gr.U(l), Me.St{ws, cs}):
-  V.said(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), Gr.U(l), ws, w, cs, Ko.Start(l, two), Ko.Size(two), 0, lw, {==}, after(l, two, vs, bs, ws, cs, v, w, p), R.bin(Sh.Bin.eq{}, Sh.Exp.at{0, G.K(0)}, G.K(6), ws, w, 0, 6, 0, st, {==}, {==}))
+  V.said(Sh.Exp.at{0, G.K(0)}, Gr.U(l), ws, w, cs, Ko.Start(l, two), Ko.Size(two), 0, lw, {==}, after(l, two, vs, bs, ws, cs, v, w, p), st)
 
 def alone(l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, t: Turn(l, two, vs, bs, ws, cs, v, w, alt, e), h: L.Alone(l, two, bs)) -> L.Alone(l, two, cs):
   match l t h:

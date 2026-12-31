@@ -23,6 +23,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/group.bend as Sl
 import ./lanes_state.bend as S
+import ./lanes_holds.bend as H
 import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
 import ./lanes_steps.bend as Ts
@@ -190,16 +191,16 @@ def saved(x: S.Cpu, +v: Bs(), +u: Bs(), f: Five(v, u), h: S.Cpu.saved(x, v)) -> 
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{a, Tuple{b, Tuple{c, Tuple{d, e}}}} Tuple{p, Tuple{q, Tuple{r, Tuple{s, t}}}}:
       (to(v, u, 6, pc, a, p), (to(v, u, 7, fp, b, q), (to(v, u, 8, alt, c, r), (to(v, u, 9, sp, d, s), to(v, u, 10, acc, e, t)))))
 
-def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +k: Nt.Wd, +x: S.Cpu, +t: Bs(), +v: Bs(), +u: Bs(), +ls: Ls(N.Prog.two(g), v, u), +f: Five(v, u), +se: Nc.Sees(N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, S.Cells.mem(cs), Se.Cells.shown(cs), k, x, t, v)) ->
-  Nc.At.start(g, l, own, e, es, xs, cs, s, S.Cells.mem(cs), Se.Cells.shown(cs), k, x, t, u):
+def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +t: Bs(), +v: Bs(), +u: Bs(), +ls: Ls(N.Prog.two(g), v, u), +f: Five(v, u), +se: Nc.Sees(N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, v)) ->
+  Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, u):
   match g h:
-    case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, sc}}, Tuple{call, Tuple{m, Tuple{nf, w}}}}:
-      ((sn, (saved(x, v, u, f, c), Sb.trans(two, t, v, u, sc, se))), (call, (m, (nf, words(own, e, k, es, xs, two, v, u, Se.Cells.seen(cs, S.Cells.mem(cs), Se.Cells.shown(cs)), s, ls, w)))))
+    case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, sc}}, Tuple{call, Tuple{me, Tuple{nf, w}}}}:
+      ((sn, (saved(x, v, u, f, c), Sb.trans(two, t, v, u, sc, se))), (call, (me, (nf, words(own, e, k, es, xs, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, ls, w)))))
 
 # LAW
 def on(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +v: Bs(), +u: Bs(), +ls: Ls(N.Prog.two(g), v, u), +f: Five(v, u), +se: Nc.Sees(N.Prog.two(g), v, u), h: Vi.On(g, ep, said, cs, l, own, e, es, v)) -> Vi.On(g, ep, said, cs, l, own, e, es, u):
   match h:
-    case (ek, ((ed, (pl, rd)), (+s, (sp, (+xs, (+k, (+x, (+t, a)))))))):
+    case (ek, ((ed, (pl, rd)), (+s, (sp, (+m, (st, (+xs, (+k, (+x, (+t, a)))))))))):
       +two = N.Prog.two(g)
       (link(G.At.epoch(), ep, two, v, u, ls, {==}, ek), ((link(17, S.Doing(l, own), two, v, u, ls, {==}, ed), (place(own, two, v, u, ls, pl), ready(two, v, u, own, es, said, ls, rd))),
-        (s, (sp, (xs, (k, (x, (t, start(g, l, own, e, es, xs, cs, s, k, x, t, v, u, ls, f, se, a)))))))))
+        (s, (sp, (m, (st, (xs, (k, (x, (t, start(g, l, own, e, es, xs, cs, s, m, k, x, t, v, u, ls, f, se, a)))))))))))

@@ -732,6 +732,12 @@ import ./Targets/Spirv/Build/proofs/lanes_enter_runs.bend as LanesEnterRuns
 import ./Targets/Spirv/Build/proofs/lanes_enter_fn.bend as LanesEnterFn
 import ./Targets/Spirv/Build/proofs/lanes_top_phase.bend as LanesTopPhase
 import ./Targets/Spirv/Build/proofs/lanes_left_given.bend as LanesLeftGiven
+import ./Targets/Spirv/Build/proofs/lanes_rest_join.bend as LanesRestJoinProof
+import ./Targets/Spirv/Build/proofs/lanes_solo_early.bend as LanesSoloEarly
+import ./Targets/Spirv/Build/proofs/lanes_solo_first.bend as LanesSoloFirst
+import ./Targets/Spirv/Build/proofs/lanes_solo_kept.bend as LanesSoloKept
+import ./Targets/Spirv/Build/proofs/lanes_solo_call_real.bend as LanesSoloCallReal
+import ./Targets/Spirv/Build/proofs/lanes_solo_early.bend as SpirvLanesSoloEarly
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)

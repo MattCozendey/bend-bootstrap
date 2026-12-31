@@ -178,11 +178,15 @@ def boot.at(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, len: L
   %Equal.sym(List<&2, Cd.Word32>, Re.Body.here(Nums(bs, forks, ms), Ly.Body.ws(Boot(Top(bs), forks))), Ly.Body.ws(Boot(Top(bs), forks)), boot.plain(forks, Pages(Top(bs)), Bg.Slices.pages(U32.from_nat(Top(bs))), Nums(bs, forks, ms))) : De.Code(De.Link.words(_, Nums(bs, forks, ms), Nil{}), m, 88)
   K.p2.fst(De.Code(De.Link.words(Ly.Body.ws(Boot(Top(bs), forks)), Nums(bs, forks, Nil{}), Nil{}), m, 88), Rest(bs, forks, m), rest.of(Boot(Top(bs), forks), Turn(), bs, Nums(bs, forks, Nil{}), m, placed(bs, forks, m, len, d, h)))
 
+# what the steps of its start say of the grants
+def Said(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +most: U32, +grows: Ln.Grants()) -> Ln.Res:
+  Lo.Run0(forks, Nums(bs, forks, ms), Top(bs), Bg.Slices.pages(U32.from_nat(Top(bs))), most, grows)
+
 # LAW: the program that the compiler for lanes links from the functions bs. It is out of memory in 91 steps, or it comes to its first turn as Started of ./lanes_boot.bend says.
 # ms: any marks of forks. That the number of pages of the slices is not past 32 bits is not said here: from frames of 1048572 locals on it is
 def Starts(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +max: Nat, +oks: List<&2, Bool>, +code: List<&2, U32>, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +ins: Md.Bytes(), +most: U32) -> Data:
   K.P2(K.P2(Rest(bs, forks, Sv.Spirv.first(code)), Re.Place.at(Nums(bs, forks, ms), Lk.Fn.turn(), TurnAt(bs, forks))),
-    Lo.Started(Nums(bs, forks, ms), Top(bs), Two(bs), TurnAt(bs, forks), max, oks, Bg.Slices.pages(U32.from_nat(Top(bs))), Md.Start(code, rounds, grows, ins), Sv.Spirv.first(code), ins, Nil{}, most))
+    Lo.Started(Said(bs, forks, ms, most, grows), Nums(bs, forks, ms), Top(bs), Two(bs), TurnAt(bs, forks), max, oks, Bg.Slices.pages(U32.from_nat(Top(bs))), Md.Start(code, rounds, grows, ins), Sv.Spirv.first(code), ins, Nil{}, most))
 
 def turn.place(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), h: Nu.PlacesAt(Con{Turn(), bs}, TurnAt(bs, forks), Nums(bs, forks, Nil{}))) -> Re.Place.at(Nums(bs, forks, ms), Lk.Fn.turn(), TurnAt(bs, forks)):
   (p, _) = h
