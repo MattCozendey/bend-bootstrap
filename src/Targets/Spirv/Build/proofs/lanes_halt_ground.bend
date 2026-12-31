@@ -187,6 +187,6 @@ def prog.fine(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +k: Nat, h: T.Program(y, fs,
   e
 
 # LEMMA: in the state of a stop at the call c, with the checkpoint of the call d, the collection ends as Finished says, and it leaves of the checkpoint what Left says
-def leaves(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +d: Ss.Call, +ws: Words(), +m: Words(), +v: Mm.Buffers, +links: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +f: Nt.Fn,
-  +size: Cc.Size(v, links), +prog: T.Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), 0n), h: N.Halted.memory(N.Prog{bs, n, y, top, two, ms}, q, c, Some{d}, ws, m, v)) -> Leaves.at(y, n, two, fs, oks, d, m, v, c, ws, f):
-  leaves.of(y, prog.fine(y, fs, Gc.Tree.count(Ss.Call.trees(c)), prog), n, two, fs, oks, d, m, v, c, ws, f, T.stopped(bs, n, y, top, two, ms, q, c, Some{d}, ws, m, v, links, fs, oks, 0n, f, size, prog, h))
+def leaves(+pl: Spots(), +bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +d: Ss.Call, +ws: Words(), +m: Words(), +v: Mm.Buffers, +links: Nat, +fs: List<&2, Nt.Fun>, +oks: List<&2, Bool>, +f: Nt.Fn,
+  +size: Cc.Size(v, links), +prog: T.Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), 0n), h: N.Halted.memory(N.Prog{bs, n, y, top, two, ms}, q, c, Some{d}, ws, m, v, pl)) -> Leaves.at(y, n, two, fs, oks, d, m, v, c, ws, f):
+  leaves.of(y, prog.fine(y, fs, Gc.Tree.count(Ss.Call.trees(c)), prog), n, two, fs, oks, d, m, v, c, ws, f, T.stopped(pl, bs, n, y, top, two, ms, q, c, Some{d}, ws, m, v, links, fs, oks, 0n, f, size, prog, h))
