@@ -1,6 +1,5 @@
 # compiler: the program that the interpreter runs (README 2.5)
-# =============================================================
-#
+# ======================================================#
 # main is our own compiler: it takes the bytes of a book, as the Lean writer
 # writes them, and gives the bytes of its WASM module. The laws of Targets/Wasm/spec.bend
 # and their proofs (Targets/Wasm/proof.bend) are in this file's book, so that a book that
@@ -100,15 +99,38 @@ import ./Targets/Pair/live.bend as PairLive
 import ./Targets/Pair/make.bend as PairMake
 import ./Targets/Pair/proofs/link/grows.bend as PairGrowsProof
 import ./Targets/Pair/proofs/link/grows_bodies.bend as PairBodiesProof
+import ./Targets/Pair/proofs/link/told.bend as PairToldProof
+import ./Targets/Pair/proofs/link/told_names.bend as PairToldNamesProof
 import ./Targets/Pair/proofs/link/says.bend as PairSaysProof
 import ./Targets/Pair/proofs/link/says_room.bend as PairRoomProof
-import ./Targets/Pair/proofs/link/below_row.bend as PairSlotsProof
+import ./Targets/Pair/proofs/link/below_row.bend as PairBelowProof
 import ./Targets/Pair/proofs/link/told_ends.bend as PairLastProof
 import ./Targets/Pair/proofs/link/told_block.bend as PairBlockProof
+import ./Targets/Pair/proofs/link/begins_out.bend as PairBeginsOutProof
+import ./Targets/Pair/proofs/link/entries.bend as PairEntriesProof
+import ./Targets/Pair/proofs/link/notes.bend as PairNotesProof
+import ./Targets/Pair/proofs/link/roots2.bend as PairRootsOutProof
+import ./Targets/Pair/proofs/link/starts.bend as PairStartsProof
+import ./Targets/Pair/proofs/live_fair.bend as PairLiveFairProof
+import ./Targets/Pair/proofs/link/pair_try.bend as PairStepProof
+import ./Targets/Pair/proofs/link/pair_quiet.bend as PairQuietProof
 import ./Targets/Pair/proofs/link/dues.bend as PairDuesProof
 import ./Targets/Pair/proofs/link/goes_act.bend as PairActProof
 import ./Targets/Pair/proofs/link/goes_due.bend as PairWakeRunsProof
 import ./Targets/Pair/proofs/link/goes_end.bend as PairGoesOnProof
+import ./Targets/Pair/proofs/link/goes_on.bend as PairWakeStartsProof
+import ./Targets/Pair/proofs/link/marks_told.bend as PairMarksProof
+import ./Targets/Pair/proofs/link/looks_call.bend as PairLooksToldProof
+import ./Targets/Pair/proofs/link/looks_step.bend as PairLooksProof
+import ./Targets/Pair/proofs/link/alone_link.bend as PairAloneProof
+import ./Targets/Pair/proofs/link/alone_died.bend as PairDiedAloneProof
+import ./Targets/Pair/proofs/link/falls_whole.bend as PairTurnsFallProof
+import ./Targets/Pair/proofs/link/goes_word.bend as PairWordProof
+import ./Targets/Pair/proofs/link/solo_waits.bend as PairSoloProof
+import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
+import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
+import ./Targets/Pair/proofs/link/solo_ready.bend as PairSoloReadyProof
+import ./Targets/Pair/proofs/top_goes.bend as PairTopGoesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
