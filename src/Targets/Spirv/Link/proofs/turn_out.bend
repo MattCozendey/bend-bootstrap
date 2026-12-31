@@ -76,7 +76,7 @@ def Asks(ctx: Ss.TurnContext, -t: Nt.Turn, -cfg0: Md.Cfg) -> Data:
       Sigma<&2, &2, Re.Bs(), q => Sigma<&2, &2, List<&2, Nt.Wd>, ws2 => Sigma<&2, &2, List<&2, Nt.Wd>, gs2 => Sigma<&2, &2, Nat, pg2 => Sigma<&2, &2, Mm.Buffers, m3 =>
         Sigma<&2, &2, List<&2, Maybe<&2, Nat>>, gs3 => Sigma<&2, &2, Nat, k1 => Sigma<&2, &2, Nat, k2 =>
           K.P2({t == Nt.Turn.ask{q, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}} : Nt.Turn},
-            K.P2(L.Le(Nat.add(k1, k2), Ss.TurnStepBound(fb)),
+            K.P2(K.P2(L.Le(Nat.add(k1, k2), Ss.TurnStepBound(fb)), L.Le(k2, 15n)),
               K.P2(Quiet(Md.Steps(k1, cfg0, most), rs, qs),
                 K.P2(Stand(c_src, ds, top, ps, ls, at_turn, Bool.not(bank), most, ws2, gs2, pg2, m3),
                   Starts(top, at_turn, Bool.not(bank), Md.Steps(k2, Md.Steps(k1, cfg0, most), most), m3, gs3, rs, Con{q, qs})))))>>>>>>>>
@@ -248,10 +248,10 @@ def turn.after.run.read3(rd: Maybe<&2, Re.Bs()>, +fb: Nat,
         15n, n, top, two, at_turn, bank, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}, q_out, cfg2, m2, 4294967295, Sp.Streams{gs_2, rs, qs}, most,
         Tu.turn.after.run.ask(Re.Nums{ps, ls}, top, two, at_turn, ws2, gs2, pg2, U32.to_nat(most), Nil{}, w_len, w_adr, bank, q_out,
           cfg2, m2, pc9, kc9, 4294967295, gs_2, rs, qs, most, htop5, hgs2, hpg2, hpl_turn, erd0, r5_2, hinv2, hbl9, hat2k),
-        +k_a => +m3 => hk_a => +s3_a => +sm_a => +r5_3 => +hinv3 => hat3 =>
+        +k_a => +m3 => +hk_a => +s3_a => +sm_a => +r5_3 => +hinv3 => hat3 =>
           (oks_pre, Inr{Inr{Inr{(q_out, (ws2, (gs2, (pg2, (m3, (gs_2, (k_pre, (k_a, (
             (%K.app.nil(Bool, oks_pre) : {Nt.Program.turn(nf, prog, x, Nt.State{ws_0, gs_0_r, pg_0, U32.to_nat(most), _}) == Nt.Turn.ask{q_out, Nt.State{ws2, gs2, pg2, U32.to_nat(most), Nil{}}} : Nt.Turn}; et0(Nil{})),
-            (bound.end(fb, 15n, k_pre, b_pre, k_a, hk_pre, hk_a, {==}, hbp_le),
+            ((bound.end(fb, 15n, k_pre, b_pre, k_a, hk_pre, hk_a, {==}, hbp_le), hk_a),
               (quiet.of(Md.Steps(k_pre, cfg0, most), cfg2, m2, pc9, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_2, rs, qs, ecfg, hat2k),
                 ((Ss.prog_env.same3(c_src, ds, top, ps, ls, m2, m3, s3_a, henv2),
                   (Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), Re.Nums{ps, ls}, m2, m3, U32.add(at_turn, 1), U32.add(U32.add(at_turn, 1), 76), s3_a, hbl_turn),
