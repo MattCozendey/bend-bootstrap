@@ -25,6 +25,7 @@ import ../pays.bend as Py
 import ./field_spec.bend as Fs
 import ./slots_table.bend as T
 import ./slots_run.bend as R
+import ./tail_run.bend as Tr
 import ./block_spec.bend as S
 import ./block_items.bend as I
 import ./said_put.bend as Sp
@@ -116,6 +117,13 @@ def write.does(+b: Nat, +pays: Py.Pays, +n: Nat, +ws: T.Mem(), +f: Nt.Fn, +name:
                         Gl.cons.to(Nt.State.exp(R.St(mC, r, g), Op.Z(n), ls2), Nt.State.exps(R.St(mC, r, g), [Ma.Low.get(38n)], ls2), Nt.Wd.adr{s}, [Nt.Wd.num{most}], z.exp(mC, r, g, ls2, n, p, ip2, fz),
                           Gl.cons.to(Nt.State.exp(R.St(mC, r, g), Ma.Low.get(38n), ls2), Some{Nil{}}, Nt.Wd.num{most}, Nil{}, Sp.low.exp(mC, r, g, end, pg, ls2, 38n, most, low, hm), {==}))))),
                   (run, next))))))))))))))))))))))
+
+# the way ends as that of the rest does
+def write.ends(+b: Nat, +pays: Py.Pays, +n: Nat, +ws: T.Mem(), +f: Nt.Fn, +name: U32, +mask: U32, +h: Nt.Fn, +ls: T.Mem(), +a: Nat, +u: Bool, has: Op.Call.has(Op.Call{ws, Nt.Wd.ptr{Nt.Cell.frame{}, False{}, a, u}, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h}, n, ls), +len: {Nv.Wds.length(ls) == 8n+n : Nat}, +p: Nat, +rs: Lv.Vals(), +c: Word(24n), +ec: {Word.to_nat(24n, c) == Lv.len(rs) : Nat}, +ip: Of.Is(ls, 5n+n, Nt.Wd.adr{p}), +ic: Of.Is(ls, 6n+n, Nt.Wd.num{Lv.len(rs)}), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +top: Gc.Le(Top(rs, p), end), +two: Gc.Le(2n, p), +ae: Gc.Le(2n+Nat.add(Lv.len(rs), a), end), +most: Nat, +hm: {Nt.Mem.get(All(rs, mask, m, a, p, name, c), 38n) == Nt.Wd.num{most} : Nt.Wd}, +low: Gc.Le(39n, end), +q: Nat, +fs: R.Funs(), +z: Nt.Res, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}, +steps: Gc.Le(1n+Lv.len(rs), q), +w: Nt.Wd, +mb: T.Mem(), +run: {Writer(b, q, rs, p, most, All(rs, mask, m, a, p, name, c), r, g, fs) == Nt.Res.ret{w, R.St(mb, r, g)} : Nt.Res}, +next: Do.Does(Op.After(b, pays, n), q, Nt.Wds.snoc(Nt.Wds.snoc(ls, Nt.Wd.adr{Top(rs, p)}), w), R.St(mb, r, g), fs, z), +x9: Nt.Wd, +us9: T.Mem(), +t9: Nt.State, h9: Tr.Ends(Op.After(b, pays, n), q, Nt.Wds.snoc(Nt.Wds.snoc(ls, Nt.Wd.adr{Top(rs, p)}), w), R.St(mb, r, g), fs, z, next, x9, us9, t9)) ->
+  Tr.Ends(Op.Write(b, pays, n), q, ls, R.St(m, r, g), fs, z, write.does(b, pays, n, ws, f, name, mask, h, ls, a, u, has, len, p, rs, c, ec, ip, ic, m, r, g, end, pg, cap, top, two, ae, most, hm, low, q, fs, z, found, steps, w, mb, run, next), x9, us9, t9):
+  match has:
+    case Tuple{_, Tuple{_, Tuple{+ik, Tuple{_, Tuple{+iname, Tuple{+im, _}}}}}}:
+      h9
 
 # The stack
 # ---------

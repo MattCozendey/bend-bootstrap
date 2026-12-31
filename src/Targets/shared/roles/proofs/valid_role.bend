@@ -86,6 +86,9 @@ def good.whole(+r: Funs(), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, n: G
   h: V.T(Nt.Fun.all_valid(Fi.Prog.whole(r, st, ps), Fi.Prog.whole(r, st, ps), V.Depths()))) -> Good(Cat(r, Sl.Blocks.sel(st)), Raw.Parts.sel(ps)):
   (n, h)
 
+def was(+z: Rt.Layout, +st: List<&2, Fl.Block>) -> {Cat(Rt.Runtime.funs.of(z), Sl.Blocks.sel(st)) == Was(z, st) : Funs()}:
+  {==}
+
 def good(+z: Rt.Layout, +fits: V.T(Lm.Layout.fits(z)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ok: Flows(st, ps)) -> Good(Was(z, st), Raw.Parts.sel(ps)):
   +bs = Fs.Prog.blocks(Fs.Prog{st, ps})
   +t1 = Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())
@@ -97,6 +100,7 @@ def good(+z: Rt.Layout, +fits: V.T(Lm.Layout.fits(z)), +st: List<&2, Fl.Block>, 
   +h2 = {K.and.l(t1 && t2, t3, h3) : V.T(t1 && t2)}
   +n1 = {K.and.l(t1, t2, h2) : V.T(t1)}
   +n2 = {K.and.r(t1, t2, h2) : V.T(t2)}
+  %was(z, st) : Good(_, Raw.Parts.sel(ps))
   good.whole(Rt.Runtime.funs.of(z), st, ps, A.all.named(z, st, ps, n1, n2), A.whole.all(z, st, ps, A.all.valid(z, fits, st, ps, (n1, n2), K.and.r(t1 && t2, t3, h3), K.and.r(t1 && t2 && t3, t4, h4))))
 
 # The new program has the old one

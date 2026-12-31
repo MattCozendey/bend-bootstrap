@@ -62,7 +62,7 @@ def Then(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +b: Nat, +t: Nat, +v: Nt.Wd, +j: 
   +a = Gc.Regs.hp(r)
   +small = Hp.Regs.is_small(y, r)
   Hp.Ex(Hp.Eng, h => Hp.Ex(Nat, end => Gc.And({s == R.St(Sb.Sent(Ro.Tell.bytes(Tell(t)), Mem(b, v, j, m, a), Hp.Regs.free(y, Regs(r))), Hp.Regs.ended(Regs(r), end), h) : Nt.State},
-    Hp.Live(y, l, max, Hp.Regs.ended(Regs(r), end), h, Hp.New.add(small, Gc.Spot{a, 3n}, new), Hp.Old.add(small, Gc.Spot{a, 3n}, old)))))
+    Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(Regs(r), end), h, Hp.New.add(small, Gc.Spot{a, 3n}, new), Hp.Old.add(small, Gc.Spot{a, 3n}, old)), Gc.Le(Gc.Regs.end(Regs(r)), end)))))
 
 # Its bytes
 # ---------
@@ -151,10 +151,10 @@ def join.pre(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b:
 def rest.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +b: Nat, +t: Nat, +v: Nt.Wd, +j: Nt.Wd, +m: T.Mem(), +r: Gc.Regs, +rs: Gc.Regs, +g: Hp.Eng, +a: Nat, +p: Nat, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +q: Nat, +fs: R.Funs(), +run: Nt.Res, -P: Nt.State -> Data,
   +fw: Mf.Writes(Ma.Code.codec(b), fs), +ft: {Nt.Nat.fits(t) == True{} : Bool}, +h: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+t} : Nt.Wd}, +low: Gc.Le(27n, p), +fp: {Nt.Nat.fits(Nat.add(8n, p)) == True{} : Bool}, +steps: Gc.Le(5n, q),
   pre: @+z: Nt.Res -> Do.Does(Rest(b), q, [v, j, Ptr(a), Nt.Wd.adr{p}], R.St(m, rs, g), fs, z) -> {run == z : Nt.Res},
-  post: @+end: Nat -> @+i: Hp.Eng -> Hp.Live(y, l, max, Hp.Regs.ended(rs, end), i, new, old) -> P(R.St(Sb.Sent(Ro.Tell.bytes(Tell(t)), m, p), Hp.Regs.ended(rs, end), i)),
+  post: @+end: Nat -> @+i: Hp.Eng -> Hp.Live(y, l, max, Hp.Regs.ended(rs, end), i, new, old) -> Gc.Le(Gc.Regs.end(rs), end) -> P(R.St(Sb.Sent(Ro.Tell.bytes(Tell(t)), m, p), Hp.Regs.ended(rs, end), i)),
   grew: Sb.Grew(y, l, max, q, Nat.add(8n, p), m, rs, g, new, old, fs)) -> Sb.Ends(l, run, Tell(t), P):
   match grew:
-    case Tuple{+i, Tuple{+end, Tuple{+live, Inl{Tuple{+le, +e}}}}}:
+    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{+up, Inl{Tuple{+le, +e}}}}}}:
       +ls = {[v, j, Ptr(a), Nt.Wd.adr{p}] : T.Mem()}
       +r2 = Hp.Regs.ended(rs, end)
       +pg = {Equal.trans(Nat, end, Gc.Regs.end(r2), Nat.mul(Hp.Eng.pages(i), Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r2), end, En.ended.end(rs, end)), Gr.live.pages(y, l, max, r2, i, new, old, live)) : {end == Nat.mul(Hp.Eng.pages(i), Nt.Page.words()) : Nat}}
@@ -163,8 +163,8 @@ def rest.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +b: Nat, +t: Nat, +v: Nt.Wd, +
       +f8 = {Ft.eight(p, end, cap, K.le.trans(1n+p, Nat.add(8n, p), end, L.le.right(1n, 8n, p, {==}), le)) : {Nt.Nat.fits8(p) == True{} : Bool}}
       Sp.ends.at(l, run, Tell(t), P, xs, m, p, r2, i, end, Sp.few.room(Sp.Nums(Tell(t)), p, end, i, pg, cap, K.le.trans(2n, 27n, p, {==}, low), 8n, le, {==}), f8, Sp.nums.are(Tell(t), fits(t)),
         pre(Nt.Res.ret{Nt.Status.more(), R.St(Sb.Sent(xs, m, p), r2, i)}, ([Nt.Wd.adr{Nat.add(8n, p)}], (Nt.Wd.num{0n}, (R.St(m, r2, i), (plus.exp(p, 8n, fp), (e,
-          Inr{({==}, put.does(b, t, v, j, a, p, m, r2, i, end, pg, cap, q, fs, fw, ft, h, low, le, f8, steps))})))))), post(end, i, live))
-    case Tuple{+i, Tuple{+end, Tuple{+live, Inr{Tuple{+no, +e}}}}}:
+          Inr{({==}, put.does(b, t, v, j, a, p, m, r2, i, end, pg, cap, q, fs, fw, ft, h, low, le, f8, steps))})))))), post(end, i, live, up))
+    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{_, Inr{Tuple{+no, +e}}}}}}:
       +r2 = Hp.Regs.ended(rs, end)
       Inl{(no, (R.St(m, r2, i), pre(Nt.Res.ret{Nt.Status.memory(), R.St(m, r2, i)}, ([Nt.Wd.adr{Nat.add(8n, p)}], (Nt.Wd.none{}, (R.St(m, r2, i), (plus.exp(p, 8n, fp), (e, Inl{({==}, (Nt.Status.memory(), ({==}, {==})))}))))))))}
 
@@ -205,7 +205,7 @@ def join.with(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.Lay
       rest.of(y, l, max, b, t, v, j, m2, r, rs, g, hp, p, new2, old2, q, fs, run, s => Then(y, l, max, b, t, v, j, m, r, new, old, s), fw, ft, kept.low(b, v, j, m, hp, Nt.Wd.num{1n+t}, h27, ht), p27,
         Sb.free.fits(y, fine, l, max, rs, g, new2, old2, l2, 8n, ({==}, {==})), K.le.trans(5n, 5n+max, q, K.le.add(5n, max), steps),
         +z => next => Do.fun.run(Ma.Fun.join(b, y, Ss.Slots{a, c}), q, [v, j], R.St(m, r, g), fs, z, fj, {==}, join.pre(y, fine, l, max, b, a, c, xs, t, v, j, w, m, r, g, new, old, new2, old2, q, fs, z, place, tab, open, ht, ft, f2, room, lim.end(y, fine, r, new, old, fit), em, l2, next)),
-        +end => +i => +l3 => (i, (end, ({==}, l3))),
+        +end => +i => +l3 => +up => (i, (end, ({==}, (l3, up)))),
         Sb.ensured(y, fine, l, max, q, Nat.add(8n, p), m2, rs, g, new2, old2, fs, fe, l2, space, K.le.trans(2n+max, 5n+max, q, L.le.up(3n, 2n+max), steps)))
 
 # FACT: without an answer yet, main says that it waits for the ticket of its last offer. tree: what the words of the cell hold

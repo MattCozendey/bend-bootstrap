@@ -153,6 +153,15 @@ def add.of(+ns: B.Names, +b: Ro.Blocks(), +k: U32, +kids: List<&2, U32>, vs: May
       %Equal.sym(Maybe<&2, T.Bytes()>, bx, Some{bs}, e(bs)({==})) : {Maybe.map(&2, B.Item, Ro.Blocks(), x => Ro.Table.put(~B.Item, b, k, x), Maybe.bind(&2, T.Bytes(), B.Item, _, body => B.Body.is(ns, us, body))) == Some{c} : Maybe<&2, Ro.Blocks()>}
       h
 
+# what counts for Y counts for X: it has the length too
+def exact.map(by: Maybe<&2, T.Bytes()>, bx: Maybe<&2, T.Bytes()>, +n: Nat, e: @+bs: T.Bytes() -> {by == Some{bs} : Maybe<&2, T.Bytes()>} -> {bx == Some{bs} : Maybe<&2, T.Bytes()>}, +bs: T.Bytes(), h: {Ro.Bytes.exact(by, n) == Some{bs} : Maybe<&2, T.Bytes()>}) ->
+  {Ro.Bytes.exact(bx, n) == Some{bs} : Maybe<&2, T.Bytes()>}:
+  match by:
+    case None{}: K.none.some(T.Bytes(), {Ro.Bytes.exact(bx, n) == Some{bs} : Maybe<&2, T.Bytes()>}, bs, h)
+    case Some{+c}:
+      %Equal.sym(Maybe<&2, T.Bytes()>, bx, Some{c}, e(c)({==})) : {Ro.Bytes.exact(_, n) == Some{bs} : Maybe<&2, T.Bytes()>}
+      h
+
 def entries.none(~X: Data, ~read: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, es: List<&2, Ro.Entry>, +ns: B.Names, +x: X) -> {Ro.Entries.read(~X, ~read, es, ns, x, None{}) == None{} : Maybe<&2, Ro.Sent>}:
   match es:
     case Nil{}: {==}
@@ -178,8 +187,8 @@ def entries.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X
   match es u:
     case Nil{} _: h
     case Con{Ro.Entry.block{Ro.Spot{+a, +n}, +k, +kids}, +rest} Ro.Sent{+sent, +lent}:
-      entry.map(~X, ~Y, ~read_x, ~read_y, Ro.Blocks.add(ns, sent, k, kids, read_y(y)(a)(n)), Ro.Blocks.add(ns, sent, k, kids, read_x(x)(a)(n)), Con{Ro.Spot{a, n}, lent}, rest, ns, x, y, s,
-        +d => e => add.of(ns, sent, k, kids, Ro.Blocks.values(sent, kids), read_y(y)(a)(n), read_x(x)(a)(n), d, +bs => g => reads(due)(fx)(fy)(long)(x)(y)(w)(a)(n)(bs)(g), e),
+      entry.map(~X, ~Y, ~read_x, ~read_y, Ro.Blocks.add(ns, sent, k, kids, Ro.Bytes.exact(read_y(y)(a)(n), n)), Ro.Blocks.add(ns, sent, k, kids, Ro.Bytes.exact(read_x(x)(a)(n), n)), Con{Ro.Spot{a, n}, lent}, rest, ns, x, y, s,
+        +d => e => add.of(ns, sent, k, kids, Ro.Blocks.values(sent, kids), Ro.Bytes.exact(read_y(y)(a)(n), n), Ro.Bytes.exact(read_x(x)(a)(n), n), d, +bs => g => exact.map(read_y(y)(a)(n), read_x(x)(a)(n), n, +cs => j => reads(due)(fx)(fy)(long)(x)(y)(w)(a)(n)(cs)(j), bs, g), e),
         +v => g => entries.map(~X, ~Y, ~rel, ~read_x, ~read_y, ~reads, due, fx, fy, long, rest, ns, x, y, w, v, s, g), h)
     case Con{Ro.Entry.retire{+k}, +rest} Ro.Sent{+sent, +lent}:
       entries.map(~X, ~Y, ~rel, ~read_x, ~read_y, ~reads, due, fx, fy, long, rest, ns, x, y, w, Ro.Sent{Ro.Table.del(~B.Item, sent, k), lent}, s, h)
@@ -193,7 +202,7 @@ def last.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X ->
   h: Ro.Last.is_right(~Y, ~read_y, l, r, main, y, t, p)) -> Ro.Last.is_right(~X, ~read_x, l, r, main, x, t, q):
   match l:
     case Ro.Last.go{}: k(t)(h)
-    case Ro.Last.ask{Ro.Spot{+a, +n}}: ask.map(r, main, t, read_x(x)(a)(n), read_y(y)(a)(n), +bs => g => reads(due)(fx)(fy)(long)(x)(y)(w)(a)(n)(bs)(g), p, q, k, h)
+    case Ro.Last.ask{Ro.Spot{+a, +n}}: ask.map(r, main, t, Ro.Bytes.exact(read_x(x)(a)(n), n), Ro.Bytes.exact(read_y(y)(a)(n), n), +bs => g => exact.map(read_y(y)(a)(n), read_x(x)(a)(n), n, +cs => j => reads(due)(fx)(fy)(long)(x)(y)(w)(a)(n)(cs)(j), bs, g), p, q, k, h)
     case Ro.Last.wait{+ts}: wait.map(ts, t, p, q, k, h)
 
 def tell.map(~X: Data, ~Y: Data, ~rel: Bool -> Bool -> Nat -> Nat -> Nat -> X -> Y -> Data, ~read_x: X -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_y: Y -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~reads: @+due: Bool -> @+fx: Nat -> @+fy: Nat -> @+long: Nat -> @+x: X -> @+y: Y -> @+w: rel(True{})(due)(fx)(fy)(long)(x)(y) -> @+a: Nat -> @+n: Nat -> @+bs: T.Bytes() -> {read_y(y)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>} -> {read_x(x)(a)(n) == Some{bs} : Maybe<&2, T.Bytes()>},

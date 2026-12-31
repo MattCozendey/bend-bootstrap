@@ -70,17 +70,17 @@ def data.run(q: Bk.Quan, +kd: List<&2, Cd.Def>, +X: Cd.Val, +x: Cd.Atom, +v: Cd.
 
 def data.stuck(q: Bk.Quan, +kd: List<&2, Cd.Def>, +X: Cd.Val, +x: Cd.Atom, +v: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>,
   hx: {Cd.Atom.val(kd, X, x) == Some{v} : Maybe<&2, Cd.Val>}, hq: {fits(q, v) == False{} : Bool}) ->
-  K.KR(kd, St(Nv.Lam.data(q, x, c), X, fs), Cd.Step.stuck{}):
+  K.KH(kd, St(Nv.Lam.data(q, x, c), X, fs), fs):
   match q:
     case Bk.Quan.Q0{}:
-      K.ft(K.KR(kd, St(c, X, fs), Cd.Step.stuck{}), hq)
+      K.ft(K.KH(kd, St(c, X, fs), fs), hq)
     case Bk.Quan.Q1{}:
-      K.ft(K.KR(kd, St(c, X, fs), Cd.Step.stuck{}), hq)
+      K.ft(K.KH(kd, St(c, X, fs), fs), hq)
     case Bk.Quan.Q2{}:
-      (1n, K.one(kd, Cd.State{Cd.Code.data{x, c}, X, fs}, Cd.Step.stuck{}, (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, x), Some{v}, hx) :
+      K.dead.one(kd, Cd.State{Cd.Code.data{x, c}, X, fs}, (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, x), Some{v}, hx) :
           {Cd.Step.with(_, z => Cd.Step.if(Cd.Val.is_data(z), Cd.State{c, X, fs})) == Cd.Step.stuck{} : Cd.Step};
         (%Equal.sym(Bool, Cd.Val.is_data(v), False{}, hq) : {Cd.Step.if(_, Cd.State{c, X, fs}) == Cd.Step.stuck{} : Cd.Step}; {==})
-        : {Cd.State.run(1n, kd, St(Cd.Code.data{x, c}, X, fs)) == Cd.Step.stuck{} : Cd.Step}), {==}))
+        : {Cd.State.run(1n, kd, St(Cd.Code.data{x, c}, X, fs)) == Cd.Step.stuck{} : Cd.Step}), {==})
 
 def tr.bind(s: List<&2, Bool>, +kd: List<&2, Cd.Def>, +X: Cd.Val, +x: Cd.Atom, +e: Cd.Atom, +n: Nat, +v: Cd.Val, +vs: Cd.Val,
   hn: {V.len(X) == n : Nat}, hx: {Cd.Atom.val(kd, X, x) == Some{v} : Maybe<&2, Cd.Val>},
@@ -154,33 +154,37 @@ def lam.arg(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +t: Boo
 def KN(-Z: Cd.Val, -kd: List<&2, Cd.Def>, -o: Nv.Out, -vs: Cd.Val, -p: Cd.Val, -fs: List<&2, Cd.Frame>, -t: Cd.Step) -> Data:
   K.KR1(kd, St(Nv.Out.code(o), en2(Z, P.pick(ms(o), vs), p), fs), t)
 
+# the code of o, with the pending list p, gets stuck on the frames fs
+def KS(-Z: Cd.Val, -kd: List<&2, Cd.Def>, -o: Nv.Out, -vs: Cd.Val, -p: Cd.Val, -fs: List<&2, Cd.Frame>) -> Data:
+  K.KH(kd, St(Nv.Out.code(o), en2(Z, P.pick(ms(o), vs), p), fs), fs)
+
 def lam.arg.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, q: Bk.Quan, d: Bool, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, +kd: List<&2, Cd.Def>, +x: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hd: {Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)) == False{} : Bool}) ->
-  KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, q, o), vs, ar(d, x, r), fs, Cd.Step.stuck{}):
+  KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, q, o), vs, ar(d, x, r), fs):
   match q d o:
     case Bk.Quan.Q0{} True{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q0{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(True{}, x, r), fs, Cd.Step.stuck{}), hd)
+      K.ft(KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q0{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(True{}, x, r), fs), hd)
     case Bk.Quan.Q0{} False{} Nv.Out{s, c, _, _, _}:
-      (2n, {==})
+      (3n, ({==}, {==}))
     case Bk.Quan.Q1{} True{} Nv.Out{s, c, _, _, _}:
-      (2n, {==})
+      (3n, ({==}, {==}))
     case Bk.Quan.Q1{} False{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(False{}, x, r), fs, Cd.Step.stuck{}), hd)
+      K.ft(KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(False{}, x, r), fs), hd)
     case Bk.Quan.Q2{} True{} Nv.Out{s, c, _, _, _}:
-      (2n, {==})
+      (3n, ({==}, {==}))
     case Bk.Quan.Q2{} False{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(False{}, x, r), fs, Cd.Step.stuck{}), hd)
+      K.ft(KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(False{}, x, r), fs), hd)
 
 def lam.arg.data(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, +kd: List<&2, Cd.Def>, +x: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hq: {fits(q, x) == False{} : Bool}) ->
-  KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, q, o), vs, ar(Cd.Quan.is_dead(q), x, r), fs, Cd.Step.stuck{}):
+  KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, q, o), vs, ar(Cd.Quan.is_dead(q), x, r), fs):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
       +E = P.pick(Nv.Mask.tail(s), vs)
       +PL = ar(Cd.Quan.is_dead(q), x, r)
       +X = {Cd.Val.con{E, Cd.Val.con{PL, Cd.Val.con{Z, Cd.Val.con{fl(Cd.Quan.is_dead(q)), Cd.Val.con{Cd.Val.con{x, r}, Cd.Val.con{x, Cd.Val.con{r, Cd.Val.nil{}}}}}}}} : Cd.Val}
       +c1 = Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 7n, rest, Cd.Atom.loc{6n}, c)
-      K.kr.trans1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.arg{t}, rest}, s, c), en2(Z, E, PL), fs), St(c1, X, fs), Cd.Step.stuck{},
+      K.kh.trans1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.arg{t}, rest}, s, c), en2(Z, E, PL), fs), St(c1, X, fs), fs,
         lam.arg.go(me, Z, q, t, rest, s, c, kd, x, r, E, fs),
         data.stuck(q, kd, X, Cd.Atom.loc{5n}, x, Nv.Ops.enter(me, Nv.Ops.bind(Nv.Mask.head(s), Cd.Atom.loc{5n}, Nv.Atom.e(), 7n, Nil{}), rest, Cd.Atom.loc{6n}, c), fs, {==}, hq))
 
@@ -231,37 +235,37 @@ def lam.two(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +rq: Bk
 
 def lam.two.data(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, +kd: List<&2, Cd.Def>, +a: Cd.Val, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hd: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Cd.Quan.is_dead(rq)) == True{} : Bool}, hq: {fits(q, a) == False{} : Bool}) ->
-  KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs, Cd.Step.stuck{}):
+  KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
       +E = P.pick(Nv.Mask.tail(s), vs)
-      K.kr.trans1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}), fs),
-        St(Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, rq, a, b, r), fs), Cd.Step.stuck{},
+      K.kh.trans1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}), fs),
+        St(Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, rq, a, b, r), fs), fs,
         lam.two.go(me, Z, q, rq, t, rest, s, c, kd, a, b, r, E, fs, hd),
         data.stuck(q, kd, two.X(Z, E, rq, a, b, r), Cd.Atom.loc{5n}, a, Nv.Ops.enter(me, Nv.Ops.bind(Nv.Mask.head(s), Cd.Atom.loc{5n}, Nv.Atom.e(), 9n, Nil{}), Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), fs, {==}, hq))
 
 def lam.two.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, q: Bk.Quan, rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, +kd: List<&2, Cd.Def>, +a: Cd.Val, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hd: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Cd.Quan.is_dead(rq)) == False{} : Bool}) ->
-  KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs, Cd.Step.stuck{}):
+  KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs):
   match q rq o:
     case Bk.Quan.Q0{} Bk.Quan.Q0{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q0{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+      K.ft(KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q0{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}, fs), hd)
     case Bk.Quan.Q0{} Bk.Quan.Q1{} Nv.Out{s, c, _, _, _}:
-      (1n, {==})
+      (2n, ({==}, {==}))
     case Bk.Quan.Q0{} Bk.Quan.Q2{} Nv.Out{s, c, _, _, _}:
-      (1n, {==})
+      (2n, ({==}, {==}))
     case Bk.Quan.Q1{} Bk.Quan.Q0{} Nv.Out{s, c, _, _, _}:
-      (1n, {==})
+      (2n, ({==}, {==}))
     case Bk.Quan.Q1{} Bk.Quan.Q1{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q1{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+      K.ft(KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q1{}, a, b}, r}, fs), hd)
     case Bk.Quan.Q1{} Bk.Quan.Q2{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q2{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+      K.ft(KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q2{}, a, b}, r}, fs), hd)
     case Bk.Quan.Q2{} Bk.Quan.Q0{} Nv.Out{s, c, _, _, _}:
-      (1n, {==})
+      (2n, ({==}, {==}))
     case Bk.Quan.Q2{} Bk.Quan.Q1{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q1{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+      K.ft(KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q1{}, a, b}, r}, fs), hd)
     case Bk.Quan.Q2{} Bk.Quan.Q2{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q2{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+      K.ft(KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q2{}, a, b}, r}, fs), hd)
 
 def lam.field(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, +kd: List<&2, Cd.Def>, +x: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hq: {fits(q, x) == True{} : Bool}) ->
@@ -277,12 +281,12 @@ def lam.field(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +t: B
 
 def lam.field.data(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, +kd: List<&2, Cd.Def>, +x: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hq: {fits(q, x) == False{} : Bool}) ->
-  KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.field{t}, rest}, q, o), vs, Cd.Val.con{x, r}, fs, Cd.Step.stuck{}):
+  KS(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.field{t}, rest}, q, o), vs, Cd.Val.con{x, r}, fs):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
       +E = P.pick(Nv.Mask.tail(s), vs)
       +X = {Cd.Val.con{E, Cd.Val.con{Cd.Val.con{x, r}, Cd.Val.con{Z, Cd.Val.con{x, Cd.Val.con{r, Cd.Val.nil{}}}}}} : Cd.Val}
       +c1 = Nv.Lam.bind(me, q, s, Cd.Atom.loc{3n}, 5n, rest, Cd.Atom.loc{4n}, c)
-      K.kr.trans1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, rest}, s, c), en2(Z, E, Cd.Val.con{x, r}), fs), St(c1, X, fs), Cd.Step.stuck{},
+      K.kh.trans1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, rest}, s, c), en2(Z, E, Cd.Val.con{x, r}), fs), St(c1, X, fs), fs,
         (0n, {==}),
         data.stuck(q, kd, X, Cd.Atom.loc{3n}, x, Nv.Ops.enter(me, Nv.Ops.bind(Nv.Mask.head(s), Cd.Atom.loc{3n}, Nv.Atom.e(), 5n, Nil{}), rest, Cd.Atom.loc{4n}, c), fs, {==}, hq))

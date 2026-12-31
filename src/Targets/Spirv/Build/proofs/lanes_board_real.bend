@@ -19,7 +19,7 @@ import ./lanes_boards.bend as Bo
 def small() -> Sw.Small(8n):
   ({==}, {==})
 
-# the four boards: two lanes work, and two are free
+# the four boards: two lanes work, one is free, and there is no piece for the last one
 def boards() -> Hp.Ex(List<&2, U32>, xs => Gc.And({List.length(&2, U32, xs) == 4n : Nat}, Gc.And(N.Shows(xs, R.Bs(), 8n, 0, 1), Bo.All.seen(xs, 0n, 1, R.Tasks(), R.Bs(), 8n, False{})))):
   Bo.boards()(R.Bs())(8n)(0)(1)(R.Tasks())(4n)(small())({==})(R.boards())
 
@@ -28,7 +28,7 @@ def words(h: Hp.Ex(List<&2, U32>, xs => Gc.And({List.length(&2, U32, xs) == 4n :
     case (xs, _):
       xs
 
-def are() -> {words(boards()) == [65536, 65536, 65537, 65537] : List<&2, U32>}:
+def are() -> {words(boards()) == [65536, 65568, 65537, 65536] : List<&2, U32>}:
   {==}
 
 # the host starts 5 lanes: the last one takes no part
