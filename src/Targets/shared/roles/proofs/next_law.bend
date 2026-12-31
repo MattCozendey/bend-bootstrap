@@ -72,7 +72,7 @@ import ./state.bend as Sa
 import ./work_row_spec.bend as Wrs
 import ./help_linked.bend as Hl
 import ./work_collect.bend as Wco
-import ./work_role.bend as Wro
+import ./helper_known.bend as Wro
 import ./collect_room.bend as Cr
 import ./collect_talk.bend as Ct
 import ./collect_laid.bend as La
