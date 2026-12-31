@@ -160,3 +160,83 @@ STATE-SIM  proofs S3, S4, S5 of the roles (P3, P4, P5). Branch wip/sim, worktree
 
 6. WBOOK (trial program) .cache/merge/out/wbook.bend of wt/sim; it runs here at 8ddea589. The input is ONE byte (0 ordinary, 1 main, 3 helper, 2 names), then the book in data form. An empty output means None (Prog.main) or a link error.
  Build: UNCHECKED=1 REACH=1 bun tools/compile.ts scratch/wbook.bend made/wbook.book, then runModule("bin/seed.wasm", book, wasm). The books of work and keep are made by the same tools/compile.ts. No page limit is set. The cause of "no_result" elsewhere is not known to me.
+
+ENTER (W4, W5), base fc0588e5. All by our solver, small books, 0 refused, 0 unknown.
+  lanes_enter.bend            the statements Enter.law and Enter.top.law
+  lanes_enter_run.bend        517    the run of the rest of Enter in three pieces
+  lanes_enter_control.bend    972    writes to control behind the word 64 keep the registers, the memory and the pages
+  lanes_enter_places.bend     952    where Enter writes, what is there after it
+  lanes_place.bend           1019    the machine finds the place of the function of a held frame
+  lanes_enter_law.bend       2023    PROVEN: Enter.law
+  lanes_enter_top.bend       1802    PROVEN: Enter.top.law
+  lanes_enter_real.bend      1304    one real state for each of the two
+  Not checked: the whole book. These files are not in src/main.bend yet.
+  NEXT, mine: the law that joins Works (takes_text.bend), Begin (first in lanes_begin.bend, later in lanes_again.bend) and Enter. Nobody else has it.
+
+THE LINK WITH THE FLAGS OF FORKS (Turns.law in lanes_block.bend). Read only, nothing proven yet.
+  1. The relation: Link/proofs looks at the high half of a header at about ten places (block 215, cells 2831, exp 4177, ins 187, ins_step 1071 and 1366, ops_op 86, ops_tag size, tests). So no copy: Lr.Nums
+     gets the marks, and Lr.Is of a header becomes Header of lanes_words.bend. Without marks it is the relation of now (plain* of lanes_words.bend), so the four laws stay as they are. The change by hand is
+     small, but the pattern Nums{ps, ls} is about 950 times in 24 files.
+  2. The code: Bodies.flags changes two things in the words of the program: the two flags in the constant of a header, and the bit 128 of a jump that says where it goes (Body.marks). Turn takes the
+     instruction & 127, so it goes the same way; but the decoding of Link/proofs reads & 255 (decode.bend 229). So BodiesIn must hold for these words too.
+  3. A GAP IN THE STATEMENT: nothing in N.Prog.calls, in N.State or in Fits says that the program is in the buffer 3. Fits says only its word 4. The real state of lanes_real_now.bend has a buffer 3 with this
+     word alone, so the state holds where there is no code. Turns.law needs BodiesIn of the flagged program, and that x (Ss.Fix) and g (N.Prog) are of the same source. Lane.law needs it from its state too.
+     This is read, not refuted in the solver.
+
+THE FLAGS IN THE LINK, done (60d57925). The four laws of the link have the same text; with no marks (Nil) all is as before.
+  rel.bend     Mark{c, f, fork, beside}: a header of f that the body of c writes. Mark.at{c}: this body runs. Marks.bits: the flags; a body with no mark for f has those of another mark of f, and with no mark of f there are none.
+               Header: some body c wrote it. Hi.word, Pool, Words.here, Body.here: the constants of the body that runs. Op.here: a jump to a function of a def is no{jump}, whose number is that of the jump and 128.
+  head.bend    the high half of a header is its kind and flags of 0 to 3 (flags.all); words.plain, body.plain: no marks, no change
+  alike.bend   the state does not see Mark.at (inv.like); the bodies are the same ones when another function runs (source.like)
+  jump_marks.bend   the machine does with no{jump} what it does with jump
+  layout.bend  BodyIn has the words of the body as its own marks give them; Source.here; source.plain
+  ins.bend     exec.sub: go into the code of f with Mark.at{f} and come back
+  lanes_words.bend is this relation now: Lw.Is(n, ms, ..) = Lr.Is(Lw.Marked(n, ms), ..)
+  Build/group.bend marks the instruction (Op.mark), no more the word. The same words as before on the sample below, by our solver; in general by reading.
+  OPEN: that the bodies of Bg.Obj.of are Source.here with the marks of Lw.Bodies.marks (needed where a program of lanes starts), and Turns.law with the new text of lanescells.
+
+A FAULT OF THE LANE COMPILER, found while the link got its flags. Build/group.bend, Words.flags. It took each function that stands before a number for a header. The last instruction of a body ends with the
+  function that it jumps to, and the word after it is the low half of the first constant of the body. So a jump to a frame that is a fork, whose first value is a U32 or a Nat as 10112 (x & 8191 = 1920, x > 8191),
+  gave that value 1, 2 or 3 more. Shown by our solver on Bg.Obj.of of these blocks (all fn def call, no name):
+    0 run 1:    push 1 [loc 0]; jump 0 [loc 0]        1 frame 2:  push 2 [loc 0]; jump 0 [loc 1]
+    2 frame 2:  ret (loc 1)                           3 run 1:    jump 1 [u32 10112, loc 0]
+  Without the flags 10112 is in the words one time; with them it was 10113. Not shown: a source of Bend that gives such blocks.
+  Repaired in 70726483: Words.flags goes on by two words, after the first word of the body (Body.flags). A constant has two words and an instruction four, so only constants are looked at. On the same blocks 10112 stays
+  and the flags of the headers are the same. lanes_marks 358 of 358.
+
+NAMES IN A PROGRAM FOR LANES, on wip/lanesbase 3fad10b31. Our solver, small books, 0 refused, 0 unknown. The whole book is not judged.
+  Ss.Fix.fine is false of a home with new blocks (handover/both_names.bend). So lanes have a Fix.fine of their own (all in src/Targets/Spirv/Build/proofs):
+  lane_named         1080   Named: each block is of its home, no name twice. fine.weak: the old one gives it. found: the function of a block is found. No proof uses the PLACE of a block.
+  lane_named_both     297   a home with its new blocks has such names
+  lane_named_sel      926   the selection of a home with its new blocks gives what the builder links; a new block is never Array.new
+  lane_named_ok       740   are_ok of all blocks, with the premise Fits: the new blocks fit
+  lane_named_bridge  2082   With(q): q with its new blocks. fine: Fix.fine(With(q)). module: N.Loaded(q) gives Module(With(q)). Premise: Ss.Fix.fine(q), and nothing more
+  lane_named_real    1072   the premise on one home
+  Asked(q) IS GONE (merge of wip/stop 20549f2bd): Blocks.hoists gives new blocks only to a home with less than 2^20 blocks, and only when they fit. A home without the table is as before.
+  The same change broke table.inv of hoist_table and few of hoist_act; both repaired (hoist_push 1349, hoist_run 1412).
+  NOT OF MINE, refused before the merge too: op.has of src/Compiler/Build/proofs/walk_sel.bend (seen in the small book of lanes_front). both_act, both_enter, both_find, both_spec give no book: they name defs of hoist_spec that are gone; nothing imports them for a proof of the lanes but both_find (its other defs are used).
+WAY.ENTERS (Decide.law), mine; lanesboard has nothing of it. On wip/lanesboard 6189a7f29. All 0 refused, 0 unknown, small books.
+  The code, all of it:
+    Machine/proofs/enter_ends   956   behind Enter, Work.start gives Run 1 and nothing else
+    lanes_takes_on             1521   takes: from X.First to the end of Top, on the slice
+    lanes_decide_enter         1906   pass: the whole pass of stage 9
+    lanes_enter_way             976   Way.of == enters says X.Goes for the boards that were read
+    lanes_enter_from           1260   from the boards to Enter, with the record of the offer in T
+    lanes_enter_begin           498   `first` and `later` as the premise Begin of Enter.law
+  With the state:
+    lanes_enter_pass           2652   entered: Enter.law and Enter.top.law, one after the other, on the slice: Tracks, Cpu, Trees, what was written (Done)
+    lanes_enter_offer           668   the offer is that of the task that Deal.now gives the lane: record, frame, word on the board. The list of the tasks does not change in the pass
+    lanes_enter_again           858   again: a lane that worked before in this epoch has its room again, with no cell (the premise Has of Enter.law). lanes_enter_again_real 991: the premises on a real state
+    lanes_enter_first          1546   first: a lane whose piece was a note has it as its memory; the notes lose the piece, the cells get a lane. lanes_enter_first_real 1624: the lemma used on a real state
+    lanes_enter_counted        1992   Top gives Room.now(m, s, 1) as soon as the two words that count are numbers (Counted of Enter.top.law asks a small number, which a new piece has not)
+    lanes_enter_memory         1670   made and new: the run of Begin with the memory after it, for both cases, as Enter.law asks. split: a piece that is one of the notes is between the others
+    lanes_enter_quiet           763   Enter writes neither the word 9 nor the word 10 of the record: Quiet of lanes_enter_pass, from the places (note.front of lanes_areas) and the word before
+    lanes_enter_drops          2294   the offer was dropped before the lane takes it (decided: no clause on the words 9 and 10, but a case of its own). pass: the whole pass of stage 9 on the slice: after Enter 17 is 5, Fail 1, Run 0,
+                                      and no other word changes. stopped: the loop ends there. seen: from what Enter.law gives. lanes_enter_drops_real 778: the words on a real state
+                                      OPEN: the state after it. Save says 3 for the offer (Say) and sets 17 to 0, so the task goes from the list: the same step as that of Way.ended
+  OPEN, all from the state Before(h, ..) of Decides: (1) done.
+  MISSING IN THE STATE: Task.due has to say of the lane that its words 17, 44, 45 are 0 and that its room is idle (or not made in this epoch). A lane with a due task counts as busy, so nobody asks it. Sent to lanescells.
+  MISSING TOO: that these two words are numbers for a made lane with no task or a due one (Ex k. Room.now(m, s, k)), sent to lanescells.
+  (2) the memory of the lane: done, both cases; the premises of `first` and `later` of the code are still to be read from Lanes.now and Piece.now. (3) Quiet: done but for the premise that the word is 0 before. MISSING IN THE STATE: nothing speaks of the words 9 and 10 of a record. Sent to lanescells. (4) the state after it: Saved with the task on this lane; the frame for the other lanes is lanes_still*.bend of simrow.
+  No example with written words for `entered` yet; those of its two laws are in lanes_enter_real.bend.
+MARKS: Module(n, ms, ..) is to be used with a leading Mark.at (rolemsg: Loaded lacks it; env of lane_named_bridge.bend is for any list).

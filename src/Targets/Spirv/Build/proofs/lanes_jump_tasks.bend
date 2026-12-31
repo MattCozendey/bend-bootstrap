@@ -210,8 +210,9 @@ def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
       Unit
     case Jump.takes{_, _, _, _, +id, _, +q, _, _, +l}:
       Gc.And({S.Phase.is_self(q) == False{} : Bool}, Gc.And(Lane.none(ts, l), Ids.none(List.append(&2, Nat, T.Tasks.owns(ts), T.Said.ids(ss)), id)))
-    case Jump.said{+id, +o, +fs, _, +y, _}:
-      {T.Call.is_own(Some{T.Own{id, o, fs}}, Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))) == False{} : Bool}
+    case Jump.said{_, +o, +fs, _, +y, _}:
+      +gs = Nc.Beside.frames(T.Offer.beside(o), fs)
+      N.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, Ss.Give.call(y, gs)), gs)
     case Jump.drops{_, _, _, _}:
       Unit
 
