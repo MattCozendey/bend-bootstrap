@@ -41,6 +41,8 @@ import ./collect_laid.bend as La
 import ./work_collect.bend as Wco
 import ./work_room.bend as Wr
 import ./work_any.bend as Wy
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 # What the hook needs
 # -------------------
@@ -114,16 +116,16 @@ def refuse(~memory: Rt.Layout, ~limits: Cfg.Limits, +laid: Cr.Laid(memory), +fit
 
 def reply.wasm() -> Sp.Reply.law(~Tune.layout(), ~Tune.limits(), ~(r => Most(r))):
   +src => +max => +names => +r => +run => +of => +t => +us => +k => +o => +i => +v => +ds => +vs => +qs => +g => +ws => +h => +w => +n =>
-    reply(~Tune.layout(), ~Tune.limits(), La.wasm(), {==}, src, max, names, r, run, of, t, us, k, o, i, v, ds, vs, qs, g, ws, h, w, n, Most(r), K.le.refl(Most(r)))
+    reply(~Tune.layout(), ~Tune.limits(), La.wasm(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), src, max, names, r, run, of, t, us, k, o, i, v, ds, vs, qs, g, ws, h, w, n, Most(r), K.le.refl(Most(r)))
 
 def refuse.wasm() -> Sp.Refuse.law(~Tune.layout(), ~Tune.limits(), ~(r => Most(r))):
   +src => +max => +names => +r => +run => +of => +t => +us => +k => +o => +ds => +vs => +qs => +g => +ws => +h => +w => +n =>
-    refuse(~Tune.layout(), ~Tune.limits(), La.wasm(), {==}, src, max, names, r, run, of, t, us, k, o, ds, vs, qs, g, ws, h, w, n, Most(r), K.le.refl(Most(r)))
+    refuse(~Tune.layout(), ~Tune.limits(), La.wasm(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), src, max, names, r, run, of, t, us, k, o, ds, vs, qs, g, ws, h, w, n, Most(r), K.le.refl(Most(r)))
 
 def reply.spirv() -> Sp.Reply.law(~Stu.layout(), ~Stu.limits(), ~(r => Most(r))):
   +src => +max => +names => +r => +run => +of => +t => +us => +k => +o => +i => +v => +ds => +vs => +qs => +g => +ws => +h => +w => +n =>
-    reply(~Stu.layout(), ~Stu.limits(), La.spirv(), {==}, src, max, names, r, run, of, t, us, k, o, i, v, ds, vs, qs, g, ws, h, w, n, Most(r), K.le.refl(Most(r)))
+    reply(~Stu.layout(), ~Stu.limits(), La.spirv(), Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), src, max, names, r, run, of, t, us, k, o, i, v, ds, vs, qs, g, ws, h, w, n, Most(r), K.le.refl(Most(r)))
 
 def refuse.spirv() -> Sp.Refuse.law(~Stu.layout(), ~Stu.limits(), ~(r => Most(r))):
   +src => +max => +names => +r => +run => +of => +t => +us => +k => +o => +ds => +vs => +qs => +g => +ws => +h => +w => +n =>
-    refuse(~Stu.layout(), ~Stu.limits(), La.spirv(), {==}, src, max, names, r, run, of, t, us, k, o, ds, vs, qs, g, ws, h, w, n, Most(r), K.le.refl(Most(r)))
+    refuse(~Stu.layout(), ~Stu.limits(), La.spirv(), Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), src, max, names, r, run, of, t, us, k, o, ds, vs, qs, g, ws, h, w, n, Most(r), K.le.refl(Most(r)))

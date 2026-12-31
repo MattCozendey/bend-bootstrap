@@ -61,6 +61,8 @@ import ./never_held.bend as Nh
 import ./never_live.bend as Nl
 import ./site_homes.bend as Hs
 import ../../../../Compiler/Select/proofs/lanes_spec.bend as Ln
+import ./layout_fits.bend as Lf
+import ./valid_big.bend as Bg
 
 def Bls() -> Data:
   List<&2, Fl.Block>
@@ -179,8 +181,8 @@ def of.role(~memory: Rt.Layout, ~limits: Cfg.Limits, +fits: V.T(Lm.Layout.fits(S
 # LAW: Main.block.law of steps.bend, from Safe.law and Turns.live of never_live.bend
 def wasm(safe: Safes(~Tune.limits(), 3n), live: Nl.Turns.live(~Tune.limits(), False{})) -> Sb.Main.block.law(~Tune.layout(), ~Tune.limits(), ~(r => Most(r))):
   +src => +max => +names => +r => +run => of => +t => +p => +c => +rs => +ic => +o => +ws => +h => main => mr => +n =>
-    of.role(~Tune.layout(), ~Tune.limits(), {==}, La.wasm(), ({==}, ({==}, {==})), safe, live, src, max, names, r, run, of, t, p, c, rs, ic, o, ws, h, main, mr, n)
+    of.role(~Tune.layout(), ~Tune.limits(), Bg.fits.at(~Tune.layout(), Tune.layout(), {==}, Lf.wasm()), La.wasm(), ({==}, ({==}, {==})), safe, live, src, max, names, r, run, of, t, p, c, rs, ic, o, ws, h, main, mr, n)
 
 def spirv(safe: Safes(~Stu.limits(), 3n), live: Nl.Turns.live(~Stu.limits(), False{})) -> Sb.Main.block.law(~Stu.layout(), ~Stu.limits(), ~(r => Most(r))):
   +src => +max => +names => +r => +run => of => +t => +p => +c => +rs => +ic => +o => +ws => +h => main => mr => +n =>
-    of.role(~Stu.layout(), ~Stu.limits(), {==}, La.spirv(), ({==}, ({==}, {==})), safe, live, src, max, names, r, run, of, t, p, c, rs, ic, o, ws, h, main, mr, n)
+    of.role(~Stu.layout(), ~Stu.limits(), Bg.fits.at(~Stu.layout(), Stu.layout(), {==}, Lf.spirv()), La.spirv(), ({==}, ({==}, {==})), safe, live, src, max, names, r, run, of, t, p, c, rs, ic, o, ws, h, main, mr, n)
