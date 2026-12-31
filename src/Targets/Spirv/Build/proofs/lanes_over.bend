@@ -17,6 +17,10 @@ import ./lanes_now.bend as N
 def Over(+v: Fl.Val) -> S.All:
   N.Alone(Ss.Call.done{v}, None{})
 
+# a is such a state, for some value
+def Is.over(+a: S.All) -> Data:
+  Hp.Ex(Fl.Val, v => {a == Over(v) : S.All})
+
 # the turn is over: these are the premises of Done.law of lanes_boots.bend
 def Last(+t: N.Turn, +bs: Mm.Buffers) -> Type:
   Sigma<Fl.Val, v => N.Means(t, Over(v)) & N.Works.now(t, Over(v), Mm.Buffers.settle(bs))>
