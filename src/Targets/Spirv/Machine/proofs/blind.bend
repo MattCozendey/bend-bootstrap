@@ -342,3 +342,38 @@ def seq(c: Sh.Code, +d: Sh.Code, +n: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +b
       K.ff(Miss(Of(At.Then(c, d), n, vs, m), b, j), w)
     case Sh.Code.case{_, _}:
       K.ff(Miss(Of(At.Then(c, d), n, vs, m), b, j), w)
+
+# a question, and what comes for its answer
+def pick(q: Bool, -a: T.Touches(), -e: T.Touches(), +b: U32, +j: U32, f: @+p: {q == True{} : Bool} -> Miss(a, b, j), g: @+p: {q == False{} : Bool} -> Miss(e, b, j)) -> Miss(Bool.pick(T.Touches(), q, a, e), b, j):
+  match q:
+    case True{}:
+      f({==})
+    case False{}:
+      g({==})
+
+def none.after(m: Maybe<&2, Me.St>, +n: U32, +b: U32, +j: U32) -> Miss(T.After(m, ws => cs => Of(Sh.Code.end{}, n, ws, cs)), b, j):
+  match m:
+    case None{}:
+      Unit{}
+    case Some{Me.St{_, _}}:
+      Unit{}
+
+def part(+t: Sh.Exp, +a: Sh.Code, +e: Sh.Code, +n: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +b: U32, +j: U32, h: Miss(T.Exp.touches(Mx.X(t), n, vs, m), b, j), f: @+x: U32 -> @+p: {Me.Exp.eval(Mx.X(t), n, vs, m) == Some{x} : Maybe<&2, U32>} -> Miss(Bool.pick(T.Touches(), U32.is_ne(x, 0), Of(a, n, vs, m), Of(e, n, vs, m)), b, j)) ->
+  Miss(Of(Sh.Code.if{t, a, e, Sh.Code.end{}}, n, vs, m), b, j):
+  miss.both(T.Exp.touches(Mx.X(t), n, vs, m), T.Next(Me.Exp.eval(Mx.X(t), n, vs, m), +x => T.Both(Bool.pick(T.Touches(), U32.is_ne(x, 0), Of(a, n, vs, m), Of(e, n, vs, m)), T.After(Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), At.Code(a, n, vs, m), At.Code(e, n, vs, m)), ws => cs => Of(Sh.Code.end{}, n, ws, cs)))), b, j, h,
+    miss.exp.next(Me.Exp.eval(Mx.X(t), n, vs, m), +x => T.Both(Bool.pick(T.Touches(), U32.is_ne(x, 0), Of(a, n, vs, m), Of(e, n, vs, m)), T.After(Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), At.Code(a, n, vs, m), At.Code(e, n, vs, m)), ws => cs => Of(Sh.Code.end{}, n, ws, cs))), b, j, x => p => miss.both(Bool.pick(T.Touches(), U32.is_ne(x, 0), Of(a, n, vs, m), Of(e, n, vs, m)), T.After(Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), At.Code(a, n, vs, m), At.Code(e, n, vs, m)), ws => cs => Of(Sh.Code.end{}, n, ws, cs)), b, j,
+      f(x)(p), none.after(Bool.pick(Maybe<&2, Me.St>, U32.is_ne(x, 0), At.Code(a, n, vs, m), At.Code(e, n, vs, m)), n, b, j))))
+
+# a write, and what comes behind it with the same variables
+def put(+u: U32, +a: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +b: U32, +j: U32, ha: Miss(T.Exp.touches(G.Group.index(u, Mx.X(a)), n, vs, m), b, j), he: Miss(T.Exp.touches(Mx.X(e), n, vs, m), b, j),
+  f: @+v: U32 -> @+p: {Me.Exp.eval(G.Group.index(u, Mx.X(a)), n, vs, m) == Some{v} : Maybe<&2, U32>} -> {W.Apart(u, v, b, j) == True{} : Bool}, g: @+z: Mm.Buffers -> Miss(Of(d, n, vs, z), b, j)) -> Miss(Of(Sh.Code.put{u, a, e, d}, n, vs, m), b, j):
+  miss.both(T.Exp.touches(G.Group.index(u, Mx.X(a)), n, vs, m), T.Both(T.Exp.touches(Mx.X(e), n, vs, m), T.Next(Me.Exp.eval(G.Group.index(u, Mx.X(a)), n, vs, m), +v => Con{T.Touch{True{}, u, v}, T.Next(Me.Exp.eval(Mx.X(e), n, vs, m), x => T.After(Maybe.map(&2, Mm.Buffers, Me.St, cs => Me.St{vs, cs}, Me.Write(m, u, v, x)), ws => cs => Of(d, n, ws, cs)))})), b, j, ha,
+    miss.both(T.Exp.touches(Mx.X(e), n, vs, m), T.Next(Me.Exp.eval(G.Group.index(u, Mx.X(a)), n, vs, m), +v => Con{T.Touch{True{}, u, v}, T.Next(Me.Exp.eval(Mx.X(e), n, vs, m), x => T.After(Maybe.map(&2, Mm.Buffers, Me.St, cs => Me.St{vs, cs}, Me.Write(m, u, v, x)), ws => cs => Of(d, n, ws, cs)))}), b, j, he,
+      miss.exp.next(Me.Exp.eval(G.Group.index(u, Mx.X(a)), n, vs, m), +v => Con{T.Touch{True{}, u, v}, T.Next(Me.Exp.eval(Mx.X(e), n, vs, m), x => T.After(Maybe.map(&2, Mm.Buffers, Me.St, cs => Me.St{vs, cs}, Me.Write(m, u, v, x)), ws => cs => Of(d, n, ws, cs)))}, b, j,
+        v => p => (f(v)(p), miss.exp.next(Me.Exp.eval(Mx.X(e), n, vs, m), x => T.After(Maybe.map(&2, Mm.Buffers, Me.St, cs => Me.St{vs, cs}, Me.Write(m, u, v, x)), ws => cs => Of(d, n, ws, cs)), b, j,
+          x => q => seq.wrote(Me.Write(m, u, v, x), ws => cs => Of(d, n, ws, cs), vs, b, j, z => r => g(z)))))))
+
+# a variable gets a value
+def set(+i: U32, +e: Sh.Exp, +d: Sh.Code, +n: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +b: U32, +j: U32, he: Miss(T.Exp.touches(Mx.X(e), n, vs, m), b, j), g: @+x: U32 -> @+p: {Me.Exp.eval(Mx.X(e), n, vs, m) == Some{x} : Maybe<&2, U32>} -> Miss(Of(d, n, Me.With(U32, vs, i, 0, x), m), b, j)) ->
+  Miss(Of(Sh.Code.set{i, e, d}, n, vs, m), b, j):
+  miss.both(T.Exp.touches(Mx.X(e), n, vs, m), T.Next(Me.Exp.eval(Mx.X(e), n, vs, m), x => Of(d, n, Me.With(U32, vs, i, 0, x), m)), b, j, he, miss.exp.next(Me.Exp.eval(Mx.X(e), n, vs, m), x => Of(d, n, Me.With(U32, vs, i, 0, x), m), b, j, g))
