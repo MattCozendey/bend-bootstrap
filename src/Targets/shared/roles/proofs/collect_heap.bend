@@ -116,14 +116,42 @@ def split.con(+x: Sp.Tree, +y: Sp.Tree, +xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree,
   (+xs2, (+z2, (+vs2, (sx, (sz, (sv, (hx, more))))))) = g
   (Sp.Tree.con{y, xs2}, (z2, (vs2, ((s, sx), (sz, (sv, ((h, hx), more)))))))
 
-def split(xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +m1: Ws(), +new: Spots(), +old: Spots(), +a: Nat, l: Sp.Holds.list(xs, m1, new, old, a), s: Ke.Sims(Roots(xs, z, vs), ys, ds, es), +m: Ws(), +cs: Spots(), +b: Nat, h: Sp.Holds.list(ys, m, Nil{}, cs, b)) ->
+def Listed(xs: Sp.Tree) -> Data:
+  match xs:
+    case Sp.Tree.con{_, rest}:
+      Listed(rest)
+    case Sp.Tree.nil{}:
+      Unit
+    case Sp.Tree.leaf{_}:
+      Empty
+    case Sp.Tree.cell{_, _, _}:
+      Empty
+
+def listed.of(xs: Sp.Tree, +m: Ws(), +new: Spots(), +old: Spots(), ws: Ws(), h: Sp.Holds.all(xs, m, new, old, ws)) -> Listed(xs):
+  match xs ws h:
+    case Sp.Tree.con{_, +rest} Con{_, +more} Tuple{_, g}:
+      listed.of(rest, m, new, old, more, g)
+    case Sp.Tree.nil{} _ _:
+      Unit{}
+    case Sp.Tree.con{_, _} Nil{} e:
+      match e:
+    case Sp.Tree.leaf{_} Nil{} e:
+      match e:
+    case Sp.Tree.leaf{_} Con{_, _} e:
+      match e:
+    case Sp.Tree.cell{_, _, _} Nil{} e:
+      match e:
+    case Sp.Tree.cell{_, _, _} Con{_, _} e:
+      match e:
+
+def split(xs: Sp.Tree, +z: Sp.Tree, +vs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, l: Listed(xs), s: Ke.Sims(Roots(xs, z, vs), ys, ds, es), +m: Ws(), +cs: Spots(), +b: Nat, h: Sp.Holds.list(ys, m, Nil{}, cs, b)) ->
   Split(xs, z, vs, ds, es, m, cs, b, Nat.add(Sp.Tree.count(xs), b)):
   match xs ys l s h:
     case Sp.Tree.nil{} Sp.Tree.con{+z2, +vs2} _ Tuple{sz, sv} Tuple{hz, hv}:
       (Sp.Tree.nil{}, (z2, (vs2, (Unit{}, (sz, (sv, (Unit{}, (hz, hv))))))))
-    case Sp.Tree.con{+x, +rest} Sp.Tree.con{+y, +more} Tuple{_, l1} Tuple{sx, s1} Tuple{hx, h1}:
+    case Sp.Tree.con{+x, +rest} Sp.Tree.con{+y, +more} l1 Tuple{sx, s1} Tuple{hx, h1}:
       %K.add.succ(Sp.Tree.count(rest), b) : Split(Sp.Tree.con{x, rest}, z, vs, ds, es, m, cs, b, _)
-      split.con(x, y, rest, z, vs, ds, es, m, cs, b, Nat.add(Sp.Tree.count(rest), 1n+b), sx, hx, split(rest, z, vs, more, ds, es, m1, new, old, 1n+a, l1, s1, m, cs, 1n+b, h1))
+      split.con(x, y, rest, z, vs, ds, es, m, cs, b, Nat.add(Sp.Tree.count(rest), 1n+b), sx, hx, split(rest, z, vs, more, ds, es, l1, s1, m, cs, 1n+b, h1))
     case Sp.Tree.nil{} Sp.Tree.nil{} _ s0 _:
       match s0:
     case Sp.Tree.nil{} Sp.Tree.leaf{_} _ s0 _:
