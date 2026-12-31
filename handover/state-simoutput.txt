@@ -10,8 +10,11 @@ THE CHECKPOINT BEGINS AND ENDS: lanes_ground_start.bend, 1283 of 1283 in its sma
   held.start: Held after Pieces.make for a first checkpoint. clear.made: Clear after it, for the first one and for more pieces. held.same: Held stays when the words of the checkpoint and the bottom frame do (a refusal).
   last.end: after the last stop (At.last = 1) the ground is 0, so there is no checkpoint: Check.at of None. It is said of the end of Collected (Ends; collected.of says that it is that code).
   No array: Machine/proofs/arrays_seen.bend (916 of 916): a walk over the code; a turn keeps "Flat is 1 or the word 0 of the arrays is 0"; none.read takes that to Flat.none of the memory.
+A TURN KEEPS THE CHECKPOINT: lanes_ground_turn.bend, turn (Turn.law), 907 of 907 in its small book, on wip/lanesbase 213f36e81 with wip/lanescells 14a8b499b. One lemma for each Deed of lane-law-join.txt but Pieces.make, Halt, a stop and Back.go.
+  To use it, a kind of turn shows Goes: S.Wrote in the lane's places, the notes, and from its old space on; new cells and notes start behind a nursery or an old space; the watched frames stay where they were; nursery and old space only go up;
+  a lane that comes is behind lo, where the pieces start. And that the words Marks() of the first slice are the same. It gives Checked, and `now` gives N.Check.now. Memory.now has two clauses more (Spaces.pages, Root.limits): not here.
 OPEN: the words of the call end below Reg.top after a collection (Comes here; Got.is has only Reg.end): the collector has to say it. That each step of a lane gives S.Wrote (Lane.law).
-  A refusal: Got.is, case full, has Stays since wip/lanesmajor 16308292d; the last stop needs a law of its own (lanesmajor). The join with makes of lanes_make_proof.bend (wip/built e9c0348de) is not done.
+  A refusal: Got.is, case full, has Stays since wip/lanesmajor 16308292d; the last stop needs a law of its own (lanesmajor). The join with makes of built is not done: built moves lanes_make* to the new base first (74 refused there), then I do the join.
   Real states: handover/checkpoint-clauses.rs. 8 runs without a refusal, and work8 with at most 80, 120 and 140 pages and keep11 with 80, where the first lane goes back to the checkpoint in a stop: no clause is false.
   66 to 96 pages, one lane against eight (keep11, work8, 500:1 and 500:8): no size is enough for one lane and not for eight. The reader does not ask for "no array".
 
