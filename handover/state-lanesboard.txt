@@ -1,0 +1,73 @@
+Track lanesboard: who gets which offer (W3), the banks of the dispatches (W2), and parts of the code of a dispatch (W6). State of 2026-12-31. All files are in src/Targets/Spirv/Machine/proofs.
+
+W3 DONE. In src/main.bend by board_case_run.bend. Whole book at 8b64fbab: our solver finds 114935 of 114935 defs.
+  assign.bend         numbers only: Takes, Gives; One.lane, One.offer, Taken.given, Given.taken, not.own
+  board_text.bend     the statements of the code: Begins, Reads, Asks, Finds, Marks; Slot, Shown, Knows, Board.read
+  begins, reads, questions (Asks), finds, gives (Marks)     their proofs, each ends with a def of the type of its statement
+  columns, joins, search, words_board, places     words of bits, sums, and where the words of a slice are
+  lets.bend           a run of code on variables of which some have a name (other tracks use it: keep its names)
+  find, marks, sees, pass, turns_board, shown     the steps between
+  board_case, board_case_run     one board with four lanes and two offers on which all premises hold
+W2 DONE, small books only. NOT in src/main.bend, as that is near the end of the front end's memory. The line that adds all of it:
+  import ./Targets/Spirv/Machine/proofs/banks_case.bend as LanesBanks
+  banks_text.bend     the statements: Banks.kept, Peers, Finds.bank, Hears, Turns, Counts, Says; Banks.fine and Epoch.fine of S said by Slot
+  banks (Banks.kept), banks_run (Finds.bank, Turns, Counts, Says), banks_peers (Peers), banks_hears (Hears)
+  banks_end.bend      counted: the words that the first lane writes are those that T.Dispatched says of the classes; turned.own, said
+  banks_case.bend     two dispatches, of 4 and then 16 lanes, on which all premises hold
+PREMISES THAT OTHERS OWE: at most 4 offers on a board, and Mode.many (both in S since bb2cca0a); that no other code writes these words in the dispatch (W7).
+W6 IN PART, small books only, each judged with 0 refused. The whole book was NOT judged with these files, and they are not in src/main.bend. Each has a NAME_text.bend with the statement, and a NAME_case.bend
+with words on which all premises hold.
+  Tools:
+  slot_view.bend      Slot is View.of and Link.is of S
+  areas, areas_eval, areas_run (go)     a code on known words of areas, with pointers into them, is a computation
+  areas_then.bend     the same up to a given piece of code (until, on, on.ask); a question with an unknown answer (go.if); a value from the slice of another lane (reads)
+  still.bend          code that sets only variables, as equations between runs
+  Laws of words:
+  takes               Work.start up to Enter
+  width, banks_steps  how many lanes; the banks lane by lane
+  owner               Owner.end
+  adopt, finish, leave (up to Show), leave_end (the OLD code)
+  owner_start         Owner.start up to Wishes: Starts when no pieces were asked for, Begins up to Pieces.answer in each mode
+  epoch               Epoch.next, Epoch.see
+  report              Report
+  Joined with the state, in src/Targets/Spirv/Build/proofs:
+  lanes_bridge        Rest.law, and the step of N.Banks.now
+  lanes_boards        Boards.law, few
+  lanes_owner         Owner.end gives N.Firsts and the turned classes
+  lanes_report        after Report the board of the lane is N.Board.now for the next dispatch
+  lanes_links         the words of the areas are links of a view (link, holds, there, misses), a word of the first lane read by any lane (told), and the sizes (halves, fine follow from Small)
+  lanes_epoch         Epoch.see said of views: in the same epoch the memory stays; in another one 17, At.echo and At.full are 0, the epoch is that of the first lane, and At.made stays. Epoch.next for the first lane
+  lanes_finish        Finish, when the task that wants the value is not left: the record has the value, and said.now gives the two N.Word.comes that N.Said.now asks for
+  lanes_leave         Leave up to Show, with room, for 0 to 7 entries before the last: the lane writes the words of N.Left.at. Two.at, Entries.at, Frames.at, Lefts.at: the entries as words
+  lanes_adopt         Adopt for 1 to 8 entries: it reads these words back, and the lane has the entries, their frames, the own work, and the value in the frame of the next call
+  lanes_takes         Finish and Adopt as one law, for a task that was left
+  lanes_areas         Ar.Areas.fine of Finish, Leave and Adopt from S.Cells.fine, N.Cells.real and N.Spaces.order. Left as premises: the addresses up to the old space of the first lane have 32 bits (Fits), and the
+                      frame of the machine is between the machine and the links (Framed). lanes_areas_real: on the real state with an offer
+ON THE CODE OF 385d4080 (common base f50e61dd), laws of words, each with NAME_text and NAME_case:
+  leave_end           Leave.end: with a result the lane works again; without one it is free when it was in the last dispatch and the bank says that it left; else it waits
+  owner_start         as before, with the new last part (Last)
+  wishes              up to Early: T, T2 and Wish are set, Wish is 0 or 1, and the memory stays
+  halt                Halt up to Collect: the registers of the stop, the epoch, the mode, how the last stop of a turn collects
+  back                Back.go for a program WITHOUT flat arrays, to its end
+  first_start         Group.start: the first lane up to Echo (Root), another one up to Epoch.see (Lane), and from there to Echo (Then)
+  spares              a code without a put into the buffer k leaves it as it was; one without any put leaves the memory (quiet); moves: such a part that Go computes, as an equation
+packet has proved Echo, Early and Late (wip/packet).
+  decide_text, decide The two loops of Group.decide: which results are there (Hears), and whether the frame of such an entry is on top (Finds)
+  top                 Top for 0 to 8 entries (Tops). lanes_note_run.bend has only the case after Note
+  decides             Group.decide as parts: Helper (up to Work.start, with where its cells start), Owner (up to Owner.start), Idle (a lane with no turn: nothing), Turn (the end up to Top), Ends (the end with Top).
+                      Between them stands Work.start (work_start)
+  ones                a run that Go computes ends with ONE memory in which every word that is not in the list is as before (whole, stays). Use it for joins with the state
+  work_start          Work.start up to its last part (Part): Skips (no board read), Goes and Enters (after the first part of takes), Owner, Stays, Lefts (with leave_end). Part is word for word the code of
+                      work_over_text.bend of wip/packet, so Works and Idles go on from there
+  Build/proofs/lanes_starts       Owner.start with the state: N.Asks.now, View and Answered of lanes_main give that no question is open and that the words 34 and 38 are as N.Page.puts says; all other words
+                                  stay. For each mode but Mode.asked: there Pieces.answer comes first. lanes_starts_real: on the real state with an offer
+  In lanes_areas: framed, the frame of a call is between the machine and the links. It needs two = double(top) and the call at most at top; Framed is no premise of the state.
+  THE WORDS AS TREES, for a lane that goes on in place of another one (Build/proofs):
+  lanes_copies          pointers that everybody can read are copied to the watched words: the copies hold the same trees (watches), and the buffer holds the new memory (memory)
+  lanes_adopt_trees     Trees.law: Adopt.law, and the memory after it is At.After: the one before with these copies; the buffer has the same length
+  lanes_adopt_watched   Law: from the frames that N.Left.at names, S.Watched.at of the new lane in the memory after Adopt
+  sizes (Machine)       no code without a switch changes how long a buffer is. ones: stays.but, for a word that a run only reads
+OPEN AND MINE: N.Watched.at asks for more than S.Watched.at: how deep each watched frame is below the call (Frame.down). That comes from what the frames mean, not from Adopt. The trees of the value that Adopt gives to
+the next call (S.Holds.all of the call), and Leave the other way round (S.Holds.shown of what it writes). No example with written words for Trees.law and Law yet.
+OPEN, BY OTHERS: Pieces.* and Back.go with flat arrays (built, done), Collect with a stop (lanesmajor), Works, Idles and Park.look (packet, done), one dispatch of one lane as a whole (with link3).
+lanes_report has as premises that the entries from Fc on have the records of the open offers, and that a free lane has no task; that its pages are below 2^11 is now the clause of the state itself.
