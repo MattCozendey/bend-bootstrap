@@ -206,17 +206,31 @@ def comes(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
 # A lane that goes on
 # -------------------
 
-def goes.lane(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +t: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(ss, i, t), +way: Ta.Way(l, g, rs, gone, ss, u), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +y: S.View.of(u, i, N.Prog.two(g), v), +sv: Sc.Shared.same(v, u), +new: Vi.New(v, w, x), a: Gc.Alt(N.Lane.goes(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v), N.Lane.comes(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v))) ->
-  Gc.Alt(N.Lane.goes(g, i, own, c, es, S.Cells{k, shown2, ns2, ss2}, t, x), N.Lane.comes(g, i, own, c, es, S.Cells{k, shown2, ns2, ss2}, t, x)):
+def gone.first(g: N.Prog, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +t: S.Space, +v: Mm.Buffers, h: N.Lane.gathers(g, i, own, c, es, cs, t, v)) -> {i == 0n : Nat}:
+  match g h:
+    case N.Prog{_, _, _, _, _, _} Tuple{Tuple{e, _}, _}:
+      e
+
+def gathers.arrays(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +ne: No(Nat.is_eq(l, i)), +e: {i == 0n : Nat}, h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +sv: Sc.Shared.same(v, u), new: Vi.New(v, w, x)) -> Sc.Buffer.same(x, v, 2):
+  match h new:
+    case Tuple{Tuple{kn, _}, _} Tuple{_, sx}:
+      Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 2), Mm.Buffers.at(x, 2), Hd.arrays(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, v, x, later(l, i, e, ne), kn, sv, sx))
+
+def goes.lane(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +t: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(ss, i, t), +way: Ta.Way(l, g, rs, gone, ss, u), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +y: S.View.of(u, i, N.Prog.two(g), v), +sv: Sc.Shared.same(v, u), +new: Vi.New(v, w, x), a: Gc.Alt(N.Lane.goes(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v), Gc.Alt(N.Lane.comes(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v), N.Lane.gathers(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v)))) ->
+  Gc.Alt(N.Lane.goes(g, i, own, c, es, S.Cells{k, shown2, ns2, ss2}, t, x), Gc.Alt(N.Lane.comes(g, i, own, c, es, S.Cells{k, shown2, ns2, ss2}, t, x), N.Lane.gathers(g, i, own, c, es, S.Cells{k, shown2, ns2, ss2}, t, x))):
   match a:
     case Inl{a}:
       Inl{La.goes(g, i, own, c, es, m, shown, ns, ss, k, shown2, ns2, ss2, t, v, x, ctl(v, w, x, new), a, +ks => +n => +b => q => Ta.held(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, t, v, x, ne, ei, h, sv, new, ks, n, b, q))}
-    case Inr{+a}:
-      Inr{comes(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, own, c, es, t, v, x, ne, way, h, y, sv, new, a)}
+    case Inr{Inl{+a}}:
+      Inr{Inl{comes(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, own, c, es, t, v, x, ne, way, h, y, sv, new, a)}}
+    case Inr{Inr{+a}}:
+      +e0 = gone.first(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v, a)
+      Inr{Inr{La.gathers(g, i, own, c, es, m, shown, ns, ss, k, shown2, ns2, ss2, t, v, x, ctl(v, w, x, new), gathers.arrays(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, v, x, ne, e0, h, sv, new), a, +ks => +n => +b => q =>
+        (%e0 : Se.Lane.held(_, N.Prog.layout(g), ks, S.Cells{k, shown2, ns2, ss2}, t, n, b, x, N.Prog.two(g)); Ta.held(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, t, v, x, ne, ei, h, sv, new, ks, n, b, (%Equal.sym(Nat, i, 0n, e0) : Se.Lane.held(_, N.Prog.layout(g), ks, S.Cells{m, shown, ns, ss}, t, n, b, v, N.Prog.two(g)); q))))}}
 
 def goes.view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +e: U32, +said: Re.Nats(), +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +t: S.Space, +v: Mm.Buffers, +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(ss, i, t), pl: Gc.And(Ap.Of(ss2, i, t), Gc.Le(1n+i, 64n)), +way: Ta.Way(l, g, rs, gone, ss, u), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +vw: S.View.of(u, i, N.Prog.two(g), v), +sv: Sc.Shared.same(v, u),
   q: Hp.Ex(Mm.Buffers, x => Gc.And(Vi.New(v, w, x), S.View.of(w, i, N.Prog.two(g), x))), r: S.Records.at(es, S.Cells{k, shown2, ns2, ss2}), a1: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), a2: S.Link.is(v, N.Prog.two(g), 17, S.Doing(i, own)), a3: N.Own.place(own, v, N.Prog.two(g)), a4: N.Ready.of(v, N.Prog.two(g), own, es, said),
-  a5: Gc.Alt(N.Lane.goes(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v), N.Lane.comes(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v))) -> N.Task.goes(g, e, said, S.Cells{k, shown2, ns2, ss2}, w, S.Task{own, S.Hand.runs{i}, S.Point.call{c}, es}):
+  a5: Gc.Alt(N.Lane.goes(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v), Gc.Alt(N.Lane.comes(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v), N.Lane.gathers(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v)))) -> N.Task.goes(g, e, said, S.Cells{k, shown2, ns2, ss2}, w, S.Task{own, S.Hand.runs{i}, S.Point.call{c}, es}):
   match pl q:
     case Tuple{e2, _} Tuple{+x, Tuple{+new, y}}:
       +two = N.Prog.two(g)

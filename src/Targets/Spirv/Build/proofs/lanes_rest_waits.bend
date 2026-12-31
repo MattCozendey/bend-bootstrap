@@ -21,10 +21,11 @@ import ../../../../Compiler/Select/proofs/rel.bend as Rl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/zones.bend as Zo
-import ../../Machine/group.bend as G
 import ../../Machine/proofs/assign.bend as As
+import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/writes.bend as W
@@ -140,7 +141,7 @@ def few(+g: N.Prog, +i: Nat, +oid: Nat, +of: S.Offer, +ofs: S.Frames(), +es: Es(
       K.le.trans(1n+List.length(&2, S.Entry, es), 2n+List.length(&2, S.Entry, es), 8n, K.le.right(1n, 1n+List.length(&2, S.Entry, es)), e)
 
 def leaves.view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +b: U32, +e: U32, +said: Re.Nats(), +i: Nat, +own: Nat, +oi: Fl.Frame, +ob: Nc.Beside, +ofs: S.Frames(), +id: Nat, +o: S.Offer, +r: Nc.Beside, +fs: S.Frames(), +es: Es(), +t: S.Space, +v: Mm.Buffers, +bk: Bank(b), +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(ss, i, t), pl: Gc.And(Ap.Of(ss2, i, t), Gc.Le(1n+i, 64n)), +iz: S.Yes(S.Nats.has(ids, id)), +j: Gc.Spots.has(ns, id, 6n), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +sv: Sc.Shared.same(v, u),
-  q: Hp.Ex(Mm.Buffers, x => Gc.And(Vi.New(v, w, x), S.View.of(w, i, N.Prog.two(g), x))), r1: S.Record.at(S.Cells{k, shown2, ns2, ss2}, id, S.Offer.frame(o), fs), r2: S.Records.at(es, S.Cells{k, shown2, ns2, ss2}), a1: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), a2: N.Ready.of(v, N.Prog.two(g), Some{S.Own{own, S.Offer{oi, ob}, ofs}}, es, said),
+  q: Hp.Ex(Mm.Buffers, x => Gc.And(Vi.New(v, w, x), S.View.of(w, i, N.Prog.two(g), x))), r1: Gc.And(S.Record.at(S.Cells{k, shown2, ns2, ss2}, id, S.Offer.frame(o), fs), {Nat.is_eq(own, id) == False{} : Bool}), r2: S.Records.at(es, S.Cells{k, shown2, ns2, ss2}), a1: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), a2: N.Ready.of(v, N.Prog.two(g), Some{S.Own{own, S.Offer{oi, ob}, ofs}}, es, said),
   a3: N.Left.at(S.Cells{m, shown, ns, ss}, v, b, S.Task{Some{S.Own{own, S.Offer{oi, ob}, ofs}}, S.Hand.leaves{i}, S.Point.waits{id, o, r, fs}, es}), a4: S.Note.is(v, id, U32.add(6, N.Other(b)), 0), +a5: N.Lane.leaves(g, i, Some{S.Own{own, S.Offer{oi, ob}, ofs}}, es, r, fs, id, S.Cells{m, shown, ns, ss}, t, v)) ->
   N.Task.leaves(g, b, e, said, S.Cells{k, shown2, ns2, ss2}, w, S.Task{Some{S.Own{own, S.Offer{oi, ob}, ofs}}, S.Hand.leaves{i}, S.Point.waits{id, o, r, fs}, es}):
   match pl q:
@@ -161,6 +162,6 @@ def leaves(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Sp
   match own a:
     case None{} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{no, _}, _}}}}}}:
       match no:
-    case Some{S.Own{+oid, S.Offer{+oi, +ob}, +ofs}} Tuple{+a1, Tuple{a2, Tuple{+v, Tuple{+y, Tuple{Tuple{a3, a4}, Tuple{Tuple{a5, a6}, Tuple{+t, Tuple{+ei, a7}}}}}}}}:
+    case Some{S.Own{+oid, S.Offer{+oi, +ob}, +ofs}} Tuple{Tuple{+a1, oth}, Tuple{a2, Tuple{+v, Tuple{+y, Tuple{Tuple{a3, a4}, Tuple{Tuple{a5, a6}, Tuple{+t, Tuple{+ei, a7}}}}}}}}:
       leaves.view(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, b, e, said, i, oid, oi, ob, ofs, id, o, r, fs, es, t, v, bk, ne, ei, Ta.place(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, t, ne, ei, h), iz, recorded(m, shown, ns, ss, id, S.Offer.frame(o), fs, a1), h, Ta.shared(u, i, N.Prog.two(g), v, y), Ta.view(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, v, ne, Ki.snd.fit(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, t, ne, ei, h), h, y),
-        Ta.record(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, id, S.Offer.frame(o), fs, h, iz, a1), Ta.records(es, g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, h, ie, a2), a3, a4, a5, a6, a7)
+        (Ta.record(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, id, S.Offer.frame(o), fs, h, iz, a1), oth), Ta.records(es, g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, h, ie, a2), a3, a4, a5, a6, a7)

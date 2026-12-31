@@ -1,36 +1,30 @@
-STATE OF THE TRACK simrole (branch wip/simrole), 31 December, 21:07 UTC. Base merged: wip/lanesbase 2415c22c4. P = src/Targets/Spirv/Build/proofs
+STATE of wip/lanesproof: part A, "what is not of the lane l stays in a turn of l" (31 December, 21:15 UTC)
+Files: src/Targets/Spirv/Build/proofs/lanes_rest*.bend and lanes_saved*.bend. Base: wip/lanesbase f74ec7734 with wip/rest-root b956cafb4 merged in.
 
-GOAL  That a turn with many lanes ends: a number (Rank) falls with each dispatch.
- P/lanes_rank.bend    Rank(t, turns, a, r, bs, n): at most n dispatches are left. went: what the lanes did (Went) makes n smaller.
- P/lanes_went.bend    Went(t, l, a, r, bs, b, q, u): what the lane l did, as steps; the first lane makes progress. r, q: turns left in its call: Left(most, f), f: N.Far.
- P/lanes_now.bend     N.Far (on, to, gathers): the number of the first lane. X.far(i, ..): the clause X with this number; X = X.far(None, ..).
- P/lanes_most_turns.bend   since, steps: a walk from the start of a call has at most Most(t) steps, if all walks from there end (Stops).
-
-DONE (small books, all 0 refused)
- on 732a0891d: lanes_now 3116, lanes_lane_proof 4106, lanes_lane_call 3454, lanes_next_call 3479, lanes_rank 2238, lanes_most_turns 1404
- before the last merges only: lanes_went 1025, lanes_went_steps 1018, lanes_went_ends 1010 (end of a dispatch), lanes_turn_steps 1178, Machine/proofs/lane_open 1042
- lanes_went_still 1064: Went stays at the end of a lane. For End.law of simrow (premise Still there)
- lanes_sure_real 1837: a written-out state. N.Lane.goes holds with a walk of 2 turns: one jump is sure (N.Sure) and comes to no start, one comes to the start and is not sure. The code there is made for this, it is no compiled program.
-
+GOAL
+ Rest.law (lanes_rest_all.bend): when a turn of the lane l wrote only what Re.Step (lanes_rest.bend) allows, all clauses of the state that are not of l hold after it.
+ Fill.law (lanes_rest_all.bend): with the own clauses of l the state L.Open.on is whole again. The helper on wip/rest-root has its proof (lanes_rest_whole).
+ Tasks.law (lanes_rest_tasks.bend): the tasks that are not in the hand of l stay. Used by Rest.law.
+ Saved.law (lanes_saved.bend): a turn that stays in its call gives L.Open.on again. To be proven from Rest.law and Fill.law.
+DONE (small books, on 4efd45af6, the closed state of the rules; not yet judged again on wip/lanesbase)
+ lanes_rest_lane 1740, _task 1454, _kinds 2211 (goes, comes, gathers), _waits 2204, _packed 342 (the word of the pieces has its three parts), _idle 1501 (N.Lane.waits stays), _parks 2414 (parks, due), _saids 1629
+ lanes_rest_view, _shown, _places, _clear, _seen, _held, _notes, _left, _slots, _told, _word, _records, _cells_told, _real: 0 refused.
 OPEN
- Stops at the start of each call (premise of since and steps in lanes_most_turns): all walks end, whatever the host answers. From Turns.law, owner turnsend.
- Went in Lane.law: with simrow (lanes_lane.bend: After, Before). The number through lanes_open, lanes_close, lanes_still_*, lanes_main_proof: not begun.
- Count for the kind `joins`, then the other kinds (asked by the supervisor 20:57): not begun. Count is in P/lanes_jumps.bend:77. Look in the message of the supervisor's branch wip/orchestrator for the statement.
- Refused on the base, not mine: lanes_boots_act quiet.to, rests.to; lanes_halt_real places, watched; lanes_home_real (6); lanes_enter_again_real premises; lanes_enter_first_real cleaned; lanes_real_more (3, 1 unknown);
-  lanes_linked code.is, starts; Machine/proofs back, back_flat, halt, wishes: parts; pieces want.asks, want.goes, want.no; pieces_make make; group_ok ok.after; walk_sel op.has; turn_out run.turn.alloc, turn.after.alloc.write; lanes_rest_* (8, lanesproof).
-  No book: lane_law, lane_start, lanes_rest_join, both_act, Targets/Spirv/proof.
-
+ Tasks.law: lanes_rest_walk.bend and lanes_rest_tasks_law.bend are of the old text (Ta.Way has one more argument, u; due has the premises ne, the bank and Tk.Extra).
+ Its statement has two new premises, both of which Rest.law has: Re.Links.miss(ls), and Tk.Dealt(g, N.Other(r), cs, u) from N.Read.pieces and N.Pieces.are. Without them a due task is not kept.
+ Rest.law: lanes_rest_all.bend and lanes_rest_join.bend are of the old text. They need places for N.Lines, N.New.now, N.Asked.now, N.Echo.first, N.Read.pieces, N.Heard.pages and the premise Ro.Alone.right.
+ boards, all and whole did not hold on wip/rest-root b956cafb4: owner is the helper on that branch.
+ Saved.law: only its statement.
 NEXT
- 1. Count for `joins`: read the statement of the kinds in P/lanes_lane.bend (Jumps, Deed) and P/lanes_jumps.bend (Count, Tracks), then prove how many entries there are behind the jump.
- 2. The same for the other kinds.
- 3. With simrow: put lanes_went_still (still) in place of Still in lanes_end_law.bend.
-
+ 1. lanes_rest_walk.bend: goes and now with Ta.Way(l, g, rs, gone, ss, u); due with alone(Nat.is_eq(l, i), f1), Wa.other(r, bk) and the Extra. Then lanes_rest_tasks_law.bend: of() with the statement Tk.Tasks.law itself.
+ 2. lanes_rest_all.bend: the new clauses in Body.but and Reads. Then lanes_rest_join.bend: rest() without its premise l3.
+ 3. Saved.law for the turn that stays in its call: Rest.law with rs, ls, gone = Nil, then Fill.law with b = a.
 TRAPS
- The old W.Since of lanes_went.bend was FALSE (a call begins again after a collection). Do not bring it back; do not take built's bound 2 * most: it is Top(most) = 1 + 3 * most.
- A step of a walk that changes nothing would give walks of any length: Break.next only at status 4, Turned with Unmarked.
- N.Fns has the functions of the runtime too (done, eval, apply, call): a sure jump there begins the next call. Do not give Rt.done as a jump inside a call.
- Big numbers (Two(32n)) written out: "the core comes to a limit of its own". Keep them behind a parameter.
- A local value or a parameter that is Data and is used in types: -X, never +X: Data.
-
-HOW   bash handover/tools/ask2.sh Targets/Spirv/Build/proofs/NAME     (one small book; the last line has found, refused, unknown). "NO BOOK": see the error above it.
- python3 is not needed for this. Never chkdefs, Lean or the bend binary. More: handover/progress.txt, handover/brief.txt.
+ The mode must not be that of many lanes in N.Lane.comes: without that clause Tasks.law is false (it is in the base now).
+ In lanes_costs, lanes_next_call and lanes_turns the text of the base wins. Do not take a118c62df alone.
+ "an application past its head's known type" from the compiler is often a missing import alias: look at the aliases first.
+ A match on a cpu or a space must be open (S.Cpu{..}) before Call.at or Space.idle computes.
+HOW
+ bun tools/bend-synth/preflight.ts FILE ; then bun tools/check.ts FILE.bend .. : "the solver finds N of N defs". One file is 5 to 60 seconds.
+ The whole tree: UNCHECKED=1 bun tools/compile.ts src/main.bend .cache/w.bendtt
+ More on the parts: handover/state-lanesproof.txt

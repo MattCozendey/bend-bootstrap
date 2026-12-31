@@ -132,6 +132,15 @@ def goes(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +n:
       (S.Cpu{r1, r2, r3, r4, r5}, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (a1, (a2, ((saved(z, v, x, e, a3), ((status(w, v, x, e, a4), unread(last, w, v, x, e, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((h2(ks)(m)(t)(b1), right(4n, t, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
         task.words(own, c, k, es, xs, ys, two, m, ks, ns, ss, ns2, ss2, p, v, x, e, b3)))))))))))))))))))))
 
+# LEMMA. The first lane collects before it makes pieces. Its walk is on buffers of its own
+def gathers(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +n: H.Mem(), +sh: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +n2: H.Mem(), +sh2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +p: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), +f: Sc.Buffer.same(x, v, 2),
+  h: N.Lane.gathers(g, l, own, c, es, S.Cells{n, sh, ns, ss}, p, v), h2: @+ks: H.Spots() -> @+m: H.Mem() -> @+t: Mm.Buffers -> Se.Lane.held(0n, N.Prog.layout(g), ks, S.Cells{n, sh, ns, ss}, p, m, t, v, N.Prog.two(g)) -> Se.Lane.held(0n, N.Prog.layout(g), ks, S.Cells{n2, sh2, ns2, ss2}, p, m, t, x, N.Prog.two(g))) ->
+  N.Lane.gathers(g, l, own, c, es, S.Cells{n2, sh2, ns2, ss2}, p, x):
+  match g h:
+    case N.Prog{_, +ni, +y, +top, +two, +mk} Tuple{b0, Tuple{Tuple{g1, Tuple{g2, Tuple{+q, Tuple{g3, g4}}}}, Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{S.Cpu{+q1, +q2, +q3, +q4, +q5}, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+k, Tuple{+last, Tuple{Tuple{a1, Tuple{a2, a0}}, Tuple{a3, Tuple{Tuple{a4, Tuple{a5, a6}}, Tuple{+xs, Tuple{a7, Tuple{Tuple{b1, b2}, b3}}}}}}}}}}}}}}}}}}:
+      (b0, ((link(v, x, two, G.At.mode(), G.Mode.none(), e, g1), (Equal.trans(Maybe<&2, U32>, Me.Read(x, 2, 0), Me.Read(v, 2, 0), Some{0}, Vi.at.read(v, x, 2, 0, f), g2), (q, (link(v, x, two, G.At.many(), q, e, g3), g4)))), (S.Cpu{r1, r2, r3, r4, r5}, (S.Cpu{q1, q2, q3, q4, q5}, (z, (u, (w, (m, (ks, (j, (k, (last, ((a1, (a2, a0)), (a3, ((saved(z, v, x, e, a4), (status(w, v, x, e, a5), unread(last, w, v, x, e, a6))), (xs, (a7, ((h2(ks)(m)(w)(b1), right(4n, w, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
+        task.words(None{}, c, k, es, xs, Nil{}, two, m, ks, ns, ss, ns2, ss2, p, v, x, e, b3)))))))))))))))))))
+
 # the next turn reads only the memory and the shown cells of that time
 def jumps(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +q: Nc.Beside, +fs: S.Frames(), +a: S.Cpu, +u: Mm.Buffers, +m: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +p: S.Space, h: N.Lane.jumps(g, l, own, es, q, fs, a, u, S.Cells{m, ks, ns, ss}, p)) ->
   N.Lane.jumps(g, l, own, es, q, fs, a, u, S.Cells{m, ks, ns2, ss2}, p):
