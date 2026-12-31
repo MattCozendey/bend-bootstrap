@@ -104,6 +104,7 @@ import ./Targets/Spirv/Machine/proofs/lane_try.bend as LaneZonesTry
 import ./Targets/Spirv/Machine/proofs/lane_turns.bend as LaneTurnsProof
 import ./Targets/Spirv/Machine/proofs/lane_deals.bend as LaneDealsProof
 import ./Targets/Spirv/Machine/proofs/deals.bend as LaneRunsProof
+import ./Targets/Spirv/Machine/proofs/cuts.bend as LaneCutsProof
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath
