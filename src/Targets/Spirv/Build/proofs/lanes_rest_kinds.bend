@@ -24,6 +24,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/zones.bend as Zo
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/assign.bend as As
+import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/group.bend as Sl
@@ -176,6 +177,19 @@ def comes(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
       K.ft(N.Lane.comes(g, i, own, c, es, S.Cells{k, shown2, ns2, ss2}, t, x), Equal.trans(Bool, True{}, Nat.is_eq(l, i), False{}, (%Equal.sym(Nat, l, 0n, e) : {True{} == Nat.is_eq(_, i) : Bool}; %Equal.sym(Nat, i, 0n, zero.of(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v, a)) : {True{} == Nat.is_eq(0n, _) : Bool}; {==}), ne))
     case Inr{q}:
       comes.go(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, own, c, es, t, v, x, ne, zero.of(g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v, a), h, still(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, h, q), sv, new, a)
+
+# That there are not many lanes, as the first lane has it in v
+def Mode.few(+two: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool}))
+
+def room.fits(+two: Nat, +h: Re.Room(two)) -> S.Yes(Nm.fits(Nu.n32(), Sl.Slice.size(two))):
+  Nm.fits.le(Nu.n32(), Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), K.le.add(Sl.Slice.size(two), Nat.mul(63n, Sl.Slice.size(two))), Vi.fits(two, h))
+
+# LEMMA. With this clause in N.Lane.comes nobody is on the way back while there are many lanes
+def few.no(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +f: S.Yes(Nm.fits(Nu.n32(), Sl.Slice.size(two))), y: S.View.of(u, 0n, two, v), a: S.Link.is(u, two, G.At.mode(), G.Mode.many()), h: Mode.few(two, v)) -> Empty:
+  match h:
+    case Tuple{+m, Tuple{+e, +n}}:
+      K.ft(Empty, (%Equal.sym(U32, G.Mode.many(), m, K.some.inj(U32, G.Mode.many(), m, Equal.trans(Maybe<&2, U32>, Some{G.Mode.many()}, S.Link(v, two, G.At.mode()), Some{m}, Equal.sym(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), Some{G.Mode.many()}, Sw.slot.link(u, 0n, two, v, 49n, G.Mode.many(), f, {==}, y, Sw.first.slot(u, two, 49n, G.Mode.many(), a))), e))) : {U32.is_eq(_, G.Mode.many()) == False{} : Bool}; n))
 
 # A lane that goes on
 # -------------------

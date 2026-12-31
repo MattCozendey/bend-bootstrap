@@ -1,7 +1,7 @@
 # All that is not of the lane stays: the join
 # ===========================================
 #
-# LEMMA rest: Rest.law of ./lanes_rest_all.bend from the laws of the single clauses. Three of them are premises here: Real.law and Told.law of ./lanes_rest_cells.bend, and Tasks.law of ./lanes_rest_tasks.bend.
+# LEMMA rest: Rest.law of ./lanes_rest_all.bend from the laws of the single clauses. One of them is a premise here: Tasks.law of ./lanes_rest_tasks.bend.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -28,6 +28,8 @@ import ./lanes_rest_boards.bend as Bo
 import ./lanes_rest_first.bend as Fi
 import ./lanes_rest_memory.bend as Mo
 import ./lanes_rest_others.bend as Ot
+import ./lanes_rest_real.bend as Rl
+import ./lanes_rest_cells_told.bend as Td
 import ./lanes_rest_all.bend as Al
 
 def No(b: Bool) -> Data:
@@ -231,7 +233,7 @@ def reads(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
       ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(r1), Bo.deal()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hw)(hr)(harmless.left(rs, S.Tasks.owns(Re.Tasks.but(ts, l)), S.Tasks.wants(Re.Tasks.but(ts, l)), u, ha))(r2)),
         (said.first(l, N.Firsts(u, N.Prog.two(g), r, e, wd, m, p, k, c), N.Firsts(w, N.Prog.two(g), r, e, wd, m, p, k, c), r3, f => Bo.firsts()(g)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(r)(e)(wd)(m)(p)(k)(c)(hr)(f)), Bo.banks()(g)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(r)(l)(wd)(r4)))
 
-# LAW, from three of the laws of the clauses
-def rest(l1: Ce.Real.law(), l2: Ce.Told.law(), l3: Tk.Tasks.law()) -> Al.Rest.law():
+# LAW, from Tasks.law
+def rest(l3: Tk.Tasks.law()) -> Al.Rest.law():
   +g => +q => +s => +r => +e => +wd => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +a => +w0 => +m => +p => +k => +c => +hw => +h0 => +hr => +st => +mi => +ba => +over => +rr => +n1 => +n2 => +tn => gr => ck => hb => hd =>
-    (body(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, mi, hw, hr, ba, over, rr, n1, n2, tn, gr, ck, l1, l2, l3, hb), reads(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, w0, a, m, p, k, c, st, boards.miss(ls, mi), hw, h0, hr, rr, hd))
+    (body(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, mi, hw, hr, ba, over, rr, n1, n2, tn, gr, ck, Rl.real(), Td.told(), l3, hb), reads(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, w0, a, m, p, k, c, st, boards.miss(ls, mi), hw, h0, hr, rr, hd))
