@@ -424,3 +424,207 @@ def seen(c: Fl.Code, +bs: M.Bs(), +h0: Nc.Holes(), +hs: Nc.Holes(), +u: Q.In(h0,
       K.none.some(Fl.Code, Seen(0n, bs, Fl.Code.min{x0, x1}, hs, v, js, e), r, q)
     case Fl.Code.stuck{}:
       K.none.some(Fl.Code, Seen(0n, bs, Fl.Code.stuck{}, hs, v, js, e), r, q)
+
+# The offer
+# ---------
+
+# what main sends for the frame f with the values vs, when its cut has the mask m: the levels whose bit is there, and holes for the others
+def Row.values(vs: Fl.Val, +m: U32, +i: Nat) -> Fl.Val:
+  match vs:
+    case Fl.Val.con{x, rest}:
+      Fl.Val.con{Bool.pick(Fl.Val, Mb.Goes(m, i), x, Fl.Val.opq{}), Row.values(rest, m, 1n+i)}
+    case _:
+      Fl.Val.nil{}
+
+def Row.holes(vs: Fl.Val, +m: U32, +i: Nat) -> Nc.Holes():
+  match vs:
+    case Fl.Val.con{_, rest}:
+      Nc.Holes.add(Mb.Goes(m, i), i, Row.holes(rest, m, 1n+i))
+    case _:
+      Nil{}
+
+def Row.offer(f: Nt.Fn, +vs: Fl.Val, +m: U32) -> Pa.Offer:
+  Pa.Offer{f, Row.values(vs, m, 1n), Con{0n, Row.holes(vs, m, 1n)}}
+
+def Env(+vs: Fl.Val) -> Fl.Val:
+  Fl.Val.con{Fl.Val.opq{}, vs}
+
+# the block of the frame F: its code c has a cut, and starts with the values of F
+type At is Data:
+  At{bs: M.Bs(), f: Nt.Fn, vs: Fl.Val, c: Fl.Code}
+
+def At.place(x: At) -> Pa.Place:
+  match x:
+    case At{_, f, vs, _}:
+      Pa.Place{Fl.Frame{f, vs}, [0n]}
+
+def At.bs(x: At) -> M.Bs():
+  match x:
+    case At{bs, _, _, _}:
+      bs
+
+def At.mask(x: At) -> U32:
+  match x:
+    case At{_, _, +vs, +c}:
+      Cu.Mask.of(Fl.Val.length(vs), c, 1n+Fl.Val.length(vs), Cu.End.value{})
+
+def At.long(x: At) -> Nat:
+  match x:
+    case At{_, _, vs, _}:
+      Fl.Val.length(vs)
+
+def At.depth(x: At) -> Nat:
+  match x:
+    case At{_, _, _, c}:
+      depth(c)
+
+def At.good(x: At) -> Data:
+  match x:
+    case At{+bs, +f, +vs, +c}:
+      K.P2(K.P2({Fl.Step.ret(bs, Fl.Val.opq{}, [Fl.Frame{f, vs}]) == Wa.St(c, Env(vs), Nil{}) : Fl.Step}, Comes(bs, c, Env(vs), Nil{})),
+        K.P2(T(Nat.is_lt(Fl.Val.length(vs), 32n)), A.Ex(Fl.Code, r => {Cu.Code.cut(c, 1n+Fl.Val.length(vs), [0n], Cu.End.value{}) == Some{r} : MC()})))
+
+def none.not(b: Wa.MB()) -> {Pa.Beside.is_none(b) == Bool.not(Maybe.is_some(&2, Nc.Beside, b)) : Bool}:
+  match b:
+    case Some{_}:
+      {==}
+    case None{}:
+      {==}
+
+# what the frame finds with the holes hs
+def frame.seen(x: At, +g: At.good(x), +hs: Nc.Holes(), +u: Q.In([0n], hs)) -> Data:
+  match x:
+    case At{+bs, +f, +vs, +c}:
+      K.P2({Nc.Frame.beside(depth(c), bs, hs, Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : Wa.MB()},
+        {Maybe.is_some(&2, Nc.Beside, Nc.Frame.beside(1n+depth(c), bs, hs, Fl.Frame{f, vs}, Fl.Val.opq{})) == is.cut(c, 1n+Fl.Val.length(vs), hs, Cu.End.value{}) : Bool})
+
+def frame.sees(x: At, +g: At.good(x), +hs: Nc.Holes(), +u: Q.In([0n], hs)) -> frame.seen(x, g, hs, u):
+  match x g:
+    case At{+bs, +f, +vs, +c} Tuple{Tuple{+a, +y}, Tuple{_, Tuple{+r, +q}}}:
+      %Equal.sym(Fl.Step, Fl.Step.ret(bs, Fl.Val.opq{}, [Fl.Frame{f, vs}]), Wa.St(c, Env(vs), Nil{}), a) : K.P2({Nc.Beside.find(depth(c), bs, _, hs) == None{} : Wa.MB()},
+        {Maybe.is_some(&2, Nc.Beside, Nc.Beside.find(1n+depth(c), bs, _, hs)) == is.cut(c, 1n+Fl.Val.length(vs), hs, Cu.End.value{}) : Bool})
+      seen(c, bs, [0n], hs, u, Env(vs), Nil{}, Cu.End.value{}, r, q, y)
+
+# FACT: the test of the law for the level 1 + i is the bit of the mask
+def needs(x: At, +g: At.good(x), +i: Nat, +l: T(Nat.is_lt(i, At.long(x)))) -> {Pa.Place.needs(At.depth(x), At.bs(x), At.place(x), 1n+i) == Mb.Goes(At.mask(x), 1n+i) : Bool}:
+  match x g:
+    case At{+bs, +f, +vs, +c} Tuple{+a, Tuple{+few, +q}}:
+      +hs = {Con{1n+i, Con{0n, Nil{}}} : Nc.Holes()}
+      +n = {1n+Fl.Val.length(vs) : Nat}
+      +b = {Nc.Frame.beside(1n+depth(c), bs, hs, Fl.Frame{f, vs}, Fl.Val.opq{}) : Wa.MB()}
+      Equal.trans(Bool, Pa.Beside.is_none(b), Bool.not(Maybe.is_some(&2, Nc.Beside, b)), Mb.Goes(Cu.Mask.of(Fl.Val.length(vs), c, n, Cu.End.value{}), 1n+i), none.not(b),
+        Equal.trans(Bool, Bool.not(Maybe.is_some(&2, Nc.Beside, b)), Bool.not(is.cut(c, n, hs, Cu.End.value{})), Mb.Goes(Cu.Mask.of(Fl.Val.length(vs), c, n, Cu.End.value{}), 1n+i),
+          Equal.cong(Bool, Bool, t => Bool.not(t), Maybe.is_some(&2, Nc.Beside, b), is.cut(c, n, hs, Cu.End.value{}),
+            K.p2.snd({Nc.Frame.beside(depth(c), bs, hs, Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : Wa.MB()}, {Maybe.is_some(&2, Nc.Beside, b) == is.cut(c, n, hs, Cu.End.value{}) : Bool}, frame.sees(At{bs, f, vs, c}, (a, (few, q)), hs, {==}))),
+          Equal.sym(Bool, Mb.Goes(Cu.Mask.of(Fl.Val.length(vs), c, n, Cu.End.value{}), 1n+i), Bool.not(is.cut(c, n, hs, Cu.End.value{})), Mb.bit(Fl.Val.length(vs), c, n, Cu.End.value{}, i, l, few))))
+
+# the level j comes before r more
+def before(+j: Nat, +r: Nat, +n: Nat, e: {Nat.add(j, 1n+r) == n : Nat}) -> T(Nat.is_lt(j, n)):
+  %e : T(Nat.is_lt(j, _))
+  %Equal.sym(Nat, Nat.add(j, 1n+r), 1n+Nat.add(j, r), K.add.succ(j, r)) : T(Nat.is_lt(j, _))
+  K.le.lt(j, 1n+Nat.add(j, r), K.le.add(j, r))
+
+def after(+j: Nat, +r: Nat, +n: Nat, e: {Nat.add(j, 1n+r) == n : Nat}) -> {Nat.add(1n+j, r) == n : Nat}:
+  %K.add.succ(j, r) : {_ == n : Nat}
+  e
+
+def values.eq(ws: Fl.Val, +x: At, +g: At.good(x), +j: Nat, +e: {Nat.add(j, Fl.Val.length(ws)) == At.long(x) : Nat}) -> {Pa.Offer.values(At.depth(x), At.bs(x), At.place(x), ws, 1n+j) == Row.values(ws, At.mask(x), 1n+j) : Fl.Val}:
+  match ws:
+    case Fl.Val.con{+y, +rest}:
+      +r = Fl.Val.length(rest)
+      %Equal.sym(Bool, Pa.Place.needs(At.depth(x), At.bs(x), At.place(x), 1n+j), Mb.Goes(At.mask(x), 1n+j), needs(x, g, j, before(j, r, At.long(x), e))) :
+        {Fl.Val.con{Bool.pick(Fl.Val, _, y, Fl.Val.opq{}), Pa.Offer.values(At.depth(x), At.bs(x), At.place(x), rest, 2n+j)} == Row.values(Fl.Val.con{y, rest}, At.mask(x), 1n+j) : Fl.Val}
+      Equal.cong(Fl.Val, Fl.Val, z => Fl.Val.con{Bool.pick(Fl.Val, Mb.Goes(At.mask(x), 1n+j), y, Fl.Val.opq{}), z}, Pa.Offer.values(At.depth(x), At.bs(x), At.place(x), rest, 2n+j), Row.values(rest, At.mask(x), 2n+j),
+        values.eq(rest, x, g, 1n+j, after(j, r, At.long(x), e)))
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+
+def holes.eq(ws: Fl.Val, +x: At, +g: At.good(x), +j: Nat, +e: {Nat.add(j, Fl.Val.length(ws)) == At.long(x) : Nat}) -> {Pa.Offer.holes(At.depth(x), At.bs(x), At.place(x), ws, 1n+j) == Row.holes(ws, At.mask(x), 1n+j) : Nc.Holes()}:
+  match ws:
+    case Fl.Val.con{+y, +rest}:
+      +r = Fl.Val.length(rest)
+      %Equal.sym(Bool, Pa.Place.needs(At.depth(x), At.bs(x), At.place(x), 1n+j), Mb.Goes(At.mask(x), 1n+j), needs(x, g, j, before(j, r, At.long(x), e))) :
+        {Nc.Holes.add(_, 1n+j, Pa.Offer.holes(At.depth(x), At.bs(x), At.place(x), rest, 2n+j)) == Row.holes(Fl.Val.con{y, rest}, At.mask(x), 1n+j) : Nc.Holes()}
+      Equal.cong(Nc.Holes(), Nc.Holes(), z => Nc.Holes.add(Mb.Goes(At.mask(x), 1n+j), 1n+j, z), Pa.Offer.holes(At.depth(x), At.bs(x), At.place(x), rest, 2n+j), Row.holes(rest, At.mask(x), 2n+j),
+        holes.eq(rest, x, g, 1n+j, after(j, r, At.long(x), e)))
+    case Fl.Val.lab{_}:
+      {==}
+    case Fl.Val.opq{}:
+      {==}
+    case Fl.Val.rfl{}:
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
+    case Fl.Val.ctor{_, _}:
+      {==}
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
+    case Fl.Val.word{_, _}:
+      {==}
+    case Fl.Val.odd{_}:
+      {==}
+    case Fl.Val.fun{_, _}:
+      {==}
+    case Fl.Val.exp{_, _}:
+      {==}
+    case Fl.Val.nil{}:
+      {==}
+
+def first.some(m: Wa.MB(), z: Wa.MB(), +t: Pa.Offer, a: {m == None{} : Wa.MB()}, b: T(Maybe.is_some(&2, Nc.Beside, z))) -> {Pa.Offer.if(Pa.Beside.first(m, z), t) == Some{t} : Maybe<&2, Pa.Offer>}:
+  match m z:
+    case None{} Some{_}:
+      {==}
+    case None{} None{}:
+      K.ff({Pa.Offer.if(None{}, t) == Some{t} : Maybe<&2, Pa.Offer>}, b)
+    case Some{+y} _:
+      K.none.some(Nc.Beside, {Pa.Offer.if(None{}, t) == Some{t} : Maybe<&2, Pa.Offer>}, y, Equal.sym(Wa.MB(), Some{y}, None{}, a))
+
+def some.is(m: MC(), +r: Fl.Code, e: {m == Some{r} : MC()}) -> T(Maybe.is_some(&2, Fl.Code, m)):
+  %Equal.sym(MC(), m, Some{r}, e) : T(Maybe.is_some(&2, Fl.Code, _))
+  {==}
+
+def At.row(x: At) -> Pa.Offer:
+  match x:
+    case At{+bs, +f, +vs, +c}:
+      Row.offer(f, vs, At.mask(At{bs, f, vs, c}))
+
+# FACT: the offer of the frame is what main sends for it
+def offer(x: At, +g: At.good(x)) -> {Pa.Place.offer(At.depth(x), At.bs(x), At.place(x)) == Some{At.row(x)} : Maybe<&2, Pa.Offer>}:
+  match x g:
+    case At{+bs, +f, +vs, +c} Tuple{+a, Tuple{+few, Tuple{+r, +q}}}:
+      +y = {At{bs, f, vs, c} : At}
+      +h = {(a, (few, (r, q))) : At.good(y)}
+      +k = depth(c)
+      +p = {At.place(y) : Pa.Place}
+      +n = {1n+Fl.Val.length(vs) : Nat}
+      +s = {frame.sees(y, h, [0n], {==}) : K.P2({Nc.Frame.beside(k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : Wa.MB()}, {Maybe.is_some(&2, Nc.Beside, Nc.Frame.beside(1n+k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{})) == is.cut(c, n, [0n], Cu.End.value{}) : Bool})}
+      %values.eq(vs, y, h, 0n, {==}) : {Pa.Place.offer(k, bs, p) == Some{Pa.Offer{f, _, Con{0n, Row.holes(vs, At.mask(y), 1n)}}} : Maybe<&2, Pa.Offer>}
+      %holes.eq(vs, y, h, 0n, {==}) : {Pa.Place.offer(k, bs, p) == Some{Pa.Offer{f, Pa.Offer.values(k, bs, p, vs, 1n), Con{0n, _}}} : Maybe<&2, Pa.Offer>}
+      first.some(Nc.Frame.beside(k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}), Nc.Frame.beside(1n+k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}), Pa.Offer.make(k, bs, p),
+        K.p2.fst({Nc.Frame.beside(k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : Wa.MB()}, {Maybe.is_some(&2, Nc.Beside, Nc.Frame.beside(1n+k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{})) == is.cut(c, n, [0n], Cu.End.value{}) : Bool}, s),
+        (%Equal.sym(Bool, Maybe.is_some(&2, Nc.Beside, Nc.Frame.beside(1n+k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{})), is.cut(c, n, [0n], Cu.End.value{}), K.p2.snd({Nc.Frame.beside(k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : Wa.MB()}, {Maybe.is_some(&2, Nc.Beside, Nc.Frame.beside(1n+k, bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{})) == is.cut(c, n, [0n], Cu.End.value{}) : Bool}, s)) : T(_);
+          some.is(Cu.Code.cut(c, n, [0n], Cu.End.value{}), r, q)))
