@@ -427,3 +427,7 @@ def good(+n: Re.Nums, +t: Nt.Cell, +d: Bool, +h: Nat, +ru: Rl.Rule, +rl: U32, +r
   %Equal.sym(U32, rl, Cd.Low8(h), el) : {Rl.Good(ru, _, rh) == True{} : Bool}
   %Equal.sym(U32, rh, Re.Number(n, Cd.Ptr.high(t, d, True{})), eh) : {Rl.Good(ru, Cd.Low8(h), _) == True{} : Bool}
   high.no(t, n, d, h, ru, hd, hq)
+
+def held(+n: Re.Nums, +t: Nt.Cell, +d: Bool, +h: Nat, +lo: U32, +hi: U32, r: Re.Whole(n, Nt.Wd.ptr{t, d, h, True{}}, lo, hi)) -> Re.Held(n, t):
+  ((_, s), _) = r
+  s

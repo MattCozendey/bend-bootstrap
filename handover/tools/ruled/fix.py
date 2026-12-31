@@ -28,19 +28,19 @@ TURN={ # the turns that are not said by one of does.bend
 }
 GIVE=['give.step.put','give.step.woke','give.step.exact','give.step']
 def change(m,k,p):
-    p=re.sub(r'(?<![\w.])D\.(none|one|both)\(',r'Qu.\1(',p) if k!='new.body.put' else p
-    p=re.sub(r'(?<![\w.])Ts\.turn\(1, ',r'Qo.less(',p)
+    p=re.sub(r'(?<![\w.])D\.(none|one|both)\(',r'Qr.\1(ru, ',p) if k!='new.body.put' else p
+    p=re.sub(r'(?<![\w.])Ts\.turn\(1, ',r'Qo.less(ru, ',p)
     i=0
     while True:
-        x=re.compile(r'(?<![\w.])Qu\.(none|one|both)\(').search(p,i)
+        x=re.compile(r'(?<![\w.])Qr\.(none|one|both)\(').search(p,i)
         if not x: break
-        a,j=args(p,x.end()-1); pf='{==}' if a[0].isdigit() else 'oo' if a[0]=='op' else '{==}'
+        a,j=args(p,x.end()-1); pf='oo' if a[1]=='op' else '{==}'
         p=p[:j]+', '+pf+p[j:]; i=x.end()
     if (m,k) in TURN:
         x=re.search(r'(?<![\w.])Aw\.going\(',p); a,j=args(p,x.end()-1); t=a[-1]
-        h=p[:j].rindex(t); p=p[:h]+'('+TURN[(m,k)]+',\n      '+t+')'+p[h+len(t):]
+        h=p[:j].rindex(t); p=p[:h]+'(Qr.fine.other(ru, '+', '.join(a[2:9])+', '+TURN[(m,k)]+'),\n      '+t+')'+p[h+len(t):]
         p=re.sub(r'(?m)(?<!\+)\bins(\)+ = (?:hins|d5))',r'+ins\1',p); p=re.sub(r'(?m)^  ins: S\.Ins',r'  +ins: S.Ins',p)
-    if m=='step' and k=='Advance': p=p.replace('S.Turns(','Qu.Turns(')
+    if m=='step' and k=='Advance': p=p.replace('S.Turns(','Qr.Turns(ru, ')
     if m=='grow':
         p=p.replace('def step.val.scratch.put(+op: U32, ','def step.val.scratch.put(+op: U32, +oo: Qu.Is(op), ')
         p=re.sub(r'(?<!def )(?<![\w.])step\.val\.scratch\.put\((\d+), ',r'step.val.scratch.put(\1, {==}, ',p)
