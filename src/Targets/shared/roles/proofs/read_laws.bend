@@ -7,7 +7,6 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
-import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/turn_bytes.bend as By
 import ../../../Pair/body.bend as B
 import ../names.bend as Nm
@@ -49,7 +48,6 @@ law block.read:
   for +held: S.Kids.at(kids, m, new, old, t)
   for +x: Fl.Val
   for +means: {B.Body.is(Ns.Names.of(ns, us), kids, bs) == Some{B.Item.val{x}} : Maybe<&2, B.Item>}
-  for +good: {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}
   for +k: Nat
   for +steps: Gc.Le(Nat.add(Nat.mul(16n, n), 32n), k)
   S.Took(x, y, q, max, m, new, old, r, g, n, Gc.Fn.run(k, Nt.Fn.rt{Bl.Code.read(b)}, [Nt.Wd.adr{a}, Nt.Wd.num{By.len(xs)}, Nt.Wd.num{Nat.add(By.len(xs), By.len(bs))}, Nt.Wd.adr{s}], Hp.State.of(m, r, g), fs))
@@ -87,7 +85,6 @@ law block.reads:
   for +held: S.Kids.at(kids, m, new, old, t)
   for +x: Fl.Val
   for +means: {B.Body.is(Ns.Names.of(ns, us), kids, bs) == Some{B.Item.val{x}} : Maybe<&2, B.Item>}
-  for +good: {Re.Val.is_good(x, Re.Place.value{}) == True{} : Bool}
   for +k: Nat
   for +steps: Gc.Le(Nat.add(Nat.mul(16n, n), 32n), k)
   for +known: {S.Cells.are_known(Maybe.default(&2, B.Cells(), B.Cells.of(bs), Nil{})) == True{} : Bool}
