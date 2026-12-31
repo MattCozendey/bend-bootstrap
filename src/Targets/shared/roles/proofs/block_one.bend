@@ -88,8 +88,8 @@ def goes.no(-d: Data, h: Gc.And({False{} == True{} : Bool}, d)) -> Empty:
 def zeros(+k: Word(24n)) -> {Word.and(24n, k, Word.zero(24n)) == Word.zero(24n) : Word(24n)}:
   Wo.and.zero(24n, k)
 
-def offer.plain(+k: Word(24n)) -> {Bool.not(Nat.is_eq(B.Word.tag(S.Offer.high(k)), 16n)) && Bool.not(Nat.is_eq(B.Word.tag(S.Offer.high(k)), 14n)) == True{} : Bool}:
-  %Equal.sym(Word(24n), Word.and(24n, k, Word.zero(24n)), Word.zero(24n), zeros(k)) : {Bool.not(Nat.is_eq(U32.to_nat(U32{WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, _}}}}}}}}}), 16n)) && Bool.not(Nat.is_eq(U32.to_nat(U32{WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, _}}}}}}}}}), 14n)) == True{} : Bool}
+def offer.plain(+k: Word(24n)) -> {Bool.not(Nat.is_eq(B.Word.tag(S.Offer.high(k)), 16n)) && (Bool.not(Nat.is_eq(B.Word.tag(S.Offer.high(k)), 14n)) && Bool.not(Nat.is_eq(B.Word.tag(S.Offer.high(k)), 10n)) && Bool.not(Nat.is_eq(B.Word.tag(S.Offer.high(k)), 11n))) == True{} : Bool}:
+  %Equal.sym(Word(24n), Word.and(24n, k, Word.zero(24n)), Word.zero(24n), zeros(k)) : {Bool.not(Nat.is_eq(U32.to_nat(U32{WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, _}}}}}}}}}), 16n)) && (Bool.not(Nat.is_eq(U32.to_nat(U32{WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, _}}}}}}}}}), 14n)) && Bool.not(Nat.is_eq(U32.to_nat(U32{WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, _}}}}}}}}}), 10n)) && Bool.not(Nat.is_eq(U32.to_nat(U32{WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, _}}}}}}}}}), 11n))) == True{} : Bool}
   {==}
 
 def push.word(+bn: B.Names, +kids: B.Vals(), +lo: U32, +hi: U32, g: Me.Got()) -> {Me.Push(bn, kids, B.Cell{lo, hi}, g) == S.Word.push(bn, kids, lo, hi, g) : Me.Got()}:

@@ -13,7 +13,7 @@ import ./names_spec.bend as Ns
 import ./block_spec.bend as S
 import ./fits_spec.bend as Fs
 
-# LAW: the writer gives none, or each value of the entries fits. st: what the entries leave, so none of them is for nothing.
+# LAW: the writer gives none, or each value of the entries fits, with no function and no thunk in it. st: what the entries leave, so none of them is for nothing.
 # The other premises are those of block.write
 law block.fits:
   for +fs: List<&2, Nt.Fun>

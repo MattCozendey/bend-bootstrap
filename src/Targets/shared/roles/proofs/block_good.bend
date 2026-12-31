@@ -175,7 +175,7 @@ def item.is(+es: List<&2, S.Entry>, +bn: B.Names, +kids: B.Vals(), +i: B.Item, +
 def ok.of(es: List<&2, S.Entry>, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +z: Nat, s: Nat, h: S.Entries.at(es, m, new, old, z, s), fit: Fs.Entries.fit(es)) -> Entries.ok(es):
   match es s h fit:
     case Nil{} _ _ _: Unit{}
-    case Con{S.Entry.val{+x}, +rest} 2n+(+t) Tuple{Tuple{Tuple{a, _}, _}, more} Tuple{f, after}: ((f, a), ok.of(rest, m, new, old, z, t, more, after))
+    case Con{S.Entry.val{+x}, +rest} 2n+(+t) Tuple{Tuple{Tuple{a, _}, _}, more} Tuple{Tuple{f, _}, after}: ((f, a), ok.of(rest, m, new, old, z, t, more, after))
     case Con{S.Entry.hole{}, +rest} 2n+(+t) Tuple{_, more} after: ok.of(rest, m, new, old, z, t, more, after)
     case Con{S.Entry.child{_}, +rest} 2n+(+t) Tuple{_, more} after: ok.of(rest, m, new, old, z, t, more, after)
     case Con{S.Entry.offer{_, _}, +rest} 2n+(+t) Tuple{_, more} after: ok.of(rest, m, new, old, z, t, more, after)
