@@ -682,6 +682,7 @@ import ./Targets/Spirv/Build/proofs/lane_called.bend as SpirvLaneCalled
 import ./Targets/Spirv/Build/proofs/lanes_along.bend as SpirvLanesAlong
 import ./Targets/Spirv/Build/proofs/lanes_boot_open.bend as SpirvLanesBootOpen
 import ./Targets/Spirv/Build/proofs/lanes_solo_serve.bend as SpirvLanesSoloServe
+import ./Targets/Spirv/Machine/proofs/host/cut_walk.bend as MachineCutWalk
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
