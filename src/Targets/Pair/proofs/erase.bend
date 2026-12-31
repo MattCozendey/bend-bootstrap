@@ -124,11 +124,12 @@ def node.all(~V: Data, x: Maybe<&2, V>, l: Tr.Tree<Maybe<&2, V>>, r: Tr.Tree<May
     case None{} Tr.Tree.none{} Tr.Tree.none{}: Unit{}
 
 def side.all(~V: Data, b: Bool, +x: Maybe<&2, V>, +l: Tr.Tree<Maybe<&2, V>>, +r: Tr.Tree<Maybe<&2, V>>, +l2: Tr.Tree<Maybe<&2, V>>, +r2: Tr.Tree<Maybe<&2, V>>, -q: Nat -> V -> Data, hx: Ta.Holds(V, x, q(0n)),
-  hl: Ta.All(V, l, k => q(Ta.Child(0n, k))), hr: Ta.All(V, r, k => q(Ta.Child(1n, k))), hl2: Ta.All(V, l2, k => q(Ta.Child(0n, k))), hr2: Ta.All(V, r2, k => q(Ta.Child(1n, k)))) ->
+  hl: Ta.All(V, l, k => q(Ta.Child(0n, k))), hr: Ta.All(V, r, k => q(Ta.Child(1n, k))),
+  fl: Ta.All(V, l, k => q(Ta.Child(0n, k))) -> Ta.All(V, l2, k => q(Ta.Child(0n, k))), fr: Ta.All(V, r, k => q(Ta.Child(1n, k))) -> Ta.All(V, r2, k => q(Ta.Child(1n, k)))) ->
   Ta.All(V, Bool.pick(Unit -> Tr.Tree<Maybe<&2, V>>, b, _ => C.Tree.node(~V, x, l2, r), _ => C.Tree.node(~V, x, l, r2))(Unit{}), q):
   match b:
-    case True{}: node.all(~V, x, l2, r, q, (hx, (hl2, hr)))
-    case False{}: node.all(~V, x, l, r2, q, (hx, (hl, hr2)))
+    case True{}: node.all(~V, x, l2, r, q, (hx, (fl(hl), hr)))
+    case False{}: node.all(~V, x, l, r2, q, (hx, (hl, fr(hr))))
 
 def root.all(~V: Data, x: Maybe<&2, V>, l: Tr.Tree<Maybe<&2, V>>, r: Tr.Tree<Maybe<&2, V>>, -q: Nat -> V -> Data, h: Ta.All(V, Tr.Tree.node{x, l, r}, q)) -> Ta.All(V, C.Tree.node(~V, None{}, l, r), q):
   match h:
@@ -139,9 +140,9 @@ def erase.all(~V: Data, t: Tr.Tree<Maybe<&2, V>>, -q: Nat -> V -> Data, +d: Nat,
   match t d h:
     case Tr.Tree.none{} _ _: Unit{}
     case Tr.Tree.node{x, l, r} 0n here: root.all(~V, x, l, r, q, here)
-    case Tr.Tree.node{+x, +l, +r} 1n+(+p) Tuple{hx, Tuple{+hl, +hr}}:
+    case Tr.Tree.node{+x, +l, +r} 1n+(+p) Tuple{hx, Tuple{hl, hr}}:
       side.all(~V, Tn.Nat.is_even(p), x, l, r, C.Tree.erase(~V, l, Nat.div(p, 2n)), C.Tree.erase(~V, r, Nat.div(p, 2n)), q, hx, hl, hr,
-        erase.all(~V, l, k => q(Ta.Child(0n, k)), Nat.div(p, 2n), hl), erase.all(~V, r, k => q(Ta.Child(1n, k)), Nat.div(p, 2n), hr))
+        h => erase.all(~V, l, k => q(Ta.Child(0n, k)), Nat.div(p, 2n), h), h => erase.all(~V, r, k => q(Ta.Child(1n, k)), Nat.div(p, 2n), h))
 
 def same.step(~V: Data, b: Bool, +x: Maybe<&2, V>, +l: Tr.Tree<Maybe<&2, V>>, +r: Tr.Tree<Maybe<&2, V>>, +l2: Tr.Tree<Maybe<&2, V>>, +r2: Tr.Tree<Maybe<&2, V>>, +p: Nat, +e: {Tn.Nat.is_even(p) == b : Bool},
   hl: {At(~V, l2, Nat.div(p, 2n)) == None{} : Maybe<&2, V>}, hr: {At(~V, r2, Nat.div(p, 2n)) == None{} : Maybe<&2, V>}) ->
