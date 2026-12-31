@@ -19,9 +19,7 @@ import ../../../Native/proofs/view.bend as Nv
 import ../sim_entry.bend as Me9
 import ../../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_pt.bend as SpQ
-import ./sim_heap.bend as ShQ
-import ./sim_arm.bend as SmQ
-import ./sim_open.bend as OpQ
+import ./frames_good.bend as SgQ
 
 def Head(+own9: Ow.Own, +h: Ss.Here, +z: Gc.Tree, +zs: Gc.Tree, +ws: List<&2, Nt.Wd>) -> Data:
   Hp.Ex(Nt.Wd, w => Hp.Ex(List<&2, Nt.Wd>, more => Gc.And({ws == Con{w, more} : List<&2, Nt.Wd>}, Gc.And(SsQ.Here.holds(own9, h, z, w), SsQ.Here.all(own9, h, zs, more)))))
@@ -145,7 +143,7 @@ def exp.each(+own9: Ow.Own, vs: Fl.Val, +f: Nt.Fn, +ls: List<&2, Nt.Wd>, +h: Ss.
     good, {==}, _ => _ => Unit{},
     u => rest => g0 => h0 => loads.each(own9, Fl.Val.con{u, rest}, 0n, 1n, ls, h, w, Nt.Cell.exp{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(rest), f}}, Re.Val.tree(Fl.Val.con{u, rest}, True{})}, g, {==}, h0, {==}, g0))(holds)
 
-def run.point(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), each: Locs(own9, vs, 0n, ws, h, Re.Frames.tree(fs), ws)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Exp.locs(Fl.Val.length(vs), 0n, Nil{})), Nt.Exp.loc{Fl.Val.length(vs)}, 1n+Fl.Val.length(vs), ws, h, vs, fs}, room):
+def run.point(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(SgQ.Frames.good(own9, fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), each: Locs(own9, vs, 0n, ws, h, Re.Frames.tree(fs), ws)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Exp.locs(Fl.Val.length(vs), 0n, Nil{})), Nt.Exp.loc{Fl.Val.length(vs)}, 1n+Fl.Val.length(vs), ws, h, vs, fs}, room):
   match each:
     case Tuple{each, Tuple{hk, len}}:
       (live, (space, (len, (rel.of(own9, vs, Sl.Exp.locs(Fl.Val.length(vs), 0n, Nil{}), ws, h, good, each), ((%K.add.zero(Fl.Val.length(vs)) : SeQ.Exp.holds(own9, Nt.Exp.loc{_}, Re.Frames.tree(fs), ws, h); hk), (good, gf))))))
@@ -163,19 +161,19 @@ def two(+own9: Ow.Own, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt
     case Tuple{+w, Tuple{+more, Tuple{q, Tuple{a, b}}}}:
       two.of(own9, h, z1, z2, ws, w, more, q, a, head(own9, h, z2, Gc.Tree.nil{}, more, b))
 
-def exp.point(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), i: Two(own9, h, Re.Tree.of(Fl.Val.exp{f, vs}), Re.Frames.tree(fs), ws)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n)), Nt.Exp.loc{1n}, 2n, ws, h, vs, fs}, room):
+def exp.point(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(SgQ.Frames.good(own9, fs)), +f: Nt.Fn, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), i: Two(own9, h, Re.Tree.of(Fl.Val.exp{f, vs}), Re.Frames.tree(fs), ws)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n)), Nt.Exp.loc{1n}, 2n, ws, h, vs, fs}, room):
   match i:
     case Tuple{+w, Tuple{+y, Tuple{q, Tuple{a, b}}}}:
       %Equal.sym(List<&2, Nt.Wd>, ws, [w, y], q) : SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n)), Nt.Exp.loc{1n}, 2n, _, h, vs, fs}, room)
       (live, (space, ({==}, (rel.of(own9, vs, Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n), [w, y], h, good, exp.each(own9, vs, f, [w, y], h, w, {==}, a, good)), ((y, ({==}, b)), (good, gf))))))
 
-def frame.point.of(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +v: Fl.Val, +hs: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, +good: Ss.T(Re.Val.is_good(Fl.Val.con{v, hs}, Re.Place.held{})), a: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +b: SsQ.Here.holds(own9, h, Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), y)) ->
+def frame.point.of(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(SgQ.Frames.good(own9, fs)), +f: Nt.Fn, +v: Fl.Val, +hs: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, +good: Ss.T(Re.Val.is_good(Fl.Val.con{v, hs}, Re.Place.held{})), a: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +b: SsQ.Here.holds(own9, h, Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), y)) ->
   SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, [w, y], h, Fl.Val.con{v, hs}, fs}, room):
   (live, (space, ({==}, (rel.of(own9, Fl.Val.con{v, hs}, Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n), [w, y], h, good,
       ((w, ({==}, a)), loads.each(own9, hs, 1n, 2n, [w, y], h, y, Nt.Cell.frame{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(hs), f}}, Gc.Tree.con{Re.Frames.tree(fs), Re.Val.tree(hs, True{})}}, {==}, {==}, b, {==}, K.and.r(Re.Val.is_good(v, Re.Place.value{}), Re.Val.is_good(hs, Re.Place.held{}), good)))),
     ((y, (Nt.Cell.frame{}, (False{}, (Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(hs), f}}, Gc.Tree.con{Re.Frames.tree(fs), Re.Val.tree(hs, True{})}}, ({==}, ({==}, (b, {==}))))))), (good, gf))))))
 
-def frame.point(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +v: Fl.Val, +hs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(Fl.Val.con{v, hs}, Re.Place.held{})), i: Two(own9, h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, ws, h, Fl.Val.con{v, hs}, fs}, room):
+def frame.point(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(SgQ.Frames.good(own9, fs)), +f: Nt.Fn, +v: Fl.Val, +hs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(Fl.Val.con{v, hs}, Re.Place.held{})), i: Two(own9, h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, ws, h, Fl.Val.con{v, hs}, fs}, room):
   match i:
     case Tuple{+w, Tuple{+y, Tuple{q, Tuple{a, b}}}}:
       %Equal.sym(List<&2, Nt.Wd>, ws, [w, y], q) : SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, _, h, Fl.Val.con{v, hs}, fs}, room)
@@ -221,18 +219,18 @@ def three(+own9: Ow.Own, +d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk:
     case Tuple{+w, Tuple{+more1, Tuple{q1, Tuple{a, r}}}}:
       three.more(own9, d, h, z1, z2, zk, ws, w, more1, q1, a, head(own9, h, z2, Re.Flag.trees(d, zk), more1, r))
 
-def fun.point.of(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +d: Bool, +f: Nt.Fn, +u: Fl.Val, +cs: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, +k0: Nt.Wd, +more: List<&2, Nt.Wd>, len: {Nv.Wds.length(Con{w, Con{y, Con{k0, more}}}) == Sl.Fun.words(d) : Nat}, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, cs}, Re.Place.held{})), +a: SsQ.Here.holds(own9, h, Re.Tree.of(Fl.Val.fun{f, cs}), w),
+def fun.point.of(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(SgQ.Frames.good(own9, fs)), +d: Bool, +f: Nt.Fn, +u: Fl.Val, +cs: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, +k0: Nt.Wd, +more: List<&2, Nt.Wd>, len: {Nv.Wds.length(Con{w, Con{y, Con{k0, more}}}) == Sl.Fun.words(d) : Nat}, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, cs}, Re.Place.held{})), +a: SsQ.Here.holds(own9, h, Re.Tree.of(Fl.Val.fun{f, cs}), w),
   b: SsQ.Here.holds(own9, h, Re.Tree.of(u), y), c: SsQ.Here.holds(own9, h, Re.Frames.tree(fs), k0)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), Con{w, Con{y, Con{k0, more}}}, h, Fl.Val.con{u, cs}, fs}, room):
   (live, (space, (len, (rel.of(own9, Fl.Val.con{u, cs}, Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n), Con{w, Con{y, Con{k0, more}}}, h, good,
       ((y, ({==}, b)), fun.each(own9, cs, f, Con{w, Con{y, Con{k0, more}}}, h, w, {==}, a, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(cs, Re.Place.held{}), good)))), ((k0, ({==}, c)), (good, gf))))))
 
-def fun.point(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +d: Bool, +f: Nt.Fn, +u: Fl.Val, +cs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, cs}, Re.Place.held{})), i: Three(own9, d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), ws, h, Fl.Val.con{u, cs}, fs}, room):
+def fun.point(+own9: Ow.Own, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(SgQ.Frames.good(own9, fs)), +d: Bool, +f: Nt.Fn, +u: Fl.Val, +cs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, cs}, Re.Place.held{})), i: Three(own9, d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws)) -> SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), ws, h, Fl.Val.con{u, cs}, fs}, room):
   match i:
     case Tuple{+w, Tuple{+y, Tuple{+k0, Tuple{+more, Tuple{q, Tuple{len, Tuple{a, Tuple{b, c}}}}}}}}:
       %Equal.sym(List<&2, Nt.Wd>, ws, Con{w, Con{y, Con{k0, more}}}, q) : SpQ.At(own9, x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), _, h, Fl.Val.con{u, cs}, fs}, room)
       fun.point.of(own9, x, room, h, live, space, fs, gf, d, f, u, cs, w, y, k0, more, len, good, a, b, c)
 
-def start(+own9: Ow.Own, w: Fl.Way, vs: Fl.Val, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), suits: Ss.T(Ss.Way.suits(w, vs)), all: SsQ.Here.all(own9, h, Re.Block.trees(w, f, vs, fs), ws)) -> SpQ.At(own9, x, Sp.Pt{Me9.Way.env(w, Fl.Val.length(vs)), Me9.Way.frame(w, Fl.Val.length(vs)), Me9.Way.words(w, Fl.Val.length(vs)), ws, h, vs, fs}, room):
+def start(+own9: Ow.Own, w: Fl.Way, vs: Fl.Val, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: SsQ.Here.live(own9, x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(SgQ.Frames.good(own9, fs)), +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), suits: Ss.T(Ss.Way.suits(w, vs)), all: SsQ.Here.all(own9, h, Re.Block.trees(w, f, vs, fs), ws)) -> SpQ.At(own9, x, Sp.Pt{Me9.Way.env(w, Fl.Val.length(vs)), Me9.Way.frame(w, Fl.Val.length(vs)), Me9.Way.words(w, Fl.Val.length(vs)), ws, h, vs, fs}, room):
   match w vs:
     case Fl.Way.run{} +vs0:
       run.point(own9, x, room, h, live, space, fs, gf, vs0, ws, good, locs.each(own9, vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))

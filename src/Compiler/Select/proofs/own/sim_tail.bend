@@ -32,7 +32,7 @@ def head.of(+own9: Ow.Own, +h: Ss.Here, +l: Maybe<&2, Nt.Wd>, +u: Nt.Wd, r: Hp.E
       %SvQ.leaf.word(own9, h, u, v, holds) : {l == Some{_} : Maybe<&2, Nt.Wd>}
       e
 
-def frames.head(+own9: Ow.Own, fs: List<&2, Fl.Frame>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +k: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.State.exp(SsQ.Here.state(own9, h), k, ls) == Some{w} : Maybe<&2, Nt.Wd>}, holds: SsQ.Here.holds(own9, h, Re.Frames.tree(fs), w)) ->
+def frames.head(+own9: Ow.Own, fs: List<&2, Fl.Frame>, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +k: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.State.exp(SsQ.Here.state(own9, h), k, ls) == Some{w} : Maybe<&2, Nt.Wd>}, holds: SsQ.Here.holds(own9, h, Re.Frames.tree(fs), w)) ->
   {Nt.State.exp(SsQ.Here.state(own9, h), Nt.Exp.load{k, 0n}, ls) == Some{Me9.Frames.head(fs)} : Maybe<&2, Nt.Wd>}:
   match fs:
     case Nil{}:
@@ -53,7 +53,7 @@ def if.pick(+own9: Ow.Own, c: Bool, h: Ss.Here, +o: Nt.Test, +e1: Nt.Exp, +x1: N
       %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Ow.state(own9, m, r0, g0), o, e1, Sl.Exp.any(), ls), Some{False{}}, t) : {Nt.Exp.if.run(_, Nt.State.exp(Ow.state(own9, m, r0, g0), x1, ls), Nt.State.exp(Ow.state(own9, m, r0, g0), x2, ls)) == Some{w} : Maybe<&2, Nt.Wd>}
       g
 
-def fun.code(+own9: Ow.Own, l: Nat, +f: Nt.Fn, +xs: Gc.Tree, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +ea: Nt.Exp, +ls: List<&2, Nt.Wd>, +i: Sv.Ad, +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{Sv.Tree.word(Re.Held.tree(l, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), i)} : Maybe<&2, Nt.Wd>},
+def fun.code(+own9: Ow.Own, l: Nat, +f: Nt.Fn, +xs: Gc.Tree, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +ea: Nt.Exp, +ls: List<&2, Nt.Wd>, +i: Sv.Ad, +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{Sv.Tree.word(Re.Held.tree(l, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), i)} : Maybe<&2, Nt.Wd>},
   holds: SsQ.Here.holds(own9, h, Re.Held.tree(l, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), Sv.Tree.word(Re.Held.tree(l, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), i))) -> {Nt.State.exp(SsQ.Here.state(own9, h), Sl.Exp.code(ea), ls) == Some{Me9.Held.head(l, Nt.Wd.fun{f}, f)} : Maybe<&2, Nt.Wd>}:
   match l:
     case 0n:
@@ -62,7 +62,7 @@ def fun.code(+own9: Ow.Own, l: Nat, +f: Nt.Fn, +xs: Gc.Tree, +x: Ss.Fix, +fine: 
       if.pick(own9, True{}, h, Nt.Test.ptr{}, ea, Nt.Exp.load{ea, 0n}, ea, ls, Nt.Wd.hdr{2n+p, f}, SnQ.test.one(own9, h, Nt.Test.ptr{}, ea, ls, Nt.Wd.ptr{Nt.Cell.fun{}, False{}, Sv.Ad.a(i), Sv.Ad.u(i)}, True{}, g, {==}),
         head.of(own9, h, Nt.State.exp(SsQ.Here.state(own9, h), Nt.Exp.load{ea, 0n}, ls), Nt.Wd.hdr{2n+p, f}, ShQ.load(own9, x, fine, h, ShQ.tight.live(own9, x, h, live), Nt.Cell.fun{}, {==}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, xs}, Nt.Wd.ptr{Nt.Cell.fun{}, False{}, Sv.Ad.a(i), Sv.Ad.u(i)}, holds, 0n, Gc.Tree.leaf{Nt.Wd.hdr{2n+p, f}}, {==}, {==}, ea, ls, g)))
 
-def exp.code(+own9: Ow.Own, l: Nat, +f: Nt.Fn, +xs: Gc.Tree, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +ea: Nt.Exp, +ls: List<&2, Nt.Wd>, +i: Sv.Ad, +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{Sv.Tree.word(Re.Held.tree(l, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), i)} : Maybe<&2, Nt.Wd>},
+def exp.code(+own9: Ow.Own, l: Nat, +f: Nt.Fn, +xs: Gc.Tree, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +ea: Nt.Exp, +ls: List<&2, Nt.Wd>, +i: Sv.Ad, +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{Sv.Tree.word(Re.Held.tree(l, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), i)} : Maybe<&2, Nt.Wd>},
   holds: SsQ.Here.holds(own9, h, Re.Held.tree(l, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), Sv.Tree.word(Re.Held.tree(l, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), i))) -> {Nt.State.exp(SsQ.Here.state(own9, h), Sl.Exp.code(ea), ls) == Some{Me9.Held.head(l, Nt.Wd.exp{f}, f)} : Maybe<&2, Nt.Wd>}:
   match l:
     case 0n:

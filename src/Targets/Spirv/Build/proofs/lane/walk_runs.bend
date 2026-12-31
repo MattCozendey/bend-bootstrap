@@ -30,7 +30,7 @@ def tries.later(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +z: Gc.T
     case Tuple{+k, Tuple{+next, Inr{Tuple{+a, Tuple{+j, Tuple{e, +holds}}}}}}:
       Own9Q.later.some(own9, x, h, z, n, Ss9Q.Helper.run(own9, gs, x, n, u, ws, h), k, next, a, j, holds, Gt.later(n, Nd.Enough(x), Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), gs, Nt.Wd.arr{a, 0n, j, True{}}, SsQ.Here.state(own9, k), e))
 
-def new(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, h, ds), +j: Nat, +v: Fl.Val, +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +known: Ash.Known(SsQ.Here.state(own9, h), w), +deep: Ss.T(Nat.is_le(j, Nt.Flat.depth())), +n: Nat) ->
+def new(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, h, ds), +j: Nat, +v: Fl.Val, +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +known: Ash.Known(SsQ.Here.state(own9, h), w), +deep: Ss.T(Nat.is_le(j, Nt.Flat.depth())), +n: Nat) ->
   Own9Q.Tries(own9, x, h, At.Tree.all(j, Re.Tree.of(v)), n, Ss9Q.Helper.run(own9, gs, x, n, Sl.Rt.array.new(), [Nt.Wd.nat{j}, w], h)):
   +st = SsQ.Here.state(own9, h)
   +fl = Nt.State.flat(st)

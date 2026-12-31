@@ -11,6 +11,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ./lanes_tasks.bend as S
 import ./inside/sim_spec.bend as In
@@ -25,4 +26,4 @@ def Frame.hop() -> Type:
 # what is asked of the next call is a hop of lanes_tasks.bend
 def hop.of(+x: Ss.Fix, +i: Nat, +u: Fl.State, +c: Ss.Call, +d: Ss.Call, g: Fg.Goes(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), u), e: {Fl.State.step(Ss.Fix.bs(x), u) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
   t: {Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}) -> S.Hop(Ss.Fix.bs(x), i, u, c, d):
-  (g, (t, e))
+  (g, (Inl{t}, e))
