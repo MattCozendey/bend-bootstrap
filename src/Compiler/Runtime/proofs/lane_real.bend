@@ -97,7 +97,7 @@ def before(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +few: Sp.Le(1n+Rt.Layout.pag
   +so = {nursery(y, fine) : Sp.Le(1n+st, o)}
   +used = Nat.sub(1n+st, st)
   (held(y, fine, few), ((Mj.fine.start(y, fine), (({==}, (K.le.refl(1n+st), K.le.refl(st))), (({==}, K.le.refl(o)), so))),
-    (K.le.trans(Nat.add(used, 1n+o), 2n+o, End(y), L.le.right(used, 1n, 1n+o, one.less(st)), fits.end(y, fine)), (Unit{}, (K.le.of_zero(0n), ((root(o), Unit{}),
+    (K.le.trans(Nat.add(used, 1n+o), 2n+o, End(y), L.le.right(used, 1n, 1n+o, one.less(st)), fits.end(y, fine)), ((Unit{}, Unit{}), (K.le.of_zero(0n), ((root(o), Unit{}),
       ({==}, (({==}, ({==}, {==})), ((Inl{s5}, (Inl{K.le.trans(5n, st, o, s5, K.le.add(st, Rt.Layout.nursery(y)))}, Unit{})))))))))))
 
 # so the lemma tells what this program does
