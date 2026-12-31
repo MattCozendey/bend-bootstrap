@@ -855,8 +855,8 @@ def road.wide(k: Nat, +o: B.Says, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U3
   match k road:
     case 0n x:
       x
-    case 1n+q f:
-      +u => n => f(u)(near.back(g, r, e, w, z, v, cs, u, b, p, h, l, z1, z2, n))
+    case 1n+q Tuple{t, f}:
+      (t, +u => n => f(u)(near.back(g, r, e, w, z, v, cs, u, b, p, h, l, z1, z2, n)))
 
 def buffer.of(m: MB(), +n: U32, +em: {W.Size.of(m) == Some{n} : Maybe<&2, U32>}) -> Sigma<&2, &2, Mm.Buffer, b => {m == Some{b} : MB()}>:
   match m em:
@@ -980,8 +980,8 @@ def road.act(k: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +e: U32, +
   match k road:
     case 0n x:
       x
-    case 1n+p f:
-      +u => n => f(u)(near.act(g, r, e, w, z, v, cs, u, keep, a, q, h, low, n))
+    case 1n+p Tuple{t, f}:
+      (t, +u => n => f(u)(near.act(g, r, e, w, z, v, cs, u, keep, a, q, h, low, n)))
 
 # Each status
 # -----------
@@ -1131,7 +1131,7 @@ def by.steps(k: Nat, +n: Nat, +dr: B.Driver, +g: N.Prog, +s: Fl.Step, +r: U32, +
   match k road:
     case 0n no:
       never(Done(0n, dr, g, s, r, e, w, 1n+n, o, xs, cs, x, most), no)
-    case 1n++p f:
+    case 1n++p Tuple{_, f}:
       go(n, p, dr, g, s, r, e, w, o, xs, z, v, cs, x, most, hm, em, gv, q, eq, h, mem, c, short, op, five,
         (%Equal.trans(Nat, B.Status(v), U32.to_nat(q), 1n+n, Equal.cong(U32, Nat, y => U32.to_nat(y), Sv.Spirv.control(v, 0), q, ev), eq) : B.Road.at(Later(p, dr, g, s), dr, g, s, xs, z, v, _, o); f(v)(near.refl(True{}, N.Prog.two(g), v, Inr{five}))))
 

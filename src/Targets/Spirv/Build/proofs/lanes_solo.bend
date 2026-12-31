@@ -72,19 +72,13 @@ def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, 
     case _ _:
       Empty
 
-# The start of a dispatch takes a 0 in the word 7, the frame, for the very first dispatch (Machine.resume of ../../Machine/impl.bend). After a turn it is never 0, as the frames start at the word 64
-def Placed(z: S.Cpu) -> Data:
-  match z:
-    case S.Cpu{_, fp, _, _, _}:
-      {U32.is_eq(fp, 0) == False{} : Bool}
-
 # WITHIN k STEPS of either module, as B.Road
 def Way(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, B.Status(u), o))
+      B.Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, B.Status(u), o))
 
 # Before control has the slices
 # -----------------------------
@@ -294,8 +288,8 @@ def road(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says,
   match k w:
     case 0n no:
       no
-    case 1n++p Tuple{_, f}:
-      +u => n => at(B.Status(u), o, p, d, g, s, xs, z, u, +keep2 => +o2 => +ys => +y => +w2 => h => road(p, d, g, s, keep2, o2, ys, y, w2, h), f(u)(near(keep, N.Prog.two(g), v, u, n)))
+    case 1n++p Tuple{t, f}:
+      (t, +u => n => at(B.Status(u), o, p, d, g, s, xs, z, u, +keep2 => +o2 => +ys => +y => +w2 => h => road(p, d, g, s, keep2, o2, ys, y, w2, h), f(u)(near(keep, N.Prog.two(g), v, u, n))))
 
 # LEMMA: before the first call the first module leaves Boots, with the epoch 0
 def switch(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Solo(k, d, o, g, s, r, w, xs, bs)) -> B.Boots(True{}, k, d, o, N.Turn{g, q, s, r, 0, w}, xs, bs):

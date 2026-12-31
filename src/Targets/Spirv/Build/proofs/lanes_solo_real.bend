@@ -235,11 +235,11 @@ def ends(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z
   Unit{}
 
 # the Way has one step: the status is 6 in all buffers that are near
-def way(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6), t: So.Placed(z)) -> So.Way(1n, d, g, s, keep, Lr.Ended(), xs, z, v):
+def way(+d: B.Driver, +g: N.Prog, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +six: S.Control.is(v, 0, 6), t: B.Placed(z)) -> So.Way(1n, d, g, s, keep, Lr.Ended(), xs, z, v):
   (t, +u => n => ends(d, g, keep, s, xs, z, v, u, six, n))
 
 def asks.of(+d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, w: S.View.of(Mm.Buffers.settle(cs), 0n, N.Prog.two(g), v), c: S.Cpu.saved(z, v), q: So.Blank(v, N.Prog.two(g)), r: A.Rest(g, 0, 0, 1n, Mm.Buffers.settle(cs)), m: B.Memory(v), k: B.Count.zero(v),
-  +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0), t: So.Placed(z)) -> Sh.Asks(1n, d, Lr.Ended(), g, s, 0, 1n, xs, cs):
+  +six: S.Control.is(v, 0, 6), five: S.Control.is(v, 5, 0), t: B.Placed(z)) -> Sh.Asks(1n, d, Lr.Ended(), g, s, 0, 1n, xs, cs):
   (v, (z, (((w, c), ((q, r), ((6, (six, Inr{five})), (m, k)))), way(d, g, H.Keep(Sv.Spirv.control(v, 0)), s, xs, z, v, six, t))))
 
 def saved() -> S.Cpu.saved(Lr.Cpu(), V(0n)):
