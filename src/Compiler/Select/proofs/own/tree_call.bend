@@ -71,7 +71,7 @@ def ok.at(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +k: Ss
   (live, (ShQ.keep(own9, 0n, h, k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), JbQ.ok.v(own9, x, j, ok)), (ShQ.keep(own9, 0n, h, k, after, Re.Tree.of(Jb.J.y(j)), Jb.J.u(j), JbQ.ok.y(own9, x, j, ok)), (ShQ.keep(own9, 0n, h, k, after, Tup.Path.tree(Jb.J.ps(j)), Jb.J.p(j), JbQ.ok.p(own9, x, j, ok)),
     (JbQ.ok.fv(own9, x, j, ok), (JbQ.ok.fy(own9, x, j, ok), (JbQ.ok.fp(own9, x, j, ok), (JbQ.ok.fe(own9, x, j, ok), (JbQ.ok.fn(own9, x, j, ok), (JbQ.ok.fi(own9, x, j, ok), (JbQ.ok.steps(own9, x, j, ok), (JbQ.ok.big(own9, x, j, ok), ShQ.room.after(own9, 0n, h, k, after, Jb.J.room(j), JbQ.ok.room(own9, x, j, ok))))))))))))))
 
-def some(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, +m: Ss.Here, +live: SsQ.Here.live(own9, x, m), +after: SsQ.Here.after(own9, 0n, Jb.J.h(j), m), +a: Nat, +k: Nat, +holds: SsQ.Here.holds(own9, m, Re.Tree.of(z), Nt.Wd.arr{a, 0n, k, True{}})) ->
+def some(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, +m: Ss.Here, +live: SsQ.Here.live(own9, x, m), +after: SsQ.Here.after(own9, 0n, Jb.J.h(j), m), +a: Nat, +k: Nat, +holds: SsQ.Here.holds(own9, m, Re.Tree.of(z), Nt.Wd.arr{a, 0n, k, True{}})) ->
   JbQ.Want(own9, x, j, TkQ.Run(own9, x, 1n+q, Me9.After(), Me9.Ls(j, Nt.Wd.arr{a, 0n, k, True{}}), m)):
   +w = {Nt.Wd.arr{a, 0n, k, True{}} : Nt.Wd}
   +ls = Me9.Ls(j, w)
@@ -92,7 +92,7 @@ def none(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +q: Nat
     (%eq : JbQ.Want(own9, x, j, TkQ.Run(own9, x, _, Rt.Tree.split(6n), ls, m));
       JbQ.finds.after(own9, x, 0n, Jb.J.room(j), Jb.J.room(j), Jb.J.h(j), m, o, TkQ.Run(own9, x, Jb.J.q(j), Rt.Tree.split(6n), ls, m), after, K.le.refl(Jb.J.room(j)), split(m)(ok.at(own9, x, j, ok, m, live, after)))))
 
-def tried(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, split: SeQ.Split(own9, x, j), +r: Nt.Res, t: RnQ.Tried(own9, x, Jb.J.h(j), Re.Tree.of(z), r)) ->
+def tried(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, split: SeQ.Split(own9, x, j), +r: Nt.Res, t: RnQ.Tried(own9, x, Jb.J.h(j), Re.Tree.of(z), r)) ->
   JbQ.Want(own9, x, j, Me9.Then(x, j, 1n+q, r)):
   match t:
     case Tuple{+m, Tuple{Tuple{live, after}, Inl{er}}}:
@@ -110,7 +110,7 @@ def has.of(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +s: N
   Wt.put.has(k, t, Jb.J.i(j), y, Re.Tree.of(y), sh, s, es, (ist, ((%ev : Ss.T(Re.Val.is_good(_, Re.Place.value{})); gv), tree)),
     Wt.leaf.has(y, Re.Tree.of(y), K.p2.fst(Ss.T(Fl.Val.is_term(y)), Ss.T(Re.Val.is_good(y, Re.Place.value{})), fy), data, K.p2.snd(Ss.T(Fl.Val.is_term(y)), Ss.T(Re.Val.is_good(y, Re.Place.value{})), fy), {==}))
 
-def set.of(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), +q: Nat, +big: Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), q)) ->
+def set.of(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), +q: Nat, +big: Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), q)) ->
   RnQ.Tried(own9, x, Jb.J.h(j), Me9.Put(j, k, sh, s, es), SsQ.Helper.run(own9, x, q, Sl.Rt.array.set(), Me9.Get(j, p, s, k, uw), Jb.J.h(j))):
   +h = Jb.J.h(j)
   +y = Jb.J.y(j)
@@ -124,7 +124,7 @@ def set.of(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb
   RnQ.made.of(own9, x, fine, h, live, ds, f, y, u, hy, k, An2.Act.put{i, A.Els.tree(sh, k, s, es)}, SsQ.Helper.run(own9, x, q, Sl.Rt.array.set(), Me9.Get(j, p, s, k, uw), h),
     As2.set.run(q, p, s, k, uw, i, u, ds, sh, es, Ss.Fix.max(x), st, Nt.State.flat(st), Ss.Fix.fs(x), Sd.set.found(x), NdQ.flats.most(own9, x, h, ds, f), {==}, RnQ.max.now(own9, x, h, ds, f), RnQ.flat.now(own9, x, h, ds, f), good, sees, known, big))
 
-def at(+own9: Ow.Own, q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +ev: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +tree: {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree},
+def at(+own9: Ow.Own, q: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +ev: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +tree: {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree},
   +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), split: SeQ.Split(own9, x, j), +eq: {Jb.J.q(j) == q : Nat}) -> JbQ.Want(own9, x, j, TkQ.Run(own9, x, q, Se.Set.code(), Jb.Args(j), Jb.J.h(j))):
   match q:
     case 0n:

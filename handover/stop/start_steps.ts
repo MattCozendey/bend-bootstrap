@@ -1,9 +1,0 @@
-// start_steps.ts KIND.. : what the lane module costs in instructions of the CPU, counted by valgrind over the whole process, host and llvmpipe together, so without noise of a clock. For each case of CASES
-// the dispatches of a run without options of the first kind are given to all kinds as --rounds. Host: spvlong, as spvhost but it waits 600 s for a dispatch. From .cache/lanes
-import { writeFileSync } from "node:fs"; import { basename } from "node:path"; import { getWorkCase } from "/home/user/bend-bootstrap/src/Targets/shared/tests/gates.ts"; import { LARGE, SMALL } from "./cases.ts";
-const ks = process.argv.slice(2), all: any = { ...SMALL, ...LARGE }; for (const [s, d] of [["argument", 6], ["chain", 63], ["even", 6], ["four", 3]] as const) all[`883${s}`] = getWorkCase(s, d, 883, 2532112662);
-await Promise.all(process.env.CASES!.split(",").map(async (n) => { const c = all[n], i = `/tmp/ss.${n}`; writeFileSync(i, c.input); const f = (k: string) => `${basename(c.file, ".bend")}.${k}.spirv`;
-  const e = Bun.spawnSync(["./spvhost", "--stats", f(ks[0]!), i], { stdout: "pipe", stderr: "pipe" }).stderr.toString(), rounds = [...e.matchAll(/"turns":(\d+),"groups":(\d+)/g)].map((m) => `${m[1]}:${m[2]}`).join(","), out: number[] = [];
-  for (const k of ks) { const p = Bun.spawn(["valgrind", "--tool=cachegrind", "--cache-sim=no", "--cachegrind-out-file=/dev/null", "./spvlong", "--stats", "--rounds", rounds, f(k), i], { stdout: "pipe", stderr: "pipe" }), [o, s] = await Promise.all([new Response(p.stdout).bytes(), new Response(p.stderr).text()]); await p.exited;
-    if (!Buffer.from(c.want).equals(Buffer.from(o))) console.log("BAD", n, k, s.slice(-200)); out.push(Number(s.match(/I\s+refs:\s+([\d,]+)/)?.[1]!.replaceAll(",", ""))); }
-  console.log(n.padEnd(14), `${rounds.split(",").length} dispatches |`, ks.map((k, j) => `${k} ${(out[j]! / 1e6).toFixed(0)} M (${(100 * out[j]! / out[0]! - 100).toFixed(1)}%)`).join(" | ")); }));

@@ -47,7 +47,7 @@ def tried.some(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +xs: List<&
     case Tuple{+k, Tuple{et, Tuple{live, Tuple{after, dir}}}}:
       (k, ((live, after), Inr{(a, (j, ((%et : {r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, _} : Nt.Res}; e), NdQ.arr.holds(own9, k, z, xs, a, 0n, j, True{}, dir, arr))))}))
 
-def tried(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, h, ds), +j: Nat, +z: Gc.Tree, +r: Nt.Res, t: Am.Tries(ds, Ss.Fix.max(x), SsQ.Here.state(own9, h), r, j, z)) -> Tried(own9, x, h, z, r):
+def tried(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, h, ds), +j: Nat, +z: Gc.Tree, +r: Nt.Res, t: Am.Tries(ds, Ss.Fix.max(x), SsQ.Here.state(own9, h), r, j, z)) -> Tried(own9, x, h, z, r):
   match t:
     case Inl{Tuple{+t, Tuple{e, Tuple{mv, to}}}}:
       tried.none(own9, x, h, t, ds, z, r, e, SfQ.goes(own9, x, fine, h, live, t, ds, ds, NdQ.flats.is(own9, x, h, ds, f), NdQ.flats.most(own9, x, h, ds, f), mv, to, Ad.after.refl(ds)))
@@ -71,7 +71,7 @@ def later.some(+own9: Ow.Own, +x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r:
     case Inr{m}:
       Inl{m}
 
-def made.of(+own9: Ow.Own, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, h, ds), +v: Fl.Val, +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +j: Nat, +m: Aw.Act, +r: Nt.Res, g: Aw.Made(w, ds, Ss.Fix.max(x), SsQ.Here.state(own9, h), r, j, m)) -> Tried(own9, x, h, Aw.Act.tree(m, j, Re.Tree.of(v)), r):
+def made.of(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +ds: List<&2, A.Blk>, +f: NdQ.Flats(own9, x, h, ds), +v: Fl.Val, +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +j: Nat, +m: Aw.Act, +r: Nt.Res, g: Aw.Made(w, ds, Ss.Fix.max(x), SsQ.Here.state(own9, h), r, j, m)) -> Tried(own9, x, h, Aw.Act.tree(m, j, Re.Tree.of(v)), r):
   match g:
     case Inl{e}:
       (h, ((live, ShQ.after.refl(own9, h)), Inl{e}))

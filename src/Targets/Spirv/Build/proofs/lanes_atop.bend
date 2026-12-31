@@ -388,16 +388,16 @@ def spot.late(+b: Nat) -> {Nl.Spot(b, 958n) == Td2.Late(b) : Nat}:
   Li.eq([b], Nil{}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{958n}}}, Li.E.a{Li.E.k{959n}, Li.E.v{0n}}, Unit{}, {==}, {==})
 
 def Counts(+m: H.Mem(), +b: Nat, +c: Nat) -> Data:
-  Gc.And({Nt.Mem.get(m, b) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
+  Gc.And({Nt.Mem.get(m, b) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Gc.And(Gc.Le(x, 24n), Gc.Le(c, 24n)))))
 
 def now(+m: H.Mem(), +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +c: Nat, h: Counts(m, b, c)) -> Nw.Room.now(m, S.Space{start, lim, Nat.add(960n, b), old, r, y}, c):
-  %Equal.sym(Nat, Nat.sub(Nl.Spot(b, 0n), 1n), b, spot.count(b)) : Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Nl.Spot(b, 958n)) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
-  %Equal.sym(Nat, Nl.Spot(b, 958n), Td2.Late(b), spot.late(b)) : Gc.And({Nt.Mem.get(m, b) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
+  %Equal.sym(Nat, Nat.sub(Nl.Spot(b, 0n), 1n), b, spot.count(b)) : Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Nl.Spot(b, 958n)) == Nt.Wd.num{x} : Nt.Wd}, Gc.And(Gc.Le(x, 24n), Gc.Le(c, 24n)))))
+  %Equal.sym(Nat, Nl.Spot(b, 958n), Td2.Late(b), spot.late(b)) : Gc.And({Nt.Mem.get(m, b) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{x} : Nt.Wd}, Gc.And(Gc.Le(x, 24n), Gc.Le(c, 24n)))))
   h
 
 def counts(+m: H.Mem(), +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +c: Nat, h: Nw.Room.now(m, S.Space{start, lim, Nat.add(960n, b), old, r, y}, c)) -> Counts(m, b, c):
-  %spot.count(b) : Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
-  %spot.late(b) : Gc.And({Nt.Mem.get(m, Nat.sub(Nl.Spot(b, 0n), 1n)) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{x} : Nt.Wd}, Gc.Le(x, 24n))))
+  %spot.count(b) : Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, Gc.And(Gc.Le(x, 24n), Gc.Le(c, 24n)))))
+  %spot.late(b) : Gc.And({Nt.Mem.get(m, Nat.sub(Nl.Spot(b, 0n), 1n)) == Nt.Wd.num{c} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, _) == Nt.Wd.num{x} : Nt.Wd}, Gc.And(Gc.Le(x, 24n), Gc.Le(c, 24n)))))
   h
 
 def Mem(+vs: List<&2, U32>, +m: H.Mem(), +b: Nat, +c: Nat) -> H.Mem():
@@ -436,7 +436,7 @@ def tops.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Note
         (Wa.space0(n, v, St.After(ds, v), e, s, hsp),
           (%Equal.sym(St.Stores(), Cs(vs, b, c), Td2.Cs(b, c, x), cs(vs, b, c)) : Lw.Words(Mem(vs, m, b, c), n, ms, St.After(_, v), 1, 0n);
             Td2.words(m, b, c, x, c0, x0, n, ms, v, q, fq, pg, long(b, q, le), Nl.few(c, Wa.before(c, 25n, hc)), Td2.small(x, Td2.keep.few(Td2.Alone(T.D(vs, G.Me()), T.D(vs, G.Mode())))), e0, f0, hwo))))))))),
-    now(Mem(vs, m, b, c), start, lim, b, old, r, y, c, (Wa.fst({Nt.Mem.get(Mem(vs, m, b, c), b) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(Mem(vs, m, b, c), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, fd), (x, (Wa.snd({Nt.Mem.get(Mem(vs, m, b, c), b) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(Mem(vs, m, b, c), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, fd), Td2.keep.few(Td2.Alone(T.D(vs, G.Me()), T.D(vs, G.Mode()))))))))))))
+    now(Mem(vs, m, b, c), start, lim, b, old, r, y, c, (Wa.fst({Nt.Mem.get(Mem(vs, m, b, c), b) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(Mem(vs, m, b, c), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, fd), (x, (Wa.snd({Nt.Mem.get(Mem(vs, m, b, c), b) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(Mem(vs, m, b, c), Td2.Late(b)) == Nt.Wd.num{x} : Nt.Wd}, fd), (Td2.keep.few(Td2.Alone(T.D(vs, G.Me()), T.D(vs, G.Mode()))), hc))))))))))
 
 # the places of the two writes
 def slots(+v: Mm.Buffers, +vs: List<&2, U32>, +b: Nat, +c: Nat, +q: Nat, +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q)) -> St.There(Cs(vs, b, c), v):
