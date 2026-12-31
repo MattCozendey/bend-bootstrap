@@ -66,6 +66,10 @@ def is.low(+l: Nat, +made: U32, +ep: U32, +old: U32, +lo: U32, +fb: Bool, +h: Li
 def Quiet(+w: U32, +e: U32) -> Data:
   Gc.And(N.Board.epoch(w, e), {U32.and(w, 29) == 0 : U32})
 
+# with the word that says whether its piece is full
+def Shut(+w: U32, +fg: U32, +e: U32) -> Data:
+  Gc.And(Quiet(w, e), Gc.Alt({fg == 0 : U32}, {fg == 1 : U32}))
+
 def quiet.bit(+l: Nat, +made: U32, +ep: U32, +old: U32, +lo: U32, +fb: Bool, +h: Li.Le(2n+l, 64n), +hm: {U32.is_eq(made, U32.add(ep, 1)) == False{} : Bool}) -> Quiet(Word.of(l, made, ep, old, lo, Me.Bit(fb)), ep):
   %Equal.sym(U32, Word.of(l, made, ep, old, lo, Me.Bit(fb)), Low.word(fb, ep), is.low(l, made, ep, old, lo, fb, h, hm)) : Quiet(_, ep)
   (K.p2.snd({Rt.Said(False{}, 0, Me.Bit(fb), 0, ep) == Low.word(fb, ep) : U32}, {U32.shrn(Low.word(fb, ep), 16n) == U32.and(ep, 65535) : U32}, Rp.now.word(False{}, fb, 0n, 0, ep, {==}, {==})), Equal.trans(U32, U32.and(Low.word(fb, ep), 29), U32.and(29, Low.word(fb, ep)), 0, Rp.flip(Low.word(fb, ep), 29), low(fb, ep)))

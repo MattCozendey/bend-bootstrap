@@ -105,15 +105,15 @@ def Slices.kept(k: Nat, +l: Nat, +two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) ->
       K.P2(Either<&2, &2, {q == l : Nat}, Words.kept(Sl.Slice.size(two), Nat.mul(q, Sl.Slice.size(two)), bs, ds)>, Slices.kept(q, l, two, bs, ds))
 
 # WHAT THE LANE l LEAVES. br: its board for the next dispatch
-def After(+m: Maybe<&2, Me.St>, +two: Nat, +l: Nat, +b: Bool, +e: U32, +bs: Mm.Buffers, +ds: Mm.Buffers, +br: U32) -> Data:
-  K.P2(Sh2.Quiet(br, e), K.P2(Sigma<&2, &2, Xs(), ws => {m == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}>, K.P2(V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b)))), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), K.P2(Slices.kept(64n, l, two, bs, ds), K.P2({Wr.Size(ds, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>}, Oc.Stay(bs, ds))))))
+def After(+m: Maybe<&2, Me.St>, +two: Nat, +l: Nat, +b: Bool, +e: U32, +bs: Mm.Buffers, +ds: Mm.Buffers, +br: U32, +fg: U32) -> Data:
+  K.P2(Sh2.Shut(br, fg, e), K.P2(Sigma<&2, &2, Xs(), ws => {m == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}>, K.P2(V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), K.P2(Slices.kept(64n, l, two, bs, ds), K.P2({Wr.Size(ds, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>}, Oc.Stay(bs, ds))))))
 
 # One word
 # --------
 
 def word.of(+m: Maybe<&2, Me.St>, +two: Nat, +l: Nat, +b: Bool, +e: U32, +bs: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +j: Nat, +run: {m == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, h: Al.Slept(m, two, l, b, e, bs, Gr.U(j))) -> Same.word(bs, ds, j):
   match h:
-    case Tuple{+br, Tuple{+us, Tuple{+es, Tuple{_, Tuple{+go, Tuple{_, Tuple{Tuple{+a, _}, _}}}}}}}:
+    case Tuple{+br, Tuple{+fg, Tuple{+us, Tuple{+es, Tuple{_, Tuple{+go, Tuple{_, Tuple{Tuple{+a, _}, _}}}}}}}}:
       (%Ie.same.buffers(ws, us, ds, es, m, run, go) : {Me.Read(_, 0, Gr.U(j)) == Me.Read(bs, 0, Gr.U(j)) : Maybe<&2, U32>}; a)
 
 def word(+k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), +ws: Xs(), +ds: Mm.Buffers, +run: {Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +j: Nat, +o: Ap.Out(l, two, j), +hj: Li.Le(1n+j, Nat.mul(64n, Sl.Slice.size(two)))) -> Same.word(bs, ds, j):
@@ -140,13 +140,13 @@ def slices(k: Nat, +k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +
     case 1n++q:
       (slice(Nat.is_eq(q, l), k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, q, hk, {==}), slices(q, k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, K.le.trans(q, 1n+q, 64n, K.le.succ(q, q, K.le.refl(q)), hk)))
 
-def lane.of(+k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), h: Al.Slept(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, 2)) -> Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, br => After(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, ds, br)>>:
+def lane.of(+k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), h: Al.Slept(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, 2)) -> Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, br => Sigma<&2, &2, U32, fg => After(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, ds, br, fg)>>>:
   match h:
-    case Tuple{+br, Tuple{+ws, Tuple{+ds, Tuple{+qt, Tuple{+run, Tuple{+al, Tuple{Tuple{_, +sz}, +st}}}}}}}:
-      (ds, (br, (qt, ((ws, run), (al, (slices(64n, k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, {==}), (sz, st)))))))
+    case Tuple{+br, Tuple{+fg, Tuple{+ws, Tuple{+ds, Tuple{+qt, Tuple{+run, Tuple{+al, Tuple{Tuple{_, +sz}, +st}}}}}}}}:
+      (ds, (br, (fg, (qt, ((ws, run), (al, (slices(64n, k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, {==}), (sz, st))))))))
 
 # LEMMA. The lane l comes to its end, and all this holds of the memory after it
-def lane(+k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l)) -> Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, br => After(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, ds, br)>>:
+def lane(+k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l)) -> Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, br => Sigma<&2, &2, U32, fg => After(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, ds, br, fg)>>>:
   lane.of(k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, Al.lane(k0, n, size, two, l, u, xs, b, e, tn, bs, 2n, fn, hw, hl, ht, hs, u64, l1, Wd.before(two, l, 2n, l1, {==}), K.le.trans(3n, Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), {==}, Wd.slice.most(two))))
 
 # How it is read
