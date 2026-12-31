@@ -3,7 +3,6 @@
 #
 # J.Before.law of lanes_jumps.bend leaves out the goto to the bottom frame. Here it is, for a turn with no checkpoint: with one the lane stops all others in the same pass.
 # LEMMA bottom: the mode off becomes none, in the variable and in the slice. Nothing else changes, but for the variables that tell where the jump goes.
-# LEMMA bottom.learns: this is the first jump of the first lane, and it still has to look which forks are there. Then the walk begins.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -302,59 +301,3 @@ def bottom.any() -> Bottom.any.law():
 def bottom() -> Bottom.law():
   +vs => +v => +two => +xl => +xh => +yh => +m => +w => +q => +k => +long => +hc => +hx => +hxh => +hy => +hyh => +ho => +hm => +hr => +hj => +hw => +hl => +hk => +nl => +ev => +h1 => +f => +rd => +no => +far => +l =>
     bottom.any()(vs)(v)(two)(xl)(xh)(yh)(m)(w)(q)(k)(long)(hc)(hx)(hxh)(hy)(hyh)(ho)(hm)(hr)(hj)(hw)(hl)(hk)(nl)(ev)(h1)(True{})(f)(rd)(no)(far)(l)
-
-# The first lane still has to look
-# --------------------------------
-
-# THE FIRST JUMP OF THE FIRST LANE IS THE LAST ONE OF THE TURN. It looks which forks are there first, as before each jump with a frame (J.Before.learns.law), and the jump comes again after the walk. There is no
-# checkpoint, and the mode is another one than off. p: where the instruction is
-def Bottom.learns.law() -> Type:
-  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+two: Nat -> @+xl: U32 -> @+xh: U32 -> @+yh: U32 -> @+m: U32 -> @+k: U32 -> @+p: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
-  S.Vars.has(vs, Ma.Code(), J.Goto()) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), G.Bottom.bytes()) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, G.On(), 1) -> S.Vars.has(vs, G.Mode(), m) ->
-  S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) -> S.Vars.has(vs, G.Join(), 0) -> S.Vars.has(vs, G.Late.var(), 2) -> S.Vars.has(vs, Ma.Left(), k) -> S.Vars.has(vs, Ma.Pc(), p) ->
-  {U32.is_eq(xh, 1920) == False{} : Bool} -> {J.Jump.is_frame(yh) == True{} : Bool} -> {U32.is_ne(k, 0) == True{} : Bool} -> {U32.is_eq(m, G.Mode.off()) == False{} : Bool} -> {Me.Read(v, 1, Bottom.word()) == Some{xl} : Maybe<&2, U32>} -> S.Link.is(v, two, G.At.ground(), 0) -> S.Link.is(v, two, G.At.mode(), m) ->
-  Sigma<List<&2, U32>, ws => J.Runs(G.Before(), vs, v, ws, v) & J.Sets(vs, ws, J.Learn.vars()) & J.Learn.begins(ws, G.Bottom.bytes(), yh, p)>
-
-def Walks(+xl: U32, +xh: U32, +yh: U32, +d: U32, +p: U32) -> Le.Sets():
-  Bf.Zs(G.Bottom.bytes(), yh, p, J.Goto(), xl, xh, G.Bottom.bytes(), yh, d)
-
-# with the variables as they are: self says that the known ones have their values
-def learn.goes(+vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +xl: U32, +xh: U32, +yh: U32, +m: U32, +w: U32, +k: U32, +p: U32, +r: Le.Room(vs), +self: {Le.Puts(Us(vs, v, two, xl, xh, yh, m, w, 2, k), vs) == vs : List<&2, U32>}, +old: {Le.Puts(Bf.Us0(vs, J.Goto(), xl, xh, G.Bottom.bytes(), yh, T.D(vs, Ma.PD()), 2, k), vs) == vs : List<&2, U32>},
-  +hp: S.Vars.has(vs, Ma.Pc(), p), +f: {J.Jump.is_frame(yh) == True{} : Bool}, +hk: {U32.is_ne(k, 0) == True{} : Bool}) -> J.Runs(Bf.Goes(), Le.Puts(Us4(vs, v, two, xl, xh, yh, m, w, 2, k), vs), v, Le.Puts(Walks(xl, xh, yh, T.D(vs, Ma.PD()), p), vs), v):
-  +d = T.D(vs, Ma.PD())
-  +xs = {Xs(xl, yh) : Le.Sets()}
-  +zs = {Walks(xl, xh, yh, d, p) : Le.Sets()}
-  +u0 = {Bf.Us0(vs, J.Goto(), xl, xh, G.Bottom.bytes(), yh, d, 2, k) : Le.Sets()}
-  %Equal.sym(List<&2, U32>, Le.Puts(Us(vs, v, two, xl, xh, yh, m, w, 2, k), vs), vs, self) : J.Runs(Bf.Goes(), Le.Puts(xs, _), v, Le.Puts(zs, vs), v)
-  %old : J.Runs(Bf.Goes(), Le.Puts(xs, _), v, Le.Puts(zs, _), v)
-  Bf.begins(vs, v, J.Goto(), xl, xh, G.Bottom.bytes(), yh, d, k, p, G.Bottom.bytes(), yh, r, {==}, {==}, hp, f, hk)
-
-# from the end of the first questions on
-def learn.rest(+vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +xl: U32, +xh: U32, +yh: U32, +m: U32, +w: U32, +k: U32, +p: U32, +r: Le.Room(vs), +self: {Le.Puts(Us(vs, v, two, xl, xh, yh, m, w, 2, k), vs) == vs : List<&2, U32>}, +old: {Le.Puts(Bf.Us0(vs, J.Goto(), xl, xh, G.Bottom.bytes(), yh, T.D(vs, Ma.PD()), 2, k), vs) == vs : List<&2, U32>},
-  +i: W.In(v, 0, J.Link.word(two, G.At.mode())), +e: {U32.is_eq(m, G.Mode.off()) == False{} : Bool}, +no: S.Link.is(v, two, G.At.ground(), 0), +rd: {Me.Read(v, 1, Bottom.word()) == Some{xl} : Maybe<&2, U32>}, +hp: S.Vars.has(vs, Ma.Pc(), p), +f: {J.Jump.is_frame(yh) == True{} : Bool}, +hk: {U32.is_ne(k, 0) == True{} : Bool}) ->
-  J.Runs(Bf.Rest(), Le.Puts(Us4(vs, v, two, xl, xh, yh, m, w, 2, k), vs), v, Le.Puts(Walks(xl, xh, yh, T.D(vs, Ma.PD()), p), vs), v):
-  +us = {Us4(vs, v, two, xl, xh, yh, m, w, 2, k) : Le.Sets()}
-  +zs = {Walks(xl, xh, yh, T.D(vs, Ma.PD()), p) : Le.Sets()}
-  +ws = {Le.Puts(zs, vs) : List<&2, U32>}
-  +fin = {Some{Me.St{ws, v}} : R.End()}
-  Equal.trans(R.End(), Me.Code.run(Bf.Rest(), 0, 0, 0, Le.Puts(us, vs), v), Me.Code.run(G.Seq(Bf.Goes(), G.When(Bf.Lates(), G.Late())), 0, 0, 0, Le.Puts(us, vs), v), fin,
-    Le.seq(Bf.Ends(), G.Seq(Bf.Goes(), G.When(Bf.Lates(), G.Late())), 0, Le.Puts(us, vs), v, Le.Puts(us, vs), v, ends(False{}, vs, v, two, xl, xh, yh, m, w, 2, k, r, i, e, no, rd)),
-    Equal.trans(R.End(), Me.Code.run(G.Seq(Bf.Goes(), G.When(Bf.Lates(), G.Late())), 0, 0, 0, Le.Puts(us, vs), v), Me.Code.run(G.When(Bf.Lates(), G.Late()), 0, 0, 0, ws, v), fin,
-      Le.seq(Bf.Goes(), G.When(Bf.Lates(), G.Late()), 0, Le.Puts(us, vs), v, ws, v, learn.goes(vs, v, two, xl, xh, yh, m, w, k, p, r, self, old, hp, f, hk)),
-      Bf.late(ws, v, Le.room.puts(zs, vs, r), 0, Le.knows(zs, vs, G.Late.var(), 0, r, {==}, {==}), {==})))
-
-# LEMMA
-def bottom.learns() -> Bottom.learns.law():
-  +vs => +v => +two => +xl => +xh => +yh => +m => +k => +p => +long => +hc => +hx => +hxh => +hy => +hyh => +ho => +hm => +hr => +hj => +hl => +hk => +hp => +h1 => +f => +nk => +e => +rd => +no => +l =>
-    +r = T.room(vs, long)
-    +w = T.D(vs, G.Watch())
-    +d = T.D(vs, Ma.PD())
-    +hd = {T.held(vs, Ma.PD(), r, {==}) : S.Vars.has(vs, Ma.PD(), d)}
-    +self = Le.selfs(Us(vs, v, two, xl, xh, yh, m, w, 2, k), vs, (hc, (hx, (hxh, (hy, (hyh, (hd, (ho, (hm, (hr, (hj, (T.held(vs, G.Watch(), r, {==}), (hl, (hk, Unit{}))))))))))))))
-    +old = Le.selfs(Bf.Us0(vs, J.Goto(), xl, xh, G.Bottom.bytes(), yh, d, 2, k), vs, (hc, (hx, (hxh, (hy, (hyh, (hd, (T.held(vs, G.On(), r, {==}), (hl, (hk, Unit{}))))))))))
-    +i = {T.in.read(v, 0, J.Link.word(two, G.At.mode()), m, l) : W.In(v, 0, J.Link.word(two, G.At.mode()))}
-    +Z = {Walks(xl, xh, yh, d, p) : Le.Sets()}
-    +h = G.Bottom.bytes()
-    (Le.Puts(Z, vs), ((%self : J.Runs(G.Before(), _, v, Le.Puts(Z, vs), v); first(vs, v, two, xl, xh, yh, m, w, 2, k, Some{Me.St{Le.Puts(Z, vs), v}}, r, second(vs, v, two, xl, xh, yh, m, w, 2, k, Some{Me.St{Le.Puts(Z, vs), v}}, r, h1, learn.rest(vs, v, two, xl, xh, yh, m, w, k, p, r, self, old, i, e, no, rd, hp, f, nk)))),
-      ((Z, ({==}, ({==}, {==}))), (Le.knows(Z, vs, G.KL(), h, r, {==}, {==}), (Le.knows(Z, vs, G.KH(), yh, r, {==}, {==}), (Le.knows(Z, vs, G.CL(), h, r, {==}, {==}), (Le.knows(Z, vs, G.CH(), yh, r, {==}, {==}), (Le.knows(Z, vs, G.KF(), 0, r, {==}, {==}), (Le.knows(Z, vs, G.J(), 0, r, {==}, {==}), (Le.knows(Z, vs, G.Ent(), 0, r, {==}, {==}),
-        (Le.knows(Z, vs, G.Late.var(), 0, r, {==}, {==}), (Le.knows(Z, vs, G.Stage(), 12, r, {==}, {==}), (Le.knows(Z, vs, Ma.Next(), p, r, {==}, {==}), (Le.knows(Z, vs, Ma.Many.var(), 0, r, {==}, {==}), Le.knows(Z, vs, G.Taken(), 1, r, {==}, {==})))))))))))))))

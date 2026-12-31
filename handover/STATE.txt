@@ -1,4 +1,4 @@
-STATE of wip/simsteps, 31 December, 21:09 UTC. Base: wip/lanesbase 2415c22c4, merged in 9014603a7. P = src/Targets/Spirv/Build/proofs. All laws are about the lanes (GPU).
+STATE of wip/simsteps, 31 December, 21:13 UTC. Base: wip/lanesbase 2415c22c4, merged in 9014603a7. P = src/Targets/Spirv/Build/proofs. All laws are about the lanes (GPU).
 
 GOAL
   1. The turn of a lane on its slice is the turn of the plain machine that the state speaks of (N.Since of lanes_now.bend), for every kind of turn.
@@ -10,6 +10,7 @@ DONE (small books on the base, 0 refused, 0 unknown; the whole book is NOT check
   lanes_far_any 1441 task: a clause with the number of the first lane says its plain form. lanes_next_watch 513 watched: the watched words over one hop, from Bl.Same.cells.
   lanes_pass_behind 1118 behind: the first half of Behind.law for each jump (this file was lanes_behind.bend; the base has another file with that name).
   lanes_last_behind 2418 whole, lanes_last_run 1189, lanes_last_met 1619, lanes_last_slice 2442, lanes_last_turn 1942: the kind `last` up to the state Behind, and the run of Quiet.code from there.
+  lanes_bottom 1091 bottom: Before for the jump to the bottom frame, with no walk due (the part for a walk that is due is out, it was for older names: 06bf01167 has it).
   lanes_track 1347 of.since, cut, same: the way of a lane as a list of acts, with the clause N.Sure (Calm).
 OPEN
   First.law (mine). Its premises: Block.law, PROVEN in lane_law.bend of wip/lanesflow 0f5f6b38b; Turns.law of P/lanes_turns.bend, wip/turnsend, open, owner turnsend. Told to turnsend, not yet in its text:
@@ -18,12 +19,10 @@ OPEN
   Behind.law for `last` (mine), second half Called: Lane.vars, Looks, Slot, Few, Means, Opens (from opens), Fits, Sizes (`sizes` of lanes_sizes_on.bend, wip/simflow), Since, Went.
     Ls.Before still asks that no late value and no walk is due (nl, ev); the kind `last` gives this only by a run of Late and Learn.
   Comes.law of lanes_joins_law.bend (wip/simflow, owner simflow, waits for Meets.law of mine).
-  lanes_bottom.bend: `bottom` holds; its last part (Bottom.learns.law) names J.Learn.vars, J.Learn.begins, Bf.Zs, Bf.begins, which the base has not: preflight refuses the file. Take that part out or bring the names.
 NEXT
-  1. P/lanes_bottom.bend: move all from `# The first lane still has to look` on out of the file, judge it, and then the files that import it.
-  2. New file P/lanes_firsts.bend: First.law from Turns.law and Block.law. Take n = b of Block.law (then `more` cannot be). Ends.call and Ends.pass give Goes.on, Next.call, Cells.same for d; Nexts.all with q = Ck.Rule.all() and ps = Nil gives
+  1. New file P/lanes_firsts.bend: First.law from Turns.law and Block.law. Take n = b of Block.law (then `more` cannot be). Ends.call and Ends.pass give Goes.on, Next.call, Cells.same for d; Nexts.all with q = Ck.Rule.all() and ps = Nil gives
      Arrives; Along says whether the call d is reached before or after the turn. Goes.kept for Rule.all needs: Ps.Passes gives Pc.Passes for Rule.all (not written yet; by induction as `run` of checked_passes.bend). Put Same.cells and the words ws of c into Here and Next of lanes_meets.bend.
-  3. Called for `last`: from `whole` of lanes_last_behind.bend and `opens` of lanes_next_opens.bend.
+  2. Called for `last`: from `whole` of lanes_last_behind.bend and `opens` of lanes_next_opens.bend.
 TRAPS
   Names that clash between branches: lanes_turns.bend (simrole: the most turns of a call; turnsend: Turns.law), lanes_last.bend (simrole: the memory of the first lane; lanesflow: the frames before the next call), lanes_behind.bend.
   turnsend's Link/proofs has St.Counts with one argument more: in one tree with the base, Arrays.at of lanes_state.bend needs True{} there, and Hosted of lanes_says.bend needs N.Break.next(v, b). With both, lanes_turns 2876 and lanes_block 2482 hold.
