@@ -65,13 +65,19 @@ def held(r: Maybe<&2, List<&2, Ro.Say<L.Body>>>, -la: List<&2, Ro.Spot>, -ra: T.
     case Some{_}: {==}
     case None{}: {==}
 
-def two.of(x: L.Launch, a: I.X, b: I.X, +z: N.Heap<T.Bytes()>, la: List<&2, Ro.Spot>, ra: T.Bytes(), lb: List<&2, Ro.Spot>, rb: T.Bytes()) -> Y:
+def Launch.l(x: L.Launch) -> L.Link:
   match x:
-    case L.Launch{l, row}: Y{a, b, l, z, la, ra, lb, row.bytes(row, rb, z)}
+    case L.Launch{l, _}: l
 
-def one.of(x: L.Launch, a: I.X, b: I.X, +z: N.Heap<T.Bytes()>, la: List<&2, Ro.Spot>, ra: T.Bytes(), lb: List<&2, Ro.Spot>, rb: T.Bytes()) -> Y:
+def Launch.row(x: L.Launch) -> Maybe<&2, List<&2, Ro.Say<L.Body>>>:
   match x:
-    case L.Launch{l, row}: Y{a, b, l, z, la, row.bytes(row, ra, z), lb, rb}
+    case L.Launch{_, row}: row
+
+def two.of(+x: L.Launch, a: I.X, b: I.X, +z: N.Heap<T.Bytes()>, la: List<&2, Ro.Spot>, ra: T.Bytes(), lb: List<&2, Ro.Spot>, rb: T.Bytes()) -> Y:
+  Y{a, b, Launch.l(x), z, la, ra, lb, row.bytes(Launch.row(x), rb, z)}
+
+def one.of(+x: L.Launch, a: I.X, b: I.X, +z: N.Heap<T.Bytes()>, la: List<&2, Ro.Spot>, ra: T.Bytes(), lb: List<&2, Ro.Spot>, rb: T.Bytes()) -> Y:
+  Y{a, b, Launch.l(x), z, la, row.bytes(Launch.row(x), ra, z), lb, rb}
 
 # the pair after it started its helper, and after it started main
 def two(y: Y) -> Y:
