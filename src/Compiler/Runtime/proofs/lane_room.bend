@@ -25,10 +25,9 @@ import ./gc_inv.bend as In
 import ./gc_ensure.bend as En
 import ./gc_reach.bend as Re
 import ./gc_room.bend as Rm
-import ./gc_num.bend as Nm
+import ./gc_core.bend as Cr
 import ./gc_major.bend as Mj
 import ./gc_went.bend as Gw
-import ../../../Shared/proofs/nums.bend as Nu
 import ./lane_regs.bend as R
 import ./lane_shown.bend as Sh
 
@@ -59,19 +58,49 @@ def Alone(lq: Sp.Lim, +y: Rt.Layout, +q: R.Places) -> Data:
       {q == R.Places.of(y) : R.Places}
 
 # how many roots there may be: the words of a function and the frames that the machine watches. Where memory is counted, there are no more than for one lane
-def Few(lq: Sp.Lim, +n: Nat) -> Data:
+def Few(+lq: Sp.Lim, +n: Nat) -> Data:
+  Cr.Few(lq, n)
+
+def few.ask(+lq: Sp.Lim, +n: Nat, h: Few(lq, n)) -> Sp.Le(n, U32.to_nat(Sp.Ask.most())):
+  Mj.ask.few(lq, n, h)
+
+# where memory is counted, the cells have no more words than a run may have. Sp.Lim.asks says it of the trees of the roots, but a frame that the machine watches is a part of
+# the tree of another root: its cells are there once
+def Within(lq: Sp.Lim, +z: Nat) -> Data:
   match lq:
     case Sp.Lim.none{}:
-      Sp.Le(n, Nu.n64())
-    case Sp.Lim.most{_, _}:
-      Sp.Le(n, Nu.n40())
+      Unit
+    case Sp.Lim.most{l, _}:
+      Sp.Le(z, l)
 
-def few.ask(lq: Sp.Lim, +n: Nat, h: Few(lq, n)) -> Sp.Le(n, U32.to_nat(Sp.Ask.most())):
+def within.le(lq: Sp.Lim, +x: Nat, +z: Nat, h: Within(lq, z), +le: Sp.Le(x, z)) -> Within(lq, x):
   match lq h:
-    case Sp.Lim.none{} e:
-      K.le.trans(n, U32.to_nat(64), U32.to_nat(Sp.Ask.most()), e, Nm.lit.le(64, Sp.Ask.most(), {==}))
-    case Sp.Lim.most{_, _} e:
-      Mj.ask.few(n, Sp.Ask.most(), e, {==})
+    case Sp.Lim.none{} _:
+      Unit{}
+    case Sp.Lim.most{+l, _} e:
+      K.le.trans(x, z, l, le, e)
+
+# and the function asks for no more words than one may ask for
+def Asked(lq: Sp.Lim, +a: Nat) -> Data:
+  match lq:
+    case Sp.Lim.none{}:
+      Unit
+    case Sp.Lim.most{_, m}:
+      Sp.Le(a, m)
+
+def asked.of(lq: Sp.Lim, +xs: Sp.Tree, +a: Nat, h: Sp.Lim.asks(lq, xs, a)) -> Asked(lq, a):
+  match lq h:
+    case Sp.Lim.none{} _:
+      Unit{}
+    case Sp.Lim.most{_, _} Tuple{_, e}:
+      e
+
+def asked.room(+y: Rt.Layout, lq: Sp.Lim, +a: Nat, +top: Nat, +full: Nat, +end: Nat, k: Asked(lq, a), lt: Sp.Le(1n+top, full)) -> Rm.Asks(y, lq, a, top, full, end):
+  match lq k:
+    case Sp.Lim.none{} _:
+      Unit{}
+    case Sp.Lim.most{_, _} ha:
+      Inl{(ha, K.le.trans(top, 1n+top, full, K.le.succ(top, top, K.le.refl(top)), lt))}
 
 # the state of a lane
 def St(+m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +xs: List<&2, Nt.Wd>) -> Nt.State:
@@ -116,15 +145,20 @@ def Fit(+y: Rt.Layout, +q: R.Places, rg: Sp.Regs, +new: List<&2, Sp.Spot>, +old:
 # Since the start of a collection
 # --------------------------------
 
-# the memory before a collection, and where the roots were in it
+# the memory before a collection, where the roots were in it, and how many words the cells of the lane had
 type Was is Data:
-  Was{m: List<&2, Nt.Wd>, r: Nat}
+  Was{m: List<&2, Nt.Wd>, r: Nat, words: Nat}
+
+def Was.count(was: Was) -> Nat:
+  match was:
+    case Was{_, _, words}:
+      words
 
 # the shown cells have the words that they had, the roots are now at r, not before o, and each pointer that they reach has become what one function of words says.
 # So a frame that the machine watches still has one address with the pointer to it in a word of the program
 def Since(+o: Nat, +ks: List<&2, Sp.Spot>, was: Was, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +r: Nat) -> Data:
   match was:
-    case Was{+m0, +r0}:
+    case Was{+m0, +r0, _}:
       Sp.And(Sp.Le(o, r), Sp.And(Sh.Stays(ks, m0, m), Gw.Went(xs, m0, r0, m, r)))
 
 def stays.trans(+ks: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +o: List<&2, Nt.Wd>, a: Sh.Stays(ks, m, n), b: Sh.Stays(ks, n, o)) -> Sh.Stays(ks, m, o):
@@ -135,12 +169,12 @@ def stays.trans(+ks: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>
 # one step more, from m to n
 def since.next(+o: Nat, +o2: Nat, +ks: List<&2, Sp.Spot>, was: Was, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +r: Nat, +n: List<&2, Nt.Wd>, +s: Nat, h: Since(o, ks, was, xs, m, r), le: Sp.Le(o2, s), st: Sh.Stays(ks, m, n), w: Gw.Went(xs, m, r, n, s)) -> Since(o2, ks, was, xs, n, s):
   match was h:
-    case Was{+m0, +r0} Tuple{_, Tuple{a, b}}:
+    case Was{+m0, +r0, _} Tuple{_, Tuple{a, b}}:
       (le, (stays.trans(ks, m0, m, n, a, st), Gw.trans(xs, m0, r0, m, r, n, s, b, w)))
 
 def since.from(+o: Nat, +o2: Nat, +ks: List<&2, Sp.Spot>, was: Was, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +r: Nat, h: Since(o, ks, was, xs, m, r), le: Sp.Le(o2, r)) -> Since(o2, ks, was, xs, m, r):
   match was h:
-    case Was{_, _} Tuple{_, t}:
+    case Was{_, _, _} Tuple{_, t}:
       (le, t)
 
 # The end of a collection

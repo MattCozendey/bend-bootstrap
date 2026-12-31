@@ -162,7 +162,7 @@ def major.reached(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: 
   +hj = Sh.high.sub(js, ks, hk, sj)
   +cl1 = Sh.closed.stay(js, js, m, m1, sjj, L.fst(Hp.Spots.same(js, m, m1), {Hp.Mem.words(2n, m1, Rt.Bottom.frame()) == Hp.Mem.words(2n, m, Rt.Bottom.frame()) : Words()}, sjj), cl)
   W.go.roots(k, y, start, lim, o, lq, fl, dn, ks, was, f0, fs, xs, a, fx, us, h, b, t, full, end1, next, hi, Yo.Young(cs), Yo.Under(cs), (placed, (al, ((hs, K.le.trans(start, end, end1, se, up)), (pg1, (ok1, (enough1, (((fo, fo2), (od, dt)), ((ob, bt), ((shut, shut2), (fy, (fr, (he, ((co, (Re.bound.later(y, lq, g, h, full, gr, bd), Mj.later.up(y, lq, b, a, t, end, end1, lt, up))), ((out, eh), (ck, hk))))))))))))))),
-    r, to, Nt.Wd.num{0n}, Nt.Wd.num{0n}, pages.up(y, g, h, sp, gr), m1, js, ((cj, (cl1, sj)), (Lm.since.next(0n, 0n, ks, was, xs, m, r, m1, t, st, K.le.of_zero(t), sk, W.copied.went(xs, m, cs, ks, r, t, o, b, hi, ages, out, four, ot, nt, ck, see)), (Mj.flat.low(m, Hp.Mem.words(n, m, r), t, fl, K.le.trans(2n, 4n, t, {==}, four), wf),
+    r, to, Nt.Wd.num{0n}, Nt.Wd.num{0n}, pages.up(y, g, h, sp, gr), m1, js, ((cj, (cl1, sj)), (Lm.since.next(0n, 0n, ks, was, xs, m, r, m1, t, st, K.le.of_zero(t), sk, W.copied.went(xs, m, cs, ks, r, t, o, b, hi, ages, out, four, ot, nt, ck, see)), (M.flat.low(m, Hp.Mem.words(n, m, r), t, fl, K.le.trans(2n, 4n, t, {==}, four), wf),
       W.copied.sees(xs, m, cs, js, r, t, o, b, hi, ages, oj, fo, ot, nt, cj, hj, cl1, sjs)))))
 
 # the memory is there
@@ -230,8 +230,8 @@ def Sized(lq: Sp.Lim, +ys: Spots(), +n: Nat, +b: Nat, +t: Nat) -> Data:
   match lq:
     case Sp.Lim.none{}:
       Unit
-    case Sp.Lim.most{_, _}:
-      Sp.Le(Nat.add(Mk.Size(ys), Nat.add(n, b)), t)
+    case Sp.Lim.most{+l, +m}:
+      Sp.And(Sp.Le(Nat.add(Mk.Size(ys), Nat.add(n, b)), t), Lm.Within(Sp.Lim.most{l, m}, Mk.Size(ys)))
 
 # the same premises when the old space is where it was: it starts past the start of the memory of one lane, and there are no gaps. Nothing here names M.Dest
 def Young.there(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Spots(), +was: Lm.Was, +m: Words(), +cs: Spots(), +us: Words(), +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +r: Nat, +b: Nat, +t: Nat, +full: Nat, +end: Nat) -> Data:

@@ -16,6 +16,7 @@ import ./gc_words.bend as W
 import ./gc_marks.bend as Mk
 import ./gc_inv.bend as In
 import ./gc_went.bend as Gw
+import ./gc_lows.bend as Lws
 
 # Cells of two lists
 # ------------------
@@ -67,7 +68,7 @@ def Heap.new(z: In.Zone, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>,
   match z:
     case In.Zone{_, _, +at, +base, +ens, _, +old, +xs, +fl, +km}:
       +cs = Kp.app(ns, old)
-      Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Sp.Holds.list(xs, m, Nil{}, cs, at), Sp.And(Sp.Holds.list(zs, m, Nil{}, cs, at), Sp.And(Sp.Spots.fit(ns, base, top),
+      Sp.And(Lws.Low.is(m, fl), Sp.And(Sp.Holds.list(xs, m, Nil{}, cs, at), Sp.And(Sp.Holds.list(zs, m, Nil{}, cs, at), Sp.And(Sp.Spots.fit(ns, base, top),
         Sp.And({Nat.add(Sp.Tree.count(zs), at) == top : Nat}, Sp.And(Sp.Le(top, ens), Sp.And(In.Parts(zs, xs), Sp.And(Hp.Keeps(km, Nil{}, old, m, Nil{}, old), Gw.Went(xs, km, at, m, at)))))))))
 
 def keeps.wide(+ns: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, keeps: Hp.Keeps(h, Nil{}, old, m, Nil{}, old)) -> Hp.Keeps(h, Nil{}, old, m, Nil{}, Kp.app(ns, old)):
@@ -84,7 +85,7 @@ def went.first(+xs: Sp.Tree, +lo: Nat, +hi: Nat, +at: Nat, +km: List<&2, Nt.Wd>,
 
 def scan.end(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +j: Nat, +zs: Sp.Tree, +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, top, j, Sp.Tree.nil{}, Nil{}, zs})) -> Heap.new(z, m, top, ns, zs):
   match z fine inv:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} Tuple{four, Tuple{fn, Tuple{Tuple{_, fo}, ab}}} Tuple{cells, Tuple{Tuple{keeps, Tuple{fk, sk}}, Tuple{mv, Tuple{_, Tuple{fit, Tuple{left, Tuple{e, Tuple{_, Tuple{all, Tuple{r, Tuple{_, Tuple{hz, Tuple{hx, Tuple{_, Tuple{pz, Tuple{kk, wk}}}}}}}}}}}}}}}}:
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl, +km} Tuple{Tuple{four, _}, Tuple{fn, Tuple{Tuple{_, fo}, ab}}} Tuple{cells, Tuple{Tuple{keeps, Tuple{fk, sk}}, Tuple{mv, Tuple{_, Tuple{fit, Tuple{left, Tuple{e, Tuple{_, Tuple{all, Tuple{r, Tuple{_, Tuple{hz, Tuple{hx, Tuple{_, Tuple{pz, Tuple{kk, wk}}}}}}}}}}}}}}}}:
       +cs = Kp.app(ns, old)
       +sim = {(four, (fn, (Sm.off.far(old, lo, hi, at, ens, fo), (places.of(new, lo, hi, lo, hi, h, m, at, base, top, j, ns, old, fn, ens, fo, ab, fit, mv, e, cells), keeps.wide(ns, old, h, m, keeps))))) : Sm.Sim(lo, hi, at, m, h, m, new, old, cs)}
       +bt = Wr.fit.le(ns, base, top, fit)

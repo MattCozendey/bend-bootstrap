@@ -18,6 +18,7 @@ import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_does.bend as D
 import ./gc_funs.bend as Fu
+import ./gc_core.bend as Cr
 import ./gc_list.bend as Li
 import ./gc_lin.bend as L
 import ./gc_mem.bend as M
@@ -264,4 +265,4 @@ def sweep.lane(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +ps: Lr.Places,
   +fs = Rt.Runtime.funs.of(y2)
   +self = funs.self(y2)
   swept.of(ds, vs, o, max, s, xs, Sw.Sweep.run(1n+k, Lr.State.wide(s, xs), gs), Sw.Sweep.run(1n+k, s, fs), Lr.same(Nu.n93(), 1n+k, Nil{}, s, eight, y, ps, xs, placed, Sweep.funs(), fs, gs, entries(y, fine, ps, fit, fs, gs, room, major, self, new), {==}),
-    Sw.sweep.run(y2, Rt.Sweep.pages(), k, o, tp, pages, max, ds, vs, s, ws, pg, fs, Ti.sweep.found(y2, Rt.Sweep.pages(), fs, self, self), sure))
+    Sw.sweep.run(y2, Rt.Sweep.pages(), k, o, tp, pages, max, ds, vs, s, ws, pg, fs, Ti.sweep.found(y2, Rt.Sweep.pages(), fs, Cr.core(y2, fs, self), Cr.core.of(y2, fs, Rt.Sweep.pages(), self, self)), sure))
