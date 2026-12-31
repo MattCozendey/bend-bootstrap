@@ -13,7 +13,7 @@ import ./touched.bend as To
 # One fact for the two modules of a program with forks. The first module (./wait.bend) counts and asks in the words 1, 3 and 46 to 49 of control: a turn reads none of them, and
 # writes none of them but the word 3, its request. And the lanes have their words behind the machine of the first one (../../Build/proofs/lanes_first.bend): a turn writes none
 # of the words from the end of the frames on. A turn may touch each word of the other buffers. This is what holds of each turn.
-# ./may.bend has the rule of most turns, which allows less, and ./may_answer.bend and ./may_pages.bend those of two other kinds.
+# ./may.bend has the rule of most turns, which allows less, and ./may_answer.bend, ./may_pages.bend and ./may_arrays.bend those of three other kinds.
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -80,6 +80,45 @@ def Touches.pages(ts: T.Touches()) -> Bool:
       False{}
     case Con{t, rest}:
       Touch.pages(t) || Touches.pages(rest)
+
+# it reads the word 38, how many pages the arrays have
+def Touch.arrays(t: T.Touch) -> Bool:
+  match t:
+    case T.Touch{False{}, b, +i}:
+      U32.is_eq(b, 0) && U32.is_eq(38, i)
+    case T.Touch{True{}, _, _}:
+      False{}
+
+def Touches.arrays(ts: T.Touches()) -> Bool:
+  match ts:
+    case Nil{}:
+      False{}
+    case Con{t, rest}:
+      Touch.arrays(t) || Touches.arrays(rest)
+
+# What follows for one touch of control, for a read of the word i when it is in no other buffer (a)
+def by(a: Bool, +x: Bool, +y: Bool, f: Yes(x) -> Yes(y), h: Yes(a || x)) -> Yes(a || y):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      f(h)
+
+def no.of(a: Bool, +x: Bool, c: Bool, f: Yes(x) -> Yes(Bool.not(c)), h: Yes(Bool.not(a) || x)) -> {(a && c) == False{} : Bool}:
+  match a c:
+    case False{} _:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      K.ft({True{} == False{} : Bool}, Equal.sym(Bool, False{}, True{}, f(h)))
+
+def no.or(a: Bool, b: Bool, p: {a == False{} : Bool}, q: {b == False{} : Bool}) -> {(a || b) == False{} : Bool}:
+  match a p:
+    case True{} p0:
+      p0
+    case False{} _:
+      q
 
 # Parts
 # -----
