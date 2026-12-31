@@ -53,6 +53,8 @@ import ./lanes_back_last.bend as La
 import ./lanes_back_clean.bend as Cn
 import ./lanes_back_place.bend as Bp
 import ./lanes_enter_control.bend as Ec
+import ./lanes_top.bend as Tp
+import ./lanes_steps.bend as T
 
 def Vals() -> Data:
   List<&2, U32>
@@ -138,16 +140,16 @@ def Ended(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +j: Nat, +start: Nat, +lim: Nat,
   +c = Cleaned(p, two, a, b, start, lim, old, v)
   +ds = {At.Cs(xs, b, 1n+j) : St.Stores()}
   Hp.Ex(Le.Sets(), us => Gc.And({Me.Code.run(G.Park.pass(), 0, 0, 0, ws, w) == Some{Me.St{Le.Puts(us, xs), St.After(ds, c)}} : Maybe<&2, Me.St>}, Gc.And(Gc.And(Le.Yes(Le.Sets.ok(us)), Le.Yes(Le.Sets.of(us, J.Top.vars()))),
-    Gc.And(Gc.And(S.Vars.has(Le.Puts(us, xs), G.Fc(), Gr.U(1n+j)), J.Last(1n+j, 1n+j, Le.Puts(us, xs), St.After(ds, c), two, s)), S.Space.at(n, c, s)))))
+    Gc.And(Gc.And(Gc.And(S.Vars.has(Le.Puts(us, xs), G.Fc(), Gr.U(1n+j)), S.Vars.has(Le.Puts(us, xs), G.Ripe(), Tp.Min(Gr.U(1n+j), T.D(xs, G.Ripe())))), J.Last(1n+j, 1n+j, Le.Puts(us, xs), St.After(ds, c), two, s)), S.Space.at(n, c, s)))))
 
 def ended.of(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +j: Nat, +start: Nat, +lim: Nat, +old: Nat, +s: S.Space, +n: Lr.Nums, +v: Mm.Buffers, +ws: Vals(), +w: Mm.Buffers, +vm: Vals(), +xs: Vals(), +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, ws, w) == Me.Code.run(Bk.Last(), 0, 0, 0, vm, Placed(p, two, a, b, v)) : Maybe<&2, Me.St>},
   +cl: {Me.Code.run(G.Clean(), 0, 0, 0, vm, Placed(p, two, a, b, v)) == Some{Me.St{xs, Cleaned(p, two, a, b, start, lim, old, v)}} : Maybe<&2, Me.St>}, +sp: S.Space.at(n, Cleaned(p, two, a, b, start, lim, old, v), s), h: At.Run(xs, Cleaned(p, two, a, b, start, lim, old, v), two, s, 1n+j, 1n+j, At.Cs(xs, b, 1n+j))) -> Ended(p, two, a, b, j, start, lim, old, s, n, v, ws, w, xs):
-  (+us, (+top, (ok, (of, (fc, (_, last)))))) = h
+  (+us, (+top, (ok, (of, (fc, (rp, last)))))) = h
   +c = Cleaned(p, two, a, b, start, lim, old, v)
   +g = Placed(p, two, a, b, v)
   +e = {Some{Me.St{Le.Puts(us, xs), St.After(At.Cs(xs, b, 1n+j), c)}} : Maybe<&2, Me.St>}
   (us, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Park.pass(), 0, 0, 0, ws, w), Me.Code.run(Bk.Last(), 0, 0, 0, vm, g), e, run, Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Bk.Last(), 0, 0, 0, vm, g), Me.Code.run(G.Top(), 0, 0, 0, xs, c), e, Le.seq(G.Clean(), G.Top(), 0, vm, g, xs, c, cl), top)),
-    ((ok, of), ((fc, last), sp))))
+    ((ok, of), (((fc, rp), last), sp))))
 
 # the last pass begins with ws and w: t and ew say how it was reached (Am.passes, lanes_park_slice.bend)
 def Begins(+p: Nat, +two: Nat, +a: Nat, +us: Le.Sets(), +v: Mm.Buffers, +c1: Nat, +ws: Vals(), +w: Mm.Buffers) -> Data:

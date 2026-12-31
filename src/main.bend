@@ -568,6 +568,13 @@ import ./Targets/Spirv/Build/proofs/lanes_learn_deed.bend as SpirvLanesLearnDeed
 import ./Targets/Spirv/Build/proofs/lanes_place_slice.bend as SpirvLanesPlaceSlice
 import ./Targets/Spirv/Build/proofs/lanes_back_place.bend as SpirvLanesBackPlace
 import ./Targets/Spirv/Build/proofs/lanes_back_top.bend as SpirvLanesBackTop
+import ./Targets/Spirv/Build/proofs/lanes_back_whole.bend as SpirvLanesBackWhole
+import ./Targets/Spirv/Build/proofs/lanes_back_from.bend as SpirvLanesBackFrom
+import ./Targets/Spirv/Build/proofs/lanes_back_idle.bend as SpirvLanesBackIdle
+import ./Targets/Spirv/Build/proofs/lanes_back_saved.bend as SpirvLanesBackSaved
+import ./Targets/Spirv/Build/proofs/lanes_back_state.bend as SpirvLanesBackState
+import ./Targets/Spirv/Build/proofs/lanes_park_turn.bend as SpirvLanesParkTurn
+import ./Targets/Spirv/Build/proofs/lanes_park_gone.bend as SpirvLanesParkGone
 import ./Targets/Spirv/Build/proofs/lanes_kinds.bend as SpirvLanesKinds
 import ./Targets/Spirv/Build/proofs/lanes_kept.bend as SpirvLanesKept
 import ./Targets/Spirv/Build/proofs/lanes_sees.bend as SpirvLanesSees
