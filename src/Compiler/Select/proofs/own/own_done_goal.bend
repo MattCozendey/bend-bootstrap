@@ -7,13 +7,13 @@ import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../sim_spec.bend as Ss
 import ../done_later.bend as Dl
 import ./last.bend as Ls
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../done_spec.bend as Ds
+import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
+import ../done_spec.bend as Ds
 import ../../../Flow/spec.bend as Fs
-import ../rel.bend as Re
 import ../../../Runtime/impl.bend as Rt
+import ../rel.bend as Re
 
 def Ready(+own9: Ls.Lane(), +x: Ss.Fix, +h: Ss.Here, +a: Nat, +z: Maybe<&2, Gc.Tree>, +bs: List<&2, Word(8n)>) -> Data:
   Gc.And(Ls.Here.live(own9, x, h), Gc.And(DlN.Frame(own9, x, h, a, z), Dl.Here.bytes(h, a, bs)))

@@ -93,10 +93,10 @@ def ends(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(
 
 # the lane with the registers r and pg pages at the start, and us behind them
 def With(+l: Ls.Lane(), +r: Gc.Regs, +pg: Nat, +us: Words()) -> Ow.Own:
-  Ow.Own.lane{Ls.q(l), Ls.ks(l), Ls.ens(l), r, Ls.Rec.m0(Ls.rec(l)), us, Ls.ts(l), pg}
+  Ow.Own.lane{Ls.q(l), Ls.ks(l), Ls.ens(l), r, Ls.Rec.m0(Ls.rec(l)), us, Ls.ts(l), pg, 0n, Ts.Turn.frame()}
 
 def With.deep(+l: Ls.Lane(), +r: Gc.Regs, +pg: Nat, +us: Words()) -> Dp.Deep():
-  (With(l, r, pg, us), Ls.is.deep(l))
+  (With(l, r, pg, us), Ls.deep.of(Ls.rec(l), Ls.is.deep(l)))
 
 # LEMMA starts: from the input of last_alloc.bend
 def starts(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +us: Words(), +fs: Funs(), +linked: Gc.Funs.in(W.Funs(y), fs), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +ws: Words(),

@@ -4,29 +4,29 @@ import Base
 import ./sim_spec.bend as SsQ
 import ./rt_fields.bend as RfQ
 import ../done_loop.bend as Me9
-import ../rt_kit.bend as Rk
-import ../done_put.bend as P
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/impl.bend as Rt
 import ../sim_spec.bend as Ss
+import ../done_put.bend as P
+import ../rt_kit.bend as Rk
+import ../../../Native/impl.bend as Nt
 import ./last.bend as Ls
 import ./own_ctor_open.bend as CoN
 import ./sim_test.bend as StQ
 import ./rt_kit.bend as RkQ
-import ../ctor_open.bend as Co
 import ../../../Flow/impl.bend as Fl
+import ../ctor_open.bend as Co
 import ../../impl.bend as Sl
 import ../sim_run.bend as Sr
+import ../../../../Program/impl.bend as Pg
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../rel.bend as Re
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../../Program/impl.bend as Pg
 import ./sim_arm.bend as SmQ
 import ./own_done_spec.bend as DsN
 import ./own_done_goal.bend as DnN
 import ./own_done_later.bend as DlN
-import ../done_spec.bend as Ds
 import ../turn_bytes.bend as By
+import ../done_spec.bend as Ds
 import ./own_done_grow.bend as DgN
 import ../done_grow.bend as Dg
 import ./own_done_slot.bend as DzN
@@ -40,16 +40,16 @@ import ../../../Runtime/proofs/gc_lin.bend as L
 import ../done_later.bend as Dl
 import ../../../../Shared/proofs/nums.bend as Nu
 import ./sim_val.bend as SvQ
+import ../done_byte.bend as Dy
+import ../sim_good.bend as Sg
 import ../done_parts.bend as Dp
 import ../sim_pt.bend as Sp
-import ../sim_good.bend as Sg
-import ../done_byte.bend as Dy
 import ./last_read.bend as Lr
-import ../sim_arm.bend as Sm
 import ../sim_val.bend as Sv
+import ../sim_arm.bend as Sm
 import ../done_read.bend as Dr
-import ../../../../Shared/shared.bend as Sd
 import ../done_cases.bend as Dc
+import ../../../../Shared/shared.bend as Sd
 
 def out.run(+own9: Ls.Lane(), +x: Ss.Fix, +n: Nat, +h: Ss.Here, +w: Nt.Wd, +a: Nat, +c: Nat, +st1: Nt.Wd) -> {SsQ.Helper.run(Ls.own(own9), x, n, Rt.Rt.output(), P.Next(w, a, c, st1), h) == RfQ.Runs(Ls.own(own9), x, n, Me9.Out.code(), P.Next(w, a, c, st1), h) : Nt.Res}:
   Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.output()}, 4n, Me9.Out.code(), P.Next(w, a, c, st1), SsQ.Here.state(Ls.own(own9), h), Ss.Fix.fs(x), Me9.out.found(x), {==})

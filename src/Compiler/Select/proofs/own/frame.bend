@@ -26,6 +26,9 @@ import ../turn_spec.bend as Ts
 import ../turn_begin.bend as Tb
 import ../turn_free.bend as Fr
 import ./deep.bend as Dp
+import ../../../Runtime/proofs/lane_marked.bend as Mk
+import ../../../Runtime/proofs/lane_marked_own.bend as Mw
+import ../../../Runtime/proofs/gc_sim.bend as Sm
 import ../../../../Shared/proofs/nums.bend as Nu
 
 def Spots() -> Data:
@@ -95,12 +98,46 @@ def lane.stays(+x: Gc.Tree, +new: Spots(), +old: Spots(), +ks: Spots(), +m: Word
     case Inr{Tuple{+ds, Tuple{dir, Tuple{+y, Tuple{+r, p}}}}}:
       Inr{(ds, (Ah.dir.of.move(m, n, ds, flat, dir), (y, (r, stays.at(y, new, old, ks, m, n, stay, Fr.rep.free(ds, x, y, no, r), Gc.At.word{w}, Unit{}, p)))))}
 
+# a tree with no frame says nothing of the frames
+def at.free(x: Gc.Tree, +dp: Nat, +wb: Nt.Wd, +m: Words(), p: Gc.At, +no: Fr.Free(x)) -> Mk.At(x, dp, wb, m, p):
+  match x p:
+    case Gc.Tree.nil{} _:
+      Unit{}
+    case Gc.Tree.leaf{_} _:
+      Unit{}
+    case Gc.Tree.con{_, _} Gc.At.word{_}:
+      Unit{}
+    case Gc.Tree.con{+y, +ys} Gc.At.list{+a}:
+      (at.free(y, dp, wb, m, Gc.At.word{Nt.Mem.get(m, a)}, K.and.l(Ts.Tree.is_free(y), Ts.Tree.is_free(ys), no)), at.free(ys, dp, wb, m, Gc.At.list{1n+a}, K.and.r(Ts.Tree.is_free(y), Ts.Tree.is_free(ys), no)))
+    case Gc.Tree.cell{_, _, _} Gc.At.list{_}:
+      Unit{}
+    case Gc.Tree.cell{Nt.Cell.frame{}, +d, +xs} Gc.At.word{+w}:
+      K.ff(Mk.At(Gc.Tree.cell{Nt.Cell.frame{}, d, xs}, dp, wb, m, Gc.At.word{w}), no)
+    case Gc.Tree.cell{Nt.Cell.pair{_}, _, +xs} Gc.At.word{+w}:
+      (Unit{}, at.free(xs, dp, wb, m, Gc.At.list{Sm.ptr.adr(w)}, no))
+    case Gc.Tree.cell{Nt.Cell.con{}, _, +xs} Gc.At.word{+w}:
+      (Unit{}, at.free(xs, dp, wb, m, Gc.At.list{Sm.ptr.adr(w)}, no))
+    case Gc.Tree.cell{Nt.Cell.fun{}, _, +xs} Gc.At.word{+w}:
+      (Unit{}, at.free(xs, dp, wb, m, Gc.At.list{Sm.ptr.adr(w)}, no))
+    case Gc.Tree.cell{Nt.Cell.exp{}, _, +xs} Gc.At.word{+w}:
+      (Unit{}, at.free(xs, dp, wb, m, Gc.At.list{Sm.ptr.adr(w)}, no))
+    case Gc.Tree.cell{Nt.Cell.ctor{_, _}, _, +xs} Gc.At.word{+w}:
+      (Unit{}, at.free(xs, dp, wb, m, Gc.At.list{Sm.ptr.adr(w)}, no))
+
+# LEMMA marked
+def marked(+x: Gc.Tree, +m: Words(), +new: Spots(), +old: Spots(), +ks: Spots(), +dp: Nat, +wb: Nt.Wd, +w: Nt.Wd, +no: Fr.Free(x), h: Lo.Holds(x, m, new, old, ks, w)) -> Mw.Holds(x, m, new, old, ks, dp, wb, w):
+  match h:
+    case Inl{p}:
+      Inl{(p, at.free(x, dp, wb, m, Gc.At.word{w}, no))}
+    case Inr{Tuple{+ds, Tuple{dir, Tuple{+y, Tuple{+r, p}}}}}:
+      Inr{(ds, (dir, (y, (r, (p, at.free(y, dp, wb, m, Gc.At.word{w}, Fr.rep.free(ds, x, y, no, r)))))))}
+
 # the shown cells of o
 def Shown(o: Ow.Own) -> Spots():
   match o:
     case Ow.Own.all{}:
       Nil{}
-    case Ow.Own.lane{_, ks, _, _, _, _, _, _}:
+    case Ow.Own.lane{_, ks, _, _, _, _, _, _, _, _}:
       ks
 
 # LEMMA stays
@@ -108,28 +145,33 @@ def stays(o: Ow.Own, +x: Gc.Tree, +new: Spots(), +old: Spots(), +m: Words(), +n:
   match o stay h:
     case Ow.Own.all{} Tuple{a, Tuple{b, _}} h0:
       Fr.stays(x, new, old, m, n, (a, b), flat, no, w, h0)
-    case Ow.Own.lane{_, +ks, _, _, _, _, _, _} s h0:
-      lane.stays(x, new, old, ks, m, n, s, flat, no, w, h0)
+    case Ow.Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} s h0:
+      marked(x, n, new, old, ks, dp, wb, w, no, lane.stays(x, new, old, ks, m, n, s, flat, no, w, Mw.plain(x, m, new, old, ks, dp, wb, w, h0)))
 
 # The frame
 # ---------
 
-def lane.bottom(+ks: Spots(), +m: Words(), +new: Spots(), +old: Spots()) -> Lo.Holds(Re.Frames.tree(Nil{}), Tb.Bottom.put(m), new, old, ks, Ts.Turn.frame()):
+def lane.bottom(+ks: Spots(), +m: Words(), +new: Spots(), +old: Spots()) -> Lo.Sees(Re.Frames.tree(Nil{}), Tb.Bottom.put(m), new, old, ks, Ts.Turn.frame()):
   +m2 = Tb.Bottom.put(m)
   +hdr = {Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}} : Nt.Wd}
   +e0 = {Tb.bottom.word(m, 0n) : {Nt.Mem.get(m2, 2n) == hdr : Nt.Wd}}
   +e1 = {Tb.bottom.word(m, 1n) : {Nt.Mem.get(m2, 3n) == Nt.Wd.none{} : Nt.Wd}}
-  Inl{Sh.cell.out(Nt.Cell.frame{}, False{}, Re.Pair.trees(Gc.Tree.leaf{hdr}, Gc.Tree.leaf{Nt.Wd.none{}}), m2, new, old, ks, Rt.Bottom.frame(), False{}, Ts.Turn.frame(), {==},
+  Sh.cell.out(Nt.Cell.frame{}, False{}, Re.Pair.trees(Gc.Tree.leaf{hdr}, Gc.Tree.leaf{Nt.Wd.none{}}), m2, new, old, ks, Rt.Bottom.frame(), False{}, Ts.Turn.frame(), {==},
     ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, 2n), hdr, e0) : {Nt.Op.size.of(Nt.Cell.frame{}, _) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Op.size.of(Nt.Cell.frame{}, Nt.Mem.get(m2, 2n)) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}), ({==},
-      Inr{Inr{Inr{({==}, ({==}, ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m2, 2n), hdr, e0), ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m2, 3n), Nt.Wd.none{}, e1), ({==}, Unit{})))))))}}})))}
+      Inr{Inr{Inr{({==}, ({==}, ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m2, 2n), hdr, e0), ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m2, 3n), Nt.Wd.none{}, e1), ({==}, Unit{})))))))}}})))
 
 # LEMMA bottom
-def bottom(o: Ow.Own, +m: Words(), +new: Spots(), +old: Spots()) -> Ow.Holds(o, Re.Frames.tree(Nil{}), Tb.Bottom.put(m), new, old, Ts.Turn.frame()):
-  match o:
-    case Ow.Own.all{}:
+def bottom.at(o: Ow.Own, d: Dp.Is.deep(o), +m: Words(), +new: Spots(), +old: Spots()) -> Ow.Holds(o, Re.Frames.tree(Nil{}), Tb.Bottom.put(m), new, old, Ts.Turn.frame()):
+  match o d:
+    case Ow.Own.all{} _:
       Tb.bottom.holds(m, new, old)
-    case Ow.Own.lane{_, +ks, _, _, _, _, _, _}:
-      lane.bottom(ks, m, new, old)
+    case Ow.Own.lane{_, +ks, _, _, _, _, _, _, +dp, +wb} Tuple{_, Tuple{_, Tuple{_, +mk}}}:
+      Inl{(lane.bottom(ks, m, new, old), (mk, (Unit{}, (Unit{}, Unit{}))))}
+
+def bottom(d: Dp.Deep(), +m: Words(), +new: Spots(), +old: Spots()) -> Ow.Holds(Dp.own(d), Re.Frames.tree(Nil{}), Tb.Bottom.put(m), new, old, Ts.Turn.frame()):
+  match d:
+    case Tuple{+o, +h}:
+      bottom.at(o, h, m, new, old)
 
 # What is not there
 # -----------------
@@ -162,7 +204,7 @@ def apart.at(o: Ow.Own, d: Dp.Is.deep(o), +y: Rt.Layout, +fine: Gc.Layout.fine(y
   match o d live:
     case Ow.Own.all{} _ lv:
       stay.of(new, old, Nil{}, m, all.past(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, lv), Tb.low.of(y, fine)), Unit{})
-    case Ow.Own.lane{+p, +ks, _, _, _, _, _, _} Tuple{+low, Tuple{hk, _}} Tuple{+f, Tuple{Tuple{Tuple{Tuple{_, Tuple{+be, _}}, _}, _}, _}}:
+    case Ow.Own.lane{+p, +ks, _, _, _, _, _, _, _, _} Tuple{+low, Tuple{hk, _}} Tuple{+f, Tuple{Tuple{Tuple{Tuple{_, Tuple{+be, _}}, _}, _}, _}}:
       stay.of(new, old, ks, m, lane.apart(y, p, r, new, old, low, be, f), past.apart(ks, hk))
 
 def apart(d: Dp.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), live: Ow.Live(Dp.own(d), y, q, max, r, g, new, old), +m: Words()) -> Stay(new, old, Shown(Dp.own(d)), m, Tb.Bottom.put(m)):

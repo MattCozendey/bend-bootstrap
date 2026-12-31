@@ -35,6 +35,7 @@ import ../../../Flow/spec.bend as Fs
 import ../sim_spec.bend as Ss
 import ./sim_spec.bend as SsQ
 import ./deep.bend as Dp
+import ../turn_spec.bend as Ts
 
 type Rec is Data:
   Rec{q: R.Places, ks: List<&2, Sp.Spot>, ens: Nat, m0: List<&2, Nt.Wd>, ts: List<&2, Sp.Spot>}
@@ -91,7 +92,7 @@ def none() -> Sp.Regs:
 
 # the lane with the registers r and pg pages at the start. Its registers behind the first eight are not here: lane_regs.bend, same, gives a run with them
 def at(+l: Lane(), +r: Sp.Regs, +pg: Nat) -> Ow.Own:
-  Ow.Own.lane{q(l), ks(l), ens(l), r, Rec.m0(rec(l)), Nil{}, ts(l), pg}
+  Ow.Own.lane{q(l), ks(l), ens(l), r, Rec.m0(rec(l)), Nil{}, ts(l), pg, 0n, Ts.Turn.frame()}
 
 # for all that does not look at them
 def own(+l: Lane()) -> Ow.Own:
@@ -102,8 +103,13 @@ def is.deep(l: Lane()) -> Rec.is(rec(l)):
     case Tuple{r, h}:
       h
 
+# the frame that is known by its word is the bottom one
+def deep.of(-l: Rec, h: Rec.is(l)) -> Sp.And(Sp.Le(Nu.n24(), Lm.Start(Rec.q(l))), Sp.And(Dp.Past(Rec.ks(l)), Sp.And(Dp.Past(Rec.ts(l)), {Ts.Turn.frame() == Ts.Turn.frame() : Nt.Wd}))):
+  (a, (b, c)) = h
+  (a, (b, (c, {==})))
+
 def deep.at(+l: Lane(), +r: Sp.Regs, +pg: Nat) -> Dp.Deep():
-  (at(l, r, pg), is.deep(l))
+  (at(l, r, pg), deep.of(rec(l), is.deep(l)))
 
 def deep(+l: Lane()) -> Dp.Deep():
   deep.at(l, none(), 0n)

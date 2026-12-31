@@ -3,23 +3,23 @@
 import Base
 import ../turn_begin.bend as Me9
 import ../../../Runtime/impl.bend as Rt
-import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ../../../Runtime/proofs/gc_lin.bend as L
-import ../rt_kit.bend as Rk
-import ../../../../Shared/proofs/kit.bend as K
 import ../turn_spec.bend as Ts
+import ../../../../Shared/proofs/kit.bend as K
 import ../../impl.bend as Sl
+import ../rt_kit.bend as Rk
 import ./begin_found.bend as Bf
-import ../sim_run.bend as Sr
 import ../../../../Program/impl.bend as Pg
 import ../turn_input.bend as Ti
+import ../sim_run.bend as Sr
 import ./own_turn_input.bend as TiN
-import ../../../Runtime/proofs/gc_mem.bend as M
 import ../turn_bytes.bend as By
+import ../../../Runtime/proofs/gc_mem.bend as M
 import ../sim_spec.bend as Ss
 import ./frame.bend as Fm
 import ./sim_spec.bend as SsQ
@@ -65,7 +65,7 @@ def start.ready(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: 
   +wb = Nt.Byte.words(By.len(i))
   +m2 = Me9.Bottom.put(m)
   +stay = Fm.apart(own9, y, fine, q, max, r, g, new, old, live, m)
-  ((live, Bf.since.bottom(own9, m, fl, Me9.bottom.flat(m), fe)), (Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz), (Fm.bottom(Dp9.own(own9), m, new, old), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==},
+  ((live, Bf.since.bottom(own9, m, fl, Me9.bottom.flat(m), fe)), (Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz), (Fm.bottom(own9, m, new, old), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==},
     (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(i), M.put.high(Me9.Bottom.words(), wb, m, Rt.Bottom.frame(), a, four), words), (room, low)))))))
 
 def loop.all(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Bf.Has(fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, ready: TiN.Ready(own9, y, q, max, fl, z, i, a, By.len(i), Nil{}, w, h)) ->

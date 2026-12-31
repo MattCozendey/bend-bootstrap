@@ -3,26 +3,26 @@
 import Base
 import ./own_turn_spec.bend as TsN
 import ./sim_spec.bend as SsQ
-import ../turn_spec.bend as Ts
-import ../../../Native/impl.bend as Nt
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../sim_spec.bend as Ss
 import ../../../Runtime/impl.bend as Rt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../turn_spec.bend as Ts
+import ../sim_spec.bend as Ss
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ../turn_input.bend as Me9
 import ../rt_kit.bend as Rk
-import ../sim_run.bend as Sr
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ../sim_run.bend as Sr
 import ./begin_found.bend as Bf
-import ../rel.bend as Re
-import ../../../Flow/spec.bend as Fs
 import ../turn_bytes.bend as By
+import ../../../Flow/spec.bend as Fs
+import ../rel.bend as Re
 import ../sim_heap.bend as Sh
 import ./sim_heap.bend as ShQ
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/gc_mem.bend as M
 import ../../../Runtime/proofs/gc_input.bend as In
-import ../../../../Shared/proofs/kit.bend as K
 import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 
@@ -60,7 +60,7 @@ def Ready(+own9: Dp9.Deep(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +
 def byte.made(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +k: Nat, +x: Word(8n), +xs: List<&2, Word(8n)>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
   ready: Ready(own9, y, q, max, fl, z, bs, a, 1n+k, xs, w, Ss.Here{m, r, g, new, old})) -> Ow.Cell.made(Dp9.own(own9), y, q, max, m, r, g, new, old, Me9.Byte.cell(), Me9.Byte.wds(x, w), Me9.Byte.trees(x, xs)):
   ((live, _), (_, (_, (hw, (_, (_, (room, _))))))) = ready
-  Ow.cell(Dp9.own(own9), y, fine, q, max, m, r, g, new, old, live, Me9.Byte.cell(), Me9.Byte.wds(x, w), Me9.Byte.trees(x, xs), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.word{8n, x}, m, new, old, {==}), (hw, Unit{})), ({==}, ({==}, {==})), Sh.cell.most(y, r, 2n, Sh.room.sum(r, 2n, Nat.add(k, k), Me9.room.two(r, k, room))))
+  Ow.cell(Dp9.own(own9), y, fine, q, max, m, r, g, new, old, live, Me9.Byte.cell(), Me9.Byte.wds(x, w), Me9.Byte.trees(x, xs), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.word{8n, x}, m, new, old, {==}), (hw, Unit{})), Unit{}, ({==}, ({==}, {==})), Sh.cell.most(y, r, 2n, Sh.room.sum(r, 2n, Nat.add(k, k), Me9.room.two(r, k, room))))
 
 def round.of(+own9: Dp9.Deep(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +k: Nat, +x: Word(8n), +xs: List<&2, Word(8n)>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,
   ready: Ready(own9, y, q, max, fl, z, bs, a, 1n+k, xs, w, Ss.Here{m, r, g, new, old}), +four: Gc.Le(4n, Gc.Regs.hp(r)), made: Ow.Cell.made(Dp9.own(own9), y, q, max, m, r, g, new, old, Me9.Byte.cell(), Me9.Byte.wds(x, w), Me9.Byte.trees(x, xs))) -> Ready(own9, y, q, max, fl, z, bs, a, k, Con{x, xs}, Me9.Byte.word(x, w, r), ShQ.Here.made(Dp9.own(own9), y, m, r, g, new, old, Me9.Byte.wds(x, w))):

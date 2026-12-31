@@ -615,6 +615,10 @@ import ./Targets/Spirv/Build/proofs/lanes_enter_begins_real.bend as LanesEnterBe
 import ./Targets/Spirv/Build/proofs/lanes_enter_step.bend as LanesEnterStep
 import ./Targets/Spirv/Build/proofs/lanes_enter_decides.bend as LanesEnterDecides
 import ./Compiler/Runtime/proofs/checked_high.bend as CompCheckedHigh
+import ./Compiler/Runtime/proofs/own_kept.bend as CompOwnKept
+import ./Compiler/Select/proofs/own/own_done_loop.bend as OwnDoneLoop
+import ./Compiler/Select/proofs/own/own_turn_begin.bend as OwnTurnBegin
+import ./Targets/Spirv/Build/proofs/lane_run_way.bend as SpirvLaneRunWay
 import ./Targets/Spirv/Build/proofs/lane_alloc_way.bend as SpirvLaneAllocWay
 import ./Targets/Spirv/Build/proofs/lanes_beside_real.bend as SpirvLanesBesideReal
 import ./Targets/Spirv/Build/proofs/lanes_boots_loop.bend as SpirvLanesBootsLoop
