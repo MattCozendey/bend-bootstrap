@@ -59,6 +59,7 @@ import ./Targets/Pair/tuning.bend as PairTuning
 import ./Targets/shared/roles/proofs/field_write.bend as RoleFieldProof
 import ./Targets/Spirv/Build/group.bend as LaneBuild
 import ./Targets/Spirv/Machine/proofs/group.bend as LaneSliceProof
+import ./Targets/Spirv/Machine/proofs/slice_view.bend as LaneViewProof
 import ./Targets/Spirv/Link/proofs/homes.bend as LinkHomesProof
 import ./Targets/Spirv/Link/proofs/slot_sums.bend as LinkSumsProof
 import ./Targets/Spirv/Link/proofs/cells_same.bend as LinkCellsProof
@@ -99,6 +100,10 @@ import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
+import ./Targets/Spirv/Machine/proofs/together_try.bend as LanesInEachOrder
+import ./Targets/Spirv/Machine/proofs/touched.bend as LanesTouched
+import ./Targets/Spirv/Machine/proofs/zones.bend as LaneZones
+import ./Targets/Spirv/Machine/proofs/slice_touched.bend as LaneSliceTouched
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
 import ./Compiler/Select/proofs/lanes_path.bend as LanesPath

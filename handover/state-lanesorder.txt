@@ -1,0 +1,11 @@
+Track lanesorder: the proof of the GPU lanes, the lanes one after the other
+The owner keeps the GPU lanes in this PR. The track stop (session_01S71dGkyjgTTWQmzQwwwE6F, branch wip/stop) wrote the program for many lanes, its state as Bend text and the list of all lemmas (handover/lemmas.txt). READ FIRST: src/Targets/Spirv/Machine/group.bend and src/Targets/Spirv/Build/group.bend whole, then the two texts: T = src/Targets/Spirv/Machine/proofs/together.bend, S = src/Targets/Spirv/Build/proofs/lanes_state.bend, then handover/lemmas.txt whole.
+TASKS: M1: a dispatch of w lanes with T.Lanes.apart ends in each order, and leaves T.Lanes.run(w, 0, ..); and each lane alone does the same words as in it. The base is src/Targets/Spirv/Model/shared/proofs/order.bend (any_order, for quiet lanes) and src/Targets/Spirv/Shader/proofs/whole.bend. After it: W7 is the user of M1 (what a lane of the real machine touches); prepare it as far as it does not depend on W4: which words each shader word touches, as a function that computes.
+
+RULES OF THIS PART
+ Statement first for each lemma, pushed, a few lines to me and to stop (send_message). Then the proof.
+ When a definition of S or T is false or not what a proof can give, tell stop and me with the case: the text changes, not the truth. You do not change S, T or the executed code yourself.
+ If the executed code is wrong for some program or some schedule, that is the most important report.
+ Files of your own beside S or T (or where the thing you prove stands), with a name that says what they prove; import the last one of your files in src/main.bend.
+ Six other sessions prove the other parts at the same time; the names are in handover/lemmas.txt under WHO. Before you prove a fact outside your part, look there who has it, and ask that session.
+ The lanes are not used by the product yet, so no law of today changes. No review sweep, no question to the owner.
