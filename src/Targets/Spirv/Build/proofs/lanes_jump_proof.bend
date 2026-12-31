@@ -32,6 +32,7 @@ import ./lanes_now.bend as N
 import ./lanes_jump_tasks.bend as J
 import ./lanes_jump_lists.bend as Li
 import ./lanes_jump_fine.bend as Fi
+import ./lanes_own.bend as Ow
 import ./lanes_jump_late.bend as Lt
 import ./lanes_jump_held.bend as H
 
@@ -691,16 +692,11 @@ def takes(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss: J.Saids()
 # A task ends
 # -----------
 
-def own.enters(o: T.Offer, +own: T.Own, +fs: T.Frames()) -> {T.Call.is_own(Some{own}, T.Offer.enter(o, fs)) == True{} : Bool}:
-  match o own:
-    case T.Offer{Fl.Frame{_, _}, _} T.Own{_, _, _}:
-      {==}
-
 def above.if(+bs: T.Blocks(), +id: Nat, +o: T.Offer, +fs: T.Frames(), +c: Ss.Call, +n: {T.Call.is_own(Some{T.Own{id, o, fs}}, c) == False{} : Bool},
   e: Either<{T.Point.call{c} == T.Point.call{T.Offer.enter(o, fs)} : T.Point}, T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, c), Nc.Beside.frames(T.Offer.beside(o), fs)) & T.On(T.Call.frames(c), Nc.Beside.frames(T.Offer.beside(o), fs))>) -> T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, c), Nc.Beside.frames(T.Offer.beside(o), fs)):
   match e:
     case Inl{+q}:
-      K.ft(T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, c), Nc.Beside.frames(T.Offer.beside(o), fs)), (%own.enters(o, T.Own{id, o, fs}, fs) : {_ == False{} : Bool}; %Fi.call.eq(c, T.Offer.enter(o, fs), q) : {T.Call.is_own(Some{T.Own{id, o, fs}}, _) == False{} : Bool}; n))
+      K.ft(T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, c), Nc.Beside.frames(T.Offer.beside(o), fs)), (%Ow.enters(id, o, fs) : {_ == False{} : Bool}; %Fi.call.eq(c, T.Offer.enter(o, fs), q) : {T.Call.is_own(Some{T.Own{id, o, fs}}, _) == False{} : Bool}; n))
     case Inr{Tuple{a, _}}:
       a
 

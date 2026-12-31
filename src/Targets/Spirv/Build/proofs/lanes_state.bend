@@ -14,6 +14,7 @@
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/calls.bend as Nc
+import ../../../../Compiler/Native/proofs/value.bend as Nv
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -1084,11 +1085,12 @@ def Cells.mem(c: Cells) -> List<&2, Nt.Wd>:
     case Cells{m, _, _, _}:
       m
 
-# whether the task is on its way to its call beside, in the frame of its offer
+# whether c is the enter of the frame of the offer: this frame with a hole, on the frames below the offer. A program has Val.opq as a value too (a type is one), so a call that gives Val.opq to a frame inside the work is another call:
+# it has more frames below it (lanes_own.bend)
 def Call.is_own(o: Maybe<&2, Own>, c: Ss.Call) -> Bool:
   match o c:
-    case Some{Own{_, _, _}} Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, _}, _}:
-      True{}
+    case Some{Own{_, Offer{Fl.Frame{f, vs}, _}, fs}} Ss.Call.block{h, Fl.Way.frame{}, Fl.Val.con{Fl.Val.opq{}, ws}, rs}:
+      Bool.and(Nt.Fn.is_eq(h, f), Bool.and(Nv.Val.same(ws, vs), Nat.is_eq(List.length(&2, Fl.Frame, rs), List.length(&2, Fl.Frame, fs))))
     case _ _:
       False{}
 

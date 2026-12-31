@@ -24,6 +24,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ./lanes_state.bend as S
+import ./lanes_own.bend as Ow
 import ./lanes_table.bend as T
 import ./lanes_went.bend as W
 
@@ -135,10 +136,8 @@ def new.above(o: S.Offer, +k: Nat, -G: Type, +bs: Bs(), +fs: Fs(), h: Ss.Above(k
     case S.Offer{Fl.Frame{+f, +vs}, Nc.Beside{+c, +e, +hs, +g, +gs, +js}}:
       enter.no(Fl.Block.find(bs, f), k, G, bs, Fl.Val.con{Fl.Val.opq{}, vs}, fs, Con{g, L.On(js, fs)}, Lo.on.len(js, fs), h)
 
-def new.begun(o: S.Offer, -G: Type, +id: Nat, +fs: Fs(), +p: S.Point, h: W.Point.begun(Some{S.Own{id, o, fs}}, p), e: {p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}) -> G:
-  match o:
-    case S.Offer{Fl.Frame{+f, +vs}, +b}:
-      K.ft(G, (%e : W.Point.begun(Some{S.Own{id, S.Offer{Fl.Frame{f, vs}, b}, fs}}, _); h))
+def new.begun(+o: S.Offer, -G: Type, +id: Nat, +fs: Fs(), +p: S.Point, h: W.Point.begun(Some{S.Own{id, o, fs}}, p), e: {p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}) -> G:
+  K.ft(G, (%Ow.enters(id, o, fs) : {_ == False{} : Bool}; (%e : W.Point.begun(Some{S.Own{id, o, fs}}, _); h)))
 
 # Some steps
 # ----------
