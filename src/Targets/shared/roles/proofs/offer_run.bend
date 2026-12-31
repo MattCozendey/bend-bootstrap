@@ -64,7 +64,7 @@ def Ends(+pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +f: Nt.Fn, +bn: B.Names
 
 def Offers(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +f: Nt.Fn, +bn: B.Names, +item: Maybe<&2, B.Item>, +m: T.Mem(), +p: Nat, +t: Nat, +w: Nt.Wd, +r: Gc.Regs, +new: Lv.Spots(), +old: Lv.Spots(), +j: Nat, +a: Nat, +c: Nat, +xs: T.Slots(), +q: Nat, +fs: R.Funs(), +run: Nt.Res, -Lo: Nt.Wd -> T.Mem() -> Nt.State -> Data) -> Data:
   Gc.Alt(Gc.And({Hp.Lim.is_none(l) == True{} : Bool}, Hp.Ex(Nt.State, s => {run == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res})),
-    Hp.Ex(Hp.Eng, i => Hp.Ex(Nat, end => Hp.Ex(T.Mem(), mb => Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), i, new, old), Gc.And(Gc.And(S.Same.below(p, m, mb), Ah.Keeps(m, new, old, mb, new, old)),
+    Hp.Ex(Hp.Eng, i => Hp.Ex(Nat, end => Hp.Ex(T.Mem(), mb => Gc.And(Gc.And(Hp.Live(y, l, max, Hp.Regs.ended(r, end), i, new, old), Gc.Le(Gc.Regs.end(r), end)), Gc.And(Gc.And(S.Same.below(p, m, mb), Ah.Keeps(m, new, old, mb, new, old)),
       Ends(pays, d, n, ws, f, bn, item, mb, p, t, w, Hp.Regs.ended(r, end), i, j, a, c, xs, q, fs, run, Lo)))))))
 
 # The writer

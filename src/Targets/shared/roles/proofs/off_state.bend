@@ -169,11 +169,11 @@ def live.keep(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +ne
 
 # FACT: main goes on. Before the end of an offer that is not made, the memory was mb, with the same words before the cells
 def off.runs(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +gs: Cl.Funs(), +b: Nat, +a: Nat, +c: Nat, +cs: List<&2, Cu.Cut>, +q: Fs.Prog, +front: Ks.Front(y, a, c), +pays: Py.Pays, +fine: Oo.Fine(pays), +run: Ro.Run, +p: Sa.Place, +e: Ss.Call, +rs: List<&2, Sa.Row>, +t: Ro.Talk, +ws: T.Mem(), +k: Nat, +d: Nat, +dm: Gc.Le(d, Oo.Far()),
-  +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Lv.Spots(), +old: Lv.Spots(), +mb: T.Mem(), +r1: Gc.Regs, +i: Hp.Eng, +new2: Lv.Spots(), +old2: Lv.Spots(), +live: Hp.Live(y, l, max, r1, i, new2, old2), +room: Gc.Le(Gc.Regs.hp(r1), Hp.Regs.lim(r1)), +same: S.Same.below(Rt.Layout.start(y), m, mb), +keeps: Ah.Keeps(m, new, old, mb, new2, old2),
+  +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Lv.Spots(), +old: Lv.Spots(), +mb: T.Mem(), +r1: Gc.Regs, +i: Hp.Eng, +new2: Lv.Spots(), +old2: Lv.Spots(), +live: Hp.Live(y, l, max, r1, i, new2, old2), +room: Gc.Le(Gc.Regs.hp(r1), Hp.Regs.lim(r1)), +spans: Sa.Spans.at(Ss.Here{mb, r1, i, new2, old2}), +same: S.Same.below(Rt.Layout.start(y), m, mb), +keeps: Ah.Keeps(m, new, old, mb, new2, old2),
   h: Sa.Main.runs(Sa.Role{Ss.Fix{y, l, max, st, ps}, gs, b, Sl.Slots{a, c}, cs, q}, run, p, Sa.Now.call{e}, rs, t, Ss.Go.jump{Ss.Call.fn(e)}, ws, Ss.Here{m, r, g, new, old})) ->
   Sa.Main.runs(Sa.Role{Ss.Fix{y, l, max, st, ps}, gs, b, Sl.Slots{a, c}, cs, q}, run, p, Sa.Now.call{e}, rs, t, Ss.Go.goto{Nt.Wd.hdr{k, Ss.Call.fn(e)}}, ws, Ss.Here{Oo.Mem(pays, mb, r1, d), Oo.Regs(pays, r1, d), i, new2, old2}):
   match h:
-    case Tuple{ra, Tuple{rf, Tuple{Tuple{_, Tuple{+ss, Tuple{Tuple{+xs, +tab}, Tuple{has, bot}}}}, Tuple{Tuple{_, +lr}, Tuple{Tuple{_, Tuple{Tuple{Tuple{_, +fl}, _}, Tuple{all, good}}}, talks}}}}}:
+    case Tuple{ra, Tuple{rf, Tuple{Tuple{_, Tuple{+ss, Tuple{Tuple{+xs, +tab}, Tuple{has, Tuple{bot, _}}}}}, Tuple{Tuple{_, +lr}, Tuple{Tuple{_, Tuple{Tuple{Tuple{_, +fl}, _}, Tuple{all, good}}}, talks}}}}}:
       +start = Rt.Layout.start(y)
       +n = Oo.Mem(pays, mb, r1, d)
       +e1 = Oo.Next(pays, d)
@@ -189,7 +189,7 @@ def off.runs(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps:
       +e30 = {Equal.trans(Nt.Wd, Nt.Mem.get(n, 30n), Nt.Mem.get(mb, 30n), Nt.Mem.get(m, 30n), off.get(pays, mb, r1, d, 30n, {==}, {==}, {==}), Ot.below.get(start, m, mb, 30n, K.le.trans(31n, 39n, start, {==}, ls), same)) : {Nt.Mem.get(n, 30n) == Nt.Mem.get(m, 30n) : Nt.Wd}}
       +e01 = {Equal.trans(Nt.Wd, Nt.Mem.get(n, 1n), Nt.Mem.get(mb, 1n), Nt.Mem.get(m, 1n), off.get(pays, mb, r1, d, 1n, {==}, {==}, {==}), Ot.below.get(start, m, mb, 1n, K.le.trans(2n, 39n, start, {==}, ls), same)) : {Nt.Mem.get(n, 1n) == Nt.Mem.get(m, 1n) : Nt.Wd}}
       (ra, (rf, ((steer.free(n, Hp.Regs.keep(r1, w), i, new2, old2, e1, Oo.Carry(e1, r1), Oo.Few(pays, e1), off.steer(pays, fine, mb, r1, d, dm, room)),
-          (ss, ((xs, L.fst(Th.Table(ss, xs, n, new2, old2, a, c), Ah.Keeps(mb, new2, old2, n, new2, old2), two)), (Ks.has.ticket(t, Sa.Rows.mines(rs), ss, m, n, e26, has), Ah.keep(Re.Frames.tree(Nil{}), m, new, old, n, new2, old2, kn, Ts.Turn.frame(), bot))))),
+          (ss, ((xs, L.fst(Th.Table(ss, xs, n, new2, old2, a, c), Ah.Keeps(mb, new2, old2, n, new2, old2), two)), (Ks.has.ticket(t, Sa.Rows.mines(rs), ss, m, n, e26, has), (Ah.keep(Re.Frames.tree(Nil{}), m, new, old, n, new2, old2, kn, Ts.Turn.frame(), bot), Ks.spans.keep(mb, n, r1, w, i, i, new2, old2, new2, old2, spans)))))),
         ((marked.at(e1, r1), Equal.trans(Nt.Wd, Nt.Mem.get(n, 30n), Nt.Mem.get(m, 30n), Nt.Wd.num{0n}, e30, lr)),
           ((goto.at(k, e, Sa.Rows.role(b, rs)), (((live.keep(y, l, max, r1, i, new2, old2, w, live), Ah.flats.move(m, n, max, e01, fl)), room.keep(r1, w, room.zero(r1, room))),
             (Ah.keep.all(Ss.Call.trees(Sa.Call.on(e, Sa.Rows.role(b, rs))), m, new, old, n, new2, old2, kn, ws, all), good))), talks)))))

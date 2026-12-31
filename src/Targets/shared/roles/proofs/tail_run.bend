@@ -138,3 +138,69 @@ def fun.tail(d: Nt.Fun, +k: Nat, +q: Nat, +ws: Ws(), +s: Nt.State, +fs: List<&2,
       %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : Tail(Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), c0 => Nt.Ins.run(1n+q, c0, ws, s, fs)), q, x, us, t, fs)
       %Equal.sym(Bool, Nat.is_eq(n, Nv.Wds.length(ws)), True{}, len) : Tail(Nt.Res.code(Nt.Fun.code.if(_, c), c0 => Nt.Ins.run(1n+q, c0, ws, s, fs)), q, x, us, t, fs)
       tail(c, k, q, ws, s, fs, r, h, x, us, t, g)
+
+# FACT: with no step it has too few
+def zero(c: Nt.Ins, +q: Nat, +ls: Ws(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, d: Do.Does(c, q, ls, s, fs, r), +x: Nt.Wd, +us: Ws(), +t: Nt.State, h: Ends(c, q, ls, s, fs, r, d, x, us, t)) -> {Nt.Ins.run(0n, c, ls, s, fs) == Nt.Res.more{} : Nt.Res}:
+  match c d h:
+    case Nt.Ins.let{+e, +c1} Tuple{+w, Tuple{+g, d1}} h:
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(s, e, ls), Some{w}, g) : {Nt.Res.word(_, w0 => Nt.Ins.run(0n, c1, Nt.Wds.snoc(ls, w0), s, fs)) == Nt.Res.more{} : Nt.Res}
+      zero(c1, q, Nt.Wds.snoc(ls, w), s, fs, r, d1, x, us, t, h)
+    case Nt.Ins.if{+o, +a, +b, +c1, +c2} Inl{Tuple{+g, d1}} h:
+      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(s, o, a, b, ls), Some{True{}}, g) : {Nt.Res.if(_, u => Nt.Ins.run(0n, c1, ls, s, fs), u => Nt.Ins.run(0n, c2, ls, s, fs)) == Nt.Res.more{} : Nt.Res}
+      zero(c1, q, ls, s, fs, r, d1, x, us, t, h)
+    case Nt.Ins.if{+o, +a, +b, +c1, +c2} Inr{Tuple{+g, d1}} h:
+      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(s, o, a, b, ls), Some{False{}}, g) : {Nt.Res.if(_, u => Nt.Ins.run(0n, c1, ls, s, fs), u => Nt.Ins.run(0n, c2, ls, s, fs)) == Nt.Res.more{} : Nt.Res}
+      zero(c2, q, ls, s, fs, r, d1, x, us, t, h)
+    case Nt.Ins.cell{+u, +es, +c1} Tuple{+ws, Tuple{+w, Tuple{+s2, Tuple{+g1, Tuple{+g2, d1}}}}} h:
+      %Equal.sym(Maybe<&2, Ws()>, Nt.State.exps(s, es, ls), Some{ws}, g1) : {Nt.Res.words(_, vs => Nt.Res.made(Nt.State.cell(s, u, vs), w0 => s0 => Nt.Ins.run(0n, c1, Nt.Wds.snoc(ls, w0), s0, fs))) == Nt.Res.more{} : Nt.Res}
+      %Equal.sym(Nt.Made, Nt.State.cell(s, u, ws), Nt.Made{w, s2}, g2) : {Nt.Res.made(_, w0 => s0 => Nt.Ins.run(0n, c1, Nt.Wds.snoc(ls, w0), s0, fs)) == Nt.Res.more{} : Nt.Res}
+      zero(c1, q, Nt.Wds.snoc(ls, w), s2, fs, r, d1, x, us, t, h)
+    case Nt.Ins.call{+u, +es, +c1} _ _:
+      {==}
+    case Nt.Ins.store{+a, +i, +e, +c1} Tuple{+b, Tuple{+w, Tuple{+s2, Tuple{+g1, Tuple{+g2, Tuple{+g3, d1}}}}}} h:
+      %Equal.sym(Maybe<&2, Nat>, Nt.Wd.plus(Nt.State.exp(s, a, ls), i), Some{b}, g1) : {Nt.Res.adr(_, b0 => Nt.Res.word(Nt.State.exp(s, e, ls), w0 => Nt.Res.state(Nt.State.store(s, b0, w0), s0 => Nt.Ins.run(0n, c1, ls, s0, fs)))) == Nt.Res.more{} : Nt.Res}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(s, e, ls), Some{w}, g2) : {Nt.Res.word(_, w0 => Nt.Res.state(Nt.State.store(s, b, w0), s0 => Nt.Ins.run(0n, c1, ls, s0, fs))) == Nt.Res.more{} : Nt.Res}
+      %Equal.sym(Maybe<&2, Nt.State>, Nt.State.store(s, b, w), Some{s2}, g3) : {Nt.Res.state(_, s0 => Nt.Ins.run(0n, c1, ls, s0, fs)) == Nt.Res.more{} : Nt.Res}
+      zero(c1, q, ls, s2, fs, r, d1, x, us, t, h)
+    case Nt.Ins.set{+i, +e, +c1} Tuple{+w, Tuple{+g, d1}} h:
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(s, e, ls), Some{w}, g) : {Nt.Res.word(_, w0 => Nt.Ins.run(0n, c1, ls, Nt.State.set(s, i, w0), fs)) == Nt.Res.more{} : Nt.Res}
+      zero(c1, q, ls, Nt.State.set(s, i, w), fs, r, d1, x, us, t, h)
+    case Nt.Ins.goto{+i, +es} _ _:
+      {==}
+    case Nt.Ins.jump{+f, +es} _ h:
+      match h:
+    case Nt.Ins.ret{+e} _ h:
+      match h:
+    case Nt.Ins.trap{} _ h:
+      match h:
+    case Nt.Ins.fix{+o, +a, +b, +e, +u, +es, +c1} _ h:
+      match h:
+    case Nt.Ins.put{+a, +e, +i, +c1} _ h:
+      match h:
+    case Nt.Ins.grow{+e, +c1} _ h:
+      match h:
+    case Nt.Ins.flat_get{+e, +c1} _ h:
+      match h:
+    case Nt.Ins.flat_set{+a, +e, +c1} _ h:
+      match h:
+    case Nt.Ins.flat_grow{+e, +c1} _ h:
+      match h:
+
+def fun.zero(d: Nt.Fun, +q: Nat, +ws: Ws(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, +find: {Nt.Fun.find(fs, Do.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>}, +len: {Nat.is_eq(Do.Fun.takes(d), Nv.Wds.length(ws)) == True{} : Bool}, h: Do.Does(Do.Fun.body(d), q, ws, s, fs, r),
+  +x: Nt.Wd, +us: Ws(), +t: Nt.State, g: Ends(Do.Fun.body(d), q, ws, s, fs, r, h, x, us, t)) -> {Gc.Fn.run(0n, Do.Fun.name(d), ws, s, fs) == Nt.Res.more{} : Nt.Res}:
+  match d:
+    case Nt.Fun{+f, +n, +c}:
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : {Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), c0 => Nt.Ins.run(0n, c0, ws, s, fs)) == Nt.Res.more{} : Nt.Res}
+      %Equal.sym(Bool, Nat.is_eq(n, Nv.Wds.length(ws)), True{}, len) : {Nt.Res.code(Nt.Fun.code.if(_, c), c0 => Nt.Ins.run(0n, c0, ws, s, fs)) == Nt.Res.more{} : Nt.Res}
+      zero(c, q, ws, s, fs, r, h, x, us, t, g)
+
+def fun.more(+n: Nat, +k: Nat, +ws: Ws(), +s: Nt.State, +fs: List<&2, Nt.Fun>, m: Maybe<&2, Nt.Ins>) -> Gc.Alt({Nt.Res.code(m, c => Nt.Ins.run(n, c, ws, s, fs)) == Nt.Res.more{} : Nt.Res}, {Nt.Res.code(m, c => Nt.Ins.run(Nat.add(k, n), c, ws, s, fs)) == Nt.Res.code(m, c => Nt.Ins.run(n, c, ws, s, fs)) : Nt.Res}):
+  match m:
+    case Some{+c}:
+      Hp.more(n, k, c, ws, s, fs)
+    case None{}:
+      Inr{{==}}
+
+# FACT: a function gives the same with more steps, or it had too few
+def fn.more(+n: Nat, +k: Nat, +f: Nt.Fn, +ws: Ws(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Gc.Alt({Gc.Fn.run(n, f, ws, s, fs) == Nt.Res.more{} : Nt.Res}, {Gc.Fn.run(Nat.add(k, n), f, ws, s, fs) == Gc.Fn.run(n, f, ws, s, fs) : Nt.Res}):
+  fun.more(n, k, ws, s, fs, Nt.Fun.code(Nt.Fun.find(fs, f), Nv.Wds.length(ws)))

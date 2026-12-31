@@ -83,3 +83,18 @@ def has.ticket(t: Ro.Talk, +ms: List<&2, Th.Mine>, +ss: Th.Seens(), +m: T.Mem(),
 def Steer(+m: T.Mem(), +d: Nat, +c: Nat, +k: Nat) -> Data:
   Gc.And(Gc.And({Nt.Mem.get(m, Ma.Dist.at()) == Nt.Wd.num{d} : Nt.Wd}, Gc.And({Nt.Mem.get(m, Ma.Carry.at()) == Nt.Wd.num{c} : Nt.Wd}, {Nt.Mem.get(m, Ma.Most.at()) == Nt.Wd.num{k} : Nt.Wd})),
     Gc.And(Sa.Small(d), Gc.And(Sa.Small(c), Gc.Le(k, Ma.Offer.words()))))
+
+# The registers
+# -------------
+
+def spans.keep(+m: T.Mem(), +n: T.Mem(), r: Gc.Regs, +w: Nt.Wd, +g: Hp.Eng, +i: Hp.Eng, +new: Lv.Spots(), +old: Lv.Spots(), +new2: Lv.Spots(), +old2: Lv.Spots(), h: Sa.Spans.at(Ss.Here{m, r, g, new, old})) -> Sa.Spans.at(Ss.Here{n, Hp.Regs.keep(r, w), i, new2, old2}):
+  match r h:
+    case Gc.Regs{_, _, _, _, _, _, _, _} h:
+      h
+
+# FACT: new cells and more memory leave them
+def spans.grow(+m: T.Mem(), +n: T.Mem(), r: Gc.Regs, +x: Nat, +end: Nat, +g: Hp.Eng, +i: Hp.Eng, +new: Lv.Spots(), +old: Lv.Spots(), +new2: Lv.Spots(), +old2: Lv.Spots(), +up: Gc.Le(Gc.Regs.end(Hp.Regs.at(r, x)), end), h: Sa.Spans.at(Ss.Here{m, r, g, new, old})) ->
+  Sa.Spans.at(Ss.Here{n, Hp.Regs.ended(Hp.Regs.at(r, x), end), i, new2, old2}):
+  match r up h:
+    case Gc.Regs{_, _, +from, _, +top, _, +end0, _} +up Tuple{a, Tuple{b, +c}}:
+      (a, (b, K.le.trans(top, end0, end, c, up)))
