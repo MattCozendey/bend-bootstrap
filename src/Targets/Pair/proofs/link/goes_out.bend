@@ -310,3 +310,107 @@ def stay.first(+t: Nat, g: L.Went, +w: L.Who, n: L.News, h: Went.moved(t, g)) ->
       stay.submits(t, L.Line.queue(s, x, L.What.submit{}, w), w, a, c, stay.queue(t, True{}, s, x, L.What.submit{}, w, h))
     case L.Went{+x, Con{_, _}} +all:
       stay.keep(t, x, w, all, h)
+
+# Lists of entries that say nothing
+# ---------------------------------
+
+def Went(+t: Nat, +x: L.Line, -g: L.Went) -> Data:
+  G.Alt<Went.moved(t, g), {g == L.Went{x, Nil{}} : L.Went}>
+
+def Taken(+t: Nat, +x: L.Line, -g: L.Taken) -> Data:
+  G.Alt<Taken.moved(t, g), {g == L.Taken{x, L.Queue.none()} : L.Taken}>
+
+def next.strong(+t: Nat, m: Maybe<&2, L.Line>, -x: L.Line, -all: L.Us(), -more: L.Line -> L.Went, h: Strong(t, m), o: @+z: L.Line -> So(moved(t, z)) -> Went.moved(t, more(z))) -> Went.moved(t, L.Went.next(m, x, all, more)):
+  match m:
+    case Some{+z}:
+      o(z)(h)
+    case None{}:
+      K.ff(Went.moved(t, L.Went{x, all}), h)
+
+def next(+t: Nat, m: Maybe<&2, L.Line>, +x: L.Line, -all: L.Us(), -more: L.Line -> L.Went, a: Step(t, x, m), o: @+z: L.Line -> So(moved(t, z)) -> Went.moved(t, more(z)), ih: Went(t, x, more(x))) -> Went(t, x, L.Went.next(m, x, all, more)):
+  match a:
+    case G.Alt.l{h}:
+      G.Alt.l{next.strong(t, m, x, all, more, h, o)}
+    case G.Alt.r{e}:
+      %Equal.sym(Maybe<&2, L.Line>, m, Some{x}, e) : Went(t, x, L.Went.next(_, x, all, more))
+      ih
+
+def go(cs: L.Us(), +t: Nat, +d: L.What, +w: L.Who, +x: L.Line, +e: So(L.Line.is_empty(x)), +g: Tu.Le(Sz.turns(L.Line.link(x)), t)) -> Went(t, x, L.Line.go(cs, d, w, x)):
+  match cs:
+    case Nil{}:
+      G.Alt.r{{==}}
+    case Con{+c, +rest}:
+      next(t, L.Line.one(d, w, x, c), x, Con{c, rest}, y => L.Line.go(rest, d, w, y), one.of(d, t, w, x, c, L.Link.call(L.Line.link(x), c), e, g, {==}), +z => a => stay.go(rest, t, d, w, z, a), go(rest, t, d, w, x, e, g))
+
+def done(+t: Nat, g: L.Went, +x: L.Line, a: Went(t, x, g)) -> Taken(t, x, L.Went.done(g)):
+  match a:
+    case G.Alt.l{h}:
+      G.Alt.l{stay.done(t, g, h)}
+    case G.Alt.r{e}:
+      G.Alt.r{Equal.cong(L.Went, L.Taken, z => L.Went.done(z), g, L.Went{x, Nil{}}, e)}
+
+def late(+t: Nat, g: L.Went, +q: L.Us(), +d: L.What, +w: L.Who, +x: L.Line, a: Went(t, x, g), b: Went(t, x, L.Line.go(List.reverse(&2, U32, q), d, w, x))) -> Taken(t, x, L.Went.late(g, q, d, w)):
+  match a:
+    case G.Alt.l{h}:
+      G.Alt.l{stay.late(t, g, q, d, w, h)}
+    case G.Alt.r{e}:
+      %Equal.sym(L.Went, g, L.Went{x, Nil{}}, e) : Taken(t, x, L.Went.late(_, q, d, w))
+      done(t, L.Line.go(List.reverse(&2, U32, q), d, w, x), x, b)
+
+def queue(q: L.Queue, +t: Nat, +d: L.What, +w: L.Who, +x: L.Line, +e: So(L.Line.is_empty(x)), +g: Tu.Le(Sz.turns(L.Line.link(x)), t)) -> Taken(t, x, L.Line.queue(q, x, d, w)):
+  match q:
+    case L.Queue{+todo, +more}:
+      late(t, L.Line.go(todo, d, w, x), more, d, w, x, go(todo, t, d, w, x, e, g), go(List.reverse(&2, U32, more), t, d, w, x, e, g))
+
+# The whole row
+# -------------
+
+def Row(+t: Nat, +x: L.Line, -w: L.Who, +y: L.Line) -> Data:
+  G.Alt<So(moved(t, y)), {y == L.Line.keep(x, w, L.News.none()) : L.Line}>
+
+def cancels(+t: Nat, g: L.Taken, +w: L.Who, +x: L.Line, a: Taken(t, x, g)) -> Row(t, x, w, L.Taken.cancels(g, w, L.Queue.none(), L.Queue.none())):
+  match a:
+    case G.Alt.l{h}:
+      G.Alt.l{stay.cancels(t, g, w, L.Queue.none(), L.Queue.none(), h)}
+    case G.Alt.r{e}:
+      G.Alt.r{Equal.cong(L.Taken, L.Line, z => L.Taken.cancels(z, w, L.Queue.none(), L.Queue.none()), g, L.Taken{x, L.Queue.none()}, e)}
+
+def answers(+t: Nat, g: L.Taken, +w: L.Who, +c: L.Queue, +x: L.Line, +e: So(L.Line.is_empty(x)), +o: So(L.Line.is_over(x)), +l: Tu.Le(Sz.turns(L.Line.link(x)), t), a: Taken(t, x, g)) -> Row(t, x, w, L.Taken.answers(g, w, L.Queue.none(), c)):
+  match a:
+    case G.Alt.l{h}:
+      G.Alt.l{stay.answers(t, g, w, L.Queue.none(), c, h)}
+    case G.Alt.r{q}:
+      %Equal.sym(L.Taken, g, L.Taken{x, L.Queue.none()}, q) : Row(t, x, w, L.Taken.answers(_, w, L.Queue.none(), c))
+      %Equal.sym(Bool, L.Line.is_over(x), True{}, o) : Row(t, x, w, L.Taken.cancels(L.Line.queue.if(_, c, x, L.What.cancel{}, w), w, L.Queue.none(), L.Queue.none()))
+      cancels(t, L.Line.queue(c, x, L.What.cancel{}, w), w, x, queue(c, t, L.What.cancel{}, w, x, e, l))
+
+def always(+t: Nat, b: Bool, +a: L.Queue, +w: L.Who, +c: L.Queue, +x: L.Line, +e: So(L.Line.is_empty(x)), +o: So(L.Line.is_over(x)), +l: Tu.Le(Sz.turns(L.Line.link(x)), t)) -> Row(t, x, w, L.Taken.answers(L.Line.queue.if(True{} || b, a, x, L.What.answer{}, w), w, L.Queue.none(), c)):
+  match b:
+    case True{}:
+      answers(t, L.Line.queue(a, x, L.What.answer{}, w), w, c, x, e, o, l, queue(a, t, L.What.answer{}, w, x, e, l))
+    case False{}:
+      answers(t, L.Line.queue(a, x, L.What.answer{}, w), w, c, x, e, o, l, queue(a, t, L.What.answer{}, w, x, e, l))
+
+def submits(+t: Nat, g: L.Taken, +w: L.Who, +a: L.Queue, +c: L.Queue, +x: L.Line, +e: So(L.Line.is_empty(x)), +o: So(L.Line.is_over(x)), +l: Tu.Le(Sz.turns(L.Line.link(x)), t), h: Taken(t, x, g)) -> Row(t, x, w, L.Taken.submits(g, w, a, c)):
+  match h:
+    case G.Alt.l{i}:
+      G.Alt.l{stay.submits(t, g, w, a, c, i)}
+    case G.Alt.r{q}:
+      +b = {L.Wait.is_any(L.Side.wait(L.Link.side(L.Line.link(x), w))) : Bool}
+      %Equal.sym(L.Taken, g, L.Taken{x, L.Queue.none()}, q) : Row(t, x, w, L.Taken.submits(_, w, a, c))
+      %Equal.sym(Bool, L.Line.is_over(x), True{}, o) : Row(t, x, w, L.Taken.answers(L.Line.queue.if(_ || b, a, x, L.What.answer{}, w), w, L.Queue.none(), c))
+      always(t, b, a, w, c, x, e, o, l)
+
+def from.first(+t: Nat, g: L.Went, +w: L.Who, +a: L.Queue, +s: L.Queue, +c: L.Queue, +x: L.Line, +e: So(L.Line.is_empty(x)), +o: So(L.Line.is_over(x)), +l: Tu.Le(Sz.turns(L.Line.link(x)), t), h: Went(t, x, g)) -> Row(t, x, w, L.Went.first(g, w, L.News{a, s, c})):
+  match h:
+    case G.Alt.l{i}:
+      G.Alt.l{stay.first(t, g, w, L.News{a, s, c}, i)}
+    case G.Alt.r{q}:
+      %Equal.sym(L.Went, g, L.Went{x, Nil{}}, q) : Row(t, x, w, L.Went.first(_, w, L.News{a, s, c}))
+      submits(t, L.Line.queue(s, x, L.What.submit{}, w), w, a, c, x, e, o, l, queue(s, t, L.What.submit{}, w, x, e, l))
+
+# LAW: x: an empty row that a side can get
+def row(+t: Nat, +fs: L.Us(), +w: L.Who, n: L.News, +x: L.Line, +e: So(L.Line.is_empty(x)), +o: So(L.Line.is_over(x)), +l: Tu.Le(Sz.turns(L.Line.link(x)), t)) -> Row(t, x, w, L.Went.first(L.Line.go(fs, L.What.answer{}, w, x), w, n)):
+  match n:
+    case L.News{+a, +s, +c}:
+      from.first(t, L.Line.go(fs, L.What.answer{}, w, x), w, a, s, c, x, e, o, l, go(fs, t, L.What.answer{}, w, x, e, l))
