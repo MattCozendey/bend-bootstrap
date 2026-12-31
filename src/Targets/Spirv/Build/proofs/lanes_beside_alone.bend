@@ -67,36 +67,6 @@ import ./lanes_beside_none.bend as No
 import ./lanes_control.bend as Co
 import ./lanes_top.bend as Tp
 
-# The statement
-# -------------
-
-# whether the lane parks its place. The words: solo, the turns left, Wish, Flat, the registers 16, 18 and Reg.lim(), and how large a frame is
-def Parks(+solo: U32, +turns: U32, +wish: U32, +flat: U32, +hp: U32, +to: U32, +li: U32, +tw: U32) -> Bool:
-  Bool.and(Bool.and(Bool.and(U32.is_eq(solo, 0), U32.is_ne(turns, 0)), U32.is_eq(wish, 0)), Bool.and(U32.is_eq(flat, 0), Bool.and(U32.is_eq(to, li), U32.is_lt(U32.add(hp, U32.add(O.Left(tw, 3n), 192)), to))))
-
-def Stays(+vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat) -> Data:
-  Hp.Ex(U32, solo => Hp.Ex(U32, turns => Hp.Ex(U32, wish => Hp.Ex(U32, flat => Hp.Ex(U32, hp => Hp.Ex(U32, to => Hp.Ex(U32, li => Gc.And(S.Link.is(v, two, G.At.solo(), solo), Gc.And(S.Vars.has(vs, Ma.Left(), turns), Gc.And(S.Vars.has(vs, G.Wish(), wish), Gc.And(S.Vars.has(vs, G.Flat(), flat),
-    Gc.And(S.Control.is(v, 16, hp), Gc.And(S.Control.is(v, 18, to), Gc.And(S.Control.is(v, G.Reg.lim(), li), {Parks(solo, turns, wish, flat, hp, to, li, Gr.U(two)) == False{} : Bool}))))))))))))))
-
-def Self(+id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames()) -> S.Entry:
-  S.Entry{id, o, S.Phase.self{r9}, fs}
-
-# the word of the phase of the last of c entries
-def Phase.word(+two: Nat, +c: Nat) -> U32:
-  J.Link.word(two, Gr.U(Nat.add(65n, Nat.double(c))))
-
-def Taken(+es: List<&2, S.Entry>, +c: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space) -> Type:
-  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m => J.Runs(G.Seq(G.Beside(), G.Top.late()), vs, v, ws, u) & J.Tracks(None{}, es, Nil{}, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) &
-    Nw.Room.now(m, s, J.Count(None{}, es, Nil{})) & S.Wrote(S.Cells.mem(cs), m, [J.Watch.spot(s)]) & J.Sets(vs, ws, J.Beside.vars()) & J.Writes(v, u, [J.Link.word(two, G.At.solo()), Phase.word(two, c)], Con{J.Root(s, c), Con{U32.inc(J.Root(s, c)), J.Top.words(s)}})>>>
-
-# STATEMENT. b: the bank; j: what the record says there, which is no value (2) and no "nobody gives it" (3); r9: the call beside with the value that came to the frame
-def Alone.law() -> Type:
-  @+lane: Nat -> @+es: List<&2, S.Entry> -> @+as: List<&2, S.Entry> -> @+id: Nat -> @+o: S.Offer -> @+r9: Nc.Beside -> @+fs: S.Frames() -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
-  @+l: U32 -> @+h: U32 -> @+gl: U32 -> @+gh: U32 -> @+b: U32 -> @+j: U32 -> @+ready: U32 -> J.Last.given(es, as, id, o, fs) -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Sw.Small(two) -> J.Room(None{}, es, Nil{}) -> J.Stands(lane, cs, s, v) ->
-  J.Tracks(None{}, es, Nil{}, False{}, True{}, vs, v, n, ms, two, cs, s) -> Nw.Room.now(S.Cells.mem(cs), s, J.Count(None{}, es, Nil{})) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> S.Vars.has(vs, G.Again(), 0) -> S.Vars.has(vs, G.Bank(), b) -> S.Vars.has(vs, G.Me(), 0) -> S.Vars.has(vs, G.Aside(), 0) -> S.Vars.has(vs, Ma.Two(), Gr.U(two)) ->
-  J.Kept.in(es, cs, v) -> J.Walks(vs, v, s, List.length(&2, S.Entry, as), l, h, gl, gh) -> J.Beside.frame(n, cs, s, r9, fs, gl, gh) -> S.Note.is(v, id, U32.add(2, b), j) -> {U32.is_eq(j, 2) == False{} : Bool} -> {U32.is_eq(j, 3) == False{} : Bool} -> S.Vars.has(vs, G.Ready(), ready) -> No.Waits(ready, List.length(&2, S.Entry, as)) ->
-  Stays(vs, v, two) -> Taken(List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, cs, s)
-
 # The run
 # -------
 
@@ -110,7 +80,7 @@ def last.phase(+a: Nat) -> {U32.add(63, O.Left(Gr.U(1n+a), 1n)) == Gr.U(Nat.add(
 
 # the question whether to park
 def asks(+us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +rl: U32, +solo: U32, +turns: U32, +wish: U32, +flat: U32, +hp: U32, +to: U32, +li: U32, +tw: U32, hr: T.Ev(G.V(G.Rel()), us, vs, cs, v, rl), h1: {St.Get(cs, v, 0, U32.add(rl, G.At.solo())) == Some{solo} : Maybe<&2, U32>}, h2: T.Ev(G.V(Ma.Left()), us, vs, cs, v, turns), h3: T.Ev(G.V(G.Wish()), us, vs, cs, v, wish), h4: T.Ev(G.V(G.Flat()), us, vs, cs, v, flat),
-  h5: {St.Get(cs, v, 0, 16) == Some{hp} : Maybe<&2, U32>}, +h6: {St.Get(cs, v, 0, 18) == Some{to} : Maybe<&2, U32>}, h7: {St.Get(cs, v, 0, G.Reg.lim()) == Some{li} : Maybe<&2, U32>}, h8: T.Ev(G.V(Ma.Two()), us, vs, cs, v, tw)) -> T.Ev(Be.Asks(), us, vs, cs, v, Me.Bit(Parks(solo, turns, wish, flat, hp, to, li, tw))):
+  h5: {St.Get(cs, v, 0, 16) == Some{hp} : Maybe<&2, U32>}, +h6: {St.Get(cs, v, 0, 18) == Some{to} : Maybe<&2, U32>}, h7: {St.Get(cs, v, 0, G.Reg.lim()) == Some{li} : Maybe<&2, U32>}, h8: T.Ev(G.V(Ma.Two()), us, vs, cs, v, tw)) -> T.Ev(Be.Asks(), us, vs, cs, v, Me.Bit(J.Beside.Parks(solo, turns, wish, flat, hp, to, li, tw))):
   +q1 = U32.is_eq(solo, 0)
   +q2 = U32.is_ne(turns, 0)
   +q3 = U32.is_eq(wish, 0)
@@ -145,10 +115,10 @@ def asks(+us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +v: Mm.Buffers, +
 
 # the writes in control: the phase 2, and solo 0
 def Cc(+two: Nat, +a: Nat) -> St.Stores():
-  [St.Store{0, Phase.word(two, a), 2}, St.Store{0, J.Link.word(two, G.At.solo()), 0}]
+  [St.Store{0, J.Beside.Phase.word(two, a), 2}, St.Store{0, J.Link.word(two, G.At.solo()), 0}]
 
 def Cs(+two: Nat, +a: Nat, +g: U32, +gh: U32, +p: U32) -> St.Stores():
-  Con{St.Store{0, Phase.word(two, a), 2}, Con{St.Store{0, J.Link.word(two, G.At.solo()), 0}, Nr.Cs2(g, gh, p)}}
+  Con{St.Store{0, J.Beside.Phase.word(two, a), 2}, Con{St.Store{0, J.Link.word(two, G.At.solo()), 0}, Nr.Cs2(g, gh, p)}}
 
 def Us(+a: Nat, +p: U32, +j: U32) -> Le.Sets():
   [Le.Known{G.Spec(), Gr.U(1n+a)}, Le.Known{G.U0(), p}, Le.Known{G.J(), j}]
@@ -156,8 +126,8 @@ def Us(+a: Nat, +p: U32, +j: U32) -> Le.Sets():
 def alone.run(+ws: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +b: Nat, +a: Nat, +q: Nat, +id: Nat, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +solo: U32, +turns: U32, +wish: U32, +flat: U32, +hp: U32, +to: U32, +li: U32, +room: Le.Room(ws), +fq: Wa.Fits16(q), +le: Nl.Long(b, q), +ha8: Gc.Le(1n+a, 8n),
   +bs: {Me.Read(v, 0, G.Reg.base()) == Some{Cd.Low8(Nat.add(960n, b))} : Maybe<&2, U32>}, +hr: S.Vars.has(ws, G.Rel(), Gr.U(Sl.Slice.links(two))), +he: S.Vars.has(ws, G.Ent(), Gr.U(1n+a)), +hc: S.Vars.has(ws, G.Came(), 1), +hg: S.Vars.has(ws, G.GL(), g), +hgh: S.Vars.has(ws, G.GH(), gh), +hph: S.Vars.has(ws, G.Phase(), 1), +hbk: S.Vars.has(ws, G.Bank(), bk),
   +hrd: S.Vars.has(ws, G.Ready(), rd), +hme: S.Vars.has(ws, G.Me(), 0), +has: S.Vars.has(ws, G.Aside(), 0), +htw: S.Vars.has(ws, Ma.Two(), Gr.U(two)), +hle: S.Vars.has(ws, Ma.Left(), turns), +hwi: S.Vars.has(ws, G.Wish(), wish), +hfl: S.Vars.has(ws, G.Flat(), flat), +nz: {U32.is_eq(g, 0) == False{} : Bool}, +l64: S.Link.is(v, two, Pd.At64(a), S.Bytes(id)),
-  +f: {N.fits(Nu.n32(), Nat.mul(8n, id)) == True{} : Bool}, +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +w: No.Waits(rd, a), +c1: S.Link.is(v, two, G.At.solo(), solo), +c2: S.Control.is(v, 16, hp), +c3: S.Control.is(v, 18, to), +c4: S.Control.is(v, G.Reg.lim(), li),
-  +pk: {Parks(solo, turns, wish, flat, hp, to, li, Gr.U(two)) == False{} : Bool}, +i65: W.In(v, 0, Phase.word(two, a)), t2: St.There(Nr.Cs2(g, gh, Ls.At(Nl.Spot(b, a))), v)) ->
+  +f: {N.fits(Nu.n32(), Nat.mul(8n, id)) == True{} : Bool}, +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +w: J.Beside.Waits(rd, a), +c1: S.Link.is(v, two, G.At.solo(), solo), +c2: S.Control.is(v, 16, hp), +c3: S.Control.is(v, 18, to), +c4: S.Control.is(v, G.Reg.lim(), li),
+  +pk: {J.Beside.Parks(solo, turns, wish, flat, hp, to, li, Gr.U(two)) == False{} : Bool}, +i65: W.In(v, 0, J.Beside.Phase.word(two, a)), t2: St.There(Nr.Cs2(g, gh, Ls.At(Nl.Spot(b, a))), v)) ->
   {Me.Code.run(Be.Rest(), 0, 0, 0, ws, v) == Some{Me.St{Me.With(U32, Le.Puts(Us(a, Ls.At(Nl.Spot(b, a)), j), ws), G.Again(), 0, 1), St.After(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v)}} : R.End()}:
   (+i2, (+i1, _)) = t2
   +p = Ls.At(Nl.Spot(b, a))
@@ -190,9 +160,9 @@ def alone.run(+ws: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +b: Nat, +a: Nat, +
               T.go.set(G.U0(), G.Root(Be.Last()), Ma.Put(1, G.V(G.U0()), G.V(G.GL()), d2), u1, ws, Nil{}, v, p, e, room, {==}, Unit{}, Be.place(u1, ws, Nil{}, v, b, a, q, fq, le, bs, he),
                 T.go.put(1, G.V(G.U0()), G.V(G.GL()), d2, u2, ws, Nil{}, v, p, g, e, room, {==}, Unit{}, {==}, hg, i1,
                   T.go.put(1, Ma.Add(G.V(G.U0()), G.K(1)), G.V(G.GH()), Be.Stays(), u2, ws, s1, v, U32.add(p, 1), gh, e, room, {==}, (i1, Unit{}), {==}, hgh, i2,
-                    Be.if.no(Be.Asks(), G.Park(), Be.Alone(), u2, ws, s2, v, Me.Bit(Parks(solo, turns, wish, flat, hp, to, li, Gr.U(two))), e, room, {==}, t0, asks(u2, ws, s2, v, rl, solo, turns, wish, flat, hp, to, li, Gr.U(two), hr, c1, hle, hwi, hfl, c2, c3, c4, htw), Wo.bit.no(Parks(solo, turns, wish, flat, hp, to, li, Gr.U(two)), pk),
+                    Be.if.no(Be.Asks(), G.Park(), Be.Alone(), u2, ws, s2, v, Me.Bit(J.Beside.Parks(solo, turns, wish, flat, hp, to, li, Gr.U(two))), e, room, {==}, t0, asks(u2, ws, s2, v, rl, solo, turns, wish, flat, hp, to, li, Gr.U(two), hr, c1, hle, hwi, hfl, c2, c3, c4, htw), Wo.bit.no(J.Beside.Parks(solo, turns, wish, flat, hp, to, li, Gr.U(two)), pk),
                       T.go.put(0, Ma.Add(G.V(G.Rel()), G.K(G.At.solo())), G.K(0), d4, u2, ws, s2, v, J.Link.word(two, G.At.solo()), 0, e, room, {==}, t0, T.ev.op(Sh.Bin.add{}, G.V(G.Rel()), G.K(G.At.solo()), u2, ws, s2, v, rl, G.At.solo(), U32.add(rl, G.At.solo()), hr, {==}, {==}), {==}, i122,
-                        T.go.put(0, Ma.Add(G.V(G.Rel()), G.Last(1)), G.K(2), d5, u2, ws, s3, v, Phase.word(two, a), 2, e, room, {==}, t3,
+                        T.go.put(0, Ma.Add(G.V(G.Rel()), G.Last(1)), G.K(2), d5, u2, ws, s3, v, J.Beside.Phase.word(two, a), 2, e, room, {==}, t3,
                           (%last.phase(a) : T.Ev(Ma.Add(G.V(G.Rel()), G.Last(1)), u2, ws, s3, v, U32.add(rl, _));
                             T.ev.op(Sh.Bin.add{}, G.V(G.Rel()), G.Last(1), u2, ws, s3, v, rl, U32.add(63, O.Left(Gr.U(1n+a), 1n)), U32.add(rl, U32.add(63, O.Left(Gr.U(1n+a), 1n))), hr,
                               T.ev.op(Sh.Bin.add{}, G.K(63), Ma.Shl(G.V(G.Ent()), 1), u2, ws, s3, v, 63, O.Left(Gr.U(1n+a), 1n), U32.add(63, O.Left(Gr.U(1n+a), 1n)), {==}, T.ev.op(Sh.Bin.shl{}, G.V(G.Ent()), G.K(1), u2, ws, s3, v, Gr.U(1n+a), 1, O.Left(Gr.U(1n+a), 1n), he, {==}, Wo.shl(Gr.U(1n+a), 1)), {==}), {==})), {==}, i65,
@@ -236,21 +206,21 @@ def out.last(+two: Nat, +a: Nat, +sm: Sw.Small(two), +ha8: Gc.Le(1n+a, 8n)) -> C
 # --------------------
 
 def offers.snoc(as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +v: Mm.Buffers, +two: Nat, +i: Nat, h: S.Offers.at(as, v, two, Pd.At64(i)), x: S.Link.is(v, two, Pd.At64(Nat.add(i, List.length(&2, S.Entry, as))), S.Bytes(id)), z: S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(Nat.add(i, List.length(&2, S.Entry, as))))), 2)) ->
-  S.Offers.at(List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), v, two, Pd.At64(i)):
+  S.Offers.at(List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]), v, two, Pd.At64(i)):
   match as h x z:
     case Nil{} _ x0 z0:
       (((%K.add.zero(i) : S.Link.is(v, two, Pd.At64(_), S.Bytes(id)); x0), (%Equal.sym(U32, U32.inc(Pd.At64(i)), Gr.U(Nat.add(65n, Nat.double(Nat.add(i, 0n)))), At.word.first(i)) : S.Link.is(v, two, _, 2); z0)), Unit{})
     case Con{S.Entry.closed{_, _}, +rest} Tuple{ab, more} x0 z0:
-      (ab, Co.offers.next(List.append(&2, S.Entry, rest, [Self(id, o, r9, fs)]), i, v, two, offers.snoc(rest, id, o, r9, fs, v, two, 1n+i, Co.offers.back(rest, i, v, two, more), (%K.add.succ(i, List.length(&2, S.Entry, rest)) : S.Link.is(v, two, Pd.At64(_), S.Bytes(id)); x0), (%K.add.succ(i, List.length(&2, S.Entry, rest)) : S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(_))), 2); z0))))
+      (ab, Co.offers.next(List.append(&2, S.Entry, rest, [J.Beside.Self(id, o, r9, fs)]), i, v, two, offers.snoc(rest, id, o, r9, fs, v, two, 1n+i, Co.offers.back(rest, i, v, two, more), (%K.add.succ(i, List.length(&2, S.Entry, rest)) : S.Link.is(v, two, Pd.At64(_), S.Bytes(id)); x0), (%K.add.succ(i, List.length(&2, S.Entry, rest)) : S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(_))), 2); z0))))
     case Con{S.Entry{_, _, _, _}, +rest} Tuple{ab, more} x0 z0:
-      (ab, Co.offers.next(List.append(&2, S.Entry, rest, [Self(id, o, r9, fs)]), i, v, two, offers.snoc(rest, id, o, r9, fs, v, two, 1n+i, Co.offers.back(rest, i, v, two, more), (%K.add.succ(i, List.length(&2, S.Entry, rest)) : S.Link.is(v, two, Pd.At64(_), S.Bytes(id)); x0), (%K.add.succ(i, List.length(&2, S.Entry, rest)) : S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(_))), 2); z0))))
+      (ab, Co.offers.next(List.append(&2, S.Entry, rest, [J.Beside.Self(id, o, r9, fs)]), i, v, two, offers.snoc(rest, id, o, r9, fs, v, two, 1n+i, Co.offers.back(rest, i, v, two, more), (%K.add.succ(i, List.length(&2, S.Entry, rest)) : S.Link.is(v, two, Pd.At64(_), S.Bytes(id)); x0), (%K.add.succ(i, List.length(&2, S.Entry, rest)) : S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(_))), 2); z0))))
 
-def open.self(as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +h: {S.Entries.open(as) == Nil{} : List<&2, Nat>}) -> {S.Entries.open(List.append(&2, S.Entry, as, [Self(id, o, r9, fs)])) == Nil{} : List<&2, Nat>}:
+def open.self(as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +h: {S.Entries.open(as) == Nil{} : List<&2, Nat>}) -> {S.Entries.open(List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)])) == Nil{} : List<&2, Nat>}:
   match as:
     case Nil{}:
       {==}
     case Con{S.Entry{+id9, _, S.Phase.open{}, _}, +rest}:
-      K.ff({Con{id9, S.Entries.open(List.append(&2, S.Entry, rest, [Self(id, o, r9, fs)]))} == Nil{} : List<&2, Nat>}, Equal.cong(List<&2, Nat>, Bool, z => Pd.Open.none(z), Con{id9, S.Entries.open(rest)}, Nil{}, h))
+      K.ff({Con{id9, S.Entries.open(List.append(&2, S.Entry, rest, [J.Beside.Self(id, o, r9, fs)]))} == Nil{} : List<&2, Nat>}, Equal.cong(List<&2, Nat>, Bool, z => Pd.Open.none(z), Con{id9, S.Entries.open(rest)}, Nil{}, h))
     case Con{S.Entry{_, _, S.Phase.given{}, _}, +rest}:
       open.self(rest, id, o, r9, fs, h)
     case Con{S.Entry{_, _, S.Phase.self{_}, _}, +rest}:
@@ -280,13 +250,13 @@ def none.open(os: List<&2, S.Entry>, +as: List<&2, S.Entry>, +ds: List<&2, S.Ent
       +g = {Equal.trans(Nat, Nat.add(d, 1n+c), List.length(&2, S.Entry, List.append(&2, S.Entry, ds, Con{x, rest})), d, Equal.sym(Nat, List.length(&2, S.Entry, List.append(&2, S.Entry, ds, Con{x, rest})), Nat.add(d, 1n+c), app.length(ds, Con{x, rest})), (%e0 : {List.length(&2, S.Entry, _) == d : Nat}; f)) : {Nat.add(d, 1n+c) == d : Nat}}
       too.many({S.Entries.open(as) == Nil{} : List<&2, Nat>}, d, (%g : Gc.Le(1n+d, _); %Equal.sym(Nat, Nat.add(d, 1n+c), 1n+Nat.add(d, c), K.add.succ(d, c)) : Gc.Le(1n+d, _); K.le.add(d, c)))
 
-def split.of(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +k: Nat, +ek: {k == 1n+List.length(&2, S.Entry, as) : Nat}, h: Pd.Splits(None{}, as, k)) -> J.Split(None{}, List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), k):
+def split.of(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +k: Nat, +ek: {k == 1n+List.length(&2, S.Entry, as) : Nat}, h: Pd.Splits(None{}, as, k)) -> J.Split(None{}, List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]), k):
   match h:
     case Inl{+sp}:
-      too.many(J.Split(None{}, List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), k), List.length(&2, S.Entry, as), (%ek : Gc.Le(_, List.length(&2, S.Entry, as)); At.split.le(None{}, as, k, sp)))
+      too.many(J.Split(None{}, List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]), k), List.length(&2, S.Entry, as), (%ek : Gc.Le(_, List.length(&2, S.Entry, as)); At.split.le(None{}, as, k, sp)))
     case Inr{Tuple{_, Tuple{+ds, Tuple{+os, Tuple{+e, Tuple{+op, Tuple{_, +f}}}}}}}:
-      +es = {List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]) : List<&2, S.Entry>}
-      (es, (Nil{}, (Equal.sym(List<&2, S.Entry>, List.append(&2, S.Entry, es, Nil{}), es, Pd.app.nil(es)), (open.self(as, id, o, r9, fs, none.open(os, as, ds, e, op, f)), (Unit{}, Equal.trans(Nat, k, 1n+List.length(&2, S.Entry, as), List.length(&2, S.Entry, es), ek, Equal.sym(Nat, List.length(&2, S.Entry, es), 1n+List.length(&2, S.Entry, as), Pd.entries.snoc.len(as, Self(id, o, r9, fs)))))))))
+      +es = {List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]) : List<&2, S.Entry>}
+      (es, (Nil{}, (Equal.sym(List<&2, S.Entry>, List.append(&2, S.Entry, es, Nil{}), es, Pd.app.nil(es)), (open.self(as, id, o, r9, fs, none.open(os, as, ds, e, op, f)), (Unit{}, Equal.trans(Nat, k, 1n+List.length(&2, S.Entry, as), List.length(&2, S.Entry, es), ek, Equal.sym(Nat, List.length(&2, S.Entry, es), 1n+List.length(&2, S.Entry, as), Pd.entries.snoc.len(as, J.Beside.Self(id, o, r9, fs)))))))))
 
 # The memory after it
 # -------------------
@@ -297,12 +267,12 @@ def wrote(+m: H.Mem(), +b: Nat, +p: Nat, +w: Nt.Wd, +hp: Gc.Le(1n+p, 24n)) -> S.
   (Be.Puts(b, p, w), ({==}, (Inl{(Li.le([b, p], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Unit{}, {==}),
       Li.le([b, p], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{24n}}], Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.a{Li.E.k{960n}, Li.E.v{0n}}, (hp, Unit{}), {==}))}, Unit{})))
 
-def top.word(+two: Nat, +a: Nat, +v: Mm.Buffers) -> {St.Get(Cc(two, a), v, 0, Phase.word(two, a)) == Some{2} : Maybe<&2, U32>}:
-  +w = Phase.word(two, a)
+def top.word(+two: Nat, +a: Nat, +v: Mm.Buffers) -> {St.Get(Cc(two, a), v, 0, J.Beside.Phase.word(two, a)) == Some{2} : Maybe<&2, U32>}:
+  +w = J.Beside.Phase.word(two, a)
   %Equal.sym(Bool, U32.is_eq(w, w), True{}, Q.eq.same(w)) : {Bool.pick(Maybe<&2, U32>, _, Some{2}, St.Get([St.Store{0, J.Link.word(two, G.At.solo()), 0}], v, 0, w)) == Some{2} : Maybe<&2, U32>}
   {==}
 
-def writes(+v: Mm.Buffers, +two: Nat, +b: Nat, +a: Nat, +g: U32, +gh: U32, +t: St.There(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v)) -> J.Writes(v, St.After(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v), [J.Link.word(two, G.At.solo()), Phase.word(two, a)], [Ls.At(Nl.Spot(b, a)), U32.inc(Ls.At(Nl.Spot(b, a)))]):
+def writes(+v: Mm.Buffers, +two: Nat, +b: Nat, +a: Nat, +g: U32, +gh: U32, +t: St.There(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v)) -> J.Writes(v, St.After(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v), [J.Link.word(two, G.At.solo()), J.Beside.Phase.word(two, a)], [Ls.At(Nl.Spot(b, a)), U32.inc(Ls.At(Nl.Spot(b, a)))]):
   (Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), ({==}, (t, (Inl{({==}, Inr{Inl{{==}}})}, (Inl{({==}, Inl{{==}})}, (Inr{({==}, Inr{Inl{Oi.u32.inc_eq(Ls.At(Nl.Spot(b, a)))}})}, (Inr{({==}, Inl{{==}})}, Unit{})))))))
 
 # Top, and the end
@@ -311,7 +281,7 @@ def writes(+v: Mm.Buffers, +two: Nat, +b: Nat, +a: Nat, +g: U32, +gh: U32, +t: S
 def close(+es: List<&2, S.Entry>, +a: Nat, +vs: List<&2, U32>, +ws: List<&2, U32>, +j: U32, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +g: U32, +gh: U32, +wd: Nt.Wd, +rw: Le.Room(ws), +h24: Gc.Le(1n+a, 24n), +hag: S.Vars.has(ws, G.Again(), 0), +t4: St.There(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v),
   +t5: St.There(At.Cs(Le.Puts(Us(a, Ls.At(Nl.Spot(b, a)), j), ws), b, J.Count(None{}, es, Nil{})), St.After(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v)),
   +run0: {Me.Code.run(G.Beside(), 0, 0, 0, vs, v) == Some{Me.St{Me.With(U32, Le.Puts(Us(a, Ls.At(Nl.Spot(b, a)), j), ws), G.Again(), 0, 1), St.After(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v)}} : R.End()}, +sz: J.Sets(vs, ws, List.append(&2, U32, Be.Start.vars(), Be.Walk.sets())),
-  h: At.Tops(None{}, es, Nil{}, Le.Puts(Us(a, Ls.At(Nl.Spot(b, a)), j), ws), St.After(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v), n, ms, two, Be.Mem(m, b, a, wd), shown, notes, ss, start, lim, b, old, r, y)) -> Taken(es, a, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}):
+  h: At.Tops(None{}, es, Nil{}, Le.Puts(Us(a, Ls.At(Nl.Spot(b, a)), j), ws), St.After(Cs(two, a, g, gh, Ls.At(Nl.Spot(b, a))), v), n, ms, two, Be.Mem(m, b, a, wd), shown, notes, ss, start, lim, b, old, r, y)) -> J.Beside.Taken(es, a, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}):
   (+us, (+top, (+ok, (+so, (+tr, +now))))) = h
   +c = J.Count(None{}, es, Nil{})
   +p = Ls.At(Nl.Spot(b, a))
@@ -327,7 +297,7 @@ def close(+es: List<&2, S.Entry>, +a: Nat, +vs: List<&2, U32>, +ws: List<&2, U32
       Equal.trans(R.End(), Me.Code.run(G.Top.late(), 0, 0, 0, Me.With(U32, zs, G.Again(), 0, 1), v1), Me.Code.run(G.Top(), 0, 0, 0, zs, v1), Some{Me.St{xs, u}}, Nr.late(zs, v1, Le.knows(X, ws, G.Again(), 0, rw, {==}, hag)), top)),
     (tr, (now, (A.wrote.trans(m, m1, At.Mem(zs, m1, b, c), [Gc.Spot{Nat.sub(Nl.Spot(b, 0n), 1n), 960n}], wrote(m, b, a, wd, h24), At.wrote(m1, zs, b, c, Nil{})),
       (Be.sets.wide(vs, xs, List.append(&2, U32, js, List.append(&2, U32, [G.Spec(), G.U0(), G.J()], J.Top.vars())), J.Beside.vars(), {==}, T.sets.then(vs, ws, xs, js, List.append(&2, U32, [G.Spec(), G.U0(), G.J()], J.Top.vars()), sz, T.sets.then(ws, zs, xs, [G.Spec(), G.U0(), G.J()], J.Top.vars(), (X, ({==}, ({==}, {==}))), (us, ({==}, (ok, so)))))),
-        T.writes.then(v, v1, u, [J.Link.word(two, G.At.solo()), Phase.word(two, a)], [p, U32.inc(p)], Nil{}, [U32.sub(Ls.At(Nl.Spot(b, 0n)), 2), Ls.At(Nl.Spot(b, 958n))], writes(v, two, b, a, g, gh, t4), At.writes(v1, zs, b, c, t5))))))))))
+        T.writes.then(v, v1, u, [J.Link.word(two, G.At.solo()), J.Beside.Phase.word(two, a)], [p, U32.inc(p)], Nil{}, [U32.sub(Ls.At(Nl.Spot(b, 0n)), 2), Ls.At(Nl.Spot(b, 958n))], writes(v, two, b, a, g, gh, t4), At.writes(v1, zs, b, c, t5))))))))))
 
 def count.of(+as: List<&2, S.Entry>, +e: S.Entry) -> {J.Count(None{}, List.append(&2, S.Entry, as, [e]), Nil{}) == 1n+List.length(&2, S.Entry, as) : Nat}:
   +es = {List.append(&2, S.Entry, as, [e]) : List<&2, S.Entry>}
@@ -347,11 +317,11 @@ def taken(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.
   +ek: {k == 1n+List.length(&2, S.Entry, as) : Nat}, +sp: J.Split(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), k), +ris: J.Ripe.is(J.Offered(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)])), J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), x1),
   +hoff: S.Offers.at(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), v, two, Pd.At64(0n)), +hwa: S.Watched.at(Nl.Watched(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), m, y, shown, Nl.Spot(b, 0n)), +hsp: S.Space.at(n, v, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +hwo: Lw.Words(m, n, ms, v, 1, 0n),
   +e0: {Nt.Mem.get(m, b) == Nt.Wd.num{J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{})} : Nt.Wd}, +f0: {Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x0} : Nt.Wd}, +hi: Lr.Is(n, wd, g, gh), +hho: S.Holds(m, y, shown, Re.Frames.tree(Nc.Beside.frames(r9, fs)), wd),
-  +ia: W.In(v, 0, Phase.word(two, List.length(&2, S.Entry, as))), +ib: W.In(v, 0, J.Link.word(two, G.At.solo())),
+  +ia: W.In(v, 0, J.Beside.Phase.word(two, List.length(&2, S.Entry, as))), +ib: W.In(v, 0, J.Link.word(two, G.At.solo())),
   +run0: {Me.Code.run(G.Beside(), 0, 0, 0, vs, v) == Some{Me.St{Me.With(U32, Le.Puts(Us(List.length(&2, S.Entry, as), Ls.At(Nl.Spot(b, List.length(&2, S.Entry, as))), j), ws), G.Again(), 0, 1), St.After(Cs(two, List.length(&2, S.Entry, as), g, gh, Ls.At(Nl.Spot(b, List.length(&2, S.Entry, as)))), v)}} : R.End()}, +sz: J.Sets(vs, ws, List.append(&2, U32, Be.Start.vars(), Be.Walk.sets()))) ->
-  Taken(List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}):
+  J.Beside.Taken(List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}):
   +a = List.length(&2, S.Entry, as)
-  +e = Self(id, o, r9, fs)
+  +e = J.Beside.Self(id, o, r9, fs)
   +es = {List.append(&2, S.Entry, as, [e]) : List<&2, S.Entry>}
   +c = J.Count(None{}, es, Nil{})
   +p = Ls.At(Nl.Spot(b, a))
@@ -363,7 +333,7 @@ def taken(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.
   +t2 = Be.slots(v, b, a, q, h24, le, fq, pg, g, gh)
   +v2 = St.After(c2, v)
   +cc = {Cc(two, a) : St.Stores()}
-  +tc = {(St.after.in(c2, v, 0, Phase.word(two, a), t2, ia), (St.after.in(c2, v, 0, J.Link.word(two, G.At.solo()), t2, ib), Unit{})) : St.There(cc, v2)}
+  +tc = {(St.after.in(c2, v, 0, J.Beside.Phase.word(two, a), t2, ia), (St.after.in(c2, v, 0, J.Link.word(two, G.At.solo()), t2, ib), Unit{})) : St.There(cc, v2)}
   +t4 = {(ia, (ib, t2)) : St.There(Cs(two, a, g, gh, p), v)}
   +v1 = {St.After(cc, v2) : Mm.Buffers}
   +e2 = Wa.same0(c2, v, t2, {==})
@@ -378,7 +348,7 @@ def taken(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.
     Wa.offers0(as, v, v2, e2, two, Pd.At64(0n), ofa))
   +l641 = Co.link(cc, v2, two, Nat.add(64n, Nat.double(a)), Nat.add(l0, 64n), Nat.add(l0, Nat.add(65n, Nat.double(a))), S.Bytes(id), tc, out.last(two, a, sm, ha8), fit(two, Nat.add(65n, Nat.double(a)), sm, K.le.trans(Nat.add(65n, Nat.double(a)), 79n, 128n, lf, {==})),
     Li.le([l0, a], [], Li.E.a{Li.E.v{0n}, Li.E.k{64n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{64n}, Li.E.d{Li.E.v{1n}}}}, Unit{}, {==}), Li.le([l0, a], [], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{64n}, Li.E.d{Li.E.v{1n}}}}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{65n}, Li.E.d{Li.E.v{1n}}}}, Unit{}, {==}), Wa.link0(v, v2, e2, two, Pd.At64(a), S.Bytes(id), l64))
-  +l651 = {Equal.trans(Maybe<&2, U32>, Me.Read(v1, 0, Phase.word(two, a)), St.Get(cc, v2, 0, Phase.word(two, a)), Some{2}, St.get(cc, v2, 0, Phase.word(two, a), tc), top.word(two, a, v2)) : S.Link.is(v1, two, Gr.U(Nat.add(65n, Nat.double(a))), 2)}
+  +l651 = {Equal.trans(Maybe<&2, U32>, Me.Read(v1, 0, J.Beside.Phase.word(two, a)), St.Get(cc, v2, 0, J.Beside.Phase.word(two, a)), Some{2}, St.get(cc, v2, 0, J.Beside.Phase.word(two, a), tc), top.word(two, a, v2)) : S.Link.is(v1, two, Gr.U(Nat.add(65n, Nat.double(a))), 2)}
   +hoff1 = {offers.snoc(as, id, o, r9, fs, v1, two, 0n, of1, l641, l651) : S.Offers.at(es, v1, two, Pd.At64(0n))}
   +m1 = {Be.Mem(m, b, a, wd) : H.Mem()}
   +L0 = {Nl.Watched(None{}, as, Nil{}) : List<&2, S.Frames()>}
@@ -407,14 +377,14 @@ def taken(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.
 # --------------
 
 def opened(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +l: U32, +h: U32, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +lane: Nat, +p: Nat, +x0: Nat, +x1: Nat, +k: Nat, +ws: List<&2, U32>, +w: U32, +z: U32, +wd: Nt.Wd,
-  +room: Le.Room(vs), +sm: Sw.Small(two), +rm: J.Room(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +kp: J.Kept(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), notes, v), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: No.Waits(rd, List.length(&2, S.Entry, as)), sy: Stays(vs, v, two),
+  +room: Le.Room(vs), +sm: Sw.Small(two), +rm: J.Room(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +kp: J.Kept(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), notes, v), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: J.Beside.Waits(rd, List.length(&2, S.Entry, as)), sy: J.Beside.Stays(vs, v, two),
   +fine: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +of: A.Of(ss, lane, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +fq: Wa.Fits16(p), +pg: Wa.Pages(v, p), +le: Nl.Long(b, p), +hb: Gc.Le(64n, b),
   +e0: {Nt.Mem.get(m, b) == Nt.Wd.num{J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{})} : Nt.Wd}, +f0: {Nt.Mem.get(m, Td2.Late(b)) == Nt.Wd.num{x0} : Nt.Wd},
   +hr: S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), +ho: S.Vars.has(vs, G.On(), 1), +he: S.Vars.has(vs, G.Ent(), Gr.U(J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}))), +sp: J.Split(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), k), +hf: S.Vars.has(vs, G.Fc(), Gr.U(k)), +hx: S.Vars.has(vs, G.Ripe(), Gr.U(x1)), +ris: J.Ripe.is(J.Offered(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)])), J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), x1),
   +la: J.Last(J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), k, vs, v, two, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +hoff: S.Offers.at(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), v, two, Pd.At64(0n)), +hwa: S.Watched.at(Nl.Watched(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), m, y, shown, Nl.Spot(b, 0n)), +hsp: S.Space.at(n, v, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +hwo: Lw.Words(m, n, ms, v, 1, 0n),
   +hi: Lr.Is(n, wd, g, gh), +hho: S.Holds(m, y, shown, Re.Frames.tree(Nc.Beside.frames(r9, fs)), wd),
   +hw: {Me.Read(v, 1, Ls.At(Nl.Spot(b, List.length(&2, S.Entry, as)))) == Some{w} : Maybe<&2, U32>}, +hz: {Me.Read(v, 1, U32.add(U32.shrn(w, 2n), 2)) == Some{z} : Maybe<&2, U32>}, +walk: J.Runs(Be.Falls(4n), J.Walk.vars(vs, l, h, z), v, ws, v), +hc: S.Vars.has(ws, G.Came(), 1), +hg: S.Vars.has(ws, G.GL(), g), +hgh: S.Vars.has(ws, G.GH(), gh), +nz: {U32.is_eq(g, 0) == False{} : Bool}, +st: J.Sets(J.Walk.vars(vs, l, h, z), ws, Be.Walk.sets())) ->
-  Taken(List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}):
+  J.Beside.Taken(List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}):
   match sy:
     case Tuple{+solo, Tuple{+turns, Tuple{+wish, Tuple{+flat, Tuple{+hp, Tuple{+to, Tuple{+li, Tuple{+c1, Tuple{+v1, Tuple{+v2, Tuple{+v3, Tuple{+c2, Tuple{+c3, Tuple{+c4, +pk}}}}}}}}}}}}}}:
       +a = List.length(&2, S.Entry, as)
@@ -430,7 +400,7 @@ def opened(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S
       +f = Pd.fits(id, p, fq, Pd.reach(v, id, p, fq, pg, Wa.snd(Gc.Spots.has(notes, id, S.Record.words()), J.Reaches(v, 5n+id), ko)))
       +l64 = {Wa.snd(S.Offers.at(as, v, two, Pd.At64(0n)), S.Link.is(v, two, Pd.At64(a), S.Bytes(id)), Pd.last.offer(as, e, v, two, 0n, hoff)) : S.Link.is(v, two, Pd.At64(a), S.Bytes(id))}
       +ha8 = {(%Pd.entries.snoc.len(as, e) : Gc.Le(_, 8n); Wa.snd(Gc.Le(J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), 24n), Gc.Le(J.Offered(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)])), 8n), rm)) : Gc.Le(1n+a, 8n)}
-      +ia = T.in.read(v, 0, Phase.word(two, a), 1, l65)
+      +ia = T.in.read(v, 0, J.Beside.Phase.word(two, a), 1, l65)
       +bs = Nl.base(n, v, start, lim, b, old, r, y, hsp)
       +pa = Ls.At(Nl.Spot(b, a))
       +hr2 = Be.kept(vs, ws, l, h, z, G.Rel(), Gr.U(Sl.Slice.links(two)), room, ({==}, {==}), st, hr)
@@ -444,10 +414,10 @@ def opened(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S
 
 # for any place of the lane
 def Goal(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +l: U32, +h: U32, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +lane: Nat, +base: Nat) -> Type:
-  J.Stands(lane, S.Cells{m, shown, notes, ss}, S.Space{start, lim, base, old, r, y}, v) -> J.Tracks(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}, False{}, True{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, base, old, r, y}) -> Nw.Room.now(m, S.Space{start, lim, base, old, r, y}, J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{})) -> J.Walks(vs, v, S.Space{start, lim, base, old, r, y}, List.length(&2, S.Entry, as), l, h, g, gh) -> J.Beside.frame(n, S.Cells{m, shown, notes, ss}, S.Space{start, lim, base, old, r, y}, r9, fs, g, gh) -> Stays(vs, v, two) -> Taken(List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, base, old, r, y})
+  J.Stands(lane, S.Cells{m, shown, notes, ss}, S.Space{start, lim, base, old, r, y}, v) -> J.Tracks(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}, False{}, True{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, base, old, r, y}) -> Nw.Room.now(m, S.Space{start, lim, base, old, r, y}, J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{})) -> J.Walks(vs, v, S.Space{start, lim, base, old, r, y}, List.length(&2, S.Entry, as), l, h, g, gh) -> J.Beside.frame(n, S.Cells{m, shown, notes, ss}, S.Space{start, lim, base, old, r, y}, r9, fs, g, gh) -> J.Beside.Stays(vs, v, two) -> J.Beside.Taken(List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, base, old, r, y})
 
 def stood(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +l: U32, +h: U32, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +lane: Nat,
-  +room: Le.Room(vs), +sm: Sw.Small(two), +rm: J.Room(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +kp: J.Kept(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), notes, v), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: No.Waits(rd, List.length(&2, S.Entry, as)), +hb: Gc.Le(64n, b), st: J.Stands(lane, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, v), tr: J.Tracks(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}, False{}, True{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}), nu: At.Counts(m, b, J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{})), wk: J.Walks(vs, v, S.Space{start, lim, Nat.add(960n, b), old, r, y}, List.length(&2, S.Entry, as), l, h, g, gh), bf: J.Beside.frame(n, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, r9, fs, g, gh), sy: Stays(vs, v, two)) -> Taken(List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}):
+  +room: Le.Room(vs), +sm: Sw.Small(two), +rm: J.Room(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +kp: J.Kept(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), notes, v), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: J.Beside.Waits(rd, List.length(&2, S.Entry, as)), +hb: Gc.Le(64n, b), st: J.Stands(lane, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, v), tr: J.Tracks(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}, False{}, True{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}), nu: At.Counts(m, b, J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{})), wk: J.Walks(vs, v, S.Space{start, lim, Nat.add(960n, b), old, r, y}, List.length(&2, S.Entry, as), l, h, g, gh), bf: J.Beside.frame(n, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, r9, fs, g, gh), sy: J.Beside.Stays(vs, v, two)) -> J.Beside.Taken(List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}):
   (+fine, (+of, (+p, (+fq, (+pg, +le))))) = st
   (+k, ((+hr, (+ho, (+he, ((+sp, (+hf, (+x1, (+hx, +ris)))), _)))), (+la, (_, (+hoff, (+hwa, (+hsp, +hwo))))))) = tr
   (+e0, (+x0, (+f0, _))) = nu
@@ -456,30 +426,30 @@ def stood(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.
   opened(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, b, old, r, y, l, h, g, gh, bk, j, rd, lane, p, x0, x1, k, ws, w, z, wd, room, sm, rm, hl, hh, ha, hbk, hme, has, htw, kp, jn, n2, n3, hrd, wt, sy, fine, of, fq, pg, le, hb, e0, f0, hr, ho, he, sp, hf, hx, ris, la, hoff, hwa, hsp, hwo, hi, hho, hw, hz, walk, hc, hg, hgh, nz, se)
 
 def from(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +l: U32, +h: U32, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +lane: Nat,
-  +room: Le.Room(vs), +sm: Sw.Small(two), +rm: J.Room(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +kp: J.Kept(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), notes, v), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: No.Waits(rd, List.length(&2, S.Entry, as))) -> Goal(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, old, r, y, l, h, g, gh, bk, j, rd, lane, Nat.add(960n, b)):
+  +room: Le.Room(vs), +sm: Sw.Small(two), +rm: J.Room(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +kp: J.Kept(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), notes, v), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: J.Beside.Waits(rd, List.length(&2, S.Entry, as))) -> Goal(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, old, r, y, l, h, g, gh, bk, j, rd, lane, Nat.add(960n, b)):
   +st => tr => nu => wk => bf => sy => stood(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, b, old, r, y, l, h, g, gh, bk, j, rd, lane, room, sm, rm, hl, hh, ha, hbk, hme, has, htw, kp, jn, n2, n3, hrd, wt, Nl.start.of(lane, m, shown, notes, ss, start, lim, Nat.add(960n, b), old, r, y, v, st), st, tr, At.counts(m, start, lim, b, old, r, y, J.Count(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), nu), wk, bf, sy)
 
 def moved(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +l: U32, +h: U32, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +lane: Nat,
-  +room: Le.Room(vs), +sm: Sw.Small(two), +rm: J.Room(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +kp: J.Kept(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), notes, v), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: No.Waits(rd, List.length(&2, S.Entry, as)), +base: Nat, le: Gc.Le(960n, base)) -> Goal(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, old, r, y, l, h, g, gh, bk, j, rd, lane, base):
+  +room: Le.Room(vs), +sm: Sw.Small(two), +rm: J.Room(None{}, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), Nil{}), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +kp: J.Kept(List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), notes, v), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: J.Beside.Waits(rd, List.length(&2, S.Entry, as)), +base: Nat, le: Gc.Le(960n, base)) -> Goal(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, old, r, y, l, h, g, gh, bk, j, rd, lane, base):
   %K.le.sub(960n, base, le) : Goal(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, old, r, y, l, h, g, gh, bk, j, rd, lane, _)
   from(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, Nat.sub(base, 960n), old, r, y, l, h, g, gh, bk, j, rd, lane, room, sm, rm, hl, hh, ha, hbk, hme, has, htw, kp, jn, n2, n3, hrd, wt)
 
 def Any(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +l: U32, +h: U32, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +lane: Nat, +es: List<&2, S.Entry>) -> Type:
-  J.Room(None{}, es, Nil{}) -> J.Stands(lane, cs, s, v) -> J.Tracks(None{}, es, Nil{}, False{}, True{}, vs, v, n, ms, two, cs, s) -> Nw.Room.now(S.Cells.mem(cs), s, J.Count(None{}, es, Nil{})) -> J.Walks(vs, v, s, List.length(&2, S.Entry, as), l, h, g, gh) -> J.Beside.frame(n, cs, s, r9, fs, g, gh) -> Stays(vs, v, two) -> J.Kept.in(es, cs, v) -> Taken(List.append(&2, S.Entry, as, [Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, cs, s)
+  J.Room(None{}, es, Nil{}) -> J.Stands(lane, cs, s, v) -> J.Tracks(None{}, es, Nil{}, False{}, True{}, vs, v, n, ms, two, cs, s) -> Nw.Room.now(S.Cells.mem(cs), s, J.Count(None{}, es, Nil{})) -> J.Walks(vs, v, s, List.length(&2, S.Entry, as), l, h, g, gh) -> J.Beside.frame(n, cs, s, r9, fs, g, gh) -> J.Beside.Stays(vs, v, two) -> J.Kept.in(es, cs, v) -> J.Beside.Taken(List.append(&2, S.Entry, as, [J.Beside.Self(id, o, r9, fs)]), List.length(&2, S.Entry, as), vs, v, n, ms, two, cs, s)
 
 def all(+as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, s: S.Space, +l: U32, +h: U32, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +lane: Nat,
-  +room: Le.Room(vs), +sm: Sw.Small(two), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: No.Waits(rd, List.length(&2, S.Entry, as))) -> Any(as, id, o, r9, fs, vs, v, n, ms, two, cs, s, l, h, g, gh, bk, j, rd, lane, List.append(&2, S.Entry, as, [No.Given(id, o, fs)])):
+  +room: Le.Room(vs), +sm: Sw.Small(two), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: J.Beside.Waits(rd, List.length(&2, S.Entry, as))) -> Any(as, id, o, r9, fs, vs, v, n, ms, two, cs, s, l, h, g, gh, bk, j, rd, lane, List.append(&2, S.Entry, as, [No.Given(id, o, fs)])):
   match cs s:
     case S.Cells{+m, +shown, +notes, +ss} S.Space{+start, +lim, +base, +old, +r, +y}:
       +rm => +st => tr => nu => wk => bf => sy => +kp =>
         moved(as, id, o, r9, fs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, old, r, y, l, h, g, gh, bk, j, rd, lane, room, sm, rm, hl, hh, ha, hbk, hme, has, htw, kp, jn, n2, n3, hrd, wt, base, K.le.trans(960n, U32.to_nat(1024), base, {==}, Nl.start.of(lane, m, shown, notes, ss, start, lim, base, old, r, y, v, st)))(st)(tr)(nu)(wk)(bf)(sy)
 
 def by.list(+es: List<&2, S.Entry>, +as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +r9: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +l: U32, +h: U32, +g: U32, +gh: U32, +bk: U32, +j: U32, +rd: U32, +lane: Nat,
-  +room: Le.Room(vs), +sm: Sw.Small(two), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: No.Waits(rd, List.length(&2, S.Entry, as)), +q: J.Last.given(es, as, id, o, fs)) -> Any(as, id, o, r9, fs, vs, v, n, ms, two, cs, s, l, h, g, gh, bk, j, rd, lane, es):
+  +room: Le.Room(vs), +sm: Sw.Small(two), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +ha: S.Vars.has(vs, G.Again(), 0), +hbk: S.Vars.has(vs, G.Bank(), bk), +hme: S.Vars.has(vs, G.Me(), 0), +has: S.Vars.has(vs, G.Aside(), 0), +htw: S.Vars.has(vs, Ma.Two(), Gr.U(two)), +jn: S.Note.is(v, id, U32.add(2, bk), j), +n2: {U32.is_eq(j, 2) == False{} : Bool}, +n3: {U32.is_eq(j, 3) == False{} : Bool}, +hrd: S.Vars.has(vs, G.Ready(), rd), +wt: J.Beside.Waits(rd, List.length(&2, S.Entry, as)), +q: J.Last.given(es, as, id, o, fs)) -> Any(as, id, o, r9, fs, vs, v, n, ms, two, cs, s, l, h, g, gh, bk, j, rd, lane, es):
   %Equal.sym(List<&2, S.Entry>, es, List.append(&2, S.Entry, as, [No.Given(id, o, fs)]), q) : Any(as, id, o, r9, fs, vs, v, n, ms, two, cs, s, l, h, g, gh, bk, j, rd, lane, _)
   all(as, id, o, r9, fs, vs, v, n, ms, two, cs, s, l, h, g, gh, bk, j, rd, lane, room, sm, hl, hh, ha, hbk, hme, has, htw, jn, n2, n3, hrd, wt)
 
 # LEMMA
-def alone.law() -> Alone.law():
+def alone.law() -> J.Beside.alone.law():
   +lane => +es => +as => +id => +o => +r9 => +fs => +vs => +v => +n => +ms => +two => +cs => +s => +l => +h => +g => +gh => +bk => +j => +rd => +q => +long => +sm => rm => st => tr => nu => +hl => +hh => +ha => +hbk => +hme => +has => +htw => kp => wk => bf => +jn => +n2 => +n3 => +hrd => +wt => sy =>
     by.list(es, as, id, o, r9, fs, vs, v, n, ms, two, cs, s, l, h, g, gh, bk, j, rd, lane, T.room(vs, long), sm, hl, hh, ha, hbk, hme, has, htw, jn, n2, n3, hrd, wt, q)(rm)(st)(tr)(nu)(wk)(bf)(sy)(kp)
