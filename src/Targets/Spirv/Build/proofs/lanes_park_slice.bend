@@ -76,13 +76,13 @@ def step(+st: U32, +p: Nat, +out: Bool, +n: U32, +start: U32, +size: Nat, +two: 
   +d = Pp.Moved(8n, out, two, a, c, v)
   before(1n+p, n, start, size, vs, bs, ws, d, q, Q, hr, Pl.lifted(False{}, st, n, 0, start, size, vs, v, bs, ws, d, q, fz, hs, ls, hb, vw, Ro.one(out, vs, 0, two, a, c, v, h, fi, Ro.first.lt(p, c, Ps.Two(two), mid))), more)
 
-# LEMMA. st: the stage of the way, p: how many passes come before the last one, z: as in Am.passes
+# LEMMA. st: the stage of the way, p: how many passes come before the last one, z: as in Am.passes. Nobody writes in between, so the last pass finds the words moved and all else as it was
 def passes(p: Nat, +st: U32, +out: Bool, +n: U32, +start: U32, +size: Nat, +two: Nat, +a: Nat, +us: Le.Sets(), +c: Nat, +vs: Vals(), +v: Mm.Buffers, +bs: Mm.Buffers, +z: Mm.Buffers, +q: U32, -Q: Vals() -> Mm.Buffers -> Type, +fz: Sc.Yes(N.fits(Nu.n32(), size)), +ls: Pl.Late(st, False{}), +o: On(st, vs), +hb: Sc.Based(vs, start), +vw: Sc.View(v, bs, start, size),
   +h: Ro.Goes(out, vs, two, a, c, v), +fi: Ro.Fine(two, a), +ne: Am.Near(two, a, v, z), +rz: Pp.Rooms(z, two, a), +mid: Ro.Middle(p, c, two), +hu: Le.Has.all(us, vs), +rv: Le.Room(vs), +oo: {Am.Names.ok(us, G.CH()) == True{} : Bool},
-  fin: @+c1: Nat -> @+ws: Vals() -> @+w: Mm.Buffers -> Am.At(p, out, two, a, us, c, z, v, c1, ws, w) -> Last(ws, w, Q)) -> Gets(1n+p, n, start, size, vs, bs, q, Q):
+  fin: @+c1: Nat -> @+ws: Vals() -> @+w: Mm.Buffers -> Am.At(p, out, two, a, us, c, z, v, c1, ws, w) -> {w == Pp.Moved(Ro.Words(p), out, two, a, c, v) : Mm.Buffers} -> Last(ws, w, Q)) -> Gets(1n+p, n, start, size, vs, bs, q, Q):
   match p:
     case 0n:
-      last(st, n, start, size, vs, v, bs, q, Q, fz, ls, o, hb, vw, fin(c)(vs)(v)(({==}, (h, ((ne, Am.kin.refl(v)), (hu, rv))))))
+      last(st, n, start, size, vs, v, bs, q, Q, fz, ls, o, hb, vw, fin(c)(vs)(v)(({==}, (h, ((ne, Am.kin.refl(v)), (hu, rv)))))({==}))
     case 1n+(+k):
       +c8 = Nat.add(8n, c)
       +ws = Me.With(U32, vs, G.CH(), 0, Gr.U(c8))
@@ -93,4 +93,5 @@ def passes(p: Nat, +st: U32, +out: Bool, +n: U32, +start: U32, +size: Nat, +two:
       step(st, k, out, n, start, size, two, a, c, vs, v, bs, q, Q, fz, ls, o, hb, vw, h, fi, mid, +cs => +w2 => +b2 =>
         passes(k, st, out, n, start, size, two, a, us, c8, ws, d, cs, z8, q, Q, fz, ls, on.next(st, vs, Gr.U(c8), o), b2, w2, Ro.goes.next(out, vs, two, a, c, v, h, fi), fi, K.p2.fst(Am.Near(two, a, d, z8), Am.Kin(v, d), ot), Am.rooms.moved(8n, out, two, a, c, z, rz),
           (%Ro.words.next(k, c) : Li.Le(1n+_, Ps.Two(two)); mid), Am.has.set(us, vs, G.CH(), Gr.U(c8), oo, hu), Am.room.set(vs, G.CH(), Gr.U(c8), rv), oo,
-          +c1 => +xs => +w => +t => fin(c1)(xs)(w)(Am.at.next(k, out, two, a, us, c, z, v, d, c1, xs, w, K.p2.snd(Am.Near(two, a, d, z8), Am.Kin(v, d), ot), t))))
+          +c1 => +xs => +w => +t => e => fin(c1)(xs)(w)(Am.at.next(k, out, two, a, us, c, z, v, d, c1, xs, w, K.p2.snd(Am.Near(two, a, d, z8), Am.Kin(v, d), ot), t))(
+            (%Equal.sym(Mm.Buffers, Pp.Moved(Ro.Words(1n+k), out, two, a, c, v), Pp.Moved(Ro.Words(k), out, two, a, c8, d), Pt.moved.more(8n, Ro.Words(k), out, two, a, c, v)) : {w == _ : Mm.Buffers}; e))))
