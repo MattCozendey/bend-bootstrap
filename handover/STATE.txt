@@ -17,9 +17,9 @@ OPEN
 NEXT
 1. DONE: `Next` of Link/proofs/turn_next.bend says that buffer 2 stays; turn.arrays of lanes_scans.bend gives it for a marked turn. 0 refused: turn_next 2351, turn_real 2376, turn_border 1753, lanes_scans 2759,
    host_spirv 11176, law_compile 13446, link_turns 10433. NOT judged: Incremental/Engine/proofs/group_work (NO BOOK alone, also before this change: "no term was found for the type of prog_one:over~namin").
-2. New file Link/proofs/scan_state.bend (it must not import ins.bend: ins.bend shall use it). From Ic.StateInv(n, top, two, words of s, gs with the register top = adr(up of s), pg, max, [adr(x of s)], cs, bank, v, most) and lanes_scans At, over
-   one N.Bulk, to the same for s2, or for e at Over. Only the cells, the words 24 (top) and the local 0 are new; for each other word use turn.else of lanes_scans again (it is a function: call it anew for each word).
-   Needed: the word 1 of Native's memory (the arrays) stays in S.Pass.steps and Kept.pass, since lo and base are over 1; and Fit of lanes_scans from Fr.Fp (Link/proofs/frames.bend).
+2. Link/proofs/scan_state.bend is there, 1042 found, 0 refused: LAW move (Ic.StateInv for any callers holds again when only the cells, the word 24, the local 0 and words behind the frames changed) and LAW arrays (the word of the arrays is that of e).
+   It does not import ins.bend, so ins.bend may use it. Next: Build/proofs/lanes_scan_state.bend, one N.Bulk with At of lanes_scans.bend and State of scan_state.bend: to the State of s2, or to that of e at Over.
+   Parts of it: Moved of scan_state from lanes_scans.turn() (call it again for each word), turn.arrays and Puts.sizes; Fit of lanes_scans from Fr.Fp; the end e lies under `end`.
    The words 1 and 5 of control: a marked turn keeps them; N.Break.puts says nothing of them, so over a host act they are a premise.
 3. The same two files for Rt.slide.
 TRAPS
