@@ -10,6 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_keep.bend as Kp
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Runtime/proofs/lane_regs.bend as R
@@ -112,3 +113,26 @@ def regs(+n: Lr.Nums, +v: Mm.Buffers, +a: Nat, +size: Cc.Size(v, a), +start: Nat
 
 # More words that stay
 # --------------------
+
+def within.app(qs: Spots(), +ks: Spots(), +lo: Nat, +lo2: Nat, +hi: Nat, +le: Gc.Le(lo, lo2), h: Ap.Within(qs, lo2, hi), g: Ap.Within(ks, lo, hi)) -> Ap.Within(Kp.app(qs, ks), lo, hi):
+  match qs h:
+    case Nil{} _:
+      g
+    case Con{Gc.Spot{+a, _}, +rest} Tuple{Tuple{l, e}, r}:
+      ((K.le.trans(lo, lo2, a, le, l), e), within.app(rest, ks, lo, lo2, hi, le, r, g))
+
+def apart.app(qs: Spots(), +ks: Spots(), +w: Nat, +n: Nat, +lo: Nat, +hi: Nat, +e: Gc.Le(Nat.add(n, w), lo), h: Ap.Within(qs, lo, hi), g: Hp.Spots.apart(ks, w, n)) -> Hp.Spots.apart(Kp.app(qs, ks), w, n):
+  match qs h:
+    case Nil{} _:
+      g
+    case Con{Gc.Spot{+a, _}, +rest} Tuple{Tuple{l, _}, r}:
+      (Inl{K.le.trans(Nat.add(n, w), lo, a, e, l)}, apart.app(rest, ks, w, n, lo, hi, e, r, g))
+
+# LEMMA: any words qs before the old space of the stop may be among the shown cells, as those of a checkpoint
+def places.more(+qs: Spots(), +y: Rt.Layout, +shown: Spots(), +news: Spots(), +olds: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat, r: Gc.Regs, +cq: Sh.Cells(qs), +wq: Ap.Within(qs, base, o), h: N.Halted.places(y, shown, news, olds, start, lim, base, o, z, gaps, r)) ->
+  N.Halted.places(y, Kp.app(qs, shown), news, olds, start, lim, base, o, z, gaps, r):
+  match r:
+    case Gc.Regs{_, _, _, _, _, _, _, _}:
+      (rs, (fi, ((+b4, os), ((cs, wi), ap)))) = h
+      (rs, (fi, ((b4, os), ((Sh.cells.app(qs, shown, cq, cs), within.app(qs, shown, 32n, base, o, K.le.trans(32n, Nat.add(4n, S.Watch.words()), base, {==}, b4), wq, wi)),
+        apart.app(qs, shown, First(base), S.Watch.words(), base, o, L.le.eq(Nat.add(S.Watch.words(), First(base)), base, first.back(base, b4)), wq, ap)))))
