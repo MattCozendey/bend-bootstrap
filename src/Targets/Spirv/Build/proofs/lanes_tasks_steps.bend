@@ -13,6 +13,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
 import ../../../../Compiler/Select/proofs/lanes_calls.bend as C
@@ -27,7 +28,7 @@ import ./lanes_tasks_entries.bend as E
 
 # S.Hop from the step s on, to use it more than once
 def Jump(+bs: P.Bls(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call) -> Data:
-  Gc.And(Fg.Goes(i, bs, s, u), Gc.And({Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}, {Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}))
+  Gc.And(Fg.Goes(i, bs, s, u), Gc.And(Th.Ends.in(u, d), {Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}))
 
 def jump.of(+bs: P.Bls(), +i: Nat, +u: Fl.State, +c: Ss.Call, +d: Ss.Call, h: S.Hop(bs, i, u, c, d)) -> Jump(bs, i, u, Ss.Call.step(bs, c), d):
   (g, (t, e)) = h
@@ -52,7 +53,7 @@ def goes.frames(+bs: P.Bls(), +i: Nat, +u: Fl.State, +s: Fl.Step, +fs: P.Fs(), +
 # the call at the end has the frames that were there
 def jump.frames(+bs: P.Bls(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call, +fs: P.Fs(), h: Jump(bs, i, u, s, d), +o: P.Over(Ss.Step.frames(s), fs)) -> P.Over(T.Call.frames(d), fs):
   (+g, (+t, _)) = h
-  %Equal.sym(P.Fs(), T.Call.frames(d), B.frames.of(u), B.tail.frames(u, d, t)) : P.Over(_, fs)
+  %Equal.sym(P.Fs(), T.Call.frames(d), B.frames.of(u), B.in.frames(u, d, t)) : P.Over(_, fs)
   goes.frames(bs, i, u, s, fs, g, o)
 
 # The way to the call beside, and in it
@@ -76,7 +77,7 @@ def fine.to(+bs: P.Bls(), o: T.Offer, h: Fine(bs, o)) -> T.Offer.fine(bs, o):
 def Jumps(+bs: P.Bls(), +u: Fl.State, +s: Fl.Step, +d: Ss.Call) -> Data:
   Hp.Ex(Nat, j => Jump(bs, j, u, s, d))
 
-def rest.jumps(+bs: P.Bls(), +i: Nat, +u: Fl.State, +t: Fl.State, +d: Ss.Call, +a: {Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}, +e: {Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, r: W.Rest(i, bs, t, u)) -> Jumps(bs, u, Fl.Step.next{t}, d):
+def rest.jumps(+bs: P.Bls(), +i: Nat, +u: Fl.State, +t: Fl.State, +d: Ss.Call, +a: Th.Ends.in(u, d), +e: {Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, r: W.Rest(i, bs, t, u)) -> Jumps(bs, u, Fl.Step.next{t}, d):
   (+j, g) = r
   (j, (g, (a, e)))
 
@@ -84,7 +85,7 @@ def rest.jumps(+bs: P.Bls(), +i: Nat, +u: Fl.State, +t: Fl.State, +d: Ss.Call, +
 def inside(+k: Nat, +bs: P.Bls(), +f: Fl.Frame, +x: Fl.Val, +r: Nc.Beside, +fs: P.Fs(), +i: Nat, +u: Fl.State, +d: Ss.Call, +at: {Nc.Frame.beside(k, bs, [0n], f, x) == Some{r} : W.MB()}, h: Jump(bs, i, u, Ss.Call.step(bs, Ss.Give.call(x, Con{f, fs})), d)) -> Jumps(bs, u, T.Beside.go(r, fs), d):
   (+g, (+t, +e)) = h
   %Equal.sym(Fl.Step, T.Beside.go(r, fs), Fl.Step.next{W.Start(r, fs)}, W.start.go(r, fs)) : Jumps(bs, u, _, d)
-  rest.jumps(bs, i, u, W.Start(r, fs), d, t, e, W.beside.rest(k, bs, [0n], f, x, r, fs, i, u, B.tail.leaves(u, d, t), at, (%C.give.step(bs, x, Con{f, fs}) : Fg.Goes(i, bs, _, u); g)))
+  rest.jumps(bs, i, u, W.Start(r, fs), d, t, e, W.beside.rest(k, bs, [0n], f, x, r, fs, i, u, B.in.leaves(u, d, t), at, (%C.give.step(bs, x, Con{f, fs}) : Fg.Goes(i, bs, _, u); g)))
 
 def go.frames(+r: Nc.Beside, +fs: P.Fs()) -> {Ss.Step.frames(T.Beside.go(r, fs)) == Nc.Beside.frames(r, fs) : P.Fs()}:
   %Equal.sym(Fl.Step, T.Beside.go(r, fs), Fl.Step.next{W.Start(r, fs)}, W.start.go(r, fs)) : {Ss.Step.frames(_) == Nc.Beside.frames(r, fs) : P.Fs()}

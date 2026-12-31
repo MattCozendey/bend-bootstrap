@@ -4,7 +4,7 @@
 # A function of the low language is not always one block of Flow: Array.new (Fun.fast of Select/impl.bend) makes a flat array in one step, where Flow
 # calls itself for each half. So from one call of the machine to the next one Flow runs through some blocks, and all that is known of them is what the law block
 # of Select/proofs/sim_spec.bend says: they take none of the frames that wait. This is enough for a task that is not in the frame of its own offer.
-# A frame that waits for a value has always the code of its block, so there Hop of lanes_tasks.bend holds.
+# A frame that waits for a value has always the code of its block, so there Hop of lanes_tasks.bend holds. The call at the end is said as Block.law of lanes_block.bend says it.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -13,6 +13,7 @@ import ../../../../Compiler/Native/proofs/calls.bend as Cc
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
 import ./lanes_state.bend as T
 import ./lanes_tasks.bend as S
@@ -22,7 +23,7 @@ import ./lanes_tasks_steps.bend as G
 
 # from the start of the call c to the state u, which makes the call d: as Ends.call of Select/proofs/sim_spec.bend
 def Far(+bs: T.Blocks(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call) -> Data:
-  Gc.And(Ss.Path(i, bs, s, u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, {Ss.Tail.call(u) == Some{d} : Maybe<&2, Ss.Call>}))
+  Gc.And(Ss.Path(i, bs, s, u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, Th.Ends.in(u, d)))
 
 # the work for an offer has come to its call beside, and the value of this call does not come back now
 def Own.on(+bs: T.Blocks(), own: Maybe<&2, T.Own>, +c: Ss.Call) -> Type:
@@ -66,7 +67,7 @@ def far.up(+bs: P.Bls(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call, +fs: P
 
 def far.frames(+bs: P.Bls(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call, +fs: P.Fs(), +h: Far(bs, i, u, s, d), +o: P.Over(Ss.Step.frames(s), fs)) -> P.Over(T.Call.frames(d), fs):
   (+p, (_, +t)) = h
-  %Equal.sym(P.Fs(), T.Call.frames(d), B.frames.of(u), B.tail.frames(u, d, t)) : P.Over(_, fs)
+  %Equal.sym(P.Fs(), T.Call.frames(d), B.frames.of(u), B.in.frames(u, d, t)) : P.Over(_, fs)
   G.path.frames(u, i, bs, s, fs, B.path.run(i, bs, s, u, p), B.path.down(s, i, bs, u, fs, p, far.zero(bs, i, u, s, d, fs, h, o)))
 
 def start.few(ok: Bool, +c: Fl.Code, +vs: Fl.Val, +fs: P.Fs()) -> Gc.Le(E.Len(Ss.Step.frames(Fl.Step.start(ok, c, vs, fs))), E.Len(fs)):
