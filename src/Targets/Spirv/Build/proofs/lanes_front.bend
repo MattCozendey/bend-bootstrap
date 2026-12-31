@@ -44,27 +44,6 @@ def T(b: Bool) -> Data:
 def Bs() -> Data:
   List<&2, Cd.Body>
 
-def Body.fn(b: Cd.Body) -> Nt.Fn:
-  match b:
-    case Cd.Body{f, _, _, _}:
-      f
-
-# The relation
-# ------------
-
-# c is the body b as the linker gets it: that of a def as it is or with Words.left, that of the runtime as Bulk.of gives it
-def Front(+b: Cd.Body, +c: Cd.Body) -> Data:
-  Either<&2, &2, K.P2(T(Ly.Fn.is_def(Body.fn(b))), Sigma<&2, &2, Bool, q => {c == Bg.Body.left(q, b) : Cd.Body}>), K.P2({Ly.Fn.is_def(Body.fn(b)) == False{} : Bool}, {c == Bg.Bulk.of(b) : Cd.Body})>
-
-def Fronts(bs: Bs(), cs: Bs()) -> Data:
-  match bs cs:
-    case Nil{} Nil{}:
-      Unit
-    case Con{+b, bs1} Con{+c, cs1}:
-      K.P2(Front(b, c), Fronts(bs1, cs1))
-    case _ _:
-      Empty
-
 # Bodies
 # ------
 
@@ -84,23 +63,23 @@ def not.rt(h: Nt.Home, +i: Nat, o: T(Lh.Of(Nt.Fn.rt{i}, h)), r: T(Bool.not(Nt.Ho
       K.ff(Empty, o)
 
 def body.def(f: Nt.Fn, +q: Bool, +top: Nat, +n: U32, +ws: List<&2, Cd.Word32>, +h: Nt.Home, o: T(Lh.Of(f, h)), r: T(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})))) ->
-  Front(Cd.Body{f, top, n, ws}, Bg.Bulk.of(Bg.Body.left(q, Cd.Body{f, top, n, ws}))):
+  Ly.Fronted(Cd.Body{f, top, n, ws}, Bg.Bulk.of(Bg.Body.left(q, Cd.Body{f, top, n, ws}))):
   match f:
     case Nt.Fn.def{+s, +k, +u}:
       Inl{({==}, (q, left.stays(q, s, k, u, top, n, ws)))}
     case Nt.Fn.rt{+i}:
-      Empty.absurd(Front(Cd.Body{Nt.Fn.rt{i}, top, n, ws}, Bg.Bulk.of(Bg.Body.left(q, Cd.Body{Nt.Fn.rt{i}, top, n, ws}))), not.rt(h, i, o, r))
+      Empty.absurd(Ly.Fronted(Cd.Body{Nt.Fn.rt{i}, top, n, ws}, Bg.Bulk.of(Bg.Body.left(q, Cd.Body{Nt.Fn.rt{i}, top, n, ws}))), not.rt(h, i, o, r))
 
-def body.rt(f: Nt.Fn, +top: Nat, +n: U32, +ws: List<&2, Cd.Word32>, o: T(Lh.Of(f, Nt.Home.rt{}))) -> Front(Cd.Body{f, top, n, ws}, Bg.Bulk.of(Cd.Body{f, top, n, ws})):
+def body.rt(f: Nt.Fn, +top: Nat, +n: U32, +ws: List<&2, Cd.Word32>, o: T(Lh.Of(f, Nt.Home.rt{}))) -> Ly.Fronted(Cd.Body{f, top, n, ws}, Bg.Bulk.of(Cd.Body{f, top, n, ws})):
   match f:
     case Nt.Fn.rt{+i}:
       Inr{({==}, {==})}
     case Nt.Fn.def{+s, +k, +u}:
-      K.ff(Front(Cd.Body{Nt.Fn.def{s, k, u}, top, n, ws}, Bg.Bulk.of(Cd.Body{Nt.Fn.def{s, k, u}, top, n, ws})), o)
+      K.ff(Ly.Fronted(Cd.Body{Nt.Fn.def{s, k, u}, top, n, ws}, Bg.Bulk.of(Cd.Body{Nt.Fn.def{s, k, u}, top, n, ws})), o)
 
 # the bodies bs of a home that is not the runtime, and then xs
-def home(bs: Bs(), +t: Bg.Loud(), +xs: Bs(), +ys: Bs(), +h: Nt.Home, +o: T(Lb.Bodies.are_of(bs, h)), +r: T(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), z: Fronts(xs, Bg.Bodies.bulk(ys))) ->
-  Fronts(List.append(&2, Cd.Body, bs, xs), Bg.Bodies.bulk(List.append(&2, Cd.Body, Bg.Bodies.left(bs, t), ys))):
+def home(bs: Bs(), +t: Bg.Loud(), +xs: Bs(), +ys: Bs(), +h: Nt.Home, +o: T(Lb.Bodies.are_of(bs, h)), +r: T(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), z: Ly.Fronts(xs, Bg.Bodies.bulk(ys))) ->
+  Ly.Fronts(List.append(&2, Cd.Body, bs, xs), Bg.Bodies.bulk(List.append(&2, Cd.Body, Bg.Bodies.left(bs, t), ys))):
   match bs:
     case Nil{}:
       z
@@ -108,7 +87,7 @@ def home(bs: Bs(), +t: Bg.Loud(), +xs: Bs(), +ys: Bs(), +h: Nt.Home, +o: T(Lb.Bo
       (body.def(f, Bg.Loud.is(Bt.BitTree.get32(Nt.Fn, t, U32.from_nat(Sl.Fn.num(f))), f), top, n, ws, h, K.and.l(Lh.Of(f, h), Lb.Bodies.are_of(rest, h), o), r),
         home(rest, t, xs, ys, h, K.and.r(Lh.Of(f, h), Lb.Bodies.are_of(rest, h), o), r, z))
 
-def runtime(bs: Bs(), +o: T(Lb.Bodies.are_of(bs, Nt.Home.rt{}))) -> Fronts(bs, Bg.Bodies.bulk(bs)):
+def runtime(bs: Bs(), +o: T(Lb.Bodies.are_of(bs, Nt.Home.rt{}))) -> Ly.Fronts(bs, Bg.Bodies.bulk(bs)):
   match bs:
     case Nil{}:
       Unit{}
@@ -124,7 +103,7 @@ def flags.of(bs: Bs(), +t: Bt.BitTree<Fk.Entry>, +u: Bg.Loud(), +h: Nt.Home, +o:
       K.and.i(Lh.Of(f, h), Lb.Bodies.are_of(Bg.Bodies.flags(rest, t, u), h), K.and.l(Lh.Of(f, h), Lb.Bodies.are_of(rest, h), o), flags.of(rest, t, u, h, K.and.r(Lh.Of(f, h), Lb.Bodies.are_of(rest, h), o)))
 
 # LEMMA: the objects of the parts ps, and then rs of the runtime
-def parts(ps: List<&2, Fs.Part>, +rs: Bs(), +n: T(Fs.Parts.are_named(ps)), +o: T(Lb.Bodies.are_of(rs, Nt.Home.rt{}))) -> Fronts(Lh.Parts.flags(ps, rs), Bg.Bodies.bulk(Lw.Parts.objs(ps, rs))):
+def parts(ps: List<&2, Fs.Part>, +rs: Bs(), +n: T(Fs.Parts.are_named(ps)), +o: T(Lb.Bodies.are_of(rs, Nt.Home.rt{}))) -> Ly.Fronts(Lh.Parts.flags(ps, rs), Bg.Bodies.bulk(Lw.Parts.objs(ps, rs))):
   match ps:
     case Nil{}:
       runtime(rs, o)
@@ -173,7 +152,7 @@ def Nums(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt
 # LAW: the linker gets the bodies of a program of the book, each with the words that the marks of this program give, and some with one instruction in front
 def Linked(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +pl: Pl.Places, +ls: Lab.Labels, +x: Nt.Fn) -> Data:
   Sigma<&2, &2, List<&2, Nt.Home>, hs => K.P2(Bp.Homes.are_ok(~Tune.limits(), n, ds, hs),
-    Fronts(Ly.Bodies.at(Nums(rt, n, ds, hs, pl, ls, x), Lb.Homes.plain(Plain(rt, n, ds, hs))), Bg.Bodies.bulk(Bg.Book.bodies(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)))))>
+    Ly.Fronts(Ly.Bodies.at(Nums(rt, n, ds, hs, pl, ls, x), Lb.Homes.plain(Plain(rt, n, ds, hs))), Bg.Bodies.bulk(Bg.Book.bodies(rt, Bd.Defs.of(ds), Bd.Known.of(~Tune.limits(), n, ds)))))>
 
 def linked.of(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +pl: Pl.Places, +ls: Lab.Labels, +x: Nt.Fn, +r: T(Lh.Funs.are_of(rt, Nt.Home.rt{})), w: Lw.Walked(rt, n, ds)) -> Linked(rt, n, ds, pl, ls, x):
   (+hs, (+ok, +e)) = w
@@ -183,8 +162,8 @@ def linked.of(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +pl: Pl.Pla
   +m = {W.parts.named(~Tune.limits(), hs, n, ds, K.and.l(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(~Tune.limits(), n, ds, hs), Bd.Defs.of(ds)), ok)) : T(Fs.Parts.are_named(ps))}
   +o = {start.of(rt, n, ds, r) : T(Lb.Bodies.are_of(rs, Nt.Home.rt{}))}
   (hs, (ok,
-    (%Equal.sym(Bs(), Bg.Book.bodies(rt, Bd.Defs.of(ds), kn), Lw.Parts.objs(ps, rs), e) : Fronts(Ly.Bodies.at(Nums(rt, n, ds, hs, pl, ls, x), Lb.Homes.plain(Plain(rt, n, ds, hs))), Bg.Bodies.bulk(_));
-      %Lh.program(ps, rs, pl, ls, x, m, o) : Fronts(_, Bg.Bodies.bulk(Lw.Parts.objs(ps, rs)));
+    (%Equal.sym(Bs(), Bg.Book.bodies(rt, Bd.Defs.of(ds), kn), Lw.Parts.objs(ps, rs), e) : Ly.Fronts(Ly.Bodies.at(Nums(rt, n, ds, hs, pl, ls, x), Lb.Homes.plain(Plain(rt, n, ds, hs))), Bg.Bodies.bulk(_));
+      %Lh.program(ps, rs, pl, ls, x, m, o) : Ly.Fronts(_, Bg.Bodies.bulk(Lw.Parts.objs(ps, rs)));
       parts(ps, rs, m, o))))
 
 def linked(+rt: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, +pl: Pl.Places, +ls: Lab.Labels, +x: Nt.Fn, +r: T(Lh.Funs.are_of(rt, Nt.Home.rt{}))) -> Linked(rt, n, ds, pl, ls, x):

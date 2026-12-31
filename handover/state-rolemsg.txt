@@ -78,5 +78,7 @@ THE WORDS OF THE LANE COMPILER (point 4 of simspirv; 2026-12-31), files in src/T
     one of the runtime as Bulk.of gives it. The places, the labels and the first mark are free. Its one premise about rt is runtime.of for the runtime of the lanes).
     With `source` of the same file (7,550 now): the plain bodies are Ly.Source.here of the source of the program (the runtime, the start, each home with its new functions).
   Base: wip/lanesbase 284f0c0a7 and wip/simspirv 72e000c6 are merged. lanes_front and lanes_source are in src/main.bend. MY POINT 4 IS DONE.
-  FOR OTHERS: bodies.left.code of layout.bend has one table for the whole list, but each home has its own: Fronts fits (told simspirv and lanesslice). lanesslice takes Bodies.bulk.
+  FROM FRONTS TO BODIESIN, DONE: layout.bend (1,047) has Fronted, Fronts, There and fronts.code in place of Lefts and bodies.left.code: a Bool for each body of a def, Bulk.of for each of the runtime. So a table for
+    each home and Bodies.bulk are both in it. lanes_inside.bend (7,444), `inside`: from Rest of lanes_linked.bend, all functions of Ly.Source.here of a program of the book are in the memory (BodiesIn).
+  Base now: wip/lanesbase 2134c3811 and wip/lanesslice cd28b9925 (its Codes has the bulk case). One conflict in session.bend (with.out.body.in): the version with nb.
   shake.ts had lost the line that skips a comment in the first column: a match with such a comment in it lost its last cases in the small book. It is back; other branches need it too.
