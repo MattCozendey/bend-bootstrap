@@ -6,8 +6,9 @@ DECIDE.LAW(leaves): `leaves` of Build/proofs/lanes_left_law.bend gives the law f
 The runs, all proven: Machine/proofs/left_rests, left_goes, left_turns; Build/proofs/lanes_decide_left, lanes_left_quiet, lanes_left_waits, lanes_left_pass, lanes_left_again.
 Reads.law, what is there: `sets` of lanes_lane_sets.bend (all 22 variables from the parts of Decides). What is left:
   the words of the slice from S.View.of (Ln.there, Ln.holds), of the records from Task.leaves (Waits.at, Left.at, Records.at) or from Lane.gone, of the boards from Boarded and Board.now (no open entry: Entries.open is Nil);
-  that Way.leaves means l is not 0, that 17 is 4 (so the lane did not forget its entries), and that the boards give it nothing (Goes of takes_text.bend is false).
-ASKED of lanescells, not in yet: N.Lane.gone must say that the words 6 and 7 of the record are 0 or 1, and that the records of its other entries are notes. Without it Reads.law cannot be shown for such a lane.
+  Entries.noted for a task that is there (Own.at, Offers.at, Records.at), so that both cases read the records in one way.
+WAY: lanes_left_way.bend has the last of these: says, other (l is not 0), does (17 is 4), quiet (the boards give nothing).
+IN on wip/lanescells d5195d22e (Entries.noted, Flag.right), not in a named base yet: N.Lane.gone must say that the words 6 and 7 of the record are 0 or 1, and that the records of its other entries are notes. Without it Reads.law cannot be shown for such a lane.
 
 SHARED LEMMAS, for all ways and turns: top_again.bend `again` (Top once more changes nothing: Stays(Top) of Watches), lanes_lane_sets.bend `sets`, again.bend, lens.bend, lanes_lane_vars.bend.
 
