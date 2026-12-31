@@ -1,7 +1,7 @@
 # The message gives up each body once
 # ===================================
 #
-# LAW proven: Once.law of top_start.bend. Each number in `gone` is a use of a body, and a body has one use (Nodes of link/pair_heap.bend).
+# LAW proven: Once.law. Each number in `gone` is a use of a body, and a body has one use (Nodes of link/pair_heap.bend).
 
 import Base
 import ../../../Shared/tree.bend as Tr
@@ -14,7 +14,6 @@ import ../link.bend as L
 import ../nest.bend as N
 import ./top_facts.bend as Fa
 import ./top_heap.bend as He
-import ./top_start.bend as Ta0
 import ./link/inv.bend as I
 import ./link/every.bend as Ev
 import ./link/rest.bend as Re
@@ -188,6 +187,10 @@ def good(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro.T
   match e h k:
     case Pp.Env{_, _, _, _} N.Heap{_, _} Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{Tuple{Tuple{_, Tuple{Tuple{+fl, _}, _}}, _}, _}}}}}: message(l, False{}, d, g, z, fl)
 
+# the message gives up each body once
+def Once.law() -> Type:
+  @+e: Pp.Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Pp.Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> Pp.Good(e, t, l, h, a, b) -> He.Once(Fa.Out.gone(L.Link.out_of(l, False{})))
+
 # LAW
-def proven() -> Ta0.Once.law():
+def proven() -> Once.law():
   +e => +t => +l => +h => +a => +b => k => good(e, t, l, h, a, b, k)

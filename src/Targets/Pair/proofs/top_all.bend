@@ -21,6 +21,8 @@ import ./top_exact.bend as Ex
 import ./top_mem.bend as M
 import ./top_heap.bend as He
 import ./top_facts.bend as Fa
+import ./top_state.bend as Cx
+import ./top_pair.bend as Pr
 import ./top_flags.bend as F
 import ./top_tells.bend as Te
 import ./top_moves.bend as Mo
@@ -76,21 +78,21 @@ def less.fit(r: Ho.Run, +e: Nat) -> Sa.Fit(Si.Run.fate(r), less(r, e), Si.Needs(
 # What comes after the message
 # ----------------------------
 
-def ask.at(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +fate: List<&2, Bool>, +rs: Si.Bytes(), +seen: Si.Bytes(), +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +j: U32, +bs: T.Bytes(), +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +sp: Ro.Spot,
-  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), next: Fa.Told.next(F(c), Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{es, ns, Ro.Last.ask{sp}}}, rs),
+def ask.at(+n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +fate: List<&2, Bool>, +rs: Si.Bytes(), +seen: Si.Bytes(), +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Cx.Ctx, +j: U32, +bs: T.Bytes(), +es: List<&2, Ro.Entry>, +ns: List<&2, Ro.Note>, +sp: Ro.Spot,
+  below: Si.Below(~Cx.Ctx, ~Pr.F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), next: Fa.Told.next(Pr.F(c), Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{es, ns, Ro.Last.ask{sp}}}, rs),
   g: Si.Rng(x, j, t, m, bs)) ->
   Go.Goal(gg, 1n+uu, n, f, Ho.Run{fate, rs, seen}, t, m, +v => Si.Asked(f, v, gg, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, bs, fate, rs, seen), a, b, To.Top.ask(N.Heap.get(~H.Range, x, j), l, x)):
   match g:
     case Tuple{+g, Tuple{+eg, +has}}:
       %Equal.sym(Maybe<&2, H.Range>, N.Heap.get(~H.Range, x, j), Some{g}, eg) : Go.Goal(gg, 1n+uu, n, f, Ho.Run{fate, rs, seen}, t, m, +v => Si.Asked(f, v, gg, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, bs, fate, rs, seen), a, b, To.Top.ask(_, l, x))
-      Si.ask.if(~Ctx, ~F, rs, n, gg, uu, f, fate, seen, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, es, ns, sp, g, bs, below, rel, next, has)
+      Si.ask.if(~Cx.Ctx, ~Pr.F, rs, n, gg, uu, f, fate, seen, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, es, ns, sp, g, bs, below, rel, next, has)
 
-def last.ask(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx, +i: Nat, +size: Nat, +es: List<&2, Ro.Entry>,
-  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b),
+def last.ask(+n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Cx.Ctx, +i: Nat, +size: Nat, +es: List<&2, Ro.Entry>,
+  below: Si.Below(~Cx.Ctx, ~Pr.F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b),
   h: Fa.Told.goes_on(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{es, Nil{}, Ro.Last.ask{Ro.Spot{i, size}}}}) &
-    Fa.Told.next(F(c), Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{es, Nil{}, Ro.Last.ask{Ro.Spot{i, size}}}}, Si.Run.rs(r))) ->
+    Fa.Told.next(Pr.F(c), Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), Some{Ro.Tell{es, Nil{}, Ro.Last.ask{Ro.Spot{i, size}}}}, Si.Run.rs(r))) ->
   Go.Goal(gg, 1n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(l)), Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Ro.Tell{es, Nil{}, Ro.Last.ask{Ro.Spot{i, size}}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.ask{Ro.Spot{i, size}}, l, x)):
   match r:
     case Ho.Run{+fate, +rs, +seen}:
@@ -99,42 +101,42 @@ def last.ask(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +n: Nat, +gg: N
       +y: Ne.Y = Ne.Y{ya, yb, l, z, la, ra, lb, rb}
       +j: U32 = U32.from_nat(i)
       d => Sa.asked.if(rs, f, Go.run(n, f, Ho.Run{fate, rs, seen}, t, m, a, b, To.Top.last(Ro.Last.ask{Ro.Spot{i, size}}, l, x)), gg, y, i, size, bs, fate, rest(l), seen, e,
-        ask.at(~Ctx, ~F, n, gg, uu, f, fate, rs, seen, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, j, bs, es, Nil{}, Ro.Spot{i, size}, below, rel, next,
+        ask.at(n, gg, uu, f, fate, rs, seen, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, j, bs, es, Nil{}, Ro.Spot{i, size}, below, rel, next,
           Si.ranged(x, z, j, t, m, bs, Go.rel.same(ya, yb, l, z, la, ra, lb, rb, t, m, x, a, b, rel), Si.body.read(N.Heap.get(~T.Bytes(), z, j), size, bs, e)))(d))
 
-def last.goes(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ctx, ~F), +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
-  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Ctx,
-  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), +calm: {On.asked(l) == Nil{} : L.Us()},
-  h: Fa.Act.goes_on(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Link.act(l, L.Who.one{})) & Pi.Row(F(c)(Si.Run.rs(r)), Ne.Y{ya, yb, l, z, la, ra, lb, rb})) ->
+def last.goes(+n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act,
+  +ya: I.X, +yb: I.X, +l: L.Link, +z: N.Heap<T.Bytes()>, +la: List<&2, Ro.Spot>, +ra: T.Bytes(), +lb: List<&2, Ro.Spot>, +rb: T.Bytes(), +c: Cx.Ctx,
+  below: Si.Below(~Cx.Ctx, ~Pr.F, n), +rel: Re.Rel(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, t, m, x, a, b), +calm: {On.asked(l) == Nil{} : L.Us()},
+  h: Fa.Act.goes_on(Ne.both(Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}), L.Link.act(l, L.Who.one{})) & Pi.Row(Pr.F(c)(Si.Run.rs(r)), Ne.Y{ya, yb, l, z, la, ra, lb, rb})) ->
   Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Hears(f, v, gg, Si.Needs(r, rest(l)), Ne.Y{ya, yb, l, z, la, ra, lb, rb}, Nil{}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.picks(L.Side.runs(L.Link.side(l, L.Who.one{})), L.Side.runs(L.Link.side(l, L.Who.two{})), l, x)):
   (on, next) = h
   +one: Bool = L.Side.runs(L.Link.side(l, L.Who.one{}))
   +two: Bool = L.Side.runs(L.Link.side(l, L.Who.two{}))
   +i: Nat = less(r, rest(l))
   d => Sa.turn.hears(f, Go.run(n, f, r, t, m, a, b, To.Top.picks(one, two, l, x)), gg, i, Si.Needs(r, rest(l)), r, Ne.Y{ya, yb, l, z, la, ra, lb, rb}, less.fit(r, rest(l)),
-    Pi.picks(~Ctx, ~F, ~facts, one, two, n, gg, uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, i, less.left(r, rest(l)), below, rel, {==}, {==}, calm, on, next)(d))
+    Pi.picks(one, two, n, gg, uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, i, less.left(r, rest(l)), below, rel, {==}, {==}, calm, on, next)(d))
 
-def none.on(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, +c: Ctx, +y: Ne.Y, +w: Ro.Tell, +rs: Si.Bytes(), -G: Type, no: Fa.Told.goes_on(Ne.both(y, Nil{}), Some{w}) -> Empty, h: Fa.Told.goes_on(Ne.both(y, Nil{}), Some{w}) & Fa.Told.next(F(c), Ne.both(y, Nil{}), Some{w}, rs)) -> G:
+def none.on(+c: Cx.Ctx, +y: Ne.Y, +w: Ro.Tell, +rs: Si.Bytes(), -G: Type, no: Fa.Told.goes_on(Ne.both(y, Nil{}), Some{w}) -> Empty, h: Fa.Told.goes_on(Ne.both(y, Nil{}), Some{w}) & Fa.Told.next(Pr.F(c), Ne.both(y, Nil{}), Some{w}, rs)) -> G:
   (on, _) = h
   Empty.absurd(G, no(on))
 
 # LEMMA
-def lasts(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ctx, ~F), w: Ro.Tell, y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, +c: Ctx,
-  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(y, t, m, x, a, b), +calm: Sa.Calm(Hd.Tell.last(w), Ne.link(y)),
-  h: Fa.Told.goes_on(Ne.both(y, Nil{}), Some{w}) & Fa.Told.next(F(c), Ne.both(y, Nil{}), Some{w}, Si.Run.rs(r))) ->
+def lasts(w: Ro.Tell, y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, +c: Cx.Ctx,
+  below: Si.Below(~Cx.Ctx, ~Pr.F, n), +rel: Re.Rel(y, t, m, x, a, b), +calm: Sa.Calm(Hd.Tell.last(w), Ne.link(y)),
+  h: Fa.Told.goes_on(Ne.both(y, Nil{}), Some{w}) & Fa.Told.next(Pr.F(c), Ne.both(y, Nil{}), Some{w}, Si.Run.rs(r))) ->
   Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, w, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Hd.Tell.last(w), Ne.link(y), x)):
   match w y:
     case Ro.Tell{+es, Nil{}, Ro.Last.ask{Ro.Spot{+i, +size}}} Ne.Y{+ya, +yb, +l, +z, +la, +ra, +lb, +rb}:
-      last.ask(~Ctx, ~F, n, gg, 4n+uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, i, size, es, below, rel, h)
-    case Ro.Tell{+es, Nil{}, Ro.Last.go{}} Ne.Y{+ya, +yb, +l, +z, +la, +ra, +lb, +rb}: last.goes(~Ctx, ~F, ~facts, n, gg, uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, below, rel, calm, h)
+      last.ask(n, gg, 4n+uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, i, size, es, below, rel, h)
+    case Ro.Tell{+es, Nil{}, Ro.Last.go{}} Ne.Y{+ya, +yb, +l, +z, +la, +ra, +lb, +rb}: last.goes(n, gg, uu, f, r, t, m, x, a, b, ya, yb, l, z, la, ra, lb, rb, c, below, rel, calm, h)
     case Ro.Tell{+es, Nil{}, Ro.Last.wait{+cs}} +y:
-      none.on(~Ctx, ~F, c, y, Ro.Tell{es, Nil{}, Ro.Last.wait{cs}}, Si.Run.rs(r), Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, Ro.Tell{es, Nil{}, Ro.Last.wait{cs}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.wait{cs}, Ne.link(y), x)), no => no, h)
+      none.on(c, y, Ro.Tell{es, Nil{}, Ro.Last.wait{cs}}, Si.Run.rs(r), Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, Ro.Tell{es, Nil{}, Ro.Last.wait{cs}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.wait{cs}, Ne.link(y), x)), no => no, h)
     case Ro.Tell{+es, Con{+n0, +ns}, Ro.Last.wait{+cs}} +y:
-      none.on(~Ctx, ~F, c, y, Ro.Tell{es, Con{n0, ns}, Ro.Last.wait{cs}}, Si.Run.rs(r), Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, Ro.Tell{es, Con{n0, ns}, Ro.Last.wait{cs}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.wait{cs}, Ne.link(y), x)), no => no, h)
+      none.on(c, y, Ro.Tell{es, Con{n0, ns}, Ro.Last.wait{cs}}, Si.Run.rs(r), Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, Ro.Tell{es, Con{n0, ns}, Ro.Last.wait{cs}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.wait{cs}, Ne.link(y), x)), no => no, h)
     case Ro.Tell{+es, Con{+n0, +ns}, Ro.Last.go{}} +y:
-      none.on(~Ctx, ~F, c, y, Ro.Tell{es, Con{n0, ns}, Ro.Last.go{}}, Si.Run.rs(r), Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, Ro.Tell{es, Con{n0, ns}, Ro.Last.go{}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.go{}, Ne.link(y), x)), no => no, h)
+      none.on(c, y, Ro.Tell{es, Con{n0, ns}, Ro.Last.go{}}, Si.Run.rs(r), Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, Ro.Tell{es, Con{n0, ns}, Ro.Last.go{}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.go{}, Ne.link(y), x)), no => no, h)
     case Ro.Tell{+es, Con{+n0, +ns}, Ro.Last.ask{+sp}} +y:
-      none.on(~Ctx, ~F, c, y, Ro.Tell{es, Con{n0, ns}, Ro.Last.ask{sp}}, Si.Run.rs(r), Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, Ro.Tell{es, Con{n0, ns}, Ro.Last.ask{sp}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.ask{sp}, Ne.link(y), x)), no => no, h)
+      none.on(c, y, Ro.Tell{es, Con{n0, ns}, Ro.Last.ask{sp}}, Si.Run.rs(r), Go.Goal(gg, 5n+uu, n, f, r, t, m, +v => Sa.Next(f, v, gg, Si.Needs(r, rest(Ne.link(y))), y, Ro.Tell{es, Con{n0, ns}, Ro.Last.ask{sp}}, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.last(Ro.Last.ask{sp}, Ne.link(y), x)), no => no, h)
 
 # One step of the pair
 # --------------------
@@ -179,8 +181,8 @@ def says.zero(+gg: Nat, +f: Ho.Fix, +m: Nat, +y: Ne.Y, r: Ho.Run) -> Go.Zero(gg,
       Si.zero.if(Nat.is_le(gg, Go.Most()), v => Si.Says(f, v, gg, 1n, m, y, Si.Run.rs(r), Si.qs(r)), Lo.Fin{Oc.Outcome.not_done{}, Lo.reqs(r)}, e => Si.Alt.cut{Tuple{{==}, Si.room.one(gg, e)}})
 
 # the message, and what comes after it
-def speaks(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ctx, ~F), +y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, +c: Ctx,
-  below: Si.Below(~Ctx, ~F, n), +rel: Re.Rel(Ne.started(y), t, m, x, a, b), once: He.Once(Fa.Out.gone(Ne.out(y))), +flat: Si.Flat(y), +e: {Ne.full(y) == False{} : Bool}, goes: Fa.Said.goes_on(F(c), Si.Run.rs(r), Ne.said(y, Nil{}))) ->
+def speaks(+y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, +c: Cx.Ctx,
+  below: Si.Below(~Cx.Ctx, ~Pr.F, n), +rel: Re.Rel(Ne.started(y), t, m, x, a, b), once: He.Once(Fa.Out.gone(Ne.out(y))), +flat: Si.Flat(y), +e: {Ne.full(y) == False{} : Bool}, goes: Fa.Said.goes_on(Pr.F(c), Si.Run.rs(r), Ne.said(y, Nil{}))) ->
   Go.Goal(gg, 6n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 1n, Si.Needs(r, Si.rests(y)), y, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.out(Ne.link(Ne.started(y)), x)):
   +k: Nat = Si.Needs(r, Si.rests(y))
   Ou.outs(Ne.out(y), Ne.started(y), n, gg, 5n+uu, f, r, t, m, x, a, b, +v => Si.Says(f, v, gg, 1n, k, y, Si.Run.rs(r), Si.qs(r)), says.zero(gg, f, k, y, r), rel, out.flags(y), (%out.gone(Ne.out(y)) : He.Once(_); once),
@@ -188,8 +190,4 @@ def speaks(~Ctx: Data, ~F: Ctx -> Si.Bytes() -> X.P() -> Type, ~facts: Ma.FF(~Ct
       (+v: Lo.Fin = Go.run(j, f, r, t2, m2, a, b, To.Top.last(Hd.Tell.last(Ne.Out.w(Ne.out(y))), Ne.link(Ne.spoke(y)), x2));
        Sa.next.says(f, v, gg, k, y, Si.Run.rs(r), Si.qs(r), flat, e,
         (%spoke.rest(y) : Sa.Next(f, v, gg, Si.Needs(r, _), Ne.spoke(y), Ne.Out.w(Ne.out(y)), Si.Run.rs(r), Si.qs(r));
-         lasts(~Ctx, ~F, ~facts, Ne.Out.w(Ne.out(y)), Ne.spoke(y), j, gg, uu, f, r, t2, m2, x2, a, b, c, +g => lg => below(g)(K.lt.le.lt(g, j, n, lg, lj)), rel2, Sa.left.calm(Ne.out(y), Ne.started(y), Sa.out.calm(Ne.link(Ne.started(y)))), goes.of(F(c), y, Si.Run.rs(r), e, goes))(d)))))
-
-def use.speaks(+y: Ne.Y, +n: Nat, +gg: Nat, +uu: Nat, +f: Ho.Fix, +r: Ho.Run, +t: C.Table, +m: M.Mem(), +x: N.Heap<H.Range>, +a: Ho.Act, +b: Ho.Act, below: Si.Below(~Unit, ~Si.use.F, n), +rel: Re.Rel(Ne.started(y), t, m, x, a, b), once: He.Once(Fa.Out.gone(Ne.out(y))), +flat: Si.Flat(y), +e: {Ne.full(y) == False{} : Bool}, goes: Fa.Said.goes_on(Si.use.F(Unit{}), Si.Run.rs(r), Ne.said(y, Nil{}))) ->
-  Go.Goal(gg, 6n+uu, n, f, r, t, m, +v => Si.Says(f, v, gg, 1n, Si.Needs(r, Si.rests(y)), y, Si.Run.rs(r), Si.qs(r)), a, b, To.Top.out(Ne.link(Ne.started(y)), x)):
-  speaks(~Unit, ~Si.use.F, ~Ma.use.facts, y, n, gg, uu, f, r, t, m, x, a, b, Unit{}, below, rel, once, flat, e, goes)
+         lasts(Ne.Out.w(Ne.out(y)), Ne.spoke(y), j, gg, uu, f, r, t2, m2, x2, a, b, c, +g => lg => below(g)(K.lt.le.lt(g, j, n, lg, lj)), rel2, Sa.left.calm(Ne.out(y), Ne.started(y), Sa.out.calm(Ne.link(Ne.started(y)))), goes.of(Pr.F(c), y, Si.Run.rs(r), e, goes))(d)))))

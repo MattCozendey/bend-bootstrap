@@ -1,7 +1,7 @@
 # The bodies of a row that starts are in the heap
 # ===============================================
 #
-# LAW there: There.law of top_start.bend. The blocks of a row are those of the link (link/there_line.bend), and the word of the user is in the state (pair_parts.bend, Good).
+# LAW there: There.law. The blocks of a row are those of the link (link/there_line.bend), and the word of the user is in the state (pair_parts.bend, Good).
 
 import Base
 import ../../../Shared/tree.bend as Tr
@@ -13,7 +13,6 @@ import ../nest.bend as N
 import ./top_facts.bend as Fa
 import ./top_test.bend as Te
 import ./top_two.bend as To
-import ./top_start.bend as Ta0
 import ./link/inv.bend as I
 import ./link/whole.bend as W
 import ./link/every.bend as Ev
@@ -203,6 +202,10 @@ def good(e: Pp.Env, +t: Ro.Talk, +l: L.Link, h: Heap(), +a: Ro.Talk, +b: Ro.Talk
   match e h k:
     case Pp.Env{+r, +main, +ns, +u} N.Heap{+names, +b0} Tuple{+d, Tuple{+g, Tuple{+z, Tuple{+o, Tuple{Tuple{Tuple{_, Tuple{Tuple{+fl, Tuple{_, Tuple{Tuple{_, hs}, _}}}, _}}, _}, Tuple{_, hu}}}}}}: launch(w, hw, l, names, b0, d, g, z, fl, hs, hu)
 
+# the bodies of a row that starts are in the heap, with their sizes
+def There.law() -> Type:
+  @+e: Pp.Env -> @+t: Ro.Talk -> @+l: L.Link -> @+h: Pp.Heap() -> @+a: Ro.Talk -> @+b: Ro.Talk -> @+w: L.Who -> Rk.is.role(w) -> Pp.Good(e, t, l, h, a, b) -> Fa.Launch.is_there(L.Link.launch(l, w), h)
+
 # LAW
-def proven() -> Ta0.There.law():
+def proven() -> There.law():
   +e => +t => +l => +h => +a => +b => +w => hw => k => To.launch.sound(L.Link.launch(l, w), h, good(e, t, l, h, a, b, w, hw, k))

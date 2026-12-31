@@ -412,6 +412,8 @@ import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
 import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 import ./Targets/shared/roles/proofs/main_here.bend as RolesMainHere
+import ./Targets/Pair/proofs/link/pair_join.bend as PairJoinProof
+import ./Targets/Pair/proofs/top_proof.bend as PairExactProof
 import ./Targets/Pair/proofs/right_join.bend as PairRightJoin
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:

@@ -1217,10 +1217,10 @@ def Sizes.of(step: Nat, +ds: List<&2, Bk.Def>) -> Sl.Sizes:
   match step:
     case 0n:
       +n = U32.from_nat(List.length(&2, Bk.Def, ds))
-      Sizes.room(Sizes.first(U32.is_lt(1024, n), U32.is_lt(4096, n), U32.is_lt(32768, n), U32.is_lt(98304, n)), Defs.letters(ds, 0))
+      Sizes.room(Sizes.first(U32.is_lt(1024, n), U32.is_lt(4096, n), U32.is_lt(32768, n), U32.is_lt(65536, n)), Defs.letters(ds, 0))
     case 1n:
       +n = U32.from_nat(List.length(&2, Bk.Def, ds))
-      Sizes.room(Sizes.next(U32.is_lt(1024, n), U32.is_lt(98304, n)), U32.shln(Defs.letters(ds, 0), 1n))
+      Sizes.room(Sizes.next(U32.is_lt(1024, n), U32.is_lt(65536, n)), U32.shln(Defs.letters(ds, 0), 1n))
     case 1n+(1n+_):
       Sl.Sizes{24, 24, 24, 24}
 
