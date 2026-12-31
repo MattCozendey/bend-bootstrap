@@ -1,9 +1,9 @@
-# Done.law and a turn that is stuck at its start
-# ==============================================
+# A turn that is stuck at its start
+# =================================
 #
-# COUNTEREXAMPLE to Done.law of lanes_boots.bend as its text stands. A turn may end with the request Do{req, k} for a value k that is no function: V.Right and Call.is_good allow it, as only the type of the program forbids it. The
-# smallest one is Do{[], 0}. Then Flow asks (asks), and with any answer the next turn is stuck at its first step (stuck). The run of Rt.turn gives none there (law opens of Compiler/Select/proofs/run_open.bend, its first case), the
-# code of the turn says 6 to the host, and no function of a call was entered. But the program has the input then, and for the status 6 with it Road.at has nothing (text): so there is no road.
+# A turn may end with the request Do{req, k} for a value k that is no function: V.Right and Call.is_good allow it, as only the type of the program forbids it. The smallest one is Do{[], 0}. Then Flow asks (asks), and with any
+# answer the next turn is stuck at its first step (stuck). The run of Rt.turn gives none there (law opens of Compiler/Select/proofs/run_open.bend, its first case), and the code of the turn says 6 to the host after the input. FACT
+# road: this is an end of the road, for each program. Done.law was false for it before Road.at had the case Stuck.
 
 import Base
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -34,5 +34,6 @@ def good() -> {Ss.Call.is_good(Ss.Call.done{Value()}) == True{} : Bool}:
 def stuck(+bs: List<&2, Fl.Block>, +i: List<&2, Word(8n)>, +xs: Md.Bytes(), +s: Fl.Step) -> {Fl.State.run(1n, bs, B.Start.next(Fs.Step.turn(Fl.Step.done{Value()}), Con{i, xs}, s)) == Fl.Step.stuck{} : Fl.Step}:
   {==}
 
-def text(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: B.Road.at(P, d, g, s, xs, z, u, 6n, B.Says.has{})) -> Empty:
-  h
+def road(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +i: List<&2, Word(8n)>, +xs: Md.Bytes(), +ys: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) ->
+  B.Road.at(P, d, g, B.Start.next(Fs.Step.turn(Fl.Step.done{Value()}), Con{i, xs}, s), ys, z, u, 6n, B.Says.has{}):
+  (1n, stuck(N.Prog.blocks(g), i, xs, s))

@@ -82,10 +82,10 @@ DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (
   src/Targets/Spirv/Build/proofs/lane_open.bend (1770, made by handover/inside/lane_open.py from Select/proofs/run_open.bend) and lane_first.bend (2786): FACT first: from what last_alloc's allocs gives, Rt.run comes to the first call of
    the turn in the heap of the lane, or is stuck there as Flow is; the places where the lane never writes stay, but for the bottom frame. For this own_turn_* (1750) and last_runs (4428) carry Bf.Since of begin_found (1079).
   So all of the turn's end and of the next start is proven in Native, with either text of Done.law. What is left is the machine.
- STOPPED: DONE.LAW IS FALSE AS ITS TEXT STANDS (lanes_boots.bend of 763a6352b). Counterexample in src/Targets/Spirv/Build/proofs/lanes_done_stuck.bend (1753, 0 refused): the last value Do{[], 0}. Flow asks, and with any answer the
-  next turn is stuck at its first step, as 0 is no function. The machine then says 6 with the input read, and Road.at has Empty for 6 with Says.has. Typed programs never do this, but no premise says so. The machine side was read from the
-  code (law opens of run_open.bend, first case; Turn.out of Link/impl.bend), not run. Reported to lanesorder, who owns the text, and to the supervisor. A text that would do: 6 with Says.has gives S.Comes(blocks, s, stuck), and
-  the same in Host.fits.
+ THE TEXT OF DONE.LAW was false for a last value Do{[], k} where k is no function (the next turn is stuck). lanesorder repaired it (7aa519579: Road.at and Host.fits have the case Stuck for 6 after the input).
+  src/Targets/Spirv/Build/proofs/lanes_done_stuck.bend (1758): the smallest such value, and that the road ends there now. That the machine says 6 there was read from the code, not run.
+ THE TREE to judge on: lanesorder 7aa519579, then merge lanescells 8ea9217cb, lanesflow db756295a and turnsend 6b4165ccb. Conflicts only in handover/inside/own.py and own_leg.py (take those of lanesflow) and src/main.bend (any side). Then
+  my files from this branch by path. There: lanes_road 1763, lanes_done_steps 925, lane_last 4358, lane_first 2786, 0 refused. That tree is not pushed: a merge into this branch conflicts in 30 files that have nothing to do with it.
  OPEN, in this order
   1 (done) Rt.alloc, Rt.run and Rt.input. The first call after them is Rt.start or an application: Block.law.
   2 (done) own/last_runs 4450: LEMMA ends (Rt.done in the functions of a lane, with its registers) and LEMMA starts (Rt.run after last_alloc's allocs, up to the code of Rt.turn). From lane_ends 1324 (R.run on the functions
