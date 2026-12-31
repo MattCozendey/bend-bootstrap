@@ -175,12 +175,12 @@ def lent.value(+n: U32, +us: Vs(), +ds: Mm.Buffers, x: Hp.Ex(U32, a => Ef.Has(us
       +j = {U32.or(a, b) : U32}
       (U32.is_ne(j, 0), Wd.op(Sh.Bin.ne{}, G.Lent(), G.K(0), n, us, ds, j, 0, Me.Bit(U32.is_ne(j, 0)), Wd.op(Sh.Bin.or{}, G.V(G.Me()), G.V(G.Aside()), n, us, ds, a, b, j, ha, hb, {==}), {==}, {==}))
 
-def not.six(q: Bool, h: {U32.is_ne(Me.Bit(q), 0) == False{} : Bool}) -> {q == False{} : Bool}:
-  match q:
-    case True{}:
-      h
-    case False{}:
-      {==}
+def not.zero(b: Bool, +x: U32, +e: {U32.is_eq(x, 0) == b : Bool}, h: {Bool.not(b) == False{} : Bool}) -> {x == 0 : U32}:
+  match b e h:
+    case True{} +e _:
+      No.eq.of(x, 0, e)
+    case False{} _ h:
+      K.ft({x == 0 : U32}, h)
 
 def wrong.value(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +rm: L.Room(vs), +hb: Ef.Has(vs, G.Base(), Ln.Start(l, two)), +so: Lane.Sound(Gr.U(l), Me.St{vs, bs}), x: Et.There(l, two, bs, 0n)) -> Fm.Eval(Fm.X(Wrong.word()), Gr.U(l), vs, bs, 0):
   match x:
@@ -189,10 +189,8 @@ def wrong.value(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +rm: L.Room(vs),
       +j = {U32.add(Ln.Start(l, two), 0) : U32}
       +ea = {(%Equal.sym(Maybe<&2, U32>, Me.Exp.eval(Ma.Add(G.V(G.Base()), G.K(0)), n, vs, bs), Some{j}, Wd.op(Sh.Bin.add{}, G.V(G.Base()), G.K(0), n, vs, bs, Ln.Start(l, two), 0, j, hb, {==}, {==})) : {Maybe.bind(&2, U32, U32, _, i => Me.Read(bs, 0, i)) == Some{y} : Maybe<&2, U32>}; hy) :
         Fm.Eval(Fm.X(Sh.Exp.at{0, G.K(0)}), n, vs, bs, y)}
-      +q = {U32.is_eq(y, 6) : Bool}
-      +ev = {Wd.op(Sh.Bin.eq{}, Fm.X(Sh.Exp.at{0, G.K(0)}), G.K(6), n, vs, bs, y, 6, Me.Bit(q), ea, {==}, {==}) : Fm.Eval(Fm.X(Wrong.word()), n, vs, bs, Me.Bit(q))}
-      %not.six(q, (%En.value(Wrong.word(), n, vs, bs, Me.Bit(q), rm, ev) : {U32.is_ne(_, 0) == False{} : Bool}; so)) : Fm.Eval(Fm.X(Wrong.word()), n, vs, bs, Me.Bit(_))
-      ev
+      +z = {not.zero(U32.is_eq(y, 0), y, {==}, (%En.value(Sh.Exp.at{0, G.K(0)}, n, vs, bs, y, rm, ea) : {U32.is_ne(_, 0) == False{} : Bool}; so)) : {y == 0 : U32}}
+      Wd.op(Sh.Bin.eq{}, Fm.X(Sh.Exp.at{0, G.K(0)}), G.K(6), n, vs, bs, 0, 6, 0, (%z : Fm.Eval(Fm.X(Sh.Exp.at{0, G.K(0)}), n, vs, bs, _); ea), {==}, {==})
 
 def front.of(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +hf: Ef.Has(vs, G.Fail(), 0), +w: Fm.Eval(Fm.X(Wrong.word()), Gr.U(l), vs, bs, 0), x: Hp.Ex(Bool, q => Fm.Eval(Fm.X(Lent.test()), Gr.U(l), vs, bs, Me.Bit(q)))) -> {Code(Ef.Front(), Gr.U(l), vs, bs) == Code(Kept.rest(), Gr.U(l), vs, bs) : Maybe<&2, Me.St>}:
   match x:

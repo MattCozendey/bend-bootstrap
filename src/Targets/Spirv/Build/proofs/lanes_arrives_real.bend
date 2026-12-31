@@ -235,7 +235,7 @@ def holds() -> S.Holds.all(Mem(), S.Space.lay(Root()), Nil{}, Ss.Call.trees(Call
   (Inl{({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}}))))}, Unit{})
 
 def call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Call(), Ro.Bottom(), Ro.Cpu(6), Bs(), Cs(), Root()):
-  (False{}, (5, (Args(), (({==}, ({==}, {==})), ({==}, ({==}, (args(), (({==}, holds()), (memory(), (space(), (({==}, (at(23, 0, {==}), (at(27, 0, {==}), at(57, 0, {==})))), (arrays(), (flats(), ({==}, ((at(0, 0, {==}), (at(1, 0, {==}), at(5, 0, {==}))), (305, (True{}, ({==}, (at(64, 342, {==}), at(65, 68, {==}))))))))))))))))))))
+  (False{}, (5, (Args(), (({==}, ({==}, {==})), ({==}, ({==}, (args(), (({==}, holds()), (memory(), (space(), (({==}, (at(57, 0, {==}), adr(28n, 1536n, 12288, Rc.low(1536, 1536n, {==}, {==}), {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((at(0, 0, {==}), (at(1, 0, {==}), at(5, 0, {==}))), ((305, (True{}, ({==}, (at(64, 342, {==}), at(65, 68, {==}))))), Unit{}))))))))))))))))
 
 def cells() -> S.Cells.fine(Ro.Layout(), Cs()):
   ((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{}), (({==}, (Unit{}, (Unit{}, Unit{}))), {==}))
@@ -254,7 +254,7 @@ def told() -> Se.Cells.told(Nums(), Marks(), Bs(), Cs()):
 # THE STATE: all that Arrives says
 def arrives() -> B.Arrives(Ro.Prog(), Ro.Fix(), Begin(), Ro.Cpu(6), Bs()):
   (Call(), ((0n, {==}), (Unit{}, ({==}, (at(0, 0, {==}), ((at(480, 0, {==}), at(481, 0, {==})), (Mem(), (Root(), (Ro.Bottom(),
-    (call(), ((cells(), (places(), told())), ((order(), ({==}, (24n, ({==}, {==})))), (((18n, ({==}, ({==}, {==}))), Unit{}), (({==}, (Nil{}, (Unit{}, Unit{}))), ({==}, ({==}, {==}))))))))))))))))
+    (call(), ((cells(), (places(), told())), ((order(), ({==}, (24n, ({==}, ({==}, {==}))))), (((18n, ({==}, ({==}, {==}))), ({==}, Unit{})), (({==}, (Nil{}, (Unit{}, Unit{}))), ({==}, ({==}, {==}))))))))))))))))
 
 # and it came there with no step since then
 def came() -> B.Came(True{}, Ro.Prog(), Ro.Fix(), Begin(), Ro.Cpu(6), Bs()):

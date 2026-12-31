@@ -128,34 +128,26 @@ def learns(+k: Nat, +jo: U32, +md: U32, +l: U32, +ws: Xs(), +es: Mm.Buffers, +hl
     case Inr{Inr{(+e, +em)}}:
       Inr{Inr{late.new(l, k, jo, md, ws, es, e, hl, learns.new(k, jo, md, ws, es, em, hm, hk, hj, hg, h))}}
 
-# the word 0 of control is not 6
+# the word 0 of control is 0
 def ask(+ws: Xs(), +es: Mm.Buffers, +e: Sh.Exp, +n: U32, +y: U32, +r: L.Room(ws), +h: {V.Num(e, n, ws, es) == Some{y} : Maybe<&2, U32>}) -> {La.Ask(e, n, Me.St{ws, es}) == y : U32}:
   %Equal.sym(Maybe<&2, U32>, V.Num(e, n, ws, es), Some{y}, h) : {La.Asked(Maybe.bind(&2, U32, Me.St, _, x => Some{Me.St{Me.With(U32, ws, G.T(), 0, x), es}})) == y : U32}
   %Equal.sym(Maybe<&2, U32>, Me.At(U32, Me.With(U32, ws, G.T(), 0, y), G.T(), 0), Some{y}, L.with.same(ws, G.T(), 0, y, L.there(ws, G.T(), r, {==}))) : {Maybe.default(&2, U32, _, 0) == y : U32}
   {==}
 
-def none(b: Bool, h: {b == False{} : Bool}) -> {U32.is_ne(Me.Bit(b), 0) == False{} : Bool}:
-  match b:
-    case True{}:
-      K.ft({U32.is_ne(Me.Bit(True{}), 0) == False{} : Bool}, h)
-    case False{}:
-      {==}
+def word(+ws: Xs(), +es: Mm.Buffers, +hb: Bt.Vars.has(ws, G.Base(), 0), +hs: S.Control.is(es, 0, 0)) -> {V.Num(Sh.Exp.at{0, G.K(0)}, 0, ws, es) == Some{0} : Maybe<&2, U32>}:
+  %Equal.sym(Maybe<&2, U32>, Me.At(U32, ws, G.Base(), 0), Some{0}, hb) : {Maybe.bind(&2, U32, U32, Maybe.bind(&2, U32, U32, _, +a => Maybe.bind(&2, U32, U32, Some{0}, b => Me.Bin.eval(Sh.Bin.add{}, a, b))), i => Me.Read(es, 0, i)) == Some{0} : Maybe<&2, U32>}
+  hs
 
-def six(+ws: Xs(), +es: Mm.Buffers, +s: U32, +hb: Bt.Vars.has(ws, G.Base(), 0), +hs: S.Control.is(es, 0, s)) -> {V.Num(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), 0, ws, es) == Some{Me.Bit(U32.is_eq(s, 6))} : Maybe<&2, U32>}:
-  %Equal.sym(Maybe<&2, U32>, Me.At(U32, ws, G.Base(), 0), Some{0}, hb) : {Maybe.bind(&2, U32, U32, Maybe.bind(&2, U32, U32, Maybe.bind(&2, U32, U32, _, +a => Maybe.bind(&2, U32, U32, Some{0}, b => Me.Bin.eval(Sh.Bin.add{}, a, b))), i => Me.Read(es, 0, i)), +a => Maybe.bind(&2, U32, U32, Some{6}, b => Me.Bin.eval(Sh.Bin.eq{}, a, b))) == Some{Me.Bit(U32.is_eq(s, 6))} : Maybe<&2, U32>}
-  %Equal.sym(Maybe<&2, U32>, Me.Read(es, 0, 0), Some{s}, hs) : {Maybe.bind(&2, U32, U32, _, +a => Maybe.bind(&2, U32, U32, Some{6}, b => Me.Bin.eval(Sh.Bin.eq{}, a, b))) == Some{Me.Bit(U32.is_eq(s, 6))} : Maybe<&2, U32>}
+def sound(+ws: Xs(), +es: Mm.Buffers, +r: L.Room(ws), +hb: Bt.Vars.has(ws, G.Base(), 0), +hs: S.Control.is(es, 0, 0)) -> La.Sound(0, Me.St{ws, es}):
+  %Equal.sym(U32, La.Ask(Sh.Exp.at{0, G.K(0)}, 0, Me.St{ws, es}), 0, ask(ws, es, Sh.Exp.at{0, G.K(0)}, 0, 0, r, word(ws, es, hb, hs))) : {U32.is_ne(_, 0) == False{} : Bool}
   {==}
 
-def sound(+ws: Xs(), +es: Mm.Buffers, +s: U32, +r: L.Room(ws), +hb: Bt.Vars.has(ws, G.Base(), 0), +hs: S.Control.is(es, 0, s), +ne: {U32.is_eq(s, 6) == False{} : Bool}) -> La.Sound(0, Me.St{ws, es}):
-  %Equal.sym(U32, La.Ask(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), 0, Me.St{ws, es}), Me.Bit(U32.is_eq(s, 6)), ask(ws, es, Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)), 0, Me.Bit(U32.is_eq(s, 6)), r, six(ws, es, s, hb, hs))) : {U32.is_ne(_, 0) == False{} : Bool}
-  none(U32.is_eq(s, 6), ne)
-
-# LAW. st: the status. The lane still knows its epoch, and may begin another one
-def knows.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +ws: Xs(), +es: Mm.Buffers, +tn: U32, +md: U32, +cl: U32, +al: U32, +wi: U32, +l: U32, +x: U32, +k: Nat, +g: U32, +jo: U32, +st: U32, +r: L.Room(ws), +hs: S.Control.is(es, 0, st), +ne: {U32.is_eq(st, 6) == False{} : Bool}, +ep: N.Lane.link(es, M.Turn.two(t), 0n, G.At.epoch(), La.Turn.e(t)), +mo: S.Yes(U32.is_lt(U32.inc(La.Turn.e(t)), 4294967294)), +ph: La.Stays(La.Phase.code(), 0, Me.St{ws, es}), +ln: {List.length(&2, U32, ws) == List.length(&2, U32, M.Vars(d)) : Nat},
+# LAW. The lane has turns: the first lane that asks for pages (4) ends its part here, and knows nothing of this. The lane still knows its epoch, and may begin another one
+def knows.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +ws: Xs(), +es: Mm.Buffers, +tn: U32, +md: U32, +cl: U32, +al: U32, +wi: U32, +l: U32, +x: U32, +k: Nat, +g: U32, +jo: U32, +r: L.Room(ws), +hs: S.Control.is(es, 0, 0), +ep: N.Lane.link(es, M.Turn.two(t), 0n, G.At.epoch(), La.Turn.e(t)), +mo: S.Yes(U32.is_lt(U32.inc(La.Turn.e(t)), 4294967294)), +ph: La.Stays(La.Phase.code(), 0, Me.St{ws, es}), +ln: {List.length(&2, U32, ws) == List.length(&2, U32, M.Vars(d)) : Nat},
     o: L.Has.all(Old(M.Turn.two(t), tn, N.Other(La.Turn.r(t)), M.Turn.w(t), g, jo), ws), n: L.Has.all(New(M.Turn.two(t), md, cl, al, wi, l, x, k), ws), m: Memory(es, M.Turn.two(t), tn, N.Other(La.Turn.r(t)), md, cl, g, x), q: Rules(md, cl, al, wi, g, l, k, jo)) -> La.Knows(La.Here{t, d, 0n, w0, most, a, j, b0}, Me.St{ws, es}):
   match o n m q:
     case Tuple{+ba, Tuple{+tw, Tuple{+re, Tuple{+ht, Tuple{+ho, Tuple{+hb, Tuple{+hv, Tuple{+hf, Tuple{+hg, Tuple{+ha, Tuple{+he, Tuple{+hj, _}}}}}}}}}}}} Tuple{+me, Tuple{+hm, Tuple{+has, Tuple{+hp, Tuple{+hal, Tuple{+hw, Tuple{+hl, Tuple{+hfl, Tuple{+hk, Tuple{+hg0, _}}}}}}}}}} Tuple{Tuple{+c4, Tuple{+c2, +cx}}, Tuple{+l1, Tuple{+l2, Tuple{+l3, Tuple{+l4, Tuple{+l5, +l6}}}}}} Tuple{Tuple{+q1, +q2}, Tuple{+q3, Tuple{+q4, +q5}}}:
       +two = M.Turn.two(t)
       +own = {(me, (ba, (tw, (re, Unit{})))) : L.Has.all(Fv.Own(two), ws)}
       ((Fk.fixed(ws, es, two, tn, r, c4, c2, own, ht, ho), (Fk.words(ws, es, two, N.Other(La.Turn.r(t)), md, 0, cl, r, own, (hb, (hm, (has, (hp, Unit{})))), l1, l2, l3, l4, q5), (hb, (hv, ln)))), ({==},
-        ((allowed(md, al, ws, es, hal, hm, q1), (stops(U32.is_eq(g, 0), g, wi, two, ws, es, {==}, l5, hw, he, q2), flat(U32.is_eq(x, 0), x, ws, es, {==}, cx, hfl))), (hf, (hg, (ha, (learns(k, jo, md, l, ws, es, hl, hm, hk, hj, hg0, q4, q3), (ep, (ph, (mo, (sound(ws, es, st, r, ba, hs, ne), l6)))))))))))
+        ((allowed(md, al, ws, es, hal, hm, q1), (stops(U32.is_eq(g, 0), g, wi, two, ws, es, {==}, l5, hw, he, q2), flat(U32.is_eq(x, 0), x, ws, es, {==}, cx, hfl))), (hf, (hg, (ha, (learns(k, jo, md, l, ws, es, hl, hm, hk, hj, hg0, q4, q3), (ep, (ph, (mo, (sound(ws, es, r, ba, hs), l6)))))))))))

@@ -529,4 +529,4 @@ def turn(+h: L.Here, x: Me.St, right: M.Right(Tn(h)), +le: Gc.Le(1n+L.Here.l(h),
 
 # LAW Turn.law of ./lanes_lane.bend for the kind joins, from the five parts
 def joins(owns: Own.law(), lens: Lens.law(), come: Comes.law(), save: After.law(), count: Count.law()) -> L.Turn.law(L.Deed.joins{}):
-  +h => +x => right => +le => +d => w => turn(h, x, right, le, d, w, owns, lens, come, save, count)
+  +h => +x => right => +le => _ => +d => w => turn(h, x, right, le, d, w, owns, lens, come, save, count)
