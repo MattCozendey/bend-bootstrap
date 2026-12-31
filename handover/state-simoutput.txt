@@ -1,3 +1,4 @@
+<<<<<<<< HEAD:handover/state-simoutput.txt
 Track simoutput: how a main ends or asks. Split off from the track simwasm.
 STATE: LEMMA 15 IS DONE. The whole book, with end_main, turn_open and end_role in src/main.bend: the solver finds 113202 of 113202 defs.
  Statements  proofs/main_end_spec.bend: Turn.is_right, End.is_right. Proofs: turn_open.bend turn.right, end_main.bend end.right.
@@ -17,6 +18,33 @@ TASK: lemma 15: Rt.turn, Fun.output, Rt.done in the list of functions of a main 
  Before it: Main.runs of src/Targets/shared/roles/proofs/state.bend at the last call. The laws of Rt.turn for the ordinary program (Compiler/Runtime/proofs, the session codec) stay true: use them through the list of functions, as sim_block does (proofs/any/).
  Then: say how many steps it takes (P5 needs a bound).
 A newer state.bend comes soon on wip/sim: merge it when I name the commit.
+========
+STATE of wip/simwasm: 8a, 8b (WASM) and 15 are done. Files in src/Targets/shared/roles/proofs unless the text says other.
+  8a goes_map.bend: goes.map, goes.quits. 8b src/Targets/Wasm/proofs/role_{turn,read,step,goes,right,try}.bend: right has the form of Role.is_right.
+  15 Rt.turn     mark_set.bend (mark.run, mark.marked, mark.keeps, mark.tight, mark.other), main_turn.bend (turn: the first step of Flow, in the heap Mark.here(h, d); here.fits
+                 gives its premise on the address). It takes one step.
+     Rt.done     main_end.bend, LEMMA done: with Funs(gs, x, b), a good value v, a heap that is tight, and at least Done.steps(max, v) steps, the step ends as Flow.turn says:
+                 halt (status ok, the bytes), none, or Asked: the message Tell.bytes(Tell{[], [], Last.ask{Spot{8 a, n}}}), State.look (main_look.bend) finds the request there, Reg.next holds
+                 the function for the answer. Kept(h, k, l): the cells and the words l stay. Or there is no memory, and then the limit q is Lim.none.
+     l           Mr.Lw{a, k} (main_run.bend): any words from 24 on and below hp, so the low words of a main and its slots, in one range or in two uses.
+     premises    Dg.Need(q, 9 + words of the value): with a memory limit there are 9 words more than the ordinary program asks for (the message). Nothing when q is Lim.none.
+                 Mf.Writes(codec): the writer of fields is in the list. LEMMA real gives the other parts of Funs for the list of Main.of.
+     below it    main_{run,ctor,byte,put,grow,loop,ends,look,tell,done}.bend: the done_* files of Select for a list gs and with the words l. main_loop says it up to the code q at the end of the list.
+  src/Compiler/Select/proofs: strict.apart, byte.apart (each range apart from the words of Rt.strict stays). The text of the laws is as it was.
+  The small book  handover/tools/ask2.sh cannot make one for main_ends and main_end: put gc_more first in shake.ts, and give no proof to ask.other of done_cases and ask.read of done_ask.
+  Not done        8c, and the use of these lemmas in Main.runs and Main.rests.
+
+  Names       src/Targets/Pair/names.bend Prog.names, names_law.bend.
+  20 for a helper  enter_helper.bend, LEMMA enter (wasm, spirv): Work.enter.law of steps.bend with Steps(r) = 6 + 8 + 4 * (max pages * words of a page) steps. Its two parameters, Alloc.any and Collect.any, are
+                 the ends of Rt.alloc and of the function behind it with any number of steps: track workroom writes them. Below it: enter_way (host, any role), enter_low (what stays), enter_ends (Space, Here.live,
+                 any role), enter_work (between two steps), enter_first (first row), enter_free (Rt.alloc of a helper), enter_funs (the runtime is in the list of the helper).
+  Next        the fact of Flow that each label of a value at run time is in Nm.Prog.names(p).
+
+Track simwasm: a role as a WASM module is the role in the low language (Native). TASKS, in this order:
+  8a goes.map: a simulation between two machines X carries Role.goes over; write its statement first and send it to me AND push it at once, since the track simspirv uses the same one.
+  8b for WASM: one step of the module (the drive of src/Targets/Pair/Model for WASM) with the row bs is Cell.drive of state.bend, and the reads of memory are the same. The ordinary laws say this for a whole run of a module: use them, look at src/Targets/Wasm/proofs and Build.
+  Then 15 of the list: Rt.turn, Fun.output and Rt.done in the list of a main.
+>>>>>>>> 5def47c9:handover/state-simwasm.txt
 COMMON
   Files of your own in src/Targets/shared/roles/proofs (or where the text says). Do not change files that others own: state.bend (wip/sim), talk_held.bend and talk_slots.bend (wip/roles), block_* and call_* (wip/rolecall), collect_* (wip/codec).
   If a statement below or a def of state.bend is false or not what you can prove, send me the case at once and go on with the next one: then the text changes, not the truth. If the executed code is wrong, that is the most important report.
