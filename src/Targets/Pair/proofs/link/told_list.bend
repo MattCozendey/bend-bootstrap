@@ -27,6 +27,9 @@ import ./rows.bend as R
 import ./row_cancel.bend as Rc
 import ./grows.bend as Gr
 import ./ended.bend as En
+import ./stops.bend as St
+import ./marks_call.bend as Mc
+import ./due_told.bend as Dt
 import ./told_law.bend as Tl
 import ./told_state.bend as S
 import ./told_word.bend as Wo
@@ -259,25 +262,78 @@ def went.more(+f: R.Fix, +x: Ru.Cur, +z: Ru.Cur, +m: L.Link, +e: Maybe<&2, L.Bod
     case Tuple{+z2, Tuple{Tuple{b, Tuple{c, d}}, r}}:
       Tuple{z2, Tuple{Tuple{b, Tuple{Equal.trans(Ru.Heap(), Ru.heap(z2), Ru.heap(z), Ru.heap(x), c, a), Equal.trans(List<&2, Ro.Spot>, Ro.Talk.lent(Ru.Cur.t(z2)), Ro.Talk.lent(Ru.Cur.t(z)), Ro.Talk.lent(Ru.Cur.t(x)), d, el)}}, r}}
 
-def notes.next(+f: R.Fix, +x: Ru.Cur, +rest: Nn.Notes(), +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +hs: Still(f), +no: Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), m))),
-  h: Went(f, x, m, e, u => Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), u, next)), ih: @+z: Ru.Cur -> Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), Ru.Cur.l(z)))) -> Ru.Good(f, Ru.at(f, z), e) -> Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), Ru.Cur.t(z), next) -> Went(f, z, L.Link.notes(rest, R.Fix.w(f), Ru.Cur.l(z)), e, next)) ->
-  Went(f, x, L.Link.notes(rest, R.Fix.w(f), m), e, next):
-  match h:
-    case Tuple{+z, Tuple{Tuple{+a, Tuple{+b, +el}}, Tuple{hn, g}}}:
-      went.more(f, x, z, L.Link.notes(rest, R.Fix.w(f), m), e, next, b, el, (%a : Went(f, z, L.Link.notes(rest, R.Fix.w(f), _), e, next); ih(z)((%Equal.sym(L.Link, Ru.Cur.l(z), m, a) : Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), _))); no))(g)(hn)))
-
 def notes.first(+n: Ro.Note, +rest: Nn.Notes(), +f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +hs: Still(f), +no: Su.Fa(L.Link.is_full(L.Link.notes(Con{n, rest}, R.Fix.w(f), Ru.Cur.l(x)))), g: S.Since(f, Ru.at(f, x)) & Ru.Good(f, Ru.at(f, x), e), h: Ro.Notes.are_right(Con{n, rest}, R.Fix.r(f), R.Fix.main(f), Ru.Cur.t(x), next)) ->
   Went(f, x, L.Link.note(n, R.Fix.w(f), Ru.Cur.l(x)), e, u => Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), u, next)):
   match g:
     case Tuple{+si, g1}:
       note(n, f, x, e, u => Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), u, next), still(f, x, hs, si), Gr.not_full(Ru.Cur.l(x), L.Link.notes(Con{n, rest}, R.Fix.w(f), Ru.Cur.l(x)), Gr.notes(Con{n, rest}, R.Fix.w(f), Ru.Cur.l(x)), no), g1, h)
 
-# LAW: the link takes all notes of a message in
-def notes(ns: Nn.Notes(), +f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +hs: Still(f), +no: Su.Fa(L.Link.is_full(L.Link.notes(ns, R.Fix.w(f), Ru.Cur.l(x)))), g: Ru.Good(f, Ru.at(f, x), e), h: Ro.Notes.are_right(ns, R.Fix.r(f), R.Fix.main(f), Ru.Cur.t(x), next)) ->
-  Went(f, x, L.Link.notes(ns, R.Fix.w(f), Ru.Cur.l(x)), e, next):
+# The next number of a call is free at each note
+# ----------------------------------------------
+
+def calls.free(-l: L.Link, -q: St.Mid, h: St.Fine(l, q, Nil{}, 0n, 0n)) -> Su.Free(~L.Call, L.Link.names(l), L.Link.calls(l)):
+  match h:
+    case Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}, _}}:
+      x
+
+def now.free(+y: R.Fix, h: S.Now(y)) -> Mc.Free(R.Fix.l0(y)):
+  match h:
+    case Tuple{fl, _}:
+      Su.next(~L.Call, L.Link.names(R.Fix.l0(y)), L.Link.calls(R.Fix.l0(y)), calls.free(R.Fix.l0(y), S.mid(y), fl))
+
+def cur.free(+f: R.Fix, x: Ru.Cur, h: Mc.Free(R.Fix.l0(Ru.at(f, x)))) -> Mc.Free(Ru.Cur.l(x)):
+  match x h:
+    case Ru.Cur{_, _, _, _, _, _, _, _} h1:
+      h1
+
+def good.free(+f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, g: Ru.Good(f, Ru.at(f, x), e)) -> Mc.Free(Ru.Cur.l(x)) & Ru.Good(f, Ru.at(f, x), e):
+  match g:
+    case Tuple{tk, Tuple{+n, r}}:
+      Tuple{cur.free(f, x, now.free(Ru.at(f, x), n)), Tuple{tk, Tuple{n, r}}}
+
+# after ns, and the numbers on the way
+def All(+f: R.Fix, +x: Ru.Cur, +ns: Nn.Notes(), +e: Maybe<&2, L.Body>, next: Nn.Talks()) -> Type:
+  Went(f, x, L.Link.notes(ns, R.Fix.w(f), Ru.Cur.l(x)), e, next) & Dt.Frees(ns, R.Fix.w(f), Ru.Cur.l(x))
+
+def all.then(+f: R.Fix, +x: Ru.Cur, +z: Ru.Cur, +rest: Nn.Notes(), +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +a: {Ru.Cur.l(z) == m : L.Link}, +b: {Ru.heap(z) == Ru.heap(x) : Ru.Heap()}, +el: {Ro.Talk.lent(Ru.Cur.t(z)) == Ro.Talk.lent(Ru.Cur.t(x)) : List<&2, Ro.Spot>}, h: All(f, z, rest, e, next)) ->
+  Went(f, x, L.Link.notes(rest, R.Fix.w(f), m), e, next) & Dt.Frees(rest, R.Fix.w(f), m):
+  match h:
+    case Tuple{h1, fr}:
+      Tuple{went.more(f, x, z, L.Link.notes(rest, R.Fix.w(f), m), e, next, b, el, (%a : Went(f, z, L.Link.notes(rest, R.Fix.w(f), _), e, next); h1)), (%a : Dt.Frees(rest, R.Fix.w(f), _); fr)}
+
+def notes.next(+f: R.Fix, +x: Ru.Cur, +rest: Nn.Notes(), +m: L.Link, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +hs: Still(f), +no: Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), m))),
+  h: Went(f, x, m, e, u => Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), u, next)), ih: @+z: Ru.Cur -> Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), Ru.Cur.l(z)))) -> Ru.Good(f, Ru.at(f, z), e) -> Ro.Notes.are_right(rest, R.Fix.r(f), R.Fix.main(f), Ru.Cur.t(z), next) -> All(f, z, rest, e, next)) ->
+  Went(f, x, L.Link.notes(rest, R.Fix.w(f), m), e, next) & Dt.Frees(rest, R.Fix.w(f), m):
+  match h:
+    case Tuple{+z, Tuple{Tuple{+a, Tuple{+b, +el}}, Tuple{hn, g}}}:
+      all.then(f, x, z, rest, m, e, next, a, b, el, ih(z)((%Equal.sym(L.Link, Ru.Cur.l(z), m, a) : Su.Fa(L.Link.is_full(L.Link.notes(rest, R.Fix.w(f), _))); no))(g)(hn))
+
+def with.free(-A: Type, +n: Ro.Note, +rest: Nn.Notes(), +w: L.Who, +l: L.Link, +fr: Mc.Free(l), h: A & Dt.Frees(rest, w, L.Link.note(n, w, l))) -> A & Dt.Frees(Con{n, rest}, w, l):
+  match h:
+    case Tuple{a, b}:
+      Tuple{a, Tuple{fr, b}}
+
+def notes.of(-ns: Nn.Notes(), +f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), -G: Type, g: Mc.Free(Ru.Cur.l(x)) & Ru.Good(f, Ru.at(f, x), e), k: Mc.Free(Ru.Cur.l(x)) -> Ru.Good(f, Ru.at(f, x), e) -> G) -> G:
+  match g:
+    case Tuple{a, b}:
+      k(a)(b)
+
+# LAW: the link takes all notes of a message in, and has a free number for each of them
+def notes(ns: Nn.Notes(), +f: R.Fix, +x: Ru.Cur, +e: Maybe<&2, L.Body>, -next: Nn.Talks(), +hs: Still(f), +no: Su.Fa(L.Link.is_full(L.Link.notes(ns, R.Fix.w(f), Ru.Cur.l(x)))), g: Ru.Good(f, Ru.at(f, x), e), h: Ro.Notes.are_right(ns, R.Fix.r(f), R.Fix.main(f), Ru.Cur.t(x), next)) -> All(f, x, ns, e, next):
   match ns:
     case Nil{}:
-      Tuple{x, Tuple{Tuple{{==}, Tuple{{==}, {==}}}, Tuple{h, g}}}
+      Tuple{Tuple{x, Tuple{Tuple{{==}, Tuple{{==}, {==}}}, Tuple{h, g}}}, Unit{}}
     case Con{+n, +rest}:
-      notes.next(f, x, rest, L.Link.note(n, R.Fix.w(f), Ru.Cur.l(x)), e, next, hs, no, notes.first(n, rest, f, x, e, next, hs, no, since.good(f, Ru.at(f, x), e, g), h),
-        (+z) => no2 => g2 => h2 => notes(rest, f, z, e, next, hs, no2, g2, h2))
+      notes.of(Con{n, rest}, f, x, e, next, All(f, x, Con{n, rest}, e, next), good.free(f, x, e, g), +fr => g1 =>
+        with.free(Went(f, x, L.Link.notes(Con{n, rest}, R.Fix.w(f), Ru.Cur.l(x)), e, next), n, rest, R.Fix.w(f), Ru.Cur.l(x), fr, notes.next(f, x, rest, L.Link.note(n, R.Fix.w(f), Ru.Cur.l(x)), e, next, hs, no, notes.first(n, rest, f, x, e, next, hs, no, since.good(f, Ru.at(f, x), e, g1), h),
+          (+z) => no2 => g2 => h2 => notes(rest, f, z, e, next, hs, no2, g2, h2))))
+
+def all.went(-f: R.Fix, -x: Ru.Cur, -ns: Nn.Notes(), -e: Maybe<&2, L.Body>, -next: Nn.Talks(), h: All(f, x, ns, e, next)) -> Went(f, x, L.Link.notes(ns, R.Fix.w(f), Ru.Cur.l(x)), e, next):
+  match h:
+    case Tuple{a, _}:
+      a
+
+def all.frees(-f: R.Fix, -x: Ru.Cur, -ns: Nn.Notes(), -e: Maybe<&2, L.Body>, -next: Nn.Talks(), h: All(f, x, ns, e, next)) -> Dt.Frees(ns, R.Fix.w(f), Ru.Cur.l(x)):
+  match h:
+    case Tuple{_, a}:
+      a

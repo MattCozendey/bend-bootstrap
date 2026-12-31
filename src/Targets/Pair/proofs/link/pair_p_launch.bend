@@ -1,7 +1,7 @@
 # LAW: the start of a role keeps the state of the pair
 # ====================================================
 #
-# Launch of pair_parts.bend, out of row_go.bend: a role that is ready hears a right row, or it goes on waiting. fs, fw: the heap has the bytes that the link says (pair_fit.bend).
+# Launch of pair_parts.bend, out of row_go.bend: a role that is ready hears a right row, or it goes on waiting.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -41,6 +41,10 @@ import ./launch_talk.bend as Lt
 import ./launch_size.bend as Ls
 import ./pair_state.bend as Ps
 import ./pair_parts.bend as Pp
+import ./traces.bend as Tc
+import ./pair_heap.bend as Ph
+import ./pair_free.bend as Pr
+import ./pair_fit.bend as Pf
 
 def So(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -235,17 +239,35 @@ def Flag(-l: L.Link, -m: L.Link, -w: L.Who, x: Bool) -> Data:
     case True{}:
       K.P2({I.s.word(m, w) == False{} : Bool}, K.P2(Pp.Flags(l, m, L.Who.other(w)), K.P2({I.s.runs(l, w) == False{} : Bool}, K.P2({I.s.dead(l, w) == False{} : Bool}, K.P2({I.s.runs(m, w) == True{} : Bool}, {I.s.dead(m, w) == False{} : Bool})))))
 
-# the word of the user is not longer than it was
+# the word of the user stays, or it is gone
+def Lower.of(-k: Say(), -j: Say()) -> Data:
+  K.P2({Nat.is_le(Sz.Word.size(j), Sz.Word.size(k)) == True{} : Bool}, Tc.Few(Ro.Say<L.Body>, j, k))
+
 def Lower(-l: L.Link, -m: L.Link) -> Data:
-  {Nat.is_le(Sz.Word.size(L.Side.user(L.Link.side(m, L.Who.one{}))), Sz.Word.size(L.Side.user(L.Link.side(l, L.Who.one{})))) == True{} : Bool}
+  Lower.of(L.Side.user(L.Link.side(l, L.Who.one{})), L.Side.user(L.Link.side(m, L.Who.one{})))
 
 def lower.none(+l: L.Link, -m: L.Link, h: Tl.Wordless(m, L.Who.one{})) -> Lower(l, m):
-  %Equal.sym(Say(), L.Side.user(L.Link.side(m, L.Who.one{})), None{}, h) : {Nat.is_le(Sz.Word.size(_), Sz.Word.size(L.Side.user(L.Link.side(l, L.Who.one{})))) == True{} : Bool}
-  K.le.of_zero(Sz.Word.size(L.Side.user(L.Link.side(l, L.Who.one{}))))
+  %Equal.sym(Say(), L.Side.user(L.Link.side(m, L.Who.one{})), None{}, h) : Lower.of(L.Side.user(L.Link.side(l, L.Who.one{})), _)
+  Tuple{K.le.of_zero(Sz.Word.size(L.Side.user(L.Link.side(l, L.Who.one{})))), Unit{}}
+
+def few.own(k: Say()) -> Tc.Few(Ro.Say<L.Body>, k, k):
+  match k:
+    case None{}:
+      Unit{}
+    case Some{_}:
+      {==}
 
 def lower.same(+l: L.Link, +m: L.Link, h: {L.Side.user(L.Link.side(m, L.Who.one{})) == L.Side.user(L.Link.side(l, L.Who.one{})) : Say()}) -> Lower(l, m):
-  %Equal.sym(Say(), L.Side.user(L.Link.side(m, L.Who.one{})), L.Side.user(L.Link.side(l, L.Who.one{})), h) : {Nat.is_le(Sz.Word.size(_), Sz.Word.size(L.Side.user(L.Link.side(l, L.Who.one{})))) == True{} : Bool}
-  K.le.refl(Sz.Word.size(L.Side.user(L.Link.side(l, L.Who.one{}))))
+  %Equal.sym(Say(), L.Side.user(L.Link.side(m, L.Who.one{})), L.Side.user(L.Link.side(l, L.Who.one{})), h) : Lower.of(L.Side.user(L.Link.side(l, L.Who.one{})), _)
+  Tuple{K.le.refl(Sz.Word.size(L.Side.user(L.Link.side(l, L.Who.one{})))), few.own(L.Side.user(L.Link.side(l, L.Who.one{})))}
+
+def lower.fits(j: Say(), +k: Say(), -h: Sz.Heap(), f: Tc.Few(Ro.Say<L.Body>, j, k), a: Sz.Word.fits(h, k)) -> Sz.Word.fits(h, j):
+  match j:
+    case None{}:
+      {==}
+    case Some{+x}:
+      %f : Sz.Word.fits(h, _)
+      a
 
 def Went(+f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, +mn: Bool, x: L.Launch) -> Type:
   match x:
@@ -496,16 +518,21 @@ def two.if(c: Bool, +f: R.Fix, +a: Ro.Talk, +b: Ro.Talk, tk: Tk.Tokens(R.Fix.r(f
 # The text of pair_parts.bend
 # ---------------------------
 
+def sized(+ds: Ps.Dues, +l: L.Link, +m: L.Link, -h: Sz.Heap(), hs: Ps.Small(ds, l), ks: Ls.Same(l, m), lw: Lower(l, m), fw: Sz.Word.fits(h, L.Side.user(L.Link.side(l, L.Who.one{})))) -> Ps.Sized(ds, h, m):
+  match lw:
+    case Tuple{a, b}:
+      Tuple{Ls.small(ds, l, m, hs, ks, a), lower.fits(L.Side.user(L.Link.side(m, L.Who.one{})), L.Side.user(L.Link.side(l, L.Who.one{})), h, b, fw)}
+
 # n: how long the row may be
 def give(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +t: Ro.Talk, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +z: I.Ranks(), +o: I.Ranks(), +names: L.Supply, +bs: L.Dict(T.Bytes()), +a: Ro.Talk, +b: Ro.Talk, +w: L.Who, -mn: Bool, -n: Nat, x: L.Launch, h: Went(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, a, b, w, mn, x),
-  em: {mn == Pp.leads(Pp.Env{r, main, ns, ds}, w) : Bool}, hs: Ps.Small(ds, l), ks: Ls.Same(l, Pp.Launch.link(x)), rb: Sz.Row.fits(Ne.Heap{names, bs}, Sz.Launch.row(x), n), ft: @+k: Nat -> {Nat.is_le(k, n) == True{} : Bool} -> Ps.Fits(Pp.due(Pp.Env{r, main, ns, ds}, w), k)) ->
+  em: {mn == Pp.leads(Pp.Env{r, main, ns, ds}, w) : Bool}, hs: Ps.Small(ds, l), fw: Sz.Word.fits(Ne.Heap{names, bs}, L.Side.user(L.Link.side(l, L.Who.one{}))), ks: Ls.Same(l, Pp.Launch.link(x)), rb: Sz.Row.fits(Ne.Heap{names, bs}, Sz.Launch.row(x), n), ft: @+k: Nat -> {Nat.is_le(k, n) == True{} : Bool} -> Ps.Fits(Pp.due(Pp.Env{r, main, ns, ds}, w), k)) ->
   Pp.Launched(Pp.Env{r, main, ns, ds}, t, l, Ne.Heap{names, bs}, a, b, w, x):
   match x h em ks rb:
     case L.Launch{+m, None{}} Tuple{md, Tuple{+lw, fl}} _ +ks1 _:
-      Tuple{Tuple{d, Tuple{g, Tuple{z, Tuple{o, Tuple{md, Ls.small(ds, l, m, hs, ks1, lw)}}}}}, fl}
+      Tuple{Tuple{d, Tuple{g, Tuple{z, Tuple{o, Tuple{md, sized(ds, l, m, Ne.Heap{names, bs}, hs, ks1, lw, fw)}}}}}, fl}
     case L.Launch{+m, Some{+ss}} Tuple{+v, Tuple{+cs, Tuple{eh, Tuple{hc, Tuple{md, Tuple{+lw, fl}}}}}} em1 +ks1 rb1:
       Tuple{v, Tuple{cs, Tuple{(%em1 : {Ro.Says.hear(Ne.Says.of(~T.Bytes(), ~Nil{}, ss, Ne.Heap{names, bs}), _, ns, Pp.pick(w, a, b)) == Some{Ro.Heard{v, cs}} : Maybe<&2, Ro.Heard>}; eh), Tuple{hc, Tuple{ft(Ro.size(Ro.Says.bytes(Ne.Says.of(~T.Bytes(), ~Nil{}, ss, Ne.Heap{names, bs}))))(rb1),
-        Tuple{Tuple{d, Tuple{g, Tuple{z, Tuple{o, Tuple{md, Ls.small(ds, l, m, hs, ks1, lw)}}}}}, fl}}}}}}
+        Tuple{Tuple{d, Tuple{g, Tuple{z, Tuple{o, Tuple{md, sized(ds, l, m, Ne.Heap{names, bs}, hs, ks1, lw, fw)}}}}}, fl}}}}}}
 
 def counts(+f: R.Fix, +l: L.Link, h: St.Fine(l, Rw.base(f), Nil{}, 0n, 0n)) -> W.Counts(l):
   Ls.counts(l, Rw.base(f), h)
@@ -528,10 +555,10 @@ def at.one(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +cv: Ps.Covers(
       +n = {Sz.Row.most(L.Link.cap(l), Sz.Word.size(L.Side.user(L.Link.side(l, w))), Sz.turns(l)) : Nat}
       +fb = {fine(f, before.stands(f, a, b, hb)) : K.P2(St.Fine(l, Rw.base(f), Nil{}, 0n, 0n), Bl.Blocks(l, R.mean(f)))}
       +hc = {counts(f, l, K.p2.fst(St.Fine(l, Rw.base(f), Nil{}, 0n, 0n), Bl.Blocks(l, R.mean(f)), fb)) : W.Counts(l)}
-      give(r, main, ns, ds, t, l, d, g, z, o, names, bs, a, b, w, main, n, L.Link.launch(l, w), one.if(L.Link.is_ready(l, w), f, a, b, tk, hb, ow, {==}), {==}, hs, Ls.kept(L.Link.is_ready(l, w), l, w, hp, fs), Sr.row(l, w, hp)(fs)(fw),
+      give(r, main, ns, ds, t, l, d, g, z, o, names, bs, a, b, w, main, n, L.Link.launch(l, w), one.if(L.Link.is_ready(l, w), f, a, b, tk, hb, ow, {==}), {==}, hs, fw, Ls.kept(L.Link.is_ready(l, w), l, w, hp, fs), Sr.row(l, w, hp)(fs)(fw),
         +k => q => Ls.fits(ds, w, l, k, K.le.refl(Sz.Word.size(L.Side.user(L.Link.side(l, w)))), cv, hs, hc, q))
 
-def at.two(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +cv: Ps.Covers(ds), +t: Ro.Talk, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +z: I.Ranks(), +o: I.Ranks(), +names: L.Supply, +bs: L.Dict(T.Bytes()), +a: Ro.Talk, +b: Ro.Talk, +hs: Ps.Small(ds, l), +fs: Sz.Shapes.fit(Ne.Heap{names, bs}, l),
+def at.two(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +cv: Ps.Covers(ds), +t: Ro.Talk, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +z: I.Ranks(), +o: I.Ranks(), +names: L.Supply, +bs: L.Dict(T.Bytes()), +a: Ro.Talk, +b: Ro.Talk, +hs: Ps.Small(ds, l), +fs: Sz.Shapes.fit(Ne.Heap{names, bs}, l), +fw: Sz.Word.fits(Ne.Heap{names, bs}, L.Side.user(L.Link.side(l, L.Who.one{}))),
   h: Tk.Tokens(r, l, d) & Mi.Before(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, a, b) & Ps.Owes(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, a, L.Link.ask(l))) -> Pp.Launched(Pp.Env{r, main, ns, ds}, t, l, Ne.Heap{names, bs}, a, b, L.Who.two{}, L.Link.launch(l, L.Who.two{})):
   match h:
     case Tuple{tk, Tuple{+hb, ow}}:
@@ -543,15 +570,35 @@ def at.two(+r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +cv: Ps.Covers(
       +nw = {Sd.word.two(f, st) : Tl.Wordless(l, w)}
       +fb = {fine(f, st) : K.P2(St.Fine(l, Rw.base(f), Nil{}, 0n, 0n), Bl.Blocks(l, R.mean(f)))}
       +hc = {counts(f, l, K.p2.fst(St.Fine(l, Rw.base(f), Nil{}, 0n, 0n), Bl.Blocks(l, R.mean(f)), fb)) : W.Counts(l)}
-      give(r, main, ns, ds, t, l, d, g, z, o, names, bs, a, b, w, False{}, n, L.Link.launch(l, w), two.if(L.Link.is_ready(l, w), f, a, b, tk, hb, ow, {==}), {==}, hs, Ls.kept(L.Link.is_ready(l, w), l, w, hp, fs), Sr.row(l, w, hp)(fs)(word.fits(hp, L.Side.user(L.Link.side(l, w)), nw)),
+      give(r, main, ns, ds, t, l, d, g, z, o, names, bs, a, b, w, False{}, n, L.Link.launch(l, w), two.if(L.Link.is_ready(l, w), f, a, b, tk, hb, ow, {==}), {==}, hs, fw, Ls.kept(L.Link.is_ready(l, w), l, w, hp, fs), Sr.row(l, w, hp)(fs)(word.fits(hp, L.Side.user(L.Link.side(l, w)), nw)),
         +k => q => Ls.fits(ds, w, l, k, small.two(l, nw), cv, hs, hc, q))
 
-# LAW: Launch of pair_parts.bend, with what pair_fit.bend proves of the heap
-def launch(e: Pp.Env, +cv: Ps.Covers(Pp.Env.d(e)), +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, w: L.Who, rl: Rk.is.role(w), g: Pp.Good(e, t, l, h, a, b), +fs: Sz.Shapes.fit(h, l), +fw: Sz.Word.fits(h, L.Side.user(L.Link.side(l, L.Who.one{})))) -> Pp.Launched(e, t, l, h, a, b, w, L.Link.launch(l, w)):
-  match e cv h w rl g fs fw:
-    case Pp.Env{+r, +main, +ns, +ds} +cv1 Ne.Heap{+names, +bs} L.Who.one{} _ Tuple{+d, Tuple{+k, Tuple{+z, Tuple{+o, Tuple{md, +sm}}}}} +fs1 +fw1:
-      at.one(r, main, ns, ds, cv1, t, l, d, k, z, o, names, bs, a, b, sm, fs1, fw1, Mi.before(R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs}, a, b, md))
-    case Pp.Env{+r, +main, +ns, +ds} +cv1 Ne.Heap{+names, +bs} L.Who.two{} _ Tuple{+d, Tuple{+k, Tuple{+z, Tuple{+o, Tuple{md, +sm}}}}} +fs1 _:
-      at.two(r, main, ns, ds, cv1, t, l, d, k, z, o, names, bs, a, b, sm, fs1, Mi.before(R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs}, a, b, md))
-    case Pp.Env{+r, +main, +ns, +ds} _ Ne.Heap{+names, +bs} L.Who.out{} x _ _ _:
+def fit(+f: R.Fix, h: Sl.Stands(f)) -> Sz.Shapes.fit(Sl.heap(f), R.Fix.l0(f)):
+  match h:
+    case Tuple{fl, Tuple{_, Tuple{Tuple{_, sz}, _}}}:
+      Pf.shapes(R.Fix.l0(f), R.Fix.names(f), R.Fix.b(f), R.Fix.h(f), Pr.nodes.of(R.Fix.l0(f), R.Fix.d(f), R.Fix.g(f), R.Fix.h(f), fl), sz)
+
+def at.of(w: L.Who, rl: Rk.is.role(w), +r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +cv: Ps.Covers(ds), +t: Ro.Talk, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +z: I.Ranks(), +o: I.Ranks(), +names: L.Supply, +bs: L.Dict(T.Bytes()), +a: Ro.Talk, +b: Ro.Talk, sm: Ps.Sized(ds, Ne.Heap{names, bs}, l), +fs: Sz.Shapes.fit(Ne.Heap{names, bs}, l),
+  h: Tk.Tokens(r, l, d) & Mi.Before(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, a, b) & Ps.Owes(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, a, L.Link.ask(l))) -> Pp.Launched(Pp.Env{r, main, ns, ds}, t, l, Ne.Heap{names, bs}, a, b, w, L.Link.launch(l, w)):
+  match w rl sm:
+    case L.Who.one{} _ Tuple{+hs, +fw}:
+      at.one(r, main, ns, ds, cv, t, l, d, g, z, o, names, bs, a, b, hs, fs, fw, h)
+    case L.Who.two{} _ Tuple{+hs, +fw}:
+      at.two(r, main, ns, ds, cv, t, l, d, g, z, o, names, bs, a, b, hs, fs, fw, h)
+    case L.Who.out{} x _:
       Empty.absurd(Pp.Launched(Pp.Env{r, main, ns, ds}, t, l, Ne.Heap{names, bs}, a, b, L.Who.out{}, L.Link.launch(l, L.Who.out{})), x)
+
+def at(w: L.Who, rl: Rk.is.role(w), +r: Ro.Run, +main: Bool, +ns: Bo.Names, +ds: Ps.Dues, +cv: Ps.Covers(ds), +t: Ro.Talk, +l: L.Link, +d: I.Items(), +g: I.Ranks(), +z: I.Ranks(), +o: I.Ranks(), +names: L.Supply, +bs: L.Dict(T.Bytes()), +a: Ro.Talk, +b: Ro.Talk, sm: Ps.Sized(ds, Ne.Heap{names, bs}, l),
+  h: Tk.Tokens(r, l, d) & Mi.Before(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, a, b) & Ps.Owes(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, a, L.Link.ask(l))) -> Pp.Launched(Pp.Env{r, main, ns, ds}, t, l, Ne.Heap{names, bs}, a, b, w, L.Link.launch(l, w)):
+  match h:
+    case Tuple{tk, Tuple{+hb, ow}}:
+      at.of(w, rl, r, main, ns, ds, cv, t, l, d, g, z, o, names, bs, a, b, sm, fit(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, before.stands(R.Fix{r, main, t, l, L.Who.out{}, d, g, z, o, ns, names, bs}, a, b, hb)), Tuple{tk, Tuple{hb, ow}})
+
+def launch(e: Pp.Env, +cv: Ps.Covers(Pp.Env.d(e)), +t: Ro.Talk, +l: L.Link, h: Pp.Heap(), +a: Ro.Talk, +b: Ro.Talk, w: L.Who, rl: Rk.is.role(w), g: Pp.Good(e, t, l, h, a, b)) -> Pp.Launched(e, t, l, h, a, b, w, L.Link.launch(l, w)):
+  match e cv h g:
+    case Pp.Env{+r, +main, +ns, +ds} +cv1 Ne.Heap{+names, +bs} Tuple{+d, Tuple{+k, Tuple{+z, Tuple{+o, Tuple{md, sm}}}}}:
+      at(w, rl, r, main, ns, ds, cv1, t, l, d, k, z, o, names, bs, a, b, sm, Mi.before(R.Fix{r, main, t, l, L.Who.out{}, d, k, z, o, ns, names, bs}, a, b, md))
+
+# LAW: Launch of pair_parts.bend
+def proven(-u: Unit) -> Pp.Launch(u):
+  +e => cv => +t => +l => +h => +a => +b => +w => rl => g => launch(e, cv, t, l, h, a, b, w, rl, g)
