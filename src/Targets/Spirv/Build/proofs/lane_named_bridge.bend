@@ -97,8 +97,12 @@ def env(+x: Rt.Layout, +y: Rt.Layout, +lim: Gc.Lim, +max: Nat, +st: Ok.Bs(), +ps
   %Equal.sym(Rt.Layout, x, y, e) : Mo.Module(n, ms, top, With(Ss.Fix{_, lim, max, st, ps}), v)
   (ds, (%Equal.sym(Rp.Source, Mo.Source.of(With(Ss.Fix{y, lim, max, st, ps})), Pr.Source(y, st, ps), source(y, lim, max, st, ps, g)) : Ic.ProgEnv(_, ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), ms, v); pe))
 
+# the marks of a program that has some: the first one says so. The words of the state do not see it (../../Link/proofs/alike.bend)
+def There(+ms: Lw.Marks()) -> Lw.Marks():
+  Con{Re.Mark.at{Nt.Fn.rt{0n}}, ms}
+
 # LEMMA: the program of the state is the module of x
-def module(q: Ss.Fix, +blocks: Pr.Blocks(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +v: Mm.Buffers, f: Ss.Fix.fine(q), a: Asked(q), l: Pr.Loaded(q, blocks, n, y, top, two, ms, v)) -> Mo.Module(n, ms, top, With(q), v):
+def module(q: Ss.Fix, +blocks: Pr.Blocks(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +v: Mm.Buffers, f: Ss.Fix.fine(q), a: Asked(q), l: Pr.Loaded(q, blocks, n, y, top, two, ms, v)) -> Mo.Module(n, There(ms), top, With(q), v):
   match q f a l:
     case Ss.Fix{+x, +lim, +max, +st, +ps} Tuple{_, Tuple{+nm, +j}} Tuple{+w, _} Tuple{Tuple{+e, _}, Tuple{_, Tuple{_, h}}}:
-      env(x, y, lim, max, st, ps, (nm, (w, j)), n, top, ms, v, e, h)
+      env(x, y, lim, max, st, ps, (nm, (w, j)), n, top, There(ms), v, e, h)
