@@ -21,6 +21,7 @@ import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
+import ./lanes_sees.bend as Se
 import ./lanes_now.bend as N
 import ./lanes_still.bend as Q
 import ./lanes_still_lane.bend as L
@@ -534,11 +535,11 @@ def real(+y: Rt.Layout, ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: L.Mem
 def others(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +a: S.All, +us: Tasks(), +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o),
   h: N.Others.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, bs, p, k, c)) -> N.Others.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, cs, p, k, c):
   match h:
-    case (((a1, a2), (+a3, a4)), (a5, (a6, ((a7, (a8, a9)), (b1, b2))))):
+    case (((a1, (a2, a0)), (+a3, a4)), (a5, (a6, ((a7, (a8, a9)), (b1, b2))))):
       +two = {N.Prog.two(g) : Nat}
       +x = memory(l, r, two, bs, cs, n)
       +vs = {S.Said.ids(N.All.said(a)) : Nats()}
       +ts = {N.All.tasks(a) : Tasks()}
-      (((a1, real(N.Prog.layout(g), ks, bs, cs, x, a2)), (a3, a4)), (tasks(us, g, q, s, e, w, o, l, r, vs, ks, bs, cs, n, hw, N.Prog.layout(g), a3, a5), (saids(N.All.said(a), g, q, s, e, w, o, l, r, ks, bs, cs, n, a6),
+      (((a1, (real(N.Prog.layout(g), ks, bs, cs, x, a2), Se.cells.same(N.Prog.nums(g), N.Prog.marks(g), bs, cs, ks, L.back(bs, cs, 1, x), a0))), (a3, a4)), (tasks(us, g, q, s, e, w, o, l, r, vs, ks, bs, cs, n, hw, N.Prog.layout(g), a3, a5), (saids(N.All.said(a), g, q, s, e, w, o, l, r, ks, bs, cs, n, a6),
         ((L.quiets(S.Tasks.wants(ts), vs, bs, cs, x, a7), (opens(N.Tasks.open(ts), g, q, s, e, w, o, l, r, List.append(&2, Nat, S.Tasks.owns(ts), vs), bs, cs, n, hw, ho, a8), L.flags(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), N.Tasks.lefts(ts), bs, cs, x, a9))),
           (echo(g, q, s, e, w, o, l, r, Nat.is_eq(0n, l), bs, cs, bs, cs, N.Cells.notes(ks), ts, vs, n, hw, ho, first(l, r, two, bs, cs, n), b1), lanes(63n, g, q, s, e, w, o, l, r, bs, cs, ts, vs, ks, p, k, c, n, hw, ho, {==}, b2))))))

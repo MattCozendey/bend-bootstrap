@@ -76,14 +76,26 @@ def real.cells(ps: H.Spots(), +lo: Nat, +hi: Nat, +l4: Gc.Le(4n, lo), h: Ap.With
     case Con{Gc.Spot{_, 0n}, rest} Tuple{_, t}:
       real.cells(rest, lo, hi, l4, t)
     case Con{Gc.Spot{+a, 1n+(+n)}, rest} Tuple{Tuple{l, _}, t}:
-      ((K.le.trans(4n, lo, a, l4, l), K.le.of_zero(n)), real.cells(rest, lo, hi, l4, t))
+      (K.le.trans(4n, lo, a, l4, l), real.cells(rest, lo, hi, l4, t))
 
-def real.pieces(n: Nat, +b: Nat, +p: Nat, +l4: Gc.Le(4n, b), +l1: Gc.Le(1n, p)) -> N.Places.real(Fr.Pieces(n, b, p)):
+def real.pieces(n: Nat, +b: Nat, +p: Nat, +l4: Gc.Le(4n, b)) -> N.Places.real(Fr.Pieces(n, b, p)):
   match n:
     case 0n:
       Unit{}
     case 1n+m:
-      ((l4, l1), real.pieces(m, Nat.add(p, b), p, K.le.trans(4n, b, Nat.add(p, b), l4, K.le.right(p, b)), l1))
+      (l4, real.pieces(m, Nat.add(p, b), p, K.le.trans(4n, b, Nat.add(p, b), l4, K.le.right(p, b))))
+
+def real.con(+a: Nat, +n: Nat, +xs: H.Spots(), +ys: H.Spots(), c: Gc.Le(4n, a), h: Gc.And(N.Places.real(xs), N.Places.real(ys))) -> Gc.And(N.Places.real(Con{Gc.Spot{a, n}, xs}), N.Places.real(ys)):
+  match h:
+    case (p, q):
+      ((c, p), q)
+
+def real.split(xs: H.Spots(), +ys: H.Spots(), h: N.Places.real(Ap.app(xs, ys))) -> Gc.And(N.Places.real(xs), N.Places.real(ys)):
+  match xs h:
+    case Nil{} g:
+      (Unit{}, g)
+    case Con{Gc.Spot{+a, +n}, +rest} Tuple{c, t}:
+      real.con(a, n, rest, ys, c, real.split(rest, ys, t))
 
 # between the words lo and hi, whole
 def widen(+ps: H.Spots(), +lo: Nat, +hi: Nat, +top: Nat, +le: Gc.Le(hi, top), h: Ap.Within(ps, lo, hi)) -> Ap.Within(ps, 0n, top):
@@ -205,15 +217,19 @@ def Held(+hp: Nat, +lim: Nat, +base: Nat, +old: Nat, +from: Nt.Wd, +to: Nt.Wd, +
 
 # LEMMA: all places are there
 def places(+m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +olds: H.Spots(), +old: Nat, +top: Nat, +mark: Nat, +k: Nat, +base: Nat, +p: Nat, +n: Nat, +pp: Nat, +np: Nat, +p2: Nat, +next: Nt.Wd, +q: Nat, +cs: Mm.Buffers, +bs: Mm.Buffers, +s0: S.Space,
-  +sz: {Wr2.Size(cs, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, +so: {Wr2.Size(bs, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, +lq: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, was: Mk.Cells.there(Tu.layout(), bs, S.Cells{m, shown, notes, [S.Lane{0n, s0}]}),
+  +sz: {Wr2.Size(cs, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, +so: {Wr2.Size(bs, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, +lq: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, was: N.Cells.real(Tu.layout(), bs, S.Cells{m, shown, notes, [S.Lane{0n, s0}]}),
   +ag: Gc.Spots.aged(olds, old, top, mark), +w4: Gc.Le(4n, Nat.sub(base, S.Watch.words())), +bo: Gc.Le(base, old), +tp: Gc.Le(top, Mn.W(p)), +l1: Gc.Le(1n, pp), +qp: Gc.Le(Mn.W(Nat.add(np, Vn(p, n, pp))), Mn.W(p2)), +pq: Gc.Le(p2, q), +s64: Gc.Le(64n, Mn.W(Nat.add(np, Vn(p, n, pp))))) ->
-    Mk.Cells.there(Tu.layout(), cs, S.Cells{m, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), notes), [S.Lane{0n, Bare(k, base, Vn(p, n, pp), np, p2, next)}]}):
-  ((rs, (rn, _)), (+x, (+ex, +wi))) = was
+    N.Cells.real(Tu.layout(), cs, S.Cells{m, H.Show.of(S.Lay{Nil{}, olds}, shown), Ap.app(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), notes), [S.Lane{0n, Bare(k, base, Vn(p, n, pp), np, p2, next)}]}):
+  (+ra, (+x, (+ex, +wi))) = was
   +v = Vn(p, n, pp)
   +w = Mn.W(Nat.add(np, v))
   +hi = Mn.W(q)
   +ps = {S.Spaces.spans([S.Lane{0n, s0}], Tu.layout()) : H.Spots()}
   +wq = {(%half.size(q, lq) : Ap.Within(Ap.app(shown, Ap.app(notes, ps)), 0n, _); %K.some.inj(U32, x, U32.mul(U32.from_nat(q), 16384), Equal.trans(Maybe<&2, U32>, Some{x}, Wr2.Size(bs, 1), Some{U32.mul(U32.from_nat(q), 16384)}, Equal.sym(Maybe<&2, U32>, Wr2.Size(bs, 1), Some{x}, ex), so)) : Ap.Within(Ap.app(shown, Ap.app(notes, ps)), 0n, U32.to_nat(U32.shrn(_, 1n))); wi) : Ap.Within(Ap.app(shown, Ap.app(notes, ps)), 0n, hi)}
+  +r1 = {real.split(shown, Ap.app(notes, ps), ra) : Gc.And(N.Places.real(shown), N.Places.real(Ap.app(notes, ps)))}
+  +r2 = {real.split(notes, ps, L.snd(N.Places.real(shown), N.Places.real(Ap.app(notes, ps)), r1)) : Gc.And(N.Places.real(notes), N.Places.real(ps))}
+  +rs = {L.fst(N.Places.real(shown), N.Places.real(Ap.app(notes, ps)), r1) : N.Places.real(shown)}
+  +rn = {L.fst(N.Places.real(notes), N.Places.real(ps), r2) : N.Places.real(notes)}
   +w1 = {within.split(shown, Ap.app(notes, ps), 0n, hi, wq) : Gc.And(Ap.Within(shown, 0n, hi), Ap.Within(Ap.app(notes, ps), 0n, hi))}
   +w2 = {within.split(notes, ps, 0n, hi, L.snd(Ap.Within(shown, 0n, hi), Ap.Within(Ap.app(notes, ps), 0n, hi), w1)) : Gc.And(Ap.Within(notes, 0n, hi), Ap.Within(ps, 0n, hi))}
   +b4 = {K.le.trans(4n, Nat.sub(base, S.Watch.words()), base, w4, K.sub.le(base, S.Watch.words())) : Gc.Le(4n, base)}
@@ -228,8 +244,8 @@ def places(+m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +olds: H.Spots(), 
   +th = {K.le.trans(top, Mn.W(p), hi, tp, K.le.trans(Mn.W(p), Mn.W(v), hi, pv, vh)) : Gc.Le(top, hi)}
   +cw = {Sh.cells.within(olds, old, top, Ap.aged.within(olds, old, top, mark, ag)) : Ap.Within(H.Spots.cells(olds), old, top)}
   +pw = {(%Mn.end.is(n, pp, p) : Ap.Within(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), Mn.W(p), _); Fr.pieces.within(n, Mn.W(p), Mn.W(pp))) : Ap.Within(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), Mn.W(p), Mn.W(v))}
-  ((real.app(H.Spots.cells(olds), shown, real.cells(olds, old, top, o4, Ap.aged.within(olds, old, top, mark, ag)), rs), (real.app(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), notes, real.pieces(n, Mn.W(p), Mn.W(pp), p4, K.le.trans(1n, Nt.Page.words(), Mn.W(pp), {==}, Mr.one.page(pp, l1))), rn),
-      (w4, (K.le.trans(4n, Mn.W(p), Mn.W(v), p4, pv), (K.le.trans(4n, Mn.W(v), w, K.le.trans(4n, Mn.W(p), Mn.W(v), p4, pv), vw), Unit{}))))),
+  (real.app(Ap.app(H.Spots.cells(olds), shown), Ap.app(Ap.app(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), notes), S.Spaces.spans([S.Lane{0n, Bare(k, base, v, np, p2, next)}], Tu.layout())), real.app(H.Spots.cells(olds), shown, real.cells(olds, old, top, o4, Ap.aged.within(olds, old, top, mark, ag)), rs),
+      real.app(Ap.app(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), notes), S.Spaces.spans([S.Lane{0n, Bare(k, base, v, np, p2, next)}], Tu.layout()), real.app(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), notes, real.pieces(n, Mn.W(p), Mn.W(pp), p4), rn), (w4, (K.le.trans(4n, Mn.W(p), Mn.W(v), p4, pv), (K.le.trans(4n, Mn.W(v), w, K.le.trans(4n, Mn.W(p), Mn.W(v), p4, pv), vw), Unit{}))))),
     (U32.mul(U32.from_nat(q), 16384), (sz, (%Equal.sym(Nat, U32.to_nat(U32.shrn(U32.mul(U32.from_nat(q), 16384), 1n)), hi, half.size(q, lq)) : Ap.Within(Ap.app(Ap.app(H.Spots.cells(olds), shown), Ap.app(Ap.app(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), notes), S.Spaces.spans([S.Lane{0n, Bare(k, base, v, np, p2, next)}], Tu.layout()))), 0n, _);
       within.app(Ap.app(H.Spots.cells(olds), shown), Ap.app(Ap.app(Fr.Pieces(n, Mn.W(p), Mn.W(pp)), notes), S.Spaces.spans([S.Lane{0n, Bare(k, base, v, np, p2, next)}], Tu.layout())), 0n, hi,
         within.app(H.Spots.cells(olds), shown, 0n, hi, widen(H.Spots.cells(olds), old, top, hi, th, cw), L.fst(Ap.Within(shown, 0n, hi), Ap.Within(Ap.app(notes, ps), 0n, hi), w1)),

@@ -42,6 +42,35 @@ def Reached(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +c: Fl.Code, +u: 
 def Walked(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +g: Bool, +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside) -> Type:
   Either<Gone(k, bs, g, c, u, js), Reached(k, bs, hs, c, u, js, b)>
 
+def Dies.if(b: Bool, X: Data, Y: Data) -> Data:
+  match b:
+    case True{}:
+      X
+    case False{}:
+      Y
+
+# the step s is a state t on the frames fs, and f of t holds
+def Dies.at(s: Fl.Step, +fs: Ac.Fs(), -f: Fl.State -> Data) -> Data:
+  match s:
+    case Fl.Step.next{Fl.State{+c, +e, +js}}:
+      K.P2(A.Ex(Ac.Fs(), us => {js == On(us, fs) : Ac.Fs()}), f(Fl.State{c, e, js}))
+    case _:
+      {False{} == True{} : Bool}
+
+# As Gone, and before it is wrong it stays above the frames fs: a step of the k ones goes to wrong, and those before it are states on fs
+def Dies(k: Nat, +bs: List<&2, Fl.Block>, +s: Fl.Step, +fs: Ac.Fs()) -> Data:
+  match k:
+    case 0n:
+      {False{} == True{} : Bool}
+    case 1n+(+m):
+      Dies.at(s, fs, t => A.Ex(Bool, b => Dies.if(b, {Fl.State.step(bs, t) == Fl.Step.wrong{} : Fl.Step}, Dies(m, bs, Fl.State.step(bs, t), fs))))
+
+def Fallen(+k: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs()) -> Type:
+  {g == False{} : Bool} & (@+fs: Ac.Fs() -> Dies(k, bs, St(c, u, On(js, fs)), fs))
+
+def Walks(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +g: Bool, +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside) -> Type:
+  Either<Fallen(k, bs, g, c, u, js), Reached(k, bs, hs, c, u, js, b)>
+
 # The step before
 # ---------------
 
@@ -64,6 +93,46 @@ def run.up(+bs: List<&2, Fl.Block>, +s: Fl.State, +t: Fl.Step, +z: Fl.Step, e: {
   (+n, q) = h
   (1n+n, (%Equal.sym(Fl.Step, Fl.State.step(bs, s), t, e) : {Fl.State.run(n, bs, _) == z : Fl.Step}; q))
 
+# then it is wrong after k steps
+def dies.if(b: Bool, +m: Nat, +bs: List<&2, Fl.Block>, +s: Fl.Step, h: Dies.if(b, {s == Fl.Step.wrong{} : Fl.Step}, {Fl.State.run(m, bs, s) == Fl.Step.wrong{} : Fl.Step})) -> {Fl.State.run(m, bs, s) == Fl.Step.wrong{} : Fl.Step}:
+  match b:
+    case True{}:
+      %Equal.sym(Fl.Step, s, Fl.Step.wrong{}, h) : {Fl.State.run(m, bs, _) == Fl.Step.wrong{} : Fl.Step}
+      run.wrong(m, bs)
+    case False{}:
+      h
+
+def dies.both(b: Bool, -X: Data, -Y: Data, -Z: Data, h: Dies.if(b, X, Y), f: Y -> Z) -> Dies.if(b, X, Z):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      f(h)
+
+def dies.wrong(k: Nat, +bs: List<&2, Fl.Block>, s: Fl.Step, +fs: Ac.Fs(), h: Dies(k, bs, s, fs)) -> {Fl.State.run(k, bs, s) == Fl.Step.wrong{} : Fl.Step}:
+  match k s:
+    case 0n +s0:
+      K.ff({s0 == Fl.Step.wrong{} : Fl.Step}, h)
+    case 1n+(+m) Fl.Step.next{Fl.State{+c, +e, +js}}:
+      (_, d) = h
+      (+b, g) = d
+      dies.if(b, m, bs, Fl.State.step(bs, Fl.State{c, e, js}), dies.both(b, {Fl.State.step(bs, Fl.State{c, e, js}) == Fl.Step.wrong{} : Fl.Step}, Dies(m, bs, Fl.State.step(bs, Fl.State{c, e, js}), fs), {Fl.State.run(m, bs, Fl.State.step(bs, Fl.State{c, e, js})) == Fl.Step.wrong{} : Fl.Step}, g,
+        x => dies.wrong(m, bs, Fl.State.step(bs, Fl.State{c, e, js}), fs, x)))
+    case 1n+(+m) Fl.Step.done{+v}:
+      K.ff({Fl.State.run(1n+m, bs, Fl.Step.done{v}) == Fl.Step.wrong{} : Fl.Step}, h)
+    case 1n+(+m) Fl.Step.stuck{}:
+      K.ff({Fl.State.run(1n+m, bs, Fl.Step.stuck{}) == Fl.Step.wrong{} : Fl.Step}, h)
+    case 1n+(+m) Fl.Step.wrong{}:
+      K.ff({Fl.State.run(1n+m, bs, Fl.Step.wrong{}) == Fl.Step.wrong{} : Fl.Step}, h)
+
+def walks.walked(+k: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +g: Bool, +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs(), +b: Nc.Beside, h: Walks(k, bs, hs, g, c, u, js, b)) -> Walked(k, bs, hs, g, c, u, js, b):
+  match h:
+    case Inl{x}:
+      (e, r) = x
+      Inl{(e, +fs => dies.wrong(k, bs, St(c, u, On(js, fs)), fs, r(fs)))}
+    case Inr{r}:
+      Inr{r}
+
 def reached.up(+m: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +hs2: Nc.Holes(), +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs(), +c2: Fl.Code, +u2: Fl.Val, +js2: Ac.Fs(), +b: Nc.Beside,
   f: {Nc.Beside.find(1n+m, bs, St(c, u, js), hs) == Nc.Beside.find(m, bs, St(c2, u2, js2), hs2) : MB()},
   w: @+fs: Ac.Fs() -> {Fl.State.step(bs, Fl.State{c, u, On(js, fs)}) == St(c2, u2, On(js2, fs)) : Fl.Step}, r: Reached(m, bs, hs2, c2, u2, js2, b)) -> Reached(1n+m, bs, hs, c, u, js, b):
@@ -73,11 +142,11 @@ def reached.up(+m: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +hs2: Nc.Holes
 
 def walked.up(+m: Nat, +bs: List<&2, Fl.Block>, +hs: Nc.Holes(), +hs2: Nc.Holes(), +g: Bool, +c: Fl.Code, +u: Fl.Val, +js: Ac.Fs(), +c2: Fl.Code, +u2: Fl.Val, +js2: Ac.Fs(), +b: Nc.Beside,
   f: {Nc.Beside.find(1n+m, bs, St(c, u, js), hs) == Nc.Beside.find(m, bs, St(c2, u2, js2), hs2) : MB()},
-  w: @+fs: Ac.Fs() -> {Fl.State.step(bs, Fl.State{c, u, On(js, fs)}) == St(c2, u2, On(js2, fs)) : Fl.Step}, h: Walked(m, bs, hs2, g, c2, u2, js2, b)) -> Walked(1n+m, bs, hs, g, c, u, js, b):
+  w: @+fs: Ac.Fs() -> {Fl.State.step(bs, Fl.State{c, u, On(js, fs)}) == St(c2, u2, On(js2, fs)) : Fl.Step}, h: Walks(m, bs, hs2, g, c2, u2, js2, b)) -> Walks(1n+m, bs, hs, g, c, u, js, b):
   match h:
     case Inl{x}:
       (e, r) = x
-      Inl{(e, +fs => (%Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, u, On(js, fs)}), St(c2, u2, On(js2, fs)), w(fs)) : {Fl.State.run(m, bs, _) == Fl.Step.wrong{} : Fl.Step}; r(fs)))}
+      Inl{(e, +fs => ((js, {==}), (False{}, (%Equal.sym(Fl.Step, Fl.State.step(bs, Fl.State{c, u, On(js, fs)}), St(c2, u2, On(js2, fs)), w(fs)) : Dies(m, bs, _, fs); r(fs)))))}
     case Inr{r}:
       Inr{reached.up(m, bs, hs, hs2, c, u, js, c2, u2, js2, b, f, w, r)}
 
@@ -102,7 +171,7 @@ def not.found(-G: Type, -x: MB(), -y: MB(), -b: Nc.Beside, e: {x == y : MB()}, n
 # what is known where the walk is: b is found with holes, and u is like e
 def Walk(+m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside) -> Type:
   @+c: Fl.Code -> @+hs: Nc.Holes() -> @+e: Fl.Val -> @+u: Fl.Val -> @+js: Ac.Fs() -> @+js2: Ac.Fs() -> A.Same(hs, e, u) -> Te.Terms(g, e, u) ->
-    {Nc.Beside.find(m, bs, St(c, e, js), hs) == Some{b} : MB()} -> Walked(m, bs, hs, g, c, u, js2, b)
+    {Nc.Beside.find(m, bs, St(c, e, js), hs) == Some{b} : MB()} -> Walks(m, bs, hs, g, c, u, js2, b)
 
 # An instruction that uses no hole
 # --------------------------------
@@ -262,7 +331,7 @@ def found.on(-x: MB(), -y: MB(), -b: Nc.Beside, e: {x == y : MB()}, h: {x == Som
 
 def act.walk(o: Ac.Act, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Beside, +c: Fl.Code, +hs: Nc.Holes(), +e: Fl.Val, +u: Fl.Val, +js: Ac.Fs(), +js2: Ac.Fs(), +t: A.T(Ac.Head(c, hs)),
   +q: {Does(bs, c, hs, e, t) == o : Ac.Act}, +s: A.Same(hs, e, u), +ts: Te.Terms(g, e, u), h: {Nc.Beside.find(1n+m, bs, St(c, e, js), hs) == Some{b} : MB()}, ih: Walk(m, bs, g, b)) ->
-  Walked(1n+m, bs, hs, g, c, u, js2, b):
+  Walks(1n+m, bs, hs, g, c, u, js2, b):
   match o:
     case Ac.Act.stay{+d}:
       walked.up(m, bs, hs, hs, g, c, u, js2, d, u, js2, b, find.act(m, bs, c, hs, e, t, Ac.Act.stay{d}, q, u, s, js2), +fs => does(bs, c, hs, e, t, Ac.Act.stay{d}, q, u, s, On(js2, fs)),
@@ -272,6 +341,6 @@ def act.walk(o: Ac.Act, +m: Nat, +bs: List<&2, Fl.Block>, +g: Bool, +b: Nc.Besid
         ih(d, hs, Fl.Val.append(e, vs), Fl.Val.append(u, vs), js, js2, A.same.append(hs, e, u, vs, s), Te.terms.append(g, e, u, vs, A.same.length(hs, e, u, s), ts),
           found.on(Nc.Beside.find(1n+m, bs, St(c, e, js), hs), Nc.Beside.find(m, bs, St(d, Fl.Val.append(e, vs), js), hs), b, find.act(m, bs, c, hs, e, t, Ac.Act.bind{d, vs}, q, e, A.same.refl(hs, e), js), h)))
     case Ac.Act.stuck{}:
-      not.found(Walked(1n+m, bs, hs, g, c, u, js2, b), Nc.Beside.find(1n+m, bs, St(c, e, js), hs), Nc.Beside.find(m, bs, Fl.Step.stuck{}, hs), b, find.act(m, bs, c, hs, e, t, Ac.Act.stuck{}, q, e, A.same.refl(hs, e), js), find.stuck(m, bs, hs), h)
+      not.found(Walks(1n+m, bs, hs, g, c, u, js2, b), Nc.Beside.find(1n+m, bs, St(c, e, js), hs), Nc.Beside.find(m, bs, Fl.Step.stuck{}, hs), b, find.act(m, bs, c, hs, e, t, Ac.Act.stuck{}, q, e, A.same.refl(hs, e), js), find.stuck(m, bs, hs), h)
     case Ac.Act.wrong{}:
-      not.found(Walked(1n+m, bs, hs, g, c, u, js2, b), Nc.Beside.find(1n+m, bs, St(c, e, js), hs), Nc.Beside.find(m, bs, Fl.Step.wrong{}, hs), b, find.act(m, bs, c, hs, e, t, Ac.Act.wrong{}, q, e, A.same.refl(hs, e), js), find.wrong(m, bs, hs), h)
+      not.found(Walks(1n+m, bs, hs, g, c, u, js2, b), Nc.Beside.find(1n+m, bs, St(c, e, js), hs), Nc.Beside.find(m, bs, Fl.Step.wrong{}, hs), b, find.act(m, bs, c, hs, e, t, Ac.Act.wrong{}, q, e, A.same.refl(hs, e), js), find.wrong(m, bs, hs), h)
