@@ -25,7 +25,6 @@ import ./gc_sim.bend as Sm
 import ./gc_fits.bend as Ft
 import ./gc_list.bend as Li
 import ./gc_copy.bend as Cp
-import ./gc_back.bend as Bk
 import ./gc_steps.bend as St
 import ./gc_locals.bend as Lo
 import ./gc_code.bend as Co

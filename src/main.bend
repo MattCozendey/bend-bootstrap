@@ -106,6 +106,7 @@ import ./Compiler/Runtime/proofs/lane_gathered.bend as LaneGathered
 import ./Compiler/Runtime/proofs/lane_tidied.bend as LaneTidied
 import ./Compiler/Runtime/proofs/lane_real.bend as LaneReal
 import ./Compiler/Runtime/proofs/lane_real_collect.bend as LaneRealCollect
+import ./Compiler/Runtime/proofs/lane_real_asked.bend as LaneRealAsked
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
 import ./Targets/Spirv/Build/proofs/lanes_apart.bend as LanesApart
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
