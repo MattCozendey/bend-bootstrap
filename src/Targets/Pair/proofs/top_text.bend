@@ -77,8 +77,14 @@ def Into(~A: Data, ~read: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~drive: H.Liv
   (@+f: Nat -> @+x: A -> @+a: Nat -> @+n: Nat -> {I.read(into(f)(x), a, n) == read(x)(a)(n) : Maybe<&2, T.Bytes()>}) &
   (@+l: H.Live -> @+m: Bool -> @+f: Nat -> @+x: A -> @+bs: T.Bytes() -> {I.step(l, m, into(f)(x), bs) == I.wrap(~A, drive(l)(m)(f)(x)(bs), into(f)) : Maybe<&2, H.Pulse<I.X>>})
 
-# THE LAW. For each run of the loop there are choices of the pair, and the pair ends as the loop does.
-# done: the law the_pair_that_ships_is_a_pair (Model/target.bend) covers a run that has too little fuel
+# THE LAW. For each run of the loop there are choices of the pair, and the pair ends as the loop does. The ends of the pair, and what the loop gives:
+#   halt: the result of main, after the same requests.
+#   yield: the user has no more responses, after the same requests.
+#   out_of_memory, out_of_stack, refused, trap, or no_result, which is also the end of a main whose machine is lost: the ordinary program runs again with the
+#     same input and responses, and goes on after the requests that the user has seen (End.outcome).
+#   an end of the helper, or a lost helper, is no end of the pair: main goes on alone.
+# done leaves out only not_done: the loop or a role had too little fuel, and the run says so. When the module of the coordinator stops too early,
+# the ordinary program runs again too: own_law.bend says it for the run of the law the_pair_that_ships_is_a_pair (Model/target.bend)
 def Coordinator.is_link(~Da: Data, ~Db: Data, ~Sa: Data, ~Sb: Data, ~A: Data, ~B: Data, ~size_a: Da -> Sa, ~size_b: Db -> Sb,
   ~start_a: T.Bytes() -> Da -> A, ~start_b: T.Bytes() -> Db -> B, ~read_a: A -> Nat -> Nat -> Maybe<&2, T.Bytes()>, ~read_b: B -> Nat -> Nat -> Maybe<&2, T.Bytes()>,
   ~drive_a: H.Live -> Bool -> Nat -> A -> T.Bytes() -> Maybe<&2, H.Pulse<A>>, ~drive_b: H.Live -> Bool -> Nat -> B -> T.Bytes() -> Maybe<&2, H.Pulse<B>>,
