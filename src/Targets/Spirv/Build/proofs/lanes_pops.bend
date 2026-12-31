@@ -152,21 +152,21 @@ def pops.of(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Note
   (ds, (u, (j2, (T.sets.stay(zs, ds, [G.Again()], G.Goes(), 1, rz, {==}, again(zs), T.sets.stay(fs, zs, [G.Ent()], G.Goes(), 1, rf, {==}, jz, go)), (ht, (bef, (wr, +ps => g => after(own, es, xs, vs, v, zs, u, ps, n, ms, two, cs, s, b, yl, q, l, j1, j2, f, ht, Le.knows([Le.Known{G.Again(), 1}], zs, G.Again(), 1, rz, {==}, {==}), bef, next, g))))))))
 
 # The lane before the turn, as Back.pops.law asks it. x: the phase of the last entry
-def Last(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +b: U32, +x: U32) -> Data:
-  Gc.And(Gc.And(J.Room(own, es, xs), Gc.And(J.Stands(lane, cs, s, v), Gc.And(Nw.Room.now(S.Cells.mem(cs), s, J.Count(own, es, xs)), Gc.And(J.Frame.word(n, cs, s, f, fs, l, h), J.Kept.in(es, cs, v))))),
+def Last(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +l: U32, +b: U32, +x: U32) -> Data:
+  Gc.And(Gc.And(J.Room(own, es, xs), Gc.And(J.Stands(lane, cs, s, v), Gc.And(Nw.Room.now(S.Cells.mem(cs), s, J.Count(own, es, xs)), Gc.And(P.Ne(l), J.Kept.in(es, cs, v))))),
     Gc.And(Gc.And(S.Vars.has(vs, G.Again(), 0), Gc.And(S.Vars.has(vs, G.Bank(), b), Gc.Alt({b == 0 : U32}, {b == 1 : U32}))), Gc.And(J.Last.is(vs, x, l), Gc.And({U32.is_eq(x, 1) == False{} : Bool}, {U32.is_eq(x, 3) == False{} : Bool}))))
 
-def pops.from(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +yl: U32, +yh: U32, +q: U32, +b: U32, +x: U32, +l: Long(vs), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), a: Last(lane, own, es, xs, vs, v, n, cs, s, f, fs, yl, yh, b, x),
+def pops.from(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +yl: U32, +yh: U32, +q: U32, +b: U32, +x: U32, +l: Long(vs), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), a: Last(lane, own, es, xs, vs, v, cs, s, yl, b, x),
   +fi: First(vs, yl, q), +hq: S.Vars.has(vs, G.Late.var(), q), +ev: {U32.and(q, 1) == 0 : U32}, h: Jo.Before.end(vs, v, yl, yh)) -> Pops(own, es, xs, vs, v, n, ms, two, cs, s, b):
   match a h:
     case Tuple{Tuple{+rm, Tuple{+st, Tuple{+nu, Tuple{+fw, +kp}}}}, Tuple{Tuple{ha, Tuple{hb, bb}}, Tuple{Tuple{hp, hw}, Tuple{+n1, +n3}}}} Tuple{+ws, Tuple{+j, Tuple{+tk, Tuple{+go, Tuple{+kl, Tuple{_, run}}}}}}:
       +r = {T.room(vs, l) : Le.Room(vs)}
-      pops.of(own, es, xs, vs, v, ws, n, ms, two, cs, s, b, yl, q, l, j, fi, hq, ev, tk, go, run, P.held(own, es, xs, lane, f, fs, yh, ws, v, n, ms, two, cs, s, yl, x, T.room(ws, Jo.long.sets(vs, ws, Jo.Known(), l, j)), T.sets.stay(vs, ws, Jo.Known(), G.Again(), 0, r, {==}, j, ha), kl,
+      pops.of(own, es, xs, vs, v, ws, n, ms, two, cs, s, b, yl, q, l, j, fi, hq, ev, tk, go, run, P.held(own, es, xs, lane, ws, v, n, ms, two, cs, s, yl, x, T.room(ws, Jo.long.sets(vs, ws, Jo.Known(), l, j)), T.sets.stay(vs, ws, Jo.Known(), G.Again(), 0, r, {==}, j, ha), kl,
         (T.sets.stay(vs, ws, Jo.Known(), G.Phase(), x, r, {==}, j, hp), T.sets.stay(vs, ws, Jo.Known(), G.Watch(), yl, r, {==}, j, hw)), n1, n3, rm, kp, st, Jo.tracks(own, es, xs, False{}, False{}, vs, ws, Jo.Known(), v, n, ms, two, cs, s, r, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), j, t), nu, fw, b, bb)(T.sets.stay(vs, ws, Jo.Known(), G.Bank(), b, r, {==}, j, hb)))
 
 # LEMMA
-def pops(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +k: U32, +b: U32, +x: U32,
-  +l: Long(vs), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), a: Last(lane, own, es, xs, vs, v, n, cs, s, f, fs, yl, yh, b, x), +h: Jo.Returns(vs, v, xl, xh, yl, yh, q, k)) -> Pops(own, es, xs, vs, v, n, ms, two, cs, s, b):
+def pops(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +k: U32, +b: U32, +x: U32,
+  +l: Long(vs), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), a: Last(lane, own, es, xs, vs, v, cs, s, yl, b, x), +h: Jo.Returns(vs, v, xl, xh, yl, yh, q, k)) -> Pops(own, es, xs, vs, v, n, ms, two, cs, s, b):
   match h:
     case Tuple{Tuple{+hc, _}, Tuple{Tuple{+hq, Tuple{_, Tuple{+hs, +hf}}}, Tuple{_, Tuple{_, Tuple{_, +ev}}}}}:
-      pops.from(lane, own, es, xs, vs, v, n, ms, two, cs, s, f, fs, yl, yh, q, b, x, l, t, a, (hc, (hs, (hf, (hq, ev)))), hq, ev, Jo.before(vs, v, xl, xh, yl, yh, q, k, l, h))
+      pops.from(lane, own, es, xs, vs, v, n, ms, two, cs, s, yl, yh, q, b, x, l, t, a, (hc, (hs, (hf, (hq, ev)))), hq, ev, Jo.before(vs, v, xl, xh, yl, yh, q, k, l, h))

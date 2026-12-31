@@ -61,16 +61,16 @@ def run(+vs: List<&2, U32>, +v: Mm.Buffers, +x: U32, +r: Le.Room(vs), hp: S.Vars
 def First(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
   {Me.Code.run(J.Back.first(), 0, 0, 0, vs, v) == Me.Code.run(G.Seq(G.Pop(), G.Top.late()), 0, 0, 0, Start(vs), v) : R.End()} & J.Pops(G.Seq(G.Pop(), G.Top.late()), own, es, xs, Start(vs), v, n, ms, two, cs, s, b)
 
-# LEMMA. l, h: the frame that the lane watches. No value goes to it
-def first(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +x: U32, +b: U32, +long: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat},
-  +rm: J.Room(own, es, xs), +st: J.Stands(lane, cs, s, v), +t: J.Tracks(own, es, xs, False{}, True{}, vs, v, n, ms, two, cs, s), +nu: Nw.Room.now(S.Cells.mem(cs), s, J.Count(own, es, xs)), +fw: J.Frame.word(n, cs, s, f, fs, l, h), +kp: J.Kept.in(es, cs, v), +ha: S.Vars.has(vs, G.Again(), 0), +hb: S.Vars.has(vs, G.Bank(), b), e: Gc.Alt({b == 0 : U32}, {b == 1 : U32}),
+# LEMMA. l: the frame that the lane watches. No value goes to it
+def first(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +l: U32, +x: U32, +b: U32, +long: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat},
+  +rm: J.Room(own, es, xs), +st: J.Stands(lane, cs, s, v), +t: J.Tracks(own, es, xs, False{}, True{}, vs, v, n, ms, two, cs, s), +nu: Nw.Room.now(S.Cells.mem(cs), s, J.Count(own, es, xs)), +fw: P.Ne(l), +kp: J.Kept.in(es, cs, v), +ha: S.Vars.has(vs, G.Again(), 0), +hb: S.Vars.has(vs, G.Bank(), b), e: Gc.Alt({b == 0 : U32}, {b == 1 : U32}),
   +la: J.Last.is(vs, x, l), +n3: {U32.is_eq(x, 3) == False{} : Bool}) -> First(own, es, xs, vs, v, n, ms, two, cs, s, b):
   +r = {T.room(vs, long) : Le.Room(vs)}
   +ws = {Start(vs) : List<&2, U32>}
   +j = {sets(vs) : J.Sets(vs, ws, [G.Join()])}
   +hp = {K.p2.fst(S.Vars.has(vs, G.Phase(), x), S.Vars.has(vs, G.Watch(), l), la) : S.Vars.has(vs, G.Phase(), x)}
   +hw = {K.p2.snd(S.Vars.has(vs, G.Phase(), x), S.Vars.has(vs, G.Watch(), l), la) : S.Vars.has(vs, G.Watch(), l)}
-  (run(vs, v, x, r, hp, n3), P.pops.of(G.Pop(), own, es, xs, ws, v, n, ms, two, cs, s, b, P.banked(own, es, xs, lane, f, fs, h, ws, v, n, ms, two, cs, s, l, x, T.room(ws, Jo.long.sets(vs, ws, [G.Join()], long, j)), T.sets.stay(vs, ws, [G.Join()], G.Again(), 0, r, {==}, j, ha), G.Pop(),
+  (run(vs, v, x, r, hp, n3), P.pops.of(G.Pop(), own, es, xs, ws, v, n, ms, two, cs, s, b, P.banked(own, es, xs, lane, ws, v, n, ms, two, cs, s, l, x, T.room(ws, Jo.long.sets(vs, ws, [G.Join()], long, j)), T.sets.stay(vs, ws, [G.Join()], G.Again(), 0, r, {==}, j, ha), G.Pop(),
     (T.sets.stay(vs, ws, [G.Join()], G.Phase(), x, r, {==}, j, hp), T.sets.stay(vs, ws, [G.Join()], G.Watch(), l, r, {==}, j, hw)), {==}, n3, rm, kp, st, tracks(own, es, xs, vs, v, n, ms, two, cs, s, r, t), nu, fw, b, e)(T.sets.stay(vs, ws, [G.Join()], G.Bank(), b, r, {==}, j, hb))))
 
 # LEMMA. ws, u: where Back.first ends

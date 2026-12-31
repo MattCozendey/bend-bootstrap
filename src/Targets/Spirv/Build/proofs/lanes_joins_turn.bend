@@ -89,7 +89,7 @@ def goes(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>,
         Jo.tracks(own, es, ns, False{}, True{}, ds, zs, Done.vars(), v, n, ms, two, cs, s, rd2, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), je, t), Bs.sets.wide(y0, zs, List.append(&2, U32, Jo.Joined.vars(), Done.vars()), Pt.Middle.vars(), {==}, jz), Bs.sets.wide(ps, zs, [G.Goes()], Po.Behind.vars(), {==}, zero(ps)), none(v))
 
 # LEMMA
-def turn(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +f: Fl.Frame, +fs: S.Frames(), +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space,
+def turn(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space,
   +l: Pt.Long(vs), +t: J.Tracks(own, es, ns, False{}, False{}, vs, v, n, ms, two, cs, s), +a: J.Last.is(vs, 1, yl), +again: S.Vars.has(vs, G.Again(), 0), +h8: Gc.Le(J.Offered(own, es), 8n), +hd: Pt.Reads(vs, v, xs, xl, p, e, alt, fp, g), +re: Jo.Returns(xs, v, xl, xh, yl, yh, q, k), +sl: Pt.Slot(v, two, alt, e), quiet: Pt.Quiet(Jo.Joined.vars(), Pt.On(xs, g), v, xl, yl, yh, e, alt, fp)) ->
   Pt.Closed(own, es, ns, True{}, vs, v, Nil{}, xl, e, alt, fp, n, ms, two, cs, s):
   +jx = {K.p2.snd(J.Runs(Ks.Turn.head(), vs, v, xs, v), J.Sets(vs, xs, Pt.Head.vars()), Pt.head.of(vs, v, xs, xl, p, e, alt, fp, g, hd)) : J.Sets(vs, xs, Pt.Head.vars())}
@@ -99,5 +99,5 @@ def turn(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>,
   +y0 = {Pt.On(xs, g) : List<&2, U32>}
   +jy = {T.sets.then(vs, xs, y0, Pt.Head.vars(), [G.Goes()], jx, Pt.on(xs, g)) : J.Sets(vs, y0, Pt.Begin.vars())}
   goes(own, es, ns, vs, v, xs, xl, xh, yl, yh, q, p, e, alt, fp, k, g, n, ms, two, cs, s, l, hd, Pt.mark(vs, v, xs, xl, xh, yl, yh, q, k, p, e, alt, fp, g, rx, hd, re), re, again, sl, h8, quiet,
-    Jo.joins(own, es, ns, y0, v, n, ms, two, cs, s, f, fs, xl, xh, yl, yh, q, k, Jo.long.sets(vs, y0, Pt.Begin.vars(), l, jy), Jo.tracks(own, es, ns, False{}, False{}, vs, y0, Pt.Begin.vars(), v, n, ms, two, cs, s, rv, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), jy, t),
+    Jo.joins(own, es, ns, y0, v, n, ms, two, cs, s, xl, xh, yl, yh, q, k, Jo.long.sets(vs, y0, Pt.Begin.vars(), l, jy), Jo.tracks(own, es, ns, False{}, False{}, vs, y0, Pt.Begin.vars(), v, n, ms, two, cs, s, rv, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), jy, t),
       (T.sets.stay(vs, y0, Pt.Begin.vars(), G.Phase(), 1, rv, {==}, jy, K.p2.fst(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), a)), T.sets.stay(vs, y0, Pt.Begin.vars(), G.Watch(), yl, rv, {==}, jy, K.p2.snd(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), a))), Pt.returns(xs, v, g, xl, xh, yl, yh, q, k, rx, re)))

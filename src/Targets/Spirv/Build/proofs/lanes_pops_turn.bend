@@ -130,8 +130,8 @@ def returns(+xs: List<&2, U32>, +v: Mm.Buffers, +g: U32, +xl: U32, +xh: U32, +yl
 def Begin.vars() -> List<&2, U32>:
   List.append(&2, U32, Head.vars(), [G.Goes()])
 
-def lasts(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +ys: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +b: U32, +x: U32, +r: Le.Room(vs), +j: J.Sets(vs, ys, Begin.vars()), a: Po.Last(lane, own, es, ns, vs, v, n, cs, s, f, fs, l, h, b, x)) ->
-  Po.Last(lane, own, es, ns, ys, v, n, cs, s, f, fs, l, h, b, x):
+def lasts(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +ys: List<&2, U32>, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +l: U32, +b: U32, +x: U32, +r: Le.Room(vs), +j: J.Sets(vs, ys, Begin.vars()), a: Po.Last(lane, own, es, ns, vs, v, cs, s, l, b, x)) ->
+  Po.Last(lane, own, es, ns, ys, v, cs, s, l, b, x):
   match a:
     case Tuple{one, Tuple{Tuple{a1, Tuple{a2, a3}}, Tuple{Tuple{b1, b2}, ne}}}:
       (one, ((T.sets.stay(vs, ys, Begin.vars(), G.Again(), 0, r, {==}, j, a1), (T.sets.stay(vs, ys, Begin.vars(), G.Bank(), b, r, {==}, j, a2), a3)), ((T.sets.stay(vs, ys, Begin.vars(), G.Phase(), x, r, {==}, j, b1), T.sets.stay(vs, ys, Begin.vars(), G.Watch(), l, r, {==}, j, b2)), ne)))
@@ -299,8 +299,8 @@ def mark(+vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +xh: 
       Tm.marked(Ma.Op.goto_one{}, Ma.Y(), Ma.YH(), also, J.Goto(), J.Goto(), xs, v, g, Me.Bit(J.Jump.is_frame(yh)), Le.there(xs, G.Goes(), rx, {==}), hm, frame(On(xs, g), v, yh, T.sets.stay(xs, On(xs, g), [G.Goes()], Ma.YHi(), yh, rx, {==}, on(xs, g), a5)), gn)
 
 # LEMMA
-def turn(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +f: Fl.Frame, +fs: S.Frames(), +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +x: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32,
-  +l: Long(vs), +t: J.Tracks(own, es, ns, False{}, False{}, vs, v, n, ms, two, cs, s), +a: Po.Last(lane, own, es, ns, vs, v, n, cs, s, f, fs, yl, yh, b, x), +hd: Reads(vs, v, xs, xl, p, e, alt, fp, g), +re: Jo.Returns(xs, v, xl, xh, yl, yh, q, k), +sl: Slot(v, two, alt, e), quiet: Quiet(Po.First.set(), On(xs, g), v, xl, yl, yh, e, alt, fp)) -> Turned(own, es, ns, vs, v, xl, e, alt, fp, n, ms, two, cs, s, b):
+def turn(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +x: U32, +p: U32, +e: U32, +alt: U32, +fp: U32, +k: U32, +g: U32, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32,
+  +l: Long(vs), +t: J.Tracks(own, es, ns, False{}, False{}, vs, v, n, ms, two, cs, s), +a: Po.Last(lane, own, es, ns, vs, v, cs, s, yl, b, x), +hd: Reads(vs, v, xs, xl, p, e, alt, fp, g), +re: Jo.Returns(xs, v, xl, xh, yl, yh, q, k), +sl: Slot(v, two, alt, e), quiet: Quiet(Po.First.set(), On(xs, g), v, xl, yl, yh, e, alt, fp)) -> Turned(own, es, ns, vs, v, xl, e, alt, fp, n, ms, two, cs, s, b):
   match a hd re:
     case Tuple{Tuple{+rm, +o2}, Tuple{Tuple{+again, +o3}, +o4}} Tuple{Tuple{+head, +jx}, Tuple{Tuple{+hm, +gn}, +more}} Tuple{Tuple{+a1, Tuple{+a2, Tuple{+a3, Tuple{+a4, +a5}}}}, +rs}:
       +rv = {T.room(vs, l) : Le.Room(vs)}
@@ -310,5 +310,5 @@ def turn(+lane: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +ns: List<&
       +jy = {T.sets.then(vs, xs, y0, Head.vars(), [G.Goes()], jx, on(xs, g)) : J.Sets(vs, y0, Begin.vars())}
       +re2 = {((a1, (a2, (a3, (a4, a5)))), rs) : Jo.Returns(xs, v, xl, xh, yl, yh, q, k)}
       goes(own, es, ns, vs, v, xs, xl, xh, yl, yh, q, p, e, alt, fp, k, g, n, ms, two, cs, s, b, l, ((head, jx), ((hm, gn), more)), mark(vs, v, xs, xl, xh, yl, yh, q, k, p, e, alt, fp, g, rx, ((head, jx), ((hm, gn), more)), re2), re2, again, sl, rm, quiet,
-        Po.pops(lane, own, es, ns, y0, v, n, ms, two, cs, s, f, fs, xl, xh, yl, yh, q, k, b, x, Jo.long.sets(vs, y0, Begin.vars(), l, jy), Jo.tracks(own, es, ns, False{}, False{}, vs, y0, Begin.vars(), v, n, ms, two, cs, s, rv, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), jy, t),
-          lasts(lane, own, es, ns, vs, y0, v, n, cs, s, f, fs, yl, yh, b, x, rv, jy, ((rm, o2), ((again, o3), o4))), returns(xs, v, g, xl, xh, yl, yh, q, k, rx, re2)))
+        Po.pops(lane, own, es, ns, y0, v, n, ms, two, cs, s, xl, xh, yl, yh, q, k, b, x, Jo.long.sets(vs, y0, Begin.vars(), l, jy), Jo.tracks(own, es, ns, False{}, False{}, vs, y0, Begin.vars(), v, n, ms, two, cs, s, rv, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), jy, t),
+          lasts(lane, own, es, ns, vs, y0, v, cs, s, yl, b, x, rv, jy, ((rm, o2), ((again, o3), o4))), returns(xs, v, g, xl, xh, yl, yh, q, k, rx, re2)))

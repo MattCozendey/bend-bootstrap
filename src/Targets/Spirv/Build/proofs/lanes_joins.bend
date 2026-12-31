@@ -10,6 +10,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Native/impl.bend as Nt
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
@@ -162,7 +163,7 @@ def joined(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted
   +ht = {T.sets.stay(ws, ds, [G.Join()], G.Taken(), 0, rw, {==}, g, tk) : S.Vars.has(ds, G.Taken(), 0)}
   (ds, (jj, (T.sets.stay(ws, ds, [G.Join()], G.Goes(), 1, rw, {==}, g, go), (ht, (bef, (t, +zs => +w => m => whole(vs, v, ds, zs, w, l, jj, hc, hs, hf, ht, bef, m)))))))
 
-def joins.from(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +yl: U32, +yh: U32, +q: U32, +l: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat},
+def joins.from(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +yl: U32, +yh: U32, +q: U32, +l: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat},
   t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), +la: J.Last.is(vs, 1, yl), +hc: S.Vars.has(vs, Ma.Code(), J.Goto()), +hs: S.Vars.has(vs, Ma.Sp(), 1), +hf: S.Vars.has(vs, G.Fail(), 0), +hq: S.Vars.has(vs, G.Late.var(), q), +ev: {U32.and(q, 1) == 0 : U32}, b: Before.end(vs, v, yl, yh)) -> Joined(own, es, xs, vs, v, n, ms, two, cs, s):
   (+ws, b1) = b
   (+j, b2) = b1
@@ -171,11 +172,11 @@ def joins.from(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.N
   (kl, b4) = b3
   (kh, run) = b4
   +r = {T.room(vs, l) : Le.Room(vs)}
-  joined(own, es, xs, vs, v, n, ms, two, cs, s, yl, yh, q, ws, l, j, tk, go, run, hc, hs, hf, hq, ev, Ba.back.enters.law()(own)(es)(xs)(ws)(v)(n)(ms)(two)(cs)(s)(f)(fs)(yl)(yh)(long.sets(vs, ws, Known(), l, j))(tracks(own, es, xs, False{}, False{}, vs, ws, Known(), v, n, ms, two, cs, s, r, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), j, t))(kl)(kh)((T.sets.stay(vs, ws, Known(), G.Phase(), 1, r, {==}, j, K.p2.fst(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), la)), T.sets.stay(vs, ws, Known(), G.Watch(), yl, r, {==}, j, K.p2.snd(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), la)))))
+  joined(own, es, xs, vs, v, n, ms, two, cs, s, yl, yh, q, ws, l, j, tk, go, run, hc, hs, hf, hq, ev, Ba.back.enters.law()(own)(es)(xs)(ws)(v)(n)(ms)(two)(cs)(s)(Fl.Frame{Nt.Fn.rt{0n}, Fl.Val.nil{}})(Nil{})(yl)(yh)(long.sets(vs, ws, Known(), l, j))(tracks(own, es, xs, False{}, False{}, vs, ws, Known(), v, n, ms, two, cs, s, r, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))), j, t))(kl)(kh)((T.sets.stay(vs, ws, Known(), G.Phase(), 1, r, {==}, j, K.p2.fst(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), la)), T.sets.stay(vs, ws, Known(), G.Watch(), yl, r, {==}, j, K.p2.snd(S.Vars.has(vs, G.Phase(), 1), S.Vars.has(vs, G.Watch(), yl), la)))))
 
 # LEMMA
-def joins(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +k: U32,
+def joins(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +q: U32, +k: U32,
   +l: {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}, t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), +la: J.Last.is(vs, 1, yl), +h: Returns(vs, v, xl, xh, yl, yh, q, k)) -> Joined(own, es, xs, vs, v, n, ms, two, cs, s):
   match h:
     case Tuple{Tuple{hc, _}, Tuple{Tuple{hq, Tuple{_, Tuple{hs, hf}}}, Tuple{_, Tuple{_, Tuple{_, ev}}}}}:
-      joins.from(own, es, xs, vs, v, n, ms, two, cs, s, f, fs, yl, yh, q, l, t, la, hc, hs, hf, hq, ev, before(vs, v, xl, xh, yl, yh, q, k, l, h))
+      joins.from(own, es, xs, vs, v, n, ms, two, cs, s, yl, yh, q, l, t, la, hc, hs, hf, hq, ev, before(vs, v, xl, xh, yl, yh, q, k, l, h))
