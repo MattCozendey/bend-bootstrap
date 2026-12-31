@@ -11,8 +11,13 @@ import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_heap.bend as Sh
-import ./main_end_spec.bend as Es
 import ./low_kept.bend as Lo
+
+# the layout. Not from main_end_spec.bend: its laws need files that need this one
+def Fix.y(x: Ss.Fix) -> Rt.Layout:
+  match x:
+    case Ss.Fix{y, _, _, _, _}:
+      y
 
 def hp.start(+y: Rt.Layout, r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, fit: Gc.Regs.fit(y, r, new, old)) -> Gc.Le(Rt.Layout.start(y), Gc.Regs.hp(r)):
   match r fit:
@@ -27,7 +32,7 @@ def Here.mem(h: Ss.Here) -> List<&2, Nt.Wd>:
       m
 
 # FACT: k words from 24 on, when the cells start past them
-def safe(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h), +k: Nat, +le: Gc.Le(Nat.add(k, 24n), Rt.Layout.start(Es.Fix.y(x)))) -> Lo.Safe(k, Here.mem(h), Ss.Here.state(h)):
+def safe(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h), +k: Nat, +le: Gc.Le(Nat.add(k, 24n), Rt.Layout.start(Fix.y(x)))) -> Lo.Safe(k, Here.mem(h), Ss.Here.state(h)):
   match x h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, Gc.Regs{+hp, +lim, +w1, +w2, +top, +full, +end, +next}, +g, +new, +old}:
       +r = {Gc.Regs{hp, lim, w1, w2, top, full, end, next} : Gc.Regs}
