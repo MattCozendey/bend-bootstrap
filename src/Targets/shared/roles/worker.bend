@@ -422,7 +422,7 @@ def Role.funs(+b: Nat, +y: Rt.Layout, +ns: Nm.Names, ps: List<&2, Part>) -> List
 def Worker.of(~memory: Rt.Layout, st: List<&2, Nt.Fun>, hs: List<&2, Nt.Part>, cs: List<&2, Cu.Cut>, +b: Nat, +ns: Nm.Names) -> Rup.Source:
   Rup.Source{Runtime.role(Co.Runtime.funs(~Collect.room, ~(a => n => x => Collect.then(a, n, x)), Code.alloc(b), memory), b, Ss.Layout.role(memory)), List.append(&2, Nt.Fun, st, Role.funs(b, memory, ns, Cuts.parts(cs, ns))), hs}
 
-def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, b: Nat, ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
+def Worker.with(~memory: Rt.Layout, ~limits: Cfg.Limits, st: List<&2, Nt.Fun>, +ps: List<&2, Fs.Part>, +b: Nat, ns: Nm.Names, few: Bool) -> Maybe<&2, Rup.Source>:
   match few:
     case True{}:
       +cs = Cu.Parts.cuts(ps, 0n, Cu.End.call{})
