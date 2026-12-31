@@ -212,7 +212,7 @@ def Got.is(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks:
   match e:
     case Rm.Got.goes{+r, +m, +rg, +g, +cs}:
       Sp.And({Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, Sp.And(Since(Old(q), ks, was, xs, m, r), Sp.And(Fit(y, q, rg, Nil{}, cs), Sp.And({Sp.Regs.end(rg) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(En.Grown(g0, g),
-        Sp.And(Sh.Sees.list(xs, m, Nil{}, cs, ks, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Sp.Regs.end(rg)), Sp.And(Topped(q, rg, cs), Sp.And(Sp.Le(Rm.Top(rg), Sp.Regs.end(rg)),
+        Sp.And(Sh.Sees.list(xs, m, Nil{}, cs, ks, r), Sp.And(Sp.Regs.room(rg, a), Sp.And(Sp.Lim.bounds(y, lq, rg), Sp.And(Sp.Le(Nat.add(Sp.Tree.count(xs), r), Rm.Top(rg)), Sp.And(Topped(q, rg, cs), Sp.And(Sp.Le(Rm.Top(rg), Sp.Regs.end(rg)),
           Dense(dn, q, m, cs, ks, Rm.Top(rg), Sp.Tree.count(xs), r, xs)))))))))))))
     case Rm.Got.full{+m, _, +g}:
       Sp.And(En.Grown(g0, g), Sp.And({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.And(En.Stopped(y, g0, g), Kept(ks, was, m))))
@@ -368,7 +368,7 @@ def room.small(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +
       +f = Ft.near(Nat.add(a, Start(q)), end, c, Rm.room.two(a, Start(q), end, U32.to_nat(Sp.Ask.most()), ask, se))
       (e, (D.fun.run(Room.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{a}], St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==}, Inr{(test.room(m, rg, g, us, q, r, a, False{}, placed, f, O.lt.no(Lim(q), Nat.add(a, Start(q)), le)), (Nt.Wd.adr{r}, ({==}, {==})))}),
         ((wf, (same, (Inl{({==}, (K.le.refl(Start(q)), (hs, (fit, te))))}, (pg, (ok, (En.grown.refl(g, Re.engine.le(g, ok)), (holds, (le, (bounds.small(y, fine, q, lq, g, a, Start(q), from, to, top, full, end, next, al, ot, b, as),
-          (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end, rn, te), ((fit, Inl{{==}}), (te, dense)))))))))))), Unit{})))
+          (rn, ((fit, Inl{{==}}), (te, dense)))))))))))), Unit{})))
 
 # the sum of the code, for spare words that the memory has
 def room.exp(+y: Rt.Layout, +a: Nat, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +ask: Sp.Le(a, U32.to_nat(Sp.Ask.most())), +te: Sp.Le(top, end), +se: Sp.Le(Rt.Layout.spare(y), end)) ->
@@ -396,7 +396,7 @@ def room.big(+k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: R.Places, +lq
             Inr{({==}, (Nt.Wd.adr{top}, ({==}, (Nt.Wd.adr{Nat.add(a, top)}, (O.plus(top, a, Rm.room.fit(a, top, end, c, Ft.wide.up(a, ask), te)), (Nt.Wd.adr{r}, ({==}, {==})))))))}))))))}),
         ((wf, (same, (Inr{(apart.big(y, q, a, top, lt, hs, M.le.or(Start(q), top)), (K.le.trans(Old(q), top, Nat.add(a, top), ot, L.le.up(a, top)), ({==}, (fit, (K.le.trans(top, Nat.add(a, top), arg, L.le.up(a, top), L.le.up(Rt.Layout.spare(y), Nat.add(a, top))), le)))))}, (pg2, (Re.engine.later(g, h, gr, ok), (gr, (holds,
           (K.le.refl(Nat.add(a, top)), (Rm.bounds(y, lq, g, a, top, Nat.add(a, top), from, to, top, full, end, end2, next, b, as, up, K.le.refl(Nat.add(a, top))),
-            (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end2, rn, K.le.trans(top, end, end2, te, up)), ((fit, Inr{K.le.refl(top)}), (K.le.trans(top, end, end2, te, up), dense)))))))))))), Unit{})))
+            (rn, ((fit, Inr{K.le.refl(top)}), (K.le.trans(top, end, end2, te, up), dense)))))))))))), Unit{})))
     case Rm.Rest{+from, +to, +top, +full, +end, +next} Tuple{+placed, Tuple{+al, Tuple{Tuple{+hs, +se}, Tuple{+holds, Tuple{+wf, Tuple{+same, Tuple{+dense, Tuple{+pg, Tuple{+c, Tuple{+ok, Tuple{+fit, Tuple{+te, Tuple{+rn, Tuple{+b, +as}}}}}}}}}}}}}} +sp0 Inr{Tuple{+h, Tuple{+end2, Tuple{run, Tuple{+short, Tuple{+gr, Tuple{+no, +why}}}}}}}:
       +rg = {Sp.Regs{Start(q), Lim(q), from, to, top, full, end, next} : Sp.Regs}
       +rg1 = {Sp.Regs{Start(q), Lim(q), from, to, top, full, end2, next} : Sp.Regs}
