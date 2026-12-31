@@ -69,10 +69,10 @@ def Grew(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +q: Nat, +e: Nat, +m: T.Mem(), +r
 
 def grew.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +q: Nat, +e: Nat, +m: T.Mem(), +r: Gc.Regs, +a: Nat, +g: Hp.Eng, +new: Lv.Spots(), +old: Lv.Spots(), +fs: R.Funs(), h: Sb.Grew(y, l, max, q, e, m, Hp.Regs.ended(r, a), g, new, old, fs)) -> Grew(y, l, max, q, e, m, r, a, g, new, old, fs):
   match h:
-    case Tuple{+i, Tuple{+end, Tuple{+live, Inl{Tuple{+le, +run}}}}}:
+    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{_, Inl{Tuple{+le, +run}}}}}}:
       +t = ended.two(r, a, end)
       (i, (end, ((%t : Hp.Live(y, l, max, _, i, new, old); live), Inl{(le, (%t : {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, R.St(m, _, i)} : Nt.Res}; run))})))
-    case Tuple{+i, Tuple{+end, Tuple{+live, Inr{Tuple{+no, +run}}}}}:
+    case Tuple{+i, Tuple{+end, Tuple{+live, Tuple{_, Inr{Tuple{+no, +run}}}}}}:
       +t = ended.two(r, a, end)
       (i, (end, ((%t : Hp.Live(y, l, max, _, i, new, old); live), Inr{(no, (%t : {En.Ensure(q, e, m, Hp.Regs.ended(r, a), g, fs) == Nt.Res.ret{Nt.Wd.none{}, R.St(m, _, i)} : Nt.Res}; run))})))
 
