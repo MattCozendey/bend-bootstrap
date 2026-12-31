@@ -67,3 +67,14 @@ STATE OF 2026-12-31, 16:45 (newer than the parts before)
        the echo writes only the bank that the dispatch does not read, in the own part of the record. For another piece: prove {Sites(..) == list} and that the list is in the zones.
  WORD 1  Word.law of simfacts (after a dispatch the word 1 is as before) follows from the premises of Apart.law, not from Fits alone: it comes with Apart. The pieces that are run with R.go have it by their Sites.
  OPEN  Apart.law: the pieces one after the other. A clause that the turn is over when the status is 1, 2, 3 or 6 after a dispatch (asked of lanescells; Over.law of simfacts). First.host.law and a dispatch of the first module that keeps Solo.
+
+STATE OF 2026-12-31, 17:15 (newer than the parts before)
+ IN ORDER  Machine/proofs/together_alike.bend 375: a run touches the same words on buffers that agree on them. together_seq.bend 578: `Seq` (each lane, alone, ends and stays in its deal, one after the other) gives `apart`, `alone`
+       (the two premises of M1) and `still` (a word of nobody stays). deal_word.bend 187: the word 1 is of nobody in the deal of any dispatch.
+ BETWEEN TURNS  Build/proofs/lanes_boots_deal.bend 1404: the first lane has all the memory and the arrays. `apart`, `alone`, `module` (the word 1 stays) from InOrder; so Turn.law must give InOrder for its lanes.
+ EARLY  lanes_solo.bend 2077: `Early`, the start of the program before control has the slices (Wait.wide is 0): only turns of the first module.
+       A Way begins when the word is not 0; when the host refuses the pages, or the program has no forks, it is 0 for ever and Early goes on to the calls. Only the text; nothing is proven of it.
+ OVER  lanes_over.bend `Is.over`, for the clause beside Question.now that lanescells was asked for.
+ OPEN  The general Apart.law from Seq: a cell that an earlier lane shows in this dispatch is in the part of that lane in the deal of the start. So Lane.law must say that a later lane reaches only cells shown at the start, or
+       it must hold for the lane l after only o <= l lanes (o = 0 gives Apart and Alone at once). This is for simrow and lanescells to choose.
+       First.law and First.host.law for Solo and Early. lanes_starts.bend (lanescells) has 4 refused defs since the constants of the mode changed.

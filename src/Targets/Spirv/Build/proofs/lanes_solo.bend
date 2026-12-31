@@ -80,6 +80,48 @@ def Way(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, 
     case 1n+p:
       @+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, B.Status(u), o)
 
+# Before control has the slices
+# -----------------------------
+#
+# The start of a program with forks asks for pages of control too, and says in Wait.wide that it got them (Boot.out of ../group.bend). It goes on with any answer, and a program without forks does not ask. So the word may be 0 for ever: then
+# the module never changes, and only turns of the first module come, also behind the first call. When the word is not 0, a Way begins.
+
+# as B.Road.pages, but the pages may be for control (0) too
+def Early.pages(-P: B.Later(), +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
+  @+x: Maybe<&2, Nat> -> B.Driver.gives(d, x) -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
+    Gc.And(Gc.And(S.Yes(U32.is_lt(a, 3)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & P(True{}, o, xs, z, B.Served(w))>>>
+
+# as Way.at, but only the first module runs
+def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
+  match q o:
+    case 0n B.Says.has{}:
+      Either<B.Arrives(g, s, z, u), Way.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>
+    case 0n +o0:
+      Way.turn(P, N.Prog.two(g), o0, xs, z, u)
+    case 1n B.Says.wants{}:
+      B.Road.input(P, xs, z, u)
+    case 2n B.Says.gives{Fs.Turn.halt{+out}}:
+      B.Saying(u, out)
+    case 3n B.Says.gives{Fs.Turn.ask{+req, _}}:
+      B.Saying(u, req) & P(False{}, B.Says.wants{}, xs, z, B.Served(u))
+    case 4n +o0:
+      Early.pages(P, d, o0, xs, z, u)
+    case 5n _:
+      {B.Driver.free(d) == False{} : Bool}
+    case 6n B.Says.gives{Fs.Turn.none{}}:
+      Unit
+    case _ _:
+      Empty
+
+# WITHIN k STEPS a Way begins, or the first module comes to the next first call with the word still 0, or the run ends
+def Early(k: Nat, +d: B.Driver, +g: N.Prog, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+  match k:
+    case 0n:
+      Empty
+    case 1n+p:
+      Either<Way(1n+p, d, g, s, keep, o, xs, z, v), (S.Control.is(v, G.Wait.wide(), 0) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
+        Early.at(keep2 => o2 => ys => y => w => Early(p, d, g, s, keep2, o2, ys, y, w), d, g, s, xs, z, u, B.Status(u), o)))>
+
 # The start of the lanes
 # ----------------------
 
