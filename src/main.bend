@@ -103,7 +103,7 @@ import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
 import ./Targets/Spirv/Build/proofs/lanes_state.bend as LanesState
-import ./Targets/Spirv/Build/proofs/lanes_apart.bend as LanesApart
+import ./Targets/Spirv/Build/proofs/lanes_clean.bend as LanesClean
 import ./Targets/Spirv/Machine/proofs/together.bend as LanesTogether
 import ./Compiler/Select/proofs/lanes_count.bend as LanesProof
 import ./Compiler/Select/proofs/lanes_memory.bend as LanesMemory
