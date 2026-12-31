@@ -282,7 +282,7 @@ def word.if(b: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +g
       +p = Nat.add(Sl.Slice.links(two), U32.to_nat(q))
       +j = Place(two, k, q)
       Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, j, zones.no(g, l, rs, ls, gone, cs, j, q,
-        (%K.eq.nat(k, l, e) : {U32.to_nat(j) == Nat.add(Nat.mul(_, Sl.Slice.size(two)), p) : Nat}; Pc.to.u(Nat.add(Nat.mul(k, Sl.Slice.size(two)), p), V.places.fit(k, two, p, hk, link.in(two, U32.to_nat(q), below(q, hq)), V.fits(two, room)))), hq, m), ks)
+        (%K.eq.nat(k, l, e) : {U32.to_nat(j) == Nat.add(Nat.mul(_, Sl.Slice.size(two)), p) : Nat}; Pc.to.u(Nat.add(Nat.mul(k, Sl.Slice.size(two)), p), V.places.fit(k, two, p, hk, link.in(two, U32.to_nat(q), below(q, hq)), V.fits(two, room)))), hq, m), ks, {==})
 
 # LEMMA
 def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +q: U32, +hk: Gc.Le(1n+k, 64n), +hq: Named(q), h: Pre(g, l, rs, ls, gone, cs, u, w)) -> Sp.Same(u, w, 0, Place(N.Prog.two(g), k, q)):

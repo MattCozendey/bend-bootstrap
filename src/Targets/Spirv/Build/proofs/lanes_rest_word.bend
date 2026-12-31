@@ -244,7 +244,7 @@ def read.if(q: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: R
       +a = Nat.mul(k, Sl.Slice.size(two))
       +j = Raw(k, two, i)
       Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, j, same(g, l, cs, rs, ls, gone, i, j, t, miss, (%kl : {U32.to_nat(j) == Nat.add(Nat.add(Nat.mul(_, Sl.Slice.size(two)), Sl.Slice.links(two)), U32.to_nat(i)) : Nat};
-        Equal.trans(Nat, U32.to_nat(j), Nat.add(a, p), Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), V.here(k, two, p, V.places.fit(k, two, p, hk, hp, V.fits(two, room))), Equal.sym(Nat, Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), Nat.add(a, p), K.add.assoc(a, Sl.Slice.links(two), U32.to_nat(i)))))), h)
+        Equal.trans(Nat, U32.to_nat(j), Nat.add(a, p), Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), V.here(k, two, p, V.places.fit(k, two, p, hk, hp, V.fits(two, room))), Equal.sym(Nat, Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)), Nat.add(a, p), K.add.assoc(a, Sl.Slice.links(two), U32.to_nat(i)))))), h, {==})
 
 # LEMMA. The word itself, and the size of control
 def read(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +miss: Re.Links.miss(ls), +k: Nat, +i: U32, +hk: Gc.Le(1n+k, 64n), +t: Yes(Re.Told.has(Re.Told.links(), i))) -> Sp.Same(u, w, 0, Raw(k, N.Prog.two(g), i)):

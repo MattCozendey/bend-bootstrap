@@ -50,11 +50,15 @@ def Pops.vars() -> List<&2, U32>:
 def Behind.vars() -> List<&2, U32>:
   List.append(&2, U32, [G.Goes(), G.Again()], J.Top.vars())
 
+# no mark is left, and Top does not run once more
+def Zeroed(+ws: List<&2, U32>) -> Data:
+  Gc.And(S.Vars.has(ws, G.Goes(), 0), S.Vars.has(ws, G.Again(), 0))
+
 # what the lane has after Jumps and Top.late: as J.Pops. ps: after the operation
 def Forgot(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +ps: List<&2, U32>, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, w => Sigma<List<&2, S.Entry>, as => Sigma<List<&2, S.Noted>, ys => Sigma<List<&2, Nt.Wd>, m =>
     J.Runs(G.Seq(G.Jumps(), G.Top.late()), vs, v, ws, w) & J.Popped(es, xs, as, ys) & J.Tracks(own, as, ys, False{}, False{}, ws, w, n, ms, two, S.Cells.with(cs, m), s) & Nw.Room.now(m, s, J.Count(own, as, ys)) &
-      S.Wrote(S.Cells.mem(cs), m, Con{J.Watch.spot(s), J.Told.spots(es)}) & J.Sets(vs, ws, Pops.vars()) & J.Sets(ps, ws, Behind.vars()) & J.Writes(v, w, Nil{}, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)))>>>>>
+      S.Wrote(S.Cells.mem(cs), m, Con{J.Watch.spot(s), J.Told.spots(es)}) & J.Sets(vs, ws, Pops.vars()) & J.Sets(ps, ws, Behind.vars()) & Zeroed(ws) & J.Writes(v, w, Nil{}, List.append(&2, U32, J.Dropped(es, b), J.Top.words(s)))>>>>>
 
 # ds, u: after Before
 def Pops(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
@@ -89,6 +93,12 @@ def tops(+ys: List<&2, U32>, +u: Mm.Buffers, +r: Le.Room(ys), +h: S.Vars.has(ys,
 # The end of the turn
 # -------------------
 
+def zeroed(+ps: List<&2, U32>, +ws: List<&2, U32>, +lp: Long(ps), +js: J.Sets(Late(ps), ws, J.Top.vars())) -> Zeroed(ws):
+  +us = {[Le.Known{G.Again(), 0}, Le.Known{G.Goes(), 0}] : Le.Sets()}
+  +r = {T.room(ps, lp) : Le.Room(ps)}
+  +rl = {T.room(Late(ps), Jo.long.sets(ps, Late(ps), [G.Goes(), G.Again()], lp, late(ps))) : Le.Room(Late(ps))}
+  (T.sets.stay(Late(ps), ws, J.Top.vars(), G.Goes(), 0, rl, {==}, js, Le.knows(us, ps, G.Goes(), 0, r, {==}, {==})), T.sets.stay(Late(ps), ws, J.Top.vars(), G.Again(), 0, rl, {==}, js, Le.knows(us, ps, G.Again(), 0, r, {==}, {==})))
+
 def forgot(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +zs: List<&2, U32>, +u: Mm.Buffers, +ps: List<&2, U32>, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32, +l: Long(vs), +jz: J.Sets(vs, zs, List.append(&2, U32, Jo.Known(), [G.Ent()])), +j: J.Sets(Me.With(U32, zs, G.Again(), 0, 1), ps, Goto.vars()),
   +run: J.Runs(G.Jumps(), vs, v, Me.With(U32, ps, G.Goes(), 0, 0), u), +ha: S.Vars.has(Me.With(U32, ps, G.Goes(), 0, 0), G.Again(), 1), h: P.Topped(own, es, xs, Late(ps), v, u, n, ms, two, cs, s, b)) -> Forgot(own, es, xs, vs, v, ps, n, ms, two, cs, s, b):
   (+ws, h1) = h
@@ -103,8 +113,9 @@ def forgot(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted
   (wr, h10) = h9
   (+js, wt) = h10
   +ye = {Me.With(U32, ps, G.Goes(), 0, 0) : List<&2, U32>}
+  +rp = {Jo.long.sets(Me.With(U32, zs, G.Again(), 0, 1), ps, Goto.vars(), Jo.long.sets(zs, Me.With(U32, zs, G.Again(), 0, 1), [G.Again()], Jo.long.sets(vs, zs, List.append(&2, U32, Jo.Known(), [G.Ent()]), l, jz), again(zs)), j) : Long(ps)}
   (ws, (w, (as, (ys, (m, (Lj.pair(G.Jumps(), G.Top.late(), vs, v, ye, u, ws, w, run, Equal.trans(R.End(), Me.Code.run(G.Top.late(), 0, 0, 0, ye, u), Me.Code.run(G.Top(), 0, 0, 0, Late(ps), u), Some{Me.St{ws, w}}, tops(ye, u, T.room.run(G.Jumps(), vs, v, ye, u, run, l), ha), top)),
-    (pp, (tr, (now, (wr, (T.sets.then(vs, zs, ws, List.append(&2, U32, Jo.Known(), [G.Ent()]), List.append(&2, U32, Tops.vars(), J.Top.vars()), jz, T.sets.then(zs, Late(ps), ws, Tops.vars(), J.Top.vars(), between(zs, ps, j), js)), (T.sets.then(ps, Late(ps), ws, [G.Goes(), G.Again()], J.Top.vars(), late(ps), js), wt))))))))))))
+    (pp, (tr, (now, (wr, (T.sets.then(vs, zs, ws, List.append(&2, U32, Jo.Known(), [G.Ent()]), List.append(&2, U32, Tops.vars(), J.Top.vars()), jz, T.sets.then(zs, Late(ps), ws, Tops.vars(), J.Top.vars(), between(zs, ps, j), js)), (T.sets.then(ps, Late(ps), ws, [G.Goes(), G.Again()], J.Top.vars(), late(ps), js), (zeroed(ps, ws, rp, js), wt)))))))))))))
 
 def First(+vs: List<&2, U32>, +yl: U32, +q: U32) -> Data:
   Gc.And(S.Vars.has(vs, Ma.Code(), J.Goto()), Gc.And(S.Vars.has(vs, Ma.Sp(), 1), Gc.And(S.Vars.has(vs, G.Fail(), 0), Gc.And(S.Vars.has(vs, G.Late.var(), q), {U32.and(q, 1) == 0 : U32}))))
