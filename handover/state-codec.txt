@@ -26,7 +26,7 @@ THE RULE: MAIN OFFERS A CALL ONLY WHEN IT PAYS (base df61b716; code in roles/mai
 - No law text changes: "none" and "local" are answers that the pair may give at any time. A value that is too large, or an offer that main gives up, counts like "local".
 - Distance: the first push offers its call; after an offer that helped 16,384 words; after one that did not the double, up to 2^24. The most words of an offer: 32, or the distance / 4,096, up to 1,024;
   after an offer that helped 1,024. The helper gives a value of at most (words that the call made) / 16.
-- Low words: every distance is below 2^25, hp below 2^29, and only addresses are added, so no sum passes 32 bits. The count of a call in the helper ends at 2^32 words: NOT handled, a call that makes 32 GB.
+- Low words: every distance is below 2^25, hp below 2^29, and only addresses are added, so no sum passes 32 bits. The count of a call in the helper stays at 2^30 words.
 - The mark: Reg.next, while the program runs (nothing reads it between Rt.turn and Rt.done). A function that pushes tests it in place of Reg.lim; when only the mark is in the way it goes on in a second code of its own that makes
   the offer. So a push has no test. What does not fit before the next collection is in Carry.at(), and the collection of main takes it from there: before, the marks were wrong after a collection.
 - Ways that did not do: (1) no test where the second call is small, and (2) only in recursive functions: in keep each push is in build, turn or fold, and the second call is the function itself, so both drop nothing. (3) Reg.lim itself as the mark:

@@ -191,9 +191,10 @@ def Exp.refused() -> Nt.Exp:
 def Exp.made() -> Nt.Exp:
   Nt.Exp.op{Nt.Op.add{}, Ma.Low.get(Made.at()), Rt.Span(Ma.Low.get(Base.at()), Rt.Reg(Nt.Reg.hp()))}
 
-# before a collection, which can also come when no call runs
+# before a collection, which can also come when no call runs. From 2^30 words on the count stays, so it
+# has 32 bits; a value of Value.words() needs far less
 def Collect.first(c: Nt.Ins) -> Nt.Ins:
-  Ma.Low.put(Made.at(), Nt.Exp.if{Nt.Test.eq{}, Ma.Low.get(Busy.at()), Rt.N(1n), Exp.made(), Rt.N(0n)}, c)
+  Ma.Low.put(Made.at(), Nt.Exp.if{Nt.Test.eq{}, Ma.Low.get(Busy.at()), Rt.N(1n), Ma.Exp.least(Exp.made(), 1073741824n), Rt.N(0n)}, c)
 
 # the next words start at Reg.hp
 def Base.set(c: Nt.Ins) -> Nt.Ins:
