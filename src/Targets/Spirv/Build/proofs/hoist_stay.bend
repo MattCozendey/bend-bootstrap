@@ -24,16 +24,58 @@ def none.is(m: Hm(), h: T(Maybe.is_none(&2, Gb.Hoist, m))) -> {m == None{} : Hm(
     case Some{+x}:
       K.ff({Some{x} == None{} : Hm()}, h)
 
+# whether c names no frame that does something in t
+def Code.is_still(c: Fl.Code, +t: Gb.Hoists()) -> Bool:
+  match c:
+    case Fl.Code.op{_, d}:
+      Code.is_still(d, t)
+    case Fl.Code.push{f, _, d}:
+      Bool.and(Maybe.is_none(&2, Gb.Hoist, Gb.Hoists.get(t, f)), Code.is_still(d, t))
+    case Fl.Code.open{_, d}:
+      Code.is_still(d, t)
+    case Fl.Code.split{_, _, d}:
+      Code.is_still(d, t)
+    case Fl.Code.unpair{_, d}:
+      Code.is_still(d, t)
+    case Fl.Code.pair{_, _, d}:
+      Code.is_still(d, t)
+    case Fl.Code.data{_, d}:
+      Code.is_still(d, t)
+    case Fl.Code.rfl{_, d}:
+      Code.is_still(d, t)
+    case Fl.Code.norm{_, d}:
+      Code.is_still(d, t)
+    case Fl.Code.mat{_, _, x, y}:
+      Bool.and(Code.is_still(x, t), Code.is_still(y, t))
+    case Fl.Code.arm{_, _, _, x, o, y}:
+      Bool.and(Code.is_still(x, t), Bool.and(Code.is_still(o, t), Code.is_still(y, t)))
+    case Fl.Code.more{_, x, y}:
+      Bool.and(Code.is_still(x, t), Code.is_still(y, t))
+    case Fl.Code.num{_, _, x, y}:
+      Bool.and(Code.is_still(x, t), Code.is_still(y, t))
+    case Fl.Code.test{_, _, _, x, y}:
+      Bool.and(Code.is_still(x, t), Code.is_still(y, t))
+    case Fl.Code.len{_, x, y}:
+      Bool.and(Code.is_still(x, t), Code.is_still(y, t))
+    case Fl.Code.at{_, _, _, x, y}:
+      Bool.and(Code.is_still(x, t), Code.is_still(y, t))
+    case Fl.Code.put{_, _, _, _, x, y}:
+      Bool.and(Code.is_still(x, t), Code.is_still(y, t))
+    case Fl.Code.jump{f, _}:
+      Maybe.is_none(&2, Gb.Hoist, Gb.Hoists.get(t, f))
+    case _:
+      True{}
+
 def C(c: Fl.Code, +t: Gb.Hoists()) -> Fl.Code:
   Gb.Code.hoist(c, t)
 
 def S(c: Fl.Code, +t: Gb.Hoists()) -> Bool:
-  H.Code.is_still(c, t)
+  Code.is_still(c, t)
 
 def Get(t: Gb.Hoists(), +f: Nt.Fn) -> Hm():
   Gb.Hoists.get(t, f)
 
-def stay(c: Fl.Code, +t: Gb.Hoists(), +h: T(H.Code.is_still(c, t))) -> {Gb.Code.hoist(c, t) == c : Fl.Code}:
+def stay(c: Fl.Code, +t: Gb.Hoists(), +h: T(Code.is_still(c, t))) -> {Gb.Code.hoist(c, t) == c : Fl.Code}:
   match c:
     case Fl.Code.push{+f, +as, +d}:
       %Equal.sym(Hm(), Get(t, f), None{}, none.is(Get(t, f), K.and.l(Maybe.is_none(&2, Gb.Hoist, Get(t, f)), S(d, t), h))) : {Gb.Hoist.push(_, f, as, C(d, t)) == Fl.Code.push{f, as, d} : Fl.Code}
@@ -107,21 +149,10 @@ def body.none(w: Fl.Way, +c: Fl.Code) -> {Gb.Body.hoist(w, None{}, c) == c : Fl.
       {==}
 
 # a block without an entry has only its code changed
-def block.none(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +t: Gb.Hoists(), h: {Gb.Hoists.get(t, f) == None{} : Hm()}) -> {Gb.Block.hoist(Fl.Block{f, w, n, c}, t) == Fl.Block{f, w, n, Gb.Code.hoist(c, t)} : Fl.Block}:
-  %Equal.sym(Hm(), Get(t, f), None{}, h) : {Fl.Block{f, w, n, Gb.Code.hoist(Gb.Body.hoist(w, _, c), t)} == Fl.Block{f, w, n, Gb.Code.hoist(c, t)} : Fl.Block}
-  %Equal.sym(Fl.Code, Gb.Body.hoist(w, None{}, c), c, body.none(w, c)) : {Fl.Block{f, w, n, Gb.Code.hoist(_, t)} == Fl.Block{f, w, n, Gb.Code.hoist(c, t)} : Fl.Block}
+def block.none(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +t: Gb.Hoists(), h: {Gb.Hoists.get(t, f) == None{} : Hm()}) -> {Gb.Block.hoist(Fl.Block{f, w, n, c}, t) == Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(c, t)} : Fl.Block}:
+  %Equal.sym(Hm(), Get(t, f), None{}, h) : {Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(Gb.Body.hoist(w, _, c), t)} == Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(c, t)} : Fl.Block}
+  %Equal.sym(Fl.Code, Gb.Body.hoist(w, None{}, c), c, body.none(w, c)) : {Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(_, t)} == Fl.Block{Gb.Fn.early(f), w, n, Gb.Code.hoist(c, t)} : Fl.Block}
   {==}
-
-def block.stay(b: Fl.Block, +t: Gb.Hoists(), +h: T(H.Block.is_still(b, t))) -> {Gb.Block.hoist(b, t) == b : Fl.Block}:
-  match b:
-    case Fl.Block{+f, +w, +n, +c}:
-      Equal.trans(Fl.Block, Gb.Block.hoist(Fl.Block{f, w, n, c}, t), Fl.Block{f, w, n, C(c, t)}, Fl.Block{f, w, n, c},
-        block.none(f, w, n, c, t, none.is(Get(t, f), K.and.l(Maybe.is_none(&2, Gb.Hoist, Get(t, f)), S(c, t), h))),
-        Equal.cong(Fl.Code, Fl.Block, z => Fl.Block{f, w, n, z}, C(c, t), c, stay(c, t, K.and.r(Maybe.is_none(&2, Gb.Hoist, Get(t, f)), S(c, t), h))))
-
-# LAW: H.Blocks.stay
-def blocks.stay() -> H.Blocks.stay():
-  b => +t => h => block.stay(b, t, h)
 
 # An empty table
 # --------------
@@ -137,7 +168,7 @@ def is.none(+f: Nt.Fn) -> T(Maybe.is_none(&2, Gb.Hoist, Get(E(), f))):
   %Equal.sym(Hm(), Get(E(), f), None{}, get.none(f)) : T(Maybe.is_none(&2, Gb.Hoist, _))
   {==}
 
-def still(c: Fl.Code) -> T(H.Code.is_still(c, E())):
+def still(c: Fl.Code) -> T(Code.is_still(c, E())):
   match c:
     case Fl.Code.push{+f, _, +d}:
       K.and.i(Maybe.is_none(&2, Gb.Hoist, Get(E(), f)), S(d, E()), is.none(f), still(d))

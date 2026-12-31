@@ -187,7 +187,7 @@ def value.made(~limits: Cfg.Limits, r: Dr.Blocks, +n: Nat, +ds: List<&2, Bk.Def>
   There(Bp.Opt.blocks(Dr.Blocks.opt(r, x => Fa.Def.value(Dr.Info.ds(S.Def.info(~limits, ds, d)), S.Def.code(ds, d)))), Nt.Fn.value(Ow.Name(ds, d), u), t):
   match r:
     case Dr.Blocks{Some{+bs}, +w, Dr.Chooser{+or2, +lg}}:
-      (g, (_, (_, (_, dn)))) = kn
+      (g, (_, (_, ((_, dn), _)))) = kn
       value.kept(~limits, Dr.Blocks.fit(bs), n, ds, hs, d, at, or, z, bs, w, Dr.Chooser{or2, lg}, lg, plain, q, g, a, dn, u, t, l, e, k)
     case Dr.Blocks{None{}, _, _}:
       k

@@ -15,7 +15,6 @@ import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Session/impl.bend as Sn
 import ../../../Pair/role.bend as Ro
 import ../../../Wasm/tuning.bend as Tune
-import ../../../Spirv/tuning.bend as Tus
 import ./state.bend as Sa
 import ./work_near.bend as Ne
 import ./main_end_spec.bend as Me
@@ -97,23 +96,10 @@ def paid(~bound: Sp.Bounds(~Tune.limits()), ~row: Sa.Role -> Nat -> Nat, ~b: Sa.
     case Ro.Due{False{}, +x, +l, +m} +run1 _: (None{}, (Unit{}, ({==}, Unit{})))
     case Ro.Due{True{}, +x, +l, +m} Ro.Run{+q, +p, +i, +rs} Tuple{+fits, Tuple{+good, Tuple{+ns, Tuple{+tr, Tuple{+e, +le}}}}}: (Some{bound(q, p, i, rs, good, ns, tr, e)}, (turns(q, p, i, rs, good, ns, tr, e), (le, fits)))
 
-def paid.spirv(~bound: Sp.Bounds(~Tus.limits()), ~row: Sa.Role -> Nat -> Nat, ~b: Sa.Role -> Nat, ~most: Sa.Role -> Nat, turns: Turns.law(~Tus.limits(), ~bound), due: Ro.Due, +r: Sa.Role, run: Ro.Run, +long: Nat, +f: Nat, h: Sp.Main.paid(~Tus.limits(), ~bound, ~Steps(~row, ~b), ~most, due, r, run, long, f)) ->
-  Hp.Ex(Maybe<&2, Nat>, y => Gc.And(Fa.Known(y, run), Gc.And(Enough(~row, ~b, y, due, r, run, long, f), Fits(due, most(r))))):
-  match due run h:
-    case Ro.Due{False{}, +x, +l, +m} +run1 _: (None{}, (Unit{}, ({==}, Unit{})))
-    case Ro.Due{True{}, +x, +l, +m} Ro.Run{+q, +p, +i, +rs} Tuple{+fits, Tuple{+good, Tuple{+ns, Tuple{+tr, Tuple{+e, +le}}}}}: (Some{bound(q, p, i, rs, good, ns, tr, e)}, (turns(q, p, i, rs, good, ns, tr, e), (le, fits)))
-
 # written out: the solver takes no template that nothing uses. Here with the bound 0, and one step for each stretch
 def Wasm.paid(turns: Turns.law(~Tune.limits(), ~Sp.None.bound()), +due: Ro.Due, +r: Sa.Role, +run: Ro.Run, +long: Nat, +f: Nat, h: Sp.Main.paid(~Tune.limits(), ~Sp.None.bound(), ~Steps(~(r => k => k), ~(r => 1n)), ~(r => 1n), due, r, run, long, f)) ->
   Hp.Ex(Maybe<&2, Nat>, y => Gc.And(Fa.Known(y, run), Gc.And(Enough(~(r => k => k), ~(r => 1n), y, due, r, run, long, f), Fits(due, 1n)))):
   paid(~Sp.None.bound(), ~(r => k => k), ~(r => 1n), ~(r => 1n), turns, due, r, run, long, f, h)
-
-def None.spirv() -> Sp.Bounds(~Tus.limits()):
-  +q => +p => +i => +rs => +good => +ns => +tr => +gives => 0n
-
-def Spirv.paid(turns: Turns.law(~Tus.limits(), ~None.spirv()), +due: Ro.Due, +r: Sa.Role, +run: Ro.Run, +long: Nat, +f: Nat, h: Sp.Main.paid(~Tus.limits(), ~None.spirv(), ~Steps(~(r => k => k), ~(r => 1n)), ~(r => 1n), due, r, run, long, f)) ->
-  Hp.Ex(Maybe<&2, Nat>, y => Gc.And(Fa.Known(y, run), Gc.And(Enough(~(r => k => k), ~(r => 1n), y, due, r, run, long, f), Fits(due, 1n)))):
-  paid.spirv(~None.spirv(), ~(r => k => k), ~(r => 1n), ~(r => 1n), turns, due, r, run, long, f, h)
 
 def Wasm.short.not(y: Maybe<&2, Nat>, +due: Ro.Due, +r: Sa.Role, +run: Ro.Run, +long: Nat, +a: Sp.Far, +n: Nat, +m: Nat, e: Enough(~(r => k => k), ~(r => 1n), y, due, r, run, long, n), +fuel: Gc.Le(n, Nat.add(long, m)), h: Fa.Short(y, Me.Role.max(r), 1n, run, a, m)) -> {Ro.Due.is_due(due) == False{} : Bool}:
   short.not(~(r => k => k), ~(r => 1n), y, due, r, run, long, a, n, m, e, fuel, h)
