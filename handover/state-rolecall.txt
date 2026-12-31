@@ -132,3 +132,5 @@ DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (
      d the bound: Done.steps of lanes_done_steps.bend counts steps of Native; that it is enough for turns of the machine is not proven.
      lanes_road.bend has what puts the parts together (Stretch, road.on).
  A TRAP OF SMALL BOOKS: the front end says "an application past its head's known type" for a second use of the template Vf.val.con.rec (done_ask.bend, list.of) in a book with Rt.output. ../done_ends.bend itself has no small book for this reason.
+ FOR AHEAD.LAW, after Done.law: in Early of lanes_solo.bend (wip/lanesorder 8d03c3419) v is the buffers as they are, not the slice of the first lane, since control may be shorter than one slice at the start of a program. A Way begins there as
+  Begins: B.Count.zero(v), Sliced(two, v), and the Way on each w with S.View.of(v, 0, two, w). The other side says Wait.wide = 0 and Placed(z). Road and Way are as before. (From a message of lanesorder; not judged here.)
