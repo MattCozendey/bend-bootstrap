@@ -47,6 +47,7 @@ import ./lanes_frame.bend as Fr
 import ./lanes_note_run.bend as Nr
 import ./lanes_note_law.bend as Nl
 import ./lanes_atop.bend as At
+import ./lanes_top.bend as Tp
 import ./lanes_topped.bend as Td2
 import ./lanes_now.bend as Nw
 import ./lanes_told.bend as Td
@@ -152,7 +153,7 @@ def ran(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, 
 
 def yes(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +room: Le.Room(vs), +rm: J.Room(own, es, xs), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +h84: S.Vars.has(vs, G.Again(), 0), +lane: Nat, +q: Nat, +w: Nt.Wd, +g: U32, +fine: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +of: A.Of(ss, lane, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +hb: Gc.Le(64n, b), +nu: At.Counts(m, b, J.Count(own, es, xs)), +tr: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +hw: Lr.Is(n, w, l, h), +hho: S.Holds(m, y, shown, Re.Frames.tree(Con{f, fs}), w), +fg: {Me.Read(v, 1, U32.add(U32.shrn(l, 2n), 1)) == Some{g} : Maybe<&2, U32>}, +qq: {Nr.Notes(g, Gr.U(J.Count(own, es, xs)), l, T.D(vs, G.Watch()), T.D(vs, G.Mode())) == True{} : Bool}) -> J.Notes(G.Seq(G.Note(), G.Top.late()), own, es, xs, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, f, fs, J.Note.vars()):
   (+e0, (+x0, (+f0, _))) = nu
-  ((+hr, (+ho, (+he, (+hf, +hj)))), (_, (+hown, (+hoff, (+hwa, (+hsp, +hwo)))))) = tr
+  (+k, ((+hr, (+ho, (+he, ((+sp, (+hf, (+x1, (+hx, +ri)))), +hj)))), (_, (+hown, (+hoff, (+hwa, (+hsp, +hwo))))))) = tr
   +c = J.Count(own, es, xs)
   +c2 = J.Count(own, es, List.append(&2, S.Noted, xs, [S.Noted{f, fs}]))
   +ko = J.Offered(own, es)
@@ -177,30 +178,33 @@ def yes(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, 
   +hoff1 = Wa.offers0(es, v, v1, e, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))), hoff)
   +hr1 = {Le.knows(zs, vs, G.Rel(), Gr.U(Sl.Slice.links(two)), room, {==}, hr) : S.Vars.has(v2, G.Rel(), Gr.U(Sl.Slice.links(two)))}
   +he1 = {(%Equal.sym(Nat, c2, 1n+c, ec) : S.Vars.has(v2, G.Ent(), Gr.U(_)); %Nl.next(c) : S.Vars.has(v2, G.Ent(), _); Le.knows(zs, vs, G.Ent(), U32.add(Gr.U(c), 1), room, {==}, {==})) : S.Vars.has(v2, G.Ent(), Gr.U(c2))}
+  +kl = {At.split.le(own, es, k, sp) : Gc.Le(k, ko)}
+  +rr = {At.ripe.more(c2, ko, c, x1, T.D(vs, G.Ripe()), hc2, (%Equal.sym(Nat, c2, 1n+c, ec) : Gc.Le(c, _); K.le.right(1n, c)), K.le.add(ko, List.length(&2, S.Noted, xs)), K.some.inj(U32, T.D(vs, G.Ripe()), Gr.U(x1), Equal.trans(Maybe<&2, U32>, Some{T.D(vs, G.Ripe())}, Me.At(U32, vs, G.Ripe(), 0), Some{Gr.U(x1)}, Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, G.Ripe(), 0), Some{T.D(vs, G.Ripe())}, T.held(vs, G.Ripe(), room, {==})), hx)), ri) : Gc.And({Tp.Min(Gr.U(c2), T.D(vs, G.Ripe())) == Gr.U(x1) : U32}, J.Ripe.is(ko, c2, x1))}
+  +dv = {(%Equal.sym(U32, T.D(v2, G.Ripe()), T.D(vs, G.Ripe()), At.def.same(zs, vs, G.Ripe(), room, {==}, {==})) : {Tp.Min(Gr.U(c2), _) == Gr.U(x1) : U32}; Wa.fst({Tp.Min(Gr.U(c2), T.D(vs, G.Ripe())) == Gr.U(x1) : U32}, J.Ripe.is(ko, c2, x1), rr)) : {Tp.Min(Gr.U(c2), T.D(v2, G.Ripe())) == Gr.U(x1) : U32}}
   +hk = {(%Equal.sym(Nat, c2, 1n+c, ec) : Gc.Le(ko, _); K.le.succ(ko, c, K.le.add(ko, List.length(&2, S.Noted, xs)))) : Gc.Le(ko, c2)}
   ran(own, es, xs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, b, old, r, y, f, fs, l, h, w, hc, t1, rm,
     Equal.trans(R.End(), Me.Code.run(G.Seq(G.Note(), G.Top.late()), 0, 0, 0, vs, v), Me.Code.run(G.Top.late(), 0, 0, 0, Me.With(U32, v2, G.Again(), 0, 1), v1), Me.Code.run(G.Top(), 0, 0, 0, v2, v1),
       Le.seq(G.Note(), G.Top.late(), 0, vs, v, Me.With(U32, v2, G.Again(), 0, 1), v1,
-        (%known(vs, Gr.U(c), Gr.U(ko), l, h, room, he, hf, hl, hh, ho) : {Me.Code.run(G.Note(), 0, 0, 0, _, v) == Some{Me.St{Me.With(U32, Le.Puts(zs, _), G.Again(), 0, 1), v1}} : R.End()};
-          Nr.writes(Gr.U(c), Gr.U(ko), l, h, T.D(vs, G.Watch()), T.D(vs, G.Mode()), T.D(vs, G.Aged()), T.D(vs, G.Ripe()), T.D(vs, G.Spec()), T.D(vs, G.Ready()), vs, v, g, Cd.Low8(Nat.add(960n, b)), Ls.At(Nat.add(960n, b)), p, room, fg, qq, Nl.base(n, v, start, lim, b, old, r, y, hsp), Nl.base.shr(b, q, fq, le), Nl.root(b, c), i1, i2))),
+        (%known(vs, Gr.U(c), Gr.U(k), l, h, room, he, hf, hl, hh, ho) : {Me.Code.run(G.Note(), 0, 0, 0, _, v) == Some{Me.St{Me.With(U32, Le.Puts(zs, _), G.Again(), 0, 1), v1}} : R.End()};
+          Nr.writes(Gr.U(c), Gr.U(k), l, h, T.D(vs, G.Watch()), T.D(vs, G.Mode()), T.D(vs, G.Aged()), T.D(vs, G.Ripe()), T.D(vs, G.Spec()), T.D(vs, G.Ready()), vs, v, g, Cd.Low8(Nat.add(960n, b)), Ls.At(Nat.add(960n, b)), p, room, fg, qq, Nl.base(n, v, start, lim, b, old, r, y, hsp), Nl.base.shr(b, q, fq, le), Nl.root(b, c), i1, i2))),
       Nr.late(v2, v1, Le.knows(zs, vs, G.Again(), 0, room, {==}, h84))),
     At.slots(v1, v2, b, c2, q, fq, pg1, le),
-    At.tops.of(own, es, List.append(&2, S.Noted, xs, [S.Noted{f, fs}]), v2, v1, n, ms, two, m1, shown, notes, ss, start, lim, b, old, r, y, lane, q, c, x0, r2, hc2, fine, of, fq, pg1, le, hb, hr1, Le.knows(zs, vs, G.On(), 1, room, {==}, ho), he1, Le.knows(zs, vs, G.Join(), 0, room, {==}, hj), hown1, hoff1,
+    At.tops.of(own, es, List.append(&2, S.Noted, xs, [S.Noted{f, fs}]), v2, v1, n, ms, two, m1, shown, notes, ss, start, lim, b, old, r, y, lane, q, c, x0, k, x1, r2, hc2, fine, of, fq, pg1, le, hb, hr1, Le.knows(zs, vs, G.On(), 1, room, {==}, ho), he1, Le.knows(zs, vs, G.Join(), 0, room, {==}, hj), sp, dv, Wa.snd({Tp.Min(Gr.U(c2), T.D(vs, G.Ripe())) == Gr.U(x1) : U32}, J.Ripe.is(ko, c2, x1), rr), hown1, hoff1,
       watched(own, es, xs, m, shown, b, y, f, fs, w, Wa.keeps(Tune.layout(), m, shown, notes, ss, lane, s, of, fine, Puts(b, c, w), in.area(start, lim, b, old, r, y, c, w, hc)), grows(m, b, c, w, hb), hho, hwa), hsp1,
       words(m, n, ms, v, b, c, q, l, h, w, hc, le, fq, pg, Fr.held(S.Cells{m, shown, notes, ss}, s, f, fs, n, ms, w, l, h, hw, hho), hwo, t1),
       Equal.trans(Nt.Wd, Nt.Mem.get(m1, b), Nt.Mem.get(m, b), Nt.Wd.num{c}, M.get.other(m, Nl.Spot(b, c), b, w, Wa.ne.above(b, Nl.Spot(b, c), Li.le([b, c], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Unit{}, {==}))), e0),
       Equal.trans(Nt.Wd, Nt.Mem.get(m1, Td2.Late(b)), Nt.Mem.get(m, Td2.Late(b)), Nt.Wd.num{x0}, M.get.other(m, Nl.Spot(b, c), Td2.Late(b), w, K.lt.ne(Nl.Spot(b, c), Td2.Late(b), K.le.lt(Nl.Spot(b, c), Td2.Late(b),
         Li.le([b, c], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{24n}}], Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.a{Li.E.k{959n}, Li.E.v{0n}}, (hc, Unit{}), {==})))), f0),
-      At.top(c2, ko, ko, v2, v1, n, two, start, lim, b, old, r, y, q, r2, hc2, Inl{({==}, hk)}, fq, pg1, le, he1, Le.knows(zs, vs, G.Fc(), Gr.U(ko), room, {==}, hf), hr1, hsp1, At.ends(c2, own, es, v1, two, hown1, hoff1))))
+      At.top(c2, k, k, v2, v1, n, two, start, lim, b, old, r, y, q, r2, hc2, Inl{({==}, K.le.trans(k, ko, c2, kl, hk))}, fq, pg1, le, he1, Le.knows(zs, vs, G.Fc(), Gr.U(k), room, {==}, hf), hr1, hsp1, At.ends(c2, own, es, k, v1, two, kl, hk, hown1, hoff1))))
 
 # Left out
 # --------
 
 def no(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +room: Le.Room(vs), +rm: J.Room(own, es, xs), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +h84: S.Vars.has(vs, G.Again(), 0), +lane: Nat, +q: Nat, +w: Nt.Wd, +g: U32, +fine: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +of: A.Of(ss, lane, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +hb: Gc.Le(64n, b), +nu: At.Counts(m, b, J.Count(own, es, xs)), +tr: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +hw: Lr.Is(n, w, l, h), +hho: S.Holds(m, y, shown, Re.Frames.tree(Con{f, fs}), w), +fg: {Me.Read(v, 1, U32.add(U32.shrn(l, 2n), 1)) == Some{g} : Maybe<&2, U32>}, +qq: {Nr.Notes(g, Gr.U(J.Count(own, es, xs)), l, T.D(vs, G.Watch()), T.D(vs, G.Mode())) == False{} : Bool}) -> J.Notes(G.Seq(G.Note(), G.Top.late()), own, es, xs, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, f, fs, J.Note.vars()):
-  ((_, (+ho, (+he, (+hf, _)))), _) = tr
+  (+k, ((_, (+ho, (+he, ((_, (+hf, _)), _)))), _)) = tr
   +s = {S.Space{start, lim, Nat.add(960n, b), old, r, y} : S.Space}
-  (vs, (v, (xs, (m, ((%known(vs, Gr.U(J.Count(own, es, xs)), Gr.U(J.Offered(own, es)), l, h, room, he, hf, hl, hh, ho) : J.Runs(G.Seq(G.Note(), G.Top.late()), _, v, _, v);
-      Nr.left(Gr.U(J.Count(own, es, xs)), Gr.U(J.Offered(own, es)), l, h, T.D(vs, G.Watch()), T.D(vs, G.Mode()), T.D(vs, G.Aged()), T.D(vs, G.Ripe()), T.D(vs, G.Spec()), T.D(vs, G.Ready()), vs, v, g, room, h84, fg, qq)),
+  (vs, (v, (xs, (m, ((%known(vs, Gr.U(J.Count(own, es, xs)), Gr.U(k), l, h, room, he, hf, hl, hh, ho) : J.Runs(G.Seq(G.Note(), G.Top.late()), _, v, _, v);
+      Nr.left(Gr.U(J.Count(own, es, xs)), Gr.U(k), l, h, T.D(vs, G.Watch()), T.D(vs, G.Mode()), T.D(vs, G.Aged()), T.D(vs, G.Ripe()), T.D(vs, G.Spec()), T.D(vs, G.Ready()), vs, v, g, room, h84, fg, qq)),
     (Inl{{==}}, (rm, (tr, (At.now(m, start, lim, b, old, r, y, J.Count(own, es, xs), nu), (A.wrote.refl(m, [J.Watch.spot(s)]), (T.sets.none(vs, J.Note.vars()), T.writes.none(v, Nil{}, J.Note.words(s, J.Count(own, es, xs))))))))))))))
 
 # The law
@@ -214,7 +218,7 @@ def either(a: Bool, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2
       no(own, es, xs, vs, v, n, ms, two, m, shown, notes, ss, start, lim, b, old, r, y, f, fs, l, h, room, rm, hl, hh, h84, lane, q, w, g, fine, of, fq, pg, le, hb, nu, tr, hw, hho, fg, qq)
 
 def cells(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, tr: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y})) -> Lw.Words(m, n, ms, v, 1, 0n):
-  (_, (_, (_, (_, (_, (_, x)))))) = tr
+  (_, (_, (_, (_, (_, (_, (_, x))))))) = tr
   x
 
 def flag(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +room: Le.Room(vs), +rm: J.Room(own, es, xs), +hl: S.Vars.has(vs, G.KL(), l), +hh: S.Vars.has(vs, G.KH(), h), +h84: S.Vars.has(vs, G.Again(), 0), +lane: Nat, +q: Nat, +w: Nt.Wd, +fine: S.Cells.fine(Tune.layout(), S.Cells{m, shown, notes, ss}), +of: A.Of(ss, lane, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +hb: Gc.Le(64n, b), +nu: At.Counts(m, b, J.Count(own, es, xs)), +tr: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}), +hw: Lr.Is(n, w, l, h), +hho: S.Holds(m, y, shown, Re.Frames.tree(Con{f, fs}), w), fg: Fr.Flags.read(v, l)) -> J.Notes(G.Seq(G.Note(), G.Top.late()), own, es, xs, vs, v, n, ms, two, S.Cells{m, shown, notes, ss}, S.Space{start, lim, Nat.add(960n, b), old, r, y}, f, fs, J.Note.vars()):

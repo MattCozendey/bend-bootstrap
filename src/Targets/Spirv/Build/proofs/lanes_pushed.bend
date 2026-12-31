@@ -85,9 +85,9 @@ def last(n: Nat, +k: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +s: S.S
 def tracks(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, +l: U32, +h: U32, +r: Le.Room(vs), t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s)) ->
   J.Tracks(own, es, xs, False{}, False{}, Le.Puts(Ptr(l, h), vs), v, n, ms, two, cs, s):
   match cs t:
-    case S.Cells{_, _, _, _} Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{d, e}}}}, Tuple{f, rest}}:
-      ((Le.knows(Ptr(l, h), vs, G.Rel(), Gr.U(Sl.Slice.links(two)), r, {==}, a), (Le.knows(Ptr(l, h), vs, G.On(), 1, r, {==}, b), (Le.knows(Ptr(l, h), vs, G.Ent(), Gr.U(J.Count(own, es, xs)), r, {==}, c), (Le.knows(Ptr(l, h), vs, G.Fc(), Gr.U(J.Offered(own, es)), r, {==}, d), Le.knows(Ptr(l, h), vs, G.Join(), 0, r, {==}, e))))),
-        (last(J.Count(own, es, xs), J.Offered(own, es), vs, v, two, s, l, h, r, f), rest))
+    case S.Cells{_, _, _, _} Tuple{+k, Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{Tuple{sp, Tuple{d, Tuple{+x, Tuple{g, ri}}}}, e}}}}, Tuple{f, rest}}}:
+      (k, ((Le.knows(Ptr(l, h), vs, G.Rel(), Gr.U(Sl.Slice.links(two)), r, {==}, a), (Le.knows(Ptr(l, h), vs, G.On(), 1, r, {==}, b), (Le.knows(Ptr(l, h), vs, G.Ent(), Gr.U(J.Count(own, es, xs)), r, {==}, c), ((sp, (Le.knows(Ptr(l, h), vs, G.Fc(), Gr.U(k), r, {==}, d), (x, (Le.knows(Ptr(l, h), vs, G.Ripe(), Gr.U(x), r, {==}, g), ri)))), Le.knows(Ptr(l, h), vs, G.Join(), 0, r, {==}, e))))),
+        (last(J.Count(own, es, xs), k, vs, v, two, s, l, h, r, f), rest)))
 
 # The law
 # -------
@@ -117,7 +117,7 @@ def either(q: Bool, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2
 
 def words(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, cs: S.Cells, +s: S.Space, t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s)) -> Lw.Words(S.Cells.mem(cs), n, ms, v, 1, 0n):
   match cs t:
-    case S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}}}:
+    case S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, x}}}}}}}:
       x
 
 def flag(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32, +lane: Nat, +r: Le.Room(vs), +rm: J.Room(own, es, xs), st: J.Stands(lane, cs, s, v), +t: J.Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s), nu: Nw.Room.now(S.Cells.mem(cs), s, J.Count(own, es, xs)), +hj: S.Vars.has(vs, G.Join(), 0), +hl: S.Vars.has(vs, Ma.RL(), l), hh: S.Vars.has(vs, Ma.RH(), h), +h84: S.Vars.has(vs, G.Again(), 0),
