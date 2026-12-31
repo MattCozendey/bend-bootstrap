@@ -8,6 +8,12 @@ PW="+l: L.Link, +d: I.Items(), +g: I.Ranks(), +w0: L.Who, "
 side_op('to_taken',lambda s:f"L.Side.with_runs({s}, False{{}})",{'Rn':((lambda A:F),(lambda s:f"Rq.runs({s})"))},PW+LNO,
  [hb('hu','Tt.so(I.s.waits_user(l, w0), L.Link.main(l) && L.Who.is_same(w0, L.Who.one{}))')],[([],so(a('Wu','w0'),an(a('M'),W('w0','one'))),'hu')],
  (xo('None{}'),xo('Some{w0}')),{'Xo':lambda A,v:F},{'Xo':lambda A,v:(W('w0',v),'{==}')},CT)
+# the step of w0 is taken in, and its wait is gone. Before it, it named no call
+QU='L.Side.with_wait(L.Side.with_runs({0}, False{{}}), L.Wait.none{{}})'
+side_op('to_quit',lambda s:QU.format(s),{'Rn':((lambda A:F),(lambda s:f"Rq.quit.runs({s})")),'Nm':((lambda A,j:F),(lambda s,j:f"Rq.quit.names({s}, {j})")),'Wak':((lambda A,j:F),(lambda s,j:f"Rq.quit.wakes({s}, {j})")),'Wu':((lambda A:F),(lambda s:f"Rq.quit.user({s})"))},PW+LNO,
+ [EV('hn','Bool.not(I.s.named(l, w0, j))'),hb('hu','Bool.not(I.s.word(l, w0))')],[(['j'],no(a('Nm','w0','j')),"Ev.out(j => {Bool.not(I.s.named(l, w0, j)) == True{} : Bool}, hn, {j})"),([],no(a('Wd','w0')),'hu')],
+ (xo('None{}'),xo('None{}')),{'Xo':lambda A,v:F},{'Xo':lambda A,v:(F,'{==}')},CT)
+USES['to_quit']=RU
 # a row of w0 with nothing in it
 LND=LISTS.replace(', +di: I.Due','')
 def xd(row): return "I.X{cs, zs, rs, os, ps, bs, ov, I.Due{None{}, "+("Some{I.Row{w0, Nil{}, Nil{}, Nil{}, Nil{}}}" if row else "None{}")+"}}"

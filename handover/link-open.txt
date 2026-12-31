@@ -1,37 +1,28 @@
-What Pair.is_role (nest.bend) and Coordinator.is_exact (proofs/top_exact.bend) still need. All files are in src/Targets/Pair/proofs/link/ unless said. "Proven": found by our solver in the small book of the file.
+What Pair.is_role (nest.bend) and Coordinator.is_exact (proofs/top_exact.bend) still need, on wip/linkgo. All files are in src/Targets/Pair/proofs/link/ unless said. "Proven": found by our solver in the small book of the file.
 Nothing here is judged as a whole book.
 
-PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp.First) and ~ends (Ends)
- premise            state    where                              who
- Hear.calm          proven   pair_calm.bend, told_calm.bend  linkgo
- Act.calm           proven   pair_calm.bend, told_calm.bend  linkgo
- Wake.calm          proven   pair_calm.bend, told_calm.bend  linkgo
- Died.calm          proven   pair_calm.bend, told_calm.bend  linkgo
- Taken.calm         proven   pair_calm.bend, told_calm.bend  linkgo
- Told.calm          proven   pair_calm.bend, told_calm.bend  linkgo
- Give.calm          proven   pair_calm.bend, told_calm.bend  linkgo
- Clean.calm         proven   pair_calm.bend, told_calm.bend  linkgo
- Launch.full        proven   pair_calm.bend, told_calm.bend  linkgo
- Say.full           proven   pair_calm.bend, told_calm.bend  linkgo
- Hear               open     from says.bend, says_room.bend     linkgo
- Act                open     from near.bend                     linkgo
- Wake               open     from pair_quiet.bend wakes         linkgo
- Died               open     from died.bend                     linkgo
- Taken              FALSE as stated with the taken-back Link.taken: the wait of a role that runs is left in the link, and Mid after the take asks that the talk waits too. To be one part with Told: packet2 (told on 12-31)
- Told (a and b)     open     from told.bend, told_names.bend    linkgo
- Give               open                                        linkgo
- Clean              open     from pair_quiet.bend clean         linkgo
- Launch             open     from row_go.bend                   linkgo
- Say                open     from out_law.bend                  linkgo; the asked body is in the heap after the free: packet
- First              open                                        linkgo
- Ends (P5)          open     goes*.bend, falls_whole.bend, sizes*.bend, dues.bend have the parts     packet2
-   for it: the word of the user is not longer than its row; the bytes that the link counts          packet
- pair_step.bend and pair_role.bend are templates over ~ps, so nothing judges them until all of Parts is there.
+PAIR.IS_ROLE: pair_role.bend, def role, gives it from ~ps (St.Parts), ~first (Pp.First) and ~ends (Ends). The text of the parts: pair_parts.bend of packet2 70403bdb
+ premise                                state    where                                      who
+ Hear Act Wake Died Taken Give Clean
+   and Told, each .calm                 proven   pair_calm.bend, told_calm.bend             packet, link3
+ Launch.full, Say.full                  proven   pair_calm.bend                             packet
+ Hear                                   proven   pair_p_hear.bend hear                      linkgo
+ Act                                    proven   pair_p_small.bend act                      linkgo
+ Wake                                   proven   pair_p_small.bend wakes                    linkgo
+ Fell                                   proven   pair_p_small.bend fell                     linkgo
+ Give                                   proven   pair_p_small.bend give                     linkgo
+ Clean                                  proven   pair_p_small.bend clean                    linkgo
+ Told (a and b)                         open     proven for the older text (told_pair.bend); told_pair, told_stand and told_mid name Pp.Ran, which is gone     link3
+ Launch                                 open     from row_go.bend, dues.bend                link3
+ First                                  open                                                link3
+ Say                                    open     from out_law.bend, pair_heap.bend, pair_look.bend       packet
+ Ends (P5)                              open     a pair that is a helper: done; a pair that is main: from Bound and Falls of pair_last.bend     packet2
+ Bound and Falls                        open     only the text                              linkgo
+ pair_step.bend and pair_role.bend are templates over ~ps, so nothing judges them until all of Parts is there. The join of the parts: linkgo.
 
-COORDINATOR.IS_EXACT: proofs/top_exact.bend has the text
- Told.goes_on, Act.goes_on   proven for Said.law of proofs/top_goes.bend, from: Solo, main runs or Ready, and Asks (the asked body is in the heap)     linkgo
- main runs or Ready          proven from the invariant: solo_ready.bend Started.law                 linkgo
- Solo in each state          proven for each step of the link: homes_step.bend; open for the pair   linkgo
- Marks, Looks in each state  proven for each step of the link: marks_step, looks_step; open for the pair     linkgo
- Facts (1), (2), (3) and Begins of proofs/top_facts.bend                                            open, linkgo with packet2
- proofs/top_says, top_all, top_whole, top_begin, top_law follow the text of the law before the exact one. They do not build here nor on wip/spirv     spirv
+COORDINATOR.IS_EXACT: proofs/top_exact.bend has the text. spirv has it from Facts and Begins of proofs/top_facts.bend, for one F
+ Facts (1), Facts (2), Begins           open     needs the parts above for F                                     rolecall
+ Facts (3), the message                 proven   proofs/top_goes.bend Said.law, from: Solo, main, main runs or Ready, Asks      linkgo
+   main runs or Ready                   proven   solo_ready.bend Started.law, from the invariant, Homes, Marks, Looks and G.Asks
+   Solo, Marks, Looks in each state     proven for each step of the link (homes_step, marks_step, looks_step); for the pair: in F      rolecall
+   Asks, the asked body is in the heap  open     from pair_heap.bend and the invariant                           packet, with Say
