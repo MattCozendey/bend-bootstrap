@@ -30,6 +30,7 @@ STATE of wip/simwasm: 8a, 8b (WASM) and 15 are done. Files in src/Targets/shared
               code does not touch comes before or after it), Build/proofs/lanes_own_view.bend 672, lanes_own_notes.bend 773: LEMMA turn, with Sees (Notes.put and View.same of Lane.goes) before and after one code.
               Its premise is Fine: the turn touches no word that the lane noted, none of the arrays, and of control only the words from 16 to the links. The owner of a kind of turn shows it. OPEN: who shows it for a plain turn.
               Build/proofs/lanes_walk_forks.bend 1177 (4f8f42c5): forks and walk, for each operation but the six tests, `new` too: the walk gets the half that the turn pushes. For simflow (pushes).
+              Build/proofs/lanes_touch.bend: the STATEMENT of the premise Fine (Touch.law), no proof, and not right yet: N.Lane.goes has to say that no call of the program came since c (the file says why).
               Not done: Saved (text: lanes_lane.bend of wip/simrow c83f44735).
 
 Track simwasm: a role as a WASM module is the role in the low language (Native). TASKS, in this order:
