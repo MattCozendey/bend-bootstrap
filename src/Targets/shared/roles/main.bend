@@ -16,6 +16,7 @@ import ./collect.bend as Co
 import ./message.bend as Me
 import ./commands.bend as Cm
 import ./pays.bend as Py
+import ../../Pair/tuning.bend as Pt
 
 # The main that offers calls
 # ==========================
@@ -69,6 +70,10 @@ def Offer.words() -> Nat:
 # how many offers can wait for their frame
 def Open.most() -> Nat:
   64n
+
+# their tickets go from 1 to Open.most, and each one has its slot
+def open.fits() -> {Nat.is_lt(Open.most(), U32.to_nat(Pt.slots())) == True{} : Bool}:
+  {==}
 
 # the most words of a call that waits while its offer goes over
 def Args.most() -> Nat:

@@ -12,6 +12,7 @@ import ./Model/host.bend as H
 import ./control.bend as Ct
 import ./low.bend as Lo
 import ./top.bend as To
+import ./tuning.bend as Pt
 
 type State is Data:
   State.runs{s: Lo.Low<To.Top>}
@@ -21,9 +22,9 @@ type State is Data:
 def cap() -> Nat:
   U32.to_nat(16777216)
 
-# how many calls and blocks the helper has room for
+# how many calls and blocks a role has room for: what the table of its slots has
 def slots() -> U32:
-  65536
+  Pt.slots()
 
 def start() -> State:
   State.runs{Lo.Low.start(~To.Top, To.Top.start(cap(), slots()), Ct.Links.pair(R.Links{R.Reach.never{}, R.Reach.never{}}))}
