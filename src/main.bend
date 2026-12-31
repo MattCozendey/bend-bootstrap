@@ -160,6 +160,7 @@ import ./Targets/shared/roles/proofs/work_next.bend as RolesWorkNext
 import ./Targets/shared/roles/proofs/work_go.bend as RolesWorkGo
 import ./Targets/shared/roles/proofs/queue_proof.bend as RolesQueueProof
 import ./Targets/shared/roles/proofs/work_asks.bend as RolesWorkAsks
+import ./Targets/shared/roles/proofs/work_any.bend as RolesWorkAny
 import ./Targets/shared/roles/proofs/role_fine.bend as RolesFine
 import ./Targets/Spirv/proofs/roles_fine.bend as SpirvRolesFine
 import ./Targets/shared/roles/proofs/cut_real.bend as RolesCutReal
