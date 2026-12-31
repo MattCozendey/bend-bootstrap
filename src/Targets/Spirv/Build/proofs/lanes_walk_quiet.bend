@@ -98,10 +98,10 @@ def quiet(+vs: W.Vars(), +w: Mm.Buffers, +ws: W.Vars(), +w2: Mm.Buffers, +xs: W.
       W.any(vs, us, w, ws, w2, d, d2, two, full, fu, c, b, t, tu, run, c2))
 
 # LEMMA. The walk with this turn
-def walk(+j: Nat, +tw: Nat, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +full: Gt.Full(vs), +t: W.Two.is(vs, two), h: N.Walk.go(j, tw, vs, v, d, w, hs), f: W.More(two, d, w, d2, w2, Nil{})) ->
+def walk(+j: Nat, +tw: Nat, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +full: Gt.Full(vs), +t: W.Two.is(vs, two), +q: S.Control.is(w, 0, 0), h: N.Walk.go(j, tw, vs, v, d, w, hs), f: W.More(two, d, w, d2, w2, Nil{})) ->
   N.Walk.go(1n+j, tw, vs, v, d2, w2, hs):
   %Equal.sym(N.Halfs(), hs, List.append(&2, N.Half, hs, Nil{}), W.app.nil(hs)) : N.Walk.go(1n+j, tw, vs, v, d2, w2, _)
-  W.more(j, tw, two, vs, v, d, w, hs, d2, w2, Nil{}, full, t, h, f)
+  W.more(j, tw, two, vs, v, d, w, hs, d2, w2, Nil{}, full, t, q, h, f)
 
 # LEMMA. The lane l > 0 at d on the buffers w, whose variables are vs and more: it reads one of the first words of the arrays (Ht.heads), and its pass of the loop goes where the machine goes
 def heads(+vs: W.Vars(), +more: W.Vars(), +w: Mm.Buffers, +xs: W.Vars(), +y: Mm.Buffers, +ws: W.Vars(), +w2: Mm.Buffers, +x: U32, +at: U32, +d: S.Cpu, +d2: S.Cpu, +two: U32, +full: Gt.Full(vs), +c: S.Vars.cpu(vs, d), +t: W.Two.is(vs, two),

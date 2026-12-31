@@ -128,6 +128,6 @@ def forks(+vs: W.Vars(), +w: Mm.Buffers, +ws: W.Vars(), +w2: Mm.Buffers, +xs: W.
 
 # LEMMA
 def walk(+j: Nat, +tw: Nat, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +ls: W.Vars(), +ws: W.Vars(), +w2: Mm.Buffers, +xs: W.Vars(), +y: Mm.Buffers, +ys: W.Vars(), +z: Mm.Buffers, +k: U32, +d2: S.Cpu,
-  +fv: Gt.Full(vs), +tv: W.Two.is(vs, two), +full: Gt.Full(ls), +c: S.Vars.cpu(ls, d), +t: W.Two.is(ls, two), h: N.Walk.go(j, tw, vs, v, d, w, hs), +m: Gt.Mid.is(ls, w, Gt.Mid{k, xs, y, ys, z}), +l: {U32.is_lt(k, 6) == False{} : Bool}, +run: W.Turns.to(ls, w, ws, w2),
+  +fv: Gt.Full(vs), +tv: W.Two.is(vs, two), +full: Gt.Full(ls), +c: S.Vars.cpu(ls, d), +t: W.Two.is(ls, two), +q: S.Control.is(w, 0, 0), h: N.Walk.go(j, tw, vs, v, d, w, hs), +m: Gt.Mid.is(ls, w, Gt.Mid{k, xs, y, ys, z}), +l: {U32.is_lt(k, 6) == False{} : Bool}, +run: W.Turns.to(ls, w, ws, w2),
   +c2: S.Vars.cpu(ws, d2)) -> N.Walk.go(1n+j, tw, vs, v, d2, w2, List.append(&2, N.Half, hs, N.Turn.half(ws, w2))):
-  W.more(j, tw, two, vs, v, d, w, hs, d2, w2, N.Turn.half(ws, w2), fv, tv, h, forks(ls, w, ws, w2, xs, y, ys, z, k, d, d2, two, full, c, t, m, l, run, c2))
+  W.more(j, tw, two, vs, v, d, w, hs, d2, w2, N.Turn.half(ws, w2), fv, tv, q, h, forks(ls, w, ws, w2, xs, y, ys, z, k, d, d2, two, full, c, t, m, l, run, c2))

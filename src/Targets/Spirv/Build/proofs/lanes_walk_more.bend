@@ -240,11 +240,11 @@ def app.app(a: N.Halfs(), +b: N.Halfs(), +c: N.Halfs()) -> {List.append(&2, N.Ha
     case Con{+x, +r}:
       Equal.cong(N.Halfs(), N.Halfs(), l => Con{x, l}, List.append(&2, N.Half, List.append(&2, N.Half, r, b), c), List.append(&2, N.Half, r, List.append(&2, N.Half, b, c)), app.app(r, b, c))
 
-def last(+tw: Nat, +vs: Vars(), +v: Mm.Buffers, +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), h: Hp.Ex(Vars(), ws => Gc.And(Turns.to(vs, v, ws, w2), Gc.And(S.Vars.cpu(ws, d2), {N.Turn.half(ws, w2) == gs : N.Halfs()})))) -> N.Walk.go(1n, tw, vs, v, d2, w2, gs):
+def last(+tw: Nat, +vs: Vars(), +v: Mm.Buffers, +q: S.Control.is(v, 0, 0), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), h: Hp.Ex(Vars(), ws => Gc.And(Turns.to(vs, v, ws, w2), Gc.And(S.Vars.cpu(ws, d2), {N.Turn.half(ws, w2) == gs : N.Halfs()})))) -> N.Walk.go(1n, tw, vs, v, d2, w2, gs):
   (+ws, h1) = h
   (r, h2) = h1
   (c, +e) = h2
-  Inl{(ws, (w2, (Nil{}, (r, (Equal.trans(N.Halfs(), gs, N.Turn.half(ws, w2), List.append(&2, N.Half, N.Turn.half(ws, w2), Nil{}), Equal.sym(N.Halfs(), N.Turn.half(ws, w2), gs, e), app.nil(N.Turn.half(ws, w2))), ({==}, ({==}, c)))))))}
+  Inl{(ws, (w2, (Nil{}, ((q, r), (Equal.trans(N.Halfs(), gs, N.Turn.half(ws, w2), List.append(&2, N.Half, N.Turn.half(ws, w2), Nil{}), Equal.sym(N.Halfs(), N.Turn.half(ws, w2), gs, e), app.nil(N.Turn.half(ws, w2))), ({==}, ({==}, c)))))))}
 
 def full.bulk(+tw: Nat, +vs: Vars(), +v: Mm.Buffers, +ws: Vars(), +u: Mm.Buffers, +full: Gt.Full(vs), b: N.Bulk(tw, vs, v, ws, u)) -> Gt.Full(ws):
   match b:
@@ -257,18 +257,18 @@ def two.marked(+tw: Nat, +vs: Vars(), +v: Mm.Buffers, +ws: Vars(), +u: Mm.Buffer
       two.bulk(vs, xs, v, ws, ys, u, two, t, fw, r)
 
 # LEMMA
-def more(j: Nat, +tw: Nat, +two: U32, +vs: Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: Two.is(vs, two), h: N.Walk.go(j, tw, vs, v, d, w, hs), f: More(two, d, w, d2, w2, gs)) ->
+def more(j: Nat, +tw: Nat, +two: U32, +vs: Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: Two.is(vs, two), +q: S.Control.is(w, 0, 0), h: N.Walk.go(j, tw, vs, v, d, w, hs), f: More(two, d, w, d2, w2, gs)) ->
   N.Walk.go(1n+j, tw, vs, v, d2, w2, List.append(&2, N.Half, hs, gs)):
   match j h:
     case 0n Tuple{+e, Tuple{+e2, c}}:
       %Equal.sym(N.Halfs(), hs, Nil{}, e) : N.Walk.go(1n, tw, vs, v, d2, w2, List.append(&2, N.Half, _, gs))
       %e2 : N.Walk.go(1n, tw, vs, _, d2, w2, gs)
-      last(tw, vs, w, d2, w2, gs, f(vs)(full)(c)(t))
-    case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+ps, Tuple{+r, Tuple{+e, rest}}}}}}:
-      Inl{(ws, (u, (List.append(&2, N.Half, ps, gs), (r, ((%Equal.sym(N.Halfs(), hs, List.append(&2, N.Half, N.Turn.half(ws, u), ps), e) : {List.append(&2, N.Half, _, gs) == List.append(&2, N.Half, N.Turn.half(ws, u), List.append(&2, N.Half, ps, gs)) : N.Halfs()}; app.app(N.Turn.half(ws, u), ps, gs)),
-        more(k, tw, two, ws, u, d, w, ps, d2, w2, gs, Gt.turn.full(vs, v, ws, u, full, r), two.turn(vs, v, ws, u, two, t, r), rest, f))))))}
+      last(tw, vs, w, q, d2, w2, gs, f(vs)(full)(c)(t))
+    case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+ps, Tuple{Tuple{o, +r}, Tuple{+e, rest}}}}}}:
+      Inl{(ws, (u, (List.append(&2, N.Half, ps, gs), ((o, r), ((%Equal.sym(N.Halfs(), hs, List.append(&2, N.Half, N.Turn.half(ws, u), ps), e) : {List.append(&2, N.Half, _, gs) == List.append(&2, N.Half, N.Turn.half(ws, u), List.append(&2, N.Half, ps, gs)) : N.Halfs()}; app.app(N.Turn.half(ws, u), ps, gs)),
+        more(k, tw, two, ws, u, d, w, ps, d2, w2, gs, Gt.turn.full(vs, v, ws, u, full, r), two.turn(vs, v, ws, u, two, t, r), q, rest, f))))))}
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{+b, rest}}}}}:
       +fw = full.bulk(tw, vs, v, ws, u, full, b)
-      Inr{Inl{(ws, (u, (b, more(k, tw, two, ws, u, d, w, hs, d2, w2, gs, fw, two.marked(tw, vs, v, ws, u, two, t, fw, b), rest, f))))}}
+      Inr{Inl{(ws, (u, (b, more(k, tw, two, ws, u, d, w, hs, d2, w2, gs, fw, two.marked(tw, vs, v, ws, u, two, t, fw, b), q, rest, f))))}}
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{b, rest}}}}:
-      Inr{Inr{(u, (b, more(k, tw, two, vs, u, d, w, hs, d2, w2, gs, full, t, rest, f)))}}
+      Inr{Inr{(u, (b, more(k, tw, two, vs, u, d, w, hs, d2, w2, gs, full, t, q, rest, f)))}}
