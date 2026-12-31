@@ -8,6 +8,8 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Shared/proofs/num.bend as Nu
+import ../../../../Shared/proofs/nums.bend as Nm
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
@@ -379,3 +381,56 @@ def aged.of(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +rm
     case (+us, (+ds, (+r1, +r2))):
       Lv.after(Pe.Behind(), Lv.Fact.exp{G.V(G.Aged()), n, bs, Some{0}}, n, us, ds, ws, cs, {==}, r2,
         aged.late(n, Bare(vs), bs, us, ds, Tw.room(vs, G.Goes(), 0, rm), Lv.eval.to(G.V(G.Ent()), G.Goes(), 0, n, vs, bs, 0, {==}, he), Lv.eval.to(G.V(G.Aged()), G.Goes(), 0, n, vs, bs, 0, {==}, ha), r1, again.bare(n, vs, bs, a)))
+
+# The phase of the last entry, and the word 0 of the machine
+# ----------------------------------------------------------
+
+def last.low(+e: Nat, +le: Gc.Le(e, 24n)) -> Gc.Le(1n+Last(e), 128n):
+  Li.le([e], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}, Li.Two{Li.E.v{0n}, Li.E.k{24n}}], Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.k{0n}}}}, Li.E.k{128n}, (le, (le, Unit{})), {==})
+
+def phase.link(+l: Nat, +two: Nat, +e: Nat, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +f: Pc.Fits(Sl.Slice.size(two)), +hb: Tw.Is(ws, G.Base(), Gr.U(At(l, two))), +hr: Tw.Is(ws, G.Rel(), Gr.U(Sl.Slice.links(two))), +he: Tw.Is(ws, G.Ent(), Gr.U(e)), +w: S.View.of(cs, l, two, v), s: Sigma<&2, &2, U32, x => S.Link.is(v, two, Gr.U(Last(e)), x)>) -> Hp.Ex(U32, x => {Lv.Eval(Tw.Phase(), Gr.U(l), ws, cs) == Some{x} : Maybe<&2, U32>}):
+  match s:
+    case (+x, h):
+      (x, Lv.bind(U32, U32, Lv.Eval(Ma.Add(G.V(G.Base()), Ma.Add(G.V(G.Rel()), G.Last(1))), Gr.U(l), ws, cs), j => Me.Read(cs, 0, j), Gr.U(Nat.add(At(l, two), Nat.add(Sl.Slice.links(two), Last(e)))), Some{x}, Pf.link.at(Gr.U(l), two, At(l, two), Last(e), ws, cs, hb, hr, G.Last(1), last.at(Gr.U(l), ws, cs, e, he)), Sw.link.slot(cs, l, two, v, Last(e), x, f, w, h)))
+
+# the word of the phase is there. k: any link of the lane
+def phase.there(+l: Nat, +two: Nat, +b: Nat, +e: Nat, +ws: Vs(), +cs: Mm.Buffers, +j: U32, +y: U32, +sm: Sw.Small(two), +le: Gc.Le(e, 24n), +he: Tw.Is(ws, G.Ent(), Gr.U(e)), p: Placed(l, two, b, ws), k: N.Lane.link(cs, two, l, j, y)) -> Hp.Ex(U32, x => {Lv.Eval(Tw.Phase(), Gr.U(l), ws, cs) == Some{x} : Maybe<&2, U32>}):
+  match p k:
+    case Tuple{+hb, Tuple{+hr, _}} Tuple{+v, Tuple{+w, _}}:
+      phase.link(l, two, e, ws, cs, v, K.p2.fst(Pc.Fits(Sl.Slice.size(two)), {Nu.fits(Nm.n30(), Sl.Slice.size(two)) == True{} : Bool}, sm), hb, hr, he, w, Ln.there(cs, two, l, v, Last(e), last.low(e, le), sm, w))
+
+# Top changes nothing, so the phase is this word
+def phase.now(+n: U32, +ws: Vs(), +cs: Mm.Buffers, +rm: Le.Room(ws), +t: Tw.Stays(Tw.Top(), n, ws, cs), x: Hp.Ex(U32, x => {Lv.Eval(Tw.Phase(), n, ws, cs) == Some{x} : Maybe<&2, U32>})) -> Tw.Stays(G.Group.slice(L.Phase.code()), n, ws, cs):
+  match x:
+    case (+m, +hm):
+      Tw.set.stays(G.Phase(), Tw.Last.phase(), Ma.End(), n, ws, cs, Tw.last.fix(n, ws, cs, m, hm, Tw.facts(n, ws, cs, ws, cs, rm, t)), {==})
+
+def Mixed(+c: Maybe<&2, U32>, +m: Maybe<&2, U32>) -> Maybe<&2, U32>:
+  Maybe.bind(&2, U32, U32, c, +a => Maybe.bind(&2, U32, U32, m, +x => Some{Me.Pick(a, x, 0)}))
+
+# when Top did not run, the phase stays, and its word too
+def phase.stays(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: Nat, +le: Gc.Le(e, 24n), +h: Ended(l, two, b, vs, bs, ws, cs), +rw: Le.Room(ws), +he: Tw.Is(ws, G.Ent(), Gr.U(e)), +a: Tw.Is(vs, G.Again(), 0), +s: Tw.Stays(G.Group.slice(L.Phase.code()), Gr.U(l), vs, bs), q: Placed(l, two, b, ws), p: Pe.Parts(Gr.U(l), vs, bs, ws, cs)) ->
+    Tw.Stays(G.Group.slice(L.Phase.code()), Gr.U(l), ws, cs):
+  match q p:
+    case Tuple{+hb, Tuple{+hr, _}} Tuple{+us, Tuple{+ds, Tuple{+r1, +r2}}}:
+      +o = late.none(Gr.U(l), Bare(vs), bs, us, ds, Lv.eval.to(G.V(G.Again()), G.Goes(), 0, Gr.U(l), vs, bs, 0, {==}, a), r1)
+      +g = phase.same(l, two, e, ws, bs, cs, hb, hr, he, stays(l, two, b, vs, bs, ws, cs, Nat.add(At(l, two), Nat.add(Sl.Slice.links(two), Last(e))), h, Pf.out.own(two, At(l, two), Last(e)), Li.le([At(l, two), Sl.Slice.links(two), Last(e)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{2n}}, Li.E.k{128n}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.E.a{Li.E.a{Li.E.k{128n}, Li.E.v{1n}}, Li.E.v{0n}}, (last.low(e, le), Unit{}), {==})))
+      Pf.row(G.Group.slice(L.Phase.code()), Gr.U(l), ws, bs, cs, rw, {==}, (Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, m => Mixed(Lv.Eval(Tw.Last.ask(), Gr.U(l), ws, bs), m), Lv.Eval(Tw.Phase(), Gr.U(l), ws, cs), Lv.Eval(Tw.Phase(), Gr.U(l), ws, bs), g), Unit{}),
+        Lv.after(Pe.Behind(), Lv.Fact.code{G.Group.slice(L.Phase.code()), Gr.U(l), bs}, Gr.U(l), us, ds, ws, cs, {==}, r2, (%Lv.end.vs(Bare(vs), bs, us, ds, o) : Tw.Stays(G.Group.slice(L.Phase.code()), Gr.U(l), _, bs); Lv.run.with(G.Group.slice(L.Phase.code()), G.Goes(), 0, {==})(Gr.U(l))(vs)(bs)(vs)(bs)(s))))
+
+# a word of the machine of the lane
+def machine.same(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +j: Nat, +h: Ended(l, two, b, vs, bs, ws, cs), +lt: Gc.Le(1n+j, 64n), p: Placed(l, two, b, ws)) ->
+    {Lv.Eval(Sh.Exp.at{0, Ma.Add(G.V(G.Base()), G.K(Gr.U(j)))}, Gr.U(l), ws, cs) == Lv.Eval(Sh.Exp.at{0, Ma.Add(G.V(G.Base()), G.K(Gr.U(j)))}, Gr.U(l), ws, bs) : Maybe<&2, U32>}:
+  match p:
+    case (+hb, _):
+      Pf.read.at(Ma.Add(G.V(G.Base()), G.K(Gr.U(j))), 0, Gr.U(l), ws, bs, cs, Gr.U(Nat.add(At(l, two), j)), Pf.machine.at(Gr.U(l), At(l, two), j, ws, cs, hb), Pf.machine.at(Gr.U(l), At(l, two), j, ws, bs, hb),
+        stays(l, two, b, vs, bs, ws, cs, Nat.add(At(l, two), j), h, Pf.out.machine(two, At(l, two), j, lt), Li.le([At(l, two), Sl.Slice.links(two), j], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{2n}}, Li.E.k{64n}}], Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.a{Li.E.k{128n}, Li.E.v{1n}}, Li.E.v{0n}}, (lt, Unit{}), {==})))
+
+# the word 0 of the machine, whether it is 6
+def Six() -> Sh.Exp:
+  Tw.X(Ma.Eq(Sh.Exp.at{0, G.K(0)}, G.K(6)))
+
+def six.same(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +h: Ended(l, two, b, vs, bs, ws, cs), +r: Lv.Ran(Pe.End(), Gr.U(l), vs, bs, ws, cs)) -> {Lv.Eval(Six(), Gr.U(l), ws, cs) == Lv.Eval(Six(), Gr.U(l), vs, bs) : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Lv.Eval(Six(), Gr.U(l), ws, cs), Lv.Eval(Six(), Gr.U(l), ws, bs), Lv.Eval(Six(), Gr.U(l), vs, bs),
+    Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, m => Maybe.bind(&2, U32, U32, m, x => Some{Me.Bit(U32.is_eq(x, 6))}), Lv.Eval(Tw.X(Sh.Exp.at{0, G.K(0)}), Gr.U(l), ws, cs), Lv.Eval(Tw.X(Sh.Exp.at{0, G.K(0)}), Gr.U(l), ws, bs), machine.same(l, two, b, vs, bs, ws, cs, 0n, h, {==}, placed.after(l, two, b, vs, bs, ws, cs, h))),
+    Lv.after(Pe.End(), Lv.Fact.exp{Six(), Gr.U(l), bs, Lv.Eval(Six(), Gr.U(l), vs, bs)}, Gr.U(l), vs, bs, ws, cs, {==}, r, {==}))

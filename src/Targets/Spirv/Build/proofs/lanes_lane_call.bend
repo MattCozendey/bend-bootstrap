@@ -100,19 +100,19 @@ def Collects(+n: U32, +x: Me.St) -> Bool:
 # ----------------------------
 
 # as L.Open.on and L.Open.off, for the cells cs
-def On.with(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
+def On.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(L.Body(N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), Gc.And(N.Heard.pages(1n+l, w0, bs, N.Prog.two(g), N.Other(r), e, cs, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))),
+        Gc.And(L.Body.far(i, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), Gc.And(N.Heard.pages(1n+l, w0, bs, N.Prog.two(g), N.Other(r), e, cs, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))),
           Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, w))))))))
 
-def Off.with(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
+def Off.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
         Gc.And(N.Others.now(N.Turn{g, q, s, r, e, w}, 1n+l, a, S.Tasks.rest(N.All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs))),
-          Gc.And(L.Either.lane(l, L.Root.new(g, q, e, a, bs), Gc.And(N.Root.new(g, q, r, e, a, bs), Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)))),
+          Gc.And(L.Either.lane(l, L.Root.new.far(i, g, q, e, a, bs), Gc.And(N.Root.new.far(i, g, q, r, e, a, bs), Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)))),
             Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294)))))))))))
 
 # the function that the lane goes on in is that of the call
@@ -135,12 +135,13 @@ def Starts(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +z: Me.S
       Hp.Ex(List<&2, S.Task>, xs => Hp.Ex(List<&2, S.Task>, ys => Hp.Ex(Maybe<&2, S.Own>, own => Hp.Ex(Ss.Call, e => Hp.Ex(List<&2, S.Entry>, es =>
         Gc.And({N.All.tasks(a) == Al.Tasks.at(xs, Nc.Runs(l, own, e, es), ys) : List<&2, S.Task>}, Gc.And(Place(g, e, z), Start.now(g, ep, S.Said.ids(N.All.said(a)), cs, u, l, own, e, es))))))))
 
-def Opens(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +z: Me.St) -> Data:
-  Gc.And(L.Open(t, l, w0, a, u), Hp.Ex(S.Cells, cs => Gc.And(Gc.Alt(On.with(t, l, w0, a, u, cs), Off.with(t, l, w0, a, u, cs)), Starts(t, l, a, cs, u, z))))
+def Opens(+i: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +z: Me.St) -> Data:
+  Gc.And(L.Open.far(i, t, l, w0, a, u), Hp.Ex(S.Cells, cs => Gc.And(Gc.Alt(On.with(i, t, l, w0, a, u, cs), Off.with(i, t, l, w0, a, u, cs)), Starts(t, l, a, cs, u, z))))
 
 # the variables of the lane there
 def Lane.vars(+h: L.Here, +z: Me.St) -> Data:
-  Gc.And(Gc.And(L.Known(h, z), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), z)), Gc.And(L.Wants(L.Here.l(h), L.Here.two(h), z), Gc.And(L.Var(z, G.Stage(), 0), Gc.And(L.Var(z, Ma.Run(), 1), Gc.And(L.Var(z, G.Fail(), 0), Gc.And(L.Var(z, G.Taken(), 0), Gc.And(L.Learns(z), Gc.And(N.Lane.link(C.St.bs(z), L.Here.two(h), L.Here.l(h), G.At.epoch(), L.Turn.e(L.Here.t(h))), L.Alone(L.Here.l(h), L.Here.two(h), C.St.bs(z))))))))))
+  Gc.And(Gc.And(L.Known(h, z), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), z)), Gc.And(L.Wants(L.Here.l(h), L.Here.two(h), z), Gc.And(L.Var(z, G.Stage(), 0), Gc.And(L.Var(z, Ma.Run(), 1), Gc.And(L.Var(z, G.Fail(), 0), Gc.And(L.Var(z, G.Taken(), 0), Gc.And(L.Learns(z),
+    Gc.And(N.Lane.link(C.St.bs(z), L.Here.two(h), L.Here.l(h), G.At.epoch(), L.Turn.e(L.Here.t(h))), Gc.And(L.Stops(L.Here.l(h), L.Turn.e(L.Here.t(h))), Gc.And(L.Sound(L.Here.n(h), z), L.Alone(L.Here.l(h), L.Here.two(h), C.St.bs(z))))))))))))
 
 # The frame that the lane watches, and its phase, are those of the last entry when the pass is over. Either Top looks at them at the end of this pass (Again); or it has looked at them just now; or the jump left them, and they are
 # those of some passes ago, as L.Watches says it. y: that state, x: where this pass begins, c: what comes behind z in it
@@ -153,8 +154,9 @@ def Runs.test(+n: U32, +x: Me.St) -> Data:
 def Since.then(+c: Sh.Code, +n: U32, +z: Me.St) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Me.St, y => Hp.Ex(Me.St, x => Gc.And(L.Passes(j, n, y, x), Gc.And(Runs.test(n, x), Gc.And({L.Run(Pa.Pass(), n, x) == L.Does(c, n, z) : Maybe<&2, Me.St>}, Gc.And(L.Stays(G.Top(), n, y), Same.four(y, z))))))))
 
+# in the third case the phase must be the word that the slice has now, as L.Knows wants it
 def Looks.by(+c: Sh.Code, +n: U32, +z: Me.St) -> Data:
-  Gc.Alt(L.Var(z, G.Again(), 1), Gc.And(L.Var(z, G.Again(), 0), Gc.Alt(L.Stays(G.Top(), n, z), Since.then(c, n, z))))
+  Gc.Alt(L.Var(z, G.Again(), 1), Gc.And(L.Var(z, G.Again(), 0), Gc.Alt(L.Stays(G.Top(), n, z), Gc.And(Since.then(c, n, z), L.Stays(L.Phase.code(), n, z)))))
 
 def Looks(+n: U32, +z: Me.St) -> Data:
   Looks.by(After.code(), n, z)
@@ -170,16 +172,16 @@ def same.four(+y: Me.St, +x: Me.St, +z: Me.St, p: Same.four(y, x), q: Same.four(
     case Tuple{a1, Tuple{a2, Tuple{a3, a4}}} Tuple{b1, Tuple{b2, Tuple{b3, b4}}}:
       (same.var(y, x, z, G.Ent(), a1, b1), (same.var(y, x, z, G.Fc(), a2, b2), (same.var(y, x, z, G.Watch(), a3, b3), same.var(y, x, z, G.Phase(), a4, b4))))
 
-def looks.of(+n: U32, +x: Me.St, +z: Me.St, +run: L.Var(x, Ma.Run(), 1), w: L.Watches(n, x), +e: {L.Run(Pa.Pass(), n, x) == L.Does(After.code(), n, z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z)) -> Looks(n, z):
+def looks.of(+n: U32, +x: Me.St, +z: Me.St, +run: L.Var(x, Ma.Run(), 1), w: L.Watches(n, x), +e: {L.Run(Pa.Pass(), n, x) == L.Does(After.code(), n, z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z), +p: L.Stays(L.Phase.code(), n, z)) -> Looks(n, z):
   match w:
     case (+j, (+y, (ps, (st, f)))):
-      Inr{(a, Inr{(j, (y, (x, (ps, ((1, (run, {==})), (e, (st, same.four(y, x, z, f, s))))))))})}
+      Inr{(a, Inr{((j, (y, (x, (ps, ((1, (run, {==})), (e, (st, same.four(y, x, z, f, s)))))))), p)})}
 
 # FOR A JUMP THAT CHANGES NO ENTRY
-def looks(+h: L.Here, +x: Me.St, +z: Me.St, w: L.Works(h, x), +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(After.code(), L.Here.n(h), z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z)) -> Looks(L.Here.n(h), z):
+def looks(+h: L.Here, +x: Me.St, +z: Me.St, w: L.Works(h, x), +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(After.code(), L.Here.n(h), z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z), +p: L.Stays(L.Phase.code(), L.Here.n(h), z)) -> Looks(L.Here.n(h), z):
   match w:
     case ((_, (+run, (_, w))), _):
-      looks.of(L.Here.n(h), x, z, run, w, e, a, s)
+      looks.of(L.Here.n(h), x, z, run, w, e, a, s, p)
 
 # where the end of the pass writes the values of the jump (Given of ../../Machine/impl.bend): one or two of them, in the frames of the lane
 def Slot(+two: Nat, +z: Me.St) -> Data:
@@ -193,8 +195,8 @@ def Few(+z: Me.St) -> Data:
 # The state behind the operation, when c comes in this pass
 def Called.by(+c: Sh.Code, +h: L.Here, +z: Me.St) -> Type:
   Gc.And(Lane.vars(h, z), Gc.And(Looks.by(c, L.Here.n(h), z), Gc.And(Slot(L.Here.two(h), z), Few(z)))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
-    Sigma<&2, &1, S.All, b => Sigma<&2, &1, Nat, i => N.Means(L.Here.t(h), b) & Gc.And(Opens(L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)),
-      Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(We.Since(L.Here.t(h), L.Here.most(h), b, i, C.St.bs(w)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), L.Here.a(h), L.Here.j(h), L.Here.bs(h), b, i, C.St.bs(w))))))>>>>
+    Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(L.Here.t(h), b) & Gc.And(Opens(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)),
+      Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(We.Near(L.Here.most(h), i), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.bs(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.bs(h), We.Seen(L.Here.two(h), b, C.St.bs(w)), We.Left(L.Here.most(h), i), C.St.bs(w))))))>>>>
 
 # THE STATE BEHIND THE OPERATION
 def Called(+h: L.Here, +z: Me.St) -> Type:

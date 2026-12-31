@@ -341,22 +341,36 @@ def turn.row(+vs: Vs(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc
 
 # from the machine x with the buffers v, j steps lead to d and w
 def Way(+j: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers) -> Type:
-  @+vs: Vs() -> Row(vs, x, Gr.U(two), v) -> N.Steps.go(j, two, vs, v, d, w)
+  @+vs: Vs() -> Row(vs, x, Gr.U(two), v) -> N.Steps.go(j, False{}, False{}, two, vs, v, d, w)
 
 # LAW: no turn
 def stop(+two: Nat, +x: S.Cpu, +v: Mm.Buffers) -> Way(0n, two, x, v, x, v):
-  +vs => h => ({==}, cpu(vs, x, Gr.U(two), v, h))
+  +vs => h => ({==}, (cpu(vs, x, Gr.U(two), v, h), {==}))
 
-def more.of(+j: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +st: S.Control.is(v, 0, 0), t: Turn(vs, v, Gr.U(two), pc, fp, alt, sp, acc, u), go: Way(j, two, S.Cpu{pc, fp, alt, sp, acc}, u, d, w)) -> N.Steps.go(1n+j, two, vs, v, d, w):
+# the instruction at pc has no mark
+def Plain(+v: Mm.Buffers, +pc: U32) -> Data:
+  Hp.Ex(U32, k => Gc.And({Me.Read(v, 3, pc) == Some{k} : Maybe<&2, U32>}, {U32.is_eq(U32.and(k, 255), 189) == False{} : Bool}))
+
+def plain(+n: U32, +v: Mm.Buffers, +pc: U32, +ne: {U32.is_eq(n, 189) == False{} : Bool}, -fp: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, h: St.Ins(v, pc, fp, n, e, d, xl, xh, yl, yh)) -> Plain(v, pc):
+  match h:
+    case Tuple{+c, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{r, _}, Tuple{Tuple{+o, _}, _}}}}}}}:
+      (c, (r, (%Equal.sym(U32, U32.and(c, 255), n, o) : {U32.is_eq(_, 189) == False{} : Bool}; ne)))
+
+def unmarked(+vs: Vs(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +two: U32, +v: Mm.Buffers, c: S.Vars.cpu(vs, S.Cpu{pc, fp, alt, sp, acc}), n: Plain(v, pc)) -> N.Unmarked(vs, v):
+  match c n:
+    case Tuple{a, _} Tuple{+k, Tuple{r, m}}:
+      (pc, (k, (a, (r, m))))
+
+def more.of(+j: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +st: S.Control.is(v, 0, 0), +um: N.Unmarked(vs, v), t: Turn(vs, v, Gr.U(two), pc, fp, alt, sp, acc, u), go: Way(j, two, S.Cpu{pc, fp, alt, sp, acc}, u, d, w)) -> N.Steps.go(1n+j, False{}, False{}, two, vs, v, d, w):
   match t:
     case (r, (l, (+ws, (e, s)))):
-      Inl{(ws, (u, ((st, e), go(ws)((r, (l, s))))))}
+      Inl{(ws, (u, (((st, um), e), go(ws)((r, (l, s))))))}
 
 # LAW: one turn more. No question is open then
-def more(+j: Nat, +two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +st: S.Control.is(v, 0, 0),
+def more(+j: Nat, +two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +st: S.Control.is(v, 0, 0), +nm: Plain(v, pc),
   t: St.Turns(Gr.U(two), pc, fp, alt, sp, acc, v, False{}, pc2, fp2, alt2, sp2, acc2, u), go: Way(j, two, S.Cpu{pc2, fp2, alt2, sp2, acc2}, u, d, w)) -> Way(1n+j, two, S.Cpu{pc, fp, alt, sp, acc}, v, d, w):
-  +vs => h => more.of(j, two, vs, v, pc2, fp2, alt2, sp2, acc2, u, d, w, st, turn.row(vs, pc, fp, alt, sp, Gr.U(two), acc, v, pc2, fp2, alt2, sp2, acc2, u, t, h), go)
+  +vs => +h => more.of(j, two, vs, v, pc2, fp2, alt2, sp2, acc2, u, d, w, st, unmarked(vs, pc, fp, alt, sp, acc, Gr.U(two), v, cpu(vs, S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two), v, h), nm), turn.row(vs, pc, fp, alt, sp, Gr.U(two), acc, v, pc2, fp2, alt2, sp2, acc2, u, t, h), go)
 
 # LAW: such a way is the steps from the start of a dispatch
 def steps(+j: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, go: Way(j, two, x, v, d, w)) -> N.Steps(j, two, x, v, d, w):
-  go(S.Cpu.vars(x, Gr.U(two)))(start(x, Gr.U(two), v))
+  (False{}, go(S.Cpu.vars(x, Gr.U(two)))(start(x, Gr.U(two), v)))

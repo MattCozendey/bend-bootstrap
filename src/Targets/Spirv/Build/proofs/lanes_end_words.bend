@@ -244,11 +244,6 @@ def below(+i: Nat, +z: Nat, +p: Nat, +hi: Gc.Le(1n+i, 64n), +hp: Gc.Le(1n+p, z))
   +m = Nat.mul(i, z)
   K.le.trans(Nat.add(m, p), Nat.add(m, z), Nat.mul(64n, z), K.le.mono(m, p, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), hp)), (%K.add.comm(z, m) : Gc.Le(_, Nat.mul(64n, z)); mul.le(1n+i, 64n, z, hi)))
 
-def under(+i: Nat, +z: Nat, +p: Nat, +hi: Gc.Le(1n+i, 64n), +hp: Gc.Le(1n+p, z)) -> Gc.Le(1n+Nat.add(Nat.mul(i, z), p), Nat.mul(64n, z)):
-  +m = Nat.mul(i, z)
-  %K.add.succ(m, p) : Gc.Le(_, Nat.mul(64n, z))
-  K.le.trans(Nat.add(m, 1n+p), Nat.add(m, z), Nat.mul(64n, z), K.le.mono(m, 1n+p, z, hp), (%K.add.comm(z, m) : Gc.Le(_, Nat.mul(64n, z)); mul.le(1n+i, 64n, z, hi)))
-
 def number(+i: Nat, +two: Nat, +p: Nat, +hi: Gc.Le(1n+i, 64n), +hp: Gc.Le(1n+p, Sl.Slice.size(two)), +f: All.fits(two)) -> {U32.to_nat(U32.add(Sw.At(i, two), Gr.U(p))) == Nat.add(Nat.mul(i, Sl.Slice.size(two)), p) : Nat}:
   +z = Sl.Slice.size(two)
   +n = {Nat.add(Nat.mul(i, z), p) : Nat}

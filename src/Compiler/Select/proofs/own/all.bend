@@ -1,6 +1,7 @@
 # all files of this folder. Made by handover/inside/own.py
 
 import Base
+import ./frames_good.bend as FramesGood
 import ./sim_spec.bend as SimSpec
 import ./sim_heap.bend as SimHeap
 import ./sim_array.bend as SimArray

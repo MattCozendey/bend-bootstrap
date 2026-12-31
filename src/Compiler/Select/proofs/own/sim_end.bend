@@ -27,16 +27,16 @@ def atom.holds(+own9: Ow.Own, b: Fl.Atom, p: Sp.Pt, -x: Ss.Fix, -a: Nat, at: SpQ
 def Atom.word(+own9: Ow.Own, +p: Sp.Pt, +b: Fl.Atom, +v: Fl.Val) -> Data:
   Gc.And(SeQ.Evals(own9, Sp.Pt.exp(p, b), Re.Tree.of(v), Sp.Pt.ls(p), Sp.Pt.h(p)), Ss.T(Re.Val.is_good(v, Re.Place.value{})))
 
-def atom.word.of(+own9: Ow.Own, p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, at: SpQ.At(own9, x, p, a), +b: Fl.Atom, +v: Fl.Val,
+def atom.word.of(+own9: Ow.Own, p: Sp.Pt, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), -a: Nat, at: SpQ.At(own9, x, p, a), +b: Fl.Atom, +v: Fl.Val,
   h: Gc.And(SeQ.Exp.holds(own9, Sp.Pt.exp(p, b), Re.Tree.of(v), Sp.Pt.ls(p), Sp.Pt.h(p)), Ss.T(Re.Val.is_good(v, Re.Place.value{})))) -> Atom.word(own9, p, b, v):
   match p at h:
     case Sp.Pt{+env, +k, +n, +ls, +h, +y, +fs} Tuple{live, _} Tuple{holds, good}:
       (SeQ.exp.eval(own9, Sl.Atom.exp(env, b), x, fine, h, live, Re.Tree.of(v), Sp.tree.value(v), ls, holds), good)
 
-def atom.word(+own9: Ow.Own, +b: Fl.Atom, +p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, +at: SpQ.At(own9, x, p, a), fits: Ss.T(Fl.Atom.fits(b)), +v: Fl.Val, e: {Sp.Pt.val(p, b) == Some{v} : Maybe<&2, Fl.Val>}) -> Atom.word(own9, p, b, v):
+def atom.word(+own9: Ow.Own, +b: Fl.Atom, +p: Sp.Pt, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), -a: Nat, +at: SpQ.At(own9, x, p, a), fits: Ss.T(Fl.Atom.fits(b)), +v: Fl.Val, e: {Sp.Pt.val(p, b) == Some{v} : Maybe<&2, Fl.Val>}) -> Atom.word(own9, p, b, v):
   atom.word.of(own9, p, x, fine, a, at, b, v, atom.holds(own9, b, p, x, a, at, fits, v, e))
 
-def frame.word(+own9: Ow.Own, p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, at: SpQ.At(own9, x, p, a)) -> SeQ.Evals(own9, Sp.Pt.k(p), Re.Frames.tree(Sp.Pt.fs(p)), Sp.Pt.ls(p), Sp.Pt.h(p)):
+def frame.word(+own9: Ow.Own, p: Sp.Pt, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), -a: Nat, at: SpQ.At(own9, x, p, a)) -> SeQ.Evals(own9, Sp.Pt.k(p), Re.Frames.tree(Sp.Pt.fs(p)), Sp.Pt.ls(p), Sp.Pt.h(p)):
   match p at:
     case Sp.Pt{+env, +k, +n, +ls, +h, +y, +fs} Tuple{live, Tuple{_, Tuple{_, Tuple{_, Tuple{top, _}}}}}:
       SeQ.exp.eval(own9, k, x, fine, h, live, Re.Frames.tree(fs), Sp.frames.value(fs), ls, top)
