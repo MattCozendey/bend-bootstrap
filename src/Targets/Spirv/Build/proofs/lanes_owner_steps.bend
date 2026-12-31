@@ -16,6 +16,8 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/spots_far.bend as Sf
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/known.bend as Kn
 import ../../Machine/proofs/known_writes.bend as Kw
 import ../../Machine/proofs/writes_split.bend as Ws
@@ -172,3 +174,57 @@ def steps(+two: Nat, +a: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, +sm: Sw.Small(tw
   match h:
     case (+ps, (e, i)):
       Ws.split(ps, Rest(), Lw.Symbols(Lw.Rel(two), a), bs, cs, e, sorted(ps, two, a, sm, i))
+
+# The status stays from the marks on
+# ----------------------------------
+
+def far.apart(p: Bool, q: Bool, h: {Bool.or(Bool.or(p, q), Bool.and(Bool.not(True{}), Bool.not(True{}))) == True{} : Bool}) -> {Bool.or(p, q) == True{} : Bool}:
+  match p q:
+    case True{} _:
+      {==}
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      h
+
+def three.off(+two: Nat, +a: U32, +b: U32, +i: U32, +sm: Sw.Small(two), h: Kw.At(Lw.Three(), b, i, Lw.Symbols(Lw.Rel(two), a))) -> Ws.Off(b, i):
+  match h:
+    case Inl{(+e, +g)}:
+      has.off([65, 67, 69, 71, 73, 75, 77, 79], i, U32.add(Lw.Rel(two), 0), b, e, marks.high(two, sm), g)
+    case Inr{Inl{(+e, +g)}}:
+      cell.off(b, i, e)
+    case Inr{Inr{Inl{(+e, +g)}}}:
+      save.word(b, i, e, g)
+    case Inr{Inr{Inr{Inl{(+e, +g)}}}}:
+      has.off([20, 21, 22, 44, 45, 103], i, U32.add(Lw.Rel(two), 0), b, e, save.high(two, sm), g)
+    case Inr{Inr{Inr{Inr{n}}}}:
+      Empty.absurd(Ws.Off(b, i), n)
+
+def off.offs(ps: List<&2, Kw.Put>, +two: Nat, +a: U32, +sm: Sw.Small(two), h: Kw.Puts.in(ps, Lw.Three(), Lw.Symbols(Lw.Rel(two), a))) -> Ws.All.off(ps):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Kw.Put{+b, +i, +x}, +rest} Tuple{p, r}:
+      (three.off(two, a, b, i, sm, p), off.offs(rest, two, a, sm, r))
+
+def status.of(n: Maybe<&2, Mm.Buffers>, +b: U32, +i: U32, +x: U32, +rest: List<&2, Kw.Put>, +m: Mm.Buffers, +u: Mm.Buffers, +w: {Me.Write(m, b, i, x) == n : Maybe<&2, Mm.Buffers>}, +o: Ws.Far(0, 0, b, i), h: {Maybe.bind(&2, Mm.Buffers, Mm.Buffers, n, z => Kw.Puts(rest, z)) == Some{u} : Maybe<&2, Mm.Buffers>},
+    next: @+z: Mm.Buffers -> {Kw.Puts(rest, z) == Some{u} : Maybe<&2, Mm.Buffers>} -> {Me.Read(u, 0, 0) == Me.Read(z, 0, 0) : Maybe<&2, U32>}) -> {Me.Read(u, 0, 0) == Me.Read(m, 0, 0) : Maybe<&2, U32>}:
+  match n:
+    case None{}:
+      K.none.some(Mm.Buffers, ({Me.Read(u, 0, 0) == Me.Read(m, 0, 0) : Maybe<&2, U32>}), u, h)
+    case Some{+z}:
+      Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(z, 0, 0), Me.Read(m, 0, 0), next(z)(h), W.other(m, b, i, x, z, 0, 0, w, far.apart(Bool.not(U32.is_eq(0, b)), Bool.not(U32.is_eq(0, i)), o)))
+
+def status(ps: List<&2, Kw.Put>, +m: Mm.Buffers, +u: Mm.Buffers, h: {Kw.Puts(ps, m) == Some{u} : Maybe<&2, Mm.Buffers>}, o: Ws.All.off(ps)) -> {Me.Read(u, 0, 0) == Me.Read(m, 0, 0) : Maybe<&2, U32>}:
+  match ps o:
+    case Nil{} _:
+      %K.some.inj(Mm.Buffers, m, u, h) : {Me.Read(_, 0, 0) == Me.Read(m, 0, 0) : Maybe<&2, U32>}
+      {==}
+    case Con{Kw.Put{+b, +i, +x}, +rest} Tuple{Tuple{o0, _}, +r}:
+      status.of(Me.Write(m, b, i, x), b, i, x, rest, m, u, {==}, o0, h, +z => e => status(rest, z, u, e, r))
+
+# LEMMA. No part after Owner.start writes the status
+def status.stays(+two: Nat, +a: U32, +m: Mm.Buffers, +u: Mm.Buffers, +sm: Sw.Small(two), h: Kw.Wrote(Lw.Three(), Lw.Symbols(Lw.Rel(two), a), m, u)) -> {Me.Read(u, 0, 0) == Me.Read(m, 0, 0) : Maybe<&2, U32>}:
+  match h:
+    case (+ps, (e, i)):
+      status(ps, m, u, e, off.offs(ps, two, a, sm, i))

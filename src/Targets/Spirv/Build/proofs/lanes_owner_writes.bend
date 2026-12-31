@@ -253,6 +253,11 @@ def Two() -> Kw.Places():
 def Three() -> Kw.Places():
   List.append(&2, Kw.Place, Marks.places(), Two())
 
+# from the marks on
+def marked(+two: Nat, +a: Nat, +f: Nat, +g: Nat, +ds: Mm.Buffers, +cs: Mm.Buffers, +es: Mm.Buffers, +hf: Gc.Le(Nat.add(g, f), 8n), h2: {Bt.Marked(g, f, ds, two, 0n) == Some{cs} : Maybe<&2, Mm.Buffers>}, h3: Wrote(Last.places(), two, a, cs, es)) -> Wrote(Three(), two, a, ds, es):
+  +ss = Symbols(Rel(two), Space.end(two, a))
+  Kw.wrote.then(Three(), ss, ds, cs, es, Kw.wrote.left(Marks.places(), Two(), ss, ds, cs, marks(g, f, two, Space.end(two, a), ds, cs, hf, h2)), Kw.wrote.right(Marks.places(), Two(), ss, cs, es, Kw.wrote.left(Last.places(), Save.places(), ss, cs, es, h3)))
+
 # LAW. From the decision to the saved words. bs to ds: Owner.start; to cs: the marks; to es: the last entry; to y: Save.code
 def all(+two: Nat, +a: Nat, +f: Nat, +g: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +cs: Mm.Buffers, +es: Mm.Buffers, +y: Mm.Buffers, +hf: Gc.Le(Nat.add(g, f), 8n), h1: Wrote(Start.places(), two, a, bs, ds), h2: {Bt.Marked(g, f, ds, two, 0n) == Some{cs} : Maybe<&2, Mm.Buffers>}, h3: Wrote(Last.places(), two, a, cs, es), h4: Wrote(Save.places(), two, a, es, y)) ->
   Wrote(Places(), two, a, bs, y):

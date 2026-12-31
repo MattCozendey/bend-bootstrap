@@ -16,6 +16,7 @@ import ../../Link/proofs/turn_mem.bend as Tm
 import ./bulk_slide.bend as Bs
 import ./touched.bend as To
 import ./run.bend as R
+import ./writes.bend as W
 import ./known.bend as Kn
 import ./known_facts.bend as Kf
 import ./known_law.bend as Kl
@@ -183,6 +184,28 @@ def wrote.then(+zs: Places(), +ss: Us(), +m: Mm.Buffers, +k: Mm.Buffers, +u: Mm.
   match h g:
     case Tuple{+ps, Tuple{a, b}} Tuple{+qs, Tuple{+c, d}}:
       (List.append(&2, Put, ps, qs), (puts.app(ps, qs, m, k, u, a, c), in.app(ps, qs, zs, ss, b, d)))
+
+def size.of(n: Maybe<&2, Mm.Buffers>, +b: U32, +i: U32, +x: U32, +rest: List<&2, Put>, +m: Mm.Buffers, +u: Mm.Buffers, +c: U32, +w: {Me.Write(m, b, i, x) == n : Maybe<&2, Mm.Buffers>}, h: {Maybe.bind(&2, Mm.Buffers, Mm.Buffers, n, z => Puts(rest, z)) == Some{u} : Maybe<&2, Mm.Buffers>},
+    next: @+z: Mm.Buffers -> {Puts(rest, z) == Some{u} : Maybe<&2, Mm.Buffers>} -> {W.Size(u, c) == W.Size(z, c) : Maybe<&2, U32>}) -> {W.Size(u, c) == W.Size(m, c) : Maybe<&2, U32>}:
+  match n:
+    case None{}:
+      K.none.some(Mm.Buffers, ({W.Size(u, c) == W.Size(m, c) : Maybe<&2, U32>}), u, h)
+    case Some{+z}:
+      Equal.trans(Maybe<&2, U32>, W.Size(u, c), W.Size(z, c), W.Size(m, c), next(z)(h), W.size(m, b, i, x, z, c, w))
+
+# LEMMA. No buffer gets longer or shorter
+def puts.size(ps: List<&2, Put>, +m: Mm.Buffers, +u: Mm.Buffers, +c: U32, h: {Puts(ps, m) == Some{u} : Maybe<&2, Mm.Buffers>}) -> {W.Size(u, c) == W.Size(m, c) : Maybe<&2, U32>}:
+  match ps:
+    case Nil{}:
+      %K.some.inj(Mm.Buffers, m, u, h) : {W.Size(_, c) == W.Size(m, c) : Maybe<&2, U32>}
+      {==}
+    case Con{Put{+b, +i, +x}, +rest}:
+      size.of(Me.Write(m, b, i, x), b, i, x, rest, m, u, c, {==}, h, +z => e => puts.size(rest, z, u, c, e))
+
+def wrote.size(+zs: Places(), +ss: Us(), +m: Mm.Buffers, +u: Mm.Buffers, +c: U32, h: Wrote(zs, ss, m, u)) -> {W.Size(u, c) == W.Size(m, c) : Maybe<&2, U32>}:
+  match h:
+    case (+ps, (e, _)):
+      puts.size(ps, m, u, c, e)
 
 # More places
 # -----------
