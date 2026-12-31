@@ -33,6 +33,13 @@ THIRD TASK, the premises of a main from Main.is_of: main_wrap.bend. FACTS join.w
 MERGED for it: 4f56b223 of wip/simsteps and 84709bec of wip/roles, with the new Far of wip/sim 39c5ff30 (stages 0 to 5). Changed for the new Far: main_law, main_go (stages 3, 4, 5), main_far, main_paid,
  main_chain, and for Main.between: main_law, offer_next, main_pulse.
 
+FOURTH TASK, Main.step.law:
+ main_step      step: from the bytes of the row to the pulse, with Main.enter.law, Act.law, the laws of the chain (Many) and Safe.law as premises. A row has more bytes than commands (says.lt). With fewer
+                steps than the row can take the step is not due, and it has too few or ends as with more (fn.more of tail_run). Small book 9,504 of 9,504 defs.
+ main_step_law  step.law: Main.step.law at the layout and limits of the WASM target, for any bound; Act, Join, Offer and Done filled in. PREMISES: Main.block.law, Cut.law, Kinds.law, Safe.law (Open), Main.enter.law
+                (proven in enter_main.bend of wip/simoutput) and Turns.law of main_paid.bend (run.wasm of wip/turnsend). Small book with Done.law as a premise 14,824 of 14,824 defs.
+ In src/main.bend these files come LAST: main_wrap reaches laws whose proofs must come before it ("expected a def whose body comes before its use").
+
 FOR THE JOIN with a role.bend that has Bytes.exact (wip/rolecall e7315959): git apply handover/simrow_exact.patch (main_pulse, main_chain). In a copy of that tree main_pulse is 1,707 of 1,707 defs.
 
 Fun.handle HAS ONE PROOF: commands_handle.bend, taken as it is from wip/roles abedcf9e. help_handle.bend is the bridge to it (handle.run in the words of help_state.bend).

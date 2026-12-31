@@ -134,10 +134,6 @@ import ./Targets/shared/roles/proofs/work_chain.bend as RolesWorkChain
 import ./Targets/shared/roles/proofs/main_far.bend as RolesMainFar
 import ./Targets/shared/roles/proofs/main_paid.bend as RolesMainPaid
 import ./Targets/shared/roles/proofs/main_pulse.bend as RolesMainPulse
-import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
-import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
-import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
-import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
 import ./Targets/shared/roles/proofs/commands_held.bend as RolesCommandsHeld
 import ./Targets/shared/roles/proofs/commands_state.bend as RolesCommandsState
 import ./Targets/shared/roles/proofs/commands_read.bend as RolesCommandsRead
@@ -230,6 +226,11 @@ import ./Targets/shared/roles/proofs/role_blocks.bend as RolesRoleBlocks
 import ./Targets/Pair/proofs/make_homes.bend as PairMakeHomes
 import ./Targets/shared/roles/proofs/row_gives.bend as RolesRowGives
 import ./Targets/shared/roles/proofs/offer_gives.bend as RolesOfferGives
+import ./Targets/shared/roles/proofs/now_placed.bend as RolesNowPlaced
+import ./Targets/shared/roles/proofs/main_wrap.bend as RolesMainWrap
+import ./Targets/shared/roles/proofs/main_chain.bend as RolesMainChain
+import ./Targets/shared/roles/proofs/main_step.bend as RolesMainStep
+import ./Targets/shared/roles/proofs/main_step_law.bend as RolesMainStepLaw
 
 def main(+p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   C.Compiler.compile(p)
