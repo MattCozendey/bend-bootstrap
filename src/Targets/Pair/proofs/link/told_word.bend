@@ -79,7 +79,7 @@ def done(+y: R.Fix, +m: L.Link, +v: Ro.Talk, n: S.Now(y), fl: St.Fine(m, S.mid(y
       +w = {R.Fix.w(y) : L.Who}
       +kp = {S.keep.calm(l, m, w, e) : S.Keep(l, m, w)}
       Tuple{Tuple{fl, Tuple{Bl.fewer(l, m, R.mean(y), R.fewer.calm(l, m, e), hb), Tuple{ht, R.awake.side(l, m, w, side(l, m, w, e), aw)}}},
-        Tuple{S.beside.calls(w, R.Fix.d(y), l, R.Fix.b(y), m, kp, o, q), Tuple{S.keep.ask(l, m, w, kp), k}}}
+        Tuple{S.beside.calls(w, R.Fix.d(y), l, R.Fix.b(y), m, kp, o, q), Tuple{S.keep.own(l, m, w, kp), k}}}
 
 # As the rows know it
 # -------------------

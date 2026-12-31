@@ -115,13 +115,17 @@ def hold.firm(+l: L.Link, +m: L.Link, e: Fm.Same(l, m)) -> Same(l, m):
 
 def Hold.view(h: Hold, +w: L.Who) -> S.View:
   match h:
-    case Hold{main, cap, slots, _, one, two, out, ask, asked, gone}:
-      S.View{Tl.Aside{main, cap, slots, S.hide(L.Who.one{}, w, one), S.hide(L.Who.two{}, w, two), S.hide(L.Who.out{}, w, out), asked, gone}, ask}
+    case Hold{main, cap, slots, _, +one, +two, +out, ask, asked, gone}:
+      S.View{Tl.Aside{main, cap, slots, S.hide(L.Who.one{}, w, one), S.hide(L.Who.two{}, w, two), S.hide(L.Who.out{}, w, out), asked, gone}, S.Own{ask, S.at.who(w, one, two, out)}}
 
-def view.is(l: L.Link, +w: L.Who) -> {Hold.view(hold(l), w) == S.view(l, w) : S.View}:
-  match l:
-    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      {==}
+def view.is(l: L.Link, w: L.Who) -> {Hold.view(hold(l), w) == S.view(l, w) : S.View}:
+  match l w:
+    case L.Link{main, cap, slots, _, _, _, +one, two, out, _, ask, asked, _, gone} L.Who.one{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, S.View, z => S.View{Tl.Aside{main, cap, slots, R.nothing(), R.less(Tc.calm.side(two)), R.less(Tc.calm.side(out)), asked, gone}, S.Own{ask, z}}, S.word.of(Tc.calm.side(one)), L.Side.user(one), S.word.is(one))
+    case L.Link{main, cap, slots, _, _, _, one, +two, out, _, ask, asked, _, gone} L.Who.two{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, S.View, z => S.View{Tl.Aside{main, cap, slots, R.less(Tc.calm.side(one)), R.nothing(), R.less(Tc.calm.side(out)), asked, gone}, S.Own{ask, z}}, S.word.of(Tc.calm.side(two)), L.Side.user(two), S.word.is(two))
+    case L.Link{main, cap, slots, _, _, _, one, two, +out, _, ask, asked, _, gone} L.Who.out{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, S.View, z => S.View{Tl.Aside{main, cap, slots, R.less(Tc.calm.side(one)), R.less(Tc.calm.side(two)), R.nothing(), asked, gone}, S.Own{ask, z}}, S.word.of(Tc.calm.side(out)), L.Side.user(out), S.word.is(out))
 
 def keep(+l: L.Link, +m: L.Link, +w: L.Who, e: Same(l, m)) -> S.Keep(l, m, w):
   %view.is(m, w) : {_ == S.view(l, w) : S.View}

@@ -26,11 +26,18 @@ def So(b: Bool) -> Data:
 # What stays of the link
 # ----------------------
 
+# the request to be said, and the word that w has of the user
+type Own is Data:
+  Own{ask: Maybe<&2, L.Body>, word: Maybe<&2, Ro.Say<L.Body>>}
+
+def own(+l: L.Link, +w: L.Who) -> Own:
+  Own{L.Link.ask(l), L.Side.user(L.Link.side(l, w))}
+
 type View is Data:
-  View{side: Tl.Aside, ask: Maybe<&2, L.Body>}
+  View{side: Tl.Aside, own: Own}
 
 def view(+l: L.Link, +w: L.Who) -> View:
-  View{Tl.aside(l, w), L.Link.ask(l)}
+  View{Tl.aside(l, w), own(l, w)}
 
 def Keep(+l: L.Link, +m: L.Link, +w: L.Who) -> Data:
   {view(m, w) == view(l, w) : View}
@@ -40,7 +47,7 @@ def View.side(v: View) -> Tl.Aside:
     case View{a, _}:
       a
 
-def View.ask(v: View) -> Maybe<&2, L.Body>:
+def View.own(v: View) -> Own:
   match v:
     case View{_, a}:
       a
@@ -51,21 +58,54 @@ def keep.then(+l: L.Link, +m: L.Link, +n: L.Link, +w: L.Who, a: Keep(l, m, w), b
 def keep.aside(+l: L.Link, +m: L.Link, +w: L.Who, a: Keep(l, m, w)) -> {Tl.aside(m, w) == Tl.aside(l, w) : Tl.Aside}:
   Equal.cong(View, Tl.Aside, z => View.side(z), view(m, w), view(l, w), a)
 
-def keep.ask(+l: L.Link, +m: L.Link, +w: L.Who, a: Keep(l, m, w)) -> {L.Link.ask(m) == L.Link.ask(l) : Maybe<&2, L.Body>}:
-  Equal.cong(View, Maybe<&2, L.Body>, z => View.ask(z), view(m, w), view(l, w), a)
+def keep.own(+l: L.Link, +m: L.Link, +w: L.Who, a: Keep(l, m, w)) -> {own(m, w) == own(l, w) : Own}:
+  Equal.cong(View, Own, z => View.own(z), view(m, w), view(l, w), a)
+
+def Own.ask(v: Own) -> Maybe<&2, L.Body>:
+  match v:
+    case Own{a, _}:
+      a
+
+def Own.word(v: Own) -> Maybe<&2, Ro.Say<L.Body>>:
+  match v:
+    case Own{_, a}:
+      a
+
+def word.of(c: Tc.CalmSide) -> Maybe<&2, Ro.Say<L.Body>>:
+  match c:
+    case Tc.CalmSide{_, _, _, _, _, a, _, _}:
+      a
+
+def at.who(w: L.Who, a: Tc.CalmSide, b: Tc.CalmSide, c: Tc.CalmSide) -> Maybe<&2, Ro.Say<L.Body>>:
+  match w:
+    case L.Who.one{}:
+      word.of(a)
+    case L.Who.two{}:
+      word.of(b)
+    case L.Who.out{}:
+      word.of(c)
+
+def word.is(s: L.Side) -> {word.of(Tc.calm.side(s)) == L.Side.user(s) : Maybe<&2, Ro.Say<L.Body>>}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      {==}
 
 def hide(v: L.Who, w: L.Who, s: Tc.CalmSide) -> Tc.CalmSide:
   Bool.pick(Tc.CalmSide, L.Who.is_same(v, w), R.nothing(), R.less(s))
 
 def of.calm(c: Tc.Calm, +w: L.Who) -> View:
   match c:
-    case Tc.Calm{main, cap, slots, _, one, two, out, _, ask, asked, gone}:
-      View{Tl.Aside{main, cap, slots, hide(L.Who.one{}, w, one), hide(L.Who.two{}, w, two), hide(L.Who.out{}, w, out), asked, gone}, ask}
+    case Tc.Calm{main, cap, slots, _, +one, +two, +out, _, ask, asked, gone}:
+      View{Tl.Aside{main, cap, slots, hide(L.Who.one{}, w, one), hide(L.Who.two{}, w, two), hide(L.Who.out{}, w, out), asked, gone}, Own{ask, at.who(w, one, two, out)}}
 
-def calm.is(l: L.Link, +w: L.Who) -> {of.calm(Tc.calm(l), w) == view(l, w) : View}:
-  match l:
-    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      {==}
+def calm.is(l: L.Link, w: L.Who) -> {of.calm(Tc.calm(l), w) == view(l, w) : View}:
+  match l w:
+    case L.Link{main, cap, slots, _, _, _, +one, two, out, _, ask, asked, _, gone} L.Who.one{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, View, z => View{Tl.Aside{main, cap, slots, R.nothing(), R.less(Tc.calm.side(two)), R.less(Tc.calm.side(out)), asked, gone}, Own{ask, z}}, word.of(Tc.calm.side(one)), L.Side.user(one), word.is(one))
+    case L.Link{main, cap, slots, _, _, _, one, +two, out, _, ask, asked, _, gone} L.Who.two{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, View, z => View{Tl.Aside{main, cap, slots, R.less(Tc.calm.side(one)), R.nothing(), R.less(Tc.calm.side(out)), asked, gone}, Own{ask, z}}, word.of(Tc.calm.side(two)), L.Side.user(two), word.is(two))
+    case L.Link{main, cap, slots, _, _, _, one, two, +out, _, ask, asked, _, gone} L.Who.out{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, View, z => View{Tl.Aside{main, cap, slots, R.less(Tc.calm.side(one)), R.less(Tc.calm.side(two)), R.nothing(), asked, gone}, Own{ask, z}}, word.of(Tc.calm.side(out)), L.Side.user(out), word.is(out))
 
 def keep.calm(+l: L.Link, +m: L.Link, +w: L.Who, e: {Tc.calm(m) == Tc.calm(l) : Tc.Calm}) -> Keep(l, m, w):
   %calm.is(m, w) : {_ == view(l, w) : View}
@@ -79,12 +119,16 @@ def of.still(s: Fm.Still) -> Tc.CalmSide:
 
 def of.firm(h: Fm.Firm, +w: L.Who) -> View:
   match h:
-    case Fm.Firm{main, cap, slots, _, _, one, two, out, ask, asked, _, gone}:
-      View{Tl.Aside{main, cap, slots, hide(L.Who.one{}, w, of.still(one)), hide(L.Who.two{}, w, of.still(two)), hide(L.Who.out{}, w, of.still(out)), asked, gone}, ask}
+    case Fm.Firm{main, cap, slots, _, _, +one, +two, +out, ask, asked, _, gone}:
+      View{Tl.Aside{main, cap, slots, hide(L.Who.one{}, w, of.still(one)), hide(L.Who.two{}, w, of.still(two)), hide(L.Who.out{}, w, of.still(out)), asked, gone}, Own{ask, at.who(w, of.still(one), of.still(two), of.still(out))}}
 
-def firm.is(l: L.Link, +w: L.Who) -> {of.firm(Fm.firm(l), w) == view(l, w) : View}:
-  match l:
-    case L.Link{_, _, _, _, _, _, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, _, _, _, _, _}:
+def firm.is(l: L.Link, w: L.Who) -> {of.firm(Fm.firm(l), w) == view(l, w) : View}:
+  match l w:
+    case L.Link{_, _, _, _, _, _, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}, _, _, _, _, _} L.Who.out{}:
       {==}
 
 def keep.firm(+l: L.Link, +m: L.Link, +w: L.Who, e: Fm.Same(l, m)) -> Keep(l, m, w):
@@ -93,13 +137,18 @@ def keep.firm(+l: L.Link, +m: L.Link, +w: L.Who, e: Fm.Same(l, m)) -> Keep(l, m,
   Equal.cong(Fm.Firm, View, z => of.firm(z, w), Fm.firm(m), Fm.firm(l), e)
 
 # only the side w changes
-def keep.set(l: L.Link, w: L.Who, -s: L.Side) -> Keep(l, L.Link.set(l, w, s), w):
+def keep.set(l: L.Link, w: L.Who, s: L.Side, e: {L.Side.user(s) == L.Side.user(L.Link.side(l, w)) : Maybe<&2, Ro.Say<L.Body>>}) -> Keep(l, L.Link.set(l, w, s), w):
   match l w:
-    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
-      {==}
-    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
-      {==}
-    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+    case L.Link{main, cap, slots, _, _, _, one, two, out, _, ask, asked, _, gone} L.Who.one{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, View, z => View{Tl.Aside{main, cap, slots, R.nothing(), R.less(Tc.calm.side(two)), R.less(Tc.calm.side(out)), asked, gone}, Own{ask, z}}, L.Side.user(s), L.Side.user(one), e)
+    case L.Link{main, cap, slots, _, _, _, one, two, out, _, ask, asked, _, gone} L.Who.two{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, View, z => View{Tl.Aside{main, cap, slots, R.less(Tc.calm.side(one)), R.nothing(), R.less(Tc.calm.side(out)), asked, gone}, Own{ask, z}}, L.Side.user(s), L.Side.user(two), e)
+    case L.Link{main, cap, slots, _, _, _, one, two, out, _, ask, asked, _, gone} L.Who.out{}:
+      Equal.cong(Maybe<&2, Ro.Say<L.Body>>, View, z => View{Tl.Aside{main, cap, slots, R.less(Tc.calm.side(one)), R.less(Tc.calm.side(two)), R.nothing(), asked, gone}, Own{ask, z}}, L.Side.user(s), L.Side.user(out), e)
+
+def keys.word(s: L.Side, -k: L.Dict(U32)) -> {L.Side.user(L.Side.with_keys(s, k)) == L.Side.user(s) : Maybe<&2, Ro.Say<L.Body>>}:
+  match s:
+    case L.Side{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       {==}
 
 # What stays of the talk
@@ -342,10 +391,10 @@ def Now(+y: R.Fix) -> Data:
 
 # from f to y
 def Since(+f: R.Fix, +y: R.Fix) -> Data:
-  K.P2(Tl.Beside.of(R.Fix.w(f), R.Fix.d(f), R.Fix.l0(f), R.Fix.b(f), R.Fix.d(y), R.Fix.l0(y), R.Fix.b(y)), K.P2({L.Link.ask(R.Fix.l0(y)) == L.Link.ask(R.Fix.l0(f)) : Maybe<&2, L.Body>}, Kin(R.Fix.t(f), R.Fix.t(y))))
+  K.P2(Tl.Beside.of(R.Fix.w(f), R.Fix.d(f), R.Fix.l0(f), R.Fix.b(f), R.Fix.d(y), R.Fix.l0(y), R.Fix.b(y)), K.P2({own(R.Fix.l0(y), R.Fix.w(f)) == own(R.Fix.l0(f), R.Fix.w(f)) : Own}, Kin(R.Fix.t(f), R.Fix.t(y))))
 
 def since.then(+f: R.Fix, +y: R.Fix, +z: R.Fix, +e: {R.Fix.w(y) == R.Fix.w(f) : L.Who}, a: Since(f, y), b: Since(y, z)) -> Since(f, z):
   match a b:
     case Tuple{a1, Tuple{a2, a3}} Tuple{b1, Tuple{b2, b3}}:
       Tuple{beside.then(R.Fix.w(f), R.Fix.d(f), R.Fix.l0(f), R.Fix.b(f), R.Fix.d(y), R.Fix.l0(y), R.Fix.b(y), R.Fix.d(z), R.Fix.l0(z), R.Fix.b(z), a1, (%e : Tl.Beside.of(_, R.Fix.d(y), R.Fix.l0(y), R.Fix.b(y), R.Fix.d(z), R.Fix.l0(z), R.Fix.b(z)); b1)),
-        Tuple{Equal.trans(Maybe<&2, L.Body>, L.Link.ask(R.Fix.l0(z)), L.Link.ask(R.Fix.l0(y)), L.Link.ask(R.Fix.l0(f)), b2, a2), Equal.trans(Frame, frame(R.Fix.t(z)), frame(R.Fix.t(y)), frame(R.Fix.t(f)), b3, a3)}}
+        Tuple{Equal.trans(Own, own(R.Fix.l0(z), R.Fix.w(f)), own(R.Fix.l0(y), R.Fix.w(f)), own(R.Fix.l0(f), R.Fix.w(f)), (%e : {own(R.Fix.l0(z), _) == own(R.Fix.l0(y), _) : Own}; b2), a2), Equal.trans(Frame, frame(R.Fix.t(z)), frame(R.Fix.t(y)), frame(R.Fix.t(f)), b3, a3)}}

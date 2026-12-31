@@ -149,7 +149,7 @@ def came(+y: R.Fix, +z: L.Link, +g: I.Ranks(), +c: U32, +n: U32, +t: U32, +under
       +kp = {Si.keep(l, z, w, es) : S.Keep(l, z, w)}
       Tuple{g, Tuple{Tk.add(R.Fix.r(y), l, z, d, c, Sh.oks(q, kq), tok(z, c, e, R.Fix.r(y), d, hz, token(s, a, R.Fix.r(y), d, n, w, t, under, root, o, hs, ho, hr)), tk),
         Tuple{Tuple{Tuple{fz, rz}, Tuple{Bl.fewer(l, z, R.mean(y), Si.fewer(l, z, es), Wo.now.blocks(y, nw)), Tuple{Fk.talks(l, z, d, g, x, c, w, t, R.Fix.t(y), Ro.Open{under, o}, hb, opened(z, d, c, n, w, t, under, root, s, a, o, hz, ht, ho), Wo.now.talks(y, nw)), R.awake.side(l, z, w, Si.side(l, z, w, es), Wo.now.awake(y, nw))}}},
-          Tuple{Tuple{S.keep.aside(l, z, w, kp), Tuple{Fk.others(l, z, d, g, x, c, w, t, hb), Tuple{Sh.olds(q, kq), S.fewer.self(R.Fix.b(y))}}}, Tuple{S.keep.ask(l, z, w, kp), Fk.forked.kin(R.Fix.t(y), t, Ro.Open{under, o})}}}}}
+          Tuple{Tuple{S.keep.aside(l, z, w, kp), Tuple{Fk.others(l, z, d, g, x, c, w, t, hb), Tuple{Sh.olds(q, kq), S.fewer.self(R.Fix.b(y))}}}, Tuple{S.keep.own(l, z, w, kp), Fk.forked.kin(R.Fix.t(y), t, Ro.Open{under, o})}}}}}
 
 # Link.fork
 # ---------

@@ -52,16 +52,24 @@ def So(b: Bool) -> Data:
 # What stays of the link
 # ----------------------
 
-def keep.entered(l: L.Link, -n: U32, -sh: L.Shape, +w: L.Who) -> S.Keep(l, Ar.entered(l, n, sh), w):
-  match l:
-    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+def keep.entered(l: L.Link, -n: U32, -sh: L.Shape, w: L.Who) -> S.Keep(l, Ar.entered(l, n, sh), w):
+  match l w:
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
       {==}
 
-def keep.use.of(m: Maybe<&2, L.Shape>, l: L.Link, -n: U32, +w: L.Who) -> S.Keep(l, L.Link.use.of(m, l, n), w):
-  match m l:
-    case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+def keep.use.of(m: Maybe<&2, L.Shape>, l: L.Link, -n: U32, w: L.Who) -> S.Keep(l, L.Link.use.of(m, l, n), w):
+  match m l w:
+    case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
       {==}
-    case None{} _:
+    case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+    case None{} _ _:
       {==}
 
 def keep.use(+l: L.Link, +n: U32, +w: L.Who) -> S.Keep(l, L.Link.use(l, n), w):
@@ -74,11 +82,15 @@ def keep.use_all(ns: L.Us(), +l: L.Link, +w: L.Who) -> S.Keep(l, L.Link.use_all(
     case Con{+n, +rest}:
       S.keep.then(l, L.Link.use(l, n), L.Link.use_all(rest, L.Link.use(l, n)), w, keep.use(l, n, w), keep.use_all(rest, L.Link.use(l, n), w))
 
-def keep.lose(m: Maybe<&2, U32>, l: L.Link, +w: L.Who) -> S.Keep(l, L.Link.lose_maybe(l, m), w):
-  match m l:
-    case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+def keep.lose(m: Maybe<&2, U32>, l: L.Link, w: L.Who) -> S.Keep(l, L.Link.lose_maybe(l, m), w):
+  match m l w:
+    case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.one{}:
       {==}
-    case None{} _:
+    case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.two{}:
+      {==}
+    case Some{_} L.Link{_, _, _, _, _, _, _, _, _, _, _, _, _, _} L.Who.out{}:
+      {==}
+    case None{} _ _:
       {==}
 
 def keep.made(+l: L.Link, +w: L.Who, +k: U32, +n: U32, +ns: L.Us(), +size: Nat) -> S.Keep(l, Bk.made(l, w, k, n, ns, size), w):
@@ -87,7 +99,7 @@ def keep.made(+l: L.Link, +w: L.Who, +k: U32, +n: U32, +ns: L.Us(), +size: Nat) 
   +c = {L.Link.use_all(ns, b) : L.Link}
   +d = {L.Link.use(c, n) : L.Link}
   +u = {Tr.Tree.get(~U32, L.Side.keys(L.Link.side(l, w)), k) : Maybe<&2, U32>}
-  S.keep.then(l, d, L.Link.lose_maybe(d, u), w, S.keep.then(l, c, d, w, S.keep.then(l, b, c, w, S.keep.then(l, a, b, w, keep.entered(l, n, L.Shape{ns, size, 0n}, w), S.keep.set(a, w, L.Side.with_keys(L.Link.side(a, w), Tr.Tree.add(~U32, L.Side.keys(L.Link.side(a, w)), k, n)))), keep.use_all(ns, b, w)), keep.use(c, n, w)), keep.lose(u, d, w))
+  S.keep.then(l, d, L.Link.lose_maybe(d, u), w, S.keep.then(l, c, d, w, S.keep.then(l, b, c, w, S.keep.then(l, a, b, w, keep.entered(l, n, L.Shape{ns, size, 0n}, w), S.keep.set(a, w, L.Side.with_keys(L.Link.side(a, w), Tr.Tree.add(~U32, L.Side.keys(L.Link.side(a, w)), k, n)), S.keys.word(L.Link.side(a, w), Tr.Tree.add(~U32, L.Side.keys(L.Link.side(a, w)), k, n)))), keep.use_all(ns, b, w)), keep.use(c, n, w)), keep.lose(u, d, w))
 
 # The sides after new keys
 # ------------------------
@@ -281,7 +293,7 @@ def block(+y: R.Fix, +e: Maybe<&2, L.Body>, +k: U32, +kids: L.Us(), +bs: T.Bytes
   Tuple{Ln.tokens.calls(R.Fix.r(y), l, m, d1, ec, Wi.tokens(R.Fix.r(y), d, d1, l, g, Wo.X0(y), s, hw, tk)),
     Tuple{Tuple{Wo.fst(St.Fine(m, Bk.mid(S.mid(y), d1, Re.Held{h1, Nil{}}), Nil{}, 0n, 0n), Bk.Looks(p, m), r), Tuple{Bl.fewer(a, m, R.mean(z), R.fewer.bones(a, m, bones(l, a, m, w, k, i, sh, lk)), hb),
         Tuple{Ke.talks(y, d1, m, k1, Ro.Table.put(~Bo.Item, W.sent(u), k, x), lent, n, hw, ec, own(l, a, m, w, k1, ea, hq), Ev.in(~Pq, ~put.know, ~put.goal, ~put.each, Pq{keys(y), d, W.sent(u), k, i, x}, sq), Op.once.put(~Bo.Item, W.sent(u), k, x, once.sent(u, Rh.talks.once(l, d, w, u, ht)))), awake(l, a, m, w, k1, ea, hq, Wo.now.awake(y, n))}}},
-      Tuple{Tuple{Ke.beside(y, d1, m, b1, ec, es, kp, hw, n, Hp.more(R.Fix.b(y), i, bs, Wo.fst({Tr.Tree.get(~T.Bytes(), R.Fix.b(y), i) == None{} : Maybe<&2, T.Bytes()>}, {Tr.Tree.get(~Nat, R.Fix.h(y), i) == None{} : Maybe<&2, Nat>}, q2))), Tuple{S.keep.ask(l, m, w, kp), Ke.under.kin(u, Ro.Table.put(~Bo.Item, W.sent(u), k, x), lent)}},
+      Tuple{Tuple{Ke.beside(y, d1, m, b1, ec, es, kp, hw, n, Hp.more(R.Fix.b(y), i, bs, Wo.fst({Tr.Tree.get(~T.Bytes(), R.Fix.b(y), i) == None{} : Maybe<&2, T.Bytes()>}, {Tr.Tree.get(~Nat, R.Fix.h(y), i) == None{} : Maybe<&2, Nat>}, q2))), Tuple{S.keep.own(l, m, w, kp), Ke.under.kin(u, Ro.Table.put(~Bo.Item, W.sent(u), k, x), lent)}},
         Wo.fst(Hp.Heap(L.Supply.take(R.Fix.names(y)), b1, h1, e), K.P2({Tr.Tree.get(~T.Bytes(), R.Fix.b(y), i) == None{} : Maybe<&2, T.Bytes()>}, {Tr.Tree.get(~Nat, R.Fix.h(y), i) == None{} : Maybe<&2, Nat>}), q)}}}
 
 # A key that is given up
@@ -376,11 +388,11 @@ def retire(+y: R.Fix, +e: Maybe<&2, L.Body>, +k: U32, +lent: List<&2, Ro.Spot>, 
   +hh = {Bk.looks.hush(p, m, lk) : {Rn.hush(m) == Rn.hush(p) : Rn.Hush}}
   +ec = {Equal.trans(L.Dict(L.Call), L.Link.calls(m), L.Link.calls(p), L.Link.calls(l), Rn.calls.eq(p, m, hh), At.set.calls(l, w, nw)) : {L.Link.calls(m) == L.Link.calls(l) : L.Dict(L.Call)}}
   +es = {W.Three{look.if(L.Who.is_same(w, L.Who.one{}), l, l, m, w, L.Who.one{}, nw, {==}, {==}, hh), look.if(L.Who.is_same(w, L.Who.two{}), l, l, m, w, L.Who.two{}, nw, {==}, {==}, hh), look.if(L.Who.is_same(w, L.Who.out{}), l, l, m, w, L.Who.out{}, nw, {==}, {==}, hh)} : Ts.Looks(l, m, w)}
-  +kp = {S.keep.then(l, p, m, w, S.keep.set(l, w, nw), keep.lose(u, p, w)) : S.Keep(l, m, w)}
+  +kp = {S.keep.then(l, p, m, w, S.keep.set(l, w, nw, S.keys.word(L.Link.side(l, w), k1)), keep.lose(u, p, w)) : S.Keep(l, m, w)}
   +hw = {Ev.in(~Vq, ~same.know, ~same.goal, ~same.each, Vq{l, d}, Unit{}) : Wi.Wide(l, d, d)}
   +b2 = {Ro.Table.del(~Bo.Item, W.sent(R.Fix.t(y)), k) : Ro.Blocks()}
   +e2 = {Equal.trans(L.Dict(L.Shape), Tc.bones(L.Link.shapes(m)), Tc.bones(L.Link.shapes(p)), Tc.bones(L.Link.shapes(l)), looks.bones(p, m, lk), Equal.cong(L.Dict(L.Shape), L.Dict(L.Shape), z => Tc.bones(z), L.Link.shapes(p), L.Link.shapes(l), At.set.shapes(l, w, nw))) : {Tc.bones(L.Link.shapes(m)) == Tc.bones(L.Link.shapes(l)) : L.Dict(L.Shape)}}
   Tuple{Ln.tokens.calls(R.Fix.r(y), l, m, d, ec, tk),
     Tuple{Tuple{Wo.fst(St.Fine(m, Bk.mid(S.mid(y), d, Re.Held{R.Fix.h(y), Nil{}}), Nil{}, 0n, 0n), Bk.Looks(p, m), r), Tuple{Bl.fewer(l, m, R.mean(y), R.fewer.bones(l, m, e2), Wo.now.blocks(y, n)),
         Tuple{Ke.talks(y, d, m, k1, b2, lent, n, hw, ec, own(l, l, m, w, k1, {==}, hh), Ev.in(~Xq, ~del.know, ~del.goal, ~del.each, Xq{l, w, d, R.Fix.t(y), k}, ht), Op.once.del(~Bo.Item, W.sent(R.Fix.t(y)), k, once.sent(R.Fix.t(y), Rh.talks.once(l, d, w, R.Fix.t(y), ht)))), awake(l, l, m, w, k1, {==}, hh, Wo.now.awake(y, n))}}},
-      Tuple{Tuple{Ke.beside(y, d, m, R.Fix.b(y), ec, es, kp, hw, n, S.fewer.self(R.Fix.b(y))), Tuple{S.keep.ask(l, m, w, kp), Ke.under.kin(R.Fix.t(y), b2, lent)}}, hp}}}
+      Tuple{Tuple{Ke.beside(y, d, m, R.Fix.b(y), ec, es, kp, hw, n, S.fewer.self(R.Fix.b(y))), Tuple{S.keep.own(l, m, w, kp), Ke.under.kin(R.Fix.t(y), b2, lent)}}, hp}}}
