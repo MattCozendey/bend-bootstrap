@@ -39,6 +39,7 @@ import ./lanes_state.bend as S
 import ./lanes_clean_code.bend as Cc
 import ./lanes_words.bend as Lw
 import ./lanes_sees.bend as Se
+import ./lanes_told_words.bend as Tb
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_real.bend as R
@@ -958,8 +959,15 @@ def check.shown() -> Gc.And(N.Shown.sides(Shown(), U32.to_nat(8192)), Gc.And(Lh.
 def check.apart() -> Hp.Spots.apart(List.append(&2, Gc.Spot, Notes(), S.Spaces.spans(N.Cells.lanes(Cs()), Layout())), 1536n, 6656n):
   (Inl{{==}}, (Inl{{==}}, (Inr{{==}}, (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, (Inl{{==}}, Unit{}))))))))
 
+# the old space at the checkpoint: F and the frame that it points to are its last words
+def Check.words() -> List<&2, Nt.Wd>:
+  Raws(463n, [Frame(), Head(), Bottom()])
+
+def check.told() -> N.Check.told(Some{Sn.Call.a()}, Prog(), Cs(), Bs(), U32.to_nat(8192)):
+  (2002n, (reads(446, 16016, {==}), ({==}, Tb.kept(Check.words(), Lw.Marked(Nums(), Marks()), V(0n), Bs(), 1536n, {==}, raws(463n, 0n, 1536n, [Frame(), Head(), Bottom()], {==}, (mem.ptr(0n, 1999n, ({==}, {==})), (mem.head(0n), (mem.bottom(0n), Unit{}))))))))
+
 def check() -> N.Check.now(Prog(), Fix(), Cs(), Bs(), G.Mode.many(), Some{Sn.Call.a()}):
-  (U32.to_nat(8192), ((Check.here(), (1999n, (5, (Root.args(), ((reads(508, 65536, {==}), {==}), (reads(442, 15992, {==}), (reads(443, 5, {==}), ({==}, ({==}, (check.tight(), (check.holds(), (Unit{}, (({==}, ({==}, ({==}, ({==}, (reads(444, 12288, {==}), (reads(445, 12800, {==}), (reads(446, 16016, {==}), (reads(447, 0, {==}), {==})))))))), (({==}, ({==}, {==})), ({==}, {==}))))))))))))))), ((((({==}, {==}), (({==}, {==}), Unit{})), check.apart()), check.shown()), ((0n, (reads(509, 0, {==}), Inl{{==}})), (reads(511, 0, {==}), (Inl{{==}}, (3, (reads(484, 3, {==}), {==}))))))))
+  (U32.to_nat(8192), ((Check.here(), (1999n, (5, (Root.args(), ((reads(508, 65536, {==}), {==}), (reads(442, 15992, {==}), (reads(443, 5, {==}), ({==}, ({==}, (check.tight(), (check.holds(), (Unit{}, (({==}, ({==}, ({==}, ({==}, (reads(444, 12288, {==}), (reads(445, 12800, {==}), (reads(446, 16016, {==}), (reads(447, 0, {==}), {==})))))))), (({==}, ({==}, {==})), ({==}, {==}))))))))))))))), ((((({==}, {==}), (({==}, {==}), Unit{})), check.apart()), check.shown()), ((0n, (reads(509, 0, {==}), Inl{{==}})), (reads(511, 0, {==}), (Inl{{==}}, ((3, (reads(484, 3, {==}), {==})), check.told())))))))
 
 def pages.all() -> N.Spaces.pages(N.Cells.lanes(Cs()), Layout()):
   ((18n, ({==}, ({==}, {==}))), ({==}, ((9n, ({==}, ({==}, {==}))), ({==}, Unit{}))))
