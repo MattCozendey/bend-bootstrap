@@ -4,3 +4,21 @@ TASKS, in this order. The statements are in steps.bend; you prove them and do no
 1. Told.law and Turns.law. The track simrole (session_01S71dGjuQCKXVE5FZrjPnYd) has both in turns_gives.bend; only the form is new. Ask it for a hint if you need one; it works on Never.law.
 2. Ends.law, for P5 of a helper: when the session has a trace, each real call ends in the helper within one bound of steps. BEFORE the proof, look for a program that breaks it: a real call that is stuck and that the source never makes; a call that the source would make only after a request of the session that did not come; a call that never ends beside a main that ends. Is Bounds, the bound from the trace, enough for all of them?
 3. Then ask the supervisor for more.
+
+STATE
+1. Told.law and Turns.law: PROVEN, src/Targets/shared/roles/proofs/turns_law.bend (told.wasm, turns.wasm; the bound of the turns is `bound`), imported in src/main.bend.
+   Whole book of the merge 7e88db4: the solver finds 115,739 of 115,739 defs, and all defs of the file are in it. The later merges (c98579c9, b1ce3b8a) changed state.bend and steps.bend; no whole book of them yet.
+   The bound of Turns.law is not yet one for Ends.law too: Work.step.law and Main.step.law need to agree on it when Ends.law is there (a larger number of steps is still right: turns_flow.raise).
+2. Kinds.law (new, before Ends.law): OPEN, no proof written. Text in steps.bend: part 1 the levels of the frame at each Pa.Path.fork, part 2 what a helper gives to its hook.
+   FOUND  a frame of the plain code (Nt.Side.tree) can get a LIST: bench/progs/inc.bend with n = 0. So "each value that comes to a frame is a term" is false; the law does not say it.
+   TRIED  a scan of Flow over 25 programs of bench/progs and tests/progs, n = 0 and n = 64, 300,000 steps: no frame with a mixed or odd level, no Op.con whose tail is no list. It looked at the ordinary run only, not at child paths or holes.
+   FACT   Drive/impl.bend emits no Fl.Op.con: lists come from Flat (Code.flat), Rt.lists and the frame of Rt.apply only. State.is_fine checks the head of a con, not its tail.
+   PLAN   an invariant on Flow states, with no simulation, so that it holds for child paths and holes too: a level is a term, a list, or odd (Code.norm). It needs from the blocks: the tail of each Op.con is a list
+          (from def.kinds of Flat/proofs/run_kind.bend), and no odd level in a push. Difficulty: a block of Flat gets lists as parameters, so each function needs a table entry that says which ones.
+          In the other way, by simulation, Lvs.are of Flat/proofs/run_env.bend says already that each level of a plain block is a term or a list; but it speaks of real runs, with no holes. simrole is asked.
+   PART 2 Code.cut takes no code with a push whose rest makes a call, so the call beside is a jump, app, apply or eval, which gives a term in the plain code (Kd of Code/proofs/kinds.bend).
+3. Ends.law: read, no counterexample found, not started. A place of a run with a trace is in a turn that ends, so the call that its frame waits for gives a value, and the frame comes to the call beside; that one ends too.
+   Stuck is not possible there: the frame would get stuck in a turn that ends.
+
+HOW TO CHECK: tools/check.ts cannot judge a file that needs Compiler/proofs/core.bend alone (a_program_is_valid~memory has no use there). Copy src, let flow.eval and eval.flow of core.bend call themselves, shake it
+(handover/tools/shake.ts): the only refusals must be these two. Then the whole book, which counts. compile.ts and then `;` hides its failure: look for the .bendtt.
