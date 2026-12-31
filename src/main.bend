@@ -250,6 +250,7 @@ import ./Targets/Spirv/Build/proofs/lanes_whole.bend as LanesWhole
 import ./Targets/Spirv/Machine/proofs/arrays_seen.bend as LaneArraysSeen
 import ./Targets/Spirv/Build/proofs/lanes_jump_shown.bend as LanesJumpShown
 import ./Targets/Spirv/Build/proofs/lanes_live_proof.bend as LanesLiveProof
+import ./Targets/Spirv/Build/proofs/lane_enter.bend as LaneEnter
 import ./Targets/Spirv/Build/proofs/lanes_halt_places.bend as LanesHaltPlaces
 import ./Targets/Spirv/Build/proofs/lanes_halt_trees.bend as LanesHaltTrees
 import ./Targets/Spirv/Build/proofs/lanes_halt_real.bend as LanesHaltReal
