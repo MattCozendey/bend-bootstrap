@@ -83,6 +83,18 @@ def Step.is_next(s: Fl.Step) -> Bool:
     case Fl.Step.wrong{}:
       False{}
 
+# Flow goes no further from s, and s is no value either
+def Step.is_lost(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.next{_}:
+      False{}
+    case Fl.Step.done{_}:
+      False{}
+    case Fl.Step.stuck{}:
+      True{}
+    case Fl.Step.wrong{}:
+      True{}
+
 # the run gives up, which a role always may
 def Gives.up(+e: Nt.Res) -> Data:
   Gc.Alt(Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.memory(), z} : Nt.Res}), Gc.Alt(Hp.Ex(Nt.State, z => {e == Nt.Res.ret{Nt.Status.none(), z} : Nt.Res}), {e == Nt.Res.trap{} : Nt.Res}))
@@ -324,7 +336,7 @@ def Main.block.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> N
 def Main.stuck.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Main.is_of(~memory, ~limits, src, max, names, r, run) ->
   @+t: Ro.Talk -> @+p: Sa.Place -> @+c: Sa.Now -> @+rs: List<&2, Sa.Row> -> Now.is_call(c, rs) -> @+o: Ss.Go -> @+ws: List<&2, Nt.Wd> -> @+h: Ss.Here ->
-  Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) -> {Step.is_next(Ss.Call.step(Fs.Prog.blocks(Run.prog(run)), Sa.Now.on(c, Sa.Rows.real(rs)))) == False{} : Bool} ->
+  Sa.Main.runs(r, run, p, c, rs, t, o, ws, h) -> {Step.is_lost(Ss.Call.step(Fs.Prog.blocks(Run.prog(run)), Sa.Now.on(c, Sa.Rows.real(rs)))) == True{} : Bool} ->
   @+n: Nat -> @+e: Nt.Res -> {e == Ss.Go.run(n, o, ws, Ss.Here.state(h), Me.Role.funs(r)) : Nt.Res} -> Gc.Alt(Run.wrong(run), Gc.Alt(Ss.Ends.more(steps(r), n, e), Gives.up(e)))
 
 # The cut of a frame comes to its hook, which gives the value of the offer to the frames that the block of the frame pushed
@@ -470,10 +482,23 @@ def Rest.law(~memory: Rt.Layout, ~limits: Cfg.Limits) -> Type:
   @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+qs: Th.Nexts() -> @+h: Ss.Here -> @+k: Ss.Here -> Ws.Work.goes(r, t, us, Nil{}, Sa.Stop.none{}, qs, h, k) ->
   Work.idle(r, t, us, Nil{}, Nil{}, qs, k)
 
-# the stop c goes on. t: the new talk. us: the calls of the old one, where this call is too
+# a stop that left a cell for the function that goes on
+def Stop.has_cell(c: Sa.Stop) -> Data:
+  match c:
+    case Sa.Stop.none{}:
+      Empty
+    case Sa.Stop.next{}:
+      Unit
+    case Sa.Stop.refused{}:
+      Unit
+    case Sa.Stop.at{_}:
+      Unit
+
+# the stop c goes on. t: the new talk. us: the calls of the old one, where this call is too. After Stop.none a new call can start, which need not be one
+# of us: Rest.law and Next.law have that stop, with the calls of the new talk
 def Go.law(~memory: Rt.Layout, ~limits: Cfg.Limits, ~steps: Sa.Role -> Nat) -> Type:
   @+src: Rup.Source -> @+max: Nat -> @+names: B.Names -> @+r: Sa.Role -> @+run: Ro.Run -> Work.is_of(~memory, ~limits, src, max, names, r, run) ->
-  @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+js: List<&2, Th.Call> -> @+c: Sa.Stop -> @+qs: Th.Nexts() -> @+h: Ss.Here -> @+k: Ss.Here -> Ws.Work.goes(r, t, us, js, c, qs, h, k) ->
+  @+t: Ro.Talk -> @+us: Ro.Table(Pa.Offer) -> @+js: List<&2, Th.Call> -> @+c: Sa.Stop -> Stop.has_cell(c) -> @+qs: Th.Nexts() -> @+h: Ss.Here -> @+k: Ss.Here -> Ws.Work.goes(r, t, us, js, c, qs, h, k) ->
   @+n: Nat -> @+e: Nt.Res -> Ws.Starts(r, c, k, n, e) -> Work.next(r, t, us, Near{1n+List.length(&2, Th.Next, qs), 0n, 0n}, steps(r), n, e)
 
 # Fun.next: the next call that somebody needs starts, or there is none and the step ends. A call that could not be read comes to the hook (Work.refused)
