@@ -543,9 +543,52 @@ def Job.at(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, o: Pa.Offer, +n: Nat,
       Hp.Ex(Nt.Fn, +g => Gc.And(C.Cuts.has(cs, f, g, Fl.Val.length(vs)),
         {Fl.State.run(n, bs, Fl.Step.app(bs, False{}, Fl.Val.fun{g, vs}, Fl.Val.nullary(Pg.Program.name.nil()), [Hook.frame()])) == Ss.Call.step(bs, c) : Fl.Step}))
 
+def Fn.is_hook(f: Nt.Fn) -> Bool:
+  Nt.Fn.is_eq(f, Cu.Hook.fn())
+
+def Val.is_nil(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.nil{}:
+      True{}
+    case _:
+      False{}
+
+# the last frame is that of the hook, and no other one
+def Frames.over(fs: List<&2, Fl.Frame>) -> Bool:
+  match fs:
+    case Nil{}:
+      False{}
+    case Con{Fl.Frame{f, vs}, Nil{}}:
+      Fn.is_hook(f) && Val.is_nil(vs)
+    case Con{Fl.Frame{f, _}, rest}:
+      Bool.not(Fn.is_hook(f)) && Frames.over(rest)
+
+# the values and the frames of the hook when it gets a value
+def Hook.has(w: Fl.Way, vs: Fl.Val, fs: List<&2, Fl.Frame>) -> Bool:
+  match w vs fs:
+    case Fl.Way.frame{} Fl.Val.con{_, Fl.Val.nil{}} Nil{}:
+      True{}
+    case _ _ _:
+      False{}
+
+# c comes over the hook: it gives a value to it, or it is a call of the program with the hook below all its frames. The states of Flow do not say it,
+# as two blocks can have one code
+def Call.over(c: Ss.Call) -> Bool:
+  match c:
+    case Ss.Call.done{_}:
+      False{}
+    case Ss.Call.block{+f, w, vs, +fs}:
+      Bool.pick(Bool, Fn.is_hook(f), Hook.has(w, vs, fs), Frames.over(fs))
+    case Ss.Call.eval{_, fs}:
+      Frames.over(fs)
+    case Ss.Call.apply{_, _, _, fs}:
+      Frames.over(fs)
+    case Ss.Call.call{_, _, _, _, fs}:
+      Frames.over(fs)
+
 # the call with the ticket t is at c after n steps. us: the calls
 def Jobs.at(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +us: Ro.Table(Pa.Offer), +t: U32, +n: Nat, +c: Ss.Call) -> Data:
-  Hp.Ex(Pa.Offer, o => Gc.And({Ro.Table.get(~Pa.Offer, us, t) == Some{o} : Maybe<&2, Pa.Offer>}, Gc.And(Job.at(cs, bs, o, n, c), Ss.T(Ss.Call.is_good(c)))))
+  Hp.Ex(Pa.Offer, o => Gc.And({Ro.Table.get(~Pa.Offer, us, t) == Some{o} : Maybe<&2, Pa.Offer>}, Gc.And(Job.at(cs, bs, o, n, c), Gc.And(Ss.T(Ss.Call.is_good(c)), Ss.T(Call.over(c))))))
 
 # how many words the call that runs made. They change no result: a value can always be refused
 def Made.at(run: List<&2, Th.Call>, +h: Ss.Here) -> Data:
@@ -744,11 +787,36 @@ def Job.wrong(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, o: Pa.Offer) -> Da
 def Job.loose(+cs: List<&2, Cu.Cut>, +bs: List<&2, Fl.Block>, +o: Pa.Offer) -> Data:
   Hp.Ex(Nat, n => Hp.Ex(Fl.Val, v => Gc.And(Job.at(cs, bs, o, n, Ss.Give.call(v, [Hook.frame()])), {Fl.Val.is_term(v) == False{} : Bool})))
 
+# a list of terms, which ends with nil
+def Val.is_list(v: Fl.Val) -> Bool:
+  match v:
+    case Fl.Val.nil{}:
+      True{}
+    case Fl.Val.con{a, b}:
+      Fl.Val.is_term(a) && Val.is_list(b)
+    case _:
+      False{}
+
+def Levels.are_kinds(vs: Fl.Val) -> Bool:
+  match vs:
+    case Fl.Val.nil{}:
+      True{}
+    case Fl.Val.con{+x, rest}:
+      Bool.or(Fl.Val.is_term(x), Val.is_list(x)) && Levels.are_kinds(rest)
+    case _:
+      False{}
+
+# a level of the call is no term and no list of terms
+def Offer.mixed(o: Pa.Offer) -> Data:
+  match o:
+    case Pa.Offer{_, +vs, _}:
+      {Levels.are_kinds(vs) == False{} : Bool}
+
 # one of the calls us is none that a place of the program needs
 def Works.wrong(r: Role, +us: Ro.Table(Pa.Offer)) -> Data:
   match r:
     case Role{+x, _, _, _, +cs, _}:
-      Hp.Ex(U32, k => Hp.Ex(Pa.Offer, o => Gc.And({Ro.Table.get(~Pa.Offer, us, k) == Some{o} : Maybe<&2, Pa.Offer>}, Gc.Alt(Job.wrong(cs, Ss.Fix.bs(x), o), Job.loose(cs, Ss.Fix.bs(x), o)))))
+      Hp.Ex(U32, k => Hp.Ex(Pa.Offer, o => Gc.And({Ro.Table.get(~Pa.Offer, us, k) == Some{o} : Maybe<&2, Pa.Offer>}, Gc.Alt(Job.wrong(cs, Ss.Fix.bs(x), o), Gc.Alt(Job.loose(cs, Ss.Fix.bs(x), o), Offer.mixed(o))))))
 
 def Work.is_at(+r: Role, +t: Ro.Talk, +st: Nt.State, +us: Ro.Table(Pa.Offer)) -> Data:
   Hp.Ex(List<&2, Th.Call>, js => Hp.Ex(Stop, c => Hp.Ex(Th.Nexts(), qs => Hp.Ex(Ss.Here, h =>
