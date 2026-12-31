@@ -264,9 +264,20 @@ def At.made() -> U32:
 def At.full() -> U32:
   87
 
-# whether the first lane collects only for the forks; how often a lane collected
+# how often a lane collected
 def At.count() -> U32:
   88
+
+# whether the first lane needs more memory to show cells: 1 when it does, 2 when the host was asked, 3 when it refused
+def At.short() -> U32:
+  89
+
+# of Bulk: whether the last word of the old space comes next; how many words of a cell are still to copy, from where, and to where
+def At.follow() -> U32:
+  96
+
+def At.copy() -> U32:
+  97
 
 # the parity of the dispatches without the lanes from 2^k on
 def At.away() -> U32:
@@ -536,15 +547,24 @@ def Freeze(end: Sh.Exp) -> Sh.Code:
 def Nursery.bytes() -> Sh.Exp:
   Pick(V(Me()), K(U32.shln(Helper.nursery(), 3n)), K(U32.shln(Nursery(), 3n)))
 
-# the empty nursery has little room left, as cells that the lane showed are in it: take a new one at the end of the old space. When there is no
-# memory for it, the piece is full
+# whether the memory reaches past another nursery at the end of the old space
+def Nursery.fits() -> Sh.Exp:
+  Ma.Lt(Ma.Add(Ma.Add(Reg(24), Nursery.bytes()), K(U32.shln(Slack(), 3n))), Pick(V(Me()), Reg(28), Ma.Shl(Reg(Pages.all()), 16)))
+
+# the empty nursery has little room left, as cells that the lane showed are in it: take a new one at the end of the old space
 def Nursery.next() -> Sh.Code:
-  When(Ma.Lt(Ma.Sub(Reg(Reg.lim()), Reg(Reg.start())), Ma.Shr(Nursery.bytes(), 2)),
+  When(Ma.And(Ma.Lt(Ma.Sub(Reg(Reg.lim()), Reg(Reg.start())), Ma.Shr(Nursery.bytes(), 2)), Nursery.fits()),
     Ma.Let(U0(), Ma.Add(Reg(24), Nursery.bytes()),
-      Sh.Code.if{Ma.Lt(Ma.Add(V(U0()), K(U32.shln(Slack(), 3n))), Pick(V(Me()), Reg(28), Ma.Shl(Reg(Pages.all()), 16))),
-        Ma.Put(0, K(Reg.start()), Reg(24), Ma.Put(0, K(16), Reg(24), Ma.Put(0, K(Reg.lim()), Ma.Sub(V(U0()), K(512)), Ma.Put(0, K(18), Ma.Sub(V(U0()), K(512)),
-          Seq(When(Ma.Lt(Reg(28), V(U0())), Ma.Put(0, K(Pages.used()), Ma.Shr(Ma.Add(V(U0()), K(65535)), 16), Ma.Put(0, K(28), Ma.Shl(Reg(Pages.used()), 16), Ma.End()))), Freeze(V(U0()))))))),
-        Hold(K(At.full()), K(1), Ma.End()), Ma.End()}))
+      Ma.Put(0, K(Reg.start()), Reg(24), Ma.Put(0, K(16), Reg(24), Ma.Put(0, K(Reg.lim()), Ma.Sub(V(U0()), K(512)), Ma.Put(0, K(18), Ma.Sub(V(U0()), K(512)),
+        Seq(When(Ma.Lt(Reg(28), V(U0())), Ma.Put(0, K(Pages.used()), Ma.Shr(Ma.Add(V(U0()), K(65535)), 16), Ma.Put(0, K(28), Ma.Shl(Reg(Pages.used()), 16), Ma.End()))), Freeze(V(U0())))))))))
+
+# whether a lane that shows its cells now still has room for more, in this nursery or in another one. Else it would collect again and
+# again. A helper then says that its piece is full, and the first lane asks the host for more at the end of the dispatch
+def Roomy() -> Sh.Exp:
+  Ma.Join(Ma.Ge(Ma.Sub(Reg(Reg.lim()), Pick(Ma.Eq(Reg(18), Reg(Reg.lim())), Reg(16), Reg(Reg.start()))), Ma.Shr(Nursery.bytes(), 2)), Nursery.fits())
+
+def Short() -> Sh.Code:
+  Sh.Code.if{V(Me()), Hold(K(At.full()), K(1), Ma.End()), When(Ma.Eq(M(K(At.short())), K(0)), Hold(K(At.short()), K(1), Ma.End())), Ma.End()}
 
 # show all cells that there are, at a jump: none of them moves or changes until a stop. The nursery starts behind them. Cells past the old
 # space, where a function had asked for much room, become a part of it
@@ -596,9 +616,9 @@ def Late() -> Sh.Code:
         Seq(Top(), Seq(Pop(), Deliver()))))))))))))
 
 # whether to get ready to offer: the lane has no arrays, no entry is ripe, one is there since the dispatch began, so it is not a small
-# one, a child is free, the nursery has room to go on in, and the dispatch ends soon
+# one, a child is free, and the dispatch ends soon
 def Soon() -> Sh.Exp:
-  Ma.And(Ma.Ge(Ma.Sub(Reg(Reg.lim()), Reg(Reg.start())), Ma.Shr(Nursery.bytes(), 2)), Ma.And(Ma.And(Ma.Eq(V(Fc()), V(Ripe())), Ma.Lt(V(Fc()), V(Aged()))), Ma.And(Ma.Join(Ma.Ne(Free(), K(0)), Bare()), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Lt(V(Ma.Left()), K(Soon.turns()))))))
+  Ma.And(Ma.And(Ma.Eq(V(Fc()), V(Ripe())), Ma.Lt(V(Fc()), V(Aged()))), Ma.And(Ma.Join(Ma.Ne(Free(), K(0)), Bare()), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Lt(V(Ma.Left()), K(Soon.turns())))))
 
 # Pieces
 # ------
@@ -610,7 +630,7 @@ def Mode.put(+m: U32, c: Sh.Code) -> Sh.Code:
 def Pieces.start() -> Sh.Code:
   Ma.Let(U0(), Ma.Add(M(K(At.base())), Ma.Mul(M(K(At.many())), K(Helper.pages()))),
     Seq(When(Ma.Lt(Reg(Pages.used()), V(U0())), Ma.Put(0, K(Pages.used()), V(U0()), Ma.Put(0, K(28), Ma.Shl(V(U0()), 16), Ma.End()))),
-      Seq(Freeze(Ma.Shl(V(U0()), 16)), Hold(K(At.full()), K(0), Mode.put(Mode.many(), Ma.Let(Allowed(), Ma.And(V(Pr.Peer.children()), M(K(At.many()))), Ma.Let(Ripe(), V(Ent()), Top())))))))
+      Seq(Freeze(Ma.Shl(V(U0()), 16)), Hold(K(At.full()), K(0), Hold(K(At.short()), K(0), Mode.put(Mode.many(), Ma.Let(Allowed(), Ma.And(V(Pr.Peer.children()), M(K(At.many()))), Ma.Let(Ripe(), V(Ent()), Top()))))))))
 
 # whether the memory is large enough: for the pieces, for a copy of all that is before them, and for what the first lane does next
 def Pieces.need() -> Sh.Exp:
@@ -692,11 +712,17 @@ def Back.go() -> Sh.Code:
               Ma.Put(0, V(U0()), M(K(At.back())), Ma.Put(0, Ma.Add(V(U0()), K(1)), K(0), Ma.Put(0, Ma.Add(V(U0()), K(2)), V(T()), Ma.Put(0, Ma.Add(V(U0()), K(3)), K(1920),
                 Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End())))))))))))))))))))))))))))))
 
-# a lane has collected, and goes on, or gives its result
+# the nursery after a collection, when shown cells left little of it: another one. A lane that gets none would collect again and again. So a
+# helper gives up, and its piece is full, and the first lane asks for more memory
+def Settle() -> Sh.Code:
+  When(Ma.And(V(On()), Ma.And(Ma.Eq(Reg(18), Reg(Reg.lim())), Ma.Lt(Ma.Sub(Reg(Reg.lim()), Reg(Reg.start())), Ma.Shr(Nursery.bytes(), 2)))),
+    Sh.Code.if{Nursery.fits(), Nursery.next(), Seq(Short(), When(V(Me()), GiveUp())), Ma.End()})
+
+# a lane has collected, and goes on
 def Collected() -> Sh.Code:
   Seq(When(Ma.Ne(V(Mode()), K(Mode.stop())), Sh.Code.if{V(Me()), Hold(K(At.count()), Ma.Add(M(K(At.count())), K(1)), Ma.End()), Bump(Host.own(), K(1), Ma.End()), Ma.End()}),
     Seq(When(Ma.Eq(V(Mode()), K(Mode.stop())), Ma.Put(0, K(Reg.start()), K(Start.bytes()), Ma.Put(0, K(16), K(Start.bytes()), Ma.Put(0, K(18), K(Lim.bytes()), Ma.Put(0, K(Reg.lim()), K(Lim.bytes()), Hold(K(At.full()), K(0), Mode.put(Mode.none(), Ma.End()))))))),
-      Seq(When(Ma.And(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Bare()), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Reg(Reg.lim())))), Pieces.make()), Top())))
+      Seq(When(Ma.And(Ma.And(Ma.Lt(V(Ripe()), V(Ent())), Bare()), Ma.And(Ma.Eq(V(Flat()), K(0)), Ma.Eq(Reg(18), Reg(Reg.lim())))), Pieces.make()), Seq(Settle(), Top()))))
 
 # whether the hook has put something else in place of the instruction
 def Changed() -> Sh.Exp:
@@ -727,7 +753,7 @@ def Jumps() -> Sh.Code:
     Seq(When(Ma.Eq(Changed(), K(0)), Seq(
       Sh.Code.if{Op.is(Ma.Op.goto_one{}), Ma.Op.code(Ma.Op.goto_one{}),
         Sh.Code.if{Ma.Eq(Ma.And(V(Ma.Code()), K(127)), K(Ma.Op.number(Ma.Op.jump_one{}))), Ma.Op.code(Ma.Op.jump_one{}), Ma.Op.code(Ma.Op.jump_two{}), Ma.End()}, Ma.End()},
-      When(V(Goes()), Sh.Code.if{Due(), Halt(V(KF())), When(Soon(), Sh.Code.if{Bare(), Pieces.want(V(KF())), Seq(Show(), Ma.Let(Ripe(), V(Ent()), Top())), Ma.End()}), Ma.End()}))), Ma.Let(Goes(), K(0), Ma.End())))))
+      When(V(Goes()), Sh.Code.if{Due(), Halt(V(KF())), When(Soon(), Sh.Code.if{Bare(), Pieces.want(V(KF())), Sh.Code.if{Roomy(), Seq(Show(), Ma.Let(Ripe(), V(Ent()), Top())), Short(), Ma.End()}, Ma.End()}), Ma.End()}))), Ma.Let(Goes(), K(0), Ma.End())))))
 
 # a helper writes only cells of its own
 def Mine(c: Sh.Code) -> Sh.Code:
@@ -756,6 +782,75 @@ def Marked(o: Ma.Op, l: Sh.Exp, h: Sh.Exp, also: Sh.Exp) -> Sh.Code:
     Seq(When(Ma.And(IsFrame(h), Ma.Eq(V(Goes()), K(0))), Ma.Let(Goes(), Ma.And(Flags(l), K(1)), Ma.End())),
       When(Ma.Eq(V(Goes()), K(0)), Ma.Op.code(o))))
 
+# The collector in bulk
+# ---------------------
+#
+# The code of Rt.scan and Rt.slide starts with an instruction that only goes on with the next one, and that has a mark
+# (../Build/group.bend). Here it does the work of the function, more than one word in a turn, and comes back to itself until there is
+# no more. It leaves each word of the memory and each register as the function does, whose own code then finds nothing to do.
+
+def Bulk.at(a: Sh.Exp) -> Sh.Exp:
+  Sh.Exp.at{1, Ma.Shr(a, 2)}
+
+def Bulk.high(a: Sh.Exp) -> Sh.Exp:
+  Sh.Exp.at{1, Ma.Add(Ma.Shr(a, 2), K(1))}
+
+def Bulk.put(+a: Sh.Exp, l: Sh.Exp, h: Sh.Exp, c: Sh.Code) -> Sh.Code:
+  Ma.Put(1, Ma.Shr(a, 2), l, Ma.Put(1, Ma.Add(Ma.Shr(a, 2), K(1)), h, c))
+
+# the local i, an address
+def Bulk.local(i: U32) -> Sh.Exp:
+  Ma.Shl(Ma.Add(V(Ma.Fp()), K(i)), 1)
+
+# whether the word GL, GH points to a cell from the address l on and before h
+def Bulk.within(l: Sh.Exp, h: Sh.Exp) -> Sh.Exp:
+  Ma.And(Ma.Ne(Ma.And(V(GH()), K(32)), K(0)), Ma.And(Ma.Ge(V(GL()), l), Ma.Lt(V(GL()), h)))
+
+# move the word at KL down to KF
+def Slide.step() -> Sh.Code:
+  When(Ma.Lt(V(KL()), Reg(24)), Ma.Let(GL(), Bulk.at(V(KL())), Ma.Let(GH(), Bulk.high(V(KL())),
+    Ma.Let(GL(), Ma.Sub(V(GL()), Ma.Or0(Bulk.within(Reg(22), Reg(24)), Ma.Sub(V(KL()), V(KF())))),
+      Bulk.put(V(KF()), V(GL()), V(GH()), Ma.Let(KL(), Ma.Add(V(KL()), K(8)), Ma.Let(KF(), Ma.Add(V(KF()), K(8)), Ma.End())))))))
+
+def Slide.bulk() -> Sh.Code:
+  Ma.Let(KL(), Sh.Exp.at{0, Bulk.local(0)}, Ma.Let(KF(), Sh.Exp.at{0, Bulk.local(1)}, Seq(Each(~(_ => Slide.step()), 8n, 0),
+    Ma.Put(0, Bulk.local(0), V(KL()), Ma.Put(0, Bulk.local(1), V(KF()), Ma.Let(Ma.Next(), Pick(Ma.Lt(V(KL()), Reg(24)), V(Ma.Pc()), V(Ma.Next())), Ma.End()))))))
+
+# T: whether KL is the address of a word whose cell is to move. Else go on to the next one
+def Scan.find() -> Sh.Code:
+  When(Ma.And(Ma.Eq(V(T()), K(0)), Ma.Lt(V(KL()), Reg(24))), Ma.Let(GL(), Bulk.at(V(KL())), Ma.Let(GH(), Bulk.high(V(KL())),
+    Ma.Let(T(), Bulk.within(Reg(20), Reg(22)), When(Ma.Eq(V(T()), K(0)), Ma.Let(KL(), Ma.Add(V(KL()), K(8)), Ma.End()))))))
+
+# the word i of the cell at GL, which has T2 words, to the one at U0
+def Scan.word(+i: U32) -> Sh.Code:
+  When(Ma.Lt(K(i), V(T2())), Bulk.put(Ma.Add(V(U0()), K(U32.shln(i, 3n))), Bulk.at(Ma.Add(V(GL()), K(U32.shln(i, 3n)))), Bulk.high(Ma.Add(V(GL()), K(U32.shln(i, 3n)))), Ma.End()))
+
+# move the cell that the word at KL points to, or find where it is. T: whether the old space is longer now
+def Scan.move() -> Sh.Code:
+  Ma.Let(CL(), Bulk.at(V(GL())), Ma.Let(CH(), Bulk.high(V(GL())),
+    Sh.Code.if{Ma.Eq(Ma.Shr(V(CH()), 7), K(Wo.Kind.fwd())), Ma.Let(T(), K(0), Ma.Put(1, Ma.Shr(V(KL()), 2), V(CL()), Ma.End())),
+      Ma.Let(U0(), Reg(24), Ma.Let(T2(), Ma.And(V(GH()), K(15)), Ma.Let(T2(), Pick(V(T2()), V(T2()), Ma.Shr(V(CH()), 13)),
+        Seq(Each(~(i => Scan.word(i)), 8n, 0), Bulk.put(V(GL()), V(U0()), K(Wo.High(Wo.Kind.fwd(), 0)),
+          Ma.Put(1, Ma.Shr(V(KL()), 2), V(U0()), Ma.Put(0, K(24), Ma.Add(V(U0()), Ma.Shl(V(T2()), 3)),
+            When(Ma.Lt(K(8), V(T2())), Hold(K(At.copy()), Ma.Sub(V(T2()), K(8)), Hold(K(U32.add(At.copy(), 1)), Ma.Add(V(GL()), K(64)), Hold(K(U32.add(At.copy(), 2)), Ma.Add(V(U0()), K(64)), Ma.End()))))))))))), Ma.End()}))
+
+# the rest of a cell of more than 8 words
+def Scan.rest() -> Sh.Code:
+  Ma.Let(T2(), M(K(At.copy())), Ma.Let(GL(), M(K(U32.add(At.copy(), 1))), Ma.Let(U0(), M(K(U32.add(At.copy(), 2))), Seq(Each(~(i => Scan.word(i)), 8n, 0),
+    Hold(K(At.copy()), Ma.Or0(Ma.Lt(K(8), V(T2())), Ma.Sub(V(T2()), K(8))), Hold(K(U32.add(At.copy(), 1)), Ma.Add(V(GL()), K(64)), Hold(K(U32.add(At.copy(), 2)), Ma.Add(V(U0()), K(64)), Ma.End())))))))
+
+# the last word of the old space, after a cell moved there, else the word of the local 0. The function does the last one first too
+def Scan.bulk() -> Sh.Code:
+  Ma.Let(Ma.Next(), V(Ma.Pc()), Sh.Code.if{M(K(At.copy())), Scan.rest(),
+    Ma.Let(T(), K(0), Sh.Code.if{M(K(At.follow())),
+      Ma.Let(KL(), Ma.Sub(Reg(24), K(8)), Seq(Scan.find(), Seq(When(V(T()), Scan.move()), Hold(K(At.follow()), V(T()), Ma.End())))),
+      Ma.Let(KL(), Sh.Exp.at{0, Bulk.local(0)}, Seq(Each(~(_ => Scan.find()), 4n, 0), Sh.Code.if{V(T()),
+        Ma.Put(0, Bulk.local(0), Ma.Add(V(KL()), K(8)), Seq(Scan.move(), Hold(K(At.follow()), V(T()), Ma.End()))),
+        Ma.Put(0, Bulk.local(0), V(KL()), When(Ma.Ge(V(KL()), Reg(24)), Ma.Let(Ma.Next(), Ma.Add(V(Ma.Pc()), K(4)), Ma.End()))), Ma.End()})), Ma.End()}), Ma.End()})
+
+def Bulk() -> Sh.Code:
+  Sh.Code.if{Ma.Eq(V(Ma.PA()), K(1)), Slide.bulk(), Scan.bulk(), Ma.End()}
+
 def Group.op(o: Ma.Op) -> Sh.Code:
   match o:
     case Ma.Op.jump_one{}:
@@ -764,6 +859,8 @@ def Group.op(o: Ma.Op) -> Sh.Code:
       Marked(Ma.Op.jump_two{}, Ma.Y(), Ma.YH(), K(0))
     case Ma.Op.goto_one{}:
       Marked(Ma.Op.goto_one{}, Ma.Y(), Ma.YH(), Ma.Join(Ma.Eq(Ma.XH(), K(1920)), Ma.Join(Ma.Eq(Ma.Y(), V(Watch())), Ma.Eq(Ma.Y(), K(Bottom.bytes())))))
+    case Ma.Op.go{}:
+      Seq(Ma.Op.code(Ma.Op.go{}), When(Ma.And(Ma.Shr(V(Ma.Code()), 7), V(On())), Bulk()))
     case Ma.Op.store{}:
       Mine(Ma.Op.code(Ma.Op.store{}))
     case Ma.Op.put{}:
@@ -820,9 +917,10 @@ def Word.put(w: U32, e: Sh.Exp, c: Sh.Code) -> Sh.Code:
 def Made() -> Sh.Exp:
   Ma.Eq(M(K(At.made())), Ma.Add(M(K(At.epoch())), K(1)))
 
-# the memory of a helper that starts: all that it showed in this epoch stays
+# the memory of a helper that starts: all that it showed in this epoch stays. The memory of a new piece was used before, so the word that says how
+# many frames are watched gets its high half here
 def Fresh() -> Sh.Code:
-  Seq(When(Ma.Eq(Made(), K(0)), Hold(K(At.made()), Ma.Add(M(K(At.epoch())), K(1)), Ma.Put(0, K(Reg.start()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(0, K(Reg.base()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(0, K(Reg.old()), Ma.Add(V(Lo()), K(Helper.old())), Ma.Put(0, K(Reg.lim()), Ma.Add(V(Lo()), K(U32.sub(Helper.old(), 512))), Ma.End())))))),
+  Seq(When(Ma.Eq(Made(), K(0)), Hold(K(At.made()), Ma.Add(M(K(At.epoch())), K(1)), Ma.Put(0, K(Reg.start()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(0, K(Reg.base()), Ma.Add(V(Lo()), K(Start.bytes())), Ma.Put(1, Ma.Sub(Ma.Shr(Ma.Add(V(Lo()), K(Start.bytes())), 2), K(1919)), K(0), Ma.Put(0, K(Reg.old()), Ma.Add(V(Lo()), K(Helper.old())), Ma.Put(0, K(Reg.lim()), Ma.Add(V(Lo()), K(U32.sub(Helper.old(), 512))), Ma.End()))))))),
     Ma.Let(U0(), Reg(Reg.start()), Ma.Let(T2(), Reg(Reg.old()), Word.put(16, V(U0()), Word.put(18, Reg(Reg.lim()),
       Word.put(20, V(T2()), Word.put(24, V(T2()), Ma.Let(T2(), Ma.Add(V(T2()), K(U32.shln(Slack(), 3n))), Word.put(22, V(T2()), Word.put(26, V(T2()),
         Word.put(28, Ma.Add(V(Lo()), K(U32.shln(Helper.pages(), 16n))), Ma.End())))))))))))
@@ -847,7 +945,7 @@ def Helper.start() -> Sh.Code:
 # a new epoch: all that this lane did is no more
 def Epoch.see() -> Sh.Code:
   Ma.Let(T(), First(Ma.Add(K(At.epochs()), V(Bank()))), When(Ma.Ne(V(T()), M(K(At.epoch()))),
-    Hold(K(At.epoch()), V(T()), Hold(K(At.full()), K(0), Ma.Let(Ent(), K(0), Seq(Forget(), When(Ma.Eq(M(K(17)), K(1)), Hold(K(17), K(3), Ma.End()))))))))
+    Hold(K(At.epoch()), V(T()), Hold(K(At.follow()), K(0), Hold(K(At.copy()), K(0), Hold(K(At.full()), K(0), Ma.Let(Ent(), K(0), Seq(Forget(), When(Ma.Eq(M(K(17)), K(1)), Hold(K(17), K(3), Ma.End()))))))))))
 
 # how much memory the lanes filled since the checkpoint, and how much there was then, in bytes; with much more of it, or with
 # a full piece, or with more lanes than pieces, a stop helps
@@ -860,7 +958,8 @@ def Wishes() -> Sh.Code:
 # the first lane at the start of a dispatch
 def Owner.start() -> Sh.Code:
   Seq(Ma.Let(Mode(), M(K(At.mode())), Ma.Let(Allowed(), Ma.And(V(Pr.Peer.children()), Ma.Or0(Ma.Eq(V(Mode()), K(Mode.many())), M(K(At.many())))), Ma.End())),
-    Seq(When(Ma.Eq(V(Mode()), K(Mode.asked())), Pieces.answer()), When(Ma.Eq(V(Mode()), K(Mode.many())), Wishes())))
+    Seq(When(Ma.Eq(V(Mode()), K(Mode.asked())), Pieces.answer()), Seq(When(Ma.Eq(M(K(At.short())), K(2)),
+      Sh.Code.if{Ma.Lt(Reg(Pages.all()), Sh.Exp.at{0, K(4)}), Ma.Put(0, K(Pages.all()), Sh.Exp.at{0, K(4)}, Hold(K(At.short()), K(0), Ma.End())), Hold(K(At.short()), K(3), Hold(K(At.full()), K(1), Ma.End())), Ma.End()}), When(Ma.Eq(V(Mode()), K(Mode.many())), Wishes()))))
 
 def Group.start() -> Sh.Code:
   Seq(Ma.Machine.resume(V(Turns())), Ma.Let(Rel(), Ma.Add(K(128), Ma.Shl(V(Ma.Two()), 5)), Seq(When(Ma.Eq(V(Me()), K(0)), Ma.Let(Ma.Run(), Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.End())),
@@ -890,11 +989,12 @@ def Report() -> Sh.Code:
 def Owner.end() -> Sh.Code:
   Ma.Let(T(), Ma.Xor(V(Bank()), K(1)), Hold(Ma.Add(K(At.epochs()), V(T())), M(K(At.epoch())),
     Hold(Ma.Add(K(At.pieces()), V(T())), Ma.Or0(Ma.Eq(V(Mode()), K(Mode.many())), Ma.Join(M(K(At.base())), Ma.Shl(M(K(At.many())), 16))),
-      Seq(Each(~(c => When(Ma.Ge(K(U32.shln(1, U32.to_nat(c))), Width()), Hold(K(U32.add(At.away(), c)), Ma.Xor(M(K(U32.add(At.away(), c))), K(1)), Ma.End()))), Bits(), 0),
+      Seq(When(Ma.And(Ma.Eq(M(K(At.short())), K(1)), Ma.Eq(Sh.Exp.at{0, K(0)}, K(0))), Hold(K(At.short()), K(2), Ma.Put(0, K(3), K(1), Ma.Put(0, K(4), K(Spare.pages()), Ma.Put(0, K(0), K(4), Ma.End()))))),
+        Seq(Each(~(c => When(Ma.Ge(K(U32.shln(1, U32.to_nat(c))), Width()), Hold(K(U32.add(At.away(), c)), Ma.Xor(M(K(U32.add(At.away(), c))), K(1)), Ma.End()))), Bits(), 0),
           Ma.Put(0, K(Host.offer()), Ma.Or0(Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.Pick(Ma.Eq(V(Mode()), K(Mode.off())), K(1), Ma.Pick(Ma.And(Ma.Ne(V(Aged()), K(0)), Ma.Ne(V(Ent()), K(0))), Ma.Shift(Sh.Bin.shr{}, K(Lanes()), M(K(At.less()))),
               Ma.Pick(Ma.Join(V(Ent()), V(Busy())), Sh.Exp.at{0, K(Host.offer())}, Ma.Ne(Sh.Exp.at{0, K(Host.offer())}, K(0)))))),
             Ma.Put(0, K(Host.others()), Ma.Add(Counts(), K(1)), Ma.Put(0, K(U32.inc(Host.others())), K(U32.sub(Lanes(), 1)),
-              Bump(Host.turns(), Ma.Sub(V(Turns()), V(Ma.Left())), Ma.End()))))))))
+              Bump(Host.turns(), Ma.Sub(V(Turns()), V(Ma.Left())), Ma.End())))))))))
 
 def Group.end() -> Sh.Code:
   Seq(When(Ma.And(V(Fail()), Ma.Ne(V(Me()), K(0))), Seq(Drops(K(0)), Ma.Let(Ent(), K(0), Ma.Let(Fc(), K(0), Ma.Let(Ripe(), K(0), Ma.Let(Join(), K(0), Hold(K(17), K(3), Ma.End()))))))),
