@@ -4,6 +4,7 @@
 # Drop of ../../Machine/group.bend writes one half of the word 4 or 5 of a record. No cell and no watched frame has this word, so all that the lane holds stays.
 # b: where the watched frames of the lane start (its memory starts 960 words later); id: the record; o: whether the half is in the word 5.
 
+import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/num.bend as N
