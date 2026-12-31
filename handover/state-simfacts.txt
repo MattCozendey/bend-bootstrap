@@ -1,30 +1,20 @@
-Track simfacts, the lanes part: Turn.law of Boots (src/Targets/Spirv/Build/proofs/lanes_boots.bend). State of 2026-12-31, evening. The pair part is in trusted-pair.txt.
+Track simfacts, the lanes part: Turn.law of Boots (src/Targets/Spirv/Build/proofs/lanes_boots.bend). State of 2026-12-31, 20:40 UTC. The pair part is in trusted-pair.txt: its Lean text waits for the very end.
 Each number is of a small book of the file alone; no whole book was judged; no file is in src/main.bend yet.
 
-WHAT GIVES THE LAW. Build/proofs/lanes_boots_turn.bend, `turn` (3196 of 3196): Turn.law from the laws of its parts.
-  First.law   lane 0 goes some steps of its Road, or the call comes          open
-  Idle.law    a lane from 1 on without work keeps Mid                          words proven, the join with the state is open (below)
-  Quiet.law   each lane but the first ends when it is alone                   open; for the lanes that take part it is Idle.law's run, for the others Rest.law
-  Apart.law   what the lanes touch                                            open; look at lanes_areas.bend and Machine/proofs/others.bend first
-  Word.law    no lane writes the word 1 of control                            open; asked lanesorder
-  Over.law    N.State with N.Question.now gives La.Ends                      open; asked lanesorder. From the text I do not see that it follows
+WHAT GIVES THE LAW. Build/proofs/lanes_boots_turn.bend, `turn` (6405 of 6405): Turn.law from
+  First.law   lane 0 goes some steps of its Road, or the call comes            open, see below
+  Apart.law   what the lanes touch, for lanes without work and for lane 0      open
+  Word.law    no lane writes the word 1 of control                              open; lanes_boots_deal.bend of lanesorder has what it needs
+  Over.law    what the end of the state of all lanes is for the host           open; waits for a clause of lanescells
   and M.Lane.laws, M.Rest.laws, M.Close.law of lanes_main.bend.
-  lanes_boots_question.bend (1853): N.Question.now for the Boots case. Proven.
+Idle.law and Quiet.law are proven (lanes_idle_law 4564, lanes_idle_quiet 3801); N.Question.now for this case too (lanes_boots_question 1914).
 
-A LANE WITHOUT WORK, by its code. All proven, 0 refused:
-  Machine/proofs: idle_start 1228 (Group.start, by areas), idle_begin 1223 (the same as one equation with one memory), idle_reads 1437 (the board, and any list of known values stays), idle_first 1247 (it gives and takes
-    nothing), idle_pass, idle_loop, idle_run (it decides, and the loop ends), idle_end 1258 (Group.end)
-  Build/proofs: lanes_idle_prelude 1324 (Group.wide and the peers: `whole` makes M.Run a Wh.Whole), lanes_idle_whole 2752 (`same` and `new`: from Group.start to the end, for the same epoch and for a new one),
-    lanes_idle_board 2654, lanes_idle_run 2648 (their parts), lanes_idle_apart 392 (`misses`: a word before or behind the slice is none of its words; `other`: the slice of another lane is such a place)
-
-WHAT IS LEFT FOR Idle.law
-  1 From M.Fits and a view of the lane the premises of Wh.same and Wh.new: each word of the slice has a value (Ln.there), Act.Quiet says which are 0, the bank and its class are S.Bank.of (banks_run.bend: Class.is for the
-    place of the class), N.Firsts gives the epoch, the pieces (0) and the width, N.Boards.quiet gives xs: the list of min(u, w) boards, each counted, with If.Calm.
-  2 In a new epoch the memory after Epoch.see is another one (Ib.forgets). Ib.stays with lanes_idle_apart.misses moves the words of the first lane and the boards of the others to it.
-  3 The result is per word (i, j). same.buffers of idle_end.bend makes it one memory.
-  4 The buffers 1, 2 and 3 are the very same: N.Lanes and the Road need that. spares.bend `spares` gives it for each piece of code that has no put into them: Forgets, Machine.save, Report, Keeps, Counts. The pieces are the
-    steps close.first to close.third of idle_end.bend.
-  5 Then the state: Act.Quiet, N.Boards.quiet, N.Firsts and N.Banks (Br.banks.step of lanes_bridge.bend asks for X.Took) for the new buffers, and the Root of lane 0 with the same view.
-  With idle_run and idle_first also Decide.law(Way.idle) of lanes_lane.bend (wip/simrow) is mine: agreed with simrow and packet.
+First.law, IN FOUR PARTS
+  1 The start. PROVEN: `opened` of lanes_boots_first.bend (2822 of 2822). From the words of Boots(True) and M.Fits: M.Run is the loop from the first turn on, there At of lanes_boots_loop.bend holds, and what the lane sees is Near of what
+    the last dispatch and the host left. Its parts: lanes_boots_run (the shader up to Group.start, 1536), lanes_boots_opens and _given (each word that the start reads is there, 1056 and 774), lanes_boots_start (start and first pass, 2136),
+    lanes_boots_near (which words change, 2304), lanes_boots_at (the variables, 826).
+  2 The turns. PROVEN: `turns` of lanes_boots_loop.bend (2380 of 2380): the run ends with a shorter Road, or the lane is at the call.
+  3 The end after a shorter Road: Group.end for lane 0 without entries gives B.Mid. OPEN. The pieces of simrow are for any lane: Front, Rep and Report (lanes_end_report), Seven (lanes_end_own), Owner.end (lanes_end_first, lanes_owner).
+  4 The call. OPEN. From B.Arrives the state of the first lane at Call.start in the form of lanes_lane.bend, then its turns that are left.
 
 HOW THE FILES WERE MADE. The long lists of words were written by small scripts that are not in the repository. The proofs are the files themselves; change them by hand or anew.
