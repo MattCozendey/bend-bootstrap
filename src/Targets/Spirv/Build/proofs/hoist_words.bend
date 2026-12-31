@@ -30,7 +30,7 @@ def P() -> Fs.Prog:
     Fl.Block{Fn(3n), Fl.Way.frame{}, 2n, Fl.Code.ret{L(0n)}},
     Fl.Block{Fn(4n), Fl.Way.run{}, 1n, Fl.Code.ret{L(0n)}}]}]}
 
-def p.is_ok() -> {Bool.and(Bool.and(Fs.Prog.is_ok(P()), H.Prog.is_framed(P())), Hb.Prog.is_small(P())) == True{} : Bool}:
+def p.is_ok() -> {Bool.and(Fs.Prog.is_ok(P()), H.Prog.is_framed(P())) == True{} : Bool}:
   {==}
 
 # the most words in the states of a run (Fs.Run.words) that goes early in each step, or never

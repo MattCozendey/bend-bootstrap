@@ -117,19 +117,6 @@ def Follows(+p: Fs.Prog, +w: Nat, +n: Nat, +s: Fl.State, r: Fl.Step) -> Data:
 # What is to prove
 # ----------------
 
-# the numbers of the new blocks start at 2^20 (Fn.early of ../group.bend): so no home has more blocks
-def Parts.are_small(ps: List<&2, Fs.Part>) -> Bool:
-  match ps:
-    case Nil{}:
-      True{}
-    case Con{Fs.Part{_, bs}, rest}:
-      Bool.and(Nat.is_le(List.length(&2, Fl.Block, bs), U32.to_nat(1048576)), Parts.are_small(rest))
-
-def Prog.is_small(p: Fs.Prog) -> Bool:
-  match p:
-    case Fs.Prog{_, ps}:
-      Parts.are_small(ps)
-
 def Prog.parts(p: Fs.Prog) -> List<&2, Fs.Part>:
   match p:
     case Fs.Prog{_, ps}:
@@ -137,10 +124,10 @@ def Prog.parts(p: Fs.Prog) -> List<&2, Fs.Part>:
 
 # from two states at the same place
 def States.follow() -> Type:
-  @+p: Fs.Prog -> @ok: {Fs.Prog.is_ok(p) == True{} : Bool} -> @framed: {H.Prog.is_framed(p) == True{} : Bool} -> @small: {Prog.is_small(p) == True{} : Bool} -> @+w: Nat -> @+s: Fl.State -> @+u: Fl.State -> @same: Same(Prog.parts(p), w, s, u) ->
+  @+p: Fs.Prog -> @ok: {Fs.Prog.is_ok(p) == True{} : Bool} -> @framed: {H.Prog.is_framed(p) == True{} : Bool} -> @+w: Nat -> @+s: Fl.State -> @+u: Fl.State -> @same: Same(Prog.parts(p), w, s, u) ->
     @+gos: List<&2, Bool> -> Follows(p, w, List.length(&2, Bool, gos), s, Run(gos, p, Fl.Step.next{u}))
 
 # a turn: it starts at the same state
 def Turns.follow() -> Type:
-  @+p: Fs.Prog -> @ok: {Fs.Prog.is_ok(p) == True{} : Bool} -> @framed: {H.Prog.is_framed(p) == True{} : Bool} -> @small: {Prog.is_small(p) == True{} : Bool} -> @+k: Maybe<&2, Fl.Val> -> @+i: List<&2, Word(8n)> ->
+  @+p: Fs.Prog -> @ok: {Fs.Prog.is_ok(p) == True{} : Bool} -> @framed: {H.Prog.is_framed(p) == True{} : Bool} -> @+k: Maybe<&2, Fl.Val> -> @+i: List<&2, Word(8n)> ->
     @+gos: List<&2, Bool> -> Follows(p, 0n, List.length(&2, Bool, gos), Fs.Turn.start(k, i), Run(gos, p, Fl.Step.next{Fs.Turn.start(k, i)}))

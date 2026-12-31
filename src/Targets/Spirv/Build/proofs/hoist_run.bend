@@ -290,13 +290,13 @@ def run(k: Nat, gos: Gos(), +st: Bls(), +ps: Pts(), +good: S.Good(st, ps), +l: L
       both(st, ps, go, rest, w, s, u, same.adv(s, st, ps, good, go, w, u, r), +w1 => +s1 => +u1 => r1 => run(p, rest, st, ps, good, l, w1, s1, u1, r1), +w1 => +s1 => +u1 => r1 => run(p, Tail(rest), st, ps, good, tail.le(rest, p, l), w1, s1, u1, r1))
 
 # LAW: Hb.States.follow
-def states.follow(+p: Fs.Prog, +ok: Tr(Fs.Prog.is_ok(p)), +framed: Tr(H.Prog.is_framed(p)), +small: Tr(Hb.Prog.is_small(p)), +w: Nat, +s: Fl.State, +u: Fl.State, r: Hb.Same(Hb.Prog.parts(p), w, s, u), +gos: Gos()) -> Hb.Follows(p, w, Len(gos), s, Hb.Run(gos, p, Fl.Step.next{u})):
+def states.follow(+p: Fs.Prog, +ok: Tr(Fs.Prog.is_ok(p)), +framed: Tr(H.Prog.is_framed(p)), +w: Nat, +s: Fl.State, +u: Fl.State, r: Hb.Same(Hb.Prog.parts(p), w, s, u), +gos: Gos()) -> Hb.Follows(p, w, Len(gos), s, Hb.Run(gos, p, Fl.Step.next{u})):
   match p:
     case Fs.Prog{+st, +ps}:
-      run(Len(gos), gos, st, ps, ((ok, framed), small), K.le.refl(Len(gos)), w, s, u, same.of(s, u, st, ps, w, r))
+      run(Len(gos), gos, st, ps, (ok, framed), K.le.refl(Len(gos)), w, s, u, same.of(s, u, st, ps, w, r))
 
 def states() -> Hb.States.follow():
-  +p => ok => framed => small => +w => +s => +u => same => +gos => states.follow(p, ok, framed, small, w, s, u, same, gos)
+  +p => ok => framed => +w => +s => +u => same => +gos => states.follow(p, ok, framed, w, s, u, same, gos)
 
 # A turn
 # ------
@@ -310,4 +310,4 @@ def start(k: Maybe<&2, Fl.Val>, +ps: Pts(), +i: List<&2, Word(8n)>) -> Hb.Same(p
 
 # LAW: Hb.Turns.follow
 def turns() -> Hb.Turns.follow():
-  +p => ok => framed => small => +k => +i => +gos => states.follow(p, ok, framed, small, 0n, Fs.Turn.start(k, i), Fs.Turn.start(k, i), start(k, Hb.Prog.parts(p), i), gos)
+  +p => ok => framed => +k => +i => +gos => states.follow(p, ok, framed, 0n, Fs.Turn.start(k, i), Fs.Turn.start(k, i), start(k, Hb.Prog.parts(p), i), gos)

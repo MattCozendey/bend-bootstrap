@@ -350,16 +350,13 @@ def fine(z: Bool, +st: Bls(), +ps: Pts(), +ch: Bool, +ww: Nat, +fs: Frs(), +gs: 
 # ----------------
 
 def Good(+st: Bls(), +ps: Pts()) -> Data:
-  K.P2(K.P2(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps}))), Tr(Hb.Parts.are_small(ps)))
-
-def ok.of(+st: Bls(), +ps: Pts(), good: Good(st, ps)) -> K.P2(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps}))):
-  K.p2.fst(K.P2(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps}))), Tr(Hb.Parts.are_small(ps)), good)
+  K.P2(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})))
 
 def named(+st: Bls(), +ps: Pts(), good: Good(st, ps)) -> Tr(Fs.Parts.are_named(ps)):
-  Jb.ok.parts(st, ps, O(st, ps), K.p2.fst(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})), ok.of(st, ps, good)))
+  Jb.ok.parts(st, ps, O(st, ps), K.p2.fst(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})), good))
 
 def framed(+st: Bls(), +ps: Pts(), good: Good(st, ps)) -> Tr(H.Parts.are_framed(ps)):
-  K.and.r(H.Blocks.are_framed(st, Nt.Home.rt{}, st), H.Parts.are_framed(ps), K.p2.snd(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})), ok.of(st, ps, good)))
+  K.and.r(H.Blocks.are_framed(st, Nt.Home.rt{}, st), H.Parts.are_framed(ps), K.p2.snd(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})), good))
 
 def entered(+st: Bls(), +ps: Pts(), +good: Good(st, ps), +ch: Bool, +f: Nt.Fn) -> E.Entered(ps, Fl.Block.find(O(st, ps), f), Fl.Block.find(N(st, ps, ch), f)):
   F.entered(ch, st, ps, f, named(st, ps, good), framed(st, ps, good))

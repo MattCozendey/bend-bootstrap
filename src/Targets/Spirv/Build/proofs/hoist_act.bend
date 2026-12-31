@@ -4,11 +4,13 @@
 import Base
 import ../../../../Shared/bittree.bend as Bt
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/numop.bend as No
 import ../../../../Book/impl.bend as Bk
 import ../../../../Eval/impl.bend as El
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Compiler/Code/impl.bend as Cd
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Select/impl.bend as Sl
 import ../../../../Compiler/Select/proofs/join_blocks.bend as Jb
 import ../../../../Compiler/Select/proofs/join_spec.bend as J
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -93,21 +95,52 @@ def ret.early.if(z: Bool, +st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +i: 
     case True{}:
       Inr{late(st, ps, h, all, i, g, as, c, v, vs, xs, ww, fs, gs, sk, o, x, S.alikes(as, v, Fl.Val.opq{}, vs, a, (%K.eq.nat(n, 1n+Fl.Val.length(vs), q) : Tr(H.Atoms.are_below(as, _)); b)))}
 
-# the home of an entry is small
-def small.of(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all), +o: Tr(Hb.Parts.are_small(ps))) -> Tr(Nat.is_le(List.length(&2, Fl.Block, all), U32.to_nat(1048576))):
-  match ps i:
-    case Nil{} j:
-      Empty.absurd(Tr(Nat.is_le(List.length(&2, Fl.Block, all), U32.to_nat(1048576))), j)
-    case Con{Fs.Part{+g, +bs}, +rest} Inl{Tuple{_, q}}:
-      %q : Tr(Nat.is_le(List.length(&2, Fl.Block, _), U32.to_nat(1048576)))
-      K.and.l(Nat.is_le(List.length(&2, Fl.Block, bs), U32.to_nat(1048576)), Hb.Parts.are_small(rest), o)
-    case Con{Fs.Part{+g, +bs}, +rest} Inr{j}:
-      small.of(rest, h, all, j, K.and.r(Nat.is_le(List.length(&2, Fl.Block, bs), U32.to_nat(1048576)), Hb.Parts.are_small(rest), o))
+# A home with an entry is small
+# -----------------------------
+
+def Few() -> Nat:
+  U32.to_nat(1048576)
+
+def low.lt(+u: Nat, +k: U32, l: Tr(Bool.and(Nt.Nat.fits(u), U32.is_lt(U32.from_nat(u), k)))) -> Tr(Nat.is_lt(u, U32.to_nat(k))):
+  +l1 = l
+  %K.eq.nat(U32.to_nat(U32.from_nat(u)), u, K.and.l(Nt.Nat.fits(u), U32.is_lt(U32.from_nat(u), k), l1)) : Tr(Nat.is_lt(_, U32.to_nat(k)))
+  No.lt.nat(U32.from_nat(u), k, K.and.r(Nt.Nat.fits(u), U32.is_lt(U32.from_nat(u), k), l1))
+
+def low.name(c: Fl.Block, +r: Bls(), l: Tr(Gb.Blocks.are_low(Con{c, r}))) -> K.P2(Tr(Bool.and(Nt.Nat.fits(Sl.Fn.num(Jb.Name.of(c))), U32.is_lt(U32.from_nat(Sl.Fn.num(Jb.Name.of(c))), 1048576))), Tr(Gb.Blocks.are_low(r))):
+  match c:
+    case Fl.Block{+f, +w, +n, +d}:
+      +x = Bool.and(Nt.Nat.fits(Sl.Fn.num(f)), U32.is_lt(U32.from_nat(Sl.Fn.num(f)), 1048576))
+      +l1 = {l : Tr(Bool.and(x, Gb.Blocks.are_low(r)))}
+      (K.and.l(x, Gb.Blocks.are_low(r), l1), K.and.r(x, Gb.Blocks.are_low(r), l1))
+
+def low.few(cs: Bls(), +h: Nt.Home, +i: Nat, +o: Tr(Fs.Blocks.are_of(cs, h, i)), +l: Tr(Gb.Blocks.are_low(cs)), +k: Tr(Nat.is_le(i, Few()))) -> Tr(Nat.is_le(Nat.add(i, List.length(&2, Fl.Block, cs)), Few())):
+  match cs:
+    case Nil{}:
+      %Equal.sym(Nat, Nat.add(i, 0n), i, K.add.zero(i)) : Tr(Nat.is_le(_, Few()))
+      k
+    case Con{+c, +rest}:
+      +m = List.length(&2, Fl.Block, rest)
+      +x = Bool.and(Nt.Nat.fits(Sl.Fn.num(Jb.Name.of(c))), U32.is_lt(U32.from_nat(Sl.Fn.num(Jb.Name.of(c))), 1048576))
+      +n = {low.lt(Sl.Fn.num(Jb.Name.of(c)), 1048576, K.p2.fst(Tr(x), Tr(Gb.Blocks.are_low(rest)), low.name(c, rest, l))) : Tr(Nat.is_lt(Sl.Fn.num(Jb.Name.of(c)), Few()))}
+      +e = {Equal.trans(Nat, Sl.Fn.num(Jb.Name.of(c)), Sl.Fn.num(Nt.Home.fn(h, i)), i, Equal.cong(Nt.Fn, Nat, y => Sl.Fn.num(y), Jb.Name.of(c), Nt.Home.fn(h, i), Jb.at.name(c, Nt.Home.fn(h, i), K.and.l(Fl.Block.is_at(c, Nt.Home.fn(h, i)), Fs.Blocks.are_of(rest, h, 1n+i), o))), Ta.num.fn(h, i)) : {Sl.Fn.num(Jb.Name.of(c)) == i : Nat}}
+      %Equal.sym(Nat, Nat.add(i, 1n+m), 1n+Nat.add(i, m), K.add.succ(i, m)) : Tr(Nat.is_le(_, Few()))
+      low.few(rest, h, 1n+i, K.and.r(Fl.Block.is_at(c, Nt.Home.fn(h, i)), Fs.Blocks.are_of(rest, h, 1n+i), o), K.p2.snd(Tr(x), Tr(Gb.Blocks.are_low(rest)), low.name(c, rest, l)), K.lt.le(i, Few(), (%e : Tr(Nat.is_lt(_, Few())); n)))
+
+def few.if(low: Bool, +all: Bls(), +h: Nt.Home, +f: Nt.Fn, +y: Gb.Hoist, +o: Tr(Fs.Blocks.are_of(all, h, 0n)), +l: {Gb.Blocks.are_low(all) == low : Bool}, q: {Gb.Hoists.get(Gb.Blocks.hoists.if(low, all), f) == Some{y} : Hm()}) -> Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())):
+  match low:
+    case False{}:
+      K.none.some(Gb.Hoist, Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())), y, (%Sy.get.none(f) : {_ == Some{y} : Hm()}; q))
+    case True{}:
+      low.few(all, h, 0n, o, l, K.le.of_zero(Few()))
+
+# LAW: the numbers of the new blocks start behind the others
+def few(+all: Bls(), +h: Nt.Home, +f: Nt.Fn, +y: Gb.Hoist, +o: Tr(Fs.Blocks.are_of(all, h, 0n)), +q: {Gb.Hoists.get(H.Home.hoists(all), f) == Some{y} : Hm()}) -> Tr(Nat.is_le(List.length(&2, Fl.Block, all), Few())):
+  few.if(Gb.Blocks.are_low(all), all, h, f, y, o, {==}, q)
 
 # LAW: the blocks of a frame that has an entry
 def waits(+st: Bls(), +ps: Pts(), +good: S.Good(st, ps), +ch: Bool, +h: Nt.Home, +all: Bls(), +f: Nt.Fn, +f0: Nt.Fn, +g: Nt.Fn, +as: E.Atoms(), +i: J.Among(ps, h, all), +q: {Gb.Hoists.get(H.Home.hoists(all), f) == Some{Gb.Hoist{f0, g, as}} : Hm()}) -> Ea.Waits(ch, st, ps, h, all, f, g, as):
-  Ea.waits(ch, st, ps, h, all, f, f0, g, as, i, Jb.ok.start(st, ps, O(st, ps), K.p2.fst(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})), S.ok.of(st, ps, good))), S.named(st, ps, good), S.framed(st, ps, good),
-    small.of(ps, h, all, i, K.p2.snd(K.P2(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps}))), Tr(Hb.Parts.are_small(ps)), good)), q)
+  Ea.waits(ch, st, ps, h, all, f, f0, g, as, i, Jb.ok.start(st, ps, O(st, ps), K.p2.fst(Tr(Fs.Prog.is_ok(Fs.Prog{st, ps})), Tr(H.Prog.is_framed(Fs.Prog{st, ps})), good)), S.named(st, ps, good), S.framed(st, ps, good),
+    few(all, h, f, Gb.Hoist{f0, g, as}, K.p2.fst(Tr(Fs.Blocks.are_of(all, h, 0n)), Tr(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), Jb.among.of(ps, h, all, i, S.named(st, ps, good))), q), q)
 
 def ret.early(+st: Bls(), +ps: Pts(), +ch: Bool, +h: Nt.Home, +all: Bls(), +i: J.Among(ps, h, all), +f: Nt.Fn, +g: Nt.Fn, +as: E.Atoms(), +v: Fl.Val, +vs: Fl.Val, +xs: Fl.Val, +ww: Nat, +fs: Frs(), +gs: Frs(), +sk: Sk(ps, ww, fs, gs), +x: {Fl.Atom.vals(Fl.Val.con{Fl.Val.opq{}, vs}, as) == Some{xs} : Vm()}, r: Ea.Waits(ch, st, ps, h, all, f, g, as)) ->
   SR(st, ps, 1n+ww, Fl.Step.ret(O(st, ps), v, Con{Fl.Frame{f, vs}, fs}), Fl.Step.ret(N(st, ps, ch), v, Con{Fl.Frame{Gb.Fn.early(f), vs}, Con{Fl.Frame{g, xs}, gs}})):

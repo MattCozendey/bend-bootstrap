@@ -192,8 +192,8 @@ def books(~limits: Cfg.Limits) -> Sp.Books.are_framed(~limits):
   +n => +ds => +hs => framed(~limits, n, ds, hs)
 
 # LAW: a turn of the program of a book with both versions of its blocks, with any choice in each step, does what the program does
-def follow(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~limits, n, ds, hs), +few: T(Hb.Prog.is_small(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)))),
+def follow(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +small: {Nat.is_lt(Bp.Book.nodes(ds), U32.to_nat(33554432)) == True{} : Bool}, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(~limits, n, ds, hs),
   +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +gos: List<&2, Bool>) ->
   Hb.Follows(J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)), 0n, List.length(&2, Bool, gos), Fs.Turn.start(k, i), Hb.Run(gos, J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs)), Fl.Step.next{Fs.Turn.start(k, i)})):
   +p = J.Prog.join(~limits, Bp.Book.prog(~limits, n, ds, hs))
-  Hr.turns()(p, Bt.ok(~limits, Bp.Book.prog(~limits, n, ds, hs), Ph.law.of(~limits, n, ds, small, hs, ok)), framed(~limits, n, ds, hs), few, k, i, gos)
+  Hr.turns()(p, Bt.ok(~limits, Bp.Book.prog(~limits, n, ds, hs), Ph.law.of(~limits, n, ds, small, hs, ok)), framed(~limits, n, ds, hs), k, i, gos)
