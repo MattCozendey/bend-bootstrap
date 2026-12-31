@@ -1,7 +1,7 @@
 # X2: all dispatches of a run
 # ===========================
 #
-# UNFINISHED: Room, Calls, Done.steps, Dispatch.most, Linked, Lives are stand-ins for texts of other tracks, each with its owner. The invariant of lanes_loop.bend for the module with lanes, and a step of it from named premises. A place of the run is one of three:
+# UNFINISHED: Room, Calls, Done.steps, Dispatch.most, Linked are stand-ins for texts of other tracks, each with its owner. The invariant of lanes_loop.bend for the module with lanes, and a step of it from named premises. A place of the run is one of three:
 #   first   the module that every program starts with (Wait.shader), with one lane, as long as the driver says that the other one is not ready. Its state: lanesorder, lanesslice
 #   boots   one lane between the last call of a turn and the first call of the next one, or at the start: lanes_boots.bend of lanesorder. The word says how far it is with the host
 #   works   all lanes at work for a turn: N.State of lanes_now.bend, with what the first lane asks the host for
@@ -26,6 +26,8 @@ import ../../../../Compiler/Flow/spec.bend as Fs
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/run_memory.bend as Rm
+import ../../../../Compiler/Naive/turns.bend as Nw
 import ../../../shared/outcome.bend as Oc
 import ../../../shared/target.bend as T
 import ../../../shared/roles/proofs/turns_flow.bend as F
@@ -280,15 +282,28 @@ def Ample.if(free: Bool, +ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: Bs(), +pages
 def Joined(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) -> Fs.Prog:
   Js.Prog.join(~Tune.limits(), R.Prog(n, ds, hs))
 
-# STAND-IN, codec: in each turn of the session, l words of cells live at most, and no function asks for more than m
-def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
-  Unit
+# the turn of k on j, which ends in p steps: at most l words live where a block ends, and the input asks for at most m words
+def Live.turn(+p: Nat, +bs: S.Blocks(), +k: F.Fn(), +j: T.Bytes(), +l: Nat, +m: Nat) -> Data:
+  Gc.And(Gc.Le(Fs.Turn.words(p, bs, k, j), l), Gc.Le(Fs.Input.room(j), m))
 
-# the limit that the state says: none with a driver that has limits. Else the memory is enough for it, and the program stays in it
+# the same for each turn that starts after one that ended with y. An answer that no turn takes does not count: it may have any size
+def Live.next(rs: Bs(), y: Fs.Turn, +p: Nat, +bs: S.Blocks(), +l: Nat, +m: Nat) -> Data:
+  match rs y:
+    case Con{+x, rest} Fs.Turn.ask{_, +f}:
+      Gc.And(Live.turn(p, bs, Some{f}, x, l, m), Live.next(rest, F.Turn(p, bs, Some{f}, x), p, bs, l, m))
+    case _ _:
+      Unit
+
+# in each turn of the session at most l words live, and no block and no input asks for more than m
+def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
+  Gc.And(Gc.Le(Fs.Blocks.room(Fs.Prog.blocks(q)), m), Hp.Ex(Nat, p => Hp.Ex(Sn.Session.Trace, tr => Gc.And({Fs.Flow.run(p, q, i, rs) == Nw.Trace.end(tr) : Nt.End},
+    Gc.And(Live.turn(p, Fs.Prog.blocks(q), None{}, i, l, m), Live.next(rs, F.Turn(p, Fs.Prog.blocks(q), None{}, i), p, Fs.Prog.blocks(q), l, m))))))
+
+# the limit that the state says: none with a driver that has limits. Else the memory is enough for it, and the program stays in it. Bounds has some words more, for the roots of a collection
 def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
   match free:
     case True{}:
-      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Gc.Lim.most{l, m} : Gc.Lim}, Gc.And(Gc.Le(Gc.Need.words(Tune.layout(), l, m), Nat.mul(U32.to_nat(Sv.Spirv.most(pages)), Nt.Page.words())), Lives(q, i, rs, l, m)))))
+      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Lives(q, i, rs, l, m)))))
     case False{}:
       {lim == Gc.Lim.none{} : Gc.Lim}
 
