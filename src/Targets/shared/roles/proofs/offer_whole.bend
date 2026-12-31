@@ -33,6 +33,7 @@ import ./names_spec.bend as Ns
 import ./field_spec.bend as Fs
 import ./slots_table.bend as T
 import ./slots_run.bend as R
+import ./tail_run.bend as Tr
 import ./message_fields.bend as Mf
 import ./block_spec.bend as S
 import ./said_base.bend as Sb
@@ -111,8 +112,8 @@ def ask.exp(+m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +ls: T.Mem(), +n: Nat, +p: Nat
   Gl.cons.to(Nt.State.exp(R.St(m, r, g), Rt.Plus(Op.P(n), Rt.N(Op.Want())), ls), Some{Nil{}}, Nt.Wd.adr{Nat.add(Op.Want(), p)}, Nil{},
     Ao.op.at(Nt.Op.plus{}, Nt.Wds.get(ls, 5n+n), Some{Nt.Wd.num{Op.Want()}}, Nt.Wd.adr{p}, Nt.Wd.num{Op.Want()}, Some{Nt.Wd.adr{Nat.add(Op.Want(), p)}}, ip, {==}, O.plus(p, Op.Want(), f)), {==})
 
-def offers.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +f: Nt.Fn, +bn: B.Names, +item: Maybe<&2, B.Item>, +m: T.Mem(), +p: Nat, +t: Nat, +w: Nt.Wd, +r: Gc.Regs, +new: Lv.Spots(), +old: Lv.Spots(), +j: Nat, +a: Nat, +c: Nat, +xs: T.Slots(), +q: Nat, +fs: R.Funs(), +run: Nt.Res, +i: Hp.Eng, +end: Nat, +live: Hp.Live(y, l, max, Hp.Regs.ended(r, end), i, new, old),
-  h: Hp.Ex(T.Mem(), mb => Gc.And(Gc.And(S.Same.below(p, m, mb), Ah.Keeps(m, new, old, mb, new, old)), Or.Ends(pays, d, n, ws, f, bn, item, mb, p, t, w, Hp.Regs.ended(r, end), i, j, a, c, xs, q, fs, run)))) -> Or.Offers(y, l, max, pays, d, n, ws, f, bn, item, m, p, t, w, r, new, old, j, a, c, xs, q, fs, run):
+def offers.of(+y: Rt.Layout, +l: Gc.Lim, +max: Nat, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +f: Nt.Fn, +bn: B.Names, +item: Maybe<&2, B.Item>, +m: T.Mem(), +p: Nat, +t: Nat, +w: Nt.Wd, +r: Gc.Regs, +new: Lv.Spots(), +old: Lv.Spots(), +j: Nat, +a: Nat, +c: Nat, +xs: T.Slots(), +q: Nat, +fs: R.Funs(), +run: Nt.Res, -Lo: Nt.Wd -> T.Mem() -> Nt.State -> Data, +i: Hp.Eng, +end: Nat, +live: Hp.Live(y, l, max, Hp.Regs.ended(r, end), i, new, old),
+  h: Hp.Ex(T.Mem(), mb => Gc.And(Gc.And(S.Same.below(p, m, mb), Ah.Keeps(m, new, old, mb, new, old)), Or.Ends(pays, d, n, ws, f, bn, item, mb, p, t, w, Hp.Regs.ended(r, end), i, j, a, c, xs, q, fs, run, Lo)))) -> Or.Offers(y, l, max, pays, d, n, ws, f, bn, item, m, p, t, w, r, new, old, j, a, c, xs, q, fs, run, Lo):
   (+mb, (same, ends)) = h
   Inr{(i, (end, (mb, (live, (same, ends)))))}
 
@@ -123,8 +124,9 @@ def with.ask(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b:
   +fput: {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}, +flev: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}, +lo: Gc.Le(32n, a), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), Hp.Regs.free(y, r1)), +p40: Gc.Le(40n, Hp.Regs.free(y, r1)), +hi: Gc.Le(1n+Nat.mul(2n, t), c), +far: R.Far(j, T.Len(xs), Nat.mul(2n, t)), +sj: Gc.Le(1n+j, q),
   +fw: Mf.Writes(Ma.Code.codec(b), fs), +ip: Of.Is(ls, 5n+n, Nt.Wd.adr{Hp.Regs.free(y, r1)}), +ic: Of.Is(ls, 4n+n, w), +icnt: Of.Is(ls, 6n+n, Nt.Wd.num{Lv.len(rs)}), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +few: Gc.Le(t, 64n), +hd: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +dm: Gc.Le(d, Oo.Far()), +sums: Oo.Sums(pays, Gc.Regs.hp(r1)),
   +held: Lv.Held(rs, m, new, old, af), +before: Gc.Le(2n+Nat.add(Lv.len(rs), af), Hp.Regs.free(y, r1)), +fv: Gc.Le(Lv.len(rs), 31n), +most: Nat, +hm: {Nt.Mem.get(m, 38n) == Nt.Wd.num{most} : Nt.Wd}, +mm: Gc.Le(most, Om.W()), +steps: Gc.Le(S.Steps(Nat.add(S.Count(Ow.Stack(rs, mask, name, c24)), most), ns), q), +s33: Gc.Le(33n, q), +fwant: {Nt.Nat.fits(Nat.add(Op.Want(), Hp.Regs.free(y, r1))) == True{} : Bool},
-  +run: Nt.Res, go: @+z: Nt.Res -> Do.Does(Op.Ask(b, pays, n), q, ls, R.St(m, r1, g), fs, z) -> {run == z : Nt.Res}, grew: Sb.Grew(y, l, max, q, Nat.add(Op.Want(), Hp.Regs.free(y, r1)), m, r1, g, new, old, fs)) ->
-  Or.Offers(y, l, max, pays, d, n, ws, f, Ns.Names.of(ns, us), Some{it}, m, Hp.Regs.free(y, r1), t, w, r1, new, old, j, a, c, xs, q, fs, run):
+  +run: Nt.Res, go: @+z: Nt.Res -> Do.Does(Op.Ask(b, pays, n), q, ls, R.St(m, r1, g), fs, z) -> {run == z : Nt.Res}, -Lo: Nt.Wd -> T.Mem() -> Nt.State -> Data,
+  goto: @+z: Nt.Res -> @+d9: Do.Does(Op.Ask(b, pays, n), q, ls, R.St(m, r1, g), fs, z) -> @+x9: Nt.Wd -> @+us9: T.Mem() -> @+t9: Nt.State -> Tr.Ends(Op.Ask(b, pays, n), q, ls, R.St(m, r1, g), fs, z, d9, x9, us9, t9) -> Lo(x9)(us9)(t9), grew: Sb.Grew(y, l, max, q, Nat.add(Op.Want(), Hp.Regs.free(y, r1)), m, r1, g, new, old, fs)) ->
+  Or.Offers(y, l, max, pays, d, n, ws, f, Ns.Names.of(ns, us), Some{it}, m, Hp.Regs.free(y, r1), t, w, r1, new, old, j, a, c, xs, q, fs, run, Lo):
   match grew:
     case Tuple{+i, Tuple{+end, Tuple{+live, Inl{Tuple{+want, +e}}}}}:
       +p = Hp.Regs.free(y, r1)
@@ -137,11 +139,13 @@ def with.ask(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +l: Gc.Lim, +max: Nat, +b:
       +pe = {K.le.trans(p, Nat.add(Op.Want(), p), end, L.le.up(Op.Want(), p), want) : Gc.Le(p, end)}
       +k0 = {Nt.Wd.ptr{Nt.Cell.frame{}, False{}, af, uf} : Nt.Wd}
       +item = {Some{it} : Maybe<&2, B.Item>}
-      offers.of(y, l, max, pays, d, n, ws, f, Ns.Names.of(ns, us), item, m, p, t, w, r1, new, old, j, a, c, xs, q, fs, run, i, end, live, Or.with.memory(y, fine, l, max, b, fs, ns, o, linked, nf, us, pays, d, n, ws, f, name, mask, h, it, rs, c24, ec, lv, ls1, af, uf, Op.call.snoc(Op.Call{ws, k0, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h}, n, ls, n0, has),
+      offers.of(y, l, max, pays, d, n, ws, f, Ns.Names.of(ns, us), item, m, p, t, w, r1, new, old, j, a, c, xs, q, fs, run, Lo, i, end, live, Or.with.memory(y, fine, l, max, b, fs, ns, o, linked, nf, us, pays, d, n, ws, f, name, mask, h, it, rs, c24, ec, lv, ls1, af, uf, Op.call.snoc(Op.Call{ws, k0, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h}, n, ls, n0, has),
         Equal.trans(Nat, Nv.Wds.length(ls1), 1n+Nv.Wds.length(ls), 8n+n, Of.snoc.len(ls, n0), Equal.cong(Nat, Nat, x => 1n+x, Nv.Wds.length(ls), 7n+n, len)), m, r1, r2, i, end, ee, new, old, live, fit, t, w, pg, cap, K.le.trans(39n, 40n, end, {==}, K.le.trans(40n, p, end, p40, pe)), q, a, c, xs, j, tab, fput, flev, lo, past, p40, hi, far, sj, fw,
         Of.snoc.old(ls, 5n+n, Nt.Wd.adr{p}, n0, ip), Of.snoc.old(ls, 4n+n, w, n0, ic), Of.snoc.old(ls, 6n+n, Nt.Wd.num{Lv.len(rs)}, n0, icnt), ht, few, hd, dm, (%Equal.sym(Nat, Gc.Regs.hp(r2), Gc.Regs.hp(r1), Or.end.hp(r1, end)) : Oo.Sums(pays, _); sums), want, held, before, fv, most, hm, mm, steps, s33, run,
         +z => next => go(z, ([Nt.Wd.adr{Nat.add(Op.Want(), p)}], (n0, (R.St(m, r2, i), (ask.exp(m, r1, g, ls, n, p, ip, fwant), (e,
-          Inr{(Ao.test.at(Nt.Test.none{}, Nt.Wds.get(ls1, 7n+n), Some{Nt.Wd.none{}}, n0, Nt.Wd.none{}, Some{False{}}, (%len : Of.Is(ls1, _, n0); Of.snoc.new(ls, n0)), {==}, {==}), next)}))))))))
+          Inr{(Ao.test.at(Nt.Test.none{}, Nt.Wds.get(ls1, 7n+n), Some{Nt.Wd.none{}}, n0, Nt.Wd.none{}, Some{False{}}, (%len : Of.Is(ls1, _, n0); Of.snoc.new(ls, n0)), {==}, {==}), next)})))))),
+        Lo, +z => +d9 => +x9 => +us9 => +t9 => h9 => goto(z, ([Nt.Wd.adr{Nat.add(Op.Want(), p)}], (n0, (R.St(m, r2, i), (ask.exp(m, r1, g, ls, n, p, ip, fwant), (e,
+          Inr{(Ao.test.at(Nt.Test.none{}, Nt.Wds.get(ls1, 7n+n), Some{Nt.Wd.none{}}, n0, Nt.Wd.none{}, Some{False{}}, (%len : Of.Is(ls1, _, n0); Of.snoc.new(ls, n0)), {==}, {==}), d9)}))))), x9, us9, t9, h9)))
     case Tuple{+i, Tuple{+end, Tuple{+live, Inr{Tuple{+no, +e}}}}}:
       +p = Hp.Regs.free(y, r1)
       +r2 = Hp.Regs.ended(r1, end)
@@ -163,10 +167,11 @@ def with.made(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.Lay
   +fo: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}) == Some{Ma.Fun.offer(b, bs, y, pays, n)} : Maybe<&2, Nt.Fun>}, +fe: Sb.Has.ensure(y, fs), +fput: {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}, +flev: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}, +fw: Mf.Writes(Ma.Code.codec(b), fs),
   +lo: Gc.Le(32n, a), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), Rt.Layout.start(y)), +hi: Gc.Le(1n+Nat.mul(2n, t), c), +far: R.Far(j, T.Len(xs), Nat.mul(2n, t)), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +hd: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +dm: Gc.Le(d, Oo.Far()), +sums: Oo.Sums(pays, Nat.add(2n+n, Gc.Regs.hp(r))), +most: Nat, +hm: {Nt.Mem.get(m, 38n) == Nt.Wd.num{most} : Nt.Wd}, +mm: Gc.Le(most, Ma.Offer.words()),
   +space: Sb.Space(y, l, max, Nat.add(Op.Want(), Hp.Regs.free(y, Op.Regs(n, r)))), +sj: Gc.Le(1n+j, q), +steps: Gc.Le(S.Steps(Nat.add(S.Count(Oi.Entries(vs, mask, name, c24)), most), ns), q), +s33: Gc.Le(33n, q), +sm: Gc.Le(2n+max, q),
+  -Lo: Nt.Wd -> T.Mem() -> Nt.State -> Data, goto: @+z: Nt.Res -> @+d9: Do.Does(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z) -> @+x9: Nt.Wd -> @+us9: T.Mem() -> @+t9: Nt.State -> Tr.Ends(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z, d9, x9, us9, t9) -> Lo(x9)(us9)(t9),
   made: Made(y, l, max, f, h, ws, m, r, g, new, old, n), +live1: Hp.Live(y, l, max, Op.Regs(n, r), g, New(y, n, r, new), Old(y, n, r, old)), +ecap: Ft.Cap(Gc.Pages.most(), Gc.Regs.end(r)), +epg: {Gc.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Gc.Le(Hp.Regs.lim(r), Gc.Regs.end(r)), +fend: Gc.Le(Hp.Regs.free(y, Op.Regs(n, r)), Gc.Regs.end(r)),
   w: Fr.Where(y, fk, vs, Op.Mem(n, f, h, ws, m, r), Op.Regs(n, r), New(y, n, r, new), Old(y, n, r, old), k)) ->
   Or.Offers(y, l, max, pays, d, n, ws, f, Ns.Names.of(ns, us), Some{it}, Op.Mem(n, f, h, ws, m, r), Hp.Regs.free(y, Op.Regs(n, r)), t, Op.Ptr(Gc.Regs.hp(r)), Op.Regs(n, r), New(y, n, r, new), Old(y, n, r, old), j, a, c, xs, q, fs,
-    Gc.Fn.run(1n+q, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}, ls, R.St(m, r, g), fs)):
+    Gc.Fn.run(1n+q, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}, ls, R.St(m, r, g), fs), Lo):
   match made w:
     case Tuple{+em, _} Tuple{+af, Tuple{+uf, Tuple{+ek, Tuple{+ehd, Tuple{+bef, +held}}}}}:
       +hp = Gc.Regs.hp(r)
@@ -208,6 +213,11 @@ def with.made(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.Lay
           Op.open.does(y, fine, l, max, b, bs, pays, n, ws, k, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h, ls, has, len, t, few, m, r, g, end, {==}, epg, ecap, K.le.trans(39n, 40n, end, {==}, e40), ht, room, le, em, new2, old2, live1, af, uf, Lv.len(rs), fk, ek,
             (%Equal.sym(Nat, Lv.len(rs), Fl.Val.length(vs), er) : {Nt.Mem.get(m1, af) == Nt.Wd.hdr{2n+_, fk} : Nt.Wd}; ehd), fv2,
             K.le.trans(1n+af, 2n+Nat.add(Lv.len(rs), af), end, K.le.trans(1n+af, 2n+af, 2n+Nat.add(Lv.len(rs), af), L.le.up(1n, 1n+af), L.le.up(Lv.len(rs), af)), K.le.trans(2n+Nat.add(Lv.len(rs), af), p, end, bef2, fend)), q, fs, z, next)),
+        Lo, +z => +d9 => +x9 => +us9 => +t9 => h9 => goto(z, Op.open.does(y, fine, l, max, b, bs, pays, n, ws, k, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h, ls, has, len, t, few, m, r, g, end, {==}, epg, ecap, K.le.trans(39n, 40n, end, {==}, e40), ht, room, le, em, new2, old2, live1, af, uf, Lv.len(rs), fk, ek,
+            (%Equal.sym(Nat, Lv.len(rs), Fl.Val.length(vs), er) : {Nt.Mem.get(m1, af) == Nt.Wd.hdr{2n+_, fk} : Nt.Wd}; ehd), fv2,
+            K.le.trans(1n+af, 2n+Nat.add(Lv.len(rs), af), end, K.le.trans(1n+af, 2n+af, 2n+Nat.add(Lv.len(rs), af), L.le.up(1n, 1n+af), L.le.up(Lv.len(rs), af)), K.le.trans(2n+Nat.add(Lv.len(rs), af), p, end, bef2, fend)), q, fs, z, d9), x9, us9, t9, Op.open.ends(y, fine, l, max, b, bs, pays, n, ws, k, f, Fs.Wd.u32(name), Fs.Wd.u32(mask), h, ls, has, len, t, few, m, r, g, end, {==}, epg, ecap, K.le.trans(39n, 40n, end, {==}, e40), ht, room, le, em, new2, old2, live1, af, uf, Lv.len(rs), fk, ek,
+            (%Equal.sym(Nat, Lv.len(rs), Fl.Val.length(vs), er) : {Nt.Mem.get(m1, af) == Nt.Wd.hdr{2n+_, fk} : Nt.Wd}; ehd), fv2,
+            K.le.trans(1n+af, 2n+Nat.add(Lv.len(rs), af), end, K.le.trans(1n+af, 2n+af, 2n+Nat.add(Lv.len(rs), af), L.le.up(1n, 1n+af), L.le.up(Lv.len(rs), af)), K.le.trans(2n+Nat.add(Lv.len(rs), af), p, end, bef2, fend)), q, fs, z, d9, x9, us9, t9, h9)),
         Sb.ensured(y, fine, l, max, q, Nat.add(Op.Want(), p), m1, r1, g, new2, old2, fs, fe, live1, space, sm))
 
 def with.live(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.Layout.start(y)), +l: Gc.Lim, +max: Nat, +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Lv.Spots(), +old: Lv.Spots(), +f: Nt.Fn, +h: Nt.Fn, +ws: T.Mem(), +n: Nat, +vs: Fl.Val, +fk: Nt.Fn, +rest: List<&2, Fl.Frame>, +k: Nt.Wd,
@@ -235,9 +245,10 @@ def offer.run(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.Lay
   +t: Nat, +few: Gc.Le(t, Ma.Open.most()), +q: Nat, +a: Nat, +c: Nat, +xs: T.Slots(), +j: Nat, +tab: T.Table(xs, m, a, c),
   +fo: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}) == Some{Ma.Fun.offer(b, bs, y, pays, n)} : Maybe<&2, Nt.Fun>}, +fe: Sb.Has.ensure(y, fs), +fput: {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}, +flev: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}, +fw: Mf.Writes(Ma.Code.codec(b), fs),
   +lo: Gc.Le(32n, a), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), Rt.Layout.start(y)), +hi: Gc.Le(1n+Nat.mul(2n, t), c), +far: R.Far(j, T.Len(xs), Nat.mul(2n, t)), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +hd: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +dm: Gc.Le(d, Oo.Far()), +pf: Oo.Fine(pays), +most: Nat, +hm: {Nt.Mem.get(m, 38n) == Nt.Wd.num{most} : Nt.Wd}, +mm: Gc.Le(most, Ma.Offer.words()),
-  +space: Sb.Space(y, l, max, Nat.add(Op.Want(), Hp.Regs.free(y, Op.Regs(n, r)))), +sj: Gc.Le(1n+j, q), +steps: Gc.Le(S.Steps(Nat.add(S.Count(Oi.Entries(vs, mask, name, c24)), most), ns), q), +s33: Gc.Le(33n, q), +sm: Gc.Le(2n+max, q)) ->
+  +space: Sb.Space(y, l, max, Nat.add(Op.Want(), Hp.Regs.free(y, Op.Regs(n, r)))), +sj: Gc.Le(1n+j, q), +steps: Gc.Le(S.Steps(Nat.add(S.Count(Oi.Entries(vs, mask, name, c24)), most), ns), q), +s33: Gc.Le(33n, q), +sm: Gc.Le(2n+max, q),
+  -Lo: Nt.Wd -> T.Mem() -> Nt.State -> Data, goto: @+z: Nt.Res -> @+d9: Do.Does(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z) -> @+x9: Nt.Wd -> @+us9: T.Mem() -> @+t9: Nt.State -> Tr.Ends(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z, d9, x9, us9, t9) -> Lo(x9)(us9)(t9)) ->
   Or.Offers(y, l, max, pays, d, n, ws, f, Ns.Names.of(ns, us), Some{it}, Op.Mem(n, f, h, ws, m, r), Hp.Regs.free(y, Op.Regs(n, r)), t, Op.Ptr(Gc.Regs.hp(r)), Op.Regs(n, r), New(y, n, r, new), Old(y, n, r, old), j, a, c, xs, q, fs,
-    Gc.Fn.run(1n+q, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}, ls, R.St(m, r, g), fs)):
+    Gc.Fn.run(1n+q, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}, ls, R.St(m, r, g), fs), Lo):
   +made = {made.of(y, fine, l, max, f, h, ws, m, r, g, new, old, tree, live, n, ew, fn, holds, room) : Made(y, l, max, f, h, ws, m, r, g, new, old, n)}
   +live1 = made.live(y, l, max, f, h, ws, m, r, g, new, old, n, made)
   +r1 = Op.Regs(n, r)
@@ -248,7 +259,7 @@ def offer.run(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.Lay
   +sums = {(at.hp(r, Nat.add(2n+n, Gc.Regs.hp(r)), Oo.Far(), Sg.fits.less(Nat.add(Oo.Far(), Gc.Regs.hp(r1)), Nat.add(Oo.Far(), Hp.Regs.free(y, r1)), K.le.mono(Oo.Far(), Gc.Regs.hp(r1), Hp.Regs.free(y, r1), Sb.free.hp(y, fine, r1, new2, old2, fit1)), fb)), pf) : Oo.Sums(pays, Nat.add(2n+n, Gc.Regs.hp(r)))}
   +fit = Wr.live.fit(y, l, max, r, g, new, old, live)
   +pg = {Gr.live.pages(y, l, max, r, g, new, old, live) : {Gc.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}}
-  with.made(y, fine, after, l, max, b, bs, fs, ns, o, linked, nf, us, pays, d, n, ws, k, f, name, mask, h, it, vs, fk, c24, ec, lv, fv, ls, has, len, m, r, g, new, old, fit, room, t, few, q, a, c, xs, j, tab, fo, fe, fput, flev, fw, lo, past, hi, far, ht, hd, dm, sums, most, hm, mm, space, sj, steps, s33, sm, made, live1,
+  with.made(y, fine, after, l, max, b, bs, fs, ns, o, linked, nf, us, pays, d, n, ws, k, f, name, mask, h, it, vs, fk, c24, ec, lv, fv, ls, has, len, m, r, g, new, old, fit, room, t, few, q, a, c, xs, j, tab, fo, fe, fput, flev, fw, lo, past, hi, far, ht, hd, dm, sums, most, hm, mm, space, sj, steps, s33, sm, Lo, goto, made, live1,
     En.cap.of(g, Gc.Regs.end(r), Gr.live.engine(y, l, max, r, g, new, old, live), pg), pg, Sw.lim.end(y, fine, r, new, old, fit), free.at(y, fine, r, Nat.add(2n+n, Gc.Regs.hp(r)), New(y, n, r, new), Old(y, n, r, old), Wr.live.fit(y, l, max, Op.Regs(n, r), g, New(y, n, r, new), Old(y, n, r, old), live1), room, at.end(r, Nat.add(2n+n, Gc.Regs.hp(r)))),
     with.live(y, fine, after, l, max, m, r, g, new, old, f, h, ws, n, vs, fk, rest, k, good, hold, live1, made.keeps(y, l, max, f, h, ws, m, r, g, new, old, n, made)))
 
@@ -263,19 +274,19 @@ def with.count(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.La
   +t: Nat, +few: Gc.Le(t, Ma.Open.most()), +q: Nat, +a: Nat, +c: Nat, +xs: T.Slots(), +j: Nat, +tab: T.Table(xs, m, a, c),
   +fo: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}) == Some{Ma.Fun.offer(b, bs, y, pays, n)} : Maybe<&2, Nt.Fun>}, +fe: Sb.Has.ensure(y, fs), +fput: {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}, +flev: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}, +fw: Mf.Writes(Ma.Code.codec(b), fs),
   +lo: Gc.Le(32n, a), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), Rt.Layout.start(y)), +hi: Gc.Le(1n+Nat.mul(2n, t), c), +far: R.Far(j, T.Len(xs), Nat.mul(2n, t)), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +hd: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +dm: Gc.Le(d, Oo.Far()), +pf: Oo.Fine(pays), +most: Nat, +hm: {Nt.Mem.get(m, 38n) == Nt.Wd.num{most} : Nt.Wd}, +mm: Gc.Le(most, Ma.Offer.words()),
-  +space: Sb.Space(y, l, max, Nat.add(Op.Want(), Hp.Regs.free(y, Op.Regs(n, r)))), +sj: Gc.Le(1n+j, q), +steps: Gc.Le(S.Steps(Nat.add(1n+Fl.Val.length(vs), most), ns), q), +s33: Gc.Le(33n, q), +sm: Gc.Le(2n+max, q),
+  +space: Sb.Space(y, l, max, Nat.add(Op.Want(), Hp.Regs.free(y, Op.Regs(n, r)))), +sj: Gc.Le(1n+j, q), +steps: Gc.Le(S.Steps(Nat.add(1n+Fl.Val.length(vs), most), ns), q), +s33: Gc.Le(33n, q), +sm: Gc.Le(2n+max, q), -Lo: Nt.Wd -> T.Mem() -> Nt.State -> Data, goto: @+z: Nt.Res -> @+d9: Do.Does(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z) -> @+x9: Nt.Wd -> @+us9: T.Mem() -> @+t9: Nt.State -> Tr.Ends(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z, d9, x9, us9, t9) -> Lo(x9)(us9)(t9),
   cw: Hp.Ex(Word(24n), c => {Word.to_nat(24n, c) == Fl.Val.length(vs) : Nat})) ->
   Or.Offers(y, l, max, pays, d, n, ws, f, Ns.Names.of(ns, us), Some{Oi.Call(fk, vs, mask)}, Op.Mem(n, f, h, ws, m, r), Hp.Regs.free(y, Op.Regs(n, r)), t, Op.Ptr(Gc.Regs.hp(r)), Op.Regs(n, r), New(y, n, r, new), Old(y, n, r, old), j, a, c, xs, q, fs,
-    Gc.Fn.run(1n+q, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}, ls, R.St(m, r, g), fs)):
+    Gc.Fn.run(1n+q, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}, ls, R.St(m, r, g), fs), Lo):
   (+c24, +ec) = cw
   +ei = {(Oi.item.is(vs, mask, name, c24, ec, Ns.Names.of(ns, us), Nil{}, fk, ef), Unit{}) : Si.Leaves(Oi.Entries(vs, mask, name, c24), Ns.Names.of(ns, us), Oi.Call(fk, vs, mask))}
   +rs = Fr.Back(vs, Nil{})
   +en = {Equal.trans(Nat, S.Count(Oi.Entries(vs, mask, name, c24)), 1n+Lv.len(rs), 1n+Fl.Val.length(vs), Ow.stack.count(rs, mask, name, c24), Equal.cong(Nat, Nat, x => 1n+x, Lv.len(rs), Fl.Val.length(vs),
       Equal.trans(Nat, Lv.len(rs), Nat.add(Fl.Val.length(vs), 0n), Fl.Val.length(vs), Fr.back.len(vs, Nil{}), K.add.zero(Fl.Val.length(vs))))) : {S.Count(Oi.Entries(vs, mask, name, c24)) == 1n+Fl.Val.length(vs) : Nat}}
   +st = {(%Equal.sym(Nat, S.Count(Oi.Entries(vs, mask, name, c24)), 1n+Fl.Val.length(vs), en) : Gc.Le(S.Steps(Nat.add(_, most), ns), q); steps) : Gc.Le(S.Steps(Nat.add(S.Count(Oi.Entries(vs, mask, name, c24)), most), ns), q)}
-  offer.run(y, fine, after, l, max, b, bs, fs, ns, o, linked, nf, us, pays, d, n, ws, k, f, name, mask, h, Oi.Call(fk, vs, mask), vs, fk, rest, c24, ec, ei, fv, good, ls, ew, has, len, fn, m, r, g, new, old, live, tree, holds, hold, room, t, few, q, a, c, xs, j, tab, fo, fe, fput, flev, fw, lo, past, hi, far, ht, hd, dm, pf, most, hm, mm, space, sj, st, s33, sm)
+  offer.run(y, fine, after, l, max, b, bs, fs, ns, o, linked, nf, us, pays, d, n, ws, k, f, name, mask, h, Oi.Call(fk, vs, mask), vs, fk, rest, c24, ec, ei, fv, good, ls, ew, has, len, fn, m, r, g, new, old, live, tree, holds, hold, room, t, few, q, a, c, xs, j, tab, fo, fe, fput, flev, fw, lo, past, hi, far, ht, hd, dm, pf, most, hm, mm, space, sj, st, s33, sm, Lo, goto)
 
-# FACT: the run of Fun.offer. The locals ls are the n words ws of the call, the frame k of the function fk and its values vs last, and
+# FACT: the run of Fun.offer. Lo holds of each goto that ends a way through the code (tail_run.bend), so of that to the call. The locals ls are the n words ws of the call, the frame k of the function fk and its values vs last, and
 # then the function f of the call and the name, the mask and the cut h of the frame.
 # Either main has no memory, which only a run of a memory that is not known can come to; or it goes on with the call and only numbers
 # are new; or the step ends, the host reads the fork of the ticket t with the block bs, and bs says the call of fk with these values, those
@@ -287,10 +298,11 @@ def offer.fork(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +after: Gc.Le(40n, Rt.La
   +t: Nat, +few: Gc.Le(t, Ma.Open.most()), +q: Nat, +a: Nat, +c: Nat, +xs: T.Slots(), +j: Nat, +tab: T.Table(xs, m, a, c),
   +fo: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}) == Some{Ma.Fun.offer(b, bs, y, pays, n)} : Maybe<&2, Nt.Fun>}, +fe: Sb.Has.ensure(y, fs), +fput: {Nt.Fun.find(fs, Nt.Fn.rt{Ss.Code.put(Ma.Code.slots(b))}) == Some{Ss.Fun.put(Ma.Code.slots(b), Ss.Slots{a, c})} : Maybe<&2, Nt.Fun>}, +flev: {Nt.Fun.find(fs, Nt.Fn.rt{Ma.Code.levels(b)}) == Some{Ma.Fun.levels(b)} : Maybe<&2, Nt.Fun>}, +fw: Mf.Writes(Ma.Code.codec(b), fs),
   +lo: Gc.Le(32n, a), +past: Gc.Le(Nat.add(c, Nat.add(a, c)), Rt.Layout.start(y)), +hi: Gc.Le(1n+Nat.mul(2n, t), c), +far: R.Far(j, T.Len(xs), Nat.mul(2n, t)), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +hd: {Nt.Mem.get(m, 25n) == Nt.Wd.num{d} : Nt.Wd}, +dm: Gc.Le(d, Oo.Far()), +pf: Oo.Fine(pays), +most: Nat, +hm: {Nt.Mem.get(m, 38n) == Nt.Wd.num{most} : Nt.Wd}, +mm: Gc.Le(most, Ma.Offer.words()),
-  +space: Sb.Space(y, l, max, Nat.add(Op.Want(), Hp.Regs.free(y, Op.Regs(n, r)))), +sj: Gc.Le(1n+j, q), +steps: Gc.Le(S.Steps(Nat.add(1n+Fl.Val.length(vs), most), ns), q), +s33: Gc.Le(33n, q), +sm: Gc.Le(2n+max, q)) ->
+  +space: Sb.Space(y, l, max, Nat.add(Op.Want(), Hp.Regs.free(y, Op.Regs(n, r)))), +sj: Gc.Le(1n+j, q), +steps: Gc.Le(S.Steps(Nat.add(1n+Fl.Val.length(vs), most), ns), q), +s33: Gc.Le(33n, q), +sm: Gc.Le(2n+max, q),
+  -Lo: Nt.Wd -> T.Mem() -> Nt.State -> Data, goto: @+z: Nt.Res -> @+d9: Do.Does(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z) -> @+x9: Nt.Wd -> @+us9: T.Mem() -> @+t9: Nt.State -> Tr.Ends(Do.Fun.body(Ma.Fun.offer(b, bs, y, pays, n)), q, ls, R.St(m, r, g), fs, z, d9, x9, us9, t9) -> Lo(x9)(us9)(t9)) ->
   Or.Offers(y, l, max, pays, d, n, ws, f, Ns.Names.of(ns, us), Some{Oi.Call(fk, vs, mask)}, Op.Mem(n, f, h, ws, m, r), Hp.Regs.free(y, Op.Regs(n, r)), t, Op.Ptr(Gc.Regs.hp(r)), Op.Regs(n, r), New(y, n, r, new), Old(y, n, r, old), j, a, c, xs, q, fs,
-    Gc.Fn.run(1n+q, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}, ls, R.St(m, r, g), fs)):
-  with.count(y, fine, after, l, max, b, bs, fs, ns, o, linked, nf, us, pays, d, n, ws, k, f, name, mask, h, vs, fk, rest, ef, fv, good, ls, ew, has, len, fn, m, r, g, new, old, live, tree, holds, hold, room, t, few, q, a, c, xs, j, tab, fo, fe, fput, flev, fw, lo, past, hi, far, ht, hd, dm, pf, most, hm, mm, space, sj, steps, s33, sm, count.from(vs, Oc.counted(2n+Fl.Val.length(vs), Op.few.of(Fl.Val.length(vs), fv))))
+    Gc.Fn.run(1n+q, Nt.Fn.rt{Ma.Code.offer(b, n, bs)}, ls, R.St(m, r, g), fs), Lo):
+  with.count(y, fine, after, l, max, b, bs, fs, ns, o, linked, nf, us, pays, d, n, ws, k, f, name, mask, h, vs, fk, rest, ef, fv, good, ls, ew, has, len, fn, m, r, g, new, old, live, tree, holds, hold, room, t, few, q, a, c, xs, j, tab, fo, fe, fput, flev, fw, lo, past, hi, far, ht, hd, dm, pf, most, hm, mm, space, sj, steps, s33, sm, Lo, goto, count.from(vs, Oc.counted(2n+Fl.Val.length(vs), Op.few.of(Fl.Val.length(vs), fv))))
 
 def full.does(+b: Nat, +bs: Nat, +y: Rt.Layout, +pays: Py.Pays, +d: Nat, +n: Nat, +ws: T.Mem(), +k: Nt.Wd, +f: Nt.Fn, +name: Nt.Wd, +mask: Nt.Wd, +h: Nt.Fn, +ls: T.Mem(), +has: Op.Call.has(Op.Call{ws, k, f, name, mask, h}, n, ls), +m: T.Mem(), r: Gc.Regs, +g: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +cap: Ft.Cap(Gc.Pages.most(), end), +low: Gc.Le(39n, end),
   +room: Gc.Le(Nat.add(2n+n, Gc.Regs.hp(r)), Hp.Regs.lim(r)), +le: Gc.Le(Hp.Regs.lim(r), end), +t: Nat, +full: Gc.Le(1n+Ma.Open.most(), t), +ht: {Nt.Mem.get(m, 26n) == Nt.Wd.num{t} : Nt.Wd}, +dist: Oo.Dist(pays, m, d), +sums: Oo.Sums(pays, Gc.Regs.hp(r)), +q: Nat, +fs: R.Funs()) ->
