@@ -116,6 +116,7 @@ import ./Targets/Pair/proofs/link/goes_word.bend as PairWordProof
 import ./Targets/Pair/proofs/link/solo_waits.bend as PairSoloProof
 import ./Targets/Pair/proofs/link/homes_step.bend as PairHomeStepProof
 import ./Targets/Pair/proofs/link/solo_owns.bend as PairSoloOwnsProof
+import ./Targets/Pair/proofs/top_goes.bend as PairTopGoesProof
 import ./Compiler/Runtime/proofs/gc_lanes.bend as GroupHeap
 import ./Compiler/Runtime/proofs/lane_regs.bend as LaneRegs
 import ./Compiler/Runtime/proofs/lane_base.bend as LaneBase
