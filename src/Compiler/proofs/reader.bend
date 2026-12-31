@@ -13,6 +13,7 @@ import ../Flat/proofs/plain.bend as Pl
 import ../../Shared/proofs/lin.bend as Li
 import ./reader_spec.bend as Rd
 import ./reader_took.bend as T
+import ../../Shared/proofs/nums.bend as Nu
 
 # The data form is large
 # ----------------------
@@ -42,8 +43,8 @@ def none.size(+a: Nat) -> Li.Le(2n+a, 3n+a):
 def idx.more(+u: Nat, +p: Nat, +a: Nat, h: Li.Le(u, Nat.add(3n+Nat.mul(4n, p), a))) -> Li.Le(2n+u, Nat.add(3n+Nat.mul(4n, 1n+p), a)):
   Li.lin([u, p, a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, {==}, (h, {==}))
 
-def name.more(+u: Nat, +p: Nat, +a: Nat, h: Li.Le(u, Nat.add(3n+Nat.mul(72n, p), a))) -> Li.Le(2n+u, Nat.add(3n+Nat.mul(72n, 1n+p), a)):
-  Li.lin([u, p, a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, {==}, (h, {==}))
+def name.more(+u: Nat, +p: Nat, +a: Nat, h: Li.Le(u, Nat.add(3n+Nat.mul(Nu.n72(), p), a))) -> Li.Le(2n+u, Nat.add(3n+Nat.mul(Nu.n72(), 1n+p), a)):
+  Li.lin([u, p, a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{Nu.n72(), Li.Ex.v{1n}}}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{Nu.n72(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, {==}, (h, {==}))
 
 def pair.size(+u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: Li.Le(u, Nat.add(x, b)), g: Li.Le(b, Nat.add(y, a))) -> Li.Le(2n+u, Nat.add(5n+Nat.add(x, y), a)):
   Li.lin([u, b, x, y, a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}, {==}, (h, (g, {==})))

@@ -20,20 +20,21 @@ import ./blind.bend as Bl
 import ./code.bend as C
 import ./read.bend as R
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Numbers of one byte
 # -------------------
 
 def byte.u32.zero(+a: Word(7n), +m: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.u32(U321.Put(L.cut(a, Word.zero(25n)), m)) == L.Got(U32, L.cut(a, Word.zero(25n)), m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}:
-  %Equal.sym(Word(8n), Sd.Byte.from_u32(L.cut(a, Word.zero(25n))), L.last(a), L.byte.last(a)) :
-    {Dc.Wasm.decode.u32(Con{_, m}) == L.Got(U32, L.cut(a, Word.zero(25n)), m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}
-  Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>, Maybe<&2, Dc.Wasm.Decoded<U32>>, u => Dc.Wasm.decode.map(Word(32n), U32, v => U32{v}, u),
-    Dc.Wasm.decode.uleb(32n, Con{L.last(a), m}), L.Got(Word(32n), W.cat(7n, 25n, a, Word.zero(25n)), m), L.read.last(24n, a, m))
+  {Dc.Wasm.decode.u32(U321.Put(L.cut(a, Word.zero(Nu.n25())), m)) == L.Got(U32, L.cut(a, Word.zero(Nu.n25())), m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}:
+  %Equal.sym(Word(8n), Sd.Byte.from_u32(L.cut(a, Word.zero(Nu.n25()))), L.last(a), L.byte.last(a)) :
+    {Dc.Wasm.decode.u32(Con{_, m}) == L.Got(U32, L.cut(a, Word.zero(Nu.n25())), m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}
+  Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n32())>>, Maybe<&2, Dc.Wasm.Decoded<U32>>, u => Dc.Wasm.decode.map(Word(Nu.n32()), U32, v => U32{v}, u),
+    Dc.Wasm.decode.uleb(Nu.n32(), Con{L.last(a), m}), L.Got(Word(Nu.n32()), W.cat(7n, Nu.n25(), a, Word.zero(Nu.n25())), m), L.read.last(Nu.n24(), a, m))
 
-def byte.u32.cut(+a: Word(7n), +b: Word(25n), +m: List<&2, Word(8n)>, +h: {U32.is_lt(L.cut(a, b), 128) == True{} : Bool}) ->
+def byte.u32.cut(+a: Word(7n), +b: Word(Nu.n25()), +m: List<&2, Word(8n)>, +h: {U32.is_lt(L.cut(a, b), 128) == True{} : Bool}) ->
   {Dc.Wasm.decode.u32(U321.Put(L.cut(a, b), m)) == L.Got(U32, L.cut(a, b), m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}:
-  %Equal.sym(Word(25n), b, Word.zero(25n), L.lt128(a, b, h)) : {Dc.Wasm.decode.u32(U321.Put(L.cut(a, _), m)) == L.Got(U32, L.cut(a, _), m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}
+  %Equal.sym(Word(Nu.n25()), b, Word.zero(Nu.n25()), L.lt128(a, b, h)) : {Dc.Wasm.decode.u32(U321.Put(L.cut(a, _), m)) == L.Got(U32, L.cut(a, _), m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}
   byte.u32.zero(a, m)
 
 # a number of 7 bits is one byte
@@ -41,28 +42,28 @@ def byte.u32(x: U32, +m: List<&2, Word(8n)>, +h: {U32.is_lt(x, 128) == True{} : 
   {Dc.Wasm.decode.u32(U321.Put(x, m)) == L.Got(U32, x, m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}:
   match x:
     case U32{+w}:
-      %W.cat.eta(7n, 25n, w) : {Dc.Wasm.decode.u32(U321.Put(U32{_}, m)) == L.Got(U32, U32{_}, m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}
-      byte.u32.cut(Sd.Word.low(7n, 25n, w), Sd.Word.high(7n, 25n, w), m,
-        (%Equal.sym(Word(32n), W.cat(7n, 25n, Sd.Word.low(7n, 25n, w), Sd.Word.high(7n, 25n, w)), w, W.cat.eta(7n, 25n, w)) : {U32.is_lt(U32{_}, 128) == True{} : Bool};
-         h : {U32.is_lt(L.cut(Sd.Word.low(7n, 25n, w), Sd.Word.high(7n, 25n, w)), 128) == True{} : Bool}))
+      %W.cat.eta(7n, Nu.n25(), w) : {Dc.Wasm.decode.u32(U321.Put(U32{_}, m)) == L.Got(U32, U32{_}, m) : Maybe<&2, Dc.Wasm.Decoded<U32>>}
+      byte.u32.cut(Sd.Word.low(7n, Nu.n25(), w), Sd.Word.high(7n, Nu.n25(), w), m,
+        (%Equal.sym(Word(Nu.n32()), W.cat(7n, Nu.n25(), Sd.Word.low(7n, Nu.n25(), w), Sd.Word.high(7n, Nu.n25(), w)), w, W.cat.eta(7n, Nu.n25(), w)) : {U32.is_lt(U32{_}, 128) == True{} : Bool};
+         h : {U32.is_lt(L.cut(Sd.Word.low(7n, Nu.n25(), w), Sd.Word.high(7n, Nu.n25(), w)), 128) == True{} : Bool}))
 
 def byte.i32.zero(+a: Word(6n), +m: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.sleb(32n, U321.Put(L.cut(S.six(a, False{}), Word.zero(25n)), m)) == L.Got(Word(32n), W.cat(7n, 25n, S.six(a, False{}), Word.zero(25n)), m) : Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>}:
-  %Equal.sym(Word(8n), Sd.Byte.from_u32(L.cut(S.six(a, False{}), Word.zero(25n))), L.last(S.six(a, False{})), L.byte.last(S.six(a, False{}))) :
-    {Dc.Wasm.decode.sleb(32n, Con{_, m}) == L.Got(Word(32n), W.cat(7n, 25n, S.six(a, False{}), Word.zero(25n)), m) : Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>}
-  S.read.last(24n, a, m)
+  {Dc.Wasm.decode.sleb(Nu.n32(), U321.Put(L.cut(S.six(a, False{}), Word.zero(Nu.n25())), m)) == L.Got(Word(Nu.n32()), W.cat(7n, Nu.n25(), S.six(a, False{}), Word.zero(Nu.n25())), m) : Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n32())>>}:
+  %Equal.sym(Word(8n), Sd.Byte.from_u32(L.cut(S.six(a, False{}), Word.zero(Nu.n25()))), L.last(S.six(a, False{})), L.byte.last(S.six(a, False{}))) :
+    {Dc.Wasm.decode.sleb(Nu.n32(), Con{_, m}) == L.Got(Word(Nu.n32()), W.cat(7n, Nu.n25(), S.six(a, False{}), Word.zero(Nu.n25())), m) : Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n32())>>}
+  S.read.last(Nu.n24(), a, m)
 
-def byte.i32.cut(+a: Word(6n), +q: Bool, +b: Word(25n), +m: List<&2, Word(8n)>, +h: {U32.is_lt(L.cut(S.six(a, q), b), 64) == True{} : Bool}) ->
-  {Dc.Wasm.decode.sleb(32n, U321.Put(L.cut(S.six(a, q), b), m)) == L.Got(Word(32n), W.cat(7n, 25n, S.six(a, q), b), m) : Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>}:
+def byte.i32.cut(+a: Word(6n), +q: Bool, +b: Word(Nu.n25()), +m: List<&2, Word(8n)>, +h: {U32.is_lt(L.cut(S.six(a, q), b), 64) == True{} : Bool}) ->
+  {Dc.Wasm.decode.sleb(Nu.n32(), U321.Put(L.cut(S.six(a, q), b), m)) == L.Got(Word(Nu.n32()), W.cat(7n, Nu.n25(), S.six(a, q), b), m) : Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n32())>>}:
   +e = S.lt64(a, q, b, h)
-  %Equal.sym(Bool, q, False{}, Equal.cong(Word(26n), Bool, w => S.head(25n, w), WCon{q, b}, Word.zero(26n), e)) :
-    {Dc.Wasm.decode.sleb(32n, U321.Put(L.cut(S.six(a, _), b), m)) == L.Got(Word(32n), W.cat(7n, 25n, S.six(a, _), b), m) : Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>}
-  %Equal.sym(Word(25n), b, Word.zero(25n), Equal.cong(Word(26n), Word(25n), w => S.tail(25n, w), WCon{q, b}, Word.zero(26n), e)) :
-    {Dc.Wasm.decode.sleb(32n, U321.Put(L.cut(S.six(a, False{}), _), m)) == L.Got(Word(32n), W.cat(7n, 25n, S.six(a, False{}), _), m) : Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>}
+  %Equal.sym(Bool, q, False{}, Equal.cong(Word(Nu.n26()), Bool, w => S.head(Nu.n25(), w), WCon{q, b}, Word.zero(Nu.n26()), e)) :
+    {Dc.Wasm.decode.sleb(Nu.n32(), U321.Put(L.cut(S.six(a, _), b), m)) == L.Got(Word(Nu.n32()), W.cat(7n, Nu.n25(), S.six(a, _), b), m) : Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n32())>>}
+  %Equal.sym(Word(Nu.n25()), b, Word.zero(Nu.n25()), Equal.cong(Word(Nu.n26()), Word(Nu.n25()), w => S.tail(Nu.n25(), w), WCon{q, b}, Word.zero(Nu.n26()), e)) :
+    {Dc.Wasm.decode.sleb(Nu.n32(), U321.Put(L.cut(S.six(a, False{}), _), m)) == L.Got(Word(Nu.n32()), W.cat(7n, Nu.n25(), S.six(a, False{}), _), m) : Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n32())>>}
   byte.i32.zero(a, m)
 
 def byte.i32(x: U32, +m: List<&2, Word(8n)>, +h: {U32.is_lt(x, 64) == True{} : Bool}) ->
-  {Dc.Wasm.decode.sleb(32n, U321.Put(x, m)) == L.Got(Word(32n), H.bits(x), m) : Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>}:
+  {Dc.Wasm.decode.sleb(Nu.n32(), U321.Put(x, m)) == L.Got(Word(Nu.n32()), H.bits(x), m) : Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n32())>>}:
   match x:
     case U32{WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, +b}}}}}}}}:
       byte.i32.cut(WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WNil{}}}}}}}, a6, b, m, h)
@@ -75,19 +76,19 @@ def index(-k: U32 -> Sx.Wasm.Instr, -s: List<&2, Word(8n)>, -i: U32, -m: List<&2
   Equal.cong(Maybe<&2, Dc.Wasm.Decoded<U32>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>, u => Dc.Wasm.decode.bind(U32, Dc.Wasm.Token, u, j => r => Dc.Wasm.decode.as(k(j), r)),
     Dc.Wasm.decode.u32(s), L.Got(U32, i, m), h)
 
-def const64(-s: List<&2, Word(8n)>, -w: Word(64n), -m: List<&2, Word(8n)>, h: {Dc.Wasm.decode.sleb(64n, s) == L.Got(Word(64n), w, m) : Maybe<&2, Dc.Wasm.Decoded<Word(64n)>>}) ->
+def const64(-s: List<&2, Word(8n)>, -w: Word(Nu.n64()), -m: List<&2, Word(8n)>, h: {Dc.Wasm.decode.sleb(Nu.n64(), s) == L.Got(Word(Nu.n64()), w, m) : Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n64())>>}) ->
   R.Tok(Sd.Byte.from_u32(66), s, Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{w}}, m):
-  Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(64n)>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>,
-    u => Dc.Wasm.decode.bind(Word(64n), Dc.Wasm.Token, u, v => r => Dc.Wasm.decode.as(Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{v}}, r)),
-    Dc.Wasm.decode.sleb(64n, s), L.Got(Word(64n), w, m), h)
+  Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n64())>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>,
+    u => Dc.Wasm.decode.bind(Word(Nu.n64()), Dc.Wasm.Token, u, v => r => Dc.Wasm.decode.as(Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{v}}, r)),
+    Dc.Wasm.decode.sleb(Nu.n64(), s), L.Got(Word(Nu.n64()), w, m), h)
 
 def const32(x: U32, +m: List<&2, Word(8n)>, +h: {U32.is_lt(x, 64) == True{} : Bool}) ->
   R.Tok(Sd.Byte.from_u32(65), U321.Put(x, m), Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{x}}, m):
   match x:
     case U32{+w}:
-      Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>,
-        u => Dc.Wasm.decode.bind(Word(32n), Dc.Wasm.Token, u, v => r => Dc.Wasm.decode.as(Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{U32{v}}}, r)),
-        Dc.Wasm.decode.sleb(32n, U321.Put(U32{w}, m)), L.Got(Word(32n), w, m), byte.i32(U32{w}, m, h))
+      Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n32())>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>,
+        u => Dc.Wasm.decode.bind(Word(Nu.n32()), Dc.Wasm.Token, u, v => r => Dc.Wasm.decode.as(Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{U32{v}}}, r)),
+        Dc.Wasm.decode.sleb(Nu.n32(), U321.Put(U32{w}, m)), L.Got(Word(Nu.n32()), w, m), byte.i32(U32{w}, m, h))
 
 def mask(k: C.Mask, -m: List<&2, Word(8n)>) -> R.Tok(Sd.Byte.from_u32(66), C.Mask.bytes(k, m), Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{C.Mask.word(k)}}, m):
   match k:
@@ -105,9 +106,9 @@ def mask(k: C.Mask, -m: List<&2, Word(8n)>) -> R.Tok(Sd.Byte.from_u32(66), C.Mas
 # the offset of an access of 8 bytes
 def memarg(-k: Sx.Wasm.Memarg -> Sx.Wasm.Instr, +o: U32, +m: List<&2, Word(8n)>) ->
   {Dc.Wasm.decode.mem(k, U321.Put(3, L.Uleb(o, m))) == Some{Dc.Wasm.Decoded{Dc.Wasm.Token.instr{k(C.arg8(o))}, m}} : Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>}:
-  Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(64n)>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>,
-    u => Dc.Wasm.decode.bind(Sx.Wasm.Memarg, Dc.Wasm.Token, Dc.Wasm.decode.map(Word(64n), Sx.Wasm.Memarg, v => Sx.Wasm.Memarg{0, 3, v}, u), a => r => Dc.Wasm.decode.as(k(a), r)),
-    Dc.Wasm.decode.u64(L.Uleb(o, m)), L.Got(Word(64n), H.W64(0, o), m), L.u64(o, m))
+  Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(Nu.n64())>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>,
+    u => Dc.Wasm.decode.bind(Sx.Wasm.Memarg, Dc.Wasm.Token, Dc.Wasm.decode.map(Word(Nu.n64()), Sx.Wasm.Memarg, v => Sx.Wasm.Memarg{0, 3, v}, u), a => r => Dc.Wasm.decode.as(k(a), r)),
+    Dc.Wasm.decode.u64(L.Uleb(o, m)), L.Got(Word(Nu.n64()), H.W64(0, o), m), L.u64(o, m))
 
 def skip.trans(-s: List<&2, Word(8n)>, -m: List<&2, Word(8n)>, +r: List<&2, Word(8n)>, p: R.Skips(s, m), q: R.Skips(m, r)) -> R.Skips(s, r):
   (+i, e) = p

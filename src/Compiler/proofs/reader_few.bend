@@ -13,6 +13,7 @@ import ../../Shared/proofs/num.bend as N
 import ../../Shared/proofs/half.bend as Hf
 import ../Runtime/proofs/gc_num.bend as Nm
 import ./reader_spec.bend as Rd
+import ../../Shared/proofs/nums.bend as Nu
 
 # Order
 # -----
@@ -72,7 +73,7 @@ def lit.next(+M: U32, +B: U32, +q: {U32.add(M, 1) == B : U32}, c: {Hf.carry(M, 1
 
 # the count i, at most M, is a U32
 def count.to(+i: Nat, +M: U32, h: Li.Le(i, U32.to_nat(M))) -> {U32.to_nat(U32.from_nat(i)) == i : Nat}:
-  Nm.from.to(i, N.fits.le(32n, i, U32.to_nat(M), h, Na.to.fits(M)))
+  Nm.from.to(i, N.fits.le(Nu.n32(), i, U32.to_nat(M), h, Na.to.fits(M)))
 
 # the count i compared with M
 def count.lt(+i: Nat, +M: U32, +h: Li.Le(i, U32.to_nat(M))) -> {U32.is_lt(U32.from_nat(i), M) == Nat.is_lt(i, U32.to_nat(M)) : Bool}:

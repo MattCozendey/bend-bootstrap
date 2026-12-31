@@ -9,6 +9,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/proofs/view.bend as Fv
 import ../../Face/impl.bend as Fc
 import ../impl.bend as Fa
+import ../../../Shared/proofs/nums.bend as Nu
 
 def if.any(-P: Fa.Flat -> Data, ok: Bool, -r: Unit -> Fa.Flat, -s: Unit -> Fa.Flat, x: P(r(Unit{})), y: P(s(Unit{}))) -> P(Fa.Flat.if(ok, r, s)):
   match ok:
@@ -50,12 +51,12 @@ def more.any(-P: Fa.Flat -> Data, s: Fa.Sym, -h: Unit -> Fa.Flat, -m: Unit -> Fa
     case Fa.Sym.atom{Fl.Atom.imm{v}}: more.imm(P, v, h, m, both, z, w)
 
 def with.any(-P: Fl.Code -> Data, c: Fl.Code, -f: Fl.Code -> Fl.Code, x: P(Fl.Code.stuck{}), y: P(f(c))) -> P(Fa.Code.with(c, f)):
-  Fv.code.at.f(23n, Fl.Code, c, u => Fa.Code.with(u, f), f, u => r => {c == u : Fl.Code} -> P(r),
+  Fv.code.at.f(Nu.n23(), Fl.Code, c, u => Fa.Code.with(u, f), f, u => r => {c == u : Fl.Code} -> P(r),
     +u => eq => (%eq : P(f(_)); y), {==}, _ => x)({==})
 
 def or.any(-P: Fl.Code -> Data, c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, x: P(Fl.Code.stuck{}), y: P(f(c, d))) -> P(Fa.Code.or(c, d, f)):
-  Fv.code.at.f(23n, Fl.Code, c, u => Fa.Code.or(u, d, f), u => f(u, d), u => r => {c == u : Fl.Code} -> P(Fl.Code.stuck{}) -> P(f(c, d)) -> P(r),
+  Fv.code.at.f(Nu.n23(), Fl.Code, c, u => Fa.Code.or(u, d, f), u => f(u, d), u => r => {c == u : Fl.Code} -> P(Fl.Code.stuck{}) -> P(f(c, d)) -> P(r),
     +u => eq => _ => y0 => (%eq : P(f(_, d)); y0), {==},
-    ec => x0 => y0 => Fv.code.at.f(23n, Fl.Code, d, v => Fa.Code.or(Fl.Code.stuck{}, v, f), v => f(Fl.Code.stuck{}, v), v => r => {d == v : Fl.Code} -> P(Fl.Code.stuck{}) -> P(f(c, d)) -> P(r),
+    ec => x0 => y0 => Fv.code.at.f(Nu.n23(), Fl.Code, d, v => Fa.Code.or(Fl.Code.stuck{}, v, f), v => f(Fl.Code.stuck{}, v), v => r => {d == v : Fl.Code} -> P(Fl.Code.stuck{}) -> P(f(c, d)) -> P(r),
       +v => ed => _ => y1 => (%ec : P(f(_, v)); (%ed : P(f(c, _)); y1)),
       {==}, _ => x1 => _ => x1)({==}, x0, y0))({==}, x, y)

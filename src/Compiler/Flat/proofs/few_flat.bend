@@ -22,6 +22,7 @@ import ./few_emit.bend as E
 import ./few_select.bend as S
 import ../../Flow/proofs/view.bend as Fv
 import ../../Code/proofs/view.bend as Cv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The labels of naive codes
 # -------------------------
@@ -303,7 +304,7 @@ def pack.u32(n: Nat, +w: Word(n), +k: N.Key(), -vs: Fl.Val, -xs: N.Keys(), h: N.
 def pack.of(s: Nt.Special, +k: N.Key(), vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k)) -> S.Val.only(Fl.Val.pack.of(s, k, vs), xs):
   Fv.pack.elim(s, k, vs, _ => _ => r => N.In(xs, k) -> S.Val.only(r, xs),
     _ => Unit{}, +n => h0 => pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, xs, h0),
-    _ => Unit{}, +j => +n => +w => h0 => pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, xs, h0),
+    _ => Unit{}, +j => +n => +w => h0 => pack.con(Nat.is_lt(n, Nu.n32()), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, xs, h0),
     +n => +w => h0 => pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, xs, h0),
     _ => _ => h0 => h0)(h)
 

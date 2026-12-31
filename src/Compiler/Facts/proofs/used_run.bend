@@ -14,6 +14,7 @@ import ../../../Program/impl.bend as Pg
 import ../../Names/proof.bend as Np
 import ../../Build/proofs/kit.bend as K
 import ./used_names.bend as N
+import ../../../Shared/proofs/nums.bend as Nu
 
 def P2(A: Type) -> Type:
   Sigma<A, _ => A>
@@ -593,7 +594,7 @@ def Tup.in(-q: Bk.Quan, +x: Bk.Term, -y: Bk.Term, live: Bool, sa: Maybe<Bk.Term>
       {==}
 
 def cast(e: Bk.Term, -f: Bk.Term, -N: List<&2, List<&2, Word(8n)>>, h: {N.known(f, N) == True{} : Bool}) -> {one(El.Eval.step.cast(e, f), N) == True{} : Bool}:
-  Vt.term.at.f(17n, Maybe<Bk.Term>, e, u => El.Eval.step.cast(u, f), _ => None{}, _ => r => {one(r, N) == True{} : Bool}, _ => {==}, {==}, h)
+  Vt.term.at.f(Nu.n17(), Maybe<Bk.Term>, e, u => El.Eval.step.cast(u, f), _ => None{}, _ => r => {one(r, N) == True{} : Bool}, _ => {==}, {==}, h)
 
 def Rwt.in(e: Bk.Term, -P: Bk.Term, +f: Bk.Term, se: Maybe<Bk.Term>, ve: Bool, +N: List<&2, List<&2, Word(8n)>>, h: {Bool.and(N.known(P, N), N.known(f, N)) == True{} : Bool}, g: {N.known(f, N) == True{} : Bool}, i: {one(se, N) == True{} : Bool}) -> {one(El.Eval.step.rwt(e, P, f, se, ve), N) == True{} : Bool}:
   match se ve:

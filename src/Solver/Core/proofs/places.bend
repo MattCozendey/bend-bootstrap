@@ -8,6 +8,7 @@ import ./array.bend as Ar
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Places of an array
 # ==================
@@ -50,18 +51,18 @@ def half_double(n: Nat) -> {Q.half(Nat.double(n)) == n : Nat}:
     case 1n++p:
       Equal.cong(Nat, Nat, m => 1n+m, Q.half(Nat.double(p)), p, half_double(p))
 
-def fits_pred(+p: Nat, h: Bo.True(N.fits(32n, Nat.double(Pow(p))))) -> Bo.True(N.fits(32n, Pow(p))):
-  N.fits.le(32n, Pow(p), Nat.double(Pow(p)), le_double(Pow(p)), h)
+def fits_pred(+p: Nat, h: Bo.True(N.fits(Nu.n32(), Nat.double(Pow(p))))) -> Bo.True(N.fits(Nu.n32(), Pow(p))):
+  N.fits.le(Nu.n32(), Pow(p), Nat.double(Pow(p)), le_double(Pow(p)), h)
 
-def fits_below(+i: Nat, +n: Nat, h: Bo.True(Nat.is_lt(i, n)), hn: Bo.True(N.fits(32n, n))) -> Bo.True(N.fits(32n, i)):
-  N.fits.le(32n, i, n, K.lt.weak(i, n, h), hn)
+def fits_below(+i: Nat, +n: Nat, h: Bo.True(Nat.is_lt(i, n)), hn: Bo.True(N.fits(Nu.n32(), n))) -> Bo.True(N.fits(Nu.n32(), i)):
+  N.fits.le(Nu.n32(), i, n, K.lt.weak(i, n, h), hn)
 
 # the half of 2^(1+p)
-def shr_pow(+p: Nat, h: Bo.True(N.fits(32n, Nat.double(Pow(p))))) -> {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(Pow(p)) : U32}:
+def shr_pow(+p: Nat, h: Bo.True(N.fits(Nu.n32(), Nat.double(Pow(p))))) -> {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(Pow(p)) : U32}:
   %half_double(Pow(p)) : {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(_) : U32}
   U321.shr.half(Nat.double(Pow(p)), h)
 
-def lt_u(+a: Nat, +b: Nat, ha: Bo.True(N.fits(32n, a)), hb: Bo.True(N.fits(32n, b))) -> {U32.is_lt(U.U(a), U.U(b)) == Nat.is_lt(a, b) : Bool}:
+def lt_u(+a: Nat, +b: Nat, ha: Bo.True(N.fits(Nu.n32(), a)), hb: Bo.True(N.fits(Nu.n32(), b))) -> {U32.is_lt(U.U(a), U.U(b)) == Nat.is_lt(a, b) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(U.U(a), U.U(b)), Nat.cmp(a, b), U.cmp(a, b, ha, hb))
 
 # i - P < P when i < 2 P
@@ -103,7 +104,7 @@ def sub_ne(i: Nat, j: Nat, P: Nat, gi: Bo.False(Nat.is_lt(i, P)), gj: Bo.False(N
 def First(+n: U32, i: U32) -> Bool:
   U32.is_lt(i, U32.shr(n))
 
-def first_is(+p: Nat, +i: Nat, +h: Bo.True(N.fits(32n, Pow(1n+p))), hi: Bo.True(Nat.is_lt(i, Pow(1n+p)))) -> {First(U.U(Pow(1n+p)), U.U(i)) == Nat.is_lt(i, Pow(p)) : Bool}:
+def first_is(+p: Nat, +i: Nat, +h: Bo.True(N.fits(Nu.n32(), Pow(1n+p))), hi: Bo.True(Nat.is_lt(i, Pow(1n+p)))) -> {First(U.U(Pow(1n+p)), U.U(i)) == Nat.is_lt(i, Pow(p)) : Bool}:
   %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : {U32.is_lt(U.U(i), _) == Nat.is_lt(i, Pow(p)) : Bool}
   lt_u(i, Pow(p), fits_below(i, Pow(1n+p), hi, h), fits_pred(p, h))
 
@@ -118,7 +119,7 @@ def sub_u(+i: Nat, +p: Nat, h: Bo.False(Nat.is_lt(i, Pow(p)))) -> {U32.sub(U.U(i
 def Half(-T: Data, +p: Nat, xs: Lf.Leaf<T>) -> Type:
   @+i: Nat -> @+j: Nat -> @+hi: Bo.True(Nat.is_lt(i, Pow(p))) -> @+hj: Bo.True(Nat.is_lt(j, Pow(p))) -> @ne: Bo.False(Nat.is_eq(i, j)) -> Parted(T, xs, U.U(Pow(p)), U.U(i), U.U(j))
 
-def apart_node(-T: Data, +p: Nat, -xs: Lf.Leaf<T>, -ys: Lf.Leaf<T>, +i: Nat, +j: Nat, y: Bool, z: Bool, +h: Bo.True(N.fits(32n, Pow(1n+p))), +hi: Bo.True(Nat.is_lt(i, Pow(1n+p))), +hj: Bo.True(Nat.is_lt(j, Pow(1n+p))), ne: Bo.False(Nat.is_eq(i, j)), +ey: {Nat.is_lt(i, Pow(p)) == y : Bool}, +ez: {Nat.is_lt(j, Pow(p)) == z : Bool}, l: Half(T, p, xs), r: Half(T, p, ys)) -> Bo.True(Ar.Apart(T, Lf.Leaf.two{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), y, z)):
+def apart_node(-T: Data, +p: Nat, -xs: Lf.Leaf<T>, -ys: Lf.Leaf<T>, +i: Nat, +j: Nat, y: Bool, z: Bool, +h: Bo.True(N.fits(Nu.n32(), Pow(1n+p))), +hi: Bo.True(Nat.is_lt(i, Pow(1n+p))), +hj: Bo.True(Nat.is_lt(j, Pow(1n+p))), ne: Bo.False(Nat.is_eq(i, j)), +ey: {Nat.is_lt(i, Pow(p)) == y : Bool}, +ez: {Nat.is_lt(j, Pow(p)) == z : Bool}, l: Half(T, p, xs), r: Half(T, p, ys)) -> Bo.True(Ar.Apart(T, Lf.Leaf.two{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), y, z)):
   match y z:
     case True{} True{}:
       %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : Bo.True(Ar.Apart(T, xs, _, U.U(i), U.U(j), U32.is_lt(U.U(i), U32.shr(_)), U32.is_lt(U.U(j), U32.shr(_))))
@@ -134,7 +135,7 @@ def apart_node(-T: Data, +p: Nat, -xs: Lf.Leaf<T>, -ys: Lf.Leaf<T>, +i: Nat, +j:
       {==}
 
 # places that differ part
-def apart(-T: Data, d: Nat, a: Lf.Leaf<T>, f: Full(T, d, a), +h: Bo.True(N.fits(32n, Pow(d)))) -> Half(T, d, a):
+def apart(-T: Data, d: Nat, a: Lf.Leaf<T>, f: Full(T, d, a), +h: Bo.True(N.fits(Nu.n32(), Pow(d)))) -> Half(T, d, a):
   match d a:
     case 0n Lf.Leaf.one{x}:
       +i => +j => +hi => +hj => ne =>
@@ -229,9 +230,9 @@ def put_full(-T: Data, d: Nat, a: Lf.Leaf<T>, +n: U32, +i: U32, -v: T, z: Bool, 
 
 # the size of an array of 2^d elements
 def shl_u(+n: Nat) -> {U32.shl(U.U(n)) == U.U(Nat.double(n)) : U32}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.shl(_) == U.U(Nat.double(n)) : U32}
-  %Equal.sym(U32, U.U(Nat.double(n)), U32{N.from(32n, Nat.double(n))}, N.u32.from(Nat.double(n))) : {U32.shl(U32{N.from(32n, n)}) == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.shl(32n, N.from(32n, n)), N.from(32n, Nat.double(n)), Q.shl.one(32n, n))
+  %Equal.sym(U32, U.U(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {U32.shl(_) == U.U(Nat.double(n)) : U32}
+  %Equal.sym(U32, U.U(Nat.double(n)), U32{N.from(Nu.n32(), Nat.double(n))}, N.u32.from(Nat.double(n))) : {U32.shl(U32{N.from(Nu.n32(), n)}) == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.shl(Nu.n32(), N.from(Nu.n32(), n)), N.from(Nu.n32(), Nat.double(n)), Q.shl.one(Nu.n32(), n))
 
 def full_size(-T: Data, d: Nat, a: Lf.Leaf<T>, f: Full(T, d, a)) -> {Size(T, a) == U.U(Pow(d)) : U32}:
   match d a:
@@ -291,9 +292,9 @@ def and_ones(d: Nat, +w: Nat, +i: Nat, +h: Bo.True(Nat.is_lt(i, Pow(d)))) -> {Wo
 def wrap_u(+d: Nat, +i: Nat, h: Bo.True(Nat.is_lt(i, Pow(d)))) -> {Wrap(U.U(Pow(d)), U.U(i)) == U.U(i) : U32}:
   %Equal.sym(Nat, Pow(d), 1n+Ones(d), pow_ones(d)) : {Wrap(U.U(_), U.U(i)) == U.U(i) : U32}
   %Equal.sym(U32, U32.sub(U.U(1n+Ones(d)), 1), U.U(Ones(d)), U321.succ.pred(Ones(d))) : {U32.and(U.U(i), _) == U.U(i) : U32}
-  %Equal.sym(U32, U.U(Ones(d)), U32{N.from(32n, Ones(d))}, N.u32.from(Ones(d))) : {U32.and(U.U(i), _) == U.U(i) : U32}
-  %Equal.sym(U32, U.U(i), U32{N.from(32n, i)}, N.u32.from(i)) : {U32.and(_, U32{N.from(32n, Ones(d))}) == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, N.from(32n, i), N.from(32n, Ones(d))), N.from(32n, i), and_ones(d, 32n, i, h))
+  %Equal.sym(U32, U.U(Ones(d)), U32{N.from(Nu.n32(), Ones(d))}, N.u32.from(Ones(d))) : {U32.and(U.U(i), _) == U.U(i) : U32}
+  %Equal.sym(U32, U.U(i), U32{N.from(Nu.n32(), i)}, N.u32.from(i)) : {U32.and(_, U32{N.from(Nu.n32(), Ones(d))}) == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.and(Nu.n32(), N.from(Nu.n32(), i), N.from(Nu.n32(), Ones(d))), N.from(Nu.n32(), i), and_ones(d, Nu.n32(), i, h))
 
 # A row that is written leaves the ones before it
 # -----------------------------------------------
@@ -304,7 +305,7 @@ def with_same(-T: Data, +a: Lf.Leaf<T>, +i: U32, -v: T) -> {At(T, With(T, a, i, 
   %Equal.sym(U32, Size(T, With(T, a, i, v)), n, put_size(T, a, n, w, v, First(n, w))) : {Ar.Look(T, With(T, a, i, v), _, Wrap(_, i), First(_, Wrap(_, i))) == v : T}
   Ar.look_put_same(T, a, n, w, v, First(n, w))
 
-def with_other(-T: Data, +d: Nat, +a: Lf.Leaf<T>, +i: Nat, +j: Nat, -v: T, +f: Full(T, d, a), +h: Bo.True(N.fits(32n, Pow(d))), +hi: Bo.True(Nat.is_lt(i, Pow(d))), +hj: Bo.True(Nat.is_lt(j, Pow(d))), ne: Bo.False(Nat.is_eq(i, j))) -> {At(T, With(T, a, U.U(i), v), U.U(j)) == At(T, a, U.U(j)) : T}:
+def with_other(-T: Data, +d: Nat, +a: Lf.Leaf<T>, +i: Nat, +j: Nat, -v: T, +f: Full(T, d, a), +h: Bo.True(N.fits(Nu.n32(), Pow(d))), +hi: Bo.True(Nat.is_lt(i, Pow(d))), +hj: Bo.True(Nat.is_lt(j, Pow(d))), ne: Bo.False(Nat.is_eq(i, j))) -> {At(T, With(T, a, U.U(i), v), U.U(j)) == At(T, a, U.U(j)) : T}:
   +n = Size(T, a)
   +e = full_size(T, d, a, f)
   +w = Wrap(n, U.U(i))

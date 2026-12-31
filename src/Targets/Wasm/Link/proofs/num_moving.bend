@@ -19,6 +19,7 @@ import ./num_hash.bend as Hs
 import ./num_moves.bend as M
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Is.some(m: E.One()) -> Bool:
   Maybe.is_some(&2, Lk.Func, m)
@@ -182,7 +183,7 @@ def pair.next(l: Lk.Pages, h: Lk.Pages) -> {Lk.Sum.next(Lk.Pages.sum(Lk.Pages.pa
 # ------------------------------
 
 def Few(+e: Nat) -> Data:
-  {Nat.is_le(1n+e, 32n) == True{} : Bool}
+  {Nat.is_le(1n+e, Nu.n32()) == True{} : Bool}
 
 # the page q of a tree is on its second side: its place there
 def pos.hi(+e: Nat, +a: Nat, +q: Nat, +hd: Few(e), b: {Nat.is_lt(q, Lk.Pages.half(e)) == False{} : Bool}) -> {Nat.add(Nat.add(a, R.Two(e)), Nat.sub(q, Lk.Pages.half(e))) == Nat.add(a, q) : Nat}:
@@ -221,7 +222,7 @@ def has.other(b: Bool, -l: Lk.Pages, -h: Lk.Pages, -z: Lk.Func, +e: {b == False{
       g
 
 # the sum of a tree says that the function z of the page q goes
-def tree.next(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +q: Nat, +z: Lk.Func, +c: U32, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, good: R.Good(d, n, a, y, deep, t),
+def tree.next(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +q: Nat, +z: Lk.Func, +c: U32, +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, good: R.Good(d, n, a, y, deep, t),
   +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, +h: Has(R.Fs(d, t, q), z), +e: Next(deep, z, Nat.add(a, q), c)) -> Under(t, c):
   match d:
     case 0n:
@@ -234,9 +235,9 @@ def tree.next(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat,
       (gl, gh) = gs
       %Equal.sym(Lk.Pages, t, Lk.Pages.pair(Lk.Pages.lo(t), Lk.Pages.hi(t)), p) : Under(_, c)
       under.pair(Nat.is_lt(q, Lk.Pages.half(f)), Lk.Pages.lo(t), Lk.Pages.hi(t), c,
-        +b => tree.next(f, Lk.Pages.lo(t), n, a, y, deep, q, z, c, R.le.pred(f, 32n, hd), gl, (%R.half.two(f, hd) : {Nat.is_lt(q, _) == True{} : Bool}; b),
+        +b => tree.next(f, Lk.Pages.lo(t), n, a, y, deep, q, z, c, R.le.pred(f, Nu.n32(), hd), gl, (%R.half.two(f, hd) : {Nat.is_lt(q, _) == True{} : Bool}; b),
           has.side(Nat.is_lt(q, Lk.Pages.half(f)), R.Leaf(f, Lk.Pages.lo(t), q), R.Leaf(f, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f))), z, b, h), e),
-        +b => tree.next(f, Lk.Pages.hi(t), Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), y, deep, Nat.sub(q, Lk.Pages.half(f)), z, c, R.le.pred(f, 32n, hd), gh, R.rest.lt(f, q, hd, b, hq),
+        +b => tree.next(f, Lk.Pages.hi(t), Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), y, deep, Nat.sub(q, Lk.Pages.half(f)), z, c, R.le.pred(f, Nu.n32(), hd), gh, R.rest.lt(f, q, hd, b, hq),
           has.other(Nat.is_lt(q, Lk.Pages.half(f)), R.Leaf(f, Lk.Pages.lo(t), q), R.Leaf(f, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f))), z, b, h),
           (%Equal.sym(Nat, Nat.add(Nat.add(a, R.Two(f)), Nat.sub(q, Lk.Pages.half(f))), Nat.add(a, q), pos.hi(f, a, q, hd, b)) : Next(deep, z, _, c); e)))
 
@@ -332,7 +333,7 @@ def leaving.step(b: Bool, +f: Nat, +t: Lk.Pages, +a: Nat, +deep: Nat, +z: Lk.Fun
   leaving.side(b, f, Lk.Pages.lo(t), U32.from_nat(a), c, deep, z, Lk.Pages.leaving(f, Lk.Pages.hi(t), U32.from_nat(Nat.add(a, R.Two(f))), c, deep, r), h => x(h, Lk.Pages.leaving(f, Lk.Pages.hi(t), U32.from_nat(Nat.add(a, R.Two(f))), c, deep, r)), y)
 
 # FACT: when there are c pages, which are more, the functions that go are among these
-def leaving.has(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +q: Nat, +z: Lk.Func, +c: U32, +r: F.Fns(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +good: R.Good(d, n, a, y, deep, t),
+def leaving.has(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +q: Nat, +z: Lk.Func, +c: U32, +r: F.Fns(), +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, +good: R.Good(d, n, a, y, deep, t),
   +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, +h: Has(R.Fs(d, t, q), z), +e: Next(deep, z, Nat.add(a, q), c)) -> Has(Lk.Pages.leaving(d, t, U32.from_nat(a), c, deep, r), z):
   match d:
     case 0n:
@@ -342,9 +343,9 @@ def leaving.has(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Na
         (%K.add.zero(a) : {U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(z), U32.inc(U32.from_nat(_))), c) == True{} : Bool}; (%K.lt.one(q, hq) : Next(deep, z, Nat.add(a, _), c); e)))
     case 1n++f:
       leaving.step(Nat.is_lt(q, Lk.Pages.half(f)), f, t, a, deep, z, c, r, node.is(f, n, a, y, deep, t, good), tree.next(1n+f, t, n, a, y, deep, q, z, c, hd, good, hq, h, e),
-        +b => +s => leaving.has(f, Lk.Pages.lo(t), n, a, y, deep, q, z, c, s, R.le.pred(f, 32n, hd), node.lo(f, n, a, y, deep, t, good), (%R.half.two(f, hd) : {Nat.is_lt(q, _) == True{} : Bool}; b),
+        +b => +s => leaving.has(f, Lk.Pages.lo(t), n, a, y, deep, q, z, c, s, R.le.pred(f, Nu.n32(), hd), node.lo(f, n, a, y, deep, t, good), (%R.half.two(f, hd) : {Nat.is_lt(q, _) == True{} : Bool}; b),
           has.side(Nat.is_lt(q, Lk.Pages.half(f)), R.Leaf(f, Lk.Pages.lo(t), q), R.Leaf(f, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f))), z, b, h), e),
-        +b => leaving.has(f, Lk.Pages.hi(t), Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), y, deep, Nat.sub(q, Lk.Pages.half(f)), z, c, r, R.le.pred(f, 32n, hd), node.hi(f, n, a, y, deep, t, good), R.rest.lt(f, q, hd, b, hq),
+        +b => leaving.has(f, Lk.Pages.hi(t), Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), y, deep, Nat.sub(q, Lk.Pages.half(f)), z, c, r, R.le.pred(f, Nu.n32(), hd), node.hi(f, n, a, y, deep, t, good), R.rest.lt(f, q, hd, b, hq),
           has.other(Nat.is_lt(q, Lk.Pages.half(f)), R.Leaf(f, Lk.Pages.lo(t), q), R.Leaf(f, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f))), z, b, h),
           (%Equal.sym(Nat, Nat.add(Nat.add(a, R.Two(f)), Nat.sub(q, Lk.Pages.half(f))), Nat.add(a, q), pos.hi(f, a, q, hd, b)) : Next(deep, z, _, c); e)))
 
@@ -442,7 +443,7 @@ def below.two(+f: Nat, +c: Nat, +q: Nat, +hd: Few(f), +e: {Nat.is_le(c, q) == Tr
   K.le.lt(c, R.Two(1n+f), K.le.trans(1n+c, 1n+q, R.Two(1n+f), e, K.lt.le(q, R.Two(1n+f), hq)))
 
 # FACT: when there are c pages, which are fewer, the functions of the other ones are these
-def beyond.has(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +q: Nat, +z: Lk.Func, +c: Nat, +r: F.Fns(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +good: R.Good(d, n, a, y, deep, t),
+def beyond.has(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +q: Nat, +z: Lk.Func, +c: Nat, +r: F.Fns(), +hd: {Nat.is_le(d, Nu.n32()) == True{} : Bool}, +good: R.Good(d, n, a, y, deep, t),
   +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, +h: Has(R.Fs(d, t, q), z), +e: {Nat.is_le(c, q) == True{} : Bool}) -> Has(Lk.Pages.beyond(d, t, c, r), z):
   match d:
     case 0n:
@@ -454,9 +455,9 @@ def beyond.has(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat
       %Equal.sym(Lk.Pages, t, Lk.Pages.pair(Lk.Pages.lo(t), Lk.Pages.hi(t)), node.is(f, n, a, y, deep, t, good)) : Has(Lk.Pages.beyond(1n+f, _, c, r), z)
       beyond.pair(f, Lk.Pages.lo(t), Lk.Pages.hi(t), c, r, z, below.two(f, c, q, hd, e, hq),
         beyond.side(Nat.is_lt(q, Lk.Pages.half(f)), f, Lk.Pages.lo(t), Lk.Pages.hi(t), c, r, z,
-          +b => +s => beyond.has(f, Lk.Pages.lo(t), n, a, y, deep, q, z, c, s, R.le.pred(f, 32n, hd), node.lo(f, n, a, y, deep, t, good), (%R.half.two(f, hd) : {Nat.is_lt(q, _) == True{} : Bool}; b),
+          +b => +s => beyond.has(f, Lk.Pages.lo(t), n, a, y, deep, q, z, c, s, R.le.pred(f, Nu.n32(), hd), node.lo(f, n, a, y, deep, t, good), (%R.half.two(f, hd) : {Nat.is_lt(q, _) == True{} : Bool}; b),
             has.side(Nat.is_lt(q, Lk.Pages.half(f)), R.Leaf(f, Lk.Pages.lo(t), q), R.Leaf(f, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f))), z, b, h), e),
-          +b => beyond.has(f, Lk.Pages.hi(t), Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), y, deep, Nat.sub(q, Lk.Pages.half(f)), z, Nat.sub(c, Lk.Pages.half(f)), r, R.le.pred(f, 32n, hd), node.hi(f, n, a, y, deep, t, good), R.rest.lt(f, q, hd, b, hq),
+          +b => beyond.has(f, Lk.Pages.hi(t), Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), y, deep, Nat.sub(q, Lk.Pages.half(f)), z, Nat.sub(c, Lk.Pages.half(f)), r, R.le.pred(f, Nu.n32(), hd), node.hi(f, n, a, y, deep, t, good), R.rest.lt(f, q, hd, b, hq),
             has.other(Nat.is_lt(q, Lk.Pages.half(f)), R.Leaf(f, Lk.Pages.lo(t), q), R.Leaf(f, Lk.Pages.hi(t), Nat.sub(q, Lk.Pages.half(f))), z, b, h), sub.mono(Lk.Pages.half(f), c, q, e))))
 
 # The functions that have another page

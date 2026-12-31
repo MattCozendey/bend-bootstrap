@@ -55,6 +55,7 @@ import ./locals.bend as Lc
 import ./bodies.bend as Bo
 import ./called.bend as Cl
 import ./ins_exps.bend as Ie
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The next local
 # --------------
@@ -85,7 +86,7 @@ def depth.limit(g: Nt.Fn, +ds: List<&2, Nat>) -> {Nat.is_le(Nt.Fn.depth(g, ds), 
 # The start of a function
 # -----------------------
 
-def here.fits(-fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -fs: List<&2, Nt.Fun>, -ds: List<&2, Nat>, -f: Nt.Fn, -k0: Nat, -c: Nt.Ins, h: Wl.Here(Nt.Fun{f, k0, c}, fx, o, n, fs, ds)) -> {N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+k0)) == True{} : Bool}:
+def here.fits(-fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -fs: List<&2, Nt.Fun>, -ds: List<&2, Nat>, -f: Nt.Fn, -k0: Nat, -c: Nt.Ins, h: Wl.Here(Nt.Fun{f, k0, c}, fx, o, n, fs, ds)) -> {N.fits(Nms.n32(), Nat.add(Cd.Ins.binds(c), 2n+k0)) == True{} : Bool}:
   (_, (_, (_, (_, (a, _))))) = h
   a
 
@@ -107,7 +108,7 @@ def entered(s: Nt.State, +f: Nt.Fn, +k0: Nat, +c: Nt.Ins, +us: Sa.Wds(), +xs: Pc
       St.start(f, xs, c, us, p, Wl.Most(p, fs, n), fx, o, n, callers, cs, gl, mem, m0, gs, pages, max, oks, fs,
         (%Equal.sym(Nat, Sa.Len(us), k0, el) : {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, _, c}} : Maybe<&2, Nt.Fun>}; ef : {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, Sa.Len(us), c}} : Maybe<&2, Nt.Fun>}),
         row, gb,
-        (%Equal.sym(Nat, Sa.Len(us), k0, el) : {N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+_)) == True{} : Bool}; here.fits(fx, o, n, fs, ds, f, k0, c, here) : {N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+Sa.Len(us))) == True{} : Bool}),
+        (%Equal.sym(Nat, Sa.Len(us), k0, el) : {N.fits(Nms.n32(), Nat.add(Cd.Ins.binds(c), 2n+_)) == True{} : Bool}; here.fits(fx, o, n, fs, ds, f, k0, c, here) : {N.fits(Nms.n32(), Nat.add(Cd.Ins.binds(c), 2n+Sa.Len(us))) == True{} : Bool}),
         sim(m0, gs, pages, max, oks))
 
 # the same at the start of a round
@@ -117,7 +118,7 @@ def again(+f: Nt.Fn, +k0: Nat, +c: Nt.Ins, +us: Sa.Wds(), +ls: Pc.Values(), +h: 
   +sl = Equal.sym(Nat, Sa.Len(us), k0, el)
   St.whole(Em.Self.loop{f, Sa.Len(us), 0n}, [St.Lab(f, Sa.Len(us), c, n)], ((0n, (Some{C.As.code(Lo.Low.code(St.Own(c, Sa.Len(us), Em.Self.loop{f, Sa.Len(us), 0n}), n), Nil{})}, (0n, {==}))), Unit{}), ls, h, l, c, us, p, Wl.Most(p, fs, n), fx, o, n, callers, cs, gl, mem, m0, gs, pages, max, oks, fs,
     (c, ((%sl : {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, _, c}} : Maybe<&2, Nt.Fun>}; ef : {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, Sa.Len(us), c}} : Maybe<&2, Nt.Fun>}), ((%sl : {Bo.IsLoop(f, _, c) == True{} : Bool}; eb : {Bo.IsLoop(f, Sa.Len(us), c) == True{} : Bool}), ({==}, ({==}, {==}))))),
-    a, (%sl : {N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+_)) == True{} : Bool}; here.fits(fx, o, n, fs, ds, f, k0, c, here) : {N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+Sa.Len(us))) == True{} : Bool}), (%sl : {Nat.is_lt(1n+U32.to_nat(U32.from_nat(Lc.Last(c, _, 0n))), Sa.LenV(ls)) == True{} : Bool}; r : {Nat.is_lt(1n+U32.to_nat(U32.from_nat(Lc.Last(c, Sa.Len(us), 0n))), Sa.LenV(ls)) == True{} : Bool}), gb, sim)
+    a, (%sl : {N.fits(Nms.n32(), Nat.add(Cd.Ins.binds(c), 2n+_)) == True{} : Bool}; here.fits(fx, o, n, fs, ds, f, k0, c, here) : {N.fits(Nms.n32(), Nat.add(Cd.Ins.binds(c), 2n+Sa.Len(us))) == True{} : Bool}), (%sl : {Nat.is_lt(1n+U32.to_nat(U32.from_nat(Lc.Last(c, _, 0n))), Sa.LenV(ls)) == True{} : Bool}; r : {Nat.is_lt(1n+U32.to_nat(U32.from_nat(Lc.Last(c, Sa.Len(us), 0n))), Sa.LenV(ls)) == True{} : Bool}), gb, sim)
 
 # Helpers
 # -------

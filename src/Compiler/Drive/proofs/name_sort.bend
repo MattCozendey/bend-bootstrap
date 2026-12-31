@@ -19,6 +19,7 @@ import ./val_num.bend as N
 import ./val_pack.bend as P
 import ../../Flow/proofs/view.bend as Fv
 import ./view_dr.bend as Dv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Lists of one symbol and of two
 # ------------------------------
@@ -241,7 +242,7 @@ def sort.u32(so: Dr.Sort, -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Val, h: Says(s
       (+z, h1) = h
       (e, k) = h1
       %Equal.sym(Cd.Val, y, D.K.num(z), e) : R.Sorted(Dr.Sort.num{Nt.Num.u32{}}, None{}, x, m, env, D.K.ctor(Nt.Name.u32(), D.K.one(_)))
-      N.word.use(32n, z, k, z2 => R.Sorted(Dr.Sort.num{Nt.Num.u32{}}, None{}, x, m, env, D.K.ctor(Nt.Name.u32(), D.K.one(D.K.num(z2)))), w => (Nt.Number.u32{U32{w}}, ({==}, ({==}, (Unit{}, Unit{})))))
+      N.word.use(Nu.n32(), z, k, z2 => R.Sorted(Dr.Sort.num{Nt.Num.u32{}}, None{}, x, m, env, D.K.ctor(Nt.Name.u32(), D.K.one(D.K.num(z2)))), w => (Nt.Number.u32{U32{w}}, ({==}, ({==}, (Unit{}, Unit{})))))
     case Dr.Sort.num{Nt.Num.word{0n}}:
       Unit{}
     case Dr.Sort.num{Nt.Num.word{1n}}:
@@ -328,7 +329,7 @@ def sort.word(bit: Bool, so: Dr.Sort, -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Va
       (+z0, h1) = h
       (e, k) = h1
       %Equal.sym(Cd.Val, z, D.K.num(z0), e) : R.Sorted(Dr.Ctor.sort.word(True{}, Dr.Sort.num{Nt.Num.word{n}}), None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y, D.K.one(_)}))
-      word.if(Nat.is_lt(n, 32n), n, z0, k, x, m, env, y, b({==}))
+      word.if(Nat.is_lt(n, Nu.n32()), n, z0, k, x, m, env, y, b({==}))
     case True{} Dr.Sort.any{}:
       Unit{}
     case True{} Dr.Sort.free{}:

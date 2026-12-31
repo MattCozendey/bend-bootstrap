@@ -28,6 +28,7 @@ import ./live.bend as Li
 import ./ends.bend as En
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Registers
 # ---------
@@ -58,7 +59,7 @@ def set.reg.of(+j: Nat, +w: Nt.Wd, +r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: 
   +gl2 = {List.set(&2, Sx.Wasm.Value, gl, 1n+j, Ps.Value(hi, lo)) : Pc.Values()}
   En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem, oks)), En.Depth(bs), Mo.Cost(xs, n, z), Mo.Cost(zs, n, z), o, n, callers, cs, to, 
     En.go(r, k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, zs, Con{Fg.El.w{hi, lo}, Nil{}}, base, ls, t, h2, l2, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h2, l2, Ms.St(o, gl2, pages, mem, oks)), En.Depth(bs), Mo.Cost(zs, n, z), Mo.Cost(ys, n, z), o, n, callers, cs, 
-      Mo.reg_set(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h2, l2, o, gl, pages, mem, oks, 1n+j, hi, lo, ys, Nil{}, N.fits.le(32n, 1n+j, 8n, K.lt.weak(1n+j, 8n, lj), {==})), 
+      Mo.reg_set(fx, S.Env{bs, 1n, callers, cs}, n, z, base, ls, t, h2, l2, o, gl, pages, mem, oks, 1n+j, hi, lo, ys, Nil{}, N.fits.le(Nms.n32(), 1n+j, 8n, K.lt.weak(1n+j, 8n, lj), {==})), 
       ih(gl2, h2, l2, Li.make(fx, n, hp, ws, ls, t, gl2, mem, m, Nt.Wds.set(gs, 1n+j, w), pages, max, Li.locs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), regs.put(hp, gs, gl, j, ls, n, w, Ps.Value(hi, lo), K.p2.snd({max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}, {Sa.Len(gs) == 8n : Nat}, Li.fixed(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), lj, (hi, (lo, ({==}, ri))), Li.regs(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), Li.mems(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), Li.in(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv), K.p2.fst({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}, Li.most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), fixed.put(fx, gs, max, 1n+j, w, lj, Li.fixed(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)), Li.shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, lv)))))
 
 # Ins.set of a register that is not hp. f: what comes after it

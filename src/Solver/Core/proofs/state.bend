@@ -15,6 +15,7 @@ import ./known_terms.bend as K
 import ./sealed.bend as Se
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctxs
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A good state
 # ============
@@ -207,7 +208,7 @@ type Num<-k: Bool, -w: Mg.Rows, -i: U32> is Data:
 def Parts.ok(k: Bool, +m: U32, a: U32, +b: U32, c: U32) -> Bool:
   Bool.and(
     Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c))))),
-    Bool.or(Bool.not(U32.is_eq(U32.shrn(m, 27n), 24)), S.Ref.is_closed(b)))
+    Bool.or(Bool.not(U32.is_eq(U32.shrn(m, Nu.n27()), 24)), S.Ref.is_closed(b)))
 
 # the rows that stay (of the book and of its arena) and those of a check, in w: bit 31 of the place of an entry
 def Nb(w: Mg.Rows) -> Nat:

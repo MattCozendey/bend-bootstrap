@@ -13,6 +13,7 @@ import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./code_kit.bend as Ki
 import ./fast_env.bend as E
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Syms() -> Data:
   List<&2, Dr.Sym>
@@ -678,7 +679,7 @@ def shape.same(r: Maybe<&2, Nat>, -f: Nat -> Dr.Driven, -g: Nat -> Dr.Driven, -f
     case None{}:
       k0(Unit{})
     case Some{+n}:
-      shape.if(Nat.is_lt(n, 16n), n, f, g, f0, g0, k, k0)
+      shape.if(Nat.is_lt(n, Nu.n16()), n, f, g, f0, g0, k, k0)
 
 def fork.go(r: Dr.Driven, +o: Dr.Fork, +c: Fl.Code, -f: Dr.World -> Dr.Chooser -> Dr.Driven, -g: Dr.World -> Dr.Chooser -> Dr.Driven, k: @+w: Dr.World -> @+h: Dr.Chooser -> {f(w, h) == g(w, h) : Dr.Driven}) ->
   {Dr.Driven.fork(o, c, r, f) == Dr.Driven.fork(o, c, r, g) : Dr.Driven}:

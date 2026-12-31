@@ -58,6 +58,7 @@ import ../../Link/proofs/nums.bend as Nu
 import ./status.bend as St
 import ./rt_labs.bend as Rl
 import ./rt_top_ok.bend as Rto
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # Labels count via Nu.others.le.names
 # -----------------------------------
@@ -74,7 +75,7 @@ def labels.fit.of(+ls: Lb.Labels, +lo: U32, +lim: U32, hinc: {U32.inc(lo) == lim
     (%Ta.inc.to(lo, lim, hlt) : {Nat.is_le(1n+Labels.len(ls), _) == True{} : Bool};
      %Equal.sym(U32, U32.inc(lo), lim, hinc) : {Nat.is_le(1n+Labels.len(ls), U32.to_nat(_)) == True{} : Bool};
      K.lt.le(Labels.len(ls), U32.to_nat(lim), h))
-  Nu.labels.fit.of(ls, Nm1.fits.le(23n, Labels.len(ls), U32.to_nat(lo), h2, Nu.lt23.fits(lo, hlt2)))
+  Nu.labels.fit.of(ls, Nm1.fits.le(Nms.n23(), Labels.len(ls), U32.to_nat(lo), h2, Nu.lt23.fits(lo, hlt2)))
 
 def labels.fit.eq(+ls: Lb.Labels, +lim: U32, elim: {lim == 8388608 : U32}, h: {Labels.fit.at(ls, lim) == True{} : Bool}) ->
   {Lk.Labels.fit(ls) == True{} : Bool}:
@@ -614,12 +615,12 @@ def def.three.le.of(takes: Bool, +k: N.Key(), +T1: Bk.Term, +v: Bk.Term, +o: Boo
     case True{}:
       Li.lin([M.Len(M.Term.names(v, Nil{})), M.Size(v), Pl.Def.nodes(Bk.Def{k, T1, v, o})],
         [Li.Hy{1n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
+         Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n21()}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
         Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}}}, Li.Ex.v{2n}, {==}, (M.room(v, Nil{}), (M.nodes(k, T1, v, o), {==})))
     case False{}:
       Li.lin([M.Len(M.Term.names(v, Nil{})), M.Size(v), Pl.Def.nodes(Bk.Def{k, T1, v, o})],
         [Li.Hy{1n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
+         Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n21()}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
         Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.k{0n}}}}, Li.Ex.v{2n}, {==}, (M.room(v, Nil{}), (M.nodes(k, T1, v, o), {==})))
 
 def defs.budget.le(ds: List<&2, Bk.Def>) -> {Nat.is_le(Nat.mul(4n, Defs.budget(ds)), Pg.Form.size.defs(ds)) == True{} : Bool}:
@@ -885,7 +886,7 @@ def add.lit(+a: U32, +b: U32, +c: U32, hc: {H.carry(a, b) == False{} : Bool}, he
   Gn.lit.add(a, b, hc)
 
 def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool) ->
-  BodiesBound(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{})), 2000n):
+  BodiesBound(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{})), Nms.n2000()):
   +rs = Rt.Runtime.funs.of(y)
   +st = Ls.Funs.bodies(Sl.Home.funs(~Tune.limits(), Bp.Start.blocks(~Tune.limits(), Bd.Known{0n, sg, ifs, fd})), Nil{})
   +bs_rt = Ls.Funs.bodies(rs, Nil{})
@@ -894,7 +895,7 @@ def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +
   (xs,
     ((%Equal.sym(List<&2, Cd.Body>, Ls.Funs.bodies(rs, st), List.append(&2, Cd.Body, bs_rt, st), St.funs.bodies.app(rs, st)) : Bodies.only(_, xs);
       bodies.only.app(bs_rt, st, xs, bodies.names.only(bs_rt, Nil{}), bodies.only.mono(st, Nil{}, xs, Unit{}, start.bodies.only(sg, ifs, fd)))),
-     (%Equal.sym(Nat, M.Len(xs), Rl.Bodies.labs(bs_rt), elen) : {Nat.is_le(_, 2000n) == True{} : Bool}; Rl.rt.labs.le(y))))
+     (%Equal.sym(Nat, M.Len(xs), Rl.Bodies.labs(bs_rt), elen) : {Nat.is_le(_, Nms.n2000()) == True{} : Bool}; Rl.rt.labs.le(y))))
 
 def known.eta(kn: Bd.Known, +h: {Bd.Known.fuel(kn) == 0n : Nat}) -> {kn == Bd.Known{0n, Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)} : Bd.Known}:
   match kn h:
@@ -916,7 +917,7 @@ def source.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
   +a: U32, +b: U32, +c: U32, +d: U32, +lim: U32,
   +once: {Bp.Homes.are_once(hs) == True{} : Bool},
   +few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(b)) == True{} : Bool},
-  +ea: {U32.to_nat(a) == 8264n : Nat},
+  +ea: {U32.to_nat(a) == Nms.n8264() : Nat},
   +hadd: {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(c) : Nat},
   +hlt: {U32.is_lt(c, d) == True{} : Bool},
   +hmul: {Nat.mul(4n, U32.to_nat(lim)) == U32.to_nat(d) : Nat}) ->
@@ -931,14 +932,14 @@ def source.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
   +fd = Bd.Known.found(kn)
   +t = Bd.Defs.of(ds)
   +hb = Homes.budget(hs, t)
-  +bound = Nat.add(hb, 2000n)
+  +bound = Nat.add(hb, Nms.n2000())
   +h4x : {Nat.is_lt(Nat.mul(4n, bound), Nat.mul(4n, U32.to_nat(lim))) == True{} : Bool} =
     %Equal.sym(Nat, Nat.mul(4n, U32.to_nat(lim)), U32.to_nat(d), hmul) : {Nat.is_lt(Nat.mul(4n, bound), _) == True{} : Bool}
     K.le.lt(Nat.mul(4n, bound), U32.to_nat(d),
       Li.lin([hb, Defs.budget(ds), Pg.Form.size.defs(ds), U32.to_nat(b), U32.to_nat(c), U32.to_nat(d)],
         [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{8264n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}],
-        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2000n}}}}, Li.Ex.v{5n}, {==},
+         Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nms.n8264()}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}],
+        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{Nms.n2000()}}}}, Li.Ex.v{5n}, {==},
         (homes.budget.le(ds, hs, once), (defs.budget.le(ds), (few,
           ((%ea : {Nat.is_le(Nat.add(_, U32.to_nat(b)), U32.to_nat(c)) == True{} : Bool}; %hadd : {Nat.is_le(Nat.add(U32.to_nat(a), U32.to_nat(b)), _) == True{} : Bool}; K.le.refl(Nat.add(U32.to_nat(a), U32.to_nat(b)))),
            (K.lt.le(U32.to_nat(c), U32.to_nat(d), Q.lt.nat(c, d, hlt)), {==})))))))
@@ -952,4 +953,4 @@ def source.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +
   two.bodies.fit(Cd.Out.body(Lk.Boot.out.of(St.Regs8(r0, r1, r2, r3, r4, r5, r6), pages), Lk.Fn.boot(), 0n),
     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs0, bound, lim,
     St.boot.labs.eq(r0, r1, r2, r3, r4, r5, r6, pages), St.turn.labs.eq(), hlim,
-    parts.labs.le(hs, t, sg, ifs, fd, base, 2000n, base.labs.le(y, sg, ifs, fd)))
+    parts.labs.le(hs, t, sg, ifs, fd, base, Nms.n2000(), base.labs.le(y, sg, ifs, fd)))

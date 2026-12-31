@@ -16,6 +16,7 @@ import ./walk_put.bend as P
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../../Compiler/Build/proofs/fun_names.bend as Fun
 import ../../../../Compiler/Native/proofs/same.bend as Sam
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Cells
 # -----
@@ -97,7 +98,7 @@ def own.in(me: Em.Self, +s: Nt.Side, +k: Fun.Name(), no: {Own(me, s, k) == False
     case Em.Self.none{}:
       no
     case Em.Self.loop{+f, +n, +d}:
-      own.if(Nat.is_lt(d, 100n), f, n, 1n+d, s, k, no)
+      own.if(Nat.is_lt(d, Nu.n100()), f, n, 1n+d, s, k, no)
 
 def new.keep(b: Bool, +e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.New.push(b, e, at, ps), s, k):
   match b:

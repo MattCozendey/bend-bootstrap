@@ -4,6 +4,7 @@ import ./places.bend as P
 import ./state.bend as St
 import ./top_data.bend as Da
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # No step comes back
 # ==================
@@ -43,7 +44,7 @@ def mk(s: S.St, +k: U32, +q: U32, +a: U32, +b: U32, +c: U32, +loose: U32, h: Bo.
       mk_go(Bool.pick(Nat, U32.is_zero(left), 0n, Bool.pick(Nat, far, 1n, 2n)),
         rows, heads, mask, weak, n, g, new, U32.sub(left, 1), w,
         S.Hash.of(U32.or(k, U32.shln(q, 5n)), a, b, c),
-        U32.or(q, U32.or(U32.shln(loose, 2n), U32.shln(k, 27n))), a, b, c, S.Ref.of(k, 0, loose, new),
+        U32.or(q, U32.or(U32.shln(loose, 2n), U32.shln(k, Nu.n27()))), a, b, c, S.Ref.of(k, 0, loose, new),
         (%Equal.sym(Bool, U32.is_zero(left), True{}, h) : {Bool.pick(Nat, _, 0n, Bool.pick(Nat, far, 1n, 2n)) == 0n : Nat}; {==}))
 
 # the store m2 and the number x are the result, and there is no step

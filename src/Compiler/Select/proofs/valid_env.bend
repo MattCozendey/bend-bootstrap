@@ -10,6 +10,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ./valid.bend as V
 import ../../Flow/proofs/view.bend as Fv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # More locals
 # -----------
@@ -245,7 +246,7 @@ def wd.of(v: Fl.Val, h: V.T(Fl.Val.is_flat(v))) -> V.T(Nt.Wd.is_const(Sl.Wd.of(v
     case Fl.Val.u32{U32{_}}:
       {==}
     case Fl.Val.word{+n, w}:
-      fit.some(Nat.is_le(n, 32n), Nt.Wd.word{n, w}, h)
+      fit.some(Nat.is_le(n, Nu.n32()), Nt.Wd.word{n, w}, h)
     case Fl.Val.odd{_}:
       {==}
     case Fl.Val.fun{+f, vs}:

@@ -11,6 +11,7 @@ import ./subst.bend as Su
 import ./live_walk.bend as W
 import ./live_run.bend as Lr
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The law of the live check
 # =========================
@@ -21,7 +22,7 @@ type Lived<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data> is Data:
     -w2: Mg.Rows, m2: St.M, us2: Lf.Leaf<U32>, b: Bool, e: {r == L.Lived{St.st(m2), Ar.arr(U32, us2), b} : L.Lived}, ok: St.Ok<c, w2, m2>,
     la: St.Later<w, m, w2, m2>, fu: P.Uses<us2>, q: St.If<b, St.May<m2, Q>>}
 
-def lived(-c: St.Ctx, +d: Nat, hd: Bo.True(Nat.is_le(d, 24n)), -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data, z: W.Run<c, d, w, m, r, Q>) -> Lived<c, w, m, r, Q>:
+def lived(-c: St.Ctx, +d: Nat, hd: Bo.True(Nat.is_le(d, Nu.n24())), -w: Mg.Rows, -m: St.M, -r: L.Lived, -Q: Data, z: W.Run<c, d, w, m, r, Q>) -> Lived<c, w, m, r, Q>:
   match z:
     case W.Run{w2, m2, us2, b, e, ok, la, fu, q}:
       Lived{w2, m2, us2, b, e, ok, la, P.Uses{d, hd, fu}, q}

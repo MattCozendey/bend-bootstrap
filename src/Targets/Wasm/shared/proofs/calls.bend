@@ -12,6 +12,7 @@ import ../../Model/impl.bend as Wm
 import ../../../../Shared/proofs/kit.bend as K
 import ./run.bend as R
 import ./step.bend as S
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The words of a call
 # -------------------
@@ -51,12 +52,12 @@ def args.drop(+ws: Vals(), +st: Vals()) -> {List.drop(&2, Sx.Wasm.Value, Args(ws
 def Locals(ws: Vals(), ls: List<&2, Sx.Wasm.Valtype>) -> Vals():
   List.append(&2, Sx.Wasm.Value, ws, Ex.Wasm.defaults(ls))
 
-def defaults(n: Nat) -> {Ex.Wasm.defaults(List.replicate(Sx.Wasm.Valtype, n, Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}})) == List.replicate(Sx.Wasm.Value, n, S.V(Word.zero(64n))) : Vals()}:
+def defaults(n: Nat) -> {Ex.Wasm.defaults(List.replicate(Sx.Wasm.Valtype, n, Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}})) == List.replicate(Sx.Wasm.Value, n, S.V(Word.zero(Nu.n64()))) : Vals()}:
   match n:
     case 0n:
       {==}
     case 1n++p:
-      Equal.cong(Vals(), Vals(), l => Con{S.V(Word.zero(64n)), l}, Ex.Wasm.defaults(List.replicate(Sx.Wasm.Valtype, p, Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}})), List.replicate(Sx.Wasm.Value, p, S.V(Word.zero(64n))), defaults(p))
+      Equal.cong(Vals(), Vals(), l => Con{S.V(Word.zero(Nu.n64())), l}, Ex.Wasm.defaults(List.replicate(Sx.Wasm.Valtype, p, Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}})), List.replicate(Sx.Wasm.Value, p, S.V(Word.zero(Nu.n64()))), defaults(p))
 
 # The engine's answers
 # --------------------

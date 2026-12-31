@@ -14,6 +14,7 @@ import ./run_spec.bend as W
 import ./code_kit.bend as Ki
 import ./world_grows.bend as G
 import ./world_fits.bend as F
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What each step gives
 # --------------------
@@ -254,7 +255,7 @@ def shape.then(r: Maybe<&2, Nat>, -yes: Nat -> Dr.Driven, -no: Unit -> Dr.Driven
       z
     case Some{value}:
       +value = value
-      shape.if(Cmp.is_lt(Nat.cmp(value, 16n)), value, yes, no, t, lo, w0, y, z)
+      shape.if(Cmp.is_lt(Nat.cmp(value, Nu.n16())), value, yes, no, t, lo, w0, y, z)
 
 # The run
 # -------

@@ -9,6 +9,7 @@ import ./read_seek.bend as Se
 import ./read_names.bend as Rn
 import ./read_new.bend as Be
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The names of a new reader
 # =========================
@@ -25,5 +26,5 @@ def first_of(-e: Nat, -r: R.Names, h: Be.Added<Con{Nil{}, Kt.Kt.names()}, e, r>)
     case Be.Added.on{n, l, eq, tb}:
       First.on{n, l, eq, tb}
 
-def first(+letters: Nat, +names: Nat, +hl: Bo.True(Nat.is_le(letters, 24n)), +hn: Bo.True(Nat.is_le(names, 24n))) -> First<names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names))>:
+def first(+letters: Nat, +names: Nat, +hl: Bo.True(Nat.is_le(letters, Nu.n24())), +hn: Bo.True(Nat.is_le(names, Nu.n24()))) -> First<names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names))>:
   first_of(names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names)), Be.begun(letters, names, hl, hn))

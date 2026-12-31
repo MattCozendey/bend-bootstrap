@@ -15,15 +15,16 @@ import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # whether the lowest bit is 0
-def zero.is(b: Bool, +t: Word(31n)) -> {Nm.Bit.is_zero(U32{WCon{b, t}}) == Bool.not(b) : Bool}:
+def zero.is(b: Bool, +t: Word(Nu.n31())) -> {Nm.Bit.is_zero(U32{WCon{b, t}}) == Bool.not(b) : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), Wo.and.zero(31n, t)) : {U32.is_zero(U32{WCon{True{}, _}}) == False{} : Bool}
+      %Equal.sym(Word(Nu.n31()), Word.and(Nu.n31(), t, Word.zero(Nu.n31())), Word.zero(Nu.n31()), Wo.and.zero(Nu.n31(), t)) : {U32.is_zero(U32{WCon{True{}, _}}) == False{} : Bool}
       {==}
     case False{}:
-      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), Wo.and.zero(31n, t)) : {U32.is_zero(U32{WCon{False{}, _}}) == True{} : Bool}
+      %Equal.sym(Word(Nu.n31()), Word.and(Nu.n31(), t, Word.zero(Nu.n31())), Word.zero(Nu.n31()), Wo.and.zero(Nu.n31(), t)) : {U32.is_zero(U32{WCon{False{}, _}}) == True{} : Bool}
       {==}
 
 # Lists of digits
@@ -236,7 +237,7 @@ def double(n: Nat, +b: Bool) -> {Lk.Digits.twice(Nb.Digits.of(n), b) == Nb.Digit
 # Bits
 # ----
 
-def low.of(b: Bool, +t: Word(31n)) -> {Bool.not(Nm.Bit.is_zero(U32{WCon{b, t}})) == b : Bool}:
+def low.of(b: Bool, +t: Word(Nu.n31())) -> {Bool.not(Nm.Bit.is_zero(U32{WCon{b, t}})) == b : Bool}:
   match b:
     case True{}:
       %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{True{}, t}}), False{}, zero.is(True{}, t)) : {Bool.not(_) == True{} : Bool}
@@ -247,12 +248,12 @@ def low.of(b: Bool, +t: Word(31n)) -> {Bool.not(Nm.Bit.is_zero(U32{WCon{b, t}}))
 
 # the lowest bit of a number
 def low.bit(+n: Nat) -> {Bool.not(Nm.Bit.is_zero(U32.from_nat(n))) == Q.odd(n) : Bool}:
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Bool.not(Nm.Bit.is_zero(_)) == Q.odd(n) : Bool}
-  %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {Bool.not(Nm.Bit.is_zero(U32{_})) == Q.odd(n) : Bool}
-  low.of(Q.odd(n), N.from(31n, Q.half(n)))
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {Bool.not(Nm.Bit.is_zero(_)) == Q.odd(n) : Bool}
+  %Equal.sym(Word(Nu.n32()), N.from(Nu.n32(), n), WCon{Q.odd(n), N.from(Nu.n31(), Q.half(n))}, Q.from.half(n, Nu.n31())) : {Bool.not(Nm.Bit.is_zero(U32{_})) == Q.odd(n) : Bool}
+  low.of(Q.odd(n), N.from(Nu.n31(), Q.half(n)))
 
 # a number of k bits
-def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(32n, n) == True{} : Bool}) -> {Lk.Bits.digits(k, U32.from_nat(n)) == Nb.Digits.of(n) : List<&2, U32>}:
+def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(Nu.n32(), n) == True{} : Bool}) -> {Lk.Bits.digits(k, U32.from_nat(n)) == Nb.Digits.of(n) : List<&2, U32>}:
   match k:
     case 0n:
       %K.eq.nat(0n, n, h) : {[48] == Nb.Digits.of(_) : List<&2, U32>}
@@ -262,11 +263,11 @@ def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(32n, 
       +x = U32.from_nat(n)
       %Equal.sym(U32, U32.shr(x), U32.from_nat(m), U321.shr.half(n, g)) : {Lk.Digits.twice(Lk.Bits.digits(p, _), Bool.not(Nm.Bit.is_zero(x))) == Nb.Digits.of(n) : List<&2, U32>}
       %Equal.sym(Bool, Bool.not(Nm.Bit.is_zero(x)), Q.odd(n), low.bit(n)) : {Lk.Digits.twice(Lk.Bits.digits(p, U32.from_nat(m)), _) == Nb.Digits.of(n) : List<&2, U32>}
-      %Equal.sym(List<&2, U32>, Lk.Bits.digits(p, U32.from_nat(m)), Nb.Digits.of(m), bits(p, m, Q.fits.half(n, p, h), Q.half.fits(n, 31n, g))) : {Lk.Digits.twice(_, Q.odd(n)) == Nb.Digits.of(n) : List<&2, U32>}
+      %Equal.sym(List<&2, U32>, Lk.Bits.digits(p, U32.from_nat(m)), Nb.Digits.of(m), bits(p, m, Q.fits.half(n, p, h), Q.half.fits(n, Nu.n31(), g))) : {Lk.Digits.twice(_, Q.odd(n)) == Nb.Digits.of(n) : List<&2, U32>}
       Equal.trans(List<&2, U32>, Lk.Digits.twice(Nb.Digits.of(m), Q.odd(n)), Nb.Digits.of(Q.bit(Q.odd(n), m)), Nb.Digits.of(n), double(m, Q.odd(n)), Equal.cong(Nat, List<&2, U32>, i => Nb.Digits.of(i), Q.bit(Q.odd(n), m), n, Q.halves(n)))
 
 # LAW: the digits by doubling are the digits by counting
-def digits(+x: U32) -> {Lk.Bits.digits(32n, x) == Nb.Digits.of(U32.to_nat(x)) : List<&2, U32>}:
+def digits(+x: U32) -> {Lk.Bits.digits(Nu.n32(), x) == Nb.Digits.of(U32.to_nat(x)) : List<&2, U32>}:
   +n = U32.to_nat(x)
   +f = Dou.fits.u32(x)
-  Equal.trans(List<&2, U32>, Lk.Bits.digits(32n, x), Lk.Bits.digits(32n, U32.from_nat(n)), Nb.Digits.of(n), Equal.cong(U32, List<&2, U32>, y => Lk.Bits.digits(32n, y), x, U32.from_nat(n), Equal.sym(U32, U32.from_nat(n), x, Na.from.to(x))), bits(32n, n, f, f))
+  Equal.trans(List<&2, U32>, Lk.Bits.digits(Nu.n32(), x), Lk.Bits.digits(Nu.n32(), U32.from_nat(n)), Nb.Digits.of(n), Equal.cong(U32, List<&2, U32>, y => Lk.Bits.digits(Nu.n32(), y), x, U32.from_nat(n), Equal.sym(U32, U32.from_nat(n), x, Na.from.to(x))), bits(Nu.n32(), n, f, f))

@@ -19,6 +19,7 @@ import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./done_spec.bend as Ds
 import ./done_read.bend as Dr
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Lists
 # -----
@@ -184,7 +185,7 @@ def View.List(m: Maybe<&2, Fl.View>) -> Data:
 
 def view.list(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> View.List(Fl.Val.view(v)):
   match v:
-    case Fl.Val.ctor{_, +c1}: list.of(c1, K.and.r(Nat.is_lt(Fl.Val.length(c1), 16n), Re.Val.is_good(c1, Re.Place.fields{}), good))
+    case Fl.Val.ctor{_, +c1}: list.of(c1, K.and.r(Nat.is_lt(Fl.Val.length(c1), Nu.n16()), Re.Val.is_good(c1, Re.Place.fields{}), good))
     case Fl.Val.nat{0n}: {==}
     case Fl.Val.nat{1n+_}: {==}
     case Fl.Val.u32{U32{_}}: {==}
@@ -316,7 +317,7 @@ def ask.read(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Fs
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}: tup.ask(c0, c1, tup.b(c0, c1, good))
     case Fl.Val.tup{Bk.Quan.Q0{}, _, _}: {==}
     case Fl.Val.tup{Bk.Quan.Q2{}, _, _}: {==}
-    case Fl.Val.ctor{+c0, +c1}: self(c1, c0, list.of(c1, K.and.r(Nat.is_lt(Fl.Val.length(c1), 16n), Re.Val.is_good(c1, Re.Place.fields{}), good)))
+    case Fl.Val.ctor{+c0, +c1}: self(c1, c0, list.of(c1, K.and.r(Nat.is_lt(Fl.Val.length(c1), Nu.n16()), Re.Val.is_good(c1, Re.Place.fields{}), good)))
     case Fl.Val.nat{0n}: {==}
     case Fl.Val.nat{1n+_}: {==}
     case Fl.Val.u32{U32{_}}: {==}

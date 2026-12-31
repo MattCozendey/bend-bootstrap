@@ -33,6 +33,7 @@ import ./code_run.bend as Rn
 import ./step_place.bend as Pl
 import ./step_wait.bend as Wa
 import ./step_eval.bend as Ev
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The values of a frame
 # ---------------------
@@ -389,22 +390,22 @@ def rt.skip(k: Nat, u: Nat, +s: Nat, -G: Nat -> Type, +t: Dr.Tpl,
       rt.skip(j, v, 1n+s, G, t, (%Wk.add.succ(s, v) : {D.Rt.tpl(_) == Some{t} : Maybe<&2, Dr.Tpl>}; h), K.and.r(tpl.none(D.Rt.tpl(s)), rt.none(j, 1n+s), e_lo),
         w => h0 => (%Wk.add.succ(s, j) : G(Nat.add(_, w)); rest(w, (%Equal.sym(Nat, Nat.add(s, 1n+j), Nat.add(1n+s, j), Wk.add.succ(s, j)) : {D.Rt.tpl(Nat.add(_, w)) == Some{t} : Maybe<&2, Dr.Tpl>}; h0))))
 
-def rt.hi(w: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +E: D.Env, +t: Dr.Tpl, e: {D.Rt.tpl(Nat.add(32n, w)) == Some{t} : Maybe<&2, Dr.Tpl>}) -> Right(Fs.Prog{st, ps}, E, Nat.add(32n, w), t):
+def rt.hi(w: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +E: D.Env, +t: Dr.Tpl, e: {D.Rt.tpl(Nat.add(Nu.n32(), w)) == Some{t} : Maybe<&2, Dr.Tpl>}) -> Right(Fs.Prog{st, ps}, E, Nat.add(Nu.n32(), w), t):
   match w:
-    case 0n: right.of(Fs.Prog{st, ps}, E, 32n, Frame.tpl(Cd.Code.pair_a(Bk.Quan.Q1{})), t, e, (first.code(Bk.Quan.Q1{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => first.runs(Bk.Quan.Q1{}, {==}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{32n}, Frame.tpl(Cd.Code.pair_a(Bk.Quan.Q1{}))), b))))
-    case 1n: right.of(Fs.Prog{st, ps}, E, 33n, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q1{})), t, e, (second.code(Bk.Quan.Q1{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => second.runs(Bk.Quan.Q1{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{33n}, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q1{}))), b))))
-    case 2n: right.of(Fs.Prog{st, ps}, E, 34n, Frame.tpl(Cd.Code.pair_a(Bk.Quan.Q2{})), t, e, (first.code(Bk.Quan.Q2{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => first.runs(Bk.Quan.Q2{}, {==}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{34n}, Frame.tpl(Cd.Code.pair_a(Bk.Quan.Q2{}))), b))))
-    case 3n: right.of(Fs.Prog{st, ps}, E, 35n, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q2{})), t, e, (second.code(Bk.Quan.Q2{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => second.runs(Bk.Quan.Q2{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{35n}, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q2{}))), b))))
-    case 4n: right.of(Fs.Prog{st, ps}, E, 36n, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q0{})), t, e, (second.code(Bk.Quan.Q0{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => second.runs(Bk.Quan.Q0{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{36n}, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q0{}))), b))))
-    case 5n: right.of(Fs.Prog{st, ps}, E, 37n, Frame.tpl(Apply.code(False{})), t, e, (Fl.Code.apply{False{}, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, ({==}, +x => +n => +env => +fs => +kf => i => b => r => apply.runs(False{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{37n}, Frame.tpl(Apply.code(False{}))), b))))
-    case 6n: right.of(Fs.Prog{st, ps}, E, 38n, Frame.tpl(Apply.code(True{})), t, e, (Fl.Code.apply{True{}, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, ({==}, +x => +n => +env => +fs => +kf => i => b => r => apply.runs(True{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{38n}, Frame.tpl(Apply.code(True{}))), b))))
-    case 7n: right.of(Fs.Prog{st, ps}, E, 39n, Frame.tpl(App.code()), t, e, (Fl.Code.app{False{}, Fl.Atom.loc{1n}, Fl.Atom.loc{0n}}, ({==}, +x => +n => +env => +fs => +kf => i => b => r => app.runs(Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{39n}, Frame.tpl(App.code())), b))))
+    case 0n: right.of(Fs.Prog{st, ps}, E, Nu.n32(), Frame.tpl(Cd.Code.pair_a(Bk.Quan.Q1{})), t, e, (first.code(Bk.Quan.Q1{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => first.runs(Bk.Quan.Q1{}, {==}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{Nu.n32()}, Frame.tpl(Cd.Code.pair_a(Bk.Quan.Q1{}))), b))))
+    case 1n: right.of(Fs.Prog{st, ps}, E, Nu.n33(), Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q1{})), t, e, (second.code(Bk.Quan.Q1{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => second.runs(Bk.Quan.Q1{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{Nu.n33()}, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q1{}))), b))))
+    case 2n: right.of(Fs.Prog{st, ps}, E, Nu.n34(), Frame.tpl(Cd.Code.pair_a(Bk.Quan.Q2{})), t, e, (first.code(Bk.Quan.Q2{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => first.runs(Bk.Quan.Q2{}, {==}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{Nu.n34()}, Frame.tpl(Cd.Code.pair_a(Bk.Quan.Q2{}))), b))))
+    case 3n: right.of(Fs.Prog{st, ps}, E, Nu.n35(), Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q2{})), t, e, (second.code(Bk.Quan.Q2{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => second.runs(Bk.Quan.Q2{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{Nu.n35()}, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q2{}))), b))))
+    case 4n: right.of(Fs.Prog{st, ps}, E, Nu.n36(), Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q0{})), t, e, (second.code(Bk.Quan.Q0{}), ({==}, +x => +n => +env => +fs => +kf => i => b => r => second.runs(Bk.Quan.Q0{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{Nu.n36()}, Frame.tpl(Cd.Code.pair_b(Bk.Quan.Q0{}))), b))))
+    case 5n: right.of(Fs.Prog{st, ps}, E, Nu.n37(), Frame.tpl(Apply.code(False{})), t, e, (Fl.Code.apply{False{}, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, ({==}, +x => +n => +env => +fs => +kf => i => b => r => apply.runs(False{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{Nu.n37()}, Frame.tpl(Apply.code(False{}))), b))))
+    case 6n: right.of(Fs.Prog{st, ps}, E, Nu.n38(), Frame.tpl(Apply.code(True{})), t, e, (Fl.Code.apply{True{}, Fl.Atom.loc{0n}, Fl.Atom.loc{1n}}, ({==}, +x => +n => +env => +fs => +kf => i => b => r => apply.runs(True{}, Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{Nu.n38()}, Frame.tpl(Apply.code(True{}))), b))))
+    case 7n: right.of(Fs.Prog{st, ps}, E, Nu.n39(), Frame.tpl(App.code()), t, e, (Fl.Code.app{False{}, Fl.Atom.loc{1n}, Fl.Atom.loc{0n}}, ({==}, +x => +n => +env => +fs => +kf => i => b => r => app.runs(Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{Nu.n39()}, Frame.tpl(App.code())), b))))
     case 8n+(+v): K.none.some(Dr.Tpl, Right(Fs.Prog{st, ps}, E, 40n+v, t), t, e)
 
 def rt.mid(v: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +E: D.Env, +t: Dr.Tpl, e: {D.Rt.tpl(Nat.add(7n, v)) == Some{t} : Maybe<&2, Dr.Tpl>}) -> Right(Fs.Prog{st, ps}, E, Nat.add(7n, v), t):
   match v:
     case 0n: right.of(Fs.Prog{st, ps}, E, 7n, Stuck.tpl(), t, e, (Fl.Code.stuck{}, ({==}, +x => +n => +env => +fs => +kf => i => b => r => stuck.runs(Fs.Prog{st, ps}, x, n, env, fs, kf, N.Rank.of(Nt.Fn.rt{7n}, Stuck.tpl()), b))))
-    case 1n+(+w): rt.skip(24n, w, 8n, x => Right(Fs.Prog{st, ps}, E, x, t), t, e, {==}, w2 => e2 => rt.hi(w2, st, ps, E, t, e2))
+    case 1n+(+w): rt.skip(Nu.n24(), w, 8n, x => Right(Fs.Prog{st, ps}, E, x, t), t, e, {==}, w2 => e2 => rt.hi(w2, st, ps, E, t, e2))
 
 def rt.of(u: Nat, p: Fs.Prog, +E: D.Env, +t: Dr.Tpl, e: {D.Rt.tpl(u) == Some{t} : Maybe<&2, Dr.Tpl>}) -> Right(p, E, u, t):
   match p:

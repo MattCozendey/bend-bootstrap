@@ -21,6 +21,7 @@ import ./sim_open.bend as So
 import ./sim_ctor.bend as Ct
 import ./walk_val.bend as W
 import ./walk_flow.bend as Wf
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Constructors
 # ------------
@@ -162,7 +163,7 @@ def node.of(+p: Nat, +v: Fl.Val, +vs: Fl.Val, +a: Fl.Val, +b: Fl.Val, +ev: {v ==
 
 # the fields of a constructor that is good
 def fields.good(+v: Fl.Val, +k: List<&2, Word(8n)>, +vs: Fl.Val, e: {v == Fl.Val.ctor{k, vs} : Fl.Val}, good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(Re.Val.is_good(vs, Re.Place.fields{})):
-  K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), (%e : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good))
+  K.and.r(Nat.is_lt(Fl.Val.length(vs), Nu.n16()), Re.Val.is_good(vs, Re.Place.fields{}), (%e : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good))
 
 def fields.data(+v: Fl.Val, +k: List<&2, Word(8n)>, +vs: Fl.Val, e: {v == Fl.Val.ctor{k, vs} : Fl.Val}, data: {Fl.Val.is_data(v) == True{} : Bool}) -> Ss.T(Fl.Val.is_data.go(vs, True{})):
   %e : {Fl.Val.is_data(_) == True{} : Bool}

@@ -5,6 +5,7 @@ import Base
 import ../../Model/shared/shared/syntax.bend as Sx
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/view_pick.bend as Vp
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Function dispatch on Sx.Wasm.Value (9 constructors)
 # ---------------------------------------------------
@@ -81,9 +82,9 @@ def Val.num(v: Sx.Wasm.Value, -R: Type, -f: Sx.Wasm.Value -> R, -d: Sx.Wasm.Valu
   hd: @+w: Sx.Wasm.Value -> G(w, d(w)),
   e: {Val.sees(R, Val.num.mask(R, f, d)) == Val.sees(R, Val.def(R, d)) : Sx.Wasm.Value -> R -> Type},
   h32: @+w: U32 -> G(Sx.Wasm.Value.i32{w}, f(Sx.Wasm.Value.i32{w})),
-  h64: @+w: Word(64n) -> G(Sx.Wasm.Value.i64{w}, f(Sx.Wasm.Value.i64{w})),
-  hf32: @+w: Word(32n) -> G(Sx.Wasm.Value.f32{w}, f(Sx.Wasm.Value.f32{w})),
-  hf64: @+w: Word(64n) -> G(Sx.Wasm.Value.f64{w}, f(Sx.Wasm.Value.f64{w}))) -> G(v, f(v)):
+  h64: @+w: Word(Nu.n64()) -> G(Sx.Wasm.Value.i64{w}, f(Sx.Wasm.Value.i64{w})),
+  hf32: @+w: Word(Nu.n32()) -> G(Sx.Wasm.Value.f32{w}, f(Sx.Wasm.Value.f32{w})),
+  hf64: @+w: Word(Nu.n64()) -> G(Sx.Wasm.Value.f64{w}, f(Sx.Wasm.Value.f64{w}))) -> G(v, f(v)):
   match v:
     case Sx.Wasm.Value.i32{+w}: h32(w)
     case Sx.Wasm.Value.i64{+w}: h64(w)
@@ -115,8 +116,8 @@ def Val.mask_b(+idx: Nat, pr: Sx.Wasm.Value -> Bool) -> Sx.Wasm.Value -> Bool:
 def Val.HitB(idx: Nat, pr: Sx.Wasm.Value -> Bool, G: Sx.Wasm.Value -> Type) -> Type:
   match idx:
     case 0n: @+w: U32 -> {pr(Sx.Wasm.Value.i32{w}) == True{} : Bool} -> G(Sx.Wasm.Value.i32{w})
-    case 1n: @+w: Word(64n) -> {pr(Sx.Wasm.Value.i64{w}) == True{} : Bool} -> G(Sx.Wasm.Value.i64{w})
-    case 2n: @+w: Word(32n) -> {pr(Sx.Wasm.Value.f32{w}) == True{} : Bool} -> G(Sx.Wasm.Value.f32{w})
+    case 1n: @+w: Word(Nu.n64()) -> {pr(Sx.Wasm.Value.i64{w}) == True{} : Bool} -> G(Sx.Wasm.Value.i64{w})
+    case 2n: @+w: Word(Nu.n32()) -> {pr(Sx.Wasm.Value.f32{w}) == True{} : Bool} -> G(Sx.Wasm.Value.f32{w})
     case _: Unit
 
 def rw.b(-a: Bool, -b: Bool, -G: Type, h: {a == True{} : Bool}, e: {a == b : Bool}, hq: {b == True{} : Bool} -> G) -> G:
@@ -227,7 +228,7 @@ def Instr.mask_b(+idx: Nat, pr: Sx.Wasm.Instr -> Bool) -> Sx.Wasm.Instr -> Bool:
   \{Sx.Wasm.Instr.select: +a => Vp.mask.b(Nat.is_eq(idx, 14n), pr(Sx.Wasm.Instr.select{a}));
   \{Sx.Wasm.Instr.local_get: +a => Vp.mask.b(Nat.is_eq(idx, 15n), pr(Sx.Wasm.Instr.local_get{a}));
   \{Sx.Wasm.Instr.local_set: +a => pr(Sx.Wasm.Instr.local_set{a});
-  \{Sx.Wasm.Instr.local_tee: +a => Vp.mask.b(Nat.is_eq(idx, 17n), pr(Sx.Wasm.Instr.local_tee{a}));
+  \{Sx.Wasm.Instr.local_tee: +a => Vp.mask.b(Nat.is_eq(idx, Nu.n17()), pr(Sx.Wasm.Instr.local_tee{a}));
   \{Sx.Wasm.Instr.global_get: +a => pr(Sx.Wasm.Instr.global_get{a}); \{Sx.Wasm.Instr.global_set: +a => pr(Sx.Wasm.Instr.global_set{a});
   \{Sx.Wasm.Instr.table_get: +a => pr(Sx.Wasm.Instr.table_get{a}); \{Sx.Wasm.Instr.table_set: +a => pr(Sx.Wasm.Instr.table_set{a});
   \{Sx.Wasm.Instr.table_size: +a => pr(Sx.Wasm.Instr.table_size{a}); \{Sx.Wasm.Instr.table_grow: +a => pr(Sx.Wasm.Instr.table_grow{a});
@@ -284,7 +285,7 @@ def Instr.at.b_q(+idx: Nat, x: Sx.Wasm.Instr, -pr: Sx.Wasm.Instr -> Bool, -q: Sx
     case Sx.Wasm.Instr.select{+a}: at.b_to(idx, 14n, pr(Sx.Wasm.Instr.select{a}), q(Sx.Wasm.Instr.select{a}), G(Sx.Wasm.Instr.select{a}), n => Instr.HitB(n, pr, G), h, Vp.point(Sx.Wasm.Instr, Bool, Sx.Wasm.Instr.select{a}, Instr.sees(Instr.mask_b(idx, pr)), Instr.sees(Instr.def_b(q)), e, q(Sx.Wasm.Instr.select{a}), {==}), hq(Sx.Wasm.Instr.select{a}), hit, f => t => f(a, t))
     case Sx.Wasm.Instr.local_get{+a}: at.b_to(idx, 15n, pr(Sx.Wasm.Instr.local_get{a}), q(Sx.Wasm.Instr.local_get{a}), G(Sx.Wasm.Instr.local_get{a}), n => Instr.HitB(n, pr, G), h, Vp.point(Sx.Wasm.Instr, Bool, Sx.Wasm.Instr.local_get{a}, Instr.sees(Instr.mask_b(idx, pr)), Instr.sees(Instr.def_b(q)), e, q(Sx.Wasm.Instr.local_get{a}), {==}), hq(Sx.Wasm.Instr.local_get{a}), hit, f => t => f(a, t))
     case Sx.Wasm.Instr.local_set{+a}: rw.b(pr(Sx.Wasm.Instr.local_set{a}), q(Sx.Wasm.Instr.local_set{a}), G(Sx.Wasm.Instr.local_set{a}), h, Vp.point(Sx.Wasm.Instr, Bool, Sx.Wasm.Instr.local_set{a}, Instr.sees(Instr.mask_b(idx, pr)), Instr.sees(Instr.def_b(q)), e, q(Sx.Wasm.Instr.local_set{a}), {==}), hq(Sx.Wasm.Instr.local_set{a}))
-    case Sx.Wasm.Instr.local_tee{+a}: at.b_to(idx, 17n, pr(Sx.Wasm.Instr.local_tee{a}), q(Sx.Wasm.Instr.local_tee{a}), G(Sx.Wasm.Instr.local_tee{a}), n => Instr.HitB(n, pr, G), h, Vp.point(Sx.Wasm.Instr, Bool, Sx.Wasm.Instr.local_tee{a}, Instr.sees(Instr.mask_b(idx, pr)), Instr.sees(Instr.def_b(q)), e, q(Sx.Wasm.Instr.local_tee{a}), {==}), hq(Sx.Wasm.Instr.local_tee{a}), hit, f => t => f(a, t))
+    case Sx.Wasm.Instr.local_tee{+a}: at.b_to(idx, Nu.n17(), pr(Sx.Wasm.Instr.local_tee{a}), q(Sx.Wasm.Instr.local_tee{a}), G(Sx.Wasm.Instr.local_tee{a}), n => Instr.HitB(n, pr, G), h, Vp.point(Sx.Wasm.Instr, Bool, Sx.Wasm.Instr.local_tee{a}, Instr.sees(Instr.mask_b(idx, pr)), Instr.sees(Instr.def_b(q)), e, q(Sx.Wasm.Instr.local_tee{a}), {==}), hq(Sx.Wasm.Instr.local_tee{a}), hit, f => t => f(a, t))
     case Sx.Wasm.Instr.global_get{+a}: rw.b(pr(Sx.Wasm.Instr.global_get{a}), q(Sx.Wasm.Instr.global_get{a}), G(Sx.Wasm.Instr.global_get{a}), h, Vp.point(Sx.Wasm.Instr, Bool, Sx.Wasm.Instr.global_get{a}, Instr.sees(Instr.mask_b(idx, pr)), Instr.sees(Instr.def_b(q)), e, q(Sx.Wasm.Instr.global_get{a}), {==}), hq(Sx.Wasm.Instr.global_get{a}))
     case Sx.Wasm.Instr.global_set{+a}: rw.b(pr(Sx.Wasm.Instr.global_set{a}), q(Sx.Wasm.Instr.global_set{a}), G(Sx.Wasm.Instr.global_set{a}), h, Vp.point(Sx.Wasm.Instr, Bool, Sx.Wasm.Instr.global_set{a}, Instr.sees(Instr.mask_b(idx, pr)), Instr.sees(Instr.def_b(q)), e, q(Sx.Wasm.Instr.global_set{a}), {==}), hq(Sx.Wasm.Instr.global_set{a}))
     case Sx.Wasm.Instr.table_get{+a}: rw.b(pr(Sx.Wasm.Instr.table_get{a}), q(Sx.Wasm.Instr.table_get{a}), G(Sx.Wasm.Instr.table_get{a}), h, Vp.point(Sx.Wasm.Instr, Bool, Sx.Wasm.Instr.table_get{a}, Instr.sees(Instr.mask_b(idx, pr)), Instr.sees(Instr.def_b(q)), e, q(Sx.Wasm.Instr.table_get{a}), {==}), hq(Sx.Wasm.Instr.table_get{a}))

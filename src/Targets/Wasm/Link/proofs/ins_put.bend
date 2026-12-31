@@ -37,17 +37,18 @@ import ./moves.bend as Mo
 import ./live.bend as Li
 import ./ends.bend as En
 import ./writes.bend as Wr
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The byte that Native puts
 # -------------------------
 
-def raw.zero(+b: Word(8n), +w: Nt.Wd, -n: Nu.Nums, +v: Word(64n), +l: {Nat.is_lt(0n, 8n) == True{} : Bool}, e: {Some{Nt.Wd.raw{[b]}} == Some{w} : Maybe<&2, Nt.Wd>}) ->
+def raw.zero(+b: Word(8n), +w: Nt.Wd, -n: Nu.Nums, +v: Word(Nms.n64()), +l: {Nat.is_lt(0n, 8n) == True{} : Bool}, e: {Some{Nt.Wd.raw{[b]}} == Some{w} : Maybe<&2, Nt.Wd>}) ->
   Re.Is(n, w, H.hi(Mw.nth.put(0n, 8n, v, b)), H.lo(Mw.nth.put(0n, 8n, v, b))):
   +x = Mw.nth.put(0n, 8n, v, b)
   %K.some.inj(Nt.Wd, Nt.Wd.raw{[b]}, w, e) : Re.Is(n, _, H.hi(x), H.lo(x))
-  ({==}, ((%Equal.sym(Word(64n), H.W64(H.hi(x), H.lo(x)), x, H.eta(x)) : {Mw.nth(0n, 8n, _) == b : Word(8n)}; Mw.nth.same(0n, 8n, v, b, l) : {Mw.nth(0n, 8n, H.W64(H.hi(x), H.lo(x))) == b : Word(8n)}), Unit{}))
+  ({==}, ((%Equal.sym(Word(Nms.n64()), H.W64(H.hi(x), H.lo(x)), x, H.eta(x)) : {Mw.nth(0n, 8n, _) == b : Word(8n)}; Mw.nth.same(0n, 8n, v, b, l) : {Mw.nth(0n, 8n, H.W64(H.hi(x), H.lo(x))) == b : Word(8n)}), Unit{}))
 
-def raw.next(c: Bool, +bs: Re.Bs(), +k: Nat, +b: Word(8n), +w: Nt.Wd, -n: Nu.Nums, +v: Word(64n), +ec: {Nat.is_eq(List.length(&2, Word(8n), bs), 1n+k) == c : Bool}, +l: {Nat.is_lt(1n+k, 8n) == True{} : Bool}, h: Re.Bytes(bs, 0n, v), e: {Nt.Raw.put.if(c, bs, b) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+def raw.next(c: Bool, +bs: Re.Bs(), +k: Nat, +b: Word(8n), +w: Nt.Wd, -n: Nu.Nums, +v: Word(Nms.n64()), +ec: {Nat.is_eq(List.length(&2, Word(8n), bs), 1n+k) == c : Bool}, +l: {Nat.is_lt(1n+k, 8n) == True{} : Bool}, h: Re.Bytes(bs, 0n, v), e: {Nt.Raw.put.if(c, bs, b) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   Re.Is(n, w, H.hi(Mw.nth.put(1n+k, 8n, v, b)), H.lo(Mw.nth.put(1n+k, 8n, v, b))):
   match c:
     case True{}:
@@ -57,22 +58,22 @@ def raw.next(c: Bool, +bs: Re.Bs(), +k: Nat, +b: Word(8n), +w: Nt.Wd, -n: Nu.Num
       ((%Equal.sym(Nat, List.length(&2, Word(8n), List.append(&2, Word(8n), bs, [b])), 1n+List.length(&2, Word(8n), bs), Ls.snoc.len(Word(8n), bs, b)) : {Nat.is_le(_, 8n) == True{} : Bool};
           %Equal.sym(Nat, List.length(&2, Word(8n), bs), 1n+k, el) : {Nat.is_le(1n+_, 8n) == True{} : Bool}; K.lt.le(1n+k, 8n, l)
           : {Nat.is_le(List.length(&2, Word(8n), List.append(&2, Word(8n), bs, [b])), 8n) == True{} : Bool}),
-        (%Equal.sym(Word(64n), H.W64(H.hi(x), H.lo(x)), x, H.eta(x)) : Re.Bytes(List.append(&2, Word(8n), bs, [b]), 0n, _);
+        (%Equal.sym(Word(Nms.n64()), H.W64(H.hi(x), H.lo(x)), x, H.eta(x)) : Re.Bytes(List.append(&2, Word(8n), bs, [b]), 0n, _);
          Wr.bytes.snoc(bs, 0n, 1n+k, v, b, Equal.trans(Nat, Nat.add(List.length(&2, Word(8n), bs), 0n), List.length(&2, Word(8n), bs), 1n+k, K.add.zero(List.length(&2, Word(8n), bs)), el), l, h)
          : Re.Bytes(List.append(&2, Word(8n), bs, [b]), 0n, H.W64(H.hi(x), H.lo(x)))))
     case False{}:
       K.none.some(Nt.Wd, Re.Is(n, w, H.hi(Mw.nth.put(1n+k, 8n, v, b)), H.lo(Mw.nth.put(1n+k, 8n, v, b))), w, e)
 
 # the word g with the byte b in the place i
-def raw.new(i: Nat, g: Nt.Wd, +b: Word(8n), +w: Nt.Wd, -n: Nu.Nums, +v: Word(64n), +l: {Nat.is_lt(i, 8n) == True{} : Bool}, h: Re.Is(n, g, H.hi(v), H.lo(v)), e: {Nt.Raw.put(i, g, b) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+def raw.new(i: Nat, g: Nt.Wd, +b: Word(8n), +w: Nt.Wd, -n: Nu.Nums, +v: Word(Nms.n64()), +l: {Nat.is_lt(i, 8n) == True{} : Bool}, h: Re.Is(n, g, H.hi(v), H.lo(v)), e: {Nt.Raw.put(i, g, b) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   Re.Is(n, w, H.hi(Mw.nth.put(i, 8n, v, b)), H.lo(Mw.nth.put(i, 8n, v, b))):
   match i:
     case 0n:
-      Nv.wd.at.f(20n, Maybe<&2, Nt.Wd>, g, u => Nt.Raw.put(0n, u, b), _ => Some{Nt.Wd.raw{[b]}},
+      Nv.wd.at.f(Nms.n20(), Maybe<&2, Nt.Wd>, g, u => Nt.Raw.put(0n, u, b), _ => Some{Nt.Wd.raw{[b]}},
         _ => r => {r == Some{w} : Maybe<&2, Nt.Wd>} -> Re.Is(n, w, H.hi(Mw.nth.put(0n, 8n, v, b)), H.lo(Mw.nth.put(0n, 8n, v, b))),
         _ => e0 => raw.zero(b, w, n, v, l, e0), {==}, _ => e0 => raw.zero(b, w, n, v, l, e0))(e)
     case 1n++k:
-      Nv.wd.at.f(20n, Maybe<&2, Nt.Wd>, g, u => Nt.Raw.put(1n+k, u, b), _ => None{},
+      Nv.wd.at.f(Nms.n20(), Maybe<&2, Nt.Wd>, g, u => Nt.Raw.put(1n+k, u, b), _ => None{},
         u => r => Re.Is(n, u, H.hi(v), H.lo(v)) -> {r == Some{w} : Maybe<&2, Nt.Wd>} -> Re.Is(n, w, H.hi(Mw.nth.put(1n+k, 8n, v, b)), H.lo(Mw.nth.put(1n+k, 8n, v, b))),
         _ => _ => e0 => K.none.some(Nt.Wd, Re.Is(n, w, H.hi(Mw.nth.put(1n+k, 8n, v, b)), H.lo(Mw.nth.put(1n+k, 8n, v, b))), w, e0), {==},
         bs => h0 => e0 => raw.next(Nat.is_eq(List.length(&2, Word(8n), bs), 1n+k), bs, k, b, w, n, v, {==}, l,
@@ -198,7 +199,7 @@ def put.val(d: Maybe<&2, Nt.Wd>, -d0: Maybe<&2, Nt.Wd>, +ed: {d0 == d : Maybe<&2
       Unit{}
 
 def put.nth.at(+b0: Bool, +b1: Bool, +b2: Bool, +x: En.Run, +j: Nat, +a0: Nat, +c0: Nat, +d: Maybe<&2, Nt.Wd>, -d0: Maybe<&2, Nt.Wd>, +ed: {d0 == d : Maybe<&2, Nt.Wd>}, f: Nt.State -> Nt.Res, +e: Nt.Exp, +h: U32, +l: U32, +ys: Pc.Is(), +lv: En.Run.live(x), +c1: R.Cfg, +q1: Nat,
-  +fb: {N.fits(32n, a0) == True{} : Bool}, +fc: {N.fits(32n, c0) == True{} : Bool},
+  +fb: {N.fits(Nms.n32(), a0) == True{} : Bool}, +fc: {N.fits(Nms.n32(), c0) == True{} : Bool},
   +es: {Nat.add(c0, Q.times2(3n, a0)) == A.Addr(b0, b1, b2, j) : Nat},
   +li: {Nat.is_lt(Mw.place(b0, b1, b2), 8n) == True{} : Bool},
   +hg: Re.Is(En.Run.n(x), Nt.Mem.get(En.Run.m(x), j), H.hi(Ms.Mem.word(j, En.Run.mem(x))), H.lo(Ms.Mem.word(j, En.Run.mem(x)))),
@@ -210,7 +211,7 @@ def put.nth.at(+b0: Bool, +b1: Bool, +b2: Bool, +x: En.Run, +j: Nat, +a0: Nat, +
 
 # the byte i of the word j
 def put.nth(i: Nat, +x: En.Run, +j: Nat, +a0: Nat, +c0: Nat, +d: Maybe<&2, Nt.Wd>, -d0: Maybe<&2, Nt.Wd>, +ed: {d0 == d : Maybe<&2, Nt.Wd>}, f: Nt.State -> Nt.Res, +e: Nt.Exp, +h: U32, +l: U32, +ys: Pc.Is(), +lv: En.Run.live(x), +c1: R.Cfg, +q1: Nat,
-  +fb: {N.fits(32n, a0) == True{} : Bool}, +fc: {N.fits(32n, c0) == True{} : Bool},
+  +fb: {N.fits(Nms.n32(), a0) == True{} : Bool}, +fc: {N.fits(Nms.n32(), c0) == True{} : Bool},
   +es: {Nat.add(c0, Q.times2(3n, a0)) == Nat.add(i, Q.times2(3n, j)) : Nat}, +li: {Nat.is_lt(i, 8n) == True{} : Bool},
   +hg: Re.Is(En.Run.n(x), Nt.Mem.get(En.Run.m(x), j), H.hi(Ms.Mem.word(j, En.Run.mem(x))), H.lo(Ms.Mem.word(j, En.Run.mem(x)))),
   ge: ByteGet(x, d0, e, ys, U32.add(Op.Al(a0), U32.from_nat(c0))),
@@ -229,7 +230,7 @@ def put.nth(i: Nat, +x: En.Run, +j: Nat, +a0: Nat, +c0: Nat, +d: Maybe<&2, Nt.Wd
       K.lt.zero(En.Run.does(x, Nt.Res.place(Some{Nt.Place{j, 8n+i0}}, p => Nt.Res.byte(d, by => Nt.Res.state(Nt.State.put(En.Run.state(x), p, by), f))), c1, q1), i0, li)
 
 def put.place(pl: Nt.Place, +x: En.Run, +a0: Nat, +c0: Nat, +d: Maybe<&2, Nt.Wd>, -d0: Maybe<&2, Nt.Wd>, +ed: {d0 == d : Maybe<&2, Nt.Wd>}, f: Nt.State -> Nt.Res, +e: Nt.Exp, +h: U32, +l: U32, +ys: Pc.Is(), +lv: En.Run.live(x), +c1: R.Cfg, +q1: Nat,
-  +fb: {N.fits(32n, a0) == True{} : Bool}, +fc: {N.fits(32n, c0) == True{} : Bool}, +ep: {Nt.Place.of(c0, a0) == pl : Nt.Place},
+  +fb: {N.fits(Nms.n32(), a0) == True{} : Bool}, +fc: {N.fits(Nms.n32(), c0) == True{} : Bool}, +ep: {Nt.Place.of(c0, a0) == pl : Nt.Place},
   ge: ByteGet(x, d0, e, ys, U32.add(Op.Al(a0), U32.from_nat(c0))),
   pre: R.Goes(En.Run.fx(x), c1, En.Run.pos(x, Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.store8{}, ys}), Con{Fg.El.u{U32.add(Op.Al(a0), U32.from_nat(c0))}, Nil{}}, h, l), q1, En.Run.cost(x, Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.store8{}, ys}))),
   ih: StoreCont(x, ys, f)) -> En.Run.does(x, Nt.Res.place(Some{pl}, p => Nt.Res.byte(d, by => Nt.Res.state(Nt.State.put(En.Run.state(x), p, by), f))), c1, q1):
@@ -260,7 +261,7 @@ def put.y(b: Nt.Wd, +x: En.Run, +a0: Nat, +d: Maybe<&2, Nt.Wd>, -d0: Maybe<&2, N
   ge: @+y: U32 -> ByteGet(x, d0, e, ys, y),
   pre: R.Goes(En.Run.fx(x), c1, En.Run.pos(x, Em.Put.add(Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.store8{}, ys}))), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, Nil{}}}, h, l), q1, En.Run.cost(x, Em.Put.add(Em.Put.wrap(Em.Exp.put(e, En.Run.at(x), Con{Em.Instr.store8{}, ys}))))),
   ih: StoreCont(x, ys, f)) -> En.Run.does(x, Nt.Res.place(Nt.Wd.place(Some{Nt.Wd.adr{a0}}, Some{b}), p => Nt.Res.byte(d, by => Nt.Res.state(Nt.State.put(En.Run.state(x), p, by), f))), c1, q1):
-  Nv.wd.at.f(16n, Nt.Res, b, u => Nt.Res.place(Nt.Wd.place(Some{Nt.Wd.adr{a0}}, Some{u}), p => Nt.Res.byte(d, by => Nt.Res.state(Nt.State.put(En.Run.state(x), p, by), f))), _ => Nt.Res.wrong{},
+  Nv.wd.at.f(Nms.n16(), Nt.Res, b, u => Nt.Res.place(Nt.Wd.place(Some{Nt.Wd.adr{a0}}, Some{u}), p => Nt.Res.byte(d, by => Nt.Res.state(Nt.State.put(En.Run.state(x), p, by), f))), _ => Nt.Res.wrong{},
     u => res => Re.Is(En.Run.n(x), u, hy, ly) -> En.Run.does(x, res, c1, q1),
     _ => _ => Unit{}, {==},
     c0 => ry0 => put.num(x, a0, c0, d, d0, ed, f, e, h, l, ys, lv, c1, q1, hx, lx, hy, ly, rx, ry0, ge, pre, ih))(ry)

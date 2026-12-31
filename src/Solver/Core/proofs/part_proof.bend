@@ -24,6 +24,7 @@ import ./part_told.bend as Pd
 import ./part_ran.bend as Pr
 import ../../../Shared/proofs/bools.bend as Bo
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The proof of Law.Part
 # =====================
@@ -37,16 +38,16 @@ import ./ctx.bend as Ctx
 type Mine<-ds: Ctx.Defs(), -ks: Pc.Ks(), -i: Nat, -T: Bk.Term, -v: Bk.Term> is Data:
   Mine{pT: TD.TypedD<D.Defs.keep(ds, ks), Nil{}, T, Th.Term.T1()>, pv: TD.TypedD<D.Defs.keep(ds, ks), Nil{}, v, T>, ec: Bo.True(Th.Term.is_closed(v, 0n)), lv: Bo.True(Lv.Def.is_live(ds, i, v))}
 
-def self_at(-ds: Ctx.Defs(), +n: U32, +i: U32, +j: Nat, +hj: Bo.True(N.fits(32n, j)), +m: Nat, en: {n == U.U(m) : U32}, em: {m == List.length(&2, Bk.Def, ds) : Nat}, +p: St.Placed(ds, Co.Self(n, i), j)) -> {U32.to_nat(i) == j : Nat}:
+def self_at(-ds: Ctx.Defs(), +n: U32, +i: U32, +j: Nat, +hj: Bo.True(N.fits(Nu.n32(), j)), +m: Nat, en: {n == U.U(m) : U32}, em: {m == List.length(&2, Bk.Def, ds) : Nat}, +p: St.Placed(ds, Co.Self(n, i), j)) -> {U32.to_nat(i) == j : Nat}:
   Lp.place_index(16777216, R.DEFS(), m, i, j, {==}, hj,
     (%en : {Nat.add(U32.to_nat(U32.sub(R.DEFS(), U32.sub(U32.sub(_, 1), i))), m) == Nat.add(j, St.Whole(16777216, j)) : Nat};
      %Equal.sym(Nat, m, List.length(&2, Bk.Def, ds), em) : {Nat.add(U32.to_nat(U32.sub(R.DEFS(), U32.sub(U32.sub(n, 1), i))), _) == Nat.add(j, St.Whole(16777216, j)) : Nat};
      p))
 
 # the place of the def that the core was asked for
-def asked_at(+ds: Ctx.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bo.True(N.fits(32n, List.length(&2, Bk.Def, ds))), -k: Pb.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
+def asked_at(+ds: Ctx.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, ds))), -k: Pb.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>},
   hk: Bo.True(Th.Names.has(ks, k)), +j: Nat, +ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), g: I.Good<ds, j>) -> Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>:
-  +e : {U32.to_nat(i) == j : Nat} = self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
+  +e : {U32.to_nat(i) == j : Nat} = self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(Nu.n32(), j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
   Rc.Asked{U32.to_nat(i), k, T, v, o, (%Equal.sym(Nat, U32.to_nat(i), j, e) : St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), _); ps), at, hk}
 
 type Two<-ds: Ctx.Defs(), -T: Bk.Term, -v: Bk.Term> is Data:
@@ -110,14 +111,14 @@ def two_part(+ds: Ctx.Defs(), +ks: Pc.Ks(), +T: Bk.Term, +v: Bk.Term, t: Two<Pf.
       +sub : Pt.Part<Pf.filled(ds, ks), D.Defs.keep(ds, ks)> = Pt.Part.filled{ds, ks, {==}, {==}}
       Two{Pt.typed(Pf.filled(ds, ks), D.Defs.keep(ds, ks), sub, Nil{}, T, Th.Term.T1(), pT), Pt.typed(Pf.filled(ds, ks), D.Defs.keep(ds, ks), sub, Nil{}, v, T, pv)}
 
-def two_asked(+ds: Ctx.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bo.True(N.fits(32n, List.length(&2, Bk.Def, ds))), -c: St.Ctx, ed: {St.Ctx.ds(Pd.Cut(c, ks)) == Pf.filled(ds, ks) : Ctx.Defs()}, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool,
+def two_asked(+ds: Ctx.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, ds))), -c: St.Ctx, ed: {St.Ctx.ds(Pd.Cut(c, ks)) == Pf.filled(ds, ks) : Ctx.Defs()}, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool,
   +hk: Bo.True(Th.Names.has(ks, k)), +at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, +j: Nat, +ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>,
   f: Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Pd.Cut(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Two<Pf.filled(ds, ks), T, v>:
   +a = asked_at(ds, ks, i, hn, k, T, v, o, at, hk, j, ps, g)
-  +e : {U32.to_nat(i) == j : Nat} = self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(32n, j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
+  +e : {U32.to_nat(i) == j : Nat} = self_at(ds, U.U(List.length(&2, Bk.Def, ds)), i, j, N.fits.le(Nu.n32(), j, List.length(&2, Bk.Def, ds), K.lt.weak(j, List.length(&2, Bk.Def, ds), Lp.good_lt(ds, j, g, ds, {==})), hn), List.length(&2, Bk.Def, ds), {==}, {==}, ps)
   two_ran(ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), c, ed, U32.to_nat(i), place_of(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), U32.to_nat(i), j, e, ps), k, T, v, o, hk, at, f(a))
 
-def two_first(+ds: Ctx.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bo.True(N.fits(32n, List.length(&2, Bk.Def, ds))), -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Ctx.Defs()}, ed: {St.Ctx.ds(Pd.Cut(c, ks)) == Pf.filled(ds, ks) : Ctx.Defs()},
+def two_first(+ds: Ctx.Defs(), +ks: Pc.Ks(), +i: U32, +hn: Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, ds))), -c: St.Ctx, +ex: {St.Ctx.ds(c) == ds : Ctx.Defs()}, ed: {St.Ctx.ds(Pd.Cut(c, ks)) == Pf.filled(ds, ks) : Ctx.Defs()},
   +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +hk: Bo.True(Th.Names.has(ks, k)), +at: {List.get(&2, Bk.Def, ds, U32.to_nat(i)) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, t: I.Told<c, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>,
   f: Rc.Asked<ds, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)> -> I.Told<Pd.Cut(c, ks), Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>) -> Two<Pf.filled(ds, ks), T, v>:
   match t:
@@ -133,7 +134,7 @@ def mine_ran(+ds: Ctx.Defs(), +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), -n: Nat, 
       +xe = Equal.sym(Ctx.Defs(), St.Ctx.ds(x), ds, ex)
       mine(ds, ks, n, T, v,
         two_part(ds, ks, T, v,
-          two_first(ds, ks, i, (%ex : Bo.True(N.fits(32n, List.length(&2, Bk.Def, _))); nb), x, ex, ds_cuts(x, ds, ks, ex, Held{x, {==}}), k, T, v, o, hk,
+          two_first(ds, ks, i, (%ex : Bo.True(N.fits(Nu.n32(), List.length(&2, Bk.Def, _))); nb), x, ex, ds_cuts(x, ds, ks, ex, Held{x, {==}}), k, T, v, o, hk,
             (%en : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at), Co.told_ran(x, self, t2),
             a => Pr.told_cut_ran(x, ks, (%xe : Rc.Closed.in(_, ks); hw), self, (%xe : Rc.Asked<_, ks, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i)>; a), t2))),
         live_of(ds, n, k, T, v, o, at, g))

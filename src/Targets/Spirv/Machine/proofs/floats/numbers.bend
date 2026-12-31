@@ -8,32 +8,33 @@ import ../../../../../Shared/proofs/divide.bend as Dv
 import ../operand.bend as O
 import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../../Shared/proofs/nums.bend as Nu
 
 # Numbers in words of 32 bits
 # ===========================
 
 def Fits(+n: Nat) -> Data:
-  {N.fits(32n, n) == True{} : Bool}
+  {N.fits(Nu.n32(), n) == True{} : Bool}
 
 def of(+x: U32) -> {x == Gr.U(U32.to_nat(x)) : U32}:
   Dv.U32.nat(x)
 
 def to(+a: Nat, h: Fits(a)) -> {U32.to_nat(Gr.U(a)) == a : Nat}:
-  N.fits.eq(32n, a, h)
+  N.fits.eq(Nu.n32(), a, h)
 
 def to.fits(x: U32) -> Fits(U32.to_nat(x)):
   D.fits.u32(x)
 
 # n has k bits, so 32
-def small(+k: Nat, +n: Nat, l: Li.Le(k, 32n), h: {N.fits(k, n) == True{} : Bool}) -> Fits(n):
-  %K.le.sub(k, 32n, l) : {N.fits(_, n) == True{} : Bool}
-  N.fits.more(k, Nat.sub(32n, k), n, h)
+def small(+k: Nat, +n: Nat, l: Li.Le(k, Nu.n32()), h: {N.fits(k, n) == True{} : Bool}) -> Fits(n):
+  %K.le.sub(k, Nu.n32(), l) : {N.fits(_, n) == True{} : Bool}
+  N.fits.more(k, Nat.sub(Nu.n32(), k), n, h)
 
 # Order
 # -----
 
 def cmp(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b)) -> {U32.cmp(Gr.U(a), Gr.U(b)) == Nat.cmp(a, b) : Cmp}:
-  Q.cmp(32n, a, b, ha, hb)
+  Q.cmp(Nu.n32(), a, b, ha, hb)
 
 def lt(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b)) -> {U32.is_lt(Gr.U(a), Gr.U(b)) == Nat.is_lt(a, b) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(Gr.U(a), Gr.U(b)), Nat.cmp(a, b), cmp(a, b, ha, hb))
@@ -71,7 +72,7 @@ def ge.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: Li.Le(1n+a, b)) -> {U32
 # ------
 
 def left(+k: Nat, +a: Nat) -> {O.Left(Gr.U(a), k) == Gr.U(Q.times2(k, a)) : U32}:
-  Equal.cong(Word(32n), U32, w => U32{w}, Sd.Word.shl_by(32n, k, N.from(32n, a)), N.from(32n, Q.times2(k, a)), Q.shl(k, 32n, a))
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Sd.Word.shl_by(Nu.n32(), k, N.from(Nu.n32(), a)), N.from(Nu.n32(), Q.times2(k, a)), Q.shl(k, Nu.n32(), a))
 
 def right(+k: Nat, +a: Nat, +h: Fits(a)) -> {O.Right(Gr.U(a), k) == Gr.U(Q.halved(k, a)) : U32}:
-  Equal.cong(Word(32n), U32, w => U32{w}, Sd.Word.shr_by(32n, k, N.from(32n, a)), N.from(32n, Q.halved(k, a)), Q.shr(k, a, 31n, h))
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Sd.Word.shr_by(Nu.n32(), k, N.from(Nu.n32(), a)), N.from(Nu.n32(), Q.halved(k, a)), Q.shr(k, a, Nu.n31(), h))

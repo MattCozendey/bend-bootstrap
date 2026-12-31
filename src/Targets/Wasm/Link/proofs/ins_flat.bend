@@ -43,6 +43,7 @@ import ./steps.bend as Ps
 import ./ins_let.bend as Il
 import ./flat_state.bend as Fs
 import ./ins_grow.bend as Iw
+import ../../../../Shared/proofs/nums.bend as Nms
 
 def few(+fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, h: K.P2({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat})) -> A.Few(max):
   (_, e) = h
@@ -199,7 +200,7 @@ def GrowCont(+x: En.Run, +ys: Pc.Is(), f: Nt.Wd -> Nt.State -> Nt.Res) -> Type:
 def FarEq(+x: En.Run, h: U32, l: U32, ys: Pc.Is(), c: Nat, x0: U32, mem2: Ms.Two, oks2: List<&2, Bool>) -> Data:
   {Gw.Grown.at(En.Run.env(x), C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)), En.Run.n(x)), Nil{}), Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Gw.Far(Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))), Ex.Wasm.grants(En.Run.oks(x)), En.Run.base(x), En.Run.o(x), En.Run.gl(x), c, En.Run.pages(x), En.Run.mem(x), En.Run.oks(x))) == S.At(En.Run.env(x), C.As.code(Lo.Low.code(Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys)), En.Run.n(x)), Nil{}), Con{S.I(x0), En.Run.base(x)}, Fg.put(En.Run.ls(x), En.Run.t(x), Ps.Value(h, l)), Ms.St(En.Run.o(x), En.Run.gl(x), En.Run.pages(x), mem2, oks2)) : R.Cfg}
 
-def grow.step(+x: En.Run, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +x0: U32, +hi: U32, +mem2: Ms.Two, +oks2: List<&2, Bool>, +fc: {N.fits(32n, c) == True{} : Bool}, +few: A.Few(Ms.Two.q(En.Run.mem(x))), +rd: En.Run.live(x),
+def grow.step(+x: En.Run, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +x0: U32, +hi: U32, +mem2: Ms.Two, +oks2: List<&2, Bool>, +fc: {N.fits(Nms.n32(), c) == True{} : Bool}, +few: A.Few(Ms.Two.q(En.Run.mem(x))), +rd: En.Run.live(x),
   eq: FarEq(x, h, l, ys, c, x0, mem2, oks2),
   sg: {Bool.pick(U32, H.sign(x0), 4294967295, 0) == hi : U32},
   pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}, Con{Fg.El.u{U32.from_nat(c)}, Nil{}}, h, l), q0, En.Run.cost(x, Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}))) ->
@@ -215,7 +216,7 @@ def grow.step(+x: En.Run, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), 
        Pa.frag(En.Run.pl(x2), ys1, ys0, [Fg.Fr.as{C.As.op{C.Op.extend{True{}}}}], Con{Fg.El.u{x0}, Nil{}}, h, l, Con{Fg.El.w{Bool.pick(U32, H.sign(x0), 4294967295, 0), x0}, Nil{}}, h, l, En.Run.ready(x, rd), {==}, {==})
        : R.Goes(En.Run.fx(x), En.Run.pos(x2, ys1, Con{Fg.El.u{x0}, Nil{}}, h, l), En.Run.pos(x2, ys0, Con{Fg.El.w{hi, x0}, Nil{}}, h, l), En.Run.cost(x, ys1), En.Run.cost(x, ys0)))))
 
-def grow.given(+x: En.Run, +w: Nt.Wd, +r: Nt.Res, +h: U32, +l: U32, +m2: Sa.Wds(), +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +x0: U32, +hi: U32, +mem2: Ms.Two, +oks2: List<&2, Bool>, +fc: {N.fits(32n, c) == True{} : Bool}, +few: A.Few(Ms.Two.q(En.Run.mem(x))), +lv: En.Run.live(x),
+def grow.given(+x: En.Run, +w: Nt.Wd, +r: Nt.Res, +h: U32, +l: U32, +m2: Sa.Wds(), +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +x0: U32, +hi: U32, +mem2: Ms.Two, +oks2: List<&2, Bool>, +fc: {N.fits(Nms.n32(), c) == True{} : Bool}, +few: A.Few(Ms.Two.q(En.Run.mem(x))), +lv: En.Run.live(x),
   eq: FarEq(x, h, l, ys, c, x0, mem2, oks2),
   sg: {Bool.pick(U32, H.sign(x0), 4294967295, 0) == hi : U32}, ri: Re.Is(En.Run.n(x), w, hi, x0),
   +lt: {Nat.is_lt(Sa.Len(En.Run.ws(x)), U32.to_nat(En.Run.t(x))) == True{} : Bool},
@@ -241,7 +242,7 @@ def grow.live(+x: En.Run, +c: Nat, +e2: {Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.me
     Li.fixed(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv),
     Li.shape(En.Run.fx(x), En.Run.n(x), En.Run.hp(x), En.Run.ws(x), En.Run.ls(x), En.Run.t(x), En.Run.gl(x), mem, m, En.Run.gs(x), En.Run.pages(x), En.Run.max(x), lv))
 
-def grow.yes(+x: En.Run, +oks0: List<&2, Bool>, +rest: List<&2, Bool>, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +fc: {N.fits(32n, c) == True{} : Bool},
+def grow.yes(+x: En.Run, +oks0: List<&2, Bool>, +rest: List<&2, Bool>, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +fc: {N.fits(Nms.n32(), c) == True{} : Bool},
   +e2: {Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), En.Run.max(x)) == True{} : Bool},
   +few: A.Few(Ms.Two.q(En.Run.mem(x))), +ep: {Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())) == Ms.Two.q(En.Run.mem(x)) : Nat},
   +ar: Sa.Arrays(Nt.Mem.get(En.Run.m(x), Nt.Flat.at()), En.Run.max(x), En.Run.mem(x), En.Run.n(x)),
@@ -262,7 +263,7 @@ def grow.yes(+x: En.Run, +oks0: List<&2, Bool>, +rest: List<&2, Bool>, f: Nt.Wd 
     lt, grow.live(x0, c, e2, ar, lv, rest), pre, ih(Nt.Wd.num{Nt.Flat.pages(fl)}, m2, mem2, rest))
 
 # in: the pages are within the limit
-def grow.if(in: Bool, oks: List<&2, Bool>, +x: En.Run, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +fc: {N.fits(32n, c) == True{} : Bool},
+def grow.if(in: Bool, oks: List<&2, Bool>, +x: En.Run, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l: U32, +c0: R.Cfg, +q0: Nat, +ys: Pc.Is(), +c: Nat, +fc: {N.fits(Nms.n32(), c) == True{} : Bool},
   +e1: {Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), Gw.Limit(Ex.Wasm.Fixed.pages(En.Run.fx(x)))) == in : Bool},
   +e2: {Nat.is_le(Nat.add(c, Ms.Two.q(En.Run.mem(x))), En.Run.max(x)) == in : Bool},
   +few: A.Few(Ms.Two.q(En.Run.mem(x))), +ep: {Nt.Flat.pages(Nt.Mem.get(En.Run.m(x), Nt.Flat.at())) == Ms.Two.q(En.Run.mem(x)) : Nat},
@@ -328,7 +329,7 @@ def grow.word(a: Nt.Wd, +x: En.Run, f: Nt.Wd -> Nt.State -> Nt.Res, +h: U32, +l:
   +lv: En.Run.live(x), +hi: U32, +lo: U32, ri: Re.Is(En.Run.n(x), a, hi, lo),
   pre: R.Goes(En.Run.fx(x), c0, En.Run.pos(x, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}), Con{Fg.El.w{hi, lo}, Nil{}}, h, l), q0, En.Run.cost(x, Em.Put.wrap(Con{Em.Instr.flat_grow{}, Em.Put.op(Em.Opcode.extend_s{}, Em.Put.set(U32.from_nat(Sa.Len(En.Run.ws(x))), ys))}))),
   ih: GrowCont(x, ys, f)) -> En.Run.does(x, Nt.Res.num(Some{a}, c => Nt.Res.made(Nt.State.flat.grow(En.Run.state(x), c), f)), c0, q0):
-  Nv.wd.at.f(16n, Nt.Res, a, u => Nt.Res.num(Some{u}, c => Nt.Res.made(Nt.State.flat.grow(En.Run.state(x), c), f)), _ => Nt.Res.wrong{},
+  Nv.wd.at.f(Nms.n16(), Nt.Res, a, u => Nt.Res.num(Some{u}, c => Nt.Res.made(Nt.State.flat.grow(En.Run.state(x), c), f)), _ => Nt.Res.wrong{},
     u => res => Re.Is(En.Run.n(x), u, hi, lo) -> En.Run.does(x, res, c0, q0),
     _ => _ => Unit{}, {==},
     c => ri0 => grow.num(x, c, f, h, l, c0, q0, ys, lt, lv, hi, lo, ri0, pre, ih))(ri)

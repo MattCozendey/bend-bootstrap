@@ -16,6 +16,7 @@ import ../../Model/shared/shared/syntax.bend as Sx
 import ../../Model/shared/exec.bend as Ex
 import ../flo.bend as Fo
 import ../../../../Shared/proofs/half.bend as H
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # The code after an instruction on floats
 # ---------------------------------------
@@ -128,7 +129,7 @@ def Is.at_get(x: Sx.Wasm.Instr, t: U32) -> Bool:
 def Is.at_num(x: Sx.Wasm.Instr, hi: U32, lo: U32) -> Bool:
   match x:
     case Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{w}}:
-      Cmp.is_eq(Word.cmp(64n, w, H.W64(hi, lo)))
+      Cmp.is_eq(Word.cmp(Nu.n64(), w, H.W64(hi, lo)))
     case _:
       False{}
 
@@ -219,7 +220,7 @@ def How.unop(o: Sx.Wasm.Unop, st: List<&2, Sx.Wasm.Value>) -> How:
     case Con{Sx.Wasm.Value.i32{_}, _}:
       How.plain{}
     case Con{Sx.Wasm.Value.f32{x}, rest}:
-      How.float{F32.Float32.out(Ex.Wasm.funop(23n, 8n, o, x)), rest}
+      How.float{F32.Float32.out(Ex.Wasm.funop(Nu.n23(), 8n, o, x)), rest}
     case _:
       How.other{}
 
@@ -230,7 +231,7 @@ def How.binop(o: Sx.Wasm.Binop, st: List<&2, Sx.Wasm.Value>) -> How:
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.i32{_}, _}}:
       How.plain{}
     case Con{Sx.Wasm.Value.f32{y}, Con{Sx.Wasm.Value.f32{x}, rest}}:
-      How.float{F32.Float32.out(Ex.Wasm.fbinop(23n, 8n, o, x, y)), rest}
+      How.float{F32.Float32.out(Ex.Wasm.fbinop(Nu.n23(), 8n, o, x, y)), rest}
     case _:
       How.other{}
 
@@ -318,11 +319,11 @@ def Nops(n: Nat, k: List<&2, Sx.Wasm.Instr>) -> List<&2, Sx.Wasm.Instr>:
       Con{Sx.Wasm.Instr.nop{}, Nops(p, k)}
 
 # the word on the stack
-def Canon.value(w: Word(32n)) -> Sx.Wasm.Value:
+def Canon.value(w: Word(Nu.n32())) -> Sx.Wasm.Value:
   Sx.Wasm.Value.i64{H.W64(0, U32{w})}
 
 # a frame after a step; none when the code is not ours
-def Blind.float(k: Maybe<&2, List<&2, Sx.Wasm.Instr>>, old: Maybe<&2, Sx.Wasm.Value>, t: U32, +w: Word(32n), labels: List<&2, Ex.Wasm.Label>, results: Nat, st: List<&2, Sx.Wasm.Value>, ls: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store) -> Maybe<&2, Ex.Wasm.Step>:
+def Blind.float(k: Maybe<&2, List<&2, Sx.Wasm.Instr>>, old: Maybe<&2, Sx.Wasm.Value>, t: U32, +w: Word(Nu.n32()), labels: List<&2, Ex.Wasm.Label>, results: Nat, st: List<&2, Sx.Wasm.Value>, ls: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store) -> Maybe<&2, Ex.Wasm.Step>:
   match k old:
     case Some{rest} Some{_}:
       Some{Ex.Wasm.Step.next{Ex.Wasm.Frame{Nops(11n, rest), labels, results, Con{Canon.value(w), st}, Ex.Wasm.put(Sx.Wasm.Value, ls, t, Canon.value(w))}, s}}

@@ -40,6 +40,7 @@ import ./arr_set.bend as As2
 import ./arr_join.bend as Aj
 import ../../Flow/impl.bend as Fl
 import ../../../Shared/proofs/numop.bend as No
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Which arrays are small
 # ----------------------
@@ -240,15 +241,15 @@ def same.run(+q: Nat, +a1: Nat, +s1: Nat, +ux: Bool, +k: Nat, +t1: A.Sh, +ea1: L
   %e : Nodes(ds, max, s, Node.run(3n+q, x, Nt.Wd.arr{a2, s2, _, uy}, s, fs), x, Nt.Wd.arr{a2, s2, _, uy}, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, _, s2, ea2)))
   same.go(q, a1, s1, ux, k, t1, ea1, a2, s2, uy, t2, ea2, ds, max, s, fs, env, (%g : Aj.Space(s, Aj.Node(), [x, Nt.Wd.arr{a2, s2, _, uy}]); sp), deep, sees1, l1, sees2, (%g : Sp.Le(Nat.add(Nt.Flat.size(_), s2), A.Els.len(ea2)); l2), (%g : T(s, x, Nt.Wd.arr{a2, s2, _, uy}, True{}); t))
 
-def four() -> {An.Pow(23n) == 8388608 : U32}:
+def four() -> {An.Pow(Nu.n23()) == 8388608 : U32}:
   {==}
 
 def most.of(+d: Nat, +x: U32, e: {An.Pow(d) == x : U32}, le: Sp.Le(d, Nt.Flat.depth())) -> {U32.to_nat(x) == Nt.Flat.size(d) : Nat}:
   %e : {U32.to_nat(_) == Nt.Flat.size(d) : Nat}
   An.pow.nat(d, le)
 
-def lt.most(+k: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608) == True{} : Bool}) -> Sp.Le(1n+k, 23n):
-  lt.of(k, 23n, 8388608, most.of(23n, 8388608, four(), {==}), dk, g)
+def lt.most(+k: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608) == True{} : Bool}) -> Sp.Le(1n+k, Nu.n23()):
+  lt.of(k, Nu.n23(), 8388608, most.of(Nu.n23(), 8388608, four(), {==}), dk, g)
 
 # two arrays
 def both.run(+q: Nat, +a1: Nat, +s1: Nat, +ux: Bool, +k: Nat, +t1: A.Sh, +ea1: List<&2, A.Row()>, +a2: Nat, +s2: Nat, +uy: Bool, +j: Nat, +t2: A.Sh, +ea2: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k, ux}, Nt.Wd.arr{a2, s2, j, uy}]),

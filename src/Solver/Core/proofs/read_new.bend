@@ -21,6 +21,7 @@ import ./read_names.bend as Rn
 import ./read_letter.bend as Rl
 import ./read_number.bend as Rm
 import ../../../Compiler/Prims/proofs/kit.bend as Pr
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Names for a list of bytes, in their order
 # =========================================
@@ -92,7 +93,7 @@ def new_is(+letters: Nat, +names: Nat) -> {C.Names.new(letters, names) == Da.na(
     {R.Names{Ar.arr(R.Letter, Ar.Fill(R.Letter, letters, R.Letter{0, 0, 0})), Ar.arr(U32, Ar.Fill(U32, letters, 0)), U32.sub(U.U(P.Pow(letters)), 1), 1, U.U(P.Pow(letters)), Ar.arr(U32, Ar.Fill(U32, letters, 0)), 1, _} == Da.na(New(letters, names)) : R.Names}
   {==}
 
-def new_tb(+d: Nat, +e: Nat, hd: Bo.True(Nat.is_le(d, 24n)), he: Bo.True(Nat.is_le(e, 24n))) -> Rn.Tb<New(d, e), Zero(), [Nil{}], e>:
+def new_tb(+d: Nat, +e: Nat, hd: Bo.True(Nat.is_le(d, Nu.n24())), he: Bo.True(Nat.is_le(e, Nu.n24()))) -> Rn.Tb<New(d, e), Zero(), [Nil{}], e>:
   Rn.Tb{Ar.Fill(R.Letter, d, R.Letter{0, 0, 0}), Ar.Fill(U32, d, 0), Ar.Fill(U32, d, 0), d, Zero(), {==}, {==}, hd, he,
     fill_full(R.Letter, d, R.Letter{0, 0, 0}), fill_full(U32, d, 0), fill_full(U32, d, 0),
     Se.LtOk.zero{{==}, {==}, fill_at(R.Letter, d, R.Letter{0, 0, 0}, 0), Unit{}}, Ar.Both{Rn.Link.zero{{==}}, Unit{}},
@@ -284,6 +285,6 @@ def known_new() -> Bo.True(New.all(Kn.Known.names(), [Nil{}])):
 def known_is() -> {Grow(Kn.Known.names(), [Nil{}]) == Con{Nil{}, Kt.Kt.names()} : Mg.Names}:
   {==}
 
-def begun(+letters: Nat, +names: Nat, hl: Bo.True(Nat.is_le(letters, 24n)), hn: Bo.True(Nat.is_le(names, 24n))) -> Added<Con{Nil{}, Kt.Kt.names()}, names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names))>:
+def begun(+letters: Nat, +names: Nat, hl: Bo.True(Nat.is_le(letters, Nu.n24())), hn: Bo.True(Nat.is_le(names, Nu.n24()))) -> Added<Con{Nil{}, Kt.Kt.names()}, names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names))>:
   %known_is() : Added<_, names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names))>
   add(Kn.Known.names(), [Nil{}], names, C.Names.new(letters, names), known_new(), Added.on{New(letters, names), Zero(), new_is(letters, names), new_tb(letters, names, hl, hn)})

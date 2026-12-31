@@ -24,6 +24,7 @@ import ./checks.bend as Ck
 import ./start.bend as St
 import ./asks.bend as As
 import ./others.bend as Ot
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # A dispatch of the machine
 # =========================
@@ -32,7 +33,7 @@ def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
 def Fits(+n: Nat) -> Data:
-  Yes(N.fits(32n, n))
+  Yes(N.fits(Nu.n32(), n))
 
 # Numbers
 # -------
@@ -50,16 +51,16 @@ def mod.nat(+a: Nat, +b: Nat, +q: Nat, ha: Fits(a), hb: Fits(b), e: {Nat.mod(a, 
   Equal.trans(U32, U32.mod(U.U(a), U.U(b)), U.U(Nat.mod(a, b)), U.U(q), Dv.u32.mod(a, b, ha, hb), Equal.cong(Nat, U32, x => U.U(x), Nat.mod(a, b), q, e))
 
 def times.one(+n: Nat, +h: Fits(n)) -> {U32.mul(U.U(n), 1) == U.U(n) : U32}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.mul(_, 1) == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.mul(32n, N.from(32n, n), N.from(32n, 1n)), N.from(32n, n),
-    Equal.trans(Word(32n), Word.mul(32n, N.from(32n, n), N.from(32n, 1n)), N.from(32n, Nat.mul(n, 1n)), N.from(32n, n), U.mul(32n, n, 1n, h),
-      Equal.cong(Nat, Word(32n), x => N.from(32n, x), Nat.mul(n, 1n), n, Li.mul.one(n))))
+  %Equal.sym(U32, U.U(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {U32.mul(_, 1) == _ : U32}
+  Equal.cong(Word(Nu.n32()), U32, w => U32{w}, Word.mul(Nu.n32(), N.from(Nu.n32(), n), N.from(Nu.n32(), 1n)), N.from(Nu.n32(), n),
+    Equal.trans(Word(Nu.n32()), Word.mul(Nu.n32(), N.from(Nu.n32(), n), N.from(Nu.n32(), 1n)), N.from(Nu.n32(), Nat.mul(n, 1n)), N.from(Nu.n32(), n), U.mul(Nu.n32(), n, 1n, h),
+      Equal.cong(Nat, Word(Nu.n32()), x => N.from(Nu.n32(), x), Nat.mul(n, 1n), n, Li.mul.one(n))))
 
 def plus.zero(+n: Nat) -> {U32.add(U.U(n), 0) == U.U(n) : U32}:
   Equal.trans(U32, U32.add(U.U(n), 0), U.U(Nat.add(n, 0n)), U.U(n), U.add(n, 0n), Equal.cong(Nat, U32, x => U.U(x), Nat.add(n, 0n), n, K.add.zero(n)))
 
 def fits.less(+n: Nat, +g: Nat, +h: L.Le(1n+n, g), +f: Fits(g)) -> Fits(n):
-  N.fits.le(32n, n, g, K.le.trans(n, 1n+n, g, K.le.succ(n, n, K.le.refl(n)), h), f)
+  N.fits.le(Nu.n32(), n, g, K.le.trans(n, 1n+n, g, K.le.succ(n, n, K.le.refl(n)), h), f)
 
 # The number of the lane, as the shader reads it
 # ----------------------------------------------
@@ -292,34 +293,34 @@ def start(+words: Nat, +n: Nat, +g: U32, +turns: Nat, +h: L.Le(1n+n, U32.to_nat(
 # Quiet lanes
 # -----------
 
-def other.if(b: Bool, +w: Word(32n), e: {Cmp.is_eq(Word.cmp(32n, w, Word.zero(32n))) == b : Bool}, h: Yes(U32.is_lt(0, U32{w}))) -> Yes(Bool.not(b)):
+def other.if(b: Bool, +w: Word(Nu.n32()), e: {Cmp.is_eq(Word.cmp(Nu.n32(), w, Word.zero(Nu.n32()))) == b : Bool}, h: Yes(U32.is_lt(0, U32{w}))) -> Yes(Bool.not(b)):
   match b:
     case False{}:
       {==}
     case True{}:
-      K.ff({False{} == True{} : Bool}, (%W.eq.word(32n, w, Word.zero(32n), W.is_eq.cmp(Word.cmp(32n, w, Word.zero(32n)), e)) : Yes(U32.is_lt(0, U32{_})); h))
+      K.ff({False{} == True{} : Bool}, (%W.eq.word(Nu.n32(), w, Word.zero(Nu.n32()), W.is_eq.cmp(Word.cmp(Nu.n32(), w, Word.zero(Nu.n32())), e)) : Yes(U32.is_lt(0, U32{_})); h))
 
 def other(n: U32, h: Yes(U32.is_lt(0, n))) -> Yes(As.Other(n)):
   match n:
     case U32{+w}:
-      other.if(Cmp.is_eq(Word.cmp(32n, w, Word.zero(32n))), w, {==}, h)
+      other.if(Cmp.is_eq(Word.cmp(Nu.n32(), w, Word.zero(Nu.n32()))), w, {==}, h)
 
 # the turns are the bound and r more
-def quiet.begin(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +h: Yes(U32.is_lt(0, n)), +e: L.Le(71n, turns)) -> Od.Quiet(71n, Ck.Code(), As.Begin(n, more, turns)):
-  %K.le.sub(71n, turns, e) : Od.Quiet(71n, Ck.Code(), As.Begin(n, more, _))
-  Ot.quiet(n, more, Nat.sub(turns, 71n), other(n, h))
+def quiet.begin(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +h: Yes(U32.is_lt(0, n)), +e: L.Le(Nu.n71(), turns)) -> Od.Quiet(Nu.n71(), Ck.Code(), As.Begin(n, more, turns)):
+  %K.le.sub(Nu.n71(), turns, e) : Od.Quiet(Nu.n71(), Ck.Code(), As.Begin(n, more, _))
+  Ot.quiet(n, more, Nat.sub(turns, Nu.n71()), other(n, h))
 
 def less.nat(+a: U32, +b: U32, h: Yes(U32.is_lt(a, b))) -> L.Le(1n+U32.to_nat(a), U32.to_nat(b)):
   K.lt.le(U32.to_nat(a), U32.to_nat(b), (%Nt.lt.to(a, b) : Yes(_); h))
 
 # LAW: each lane but the lane 0 starts, and is quiet
-def others(+words: Nat, +g: U32, +n: U32, +turns: Nat, +h: Yes(U32.is_lt(0, n)), +k: Yes(U32.is_lt(n, g)), +e: L.Le(71n, turns)) ->
+def others(+words: Nat, +g: U32, +n: U32, +turns: Nat, +h: Yes(U32.is_lt(0, n)), +k: Yes(U32.is_lt(n, g)), +e: L.Le(Nu.n71(), turns)) ->
   Sigma<&2, &1, Ln.Lane, l => Od.And({Ds.Lane.start(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), n, Ds.Which.of(n, Groups(g), One()), turns) == Some{l} : Maybe<&2, Ln.Lane>},
-    Od.Quiet(71n, Ds.Code.of(Ck.Tree(words)), l))>:
+    Od.Quiet(Nu.n71(), Ds.Code.of(Ck.Tree(words)), l))>:
   (As.Begin(n, Zeros(), turns),
     ((%back(n) : {Ds.Lane.start(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), _, Ds.Which.of(_, Groups(g), One()), turns) == Some{As.Begin(_, Zeros(), turns)} : Maybe<&2, Ln.Lane>};
       start(words, U32.to_nat(n), g, turns, less.nat(n, g, k))),
-    (%Equal.sym(Ln.Code, Ds.Code.of(Ck.Tree(words)), Ck.Code(), code(words)) : Od.Quiet(71n, _, As.Begin(n, Zeros(), turns)); quiet.begin(n, Zeros(), turns, h, e))))
+    (%Equal.sym(Ln.Code, Ds.Code.of(Ck.Tree(words)), Ck.Code(), code(words)) : Od.Quiet(Nu.n71(), _, As.Begin(n, Zeros(), turns)); quiet.begin(n, Zeros(), turns, h, e))))
 
 def nought() -> {U.U(0n) == 0 : U32}:
   {==}
@@ -346,14 +347,14 @@ def Bounds(k: Nat) -> List<&2, Nat>:
     case 0n:
       Nil{}
     case 1n+p:
-      Con{71n, Bounds(p)}
+      Con{Nu.n71(), Bounds(p)}
 
-def sum(k: Nat) -> {Od.Sum(Bounds(k)) == Nat.mul(k, 71n) : Nat}:
+def sum(k: Nat) -> {Od.Sum(Bounds(k)) == Nat.mul(k, Nu.n71()) : Nat}:
   match k:
     case 0n:
       {==}
     case 1n++p:
-      Equal.cong(Nat, Nat, x => Nat.add(71n, x), Od.Sum(Bounds(p)), Nat.mul(p, 71n), sum(p))
+      Equal.cong(Nat, Nat, x => Nat.add(Nu.n71(), x), Od.Sum(Bounds(p)), Nat.mul(p, Nu.n71()), sum(p))
 
 def Both(+a: Maybe<&2, Ln.Lane>, +b: Maybe<&2, List<&2, Ln.Lane>>) -> Maybe<&2, List<&2, Ln.Lane>>:
   Maybe.bind(&2, Ln.Lane, List<&2, Ln.Lane>, a, l => Maybe.map(&2, List<&2, Ln.Lane>, List<&2, Ln.Lane>, ls => Con{l, ls}, b))
@@ -382,7 +383,7 @@ def lanes.con(+p: Nat, +words: Nat, +n: Nat, +g: U32, +turns: Nat) -> {Ds.Lanes.
       : Maybe<&2, List<&2, Ln.Lane>>}
   lanes.next(p, U.U(n), Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), Groups(g), turns)
 
-def sum.pred(+p: Nat) -> {Od.Sum(Bounds(p)) == Nat.mul(K.pred(1n+p), 71n) : Nat}:
+def sum.pred(+p: Nat) -> {Od.Sum(Bounds(p)) == Nat.mul(K.pred(1n+p), Nu.n71()) : Nat}:
   sum(p)
 
 def later.con(+p: Nat, +n: Nat, +turns: Nat) -> {Con{As.Begin(U.U(n), Zeros(), turns), Later(p, 1n+n, turns)} == Later(1n+p, n, turns) : List<&2, Ln.Lane>}:
@@ -412,7 +413,7 @@ def more.nat(+n: Nat, +g: U32, h: L.Le(2n+n, U32.to_nat(g))) -> Yes(U32.is_lt(0,
   %Equal.sym(Nat, U32.to_nat(U.U(1n+n)), 1n+n, U321.to.from(1n+n, fits.less(1n+n, U32.to_nat(g), h, Nt.to.fits(g)))) : Yes(Nat.is_lt(0n, _))
   {==}
 
-def later.quiet(k: Nat, +n: Nat, +g: U32, +turns: Nat, +h: L.Le(Nat.add(k, 1n+n), U32.to_nat(g)), +e: L.Le(71n, turns)) -> Od.Quiets(Bounds(k), Ck.Code(), Later(k, 1n+n, turns)):
+def later.quiet(k: Nat, +n: Nat, +g: U32, +turns: Nat, +h: L.Le(Nat.add(k, 1n+n), U32.to_nat(g)), +e: L.Le(Nu.n71(), turns)) -> Od.Quiets(Bounds(k), Ck.Code(), Later(k, 1n+n, turns)):
   match k:
     case 0n:
       Unit{}
@@ -450,10 +451,10 @@ def later.first(+p: Nat, +turns: Nat) -> {Con{As.Begin(0, Zeros(), turns), Later
   later.con(p, 0n, turns)
 
 def whole(m: Nat, +k0: Nat, +g: U32, +e: {U32.to_nat(g) == m : Nat}, +turns: Nat, +c: Ln.Code, +t: Mm.Buffers, +bs: Mm.Buffers, +order: List<&2, Nat>, +ec: {Ck.Code() == c : Ln.Code}, +z: L.Le(1n, m),
-  +h: L.Le(71n, turns), x: L.Goes(k0, c, t, As.Begin(0, Zeros(), turns), bs)) -> Od.Done(Nat.add(k0, Nat.mul(K.pred(m), 71n)), c, t, Ds.Run.on{Later(m, 0n, turns), bs}, order):
+  +h: L.Le(Nu.n71(), turns), x: L.Goes(k0, c, t, As.Begin(0, Zeros(), turns), bs)) -> Od.Done(Nat.add(k0, Nat.mul(K.pred(m), Nu.n71())), c, t, Ds.Run.on{Later(m, 0n, turns), bs}, order):
   match m:
     case 0n:
-      K.ff(Od.Done(Nat.add(k0, Nat.mul(K.pred(0n), 71n)), c, t, Ds.Run.on{Later(0n, 0n, turns), bs}, order), z)
+      K.ff(Od.Done(Nat.add(k0, Nat.mul(K.pred(0n), Nu.n71())), c, t, Ds.Run.on{Later(0n, 0n, turns), bs}, order), z)
     case 1n++p:
       %sum.pred(p) : Od.Done(Nat.add(k0, _), c, t, Ds.Run.on{Later(1n+p, 0n, turns), bs}, order)
       %later.first(p, turns) : Od.Done(Nat.add(k0, Od.Sum(Bounds(p))), c, t, Ds.Run.on{_, bs}, order)
@@ -464,13 +465,13 @@ def whole(m: Nat, +k0: Nat, +g: U32, +e: {U32.to_nat(g) == m : Nat}, +turns: Nat
 
 # LAW: when the lane 0, alone, ends within k0 steps and leaves the buffers t, the dispatch does the same, for each number of
 # groups and in each order
-def dispatch(+words: Nat, +g: U32, +turns: Nat, +bs: Mm.Buffers, +order: List<&2, Nat>, +k0: Nat, +t: Mm.Buffers, +l0: Ln.Lane, +z: Yes(U32.is_lt(0, g)), +h: L.Le(71n, turns),
+def dispatch(+words: Nat, +g: U32, +turns: Nat, +bs: Mm.Buffers, +order: List<&2, Nat>, +k0: Nat, +t: Mm.Buffers, +l0: Ln.Lane, +z: Yes(U32.is_lt(0, g)), +h: L.Le(Nu.n71(), turns),
   +e: {Ds.Lane.start(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), 0, Ds.Which.of(0, Groups(g), One()), turns) == Some{l0} : Maybe<&2, Ln.Lane>},
   x: L.Goes(k0, Ds.Code.of(Ck.Tree(words)), t, l0, Mm.Buffers.settle(bs))) ->
-  Od.Done(Nat.add(k0, Nat.mul(K.pred(U32.to_nat(g)), 71n)), Ds.Code.of(Ck.Tree(words)), t, Ds.Run.new(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), Groups(g), turns, bs), order):
+  Od.Done(Nat.add(k0, Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), Ds.Code.of(Ck.Tree(words)), t, Ds.Run.new(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), Groups(g), turns, bs), order):
   +c = Ds.Code.of(Ck.Tree(words))
   +first = K.some.inj(Ln.Lane, l0, As.Begin(0, Zeros(), turns), Equal.trans(Maybe<&2, Ln.Lane>, Some{l0}, Ds.Lane.start(Ck.Tree(words), c, 0, Ds.Which.of(0, Groups(g), One()), turns), Some{As.Begin(0, Zeros(), turns)},
     Equal.sym(Maybe<&2, Ln.Lane>, Ds.Lane.start(Ck.Tree(words), c, 0, Ds.Which.of(0, Groups(g), One()), turns), Some{l0}, e), zero(words, g, turns, z)))
-  %Equal.sym(Ds.Run, Ds.Run.new(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), Groups(g), turns, bs), Ds.Run.on{Later(U32.to_nat(g), 0n, turns), Mm.Buffers.settle(bs)}, new(words, g, turns, bs)) : Od.Done(Nat.add(k0, Nat.mul(K.pred(U32.to_nat(g)), 71n)), c, t, _, order)
+  %Equal.sym(Ds.Run, Ds.Run.new(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), Groups(g), turns, bs), Ds.Run.on{Later(U32.to_nat(g), 0n, turns), Mm.Buffers.settle(bs)}, new(words, g, turns, bs)) : Od.Done(Nat.add(k0, Nat.mul(K.pred(U32.to_nat(g)), Nu.n71())), c, t, _, order)
   whole(U32.to_nat(g), k0, g, {==}, turns, c, t, Mm.Buffers.settle(bs), order, Equal.sym(Ln.Code, c, Ck.Code(), code(words)), less.nat(0, g, z), h,
     (%first : L.Goes(k0, c, t, _, Mm.Buffers.settle(bs)); x))

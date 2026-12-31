@@ -15,6 +15,7 @@ import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./state.bend as Sa
 import ./writes.bend as Wr
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The words
 # ---------
@@ -57,7 +58,7 @@ def get(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +mem: Mm.Wasm.Bytes(), -n: Nu.Num
       get(k2, rest, p, 1n+j, mem, n, b, l)
 
 # words after the word i
-def after(k: Nat, ws: Sa.Wds(), +j: Nat, +i: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +hi: A.Has(p, i), +l: {Nat.is_lt(i, j) == True{} : Bool}, +q: In(k, j, p), h: Sa.Cells(k, j, ws, mem, n)) -> Sa.Cells(k, j, ws, A.Mem.set(i, mem, v), n):
+def after(k: Nat, ws: Sa.Wds(), +j: Nat, +i: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +v: Word(Nms.n64()), -n: Nu.Nums, +few: A.Few(p), +hi: A.Has(p, i), +l: {Nat.is_lt(i, j) == True{} : Bool}, +q: In(k, j, p), h: Sa.Cells(k, j, ws, mem, n)) -> Sa.Cells(k, j, ws, A.Mem.set(i, mem, v), n):
   match k ws:
     case 0n _:
       Unit{}
@@ -71,7 +72,7 @@ def after(k: Nat, ws: Sa.Wds(), +j: Nat, +i: Nat, +p: Nat, +mem: Mm.Wasm.Bytes()
         after(k2, rest, 1n+j, i, p, mem, v, n, few, hi, K.lt.succ(i, j, l), in.rest(k2, j, p, q), b))
 
 # the word i of ws changes, and it is there after that
-def set(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +w: Nt.Wd, +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +q: In(k, j, p), +l: {Nat.is_lt(i, k) == True{} : Bool}, h: Sa.Cells(k, j, ws, mem, n), hw: Re.Is(n, w, H.hi(v), H.lo(v))) ->
+def set(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes(), +w: Nt.Wd, +v: Word(Nms.n64()), -n: Nu.Nums, +few: A.Few(p), +q: In(k, j, p), +l: {Nat.is_lt(i, k) == True{} : Bool}, h: Sa.Cells(k, j, ws, mem, n), hw: Re.Is(n, w, H.hi(v), H.lo(v))) ->
   Sa.Cells(k, j, Nt.Flat.sets(ws, i, w), A.Mem.set(Nat.add(i, j), mem, v), n):
   match k ws i:
     case 0n +ws0 +i0:
@@ -160,7 +161,7 @@ def read(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, -n: Nu.Nums, +a: Nat, l: A.Has(max,
   %K.add.zero(a) : Re.Is(n, At(Nt.Flat.ws(f), a), H.hi(A.Mem.word(_, Ms.Two.f(mem))), H.lo(A.Mem.word(_, Ms.Two.f(mem))))
   get(A.Pages.words(max), Nt.Flat.ws(f), a, 0n, Ms.Two.f(mem), n, d, l)
 
-def write(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, +n: Nu.Nums, +a: Nat, +w: Nt.Wd, +v: Word(64n), +hm: A.Few(max), l: A.Has(max, a), h: Sa.Arrays(f, max, mem, n), hw: Re.Is(n, w, H.hi(v), H.lo(v))) ->
+def write(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, +n: Nu.Nums, +a: Nat, +w: Nt.Wd, +v: Word(Nms.n64()), +hm: A.Few(max), l: A.Has(max, a), h: Sa.Arrays(f, max, mem, n), hw: Re.Is(n, w, H.hi(v), H.lo(v))) ->
   Sa.Arrays(Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(f), a, w), Nt.Flat.pages(f)}, max, Ms.Two.far(mem, A.Mem.set(a, Ms.Two.f(mem), v)), n):
   (e, r) = h
   (c, d) = r

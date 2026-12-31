@@ -21,6 +21,7 @@ import ./store_mk.bend as Mk
 import ./kind_view.bend as Kv
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # How many indexes a term needs, by its number
 # ============================================
@@ -34,12 +35,12 @@ def nat_no(-G: Type, -n: Nat, e: {1n+n == 0n : Nat}) -> G:
 def gt_nat(x: U32, y: U32) -> {U32.is_gt(x, y) == Nat.is_gt(U32.to_nat(x), U32.to_nat(y)) : Bool}:
   match x y:
     case U32{+a} U32{+b}:
-      Equal.cong(Cmp, Bool, z => Cmp.is_gt(z), Word.cmp(32n, a, b), Nat.cmp(N.to(32n, a), N.to(32n, b)), Q.cmp.to(32n, a, b))
+      Equal.cong(Cmp, Bool, z => Cmp.is_gt(z), Word.cmp(Nu.n32(), a, b), Nat.cmp(N.to(Nu.n32(), a), N.to(Nu.n32(), b)), Q.cmp.to(Nu.n32(), a, b))
 
 # a number of 24 bits has the next one
 def inc_nat(+x: U32, h: {U32.is_lt(x, 4294967295) == True{} : Bool}) -> {U32.to_nat(U32.inc(x)) == 1n+U32.to_nat(x) : Nat}:
   +q = U32.to_nat(x)
-  +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, Gr.nat_ok(x))),
+  +f = Equal.trans(Bool, N.fits(Nu.n32(), 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(Nu.n32(), 1n+q), Q.below.top(q, Gr.nat_ok(x))),
     (%Equal.sym(U32, U.U(q), x, Gr.back(x)) : {U32.is_lt(_, 4294967295) == True{} : Bool}; h))
   %Gr.back(x) : {U32.to_nat(U32.inc(_)) == 1n+q : Nat}
   U321.to.from(1n+q, f)
@@ -85,7 +86,7 @@ type Loosed<-m: St.M, -r: S.St & U32, -n: Nat> is Data:
   Loosed{l: U32, e: {r == (St.st(m), l) : S.St & U32}, nl: {U32.to_nat(l) == n : Nat}, fl: {B.Fits(24n, l) == True{} : Bool}}
 
 def loosed_if(
-  +m: St.M, +t: U32, -n: Nat, b: Bool, +l: U32, +eb: {U32.is_lt(l, 3) == b : Bool}, el: {S.Ref.loose(t) == U32.min(l, 3) : U32}, nl: {U32.to_nat(l) == n : Nat}, fl: {B.Fits(24n, l) == True{} : Bool},
+  +m: St.M, +t: U32, -n: Nat, b: Bool, +l: U32, +eb: {U32.is_lt(l, 3) == b : Bool}, el: {S.Ref.loose(t) == U32.min(l, 3) : U32}, nl: {U32.to_nat(l) == n : Nat}, fl: {B.Fits(Nu.n24(), l) == True{} : Bool},
   far: Far<U32.is_lt(l, 3), {S.Loose.go(Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n), St.st(m), t) == (St.st(m), l) : S.St & U32}>
 ) -> Loosed<m, S.Loose.of(St.st(m), t), n>:
   match b:
@@ -127,18 +128,18 @@ def knd_is(+t: U32, -k: Nat, +j: U32, e: {Mg.Knd(t) == k : Nat}, -b: Bool, h: {N
   %e : {S.Ref.is(t, j) == Nat.is_eq(_, U32.to_nat(j)) : Bool}
   Na.eq.to(S.Ref.kind(t), j)
 
-def levels_fit(+x: U32, h: {Nat.is_lt(U32.to_nat(x), U32.to_nat(S.LEVELS())) == True{} : Bool}) -> {Nat.is_lt(1n+U32.to_nat(x), P.Pow(24n)) == True{} : Bool}:
-  K.le.lt.lt(1n+U32.to_nat(x), U32.to_nat(S.LEVELS()), P.Pow(24n), K.lt.le(U32.to_nat(x), U32.to_nat(S.LEVELS()), h), B.nat_fits(24n, S.LEVELS(), {==}))
+def levels_fit(+x: U32, h: {Nat.is_lt(U32.to_nat(x), U32.to_nat(S.LEVELS())) == True{} : Bool}) -> {Nat.is_lt(1n+U32.to_nat(x), P.Pow(Nu.n24())) == True{} : Bool}:
+  K.le.lt.lt(1n+U32.to_nat(x), U32.to_nat(S.LEVELS()), P.Pow(Nu.n24()), K.lt.le(U32.to_nat(x), U32.to_nat(S.LEVELS()), h), B.nat_fits(Nu.n24(), S.LEVELS(), {==}))
 
 def levels_low(+x: U32, h: {U32.is_lt(x, S.LEVELS()) == True{} : Bool}) -> {U32.is_lt(x, 4294967295) == True{} : Bool}:
   Q.lt.trans(x, S.LEVELS(), 4294967295, h, {==})
 
-def weight_var(-m: St.M, +t: U32, +ek: {Mg.Knd(t) == 23n : Nat}, el: {S.Ref.loose(t) == U32.min(U32.inc(S.Ref.at(t)), 3) : U32}, +lt: {U32.is_lt(S.Ref.at(t), S.LEVELS()) == True{} : Bool}) -> Weight<m, t, 1n+U32.to_nat(S.Ref.at(t))>:
+def weight_var(-m: St.M, +t: U32, +ek: {Mg.Knd(t) == Nu.n23() : Nat}, el: {S.Ref.loose(t) == U32.min(U32.inc(S.Ref.at(t)), 3) : U32}, +lt: {U32.is_lt(S.Ref.at(t), S.LEVELS()) == True{} : Bool}) -> Weight<m, t, 1n+U32.to_nat(S.Ref.at(t))>:
   +x = S.Ref.at(t)
   +en = inc_nat(x, levels_low(x, lt))
   Weight{U32.inc(x), el, en,
-    B.fits_nat(24n, U32.inc(x), (%Equal.sym(Nat, U32.to_nat(U32.inc(x)), 1n+U32.to_nat(x), en) : {Nat.is_lt(_, P.Pow(24n)) == True{} : Bool}; levels_fit(x, Q.lt.nat(x, S.LEVELS(), lt)))),
-    Far.yes{(%Equal.sym(Bool, S.Ref.is(t, S.K.VAR()), True{}, knd_is(t, 23n, S.K.VAR(), ek, True{}, {==})) : {S.Loose.go(Bool.pick(Nat, _, 1n, 2n), St.st(m), t) == (St.st(m), U32.inc(x)) : S.St & U32}; {==})}}
+    B.fits_nat(Nu.n24(), U32.inc(x), (%Equal.sym(Nat, U32.to_nat(U32.inc(x)), 1n+U32.to_nat(x), en) : {Nat.is_lt(_, P.Pow(Nu.n24())) == True{} : Bool}; levels_fit(x, Q.lt.nat(x, S.LEVELS(), lt)))),
+    Far.yes{(%Equal.sym(Bool, S.Ref.is(t, S.K.VAR()), True{}, knd_is(t, Nu.n23(), S.K.VAR(), ek, True{}, {==})) : {S.Loose.go(Bool.pick(Nat, _, 1n, 2n), St.st(m), t) == (St.st(m), U32.inc(x)) : S.St & U32}; {==})}}
 
 def weight_eq(-m: St.M, -t: U32, -T: Bk.Term, -T2: Bk.Term, e: {T == T2 : Bk.Term}, w: Weight<m, t, Mg.Term.loose(T2)>) -> Weight<m, t, Mg.Term.loose(T)>:
   %Equal.sym(Bk.Term, T, T2, e) : Weight<m, t, Mg.Term.loose(_)>
@@ -214,7 +215,7 @@ def and_or_w(w: Nat, x: Word(w), y: Word(w), z: Word(w)) -> {Word.and(w, Word.or
 def and_or(x: U32, y: U32, z: U32) -> {U32.and(U32.or(x, y), z) == U32.or(U32.and(x, z), U32.and(y, z)) : U32}:
   match x y z:
     case U32{+a} U32{+b} U32{+c}:
-      Equal.cong(Word(32n), U32, q => U32{q}, Word.and(32n, Word.or(32n, a, b), c), Word.or(32n, Word.and(32n, a, c), Word.and(32n, b, c)), and_or_w(32n, a, b, c))
+      Equal.cong(Word(Nu.n32()), U32, q => U32{q}, Word.and(Nu.n32(), Word.or(Nu.n32(), a, b), c), Word.or(Nu.n32(), Word.and(Nu.n32(), a, c), Word.and(Nu.n32(), b, c)), and_or_w(Nu.n32(), a, b, c))
 
 def fits_zero(+x: U32, h: {B.Fits(0n, x) == True{} : Bool}) -> {U32.is_zero(x) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_zero(x), Nat.is_eq(U32.to_nat(x), 0n), Na.eq.to(x, 0)) : Bo.True(_)
@@ -255,9 +256,9 @@ def less_if(b: Bool, +x: U32, +d: Nat, h: {Nat.is_gt(U32.to_nat(x), d) == b : Bo
       +n = U32.to_nat(x)
       %Gr.back(x) : {U32.to_nat(U32.sub(_, U.U(d))) == Nat.sub(n, d) : Nat}
       %Equal.sym(U32, U32.sub(U.U(n), U.U(d)), U.U(Nat.sub(n, d)), U.sub(n, d, gt_le(n, d, h))) : {U32.to_nat(_) == Nat.sub(n, d) : Nat}
-      U321.to.from(Nat.sub(n, d), N.fits.le(32n, Nat.sub(n, d), n, K.sub.le(n, d), Gr.nat_ok(x)))
+      U321.to.from(Nat.sub(n, d), N.fits.le(Nu.n32(), Nat.sub(n, d), n, K.sub.le(n, d), Gr.nat_ok(x)))
 
-def less(+x: U32, +d: Nat, +fd: Bo.True(N.fits(32n, d))) -> {U32.to_nat(S.U32.less(x, U.U(d))) == Nat.sub(U32.to_nat(x), d) : Nat}:
+def less(+x: U32, +d: Nat, +fd: Bo.True(N.fits(Nu.n32(), d))) -> {U32.to_nat(S.U32.less(x, U.U(d))) == Nat.sub(U32.to_nat(x), d) : Nat}:
   %Equal.sym(Bool, U32.is_gt(x, U.U(d)), Nat.is_gt(U32.to_nat(x), d), (%U321.to.from(d, fd) : {U32.is_gt(x, U.U(d)) == Nat.is_gt(U32.to_nat(x), _) : Bool}; gt_nat(x, U.U(d)))) : {U32.to_nat(Bool.pick(U32, _, U32.sub(x, U.U(d)), 0)) == Nat.sub(U32.to_nat(x), d) : Nat}
   less_if(Nat.is_gt(U32.to_nat(x), d), x, d, {==})
 
@@ -295,21 +296,21 @@ def max(+x: U32, +y: U32) -> {U32.to_nat(U32.max(x, y)) == Mg.Most(U32.to_nat(x)
   %Equal.sym(Nat, U32.to_nat(Bool.pick(U32, U32.is_lt(x, y), y, x)), Bool.pick(Nat, U32.is_lt(x, y), U32.to_nat(y), U32.to_nat(x)), pick_nat(U32.is_lt(x, y), y, x)) : {_ == Mg.Most(U32.to_nat(x), U32.to_nat(y)) : Nat}
   most_if(U32.is_lt(x, y), U32.to_nat(x), U32.to_nat(y), Equal.sym(Bool, U32.is_lt(x, y), Nat.is_lt(U32.to_nat(x), U32.to_nat(y)), Na.lt.to(x, y)))
 
-def max_fits(b: Bool, -x: U32, -y: U32, fx: {B.Fits(24n, x) == True{} : Bool}, fy: {B.Fits(24n, y) == True{} : Bool}) -> {B.Fits(24n, Bool.pick(U32, b, y, x)) == True{} : Bool}:
+def max_fits(b: Bool, -x: U32, -y: U32, fx: {B.Fits(Nu.n24(), x) == True{} : Bool}, fy: {B.Fits(Nu.n24(), y) == True{} : Bool}) -> {B.Fits(Nu.n24(), Bool.pick(U32, b, y, x)) == True{} : Bool}:
   match b:
     case True{}:
       fy
     case False{}:
       fx
 
-def max_24(+x: U32, +y: U32, fx: {B.Fits(24n, x) == True{} : Bool}, fy: {B.Fits(24n, y) == True{} : Bool}) -> {B.Fits(24n, U32.max(x, y)) == True{} : Bool}:
-  %Equal.sym(U32, U32.max(x, y), Bool.pick(U32, U32.is_lt(x, y), y, x), max_pick(x, y)) : {B.Fits(24n, _) == True{} : Bool}
+def max_24(+x: U32, +y: U32, fx: {B.Fits(Nu.n24(), x) == True{} : Bool}, fy: {B.Fits(Nu.n24(), y) == True{} : Bool}) -> {B.Fits(Nu.n24(), U32.max(x, y)) == True{} : Bool}:
+  %Equal.sym(U32, U32.max(x, y), Bool.pick(U32, U32.is_lt(x, y), y, x), max_pick(x, y)) : {B.Fits(Nu.n24(), _) == True{} : Bool}
   max_fits(U32.is_lt(x, y), x, y, fx, fy)
 
-def less_24(+x: U32, +d: Nat, +fd: Bo.True(N.fits(32n, d)), fx: {B.Fits(24n, x) == True{} : Bool}) -> {B.Fits(24n, S.U32.less(x, U.U(d))) == True{} : Bool}:
-  B.fits_nat(24n, S.U32.less(x, U.U(d)),
-    (%Equal.sym(Nat, U32.to_nat(S.U32.less(x, U.U(d))), Nat.sub(U32.to_nat(x), d), less(x, d, fd)) : {Nat.is_lt(_, P.Pow(24n)) == True{} : Bool};
-     K.le.lt.lt(Nat.sub(U32.to_nat(x), d), U32.to_nat(x), P.Pow(24n), K.sub.le(U32.to_nat(x), d), B.nat_fits(24n, x, fx))))
+def less_24(+x: U32, +d: Nat, +fd: Bo.True(N.fits(Nu.n32(), d)), fx: {B.Fits(Nu.n24(), x) == True{} : Bool}) -> {B.Fits(Nu.n24(), S.U32.less(x, U.U(d))) == True{} : Bool}:
+  B.fits_nat(Nu.n24(), S.U32.less(x, U.U(d)),
+    (%Equal.sym(Nat, U32.to_nat(S.U32.less(x, U.U(d))), Nat.sub(U32.to_nat(x), d), less(x, d, fd)) : {Nat.is_lt(_, P.Pow(Nu.n24())) == True{} : Bool};
+     K.le.lt.lt(Nat.sub(U32.to_nat(x), d), U32.to_nat(x), P.Pow(Nu.n24()), K.sub.le(U32.to_nat(x), d), B.nat_fits(Nu.n24(), x, fx))))
 
 def sub_zero(d: Nat) -> {Nat.sub(0n, d) == 0n : Nat}:
   match d:
@@ -319,7 +320,7 @@ def sub_zero(d: Nat) -> {Nat.sub(0n, d) == 0n : Nat}:
       {==}
 
 def pair_open(
-  +m: St.M, +a: U32, +b: U32, +d: Nat, +fd: Bo.True(N.fits(32n, d)), -x: Nat, -y: Nat, la: Loosed<m, S.Loose.of(St.st(m), a), x>, lb: Loosed<m, S.Loose.of(St.st(m), b), y>
+  +m: St.M, +a: U32, +b: U32, +d: Nat, +fd: Bo.True(N.fits(Nu.n32(), d)), -x: Nat, -y: Nat, la: Loosed<m, S.Loose.of(St.st(m), a), x>, lb: Loosed<m, S.Loose.of(St.st(m), b), y>
 ) -> Loosed<m, S.Loose.pair.a(b, U.U(d), S.Loose.of(St.st(m), a)), Mg.Most(x, Nat.sub(y, d))>:
   match la lb:
     case Loosed{+l, e, +nl, fl} Loosed{+l2, e2, +nl2, +fl2}:
@@ -333,7 +334,7 @@ def pair_open(
         max_24(l, S.U32.less(l2, U.U(d)), fl, less_24(l2, d, fd, fl2))}
 
 def pair_if(
-  +m: St.M, +a: U32, +b: U32, +d: Nat, fd: Bo.True(N.fits(32n, d)), -x: Nat, -y: Nat, +wa: Weight<m, a, x>, +wb: Weight<m, b, y>, z: Bool, +ez: {S.Ref.is_closed(U32.or(a, b)) == z : Bool}
+  +m: St.M, +a: U32, +b: U32, +d: Nat, fd: Bo.True(N.fits(Nu.n32(), d)), -x: Nat, -y: Nat, +wa: Weight<m, a, x>, +wb: Weight<m, b, y>, z: Bool, +ez: {S.Ref.is_closed(U32.or(a, b)) == z : Bool}
 ) -> Loosed<m, S.Loose.pair.if(z, St.st(m), a, b, U.U(d)), Mg.Most(x, Nat.sub(y, d))>:
   match z:
     case False{}:
@@ -347,6 +348,6 @@ def pair_if(
 
 # of a, and of b under d binders
 def pair(
-  +m: St.M, +a: U32, +b: U32, +d: Nat, fd: Bo.True(N.fits(32n, d)), -x: Nat, -y: Nat, wa: Weight<m, a, x>, wb: Weight<m, b, y>
+  +m: St.M, +a: U32, +b: U32, +d: Nat, fd: Bo.True(N.fits(Nu.n32(), d)), -x: Nat, -y: Nat, wa: Weight<m, a, x>, wb: Weight<m, b, y>
 ) -> Loosed<m, S.Loose.pair(St.st(m), a, b, U.U(d)), Mg.Most(x, Nat.sub(y, d))>:
   pair_if(m, a, b, d, fd, x, y, wa, wb, S.Ref.is_closed(U32.or(a, b)), {==})

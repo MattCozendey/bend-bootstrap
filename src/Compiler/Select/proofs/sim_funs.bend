@@ -17,6 +17,7 @@ import ../../Runtime/proofs/arr_set.bend as As2
 import ../../Runtime/proofs/arr_new.bend as Aw
 import ./find.bend as F
 import ./sim_spec.bend as Ss
+import ../../../Shared/proofs/nums.bend as Nu
 
 # the function at the place n
 def Nth(n: Nat, fs: List<&2, Nt.Fun>) -> Maybe<&2, Nt.Fun>:
@@ -58,76 +59,76 @@ def nth.found(n: Nat, fs: List<&2, Nt.Fun>, +k: Nt.Fn, +d: Nt.Fun, h: {Others(n,
       at
 
 def leaf.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.leaf()}) == Some{Rt.Fun.leaf()} : Maybe<&2, Nt.Fun>}:
-  nth.found(72n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.leaf()}, Rt.Fun.leaf(), {==}, {==}, {==})
+  nth.found(Nu.n72(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.leaf()}, Rt.Fun.leaf(), {==}, {==}, {==})
 
 def get.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.get()}) == Some{Rt.Fun.array.get()} : Maybe<&2, Nt.Fun>}:
-  nth.found(73n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.get()}, Rt.Fun.array.get(), {==}, {==}, {==})
+  nth.found(Nu.n73(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.get()}, Rt.Fun.array.get(), {==}, {==}, {==})
 
 def old.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.old()}) == Some{Rt.Fun.array.old()} : Maybe<&2, Nt.Fun>}:
-  nth.found(74n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.old()}, Rt.Fun.array.old(), {==}, {==}, {==})
+  nth.found(Nu.n74(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.old()}, Rt.Fun.array.old(), {==}, {==}, {==})
 
 def set.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.set()}) == Some{Rt.Fun.array.set()} : Maybe<&2, Nt.Fun>}:
-  nth.found(75n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.set()}, Rt.Fun.array.set(), {==}, {==}, {==})
+  nth.found(Nu.n75(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.set()}, Rt.Fun.array.set(), {==}, {==}, {==})
 
 def room.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.room()}) == Some{Rt.Fun.array.room()} : Maybe<&2, Nt.Fun>}:
-  nth.found(76n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.room()}, Rt.Fun.array.room(), {==}, {==}, {==})
+  nth.found(Nu.n76(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.room()}, Rt.Fun.array.room(), {==}, {==}, {==})
 
 def copy.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.copy()}) == Some{Rt.Fun.array.copy()} : Maybe<&2, Nt.Fun>}:
-  nth.found(77n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.copy()}, Rt.Fun.array.copy(), {==}, {==}, {==})
+  nth.found(Nu.n77(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.copy()}, Rt.Fun.array.copy(), {==}, {==}, {==})
 
 def all.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.all()}) == Some{Rt.Fun.array.all()} : Maybe<&2, Nt.Fun>}:
-  nth.found(78n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.all()}, Rt.Fun.array.all(), {==}, {==}, {==})
+  nth.found(Nu.n78(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.all()}, Rt.Fun.array.all(), {==}, {==}, {==})
 
 def seal.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.seal()}) == Some{Rt.Fun.array.seal()} : Maybe<&2, Nt.Fun>}:
-  nth.found(79n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.seal()}, Rt.Fun.array.seal(), {==}, {==}, {==})
+  nth.found(Nu.n79(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.seal()}, Rt.Fun.array.seal(), {==}, {==}, {==})
 
 def new.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.new()}) == Some{Rt.Fun.array.new()} : Maybe<&2, Nt.Fun>}:
-  nth.found(80n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.new()}, Rt.Fun.array.new(), {==}, {==}, {==})
+  nth.found(Nu.n80(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.new()}, Rt.Fun.array.new(), {==}, {==}, {==})
 
 def node.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.node()}) == Some{Rt.Fun.node()} : Maybe<&2, Nt.Fun>}:
-  nth.found(81n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.node()}, Rt.Fun.node(), {==}, {==}, {==})
+  nth.found(Nu.n81(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.node()}, Rt.Fun.node(), {==}, {==}, {==})
 
 def join.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.join()}) == Some{Rt.Fun.array.join()} : Maybe<&2, Nt.Fun>}:
-  nth.found(82n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.join()}, Rt.Fun.array.join(), {==}, {==}, {==})
+  nth.found(Nu.n82(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.join()}, Rt.Fun.array.join(), {==}, {==}, {==})
 
 def fill.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fill()}) == Some{Rt.Fun.array.fill()} : Maybe<&2, Nt.Fun>}:
-  nth.found(83n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fill()}, Rt.Fun.array.fill(), {==}, {==}, {==})
+  nth.found(Nu.n83(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fill()}, Rt.Fun.array.fill(), {==}, {==}, {==})
 
 def find.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}:
-  nth.found(84n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.find()}, Rt.Fun.array.find(), {==}, {==}, {==})
+  nth.found(Nu.n84(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.find()}, Rt.Fun.array.find(), {==}, {==}, {==})
 
 def cell.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.cell()}) == Some{Rt.Fun.array.cell()} : Maybe<&2, Nt.Fun>}:
-  nth.found(85n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.cell()}, Rt.Fun.array.cell(), {==}, {==}, {==})
+  nth.found(Nu.n85(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.cell()}, Rt.Fun.array.cell(), {==}, {==}, {==})
 
 def fine.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fine()}) == Some{Rt.Fun.array.fine()} : Maybe<&2, Nt.Fun>}:
-  nth.found(86n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fine()}, Rt.Fun.array.fine(), {==}, {==}, {==})
+  nth.found(Nu.n86(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.fine()}, Rt.Fun.array.fine(), {==}, {==}, {==})
 
 def put.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.put()}) == Some{Rt.Fun.array.put()} : Maybe<&2, Nt.Fun>}:
-  nth.found(87n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.put()}, Rt.Fun.array.put(), {==}, {==}, {==})
+  nth.found(Nu.n87(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.put()}, Rt.Fun.array.put(), {==}, {==}, {==})
 
 def move.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.move()}) == Some{Rt.Fun.array.move()} : Maybe<&2, Nt.Fun>}:
-  nth.found(88n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.move()}, Rt.Fun.array.move(), {==}, {==}, {==})
+  nth.found(Nu.n88(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.move()}, Rt.Fun.array.move(), {==}, {==}, {==})
 
 def shape.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.shape()}) == Some{Rt.Fun.array.shape()} : Maybe<&2, Nt.Fun>}:
-  nth.found(89n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.shape()}, Rt.Fun.array.shape(), {==}, {==}, {==})
+  nth.found(Nu.n89(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.shape()}, Rt.Fun.array.shape(), {==}, {==}, {==})
 
 def high.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.high()}) == Some{Rt.Fun.array.high()} : Maybe<&2, Nt.Fun>}:
-  nth.found(90n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.high()}, Rt.Fun.array.high(), {==}, {==}, {==})
+  nth.found(Nu.n90(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.high()}, Rt.Fun.array.high(), {==}, {==}, {==})
 
 def gap.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.find.gap()}) == Some{Rt.Fun.array.find.gap()} : Maybe<&2, Nt.Fun>}:
-  nth.found(91n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.find.gap()}, Rt.Fun.array.find.gap(), {==}, {==}, {==})
+  nth.found(Nu.n91(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.find.gap()}, Rt.Fun.array.find.gap(), {==}, {==}, {==})
 
 def next.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.tidy.next()}) == Some{Rt.Fun.tidy.next()} : Maybe<&2, Nt.Fun>}:
-  nth.found(96n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.tidy.next()}, Rt.Fun.tidy.next(), {==}, {==}, {==})
+  nth.found(Nu.n96(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.tidy.next()}, Rt.Fun.tidy.next(), {==}, {==}, {==})
 
 def chunk.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.chunk()}) == Some{Rt.Fun.array.chunk()} : Maybe<&2, Nt.Fun>}:
-  nth.found(102n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.chunk()}, Rt.Fun.array.chunk(), {==}, {==}, {==})
+  nth.found(Nu.n102(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.chunk()}, Rt.Fun.array.chunk(), {==}, {==}, {==})
 
 def log.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.log()}) == Some{Rt.Fun.array.log()} : Maybe<&2, Nt.Fun>}:
-  nth.found(100n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.log()}, Rt.Fun.array.log(), {==}, {==}, {==})
+  nth.found(Nu.n100(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.log()}, Rt.Fun.array.log(), {==}, {==}, {==})
 
 def take.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.take()}) == Some{Rt.Fun.array.take()} : Maybe<&2, Nt.Fun>}:
-  nth.found(99n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.take()}, Rt.Fun.array.take(), {==}, {==}, {==})
+  nth.found(Nu.n99(), F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.take()}, Rt.Fun.array.take(), {==}, {==}, {==})
 
 def found(x: Ss.Fix) -> An.Node.found(Ss.Fix.fs(x)):
   match x:

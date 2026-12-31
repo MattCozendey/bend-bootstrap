@@ -29,6 +29,7 @@ import ./call_num.bend as Nu
 import ./call_words.bend as Wo
 import ./trie_kit.bend as Tk2
 import ../../../Shared/f32.bend as F32
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Kinds
 # -----
@@ -77,7 +78,7 @@ def pred.of(n: Nat, -y: Nt.Number) -> R.True(Gives(Nt.Prim.run(Nt.Prim.nat_pred{
     case 1n+_:
       {==}
 
-def flo.kind(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, y: Maybe<&2, Word(32n)>) -> R.True(Gives(Nt.Flo.number(two, o, x, y), Nt.Num.word{32n})):
+def flo.kind(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(Nms.n32())>, y: Maybe<&2, Word(Nms.n32())>) -> R.True(Gives(Nt.Flo.number(two, o, x, y), Nt.Num.word{Nms.n32()})):
   match two x y:
     case True{} Some{_} Some{_}:
       {==}
@@ -94,13 +95,13 @@ def flo.kind(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, y: Maybe<&2, Word(
 
 def ok.xy(x: Nt.Number, y: Nt.Number, -f: Nt.Number -> Nt.Number -> Bool,
   nn: @a: Nat -> @b: Nat -> R.True(f(Nt.Number.nat{a}, Nt.Number.nat{b})),
-  nu: @a: Nat -> @b: Word(32n) -> R.True(f(Nt.Number.nat{a}, Nt.Number.u32{U32{b}})),
+  nu: @a: Nat -> @b: Word(Nms.n32()) -> R.True(f(Nt.Number.nat{a}, Nt.Number.u32{U32{b}})),
   nw: @a: Nat -> @m: Nat -> @v: Word(m) -> R.True(f(Nt.Number.nat{a}, Nt.Number.word{m, v})),
-  un: @a: Word(32n) -> @b: Nat -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.nat{b})),
-  uu: @a: Word(32n) -> @b: Word(32n) -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.u32{U32{b}})),
-  uw: @a: Word(32n) -> @m: Nat -> @v: Word(m) -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.word{m, v})),
+  un: @a: Word(Nms.n32()) -> @b: Nat -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.nat{b})),
+  uu: @a: Word(Nms.n32()) -> @b: Word(Nms.n32()) -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.u32{U32{b}})),
+  uw: @a: Word(Nms.n32()) -> @m: Nat -> @v: Word(m) -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.word{m, v})),
   wn: @n: Nat -> @w: Word(n) -> @b: Nat -> R.True(f(Nt.Number.word{n, w}, Nt.Number.nat{b})),
-  wu: @n: Nat -> @w: Word(n) -> @b: Word(32n) -> R.True(f(Nt.Number.word{n, w}, Nt.Number.u32{U32{b}})),
+  wu: @n: Nat -> @w: Word(n) -> @b: Word(Nms.n32()) -> R.True(f(Nt.Number.word{n, w}, Nt.Number.u32{U32{b}})),
   ww: @n: Nat -> @w: Word(n) -> @m: Nat -> @v: Word(m) -> R.True(f(Nt.Number.word{n, w}, Nt.Number.word{m, v}))) -> R.True(f(x, y)):
   match x y:
     case Nt.Number.nat{a} Nt.Number.nat{b}: nn(a, b)
@@ -195,20 +196,20 @@ def prim.kind(p: Nt.Prim, x: Nt.Number, y: Nt.Number) -> R.True(Gives(Nt.Prim.ru
     case Nt.Prim.u32_fit{+m}:
       match x:
         case Nt.Number.nat{_}: {==}
-        case Nt.Number.u32{U32{+w}}: kind.if(Nat.is_le(m, 32n), Nt.Number.word{m, Sd.Word.resize(32n, m, w)}, Nt.Num.word{m}, Vn.nat.same(m))
+        case Nt.Number.u32{U32{+w}}: kind.if(Nat.is_le(m, Nms.n32()), Nt.Number.word{m, Sd.Word.resize(Nms.n32(), m, w)}, Nt.Num.word{m}, Vn.nat.same(m))
         case Nt.Number.word{_, _}: {==}
     case Nt.Prim.word_u32{+m}:
       match x:
         case Nt.Number.nat{_}: {==}
         case Nt.Number.u32{_}: {==}
-        case Nt.Number.word{+n, +w}: kind.if(Nat.is_eq(m, n), Nt.Number.u32{U32{Sd.Word.resize(n, 32n, w)}}, Nt.Num.u32{}, {==})
+        case Nt.Number.word{+n, +w}: kind.if(Nat.is_eq(m, n), Nt.Number.u32{U32{Sd.Word.resize(n, Nms.n32(), w)}}, Nt.Num.u32{}, {==})
     case Nt.Prim.word_nat{+m}:
       match x:
         case Nt.Number.nat{_}: {==}
         case Nt.Number.u32{_}: {==}
         case Nt.Number.word{+n, +w}: kind.if(Nat.is_eq(m, n), Nt.Number.nat{Word.to_nat(n, w)}, Nt.Num.nat{}, {==})
     case Nt.Prim.u32_word{}:
-      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_word{}, a, b), Nt.Num.word{32n}),
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_word{}, a, b), Nt.Num.word{Nms.n32()}),
         _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
     case Nt.Prim.word_tail{+m}:
       match x:

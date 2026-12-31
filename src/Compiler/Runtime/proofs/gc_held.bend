@@ -9,6 +9,7 @@ import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
 import ./gc_keep.bend as Kp
+import ../../../Shared/proofs/nums.bend as Nu
 
 # the word w does not point to a word between lo and hi
 def Still(+lo: Nat, +hi: Nat, w: Nt.Wd) -> Data:
@@ -38,7 +39,7 @@ def Plain(+lo: Nat, +hi: Nat, +w: Nt.Wd) -> Data:
   Sp.And({Nt.Test.run(Nt.Test.ptr{}, w, any()) == Some{False{}} : Maybe<&2, Bool>}, Still(lo, hi, w))
 
 def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
-  Nv.wd.at.f(17n, K.P2(Bool, Maybe<&2, Bool>), w,
+  Nv.wd.at.f(Nu.n17(), K.P2(Bool, Maybe<&2, Bool>), w,
     u => Bool.pick(K.P2(Bool, Maybe<&2, Bool>), Sp.Wd.is_plain(u), (Wd.is_fwd(u), Nt.Test.run(Nt.Test.fwd{}, u, any())), (False{}, Some{False{}})),
     _ => (False{}, Some{False{}}),
     u => r => {Sp.Wd.is_plain(u) == True{} : Bool} -> {Bool.pick(K.P2(Bool, Maybe<&2, Bool>), Sp.Wd.is_plain(u), (Wd.is_fwd(u), Nt.Test.run(Nt.Test.fwd{}, u, any())), (False{}, Some{False{}})) == r : K.P2(Bool, Maybe<&2, Bool>)} -> Quiet(u),
@@ -49,7 +50,7 @@ def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
     {==}, _ => _ => _ => _ => _ => _ => ({==}, {==}))(h, {==})
 
 def plain.still(+lo: Nat, +hi: Nat, +w: Nt.Wd, +h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Plain(lo, hi, w):
-  (Nv.wd.at.f(17n, Maybe<&2, Bool>, w,
+  (Nv.wd.at.f(Nu.n17(), Maybe<&2, Bool>, w,
     u => Bool.pick(Maybe<&2, Bool>, Sp.Wd.is_plain(u), Nt.Test.run(Nt.Test.ptr{}, u, any()), Some{False{}}),
     _ => Some{False{}},
     u => r => {Sp.Wd.is_plain(u) == True{} : Bool} -> {Bool.pick(Maybe<&2, Bool>, Sp.Wd.is_plain(u), Nt.Test.run(Nt.Test.ptr{}, u, any()), Some{False{}}) == r : Maybe<&2, Bool>} -> {Nt.Test.run(Nt.Test.ptr{}, u, any()) == Some{False{}} : Maybe<&2, Bool>},

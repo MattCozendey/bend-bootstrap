@@ -21,6 +21,7 @@ import ../../../../Compiler/Flat/proofs/bytes_walk.bend as Bw
 import ./bytes_env.bend as En
 import ./bytes_flat.bend as Ft
 import ./bytes_case.bend as Ca
+import ../../../../Shared/proofs/nums.bend as Nu
 
 def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
@@ -186,13 +187,13 @@ def words.rel(ws: List<&2, Nt.Exp>, q: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +l: 
     case Con{_, _} 0n:
       match w:
 
-def words.loads(q: Nat, +l: Nat, +i: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, i), 16n) == True{} : Bool}) -> Words(Sl.Exp.loads(q, l, i), q, 5n+r, 1n+l, r):
+def words.loads(q: Nat, +l: Nat, +i: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, i), Nu.n16()) == True{} : Bool}) -> Words(Sl.Exp.loads(q, l, i), q, 5n+r, 1n+l, r):
   match q:
     case 0n:
       Unit{}
     case 1n+(+p):
       +g = few
-      (En.near.load(l, i, r, Ca.few.i(p, i, g)), words.loads(p, l, 1n+i, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, 16n) == True{} : Bool}; g : {Nat.is_le(Nat.add(p, 1n+i), 16n) == True{} : Bool})))
+      (En.near.load(l, i, r, Ca.few.i(p, i, g)), words.loads(p, l, 1n+i, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, Nu.n16()) == True{} : Bool}; g : {Nat.is_le(Nat.add(p, 1n+i), Nu.n16()) == True{} : Bool})))
 
 def less.four(+r: Nat) -> {Nat.is_le(1n+r, 5n+r) == True{} : Bool}:
   Li.lin([r], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{0n}}, {==}, {==})
@@ -212,7 +213,7 @@ def words.locs(q: Nat, +i: Nat, +l: Nat, +r: Nat, u: {Nat.is_le(Nat.add(q, i), l
       +g = u
       (near.set(i, l, r, K.le.lt(i, l, K.le.trans(1n+i, 1n+Nat.add(p, i), l, more.i(p, i), g))), words.locs(p, 1n+i, l, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, l) == True{} : Bool}; g : {Nat.is_le(Nat.add(p, 1n+i), l) == True{} : Bool})))
 
-def arm.words(f: Sl.Fields, +q: Nat, +l: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, 0n), 16n) == True{} : Bool}) -> Words(Bw.Arm.words(f, q, l), q, 5n+r, Bw.Arm.l(f, q, l), r):
+def arm.words(f: Sl.Fields, +q: Nat, +l: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, 0n), Nu.n16()) == True{} : Bool}) -> Words(Bw.Arm.words(f, q, l), q, 5n+r, Bw.Arm.l(f, q, l), r):
   match f:
     case Sl.Fields.load{}:
       words.loads(q, l, 0n, r, few)
@@ -227,7 +228,7 @@ def arm.l(f: Sl.Fields, +q: Nat, +l: Nat) -> {Nat.is_le(1n+l, Bw.Arm.l(f, q, l))
       more.i(q, 1n+l)
 
 # the fields of a constructor, whose word is the local l
-def arm(+f: Sl.Fields, +q: Nat, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat, +few: {Nat.is_le(Nat.add(q, 0n), 16n) == True{} : Bool}, st: Is(env, kn, n, es, l, r)) ->
+def arm(+f: Sl.Fields, +q: Nat, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +r: Nat, +few: {Nat.is_le(Nat.add(q, 0n), Nu.n16()) == True{} : Bool}, st: Is(env, kn, n, es, l, r)) ->
   Is(Fa.Env.levels(q, 1n+n, env), By.Env.with(kn, By.Loads.know(q, r)), Nat.add(q, 1n+n), Bw.Arm.es(f, q, l, es), Bw.Arm.l(f, q, l), r):
   +e = {Nt.Exp.loc{l} : Nt.Exp}
   +m = Bw.Arm.l(f, q, l)

@@ -31,6 +31,7 @@ import ./solver_rest.bend as R
 import ./solver_told.bend as To
 import ./term_refs.bend as Tr
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nms
 
 # A question that rests on no hole is answered with all that one run of the core says
 # ==================================================================================
@@ -197,14 +198,14 @@ def size_fit(-why: List<&2, V.Why>, +step: Nat, +ds: Ctx.Defs(), +r: Ctx.Names()
 # What the run says of right defs
 # -------------------------------
 
-def fit_or(b: Bool, +n: Sl.Sizes, +ds: Ctx.Defs(), +r: Ctx.Names(), e: {Nu.fits(32n, Ru.Len(ds)) == b : Bool}, z: Ru.Room<ds, r>, l: Sl.Letters(True{}, n, ds, r, Ru.Len(ds))) -> Bo.True(Nu.fits(32n, Ru.Len(ds))):
+def fit_or(b: Bool, +n: Sl.Sizes, +ds: Ctx.Defs(), +r: Ctx.Names(), e: {Nu.fits(Nms.n32(), Ru.Len(ds)) == b : Bool}, z: Ru.Room<ds, r>, l: Sl.Letters(True{}, n, ds, r, Ru.Len(ds))) -> Bo.True(Nu.fits(Nms.n32(), Ru.Len(ds))):
   match b z:
     case True{} _:
       e
     case False{} Ru.Room.fits{hf}:
       hf
     case False{} Ru.Room.own{hn}:
-      Ru.huge_at(Bo.True(Nu.fits(32n, Ru.Len(ds))), Ru.Len(ds), n, ds, r, {==}, e, hn, l)
+      Ru.huge_at(Bo.True(Nu.fits(Nms.n32(), Ru.Len(ds))), Ru.Len(ds), n, ds, r, {==}, e, hn, l)
 
 def not_in(b: Bool, +c: Ctx.Names(), +r: Ctx.Names(), +k: Ctx.Name(), +hc: O.In(c, r), x: Bo.False(Th.Names.has(r, k)), e: {Th.Names.has(c, k) == b : Bool}) -> Bo.False(b):
   match b:
@@ -257,7 +258,7 @@ def clear_tells(+book: Ctx.Defs(), +open: Ctx.Names(), +t: V.Tried, +ks: Ctx.Nam
 # What the last run says of right defs
 def last_found(+t: V.Tried, +ks: Ctx.Names(), +r: Ctx.Names(), +c: Ctx.Names(), +hc: O.In(c, r), +ep: {V.Names.part(ks, V.Tried.x(t)) == V.Part.of(c) : V.Part}, +f: V.Failed, +m: Ls.Among<f, V.Tried.fails(t)>, +n: Sl.Sizes, +ds: Ctx.Defs(), +eh: {V.Core.heard(n, ds) == V.Heard{Ls.Failed.why(f), Ls.Failed.sure(f)} : V.Heard},
   +room: Ru.Room<ds, r>, +hi: Bo.True(Y.Names.in(ks, V.Part.s(V.Job.p(V.Failed.j(f))))), +l: Sl.Letters(True{}, n, ds, r, List.length(&2, Bk.Def, ds))) -> Clears(t, ks):
-  +hf = fit_or(Nu.fits(32n, Ru.Len(ds)), n, ds, r, {==}, room, l)
+  +hf = fit_or(Nu.fits(Nms.n32(), Ru.Len(ds)), n, ds, r, {==}, room, l)
   +hs = {(%eh : Bo.True(Le.Sure(_)); To.sure_core(n, ds, hf)) : Bo.True(Ls.Failed.sure(f))}
   +fs = V.Tried.fails(t)
   Bo.or.r(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(fs, ks, V.Names.part(ks, V.Tried.x(t))), Tl.clear_mem(fs, f, ks, V.Names.part(ks, V.Tried.x(t)), m, clears_if(f, ks, V.Names.part(ks, V.Tried.x(t)), hs, hi,

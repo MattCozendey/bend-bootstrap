@@ -21,6 +21,7 @@ import ./store_two.bend as Tw
 import ./store_is.bend as Si
 import ./rows_bits.bend as Rb
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Lists of labels
 # ===============
@@ -102,9 +103,9 @@ def second(-k: Bool, kn: Mk.Knows<k>, y: Bool, -z: Bool, h: Bo.True(Bool.and(Boo
       K.and.r(Bool.or(x, y), z, (%Equal.sym(Bool, x, k, e) : Bo.True(Bool.and(Bool.or(_, y), z)); h))
 
 # the rest of a list needs no index
-def rest_closed(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, -i: U32, +mm: U32, +a: U32, +b: U32, +cc: U32, in: Mg.In<w, Mg.Ent{i, mm, a, b, cc}>, km: {U32.shrn(mm, 27n) == 24 : U32}) -> Bo.True(S.Ref.is_closed(b)):
+def rest_closed(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, -i: U32, +mm: U32, +a: U32, +b: U32, +cc: U32, in: Mg.In<w, Mg.Ent{i, mm, a, b, cc}>, km: {U32.shrn(mm, Nu.n27()) == 24 : U32}) -> Bo.True(S.Ref.is_closed(b)):
   %km : Bo.True(Bool.or(Bool.not(U32.is_eq(_, 24)), S.Ref.is_closed(b)))
-  second(St.Ctx.checks(c), Mk.knows(c, w, m, ok), Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc)))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)), part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{i, mm, a, b, cc}, in, St.Mark(m), St.ok_rows(c, w, m, ok)))
+  second(St.Ctx.checks(c), Mk.knows(c, w, m, ok), Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc)))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, Nu.n27()), 24)), S.Ref.is_closed(b)), part_ok(St.Ctx.checks(c), w, w, St.M.rows(m), Mg.Ent{i, mm, a, b, cc}, in, St.Mark(m), St.ok_rows(c, w, m, ok)))
 
 def whole_nz(-k: Bool, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -i: U32, -mm: U32, -a: U32, -b: U32, -cc: U32, h: R.Whole<k, w, rows, i, mm, a, b, cc>) -> Bo.False(U32.is_zero(S.Ref.at(i))):
   match h:
@@ -326,7 +327,7 @@ def labs_view(-NN: Mg.Names, -w: Mg.Rows, -t: U32, -ks: List<&2, Mg.Name>, v: Mg
 
 # a number of the kind of an enum has its labels
 def labs_of(-NN: Mg.Names, -w: Mg.Rows, +t: U32, -ks: List<&2, Mg.Name>, p: Mg.Is<NN, w, t, Bk.Term.Enu{ks}>, h: Bo.True(S.Ref.is(t, S.K.ENU()))) -> Mg.Labs<NN, w, Mg.Idx(t), ks>:
-  labs_view(NN, w, t, ks, Mg.Is.view(NN, w, t, Bk.Term.Enu{ks}, p, 20n, Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), 20, Q.eq.of(S.Ref.kind(t), 20, h))))
+  labs_view(NN, w, t, ks, Mg.Is.view(NN, w, t, Bk.Term.Enu{ks}, p, Nu.n20(), Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), 20, Q.eq.of(S.Ref.kind(t), 20, h))))
 
 def enum_as(-NN: Mg.Names, -w: Mg.Rows, +t: U32, +e: U32, +js: List<&2, Mg.Name>, -a: U32, -l: U32, -b: Bool, el: {l == 0 : U32}, ea: {S.Ref.at(t) == a : U32}, eb: {Mg.Ref.is_new(t) == b : Bool}, r: B.RefIs<e, 20, a, l, b>, p: Mg.Labs<NN, w, Mg.Idx(t), js>) -> Mg.Is<NN, w, e, Bk.Term.Enu{js}>:
   match r:

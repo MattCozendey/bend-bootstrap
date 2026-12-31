@@ -36,6 +36,7 @@ import ../../../../Program/impl.bend as Pg
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ./few_names.bend as Few
 import ./few_select.bend as Few1
+import ../../../../Shared/proofs/nums.bend as Nu
 
 # Tables
 # ------
@@ -282,7 +283,7 @@ def Cost(xs: N.Keys()) -> Nat:
     case Nil{}:
       0n
     case Con{_, rest}:
-      Nat.add(24n, Cost(rest))
+      Nat.add(Nu.n24(), Cost(rest))
 
 # Lists
 # -----
@@ -386,8 +387,8 @@ def body.sub(+v: Bk.Term) -> N.Sub(Fe.Names(v), Pre(Long.names(v, Nil{}))):
 # Nodes
 # -----
 
-def name.big(+l: Nat) -> {Nat.is_le(19n, Nat.add(l, Nat.mul(71n, 1n+l))) == True{} : Bool}:
-  L.lin([l, Nat.mul(52n, 1n+l)], L.C{19n}, L.P{L.V{0n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}}}}}}}}}}}}}}}}}}}}, [], Unit{}, {==})
+def name.big(+l: Nat) -> {Nat.is_le(Nu.n19(), Nat.add(l, Nat.mul(Nu.n71(), 1n+l))) == True{} : Bool}:
+  L.lin([l, Nat.mul(Nu.n52(), 1n+l)], L.C{Nu.n19()}, L.P{L.V{0n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}}}}}}}}}}}}}}}}}}}}, [], Unit{}, {==})
 
 def Room24(+t: Bk.Term, +r: N.Keys()) -> Data:
   {Nat.is_le(3n+Cost(Long.names(t, r)), Nat.add(M.Size(t), Cost(r))) == True{} : Bool}
@@ -398,8 +399,8 @@ def lab.room24(k: N.Key(), +r: N.Keys()) -> Room24(Bk.Term.Lab{k}, r):
       M.room.one(M.Size(Bk.Term.Lab{Nil{}}), Cost(r), M.size.least(Bk.Term.Lab{Nil{}}))
     case Con{+c, +rest}:
       +l = List.length(&2, Word(8n), rest)
-      +w = Nat.add(l, Nat.mul(71n, 1n+l))
-      L.lin([w, Cost(r)], L.P{L.C{27n}, L.V{1n}}, L.P{L.P{L.C{8n}, L.V{0n}}, L.V{1n}}, [L.F{L.C{19n}, L.V{0n}}], (name.big(l), Unit{}), {==})
+      +w = Nat.add(l, Nat.mul(Nu.n71(), 1n+l))
+      L.lin([w, Cost(r)], L.P{L.C{Nu.n27()}, L.V{1n}}, L.P{L.P{L.C{8n}, L.V{0n}}, L.V{1n}}, [L.F{L.C{Nu.n19()}, L.V{0n}}], (name.big(l), Unit{}), {==})
 
 def mat.room24(k: N.Key(), +m2: N.Keys(), +a: Nat, +c1: Nat, +b: Nat, +cr: Nat, h: {Nat.is_le(3n+Cost(m2), Nat.add(a, c1)) == True{} : Bool}, g: {Nat.is_le(3n+c1, Nat.add(b, cr)) == True{} : Bool}) ->
   {Nat.is_le(3n+Cost(Long.mat(k, m2)), Nat.add(Nat.add(6n, Nat.add(Pg.Form.size.name(k), Nat.add(a, b))), cr)) == True{} : Bool}:
@@ -408,8 +409,8 @@ def mat.room24(k: N.Key(), +m2: N.Keys(), +a: Nat, +c1: Nat, +b: Nat, +cr: Nat, 
       L.lin([Cost(m2), a, c1, b, cr], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{9n}, L.P{L.V{1n}, L.V{3n}}}, L.V{4n}}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}], (h, (g, Unit{})), {==})
     case Con{+c, +rest}:
       +l = List.length(&2, Word(8n), rest)
-      +w = Nat.add(l, Nat.mul(71n, 1n+l))
-      L.lin([Cost(m2), a, c1, b, cr, w], L.P{L.C{27n}, L.V{0n}}, L.P{L.P{L.C{10n}, L.P{L.V{5n}, L.P{L.V{1n}, L.V{3n}}}}, L.V{4n}}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}, L.F{L.C{19n}, L.V{5n}}], (h, (g, (name.big(l), Unit{}))), {==})
+      +w = Nat.add(l, Nat.mul(Nu.n71(), 1n+l))
+      L.lin([Cost(m2), a, c1, b, cr, w], L.P{L.C{Nu.n27()}, L.V{0n}}, L.P{L.P{L.C{10n}, L.P{L.V{5n}, L.P{L.V{1n}, L.V{3n}}}}, L.V{4n}}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}, L.F{L.C{Nu.n19()}, L.V{5n}}], (h, (g, (name.big(l), Unit{}))), {==})
 
 def room24(t: Bk.Term, +r: N.Keys()) -> Room24(t, r):
   match t:

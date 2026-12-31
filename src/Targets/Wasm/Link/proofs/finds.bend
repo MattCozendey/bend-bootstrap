@@ -19,6 +19,7 @@ import ./seen.bend as Se
 import ./sim_test.bend as St
 import ./ctors.bend as Ct
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/nums.bend as Nms
 
 # The word
 # --------
@@ -85,7 +86,7 @@ def bare(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whol
   %Equal.sym(U32, lx, Re.Lw(n, x), lx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(Re.Hi(n, x), Em.Hi(Nu.Lab(n, j), 16)), U32.is_eq(_, 0)) == Ct.Bare(x, j) : Bool}
   Ct.bare(x, n, m, Se.Whole.ok(n, x, hx, lx, w), v, j, uj)
 
-def celled(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_value(x) == True{} : Bool}, +j: Tb.Key(), +uj: Nu.Used(n, j), +i: Nat, +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {Bool.and(U32.is_eq(U32.and(hx, 4294967215), Em.Hi(Nu.Lab(n, j), Tg.Count(i))), U32.is_eq(U32.and(lx, 0), 0)) == Ct.Celled(x, j, i) : Bool}:
+def celled(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_value(x) == True{} : Bool}, +j: Tb.Key(), +uj: Nu.Used(n, j), +i: Nat, +hi: {Nat.is_lt(i, Nms.n16()) == True{} : Bool}) -> {Bool.and(U32.is_eq(U32.and(hx, 4294967215), Em.Hi(Nu.Lab(n, j), Tg.Count(i))), U32.is_eq(U32.and(lx, 0), 0)) == Ct.Celled(x, j, i) : Bool}:
   +a = Em.Hi(Nu.Lab(n, j), Tg.Count(i))
   %Equal.sym(U32, U32.and(lx, 0), 0, H.u32.and.zero(lx)) : {Bool.and(U32.is_eq(U32.and(hx, 4294967215), a), U32.is_eq(_, 0)) == Ct.Celled(x, j, i) : Bool}
   %Equal.sym(U32, hx, Re.Hi(n, x), hx.eq(x, n, hx, lx, w)) : {Bool.and(U32.is_eq(U32.and(_, 4294967215), a), True{}) == Ct.Celled(x, j, i) : Bool}
@@ -102,7 +103,7 @@ def plain(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Who
   %Equal.sym(U32, U32.and(Em.Hi(a, f), 63), U32.and(f, 63), Tg.mask(a, f, 63, Lk.few(x, n, m, o), Lk.seven(x, n, o), {==})) : {U32.is_eq(_, 16) == Ct.Plain(x) : Bool}
   Ct.plain(x, n, m, o, v)
 
-def counts(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_value(x) == True{} : Bool}, +i: Nat, +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {U32.is_eq(U32.and(hx, 47), Tg.Count(i)) == Ct.Counts(x, i) : Bool}:
+def counts(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +v: {Ct.is_value(x) == True{} : Bool}, +i: Nat, +hi: {Nat.is_lt(i, Nms.n16()) == True{} : Bool}) -> {U32.is_eq(U32.and(hx, 47), Tg.Count(i)) == Ct.Counts(x, i) : Bool}:
   +a = Lk.Wd.kind(n, x)
   +f = Lk.Wd.flags(x)
   +o = Se.Whole.ok(n, x, hx, lx, w)

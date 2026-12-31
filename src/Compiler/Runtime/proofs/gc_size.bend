@@ -9,12 +9,13 @@ import ../../Native/proofs/view.bend as Nv
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_head.bend as Hd
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Native's test of a new cell, for each first word
 # ------------------------------------------------
 
-def test.ctor(+k: List<&2, Word(8n)>, +m: Nat, +n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{w, rest}) == Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, 16n)), Nt.Wd.all_flagged(Con{w, rest})) : Bool}:
-  Nv.wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{u, rest}), u => Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, 16n)), Nt.Wd.all_flagged(Con{u, rest})), {==})
+def test.ctor(+k: List<&2, Word(8n)>, +m: Nat, +n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{w, rest}) == Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, Nu.n16())), Nt.Wd.all_flagged(Con{w, rest})) : Bool}:
+  Nv.wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{u, rest}), u => Bool.and(Bool.and(Bool.and(Nat.is_eq(m, n), Nat.is_lt(0n, n)), Nat.is_lt(n, Nu.n16())), Nt.Wd.all_flagged(Con{u, rest})), {==})
 
 def test.pair0(+n: Nat, w: Nt.Wd, +rest: List<&2, Nt.Wd>) -> {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{w, rest}) == Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)) : Bool}:
   Nv.wd.eq(Bool, w, u => Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{u, rest}), _ => Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)), {==})
@@ -43,7 +44,7 @@ def bool.imp.t(a: Bool, b: Bool, ha: {a == True{} : Bool}, hi: {Bool.and(Bool.no
       K.ff({False{} == True{} : Bool}, Equal.trans(Bool, False{}, a, True{}, Equal.sym(Bool, a, False{}, e), ha))
 
 def plain.flagged(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> {Nt.Wd.is_flagged(w) == True{} : Bool}:
-  Nv.wd.at.f(21n, Bool, w,
+  Nv.wd.at.f(Nu.n21(), Bool, w,
     u => Bool.and(Bool.not(Nt.Wd.is_flagged(u)), Sp.Wd.is_plain(u)), _ => False{},
     u => b => {Sp.Wd.is_plain(u) == True{} : Bool} -> {b == Bool.and(Bool.not(Nt.Wd.is_flagged(u)), Sp.Wd.is_plain(u)) : Bool} -> {Nt.Wd.is_flagged(u) == True{} : Bool},
     +u => ha => e => bool.imp.t(Sp.Wd.is_plain(u), Nt.Wd.is_flagged(u), ha, Equal.sym(Bool, False{}, Bool.and(Bool.not(Nt.Wd.is_flagged(u)), Sp.Wd.is_plain(u)), e)),
@@ -182,10 +183,10 @@ def shape.ctor(+k: List<&2, Word(8n)>, +m: Nat, +w: Nt.Wd, +rest: List<&2, Nt.Wd
   +n = len(Con{w, rest})
   +a = Nat.is_eq(m, n)
   +b = Nat.is_lt(0n, n)
-  +c = Nat.is_lt(n, 16n)
+  +c = Nat.is_lt(n, Nu.n16())
   +d = Nt.Wd.all_flagged(Con{w, rest})
   %Equal.sym(Bool, Nt.Cell.fits(Nt.Cell.ctor{k, m}, n, Con{w, rest}), Bool.and(Bool.and(Bool.and(a, b), c), d), test.ctor(k, m, n, w, rest)) : {_ == True{} : Bool}
-  K.and.i(Bool.and(Bool.and(a, b), c), d, K.and.i(Bool.and(a, b), c, K.and.i(a, b, eq.bool(m, n, e), {==}), lt.bool(n, 16n, le)), h)
+  K.and.i(Bool.and(Bool.and(a, b), c), d, K.and.i(Bool.and(a, b), c, K.and.i(a, b, eq.bool(m, n, e), {==}), lt.bool(n, Nu.n16(), le)), h)
 
 def shape.con(+w: Nt.Wd, +rest: List<&2, Nt.Wd>, +e: {len(Con{w, rest}) == 2n : Nat}) -> {Nt.Cell.fits(Nt.Cell.con{}, len(Con{w, rest}), Con{w, rest}) == True{} : Bool}:
   %Equal.sym(Bool, Nt.Cell.fits(Nt.Cell.con{}, len(Con{w, rest}), Con{w, rest}), Nat.is_eq(len(Con{w, rest}), 2n), test.con(len(Con{w, rest}), w, rest)) : {_ == True{} : Bool}

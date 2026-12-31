@@ -33,6 +33,7 @@ import ../Build/proofs/status.bend as Bt
 import ../Build/proofs/plain.bend as Bp
 import ../Build/impl.bend as Bui
 import ../Build/program.bend as Bup
+import ../../../Shared/proofs/nums.bend as Nu
 
 # No wrong trace
 # --------------
@@ -143,6 +144,6 @@ def inside(+n: Nat, +p: Mo.Bytes()) -> Mo.Inside(Bui.Bytes.build(n, p)):
   inside.of(n, p, Bd.Bytes.are_few(p, 0), Bk.Book.read(p), {==}, {==})
 
 # the memory of the law, as holds asks for it
-def big.is(+p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +ns: List<&2, Nat>, +m: Word(64n), big: {Nat.is_le(Sn.Session.need(p, i, rs, ns), Pg.Program.memory(m)) == True{} : Bool}) ->
-  {Nat.is_le(Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n), Pg.Program.memory(m)) == True{} : Bool}:
-  Sbu.big.as(Sn.Session.need(p, i, rs, ns), Nat.add(Nat.mul(64n, Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), 16777216n), Pg.Program.memory(m), {==}, big)
+def big.is(+p: Mo.Bytes(), +i: Mo.Bytes(), +rs: List<&2, Mo.Bytes()>, +ns: List<&2, Nat>, +m: Word(Nu.n64()), big: {Nat.is_le(Sn.Session.need(p, i, rs, ns), Pg.Program.memory(m)) == True{} : Bool}) ->
+  {Nat.is_le(Nat.add(Nat.mul(Nu.n64(), Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), Nu.n16777216()), Pg.Program.memory(m)) == True{} : Bool}:
+  Sbu.big.as(Sn.Session.need(p, i, rs, ns), Nat.add(Nat.mul(Nu.n64(), Nat.add(Pg.Program.size.of(Bk.Book.read(p)), Sn.Session.largest.of(Bk.Book.read(p), ns, i, rs))), Nu.n16777216()), Pg.Program.memory(m), {==}, big)

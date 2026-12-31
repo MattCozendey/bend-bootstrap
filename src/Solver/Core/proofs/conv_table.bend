@@ -19,6 +19,7 @@ import ./facts.bend as Fa
 import ./sealed.bend as Se
 import ../eval.bend as E
 import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The table of comparisons
 # ========================
@@ -79,31 +80,31 @@ def w_xor(n: Nat, a: Word(n), b: Word(n), h: {Word.xor(n, a, b) == Word.zero(n) 
         xor_eq(x, y, Equal.cong(Word(1n+p), Bool, w => hd(p, w), WCon{Bool.xor(x, y), Word.xor(p, t, u)}, WCon{False{}, Word.zero(p)}, z)),
         w_xor(p, t, u, Equal.cong(Word(1n+p), Word(p), w => tl(p, w), WCon{Bool.xor(x, y), Word.xor(p, t, u)}, WCon{False{}, Word.zero(p)}, z)))
 
-def bits_of(x: U32) -> Word(32n):
+def bits_of(x: U32) -> Word(Nu.n32()):
   match x:
     case U32{w}:
       w
 
-def is_u(-a: Word(32n), -b: Word(32n), e: {a == b : Word(32n)}) -> {U32{a} == U32{b} : U32}:
+def is_u(-a: Word(Nu.n32()), -b: Word(Nu.n32()), e: {a == b : Word(Nu.n32())}) -> {U32{a} == U32{b} : U32}:
   %e : {U32{a} == U32{_} : U32}
   {==}
 
 def u_or_l(a: U32, b: U32, h: Bo.True(U32.is_zero(U32.or(a, b)))) -> Bo.True(U32.is_zero(a)):
   match a b:
     case U32{+x} U32{+y}:
-      %Equal.sym(U32, U32{x}, 0, is_u(x, Word.zero(32n), w_or_l(32n, x, y, Equal.cong(U32, Word(32n), bits_of, U32{Word.or(32n, x, y)}, 0, Us.zero.eq(U32{Word.or(32n, x, y)}, h))))) : Bo.True(U32.is_zero(_))
+      %Equal.sym(U32, U32{x}, 0, is_u(x, Word.zero(Nu.n32()), w_or_l(Nu.n32(), x, y, Equal.cong(U32, Word(Nu.n32()), bits_of, U32{Word.or(Nu.n32(), x, y)}, 0, Us.zero.eq(U32{Word.or(Nu.n32(), x, y)}, h))))) : Bo.True(U32.is_zero(_))
       {==}
 
 def u_or_r(a: U32, b: U32, h: Bo.True(U32.is_zero(U32.or(a, b)))) -> Bo.True(U32.is_zero(b)):
   match a b:
     case U32{+x} U32{+y}:
-      %Equal.sym(U32, U32{y}, 0, is_u(y, Word.zero(32n), w_or_r(32n, x, y, Equal.cong(U32, Word(32n), bits_of, U32{Word.or(32n, x, y)}, 0, Us.zero.eq(U32{Word.or(32n, x, y)}, h))))) : Bo.True(U32.is_zero(_))
+      %Equal.sym(U32, U32{y}, 0, is_u(y, Word.zero(Nu.n32()), w_or_r(Nu.n32(), x, y, Equal.cong(U32, Word(Nu.n32()), bits_of, U32{Word.or(Nu.n32(), x, y)}, 0, Us.zero.eq(U32{Word.or(Nu.n32(), x, y)}, h))))) : Bo.True(U32.is_zero(_))
       {==}
 
 def u_xor(a: U32, b: U32, h: Bo.True(U32.is_zero(U32.xor(a, b)))) -> {a == b : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      is_u(x, y, w_xor(32n, x, y, Equal.cong(U32, Word(32n), bits_of, U32{Word.xor(32n, x, y)}, 0, Us.zero.eq(U32{Word.xor(32n, x, y)}, h))))
+      is_u(x, y, w_xor(Nu.n32(), x, y, Equal.cong(U32, Word(Nu.n32()), bits_of, U32{Word.xor(Nu.n32(), x, y)}, 0, Us.zero.eq(U32{Word.xor(Nu.n32(), x, y)}, h))))
 
 # States that differ in the table alone
 # -------------------------------------
