@@ -452,7 +452,7 @@ def records.of(+own: Maybe<&2, S.Own>, +j: Nat, +p: S.Point, +es: Entries(), +g:
       Empty.absurd(S.Records.at(es, cs), due.none(g, q, s, r, e, w, cs, bs, S.Task{own, S.Hand.runs{j}, p, es}, a))
     case Inr{Inr{Inl{a}}}:
       Empty.absurd(S.Records.at(es, cs), leaves.none(own, j, p, es, g, r, e, vs, cs, bs, a))
-    case Inr{Inr{Inr{Inl{(_, a)}}}}:
+    case Inr{Inr{Inr{Inl{a}}}}:
       Empty.absurd(S.Records.at(es, cs), leaves.none(own, j, p, es, g, N.Other(r), e, vs, cs, bs, a))
     case Inr{Inr{Inr{Inr{Inl{(a, _)}}}}}:
       Empty.absurd(S.Records.at(es, cs), left.none(own, j, p, es, r, cs, bs, a))

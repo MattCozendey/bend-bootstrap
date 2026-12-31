@@ -26,6 +26,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/lane.bend as Ln
 import ../../Model/shared/dispatch.bend as Ds
 import ../../Model/shared/proofs/order.bend as Od
+import ../../Model/proofs/up.bend as Up
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
@@ -54,13 +55,17 @@ def Wide(+n: Nat) -> Nat:
 def Passes(+turns: U32, +two: Nat) -> Nat:
   Nat.add(U32.to_nat(turns), Nat.add(16n, Nat.double(two)))
 
+# the buffer b has whole pages, fewer than 65536: the host gives no others
+def Whole(+bs: Mm.Buffers, +b: U32) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(bs, b) == Some{n} : Maybe<&2, U32>}, Up.Paged(n)))
+
 # what the host puts there: control has a slice for each lane that there can be and the counts, and the loop has passes enough. Control has fewer than 2^30 words: the shader asks for its length in bytes
 def Fits(d: Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers) -> Data:
   match d:
     case Disp{+n, +size, +k}:
       Gc.And({w == Wide(n) : Nat}, Gc.And(Gc.And(Gc.Le(1n, w), Gc.And(Gc.Le(w, n), {Nu.fits(Nm.n32(), n) == True{} : Bool})), Gc.And(Gc.And({W.Size(bs, 0) == Some{size} : Maybe<&2, U32>}, {Nu.fits(Nm.n30(), U32.to_nat(size)) == True{} : Bool}),
         Gc.And(Gc.Le(Nat.add(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), N.Lanes.most()), U32.to_nat(size)), Gc.And({Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>},
-          Hp.Ex(U32, t => Gc.And(S.Control.is(bs, 2, t), Gc.Le(Passes(t, two), k))))))))
+          Gc.And(Hp.Ex(U32, t => Gc.And(S.Control.is(bs, 2, t), Gc.Le(Passes(t, two), k))), Gc.And(Whole(bs, 1), Whole(bs, 2))))))))
 
 # a stop begins an epoch, and an epoch is a word: the turn had fewer stops than there are words, but for two
 def Few(+two: Nat, +bs: Mm.Buffers) -> Data:

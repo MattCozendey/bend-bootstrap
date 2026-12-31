@@ -125,11 +125,7 @@ def Len(fs: T.Frames()) -> Nat:
 
 # how many frames wait at the last entry, with its own; n: those of the own work
 def Entries.deep(es: Entries(), n: Nat) -> Nat:
-  match es:
-    case Nil{}:
-      n
-    case Con{e, rest}:
-      Entries.deep(rest, T.Entry.depth(e))
+  N.Entries.deep(es, n)
 
 # the first one of these entries is at the frames js
 def First.watches(es: Entries(), +js: T.Frames()) -> Data:
