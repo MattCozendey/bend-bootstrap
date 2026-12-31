@@ -100,11 +100,11 @@ def Fixed.blocks(z: Fixed) -> S.Blocks():
 # ------------------
 
 # Br.Says says how far the first lane is with the host. gives: the turn ended with y, and the host does not have it yet. wants: the host has it, or there was no turn yet, and the program asks for the input or the
-# next response. has: it took that, and is on its way to the first call. k: so many steps of Br.Road are left
+# next response. has: it took that, and is on its way to the first call. k: so many steps of Br.Road are left. c: at most so many dispatches until the turn is over, when that is known
 type Place is Data:
   Place.first{o: Br.Says, k: Nat}
   Place.boots{o: Br.Says, k: Nat}
-  Place.works{}
+  Place.works{c: Maybe<&2, Nat>}
 
 # at: where it is. t, n, us, asked, k, j: as in F.At, the turn at hand, or the last one that ended while the host does not have its value or the next response is not there. s: the step where the next call
 # belongs to. xs, qs: what the host still has, and the requests, the last one first. odd, e, w0: the bank, the epoch, and how many lanes the last dispatch had. left: at most so many dispatches come, when that is known
@@ -174,7 +174,7 @@ def Where(+z: Fixed, w: Pos) -> Data:
           Says.where(o, z, t, n, us, asked, k, j, s, xs, qs)
         case Place.boots{o, _}:
           Says.where(o, z, t, n, us, asked, k, j, s, xs, qs)
-        case Place.works{}:
+        case Place.works{_}:
           Goes.where(z, t, n, us, asked, k, j, s, xs, qs)
 
 # The machine
@@ -204,9 +204,20 @@ def First(said: Bool, k: Nat, +d: Br.Driver, o: Br.Says, +z: Fixed, +s: Fl.Step,
 def Room(free: Bool, +t: N.Turn, +bs: Mm.Buffers) -> Data:
   Unit
 
-# STAND-IN for the text of simrole (handover/progress.txt): at most n dispatches from here on until the turn is over
-def Rank(+t: N.Turn, +bs: Mm.Buffers, +n: Nat) -> Data:
+# STAND-IN for the text of simrole (handover/progress.txt): at most n dispatches from here on until the turn is over, where a is what the lanes do
+def Rank(+z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers, +n: Nat) -> Data:
   Unit
+
+def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
+  match c:
+    case Some{+n}:
+      Rank(z, t, a, bs, n)
+    case None{}:
+      Unit
+
+# all lanes at work: N.State, and the rank of the same a
+def Work(+z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
+  Sigma<S.All, a => N.Means(t, a) & Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs)))>
 
 # STAND-IN, simrole: the rank at the start of a turn that ends in b steps of Flow
 def Cap(+z: Fixed, +b: Nat) -> Nat:
@@ -298,20 +309,20 @@ def Rest.boots(o: Br.Says, xs: Bs(), +z: Fixed, +s: Fl.Step, +r: Nat) -> Data:
     case Br.Says.has{} +xs0:
       Rest(xs0, z, s, r)
 
-def Counts.place(p: Place, +z: Fixed, +t: N.Turn, +s: Fl.Step, +xs: Bs(), +bs: Mm.Buffers, +n: Nat) -> Data:
+def Counts.place(p: Place, +z: Fixed, +s: Fl.Step, +xs: Bs(), +n: Nat) -> Data:
   match p:
     case Place.first{+o, +k}:
       Hp.Ex(Nat, r => Gc.And(Lo.Le(Nat.add(k, r), n), Rest.boots(o, xs, z, s, r)))
     case Place.boots{+o, +k}:
       Hp.Ex(Nat, r => Gc.And(Lo.Le(Nat.add(k, r), n), Rest.boots(o, xs, z, s, r)))
-    case Place.works{}:
-      Costs(z, s, xs, n, _ => c => Rank(t, bs, c), v => m => Rest.after(xs, z, Fs.Val.turn(v), m))
+    case Place.works{+c0}:
+      Costs(z, s, xs, n, _ => c => {c0 == Some{c} : Maybe<&2, Nat>}, v => m => Rest.after(xs, z, Fs.Val.turn(v), m))
 
 # left is right: at most so many dispatches come
-def Counts(left: Maybe<&2, Nat>, +p: Place, +z: Fixed, +t: N.Turn, +s: Fl.Step, +xs: Bs(), +bs: Mm.Buffers) -> Data:
+def Counts(left: Maybe<&2, Nat>, +p: Place, +z: Fixed, +s: Fl.Step, +xs: Bs()) -> Data:
   match left:
     case Some{+n}:
-      Counts.place(p, z, t, s, xs, bs, n)
+      Counts.place(p, z, s, xs, n)
     case None{}:
       Unit
 
@@ -344,13 +355,13 @@ def Place.holds(p: Place, said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Ty
       First(said, k, Fixed.driver(z), o, z, Pos.s(w), Pos.xs(w), bs)
     case Place.boots{+o, +k}:
       Br.Boots(said, k, Fixed.driver(z), o, Pos.turn(z, w), Pos.xs(w), bs) & Sized(Fixed.two(z), Fixed.most(z), Mm.Buffers.settle(bs))
-    case Place.works{}:
-      N.State(Pos.turn(z, w), bs) & Gc.And(Sized(Fixed.two(z), Fixed.most(z), Mm.Buffers.settle(bs)), Gc.And(Asks(said, Fixed.two(z), Run.free(Fixed.run(z)), Mm.Buffers.settle(bs)), Room(Run.free(Fixed.run(z)), Pos.turn(z, w), Mm.Buffers.settle(bs))))
+    case Place.works{+c}:
+      Work(z, Pos.turn(z, w), bs, c) & Gc.And(Sized(Fixed.two(z), Fixed.most(z), Mm.Buffers.settle(bs)), Gc.And(Asks(said, Fixed.two(z), Run.free(Fixed.run(z)), Mm.Buffers.settle(bs)), Room(Run.free(Fixed.run(z)), Pos.turn(z, w), Mm.Buffers.settle(bs))))
 
 # WHAT HOLDS OF THE BUFFERS bs. said: the host has answered, and the next dispatch may begin. Else a dispatch just ended
 def Held(said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   Place.holds(Pos.at(w), said, z, w, bs) & Gc.And(Where(z, w), Gc.And(Gc.And(Fixed.fine(z), Free.fit(Run.free(Fixed.run(z)), Pos.xs(w))), Gc.And(Gc.And(Pos.few(w), S.Control.is(Mm.Buffers.settle(bs), 1, Place.module(Pos.at(w)))),
-    Counts(Pos.left(w), Pos.at(w), z, Pos.turn(z, w), Pos.s(w), Pos.xs(w), Mm.Buffers.settle(bs)))))
+    Counts(Pos.left(w), Pos.at(w), z, Pos.s(w), Pos.xs(w)))))
 
 # A step
 # ------
