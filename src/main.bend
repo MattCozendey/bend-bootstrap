@@ -212,6 +212,9 @@ import ./Targets/Spirv/Build/proofs/lanes_real_code.bend as LanesRealCode
 import ./Targets/Spirv/Build/proofs/lanes_last.bend as LanesLast
 import ./Targets/Spirv/Build/proofs/lanes_main_proof.bend as LanesMain
 import ./Targets/Spirv/Build/proofs/lanes_lane_proof.bend as LanesLane
+import ./Targets/Spirv/Build/proofs/lanes_lane_call.bend as LanesLaneCall
+import ./Targets/Spirv/Build/proofs/lanes_lane_ends.bend as LanesLaneEnds
+import ./Targets/Spirv/Build/proofs/lanes_lane_quiet.bend as LanesLaneQuiet
 import ./Targets/Spirv/Build/proofs/lanes_close.bend as LanesClose
 import ./Targets/Spirv/Build/proofs/lanes_first.bend as LanesFirst
 import ./Targets/Spirv/Build/proofs/lanes_linked.bend as LanesLinked
@@ -314,11 +317,17 @@ import ./Targets/Spirv/Machine/proofs/spots.bend as LaneSpots
 import ./Targets/Spirv/Machine/proofs/spots_far.bend as LaneSpotsFar
 import ./Targets/Spirv/Machine/proofs/group_back.bend as LaneBackProof
 import ./Targets/Spirv/Machine/proofs/host/walk.bend as HostWalkProof
+import ./Targets/Spirv/Machine/proofs/names.bend as SpirvMachineNames
+import ./Targets/Spirv/Machine/proofs/leaves.bend as SpirvMachineLeaves
+import ./Targets/Spirv/Machine/proofs/top_twice.bend as SpirvMachineTopTwice
+import ./Targets/Spirv/Machine/proofs/pass_end.bend as SpirvMachinePassEnd
+import ./Targets/Spirv/Machine/proofs/pass_far.bend as SpirvMachinePassFar
 import ./Targets/Spirv/Build/proofs/lanes_halt_after.bend as LanesHaltAfter
 import ./Targets/Spirv/Build/proofs/lanes_halt_between.bend as LanesHaltBetween
 import ./Targets/Spirv/Build/proofs/lanes_halt_again.bend as LanesHaltAgain
 import ./Targets/Spirv/Build/proofs/lanes_halt_join.bend as LanesHaltJoin
 import ./Targets/Spirv/Build/proofs/lanes_halt_state.bend as LanesHaltState
+import ./Targets/Spirv/Build/proofs/lanes_halt_watch.bend as LanesHaltWatch
 import ./Targets/Spirv/Build/proofs/lanes_halt_cells.bend as LanesHaltCells
 import ./Targets/Spirv/Build/proofs/lanes_halt_moves.bend as LanesHaltMoves
 import ./Targets/Spirv/Build/proofs/lanes_halt_into.bend as LanesHaltInto
