@@ -31,23 +31,33 @@ def Taken(+n: Nat, +l: Nat, t: Maybe<&2, B.Took>, +m: I.Mem(), +new: St.Spots(),
 def stk.top(+x: Fl.Val, +rest: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +s: Nat, h: St.Stk(Con{B.Item.val{x}, rest}, m, new, old, s)) -> Gc.And(Ah.Holds(Re.Tree.of(x), m, new, old, Nt.Mem.get(m, Nat.add(St.Len(rest), s))), St.Stk(rest, m, new, old, s)):
   h
 
-def take.hold(n: Nat, st: B.Stack(), +k: Nat, +vs: Fl.Val, +hs: List<&2, Nat>, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +s: Nat, h: St.Stk(st, m, new, old, s), +el: {Fl.Val.length(vs) == k : Nat}, +hall: Ah.Holds.all(Re.Val.tree(vs, True{}), m, new, old, Hp.Mem.words(k, m, Nat.add(St.Len(st), s)))) -> Taken(Nat.add(n, k), Nat.add(k, St.Len(st)), B.Stack.take(n, st, False{}, vs, hs), m, new, old, s):
-  match n st h hall:
-    case 0n Nil{} h1 ha: ({==}, (h1, (el, ha)))
-    case 0n Con{_, _} h1 ha: ({==}, (h1, (el, ha)))
-    case 1n+_ Nil{} _ _: Unit{}
-    case 1n+(+d) Con{B.Item.val{+v}, +rest} Tuple{+hv, +hr} ha:
-      +ih = {take.hold(d, rest, 1n+k, Fl.Val.con{v, vs}, hs, m, new, old, s, hr, Equal.cong(Nat, Nat, z => 1n+z, Fl.Val.length(vs), k, el), (hv, ha)) : Taken(Nat.add(d, 1n+k), 1n+Nat.add(k, St.Len(rest)), B.Stack.take(d, rest, False{}, Fl.Val.con{v, vs}, hs), m, new, old, s)}
-      %Equal.sym(Nat, Nat.add(k, 1n+St.Len(rest)), 1n+Nat.add(k, St.Len(rest)), K.add.succ(k, St.Len(rest))) : Taken(1n+Nat.add(d, k), _, B.Stack.take(d, rest, False{}, Fl.Val.con{v, vs}, hs), m, new, old, s)
-      %K.add.succ(d, k) : Taken(_, 1n+Nat.add(k, St.Len(rest)), B.Stack.take(d, rest, False{}, Fl.Val.con{v, vs}, hs), m, new, old, s)
+# nothing is a value of its own
+def hole.holds(+m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +w: Nt.Wd, e: {w == Nt.Wd.opq{} : Nt.Wd}) -> Ah.Holds(Re.Tree.of(Fl.Val.opq{}), m, new, old, w):
+  %Equal.sym(Nt.Wd, w, Nt.Wd.opq{}, e) : Ah.Holds(Re.Tree.of(Fl.Val.opq{}), m, new, old, _)
+  Inl{({==}, {==})}
+
+def take.hold(n: Nat, st: B.Stack(), hl: Bool, +k: Nat, +vs: Fl.Val, +hs: List<&2, Nat>, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +s: Nat, h: St.Stk(st, m, new, old, s), +el: {Fl.Val.length(vs) == k : Nat}, +hall: Ah.Holds.all(Re.Val.tree(vs, True{}), m, new, old, Hp.Mem.words(k, m, Nat.add(St.Len(st), s)))) -> Taken(Nat.add(n, k), Nat.add(k, St.Len(st)), B.Stack.take(n, st, hl, vs, hs), m, new, old, s):
+  match n st hl h hall:
+    case 0n Nil{} _ h1 ha: ({==}, (h1, (el, ha)))
+    case 0n Con{_, _} _ h1 ha: ({==}, (h1, (el, ha)))
+    case 1n+_ Nil{} _ _ _: Unit{}
+    case 1n+(+d) Con{B.Item.val{+v}, +rest} +l Tuple{+hv, +hr} ha:
+      +ih = {take.hold(d, rest, l, 1n+k, Fl.Val.con{v, vs}, hs, m, new, old, s, hr, Equal.cong(Nat, Nat, z => 1n+z, Fl.Val.length(vs), k, el), (hv, ha)) : Taken(Nat.add(d, 1n+k), 1n+Nat.add(k, St.Len(rest)), B.Stack.take(d, rest, l, Fl.Val.con{v, vs}, hs), m, new, old, s)}
+      %Equal.sym(Nat, Nat.add(k, 1n+St.Len(rest)), 1n+Nat.add(k, St.Len(rest)), K.add.succ(k, St.Len(rest))) : Taken(1n+Nat.add(d, k), _, B.Stack.take(d, rest, l, Fl.Val.con{v, vs}, hs), m, new, old, s)
+      %K.add.succ(d, k) : Taken(_, 1n+Nat.add(k, St.Len(rest)), B.Stack.take(d, rest, l, Fl.Val.con{v, vs}, hs), m, new, old, s)
       ih
-    case 1n+_ Con{B.Item.hole{}, _} h1 _: Empty.absurd(Unit, h1)
-    case 1n+_ Con{B.Item.call{_}, _} h1 _: Empty.absurd(Unit, h1)
+    case 1n+(+d) Con{B.Item.hole{}, +rest} True{} Tuple{+hv, +hr} ha:
+      +ih = {take.hold(d, rest, True{}, 1n+k, Fl.Val.con{Fl.Val.opq{}, vs}, Con{1n+d, hs}, m, new, old, s, hr, Equal.cong(Nat, Nat, z => 1n+z, Fl.Val.length(vs), k, el), (hole.holds(m, new, old, Nt.Mem.get(m, Nat.add(St.Len(rest), s)), hv), ha)) : Taken(Nat.add(d, 1n+k), 1n+Nat.add(k, St.Len(rest)), B.Stack.take(d, rest, True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Con{1n+d, hs}), m, new, old, s)}
+      %Equal.sym(Nat, Nat.add(k, 1n+St.Len(rest)), 1n+Nat.add(k, St.Len(rest)), K.add.succ(k, St.Len(rest))) : Taken(1n+Nat.add(d, k), _, B.Stack.take(d, rest, True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Con{1n+d, hs}), m, new, old, s)
+      %K.add.succ(d, k) : Taken(_, 1n+Nat.add(k, St.Len(rest)), B.Stack.take(d, rest, True{}, Fl.Val.con{Fl.Val.opq{}, vs}, Con{1n+d, hs}), m, new, old, s)
+      ih
+    case 1n+_ Con{B.Item.hole{}, _} False{} _ _: Unit{}
+    case 1n+_ Con{B.Item.call{_}, _} _ Tuple{h1, _} _: Empty.absurd(Unit, h1)
 
 # FACT: the values that are taken
-def take(+n: Nat, +st: B.Stack(), +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +s: Nat, h: St.Stk(st, m, new, old, s)) -> Taken(n, St.Len(st), B.Stack.take(n, st, False{}, Fl.Val.nil{}, Nil{}), m, new, old, s):
-  %K.add.zero(n) : Taken(_, St.Len(st), B.Stack.take(n, st, False{}, Fl.Val.nil{}, Nil{}), m, new, old, s)
-  take.hold(n, st, 0n, Fl.Val.nil{}, Nil{}, m, new, old, s, h, {==}, Unit{})
+def take(+n: Nat, +st: B.Stack(), +hl: Bool, +m: I.Mem(), +new: St.Spots(), +old: St.Spots(), +s: Nat, h: St.Stk(st, m, new, old, s)) -> Taken(n, St.Len(st), B.Stack.take(n, st, hl, Fl.Val.nil{}, Nil{}), m, new, old, s):
+  %K.add.zero(n) : Taken(_, St.Len(st), B.Stack.take(n, st, hl, Fl.Val.nil{}, Nil{}), m, new, old, s)
+  take.hold(n, st, hl, 0n, Fl.Val.nil{}, Nil{}, m, new, old, s, h, {==}, Unit{})
 
 # Their words
 # -----------

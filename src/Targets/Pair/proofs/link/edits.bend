@@ -156,6 +156,119 @@ def unpart.keep(+l: L.Link, m: Maybe<&2, U32>, +c: U32, +k: U32, -p: L.Call -> B
     case None{}:
       {==}
 
+# A call goes to the outside
+# --------------------------
+
+def some.pick(b: Bool, -m: Maybe<&2, Unit>) -> {Maybe.is_some(&2, Unit, Tb.pick(Unit, b, Some{Unit{}}, m)) == Tt.pick(b, True{}, Maybe.is_some(&2, Unit, m)) : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def sent.f(+c: U32, +x: L.Call) -> L.Call:
+  L.Call.with_away(x, L.Marks.add(L.Call.away(x), c))
+
+def sent.add(x: L.Call, +c: U32, +i: U32) -> {L.Dict.has(~Unit, L.Call.away(sent.f(c, x)), i) == Tt.pick(U32.is_eq(c, i), True{}, L.Dict.has(~Unit, L.Call.away(x), i)) : Bool}:
+  match x:
+    case L.Call{_, _, _, _, _, _, _, _, _, +away}:
+      %Equal.sym(Maybe<&2, Unit>, Tr.Tree.get(~Unit, Tr.Tree.add(~Unit, away, c, Unit{}), i), Tb.pick(Unit, U32.is_eq(c, i), Some{Unit{}}, Tr.Tree.get(~Unit, away, i)), Tb.dict.add(~Unit, away, c, Unit{}, i)) : {Maybe.is_some(&2, Unit, _) == Tt.pick(U32.is_eq(c, i), True{}, L.Dict.has(~Unit, away, i)) : Bool}
+      some.pick(U32.is_eq(c, i), Tr.Tree.get(~Unit, away, i))
+
+def sent.side(+l: L.Link, w: L.Who, m: Maybe<&2, U32>, +c: U32, +v: L.Who) -> {L.Link.side(L.Link.away(l, w, m, c), v) == L.Link.side(l, v) : L.Side}:
+  match w m:
+    case L.Who.out{} Some{+k}:
+      edit.side.if(L.Dict.has(~L.Call, L.Link.calls(l), k), l, k, sent.f(c, L.Link.call(l, k)), v)
+    case L.Who.out{} None{}:
+      {==}
+    case L.Who.one{} _:
+      {==}
+    case L.Who.two{} _:
+      {==}
+
+def sent.main(+l: L.Link, w: L.Who, m: Maybe<&2, U32>, +c: U32) -> {L.Link.main(L.Link.away(l, w, m, c)) == L.Link.main(l) : Bool}:
+  match w m:
+    case L.Who.out{} Some{+k}:
+      edit.main.if(L.Dict.has(~L.Call, L.Link.calls(l), k), l, k, sent.f(c, L.Link.call(l, k)))
+    case L.Who.out{} None{}:
+      {==}
+    case L.Who.one{} _:
+      {==}
+    case L.Who.two{} _:
+      {==}
+
+def sent.shapes(+l: L.Link, w: L.Who, m: Maybe<&2, U32>, +c: U32) -> {L.Link.shapes(L.Link.away(l, w, m, c)) == L.Link.shapes(l) : L.Dict(L.Shape)}:
+  match w m:
+    case L.Who.out{} Some{+k}:
+      edit.shapes.if(L.Dict.has(~L.Call, L.Link.calls(l), k), l, k, sent.f(c, L.Link.call(l, k)))
+    case L.Who.out{} None{}:
+      {==}
+    case L.Who.one{} _:
+      {==}
+    case L.Who.two{} _:
+      {==}
+
+def sent.keep(+l: L.Link, w: L.Who, m: Maybe<&2, U32>, +c: U32, +k: U32, -p: L.Call -> Bool,
+  e: @-a: U32 -> @-b: L.Who -> @-c2: U32 -> @-d: Maybe<&2, U32> -> @-g: Maybe<&2, U32> -> @-h: Bool -> @-i: L.Runs -> @-j: L.Answer -> @-k: L.Marks() -> @-m: L.Marks() ->
+    {p(sent.f(c, L.Call{a, b, c2, d, g, h, i, j, k, m})) == p(L.Call{a, b, c2, d, g, h, i, j, k, m}) : Bool}) -> {I.of(L.Link.away(l, w, m, c), k, p) == I.of(l, k, p) : Bool}:
+  match w m:
+    case L.Who.out{} Some{+u}:
+      edit.any(l, u, sent.f(c), k, p, e)
+    case L.Who.out{} None{}:
+      {==}
+    case L.Who.one{} _:
+      {==}
+    case L.Who.two{} _:
+      {==}
+
+def add.some(b: Bool, +l: L.Link, +c: U32, +k: U32, +x: L.Call, +y: L.Call, -p: L.Call -> Bool, +z: Bool, +ek: {U32.is_eq(c, k) == b : Bool}, +h: {I.call(l, c) == Some{x} : Maybe<&2, L.Call>}, e: {p(y) == Tt.pick(z, True{}, p(x)) : Bool}) ->
+  {Tt.pick(b, p(y), I.of(l, k, p)) == Tt.pick(b, Tt.pick(z, I.c.has(l, k), I.of(l, k, p)), I.of(l, k, p)) : Bool}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      %Q.eq.of(c, k, ek) : {p(y) == Tt.pick(z, I.c.has(l, _), I.of(l, _, p)) : Bool}
+      %Equal.sym(Maybe<&2, L.Call>, I.call(l, c), Some{x}, h) : {p(y) == Tt.pick(z, Maybe.is_some(&2, L.Call, _), I.there(L.Call, _, p)) : Bool}
+      e
+
+def add.none.pick(z: Bool) -> {False{} == Tt.pick(z, False{}, False{}) : Bool}:
+  match z:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def add.none(b: Bool, +l: L.Link, +c: U32, +k: U32, -p: L.Call -> Bool, +z: Bool, +ek: {U32.is_eq(c, k) == b : Bool}, +h: {I.call(l, c) == None{} : Maybe<&2, L.Call>}) -> {I.of(l, k, p) == Tt.pick(b, Tt.pick(z, I.c.has(l, k), I.of(l, k, p)), I.of(l, k, p)) : Bool}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      %Q.eq.of(c, k, ek) : {I.of(l, _, p) == Tt.pick(z, I.c.has(l, _), I.of(l, _, p)) : Bool}
+      %Equal.sym(Maybe<&2, L.Call>, I.call(l, c), None{}, h) : {I.there(L.Call, _, p) == Tt.pick(z, Maybe.is_some(&2, L.Call, _), I.there(L.Call, _, p)) : Bool}
+      add.none.pick(z)
+
+def edit.add.at(m: Maybe<&2, L.Call>, +l: L.Link, +c: U32, f: L.Call -> L.Call, +k: U32, -p: L.Call -> Bool, +z: Bool, +h: {I.call(l, c) == m : Maybe<&2, L.Call>}, e: {p(f(L.Link.call(l, c))) == Tt.pick(z, True{}, p(L.Link.call(l, c))) : Bool}) ->
+  {I.of(L.Link.edit.if(Maybe.is_some(&2, L.Call, m), l, c, f(Maybe.default(&2, L.Call, m, L.Call.none()))), k, p) == Tt.pick(U32.is_eq(c, k), Tt.pick(z, I.c.has(l, k), I.of(l, k, p)), I.of(l, k, p)) : Bool}:
+  match m:
+    case Some{+x}:
+      +y = {f(x) : L.Call}
+      Equal.trans(Bool, I.of(L.Link.put(l, c, y), k, p), Tt.pick(U32.is_eq(c, k), p(y), I.of(l, k, p)), Tt.pick(U32.is_eq(c, k), Tt.pick(z, I.c.has(l, k), I.of(l, k, p)), I.of(l, k, p)), At.of.put(l, c, y, k, p),
+        add.some(U32.is_eq(c, k), l, c, k, x, y, p, z, {==}, h, (%h : {p(f(Maybe.default(&2, L.Call, _, L.Call.none()))) == Tt.pick(z, True{}, p(Maybe.default(&2, L.Call, _, L.Call.none()))) : Bool}; e)))
+    case None{}:
+      add.none(U32.is_eq(c, k), l, c, k, p, z, {==}, h)
+
+def sent.away(+l: L.Link, w: L.Who, m: Maybe<&2, U32>, +c: U32, +k: U32, +i: U32) ->
+  {I.c.away(L.Link.away(l, w, m, c), k, i) == Tt.pick(L.Who.is_same(w, L.Who.out{}) && I.is_at(m, k), Tt.pick(U32.is_eq(c, i), I.c.has(l, k), I.c.away(l, k, i)), I.c.away(l, k, i)) : Bool}:
+  match w m:
+    case L.Who.out{} Some{+u}:
+      edit.add.at(I.call(l, u), l, u, z => sent.f(c, z), k, x => L.Dict.has(~Unit, L.Call.away(x), i), U32.is_eq(c, i), {==}, sent.add(L.Link.call(l, u), c, i))
+    case L.Who.out{} None{}:
+      {==}
+    case L.Who.one{} _:
+      {==}
+    case L.Who.two{} _:
+      {==}
+
 # The root
 # --------
 
