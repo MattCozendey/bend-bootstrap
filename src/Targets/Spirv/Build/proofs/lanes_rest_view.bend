@@ -88,11 +88,26 @@ def puts(ps: O.Ps(), +zs: Zo.Zones(), +z: Mm.Buffers, +u: Mm.Buffers, +c: U32, +
     case Con{Nc.Note{+b, +i, +x}, +rest} Tuple{a, r}:
       mid(Me.Write(z, b, i, x), rest, z, u, b, i, x, c, {==}, h, not.this(U32.is_eq(c, b), zs, c, b, i, {==}, f, a), +k => q => puts(rest, zs, k, u, c, f, q, r))
 
-# LEMMA
-def whole(+zs: Zo.Zones(), +u: Mm.Buffers, +w: Mm.Buffers, +c: U32, +f: Free(zs, c), h: Sa.Keeps(zs, u, w)) -> Sc.Buffer.same(w, u, c):
+def free.on(zs: Zo.Zones(), +b: U32, h: Free(zs, b)) -> No(Sa.Zones.on(zs, b)):
+  match zs h:
+    case Nil{} _:
+      {==}
+    case Con{Zo.Zone{_, +c, _, _}, +rest} Tuple{x, r}:
+      Me2.or.no(U32.is_eq(b, c), Sa.Zones.on(rest, b), x, free.on(rest, b, r))
+
+def alike(+zs: Zo.Zones(), +z: Mm.Buffers, +y: Mm.Buffers, +c: U32, +f: Free(zs, c), h: Sa.Like.at(zs, z, y, c)) -> Sc.Buffer.same(z, y, c):
   match h:
-    case Tuple{+z, Tuple{Tuple{+ps, Tuple{a, b}}, Tuple{+qs, Tuple{d, e}}}}:
-      Equal.trans(Mb(), Mm.Buffers.at(w, c), Mm.Buffers.at(z, c), Mm.Buffers.at(u, c), puts(qs, zs, z, w, c, f, d, e), Equal.sym(Mb(), Mm.Buffers.at(u, c), Mm.Buffers.at(z, c), puts(ps, zs, z, u, c, f, a, b)))
+    case Inl{e}:
+      e
+    case Inr{Tuple{o, _}}:
+      K.ff(Sc.Buffer.same(z, y, c), Equal.trans(Bool, False{}, Sa.Zones.on(zs, c), True{}, Equal.sym(Bool, Sa.Zones.on(zs, c), False{}, free.on(zs, c, f)), o))
+
+# LEMMA. k: the contract has the buffer
+def whole(+zs: Zo.Zones(), +u: Mm.Buffers, +w: Mm.Buffers, +c: U32, +f: Free(zs, c), h: Sa.Keeps(zs, u, w), +k: {Sc.Buffer.is_known(c) == True{} : Bool}) -> Sc.Buffer.same(w, u, c):
+  match h:
+    case Tuple{+z, Tuple{+y, Tuple{l, Tuple{Tuple{+ps, Tuple{a, b}}, Tuple{+qs, Tuple{d, e}}}}}}:
+      Equal.trans(Mb(), Mm.Buffers.at(w, c), Mm.Buffers.at(y, c), Mm.Buffers.at(u, c), puts(qs, zs, y, w, c, f, d, e), Equal.trans(Mb(), Mm.Buffers.at(y, c), Mm.Buffers.at(z, c), Mm.Buffers.at(u, c),
+        Equal.sym(Mb(), Mm.Buffers.at(z, c), Mm.Buffers.at(y, c), alike(zs, z, y, c, f, Pl.like.pick(zs, z, y, c, k, l))), Equal.sym(Mb(), Mm.Buffers.at(u, c), Mm.Buffers.at(z, c), puts(ps, zs, z, u, c, f, a, b))))
 
 # Control
 # -------
@@ -236,10 +251,10 @@ def first.arrays(l: Nat, h: No(Nat.is_eq(l, 0n))) -> Free(Sa.Arrays(l), 2):
 
 # LEMMA. The program stays, and the arrays do when it is not the first lane
 def program(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> Sc.Buffer.same(w, u, 3):
-  whole(Re.Zones(g, l, cs, rs, ls, gone), u, w, 3, free.zones(g, l, cs, rs, ls, gone, 3, {==}, {==}, free.arrays(l)), h)
+  whole(Re.Zones(g, l, cs, rs, ls, gone), u, w, 3, free.zones(g, l, cs, rs, ls, gone, 3, {==}, {==}, free.arrays(l)), h, {==})
 
 def arrays(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: No(Nat.is_eq(l, 0n)), h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> Sc.Buffer.same(w, u, 2):
-  whole(Re.Zones(g, l, cs, rs, ls, gone), u, w, 2, free.zones(g, l, cs, rs, ls, gone, 2, {==}, {==}, first.arrays(l, o)), h)
+  whole(Re.Zones(g, l, cs, rs, ls, gone), u, w, 2, free.zones(g, l, cs, rs, ls, gone, 2, {==}, {==}, first.arrays(l, o)), h, {==})
 
 # Another slice
 # -------------
@@ -297,7 +312,7 @@ def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
   +j = U32.add(Gr.U(Nat.mul(m, size)), Gr.U(p))
   +lo = Nat.mul(l, size)
   Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, j, out(Re.Zones(g, l, cs, rs, ls, gone), j, lo, Hi(lo, two), low.zones(g, l, cs, rs, ls, gone, miss),
-    (%Equal.sym(Nat, U32.to_nat(j), Nat.add(Nat.mul(m, size), p), here(m, two, p, places.fit(m, two, p, hm, hp, fits(two, room)))) : Gc.Alt(Gc.Le(1n+_, lo), Gc.Le(Hi(lo, two), _)); side(m, l, size, p, hp, order(m, l, ne)))), h)
+    (%Equal.sym(Nat, U32.to_nat(j), Nat.add(Nat.mul(m, size), p), here(m, two, p, places.fit(m, two, p, hm, hp, fits(two, room)))) : Gc.Alt(Gc.Le(1n+_, lo), Gc.Le(Hi(lo, two), _)); side(m, l, size, p, hp, order(m, l, ne)))), h, {==})
 
 # The view
 # --------
