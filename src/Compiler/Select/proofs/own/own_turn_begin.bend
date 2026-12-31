@@ -2,24 +2,25 @@
 
 import Base
 import ../turn_begin.bend as Me9
-import ../../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Native/impl.bend as Nt
 import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_heap.bend as Hp
-import ../../../Native/impl.bend as Nt
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ../../../Runtime/proofs/gc_lin.bend as L
-import ../turn_spec.bend as Ts
 import ../rt_kit.bend as Rk
 import ../../impl.bend as Sl
+import ../turn_spec.bend as Ts
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Program/impl.bend as Pg
+import ./begin_found.bend as Bf
 import ../turn_input.bend as Ti
+import ../../../../Program/impl.bend as Pg
 import ../sim_run.bend as Sr
 import ./own_turn_input.bend as TiN
+import ../sim_spec.bend as Ss
 import ../turn_bytes.bend as By
 import ../../../Runtime/proofs/gc_mem.bend as M
-import ../sim_spec.bend as Ss
 import ./frame.bend as Fm
 import ./sim_spec.bend as SsQ
 import ./own_turn_spec.bend as TsN
@@ -35,7 +36,7 @@ def run.store(+own9: Dp9.Deep(), p: Nat, +i: Nat, +w: Nt.Wd, +c: Nt.Ins, +ls: Li
 def ends.past(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, live: Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old)) -> Gc.Le(4n, Ow.Top(g)):
   L.fst(Gc.Le(4n, Ow.Top(g)), Gc.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(Dp9.own(own9), y, fine, q, max, r, g, new, old, live))
 
-def start.goes(+own9: Dp9.Deep(), +p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
+def start.goes(+own9: Dp9.Deep(), +p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Bf.Has(fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
   {Ts.Turn.run(p, a, n, Ow.state(Dp9.own(own9), m, r, g), fs) == Nt.Ins.run(p, Me9.Run.call(), Me9.Run.locals(a, n), Ow.state(Dp9.own(own9), Me9.Bottom.put(m), r, g), fs) : Nt.Res}:
   +ls = Me9.Run.locals(a, n)
   +hdr = {Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}} : Nt.Wd}
@@ -46,11 +47,11 @@ def start.goes(+own9: Dp9.Deep(), +p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(
   +s1 = Ow.state(Dp9.own(own9), m1, r, g)
   +s2 = Ow.state(Dp9.own(own9), Me9.Bottom.put(m), r, g)
   +e = Nt.Ins.run(p, Me9.Run.call(), ls, s2, fs)
-  Equal.trans(Nt.Res, Ts.Turn.run(p, a, n, s, fs), Nt.Ins.run(p, Me9.Run.code(), ls, s, fs), e, Rk.fn.run(p, Nt.Fn.rt{Rt.Rt.run()}, 2n, Me9.Run.code(), ls, s, fs, Me9.run.found(y, fs, linked), {==}),
+  Equal.trans(Nt.Res, Ts.Turn.run(p, a, n, s, fs), Nt.Ins.run(p, Me9.Run.code(), ls, s, fs), e, Rk.fn.run(p, Nt.Fn.rt{Rt.Rt.run()}, 2n, Me9.Run.code(), ls, s, fs, Bf.run(fs, linked), {==}),
     Equal.trans(Nt.Res, Nt.Ins.run(p, Me9.Run.code(), ls, s, fs), Nt.Ins.run(p, Me9.Run.next(), ls, s1, fs), e, run.store(own9, p, 0n, hdr, Me9.Run.next(), ls, m, r, g, fs, s1, Ow.store(Dp9.own(own9), y, q, max, m, r, g, new, old, live, 2n, hdr, K.le.lt(2n, end, K.le.trans(3n, 4n, end, {==}, four)), {==})),
       run.store(own9, p, 1n, Nt.Wd.none{}, Me9.Run.call(), ls, m1, r, g, fs, s2, Ow.store(Dp9.own(own9), y, q, max, m1, r, g, new, old, live, 3n, Nt.Wd.none{}, K.le.lt(3n, end, four), {==}))))
 
-def start.step(+own9: Dp9.Deep(), +p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
+def start.step(+own9: Dp9.Deep(), +p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Bf.Has(fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
   {Ts.Turn.run(1n+p, a, n, Ow.state(Dp9.own(own9), m, r, g), fs) == Ti.Input.run(p, a, n, Nt.Wd.ctor{Pg.Program.name.nil()}, Ow.state(Dp9.own(own9), Me9.Bottom.put(m), r, g), fs) : Nt.Res}:
   +ls = Me9.Run.locals(a, n)
   +nil = {Nt.Wd.ctor{Pg.Program.name.nil()} : Nt.Wd}
@@ -67,7 +68,7 @@ def start.ready(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: 
   ((live, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, Me9.bottom.flat(m), fe)), (Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz), (Fm.bottom(Dp9.own(own9), m, new, old), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==},
     (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(i), M.put.high(Me9.Bottom.words(), wb, m, Rt.Bottom.frame(), a, four), words), (room, low)))))))
 
-def loop.all(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, ready: TiN.Ready(own9, y, q, max, fl, z, i, a, By.len(i), Nil{}, w, h)) ->
+def loop.all(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Bf.Has(fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, ready: TiN.Ready(own9, y, q, max, fl, z, i, a, By.len(i), Nil{}, w, h)) ->
   TiN.Goes(own9, y, q, max, fl, z, i, fs, 1n+By.len(i), p => Ti.Input.run(p, a, By.len(i), w, SsQ.Here.state(Dp9.own(own9), h), fs)):
   +rs = By.Back(i, Nil{})
   +e = By.back.twice(i)

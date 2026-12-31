@@ -68,6 +68,7 @@ DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (
  take them by path onto wip/lanesflow eb4ad5e60 (own/*, Runtime/proofs/lane_bytes and lane_alloc) or wip/lanesorder c376f9878 (lanes_road), and judge them there. No branch but this one is pushed.
  PROVEN, each in its own book
   src/Targets/Spirv/Build/proofs/lanes_road.bend  longer, longer.by (a road of k steps is one of more), road (a road from an invariant). 1745 found, 0 refused, on wip/lanesorder d1cab4de6 (with Looked and the mode).
+  src/Targets/Spirv/Build/proofs/lanes_done_steps.bend  Done.steps, the number of steps that Done.law gives (925). That it is enough is not proven.
   src/Compiler/Select/proofs/own/  the end of a turn in Native, for a lane whose memory may grow:
    own_byte 3526 (Rt.strict, Rt.byte), own_done_loop 4022 (Rt.output), own_done_ends 4148 (Rt.done: LEMMA done.goal; a run may end for want of memory, status memory, at any time).
    own_*.bend are made by handover/inside/own_done.py from ../done_*.bend and others (done_hand.py: the changes by hand). Written by hand: deep (the words 8 to 23 are in no cell), last (a lane whose memory grows: Live, Free, put),
@@ -77,7 +78,8 @@ DONE.LAW OF THE LANES (task since 2026-12-31, 15:44). The text is lanesorder's (
   The registers of a lane behind the first eight are not in these states: R.same of Compiler/Runtime/proofs/lane_regs.bend gives the run with them. The end of the room for cells is a number in last_code, as R.Ins.put makes it.
  OPEN, in this order
   1 (done) Rt.alloc, Rt.run and Rt.input. The first call after them is Rt.start or an application: Block.law.
-  2 from these runs to those of the functions of a lane, with R.same.
+  2 (done) own/last_runs 4450: LEMMA ends (Rt.done in the functions of a lane, with its registers) and LEMMA starts (Rt.run after last_alloc's allocs, up to the code of Rt.turn). From lane_ends 1324 (R.run on the functions
+   that the end of a turn reaches) and begin_found 908. own_turn_* ask now only for the three functions Rt.run, Rt.input, Rt.turn (1740). No block of the program matters for them.
   3 the runs of Native as turns of the slice: Turns.law, turnsend.
   4 Done.law from 1 to 3 with lanes_road, once the text says: a turn of a walk starts with the status 0, the host leaves the status 0, an answer that is not read yet stays (lanescells).
  A TRAP OF SMALL BOOKS: the front end says "an application past its head's known type" for a second use of the template Vf.val.con.rec (done_ask.bend, list.of) in a book with Rt.output. ../done_ends.bend itself has no small book for this reason.

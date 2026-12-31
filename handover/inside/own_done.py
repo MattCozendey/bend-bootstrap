@@ -80,9 +80,14 @@ for f in files:
             t=hand(base(f),n,t)
             t=re.sub(r'(?<![\w.])((?:Ow|\w+Q)\.[\w.]+)\('+P+r'\b',r'\1(Dp9.own('+P+')',t)
         t=re.sub(r'(?<![\w.])En\.cap\.of\((?=g, \w+, Ow\.engine)','Ow.cap.of(',t)
+        # the functions of the runtime that begin a turn, in place of the whole one: so a lane has them too
+        if base(f) in ('turn_spec','turn_begin','turn_input'):
+            t=t.replace('Gc.Funs.in(Rt.Runtime.funs.of(y), fs)','Bf.Has(fs)')
+            t=re.sub(r'(?<![\w.])(?:Me9\.)?(run|input|turn)\.found\(y, fs, linked\)',r'Bf.\1(fs, linked)',t)
         for h in set(x.split('.')[0] for x in pat.findall(t) if '.' in x):
             if h in imp: used.setdefault(h,imp[h])
         used['Ow']=RP+'own_heap.bend'; used['Dp9']=OUT+'deep.bend'
+        if 'Bf.' in t: used['Bf']=OUT+'begin_found.bend'
         if 'Lr.' in t: used['Lr']=OUT+'last_read.bend'
         if 'Fm.' in t: used['Fm']=OUT+'frame.bend'
         if 'Lk.' in t: used['Lk']=OUT+'last_ask.bend'

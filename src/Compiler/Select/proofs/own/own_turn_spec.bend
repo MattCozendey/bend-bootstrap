@@ -2,16 +2,17 @@
 
 import Base
 import ../turn_spec.bend as Me9
-import ../../../Flow/spec.bend as Fs
-import ../../../Runtime/proofs/gc_spec.bend as Gc
-import ../rel.bend as Re
 import ../sim_spec.bend as Ss
+import ../rel.bend as Re
 import ../../../Runtime/impl.bend as Rt
 import ../../../Native/impl.bend as Nt
+import ../../../Flow/spec.bend as Fs
+import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/own_heap.bend as Ow
 import ./deep.bend as Dp9
 import ./sim_spec.bend as SsQ
 import ../../../Runtime/proofs/gc_heap.bend as Hp
+import ./begin_found.bend as Bf
 
 def Begun(+own9: Dp9.Deep(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, h: Ss.Here, +w: Nt.Wd) -> Data:
   match h:
@@ -24,7 +25,7 @@ law begins:
   for +y: Rt.Layout
   for +fine: Gc.Layout.fine(y)
   for +fs: List<&2, Nt.Fun>
-  for +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs)
+  for +linked: Bf.Has(fs)
   for +q: Gc.Lim
   for +max: Nat
   for +m: List<&2, Nt.Wd>
