@@ -12,6 +12,7 @@ import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as Me
 import ../worker.bend as Wk
 import ./commands_evict.bend as Ev
+import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./queue_spec.bend as Q
@@ -66,3 +67,27 @@ def put(k: Nat, +m: T.Mem(), +a: Nat, +c: Nat, +n: Nat, +i: Nat, +x: T.Slot(), +
 # FACT: a word of a helper: not Made.at
 def low(+m: T.Mem(), +b: Nat, +w: Nt.Wd, +a: Nat, +c: Nat, +e: Nat, +j: Nat, +la: Gc.Le(40n, a), +lo: Gc.Le(31n, b), +ne: {Nat.is_eq(b, Wk.Made.at()) == False{} : Bool}, +hi: Gc.Le(1n+b, 40n), +past: Gc.Le(Top(a, c), e)) -> Q.Stays(m, Nt.Wds.set(m, b, w), e, j):
   set(m, b, w, e, j, lo, ne, K.le.trans(1n+b, 40n, e, hi, K.le.trans(40n, a, e, la, K.le.trans(a, Top(a, c), e, K.le.trans(a, Nat.add(a, c), Top(a, c), K.le.add(a, c), L.le.up(c, Nat.add(a, c))), past))))
+
+# The words that the next call leaves as they were
+# ------------------------------------------------
+
+def rests.refl(+m: T.Mem()) -> Q.Rests(m, m):
+  ({==}, ({==}, {==}))
+
+def rests.trans(+m: T.Mem(), +n: T.Mem(), +o: T.Mem(), a: Q.Rests(m, n), b: Q.Rests(n, o)) -> Q.Rests(m, o):
+  match a b:
+    case Tuple{a1, Tuple{a2, a3}} Tuple{b1, Tuple{b2, b3}}:
+      (Equal.trans(T.Mem(), Hp.Mem.words(31n, o, 0n), Hp.Mem.words(31n, n, 0n), Hp.Mem.words(31n, m, 0n), b1, a1),
+        (Equal.trans(T.Mem(), Hp.Mem.words(3n, o, Wk.Busy.at()), Hp.Mem.words(3n, n, Wk.Busy.at()), Hp.Mem.words(3n, m, Wk.Busy.at()), b2, a2),
+          Equal.trans(T.Mem(), Hp.Mem.words(3n, o, Wk.Last.at()), Hp.Mem.words(3n, n, Wk.Last.at()), Hp.Mem.words(3n, m, Wk.Last.at()), b3, a3)))
+
+# FACT: the word of the ticket is none of them
+def rests.ticket(+m: T.Mem(), +w: Nt.Wd) -> Q.Rests(m, Nt.Wds.set(m, Wk.Ticket.at(), w)):
+  (words.past(31n, m, Wk.Ticket.at(), w, 0n, {==}), (Ev.words.set(3n, m, Wk.Ticket.at(), w, Wk.Busy.at(), {==}), Ev.words.set(3n, m, Wk.Ticket.at(), w, Wk.Last.at(), {==})))
+
+def left.refl(+m: T.Mem(), +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>) -> Q.Left(m, new, old, m):
+  (Ah.keeps.refl(m, new, old), rests.refl(m))
+
+def left.trans(+m: T.Mem(), +n: T.Mem(), +o: T.Mem(), +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, a: Q.Left(m, new, old, n), b: Q.Left(n, new, old, o)) -> Q.Left(m, new, old, o):
+  match a b:
+    case Tuple{ka, ra} Tuple{kb, rb}: (Ah.keeps.trans(m, new, old, n, new, old, o, new, old, ka, kb), rests.trans(m, n, o, ra, rb))
