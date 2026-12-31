@@ -254,6 +254,7 @@ import ./Targets/Spirv/Build/proofs/lanes_ground_memory.bend as LanesGroundMemor
 import ./Targets/Spirv/Build/proofs/lanes_goes.bend as LanesGoes
 import ./Targets/Spirv/Build/proofs/lanes_goes_forks.bend as LanesGoesForks
 import ./Targets/Spirv/Build/proofs/lanes_goes_touches.bend as LanesGoesTouches
+import ./Targets/Spirv/Build/proofs/lanes_goes_runs.bend as LanesGoesRuns
 import ./Targets/Spirv/Build/proofs/lanes_make_ground.bend as LanesMakeGround
 import ./Targets/Spirv/Build/proofs/lanes_make_real.bend as LanesMakeReal
 import ./Targets/Spirv/Build/proofs/lanes_whole.bend as LanesWhole

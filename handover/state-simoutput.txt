@@ -25,10 +25,14 @@ NOT MINE, refused on 3fad10b31 too: lanes_boots_act rests.to, quiet.to; lanes_st
 THE KINDS OF TURNS, for N.Memory.now: lanes_goes.bend (1010 of 1010). within: a turn inside of a function. called: the turn that comes to the next call, where the lane has other registers and cells (P.Lanes.put). Both may lose notes.
   lanes_goes_forks.bend (1028 of 1028): noted.memory for notes and pushes (Note.law, Pushed.law), popped.memory for pops and skips (Back.pops.law): what these laws of lanes_jumps.bend write is in the places of the lane. joins
   (Back.enters.law) writes nothing in the memory: within, with Ap.wrote.refl.
+  lanes_goes_runs.bend (1534 of 1534): notes, pops, joins: the results of the laws of lanes_jumps.bend (Notes, Pops, a run that writes nothing), each with Saves: N.Memory.now holds after the turn, for all buffers bs2 where the words Marks() of the
+  first slice stay. first.marks gives this for the first lane from Writes; lanes_goes_touches.bend, marks (1116 of 1116) gives it for any lane from Touches of Machine/proofs/turn_touches.bend.
+  skips: Back.first of lanes_jumps.bend has no law yet. When its run is a Pops, pops takes it.
 GAP FOR THE ORDINARY TURN (plain, inner, calls): within and called ask for S.Wrote(memory now, memory then, places of the lane). Nobody gives it. 1. The walk of turnsend says which words of CONTROL a turn may touch, not which of the memory.
   2. The clause N.Stay(N.Lane.others(l, y, cs), ..) of N.Lane.goes, and with it Turns.law and Where.is of lanes_block.bend, name the bottom frame, the shown cells, the notes and the places of other lanes, but not the words of the checkpoint
   (Layout.old up to b): the words of its call are no cell and no note. So Check.at does not follow from it. Block.law itself holds for any list ks that is apart from the lane, so it can take these words too.
-OPEN: the gap, and Grows for a collection between two calls (Regs.go of lanes_goes.bend: whole pages, and Em.First for the first lane).
+DECIDED (supervisor): simwasm writes a run of Native whose stores are checked, lanesflow makes the blocks, turnsend's walk carries it. Until then S.Wrote is the premise of within and called.
+OPEN: Grows for a collection between two calls (Regs.go of lanes_goes.bend: whole pages, and Em.First for the first lane).
   Real states: handover/checkpoint-clauses.rs. 8 runs without a refusal, and work8 with at most 80, 120 and 140 pages and keep11 with 80, where the first lane goes back to the checkpoint in a stop: no clause is false.
   66 to 96 pages, one lane against eight (keep11, work8, 500:1 and 500:8): no size is enough for one lane and not for eight. The reader does not ask for "no array".
 
