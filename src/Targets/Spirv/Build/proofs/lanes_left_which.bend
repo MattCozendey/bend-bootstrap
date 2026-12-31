@@ -11,7 +11,6 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/areas.bend as Ar
-import ../../Machine/proofs/assign.bend as As
 import ../../Machine/proofs/decide_text.bend as D
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
@@ -23,8 +22,7 @@ import ./lanes_takes_on.bend as Tk
 # Which task a lane has whose link 17 is 4
 # ========================================
 #
-# The lane 1 + k knows the epoch, and its link 17 is 4: it said that it leaves. In the state (N.Tasks.now and N.Lanes.now of ./lanes_now.bend) it has a task that it is about to leave, or its offer was given up (N.Lane.gone), or the board
-# gives it an offer in this dispatch.
+# The lane 1 + k knows the epoch, and its link 17 is 4: it said that it leaves. In the state (N.Tasks.now and N.Lanes.now of ./lanes_now.bend) it has a task that it is about to leave, or its offer was given up (N.Lane.gone).
 
 def Tasks() -> Data:
   List<&2, S.Task>
@@ -59,81 +57,76 @@ def never(-A: Type, +bs: Mm.Buffers, +two: Nat, +l: Nat, +u: Mm.Buffers, +y: U32
 # The tasks
 # ---------
 
-# the board gives it an offer now
-def Due(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, +l: Nat) -> Data:
-  Hp.Ex(List<&2, U32>, xs => Hp.Ex(Nat, j => Hp.Ex(Nat, k => Gc.And(N.Shows(xs, bs, N.Prog.two(g), N.Other(r), e), Gc.And(N.Read.wide(xs, bs, N.Prog.two(g), N.Other(r), w), As.Takes(xs, l, j, k))))))
-
 # it is about to leave. b: the bank that says so
 def Leaving(+g: N.Prog, +e: U32, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat) -> Data:
   Hp.Ex(Bool, b => Hp.Ex(Maybe<&2, S.Own>, own => Hp.Ex(Nat, id => Hp.Ex(S.Offer, o => Hp.Ex(Nc.Beside, q => Hp.Ex(S.Frames(), fs => Hp.Ex(List<&2, S.Entry>, es =>
     N.Task.leaves(g, Me.Bit(b), e, said, cs, bs, S.Task{own, S.Hand.leaves{l}, S.Point.waits{id, o, q, fs}, es}))))))))
 
-def Which(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat) -> Data:
-  Gc.Alt(Due(g, r, e, w, bs, l), Leaving(g, e, said, cs, bs, l))
-
 def own.lane(+l: Nat, +m: Nat, h: {S.Nats.has([m], l) == True{} : Bool}) -> {l == m : Nat}:
   K.eq.nat(l, m, (%K.or.f(Nat.is_eq(l, m)) : {_ == True{} : Bool}; h))
 
-def goes(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), u: S.Task, h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: N.Task.goes(g, e, said, cs, bs, u)) -> Which(g, r, e, w, said, cs, bs, l):
+def goes(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), u: S.Task, h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: N.Task.goes(g, e, said, cs, bs, u)) -> Leaving(g, e, said, cs, bs, l):
   match u h a:
     case S.Task{None{}, S.Hand.runs{+m}, S.Point.call{_}, _} +h Tuple{_, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{Tuple{+d, _}, _}}}}}:
-      never(Which(g, r, e, w, said, cs, bs, l), bs, N.Prog.two(g), l, v, 0, sm, (%Equal.sym(Nat, l, m, own.lane(l, m, h)) : S.View.of(bs, _, N.Prog.two(g), v); vw), d, {==}, sa)
+      never(Leaving(g, e, said, cs, bs, l), bs, N.Prog.two(g), l, v, 0, sm, (%Equal.sym(Nat, l, m, own.lane(l, m, h)) : S.View.of(bs, _, N.Prog.two(g), v); vw), d, {==}, sa)
     case S.Task{Some{_}, S.Hand.runs{+m}, S.Point.call{_}, _} +h Tuple{_, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{Tuple{+d, _}, _}}}}}:
-      never(Which(g, r, e, w, said, cs, bs, l), bs, N.Prog.two(g), l, v, 1, sm, (%Equal.sym(Nat, l, m, own.lane(l, m, h)) : S.View.of(bs, _, N.Prog.two(g), v); vw), d, {==}, sa)
+      never(Leaving(g, e, said, cs, bs, l), bs, N.Prog.two(g), l, v, 1, sm, (%Equal.sym(Nat, l, m, own.lane(l, m, h)) : S.View.of(bs, _, N.Prog.two(g), v); vw), d, {==}, sa)
     case S.Task{_, S.Hand.runs{_}, S.Point.waits{_, _, _, _}, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{_, S.Hand.parks{}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{_, S.Hand.leaves{_}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{_, S.Hand.left{}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
 
-def due(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, u: S.Task, h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: N.Task.due(N.Turn{g, q, s, r, e, w}, n, cs, bs, u)) -> Which(g, r, e, w, said, cs, bs, l):
+def due(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), u: S.Task, h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: N.Task.due(N.Turn{g, q, s, r, e, w}, n, cs, bs, u)) -> Leaving(g, e, said, cs, bs, l):
   match u h a:
-    case S.Task{Some{S.Own{_, _, _}}, S.Hand.runs{+m}, _, _} +h Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+j, Tuple{+k, Tuple{_, Tuple{+sh, Tuple{+wi, Tuple{+tk, _}}}}}}}}}}:
-      Inl{(xs, (j, (k, (sh, (wi, (%Equal.sym(Nat, l, m, own.lane(l, m, h)) : As.Takes(xs, _, j, k); tk))))))}
+    case S.Task{Some{S.Own{_, _, _}}, S.Hand.runs{0n}, _, _} +h Tuple{Tuple{_, Tuple{Tuple{+v, Tuple{+vw, Tuple{+d, _}}}, _}}, _}:
+      never(Leaving(g, e, said, cs, bs, l), bs, N.Prog.two(g), l, v, 0, sm, (%Equal.sym(Nat, l, 0n, own.lane(l, 0n, h)) : S.View.of(bs, _, N.Prog.two(g), v); vw), d, {==}, sa)
+    case S.Task{Some{S.Own{_, _, _}}, S.Hand.runs{1n+(+m)}, _, _} +h Tuple{Tuple{_, Tuple{Tuple{+v, Tuple{+vw, Tuple{+d, _}}}, _}}, _}:
+      never(Leaving(g, e, said, cs, bs, l), bs, N.Prog.two(g), l, v, 0, sm, (%Equal.sym(Nat, l, 1n+m, own.lane(l, 1n+m, h)) : S.View.of(bs, _, N.Prog.two(g), v); vw), d, {==}, sa)
     case S.Task{None{}, _, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{Some{S.Own{_, _, _}}, S.Hand.parks{}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{Some{S.Own{_, _, _}}, S.Hand.leaves{_}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{Some{S.Own{_, _, _}}, S.Hand.left{}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
 
-def leaving(+b: Bool, +g: N.Prog, +r: U32, +e: U32, +w: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, u: S.Task, h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: N.Task.leaves(g, Me.Bit(b), e, said, cs, bs, u)) -> Which(g, r, e, w, said, cs, bs, l):
+def leaving(+b: Bool, +g: N.Prog, +r: U32, +e: U32, +w: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, u: S.Task, h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: N.Task.leaves(g, Me.Bit(b), e, said, cs, bs, u)) -> Leaving(g, e, said, cs, bs, l):
   match u h a:
     case S.Task{+own, S.Hand.leaves{+m}, S.Point.waits{+id, +o, +q, +fs}, +es} +h +a:
-      Inr{(b, (own, (id, (o, (q, (fs, (es, (%Equal.sym(Nat, l, m, own.lane(l, m, h)) : N.Task.leaves(g, Me.Bit(b), e, said, cs, bs, S.Task{own, S.Hand.leaves{_}, S.Point.waits{id, o, q, fs}, es}); a))))))))}
+      (b, (own, (id, (o, (q, (fs, (es, (%Equal.sym(Nat, l, m, own.lane(l, m, h)) : N.Task.leaves(g, Me.Bit(b), e, said, cs, bs, S.Task{own, S.Hand.leaves{_}, S.Point.waits{id, o, q, fs}, es}); a))))))))
     case S.Task{_, S.Hand.leaves{_}, S.Point.call{_}, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{_, S.Hand.runs{_}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{_, S.Hand.parks{}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{_, S.Hand.left{}, _, _} _ a:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
 
 # nobody has it, or the first lane has parked it: then it is not the task of this lane
-def nobody(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, u: S.Task, h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: Gc.Alt(Gc.And(N.Task.left(r, cs, bs, u), N.Task.left(N.Other(r), cs, bs, u)), N.Task.parks(g, said, cs, bs, u))) -> Which(g, r, e, w, said, cs, bs, l):
+def nobody(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, u: S.Task, h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: Gc.Alt(Gc.And(N.Task.left(r, cs, bs, u), N.Task.left(N.Other(r), cs, bs, u)), N.Task.parks(g, said, cs, bs, u))) -> Leaving(g, e, said, cs, bs, l):
   match u h a:
     case S.Task{_, S.Hand.left{}, _, _} h _:
-      K.ff(Which(g, r, e, w, said, cs, bs, l), h)
+      K.ff(Leaving(g, e, said, cs, bs, l), h)
     case S.Task{_, S.Hand.parks{}, _, _} h _:
-      K.ff(Which(g, r, e, w, said, cs, bs, l), h)
+      K.ff(Leaving(g, e, said, cs, bs, l), h)
     case S.Task{_, S.Hand.runs{_}, _, _} _ Inl{Tuple{a, _}}:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{None{}, S.Hand.runs{_}, _, _} _ Inr{a}:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{Some{_}, S.Hand.runs{_}, _, _} _ Inr{a}:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{_, S.Hand.leaves{_}, _, _} _ Inl{Tuple{a, _}}:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{None{}, S.Hand.leaves{_}, _, _} _ Inr{a}:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
     case S.Task{Some{_}, S.Hand.leaves{_}, _, _} _ Inr{a}:
-      Empty.absurd(Which(g, r, e, w, said, cs, bs, l), a)
+      Empty.absurd(Leaving(g, e, said, cs, bs, l), a)
 
 def turn(c: Bool) -> {Me.Bit(Bool.not(c)) == N.Other(Me.Bit(c)) : U32}:
   match c:
@@ -142,12 +135,12 @@ def turn(c: Bool) -> {Me.Bit(Bool.not(c)) == N.Other(Me.Bit(c)) : U32}:
     case False{}:
       {==}
 
-def task(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), +u: S.Task, +h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: N.Task.now(N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs, u)) -> Which(g, Me.Bit(c), e, w, said, cs, bs, l):
+def task(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), +u: S.Task, +h: {S.Nats.has(S.Tasks.lanes([u]), l) == True{} : Bool}, a: N.Task.now(N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs, u)) -> Leaving(g, e, said, cs, bs, l):
   match a:
     case Inl{a}:
       goes(g, Me.Bit(c), e, w, said, cs, bs, l, sm, sa, u, h, a)
     case Inr{Inl{a}}:
-      due(g, q, s, Me.Bit(c), e, w, n, said, cs, bs, l, u, h, a)
+      due(g, q, s, Me.Bit(c), e, w, n, said, cs, bs, l, sm, sa, u, h, a)
     case Inr{Inr{Inl{a}}}:
       leaving(c, g, Me.Bit(c), e, w, said, cs, bs, l, u, h, a)
     case Inr{Inr{Inr{Inl{a}}}}:
@@ -169,17 +162,17 @@ def one(u: S.Task, +rest: Tasks(), +l: Nat) -> {S.Nats.has(S.Tasks.lanes(Con{u, 
       {==}
 
 def tasks.if(z: Bool, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), +u: S.Task, +rest: Tasks(), +ez: {S.Nats.has(S.Tasks.lanes([u]), l) == z : Bool}, h: {Bool.or(z, S.Nats.has(S.Tasks.lanes(rest), l)) == True{} : Bool}, a: N.Task.now(N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs, u),
-    more: {S.Nats.has(S.Tasks.lanes(rest), l) == True{} : Bool} -> Which(g, Me.Bit(c), e, w, said, cs, bs, l)) -> Which(g, Me.Bit(c), e, w, said, cs, bs, l):
+    more: {S.Nats.has(S.Tasks.lanes(rest), l) == True{} : Bool} -> Leaving(g, e, said, cs, bs, l)) -> Leaving(g, e, said, cs, bs, l):
   match z:
     case True{}:
       task(g, q, s, c, e, w, n, said, cs, bs, l, sm, sa, u, ez, a)
     case False{}:
       more(h)
 
-def tasks(ts: Tasks(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), h: {S.Nats.has(S.Tasks.lanes(ts), l) == True{} : Bool}, a: N.Tasks.now(ts, N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs)) -> Which(g, Me.Bit(c), e, w, said, cs, bs, l):
+def tasks(ts: Tasks(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +n: Nat, +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), h: {S.Nats.has(S.Tasks.lanes(ts), l) == True{} : Bool}, a: N.Tasks.now(ts, N.Turn{g, q, s, Me.Bit(c), e, w}, n, said, cs, bs)) -> Leaving(g, e, said, cs, bs, l):
   match ts h a:
     case Nil{} h _:
-      K.ff(Which(g, Me.Bit(c), e, w, said, cs, bs, l), h)
+      K.ff(Leaving(g, e, said, cs, bs, l), h)
     case Con{+u, +rest} +h Tuple{+b, +more}:
       tasks.if(S.Nats.has(S.Tasks.lanes([u]), l), g, q, s, c, e, w, n, said, cs, bs, l, sm, sa, u, rest, {==}, (%one(u, rest, l) : {_ == True{} : Bool}; h), b, z => tasks(rest, g, q, s, c, e, w, n, said, cs, bs, l, sm, sa, z, more))
 
@@ -191,7 +184,7 @@ def Gone(+g: N.Prog, +e: U32, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm
   Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), N.Lane.gone(N.Prog.two(g), v, bs, N.Cells.notes(cs), S.Tasks.owns(ts), S.Tasks.wants(ts), said))))
 
 def Either.way(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat) -> Data:
-  Gc.Alt(Which(g, r, e, w, said, cs, bs, l), Gone(g, e, ts, said, cs, bs, l))
+  Gc.Alt(Leaving(g, e, said, cs, bs, l), Gone(g, e, ts, said, cs, bs, l))
 
 def free(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +v: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sa: Says(bs, N.Prog.two(g), l), +vw: S.View.of(bs, l, N.Prog.two(g), v), +ep: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), h: N.Lane.free(N.Prog.two(g), v, bs, N.Cells.notes(cs), S.Tasks.owns(ts), S.Tasks.wants(ts), said)) -> Either.way(g, r, e, w, ts, said, cs, bs, l):
   match h:

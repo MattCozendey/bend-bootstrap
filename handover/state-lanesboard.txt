@@ -1,14 +1,19 @@
-STATE OF wip/lanesboard, 31 December, on wip/lanesbase 3fad10b31 (newest first; what is below this part is older)
+STATE OF wip/lanesboard, 31 December, on wip/lanescells d5195d22e (newest first; what is below this part is older)
 
 DECIDE.LAW(leaves): `leaves` of Build/proofs/lanes_left_law.bend gives the law from TWO NAMED PREMISES, both open:
   Reads.law: from the data half of Decides (Seen) to the words that the lane reads, for one of three outcomes: Reads.waits (no result), Reads.rests (a result, but nobody needs its own work), Reads.works (it has turns again).
   After.law: the state is Saved right after the pass. For the tasks use Law of lanes_counted.bend of wip/packet2 (9e5475d8c, proof in work); for the words use Touches of Machine/proofs/turn_touches.bend of wip/lanesproof.
 The runs, all proven: Machine/proofs/left_rests, left_goes, left_turns; Build/proofs/lanes_decide_left, lanes_left_quiet, lanes_left_waits, lanes_left_pass, lanes_left_again.
-Reads.law, what is there: `sets` of lanes_lane_sets.bend (all 22 variables from the parts of Decides). What is left:
-  the words of the slice from S.View.of (Ln.there, Ln.holds), of the records from Task.leaves (Waits.at, Left.at, Records.at) or from Lane.gone, of the boards from Boarded and Board.now (no open entry: Entries.open is Nil);
-  Entries.noted for a task that is there (Own.at, Offers.at, Records.at), so that both cases read the records in one way.
-WAY: lanes_left_way.bend has the last of these: says, other (l is not 0), does (17 is 4), quiet (the boards give nothing).
-IN on wip/lanescells d5195d22e (Entries.noted, Flag.right), not in a named base yet: N.Lane.gone must say that the words 6 and 7 of the record are 0 or 1, and that the records of its other entries are notes. Without it Reads.law cannot be shown for such a lane.
+Reads.law, what is there (small books, 0 refused):
+  lanes_left_way.bend 980: what Way.leaves says. lanes_lane_sets.bend 1101: all 22 variables from the parts of Decides.
+  lanes_left_which.bend 2025, `which`: a lane whose link 17 is 4 is about to leave its task (Leaving), or its offer was given up (Gone).
+  lanes_left_state.bend 1440, `there` and `gone`: both give Left. lanes_left_found.bend 1137, `found`: from Left to Lw.Found, for no result.
+  lanes_told_entries.bend 1052 and lanes_noted.bend 815: the records of all entries can be read.
+What is left:
+  the outcomes with a result (Lp.Found and Lg.Found): the words of its own work, and for Lg what Top reads (Left.at);
+  from N.Within (its three ways) to the premises of `which`; the state is that after Kept.code, which writes the values that are there;
+  the boards from Boarded; the words of the first lane (pieces, free.said, width) from Read.now; and the join.
+ASKED of lanescells, not in yet: N.Word.quiet and N.Echo.now must say 0 or 3 (and 0, 2 or 3), not only "not 2": the run is proven for 0, 2 and 3.
 
 SHARED LEMMAS, for all ways and turns: top_again.bend `again` (Top once more changes nothing: Stays(Top) of Watches), lanes_lane_sets.bend `sets`, again.bend, lens.bend, lanes_lane_vars.bend.
 
