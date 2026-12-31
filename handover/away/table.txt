@@ -29,6 +29,11 @@ WHAT THERE IS FOR EACH, and what it lacks here
  Backs   lanesheap: Back.law from here on (lanes_back_place, lanes_back_waits), and Returning of park_home.bend.
  save    packet2 lanes_first_saves.bend: the lane AT its place. lanes_lane.bend Saved for a lane that is away: nobody.
 
+DONE HERE, for Runs.law: the second half of Work.start with Park.look behind it, as one run, for the first lane away from its place. Both files go to Machine/proofs; judged on wip/engine 480d95023, 0 refused, 0 unknown.
+ work_away.bend 1006:       `rests`, cases 1 2 (from the last part on; W.Stays of work_start.bend leads there when 17 is not 4), `works`, cases 8 9 10.
+ work_away_left.bend 1116:  `none`, cases 6 7, and `value`, cases 3 4 5.
+ Case 11 is `works` too, from the memory after Enter. Left of Runs.law: the start (Owner.start) and the first half for l = 0 in front, Enter for l = 0, and Lates and Top behind.
+
 TO CHECK IN THE STATE, before any proof of Runs.law
  a  Knows asks of the first lane: the word 0 of buffer 2 is 0, or Flat is not 0. On the way to Backs this pass does not set Flat, which is 0 (Fresh). So there must be no flat arrays while the program is parked.
     By reading, the code keeps this: Beside parks only with Flat 0, and Alone gives up before a lane that works for an offer writes an array (group.bend). But N.Root.parks of lanes_now.bend has no clause that says it: it only
