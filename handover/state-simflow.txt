@@ -30,9 +30,15 @@ STATE OF 1, 4, 2 (all in src/Targets/shared/roles/proofs; the small books of han
       right.of: from Run.at and Fs.Safe, the run is never wrong from there on.
     stick_same.bend, cut_stuck.bend   Step.sticks: with all values, and for the cut.
     helper_ends.bend, helper_answer.bend   answer: a helper that gives v to its hook for an offer of the run itself: the call of this offer gives v in the source program. It asks for Ck.Apart(q).
+    answer_law.bend    Answer.law of steps.bend, in its own text.
+  WORK.BLOCK.LAW AND STUCK.LAW of steps.bend, the present task
+    job_next.bend      the side of Flow: Jobs.at at the next call (goes, same), and Works.wrong of a wrong run.
+    frames_over.bend   Call.over of the next call (next, same). It asks for Ready(bs): the hook is there, and Blocks.free(bs): no code pushes a frame of the hook.
+      OPEN: Blocks.free for the program of a book, and through Select's join and the cuts. Fs.Prog.is_ok does not say it.
+    WAITS for any/ with Since (the author of state.bend): the heap at the next call. Do not edit any/ and role_round.bend until it is there.
   FOR THE REVIEW SWEEP, proven code that changed: Select/proofs join_run, join_turn, join_last, join_ins, join_next, join_block, join_spec1, join_after, sim_round, sim_rkit, sim_rstart, sim_rapply,
     sim_rapply2, sim_rcall, sim_reval, sim_rsplit, run_goes, run_says; Recode/proofs run, turn, last, ins, near, write.
-  JUDGED: the whole book at cb10e3bc, 114,358 of 114,358 defs. Later commits: see their messages.
+  JUDGED: the whole book at 353ffb60, 114,493 of 114,493 defs. Later commits: see their messages.
 
 THE OPEN LEMMAS OF THE SIMULATION (P3, P4, P5 of the law Role.is_right in src/Targets/Pair/role.bend). Sizes are guesses, in lines.
 The relation of states is Bend text: src/Targets/shared/roles/proofs/state.bend (Main.runs, Work.runs, Main.rests, Work.rests, Main.state, Work.state; Cell, Cell.drive, Cell.read).
