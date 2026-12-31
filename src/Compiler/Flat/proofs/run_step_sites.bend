@@ -15,6 +15,7 @@ import ../../Drive/impl.bend as Dr
 import ../../Drive/proofs/den.bend as D
 import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run.bend as N
+import ../../Drive/proofs/run_takes.bend as Tk2
 import ../../Drive/proofs/run_kit.bend as Kt
 import ../../Drive/proofs/code_run.bend as Ru
 import ../../Drive/proofs/code_two.bend as Two
@@ -77,7 +78,7 @@ def same.bool(b: Bool) -> R.True(Cd.Bool.is_eq(b, b)):
 
 # the frame of a site, on frames that take what it ends with
 def frame.below(+E: D.Env, +g: Nt.Fn, +f: Cd.Code, +ms: List<&2, Ps.Lv>, +l: Bool, +e: Bool, +env: Fl.Val, +X: Cd.Val, +V: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, o: Owned(E, g, Fl.Way.frame{}, f, Ps.Held.levels(ms, 1n), l, e), h: He.All(ms, E, env, X),
-  +d: R.Is(D.Val.den(E, V), He.Take(ms, X)), b: N.Below(E, e, fs, kf)) -> N.Below(E, l, Con{Fl.Frame{g, V}, fs}, Con{Cd.Frame{f, X}, kf}):
+  +d: R.Is(D.Val.den(E, V), He.Take(ms, X)), lw: {Dr.List.waits(f, D.Val.count(X)) == l : Bool}, b: N.Below(E, e, fs, kf)) -> N.Below(E, l, Con{Fl.Frame{g, V}, fs}, Con{Cd.Frame{f, X}, kf}):
   (a, (+b1, c)) = o
   (b2, t) = b
   +kd = D.Env.defs(E)
@@ -86,23 +87,41 @@ def frame.below(+E: D.Env, +g: Nt.Fn, +f: Cd.Code, +ms: List<&2, Ps.Lv>, +l: Boo
   +hs = {Con{Cd.Frame{f, X}, kf} : List<&2, Cd.Frame>}
   +l0 = {D.Fit.of{l, Ps.Held.sizes(ls)} : D.Fit}
   +tp = Ps.Way.tpl(Fl.Way.frame{}, f, ls)
-  ((%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(E, g), Some{tp}, a) : {D.Frame.den(_, kd, D.Fn.gets(E, g), V, D.Val.den(E, V), D.Stack.den(E, fs)) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>};
+  +k = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(E, g), Some{tp}, a) : {D.Frame.den(_, kd, D.Fn.gets(E, g), V, D.Val.den(E, V), D.Stack.den(E, fs)) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>};
     %Equal.sym(D.Fit, D.Fn.gets(E, g), l0, b1) : {D.Frame.den(Some{tp}, kd, _, V, D.Val.den(E, V), D.Stack.den(E, fs)) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>};
     %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, V), Some{Y}, d) : {D.Frame.den(Some{tp}, kd, l0, V, _, D.Stack.den(E, fs)) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>};
     %Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, D.Stack.den(E, fs), Some{kf}, b2) : {D.Frame.den(Some{tp}, kd, l0, V, Some{Y}, _) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>};
-    He.frame.den(f, ls, l, kd, V, Y, X, kf, He.gets.of(ms, 1n, E, env, Con{None{}, D.Rho.of(Y)}, X, V, h, d, Go.past.zero(D.Rho.of(Y))))),
-    (%Equal.sym(D.Fit, D.Fn.gets(E, g), l0, b1) : R.True(Bool.and(Cd.Bool.is_eq(D.Fit.waits(_), l), N.Stack.takes(E, fs, N.Fn.gives(E, g))));
-      %Equal.sym(Bool, N.Fn.gives(E, g), e, c) : R.True(Bool.and(Cd.Bool.is_eq(l, l), N.Stack.takes(E, fs, _)));
-      Tk.and.i(Cd.Bool.is_eq(l, l), N.Stack.takes(E, fs, e), same.bool(l), t)))
+    He.frame.den(f, ls, l, kd, V, Y, X, kf, He.gets.of(ms, 1n, E, env, Con{None{}, D.Rho.of(Y)}, X, V, h, d, Go.past.zero(D.Rho.of(Y))))) : {D.Stack.den(E, Con{Fl.Frame{g, V}, fs}) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}}
+  (k, Tk2.con(E, g, V, fs, hs, l, (%Equal.sym(D.Fit, D.Fn.gets(E, g), l0, b1) : {D.Fit.waits(_) == l : Bool}; {==}), k, lw, (%Equal.sym(Bool, N.Fn.gives(E, g), e, c) : R.True(N.Stack.takes(E, fs, _)); t)))
 
 # Frames
 # ------
 
+def vals.count(m: Maybe<&2, Cd.Val>, k: Maybe<&2, Cd.Val>, -n: Nat, -X: Cd.Val, h: {Cd.Atom.vals.con(m, k) == Some{X} : Maybe<&2, Cd.Val>}, ih: @+Y: Cd.Val -> @e: {k == Some{Y} : Maybe<&2, Cd.Val>} -> {D.Val.count(Y) == n : Nat}) -> {D.Val.count(X) == 1n+n : Nat}:
+  match m k:
+    case Some{+u} Some{+us}:
+      %Tk.some.inj(Cd.Val, Cd.Val.con{u, us}, X, h) : {D.Val.count(_) == 1n+n : Nat}
+      Equal.cong(Nat, Nat, z => 1n+z, D.Val.count(us), n, ih(us)({==}))
+    case Some{_} None{}:
+      Tk.none.some(Cd.Val, {D.Val.count(X) == 1n+n : Nat}, X, h)
+    case None{} _:
+      Tk.none.some(Cd.Val, {D.Val.count(X) == 1n+n : Nat}, X, h)
+
+# as many values as atoms
+def atoms.count(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +xs: Cd.Val, -X: Cd.Val, h: {Cd.Atom.vals(kd, xs, as) == Some{X} : Maybe<&2, Cd.Val>}) -> {D.Val.count(X) == List.length(&2, Cd.Atom, as) : Nat}:
+  match as:
+    case Nil{}:
+      %Tk.some.inj(Cd.Val, Cd.Val.nil{}, X, h) : {D.Val.count(_) == 0n : Nat}
+      {==}
+    case Con{+a, +rest}:
+      vals.count(Cd.Atom.val(kd, xs, a), Cd.Atom.vals(kd, xs, rest), List.length(&2, Cd.Atom, rest), X, h, +Y => e => atoms.count(rest, kd, xs, Y, e))
+
+# lw: the frame waits for a list exactly when the code after it gives one
 def push.go(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +d: Fl.Code, +site: Nt.Fn, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, +g: Bool, +eg: {Ps.Code.gives(f) == g : Bool}, o: Owned(R.Cx.env(x), site, Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)),
   +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)), +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.push{f, as, c2}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat},
-  +b0: N.Below(R.Cx.env(x), g, fs, kf), +X: Cd.Val, eX: {Cd.Atom.vals(R.Cx.defs(x), xs, as) == Some{X} : Maybe<&2, Cd.Val>}, h: He.All(Ps.Atoms.lvs(ls, as), R.Cx.env(x), env, X),
+  +b0: N.Below(R.Cx.env(x), g, fs, kf), +X: Cd.Val, +eX: {Cd.Atom.vals(R.Cx.defs(x), xs, as) == Some{X} : Maybe<&2, Cd.Val>}, h: He.All(Ps.Atoms.lvs(ls, as), R.Cx.env(x), env, X),
   +V: Fl.Val, eV: {Fl.Atom.vals(env, C.Held.atoms(Ps.Atoms.lvs(ls, as))) == Some{V} : Maybe<&2, Fl.Val>}, dV: R.Is(D.Val.den(R.Cx.env(x), V), He.Take(Ps.Atoms.lvs(ls, as), X)),
-  k: @+fs2: List<&2, Fl.Frame> -> @here: C.Here(c2, ls, n, Ps.Code.gives(c2), x, n0, env, fs2) -> N.Runs(p, x, n0, q, Fl.State{d, env, fs2})) ->
+  lw: {Dr.List.waits(f, List.length(&2, Cd.Atom, as)) == Ps.Code.gives(c2) : Bool}, k: @+fs2: List<&2, Fl.Frame> -> @here: C.Here(c2, ls, n, Ps.Code.gives(c2), x, n0, env, fs2) -> N.Runs(p, x, n0, q, Fl.State{d, env, fs2})) ->
   N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(d, c => Fl.Code.push{site, C.Held.atoms(Ps.Atoms.lvs(ls, as)), c}), env, fs}):
   +ms = Ps.Atoms.lvs(ls, as)
   +cs = C.Held.atoms(ms)
@@ -110,7 +129,7 @@ def push.go(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +d: Fl.Code, +sit
   +kf2 = {Con{Cd.Frame{f, X}, kf} : List<&2, Cd.Frame>}
   +h2 = {k(fs2)(Bi.here.next(c2, ls, n, Ps.Code.gives(c2), x, n0, env, fs2, m, Cd.State{Cd.Code.push{f, as, c2}, xs, kf}, xs, kf2, l, e,
     Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, vs => Cd.Step.next{Cd.State{c2, xs, Con{Cd.Frame{f, vs}, kf}}}), Cd.Atom.vals(R.Cx.defs(x), xs, as), Some{X}, eX), i, s,
-    frame.below(R.Cx.env(x), site, f, ms, Ps.Code.gives(c2), Ps.Code.gives(f), env, X, V, fs, kf, o, h, dV, (%Equal.sym(Bool, Ps.Code.gives(f), g, eg) : N.Below(R.Cx.env(x), _, fs, kf); b0)))) : N.Runs(p, x, n0, q, Fl.State{d, env, fs2})}
+    frame.below(R.Cx.env(x), site, f, ms, Ps.Code.gives(c2), Ps.Code.gives(f), env, X, V, fs, kf, o, h, dV, (%Equal.sym(Nat, D.Val.count(X), List.length(&2, Cd.Atom, as), atoms.count(as, R.Cx.defs(x), xs, X, eX)) : {Dr.List.waits(f, _) == Ps.Code.gives(c2) : Bool}; lw), (%Equal.sym(Bool, Ps.Code.gives(f), g, eg) : N.Below(R.Cx.env(x), _, fs, kf); b0)))) : N.Runs(p, x, n0, q, Fl.State{d, env, fs2})}
   Sk.with.runs(d, c => Fl.Code.push{site, cs, c}, p, x, n0, q, env, fs, env, fs2, h2,
     Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.push{site, cs, d}, env, fs}, Fl.State{d, env, fs2},
       Equal.cong(Maybe<&2, Fl.Val>, Fl.Step, z => Fl.Step.with(z, vs => Fl.Step.next{Fl.State{d, env, Con{Fl.Frame{site, vs}, fs}}}), Fl.Atom.vals(env, cs), Some{V}, eV), {==}, h2), z => Kt.stands.of(x, g, fs, kf, b0, Kt.made.now(x, m, Cd.Code.push{f, as, c2}, xs, kf, e)))

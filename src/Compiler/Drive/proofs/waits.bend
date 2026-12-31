@@ -9,6 +9,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
+import ../../Flow/impl.bend as Fl
 import ../../Code/proofs/kinds.bend as Ki
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -597,3 +598,136 @@ def fine.den(fs: List<&2, Dr.Fr>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +kf: List<
     case Nil{}:
       K.ft(No(D.Top.waits(hs)), c)
 
+# What an end needs of the frames
+# -------------------------------
+
+def tops.no(b: Bool, +w: Bool, h: R.True(Bool.or(Bool.not(b), Bool.not(w))), e: {b == True{} : Bool}) -> No(w):
+  match b:
+    case True{}:
+      not.yes(w, h)
+    case False{}:
+      K.ff(No(w), e)
+
+# where K does one of these instructions, no list goes to its frames
+def plain.of(+c: Cd.Code, +e: Cd.Val, +gs: List<&2, Cd.Frame>, h: R.True(State.takes(Cd.State{c, e, gs})), i: {Code.is_end(c) == True{} : Bool}) -> R.Plain(gs):
+  tops.no(Code.is_end(c), D.Top.waits(gs), K.and.l(Tops(c, gs), Fits(c, e, 0n), h), i)
+
+def end.any(e: Dr.End, -gs: List<&2, Cd.Frame>, h: R.Plain(gs)) -> R.End.plain(e, gs):
+  match e:
+    case Dr.End.ret{_}:
+      Unit{}
+    case Dr.End.eval{_}:
+      h
+    case Dr.End.app{_, _, _}:
+      h
+    case Dr.End.min{_, _}:
+      h
+    case Dr.End.call{_, _}:
+      h
+    case Dr.End.goto{_, _}:
+      h
+    case Dr.End.box{_, _}:
+      h
+    case Dr.End.stuck{}:
+      Unit{}
+    case Dr.End.none{}:
+      Unit{}
+
+# the end e gives no list to the first of the frames fs, which are gs in K
+def Need(fs: List<&2, Dr.Fr>, e: Dr.End, -gs: List<&2, Cd.Frame>) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{_, _}:
+      R.End.plain(e, gs)
+
+def need.any(fs: List<&2, Dr.Fr>, +e: Dr.End, -gs: List<&2, Cd.Frame>, h: R.End.plain(e, gs)) -> Need(fs, e, gs):
+  match fs:
+    case Nil{}:
+      Unit{}
+    case Con{_, _}:
+      h
+
+def need.fine(fs: List<&2, Dr.Fr>, +e: Dr.End, +kd: List<&2, Cd.Def>, +r: D.Rho(), +kf: List<&2, Cd.Frame>, -gs: List<&2, Cd.Frame>, h: {D.Frs.den(kd, r, fs, kf) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, f: R.True(First.fine(fs))) -> Need(fs, e, gs):
+  match fs:
+    case Nil{}:
+      Unit{}
+    case Con{+g, +rest}:
+      end.any(e, gs, fine.den(Con{g, rest}, kd, r, kf, gs, h, f, {==}))
+
+# the same for the end that f makes
+def Fin.plain(f: Dr.Fin, -gs: List<&2, Cd.Frame>) -> Data:
+  match f:
+    case Dr.Fin.ret{}:
+      Unit
+    case _:
+      R.Plain(gs)
+
+def fin.any(f: Dr.Fin, as: List<&2, Fl.Atom>, -gs: List<&2, Cd.Frame>, h: Fin.plain(f, gs)) -> R.End.plain(Dr.Fin.end(f, as), gs):
+  match f as:
+    case Dr.Fin.ret{} Nil{}:
+      Unit{}
+    case Dr.Fin.ret{} Con{_, _}:
+      Unit{}
+    case Dr.Fin.eval{} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.eval{}, bs), gs, h)
+    case Dr.Fin.app{+d} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.app{d}, bs), gs, h)
+    case Dr.Fin.min{} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.min{}, bs), gs, h)
+    case Dr.Fin.call{+k} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.call{k}, bs), gs, h)
+    case Dr.Fin.goto{+t} +bs:
+      end.any(Dr.Fin.end(Dr.Fin.goto{t}, bs), gs, h)
+
+# A value that goes to a frame
+# ----------------------------
+
+def or.no(a: Bool, +b: Bool, h: R.True(Bool.or(Bool.not(a), Bool.not(b))), t: R.True(b)) -> No(a):
+  match a:
+    case True{}:
+      K.ft(No(True{}), Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, t), not.yes(b, h)))
+    case False{}:
+      {==}
+
+def last.one(+c: Cd.Code, +v: Cd.Val, +l: Nat, h: R.True(Fits(c, Cd.Val.con{v, Cd.Val.nil{}}, l)), t: R.True(Ks.Val.is_term(v))) -> No(Dr.List.waits(c, l)):
+  or.no(Dr.List.waits(c, l), Ks.Val.is_term(v), K.and.l(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(Ks.Val.is_term(v))), True{}, h), t)
+
+def last.fits(vs: Cd.Val, +c: Cd.Code, +v: Cd.Val, +l: Nat, h: R.True(Fits(c, Cd.Val.snoc(vs, v), l)), t: R.True(Ks.Val.is_term(v))) -> No(Dr.List.waits(c, Nat.add(D.Val.count(vs), l))):
+  match vs:
+    case Cd.Val.con{+a, +b}:
+      %Kt.add.succ(D.Val.count(b), l) : No(Dr.List.waits(c, _))
+      last.fits(b, c, v, 1n+l, K.and.r(Bool.or(Bool.not(Dr.List.waits(c, l)), Bool.not(Ks.Val.is_term(a))), Fits(c, Cd.Val.snoc(b, v), 1n+l), h), t)
+    case Cd.Val.tup{_, _, _}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.lab{_}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.rfl{}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.opq{}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.fun{_, _, _}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.exp{_, _}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.pap{_, _, _}:
+      last.one(c, v, l, h, t)
+    case Cd.Val.nil{}:
+      last.one(c, v, l, h, t)
+
+# at the step s, each frame gets what it waits for
+def Gets(s: Cd.Step) -> Data:
+  match s:
+    case Cd.Step.next{t}:
+      R.True(State.takes(t))
+    case _:
+      Unit
+
+# FACT: when K gives the value of a term to the frames gs, no list goes to them
+def ret.plain(+v: Cd.Val, gs: List<&2, Cd.Frame>, t: R.True(Ks.Val.is_term(v)), h: Gets(Cd.Step.ret(v, gs))) -> R.Plain(gs):
+  match gs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Frame{+f, +vs}, +rest}:
+      %Kt.add.zero(D.Val.count(vs)) : No(Dr.List.waits(f, _))
+      last.fits(vs, f, v, 0n, K.and.r(Tops(f, rest), Fits(f, Cd.Val.snoc(vs, v), 0n), h), t)

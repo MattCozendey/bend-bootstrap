@@ -122,13 +122,13 @@ def Tpl.gives(t: Maybe<&2, Dr.Tpl>, said: Unit -> Bool) -> Bool:
 def Fn.gives(+E: D.Env, +f: Nt.Fn) -> Bool:
   Tpl.gives(D.Spec.at(E, f), z => Fn.said(f, y => Specs.gives(Env.specs(E), f)))
 
-# the frames fs take a list (g), or a term
-def Stack.takes(+E: D.Env, fs: List<&2, Fl.Frame>, g: Bool) -> Bool:
+# the frames fs take a list (g), or a term; and so do those of K that they are
+def Stack.takes(+E: D.Env, fs: List<&2, Fl.Frame>, +g: Bool) -> Bool:
   match fs:
     case Nil{}:
       Bool.not(g)
-    case Con{Fl.Frame{+f, _}, rest}:
-      Bool.and(Cd.Bool.is_eq(Fn.waits(E, f), g), Stack.takes(E, rest, Fn.gives(E, f)))
+    case Con{Fl.Frame{+f, +vs}, +rest}:
+      Bool.and(Cd.Bool.is_eq(Fn.waits(E, f), g), Bool.and(Cd.Bool.is_eq(D.Tops.waits(D.Stack.den(E, Con{Fl.Frame{f, vs}, rest})), g), Stack.takes(E, rest, Fn.gives(E, f))))
 
 # fs are the frames kf of K, and they take a list (g) or a term
 def Below(-E: D.Env, -g: Bool, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
