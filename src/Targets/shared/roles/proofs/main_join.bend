@@ -29,6 +29,7 @@ import ../slots.bend as Sl2
 import ../main.bend as Ma
 import ./field_spec.bend as S
 import ./message_fields.bend as Mf
+import ../../../../Compiler/Runtime/proofs/gc_zero.bend as Dz
 import ./slots_table.bend as T
 import ./slots_run.bend as R
 import ./talk_held.bend as Th
@@ -152,6 +153,20 @@ def join.settle(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.
   +es = {(%at : R.Num(m, r, g, ls, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), T.Slot.state(_)); R.state.exp(xs, m, r, g, a, c, Gc.Regs.end(r), Ke.place(y, q, max, a, c, r, g, new, old, in, live), ls, Ma.Exp.last(), Se.Last(n), tb, el)) : R.Num(m, r, g, ls, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), 2n+t)}
   join.enter(y, q, max, m, r, g, new, old, live, b, a, c, gs, found, room, vw, jw, u, Gc.Fn.run(u, Nt.Fn.rt{Ma.Code.settle(b)}, [vw, jw], R.St(m, r, g), gs),
     Inr{(R.test.of(m, r, g, ls, Nt.Test.eq{}, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), Rt.N(1n), 2n+t, 1n, False{}, es, {==}, {==}), ([vw, jw], (Se.two.exps(hh, Rt.L(0n), Rt.L(1n), ls, vw, jw, Sv.exp.loc(hh, 0n, ls, vw, {==}), Sv.exp.loc(hh, 1n, ls, jw, {==})), {==})))})
+
+# with no steps
+def join.none(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +in: Ke.Slots.in(y, a, c), +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +r: Gc.Regs, +g: Hp.Eng, +new: Ke.Spots(), +old: Ke.Spots(), +h: Ke.Stand(y, q, max, a, c, ss, xs, m, r, g, new, old), +b: Nat, +gs: R.Funs(), +found: Mg.Name(gs, Ma.Fun.join(b, y, Sl2.Slots{a, c})),
+  +room: Gc.Le(3n+Gc.Regs.hp(r), Hp.Regs.lim(r)), +n: Nat, +few: Gc.Le(n, Ma.Open.most()), +e26: {Nt.Mem.get(m, 26n) == Nt.Wd.num{1n+n} : Nt.Wd}, +t: Nat, +w: Nt.Wd, +at: {T.At(xs, Se.Last(n)) == Some{T.Full{1n+t, w}} : T.Slot()}, +vw: Nt.Wd, +jw: Nt.Wd) ->
+  {Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.join(b)}, [vw, jw], R.St(m, r, g), gs) == Nt.Res.more{} : Nt.Res}:
+  +live = {Ke.st.live(y, q, max, a, c, ss, xs, m, r, g, new, old, h) : Hp.Live(y, q, max, r, g, new, old)}
+  +tb = {Ke.tb.raw(ss, xs, m, new, old, a, c, Ke.st.table(y, q, max, a, c, ss, xs, m, r, g, new, old, h)) : T.Table(xs, m, a, c)}
+  +hh = {Ss.Here{m, r, g, new, old} : Ss.Here}
+  +ls = {[vw, jw] : T.Mem()}
+  +el = {Se.last.exp(hh, ls, n, few, Ke.low.load(y, q, max, a, c, m, r, g, new, old, in, live, 26n, Nt.Wd.num{1n+n}, Mg.low.ticket(), e26, ls)) : R.Num(m, r, g, ls, Ma.Exp.last(), Se.Last(n))}
+  +es = {(%at : R.Num(m, r, g, ls, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), T.Slot.state(_)); R.state.exp(xs, m, r, g, a, c, Gc.Regs.end(r), Ke.place(y, q, max, a, c, r, g, new, old, in, live), ls, Ma.Exp.last(), Se.Last(n), tb, el)) : R.Num(m, r, g, ls, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), 2n+t)}
+  Equal.trans(Nt.Res, Gc.Fn.run(0n, Nt.Fn.rt{Ma.Code.join(b)}, [vw, jw], R.St(m, r, g), gs), Nt.Ins.run(0n, Join.code(b, y, a, c), [vw, jw], R.St(m, r, g), gs), Nt.Res.more{},
+    En.fun.room(0n, 2n, Nt.Fn.rt{Ma.Code.join(b)}, 2n, Join.code(b, y, a, c), [vw, jw], {==}, m, r, g, gs, found, Mm.sum.fits(y, q, max, r, g, new, old, live, 3n, Wa.small.of(3n, 3, {==}, {==})), room), Dz.dies(Join.code(b, y, a, c), 0n, [vw, jw], R.St(m, r, g), gs,
+      Inr{(R.test.of(m, r, g, ls, Nt.Test.eq{}, Sl2.Slot.state(Sl2.Slots{a, c}, Ma.Exp.last()), Rt.N(1n), 2n+t, 1n, False{}, es, {==}, {==}), {==})}))
 
 # the last part: Rt.ensure ended with ok
 def Outcome(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +a: Nat, +c: Nat, +ss: Th.Seens(), +xs: T.Slots(), +m: T.Mem(), +w: Nt.Wd, +n: Nat, +new: Ke.Spots(), +old: Ke.Spots(), +z: Nt.Res) -> Data:
