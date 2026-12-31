@@ -134,12 +134,20 @@ def comes.words(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le
       %Equal.sym(Le.Es(), es, Nil{}, e2) : Gc.And(N.Entries.count(v, two, 0n, _), Unit)
       words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, p, a)
 
-def either.words(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: Gc.Alt(N.Lane.goes(g, l, own, c, es, cs, p, v), N.Lane.comes(g, l, own, c, es, cs, p, v))) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Own.at(own, v, N.Prog.two(g))):
+def gathers.words(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.gathers(g, l, own, c, es, cs, p, v)) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Own.at(own, v, N.Prog.two(g))):
+  match g h:
+    case N.Prog{_, _, _, _, +two, _} Tuple{Tuple{_, +e1}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{_, Tuple{_, a}}}}}}}}}}}}}}}}}}:
+      %Equal.sym(Maybe<&2, S.Own>, own, None{}, e1) : Gc.And(N.Entries.count(v, two, S.Own.count(_), es), S.Own.at(_, v, two))
+      words(None{}, c, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), p, a)
+
+def either.words(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: Gc.Alt(N.Lane.goes(g, l, own, c, es, cs, p, v), Gc.Alt(N.Lane.comes(g, l, own, c, es, cs, p, v), N.Lane.gathers(g, l, own, c, es, cs, p, v)))) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Own.at(own, v, N.Prog.two(g))):
   match h:
     case Inl{a}:
       goes.words(g, l, own, c, es, cs, p, v, a)
-    case Inr{a}:
+    case Inr{Inl{a}}:
       comes.words(g, l, own, c, es, cs, p, v, a)
+    case Inr{Inr{a}}:
+      gathers.words(g, l, own, c, es, cs, p, v, a)
 
 def At(+l: Nat, +two: Nat, +yb: Mm.Buffers, +ts: Ts()) -> Data:
   Seen(l, two, yb, Runs(ts, l))
@@ -256,7 +264,7 @@ def tasks(ts: Ts(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: N
 
 def gone(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +ns: List<&2, Gc.Spot>, +owns: Le.Ids(), +wants: Le.Ids(), +said: Le.Ids(), -p: Data, h: N.Lane.gone(two, v, bs, ns, owns, wants, said)) -> Has(two, v, p):
   match h:
-    case (_, ((+x, (_, (a, (_, (_, b))))), (_, (+j, (le, (d, ((_, i), _))))))):
+    case (_, ((+x, (_, (a, (_, (_, b))))), (_, (+j, (le, (d, (_, (_, (_, (_, (_, (_, (_, ((_, i), _)))))))))))))):
       ((x, (a, b)), Inl{Inr{Inl{(j, (le, (d, i)))}}})
 
 def free(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +ns: List<&2, Gc.Spot>, +owns: Le.Ids(), +wants: Le.Ids(), +said: Le.Ids(), -p: Data, h: N.Lane.free(two, v, bs, ns, owns, wants, said)) -> Has(two, v, p):
@@ -327,7 +335,7 @@ def First(+t: N.Turn, +w0: Nat, +a: S.All, +yb: Mm.Buffers) -> Data:
 
 def first.on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +vs: Ro.View(N.Prog.two(g), yb), +on: L.Open.on(N.Turn{g, q, s, r, e, w}, 0n, w0, a, yb), h: L.Open.on(N.Turn{g, q, s, r, e, w}, 0n, w0, a, yb)) -> First(N.Turn{g, q, s, r, e, w}, w0, a, yb):
   match h:
-    case (+cs, (_, (+p, (+k, (+c, ((x, (_, (_, (_, ((_, i), _))))), _)))))):
+    case (+cs, (_, (+p, (+k, (+c, ((x, (_, (_, (_, ((_, (i, _)), _))))), _)))))):
       lift(0n, N.Prog.two(g), yb, Runs(N.All.tasks(a), 0n), Gc.And(Runs(N.All.tasks(a), 0n), L.Open.on(N.Turn{g, q, s, r, e, w}, 0n, w0, a, yb)), y => (y, on), root(g, q, s, r, e, w, a, cs, yb, p, k, c, sm, vs, i, x))
 
 # LEMMA

@@ -421,12 +421,12 @@ def collect(+ps: Spots(), +qs: Spots(), +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +s
   +prog: Program(y, fs, Gc.Tree.count(Ss.Call.trees(c)), a), +eng: Engine(y, m, r, g, ds), +places: N.Halted.places(y, shown, news, olds, start, lim, base, o, z, gaps, r), +named: P.Named(us, start, lim, base, o, z, gaps),
   +holds: S.Holds.all(m, S.Lay{news, olds}, shown, Ss.Call.trees(c), ws), watched: N.Halted.watched(c, N.Call.word(c, ws), xs, m, shown, Space(start, lim, base, o, r, news, olds)), +cp: Sh.Cells(ps), +wi: Ap.Within(ps, base, start), +cq: Sh.Cells(qs), +wq: Ap.Within(qs, base, o)) ->
   Collected(ps, y, fs, Kp.app(qs, shown), start, lim, base, z, r, us, m, g, ds, c, ws, xs, a, f):
-  (_, ((marked, _), +frames)) = watched
+  (_, (((mark0, (+markx, (mark1, (mark2, _)))), _), +frames)) = watched
   +dir = engine.dir(y, m, r, g, ds, eng)
   +sub = Sh.sub.right(shown, qs, shown, Sh.sub.refl(shown))
   collect.go(ps, y, fs, Kp.app(qs, shown), news, olds, start, lim, base, o, z, gaps, r, us, m, g, ds, c, ws, xs, a, f, prog, eng,
     P.place(y, Kp.app(qs, shown), news, olds, start, lim, base, o, z, gaps, r, us, Ga.Most(g), P.places.more(qs, y, shown, news, olds, start, lim, base, o, z, gaps, r, cq, wq, places), named), base.far(y, shown, news, olds, start, lim, base, o, z, gaps, r, places), P.fits(y, shown, news, olds, start, lim, base, o, z, gaps, r, places),
-    marked, many.more(ds, m, news, olds, shown, Kp.app(qs, shown), sub, Ss.Call.trees(c), ws, many(ds, m, news, olds, shown, dir, Ss.Call.trees(c), ws, holds)),
+    (mark0, (markx, (mark1, mark2))), many.more(ds, m, news, olds, shown, Kp.app(qs, shown), sub, Ss.Call.trees(c), ws, many(ds, m, news, olds, shown, dir, Ss.Call.trees(c), ws, holds)),
     listed.more(ds, m, news, olds, shown, Kp.app(qs, shown), sub, Frames(xs), Nat.add(Nat.sub(base, 959n), 0n), listed(S.Watched.noted(xs), ds, m, news, olds, shown, dir, Nat.add(Nat.sub(base, 959n), 0n), N.Call.word(c, ws), List.length(&2, Fl.Frame, S.Call.frames(c)), frames)), cp, wi)
 
 # From the state as it is written down

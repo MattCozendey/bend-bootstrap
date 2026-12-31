@@ -59,8 +59,7 @@ SIXTH TASK, End.law of lanes_lane.bend (the end of a lane gives the state). All 
 Own.law of the kind joins (176aa9653)
 -------------------------------------
 Proven: `own` of lanes_own_law.bend, the text of lanes_joins_law.bend at c6cb1c76e (with M.Fits). 4438 found, 0 refused, 0 unknown.
-Checked ONLY with the three accepted clauses laid over lanes_now.bend in a local copy: Halts.at and Root.idle have the words 44 and 45 as 0, Lane.gone has the phase 5 of the last entry. On the branch as it is, the first lane and
-the lane that is gone are refused until the base has these clauses.
+On the base for all (2415c22c4 of wip/lanesbase), with nothing laid over: 4471 found, 0 refused, 0 unknown. The three clauses are in that base.
 The files, from the bottom: lanes_own_deed (the kind joins gives Phase 1), lanes_own_vars (Phase 1 gives the saved words 20, 44 and 65 + 2k), lanes_own_state (the state with these words has a task at a call with an offer),
 lanes_own_law (both joined, and the epoch of the first lane).
 The law itself, where lanes_joins_law.bend is there (checked with the files of c6cb1c76e in the local copy: 4448 found, 0 refused, 0 unknown):

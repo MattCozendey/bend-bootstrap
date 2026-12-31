@@ -255,5 +255,5 @@ def told(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.D
 # THE LAW. Own.law of ./lanes_joins_law.bend with its names as they stand there
 def own(h: L.Here, x: Me.St, u: Me.St, +a: S.All, +hl: Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))), +dj: {L.Deed.of(L.Here.n(h), x) == L.Deed.joins{} : L.Deed}, wk: Works(h, x), +rn: {L.Does(L.Save.code(), L.Here.n(h), x) == Some{u} : Maybe<&2, Me.St>}, +op: L.Open(L.Here.t(h), L.Here.l(h), L.Here.w0(h), a, C.St.bs(u)), +ft: M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(u))) -> Owns(L.Here.t(h), L.Here.l(h), L.Here.w0(h), a, C.St.bs(u)):
   match h x u hl dj wk rn op ft:
-    case L.Here{N.Turn{+g, +q, +s, +r, +e, +w}, +d, +l, +w0, _, _, _, _} Me.St{+vs, +bs} Me.St{+yv, +yb} +hl +dj Tuple{_, Tuple{_, Tuple{Tuple{+k1, Tuple{+k2, Tuple{_, Tuple{+hf, Tuple{_, Tuple{_, Tuple{_, Tuple{+ep, Tuple{+ph, Tuple{_, +so}}}}}}}}}}, _}}} +rn +op +ft:
+    case L.Here{N.Turn{+g, +q, +s, +r, +e, +w}, +d, +l, +w0, _, _, _, _} Me.St{+vs, +bs} Me.St{+yv, +yb} +hl +dj Tuple{_, Tuple{_, Tuple{Tuple{+k1, Tuple{+k2, Tuple{_, Tuple{+hf, Tuple{_, Tuple{_, Tuple{_, Tuple{+ep, Tuple{+ph, Tuple{_, Tuple{+so, _}}}}}}}}}}}, _}}} +rn +op +ft:
       told(g, q, s, r, e, w, d, l, w0, a, vs, bs, yv, yb, hl, ft, rn, (k1, k2), op, dj, hf, ep, ph, so)
