@@ -1,0 +1,18 @@
+Track lanesslice: the proof of the GPU lanes, one lane works on its slice. State of 2026-12-31, branch wip/lanesslice.
+DONE. All in src/Targets/Spirv/Machine/proofs; each number is what our own solver finds in the book of the file.
+ M2  slice.bend (3456 of 3456): slice, first, turn.local, group.local. slice_view.bend (5539 of 5539): view, a slice whose words are in control has one.
+ W1  group_turn.bend (3660 of 3660): turn, and for the next turn mid, turn.full, turn.own. heads.none and heads.zero: the one operation that differs, flat_get of a helper below byte 64.
+ B1  wait.bend (5829 of 5829): wait, others. wait_host.bend (5852 of 5852): answered (after a question), went and ends.like (without one), module (the same with the two variables that Dispatch.words adds).
+ The whole book with M2 and W1 (3244b36b): 113804 of 113804 defs. With B1 (cbcc72e): 113997 of 113997.
+WHEN wip/stop IS MERGED
+ group_turn.bend: apply handover/lanesslice-again.patch (one more premise, Own(more, Again, 0)). It was checked on e9cc857: 3663 of 3663.
+ wait.bend stands on the repaired together.bend already (the file of wip/lanesorder 9786fff, unchanged): 5829 of 5829, wait_host.bend 5852 of 5852.
+ slice.bend is in wip/stop as it is at 24dd454. The branch here has no later change of it.
+OPEN
+ 1 Each program that the builder links has the premise of B1 (Touches.are_fine): it touches the words 1, 3, 46 to 49 of control only by the write of its request, word 3. Asked for by the supervisor as a fact of the builder.
+   By reading: the registers that Boot.out, Link and Rl name are the qwords 8 to 22, 25, 26 and 27; the qwords 23 and 24 are free. A proof has to go over the turns of a run: the static part is a Bool on the words of the code,
+   the other part is that Fp is 64 or more.
+ 2 M3: group_ok.bend (3392 of 3392, 29 s): ok (S.Shader.ok for each lane) and placed (each block after the first one is at its label), for the lane machine of THIS branch. src/main.bend does not import it, as the merge of
+   wip/stop changes the constants. Then: handover/tools/lane_constants.ts prints the new ones; Wide, Label, Last, 184 and 86 in the file go with them.
+   Open of M3: that the words of Sh.Dispatch.words decode to a module with these blocks, F.Globals, X.Seen, S.Ready and the small facts on ids (together_try.bend of wip/lanesorder has each for a small shader).
+ 3 B2, when S of wip/stop is in the branch.
