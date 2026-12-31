@@ -1,4 +1,4 @@
-STATE OF wip/lanesheap (track "lanesheap"), 31 December, 21:20 UTC. B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs
+STATE OF wip/lanesheap (track "lanesheap"), 31 December, 22:00 UTC. B = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs
 GOAL. Laws of B/lanes_lane.bend: what one lane does in a dispatch on the GPU keeps the state of B/lanes_now.bend.
  Back.law                 the first lane takes back the place that it had parked, and then works on or is done
  Turn.law(Deed.parks{})   the turn in which the first lane parks its place, as another lane has the call that it waits for
@@ -8,7 +8,7 @@ DONE, on base wip/lanesbase 2415c22c4 (own solver, small books, 0 refused, 0 unk
          B/lanes_back_whole `whole` 3513: from stage 11, 1 + p passes on the slice of the lane end in Home (slice and cells, B/lanes_place_slice) and in Waiting (the state at the call beside, B/lanes_waiting), for one and the same run.
          B/lanes_back_state `seen` 1209: the clauses of N.Root.parks, Cells.fine, Cells.real, Cells.told give the premise Seen of `whole`. B/lanes_back_place `returning`: they give Returning. B/lanes_back_idle `idle` 647: the registers, when the lane has
          work of its own (link 17 is 1 or 4). Parts: lanes_back_last, _clean, _top, _memory, _waits, _arrives. B/lanes_looks 907: the buffers of now have ALL words of a memory that says only what the lane may see. Of use to every track.
- parks   M/park_away `away`: Park and all passes of the way out, on words. B/lanes_place_slice `away` 2303: the passes behind that turn, on the slice.
+ parks   B/lanes_park_turn `run` 1092: Beside, behind the walk, with all that Parks asks: it is Park, with 2 variables and 2 words written. M/park_away `away`: Park and all passes of the way out, on words. B/lanes_place_slice `away` 2303: the passes behind that turn, on the slice.
  learns  B/lanes_learn_deed `learns` 3542: from the deed to J.Tracks behind the walk. The jump comes once more there, in the memory of now.
  clean   B/lanes_clean_code 1140 on the final code: to and full have both halves of an address, also past 2^32.
  arrays  handover/lanesheap/parked_arrays.txt: a fault that was found and is repaired by wip/stop dd27accc4.
