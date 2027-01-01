@@ -6,6 +6,7 @@ import ../../../../../Compiler/Runtime/proofs/gc_look.bend as Lk
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
 import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
+import ../../../../../Shared/proofs/kit.bend as K
 import ./plain_gc_spec.bend as Sp0
 import ../../../../../Compiler/Runtime/proofs/gc_inv.bend as In
 import ../../../../../Compiler/Runtime/proofs/lane_regs.bend as Lr
@@ -60,15 +61,15 @@ def scanned.of(+own9: Gv9.Low, +k: Nat, +v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat
 
 def scan.go(+own9: Gv9.Low, +k: Nat, +v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat, +base: Nat, +ens: Nat, +ys: Me0.Spots(), +own: Me0.Spots(), +ks: Me0.Spots(), +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +y: Rt.Layout, +q: Lr.Places, +us: List<&2, Nt.Wd>, +placed: Lr.Placed(us, q), +gs: List<&2, Nt.Fun>,
   +funs: Lr.Entries(Lb.Base.funs(), y, q, Lb.Base.funs(), Lk.Env.fs(v), gs), +fv: Lk.Env.fine(v), +four: Sp.Le(Gv9.Lo(own9), lo), +fit: Sp.Spots.fit(ys, lo, hi), +ha: Sp.Le(hi, at), +ab: Sp.Le(at, base), +fo: Sm.Spots.far(own, lo, hi, at, ens), +fk: Sm.Spots.far(ks, lo, hi, at, ens), +ck: Sh.Cells(ks),
-  +eb: {Nat.add(Sp.Tree.count(xs), at) == base : Nat}, +hx: Sh.Sees.list(xs, m, ys, own, ks, at), +room: Sp.Le(Nat.add(Mk.Size(ys), base), ens), +fuel: Sp.And(Sp.Le(ens, Lk.Env.end(v)), Sp.Le(2n+Nat.add(hi, ens), Nat.add(k, at))), r: Sh.Reached(xs, m, ys, own, ks, Sp.At.list{at}), +sk9: Sh.Sub(Gv9.Low.shut(own9), ks)) ->
+  +eb: {Nat.add(Sp.Tree.count(xs), at) == base : Nat}, +hx: Sh.Sees.list(xs, m, ys, own, ks, at), +room: Sp.Le(Nat.add(Mk.Size(ys), base), ens), +fuel: Sp.And(Sp.Le(ens, Lk.Env.end(v)), Sp.Le(2n+Nat.add(hi, ens), Nat.add(k, at))), r: Sh.Reached(xs, m, ys, own, ks, Sp.At.list{at}), +sk9: Gv9.Kin(Gv9.Low.shut(own9), ks, 0n, hi, at)) ->
   Scanned(own9, k, v, lo, hi, at, base, ens, ys, own, ks, xs, m, us, gs):
   (+js, (+cj, (+cl, (+sj, +hj)))) = r
   scanned.of(own9, k, v, lo, hi, at, base, ens, ys, own, ks, js, xs, m, y, q, us, placed, gs, funs, (cj, (cl, sj)),
-    Al0.scan.all(own9, k, v, Me0.Zone(lo, hi, at, base, ens, ys, Kp.app(own, js), xs, m), m, fv, ((four, Gv9.two(own9, lo, four)), (fit, ((ha, Me0.far.app(own, js, lo, hi, at, ens, fo, Me0.far.sub(js, ks, lo, hi, at, ens, fk, sj))), ab))), ((Lws.refl(m, 2n, {==}), {==}), (eb, (Sh.sees.gc(xs, m, ys, own, js, cj, Sp.At.list{at}, hj), room))), fuel, Me0.far.sub(Gv9.Low.shut(own9), ks, lo, hi, at, ens, fk, sk9)),
-    Al0.scan.all(own9, k, v, Me0.Zone(lo, hi, at, base, ens, ys, Kp.app(own, ks), xs, m), m, fv, ((four, Gv9.two(own9, lo, four)), (fit, ((ha, Me0.far.app(own, ks, lo, hi, at, ens, fo, fk)), ab))), ((Lws.refl(m, 2n, {==}), {==}), (eb, (Sh.sees.gc(xs, m, ys, own, ks, ck, Sp.At.list{at}, hx), room))), fuel, Me0.far.sub(Gv9.Low.shut(own9), ks, lo, hi, at, ens, fk, sk9)))
+    Al0.scan.all(own9, k, v, Me0.Zone(lo, hi, at, base, ens, ys, Kp.app(own, js), xs, m), m, fv, ((four, Gv9.two(own9, lo, four)), (fit, ((ha, Me0.far.app(own, js, lo, hi, at, ens, fo, Me0.far.sub(js, ks, lo, hi, at, ens, fk, sj))), ab))), ((Lws.refl(m, 2n, {==}), {==}), (eb, (Sh.sees.gc(xs, m, ys, own, js, cj, Sp.At.list{at}, hj), room))), fuel, Gv9.far.kin(Gv9.Low.shut(own9), ks, 0n, hi, at, lo, hi, at, ens, K.le.refl(hi), K.le.refl(at), fk, sk9)),
+    Al0.scan.all(own9, k, v, Me0.Zone(lo, hi, at, base, ens, ys, Kp.app(own, ks), xs, m), m, fv, ((four, Gv9.two(own9, lo, four)), (fit, ((ha, Me0.far.app(own, ks, lo, hi, at, ens, fo, fk)), ab))), ((Lws.refl(m, 2n, {==}), {==}), (eb, (Sh.sees.gc(xs, m, ys, own, ks, ck, Sp.At.list{at}, hx), room))), fuel, Gv9.far.kin(Gv9.Low.shut(own9), ks, 0n, hi, at, lo, hi, at, ens, K.le.refl(hi), K.le.refl(at), fk, sk9)))
 
 def scan.lane(+own9: Gv9.Low, +k: Nat, +v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat, +base: Nat, +ens: Nat, +ys: Me0.Spots(), +own: Me0.Spots(), +ks: Me0.Spots(), +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +y: Rt.Layout, +q: Lr.Places, +us: List<&2, Nt.Wd>, +placed: Lr.Placed(us, q), +gs: List<&2, Nt.Fun>,
   +funs: Lr.Entries(Lb.Base.funs(), y, q, Lb.Base.funs(), Lk.Env.fs(v), gs), +fv: Lk.Env.fine(v), +four: Sp.Le(Gv9.Lo(own9), lo), +fit: Sp.Spots.fit(ys, lo, hi), +ha: Sp.Le(hi, at), +ab: Sp.Le(at, base), +fo: Sm.Spots.far(own, lo, hi, at, ens), +fk: Sm.Spots.far(ks, lo, hi, at, ens), +ck: Sh.Cells(ks),
-  +eb: {Nat.add(Sp.Tree.count(xs), at) == base : Nat}, +hx: Sh.Sees.list(xs, m, ys, own, ks, at), +room: Sp.Le(Nat.add(Mk.Size(ys), base), ens), +fuel: Sp.And(Sp.Le(ens, Lk.Env.end(v)), Sp.Le(2n+Nat.add(hi, ens), Nat.add(k, at))), +sk9: Sh.Sub(Gv9.Low.shut(own9), ks)) ->
+  +eb: {Nat.add(Sp.Tree.count(xs), at) == base : Nat}, +hx: Sh.Sees.list(xs, m, ys, own, ks, at), +room: Sp.Le(Nat.add(Mk.Size(ys), base), ens), +fuel: Sp.And(Sp.Le(ens, Lk.Env.end(v)), Sp.Le(2n+Nat.add(hi, ens), Nat.add(k, at))), +sk9: Gv9.Kin(Gv9.Low.shut(own9), ks, 0n, hi, at)) ->
   Scanned(own9, k, v, lo, hi, at, base, ens, ys, own, ks, xs, m, us, gs):
   scan.go(own9, k, v, lo, hi, at, base, ens, ys, own, ks, xs, m, y, q, us, placed, gs, funs, fv, four, fit, ha, ab, fo, fk, ck, eb, hx, room, fuel, Sh.reach(xs, m, ys, own, ks, Sp.At.list{at}, hx), sk9)

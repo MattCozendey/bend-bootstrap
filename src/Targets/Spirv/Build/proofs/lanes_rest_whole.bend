@@ -495,7 +495,7 @@ def others(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
 
 def join(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +cs: S.Cells, +w: Mm.Buffers, +b: S.All, +m: U32, +p: U32, +k: U32, +c: U32, o: Rest.of(nr, g, q, s, r, e, wd, l, cs, w, b, m, p, k, c),
   bo: Gc.And(Gc.And(N.Boards.now(l, w, N.Prog.two(g), r, e, N.All.tasks(b)), N.Lines(l, 0n, w, N.Prog.two(g), r, e)), N.Boards.pages(Nat.sub(l, 1n), w, N.Prog.two(g), r, e, cs, p, k, c)), mo: Gc.And(N.Mode.now(w, N.Prog.two(g), r, e, N.All.tasks(b), l, m), N.Done.mode(N.All.tasks(b), m)), asd: N.Asked.now(w, N.Prog.two(g), m), me: N.Memory.now(g, q, cs, w, m, N.All.check(b)),
-  ro: Gc.And(S.Link.is(w, N.Prog.two(g), G.At.epoch(), e), N.Root.now(w, N.Prog.two(g))), re: Gc.And(S.Link.is(w, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(w, N.Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, 4294967294))))) -> L.Body.far(nr, N.Turn{g, q, s, r, e, wd}, l, b, cs, w, m, p, k, c):
+  ro: Gc.And(S.Link.is(w, N.Prog.two(g), G.At.epoch(), e), N.Root.now(w, N.Prog.two(g))), re: Gc.And(S.Link.is(w, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(w, N.Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, N.Epoch.top(m, N.All.check(a))))))) -> L.Body.far(nr, N.Turn{g, q, s, r, e, wd}, l, b, cs, w, m, p, k, c):
   match o mo:
     case Tuple{x, Tuple{y, z}} Tuple{m1, m2}:
       (x, (bo, ((m1, (m2, (z, asd))), (me, ((ro, y), re)))))
