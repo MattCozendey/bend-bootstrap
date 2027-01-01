@@ -253,29 +253,29 @@ def steps.go(+t: Nat, +bt: Big(t), j: Nat, +a: Bool, +la: Bool, +two: Nat, +vs: 
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+b, Tuple{p, rest}}}}}:
       up(t, bt, k, two, vs, v, vs, u, Inr{Inr{({==}, answered(a, two, v, u, b, p))}}, steps.go(t, bt, k, b, la, two, vs, u, d, w, rest))
 
-def within.go(+t: Nat, +bt: Big(t), j: Nat, +a: Bool, +la: Bool, +g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: N.Within.go(j, a, la, g, vs, v, d, w, hs)) -> Walks(t, j, N.Prog.two(g), vs, v):
+def within.go(+t: Nat, +bt: Big(t), j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: N.Within.go(j, a, la, l, g, vs, v, d, w, hs)) -> Walks(t, j, N.Prog.two(g), vs, v):
   match j h:
     case 0n _:
       none(t, N.Prog.two(g), vs, v)
     case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+gs, Tuple{Tuple{r, _}, Tuple{_, rest}}}}}}:
-      up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inl{r}, within.go(t, bt, k, False{}, la, g, ws, u, d, w, gs, rest))
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{b, rest}}}}}:
-      up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inr{Inl{b}}, within.go(t, bt, k, False{}, la, g, ws, u, d, w, hs, rest))
-    case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+b, Tuple{p, rest}}}}}:
-      up(t, bt, k, N.Prog.two(g), vs, v, vs, u, Inr{Inr{({==}, answered(a, N.Prog.two(g), v, u, b, p))}}, within.go(t, bt, k, b, la, g, vs, u, d, w, hs, rest))
+      up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inl{r}, within.go(t, bt, k, False{}, la, l, g, ws, u, d, w, gs, rest))
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{b, _}, rest}}}}}:
+      up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inr{Inl{b}}, within.go(t, bt, k, False{}, la, l, g, ws, u, d, w, hs, rest))
+    case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{p, Tuple{e, _}}, rest}}}}}:
+      up(t, bt, k, N.Prog.two(g), vs, v, vs, u, Inr{Inr{({==}, answered(a, N.Prog.two(g), v, u, b, (p, e)))}}, within.go(t, bt, k, b, la, l, g, vs, u, d, w, hs, rest))
 
-def since.go(+t: Nat, +bt: Big(t), j: Nat, +a: Bool, +la: Bool, +g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: N.Since.go(j, a, la, g, vs, v, d, w, hs)) -> Walks(t, j, N.Prog.two(g), vs, v):
+def since.go(+t: Nat, +bt: Big(t), j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: N.Since.go(j, a, la, l, g, vs, v, d, w, hs)) -> Walks(t, j, N.Prog.two(g), vs, v):
   match j h:
     case 0n _:
       none(t, N.Prog.two(g), vs, v)
     case 1n+(+k) Inl{x}:
-      within.go(t, bt, 1n+k, a, la, g, vs, v, d, w, hs, x)
+      within.go(t, bt, 1n+k, a, la, l, g, vs, v, d, w, hs, x)
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{r, _}, rest}}}}}:
-      up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inl{r}, since.go(t, bt, k, False{}, la, g, ws, u, d, w, hs, rest))
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{b, rest}}}}}}:
-      up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inr{Inl{b}}, since.go(t, bt, k, False{}, la, g, ws, u, d, w, hs, rest))
-    case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+b, Tuple{p, rest}}}}}}:
-      up(t, bt, k, N.Prog.two(g), vs, v, vs, u, Inr{Inr{({==}, answered(a, N.Prog.two(g), v, u, b, p))}}, since.go(t, bt, k, b, la, g, vs, u, d, w, hs, rest))
+      up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inl{r}, since.go(t, bt, k, False{}, la, l, g, ws, u, d, w, hs, rest))
+    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{b, _}, rest}}}}}}:
+      up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inr{Inl{b}}, since.go(t, bt, k, False{}, la, l, g, ws, u, d, w, hs, rest))
+    case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{p, Tuple{e, _}}, rest}}}}}}:
+      up(t, bt, k, N.Prog.two(g), vs, v, vs, u, Inr{Inr{({==}, answered(a, N.Prog.two(g), v, u, b, (p, e)))}}, since.go(t, bt, k, b, la, l, g, vs, u, d, w, hs, rest))
 
 # the variables of the machine
 def Count() -> Nat:
@@ -299,8 +299,8 @@ def walks(+t: Nat, +j: Nat, +h: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, y: Wa
   walks.of(t, Count(), j, h, two, S.Cpu.vars(x, Gr.U(two)), v, vars.len(x, Gr.U(two)), y, f)
 
 # FACT: the turns since the start of a call (N.Lane.goes), and those of a stop (N.Halts.at)
-def since(+t: Nat, +bt: Big(t), +j: Nat, +h: Nat, +g: N.Prog, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +la: Bool, +hs: N.Halfs(), y: N.Since(j, g, x, v, d, w, la, hs), f: Stops(h, N.Prog.two(g), S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v)) -> Gc.Le(j, Most(t)):
-  walks(t, j, h, N.Prog.two(g), x, v, since.go(t, bt, j, False{}, la, g, S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v, d, w, hs, y), f)
+def since(+t: Nat, +bt: Big(t), +j: Nat, +h: Nat, +l: Nat, +g: N.Prog, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +la: Bool, +hs: N.Halfs(), y: N.Since(j, l, g, x, v, d, w, la, hs), f: Stops(h, N.Prog.two(g), S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v)) -> Gc.Le(j, Most(t)):
+  walks(t, j, h, N.Prog.two(g), x, v, since.go(t, bt, j, False{}, la, l, g, S.Cpu.vars(x, Gr.U(N.Prog.two(g))), v, d, w, hs, y), f)
 
 def steps(+t: Nat, +bt: Big(t), +j: Nat, +h: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, y: N.Steps(j, two, x, v, d, w), f: Stops(h, two, S.Cpu.vars(x, Gr.U(two)), v)) -> Gc.Le(j, Most(t)):
   (+la, z) = y

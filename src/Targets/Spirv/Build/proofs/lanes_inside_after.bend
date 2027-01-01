@@ -132,11 +132,11 @@ def gathers(+g: N.Prog, +j: Nat, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells
 def Bound(+most: Nat) -> Data:
   Hp.Ex(Nat, t => Gc.And(Tn.Big(t), {most == Tn.Most(t) : Nat}))
 
-def since(+j: Nat, +most: Nat, +g: N.Prog, +x: S.Cpu, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +la: Bool, +hs: N.Halfs(), +y: N.Since(j, g, x, u, d, w, la, hs), b: Bound(most), f: Ah.Stops(N.Prog.two(g), x, u)) -> Gc.Le(j, most):
+def since(+j: Nat, +most: Nat, +l: Nat, +g: N.Prog, +x: S.Cpu, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +la: Bool, +hs: N.Halfs(), +y: N.Since(j, l, g, x, u, d, w, la, hs), b: Bound(most), f: Ah.Stops(N.Prog.two(g), x, u)) -> Gc.Le(j, most):
   match b f:
     case Tuple{+t, Tuple{+bt, +e}} Tuple{+n, st}:
       %Equal.sym(Nat, most, Tn.Most(t), e) : Gc.Le(j, _)
-      Tn.since(t, bt, j, n, g, x, u, d, w, la, hs, y, st)
+      Tn.since(t, bt, j, n, l, g, x, u, d, w, la, hs, y, st)
 
 def steps(+j: Nat, +most: Nat, +two: Nat, +x: S.Cpu, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +y: N.Steps(j, two, x, u, d, w), b: Bound(most), f: Ah.Stops(two, x, u)) -> Gc.Le(j, most):
   match b f:
@@ -147,7 +147,7 @@ def steps(+j: Nat, +most: Nat, +two: Nat, +x: S.Cpu, +u: Mm.Buffers, +d: S.Cpu, 
 def since.goes(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +s: S.Space, at: Ah.At, +gs: N.Halfs(), next: Ah.Now, +ws: Vs(), +w: Mm.Buffers, +most: Nat, h: Ah.Goes.on(g, l, own, es, cs, s, Ah.Forks(at, gs), next, ws, w), b: Bound(most), f: Ah.Start.stops(N.Prog.two(g), at)) -> Gc.Le(Ah.Turns(next), most):
   match g at next h b f:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} Ah.At{+x, +u, _, _, +hs, _, _} Ah.Now{+j, +z, +t, _, +last} Tuple{+si, _} b f:
-      since(j, most, N.Prog{bs, n, y, top, two, ms}, x, u, z, t, last, List.append(&2, N.Half, hs, gs), si, b, f)
+      since(j, most, l, N.Prog{bs, n, y, top, two, ms}, x, u, z, t, last, List.append(&2, N.Half, hs, gs), si, b, f)
 
 def later(+j: Nat, next: Ah.Now, +most: Nat, la: Ah.Later(j, next), h: Gc.Le(Ah.Turns(next), most)) -> Gc.Le(j, most):
   match next la h:

@@ -37,7 +37,7 @@ def Top(+bs: Bodies()) -> Nat:
   Lk.Bodies.top(bs, 8n)
 
 def Pages(+top: Nat) -> U32:
-  Lk.Frames.pages(U32.from_nat(top))
+  Bg.Slice.pages(U32.from_nat(top))
 
 def Boot(+top: Nat, +forks: Bool) -> Cd.Body:
   Cd.Out.body(Bg.Boot.out(Pages(top), Bg.Slices.pages(U32.from_nat(top)), forks), Lk.Fn.boot(), 0n)
