@@ -201,7 +201,7 @@ def word.call() -> Ls.Words(Lo.Words(Mem(), U32.to_nat(263169), 1), Ro.Nums(), B
   ((Ro.Lo(Ro.Bottom()), (Ro.Hi(Ro.Bottom()), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(U32.to_nat(263169)), Ro.Lo(Ro.Bottom()), {==}), reads(1, U32.add(Ls.At(U32.to_nat(263169)), 1), Ro.Hi(Ro.Bottom()), {==}))))), Unit{})
 
 def calm() -> N.Calm(Bs()):
-  (reads(0, 0, 0, {==}), (reads(0, 1, 0, {==}), reads(0, 5, 0, {==})))
+  (reads(0, 0, 0, {==}), reads(0, 5, 0, {==}))
 
 def high() -> N.Highs.zero(Bs()):
   reads(0, 57, 0, {==})
