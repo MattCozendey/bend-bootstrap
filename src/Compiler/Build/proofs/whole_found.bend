@@ -13,27 +13,11 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Program/impl.bend as Pg
 import ../../../Theory/swaps.bend as Sw
-import ../../../Theory/claims.bend as Cl
-import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/quans.bend as QN
 import ../../../Theory/proofs/swap_program.bend as SP
-import ../../../Theory/proofs/swap_main.bend as SM
-import ../../../Theory/proofs/run_live_alive.bend as Al
-import ../../../Theory/proofs/run_value.bend as V
-import ../../../Theory/proofs/run_rewrite.bend as RW
-import ../../Code/impl.bend as Cd
-import ../../Code/proofs/whole.bend as W
-import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/bytes.bend as By
-import ../../Facts/impl.bend as F
 import ../../../Shared/proofs/kit.bend as K
-import ../impl.bend as Bd
-import ./whole_bytes.bend as B
 import ./whole_naive.bend as Wn
-import ./whole_start.bend as Ws
-import ./whole_q1.bend as Wq
-import ./whole_session.bend as Wx
-import ./whole_facts.bend as Wa
 
 # Ends
 # ----
@@ -121,69 +105,5 @@ def main.end(+es: List<&2, Bk.Def>, +q: Bk.Quan, +i: List<&2, Word(8n)>, +m1: Na
 # The kinds of main
 # -----------------
 
-# what holds of the end u2 of main's run, in es, at its type X
-def End(+es: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +u: Bk.Term, +o: List<&2, Word(8n)>, +X: Bk.Term) -> Type:
-  @+u2: Bk.Term -> TD.TypedD<es, Nil{}, u2, Ev.Term.inst(X, Pg.Program.bytes(i))> -> {Pg.Program.unbytes(B.Term.whole(By.nf(u2))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>} ->
-  {Pg.Program.unbytes(By.nf(u2)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-
-def main.typed(+es: List<&2, Bk.Def>, -q: Bk.Quan, +i: List<&2, Word(8n)>, +u: Bk.Term, +u2: Bk.Term, +o: List<&2, Word(8n)>, +X: Bk.Term, +ef: {By.nf(u2) == By.nf(u) : Bk.Term},
-  hb: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, k: End(es, i, u, o, X), r: RW.Ran<es, Sw.Main.at(q, i), u2, Ev.Term.inst(X, Pg.Program.bytes(i))>) ->
-  {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  match r:
-    case RW.Ran{_, +pu}:
-      %ef : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-      k(u2, pu, (%Equal.sym(Bk.Term, By.nf(u2), By.nf(u), ef) : {Pg.Program.unbytes(B.Term.whole(_)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; hb))
-
-def main.ran(+es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +st: B.Starts<es>, +has: {Al.Book.has(es, Pg.Program.name.main()) == True{} : Bool},
-  +q: Bk.Quan, +X: Bk.Term, +hm: {Ev.Book.get(es, F.Name.own(Pg.Program.name.main())) == Some{F.Def.main(q, X)} : Maybe<Bk.Def>}, +i: List<&2, Word(8n)>, +m1: Nat, +u: Bk.Term, +o: List<&2, Word(8n)>,
-  hb: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, k: End(es, i, u, o, X), ae: AtEnd<Ev.Eval.steps(m1, es, Sw.Main.at(q, i)), u>) ->
-  {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  match ae:
-    case AtEnd{+u2, +e2, +en}:
-      main.typed(es, q, i, u, u2, o, X, nf.same(u2, u, en), hb, k,
-        RW.ran(m1, es, typed, live, Sw.Main.at(q, i), u2, Ev.Term.inst(X, Pg.Program.bytes(i)), Ws.start.typed(es, typed, live, st, q, X, hm, i),
-          SP.start_live(q, i, es, Ws.main.live(es, typed, q, X, hm), SM.start_live(es, i, has)), e2))
-
-def found.main(+es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +st: B.Starts<es>, +has: {Al.Book.has(es, Pg.Program.name.main()) == True{} : Bool},
-  +i: List<&2, Word(8n)>, +m1: Nat, +u: Bk.Term, +e: {Ev.Eval.steps(m1, es, Pg.Program.start(i)) == Some{u} : Maybe<Bk.Term>}, +o: List<&2, Word(8n)>,
-  +hb: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, mn: Wa.Main<es>) -> {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  match mn:
-    case Wa.Main.list{+q, +hm, _}:
-      main.ran(es, typed, live, st, has, q, F.Type.bytes(), hm, i, m1, u, o, hb, +u2 => pu => h2 => Wq.bytes.q1(es, typed, live, st, u2, pu, o, h2),
-        main.end(es, q, i, m1, u, Ws.main.live(es, typed, q, F.Type.bytes(), hm), e))
-    case Wa.Main.session{+q, +C, +hm, +ht, +hc, +hk, _}:
-      main.ran(es, typed, live, st, has, q, C, hm, i, m1, u, o, hb,
-        +u2 => pu => h2 => Wx.session.halt(es, typed, live, C, ht, hc, hk, i, u2, pu, o, h2),
-        main.end(es, q, i, m1, u, Ws.main.live(es, typed, q, C, hm), e))
-    case Wa.Main.efq{+hm}:
-      main.ran(es, typed, live, st, has, Bk.Quan.Q1{}, Bk.Term.Efq{}, hm, i, m1, u, o, hb,
-        +u2 => pu => h2 => Empty.absurd({Pg.Program.unbytes(By.nf(u2)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, Wx.efq.none(es, typed, live, i, u2, pu, o, h2)),
-        main.end(es, Bk.Quan.Q1{}, i, m1, u, {==}, e))
-
 # The fact
 # --------
-
-def found.at(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +v: Cd.Val, +o: List<&2, Word(8n)>, +m1: Nat, +u: Bk.Term, +e: {Ev.Eval.run(m1, ds, Some{Pg.Program.start(i)}) == Some{u} : Maybe<Bk.Term>},
-  +t: {Sp.Term.of(v) == By.nf(u) : Bk.Term}, b: {Sp.Val.bytes(W.Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, fo: Wa.Found<ds>) -> {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  match fo:
-    case Wa.Found{+es, +typed, +live, +st, mn, +has, runs, _, _, _}:
-      %Equal.sym(Bk.Term, Sp.Term.of(v), By.nf(u), t) : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-      found.main(es, typed, live, st, has, i, m1, u,
-        Equal.trans(Maybe<Bk.Term>, Ev.Eval.steps(m1, es, Pg.Program.start(i)), Ev.Eval.steps(m1, ds, Pg.Program.start(i)), Some{u}, Equal.sym(Maybe<Bk.Term>, Ev.Eval.steps(m1, ds, Pg.Program.start(i)), Ev.Eval.steps(m1, es, Pg.Program.start(i)), runs(m1, i)), e),
-        o, (%Equal.trans(Bk.Term, Sp.Term.of(W.Val.all(v)), B.Term.whole(Sp.Term.of(v)), B.Term.whole(By.nf(u)), B.of.all(v), Equal.cong(Bk.Term, Bk.Term, B.Term.whole, Sp.Term.of(v), By.nf(u), t)) :
-          {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; b), mn)
-
-def found.ends(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +v: Cd.Val, +o: List<&2, Word(8n)>, b: {Sp.Val.bytes(W.Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, fo: Wa.Found<ds>, ne: Wn.NEnd<ds, i, v>) ->
-  {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  match ne:
-    case Wn.NEnd{+m1, +u, +e, _, +t}:
-      found.at(ds, i, v, o, m1, u, e, t, b, fo)
-
-# FACT (O3b): when our solver finds ds and its halts hold pairs of Q1 (F.Book.is_whole), the value v at the end of its run gives the bytes o just when its whole does
-def found.bytes(+m: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +n: Nat, +v: Cd.Val, +o: List<&2, Word(8n)>,
-  fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool},
-  hw: {F.Book.is_whole(ds) == True{} : Bool},
-  h: {Sp.Book.run(n, ds, i) == Cd.Step.done{v} : Cd.Step},
-  b: {Sp.Val.bytes(W.Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
-  {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  found.ends(ds, i, v, o, b, Wa.found.of(m, ds, fd, hw), Wn.naive.ends(ds, i, n, v, h))
