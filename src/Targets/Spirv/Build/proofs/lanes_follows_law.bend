@@ -45,6 +45,7 @@ import ./lanes_hops_less.bend as Le
 import ./lanes_hops_more.bend as Hm
 import ./lanes_now.bend as N
 import ./lanes_pushes.bend as Pu
+import ./lanes_sent.bend as Sn
 import ./lanes_ways.bend as Wy
 
 # What is pushed
@@ -55,7 +56,7 @@ def Hs() -> Data:
   N.Halfs()
 
 def Fo(+k: Nat, +c: Md.Cfg, +most: U32) -> Hs():
-  Pu.Forks(k, c, most)
+  Sn.Frames(k, c, most)
 
 def Frs() -> Data:
   Maybe<&2, List<&2, Nat>>
@@ -547,7 +548,7 @@ def copies(n: Nat, +ev: I.Env, +q: Ck.Rule, +helper: Bool, +count: Maybe<&2, Nat
 
 def answers(+ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: Ws(), +st: I.St, +mc: I.Mch, h: Some.answers(Itq.Most(nf, Wkq.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), ak, nr, ev, nf, f0, b, us, st, mc)) -> Sigma<&2, &1, Bs(), oks => Hm.Answers(ak, nr, ev, nf, f0, us, b, st, mc, oks)>:
   (+oks, ((+ho, fr), go)) = h
-  (oks, ((ho, +room => l => gv => fr(room)(l)(Gv.given(Itq.Most(nf, Wkq.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), nr, room, I.Env.most(ev), I.Mch.cfg(mc), gv))), go))
+  (oks, (ho, (+room => l => gv => fr(room)(l)(Gv.given(Itq.Most(nf, Wkq.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), nr, room, I.Env.most(ev), I.Mch.cfg(mc), gv)), go)))
 
 # LEMMA. Follows.law from Hop.law
 def follows(hops: @+n: Nat -> Copies(n, Hop.law())) -> Hm.Follows.law():
