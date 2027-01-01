@@ -172,5 +172,5 @@ def slot(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +k: Na
     case Tuple{+x, Tuple{+vx, Tuple{Tuple{+m, +sh}, +ze}}} Tuple{+a, Tuple{Tuple{+va, Tuple{+st, +bk}}, +kn}}:
       +two = N.Prog.two(g)
       +ma = {sim(two, 1n+k, id, b, u, ds, a, v, v1, x, va, wr, m) : Gs.Sim(two, a, x)}
-      (x, ((vx, (Gs.control(two, a, x, 0n, 0, ma, {==}, {==}, st), Gs.blank(N.Prog.nums(g), two, a, x, Nt.Wd.raw{Nil{}}, ma, bk))),
+      (x, ((vx, (Gs.control(two, a, x, 0n, 0, ma, {==}, {==}, st), Gs.helper(N.Prog.nums(g), two, a, x, ma, bk))),
         knows(g, q, s, r, e, wd, k, id, b, t, cl, u, bs, ds, w, ts, said, p, n, c, v, v1, a, x, se, va, vv, wr, m, ma, sh, ze, rd, kn)))

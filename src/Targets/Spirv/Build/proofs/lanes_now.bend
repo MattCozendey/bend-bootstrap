@@ -1457,7 +1457,7 @@ def Lanes.now(k: Nat, +t: Turn, +g: Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task
     case 0n:
       Unit
     case 1n++l:
-      Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, Prog.two(g), v), Gc.And(Status.right(v), Fc.Blank(Prog.nums(g), v, Nt.Wd.raw{Nil{}}))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(Made.before(v, Prog.two(g), e), Piece.free(l, cs, p, n, c))),
+      Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, Prog.two(g), v), Gc.And(Status.right(v), Fc.Helper(Prog.nums(g), v))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(Made.before(v, Prog.two(g), e), Piece.free(l, cs, p, n, c))),
         Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), e), Lane.has(t, g, e, o, ts, said, cs, bs, v, p, n, c, l))))), Lanes.now(l, t, g, e, o, ts, said, cs, bs, p, n, c))
 
 # The boards

@@ -178,7 +178,7 @@ def lane(+g: N.Prog, +ps: Spots(), +i: Nat, +cs: S.Cells, +mm: List<&2, Nt.Wd>, 
       +two = N.Prog.two(g)
       +t = {N.Turn{g, q, st, r, e, wd} : N.Turn}
       +vw = {((hl, ro), (stays.thin(g, ps, 1n+i, cs, u, w, k), (vo, y))) : Js.Views(1n+i, two, ps, u, w, v, x)}
-      (x, ((y, (Js.status(1n+i, two, ps, u, w, v, x, vw, sr), Js.blank(1n+i, two, ps, u, w, v, x, N.Prog.nums(g), Nt.Wd.raw{Nil{}}, vw, bl))), Inr{(Js.links(1n+i, two, ps, u, w, v, x, G.At.epoch(), e, {==}, {==}, vw, ep), (Js.full(1n+i, two, ps, u, w, v, x, vw, fr),
+      (x, ((y, (Js.status(1n+i, two, ps, u, w, v, x, vw, sr), Js.helper(1n+i, two, ps, u, w, v, x, N.Prog.nums(g), vw, bl))), Inr{(Js.links(1n+i, two, ps, u, w, v, x, G.At.epoch(), e, {==}, {==}, vw, ep), (Js.full(1n+i, two, ps, u, w, v, x, vw, fr),
         ((%Equal.sym(Spots(), N.Cells.notes(Ns2.Now(1n+i, cs, mm, s2)), N.Cells.notes(cs), notes.now(1n+i, cs, mm, s2)) : N.Echo.now(t, 2n+i, two, x, w, _, N.All.tasks(b), S.Said.ids(N.All.said(b))); (%sa : N.Echo.now(t, 2n+i, two, x, w, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(_));
           Fw.echo(t, 2n+i, two, x, w, N.Cells.notes(cs), N.All.tasks(a), N.All.tasks(b), S.Said.ids(N.All.said(a)), sm, echo(g, ps, 1n+i, cs, Ns2.Now(1n+i, cs, mm, s2), u, w, q, st, r, e, wd, 2n+i, K.le.refl(2n+i), hw, hr, he, ro, k, N.All.tasks(a), S.Said.ids(N.All.said(a)), two, v, x,
             Js.link(1n+i, two, ps, u, w, v, x, G.At.echo(), {==}, {==}, vw), Js.link(1n+i, two, ps, u, w, v, x, U32.inc(G.At.echo()), {==}, {==}, vw), ec)))),

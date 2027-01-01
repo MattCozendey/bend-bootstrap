@@ -48,13 +48,13 @@ def Zero(n: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
 
 # the halves of its registers that Fresh of ../../Machine/group.bend does not write are 0
 def Halves(+v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Cc.Read(v, 30, 0), Cc.Read(v, 31, 0)), Gc.And(Gc.And(Cc.Read(v, 44, 0), Cc.Read(v, 45, 0)), Gc.And(Gc.And(Cc.Read(v, 17, 0), Gc.And(Cc.Read(v, 19, 0), Gc.And(Cc.Read(v, 21, 0), Gc.And(Cc.Read(v, 23, 0), Gc.And(Cc.Read(v, 25, 0), Cc.Read(v, 27, 0)))))),
-    Gc.And(Cc.Read(v, 29, 0), Gc.And(Cc.Read(v, 41, 0), Gc.And(Cc.Read(v, 43, 0), Gc.And(Cc.Read(v, 51, 0), Cc.Read(v, 55, 0))))))))
+  Gc.And(Gc.And(Gc.And(Cc.Read(v, 30, 0), Cc.Read(v, 31, 0)), Gc.And(Gc.And(Cc.Read(v, 44, 0), Cc.Read(v, 45, 0)), Gc.And(Gc.And(Cc.Read(v, 17, 0), Gc.And(Cc.Read(v, 19, 0), Gc.And(Cc.Read(v, 21, 0), Gc.And(Cc.Read(v, 23, 0), Gc.And(Cc.Read(v, 25, 0), Cc.Read(v, 27, 0)))))),
+    Gc.And(Cc.Read(v, 29, 0), Gc.And(Cc.Read(v, 41, 0), Gc.And(Cc.Read(v, 43, 0), Gc.And(Cc.Read(v, 51, 0), Cc.Read(v, 55, 0)))))))), Fc.Clear(v))
 
-def blank(n: Lr.Nums, +v: Mm.Buffers, h: Halves(v)) -> Fc.Blank(n, v, Nt.Wd.raw{Nil{}}):
+def blank(n: Lr.Nums, +v: Mm.Buffers, h: Halves(v)) -> Fc.Helper(n, v):
   match n h:
-    case Lr.Nums{_, _, _} Tuple{Tuple{a, b}, Tuple{Tuple{c, d}, x}}:
-      ((0, (0, (Unit{}, (a, b)))), ((0, (0, ((({==}, Unit{}), ({==}, {==})), (c, d)))), x))
+    case Lr.Nums{_, _, _} Tuple{Tuple{Tuple{a, b}, Tuple{Tuple{c, d}, x}}, k}:
+      (((0, (0, (Unit{}, (a, b)))), ((0, (0, ((({==}, Unit{}), ({==}, {==})), (c, d)))), x)), k)
 
 # the lanes from 1 to k have a slice, with 0 in all these words and in the first one
 def Silent(k: Nat, +bs: Mm.Buffers, +two: Nat) -> Data:
@@ -343,7 +343,8 @@ def zero.word(+i: Nat, +l: Nat, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +w: 
       K.le.trans(Sl.Slice.links(two), Nat.mul(1n, n), Nat.add(o, i), K.le.trans(Sl.Slice.links(two), n, Nat.mul(1n, n), le.right(128n, Sl.Slice.links(two)), K.le.add(n, 0n)), K.le.trans(Nat.mul(1n, n), o, Nat.add(o, i), le.times(1n, l, n, one), K.le.add(o, i)))))
 
 def halves(+l: Nat, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +w: S.View.of(bs, l, two, v), +z: Behind(bs, two), +hl: Gc.Le(1n+l, 64n), +one: Gc.Le(1n, l)) -> Halves(v):
-  ((zero.word(30n, l, bs, two, v, w, z, hl, one, {==}), zero.word(31n, l, bs, two, v, w, z, hl, one, {==})), ((zero.word(44n, l, bs, two, v, w, z, hl, one, {==}), zero.word(45n, l, bs, two, v, w, z, hl, one, {==})), ((zero.word(17n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(19n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(21n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(23n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(25n, l, bs, two, v, w, z, hl, one, {==}), zero.word(27n, l, bs, two, v, w, z, hl, one, {==})))))), (zero.word(29n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(41n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(43n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(51n, l, bs, two, v, w, z, hl, one, {==}), zero.word(55n, l, bs, two, v, w, z, hl, one, {==}))))))))
+  (((zero.word(30n, l, bs, two, v, w, z, hl, one, {==}), zero.word(31n, l, bs, two, v, w, z, hl, one, {==})), ((zero.word(44n, l, bs, two, v, w, z, hl, one, {==}), zero.word(45n, l, bs, two, v, w, z, hl, one, {==})), ((zero.word(17n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(19n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(21n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(23n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(25n, l, bs, two, v, w, z, hl, one, {==}), zero.word(27n, l, bs, two, v, w, z, hl, one, {==})))))), (zero.word(29n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(41n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(43n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(51n, l, bs, two, v, w, z, hl, one, {==}), zero.word(55n, l, bs, two, v, w, z, hl, one, {==})))))))),
+    (zero.word(57n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(64n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(65n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(32n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(33n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(34n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(35n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(36n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(37n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(38n, l, bs, two, v, w, z, hl, one, {==}), zero.word(39n, l, bs, two, v, w, z, hl, one, {==}))))))))))))
 
 def zero.first(n: Nat, +bs: Mm.Buffers, +two: Nat, +z: Behind(bs, two), +hn: Gc.Le(n, 128n)) -> Zero(n, bs, two):
   match n:
