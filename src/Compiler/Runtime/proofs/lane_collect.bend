@@ -79,7 +79,7 @@ def Fits(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots()) 
     case Sp.Regs{+hp, +l, +from, +to, +top, _, +end, _}:
       Sp.Alt(Sp.And({l == Lm.Lim(q) : Nat}, Sp.And(Sp.Spots.fit(new, Lm.Start(q), hp), Sp.And(Sp.Le(hp, Nat.add(Rt.Layout.spare(y), Lm.Lim(q))), Sp.And(Sp.Regs.aged(from, to, old, Lm.Old(q), top), Sp.Le(top, end))))),
         Sp.And({Nat.is_eq(l, Lm.Lim(q)) == False{} : Bool}, Sp.And(Sp.Le(Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q))), Sp.And(Sp.Le(Lm.Old(q), l), Sp.And({new == Nil{} : Spots()}, Sp.And(Sp.Regs.aged(from, to, old, Lm.Old(q), hp),
-          Sp.And(Sp.Le(hp, Nat.add(Rt.Layout.spare(y), l)), Sp.Le(Nat.add(Rt.Layout.spare(y), l), end))))))))
+          Sp.And(Sp.Le(hp, Nat.add(Rt.Layout.spare(y), l)), Sp.And(Sp.Le(Nat.add(Rt.Layout.spare(y), l), end), Sp.Le(top, end)))))))))
 
 # what does not change: the places and the registers of the lane, the shown cells, which are apart from its words, and the place w of the number of frames, 960 words before its base
 def Place(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +w: Nat, +most: Nat) -> Data:

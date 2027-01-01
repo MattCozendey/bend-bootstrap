@@ -96,7 +96,7 @@ def from.near(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: 
   match h:
     case Tuple{_, Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+e, Tuple{_, +ag}}, _}}}}}}:
       (e, Hn.near.up(Gc.Wd.place(from), end, K.le.trans(Gc.Wd.place(from), top, end, Hg0.aged.place(olds, od, top, Gc.Wd.place(from), ag), te), ne))
-    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+e, Tuple{_, +ag}}, Tuple{+hl, +le}}}}}}}}:
+    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+e, Tuple{_, +ag}}, Tuple{+hl, Tuple{+le, _}}}}}}}}}:
       (e, Hn.near.up(Gc.Wd.place(from), end, K.le.trans(Gc.Wd.place(from), hp, end, Hg0.aged.place(olds, od, hp, Gc.Wd.place(from), ag), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), l), end, hl, le)), ne))
 
 def from.high(+nn: Lr.Nums, +bu: Mm.Buffers, +from: Nt.Wd, +to: Nt.Wd, +hp: Nat, +l: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, h: Ls.Words(Gc.Regs.words(Gc.Regs{hp, l, from, to, top, full, end, next}), nn, bu, 0, 8n), g: Gc.And({from == Nt.Wd.adr{Gc.Wd.place(from)} : Nt.Wd}, Mn.Near(Gc.Wd.place(from)))) -> {Me.Read(bu, 0, 21) == Some{0} : Maybe<&2, U32>}:

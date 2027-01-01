@@ -465,6 +465,11 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     With it, and no main law: the run of seen_law/sim_spec.bend begins where no mark may be (Fn.at), as the walk of checked_leg.bend does. fn.run, wd.run, go.run, trap.of, trap.at, leg.hits, begins, start, rt.law and bl.law of seen_law ask that the function has no mark (as O2).
        Who gives it: LEMMA block.no of seen_law/marks.bend (new) for a block of a program for lanes, and the names of eval, apply, call and done.
     Judged: lanes_kept_rule 12473, lanes_kept_next 1776, lanes_road_law 3820 found, 0 refused, 0 unknown.
+ J21 Fits of src/Compiler/Runtime/proofs/lane_collect.bend and Space.fit of lanes_state.bend (where the cells and the registers of a lane are): MORE IS SAID of a lane with the room at the end of its old space.
+    new  the old space ends before the memory of the lane does (top <= end). The form of the nursery said it already.
+       Why  N.Regs.ends asks it of each lane at its call, and nothing gave it after a collection that leaves the lane its room.
+       Who gives it: the end of a collection (fits.of of lane_back.bend, from Topped: top <= hp); all else does not change top, and the memory only grows.
+    Judged: lane_law 11740, lanes_kept_rule 12473, lanes_next_done 4303, lanes_halt_* lanes_shows_* lanes_stands_* lanes_enter_* in one book 6739, alone_law lanes_joins_law lanes_road_law and 10 more in one book 18477 found, 0 refused, 0 unknown.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.

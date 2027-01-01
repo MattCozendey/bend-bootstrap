@@ -241,7 +241,7 @@ def beyond.fits(+y: Rt.Layout, +p: R.Places, r: Sp.Regs, +new: List<&2, Sp.Spot>
       +ho = {K.le.trans(hp, Nat.add(Rt.Layout.spare(y), Lm.Lim(p)), o, m, be) : Sp.Le(hp, o)}
       %Equal.sym(Nat, Bool.pick(Nat, Nat.is_eq(lim, Lm.Lim(p)), top, Nat.add(Rt.Layout.spare(y), hp)), top, pick.yes(Nat.is_eq(lim, Lm.Lim(p)), top, Nat.add(Rt.Layout.spare(y), hp), Lh.small.yes(p, lim, e))) : Beyond(p, new, old, end, _)
       ((ot, K.le.trans(top, end, Nat.add(end, end), te, K.le.add(end, end))), +c => +le => (Hp.apart.above(new, Lm.Start(p), hp, fn, c, 1n, K.le.trans(hp, o, c, ho, K.le.trans(o, top, c, ot, le))), Wr.old.above(from, to, old, o, top, fo, c, 1n, le)))
-    case Sp.Regs{+hp, +lim, +from, +to, +top, _, +end, _} Inr{Tuple{no, Tuple{_, Tuple{_, Tuple{+en, Tuple{+fo, Tuple{+m, +te}}}}}}}:
+    case Sp.Regs{+hp, +lim, +from, +to, +top, _, +end, _} Inr{Tuple{no, Tuple{_, Tuple{_, Tuple{+en, Tuple{+fo, Tuple{+m, Tuple{+te, _}}}}}}}}:
       +o = Lm.Old(p)
       +sp = Rt.Layout.spare(y)
       +oh = {Wr.old.le(from, to, old, o, hp, fo) : Sp.Le(o, hp)}
@@ -398,8 +398,8 @@ def ended.fits(+y: Rt.Layout, +p: R.Places, r: Sp.Regs, +new: List<&2, Sp.Spot>,
   match r f:
     case Sp.Regs{_, _, _, _, +top, _, +e0, _} Inl{Tuple{a, Tuple{b, Tuple{c, Tuple{d, te}}}}}:
       Inl{(a, (b, (c, (d, K.le.trans(top, e0, end, te, up)))))}
-    case Sp.Regs{_, +lim, _, _, _, _, +e0, _} Inr{Tuple{a, Tuple{b, Tuple{c, Tuple{d, Tuple{e, Tuple{f1, te}}}}}}}:
-      Inr{(a, (b, (c, (d, (e, (f1, K.le.trans(Nat.add(Rt.Layout.spare(y), lim), e0, end, te, up)))))))}
+    case Sp.Regs{_, +lim, _, _, +top, _, +e0, _} Inr{Tuple{a, Tuple{b, Tuple{c, Tuple{d, Tuple{e, Tuple{f1, Tuple{te, tp}}}}}}}}:
+      Inr{(a, (b, (c, (d, (e, (f1, (K.le.trans(Nat.add(Rt.Layout.spare(y), lim), e0, end, te, up), K.le.trans(top, e0, end, tp, up))))))))}
 
 def ended.at(r: Sp.Regs, +end: Nat) -> {Hp.Regs.ended(r, end) == Hp.Regs.at(Hp.Regs.ended(r, end), Sp.Regs.hp(Hp.Regs.ended(r, end))) : Sp.Regs}:
   match r:

@@ -42,7 +42,7 @@ def old.end(+y: Rt.Layout, s: S.Space, h: S.Space.fit(y, s)) -> Gc.Le(A.Space.ol
   match s h:
     case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, _, +end, _}, S.Lay{+new, +olds}} Tuple{_, Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, a}}, b}}}}}}:
       K.le.trans(old, top, end, A.aged.le(olds, old, top, Gc.Wd.place(from), a), b)
-    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, _, +end, _}, S.Lay{+new, +olds}} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, a}}, Tuple{b, c}}}}}}}}:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, _, +end, _}, S.Lay{+new, +olds}} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, a}}, Tuple{b, Tuple{c, _}}}}}}}}}:
       K.le.trans(old, hp, end, A.aged.le(olds, old, hp, Gc.Wd.place(from), a), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), l), end, b, c))
 
 def below.right(xs: H.Spots(), +ys: H.Spots(), +a: Nat, h: S.Spots.below(A.app(xs, ys), a)) -> Gc.And(S.Spots.below(xs, a), S.Spots.below(ys, a)):

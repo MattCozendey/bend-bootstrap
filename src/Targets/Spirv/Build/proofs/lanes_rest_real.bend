@@ -131,7 +131,7 @@ def old.le(+y: Rt.Layout, s: S.Space, h: S.Space.fit(y, s)) -> Gc.Le(Ap.Space.ol
   match s h:
     case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, aged}}, far}}}}}}:
       K.le.trans(old, top, end, Ap.aged.le(olds, old, top, Gc.Wd.place(from), aged), far)
-    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, aged}}, Tuple{+near, +far}}}}}}}}:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, aged}}, Tuple{+near, Tuple{+far, _}}}}}}}}}:
       K.le.trans(old, hp, end, Ap.aged.le(olds, old, hp, Gc.Wd.place(from), aged), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), l), end, near, far))
 
 def Order(+y: Rt.Layout, s: S.Space) -> Data:
