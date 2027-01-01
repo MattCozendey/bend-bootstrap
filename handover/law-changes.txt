@@ -400,6 +400,13 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Why  The turn at the front of a block may go to the early copy of the block (Go.early of Machine/group.bend). There the lane is at a new call, and the walk from the old call went over it. Hosted of lanes_says.bend asks for the same (Stays of lanes_follow.bend).
  J19 First.law of lanes_meets.bend (open): ONE PREMISE MORE, Hosted for the steps of the lane. Meets.law stays as it is: lanes_hosted.bend proves that N.Since gives Hosted (LEMMA of.since).
     Why  Turns.law needs it: with an answer that no host gives, the lane does not go as Native does. So First.law was false without it.
+ J22 The forks of a way (Arrives of lanes_turns.bend; At and Next of lanes_meets.bend): MORE IS SAID.
+    old  Forks.at(hs, .., w2, 0n)                                          each fork is one of the frames of the next call d
+    new  Forks.at(hs, .., w2, Len(Call.below(c)))                          and it is above the frames that the call c leaves: a block puts its frames on top of these
+         Next of lanes_meets.bend says it for the last of its blocks (Deep: k is Len(Call.below) of the call at which that block begins). Arrived of First.law has Next(1n, ..), so there this call is c.
+    Why  The state behind a jump asks N.Noted.fine: each noted frame is above the last frame that the lane watches already. With 0n a fork could be one of the watched frames, so the next state does not follow. Found by reading: the law was too weak for its use, not false.
+    Who gives it: Turns.law (open), and First.law (open) passes it on. Meets.law stays proven from First.law: where a way was cut the lane has no fork.
+    Judged: lanes_meets 3272, lanes_turns 3040, lanes_next_way 985, lanes_joins_law 5921 found, 0 refused, 0 unknown.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
