@@ -148,7 +148,7 @@ def wrong.at(+x: Ss.Fix, +bs: S.Blocks(), +d: Mt.Pose, +e: {bs == Ss.Fix.bs(x) :
   (0n, (d, ({==}, (Inl{{==}}, Inl{(%e : {Ss.Call.step(_, Mt.Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}; w)}))))
 
 def arrives(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +bs: Tr.Acts(), +r: Tr.Acts(), +d: Mt.Pose, +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +j: {as == Tr.Join(bs, r) : Tr.Acts()}, +lt: {Tr.Ends.turn(bs) == True{} : Bool}, +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
-  +tk: Gc.Alt(Mt.Ended(bs, True{}, N.Prog.two(g), z, v), {Mt.Takes(Mt.Pose.call(d)) == False{} : Bool}), +nx: Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs), h: Gc.Alt({N.Enters(g, z2) == True{} : Bool}, {Ss.Call.step(N.Prog.blocks(g), Mt.Pose.call(d)) == Fl.Step.wrong{} : Fl.Step})) -> Meet(g, x, l, c, z, v, cs, as):
+  +tk: Mt.Last(bs, d, g, z, v), +nx: Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs), h: Gc.Alt({N.Enters(g, z2) == True{} : Bool}, {Ss.Call.step(N.Prog.blocks(g), Mt.Pose.call(d)) == Fl.Step.wrong{} : Fl.Step})) -> Meet(g, x, l, c, z, v, cs, as):
   match h:
     case Inl{+en}:
       Inr{Inr{(bs, (r, (d, (z2, (u, (hs, (j, (lt, (tr, (en, (tk, nx)))))))))))}}
@@ -162,7 +162,7 @@ def next.enters(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, d: M
 
 # the way goes on behind the turn, or it is the turn to the next call
 def call.in(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +zn: S.Cpu, +un: Mm.Buffers, +bs: Tr.Acts(), +r: Tr.Acts(), +d: Mt.Pose, +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()},
-  +j: {bs == Tr.Join(Tr.Join(as, [T()]), r) : Tr.Acts()}, +lt: {Tr.Ends.turn(bs) == True{} : Bool}, +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +al: Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), +tk: Gc.Alt(Mt.Ended(bs, True{}, N.Prog.two(g), z, v), {Mt.Takes(Mt.Pose.call(d)) == False{} : Bool}), +nx: Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs),
+  +j: {bs == Tr.Join(Tr.Join(as, [T()]), r) : Tr.Acts()}, +lt: {Tr.Ends.turn(bs) == True{} : Bool}, +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +al: Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), +tk: Mt.Last(bs, d, g, z, v), +nx: Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs),
   +t: Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, zn, un, Nil{}), +en: {N.Enters(g, zn) == True{} : Bool}, h: Gc.Alt({Tr.Join(Tr.Join(as, [T()]), r) == Tr.Join(as, [T()]) : Tr.Acts()}, {Is.more(r, Some{Mt.Pose.call(d)}) == True{} : Bool})) -> Meet(g, x, l, c, z, v, cs, Tr.Join(as, [T()])):
   match h:
     case Inl{+q}:
@@ -171,7 +171,7 @@ def call.in(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buff
       Inr{Inl{returned(as, r, Some{Mt.Pose.call(d)}, g, z, v, zh, vh, hh, zn, un, m, t, st, en, (%j : Tu.Clear(_, Some{Mt.Pose.call(d)}, g, z, v); al))}}
 
 def call(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +zn: S.Cpu, +un: Mm.Buffers, +bs: Tr.Acts(), +r: Tr.Acts(), +d: Mt.Pose, +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()},
-  +lt: {Tr.Ends.turn(bs) == True{} : Bool}, +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +al: Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), +tk: Gc.Alt(Mt.Ended(bs, True{}, N.Prog.two(g), z, v), {Mt.Takes(Mt.Pose.call(d)) == False{} : Bool}), +nx: Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs),
+  +lt: {Tr.Ends.turn(bs) == True{} : Bool}, +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +al: Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), +tk: Mt.Last(bs, d, g, z, v), +nx: Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs),
   +t: Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, zn, un, Nil{}), +en: {N.Enters(g, zn) == True{} : Bool}, h: Gc.Alt({Tr.Join(as, [T()]) == Tr.Join(bs, r) : Tr.Acts()}, {bs == Tr.Join(Tr.Join(as, [T()]), r) : Tr.Acts()})) -> Meet(g, x, l, c, z, v, cs, Tr.Join(as, [T()])):
   match h:
     case Inl{+j}:
@@ -303,9 +303,9 @@ def ended(as: Tr.Acts(), +d: Ss.Call, +good: {Ss.Call.is_good(d) == True{} : Boo
   match as lt h:
     case Nil{} lt _:
       K.ff(Gc.Alt(Mt.Ended(Nil{}, True{}, N.Prog.two(g), z, v), {Mt.Takes(d) == False{} : Bool}), lt)
-    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Inl{+n}}, _}}}}}:
+    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{Inl{+n}, _}}, _}}}}}:
       Inr{takes(d, good, n)}
-    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Inr{+n}}, _}}}}}:
+    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{Inr{+n}, _}}, _}}}}}:
       Inl{n}
     case Con{Tr.Act.bulk{+x, +y}, Nil{}} lt _:
       K.ff(Gc.Alt(Mt.Ended([Tr.Act.bulk{x, y}], True{}, N.Prog.two(g), z, v), {Mt.Takes(d) == False{} : Bool}), lt)
@@ -313,6 +313,20 @@ def ended(as: Tr.Acts(), +d: Ss.Call, +good: {Ss.Call.is_good(d) == True{} : Boo
       K.ff(Gc.Alt(Mt.Ended([Tr.Act.host{x}], True{}, N.Prog.two(g), z, v), {Mt.Takes(d) == False{} : Bool}), lt)
     case Con{+a, Con{+c, +q}} +lt Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{s, Tuple{_, h}}}}}:
       ended.con(a, c, q, d, g, z, v, d1, u, gs, s, ended(Con{c, q}, d, good, g, d1, u, Mt.ends.rest(a, c, q, lt), h))
+
+# the last turn of a way to a call, when it is a jump that is sure, aims
+def aimed(as: Tr.Acts(), +d: Ss.Call, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +lt: {Tr.Ends.turn(as) == True{} : Bool}, h: Tu.Clear(as, Some{d}, g, z, v)) -> Mt.Aimed(as, g, z, v):
+  match as lt h:
+    case Nil{} lt _:
+      K.ff(Mt.Aimed(Nil{}, g, z, v), lt)
+    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, n}}, _}}}}}:
+      n
+    case Con{Tr.Act.bulk{+x, +y}, Nil{}} lt _:
+      K.ff(Mt.Aimed([Tr.Act.bulk{x, y}], g, z, v), lt)
+    case Con{Tr.Act.host{+x}, Nil{}} lt _:
+      K.ff(Mt.Aimed([Tr.Act.host{x}], g, z, v), lt)
+    case Con{+a, Con{+c, +q}} +lt Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{s, Tuple{_, h}}}}}:
+      (d1, (u, (gs, (s, aimed(Con{c, q}, d, g, d1, u, Mt.ends.rest(a, c, q, lt), h)))))
 
 # a collection on the first steps is one on all
 def returned.more(bs: Tr.Acts(), +r: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, h: Mt.Returned(bs, g, z, v)) -> Mt.Returned(Tr.Join(bs, r), g, z, v):
@@ -349,7 +363,7 @@ def meet(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.P
     case Inl{w}:
       Inl{w}
     case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, a}, +lt}, Tuple{+tr, Tuple{+al, Tuple{Tuple{Inl{+nx}, _}, _}}}}}}}}}}}:
-      call(g, x, l, c, z, v, cs, as, zh, vh, hh, zn, un, bs, r, d, z2, u, hs, e, lt, tr, al, ended(bs, Mt.Pose.call(d), good.of(g, x, l, c, cs, d, z2, u, hs, nx), g, z, v, lt, al), nx, Tr.on.track(as, g, z, v, zh, vh, hh, t), st, en, a)
+      call(g, x, l, c, z, v, cs, as, zh, vh, hh, zn, un, bs, r, d, z2, u, hs, e, lt, tr, al, (ended(bs, Mt.Pose.call(d), good.of(g, x, l, c, cs, d, z2, u, hs, nx), g, z, v, lt, al), aimed(bs, Mt.Pose.call(d), g, z, v, lt, al)), nx, Tr.on.track(as, g, z, v, zh, vh, hh, t), st, en, a)
     case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, a}, _}, Tuple{_, Tuple{+al, Tuple{Tuple{Inr{+k}, _}, _}}}}}}}}}}}:
       Inr{Inl{back(g, z, v, as, zh, vh, hh, zn, un, bs, r, Mt.Pose.call(d), al, k, Tr.on.track(as, g, z, v, zh, vh, hh, t), st, en, a)}}
     case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, b}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, _}, _}}}}}}}}}}}:
