@@ -5,6 +5,7 @@
 
 import Base
 import ../impl.bend as Nt
+import ../../../Shared/proofs/kit.bend as K
 import ./leg.bend as Leg
 import ./checked.bend as Ck
 import ./checked_same.bend as Cs
@@ -25,6 +26,17 @@ def unmarked(o: Ck.Rule, +f: Nt.Fn, no: No(f)) -> {Ck.Marked(o, f) == False{} : 
 def find(+o: Ck.Rule, +fs: Fs(), +f: Nt.Fn, no: No(f)) -> {Ck.Plain.find(o, fs, f) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}:
   %Equal.sym(Bool, Ck.Marked(o, f), False{}, unmarked(o, f, no)) : {Bool.pick(Maybe<&2, Nt.Fun>, _, None{}, Nt.Fun.find(fs, f)) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}
   {==}
+
+def found.at(b: Bool, +fs: Fs(), +f: Nt.Fn, +x: Nt.Fun, h: {Bool.pick(Maybe<&2, Nt.Fun>, b, None{}, Nt.Fun.find(fs, f)) == Some{x} : Maybe<&2, Nt.Fun>}) -> {Nt.Fun.find(fs, f) == Some{x} : Maybe<&2, Nt.Fun>}:
+  match b:
+    case False{}:
+      h
+    case True{}:
+      K.none.some(Nt.Fun, {Nt.Fun.find(fs, f) == Some{x} : Maybe<&2, Nt.Fun>}, x, h)
+
+# a function found under the rule is there
+def found(+o: Ck.Rule, +fs: Fs(), +f: Nt.Fn, +x: Nt.Fun, h: {Ck.Plain.find(o, fs, f) == Some{x} : Maybe<&2, Nt.Fun>}) -> {Nt.Fun.find(fs, f) == Some{x} : Maybe<&2, Nt.Fun>}:
+  found.at(Ck.Marked(o, f), fs, f, x, h)
 
 def called(+o: Ck.Rule, +f: Nt.Fn, +ws: Ck.Words(), +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, no: No(f)) -> {Ck.Call.run(o, f, ws, s, all, go) == go(ws)(s) : Nt.Res}:
   %Equal.sym(Bool, Ck.Marked(o, f), False{}, unmarked(o, f, no)) : {Ck.Call.if(_, o, f, ws, s, all, go) == go(ws)(s) : Nt.Res}

@@ -15,6 +15,8 @@ import ../../../../Compiler/Native/proofs/leg.bend as Leg
 import ../../../../Compiler/Native/proofs/passes.bend as P
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
+import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_went.bend as Gw
@@ -140,8 +142,56 @@ def ask.fits(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(),
   +hm = {K.le.trans(Gc.Regs.hp(r), Hp.Regs.most(y, r), top, Ow.lane.most(y, q, r, new, old, fit), L.snd(Gc.Le(4n, top), Gc.Le(Hp.Regs.most(y, r), top), tt)) : Gc.Le(Gc.Regs.hp(r), top)}
   Ft.near(Nat.add(a, Gc.Regs.hp(r)), top, Fa.cap(far, g, eng, fo), Rm.room.two(a, Gc.Regs.hp(r), top, U32.to_nat(Gc.Ask.most()), small, hm))
 
+# A function with a head has no mark
+# ---------------------------------
+# The program has the scan and the slide of the collector under their names, and the code of neither begins with the question for room.
+
+# the code begins as a head does: with a question about a register
+def Heads(m: Maybe<&2, Nt.Fun>) -> Bool:
+  match m:
+    case Some{Nt.Fun{_, _, Nt.Ins.if{_, Nt.Exp.reg{_}, _, _, _}}}:
+      True{}
+    case _:
+      False{}
+
+def head.apart(b: Bool, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +v: Nat, +u: Nat, +e: {Nat.is_eq(u, v) == b : Bool}, +same: {Nt.Fun.find(Rl.Runtime.funs(y), Nt.Fn.rt{v}) == Nt.Fun.find(fs, Nt.Fn.rt{v}) : Maybe<&2, Nt.Fun>}, +no: {Heads(Nt.Fun.find(Rl.Runtime.funs(y), Nt.Fn.rt{v})) == False{} : Bool}, +yes: {Heads(Nt.Fun.find(fs, Nt.Fn.rt{u})) == True{} : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case False{}:
+      {==}
+    case True{}:
+      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Heads(Nt.Fun.find(fs, Nt.Fn.rt{v})), True{},
+        Equal.sym(Bool, Heads(Nt.Fun.find(fs, Nt.Fn.rt{v})), False{}, (%same : {Heads(_) == False{} : Bool}; no)),
+        (%K.eq.nat(u, v, e) : {Heads(Nt.Fun.find(fs, Nt.Fn.rt{_})) == True{} : Bool}; yes)))
+
+def head.two(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +u: Nat, s1: Cl.One(11n, Fa.Cs(), Rl.Runtime.funs(y), fs), s2: Cl.One(12n, Fa.Cs(), Rl.Runtime.funs(y), fs), +yes: {Heads(Nt.Fun.find(fs, Nt.Fn.rt{u})) == True{} : Bool}) -> {Ck.Is.bulk(Nt.Fn.rt{u}) == False{} : Bool}:
+  (+e1, _) = s1
+  (+e2, _) = s2
+  %Equal.sym(Bool, Nat.is_eq(u, 11n), False{}, head.apart(Nat.is_eq(u, 11n), y, fs, 11n, u, {==}, e1, {==}, yes)) : {Bool.or(_, Nat.is_eq(u, 12n)) == False{} : Bool}
+  head.apart(Nat.is_eq(u, 12n), y, fs, 12n, u, {==}, e2, {==}, yes)
+
+def head.no(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +has: Fa.Has(y, fs), +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n0, c0)} : Maybe<&2, Nt.Fun>}) -> {Ck.Is.bulk(f) == False{} : Bool}:
+  match f:
+    case Nt.Fn.rt{+u}:
+      (+ag, _) = has
+      +yes = {(%Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, Nt.Fn.rt{u}), Some{Sl.Fun.of(1n+a, Nt.Fn.rt{u}, n0, c0)}, found) : {Heads(_) == True{} : Bool}; {==}) : {Heads(Nt.Fun.find(fs, Nt.Fn.rt{u})) == True{} : Bool}}
+      head.two(y, fs, u, Cl.agree.at(Fa.Cs(), 11n, Fa.Cs(), Rl.Runtime.funs(y), fs, ag, {==}), Cl.agree.at(Fa.Cs(), 12n, Fa.Cs(), Rl.Runtime.funs(y), fs, ag, {==}), yes)
+    case Nt.Fn.def{_, _, _}:
+      {==}
+
 def few.none(+x: Nat, +hx: Gc.Le(x, 24n)) -> Lm.Few(Gc.Lim.none{}, Nat.sub(64n, x)):
   K.le.trans(Nat.sub(64n, x), 64n, U32.to_nat(Cr.Many()), Sd.sub.le(64n, x, K.le.trans(x, 24n, 64n, hx, {==})), Ft.upto.le(64n, Cr.Many(), ({==}, {==})))
+
+# the same for the words that a collection keeps
+def few.kept(zs: Gc.Tree, +x: Nat, +hx: Gc.Le(x, 24n)) -> Lm.Few(Gc.Lim.none{}, Lc.Kept.most(zs, x)):
+  match zs:
+    case Gc.Tree.nil{}:
+      few.none(24n, K.le.refl(24n))
+    case Gc.Tree.leaf{_}:
+      few.none(x, hx)
+    case Gc.Tree.cell{_, _, _}:
+      few.none(x, hx)
+    case Gc.Tree.con{_, _}:
+      few.none(x, hx)
 
 # The collection
 # --------------
@@ -367,7 +417,7 @@ def collect(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), 
   (_, (+mk, +sv)) = sz
   +ey = {ys.count(m, new, old, ks, ws, ys, n0, len, sx) : {Gc.Tree.count(ys) == n0 : Nat}}
   +hn = {(%Equal.sym(Nat, Gc.Tree.count(ys), n0, ey) : Gc.Le(_, Nu.n40()); few.words(y, fs, x, xs, zs, n0, en, given)) : Gc.Le(Gc.Tree.count(ys), Nu.n40())}
-  Ls.collect.lane(far, y, q, Gc.Lim.none{}, ks, us, fs, w, x, ys, vs, 1n+a, f, ds, m, r, g, new, old, ws, (fine, (wide, ((lin, Lf.found(y, fs, lin, Gc.Tree.count(ys), hn)), ((hn, (hx, few.none(x, hx))), (Unit{}, small))))), place,
+  Ls.collect.lane(far, y, q, Gc.Lim.none{}, ks, us, fs, w, x, ys, vs, 1n+a, f, ds, m, r, g, new, old, ws, (fine, (wide, ((lin, Lf.found(y, fs, lin, Gc.Tree.count(ys), hn)), ((hn, (hx, few.kept(vs, x, hx))), (Unit{}, small))))), place,
     (fit, (end, (eng, (least, ((Unit{}, Unit{}), (mk, (sv, sx))))))), Unit{}, ((%Equal.sym(Nat, Hp.Eng.max(g), max, em) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, _); fl), (Ak.rep.valid(ds, xs, ys, pure, rx), Ak.rep.valid(ds, zs, vs, pz, rz))), has, fo)
 
 def runs.at(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +xs: Gc.Tree, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: Words(), +side: He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +given: Given(y, fs, x, xs, zs), +holds: Lo.Holds.all(xs, m, new, old, ks, ws), +en: {Gc.Tree.count(xs) == n0 : Nat}, +len: {Nv.Wds.length(ws) == n0 : Nat}, +small: Gc.Le(1n+a, U32.to_nat(Gc.Ask.most())), +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +p: Nat, +ys: Gc.Tree, +ey: {Gc.Tree.count(ys) == n0 : Nat}, +res: Nt.Res, h: Gc.Runs(p, Hp.Eng.max(g), Leg.run(1n+p, Lq.Code.all(Gc.Tree.count(ys)), Lq.Ls(ws, 1n+a, f, Nil{}), Lm.St(m, r, Fa.Eng(far, g), us), fs), res)) -> Gc.Runs(p, Hp.Eng.max(g), Leg.run(1n+p, Lq.Code.all(n0), Lq.Ls(ws, 1n+a, f, Nil{}), Lm.St(m, r, Fa.Eng(far, g), us), fs), res):

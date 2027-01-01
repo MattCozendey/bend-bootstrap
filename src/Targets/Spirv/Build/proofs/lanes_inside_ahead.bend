@@ -92,7 +92,7 @@ type Now is Data:
 def Goes.on(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +s: S.Space, at: At, now: Now, +vs: Vs(), +v: Mm.Buffers) -> Data:
   match g at now:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} At{+x, +u, +m, +ks, +hs, +xs, +ys} Now{+j, +z, +w, +t, +last}:
-      Gc.And(N.Since(j, l, N.Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(Machine(z, vs), Gc.And(Gc.And(N.Status.now(w, v), N.Unread(last, w, v)), N.Arrays.none(l, w))),
+      Gc.And(N.Since(j, l, N.Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(Machine(z, vs), Gc.And(Gc.And(N.Status.now(l, two, w, v), N.Unread(last, w, v)), N.Arrays.none(l, w))),
         Gc.And(N.Notes.kept(ys, N.Task.count(own, es, xs), s, w, t), Gc.And(Se.Lane.held(l, y, ks, cs, s, m, t, v, two), N.Scan.same(t, v, two)))))
 
 # j turns before the call c
@@ -104,7 +104,7 @@ def Comes.on(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +j: N
 def Gathers.on(g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots(), +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +last: Bool, +vs: Vs(), +v: Mm.Buffers) -> Data:
   match g:
     case N.Prog{_, _, +y, _, +two, _}:
-      Gc.And(N.Steps.on(j, two, x, u, z, w, last), Gc.And(Gc.And(Machine(z, vs), Gc.And(N.Status.now(w, v), N.Unread(last, w, v))), Gc.And(Se.Lane.held(0n, y, ks, cs, s, m, w, v, two), N.Scan.same(w, v, two))))
+      Gc.And(N.Steps.on(j, two, x, u, z, w, last), Gc.And(Gc.And(Machine(z, vs), Gc.And(N.Status.now(0n, two, w, v), N.Unread(last, w, v))), Gc.And(Se.Lane.held(0n, y, ks, cs, s, m, w, v, two), N.Scan.same(w, v, two))))
 
 # What the turn does besides
 # --------------------------

@@ -112,11 +112,11 @@ def nofresh(+i: Nat, ix: Maybe<&2, N.Far>, h: T.Fresh(ix, 1n+i)) -> Empty:
 def others(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, l: Nat, +r: Bool, +a: S.All, +us: List<&2, S.Task>, +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), an: A.Answer(ix, l, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o),
   +ep: S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), h: N.Others.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, bs, p, k, c)) -> N.Others.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, cs, p, k, c):
   match l n an ho h:
-    case 0n +n _ +ho h:
+    case 0n +n Tuple{_, +ow} +ho h:
       +f = {N.Far.on{0n, False{}} : N.Far}
       Pl.others(Some{f}, N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, cs, p, k, c,
-        A.others(Some{f}, g, q, s, e, w, o, 0n, r, a, us, ks, bs, cs, p, k, c, n, Inr{{==}}, hw, ho, far(f, g, q, s, Me.Bit(r), e, w, o, a, us, ks, bs, p, k, c, K.p2.fst(Sw.Small(N.Prog.two(g)), Q.Near(0n, r, N.Prog.two(g), bs, cs), n), ep, h)))
-    case 1n++i +n Inl{+t} +ho h:
-      A.others(None{}, g, q, s, e, w, o, 1n+i, r, a, us, ks, bs, cs, p, k, c, n, Inl{t}, hw, ho, h)
-    case 1n++i +n Inr{t} +ho h:
+        A.others(Some{f}, g, q, s, e, w, o, 0n, r, a, us, ks, bs, cs, p, k, c, n, (Inr{{==}}, ow), hw, ho, far(f, g, q, s, Me.Bit(r), e, w, o, a, us, ks, bs, p, k, c, K.p2.fst(Sw.Small(N.Prog.two(g)), Q.Near(0n, r, N.Prog.two(g), bs, cs), n), ep, h)))
+    case 1n++i +n Tuple{Inl{+t}, _} +ho h:
+      A.others(None{}, g, q, s, e, w, o, 1n+i, r, a, us, ks, bs, cs, p, k, c, n, (Inl{t}, Unit{}), hw, ho, h)
+    case 1n++i +n Tuple{Inr{t}, _} +ho h:
       Empty.absurd(N.Others.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, cs, p, k, c), nofresh(i, ix, t))

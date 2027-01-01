@@ -30,13 +30,7 @@ import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 import ../../../../../Compiler/Select/proofs/own/rt_kit.bend as RkQ
 import ../../../../../Shared/proofs/kit.bend as K
 
-def gives(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +e: Nt.Exp, +w: Nt.Wd, +v: Nt.Wd, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}}} : Maybe<&2, Nt.Fun>},
-  g: {Gv9.State.exp(own9, SsQ.Here.state(own9, h), e, [w]) == Some{v} : Maybe<&2, Nt.Wd>}) -> {SsQ0.Helper.run(own9, x, n, u, [w], h) == Nt.Res.ret{v, SsQ.Here.state(own9, h)} : Nt.Res}:
-  +fs = Ss.Fix.fs(x)
-  Equal.trans(Nt.Res, Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, [w], SsQ.Here.state(own9, h), fs), Gv9.Ins.run(own9, n, Nt.Ins.ret{e}, [w], SsQ.Here.state(own9, h), fs), Nt.Res.ret{v, SsQ.Here.state(own9, h)},
-    Rk0.fn.run(own9, n, Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}, [w], SsQ.Here.state(own9, h), fs, found, {==}), Sr0.run.ret(own9, n, e, [w], SsQ.Here.state(own9, h), fs, v, g))
-
-# the same for a function without a mark
+# for a function without a mark
 def free.gives(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +e: Nt.Exp, +w: Nt.Wd, +v: Nt.Wd, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}}} : Maybe<&2, Nt.Fun>},
   g: {Gv9.State.exp(own9, SsQ.Here.state(own9, h), e, [w]) == Some{v} : Maybe<&2, Nt.Wd>}, no: {Ck.Is.bulk(Nt.Fn.rt{u}) == False{} : Bool}) -> {SsQ0.Helper.run(own9, x, n, u, [w], h) == Nt.Res.ret{v, SsQ.Here.state(own9, h)} : Nt.Res}:
   +fs = Ss.Fix.fs(x)
@@ -88,12 +82,7 @@ def tail.got(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Her
     case Inr{+e}:
       more.got(own9, x, fine, h, live, Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), w, 1n, Rt.W(Nt.Wd.nil{}), (%e : SsQ.Here.holds(own9, h, _, w); holds : SsQ.Here.holds(own9, h, Rk.List.cell(Re.Tree.of(a), Re.Tree.of(b)), w)), b, {==})
 
-def part.runs(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +i: Nat, +c: Nt.Exp, +w: Nt.Wd, +h: Ss.Here, -z: Gc.Tree, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{Me9.Part(i, c)}}} : Maybe<&2, Nt.Fun>}, g: Got(own9, h, i, c, w, z)) ->
-  Sigma<Nt.Wd, v => Gc.And({SsQ0.Helper.run(own9, x, n, u, [w], h) == Nt.Res.ret{v, SsQ.Here.state(own9, h)} : Nt.Res}, SsQ.Here.holds(own9, h, z, v))>:
-  (+v, (e, hv)) = g
-  (v, (gives(own9, x, n, u, Me9.Part(i, c), w, v, h, found, e), hv))
-
-# the same for a function without a mark
+# for a function without a mark
 def free.part.runs(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +i: Nat, +c: Nt.Exp, +w: Nt.Wd, +h: Ss.Here, -z: Gc.Tree, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{Me9.Part(i, c)}}} : Maybe<&2, Nt.Fun>}, g: Got(own9, h, i, c, w, z), no: {Ck.Is.bulk(Nt.Fn.rt{u}) == False{} : Bool}) ->
   Sigma<Nt.Wd, v => Gc.And({SsQ0.Helper.run(own9, x, n, u, [w], h) == Nt.Res.ret{v, SsQ.Here.state(own9, h)} : Nt.Res}, SsQ.Here.holds(own9, h, z, v))>:
   (+v, (e, hv)) = g

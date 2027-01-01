@@ -194,9 +194,19 @@ def arrays.two(+two: U32, +i: U32, +r: My.Yes(My.Loads.in(two, i))) -> My.Yes(Ar
   K.and.i(Ar.Reads.in(two, i), Ar.Reads.in(two, U32.add(i, 1)), Ls.under(My.Reads(i), Ar.Reads(i), My.Under(two, i), +g => My.arrays.reads(i, g), K.and.l(My.Reads.in(two, i), My.Reads.in(two, U32.add(i, 1)), r)),
     Ls.under(My.Reads(U32.add(i, 1)), Ar.Reads(U32.add(i, 1)), My.Under(two, U32.add(i, 1)), +g => My.arrays.reads(U32.add(i, 1), g), K.and.r(My.Reads.in(two, i), My.Reads.in(two, U32.add(i, 1)), r)))
 
+def not.first(a: Bool, +b: Bool, h: My.Yes(Bool.not(a || b))) -> My.Yes(Bool.not(a)):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
 # what may be read may be written, before the end
-def write.answer(+two: U32, +i: U32, r: My.Yes(Wide(i)), +l: My.Yes(U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)))) -> My.Yes(Am.Writes(two, i)):
-  K.and.i(Bool.not(My.Among([1, 46, 47, 48, 49], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), r)), l)
+def write.answer(+two: U32, +i: U32, +r: My.Yes(Wide(i)), +l: My.Yes(U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)))) -> My.Yes(Am.Writes(two, i)):
+  K.and.i(Bool.not(My.Among([1, 46, 47, 48, 49, 2], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)),
+    Ls.with.two([1, 46, 47, 48, 49], i, not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), r)),
+      not.first(U32.is_eq(2, i), My.Among([6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i), not.or(U32.is_eq(5, i), My.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i), not.or(U32.is_eq(4, i), My.Among([5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i),
+        K.and.r(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), r))))), l)
 
 # not the word 34 too
 def not.mid(a: Bool, b: Bool, +c: Bool, h: My.Yes(Bool.not(a || c)), g: My.Yes(Bool.not(b))) -> My.Yes(Bool.not(a || (b || c))):
@@ -213,8 +223,8 @@ def reads.pages(+i: U32, +r: My.Yes(My.Reads(i))) -> My.Yes(Bool.not(U32.is_eq(3
     K.and.r(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), r)))
 
 def write(+two: U32, +i: U32, +r: My.Yes(My.Reads(i)), +l: My.Yes(U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)))) -> My.Yes(My.Writes(two, i)):
-  K.and.i(Bool.not(My.Among([1, 34, 46, 47, 48, 49], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)),
-    not.mid(U32.is_eq(1, i), U32.is_eq(34, i), My.Among([46, 47, 48, 49], i), K.and.l(Bool.not(My.Among([1, 46, 47, 48, 49], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), write.answer(two, i, wider(i, r), l)), reads.pages(i, r)), l)
+  K.and.i(Bool.not(My.Among([1, 34, 46, 47, 48, 49, 2], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)),
+    not.mid(U32.is_eq(1, i), U32.is_eq(34, i), My.Among([46, 47, 48, 49, 2], i), K.and.l(Bool.not(My.Among([1, 46, 47, 48, 49, 2], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), write.answer(two, i, wider(i, r), l)), reads.pages(i, r)), l)
 
 # what each turn may write, a turn that reads an answer may write
 def puts.answer(+two: U32, +i: U32, +h: My.Yes(My.Puts(two, i))) -> My.Yes(Am.Puts(two, i)):
