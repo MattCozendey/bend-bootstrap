@@ -100,6 +100,10 @@ def size.zero(+top: Nat, +v: Mm.Buffers, h: Ln.Slice(top, v)) -> {W.Size(v, 0) =
   (e, _) = h
   e
 
+def fits(+top: Nat, +v: Mm.Buffers, h: Ln.Slice(top, v)) -> {Nm.fits(Nu.n30(), Sl.Slice.size(Nat.double(top))) == True{} : Bool}:
+  (_, f) = h
+  f
+
 def paged.at(+host: Bool, +two: Nat, +v: Mm.Buffers, h: F.Paged(host, two, v)) -> F.Paged.at(host, v):
   (_, e) = h
   e
@@ -108,13 +112,26 @@ def begin(+ev: I.Env, +v: Mm.Buffers, +s: Ln.Slice(I.Env.top(ev), v), +f: {Nm.fi
   Gc.And({U32.to_nat(Gr.U(Hq.Two(ev))) == Hq.Two(ev) : Nat}, F.Starts(Hq.Two(ev), I.Env.most(ev), v)):
   (two.back(I.Env.top(ev), f), starts(I.Env.top(ev), I.Env.most(ev), v, s, alike(Nat.double(I.Env.top(ev)), I.Env.most(ev), v, size.zero(I.Env.top(ev), v, s), paged.at(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v, pg)), q0, pg, q4))
 
-def ready.of(+ev: I.Env, +st: I.St, +v: Mm.Buffers, h: Ln.Stands(ev, st, Wy.One(v)), +pg: F.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v)) -> Gc.And({U32.to_nat(Gr.U(Hq.Two(ev))) == Hq.Two(ev) : Nat}, F.Starts(Hq.Two(ev), I.Env.most(ev), v)):
-  ((+z, +f), ((+q0, (_, (_, +q4))), _)) = h
-  begin(ev, v, slice(I.Env.top(ev), v, (z, f)), f, word(v, 0, 0, {==}, q0), code(v, 4, Gr.U(Nat.double(I.Env.top(ev))), q4), pg)
+def quiet.zero(+two: U32, +v: Mm.Buffers, h: Ln.Quiet(two, v)) -> S.Control.is(v, 0, 0):
+  (a, _) = h
+  a
+
+def quiet.two(+two: Nat, +v: Mm.Buffers, h: Ln.Quiet(U32.from_nat(two), v)) -> {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}:
+  (_, (_, (_, d))) = h
+  %Nm.u32.from(two) : {Me.Read(v, 3, 4) == Some{_} : Mu()}
+  d
+
+def begun(+ev: I.Env, +v: Mm.Buffers, +s: Ln.Slice(I.Env.top(ev), Wy.One(v)), +q0: S.Control.is(Wy.One(v), 0, 0), +q4: {Me.Read(Wy.One(v), 3, 4) == Some{Gr.U(Nat.double(I.Env.top(ev)))} : Mu()}, +pg: F.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v)) ->
+  Gc.And({U32.to_nat(Gr.U(Hq.Two(ev))) == Hq.Two(ev) : Nat}, F.Starts(Hq.Two(ev), I.Env.most(ev), v)):
+  begin(ev, v, slice(I.Env.top(ev), v, s), fits(I.Env.top(ev), Wy.One(v), s), word(v, 0, 0, {==}, q0), code(v, 4, Gr.U(Nat.double(I.Env.top(ev))), q4), pg)
+
+def ready.of(+ev: I.Env, +st: I.St, +v: Mm.Buffers, +pg: F.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v), h: Ln.Stands(ev, st, Wy.One(v))) -> Gc.And({U32.to_nat(Gr.U(Hq.Two(ev))) == Hq.Two(ev) : Nat}, F.Starts(Hq.Two(ev), I.Env.most(ev), v)):
+  (+s, (+q, _)) = h
+  begun(ev, v, s, quiet.zero(I.Env.two(ev), Wy.One(v), q), quiet.two(Nat.double(I.Env.top(ev)), Wy.One(v), q), pg)
 
 def ready.at(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +d: S.Cpu, +v: Mm.Buffers, h: Wy.Begins(ev, st, f, us, d, v)) -> Gc.And({U32.to_nat(Gr.U(Hq.Two(ev))) == Hq.Two(ev) : Nat}, F.Starts(Hq.Two(ev), I.Env.most(ev), v)):
   (s, (_, ((_, pg), _))) = h
-  ready.of(ev, st, v, s, pg)
+  ready.of(ev, st, v, pg, s)
 
 # LAW Ready.law of ./lanes_hops_law.bend
 def ready() -> Hl.Ready.law():
