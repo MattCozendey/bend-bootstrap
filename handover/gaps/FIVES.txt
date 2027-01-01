@@ -25,7 +25,8 @@ OPEN, a law text is false: GAP 2
   MAKERS  only who proves Next.may.law. Last.may.law does not change.
 
 PREMISES
-  OTHER   Nl.May.copies and L.Turn.copies, the laws of a turn of a lane, which Call.law takes as before
+  OTHER   Rows of lanes_stay_all.bend, the open laws of one lane: lanes_call_rows.bend (2 found, 0 refused) makes L.Turn.copies and Call.law from it
+  OPEN    Nl.May.copies, see GAP 2
   MINE    none
 
 CLOSED with gap 1: 2 laws. Behind.law (no premise), and Call.law but for the premises OTHER.
