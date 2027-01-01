@@ -21,6 +21,7 @@ import ./lanes_far_plain.bend as Fp
 import ./lanes_grow.bend as Gw
 import ./lanes_lane.bend as L
 import ./lanes_now.bend as N
+import ./lanes_exact_word.bend as Xw
 import ./lanes_plain_far.bend as Pf
 import ./lanes_quits_on.bend as Qo
 import ./lanes_sees.bend as Se
@@ -50,17 +51,15 @@ def G0(t: N.Turn) -> N.Prog:
     case N.Turn{g, _, _, _, _, _}:
       g
 
-# what the state says of the machine
+# what the state says of the machine. The word 34 is exact: a walk starts with the size that it says
 def Ready(+g: N.Prog, +u: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Control.is(u, 0, 0), N.Counted(u)), {N.Prog.layout(g) == Tune.layout() : Rt.Layout})
+  Gc.And(Gc.And(S.Control.is(u, 0, 0), N.Pages.exact(u)), {N.Prog.layout(g) == Tune.layout() : Rt.Layout})
 
 # The slice
 # ---------
 
-def counted(+two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +vw: S.View.of(bs, 0n, two, v), h: N.Counted(bs)) -> N.Counted(v):
-  match h:
-    case Tuple{+p, Tuple{+n, Tuple{a, Tuple{z, r}}}}:
-      (p, (n, (Gw.control.move(bs, two, v, 34n, p, {==}, vw, a), (Equal.trans(Maybe<&2, U32>, W.Size(v, 1), W.Size(bs, 1), Some{n}, Qo.size.view(0n, two, v, bs, vw), z), r))))
+def counted(+two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +vw: S.View.of(bs, 0n, two, v), h: N.Pages.exact(bs)) -> N.Pages.exact(v):
+  Xw.exact(bs, v, p => a => Gw.control.move(bs, two, v, 34n, p, {==}, vw, a), Qo.size.view(0n, two, v, bs, vw), h)
 
 # The ways of a lane
 # ------------------
@@ -101,20 +100,20 @@ def zero(j: Nat, +e: {I0() == N.Far.to{j} : N.Far}) -> {j == 0n : Nat}:
     case 1n+(+p) +e:
       K.ff({1n+p == 0n : Nat}, Equal.cong(Nat, Bool, z => Nat.is_lt(1n, z), 1n, 2n+p, num(N.Far.to{1n+p}, e)))
 
-def comes.at(g: N.Prog, +c: Ss.Call, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +x: S.Cpu, +u: Mm.Buffers, +j: Nat, +k: Nt.Wd, +lo: Gc.Le(960n, Sd.Base(s)), +z: S.Control.is(v, 0, 0), +cn: N.Counted(v), +ke: Ws.Keeps(v, N.Prog.two(g)), +e: {j == 0n : Nat}, +st: S.Cpu.stands(x, v), +ld: N.Loads.same(S.Cells.mem(cs), u, v, N.Prog.two(g)), +sc: N.Scan.same(u, v, N.Prog.two(g)), +zu: S.Control.is(u, 0, 0), +ca: N.Calls.in(u, N.Prog.two(g)), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), +tw: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, N.Prog.two(g), cs, s),
+def comes.at(g: N.Prog, +c: Ss.Call, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +x: S.Cpu, +u: Mm.Buffers, +j: Nat, +k: Nt.Wd, +lo: Gc.Le(960n, Sd.Base(s)), +z: S.Control.is(v, 0, 0), +cn: N.Pages.exact(v), +ke: Ws.Keeps(v, N.Prog.two(g)), +e: {j == 0n : Nat}, +st: S.Cpu.stands(x, v), +ld: N.Loads.same(S.Cells.mem(cs), u, v, N.Prog.two(g)), +sc: N.Scan.same(u, v, N.Prog.two(g)), +zu: S.Control.is(u, 0, 0), +ca: N.Calls.in(u, N.Prog.two(g)), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), +tw: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, N.Prog.two(g), cs, s),
   way: N.Loads.way(j, N.Prog.nums(g), N.Prog.marks(g), Top(g), N.Prog.two(g), c, k, x, u, cs, s)) -> N.Lane.goes.far(Some{I1()}, g, 0n, None{}, c, Nil{}, cs, s, v):
   match g z cn ke st ld sc ca tw way:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} +z +cn +ke +st +ld +sc +ca +tw way:
       Ws.start(N.Prog{bs, n, y, top, two, ms}, c, k, cs, s, x, u, v, lo, st, z, ld, sc, zu, ca, cn, ke, ro, tw, (%e : N.Loads.way(_, n, ms, top, two, c, k, x, u, cs, s); way))
 
-def comes.in(g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), +z: S.Control.is(v, 0, 0), +cn: N.Counted(v), h: N.Lane.comes.far(Some{I0()}, g, 0n, own, c, es, cs, s, v)) -> N.Lane.goes.far(Some{I1()}, g, 0n, own, c, es, cs, s, v):
+def comes.in(g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), +z: S.Control.is(v, 0, 0), +cn: N.Pages.exact(v), h: N.Lane.comes.far(Some{I0()}, g, 0n, own, c, es, cs, s, v)) -> N.Lane.goes.far(Some{I1()}, g, 0n, own, c, es, cs, s, v):
   match g h:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{Tuple{_, Tuple{+e2, +e3}}, Tuple{+x, Tuple{+u, Tuple{+j, Tuple{+k, Tuple{+e, Tuple{Tuple{st, Tuple{ld, Tuple{sc, Tuple{zu, Tuple{Tuple{+m, Tuple{+lm, +em}}, _}}}}}, Tuple{Tuple{ca, way}, Tuple{ro, tw}}}}}}}}}:
       %Equal.sym(Maybe<&2, S.Own>, own, None{}, e2) : N.Lane.goes.far(Some{I1()}, N.Prog{bs, n, y, top, two, ms}, 0n, _, c, es, cs, s, v)
       %Equal.sym(Es(), es, Nil{}, e3) : N.Lane.goes.far(Some{I1()}, N.Prog{bs, n, y, top, two, ms}, 0n, None{}, c, _, cs, s, v)
       comes.at(N.Prog{bs, n, y, top, two, ms}, c, cs, s, v, x, u, j, k, lo, z, cn, (m, (lm, Equal.sym(Nat, Se.Cap.of(m), 24n, em))), zero(j, e), st, ld, sc, zu, ca, ro, tw, way)
 
-def first(+g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), +z: S.Control.is(v, 0, 0), +cn: N.Counted(v), h: Lanes(I0(), g, own, c, es, cs, s, v)) -> Lanes(I1(), g, own, c, es, cs, s, v):
+def first(+g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), +z: S.Control.is(v, 0, 0), +cn: N.Pages.exact(v), h: Lanes(I0(), g, own, c, es, cs, s, v)) -> Lanes(I1(), g, own, c, es, cs, s, v):
   match h:
     case Inl{r}:
       goes.no(Lanes(I1(), g, own, c, es, cs, s, v), g, own, c, es, cs, s, v, r)

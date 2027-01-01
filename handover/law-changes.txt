@@ -1663,6 +1663,7 @@ I1 Four texts of the state between two turns and of the walk (inner; proofs only
     3  Question.open says the same for the start of a turn (Question.pages.first): At.short is not 1, and the mode is not asked and not many, or the word 34 is exact. In the mode many the first lane may find in its turn that it is short, and then it sets At.short to 1.
     4  Turn.law of lanes_boots.bend gives Question.words always, and Question.now only when the call came. Before the call, the word 34 may be old in the mode none or new.
     5  Came of lanes_boots.bend, and First.goal of lanes_done_parts.bend with the same triple, say also (Short.exact): At.short is not 1, or the word 34 is exact.
+    6  LEMMA first and LEMMA comes of lanes_walks_first.bend have a named premise more, Exact.law: when the first lane is back at the call, the word 34 is exact. Before, the old N.Counted gave it. What the state must say for it: handover/gaps/COUNTED.txt.
     Judged  see the commit.
 
  WA1 Three clauses more for the first lane, which Wants.at of src/Targets/Spirv/Build/proofs/lanes_lane_named.bend needs (proofs only; the program and the frozen laws did not change; the main agent said yes to the first one).
