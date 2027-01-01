@@ -286,7 +286,7 @@ def backs.not(-X: Type, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, h: Backs(True{}, t
 def Out(a: Act, +g: N.Prog, +d: S.Cpu) -> Data:
   match a:
     case Act.turn{}:
-      {N.Enters(g, d) == False{} : Bool}
+      N.Rests(g, d)
     case _:
       Unit
 
@@ -302,7 +302,7 @@ def In(as: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buf
 def Calm(a: Act, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   match a:
     case Act.turn{}:
-      Gc.Alt({N.Enters(g, d1) == False{} : Bool}, Gc.And(Jumps(False{}, N.Prog.two(g), d, v), Backs(False{}, N.Prog.two(g), d, v)))
+      Gc.Alt(N.Rests(g, d1), Gc.And(N.Above(d1), Gc.And(Jumps(False{}, N.Prog.two(g), d, v), Backs(False{}, N.Prog.two(g), d, v))))
     case _:
       Unit
 
@@ -411,9 +411,9 @@ def within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +d: S.Cp
 def calm.of(+g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu, +c: S.Vars.cpu(ws, d1), +f: From(N.Prog.two(g), vs, d), +r: N.Turned(N.Prog.two(g), vs, v, ws, u), h: Gc.Alt(N.Inside(g, ws), N.Passes(ws, u))) -> Calm(Act.turn{}, g, d, v, d1):
   match h:
     case Inl{Tuple{+e, Tuple{+x, o}}}:
-      Inl{(%cpu.one(ws, e, d1, x, c) : {N.Enters(g, _) == False{} : Bool}; o)}
-    case Inr{Tuple{+x, +y}}:
-      Inr{((vs, (ws, (u, (0, (f, (r, (x, {==}))))))), (vs, (ws, (u, (0, (f, (r, (y, {==}))))))))}
+      Inl{(%cpu.one(ws, e, d1, x, c) : N.Rests(g, _); o)}
+    case Inr{Tuple{Tuple{+e, Tuple{+b, o}}, Tuple{+x, +y}}}:
+      Inr{((%cpu.one(ws, e, d1, b, c) : N.Above(_); o), ((vs, (ws, (u, (0, (f, (r, (x, {==}))))))), (vs, (ws, (u, (0, (f, (r, (y, {==})))))))))}
 
 # LEMMA
 def since.go(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +f: From(N.Prog.two(g), vs, d), h: N.Since.go(j, a, la, l, g, vs, v, d2, w, hs)) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
@@ -485,10 +485,14 @@ def cut.in.on(+bs: Acts(), +r: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d
     case Tuple{+c, Tuple{+y, Tuple{+ps, Tuple{+qs, Tuple{t, Tuple{i, Tuple{q, o}}}}}}}:
       (c, (y, (ps, (qs, (t, (in.on(r, g, c, y, d2, w, qs, i), (q, Inr{o})))))))
 
+def rests.in(+g: N.Prog, +d: S.Cpu, h: N.Rests(g, d)) -> {N.Enters(g, d) == False{} : Bool}:
+  (o, _) = h
+  o
+
 def last.in(+r: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: In(Con{Act.turn{}, r}, g, d, v, d2, w, hs)) -> Cut.in([Act.turn{}], r, g, d, v, d2, w, hs):
   match h:
     case Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{s, o}, Tuple{e, i}}}}}}:
-      (d1, (u, (gs, (ks, ((d1, (u, (gs, (Nil{}, (s, (Wm.app.nil(gs), ({==}, ({==}, {==})))))))), (i, (e, o)))))))
+      (d1, (u, (gs, (ks, ((d1, (u, (gs, (Nil{}, (s, (Wm.app.nil(gs), ({==}, ({==}, {==})))))))), (i, (e, rests.in(g, d1, o))))))))
 
 def in.rest(+a: Act, +rest: Acts(), +bs: Acts(), +r: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: In(Con{a, rest}, g, d, v, d2, w, hs), f: @+d1: S.Cpu -> @+u: Mm.Buffers -> @+ks: N.Halfs() -> In(rest, g, d1, u, d2, w, ks) -> Cut.in(bs, r, g, d1, u, d2, w, ks)) -> Cut.in(Con{a, bs}, r, g, d, v, d2, w, hs):
   match h:
