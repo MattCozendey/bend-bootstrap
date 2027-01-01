@@ -94,7 +94,7 @@ def Reads(+vs: List<&2, U32>, +v: Mm.Buffers, +xs: List<&2, U32>, +xl: U32, +p: 
 
 # the slot is in a frame of the lane
 def Slot(+v: Mm.Buffers, +two: Nat, +alt: U32, +e: U32) -> Data:
-  Gc.And(Hp.Ex(Nat, i => Gc.And({Te.Spot(alt, e) == Gr.U(i) : U32}, Gc.And(Gc.Le(64n, i), Gc.Le(2n+i, Sl.Slice.links(two))))), Gc.And(Co.Fits(Sl.Slice.size(two)), Gc.And(W.In(v, 0, Te.Spot(alt, e)), W.In(v, 0, U32.add(Te.Spot(alt, e), 1)))))
+  Gc.And(Hp.Ex(Nat, i => Gc.And({Te.Spot(alt, e) == Gr.U(i) : U32}, Gc.And(Gc.Le(66n, i), Gc.Le(2n+i, Sl.Slice.links(two))))), Gc.And(Co.Fits(Sl.Slice.size(two)), Gc.And(W.In(v, 0, Te.Spot(alt, e)), W.In(v, 0, U32.add(Te.Spot(alt, e), 1)))))
 
 # after the operation no lane is to stop and none is to show its calls. ys: with the mark, ds: after Before, which sets js
 def Quiet(+js: List<&2, U32>, +ys: List<&2, U32>, +v: Mm.Buffers, +xl: U32, +yl: U32, +yh: U32, +e: U32, +alt: U32, +fp: U32) -> Type:
@@ -175,7 +175,7 @@ def apart.at(+i: Nat, +two: Nat, +j: U32, +lo: U32, +hi: U32, +e: {j == Gr.U(i) 
 def apart(+v: Mm.Buffers, +two: Nat, +alt: U32, +e: U32, +lo: U32, +hi: U32, h: Slot(v, two, alt, e)) -> Gi.Apart(Te.Given(alt, e, lo, hi), two):
   match h:
     case Tuple{Tuple{+i, Tuple{+q, Tuple{+a, +b}}}, Tuple{+fs, _}}:
-      apart.at(i, two, Te.Spot(alt, e), lo, hi, q, a, b, fs)
+      apart.at(i, two, Te.Spot(alt, e), lo, hi, q, K.le.trans(64n, 66n, i, {==}, a), b, fs)
 
 # The turn
 # --------

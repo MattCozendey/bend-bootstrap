@@ -1,0 +1,86 @@
+GAPS OF BEHIND2 (package 14): gets, collected, lates, learns, beside, adopts
+============================================================================
+
+Each of the six kinds stands whole from named premises, 0 refused:
+  lanes_gives_open.bend    gets, lates               Head.law, Last.law, Away.law of the kind
+  lanes_beside_open.bend   beside                    Head.law, Last.law of the kind; Away, Halts.at, Wants.at, Shows.at
+  lanes_passes_open.bend   collected, learns, adopts Walk.law, Last.law of the kind
+Two clauses are missing. Both texts below were accepted by our solver as defs in a file of their own (not kept). That the old texts are too weak, and TRUE, is read in
+the code and the texts, not proven.
+
+GAP 1  a call that starts again after a collection
+--------------------------------------------------
+LAW     Last.law(collected) of lanes_passes_open.bend, on the way Lane.goes, for the first lane.
+TEXT    lanes_now.bend, type Far:      Far.on{again: Bool, n: Nat, last: Bool}        (was Far.on{n, last})
+        lanes_now.bend, Lane.goes.far: one more Ex(Bool, again => ..), Asked(i, l, Far.on{again, j, last}, ..), and beside Call.at the clause Roomed(again, g, c, s):
+
+          # again: a collection made room for the call c, and the call started again. So it does not ask for it a second time
+          def Roomed(+again: Bool, g: Prog, +c: Ss.Call, s: S.Space) -> Data:
+            match g s:
+              case Prog{+bs, _, _, _, _, _} S.Space{_, _, _, _, +r, _}:
+                Gc.Alt({again == False{} : Bool}, {Bh.Asks(Bh.Call.room(bs, c), r) == False{} : Bool})
+
+          Bh is ./seen_law/behind.bend, as in Roomy of lanes_kept_behind.bend. If that import makes a circle, Asks and Call.room have to move below lanes_now.
+
+        lanes_went.bend, Left and Top:
+          case N.Far.gathers{n, _}:         Nat.sub(most, n)
+          case N.Far.on{True{}, n, _}:      1n+Nat.add(most, Nat.sub(most, n))
+          case N.Far.on{False{}, n, _}:     2n+Nat.add(most, Nat.add(most, Nat.sub(most, n)))
+          case N.Far.to{n}:                 2n+Nat.add(most, Nat.add(most, Nat.add(most, n)))
+          Top(most) = 2n+Nat.add(most, Nat.add(most, Nat.add(most, most)))
+WHY     Since allows no turn that comes to a function of the program, so after the collection the walk is at 0 again. Left then goes UP, from 1 + most + (most - n) to
+        1 + 2 most. Counterexample: the first lane is in a call with n >= 1 turns behind it, the function asks for more than is left of the nursery, and the collection ends
+        with no new page and no change of the mode. Then Before, Place, Jobs, Hand and Passes are all as before, the program makes 0 steps, and r is larger. So
+        We.Went(True, ..) has no proof. The comment at the top of lanes_went.bend ("a collection that calls the same function again is a part of the call") is not so since Since stops there.
+TRUE    Each place that starts a call writes again = False (a jump to the next call, a boot, the way back). Only the jump of `collected` writes True, and Tu.Again says that the
+        collection made room, so the function does not ask again. The turns inside of a call keep again, c and s. A lane other than the first one takes False.
+        Shown by our solver: 1 + Left(on{True, 0}) <= Left(on{False, n}) for each n. The other falls are those of lanes_went.bend with the new numbers; not run.
+MAKERS  False: each law that builds Lane.goes at a new call (Front/Opened, boots, turns, comes, x2). Same: the laws of the turns inside. True: collected (mine).
+        48 files name Far.on today; most of them only carry it.
+
+GAP 2  what Late.var = 1 says
+-----------------------------
+LAW     Head.law(lates) and Last.law(lates) of lanes_gives_open.bend. It is also what Late.law of lanes_behind_late.bend (BEHIND) can use to name the entry.
+TEXT    lanes_lane.bend, Learns gets n, and its second case says more:
+
+          # an entry that this lane runs itself has its result
+          def Late.there(+n: U32, +x: Me.St) -> Data:
+            Hp.Ex(Nat, i => Gc.And(Gc.Le(1n+i, 8n), Gc.And({Is(Ma.Lt(G.K(U32.from_nat(i)), G.V(G.Fc())), n, x) == True{} : Bool},
+              Gc.And({Is(Ma.Eq(G.M(G.Entry(U32.from_nat(i), 1)), G.K(2)), n, x) == True{} : Bool}, {Is(G.Entry.done(G.K(U32.from_nat(i))), n, x) == True{} : Bool}))))
+
+          def Learns(+n: U32, +x: Me.St) -> Data:
+            Gc.Alt(Var(x, G.Late.var(), 0), Gc.Alt(Gc.And(Var(x, G.Late.var(), 1), Gc.Alt(Var(x, Ma.Run(), 0), Late.there(n, x))),
+              Gc.And(Gc.And(Var(x, G.Late.var(), 2), Var(x, G.Aged(), 0)), Gc.And(Var(x, G.Mode(), G.Mode.new()), Gc.And(Var(x, G.Ent(), 0), Var(x, G.Join(), 0))))))
+
+          Knows: Learns(Here.n(h), x).
+WHY     Learns allows Late.var = 1 with no entry at all. Then Late finds none, Taken stays 0 and the operation of the jump runs. The kind is still `lates` (Deed.after looks only at
+        Late.var before and behind), but nothing is delivered, so Head.law(lates) is false in that state.
+TRUE    Only Lates() writes 1, behind exactly this test, at the start of a dispatch. After that, in a turn with Run = 1:
+          Back       only a goto comes there, so Goes is 1. It pops (or sets Join), takes nothing, and Late runs in the same jump. Late.var is 0 behind it.
+          Beside     Join is 1, so the last entry has the phase 1. Deliver.last, Pop, and the phase 2 that it writes touch only that last entry. The late one is below it.
+          Note       adds an entry above. Halt and the way back do Forget.
+          Collected  reads back the count that Top wrote.
+          Adopt      it needs the last entry to be the own work (phase 3, entry 0, the only one). With a late entry there is one of phase 2, so it does not come here.
+          Park, Leave, Finish   the lane has no work behind them: Run is 0 when their passes end, until the next dispatch. Park can do this with Late.var = 1, hence the case Run = 0.
+                     In the passes of Park Run is still 1, with the stage 10: whoever asks for Knows there has to say the stage too.
+MAKERS  Each law that gives Knows: 29 files name Learns. Cases 0 and 2 do not change. Case 1 is new work for boots (Lates), calls, notes, joins, pops, skips, gets, beside, inner,
+        collected and the pass of parks.
+ELSE    Without this clause I have to prove lates a second time for "no late entry", as the kind that the jump would have been. That takes the whole laws of calls, notes, joins, pops and skips.
+
+NO GAP (looked at, by reading)
+------------------------------
+  the asker of a late, popped or adopted entry is gone           All.fine and All.once ask nothing of it
+  a record with the word 2 has its value                         Records.quiet covers the entries of running lanes; Ready.of gives bit => said
+  more than 4 frames above the entry (Below makes five steps)    not Came: then it is Pop, or GiveUp, which is the kind fails. gets has Taken = 1, so there it was found
+  learns on the way back (Lane.comes)                            the cap of 24 words excludes the mode new
+
+PREMISES
+--------
+OTHER  Late.law() of lanes_behind_late.bend: BEHIND left it open as a premise for the kind lates, so its proof is MINE. Ways.hops.law, for Wrote.law of lanes_below_wrote.bend. Ln.Halts.at, Ln.Wants.at, Ln.Shows.at.
+       Road.law / First.law: the walk so far reads none of the words of the list that learns changes (the count, the entries, the cap).
+MINE   Head, Last, Away of gets and lates; Head, Last, Away of beside; Walk, Last of collected, learns, adopts; Runs.law of lanes_behind_slot.bend; Wrote.law when Ways.hops.law holds.
+NOT TRIED YET with an extreme case, so a third gap can still come from here:
+       beside with the own work and an offer with no words; learns when forks were pushed since the call; collected when the collection kept fewer watched frames;
+       the place of 8 offers and 24 watched frames in gets.
+
+When OTHER and MINE hold and both clauses are in, all 6 laws of the package are closed. Today none of them is closed without premises.

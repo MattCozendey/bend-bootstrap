@@ -133,8 +133,8 @@ def ground(+l: Nat, +n: Lr.Nums, +top: Nat, +y: Mm.Buffers, c: Clear(y)) -> N.Gr
   (_, ((a, b), (((c2, _), (c4, _)), ((c6, _), (c8, _))))) = c
   ((is.of(y, 64, 0, {==}, a), is.of(y, 65, 0, {==}, b)), ((is.of(y, 32, 0, {==}, c2), is.of(y, 34, 0, {==}, c4)), (is.of(y, 36, 0, {==}, c6), is.of(y, 38, 0, {==}, c8))))
 
-def calm(+y: Mm.Buffers, +h1: Ho.Has(y, 1), +h5: Ho.Has(y, 5), h: S.Control.is(y, 0, 0)) -> N.Calm(Made(y)):
-  (is.of(y, 0, 0, {==}, h), (one(y, h1), five(y, h5)))
+def calm(+y: Mm.Buffers, +h5: Ho.Has(y, 5), h: S.Control.is(y, 0, 0)) -> N.Calm(Made(y)):
+  (is.of(y, 0, 0, {==}, h), five(y, h5))
 
 # the word j is none of the two
 def out.of(+j: Nat, +f: Ec1.Fits(j), +h: Gc.Le(6n, j)) -> Pt.Yes(Pt.Out(Two(), Gr.U(j))):

@@ -55,10 +55,10 @@ def says(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +i: Nat, +u: Mm.Bu
     case Inr{Tuple{a, Tuple{b, Tuple{c, Tuple{d, p}}}}}:
       Inr{(Ih.link(v, x, N.Prog.two(g), G.At.epoch(), ep, e, a), (Ot.full(v, x, e, N.Prog.two(g), b), (echo(t, o, o2, N.Prog.two(g), v, x, u, w, e, c), (Ih.free(N.Prog.two(g), v, x, u, w, e, d), Ih.piece(g, ep, i, v, x, u, w, e, p)))))}
 
-def lane.of(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +i: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, st: Gc.And(N.Status.right(v), Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}})), h: Ih.Says(t, g, ep, o, i, u, v), y: Hp.Ex(Mm.Buffers, x => Gc.And(V.New(v, w, x), S.View.of(w, 1n+i, N.Prog.two(g), x)))) -> Re.Own.lane(t, g, ep, o2, Nil{}, Nil{}, None.cells(), w, 0, 0, 0, i):
+def lane.of(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +i: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, st: Gc.And(N.Status.right(v), Fc.Helper(N.Prog.nums(g), v)), h: Ih.Says(t, g, ep, o, i, u, v), y: Hp.Ex(Mm.Buffers, x => Gc.And(V.New(v, w, x), S.View.of(w, 1n+i, N.Prog.two(g), x)))) -> Re.Own.lane(t, g, ep, o2, Nil{}, Nil{}, None.cells(), w, 0, 0, 0, i):
   match st y:
     case Tuple{a, b} Tuple{+x, Tuple{Tuple{+e, _}, z}}:
-      (x, ((z, (Ot.status(v, x, e, a), Ot.blank(v, x, e, N.Prog.nums(g), Nt.Wd.raw{Nil{}}, b))), says(t, g, ep, o, o2, i, u, w, v, x, e, h)))
+      (x, ((z, (Ot.status(v, x, e, a), Ot.helper(v, x, e, N.Prog.nums(g), b))), says(t, g, ep, o, o2, i, u, w, v, x, e, h)))
 
 # the lane itself, when only the count of the lanes that are done is another one
 def same.of(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +i: Nat, +u: Mm.Buffers, h: Re.Own.lane(t, g, ep, o, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, i)) -> Re.Own.lane(t, g, ep, o2, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, i):

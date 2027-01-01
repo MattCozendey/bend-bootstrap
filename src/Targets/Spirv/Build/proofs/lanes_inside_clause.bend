@@ -47,16 +47,12 @@ def Es() -> Data:
 # What the save leaves
 # --------------------
 
-def far(+two: Nat, k: Rl.Links(So.Lk(two))) -> Gc.Le(64n, So.Lk(two)):
-  (_, a) = k
-  a
-
 # a word below the registers that the save does not write
-def low(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +i: Nat, +sz: So.Sized(two, v), +h: Gc.Le(1n+i, 64n), b: {St.Not(Sp.Low(T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc())), 0, Gr.U(i)) == True{} : Bool}) -> {Me.Read(So.Out(two, vs, v), 0, Gr.U(i)) == Me.Read(v, 0, Gr.U(i)) : Mu()}:
+def low(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +i: Nat, +sz: So.Sized(two, v), +h: Gc.Le(1n+i, 66n), b: {St.Not(Sp.Low(T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc())), 0, Gr.U(i)) == True{} : Bool}) -> {Me.Read(So.Out(two, vs, v), 0, Gr.U(i)) == Me.Read(v, 0, Gr.U(i)) : Mu()}:
   +k = So.links.of(two, v, sz)
-  +lo = far(two, k)
+  +lo = {K.le.trans(66n, 128n, So.Lk(two), {==}, K.le.add(128n, Nat.mul(32n, two))) : Gc.Le(66n, So.Lk(two))}
   Equal.trans(Mu(), Me.Read(So.Out(two, vs, v), 0, Gr.U(i)), St.Get(So.Puts(two, vs, v), v, 0, Gr.U(i)), Me.Read(v, 0, Gr.U(i)), St.get(So.Puts(two, vs, v), v, 0, Gr.U(i), So.there(two, vs, v, sz)),
-    Sv.stays(So.Lk(two), T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc()), T.D(vs, G.Ripe()), T.D(vs, G.Ent()), T.D(vs, G.Join()), T.D(vs, G.Spec()), So.Fc.on(two, vs, v), T.D(vs, G.Ready()), Nil{}, v, Gr.U(i), Sv.six.low(So.Lk(two), i, k, K.le.trans(1n+i, 64n, So.Lk(two), h, lo)), b))
+    Sv.stays(So.Lk(two), T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc()), T.D(vs, G.Ripe()), T.D(vs, G.Ent()), T.D(vs, G.Join()), T.D(vs, G.Spec()), So.Fc.on(two, vs, v), T.D(vs, G.Ready()), Nil{}, v, Gr.U(i), Sv.six.low(So.Lk(two), i, k, K.le.trans(1n+i, 66n, So.Lk(two), h, lo)), b))
 
 def six(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +sz: So.Sized(two, v)) -> S.Words.both(6n, v, 0, 0n, So.Out(two, vs, v), 0, 0n):
   (Equal.sym(Mu(), Me.Read(So.Out(two, vs, v), 0, 5), Me.Read(v, 0, 5), low(two, vs, v, 5n, sz, {==}, {==})),
