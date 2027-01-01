@@ -75,7 +75,7 @@ def Answers(host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Granted(most, v, w)), Gc.And(Gc.Alt(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 2)), Gc.And(Size.same(v, w, 2), Word.same(v, w, 38))),
         Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, 1, p), Pages(w, 1, q)), Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(Word.same(v, w, 34), S.Control.is(w, 34, q))), Gc.And(Gc.Alt(S.Control.is(w, 34, q), Gc.And(Wants(v), Word.same(v, w, 34))), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(most)) == True{} : Bool}))))))))
     case False{}:
-      Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.same(v, w, 34), Word.same(v, w, 38)))
+      Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.same(v, w, 34), Gc.And(Word.same(v, w, 38), Size.same(v, w, 2))))
 
 # The same, and what Stands of ../../Link/proofs/lane_start.bend asks behind it: no host writes the word 1, and the word 5 is 0
 def Puts(+host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:

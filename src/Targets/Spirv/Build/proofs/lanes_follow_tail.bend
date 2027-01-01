@@ -141,8 +141,8 @@ def host.of(+most: U32, +h: Bool, +two: Nat, +n: Nat, +d: S.Cpu, +v: Mm.Buffers,
   match h hh gv an nu:
     case False{} +hh +gv Tuple{Inl{z}, _} _:
       Lr.not.four(Fk.Ask.by(Some{0n}, two, most, n, d, v, w), v, z, v0)
-    case False{} +hh +gv Tuple{Inr{Tuple{w4, w5}}, t} _:
-      Fk.ask.none(two, most, n, d, v, w, Some{0n}, gv, hh, v0, bp, w4, w5, t)
+    case False{} +hh +gv Tuple{Inr{Tuple{w4, w5}}, Tuple{t, Tuple{x, _}}} _:
+      Fk.ask.none(two, most, n, d, v, w, Some{0n}, gv, hh, v0, bp, w4, w5, (t, x))
     case True{} +hh +gv _ Inl{e}:
       K.ft(Fk.Ask.by(Some{0n}, two, most, n, d, v, w), Equal.trans(Bool, True{}, Md.Has.host(most), False{}, Equal.sym(Bool, Md.Has.host(most), True{}, hh), e))
     case True{} +hh +gv Tuple{_, t} Inr{Tuple{+b, Tuple{+y, Tuple{+r, Tuple{+k, Tuple{Tuple{f, Tuple{v3, v4}}, Tuple{Tuple{pv, pw}, Tuple{Tuple{w4, w5}, Tuple{gg, _}}}}}}}}}:
