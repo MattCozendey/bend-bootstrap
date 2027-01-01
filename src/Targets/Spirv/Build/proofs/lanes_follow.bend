@@ -77,6 +77,14 @@ def Answers(host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
     case False{}:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.same(v, w, 34), Word.same(v, w, 38)))
 
+# The same, and what Stands of ../../Link/proofs/lane_start.bend asks behind it: no host writes the word 1, and the word 5 is 0
+def Puts(+host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(Answers(host, most, v, w), N.Served.low(v, w))
+
+def puts.of(+host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers, h: Puts(host, most, v, w)) -> Answers(host, most, v, w):
+  (a, _) = h
+  a
+
 # The host of the lane l: only the first lane has one
 def Host.of(l: Nat) -> U32:
   match l:
@@ -101,7 +109,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm
     case Nil{}:
       Unit
     case Con{Tr.Act.host{+w}, rest}:
-      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Answers(Md.Has.host(most), most, v, w)), Hosted(rest, b, most, two, d, w)))
+      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Puts(Md.Has.host(most), most, v, w)), Hosted(rest, b, most, two, d, w)))
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, most, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:

@@ -1208,6 +1208,12 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     new  Deed.ran: plain when the fetch does not run, else Deed.op of the lane behind the fetch, as before
     Why  A lane could have the kind of a jump with no instruction there. Then each owner of a kind had to show that the fetch runs. Now only the owner of plain shows it, and for each other kind it is known. Read from the texts; it is no closed counterexample.
 
+ V4 F.Hosted of src/Targets/Spirv/Build/proofs/lanes_follow.bend, so Follow.law and Follow.cut.law in both places: in the premise and, behind the way, in Goes.on (proofs only; the program and the frozen laws did not change). Both laws hold again (4641 found, 0 refused).
+    old  the host puts N.Break.next and Answers
+    new  and N.Served.low (Puts): no host writes the word 1, and the word 5 is 0 behind it
+    Why  Goes.on says what the model ADDS behind the way of the lane, and nothing said that its answers leave the word 1. Begins at the next function asks it (Stands of Link/proofs/lane_start.bend), so Ways.hops.law could not follow.
+    The premise costs nothing: Sy.Hosted of lanes_says.bend has N.Served.low already.
+
  J52 Leads.law(q) and Free.law of src/Targets/Spirv/Build/proofs/lanes_behind_goes.bend (inner, open laws; proofs only): LEADS IS SPLIT, FREE SAYS MORE.
     old  Leads.law: the lane is not at the enter of its own offer, and the head of its turn runs on its view and says a jump that is sure. Free.law had that head as a premise
     new  Leads.law: not at the enter, and the word at pc is a jump (Sprung). Heads.law: when the head runs, the jump is sure. Free.law has Sprung as its premise
