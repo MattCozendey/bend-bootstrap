@@ -15,6 +15,7 @@ import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Code/impl.bend as Cd
@@ -106,6 +107,38 @@ def owner(+b: Bool, +q: Bool, +g: Bool, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buff
       (((%Equal.sym(U32, U32.from_nat(p), Gr.U(p), Nu.u32.from(p)) : S.Control.is(u, 32, _); r32), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 33), Me.Read(v, 0, 33), Some{0}, e33, h33)),
         ((%Equal.sym(U32, U32.from_nat(pa), Gr.U(pa), Nu.u32.from(pa)) : S.Control.is(u, 34, _); Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 34), Me.Read(v, 0, 34), Some{Gr.U(pa)}, e34, h34)), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 35), Me.Read(v, 0, 35), Some{0}, e35, h35))))))))))
 
+def told(+i: U32, +u: Mm.Buffers, +v: Mm.Buffers, +x: U32, e: Sw.Same(u, v, i), h: S.Control.is(v, i, x)) -> S.Control.is(u, i, x):
+  Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, i), Me.Read(v, 0, i), Some{x}, e, h)
+
+# the pages of the memory, which a helper counts as none
+def none.pages(+u: Mm.Buffers, +v: Mm.Buffers, e1: K.P2(Sw.Same(u, v, 32), Sw.Same(u, v, 33)), e2: K.P2(Sw.Same(u, v, 34), Sw.Same(u, v, 35)), z: Hp.Ex(Nat, q => Gc.And({Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, Size(u, q))), h: Ls.Counts(False{}, v, 1, 16n, 0n)) -> Ls.Counts(False{}, u, 1, 16n, 0n):
+  (a32, a33) = e1
+  (a34, a35) = e2
+  (+q, (lt, sz)) = z
+  (_, (_, (_, (_, ((c1, c2), (c3, c4)))))) = h
+  (q, (K.le.add(0n, q), (lt, (sz, ((told(32, u, v, 0, a32, c1), told(33, u, v, 0, a33, c2)), (told(34, u, v, 0, a34, c3), told(35, u, v, 0, a35, c4)))))))
+
+# what the machine of a helper has (S.Arrays.bare), on other buffers
+def bare(+w: Nt.Wd, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +e: Sa.Same2(v, u), e1: K.P2(Sw.Same(u, v, 32), Sw.Same(u, v, 33)), e2: K.P2(Sw.Same(u, v, 34), Sw.Same(u, v, 35)), e3: K.P2(Sw.Same(u, v, 36), Sw.Same(u, v, 37)), e4: K.P2(Sw.Same(u, v, 38), Sw.Same(u, v, 39)),
+  z: Hp.Ex(Nat, q => Gc.And({Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, Size(u, q))), h: S.Arrays.bare(n, v, w)) -> S.Arrays.bare(n, u, w):
+  (a36, a37) = e3
+  (a38, a39) = e4
+  (((ws, (+q, (a, (b, (s, ((c1, c2), (c3, c4))))))), (az, a0)), c) = h
+  (((Tu.words.same.buf(Nt.Flat.ws(w), n, v, u, 2, 0n, e, ws), (q, (a, (b, (Equal.trans(Maybe<&2, U32>, W.Size(u, 2), W.Size(v, 2), Some{U32.mul(U32.from_nat(q), 16384)}, size.same(u, v, 2, e), s),
+    ((told(36, u, v, 0, a36, c1), told(37, u, v, 0, a37, c2)), (told(38, u, v, 0, a38, c3), told(39, u, v, 0, a39, c4)))))))), (Ce.flat.zero.move(v, u, Vi.Wds.length(Nt.Flat.ws(w)), e, az), Ce.flat.zero.move(v, u, 0n, e, a0))), none.pages(u, v, e1, e2, z, c))
+
+# the size that the memory has is one of whole pages
+def pages.of(+u: Mm.Buffers, +v: Mm.Buffers, z: {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}, h: Ls.Counts(False{}, v, 1, 16n, 0n)) -> Hp.Ex(Nat, q => Gc.And({Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, Size(u, q))):
+  (+q, (_, (b, (s, _)))) = h
+  (q, (b, Equal.trans(Maybe<&2, U32>, W.Size(u, 1), W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, z, s)))
+
+def bare.pages(+n: Lr.Nums, +v: Mm.Buffers, +w: Nt.Wd, h: S.Arrays.bare(n, v, w)) -> Ls.Counts(False{}, v, 1, 16n, 0n):
+  (_, c) = h
+  c
+
 # LAW: and for a helper
-def helper(+l: Nat, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +s: S.Space, +s2: S.Space, +e: Sa.Same2(v, u), h: S.Arrays.at(1n+l, n, v, m, s)) -> S.Arrays.at(1n+l, n, u, k, s2):
-  zeros(17n, u, v, e, h)
+def helper(+l: Nat, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +s: S.Space, +s2: S.Space, +ef: {Nt.Mem.get(k, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +e: Sa.Same2(v, u), e1: K.P2(Sw.Same(u, v, 32), Sw.Same(u, v, 33)), e2: K.P2(Sw.Same(u, v, 34), Sw.Same(u, v, 35)),
+  e3: K.P2(Sw.Same(u, v, 36), Sw.Same(u, v, 37)), e4: K.P2(Sw.Same(u, v, 38), Sw.Same(u, v, 39)), +z: {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}, h: S.Arrays.at(1n+l, n, v, m, s)) -> S.Arrays.at(1n+l, n, u, k, s2):
+  (a, +b) = h
+  (zeros(17n, u, v, e, a), (%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), ef) : S.Arrays.bare(n, u, _);
+    bare(Nt.Mem.get(m, Nt.Flat.at()), n, u, v, e, e1, e2, e3, e4, pages.of(u, v, z, bare.pages(n, v, Nt.Mem.get(m, Nt.Flat.at()), b)), b)))

@@ -216,7 +216,11 @@ def args() -> Fe.At(Bs(), 3, 5, 1):
   reads(3, 5, 1, {==})
 
 def keep() -> Lo.Keep(Ro.Nums(), Ro.Marks(), Mem(), Space(), 4n, U32.to_nat(263169), 5, 1920, 1, Bs()):
+<<<<<<< HEAD
+  (room(), ((reads(0, 0, 0, {==}), (reads(0, 1, 0, {==}), reads(0, 5, 0, {==}))), (reads(0, 144, 2105352, {==}), ((reads(0, 146, 5, {==}), reads(0, 147, 1920, {==})), (reads(3, 5, 1, {==}), (word.call(), (regs(), ((reads(0, 57, 0, {==}), adr(28n, 263168, {==}, {==}, (({==}, Unit{}), ({==}, {==})))), ((305, (False{}, ({==}, (reads(0, 64, 338, {==}), reads(0, 65, 64, {==}))))), (arrays(), memory()))))))))))
+=======
   (room(), (calm(), (reads(0, 144, 2105352, {==}), ((reads(0, 146, 5, {==}), reads(0, 147, 1920, {==})), (args(), (word.call(), (regs(), ((high(), old()), (frame(), (arrays(), memory()))))))))))
+>>>>>>> claude/lucid-cori-bykx9j
 
 # the code of the compiler for one word is there
 def code() -> Bl.Block(Lo.Code(0n, 0n, 1), Ro.Nums(), Bs(), Pc(), Pc()):
