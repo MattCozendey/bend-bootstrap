@@ -26,7 +26,8 @@
 //   start, as it is by tools/selfhost.ts: the interpreter ran for an older book, and each binary since then comes from
 //   the one before it.
 // - The folder, and bin/. A hash finds a file that changed, but who can write there can write a false record with
-//   right hashes. So CI judges with the bin/ of the base, and makes that of the commit again.
+//   right hashes. So CI judges with a folder that a push to main kept, or else with the bin/ of the base, and makes the bin/ of
+//   the commit again.
 // - The engines. Each compile runs in two, bun's and node's, which must write the same bytes, as in tools/selfhost.ts.
 // - That each session of a solver before it was sent the whole book: only a run with FRESH=1 lets a book join, since
 //   no theorem speaks of a session that goes on from a snapshot.

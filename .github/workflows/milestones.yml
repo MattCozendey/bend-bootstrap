@@ -1,5 +1,5 @@
-# The checks of tools/milestones.ts, the type check, and the promised statements
-# (frozen/statements.txt), on each pull request, with the tools that the repo pins: Lean by
+# The checks of tools/milestones.ts, the type check, the promised statements
+# (frozen/statements.txt), and the promised laws (frozen/laws.txt, by tools/laws.ts), on each pull request, with the tools that the repo pins: Lean by
 # lean-toolchain, bun by package.json, and OCaml, dune and menhir by src/Wasm/tests/spec.ts.
 # A pull request reads only its own caches and main's, so a merge also starts a run: what it keeps
 # (the Lean build, and WORK/kept of tools/milestones.ts) is where the first run of
@@ -66,27 +66,35 @@ jobs:
       - name: Type check
         run: bun install --frozen-lockfile && bun run typecheck
 
-      # each line of the base's frozen/statements.txt and frozen/laws.txt must stay as it is: a statement may be
-      # added, not changed or deleted. The step Milestones checks the fingerprints of frozen/laws.txt
+      # each line of the base's frozen/statements.txt must stay as it is: a statement may be added, not changed or deleted
       - name: Statements
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           lake lean src/Joining/scripts/Statements.lean
-          for file in frozen/statements.txt frozen/laws.txt; do
-            # a base from before the move has it in src/
-            old=$file
-            git cat-file -e "$BASE:$old" 2>/dev/null || old="src/${file#frozen/}"
-            git cat-file -e "$BASE:$old"
-            git show "$BASE:$old" | grep -vxFf "$file" > "$RUNNER_TEMP/gone" || true
-            if [ -s "$RUNNER_TEMP/gone" ]; then
-              echo "changed or deleted in $file since $BASE:"
-              cat "$RUNNER_TEMP/gone"
-              exit 1
-            fi
-          done
+          git show "$BASE:frozen/statements.txt" > "$RUNNER_TEMP/base"
+          grep -vxFf frozen/statements.txt "$RUNNER_TEMP/base" > "$RUNNER_TEMP/gone" || true
+          if [ -s "$RUNNER_TEMP/gone" ]; then
+            echo "changed or deleted in frozen/statements.txt since $BASE:"
+            cat "$RUNNER_TEMP/gone"
+            exit 1
+          fi
 
-      # also when the step Statements failed: a changed statement asks for the owner's look, and
+      # a law of the base's frozen/laws.txt may change when our solver proves that the new one gives the old one. The step
+      # Milestones finds each law of today's frozen/laws.txt in the book. The script is the base's too, so a pull request that edits
+      # it is not judged by its edit; a base from before the script has none, and there the script of today judges
+      - name: Laws
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
+          git -C bend archive "$(git rev-parse "$BASE:bend")" | tar -x -C "$RUNNER_TEMP/base/bend"
+          judge="$RUNNER_TEMP/base"
+          [ -f "$judge/tools/laws.ts" ] || judge=$PWD
+          TODAY=$PWD bun "$judge/tools/laws.ts" "$BASE" "$RUNNER_TEMP/laws"
+
+      # also when the step Statements or Laws failed: a changed statement asks for the owner's look, and
       # the milestones still show their own result
       - name: Milestones
         if: ${{ !cancelled() }}
@@ -109,8 +117,9 @@ jobs:
           path: .lake
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
 
-  # the verdict on main.bend's book, with no cache of it; and the binaries, which must be the committed ones. The solver of the base
-  # judges, so no pull request brings its own judge; the kernel does when that one can not, or does not find a def.
+  # the verdict on main.bend's book, with no cache of it; and the binaries, which must be the committed ones. The solver of the last
+  # book that a push to main accepted judges, or that of the base, so no pull request brings its own judge; the kernel does when that
+  # one can not, or does not find a def, and it stops at the first failure.
   # bin/seed.wasm is made from the base's, not from the new one: a binary that only writes itself again says nothing of
   # where it comes from. bin/front.wasm is made twice: from its own book, and from `bend -o`'s, so that its old bytes have no part
   verdict:
@@ -144,6 +153,15 @@ jobs:
           key: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ hashFiles('lean-toolchain', 'lakefile.lean', 'lake-manifest.json') }}-
 
+      # bin/ has no text of its book, so its solver can not judge when a Lean file changed. An accepted book with its text can, after
+      # a test of it against the Lean files of today (getJudge of src/Solver/scripts/accepted.ts)
+      - name: Restore the accepted books of main
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/verdict/accepted
+          key: accepted-${{ github.event.pull_request.base.sha || github.event.before }}
+          restore-keys: accepted-
+
       - name: The verdict, bin/seed.wasm and bin/solver.wasm
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -155,10 +173,18 @@ jobs:
           { git show "$BASE:bin/seed.wasm" 2>/dev/null || git show "$BASE:src/seed.wasm"; } > bin/seed.wasm
           for file in bin/solver.wasm bin/solver.json; do git show "$BASE:$file" > "$file" || rm "$file"; done
           # the memory here has room for two sessions of the solver
-          THREADS=2 bun tools/selfhost.ts "$RUNNER_TEMP/verdict" || KERNEL=1 bun tools/selfhost.ts "$RUNNER_TEMP/verdict"
+          THREADS=2 bun tools/selfhost.ts "$RUNNER_TEMP/verdict" || KERNEL=1 FIRST=1 bun tools/selfhost.ts "$RUNNER_TEMP/verdict"
           cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
           cmp bin/solver.wasm "$RUNNER_TEMP/solver.wasm"
           diff <(grep '"library"' bin/solver.json) <(grep '"library"' "$RUNNER_TEMP/solver.json")
+
+      # only a push to main saves them, so a pull request can not give a judge to a later run
+      - name: Save the accepted books of main
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/verdict/accepted
+          key: accepted-${{ github.sha }}
 
       # no def of src/main.bend's book has a match deeper than Succ.deep, where our parser has no oracle in bend -o
       - name: No deep match
@@ -185,7 +211,7 @@ jobs:
           FRESH: "1"
         run: |
           git show "$BASE:bin/seed.wasm" > bin/seed.wasm
-          THREADS=2 bun tools/selfhost.ts "$RUNNER_TEMP/bend" || KERNEL=1 bun tools/selfhost.ts "$RUNNER_TEMP/bend"
+          THREADS=2 bun tools/selfhost.ts "$RUNNER_TEMP/bend" || KERNEL=1 FIRST=1 bun tools/selfhost.ts "$RUNNER_TEMP/bend"
           cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
 
   # what a user does: tools/compile.ts makes a module, and tools/run.ts runs it (src/Front/tests/io.ts); and what the modules cost,
