@@ -27,12 +27,12 @@ import ./lane/sim_round.bend as Rd9Q
 # ------------------------------------
 
 def last.fn(+o: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o, o2), +p: Nat, +f: Nt.Fn, +us: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Cm.Sub(Pc.Fn.run(o, p, f, us, s, fs), Pc.Fn.run(o2, p, f, us, s, fs)):
-  Cm.r.code.same(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, us)), c => Ck.Ins.run(o, p, c, us, s, fs), c => Ck.Ins.run(o2, p, c, us, s, fs), +c => Cm.ins(o, o2, mo, p, c, us, s, fs))
+  Cm.r.code(Nt.Fun.code(Ck.Plain.find(o, fs, f), List.length(&2, Nt.Wd, us)), Nt.Fun.code(Ck.Plain.find(o2, fs, f), List.length(&2, Nt.Wd, us)), Cm.s.code(o, o2, mo, fs, f, List.length(&2, Nt.Wd, us)), c => Ck.Ins.run(o, p, c, us, s, fs), c => Ck.Ins.run(o2, p, c, us, s, fs), +c => Cm.ins(o, o2, mo, p, c, us, s, fs))
 
 def last.goto(+o: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o, o2), +p: Nat, us: P.Wds(), +s: Nt.State, +fs: P.Fs()) -> Cm.Sub(Clg.Last.goto(o, p, us, s, fs), Clg.Last.goto(o2, p, us, s, fs)):
   match us:
     case Con{+x, +ws}:
-      Cm.r.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs), b => Ck.Ins.run(o2, p, b, ws, s, fs), +b => Cm.ins(o, o2, mo, p, b, ws, s, fs))
+      Cm.r.goto.at(Ck.Plain.named(o, fs, Nt.Wd.fn(x)), Ck.Plain.named(o2, fs, Nt.Wd.fn(x)), Cm.s.named(o, o2, mo, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs), b => Ck.Ins.run(o2, p, b, ws, s, fs), +b => Cm.ins(o, o2, mo, p, b, ws, s, fs))
     case Nil{}:
       Inl{{==}}
 
@@ -163,7 +163,7 @@ def no(-G: Data, +r: Nt.Res, +f: {is_wrong(r) == False{} : Bool}, e: {Nt.Res.wro
 def ret.sub(+a: Nt.Res, +b: Nt.Res, +w: Nt.Wd, +t: Nt.State, +e: {a == Nt.Res.ret{w, t} : Nt.Res}, h: Cm.Sub(a, b)) -> {b == Nt.Res.ret{w, t} : Nt.Res}:
   match h:
     case Inl{+z}:
-      no({b == Nt.Res.ret{w, t} : Nt.Res}, Nt.Res.ret{w, t}, {==}, Equal.trans(Nt.Res, Nt.Res.wrong{}, a, Nt.Res.ret{w, t}, Equal.sym(Nt.Res, a, Nt.Res.wrong{}, z), e))
+      no({b == Nt.Res.ret{w, t} : Nt.Res}, Nt.Res.ret{w, t}, {==}, Equal.trans(Nt.Res, Nt.Res.wrong{}, a, Nt.Res.ret{w, t}, Cm.bad.wrong(a, z), e))
     case Inr{+z}:
       Equal.trans(Nt.Res, b, a, Nt.Res.ret{w, t}, Equal.sym(Nt.Res, a, b, z), e)
 
@@ -228,7 +228,7 @@ def ends.wrong(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fi
 def ends.up(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r1: Nt.Res, +r2: Nt.Res, s: Cm.Sub(r1, r2), +h: Ends(o1, o, gs, h0, x, b, k, n, t, r1)) -> Ends(o2, o, gs, h0, x, b, k, n, t, r2):
   match s:
     case Inl{+e}:
-      Inl{ends.wrong(o1, o, gs, h0, x, b, k, n, t, (%e : Ends(o1, o, gs, h0, x, b, k, n, t, _); h))}
+      Inl{ends.wrong(o1, o, gs, h0, x, b, k, n, t, (%Equal.sym(Nt.Res, Nt.Res.wrong{}, r1, Cm.bad.wrong(r1, e)) : Ends(o1, o, gs, h0, x, b, k, n, t, _); h))}
     case Inr{+e}:
       %e : Ends(o2, o, gs, h0, x, b, k, n, t, _)
       ends.more(o1, o2, mo, o, gs, h0, x, b, k, n, t, r1, h)
@@ -273,7 +273,7 @@ def round.wrong(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.F
 def round.up(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, +r1: Nt.Res, +r2: Nt.Res, s: Cm.Sub(r1, r2), +h: Round(o1, o, gs, h0, x, b, k, n, c, r1)) -> Round(o2, o, gs, h0, x, b, k, n, c, r2):
   match s:
     case Inl{+e}:
-      Inl{round.wrong(o1, o, gs, h0, x, b, k, n, c, (%e : Round(o1, o, gs, h0, x, b, k, n, c, _); h))}
+      Inl{round.wrong(o1, o, gs, h0, x, b, k, n, c, (%Equal.sym(Nt.Res, Nt.Res.wrong{}, r1, Cm.bad.wrong(r1, e)) : Round(o1, o, gs, h0, x, b, k, n, c, _); h))}
     case Inr{+e}:
       %e : Round(o2, o, gs, h0, x, b, k, n, c, _)
       round.more(o1, o2, mo, o, gs, h0, x, b, k, n, c, r1, h)
