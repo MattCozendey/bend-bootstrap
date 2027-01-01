@@ -217,14 +217,18 @@ def close(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd:
       (G.Mode.many(), (p, (k, (c, (((c1, (ta, (sa, ((r1, r2), (ec, ls))))), (bo, ((Inl{{==}}, (dm, (Inl{{==}}, Inl{{==}}))), (mm, ((ep, (id, ef)), (md, (pi, le))))))), ((x1, (x2, x3)), la))))))
 
 # LEMMA
-def fewer(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +ts: Re.Tasks(), +us: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, le: Less(ts, us, ss, ck, l, G.Mode.many()), ow: Tasks.own(us, i, l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs),
-  so: Slot.own(l, N.Turn{g, q, s, r, e, wd}, S.All{us, ss, ck}, cs, bs, p, k, c), h: But(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, ss, ck}, cs, bs, G.Mode.many(), p, k, c)) -> L.Open.on.far(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{us, ss, ck}, bs):
+def fewer.with(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +ts: Re.Tasks(), +us: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, le: Less(ts, us, ss, ck, l, G.Mode.many()), ow: Tasks.own(us, i, l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs),
+  so: Slot.own(l, N.Turn{g, q, s, r, e, wd}, S.All{us, ss, ck}, cs, bs, p, k, c), h: But(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, ss, ck}, cs, bs, G.Mode.many(), p, k, c)) -> Lc.On.with(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{us, ss, ck}, bs, cs):
   match le h:
     case Tuple{Tuple{+y, +f}, Tuple{n, Tuple{+lf, Tuple{dm, on}}}} Tuple{Tuple{c1, c2}, Tuple{ta, Tuple{Tuple{sa, re}, Tuple{Tuple{ec, la}, Tuple{Tuple{Tuple{b1, b2}, b3}, Tuple{Tuple{Tuple{_, me}, Tuple{Tuple{r1, Tuple{r2, r3}}, r4}}, Tuple{Tuple{x1, Tuple{x2, x3}}, x4}}}}}}}:
       +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
-      (cs, close(i, g, q, s, r, e, wd, l, w0, us, ss, ck, cs, bs, p, k, c, ((c1, (c2, on)), tasks(us, i, l, t, S.Said.ids(ss), cs, bs, ow, (%y : N.Tasks.now.far(i, _, t, 1n+l, S.Said.ids(ss), cs, bs); ta))), sa, records(g, q, s, r, e, wd, l, ts, us, ss, ck, cs, bs, f, n, lf, re),
+      close(i, g, q, s, r, e, wd, l, w0, us, ss, ck, cs, bs, p, k, c, ((c1, (c2, on)), tasks(us, i, l, t, S.Said.ids(ss), cs, bs, ow, (%y : N.Tasks.now.far(i, _, t, 1n+l, S.Said.ids(ss), cs, bs); ta))), sa, records(g, q, s, r, e, wd, l, ts, us, ss, ck, cs, bs, f, n, lf, re),
         heads(l, Nat.sub(N.Lanes.most(), 1n), g, q, s, r, e, wd, us, ss, ck, cs, bs, p, k, c, lanes(Nat.sub(N.Lanes.most(), 1n), ts, us, l, y, f, t, g, e, 1n+l, S.Said.ids(ss), cs, bs, p, k, c, la), echo.old(l, ts, us, f, t, N.Prog.two(g), bs, N.Cells.notes(cs), S.Said.ids(ss), ec), idle.old(ts, us, l, g, cs, bs, y, r2), r3, so),
-        ((Wh.boards(l, ts, us, l, K.le.refl(l), y, bs, N.Prog.two(g), r, e, b1), b2), b3), (dm, me), (r1, r4), (read(g, q, s, r, e, wd, l, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, l, w0, ts, us, cs, bs, y, x2), x3)), x4))
+        ((Wh.boards(l, ts, us, l, K.le.refl(l), y, bs, N.Prog.two(g), r, e, b1), b2), b3), (dm, me), (r1, r4), (read(g, q, s, r, e, wd, l, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, l, w0, ts, us, cs, bs, y, x2), x3)), x4)
+
+def fewer(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +ts: Re.Tasks(), +us: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, le: Less(ts, us, ss, ck, l, G.Mode.many()), ow: Tasks.own(us, i, l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs),
+  so: Slot.own(l, N.Turn{g, q, s, r, e, wd}, S.All{us, ss, ck}, cs, bs, p, k, c), h: But(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, ss, ck}, cs, bs, G.Mode.many(), p, k, c)) -> L.Open.on.far(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{us, ss, ck}, bs):
+  (cs, fewer.with(i, g, q, s, r, e, wd, l, w0, ts, us, ss, ck, cs, bs, p, k, c, le, ow, so, h))
 
 # When the first lane has begun an epoch
 # --------------------------------------
@@ -259,14 +263,19 @@ def program(+i: Far(), +g: N.Prog, +q: Ss.Fix, +r: U32, +e: U32, +t: S.Task, +xs
       (b, (ap, Inr{x}))
 
 # LEMMA: for another lane than the first one
-def fewer.off(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +t0: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
+def fewer.off.with(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +t0: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
   le: Less(Con{t0, xs}, Con{t0, ys}, ss, ck, 1n+j, G.Mode.none()), +y1: Wh.Buts(xs, ys, 1n+j), ow: Tasks.own(ys, None{}, 1n+j, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs), so: Slot.own(1n+j, N.Turn{g, q, s, r, e, wd}, S.All{Con{t0, ys}, ss, ck}, cs, bs, p, k, c),
-  h: But.off(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, xs}, ss, ck}, cs, bs, p, k, c)) -> L.Open.off.far(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, ys}, ss, ck}, bs):
+  h: But.off(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, xs}, ss, ck}, cs, bs, p, k, c)) -> Lc.Off.with(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, ys}, ss, ck}, bs, cs):
   match le h:
     case Tuple{Tuple{+y, +f}, Tuple{n, Tuple{+lf, Tuple{_, on}}}} Tuple{Tuple{c1, Tuple{c2, c3}}, Tuple{ta, Tuple{Tuple{sa, re}, Tuple{Tuple{ec, la}, Tuple{Tuple{Tuple{x1, Tuple{x2, x3}}, Tuple{z1, z2}}, pr}}}}}:
       +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
       +ts = {Con{t0, xs} : Re.Tasks()}
       +us = {Con{t0, ys} : Re.Tasks()}
-      (cs, (p, (k, (c, (((c1, ((c2, c3), on)), (tasks(ys, None{}, 1n+j, t, S.Said.ids(ss), cs, bs, ow, (%y1 : N.Tasks.now.far(None{}, _, t, 2n+j, S.Said.ids(ss), cs, bs); ta)), (sa, (records(g, q, s, r, e, wd, 1n+j, ts, us, ss, ck, cs, bs, f, n, lf, re), (echo.old(1n+j, ts, us, f, t, N.Prog.two(g), bs, N.Cells.notes(cs), S.Said.ids(ss), ec),
+      (p, (k, (c, (((c1, ((c2, c3), on)), (tasks(ys, None{}, 1n+j, t, S.Said.ids(ss), cs, bs, ow, (%y1 : N.Tasks.now.far(None{}, _, t, 2n+j, S.Said.ids(ss), cs, bs); ta)), (sa, (records(g, q, s, r, e, wd, 1n+j, ts, us, ss, ck, cs, bs, f, n, lf, re), (echo.old(1n+j, ts, us, f, t, N.Prog.two(g), bs, N.Cells.notes(cs), S.Said.ids(ss), ec),
         Ot.fill(Nat.sub(N.Lanes.most(), 1n), t, g, e, j, us, S.Said.ids(ss), 2n+j, cs, bs, p, k, c, lanes(Nat.sub(N.Lanes.most(), 1n), ts, us, 1n+j, y, f, t, g, e, 2n+j, S.Said.ids(ss), cs, bs, p, k, c, la), so)))))),
-          ((read(g, q, s, r, e, wd, 1n+j, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, 1n+j, w0, ts, us, cs, bs, y, x2), x3)), ((program(i, g, q, r, e, t0, xs, ys, ss, ck, cs, bs, pr), z1), z2)))))))
+          ((read(g, q, s, r, e, wd, 1n+j, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, 1n+j, w0, ts, us, cs, bs, y, x2), x3)), ((program(i, g, q, r, e, t0, xs, ys, ss, ck, cs, bs, pr), z1), z2))))))
+
+def fewer.off(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +t0: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
+  le: Less(Con{t0, xs}, Con{t0, ys}, ss, ck, 1n+j, G.Mode.none()), +y1: Wh.Buts(xs, ys, 1n+j), ow: Tasks.own(ys, None{}, 1n+j, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs), so: Slot.own(1n+j, N.Turn{g, q, s, r, e, wd}, S.All{Con{t0, ys}, ss, ck}, cs, bs, p, k, c),
+  h: But.off(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, xs}, ss, ck}, cs, bs, p, k, c)) -> L.Open.off.far(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, ys}, ss, ck}, bs):
+  (cs, fewer.off.with(i, g, q, s, r, e, wd, j, w0, t0, xs, ys, ss, ck, cs, bs, p, k, c, le, y1, ow, so, h))

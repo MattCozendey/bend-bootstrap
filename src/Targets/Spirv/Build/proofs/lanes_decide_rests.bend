@@ -27,6 +27,7 @@ import ./lanes_rest_whole.bend as Wh
 import ./lanes_room_rest.bend as Rm
 import ./lanes_saved.bend as Sa
 import ./lanes_state.bend as S
+import ./lanes_echo_half.bend as Eh
 
 # The step
 # --------
@@ -46,6 +47,11 @@ def ends(l: Nat, +g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +sz: 
 # what the state says of the cells
 def Cells(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers) -> Data:
   Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Cells.real(N.Prog.layout(g), u, cs), Gc.And(N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)), N.Spaces.few(N.Cells.lanes(cs)))))
+
+def held(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, h: Cells(g, cs, u)) -> Eh.Held(g, u, cs):
+  match h:
+    case Tuple{f, Tuple{r, _}}:
+      (r, f)
 
 # what the pass wrote: u before it, w after the save
 def Wrote(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
@@ -109,7 +115,7 @@ def join(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
   match sn h:
     case Tuple{+ce, +no} Tuple{hb, hd}:
       +ids = {Rm.ids(a, cs, no) : Al.Ids.noted(a, cs)}
-      Rj.rest.but()(ix)(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs)(u)(w)(a)(w0)(m)(p)(k)(c)(hw)(h0)(hr)(step(g, l, ls, cs, u, w, ce, wr))(missed(g, l, ls, cs, u, w, wr))(bf)(over(g, l, ls, cs, u, w, wr))((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(told(g, cs, w))(Inl{{==}})(alone(l, g, q, r, cs, u, w, m, N.All.check(a), fi))(check(l, g, q, cs, w, m, N.All.check(a), fi))(hb)(hd)
+      Rj.rest.but()(ix)(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs)(u)(w)(a)(w0)(m)(p)(k)(c)(hw)(h0)(hr)(step(g, l, ls, cs, u, w, ce, wr))(missed(g, l, ls, cs, u, w, wr))(bf)(over(g, l, ls, cs, u, w, wr))((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(told(g, cs, w))(Inl{{==}})(alone(l, g, q, r, cs, u, w, m, N.All.check(a), fi))(check(l, g, q, cs, w, m, N.All.check(a), fi))(hb)(hd)
 
 # LEMMA
 def stays(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +l: Nat, +a: S.All, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +wr: Wrote(g, l, ls, cs, u, w),

@@ -1,13 +1,14 @@
 # The state that M.Answered lets through, and the turn that leaves a wrong count
 # ===============================================================================
 #
-# A counterexample for Way.at(Way.owner{}) of ./lanes_stay_ways.bend, as its text is now. In the mode asked the lane may not wait for memory of its own too (At.short is not 2): N.Question.now says so. But in the turn of the first lane the state does not say
-# Question.now (N.Said.first), and Answered of ./lanes_main.bend drops this part. Here are words with both, for which Answered holds (answered). The memory has 512 pages. Owner.start of ../../Machine/group.bend refuses the pieces, asks again, for 1588 pages
+# A counterexample for Way.at(Way.owner{}) of ./lanes_stay_ways.bend with the old text of Answered of ./lanes_main.bend, which is Was here. In the mode asked the lane may not wait for memory of its own too (At.short is not 2): N.Question.now says so. But in the turn of the first lane the state does not say
+# Question.now (N.Said.first), and the old Answered dropped this part. Here are words with both, for which it holds (answered). The memory has 512 pages. Owner.start of ../../Machine/group.bend refuses the pieces, asks again, for 1588 pages
 # more in the word 4, and then takes this word for the answer of the host: it writes 1588 as the count of the pages (wrong), and no buffer changed its size (size). So N.Counted is false behind it (not.counted), and N.Loaded with it.
 # These are the words that the code reads, not a whole state. That no other clause of the state names At.short here is by reading.
 
 import Base
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Shader/proofs/shader.bend as Sr
@@ -35,7 +36,11 @@ def Bs() -> Mm.Buffers:
 def Vs() -> List<&2, U32>:
   L.Puts([L.Known{G.Rel(), 384}, L.Known{Ma.Two(), 8}, L.Known{G.On(), 1}, L.Known{Ma.Run(), 1}, L.Known{G.Mode(), 3}, L.Known{G.Piece(), Pt.Piece.of(0)}, L.Known{G.Vars(), 4}], Sr.Zeros(90n))
 
-def answered() -> M.Answered(8n, Bs()):
+def Was(+two: Nat, +bs: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(S.Control.is(bs, 0, 0), M.Few(two, bs)), Gc.And(Hp.Ex(U32, m => Hp.Ex(U32, q => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), q),
+    Gc.Alt(Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(q, 2) == False{} : Bool}), N.Pages.said(bs, 1)))))), Hp.Ex(U32, i => Gc.And(S.Link.is(bs, two, G.At.asks(), i), Gc.Alt({i == 0 : U32}, N.Pages.said(bs, i))))))
+
+def answered() -> Was(8n, Bs()):
   (({==}, (1, ({==}, {==}))), ((3, (2, ({==}, ({==}, Inr{(512, ({==}, {==}))})))), (0, ({==}, Inl{{==}}))))
 
 def St.bs(s: Me.St) -> Maybe<&2, Mm.Buffers>:

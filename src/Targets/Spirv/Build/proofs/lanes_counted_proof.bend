@@ -415,17 +415,17 @@ def late.if(z: Bool, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: 
         Equal.trans(Bool, False{}, S.Nats.has(N.Tasks.open(N.All.tasks(a)), id), True{}, Equal.sym(Bool, S.Nats.has(N.Tasks.open(N.All.tasks(a)), id), False{}, K.not.t(S.Nats.has(N.Tasks.open(N.All.tasks(a)), id), b)), was(N.All.tasks(a), l, As.Gives(xs, l), id, ez)))
 
 def Reason(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: Nat, +ts: T.Tasks(), +vs: T.Nats(), +bs: Mm.Buffers, +id: Nat, +x: U32) -> Data:
-  Gc.Alt(Gc.And({x == 3 : U32}, Late(g, q, s, r, e, w, o, ts, bs, id)), Gc.Alt(S.Yes(S.Nats.has(vs, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id)))))
+  Gc.Alt(Gc.And(Gc.And({x == 3 : U32}, S.Yes(Bool.not(S.Nats.has(vs, id)))), Late(g, q, s, r, e, w, o, ts, bs, id)), Gc.And({x == 2 : U32}, Gc.Alt(S.Yes(S.Nats.has(vs, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id))))))
 
 def reason(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +xs: Ls.Words(), +ts0: T.Tasks(), +vs: T.Nats(), +id: Nat, +x: U32, hl: Last(g, r, e, w0, l, a, cs, bs, xs, w, ts0), h: Reason(g, q, s, r, e, w, l, N.All.tasks(a), vs, bs, id, x)) ->
     Reason(g, q, s, r, e, w, 1n+l, Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a)), vs, bs, id, x):
   match h:
     case Inl{(b, c)}:
       Inl{(b, late.if(S.Nats.has(N.Tasks.open(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a))), id), g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, id, hl, {==}, c))}
-    case Inr{Inl{b}}:
-      Inr{Inl{b}}
-    case Inr{Inr{b}}:
-      Inr{Inr{(%Equal.sym(T.Nats(), S.Tasks.wants(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a))), S.Tasks.wants(N.All.tasks(a)), Gv.wants(N.All.tasks(a), l, As.Gives(xs, l))) : S.Yes(Bool.not(S.Nats.has(_, id))); b)}}
+    case Inr{(k, Inl{b})}:
+      Inr{(k, Inl{b})}
+    case Inr{(k, Inr{b})}:
+      Inr{(k, Inr{(%Equal.sym(T.Nats(), S.Tasks.wants(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a))), S.Tasks.wants(N.All.tasks(a)), Gv.wants(N.All.tasks(a), l, As.Gives(xs, l))) : S.Yes(Bool.not(S.Nats.has(_, id))); b)})}
 
 def echo(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +xs: Ls.Words(), +ts0: T.Tasks(), +vs: T.Nats(), +ns: List<&2, Gc.Spot>, +v: Mm.Buffers, hl: Last(g, r, e, w0, l, a, cs, bs, xs, w, ts0),
     h: N.Echo.now(N.Turn{g, q, s, r, e, w}, l, N.Prog.two(g), v, bs, ns, N.All.tasks(a), vs)) -> N.Echo.now(N.Turn{g, q, s, r, e, w}, 1n+l, N.Prog.two(g), v, bs, ns, Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a)), vs):
