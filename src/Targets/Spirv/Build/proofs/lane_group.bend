@@ -61,11 +61,11 @@ def watch(+m: Gt.Mid, +more: Vs(), h: Gc.Alt(B.Own.is(more, G.Watch(), 0), B.Own
 
 # LEMMA
 def idle(+m: Gt.Mid, +two: Nat, +k: U32, +more: Vs(), h: B.Idle(two, k, more)) -> B.Idle(two, k, Gt.Mid.more(m, more)):
-  ((a1, (a2, (a3, (a4, a5)))), ((b1, (b2, (b3, b4))), ((c1, (c2, (c3, (c4, c5)))), ((d1, (d2, d3)), e)))) = h
+  ((a1, (a2, (a3, (a4, a5)))), ((b1, (b2, (b3, b4))), ((c1, (c2, (c3, (c4, c5)))), ((d1, (d2, d3)), (e, (+w, f)))))) = h
   ((own(m, more, G.Me(), 0, {==}, a1), (own(m, more, G.On(), 1, {==}, a2), (own(m, more, G.Rel(), Gr.U(Sl.Slice.links(two)), {==}, a3), (own(m, more, G.Mode(), k, {==}, a4), own(m, more, G.Stage(), 0, {==}, a5))))),
     ((own(m, more, G.Ent(), 0, {==}, b1), (own(m, more, G.Fc(), 0, {==}, b2), (own(m, more, G.Ripe(), 0, {==}, b3), own(m, more, G.Aged(), 0, {==}, b4)))),
       ((own(m, more, G.Goes(), 0, {==}, c1), (own(m, more, G.Again(), 0, {==}, c2), (own(m, more, G.Join(), 0, {==}, c3), (late(m, k, more, c4), own(m, more, G.Fail(), 0, {==}, c5))))),
-        ((own(m, more, G.Aside(), 0, {==}, d1), (own(m, more, G.Wish(), 0, {==}, d2), own(m, more, G.Early.var(), 0, {==}, d3))), watch(m, more, e)))))
+        ((own(m, more, G.Aside(), 0, {==}, d1), (own(m, more, G.Wish(), 0, {==}, d2), own(m, more, G.Early.var(), 0, {==}, d3))), (watch(m, more, e), (w, own(m, more, G.Vars(), w, {==}, f)))))))
 
 # LEMMA
 def goes(m: Gt.Mid, +vs: Vs(), +more: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +full: Gt.Full(vs), +g: B.Own.is(more, G.Goes(), 0), +a: B.Own.is(more, G.Again(), 0), mid: Gt.Mid.is(vs, v, m), quiet: Gt.Mid.quiet(m, more), run: Gt.Runs(Ma.Turn(), 0, 0, vs, v, ws, u)) ->

@@ -60,6 +60,7 @@ import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/ks.bend as Ks
 import ../../Machine/impl.bend as Ma
 import ./lanes_steps.bend as T
+import ./lanes_flagged.bend as Fg
 import ./lanes_jumps.bend as Ju
 import ./lanes_learn_deed.bend as Ld
 import ./lanes_says.bend as Sy
@@ -117,11 +118,15 @@ def Plain(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
     Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v),
       Gc.And({Ju.Jump.is_frame(Ld.High(xs)) == False{} : Bool}, {Bool.and(Ju.Jump.is_goto(T.D(xs, Ma.Code())), U32.is_eq(T.D(xs, Ma.XHi()), 1920)) == False{} : Bool}))))))
 
+# the lane looks at the flags of a frame before it jumps there, at each depth: they are in the memory
+def Flagged(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v), Fg.Frames(U32.and(T.D(xs, Ma.Code()), 127), xs, v)))))
+
 # each turn is plain, but the jump to the first call of a turn
 def Jumps(a: Tr.Act, +call: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   match a:
     case Tr.Act.turn{}:
-      Gc.Alt(Plain(N.Prog.two(g), d, v), Gc.And({call == True{} : Bool}, {N.Enters(g, d1) == True{} : Bool}))
+      Gc.And(Flagged(N.Prog.two(g), d, v), Gc.Alt(Plain(N.Prog.two(g), d, v), Gc.And({call == True{} : Bool}, {N.Enters(g, d1) == True{} : Bool})))
     case _:
       Unit
 
