@@ -15,12 +15,19 @@ def No(+f: Nt.Fn) -> Data:
 def Fs() -> Data:
   List<&2, Nt.Fun>
 
-def find(+fs: Fs(), +f: Nt.Fn, no: No(f)) -> {Ck.Plain.find(fs, f) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}:
-  %Equal.sym(Bool, Ck.Is.bulk(f), False{}, no) : {Bool.pick(Maybe<&2, Nt.Fun>, _, None{}, Nt.Fun.find(fs, f)) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}
+def unmarked(o: Ck.Rule, +f: Nt.Fn, no: No(f)) -> {Ck.Marked(o, f) == False{} : Bool}:
+  match o:
+    case Ck.Rule{_, _, _, _, _, True{}}:
+      no
+    case Ck.Rule{_, _, _, _, _, False{}}:
+      {==}
+
+def find(+o: Ck.Rule, +fs: Fs(), +f: Nt.Fn, no: No(f)) -> {Ck.Plain.find(o, fs, f) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}:
+  %Equal.sym(Bool, Ck.Marked(o, f), False{}, unmarked(o, f, no)) : {Bool.pick(Maybe<&2, Nt.Fun>, _, None{}, Nt.Fun.find(fs, f)) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}
   {==}
 
 def called(+o: Ck.Rule, +f: Nt.Fn, +ws: Ck.Words(), +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, no: No(f)) -> {Ck.Call.run(o, f, ws, s, all, go) == go(ws)(s) : Nt.Res}:
-  %Equal.sym(Bool, Ck.Is.bulk(f), False{}, no) : {Ck.Call.if(_, o, f, ws, s, all, go) == go(ws)(s) : Nt.Res}
+  %Equal.sym(Bool, Ck.Marked(o, f), False{}, unmarked(o, f, no)) : {Ck.Call.if(_, o, f, ws, s, all, go) == go(ws)(s) : Nt.Res}
   {==}
 
 def words(w: Maybe<&2, List<&2, Nt.Wd>>, -f: List<&2, Nt.Wd> -> Nt.Res, -g: List<&2, Nt.Wd> -> Nt.Res, k: @+x: List<&2, Nt.Wd> -> {f(x) == g(x) : Nt.Res}) -> {Nt.Res.words(w, f) == Nt.Res.words(w, g) : Nt.Res}:
@@ -46,7 +53,7 @@ def call(+o: Ck.Rule, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: 
 # LEMMA
 def fix(+o: Ck.Rule, +p: Nat, +t: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: Ck.Words(), +s: Nt.State, +fs: Fs(), +no: No(Nt.Fn.rt{u})) ->
   {Ck.Ins.run(o, 1n+p, Nt.Ins.fix{t, x, y, a, u, es, d}, ls, s, fs) == Nt.Res.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), w => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => s2 => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))) : Nt.Res}:
-  %find(fs, Nt.Fn.rt{u}, no) : {Ck.Ins.run(o, 1n+p, Nt.Ins.fix{t, x, y, a, u, es, d}, ls, s, fs) == Nt.Res.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), w => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => s2 => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))) : Nt.Res}
+  %find(o, fs, Nt.Fn.rt{u}, no) : {Ck.Ins.run(o, 1n+p, Nt.Ins.fix{t, x, y, a, u, es, d}, ls, s, fs) == Nt.Res.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), w => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => s2 => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))) : Nt.Res}
   {==}
 
 # LEMMA
@@ -58,16 +65,16 @@ def leg.call(+o: Ck.Rule, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +
 # LEMMA
 def leg.fix(+o: Ck.Rule, +p: Nat, +t: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: Ck.Words(), +s: Nt.State, +fs: Fs(), +no: No(Nt.Fn.rt{u})) ->
   {Cs.Run(o, 1n+p, Nt.Ins.fix{t, x, y, a, u, es, d}, ls, s, fs) == Nt.Res.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), w => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => s2 => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))) : Nt.Res}:
-  %find(fs, Nt.Fn.rt{u}, no) : {Cs.Run(o, 1n+p, Nt.Ins.fix{t, x, y, a, u, es, d}, ls, s, fs) == Nt.Res.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), w => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => s2 => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))) : Nt.Res}
+  %find(o, fs, Nt.Fn.rt{u}, no) : {Cs.Run(o, 1n+p, Nt.Ins.fix{t, x, y, a, u, es, d}, ls, s, fs) == Nt.Res.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), w => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => s2 => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))) : Nt.Res}
   {==}
 
 # LEMMA
 def jump(+o: Ck.Rule, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +ls: Ck.Words(), +s: Nt.State, +fs: Fs(), +no: No(f)) ->
   {Ck.Ins.run(o, 1n+p, Nt.Ins.jump{f, es}, ls, s, fs) == Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs))) : Nt.Res}:
-  %find(fs, f, no) : {Ck.Ins.run(o, 1n+p, Nt.Ins.jump{f, es}, ls, s, fs) == Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs))) : Nt.Res}
+  %find(o, fs, f, no) : {Ck.Ins.run(o, 1n+p, Nt.Ins.jump{f, es}, ls, s, fs) == Nt.Res.words(Ck.State.exps(o, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs))) : Nt.Res}
   {==}
 
 # a jump to a function that a run that keeps a rule may enter
-def named(+fs: Fs(), x: Maybe<&2, Nt.Fn>, +f: Nt.Fn, e: {x == Some{f} : Maybe<&2, Nt.Fn>}, +no: No(f)) -> {Ck.Plain.named(fs, x) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}:
-  %Equal.sym(Maybe<&2, Nt.Fn>, x, Some{f}, e) : {Ck.Plain.named(fs, _) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}
-  find(fs, f, no)
+def named(+o: Ck.Rule, +fs: Fs(), x: Maybe<&2, Nt.Fn>, +f: Nt.Fn, e: {x == Some{f} : Maybe<&2, Nt.Fn>}, +no: No(f)) -> {Ck.Plain.named(o, fs, x) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}:
+  %Equal.sym(Maybe<&2, Nt.Fn>, x, Some{f}, e) : {Ck.Plain.named(o, fs, _) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}
+  find(o, fs, f, no)

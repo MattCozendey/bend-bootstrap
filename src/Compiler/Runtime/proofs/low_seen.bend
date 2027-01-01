@@ -52,7 +52,7 @@ def Lo(+own9: Low) -> Nat:
   4n+Low.first(own9)
 
 def rule(+own9: Low) -> Ck.Rule:
-  Ck.Rule{Lo(own9), Nil{}, Nil{}, Os.Spans.of(Low.shut(own9)), None{}}
+  Ck.Rule{Lo(own9), Nil{}, Nil{}, Os.Spans.of(Low.shut(own9)), None{}, True{}}
 
 # none of the n words from a on is shut
 def Free(+own9: Low, +a: Nat, +n: Nat) -> Data:

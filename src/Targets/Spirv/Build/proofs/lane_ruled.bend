@@ -1267,6 +1267,14 @@ def r.cell.made(+as: Adrs(), +fs: Funs(), m: Nt.Made, +s: Nt.State, +t: Nt.Cell,
 def r.cell(+as: Adrs(), +fs: Funs(), +s: Nt.State, +t: Nt.Cell, +ws: Words(), -f: Nt.Wd -> Nt.State -> Nt.Res, g: Nt.Wd -> Nt.State -> Nt.Res, h: Lands(Nt.Res.made(Nt.State.cell(s, t, ws), +w => s2 => Lg.Log(t, w, g(w)(s2))), as), next: @+w: Nt.Wd -> @+s: Nt.State -> Lands(g(w)(s), as) -> Eq(f(w)(s), Hopd(g(w)(s), fs))) -> Eq(Nt.Res.made(Ck.State.cell(La.Frames.only(as), s, t, ws), f), Hopd(Nt.Res.made(Nt.State.cell(s, t, ws), +w => s2 => Lg.Log(t, w, g(w)(s2))), fs)):
   r.cell.made(as, fs, Nt.State.cell(s, t, ws), s, t, ws, f, g, {==}, h, next)
 
+# this rule asks about no mark
+def named.goto(m: Maybe<&2, Nt.Fn>, +as: Adrs(), +fs: Funs(), +n: Nat, +p: Nat, +ws: Words(), +s: Nt.State) -> {Nt.Res.goto(Ck.Plain.named(La.Frames.only(as), fs, m), n, _ => Ho.tail(p, Ho.Name(m), ws, s)) == Nt.Res.goto(Nt.Fun.named(fs, m), n, _ => Ho.tail(p, Ho.Name(m), ws, s)) : Nt.Res}:
+  match m:
+    case Some{_}:
+      {==}
+    case None{}:
+      {==}
+
 # FACT
 def ruled(n: Nat, c: Nt.Ins, +as: Adrs(), +fs: Funs(), +all: Stills(Lg.Helpers(), fs), +ls: Words(), +s: Nt.State, h: Lands(Lg.run(n, c, ls, s, fs), as)) -> Eq(Hc.run(La.Frames.only(as), n, c, ls, s, fs), Hopd(Lg.run(n, c, ls, s, fs), fs)):
   match n c:
@@ -1305,7 +1313,7 @@ def ruled(n: Nat, c: Nt.Ins, +as: Adrs(), +fs: Funs(), +all: Stills(Lg.Helpers()
     case 0n Nt.Ins.goto{+i, +es}:
       Empty.absurd(Eq(Hc.run(La.Frames.only(as), 0n, Nt.Ins.goto{i, es}, ls, s, fs), Hopd(Lg.run(0n, Nt.Ins.goto{i, es}, ls, s, fs), fs)), h)
     case 1n+(+p) Nt.Ins.goto{+i, +es}:
-      r.words(as, fs, Ck.State.exps(La.Frames.only(as), s, es, ls), Nt.State.exps(s, es, ls), state.exps(as, s, es, ls), +ws => Nt.Res.word(Ck.State.exp(La.Frames.only(as), s, i, ls), +x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), _ => Ho.tail(p, Ho.Name(Nt.Wd.fn(x)), ws, s))), +ws => Nt.Res.word(Nt.State.exp(s, i, ls), x => Leg.goto(p, x, ws, s)), h, +ws => h1 => r.word(as, fs, Ck.State.exp(La.Frames.only(as), s, i, ls), Nt.State.exp(s, i, ls), state.exp(as, s, i, ls), +x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), _ => Ho.tail(p, Ho.Name(Nt.Wd.fn(x)), ws, s)), x => Leg.goto(p, x, ws, s), h1, +x => h2 => {==}))
+      r.words(as, fs, Ck.State.exps(La.Frames.only(as), s, es, ls), Nt.State.exps(s, es, ls), state.exps(as, s, es, ls), +ws => Nt.Res.word(Ck.State.exp(La.Frames.only(as), s, i, ls), +x => Nt.Res.goto(Ck.Plain.named(La.Frames.only(as), fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), _ => Ho.tail(p, Ho.Name(Nt.Wd.fn(x)), ws, s))), +ws => Nt.Res.word(Nt.State.exp(s, i, ls), x => Leg.goto(p, x, ws, s)), h, +ws => h1 => r.word(as, fs, Ck.State.exp(La.Frames.only(as), s, i, ls), Nt.State.exp(s, i, ls), state.exp(as, s, i, ls), +x => Nt.Res.goto(Ck.Plain.named(La.Frames.only(as), fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), _ => Ho.tail(p, Ho.Name(Nt.Wd.fn(x)), ws, s)), x => Leg.goto(p, x, ws, s), h1, +x => h2 => named.goto(Nt.Wd.fn(x), as, fs, List.length(&2, Nt.Wd, ws), p, ws, s)))
     case 0n Nt.Ins.ret{+e}:
       r.word(as, fs, Ck.State.exp(La.Frames.only(as), s, e, ls), Nt.State.exp(s, e, ls), state.exp(as, s, e, ls), w => Ho.done(w, s), w => Leg.done(w, s), h, +w => h1 => {==})
     case 1n+_ Nt.Ins.ret{+e}:

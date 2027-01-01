@@ -104,8 +104,8 @@ def Cover(ps: Ck.Spans(), +qs: Ck.Spans(), +lo: Nat) -> Data:
 # o2 allows what o does
 def More(o: Ck.Rule, o2: Ck.Rule) -> Data:
   match o o2:
-    case Ck.Rule{+lo, seen, +off, +shut, +forks} Ck.Rule{+lo2, +seen2, off2, shut2, +forks2}:
-      Sigma<&2, &2, {Nat.is_le(lo2, lo) == True{} : Bool}, _ => Sigma<&2, &2, Within(seen, seen2), _ => Sigma<&2, &2, Cover(off2, off, lo), _ => Sigma<&2, &2, Within(shut2, shut), _ => {forks == forks2 : Maybe<&2, List<&2, Nat>>}>>>>
+    case Ck.Rule{+lo, seen, +off, +shut, +forks, +marks} Ck.Rule{+lo2, +seen2, off2, shut2, +forks2, +marks2}:
+      Sigma<&2, &2, {Nat.is_le(lo2, lo) == True{} : Bool}, _ => Sigma<&2, &2, Within(seen, seen2), _ => Sigma<&2, &2, Cover(off2, off, lo), _ => Sigma<&2, &2, Within(shut2, shut), _ => Sigma<&2, &2, {forks == forks2 : Maybe<&2, List<&2, Nat>>}, _ => {marks == marks2 : Bool}>>>>>
 
 def within.more(ps: Ck.Spans(), +qs: Ck.Spans(), +x: Ck.Span, h: Within(ps, qs)) -> Within(ps, Con{x, qs}):
   match ps x h:
@@ -231,14 +231,14 @@ def below(+lo: Nat, +lo2: Nat, +off: Ck.Spans(), +off2: Ck.Spans(), +x: Nat, +l:
 
 def ok(o: Ck.Rule, o2: Ck.Rule, +x: Nat, mo: More(o, o2), h: {Ck.Ok(o, x) == True{} : Bool}) -> {Ck.Ok(o2, x) == True{} : Bool}:
   match o o2 mo:
-    case Ck.Rule{+lo, +seen, +off, +shut, +forks} Ck.Rule{+lo2, +seen2, +off2, +shut2, +forks2} Tuple{+l, Tuple{+s, Tuple{+f, _}}}:
+    case Ck.Rule{+lo, +seen, +off, +shut, +forks, +marks} Ck.Rule{+lo2, +seen2, +off2, +shut2, +forks2, +marks2} Tuple{+l, Tuple{+s, Tuple{+f, _}}}:
       or.case(Nat.is_le(lo, x) && Bool.not(Ck.In(off, x)), Ck.In(seen, x), {((Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x))) || Ck.In(seen2, x)) == True{} : Bool}, h,
         e => or.left(Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x)), Ck.In(seen2, x), below(lo, lo2, off, off2, x, l, f, e)),
         e => or.right(Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x)), Ck.In(seen2, x), in.within(seen, seen2, x, s, e)))
 
 def put(o: Ck.Rule, o2: Ck.Rule, +x: Nat, mo: More(o, o2), +h: {Ck.Put.ok(o, x) == True{} : Bool}) -> {Ck.Put.ok(o2, x) == True{} : Bool}:
   match o o2 mo:
-    case Ck.Rule{+lo, +seen, +off, +shut, +forks} Ck.Rule{+lo2, +seen2, +off2, +shut2, +forks2} Tuple{+l, Tuple{_, Tuple{+f, Tuple{+w, _}}}}:
+    case Ck.Rule{+lo, +seen, +off, +shut, +forks, +marks} Ck.Rule{+lo2, +seen2, +off2, +shut2, +forks2, +marks2} Tuple{+l, Tuple{_, Tuple{+f, Tuple{+w, _}}}}:
       +a = K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)), h)
       +b = K.and.r(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)), h)
       K.and.i(Nat.is_le(lo2, x), Bool.not(Ck.In(off2, x)) && Bool.not(Ck.In(shut2, x)), le.down(lo, lo2, x, l, a),
@@ -252,7 +252,7 @@ def puts(+o: Ck.Rule, +o2: Ck.Rule, +a: Nat, n: Nat, +mo: More(o, o2), +h: {Ck.P
     case 1n++p:
       K.and.i(Ck.Put.ok(o2, Nat.add(p, a)), Ck.Puts.ok(o2, a, p), put(o, o2, Nat.add(p, a), mo, K.and.l(Ck.Put.ok(o, Nat.add(p, a)), Ck.Puts.ok(o, a, p), h)), puts(o, o2, a, p, mo, K.and.r(Ck.Put.ok(o, Nat.add(p, a)), Ck.Puts.ok(o, a, p), h)))
 
-def fork(forks: Maybe<&2, List<&2, Nat>>, t: Nt.Cell, +lo: Nat, +lo2: Nat, +seen: Ck.Spans(), +seen2: Ck.Spans(), +off: Ck.Spans(), +off2: Ck.Spans(), +shut: Ck.Spans(), +shut2: Ck.Spans(), +a: Nat, h: {Ck.Fork.ok(Ck.Rule{lo, seen, off, shut, forks}, t, a) == True{} : Bool}) -> {Ck.Fork.ok(Ck.Rule{lo2, seen2, off2, shut2, forks}, t, a) == True{} : Bool}:
+def fork(forks: Maybe<&2, List<&2, Nat>>, t: Nt.Cell, +marks: Bool, +marks2: Bool, +lo: Nat, +lo2: Nat, +seen: Ck.Spans(), +seen2: Ck.Spans(), +off: Ck.Spans(), +off2: Ck.Spans(), +shut: Ck.Spans(), +shut2: Ck.Spans(), +a: Nat, h: {Ck.Fork.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, t, a) == True{} : Bool}) -> {Ck.Fork.ok(Ck.Rule{lo2, seen2, off2, shut2, forks, marks2}, t, a) == True{} : Bool}:
   match forks t:
     case Some{_} Nt.Cell.ctor{_, _}:
       {==}
@@ -281,9 +281,9 @@ def fork(forks: Maybe<&2, List<&2, Nat>>, t: Nt.Cell, +lo: Nat, +lo2: Nat, +seen
 
 def fork.ok(o: Ck.Rule, o2: Ck.Rule, +t: Nt.Cell, +a: Nat, mo: More(o, o2), h: {Ck.Fork.ok(o, t, a) == True{} : Bool}) -> {Ck.Fork.ok(o2, t, a) == True{} : Bool}:
   match o o2 mo:
-    case Ck.Rule{+lo, +seen, +off, +shut, +forks} Ck.Rule{+lo2, +seen2, +off2, +shut2, +forks2} Tuple{_, Tuple{_, Tuple{_, Tuple{_, +e}}}}:
-      %e : {Ck.Fork.ok(Ck.Rule{lo2, seen2, off2, shut2, _}, t, a) == True{} : Bool}
-      fork(forks, t, lo, lo2, seen, seen2, off, off2, shut, shut2, a, h)
+    case Ck.Rule{+lo, +seen, +off, +shut, +forks, +marks} Ck.Rule{+lo2, +seen2, +off2, +shut2, +forks2, +marks2} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e, _}}}}}:
+      %e : {Ck.Fork.ok(Ck.Rule{lo2, seen2, off2, shut2, _, marks2}, t, a) == True{} : Bool}
+      fork(forks, t, marks, marks2, lo, lo2, seen, seen2, off, off2, shut, shut2, a, h)
 
 def cell.ok(+o: Ck.Rule, +o2: Ck.Rule, +t: Nt.Cell, +a: Nat, +n: Nat, +mo: More(o, o2), +h: {Ck.Cell.ok(o, t, a, n) == True{} : Bool}) -> {Ck.Cell.ok(o2, t, a, n) == True{} : Bool}:
   K.and.i(Ck.Fork.ok(o2, t, a), Ck.Puts.ok(o2, a, n), fork.ok(o, o2, t, a, mo, K.and.l(Ck.Fork.ok(o, t, a), Ck.Puts.ok(o, a, n), h)), puts(o, o2, a, n, mo, K.and.r(Ck.Fork.ok(o, t, a), Ck.Puts.ok(o, a, n), h)))
@@ -1087,11 +1087,27 @@ def r.goto.at(+d: Maybe<&2, Nt.Fun>, -d2: Maybe<&2, Nt.Fun>, h: Un(Nt.Fun, d, d2
 # Functions
 # ---------
 
-def s.code(+fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n: Nat) -> Un(Nt.Ins, Nt.Fun.code(Ck.Plain.find(fs, f), n), Nt.Fun.code(Ck.Plain.find(fs, f), n)):
+# both ask about the mark of f, or none does
+def marked(o: Ck.Rule, o2: Ck.Rule, mo: More(o, o2), +f: Nt.Fn) -> {Ck.Marked(o, f) == Ck.Marked(o2, f) : Bool}:
+  match o o2 mo:
+    case Ck.Rule{_, _, _, _, _, +marks} Ck.Rule{_, _, _, _, _, +marks2} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +e}}}}}:
+      %e : {(marks && Ck.Is.bulk(f)) == (_ && Ck.Is.bulk(f)) : Bool}
+      {==}
+
+def s.find(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +fs: List<&2, Nt.Fun>, +f: Nt.Fn) -> {Ck.Plain.find(o, fs, f) == Ck.Plain.find(o2, fs, f) : Maybe<&2, Nt.Fun>}:
+  Equal.cong(Bool, Maybe<&2, Nt.Fun>, b => Bool.pick(Maybe<&2, Nt.Fun>, b, None{}, Nt.Fun.find(fs, f)), Ck.Marked(o, f), Ck.Marked(o2, f), marked(o, o2, mo, f))
+
+def s.code(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n: Nat) -> Un(Nt.Ins, Nt.Fun.code(Ck.Plain.find(o, fs, f), n), Nt.Fun.code(Ck.Plain.find(o2, fs, f), n)):
+  %s.find(o, o2, mo, fs, f) : Un(Nt.Ins, Nt.Fun.code(Ck.Plain.find(o, fs, f), n), Nt.Fun.code(_, n))
   Inr{{==}}
 
-def s.named(+fs: List<&2, Nt.Fun>, m: Maybe<&2, Nt.Fn>) -> Un(Nt.Fun, Ck.Plain.named(fs, m), Ck.Plain.named(fs, m)):
-  Inr{{==}}
+def s.named(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +fs: List<&2, Nt.Fun>, m: Maybe<&2, Nt.Fn>) -> Un(Nt.Fun, Ck.Plain.named(o, fs, m), Ck.Plain.named(o2, fs, m)):
+  match m:
+    case Some{+f}:
+      %s.find(o, o2, mo, fs, f) : Un(Nt.Fun, Ck.Plain.find(o, fs, f), _)
+      Inr{{==}}
+    case None{}:
+      Inr{{==}}
 
 def spots(+o: Ck.Rule, +o2: Ck.Rule, ps: List<&2, Sp.Spot>, +mo: More(o, o2), +h: {Ck.Spots.ok(o, ps) == True{} : Bool}) -> {Ck.Spots.ok(o2, ps) == True{} : Bool}:
   match ps:
@@ -1149,7 +1165,8 @@ def call.if(b: Bool, +o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +f: Nt.Fn, +ws
       h(ws)(s)
 
 def call(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Sub(go(ws)(s), go2(ws)(s))) -> Sub(Ck.Call.run(o, f, ws, s, all, go), Ck.Call.run(o2, f, ws, s, all, go2)):
-  call.if(Ck.Is.bulk(f), o, o2, mo, f, ws, s, all, go, go2, h)
+  %marked(o, o2, mo, f) : Sub(Ck.Call.run(o, f, ws, s, all, go), Ck.Call.if(_, o2, f, ws, s, all, go2))
+  call.if(Ck.Marked(o, f), o, o2, mo, f, ws, s, all, go, go2, h)
 
 
 def ins(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), n: Nat, c: Nt.Ins, +ls: Ck.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Sub(Ck.Ins.run(o, n, c, ls, s, fs), Ck.Ins.run(o2, n, c, ls, s, fs)):
@@ -1201,15 +1218,15 @@ def ins(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), n: Nat, c: Nt.Ins, +ls: Ck.
     case 0n Nt.Ins.fix{+t, +x, +y, +a, _, _, +d}:
       r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.test(o2, s, t, x, y, ls), s.test(o, o2, mo, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), Ck.State.exp(o2, s, a, ls), s.exp(o, o2, mo, s, a, ls), w => Ck.Ins.run(o, 0n, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.more{}, w => Ck.Ins.run(o2, 0n, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.more{}, +w => ins(o, o2, mo, 0n, d, Nt.Wds.snoc(ls, w), s, fs), Inr{{==}})
     case 1n+(+p) Nt.Ins.fix{+t, +x, +y, +a, +f, +es, +d}:
-      r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.test(o2, s, t, x, y, ls), s.test(o, o2, mo, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), Ck.State.exp(o2, s, a, ls), s.exp(o, o2, mo, s, a, ls), w => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), w => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o2, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), +w => ins(o, o2, mo, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), r.words(Ck.State.exps(o, s, es, ls), Ck.State.exps(o2, s, es, ls), s.exps(o, o2, mo, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), s.code(fs, Nt.Fn.rt{f}, List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), b => Nt.Res.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => r.need(Ck.Ins.run(o, p, b, ws, s, fs), Ck.Ins.run(o2, p, b, ws, s, fs), ins(o, o2, mo, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), w => u => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => ins(o, o2, mo, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))))
+      r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.test(o2, s, t, x, y, ls), s.test(o, o2, mo, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), Ck.State.exp(o2, s, a, ls), s.exp(o, o2, mo, s, a, ls), w => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), w => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o2, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o2, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), +w => ins(o, o2, mo, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), r.words(Ck.State.exps(o, s, es, ls), Ck.State.exps(o2, s, es, ls), s.exps(o, o2, mo, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o2, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), Nt.Fun.code(Ck.Plain.find(o2, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), s.code(o, o2, mo, fs, Nt.Fn.rt{f}, List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), b => Nt.Res.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => r.need(Ck.Ins.run(o, p, b, ws, s, fs), Ck.Ins.run(o2, p, b, ws, s, fs), ins(o, o2, mo, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), w => u => Ck.Ins.run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => ins(o, o2, mo, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))))
     case 0n Nt.Ins.jump{_, _}:
       Inr{{==}}
     case 1n+(+p) Nt.Ins.jump{+f, +es}:
-      r.words(Ck.State.exps(o, s, es, ls), Ck.State.exps(o2, s, es, ls), s.exps(o, o2, mo, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs)), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o2, p, b, ws, s, fs)), +ws => r.code(Nt.Fun.code(Ck.Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), Nt.Fun.code(Ck.Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), s.code(fs, f, List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs), b => Ck.Ins.run(o2, p, b, ws, s, fs), +b => ins(o, o2, mo, p, b, ws, s, fs)))
+      r.words(Ck.State.exps(o, s, es, ls), Ck.State.exps(o2, s, es, ls), s.exps(o, o2, mo, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, f), List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs)), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o2, fs, f), List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o2, p, b, ws, s, fs)), +ws => r.code(Nt.Fun.code(Ck.Plain.find(o, fs, f), List.length(&2, Nt.Wd, ws)), Nt.Fun.code(Ck.Plain.find(o2, fs, f), List.length(&2, Nt.Wd, ws)), s.code(o, o2, mo, fs, f, List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs), b => Ck.Ins.run(o2, p, b, ws, s, fs), +b => ins(o, o2, mo, p, b, ws, s, fs)))
     case 0n Nt.Ins.goto{_, _}:
       Inr{{==}}
     case 1n+(+p) Nt.Ins.goto{+i, +es}:
-      r.words(Ck.State.exps(o, s, es, ls), Ck.State.exps(o2, s, es, ls), s.exps(o, o2, mo, s, es, ls), ws => Nt.Res.word(Ck.State.exp(o, s, i, ls), x => Nt.Res.goto(Ck.Plain.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs))), ws => Nt.Res.word(Ck.State.exp(o2, s, i, ls), x => Nt.Res.goto(Ck.Plain.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o2, p, b, ws, s, fs))), +ws => r.word(Ck.State.exp(o, s, i, ls), Ck.State.exp(o2, s, i, ls), s.exp(o, o2, mo, s, i, ls), x => Nt.Res.goto(Ck.Plain.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs)), x => Nt.Res.goto(Ck.Plain.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o2, p, b, ws, s, fs)), +x => r.goto.at(Ck.Plain.named(fs, Nt.Wd.fn(x)), Ck.Plain.named(fs, Nt.Wd.fn(x)), s.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs), b => Ck.Ins.run(o2, p, b, ws, s, fs), +b => ins(o, o2, mo, p, b, ws, s, fs))))
+      r.words(Ck.State.exps(o, s, es, ls), Ck.State.exps(o2, s, es, ls), s.exps(o, o2, mo, s, es, ls), ws => Nt.Res.word(Ck.State.exp(o, s, i, ls), x => Nt.Res.goto(Ck.Plain.named(o, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs))), ws => Nt.Res.word(Ck.State.exp(o2, s, i, ls), x => Nt.Res.goto(Ck.Plain.named(o2, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o2, p, b, ws, s, fs))), +ws => r.word(Ck.State.exp(o, s, i, ls), Ck.State.exp(o2, s, i, ls), s.exp(o, o2, mo, s, i, ls), x => Nt.Res.goto(Ck.Plain.named(o, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs)), x => Nt.Res.goto(Ck.Plain.named(o2, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o2, p, b, ws, s, fs)), +x => r.goto.at(Ck.Plain.named(o, fs, Nt.Wd.fn(x)), Ck.Plain.named(o2, fs, Nt.Wd.fn(x)), s.named(o, o2, mo, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs), b => Ck.Ins.run(o2, p, b, ws, s, fs), +b => ins(o, o2, mo, p, b, ws, s, fs))))
     case 0n Nt.Ins.ret{+e}:
       r.word(Ck.State.exp(o, s, e, ls), Ck.State.exp(o2, s, e, ls), s.exp(o, o2, mo, s, e, ls), w => Nt.Res.ret{w, s}, w => Nt.Res.ret{w, s}, +w => Inr{{==}})
     case 1n+(+p) Nt.Ins.ret{+e}:
@@ -1269,7 +1286,7 @@ def leg(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), n: Nat, c: Nt.Ins, +ls: Ck.
     case 0n Nt.Ins.fix{+t, +x, +y, +a, _, _, +d}:
       r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.test(o2, s, t, x, y, ls), s.test(o, o2, mo, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), Ck.State.exp(o2, s, a, ls), s.exp(o, o2, mo, s, a, ls), w => Cs.Run(o, 0n, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.more{}, w => Cs.Run(o2, 0n, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.more{}, +w => leg(o, o2, mo, 0n, d, Nt.Wds.snoc(ls, w), s, fs), Inr{{==}})
     case 1n+(+p) Nt.Ins.fix{+t, +x, +y, +a, +f, +es, +d}:
-      r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.test(o2, s, t, x, y, ls), s.test(o, o2, mo, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), Ck.State.exp(o2, s, a, ls), s.exp(o, o2, mo, s, a, ls), w => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), w => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o2, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), +w => leg(o, o2, mo, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), r.words(Ck.State.exps(o, s, es, ls), Ck.State.exps(o2, s, es, ls), s.exps(o, o2, mo, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), s.code(fs, Nt.Fn.rt{f}, List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), b => Leg.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => l.need(Ck.Ins.run(o, p, b, ws, s, fs), Ck.Ins.run(o2, p, b, ws, s, fs), ins(o, o2, mo, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), w => u => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => leg(o, o2, mo, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))))
+      r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.test(o2, s, t, x, y, ls), s.test(o, o2, mo, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), Ck.State.exp(o2, s, a, ls), s.exp(o, o2, mo, s, a, ls), w => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), w => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o2, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o2, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), +w => leg(o, o2, mo, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), r.words(Ck.State.exps(o, s, es, ls), Ck.State.exps(o2, s, es, ls), s.exps(o, o2, mo, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o2, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), Nt.Fun.code(Ck.Plain.find(o2, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), s.code(o, o2, mo, fs, Nt.Fn.rt{f}, List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), b => Leg.need(Ck.Ins.run(o2, p, b, ws, s, fs), w => u => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => l.need(Ck.Ins.run(o, p, b, ws, s, fs), Ck.Ins.run(o2, p, b, ws, s, fs), ins(o, o2, mo, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), w => u => Cs.Run(o2, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => leg(o, o2, mo, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))))
     case 0n Nt.Ins.jump{_, _}:
       Inr{{==}}
     case 1n+(+p) Nt.Ins.jump{+f, +es}:

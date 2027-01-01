@@ -74,7 +74,7 @@ def rule(o: Ow.Own) -> Ck.Rule:
     case Ow.Own.all{}:
       Ck.Rule.all()
     case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _, _, _}:
-      Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}}
+      Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}, True{}}
 
 # the lane may load the word x
 def Ok(+o: Ow.Own, +x: Nat) -> Bool:
@@ -411,15 +411,15 @@ def all.put(+x: Nat) -> {Ck.Put.ok(Ck.Rule.all(), x) == True{} : Bool}:
 
 # without the word 0
 def Strict(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots()) -> Ck.Rule:
-  Ck.Rule{Lm.Start(q), Spans.of(Shown(ks)), Spans.of(ts), Spans.of(ks), None{}}
+  Ck.Rule{Lm.Start(q), Spans.of(Shown(ks)), Spans.of(ts), Spans.of(ks), None{}, True{}}
 
 def less.back(+s: Nat, +h: Sp.Le(1n, s)) -> Sp.Le(Nat.add(Nat.sub(s, 1n), 1n), s):
   %K.add.comm(1n, Nat.sub(s, 1n)) : Sp.Le(_, s)
   %Equal.sym(Nat, 1n+Nat.sub(s, 1n), s, K.le.sub(1n, s, h)) : Sp.Le(_, s)
   K.le.refl(s)
 
-def loose(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +s: Sp.Le(1n, Lm.Start(q))) -> Mo.More(Strict(q, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}}):
-  (K.le.of_zero(Lm.Start(q)), (Mo.within.refl(Spans.of(Shown(ks))), ((Inl{less.back(Lm.Start(q), s)}, Mo.cover.of(Spans.of(ts), Spans.of(ts), Lm.Start(q), Mo.within.refl(Spans.of(ts)))), (Mo.within.refl(Spans.of(ks)), {==}))))
+def loose(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +s: Sp.Le(1n, Lm.Start(q))) -> Mo.More(Strict(q, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}, True{}}):
+  (K.le.of_zero(Lm.Start(q)), (Mo.within.refl(Spans.of(Shown(ks))), ((Inl{less.back(Lm.Start(q), s)}, Mo.cover.of(Spans.of(ts), Spans.of(ts), Lm.Start(q), Mo.within.refl(Spans.of(ts)))), (Mo.within.refl(Spans.of(ks)), ({==}, {==})))))
 
 def start.one(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ens: Nat, h: Lh.Apart(y, q, ks, ens)) -> Sp.Le(1n, Lm.Start(q)):
   (s, _) = h
@@ -439,7 +439,7 @@ def ok(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs
     case Ow.Own.all{} _ _:
       all.may(Adr(w, i))
     case Ow.Own.lane{+p, +ks, +ens, _, _, _, +ts, _, +dp, +wb} Tuple{f, Tuple{Tuple{Tuple{+ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}} h0:
-      Mo.ok(Strict(p, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(p, ts), Spans.of(ks), None{}}, Adr(w, i), loose(p, ks, ts, start.one(y, p, ks, ens, ak)), cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, marked.off(t, d, xs, m, new, old, ks, dp, wb, w, h0), i, lt))
+      Mo.ok(Strict(p, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(p, ts), Spans.of(ks), None{}, True{}}, Adr(w, i), loose(p, ks, ts, start.one(y, p, ks, ens, ak)), cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, marked.off(t, d, xs, m, new, old, ks, dp, wb, w, h0), i, lt))
 
 # FACT: a load that the lane may do is a load
 def plain.if(b: Bool, +x: Maybe<&2, Nt.Wd>, +v: Nt.Wd, e: {Bool.pick(Maybe<&2, Nt.Wd>, b, x, None{}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {x == Some{v} : Maybe<&2, Nt.Wd>}:
@@ -486,7 +486,7 @@ def all.free(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +ens: Nat, +r0: Sp.
       {==}
     case 1n++p:
       and.two(Put.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, Nat.add(p, a)), Puts.ok(Ow.Own.lane{q, ks, ens, r0, m0, us, ts, pg, dp, wb}, a, p),
-        Mo.put(Strict(q, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}}, Nat.add(p, a), loose(q, ks, ts, st), free.put(q, ks, ts, a, k, p, le, h)),
+        Mo.put(Strict(q, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(q, ts), Spans.of(ks), None{}, True{}}, Nat.add(p, a), loose(q, ks, ts, st), free.put(q, ks, ts, a, k, p, le, h)),
         all.free(q, ks, ts, ens, r0, m0, us, pg, dp, wb, st, a, p, k, K.le.trans(p, 1n+p, k, K.le.succ(p, p, K.le.refl(p)), le), h))
 
 def all.puts(+a: Nat, n: Nat) -> {Puts.ok(Ow.Own.all{}, a, n) == True{} : Bool}:

@@ -18,13 +18,13 @@ def Spans() -> Data:
   List<&2, Span>
 
 # lo: no word before it, but those of seen. seen: words that may be loaded and not stored. off: words that may be neither. shut: words that may be loaded only.
-# forks: the addresses at which a frame may be made, or none for each address
+# forks: the addresses at which a frame may be made, or none for each address. marks: if the run asks that a heap is right at a mark
 type Rule is Data:
-  Rule{lo: Nat, seen: Spans(), off: Spans(), shut: Spans(), forks: Maybe<&2, List<&2, Nat>>}
+  Rule{lo: Nat, seen: Spans(), off: Spans(), shut: Spans(), forks: Maybe<&2, List<&2, Nat>>, marks: Bool}
 
 # everything is allowed
 def Rule.all() -> Rule:
-  Rule{0n, Nil{}, Nil{}, Nil{}, None{}}
+  Rule{0n, Nil{}, Nil{}, Nil{}, None{}, False{}}
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -46,13 +46,13 @@ def Among(as: List<&2, Nat>, +x: Nat) -> Bool:
 # the word x may be loaded
 def Ok(o: Rule, +x: Nat) -> Bool:
   match o:
-    case Rule{lo, seen, off, _, _}:
+    case Rule{lo, seen, off, _, _, _}:
       (Nat.is_le(lo, x) && Bool.not(In(off, x))) || In(seen, x)
 
 # the word x may be stored
 def Put.ok(o: Rule, +x: Nat) -> Bool:
   match o:
-    case Rule{lo, _, off, shut, _}:
+    case Rule{lo, _, off, shut, _, _}:
       Nat.is_le(lo, x) && (Bool.not(In(off, x)) && Bool.not(In(shut, x)))
 
 # n words from a on
@@ -181,7 +181,7 @@ def State.next(s: Nt.State) -> Nat:
 # a frame may be made at the address a
 def Fork.ok(o: Rule, t: Nt.Cell, +a: Nat) -> Bool:
   match o t:
-    case Rule{_, _, _, _, Some{as}} Nt.Cell.frame{}:
+    case Rule{_, _, _, _, Some{as}, _} Nt.Cell.frame{}:
       Among(as, a)
     case _ _:
       True{}
@@ -205,14 +205,20 @@ def Is.bulk(f: Nt.Fn) -> Bool:
     case Nt.Fn.def{_, _, _}:
       False{}
 
-# the function f, when it has no mark
-def Plain.find(+fs: List<&2, Nt.Fun>, +f: Nt.Fn) -> Maybe<&2, Nt.Fun>:
-  Bool.pick(Maybe<&2, Nt.Fun>, Is.bulk(f), None{}, Nt.Fun.find(fs, f))
+# f has a mark that the rule asks about
+def Marked(o: Rule, +f: Nt.Fn) -> Bool:
+  match o:
+    case Rule{_, _, _, _, _, m}:
+      m && Is.bulk(f)
 
-def Plain.named(+fs: List<&2, Nt.Fun>, f: Maybe<&2, Nt.Fn>) -> Maybe<&2, Nt.Fun>:
+# the function f, when it has no mark
+def Plain.find(+o: Rule, +fs: List<&2, Nt.Fun>, +f: Nt.Fn) -> Maybe<&2, Nt.Fun>:
+  Bool.pick(Maybe<&2, Nt.Fun>, Marked(o, f), None{}, Nt.Fun.find(fs, f))
+
+def Plain.named(+o: Rule, +fs: List<&2, Nt.Fun>, f: Maybe<&2, Nt.Fn>) -> Maybe<&2, Nt.Fun>:
   match f:
     case Some{+g}:
-      Plain.find(fs, g)
+      Plain.find(o, fs, g)
     case None{}:
       None{}
 
@@ -255,7 +261,7 @@ def Call.if(bulk: Bool, +o: Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State,
 
 # a call of f with the words ws in s
 def Call.run(+o: Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res) -> Nt.Res:
-  Call.if(Is.bulk(f), o, f, ws, s, all, go)
+  Call.if(Marked(o, f), o, f, ws, s, all, go)
 
 def Ins.run(+own9: Rule, n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   match n c:
@@ -290,17 +296,17 @@ def Ins.run(+own9: Rule, n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, 
       Nt.Res.fix(State.test(own9, s, o, x, y, ls), State.exp(own9, s, a, ls), w => Ins.run(own9, 0n, d, Nt.Wds.snoc(ls, w), s, fs), u => Nt.Res.more{})
     case 1n+(+p) Nt.Ins.fix{o, x, y, a, f, es, +d}:
       Nt.Res.fix(State.test(own9, s, o, x, y, ls), State.exp(own9, s, a, ls), w => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), u =>
-        Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
+        Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Plain.find(own9, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b =>
           Nt.Res.need(Ins.run(own9, p, b, ws, s, fs), w => s2 => Ins.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))))
     case 0n Nt.Ins.jump{_, _}:
       Nt.Res.more{}
     case 1n+p Nt.Ins.jump{f, es}:
-      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Ins.run(own9, p, b, ws, s, fs)))
+      Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Plain.find(own9, fs, f), List.length(&2, Nt.Wd, ws)), b => Ins.run(own9, p, b, ws, s, fs)))
     case 0n Nt.Ins.goto{_, _}:
       Nt.Res.more{}
     case 1n+p Nt.Ins.goto{i, es}:
       Nt.Res.words(State.exps(own9, s, es, ls), +ws => Nt.Res.word(State.exp(own9, s, i, ls), x =>
-        Nt.Res.goto(Plain.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ins.run(own9, p, b, ws, s, fs))))
+        Nt.Res.goto(Plain.named(own9, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ins.run(own9, p, b, ws, s, fs))))
     case _ Nt.Ins.ret{e}:
       Nt.Res.word(State.exp(own9, s, e, ls), w => Nt.Res.ret{w, s})
     case _ Nt.Ins.trap{}:
