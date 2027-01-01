@@ -229,12 +229,19 @@ def le.down(+lo: Nat, +lo2: Nat, +x: Nat, l: {Nat.is_le(lo2, lo) == True{} : Boo
 def below(+lo: Nat, +lo2: Nat, +off: Ck.Spans(), +off2: Ck.Spans(), +x: Nat, +l: {Nat.is_le(lo2, lo) == True{} : Bool}, +f: Cover(off2, off, lo), +h: {(Nat.is_le(lo, x) && Bool.not(Ck.In(off, x))) == True{} : Bool}) -> {(Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x))) == True{} : Bool}:
   K.and.i(Nat.is_le(lo2, x), Bool.not(Ck.In(off2, x)), le.down(lo, lo2, x, l, K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), h)), not.flip(Ck.In(off, x), Ck.In(off2, x), e => in.cover(off2, off, lo, x, K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), h), f, e), K.and.r(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), h)))
 
+def below0(+lo: Nat, +lo2: Nat, +marks: Bool, +off: Ck.Spans(), +off2: Ck.Spans(), +x: Nat, +l: {Nat.is_le(lo2, lo) == True{} : Bool}, +f: Cover(off2, off, lo), +h: {(Nat.is_le(lo, x) && (Ck.Past0(marks, x) && Bool.not(Ck.In(off, x)))) == True{} : Bool}) -> {(Nat.is_le(lo2, x) && (Ck.Past0(marks, x) && Bool.not(Ck.In(off2, x)))) == True{} : Bool}:
+  +a = K.and.l(Nat.is_le(lo, x), Ck.Past0(marks, x) && Bool.not(Ck.In(off, x)), h)
+  +b = K.and.r(Nat.is_le(lo, x), Ck.Past0(marks, x) && Bool.not(Ck.In(off, x)), h)
+  +g = below(lo, lo2, off, off2, x, l, f, K.and.i(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)), a, K.and.r(Ck.Past0(marks, x), Bool.not(Ck.In(off, x)), b)))
+  K.and.i(Nat.is_le(lo2, x), Ck.Past0(marks, x) && Bool.not(Ck.In(off2, x)), K.and.l(Nat.is_le(lo2, x), Bool.not(Ck.In(off2, x)), g), K.and.i(Ck.Past0(marks, x), Bool.not(Ck.In(off2, x)), K.and.l(Ck.Past0(marks, x), Bool.not(Ck.In(off, x)), b), K.and.r(Nat.is_le(lo2, x), Bool.not(Ck.In(off2, x)), g)))
+
 def ok(o: Ck.Rule, o2: Ck.Rule, +x: Nat, mo: More(o, o2), h: {Ck.Ok(o, x) == True{} : Bool}) -> {Ck.Ok(o2, x) == True{} : Bool}:
   match o o2 mo:
-    case Ck.Rule{+lo, +seen, +off, +shut, +forks, +marks} Ck.Rule{+lo2, +seen2, +off2, +shut2, +forks2, +marks2} Tuple{+l, Tuple{+s, Tuple{+f, _}}}:
-      or.case(Nat.is_le(lo, x) && Bool.not(Ck.In(off, x)), Ck.In(seen, x), {((Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x))) || Ck.In(seen2, x)) == True{} : Bool}, h,
-        e => or.left(Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x)), Ck.In(seen2, x), below(lo, lo2, off, off2, x, l, f, e)),
-        e => or.right(Nat.is_le(lo2, x) && Bool.not(Ck.In(off2, x)), Ck.In(seen2, x), in.within(seen, seen2, x, s, e)))
+    case Ck.Rule{+lo, +seen, +off, +shut, +forks, +marks} Ck.Rule{+lo2, +seen2, +off2, +shut2, +forks2, +marks2} Tuple{+l, Tuple{+s, Tuple{+f, Tuple{_, Tuple{_, +em}}}}}:
+      %em : {((Nat.is_le(lo2, x) && (Ck.Past0(_, x) && Bool.not(Ck.In(off2, x)))) || Ck.In(seen2, x)) == True{} : Bool}
+      or.case(Nat.is_le(lo, x) && (Ck.Past0(marks, x) && Bool.not(Ck.In(off, x))), Ck.In(seen, x), {((Nat.is_le(lo2, x) && (Ck.Past0(marks, x) && Bool.not(Ck.In(off2, x)))) || Ck.In(seen2, x)) == True{} : Bool}, h,
+        e => or.left(Nat.is_le(lo2, x) && (Ck.Past0(marks, x) && Bool.not(Ck.In(off2, x))), Ck.In(seen2, x), below0(lo, lo2, marks, off, off2, x, l, f, e)),
+        e => or.right(Nat.is_le(lo2, x) && (Ck.Past0(marks, x) && Bool.not(Ck.In(off2, x))), Ck.In(seen2, x), in.within(seen, seen2, x, s, e)))
 
 def put(o: Ck.Rule, o2: Ck.Rule, +x: Nat, mo: More(o, o2), +h: {Ck.Put.ok(o, x) == True{} : Bool}) -> {Ck.Put.ok(o2, x) == True{} : Bool}:
   match o o2 mo:
@@ -244,6 +251,15 @@ def put(o: Ck.Rule, o2: Ck.Rule, +x: Nat, mo: More(o, o2), +h: {Ck.Put.ok(o, x) 
       K.and.i(Nat.is_le(lo2, x), Bool.not(Ck.In(off2, x)) && Bool.not(Ck.In(shut2, x)), le.down(lo, lo2, x, l, a),
         K.and.i(Bool.not(Ck.In(off2, x)), Bool.not(Ck.In(shut2, x)), not.flip(Ck.In(off, x), Ck.In(off2, x), e => in.cover(off2, off, lo, x, a, f, e), K.and.l(Bool.not(Ck.In(off, x)), Bool.not(Ck.In(shut, x)), b)),
           not.flip(Ck.In(shut, x), Ck.In(shut2, x), e => in.within(shut2, shut, x, w, e), K.and.r(Bool.not(Ck.In(off, x)), Bool.not(Ck.In(shut, x)), b))))
+
+def past0(o: Ck.Rule, o2: Ck.Rule, +x: Nat, mo: More(o, o2), +h: {Ck.Rule.past0(o, x) == True{} : Bool}) -> {Ck.Rule.past0(o2, x) == True{} : Bool}:
+  match o o2 mo:
+    case Ck.Rule{_, _, _, _, _, +marks} Ck.Rule{_, _, _, _, _, +marks2} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +e}}}}}:
+      %e : {Ck.Past0(_, x) == True{} : Bool}
+      h
+
+def byte0(+o: Ck.Rule, +o2: Ck.Rule, +x: Nat, +mo: More(o, o2), +h: {Ck.Byte.ok(o, x) == True{} : Bool}) -> {Ck.Byte.ok(o2, x) == True{} : Bool}:
+  K.and.i(Ck.Rule.past0(o2, x), Ck.Put.ok(o2, x), past0(o, o2, x, mo, K.and.l(Ck.Rule.past0(o, x), Ck.Put.ok(o, x), h)), put(o, o2, x, mo, K.and.r(Ck.Rule.past0(o, x), Ck.Put.ok(o, x), h)))
 
 def puts(+o: Ck.Rule, +o2: Ck.Rule, +a: Nat, n: Nat, +mo: More(o, o2), +h: {Ck.Puts.ok(o, a, n) == True{} : Bool}) -> {Ck.Puts.ok(o2, a, n) == True{} : Bool}:
   match n:
@@ -694,7 +710,7 @@ def s.store(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +s: Nt.State, +a: Nat, 
 def s.put.of(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat) -> Un(Nt.State, Ck.State.put.of(o, w, s, a), Ck.State.put.of(o2, w, s, a)):
   match w:
     case Some{+x}:
-      s.store(o, o2, mo, s, a, x)
+      pick(Nt.State, Ck.Byte.ok(o, a), Ck.Byte.ok(o2, a), Nt.State.store(s, a, x), h => byte0(o, o2, a, mo, h))
     case None{}:
       Inl{{==}}
 

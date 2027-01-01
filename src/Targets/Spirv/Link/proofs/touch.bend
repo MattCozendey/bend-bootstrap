@@ -295,13 +295,16 @@ def byte.seen(+ru: Qr.Rule, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +yl: U32
 # Stores
 # ------
 
-# a word that may be stored may be loaded
-def put.ok(zo: Ck.Rule, +x: Nat, h: {Ck.Put.ok(zo, x) == True{} : Bool}) -> {Ck.Ok(zo, x) == True{} : Bool}:
+# a word of which one byte may be stored may be loaded
+def put.ok(zo: Ck.Rule, +x: Nat, h: {Ck.Byte.ok(zo, x) == True{} : Bool}) -> {Ck.Ok(zo, x) == True{} : Bool}:
   match zo h:
-    case Ck.Rule{+lo, +seen, +off, +shut, _, _} +g:
+    case Ck.Rule{+lo, +seen, +off, +shut, +forks, +marks} +g0:
+      +z = K.and.l(Ck.Past0(marks, x), Ck.Put.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, x), g0)
+      +g = {K.and.r(Ck.Past0(marks, x), Ck.Put.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, x), g0) : {(Nat.is_le(lo, x) && (Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)))) == True{} : Bool}}
       +l = K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)), g)
       +r = K.and.l(Bool.not(Ck.In(off, x)), Bool.not(Ck.In(shut, x)), K.and.r(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)), g))
-      %Equal.sym(Bool, Nat.is_le(lo, x), True{}, l) : {(_ && Bool.not(Ck.In(off, x))) || Ck.In(seen, x) == True{} : Bool}
+      %Equal.sym(Bool, Nat.is_le(lo, x), True{}, l) : {(_ && (Ck.Past0(marks, x) && Bool.not(Ck.In(off, x)))) || Ck.In(seen, x) == True{} : Bool}
+      %Equal.sym(Bool, Ck.Past0(marks, x), True{}, z) : {(True{} && (_ && Bool.not(Ck.In(off, x)))) || Ck.In(seen, x) == True{} : Bool}
       %Equal.sym(Bool, Bool.not(Ck.In(off, x)), True{}, r) : {(True{} && _) || Ck.In(seen, x) == True{} : Bool}
       {==}
 
@@ -331,12 +334,12 @@ def half.pick(lo0: Bool, +zo: Ck.Rule, +b: Nat, +f: {N.fits(Nms.n31(), b) == Tru
       hi(b, f)
 
 def put.mem(+zo: Ck.Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +b: Nat, +is_lo: Bool,
-  +ea: {O.Right(x1, 2n) == Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)) : U32}, +f: {N.fits(Nms.n31(), b) == True{} : Bool}, +o: {Ck.Put.ok(zo, b) == True{} : Bool}) -> Qr.Mem(zo, 56, two, pc, fp, alt, sp, acc, e, 0, x1, x2, y1, y2, m):
+  +ea: {O.Right(x1, 2n) == Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)) : U32}, +f: {N.fits(Nms.n31(), b) == True{} : Bool}, +o: {Ck.Byte.ok(zo, b) == True{} : Bool}) -> Qr.Mem(zo, 56, two, pc, fp, alt, sp, acc, e, 0, x1, x2, y1, y2, m):
   +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm =>
     Mo.put(zo, pc, fp, alt, sp, two, acc, e, 0, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm,
       (%Equal.sym(U32, O.Right(x1, 2n), Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)), ea) : Mz.Yes(Om.Half.ok(zo, _) && Mo.Half.put(zo, _));
        %Equal.sym(Nat, Mz.Word.of(Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1))), b, half.pick(is_lo, zo, b, f)) : {(Ck.Ok(zo, _) && Ck.Put.ok(zo, _)) == True{} : Bool};
-       K.and.i(Ck.Ok(zo, b), Ck.Put.ok(zo, b), put.ok(zo, b, o), o)))
+       K.and.i(Ck.Ok(zo, b), Ck.Put.ok(zo, b), put.ok(zo, b, o), K.and.r(Ck.Rule.past0(zo, b), Ck.Put.ok(zo, b), o))))
 
 def cell.mem(+zo: Ck.Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +i: Nat, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +h: U32, +b: Nat, +r: F.At(m, 0, 16, h),
   +ea: {Place(h, i) == St.At(b) : U32}, +f: {N.fits(Nms.n31(), b) == True{} : Bool}, +o: {Ck.Put.ok(zo, b) == True{} : Bool}) -> Qr.Mem(zo, 59, two, pc, fp, alt, sp, acc, e, U32.from_nat(i), x1, x2, y1, y2, m):
