@@ -38,6 +38,14 @@ import ../../Machine/group.bend as G
 import ./lanes_boot.bend as Lb
 import ./lanes_solo.bend as So
 import ./lanes_boot_keep.bend as Ke
+import ./lanes_boot_puts.bend as Pu
+import ./lanes_x2_one.bend as O
+import ./lanes_x2.bend as X
+import ./lanes_boot_goes.bend as Go
+import ./lanes_done_answer.bend as Da
+import ../../Link/proofs/boot.bend as Bt
+import ../../Link/proofs/block.bend as Bl
+import ./lanes_boot_laws.bend as Bw
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/group.bend as Sl
 import ./lanes_boot_marks.bend as Mk
@@ -320,3 +328,61 @@ def early.kept(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +lo: N.Longer(u,
       Inl{kept(u, a, q, d, lo, 0, 54, 0, z)}
     case Inr{+c}:
       Inr{count.given(u, a, q, d, lo, c)}
+
+# Behind the grow, in each case
+# -----------------------------
+
+def First(+z: X.Fixed) -> MB():
+  Mm.Buffers.at(Sv.Spirv.first(O.Fixed.code(z)), 3)
+
+def common.control(+z: X.Fixed, +u: Mm.Buffers, +p: U32, +q: U32, +d: Mm.Buffer, +ed: {Mm.Buffers.at(u, 0) == Some{d} : MB()}, +lo: N.Longer(u, Fr.Given(u, 0, q, d), 0), +lp: Yes(U32.is_lt(p, 65536)), +lq: Yes(U32.is_lt(q, 65536)),
+  +le: Yes(U32.is_le(p, q)), +pu: {W.Size(u, 0) == Some{U32.mul(p, 16384)} : Mu()}, co: Bs.Common(z, 4, u)) -> Bs.Common(z, 4, Fr.Given(u, 0, q, d)):
+  ((+c0, (+c1, +c5)), ((+prog, (+b1, +b2)), ((+cl, (+ze, +bi)), +ec))) = co
+  ((kept(u, 0, q, d, lo, 0, 0, 4, c0), (kept(u, 0, q, d, lo, 0, 1, 0, c1), kept(u, 0, q, d, lo, 0, 5, 0, c5))),
+    (((%Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, 0, q, d), 3), Mm.Buffers.at(u, 3), Fr.given.other(d, u, 0, q, 3, {==})) : {_ == First(z) : MB()}; prog),
+      (Ke.blank(u, Fr.Given(u, 0, q, d), 1, Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, 0, q, d), 1), Mm.Buffers.at(u, 1), Fr.given.other(d, u, 0, q, 1, {==})), b1),
+        Ke.blank(u, Fr.Given(u, 0, q, d), 2, Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, 0, q, d), 2), Mm.Buffers.at(u, 2), Fr.given.other(d, u, 0, q, 2, {==})), b2))),
+    ((clear.grow(Bs.Two(z), u, q, d, ed, lo, (%ed : Ze.Whole(_); ze), cl), (whole.grow(u, 0, p, q, d, ed, lp, lq, le, pu, ze), big.grow(u, p, q, d, lp, lq, le, pu, bi))), early.kept(u, 0, q, d, lo, ec))))
+
+def common.cells(+z: X.Fixed, +u: Mm.Buffers, +p: U32, +q: U32, +d: Mm.Buffer, +ed: {Mm.Buffers.at(u, 1) == Some{d} : MB()}, +lo: N.Longer(u, Fr.Given(u, 1, q, d), 1), +lp: Yes(U32.is_lt(p, 65536)), +lq: Yes(U32.is_lt(q, 65536)),
+  +le: Yes(U32.is_le(p, q)), +pu: {W.Size(u, 1) == Some{U32.mul(p, 16384)} : Mu()}, co: Bs.Common(z, 4, u)) -> Bs.Common(z, 4, Fr.Given(u, 1, q, d)):
+  ((+c0, (+c1, +c5)), ((+prog, (+b1, +b2)), ((+cl, (+ze, +bi)), +ec))) = co
+  +e0 = {Fr.given.other(d, u, 1, q, 0, {==}) : {Mm.Buffers.at(Fr.Given(u, 1, q, d), 0) == Mm.Buffers.at(u, 0) : MB()}}
+  ((kept(u, 1, q, d, lo, 0, 0, 4, c0), (kept(u, 1, q, d, lo, 0, 1, 0, c1), kept(u, 1, q, d, lo, 0, 5, 0, c5))),
+    (((%Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, 1, q, d), 3), Mm.Buffers.at(u, 3), Fr.given.other(d, u, 1, q, 3, {==})) : {_ == First(z) : MB()}; prog),
+      (blank.grow(u, 1, p, q, d, ed, lo, lp, lq, le, pu, b1),
+        Ke.blank(u, Fr.Given(u, 1, q, d), 2, Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, 1, q, d), 2), Mm.Buffers.at(u, 2), Fr.given.other(d, u, 1, q, 2, {==})), b2))),
+    ((clear.same(Bs.Two(z), u, Fr.Given(u, 1, q, d), e0, cl), (zeros.same(u, Fr.Given(u, 1, q, d), e0, ze), big.same(u, Fr.Given(u, 1, q, d), e0, bi))), early.kept(u, 1, q, d, lo, ec))))
+
+def common.bytes(+z: X.Fixed, +u: Mm.Buffers, +p: U32, +q: U32, +d: Mm.Buffer, +ed: {Mm.Buffers.at(u, 2) == Some{d} : MB()}, +lo: N.Longer(u, Fr.Given(u, 2, q, d), 2), +lp: Yes(U32.is_lt(p, 65536)), +lq: Yes(U32.is_lt(q, 65536)),
+  +le: Yes(U32.is_le(p, q)), +pu: {W.Size(u, 2) == Some{U32.mul(p, 16384)} : Mu()}, co: Bs.Common(z, 4, u)) -> Bs.Common(z, 4, Fr.Given(u, 2, q, d)):
+  ((+c0, (+c1, +c5)), ((+prog, (+b1, +b2)), ((+cl, (+ze, +bi)), +ec))) = co
+  +e0 = {Fr.given.other(d, u, 2, q, 0, {==}) : {Mm.Buffers.at(Fr.Given(u, 2, q, d), 0) == Mm.Buffers.at(u, 0) : MB()}}
+  ((kept(u, 2, q, d, lo, 0, 0, 4, c0), (kept(u, 2, q, d, lo, 0, 1, 0, c1), kept(u, 2, q, d, lo, 0, 5, 0, c5))),
+    (((%Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, 2, q, d), 3), Mm.Buffers.at(u, 3), Fr.given.other(d, u, 2, q, 3, {==})) : {_ == First(z) : MB()}; prog),
+      (Ke.blank(u, Fr.Given(u, 2, q, d), 1, Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, 2, q, d), 1), Mm.Buffers.at(u, 1), Fr.given.other(d, u, 2, q, 1, {==})), b1),
+        blank.grow(u, 2, p, q, d, ed, lo, lp, lq, le, pu, b2))),
+    ((clear.same(Bs.Two(z), u, Fr.Given(u, 2, q, d), e0, cl), (zeros.same(u, Fr.Given(u, 2, q, d), e0, ze), big.same(u, Fr.Given(u, 2, q, d), e0, bi))), early.kept(u, 2, q, d, lo, ec))))
+
+# The end of the dispatch
+# -----------------------
+
+def puts.got(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +in4: Wa.In(Fr.Given(u, a, q, d), 4), +in0: Wa.In(Gave(u, a, q, d), 0)) -> Pu.Puts([4, 0], Fr.Given(u, a, q, d), Got(u, a, q, d)):
+  (q, (Gave(u, a, q, d), ({==}, (Wh.puts(Fr.Given(u, a, q, d), 4, q, in4), (0, (Got(u, a, q, d), ({==}, (Wh.puts(Gave(u, a, q, d), 0, 0, in0), {==}))))))))
+
+def control.zero(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +in0: Wa.In(Gave(u, a, q, d), 0)) -> S.Control.is(Got(u, a, q, d), 0, 0):
+  Pt.do.read([Pt.Put{0, 0}], Gave(u, a, q, d), 0, Gi.has.in(Gave(u, a, q, d), 0, in0))
+
+def control.four(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +in4: Wa.In(Fr.Given(u, a, q, d), 4), +in0: Wa.In(Gave(u, a, q, d), 0)) -> S.Control.is(Got(u, a, q, d), 4, q):
+  Equal.trans(Mu(), Me.Read(Got(u, a, q, d), 0, 4), Me.Read(Gave(u, a, q, d), 0, 4), Some{q}, Wh.kept(Gave(u, a, q, d), 0, 0, 4, in0, {==}), Pt.do.read([Pt.Put{4, q}], Fr.Given(u, a, q, d), 4, Gi.has.in(Fr.Given(u, a, q, d), 4, in4)))
+
+def count.got(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +lo: N.Longer(u, Fr.Given(u, a, q, d), a), +in4: Wa.In(Fr.Given(u, a, q, d), 4), +in0: Wa.In(Gave(u, a, q, d), 0), h: B.Count.zero(u)) -> B.Count.zero(Got(u, a, q, d)):
+  match h:
+    case Inl{+z}:
+      Inl{got.zero(u, a, q, d, lo, in4, in0, 40, 0, {==}, {==}, z)}
+    case Inr{Tuple{+b, Tuple{+r1, Tuple{+x, +r2}}}}:
+      Inr{(got.zero(u, a, q, d, lo, in4, in0, 54, 8192, {==}, {==}, b), (got.other(u, a, q, d, lo, 1, 128, 0, {==}, r1), (x, got.other(u, a, q, d, lo, 2, 0, x, {==}, r2))))}
+
+def common.got(+z: X.Fixed, +fine: X.Fixed.fine(z), +u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +lo: N.Longer(u, Fr.Given(u, a, q, d), a), +in4: Wa.In(Fr.Given(u, a, q, d), 4), +in0: Wa.In(Gave(u, a, q, d), 0),
+  +cz: B.Count.zero(u), c4: Bs.Common(z, 4, Fr.Given(u, a, q, d))) -> Bs.Common(z, 0, Got(u, a, q, d)):
+  Ke.common(z, 4, 0, [4, 0], Fr.Given(u, a, q, d), Got(u, a, q, d), fine, puts.got(u, a, q, d, in4, in0), {==}, {==}, control.zero(u, a, q, d, in0), Inr{count.got(u, a, q, d, lo, in4, in0, cz)}, c4)
