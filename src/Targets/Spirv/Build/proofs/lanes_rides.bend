@@ -411,10 +411,8 @@ def next(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +la: Bool, +
   match a:
     case Inl{Tuple{a, x}}:
       Inl{(high(two, e, v, 0n, 4, {==}, {==}, h, a), x)}
-    case Inr{Tuple{a, Tuple{x, Inl{r}}}}:
-      Inr{(grown(two, e, v, w, h, a), (x, Inl{r}))}
-    case Inr{Tuple{a, Tuple{x, Inr{r}}}}:
-      Inr{(grown(two, e, v, w, h, a), (x, Inr{Bh.both.trans(3n, e, v, w, 3n, three(two, e, v, h), r)}))}
+    case Inr{Tuple{a, x}}:
+      Inr{(grown(two, e, v, w, h, a), x)}
 
 # The end of a dispatch with no question
 # --------------------------------------
@@ -555,8 +553,8 @@ def served.memory(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +p:
 
 def served.of(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), s: Sc.Shared.same(e, v), a: N.Served(0n, v, w)) -> N.Served(0n, e, w):
   (+q1, (+q2, _)) = s
-  (as, (ar, (+p, (+q, ((a1, a2), m))))) = a
-  (served.asks(two, e, v, w, h, q1, q2, as), (served.arrays(two, e, v, w, h, q2, ar), (p, (q, ((are(e, v, 1, p, q1, a1), a2), served.memory(two, e, v, w, p, q, h, m))))))
+  ((a0, a5), (as, (ar, (+p, (+q, ((a1, a2), m)))))) = a
+  ((stays(e, v, w, 1, read(two, e, v, 1n, {==}, {==}, h), a0), a5), (served.asks(two, e, v, w, h, q1, q2, as), (served.arrays(two, e, v, w, h, q2, ar), (p, (q, ((are(e, v, 1, p, q1, a1), a2), served.memory(two, e, v, w, p, q, h, m)))))))
 
 # LEMMA
 def served(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), a: N.Served(0n, v, w)) -> N.Served(0n, e, w):

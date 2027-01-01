@@ -153,7 +153,7 @@ def top.of(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +x: Fr.Saved, +cs: List<&2, Fr.Sa
   I.prog_env.top4(ev, m0, pe)
 
 def deep.of(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +x: Fr.Saved, +cs: List<&2, Fr.Saved>, +pg: Nat, +at: U32, +kc: U32, +m0: Mm.Buffers, fx: Ma0.Fixed(nr, b, ev, x, cs, pg, at, kc, m0)) -> Li.Le(1n+Fr.Depth(Con{x, cs}), Nms.n16()):
-  ((_, (+hd, _)), _) = fx
+  ((_, ((+hd, _), _)), _) = fx
   Li.le([Ma0.Depth(ev, b), List.length(&2, Fr.Saved, cs)], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.k{15n}}], Li.E.a{Li.E.k{2n}, Li.E.v{1n}}, Li.E.k{16n}, (hd, Unit{}), {==})
 
 def calm.zero(+m: Mm.Buffers, +two: U32, h: Aw.Calm(m, two)) -> S.Control.is(m, 0, 0):

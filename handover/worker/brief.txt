@@ -1,0 +1,37 @@
+YOU PROVE ONE PACKAGE of open laws of draft PR 53 (a program on many GPU lanes, proven in Bend). You work alone in your own cloud session, on your own branch. Others prove the other packages at the same time.
+
+READ FIRST: AGENTS.md (it rules, never edit it), this file, handover/worker/packages.txt (your package and its neighbours), handover/join/owner.txt, and the heads of the files that your package names. The proofs are in P = src/Targets/Spirv/Build/proofs.
+
+HOW TO JUDGE  Only our own solver judges. No Lean, no bend binary, no bend linter.
+  1. python3 handover/worker/par.py FILE ; names.py FILE ; scope.py FILE       unbalanced brackets, unknown names, unbound variables (a second each)
+  2. bun tools/bend-synth/preflight.ts FILE                                    syntax traps
+  3. bash handover/worker/all.sh FILE 400 30                                   judges ALL defs of the file. It passes only with "N found, 0 refused, 0 unknown"
+     bash handover/worker/part.sh FILE DEF...                                  only these defs; the result is in .cache/work/o_part_NAME (NAME without .bend)
+     bash handover/worker/each.sh FILE 9000                                    each def alone, when the whole file needs too much memory; part.sh must have made the book before
+  python3 handover/worker/df.py FILE DEF...                                    prints defs with their comments (better than reading whole files)
+  For a search: bun src/Solver/scripts/solve.ts BOOK.bendtt hole:<def> ask:<def>. If node_modules is missing: bun install.
+  Run slow checks in the background. Keep tool output small (| cut -c1-300 | head).
+
+RULES
+  - No law gets weaker, no new premise on a law, no hole, no axiom. A law text changes only when it is shown false: then stop on it, write the counterexample, and tell the main session. What another package proves is a premise of your def, with its name (a def ending in .law).
+  - New files only. Import the files of others, do not edit them, except a proof that a merge broke. Never edit: any .md, the submodule bend, src/solver_contract, src/Book, src/Shared/DataForm.lean, src/Targets/*/Model outside proofs/, src/Targets/Spirv/Machine/group.bend, tests, gates, src/main.bend.
+  - A lemma may be there already: look with git grep "^def .*NAME" before you prove. The shortest way is the best: proof quality does not matter.
+  - No review sweeps, no new tests, no pull request, no comments on GitHub, no agents or sessions of your own.
+  - The repo is public: no names, e-mails or local paths in files or commits. No model names.
+
+BEND TRAPS
+  - `match` and tuple patterns only on parameters or fields, in binder order, once, BEFORE the statements. For an expression make a helper def with it as a parameter.
+  - A value used twice needs `+` at its binder (`+x`). A premise that is a function can be used once only. A premise whose type names a matched variable must be matched too.
+  - More than about 25 parameters: "the kernel cannot say this program": bundle them in a Data. The same message comes when a parameter has the name of a def that the body calls.
+  - Bad names: is, where, on (as a variable), law, Or, Kind. Defs must stand before their use.
+  - A recursive def that gives Data matches the list first.
+  - Rewrite: %e : T(_) ; t   with e : {a == b} proves T(b) from t : T(a). Equal.trans(T,a,b,c,e1,e2), Equal.sym(T,a,b,e), Equal.cong(A,B,f,a,b,e).
+  - Kit: src/Shared/proofs/kit.bend (K.and.*, K.p2.fst/snd, K.le.*, K.ff, K.ft, K.some.inj). Hp.Ex, Gc.And, Gc.Alt, Gc.Le are the Data connectives: (x, h), (a, b), Inl{..}/Inr{..}.
+  - Large closed numbers (pages, 2^30) as Nat: keep them behind a variable.
+
+GIT  Commit small and often. Push to your own branch only (git push -u origin <your branch>), after each judged file. A commit that does not hold starts with UNFINISHED. End each commit message with:
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01JykXMNxo66YaMZ8pebnzXw
+  The common base is origin/claude/lucid-cori-bykx9j. Merge it into your branch at the start of each new law (git fetch origin claude/lucid-cori-bykx9j && git merge --no-edit FETCH_HEAD). Never rebase, never force.
+
+REPORT  with send_message to session_01JykXMNxo66YaMZ8pebnzXw, at most 12 lines: when a law of your list holds (commit, file, "N found, 0 refused"), when a law text is false, or when you are blocked. Not for anything else. Then go on with the next law of your package until all of it holds.

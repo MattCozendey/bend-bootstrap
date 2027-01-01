@@ -405,8 +405,19 @@ def Fails(+n: U32, +x: Me.St) -> Bool:
 def Fetched(+n: U32, +x: Me.St) -> Me.St:
   L.From(L.Does(L.Fetch.code(), n, x), x)
 
+def ran(+n: U32, +x: Me.St, m: Maybe<&2, Me.St>, +k: Nat, +o: {Nat.is_eq(0n, k) == False{} : Bool}, h: Of(L.Deed.ran(n, m), k)) -> Of(L.Deed.op(n, L.From(m, x)), k):
+  match m:
+    case None{}:
+      both(Of(L.Deed.op(n, x), k), L.Deed.plain{}, k, h, o)
+    case Some{+y}:
+      h
+
+def ran.in(+n: U32, +x: Me.St, +k: Nat, +o: {Nat.is_eq(0n, k) == False{} : Bool}, h: Gc.And(No(Fails(n, x)), Of(L.Deed.ran(n, L.Does(L.Fetch.code(), n, x)), k))) -> Gc.And(No(Fails(n, x)), Of(L.Deed.op(n, Fetched(n, x)), k)):
+  (a, b) = h
+  (a, ran(n, x, L.Does(L.Fetch.code(), n, x), k, o, b))
+
 def of.in(+n: U32, +x: Me.St, +d: L.Deed, +k: Nat, +e: {L.Deed.of(n, x) == d : L.Deed}, +m: Of(d, k), +o: {Nat.is_eq(0n, k) == False{} : Bool}) -> Gc.And(No(Fails(n, x)), Of(L.Deed.op(n, Fetched(n, x)), k)):
-  second(Fails(n, x), L.Deed.fails{}, L.Deed.op(n, Fetched(n, x)), k, (%Equal.sym(L.Deed, L.Deed.of(n, x), d, e) : Of(_, k); m), o)
+  ran.in(n, x, k, o, second(Fails(n, x), L.Deed.fails{}, L.Deed.ran(n, L.Does(L.Fetch.code(), n, x)), k, (%Equal.sym(L.Deed, L.Deed.of(n, x), d, e) : Of(_, k); m), o))
 
 def right.jump(+n: U32, +x: Me.St, +k: Nat, +o: {Nat.is_eq(0n, k) == False{} : Bool}, +p: {Nat.is_eq(1n, k) == False{} : Bool}, h: Gc.And(No(Fails(n, x)), Of(L.Deed.op(n, Fetched(n, x)), k))) -> Gc.And(No(Fails(n, x)), Jumps(k, n, Fetched(n, x))):
   (a, b) = h

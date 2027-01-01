@@ -2,7 +2,7 @@
 # =====================================================================
 #
 # LEMMA own: the lane has one task, Runs of ./lanes_next_call.bend, whose clause holds behind the pass. The first lane may have parked the program too, when it works for an offer: its place is as it was, when the pass leaves the arrays and
-# the two high words of the list of frames (Aside). So all tasks in the hand of the lane hold (Tasks.own of ./lanes_rest_all.bend).
+# the two high words of the list of frames, or 0 is there (Aside). So all tasks in the hand of the lane hold (Tasks.own of ./lanes_rest_all.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -13,6 +13,8 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as Lo
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
+import ../../Link/proofs/state.bend as Ls
+import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/slice.bend as Sc
 import ./lanes_state.bend as S
@@ -48,7 +50,7 @@ def Tasks() -> Data:
 
 # what the pass leaves for the parked program
 def Quiet(+cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), 0n) == Some{s} : Maybe<&2, S.Space>}, Gc.And(Pk.Highs(s, w), Sc.Buffer.same(w, u, 2))))
+  Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), 0n) == Some{s} : Maybe<&2, S.Space>}, Gc.And(Is.Counts(s, u, w), Sc.Buffer.same(w, u, 2))))
 
 def Aside(l: Nat, own: Maybe<&2, S.Own>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match l own:
@@ -76,7 +78,22 @@ def keeps(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, k: Le.Wrote(
   (_, (kp, _)) = k
   V.program(g, 0n, Nil{}, Nil{}, Nil{}, cs, u, w, kp)
 
-def parks.at(+g: N.Prog, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +said: Nats(), +k: Le.Wrote(g, 0n, S.Cells{m, shown, notes, ss}, u, w), +st: Re.Step(g, 0n, Nil{}, Nil{}, Nil{}, S.Cells{m, shown, notes, ss}, S.Cells{m, shown, notes, ss}, u, w), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}), +of: {S.Spaces.of(ss, 0n) == Some{s} : Maybe<&2, S.Space>}, +hi: Pk.Highs(s, w), +ar: Sc.Buffer.same(w, u, 2),
+def count(+v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +x: Mm.Buffers, +i: U32, +a: {Me.Read(v, 1, i) == Me.Read(u, 1, i) : Maybe<&2, U32>}, +b: {Me.Read(x, 1, i) == Me.Read(w, 1, i) : Maybe<&2, U32>}, z: {Me.Read(v, 1, i) == Some{0} : Maybe<&2, U32>}, h: Is.Kept.zero(u, w, i)) -> {Me.Read(x, 1, i) == Some{0} : Maybe<&2, U32>}:
+  match h:
+    case Inl{e}:
+      Equal.trans(Maybe<&2, U32>, Me.Read(x, 1, i), Me.Read(w, 1, i), Some{0}, b, Equal.trans(Maybe<&2, U32>, Me.Read(w, 1, i), Me.Read(u, 1, i), Some{0}, e,
+        Equal.trans(Maybe<&2, U32>, Me.Read(u, 1, i), Me.Read(v, 1, i), Some{0}, Equal.sym(Maybe<&2, U32>, Me.Read(v, 1, i), Me.Read(u, 1, i), a), z)))
+    case Inr{e}:
+      Equal.trans(Maybe<&2, U32>, Me.Read(x, 1, i), Me.Read(w, 1, i), Some{0}, b, e)
+
+def highs(+s: S.Space, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +x: Mm.Buffers, +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1), z: Pk.Highs(s, v), h: Is.Counts(s, u, w)) -> Pk.Highs(s, x):
+  (z1, z2) = z
+  (h1, h2) = h
+  +i = U32.add(Ls.At(Nat.sub(S.Space.watch(s, 0n), 1n)), 1)
+  +j = U32.add(Ls.At(S.Space.watch(s, 958n)), 1)
+  (count(v, u, w, x, i, V.at.read(u, v, 1, i, ev), V.at.read(w, x, 1, i, ex), z1, h1), count(v, u, w, x, j, V.at.read(u, v, 1, j, ev), V.at.read(w, x, 1, j, ex), z2, h2))
+
+def parks.at(+g: N.Prog, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +said: Nats(), +k: Le.Wrote(g, 0n, S.Cells{m, shown, notes, ss}, u, w), +st: Re.Step(g, 0n, Nil{}, Nil{}, Nil{}, S.Cells{m, shown, notes, ss}, S.Cells{m, shown, notes, ss}, u, w), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}), +of: {S.Spaces.of(ss, 0n) == Some{s} : Maybe<&2, S.Space>}, +hi: Is.Counts(s, u, w), +ar: Sc.Buffer.same(w, u, 2),
   +x: Mm.Buffers, +y: S.View.of(w, 0n, N.Prog.two(g), x), +id: Nat, +o: S.Offer, +r: Nc0.Beside, +fs: S.Frames(), +es: List<&2, S.Entry>, +v: Mm.Buffers, +vo: S.View.of(u, 0n, N.Prog.two(g), v), r1: S.Record.at(S.Cells{m, shown, notes, ss}, id, S.Offer.frame(o), fs), r2: S.Records.at(es, S.Cells{m, shown, notes, ss}), +a: N.Root.parks(g, es, r, fs, id, said, S.Cells{m, shown, notes, ss}, s, v)) ->
     N.Task.parks(g, said, S.Cells{m, shown, notes, ss}, w, S.Task{None{}, S.Hand.parks{}, S.Point.waits{id, o, r, fs}, es}):
   +two = N.Prog.two(g)
@@ -86,7 +103,7 @@ def parks.at(+g: N.Prog, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss:
   +ab = {Hd.through(u, w, v, x, 2, Hd.two(v, u, Ta.shared(u, 0n, two, v, vo)), ar, Hd.two(x, w, Ta.shared(w, 0n, two, x, y))) : Sc.Buffer.same(v, x, 2)}
   +pg = {Hd.through(u, w, v, x, 3, Hd.three(v, u, Ta.shared(u, 0n, two, v, vo)), keeps(g, cs, u, w, k), Hd.three(x, w, Ta.shared(w, 0n, two, x, y))) : Sc.Buffer.same(v, x, 3)}
   +wo = Ta.world(g, 0n, Nil{}, Nil{}, Nil{}, m, shown, notes, ss, m, shown, notes, ss, u, w, Rw.setting(g, 0n, Nil{}, Nil{}, Nil{}, m, shown, notes, ss, m, shown, notes, ss, u, w, st, re))
-  (r1, (r2, (x, (y, (s, (of, Jp.view(g, 0n, Nil{}, Nil{}, Nil{}, m, shown, notes, ss, m, shown, notes, ss, u, w, said, id, r, fs, es, s, s, v, x, wo, ev, ex, ab, pg, links(g, cs, u, w, v, x, wrote(g, cs, u, w, v, x, k, vo, y)), same(s), Pd.highs.at(s, w, x, ex, hi), a)))))))
+  (r1, (r2, (x, (y, (s, (of, Jp.view(g, 0n, Nil{}, Nil{}, Nil{}, m, shown, notes, ss, m, shown, notes, ss, u, w, said, id, r, fs, es, s, s, v, x, wo, ev, ex, ab, pg, links(g, cs, u, w, v, x, wrote(g, cs, u, w, v, x, k, vo, y)), same(s), highs(s, v, u, w, x, ev, ex, Pd.highs.of(g, es, r, fs, id, said, cs, s, v, a), hi), a)))))))
 
 def parks(+g: N.Prog, cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +said: Nats(), +k: Le.Wrote(g, 0n, cs, u, w), +st: Re.Step(g, 0n, Nil{}, Nil{}, Nil{}, cs, cs, u, w), +re: N.Cells.real(N.Prog.layout(g), u, cs), q: Quiet(cs, u, w), vw: Hp.Ex(Mm.Buffers, x => S.View.of(w, 0n, N.Prog.two(g), x)), +own: Maybe<&2, S.Own>, +p: S.Point, +es: List<&2, S.Entry>, h: N.Task.parks(g, said, cs, u, S.Task{own, S.Hand.parks{}, p, es})) ->
     N.Task.parks(g, said, cs, w, S.Task{own, S.Hand.parks{}, p, es}):

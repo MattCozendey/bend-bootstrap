@@ -450,26 +450,35 @@ def none.wide(+us: Vs(), +more: Vs(), +f: Gt.Full(us)) -> {Gt.Heads.none(Gt.Lane
 
 def blank(+vm: Vs(), +more: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +wd: U32, +me: U32, +full: Gt.Full(vm), +own: Mine(more, wd, me), +h1: S.Vars.has(vm, Ma.Run(), 1), h: Ah.Blank(vm, more, v, ws, w)) -> Hp.Ex(Vs(), own2 => Past(vm, more, v, ws, own2, w, me)):
   match own h:
-    case Tuple{Tuple{Tuple{+g0, +a0}, Tuple{+st, _}}, _} Tuple{+us, Tuple{+y, Tuple{+x, Tuple{Tuple{+hd, +a}, Tuple{Tuple{+t, +ne}, +last}}}}}:
+    case Tuple{Tuple{Tuple{+g0, +a0}, Tuple{+st, _}}, _} Tuple{+us, Tuple{+y, Tuple{Tuple{+hd, +a}, Tuple{Tuple{Tuple{+x, Tuple{+t, +ne}}, Tuple{+m, Tuple{+hm, +nm}}}, +last}}}}:
       +k = Ma.Op.number(Ma.Op.flat_get{})
       +td = Ma.Tested(Ks.Turn.tail())
       +ys = Gt.Heads.none(us)
       +f1 = Gt.wide.full(Ks.Turn.head(), 0, 0, vm, v, us, y, {==}, full, hd)
       +f2 = none.full(us, f1)
-      +c = {(%none.wide(us, more, f1) : Gt.Runs(G.Group.op(Ma.Op.flat_get{}), k, k, Gt.Lane.vars(us, more), y, _, y); Gt.heads.none(k, k, Gt.Lane.vars(us, more), y, x, t, ne)) : Gt.Runs(G.Group.cases(Ma.Ops.all()), k, 0, Gt.Lane.vars(us, more), y, Gt.Lane.vars(ys, more), y)}
+      +c = {(%none.wide(us, more, f1) : Gt.Runs(G.Group.op(Ma.Op.flat_get{}), k, k, Gt.Lane.vars(us, more), y, _, y); Gt.heads.none(k, k, Gt.Lane.vars(us, more), y, x, t, ne, m, hm, nm)) : Gt.Runs(G.Group.cases(Ma.Ops.all()), k, 0, Gt.Lane.vars(us, more), y, Gt.Lane.vars(ys, more), y)}
       (more, ((Gt.skip(Ma.V(G.Stage()), Gt.Group.boards(), G.Group.turn(), 0, 0, Gt.Lane.vars(vm, more), v, Gt.Lane.vars(ws, more), w, Gt.own(vm, more, G.Stage(), 0, full, {==}, st),
           Gt.turn.by(k, vm, more, v, us, y, ys, more, y, ws, w, full, f2, g0, a0, hd, a, c, last)), Gt.wide.full(td, 0, 0, ys, y, ws, w, {==}, f2, last)),
         ((K.trans3(Iva.Mu(), Iva.Seven(vm), Iva.Seven(us), Iva.Seven(ys), Iva.Seven(ws), seven(Ks.Turn.head(), 0, 0, vm, v, us, y, {==}, hd), none.seven(us), seven(td, 0, 0, ys, y, ws, w, {==}, last)),
             falls(td, 0, 0, 0, Ma.Run(), 1, ys, y, Me.St{ws, w}, last, {==}, none.run(us, falls(Ks.Turn.head(), 0, 0, 0, Ma.Run(), 1, vm, v, Me.St{us, y}, hd, {==}, Inl{h1})))),
           Inl{({==}, Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 2), Mm.Buffers.at(y, 2), Mm.Buffers.at(v, 2), still(td, 0, 0, ys, y, ws, w, {==}, last), still(Ks.Turn.head(), 0, 0, vm, v, us, y, {==}, hd)))})))
 
+def no.zero(-G: Data, +e: Sh.Exp, +us: Vs(), +v: Mm.Buffers, +z: U32, a: R.Is(e, us, v, z), n: {U32.is_ne(z, 0) == True{} : Bool}, h: Gt.Zero(e, us, v)) -> G:
+  K.ff(G, Equal.trans(Bool, False{}, U32.is_ne(z, 0), True{}, Equal.sym(Bool, U32.is_ne(z, 0), False{}, Equal.cong(U32, Bool, c => U32.is_ne(c, 0), z, 0,
+    K.some.inj(U32, z, 0, Equal.trans(Maybe<&2, U32>, Some{z}, Me.Exp.eval(e, 0, us, v), Some{0}, Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, 0, us, v), Some{z}, a), h)))), n))
+
 # no such word is read
+def no.both(+us: Vs(), +v: Mm.Buffers, s: Gc.Alt(Gt.Zero(Gt.Arrays.test(), us, v), Gt.Zero(Ma.V(G.Me()), us, v)), h: Gc.And(Mu.Header(us, v), Mu.Helper(us, v))) -> Empty:
+  match s h:
+    case Inl{s} Tuple{Tuple{+z, Tuple{a, n}}, _}:
+      no.zero(Empty, Gt.Arrays.test(), us, v, z, a, n, s)
+    case Inr{s} Tuple{_, Tuple{+z, Tuple{a, n}}}:
+      no.zero(Empty, Ma.V(G.Me()), us, v, z, a, n, s)
+
 def no.heads(m: Gt.Mid, +more: Vs(), s: Ah.Seen(m, more), h: Mu.Mid.heads(m, more)) -> Empty:
   match m s h:
-    case Gt.Mid{+k, +xs, +y, _, _} s Tuple{+e, Tuple{+z, Tuple{+a, +n}}}:
-      K.ff(Empty, Equal.trans(Bool, False{}, U32.is_ne(z, 0), True{}, Equal.sym(Bool, U32.is_ne(z, 0), False{}, Equal.cong(U32, Bool, c => U32.is_ne(c, 0), z, 0,
-        K.some.inj(U32, z, 0, Equal.trans(Maybe<&2, U32>, Some{z}, Me.Exp.eval(Gt.Arrays.test(), 0, Gt.Lane.vars(xs, more), y), Some{0}, Equal.sym(Maybe<&2, U32>, Me.Exp.eval(Gt.Arrays.test(), 0, Gt.Lane.vars(xs, more), y), Some{z}, a),
-          (%e : Gt.Only(U32.is_eq(_, Ma.Op.number(Ma.Op.flat_get{})), Gt.Zero(Gt.Arrays.test(), Gt.Lane.vars(xs, more), y)); s))))), n))
+    case Gt.Mid{+k, +xs, +y, _, _} s Tuple{+e, h}:
+      no.both(Gt.Lane.vars(xs, more), y, (%e : Gt.Only(U32.is_eq(_, Ma.Op.number(Ma.Op.flat_get{})), Gc.Alt(Gt.Zero(Gt.Arrays.test(), Gt.Lane.vars(xs, more), y), Gt.Zero(Ma.V(G.Me()), Gt.Lane.vars(xs, more), y))); s), h)
 
 def quiet(+m: Gt.Mid, +more: Vs(), s: Ah.Seen(m, more), h: Gc.Alt(Gt.Mid.quiet(m, more), Mu.Mid.heads(m, more))) -> Gt.Mid.quiet(m, more):
   match h:

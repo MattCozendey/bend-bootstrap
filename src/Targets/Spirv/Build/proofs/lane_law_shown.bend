@@ -47,7 +47,7 @@ def Shut() -> List<&2, Gc.Spot>:
   [Gc.Spot{2000n, 2n}, Gc.Spot{12100n, 6n}, Gc.Spot{End(), 64n}]
 
 def Lane() -> Bl.Where:
-  Bl.Where{Places(), Hands(), Shut(), 8256n, 24n, Some{40n}}
+  Bl.Where{Places(), Hands(), Shut(), 8256n, 0n, Some{40n}}
 
 def Eng() -> Hp.Eng:
   Hp.Eng{Pages(), Pages(), Nil{}}
@@ -84,7 +84,7 @@ def place() -> Lc.Place(Tune.layout(), Places(), Gc.Lim.none{}, Shut(), Hands(),
 def fits() -> Lc.Fits(Tune.layout(), Places(), Regs(), Nil{}, Nil{}):
   Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}
 
-def marks() -> Mk.Marks(Ro.Mem(), 8256n, 1n, 24n):
+def marks() -> Mk.Marks(Ro.Mem(), 8256n, 1n, 0n):
   ({==}, {==})
 
 # what the lane watches is the frame F
@@ -94,7 +94,7 @@ def watched.of(+u: Nt.Wd, +e: {Nt.Mem.get(Ro.Mem(), 8257n) == u : Nt.Wd}, h: Sh.
 def frame() -> Sh.Sees.at(Re.Frames.tree([Sn.Fr()]), Ro.Mem(), Nil{}, Nil{}, Shut(), Gc.At.word{Ro.Frame()}):
   ({==}, ({==}, ({==}, ({==}, Inr{Inr{Inl{(Inl{({==}, {==})}, ({==}, (({==}, {==}), (({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}})))), Unit{}))))}}}))))
 
-def space() -> Lc.Space(Tune.layout(), Places(), Gc.Lim.none{}, Shut(), 8256n, 24n, Ro.Mem(), Regs(), Eng(), Nil{}, Nil{}, Nil{}, Gc.Tree.nil{}, Watched()):
+def space() -> Lc.Space(Tune.layout(), Places(), Gc.Lim.none{}, Shut(), 8256n, 0n, Ro.Mem(), Regs(), Eng(), Nil{}, Nil{}, Nil{}, Gc.Tree.nil{}, Watched()):
   (fits(), ({==}, (({==}, {==}), ({==}, ((Unit{}, Unit{}), (marks(), (watched.of(Ro.Frame(), {==}, frame()), Unit{})))))))
 
 def flats() -> Ah.Flats(Ro.Mem(), Pages()):
@@ -111,4 +111,4 @@ def Steps() -> Nat:
 
 # FACT: all premises at once, and what Block.law says of them
 def holds(+n: Nat) -> Law.Goal(Fix(), Lane(), Here(), Watched(), Call(), Args(), Ss.Go.jump{Ne.F(0n)}, n, Steps()):
-  Law.block()(Fix())(Lane())(Here())(Watched())(Call())(Args())(Ss.Go.jump{Ne.F(0n)})(n)(Steps())(fine())(lanes())(watch())({==})({==})(tight())(sees())({==})({==})({==})
+  Law.open.law(Fix(), Lane(), Here(), Watched(), Call(), Args(), Ss.Go.jump{Ne.F(0n)}, n, Steps(), fine(), lanes(), watch(), {==}, {==}, tight(), sees(), {==}, {==}, {==})

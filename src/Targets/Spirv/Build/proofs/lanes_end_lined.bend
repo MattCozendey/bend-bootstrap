@@ -186,10 +186,10 @@ def eight(r: Bool, +b: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w: Y.Re
       (Q.link(b, False{}, two, v, u, 64n, Y.Rec(w, 0n), s, {==}, {==}, a0), (Q.link(b, False{}, two, v, u, 66n, Y.Rec(w, 1n), s, {==}, {==}, a1), (Q.link(b, False{}, two, v, u, 68n, Y.Rec(w, 2n), s, {==}, {==}, a2), (Q.link(b, False{}, two, v, u, 70n, Y.Rec(w, 3n), s, {==}, {==}, a3), (Q.link(b, False{}, two, v, u, 72n, Y.Rec(w, 4n), s, {==}, {==}, a4), (Q.link(b, False{}, two, v, u, 74n, Y.Rec(w, 5n), s, {==}, {==}, a5), (Q.link(b, False{}, two, v, u, 76n, Y.Rec(w, 6n), s, {==}, {==}, a6), Q.link(b, False{}, two, v, u, 78n, Y.Rec(w, 7n), s, {==}, {==}, a7))))))))
 
 def row(+j: Nat, +k: Nat, +w: Y.Recs, +two: Nat, +c: Bool, +u: Mm.Buffers, +id: Nat, +e8: Id.Eight(u, two, w), +a: {Y.Rec(w, Nat.add(j, k)) == S.Bytes(id) : U32}, b: S.Link.is(u, two, Gr.U(Bt.Place(c, 1n+j)), S.Bytes(id)), en: Entry(j, w, k)) ->
-    Hp.Ex(U32, x => Gc.And(S.Link.is(u, two, Gr.U(Nat.add(64n, Nat.double(Nat.add(j, k)))), x), Gc.And(S.Link.is(u, two, Gr.U(Bt.Place(c, 1n+j)), x), {U32.is_eq(x, 0) == False{} : Bool}))):
+    Hp.Ex(U32, x => Gc.And(S.Link.is(u, two, Gr.U(Nat.add(64n, Nat.double(Nat.add(j, k)))), x), Gc.And(S.Link.is(u, two, Gr.U(Bt.Place(c, 1n+j)), x), Gc.And({U32.is_eq(x, 0) == False{} : Bool}, Gc.Le(1n+Nat.add(j, k), N.Offers.most()))))):
   match en:
-    case (nz, lt):
-      (Y.Rec(w, Nat.add(j, k)), (eight.at(Nat.add(j, k), u, two, w, e8, lt), ((%Equal.sym(U32, Y.Rec(w, Nat.add(j, k)), S.Bytes(id), a) : S.Link.is(u, two, Gr.U(Bt.Place(c, 1n+j)), _); b), nz)))
+    case (nz, +lt):
+      (Y.Rec(w, Nat.add(j, k)), (eight.at(Nat.add(j, k), u, two, w, e8, lt), ((%Equal.sym(U32, Y.Rec(w, Nat.add(j, k)), S.Bytes(id), a) : S.Link.is(u, two, Gr.U(Bt.Place(c, 1n+j)), _); b), (nz, lt))))
 
 def rows(ids: List<&2, Nat>, +j: Nat, +n: Nat, +w: Y.Recs, +k: Nat, +rp: U32, +sp: U32, +two: Nat, +c: Bool, +u: Mm.Buffers, +e8: Id.Eight(u, two, w), +hk: Gc.Le(k, 9n), +hn: Gc.Le(n, 4n), +ho: {Y.Offers(w, k, rp, sp) == U32.from_nat(n) : U32}, +hj: Gc.Le(Nat.add(j, List.length(&2, Nat, ids)), n), re: Lr.Records.are(ids, w, Nat.add(j, k)),
   bo: S.Board.records(ids, u, two, Gr.U(Bt.Place(c, 1n+j)))) -> N.Rows(List.length(&2, Nat, ids), j, k, u, two, c):

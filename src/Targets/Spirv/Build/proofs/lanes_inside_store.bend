@@ -315,7 +315,7 @@ def high.one(+i: U32, h: Mr.High.one(T.Touch{True{}, 0, i})) -> Gc.Le(16n, U32.t
       g
 
 def under(+two: Nat, +i: U32, +f: Tr2.Fits(two), +h: Yes(Ls.Touch.may(Gr.U(two), T.Touch{True{}, 0, i}))) -> Gc.Le(1n+U32.to_nat(i), Sl.Slice.links(two)):
-  Tr2.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), Ls.Under(Gr.U(two), i), h))
+  Tr2.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], i)), Ls.Under(Gr.U(two), i), h))
 
 def two.fits(+two: Nat, +ro: Re.Room(two)) -> Tr2.Fits(two):
   Nu.fits.le(Nm.n32(), two, Nat.mul(64n, Sl.Slice.size(two)), Li.lin([two], [], Li.Ex.v{0n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{256n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}}, {==}, {==}), Rv.fits(two, ro))

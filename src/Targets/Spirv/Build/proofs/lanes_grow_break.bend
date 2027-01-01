@@ -327,6 +327,10 @@ def has.of(+a: U32, +k: U32, +two: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Bu
 def told.one(+k: U32, +t: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +f: H.Fine(w, Act(1, k)), +hh: H.Has(w, 38), +se: {Mm.Buffer.size(e) == U32.mul(k, 16384) : U32}) -> Told(G(1, k, t, w, d, e), 1, k):
   (four(1, k, t, w, d, e, Inl{{==}}, f, has.le(w, 4n, 38n, {==}, {==}, {==}, hh)), (%se : {W.Size(G(1, k, t, w, d, e), 1) == Some{_} : Mu()}; size.one(1, k, t, w, d, e)))
 
+# the host writes no word 1, and puts 0 in the word 5
+def served.low(+a: U32, +k: U32, +t: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +f: H.Fine(w, Act(a, k)), +g5: S.Control.is(G(a, k, t, w, d, e), 5, 0)) -> N.Served.low(w, G(a, k, t, w, d, e)):
+  (stays(a, k, t, w, d, e, 1, (({==}, ({==}, {==})), ({==}, ({==}, {==}))), f), g5)
+
 # what the host served. p: the pages before
 def served.pages(+a: U32, +k: U32, +w: Mm.Buffers, +g: Mm.Buffers, +pa: H.Place(a), +lk: S.Yes(U32.is_lt(k, 65536)), +g5: S.Control.is(g, 5, 0), +td: Told(g, a, k), +c: S.Control.is(g, N.Served.count(a), k), h: Asked(a, k, w)) -> Gc.Alt(S.Control.is(w, 0, 0), N.Served.pages(w, g)):
   match td h:
@@ -347,7 +351,7 @@ def one.of(+k: U32, +t: Nat, +two: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Bu
       +s8 = {arrays.count(k, t, w, d, e, f) : N.Word.stays(w, g, 38)}
       +s2 = {Equal.cong(MB(), Mu(), m => W.Size.of(m), Mm.Buffers.at(g, 2), Mm.Buffers.at(w, 2), arrays.same(k, t, w, d, e)) : N.Size.stays(w, g, 2)}
       (puts.of(1, k, t, two, w, d, e, fs, h, as, td, (p, (k, ((pw, (lk, sz)), (lp, Inr{Inl{c}})))), Inr{(both.words(g, 34, 4, k, c, g4), said(g, 1, k, td))}, Inl{s8}),
-        (served.pages(1, k, w, g, Inl{{==}}, lk, g5, td, c, as), (Inr{(s2, s8)}, (p, (k, ((pw, (lk, sz)), Inr{(lp, Inl{c})}))))))
+        (served.low(1, k, t, w, d, e, f, g5), (served.pages(1, k, w, g, Inl{{==}}, lk, g5, td, c, as), (Inr{(s2, s8)}, (p, (k, ((pw, (lk, sz)), Inr{(lp, Inl{c})})))))))
 
 # LAW: the walk had p pages of memory, and has k now
 def one(+k: U32, +t: Nat, +two: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +p: U32, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +h: Here(1, k, two, w, d, e), +as: Asked(1, k, w), +se: {Mm.Buffer.size(e) == U32.mul(k, 16384) : U32}, +pw: N.Pages.are(w, 1, p), +lp: S.Yes(U32.is_le(p, k))) -> Step(1, k, t, two, w, d, e):
@@ -374,7 +378,7 @@ def two.of(+k: U32, +t: Nat, +two: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Bu
       +pg = {memory.pages(k, t, w, d, e, p, dw, se, pw) : N.Pages.are(g, 1, p)}
       +rp = {(%Equal.sym(Bool, U32.is_le(p, p), Nat.is_le(U32.to_nat(p), U32.to_nat(p)), Na.le.to(p, p)) : S.Yes(_); K.le.refl(U32.to_nat(p))) : S.Yes(U32.is_le(p, p))}
       (puts.of(2, k, t, two, w, d, e, fs, h, as, td, (p, (p, ((pw, pg), (rp, Inl{{==}})))), Inl{s4}, Inr{(both.words(g, 38, 4, k, c, g4), said(g, 2, k, td))}),
-        (served.pages(2, k, w, g, Inr{{==}}, lk, g5, td, c, as), (Inl{(w0, w3)}, (p, (p, ((pw, pg), Inl{({==}, Inl{s4})}))))))
+        (served.low(2, k, t, w, d, e, f, g5), (served.pages(2, k, w, g, Inr{{==}}, lk, g5, td, c, as), (Inl{(w0, w3)}, (p, (p, ((pw, pg), Inl{({==}, Inl{s4})})))))))
 
 # LAW: the program asked for pages of the arrays. The memory has p pages, as before
 def two(+k: U32, +t: Nat, +two: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +p: U32, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +h: Here(2, k, two, w, d, e), +as: Asked(2, k, w), +w0: S.Control.is(w, 0, 4), +w3: S.Control.is(w, 3, 2), +dw: {Mm.Buffers.at(w, 1) == Some{d} : MB()}, +se: {Mm.Buffer.size(e) == Mm.Buffer.size(d) : U32}, +pw: N.Pages.are(w, 1, p)) -> Step(2, k, t, two, w, d, e):
@@ -387,4 +391,4 @@ def next.said(+waits: Bool, +w: Mm.Buffers, +g: Mm.Buffers, w0: S.Control.is(w, 
   Inl{(w0, {==})}
 
 def next.more(+k: U32, +t: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +p: U32, +w0: S.Control.is(w, 0, 0), +lk: S.Yes(U32.is_lt(k, 65536)), +se: {Mm.Buffer.size(e) == U32.mul(k, 16384) : U32}, pw: N.Pages.are(w, 1, p), lt: S.Yes(U32.is_lt(p, k))) -> N.Break.next(False{}, w, G(1, k, t, w, d, e), False{}):
-  Inr{((w0, (p, (k, ((pw, (lk, (%se : {W.Size(G(1, k, t, w, d, e), 1) == Some{_} : Mu()}; size.one(1, k, t, w, d, e)))), lt)))), ({==}, Inl{{==}}))}
+  Inr{((w0, (p, (k, ((pw, (lk, (%se : {W.Size(G(1, k, t, w, d, e), 1) == Some{_} : Mu()}; size.one(1, k, t, w, d, e)))), lt)))), ({==}, {==}))}
