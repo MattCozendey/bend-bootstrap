@@ -88,3 +88,18 @@ MINE    Next.law(q)              from the two above with lanes_halt_ruled and GA
         Mark.law(bulk)           the pass of lanes_bulk in a walk; for the four others it is impossible
         Lent.law                 as above, with GAP 5
 CLOSED  15 of 16 when these hold: Halt.law, Bulk.law and Gave.law of the five kinds. Past.law: its use in Place.law closes by Lent.law.
+
+GAP 8  a move of the cells keeps the frame of the lane apart from a watched one (number 5 once more)
+---------------------------------------------------------------------------------------------------
+LAW     Lent.law of lanes_fails_kind.bend, by Turn.law of lanes_place_watch.bend
+TEXT    lanes_meets.bend, Frames.new. Old: a next call with no more frames than waited at c, or its word is at none of the watched places.
+        New:   def Frames.new(+ws0: Nat, +i: Nat, +c: Ss.Call, +w: Nt.Wd, +m: Bl.Words(), +d: Ss.Call, +w2: Nt.Wd, +n: Bl.Words()) -> Data:
+                 Gc.Alt(Gc.And(Gc.Le(Bl.Len(S.Call.frames(d)), Bl.Len(Bl.Call.below(c))), Meets.one(Hp.Mem.words(i, m, 1n+ws0), Bl.Call.under(c, m, w))), Lacks(Hp.Mem.words(i, n, 1n+ws0), w2))
+               with Meets.one(xs, w): the word w is at the place of one of the words xs (the other side of Lacks).
+        In words: the frames of the next call are at none of the watched places, but when they are the frames that waited, and these were at one.
+WHY     The old text says nothing of a block that makes no frame. Counterexample: gs is the watched frame, with 1+b frames, and the lane runs above the b frames below it. The first block makes the frame F on them: 1+b frames, its word at no watched place.
+        The second block makes no frame and collects: the next call gives its value to F. It has 1+b frames, and these are the frames that waited, so the old text holds by its first side. The steps ss of Cells.moved are any functions of words
+        (Gw.Step says where each cell went, and nothing keeps two cells from one place), so the word of F and the watched word may be one word behind it, when F has the function and the values of gs. Then Past.law is false for it.
+TRUE    The collector copies two live cells to two places. By reading, not run.
+MAKERS  ORDER with number 34, in New.law of lanes_road_law.bend (New.at gets c, its words and the memory before). For a block with a new frame nothing changes. For a block without one: a collection keeps two roots at two places apart. I find no such law
+        in Compiler/Runtime/proofs (gc_went.bend says where a cell goes, and not that two cells go to two places).
