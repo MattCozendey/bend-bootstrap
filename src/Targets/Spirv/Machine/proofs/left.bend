@@ -203,7 +203,7 @@ def past.word(q: Bool, +i: U32, +two: U32, +j: U32, +e: {U32.is_eq(j, i) == q : 
   match q:
     case True{}:
       K.ft(Yes(False{}), Equal.trans(Bool, True{}, U32.is_lt(j, 128) || U32.is_lt(j, My.End(two)), False{}, Equal.sym(Bool, U32.is_lt(j, 128) || U32.is_lt(j, My.End(two)), True{},
-        K.and.r(Bool.not(My.Among([1, 46, 47, 48, 49], j)), U32.is_lt(j, 128) || U32.is_lt(j, My.End(two)), (%Equal.sym(U32, j, i, U.u32.eq(j, i, e)) : Yes(My.Writes(two, _)); h))), p))
+        K.and.r(Bool.not(My.Among([1, 46, 47, 48, 49, 2], j)), U32.is_lt(j, 128) || U32.is_lt(j, My.End(two)), (%Equal.sym(U32, j, i, U.u32.eq(j, i, e)) : Yes(My.Writes(two, _)); h))), p))
     case False{}:
       {==}
 

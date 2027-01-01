@@ -82,15 +82,15 @@ def arrays(l: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, k: Sc.Buffer.
     case 1n+_ _:
       Unit{}
 
-def sees.of(+l: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, e1: Sc.Buffer.same(t, v, 1), e2: Nc.Arrays.same(l, t, v), e3: Sc.Buffer.same(t, v, 3), w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), b: N.Scan.same(t, u, two), k: Sc.Shared.same(u, v)) -> Nc.Seen(l, two, t, u):
+def sees.of(+l: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, e1: Sc.Buffer.same(t, v, 1), e2: Nc.Arrays.same(l, t, v), e3: Sc.Buffer.same(t, v, 3), w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), b: N.Scan.same(t, u, two), z: {Me.Read(u, 0, 0) == Me.Read(t, 0, 0) : Maybe<&2, U32>}, k: Sc.Shared.same(u, v)) -> Nc.Seen(l, two, t, u):
   match k:
     case (k1, (k2, k3)):
-      ((Sn.buffer(t, v, u, 1, k1, e1), (arrays(l, t, v, u, k2, e2), Sn.buffer(t, v, u, 3, k3, e3))), (w, b))
+      ((Sn.buffer(t, v, u, 1, k1, e1), (arrays(l, t, v, u, k2, e2), Sn.buffer(t, v, u, 3, k3, e3))), (w, (b, z)))
 
 def sees(+l: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(False{}, False{}, two, v, u), h: Nc.Seen(l, two, t, v)) -> Nc.Seen(l, two, t, u):
   match h:
-    case ((e1, (e2, e3)), (w, b)):
-      sees.of(l, two, t, v, u, e1, e2, e3, Sn.machine(Nat.sub(Sl.Slice.links(two), 16n), False{}, False{}, two, t, v, u, s, Sn.rest(two), w), Sn.scan.same(False{}, False{}, two, t, v, u, s, b), Q.shared(False{}, False{}, two, v, u, s))
+    case ((e1, (e2, e3)), (w, (b, z))):
+      sees.of(l, two, t, v, u, e1, e2, e3, Sn.machine(Nat.sub(Sl.Slice.links(two), 16n), False{}, False{}, two, t, v, u, s, Sn.rest(two), w), Sn.scan.same(False{}, False{}, two, t, v, u, s, b), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Me.Read(t, 0, 0), Q.same(False{}, False{}, two, v, u, 0n, Q.first.lt(two, 0n, {==}), {==}, s), z), Q.shared(False{}, False{}, two, v, u, s))
 
 def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +z: Q.Sim(False{}, False{}, N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, v)) ->
   Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, u):

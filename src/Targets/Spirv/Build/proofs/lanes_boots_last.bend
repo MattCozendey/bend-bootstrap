@@ -31,5 +31,5 @@ def last.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +d: B.Driver, +v: Fl.Val, +xs: 
 def last(t: N.Turn, +d: B.Driver, +xs: Md.Bytes(), +bs: Mm.Buffers, done: B.Done.law(), no: {B.Driver.free(d) == False{} : Bool}, right: M.Right(t), h: La.Last(t, bs), p: B.Pages.most(Mm.Buffers.settle(bs), B.Driver.most(d))) ->
   Sigma<Fl.Val, v => Sigma<Nat, k => B.Boots(False{}, k, d, B.Says.gives{Fs.Step.turn(Fl.Step.done{v})}, Next(t, v, xs), xs, bs)>>:
   match t right h:
-    case N.Turn{+g, +q, +s, +r, +e, +w} right0 Tuple{+v, Tuple{means, works}}:
+    case N.Turn{+g, +q, +s, +r, +e, +w} right0 Tuple{+v, Tuple{means, Tuple{works, _}}}:
       (v, last.of(g, q, s, d, v, xs, r, e, w, bs, right0, means, works, p, done(g)(q)(s)(d)(v)(xs)(no)))

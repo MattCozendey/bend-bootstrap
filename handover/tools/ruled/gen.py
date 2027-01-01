@@ -41,7 +41,7 @@ def deps(m,k):
     return out
 G={(m,k):deps(m,k) for m in MODS for k in R[m][2]}
 T={('!',x) for x in('touch','Steps','Step','over','Served')+AWS}
-T|={('step','Advance'),('ins_turns','Way'),('ins_turns','Fails'),('ins_turns','Lost'),('grow','TurnQ'),('grow','ask.turn')}|{(m,k) for m in INS if m in R for k in R[m][2] if re.search(NT,R[m][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
+T|={('ins_walk','Code'),('step','Advance'),('ins_turns','Way'),('ins_turns','Fails'),('ins_turns','Lost'),('grow','TurnQ'),('grow','ask.turn')}|{(m,k) for m in INS if m in R for k in R[m][2] if re.search(NT,R[m][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
 go=True
 while go:
     go=False
@@ -77,6 +77,15 @@ def copy(m,k):
     for a,q in AL[m].items():
         if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going\.read|going\.counts|going|ending|looks|Looked|Takes)\(',lambda w:'Qr.'+w[1].replace('going.read','going.pages').replace('going.counts','going.arrays')+'(ru, ',p)
         if q==AC: p=re.sub(r'\b'+a+r'\.(over|Served)\(',r'Qr.\1(ru, ',p)
+    if re.search({'ins':r'fix|jump|goto','ins_hop':r'fix|goto','ins_walk':''}.get(m,'^$'),k): # the hop of a jump asks nothing
+        # these three come only to a function without a mark
+        p=p.replace('Nt.Fun.find(','Ck.Plain.find(nr, ').replace('Nt.Fun.named(','Ck.Plain.named(nr, ')
+        def whole(t):
+            a=args(t,t.index('('))[0]; n=len(a)-1; e='prog_env(' in t # one argument more before the last
+            if a[n]!='hfind': return t
+            return t[:t.rindex('hfind')]+'Cat.found(nr, Own.Env.fs(ev), '+a[n-4-e]+', Nt.Fun{'+', '.join(a[n-3-e:n-e])+'}, hfind))'
+        p=calls(p,r'(?<![\w.])(?:Own|I)\.(?:lookup\.prog_env|fn\.bound\.find)\(',whole)
+        if m!='ins': p=p.replace('Cat.found(nr, Own.','Cat.found(nr, I.')
     return POST.get((m,k),lambda x:x)(overs(p))
 n=0
 for m in MODS:
@@ -91,7 +100,7 @@ for m in MODS:
         else: imps.append(f'import {p} as {a}')
         if q in NAT: imps.append(f"import {p.replace('/proofs/','/proofs/checked_')} as {a}c")
         if q in MOF and re.search(r'(?<![\w.])'+a+r'q\.',body): imps.append(f'import ./ruled_{MOF[q]}.bend as {a}q')
-    imps+=['import ../../Machine/proofs/host/rule.bend as Qr','import ../../Machine/proofs/host/quiet.bend as Qu','import ../../Machine/proofs/host/cell.bend as Qc','import ../../Machine/proofs/host/sure.bend as Sl0','import ../../Machine/proofs/host/awake.bend as Aw0','import ./ruled_ops.bend as Qo','import ../../../../Compiler/Native/proofs/checked.bend as Ck','import ../../../../Compiler/Native/proofs/checked_plain.bend as Cp','import ../../Machine/proofs/may.bend as My','import ../../Machine/proofs/turn_memory.bend as Mt','import ../../Machine/proofs/may_memory.bend as Mz','import ../../Machine/proofs/op_memory.bend as Mo','import ./touch.bend as Tz','import ../../Machine/proofs/host/kept.bend as Kt','import ./ruled_host_step.bend as Hsq']
+    imps+=['import ../../../../Compiler/Native/proofs/checked_at.bend as Cat','import ../../Machine/proofs/host/rule.bend as Qr','import ../../Machine/proofs/host/quiet.bend as Qu','import ../../Machine/proofs/host/cell.bend as Qc','import ../../Machine/proofs/host/sure.bend as Sl0','import ../../Machine/proofs/host/awake.bend as Aw0','import ./ruled_ops.bend as Qo','import ../../../../Compiler/Native/proofs/checked.bend as Ck','import ../../../../Compiler/Native/proofs/checked_plain.bend as Cp','import ../../Machine/proofs/may.bend as My','import ../../Machine/proofs/turn_memory.bend as Mt','import ../../Machine/proofs/may_memory.bend as Mz','import ../../Machine/proofs/op_memory.bend as Mo','import ./touch.bend as Tz','import ../../Machine/proofs/host/kept.bend as Kt','import ./ruled_host_step.bend as Hsq']
     if re.search(r'(?<![\w.])Own\.',body): imps.append(f'import ./{m}.bend as Own')
     imps=[l for i,l in enumerate(imps) if l not in imps[:i]]
     imps=[l for l in imps if l=='import Base' or re.search(r'(?<![\w.])'+re.escape(l.split(' as ')[-1])+r'\.',body)]

@@ -352,7 +352,7 @@ def seen(+ru: Rl.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +
 
 def fine(+ru: Rl.Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2), q: Does(Rl.Rule.zo(ru), n, x1, x2, y1, y2)) -> Rl.Fine(ru, two, pc, fp, alt, sp, acc, m):
   (+o, h) = q
-  Rl.fine.ins(ru, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, Rl.free(Rl.Rule.zo(ru), two, m, pc, fp, n, e, d, x1, x2, y1, y2, Mt.ins.got(Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2, i), o), Rl.cell.not(n, o), h(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(m))
+  Rl.fine.ins(ru, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, Rl.free(Rl.Rule.zo(ru), two, m, pc, fp, n, e, d, x1, x2, y1, y2, Mt.ins.got(two, Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2, i), o), Rl.cell.not(n, o), h(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(m))
 
 # the test Ma.Op.lt and the one that is not
 def less(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins(two, Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
