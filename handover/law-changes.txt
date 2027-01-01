@@ -732,6 +732,16 @@ T14 N.Calm (lanes_now.bend), the clause of a lane at a call (N.Call.at, so N.Pro
     Who needs the word 1: only the step of the model. slice of lanes_link.bend takes "the word 1 is 0" as a premise of its own now. A way that begins in the module of many lanes begins with 0 put into that word, as M of lanes_follow_start.bend does.
     Repaired: lanes_link (slice and first), lanes_next_moved (its Control now says that the word 1 is the same on both sides), lanes_next_joined, lanes_shows_call, lanes_loads_turns, lanes_home_keep, and the closed states lanes_arrives_real, lanes_home_real, lanes_real_offer, lanes_sure_real.
 
+T15 B.Came (lanes_boots.bend), the first lane was at a call some steps ago: the end of B.Road, So.Way and So.Early, so of Road.law, Done.law and Ends.law. LESS IS SAID of one word.
+    old  the way goes from the buffers v0 at the call to the buffers v of the lane
+    new  it goes to some e, and Fives(two, e, v): v is e but for the word 5 of control, the high half of an answer of the host
+    Why  Counterexample, by reading: the module of many lanes ends a dispatch with the status 0 in the mode off, so Owner.end of Machine/group.bend writes 1 into the word 5 (Host.offer). Near says nothing of that word when no question is open, so the next dispatch finds it.
+         N.Calm says 0 there at the call, no turn writes the word, and a host step that serves leaves 0 (Served.low). So no way ends at such a v, and B.Road was false at each call behind such a dispatch. So.Near leaves the word free too.
+    Held At the end of Came the status is 0 and no answer waits. No turn reads the word before the host answers the next question, and then it is 0.
+    The first module keeps its laws: the word 5 is 0 there, so the two buffers do not differ (LEMMA back of lanes_done_fives.bend), and the way ends at v as before.
+    Judged: lanes_done_fives, _boots, _solo, _solo_came, _solo_on, _solo_first, _solo_turns, _solo_early, _x2_early, _done_road in one book, 5393 found, 0 refused.
+    Open    the module of many lanes: lanes_boots_loop, lanes_call_law (Behind.law has to end at e), lanes_call_ends, _kept, _knows, and the closed state lanes_arrives_real.
+
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
     old  Goal (it works on, or it is done) or Backs (the first lane goes back to its place)
