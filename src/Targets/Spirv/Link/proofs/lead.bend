@@ -179,7 +179,7 @@ def jump(+f: Nt.Fn, +to: U32, +b: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m:
     case Inr{Inl{Tuple{_, Tuple{hf, e}}}} h0:
       %Equal.sym(U32, to, U32.add(at, 8), e) : Is.JumpOut5(Nat.add(b, 2n), n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, _, c, m, acc, io, most)
       jump.on(3n, 8, b, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, at, c, m, acc, io, most, h4, hvs, hsp, front.skip(m, U32.add(at, 1), hf), h0)
-    case Inr{Inr{Tuple{+i, Tuple{l, Tuple{_, Tuple{hf, e}}}}}} h0:
+    case Inr{Inr{Tuple{+i, Tuple{Tuple{l, _}, Tuple{_, Tuple{hf, e}}}}}} h0:
       %Equal.sym(U32, to, U32.add(at, 4), e) : Is.JumpOut5(Nat.add(b, 2n), n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, _, c, m, acc, io, most)
       jump.on(i, 4, b, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, at, c, m, acc, io, most, K.le.trans(1n+i, 4n, top, l, h4), hvs, hsp, hf, h0)
 
@@ -229,7 +229,7 @@ def call(+f: Nt.Fn, +to: U32, +b: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, N
     case Inr{Inl{Tuple{_, Tuple{hf, e}}}} h0:
       %Equal.sym(U32, to, U32.add(at, 8), e) : Is.CallOut5(Nat.add(b, 2n), n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, _, ar, r, c, m, acc, io, most)
       call.on(3n, 8, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most, h4, hvs, hsp, front.skip(m, U32.add(at, 1), hf), h0)
-    case Inr{Inr{Tuple{+i, Tuple{l, Tuple{_, Tuple{hf, e}}}}}} h0:
+    case Inr{Inr{Tuple{+i, Tuple{Tuple{l, _}, Tuple{_, Tuple{hf, e}}}}}} h0:
       %Equal.sym(U32, to, U32.add(at, 4), e) : Is.CallOut5(Nat.add(b, 2n), n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, _, ar, r, c, m, acc, io, most)
       call.on(i, 4, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most, K.le.trans(1n+i, 4n, top, l, h4), hvs, hsp, hf, h0)
 

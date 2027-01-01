@@ -480,12 +480,12 @@ def Fn.is_bulk(+f: Nt.Fn) -> Bool:
 # the function f is at the place at, and its code comes one word after to
 def Lead(+f: Nt.Fn, +m: Mm.Buffers, +at: U32, +to: U32) -> Data:
   Either<&2, &2, {to == at : U32}, Either<&2, &2, K.P2({Fn.is_def(f) == True{} : Bool}, K.P2(Front(m, U32.add(at, 1)), {to == U32.add(at, 8) : U32})),
-    Sigma<&2, &2, Nat, k => K.P2(Li.Le(k, 3n), K.P2({Fn.is_bulk(f) == True{} : Bool}, K.P2(Skip(k, 4, m, U32.add(at, 1)), {to == U32.add(at, 4) : U32})))>>>
+    Sigma<&2, &2, Nat, k => K.P2(K.P2(Li.Le(k, 3n), {Bg.Bulk.number(f) == U32.from_nat(k) : U32}), K.P2({Fn.is_bulk(f) == True{} : Bool}, K.P2(Skip(k, 4, m, U32.add(at, 1)), {to == U32.add(at, 4) : U32})))>>>
 
 # the words ws of f are in buffer 3, as they are, with the front, or with the instruction for the collector
 def Codes(+f: Nt.Fn, +n: Re.Nums, +m: Mm.Buffers, +at: U32, +ws: List<&2, Cd.Word32>) -> Data:
   Either<&2, &2, De.Code(De.Link.words(ws, n, Nil{}), m, at), Either<&2, &2, K.P2({Fn.is_def(f) == True{} : Bool}, De.Code(De.Link.words(Bg.Words.left(ws, f), n, Nil{}), m, at)),
-    Sigma<&2, &2, Nat, k => K.P2(Li.Le(k, 3n), K.P2({Fn.is_bulk(f) == True{} : Bool}, De.Code(De.Link.words(Bg.Bulk.words(U32.from_nat(k), ws), n, Nil{}), m, at)))>>>
+    Sigma<&2, &2, Nat, k => K.P2(K.P2(Li.Le(k, 3n), {Bg.Bulk.number(f) == U32.from_nat(k) : U32}), K.P2({Fn.is_bulk(f) == True{} : Bool}, De.Code(De.Link.words(Bg.Bulk.words(U32.from_nat(k), ws), n, Nil{}), m, at)))>>>
 
 def add.four(+pc: U32) -> {U32.add(U32.add(U32.add(U32.add(pc, 1), 1), 1), 1) == U32.add(pc, 4) : U32}:
   Gr.eq([], [pc], Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.a{Gr.G.v{0n}, Gr.G.k{4}}, {==})
