@@ -17,7 +17,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ./lanes_most_turns.bend as Tn
 import ./lanes_main.bend as M
 import ./lanes_lane.bend as L
-import ./lanes_x2.bend as X
+import ./lanes_most_calls.bend as Mc
 
 def irr(n: Nat, h: Gc.Le(1n+n, n)) -> Empty:
   match n h:
@@ -70,15 +70,8 @@ def stuck(+bl: S.Blocks(), +two: Nat, +c: Ss.Call, +n: Nat, +x: Bool, +y: Bool, 
   h: We.First.went(bl, two, 0n, N.Alone(c, None{}), We.Left(0n, N.Far.on{n, x}), bs, N.Alone(c, None{}), We.Left(0n, N.Far.on{1n+n, y}), bs)) -> Empty:
   rest(bl, two, c, bs, lex(We.Before(two, N.Alone(c, None{}), bs), Rest(bl, two, N.Alone(c, None{}), bs), h))
 
-# THE BOUND THAT IS THERE: the number that lanes_x2.bend picks for each call (Calls) meets Bounds of ./lanes_lane.bend, whatever the lane is
+# THE BOUND THAT IS THERE: the number that lanes_x2.bend picks for each call (Mc.Calls of ./lanes_most_calls.bend) meets Bounds of ./lanes_lane.bend, whatever the lane is
 # -------------------------------------------------------------------------------------------------------------------------------------
 
-def calls.of(h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers) -> L.Bounds(L.Here{t, d, l, w0, Tn.Most(X.Words.of(h)), a, j, bs}):
-  match h:
-    case (+m, b):
-      (m, (b, {==}))
-
-# most is a name here: the number itself is too large to write out
-def calls(+most: Nat, e: {Tn.Most(X.Words.of(Tn.big())) == most : Nat}, +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers) -> L.Bounds(L.Here{t, d, l, w0, most, a, j, bs}):
-  %e : L.Bounds(L.Here{t, d, l, w0, _, a, j, bs})
-  calls.of(Tn.big(), t, d, l, w0, a, j, bs)
+def calls(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers) -> L.Bounds(L.Here{t, d, l, w0, Mc.Calls(h), a, j, bs}):
+  Mc.bounds(h)

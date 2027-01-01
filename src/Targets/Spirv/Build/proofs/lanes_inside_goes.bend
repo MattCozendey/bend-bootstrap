@@ -140,11 +140,18 @@ def Last(+g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +c: Mt.Pose, +d: Mt.Pose
   Gc.And(Gc.And(Gc.And(Mt.Blocks(n, N.Prog.blocks(g), c, d), Gc.Alt({n == 0n : Nat}, {Mt.Takes(Mt.Pose.call(d)) == False{} : Bool})), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), Mt.Pose.mem(d), S.Cells.mem(cs))),
     Hp.Ex(S.Cpu, zd => Hp.Ex(Mm.Buffers, vd => Hp.Ex(Tr.Acts(), q => Gc.And(Gc.And(Mt.Here(g, x, l, d, zd, vd, S.Cells.with(cs, Mt.Pose.mem(d))), Bl.Where.is(l, N.Prog.layout(g), S.Cells.with(cs, Mt.Pose.mem(d)), Nx.Pose.space(d), p)), Ho.On(q, False{}, l, g, zd, vd, zh, w, hs))))))
 
+# the lane stands at the call c
+def Begun(+h: L.Here, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +s: S.Space, +k: Nt.Wd, at: Ah.At, +pg: Nat) -> Data:
+  match at:
+    case Ah.At{+x0, +u0, +m, +ks, _, +ns, _}:
+      +l = L.Here.l(h)
+      Mt.Here(St.Prog(I.Tn(h)), Fx(h, pg), l, Bo.Pose(own, c, es, ns, k, Be.Mem(l, m), s), x0, u0, Ht.Thin(l, Be.Mem(l, m), ks, s))
+
 def Past.call(+h: L.Here, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +s: S.Space, +k: Nt.Wd, +at: Ah.At, now: Ah.Now, +pg: Nat, +d: Mt.Pose, +p: Bl.Where, +n: Nat) -> Data:
   match now:
     case Ah.Now{_, +z, +w, _, _}:
       +l = L.Here.l(h)
-      Hp.Ex(N.Halfs(), hq => Last(St.Prog(I.Tn(h)), Fx(h, pg), l, Cells.of(l, s, at), Pose.of(l, own, c, es, k, s, at), d, p, n, z, w, hq))
+      Gc.And(Begun(h, own, c, es, s, k, at, pg), Hp.Ex(N.Halfs(), hq => Last(St.Prog(I.Tn(h)), Fx(h, pg), l, Cells.of(l, s, at), Pose.of(l, own, c, es, k, s, at), d, p, n, z, w, hq)))
 
 # A case
 # ------
@@ -313,26 +320,26 @@ def near.at(-G: Type, h: L.Here, +a: S.All, +xs: St.Ts(), +ys: St.Ts(), +own: Ma
 def Four(+q0: L.Deed) -> Type:
   Step.law(q0) & Bulk.law(q0) & Past.law(q0) & Gave.law(q0)
 
-def last.of(+q0: L.Deed, +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +vm: Vs(), +more: Vs(), +s: S.Space, +k: Nt.Wd, +x0: S.Cpu, +u0: Mm.Buffers, +m: Bo.Words(), +ks: Spots(), +hs: N.Halfs(), +ns: List<&2, S.Noted>, +ms: N.Halfs(), +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +t: Mm.Buffers, +last: Bool, +pg: Nat, rules: Four(q0), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +to: Told(q0, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}), +lo: Me2.Low(own, es, Bl.Call.below(c)),
+def last.of(+q0: L.Deed, +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +vm: Vs(), +more: Vs(), +s: S.Space, +k: Nt.Wd, +x0: S.Cpu, +u0: Mm.Buffers, +m: Bo.Words(), +ks: Spots(), +hs: N.Halfs(), +ns: List<&2, S.Noted>, +ms: N.Halfs(), +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +t: Mm.Buffers, +last: Bool, +pg: Nat, rules: Four(q0), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +to: Told(q0, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}), +lo: Me2.Low(own, es, Bl.Call.below(c)), +he: Begun(h, own, c, es, s, k, Ah.At{x0, u0, m, ks, hs, ns, ms}, pg),
   la: Nx.Last(Hs.Word.count(), last, St.Prog(I.Tn(h)), Fx(h, pg), L.Here.l(h), Bo.Pose(own, c, es, ns, k, Be.Mem(L.Here.l(h), m), s), Ht.Thin(L.Here.l(h), Be.Mem(L.Here.l(h), m), ks, s), z, w, hs)) -> Ends(h, x, a, cs, own, es, vm, more, s, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}):
   match rules la:
     case Tuple{st, _} Tuple{+n, Tuple{+d, Tuple{+bt, Tuple{+sy, Tuple{+zd, Tuple{+vd, Tuple{+q, Tuple{+p, Tuple{+hw, Tuple{+on, Inl{Inl{+y}}}}}}}}}}}}:
-      st(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(Ah.At{x0, u0, m, ks, hs, ns, ms})(Ah.Now{j, z, w, t, last})(pg)(d)(p)(n)(right)(me)(to)(lo)((hs, ((bt, sy), (zd, (vd, (q, (hw, on)))))))(y)
+      st(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(Ah.At{x0, u0, m, ks, hs, ns, ms})(Ah.Now{j, z, w, t, last})(pg)(d)(p)(n)(right)(me)(to)(lo)((he, (hs, ((bt, sy), (zd, (vd, (q, (hw, on))))))))(y)
     case Tuple{_, Tuple{bk, _}} Tuple{+n, Tuple{+d, Tuple{+bt, Tuple{+sy, Tuple{+zd, Tuple{+vd, Tuple{+q, Tuple{+p, Tuple{+hw, Tuple{+on, Inl{Inr{+y}}}}}}}}}}}}:
-      bk(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(Ah.At{x0, u0, m, ks, hs, ns, ms})(Ah.Now{j, z, w, t, last})(pg)(d)(p)(n)(right)(me)(to)(lo)((hs, ((bt, sy), (zd, (vd, (q, (hw, on)))))))(y)
+      bk(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(Ah.At{x0, u0, m, ks, hs, ns, ms})(Ah.Now{j, z, w, t, last})(pg)(d)(p)(n)(right)(me)(to)(lo)((he, (hs, ((bt, sy), (zd, (vd, (q, (hw, on))))))))(y)
     case Tuple{_, Tuple{_, Tuple{ps, _}}} Tuple{+n, Tuple{+d, Tuple{+bt, Tuple{+sy, Tuple{+zd, Tuple{+vd, Tuple{+q, Tuple{+p, Tuple{+hw, Tuple{+on, Inr{Inl{+y}}}}}}}}}}}}:
-      ps(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(Ah.At{x0, u0, m, ks, hs, ns, ms})(Ah.Now{j, z, w, t, last})(pg)(d)(p)(n)(right)(me)(to)(lo)((hs, ((bt, sy), (zd, (vd, (q, (hw, on)))))))(y)
+      ps(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(Ah.At{x0, u0, m, ks, hs, ns, ms})(Ah.Now{j, z, w, t, last})(pg)(d)(p)(n)(right)(me)(to)(lo)((he, (hs, ((bt, sy), (zd, (vd, (q, (hw, on))))))))(y)
     case Tuple{_, Tuple{_, Tuple{_, gv}}} Tuple{+n, Tuple{+d, Tuple{+bt, Tuple{+sy, Tuple{+zd, Tuple{+vd, Tuple{+q, Tuple{+p, Tuple{+hw, Tuple{+on, Inr{Inr{+y}}}}}}}}}}}}:
-      gv(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(Ah.At{x0, u0, m, ks, hs, ns, ms})(Ah.Now{j, z, w, t, last})(pg)(d)(p)(n)(right)(me)(to)(lo)((hs, ((bt, sy), (zd, (vd, (q, (hw, on)))))))(y)
+      gv(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(Ah.At{x0, u0, m, ks, hs, ns, ms})(Ah.Now{j, z, w, t, last})(pg)(d)(p)(n)(right)(me)(to)(lo)((he, (hs, ((bt, sy), (zd, (vd, (q, (hw, on))))))))(y)
 
 def found(+q0: L.Deed, +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +vm: Vs(), +more: Vs(), +s: S.Space, +k: Nt.Wd, +x0: S.Cpu, +u0: Mm.Buffers, +m: Bo.Words(), +ks: Spots(), +hs: N.Halfs(), +ns: List<&2, S.Noted>, +ms: N.Halfs(), +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +t: Mm.Buffers, +last: Bool, +pg: Nat, rules: Four(q0), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +to: Told(q0, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}), +lo: Me2.Low(own, es, Bl.Call.below(c)),
-  +eq: {N.All.tasks(a) == Tl.Tasks.at(xs, Nc.Runs(L.Here.l(h), own, c, es), ys) : St.Ts()}, +eb: {N.Prog.blocks(St.Prog(I.Tn(h))) == Ss.Fix.bs(St.Fix(I.Tn(h))) : S.Blocks()},
+  +eq: {N.All.tasks(a) == Tl.Tasks.at(xs, Nc.Runs(L.Here.l(h), own, c, es), ys) : St.Ts()}, +eb: {N.Prog.blocks(St.Prog(I.Tn(h))) == Ss.Fix.bs(St.Fix(I.Tn(h))) : S.Blocks()}, +he: Begun(h, own, c, es, s, k, Ah.At{x0, u0, m, ks, hs, ns, ms}, pg),
   f: Nx.Found(Hs.Word.count(), last, St.Prog(I.Tn(h)), Fx(h, pg), L.Here.l(h), Bo.Pose(own, c, es, ns, k, Be.Mem(L.Here.l(h), m), s), Ht.Thin(L.Here.l(h), Be.Mem(L.Here.l(h), m), ks, s), z, w, hs)) -> Ends(h, x, a, cs, own, es, vm, more, s, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}):
   match f:
     case Inl{n}:
       near.at(Ends(h, x, a, cs, own, es, vm, more, s, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}), h, a, xs, ys, own, c, es, ns, k, Be.Mem(L.Here.l(h), m), s, pg, eq, eb, lo, right, me, n)
     case Inr{la}:
-      last.of(q0, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, x0, u0, m, ks, hs, ns, ms, j, z, w, t, last, pg, rules, right, me, to, lo, la)
+      last.of(q0, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, x0, u0, m, ks, hs, ns, ms, j, z, w, t, last, pg, rules, right, me, to, lo, he, la)
 
 def walked(+q0: L.Deed, nx: Nx.Next.law(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +vm: Vs(), +more: Vs(), +s: S.Space, +k: Nt.Wd, +x0: S.Cpu, +u0: Mm.Buffers, +m: Bo.Words(), +ks: Spots(), +hs: N.Halfs(), +ns: List<&2, S.Noted>, +ms: N.Halfs(), +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +t: Mm.Buffers, +last: Bool, +pg: Nat, rules: Four(q0), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +to: Told(q0, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}), +lo: Me2.Low(own, es, Bl.Call.below(c)),
   +eq: {N.All.tasks(a) == Tl.Tasks.at(xs, Nc.Runs(L.Here.l(h), own, c, es), ys) : St.Ts()}, +eb: {N.Prog.blocks(St.Prog(I.Tn(h))) == Ss.Fix.bs(St.Fix(I.Tn(h))) : S.Blocks()}, +ct: S.Control.is(w, 0, 0),
@@ -340,8 +347,8 @@ def walked(+q0: L.Deed, nx: Nx.Next.law(), +h: L.Here, +x: Me.St, +u: Me.St, +a:
   match sn f:
     case _ Inl{n}:
       near.at(Ends(h, x, a, cs, own, es, vm, more, s, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}), h, a, xs, ys, own, c, es, ns, k, Be.Mem(L.Here.l(h), m), s, pg, eq, eb, lo, right, me, n)
-    case Tuple{+as, Tuple{+a1, Tuple{+b1, fl}}} Inr{he}:
-      found(q0, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, x0, u0, m, ks, hs, ns, ms, j, z, w, t, last, pg, rules, right, me, to, lo, eq, eb,
+    case Tuple{+as, Tuple{+a1, Tuple{+b1, fl}}} Inr{+he}:
+      found(q0, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, x0, u0, m, ks, hs, ns, ms, j, z, w, t, last, pg, rules, right, me, to, lo, eq, eb, he,
         nx(Hs.Word.count())(last)(St.Prog(I.Tn(h)))(Fx(h, pg))(L.Here.l(h))(Bo.Pose(own, c, es, ns, k, Be.Mem(L.Here.l(h), m), s))(x0)(u0)(Ht.Thin(L.Here.l(h), Be.Mem(L.Here.l(h), m), ks, s))(as)(z)(w)(hs)(he)((a1, b1))(fl)(ct))
 
 # Together

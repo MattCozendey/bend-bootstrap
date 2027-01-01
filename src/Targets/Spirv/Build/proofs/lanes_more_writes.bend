@@ -35,6 +35,7 @@ import ./lanes_quits_cells.bend as Qc
 import ./lanes_quits_wide.bend as Wi
 import ./lanes_records.bend as Rs
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_room.bend as Ro2
 import ./lanes_save_keeps.bend as Sk
 import ./lanes_saved.bend as Sa
@@ -57,12 +58,15 @@ def Yes(b: Bool) -> Data:
 # LEMMA
 def own(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +ps: Wi.Ps(), +h: Tk.Cells.in(ps, Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))) -> Tk.Cells.in(ps, Re.Zones(g, l, cs, rs, ls, gone)):
   +a = Nat.mul(l, Sl.Slice.size(N.Prog.two(g)))
-  +x = {Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
+  +x0 = {Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
+  +wh = {Wh.Of(N.Cells.lanes(cs), l) : List<&2, Gc.Spot>}
+  +x = {Sa.Spots(List.append(&2, Gc.Spot, wh, Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))) : Zo.Zones()}
+  +hx = {(%Equal.sym(Zo.Zones(), Sa.Spots(List.append(&2, Gc.Spot, wh, Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))), List.append(&2, Zo.Zone, Sa.Spots(wh), x0), Wh.spots(wh, Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))) : Tk.Cells.in(ps, _); Wi.cells.behind(ps, Sa.Spots(wh), x0, h)) : Tk.Cells.in(ps, x)}
   +y0 = {List.append(&2, Zo.Zone, Sa.Spots(gone), x) : Zo.Zones()}
   +y1 = {List.append(&2, Zo.Zone, Sa.Arrays(l), y0) : Zo.Zones()}
   +y2 = {List.append(&2, Zo.Zone, Re.Rec.zones(rs), y1) : Zo.Zones()}
   +y3 = {List.append(&2, Zo.Zone, Re.Link.zones(ls, a, N.Prog.two(g)), y2) : Zo.Zones()}
-  Wi.cells.behind(ps, Sa.Control(a, N.Prog.two(g)), y3, Wi.cells.behind(ps, Re.Link.zones(ls, a, N.Prog.two(g)), y2, Wi.cells.behind(ps, Re.Rec.zones(rs), y1, Wi.cells.behind(ps, Sa.Arrays(l), y0, Wi.cells.behind(ps, Sa.Spots(gone), x, h)))))
+  Wi.cells.behind(ps, Sa.Control(a, N.Prog.two(g)), y3, Wi.cells.behind(ps, Re.Link.zones(ls, a, N.Prog.two(g)), y2, Wi.cells.behind(ps, Re.Rec.zones(rs), y1, Wi.cells.behind(ps, Sa.Arrays(l), y0, Wi.cells.behind(ps, Sa.Spots(gone), x, hx)))))
 
 def one.lift(e: Rs.One, +a: Nat, +g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), h: Mz.One.cells(e, a, Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))) -> Mz.One.cells(e, a, Re.Zones(g, l, cs, rs, ls, gone)):
   match e h:

@@ -2,14 +2,10 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/lin.bend as Li
-import ../../../../Shared/proofs/u32.bend as U3
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
-import ../../Link/proofs/boot.bend as Bt
 import ../../Link/proofs/boot_line.bend as Bl
-import ../../Link/proofs/frames.bend as Fm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/areas.bend as Ar
@@ -18,8 +14,6 @@ import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
 import ./lanes_scans.bend as Sc
 import ./lanes_like_host.bend as Lh
-import ./lanes_make_numbers.bend as Mn
-import ./lanes_kept.bend as Kp
 import ./lanes_ways.bend as Wy
 import ./lanes_done_near.bend as Ne
 
@@ -41,15 +35,12 @@ def same.nat(+x: U32, +p: U32, +e: {U32.to_nat(x) == U32.to_nat(p) : Nat}) -> {x
 def one(+p: U32, +q: U32, +lp: Yes(U32.is_lt(p, 65536)), +lq: Yes(U32.is_lt(q, 65536)), +s: Mu(), +ep: {s == Some{U32.mul(p, 16384)} : Mu()}, +eq: {s == Some{U32.mul(q, 16384)} : Mu()}) -> {p == q : U32}:
   Sc.pages.one(p, q, Bl.pages.back(p, lp), Bl.pages.back(q, lq), K.some.inj(U32, U32.mul(p, 16384), U32.mul(q, 16384), Equal.trans(Mu(), Some{U32.mul(p, 16384)}, s, Some{U32.mul(q, 16384)}, Equal.sym(Mu(), s, Some{U32.mul(p, 16384)}, ep), eq)))
 
-def half(+p: U32, +lp: Yes(U32.is_lt(p, 65536))) -> {U32.to_nat(U32.shrn(U32.mul(p, 16384), 1n)) == Mn.W(U32.to_nat(p)) : Nat}:
-  (%U3.back(p) : {U32.to_nat(U32.shrn(U32.mul(_, 16384), 1n)) == Mn.W(U32.to_nat(p)) : Nat}; %Equal.sym(Nat, Mn.W(U32.to_nat(p)), Mn.T(13n, U32.to_nat(p)), Fm.mul.times2(13n, U32.to_nat(p))) : {U32.to_nat(U32.shrn(U32.mul(U32.from_nat(U32.to_nat(p)), 16384), 1n)) == _ : Nat}; Kp.pages(U32.to_nat(p), Bt.u32.lt_most.fits16(p, lp)))
-
 # LEMMA
 def told.of(+m: Mm.Buffers, +p: U32, +pm: N.Pages.are(m, 1, p), h: N.Counted(m)) -> Ne.Told(m):
   (+lp, +sz) = pm
-  (+x, (+n, (+ex, (+en, le)))) = h
-  +e = {K.some.inj(U32, n, U32.mul(p, 16384), Equal.trans(Mu(), Some{n}, W.Size(m, 1), Some{U32.mul(p, 16384)}, Equal.sym(Mu(), W.Size(m, 1), Some{n}, en), sz)) : {n == U32.mul(p, 16384) : U32}}
-  (x, (p, (ex, (pm, Lh.le.of.nat(x, p, Mn.words.out(U32.to_nat(x), U32.to_nat(p), (%half(p, lp) : Gc.Le(Mn.W(U32.to_nat(x)), _); (%e : Gc.Le(Mn.W(U32.to_nat(x)), U32.to_nat(U32.shrn(_, 1n))); le))))))))
+  (+x, (+n, (+ex, (+en, (+lx, +exact))))) = h
+  +e = {one(x, p, lx, lp, W.Size(m, 1), (%exact : {W.Size(m, 1) == Some{_} : Mu()}; en), sz) : {x == p : U32}}
+  (x, (p, (ex, (pm, Lh.le.of.nat(x, p, (%e : Gc.Le(U32.to_nat(x), U32.to_nat(_)); K.le.refl(U32.to_nat(x))))))))
 
 # The memory gets longer, from p pages to q
 # -----------------------------------------

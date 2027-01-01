@@ -62,9 +62,9 @@ def Same(+m: H.Mem(), +k: H.Mem(), +v: Mm.Buffers, +x: Mm.Buffers, +a: Nat) -> D
 def same(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +a: Nat, +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1), h: No2.World(g, l, rs, ls, gone, cs, cs2, u, w), +j: Gc.Spots.has(N.Cells.notes(cs), a, 24n)) ->
   Same(S.Cells.mem(cs), S.Cells.mem(cs2), v, x, a):
   match h:
-    case Tuple{Tuple{+kp, Tuple{+c1, Tuple{+c2, Tuple{+r, Tuple{+rf, Tuple{+had, +wr}}}}}}, Tuple{Tuple{Tuple{+are, +ap}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+fn, _}}}}}}, Tuple{_, Tuple{_, Tuple{_, Tuple{+z, _}}}}}}:
+    case Tuple{Tuple{+kp, Tuple{+c1, Tuple{+c2, Tuple{+r, Tuple{+rf, Tuple{+had, +wr}}}}}}, Tuple{Tuple{Tuple{+are, +ap}, Tuple{_, Tuple{_, Tuple{Tuple{_, +he}, Tuple{_, Tuple{+fn, _}}}}}}, Tuple{_, Tuple{_, Tuple{_, Tuple{+z, _}}}}}}:
       +k = {(kp, (c1, (c2, (r, (rf, (had, wr)))))) : Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w)}
-      +c = Cl.note(N.Prog.layout(g), l, cs, rs, gone, u, w, a, 24n, {==}, z, had, r, are, ap, j)
+      +c = Cl.note(N.Prog.layout(g), l, cs, rs, gone, u, w, a, 24n, {==}, z, had, r, are, ap, he, j)
       (Sn.mem(g, l, rs, ls, gone, cs, cs2, u, w, a, 24n, k, c), Sn.move(48n, u, w, v, x, 1, Nat.double(a), ev, ex, Sn.both(g, l, rs, ls, gone, cs, cs2, u, w, a, 24n, Cl.fit.at(N.Cells.notes(cs), a, 24n, fn, j), k, c)))
 
 # the word q of the note
