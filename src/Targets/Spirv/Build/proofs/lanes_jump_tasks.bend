@@ -179,10 +179,6 @@ def Lane.suits(own: Maybe<&2, T.Own>, +l: Nat) -> Data:
 def Lane.goes(h: T.Hand, +ts: A.Tasks(), +l: Nat) -> Data:
   Gc.Alt({h == T.Hand.leaves{l} : T.Hand}, Lane.none(ts, l))
 
-# as T.Offer.fine
-def Offer.fine(+bs: T.Blocks(), +o: T.Offer) -> Data:
-  Hp.Ex(Nat, k => {Nc.Frame.beside(k, bs, [0n], T.Offer.frame(o), Fl.Val.opq{}) == Some{T.Offer.beside(o)} : Maybe<&2, Nc.Beside>})
-
 # the frame f on the frames fs waits below the call c, and is above the last entry
 def Frame.waits(+own: Maybe<&2, T.Own>, +c: Ss.Call, +es: Entries(), +f: Fl.Frame, +fs: T.Frames()) -> Data:
   Gc.And(N.On(T.Call.frames(c), Con{f, fs}), Gc.Le(Entries.deep(es, T.Own.depth(own)), Len(fs)))
@@ -201,9 +197,9 @@ def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
     case Jump.passes{_, _, +c, +d, _}:
       Gc.And({Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, Gc.And(Th.Goes.over(c, d), Gc.And(T.Call.suits(bs, d), Rt.there(bs))))
     case Jump.enters{_, +o, +fs, _, +d, +i, +u, _}:
-      Gc.And(Hop(bs, i, u, T.Offer.enter(o, fs), d), T.Call.suits(bs, d))
+      Gc.And(T.Offer.comes(bs, o), Gc.And(Hop(bs, i, u, T.Offer.enter(o, fs), d), T.Call.suits(bs, d)))
     case Jump.waits{_, _, +x, _, +o, +q, +fs, +d, +i, +u, _}:
-      Gc.And(Hop(bs, i, u, Ss.Give.call(x, Con{T.Offer.frame(o), fs}), d), Gc.And(T.Call.suits(bs, d), {S.Phase.is_self(q) == False{} : Bool}))
+      Gc.And(T.Offer.comes(bs, o), Gc.And(Hop(bs, i, u, Ss.Give.call(x, Con{T.Offer.frame(o), fs}), d), Gc.And(T.Call.suits(bs, d), {S.Phase.is_self(q) == False{} : Bool})))
     case Jump.gets{+own, +h, +id, _, _, _, _, +l, +q, +y, +vs, +ws}:
       Gc.And({ss == Saids.at(vs, T.Said{id, q, y}, ws) : Saids()}, Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l)))
     case Jump.alone{_, _, _, +r, +fs, _, +d}:
@@ -213,7 +209,7 @@ def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
     case Jump.late{_, _, +id, _, _, _, _, +q, +y, +vs, +ws}:
       {ss == Saids.at(vs, T.Said{id, q, y}, ws) : Saids()}
     case Jump.offers{+own, _, +c, +es, +id, +o, +fs}:
-      Gc.And(Offer.fine(bs, o), Gc.And(Frame.waits(own, c, es, T.Offer.frame(o), fs), Ids.none(Numbers(ts, ss), id)))
+      Gc.And(T.Offer.fine(bs, o), Gc.And(Frame.waits(own, c, es, T.Offer.frame(o), fs), Ids.none(Numbers(ts, ss), id)))
     case Jump.closes{+own, _, +c, +es, +f, +fs}:
       Frame.waits(own, c, es, f, fs)
     case Jump.given{_, _, _, _, _, _, +q, +z, _, _}:

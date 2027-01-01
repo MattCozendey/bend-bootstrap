@@ -25,6 +25,7 @@ import ./lanes_tasks.bend as S
 import ./lanes_tasks_ways.bend as W
 import ./lanes_tasks_above.bend as B
 import ./lanes_tasks_entries.bend as E
+import ./lanes_blank.bend as Bl
 import ./lanes_tasks_steps.bend as G
 import ./lanes_tasks_waits.bend as H
 import ./lanes_there_gives.bend as Gv
@@ -71,13 +72,17 @@ def no.call(-X: Type, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +c: Ss.
 def Behind(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +r: Nc.Beside, +fs: P.Fs()) -> Data:
   Gc.And(G.Fine(bs, o), Gc.And(E.Up(bs, T.Beside.go(T.Offer.beside(o), gs), T.Beside.go(r, fs), Nc.Beside.frames(T.Offer.beside(o), gs)), P.Over(fs, Nc.Beside.frames(T.Offer.beside(o), gs))))
 
-def behind.of(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +id: Nat, +o1: T.Offer, +r: Nc.Beside, +fs: P.Fs(), a: T.Offer.fine(bs, o),
+def behind.of(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +id: Nat, +o1: T.Offer, +r: Nc.Beside, +fs: P.Fs(), a: T.Offer.comes(bs, o),
   e: Either<{T.Point.waits{id, o1, r, fs} == T.Point.call{T.Offer.enter(o, gs)} : T.Point}, T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), gs), T.Beside.go(r, fs), Nc.Beside.frames(T.Offer.beside(o), gs)) & T.On(fs, Nc.Beside.frames(T.Offer.beside(o), gs))>) -> Behind(bs, o, gs, r, fs):
   match e:
     case Inl{q}:
       no.call(Behind(bs, o, gs, r, fs), id, o1, r, fs, T.Offer.enter(o, gs), q)
     case Inr{Tuple{c, l}}:
       (G.fine.of(bs, o, a), (E.up.of(bs, T.Beside.go(T.Offer.beside(o), gs), T.Beside.go(r, fs), Nc.Beside.frames(T.Offer.beside(o), gs), c), B.on.over(fs, Nc.Beside.frames(T.Offer.beside(o), gs), l)))
+
+def behind.works(+bs: P.Bls(), +o: T.Offer, +gs: P.Fs(), +id: Nat, +o1: T.Offer, +r: Nc.Beside, +fs: P.Fs(), k: Bl.Works(bs, o, gs, T.Point.waits{id, o1, r, fs})) -> Behind(bs, o, gs, r, fs):
+  (a, e) = k
+  behind.of(bs, o, gs, id, o1, r, fs, a, e)
 
 # what the own work of a task that waits says, to use it more than once
 def Mine(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +r: Nc.Beside, +fs: P.Fs()) -> Data:
@@ -93,8 +98,7 @@ def mine.of(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +id: Nat, +o1: T.O
       (+n, q) = k
       (n, q)
     case Some{T.Own{_, +o, +gs}}:
-      (a, e) = k
-      behind.of(bs, o, gs, id, o1, r, fs, a, e)
+      behind.works(bs, o, gs, id, o1, r, fs, Bl.works(bs, o, gs, T.Point.waits{id, o1, r, fs}, +q => Bl.waits(bs, o, gs, id, o1, r, fs, q), k))
 
 # the own work takes less than the frames below the call beside
 def mine.room(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +r: Nc.Beside, +fs: P.Fs(), k: Mine(own, bs, s, r, fs)) -> Gc.Le(T.Own.depth(own), E.Len(fs)):
@@ -116,9 +120,9 @@ def mine.on(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +r: Nc.Beside, +fs
       Cc.chain(bs, s, T.Beside.go(r, fs), Ss.Call.step(bs, e), data.comes(bs, s, T.Beside.go(r, fs), k), G.up.comes(bs, T.Beside.go(r, fs), Ss.Call.step(bs, e), fs, w))
     case Some{T.Own{_, +o, +gs}}:
       (f, (u, +l)) = k
-      (G.fine.to(bs, o, f), Inr{(E.self.on(bs, T.Beside.go(T.Offer.beside(o), gs), T.Beside.go(r, fs), Ss.Call.step(bs, e), Nc.Beside.frames(T.Offer.beside(o), gs), E.up.to(bs, T.Beside.go(T.Offer.beside(o), gs), T.Beside.go(r, fs), Nc.Beside.frames(T.Offer.beside(o), gs), u),
+      Inr{(G.fine.to(bs, o, f), Inr{(E.self.on(bs, T.Beside.go(T.Offer.beside(o), gs), T.Beside.go(r, fs), Ss.Call.step(bs, e), Nc.Beside.frames(T.Offer.beside(o), gs), E.up.to(bs, T.Beside.go(T.Offer.beside(o), gs), T.Beside.go(r, fs), Nc.Beside.frames(T.Offer.beside(o), gs), u),
           E.zero.down(bs, T.Beside.go(r, fs), fs, Nc.Beside.frames(T.Offer.beside(o), gs), go.low(bs, r, fs), l), E.up.down(bs, T.Beside.go(r, fs), Ss.Call.step(bs, e), fs, Nc.Beside.frames(T.Offer.beside(o), gs), w, l)),
-        B.over.on(T.Call.frames(e), Nc.Beside.frames(T.Offer.beside(o), gs), E.over.trans(T.Call.frames(e), fs, Nc.Beside.frames(T.Offer.beside(o), gs), v, l)))})
+        B.over.on(T.Call.frames(e), Nc.Beside.frames(T.Offer.beside(o), gs), E.over.trans(T.Call.frames(e), fs, Nc.Beside.frames(T.Offer.beside(o), gs), v, l)))})}
 
 def mine.wrong(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +r: Nc.Beside, +fs: P.Fs(), k: Mine(own, bs, s, r, fs), w: C.Reaches(bs, T.Beside.go(r, fs), Fl.Step.wrong{})) -> S.Task.wrong(bs, s, own):
   match own:
@@ -192,7 +196,7 @@ def snoc.lows(+es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +id: N
   snoc(es, n, bs, s, id, o, r, fs, e, h, l, w, v, z, m)
 
 def Suits(+bs: P.Bls(), +o: T.Offer, +r: Nc.Beside, +fs: P.Fs()) -> Type:
-  T.Offer.fine(bs, o) & Nc.Beside.is_like(T.Offer.beside(o), r) & G.Good(Nc.Beside.frames(r, fs))
+  T.Offer.comes(bs, o) & Nc.Beside.is_like(T.Offer.beside(o), r) & G.Good(Nc.Beside.frames(r, fs))
 
 def suits.of(h: T.Hand, +bs: P.Bls(), +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), k: T.Point.suits(bs, T.Point.waits{id, o, r, fs}, h)) -> Suits(bs, o, r, fs):
   match h:

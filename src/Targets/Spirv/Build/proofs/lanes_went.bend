@@ -302,7 +302,7 @@ def Point.went(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point, +q: S.Point,
       +b = S.Offer.beside(o)
       +gs = Nc.Beside.frames(b, fs)
       Gc.Alt(Gc.And({n == 0n : Nat}, Gc.Alt({p == q : S.Point}, Gc.And(Gc.And(Point.begun(Some{S.Own{id, o, fs}}, p), Point.begun(Some{S.Own{id, o, fs}}, q)), {S.Point.step(bl, p) == S.Point.step(bl, q) : Fl.Step}))), Gc.Alt(Gc.And(Gc.Le(1n, n), Gc.And({Fl.State.run(n, bl, S.Point.step(bl, p)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bl, S.Point.step(bl, p), gs))),
-        Gc.And({p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
+        Gc.And(Gc.And(S.Offer.comes(bl, o), {p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}), Hp.Ex(Nat, m => Gc.And({n == 1n+m : Nat}, Gc.And({Fl.State.run(m, bl, S.Beside.go(b, fs)) == S.Point.step(bl, q) : Fl.Step}, Ss.Above(Nat.sub(m, 1n), bl, S.Beside.go(b, fs), gs)))))))
 
 # the frames that get the value of the work
 def Own.frames(own: Maybe<&2, S.Own>) -> S.Frames():
@@ -318,7 +318,7 @@ def Entries.open(es: List<&2, S.Entry>, +bl: S.Blocks(), +p: S.Point, +gs: S.Fra
     case Nil{}:
       Unit
     case Con{S.Entry{_, S.Offer{+f, +b}, S.Phase.open{}, +fs}, rest}:
-      Gc.And(Gc.And(Hp.Ex(Nat, k => {Nc.Frame.beside(k, bl, [0n], f, Fl.Val.opq{}) == Some{b} : Maybe<&2, Nc.Beside>}),
+      Gc.And(Gc.And(S.Offer.fine(bl, S.Offer{f, b}),
         Gc.And(Hp.Ex(S.Frames(), us => {S.Point.stay(p) == List.append(&2, Fl.Frame, us, Con{f, fs}) : S.Frames()}), Hp.Ex(S.Frames(), us => {fs == List.append(&2, Fl.Frame, us, gs) : S.Frames()}))), Entries.open(rest, bl, p, gs))
     case Con{_, rest}:
       Entries.open(rest, bl, p, gs)

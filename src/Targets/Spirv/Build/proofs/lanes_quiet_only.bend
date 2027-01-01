@@ -21,6 +21,7 @@ import ./lanes_tasks_ways.bend as W
 import ./lanes_tasks_above.bend as B
 import ./lanes_quiet.bend as S
 import ./lanes_quiet_proof.bend as Qp
+import ./lanes_sizes.bend as Z
 import ./lanes_quiet_choice.bend as Qc
 
 def Step.is_bad(s: Fl.Step) -> Bool:
@@ -42,7 +43,7 @@ def Bad(+bs: P.Bls(), +s: Fl.Step) -> Data:
 # wrong or stuck. v does not evaluate the hole: there the helper gives up
 def Quiet.only() -> Type:
   @+bs: P.Bls() -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+a: Fl.Block -> {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>} -> A.T(Fk.Block.is_quiet(a)) ->
-    {Nc.Frame.beside(Qc.Block.size(a), bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : W.MB()} -> @+x: Fl.Val -> @+js: P.Fs() -> @+j: Nat -> @+v: Fl.State -> Fg.Goes(j, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, js}), v) ->
+    {Nc.Frame.beside(Z.Block.size(a), bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : W.MB()} -> @+x: Fl.Val -> @+js: P.Fs() -> @+j: Nat -> @+v: Fl.State -> Fg.Goes(j, bs, Fl.Step.ret(bs, Fl.Val.opq{}, Con{Fl.Frame{f, vs}, js}), v) ->
       A.F(S.Code.is_eval(W.Code.of(v))) -> A.T(Step.is_bad(Fl.State.step(bs, v))) -> Bad(bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, vs}, js}))
 
 # How far the owner comes in its block
