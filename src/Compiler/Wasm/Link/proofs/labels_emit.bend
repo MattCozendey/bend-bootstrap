@@ -759,17 +759,17 @@ def second(two: Bool, -y: Is() -> Is(), -qs: Is(), -G: Data, -n: Nu.Nums, h: Us.
 
 # the code of an operation after that of its first word
 def After(+o: Nt.Op, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
-  Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
+  Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
 
 # the labels of an operation, but for those of its first word
 def Rest(+o: Nt.Op, y: Nt.Exp, +n: Nu.Nums) -> Data:
-  K.P2(Us.Knows(Em.Op.mid(o, Nil{}), n), La.Opt(Em.Op.is_two(o), La.Labs(y, n)))
+  K.P2(Us.Knows(Em.Op.mid(o, Nil{}), n), La.Opt(Nt.Op.is_two(o), La.Labs(y, n)))
 
 def after(+o: Nt.Op, +y: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(After(o, y, at, ps), n), iy: @+qs: Is() -> Us.Knows(Em.Exp.put(y, at, qs), n) -> Has(y, qs, n)) -> K.P2(Rest(o, y, n), Us.Knows(ps, n)):
   +qs = Em.Op.fin(o, Em.At.tmp(at), ps)
-  +zs = Em.Second.put(Em.Op.is_two(o), rs => Em.Exp.put(y, at, rs), qs)
-  join(Us.Knows(Em.Op.mid(o, Nil{}), n), Us.Knows(zs, n), La.Opt(Em.Op.is_two(o), La.Labs(y, n)), Us.Knows(ps, n), op.mid(o, zs, n, h), a =>
-    then(La.Opt(Em.Op.is_two(o), La.Labs(y, n)), Us.Knows(qs, n), Us.Knows(ps, n), second(Em.Op.is_two(o), rs => Em.Exp.put(y, at, rs), qs, La.Labs(y, n), n, a, b => iy(qs, b)), c => op.fin(o, Em.At.tmp(at), ps, n, c)))
+  +zs = Em.Second.put(Nt.Op.is_two(o), rs => Em.Exp.put(y, at, rs), qs)
+  join(Us.Knows(Em.Op.mid(o, Nil{}), n), Us.Knows(zs, n), La.Opt(Nt.Op.is_two(o), La.Labs(y, n)), Us.Knows(ps, n), op.mid(o, zs, n, h), a =>
+    then(La.Opt(Nt.Op.is_two(o), La.Labs(y, n)), Us.Knows(qs, n), Us.Knows(ps, n), second(Nt.Op.is_two(o), rs => Em.Exp.put(y, at, rs), qs, La.Labs(y, n), n, a, b => iy(qs, b)), c => op.fin(o, Em.At.tmp(at), ps, n, c)))
 
 def plain(+o: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, r: Has(x, After(o, y, at, ps), n), iy: @+qs: Is() -> Us.Knows(Em.Exp.put(y, at, qs), n) -> Has(y, qs, n)) -> Has(Nt.Exp.op{o, x, y}, ps, n):
   join(La.Labs(x, n), Us.Knows(After(o, y, at, ps), n), Rest(o, y, n), Us.Knows(ps, n), r, a => after(o, y, at, ps, n, a, iy))

@@ -1,13 +1,8 @@
 import Base
-import ../../../../../Shared/shared.bend as Sd
-import ../../../../../Shared/num/float.bend as Fl
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
-import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/double.bend as D
-import ./linear.bend as Li
-import ./group.bend as Gr
+import ../../../../../Shared/proofs/lin.bend as L
 
 # Digits that are lost
 # ====================
@@ -53,13 +48,6 @@ def odd.more(n: Nat) -> {Q.odd(1n+Nat.double(n)) == True{} : Bool}:
       {==}
     case 1n+p:
       odd.more(p)
-
-def odd.bit(b: Bool, n: Nat) -> {Q.odd(Q.bit(b, n)) == b : Bool}:
-  match b:
-    case True{}:
-      odd.more(n)
-    case False{}:
-      odd.double(n)
 
 def times2.add(a: Nat, +b: Nat, +n: Nat) -> Eq(Q.times2(Nat.add(a, b), n), Q.times2(b, Q.times2(a, n))):
   match a:
@@ -115,7 +103,7 @@ def lose.move(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +m: Nat, +e: Eq(Nat.add(a, d),
   %lose.scale(a, d, Q.times2(b, m)) : Eq(_, Lose(c, Q.times2(d, m)))
   %lose.scale(c, b, Q.times2(d, m)) : Eq(Lose(Nat.add(d, a), Q.times2(d, Q.times2(b, m))), _)
   %times2.swap(d, b, m) : Eq(Lose(Nat.add(d, a), Q.times2(d, Q.times2(b, m))), Lose(Nat.add(b, c), _))
-  Equal.cong(Nat, Nat, x => Lose(x, Q.times2(d, Q.times2(b, m))), Nat.add(d, a), Nat.add(b, c), Li.eq([d, a, b, c], [Li.Two{Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Li.E.a{Li.E.v{3n}, Li.E.v{2n}}}], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}, (e, Unit{}), {==}, {==}))
+  Equal.cong(Nat, Nat, x => Lose(x, Q.times2(d, Q.times2(b, m))), Nat.add(d, a), Nat.add(b, c), L.eq([d, a, b, c], [L.F{L.P{L.V{1n}, L.V{0n}}, L.P{L.V{3n}, L.V{2n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}, (e, {==})))
 
 def half.jam(b: Bool, +m: Nat) -> Eq(Q.half(Jam(b, m)), Q.half(m)):
   match b:
@@ -191,7 +179,7 @@ def fits.none(n: Nat, h: {N.fits(0n, n) == True{} : Bool}) -> Eq(n, 0n):
 
 # a number that is not 0 has some digits
 def Some(-w: Nat, -n: Nat) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2(Top(k, n), Li.Le(1n+k, w))>
+  Sigma<&2, &2, Nat, k => K.P2(Top(k, n), L.Le(1n+k, w))>
 
 def some.more(-w: Nat, -n: Nat, r: Some(w, Q.half(n))) -> Some(1n+w, n):
   (k, r1) = r
@@ -222,18 +210,6 @@ def jam.odd(b: Bool, +m: Nat) -> {Q.odd(Jam(b, m)) == Bool.or(b, Q.odd(m)) : Boo
     case True{}:
       odd.more(Q.half(m))
     case False{}:
-      {==}
-
-def jam.or(a: Bool, b: Bool, +m: Nat) -> Eq(Jam(Bool.or(a, b), m), Jam(b, Jam(a, m))):
-  match a b:
-    case True{} True{}:
-      %Equal.sym(Nat, Q.half(Q.bit(True{}, Q.half(m))), Q.half(m), Q.bit.half(True{}, Q.half(m))) : Eq(Q.bit(True{}, Q.half(m)), Q.bit(True{}, _))
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
       {==}
 
 def or.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.or(Bool.or(a, b), c) == Bool.or(a, Bool.or(b, c)) : Bool}:
@@ -313,27 +289,27 @@ def halved.sum(k: Nat, +b: Nat, +a: Nat) -> Eq(Q.halved(k, Nat.add(Q.times2(k, b
       %Equal.sym(Nat, Q.half(Nat.add(Nat.double(Q.times2(p, b)), a)), Nat.add(Q.times2(p, b), Q.half(a)), half.sum(Q.times2(p, b), a)) : Eq(Q.halved(p, _), Nat.add(b, Q.halved(p, Q.half(a))))
       halved.sum(p, b, Q.half(a))
 
-def half.mono(a: Nat, b: Nat, h: Li.Le(a, b)) -> Li.Le(Q.half(a), Q.half(b)):
+def half.mono(a: Nat, b: Nat, h: L.Le(a, b)) -> L.Le(Q.half(a), Q.half(b)):
   match a b:
     case 0n +b:
       K.le.of_zero(Q.half(b))
     case 1n +b:
       K.le.of_zero(Q.half(b))
     case 2n+_ 0n:
-      K.ff(Li.Le(Q.half(a), 0n), h)
+      K.ff(L.Le(Q.half(a), 0n), h)
     case 2n+_ 1n:
-      K.ff(Li.Le(Q.half(a), 0n), h)
+      K.ff(L.Le(Q.half(a), 0n), h)
     case 2n+p 2n+q:
       half.mono(p, q, h)
 
-def halved.mono(k: Nat, +a: Nat, +b: Nat, h: Li.Le(a, b)) -> Li.Le(Q.halved(k, a), Q.halved(k, b)):
+def halved.mono(k: Nat, +a: Nat, +b: Nat, h: L.Le(a, b)) -> L.Le(Q.halved(k, a), Q.halved(k, b)):
   match k:
     case 0n:
       h
     case 1n+p:
       halved.mono(p, Q.half(a), Q.half(b), half.mono(a, b, h))
 
-def half.next(a: Nat) -> Li.Le(Q.half(1n+a), 1n+Q.half(a)):
+def half.next(a: Nat) -> L.Le(Q.half(1n+a), 1n+Q.half(a)):
   match a:
     case 0n:
       {==}
@@ -342,7 +318,7 @@ def half.next(a: Nat) -> Li.Le(Q.half(1n+a), 1n+Q.half(a)):
     case 2n+p:
       half.next(p)
 
-def halved.next(k: Nat, +a: Nat) -> Li.Le(Q.halved(k, 1n+a), 1n+Q.halved(k, a)):
+def halved.next(k: Nat, +a: Nat) -> L.Le(Q.halved(k, 1n+a), 1n+Q.halved(k, a)):
   match k:
     case 0n:
       K.le.refl(1n+a)

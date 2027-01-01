@@ -3,12 +3,9 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./asks.bend as A
 import ./bytes.bend as By
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # a sum with the larger of a and b
 def with.max(q: Nat, +a: Nat, +b: Nat, m: Nat, h: {Nat.is_le(Nat.add(q, a), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, b), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, Nat.max(a, b)), m) == True{} : Bool}:
@@ -68,7 +65,7 @@ def with.fun(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: {Nat.is_
   with.any(5000n, q, nw, x, y, z, m, h, g, i)
 
 def up(+a: Nat, +b: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(c, Nat.add(a, m)) == True{} : Bool}, e: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(c, Nat.add(b, m)) == True{} : Bool}:
-  Li.lin([a, b, c, m], [Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (h, (e, {==})))
+  L.le([a, b, c, m], [L.F{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}, L.F{L.V{0n}, L.V{1n}}], L.V{2n}, L.P{L.V{1n}, L.V{3n}}, (h, (e, {==})))
 
 # the same with 400 bytes for the largest form, which is enough nearly each time
 def with.near(+q: Nat, +nw: Nat, +x: Nat, +y: Nat, +z: Nat, +m: Nat, +h: {Nat.is_le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x))), m) == True{} : Bool}, g: {Nat.is_le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, nw), y))), Nat.add(123n, m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, nw), z))), Nat.add(400n, m)) == True{} : Bool}) -> {Nat.is_le(Nat.add(q, By.Fun.cost(nw, x, y, z)), m) == True{} : Bool}:

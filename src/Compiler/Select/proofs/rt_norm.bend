@@ -14,7 +14,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_layout.bend as Y
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_fits.bend as Ft
@@ -140,7 +140,7 @@ def After(+x: Ss.Fix, +n: Nat, +ls: List<&2, Nt.Wd>, +r1: Nt.Res) -> Nt.Res:
 
 def hp.fits(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live0: Hp.Live(y, q, max, r, g, new, old), +flats0: Ah.Flats(m0, max), +room: Gc.Regs.room(r, 16n), +a: Nat, +le: Gc.Le(a, Nat.add(16n, Gc.Regs.hp(r)))) -> {Nt.Nat.fits(a) == True{} : Bool}:
   +end = Gc.Regs.end(r)
-  +top = L.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live0)))
+  +top = K.p2.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live0)))
   Ft.below(a, end, En.cap.of(g, end, Gr.live.engine(y, q, max, r, g, new, old, live0), Gr.live.pages(y, q, max, r, g, new, old, live0)),
     K.le.trans(a, Hp.Regs.most(y, r), end, K.le.trans(a, Nat.add(16n, Gc.Regs.hp(r)), Hp.Regs.most(y, r), le, Rf.top.le(Gc.Regs.hp(r), Hp.Regs.lim(r), Rt.Layout.spare(y), Rf.room.of(r, room))), top))
 

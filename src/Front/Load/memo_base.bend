@@ -149,22 +149,6 @@ def add.ref.ge(+f: U32, +first: U32, +ns: X.Bytes, +al: List<&2, S.Alias>, xs: L
         add.ref.ge(f, first, ns, al, r, end, b1, k, hr, hge1),
         Tb.tab.put.other(R.Ref, refs, n, k, R.Ref{f, at, R.Items.next(r, end), first}, Q.lt.ne(n, k, nlt)))
 
-def files.le(fs: List<&2, R.Scan>, +f: U32, b: R.Known, +hok: {Files.ok(fs, f, R.Known.n(b)) == True{} : Bool})
-  -> {U32.is_le(R.Known.n(b), R.Known.n(R.Known.files(fs, f, b))) == True{} : Bool}:
-  match fs b:
-    case Nil{} R.Known{_, _, +n, _}:
-      Tb.u32.le_refl(n)
-    case Con{R.Scan{_, +ns, +al, +xs, +end}, +r} R.Known{+decls, +refs, +n, +ok}:
-      +h2 = K.and.r(U32.is_lt(f, 4294967295), Bool.and(Range.ok(xs, n), Files.ok(r, U32.add(f, 1), U32.add(n, U32.from_nat(List.length(&2, I.Item, xs))))), hok)
-      +hrng = K.and.l(Range.ok(xs, n), Files.ok(r, U32.add(f, 1), U32.add(n, U32.from_nat(List.length(&2, I.Item, xs)))), h2)
-      +hrem = K.and.r(Range.ok(xs, n), Files.ok(r, U32.add(f, 1), U32.add(n, U32.from_nat(List.length(&2, I.Item, xs)))), h2)
-      +b0 : R.Known = R.Known{decls, refs, n, Bool.and(ok, U32.is_lt(f, 4294967295))}
-      +b1 = R.Known.add(f, n, ns, al, xs, end, b0)
-      +en = add.n(f, n, ns, al, xs, end, b0)
-      +hle1 = {(%Equal.sym(U32, R.Known.n(b1), U32.add(n, U32.from_nat(List.length(&2, I.Item, xs))), en) : {U32.is_le(n, _) == True{} : Bool}; range.le(xs, n, hrng)) : {U32.is_le(n, R.Known.n(b1)) == True{} : Bool}}
-      +hrem1 = {(%Equal.sym(U32, R.Known.n(b1), U32.add(n, U32.from_nat(List.length(&2, I.Item, xs))), en) : {Files.ok(r, U32.add(f, 1), _) == True{} : Bool}; hrem) : {Files.ok(r, U32.add(f, 1), R.Known.n(b1)) == True{} : Bool}}
-      Tb.u32.le_trans(n, R.Known.n(b1), R.Known.n(R.Known.files(r, U32.add(f, 1), b1)), hle1, files.le(r, U32.add(f, 1), b1, hrem1))
-
 def files.ref.lt(fs: List<&2, R.Scan>, +f: U32, b: R.Known, +k: U32,
   +hok: {Files.ok(fs, f, R.Known.n(b)) == True{} : Bool}, +hlt: {U32.is_lt(k, R.Known.n(b)) == True{} : Bool})
   -> {T.Tab.get(R.Ref, Known.refs(R.Known.files(fs, f, b)), k) == T.Tab.get(R.Ref, Known.refs(b), k) : Maybe<&2, R.Ref>}:

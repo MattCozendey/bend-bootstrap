@@ -18,8 +18,6 @@ import ./code_kit.bend as Ki
 import ./code_st.bend as St
 import ./code_tail.bend as Ta
 import ./code_leave.bend as Le
-import ./code_out.bend as Ou
-import ./code_ret.bend as Re
 import ./code_bind.bend as Bi
 import ./code_go.bend as Go
 import ./code_end.bend as Ed
@@ -27,10 +25,12 @@ import ./code_check.bend as Ch
 import ./code_rfl.bend as Rf
 import ./code_split.bend as Sp
 import ./code_eval.bend as Ev
-# the laws of other packages that the proofs use are filled in these files
+import ./code_out.bend as Ou
+import ./code_ret.bend as Re
 import ./test_code.bend as Tt
 import ./call_code.bend as Ca
 import ./name_act.bend as Na
+# the laws of other packages that the proofs use are filled in these files
 
 # Codes
 # -----
@@ -111,13 +111,6 @@ def do.ok(o: Dr.Mode, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx
 
 # Another block
 # -------------
-
-def or.ok(a: Maybe<&2, Dr.Act>, -b: Unit -> Dr.Act, -x: R.Cx, +env: Fl.Val, h: A.Maybe.right(a, x, env), g: R.Act.is(b(Unit{}), x, env)) -> R.Act.is(Dr.Act.or(a, b), x, env):
-  match a:
-    case Some{_}:
-      h
-    case None{}:
-      g
 
 # a failure in place of a step
 def leave.step.ok(a: Dr.Act, -x: R.Cx, +env: Fl.Val, h: R.Act.is(a, x, env)) -> R.Act.is(Dr.Leave.step(a), x, env):

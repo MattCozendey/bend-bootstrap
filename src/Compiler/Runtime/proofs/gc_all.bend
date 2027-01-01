@@ -6,7 +6,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
 import ./gc_marks.bend as Mk
@@ -35,14 +35,14 @@ def Ready(z: In.Zone, +m: List<&2, Nt.Wd>) -> Data:
 
 # it is when there is room for the whole region
 def left.start(+x: Nat, +lo: Nat, +hi: Nat, +base: Nat, +ens: Nat, +h: Sp.Le(Nat.add(x, lo), hi), +g: Sp.Le(Nat.add(Nat.sub(hi, lo), base), ens)) -> Sp.Le(Nat.add(x, base), ens):
-  K.le.trans(Nat.add(x, base), Nat.add(Nat.sub(hi, lo), base), ens, L.le.right(x, Nat.sub(hi, lo), base, L.le.less(lo, x, Nat.sub(hi, lo),
+  K.le.trans(Nat.add(x, base), Nat.add(Nat.sub(hi, lo), base), ens, L.le.right(x, Nat.sub(hi, lo), base, L.le.cancel(lo, x, Nat.sub(hi, lo),
     (%Equal.sym(Nat, Nat.add(lo, Nat.sub(hi, lo)), hi, K.le.sub(lo, hi, K.le.trans(lo, Nat.add(x, lo), hi, L.le.up(x, lo), h))) : Sp.Le(Nat.add(lo, x), _); %K.add.comm(x, lo) : Sp.Le(_, hi); h : Sp.Le(Nat.add(lo, x), Nat.add(lo, Nat.sub(hi, lo)))))), g)
 
 def start(z: In.Zone, +m: List<&2, Nt.Wd>, +fine: In.Zone.fine(z), +ready: Ready(z, m)) -> In.Inv(z, In.Phase{m, m, Zone.base(z), Nil{}, In.Zone.at(z), 0n, Zone.roots(z), So.Flags.no(Sp.Tree.count(Zone.roots(z))), Zone.roots(z)}):
   match z fine ready:
     case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} _ Tuple{f, Tuple{e, Tuple{h, r}}}:
       (Mk.cells.start(new, m, Nil{}), ((Hp.keeps.refl(m, Nil{}, old), f), (Unit{}, (So.soon.same(xs, lo, hi, m, m, m, at, {==}), (K.le.refl(base), (K.le.trans(Nat.add(Mk.Left(new, m), base), Nat.add(Mk.Size(new), base), ens, L.le.right(Mk.Left(new, m), Mk.Size(new), base, Mk.left.size(new, m)), r),
-        ({==}, (e, (e, (L.le.eq(Nat.add(Sp.Tree.count(xs), at), base, e), (h, (h, (h, (In.parts.refl(xs), In.parts.refl(xs)))))))))))))))
+        ({==}, (e, (e, (L.eq.le(Nat.add(Sp.Tree.count(xs), at), base, e), (h, (h, (h, (In.parts.refl(xs), In.parts.refl(xs)))))))))))))))
 
 # the whole scan: with k steps it ends with the new heap, whose words are at most those
 # of the roots' trees

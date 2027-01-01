@@ -10,7 +10,7 @@ import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../Build/program.bend as Pr
 import ../Flat/proofs/plain.bend as Pl
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as L
 import ./reader_spec.bend as Rd
 import ./reader_took.bend as T
 
@@ -21,41 +21,41 @@ import ./reader_took.bend as T
 # the bytes below a part. c: how many nodes the constructor has more than it needs. The
 # ones with a quantity have one part more.
 
-def one.size(+c: Nat, +u: Nat, +x: Nat, +a: Nat, h: Li.Le(u, Nat.add(x, a))) -> Li.Le(2n+u, Nat.add(Nat.add(2n+c, x), a)):
-  Li.lin([c, u, x, a], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (h, {==}))
+def one.size(+c: Nat, +u: Nat, +x: Nat, +a: Nat, h: L.Le(u, Nat.add(x, a))) -> L.Le(2n+u, Nat.add(Nat.add(2n+c, x), a)):
+  L.le([c, u, x, a], [L.F{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.V{2n}}, L.V{3n}}, (h, {==}))
 
-def one.quan(+c: Nat, +u: Nat, +x: Nat, +a: Nat, h: Li.Le(u, Nat.add(x, 2n+a))) -> Li.Le(2n+u, Nat.add(Nat.add(4n+c, x), a)):
-  Li.lin([c, u, x, a], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{3n}}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (h, {==}))
+def one.quan(+c: Nat, +u: Nat, +x: Nat, +a: Nat, h: L.Le(u, Nat.add(x, 2n+a))) -> L.Le(2n+u, Nat.add(Nat.add(4n+c, x), a)):
+  L.le([c, u, x, a], [L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.C{2n}, L.V{3n}}}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.P{L.C{4n}, L.V{0n}}, L.V{2n}}, L.V{3n}}, (h, {==}))
 
-def two.size(+c: Nat, +u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: Li.Le(u, Nat.add(y, b)), g: Li.Le(b, Nat.add(x, a))) -> Li.Le(2n+u, Nat.add(Nat.add(2n+c, Nat.add(x, y)), a)):
-  Li.lin([c, u, b, x, y, a], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{5n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}, {==}, (h, (g, {==})))
+def two.size(+c: Nat, +u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: L.Le(u, Nat.add(y, b)), g: L.Le(b, Nat.add(x, a))) -> L.Le(2n+u, Nat.add(Nat.add(2n+c, Nat.add(x, y)), a)):
+  L.le([c, u, b, x, y, a], [L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{5n}}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.V{3n}, L.V{4n}}}, L.V{5n}}, (h, (g, {==})))
 
-def two.quan(+c: Nat, +u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: Li.Le(u, Nat.add(y, b)), g: Li.Le(b, Nat.add(x, 2n+a))) -> Li.Le(2n+u, Nat.add(Nat.add(4n+c, Nat.add(x, y)), a)):
-  Li.lin([c, u, b, x, y, a], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{5n}}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}, {==}, (h, (g, {==})))
+def two.quan(+c: Nat, +u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: L.Le(u, Nat.add(y, b)), g: L.Le(b, Nat.add(x, 2n+a))) -> L.Le(2n+u, Nat.add(Nat.add(4n+c, Nat.add(x, y)), a)):
+  L.le([c, u, b, x, y, a], [L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.P{L.C{2n}, L.V{5n}}}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.P{L.C{4n}, L.V{0n}}, L.P{L.V{3n}, L.V{4n}}}, L.V{5n}}, (h, (g, {==})))
 
-def three.size(+c: Nat, +u: Nat, +b: Nat, +d: Nat, +x: Nat, +y: Nat, +z: Nat, +a: Nat, h: Li.Le(u, Nat.add(z, b)), g: Li.Le(b, Nat.add(y, d)), f: Li.Le(d, Nat.add(x, a))) -> Li.Le(2n+u, Nat.add(Nat.add(2n+c, Nat.add(x, Nat.add(y, z))), a)):
-  Li.lin([c, u, b, d, x, y, z, a], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{7n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, Li.Ex.v{7n}}, {==}, (h, (g, (f, {==}))))
+def three.size(+c: Nat, +u: Nat, +b: Nat, +d: Nat, +x: Nat, +y: Nat, +z: Nat, +a: Nat, h: L.Le(u, Nat.add(z, b)), g: L.Le(b, Nat.add(y, d)), f: L.Le(d, Nat.add(x, a))) -> L.Le(2n+u, Nat.add(Nat.add(2n+c, Nat.add(x, Nat.add(y, z))), a)):
+  L.le([c, u, b, d, x, y, z, a], [L.F{L.V{1n}, L.P{L.V{6n}, L.V{2n}}}, L.F{L.V{2n}, L.P{L.V{5n}, L.V{3n}}}, L.F{L.V{3n}, L.P{L.V{4n}, L.V{7n}}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}, L.V{7n}}, (h, (g, (f, {==}))))
 
-def none.size(+a: Nat) -> Li.Le(2n+a, 3n+a):
-  Li.lin([a], [], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, {==}, {==})
+def none.size(+a: Nat) -> L.Le(2n+a, 3n+a):
+  L.le([a], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==})
 
-def idx.more(+u: Nat, +p: Nat, +a: Nat, h: Li.Le(u, Nat.add(3n+Nat.mul(4n, p), a))) -> Li.Le(2n+u, Nat.add(3n+Nat.mul(4n, 1n+p), a)):
-  Li.lin([u, p, a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, {==}, (h, {==}))
+def idx.more(+u: Nat, +p: Nat, +a: Nat, h: L.Le(u, Nat.add(3n+Nat.mul(4n, p), a))) -> L.Le(2n+u, Nat.add(3n+Nat.mul(4n, 1n+p), a)):
+  L.le([u, p, a], [L.F{L.V{0n}, L.P{L.P{L.C{3n}, L.M{4n, L.V{1n}}}, L.V{2n}}}], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.M{4n, L.P{L.C{1n}, L.V{1n}}}}, L.V{2n}}, (h, {==}))
 
-def name.more(+u: Nat, +p: Nat, +a: Nat, h: Li.Le(u, Nat.add(3n+Nat.mul(72n, p), a))) -> Li.Le(2n+u, Nat.add(3n+Nat.mul(72n, 1n+p), a)):
-  Li.lin([u, p, a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}, {==}, (h, {==}))
+def name.more(+u: Nat, +p: Nat, +a: Nat, h: L.Le(u, Nat.add(3n+Nat.mul(72n, p), a))) -> L.Le(2n+u, Nat.add(3n+Nat.mul(72n, 1n+p), a)):
+  L.le([u, p, a], [L.F{L.V{0n}, L.P{L.P{L.C{3n}, L.M{72n, L.V{1n}}}, L.V{2n}}}], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.M{72n, L.P{L.C{1n}, L.V{1n}}}}, L.V{2n}}, (h, {==}))
 
-def pair.size(+u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: Li.Le(u, Nat.add(x, b)), g: Li.Le(b, Nat.add(y, a))) -> Li.Le(2n+u, Nat.add(5n+Nat.add(x, y), a)):
-  Li.lin([u, b, x, y, a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}, {==}, (h, (g, {==})))
+def pair.size(+u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: L.Le(u, Nat.add(x, b)), g: L.Le(b, Nat.add(y, a))) -> L.Le(2n+u, Nat.add(5n+Nat.add(x, y), a)):
+  L.le([u, b, x, y, a], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}, L.F{L.V{1n}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{5n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}, (h, (g, {==})))
 
-def idx.size(i: Nat, +a: Nat) -> Li.Le(T.Idx.bytes(i, a), Nat.add(Pg.Form.size.nat(i), a)):
+def idx.size(i: Nat, +a: Nat) -> L.Le(T.Idx.bytes(i, a), Nat.add(Pg.Form.size.nat(i), a)):
   match i:
     case 0n:
       none.size(a)
     case 1n+(+p):
       idx.more(T.Idx.bytes(p, a), p, a, idx.size(p, a))
 
-def name.size(k: List<&2, Word(8n)>, +a: Nat) -> Li.Le(T.Name.bytes(k, a), Nat.add(Pg.Form.size.name(k), a)):
+def name.size(k: List<&2, Word(8n)>, +a: Nat) -> L.Le(T.Name.bytes(k, a), Nat.add(Pg.Form.size.name(k), a)):
   match k:
     case Nil{}:
       none.size(a)
@@ -63,7 +63,7 @@ def name.size(k: List<&2, Word(8n)>, +a: Nat) -> Li.Le(T.Name.bytes(k, a), Nat.a
       name.more(T.Name.bytes(rest, a), List.length(&2, Word(8n), rest), a, name.size(rest, a))
 
 # here the first part is the one that the reader took last
-def names.size(ks: List<&2, List<&2, Word(8n)>>, +a: Nat) -> Li.Le(T.Names.bytes(ks, a), Nat.add(Pg.Form.size.names(ks), a)):
+def names.size(ks: List<&2, List<&2, Word(8n)>>, +a: Nat) -> L.Le(T.Names.bytes(ks, a), Nat.add(Pg.Form.size.names(ks), a)):
   match ks:
     case Nil{}:
       none.size(a)
@@ -71,7 +71,7 @@ def names.size(ks: List<&2, List<&2, Word(8n)>>, +a: Nat) -> Li.Le(T.Names.bytes
       +b = T.Names.bytes(rest, a)
       pair.size(T.Name.bytes(k, b), b, Pg.Form.size.name(k), Pg.Form.size.names(rest), a, name.size(k, b), names.size(rest, a))
 
-def term.size(t: Bk.Term, +a: Nat) -> Li.Le(T.Term.bytes(t, a), Nat.add(Pg.Form.size.term(t), a)):
+def term.size(t: Bk.Term, +a: Nat) -> L.Le(T.Term.bytes(t, a), Nat.add(Pg.Form.size.term(t), a)):
   match t:
     case Bk.Term.Var{+i}:
       one.size(2n, T.Idx.bytes(i, a), Pg.Form.size.nat(i), a, idx.size(i, a))
@@ -113,11 +113,11 @@ def term.size(t: Bk.Term, +a: Nat) -> Li.Le(T.Term.bytes(t, a), Nat.add(Pg.Form.
       three.size(4n, T.Term.bytes(f, T.Term.bytes(P, T.Term.bytes(e, a))), T.Term.bytes(P, T.Term.bytes(e, a)), T.Term.bytes(e, a), Pg.Form.size.term(e), Pg.Form.size.term(P), Pg.Form.size.term(f), a, term.size(f, T.Term.bytes(P, T.Term.bytes(e, a))), term.size(P, T.Term.bytes(e, a)), term.size(e, a))
 
 # r: the bytes of the defs after this one
-def def.size(+u: Nat, +b: Nat, +d: Nat, +r: Nat, +k: Nat, +x: Nat, +y: Nat, +z: Nat, +a: Nat, h: Li.Le(u, Nat.add(y, b)), g: Li.Le(b, Nat.add(x, d)), f: Li.Le(d, Nat.add(k, r)), e: Li.Le(r, Nat.add(z, a))) -> Li.Le(6n+u, Nat.add(5n+Nat.add(7n+3n+Nat.add(k, Nat.add(x, y)), z), a)):
-  Li.lin([u, b, d, r, k, x, y, z, a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{8n}}}], Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}}, Li.Ex.v{7n}}}, Li.Ex.v{8n}}, {==}, (h, (g, (f, (e, {==})))))
+def def.size(+u: Nat, +b: Nat, +d: Nat, +r: Nat, +k: Nat, +x: Nat, +y: Nat, +z: Nat, +a: Nat, h: L.Le(u, Nat.add(y, b)), g: L.Le(b, Nat.add(x, d)), f: L.Le(d, Nat.add(k, r)), e: L.Le(r, Nat.add(z, a))) -> L.Le(6n+u, Nat.add(5n+Nat.add(7n+3n+Nat.add(k, Nat.add(x, y)), z), a)):
+  L.le([u, b, d, r, k, x, y, z, a], [L.F{L.V{0n}, L.P{L.V{6n}, L.V{1n}}}, L.F{L.V{1n}, L.P{L.V{5n}, L.V{2n}}}, L.F{L.V{2n}, L.P{L.V{4n}, L.V{3n}}}, L.F{L.V{3n}, L.P{L.V{7n}, L.V{8n}}}], L.P{L.C{6n}, L.V{0n}}, L.P{L.P{L.C{5n}, L.P{L.P{L.C{7n}, L.P{L.C{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}}, L.V{7n}}}, L.V{8n}}, (h, (g, (f, (e, {==})))))
 
 # the bytes of a book are at most the nodes of its data form
-def defs.size(ds: List<&2, Bk.Def>, +a: Nat) -> Li.Le(T.Defs.bytes(ds, a), Nat.add(Pg.Form.size.defs(ds), a)):
+def defs.size(ds: List<&2, Bk.Def>, +a: Nat) -> L.Le(T.Defs.bytes(ds, a), Nat.add(Pg.Form.size.defs(ds), a)):
   match ds:
     case Nil{}:
       none.size(a)
@@ -132,57 +132,57 @@ def defs.size(ds: List<&2, Bk.Def>, +a: Nat) -> Li.Le(T.Defs.bytes(ds, a), Nat.a
 #
 # The other way round: x, y and z are the nodes of the parts.
 
-def one.node(+u: Nat, +x: Nat, +a: Nat, h: Li.Le(Nat.add(Nat.mul(2n, x), a), u)) -> Li.Le(Nat.add(Nat.mul(2n, 1n+x), a), 2n+u):
-  Li.lin([u, x, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, {==}))
+def one.node(+u: Nat, +x: Nat, +a: Nat, h: L.Le(Nat.add(Nat.mul(2n, x), a), u)) -> L.Le(Nat.add(Nat.mul(2n, 1n+x), a), 2n+u):
+  L.le([u, x, a], [L.F{L.P{L.M{2n, L.V{1n}}, L.V{2n}}, L.V{0n}}], L.P{L.M{2n, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, L.P{L.C{2n}, L.V{0n}}, (h, {==}))
 
-def one.node.quan(+u: Nat, +x: Nat, +a: Nat, h: Li.Le(Nat.add(Nat.mul(2n, x), 2n+a), u)) -> Li.Le(Nat.add(Nat.mul(2n, 1n+x), a), 2n+u):
-  Li.lin([u, x, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, {==}))
+def one.node.quan(+u: Nat, +x: Nat, +a: Nat, h: L.Le(Nat.add(Nat.mul(2n, x), 2n+a), u)) -> L.Le(Nat.add(Nat.mul(2n, 1n+x), a), 2n+u):
+  L.le([u, x, a], [L.F{L.P{L.M{2n, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}, L.V{0n}}], L.P{L.M{2n, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, L.P{L.C{2n}, L.V{0n}}, (h, {==}))
 
-def two.node(+u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: Li.Le(Nat.add(Nat.mul(2n, y), b), u), g: Li.Le(Nat.add(Nat.mul(2n, x), a), b)) -> Li.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(x, y)), a), 2n+u):
-  Li.lin([u, b, x, y, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{1n}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{4n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, (g, {==})))
+def two.node(+u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: L.Le(Nat.add(Nat.mul(2n, y), b), u), g: L.Le(Nat.add(Nat.mul(2n, x), a), b)) -> L.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(x, y)), a), 2n+u):
+  L.le([u, b, x, y, a], [L.F{L.P{L.M{2n, L.V{3n}}, L.V{1n}}, L.V{0n}}, L.F{L.P{L.M{2n, L.V{2n}}, L.V{4n}}, L.V{1n}}], L.P{L.M{2n, L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.V{4n}}, L.P{L.C{2n}, L.V{0n}}, (h, (g, {==})))
 
-def two.node.quan(+u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: Li.Le(Nat.add(Nat.mul(2n, y), b), u), g: Li.Le(Nat.add(Nat.mul(2n, x), 2n+a), b)) -> Li.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(x, y)), a), 2n+u):
-  Li.lin([u, b, x, y, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{1n}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{4n}}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, (g, {==})))
+def two.node.quan(+u: Nat, +b: Nat, +x: Nat, +y: Nat, +a: Nat, h: L.Le(Nat.add(Nat.mul(2n, y), b), u), g: L.Le(Nat.add(Nat.mul(2n, x), 2n+a), b)) -> L.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(x, y)), a), 2n+u):
+  L.le([u, b, x, y, a], [L.F{L.P{L.M{2n, L.V{3n}}, L.V{1n}}, L.V{0n}}, L.F{L.P{L.M{2n, L.V{2n}}, L.P{L.C{2n}, L.V{4n}}}, L.V{1n}}], L.P{L.M{2n, L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.V{4n}}, L.P{L.C{2n}, L.V{0n}}, (h, (g, {==})))
 
-def three.node(+u: Nat, +b: Nat, +d: Nat, +x: Nat, +y: Nat, +z: Nat, +a: Nat, h: Li.Le(Nat.add(Nat.mul(2n, z), b), u), g: Li.Le(Nat.add(Nat.mul(2n, y), d), b), f: Li.Le(Nat.add(Nat.mul(2n, x), a), d)) -> Li.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(x, Nat.add(y, z))), a), 2n+u):
-  Li.lin([u, b, d, x, y, z, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{5n}}, Li.Ex.v{1n}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.v{2n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{6n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, (g, (f, {==}))))
+def three.node(+u: Nat, +b: Nat, +d: Nat, +x: Nat, +y: Nat, +z: Nat, +a: Nat, h: L.Le(Nat.add(Nat.mul(2n, z), b), u), g: L.Le(Nat.add(Nat.mul(2n, y), d), b), f: L.Le(Nat.add(Nat.mul(2n, x), a), d)) -> L.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(x, Nat.add(y, z))), a), 2n+u):
+  L.le([u, b, d, x, y, z, a], [L.F{L.P{L.M{2n, L.V{5n}}, L.V{1n}}, L.V{0n}}, L.F{L.P{L.M{2n, L.V{4n}}, L.V{2n}}, L.V{1n}}, L.F{L.P{L.M{2n, L.V{3n}}, L.V{6n}}, L.V{2n}}], L.P{L.M{2n, L.P{L.C{1n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}}, L.V{6n}}, L.P{L.C{2n}, L.V{0n}}, (h, (g, (f, {==}))))
 
-def mat.node(+u: Nat, +b: Nat, +d: Nat, +x: Nat, +y: Nat, +a: Nat, h: Li.Le(Nat.add(Nat.mul(2n, y), b), u), g: Li.Le(Nat.add(Nat.mul(2n, x), d), b), f: Li.Le(a, d)) -> Li.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(x, y)), a), 2n+u):
-  Li.lin([u, b, d, x, y, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.v{1n}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{3n}}, Li.Ex.v{2n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, (g, (f, {==}))))
+def mat.node(+u: Nat, +b: Nat, +d: Nat, +x: Nat, +y: Nat, +a: Nat, h: L.Le(Nat.add(Nat.mul(2n, y), b), u), g: L.Le(Nat.add(Nat.mul(2n, x), d), b), f: L.Le(a, d)) -> L.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(x, y)), a), 2n+u):
+  L.le([u, b, d, x, y, a], [L.F{L.P{L.M{2n, L.V{4n}}, L.V{1n}}, L.V{0n}}, L.F{L.P{L.M{2n, L.V{3n}}, L.V{2n}}, L.V{1n}}, L.F{L.V{5n}, L.V{2n}}], L.P{L.M{2n, L.P{L.C{1n}, L.P{L.V{3n}, L.V{4n}}}}, L.V{5n}}, L.P{L.C{2n}, L.V{0n}}, (h, (g, (f, {==}))))
 
-def leaf.node(+u: Nat, +a: Nat, h: Li.Le(a, u)) -> Li.Le(2n+a, 2n+u):
-  Li.lin([u, a], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, {==}))
+def leaf.node(+u: Nat, +a: Nat, h: L.Le(a, u)) -> L.Le(2n+a, 2n+u):
+  L.le([u, a], [L.F{L.V{1n}, L.V{0n}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.C{2n}, L.V{0n}}, (h, {==}))
 
-def name.next(+u: Nat, +a: Nat, h: Li.Le(a, u)) -> Li.Le(a, 2n+u):
-  Li.lin([u, a], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{0n}}], Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, {==}))
+def name.next(+u: Nat, +a: Nat, h: L.Le(a, u)) -> L.Le(a, 2n+u):
+  L.le([u, a], [L.F{L.V{1n}, L.V{0n}}], L.V{1n}, L.P{L.C{2n}, L.V{0n}}, (h, {==}))
 
-def le.same(+a: Nat) -> Li.Le(a, a):
-  Li.lin([a], [], Li.Ex.v{0n}, Li.Ex.v{0n}, {==}, {==})
+def le.same(+a: Nat) -> L.Le(a, a):
+  L.le([a], [], L.V{0n}, L.V{0n}, {==})
 
-def idx.next(+u: Nat, +i: Nat, +a: Nat, h: Li.Le(2n+Nat.add(Nat.mul(2n, i), a), u)) -> Li.Le(2n+Nat.add(Nat.mul(2n, 1n+i), a), 2n+u):
-  Li.lin([u, i, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, {==}))
+def idx.next(+u: Nat, +i: Nat, +a: Nat, h: L.Le(2n+Nat.add(Nat.mul(2n, i), a), u)) -> L.Le(2n+Nat.add(Nat.mul(2n, 1n+i), a), 2n+u):
+  L.le([u, i, a], [L.F{L.P{L.C{2n}, L.P{L.M{2n, L.V{1n}}, L.V{2n}}}, L.V{0n}}], L.P{L.C{2n}, L.P{L.M{2n, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}}, L.P{L.C{2n}, L.V{0n}}, (h, {==}))
 
-def var.node(+u: Nat, +i: Nat, +a: Nat, h: Li.Le(2n+Nat.add(Nat.mul(2n, i), a), u)) -> Li.Le(Nat.add(Nat.mul(2n, 1n+i), a), 2n+u):
-  Li.lin([u, i, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, {==}))
+def var.node(+u: Nat, +i: Nat, +a: Nat, h: L.Le(2n+Nat.add(Nat.mul(2n, i), a), u)) -> L.Le(Nat.add(Nat.mul(2n, 1n+i), a), 2n+u):
+  L.le([u, i, a], [L.F{L.P{L.C{2n}, L.P{L.M{2n, L.V{1n}}, L.V{2n}}}, L.V{0n}}], L.P{L.M{2n, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, L.P{L.C{2n}, L.V{0n}}, (h, {==}))
 
-def idx.node(i: Nat, +a: Nat) -> Li.Le(2n+Nat.add(Nat.mul(2n, i), a), T.Idx.bytes(i, a)):
+def idx.node(i: Nat, +a: Nat) -> L.Le(2n+Nat.add(Nat.mul(2n, i), a), T.Idx.bytes(i, a)):
   match i:
     case 0n:
       le.same(2n+a)
     case 1n+(+p):
       idx.next(T.Idx.bytes(p, a), p, a, idx.node(p, a))
 
-def name.node(k: List<&2, Word(8n)>, +a: Nat) -> Li.Le(a, T.Name.bytes(k, a)):
+def name.node(k: List<&2, Word(8n)>, +a: Nat) -> L.Le(a, T.Name.bytes(k, a)):
   match k:
     case Nil{}:
       name.next(a, a, le.same(a))
     case Con{_, +rest}:
       name.next(T.Name.bytes(rest, a), a, name.node(rest, a))
 
-def names.next(+u: Nat, +b: Nat, +a: Nat, h: Li.Le(b, u), g: Li.Le(a, b)) -> Li.Le(a, 2n+u):
-  Li.lin([u, b, a], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{1n}}], Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, (h, (g, {==})))
+def names.next(+u: Nat, +b: Nat, +a: Nat, h: L.Le(b, u), g: L.Le(a, b)) -> L.Le(a, 2n+u):
+  L.le([u, b, a], [L.F{L.V{1n}, L.V{0n}}, L.F{L.V{2n}, L.V{1n}}], L.V{2n}, L.P{L.C{2n}, L.V{0n}}, (h, (g, {==})))
 
-def names.node(ks: List<&2, List<&2, Word(8n)>>, +a: Nat) -> Li.Le(a, T.Names.bytes(ks, a)):
+def names.node(ks: List<&2, List<&2, Word(8n)>>, +a: Nat) -> L.Le(a, T.Names.bytes(ks, a)):
   match ks:
     case Nil{}:
       name.next(a, a, le.same(a))
@@ -190,7 +190,7 @@ def names.node(ks: List<&2, List<&2, Word(8n)>>, +a: Nat) -> Li.Le(a, T.Names.by
       +b = T.Names.bytes(rest, a)
       names.next(T.Name.bytes(k, b), b, a, name.node(k, b), names.node(rest, a))
 
-def term.node(t: Bk.Term, +a: Nat) -> Li.Le(Nat.add(Nat.mul(2n, Pl.Term.units(t)), a), T.Term.bytes(t, a)):
+def term.node(t: Bk.Term, +a: Nat) -> L.Le(Nat.add(Nat.mul(2n, Pl.Term.units(t)), a), T.Term.bytes(t, a)):
   match t:
     case Bk.Term.Var{+i}:
       var.node(T.Idx.bytes(i, a), i, a, idx.node(i, a))
@@ -231,11 +231,11 @@ def term.node(t: Bk.Term, +a: Nat) -> Li.Le(Nat.add(Nat.mul(2n, Pl.Term.units(t)
     case Bk.Term.Rwt{+e, +P, +f}:
       three.node(T.Term.bytes(f, T.Term.bytes(P, T.Term.bytes(e, a))), T.Term.bytes(P, T.Term.bytes(e, a)), T.Term.bytes(e, a), Pl.Term.units(e), Pl.Term.units(P), Pl.Term.units(f), a, term.node(f, T.Term.bytes(P, T.Term.bytes(e, a))), term.node(P, T.Term.bytes(e, a)), term.node(e, a))
 
-def def.node(+u: Nat, +b: Nat, +d: Nat, +r: Nat, +x: Nat, +y: Nat, +z: Nat, +a: Nat, h: Li.Le(Nat.add(Nat.mul(2n, y), b), u), g: Li.Le(Nat.add(Nat.mul(2n, x), d), b), f: Li.Le(r, d), e: Li.Le(Nat.add(Nat.mul(2n, z), a), r)) -> Li.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(Nat.add(x, y), z)), a), 6n+u):
-  Li.lin([u, b, d, r, x, y, z, a], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{5n}}, Li.Ex.v{1n}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.v{2n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{6n}}, Li.Ex.v{7n}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.v{6n}}}}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{0n}}, {==}, (h, (g, (f, (e, {==})))))
+def def.node(+u: Nat, +b: Nat, +d: Nat, +r: Nat, +x: Nat, +y: Nat, +z: Nat, +a: Nat, h: L.Le(Nat.add(Nat.mul(2n, y), b), u), g: L.Le(Nat.add(Nat.mul(2n, x), d), b), f: L.Le(r, d), e: L.Le(Nat.add(Nat.mul(2n, z), a), r)) -> L.Le(Nat.add(Nat.mul(2n, 1n+Nat.add(Nat.add(x, y), z)), a), 6n+u):
+  L.le([u, b, d, r, x, y, z, a], [L.F{L.P{L.M{2n, L.V{5n}}, L.V{1n}}, L.V{0n}}, L.F{L.P{L.M{2n, L.V{4n}}, L.V{2n}}, L.V{1n}}, L.F{L.V{3n}, L.V{2n}}, L.F{L.P{L.M{2n, L.V{6n}}, L.V{7n}}, L.V{3n}}], L.P{L.M{2n, L.P{L.C{1n}, L.P{L.P{L.V{4n}, L.V{5n}}, L.V{6n}}}}, L.V{7n}}, L.P{L.C{6n}, L.V{0n}}, (h, (g, (f, (e, {==})))))
 
 # a book has two bytes for each node
-def defs.node(ds: List<&2, Bk.Def>, +a: Nat) -> Li.Le(Nat.add(Nat.mul(2n, Pr.Book.nodes(ds)), a), T.Defs.bytes(ds, a)):
+def defs.node(ds: List<&2, Bk.Def>, +a: Nat) -> L.Le(Nat.add(Nat.mul(2n, Pr.Book.nodes(ds)), a), T.Defs.bytes(ds, a)):
   match ds:
     case Nil{}:
       name.next(a, a, le.same(a))
@@ -248,16 +248,16 @@ def defs.node(ds: List<&2, Bk.Def>, +a: Nat) -> Li.Le(Nat.add(Nat.mul(2n, Pr.Boo
 # The laws
 # --------
 
-def size.end(+u: Nat, +x: Nat, h: Li.Le(u, Nat.add(x, 0n))) -> Li.Le(u, x):
-  Li.lin([u, x], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (h, {==}))
+def size.end(+u: Nat, +x: Nat, h: L.Le(u, Nat.add(x, 0n))) -> L.Le(u, x):
+  L.le([u, x], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}], L.V{0n}, L.V{1n}, (h, {==}))
 
-def node.end(+u: Nat, +x: Nat, h: Li.Le(Nat.add(Nat.mul(2n, x), 0n), u)) -> Li.Le(Nat.mul(2n, x), u):
-  Li.lin([u, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{0n}}, Li.Ex.v{0n}}], Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{0n}, {==}, (h, {==}))
+def node.end(+u: Nat, +x: Nat, h: L.Le(Nat.add(Nat.mul(2n, x), 0n), u)) -> L.Le(Nat.mul(2n, x), u):
+  L.le([u, x], [L.F{L.P{L.M{2n, L.V{1n}}, L.C{0n}}, L.V{0n}}], L.M{2n, L.V{1n}}, L.V{0n}, (h, {==}))
 
 def Rd.book.size(p, ds, read):
-  %Equal.sym(Nat, List.length(&2, Word(8n), p), T.Defs.bytes(ds, 0n), T.read.took(p, ds, read)) : Li.Le(_, Pg.Form.size.defs(ds))
+  %Equal.sym(Nat, List.length(&2, Word(8n), p), T.Defs.bytes(ds, 0n), T.read.took(p, ds, read)) : L.Le(_, Pg.Form.size.defs(ds))
   size.end(T.Defs.bytes(ds, 0n), Pg.Form.size.defs(ds), defs.size(ds, 0n))
 
 def Rd.book.nodes(p, ds, read):
-  %Equal.sym(Nat, List.length(&2, Word(8n), p), T.Defs.bytes(ds, 0n), T.read.took(p, ds, read)) : Li.Le(Nat.mul(2n, Pr.Book.nodes(ds)), _)
+  %Equal.sym(Nat, List.length(&2, Word(8n), p), T.Defs.bytes(ds, 0n), T.read.took(p, ds, read)) : L.Le(Nat.mul(2n, Pr.Book.nodes(ds)), _)
   node.end(T.Defs.bytes(ds, 0n), Pr.Book.nodes(ds), defs.node(ds, 0n))

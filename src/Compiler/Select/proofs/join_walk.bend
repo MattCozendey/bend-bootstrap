@@ -17,7 +17,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./walk_val.bend as W
 import ./walk_flow.bend as Wf
 import ./walk_wrong.bend as Wr

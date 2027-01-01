@@ -14,7 +14,8 @@ import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Sn
 import ../Naive/turns.bend as Nu
 import ../Naive/proofs/kit.bend as K
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/kit.bend as Kt
+import ../../Shared/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
 import ../Naive/proofs/peak.bend as Pk
 import ../Native/impl.bend as Nt
@@ -47,7 +48,7 @@ def mul.comm(a: Nat, +b: Nat) -> {Nat.mul(a, b) == Nat.mul(b, a) : Nat}:
       Equal.trans(Nat, Nat.add(b, Nat.mul(p, b)), Nat.add(Nat.mul(b, 1n), Nat.mul(b, p)), Nat.mul(b, 1n+p),
         (%Equal.sym(Nat, Nat.mul(b, 1n), b, Li.mul.one(b)) : {Nat.add(b, Nat.mul(p, b)) == Nat.add(_, Nat.mul(b, p)) : Nat}; Equal.cong(Nat, Nat, n => Nat.add(b, n), Nat.mul(p, b), Nat.mul(b, p), mul.comm(p, b))
           : {Nat.add(b, Nat.mul(p, b)) == Nat.add(Nat.mul(b, 1n), Nat.mul(b, p)) : Nat}),
-        Equal.sym(Nat, Nat.mul(b, 1n+p), Nat.add(Nat.mul(b, 1n), Nat.mul(b, p)), Li.mul.add.r(b, 1n, p)))
+        Equal.sym(Nat, Nat.mul(b, 1n+p), Nat.add(Nat.mul(b, 1n), Nat.mul(b, p)), Li.mul.sum(b, 1n, p)))
 
 # the bytes and the words of so many pages
 def pages.words(+max: Nat, +a: Nat, +w: Nat, e: {Nat.mul(8n, w) == a : Nat}) -> Li.Le(Nat.mul(a, max), Nat.mul(8n, Nat.mul(max, w))):
@@ -70,12 +71,11 @@ def max.mx(-a: Nat, -b: Nat, -c: Nat, m: Pk.Mx<a, b>, ha: Li.Le(a, c), hb: Li.Le
 
 # the larger one of two is at most their sum
 def max.sum(+a: Nat, +b: Nat, +c: Nat, ha: Li.Le(a, c)) -> Li.Le(Nat.max(a, b), Nat.add(c, b)):
-  max.mx(a, b, Nat.add(c, b), Pk.mx(a, b), Si.le.trans(a, c, Nat.add(c, b), ha, Li.le.add(c, b)), Li.lin([b, c], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}, {==}, {==}))
+  max.mx(a, b, Nat.add(c, b), Pk.mx(a, b), Si.le.trans(a, c, Nat.add(c, b), ha, Kt.le.add(c, b)), Li.le([b, c], Nil{}, Li.V{0n}, Li.P{Li.V{1n}, Li.V{0n}}, {==}))
 
 # W: the words of a run in Flow; B: those of a run of the plain code
 def words.few(+W: Nat, +B: Nat, +L: Nat, hw: Li.Le(W, 8n+B), hb: Li.Le(Nat.mul(2n, B), Nat.mul(5n, L))) -> Li.Le(Nat.mul(2n, W), Nat.add(16n, Nat.mul(5n, L))):
-  Li.lin([W, B, L], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}],
-    Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, {==}, (hw, (hb, {==})))
+  Li.le([W, B, L], [Li.W{2n, Li.V{0n}, Li.P{Li.C{8n}, Li.V{1n}}}, Li.F{Li.M{2n, Li.V{1n}}, Li.M{5n, Li.V{2n}}}], Li.M{2n, Li.V{0n}}, Li.P{Li.C{16n}, Li.M{5n, Li.V{2n}}}, (hw, (hb, {==})))
 
 # The memory of a run
 # -------------------
@@ -100,7 +100,7 @@ def room.le(+p: Fs.Prog, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +c: Nat, hr:
 def joined.le(+p: Fs.Prog, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +k: Nat, +c: Nat, hr: Li.Le(Fs.Blocks.room(Fs.Prog.blocks(p)), Nat.add(k, c))) -> Li.Le(Nat.max(Fs.Prog.room(p, i, us), k), Nat.add(Nat.add(k, c), Fs.Inputs.room(Con{i, us}))):
   +R = Fs.Prog.room(p, i, us)
   +I = Fs.Inputs.room(Con{i, us})
-  max.mx(R, k, Nat.add(Nat.add(k, c), I), Pk.mx(R, k), room.le(p, i, us, Nat.add(k, c), hr), Si.le.trans(k, Nat.add(k, c), Nat.add(Nat.add(k, c), I), Li.le.add(k, c), Li.le.add(Nat.add(k, c), I)))
+  max.mx(R, k, Nat.add(Nat.add(k, c), I), Pk.mx(R, k), room.le(p, i, us, Nat.add(k, c), hr), Si.le.trans(k, Nat.add(k, c), Nat.add(Nat.add(k, c), I), Kt.le.add(k, c), Kt.le.add(Nat.add(k, c), I)))
 
 # B: the words of the plain code
 def need(+p: Fs.Prog, +i: An.Bytes(), +us: List<&2, An.Bytes()>, +k: Nat, +B: Nat, +S: Nat, +L: Nat, +max: Nat, hw: Li.Le(Fs.Flow.words(k, p, i, us), 8n+B), hb: Li.Le(Nat.mul(2n, B), Nat.mul(5n, L)),

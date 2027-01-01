@@ -51,25 +51,6 @@ def room.or3(g: Sl.Gen, h: Sl.Gen, i: Sl.Gen, -f: Nt.Ins -> Nt.Ins -> Nt.Ins -> 
       %u : {Nat.max(m, Nat.max(n, o)) == Nat.max(m, Nat.max(n, _)) : Nat}
       {==}
 
-def room.bind(e: Nt.Exp, +n: Nat, go: Nat -> Nat -> Sl.Gen, -r: Nat, h: @+l: Nat -> @+n2: Nat -> {Gen.room(go(l, n2)) == r : Nat}) -> {Gen.room(Sl.Exp.bind(e, n, go)) == r : Nat}:
-  match e:
-    case Nt.Exp.loc{+l}:
-      h(l, n)
-    case Nt.Exp.imm{+w}:
-      room.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.imm{w}, c}, r, h(n, 1n+n))
-    case Nt.Exp.reg{+i}:
-      room.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.reg{i}, c}, r, h(n, 1n+n))
-    case Nt.Exp.load{+x, +i}:
-      room.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.load{x, i}, c}, r, h(n, 1n+n))
-    case Nt.Exp.field{+j, +x, +i}:
-      room.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.field{j, x, i}, c}, r, h(n, 1n+n))
-    case Nt.Exp.byte{+x, +b}:
-      room.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.byte{x, b}, c}, r, h(n, 1n+n))
-    case Nt.Exp.op{+o, +x, +b}:
-      room.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.op{o, x, b}, c}, r, h(n, 1n+n))
-    case Nt.Exp.if{+o, +x, +b, +u, +v}:
-      room.with(go(n, 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.if{o, x, b, u, v}, c}, r, h(n, 1n+n))
-
 def room.none(s: Sl.Fields, e: Nt.Exp, +r: Nat, +k: List<&2, Word(8n)>, +n: Nat, +env: Sl.Env, go: Sl.Env -> Nat -> Sl.Gen, -a: Nat,
   h: @+env2: Sl.Env -> @+n2: Nat -> {Gen.room(go(env2, n2)) == a : Nat}) -> {Gen.room(Sl.Arm.gen(s, Sl.Tree.none{}, r, k, e, n, env, go)) == a : Nat}:
   match s e:

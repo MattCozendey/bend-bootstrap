@@ -1,7 +1,7 @@
 import Base
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/divide.bend as Dv
-import ../../../../Naive/proofs/lin.bend as Li
+import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Spirv/impl.bend as Sv
 import ../../../../../Spirv/shared/shared/syntax.bend as Sx
 import ../../../../../Spirv/shared/memory.bend as Mm
@@ -31,7 +31,7 @@ import ./run.bend as R
 # u: the steps of the lanes; x: the cost of j turns; c: that of one; p and q: the steps of the lanes but the first one, and 71 for each
 def sum(+u: Nat, +x: Nat, +c: Nat, +jc: Nat, +p: Nat, +q: Nat, +jq: Nat, +kq: Nat, +h1: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, x)), p)), +h2: L.Le(x, Nat.add(c, jc)), +h3: L.Le(p, q), +h4: L.Le(jc, jq)) ->
   L.Le(Nat.add(1n+u, kq), Nat.add(1n+Nat.add(28n+Nat.add(28n, c), q), Nat.add(jq, kq))):
-  Li.lin([u, x, c, jc, p, q, jq, kq], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{2n}}}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, {==}, (h1, (h2, (h3, (h4, {==})))))
+  Li.le([u, x, c, jc, p, q, jq, kq], [Li.F{Li.V{0n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{1n}}}, Li.V{4n}}}, Li.F{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}, Li.F{Li.V{4n}, Li.V{5n}}, Li.F{Li.V{3n}, Li.V{6n}}], Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{7n}}, Li.P{Li.P{Li.C{1n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{2n}}}, Li.V{5n}}}, Li.P{Li.V{6n}, Li.V{7n}}}, (h1, (h2, (h3, (h4, {==})))))
 
 def less(m: Nat) -> L.Le(Nat.mul(K.pred(m), 71n), Nat.mul(m, 71n)):
   match m:
@@ -44,8 +44,8 @@ def less(m: Nat) -> L.Le(Nat.mul(K.pred(m), 71n), Nat.mul(m, 71n)):
 def sums(+u: Nat, +x: Nat, +c: Nat, +j: Nat, +k: Nat, +p: Nat, +q: Nat, +h1: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, x)), p)), +h2: L.Le(x, Nat.mul(1n+j, c)), +h3: L.Le(p, q)) ->
   L.Le(Nat.add(1n+u, Nat.mul(k, 1n+Nat.add(28n+Nat.add(28n, c), q))), Nat.mul(1n+Nat.add(j, k), 1n+Nat.add(28n+Nat.add(28n, c), q))):
   +t : Nat = 1n+Nat.add(28n+Nat.add(28n, c), q)
-  %Equal.sym(Nat, Nat.mul(Nat.add(j, k), t), Nat.add(Nat.mul(j, t), Nat.mul(k, t)), Li.mul.add.l(j, k, t)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), Nat.add(t, _))
-  sum(u, x, c, Nat.mul(j, c), p, q, Nat.mul(j, t), Nat.mul(k, t), h1, h2, h3, On.mul.le(j, c, t, Li.lin([c, q], [], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}}, {==}, {==})))
+  %Equal.sym(Nat, Nat.mul(Nat.add(j, k), t), Nat.add(Nat.mul(j, t), Nat.mul(k, t)), Li.mul.add(j, k, t)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), Nat.add(t, _))
+  sum(u, x, c, Nat.mul(j, c), p, q, Nat.mul(j, t), Nat.mul(k, t), h1, h2, h3, On.mul.le(j, c, t, Li.le([c, q], [], Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{0n}}}, Li.V{1n}}}, {==})))
 
 def bound.open(+m: Nat, +g: U32) -> {Lw.Bound(m, g) == Nat.mul(m, 1n+Nat.add(Lw.Single(), Nat.mul(U32.to_nat(g), 71n))) : Nat}:
   {==}
@@ -219,10 +219,10 @@ def goes.next(+f: Nat, +words: Nat, +g: U32, +most: U32, +c: M.Cfg, +on: R.Yes(T
 
 # l: the steps of the model after this dispatch
 def long.not(+t: Nat, +l: Nat, +n: Nat, +a: L.Le(2n+Nat.add(t, l), n), +b: L.Le(n, 1n+t)) -> L.Le(1n, 0n):
-  Li.lin([t, l, n], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}], Li.Ex.k{1n}, Li.Ex.k{0n}, {==}, (a, (b, {==})))
+  Li.le([t, l, n], [Li.F{Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}}, Li.F{Li.V{2n}, Li.P{Li.C{1n}, Li.V{0n}}}], Li.C{1n}, Li.C{0n}, (a, (b, {==})))
 
 def long.rest(+t: Nat, +l: Nat, +j: Nat, +k: Nat, +a: L.Le(2n+Nat.add(t, l), 1n+Nat.add(j, k)), +b: L.Le(j, 1n+t)) -> L.Le(l, k):
-  Li.lin([t, l, j, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}], Li.Ex.v{1n}, Li.Ex.v{3n}, {==}, (a, (b, {==})))
+  Li.le([t, l, j, k], [Li.F{Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.F{Li.V{2n}, Li.P{Li.C{1n}, Li.V{0n}}}], Li.V{1n}, Li.V{3n}, (a, (b, {==})))
 
 def goes.whole(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +long: L.Le(Lw.Long(1n+f, ts), n), ih: Goes(f, words, g, most, c),
   +one: {Sv.Spirv.control(Mm.Buffers.settle(ds), 1) == 0 : U32}, +j: Nat, +s: Me.St, +k: Nat,

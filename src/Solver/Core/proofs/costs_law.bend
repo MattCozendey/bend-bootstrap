@@ -1,7 +1,6 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
 import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/nat.bend as Sn
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
@@ -11,7 +10,6 @@ import ../solver.bend as V
 import ../search.bend as F
 import ../solver_spec.bend as Sp
 import ./checks_go.bend as Go
-import ./checks_state.bend as St
 import ./costs_core.bend as Cc
 import ./costs_say.bend as Cy
 import ./solver_core.bend as Co
@@ -54,9 +52,6 @@ type Costs<-c: V.Compiled, -st: V.Stay, -i: D.Instance, -q: D.Question, -k: Name
     fair: Sl.Fair(i, q, units),
     whole: @room: Bool -> @j: Name() -> @more: U32 -> Fuel(j, more, Worked(c, units, q, st), q, room) -> Empty,
     part: @paid: U32 -> @left: U32 -> {U32.is_zero(left) == False{} : Bool} -> {U32.to_nat(units) == Nat.add(U32.to_nat(paid), U32.to_nat(left)) : Nat} -> @room: Bool -> Fuel(k, left, Worked(c, paid, q, st), q, room)}
-
-def With(+i: D.Instance, +t: V.Tried, +u: V.Tried, +more: Tries(), +turns: Turns()) -> V.Compiled:
-  V.Compiled{i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), u, more, turns}
 
 def whole_y(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
   +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +room: Bool, +j: Name(), +m: U32,

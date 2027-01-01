@@ -10,7 +10,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
 import ../../Naive/proofs/nodes.bend as N
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Native/impl.bend as Nt
 import ../../Prims/impl.bend as Pm
 import ../../Prims/spec.bend as Ps
@@ -890,7 +890,7 @@ def pars.con(m: Maybe<&2, List<&2, Dr.Sym>>, +s: Dr.Sym, +ys: List<&2, Dr.Sym>, 
       Ki.none.some(List<&2, Dr.Sym>, Sigma<&2, &2, List<&2, Dr.Sym>, y2 => R.P2({None{} == Some{y2} : Maybe<&2, List<&2, Dr.Sym>>}, {ys == Con{s, y2} : List<&2, Dr.Sym>})>, ys, e)
 
 def entry.more(+n: Nat, +i: Nat, +j: Nat, h: Ki.Le(i, j)) -> Ki.Le(1n+Nat.add(n, i), 1n+Nat.add(n, j)):
-  Li.lin([n, i, j], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+  L.le([n, i, j], [L.F{L.V{1n}, L.V{2n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, (h, {==}))
 
 # the words of a list with fewer of its values
 def entry.mono(a: Cd.Val, +n: Nat, +i: Nat, +j: Nat, h: Ki.Le(i, j)) -> Ki.Le(Sp.Entry.words(a, n, i), Sp.Entry.words(a, n, j)):

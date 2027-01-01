@@ -6,7 +6,7 @@ import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
 import ../operand.bend as O
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 
 # Numbers in words of 32 bits
@@ -25,7 +25,7 @@ def to.fits(x: U32) -> Fits(U32.to_nat(x)):
   D.fits.u32(x)
 
 # n has k bits, so 32
-def small(+k: Nat, +n: Nat, l: Li.Le(k, 32n), h: {N.fits(k, n) == True{} : Bool}) -> Fits(n):
+def small(+k: Nat, +n: Nat, l: L.Le(k, 32n), h: {N.fits(k, n) == True{} : Bool}) -> Fits(n):
   %K.le.sub(k, 32n, l) : {N.fits(_, n) == True{} : Bool}
   N.fits.more(k, Nat.sub(32n, k), n, h)
 
@@ -44,13 +44,13 @@ def ge(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b)) -> {U32.is_ge(Gr.U(a), Gr.U(b
 def eq(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b)) -> {U32.is_eq(Gr.U(a), Gr.U(b)) == Nat.is_eq(a, b) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), U32.cmp(Gr.U(a), Gr.U(b)), Nat.cmp(a, b), cmp(a, b, ha, hb))
 
-def lt.yes(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: Li.Le(1n+a, b)) -> {U32.is_lt(Gr.U(a), Gr.U(b)) == True{} : Bool}:
+def lt.yes(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(1n+a, b)) -> {U32.is_lt(Gr.U(a), Gr.U(b)) == True{} : Bool}:
   Equal.trans(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), Nat.is_lt(a, b), True{}, lt(a, b, ha, hb), K.le.lt(a, b, h))
 
-def lt.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: Li.Le(b, a)) -> {U32.is_lt(Gr.U(a), Gr.U(b)) == False{} : Bool}:
+def lt.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(b, a)) -> {U32.is_lt(Gr.U(a), Gr.U(b)) == False{} : Bool}:
   Equal.trans(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), Nat.is_lt(a, b), False{}, lt(a, b, ha, hb), Q.nle(b, a, h))
 
-def nat.ge(a: Nat, b: Nat, h: Li.Le(b, a)) -> {Nat.is_ge(a, b) == True{} : Bool}:
+def nat.ge(a: Nat, b: Nat, h: L.Le(b, a)) -> {Nat.is_ge(a, b) == True{} : Bool}:
   match a b:
     case 0n 0n:
       {==}
@@ -61,10 +61,10 @@ def nat.ge(a: Nat, b: Nat, h: Li.Le(b, a)) -> {Nat.is_ge(a, b) == True{} : Bool}
     case 1n+p 1n+q:
       nat.ge(p, q, h)
 
-def ge.yes(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: Li.Le(b, a)) -> {U32.is_ge(Gr.U(a), Gr.U(b)) == True{} : Bool}:
+def ge.yes(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(b, a)) -> {U32.is_ge(Gr.U(a), Gr.U(b)) == True{} : Bool}:
   Equal.trans(Bool, U32.is_ge(Gr.U(a), Gr.U(b)), Nat.is_ge(a, b), True{}, ge(a, b, ha, hb), nat.ge(a, b, h))
 
-def ge.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: Li.Le(1n+a, b)) -> {U32.is_ge(Gr.U(a), Gr.U(b)) == False{} : Bool}:
+def ge.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(1n+a, b)) -> {U32.is_ge(Gr.U(a), Gr.U(b)) == False{} : Bool}:
   Equal.trans(Bool, U32.is_ge(Gr.U(a), Gr.U(b)), Nat.is_ge(a, b), False{}, ge(a, b, ha, hb), Q.nge(a, b, K.le.lt(a, b, h)))
 
 # Shifts

@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_sim.bend as Se
 import ./gc_fits.bend as Ft
@@ -106,7 +106,7 @@ def runs.succ(+p: Nat, +k: Nat, +max: Nat, +r: Nt.Res, +e: Nt.Res, +le: Sp.Le(k,
       Inr{(x, K.lt.le.lt(1n+p, k, 1n+Sp.Steps(max), lt, le))}
 
 def steps.few(+max: Nat, +pw: Nat, +some: Sp.Le(1n, pw)) -> Sp.Le(2n+max, 1n+Nat.add(64n, Nat.double(Nat.double(Nat.mul(max, pw))))):
-  L.lin([max, Nat.mul(max, pw), Nat.double(Nat.mul(max, pw)), Nat.double(Nat.double(Nat.mul(max, pw)))], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.C{64n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], (Rm.le.times(max, pw, some), (Ti.double.le(Nat.mul(max, pw)), (Ti.double.le(Nat.double(Nat.mul(max, pw))), Unit{}))), {==})
+  L.le([max, Nat.mul(max, pw), Nat.double(Nat.mul(max, pw)), Nat.double(Nat.double(Nat.mul(max, pw)))], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.C{64n}, L.V{3n}}}, (Rm.le.times(max, pw, some), (Ti.double.le(Nat.mul(max, pw)), (Ti.double.le(Nat.double(Nat.mul(max, pw))), {==}))))
 
 def steps.max(+max: Nat) -> Sp.Le(2n+max, 1n+Sp.Steps(max)):
   steps.few(max, Nt.Page.words(), {==})

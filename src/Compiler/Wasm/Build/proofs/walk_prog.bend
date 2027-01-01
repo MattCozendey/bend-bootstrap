@@ -277,13 +277,6 @@ def blocks.within(+bs: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +qs: List<&2,
   %Hm.blocks.in(bs, Bd.Defs.of(ds), Parts(qs, n, ds)) : Boo.True(_)
   within.of(Bp.Blocks.homes(bs), hs, qs, n, ds, m, c)
 
-def and.assoc(a: Bool, -b: Bool, -c: Bool, h: Boo.True(Bool.and(Bool.and(a, b), c))) -> Boo.True(Bool.and(a, Bool.and(b, c))):
-  match a:
-    case True{}:
-      h
-    case False{}:
-      h
-
 def in.app(xs: List<&2, Fl.Block>, +ys: List<&2, Fl.Block>, +t: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +a: Boo.True(Hm.Blocks.in(xs, t, ps)), b: Boo.True(Hm.Blocks.in(ys, t, ps))) -> Boo.True(Hm.Blocks.in(List.append(&2, Fl.Block, xs, ys), t, ps)):
   match xs:
     case Nil{}:

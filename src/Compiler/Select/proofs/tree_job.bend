@@ -10,7 +10,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/arr_copy.bend as Ac
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
@@ -188,7 +188,7 @@ def none(+x: Ss.Fix, +j: Job, +ok: Ok(x, j), +n: Nat, +ls: List<&2, Nt.Wd>, +e: 
 def regs.le(r: Gc.Regs, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Gc.Regs.room(r, b)) -> Gc.Regs.room(r, a):
   match r:
     case Gc.Regs{+hp, +lim, _, _, _, _, _, _}:
-      L.lin([a, b, hp, lim], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], (le, (room, Unit{})), {==})
+      L.le([a, b, hp, lim], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, (le, (room, {==})))
 
 def room.le(h: Ss.Here, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Ss.Here.room(h, b)) -> Ss.Here.room(h, a):
   match h:
@@ -198,7 +198,7 @@ def room.le(h: Ss.Here, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Ss.Here.room(h
 def after.le(+a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, +le: Gc.Le(a, b), one: Ss.Here.after(a, h, k)) -> Ss.Here.after(b, h, k):
   match h k one:
     case Ss.Here{_, +r, _, _, _} Ss.Here{_, _, _, _, _} Tuple{keeps, Tuple{e, Tuple{+c, Tuple{s, +l}}}}:
-      (keeps, (e, (c, (s, L.lin([a, b, Gc.Regs.hp(r), c], L.V{3n}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}], (le, (l, Unit{})), {==})))))
+      (keeps, (e, (c, (s, L.le([a, b, Gc.Regs.hp(r), c], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}], L.V{3n}, L.P{L.V{1n}, L.V{2n}}, (le, (l, {==})))))))
 
 # what is found after a words more
 def finds.after(+x: Ss.Fix, +a: Nat, +b: Nat, +c: Nat, +h: Ss.Here, +k: Ss.Here, o: Maybe<&2, Fl.Val>, +r: Nt.Res, +one: Ss.Here.after(a, h, k), +le: Gc.Le(Nat.add(a, b), c), g: Ts.Finds(x, b, k, o, r)) -> Ts.Finds(x, c, h, o, r):

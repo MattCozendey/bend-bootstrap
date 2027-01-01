@@ -5,15 +5,11 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/sums.bend as U
-import ../../../Shared/proofs/limits.bend as Li
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_tree.bend as At
 import ../../Runtime/proofs/arr_num.bend as An2
@@ -29,13 +25,10 @@ import ./sim_heap.bend as Sh
 import ./sim_pt.bend as Sp
 import ./sim_val.bend as Sv
 import ./sim_end.bend as Sn
-import ./sim_run.bend as Sr
 import ./sim_test.bend as St
 import ./sim_call.bend as Sc
 import ./sim_array.bend as Ar
-import ./sim_flat.bend as Sf
 import ./sim_node.bend as Nd
-import ./sim_make.bend as Mk
 import ./walk_val.bend as W
 import ./walk_flow.bend as Wf
 import ./walk_end.bend as We
@@ -44,15 +37,12 @@ import ./walk_runs.bend as Rn
 import ./walk_row.bend as Rw
 import ./walk_test.bend as Wx
 import ./walk_wrong.bend as Wr
-import ./walk_go.bend as Go
 import ./walk_fast.bend as Fa
+import ./sim_flat.bend as Sf
+import ./sim_make.bend as Mk
 
 # Tests
 # -----
-
-def test.no(+x: Ss.Fix, +n: Nat, -t: Fl.Step, +e: Nt.Exp, +i: Nt.Ins, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, no: {Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, slow: Ss.Ends(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, c, ls, Ss.Here.state(h), Ss.Fix.fs(x)))) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, Sl.If(Nt.Test.arr{}, e, i, c), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
-  St.ends.same(x, Sn.Code.steps(x), 1n, n, t, Nt.Ins.run(n, Sl.If(Nt.Test.arr{}, e, i, c), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, c, ls, Ss.Here.state(h), Ss.Fix.fs(x)), St.run.one(n, False{}, Nt.Test.arr{}, e, i, c, ls, h, Ss.Fix.fs(x), w, g, no), slow)
 
 # New
 # ---

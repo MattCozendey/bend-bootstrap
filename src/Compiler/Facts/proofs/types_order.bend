@@ -71,13 +71,6 @@ def hle.top(a: Bool) -> {Hold.le(a, True{}) == True{} : Bool}:
     case False{}:
       {==}
 
-def hle.bot(a: Bool) -> {Hold.le(False{}, a) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def hle.trans(a: Bool, b: Bool, c: Bool, h: {Hold.le(a, b) == True{} : Bool}, g: {Hold.le(b, c) == True{} : Bool}) -> {Hold.le(a, c) == True{} : Bool}:
   match a b c:
     case True{} True{} True{}:
@@ -96,11 +89,6 @@ def hle.trans(a: Bool, b: Bool, c: Bool, h: {Hold.le(a, b) == True{} : Bool}, g:
       {==}
     case False{} False{} False{}:
       {==}
-
-# a below b, where b is True
-def hle.true(+a: Bool, b: Bool, e: {b == True{} : Bool}) -> {Hold.le(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, b, True{}, e) : {Hold.le(a, _) == True{} : Bool}
-  hle.top(a)
 
 def hle.or(a: Bool, b: Bool, c: Bool, d: Bool, h: {Hold.le(a, c) == True{} : Bool}, g: {Hold.le(b, d) == True{} : Bool}) -> {Hold.le(Bool.or(a, b), Bool.or(c, d)) == True{} : Bool}:
   match a b c d:

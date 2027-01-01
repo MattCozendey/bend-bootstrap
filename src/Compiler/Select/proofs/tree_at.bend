@@ -10,8 +10,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_does.bend as D
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_state.bend as As
@@ -83,9 +82,6 @@ def Node.go(b: Bool) -> Nt.Ins:
 
 def Node.in() -> Nt.Ins:
   Rt.If.rel(Nt.Rel.lt{}, Rt.L(2n), Rt.L(3n), Node.go(True{}), Node.go(False{}))
-
-def Node.test() -> Nt.Ins:
-  Rt.If1(Tk.Node.test(), Rt.L(0n), Rt.Tree.half(Rt.L(1n), 3n, Node.in()), Tu.None.code())
 
 def Leaf.only() -> Nt.Ins:
   Rt.If1(Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Tu.None.code())
@@ -230,11 +226,11 @@ def node.go(+p: Nat, q: Nat, +b: Bool, +x: Ss.Fix, +h: Ss.Here, +w: Nt.Wd, +n: N
   part: Tk.Part(h, Nt.Exp.load{Rt.L(0n), Af.Half.i(b)}, Ls4(w, n, i), v), ih: Before(1n+p, x, h)) -> Fd(x, h, Fl.Val.look(v, Nt.Nat.half(n), Place(b, i, Nt.Nat.half(n))), Tk.Run(x, q, Node.go(b), Ls4(w, n, i), h)):
   match q part:
     case 0n _:
-      K.ff(Fd(x, h, Fl.Val.look(v, Nt.Nat.half(n), Place(b, i, Nt.Nat.half(n))), Tk.Run(x, 0n, Node.go(b), Ls4(w, n, i), h)), L.lin([p, Tu.End(h)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.C{13n}, L.V{1n}}}, L.C{0n}}], (steps, Unit{}), {==}))
+      K.ff(Fd(x, h, Fl.Val.look(v, Nt.Nat.half(n), Place(b, i, Nt.Nat.half(n))), Tk.Run(x, 0n, Node.go(b), Ls4(w, n, i), h)), L.le([p, Tu.End(h)], [L.F{L.P{L.V{0n}, L.P{L.C{13n}, L.V{1n}}}, L.C{0n}}], L.C{1n}, L.C{0n}, (steps, {==})))
     case 1n+(+q1) Tuple{+y, Tuple{g, holds}}:
       +m = Nt.Nat.half(n)
       Tk.go(r => Fd(x, h, Fl.Val.look(v, m, Place(b, i, m)), r), x, q1, Sl.Rt.tree.at(), Side.es(b), Ls4(w, n, i), h, Args(y, m, Place(b, i, m)), side.exps(b, h, w, n, i, y, g, e),
-        ih(v)(y)(m)(Place(b, i, m))(q1)(fv)(holds)(Tu.fits.next(p, n, fp))(Tn.fits.half(n, fn))(place.fits(b, i, m, fi))(L.lin([p, Tu.End(h), q1], L.P{L.V{0n}, L.P{L.C{12n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{13n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}}], (steps, Unit{}), {==})))
+        ih(v)(y)(m)(Place(b, i, m))(q1)(fv)(holds)(Tu.fits.next(p, n, fp))(Tn.fits.half(n, fn))(place.fits(b, i, m, fi))(L.le([p, Tu.End(h), q1], [L.F{L.P{L.V{0n}, L.P{L.C{13n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.C{12n}, L.V{1n}}}, L.V{2n}, (steps, {==}))))
 
 def node.look(b: Bool, +a: Fl.Val, +c: Fl.Val, +n: Nat, +i: Nat, +e1: {Fl.Half.is(n, Nt.Nat.half(n)) == True{} : Bool}, +e: {Nat.is_lt(i, Nt.Nat.half(n)) == b : Bool}) -> {Fl.Val.look(W.Node(a, c), n, i) == Fl.Val.look(Tk.Side(b, a, c), Nt.Nat.half(n), Place(b, i, Nt.Nat.half(n))) : Maybe<&2, Fl.Val>}:
   match b:
@@ -375,7 +371,7 @@ def view(+e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live
       Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, False{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Cell.code(), Args(w, n, i), h, w, loc0(h, w, n, i), deep,
         cell.of(e, q, x, fine, h, live, v, term, good, w, deep, holds, n, i, fe, fn, fi, steps, Tk.kind(h, v, w, term, good, deep, holds), ih))
     case Inr{g}:
-      flat(x, fine, h, live, room, v, good, w, n, fn, i, fi, q, L.lin([e, Tu.End(h), q], L.P{L.C{11n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{12n}, L.V{1n}}}, L.V{2n}}], (steps, Unit{}), {==}), g)
+      flat(x, fine, h, live, room, v, good, w, n, fn, i, fi, q, L.le([e, Tu.End(h), q], [L.F{L.P{L.V{0n}, L.P{L.C{12n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{11n}, L.V{1n}}, L.V{2n}, (steps, {==})), g)
 
 # Rt.tree.at with q steps
 def step(+e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +v: Fl.Val, f: Tk.Fine(v), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +n: Nat, +i: Nat, +fe: {N.fits(e, n) == True{} : Bool}, +fn: W.Fits(n), +fi: W.Fits(i), +steps: Gc.Le(Nat.add(e, 12n+Tu.End(h)), q), ih: Before(e, x, h)) ->
@@ -393,7 +389,7 @@ def walk(e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live:
       step(1n+p, q, x, fine, h, live, room, v, f, w, holds, n, i, fe, fn, fi, steps, v2 => w2 => n2 => i2 => q2 => f2 => h2 => fe2 => fn2 => fi2 => s2 => walk(p, q2, x, fine, h, live, room, v2, f2, w2, h2, n2, i2, fe2, fn2, fi2, s2))
 
 def all.steps(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h)) -> Gc.Le(Nat.add(32n, 12n+Tu.End(h)), Nd.Enough(x)):
-  L.lin([Tu.End(h), Tu.Most(x), Nd.Enough(x)], L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{2n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{64n}, L.V{1n}}, L.V{2n}}], (Tu.end.max(x, h, live), (Tu.enough(x), Unit{})), {==})
+  L.le([Tu.End(h), Tu.Most(x), Nd.Enough(x)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{64n}, L.V{1n}}, L.V{2n}}], L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{2n}, (Tu.end.max(x, h, live), (Tu.enough(x), {==})))
 
 def u.word(+a: U32) -> {Tn.Wn(U32.to_nat(a)) == Ts.Wu(a) : Nt.Wd}:
   Equal.cong(U32, Nt.Wd, u => Ts.Wu(u), U.U(U32.to_nat(a)), a, U321.back(a))

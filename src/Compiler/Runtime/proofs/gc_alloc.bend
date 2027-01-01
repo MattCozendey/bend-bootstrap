@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_write.bend as Wr
 import ./gc_cells.bend as Ce
 import ./gc_fits.bend as Ft
@@ -175,7 +175,7 @@ def placed.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +b: Nat, r: Sp.Regs, +cs:
 def lim.end(+a: Nat, +wb: Nat, r: Sp.Regs, +spare: Nat, +end: Nat, +room: Sp.Regs.room(r, a), +le: Sp.Le(wb, a), +most: Sp.Le(Nat.add(spare, Hp.Regs.lim(r)), end)) -> Sp.Le(Nat.add(wb, Sp.Regs.hp(r)), end):
   match r room:
     case Sp.Regs{+hp, +lim, _, _, _, _, _, _} g:
-      L.lin([a, wb, hp, lim, spare, end], L.P{L.V{1n}, L.V{2n}}, L.V{5n}, [L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, L.F{L.V{1n}, L.V{0n}}, L.F{L.P{L.V{4n}, L.V{3n}}, L.V{5n}}], (g, (le, (most, Unit{}))), {==})
+      L.le([a, wb, hp, lim, spare, end], [L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, L.F{L.V{1n}, L.V{0n}}, L.F{L.P{L.V{4n}, L.V{3n}}, L.V{5n}}], L.P{L.V{1n}, L.V{2n}}, L.V{5n}, (g, (le, (most, {==}))))
 
 # Each number of steps
 # --------------------
@@ -254,11 +254,11 @@ def ended.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: List<&2,
       +en2 = Sp.Regs.end(rg)
       +c2 = En.cap.of(h2, en2, f3, f2)
       +goes = {Sp.End.goes{[w], t, rk, Nil{}, dc} : Sp.End}
-      +room = lim.end(a, Nt.Byte.words(b), rg, Rt.Layout.spare(y), en2, f6, K.le.add(Nt.Byte.words(b), Nat.add(b, b)), L.snd(Sp.Le(4n, en2), Sp.Le(Hp.Regs.most(y, rg), en2), Ce.end.of(y, fine, rg, Nil{}, cs, f1)))
-      +list = lim.end(a, Nat.add(b, b), rg, Rt.Layout.spare(y), en2, f6, L.le.up(Nt.Byte.words(b), Nat.add(b, b)), L.snd(Sp.Le(4n, en2), Sp.Le(Hp.Regs.most(y, rg), en2), Ce.end.of(y, fine, rg, Nil{}, cs, f1)))
+      +room = lim.end(a, Nt.Byte.words(b), rg, Rt.Layout.spare(y), en2, f6, K.le.add(Nt.Byte.words(b), Nat.add(b, b)), K.p2.snd(Sp.Le(4n, en2), Sp.Le(Hp.Regs.most(y, rg), en2), Ce.end.of(y, fine, rg, Nil{}, cs, f1)))
+      +list = lim.end(a, Nat.add(b, b), rg, Rt.Layout.spare(y), en2, f6, L.le.up(Nt.Byte.words(b), Nat.add(b, b)), K.p2.snd(Sp.Le(4n, en2), Sp.Le(Hp.Regs.most(y, rg), en2), Ce.end.of(y, fine, rg, Nil{}, cs, f1)))
       +placed = placed.of(y, fine, b, rg, cs, f1, f9, en2, {==}, list)
       (goes, ((One(x2), (({==}, (fit.keep(y, rs, Nil{}, dc, w, fit.settled(y, fine, b, rg, cs, f1, f9)), (Equal.trans(Nat, Sp.Regs.end(rk), Sp.Regs.end(rs), Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), end.keep(rs, w), Equal.trans(Nat, Sp.Regs.end(rs), en2, Nat.mul(Hp.Eng.pages(h2), Nt.Page.words()), end.settled(y, b, rg), f2)), En.engine.heap(h2, f3)))),
-          ((holds.settled(y, rg, cs, f9, x2, m2, w, L.fst(Sp.Holds(x2, m2, Nil{}, cs, w), Unit, f5)), Unit{}), (room.keep(rs, w, a, room.settled(y, b, rg, a, f6)), (Re.max.later(g, h2, f4), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), fl, fm) : Ke.Flat.kept(_, Hp.Eng.max(g), ds, One(x), One(x2)); kp), (Cl.grants.later(y, lq, g, h2, f4, grants), bounds.keep(y, lq, rs, w, bounds.settled(y, b, lq, rg, f7))))))))),
+          ((holds.settled(y, rg, cs, f9, x2, m2, w, K.p2.fst(Sp.Holds(x2, m2, Nil{}, cs, w), Unit, f5)), Unit{}), (room.keep(rs, w, a, room.settled(y, b, rg, a, f6)), (Re.max.later(g, h2, f4), ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), fl, fm) : Ke.Flat.kept(_, Hp.Eng.max(g), ds, One(x), One(x2)); kp), (Cl.grants.later(y, lq, g, h2, f4, grants), bounds.keep(y, lq, rs, w, bounds.settled(y, b, lq, rg, f7))))))))),
         (next.keep(rs, w), +p => (%res.keep(y, b, w, m2, rg, h2, dc) : Sp.Runs(p, Hp.Eng.max(g), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), _);
           Cl.runs(p, 4n+k, Hp.Eng.max(g), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), By.Last.res(y, b, w, m2, rg, h2), steps,
             two.next(p, 2n+k, 4n+k, L.le.up(2n, 2n+k), By.Alloc(1n+p, b, Hp.State.of(m, r, g), fs), Nt.Ins.run(1n+p, By.Code.gather(y), By.Ls(b, [Nt.Wd.adr{at}]), Hp.State.of(m1, r1, h), fs), Ti.Tidy(p, at, 1n, a, 0n, Hp.State.of(m1, r1, h), fs),
@@ -329,7 +329,7 @@ def from.reserved(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2
       +c1 = En.cap.of(h, end1, ok1, pg1)
       +res = reserve.from(Rs.Reserve(2n+k, 1n, m, r0, g, fs), top, m, hp, Rt.Layout.lim(y), from, to, 1n+top, full, end1, next, h, from.adr(from, to, old, lo, top, fo), run)
       from.gathered(y, fine, lq, fs, m, r0, g, x, b, small, k, steps, top, m1, r1, h, end1,
-        +p => to.gather(p, y, fs, linked, b, le, small, m, r0, g, pg, ok, k, top, hp, Rt.Layout.lim(y), f, to, 1n+top, full, end1, next, h, end1, pg1, nt, Cl.roots.two(y, fine, old, top, from, to, fo), c1, K.le.trans(f, top, end1, L.snd(Sp.Le(lo, f), Sp.Le(f, top), Wr.aged.from(old, lo, top, f, ages)), tn), K.le.trans(lo, top, end1, Wr.aged.le(old, lo, top, f, ages), tn), res),
+        +p => to.gather(p, y, fs, linked, b, le, small, m, r0, g, pg, ok, k, top, hp, Rt.Layout.lim(y), f, to, 1n+top, full, end1, next, h, end1, pg1, nt, Cl.roots.two(y, fine, old, top, from, to, fo), c1, K.le.trans(f, top, end1, K.p2.snd(Sp.Le(lo, f), Sp.Le(f, top), Wr.aged.from(old, lo, top, f, ages)), tn), K.le.trans(lo, top, end1, Wr.aged.le(old, lo, top, f, ages), tn), res),
         c1, grants, gr, ds,
         Ti.tidy.run(k, y, lq, Nt.Mem.get(m, Nt.Flat.at()), ds, fs, One(x), a, (fine, (linked, rest)), top, 0n, m1, By.Stale.from(y, b, f, full), 0n, hp, full, end1, next, h, new, Staled(keep, old), pg1, ok1, Cl.much.later(g, h, k, gr, much), fn, staled.aged(keep, old, lo, top, f, ages), ho, ge, Re.bound.later(y, lq, g, h, full, gr, bd),
           Ga.rooted.later(y, lq, Nat.sub(hp, Rt.Layout.start(y)), top, full, end, end1, rt, up),

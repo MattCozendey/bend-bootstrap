@@ -26,7 +26,7 @@ import ./call_does.bend as Do
 import ./step_words.bend as Sw
 import ./val_kit.bend as Vk
 import ./name_ops.bend as Os
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 
 # One operation
 # -------------
@@ -200,10 +200,10 @@ def op.runs(+o: Fl.Op, +c: Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +en
 
 # the parts of a pair have at most its words
 def pair.fst(+u: Cd.Val, +w: Cd.Val) -> W.Le(Sp.Val.words(u, False{}), Sp.Val.words(Nu.Pair.of(u, w), False{})):
-  Li.lin([Sp.Val.words(u, False{}), Sp.Val.words(w, False{})], [], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}}}, {==}, {==})
+  L.le([Sp.Val.words(u, False{}), Sp.Val.words(w, False{})], [], L.V{0n}, L.P{L.C{4n}, L.P{L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.C{0n}}}}}, {==})
 
 def pair.snd(+u: Cd.Val, +w: Cd.Val) -> W.Le(Sp.Val.words(w, False{}), Sp.Val.words(Nu.Pair.of(u, w), False{})):
-  Li.lin([Sp.Val.words(u, False{}), Sp.Val.words(w, False{})], [], Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}}}, {==}, {==})
+  L.le([Sp.Val.words(u, False{}), Sp.Val.words(w, False{})], [], L.V{1n}, L.P{L.C{4n}, L.P{L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.C{0n}}}}}, {==})
 
 # one of the two results: v is the pair
 def part.runs(+pr: Nt.Prim, +c: Fl.Code, +n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +a: Nt.Number, +b: Nt.Number, +z: Nt.Number, +v: Cd.Val, +qz: {Nt.Prim.run(pr, a, b) == Some{z} : Maybe<&2, Nt.Number>}, see: Sees(env, n0, a, b),

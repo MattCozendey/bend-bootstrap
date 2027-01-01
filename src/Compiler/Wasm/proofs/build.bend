@@ -10,7 +10,7 @@ import ../../../Program/impl.bend as Pg
 import ../../../Session/impl.bend as Sn
 import ../../Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/kit.bend as Wk
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Naive/proofs/size.bend as Si
 import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs

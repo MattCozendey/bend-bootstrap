@@ -365,7 +365,7 @@ def prim.valid(p: Nt.Prim, h: {Nt.Op.is_valid(Nt.Op.prim{p}) == True{} : Bool}) 
     case Nt.Prim.word_tail{_}:
       h
 
-def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), v: {Nt.Op.is_valid(o) == True{} : Bool}) -> Ad.Adds(Em.Op.fin(o, t, ps), ps, Te.Two(Em.Op.is_two(o), Op.wide(o), us), Con{True{}, us}, c):
+def op.fin(o: Nt.Op, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Te.Ok(t, c), v: {Nt.Op.is_valid(o) == True{} : Bool}) -> Ad.Adds(Em.Op.fin(o, t, ps), ps, Te.Two(Nt.Op.is_two(o), Op.wide(o), us), Con{True{}, us}, c):
   match o:
     case Nt.Op.q1{}:
       ({==}, ({==}, ({==}, (0n, {==}))))

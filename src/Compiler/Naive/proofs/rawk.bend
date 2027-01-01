@@ -18,7 +18,7 @@ import ./ghost.bend as Gh
 import ./pend.bend as Pd
 import ./raw.bend as Rw
 import ./const.bend as Co
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 import ./words.bend as Wd
 import ./peak.bend as Pk
@@ -124,7 +124,7 @@ def raw.vb(+u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +hs: Gh.we(es, ds)) ->
   Wd.val(Rw.RAW(ds, u, es), ds, Nv.Sigs.of(ds), Rw.raw.wf(u, ds, es, hs))
 
 def end.b(+v: Cd.Val, +t: Bk.Term, +fs: List<&2, Cd.Frame>, h: Wd.Vb(v, t)) -> Pk.Hw(K.rw(v, fs), Nat.add(Nat.mul(5n, Sz.sz(t)), Nat.mul(2n, Bd.Fw(fs)))):
-  Li.lin([Wd.w(v), Sz.sz(t), Bd.Fw(fs)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.v{2n}}}, {==}, (h, {==}))
+  Li.le([Wd.w(v), Sz.sz(t), Bd.Fw(fs)], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.P{Li.M{5n, Li.V{1n}}, Li.M{2n, Li.V{2n}}}, (h, {==}))
 
 def raw.kv(+u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +fs: List<&2, Cd.Frame>, +hs: Gh.we(es, ds), k: RV(ds, u, es, fs)) -> RK(ds, u, es, fs):
   Pk.kb.kv(Nv.Book.code(ds), RS(ds, u, es, fs), Gh.val(Nv.Sigs.of(ds), Rw.RAW(ds, u, es)), fs, RB(u, es, fs), k, end.b(Gh.val(Nv.Sigs.of(ds), Rw.RAW(ds, u, es)), El.Term.subst(u, Gh.te(es), 0n), fs, raw.vb(u, ds, es, hs)))
@@ -167,12 +167,12 @@ def tup.k(oa: Nv.Out, ob: Nv.Out, +q: Bk.Quan, +kd: List<&2, Cd.Def>, +vs: Cd.Va
 # the bounds of a pair
 def tup.ba(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +fs: List<&2, Cd.Frame>, +hs: Gh.we(es, ds)) ->
   Li.Le(RB(a, es, Con{Cd.Frame{Nv.Code.then(Cd.Code.pair_b(q), N.rw(Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{}))), P.en1(P.pick(N.ms(Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{})), Gh.val(Nv.Sigs.of(ds), es)))}, fs}), RB(Bk.Term.Tup{q, a, b}, es, fs)):
-  Li.lin([Wd.ew(S.xe(S.xo(Nv.Sigs.of(ds), b, es), Gh.val(Nv.Sigs.of(ds), es))), Sz.sz(El.Term.subst(a, Gh.te(es), 0n)), Sz.sz(El.Term.subst(b, Gh.te(es), 0n)), Bd.Fw(fs)], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.mul{2n, Li.Ex.v{3n}}}, {==}, (Bd.xe.b(b, es, Nv.Sigs.of(ds), Wd.env(es, ds, Nv.Sigs.of(ds), hs)), {==}))
+  Li.le([Wd.ew(S.xe(S.xo(Nv.Sigs.of(ds), b, es), Gh.val(Nv.Sigs.of(ds), es))), Sz.sz(El.Term.subst(a, Gh.te(es), 0n)), Sz.sz(El.Term.subst(b, Gh.te(es), 0n)), Bd.Fw(fs)], [Li.F{Li.M{2n, Li.V{0n}}, Li.M{5n, Li.V{2n}}}], Li.P{Li.M{5n, Li.V{1n}}, Li.M{2n, Li.P{Li.P{Li.C{2n}, Li.V{0n}}, Li.V{3n}}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.M{2n, Li.V{3n}}}, (Bd.xe.b(b, es, Nv.Sigs.of(ds), Wd.env(es, ds, Nv.Sigs.of(ds), hs)), {==}))
 
 def tup.bb(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +fs: List<&2, Cd.Frame>, +hs: Gh.we(es, ds)) ->
   Li.Le(RB(b, es, Con{Cd.Frame{Cd.Code.pair_b(q), P.en1(Gh.val(Nv.Sigs.of(ds), Rw.RAW(ds, a, es)))}, fs}), RB(Bk.Term.Tup{q, a, b}, es, fs)):
   +va = Gh.val(Nv.Sigs.of(ds), Rw.RAW(ds, a, es))
-  Li.lin([Wd.ew(P.en1(va)), Sz.sz(El.Term.subst(a, Gh.te(es), 0n)), Sz.sz(El.Term.subst(b, Gh.te(es), 0n)), Bd.Fw(fs)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{3n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{2n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.mul{2n, Li.Ex.v{3n}}}, {==}, (Bd.one.b(va, El.Term.subst(a, Gh.te(es), 0n), raw.vb(a, ds, es, hs)), {==}))
+  Li.le([Wd.ew(P.en1(va)), Sz.sz(El.Term.subst(a, Gh.te(es), 0n)), Sz.sz(El.Term.subst(b, Gh.te(es), 0n)), Bd.Fw(fs)], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{3n}}, Li.M{5n, Li.V{1n}}}], Li.P{Li.M{5n, Li.V{2n}}, Li.M{2n, Li.P{Li.P{Li.C{2n}, Li.V{0n}}, Li.V{3n}}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.M{2n, Li.V{3n}}}, (Bd.one.b(va, El.Term.subst(a, Gh.te(es), 0n), raw.vb(a, ds, es, hs)), {==}))
 
 def tup.be(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, -n: Nat, h: Li.Le(n, Sz.sz(Gh.tm(Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)})))) -> Li.Le(n, 1n+Nat.add(Sz.sz(El.Term.subst(a, Gh.te(es), 0n)), Sz.sz(El.Term.subst(b, Gh.te(es), 0n)))):
   %Rw.raw.tm(a, ds, es) : Li.Le(n, 1n+Nat.add(Sz.sz(_), Sz.sz(El.Term.subst(b, Gh.te(es), 0n))))
@@ -182,7 +182,7 @@ def tup.be(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh
 def tup.bd(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +fs: List<&2, Cd.Frame>, +n: Nat, h: Li.Le(n, Sz.sz(Gh.tm(Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)})))) -> Li.Le(Nat.add(Nat.mul(5n, n), Nat.mul(2n, Bd.Fw(fs))), RB(Bk.Term.Tup{q, a, b}, es, fs)):
   +sa = Sz.sz(El.Term.subst(a, Gh.te(es), 0n))
   +sb = Sz.sz(El.Term.subst(b, Gh.te(es), 0n))
-  Li.lin([n, sa, sb, Bd.Fw(fs)], [Li.Hy{5n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}], Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.mul{2n, Li.Ex.v{3n}}}, {==}, (tup.be(q, a, b, ds, es, n, h), {==}))
+  Li.le([n, sa, sb, Bd.Fw(fs)], [Li.W{5n, Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.V{2n}}}}], Li.P{Li.M{5n, Li.V{0n}}, Li.M{2n, Li.V{3n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.M{2n, Li.V{3n}}}, (tup.be(q, a, b, ds, es, n, h), {==}))
 
 def tup.bc(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +fs: List<&2, Cd.Frame>, +x: Cd.Val, h: Co.CN(Gh.G.tup{q, Rw.RAW(ds, a, es), Rw.RAW(ds, b, es)}, Nv.Sigs.of(ds), x)) ->
   K.P2({Cd.Val.tup{q, Gh.val(Nv.Sigs.of(ds), Rw.RAW(ds, a, es)), Gh.val(Nv.Sigs.of(ds), Rw.RAW(ds, b, es))} == x : Cd.Val}, Li.Le(Nat.add(Nat.mul(5n, Co.dsz(x)), Nat.mul(2n, Bd.Fw(fs))), RB(Bk.Term.Tup{q, a, b}, es, fs))):

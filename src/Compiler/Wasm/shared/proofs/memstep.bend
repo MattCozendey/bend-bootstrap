@@ -279,13 +279,6 @@ def store8(-fx: Ex.Wasm.Fixed, e: S.Env, +o: Out, -gs: List<&2, Sx.Wasm.Value>, 
 # Reads after writes in the first memory
 # --------------------------------------
 
-def word.set(+j: Nat, +m: Two, +v: Word(64n)) -> {Mem.word(j, Mem.set(j, m, v)) == v : Word(64n)}:
-  A.word.set(j, Two.b(m), v)
-
-def word.other(+i: Nat, +j: Nat, +m: Two, +v: Word(64n), +hi: {N.fits(29n, i) == True{} : Bool}, +hj: {N.fits(29n, j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) ->
-  {Mem.word(i, Mem.set(j, m, v)) == Mem.word(i, m) : Word(64n)}:
-  A.word.other(i, j, Two.b(m), v, hi, hj, h)
-
 # The second memory
 # -----------------
 

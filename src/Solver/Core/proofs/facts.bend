@@ -1,7 +1,5 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/kit.bend as Kt
 import ../store.bend as S
@@ -13,7 +11,6 @@ import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store_bits.bend as B
 import ./sealed.bend as Se
-import ./heads_typed.bend as Ht
 
 # Facts of all defs
 # =================
@@ -408,9 +405,3 @@ def sealed_eq(-ds: List<&2, Bk.Def>, -x: St.World, +open: Bool, +era: U32, +k: U
     case St.Facts.off{e}:
       +e2 : {Bool.or(open, U32.is_zero(era)) == True{} : Bool} = (%eo : {Bool.or(_, U32.is_zero(era)) == True{} : Bool}; %ee : {Bool.or(St.World.open(x), U32.is_zero(_)) == True{} : Bool}; e)
       Kt.ff({Se.Sealed(ds) == ds : List<&2, Bk.Def>}, Equal.sym(Bool, True{}, False{}, (%e2 : {U32.is_zero(Bool.pick(U32, _, 0, U32.add(U32.shln(era, 2n), k))) == False{} : Bool}; nz)))
-
-# what the entry x of the facts says of a and b, for the stamp of now
-def Fact.hit(x: S.Same, +stamp: U32, +a: U32, +b: U32) -> U32:
-  match x:
-    case S.Same{g2, a2, b2, v}:
-      Bool.pick(U32, U32.is_zero(U32.or(U32.xor(g2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), v, 0)

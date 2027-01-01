@@ -8,7 +8,7 @@ import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_num.bend as M
 import ./gc_mem.bend as Gm
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
@@ -34,7 +34,7 @@ def goods.at(n: Nat, +k: Nat, h: {Goods(n) == True{} : Bool}, le: Sp.Alt(Sp.Le(n
       %Equal.sym(Nat, k, 0n, K.le.zero(k, top)) : {Good(_) == True{} : Bool}
       h
     case 1n+(+p) Inl{l}:
-      %L.le.anti(1n+p, k, l, top) : {Good(_) == True{} : Bool}
+      %L.le.eq(1n+p, k, l, top) : {Good(_) == True{} : Bool}
       K.and.l(Good(1n+p), Goods(p), h)
     case 1n+(+p) Inr{+l}:
       goods.at(p, k, K.and.r(Good(1n+p), Goods(p), h), Gm.le.or(p, k), l)

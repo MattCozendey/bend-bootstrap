@@ -108,11 +108,6 @@ def U32.fits(n: U32, m: U32) -> Bool:
 type Loaded is Data:
   Loaded{b: Mm.Buffer, vs: List<&2, Sx.Val>}
 
-def Loaded.con(v: Sx.Val, r: Loaded) -> Loaded:
-  match r:
-    case Loaded{b, vs}:
-      Loaded{b, Con{v, vs}}
-
 # the shape of the bits: whether they are 64, and whether they are a float; None: it has no bits that memory can hold
 type Bits is Data:
   Bits.w32{}

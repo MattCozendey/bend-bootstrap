@@ -8,11 +8,9 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
-import ../../Machine/proofs/step.bend as S
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Machine/proofs/floats/group.bend as Gr
-import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../shared/word.bend as Wo
 import ../../Code/impl.bend as Cd
@@ -156,7 +154,7 @@ def u32.add.zero(+pc: U32) -> {U32.add(pc, 0) == pc : U32}:
 def u32.add.succ(+pc: U32, +k: Nat) -> {U32.add(U32.add(pc, 1), U32.from_nat(k)) == U32.add(pc, U32.from_nat(1n+k)) : U32}:
   %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(U32.add(pc, 1), _) == U32.add(pc, U32.from_nat(1n+k)) : U32}
   %Equal.sym(U32, U32.from_nat(1n+k), Gr.U(1n+k), N.u32.from(1n+k)) : {U32.add(U32.add(pc, 1), Gr.U(k)) == U32.add(pc, _) : U32}
-  Gr.eq([k], [pc], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.n{Li.E.v{0n}}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}}, {==})
+  Gr.eq([k], [pc], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.n{L.V{0n}}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{L.P{L.C{1n}, L.V{0n}}}}, {==})
 
 def code.split.of(+w: U32, +rest: List<&2, U32>, +b: List<&2, U32>, +m: Mm.Buffers, +pc: U32,
   h0: F.At(m, 3, pc, w), r: K.P2(De.Code(rest, m, U32.add(pc, 1)), De.Code(b, m, U32.add(U32.add(pc, 1), U32.from_nat(List.length(&2, U32, rest)))))) ->
@@ -213,23 +211,6 @@ def local.arg(ls: List<&2, Nt.Wd>, +k: Nat, +n: Re.Nums, +m: Mm.Buffers, +fp: Na
   Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.local{}, U32.from_nat(k), e, pc, U32.from_nat(fp), m, l, r))>>:
   local.arg.of(k, n, m, fp, w, e, pc, St.word.get(ls, k, n, m, 0, fp, w, h, hg))
 
-# Register operand from St.Words(gs, ..., 8n)
-def reg.arg.of(+k: Nat, +n: Re.Nums, +m: Mm.Buffers, +w: Nt.Wd, +e: U32, +pc: U32, +fp: U32, h: St.Has(n, w, m, 0, Nat.add(k, 8n))) ->
-  Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.reg{}, U32.add(8, U32.from_nat(k)), e, pc, fp, m, l, r))>>:
-  (+l, h1) = h
-  (+r, h2) = h1
-  (hr, hholds) = h2
-  +ea = {(%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(U32.add(8, _), 0) == U32.from_nat(Nat.add(k, 8n)) : U32};
-    %Equal.sym(U32, U32.from_nat(Nat.add(k, 8n)), Gr.U(Nat.add(k, 8n)), N.u32.from(Nat.add(k, 8n))) : {U32.add(U32.add(8, Gr.U(k)), 0) == _ : U32};
-    Gr.eq([k], [], Gr.G.a{Gr.G.a{Gr.G.k{8}, Gr.G.n{Li.E.v{0n}}}, Gr.G.k{0}}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.k{8n}}}, {==})) :
-    {U32.add(U32.add(8, U32.from_nat(k)), 0) == U32.from_nat(Nat.add(k, 8n)) : U32}}
-  (l, (r, (hr, (%Equal.sym(U32, U32.add(U32.add(8, U32.from_nat(k)), 0), U32.from_nat(Nat.add(k, 8n)), ea) : O.Two(m, 0, O.Left(_, 1n), l, r); hholds))))
-
-def reg.arg(gs: List<&2, Nt.Wd>, +k: Nat, +n: Re.Nums, +m: Mm.Buffers, +w: Nt.Wd, +e: U32, +pc: U32, +fp: U32,
-  h: St.Words(gs, n, m, 0, 8n), hg: {List.get(&2, Nt.Wd, gs, k) == Some{w} : Maybe<&2, Nt.Wd>}) ->
-  Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.reg{}, U32.add(8, U32.from_nat(k)), e, pc, fp, m, l, r))>>:
-  reg.arg.of(k, n, m, w, e, pc, fp, St.word.get(gs, k, n, m, 0, 8n, w, h, hg))
-
 # Constant Ref: every Wd.ref(w) is a Ref.const
 def wd.ref.is_const(w: Nt.Wd) -> Sigma<&2, &2, Cd.Word32, wl => Sigma<&2, &2, Cd.Word32, wh => {Cd.Wd.ref(w) == Cd.Ref.const{wl, wh} : Cd.Ref}>>:
   match w:
@@ -275,26 +256,3 @@ def wd.ref.is_const(w: Nt.Wd) -> Sigma<&2, &2, Cd.Word32, wl => Sigma<&2, &2, Cd
       (Cd.Word32.k{0}, (Cd.Word32.k{0}, {==}))
     case Nt.Wd.flat{_, _}:
       (Cd.Word32.k{0}, (Cd.Word32.k{0}, {==}))
-
-def whole.const.of(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +m: Mm.Buffers, +at: U32, +e: U32, +pc: U32, +fp: U32, +kc: U32, +rest: List<&2, U32>,
-  +eq: {U32.add(pc, at) == kc : U32},
-  hw: Re.Whole(n, w, lo, hi),
-  hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(Cd.Wd.ref(w), at), Nil{}), n, rest), m, kc),
-  hc: Sigma<&2, &2, Cd.Word32, wl => Sigma<&2, &2, Cd.Word32, wh => {Cd.Wd.ref(w) == Cd.Ref.const{wl, wh} : Cd.Ref}>>) ->
-  O.Arg(O.Mode.const{}, at, e, pc, fp, m, lo, hi):
-  (_, (elo, ehi)) = hw
-  (+wl, hc1) = hc
-  (+wh, +er) = hc1
-  +el = {(%er : {lo == Re.Lo(n, _) : U32}; elo) : {lo == Re.Number(n, wl) : U32}}
-  +eh = {(%er : {hi == Re.Hi(n, _) : U32}; ehi) : {hi == Re.Number(n, wh) : U32}}
-  +hk0 = {(%er : De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(_, at), Nil{}), n, rest), m, kc); hk) : De.Code(De.Link.words([wl, wh], n, rest), m, kc)}
-  %Equal.sym(U32, lo, Re.Number(n, wl), el) : O.Arg(O.Mode.const{}, at, e, pc, fp, m, _, hi)
-  %Equal.sym(U32, hi, Re.Number(n, wh), eh) : O.Arg(O.Mode.const{}, at, e, pc, fp, m, Re.Number(n, wl), _)
-  const.arg(wl, wh, rest, n, m, at, e, pc, fp, kc, eq, hk0)
-
-def whole.const(+n: Re.Nums, +w: Nt.Wd, +lo: U32, +hi: U32, +m: Mm.Buffers, +at: U32, +e: U32, +pc: U32, +fp: U32, +kc: U32, +rest: List<&2, U32>,
-  +eq: {U32.add(pc, at) == kc : U32},
-  hw: Re.Whole(n, w, lo, hi),
-  hk: De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(Cd.Wd.ref(w), at), Nil{}), n, rest), m, kc)) ->
-  O.Arg(O.Mode.const{}, at, e, pc, fp, m, lo, hi):
-  whole.const.of(n, w, lo, hi, m, at, e, pc, fp, kc, rest, eq, hw, hk, wd.ref.is_const(w))

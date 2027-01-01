@@ -1,35 +1,15 @@
 import Base
 import ../../../../../Shared/shared.bend as Sd
 import ../../../../../Shared/num/float.bend as Fl
-import ../../../../../Shared/f32.bend as F32
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
-import ../../../../../Shared/proofs/divide.bend as Dv
-import ../../../../../Shared/proofs/amount.bend as Am
-import ../../../../../Shared/proofs/sums.bend as Su
-import ../../../Shader/proofs/meaning.bend as Me
-import ../operand.bend as O
-import ../words.bend as Wo
-import ../../../../../Shared/proofs/u32.bend as Uu
-import ../../../../../Shared/proofs/eight.bend as Ei
-import ./linear.bend as Li
-import ./group.bend as Gr
 import ./digits.bend as Dg
-import ./numbers.bend as Nu
 import ./nearest.bend as Ne
 import ./finish.bend as Fi
-import ./length.bend as Le
-import ./half.bend as Ha
 
-import ../../../../../Shared/proofs/nat.bend as Na
-import ./round.bend as Ro
-import ./put.bend as Pu
-import ./rounded.bend as Rd
-import ./meet.bend as Mt
 
 # The parts of a float
 # ====================
@@ -96,9 +76,6 @@ def All(+s: Bool, +m: Nat) -> Nat:
 def all(+s: Bool, +m: Nat, +h: Ne.Fits(31n, m)) -> {Fi.Float(s, m) == N.from(32n, All(s, m)) : Word(32n)}:
   %one.word(s) : {Sd.Word.cat(31n, 1n, N.from(31n, m), _) == N.from(32n, All(s, m)) : Word(32n)}
   Equal.sym(Word(32n), N.from(32n, All(s, m)), Sd.Word.cat(31n, 1n, N.from(31n, m), N.from(1n, Fi.One(s))), join(31n, 1n, Fi.One(s), m, h))
-
-def all.fits(+s: Bool, +m: Nat, +h: Ne.Fits(31n, m)) -> Nu.Fits(All(s, m)):
-  fits.join(31n, 1n, Fi.One(s), m, h, one.fits(s))
 
 # the field e of the exponent and the fraction f
 def High(+s: Bool, +e: Nat) -> Nat:

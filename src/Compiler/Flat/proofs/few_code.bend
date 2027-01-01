@@ -12,7 +12,7 @@ import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../impl.bend as Fa
 import ./kit.bend as Fk
 import ./few_names.bend as N
@@ -141,16 +141,16 @@ def held(+env: Fa.Env(), +as: List<&2, Cd.Atom>, +i: Nat, +last: List<&2, Fl.Ato
 
 # the numbers: a block in front of the rest, and two codes after each other
 def one.more(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(1n+Nat.add(a, b), m), m2) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, 1n+Nat.add(a, m)), m2) == True{} : Bool}:
-  L.lin([a, b, m, m2], L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}}, L.V{3n}, [L.F{L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
+  L.le([a, b, m, m2], [L.F{L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.V{3n}}], L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}}, L.V{3n}, (g, {==}))
 
 def two.fst(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(Nat.add(a, b), m), m2) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, m), m2) == True{} : Bool}:
-  L.lin([a, b, m, m2], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
+  L.le([a, b, m, m2], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, (g, {==}))
 
 def two.snd(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(Nat.add(a, b), m), m2) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, m), m2) == True{} : Bool}:
-  L.lin([a, b, m, m2], L.P{L.V{1n}, L.V{2n}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
+  L.le([a, b, m, m2], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], L.P{L.V{1n}, L.V{2n}}, L.V{3n}, (g, {==}))
 
 def two.both(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(Nat.add(a, b), m), m2) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, Nat.add(a, m)), m2) == True{} : Bool}:
-  L.lin([a, b, m, m2], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
+  L.le([a, b, m, m2], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, (g, {==}))
 
 def rest.le(+a: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(a, m), m2) == True{} : Bool}) -> {Nat.is_le(m, m2) == True{} : Bool}:
   K.le.trans(m, Nat.add(a, m), m2, L.le.up(a, m), g)

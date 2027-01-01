@@ -20,9 +20,6 @@ import ../../../Flat/proofs/bytes.bend as By
 import ./bytes_piece.bend as Pi
 import ./bytes_fits.bend as Fi
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
 

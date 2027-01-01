@@ -11,7 +11,7 @@ import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
 import ../../../Face/impl.bend as Fc
 import ../../../Select/impl.bend as Sl
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Build/proofs/status_code.bend as Sc
 import ../../../Flat/impl.bend as Fa
 import ./bare.bend as Ba
@@ -22,9 +22,6 @@ import ./bytes_fits.bend as Fi
 import ./bytes_state.bend as Sa
 import ./bytes_block.bend as Bk
 import ./bytes_code.bend as Co
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # The sum over all blocks
 # -----------------------
@@ -52,13 +49,13 @@ def sum.fun(r: Fa.Flat, +f: Nt.Fn, +then: List<&2, Fl.Block>, +b: Nat, h: Bk.Hol
   match r:
     case Fa.Flat{+d, +bs, _}:
       +a = Fa.Blocks.rev(bs, Nil{})
-      Li.lin([7n+Sc.Fun.size(Ba.put(Sl.Gen.fun(Sl.Code.gen(d, Sl.Env{1n, [Nt.Exp.loc{0n}]}, Nt.Exp.loc{1n}, 2n), f, 2n))), Fi.Load(bs), Ba.Load(then), b, Ba.Load(List.append(&2, Fl.Block, then, a)), Ba.Load(a)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (h, (Pi.same.le(Ba.Load(List.append(&2, Fl.Block, then, a)), Nat.add(Ba.Load(then), Ba.Load(a)), sum.app(then, a)), (Pi.same.le(Ba.Load(a), Nat.add(Fi.Load(bs), 0n), sum.rev(bs, Nil{})), {==}))))
+      L.le([7n+Sc.Fun.size(Ba.put(Sl.Gen.fun(Sl.Code.gen(d, Sl.Env{1n, [Nt.Exp.loc{0n}]}, Nt.Exp.loc{1n}, 2n), f, 2n))), Fi.Load(bs), Ba.Load(then), b, Ba.Load(List.append(&2, Fl.Block, then, a)), Ba.Load(a)], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{3n}}, L.F{L.V{4n}, L.P{L.V{2n}, L.V{5n}}}, L.F{L.V{5n}, L.P{L.V{1n}, L.C{0n}}}], L.P{L.V{0n}, L.V{4n}}, L.P{L.V{3n}, L.V{2n}}, (h, (Pi.same.le(Ba.Load(List.append(&2, Fl.Block, then, a)), Nat.add(Ba.Load(then), Ba.Load(a)), sum.app(then, a)), (Pi.same.le(Ba.Load(a), Nat.add(Fi.Load(bs), 0n), sum.rev(bs, Nil{})), {==}))))
 
 def sum.run(r: Fa.Flat, +f: Nt.Fn, +then: List<&2, Fl.Block>, +b: Nat, h: Bk.Holds(r, f, 1n, 0n, Nil{}, Nt.Exp.loc{0n}, b)) -> {Nat.is_le(Ba.Load(Fa.Flat.blocks(r, f, 0n, then)), Nat.add(b, Ba.Load(then))) == True{} : Bool}:
   match r:
     case Fa.Flat{+d, +bs, _}:
       +a = Fa.Blocks.rev(bs, Nil{})
-      Li.lin([7n+Sc.Fun.size(Ba.put(Sl.Gen.fun(Sl.Code.gen(d, Sl.Env{0n, Nil{}}, Nt.Exp.loc{0n}, 1n), f, 1n))), Fi.Load(bs), Ba.Load(then), b, Ba.Load(List.append(&2, Fl.Block, then, a)), Ba.Load(a)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (h, (Pi.same.le(Ba.Load(List.append(&2, Fl.Block, then, a)), Nat.add(Ba.Load(then), Ba.Load(a)), sum.app(then, a)), (Pi.same.le(Ba.Load(a), Nat.add(Fi.Load(bs), 0n), sum.rev(bs, Nil{})), {==}))))
+      L.le([7n+Sc.Fun.size(Ba.put(Sl.Gen.fun(Sl.Code.gen(d, Sl.Env{0n, Nil{}}, Nt.Exp.loc{0n}, 1n), f, 1n))), Fi.Load(bs), Ba.Load(then), b, Ba.Load(List.append(&2, Fl.Block, then, a)), Ba.Load(a)], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{3n}}, L.F{L.V{4n}, L.P{L.V{2n}, L.V{5n}}}, L.F{L.V{5n}, L.P{L.V{1n}, L.C{0n}}}], L.P{L.V{0n}, L.V{4n}}, L.P{L.V{3n}, L.V{2n}}, (h, (Pi.same.le(Ba.Load(List.append(&2, Fl.Block, then, a)), Nat.add(Ba.Load(then), Ba.Load(a)), sum.app(then, a)), (Pi.same.le(Ba.Load(a), Nat.add(Fi.Load(bs), 0n), sum.rev(bs, Nil{})), {==}))))
 
 def main.fun(+c: Cd.Code, +slim: By.Slim(c), +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +f: Nt.Fn, +u: Nat) -> Bk.Holds(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(True{})]), 1n, Nil{}, u), f, 2n, 1n, [Nt.Exp.loc{0n}], Nt.Exp.loc{1n}, Nat.add(By.Main.cost(c, Sp.Main.know(True{}), 2n), 0n)):
   Bk.block(c, Fa.Place{h, ns}, 2n, Unit{}, f, Fa.Env.of([Sp.Main.atom(True{})]), [Sp.Main.know(True{})], 1n, [Nt.Exp.loc{0n}], Nt.Exp.loc{1n}, 2n, Nil{}, u, By.Code.cost(c, 1n, 2n, [Sp.Main.know(True{})], 2n, False{}), By.Code.cost(c, 2n, 3n, [Sp.Main.know(True{})], 2n, False{}), By.Code.cost(c, 5n, 5n, [Sp.Main.know(True{})], 2n, False{}), Sa.main.fun(1n), ({==}, Sa.near.first(1n)), t => w => Co.fits(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(True{})]), [Sp.Main.know(True{})], 1n, [Nt.Exp.loc{0n}], Nil{}, u, Fi.Cls.small{}, Nt.Exp.loc{1n}, 2n, False{}, 2n, t, w, 0n, slim, Sa.main.fun(1n), ({==}, Sa.near.first(1n)), Co.none(2n), Unit{}), t => w => Co.fits(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(True{})]), [Sp.Main.know(True{})], 1n, [Nt.Exp.loc{0n}], Nil{}, u, Fi.Cls.mid{}, Nt.Exp.loc{1n}, 2n, False{}, 2n, t, w, 0n, slim, Sa.main.fun(2n), ({==}, Sa.near.first(2n)), Co.none(2n), Unit{}), t => w => Co.fits(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(True{})]), [Sp.Main.know(True{})], 1n, [Nt.Exp.loc{0n}], Nil{}, u, Fi.Cls.large{}, Nt.Exp.loc{1n}, 2n, False{}, 2n, t, w, 0n, slim, Sa.main.fun(5n), ({==}, Sa.near.first(5n)), Co.none(2n), Unit{}))

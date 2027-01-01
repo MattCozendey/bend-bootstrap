@@ -76,28 +76,6 @@ def row.ok(r: Pm.Row, -p: Pm.Prim, +ns: List<&2, List<&2, Word(8n)>>, +b: Bk.Ter
     case Pm.Row{+us, +v}:
       if.ok(Pm.Term.is_eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, v, ns, b, k, hk, {==})
 
-# m is right for a def of the name k with the body o
-def Ok(-o: Maybe<Bk.Term>, -k: List<&2, Word(8n)>, m: Maybe<&2, Pm.Fit>) -> Data:
-  match m:
-    case None{}:
-      Unit
-    case Some{Pm.Fit{p, us, cs}}:
-      K.P2({us == G.us(p) : List<&2, Pm.Prim>}, {o == Some{G.tm(p, Con{k, cs})} : Maybe<Bk.Term>})
-
-def ok.at(-p: Pm.Prim, -q: Pm.Prim, -us: List<&2, Pm.Prim>, -cs: List<&2, List<&2, Word(8n)>>, +b: Bk.Term, -k: List<&2, Word(8n)>,
-  +hp: {p == q : Pm.Prim}, hu: {us == G.us(p) : List<&2, Pm.Prim>}, hb: {b == G.tm(p, Con{k, cs}) : Bk.Term}) -> Ok(Some{b}, k, Some{Pm.Fit{q, us, cs}}):
-  ((%hp : {us == G.us(_) : List<&2, Pm.Prim>}; hu),
-    (%hp : {Some{b} == Some{G.tm(_, Con{k, cs})} : Maybe<Bk.Term>}; %hb : {Some{b} == Some{_} : Maybe<Bk.Term>}; {==}))
-
-def ok.of(m: Maybe<&2, Pm.Fit>, -p: Pm.Prim, +b: Bk.Term, -k: List<&2, Word(8n)>, h: OkR(Pm.Prim.row(p), p, b, k, m)) -> Ok(Some{b}, k, m):
-  match m:
-    case None{}:
-      Unit{}
-    case Some{Pm.Fit{+q, +us, +cs}}:
-      (hp, h2) = h
-      (hu, hb) = h2
-      ok.at(p, q, us, cs, b, k, hp, hu, hb)
-
 # m is right for a def of the name k with the body o, read through r
 def OkV(-r: Pm.Ren, -o: Maybe<Bk.Term>, -k: List<&2, Word(8n)>, m: Maybe<&2, Pm.Fit>) -> Data:
   match m:

@@ -118,16 +118,6 @@ def reads.own(ts: List<&2, Mm.Stamp>, +l: U32, +t: Mm.Stamp, h: Yes(Stamps.own(l
         and.i(U32.is_eq(l, m), Stamps.own(l, Mm.Cell.reads.with(rest, Mm.Stamp{m2, q2, b2})), and.l(U32.is_eq(l, m), Stamps.own(l, rest), e),
           reads.own(rest, l, Mm.Stamp{m2, q2, b2}, hr, g)))
 
-def own.append(xs: List<&2, Mm.Stamp>, +ys: List<&2, Mm.Stamp>, +l: U32, g: Yes(Stamps.own(l, xs)), +h: Yes(Stamps.own(l, ys))) ->
-  Yes(Stamps.own(l, List.append(&2, Mm.Stamp, xs, ys))):
-  match xs:
-    case Nil{}:
-      h
-    case Con{+x, +rest}:
-      +e = g
-      and.i(U32.is_eq(l, Stamp.lane(x)), Stamps.own(l, List.append(&2, Mm.Stamp, rest, ys)), and.l(U32.is_eq(l, Stamp.lane(x)), Stamps.own(l, rest), e),
-        own.append(rest, ys, l, and.r(U32.is_eq(l, Stamp.lane(x)), Stamps.own(l, rest), e), h))
-
 def stamp.own(+ts: List<&2, Mm.Stamp>, +l: U32, +n: Nat, +k: Mm.Clock) -> Yes(U32.is_eq(l, Stamp.lane(Mm.Self.stamp(ts, Mm.Self{l, n, k}, True{})))):
   %Equal.sym(U32, Stamp.lane(Mm.Self.stamp(ts, Mm.Self{l, n, k}, True{})), l, stamp.lane(ts, l, n, k, True{})) : Yes(U32.is_eq(l, _))
   u32.same(l)

@@ -190,10 +190,6 @@ def room_u(+d: Nat, +ed: {23n == d : Nat}) -> {Cp.Unpack.ROOM() == U.U(P.Pow(d))
   %Equal.sym(Nat, P.Pow(d), Q.times2(d, 1n), Tn.pow_times(d)) : {Cp.Unpack.ROOM() == U.U(_) : U32}
   Equal.trans(U32, Cp.Unpack.ROOM(), U32.shln(U.U(1n), d), U.U(Q.times2(d, 1n)), shifted, Q.u32.shl(d, 1n))
 
-def room(+d: Nat, +ed: {23n == d : Nat}) -> {U32.to_nat(Cp.Unpack.ROOM()) == P.Pow(d) : Nat}:
-  Equal.trans(Nat, U32.to_nat(Cp.Unpack.ROOM()), U32.to_nat(U.U(P.Pow(d))), P.Pow(d),
-    Equal.cong(U32, Nat, u => U32.to_nat(u), Cp.Unpack.ROOM(), U.U(P.Pow(d)), room_u(d, ed)), U321.to.from(P.Pow(d), pow_fits(d, ed)))
-
 def fits(+d: Nat, +ed: {23n == d : Nat}, +n: Nat, h: {Nat.is_le(n, P.Pow(d)) == True{} : Bool}) -> {N.fits(32n, n) == True{} : Bool}:
   N.fits.le(32n, n, P.Pow(d), h, pow_fits(d, ed))
 

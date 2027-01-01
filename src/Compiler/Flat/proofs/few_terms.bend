@@ -13,7 +13,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./few_names.bend as N
 import ./few_emit.bend as E
 import ./few_select.bend as S
@@ -127,12 +127,12 @@ def mat(+me: O.Me(), +ds: O.Pends(), +o: Nv.Mode, +k: N.Key(), a: Nv.Out, b: Nv.
 def push0(+f: Cd.Code, +c: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hf: O.Fit(f, xs, m1), hc: O.Fit(c, xs, m2)) -> O.Fit(Cd.Code.push{f, Nil{}, c}, xs, 1n+Nat.add(m1, m2)):
   (f1, f2) = hf
   (c1, c2) = hc
-  ((f1, c1), L.le.both(F.Code.funs(f), m1, F.Code.funs(c), m2, f2, c2))
+  ((f1, c1), L.le.sum(F.Code.funs(f), m1, F.Code.funs(c), m2, f2, c2))
 
 def spine.args(ds: O.Mask(), +sf: O.Mask(), +a: Cd.Code, +sx: O.Mask(), +x: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), ha: O.Fit(a, xs, m1), hx: O.Fit(x, xs, m2)) -> O.Fit(Nv.Spine.args(ds, sf, a, sx, x), xs, 2n+Nat.add(m2, m1)):
   match ds:
     case Nil{}:
-      O.fit.le(Cd.Code.push{Nv.Spine.first(), Nil{}, x}, xs, 1n+Nat.add(0n, m2), 2n+Nat.add(m2, m1), push0(Nv.Spine.first(), x, xs, 0n, m2, (Unit{}, {==}), hx), L.lin([m1, m2], L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, [], Unit{}, {==}))
+      O.fit.le(Cd.Code.push{Nv.Spine.first(), Nil{}, x}, xs, 1n+Nat.add(0n, m2), 2n+Nat.add(m2, m1), push0(Nv.Spine.first(), x, xs, 0n, m2, (Unit{}, {==}), hx), L.le([m1, m2], [], L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, {==}))
     case Con{_, _}:
       O.wait(sx, sf, Nv.Code.then(Nv.Spine.next(), x), a, xs, 1n+Nat.add(0n, m2), m1, q, O.then(Nv.Spine.next(), x, xs, 0n, m2, (Unit{}, {==}), hx), ha)
 
@@ -140,7 +140,7 @@ def spine.run(ds: O.Mask(), +k: N.Key(), +d: Bool, +a: Cd.Code, +x: Cd.Code, -xs
   match ds:
     case Nil{}:
       +j = {Cd.Code.call{k, [Nv.Atom.flag(d), Cd.Atom.loc{0n}]} : Cd.Code}
-      O.fit.le(Cd.Code.push{j, Nil{}, x}, xs, 1n+Nat.add(0n, m2), 3n+Nat.add(m2, m1), push0(j, x, xs, 0n, m2, (O.and.i(Nv.Atom.flag(d), xs, Unit, O.flag(d, xs, q), Unit{}), {==}), hx), L.lin([m1, m2], L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{0n}}}, [], Unit{}, {==}))
+      O.fit.le(Cd.Code.push{j, Nil{}, x}, xs, 1n+Nat.add(0n, m2), 3n+Nat.add(m2, m1), push0(j, x, xs, 0n, m2, (O.and.i(Nv.Atom.flag(d), xs, Unit, O.flag(d, xs, q), Unit{}), {==}), hx), L.le([m1, m2], [], L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{0n}}}, {==}))
     case Con{+e, +rest}:
       push0(Nv.Spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}), a, xs, 0n, 2n+Nat.add(m2, m1), O.spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}, xs, q, Unit{}, Unit{}), ha)
 
@@ -171,10 +171,10 @@ def run.out(+dead: Bool, p: Nv.Spine, +sf: O.Mask(), +cf: Cd.Code, +af: Cd.Code,
         R.double.le(F.Code.funs(s), 2n+Nat.add(g2, g1), 0n, 1n+Nat.add(9n, Nat.add(capf, capx)), K.p2.snd(F.Code.only(s, xs), {Nat.is_le(F.Code.funs(s), 2n+Nat.add(g2, g1)) == True{} : Bool}, hs), R.list.le(g1, g2, capf, capx, hb, R.good.le(x, xs, capx, hx))))
 
 def one.of(+m: Nat, +cap: Nat, g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(m, m), cap) == True{} : Bool}:
-  L.lin([m, cap], L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], (g, Unit{}), {==})
+  L.le([m, cap], [L.F{L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}, (g, {==}))
 
 def two.of(+m: Nat, +cap: Nat, g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(m, m), 2n+cap) == True{} : Bool}:
-  L.lin([m, cap], L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{2n}, L.V{1n}}, [L.F{L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], (g, Unit{}), {==})
+  L.le([m, cap], [L.F{L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{2n}, L.V{1n}}, (g, {==}))
 
 def pick(raw: Bool, -c: Cd.Code, -r: Cd.Code, -xs: N.Keys(), -cap: Nat, h: R.Good(c, xs, cap), g: R.Good(r, xs, cap)) -> R.Good(Nv.Code.pick(raw, c, r), xs, cap):
   match raw:
@@ -200,7 +200,7 @@ def app(+me: O.Me(), o: Nv.Call, +dead: Bool, +ds: O.Pends(), f: Nv.Out, x: Nv.O
       +i = i0
       +m = F.Code.funs(c)
       arg.out(ds, me, Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me, v, dead, s, t, ds, c), xs, m, 9n+Nat.add(capf, capx), O.arg.code(me, v, dead, s, t, ds, c, xs, m, q, R.good.fit(c, xs, 2n+capf, i)),
-        L.lin([m, capf, capx], L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{9n}, L.P{L.V{1n}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{2n}, L.V{1n}}}], (R.good.le(c, xs, 2n+capf, i), Unit{}), {==}))
+        L.le([m, capf, capx], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{2n}, L.V{1n}}}], L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{9n}, L.P{L.V{1n}, L.V{2n}}}, (R.good.le(c, xs, 2n+capf, i), {==})))
     case Nv.Call.run{} Nv.Out{+sf, +cf, _, +af, +p} Nv.Out{+sx, +cx, +rx, _, _}:
       (i, i2) = h
       (_, i3) = i2
@@ -257,7 +257,7 @@ def let.dead(has: Bool, +sf: O.Mask(), +cf: Cd.Code, +sv: O.Mask(), +rv: Cd.Code
       let.code(Bk.Quan.Q0{}, sf, cf, sv, rv, xs, capv, capf, q, hv, hf)
     case False{}:
       +f = F.Code.funs(cf)
-      R.run(Nv.Mask.tail(sf), cf, xs, f, 3n+Nat.add(capv, capf), R.good.fit(cf, xs, capf, hf), L.lin([f, capv, capf], L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}], (R.good.le(cf, xs, capf, hf), Unit{}), {==}))
+      R.run(Nv.Mask.tail(sf), cf, xs, f, 3n+Nat.add(capv, capf), R.good.fit(cf, xs, capf, hf), L.le([f, capv, capf], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}], L.P{L.C{3n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{2n}}}, (R.good.le(cf, xs, capf, hf), {==})))
 
 def let(b: Bk.Quan, v: Nv.Out, f: Nv.Out, -xs: N.Keys(), +capv: Nat, +capf: Nat, +q: S.Quans(xs), h: R.Res(v, Nil{}, xs, capv), g: R.Res(f, Nil{}, xs, capf)) -> R.Res(Nv.Let.out(b, v, f), Nil{}, xs, 3n+Nat.add(capv, capf)):
   match b v f:

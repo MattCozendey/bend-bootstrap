@@ -6,14 +6,11 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/sums.bend as U
-import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/shared.bend as Sd
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
-import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/arr_num.bend as An2
 import ./rel.bend as Re
@@ -150,13 +147,6 @@ def and.true(b: Bool, h: {Bool.and(b, True{}) == False{} : Bool}) -> {b == False
   match b:
     case True{}:
       h
-    case False{}:
-      {==}
-
-def leaf.none(b: Bool, h: {b == False{} : Bool}) -> {Fl.Depth.leaf(b) == None{} : Maybe<&2, Nat>}:
-  match b:
-    case True{}:
-      K.ft({Fl.Depth.leaf(True{}) == None{} : Maybe<&2, Nat>}, h)
     case False{}:
       {==}
 
@@ -513,4 +503,3 @@ def none.write(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, no1: {Is(v, Sl.Name.leaf
       {==}
     case Fl.Val.con{+a1, +b1}:
       {==}
-

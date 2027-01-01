@@ -10,7 +10,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/nodes.bend as No
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -41,31 +41,31 @@ import ../../Drive/proofs/val_words.bend as Vw
 def cells.con(b: Fl.Val, +v: Nat, h: Ki.Le(J.cells(b), 2n+Fs.Val.words(b, False{}))) -> Ki.Le(2n+Nat.add(v, J.cells(b)), 2n+Fs.List.words(b, v, Fs.Val.words(b, False{}))):
   match b:
     case Fl.Val.nil{}:
-      Li.lin([v], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([v], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Fl.Val.con{+x, +z}:
-      Li.lin([v, J.cells(Fl.Val.con{x, z}), Fs.Val.words(Fl.Val.con{x, z}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.con{x, z}), Fs.Val.words(Fl.Val.con{x, z}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.lab{+r0}:
-      Li.lin([v, J.cells(Fl.Val.lab{r0}), Fs.Val.words(Fl.Val.lab{r0}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.lab{r0}), Fs.Val.words(Fl.Val.lab{r0}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.rfl{}:
-      Li.lin([v, J.cells(Fl.Val.rfl{}), Fs.Val.words(Fl.Val.rfl{}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.rfl{}), Fs.Val.words(Fl.Val.rfl{}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.opq{}:
-      Li.lin([v, J.cells(Fl.Val.opq{}), Fs.Val.words(Fl.Val.opq{}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.opq{}), Fs.Val.words(Fl.Val.opq{}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.tup{+r0, +r1, +r2}:
-      Li.lin([v, J.cells(Fl.Val.tup{r0, r1, r2}), Fs.Val.words(Fl.Val.tup{r0, r1, r2}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.tup{r0, r1, r2}), Fs.Val.words(Fl.Val.tup{r0, r1, r2}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.ctor{+r0, +r1}:
-      Li.lin([v, J.cells(Fl.Val.ctor{r0, r1}), Fs.Val.words(Fl.Val.ctor{r0, r1}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.ctor{r0, r1}), Fs.Val.words(Fl.Val.ctor{r0, r1}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.nat{+r0}:
-      Li.lin([v, J.cells(Fl.Val.nat{r0}), Fs.Val.words(Fl.Val.nat{r0}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.nat{r0}), Fs.Val.words(Fl.Val.nat{r0}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.u32{+r0}:
-      Li.lin([v, J.cells(Fl.Val.u32{r0}), Fs.Val.words(Fl.Val.u32{r0}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.u32{r0}), Fs.Val.words(Fl.Val.u32{r0}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.word{+r0, +r1}:
-      Li.lin([v, J.cells(Fl.Val.word{r0, r1}), Fs.Val.words(Fl.Val.word{r0, r1}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.word{r0, r1}), Fs.Val.words(Fl.Val.word{r0, r1}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.odd{+r0}:
-      Li.lin([v, J.cells(Fl.Val.odd{r0}), Fs.Val.words(Fl.Val.odd{r0}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.odd{r0}), Fs.Val.words(Fl.Val.odd{r0}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.fun{+r0, +r1}:
-      Li.lin([v, J.cells(Fl.Val.fun{r0, r1}), Fs.Val.words(Fl.Val.fun{r0, r1}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.fun{r0, r1}), Fs.Val.words(Fl.Val.fun{r0, r1}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.exp{+r0, +r1}:
-      Li.lin([v, J.cells(Fl.Val.exp{r0, r1}), Fs.Val.words(Fl.Val.exp{r0, r1}, False{})], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([v, J.cells(Fl.Val.exp{r0, r1}), Fs.Val.words(Fl.Val.exp{r0, r1}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
 
 # the values of a, and a cell for each of them
 def cells.ge(a: Fl.Val, +h: R.True(J.is_list(a))) -> Ki.Le(J.cells(a), 2n+Fs.Val.words(a, False{})):
@@ -123,18 +123,14 @@ def in.eq(xs: Cd.Val, h: R.True(D.Val.is_long(1n, xs))) -> {Wo.in(xs) == 2n+Wo.o
 # the frames
 def join.words(+E: D.Env, +v: Fl.Val, +a: Fl.Val, +y: Cd.Val, +xs: Cd.Val, +k: List<&2, Word(8n)>, +on: Bool, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +dv: R.Is(D.Val.den(E, v), y), +da: R.Is(D.Val.den(E, a), xs), +lg: R.True(D.Val.is_long(1n, xs)),
   +ha: R.True(J.is_list(a)), f: Ki.Le(Fs.Frames.words(fs), Sp.Frames.words(kf))) -> Ki.Le(Nat.add(J.cells(a), Nat.add(J.cells(Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fs.Frames.words(Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}))), 4n+R.Gives(Tr.list(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{}))), kf)):
-  Li.lin([J.cells(a), Fs.Val.words(a, False{}), Wo.one(xs), Fs.Val.words(v, False{}), Wo.one(y), Fs.Frames.words(fs), Sp.Frames.words(kf), Wo.one(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{}))), Wo.all(Tr.list(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{}))))],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.v{6n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{4n}}}, Li.Ex.v{7n}}, Li.Hy{1n, Li.Ex.v{7n}, Li.Ex.v{8n}}],
-    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{5n}}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{6n}}}, {==},
-    (cells.ge(a, ha), (V.val.words(E, a, xs, da), (V.val.words(E, v, y, dv), (f, ((%in.eq(xs, lg) : Ki.Le(2n+Nat.add(_, Wo.one(y)), Wo.one(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{})))); Wo.snoc.ge(xs, L.terms.proper(xs, L.long.terms(xs, lg)), on, y)), (Wo.all.first(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{})), Cd.Val.nil{}), {==})))))))
+  Li.le([J.cells(a), Fs.Val.words(a, False{}), Wo.one(xs), Fs.Val.words(v, False{}), Wo.one(y), Fs.Frames.words(fs), Sp.Frames.words(kf), Wo.one(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{}))), Wo.all(Tr.list(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{}))))], [Li.F{Li.V{0n}, Li.P{Li.C{2n}, Li.V{1n}}}, Li.F{Li.V{1n}, Li.V{2n}}, Li.F{Li.V{3n}, Li.V{4n}}, Li.F{Li.V{5n}, Li.V{6n}}, Li.F{Li.P{Li.C{2n}, Li.P{Li.P{Li.C{2n}, Li.V{2n}}, Li.V{4n}}}, Li.V{7n}}, Li.F{Li.V{7n}, Li.V{8n}}], Li.P{Li.V{0n}, Li.P{Li.P{Li.C{4n}, Li.P{Li.V{3n}, Li.C{0n}}}, Li.P{Li.C{2n}, Li.V{5n}}}}, Li.P{Li.C{4n}, Li.P{Li.V{8n}, Li.V{6n}}}, (cells.ge(a, ha), (V.val.words(E, a, xs, da), (V.val.words(E, v, y, dv), (f, ((%in.eq(xs, lg) : Ki.Le(2n+Nat.add(_, Wo.one(y)), Wo.one(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{})))); Wo.snoc.ge(xs, L.terms.proper(xs, L.long.terms(xs, lg)), on, y)), (Wo.all.first(Cd.Val.append(xs, No.ar(on, y, Cd.Val.nil{})), Cd.Val.nil{}), {==})))))))
 
 # the joined list, which waits for its frame
 def ret.words(+E: D.Env, +u: Fl.Val, +j: Cd.Val, +k: List<&2, Word(8n)>, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, u), j), f: Ki.Le(Fs.Frames.words(fs), Sp.Frames.words(kf))) -> Ki.Le(Nat.add(Fs.Val.words(u, False{}), Fs.Frames.words(Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs})), 4n+R.Gives(Tr.list(j), kf)):
-  Li.lin([Fs.Val.words(u, False{}), Wo.one(j), Fs.Frames.words(fs), Sp.Frames.words(kf), Wo.all(Tr.list(j))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}, {==},
-    (V.val.words(E, u, j, d), (f, (Wo.all.first(j, Cd.Val.nil{}), {==}))))
+  Li.le([Fs.Val.words(u, False{}), Wo.one(j), Fs.Frames.words(fs), Sp.Frames.words(kf), Wo.all(Tr.list(j))], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.V{2n}, Li.V{3n}}, Li.F{Li.V{1n}, Li.V{4n}}], Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.V{2n}}}, Li.P{Li.C{4n}, Li.P{Li.V{4n}, Li.V{3n}}}, (V.val.words(E, u, j, d), (f, (Wo.all.first(j, Cd.Val.nil{}), {==}))))
 
 def ever.four(-x: R.Cx, +n: Nat, +v: Nat, +w: Nat, l: Ki.Le(v, 4n+w), h: R.Held(x, n, 4n, w)) -> R.Ever(x, v):
-  (n, Wo.held.by(x, n, 4n, w, 8n, v, h, Li.lin([v, w], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{8n}}, {==}, (l, {==}))))
+  (n, Wo.held.by(x, n, 4n, w, 8n, v, h, Li.le([v, w], [Li.F{Li.V{0n}, Li.P{Li.C{4n}, Li.V{1n}}}], Li.P{Li.V{0n}, Li.C{4n}}, Li.P{Li.V{1n}, Li.C{8n}}, (l, {==}))))
 
 # The block
 # ---------

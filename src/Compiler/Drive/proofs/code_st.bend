@@ -6,7 +6,8 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -180,7 +181,7 @@ def went.le(go: Bool, +x: R.Cx, +n: Nat, h: R.Went(go, x, n)) -> Ki.Le(R.Cx.star
       h
 
 def went.on(+go: Bool, +x: R.Cx, +n: Nat, +j: Nat, h: R.Went(go, x, n)) -> Ki.Lt(R.Cx.start(x), 1n+Nat.add(n, j)):
-  Ki.lt.of(R.Cx.start(x), 1n+Nat.add(n, j), Ki.le.trans(R.Cx.start(x), n, Nat.add(n, j), went.le(go, x, n, h), Li.le.add(n, j)))
+  Ki.lt.of(R.Cx.start(x), 1n+Nat.add(n, j), Ki.le.trans(R.Cx.start(x), n, Nat.add(n, j), went.le(go, x, n, h), Kt.le.add(n, j)))
 
 def went.next(+go: Bool, +x: R.Cx, +n: Nat, h: R.Went(go, x, n)) -> Ki.Lt(R.Cx.start(x), 1n+n):
   Ki.lt.of(R.Cx.start(x), 1n+n, went.le(go, x, n, h))

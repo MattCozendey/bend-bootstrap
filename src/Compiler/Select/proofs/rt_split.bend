@@ -18,7 +18,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_size.bend as Gz
 import ../../Runtime/proofs/gc_fits.bend as Ft

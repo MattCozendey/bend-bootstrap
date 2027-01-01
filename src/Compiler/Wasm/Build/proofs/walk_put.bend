@@ -8,7 +8,6 @@ import Base
 import ../../../../Book/impl.bend as Bk
 import ../../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
-import ../../Link/proofs/locals.bend as Lc
 import ../../../Build/proofs/kit.bend as K
 import ./walk_names.bend as N
 import ../../../Build/proofs/fun_names.bend as Fun
@@ -718,13 +717,13 @@ def reg.keep(i: Nat, +hp: Em.Hp, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.
 
 # what comes after the first word of an operation, and of a test
 def Op.after(+o: Nt.Op, +y: Nt.Exp, +at: Em.At, +ps: N.Is()) -> N.Is():
-  Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
+  Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
 
 def Test.after(+o: Nt.Test, +y: Nt.Exp, +at: Em.At, +ps: N.Is()) -> N.Is():
   Em.Test.mid(o, Em.At.tmp(at), Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Test.fin(o, Em.At.tmp(at), ps)))
 
 def op.after(+o: Nt.Op, +y: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k), f: @+qs: N.Is() -> N.Has(qs, s, k) -> N.Has(Em.Exp.put(y, at, qs), s, k)) -> N.Has(Op.after(o, y, at, ps), s, k):
-  op_mid.keep(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)), s, k, second.keep(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps), s, k, op_fin.keep(o, Em.At.tmp(at), ps, s, k, h), f))
+  op_mid.keep(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)), s, k, second.keep(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps), s, k, op_fin.keep(o, Em.At.tmp(at), ps, s, k, h), f))
 
 def test.after(+o: Nt.Test, +y: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k), f: @+qs: N.Is() -> N.Has(qs, s, k) -> N.Has(Em.Exp.put(y, at, qs), s, k)) -> N.Has(Test.after(o, y, at, ps), s, k):
   mid.keep(o, Em.At.tmp(at), Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Test.fin(o, Em.At.tmp(at), ps)), s, k, second.keep(Em.Test.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Test.fin(o, Em.At.tmp(at), ps), s, k, fin.keep(o, Em.At.tmp(at), ps, s, k, h), f))

@@ -1,8 +1,6 @@
 import Base
-import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/half.bend as H
 import ../../../../Spirv/shared/shared/syntax.bend as Sx
-import ../../../../Spirv/shared/shared/tree.bend as Tr
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../../Spirv/shared/value.bend as Vl
 import ../../../../Spirv/shared/lane.bend as Ln
@@ -55,10 +53,6 @@ def values.con(+l: Ln.Lane, +c: Ln.Code, +x: U32, +a: Sx.Val, +xs: List<&2, U32>
 def values.two(+l: Ln.Lane, +c: Ln.Code, +x: U32, +y: U32, +a: Sx.Val, +b: Sx.Val, h: Holds(l, c, x, a), g: Holds(l, c, y, b)) ->
   {Ln.Lane.values([x, y], l, c) == Some{[a, b]} : Maybe<&2, List<&2, Sx.Val>>}:
   values.con(l, c, x, a, [y], [b], h, values.one(l, c, y, b, g))
-
-def values.three(+l: Ln.Lane, +c: Ln.Code, +x: U32, +y: U32, +z: U32, +a: Sx.Val, +b: Sx.Val, +d: Sx.Val, h: Holds(l, c, x, a), g: Holds(l, c, y, b), k: Holds(l, c, z, d)) ->
-  {Ln.Lane.values([x, y, z], l, c) == Some{[a, b, d]} : Maybe<&2, List<&2, Sx.Val>>}:
-  values.con(l, c, x, a, [y, z], [b, d], h, values.two(l, c, y, z, b, d, g, k))
 
 def pure(+r: U32, +t: Sx.Ty, +o: Sx.Opc, +xs: List<&2, U32>, +ns: List<&2, U32>, +l: Ln.Lane, +c: Ln.Code, +bs: Mm.Buffers, +vs: List<&2, Sx.Val>, +v: Sx.Val,
   h: {Ln.Lane.values(xs, l, c) == Some{vs} : Maybe<&2, List<&2, Sx.Val>>}, g: {Vl.Val.apply(o, vs, ns, t, Ln.Code.exact(c)) == Some{v} : Maybe<&2, Sx.Val>}) ->

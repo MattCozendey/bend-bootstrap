@@ -12,7 +12,7 @@ import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../impl.bend as Fa
 import ./few_names.bend as N
 import ./few_select.bend as S
@@ -58,7 +58,7 @@ def blocks.len(+then: C.Bks(), +bs: C.Bks(), +j: Nat, +m: Nat, g: {Nat.is_le(C.L
   %Equal.sym(Nat, C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(C.Len(then), C.Len(Fa.Blocks.rev(bs, Nil{}))), app.len(then, Fa.Blocks.rev(bs, Nil{}))) : {Nat.is_le(_, Nat.add(j, m)) == True{} : Bool}
   %Equal.sym(Nat, C.Len(Fa.Blocks.rev(bs, Nil{})), Nat.add(C.Len(bs), 0n), rev.len(bs, Nil{})) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}
   %Equal.sym(Nat, Nat.add(C.Len(bs), 0n), C.Len(bs), K.add.zero(C.Len(bs))) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}
-  L.le.both(C.Len(then), j, C.Len(bs), m, g, h)
+  L.le.sum(C.Len(then), j, C.Len(bs), m, g, h)
 
 # the first block of a code, those of then, and those of the code
 def blocks(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: C.Bks(), -xs: N.Keys(), +m: Nat, +j: Nat, h: C.Flat.only(r, xs, m), g: C.Few(then, xs, j)) -> C.Few(Fa.Flat.blocks(r, f, n, then), xs, 1n+Nat.add(j, m)):
@@ -170,7 +170,7 @@ def tree(+ns: Nm.Trie<Fc.Info>, +k: N.Key(), +d: Bool, +c: Cd.Code, -xs: N.Keys(
   +e = {[Fl.Atom.loc{0n}] : List<&2, Fl.Atom>}
   +last = {[Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}] : C.Bks()}
   blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of(e), 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, Con{Fa.Block.pap(k, False{}), Con{Fa.Block.pap(k, True{}), last}}, xs, m, 3n,
-    C.flat(c, Nt.Home.def{Nt.Side.tree{}, k}, ns, Fa.Env.of(e), 1n, Nil{}, 4n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.le.eq(Nat.add(m, 0n), m, K.add.zero(m))),
+    C.flat(c, Nt.Home.def{Nt.Side.tree{}, k}, ns, Fa.Env.of(e), 1n, Nil{}, 4n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.eq.le(Nat.add(m, 0n), m, K.add.zero(m))),
     (app.only([Fa.Block.pap(k, False{})], Con{Fa.Block.pap(k, True{}), last}, xs, pap(k, False{}, xs, quan(False{}, xs, q)), app.only([Fa.Block.pap(k, True{})], last, xs, pap(k, True{}, xs, quan(True{}, xs, q)), ((Unit{}, (Unit{}, Unit{})), Unit{}))), {==}))
 
 # the code of a def that is no function
@@ -178,7 +178,7 @@ def run(+ns: Nm.Trie<Fc.Info>, +k: N.Key(), +c: Cd.Code, -xs: N.Keys(), +h: F.Co
   +m = F.Code.funs(c)
   +e = {[Fl.Atom.imm{Fl.Val.nil{}}] : List<&2, Fl.Atom>}
   blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Fa.Env.of(e), 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, Nil{}, xs, m, 0n,
-    C.flat(c, Nt.Home.def{Nt.Side.call{}, k}, ns, Fa.Env.of(e), 0n, Nil{}, 1n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.le.eq(Nat.add(m, 0n), m, K.add.zero(m))), (Unit{}, {==}))
+    C.flat(c, Nt.Home.def{Nt.Side.call{}, k}, ns, Fa.Env.of(e), 0n, Nil{}, 1n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.eq.le(Nat.add(m, 0n), m, K.add.zero(m))), (Unit{}, {==}))
 
 # the calls of a function
 def call(+ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, +k: N.Key(), +d: Bool, +c: Cd.Code, -xs: N.Keys(), h: Quans(ds, xs)) -> C.Few(Fa.Def.call(ns, ds, Cd.Def.fun{k, d, c}), xs, 1n):

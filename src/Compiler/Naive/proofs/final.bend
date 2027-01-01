@@ -12,7 +12,7 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./eval.bend as E
 import ./state3.bend as S3
 import ./fwd.bend as Fw
@@ -118,19 +118,19 @@ def words.no(-X: Type, +kd: List<&2, Cd.Def>, +a: Cd.Step, +s: Cd.State, -w: Nat
     Equal.trans(Maybe<&2, Nat>, words.of(kd, a), Sp.State.words(kd, s), Some{w}, Equal.cong(Cd.Step, Maybe<&2, Nat>, z => words.of(kd, z), a, Cd.Step.next{s}, hs), hw))))
 
 def memory.of(n: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), +e: {El.Eval.steps(m, ds, Pg.Program.start(i)) == Some{u} : Maybe<Bk.Term>}, +s: Cd.State, +w: Nat,
-  +hs: {Sp.Book.run(n, ds, i) == Cd.Step.next{s} : Cd.Step}, +hw: {Sp.State.words(Nv.Book.code(ds), s) == Some{w} : Maybe<&2, Nat>}) -> Li.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))):
+  +hs: {Sp.Book.run(n, ds, i) == Cd.Step.next{s} : Cd.Step}, +hw: {Sp.State.words(Nv.Book.code(ds), s) == Some{w} : Maybe<&2, Nat>}) -> L.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))):
   match n:
     case 0n:
-      words.no(Li.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))), Nv.Book.code(ds), Sp.Book.begin(ds, i), s, w, {==}, hs, hw)
+      words.no(L.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))), Nv.Book.code(ds), Sp.Book.begin(ds, i), s, w, {==}, hs, hw)
     case 1n:
-      words.no(Li.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))), Nv.Book.code(ds), Cd.State.run(1n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), s, w, {==}, hs, hw)
+      words.no(L.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))), Nv.Book.code(ds), Cd.State.run(1n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), s, w, {==}, hs, hw)
     case 2n++k:
       +a = Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i))
       Tn.memory(ds, a, Pg.Program.start(i), Tn.first(ds, i), m, u, hv, e, k, s, w,
         Equal.trans(Cd.Step, Cd.State.run(k, Nv.Book.code(ds), a), Sp.Book.run(2n+k, ds, i), Cd.Step.next{s}, Equal.sym(Cd.Step, Sp.Book.run(2n+k, ds, i), Cd.State.run(k, Nv.Book.code(ds), a), K.run_add(2n, k, Nv.Book.code(ds), Sp.Book.begin(ds, i))), hs), hw)
 
 def memory.re(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: Nat, +o: List<&2, Word(8n)>, h: RE<ds, El.Eval.steps(m, ds, Pg.Program.start(i)), o>, +n: Nat, +s: Cd.State, +w: Nat,
-  +hs: {Sp.Book.run(n, ds, i) == Cd.Step.next{s} : Cd.Step}, +hw: {Sp.State.words(Nv.Book.code(ds), s) == Some{w} : Maybe<&2, Nat>}) -> Li.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))):
+  +hs: {Sp.Book.run(n, ds, i) == Cd.Step.next{s} : Cd.Step}, +hw: {Sp.State.words(Nv.Book.code(ds), s) == Some{w} : Maybe<&2, Nat>}) -> L.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, Pg.Program.start(i)))):
   match h:
     case RE.mk{+u, +e, +hv, _}:
       memory.of(n, ds, i, m, u, hv, e, s, w, hs, hw)

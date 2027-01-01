@@ -12,7 +12,7 @@ import ../../../Session/spec.bend as Sp
 import ../../../Session/proof.bend as Pf
 import ../../../Wasm/impl.bend as Wa
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Naive/proofs/size.bend as Si
 import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs
@@ -43,18 +43,18 @@ import ../Build/program.bend as Bup
 # Books of a compile
 # ------------------
 
-def lt.to(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> Li.Le(1n+a, b):
+def lt.to(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> L.Le(1n+a, b):
   match a b:
     case 0n 0n:
-      K.ff(Li.Le(1n, 0n), h)
+      K.ff(L.Le(1n, 0n), h)
     case 1n+p 0n:
-      K.ff(Li.Le(2n+p, 0n), h)
+      K.ff(L.Le(2n+p, 0n), h)
     case 0n 1n+q:
-      Li.le.zero(q)
+      Wk.le.of_zero(q)
     case 1n+p 1n+q:
       lt.to(p, q, h)
 
-def lt.of(a: Nat, b: Nat, h: Li.Le(1n+a, b)) -> {Nat.is_lt(a, b) == True{} : Bool}:
+def lt.of(a: Nat, b: Nat, h: L.Le(1n+a, b)) -> {Nat.is_lt(a, b) == True{} : Bool}:
   match a b:
     case 0n 0n:
       K.ff({Nat.is_lt(0n, 0n) == True{} : Bool}, h)
@@ -65,18 +65,17 @@ def lt.of(a: Nat, b: Nat, h: Li.Le(1n+a, b)) -> {Nat.is_lt(a, b) == True{} : Boo
     case 1n+p 1n+q:
       lt.of(p, q, h)
 
-def lt.not(+a: Nat, +b: Nat, +l: Nat, h: Li.Le(Nat.mul(2n, a), l), g: Li.Le(1n+l, Nat.add(b, b)), t: Li.Le(1n+a, b) | Li.Le(1n+b, 1n+a)) -> Li.Le(1n+a, b):
+def lt.not(+a: Nat, +b: Nat, +l: Nat, h: L.Le(Nat.mul(2n, a), l), g: L.Le(1n+l, Nat.add(b, b)), t: L.Le(1n+a, b) | L.Le(1n+b, 1n+a)) -> L.Le(1n+a, b):
   match t:
     case Inl{e}:
       e
     case Inr{+e}:
-      Ar.no.less(Nat.add(b, b), Li.Le(1n+a, b),
-        Li.lin([a, b, l], [Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, {==}, (e, (h, (g, {==})))))
+      Ar.no.less(Nat.add(b, b), L.Le(1n+a, b),
+        L.le([a, b, l], [L.W{2n, L.V{1n}, L.V{0n}}, L.F{L.M{2n, L.V{0n}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{1n}, L.V{1n}}}], L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.P{L.V{1n}, L.V{1n}}, (e, (h, (g, {==})))))
 
 # twice a is at most l, and l is less than twice b
-def half.lt(+a: Nat, +l: Nat, +b: Nat, +c: Nat, +h: Li.Le(Nat.mul(2n, a), l), g: {Nat.is_lt(l, c) == True{} : Bool}, +e: {Nat.add(b, b) == c : Nat}) -> {Nat.is_lt(a, b) == True{} : Bool}:
-  lt.of(a, b, lt.not(a, b, l, h, (%Equal.sym(Nat, Nat.add(b, b), c, e) : Li.Le(1n+l, _); lt.to(l, c, g) : Li.Le(1n+l, Nat.add(b, b))), Ar.total(1n+a, b)))
+def half.lt(+a: Nat, +l: Nat, +b: Nat, +c: Nat, +h: L.Le(Nat.mul(2n, a), l), g: {Nat.is_lt(l, c) == True{} : Bool}, +e: {Nat.add(b, b) == c : Nat}) -> {Nat.is_lt(a, b) == True{} : Bool}:
+  lt.of(a, b, lt.not(a, b, l, h, (%Equal.sym(Nat, Nat.add(b, b), c, e) : L.Le(1n+l, _); lt.to(l, c, g) : L.Le(1n+l, Nat.add(b, b))), Ar.total(1n+a, b)))
 
 def twice() -> {Nat.add(U32.to_nat(33554432), U32.to_nat(33554432)) == U32.to_nat(67108864) : Nat}:
   Equal.trans(Nat, Nat.add(U32.to_nat(33554432), U32.to_nat(33554432)), U32.to_nat(U32.add(33554432, 33554432)), U32.to_nat(67108864), Nm.lit.add(33554432, 33554432, {==}),
@@ -119,10 +118,10 @@ def gives.none(-X: Type, ns: List<&2, Nat>, +i: Mo.Bytes(), +rs: List<&2, Mo.Byt
 
 # its size is larger than that of each book that has a module for sure. a and c: 2^26 - 2^17 - 1
 # and 2^26; l: the bytes; s: the size
-def size.over(+a: U32, +c: U32, +l: Nat, +s: Nat, lt: {U32.is_lt(a, c) == True{} : Bool}, many: {Nat.is_le(U32.to_nat(c), l) == True{} : Bool}, size: {Nat.is_le(l, s) == True{} : Bool}) -> Li.Le(1n+U32.to_nat(a), s):
+def size.over(+a: U32, +c: U32, +l: Nat, +s: Nat, lt: {U32.is_lt(a, c) == True{} : Bool}, many: {Nat.is_le(U32.to_nat(c), l) == True{} : Bool}, size: {Nat.is_le(l, s) == True{} : Bool}) -> L.Le(1n+U32.to_nat(a), s):
   Si.le.trans(1n+U32.to_nat(a), U32.to_nat(c), s, lt.to(U32.to_nat(a), U32.to_nat(c), Nm.lit.lt(a, c, lt)), Si.le.trans(U32.to_nat(c), l, s, many, size))
 
-def big.size(+p: Mo.Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, many: {Bd.Bytes.are_few(p, 0) == False{} : Bool}) -> Li.Le(1n+U32.to_nat(66977791), Pg.Form.size.defs(ds)):
+def big.size(+p: Mo.Bytes(), +ds: List<&2, Bk.Def>, read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, many: {Bd.Bytes.are_few(p, 0) == False{} : Bool}) -> L.Le(1n+U32.to_nat(66977791), Pg.Form.size.defs(ds)):
   size.over(66977791, 67108864, List.length(&2, Word(8n), p), Pg.Form.size.defs(ds), {==}, Rd.few.no(p, many), Rd.book.size(p, ds, read))
 
 # there is a module, so there is not none
@@ -134,7 +133,7 @@ def holds.none(-w: Mo.Bytes()) -> Mo.Holds(w, None{}):
   +i => +rs => +ns => +tr => +m => h => big => gives.none(Sigma<Nat, f => @+cs: List<&2, Nat> -> @deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> ->
     {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, Nil{}, True{}, cs, x}) == Sp.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}>, ns, i, rs, tr, h)
 
-def holds.large(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, +size: Li.Le(1n+U32.to_nat(66977791), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
+def holds.large(-w: Mo.Bytes(), +ds: List<&2, Bk.Def>, +size: L.Le(1n+U32.to_nat(66977791), Pg.Form.size.defs(ds))) -> Mo.Holds(w, Some{ds}):
   +i => +rs => +ns => +tr => +m => h => big => Empty.absurd(Sigma<Nat, f => @+cs: List<&2, Nat> -> @deep: {Wa.Wasm.holds(cs, Pg.Program.frames()) == True{} : Bool} -> @+x: List<&2, Bool> ->
     {Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, Nil{}, True{}, cs, x}) == Sp.Session.outcome_of(tr) : Wa.Wasm.SessionOutcome}>, Hu.none.fits(ds, Sn.Session.largest.of(Some{ds}, ns, i, rs), m, size, big))
 
@@ -153,7 +152,7 @@ def none.there(+m: Maybe<&2, List<&2, Word(8n)>>, no: {m == None{} : Maybe<&2, L
 def quick.size(+ds: List<&2, Bk.Def>, no: {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>}, few: {Nat.is_le(Pg.Form.size.defs(ds), U32.to_nat(66977791)) == True{} : Bool}) -> Empty:
   none.there(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), no, Bp.module.wide(ds, few))
 
-def quick.of(-X: Type, +s: Nat, +a: Nat, t: Li.Le(s, a) | Li.Le(1n+a, s), few: @h: {Nat.is_le(s, a) == True{} : Bool} -> Empty, large: @+h: Li.Le(1n+a, s) -> X) -> X:
+def quick.of(-X: Type, +s: Nat, +a: Nat, t: L.Le(s, a) | L.Le(1n+a, s), few: @h: {Nat.is_le(s, a) == True{} : Bool} -> Empty, large: @+h: L.Le(1n+a, s) -> X) -> X:
   match t:
     case Inl{h}:
       Empty.absurd(X, few(h))

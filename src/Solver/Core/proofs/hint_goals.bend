@@ -1,5 +1,4 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
@@ -9,10 +8,7 @@ import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
 import ../solver.bend as V
 import ../solver_laws.bend as Sl
-import ./hint_ask.bend as A
-import ./keep_parts.bend as Kp
 import ./solver_found.bend as F
-import ./solver_out.bend as O
 import ./solver_plain.bend as Pl
 
 # Goals that are proven answer a question
@@ -125,89 +121,3 @@ def given_in(-ds: Defs(), +ks: Names(), +goals: Names(), +h: Pl.In(ks, goals), g
 
 # A found for the goals
 # ---------------------
-
-def Goals.asked(ks: Names()) -> List<&2, D.Asked>:
-  match ks:
-    case Nil{}:
-      Nil{}
-    case Con{k, rest}:
-      Con{D.Asked{D.Position{k, D.Claim.Proven{}}, Contract.Obey{}}, Goals.asked(rest)}
-
-# the question of all goals of an instance: is each of them proven
-def Goals.question(i: D.Instance) -> D.Question:
-  D.Question{Goals.asked(Sl.Instance.open(i)), Contract.Ignore{}}
-
-def Goals.ats(ks: Names()) -> List<&2, D.Position>:
-  match ks:
-    case Nil{}:
-      Nil{}
-    case Con{k, rest}:
-      Con{D.Position{k, D.Claim.Proven{}}, Goals.ats(rest)}
-
-def tag_if(b: Bool, -more: Contract.Tag, -r: Bool, h: {Bool.or(b, r) == True{} : Bool}, go: {r == True{} : Bool} -> {more == Contract.Obey{} : Contract.Tag}) -> {D.Asked.tag.if(Bool.and(b, True{}), Contract.Obey{}, more) == Contract.Obey{} : Contract.Tag}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      go(h)
-
-def goal_tag(goals: Names(), +k: Name(), h: {Th.Names.has(goals, k) == True{} : Bool}) -> {D.Asked.tag(Goals.asked(goals), D.Position{k, D.Claim.Proven{}}, Contract.Ignore{}) == Contract.Obey{} : Contract.Tag}:
-  match goals:
-    case Nil{}:
-      K.ff({Contract.Ignore{} == Contract.Obey{} : Contract.Tag}, h)
-    case Con{+j, +rest}:
-      tag_if(Sd.Name.is_eq(j, k), D.Asked.tag(Goals.asked(rest), D.Position{k, D.Claim.Proven{}}, Contract.Ignore{}), Th.Names.has(rest, k), h, a => goal_tag(rest, k, a))
-
-def there(-c: D.Constraint, m: Maybe<Bk.Def>, h: {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool}) -> {D.constraint_at.if(m, c) == Some{c} : Maybe<&1, D.Constraint>}:
-  match m:
-    case Some{_}:
-      {==}
-    case None{}:
-      K.ff({None{} == Some{c} : Maybe<&1, D.Constraint>}, h)
-
-def goal_of(+ds: Defs(), +open: Names(), +w: List<&2, Bk.Term>, +k: Name(), +hd: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}, +ho: {Th.Names.has(open, k) == True{} : Bool},
-  m: Contract.Matches.At(D.domain(), D.Instance{ds, open}, Goals.question(D.Instance{ds, open}), w, D.Position{k, D.Claim.Proven{}})) -> D.Proven<D.Defs.fill(ds, open, w), k>:
-  +c = {D.Constraint{D.Instance{ds, open}, D.Position{k, D.Claim.Proven{}}} : D.Constraint}
-  %goal_tag(open, k, ho) : Contract.Agrees(_, D.Proven<D.Defs.fill(ds, open, w), k>)
-  m(c, there(c, Ev.Book.get(ds, k), (%Equal.sym(Bool, Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)), Th.Names.has(Sl.Defs.names(ds), k), Kp.get_named(ds, k)) : {_ == True{} : Bool}; hd)))
-
-def goals_of(ks: Names(), +ds: Defs(), +open: Names(), +w: List<&2, Bk.Term>, +hd: Pl.In(open, Sl.Defs.names(ds)), +ho: Pl.In(ks, open),
-  m: Contract.Every(&2, D.Position, at => Contract.Matches.At(D.domain(), D.Instance{ds, open}, Goals.question(D.Instance{ds, open}), w, at), Goals.ats(ks))) -> Sl.Goals.Proven(D.Defs.fill(ds, open, w), ks):
-  match ks m:
-    case Nil{} _:
-      Unit{}
-    case Con{+k, +rest} Tuple{a, more}:
-      +hk = K.and.l(Th.Names.has(open, k), Th.Names.within(rest, open), ho)
-      Tuple{goal_of(ds, open, w, k, O.has_in(open, Sl.Defs.names(ds), k, hd, hk), hk, a), goals_of(rest, ds, open, w, hd, K.and.r(Th.Names.has(open, k), Th.Names.within(rest, open), ho), more)}
-
-# a found for all goals gives the proof of each one, for each list of them
-def Goals.found(i: D.Instance, +w: List<&2, Bk.Term>, +hd: Pl.In(Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))), m: Contract.Matches(D.domain(), i, Goals.question(i), w)) -> Sl.Goals.Given(D.Instance.fill(i, w), Sl.Instance.open(i)):
-  match i:
-    case D.Instance{+ds, +open}:
-      +ks => +h => goals_of(ks, ds, open, w, hd, h, m(Goals.ats(ks)))
-
-def is_there(+ds: Defs(), +k: Name(), -d: Bk.Def, e: {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}) -> {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}:
-  %Kp.get_named(ds, k) : {_ == True{} : Bool}
-  Equal.cong(Maybe<Bk.Def>, Bool, x => Maybe.is_some(&1, Bk.Def, x), Ev.Book.get(ds, k), Some{d}, e)
-
-# each goal of a partial result is a def of its instance
-def goals_there(goals: Names(), -old: Names(), +ds: Defs(), g: Sl.Goals.Are(old, ds, goals)) -> Pl.In(goals, Sl.Defs.names(ds)):
-  match goals g:
-    case Nil{} _:
-      {==}
-    case Con{+k, +rest} Tuple{d, Tuple{e, Tuple{_, more}}}:
-      K.and.i(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(rest, Sl.Defs.names(ds)), is_there(ds, k, d, e), goals_there(rest, old, ds, more))
-
-def chain_at(+q: D.Question, +next: D.Instance, +w: List<&2, Bk.Term>, +hd: Pl.In(Sl.Instance.open(next), Sl.Defs.names(Sl.Instance.book(next))), go: Sl.Goals.Suffice(q, next), m: Contract.Matches(D.domain(), next, Goals.question(next), w)) -> Contract.Found(D.domain(), next, q):
-  Tuple{w, go(w, Goals.found(next, w, hd, m))}
-
-def chain_in(+q: D.Question, +next: D.Instance, +hd: Pl.In(Sl.Instance.open(next), Sl.Defs.names(Sl.Instance.book(next))), go: Sl.Goals.Suffice(q, next), f: Contract.Found(D.domain(), next, Goals.question(next))) -> Contract.Found(D.domain(), next, q):
-  match f:
-    case Tuple{w, m}:
-      chain_at(q, next, w, hd, go, m)
-
-# A partial result says which goals are left. A found for them, by whoever, is a found for the question
-def Goals.chain(+i: D.Instance, +q: D.Question, +filled: Names(), +next: D.Instance, p: Sl.Partial.True(i, q, filled, next), f: Contract.Found(D.domain(), next, Goals.question(next))) -> Contract.Found(D.domain(), next, q):
-  match p:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{are, suffice}}}}}}:
-      chain_in(q, next, goals_there(Sl.Instance.open(next), Sl.Defs.names(Sl.Instance.book(i)), Sl.Instance.book(next), are), suffice, f)

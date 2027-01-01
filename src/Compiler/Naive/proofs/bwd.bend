@@ -14,7 +14,7 @@ import ./ctx.bend as Cx
 import ./evn.bend as Ev
 import ../../../Program/impl.bend as Pg
 import ../spec.bend as Sp
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./size.bend as Sz
 import ./peak.bend as Pk
 import ./state.bend as S
@@ -56,7 +56,7 @@ def split(j: Nat, m: Nat, +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>, +t2: Bk.Term
 def Lg(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term) -> Nat:
   Pg.Program.largest.go(n, ds, t)
 
-def lg.sz(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term) -> Li.Le(Sz.sz(t), Lg(n, ds, t)):
+def lg.sz(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term) -> L.Le(Sz.sz(t), Lg(n, ds, t)):
   match n:
     case 0n:
       Sz.le.refl(Sz.sz(t))
@@ -64,22 +64,22 @@ def lg.sz(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term) -> Li.Le(Sz.sz(t), Lg(n, d
       Pk.mx.l(Sz.sz(t), Pg.Program.largest.next(El.Eval.step(ds, t), u => Pg.Program.largest.go(m, ds, u)))
 
 # a term that the run gets to within j steps, with n steps left
-def lg.at(j: Nat, +n: Nat, +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>, +t2: Bk.Term, +e: {El.Eval.run(j, ds, r) == Some{t2} : Maybe<Bk.Term>}) -> Li.Le(Lg(n, ds, t2), Pg.Program.largest.next(r, u => Pg.Program.largest.go(Nat.add(j, n), ds, u))):
+def lg.at(j: Nat, +n: Nat, +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>, +t2: Bk.Term, +e: {El.Eval.run(j, ds, r) == Some{t2} : Maybe<Bk.Term>}) -> L.Le(Lg(n, ds, t2), Pg.Program.largest.next(r, u => Pg.Program.largest.go(Nat.add(j, n), ds, u))):
   match j r:
     case 0n None{}:
-      Cx.tm.no(Li.Le(Lg(n, ds, t2), 0n), t2, e)
+      Cx.tm.no(L.Le(Lg(n, ds, t2), 0n), t2, e)
     case 0n Some{+t}:
-      %Equal.sym(Bk.Term, t, t2, Fw.some.inj(t, t2, e)) : Li.Le(Lg(n, ds, t2), Lg(n, ds, _))
+      %Equal.sym(Bk.Term, t, t2, Fw.some.inj(t, t2, e)) : L.Le(Lg(n, ds, t2), Lg(n, ds, _))
       Sz.le.refl(Lg(n, ds, t2))
     case 1n+_ None{}:
-      Cx.tm.no(Li.Le(Lg(n, ds, t2), 0n), t2, e)
+      Cx.tm.no(L.Le(Lg(n, ds, t2), 0n), t2, e)
     case 1n++i Some{+t}:
       +x = Pg.Program.largest.next(El.Eval.step(ds, t), u => Pg.Program.largest.go(Nat.add(i, n), ds, u))
       Sz.le.trans(Lg(n, ds, t2), x, Nat.max(Sz.sz(t), x), lg.at(i, n, ds, El.Eval.step(ds, t), t2, e), Pk.mx.r(Sz.sz(t), x))
 
 # the run from t has a term of G nodes at most, within its m steps; so has the rest of it, after j
-def lg.rest(+j: Nat, +n: Nat, +m: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, +t2: Bk.Term, +G: Nat, e: {El.Eval.run(j, ds, Some{t}) == Some{t2} : Maybe<Bk.Term>}, g: {m == Nat.add(j, n) : Nat}, h: Li.Le(Lg(m, ds, t), G)) -> Li.Le(Lg(n, ds, t2), G):
-  Sz.le.trans(Lg(n, ds, t2), Lg(Nat.add(j, n), ds, t), G, lg.at(j, n, ds, Some{t}, t2, e), (%g : Li.Le(Lg(_, ds, t), G); h : Li.Le(Lg(Nat.add(j, n), ds, t), G)))
+def lg.rest(+j: Nat, +n: Nat, +m: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, +t2: Bk.Term, +G: Nat, e: {El.Eval.run(j, ds, Some{t}) == Some{t2} : Maybe<Bk.Term>}, g: {m == Nat.add(j, n) : Nat}, h: L.Le(Lg(m, ds, t), G)) -> L.Le(Lg(n, ds, t2), G):
+  Sz.le.trans(Lg(n, ds, t2), Lg(Nat.add(j, n), ds, t), G, lg.at(j, n, ds, Some{t}, t2, e), (%g : L.Le(Lg(_, ds, t), G); h : L.Le(Lg(Nat.add(j, n), ds, t), G)))
 
 # the words, twice, for terms of G nodes, on the frames kf
 def BG(G: Nat, +kf: List<&2, Cd.Frame>) -> Nat:
@@ -98,7 +98,7 @@ def co.back(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cd.Step, -s2: Cd
 
 # t gets to u in F steps or fewer, by terms of G nodes at most
 def MB(-F: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, -u: Bk.Term, -G: Nat) -> Data:
-  Sigma<&2, &2, Nat, m => Sigma<&2, &2, Nat, e => K.P2({F == Nat.add(e, m) : Nat}, K.P2({El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}, Li.Le(Lg(m, ds, t), G)))>>
+  Sigma<&2, &2, Nat, m => Sigma<&2, &2, Nat, e => K.P2({F == Nat.add(e, m) : Nat}, K.P2({El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}, L.Le(Lg(m, ds, t), G)))>>
 
 # w is D or less
 def DB1(-D: Nat, -w: Nat) -> Data:
@@ -116,7 +116,7 @@ def IH1(-F: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, -u: Bk.Term, +G
 def IH2(-F: Nat, -D: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, -u: Bk.Term, +G: Nat) -> Type:
   @+s2: S.Cf -> @ok: S.Ok(s2, ds) -> @a: {S.als(s2) == True{} : Bool} -> @+D2: Nat -> @eD: {D == 1n+D2 : Nat} -> @mb: MB(F, ds, S.tms(s2), u, G) -> @db: DB1(D2, S.mw(s2)) -> Co(ds, kf, S.kst(ds, s2, kf), u, G)
 
-def co.steps(-F: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +t: Bk.Term, -u: Bk.Term, +G: Nat, +s2: S.Cf, ok: S.Ok(s2, ds), a: {S.als(s2) == True{} : Bool}, +e: Nat, +m: Nat, h: {F == Nat.add(e, m) : Nat}, +j: Nat, ej: {El.Eval.run(1n+j, ds, Some{t}) == Some{S.tms(s2)} : Maybe<Bk.Term>}, hg: Li.Le(Lg(m, ds, t), G), p: SP(1n+j, m, ds, S.tms(s2), u), ih1: IH1(F, ds, kf, u, G)) -> Co(ds, kf, S.kst(ds, s2, kf), u, G):
+def co.steps(-F: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +t: Bk.Term, -u: Bk.Term, +G: Nat, +s2: S.Cf, ok: S.Ok(s2, ds), a: {S.als(s2) == True{} : Bool}, +e: Nat, +m: Nat, h: {F == Nat.add(e, m) : Nat}, +j: Nat, ej: {El.Eval.run(1n+j, ds, Some{t}) == Some{S.tms(s2)} : Maybe<Bk.Term>}, hg: L.Le(Lg(m, ds, t), G), p: SP(1n+j, m, ds, S.tms(s2), u), ih1: IH1(F, ds, kf, u, G)) -> Co(ds, kf, S.kst(ds, s2, kf), u, G):
   (+n, +g, r) = p
   ih1(s2, ok, a, Nat.add(Nat.add(e, j), n), le.go(F, e, j, n, m, h, g), (n, Nat.add(e, j), {==}, r, lg.rest(1n+j, n, m, ds, t, S.tms(s2), G, ej, g, hg)))
 
@@ -135,9 +135,9 @@ def co.stk(-X: Type, -F: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, -
   Fw.stk.no(X, ds, t, u, m, h, r, hv)
 
 # w words that have room in a term that Eval gets to
-def room.sp(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +G: Nat, +w: Nat, +t: Bk.Term, -u: Bk.Term, +i: Nat, +x: Bk.Term, +m: Nat, e: {El.Eval.run(i, ds, Some{t}) == Some{x} : Maybe<Bk.Term>}, hw: Pk.Hw(w, S.Bo(x, kf)), hg: Li.Le(Lg(m, ds, t), G), p: SP(i, m, ds, x, u)) -> Pk.Hw(w, BG(G, kf)):
+def room.sp(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +G: Nat, +w: Nat, +t: Bk.Term, -u: Bk.Term, +i: Nat, +x: Bk.Term, +m: Nat, e: {El.Eval.run(i, ds, Some{t}) == Some{x} : Maybe<Bk.Term>}, hw: Pk.Hw(w, S.Bo(x, kf)), hg: L.Le(Lg(m, ds, t), G), p: SP(i, m, ds, x, u)) -> Pk.Hw(w, BG(G, kf)):
   (+n, g, _) = p
-  Li.lin([w, Sz.sz(x), Lg(n, ds, x), G, Sp.Frames.words(kf)], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.v{4n}}}}, Li.Hy{5n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{5n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{3n}}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, {==}, (hw, lg.sz(n, ds, x), lg.rest(i, n, m, ds, t, x, G, e, g, hg), {==}))
+  L.le([w, Sz.sz(x), Lg(n, ds, x), G, Sp.Frames.words(kf)], [L.F{L.M{2n, L.V{0n}}, L.P{L.M{5n, L.V{1n}}, L.M{2n, L.V{4n}}}}, L.W{5n, L.V{1n}, L.V{2n}}, L.W{5n, L.V{2n}, L.V{3n}}], L.M{2n, L.V{0n}}, L.P{L.M{5n, L.V{3n}}, L.M{2n, L.V{4n}}}, (hw, lg.sz(n, ds, x), lg.rest(i, n, m, ds, t, x, G, e, g, hg), {==}))
 
 def room.rm(-F: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +G: Nat, +w: Nat, +t: Bk.Term, +u: Bk.Term, +hv: E.Vl(ds, u), +b: S.Rm(w, ds, t, kf), +mb: MB(F, ds, t, u, G)) -> Pk.Hw(w, BG(G, kf)):
   (+i, +x, +e, +hw) = b

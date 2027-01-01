@@ -3,11 +3,9 @@ import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
-import ../../spec.bend as D
 import ../rest.bend as Y
 import ../solver.bend as V
 import ../solver_laws.bend as Sl
-import ../solver_spec.bend as Sp
 import ./solver_named.bend as Bo
 
 # A book with no misnamed def names only its own defs
@@ -132,56 +130,3 @@ def within(t: Bk.Term, +ks: Names(), -rest: Bad(), h: {V.Term.bad(t, V.Names.of(
 
 # The defs
 # --------
-
-def Hints() -> Data:
-  List<&2, Sl.Hint>
-
-type Cons<-m: Bad(), -rest: Hints()> is Data:
-  Cons{m: {m == None{} : Bad()}, rest: {rest == Nil{} : Hints()}}
-
-def cons_nil(m: Bad(), -k: Name(), -rest: Hints(), h: {V.Hint.cons(V.Hint.bad(m, k), rest) == Nil{} : Hints()}) -> Cons<m, rest>:
-  match m:
-    case None{}:
-      Cons{{==}, h}
-    case Some{x}:
-      K.ff(Cons<Some{x}, rest>, Equal.cong(Hints(), Bool, l => V.Hints.none(l), Con{V.Misnamed.hint(x, Some{k}), rest}, Nil{}, h))
-
-def def_body(+T: Bk.Term, +v: Bk.Term, +ks: Names(), w1: {Sl.Term.within(T, ks) == True{} : Bool}, y: Ok<v, ks, None{}>, +wr: Bool, hr: {wr == True{} : Bool}) ->
-  {Bool.and(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), wr) == True{} : Bool}:
-  match y:
-    case Ok{_, w2}:
-      K.and.i(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), wr, K.and.i(Sl.Term.within(T, ks), Sl.Term.within(v, ks), w1, w2), hr)
-
-def def_both(+T: Bk.Term, +v: Bk.Term, +ks: Names(), x: Ok<T, ks, V.Term.bad(v, V.Names.of(ks), None{})>, go: {V.Term.bad(v, V.Names.of(ks), None{}) == None{} : Bad()} -> Ok<v, ks, None{}>,
-  +wr: Bool, hr: {wr == True{} : Bool}) -> {Bool.and(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), wr) == True{} : Bool}:
-  match x:
-    case Ok{r1, w1}:
-      def_body(T, v, ks, w1, go(r1), wr, hr)
-
-def def_within(+k: Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, +r: List<&2, Bk.Def>, +ks: Names(), c: Cons<V.Term.bad(T, V.Names.of(ks), V.Term.bad(v, V.Names.of(ks), None{})), V.Hints.bad(r, V.Names.of(ks))>,
-  go: {V.Hints.bad(r, V.Names.of(ks)) == Nil{} : Hints()} -> {Sl.Defs.within(r, ks) == True{} : Bool}) -> {Sl.Defs.within(Con{Bk.Def{k, T, v, o}, r}, ks) == True{} : Bool}:
-  match c:
-    case Cons{m, rs}:
-      def_both(T, v, ks, within(T, ks, V.Term.bad(v, V.Names.of(ks), None{}), m), e => within(v, ks, None{}, e), Sl.Defs.within(r, ks), go(rs))
-
-# each name in a def of a book with no misnamed def is one of ks
-def defs_within(ds: List<&2, Bk.Def>, +ks: Names(), h: {V.Hints.bad(ds, V.Names.of(ks)) == Nil{} : Hints()}) -> {Sl.Defs.within(ds, ks) == True{} : Bool}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, o}, +r}:
-      def_within(k, T, v, o, r, ks, cons_nil(V.Term.bad(T, V.Names.of(ks), V.Term.bad(v, V.Names.of(ks), None{})), k, V.Hints.bad(r, V.Names.of(ks)), h), e => defs_within(r, ks, e))
-
-def none_nil(hs: Hints(), h: {V.Hints.none(hs) == True{} : Bool}) -> {hs == Nil{} : Hints()}:
-  match hs:
-    case Nil{}:
-      {==}
-    case Con{x, more}:
-      K.ff({Con{x, more} == Nil{} : Hints()}, h)
-
-# an instance that fits the core that stays names only its own defs
-def fits_within(+i: D.Instance, h: Sp.Fits(i)) -> {Sl.Defs.within(Sl.Instance.book(i), Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}:
-  +bad = V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))
-  +a = Bool.and(V.Hints.none(bad), V.Names.none(Sl.Instance.open(i)))
-  +b = Bool.and(V.Names.are_once(Sl.Defs.names(Sl.Instance.book(i)), Sp.Names.marked(i)), V.Index.fits(List.length(&2, Bk.Def, Sl.Instance.book(i))))
-  defs_within(Sl.Instance.book(i), Sl.Defs.names(Sl.Instance.book(i)), none_nil(bad, K.and.l(V.Hints.none(bad), V.Names.none(Sl.Instance.open(i)), K.and.l(a, b, h))))

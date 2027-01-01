@@ -10,7 +10,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -185,7 +185,7 @@ def joined.words(+c: Cd.Code, +E: D.Env, +v: Fl.Val, +j: Cd.Val, +kf: List<&2, C
   {==}
 
 def list.le(+j: Cd.Val, +kf: List<&2, Cd.Frame>) -> Ki.Le(R.Gives(list(j), kf), Nat.add(Wo.one(j), 2n+Sp.Frames.words(kf))):
-  Li.lin([Wo.all(list(j)), Wo.one(j), Sp.Frames.words(kf)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}, {==}, (Wo.all.one(j), {==}))
+  L.le([Wo.all(list(j)), Wo.one(j), Sp.Frames.words(kf)], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{2n}, L.V{2n}}}, (Wo.all.one(j), {==}))
 
 # it gets the value v, which is the list j
 def joined.run(+k: List<&2, Word(8n)>, +c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +n: Nat, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, t: Zero(R.Cx.env(x), k, c), b: N.Below(R.Cx.env(x), False{}, fs, kf), +v: Fl.Val, +j: Cd.Val, +d: R.Is(D.Val.den(R.Cx.env(x), v), j), +lg: R.True(D.Val.is_long(1n, j)),

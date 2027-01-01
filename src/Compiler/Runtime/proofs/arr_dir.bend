@@ -6,7 +6,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./arr_spec.bend as A
 import ./arr_mem.bend as Am
@@ -549,12 +549,12 @@ def swap.vers(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, +y: 
       %e : {Nat.add(A.Blk.vers(x), Nat.add(A.Blk.vers(y0), A.Dir.vers(_))) == Nat.add(A.Blk.vers(y), Nat.add(A.Blk.vers(x0), A.Dir.vers(rest))) : Nat}
       %Equal.sym(A.Blk, x0, x, i) : {Nat.add(A.Blk.vers(x), Nat.add(A.Blk.vers(y0), A.Dir.vers(rest))) == Nat.add(A.Blk.vers(y), Nat.add(A.Blk.vers(_), A.Dir.vers(rest))) : Nat}
       %Equal.sym(A.Blk, y0, y, j) : {Nat.add(A.Blk.vers(x), Nat.add(A.Blk.vers(_), A.Dir.vers(rest))) == Nat.add(A.Blk.vers(y), Nat.add(A.Blk.vers(x), A.Dir.vers(rest))) : Nat}
-      L.ring([A.Blk.vers(x), A.Blk.vers(y), A.Dir.vers(rest)], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, {==}, {==})
+      L.eq([A.Blk.vers(x), A.Blk.vers(y), A.Dir.vers(rest)], [], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, {==})
     case Con{+x0, +rest} Con{+y0, +more} Inr{Tuple{e, more2}}:
       +z = A.Blk.vers(x0)
       %e : {Nat.add(A.Blk.vers(x), Nat.add(A.Blk.vers(_), A.Dir.vers(more))) == Nat.add(A.Blk.vers(y), Nat.add(z, A.Dir.vers(rest))) : Nat}
-      %L.ring([A.Blk.vers(x), z, A.Dir.vers(more)], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}, {==}) : {_ == Nat.add(A.Blk.vers(y), Nat.add(z, A.Dir.vers(rest))) : Nat}
-      %L.ring([A.Blk.vers(y), z, A.Dir.vers(rest)], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}, {==}) : {Nat.add(z, Nat.add(A.Blk.vers(x), A.Dir.vers(more))) == _ : Nat}
+      %L.eq([A.Blk.vers(x), z, A.Dir.vers(more)], [], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}) : {_ == Nat.add(A.Blk.vers(y), Nat.add(z, A.Dir.vers(rest))) : Nat}
+      %L.eq([A.Blk.vers(y), z, A.Dir.vers(rest)], [], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}) : {Nat.add(z, Nat.add(A.Blk.vers(x), A.Dir.vers(more))) == _ : Nat}
       %swap.vers(rest, more, b, x, y, more2) : {Nat.add(z, Nat.add(A.Blk.vers(x), A.Dir.vers(more))) == Nat.add(z, _) : Nat}
       {==}
 
@@ -568,12 +568,12 @@ def swap.ents(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, +y: 
       %e : {Nat.add(A.Blk.logs(x), Nat.add(A.Blk.logs(y0), A.Dir.ents(_))) == Nat.add(A.Blk.logs(y), Nat.add(A.Blk.logs(x0), A.Dir.ents(rest))) : Nat}
       %Equal.sym(A.Blk, x0, x, i) : {Nat.add(A.Blk.logs(x), Nat.add(A.Blk.logs(y0), A.Dir.ents(rest))) == Nat.add(A.Blk.logs(y), Nat.add(A.Blk.logs(_), A.Dir.ents(rest))) : Nat}
       %Equal.sym(A.Blk, y0, y, j) : {Nat.add(A.Blk.logs(x), Nat.add(A.Blk.logs(_), A.Dir.ents(rest))) == Nat.add(A.Blk.logs(y), Nat.add(A.Blk.logs(x), A.Dir.ents(rest))) : Nat}
-      L.ring([A.Blk.logs(x), A.Blk.logs(y), A.Dir.ents(rest)], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, {==}, {==})
+      L.eq([A.Blk.logs(x), A.Blk.logs(y), A.Dir.ents(rest)], [], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, {==})
     case Con{+x0, +rest} Con{+y0, +more} Inr{Tuple{e, more2}}:
       +z = A.Blk.logs(x0)
       %e : {Nat.add(A.Blk.logs(x), Nat.add(A.Blk.logs(_), A.Dir.ents(more))) == Nat.add(A.Blk.logs(y), Nat.add(z, A.Dir.ents(rest))) : Nat}
-      %L.ring([A.Blk.logs(x), z, A.Dir.ents(more)], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}, {==}) : {_ == Nat.add(A.Blk.logs(y), Nat.add(z, A.Dir.ents(rest))) : Nat}
-      %L.ring([A.Blk.logs(y), z, A.Dir.ents(rest)], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}, {==}) : {Nat.add(z, Nat.add(A.Blk.logs(x), A.Dir.ents(more))) == _ : Nat}
+      %L.eq([A.Blk.logs(x), z, A.Dir.ents(more)], [], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}) : {_ == Nat.add(A.Blk.logs(y), Nat.add(z, A.Dir.ents(rest))) : Nat}
+      %L.eq([A.Blk.logs(y), z, A.Dir.ents(rest)], [], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}) : {Nat.add(z, Nat.add(A.Blk.logs(x), A.Dir.ents(more))) == _ : Nat}
       %swap.ents(rest, more, b, x, y, more2) : {Nat.add(z, Nat.add(A.Blk.logs(x), A.Dir.ents(more))) == Nat.add(z, _) : Nat}
       {==}
 
@@ -594,7 +594,7 @@ def dir.push(ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +ps: List<&2, Am.Put>, +
       Empty.absurd(Changed(Nil{}, Am.Puts(ps, ws), b, x, y), h)
     case Con{+x0, +rest} Tuple{_, more} Inl{Tuple{+e, g}}:
       (Con{y, rest}, ((((%Equal.sym(Nat, A.Dir.end(rest), b, e) : A.Blk.fine(y, _); fine), (%Equal.sym(Nat, A.Dir.end(rest), b, e) : A.Blk.in(y, Am.Puts(ps, ws), _); new)),
-          Am.dir.out(rest, ps, ws, Au.out.below(ps, b, Nat.add(A.Blk.size(x), b), 8n, A.Dir.end(rest), L.le.eq(A.Dir.end(rest), b, e), inside), more)),
+          Am.dir.out(rest, ps, ws, Au.out.below(ps, b, Nat.add(A.Blk.size(x), b), 8n, A.Dir.end(rest), L.eq.le(A.Dir.end(rest), b, e), inside), more)),
         Inl{({==}, (e, (g, {==})))}))
     case Con{+x0, +rest} Tuple{Tuple{+f0, i0}, more} Inr{+h}:
       +d = A.Dir.end(rest)
@@ -616,9 +616,9 @@ def after.push(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, 
 def fresh.apart(+n: Nat, +c: Nat, +q: Nat, +d: Nat, +y: A.Blk, +a: Nat, +low: Sp.Le(3n+c, q), +room: Sp.Le(1n+q, 3n+Nat.add(n, c)), +l: Sp.Le(d, a), +u: Sp.Le(1n+a, Nat.add(A.Blk.size(y), d)), h: Sp.Alt(Sp.Le(Nat.add(3n+n, c), d), Sp.Le(Nat.add(A.Blk.size(y), d), c))) -> {Nat.is_eq(q, a) == False{} : Bool}:
   match h:
     case Inl{+g}:
-      M.ne.lt(q, a, L.lin([n, c, q, d, a], L.P{L.C{1n}, L.V{2n}}, L.V{4n}, [L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (room, (g, (l, Unit{}))), {==}))
+      M.ne.lt(q, a, L.le([n, c, q, d, a], [L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], L.P{L.C{1n}, L.V{2n}}, L.V{4n}, (room, (g, (l, {==})))))
     case Inr{+g}:
-      M.ne.gt(q, a, L.lin([Nat.add(A.Blk.size(y), d), c, q, a], L.P{L.C{1n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.V{3n}}, L.V{0n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{3n}, L.V{1n}}, L.V{2n}}], (u, (g, (low, Unit{}))), {==}))
+      M.ne.gt(q, a, L.le([Nat.add(A.Blk.size(y), d), c, q, a], [L.F{L.P{L.C{1n}, L.V{3n}}, L.V{0n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{3n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{3n}}, L.V{2n}, (u, (g, (low, {==})))))
 
 def Log.vs(x: A.Blk) -> List<&2, A.Ent>:
   match x:
@@ -638,9 +638,9 @@ def fresh.log.go(+n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.
     case Inl{Tuple{i, j}}:
       +g = {(%Equal.sym(Nat, c, d, i) : {A.Ents.end(vs, _) == A.Ents.end(us, d) : Nat}; Equal.cong(A.Blk, Nat, z => A.Ents.end(Log.vs(z), d), A.Log{n, vs}, A.Log{m, us}, j)) : {A.Ents.end(vs, c) == A.Ents.end(us, d) : Nat}}
       %Equal.sym(Nat, A.Ents.end(vs, c), A.Ents.end(us, d), g) : {Nat.is_eq(_, a) == False{} : Bool}
-      M.ne.gt(A.Ents.end(us, d), a, L.lin([A.Ent.size(e), a, A.Ents.end(us, d)], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], (u, (pos, Unit{})), {==}))
+      M.ne.gt(A.Ents.end(us, d), a, L.le([A.Ent.size(e), a, A.Ents.end(us, d)], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (u, (pos, {==}))))
     case Inr{g}:
-      fresh.apart(n, c, A.Ents.end(vs, c), d, A.Log{m, us}, a, Am.ents.low(vs, c), room, L.lin([d, a], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (l, Unit{}), {==}), L.lin([A.Ent.size(e), a, A.Ents.end(us, d), m, d], L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{3n}}, L.V{4n}}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.V{2n}, L.P{L.C{3n}, L.P{L.V{3n}, L.V{4n}}}}], (u, (pos, (fine, Unit{}))), {==}), g)
+      fresh.apart(n, c, A.Ents.end(vs, c), d, A.Log{m, us}, a, Am.ents.low(vs, c), room, L.le([d, a], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (l, {==})), L.le([A.Ent.size(e), a, A.Ents.end(us, d), m, d], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.V{2n}, L.P{L.C{3n}, L.P{L.V{3n}, L.V{4n}}}}], L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{3n}}, L.V{4n}}, (u, (pos, (fine, {==})))), g)
 
 def fresh.log.in(+ds: List<&2, A.Blk>, -ws: List<&2, Nt.Wd>, +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +a: Nat, +e: A.Ent, +d: Nat, +m: Nat, +us: List<&2, A.Ent>, +has2: A.Dir.has(ds, d, A.Log{m, us}), +fine: Sp.Le(A.Ents.end(us, d), 3n+Nat.add(m, d)),
   w: Sp.And(A.Ent.in(e, ws, a), Sp.And(Sp.Le(3n+d, a), Sp.Le(Nat.add(A.Ent.size(e), a), A.Ents.end(us, d))))) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}:
@@ -667,7 +667,7 @@ def fresh.first.go(+n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ent
     case Inl{Tuple{_, j}}:
       K.ft({Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}, Equal.cong(A.Blk, Bool, z => Log.no(z), A.Log{n, vs}, A.Blk{t, k, es, us}, j))
     case Inr{g}:
-      fresh.apart(n, c, A.Ents.end(vs, c), b, A.Blk{t, k, es, us}, 2n+b, Am.ents.low(vs, c), room, L.lin([b], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), L.lin([b, Nat.mul(Nt.Flat.size(k), A.Sh.r(t))], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==}), g)
+      fresh.apart(n, c, A.Ents.end(vs, c), b, A.Blk{t, k, es, us}, 2n+b, Am.ents.low(vs, c), room, L.le([b], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([b, Nat.mul(Nt.Flat.size(k), A.Sh.r(t))], [], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), g)
 
 def fresh.olds(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ds, ws), +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +t: A.Sh, us: List<&2, A.Old>, +b: Nat, first: {Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}, l: A.Olds.linked(t, us, b, ds)) -> A.Olds.fresh(A.Ents.end(vs, c), us, 2n+b):
   match us l:

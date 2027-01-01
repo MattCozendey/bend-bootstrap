@@ -204,58 +204,6 @@ def Ker.as(o: Ker, x: Ker) -> Ker:
     case _:
       x
 
-# t without the count around it
-def Ker.bare(t: Ker) -> Ker:
-  match t:
-    case Ker.use{_, x}:
-      Ker.bare(x)
-    case t:
-      t
-
-# t with no table of uses, which a def that is out does not need, and in small cells (T.Term.tight)
-def Ker.done(t: Ker) -> Ker:
-  match t:
-    case Ker.use{_, x}:
-      Ker.done(x)
-    case Ker.ann{x, T}:
-      Ker.ann{Ker.done(x), Ker.done(T)}
-    case Ker.let{q, l, v, f}:
-      Ker.let{q, l, Ker.done(v), Ker.done(f)}
-    case Ker.typ{q}:
-      Ker.typ{Ker.done(q)}
-    case Ker.min{a, b}:
-      Ker.min{Ker.done(a), Ker.done(b)}
-    case Ker.all{q, l, A, B}:
-      Ker.all{q, l, Ker.done(A), Ker.done(B)}
-    case Ker.sig{q, l, A, B}:
-      Ker.sig{q, l, Ker.done(A), Ker.done(B)}
-    case Ker.lam{q, l, f}:
-      Ker.lam{q, l, Ker.done(f)}
-    case Ker.app{q, f, x}:
-      Ker.app{q, Ker.done(f), Ker.done(x)}
-    case Ker.tup{q, a, b}:
-      Ker.tup{q, Ker.done(a), Ker.done(b)}
-    case Ker.prj{h}:
-      Ker.prj{Ker.done(h)}
-    case Ker.mat{k, h, m}:
-      Ker.mat{k, Ker.done(h), Ker.done(m)}
-    case Ker.eql{a, b, T}:
-      Ker.eql{Ker.done(a), Ker.done(b), Ker.done(T)}
-    case Ker.rwt{e, l, P, f}:
-      Ker.rwt{Ker.done(e), l, Ker.done(P), Ker.done(f)}
-    case Ker.var{l}:
-      Ker.var{l}
-    case Ker.ref{k}:
-      Ker.ref{k}
-    case Ker.enu{ks}:
-      Ker.enu{ks}
-    case Ker.lab{k}:
-      Ker.lab{k}
-    case Ker.efq{}:
-      Ker.efq{}
-    case Ker.rfl{}:
-      Ker.rfl{}
-
 # the level of the variable that t is
 def Ker.level(t: Ker) -> Maybe<&2, U32>:
   match t:

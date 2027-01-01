@@ -5,7 +5,7 @@ import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
 import ../../../Shader/proofs/meaning.bend as Me
 import ../operand.bend as O
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu

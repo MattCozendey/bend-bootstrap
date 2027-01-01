@@ -7,7 +7,7 @@
 import Base
 import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../../Shared/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
@@ -162,8 +162,7 @@ def Sp.flow_says_what_a_run_says(p, ok, i, rs, m, said):
 # fewer words need no more. The numbers are variables, so that Bend does not count up to them
 def need(+w: Nat, +v: Nat, +m: Nat, +r: Nat, +k: Nat, +top: Nat, +a: Jo.Le(w, v), +b: Jo.Le(m, r), h: {Nat.is_le(Sp.Need.words(v, r, k), top) == True{} : Bool}) -> {Nat.is_le(Sp.Need.words(w, m, k), top) == True{} : Bool}:
   Jo.le.trans(Sp.Need.words(w, m, k), Sp.Need.words(v, r, k), top,
-    L.lin([w, v, m, r, k], L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{2n}, L.P{L.V{2n}, L.C{0n}}}, L.V{4n}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}}, L.P{L.P{L.V{3n}, L.P{L.V{3n}, L.C{0n}}}, L.V{4n}}},
-      [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}], (a, (a, (a, (b, (b, Unit{}))))), {==}), h)
+    L.le([w, v, m, r, k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{2n}, L.P{L.V{2n}, L.C{0n}}}, L.V{4n}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}}, L.P{L.P{L.V{3n}, L.P{L.V{3n}, L.C{0n}}}, L.V{4n}}}, (a, (a, (a, (b, (b, {==})))))), h)
 
 def memory.of(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +m: Nat, +said: T(Sp.End.is_said(Fs.Flow.run(m, p, i, rs))), +max: Nat, few: Sp.Pages.fit(max),
   big: {Nat.is_le(Sp.Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}, +n: Nat, h: Jt.Says(p, i, rs, m)) ->

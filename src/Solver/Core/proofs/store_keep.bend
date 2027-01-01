@@ -19,9 +19,6 @@ import ../../../Shared/proofs/u32.bend as U321
 #
 # More rows, fewer steps, another stamp, and one more row in the store.
 
-def Len(w: Mg.Rows) -> Nat:
-  List.length(&2, Mg.Ent, w)
-
 # Numbers
 # -------
 

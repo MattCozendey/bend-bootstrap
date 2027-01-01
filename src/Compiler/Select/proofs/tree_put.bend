@@ -5,7 +5,6 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -13,7 +12,7 @@ import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_does.bend as D
 import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/arr_spec.bend as A
@@ -50,8 +49,8 @@ import ./tree_at.bend as Ta
 import ./tree_hop.bend as Th
 import ./tree_up.bend as Tup
 import ./tree_job.bend as Jb
-import ./tree_walk.bend as Td
 import ../../../Shared/proofs/double.bend as Dou
+import ./tree_walk.bend as Td
 
 # The code
 # --------
@@ -75,26 +74,12 @@ def Code() -> Nt.Ins:
 # What is known
 # -------------
 
-# the array v in w, the element y in u for the place i of n, and q steps after this one
-type All is Data:
-  All{x: Ss.Fix, h: Ss.Here, v: Fl.Val, w: Nt.Wd, n: Nat, i: Nat, y: Fl.Val, u: Nt.Wd, q: Nat}
-
-def Ok(a: All) -> Data:
-  match a:
-    case All{+x, +h, +v, +w, +n, +i, +y, +u, +q}:
-      Gc.And(Ss.Fix.fine(x), Jb.Ok(x, Jb.Job{v, w, n, i, y, u, Nil{}, Nt.Wd.nil{}, 32n, q, h}))
-
 # n: the word of the size, or any word when the code takes the size from a flat array
 def Args(+w: Nt.Wd, +n: Nt.Wd, +i: Nat, +u: Nt.Wd) -> List<&2, Nt.Wd>:
   [w, n, u, Tn.Wn(i)]
 
 def Room() -> Nat:
   144n
-
-def G(a: All, +c: Nt.Ins) -> Data:
-  match a:
-    case All{+x, +h, +v, +w, +n, +i, +y, +u, +q}:
-      Ts.Finds(x, Room(), h, Fl.Val.write(v, n, i, y), Tk.Run(x, 1n+q, c, Args(w, Tn.Wn(n), i, u), h))
 
 def Job(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat) -> Jb.Job:
   Jb.Job{v, w, n, i, y, u, Nil{}, Nt.Wd.nil{}, 32n, q, h}
@@ -349,10 +334,10 @@ def four(+m: Nat) -> {Nat.double(Nat.double(m)) == Nat.add(Nat.add(m, m), Nat.ad
 
 def big(+m: Nat) -> Gc.Le(Nat.add(32n, 2n+Nat.add(m, Nat.add(m, 8n))), Less(m)):
   %Equal.sym(Nat, Nat.double(Nat.double(m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), four(m)) : Gc.Le(Nat.add(32n, 2n+Nat.add(m, Nat.add(m, 8n))), Nat.add(63n, _))
-  L.lin([m], L.P{L.C{32n}, L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}}, L.P{L.C{63n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+  L.le([m], Nil{}, L.P{L.C{32n}, L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}}, L.P{L.C{63n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, {==})
 
 def Lots(+m: Nat) -> Jb.Steps(32n, 0n, Less(m)):
-  L.lin([Nat.double(Nat.double(m))], L.C{64n}, L.P{L.C{1n}, L.P{L.C{63n}, L.V{0n}}}, Nil{}, Unit{}, {==})
+  L.le([Nat.double(Nat.double(m))], Nil{}, L.C{64n}, L.P{L.C{1n}, L.P{L.C{63n}, L.V{0n}}}, {==})
 
 def all.args(+w: Nt.Wd, +a: U32, +b: U32, +u: Nt.Wd) -> {Args(w, Tn.Wn(U32.to_nat(a)), U32.to_nat(b), u) == [w, Ts.Wu(a), u, Ts.Wu(b)] : List<&2, Nt.Wd>}:
   %Ta.u.word(a) : {Args(w, Tn.Wn(U32.to_nat(a)), U32.to_nat(b), u) == [w, _, u, Ts.Wu(b)] : List<&2, Nt.Wd>}

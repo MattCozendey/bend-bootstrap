@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_write.bend as Wr
 import ./gc_cells.bend as Ce
@@ -115,7 +115,7 @@ def ask.fits(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r:
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live)
   +end = Sp.Regs.end(r)
   Ft.near(Nat.add(1n+a, Sp.Regs.hp(r)), end, En.cap.of(g, end, Gr.live.engine(y, q, max, r, g, new, old, live), Gr.live.pages(y, q, max, r, g, new, old, live)), Rm.room.two(1n+a, Sp.Regs.hp(r), end, U32.to_nat(Sp.Ask.most()), small,
-    K.le.trans(Sp.Regs.hp(r), Hp.Regs.most(y, r), end, Nw.hp.most(y, fine, r, new, old, fit), L.snd(Sp.Le(4n, end), Sp.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, fit)))))
+    K.le.trans(Sp.Regs.hp(r), Hp.Regs.most(y, r), end, Nw.hp.most(y, fine, r, new, old, fit), K.p2.snd(Sp.Le(4n, end), Sp.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, fit)))))
 
 def body.room(+p: Nat, +a: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +fits: {Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r))) == True{} : Bool}, +room: Sp.Le(Nat.add(1n+a, Sp.Regs.hp(r)), Hp.Regs.lim(r))) ->
   {Nt.Ins.run(p, D.Fun.body(Asks.fun(a, f, n, c)), ws, Hp.State.of(m, r, g), fs) == Nt.Ins.run(p, c, ws, Hp.State.of(m, r, g), fs) : Nt.Res}:

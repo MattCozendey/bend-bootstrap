@@ -15,7 +15,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_fits.bend as Ft
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
@@ -235,13 +235,13 @@ def snoc.run(b: Bool, +j: Nat, +acc: Word(j), +fit: {Nat.is_le(1n+j, 32n) == Tru
 
 # numbers: j bits are read, and 1 + p are left of 8
 def one.more(+p: Nat, +j: Nat, +le: Gc.Le(Nat.add(1n+p, j), 8n)) -> Gc.Le(Nat.add(p, 1n+j), 8n):
-  L.lin([p, j], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.C{8n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], (le, Unit{}), {==})
+  L.le([p, j], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.C{8n}, (le, {==}))
 
 def bits.fit(+p: Nat, +j: Nat, +le: Gc.Le(Nat.add(1n+p, j), 8n)) -> {Nat.is_le(1n+j, 32n) == True{} : Bool}:
-  L.lin([p, j], L.P{L.C{1n}, L.V{1n}}, L.C{32n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], (le, Unit{}), {==})
+  L.le([p, j], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], L.P{L.C{1n}, L.V{1n}}, L.C{32n}, (le, {==}))
 
 def left.fits(+p: Nat, +j: Nat, +le: Gc.Le(Nat.add(1n+p, j), 8n)) -> {Nt.Nat.fits(p) == True{} : Bool}:
-  Ft.fits.le(p, 8, L.lin([p, j], L.V{0n}, L.C{8n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], (le, Unit{}), {==}))
+  Ft.fits.le(p, 8, L.le([p, j], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.C{8n}}], L.V{0n}, L.C{8n}, (le, {==})))
 
 # The code of Rt.bits
 # -------------------
@@ -501,7 +501,7 @@ def step.then(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +q: 
   match s:
     case Inl{Tuple{e, lt}}:
       %Equal.sym(Nt.Res, r1, Nt.Res.more{}, e) : Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), 1n+q, Out(1n+p, j, acc, Pg.Program.unword.con(p, True{}, mb, Pg.Program.unword(p, Fs.Val.term(r, False{})))), Nt.Res.then(_, v0 => s2 => Nt.Ins.run(1n+q, Bits.more(), Nt.Wds.snoc([w, Nt.Wd.word{j, acc}, Nt.Wd.num{1n+p}, w3, w4, w5], v0), s2, Ss.Fix.fs(x))))
-      Inl{({==}, K.lt.le.lt(q, 1n+Ss.Helper.steps(x), Nat.add(p, 2n+Ss.Helper.steps(x)), lt, L.lin([p, Ss.Helper.steps(x)], L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, Nil{}, Unit{}, {==})))}
+      Inl{({==}, K.lt.le.lt(q, 1n+Ss.Helper.steps(x), Nat.add(p, 2n+Ss.Helper.steps(x)), lt, L.le([p, Ss.Helper.steps(x)], Nil{}, L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, {==})))}
     case Inr{Tuple{+m, Tuple{e, keeps1}}}:
       +keeps = {keeps1 : Ds.Here.keeps(c, m, a, k)}
       +c2 = Ds.Here.with(c, m)
@@ -575,7 +575,7 @@ def step.goes(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +p: Nat, +n: 
   Ends(c, a, k, 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), n, Out(1n+p, j, acc, Rd.Step.of(p, Dr.Read(v))), r):
   match g:
     case Inl{o}:
-      ends.less(c, a, k, 1n+Ss.Helper.steps(x), 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), L.lin([p, Ss.Helper.steps(x)], L.P{L.C{1n}, L.V{1n}}, L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}}, Nil{}, Unit{}, {==}), n, Out(1n+p, j, acc, Rd.Step.of(p, Dr.Read(v))), r, Inl{o})
+      ends.less(c, a, k, 1n+Ss.Helper.steps(x), 1n+Nat.add(p, 2n+Ss.Helper.steps(x)), L.le([p, Ss.Helper.steps(x)], Nil{}, L.P{L.C{1n}, L.V{1n}}, L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}}, {==}), n, Out(1n+p, j, acc, Rd.Step.of(p, Dr.Read(v))), r, Inl{o})
     case Inr{Tuple{+m, Tuple{+w3, Tuple{e, Tuple{+keeps, o1}}}}}:
       +c1 = Ds.Here.with(c, m)
       +u = Dr.Val.read(v)
@@ -610,7 +610,7 @@ def bits.ends(l: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: S
       +run = Rf.Runs(x, n, Rt.Ctor(Rt.L(0n), Bits.last()), ls, c)
       +out = Out(0n, j, acc, Pg.Program.unword(0n, Fs.Val.term(v, False{})))
       +old = Out(0n, j, acc, Rd.Zero.of(Dr.Read(v)))
-      ends.eq(c, a, k, 2n+Ss.Helper.steps(x), n, out, Ss.Helper.run(x, n, Rt.Rt.bits(), ls, c), run, bits.pick(0n, x, n, c, w, j, acc), ends.less(c, a, k, 1n+Ss.Helper.steps(x), 2n+Ss.Helper.steps(x), L.lin([Ss.Helper.steps(x)], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, Nil{}, Unit{}, {==}), n, out, run,
+      ends.eq(c, a, k, 2n+Ss.Helper.steps(x), n, out, Ss.Helper.run(x, n, Rt.Rt.bits(), ls, c), run, bits.pick(0n, x, n, c, w, j, acc), ends.less(c, a, k, 1n+Ss.Helper.steps(x), 2n+Ss.Helper.steps(x), L.le([Ss.Helper.steps(x)], Nil{}, L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==}), n, out, run,
         ends.word(c, a, k, 1n+Ss.Helper.steps(x), n, out, old, run, (%Rd.zero.read(v, good) : {Out(0n, j, acc, _) == out : Nt.Wd}; {==} : {old == out : Nt.Wd}), last.goes(x, c, a, k, n, w, j, acc, v, run, Co.open.run(x, fine, c, live, spare, v, term, good, w, holds, a, past, k, n, Rt.L(0n), Bits.last(), Args(w, j, acc, 0n), Rk.exp.loc(c, 0n, Args(w, j, acc, 0n), w, {==}))))))
     case 1n+(+p):
       +ls = Args(w, j, acc, 1n+p)
@@ -646,7 +646,7 @@ def byte.ends(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +a: Nat, +k: Nat, +c: S
     case 1n+(+q):
       +out = Ds.Byte.word(Ds.Val.byte(v))
       +run = Ss.Helper.run(x, q, Rt.Rt.bits(), Args(w, 0n, WNil{}, 8n), c)
-      ends.eq(c, a, k, Ds.Byte.steps(x), 1n+q, out, Rf.Runs(x, 1n+q, Byte.code(), [w], c), run, byte.jump(x, q, c, w), ends.less(c, a, k, 11n+Ss.Helper.steps(x), Ds.Byte.steps(x), L.lin([Ss.Helper.steps(x)], L.P{L.C{11n}, L.V{0n}}, L.P{L.C{64n}, L.V{0n}}, Nil{}, Unit{}, {==}), 1n+q, out, run, ends.step(c, a, k, 10n+Ss.Helper.steps(x), q, out, run,
+      ends.eq(c, a, k, Ds.Byte.steps(x), 1n+q, out, Rf.Runs(x, 1n+q, Byte.code(), [w], c), run, byte.jump(x, q, c, w), ends.less(c, a, k, 11n+Ss.Helper.steps(x), Ds.Byte.steps(x), L.le([Ss.Helper.steps(x)], Nil{}, L.P{L.C{11n}, L.V{0n}}, L.P{L.C{64n}, L.V{0n}}, {==}), 1n+q, out, run, ends.step(c, a, k, 10n+Ss.Helper.steps(x), q, out, run,
         ends.word(c, a, k, 10n+Ss.Helper.steps(x), q, out, Out(8n, 0n, WNil{}, Ds.Val.byte(v)), run, out.byte(Ds.Val.byte(v)), bits.ends(8n, x, fine, a, k, c, live, spare, past, v, term, good, w, holds, 0n, WNil{}, {==}, q)))))
 
 # LAW: Rt.byte gives the byte that v is, or none

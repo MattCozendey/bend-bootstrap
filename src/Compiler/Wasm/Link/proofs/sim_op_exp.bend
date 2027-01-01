@@ -22,7 +22,7 @@ import ./state.bend as Sa
 import ./labs.bend as La
 import ./sim_read.bend as Sr
 import ./sim_code.bend as Sc
-import ./ops_nat.bend as Bt
+import ./ops_prims.bend as Bt
 import ./uses.bend as Us
 
 # With a constant
@@ -314,9 +314,9 @@ def by.shrn(a: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2
 
 # the code of an operation after that of its first word
 def After(+o: Nt.Op, y: Nt.Exp, +at: Em.At, ps: Pc.Is()) -> Pc.Is():
-  Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
+  Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
 
-def plain(+o: Nt.Op, +y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +a: Maybe<&2, Nt.Wd>, +b: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, g: K.P2(Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)), La.Opt(Em.Op.is_two(o), La.Labs(y, Pc.Pl.n(p)))), +e: {Nt.Exp.op.run(o, a, b) == Some{w} : Maybe<&2, Nt.Wd>},
+def plain(+o: Nt.Op, +y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +a: Maybe<&2, Nt.Wd>, +b: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, g: K.P2(Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)), La.Opt(Nt.Op.is_two(o), La.Labs(y, Pc.Pl.n(p)))), +e: {Nt.Exp.op.run(o, a, b) == Some{w} : Maybe<&2, Nt.Wd>},
   ihx: @+qs: Pc.Is() -> @+c: Nt.Wd -> @ec: {x0 == Some{c} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, qs), st, h, l, qs, st, c),
   ihy: @+qs: Pc.Is() -> @+c: Nt.Wd -> @ec: {y0 == Some{c} : Maybe<&2, Nt.Wd>} -> @g2: La.Labs(y, Pc.Pl.n(p)) -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, Em.Exp.put(y, Em.At{Pc.Pl.t(p), hp}, qs), su, h1, l1, qs, su, c)) ->
   Sr.Gets(p, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, After(o, y, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, st, w):
@@ -328,7 +328,7 @@ def of(-o: Nt.Op, -x: Nt.Exp, -y: Nt.Exp, +p: Pc.Pl, -hp: Em.Hp, -ps: Pc.Is(), -
   g
 
 # what Exp.put does with the operation o
-def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +c: Nat, +v: {Nt.Exp.is_valid(y, c) == True{} : Bool}, g: K.P2(Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)), La.Opt(Em.Op.is_two(o), La.Labs(y, Pc.Pl.n(p)))),
+def op(o: Nt.Op, y: Nt.Exp, +x: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +c: Nat, +v: {Nt.Exp.is_valid(y, c) == True{} : Bool}, g: K.P2(Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)), La.Opt(Nt.Op.is_two(o), La.Labs(y, Pc.Pl.n(p)))),
   +e: {Nt.Exp.op.run(o, Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y, ws, m, gs, pages)) == Some{w} : Maybe<&2, Nt.Wd>},
   ihx: @+qs: Pc.Is() -> @+c: Nt.Wd -> @ec: {Nt.Exp.run(x, ws, m, gs, pages) == Some{c} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, qs), st, h, l, qs, st, c),
   ihy: @+qs: Pc.Is() -> @+c: Nt.Wd -> @ec: {Nt.Exp.run(y, ws, m, gs, pages) == Some{c} : Maybe<&2, Nt.Wd>} -> @g2: La.Labs(y, Pc.Pl.n(p)) -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, Em.Exp.put(y, Em.At{Pc.Pl.t(p), hp}, qs), su, h1, l1, qs, su, c)) ->

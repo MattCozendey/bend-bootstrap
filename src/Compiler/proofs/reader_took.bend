@@ -8,7 +8,7 @@
 import Base
 import ../../Book/impl.bend as Bk
 import ../Naive/proofs/kit.bend as K
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as L
 
 # Bytes
 # -----
@@ -405,7 +405,7 @@ def next.took(r: Maybe<List<&2, Bk.Item>>, +l: Nat, +w: Nat, -d: Nat, a: Adds(r,
     case None{}:
       no({==})
     case Some{+s}:
-      Equal.trans(Nat, 2n+Nat.add(l, w), Nat.add(l, 2n+w), d, Li.lineq([l, w], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}, {==}),
+      Equal.trans(Nat, 2n+Nat.add(l, w), Nat.add(l, 2n+w), d, L.eq([l, w], [], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, {==}),
         (%Equal.sym(Nat, 2n+w, Stack.bytes(s), a) : {Nat.add(l, _) == d : Nat}; h))
 
 def done.any(st: Maybe<List<&2, Bk.Item>>, +ds: List<&2, Bk.Def>, e: {Bk.Book.read.done(st) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> {Read.bytes(st) == Defs.bytes(ds, 0n) : Nat}:

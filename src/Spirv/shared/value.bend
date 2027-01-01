@@ -235,9 +235,6 @@ def Int.shift(+n: Nat, o: Sx.Opc, a: Word(n), +k: Nat) -> Maybe<&2, Word(n)>:
 # Of 32 bits, where the module asks for all that IEEE 754 says: NaN and the infinities, the sign of zeros, small numbers, and
 # rounding to nearest. Which NaN an operation gives, the specs do not say.
 
-def Float.is_nan(w: Word(32n)) -> Bool:
-  Fl.Float.Class.is_nan(24n, Fl.Float.classify(23n, 8n, w))
-
 # whether the exponent of w is of a normal number: no zero, small number, infinity or NaN
 def Float.is_normal(+w: Word(32n)) -> Bool:
   +e = U32.and(U32{w}, 2139095040)

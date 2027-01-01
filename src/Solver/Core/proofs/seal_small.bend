@@ -1,7 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
@@ -10,7 +9,6 @@ import ../solver_laws.bend as Sl
 import ../rest.bend as Y
 import ../small.bend as Sb
 import ./heads_typed.bend as Hd
-import ./small.bend as Sm
 
 # A small book where no opaque def has its body
 # =============================================
@@ -89,9 +87,3 @@ def heads(ds: Defs(), es: Defs(), +real: Nm.Trie<Bool>, +plain: Bool, h: L.Defs.
       +z = not_open(Y.Marks.has(k, real), Sb.Defs.is_open(rest, real), e)
       body(Bool.not(Y.Marks.has(k, real)), True{}, plain, k, T, v, w, ev, K.p2.fst({Bool.not(Bool.not(Y.Marks.has(k, real))) == False{} : Bool}, {Sb.Defs.is_open(rest, real) == False{} : Bool}, z), Sb.Defs.small(rest, real, plain), more,
         heads(rest, more, real, plain, h, K.p2.snd({Bool.not(Bool.not(Y.Marks.has(k, real))) == False{} : Bool}, {Sb.Defs.is_open(rest, real) == False{} : Bool}, z)))
-
-# a def that the core accepts in the small book of ds is good in es
-def small(+ds: Defs(), +es: Defs(), +ks: Names(), +real: Nm.Trie<Bool>, +k: List<&2, Word(8n)>, +j: Nat, h: L.Defs.Resealed(ds, es), e: {Sb.Defs.is_open(D.Defs.keep(ds, ks), real) == False{} : Bool},
-  f: L.Found<Sb.Defs.made(D.Defs.keep(ds, ks), real), j>, at: {Sb.Small.at(Sb.Defs.made(D.Defs.keep(ds, ks), real), k) == Some{j} : Maybe<&2, Nat>}) ->
-  Sigma<&2, &1, Nat, i => Sigma<&2, &1, {Lv.Book.index(es, k) == Some{i} : Maybe<&2, Nat>}, _ => L.Good<es, i>>>:
-  Sm.kept_go(Sb.Defs.made(D.Defs.keep(ds, ks), real), j, es, ks, k, f, heads(D.Defs.keep(ds, ks), D.Defs.keep(es, ks), real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real), kept(ds, es, ks, h), e), at)

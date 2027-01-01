@@ -225,10 +225,6 @@ def with.cond(+f: F.Fix, +vals: F.Vals(), +vt: F.Vals(), +b0: U32, +code: List<&
     case True{}:
       {==}
 
-def quiet.code(+k: Nat, +c1: Ln.Code, +c2: Ln.Code, +l: Ln.Lane, ec: {c1 == c2 : Ln.Code}, q: Od.Quiet(k, c1, l)) -> Od.Quiet(k, c2, l):
-  %ec : Od.Quiet(k, _, l)
-  q
-
 def quiet.lane(+k: Nat, +c: Ln.Code, +l1: Ln.Lane, +l2: Ln.Lane, e: {l1 == l2 : Ln.Lane}, q: Od.Quiet(k, c, l2)) -> Od.Quiet(k, c, l1):
   %Equal.sym(Ln.Lane, l1, l2, e) : Od.Quiet(k, c, _)
   q

@@ -28,7 +28,6 @@ import ./solver_named.bend as Nd
 import ./ones_put.bend as Op
 import ./solver_run.bend as R
 import ./names_once.bend as No
-import ./ones_known.bend as Ok
 import ./part_known.bend as Pk
 import ./sealed.bend as Se
 import ./solver_names.bend as Ns
@@ -59,16 +58,6 @@ def Is(b: Bool) -> Data:
 type After<-ds: Defs(), -c: C.Core> is Data:
   After{cs: List<&2, Bytes()>, read: Af.Reads(ds, cs), ec: Af.Is.after(c, cs)}
 
-def stay_after(-c: C.Core, -at: Nm.Trie<U32>, -ds: Defs(), h: Sp.Stay.Ok(V.Stay.kept{c, at}, ds)) -> After<ds, c>:
-  match h:
-    case Tuple{+cs, Tuple{read, Tuple{ec, _}}}:
-      After{cs, read, ec}
-
-def stay_at(-c: C.Core, -at: Nm.Trie<U32>, -ds: Defs(), h: Sp.Stay.Ok(V.Stay.kept{c, at}, ds)) -> {at == V.At.of(ds, 0) : Nm.Trie<U32>}:
-  match h:
-    case Tuple{_, Tuple{_, Tuple{_, ea}}}:
-      ea
-
 def after_stay(-c: C.Core, -at: Nm.Trie<U32>, -ds: Defs(), a: After<ds, c>, ea: {at == V.At.of(ds, 0) : Nm.Trie<U32>}) -> Sp.Stay.Ok(V.Stay.kept{c, at}, ds):
   match a:
     case After{cs, read, ec}:
@@ -89,25 +78,6 @@ def keep_nil(ds: Defs()) -> {D.Defs.keep(ds, Nil{}) == Nil{} : Defs()}:
 # no core stays: its part is empty
 def none_part(+i: D.Instance) -> Sp.Stay.Part<V.Stay.none{}, i>:
   Sp.Stay.Part{Nil{}, (%Equal.sym(Defs(), D.Defs.keep(Sp.Stay.book(i), Nil{}), Nil{}, keep_nil(Sp.Stay.book(i))) : Is(Sl.Defs.within(_, Nil{})); {==}), Unit{}, Unit{}}
-
-def new_part(b: Bool, +x: Sh.Shelf, -ks: Unit -> List<&2, Bytes()>, +i: D.Instance, hx: Is(b) -> Sp.Stay.Part<V.Stay.of(V.Part.book(V.Names.part(ks(Unit{}), x), x)), i>) -> Sp.Stay.Part<V.Stay.new(b, x, ks), i>:
-  match b:
-    case True{}:
-      hx({==})
-    case False{}:
-      none_part(i)
-
-# the core that stays, or a new one for the part of the book that the names ks rest on, when that new one has a part
-def stay_or(fits: Unit -> Bool, st: V.Stay, +x: Sh.Shelf, -ks: Unit -> List<&2, Bytes()>, +i: D.Instance, hx: Is(fits(Unit{})) -> Sp.Stay.Part<V.Stay.of(V.Part.book(V.Names.part(ks(Unit{}), x), x)), i>,
-  h: Sp.Stay.Part<st, i>) -> Sp.Stay.Part<V.Stay.or(fits, st, x, ks), i>:
-  match st:
-    case V.Stay.none{}:
-      new_part(fits(Unit{}), x, ks, i, hx)
-    case V.Stay.kept{c, at}:
-      h
-
-def compiled_stay(+c: V.Compiled, +i: D.Instance, r: Sp.Represents(c, i)) -> Sp.Stay.Part<V.Compiled.stay(c), i>:
-  none_part(i)
 
 # The index of a name
 # -------------------
@@ -238,37 +208,6 @@ def next_ok(known: Bool, +ds: Defs(), +k: Bytes(), m: Maybe<&2, U32>, c: C.Core,
 # All defs of a part
 # ------------------
 
-# r: the letters bs that said all of the defs rest, and the core c after them, which still has the book ds
-type Each.Is<-ds: Defs(), -rest: Defs(), -old: Nm.Trie<Bool>, -r: Bytes() & C.Core> is Type:
-  Each.Is{bs: Bytes(), c: C.Core, e: {r == (bs, c) : Bytes() & C.Core}, said: Sp.Said.all(ds, rest, old, bs), a: After<ds, c>}
-
-def put_ok(b: Letter(), -ds: Defs(), +k: Bytes(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -rest: Defs(), +old: Nm.Trie<Bool>, -r: Bytes() & C.Core, sb: Letter.Ok(Y.Marks.has(k, old), ds, k, b), h: Each.Is<ds, rest, old, r>) ->
-  Each.Is<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.put(b, r)>:
-  match b h:
-    case Some{b} Each.Is{bs, c, e, sa, a}:
-      %Equal.sym(Bytes() & C.Core, r, (bs, c), e) : Each.Is<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.put(Some{b}, _)>
-      Each.Is{Con{b, bs}, c, {==}, Sp.And{sb, sa}, a}
-    case None{} Each.Is{bs, c, e, _, a}:
-      %Equal.sym(Bytes() & C.Core, r, (bs, c), e) : Each.Is<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.put(None{}, _)>
-      Each.Is{Nil{}, c, {==}, Unit{}, a}
-
-def went_ok(-r: Letter() & C.Core, -ds: Defs(), +k: Bytes(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +rest: Defs(), +old: Nm.Trie<Bool>, +at: Nm.Trie<U32>, hr: Next.Is<Y.Marks.has(k, old), ds, k, r>,
-  rec: @c: C.Core -> After<ds, c> -> Each.Is<ds, rest, old, V.Kept.each(rest, old, at, c)>) -> Each.Is<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.went(r, c => V.Kept.each(rest, old, at, c))>:
-  match hr:
-    case Next.Is{b, c, e, sb, a}:
-      %Equal.sym(Letter() & C.Core, r, (b, c), e) : Each.Is<ds, Con{Bk.Def{k, T, v, o}, rest}, old, V.Kept.went(_, c => V.Kept.each(rest, old, at, c))>
-      put_ok(b, ds, k, T, v, o, rest, old, V.Kept.each(rest, old, at, c), sb, rec(c, a))
-
-# each letter that the core that stays, which got the book ds, gives for the defs rest is one it said of the def
-def kept_each(rest: Defs(), +ds: Defs(), +old: Nm.Trie<Bool>, c: C.Core, a: After<ds, c>, +fit: Fit(ds)) -> Each.Is<ds, rest, old, V.Kept.each(rest, old, V.At.of(ds, 0), c)>:
-  match rest:
-    case Nil{}:
-      Each.Is{Nil{}, c, {==}, Unit{}, a}
-    case Con{Bk.Def{+k, +T, +v, +o}, +more}:
-      +at = V.At.of(ds, 0)
-      went_ok(V.Kept.next(Y.Marks.has(k, old), Nm.Trie.get(U32, k, at), c), ds, k, T, v, o, more, old, at, next_ok(Y.Marks.has(k, old), ds, k, Nm.Trie.get(U32, k, at), c, {==}, a, fit),
-        c2 => a2 => kept_each(more, ds, old, c2, a2, fit))
-
 # A job of the core that stays
 # ----------------------------
 
@@ -312,23 +251,6 @@ def fill_given(+i: D.Instance, +t: V.Tried, ew: {V.Tried.world(t) == V.World.giv
 
 def Stay.Fits(+i: D.Instance, st: V.Stay) -> Data:
   Sp.Stay.Fits(i, st)
-
-def new_fits(b: Bool, -x: Sh.Shelf, -ks: Unit -> List<&2, Bytes()>, +i: D.Instance, hf: {b == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}) ->
-  Stay.Fits(i, V.Stay.new(b, x, ks)):
-  match b:
-    case True{}:
-      Equal.sym(Bool, True{}, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)
-    case False{}:
-      Unit{}
-
-# a new core is there only when the instance fits, and a kept one was there before
-def or_fits(fits: Unit -> Bool, st: V.Stay, -x: Sh.Shelf, -ks: Unit -> List<&2, Bytes()>, +i: D.Instance, hf: {fits(Unit{}) == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool},
-  sf: Stay.Fits(i, st)) -> Stay.Fits(i, V.Stay.or(fits, st, x, ks)):
-  match st:
-    case V.Stay.none{}:
-      new_fits(fits(Unit{}), x, ks, i, hf)
-    case V.Stay.kept{_, _}:
-      sf
 
 # r: the core that stays or a new one, st, which has a closed part of the book and is there only when the instance fits
 type Or.Is<-i: D.Instance, -r: V.Stay> is Type:
@@ -945,16 +867,6 @@ def kept_job_full(j: V.Job, +x: Sh.Shelf, +ds: Defs(), c: C.Core, +at: Nm.Trie<U
       +rest = Bool.and(Nat.is_lt(0n, m), Nat.is_le(m, Nat.add(n, n)))
       %Equal.sym(Nm.Trie<U32>, at, at0, ea) : Each.Full<ds, bk, V.Part.s(old), V.Kept.ask(Bool.and(V.Part.is_empty(old), Bool.and(Nat.is_lt(0n, V.Kept.top(bk, _, 0n)), Nat.is_le(V.Kept.top(bk, _, 0n), Nat.add(n, n)))), V.Kept.top(bk, _, 0n), bk, V.Part.s(old), _, c)>
       ask_full(Bool.and(V.Part.is_empty(old), rest), old, u => K.and.l(V.Part.is_empty(old), rest, u), mo, m, bk, ds, c, a, fit, hin)
-
-def full_is(-ds: Defs(), -rest: Defs(), -old: Nm.Trie<Bool>, -r: Bytes() & C.Core, x: Each.Full<ds, rest, old, r>) -> Each.Is<ds, rest, old, r>:
-  match x:
-    case Each.Full{bs, c, e, said, _, a}:
-      Each.Is{bs, c, e, said, a}
-
-# the letters of the core that stays for a job: what it said of each asked def
-def kept_job(j: V.Job, +x: Sh.Shelf, +ds: Defs(), c: C.Core, +at: Nm.Trie<U32>, ka: Kept.Is<ds, c, at>, +fit: Fit(ds), +hin: Is(Th.Names.within(Sl.Defs.names(V.Kept.book(V.Job.asked(j), x)), Sl.Defs.names(ds))),
-  mo: Sp.Part.Marked(V.Job.old(j))) -> Each.Is<ds, V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), V.Kept.job(j, x, at, c)>:
-  full_is(ds, V.Kept.book(V.Job.asked(j), x), V.Part.s(V.Job.old(j)), V.Kept.job(j, x, at, c), kept_job_full(j, x, ds, c, at, ka, fit, hin, mo))
 
 # The part that the core that stays got
 # -------------------------------------

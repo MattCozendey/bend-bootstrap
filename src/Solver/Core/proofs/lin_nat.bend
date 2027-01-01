@@ -8,9 +8,6 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 
-def Le(-a: Nat, -b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Numbers
 # -------
 

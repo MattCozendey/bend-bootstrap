@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_write.bend as Wr
 import ./gc_does.bend as D
@@ -67,9 +67,9 @@ def Reserve(+k: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +fs
 def both.of(+used: Nat, +r: Nat, +x: Nat, +nur: Nat, +spare: Nat, +old: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(x, x), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n)), Nat.add(old, end)), +fu: Sp.Le(used, nur), +fr: Sp.Le(r, Nat.add(spare, x))) ->
   Ga.Both(used, r, old, end):
   +t = {L.P{L.V{0n}, L.P{L.C{40n}, L.V{1n}}} : L.E}
-  +u = {L.F{L.V{0n}, L.V{3n}} : L.F}
-  +v = {L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}} : L.F}
-  L.lin([used, r, x, nur, spare, old, end], L.P{L.P{t, t}, L.C{40n}}, L.P{L.V{5n}, L.V{6n}}, [L.F{L.P{L.P{L.V{2n}, L.V{2n}}, Fe.Again.sum(3n, 4n)}, L.P{L.V{5n}, L.V{6n}}}, u, u, v, v], (h, (fu, (fu, (fr, (fr, Unit{}))))), {==})
+  +u = {L.F{L.V{0n}, L.V{3n}} : L.Hy}
+  +v = {L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}} : L.Hy}
+  L.le([used, r, x, nur, spare, old, end], [L.F{L.P{L.P{L.V{2n}, L.V{2n}}, Fe.Again.sum(3n, 4n)}, L.P{L.V{5n}, L.V{6n}}}, u, u, v, v], L.P{L.P{t, t}, L.C{40n}}, L.P{L.V{5n}, L.V{6n}}, (h, (fu, (fu, (fr, (fr, {==}))))))
 
 def rooted.nursery(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, b: Sp.Lim.bounds(y, lq, Sp.Regs{hp, lim, from, to, top, full, end, next}), +fu: Sp.Le(used, Rt.Layout.nursery(y))) ->
   Ga.Rooted(y, lq, used, top, full, end):
@@ -148,7 +148,7 @@ def Kept(+y: Rt.Layout, +lq: Sp.Lim, +p: Pre, +n: Nat, +m: List<&2, Nt.Wd>, +r: 
 
 def both.reserve(+used: Nat, +r: Nat, +old: Nat, +end: Nat, +n: Nat, +h: Ga.Both(used, r, old, end), +few: Sp.Le(n, 40n), +or: Sp.Le(old, r)) -> Sp.Le(Nat.add(used, Nat.add(n, r)), end):
   +t = {L.P{L.V{0n}, L.P{L.C{40n}, L.V{1n}}} : L.E}
-  L.lin([used, r, old, end, n], L.P{L.V{0n}, L.P{L.V{4n}, L.V{1n}}}, L.V{3n}, [L.F{L.P{L.P{t, t}, L.C{40n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.V{4n}, L.C{40n}}, L.F{L.V{2n}, L.V{1n}}], (h, (few, (or, Unit{}))), {==})
+  L.le([used, r, old, end, n], [L.F{L.P{L.P{t, t}, L.C{40n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.V{4n}, L.C{40n}}, L.F{L.V{2n}, L.V{1n}}], L.P{L.V{0n}, L.P{L.V{4n}, L.V{1n}}}, L.V{3n}, (h, (few, (or, {==}))))
 
 def roomy.reserve(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +n: Nat, +r: Nat, +hp: Nat, +full: Nat, +end: Nat, pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, b: Re.Bound(y, lq, g, full), k: Ga.Rooted(y, lq, Nat.sub(hp, Rt.Layout.start(y)), r, full, end), +few: Sp.Le(n, 40n),
   +fu: Sp.Le(Nat.sub(hp, Rt.Layout.start(y)), Rt.Layout.nursery(y)), +or: Sp.Le(Rt.Layout.old(y), r)) -> Re.Roomy(y, lq, g, Ga.Gather.arg(y, hp, n, r)):

@@ -2,22 +2,19 @@
 # =================================================
 
 import Base
-import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
-import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ./rel.bend as Re
 import ./sim_spec.bend as Ss
-import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
+import ./sim_end.bend as Sn
+import ./sim_test.bend as St
+import ./sim_heap.bend as Sh
 import ./sim_val.bend as Sv
 import ./sim_env.bend as Se
 import ./sim_pt.bend as Sp
-import ./sim_end.bend as Sn
-import ./sim_test.bend as St
 
 # Words of a call
 # ---------------
@@ -73,15 +70,6 @@ def fix.none(-x: Ss.Fix, -y: Nat, -k: Nat, +p: Nat, +o: Nt.Test, +ex: Nt.Exp, +u
     case Tuple{+s, r}:
       Inr{Inl{((0n, {==}), Inl{(s,
         Sr.run.fix.call(p, o, ex, Sl.Exp.any(), ex, u, [ex], d, ls, Ss.Here.state(h), fs, [w], Nt.Res.ret{Nt.Wd.none{}, s}, Sn.test.one(h, o, ex, ls, w, False{}, g, q), exps.one(h, ex, ls, w, g), r))})}}
-
-def lt.more(a: Nat, b: Nat, +c: Nat, h: Gc.Lt(a, b)) -> Gc.Lt(a, Nat.add(b, c)):
-  match a b:
-    case 0n +b0:
-      K.le.lt(0n, Nat.add(b0, c), K.le.trans(1n, b0, Nat.add(b0, c), K.lt.le(0n, b0, h), K.le.add(b0, c)))
-    case 1n+(+p) 1n+q:
-      lt.more(p, q, c, h)
-    case 1n+(+p) 0n:
-      K.lt.zero(Gc.Lt(1n+p, Nat.add(0n, c)), 1n+p, h)
 
 def short.lt(+x: Ss.Fix, +p: Nat, l: Gc.Lt(p, Ss.Helper.steps(x))) -> Gc.Lt(1n+p, Sn.Code.steps(x)):
   l

@@ -433,10 +433,6 @@ def FACT.weak() -> U32:
 def FACT.same() -> U32:
   1
 
-# a has the type b
-def FACT.type() -> U32:
-  2
-
 # no index around it, and of the book or of its arena
 def Fact.is_far(+t: U32) -> Bool:
   U32.is_zero(U32.and(t, 3758096384))

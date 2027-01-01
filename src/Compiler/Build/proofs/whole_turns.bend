@@ -48,6 +48,7 @@ import ./whole_facts.bend as Wa
 import ./whole_start.bend as Ws
 import ./whole_found.bend as Wf
 import ./whole_askq1.bend as Wq5
+import ./whole_halt.bend as Wh
 
 # No Do in Efq or list mains
 # --------------------------
@@ -187,9 +188,9 @@ def no_do_list.enu(E: Bk.Term, +es: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, +A
 def no_do_list.at1(+es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es),
   +q1: Bk.Quan, +j: List<&2, Word(8n)>, +r1: Bk.Term, +A: Bk.Term, +B: Bk.Term,
   hj: {Sd.Name.is_eq(j, F.Name.do()) == True{} : Bool}, hn: {F.NoDo.enu(Sw.Type.form(bk, A)) == True{} : Bool},
-  x: Wq5.At1<es, q1, Bk.Term.Lab{j}, r1, A, B>) -> Empty:
+  x: Wh.At1<es, q1, Bk.Term.Lab{j}, r1, A, B>) -> Empty:
   match x:
-    case Wq5.At1{_, pl, _}:
+    case Wh.At1{_, pl, _}:
       no_do_list.enu(Sw.Type.form(bk, A), es, j, A, pl, SM.form(es, live, bk, sub, A), hj, hn)
 
 def no_do_list.sig(S: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es),
@@ -202,7 +203,7 @@ def no_do_list.sig(S: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es
         case Bk.Quan.Q0{}:
           K.ff(Empty, hn)
         case Bk.Quan.Q1{}:
-          no_do_list.at1(es, live, bk, sub, q1, j, r1, A, B, hj, hn, Wq5.at1(es, q1, Bk.Term.Lab{j}, r1, F.Type.bytes(), A, B, pu, c0))
+          no_do_list.at1(es, live, bk, sub, q1, j, r1, A, B, hj, hn, Wh.at1(es, q1, Bk.Term.Lab{j}, r1, F.Type.bytes(), A, B, pu, c0))
         case Bk.Quan.Q2{}:
           K.ff(Empty, hn)
     case Bk.Term.Var{_}:
@@ -347,41 +348,41 @@ def nrm_tup(u: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: {QN.nrm(u) ==
       +e2 = {Equal.cong(Bk.Term, Bk.Term, tup_b, Bk.Term.Tup{r, QN.nrm(u1), QN.nrm(u2)}, Bk.Term.Tup{q, a, b}, h) : {QN.nrm(u2) == b : Bk.Term}}
       NrmTup{u1, u2, (%eq : {Bk.Term.Tup{r, u1, u2} == Bk.Term.Tup{_, u1, u2} : Bk.Term}; {==}), e1, e2}
     case Bk.Term.Var{_}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Ref{_}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Ann{_, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Let{_, _, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Typ{_}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Min{_, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.All{_, _, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Lam{_, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.App{_, _, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Sig{_, _, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Prj{_}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Enu{_}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Lab{_}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Mat{_, _, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Efq{}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Eql{_, _, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Rfl{}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Rwt{_, _, _}:
-      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wq5.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
+      K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
 
 def nrm_lab(u: Bk.Term, +k: List<&2, Word(8n)>, h: {QN.nrm(u) == Bk.Term.Lab{k} : Bk.Term}) -> {u == Bk.Term.Lab{k} : Bk.Term}:
   match u:
@@ -389,41 +390,41 @@ def nrm_lab(u: Bk.Term, +k: List<&2, Word(8n)>, h: {QN.nrm(u) == Bk.Term.Lab{k} 
       %Equal.cong(Bk.Term, List<&2, Word(8n)>, lab_k, Bk.Term.Lab{j}, Bk.Term.Lab{k}, h) : {Bk.Term.Lab{j} == Bk.Term.Lab{_} : Bk.Term}
       {==}
     case Bk.Term.Var{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Ref{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Ann{_, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Let{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Typ{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Min{_, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.All{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Lam{_, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.App{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Sig{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Tup{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Prj{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Enu{_}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Mat{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Efq{}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Eql{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Rfl{}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Rwt{_, _, _}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wq5.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
 
 type NrmDo<-u2: Bk.Term, -rq: Bk.Term, -tf: Bk.Term> is Data:
   NrmDo{rq2: Bk.Term, tf2: Bk.Term, eu2: {u2 == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Sn.Session.name.do()}, Bk.Term.Tup{Bk.Quan.Q1{}, rq2, Bk.Term.Tup{Bk.Quan.Q1{}, tf2, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, erq: {QN.nrm(rq2) == QN.nrm(rq) : Bk.Term}, etf: {QN.nrm(tf2) == QN.nrm(tf) : Bk.Term}}

@@ -14,7 +14,7 @@ import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_num.bend as M
 import ../../Runtime/proofs/gc_fits.bend as Fit
 import ../../Runtime/proofs/gc_layout.bend as Gl
-import ../../Runtime/proofs/gc_lin.bend as Ln
+import ../../../Shared/proofs/lin.bend as L
 import ./find.bend as F
 import ./found.bend as Fo
 import ./valid.bend as V
@@ -165,7 +165,7 @@ def le.words(n: Nat) -> V.Le(n, Nat.mul(n, Nt.Page.words())):
       {==}
     case 1n+(+p):
       +x = Nat.mul(p, Nt.Page.words())
-      Ln.tr(1n+p, Nat.add(1n, x), Nat.add(Nt.Page.words(), x), le.words(p), Gl.le.right(1n, Nt.Page.words(), x, {==}))
+      K.le.trans(1n+p, Nat.add(1n, x), Nat.add(Nt.Page.words(), x), le.words(p), Gl.le.right(1n, Nt.Page.words(), x, {==}))
 
 # a number that is no more than the words of the first try of a grow
 def leap.le(+a: U32, +b: U32, +d: U32, +f: U32, +n: Nat, h: V.T(Gl.Sum.fits(a, b) && (Gl.Sum.fits(d, U32.add(a, b)) && M.Times.fits(Nat.mul(8n, U32.to_nat(f)), 8192))), le: V.Le(n, Nat.mul(Nat.mul(8n, U32.to_nat(f)), Nt.Page.words()))) -> V.T(Nt.Nat.fits(n)):
@@ -190,7 +190,7 @@ def words.ok(y: Rt.Layout, h: V.T(Layout.sums(y))) -> V.T(Nt.Nat.fits(Nat.mul(Rt
   match y:
     case Rt.Layout{+a, +b, _, +d, _, +f, _}:
       +x = U32.to_nat(f)
-      leap.le(a, b, d, f, Nat.mul(x, Nt.Page.words()), h, Ln.le.mul(x, Nat.mul(8n, x), Nt.Page.words(), K.le.add(x, Nat.mul(7n, x))))
+      leap.le(a, b, d, f, Nat.mul(x, Nt.Page.words()), h, L.le.mul(x, Nat.mul(8n, x), Nt.Page.words(), K.le.add(x, Nat.mul(7n, x))))
 
 def again.ok(+y: Rt.Layout, +h: V.T(Layout.fits(y))) -> V.T(Nt.Nat.fits(Rt.Layout.again(y))):
   Fit.fits.le(Rt.Layout.again(y), 4294967295, Gl.again.le(y, 4294967295, K.and.r(Layout.sums(y), Gl.Again.test(y, 4294967295), h)))

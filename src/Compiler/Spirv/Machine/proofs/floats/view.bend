@@ -17,7 +17,7 @@ import ../words.bend as Wo
 import ../../../../../Shared/proofs/u32.bend as Uu
 import ../../../../../Shared/proofs/eight.bend as Ei
 import ../../../../../Shared/proofs/bits.bend as Bi
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
@@ -129,17 +129,17 @@ def digits.small(+s: Bool, +f: Nat, +hf: Ne.Fits(23n, f)) -> K.P2({DigV(X(s, Cl.
     (%Equal.sym(U32, Field(X(s, Cl.Size(0n, f))), Gr.U(0n), field(s, 0n, f, {==}, hf)) : {Me.Pick(_, _, 1) == 1 : U32}; {==})
   )
 
-def is.zero.no(e: Nat, l: Li.Le(1n, e)) -> {Nat.is_eq(e, 0n) == False{} : Bool}:
+def is.zero.no(e: Nat, l: L.Le(1n, e)) -> {Nat.is_eq(e, 0n) == False{} : Bool}:
   match e:
     case 0n:
       K.ff({Nat.is_eq(0n, 0n) == False{} : Bool}, l)
     case 1n+_:
       {==}
 
-def not.zero(+e: Nat, +he: Ne.Fits(8n, e), +l: Li.Le(1n, e)) -> {U32.is_eq(Gr.U(e), 0) == False{} : Bool}:
+def not.zero(+e: Nat, +he: Ne.Fits(8n, e), +l: L.Le(1n, e)) -> {U32.is_eq(Gr.U(e), 0) == False{} : Bool}:
   Equal.trans(Bool, U32.is_eq(Gr.U(e), 0), Nat.is_eq(e, 0n), False{}, Nu.eq(e, 0n, Nu.small(8n, e, {==}, he), {==}), is.zero.no(e, l))
 
-def digits.number(+s: Bool, +e: Nat, +f: Nat, +b: Nat, +hb: {1n == b : Nat}, +he: Ne.Fits(8n, e), +hf: Ne.Fits(23n, f), +l: Li.Le(1n, e)) -> K.P2({DigV(X(s, Cl.Size(e, f))) == Gr.U(Lead(b, f)) : U32}, {DigE(X(s, Cl.Size(e, f))) == Gr.U(e) : U32}):
+def digits.number(+s: Bool, +e: Nat, +f: Nat, +b: Nat, +hb: {1n == b : Nat}, +he: Ne.Fits(8n, e), +hf: Ne.Fits(23n, f), +l: L.Le(1n, e)) -> K.P2({DigV(X(s, Cl.Size(e, f))) == Gr.U(Lead(b, f)) : U32}, {DigE(X(s, Cl.Size(e, f))) == Gr.U(e) : U32}):
   +z = {not.zero(e, he, l) : {U32.is_eq(Gr.U(e), 0) == False{} : Bool}}
   (
     (%Equal.sym(U32, Field(X(s, Cl.Size(e, f))), Gr.U(e), field(s, e, f, he, hf)) : {U32.or(U32.and(X(s, Cl.Size(e, f)), 8388607), O.Left(Me.Bit(U32.is_ne(_, 0)), 23n)) == Gr.U(Lead(b, f)) : U32};
@@ -190,10 +190,10 @@ def class.number.of(+s: Bool, +e: Nat, +f: Nat, +t: Nat, +b: Nat, +q: U32, x: Bo
   %j : {Fl.Float.classify.of(23n, 8n, False{}, False{}, x, s, N.from(23n, f), N.from(8n, t)) == Fl.Float.Class.num{Fl.Float.Real{s, Sd.Word.cat(23n, 1n, N.from(23n, f), WCon{True{}, WNil{}}), _}} : Fl.Float.Class<24n>}
   {==}
 
-def ones.no(+t: Nat, h: Li.Le(1n+t, 255n)) -> {Nat.is_eq(t, 255n) == False{} : Bool}:
+def ones.no(+t: Nat, h: L.Le(1n+t, 255n)) -> {Nat.is_eq(t, 255n) == False{} : Bool}:
   K.lt.ne(t, 255n, K.le.lt(t, 255n, h))
 
-def class.number(+s: Bool, +e: Nat, +f: Nat, +t: Nat, +b: Nat, +hb: {1n == b : Nat}, +ht: Ne.Fits(8n, t), +hf: Ne.Fits(23n, f), +l: Li.Le(1n, t), +g: Li.Le(1n+t, 255n), +et: {1n+e == t : Nat}) ->
+def class.number(+s: Bool, +e: Nat, +f: Nat, +t: Nat, +b: Nat, +hb: {1n == b : Nat}, +ht: Ne.Fits(8n, t), +hf: Ne.Fits(23n, f), +l: L.Le(1n, t), +g: L.Le(1n+t, 255n), +et: {1n+e == t : Nat}) ->
   {Cl.Class(Fi.Float(s, Cl.Size(t, f))) == Mt.Num(23n, s, Lead(b, f), Low(e)) : Fl.Float.Class<24n>}:
   %Equal.sym(Fl.Float.Class<24n>, Cl.Class(Fi.Float(s, Cl.Size(t, f))), Fl.Float.classify.of(23n, 8n, Nat.is_eq(t, 255n), Nat.is_eq(t, 0n), Nat.is_eq(f, 0n), s, N.from(23n, f), N.from(8n, t)), Cl.class.is(s, t, f, ht, hf)) :
     {_ == Mt.Num(23n, s, Lead(b, f), Low(e)) : Fl.Float.Class<24n>}
@@ -202,7 +202,7 @@ def class.number(+s: Bool, +e: Nat, +f: Nat, +t: Nat, +b: Nat, +hb: {1n == b : N
   class.number.of(s, e, f, t, b, Low(e), Nat.is_eq(f, 0n), lead.word(b, f, hf, hb),
     (%Equal.sym(Word(32n), Sd.Word.resize(8n, 32n, N.from(8n, t)), N.from(32n, t), Ne.pad(8n, 32n, t, ht, {==})) : {U32.sub(U32.add(65387, U32{_}), 1) == Low(e) : U32};
      %et : {U32.sub(U32.add(65387, Gr.U(_)), 1) == Low(e) : U32};
-     Gr.eq([e], [], Gr.G.s{Gr.G.a{Gr.G.k{65387}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}}, Gr.G.k{1}}, Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.k{65387}}, {==})))
+     Gr.eq([e], [], Gr.G.s{Gr.G.a{Gr.G.k{65387}, Gr.G.n{L.P{L.C{1n}, L.V{0n}}}}, Gr.G.k{1}}, Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.k{65387}}, {==})))
 
 # What a float is
 # ---------------
@@ -216,7 +216,7 @@ type Number<-x: U32, -s: Bool, -e: Nat, -g: Nat> is Data:
     size: {x == X(s, Cl.Size(e, g)) : U32},
     class: {Cl.Class(Me.Word.of(x)) == Mt.Num(23n, s, g, Low(e)) : Fl.Float.Class<24n>},
     fits: Ne.Fits(24n, g),
-    most: Li.Le(e, 253n),
+    most: L.Le(e, 253n),
     all: Ne.Fits(31n, Cl.Size(e, g)),
     some: {Nat.is_eq(g, 0n) == False{} : Bool},
     full: {Bool.or(Nat.is_eq(e, 0n), Nat.is_eq(Q.halved(23n, g), 1n)) == True{} : Bool},
@@ -242,7 +242,7 @@ def seq.lt(-c: Cmp, -d: Cmp, h: {c == LT{} : Cmp}) -> {W.seq(c, d) == LT{} : Cmp
   %Equal.sym(Cmp, c, LT{}, h) : {W.seq(_, d) == LT{} : Cmp}
   {==}
 
-def lt.cmp(+a: Nat, +b: Nat, h: Li.Le(1n+a, b)) -> {Nat.cmp(a, b) == LT{} : Cmp}:
+def lt.cmp(+a: Nat, +b: Nat, h: L.Le(1n+a, b)) -> {Nat.cmp(a, b) == LT{} : Cmp}:
   Mt.nat.lt(Nat.cmp(a, b), K.le.lt(a, b, h))
 
 def abs.of(+s: Bool, +t: Nat, +f: Nat, +ht: Ne.Fits(8n, t), +hf: Ne.Fits(23n, f)) -> {Abs(X(s, Cl.Size(t, f))) == X(False{}, Cl.Size(t, f)) : U32}:
@@ -285,15 +285,15 @@ def lead.some(+b: Nat, +f: Nat, +n: Nat, +e: Dg.Eq(Lead(b, f), n), h: Dg.Top(23n
   %Equal.sym(Nat, Lead(b, f), n, e) : {Nat.is_eq(_, 0n) == False{} : Bool}
   some.of(n, (%e : Dg.Top(23n, _); h))
 
-def view.number(+s: Bool, +e: Nat, +f: Nat, +t: Nat, +b: Nat, +hb: {1n == b : Nat}, +ht: Ne.Fits(8n, t), +hf: Ne.Fits(23n, f), +g: Li.Le(1n+t, 255n), +et: {Nat.add(e, b) == t : Nat}, +es: {1n+e == t : Nat}) -> Number<X(s, Cl.Size(t, f)), s, e, Lead(b, f)>:
+def view.number(+s: Bool, +e: Nat, +f: Nat, +t: Nat, +b: Nat, +hb: {1n == b : Nat}, +ht: Ne.Fits(8n, t), +hf: Ne.Fits(23n, f), +g: L.Le(1n+t, 255n), +et: {Nat.add(e, b) == t : Nat}, +es: {1n+e == t : Nat}) -> Number<X(s, Cl.Size(t, f)), s, e, Lead(b, f)>:
   +top = lead.top(b, f, hf, hb)
-  +l = {Li.le([t, e], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{0n}}], Li.E.k{1n}, Li.E.v{0n}, (Li.eq.le(Li.Ev(Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, [t, e]), Li.Ev(Li.E.v{0n}, [t, e]), es), Unit{}), {==}) : Li.Le(1n, t)}
+  +l = {L.le([t, e], [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}], L.C{1n}, L.V{0n}, (L.eq.le(L.Ev(L.P{L.C{1n}, L.V{1n}}, [t, e]), L.Ev(L.V{0n}, [t, e]), es), {==})) : L.Le(1n, t)}
   +sz = {(%et : Dg.Eq(Cl.Size(_, f), Cl.Size(e, Lead(b, f))); size.lead(e, b, f)) : Dg.Eq(Cl.Size(t, f), Cl.Size(e, Lead(b, f)))}
   Number{
     Equal.cong(Nat, U32, m => X(s, m), Cl.Size(t, f), Cl.Size(e, Lead(b, f)), sz),
     class.number(s, e, f, t, b, hb, ht, hf, l, g, es),
     Dg.fits.of(23n, Lead(b, f), top),
-    Li.le([e, t], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{255n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.k{253n}, (g, (Li.eq.le(Li.Ev(Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, [e, t]), Li.Ev(Li.E.v{1n}, [e, t]), es), Unit{})), {==}),
+    L.le([e, t], [L.F{L.P{L.C{1n}, L.V{1n}}, L.C{255n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.C{253n}, (g, (L.eq.le(L.Ev(L.P{L.C{1n}, L.V{0n}}, [e, t]), L.Ev(L.V{1n}, [e, t]), es), {==}))),
     (%sz : Ne.Fits(31n, _); Cl.fits.join(23n, 8n, t, f, hf, ht)),
     lead.some(b, f, Lead(b, f), {==}, top),
     (%Equal.sym(Nat, Q.halved(23n, Lead(b, f)), 1n, top) : {Bool.or(Nat.is_eq(e, 0n), Nat.is_eq(_, 1n)) == True{} : Bool}; K.or.t(Nat.is_eq(e, 0n))),
@@ -342,8 +342,8 @@ def view.nan(+s: Bool, +t: Nat, +f: Nat, +ht: {255n == t : Nat}, +hf: Ne.Fits(23
     cmp.inf(s, t, f, h8, hf, GT{}, seq.eq(Nat.cmp(t, 255n), Nat.cmp(f, 0n), GT{}, (%ht : {Nat.cmp(_, 255n) == EQ{} : Cmp}; {==}), gt.zero(f, z)))
   }
 
-def most(+k: Nat, +t: Nat, e: {8n == k : Nat}, h: Ne.Fits(8n, t)) -> Li.Le(1n+t, Q.times2(k, 1n)):
-  %Bi.mul.one(1n+t) : Li.Le(_, Q.times2(k, 1n))
+def most(+k: Nat, +t: Nat, e: {8n == k : Nat}, h: Ne.Fits(8n, t)) -> L.Le(1n+t, Q.times2(k, 1n)):
+  %Bi.mul.one(1n+t) : L.Le(_, Q.times2(k, 1n))
   Su.mul.le(k, t, 1n, (%e : Ne.Fits(_, t); h))
 
 def view.high(z: Bool, +s: Bool, +t: Nat, +f: Nat, +ht: {255n == t : Nat}, +hf: Ne.Fits(23n, f), +e: {Nat.is_eq(f, 0n) == z : Bool}) -> View<X(s, Cl.Size(t, f))>:
@@ -361,22 +361,22 @@ def view.low(z: Bool, +s: Bool, +t: Nat, +f: Nat, +ht: {0n == t : Nat}, +hf: Ne.
       %ht : View<X(s, Cl.Size(_, f))>
       View.number{s, 0n, f, view.small(s, f, hf, e)}
 
-def view.mid(+s: Bool, +t: Nat, +f: Nat, +ht: Ne.Fits(8n, t), +hf: Ne.Fits(23n, f), +l: Li.Le(1n+t, 255n), +g: Li.Le(1n, t), o: Sigma<&2, &2, Nat, b => {1n == b : Nat}>) -> View<X(s, Cl.Size(t, f))>:
+def view.mid(+s: Bool, +t: Nat, +f: Nat, +ht: Ne.Fits(8n, t), +hf: Ne.Fits(23n, f), +l: L.Le(1n+t, 255n), +g: L.Le(1n, t), o: Sigma<&2, &2, Nat, b => {1n == b : Nat}>) -> View<X(s, Cl.Size(t, f))>:
   (+b, +hb) = o
   +es = {K.le.sub(1n, t, g) : {1n+Nat.sub(t, 1n) == t : Nat}}
   View.number{s, Nat.sub(t, 1n), Lead(b, f), view.number(s, Nat.sub(t, 1n), f, t, b, hb, ht, hf, l, (%hb : {Nat.add(Nat.sub(t, 1n), _) == t : Nat}; %K.add.comm(1n, Nat.sub(t, 1n)) : {_ == t : Nat}; es), es)}
 
-def pos(t: Nat, h: {Nat.is_eq(t, 0n) == False{} : Bool}) -> Li.Le(1n, t):
+def pos(t: Nat, h: {Nat.is_eq(t, 0n) == False{} : Bool}) -> L.Le(1n, t):
   match t:
     case 0n:
-      K.ft(Li.Le(1n, 0n), h)
+      K.ft(L.Le(1n, 0n), h)
     case 1n+n:
       K.le.of_zero(n)
 
 def view.if(l: Bool, z: Bool, +s: Bool, +t: Nat, +f: Nat, +ht: Ne.Fits(8n, t), +hf: Ne.Fits(23n, f), +hl: {Nat.is_lt(t, 255n) == l : Bool}, +hz: {Nat.is_eq(t, 0n) == z : Bool}) -> View<X(s, Cl.Size(t, f))>:
   match l z:
     case False{} _:
-      view.high(Nat.is_eq(f, 0n), s, t, f, Li.le.eq(255n, t, K.lt.not(t, 255n, hl), most(8n, t, {==}, ht)), hf, {==})
+      view.high(Nat.is_eq(f, 0n), s, t, f, L.le.eq(255n, t, K.lt.not(t, 255n, hl), most(8n, t, {==}, ht)), hf, {==})
     case True{} True{}:
       view.low(Nat.is_eq(f, 0n), s, t, f, Equal.sym(Nat, t, 0n, K.eq.nat(t, 0n, hz)), hf, {==})
     case True{} False{}:

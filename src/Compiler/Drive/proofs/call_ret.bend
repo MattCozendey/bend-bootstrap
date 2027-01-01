@@ -5,7 +5,8 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -42,7 +43,7 @@ def big.gave(+x: R.Cx, -n: Nat, +v: Cd.Val, +gs: List<&2, Cd.Frame>, g: He.Gave(
   (_, q) = p
   (_, h) = q
   +w = R.Hands(v, gs)
-  (w, ((m, Wo.held.by(x, m, 0n, w, 8n, w, h, (%Equal.sym(Nat, Nat.add(w, 0n), w, K.add_zero(w)) : Ki.Le(_, Nat.add(w, 8n)); Li.le.add(w, 8n)))), Li.le.add(Wo.one(v), Sp.Frames.words(gs))))
+  (w, ((m, Wo.held.by(x, m, 0n, w, 8n, w, h, (%Equal.sym(Nat, Nat.add(w, 0n), w, K.add_zero(w)) : Ki.Le(_, Nat.add(w, 8n)); Kt.le.add(w, 8n)))), Kt.le.add(Wo.one(v), Sp.Frames.words(gs))))
 
 # the frames of the state get the value v, which m names, once K has run the call
 def ret.ok(m: Dr.Named, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n), +v: Cd.Val, mk: A.Makes(m, x, env, r, v), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),

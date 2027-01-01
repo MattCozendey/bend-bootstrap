@@ -13,11 +13,11 @@ import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./join_spec.bend as Js
-import ./walk_flow.bend as Wf
 import ./walk_wrong.bend as Wr
 import ./join_env.bend as E
 import ./join_sym.bend as Y
 import ./join_got.bend as G
+import ./walk_flow.bend as Wf
 
 def Bs() -> Data:
   List<&2, Fl.Block>
@@ -53,13 +53,6 @@ def Seg(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
 
 # Numbers
 # -------
-
-def max.zero(a: Nat) -> {Nat.max(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 def le.max.l(a: Nat, b: Nat) -> E.T(Nat.is_le(a, Nat.max(a, b))):
   match a b:

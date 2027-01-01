@@ -6,9 +6,7 @@ import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../../../Spirv/shared/memory.bend as Mm
 import ../../../Shader/impl.bend as Sh
@@ -17,7 +15,7 @@ import ../../impl.bend as Ma
 import ../run.bend as R
 import ../operand.bend as O
 import ../words.bend as Wo
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
@@ -562,13 +560,6 @@ def or.one.l(b: U32) -> {U32.is_ne(U32.or(1, b), 0) == True{} : Bool}:
       Equal.cong(Bool, Bool, x => Bool.not(x), Cmp.is_eq(Word.cmp.fin(True{}, False{}, Word.cmp(31n, Word.or(31n, Word.zero(31n), t), Word.zero(31n)))), False{},
         fin.tf(Word.cmp(31n, Word.or(31n, Word.zero(31n), t), Word.zero(31n))))
 
-def or.one.r(a: U32) -> {U32.is_ne(U32.or(a, 1), 0) == True{} : Bool}:
-  match a:
-    case U32{WCon{+x, +t}}:
-      %Equal.sym(Bool, Bool.or(x, True{}), True{}, K.or.t(x)) : {Bool.not(Cmp.is_eq(Word.cmp.fin(_, False{}, Word.cmp(31n, Word.or(31n, t, Word.zero(31n)), Word.zero(31n))))) == True{} : Bool}
-      Equal.cong(Bool, Bool, z => Bool.not(z), Cmp.is_eq(Word.cmp.fin(True{}, False{}, Word.cmp(31n, Word.or(31n, t, Word.zero(31n)), Word.zero(31n)))), False{},
-        fin.tf(Word.cmp(31n, Word.or(31n, t, Word.zero(31n)), Word.zero(31n))))
-
 def or.mid.one(a: U32, c: U32) -> {U32.is_ne(U32.or(a, U32.or(1, c)), 0) == True{} : Bool}:
   match a c:
     case U32{WCon{+x, +t}} U32{WCon{_, +u}}:
@@ -728,7 +719,7 @@ def mul.comm(a: Nat, +b: Nat) -> Dg.Eq(Nat.mul(a, b), Nat.mul(b, a)):
 
 def mul.add.r(+x: Nat, +a: Nat, +b: Nat) -> Dg.Eq(Nat.mul(x, Nat.add(a, b)), Nat.add(Nat.mul(x, a), Nat.mul(x, b))):
   %Equal.sym(Nat, Nat.mul(x, Nat.add(a, b)), Nat.mul(Nat.add(a, b), x), mul.comm(x, Nat.add(a, b))) : Dg.Eq(_, Nat.add(Nat.mul(x, a), Nat.mul(x, b)))
-  %Equal.sym(Nat, Nat.mul(Nat.add(a, b), x), Nat.add(Nat.mul(a, x), Nat.mul(b, x)), Li.mul.add(a, b, x)) : Dg.Eq(_, Nat.add(Nat.mul(x, a), Nat.mul(x, b)))
+  %Equal.sym(Nat, Nat.mul(Nat.add(a, b), x), Nat.add(Nat.mul(a, x), Nat.mul(b, x)), L.mul.add(a, b, x)) : Dg.Eq(_, Nat.add(Nat.mul(x, a), Nat.mul(x, b)))
   %Equal.sym(Nat, Nat.mul(a, x), Nat.mul(x, a), mul.comm(a, x)) : Dg.Eq(Nat.add(_, Nat.mul(b, x)), Nat.add(Nat.mul(x, a), Nat.mul(x, b)))
   Equal.cong(Nat, Nat, n => Nat.add(Nat.mul(x, a), n), Nat.mul(b, x), Nat.mul(x, b), mul.comm(b, x))
 
@@ -763,33 +754,33 @@ def mul.nonzero(x: Nat, y: Nat, hx: {Nat.is_eq(x, 0n) == False{} : Bool}, hy: {N
     case 1n+_ 1n+_:
       {==}
 
-def mul.mono.l(x: Nat, y: Nat, +b: Nat, h: Li.Le(x, y)) -> Li.Le(Nat.mul(x, b), Nat.mul(y, b)):
+def mul.mono.l(x: Nat, y: Nat, +b: Nat, h: L.Le(x, y)) -> L.Le(Nat.mul(x, b), Nat.mul(y, b)):
   match x y:
     case 0n +y0:
       K.le.of_zero(Nat.mul(y0, b))
     case 1n+_ 0n:
-      K.ff(Li.Le(Nat.mul(x, b), 0n), h)
+      K.ff(L.Le(Nat.mul(x, b), 0n), h)
     case 1n++p 1n++q:
       K.le.mono(b, Nat.mul(p, b), Nat.mul(q, b), mul.mono.l(p, q, b, h))
 
-def le.double.bit(o: Bool, +m: Nat) -> Li.Le(Nat.double(m), Q.bit(o, m)):
+def le.double.bit(o: Bool, +m: Nat) -> L.Le(Nat.double(m), Q.bit(o, m)):
   match o:
     case False{}:
       K.le.refl(Nat.double(m))
     case True{}:
       K.le.succ(Nat.double(m), Nat.double(m), K.le.refl(Nat.double(m)))
 
-def le.double.half(+a: Nat) -> Li.Le(Nat.double(Q.half(a)), a):
-  %Q.halves(a) : Li.Le(Nat.double(Q.half(a)), _)
+def le.double.half(+a: Nat) -> L.Le(Nat.double(Q.half(a)), a):
+  %Q.halves(a) : L.Le(Nat.double(Q.half(a)), _)
   le.double.bit(Q.odd(a), Q.half(a))
 
-def half.mul.l(+a: Nat, +b: Nat) -> Li.Le(Nat.mul(Q.half(a), b), Q.half(Nat.mul(a, b))):
-  %Dg.half.double(Nat.mul(Q.half(a), b)) : Li.Le(_, Q.half(Nat.mul(a, b)))
+def half.mul.l(+a: Nat, +b: Nat) -> L.Le(Nat.mul(Q.half(a), b), Q.half(Nat.mul(a, b))):
+  %Dg.half.double(Nat.mul(Q.half(a), b)) : L.Le(_, Q.half(Nat.mul(a, b)))
   Dg.half.mono(Nat.double(Nat.mul(Q.half(a), b)), Nat.mul(a, b),
-    (%Su.mul.even(Q.half(a), b) : Li.Le(_, Nat.mul(a, b));
+    (%Su.mul.even(Q.half(a), b) : L.Le(_, Nat.mul(a, b));
      mul.mono.l(Nat.double(Q.half(a)), a, b, le.double.half(a))))
 
-def halved.mul.l(u: Nat, +a: Nat, +b: Nat) -> Li.Le(Nat.mul(Q.halved(u, a), b), Q.halved(u, Nat.mul(a, b))):
+def halved.mul.l(u: Nat, +a: Nat, +b: Nat) -> L.Le(Nat.mul(Q.halved(u, a), b), Q.halved(u, Nat.mul(a, b))):
   match u:
     case 0n:
       K.le.refl(Nat.mul(a, b))
@@ -797,15 +788,15 @@ def halved.mul.l(u: Nat, +a: Nat, +b: Nat) -> Li.Le(Nat.mul(Q.halved(u, a), b), 
       K.le.trans(Nat.mul(Q.halved(p, Q.half(a)), b), Q.halved(p, Nat.mul(Q.half(a), b)), Q.halved(p, Q.half(Nat.mul(a, b))),
         halved.mul.l(p, Q.half(a), b), Dg.halved.mono(p, Nat.mul(Q.half(a), b), Q.half(Nat.mul(a, b)), half.mul.l(a, b)))
 
-def halved.mul(+u: Nat, +v: Nat, +a: Nat, +b: Nat) -> Li.Le(Nat.mul(Q.halved(u, a), Q.halved(v, b)), Q.halved(Nat.add(u, v), Nat.mul(a, b))):
-  %Equal.sym(Nat, Q.halved(Nat.add(u, v), Nat.mul(a, b)), Q.halved(v, Q.halved(u, Nat.mul(a, b))), Dg.halved.add(u, v, Nat.mul(a, b))) : Li.Le(Nat.mul(Q.halved(u, a), Q.halved(v, b)), _)
+def halved.mul(+u: Nat, +v: Nat, +a: Nat, +b: Nat) -> L.Le(Nat.mul(Q.halved(u, a), Q.halved(v, b)), Q.halved(Nat.add(u, v), Nat.mul(a, b))):
+  %Equal.sym(Nat, Q.halved(Nat.add(u, v), Nat.mul(a, b)), Q.halved(v, Q.halved(u, Nat.mul(a, b))), Dg.halved.add(u, v, Nat.mul(a, b))) : L.Le(Nat.mul(Q.halved(u, a), Q.halved(v, b)), _)
   K.le.trans(Nat.mul(Q.halved(u, a), Q.halved(v, b)), Q.halved(v, Nat.mul(Q.halved(u, a), b)), Q.halved(v, Q.halved(u, Nat.mul(a, b))),
-    (%Equal.sym(Nat, Nat.mul(Q.halved(u, a), Q.halved(v, b)), Nat.mul(Q.halved(v, b), Q.halved(u, a)), mul.comm(Q.halved(u, a), Q.halved(v, b))) : Li.Le(_, Q.halved(v, Nat.mul(Q.halved(u, a), b)));
-     %Equal.sym(Nat, Nat.mul(Q.halved(u, a), b), Nat.mul(b, Q.halved(u, a)), mul.comm(Q.halved(u, a), b)) : Li.Le(Nat.mul(Q.halved(v, b), Q.halved(u, a)), Q.halved(v, _));
+    (%Equal.sym(Nat, Nat.mul(Q.halved(u, a), Q.halved(v, b)), Nat.mul(Q.halved(v, b), Q.halved(u, a)), mul.comm(Q.halved(u, a), Q.halved(v, b))) : L.Le(_, Q.halved(v, Nat.mul(Q.halved(u, a), b)));
+     %Equal.sym(Nat, Nat.mul(Q.halved(u, a), b), Nat.mul(b, Q.halved(u, a)), mul.comm(Q.halved(u, a), b)) : L.Le(Nat.mul(Q.halved(v, b), Q.halved(u, a)), Q.halved(v, _));
      halved.mul.l(v, b, Q.halved(u, a))),
     Dg.halved.mono(v, Nat.mul(Q.halved(u, a), b), Q.halved(u, Nat.mul(a, b)), halved.mul.l(u, a, b)))
 
-def top.le.if(c: Bool, +p: Nat, +n: Nat, +q: Nat, +top: Dg.Top(p, n), +h: Li.Le(1n, Q.halved(q, n)), +e: {Nat.is_lt(p, q) == c : Bool}) -> Li.Le(q, p):
+def top.le.if(c: Bool, +p: Nat, +n: Nat, +q: Nat, +top: Dg.Top(p, n), +h: L.Le(1n, Q.halved(q, n)), +e: {Nat.is_lt(p, q) == c : Bool}) -> L.Le(q, p):
   match c:
     case False{}:
       K.lt.not(p, q, e)
@@ -817,12 +808,12 @@ def top.le.if(c: Bool, +p: Nat, +n: Nat, +q: Nat, +top: Dg.Top(p, n), +h: Li.Le(
              %Equal.sym(Nat, Q.halved(Nat.add(p, 1n+d), n), Q.halved(1n+d, Q.halved(p, n)), Dg.halved.add(p, 1n+d, n)) : Dg.Eq(_, 0n);
              %Equal.sym(Nat, Q.halved(p, n), 1n, top) : Dg.Eq(Q.halved(1n+d, _), 0n);
              Dg.halved.zero(d)) : Dg.Eq(Q.halved(q, n), 0n)}
-      K.ff(Li.Le(q, p), (%z : Li.Le(1n, _); h))
+      K.ff(L.Le(q, p), (%z : L.Le(1n, _); h))
 
-def top.mul.ge(+a: Nat, +b: Nat, +p: Nat, +ha: Dg.Top(23n, a), +hb: Dg.Top(23n, b), +hp: Dg.Top(p, Nat.mul(a, b))) -> Li.Le(46n, p):
-  +h1 = {(%ha : Li.Le(Nat.mul(_, 1n), Q.halved(46n, Nat.mul(a, b)));
-          %hb : Li.Le(Nat.mul(Q.halved(23n, a), _), Q.halved(46n, Nat.mul(a, b)));
-          halved.mul(23n, 23n, a, b)) : Li.Le(1n, Q.halved(46n, Nat.mul(a, b)))}
+def top.mul.ge(+a: Nat, +b: Nat, +p: Nat, +ha: Dg.Top(23n, a), +hb: Dg.Top(23n, b), +hp: Dg.Top(p, Nat.mul(a, b))) -> L.Le(46n, p):
+  +h1 = {(%ha : L.Le(Nat.mul(_, 1n), Q.halved(46n, Nat.mul(a, b)));
+          %hb : L.Le(Nat.mul(Q.halved(23n, a), _), Q.halved(46n, Nat.mul(a, b)));
+          halved.mul(23n, 23n, a, b)) : L.Le(1n, Q.halved(46n, Nat.mul(a, b)))}
   top.le.if(Nat.is_lt(p, 46n), p, Nat.mul(a, b), 46n, hp, h1, {==})
 
 # Decomposition mod 2^k
@@ -945,7 +936,7 @@ def mul.m.eq(+a: Nat, +b: Nat, +fa: Ne.Fits(24n, a), +fb: Ne.Fits(24n, b)) ->
             %Equal.sym(Nat, Nat.mul(a, Q.times2(8n, b1)), Q.times2(8n, Nat.mul(a, b1)), mul.times2.r(8n, a, b1)) : Dg.Eq(Nat.add(Q.times2(8n, w), u_lo), Nat.add(_, u));
             %Equal.sym(Nat, Q.times2(8n, w), Nat.add(Q.times2(8n, u_hi), Q.times2(8n, Nat.mul(a, b1))), Cl.times2.sum(8n, u_hi, Nat.mul(a, b1))) : Dg.Eq(Nat.add(_, u_lo), Nat.add(Q.times2(8n, Nat.mul(a, b1)), u));
             %split(8n, u) : Dg.Eq(Nat.add(Nat.add(Q.times2(8n, u_hi), Q.times2(8n, Nat.mul(a, b1))), u_lo), Nat.add(Q.times2(8n, Nat.mul(a, b1)), _));
-            Li.eq([Q.times2(8n, u_hi), Q.times2(8n, Nat.mul(a, b1)), u_lo], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{2n}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{2n}}}, Unit{}, {==}, {==})) :
+            L.eq([Q.times2(8n, u_hi), Q.times2(8n, Nat.mul(a, b1)), u_lo], [], L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, {==})) :
            Dg.Eq(Nat.add(Q.times2(8n, w), u_lo), Nat.mul(a, b01))}
   +fw = {(%Cl.upper(8n, w, u_lo, fu_lo) : Ne.Fits(32n, _);
           %Equal.sym(Nat, Nat.add(Q.times2(8n, w), u_lo), Nat.mul(a, b01), ab01) : Ne.Fits(32n, Q.halved(8n, _));
@@ -974,7 +965,7 @@ def mul.m.eq(+a: Nat, +b: Nat, +fa: Ne.Fits(24n, a), +fb: Ne.Fits(24n, b)) ->
              %Dg.times2.add(8n, 8n, w_hi) : Dg.Eq(Nat.add(Q.times2(16n, hi), rem16), Nat.add(Q.times2(16n, Nat.mul(a, b2)), Nat.add(Nat.add(_, Q.times2(8n, w_lo)), u_lo)));
              %Equal.sym(Nat, Q.times2(16n, hi), Nat.add(Q.times2(16n, w_hi), Q.times2(16n, Nat.mul(a, b2))), Cl.times2.sum(16n, w_hi, Nat.mul(a, b2))) :
                Dg.Eq(Nat.add(_, rem16), Nat.add(Q.times2(16n, Nat.mul(a, b2)), Nat.add(Nat.add(Q.times2(16n, w_hi), Q.times2(8n, w_lo)), u_lo)));
-             Li.eq([Q.times2(16n, w_hi), Q.times2(16n, Nat.mul(a, b2)), Q.times2(8n, w_lo), u_lo], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.v{3n}}}, Unit{}, {==}, {==})) :
+             L.eq([Q.times2(16n, w_hi), Q.times2(16n, Nat.mul(a, b2)), Q.times2(8n, w_lo), u_lo], [], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.P{L.V{1n}, L.P{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}}, {==})) :
             Dg.Eq(Nat.add(Q.times2(16n, hi), rem16), Nat.mul(a, b))}
   +h_hi_nat = {(%ab_eq : Dg.Eq(Q.halved(16n, _), hi); Cl.upper(16n, hi, rem16, frem16)) : Dg.Eq(Q.halved(16n, Nat.mul(a, b)), hi)}
   +b2_eq = {Equal.sym(Nat, Q.halved(16n, b), b2, Dg.halved.add(8n, 8n, b)) : Dg.Eq(b2, Q.halved(16n, b))}
@@ -1015,8 +1006,8 @@ def mul.m.eq(+a: Nat, +b: Nat, +fa: Ne.Fits(24n, a), +fb: Ne.Fits(24n, b)) ->
 def shift24.eq(+x: U32, +g: Nat, +k: Nat, +d: Nat, +hv: {Vi.DigV(x) == Gr.U(g) : U32}, +top: Dg.Top(k, g), +kd: Dg.Eq(Nat.add(d, k), 23n)) ->
   {Shift24(x) == Gr.U(d) : U32}:
   %Equal.sym(U32, Vi.DigV(x), Gr.U(g), hv) : {U32.sub(24, Le.Len(_)) == Gr.U(d) : U32}
-  %Equal.sym(U32, Le.Len(Gr.U(g)), Gr.U(1n+k), Le.len(k, g, top, Li.le([k, d], [Li.Two{Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, Li.E.k{23n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{32n}, (Li.eq.le(Li.Ev(Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, [k, d]), Li.Ev(Li.E.k{23n}, [k, d]), kd), Unit{}), {==}))) : {U32.sub(24, _) == Gr.U(d) : U32}
-  %(Gr.eq([d, k], [], Gr.G.s{Gr.G.n{Li.E.a{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}}, Gr.G.n{Li.E.v{0n}}, {==})) : {U32.sub(24, Gr.U(1n+k)) == _ : U32}
+  %Equal.sym(U32, Le.Len(Gr.U(g)), Gr.U(1n+k), Le.len(k, g, top, L.le([k, d], [L.F{L.P{L.V{1n}, L.V{0n}}, L.C{23n}}], L.P{L.C{1n}, L.V{0n}}, L.C{32n}, (L.eq.le(L.Ev(L.P{L.V{1n}, L.V{0n}}, [k, d]), L.Ev(L.C{23n}, [k, d]), kd), {==})))) : {U32.sub(24, _) == Gr.U(d) : U32}
+  %(Gr.eq([d, k], [], Gr.G.s{Gr.G.n{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}}, Gr.G.n{L.P{L.C{1n}, L.V{1n}}}}, Gr.G.n{L.V{0n}}, {==})) : {U32.sub(24, Gr.U(1n+k)) == _ : U32}
   %Equal.sym(Nat, Nat.add(d, k), 23n, kd) : {U32.sub(24, Gr.U(1n+k)) == U32.sub(Gr.U(1n+_), Gr.U(1n+k)) : U32}
   {==}
 
@@ -1024,7 +1015,7 @@ def allv.eq(+x: U32, +g: Nat, +k: Nat, +d: Nat, +hv: {Vi.DigV(x) == Gr.U(g) : U3
   {AllV(x) == Gr.U(Q.times2(d, g)) : U32}:
   %Equal.sym(U32, Shift24(x), Gr.U(d), shift24.eq(x, g, k, d, hv, top, kd)) : {O.Left(Vi.DigV(x), Wo.Bits(_)) == Gr.U(Q.times2(d, g)) : U32}
   %Equal.sym(U32, Vi.DigV(x), Gr.U(g), hv) : {O.Left(_, Wo.Bits(Gr.U(d))) == Gr.U(Q.times2(d, g)) : U32}
-  %Equal.sym(Nat, Wo.Bits(Gr.U(d)), d, Ro.amount(d, K.le.lt(d, 32n, Li.le([d, k], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{23n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{32n}, (Li.eq.le(Li.Ev(Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, [d, k]), Li.Ev(Li.E.k{23n}, [d, k]), kd), Unit{}), {==})))) : {O.Left(Gr.U(g), _) == Gr.U(Q.times2(d, g)) : U32}
+  %Equal.sym(Nat, Wo.Bits(Gr.U(d)), d, Ro.amount(d, K.le.lt(d, 32n, L.le([d, k], [L.F{L.P{L.V{0n}, L.V{1n}}, L.C{23n}}], L.P{L.C{1n}, L.V{0n}}, L.C{32n}, (L.eq.le(L.Ev(L.P{L.V{0n}, L.V{1n}}, [d, k]), L.Ev(L.C{23n}, [d, k]), kd), {==}))))) : {O.Left(Gr.U(g), _) == Gr.U(Q.times2(d, g)) : U32}
   Nu.left(d, g)
 
 def alle.eq(+x: U32, +g: Nat, +e: Nat, +k: Nat, +d: Nat, +hv: {Vi.DigV(x) == Gr.U(g) : U32}, +he: {Vi.DigE(x) == Gr.U(1n+e) : U32}, +top: Dg.Top(k, g), +kd: Dg.Eq(Nat.add(d, k), 23n)) ->
@@ -1062,7 +1053,7 @@ def digits.eq(+k: Nat, +g: Nat, +dxy: Nat, +j: Nat, +r: Nat, +jr: Dg.Eq(Nat.add(
   %jr : Dg.Eq(Dg.Lose(k, Q.times2(25n, g)), Dg.Lose(_, Q.times2(25n, m)))
   %Equal.sym(Nat, Dg.Lose(Nat.add(25n, r), Q.times2(25n, m)), Dg.Lose(r, m), Dg.lose.scale(r, 25n, m)) : Dg.Eq(Dg.Lose(k, Q.times2(25n, g)), _)
   %Dg.lose.add(16n, r, Q.times2(dxy, g)) : Dg.Eq(Dg.Lose(k, Q.times2(25n, g)), _)
-  Dg.lose.move(k, 25n, Nat.add(16n, r), dxy, g, Li.eq([k, dxy, r, j], [Li.Two{Li.E.v{3n}, Li.E.a{Li.E.k{25n}, Li.E.v{2n}}}, Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.k{16n}, Li.E.v{3n}}}], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.a{Li.E.k{16n}, Li.E.v{2n}}, Li.E.k{25n}}, (Li.flip(Li.E.a{Li.E.k{25n}, Li.E.v{2n}}, Li.E.v{3n}, [k, dxy, r, j], jr), (Li.flip(Li.E.a{Li.E.k{16n}, Li.E.v{3n}}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, [k, dxy, r, j], pk), Unit{})), {==}, {==}))
+  Dg.lose.move(k, 25n, Nat.add(16n, r), dxy, g, L.eq([k, dxy, r, j], [L.F{L.V{3n}, L.P{L.C{25n}, L.V{2n}}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.C{16n}, L.V{3n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.C{16n}, L.V{2n}}, L.C{25n}}, (L.flip(L.P{L.C{25n}, L.V{2n}}, L.V{3n}, [k, dxy, r, j], jr), (L.flip(L.P{L.C{16n}, L.V{3n}}, L.P{L.V{0n}, L.V{1n}}, [k, dxy, r, j], pk), {==}))))
 
 def some.nz(w: Nat, n: Nat, +f: Ne.Fits(w, n), +z: {Nat.is_eq(n, 0n) == False{} : Bool}) -> Dg.Some(w, n):
   match n:
@@ -1071,20 +1062,20 @@ def some.nz(w: Nat, n: Nat, +f: Ne.Fits(w, n), +z: {Nat.is_eq(n, 0n) == False{} 
     case 1n+p:
       Dg.some(w, p, f)
 
-def top.le.of(+w: Nat, +n: Nat, +p: Nat, +tp: Dg.Top(p, n), s: Dg.Some(w, n)) -> Li.Le(1n+p, w):
+def top.le.of(+w: Nat, +n: Nat, +p: Nat, +tp: Dg.Top(p, n), s: Dg.Some(w, n)) -> L.Le(1n+p, w):
   (+q, r0) = s
   (+tq, +lq) = r0
-  %Equal.sym(Nat, p, q, Dg.top.same(p, q, n, tp, tq)) : Li.Le(1n+_, w)
+  %Equal.sym(Nat, p, q, Dg.top.same(p, q, n, tp, tq)) : L.Le(1n+_, w)
   lq
 
 def num.at(+x: U32, +y: U32, +sx: Bool, +ex: Nat, +gx: Nat, +sy: Bool, +ey: Nat, +gy: Nat,
-  +mex: Li.Le(ex, 253n), +mey: Li.Le(ey, 253n), +fgx: Ne.Fits(24n, gx), +fgy: Ne.Fits(24n, gy),
+  +mex: L.Le(ex, 253n), +mey: L.Le(ey, 253n), +fgx: Ne.Fits(24n, gx), +fgy: Ne.Fits(24n, gy),
   +digx: K.P2({Vi.DigV(Vi.Abs(x)) == Gr.U(gx) : U32}, {Vi.DigE(Vi.Abs(x)) == Gr.U(1n+ex) : U32}),
   +digy: K.P2({Vi.DigV(Vi.Abs(y)) == Gr.U(gy) : U32}, {Vi.DigE(Vi.Abs(y)) == Gr.U(1n+ey) : U32}),
   +hs: {Sign.xor(x, y) == Ro.Sign(Bool.xor(sx, sy)) : U32},
-  +kx: Nat, +tkx: Dg.Top(kx, gx), +lkx: Li.Le(1n+kx, 24n),
-  +ky: Nat, +tky: Dg.Top(ky, gy), +lky: Li.Le(1n+ky, 24n),
-  +k: Nat, +tk: Dg.Top(k, Nat.mul(gx, gy)), +lk: Li.Le(1n+k, 48n),
+  +kx: Nat, +tkx: Dg.Top(kx, gx), +lkx: L.Le(1n+kx, 24n),
+  +ky: Nat, +tky: Dg.Top(ky, gy), +lky: L.Le(1n+ky, 24n),
+  +k: Nat, +tk: Dg.Top(k, Nat.mul(gx, gy)), +lk: L.Le(1n+k, 48n),
   +c0: Nat, +hc0: {c0 == U32.to_nat(65238) : Nat}) ->
   {Mul.num(x, y) == Mt.Out(48n, Mt.Num(47n, Bool.xor(sx, sy), Nat.mul(gx, gy), U32.sub(U32.add(Vi.Low(ex), Vi.Low(ey)), 65536))) : U32}:
   (+hvx, +hex) = digx
@@ -1107,38 +1098,38 @@ def num.at(+x: U32, +y: U32, +sx: Bool, +ex: Nat, +gx: Nat, +sy: Bool, +ey: Nat,
   +p = Nat.add(k, dxy)
   +tp_q = {Dg.top.times2(k, dxy, g, tk) : Dg.Top(p, Q.times2(dxy, g))}
   +tp = {(%Equal.sym(Nat, Nat.mul(a, b), Q.times2(dxy, g), ab_eq) : Dg.Top(p, _); tp_q) : Dg.Top(p, Nat.mul(a, b))}
-  +p_ge = {top.mul.ge(a, b, p, ta, tb, tp) : Li.Le(46n, p)}
+  +p_ge = {top.mul.ge(a, b, p, ta, tb, tp) : L.Le(46n, p)}
   +ab_nz = {mul.nonzero(a, b, Vi.some.of(a, ta), Vi.some.of(b, tb)) : {Nat.is_eq(Nat.mul(a, b), 0n) == False{} : Bool}}
-  +p_le = {top.le.of(48n, Nat.mul(a, b), p, tp, some.nz(48n, Nat.mul(a, b), Su.fits.mul(24n, 24n, a, b, fa, fb), ab_nz)) : Li.Le(1n+p, 48n)}
+  +p_le = {top.le.of(48n, Nat.mul(a, b), p, tp, some.nz(48n, Nat.mul(a, b), Su.fits.mul(24n, 24n, a, b, fa, fb), ab_nz)) : L.Le(1n+p, 48n)}
   +j = Nat.sub(p, 16n)
   +j1 = Nat.sub(p, 17n)
   +r = Nat.sub(j, 25n)
-  +pj = {K.le.sub(16n, p, Li.le([p], [Li.Two{Li.E.k{46n}, Li.E.v{0n}}], Li.E.k{16n}, Li.E.v{0n}, (p_ge, Unit{}), {==})) : Dg.Eq(Nat.add(16n, j), p)}
-  +pj1 = {K.le.sub(17n, p, Li.le([p], [Li.Two{Li.E.k{46n}, Li.E.v{0n}}], Li.E.k{17n}, Li.E.v{0n}, (p_ge, Unit{}), {==})) : Dg.Eq(Nat.add(17n, j1), p)}
-  +jr = {K.le.sub(25n, j, Li.le([j, p], [Li.Two{Li.E.k{46n}, Li.E.v{1n}}, Li.Two{Li.E.v{1n}, Li.E.a{Li.E.k{16n}, Li.E.v{0n}}}], Li.E.k{25n}, Li.E.v{0n}, (p_ge, (Li.eq.le(Li.Ev(Li.E.v{1n}, [j, p]), Li.Ev(Li.E.a{Li.E.k{16n}, Li.E.v{0n}}, [j, p]), Li.flip(Li.E.a{Li.E.k{16n}, Li.E.v{0n}}, Li.E.v{1n}, [j, p], pj)), Unit{})), {==})) : Dg.Eq(Nat.add(25n, r), j)}
+  +pj = {K.le.sub(16n, p, L.le([p], [L.F{L.C{46n}, L.V{0n}}], L.C{16n}, L.V{0n}, (p_ge, {==}))) : Dg.Eq(Nat.add(16n, j), p)}
+  +pj1 = {K.le.sub(17n, p, L.le([p], [L.F{L.C{46n}, L.V{0n}}], L.C{17n}, L.V{0n}, (p_ge, {==}))) : Dg.Eq(Nat.add(17n, j1), p)}
+  +jr = {K.le.sub(25n, j, L.le([j, p], [L.F{L.C{46n}, L.V{1n}}, L.F{L.V{1n}, L.P{L.C{16n}, L.V{0n}}}], L.C{25n}, L.V{0n}, (p_ge, (L.eq.le(L.Ev(L.V{1n}, [j, p]), L.Ev(L.P{L.C{16n}, L.V{0n}}, [j, p]), L.flip(L.P{L.C{16n}, L.V{0n}}, L.V{1n}, [j, p], pj)), {==})))) : Dg.Eq(Nat.add(25n, r), j)}
   +m = Dg.Lose(16n, Nat.mul(a, b))
-  +hm = {(%Li.eq([j1, j, p], [Li.Two{Li.E.v{2n}, Li.E.a{Li.E.k{16n}, Li.E.v{1n}}}, Li.Two{Li.E.a{Li.E.k{17n}, Li.E.v{0n}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (Li.flip(Li.E.a{Li.E.k{16n}, Li.E.v{1n}}, Li.E.v{2n}, [j1, j, p], pj), (pj1, Unit{})), {==}, {==}) : Dg.Top(_, m);
-          Dg.top.lose(j1, 16n, Nat.mul(a, b), (%Equal.sym(Nat, 1n+Nat.add(j1, 16n), p, Li.eq([j1, p], [Li.Two{Li.E.a{Li.E.k{17n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{16n}}}, Li.E.v{1n}, (pj1, Unit{}), {==}, {==})) : Dg.Top(_, Nat.mul(a, b)); tp))) : Dg.Top(j, m)}
-  +lm = {Li.le([j, p], [Li.Two{Li.E.a{Li.E.k{16n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{48n}}], Li.E.v{0n}, Li.E.k{31n}, (Li.eq.le(Li.Ev(Li.E.a{Li.E.k{16n}, Li.E.v{0n}}, [j, p]), Li.Ev(Li.E.v{1n}, [j, p]), pj), (p_le, Unit{})), {==}) : Li.Le(j, 31n)}
+  +hm = {(%L.eq([j1, j, p], [L.F{L.V{2n}, L.P{L.C{16n}, L.V{1n}}}, L.F{L.P{L.C{17n}, L.V{0n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (L.flip(L.P{L.C{16n}, L.V{1n}}, L.V{2n}, [j1, j, p], pj), (pj1, {==}))) : Dg.Top(_, m);
+          Dg.top.lose(j1, 16n, Nat.mul(a, b), (%Equal.sym(Nat, 1n+Nat.add(j1, 16n), p, L.eq([j1, p], [L.F{L.P{L.C{17n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.C{16n}}}, L.V{1n}, (pj1, {==}))) : Dg.Top(_, Nat.mul(a, b)); tp))) : Dg.Top(j, m)}
+  +lm = {L.le([j, p], [L.F{L.P{L.C{16n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.C{48n}}], L.V{0n}, L.C{31n}, (L.eq.le(L.Ev(L.P{L.C{16n}, L.V{0n}}, [j, p]), L.Ev(L.V{1n}, [j, p]), pj), (p_le, {==}))) : L.Le(j, 31n)}
   +q = U32.sub(U32.add(Vi.Low(ex), Vi.Low(ey)), 65536)
   +fe = Mul.e(U32.sub(Gr.U(1n+ex), Gr.U(dx)), U32.sub(Gr.U(1n+ey), Gr.U(dy)))
   +exeyk = Nat.add(Nat.add(ex, ey), k)
   +x_exp = Nat.add(c0, exeyk)
-  +fx = {Su.fits.sum(c0, exeyk, 30n, c0.fits(c0, hc0), N.fits.le(30n, exeyk, 553n, Li.le([ex, ey, k], [Li.Two{Li.E.v{0n}, Li.E.k{253n}}, Li.Two{Li.E.v{1n}, Li.E.k{253n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{2n}}, Li.E.k{48n}}], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{2n}}, Li.E.k{553n}, (mex, (mey, (lk, Unit{}))), {==}), fits.bound())) : Ne.Fits(31n, x_exp)}
+  +fx = {Su.fits.sum(c0, exeyk, 30n, c0.fits(c0, hc0), N.fits.le(30n, exeyk, 553n, L.le([ex, ey, k], [L.F{L.V{0n}, L.C{253n}}, L.F{L.V{1n}, L.C{253n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.C{48n}}], L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.C{553n}, (mex, (mey, (lk, {==})))), fits.bound())) : Ne.Fits(31n, x_exp)}
   +hc0u = {c0.eq(c0, hc0) : {65238 == Gr.U(c0) : U32}}
   +c0sum = {(%Equal.sym(U32, 65238, Gr.U(c0), hc0u) : {U32.add(_, Gr.U(exeyk)) == Gr.U(x_exp) : U32};
              Equal.sym(U32, Gr.U(x_exp), U32.add(Gr.U(c0), Gr.U(exeyk)), Gr.nat(c0, exeyk))) : {U32.add(65238, Gr.U(exeyk)) == Gr.U(x_exp) : U32}}
   +eq_q = {Equal.trans(U32, U32.add(q, Gr.U(k)), U32.add(65238, Gr.U(exeyk)), Gr.U(x_exp),
-             Gr.eq([ex, ey, k], [], Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.k{65387}}, Gr.G.a{Gr.G.n{Li.E.v{1n}}, Gr.G.k{65387}}}, Gr.G.k{65536}}, Gr.G.n{Li.E.v{2n}}}, Gr.G.a{Gr.G.k{65238}, Gr.G.n{Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{2n}}}}, {==}), c0sum) :
+             Gr.eq([ex, ey, k], [], Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.k{65387}}, Gr.G.a{Gr.G.n{L.V{1n}}, Gr.G.k{65387}}}, Gr.G.k{65536}}, Gr.G.n{L.V{2n}}}, Gr.G.a{Gr.G.k{65238}, Gr.G.n{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}}}, {==}), c0sum) :
            {U32.add(q, Gr.U(k)) == Gr.U(x_exp) : U32}}
   +eq_fe = {Equal.trans(U32, U32.add(U32.add(fe, 65378), Gr.U(j)), U32.add(65238, Gr.U(exeyk)), Gr.U(x_exp),
               Equal.trans(U32, U32.add(U32.add(fe, 65378), Gr.U(j)),
                 U32.add(U32.sub(U32.add(65238, U32.add(Gr.U(ex), Gr.U(ey))), U32.add(Gr.U(dx), Gr.U(dy))), Gr.U(Nat.add(16n, j))),
                 U32.add(65238, Gr.U(exeyk)),
-                Gr.eq([ex, dx, ey, dy, j], [], Gr.G.a{Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.s{Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}, Gr.G.n{Li.E.v{1n}}}, Gr.G.s{Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}, Gr.G.n{Li.E.v{3n}}}}, Gr.G.k{126}}, Gr.G.k{65378}}, Gr.G.n{Li.E.v{4n}}}, Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.k{65238}, Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.n{Li.E.v{2n}}}}, Gr.G.a{Gr.G.n{Li.E.v{1n}}, Gr.G.n{Li.E.v{3n}}}}, Gr.G.n{Li.E.a{Li.E.k{16n}, Li.E.v{4n}}}}, {==}),
+                Gr.eq([ex, dx, ey, dy, j], [], Gr.G.a{Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.s{Gr.G.n{L.P{L.C{1n}, L.V{0n}}}, Gr.G.n{L.V{1n}}}, Gr.G.s{Gr.G.n{L.P{L.C{1n}, L.V{2n}}}, Gr.G.n{L.V{3n}}}}, Gr.G.k{126}}, Gr.G.k{65378}}, Gr.G.n{L.V{4n}}}, Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.k{65238}, Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.n{L.V{2n}}}}, Gr.G.a{Gr.G.n{L.V{1n}}, Gr.G.n{L.V{3n}}}}, Gr.G.n{L.P{L.C{16n}, L.V{4n}}}}, {==}),
                 (%Equal.sym(Nat, Nat.add(16n, j), Nat.add(k, Nat.add(dx, dy)), pj) :
                   {U32.add(U32.sub(U32.add(65238, U32.add(Gr.U(ex), Gr.U(ey))), U32.add(Gr.U(dx), Gr.U(dy))), Gr.U(_)) == U32.add(65238, Gr.U(exeyk)) : U32};
-                 Gr.eq([ex, ey, dx, dy, k], [], Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.k{65238}, Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.n{Li.E.v{1n}}}}, Gr.G.a{Gr.G.n{Li.E.v{2n}}, Gr.G.n{Li.E.v{3n}}}}, Gr.G.n{Li.E.a{Li.E.v{4n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}}, Gr.G.a{Gr.G.k{65238}, Gr.G.n{Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{4n}}}}, {==}))),
+                 Gr.eq([ex, ey, dx, dy, k], [], Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.k{65238}, Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.n{L.V{1n}}}}, Gr.G.a{Gr.G.n{L.V{2n}}, Gr.G.n{L.V{3n}}}}, Gr.G.n{L.P{L.V{4n}, L.P{L.V{2n}, L.V{3n}}}}}, Gr.G.a{Gr.G.k{65238}, Gr.G.n{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{4n}}}}, {==}))),
               c0sum) :
             {U32.add(U32.add(fe, 65378), Gr.U(j)) == Gr.U(x_exp) : U32}}
   +hd = {(%Equal.sym(Nat, Nat.mul(a, b), Q.times2(dxy, g), ab_eq) : Dg.Eq(Mt.Digits(k, g), Mt.Digits(j, Dg.Lose(16n, _)));
@@ -1152,7 +1143,7 @@ def num.at(+x: U32, +y: U32, +sx: Bool, +ex: Nat, +gx: Nat, +sy: Bool, +ey: Nat,
   Mt.meet(47n, s, g, q, k, x_exp, m, fe, j, tk, fg, lk, fx, eq_q, hm, lm, eq_fe, hd)
 
 def num.open(+x: U32, +y: U32, +sx: Bool, +ex: Nat, +gx: Nat, +sy: Bool, +ey: Nat, +gy: Nat,
-  +mex: Li.Le(ex, 253n), +mey: Li.Le(ey, 253n), +fgx: Ne.Fits(24n, gx), +fgy: Ne.Fits(24n, gy),
+  +mex: L.Le(ex, 253n), +mey: L.Le(ey, 253n), +fgx: Ne.Fits(24n, gx), +fgy: Ne.Fits(24n, gy),
   +digx: K.P2({Vi.DigV(Vi.Abs(x)) == Gr.U(gx) : U32}, {Vi.DigE(Vi.Abs(x)) == Gr.U(1n+ex) : U32}),
   +digy: K.P2({Vi.DigV(Vi.Abs(y)) == Gr.U(gy) : U32}, {Vi.DigE(Vi.Abs(y)) == Gr.U(1n+ey) : U32}),
   +hs: {Sign.xor(x, y) == Ro.Sign(Bool.xor(sx, sy)) : U32},
