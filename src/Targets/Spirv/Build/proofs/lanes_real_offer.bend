@@ -812,11 +812,7 @@ def root.holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Sn.Call.a()
   (frame.of(Lay(), {==}), Unit{})
 
 def root.call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Sn.Call.a(), Frame(), Cpu(6), V(0n), Cs(), Root()):
-<<<<<<< HEAD
-  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), (({==}, (root(0n, 57, 0, {==}, {==}, {==}), adr(0n, {==}, 28n, U32.to_nat(140288), 1122304, Rc.low(140288, U32.to_nat(140288), {==}, {==}), {==}, {==}, {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((root(0n, 0, 0, {==}, {==}, {==}), (root(0n, 1, 0, {==}, {==}, {==}), root(0n, 5, 0, {==}, {==}, {==}))), ((305, (True{}, ({==}, (root(0n, 64, 338, {==}, {==}, {==}), root(0n, 65, 68, {==}, {==}, {==}))))), Unit{}))))))))))))))))
-=======
   (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), ((({==}, {==}), (root(0n, 57, 0, {==}, {==}, {==}), adr(0n, {==}, 28n, U32.to_nat(140288), 1122304, Rc.low(140288, U32.to_nat(140288), {==}, {==}), {==}, {==}, {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((root(0n, 0, 0, {==}, {==}, {==}), (root(0n, 1, 0, {==}, {==}, {==}), root(0n, 5, 0, {==}, {==}, {==}))), ((305, (True{}, ({==}, (root(0n, 64, 338, {==}, {==}, {==}), root(0n, 65, 68, {==}, {==}, {==}))))), Unit{}))))))))))))))))
->>>>>>> claude/lucid-cori-bykx9j
 
 # what N.Lane.goes says, for a lane that is at its call now, in any memory m
 def status(l: Nat, +v: Mm.Buffers, +d0: S.Control.is(v, 0, 0)) -> N.Status.now(l, 8n, v, v):
@@ -863,21 +859,9 @@ def help.holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Help.call()
 def zeros() -> S.Words.zero(17n, V(1n), 2):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))
 
-def r1(+i: U32, lt: Yes(U32.is_lt(i, 512)), h: Yes(Is(U32.add(Start(1n), i), 0))) -> S.Control.is(V(1n), i, 0):
-  root(1n, i, 0, {==}, lt, h)
-
-def bare() -> S.Arrays.at(1n, Nums(), V(1n), Mem(), Help()):
-  (zeros(), (((Unit{}, (1n, ({==}, ({==}, ({==}, ((r1(36, {==}, {==}), r1(37, {==}, {==})), (r1(38, {==}, {==}), r1(39, {==}, {==})))))))), (Unit{}, Unit{})),
-    (18n, ({==}, ({==}, ({==}, ((r1(32, {==}, {==}), r1(33, {==}, {==})), (r1(34, {==}, {==}), r1(35, {==}, {==})))))))))
-
 def help.call() -> N.Call.at(Nums(), Marks(), 4n, 1n, Help.call(), Frame(), Cpu(106), V(1n), Cs(), Help()):
-<<<<<<< HEAD
-  (False{}, (105, (Help.args(), (({==}, ({==}, {==})), ({==}, ({==}, (help.args(), (({==}, help.holds()), (memory(1n), (help.space(), (({==}, (root(1n, 57, 0, {==}, {==}, {==}), adr(1n, {==}, 28n, U32.to_nat(13000), 104000, Rc.low(13000, U32.to_nat(13000), {==}, {==}), {==}, {==}, {==}, {==}, {==}))),
-    (bare(), (flats(), ({==}, ((root(1n, 0, 0, {==}, {==}, {==}), (root(1n, 1, 0, {==}, {==}, {==}), root(1n, 5, 0, {==}, {==}, {==}))),
-=======
   (False{}, (105, (Help.args(), (({==}, ({==}, {==})), ({==}, ({==}, (help.args(), (({==}, help.holds()), (memory(1n), (help.space(), ((({==}, {==}), (root(1n, 57, 0, {==}, {==}, {==}), adr(1n, {==}, 28n, U32.to_nat(13000), 104000, Rc.low(13000, U32.to_nat(13000), {==}, {==}), {==}, {==}, {==}, {==}, {==}))),
     (zeros(), (flats(), ({==}, ((root(1n, 0, 0, {==}, {==}, {==}), (root(1n, 1, 0, {==}, {==}, {==}), root(1n, 5, 0, {==}, {==}, {==}))),
->>>>>>> claude/lucid-cori-bykx9j
       (((root(1n, 64, 0, {==}, {==}, {==}), root(1n, 65, 0, {==}, {==}, {==})), ((root(1n, 32, 0, {==}, {==}, {==}), root(1n, 34, 0, {==}, {==}, {==})), (root(1n, 36, 0, {==}, {==}, {==}), root(1n, 38, 0, {==}, {==}, {==})))), {==}))))))))))))))))
 
 def Help.own() -> S.Own:

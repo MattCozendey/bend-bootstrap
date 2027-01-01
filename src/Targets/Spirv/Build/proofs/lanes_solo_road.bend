@@ -58,7 +58,7 @@ def Words() -> Data:
 
 # the road is that of a program with no limit
 def R(+fx: Ss.Fix) -> Ss.Fix:
-  He.With(fx, N.Pages.most())
+  He.With(fx, N.Pages.all())
 
 def T() -> Tr.Act:
   Tr.Act.turn{}
@@ -229,7 +229,7 @@ def stood.with(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m:
   (+has, (+r4, (_, +fi))) = pr
   stood.way(g, fx, s, c, k, m, x, hs, x0, u, z, v, blocks(g, fx, v, has), st,
     stood.here(g, fx, s, c, k, m, x, x0, u, blocks(g, fx, v, has), run,
-      Sb.at(g, fx, c, k, m, x, x0, u, v, co, few.of(fx, Hs.few(g, R(fx), v, Hs.has.fix(g, fx, N.Pages.most(), v, has), Sb.fine.with(fx, N.Pages.most(), fi))), sp, suits, Li.fst(N.Scan.none(u, N.Prog.two(g)), {W.Size(u, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, cin), cl,
+      Sb.at(g, fx, c, k, m, x, x0, u, v, co, few.of(fx, Hs.few(g, R(fx), v, Hs.has.fix(g, fx, N.Pages.all(), v, has), Sb.fine.with(fx, N.Pages.all(), fi))), sp, suits, Li.fst(N.Scan.none(u, N.Prog.two(g)), {W.Size(u, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, cin), cl,
         Hs.first(g, fx, v, u, m, x, has, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), Hs.within(j, False{}, la, 0n, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, Ca.goes.within(j, False{}, la, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, go))), r4, size.fits(N.Prog.two(g), fw), cin, arrays(g, c, k, x0, u, m, x, cl)))),
     la, Ab.call(g, 0n, c, k, x0, u, B.One(m, x), x, cl), Ab.way(j, la, g, x0, u, z, v, hs, go))
 
