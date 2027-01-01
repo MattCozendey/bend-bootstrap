@@ -14,7 +14,7 @@ GAP 1 (goes with the numbers 3, 24 and 29, for COUNTED and for me)
 
 PREMISES
 OTHER   Said.law, Takes.law, First.law (package 15; Asks.law is proven). Many.law of lanes_done_solo.bend (agent ends: the same step in the module of many lanes). Boot.law (BOOT).
-MINE    Comes.law (lanes_done_early.bend): the place of a call on the way is B.Came for the real lane. Starts.law (lanes_done_ends.bend): the walk of the last call ends, and the first part starts there.
+MINE    None open: Comes.law is LEMMA comes of lanes_done_comes.bend, and Starts.law is LEMMA starts of lanes_done_starts.bend.
         Tried to break them by reading: no input; an answer of 0 pages; the last turn of a part; a slice alone in control, and a slice among others; a spare word left from the turn before; no steps left (T13 came from that).
 
 CLOSED when these hold: Ends.law, Goes.law, and Ahead.law with Boot.law (3).
