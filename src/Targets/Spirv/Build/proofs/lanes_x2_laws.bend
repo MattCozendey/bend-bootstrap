@@ -72,14 +72,9 @@ def Module.law() -> Type:
 def Over(+t: N.Turn, +u: Mm.Buffers) -> Type:
   Sigma<Fl.Val, v => N.Means(t, N.Alone(Ss.Call.done{v}, None{})) & Gc.And(N.Works.now(t, N.Alone(Ss.Call.done{v}, None{}), u), Gc.And(N.Loaded(t, u), N.Question.now(u, N.Turn.two(t))))>
 
-def Turn.s(t: N.Turn) -> Fl.Step:
-  match t:
-    case N.Turn{_, _, s, _, _, _}:
-      s
-
 # What a dispatch leaves in the buffers u, all without marks. t: the turn with the epoch as it is now. c: the rank before, which is more than c2, the one after it. A program that never ends has none
 def Left(+z: X.Fixed, +t: N.Turn, +c: Maybe<&2, Nat>, +u: Mm.Buffers) -> Type:
-  Sigma<Maybe<&2, Nat>, c2 => (Over(t, u) | X.Work(z, t, u, c2) & X.Asked(z, Turn.s(t), u)) & Gc.And(X.Fewer(c, c2), Gc.And(X.Sized(z, u), S.Control.is(u, 1, 1)))>
+  Sigma<Maybe<&2, Nat>, c2 => (Over(t, u) | X.Work(False{}, z, t, u, c2) & X.Asked(z, X.Turn.s(t), u)) & Gc.And(X.Fewer(c, c2), Gc.And(X.Sized(z, u), S.Control.is(u, 1, 1)))>
 
 def Epoch.few(+e: U32) -> Data:
   S.Yes(U32.is_lt(U32.inc(e), 4294967294))
@@ -89,7 +84,7 @@ def Works.after(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp,
   Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), m), k, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sigma<U32, e2 => Epoch.few(e2) & Left(z, X.Turn.of(z, s, r, e2, w), c, u)>>
 
 def Works.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +c: Maybe<&2, Nat>, +bs: Mm.Buffers, +ls: Od.Lanes(), +k: Ln.Code, +m: Nat, +order: List<&2, Nat>) -> Type:
-  Legal(z, s) -> X.Lanes.fine(w0) -> X.Work(z, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), bs, c) -> M.Fits(d, X.Fixed.two(z), w, Mm.Buffers.settle(bs)) -> M.Answered(X.Fixed.two(z), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, k, m, Mm.Buffers.settle(bs)) ->
+  Legal(z, s) -> X.Lanes.fine(w0) -> X.Work(True{}, z, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), bs, c) -> M.Fits(d, X.Fixed.two(z), w, Mm.Buffers.settle(bs)) -> M.Answered(X.Fixed.two(z), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, k, m, Mm.Buffers.settle(bs)) ->
     Gc.And(Kept(z, Mm.Buffers.settle(bs)), Epoch.few(e)) ->
       Works.after(z, s, r, e, w, d, w0, c, bs, ls, k, m, order)
 
@@ -100,17 +95,13 @@ def Works.law() -> Type:
 # The host
 # --------
 
-# the buffers w that the host goes on with, for the status q: the same, or those with more pages
-def Answer(+q: U32, +bs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +w: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.And({q == 0 : U32}, {w == bs : Mm.Buffers}), Gc.And({q == 4 : U32}, {Sv.Spirv.grow(bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4), x, most) == Some{w} : Maybe<&2, Mm.Buffers>}))
-
 # before the next dispatch
 def Before(+z: X.Fixed, +t: N.Turn, +a: S.All, +c: Maybe<&2, Nat>, +w: Mm.Buffers) -> Data:
   Gc.And(N.Between(t, a, w), Gc.And(X.Ranked(c, z, t, a, w), Gc.And(M.Answered(X.Fixed.two(z), w), Gc.And(X.Sized(z, w), S.Control.is(w, 1, 1)))))
 
 # status 5, and the driver has limits; or the host goes on with the buffers v
 def Works.host.after(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:
-  Gc.Alt(Gc.And({Sv.Spirv.control(bs, 0) == 5 : U32}, {X.Run.free(X.Fixed.run(z)) == False{} : Bool}), Gc.And({Sv.Spirv.control(bs, 0) == 6 : U32}, N.Stuck(X.Fixed.g(z), s))) | N.Means(X.Turn.of(z, s, r, e, w), a) & Sigma<Mm.Buffers, v => Gc.And(Answer(Sv.Spirv.control(bs, 0), bs, x, X.Fixed.most(z), v), Before(z, X.Turn.of(z, s, r, e, w), a, c, Mm.Buffers.settle(On.Fresh(v, n))))>
+  Gc.Alt(Gc.And({Sv.Spirv.control(bs, 0) == 5 : U32}, {X.Run.free(X.Fixed.run(z)) == False{} : Bool}), Gc.And({Sv.Spirv.control(bs, 0) == 6 : U32}, N.Stuck(X.Fixed.g(z), s))) | N.Means(X.Turn.of(z, s, r, e, w), a) & Sigma<Mm.Buffers, v => Gc.And(X.Given(Sv.Spirv.control(bs, 0), bs, x, X.Fixed.most(z), v), Before(z, X.Turn.of(z, s, r, e, w), a, c, Mm.Buffers.settle(On.Fresh(v, n))))>
 
 def Works.host.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:
   X.Fixed.fine(z) -> Br.Driver.gives(X.Fixed.driver(z), x) -> Epoch.few(e) -> N.Means(X.Turn.of(z, s, r, e, w), a) -> Gc.And(N.Between(X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs)), X.Ranked(c, z, X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs))) -> X.Asked(z, s, Mm.Buffers.settle(bs)) -> Kept(z, Mm.Buffers.settle(bs)) -> Works.host.after(z, s, r, e, w, a, c, x, n, bs)
