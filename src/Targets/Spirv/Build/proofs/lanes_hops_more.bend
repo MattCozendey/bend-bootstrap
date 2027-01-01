@@ -2,7 +2,7 @@
 # ============================================
 #
 # For Ways.hops.law of ./lanes_hops.bend. Turn.more and Turn.stays of ../../Machine/proofs/host/more.bend speak of one turn. Follows.more says them of the steps of the model along the run of Native: it is `follows` of ../../Link/proofs/ruled_ins_turns.bend, whose path says at each step also More.at. Without a proof yet: the law takes it as
-# a premise.
+# a premise. What is on words of the turn holds where the run of Native has the right words: Asked of ../../Link/proofs/asked.bend.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -24,12 +24,17 @@ import ../../Link/proofs/contracts.bend as Ic
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_hop.bend as H
+import ../../Link/proofs/asked.bend as Ad
 import ../../Link/proofs/ins_walk.bend as Wk
 import ../../Link/proofs/ruled_ins.bend as Iq
 import ../../Link/proofs/ruled_ins_hop.bend as Hq
 import ../../Link/proofs/ruled_ins_step.bend as Isq
 import ../../Link/proofs/ruled_ins_turns.bend as Itq
 import ../../Link/proofs/ruled_ins_walk.bend as Wkq
+import ../../Link/proofs/layout.bend as Ly
+import ../../Link/impl.bend as Lk
+import ../../../shared/place.bend as Pl
+import ../../Code/impl.bend as Cd
 import ./lanes_ways.bend as Wy
 
 # The steps
@@ -71,7 +76,7 @@ def Runs(+k: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, 
 def Follows.more(+ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env) -> Type:
   @+nf: Nat -> @+f: Nt.Fn -> @+us: List<&2, Nt.Wd> -> @+b: Nt.Ins -> @+st: I.St -> @+mc: I.Mch -> Wkq.Fit(nr, ev, I.Mch.m(mc)) -> {Wkq.Code(nr, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>} -> H.Comes(f, us, ev, H.Low(), st, I.Mch.m(mc), I.Mch.gs(mc), I.Mch.cfg(mc)) ->
     Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), I.Mch.gs(mc), oks), @+a: Wk.Aim -> Wkq.To(nr, a, Tg.Plain(Hq.TagRun(nr, nf, b, us, st, ev, oks)), I.Env.fs(ev)) ->
-      Runs(Itq.Most(nf, Wkq.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), ak, nr, a, ev, nf, f, b, us, st, oks, I.Mch.cfg(mc)))>
+      Ad.Asked(ak, nr, Ad.Aim.left(a), nf, b, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) -> Runs(Itq.Most(nf, Wkq.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), ak, nr, a, ev, nf, f, b, us, st, oks, I.Mch.cfg(mc)))>
 
 # the same with other inputs and requests
 def Env.streams(+ev: I.Env, +xs: Md.Bytes(), +qs: Md.Bytes()) -> I.Env:
@@ -80,6 +85,69 @@ def Env.streams(+ev: I.Env, +xs: Md.Bytes(), +qs: Md.Bytes()) -> I.Env:
 def Follows.any(+ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env) -> Type:
   @+xs: Md.Bytes() -> @+qs: Md.Bytes() -> Follows.more(ak, nr, Env.streams(ev, xs, qs))
 
-# LAW, open: each lane asks for something of its turns, and the steps do it
+# Where the functions start
+# -------------------------
+
+def Start(at: Maybe<&2, U32>, rest: Mo.Vs()) -> Mo.Vs():
+  match at:
+    case Some{a}:
+      Con{U32.inc(a), rest}
+    case None{}:
+      rest
+
+def Starts(fs: List<&2, Nt.Fun>, +ps: Pl.Places) -> Mo.Vs():
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{Nt.Fun{f, _, _}, rest}:
+      Start(Pl.Places.get(ps, Lk.Fn.key(f), 5), Starts(rest, ps))
+
+# none of ss is in the len words from a on, but for the one behind the first of them
+def Clear(ss: Mo.Vs(), +a: Nat, +len: Nat) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{+s, rest}:
+      Bool.not(Nat.is_lt(1n+a, U32.to_nat(s)) && Nat.is_lt(U32.to_nat(s), Nat.add(len, a))) && Clear(rest, a, len)
+
+def Laid.at(at: Maybe<&2, U32>, +len: Nat, +ss: Mo.Vs()) -> Bool:
+  match at:
+    case Some{a}:
+      Clear(ss, U32.to_nat(a), len)
+    case None{}:
+      True{}
+
+# nothing to keep away from
+def laid.one(at: Maybe<&2, U32>, +len: Nat) -> {Laid.at(at, len, Nil{}) == True{} : Bool}:
+  match at:
+    case Some{_}:
+      {==}
+    case None{}:
+      {==}
+
+# no function starts inside the code of a function. The places that the linker gives are so; I.Env.pe says it not
+def Laid(bs: List<&2, Cd.Body>, +ps: Pl.Places, +ss: Mo.Vs()) -> Bool:
+  match bs:
+    case Nil{}:
+      True{}
+    case Con{Cd.Body{f, _, _, ws}, rest}:
+      Laid.at(Pl.Places.get(ps, Lk.Fn.key(f), 5), List.length(&2, Cd.Word32, ws), ss) && Laid(rest, ps, ss)
+
+def Apart(+ev: I.Env, +ss: Mo.Vs()) -> Data:
+  {Laid(Ly.Source.here(I.Env.n(ev), I.Env.c(ev)), I.Env.ps(ev), ss) == True{} : Bool}
+
+def both(+a: Bool, b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {(a && b) == True{} : Bool}:
+  %Equal.sym(Bool, a, True{}, h) : {(_ && b) == True{} : Bool}
+  g
+
+def laid.none(bs: List<&2, Cd.Body>, +ps: Pl.Places) -> {Laid(bs, ps, Nil{}) == True{} : Bool}:
+  match bs:
+    case Nil{}:
+      {==}
+    case Con{Cd.Body{+f, _, _, +ws}, +rest}:
+      both(Laid.at(Pl.Places.get(ps, Lk.Fn.key(f), 5), List.length(&2, Cd.Word32, ws), Nil{}), Laid(rest, ps, Nil{}), laid.one(Pl.Places.get(ps, Lk.Fn.key(f), 5), List.length(&2, Cd.Word32, ws)), laid.none(rest, ps))
+
+# LAW, open: the steps do what ak asks. q is also the rule that says which flags the lane may load. A walk takes Starts of its program for ss
 def Follows.law() -> Type:
-  @+ev: I.Env -> @+q: Ck.Rule -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> Sigma<&2, &1, Mo.Asks, ak => Follows.any(ak, q, ev)>
+  @+ev: I.Env -> @+q: Ck.Rule -> @+helper: Bool -> @+count: Maybe<&2, Nat> -> @+ss: Mo.Vs() -> @+words: Bool -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> Apart(ev, ss) ->
+    Follows.any(Mo.Asks{q, helper, count, ss, words}, q, ev)
