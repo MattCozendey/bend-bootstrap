@@ -241,7 +241,7 @@ def helper.done(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r:
       +w = {Bn.Pow(c) : Nat}
       +two = {N.Prog.two(g) : Nat}
       +bk = {Ba.banks(1n+i, r, Me.Bit(r), two, w, yb, z, hl, (c, (hc, {==})), an, J.banks.open(ix, g, q0, s, Me.Bit(r), e, w, 1n+i, w0, a, yb, op), tk) : N.Banks.now(z, two, Me.Bit(r), 2n+i, w)}
-      (z, (run, (an, (short.other(i, r, two, yb, z, g0, an), E.within(ix, g, q0, s, r, e, w, 1n+i, w0, a, yb, z, an, Inl{threes(i, two, yb, z, th)}, hl, pow.low(c, hc), J.helper.tells(ix, g, q0, s, r, e, w, i, w0, a, yb, z, q, en, jo, rd, cs, bk, an, J.epoch.open(ix, E.Turn(g, q0, s, r, e, w), i, w0, a, yb, op), kn), op)))))
+      (z, (run, (an, (short.other(i, r, two, yb, z, g0, an), E.within(ix, g, q0, s, r, e, w, 1n+i, w0, a, yb, z, an, (Inl{threes(i, two, yb, z, th)}, Unit{}), hl, pow.low(c, hc), J.helper.tells(ix, g, q0, s, r, e, w, i, w0, a, yb, z, q, en, jo, rd, cs, bk, an, J.epoch.open(ix, E.Turn(g, q0, s, r, e, w), i, w0, a, yb, op), kn), op)))))
 
 def question(+ix: Maybe<&2, N.Far>, +t: N.Turn, +w0: Nat, +a: S.All, +yb: Mm.Buffers, h: Lane.Open.far(ix, t, 0n, w0, a, yb)) -> Lane.Question.open(yb, N.Turn.two(t)):
   match h:
@@ -253,13 +253,22 @@ def fits.host(+ix: Maybe<&2, N.Far>, +t: N.Turn, +w0: Nat, +a: S.All, +yb: Mm.Bu
     case ((_, (_, x)), _):
       x
 
+# the first lane asks for pages, or the program asked for none
+def asked.own(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, h: Lane.Question.open(yb, two)) -> Ta.Own(0n, two, yb, z):
+  (+s, (+x, (+a, (+p, (+m, ((sa, (_, (aa, _))), ((_, k), _))))))) = h
+  match k:
+    case Inl{Tuple{_, Tuple{e, _}}}:
+      Inr{Inr{(%e : S.Link.is(yb, two, G.At.asks(), _); aa)}}
+    case Inr{Tuple{e, _}}:
+      Inr{Inl{(%e : S.Control.is(yb, 0, _); sa)}}
+
 def first.done(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +w0: Nat, +a: S.All, +vs: Vs(), +bs: Mm.Buffers, +yb: Mm.Buffers, +hc: Gc.Le(c, 6n), +hl: Gc.Le(1n, Bn.Pow(c)), +sm: Sw.Small(N.Prog.two(g)), +vw: Root.View(N.Prog.two(g), yb), +fh: Ta.Fresh(ix, 0n), +op: Lane.Open.far(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb), h: Hp.Ex(Mm.Buffers, z => J1.Led(N.Prog.two(g), r, c, vs, bs, yb, z))) -> Hp.Ex(Mm.Buffers, z => Done(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, r, vs, bs, yb, z)):
   match h:
     case (+z, ((+run, (+an, (+tk, _))), (+q, (+en, (+jo, (+rd, (+cs, (+wo, (+v, (+kn, +ho)))))))))):
       +w = {Bn.Pow(c) : Nat}
       +two = {N.Prog.two(g) : Nat}
       +bk = {Ba.banks(0n, r, Me.Bit(r), two, w, yb, z, hl, (c, (hc, {==})), an, J.banks.open(ix, g, q0, s, Me.Bit(r), e, w, 0n, w0, a, yb, op), tk) : N.Banks.now(z, two, Me.Bit(r), 1n, w)}
-      (z, (run, (an, (short.first(r, two, c, yb, cs, wo, v, z, ho), E.within(ix, g, q0, s, r, e, w, 0n, w0, a, yb, z, an, Inr{fh}, hl, pow.low(c, hc), J1.first.tells(ix, g, q0, s, r, e, c, w0, a, yb, z, q, en, jo, rd, cs, wo, v, sm, vw, bk, question(ix, E.Turn(g, q0, s, r, e, w), w0, a, yb, op), fits.host(ix, E.Turn(g, q0, s, r, e, w), w0, a, yb, op), an, kn, ho), op)))))
+      (z, (run, (an, (short.first(r, two, c, yb, cs, wo, v, z, ho), E.within(ix, g, q0, s, r, e, w, 0n, w0, a, yb, z, an, (Inr{fh}, asked.own(two, yb, z, question(ix, E.Turn(g, q0, s, r, e, w), w0, a, yb, op))), hl, pow.low(c, hc), J1.first.tells(ix, g, q0, s, r, e, c, w0, a, yb, z, q, en, jo, rd, cs, wo, v, sm, vw, bk, question(ix, E.Turn(g, q0, s, r, e, w), w0, a, yb, op), fits.host(ix, E.Turn(g, q0, s, r, e, w), w0, a, yb, op), an, kn, ho), op)))))
 
 def fix.vars(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, h: Vars(l, two, b, w, vs, bs)) -> Ef.Fix(l, two, b, w, vs):
   match h:
