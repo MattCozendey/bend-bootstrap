@@ -40,6 +40,9 @@ import ../../Machine/proofs/turn_zones.bend as Tz
 import ../../Machine/proofs/walks_begin.bend as Wb
 import ../../Machine/proofs/width.bend as Wd
 import ./lanes_turn_puts.bend as P
+import ../../Machine/proofs/end_drops.bend as Ed
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -486,3 +489,26 @@ def end(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: 
   end.every(Of(Lu.End(), vs, v), two, b, k, f, h,
     Kc.code(Lu.End(), Con{Kn.Var{G.Vars(), Fk.Num(Fz.W(k))}, Tw.Vars(b, Tz.No(), Tz.No())}, Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Fk.Zones(b, k), 0, 0, 0, vs, v, Fz.Syms(two), Tw.at.end(b, k, h), (Ip.num(vs, Fz.Syms(two), G.Vars(), Fz.W(k), own.vars(b, two, k, vs, o)), hv), Unit{}, Fz.fars(two, f), sd),
     Rd.code(Lu.End(), False{}, G.Fc(), Tw.Few(), Con{Kn.Var{G.Fc(), Tw.Few()}, Tw.Vars(b, Tz.No(), Tz.No())}, Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Tw.Look(), 0, 0, vs, v, Fz.Syms(two), ws, u, Tw.read.any(b), (fc, hv), Unit{}, Fz.fars(two, f), sd, run, Inl{{==}}))
+
+# what the lane knows when its loop is over: how many of its entries it offers, or that its work has no result
+def Lasts(+vs: Vs(), +v: Mm.Buffers) -> Data:
+  Gc.Alt(Ip.At(vs, Nil{}, G.Fc(), Tw.Few()), Ed.Dropped(vs, v))
+
+def end.drops(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +f: Cs.Fits(two), +h: Yes(Nat.is_lt(k, 7n)), +r: L.Room(vs), +o: Own(b, two, k, vs), +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, l: Ed.Like(Lu.End(), G.When(Ed.Test(), Ed.Short()), vs, v), +run: {Me.Code.run(Lu.End(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}) -> Near(Lu.End(), two, b, k, vs, v):
+  match l:
+    case Tuple{+e, +q}:
+      +ss = {Syms(two, Gr.U(0n)) : Vs()}
+      +hv = {vars(b, two, k, Gr.U(0n), Tz.No(), Tz.No(), vs, r, o, Ip.free(vs, ss, G.Stage(), r, {==}), Ip.free(vs, ss, G.CH(), r, {==})) : Kn.Vars.hold(Tw.Vars(b, Tz.No(), Tz.No()), vs, ss)}
+      +sd = {side(Nil{}, two, Gr.U(0n), v, g, Unit{}) : Kn.Side.holds(Tz.Side(Nil{}, Nil{}), v, ss)}
+      end.every(Of(Lu.End(), vs, v), two, b, k, f, h,
+        Kc.code(Lu.End(), Con{Kn.Var{G.Vars(), Fk.Num(Fz.W(k))}, Tw.Vars(b, Tz.No(), Tz.No())}, Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Fk.Zones(b, k), 0, 0, 0, vs, v, Fz.Syms(two), Tw.at.end(b, k, h), (Ip.num(vs, Fz.Syms(two), G.Vars(), Fz.W(k), own.vars(b, two, k, vs, o)), hv), Unit{}, Fz.fars(two, f), sd),
+        (%Equal.sym(T.Touches(), Of(Lu.End(), vs, v), Of(G.When(Ed.Test(), Ed.Short()), vs, v), q) : Rd.All(_, Tw.Look(), Fz.Syms(two));
+          Rd.code(G.When(Ed.Test(), Ed.Short()), False{}, G.Fc(), Tw.Few(), Tw.Vars(b, Tz.No(), Tz.No()), Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Tw.Look(), 0, 0, vs, v, Fz.Syms(two), ws, u, Ed.read.short(b), hv, Unit{}, Fz.fars(two, f), sd, (%e : {_ == Some{Me.St{ws, u}} : Mst()}; run), Inl{{==}})))
+
+# LEMMA
+def last(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +f: Cs.Fits(two), +h: Yes(Nat.is_lt(k, 7n)), +r: L.Room(vs), +o: Own(b, two, k, vs), +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, l: Lasts(vs, v), +run: {Me.Code.run(Lu.End(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}) -> Near(Lu.End(), two, b, k, vs, v):
+  match l:
+    case Inl{+fc}:
+      end(b, two, k, vs, v, ws, u, f, h, r, o, g, fc, run)
+    case Inr{+d}:
+      end.drops(b, two, k, vs, v, ws, u, f, h, r, o, g, Ed.dropped(vs, v, d), run)
