@@ -6,6 +6,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/leg.bend as Leg
 import ../../../../Compiler/Native/proofs/hop.bend as Ho
@@ -26,7 +27,7 @@ def Collector(+ws: Words()) -> Nt.Fn:
 
 # a function with the words ws goes to the collector at once
 def Once(+fs: Funs(), +n: Nat, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Words(), +t: Nt.State) -> Data:
-  Gc.And(Gc.And({n == 1n+j : Nat}, {f1 == Collector(ws) : Nt.Fn}), Gc.And({List.length(&2, Nt.Wd, us) == 2n+List.length(&2, Nt.Wd, ws) : Nat}, {Ho.run(n, c, ws, s, fs) == Ho.tail(j, f1, us, t) : Nt.Res}))
+  Gc.And(Gc.And({n == 1n+j : Nat}, {f1 == Collector(ws) : Nt.Fn}), Gc.And(Gc.And({List.length(&2, Nt.Wd, us) == 2n+List.length(&2, Nt.Wd, ws) : Nat}, Gc.Le(List.length(&2, Nt.Wd, ws), Nu.n40())), {Ho.run(n, c, ws, s, fs) == Ho.tail(j, f1, us, t) : Nt.Res}))
 
 # the function f goes to the collector, and this one goes back to f
 def Twice(+fs: Funs(), +n: Nat, +f: Nt.Fn, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Words(), +t: Nt.State) -> Data:
