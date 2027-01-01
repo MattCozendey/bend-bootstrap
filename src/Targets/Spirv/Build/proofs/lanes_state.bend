@@ -312,8 +312,24 @@ def Tasks.fine(ts: List<&2, Task>, +bs: Blocks(), +s: Fl.Step) -> Type:
 
 # The value may be a list, as a call may give one to a frame: Flow asks only the last value of a run to be a term. That it is good is what the task that
 # takes it needs
+def Frame.env(f: Fl.Frame) -> Fl.Val:
+  match f:
+    case Fl.Frame{_, vs}:
+      vs
+
+def Beside.frame(r: Nc.Beside) -> Fl.Frame:
+  match r:
+    case Nc.Beside{_, _, _, g, _, _}:
+      g
+
+# The work for o came to the value y on some frames that it never took, and its frame takes y. This is data, so the state can be used twice; that y is the value on
+# all frames follows (`gives` of ./lanes_tasks_said.bend)
+def Said.gives(+bs: Blocks(), +b: Nc.Beside, +y: Fl.Val) -> Data:
+  Hp.Ex(Frames(), fs => Hp.Ex(Fl.Code, d => Gc.And({Fl.Step.ret(bs, y, [Beside.frame(b)]) == Fl.Step.next{Fl.State{d, Fl.Val.con{y, Frame.env(Beside.frame(b))}, Nil{}}} : Fl.Step},
+    Hp.Ex(Nat, n => Gc.And({Fl.State.run(n, bs, Beside.go(b, fs)) == Fl.Step.ret(bs, y, Nc.Beside.frames(b, fs)) : Fl.Step}, Ss.Above(Nat.sub(n, 1n), bs, Beside.go(b, fs), Nc.Beside.frames(b, fs)))))))
+
 def Said.one(+bs: Blocks(), +o: Offer, +y: Fl.Val) -> Type:
-  Offer.comes(bs, o) & Nc.Beside.gives(bs, Offer.beside(o), y) & {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}
+  Offer.comes(bs, o) & Said.gives(bs, Offer.beside(o), y) & {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}
 
 def Said.fine(ss: List<&2, Said>, +bs: Blocks()) -> Type:
   match ss:

@@ -34,6 +34,9 @@ import ./lanes_went_next.bend as Wn
 import ./lanes_next_call.bend as Nx
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ./lanes_joins_lane.bend as Jl
+import ./lanes_told_rise.bend as Tr
+import ./lanes_went_ends.bend as En
+import ./lanes_room.bend as Ro
 import ../../Machine/proofs/writes.bend as W
 import ./lanes_grown.bend as Gw
 import ./lanes_grown_next.bend as Gn
@@ -88,18 +91,63 @@ def moved(l: Nat, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q
 
 # what was so at the last call, where the lane saves u, and the steps from there
 def Counted(+g: N.Prog, +l: Nat, +cs: S.Cells, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +n: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g))), Gc.And(Gn.Stepped(N.Prog.blocks(g), own, c, e, n), Gc.And(Jl.Stays(g, l, Nil{}, cs, u, w), Wn.Stands(N.Prog.two(g), ck, u))))
+  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g))), Gc.And(Gn.Stepped(N.Prog.blocks(g), own, c, e, n), Gc.And(Jl.Stays(g, l, Nil{}, cs, u, w), Ro.First.has(l, Wn.Stands(N.Prog.two(g), ck, u)))))
+
+# the way back to the checkpoint is open, or there is none
+def grown.on(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +l: Nat, +n: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +xs: We.Tasks(), +ys: We.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +most: Nat, +i: N.Far, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +r: Nat, +bs: Mm.Buffers,
+  +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +st: Gn.Stepped(N.Prog.blocks(g), own, c, e, n), +k: Jl.Stays(g, l, Nil{}, cs, u, w), +sd: Wn.Stands(N.Prog.two(g), ck, u), b: L.Went.now(False{}, N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, We.Seen(N.Prog.two(g), Wn.All(xs, Wn.Runs(l, own, c, es), ys, ss, ck), u), We.Left(most, i), u)) ->
+  Gw.Grown(N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, Wn.All(xs, Wn.Runs(l, own, e, es), ys, ss, ck), We.Left(most, Nx.Far.next(l, i)), w):
+  +old = {Wn.All(xs, Wn.Runs(l, own, c, es), ys, ss, ck) : S.All}
+  moved(l, N.Turn{g, x, s, r0, e0, wd}, a, r, bs, old, We.Left(most, i), u, Wn.All(xs, Wn.Runs(l, own, e, es), ys, ss, ck), We.Left(most, Nx.Far.next(l, i)), w,
+    (%Wn.seen(N.Prog.two(g), Wn.At(xs, Wn.Runs(l, own, c, es), ys), ss, ck, u, sd) : L.Went.now(False{}, N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, _, We.Left(most, i), u); b),
+    Gn.next(g, x, s, r0, e0, wd, l, n, own, c, e, es, xs, ys, ss, ck, We.Left(most, i), We.Left(most, Nx.Far.next(l, i)), u, w, st, Jc.left(l, most, i), Jc.same(g, l, cs, u, w, hl, ro, k), Jc.link(l, g, cs, u, w, G.At.short(), hl, ro, {==}, k), sd))
+
+# the first lane went back to the checkpoint c: what the others do counts no more
+def helper(+p: Nat, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, h: L.Went.now(False{}, t, 1n+p, a, r, bs, b, q, u)) -> We.Went(t, 1n+p, a, r, bs, b, q, u):
+  match h:
+    case Inl{h}:
+      h
+    case Inr{h}:
+      h
+
+def counts(+g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +k: Jl.Stays(g, l, Nil{}, cs, u, w)) -> Gw.Counts(N.Prog.two(g), u, w):
+  Tr.whole(N.Prog.two(g), u, w, Tr.part(N.Prog.two(g), u, w, Jc.same(g, l, cs, u, w, hl, ro, k)), Ws.num(N.Prog.two(g), u, w, G.At.short(), Jc.link(l, g, cs, u, w, G.At.short(), hl, ro, {==}, k)))
+
+def grown.gone(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +p: Nat, +old: S.All, +ts: We.Tasks(), +ss: List<&2, S.Said>, +ck: Ss.Call, +q: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +r: Nat, +bs: Mm.Buffers,
+  +k: Gw.Counts(N.Prog.two(g), u, w), +gd: {We.At.is(N.Prog.two(g), u, G.At.ground(), 0) == True{} : Bool}, +eo: {S.All.back(old) == N.Alone(ck, None{}) : S.All}, b: L.Went.now(False{}, N.Turn{g, x, s, r0, e0, wd}, 1n+p, a, r, bs, We.Seen(N.Prog.two(g), old, u), q, u)) ->
+  Gw.Grown(N.Turn{g, x, s, r0, e0, wd}, 1n+p, a, r, bs, S.All{ts, ss, Some{ck}}, q, w):
+  Gn.gone(g, x, s, r0, e0, wd, 1n+p, a, r, bs, ts, ss, ck, q, w, (%Gn.counts.ground(N.Prog.two(g), u, w, k) : {Nat.is_eq(_, U32.to_nat(0)) == True{} : Bool}; gd),
+    Ws.then.quiet(1n+p, N.Turn{g, x, s, r0, e0, wd}, a, r, bs, N.Alone(ck, None{}), q, u, w,
+      (%Equal.trans(S.All, We.Seen(N.Prog.two(g), old, u), S.All.back(old), N.Alone(ck, None{}), En.back(N.Prog.two(g), old, u, gd), eo) : We.Went(N.Turn{g, x, s, r0, e0, wd}, 1n+p, a, r, bs, _, q, u); helper(p, N.Turn{g, x, s, r0, e0, wd}, a, r, bs, We.Seen(N.Prog.two(g), old, u), q, u, b)),
+      Gn.gone.step(g, x, s, r0, e0, wd, ck, q, u, w, k)))
+
+def grown.more(z: Bool, ck: Maybe<&2, Ss.Call>, +g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +p: Nat, +n: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +xs: We.Tasks(), +ys: We.Tasks(), +ss: List<&2, S.Said>, +most: Nat, +i: N.Far, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +r: Nat, +bs: Mm.Buffers,
+  +hl: Gc.Le(2n+p, 64n), +ro: Re.Room(N.Prog.two(g)), +st: Gn.Stepped(N.Prog.blocks(g), own, c, e, n), +k: Jl.Stays(g, 1n+p, Nil{}, cs, u, w), +ez: {We.At.is(N.Prog.two(g), u, G.At.ground(), 0) == z : Bool}, b: L.Went.now(False{}, N.Turn{g, x, s, r0, e0, wd}, 1n+p, a, r, bs, We.Seen(N.Prog.two(g), Wn.All(xs, Wn.Runs(1n+p, own, c, es), ys, ss, ck), u), We.Left(most, i), u)) ->
+  Gw.Grown(N.Turn{g, x, s, r0, e0, wd}, 1n+p, a, r, bs, Wn.All(xs, Wn.Runs(1n+p, own, e, es), ys, ss, ck), We.Left(most, i), w):
+  match z ck:
+    case False{} +ck:
+      grown.on(g, x, s, r0, e0, wd, 1n+p, n, own, c, e, es, xs, ys, ss, ck, most, i, cs, u, w, a, r, bs, hl, ro, st, k, Inl{ez}, b)
+    case True{} None{}:
+      grown.on(g, x, s, r0, e0, wd, 1n+p, n, own, c, e, es, xs, ys, ss, None{}, most, i, cs, u, w, a, r, bs, hl, ro, st, k, Inr{{==}}, b)
+    case True{} Some{+f}:
+      grown.gone(g, x, s, r0, e0, wd, p, Wn.All(xs, Wn.Runs(1n+p, own, c, es), ys, ss, Some{f}), Wn.At(xs, Wn.Runs(1n+p, own, e, es), ys), ss, f, We.Left(most, i), u, w, a, r, bs, counts(g, 1n+p, cs, u, w, hl, ro, k), ez, {==}, b)
+
+def grown.of(l: Nat, +g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +n: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +xs: We.Tasks(), +ys: We.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +most: Nat, +i: N.Far, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +r: Nat, +bs: Mm.Buffers,
+  +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +st: Gn.Stepped(N.Prog.blocks(g), own, c, e, n), +k: Jl.Stays(g, l, Nil{}, cs, u, w), sd: Ro.First.has(l, Wn.Stands(N.Prog.two(g), ck, u)), b: L.Went.now(False{}, N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, We.Seen(N.Prog.two(g), Wn.All(xs, Wn.Runs(l, own, c, es), ys, ss, ck), u), We.Left(most, i), u)) ->
+  Gw.Grown(N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, Wn.All(xs, Wn.Runs(l, own, e, es), ys, ss, ck), We.Left(most, Nx.Far.next(l, i)), w):
+  match l:
+    case 0n:
+      grown.on(g, x, s, r0, e0, wd, 0n, n, own, c, e, es, xs, ys, ss, ck, most, i, cs, u, w, a, r, bs, hl, ro, st, k, sd, b)
+    case 1n+(+p):
+      grown.more(We.At.is(N.Prog.two(g), u, G.At.ground(), 0), ck, g, x, s, r0, e0, wd, p, n, own, c, e, es, xs, ys, ss, most, i, cs, u, w, a, r, bs, hl, ro, st, k, {==}, b)
 
 # LEMMA. a, r, bs: where the lane began, with j turns left
 def grown(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +l: Nat, +n: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +xs: We.Tasks(), +ys: We.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +most: Nat, +i: N.Far, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +r: Nat, +bs: Mm.Buffers,
   h: Counted(g, l, cs, ck, own, c, e, n, u, w), b: L.Went.now(False{}, N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, We.Seen(N.Prog.two(g), Wn.All(xs, Wn.Runs(l, own, c, es), ys, ss, ck), u), We.Left(most, i), u)) ->
   Gw.Grown(N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, Wn.All(xs, Wn.Runs(l, own, e, es), ys, ss, ck), We.Left(most, Nx.Far.next(l, i)), w):
   match h:
-    case Tuple{Tuple{+hl, +ro}, Tuple{+st, Tuple{+k, +sd}}}:
-      +old = {Wn.All(xs, Wn.Runs(l, own, c, es), ys, ss, ck) : S.All}
-      moved(l, N.Turn{g, x, s, r0, e0, wd}, a, r, bs, old, We.Left(most, i), u, Wn.All(xs, Wn.Runs(l, own, e, es), ys, ss, ck), We.Left(most, Nx.Far.next(l, i)), w,
-        (%Wn.seen(N.Prog.two(g), Wn.At(xs, Wn.Runs(l, own, c, es), ys), ss, ck, u, sd) : L.Went.now(False{}, N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, _, We.Left(most, i), u); b),
-        Gn.next(g, x, s, r0, e0, wd, l, n, own, c, e, es, xs, ys, ss, ck, We.Left(most, i), We.Left(most, Nx.Far.next(l, i)), u, w, st, Jc.left(l, most, i), Jc.same(g, l, cs, u, w, hl, ro, k), Jc.link(l, g, cs, u, w, G.At.short(), hl, ro, {==}, k), sd))
+    case Tuple{Tuple{+hl, +ro}, Tuple{+st, Tuple{+k, sd}}}:
+      grown.of(l, g, x, s, r0, e0, wd, n, own, c, e, es, xs, ys, ss, ck, most, i, cs, u, w, a, r, bs, hl, ro, st, k, sd, b)
 
 def went.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +l: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +w: Mm.Buffers, +e: {Gw.All.more(b, l, Nil{}) == b : S.All}, h: Gw.Grown(N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, b, q, w), +f: Gw.Tasks.fit(N.All.tasks(b), N.Prog.blocks(g), l), +o: S.All.once(b)) ->
   We.Went(N.Turn{g, x, s, r0, e0, wd}, l, a, r, bs, We.Seen(N.Prog.two(g), b, w), q, w):

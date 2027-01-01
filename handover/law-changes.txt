@@ -924,6 +924,7 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     Who gives it: the walk of the lane, which has come to the call beside.
  S4 Wrong of lanes_wrong.bend and Own.real of lanes_offer_real.bend: Wrong says also that the offer comes to its call. Own.real says of the work of a helper only that the frame of its offer waits in the program or in the work for a real
     offer (Waited of lanes_live.bend), and with S.Offer.comes that gives the old text (waited.real). Real and Right are as before.
+    Place.law of lanes_enter_runs.bend speaks of S.Offer.fine now, as the state does.
  S5 Point.went and Entries.open of lanes_went.bend: the case of a helper that comes from the enter to its call beside says S.Offer.comes too, and the open offers of a task are S.Offer.fine. Rank is as before: a blank offer costs nothing
     (lanes_costs.bend), as its helper does no step of Flow.
  S6 Right of lanes_live.bend, what a live state of the program gives each lane (a premise of Lane.law, in M.Right): MORE IS SAID.
@@ -938,6 +939,11 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
          behind the top of the old space. Show first moves this top to the end of the room, which is in a later page, and there no nursery fits. So the lane stays in the old nursery with its free memory behind the limit. Such a start is not real:
          Show, the collection and the start of a dispatch end with a start before the limit, and no function moves it.
     Who gives it: in the nursery it follows from the old text. A walk in the room has the start and the limit of the call before.
+ S8 The fact of S6 stands apart now: V.Knows of lanes_live.bend, for a list of frames that wait, the program has each block. THE SAME IS SAID, in another place.
+    old  the last part of V.Right, for one frame
+    new  V.Right has its three parts from before S6. M.Right of lanes_main.bend is V.Right, Bo.Bound and V.Knows. Behind.law of lanes_lane_call.bend (open) gives M.Knows too, and Shows.law takes it as a premise
+    Why  A proof of M.Right is a function and can be used once. Behind.law takes all of it, so Shows.law had nothing left that says that the block of a waiting frame is there, and it makes an offer of each such frame at once.
+    Who gives it: LEMMA live.knows of lanes_live_proof.bend, from Live. The top theorem has no new premise.
 
  J42 Quits of src/Targets/Spirv/Build/proofs/lanes_quits.bend, where the machine is at the end of a run, in Turns.law (proofs only; the program did not change): MORE IS SAID.
     old  at the end `ret` the machine is before a return with this status, in no call
@@ -1053,6 +1059,12 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
  J46 New LEMMA collect of src/Compiler/Runtime/proofs/lane_told.bend (nothing changed, the old lemmas stay). A collection of a lane with counted memory (Lim.most{l, m0}) and ANY answers of the engine: it ends and the registers are in Lim.bounds again, or there is
     no memory and then the last question (Layout.grow pages) had (pages + asked) * Page.words <= Need.words(y, l, m0). collect.asks of lane_asked.bend says it only for an engine with no answers (oks == Nil), which refuses nothing below its most pages.
     The folder src/Compiler/Runtime/proofs/told has the copies, made by handover/inside/told.py.
+
+ J47 The most pages of the first lane, in Tu.Engine.is and Tu.Arrays.fit of src/Targets/Spirv/Build/proofs/lanes_turns.bend, and in the Fix of the walk (With of lanes_here_state.bend, Run of lanes_limit.bend, R of lanes_solo_road.bend). Inner texts; the program, the frozen laws and N.Call.at did not change.
+    old  65536 (N.Pages.most())
+    new  65535 (N.Pages.all() of lanes_now.bend)
+    Why  Ways.law runs Native with Md.Max(most) = 65535 for the first lane (Md.Cap of Unasked): a buffer has fewer than 65536 pages, as its size in bytes is a U32. With 65536 the text asked for an engine that is not the one of the program.
+         Nothing is lost: what the state says (Counts of S.Arrays.at) gives the smaller number (LEMMA q.most of lane_called.bend, few.ends of lanes_stands_first.bend).
  F7 Zones of src/Targets/Spirv/Build/proofs/lanes_rest.bend, where the first lane may write in the buffer 1 (proofs only; the program did not change): IT MAY WRITE MORE. It was too narrow for the first lane.
     old  the zones in the memory are the spans of the lane as they are at its call (Own.spans), what it takes, and the records
     new  the first lane has two places more (Whole): the word 0, and all words from its old space on. Own.all is both together. The other lanes have what they had.

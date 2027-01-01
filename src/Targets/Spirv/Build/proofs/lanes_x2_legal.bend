@@ -101,9 +101,25 @@ def right.runs(z: X.Fixed, +s: Fl.Step, l: L.Legal(z, s)) -> V.Right(N.Prog.bloc
       %e2 : V.Right(_, X.Start(k, j))
       right.at(n, ds, hs, ok, small, i, rs, t, us, asked, k, j, raw(t, R.Prog(n, ds, hs), small, n1, None{}, i, rs, us, asked, k, j, (%Equal.sym(S.Blocks(), Fs.Prog.blocks(X.Joined(n, ds, hs)), N.Prog.blocks(X.Made.g(m)), e2) : F.At(t, n1, _, None{}, i, rs, us, asked, k, j); at)))
 
+def knows.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +small: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +i: T.Bytes(), +rs: X.Bs(), +t: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(),
+  h: Raw(Fs.Prog.blocks(R.Prog(n, ds, hs)), t, None{}, i, rs, us, asked, k, j)) -> V.Knows(Fs.Prog.blocks(X.Joined(n, ds, hs)), X.Start(k, j)):
+  match h:
+    case Inl{w}:
+      Empty.absurd(V.Knows(Fs.Prog.blocks(X.Joined(n, ds, hs)), X.Start(k, j)), no.wrong(R.Prog(n, ds, hs), i, rs, Pr.prog.safe(~Tune.limits(), n, ds, hs, ok, i, rs), w))
+    case Inr{Tuple{+m, +at}}:
+      Rt.spirv.knows(n, ds, hs, ok, small, i, rs, t, m, us, asked, k, j, at)
+
+def knows.runs(z: X.Fixed, +s: Fl.Step, l: L.Legal(z, s)) -> V.Knows(N.Prog.blocks(X.Fixed.g(z)), s):
+  match z l:
+    case X.Fixed{R.Run{+q, +i, +rs, +free}, +m, +pages, +groups, +lim} Tuple{Tuple{Tuple{+eb, _}, Tuple{_, Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+ok, Tuple{+small, Tuple{+eq, _}}}}}}}}, Tuple{+t, Tuple{+n1, Tuple{+us, Tuple{+asked, Tuple{+k, Tuple{+j, Tuple{+at, +es}}}}}}}}:
+      %Equal.sym(Fl.Step, s, X.Start(k, j), es) : V.Knows(N.Prog.blocks(X.Made.g(m)), _)
+      +e2 = {(%eq : {Fs.Prog.blocks(_) == N.Prog.blocks(X.Made.g(m)) : S.Blocks()}; eb) : {Fs.Prog.blocks(X.Joined(n, ds, hs)) == N.Prog.blocks(X.Made.g(m)) : S.Blocks()}}
+      %e2 : V.Knows(_, X.Start(k, j))
+      knows.at(n, ds, hs, ok, small, i, rs, t, us, asked, k, j, raw(t, R.Prog(n, ds, hs), small, n1, None{}, i, rs, us, asked, k, j, (%Equal.sym(S.Blocks(), Fs.Prog.blocks(X.Joined(n, ds, hs)), N.Prog.blocks(X.Made.g(m)), e2) : F.At(t, n1, _, None{}, i, rs, us, asked, k, j); at)))
+
 # LAW: Right.law of lanes_x2_laws.bend
 def right(b: L.Bound.law(), +z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: L.Legal(z, s)) -> M.Right(X.Turn.of(z, s, r, e, w)):
-  (right.runs(z, s, l), b(z)(s)(l))
+  (right.runs(z, s, l), (b(z)(s)(l), knows.runs(z, s, l)))
 
 def proven(b: L.Bound.law()) -> L.Right.law():
   +z => +s => +r => +e => +w => +l => right(b, z, s, r, e, w, l)

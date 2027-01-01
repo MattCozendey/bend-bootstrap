@@ -26,6 +26,7 @@ import ./lanes_tasks_entries.bend as E
 import ./lanes_tasks_steps.bend as G
 import ./lanes_tasks_waits.bend as H
 import ./lanes_tasks_gets.bend as I
+import ./lanes_tasks_said.bend as Sd
 import ./lanes_jump_tasks.bend as J
 import ./lanes_jump_fine.bend as Fi
 import ./lanes_there_gives.bend as Gv
@@ -190,7 +191,8 @@ def late.parts(+bs: P.Bls(), +s: Fl.Step, +c: Ss.Call, +id: Nat, +o: T.Offer, +r
   Either<T.Comes(bs, s, Fl.Step.wrong{}), Went(bs, s, r, fs, y, es)>:
   (n1, (n2, _)) = n
   (e, (f, (like, (m, (a, b))))) = k
-  (_, (w, +x)) = v
+  (_, (w0, +x)) = v
+  w = Sd.gives.of(T.Offer.beside(o), bs, y, w0)
   +j = {B.on.over(T.Call.frames(c), Nc.Beside.frames(r, fs), b) : P.Over(T.Call.frames(c), Nc.Beside.frames(r, fs))}
   went.if(bs, s, c, o, r, fs, y, es, m, E.up.of(bs, T.Beside.go(r, fs), Ss.Call.step(bs, c), Nc.Beside.frames(r, fs), a), I.beside.good(r, y, fs, x, G.good.over(T.Call.frames(c), Nc.Beside.frames(r, fs), G.good.frames(c, g), j)), e,
     low(es, 0n, T.Call.frames(c), fs, E.over.trans(T.Call.frames(c), Nc.Beside.frames(r, fs), fs, j, G.beside.over(r, fs)), n2, n1), I.free.of(o, bs, G.fine.of(bs, o, f)), like, w, I.takes.or(bs, y, I.frame(r)))

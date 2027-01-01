@@ -233,7 +233,7 @@ def went(+l: Nat, +most: Nat, +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r
 
 def finish(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a0: S.All, +j: N.Far, +b0: Mm.Buffers, +i: N.Far, +ts: Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, ot: Qa.Out(i, N.Turn{g, q, s, r, e, wd}, N.Prog.two(g), l, w0, ts, ss, ck, u, ys, ds),
   kn: Gc.And(L.Known(L.Here{N.Turn{g, q, s, r, e, wd}, d, l, w0, most, a0, j, b0}, Me.St{ys, ds}), L.Stays(L.Lo.code(l), Gr.U(l), Me.St{ys, ds})), m: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, ss, ck}), +ft: M.Fits(d, N.Prog.two(g), wd, u), +sz: Bo.Sizes(b0, u), +nr: We.Near(most, i),
-  +wt: L.Went.now(False{}, N.Turn{g, q, s, r, e, wd}, l, We.Seen(N.Prog.two(g), a0, b0), We.Left(most, j), b0, We.Seen(N.Prog.two(g), S.All{ts, ss, ck}, u), We.Left(most, i), u)) -> L.Saved(True{}, L.Here{N.Turn{g, q, s, r, e, wd}, d, l, w0, most, a0, j, b0}, Me.St{ys, ds}):
+  +wt: L.Went.now(False{}, N.Turn{g, q, s, r, e, wd}, l, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j), N.Now(l, N.Prog.two(g), b0), We.Seen(N.Prog.two(g), S.All{ts, ss, ck}, u), We.Left(most, i), u)) -> L.Saved(True{}, L.Here{N.Turn{g, q, s, r, e, wd}, d, l, w0, most, a0, j, b0}, Me.St{ys, ds}):
   match ot:
     case Tuple{+us, Tuple{+w, Tuple{+sv, Tuple{+t, Tuple{+xs, Tuple{+zs, Tuple{+id, Tuple{+o, Tuple{+fs, Tuple{+c, Tuple{+es, Tuple{+eq, Tuple{+oa, Tuple{Tuple{+st, +re}, Tuple{+kp, Tuple{+lf, +gr}}}}}}}}}}}}}}}}:
       +t0 = {N.Turn{g, q, s, r, e, wd} : N.Turn}
@@ -242,7 +242,7 @@ def finish(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: 
       (kn, (Me.St{us, w}, (sv, (S.All{Q.Aft(t, xs, zs), ss, ck}, (Qb.Nxt(l, i), (Gu.means()(t0)(t)(xs)(wk)(zs)(ss)(ck)(%eq : N.Means(t0, S.All{_, ss, ck}); m),
         (open(Qb.Nxt(l, i), g, q, s, r, e, wd, l, w0, S.All{Q.Aft(t, xs, zs), ss, ck}, w, st, re), (Sz.fits.on(d, two, wd, u, w, kp, ft), (Nc.sizes(b0, u, w, sz, K.p2.fst(Bo.Sizes(u, w), Gc.And(Sc.Buffer.same(w, u, 3), Ra.Two.same(True{}, u, w)), kp)),
           ((near(l, most, i, nr), Qb.walked(l, i)),
-            went(l, most, i, g, q, s, r, e, wd, We.Seen(two, a0, b0), We.Left(most, j), b0, t, xs, zs, id, o, fs, c, es, ss, ck, u, w, (%eq : S.All.once(S.All{_, ss, ck}); oa), gr, lf, (%eq : L.Went.now(False{}, t0, l, We.Seen(two, a0, b0), We.Left(most, j), b0, We.Seen(two, S.All{_, ss, ck}, u), We.Left(most, i), u); wt))))))))))))
+            went(l, most, i, g, q, s, r, e, wd, We.Seen(two, a0, N.Now(l, two, b0)), We.Left(most, j), N.Now(l, two, b0), t, xs, zs, id, o, fs, c, es, ss, ck, u, w, (%eq : S.All.once(S.All{_, ss, ck}); oa), gr, lf, (%eq : L.Went.now(False{}, t0, l, We.Seen(two, a0, N.Now(l, two, b0)), We.Left(most, j), N.Now(l, two, b0), We.Seen(two, S.All{_, ss, ck}, u), We.Left(most, i), u); wt))))))))))))
 
 # The register of the base behind the first save
 # ----------------------------------------------
@@ -281,7 +281,7 @@ def knows(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, k: L.Knows(h, Me.St{vs, bs})) 
 def turned(+ps: Wi.Ps(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a0: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, room: Ro2.Room.law(), +i: N.Far, +ts: Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>,
   +le: Gc.Le(1n+l, wd), +rn: {L.Run(Pa.Pass(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{ys, ds}} : Maybe<&2, Me.St>}, +wr: Qd.Turned(ps, vs, bs, ys, ds), +pr: Qpr.Pr(l, ps, N.Prog.two(g), bs), +lt: Fa.Lent(vs), +bu: L.Either.lane(l, Gc.Alt(S.Link.is(bs, N.Prog.two(g), G.At.park(), 0), S.Link.is(bs, N.Prog.two(g), 17, 1)), N.Lane.link(bs, N.Prog.two(g), l, 17, 1)),
   kn: Kn(L.Here{N.Turn{g, q, s, r, e, wd}, d, l, w0, most, a0, j, b0}, vs, bs), +sv: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{yv, u}} : Maybe<&2, Me.St>}, m: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, ss, ck}), op: L.Open.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, ss, ck}, u), +ft: M.Fits(d, N.Prog.two(g), wd, u), +sz: Bo.Sizes(b0, u), +nr: We.Near(most, i),
-  +wt: L.Went.now(False{}, N.Turn{g, q, s, r, e, wd}, l, We.Seen(N.Prog.two(g), a0, b0), We.Left(most, j), b0, We.Seen(N.Prog.two(g), S.All{ts, ss, ck}, u), We.Left(most, i), u)) -> L.Saved(True{}, L.Here{N.Turn{g, q, s, r, e, wd}, d, l, w0, most, a0, j, b0}, Me.St{ys, ds}):
+  +wt: L.Went.now(False{}, N.Turn{g, q, s, r, e, wd}, l, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j), N.Now(l, N.Prog.two(g), b0), We.Seen(N.Prog.two(g), S.All{ts, ss, ck}, u), We.Left(most, i), u)) -> L.Saved(True{}, L.Here{N.Turn{g, q, s, r, e, wd}, d, l, w0, most, a0, j, b0}, Me.St{ys, ds}):
   match kn op:
     case Tuple{+k, Tuple{+kl, Tuple{+hf, +so}}} Tuple{Tuple{+st, Tuple{+qu, +fi}}, Tuple{+ep, Tuple{+h0, +lo}}}:
       +two = N.Prog.two(g)

@@ -124,13 +124,13 @@ def H(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +wd: Nat, +d: M.Di
 
 def on.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +li: Bool, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far,
   fi: Fine(N.Turn{g, x, s, r0, e, wd}, w0), kf: same.key(y, z), wr: Op.Writes(g, l, li, u, w), +k: Op.Write(g, l, cs, li, u, w), +k1: Le.Wrote(g, l, cs, li, u, w), +wa: Was(l, li, N.Prog.two(g), u), +mo: Ms.Many(l, N.Prog.two(g), u), me: S.All.once(b) & N.Means(N.Turn{g, x, s, r0, e, wd}, b),
-  gr: Gw.Grown(N.Turn{g, x, s, r0, e, wd}, l, We.Seen(N.Prog.two(g), a, bs), We.Left(most, j), bs, b, We.Left(most, i), u), op: Lc.Opens(Some{i}, N.Turn{g, x, s, r0, e, wd}, l, w0, b, u, y), ft: M.Fits(d, N.Prog.two(g), wd, u), sz: Bo.Sizes(bs, u), nr: Gc.And(We.Near(most, i), L.Walked(True{}, l, i)),
-  we: L.Went.now(True{}, N.Turn{g, x, s, r0, e, wd}, l, We.Seen(N.Prog.two(g), a, bs), We.Left(most, j), bs, We.Seen(N.Prog.two(g), b, u), We.Left(most, i), u)) -> Open(H(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs), w, z):
+  gr: Gw.Grown(N.Turn{g, x, s, r0, e, wd}, l, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u), op: Lc.Opens(Some{i}, N.Turn{g, x, s, r0, e, wd}, l, w0, b, u, y), ft: M.Fits(d, N.Prog.two(g), wd, u), sz: Bo.Sizes(bs, u), nr: Gc.And(We.Near(most, i), L.Walked(True{}, l, i)),
+  we: L.Went.now(True{}, N.Turn{g, x, s, r0, e, wd}, l, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), We.Seen(N.Prog.two(g), b, u), We.Left(most, i), u)) -> Open(H(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs), w, z):
   match fi me:
     case Tuple{hw, Tuple{h0, hr}} Tuple{+o, m}:
-      (b, (i, (m, (grown(l, li, g, x, s, r0, e, wd, cs, We.Seen(N.Prog.two(g), a, bs), We.Left(most, j), bs, b, We.Left(most, i), u, w, k, wa, gr),
+      (b, (i, (m, (grown(l, li, g, x, s, r0, e, wd, cs, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u, w, k, wa, gr),
         (Op.opens(i, g, x, s, r0, e, wd, l, w0, b, li, u, w, y, z, hw, h0, hr, kf, wr, mo, op), (Sm.fits(d, g, wd, l, cs, li, u, w, k, k1, ft), (Nc.sizes(bs, u, w, sz, Sm.sizes(g, l, cs, li, u, w, k1)),
-          (nr, went(l, li, g, x, s, r0, e, wd, cs, We.Seen(N.Prog.two(g), a, bs), We.Left(most, j), bs, b, We.Left(most, i), u, w, o, k, wa, we)))))))))
+          (nr, went(l, li, g, x, s, r0, e, wd, cs, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u, w, o, k, wa, we)))))))))
 
 # LEMMA
 def on(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +li: Bool, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St,
