@@ -85,9 +85,9 @@ def word(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +j: U32,
   V.same.read(u, w, 0, j, Pl.keeps(Zones(0n, two, ks), u, w, 0, j, out(two, ks, j, a, b), k, {==}))
 
 # LEMMA
-def link(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +i: U32, +ro: Re.Room(two), +h: S.Yes(Re.Told.has(Re.Told.links(), i)), +o: No(Zo.Zones.have(Four(), Wo.At0(i))), +k: Sa.Keeps(Zones(0n, two, ks), u, w)) -> {S.Link(w, two, i) == S.Link(u, two, i) : Maybe<&2, U32>}:
+def link(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +i: U32, +ro: Re.Room(two), +h: S.Yes(Wo.Good(Wo.Rel(), i)), +o: No(Zo.Zones.have(Four(), Wo.At0(i))), +k: Sa.Keeps(Zones(0n, two, ks), u, w)) -> {S.Link(w, two, i) == S.Link(u, two, i) : Maybe<&2, U32>}:
   +j = {U32.add(Gr.U(Sl.Slice.links(two)), i) : U32}
-  +e = {Jc.place(two, i, Wo.told.low(i, h), ro) : {U32.to_nat(j) == Nat.add(Sl.Slice.links(two), U32.to_nat(i)) : Nat}}
+  +e = {Jc.place(two, i, Wo.good.low(i, h), ro) : {U32.to_nat(j) == Nat.add(Sl.Slice.links(two), U32.to_nat(i)) : Nat}}
   word(two, ks, u, w, j, Jc.thin.no(two, i, j, e, h), Wo.moved(Four(), Sl.Slice.links(two), i, j, e, o), k)
 
 # LEMMA: the end of the memory, and the count of its pages
