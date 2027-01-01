@@ -202,7 +202,7 @@ def Known(+h: Here, +x: Me.St) -> Data:
 
 # only in the mode many a stop is wanted that need not come at once, and need not be the last one
 def Wishing(+x: Me.St) -> Data:
-  Gc.Alt(Var(x, G.Mode(), G.Mode.many()), Gc.Alt(Var(x, G.Wish(), 0), Var(x, G.Wish(), 2)))
+  Gc.Alt(Var(x, G.Mode(), G.Mode.many()), Gc.Alt(Var(x, G.Wish(), 0), Gc.And(Var(x, G.Wish(), 2), Var(x, G.Mode(), G.Mode.none()))))
 
 # the first lane offers calls only with pieces, wants a stop and pushes frames in time only with a checkpoint, and knows whether there are arrays. A lane that works for an offer has none
 def Wants(l: Nat, +two: Nat, +x: Me.St) -> Data:
@@ -291,7 +291,7 @@ def Question.open(+bs: Mm.Buffers, +two: Nat) -> Data:
   Hp.Ex(U32, s => Hp.Ex(U32, x => Hp.Ex(U32, a => Hp.Ex(U32, p => Hp.Ex(U32, m => Gc.And(Gc.And(S.Control.is(bs, 0, s), Gc.And(S.Control.is(bs, 3, x), Gc.And(S.Link.is(bs, two, G.At.asks(), a), Gc.And(S.Link.is(bs, two, G.At.short(), p), S.Link.is(bs, two, G.At.mode(), m))))),
     Gc.And(Gc.And({U32.is_eq(p, 2) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})),
       Gc.And({s == 4 : U32}, Gc.Alt(Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, {m == G.Mode.asked() : U32})), Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
-      Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0))))))))))))
+      Gc.And(Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0))))), N.Question.pages.first(bs, p, m)))))))))
 
 # what is known of the pages of the others in the turn of the lane l. The first lane has heard it in this dispatch (Ht.Hears), and counts with it when it stops all. The others need not know
 def Heard.now(+l: Nat, +bs: Mm.Buffers, +two: Nat, +w: Nat, +cs: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
@@ -403,9 +403,14 @@ def Works(+h: Here, +x: Me.St) -> Type:
 def Over(+h: Here, +x: Me.St) -> Type:
   Stopped(Here.n(h), x) & Saved(True{}, h, x)
 
+# The same of a lane that is on its way back to its place. Only Top sets the variable Phase, and it did not run since the lane came: so Phase.code may still change it. Nobody reads Phase before the next Top
+def Knows.back(+h: Here, +x: Me.St) -> Data:
+  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x),
+    Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))), Gc.And(Stops(Here.l(h), Turn.e(Here.t(h))), Gc.And(Sound(Here.n(h), x), Alone(Here.l(h), Here.two(h), C.St.bs(x))))))))))))
+
 # THE FIRST LANE GOES BACK TO ITS PLACE. It has read no word of it yet, and when it ended here it would be away still
 def Backs(+h: Here, +x: Me.St) -> Type:
-  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Knows(h, x))))) & Saved(False{}, h, x)
+  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Knows.back(h, x))))) & Saved(False{}, h, x)
 
 # what a helper hears of the record of its last entry: 2, there is a value, or 3, there never will be one
 def Heard.exp() -> Sh.Exp:

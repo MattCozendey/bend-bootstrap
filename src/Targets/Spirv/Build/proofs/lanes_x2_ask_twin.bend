@@ -26,6 +26,7 @@ import ./lanes_boots.bend as B
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as Bh
 import ./lanes_solo.bend as So
+import ./lanes_control_zero.bend as Ze
 import ./lanes_x2_early_moves.bend as Mo
 
 def MU() -> Data:
@@ -80,14 +81,14 @@ def link(+two: Nat, +j: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +l: {Nat.is_lt(j, 
 # ------------------------
 
 # LEMMA: what may come after v2 may come after v
-def near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, tw: Twin(keep, two, v, v2), n: So.Near(keep, two, v2, u)) -> So.Near(keep, two, v, u):
+def near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +e: B.Same.size(v, v2, 0), tw: Twin(keep, two, v, v2), n: So.Near(keep, two, v2, u)) -> So.Near(keep, two, v, u):
   (f0, (f1, (+fr, (+b1, (b2, b3))))) = tw
-  (e0, (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
+  ((e0, sz), (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
   +es = {Equal.cong(MB(), MU(), m => W.Size.of(m), Mm.Buffers.at(v, 1), Mm.Buffers.at(v2, 1), b1) : {W.Size(v, 1) == W.Size(v2, 1) : MU()}}
   +z = Sl.Slice.size(two)
   +o = Sl.Slice.links(two)
   +md = {link(two, U32.to_nat(G.At.mode()), v, v2, {==}, fr) : {S.Link(v, two, G.At.mode()) == S.Link(v2, two, G.At.mode()) : MU()}}
-  (Equal.trans(MU(), Me.Read(v, 0, 0), Me.Read(v2, 0, 0), Me.Read(u, 0, 0), f0, e0),
+  ((Equal.trans(MU(), Me.Read(v, 0, 0), Me.Read(v2, 0, 0), Me.Read(u, 0, 0), f0, e0), B.size.back(v, v2, u, 0, e, sz)),
     (Bh.low.back(keep, v, v2, u, es, f1, k),
       ((Bh.both.trans(18n, v, v2, u, 16n, range(18n, two, 16n, v, v2, {==}, {==}, fr), a1), (Bh.both.trans(3n, v, v2, u, 35n, range(3n, two, 35n, v, v2, {==}, {==}, fr), a2), (Bh.both.trans(7n, v, v2, u, 39n, range(7n, two, 39n, v, v2, {==}, {==}, fr), a3),
           Bh.both.trans(Nat.sub(o, 50n), v, v2, u, 50n, range(Nat.sub(o, 50n), two, 50n, v, v2, {==}, (%Equal.sym(Nat, Nat.add(50n, Nat.sub(o, 50n)), o, K.le.sub(50n, o, {==})) : Gc.Le(_, z); A.link.all(two)), fr), a4)))),
@@ -97,12 +98,12 @@ def near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers
             (Bh.memory.back(two, v, v2, u, (low(two, U32.to_nat(G.Reg.base()), v, v2, {==}, {==}, fr), md), b1, g1), (Bh.arrays.back(v, v2, u, b2, g2), Equal.trans(MB(), Mm.Buffers.at(v, 3), Mm.Buffers.at(v2, 3), Mm.Buffers.at(u, 3), b3, e3))))))))
 
 # LEMMA
-def way(k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +keep: Bool, +tw: Twin(keep, N.Prog.two(g), v, v2), h: So.Way(k, dr, g, fx, s, keep, o, xs, z, v)) -> So.Way(k, dr, g, fx, s, keep, o, xs, z, v2):
+def way(k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +keep: Bool, +e: B.Same.size(v, v2, 0), +tw: Twin(keep, N.Prog.two(g), v, v2), h: So.Way(k, dr, g, fx, s, keep, o, xs, z, v)) -> So.Way(k, dr, g, fx, s, keep, o, xs, z, v2):
   match k h:
     case 0n x:
       x
     case 1n+p Tuple{t, f}:
-      (t, +u => n => f(u)(near(keep, N.Prog.two(g), v, v2, u, tw, n)))
+      (t, +u => n => f(u)(near(keep, N.Prog.two(g), v, v2, u, e, tw, n)))
 
 # What is true of the buffers
 # ---------------------------
@@ -202,7 +203,7 @@ def begins(+k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: 
   +bs = {twin.beside(keep, two, v, v2, tw) : Beside(v, v2)}
   +w = Fi.Slice(v, 0n, two)
   +a = {Mo.view(v, two, fw, roomy(two, v, sl)) : S.View.of(v, 0n, two, w)}
-  (((count(two, v, v2, fr, bs, c), sliced(two, v, v2, e, sl)), memory(v, v2, bs, m)), +w2 => +b => way(k, dr, g, fx, s, o, xs, z, w, w2, keep, views(keep, two, v, v2, w, w2, a, b, tw), f(w)(a)))
+  (((count(two, v, v2, fr, bs, c), sliced(two, v, v2, e, sl)), memory(v, v2, bs, m)), +w2 => +b => way(k, dr, g, fx, s, o, xs, z, w, w2, keep, B.size.views(two, v, v2, w, w2, a, b), views(keep, two, v, v2, w, w2, a, b, tw), f(w)(a)))
 
 def begins.if(start: Bool, +k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, +tw: Twin(keep, N.Prog.two(g), v, v2), h: So.Begins.if(start, k, dr, g, fx, s, keep, o, xs, z, v)) -> So.Begins.if(start, k, dr, g, fx, s, keep, o, xs, z, v2):
   match start h:
@@ -215,12 +216,28 @@ def begins.if(start: Bool, +k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: 
 def closed(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(keep, two, v, v2), wi: S.Control.is(v, G.Wait.wide(), 0)) -> S.Control.is(v2, G.Wait.wide(), 0):
   word(two, U32.to_nat(G.Wait.wide()), 0, v, v2, {==}, {==}, twin.far(keep, two, v, v2, tw), wi)
 
-# LEMMA
-def early(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, +tw: Twin(keep, N.Prog.two(g), v, v2), h: So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v)) -> So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v2):
+# as Twin, with what only the start asks for
+def Early.twin(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers) -> Type:
+  Gc.And(Twin(True{}, two, v, v2), {Me.Read(v, 0, 1) == Me.Read(v2, 0, 1) : MU()}) & (Ze.Zeros(v) -> Ze.Zeros(v2))
+
+def twin.keep(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(True{}, two, v, v2)) -> Twin(keep, two, v, v2):
+  (a, (k, r)) = tw
+  (a, (So.low.keep(keep, S.Words.both(2n, v, 0, 3n, v2, 0, 3n), k), r))
+
+def early.near(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +e: B.Same.size(v, v2, 0), +tw: Twin(True{}, two, v, v2), +e1: {Me.Read(v, 0, 1) == Me.Read(v2, 0, 1) : MU()}, zs: Ze.Zeros(v) -> Ze.Zeros(v2), n: So.Early.near(two, v2, u)) -> So.Early.near(two, v, u):
+  ((a, b), g) = n
+  ((near(True{}, two, v, v2, u, e, tw, a), Equal.trans(MU(), Me.Read(v, 0, 1), Me.Read(v2, 0, 1), Me.Read(u, 0, 1), e1, b)), z => g(zs(z)))
+
+def early.of(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, +tw: Twin(True{}, N.Prog.two(g), v, v2), +e1: {Me.Read(v, 0, 1) == Me.Read(v2, 0, 1) : MU()}, zs: Ze.Zeros(v) -> Ze.Zeros(v2), h: So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v)) -> So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v2):
   match k h:
     case 0n x:
       x
     case 1n++p Inl{x}:
-      Inl{begins.if(start, 1n+p, dr, g, fx, s, keep, o, xs, z, v, v2, fw, e, tw, x)}
+      Inl{begins.if(start, 1n+p, dr, g, fx, s, keep, o, xs, z, v, v2, fw, e, twin.keep(keep, N.Prog.two(g), v, v2, tw), x)}
     case 1n++p Inr{Tuple{Tuple{wi, t}, f}}:
-      Inr{((closed(keep, N.Prog.two(g), v, v2, tw, wi), t), +u => n => f(u)(near(keep, N.Prog.two(g), v, v2, u, tw, n)))}
+      Inr{((closed(True{}, N.Prog.two(g), v, v2, tw, wi), t), +u => n => f(u)(early.near(N.Prog.two(g), v, v2, u, e, tw, e1, zs, n)))}
+
+# LEMMA
+def early(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, t0: Early.twin(N.Prog.two(g), v, v2), h: So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v)) -> So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v2):
+  ((+tw, +e1), zs) = t0
+  early.of(k, start, dr, g, fx, s, keep, o, xs, z, v, v2, fw, e, tw, e1, zs, h)

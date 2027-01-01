@@ -24,6 +24,7 @@ import ./lanes_kept_rule.bend as Kr
 import ./lanes_turns.bend as Tu
 import ./lanes_says.bend as Sy
 import ./lanes_track.bend as Tr
+import ./lanes_ways.bend as Wy
 import ./lanes_hosted.bend as Ho
 import ./lanes_quits.bend as Qt
 import ./lanes_call_enters.bend as Ce
@@ -64,9 +65,9 @@ def Call(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.P
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(Mt.Pose, d => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And(Sy.Along(as, bs), {Tr.Ends.turn(bs) == True{} : Bool}), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
     Gc.And(Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), Gc.And(Gc.And(Gc.Alt(Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs), Mt.Returned(bs, g, z, v)), Ways(g, x, l, c, z, v, cs, bs)), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v))))))))))
 
-# or to the end r of the run, or to the place where a helper gives up (r is None)
+# or to the end r of the run, or to the place where a helper gives up (r is None), in no more turns than the run of Native takes at most
 def End(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
-  Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Hp.Ex(Maybe<&2, Nt.Res>, r => Gc.And(Gc.And(Sy.Along(as, bs), Tu.Behind(r, as, bs)), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
+  Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Hp.Ex(Maybe<&2, Nt.Res>, r => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), Wy.Bound(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))))), Tu.Behind(r, as, bs))), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
     Gc.And(Tu.Stops(g, l, z2, u, r), Gc.And(Gc.And(Tu.Clear(bs, None{}, g, z, v), Gc.And(Ways(g, x, l, c, z, v, cs, bs), Why(l, x, Mt.Pose.call(c), r))), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v))))))))))
 
 def Road(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
@@ -319,7 +320,7 @@ def aimed(as: Tr.Acts(), +d: Ss.Call, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +lt
   match as lt h:
     case Nil{} lt _:
       K.ff(Mt.Aimed(Nil{}, g, z, v), lt)
-    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, n}}, _}}}}}:
+    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{n, _}}}, _}}}}}:
       n
     case Con{Tr.Act.bulk{+x, +y}, Nil{}} lt _:
       K.ff(Mt.Aimed([Tr.Act.bulk{x, y}], g, z, v), lt)
@@ -366,7 +367,7 @@ def meet(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.P
       call(g, x, l, c, z, v, cs, as, zh, vh, hh, zn, un, bs, r, d, z2, u, hs, e, lt, tr, al, (ended(bs, Mt.Pose.call(d), good.of(g, x, l, c, cs, d, z2, u, hs, nx), g, z, v, lt, al), aimed(bs, Mt.Pose.call(d), g, z, v, lt, al)), nx, Tr.on.track(as, g, z, v, zh, vh, hh, t), st, en, a)
     case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, a}, _}, Tuple{_, Tuple{+al, Tuple{Tuple{Inr{+k}, _}, _}}}}}}}}}}}:
       Inr{Inl{back(g, z, v, as, zh, vh, hh, zn, un, bs, r, Mt.Pose.call(d), al, k, Tr.on.track(as, g, z, v, zh, vh, hh, t), st, en, a)}}
-    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, b}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, _}, _}}}}}}}}}}}:
+    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, Tuple{_, b}}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, _}, _}}}}}}}}}}}:
       ends(w, g, x, l, c, z, v, cs, as, zh, vh, hh, zn, un, bs, r, z2, u, hs, tr, y, al, t, st, en, a, b)
 
 def same.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, h: Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o)) -> {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}:

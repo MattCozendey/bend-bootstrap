@@ -73,11 +73,11 @@ def zero(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +q: U32, e: {Me.Read(w, 0, U
   e
 
 # a word that the save does not write
-def word(+l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +u: Mm.Buffers, +p: Nat, +sz: So.Sized(two, v), vw: S.View.of(u, l, two, So.Out(two, vs, v)), +h: Gc.Le(1n+p, 64n), b: Low(vs, p)) -> {Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(p))) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
+def word(+l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +u: Mm.Buffers, +p: Nat, +sz: So.Sized(two, v), vw: S.View.of(u, l, two, So.Out(two, vs, v)), +h: Gc.Le(1n+p, 66n), b: Low(vs, p)) -> {Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(p))) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
   Equal.trans(Mu(), Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(p))), Me.Read(So.Out(two, vs, v), 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)),
     Equal.sym(Mu(), Me.Read(So.Out(two, vs, v), 0, Gr.U(p)), Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(p))), Js.view.at(l, two, u, So.Out(two, vs, v), p, Is.small(two, p, h), vw)), Cl.low(two, vs, v, p, sz, h, b))
 
-def word.same(+l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +p: Nat, d: Two(l, two, vs, v, ws, w, u, z), +h: Gc.Le(1n+p, 64n), b: Low(vs, p), c: Low(ws, p), +e: {Me.Read(w, 0, U32.add(Ko.Start(0n, two), Gr.U(p))) == Me.Read(v, 0, U32.add(Ko.Start(0n, two), Gr.U(p))) : Mu()}) ->
+def word.same(+l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +p: Nat, d: Two(l, two, vs, v, ws, w, u, z), +h: Gc.Le(1n+p, 66n), b: Low(vs, p), c: Low(ws, p), +e: {Me.Read(w, 0, U32.add(Ko.Start(0n, two), Gr.U(p))) == Me.Read(v, 0, U32.add(Ko.Start(0n, two), Gr.U(p))) : Mu()}) ->
     {Me.Read(z, 0, U32.add(Ko.Start(l, two), Gr.U(p))) == Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(p))) : Mu()}:
   ((+sv, +sw), (+vu, +vz)) = d
   +q = Gr.U(p)
@@ -85,8 +85,8 @@ def word.same(+l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.B
   Equal.trans(Mu(), Me.Read(z, 0, j), Me.Read(w, 0, q), Me.Read(u, 0, j), word(l, two, ws, w, z, p, sw, vz, h, c), Equal.trans(Mu(), Me.Read(w, 0, q), Me.Read(v, 0, q), Me.Read(u, 0, j), zero(two, v, w, q, e), Equal.sym(Mu(), Me.Read(u, 0, j), Me.Read(v, 0, q), word(l, two, vs, v, u, p, sv, vu, h, b))))
 
 def names(+l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +d: Two(l, two, vs, v, ws, w, u, z), s: Is.Sames(Is.Named(), 0n, two, v, w)) -> Is.Sames(Is.Named(), l, two, u, z):
-  (n0, (n1, (n2, (n3, (n4, (n5, (n6, (n7, (n8, (n9, (n10, (n11, (n12, (n13, (n14, (n15, _)))))))))))))))) = s
-  (word.same(l, two, vs, v, ws, w, u, z, 17n, d, {==}, {==}, {==}, n0), (word.same(l, two, vs, v, ws, w, u, z, 19n, d, {==}, {==}, {==}, n1), (word.same(l, two, vs, v, ws, w, u, z, 21n, d, {==}, {==}, {==}, n2), (word.same(l, two, vs, v, ws, w, u, z, 23n, d, {==}, {==}, {==}, n3), (word.same(l, two, vs, v, ws, w, u, z, 25n, d, {==}, {==}, {==}, n4), (word.same(l, two, vs, v, ws, w, u, z, 27n, d, {==}, {==}, {==}, n5), (word.same(l, two, vs, v, ws, w, u, z, 29n, d, {==}, {==}, {==}, n6), (word.same(l, two, vs, v, ws, w, u, z, 30n, d, {==}, {==}, {==}, n7), (word.same(l, two, vs, v, ws, w, u, z, 31n, d, {==}, {==}, {==}, n8), (word.same(l, two, vs, v, ws, w, u, z, 41n, d, {==}, {==}, {==}, n9), (word.same(l, two, vs, v, ws, w, u, z, 42n, d, {==}, {==}, {==}, n10), (word.same(l, two, vs, v, ws, w, u, z, 43n, d, {==}, {==}, {==}, n11), (word.same(l, two, vs, v, ws, w, u, z, 44n, d, {==}, {==}, {==}, n12), (word.same(l, two, vs, v, ws, w, u, z, 45n, d, {==}, {==}, {==}, n13), (word.same(l, two, vs, v, ws, w, u, z, 51n, d, {==}, {==}, {==}, n14), (word.same(l, two, vs, v, ws, w, u, z, 55n, d, {==}, {==}, {==}, n15), Unit{}))))))))))))))))
+  (n0, (n1, (n2, (n3, (n4, (n5, (n6, (n7, (n8, (n9, (n10, (n11, (n12, (n13, (n14, (n15, (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, (k10, _))))))))))))))))))))))))))) = s
+  (word.same(l, two, vs, v, ws, w, u, z, 17n, d, {==}, {==}, {==}, n0), (word.same(l, two, vs, v, ws, w, u, z, 19n, d, {==}, {==}, {==}, n1), (word.same(l, two, vs, v, ws, w, u, z, 21n, d, {==}, {==}, {==}, n2), (word.same(l, two, vs, v, ws, w, u, z, 23n, d, {==}, {==}, {==}, n3), (word.same(l, two, vs, v, ws, w, u, z, 25n, d, {==}, {==}, {==}, n4), (word.same(l, two, vs, v, ws, w, u, z, 27n, d, {==}, {==}, {==}, n5), (word.same(l, two, vs, v, ws, w, u, z, 29n, d, {==}, {==}, {==}, n6), (word.same(l, two, vs, v, ws, w, u, z, 30n, d, {==}, {==}, {==}, n7), (word.same(l, two, vs, v, ws, w, u, z, 31n, d, {==}, {==}, {==}, n8), (word.same(l, two, vs, v, ws, w, u, z, 41n, d, {==}, {==}, {==}, n9), (word.same(l, two, vs, v, ws, w, u, z, 42n, d, {==}, {==}, {==}, n10), (word.same(l, two, vs, v, ws, w, u, z, 43n, d, {==}, {==}, {==}, n11), (word.same(l, two, vs, v, ws, w, u, z, 44n, d, {==}, {==}, {==}, n12), (word.same(l, two, vs, v, ws, w, u, z, 45n, d, {==}, {==}, {==}, n13), (word.same(l, two, vs, v, ws, w, u, z, 51n, d, {==}, {==}, {==}, n14), (word.same(l, two, vs, v, ws, w, u, z, 55n, d, {==}, {==}, {==}, n15), (word.same(l, two, vs, v, ws, w, u, z, 57n, d, {==}, {==}, {==}, k0), (word.same(l, two, vs, v, ws, w, u, z, 64n, d, {==}, {==}, {==}, k1), (word.same(l, two, vs, v, ws, w, u, z, 65n, d, {==}, {==}, {==}, k2), (word.same(l, two, vs, v, ws, w, u, z, 32n, d, {==}, {==}, {==}, k3), (word.same(l, two, vs, v, ws, w, u, z, 33n, d, {==}, {==}, {==}, k4), (word.same(l, two, vs, v, ws, w, u, z, 34n, d, {==}, {==}, {==}, k5), (word.same(l, two, vs, v, ws, w, u, z, 35n, d, {==}, {==}, {==}, k6), (word.same(l, two, vs, v, ws, w, u, z, 36n, d, {==}, {==}, {==}, k7), (word.same(l, two, vs, v, ws, w, u, z, 37n, d, {==}, {==}, {==}, k8), (word.same(l, two, vs, v, ws, w, u, z, 38n, d, {==}, {==}, {==}, k9), (word.same(l, two, vs, v, ws, w, u, z, 39n, d, {==}, {==}, {==}, k10), Unit{})))))))))))))))))))))))))))
 
 # Steady
 # ------
@@ -137,7 +137,7 @@ def Pages.word(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
     case 1n+_:
       Unit
 
-def word.low(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +vs: Vs(), +p: Nat, +sz: So.Sized(two, v), +vw: S.View.of(u, 0n, two, So.Out(two, vs, v)), +h: Gc.Le(1n+p, 64n), b: Low(vs, p)) -> {Me.Read(u, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
+def word.low(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +vs: Vs(), +p: Nat, +sz: So.Sized(two, v), +vw: S.View.of(u, 0n, two, So.Out(two, vs, v)), +h: Gc.Le(1n+p, 66n), b: Low(vs, p)) -> {Me.Read(u, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
   %Boa.zero.add(Gr.U(p)) : {Me.Read(u, 0, _) == Me.Read(v, 0, Gr.U(p)) : Mu()}
   word(0n, two, vs, v, u, p, sz, vw, h, b)
 
@@ -171,10 +171,10 @@ def same(+l: Nat, +g: N.Prog, +cs: S.Cells, +a: S.All, +vs: Vs(), +v: Mm.Buffers
 # --------------
 
 # LEMMA
-def count(l: Nat, +u: Mm.Buffers, +z: Mm.Buffers, +e1: {Wr.Size(u, 1) == Wr.Size(z, 1) : Mu()}, +e2: {Me.Read(u, 0, Gr.U(34n)) == Me.Read(z, 0, Gr.U(34n)) : Mu()}, h: N.Counted(u)) -> Op.Count(l, z):
+def count(l: Nat, +u: Mm.Buffers, +z: Mm.Buffers, +e1: {Wr.Size(u, 1) == Wr.Size(z, 1) : Mu()}, +e2: {Me.Read(u, 0, Gr.U(34n)) == Me.Read(z, 0, Gr.U(34n)) : Mu()}, h: N.Counted(u)) -> Op.Count(l, u, z):
   match l h:
     case 0n Tuple{+p, Tuple{+n, Tuple{a, Tuple{b, c}}}}:
-      (p, (n, (Equal.trans(Mu(), Me.Read(z, 0, 34), Me.Read(u, 0, 34), Some{p}, Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(z, 0, 34), e2), a), (Equal.trans(Mu(), Wr.Size(z, 1), Wr.Size(u, 1), Some{n}, Equal.sym(Mu(), Wr.Size(u, 1), Wr.Size(z, 1), e1), b), c))))
+      ((p, (n, (Equal.trans(Mu(), Me.Read(z, 0, 34), Me.Read(u, 0, 34), Some{p}, Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(z, 0, 34), e2), a), (Equal.trans(Mu(), Wr.Size(z, 1), Wr.Size(u, 1), Some{n}, Equal.sym(Mu(), Wr.Size(u, 1), Wr.Size(z, 1), e1), b), c)))), Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(z, 0, 34), e2))
     case 1n+_ _:
       Unit{}
 

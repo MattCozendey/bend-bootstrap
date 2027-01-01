@@ -53,7 +53,6 @@ import ./lanes_boots_begin.bend as Bg2
 import ./lanes_boots_pass.bend as Bp
 import ./lanes_boots_start.bend as Bs
 import ./lanes_boots_given.bend as Gi
-import ./lanes_idle_after.bend as Af
 import ./lanes_boots_opens.bend as Op
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/rooms.bend as Ro
@@ -568,7 +567,7 @@ def near.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32
       +sd = said(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, h)
       +l1 = long.of(v, u, bs, ds, 1, a1, c1, other(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, 1, 0, {==}, Inr{Inr{Inl{({==}, ({==}, {==}))}}}, h))
       +l2 = long.of(v, u, bs, ds, 2, a2, c2, other(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, 2, 0, {==}, Inr{Inr{Inr{({==}, {==})}}}, h))
-      (zero.of(v, u, low.view(1n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 0n, low.le(two, 1n, {==}), {==}, h)), (keep.of(keep, v, u, l1, low.view(2n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 3n, low.le(two, 5n, {==}), {==}, h), last.of(v, u, low.view(1n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 5n, low.le(two, 6n, {==}), {==}, h)), ke),
+      ((zero.of(v, u, low.view(1n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 0n, low.le(two, 1n, {==}), {==}, h)), B.size.views(two, bs, ds, v, u, vw, uw)), (keep.of(keep, v, u, l1, low.view(2n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 3n, low.le(two, 5n, {==}), {==}, h), last.of(v, u, low.view(1n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 5n, low.le(two, 6n, {==}), {==}, h)), ke),
         ((low.view(18n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 16n, low.le(two, 34n, {==}), {==}, h), (low.view(3n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 35n, low.le(two, 38n, {==}), {==}, h), low.view(Nat.sub(o, 39n), two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 39n, rest.le(two), fine.up(Nat.sub(o, 39n)), h))),
           (pages(two, q, v, u, bs, cs, ds, fs, vw, uw, put, as, sh, l1, l2, sd), ((link.view(4n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 96n, {==}, {==}, h), mode.near(two, v, u, link.view(1n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 49n, {==}, {==}, h))),
             (memory.near(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a1, c1, way(q, cs, ds, v, two, of.cs(two, v, bs, cs, 40n, {==}, fs, {==}, {==}, vw, put), cz, sd), h, sees.mode(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, vw, h), l1, mem), shared.near(v, u, bs, ds, (a2, a3), (c2, c3), program(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, h))))))))

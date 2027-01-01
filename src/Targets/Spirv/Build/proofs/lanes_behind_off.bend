@@ -64,7 +64,7 @@ def Paged(+s: S.Space) -> Data:
 
 # the lane l has one of the k pieces
 def Has(+y: Rt.Layout, +l: Nat, +p: U32, +k: U32, +c: U32, +s: S.Space) -> Data:
-  Gc.And(Gc.Le(1n+l, U32.to_nat(k)), Gc.And(N.Piece.has(N.Piece.spot(l, p, c), S.Space.spans(y, s), N.Space.last(s)), Gc.Le(1n+N.Space.old(s), N.Space.last(s))))
+  Gc.And(Gc.Le(1n+l, U32.to_nat(k)), Gc.And(N.Piece.has(N.Piece.spot(l, p, c), S.Space.spans(y, s), N.Space.last(s)), Gc.Le(N.Space.old(s), N.Space.last(s))))
 
 def has.same(+y: Rt.Layout, +l: Nat, +p: U32, +k: U32, +c: U32, +s: S.Space, +s2: S.Space, e: {Some{s2} == Some{s} : Maybe<&2, S.Space>}, h: Has(y, l, p, k, c, s2)) -> Has(y, l, p, k, c, s):
   %K.some.inj(S.Space, s2, s, e) : Has(y, l, p, k, c, _)
@@ -93,14 +93,14 @@ def has.one(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.T
 def Top(+l: Nat, +p: U32, +c: U32) -> Nat:
   Nat.add(N.Piece.pages(c), Nat.add(U32.to_nat(p), Nat.mul(l, N.Piece.pages(c))))
 
-def top.most(+l: Nat, +p: U32, +k: U32, +c: U32, +le: Gc.Le(1n+l, U32.to_nat(k)), +h: Gc.Le(Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535))) -> Gc.Le(Top(l, p, c), N.Pages.most()):
+def top.most(+l: Nat, +p: U32, +k: U32, +c: U32, +le: Gc.Le(1n+l, U32.to_nat(k)), +h: Gc.Le(Nat.add(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535))) -> Gc.Le(Top(l, p, c), N.Pages.most()):
   +n = N.Piece.pages(c)
   +x = U32.to_nat(p)
   +m = Nat.mul(l, n)
   %Equal.sym(Nat, Nat.add(x, m), Nat.add(m, x), K.add.comm(x, m)) : Gc.Le(Nat.add(n, _), N.Pages.most())
   %K.add.assoc(n, m, x) : Gc.Le(_, N.Pages.most())
   K.le.trans(Nat.add(Nat.add(n, m), x), Nat.add(Nat.mul(U32.to_nat(k), n), x), N.Pages.most(), L.le.both(Nat.add(n, m), Nat.mul(U32.to_nat(k), n), x, x, Rw.mul.le(1n+l, U32.to_nat(k), n, le), K.le.refl(x)),
-    K.le.trans(Nat.add(Nat.mul(U32.to_nat(k), n), x), Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), n), x)), N.Pages.most(), K.le.right(8n, Nat.add(Nat.mul(U32.to_nat(k), n), x)), K.le.trans(Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), n), x)), U32.to_nat(65535), N.Pages.most(), h, {==})))
+    K.le.trans(Nat.add(Nat.mul(U32.to_nat(k), n), x), Nat.add(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), n), x)), N.Pages.most(), K.le.right(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), n), x)), K.le.trans(Nat.add(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), n), x)), U32.to_nat(65535), N.Pages.most(), h, {==})))
 
 def none(+l: Nat, +k: U32, +e: {k == 0 : U32}, -A: Type, le: Gc.Le(1n+l, U32.to_nat(k))) -> A:
   K.ff(A, (%e : Gc.Le(1n+l, U32.to_nat(_)); le))
@@ -113,28 +113,34 @@ def paged(+y: Rt.Layout, +l: Nat, +bs: Mm.Buffers, +two: Nat, +m: U32, +p: U32, 
       (Top(l, p, c), (Equal.trans(Nat, N.Space.last(s), Nat.add(Nat.mul(N.Piece.pages(c), N.Page.words()), Nat.mul(Nat.add(U32.to_nat(p), Nat.mul(l, N.Piece.pages(c))), N.Page.words())), Nat.mul(Top(l, p, c), N.Page.words()), en,
         Equal.sym(Nat, Nat.mul(Top(l, p, c), N.Page.words()), Nat.add(Nat.mul(N.Piece.pages(c), N.Page.words()), Nat.mul(Nat.add(U32.to_nat(p), Nat.mul(l, N.Piece.pages(c))), N.Page.words())), L.mul.add(N.Piece.pages(c), Nat.add(U32.to_nat(p), Nat.mul(l, N.Piece.pages(c))), N.Page.words()))), top.most(l, p, k, c, le, bo)))
 
-# The old space is behind b
-# -------------------------
+# The memory of the lane is behind b
+# ----------------------------------
 
-def old.if(q: Bool, +rest: Lanes(), +b: Nat, +l: Nat, +s: S.Space, +s2: S.Space, e: Ap.Next(rest, l, s2, s, q), a: Gc.Le(b, N.Space.old(s2)), go: Ap.Of(rest, l, s) -> Gc.Le(b, N.Space.old(s))) -> Gc.Le(b, N.Space.old(s)):
+# where its watched frames start
+def Front(s: S.Space) -> Nat:
+  match s:
+    case S.Space{_, _, base, _, _, _}:
+      Nat.sub(base, S.Watch.words())
+
+def old.if(q: Bool, +rest: Lanes(), +b: Nat, +l: Nat, +s: S.Space, +s2: S.Space, e: Ap.Next(rest, l, s2, s, q), a: Gc.Le(b, Front(s2)), go: Ap.Of(rest, l, s) -> Gc.Le(b, Front(s))) -> Gc.Le(b, Front(s)):
   match q:
     case True{}:
-      %K.some.inj(S.Space, s2, s, e) : Gc.Le(b, N.Space.old(_))
+      %K.some.inj(S.Space, s2, s, e) : Gc.Le(b, Front(_))
       a
     case False{}:
       go(e)
 
-def old.of(ss: Lanes(), +y: Rt.Layout, +b: Nat, +l: Nat, +s: S.Space, e: Ap.Of(ss, l, s), h: N.Notes.past(S.Spaces.spans(ss, y), b)) -> Gc.Le(b, N.Space.old(s)):
+def old.of(ss: Lanes(), +y: Rt.Layout, +b: Nat, +l: Nat, +s: S.Space, e: Ap.Of(ss, l, s), h: N.Notes.past(S.Spaces.spans(ss, y), b)) -> Gc.Le(b, Front(s)):
   match ss h:
     case Nil{} _:
-      K.none.some(S.Space, Gc.Le(b, N.Space.old(s)), s, e)
-    case Con{S.Lane{+k, S.Space{+start, +lim, +base, +old, +r, +la}}, +rest} Tuple{_, Tuple{_, Tuple{a, +t}}}:
+      K.none.some(S.Space, Gc.Le(b, Front(s)), s, e)
+    case Con{S.Lane{+k, S.Space{+start, +lim, +base, +old, +r, +la}}, +rest} Tuple{a, Tuple{_, Tuple{_, +t}}}:
       old.if(Nat.is_eq(k, l), rest, b, l, s, S.Space{start, lim, base, old, r, la}, e, a, g => old.of(rest, y, b, l, s, g, t))
 
-def old.at(+y: Rt.Layout, +b: Nat, +m: Words(), +shown: Spots(), +notes: Spots(), ss: Lanes(), +j: Nat, +s: S.Space, +e: Ap.Of(ss, 1n+j, s), la: S.Cells.last(y, shown, notes, ss), h: N.Others.past(y, b, S.Cells{m, shown, notes, ss})) -> Gc.Le(b, N.Space.old(s)):
+def old.at(+y: Rt.Layout, +b: Nat, +m: Words(), +shown: Spots(), +notes: Spots(), ss: Lanes(), +j: Nat, +s: S.Space, +e: Ap.Of(ss, 1n+j, s), la: S.Cells.last(y, shown, notes, ss), h: N.Others.past(y, b, S.Cells{m, shown, notes, ss})) -> Gc.Le(b, Front(s)):
   match ss e la h:
     case Nil{} +e _ _:
-      K.none.some(S.Space, Gc.Le(b, N.Space.old(s)), s, e)
+      K.none.some(S.Space, Gc.Le(b, Front(s)), s, e)
     case Con{S.Lane{+k, S.Space{+start, +lim, +base, +old, +r, +lay}}, +rest} +e Tuple{+z, _} h:
       old.of(rest, y, b, 1n+j, s, (%z : Ap.Of(Con{S.Lane{_, S.Space{start, lim, base, old, r, lay}}, rest}, 1n+j, s); e), Gt.past.right(notes, S.Spaces.spans(rest, y), b, h))
 
@@ -191,10 +197,29 @@ def enough.of(+n: Nat, +p: Nat, +o: Nat, q: Bool, +e: {Nat.is_lt(p, n) == q : Bo
     case True{}:
       over(o, Gc.Le(n, p), K.le.trans(1n+o, Nat.mul(p, Nt.Page.words()), o, le, K.le.trans(Nat.mul(p, Nt.Page.words()), Nat.mul(Nat.sub(n, 1n), Nt.Page.words()), o, Rw.mul.le(p, Nat.sub(n, 1n), Nt.Page.words(), before(n, p, K.lt.le(p, n, e))), t)))
 
-def per(+y: Rt.Layout, +b: Nat, s: S.Space, +ob: Gc.Le(Rt.Layout.old(y), b), +bo: Gc.Le(b, N.Space.old(s)), +lt: Gc.Le(1n+N.Space.old(s), N.Space.last(s)), +t: Tight(y), f: Fo2(y, s), p: Paged(s)) -> Pi.Per(y, s):
+# the old space starts behind the words of the watched frames
+def over.fit(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, r: Gc.Regs, la: S.Lay, h: S.Space.fit(y, S.Space{start, lim, base, old, r, la})) -> Gc.And(Gc.Le(Rt.Layout.start(y), base), Gc.Le(start, Nat.add(Rt.Layout.spare(y), lim))):
+  match r la h:
+    case Gc.Regs{+hp, +l, _, _, _, _, _, _} S.Lay{+new, _} Tuple{a, Inl{Tuple{_, Tuple{f, Tuple{+n, _}}}}}:
+      (a, K.le.trans(start, hp, Nat.add(Rt.Layout.spare(y), lim), Ap.fit.le(new, start, hp, f), n))
+    case Gc.Regs{_, _, _, _, _, _, _, _} S.Lay{_, _} Tuple{a, Inr{Tuple{_, Tuple{b, _}}}}:
+      (a, b)
+
+def above.at(+b: Nat, +base: Nat, +st: Nat, +start: Nat, +near: Nat, +old: Nat, +bo: Gc.Le(b, Nat.sub(base, 960n)), +wd: Gc.Le(992n, st), +bs: Gc.Le(base, start), +od: Gc.Le(near, old), h: Gc.And(Gc.Le(st, base), Gc.Le(start, near))) -> Gc.Le(1n+b, old):
+  (+lo, +sn) = h
+  +b9 = {K.le.trans(960n, 992n, base, {==}, K.le.trans(992n, st, base, wd, lo)) : Gc.Le(960n, base)}
+  +up = {(%K.le.sub(960n, base, b9) : Gc.Le(Nat.add(960n, b), _); K.le.mono(960n, b, Nat.sub(base, 960n), bo)) : Gc.Le(Nat.add(960n, b), base)}
+  K.le.trans(1n+b, Nat.add(960n, b), old, K.le.right(959n, 1n+b), K.le.trans(Nat.add(960n, b), base, old, up, K.le.trans(base, start, old, bs, K.le.trans(start, near, old, sn, od))))
+
+def above(+y: Rt.Layout, +b: Nat, s: S.Space, +wd: Sh.Wide(y), +bo: Gc.Le(b, Front(s)), f: Fo2(y, s)) -> Gc.Le(1n+b, N.Space.old(s)):
+  match s wd bo f:
+    case S.Space{+start, +lim, +base, +old, +r, +la} Tuple{+w, _} +bo Tuple{fit, Tuple{+o1, +o2}}:
+      above.at(b, base, Rt.Layout.start(y), start, Nat.add(Rt.Layout.spare(y), lim), old, bo, w, o1, o2, over.fit(y, start, lim, base, old, r, la, fit))
+
+def per(+y: Rt.Layout, +b: Nat, s: S.Space, +ob: Gc.Le(Rt.Layout.old(y), b), +bo: Gc.Le(1n+b, N.Space.old(s)), +lt: Gc.Le(N.Space.old(s), N.Space.last(s)), +t: Tight(y), f: Fo2(y, s), p: Paged(s)) -> Pi.Per(y, s):
   match s bo lt f p:
     case S.Space{+start, +lim, +base, +old, +r, +la} +bo +lt Tuple{+fit, +od} Tuple{+p, Tuple{+e, +most}}:
-      (fit, (od, (p, (e, (enough.of(Rt.Layout.pages(y), p, old, Nat.is_lt(p, Rt.Layout.pages(y)), {==}, K.le.trans(Nat.mul(Nat.sub(Rt.Layout.pages(y), 1n), Nt.Page.words()), Rt.Layout.old(y), old, t, K.le.trans(Rt.Layout.old(y), b, old, ob, bo)), (%e : Gc.Le(1n+old, _); lt)), most)))))
+      (fit, (od, (p, (e, (enough.of(Rt.Layout.pages(y), p, b, Nat.is_lt(p, Rt.Layout.pages(y)), {==}, K.le.trans(Nat.mul(Nat.sub(Rt.Layout.pages(y), 1n), Nt.Page.words()), Rt.Layout.old(y), b, t, ob), (%e : Gc.Le(1n+b, _); K.le.trans(1n+b, old, N.Space.last(S.Space{start, lim, base, old, r, la}), bo, lt))), most)))))
 
 def start.of(+y: Rt.Layout, s: S.Space, +wd: Sh.Wide(y), f: Fo2(y, s)) -> Gc.Le(32n, Sh.Start(s)):
   match s wd f:
@@ -216,7 +241,7 @@ def shown.past(+ks: Spots(), +shown: Spots(), +y: Rt.Layout, +wd: Sh.Wide(y), w:
 
 # of the state off: the cells cs, and the lane 1 + j has the memory s
 def Facts(+y: Rt.Layout, +cs: S.Cells, +s: S.Space) -> Data:
-  Gc.And(S.Cells.fine(y, cs), Gc.And(N.Spaces.order(N.Cells.lanes(cs), y), Gc.And(Hp.Ex(Nat, b => N.Others.stood(y, b, cs)), Gc.And(Gc.And(Paged(s), Gc.Le(1n+N.Space.old(s), N.Space.last(s))), {y == Tn.layout() : Rt.Layout}))))
+  Gc.And(S.Cells.fine(y, cs), Gc.And(N.Spaces.order(N.Cells.lanes(cs), y), Gc.And(Hp.Ex(Nat, b => N.Others.stood(y, b, cs)), Gc.And(Gc.And(Paged(s), Gc.Le(N.Space.old(s), N.Space.last(s))), {y == Tn.layout() : Rt.Layout}))))
 
 def last.of(+y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), h: S.Cells.fine(y, S.Cells{m, ks, notes, ss})) -> S.Cells.last(y, ks, notes, ss):
   (_, (a, _)) = h
@@ -233,9 +258,9 @@ def fixed.piece(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: N
   +sp = {S.Space.spans(y, s) : Spots()}
   +f2 = {No.fine(y, ks, m, cs, mr, fi) : S.Cells.fine(y, S.Cells{m, ks, notes, ss})}
   +wd = {Sh.wide(y, ly) : Sh.Wide(y)}
-  +bo = {old.at(y, b, m0, shown, notes, ss, j, s, of, last.of(y, m0, shown, notes, ss, fi), ot) : Gc.Le(b, N.Space.old(s))}
   +fo = {fo.of(ss, y, 1n+j, s, of, No.fit.of(y, cs, fi), od) : Fo2(y, s)}
-  +old = {K.le.trans(Rt.Layout.old(y), b, N.Space.old(s), ob, bo) : Gc.Le(Rt.Layout.old(y), N.Space.old(s))}
+  +bo = {above(y, b, s, wd, old.at(y, b, m0, shown, notes, ss, j, s, of, last.of(y, m0, shown, notes, ss, fi), ot), fo) : Gc.Le(1n+b, N.Space.old(s))}
+  +old = {K.le.trans(Rt.Layout.old(y), b, N.Space.old(s), ob, K.le.trans(b, 1n+b, N.Space.old(s), K.le.right(1n, b), bo)) : Gc.Le(Rt.Layout.old(y), N.Space.old(s))}
   +wi = {Pi.within.app(ks, sp, t, Pi.inside(Ap.app(ks, sp), u, q, pq, hi)) : Gc.And(Ap.Within(ks, 0n, t), Ap.Within(sp, 0n, t))}
   Pi.stands.at(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, m, ks, Nil{}, Nil{}, own, es, xs, q, s, wd, eb, sl, pq, (Lc.past.join(ks, Nil{}, 32n, shown.past(ks, shown, y, wd, mr, re), Unit{}), Pi.within.join(ks, Nil{}, t, L.fst(Ap.Within(ks, 0n, t), Ap.Within(sp, 0n, t), wi), Unit{})),
     (per(y, b, s, ob, bo, lt, tight(y, ly), fo, pg), (K.le.trans(1n+Rt.Layout.start(y), Rt.Layout.old(y), N.Space.old(s), Sh.wide.old(y, wd), old), ((Sh.past.space(y, s, wd, fit.of(y, s, fo), K.le.trans(32n, Rt.Layout.old(y), N.Space.old(s), Sh.low.old(y, wd), old), start.of(y, s, wd, fo)), L.snd(Ap.Within(ks, 0n, t), Ap.Within(sp, 0n, t), wi)), (Ht.apart.one(sp, ks, y, notes, ss, 1n+j, P.free.own(y, m, ks, notes, ss, 1n+j, s, of, f2)), (wa, Ht.calls.any(g, 1n+j, c, k, z, u, m, ks, notes, ss, Nil{}, Nil{}, s, a)))))))

@@ -87,8 +87,8 @@ def wishing(+x: Me.St, +y: Me.St, +js: Vs(), +r: Le.Room(C.St.vs(x)), +j: J.Sets
       Inl{var(x, y, js, G.Mode(), G.Mode.many(), r, j, n1, a)}
     case Inr{Inl{a}}:
       Inr{Inl{var(x, y, js, G.Wish(), 0, r, j, n2, a)}}
-    case Inr{Inr{a}}:
-      Inr{Inr{var(x, y, js, G.Wish(), 2, r, j, n2, a)}}
+    case Inr{Inr{Tuple{a, b}}}:
+      Inr{Inr{(var(x, y, js, G.Wish(), 2, r, j, n2, a), var(x, y, js, G.Mode(), G.Mode.none(), r, j, n1, b))}}
 
 def wants(l: Nat, +tw: Nat, +x: Me.St, +y: Me.St, +js: Vs(), +r: Le.Room(C.St.vs(x)), +j: J.Sets(C.St.vs(x), C.St.vs(y), js), n: Nos(Wants.vars(), js), e: Asks(l, tw, C.St.bs(x), C.St.bs(y)), h: L.Wants(l, tw, x)) -> L.Wants(l, tw, y):
   match l n e h:
@@ -183,7 +183,7 @@ def left.at(+i: Nat, +tw: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U3
 def left(+tw: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, +p: Nat, +lp: Gc.Le(1n+p, Ko.Size(tw)), +o: Gc.Alt(Gc.Le(1n+p, 64n), Gc.Le(Sl.Slice.links(tw), p)), sl: Pt.Slot(v, tw, alt, e), +h: Value(v, w, alt, e)) -> Ko.Reads(w, v, 0, Gr.U(p)):
   match sl:
     case Tuple{Tuple{+i, Tuple{+q, Tuple{+a, +b}}}, Tuple{+fs, _}}:
-      left.at(i, tw, v, w, alt, e, p, q, fs, a, b, lp, o, h)
+      left.at(i, tw, v, w, alt, e, p, q, fs, K.le.trans(64n, 66n, i, {==}, a), b, lp, o, h)
 
 def link(+tw: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, +k: Nat, +le: Gc.Le(1n+k, 128n), +sl: Pt.Slot(v, tw, alt, e), +h: Value(v, w, alt, e)) -> Ko.Same.link(v, w, tw, Gr.U(k)):
   +n = Sl.Slice.links(tw)

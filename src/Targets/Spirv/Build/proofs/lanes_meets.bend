@@ -75,10 +75,29 @@ def Space.list(s: S.Space) -> Nat:
     case S.Space{_, _, base, _, _, _}:
       Nat.sub(base, S.Watch.words())
 
+# two words that are no pointers to one place
+def Apart(w: Nt.Wd, x: Nt.Wd) -> Data:
+  match w x:
+    case Nt.Wd.ptr{_, _, +a, _} Nt.Wd.ptr{_, _, +b, _}:
+      {Nat.is_eq(a, b) == False{} : Bool}
+    case _ _:
+      Unit
+
+def Lacks(xs: Bl.Words(), +w: Nt.Wd) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{+x, rest}:
+      Gc.And(Apart(w, x), Lacks(rest, w))
+
+# a call d with more frames than waited at c has made its frame: it is at the place of none of the i watched words
+def Frames.new(+ws0: Nat, +i: Nat, +c: Ss.Call, +d: Ss.Call, +w2: Nt.Wd, +n: Bl.Words()) -> Data:
+  Gc.Alt(Gc.Le(Bl.Len(S.Call.frames(d)), Bl.Len(Bl.Call.below(c))), Lacks(Hp.Mem.words(i, n, 1n+ws0), w2))
+
 # as Bl.Same.cells, with the words of the frames
 def Cells.moved(+ws0: Nat, +i: Nat, +c: Ss.Call, +w: Nt.Wd, +m: Bl.Words(), +d: Ss.Call, +w2: Nt.Wd, +n: Bl.Words()) -> Data:
-  Hp.Ex(Gw.Steps(), ss => Gc.And(Gc.Le(Bl.Len(Bl.Call.below(c)), Bl.Len(S.Call.frames(d))), Gc.And({Hp.Mem.words(i, n, 1n+ws0) == Bl.Moved(ss, Hp.Mem.words(i, m, 1n+ws0)) : Bl.Words()},
-    {Bl.Downs(Bl.Len(Bl.Call.below(c)), n, N.Frame.down(Nat.sub(Bl.Len(S.Call.frames(d)), Bl.Len(Bl.Call.below(c))), n, w2)) == Bl.Moved(ss, Bl.Downs(Bl.Len(Bl.Call.below(c)), m, Bl.Call.under(c, m, w))) : Bl.Words()})))
+  Gc.And(Hp.Ex(Gw.Steps(), ss => Gc.And(Gc.Le(Bl.Len(Bl.Call.below(c)), Bl.Len(S.Call.frames(d))), Gc.And({Hp.Mem.words(i, n, 1n+ws0) == Bl.Moved(ss, Hp.Mem.words(i, m, 1n+ws0)) : Bl.Words()},
+    {Bl.Downs(Bl.Len(Bl.Call.below(c)), n, N.Frame.down(Nat.sub(Bl.Len(S.Call.frames(d)), Bl.Len(Bl.Call.below(c))), n, w2)) == Bl.Moved(ss, Bl.Downs(Bl.Len(Bl.Call.below(c)), m, Bl.Call.under(c, m, w))) : Bl.Words()}))), Frames.new(ws0, i, c, d, w2, n))
 
 # From one call to the next the lane keeps its places, and the cells of all its watched frames
 def Stays(a: Pose, b: Pose) -> Data:

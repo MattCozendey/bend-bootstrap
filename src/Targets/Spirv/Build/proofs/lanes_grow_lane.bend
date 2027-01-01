@@ -53,10 +53,10 @@ def quiets(ids: List<&2, Nat>, +vs: List<&2, Nat>, +v: Mm.Buffers, +u: Mm.Buffer
   match ids h:
     case Nil{} _:
       Unit{}
-    case Con{+id, rest} Tuple{Inl{a}, more}:
-      (Inl{a}, quiets(rest, vs, v, u, e, more))
-    case Con{+id, rest} Tuple{Inr{a}, more}:
-      (Inr{quiet.of(v, u, id, e, a)}, quiets(rest, vs, v, u, e, more))
+    case Con{+id, rest} Tuple{Tuple{Inl{a}, Tuple{b, c}}, more}:
+      ((Inl{a}, (note(v, u, id, 9, 0, e, b), note(v, u, id, 10, 0, e, c))), quiets(rest, vs, v, u, e, more))
+    case Con{+id, rest} Tuple{Tuple{Inr{a}, Tuple{b, c}}, more}:
+      ((Inr{quiet.of(v, u, id, e, a)}, (note(v, u, id, 9, 0, e, b), note(v, u, id, 10, 0, e, c))), quiets(rest, vs, v, u, e, more))
 
 def flags(ids: List<&2, Nat>, +ls: List<&2, Nat>, +v: Mm.Buffers, +u: Mm.Buffers, +e: Memory.same(v, u), h: N.Flags.now(ids, ls, v)) -> N.Flags.now(ids, ls, u):
   match ids h:

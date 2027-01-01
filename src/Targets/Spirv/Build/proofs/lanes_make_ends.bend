@@ -76,9 +76,9 @@ def idle.of(+bs: Mm.Buffers, +nn: Lr.Nums, +p0: Nat, +top: Nat, +m: H.Mem(), +sh
 
 def low.of(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +n: U32, +p: Bool, +g: Bool, +x0: U32, +fp: U32, +pd: U32, +fx: U32, +w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat, +p0: Nat, +qq: Nat, +nt: Mn.Near(top), k: Mc.Known(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, p0, qq)) -> Mk.Pieces.low(Mk.Page.of(top), Pt.Most(w, le, ep), cl):
   match k:
-    case (_, (_, (ro, _))):
-      %Equal.sym(Nat, U32.to_nat(Mk.Page.of(top)), Mn.Pages(top), Mc.page.nat(top, nt)) : Gc.Le(Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl)), _)), U32.to_nat(65535))
-      Li.le([Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)), U32.to_nat(65535)], [Li.Two{Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}], Li.E.a{Li.E.k{8n}, Li.E.v{1n}}, Li.E.v{2n}, (ro, Unit{}), {==})
+    case (_, (_, ((_, ro), _))):
+      %Equal.sym(Nat, U32.to_nat(Mk.Page.of(top)), Mn.Pages(top), Mc.page.nat(top, nt)) : Gc.Le(Nat.add(N.Spare.pages(cl), Nat.add(Nat.mul(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl)), _)), U32.to_nat(65535))
+      ro
 
 def first.of(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +n: U32, +p: Bool, +g: Bool, +x0: U32, +fp: U32, +pd: U32, +fx: U32, +w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat, +p0: Nat, +qq: Nat, +cs: Mm.Buffers, +nn: Lr.Nums, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +hp: Nat, +lim: Nat, +base: Nat, +old: Nat, +from: Nt.Wd, +to: Nt.Wd, +full: Nat, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), h: Mc.Then(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, p0, qq, cs, nn, m, shown, notes, hp, lim, base, old, from, to, full, end, next, olds)) -> Gc.And(S.Cells.fine(Tu.layout(), Mk.Cells.next(Tu.layout(), m, shown, notes, olds, base, Mk.Page.of(top), Pt.Most(w, le, ep), cl, Mn.W(Mr.Pages.next(g, p0, w, cl, le, ep, top)), next)), Gc.And(N.Spaces.order([S.Lane{0n, Mk.Behind(Tu.layout(), base, Mk.Page.of(top), Pt.Most(w, le, ep), cl, Mn.W(Mr.Pages.next(g, p0, w, cl, le, ep, top)), next)}], Tu.layout()), N.Cells.real(Tu.layout(), cs, Mk.Cells.next(Tu.layout(), m, shown, notes, olds, base, Mk.Page.of(top), Pt.Most(w, le, ep), cl, Mn.W(Mr.Pages.next(g, p0, w, cl, le, ep, top)), next)))):
   match h:

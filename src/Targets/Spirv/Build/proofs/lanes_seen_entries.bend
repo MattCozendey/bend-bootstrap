@@ -326,7 +326,7 @@ def quiet.of(ids: T.Nats(), +id: Nat, +vs: T.Nats(), +bs: Mm.Buffers, h: N.Recor
   match ids h:
     case Nil{} _:
       K.ff(Gc.Alt(S.Yes(S.Nats.has(vs, id)), N.Record.quiet(bs, id)), i)
-    case Con{+x, +rest} Tuple{a, +b}:
+    case Con{+x, +rest} Tuple{Tuple{a, _}, +b}:
       quiet.at(Nat.is_eq(id, x), x, id, vs, bs, S.Nats.has(rest, id), {==}, a, i, z => quiet.of(rest, id, vs, bs, b, z))
 
 # LEMMA. es: entries whose offers somebody wants

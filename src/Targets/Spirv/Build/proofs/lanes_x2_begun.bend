@@ -169,7 +169,7 @@ def now(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +k: Nat
   match h:
     case Inl{Tuple{+j, Tuple{+lt, b}}}:
       Inl{(j, (K.lt.le(j, k, lt), b))}
-    case Inr{Tuple{+eo, g}}:
+    case Inr{Tuple{+eo, Tuple{g, _}}}:
       Inr{(eo, came.end(z, s, r, e, w, d, o, bs, u, cl, ru, sm, kp, eo, mem, came(Tn.big(), X.Turn.of(z, s, r, e, w), u, g)))}
 
 def after(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +k: Nat, +o: Br.Says, +xs: X.Bs(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +m: Nat, +order: List<&2, Nat>, +lk: Lo.Le(1n, k), +sm: Sw.Small(X.Fixed.two(z)), +kp: L.Kept(z, Mm.Buffers.settle(bs)), mem: Memo(z, s, r, e, w, d, bs, o),

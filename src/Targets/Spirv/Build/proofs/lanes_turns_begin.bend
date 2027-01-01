@@ -27,6 +27,7 @@ import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/layout.bend as Ly
 import ../../Link/proofs/contracts.bend as Ic
 import ../../Machine/proofs/group.bend as Sl
+import ./lanes_one_holds.bend as Oh
 import ./lane_named.bend as Nm
 import ./lane_called.bend as Lc
 import ./lanes_here_slice.bend as Hs
@@ -140,10 +141,10 @@ def Begin(+l: Nat, +g: N.Prog, +x: Ss.Fix, +f: Nt.Fn, +z: S.Cpu, +v: Mm.Buffers,
 
 # the parts of Begins, from Ready of ./lanes_link.bend
 def begins(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Words(), +z: S.Cpu, +v: Mm.Buffers, fr: Wy.Fresh(f, Nat.double(I.Env.top(ev)), v), pa: Fo.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v),
-  h: Gc.And(Ls.Stands(ev, st, v), Gc.And(I.Env.pe(ev, v), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
+  h: Gc.And(Lk.Stood(ev, st, v), Gc.And(I.Env.pe(ev, v), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
     {z == S.Cpu{U32.inc(at_f), Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu}))))))) -> Wy.Begins(ev, st, f, us, z, v):
   (a, (b, c)) = h
-  (a, (fr, ((b, pa), c)))
+  (Oh.stands(ev, st, v, a), (fr, ((b, pa), c)))
 
 def first.of(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +ms: Lr.Marks(), +x: Ss.Fix, +c: Ss.Call, +w: Nt.Wd, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +m: Words(), +shown: List<&2, Gc.Spot>, +notes: List<&2, Gc.Spot>, +ss: List<&2, S.Lane>,
   +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +r: Gc.Regs, +lay: S.Lay, +q: Rg.Places, +us: Words(), +ks: Bl.Spots(), +w0: Nat, +k: Nat, +e: Hp.Eng, +ws: Words(), +host: {Lr.Marks.has_host(ms) == True{} : Bool}, +en: {n == Lk.Nums.of(n, ms) : Lr.Nums}, kn: Lk.Known(Lk.Fix.source(x), top, Lw.Nums.ps(n), Lw.Nums.ls(n), ms, v),

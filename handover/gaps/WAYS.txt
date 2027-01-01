@@ -1,0 +1,10 @@
+WAYS: the ways `leaves` and `ended` (Way.at of lanes_stay_ways.bend).
+
+  leaves  closed, no premise: lanes_left_top.bend.
+  ended   closed from Room.law: lanes_ended_top.bend, LEMMA ended(room) -> Way.at(La.Way.ended{}), 0 refused.
+          Reads.law, Took.law, Ends.law and Facts.law of lanes_ended_case.bend are proven: lanes_ended_reads, lanes_ended_took, lanes_ended_ends, lanes_ended_now.
+
+MINE: nothing is open. This package needs no new clause in a shared text.
+
+OTHER
+  Room.law    lanes_room.bend: the room of a lane in a call (only Ends.law reads it). The laws of `fails` need it too.

@@ -313,7 +313,7 @@ def Turning(+two: Nat, +vs: Vs(), +cs: Mm.Buffers) -> Data:
 
 # what the lane knows besides when it takes a turn
 def Calm(+vs: Vs()) -> Data:
-  K.P2(St.Has(vs, G.Fail(), 0), K.P2(St.Has(vs, G.Goes(), 0), K.P2(St.Has(vs, G.Again(), 0), K.P2(St.Has(vs, Ma.Run(), 1), K.P2(St.Has(vs, G.Stage(), 0), Ip.At(vs, Nil{}, G.Ent(), St.Few()))))))
+  K.P2(St.Has(vs, G.Fail(), 0), K.P2(St.Has(vs, G.Goes(), 0), K.P2(St.Has(vs, G.Again(), 0), K.P2(St.Has(vs, Ma.Run(), 1), K.P2(St.Has(vs, G.Stage(), 0), St.Ents(vs))))))
 
 def begins(+b: Bool, +two: Nat, +k: Nat, +fp: U32, +alt: U32, +vs: Vs(), +hf: St.Has(vs, Ma.Fp(), fp), +ha: St.Has(vs, Ma.Alt(), alt), o: Nw.Own(b, two, k, vs), c: Calm(vs)) -> Hd.Begins(b, two, fp, alt, vs):
   match o c:

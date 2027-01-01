@@ -13,6 +13,7 @@ import ./lanes_rest_all.bend as Al
 import ./lanes_rest_whole.bend as Wh
 import ./lanes_went_next.bend as Wn
 import ./lanes_next_call.bend as Nx
+import ./lanes_lane_call.bend as Lc
 
 # The ghost before and after a turn that ends in the same task
 # ============================================================
@@ -177,11 +178,7 @@ def many(+xs: Ts(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, 
 
 # the call e is not the end of the program
 def Live(e: Ss.Call) -> Data:
-  match e:
-    case Ss.Call.done{_}:
-      Empty
-    case _:
-      Unit
+  Lc.Live(e)
 
 def done.top(e: Ss.Call, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +m: U32, h: Live(e)) -> N.Done.task(Nx.Runs(l, own, e, es), m):
   match e h:

@@ -113,9 +113,9 @@ def memory(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(two, v, u)) -> {Mm.
     case Tuple{_, Tuple{e, _}}:
       e
 
-def low.of(+two: Nat, +p: Nat, +h: Gc.Le(1n+p, 64n)) -> {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}:
+def low.of(+two: Nat, +p: Nat, +h: Gc.Le(1n+p, 66n)) -> {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}:
   +z = Sl.Slice.links(two)
-  %Equal.sym(Nat, Nat.sub(p, z), 0n, L.low(p, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), K.le.trans(1n+p, 64n, z, h, {==})))) : {Is.link(_) == False{} : Bool}
+  %Equal.sym(Nat, Nat.sub(p, z), 0n, L.low(p, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), K.le.trans(1n+p, 66n, z, h, {==})))) : {Is.link(_) == False{} : Bool}
   {==}
 
 # the first n words, from the word 0 on
@@ -124,7 +124,7 @@ def firsts(n: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u)
     case 0n _:
       Unit{}
     case 1n++p +hn:
-      (same(two, v, u, p, Q.first.lt(two, p, K.le.trans(1n+p, 64n, 128n, hn, {==})), low.of(two, p, hn), s), firsts(p, two, v, u, s, K.le.trans(p, 1n+p, 64n, K.le.succ(p, p, K.le.refl(p)), hn)))
+      (same(two, v, u, p, Q.first.lt(two, p, K.le.trans(1n+p, 64n, 128n, hn, {==})), low.of(two, p, K.le.trans(1n+p, 64n, 66n, hn, {==})), s), firsts(p, two, v, u, s, K.le.trans(p, 1n+p, 64n, K.le.succ(p, p, K.le.refl(p)), hn)))
 
 def status(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u)) -> Q.Status(v, u, 0n):
   Inl{firsts(5n, two, v, u, s, {==})}

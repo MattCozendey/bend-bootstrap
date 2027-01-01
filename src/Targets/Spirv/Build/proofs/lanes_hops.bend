@@ -23,6 +23,7 @@ import ../../Machine/proofs/host/more.bend as Mo
 import ../../Machine/proofs/host/sure.bend as Su
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Code/impl.bend as Cd
+import ../../Link/proofs/asked.bend as Ad
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_walk.bend as Wk
@@ -90,6 +91,11 @@ def Spot.code(x: Spot, +c: Nt.Ins, +q: Ck.Rule, +ev: I.Env) -> Data:
     case Spot{_, +f, +us, _, _}:
       {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}
 
+def Spot.st(x: Spot) -> I.St:
+  match x:
+    case Spot{_, _, _, st, _}:
+      st
+
 def Spot.f(x: Spot) -> Nt.Fn:
   match x:
     case Spot{_, +f, _, _, _}:
@@ -105,13 +111,13 @@ def Spot.begins(x: Spot, +ev: I.Env, +z: S.Cpu, +v: Mm.Buffers) -> Data:
     case Spot{_, +f, +us, +st, _}:
       Wy.Begins(ev, st, f, us, z, v)
 
-# the hop ends with the jump how to the start y: by the number of the function, or by a word x
+# the hop ends with the jump how to the start y: by the number of the function, or by a word x. some says if there are words, and by it the operation is jump_one or jump_two (63, 64) or jump (62), and goto_one (66) or goto (65): How.op and How.code of ../../Link/proofs/ruled_ins_step.bend
 def Gone(how: Isq.How, y: Spot, +ev: I.Env, +r: Nt.Res) -> Data:
   match how y:
-    case Isq.How.jump{+f} Spot{+p, +g, +vs, +t, +oks}:
-      Gc.And({f == Cd.Word32.fn{g} : Cd.Word32}, {r == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res})
-    case Isq.How.goto{+x} Spot{+p, +g, +vs, +t, +oks}:
-      {r == Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}
+    case Isq.How.jump{+f, +some} Spot{+p, +g, +vs, +t, +oks}:
+      Gc.And(Gc.And({f == Cd.Word32.fn{g} : Cd.Word32}, {some == Isq.How.any(vs) : Bool}), {r == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res})
+    case Isq.How.goto{+x, +some} Spot{+p, +g, +vs, +t, +oks}:
+      Gc.And({some == Isq.How.any(vs) : Bool}, {r == Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)) : Nt.Res})
 
 # the way ends at the start of a function, or inside the last one
 def Over(a: Wk.Aim, +x: Spot, +q: Ck.Rule, +ev: I.Env) -> Data:
@@ -158,7 +164,7 @@ def Reaches(+w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak:
     Gc.And(Gc.And(Wy.Meets(a, ev, two, z2, u), Gc.And(Hops(bs, a, q, ak, ev, two, x, z, v), Forked(Iq.Forks(q), hs))), Gc.And(Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v), Wy.Want.gets(w, a, ev, two, z, v, bs))))))))))
 
 def Aims.all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>) -> Type:
-  @+a: Wk.Aim -> @+w: Wy.Want -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Reaches(w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh)
+  @+a: Wk.Aim -> @+w: Wy.Want -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ad.Asked(ak, q, Ad.Aim.left(a), nf, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) -> Reaches(w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh)
 
 # LAW, open: Ways.law with Hops. It asks the same, and that the steps of the model do what ak asks (./lanes_hops_more.bend)
 def Ways.hops.law() -> Type:

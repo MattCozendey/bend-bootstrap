@@ -245,7 +245,7 @@ def zero(+c: Nat, +hc: Yes(Nat.is_lt(c, 128n)), e: Yes(T(0n, c, 0))) -> S.Link.i
 
 def root.quiet() -> B.Root.quiet(Two(), 0, V(0n)):
   ((zero(17n, {==}, {==}), (zero(20n, {==}, {==}), (zero(21n, {==}, {==}), (zero(44n, {==}, {==}), zero(45n, {==}, {==}))))),
-    (((zero(119n, {==}, {==}), zero(104n, {==}, {==})), ((0, (zero(49n, {==}, {==}), Inr{{==}})), (zero(47n, {==}, {==}), {==}))), ((0, (zero(100n, {==}, {==}), {==})), (zero(124n, {==}, {==}), (zero(125n, {==}, {==}), (zero(127n, {==}, {==}), (zero(80n, {==}, {==}), zero(84n, {==}, {==}))))))))
+    (((zero(119n, {==}, {==}), zero(104n, {==}, {==})), ((0, (zero(49n, {==}, {==}), Inr{{==}})), (zero(47n, {==}, {==}), {==}))), ((0, (zero(100n, {==}, {==}), {==})), (zero(124n, {==}, {==}), (zero(125n, {==}, {==}), (zero(127n, {==}, {==}), (zero(80n, {==}, {==}), (zero(84n, {==}, {==}), (0, (zero(57n, {==}, {==}), {==}))))))))))
 
 def memory.at() -> {Mm.Buffers.at(V(0n), 1) == Mm.Buffers.at(Bs(), 1) : Maybe<&2, Mm.Buffer>}:
   H.memory.same(V(0n), Bs(), Two(), view(0n, {==}))
@@ -258,7 +258,7 @@ def count() -> B.Count.zero(V(0n)):
     Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 128)), Mm.Buffers.at(V(0n), 1), Mm.Buffers.at(Bs(), 1), memory.at()), {==}), H.arrays.there(Bs(), V(0n), H.arrays.view(V(0n), Bs(), Two(), view(0n, {==})), (0, {==}))))}
 
 def ends(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), n: So.Near(keep, N.Prog.two(g), v, u)) -> So.Way.at(So.Goes(0n, d, g, fx, s), H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, B.Status(u), Lr.Ended()):
-  (e, _) = n
+  ((e, _), _) = n
   %Lr.status(v, u, six, e) : So.Way.at(So.Goes(0n, d, g, fx, s), H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, _, Lr.Ended())
   Unit{}
 

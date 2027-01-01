@@ -1,0 +1,59 @@
+FIVES (package 18, the way from a call in the module of many lanes)
+
+DONE, main said yes: GAP 1
+  LAW     Call.law (lanes_call_law.bend), through Behind.law (lanes_call_behind.bend)
+  TEXT    lanes_boots.bend, Road.at, case 0n Says.has{}:
+            Either<Came(True{}, g, fx, s, z, u), Road.turn(P, N.Prog.two(g), Says.has{}, xs, z, u)>        it was Came(False{}, ..)
+          It follows in lanes_done_road.bend (first.on hands it on) and lanes_solo.bend (by.start; came.loose, acts.loose and act.loose go away). See T16 of handover/law-changes.txt.
+  WHY     With False an answer of the host may still wait where the way ends (e), and Fives leaves the word 5 free. Then e has 0 there, the lane v has 7, the next turn of the lane reads 7 and the walk reads 0 (by reading).
+  TRUE    The program does not change. With True each step of the way is an answer that no turn reads (Mute), so the way ends at the place of the call. lanes_solo.bend had Came(True{}) at this place already and made it weaker.
+  MAKERS  none has more to show. by.start of lanes_solo.bend is the only place that makes a Came for a Road.
+
+DONE, main said yes (number 27 of the round, T20 of handover/law-changes.txt): GAP 2
+  LAW     Next.may.law (lanes_near_law.bend), and with it Nl.May.copies, which Call.law takes
+  TEXT    lanes_near_law.bend, May says Low(vs, G.Ent()): the first lane, when it works, has at most 8 entries.
+          Proposed: in May, in place of Low(vs, G.Ent()), Ents(vs):
+            def Ents(+vs: Vs()) -> Data:
+              K.P2(Sigma<&2, &2, U32, x => K.P2(St.Has(vs, G.Ent(), x), Gc.Le(U32.to_nat(x), 24n))>, Gc.Alt(Low(vs, G.Ent()), Gc.And(St.Has(vs, G.Phase(), 0), St.Has(vs, G.Join(), 0))))
+          It follows where that number is used: Calm of lanes_near_pass.bend, Begins of lanes_turn_head.bend and Stands of Machine/proofs/turn_state.bend, each with the second case (up to 24 entries, and the phase and the word Join 0).
+  WHY     8 is how many entries a lane may offer (Entries of group.bend). It watches up to 24 frames (Entries.most there; Few of lanes_lane_call.bend; 24n in the state). Note adds an entry as long as there are fewer than 24, also in the mode none, which offers nothing.
+          Counterexample, judged: lanes_near_many.bend (5 found, 0 refused). A lane with 8 entries notes one fork, and has 9 behind the turn. It is a run of the code on its words, not a whole state; that the state allows it is by reading.
+  TRUE    by reading: Knows says that the phase is 0 unless Ent = Fc (Phase.code), and Fc is 8 at most. Join is 1 only where Ent = Fc too (Joined of lanes_now.bend, and Back of group.bend sets it only in the phase 1). So more than 8 entries give 0 for both.
+          The phase alone is not enough: Beside writes at the last entry behind a test of Join, and 4 defs of turn_zones.bend are refused without it.
+          Run, and not kept in the tree: turn_zones.bend with [0 .. 24] for Ent, and G.Phase() and G.Join() as Fk.Num(0) in Vars, has 36 found, 0 refused, and turn_gives.bend on top of it 53 found, 0 refused. The change has both cases, and all files hold.
+          Low(vs, G.Fc()) stays as it is.
+  MAKERS  only who proves Next.may.law. Last.may.law does not change.
+
+ACCEPTED, number 42 of the round, INSIDE puts it in with number 23: GAP 3, the entries and the word Join in a stop
+  LAW     Next.may.law (lanes_near_law.bend), its clause Ents, and with it Nl.May.copies. Only for the first lane in a stop; the other states say enough.
+  TEXT    lanes_now.bend, Halts.body: beside the words 44 and 45, which are 0 there, two clauses more:
+            Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), 20, x), Gc.Le(U32.to_nat(x), 24n)))      how many entries
+            S.Link.is(v, Prog.two(g), 21, 0)                                                          no call beside
+          It is the same def as GAP 1 and GAP 2 of INSIDE.txt (number 23 of the round): one change of Halts.body could hold all.
+  WHY     No clause of a stop names the word 21 or the variable Join (Learns of lanes_lane.bend has Join only where Late is 2). So a stop with 9 noted entries and Join 1 fits the text: May then asks for Join 0, and that is false.
+          The number of entries is known only when no pass lies between the two states of Watches: Top has written Ent to the list, and Room.now has at most 24 there. After a pass nothing ties the two. By reading, not run.
+  TRUE    by reading: Halt calls Forget, which writes Join 0 (and Fc 0), and leaves Ent, which was at most 24 before. In the stop the lane walks in the collector, and no turn of it changes Ent or Join. Collected reads Ent from the list, where at most 24 stands.
+  MAKERS  the start of a stop (HALTS: Halts.first.far of lanes_now.bend goes through Halts.body too), the turn of a stop (lanes_halt_ahead, lanes_halt_settle, lanes_grow_halt), and the files that carry it over other steps.
+
+ACCEPTED, number 51 of the round, the text is made: GAP 4, where the two frames of the first lane are between two turns
+  TEXT    lanes_near_frames.bend (15 found, 0 refused), beside There of lanes_next_turn.bend. There keeps its shape, so no file that opens it has to change.
+            Banks(top, z)     Fp and Alt are the two banks of one depth, 12 at most
+            Framed(two, z)    both are in their places (P.Frame of lanes_turn_puts.bend)
+  PROVEN  framed (Banks gives Framed), call (Banks at a call), halted (Banks at a halted call)
+  OPEN    Way.law     Banks where the lane takes a turn on the way from its last call (Step, Bulk, Gave; not Past)      OTHER, turns
+          Stop.law    Banks where the lane is in the collection of a stop (Halts.body)                                  OTHER, the collector
+  WHY 12  P.Frame asks for 42 slots between a frame and the links. With the least top, 8, a frame at the depth 13 has too few, so the bound 15 of EnvOk (Link/proofs/ins.bend) is not enough.
+  TRUE    by reading: in Depths (Compiler/Select/proofs/valid.bend) a function that is called has a bound of 7 at most, and the lane begins at the depth 1, so it is at the depth 9 at most.
+
+PREMISES
+  OTHER   Rows of lanes_stay_all.bend, the open laws of one lane: lanes_call_rows.bend (2 found, 0 refused) makes L.Turn.copies and Call.law from it
+  OPEN    Nl.May.copies, from Next.may.law with its new text
+  MINE    Next.may.law whole: LEMMA next of lanes_near_may.bend, from three premises
+            Takes.law (lanes_near_takes.bend, 18 found, 0 refused)   the turn of the first lane on its way: it runs on the slice, both frames are in their places, and the instruction does what a step of the machine does
+            Takes.law (lanes_near_stop.bend, 16 found, 0 refused)    the same for the first lane in a stop
+            Counts.law (lanes_near_stop.bend)                        the two clauses of GAP 3, until number 42 of the round has them in Halts.body
+          Proven: the cases of the state (lanes_near_open.bend, 19 found, 0 refused) and the entries on the way (lanes_near_ents.bend, 24 found, 0 refused) and in a stop
+
+CLOSED with gap 1: 2 laws. Behind.law (no premise), and Call.law but for the premises OTHER.
+Closed without it: the closed state lanes_arrives_real.bend.
+NOT JUDGED: lanes_boots_real (too much memory for all.sh).

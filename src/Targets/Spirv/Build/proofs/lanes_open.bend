@@ -2,7 +2,7 @@
 # ===================================
 #
 # Open.law of lanes_main.bend. The state between two dispatches is the state after the first 0 lanes of the next one. A lane that was not in the last dispatch and a lane that has not
-# had its turn may have said their words in one bank only: so all lanes may now. The free lanes have their tasks already (lanes_taken.bend, lanes_given.bend).
+# had its turn may have said their words in one bank only: so all lanes may now. The free lanes have their tasks already (lanes_taken.bend, lanes_given_tasks.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -25,7 +25,7 @@ import ./lanes_owners.bend as O
 import ./lanes_bridge.bend as Br
 import ./lanes_boards.bend as B
 import ./lanes_taken.bend as T
-import ./lanes_given.bend as V
+import ./lanes_given_tasks.bend as V
 import ./lanes_now.bend as N
 import ./lanes_reads.bend as Rd
 import ./lanes_make_numbers.bend as Mn
@@ -86,13 +86,19 @@ def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Na
     case S.Cells{+m, +shown, _, _} S.Said{+id, _, +y} Tuple{a, Tuple{b, c}}:
       ((%two : N.Word.comes(bs, N.Prog.two(g), e, 0n, id, U32.add(2, _), 2); b), (waits.all(bs, N.Prog.two(g), e, w0, id, U32.add(2, N.Other(r)), 2, a), c))
 
-def saids(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +two: {N.Other(N.Other(r)) == r : U32}, +cs: S.Cells, +bs: Mm.Buffers, h: N.Saids.now(ss, N.Turn{g, q, s, N.Other(r), e, w0}, w0, cs, bs)) ->
-  N.Saids.now(ss, N.Turn{g, q, s, r, e, w}, 0n, cs, bs):
+def saids.each(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +two: {N.Other(N.Other(r)) == r : U32}, +cs: S.Cells, +bs: Mm.Buffers, h: N.Saids.each(ss, N.Turn{g, q, s, N.Other(r), e, w0}, w0, cs, bs)) ->
+  N.Saids.each(ss, N.Turn{g, q, s, r, e, w}, 0n, cs, bs):
   match ss h:
     case Nil{} _:
       Unit{}
     case Con{x, rest} Tuple{a, b}:
-      (said(g, q, s, r, e, w, w0, two, cs, bs, x, a), saids(rest, g, q, s, r, e, w, w0, two, cs, bs, b))
+      (said(g, q, s, r, e, w, w0, two, cs, bs, x, a), saids.each(rest, g, q, s, r, e, w, w0, two, cs, bs, b))
+
+def saids(+ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +two: {N.Other(N.Other(r)) == r : U32}, +cs: S.Cells, +bs: Mm.Buffers, h: N.Saids.now(ss, N.Turn{g, q, s, N.Other(r), e, w0}, w0, cs, bs)) ->
+  N.Saids.now(ss, N.Turn{g, q, s, r, e, w}, 0n, cs, bs):
+  match h:
+    case (a, b):
+      (a, saids.each(ss, g, q, s, r, e, w, w0, two, cs, bs, b))
 
 # Tasks
 # -----
@@ -785,12 +791,15 @@ def echo.first(w0: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, o: Gc.Le(1n, w0), +
     case 1n+_ _ Inr{(+id, a)}:
       Inr{(id, (%back(r, h2) : S.Link.is(bs, two, G.At.echo(), U32.add(S.Bytes(id), U32.shln(U32.add(2, _), 2n))); a))}
 
+def below(+s: Nat, +n: Nat, +p: Nat) -> Gc.Le(p, Nat.add(s, Nat.add(n, p))):
+  K.le.trans(p, Nat.add(n, p), Nat.add(s, Nat.add(n, p)), K.le.right(n, p), K.le.right(s, Nat.add(n, p)))
+
 # what the first lane said of the pieces
 def pieces(+bs: Mm.Buffers, +two: Nat, +b: U32, +m: U32, +p: U32, +k: U32, +c: U32, +cs: S.Cells, +w: S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(m, p, k, c)), h: N.Pieces.are(bs, two, m, p, k, c, cs), +rn: N.Root.now(bs, two)) -> N.Read.pieces(bs, two, b, p, k, c, cs):
   match h:
     case Inl{(+e, (_, (_, (+l, (le, k63)))))}:
       +n = Nat.mul(U32.to_nat(k), N.Piece.pages(c))
-      Inl{((%e : S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(_, p, k, c)); w), (K.le.trans(U32.to_nat(p), Nat.add(8n, Nat.add(n, U32.to_nat(p))), U32.to_nat(65535), K.le.right(Nat.add(8n, n), U32.to_nat(p)), le), (k63, Rd.class.same(bs, two, c, l, rn))))}
+      Inl{((%e : S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(_, p, k, c)); w), (K.le.trans(U32.to_nat(p), Nat.add(N.Spare.pages(c), Nat.add(n, U32.to_nat(p))), U32.to_nat(65535), below(N.Spare.pages(c), n, U32.to_nat(p)), le), (k63, Rd.class.same(bs, two, c, l, rn))))}
     case Inr{(+ne, (_, al))}:
       Inr{((%ne : S.Link.is(bs, two, U32.add(G.At.pieces(), b), Bool.pick(U32, _, U32.or(p, U32.or(U32.shln(k, 16n), U32.shln(c, 24n))), 0)); w), al)}
 

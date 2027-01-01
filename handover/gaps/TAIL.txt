@@ -1,0 +1,20 @@
+TAIL (the last part of a turn in the first module: Ends.law, Goes.law, and with Boot.law Ahead.law)
+
+WHOLE, 0 refused: lanes_done_solo.bend (LEMMA way: So.Way), lanes_done_early.bend (LEMMA early: So.Early), lanes_done_ends.bend (LEMMA ends: Ends.law, LEMMA goes: Goes.law).
+DONE: Near says the size of control (number 8, T19); Done.steps is one more (T13); Ahead begins at the last jump of Boot.out (T18).
+
+GAP 1 (goes with the numbers 3, 24 and 29, for COUNTED and for me)
+  LAW     Said.law, Takes.law, First.law of lanes_done_parts.bend, and Comes.law
+  TEXT    lanes_done_parts.bend, Both:  Gc.And(Wy.Count.true(v, 34, 1), Wy.Count.true(v, 38, 2))   in place of   Gc.And(N.Counted(v), Wy.Count.true(v, 38, 2)),
+          and the same in place of N.Counted in the end of Seg first (Firsts there, and Arrival of lanes_done_join.bend).
+          lanes_ways.bend, Counted (with number 29): where no answer waits, and no answer on the way came without a question, also Count.true(u, 34, 1).
+  WHY     With number 3 N.Counted says only that the word 34 is no more than the pages. Here the lane asks for itself: it computes the pages that it wants from the word 34, and what the two lanes (the way and the real one) have there must be equal (flag.thirty of lanes_done_turned.bend takes Count.true).
+  TRUE    The turn behind an answer writes the word 4 to the word 34, and the word 4 is the number of pages then (GAP 3 of OLDER.txt). The buffer changes again only by an answer, and in the first module no answer comes without a question.
+  MAKERS  Gets.law (with GAP 3 and 4 of OLDER.txt); lanes_part_ran.bend hands it on. I make it in the commit of number 29, when number 3 is in the base.
+
+PREMISES
+OTHER   Said.law, Takes.law, First.law (package 15; Asks.law is proven). Many.law of lanes_done_solo.bend (agent ends: the same step in the module of many lanes). Boot.law (BOOT).
+MINE    None open: Comes.law is LEMMA comes of lanes_done_comes.bend, and Starts.law is LEMMA starts of lanes_done_starts.bend.
+        Tried to break them by reading: no input; an answer of 0 pages; the last turn of a part; a slice alone in control, and a slice among others; a spare word left from the turn before; no steps left (T13 came from that).
+
+CLOSED when these hold: Ends.law, Goes.law, and Ahead.law with Boot.law (3).

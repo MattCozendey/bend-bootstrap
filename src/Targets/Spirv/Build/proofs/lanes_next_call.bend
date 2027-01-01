@@ -11,6 +11,7 @@
 #   Others      THE OTHER HALF, a premise here: when the clause of the own task holds, the rest of the state does. It is of the owner of ./lanes_saved.bend
 
 import Base
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ./lanes_holds.bend as H
@@ -222,6 +223,13 @@ def held.seen(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +cs: S.Cells, +s: S.Space,
     case (b, (c, (d, _))):
       ((me, cp), (Se.spots.moved(Con{Se.Bottom(), ks}, u, u, v, e, b), (Se.spots.moved(S.Space.spans(y, s), u, u, v, e, c), (rest.seen(l, s, u, v, e, f, d), (g, w)))))
 
+# the lane has noted no more than there is room for
+def room(cs: S.Cells, +own: Maybe<&2, S.Own>, +e: Ss.Call, +k: Nt.Wd, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +v: Mm.Buffers, +two: Nat, +m: H.Mem(), +ks: H.Spots(), +s: S.Space, h: N.Task.words(own, e, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), s)) -> Gc.Le(Nat.add(N.Task.count(own, es, xs), 0n), 24n):
+  match cs h:
+    case S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, le}}}}, _}}}}}}:
+      %Equal.sym(Nat, Nat.add(N.Task.count(own, es, xs), 0n), N.Task.count(own, es, xs), K.add.zero(N.Task.count(own, es, xs))) : Gc.Le(_, 24n)
+      le
+
 def walk(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +ks: H.Spots(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, fa: N.Helper.far(l, N.Prog.layout(g), u, ks, s), h: At.start(g, l, own, e, es, xs, cs, s, m, ks, k, x, u, v)) -> N.Lane.goes(g, l, own, e, es, cs, s, v):
   match g fa h:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} fa Tuple{Tuple{+sc, Tuple{+cp, Tuple{Tuple{+e1, Tuple{+e2, +e3}}, Tuple{+cb, Tuple{+sm, +wz}}}}}, Tuple{+ca, Tuple{Tuple{+me, +kp}, Tuple{+nf, +tw}}}}:
@@ -229,7 +237,7 @@ def walk(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, 
       +a = {arrays(n, ms, top, l, e, k, x, u, Se.Cells.seen(cs, m, ks), s, ca) : S.Arrays.at(l, n, u, S.Cells.mem(Se.Cells.seen(cs, m, ks)), s)}
       +view = {(Se.spots.refl(Con{Se.Bottom(), ks}, u), (Se.spots.refl(S.Space.spans(y, s), u), (rest.refl(l, s, u, mm, n, a), ({==}, Se.words.refl(Nat.sub(Sl.Slice.links(two), 16n), u, 0, 16n))))) : Se.Lane.view(l, y, ks, s, u, u, two)}
       (x, (x, (u, (u, (m, (ks, (0n, (Nil{}, (k, (False{}, (((sc, fa), ca), (({==}, ({==}, (vars(x, Gr.U(two), u), {==}))), ((cp, ((status(l, two, u, v, calm(n, ms, top, l, e, k, x, u, Se.Cells.seen(cs, m, ks), s, ca), wz), Inl{{==}}), none.of(l, s, u, mm, n, a))),
-        (xs, (Nil{}, (u, (nf, ((Nil{}, {==}), ({==}, ((held.seen(l, y, ks, cs, s, m, u, v, two, e1, e2, e3, cb, me, kp, view), sm), tw))))))))))))))))))))
+        (xs, (Nil{}, (u, (nf, ((Nil{}, {==}), (({==}, room(cs, own, e, k, es, xs, v, two, m, ks, s, tw)), ((held.seen(l, y, ks, cs, s, m, u, v, two, e1, e2, e3, cb, me, kp, view), sm), tw))))))))))))))))))))
 
 # LAW
 def anew() -> Anew.law():
@@ -243,13 +251,13 @@ def walk.far(+i: N.Far, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, 
       +a = {arrays(n, ms, top, 0n, e, k, x, u, Se.Cells.seen(cs, m, ks), s, ca) : S.Arrays.at(0n, n, u, S.Cells.mem(Se.Cells.seen(cs, m, ks)), s)}
       +view = {(Se.spots.refl(Con{Se.Bottom(), ks}, u), (Se.spots.refl(S.Space.spans(y, s), u), (rest.refl(0n, s, u, mm, n, a), ({==}, Se.words.refl(Nat.sub(Sl.Slice.links(two), 16n), u, 0, 16n))))) : Se.Lane.view(0n, y, ks, s, u, u, two)}
       (x, (x, (u, (u, (m, (ks, (0n, (Nil{}, (k, (False{}, ({==}, (((sc, fa), ca), (({==}, ({==}, (vars(x, Gr.U(two), u), {==}))), ((cp, ((status(0n, two, u, v, calm(n, ms, top, 0n, e, k, x, u, Se.Cells.seen(cs, m, ks), s, ca), wz), Inl{{==}}), none.of(0n, s, u, mm, n, a))),
-        (xs, (Nil{}, (u, (nf, ((Nil{}, {==}), ({==}, ((held.seen(0n, y, ks, cs, s, m, u, v, two, e1, e2, e3, cb, me, kp, view), sm), tw)))))))))))))))))))))
+        (xs, (Nil{}, (u, (nf, ((Nil{}, {==}), (({==}, room(cs, own, e, k, es, xs, v, two, m, ks, s, tw)), ((held.seen(0n, y, ks, cs, s, m, u, v, two, e1, e2, e3, cb, me, kp, view), sm), tw)))))))))))))))))))))
     case N.Prog{+bs, +n, +y, +top, +two, +ms} 1n+(+q) fa Tuple{Tuple{+sc, Tuple{+cp, Tuple{Tuple{+e1, Tuple{+e2, +e3}}, Tuple{+cb, Tuple{+sm, +wz}}}}}, Tuple{+ca, Tuple{Tuple{+me, +kp}, Tuple{+nf, +tw}}}}:
       +mm = S.Cells.mem(Se.Cells.seen(cs, m, ks))
       +a = {arrays(n, ms, top, 1n+q, e, k, x, u, Se.Cells.seen(cs, m, ks), s, ca) : S.Arrays.at(1n+q, n, u, S.Cells.mem(Se.Cells.seen(cs, m, ks)), s)}
       +view = {(Se.spots.refl(Con{Se.Bottom(), ks}, u), (Se.spots.refl(S.Space.spans(y, s), u), (rest.refl(1n+q, s, u, mm, n, a), ({==}, Se.words.refl(Nat.sub(Sl.Slice.links(two), 16n), u, 0, 16n))))) : Se.Lane.view(1n+q, y, ks, s, u, u, two)}
       (x, (x, (u, (u, (m, (ks, (0n, (Nil{}, (k, (False{}, (((sc, fa), ca), (({==}, ({==}, (vars(x, Gr.U(two), u), {==}))), ((cp, ((status(1n+q, two, u, v, calm(n, ms, top, 1n+q, e, k, x, u, Se.Cells.seen(cs, m, ks), s, ca), wz), Inl{{==}}), none.of(1n+q, s, u, mm, n, a))),
-        (xs, (Nil{}, (u, (nf, ((Nil{}, {==}), ({==}, ((held.seen(1n+q, y, ks, cs, s, m, u, v, two, e1, e2, e3, cb, me, kp, view), sm), tw))))))))))))))))))))
+        (xs, (Nil{}, (u, (nf, ((Nil{}, {==}), (({==}, room(cs, own, e, k, es, xs, v, two, m, ks, s, tw)), ((held.seen(1n+q, y, ks, cs, s, m, u, v, two, e1, e2, e3, cb, me, kp, view), sm), tw))))))))))))))))))))
 
 def far.at(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +ks: H.Spots(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +bs: Mm.Buffers,
   vo: S.View.of(bs, l, N.Prog.two(g), v), +sp: {S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, re: Hf.Held(N.Prog.layout(g), bs, cs), h: At.start(g, l, own, e, es, xs, cs, s, m, ks, k, x, u, v)) -> N.Helper.far(l, N.Prog.layout(g), u, ks, s):

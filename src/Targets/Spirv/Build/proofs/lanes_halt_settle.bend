@@ -415,11 +415,11 @@ def marked(ws: Words(), +n: Lr.Nums, +ms: Lw.Marks(), +ps: Spots(), +v: Mm.Buffe
 # LEMMA
 def at(g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c)), +ck: Maybe<&2, Ss.Call>, x: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +ps: Spots(), +l: Like(v, u), +b: Se.Spots.both(ps, v, u), h: N.Halted.at(g, q, c, ck, x, v, ps)) -> N.Halted.at(g, q, c, ck, x, u, ps):
   match g x l h:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} S.Cpu{+pc, +fp, +alt, +sp, _} Tuple{+e0, Tuple{+e2, Tuple{+e3, +es}}} Tuple{+bank, Tuple{+at0, Tuple{+tb, Tuple{+i, Tuple{+ws, Tuple{+m, Tuple{a, Tuple{pl, Tuple{Tuple{r1, Tuple{r2, r3}}, Tuple{w, Tuple{h1, Tuple{h2, Tuple{mw, mm}}}}}}}}}}}}}:
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+e0, Tuple{+e2, Tuple{+e3, +es}}} Tuple{+bank, Tuple{+at0, Tuple{+tb, Tuple{+i, Tuple{+ws, Tuple{+m, Tuple{a, Tuple{Tuple{ac, Tuple{k0, k5}}, Tuple{pl, Tuple{Tuple{r1, Tuple{r2, r3}}, Tuple{w, Tuple{h1, Tuple{h2, Tuple{mw, mm}}}}}}}}}}}}}}:
       +f = Fr.Fp(1n, top, bank)
-      (bank, (at0, (tb, (i, (ws, (Hm.Masked(m, ps, 0n), (a, (pl, ((read(3, 1, Some{tb}, v, u, e3, r1), (read(3, U32.add(tb, Gr.U(1n+List.length(&2, Nt.Wd, ws))), Some{i}, v, u, e3, r2), r3)),
+      (bank, (at0, (tb, (i, (ws, (Hm.Masked(m, ps, 0n), (a, ((ac, (read(0, 0, Some{0}, v, u, e0, k0), read(0, 5, Some{0}, v, u, e0, k5))), (pl, ((read(3, 1, Some{tb}, v, u, e3, r1), (read(3, U32.add(tb, Gr.U(1n+List.length(&2, Nt.Wd, ws))), Some{i}, v, u, e3, r2), r3)),
         (words(ws, n, 0, f, v, u, e0, w), (holds(0, Ls.At(Nat.add(f, List.length(&2, Nt.Wd, ws))), 0, 0, v, u, e0, h1), (holds(0, Ls.At(Nat.add(f, 1n+List.length(&2, Nt.Wd, ws))), at0, 1920, v, u, e0, h2),
-          (marked(m, n, ms, ps, v, u, b, (e0, (e2, (e3, es))), mw), memory(N.Prog{bs, n, y, top, two, ms}, q, c, good, ck, ws, m, v, u, ps, (e0, (e2, (e3, es))), mm))))))))))))))
+          (marked(m, n, ms, ps, v, u, b, (e0, (e2, (e3, es))), mw), memory(N.Prog{bs, n, y, top, two, ms}, q, c, good, ck, ws, m, v, u, ps, (e0, (e2, (e3, es))), mm)))))))))))))))
 
 # the buffers of the lane with the control d
 def Now(+v: Mm.Buffers, +d: Mm.Buffer) -> Mm.Buffers:
@@ -457,26 +457,26 @@ def there(m: MB(), +i: U32, +r: U32, h: {W.Read.at(m, i) == Some{r} : Mu()}) -> 
       (d, {==})
 
 def made(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c)), +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +w: Mm.Buffers, +last: Bool, +ps: Spots(), t: Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(w, 0) == Some{d} : MB()}), +b: Se.Spots.both(ps, w, v), +sz: {W.Size(v, 1) == W.Size(w, 1) : Mu()}, +e2: {Mm.Buffers.at(w, 2) == Mm.Buffers.at(v, 2) : MB()}, +e3: {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : MB()},
-  k: S.Words.both(Nat.sub(Sl.Slice.links(N.Prog.two(g)), 16n), w, 0, 16n, v, 0, 16n), vr: S.Vars.cpu(S.Cpu.vars(x, Gr.U(N.Prog.two(g))), z), +la: {last == False{} : Bool}, sn: N.Scan.none(w, N.Prog.two(g)), ha: N.Halted.at(g, q, c, ck, x, w, ps),
-  cs: S.Cpu.stands(z, v), st: N.Status.first(N.Prog.two(g), w, v), li: Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, N.Prog.two(g), 44, 0), Gc.And(S.Link.is(v, N.Prog.two(g), 45, 0), N.Epoch.stops(v, N.Prog.two(g))))), sc: N.Scan.same(w, v, N.Prog.two(g))) -> Settled(g, q, c, ck, v, x, z, 0n, last, ps):
+  k: S.Words.both(Nat.sub(Sl.Slice.links(N.Prog.two(g)), 16n), w, 0, 16n, v, 0, 16n), vr: S.Vars.cpu(S.Cpu.vars(x, Gr.U(N.Prog.two(g))), z), +la: {last == False{} : Bool}, sn: N.Calls.in(w, N.Prog.two(g)), ha: N.Halted.at(g, q, c, ck, x, w, ps),
+  cs: S.Cpu.stands(z, v), st: N.Status.first(N.Prog.two(g), w, v), li: N.Stop.links(v, N.Prog.two(g)), sc: N.Scan.same(w, v, N.Prog.two(g))) -> Settled(g, q, c, ck, v, x, z, 0n, last, ps):
   match t sn:
-    case Tuple{+d, +ed} Tuple{s1, s2}:
+    case Tuple{+d, +ed} Tuple{Tuple{s1, s2}, sz0}:
       +two = {N.Prog.two(g) : Nat}
       +u = {Now(v, d) : Mm.Buffers}
       +l = {like(w, v, d, ed, sz, e2, e3) : Like(w, u)}
       +e0 = {K.p2.fst(Sc.Buffer.same(u, w, 0), Gc.And(Sc.Buffer.same(u, w, 2), Gc.And(Sc.Buffer.same(u, w, 3), {W.Size(u, 1) == W.Size(w, 1) : Mu()})), l) : Sc.Buffer.same(u, w, 0)}
       +bu = {Se.spots.moved(ps, w, v, u, Equal.sym(MB(), Mm.Buffers.at(Now(v, d), 1), Mm.Buffers.at(v, 1), W.with.other(v, 0, d, 1, {==})), b) : Se.Spots.both(ps, w, u)}
       +vs = {(shared(v, d), Nx.control(Nat.sub(Sl.Slice.links(two), 16n), 16n, u, w, v, e0, k)) : S.View.same(0n, u, v, two)}
-      (u, (u, (((((link(two, G.At.follow(), 0, w, u, l, s1), link(two, G.At.copy(), 0, w, u, l, s2)), at(g, q, c, good, ck, x, w, u, ps, l, bu, ha)),
+      (u, (u, ((((((link(two, G.At.follow(), 0, w, u, l, s1), link(two, G.At.copy(), 0, w, u, l, s2)), Equal.trans(Mu(), W.Size(u, 0), W.Size(w, 0), Some{Gr.U(Sl.Slice.size(two))}, size(0, w, u, e0), sz0)), at(g, q, c, good, ck, x, w, u, ps, l, bu, ha)),
         (({==}, (vr, la)), ((cs, ((status(two, w, u, v, e0, st), Inl{la}), li)), (Inl{vs}, Nx.control(4n, Nat.add(Sl.Slice.links(two), 96n), u, w, v, e0, sc))))), vs))))
 
-def open(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c)), +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +last: Bool, +ps: Spots(), sn: N.Scan.none(u, N.Prog.two(g)), ha: N.Halted.at(g, q, c, ck, x, u, ps), so: N.Collects.on(0n, N.Prog.two(g), x, u, z, w, last),
-  cs: S.Cpu.stands(z, v), st: N.Status.first(N.Prog.two(g), w, v), li: Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, N.Prog.two(g), 44, 0), Gc.And(S.Link.is(v, N.Prog.two(g), 45, 0), N.Epoch.stops(v, N.Prog.two(g))))), sc: N.Scan.same(w, v, N.Prog.two(g)),
+def open(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c)), +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +last: Bool, +ps: Spots(), sn: N.Calls.in(u, N.Prog.two(g)), ha: N.Halted.at(g, q, c, ck, x, u, ps), so: N.Collects.on(0n, N.Prog.two(g), x, u, z, w, last),
+  cs: S.Cpu.stands(z, v), st: N.Status.first(N.Prog.two(g), w, v), li: N.Stop.links(v, N.Prog.two(g)), sc: N.Scan.same(w, v, N.Prog.two(g)),
   ho: Gc.And(Se.Spots.both(ps, w, v), Gc.And({W.Size(v, 1) == W.Size(w, 1) : Mu()}, Gc.And(Sc.Buffer.same(w, v, 2), Gc.And(Sc.Buffer.same(w, v, 3), S.Words.both(Nat.sub(Sl.Slice.links(N.Prog.two(g)), 16n), w, 0, 16n, v, 0, 16n)))))) -> Settled(g, q, c, ck, v, x, z, 0n, last, ps):
   match so ho:
     case Tuple{+e, Tuple{vr, la}} Tuple{b, Tuple{sz, Tuple{e2, Tuple{e3, k}}}}:
-      +sn2 = {(%Equal.sym(Mm.Buffers, w, u, e) : N.Scan.none(_, N.Prog.two(g)); sn) : N.Scan.none(w, N.Prog.two(g))}
-      made(g, q, c, good, ck, v, x, z, w, last, ps, there(Mm.Buffers.at(w, 0), U32.add(Gr.U(Sl.Slice.links(N.Prog.two(g))), G.At.follow()), 0, K.p2.fst(S.Link.is(w, N.Prog.two(g), G.At.follow(), 0), S.Link.is(w, N.Prog.two(g), G.At.copy(), 0), sn2)), b, sz, e2, e3, k, vr, la, sn2,
+      +sn2 = {(%Equal.sym(Mm.Buffers, w, u, e) : N.Calls.in(_, N.Prog.two(g)); sn) : N.Calls.in(w, N.Prog.two(g))}
+      made(g, q, c, good, ck, v, x, z, w, last, ps, there(Mm.Buffers.at(w, 0), U32.add(Gr.U(Sl.Slice.links(N.Prog.two(g))), G.At.follow()), 0, K.p2.fst(S.Link.is(w, N.Prog.two(g), G.At.follow(), 0), S.Link.is(w, N.Prog.two(g), G.At.copy(), 0), K.p2.fst(N.Scan.none(w, N.Prog.two(g)), {W.Size(w, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Mu()}, sn2))), b, sz, e2, e3, k, vr, la, sn2,
         (%Equal.sym(Mm.Buffers, w, u, e) : N.Halted.at(g, q, c, ck, x, _, ps); ha), cs, st, li, sc)
 
 # LEMMA

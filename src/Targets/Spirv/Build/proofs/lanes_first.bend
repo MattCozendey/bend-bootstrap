@@ -37,6 +37,8 @@ import ./lanes_now.bend as N
 import ./lanes_calm.bend as Cm
 import ./lanes_sees.bend as Se
 import ./lanes_used.bend as Us
+import ./lanes_sole.bend as Ow
+import ./lanes_sole_start.bend as Oo
 
 # the first n words behind the machine are 0
 def Zero(n: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
@@ -48,13 +50,13 @@ def Zero(n: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
 
 # the halves of its registers that Fresh of ../../Machine/group.bend does not write are 0
 def Halves(+v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Cc.Read(v, 30, 0), Cc.Read(v, 31, 0)), Gc.And(Gc.And(Cc.Read(v, 44, 0), Cc.Read(v, 45, 0)), Gc.And(Gc.And(Cc.Read(v, 17, 0), Gc.And(Cc.Read(v, 19, 0), Gc.And(Cc.Read(v, 21, 0), Gc.And(Cc.Read(v, 23, 0), Gc.And(Cc.Read(v, 25, 0), Cc.Read(v, 27, 0)))))),
-    Gc.And(Cc.Read(v, 29, 0), Gc.And(Cc.Read(v, 41, 0), Gc.And(Cc.Read(v, 43, 0), Gc.And(Cc.Read(v, 51, 0), Cc.Read(v, 55, 0))))))))
+  Gc.And(Gc.And(Gc.And(Cc.Read(v, 30, 0), Cc.Read(v, 31, 0)), Gc.And(Gc.And(Cc.Read(v, 44, 0), Cc.Read(v, 45, 0)), Gc.And(Gc.And(Cc.Read(v, 17, 0), Gc.And(Cc.Read(v, 19, 0), Gc.And(Cc.Read(v, 21, 0), Gc.And(Cc.Read(v, 23, 0), Gc.And(Cc.Read(v, 25, 0), Cc.Read(v, 27, 0)))))),
+    Gc.And(Cc.Read(v, 29, 0), Gc.And(Cc.Read(v, 41, 0), Gc.And(Cc.Read(v, 43, 0), Gc.And(Cc.Read(v, 51, 0), Cc.Read(v, 55, 0)))))))), Fc.Clear(v))
 
-def blank(n: Lr.Nums, +v: Mm.Buffers, h: Halves(v)) -> Fc.Blank(n, v, Nt.Wd.raw{Nil{}}):
+def blank(n: Lr.Nums, +v: Mm.Buffers, h: Halves(v)) -> Fc.Helper(n, v):
   match n h:
-    case Lr.Nums{_, _, _} Tuple{Tuple{a, b}, Tuple{Tuple{c, d}, x}}:
-      ((0, (0, (Unit{}, (a, b)))), ((0, (0, ((({==}, Unit{}), ({==}, {==})), (c, d)))), x))
+    case Lr.Nums{_, _, _} Tuple{Tuple{Tuple{a, b}, Tuple{Tuple{c, d}, x}}, k}:
+      (((0, (0, (Unit{}, (a, b)))), ((0, (0, ((({==}, Unit{}), ({==}, {==})), (c, d)))), x)), k)
 
 # the lanes from 1 to k have a slice, with 0 in all these words and in the first one
 def Silent(k: Nat, +bs: Mm.Buffers, +two: Nat) -> Data:
@@ -141,8 +143,8 @@ def goes(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
   match h:
     case (+x, (+z, (+u, (+w, (+k, (+j, (+hs, (+a, (+last, ((+hq, +ha), (+h2, ((+h3, ((+o0, +v0), +h7)), (+h5, +h6))))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (zero.at(128n, v, two, 44n, zv, {==}), (0, (zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
-      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (last, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), ({==}, (h5,
-        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{}))))))))))))))))))))))))))
+      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (last, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (({==}, {==}), (h5,
+        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, ((Inr{(zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, Inl{zero.at(128n, v, two, 21n, zv, {==})}), (h6, Unit{}))))))))))))))))))))))))))
 
 # at the last call of a turn the mode may be new
 def done(c: Ss.Call) -> N.Done.mode(Program(c), 0):
@@ -158,6 +160,17 @@ def done(c: Ss.Call) -> N.Done.mode(Program(c), 0):
     case Ss.Call.call{_, _, _, _, _}:
       Unit{}
 
+# no lane owes a word
+def calm(k: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32, +z: Zero(128n, bs, two), h: Silent(k, bs, two)) -> Oo.Calm(1n+k, bs, two, e):
+  match k h:
+    case 0n _:
+      (Oo.first(bs, two, e, zero.at(128n, bs, two, 104n, z, {==})), Unit{})
+    case 1n++p Tuple{Tuple{+v, Tuple{Tuple{+w, _}, +zv}}, r}:
+      (Oo.free(bs, 1n+p, two, v, e, w, zero.at(128n, v, two, 104n, zv, {==})), calm(p, bs, two, e, z, r))
+
+def sole(+bs: Mm.Buffers, +two: Nat, +z: Zero(128n, bs, two), h: Silent(63n, bs, two)) -> Ow.Sole(bs, two, 0):
+  Oo.sole(bs, two, 0, calm(63n, bs, two, 0, z, h))
+
 # LEMMA B2. The last dispatch, of one lane, wrote the bank 0, by the count of the lanes in the module of many lanes: 0 is the parity now. c: the last call of the program.
 # room: the first lane has all the memory. real: it is there, and says what m says. own, first, others: the words behind the machine of each slice are 0. runs: the machine of one lane runs the program
 def works(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: List<&2, Nt.Wd>, +x: S.Space, +v: Mm.Buffers, +bs: Mm.Buffers,
@@ -169,8 +182,8 @@ def works(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
       (x, ({==}, Inl{goes(ps, n, y, top, two, ms, c, m, x, v, zv, runs)})))))))}
   +rest : N.Lanes.now(63n, N.Turn{g, q, s, 0, 0, 1n}, g, 0, 1n, Program(c), Nil{}, One(m, x), bs, 0, 0, 0) = lanes(63n, g, q, s, c, m, x, bs, others)
   +inside : N.Others.now(N.Turn{g, q, s, 0, 0, 1n}, 1n, N.Alone(c, None{}), Program(c), One(m, x), bs, 0, 0, 0) =
-    (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
-  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==}))))
+    (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), ((sole(bs, two, zbs, others), Unit{}), (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
+  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 57n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==})))))
   +board : N.Board.now(bs, two, 0, 0, Program(c), 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, (S.Board{False{}, Nil{}, False{}, 0}, ({==}, (((({==}, (Nil{}, {==})), Inl{{==}}), {==}), Unit{}))))}))))
   +quiet : N.Board.quiet(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, {==})}))))
   +line : N.Lined(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{(Inl{{==}}, ((0n, (zero.at(128n, v, two, 44n, zv, {==}), Unit{})), {==}))}))))
@@ -343,7 +356,8 @@ def zero.word(+i: Nat, +l: Nat, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +w: 
       K.le.trans(Sl.Slice.links(two), Nat.mul(1n, n), Nat.add(o, i), K.le.trans(Sl.Slice.links(two), n, Nat.mul(1n, n), le.right(128n, Sl.Slice.links(two)), K.le.add(n, 0n)), K.le.trans(Nat.mul(1n, n), o, Nat.add(o, i), le.times(1n, l, n, one), K.le.add(o, i)))))
 
 def halves(+l: Nat, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +w: S.View.of(bs, l, two, v), +z: Behind(bs, two), +hl: Gc.Le(1n+l, 64n), +one: Gc.Le(1n, l)) -> Halves(v):
-  ((zero.word(30n, l, bs, two, v, w, z, hl, one, {==}), zero.word(31n, l, bs, two, v, w, z, hl, one, {==})), ((zero.word(44n, l, bs, two, v, w, z, hl, one, {==}), zero.word(45n, l, bs, two, v, w, z, hl, one, {==})), ((zero.word(17n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(19n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(21n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(23n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(25n, l, bs, two, v, w, z, hl, one, {==}), zero.word(27n, l, bs, two, v, w, z, hl, one, {==})))))), (zero.word(29n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(41n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(43n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(51n, l, bs, two, v, w, z, hl, one, {==}), zero.word(55n, l, bs, two, v, w, z, hl, one, {==}))))))))
+  (((zero.word(30n, l, bs, two, v, w, z, hl, one, {==}), zero.word(31n, l, bs, two, v, w, z, hl, one, {==})), ((zero.word(44n, l, bs, two, v, w, z, hl, one, {==}), zero.word(45n, l, bs, two, v, w, z, hl, one, {==})), ((zero.word(17n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(19n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(21n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(23n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(25n, l, bs, two, v, w, z, hl, one, {==}), zero.word(27n, l, bs, two, v, w, z, hl, one, {==})))))), (zero.word(29n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(41n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(43n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(51n, l, bs, two, v, w, z, hl, one, {==}), zero.word(55n, l, bs, two, v, w, z, hl, one, {==})))))))),
+    (zero.word(57n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(64n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(65n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(32n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(33n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(34n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(35n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(36n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(37n, l, bs, two, v, w, z, hl, one, {==}), (zero.word(38n, l, bs, two, v, w, z, hl, one, {==}), zero.word(39n, l, bs, two, v, w, z, hl, one, {==}))))))))))))
 
 def zero.first(n: Nat, +bs: Mm.Buffers, +two: Nat, +z: Behind(bs, two), +hn: Gc.Le(n, 128n)) -> Zero(n, bs, two):
   match n:

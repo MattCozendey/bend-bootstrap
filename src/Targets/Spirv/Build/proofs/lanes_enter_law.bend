@@ -267,7 +267,7 @@ def Goal(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +o: S.Off
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m =>
     J.Runs(G.Enter(), vs, v, ws, u) & E.Works(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s) & E.Cpu(ws, top, at) & Ls.Words(E.Words(w), n, u, 0, Fr0.Fp(1n, top, False{})) & E.Trees(S.Cells.with(c, m), s, o, fs, w) &
       S.Link.is(u, two, 17, 1) & S.Vars.has(ws, G.Ripe(), 1) & S.Vars.has(ws, G.Ready(), 0) & S.Wrote(S.Cells.mem(c), m, [Gc.Spot{S.Space.watch(s, 0n), 1n}]) &
-        J.Sets(vs, ws, E.Enter.vars()) & J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))])>>>
+        J.Sets(vs, ws, E.Enter.vars()) & J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))]) & {Nt.Mem.get(m, S.Space.watch(s, 0n)) == w : Nt.Wd}>>>
 
 def made(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +g: Nt.Fn, +hs: Fl.Val, +be: Nc.Beside, +fs: S.Frames(), +vs: List<&2, U32>, +v: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +rs: Gc.Regs, +ws1: List<&2, U32>, +u1: Mm.Buffers, +l: U32, +h: U32, +w: Nt.Wd, +at: U32,
   +r: Le.Room(ws1), +hr: S.Vars.has(ws1, G.Rel(), Gr.U(Sl.Slice.links(two))), +go: Stay(u1, two, top, id, b, l, h), run: J.Runs(G.Enter(), vs, v, Le.Puts(X(top, b, at), ws1), V3(u1, two, top, id, b, l, h)), li: Links(V3(u1, two, top, id, b, l, h), two, id), hw: Lr.Is(n, w, l, h),
@@ -281,7 +281,7 @@ def made(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +g: Nt.Fn
     (((Le.knows(xs, ws1, G.Rel(), Gr.U(Sl.Slice.links(two)), r, {==}, hr), (Le.knows(xs, ws1, G.Ent(), 1, r, {==}, {==}), (Le.knows(xs, ws1, G.Fc(), 1, r, {==}, {==}), Le.knows(xs, ws1, G.Join(), 1, r, {==}, {==})))),
       ((l64, (l65, l102)), ((seen(m, shown, b, w, g, hs, fs, ho), Unit{}), (sp, wo)))),
     (cpu(ws1, top, b, at, r), (Ep.words(n, Ep.Fp(top), w, l, h, V2(u1, two, id, b, l, h), hw, tc), ((Inl{({==}, {==})}, (ho, Unit{})), (l17, (Le.knows(xs, ws1, G.Ripe(), 1, r, {==}, {==}), (Le.knows(xs, ws1, G.Ready(), 0, r, {==}, {==}),
-      (wrote(m, b, w), (sets(vs, ws1, l, h, top, b, at, js), written(u1, two, top, id, b, l, h, go))))))))))))))
+      (wrote(m, b, w), (sets(vs, ws1, l, h, top, b, at, js), (written(u1, two, top, id, b, l, h, go), M.get.same(m, Nl.Spot(b, 0n), w)))))))))))))))
 
 # The law
 # -------

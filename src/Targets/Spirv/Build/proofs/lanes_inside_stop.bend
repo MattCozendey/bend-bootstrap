@@ -102,10 +102,10 @@ def says(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +i: Nat, +u: Mm.Buffers, +w:
     case Inr{Tuple{a, Tuple{b, Tuple{c, Tuple{d, p}}}}}:
       Inr{(link(v, x, N.Prog.two(g), G.At.epoch(), ep, e, a), (Ot.full(v, x, e, N.Prog.two(g), b), (echo(t, o, N.Prog.two(g), v, x, u, w, e, c), (free(N.Prog.two(g), v, x, u, w, e, d), piece(g, ep, i, v, x, u, w, e, p)))))}
 
-def lane.of(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +i: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, st: Gc.And(N.Status.right(v), Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}})), h: Says(t, g, ep, o, i, u, v), y: Hp.Ex(Mm.Buffers, x => Gc.And(V.New(v, w, x), S.View.of(w, 1n+i, N.Prog.two(g), x)))) -> Re.Own.lane(t, g, ep, o, Nil{}, Nil{}, None.cells(), w, 0, 0, 0, i):
+def lane.of(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +i: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, st: Gc.And(N.Status.right(v), Fc.Helper(N.Prog.nums(g), v)), h: Says(t, g, ep, o, i, u, v), y: Hp.Ex(Mm.Buffers, x => Gc.And(V.New(v, w, x), S.View.of(w, 1n+i, N.Prog.two(g), x)))) -> Re.Own.lane(t, g, ep, o, Nil{}, Nil{}, None.cells(), w, 0, 0, 0, i):
   match st y:
     case Tuple{a, b} Tuple{+x, Tuple{Tuple{+e, _}, z}}:
-      (x, ((z, (Ot.status(v, x, e, a), Ot.blank(v, x, e, N.Prog.nums(g), Nt.Wd.raw{Nil{}}, b))), says(t, g, ep, o, i, u, w, v, x, e, h)))
+      (x, ((z, (Ot.status(v, x, e, a), Ot.helper(v, x, e, N.Prog.nums(g), b))), says(t, g, ep, o, i, u, w, v, x, e, h)))
 
 def lane(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +i: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +hi: Gc.Le(2n+i, 64n), k: Wrote(g, ps, u, w), h: Re.Own.lane(t, g, ep, o, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, i)) -> Re.Own.lane(t, g, ep, o, Nil{}, Nil{}, None.cells(), w, 0, 0, 0, i):
   match k h:
@@ -124,8 +124,8 @@ def lanes(k: Nat, +t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +ps: Re.Spots(), +u
 
 def root(+g: N.Prog, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, ps, u, w), h: N.Root.now(u, N.Prog.two(g))) -> N.Root.now(w, N.Prog.two(g)):
   match h:
-    case Tuple{Tuple{+x, Tuple{a, b}}, Tuple{Tuple{+c, Tuple{d, e}}, us}}:
-      ((x, (first(g, ps, u, w, G.At.asks(), x, {==}, {==}, k, a), b)), ((c, (first(g, ps, u, w, G.At.class(), c, {==}, {==}, k, d), e)), Us.used(N.Prog.two(g), u, w, +z => z0 => first(g, ps, u, w, G.At.mode(), z, {==}, {==}, k, z0), +z => z0 => first(g, ps, u, w, G.At.used(), z, {==}, {==}, k, z0), +z => z0 => first(g, ps, u, w, G.At.away.now(), z, {==}, {==}, k, z0), us)))
+    case Tuple{Tuple{+x, Tuple{a, b}}, Tuple{Tuple{+c, Tuple{d, e}}, Tuple{ls, us}}}:
+      ((x, (first(g, ps, u, w, G.At.asks(), x, {==}, {==}, k, a), b)), ((c, (first(g, ps, u, w, G.At.class(), c, {==}, {==}, k, d), e)), (Us.less(N.Prog.two(g), u, w, +z => z0 => first(g, ps, u, w, G.At.less(), z, {==}, {==}, k, z0), ls), Us.used(N.Prog.two(g), u, w, +z => z0 => first(g, ps, u, w, G.At.mode(), z, {==}, {==}, k, z0), +z => z0 => first(g, ps, u, w, G.At.used(), z, {==}, {==}, k, z0), +z => z0 => first(g, ps, u, w, G.At.away.now(), z, {==}, {==}, k, z0), us))))
 
 # what the state says of the machine of the first lane
 def Machine(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +a: S.All, +bs: Mm.Buffers) -> Data:

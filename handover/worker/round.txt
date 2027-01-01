@@ -28,21 +28,59 @@ SHARED TEXTS: lanes_now, lanes_state, lanes_block, lanes_lane, lanes_lane_call, 
   From now on nobody changes them on their own, but for the list below.
 
 ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends the id; nothing more goes into that commit)
-  1  N.Notes.kept also says: n + (length of ys) <= 24                                        ENTERS
-  2  N.Notes.kept, the zero words of a lane without work (Highs.zero, 64, 65, 32 to 39)      ENTERS
+  1 (DONE)  N.Notes.kept also says: n + (length of ys) <= 24                                        ENTERS
+  2 (DONE)  N.Notes.kept, the zero words of a lane without work (Highs.zero, 64, 65, 32 to 39)      ENTERS
   3  N.Counted: the word 34 is no more than the pages; Question.now, where the first lane asks for itself: it is equal   COUNTED
   4  N.Makes says Tells in place of Ends.in; Mt.Goes says Fg.Goes for the first hop          LEAVES
-  5  N.Task.words: word 21 is 0, or Last.given(es)                                           LEAVES
+  5 (DONE)  N.Task.words: word 21 is 0, or Last.given(es)                                           LEAVES
   6  N.Piece.now: Space.old(s) <= Space.last(s)                                              agent room
   7  Ag.Root also says From(c0, t, w0, a, bs h0, ds)                                         TOUCH
-  8  B.Near and So.Near also say that control keeps its size                                 agent tail
+  8 (DONE)  B.Near and So.Near also say that control keeps its size                                 agent tail
   9  B.Idle has Own.is(more, G.Vars(), w); Dp.Jumps: the flags word of a frame jumped to is in the memory   agent ends
   10 Jump of lanes_hops: a goto to a start with a word or more is goto_one (Around)          agent older
-  11 The guard: clauses that hold for any state stay a law; the clauses on values (sets, ends, counts, frames) go into a run Asked, a premise of Follows.more, with a named open law Asked.law for the real run; Stays.vars without its first case; starts has the start of each function of the program   WALKS (text), agent older (the premise in Ways.hops.law and Ways.law)
-  12 Want.alone: each function of fns is in the program, and Apart                           X2
+  11 (TEXT DONE, 1ace34ba4) The guard: clauses that hold for any state stay a law; the clauses on values (sets, ends, counts, frames) go into a run Asked, a premise of Follows.more, with a named open law Asked.law for the real run; Stays.vars without its first case; starts has the start of each function of the program   WALKS (text), agent older (the premise in Ways.hops.law and Ways.law)
+  12 (DONE) Want.alone: each function of fns is in the program, and Apart                           X2
   13 Next.call (lanes_block) also says the noted run: Ex r. Lg.run(..) == Lg.Logs(as, r), and Ru.Hop(r, fs) == Ho.tail(..)   ORDER (with lane_law, alone_law, told/, seen_law/)
-  14 Backs without Stays(Phase.code); Ag.Still goes from Ran to Turns                        AWAY
-  15 Turns.law has Fix.lanes(x) and Nm.Fix.fine(x)                                           agent turns
-  16 Ways.order.law asks for the noted run and Ru.Stills(Lg.Helpers(), fs)                   agent turns (done)
+  14 (DONE) Backs without Stays(Phase.code); Ag.Still goes from Ran to Turns                        AWAY
+  15 (DONE) Turns.law has Fix.lanes(x) and Nm.Fix.fine(x)                                           agent turns
+  16 (DONE) Ways.order.law asks for the noted run and Ru.Stills(Lg.Helpers(), fs)                   agent turns (done)
+
+  17 Way of lanes_limit: Small(blocks, s, c); with Task.real, Check.real, Ca.Calls and their producers   LIMIT
+  18 (DONE) Road.at of lanes_boots, status 0 with has: Came(True{}, ..)                             FIVES
+  19 Step.says of a turn: the rule Touches.may; or the depth of d is 0 and the same rule without the words 64 and 65   PARTS
+  20 The variable Watch is the low half of the last frame that the task watches: Looks in Ends and Kind.law of lanes_stay_kind, and in Works of lanes_lane (lanes_now stays as it is)   agent inside
+  21 No two lanes of the epoch owe the same offer (Sole of lanes_touch_record.bend, in the state of lanes_now)   IDLE
+  22 (DONE) Enter.law, its Goal and Facts also say: the word of the watched frame is the word of the call   ENTERS
+  23 The five texts of handover/gaps/INSIDE.txt (Halts.body, Halted.at, Nx.Bulk, Nx.Gave, Mt Cells.moved)   INSIDE
+  24 With 3: Question.open also for the mode many; Question.words from Turn.law always, the full Question.now when the call came; B.Came: At.short is not 1, or the word 34 is exact   COUNTED
+  25 (DONE) Follows.more: the answers (oks) are a named def and no Ex, so that others can say more of the same answers: they are fair when the host gives what it can; the forks come in order (Ordered)   WALKS
+  26 G1, G2, G3 of handover/gaps/HALTS.txt (First.went, Called.open and Called.by, Wishing)   HALTS
+  27 (DONE) May: Ent is 24 at most, and (8 at most, or the phase and Join are both 0); GAP 2 of handover/gaps/FIVES.txt   FIVES
+  28 (DONE) GAP 1 and GAP 3 of handover/gaps/OLDER.txt, in the text of number 11 and 25   WALKS
+  29 GAP 4 of handover/gaps/OLDER.txt (Count.true in Wy.Counted), after 28   agent tail
+  30 Needed.now in Others.now.far of lanes_now: the words 9 and 10 of the record of each offer that a task waits for are 0 (gap 1 of JOINS.txt)   agent joins
+  31 (DONE) Under in place of Low in Lead, Leads.law, Free.law of lanes_behind_goes (gap 2 of JOINS.txt)   agent joins makes the text; WATCHED proves Free.law with it
+  32 (DONE) Wy.Begins and Wy.Meets: Stands of the buffers with 0 in the word 1 (gap 1 of TURNS.txt)   agent turns; older makes it in Start.law
+  33 (DONE) How.jump like goto, and Flat in Ways.hops.law and Ways.order.law (gaps 4 and 5 of TURNS.txt)   agent older; ORDER hands Flat on
+  34 Next.call: News from Len(below c), and Frames.new (gap 3 of TURNS.txt), in the same commit as 13   ORDER
+  35 (DONE) End of lanes_road: a bound on the turns (gap 6 of TURNS.txt)   agent tail, with Done.law of lanes_road_law
+  36 Stops of lanes_most_turns by the step of N.Within.go (gap 7 of TURNS.txt)   agent turns
+  37 (DONE) So.Early.near in So.Early (handover/gaps/BOOT.txt); Near and Way stay   BOOT, with lanes_x2_over, lanes_x2_early, lanes_x2_ask_early, lanes_x2_ask_twin, lanes_solo_early
+  38 Far.on{again, n, last} with Roomed, and the new numbers of Left and Top in lanes_went (gap 1 of BEHIND2.txt); Learns with Late.there (gap 2)   BEHIND2
+  39 (DONE) Jumps with Bottomed, Counted with Regs.there, Looks with Ready, Phase, Watch (gaps 1 to 3 of ENDS.txt)   agent ends; PARTS proves First.law with it
+  40 L.Last: behind the start of the last call, and no answer for pages since then with a free driver (gaps 4 and 5 of ENDS.txt)   X2
+  41 Regs.start of lanes_hops_asked.bend in the state of a helper in a call: the registers 2 and 3 have the high half 0, no gaps, old == slide   ENTERS
+  42 With 23: Halts.body also says that word 20 is 24 at most and word 21 is 0 (gap 3 of FIVES.txt)   INSIDE
+  43 Go.Puts.law with Lc.Bound(h) and count(trees) <= top, and Few.law beside Limits.law (gaps 1 and 2 of BEHIND.txt)   BEHIND makes the text, LIMIT proves Few.law
+  44 Space.like of lanes_turns also says: end r <= end r2 (gap 3 of BEHIND.txt)   agent turns
+  45 What a lane behind the first one may come to was shown before this dispatch: Near in Kind.law, Nearer in Ends, Goes and the ways (gap 1 of TOUCH.txt); Gone.sole in lanes_now (gap 3); Last in End.touch (gap 2); the deal (gap 4)   TOUCH, with lemmas near.keep, near.own, near.more, near.none
+  46 The guard: behind a turn `new` of a frame the word of its flags is in the memory of the model (gap 2 of HOPS.txt)   HOPS makes the text, GUARD proves it
+  47 N.Lane.comes.far: the word 104 of the first lane is 0 on its way back   OWNER
+  48 N.Within.go: Keeps(l, Prog.nums(g), v, u) in the arm of a turn and of a turn in bulk; Shows.at asks for M.Right; Case.law with Alt(Low, Blank.at) (ROOM.txt)   agent room
+  49 Jumps of lanes_done_parts: Fresh, the flags of a new frame are in the memory with the bit 1 = 0   agent ends
+  50 Both of lanes_hops: {Mo.Turn.more(ak, us, v) == True} for the buffers of the lane (gap 1 of WALKS.txt)   agent older
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
+
+NOT NEEDED. python3 handover/tools/live_laws.py lanes_x2_join,lanes_x2_limit,lanes_x2_given walks from the top law down. These open laws are used by nothing on that way; do not prove them (if you know that one is needed, tell main which def takes it):
+  lanes_behind_slot Aims.law and Runs.law, lanes_below_wrote Wrote.law, lanes_bulk_fn Bulk.fn.law, lanes_quits Quits.law, lanes_saved Saved.law, lanes_solo_enough Enough.law, lanes_touch Touch.law, lanes_boots Done.law, lanes_lane_call Behind.law

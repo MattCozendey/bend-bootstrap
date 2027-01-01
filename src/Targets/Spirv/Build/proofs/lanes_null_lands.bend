@@ -160,6 +160,12 @@ def fail.of(+h: L.Here, +y: Me.St, k: L.Knows(h, y)) -> Gc.And(L.Var(y, G.Fail()
     case Tuple{_, Tuple{_, Tuple{_, Tuple{f, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}}}}}}}}:
       (f, a)
 
+# the same of a lane on its way back
+def fail.back(+h: L.Here, +y: Me.St, k: L.Knows.back(h, y)) -> Gc.And(L.Var(y, G.Fail(), 0), L.Sound(L.Here.n(h), y)):
+  match k:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{f, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}}}}}}}:
+      (f, a)
+
 # The end begins as the code that saves the lane
 # ----------------------------------------------
 
@@ -251,7 +257,7 @@ def saves(+h: L.Here, p: Me.St, z: Me.St, +v: Cells(), +b: S.All, +i: N.Far, +zs
       +l = {L.Here.l(h) : Nat}
       +t = {L.Here.t(h) : N.Turn}
       +es = {Cu.Dealt(De.Cuts(t, code, arr, xs)) : D.Deals()}
-      Inl{(saves.of(False{}, h, p, z, b, i, n0), zones.of(G.Group.slice(L.Save.code()), n, p, zs, l, ds, es, ez, ed, worked(t, l, pv, pb, code, arr, xs, K.le.lt(l, 64n, lo), has(L.Save.code(), v, L.Here.t(h), L.Here.d(h), L.Here.l(h), L.Here.w0(h), i, b, pv, pb, zv, zb, {==}, lo, saves.of(False{}, h, p, z, b, i, n0), li), fail.of(h, p, kn))))}
+      Inl{(saves.of(False{}, h, p, z, b, i, n0), zones.of(G.Group.slice(L.Save.code()), n, p, zs, l, ds, es, ez, ed, worked(t, l, pv, pb, code, arr, xs, K.le.lt(l, 64n, lo), has(L.Save.code(), v, L.Here.t(h), L.Here.d(h), L.Here.l(h), L.Here.w0(h), i, b, pv, pb, zv, zb, {==}, lo, saves.of(False{}, h, p, z, b, i, n0), li), fail.back(h, p, kn))))}
     case Me.St{+pv, +pb} Me.St{+zv, +zb} Tuple{+lo, +lt} +li Inr{Inr{Inr{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+kn, _}}}}}, Tuple{+sv, _}}}}}:
       +p = {Me.St{pv, pb} : Me.St}
       +z = {Me.St{zv, zb} : Me.St}
@@ -262,21 +268,21 @@ def saves(+h: L.Here, p: Me.St, z: Me.St, +v: Cells(), +b: S.All, +i: N.Far, +zs
       Inr{(sv, zones.of(G.Group.slice(L.Left.code()), n, p, zs, l, ds, es, ez, ed, gone(t, l, pv, pb, code, arr, xs, K.le.lt(l, 64n, lo), has(L.Left.code(), v, L.Here.t(h), L.Here.d(h), L.Here.l(h), L.Here.w0(h), i, b, pv, pb, zv, zb, {==}, lo, sv, li), fail.of(h, p, kn))))}
 
 def ended(-Of: So.Rel(), end: Mi.End.touch(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +p: Me.St, +z: Me.St, +b: S.All, +i: N.Far, +v: Cells(), +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +g: Ch.Began(h, w, y, u, c),
-  +wi: Ki.With(v, h, i, b, Cd.St.bs(z)), +mo: Wy.Moved(c, v, h, Cd.St.bs(u)), +ta: Wy.Tasked(c, L.Here.l(h), N.All.tasks(L.Here.a(h)), N.All.tasks(b)), +su: Mi.Same(h, Cd.St.bs(u)), +sz: Mi.Same(h, Cd.St.bs(z)), +st: L.Stopped(L.Here.n(h), p), +n: I.New(True{}, h, p, z, b, i)) -> Sl.Ending(h, p, zs):
-  end(False{})(h0)(c0)(ds)(h)(w)(zs)(p)(z)(v)(b)(i)((pl, ((wi, sz), (y, (u, (c, (g, (1n, (c, (L.Here.a(h), (Cd.St.bs(u), ((({==}, ({==}, {==})), su), Inl{(mo, Unit{})}))))))))))))(st)(n)
+  +wi: Ki.With(v, h, i, b, Cd.St.bs(z)), +mo: Wy.Moved(c, v, h, Cd.St.bs(u)), +ta: Wy.Tasked(c, L.Here.l(h), N.All.tasks(L.Here.a(h)), N.All.tasks(b)), +su: Mi.Same(h, Cd.St.bs(u)), +sz: Mi.Same(h, Cd.St.bs(z)), +st: L.Stopped(L.Here.n(h), p), +n: I.New(True{}, h, p, z, b, i), +la: Mi.Last(Of, h0, c0, ds, h, w, zs, p, z, b, i)) -> Sl.Ending(h, p, zs):
+  end(False{})(h0)(c0)(ds)(h)(w)(zs)(p)(z)(v)(b)(i)((pl, ((wi, sz), (y, (u, (c, (g, (1n, (c, (L.Here.a(h), (Cd.St.bs(u), ((({==}, ({==}, {==})), su), Inl{(mo, Unit{})}))))))))))))(la)(st)(n)
 
-def land.by(-R: De.Rel(), end: Mi.End.touch(De.Of(R)), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +p: Me.St, +z: Me.St, +b: S.All, +i: N.Far, +ez: {zs == D.Zones(L.Here.l(h), ds) : Zo.Zones()}, +kn: Ag.Knows(De.Of(R), h0, c0, ds, h, w), +bo: L.Bounds(h), +g: Ch.Began(h, w, y, u, c), +su: Mi.Same(h, Cd.St.bs(u)), +sz: Mi.Same(h, Cd.St.bs(z)), f: Ke.Form(h, ds), e: Wy.Ends(h, u, c, p, z, b, i)) -> Gets(h, p, z, zs):
+def land.by(-R: De.Rel(), end: Mi.End.touch(De.Of(R)), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +p: Me.St, +z: Me.St, +b: S.All, +i: N.Far, +ez: {zs == D.Zones(L.Here.l(h), ds) : Zo.Zones()}, +kn: Ag.Knows(De.Of(R), h0, c0, ds, h, w), +bo: L.Bounds(h), +g: Ch.Began(h, w, y, u, c), +su: Mi.Same(h, Cd.St.bs(u)), +sz: Mi.Same(h, Cd.St.bs(z)), +ps: L.Pass(L.Here.n(h), y, p), f: Ke.Form(h, ds), e: Wy.Ends(h, u, c, p, z, b, i)) -> Gets(h, p, z, zs):
   match f e:
     case Tuple{+code, Tuple{+arr, Tuple{+xs, Tuple{+ed, _}}}} Tuple{+v, Tuple{Tuple{+wi, +mo}, Tuple{+ta, +la}}}:
       saves(h, p, z, v, b, i, zs, ds, code, arr, xs, ez, ed, near(h, Ke.wide(De.Of(R), h0, c0, ds, h, w, kn)), La.lands.lies(v, h, p, z, b, i, wi, la),
-        st => n => ended(De.Of(R), end, h0, c0, ds, h, w, zs, y, u, c, p, z, b, i, v, (ez, (kn, bo)), g, wi, mo, ta, su, sz, st, n), la)
+        st => n => ended(De.Of(R), end, h0, c0, ds, h, w, zs, y, u, c, p, z, b, i, v, (ez, (kn, bo)), g, wi, mo, ta, su, sz, st, n, Inl{(y, (u, (c, (g, (ps, (v, ((wi, mo), (ta, la))))))))}), la)
 
-def land.at(-R: De.Rel(), end: Mi.End.touch(De.Of(R)), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +p: Me.St, +z: Me.St, +b: S.All, +i: N.Far, pl: Mi.Place(De.Of(R), h0, c0, ds, h, w, zs), +g: Ch.Began(h, w, y, u, c), +e: Wy.Ends(h, u, c, p, z, b, i), +su: Mi.Same(h, Cd.St.bs(u)), +sz: Mi.Same(h, Cd.St.bs(z))) -> Gets(h, p, z, zs):
+def land.at(-R: De.Rel(), end: Mi.End.touch(De.Of(R)), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +p: Me.St, +z: Me.St, +b: S.All, +i: N.Far, pl: Mi.Place(De.Of(R), h0, c0, ds, h, w, zs), +g: Ch.Began(h, w, y, u, c), +e: Wy.Ends(h, u, c, p, z, b, i), +su: Mi.Same(h, Cd.St.bs(u)), +sz: Mi.Same(h, Cd.St.bs(z)), +ps: L.Pass(L.Here.n(h), y, p)) -> Gets(h, p, z, zs):
   match pl:
     case Tuple{+ez, Tuple{+kn, +bo}}:
-      land.by(R, end, h0, c0, ds, h, w, zs, y, u, c, p, z, b, i, ez, kn, bo, g, su, sz, Ke.form(R, h0, c0, ds, h, w, kn), e)
+      land.by(R, end, h0, c0, ds, h, w, zs, y, u, c, p, z, b, i, ez, kn, bo, g, su, sz, ps, Ke.form(R, h0, c0, ds, h, w, kn), e)
 
 # LEMMA
 def land(-R: De.Rel(), end: Mi.End.touch(De.Of(R))) -> Ke.Land.touch(De.Of(R)):
-  +h0 => +c0 => +ds => +h => +w => +zs => +y => +u => +c => +p => +z => +b => +i => pl => +g => _ => e => su => sz =>
-    land.at(R, end, h0, c0, ds, h, w, zs, y, u, c, p, z, b, i, pl, g, e, su, sz)
+  +h0 => +c0 => +ds => +h => +w => +zs => +y => +u => +c => +p => +z => +b => +i => pl => +g => +ps => e => su => sz =>
+    land.at(R, end, h0, c0, ds, h, w, zs, y, u, c, p, z, b, i, pl, g, e, su, sz, ps)

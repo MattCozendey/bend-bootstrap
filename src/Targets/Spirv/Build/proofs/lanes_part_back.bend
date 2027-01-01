@@ -99,13 +99,13 @@ def status(+d: S.Cpu, +u: Mm.Buffers, +z: S.Control.is(u, 0, 0), +n: {U32.is_eq(
   %Equal.sym(Mu(), Me.Read(u, 0, 0), Some{0}, z) : {Sy.Status.of(_, False{}, Ru.Asks.of(_, Some{Sy.Cpu.fp(d)}, Me.Read(u, 0, 3), Me.Read(u, 0, 5))) == True{} : Bool}
   Equal.cong(Bool, Bool, b => Bool.not(b), U32.is_eq(Sy.Cpu.fp(d), 0), False{}, n)
 
-def jump(+p: Dw.Part, +waits: Bool, +n: Lr.Nums, +rest: List<&2, Cd.Instr>, +at: U32, +pc: U32, +fp: U32, +alt: U32, +acc: U32, +kc: U32, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +z0: S.Control.is(v, 0, 0), +pl: Lr.Place.at(n, Lk.Fn.turn(), at), +b: Bb.Block(Con{Back(), rest}, n, v, pc, kc), +g: Dw.Gate(p, S.Cpu{pc, fp, alt, 0, acc}), +k: {U32.is_eq(alt, 0) == False{} : Bool}) ->
+def jump(+p: Dw.Part, +waits: Bool, +n: Lr.Nums, +rest: List<&2, Cd.Instr>, +at: U32, +pc: U32, +fp: U32, +alt: U32, +acc: U32, +kc: U32, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +z0: S.Control.is(v, 0, 0), +pl: Lr.Place.at(n, Lk.Fn.turn(), at), +b: Bb.Block(Con{Back(), rest}, n, v, pc, kc), +g: Dw.Gate(p, S.Cpu{pc, fp, alt, 0, acc}), +rg: Dp.Regs(Dw.call.of(p), v), +k: {U32.is_eq(alt, 0) == False{} : Bool}) ->
   Gc.And(Ps.Turn(p, waits, S.Cpu{pc, fp, alt, 0, acc}, v, S.Cpu{U32.add(at, 1), alt, fp, 0, acc}, v), Ps.Bare.at(S.Cpu{pc, fp, alt, 0, acc}, v)):
   +t = Gr.U(Dw.Part.two(p))
   +i = {Tu.jump.fn.ins(t, at, rest, n, v, pc, kc, fp, pl, b) : Ms.Ins(t, v, pc, fp, 62, 0, at, Any(), 0, Any(), 0)}
   Po.turn(p, waits, 62, pc, fp, alt, acc, v, False{}, U32.add(at, 1), alt, fp, 0, acc, v, 0, at, Any(), 0, Any(), 0, f, z0, (({==}, {==}), (({==}, {==}), {==})), i,
     D.none(62, t, pc, fp, alt, 0, acc, 0, at, Any(), 0, Any(), 0, v, False{}, U32.add(at, 1), alt, fp, 0, acc, 0, Any(), 0, alt, v, i, Ch.jump(t, pc, fp, alt, 0, acc, 0, at, Any(), 0, Any(), 0, v), ({==}, {==})),
-    ((({==}, {==}), ({==}, {==}))), status(S.Cpu{U32.add(at, 1), alt, fp, 0, acc}, v, z0, k), g)
+    ((({==}, {==}), ({==}, {==}))), status(S.Cpu{U32.add(at, 1), alt, fp, 0, acc}, v, z0, k), g, rg)
 
 # The lane behind the question 3
 # ------------------------------
@@ -144,24 +144,24 @@ def other(+top: Nat, b: Bool, +at: U32) -> {There(top, b, at) == S.Cpu{U32.add(a
 def Came(+p: Dw.Part, +waits: Bool, +ev: I.Env, +st: I.St, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, e => Gc.And(Gc.And(Ps.Turn(p, waits, d, v, e, v), Ps.Bare.at(d, v)), Dp.Code.at(ev, 0n, Nil{}, st, e, v)))
 
-def came(+p: Dw.Part, +waits: Bool, +ev: I.Env, +st: I.St, +d: S.Cpu, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +z0: S.Control.is(v, 0, 0), +ga: Dw.Gate(p, d), +fs: {Nm.fits(Nms.n30(), Sl.Slice.size(Nat.double(I.Env.top(ev)))) == True{} : Bool}, +s: Gc.And(Lt.Stands(ev, st, v), I.Env.pe(ev, v)), +b: Bool, +pc: U32, +kc: U32,
-  +k: Bb.Block(Dp.Turn.code(Dp.Again()), I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v, pc, kc), +c: {d == S.Cpu{pc, Gr.U(Fr.Fp(0n, I.Env.top(ev), b)), Gr.U(Fr.Alt(0n, I.Env.top(ev), b)), 0, 4294967295} : S.Cpu}, be: Begin(I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v)) -> Came(p, waits, ev, st, d, v):
+def came(+p: Dw.Part, +waits: Bool, +i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Back(), rest} : List<&2, Cd.Instr>}, +ev: I.Env, +st: I.St, +d: S.Cpu, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +z0: S.Control.is(v, 0, 0), +ga: Dw.Gate(p, d), +rg: Dp.Regs(Dw.call.of(p), v), +fs: {Nm.fits(Nms.n30(), Sl.Slice.size(Nat.double(I.Env.top(ev)))) == True{} : Bool}, +s: Gc.And(Lt.Stands(ev, st, v), I.Env.pe(ev, v)), +b: Bool, +pc: U32, +kc: U32,
+  +k: Bb.Block(Dp.Turn.code(i), I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v, pc, kc), +c: {d == S.Cpu{pc, Gr.U(Fr.Fp(0n, I.Env.top(ev), b)), Gr.U(Fr.Alt(0n, I.Env.top(ev), b)), 0, 4294967295} : S.Cpu}, be: Begin(I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v)) -> Came(p, waits, ev, st, d, v):
   (+at, (+pl, (+k0, bl))) = be
   +top = I.Env.top(ev)
   +n = I.Env.n(I.Env.at(ev, Lk.Fn.turn()))
   +d0 = {S.Cpu{pc, Gr.U(Fr.Fp(0n, top, b)), Gr.U(Fr.Alt(0n, top, b)), 0, 4294967295} : S.Cpu}
   (There(top, b, at), ((%Equal.sym(S.Cpu, d, d0, c) : Gc.And(Ps.Turn(p, waits, _, v, There(top, b, at), v), Ps.Bare.at(_, v));
-    jump(p, waits, n, Dp.Turn.code(16n), at, pc, Gr.U(Fr.Fp(0n, top, b)), Gr.U(Fr.Alt(0n, top, b)), 4294967295, kc, v, f, z0, pl, k, (%c : Dw.Gate(p, _); ga), alt.some(top, b, alt.fits(top, b, fs)))),
+    jump(p, waits, n, rest, at, pc, Gr.U(Fr.Fp(0n, top, b)), Gr.U(Fr.Alt(0n, top, b)), 4294967295, kc, v, f, z0, pl, (%ei : Bb.Block(_, n, v, pc, kc); k), (%c : Dw.Gate(p, _); ga), rg, alt.some(top, b, alt.fits(top, b, fs)))),
     (Bool.not(b), (U32.add(at, 1), (k0, (s, (Unit{}, (bl, other(top, b, at)))))))))
 
-def came.of(+p: Dw.Part, +waits: Bool, +ev: I.Env, +st: I.St, +d: S.Cpu, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +ga: Dw.Gate(p, d), +s: Lt.Stands(ev, st, v), +pe: I.Env.pe(ev, v), +b: Bool, +pc: U32, +kc: U32,
-  +k: Bb.Block(Dp.Turn.code(Dp.Again()), I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v, pc, kc), +c: {d == S.Cpu{pc, Gr.U(Fr.Fp(0n, I.Env.top(ev), b)), Gr.U(Fr.Alt(0n, I.Env.top(ev), b)), 0, 4294967295} : S.Cpu}, +be: Begin(I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v), s0: Lt.Stands(ev, st, v)) -> Came(p, waits, ev, st, d, v):
+def came.of(+p: Dw.Part, +waits: Bool, +i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Back(), rest} : List<&2, Cd.Instr>}, +ev: I.Env, +st: I.St, +d: S.Cpu, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +ga: Dw.Gate(p, d), +rg: Dp.Regs(Dw.call.of(p), v), +s: Lt.Stands(ev, st, v), +pe: I.Env.pe(ev, v), +b: Bool, +pc: U32, +kc: U32,
+  +k: Bb.Block(Dp.Turn.code(i), I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v, pc, kc), +c: {d == S.Cpu{pc, Gr.U(Fr.Fp(0n, I.Env.top(ev), b)), Gr.U(Fr.Alt(0n, I.Env.top(ev), b)), 0, 4294967295} : S.Cpu}, +be: Begin(I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v), s0: Lt.Stands(ev, st, v)) -> Came(p, waits, ev, st, d, v):
   ((_, +fs), ((+z0, _), _)) = s0
-  came(p, waits, ev, st, d, v, f, z0, ga, fs, (s, pe), b, pc, kc, k, c, be)
+  came(p, waits, i, rest, ei, ev, st, d, v, f, z0, ga, rg, fs, (s, pe), b, pc, kc, k, c, be)
 
-def came.at(+p: Dw.Part, +waits: Bool, +ev: I.Env, +st: I.St, +d: S.Cpu, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +ga: Dw.Gate(p, d), x: Dp.Code.at(ev, Dp.Again(), Nil{}, st, d, v), +be: Begin(I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v)) -> Came(p, waits, ev, st, d, v):
+def came.at(+p: Dw.Part, +waits: Bool, +i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Back(), rest} : List<&2, Cd.Instr>}, +ev: I.Env, +st: I.St, +d: S.Cpu, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +ga: Dw.Gate(p, d), +rg: Dp.Regs(Dw.call.of(p), v), x: Dp.Code.at(ev, i, Nil{}, st, d, v), +be: Begin(I.Env.n(I.Env.at(ev, Lk.Fn.turn())), v)) -> Came(p, waits, ev, st, d, v):
   (+b, (+pc, (+kc, ((+s, +pe), (_, (k, +c)))))) = x
-  came.of(p, waits, ev, st, d, v, f, ga, s, pe, b, pc, kc, k, c, be, s)
+  came.of(p, waits, i, rest, ei, ev, st, d, v, f, ga, rg, s, pe, b, pc, kc, k, c, be, s)
 
 def back.of(+p: Dw.Part, +waits: Bool, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +g: Ss.T(Op.Next.is_good(f)), +ds: List<&2, Nat>, +l: La.Lane(), +wa: Nat, +us: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +pg: Nat, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +no: N.Scan.none(v, N.Prog.two(X.Fixed.g(z))), +h: Ca.Home(X.Fixed.g(z), X.Fixed.x(z), v),
   +o: Gc.And(Dp.Room(z, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), l, wa, us, m, r, pg, new, old, v), Ow.Holds(La.own(l), Op.Next.tree(f), m, new, old, Gc.Regs.next(r))), q: Came(p, waits, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), I.St{m, Dl.Regs(r, us), pg}, d, v)) ->
@@ -170,7 +170,7 @@ def back.of(+p: Dw.Part, +waits: Bool, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S
   (e, (t, (g, (ds, (l, (wa, (us, (m, (r, (pg, (new, (old, ((c, (no, h)), o)))))))))))))
 
 # LEMMA
-def back(+p: Dw.Part, +waits: Bool, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +fi: Re.Fits(Dw.Part.two(p)), +ga: Dw.Gate(p, d), x: Dp.Rests(z, f, Dp.Again(), d, v)) -> Hp.Ex(S.Cpu, e => Gc.And(Gc.And(Ps.Turn(p, waits, d, v, e, v), Ps.Bare.at(d, v)), Dp.Rests(z, f, 0n, e, v))):
+def back(+p: Dw.Part, +waits: Bool, +i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Back(), rest} : List<&2, Cd.Instr>}, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +fi: Re.Fits(Dw.Part.two(p)), +ga: Dw.Gate(p, d), +rg: Dp.Regs(Dw.call.of(p), v), x: Dp.Rests(z, f, i, d, v)) -> Hp.Ex(S.Cpu, e => Gc.And(Gc.And(Ps.Turn(p, waits, d, v, e, v), Ps.Bare.at(d, v)), Dp.Rests(z, f, 0n, e, v))):
   match x:
     case Tuple{+g, Tuple{+ds, Tuple{+l, Tuple{+wa, Tuple{+us, Tuple{+m, Tuple{+r, Tuple{+pg, Tuple{+new, Tuple{+old, Tuple{Tuple{+c, Tuple{+no, +h}}, +o}}}}}}}}}}}:
-      back.of(p, waits, z, f, d, v, g, ds, l, wa, us, m, r, pg, new, old, no, h, o, came.at(p, waits, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), I.St{m, Dl.Regs(r, us), pg}, d, v, fi, ga, c, begin(X.Fixed.g(z), X.Fixed.x(z), ds, v, h)))
+      back.of(p, waits, z, f, d, v, g, ds, l, wa, us, m, r, pg, new, old, no, h, o, came.at(p, waits, i, rest, ei, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), I.St{m, Dl.Regs(r, us), pg}, d, v, fi, ga, rg, c, begin(X.Fixed.g(z), X.Fixed.x(z), ds, v, h)))

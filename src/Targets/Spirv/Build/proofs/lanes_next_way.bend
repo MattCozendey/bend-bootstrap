@@ -155,7 +155,7 @@ def below.points(xs: Lists(), +m: Bl.Words(), +a: Nat, +w: Nt.Wd, +n: Nat, h: Nw
 def hop(+xs: Lists(), +ws0: Nat, +i: Nat, +c: Ss.Call, +w: Nt.Wd, +m: Bl.Words(), +d: Ss.Call, +w2: Nt.Wd, +n: Bl.Words(), +g: {Ss.Call.is_good(c) == True{} : Bool}, l: Nw.Below(xs, Len(Bl.Call.below(c))), +k: Gc.Le(List.length(&2, S.Frames(), xs), i), s: Me.Cells.moved(ws0, i, c, w, m, d, w2, n),
   p: Nw.Points(xs, m, 1n+ws0, w, Len(S.Call.frames(c)))) -> Nw.Points(xs, n, 1n+ws0, w2, Len(S.Call.frames(d))):
   match s:
-    case Tuple{+ss, Tuple{+bd, Tuple{+h, +e}}}:
+    case Tuple{Tuple{+ss, Tuple{+bd, Tuple{+h, +e}}}, _}:
       Nw.go(xs, i, 1n+ws0, Len(Bl.Call.below(c)), Len(S.Call.frames(d)), ss, m, n, Bl.Call.under(c, m, w), w2, bd, e, k, h, Nw.under(c, xs, m, 1n+ws0, w, l, p, g))
 
 # the watched frames xs of the lane at this pose: their words, and their trees
