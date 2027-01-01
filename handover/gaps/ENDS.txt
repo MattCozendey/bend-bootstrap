@@ -1,0 +1,74 @@
+ENDS: Done.law and Tail.law (lanes_x2_laws.bend, lanes_done_start.bend): from the last call of a turn to the first call of the next turn, in the module of many lanes.
+
+THE WHOLE LAW: lanes_done_gtail.bend, LAW tail (Tail.law) and LAW whole (Done.law), from the named premises below: 10055 found, 0 refused, 0 unknown. Each clause below is a def or a premise there, so its text is checked as Bend.
+
+STATE
+
+GAP 1
+  LAW    Tail.law, the jump to the first call
+  TEXT   lanes_done_parts.bend, Jumps, second side (call == True and N.Enters(g, d1) == True): and also Bottomed(N.Prog.two(g), d, v). The def is Bottomed of lanes_done_gtail.bend; please move it to lanes_done_parts.bend:
+           Ex vs, xs, bo, fl: Tr.From(two, vs, d), Ju.Runs(Ks.Turn.head(), vs, v, xs, v), Me.Read(v, 1, 4) == Some{bo}, Me.Read(v, 1, 5) == Some{fl},
+           (the jump is a goto and XHi is 1920) == False,
+           and: the high half that the jump gives is no frame; or the low half is G.Bottom.bytes(), and U32.and(fl, 1) == 0, and (the jump is a goto and bo is XL) == False
+  WHY    The old text says nothing of the frame. Counterexample: a frame with the flag bit 0. With Late.var 0, or with no turn left, Before goes to Under and Note, and Note makes an entry: then Ent is 1 and B.Idle is false. With more than one
+         frame the look for forks takes more than one pass, and B.Looked says one.
+  TRUE   Fun.run of ../Link writes the bottom frame at 2n with Rt.done and no fork; Fun.turn jumps to Rt.start, or goes to the function that the program left, and gives this frame. High half 1920 comes only from a collection that goes back.
+  MAKERS First.law (PARTS)
+
+GAP 2
+  LAW    Tail.law, each step of the last part
+  TEXT   lanes_done_parts.bend, Counted: one conjunct more at each step a: Bool.pick(Data, call, B.Regs.there(v), Unit)
+  WHY    B.Turned asks Tops.stay, and with Says.has that is B.Regs.there(v) before the turn. No part says it.
+  TRUE   Only the start of a program and the first lane's own code for pieces and stops write the register Reg.start(), and never 0. The program asks for an input after it has its registers.
+  MAKERS First.law (PARTS)
+
+GAP 3
+  LAW    Tail.law, the look for forks at the jump to the first call
+  TEXT   lanes_boots.bend, Looks(m, more): and also Own.is(more, G.Ready(), 0), Own.is(more, G.Phase(), 0), Own.is(more, G.Watch(), 4294967295)
+  WHY    Learn.end runs Top, and Top writes these three. B.Looked says with Tops.stay that they stay. With the old text Phase may be 1 before, and it is 0 behind.
+  TRUE   Only Group.decide sets Late.var to 2, when the lane has registers, and Top runs right behind it. No turn of this kind writes them while Late.var is 2.
+  MAKERS mine: lane_group.bend, lanes_boots_at.bend, lanes_boots_first.bend, and the turns of this package
+
+GAP 4
+  LAW    Tail.law, the start
+  TEXT   lanes_x2_laws.bend, Last: N.Works.now(t, a, bs) becomes Ex j, last: N.Works.now.far(Some{N.Far.on{j, last}}, t, a, bs), with the same a (Went of lanes_done_gtail.bend)
+  WHY    N.Works.now lets the first lane be at Lane.comes (on the way back from a checkpoint) or at Lane.gathers for the call done. Then it has not come to the call, and the number X.Done.steps does not count the turns before it.
+  TRUE   A checkpoint and a collection for pieces need an entry (Ripe below Ent), and at the last call no frame is left.
+  MAKERS Works.law. Last is a premise of Done.law only. lanes_x2_works.bend hands it on
+
+GAP 5
+  LAW    Tail.law with a free driver
+  TEXT   lanes_x2_laws.bend, Last: one clause more, Gave(z, s, v, bs) of lanes_done_gtail.bend: the driver is not free, or there is a way of the first lane from the start of the call done to its place now, on which each answer gives what was asked
+         for (Wy.Gives, in Wa.Made). The same in other words is as good, if it is about one way: no answer of the host to a question for pages came since the last call.
+  WHY    B.Road.at with the status 5 asks for a driver that is not free, and Dp.Way asks Wy.Gives for the steps so far. Served.pages lets an answer leave the pages as they are though there is room. Counterexample: a free driver, and a state
+         behind such an answer: the next turn ends with 5, and Boots is false.
+  TRUE   After the dispatch in which the lane comes to the last call Done.law takes over, so no question is answered between. An answer that came right at the arrival (Came, with Mute) is no answer to a question: the status was 0.
+  MAKERS Works.law, in the case where the turn is over. It has to know that the dispatch did not begin at the last call with an open question: X.Work may need that too. I did not look at that proof: the owner of Works.law should say which words are cheaper.
+
+GAP 6 (one number; not a false law)
+  LAW    Tail.law, the count
+  TEXT   lanes_done_steps.bend, Done.steps: 1n+Nat.double(..) in place of Nat.double(..)
+  WHY    A lane that stands right at the last call has made no turn yet. St.Few of lanes_many_stand.bend needs one step more there than Done.steps has: 1 + 2 * (said + asks + 2 * takes).
+  TRUE   It is a bound (LAW longer of lanes_done_road.bend), and the users take it as it is. I read the users and did not judge them with the change.
+  ELSE   I can make Few tighter in my own copies. That is more work, and no shared text changes.
+  MAKERS none
+
+ACCEPTED CHANGES 18 AND 19
+  18 is good for me: the way that I give ends at the call itself, with no step behind it.
+  19 is good for me: this part asks Touches.may of ../Machine/proofs/first_may.bend, which lets the first lane write the words 64 and 65. My copies of the turn lemmas take Step.says, so I repair them behind the change.
+
+OTHER
+  Said.law, Asks.law, Takes.law, First.law of lanes_done_parts.bend (PARTS)
+  Comes.law of lanes_done_gtail.bend: the arrival is B.Came. Agent tail proves the lemma for the module of one; the step from there to the copies lanes_many_* is mine.
+
+MINE (lanes_done_gtail.bend)
+  Near.law    B.Near gives So.Near
+  Plain.law   one step: a turn that is a plain one
+  Jump.law    one step: the jump to the first call, with the look for forks or without it. Needs gaps 1, 2, 3
+  Mark.law    one step: a turn in bulk. Needs gap 2
+  Starts.law  the place of the first lane behind the last dispatch. Needs gaps 4, 5, 6
+  Tried with: no turn left; one turn left; Late.var 2 with and without a turn left; no memory (status 5); refused pages; a turn that ends at its first call; no input left. What broke is in the list above. By reading, not as closed terms.
+
+NOT PROVEN by this list: the premises with the names Bottom.law, There.law, Late.law and State.law are gaps 1, 2, 3 and 4 with 5. They are false on the old texts, and go away with the change.
+
+When OTHER and MINE hold and the gaps are closed, 2 laws close: Tail.law and Done.law.

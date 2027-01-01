@@ -152,17 +152,17 @@ def small.at(b: Bool, +x: U32, +e: {U32.is_eq(x, 66) == b : Bool}, +h: {U32.is_l
     case True{}:
       K.ff({U32.is_eq(x, 66) == False{} : Bool}, (%U32p.u32.eq(x, 66, e) : {U32.is_lt(U32.sub(_, 62), 3) == True{} : Bool}; h))
 
-def small.of(+o: Ma.Op, +p: Ma.Op, all: @+z: Bool -> {Bg.Op.mark(o, z) == o : Ma.Op}, +h: {Isq.How.op(o) == True{} : Bool}, s: Jm.Same(o, p)) -> No(p):
+def small.of(+o: Ma.Op, +p: Ma.Op, all: @+z: Bool -> {Bg.Op.mark(o, z) == o : Ma.Op}, +h: {Isq.How.jumps(o) == True{} : Bool}, s: Jm.Same(o, p)) -> No(p):
   match s:
     case Tuple{+z, +e}:
       %Equal.sym(Ma.Op, p, o, Equal.trans(Ma.Op, p, Bg.Op.mark(o, z), o, e, all(z))) : No(_)
       small.at(U32.is_eq(Ma.Op.number(o), 66), Ma.Op.number(o), {==}, h)
 
-def small(+n: Re.Nums, +f: Cd.Word32, +o: Ma.Op, +e: {Bg.Op.mark(o, False{}) == o : Ma.Op}, all: @+z: Bool -> {Bg.Op.mark(o, z) == o : Ma.Op}, +h: {Isq.How.op(o) == True{} : Bool}) -> No(Re.Op.here(n, o, f)):
+def small(+n: Re.Nums, +f: Cd.Word32, +o: Ma.Op, +e: {Bg.Op.mark(o, False{}) == o : Ma.Op}, all: @+z: Bool -> {Bg.Op.mark(o, z) == o : Ma.Op}, +h: {Isq.How.jumps(o) == True{} : Bool}) -> No(Re.Op.here(n, o, f)):
   small.of(o, Re.Op.here(n, o, f), all, h, Jm.either(f, n, o, e))
 
 # a jump by the number of a function
-def jumps(o: Ma.Op, +n: Re.Nums, +f: Cd.Word32, +h: {Isq.How.op(o) == True{} : Bool}) -> No(Re.Op.here(n, o, f)):
+def jumps(o: Ma.Op, +n: Re.Nums, +f: Cd.Word32, +h: {Isq.How.jumps(o) == True{} : Bool}) -> No(Re.Op.here(n, o, f)):
   match o:
     case Ma.Op.flo{+p}:
       small(n, f, Ma.Op.flo{p}, {==}, +z => {==}, h)
@@ -317,7 +317,7 @@ def jumps(o: Ma.Op, +n: Re.Nums, +f: Cd.Word32, +h: {Isq.How.op(o) == True{} : B
 # the jump how, and y: what Back is behind it
 def Jumped(how: Isq.How, +n: Re.Nums, +y: U32) -> Data:
   match how:
-    case Isq.How.jump{_}:
+    case Isq.How.jump{_, _}:
       {y == 0 : U32}
     case Isq.How.goto{+w, +some}:
       Hp.Ex(U32, op => Hp.Ex(U32, xl => Hp.Ex(U32, xh => Gc.And({op == Isq.How.code(some) : U32}, Gc.And(Re.Is(n, w, xl, xh), {y == Goes(op, xh) : U32})))))
@@ -358,9 +358,9 @@ def back(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.B
 
 def at(how: Isq.How, +q: Ck.Rule, +n: Re.Nums, +two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +us: Vs(), +m: Mm.Buffers, +m2: Mm.Buffers, +ws: Vs(), +f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), i: Isq.How.ins(how, n, Gr.U(two), q, m, pc, fp)) -> Goal(how, n, two, S.Cpu{pc, fp, alt, sp, acc}, v, d1, u):
   match how i:
-    case Isq.How.jump{+g} Tuple{+o, Tuple{+e, Tuple{+x1, Tuple{+x2, Tuple{+y1, Tuple{+y2, Tuple{+ho, +i}}}}}}}:
+    case Isq.How.jump{+g, +some} Tuple{+o, Tuple{+e, Tuple{+x1, Tuple{+x2, Tuple{+y1, Tuple{+y2, Tuple{+ho, +i}}}}}}}:
       +op = {Ma.Op.number(Re.Op.here(n, o, g)) : U32}
-      (Goes(op, x2), (zero(op, x2, jumps(o, n, g, ho)), back(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, f, tm, t, w, q, op, e, Re.Number(n, g), x1, x2, y1, y2, i)))
+      (Goes(op, x2), (zero(op, x2, jumps(o, n, g, K.and.l(Isq.How.jumps(o), Bool.pick(Bool, some, Bool.not(U32.is_eq(Ma.Op.number(o), 62)), U32.is_eq(Ma.Op.number(o), 62)), ho))), back(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, f, tm, t, w, q, op, e, Re.Number(n, g), x1, x2, y1, y2, i)))
     case Isq.How.goto{+x, +some} Tuple{+op, Tuple{+e, Tuple{+d, Tuple{+x1, Tuple{+x2, Tuple{+y1, Tuple{+y2, Tuple{Tuple{_, +ho}, Tuple{+wd, +i}}}}}}}}}:
       (Goes(op, x2), ((op, (x1, (x2, (ho, (wd, {==}))))), back(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, f, tm, t, w, q, op, e, d, x1, x2, y1, y2, i)))
 

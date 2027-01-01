@@ -133,7 +133,7 @@ def begins(+ev: I.Env, +nr: Ck.Rule, +ep: {Md.Plain(I.Env.most(ev)) == False{} :
 
 def gone(how: Isq.How, +p: Nat, +g: Nt.Fn, +vs: List<&2, Nt.Wd>, +t: I.St, +oks2: List<&2, Bool>, +ev: I.Env, +r: Nt.Res, +e: {r == Wr.Tail(how, p, g, vs, I.St.nt(t, ev, oks2)) : Nt.Res}, +f: Hr.Fits(how, g, vs)) -> Ho.Gone(how, Ho.Spot{p, g, vs, t, oks2}, ev, r):
   match how e f:
-    case Isq.How.jump{+x} e0 f0:
+    case Isq.How.jump{+x, +some} e0 f0:
       (f0, e0)
     case Isq.How.goto{+x, +some} e0 f0:
       (f0, e0)

@@ -113,7 +113,7 @@ def record(ids: Ids(), +vs: Ids(), +cs: Mm.Buffers, +id: Nat, h: N.Records.quiet
   match ids h:
     case Nil{} _:
       K.ff(Gc.Alt(S.Yes(S.Nats.has(vs, id)), N.Record.quiet(cs, id)), i)
-    case Con{+x, +rest} Tuple{+a, +more}:
+    case Con{+x, +rest} Tuple{Tuple{+a, _}, +more}:
       record.if(Nat.is_eq(id, x), id, x, rest, vs, cs, {==}, a, i, z => record(rest, vs, cs, id, more, z))
 
 # the word of a value, in the bank that this dispatch reads
