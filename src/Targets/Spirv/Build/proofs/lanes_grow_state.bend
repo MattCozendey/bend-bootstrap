@@ -42,6 +42,9 @@ import ../../Link/proofs/state.bend as Ls
 import ./lanes_fresh_code.bend as Fc
 import ./lanes_links.bend as Ln
 import ./lanes_clean_code.bend as Cc
+import ./lanes_sole_law.bend as Ol
+import ./lanes_sole_words.bend as Os
+import ./lanes_boots_act.bend as Ac
 
 def Nats() -> Data:
   List<&2, Nat>
@@ -635,12 +638,39 @@ def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat
     case S.Cells{_, _, _, _} S.Said{+id, _, _} Tuple{a1, Tuple{a2, a3}}:
       (word(l, r, N.Prog.two(g), bs, cs, e, o, id, U32.add(2, Me.Bit(Q.Bank(r))), 2, n, a1), (word(l, r, N.Prog.two(g), bs, cs, e, 0n, id, U32.add(2, N.Other(Me.Bit(Q.Bank(r)))), 2, n, a2), a3))
 
-def saids(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Q.Host, +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Ended(l, r, N.Prog.two(g), bs, cs), h: N.Saids.now(ss, N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, o, ks, bs)) -> N.Saids.now(ss, N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, o, ks, cs):
+# no lane says anything else of what it owes
+def slot.same(+l: Nat, +r: Q.Host, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +i: Nat, +q: Nat, n: Q.Near(l, r, two, bs, cs), +hi: {Nat.is_lt(i, 64n) == True{} : Bool}, +hq: Gc.Le(1n+q, 128n), +nl: {Nat.is_eq(i, l) && Q.Is.link(q) == False{} : Bool}) -> {Bt.Slot(cs, two, i, q) == Bt.Slot(bs, two, i, q) : Maybe<&2, U32>}:
+  match n:
+    case (_, (+c, (+rm, +b))):
+      +z = {Sl.Slice.size(two) : Nat}
+      +p = {Nat.add(Sl.Slice.links(two), q) : Nat}
+      +a = {Nat.add(Nat.mul(i, z), p) : Nat}
+      +hp = {Sl.link.word(two, q, hq) : Gc.Le(1n+p, z)}
+      +in = {K.le.trans(a, 1n+a, Nat.mul(64n, z), K.le.succ(a, a, K.le.refl(a)), Ac.inside(i, p, z, K.lt.le(i, 64n, hi), hp)) : Gc.Le(a, Nat.mul(64n, z))}
+      +fp = {Nu.fits.le(Nm.n32(), a, Nat.mul(64n, z), in, Nu.fits.more(Nm.n30(), 2n, Nat.mul(64n, z), rm)) : S.Yes(Nu.fits(Nm.n32(), a))}
+      +lt = {K.le.lt(38n, a, K.le.trans(39n, p, a, {==}, K.le.right(Nat.mul(i, z), p))) : S.Yes(Nat.is_lt(38n, a))}
+      %Equal.sym(Mm.Buffers, cs, Q.To(r, bs), c) : {Bt.Slot(_, two, i, q) == Bt.Slot(bs, two, i, q) : Maybe<&2, U32>}
+      Q.far.word(r, two, bs, a, fp, lt, b)
+
+def alike(n: Nat, +l: Nat, +r: Q.Host, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +h: Q.Near(l, r, two, bs, cs), +le: Gc.Le(n, 64n)) -> Ol.Alike(n, bs, cs, two):
+  match n le:
+    case 0n _:
+      Unit{}
+    case 1n++(+m) +le:
+      (Os.like(bs, cs, two, m, slot.same(l, r, two, bs, cs, m, 47n, h, K.le.lt(m, 64n, le), {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(47n), {==})), slot.same(l, r, two, bs, cs, m, 104n, h, K.le.lt(m, 64n, le), {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(104n), {==}))),
+        alike(m, l, r, two, bs, cs, h, K.le.trans(m, 1n+m, 64n, K.le.succ(m, m, K.le.refl(m)), le)))
+
+def saids.each(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Q.Host, +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Ended(l, r, N.Prog.two(g), bs, cs), h: N.Saids.each(ss, N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, o, ks, bs)) -> N.Saids.each(ss, N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, o, ks, cs):
   match ss h:
     case Nil{} _:
       Unit{}
     case Con{x, rest} Tuple{a, more}:
-      (said(g, q, s, e, w, o, l, r, ks, bs, cs, x, n, a), saids(rest, g, q, s, e, w, o, l, r, ks, bs, cs, n, more))
+      (said(g, q, s, e, w, o, l, r, ks, bs, cs, x, n, a), saids.each(rest, g, q, s, e, w, o, l, r, ks, bs, cs, n, more))
+
+def saids(+ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Q.Host, +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Ended(l, r, N.Prog.two(g), bs, cs), h: N.Saids.now(ss, N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, o, ks, bs)) -> N.Saids.now(ss, N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, o, ks, cs):
+  match h:
+    case (a, b):
+      (Ol.same(bs, cs, N.Prog.two(g), e, alike(64n, l, r, N.Prog.two(g), bs, cs, near(l, r, N.Prog.two(g), bs, cs, n), {==}), a), saids.each(ss, g, q, s, e, w, o, l, r, ks, bs, cs, n, b))
 
 # The tasks
 # ---------

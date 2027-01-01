@@ -112,12 +112,12 @@ def miss(li: Bool) -> Re.Links.miss([Is.Li(li)]):
     case False{}:
       ({==}, Unit{})
 
-def over(li: Bool, +g: N.Prog, +l: Nat, +u: Mm.Buffers) -> Re.Echo.over(g, l, [Is.Li(li)], u):
+def over(li: Bool) -> Re.Echo.still([Is.Li(li)]):
   match li:
     case True{}:
-      Inl{({==}, ({==}, {==}))}
+      ({==}, ({==}, {==}))
     case False{}:
-      Inl{({==}, ({==}, {==}))}
+      ({==}, ({==}, {==}))
 
 def fst(-A: Data, -B: Data, h: Gc.And(A, B)) -> A:
   (a, _) = h
@@ -156,7 +156,7 @@ def reads(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
   (+fi, (+re, (+od, (+fw, (_, (+no, +me)))))) = has
   +st = {Dr.step(g, l, [Is.Li(li)], cs, u, w, (fi, (re, (od, fw))), dr(g, l, cs, li, u, w, wr)) : Re.Step(g, l, Nil{}, [Is.Li(li)], Nil{}, cs, cs, u, w)}
   +ids = {Rm.ids(a, cs, no) : Al.Ids.noted(a, cs)}
-  Rj.rest()(nr)(g)(q)(s)(r)(e)(wd)(l)(Nil{})([Is.Li(li)])(Nil{})(cs)(cs)(u)(w)(a)(w0)(m)(p)(k)(c)(hw)(h0)(hr)(st)(miss(li))(bf)(over(li, g, l, u))((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(Inl{{==}})(alone(l, g, r, cs, u, sp))(check(l, g, li, q, cs, u, w, m, N.All.check(a), st, lo, re, up, me))(body)(rd)
+  Rj.rest()(nr)(g)(q)(s)(r)(e)(wd)(l)(Nil{})([Is.Li(li)])(Nil{})(cs)(cs)(u)(w)(a)(w0)(m)(p)(k)(c)(hw)(h0)(hr)(st)(miss(li))(bf)(Inl{over(li)})((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(Inl{{==}})(alone(l, g, r, cs, u, sp))(check(l, g, li, q, cs, u, w, m, N.All.check(a), st, lo, re, up, me))(body)(rd)
 
 def self(+a: S.All, +l: Nat) -> Al.Alike(a, a, l):
   ((({==}, {==}), (({==}, {==}), ({==}, ({==}, {==})))), +j => {==})
