@@ -531,6 +531,12 @@ J35 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Mee
  J36 Root.stood.far of lanes_now.bend and of lanes_lane.bend says Others.stood in place of Others.past: also old(y) <= b, and N.Shown.real of the shown cells (each has a word and is behind the start of the old space).
     Why: in the state off a helper goes on in its call, and its value may name a shown cell. The state said only 4 <= a of such a cell, and the walk needs 32 <= a (Lc.Past). A shown cell at the word 4 was not shut out.
     Who gives it: the turn of the first lane that stops the others has both (Check.kept says Shown.real, held.old of lanes_ground_turn.bend says old(y) <= b; without a checkpoint nothing is shown and b is old(y)). Rest keeps it: LEMMA others of lanes_rest_off_stood.bend.
+ J37 The first case of Goal of lanes_kept_next.bend and lanes_kept_rule.bend (so Kept.next.law), and so Road.law, First.law, Meets.law, Next.law (Found), He.At and Wrong of lanes_solo_near.bend: MORE IS SAID. Proofs only, nothing in the compiler.
+    old  Ss.Ends.wrong of the step of c: a run of c is wrong at some time
+    new  Goal: Wn.Block(x, c) of wrong_near.bend: the step of c is wrong, or Flow comes to a wrong step in the block of c and took no frame below c. The laws over more blocks: Mt.Near(x, c), the lane comes from c by n blocks to a call d with Block(x, d)
+    Why  the old case is true in a good state of a helper: its run goes on behind the value of its call beside, in the frame of the offer, and there the other value is the hole (opq), on which a match is wrong. So the laws said nothing for a helper,
+         and Goes.law and Behind.law could not use them.
+    Proven again with the new text: seen/, seen_law/lane_law.bend (open.law), kept_ends.bend, lanes_kept_rule.bend. Mt.near.ends gives the old case back, for a lane with no hole (V.Never).
  J41 Starts of src/Targets/Spirv/Build/proofs/lanes_follow.bend, a premise of Follow.law (proofs only, nothing in frozen/; the program did not change): ONE MORE PART, Paged.
     old  the status is 0, the code is there and its word 4 is two, and the lane is like itself
     new  and Paged(host, two, v): the numbers of the words of a slice fit in 32 bits, and the memory has a whole number of pages, below 65536. With a host the arrays have one too; without a host there is an array buffer
@@ -749,6 +755,19 @@ W11 Ca.Next.law of lanes_solo_call.bend (open), by the walk behind a call (Walk,
  W14 Code.there of lanes_boots.bend (in the premises of Boots.law, of Ca.Next.law and of Behind.law): ONE MORE FACT of the program in buffer 3: its word 4 is two, the words of two frames (Me.Read(bs, 3, 4) == Some{Gr.U(two)}).
     Why  Given of lanes_turns.bend (Buffers.fit) asks for it at each call, and nothing said it for the module of one lane. In the module of many M.Fits said it.
     Who gives it: lanes_x2_code.bend proves it for each linked program (made of lanes_x2_word.bend). No new open premise.
+ W16 The rule of what a turn of the machine may touch: Touches.may of may_loose.bend, may.bend, may_answer.bend, may_pages.bend, may_arrays.bend and may_counted.bend (src/Targets/Spirv/Machine/proofs). MORE IS SAID of each turn of a function. The program did not change.
+    old  a turn writes none of the words 1, 2 and 46 to 49 of control, and none behind the frames
+    new  nor the words 6 to 10 (the variables of the machine between two dispatches: only the end of a dispatch writes them), nor 52 and 53 (Wait.wide of group.bend). It reads none of 52 and 53 either.
+    Why  Turns of Ca.Next.law (Blind and Wide) says it of each turn behind a call, and nothing gave it.
+    Exception  The start of the program (Boot.out of Build/group.bend) writes 52 and 53 once, so the rule was false for that turn. It has a rule of its own, may_start.bend: as may.bend, and these two words may be written. Turn.may of host/sure.bend allows it beside the others, and
+         the touches of a turn that is allowed there are in may_wide.bend. The guard of the steps with a rule (Owns of host/rule.bend) asks for may_loose.bend, without the exception: so it says more too.
+    Proof of the code  valid.bend: no code of a function names the register 18 (Reg.is_lane), and host/behind.bend: the end of a dispatch writes only at fixed places below 128.
+W17 The same rule, for the registers 12 and 19 (the words 40, 41, 54 and 55 of control: where the memory of the lane starts, and its base). MORE IS SAID of each turn of a function. The program did not change.
+    old  a turn of a function writes none of the words of W16
+    new  nor 40, 41, 54 and 55. It may read them.
+    Why  Each question for pages needs that the base word still counts from the same place (Count.zero of lanes_boots.bend), behind EACH turn. Ways.law gives the words of the lane only at the end of a run, and nothing gave it in between.
+    Exception  The start of the program writes both registers once. It keeps the rule of its own of W16 (may_start.bend), which allows these four words.
+    Proof of the code  valid.bend: an instruction `set` of a function that is valid does not name the register 12 or 19 (Reg.is_set). To read them stays valid (Reg.is_valid).
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
@@ -806,6 +825,16 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
               that the program has not counted yet. An aim at Rt.ensure would say nothing: it is only called, and an aim is a function that comes by a jump.
     Who pays: FACT way of lanes_runs.bend has the premise that the run of Native keeps a rule with marks (Kept, in Made), and with it ends.along, allocs.along and first.along. The checked runs of Rt.done, Rt.alloc and Rt.run give it. OPEN.
 
+ O11 Ways.law of lanes_ways.bend (open). TWO PREMISES MORE, AND A LARGER NUMBER OF TURNS.
+    a) Iq.Runs(fs): the program has Rt.copy (9), Rt.move (10), Rt.scan (11), Rt.slide (12) and Rt.follow (103) with the code of the runtime of a lane. Counterexample without it: a program with another code under the number 11, one that gives back 1. At a mark the lane makes the turns
+       that move cells, and may make single rounds with the code of the callee. A round with this other code leaves the call with 1, and the model of the link says 0.
+       Who gives it: LEMMA runs.of(y, fs, Funs.in(Rl.Runtime.funs(y), fs)) of lanes_ways.bend, from the premise that the way files of the runtime have (linked; lane_real.bend: runtime says that W.Funs(y) is this list). Nobody has to assume it.
+    b) Begins also says that the buffers have whole pages (Paged of lanes_follow.bend, J41), at the start and at each function that the way comes to.
+    c) Most: old  Marks * FnBound(nf, fs)   new  Most.of(Marked.most(fs), nf, fs)
+       The old number has no proof, and its reason was wrong: FnBound counted a marked call as the code of the callee, run with the steps that are left. But the lane may mix turns that move cells with rounds of the plain code, and a plain round calls Rt.move and Rt.copy, whose turns
+       do not depend on the steps that the run of Native has left. Now a marked call has a number of its own, Marked.most: for each round (one word of them) the turns of a plain round or the words still to copy. It depends on the program only.
+    Who pays: Made.lane of lanes_runs.bend has (a) too, and (b) through Begins. So each maker of Made (lane_done_way, lane_alloc_way, lane_run_way) gives both: (a) by LEMMA runs.of.
+
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
     old  e < 4294967294, and after a stop also inc(e) < 4294967294
@@ -853,3 +882,10 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     offer (Waited of lanes_live.bend), and with S.Offer.comes that gives the old text (waited.real). Real and Right are as before.
  S5 Point.went and Entries.open of lanes_went.bend: the case of a helper that comes from the enter to its call beside says S.Offer.comes too, and the open offers of a task are S.Offer.fine. Rank is as before: a blank offer costs nothing
     (lanes_costs.bend), as its helper does no step of Flow.
+
+ J42 Quits of src/Targets/Spirv/Build/proofs/lanes_quits.bend, where the machine is at the end of a run, in Turns.law (proofs only; the program did not change): MORE IS SAID.
+    old  at the end `ret` the machine is before a return with this status, in no call
+    new  the same, and the word 0 is 0 there
+    Why  Next.law counts the turn that does this return, and a walk goes on only from the word 0. The end comes from the machine after its steps, and there a question of the program may still be open: then the answer of the
+         host is one more step of the same way, and the end is behind it.
+    Who gives it: Turns.law. Who uses it: the step to the next call (Ca.Next.law).

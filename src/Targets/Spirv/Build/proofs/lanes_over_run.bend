@@ -82,9 +82,9 @@ def ret.of(+pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +two: U32, +u: Mm
   (e, (k, (r, K.some.inj(U32, U32.and(U32.and(k, 255), 127), 69, Equal.trans(Mu(), Some{U32.and(U32.and(k, 255), 127)}, Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, xs, u), Some{69},
     Equal.sym(Mu(), Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, xs, u), Some{U32.and(U32.and(k, 255), 127)}, code.is(xs, u, U32.and(k, 255), head.code(S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, two), u, pc, k, xs, u, (Nil{}, {==}), {==}, r, run))), a)))))
 
-def of.returns(+n: Lr.Nums, +two: Nat, z: S.Cpu, +u: Mm.Buffers, +w: Nt.Wd, h: Qt.Returns(n, two, z, u, w)) -> Ret(z, u):
+def of.returns(+n: Lr.Nums, +two: Nat, z: S.Cpu, +u: Mm.Buffers, +w: Nt.Wd, h: Gc.And(S.Control.is(u, 0, 0), Qt.Returns(n, two, z, u, w))) -> Ret(z, u):
   match z h:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+xs, Tuple{_, Tuple{_, Tuple{+e, Tuple{+run, Tuple{+a, _}}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{_, Tuple{+xs, Tuple{_, Tuple{_, Tuple{+e, Tuple{+run, Tuple{+a, _}}}}}}}:
       +vs = S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two))
       X.given(U32, Me.St, Ret(S.Cpu{pc, fp, alt, sp, acc}, u), Me.Read(u, 3, pc), k => R.Run(Ks.Seq(La.Head.mid(), La.Head.end()), 0, 0, Me.With(U32, vs, Ma.Code(), 0, k), u), Me.St{xs, u}, run, +k => +r => _ => ret.of(pc, fp, alt, sp, acc, Gr.U(two), u, xs, k, e, run, a, r))
 

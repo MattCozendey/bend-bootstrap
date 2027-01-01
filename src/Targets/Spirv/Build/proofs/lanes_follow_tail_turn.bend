@@ -54,6 +54,7 @@ import ./lanes_follow_late.bend as Lt
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Machine/proofs/may_answer.bend as An
 import ../../Machine/proofs/may_arrays.bend as Ar
+import ../../Machine/proofs/may_start.bend as Bo
 import ./lanes_follow_run.bend as Fr
 import ../../Machine/proofs/turn_same.bend as Ts
 
@@ -75,33 +76,33 @@ def Good(c: Md.Cfg) -> Data:
 def first.no(+us: Tr.Vs(), n: S.Vars.has(us, Ma.Next(), 1)) -> Off(Su.First(us)):
   Equal.cong(Mu(), Bool, y => U32.is_eq(Maybe.default(&2, U32, y, 1), 0), Me.At(U32, us, Ma.Next(), 0), Some{1}, n)
 
-def and.no(c: Bool, h: Yes(c && False{})) -> Yes(False{}):
+def and.no(c: Bool, +d: Bool, h: Yes((c && False{}) || d)) -> Yes(False{} || d):
   match c:
     case True{}:
       h
     case False{}:
       h
 
-def less.no(a: Bool, b: Bool, +c: Bool, h: Yes(a || (b || (c && False{})))) -> Yes(a || (b || False{})):
+def less.no(a: Bool, b: Bool, +c: Bool, +d: Bool, h: Yes(a || (b || ((c && False{}) || d)))) -> Yes(a || (b || (False{} || d))):
   match a b:
     case True{} _:
       {==}
     case False{} True{}:
       {==}
     case False{} False{}:
-      and.no(c, h)
+      and.no(c, d, h)
 
 # what may.no asks: the turn may read no answer, or only one that waits
-def may.any(+us: Tr.Vs(), +z: Mm.Buffers, +r: Md.Rest, +er: Off(Su.is.none(Md.Rest.reqs(r))), h: Yes(Su.Turn.may(us, z, r))) -> Yes(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (Su.First(us) || False{})))):
-  (%er : Yes(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (Su.First(us) || _)))); h)
+def may.any(+us: Tr.Vs(), +z: Mm.Buffers, +r: Md.Rest, +er: Off(Su.is.none(Md.Rest.reqs(r))), h: Yes(Su.Turn.may(us, z, r))) -> Yes(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || ((An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (Su.First(us) || False{})) || Bo.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z))))):
+  (%er : Yes(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || ((An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (Su.First(us) || _)) || Bo.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z))))); h)
 
 def reads(+waits: Bool, +us: Tr.Vs(), +z: Mm.Buffers, +r: Md.Rest, +er: Off(Su.is.none(Md.Rest.reqs(r))), nx: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), h: Yes(Su.Turn.may(us, z, r))) -> Sa.Alt(Yes(waits), Off(Fn.Answers(F.Turn.touches(us, z)))):
-  Ft.reads.if(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), waits, us, Su.Turn.two(us), Su.Turn.touches(us, z), An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), {==}, {==}, nx, may.any(us, z, r, er, h))
+  Ft.reads.if(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (Su.First(us) || False{}), waits, us, Su.Turn.two(us), Su.Turn.touches(us, z), {==}, {==}, nx, {==}, may.any(us, z, r, er, h))
 
-def no.wait(+us: Tr.Vs(), +z: Mm.Buffers, +nx: S.Vars.has(us, Ma.Next(), 1), h: Yes(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (Su.First(us) || False{}))))) -> Yes(Sp.Spares(F.Turn.touches(us, z), 0, 34)):
+def no.wait(+us: Tr.Vs(), +z: Mm.Buffers, +nx: S.Vars.has(us, Ma.Next(), 1), h: Yes(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || ((An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (Su.First(us) || False{})) || Bo.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)))))) -> Yes(Sp.Spares(F.Turn.touches(us, z), 0, 34)):
   Kp.still(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), Su.Turn.two(us), Su.Turn.touches(us, z), {==}, {==},
-    less.no(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)),
-      (%first.no(us, nx) : Yes(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (_ || False{})))); h)))
+    less.no(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), Bo.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)),
+      (%first.no(us, nx) : Yes(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || (Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) || ((An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)) && (_ || False{})) || Bo.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z))))); h)))
 
 def writes(waits: Bool, +us: Tr.Vs(), +z: Mm.Buffers, +r: Md.Rest, +er: Off(Su.is.none(Md.Rest.reqs(r))), nx: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), h: Yes(Su.Turn.may(us, z, r)), c: Yes(Qr.Counts(us, z))) -> Kp.May(waits, us, z):
   match waits:
@@ -110,11 +111,11 @@ def writes(waits: Bool, +us: Tr.Vs(), +z: Mm.Buffers, +r: Md.Rest, +er: Off(Su.i
     case False{}:
       no.wait(us, z, nx, may.any(us, z, r, er, h))
 
-def rule(+two: Nat, +most: U32, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +z: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +r: Md.Rest, +er: Off(Su.is.none(Md.Rest.reqs(r))), +t: S.Vars.has(us, Ma.Two(), Gr.U(two)), +nx: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), +run: Fb.Turned(us, z, ws, m2), +c: Yes(Qr.Counts(us, z)), +ok: Yes(Fu.Fits(us, m, z, r, most))) ->
+def rule(+two: Nat, +most: U32, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +z: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +r: Md.Rest, +er: Off(Su.is.none(Md.Rest.reqs(r))), +t: S.Vars.has(us, Ma.Two(), Gr.U(two)), +nx: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), +run: Fb.Turned(us, z, ws, m2), +c: Yes(Qr.Counts(us, z)), +ok: Yes(Fu.Fits(us, m, z, r, most)), lo: Yes(Ls.Touches.may(Su.Turn.two(us), F.Turn.touches(us, z)))) ->
   K.P2(Fo.Rule(two, most, waits, us, z, ws, m2), K.P2(Yes(Su.Turn.told(us, m, z, most)), Kp.May(waits, us, z))):
   +fi = {K.and.l(Su.Turn.fits(us, m, z, most), Su.Turn.may(us, z, r), ok) : Yes(Su.Turn.told(us, m, z, most) && Su.Turn.counts(us, z, most))}
   +ma = {K.and.r(Su.Turn.fits(us, m, z, most), Su.Turn.may(us, z, r), ok) : Yes(Su.Turn.may(us, z, r))}
-  (((%Fu.two.val(two, us, t) : Yes(Ls.Touches.may(_, F.Turn.touches(us, z))); Su.touches(us, z, r, ma)), (run, (reads(waits, us, z, r, er, nx, ma), K.and.r(Su.Turn.told(us, m, z, most), Su.Turn.counts(us, z, most), fi)))),
+  (((%Fu.two.val(two, us, t) : Yes(Ls.Touches.may(_, F.Turn.touches(us, z))); lo), (run, (reads(waits, us, z, r, er, nx, ma), K.and.r(Su.Turn.told(us, m, z, most), Su.Turn.counts(us, z, most), fi)))),
     (K.and.l(Su.Turn.told(us, m, z, most), Su.Turn.counts(us, z, most), fi), writes(waits, us, z, r, er, nx, ma, c)))
 
 # The turn
@@ -150,13 +151,13 @@ def ruled(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +d: S.Cpu, 
   (+td, +my) = ru1
   out(two, most, n, waits, hs, d, v, q, us, m, r, q0, x, ws, m2, same, eq, f1, v0, mv, mz, run, left, hf(ws)(m2)(rl)(td)(my), Tr.cpu.there(ws, m2, Tr.turn.full(two, F.Full(us, most), F.Sees(us, m, r, most), ws, m2, d, f1, run)))
 
-def stepped(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +d: S.Cpu, +v: Mm.Buffers, +q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +q0: U32, +x: U32, +er: Off(Su.is.none(Md.Rest.reqs(r))), +same: Fw.Same(q, Md.Cfg.on{us, m, 1n, r}, most), +pe: {Mk.Step(Md.Cfg.on{us, m, 1n, r}, most) == Su.Step(Md.Cfg.on{us, m, 1n, r}, most) : Md.Cfg}, +f1: Tr.From(two, F.Full(us, most), d), +v0: S.Control.is(v, 0, 0), +mv: N.Turn.may(two, F.Full(us, most), v), +mz: N.Turn.may(two, F.Full(us, most), F.Sees(us, m, r, most)), +ct: Yes(Qr.Counts(F.Full(us, most), F.Sees(us, m, r, most))),
+def stepped(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +d: S.Cpu, +v: Mm.Buffers, +q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +q0: U32, +x: U32, +er: Off(Su.is.none(Md.Rest.reqs(r))), +same: Fw.Same(q, Md.Cfg.on{us, m, 1n, r}, most), +pe: {Mk.Step(Md.Cfg.on{us, m, 1n, r}, most) == Su.Step(Md.Cfg.on{us, m, 1n, r}, most) : Md.Cfg}, +f1: Tr.From(two, F.Full(us, most), d), +v0: S.Control.is(v, 0, 0), +mv: N.Turn.may(two, F.Full(us, most), v), +mz: N.Turn.may(two, F.Full(us, most), F.Sees(us, m, r, most)), +ct: Yes(Qr.Counts(F.Full(us, most), F.Sees(us, m, r, most))), lo: Yes(Ls.Touches.may(Su.Turn.two(F.Full(us, most)), F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)))),
   +h1: S.Vars.has(us, Ma.Run(), 1), +left: S.Vars.has(us, Ma.Left(), 0), +next: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), hf: @+ws: Tr.Vs() -> @+m2: Mm.Buffers -> Fo.Rule(two, most, waits, F.Full(us, most), F.Sees(us, m, r, most), ws, m2) -> Yes(Su.Turn.told(F.Full(us, most), m, F.Sees(us, m, r, most), most)) -> Kp.May(waits, F.Full(us, most), F.Sees(us, m, r, most)) -> Lt.Out(Md.Has.host(most), two, most, n, hs, F.Full(us, most), F.Sees(us, m, r, most), v, ws, m2, q0, x), st: Fu.Steps1(us, m, r, most)) -> Any(two, most, n, hs, d, v, q, Md.Cfg.on{us, m, 1n, r}, r, q0, x):
   (+ok, st1) = st
   (+ws, st2) = st1
   (+m2, +run) = st2
   ruled(two, most, n, waits, hs, d, v, q, us, m, r, q0, x, ws, m2, same, Equal.trans(Md.Cfg, Mk.Step(Md.Cfg.on{us, m, 1n, r}, most), Su.Step(Md.Cfg.on{us, m, 1n, r}, most), Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, 0n, r}), pe, Fu.step.eq(us, m, r, most, h1, ok, ws, m2, run)), f1, v0, mv, mz, run, left, hf,
-    rule(two, most, waits, F.Full(us, most), m, F.Sees(us, m, r, most), ws, m2, r, er, Fu.from.two(two, F.Full(us, most), d, f1), Fu.full.next(Su.Short(us, most), us, Bool.pick(U32, waits, 0, 1), next), run, ct, ok))
+    rule(two, most, waits, F.Full(us, most), m, F.Sees(us, m, r, most), ws, m2, r, er, Fu.from.two(two, F.Full(us, most), d, f1), Fu.full.next(Su.Short(us, most), us, Bool.pick(U32, waits, 0, 1), next), run, ct, ok, lo))
 
 def ready(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +d: S.Cpu, +v: Mm.Buffers, +q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +q0: U32, +x: U32, +er: Off(Su.is.none(Md.Rest.reqs(r))), +fi: {U32.to_nat(Gr.U(two)) == two : Nat}, +f: Tr.From(two, us, d), +s: L.Sim(Md.Has.host(most), two, n, waits, hs, m, v), +v0: S.Control.is(v, 0, 0), +h1: S.Vars.has(us, Ma.Run(), 1), +left: S.Vars.has(us, Ma.Left(), 0), +next: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)),
   +mk: Off(Mk.Cfg.mark(Md.Cfg.on{us, m, 1n, r})), +h: Good(Qr.Step(q, Md.Cfg.on{us, m, 1n, r}, most)), hf: @+ws: Tr.Vs() -> @+m2: Mm.Buffers -> Fo.Rule(two, most, waits, F.Full(us, most), F.Sees(us, m, r, most), ws, m2) -> Yes(Su.Turn.told(F.Full(us, most), m, F.Sees(us, m, r, most), most)) -> Kp.May(waits, F.Full(us, most), F.Sees(us, m, r, most)) -> Lt.Out(Md.Has.host(most), two, most, n, hs, F.Full(us, most), F.Sees(us, m, r, most), v, ws, m2, q0, x)) -> Any(two, most, n, hs, d, v, q, Md.Cfg.on{us, m, 1n, r}, r, q0, x):
@@ -166,7 +167,7 @@ def ready(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +d: S.Cpu, 
   +gd = {Fs.guard(q, Md.Cfg.on{us, m, 1n, r}, most, mk, h) : Yes(Qr.Guard(q, Md.Cfg.on{us, m, 1n, r}, Su.Step(Md.Cfg.on{us, m, 1n, r}, most), most))}
   +fx = {Fe.fixed.of(Md.Has.host(most), two, n, waits, hs, m, v, s) : L.Fixed(two, n, m, v)}
   +mz = {Fp.may.of(two, F.Full(us, most), F.Sees(us, m, r, most), Fp.two.is(two, F.Full(us, most), fi, Fu.from.two(two, F.Full(us, most), d, f1)), Fu.guard.may(q, us, m, r, most, Su.Step(Md.Cfg.on{us, m, 1n, r}, most), h1, gd)) : N.Turn.may(two, F.Full(us, most), F.Sees(us, m, r, most))}
-  stepped(two, most, n, waits, hs, d, v, q, us, m, r, q0, x, er, same, pe, f1, v0, Fa.may.back(two, F.Asked(v), waits, us, F.Full(us, most), m, v, r, most, Fu.words.of(Md.Has.host(most), two, n, waits, hs, m, v, s), Lr.fixed.size(two, n, m, v, fx), Lr.fixed.big(two, n, m, v, fx), Fu.code.of(two, n, m, v, fx), mz), mz, Fu.guard.counts(q, us, m, r, most, Su.Step(Md.Cfg.on{us, m, 1n, r}, most), h1, gd), h1, left, next, hf, Fu.steps.one(us, m, r, most, h1, (%pe : Good(_); (%same : Good(_); h))))
+  stepped(two, most, n, waits, hs, d, v, q, us, m, r, q0, x, er, same, pe, f1, v0, Fa.may.back(two, F.Asked(v), waits, us, F.Full(us, most), m, v, r, most, Fu.words.of(Md.Has.host(most), two, n, waits, hs, m, v, s), Lr.fixed.size(two, n, m, v, fx), Lr.fixed.big(two, n, m, v, fx), Fu.code.of(two, n, m, v, fx), mz), mz, Fu.guard.counts(q, us, m, r, most, Su.Step(Md.Cfg.on{us, m, 1n, r}, most), h1, gd), Fu.guard.own(q, us, m, r, most, Su.Step(Md.Cfg.on{us, m, 1n, r}, most), h1, gd), h1, left, next, hf, Fu.steps.one(us, m, r, most, h1, (%pe : Good(_); (%same : Good(_); h))))
 
 # LEMMA. A turn that is no step with the cells. hf: what the lane makes of it
 def any(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +d: S.Cpu, +v: Mm.Buffers, +q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +q0: U32, +x: U32, +er: Off(Su.is.none(Md.Rest.reqs(r))), e: Fw.Env(two, most, n), rd: Fw.Ready(two, most, n, waits, hs, us, m, d, v), +mk: Off(Mk.Cfg.mark(Md.Cfg.on{us, m, 1n, r})), +h: Good(Qr.Step(q, Md.Cfg.on{us, m, 1n, r}, most)), hf: @+ws: Tr.Vs() -> @+m2: Mm.Buffers -> Fo.Rule(two, most, waits, F.Full(us, most), F.Sees(us, m, r, most), ws, m2) -> Yes(Su.Turn.told(F.Full(us, most), m, F.Sees(us, m, r, most), most)) -> Kp.May(waits, F.Full(us, most), F.Sees(us, m, r, most)) -> Lt.Out(Md.Has.host(most), two, most, n, hs, F.Full(us, most), F.Sees(us, m, r, most), v, ws, m2, q0, x)) -> Any(two, most, n, hs, d, v, q, Md.Cfg.on{us, m, 1n, r}, r, q0, x):

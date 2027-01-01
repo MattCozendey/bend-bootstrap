@@ -6,6 +6,7 @@
 # n9 is free: how many words behind the piece the rule forbids is 1 + n9. FACT kept.
 
 import Base
+import ./wrong_near.bend as Wn
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -62,7 +63,7 @@ def Ends.pass(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, 
 
 # z: the run. With fewer than b steps nothing is said of it: where the run that keeps the rule has too few, it may have gone through a mark twice, and z has enough
 def Goal(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +b: Nat, +z: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), z), Ends.last(q, x, p, h, n, o, ws, z)), Gc.Alt(Gc.Lt(n, b),
+  Gc.Alt(Wn.Block(x, c), Gc.Alt(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), z), Ends.last(q, x, p, h, n, o, ws, z)), Gc.Alt(Gc.Lt(n, b),
     Gc.Alt(Gc.And(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), z), Ends.last(q, x, p, h, n, o, ws, z)), Gc.Alt(Ends.call(q, x, p, h, zs, c, n, o, ws), Ends.pass(q, x, p, h, zs, c, n, o, ws))))))
 
 # From the run that keeps the rule to the run
