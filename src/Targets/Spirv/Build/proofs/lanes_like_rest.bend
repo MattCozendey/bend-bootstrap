@@ -230,7 +230,7 @@ def keep.all(k: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +a: Bool, +
     case 0n:
       Unit{}
     case 1n++p:
-      (Inr{{==}}, keep.all(p, m, v, w, a, b, c, d))
+      (Inr{Inr{{==}}}, keep.all(p, m, v, w, a, b, c, d))
 
 def olds(k: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +z: Mm.Buffers, +w: Mm.Buffers, +a: Bool, +b: Bool, +c: Bool, +d: Bool, h: Sa.All(~L.Pt, ~L.Wd, L.Pt{m, v, a, b}, k)) -> Sa.All(~Lw.Four, ~Lw.Old, Lw.Four{m, v, z, w, a, b, c, d}, k):
   match k:
