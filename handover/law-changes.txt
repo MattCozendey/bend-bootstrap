@@ -1364,3 +1364,10 @@ V10 Ways.order.law of src/Targets/Spirv/Build/proofs/lanes_turns_order.bend (new
    It is  Ways.hops.law with one clause more: for the list as of the frames that Native makes on the way to the stop (Framed, by the run of logged.bend), the forks hs of the way are a part of as in the same order (Pushed)
    Why  Forked of Ways.hops.law says only that each fork is at an address of the rule. Forks.at of lanes_block.bend asks that each is above the one before. A rule is the same for all turns, so no other rule gives it
    Who uses it  the proof of Turns.law, in place of Ways.hops.law
+LV1 N.Makes of src/Targets/Spirv/Build/proofs/lanes_now.bend, so N.Lane.jumps, N.Lane.leaves and N.Root.parks (the state between passes; proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS LESS.
+    old  the block behind the call beside ends in a state u with Ends.in(u, c): c is the call at the end of u, or u evaluates a value and c is Rt.eval of it
+    new  Tells(u, c): u ends with some call e, and e has the frames of c
+    Why  Kind.law of leaves and of parks were false with the old text. The block may end with Rt.eval of a constructor v that is no Data. This goes over into Rt.eval of its pair, and both jumps are jump_two without a mark, so N.Since (Passes) lets the walk go past the first one while the word 21 is 1.
+         The lane then leaves at the second jump: c is Rt.eval of the pair, and u evaluates v. Found by reading; the machine itself stops at the first jump. FACTs goes.over, in.first and in.not of lanes_leaves_makes.bend show the step of the program
+    Same Of.Held for a task that waits (lanes_jump_held.bend): it used only this much
+    Who shows it  LEMMAS begins, blocks and last of lanes_leaves_makes.bend (43 found, 0 refused), over any number of blocks
