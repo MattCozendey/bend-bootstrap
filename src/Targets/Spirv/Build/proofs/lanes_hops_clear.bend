@@ -252,7 +252,7 @@ def enters.same(+n: Lr.Nums, +fns: Fns(), +g: Nt.Fn, +z: S.Cpu, +y: S.Cpu, h: Be
   %Equal.sym(U32, a, b, place.one(n, g, a, b, pa, pb)) : {N.Starts.nums(n, fns, U32.inc(_)) == False{} : Bool}
   (%e2 : {Wy.Enters(n, fns, _) == False{} : Bool}; no)
 
-def enters.none(+n: Lr.Nums, +fns: Fns(), +g: Nt.Fn, +z: S.Cpu, h: Begun(n, g, z), +f: {Nx.Off(n, fns, g) == True{} : Bool}, +o: {Wy.Fns.has(fns, g) == False{} : Bool}) -> {Wy.Enters(n, fns, z) == False{} : Bool}:
+def enters.none(+n: Lr.Nums, +fns: Fns(), +g: Nt.Fn, +z: S.Cpu, h: Begun(n, g, z), +f: {Wy.Off(n, fns, g) == True{} : Bool}, +o: {Wy.Fns.has(fns, g) == False{} : Bool}) -> {Wy.Enters(n, fns, z) == False{} : Bool}:
   (+a, (+pa, (+f1, (+a1, +e1)))) = h
   %Equal.sym(S.Cpu, z, S.Cpu{U32.inc(a), f1, a1, 1, 4294967295}, e1) : {Wy.Enters(n, fns, _) == False{} : Bool}
   Nx.enters.no(n, fns, g, a, pa, f, o)
@@ -272,7 +272,7 @@ def left.back(how: Isq.How, vs: Bl.Words(), +h: Nt.Fn, +xs: Bl.Words(), +two: Na
 
 # the turn to the next function, which is not the aim
 def clear.next(+q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +fns: Fns(), +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +s: Nt.State, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +how: Isq.How, +p: Nat, +g: Nt.Fn, +vs: Bl.Words(), +t: I.St, +oks: List<&2, Bool>, +c: Nt.Ins, +ec: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>},
-  +go: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, Tg.run(q, nf, c, us, s, I.Env.fs(ev))), +b: Begun(I.Env.n(ev), g, d1), +ar: Around(how, vs, two, d, v, d1, u), +off: {Nx.Off(I.Env.n(ev), fns, g) == True{} : Bool},
+  +go: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, Tg.run(q, nf, c, us, s, I.Env.fs(ev))), +b: Begun(I.Env.n(ev), g, d1), +ar: Around(how, vs, two, d, v, d1, u), +off: {Wy.Off(I.Env.n(ev), fns, g) == True{} : Bool},
   h: Gc.Alt({Wy.Fns.has(fns, g) == False{} : Bool}, Hp.Ex(Nt.Wd, x => Hp.Ex(Bl.Words(), xs => Hp.Ex(Nt.Wd, w => Tw.Asked(I.Env.fs(ev), f, Con{x, xs}, w, us, g)))))) -> Wy.Clear.turn(I.Env.n(ev), fns, two, d, v, d1):
   match h:
     case Inl{+no}:
@@ -384,7 +384,7 @@ def clear.aim(a: Wk.Aim, +rest: Tr.Acts(), +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env
 # the two cases of a jump. r: the rest of the way, from the next function
 def clear.jump(+a: Wk.Aim, +rest: Tr.Acts(), +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +fns: Fns(), +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +s: Nt.State, +how: Isq.How, +p: Nat, +g: Nt.Fn, +vs: Bl.Words(), +t: I.St, +oks: List<&2, Bool>, +c: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +zb: S.Cpu, +ub: Mm.Buffers,
   +st: Steps(T(), two, d, v, d1, u), +lt: Fin(a, rest), +h: Told(rest, a, q ak, ev, two, fns, Hs.Spot{p, g, vs, t, oks}, d1, u), +tr: Tracks(rest, two, d1, u, zb, ub), +b: Begun(I.Env.n(ev), g, d1), +m: Wy.Meets(a, ev, two, zb, ub), +ec: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>},
-  +go: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, Tg.run(q, nf, c, us, s, I.Env.fs(ev))), +ar: Around(how, vs, two, d, v, d1, u), +ap: {Nx.Apart(I.Env.fs(ev), I.Env.n(ev), fns) == True{} : Bool},
+  +go: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, Tg.run(q, nf, c, us, s, I.Env.fs(ev))), +ar: Around(how, vs, two, d, v, d1, u), +ap: {Wy.Apart(I.Env.fs(ev), I.Env.n(ev), fns) == True{} : Bool},
   r: @+i: Nat -> Wy.Alone.run(i, fns, I.Env.fs(ev), p, g, vs, I.St.nt(t, ev, oks), Wy.Aim.goal(a)) -> Wy.Clear(rest, Wy.Is.end(a), I.Env.n(ev), fns, two, d1, u),
   x: Nx.Next(fns, I.Env.fs(ev), f, us, Wy.Aim.goal(a), p, g, vs, I.St.nt(t, ev, oks))) -> Wy.Clear(Con{T(), rest}, Wy.Is.end(a), I.Env.n(ev), fns, two, d, v):
   match x:
@@ -395,7 +395,7 @@ def clear.jump(+a: Wk.Aim, +rest: Tr.Acts(), +q: Ck.Rule, +ak: Mo.Asks, +ev: I.E
       clear.aim(a, rest, q, ak, ev, two, fns, p, g, vs, t, oks, d, v, d1, u, zb, ub, e, st, lt, h, tr, b, m)
 
 # LEMMA
-def clear.from(as: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +fns: Fns(), +i: Nat, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +d: S.Cpu, +v: Mm.Buffers, +zb: S.Cpu, +ub: Mm.Buffers, +ap: {Nx.Apart(I.Env.fs(ev), I.Env.n(ev), fns) == True{} : Bool}, +al: Wy.Alone.run(i, fns, I.Env.fs(ev), nf, f, us, I.St.nt(st, ev, oks), Wy.Aim.goal(a)),
+def clear.from(as: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +fns: Fns(), +i: Nat, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +d: S.Cpu, +v: Mm.Buffers, +zb: S.Cpu, +ub: Mm.Buffers, +ap: {Wy.Apart(I.Env.fs(ev), I.Env.n(ev), fns) == True{} : Bool}, +al: Wy.Alone.run(i, fns, I.Env.fs(ev), nf, f, us, I.St.nt(st, ev, oks), Wy.Aim.goal(a)),
   lt: Fin(a, as), h: Told(as, a, q ak, ev, two, fns, Hs.Spot{nf, f, us, st, oks}, d, v), +t: Tracks(as, two, d, v, zb, ub), +m: Wy.Meets(a, ev, two, zb, ub)) -> Wy.Clear(as, Wy.Is.end(a), I.Env.n(ev), fns, two, d, v):
   match as lt h:
     case Nil{} _ _:
@@ -428,7 +428,7 @@ def far(a: Wk.Aim, +as: Tr.Acts(), h: Wy.Far(a, as)) -> Fin(a, as):
       Unit{}
 
 # LEMMA
-def clear(+bs: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +fns: Fns(), +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +z: S.Cpu, +v: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +ap: {Nx.Apart(I.Env.fs(ev), I.Env.n(ev), fns) == True{} : Bool}, al: Wy.Want.alone(Some{fns}, a, ev, f, us, nf, I.St.nt(st, ev, oks)),
+def clear(+bs: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +fns: Fns(), +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +z: S.Cpu, +v: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), al: Wy.Want.alone(Some{fns}, a, ev, f, us, nf, I.St.nt(st, ev, oks)),
   h: Told(bs, a, q ak, ev, two, fns, Hs.Spot{nf, f, us, st, oks}, z, v), t: Tr.Track(bs, two, z, v, z2, u, hs), fr: Wy.Far(a, bs), m: Wy.Meets(a, ev, two, z2, u)) -> Wy.Want.clear(Some{fns}, a, ev, two, z, v, bs):
-  (+i, +al) = al
+  ((+i, +al), (_, +ap)) = al
   clear.from(bs, a, q, ak, ev, two, fns, i, nf, f, us, st, oks, z, v, z2, u, ap, al, far(a, bs, fr), h, (hs, t), m)
