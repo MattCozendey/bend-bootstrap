@@ -21,6 +21,7 @@ import ./lanes_jump_proof.bend as Jo
 import ./lanes_next_way.bend as Nw
 import ./lanes_next_on.bend as No
 import ./lanes_meets.bend as Me
+import ./path_ways.bend as Pw
 import ./lanes_there_hop.bend as Tp
 
 # the tasks, with the one of the lane at the call c
@@ -77,7 +78,8 @@ def pasts(c: Ss.Call, +bs: T.Blocks(), +own: Maybe<&2, T.Own>, +es: J.Entries(),
 def hop(+bs: T.Blocks(), +s: Fl.Step, +xs: S.Tasks(), +ys: S.Tasks(), +ss: J.Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: J.Entries(), +rt: J.Rt.there(bs), +g: T.Call.suits(bs, d), h: Me.Hop(bs, c, d), +lo: Low(own, es, Bl.Call.below(c)),
   m: J.Means(bs, s, All(xs, ys, ss, ck, own, l, c, es))) -> J.Means(bs, s, All(xs, ys, ss, ck, own, l, d, es)):
   match h:
-    case Inl{Tuple{+i, Tuple{+u, Tuple{+go, +k}}}}:
+    case Inl{Tuple{+i, Tuple{+u, Tuple{+g0, +k}}}}:
+      +go = Me.goes.plain(Pw.Call.away(c), bs, i, u, Ss.Call.step(bs, c), d, g0)
       +e = {Equal.sym(J.Entries(), List.append(&2, T.Entry, es, Nil{}), es, K.app.nil(T.Entry, es)) : {es == List.append(&2, T.Entry, es, Nil{}) : J.Entries()}}
       Jo.runs(bs, s, xs, ys, ss, ck, own, l, c, d, i, u, es, Nil{}, Jo.open(bs, s, xs, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, List.append(&2, T.Entry, es, Nil{})}, ys, ss, ck, (%e : J.Means(bs, s, All(xs, ys, ss, ck, own, l, c, _)); m)), (go, (g, pasts(c, bs, own, es, No.keeps.over(bs, c, k), lo))))
     case Inr{Tuple{a, t}}:

@@ -1,7 +1,7 @@
 # The offers that lanes take when a dispatch begins
 # =================================================
 #
-# ./lanes_open.bend says what the tasks are when a dispatch begins: the lanes that had no work have the offers of the boards (With of ./lanes_gives.bend). FACT deal: that is a step as ./lanes_went.bend counts it. It is progress when the first lane takes an offer, and no step up when only others do.
+# ./lanes_open.bend says what the tasks are when a dispatch begins: the lanes that had no work have the offers of the boards (With of ./lanes_given_tasks.bend). FACT deal: that is a step as ./lanes_went.bend counts it. It is progress when the first lane takes an offer, and no step up when only others do.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -15,7 +15,7 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_owners.bend as O
 import ./lanes_taken.bend as T
-import ./lanes_gives.bend as V
+import ./lanes_given_tasks.bend as V
 import ./lanes_went.bend as W
 import ./lanes_went_steps.bend as St
 import ./lanes_went_still.bend as Sl

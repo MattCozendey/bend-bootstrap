@@ -144,7 +144,7 @@ def goes(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
     case (+x, (+z, (+u, (+w, (+k, (+j, (+hs, (+a, (+last, ((+hq, +ha), (+h2, ((+h3, ((+o0, +v0), +h7)), (+h5, +h6))))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (zero.at(128n, v, two, 44n, zv, {==}), (0, (zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
       (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (last, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (({==}, {==}), (h5,
-        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{}))))))))))))))))))))))))))
+        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, ((Inr{(zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, Inl{zero.at(128n, v, two, 21n, zv, {==})}), (h6, Unit{}))))))))))))))))))))))))))
 
 # at the last call of a turn the mode may be new
 def done(c: Ss.Call) -> N.Done.mode(Program(c), 0):
@@ -183,7 +183,7 @@ def works(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +rest : N.Lanes.now(63n, N.Turn{g, q, s, 0, 0, 1n}, g, 0, 1n, Program(c), Nil{}, One(m, x), bs, 0, 0, 0) = lanes(63n, g, q, s, c, m, x, bs, others)
   +inside : N.Others.now(N.Turn{g, q, s, 0, 0, 1n}, 1n, N.Alone(c, None{}), Program(c), One(m, x), bs, 0, 0, 0) =
     (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), ((sole(bs, two, zbs, others), Unit{}), (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
-  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==}))))
+  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 57n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==})))))
   +board : N.Board.now(bs, two, 0, 0, Program(c), 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, (S.Board{False{}, Nil{}, False{}, 0}, ({==}, (((({==}, (Nil{}, {==})), Inl{{==}}), {==}), Unit{}))))}))))
   +quiet : N.Board.quiet(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, {==})}))))
   +line : N.Lined(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{(Inl{{==}}, ((0n, (zero.at(128n, v, two, 44n, zv, {==}), Unit{})), {==}))}))))

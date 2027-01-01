@@ -171,10 +171,10 @@ def same(+l: Nat, +g: N.Prog, +cs: S.Cells, +a: S.All, +vs: Vs(), +v: Mm.Buffers
 # --------------
 
 # LEMMA
-def count(l: Nat, +u: Mm.Buffers, +z: Mm.Buffers, +e1: {Wr.Size(u, 1) == Wr.Size(z, 1) : Mu()}, +e2: {Me.Read(u, 0, Gr.U(34n)) == Me.Read(z, 0, Gr.U(34n)) : Mu()}, h: N.Counted(u)) -> Op.Count(l, z):
+def count(l: Nat, +u: Mm.Buffers, +z: Mm.Buffers, +e1: {Wr.Size(u, 1) == Wr.Size(z, 1) : Mu()}, +e2: {Me.Read(u, 0, Gr.U(34n)) == Me.Read(z, 0, Gr.U(34n)) : Mu()}, h: N.Counted(u)) -> Op.Count(l, u, z):
   match l h:
     case 0n Tuple{+p, Tuple{+n, Tuple{a, Tuple{b, c}}}}:
-      (p, (n, (Equal.trans(Mu(), Me.Read(z, 0, 34), Me.Read(u, 0, 34), Some{p}, Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(z, 0, 34), e2), a), (Equal.trans(Mu(), Wr.Size(z, 1), Wr.Size(u, 1), Some{n}, Equal.sym(Mu(), Wr.Size(u, 1), Wr.Size(z, 1), e1), b), c))))
+      ((p, (n, (Equal.trans(Mu(), Me.Read(z, 0, 34), Me.Read(u, 0, 34), Some{p}, Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(z, 0, 34), e2), a), (Equal.trans(Mu(), Wr.Size(z, 1), Wr.Size(u, 1), Some{n}, Equal.sym(Mu(), Wr.Size(u, 1), Wr.Size(z, 1), e1), b), c)))), Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(z, 0, 34), e2))
     case 1n+_ _:
       Unit{}
 

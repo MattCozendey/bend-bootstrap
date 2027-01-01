@@ -1,10 +1,10 @@
-HALTS (package 7). The texts of the clauses are in lanes_halts_gap.bend, and our solver has read them (8 found, 0 refused).
+HALTS (package 7).
 
 THE WHOLE LAW
-  Ln.Halts.at()                  lanes_halts_law.bend, LEMMA law.of, from Runs, Lanes, Links, Asks, Went (26 found, 0 refused)
+  Ln.Halts.at()                  lanes_halts_law.bend, LEMMA law.of, from Runs, Lanes, Links, Asks. The count (Went) is proven.
   Sk.Kind.law(L.Deed.halts{})    lanes_halts_open.bend, LEMMA kind, from Halts.at and the premises below
 
-STATE
+STATE: gaps 1, 2 and 3 are in (H3 of handover/law-changes.txt), 2 with a guard.
 
 GAP 1
   LAW     Went.law of lanes_halts_law.bend
@@ -14,14 +14,11 @@ GAP 1
   TRUE    The program does not change. The number of lanes_rank.bend falls with this arm: its digit Own is passes + 3*steps, and C.Falls has both arms.
   MAKERS  None has more to show: the clause is weaker. Who reads it has one more case: first.kind and own.kind of lanes_rank.bend, lanes_went_steps.bend (near line 211), lanes_lost.bend (first.went), lanes_inside_most.bend (its FACT stuck).
 
-GAP 2
-  LAW     Went.law of lanes_halts_law.bend
-  TEXT    lanes_lane_named.bend, Called.open, and the same in lanes_lane_call.bend, Called.by: one more clause
-            L.Either.lane(L.Here.l(h), Goes(L.Here.t(h), We.Seen(two, a, now), We.Left(most, j), now, We.Seen(two, b, C.St.bs(w)), C.St.bs(w)), Unit)
-          with Goes, Above and Ran of lanes_halts_gap.bend, moved to lanes_went.bend: the last step of the turn falls in Before, or has n >= 1, or has fewer passes.
-  WHY     Called has Went to the words w only. Went may hold there by Place, by Jobs.fell or by After, and the stop behind it writes the mode, so that is lost. Called.grown does not help: it speaks of words with the same mode.
-  TRUE    The program does not change. A call that comes to After.code comes by a jump of the program: a step of the flow, or Rt.eval into Rt.eval. Learn, Late, Back to a waiting place and the collector set Taken, Fail or Goes 0, and come to no After. This is by reading of Jumps and Before, not proven.
-  MAKERS  Each def that gives Called.at or Called.by: lanes_grown_next.bend (next has n >= 1 or fewer passes as a premise already), lanes_behind_fewer, lanes_behind_ends, lanes_beside_open, lanes_entries_ends, lanes_shows_split. For a call beside that the lane runs itself the makers must show n >= 1 or fewer than 2 passes: I did not check that.
+GAP 2, for BEHIND2
+  LAW     Last.law(beside) of lanes_beside_open.bend: its End has Called.at, so it has to give Called.first(h, b, C.St.bs(w)) of lanes_lane_call.bend
+  TEXT    for the lane 0, and only when the first task of b is at hand: We.Goes(t, Seen(two, a, now), Left(most, j), now, Seen(two, b, bs(w)), bs(w)). The last step of the turn has n >= 1, or fewer passes, or falls in Before.
+  HOW     LEMMA goes of lanes_halts_goes.bend, when the whole way from c to the call behind the call beside is given as Stepped with n.
+  TRUE    By reading: n >= 1 holds. The start of the call beside (Nc.Beside.start) has one frame more than the state behind its return, so 0 steps cannot give it. Not proven.
 
 GAP 3
   LAW     Asks.law, and Went.law (the part Off of Before)
@@ -45,4 +42,4 @@ MINE
 OTHER
   Go.Free.law (WATCHED), Go.Limits.law (LIMIT), Go.Trap.law(halts) (BEHIND), Ln.Wants.at, Ln.Shows.at (room). Next.law and Meets.law are in the base.
 
-When gaps 1 to 3 are in, and MINE and OTHER hold, 2 laws close: Ln.Halts.at and Kind.law(halts).
+When MINE and OTHER hold, 2 laws close: Ln.Halts.at and Kind.law(halts).

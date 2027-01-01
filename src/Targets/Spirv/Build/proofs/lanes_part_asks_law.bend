@@ -38,7 +38,7 @@ def zero.of(+two: Nat, +v: Mm.Buffers, s: Pq.Still(two, v)) -> S.Control.is(v, 0
   (_, ((a, _), _)) = s
   a
 
-def both.of(+two: Nat, +v: Mm.Buffers, s: Pq.Still(two, v)) -> Dp.Both(v):
+def both.of(+two: Nat, +v: Mm.Buffers, s: Pq.Still(two, v)) -> Ps.Exact(v):
   (_, (_, b)) = s
   b
 
@@ -63,13 +63,13 @@ def start(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.
 def Started(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +b: Bool, +e: S.Cpu, +u: Mm.Buffers) -> Type:
   Gc.And({b == False{} : Bool}, Dp.Rests(z, f, 0n, e, u))
 
-def jumped.of(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +b: Dp.Both(v), h: Hp.Ex(S.Cpu, e => Gc.And(Gc.And(Ps.Turn(Parts(z), False{}, d, v, e, v), Ps.Bare.at(d, v)), Dp.Rests(z, f, 0n, e, v)))) -> Ps.Goes(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v):
+def jumped.of(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +b: Ps.Exact(v), h: Hp.Ex(S.Cpu, e => Gc.And(Gc.And(Ps.Turn(Parts(z), False{}, d, v, e, v), Ps.Bare.at(d, v)), Dp.Rests(z, f, 0n, e, v)))) -> Ps.Goes(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v):
   (+e, ((t, ba), r)) = h
   (e, (v, ((t, (b, ba)), ({==}, r))))
 
 def jumped(+i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Pk.Back(), rest} : List<&2, Cd.Instr>}, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, i, d, v)) -> Ps.Goes(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v):
   +s = {Pq.rests.still(z, f, i, d, v, r) : Pq.Still(N.Prog.two(X.Fixed.g(z)), v)}
-  jumped.of(z, f, d, v, both.of(N.Prog.two(X.Fixed.g(z)), v, s), Pk.back(Parts(z), False{}, i, rest, ei, z, f, d, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, s), Unit{}, r))
+  jumped.of(z, f, d, v, both.of(N.Prog.two(X.Fixed.g(z)), v, s), Pk.back(Parts(z), False{}, i, rest, ei, z, f, d, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, s), Unit{}, Unit{}, r))
 
 def jump(+i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Pk.Back(), rest} : List<&2, Cd.Instr>}, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, i, d, v)) -> Pj.Legs(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, 1n, d, v):
   Ps.one(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v, zero.of(N.Prog.two(X.Fixed.g(z)), v, Pq.rests.still(z, f, i, d, v, r)), Unit{}, +w => h => jumped(i, rest, ei, z, f, d, w, here(z, f, i, d, v, w, r, h)))

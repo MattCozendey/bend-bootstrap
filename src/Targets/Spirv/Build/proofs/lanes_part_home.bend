@@ -86,7 +86,7 @@ def both(+as: Tr.Acts(), +old: Nat, +p: Dw.Part, +last: Bool, +d: S.Cpu, +v: Mm.
   counts(as, old, p, False{}, last, d, v, e, y, h, c)
 
 def pages.one(+y: Mm.Buffers, h: N.Counted(y)) -> Mn.Whole(y, 1):
-  (+q, (+n, (_, (s, (l, +e))))) = h
+  (_, (+n, (_, (s, (_, (+q, ((l, +e), _))))))) = h
   Sve.whole(y, 1, q, (l, (%e : {W.Size(y, 1) == Some{_} : Mu()}; s)))
 
 def pages.two(+y: Mm.Buffers, h: Wy.Count.true(y, 38, 2)) -> Mn.Whole(y, 2):

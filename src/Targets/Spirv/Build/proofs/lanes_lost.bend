@@ -512,7 +512,7 @@ def Last(+bl: S.Blocks(), +two: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.
   Gc.Alt(We.Jobs.fell(bl, a, We.Lost(a, bs), b, We.Lost(b, u)), We.Lex(We.After(two, a, r, bs), We.After(two, b, q, u), We.No()))
 
 def first.went(+bl: S.Blocks(), +two: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, f: We.Jobs.fell(bl, a, We.Lost(a, bs), b, We.Lost(b, u)), x: {We.Before(two, a, bs) == We.Before(two, b, u) : Nats()}, y: {We.Place(two, a, bs) == We.Place(two, b, u) : Nats()}) -> We.First.went(bl, two, 0n, a, r, bs, b, q, u):
-  lex.same(We.Before(two, a, bs), We.Before(two, b, u), Gc.Alt(Gc.Le(1n, 0n), We.Lex(We.Place(two, a, bs), We.Place(two, b, u), Last(bl, two, a, r, bs, b, q, u))), x, Inr{lex.same(We.Place(two, a, bs), We.Place(two, b, u), Last(bl, two, a, r, bs, b, q, u), y, Inl{f})})
+  lex.same(We.Before(two, a, bs), We.Before(two, b, u), Gc.Alt(We.Ran(0n, a, b), We.Lex(We.Place(two, a, bs), We.Place(two, b, u), Last(bl, two, a, r, bs, b, q, u))), x, Inr{lex.same(We.Place(two, a, bs), We.Place(two, b, u), Last(bl, two, a, r, bs, b, q, u), y, Inl{f})})
 
 def first.of(+g: N.Prog, +a: S.All, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers, +r: Nat, +r1: Nat, +s: Fl.Step, h: Same(g, a, bs, b, u), c: S.All.once(b), f: We.Jobs.fell(N.Prog.blocks(g), a, We.Lost(a, bs), b, We.Lost(b, u)),
   +x: {We.Before(N.Prog.two(g), a, bs) == We.Before(N.Prog.two(g), b, u) : Nats()}, +y: {We.Place(N.Prog.two(g), a, bs) == We.Place(N.Prog.two(g), b, u) : Nats()}) -> Moves(g, s, a, r, bs, b, r1, u):

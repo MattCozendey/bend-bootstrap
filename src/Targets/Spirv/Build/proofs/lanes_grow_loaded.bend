@@ -34,6 +34,7 @@ import ./lanes_grow_bond.bend as Bo
 import ./lanes_grow_stay.bend as St
 import ./lanes_grow_out.bend as Ot
 import ./lanes_grow_state.bend as A
+import ./lanes_like_host.bend as Lh
 
 def body(+n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, b: Cd.Body, +s: Bl.Same3(m, m2), h: Ly.BodyIn(n, m, b)) -> Ly.BodyIn(n, m2, b):
   match b h:
@@ -76,21 +77,39 @@ def table(+nn: Re.Nums, +v: Mm.Buffers, +u: Mm.Buffers, +s: Bl.Same3(v, u), h: H
 def Mu() -> Data:
   Maybe<&2, U32>
 
-def Count(+v: Mm.Buffers, +p: U32) -> Data:
+# the memory has p pages, and the word 34 says so
+def True.count(+v: Mm.Buffers, +p: U32) -> Data:
   Gc.And(S.Control.is(v, 34, p), Gc.And({W.Size(v, 1) == Some{U32.mul(p, 16384)} : Mu()}, S.Yes(U32.is_lt(p, 65536))))
+
+# the word 34 says p, and the memory has q pages, no fewer
+def Count.of(+v: Mm.Buffers, +p: U32, +q: U32) -> Data:
+  Gc.And(S.Control.is(v, 34, p), Gc.And({W.Size(v, 1) == Some{U32.mul(q, 16384)} : Mu()}, Gc.And(Gc.And(S.Yes(U32.is_lt(p, 65536)), S.Yes(U32.is_lt(q, 65536))), S.Yes(U32.is_le(p, q)))))
+
+def Count(+v: Mm.Buffers, +p: U32) -> Data:
+  Hp.Ex(U32, q => Count.of(v, p, q))
 
 def count.to(+v: Mm.Buffers, +p: U32, h: Count(v, p)) -> N.Counted(v):
   match h:
-    case Tuple{a, Tuple{b, c}}:
-      (p, (U32.mul(p, 16384), (a, (b, (c, {==})))))
+    case Tuple{+q, Tuple{a, Tuple{b, Tuple{Tuple{c, d}, le}}}}:
+      (p, (U32.mul(q, 16384), (a, (b, (c, (q, ((d, {==}), le)))))))
 
 def count.of(+v: Mm.Buffers, h: N.Counted(v)) -> Hp.Ex(U32, p => Count(v, p)):
   match h:
-    case Tuple{+p, Tuple{+n, Tuple{a, Tuple{b, Tuple{c, +e}}}}}:
-      (p, (a, ((%e : {W.Size(v, 1) == Some{_} : Mu()}; b), c)))
+    case Tuple{+p, Tuple{+n, Tuple{a, Tuple{b, Tuple{c, Tuple{+q, Tuple{Tuple{d, +e}, le}}}}}}}:
+      (p, (q, (a, ((%e : {W.Size(v, 1) == Some{_} : Mu()}; b), ((c, d), le)))))
+
+def count.true(+v: Mm.Buffers, +p: U32, h: True.count(v, p)) -> Count(v, p):
+  match h:
+    case Tuple{a, Tuple{b, +c}}:
+      (p, (a, (b, ((c, c), Lh.le.of.nat(p, p, K.le.refl(U32.to_nat(p)))))))
+
+def count.word(+v: Mm.Buffers, +p: U32, h: Count(v, p)) -> S.Control.is(v, 34, p):
+  match h:
+    case Tuple{_, Tuple{a, _}}:
+      a
 
 # it says so after an answer for the memory
-def count.one(+k: U32, +t: Nat, +v: Mm.Buffers, +f: H.Fine(v, H.Act.more{1, k}), +h4: H.Has(v, 4), +h: H.Has(v, 34), +lk: S.Yes(U32.is_lt(k, 65536))) -> Count(Gh.Up(H.Act.more{1, k}, t, v), k):
+def count.one(+k: U32, +t: Nat, +v: Mm.Buffers, +f: H.Fine(v, H.Act.more{1, k}), +h4: H.Has(v, 4), +h: H.Has(v, 34), +lk: S.Yes(U32.is_lt(k, 65536))) -> True.count(Gh.Up(H.Act.more{1, k}, t, v), k):
   +x = {H.Act.more{1, k} : H.Act}
   (H.put.there(H.To(v, x, t), 34, k, B.to.has(1, k, t, v, 34, f, h)),
     (Equal.trans(Mu(), W.Size(Gh.Up(x, t, v), 1), W.Size(H.To(v, x, t), 1), Some{U32.mul(k, 16384)}, Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), m => W.Size.of(m), Mm.Buffers.at(Gh.Up(x, t, v), 1), Mm.Buffers.at(H.To(v, x, t), 1), Q.say.at(x, H.To(v, x, t), 1, {==})), Bo.said.one(k, v, t, h4, H.said(v, 1, k, t, f, h4))), lk))
@@ -98,22 +117,22 @@ def count.one(+k: U32, +t: Nat, +v: Mm.Buffers, +f: H.Fine(v, H.Act.more{1, k}),
 # an answer for the arrays leaves the memory
 def count.two(+k: U32, +t: Nat, +v: Mm.Buffers, +p: U32, +f: H.Fine(v, H.Act.more{2, k}), h: Count(v, p)) -> Count(Gh.Up(H.Act.more{2, k}, t, v), p):
   match h:
-    case Tuple{a, Tuple{b, c}}:
+    case Tuple{+q, Tuple{a, Tuple{b, c}}}:
       +x = {H.Act.more{2, k} : H.Act}
-      (Equal.trans(Mu(), Me.Read(Gh.Up(x, t, v), 0, 34), Me.Read(H.To(v, x, t), 0, 34), Some{p}, H.put.other(H.To(v, x, t), 38, k, 34, {==}), Equal.trans(Mu(), Me.Read(H.To(v, x, t), 0, 34), Me.Read(v, 0, 34), Some{p}, H.to.word(v, x, t, 34, H.far(34n, {==}, {==}), f), a)),
-        (Equal.trans(Mu(), W.Size(Gh.Up(x, t, v), 1), W.Size(v, 1), Some{U32.mul(p, 16384)}, Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), m => W.Size.of(m), Mm.Buffers.at(Gh.Up(x, t, v), 1), Mm.Buffers.at(v, 1),
-          Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Gh.Up(x, t, v), 1), Mm.Buffers.at(H.Done(v, x), 1), Mm.Buffers.at(v, 1), Bo.one.up(x, t, v, 1, {==}), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(H.Done(v, x), 1), Mm.Buffers.at(H.Grown(v, 2, k), 1), Mm.Buffers.at(v, 1), H.put.at(H.Grown(v, 2, k), 4, k, 1, {==}), H.grown.other(v, 2, k, 1, {==})))), b), c))
+      (q, (Equal.trans(Mu(), Me.Read(Gh.Up(x, t, v), 0, 34), Me.Read(H.To(v, x, t), 0, 34), Some{p}, H.put.other(H.To(v, x, t), 38, k, 34, {==}), Equal.trans(Mu(), Me.Read(H.To(v, x, t), 0, 34), Me.Read(v, 0, 34), Some{p}, H.to.word(v, x, t, 34, H.far(34n, {==}, {==}), f), a)),
+        (Equal.trans(Mu(), W.Size(Gh.Up(x, t, v), 1), W.Size(v, 1), Some{U32.mul(q, 16384)}, Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), m => W.Size.of(m), Mm.Buffers.at(Gh.Up(x, t, v), 1), Mm.Buffers.at(v, 1),
+          Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Gh.Up(x, t, v), 1), Mm.Buffers.at(H.Done(v, x), 1), Mm.Buffers.at(v, 1), Bo.one.up(x, t, v, 1, {==}), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(H.Done(v, x), 1), Mm.Buffers.at(H.Grown(v, 2, k), 1), Mm.Buffers.at(v, 1), H.put.at(H.Grown(v, 2, k), 4, k, 1, {==}), H.grown.other(v, 2, k, 1, {==})))), b), c)))
 
 def count.stay(+x: H.Act, +t: Nat, +two: Nat, +v: Mm.Buffers, +p: U32, +f: H.Fine(v, x), +h: St.Stay(x, two, v), c: Count(v, p)) -> Count(Gh.Up(x, t, v), p):
   match c:
-    case Tuple{a, Tuple{b, c}}:
-      (Equal.trans(Mu(), Me.Read(Gh.Up(x, t, v), 0, 34), Me.Read(v, 0, 34), Some{p}, St.word(x, t, two, v, 34, H.far(34n, {==}, {==}), f, h), a), (Equal.trans(Mu(), W.Size(Gh.Up(x, t, v), 1), W.Size(v, 1), Some{U32.mul(p, 16384)}, St.size(x, t, two, v, f, h), b), c))
+    case Tuple{+q, Tuple{a, Tuple{b, c}}}:
+      (q, (Equal.trans(Mu(), Me.Read(Gh.Up(x, t, v), 0, 34), Me.Read(v, 0, 34), Some{p}, St.word(x, t, two, v, 34, H.far(34n, {==}, {==}), f, h), a), (Equal.trans(Mu(), W.Size(Gh.Up(x, t, v), 1), W.Size(v, 1), Some{U32.mul(q, 16384)}, St.size(x, t, two, v, f, h), b), c)))
 
 def count.at(+a: U32, +k: U32, +t: Nat, +v: Mm.Buffers, +p: U32, +f: H.Fine(v, H.Act.more{a, k}), +h4: H.Has(v, 4), +lk: S.Yes(U32.is_lt(k, 65536)), pa: H.Place(a), +h: Count(v, p)) -> N.Counted(Gh.Up(H.Act.more{a, k}, t, v)):
   match pa:
     case Inl{+e}:
       %Equal.sym(U32, a, 1, e) : N.Counted(Gh.Up(H.Act.more{_, k}, t, v))
-      count.to(Gh.Up(H.Act.more{1, k}, t, v), k, count.one(k, t, v, (%e : H.Fine(v, H.Act.more{_, k}); f), h4, H.has(v, 34, p, K.p2.fst(S.Control.is(v, 34, p), Gc.And({W.Size(v, 1) == Some{U32.mul(p, 16384)} : Mu()}, S.Yes(U32.is_lt(p, 65536))), h)), lk))
+      count.to(Gh.Up(H.Act.more{1, k}, t, v), k, count.true(Gh.Up(H.Act.more{1, k}, t, v), k, count.one(k, t, v, (%e : H.Fine(v, H.Act.more{_, k}); f), h4, H.has(v, 34, p, count.word(v, p, h)), lk)))
     case Inr{+e}:
       %Equal.sym(U32, a, 2, e) : N.Counted(Gh.Up(H.Act.more{_, k}, t, v))
       count.to(Gh.Up(H.Act.more{2, k}, t, v), p, count.two(k, t, v, p, (%e : H.Fine(v, H.Act.more{_, k}); f), h))
@@ -139,7 +158,40 @@ def counted(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +b: Q.Base(r, two, v), h: Hp.
     case Tuple{+p, +c}:
       counted.at(r, two, v, p, b, c)
 
-# LEMMA: the word 34 says how many pages the memory has
+# The word 34 is as it was, or it is the number of the pages
+def Turned(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.Alt({Me.Read(u, 0, 34) == Me.Read(v, 0, 34) : Mu()}, Hp.Ex(U32, k => True.count(u, k)))
+
+def turned.at(+a: U32, +k: U32, +t: Nat, +v: Mm.Buffers, +p: U32, +f: H.Fine(v, H.Act.more{a, k}), +h4: H.Has(v, 4), +lk: S.Yes(U32.is_lt(k, 65536)), pa: H.Place(a), +h: S.Control.is(v, 34, p)) -> Turned(v, Gh.Up(H.Act.more{a, k}, t, v)):
+  match pa:
+    case Inl{+e}:
+      %Equal.sym(U32, a, 1, e) : Turned(v, Gh.Up(H.Act.more{_, k}, t, v))
+      Inr{(k, count.one(k, t, v, (%e : H.Fine(v, H.Act.more{_, k}); f), h4, H.has(v, 34, p, h), lk))}
+    case Inr{+e}:
+      %Equal.sym(U32, a, 2, e) : Turned(v, Gh.Up(H.Act.more{_, k}, t, v))
+      +x = {H.Act.more{2, k} : H.Act}
+      Inl{Equal.trans(Mu(), Me.Read(Gh.Up(x, t, v), 0, 34), Me.Read(H.To(v, x, t), 0, 34), Me.Read(v, 0, 34), H.put.other(H.To(v, x, t), 38, k, 34, {==}), H.to.word(v, x, t, 34, H.far(34n, {==}, {==}), (%e : H.Fine(v, H.Act.more{_, k}); f)))}
+
+def turned.of(r: Q.Host, +two: Nat, +v: Mm.Buffers, +p: U32, b: Q.Base(r, two, v), +h: S.Control.is(v, 34, p)) -> Turned(v, Q.To(r, v)):
+  match r b:
+    case Q.Host{_, +x, +t, Q.Reply.stay{}} Tuple{+f, Tuple{_, +y}}:
+      Inl{St.word(x, t, two, v, 34, H.far(34n, {==}, {==}), f, y)}
+    case Q.Host{_, H.Act.more{+a, +k}, +t, Q.Reply.said{}} Tuple{+f, Tuple{_, Tuple{_, Tuple{_, Tuple{+v5, Tuple{_, Tuple{+lk, _}}}}}}}:
+      turned.at(a, k, t, v, p, f, has.four(v, v5), lk, Ot.place(a, k, v, f), h)
+    case Q.Host{_, H.Act.more{+a, +k}, +t, Q.Reply.more{}} Tuple{+f, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+v5, Tuple{_, Tuple{+lk, _}}}}}}}}:
+      turned.at(a, k, t, v, p, f, has.four(v, v5), lk, Ot.place(a, k, v, f), h)
+    case Q.Host{+c, H.Act.idle{}, +t, Q.Reply.said{}} Tuple{_, Tuple{_, q}}:
+      Empty.absurd(Turned(v, Q.To(Q.Host{c, H.Act.idle{}, t, Q.Reply.said{}}, v)), q)
+    case Q.Host{+c, H.Act.idle{}, +t, Q.Reply.more{}} Tuple{_, Tuple{_, q}}:
+      Empty.absurd(Turned(v, Q.To(Q.Host{c, H.Act.idle{}, t, Q.Reply.more{}}, v)), q)
+
+# LEMMA
+def turned(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +b: Q.Base(r, two, v), h: Hp.Ex(U32, p => Count(v, p))) -> Turned(v, Q.To(r, v)):
+  match h:
+    case Tuple{+p, +c}:
+      turned.of(r, two, v, p, b, count.word(v, p, c))
+
+# LEMMA: the word 34 says no more pages than the memory has
 def counts(+l: Nat, +r: Q.Host, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, n: A.Ended(l, r, two, bs, cs), h: N.Counted(bs)) -> N.Counted(cs):
   match n:
     case Tuple{_, Tuple{_, Tuple{+e, Tuple{_, b}}}}:
