@@ -185,6 +185,17 @@ I. A LANE AND THE MARKS OF Rt.scan AND Rt.slide
     Judged with I1 and I2, 0 refused: lanes_ways, lanes_turns, lanes_runs, lanes_meets, lanes_says, lanes_kept_rule, lanes_stands_first, lanes_stands_piece, lanes_stands_now, lanes_turns_real, lanes_link,
     lane_run_way, lane_done_way and lane_alloc_way in one book, 22347 found. Both laws are open. No whole book is judged.
 
+I4 Step.says and Says of lanes_says.bend, what Ways.law and Turns.law give for each step: MORE IS SAID of what a turn reads in control.
+    old  .. & Touches.may(two, ..) (may_loose: a turn reads each word but 1, 3 and 46 to 49) & Touches.may(q, ..)
+    new  .. & Reads.own(touches, two, waits) at the end: a turn reads in control only words i with 16 <= i < links(two), or the words 4 and 5 when an answer waits. Says has waits as an argument (False at the start, as in Hosted), and
+         says what it is behind each step (Waits): False behind a turn and a bulk step, N.Break.next behind the host.
+    Why  the walk lemma (lanes_walk_turn.bend) needs it: the slice of a walk has other words 0 to 15 than the slice of the lane. may_loose does not exclude 0, 2 and 4 to 15.
+    True, by reading (not proven yet, it is a part of Ways.law): an operand of a linked program is a constant, a local of a frame (before the end of the frames, which is links(two)), or a register from 8 on, the word 16; a return reads the saved calls,
+         from 64 on. The register 2 (words 4 and 5) is read by one instruction alone, the one behind a question (Grow.put). That turn runs with an answer that waits.
+I5 Starts and Begin of lanes_follow.bend, a premise of Follow.law and what it gives: the model starts with 0 in the word 1, the code says the size of the frames.
+    old  Begin: the model starts with the control of the lane. Starts: the status is 0 and the lane is like itself.
+    new  Begin: the same with 0 in the word 1. Starts: and the code is there (Lo.Big) and its word 4 is two.
+    Why  the step of the model stands only on a word 1 that is 0 (Next of host/model.bend). Run: the lanes of the second module run with 1 there ("ready"); then the model with the same words makes no step, and the lane makes one.
 J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/proofs/lanes_now.bend, lanes_lane.bend, lanes_lane_call.bend, lanes_fewer_state.bend)
  J1 Mid.off, Open.off, Off.with, But.off: MORE IS SAID of the program. Root.new and Halts.at have the same text: at the end of a dispatch and in a stop nothing changes.
     old  ... Root.new.far(i, g, q, r, e, a, bs) ...                        (it does not name the cells cs that the other lanes work on)
