@@ -32,6 +32,7 @@ import ./lanes_saves_on.bend as So
 import ./lanes_save_plain.bend as Sp
 import ./lanes_save_sees.bend as Sv
 import ./lanes_inside_clause.bend as Ic
+import ./lanes_shows_word.bend as Lsw
 import ./lanes_gone_took.bend as Gt
 import ./lanes_home_kept.bend as Hk
 import ./lanes_halt_run.bend as Hr
@@ -73,7 +74,7 @@ def through(+a: Mu(), +b: Mu(), +c: Mu(), +d: Mu(), +e1: {b == a : Mu()}, +e2: {
   Equal.trans(Mu(), a, b, d, Equal.sym(Mu(), b, a, e1), Equal.trans(Mu(), b, c, d, Equal.sym(Mu(), c, b, e2), e3))
 
 def low.in(+two: Nat, +v: Bs(), +j: Nat, +hi: Gc.Le(1n+j, 64n), +sz: So.Sized(two, v)) -> Gc.Le(1n+j, Sl.Slice.size(two)):
-  K.le.trans(1n+j, 64n, Sl.Slice.size(two), hi, K.le.trans(64n, Ed.Lk(two), Sl.Slice.size(two), Ic.far(two, So.links.of(two, v, sz)), K.le.trans(Ed.Lk(two), Nat.add(Ed.Lk(two), 127n), Sl.Slice.size(two), K.le.add(Ed.Lk(two), 127n), Ed.slot.in(two, 127n, {==}))))
+  K.le.trans(1n+j, 64n, Sl.Slice.size(two), hi, K.le.trans(64n, Ed.Lk(two), Sl.Slice.size(two), Lsw.links.low(Sl.Slice.links(two), So.links.of(two, v, sz)), K.le.trans(Ed.Lk(two), Nat.add(Ed.Lk(two), 127n), Sl.Slice.size(two), K.le.add(Ed.Lk(two), 127n), Ed.slot.in(two, 127n, {==}))))
 
 # LEMMA: a word of the machine. no: the save does not write it
 def ctl.eq(+two: Nat, +v: Bs(), +bs: Bs(), +bw: Bs(), +ws: Vs(), +p: La.Two, +g: Ta.Gave, +t: U32, +i: Nat, +j: Nat, +hi: Gc.Le(1n+j, 64n), +no: {St.Not(Sp.Low(T.D(ws, Ma.Pc()), T.D(ws, Ma.Fp()), T.D(ws, Ma.Alt()), T.D(ws, Ma.Sp()), T.D(ws, Ma.Acc())), 0, Gr.U(j)) == True{} : Bool}, +h: Passed(two, v, bs, bw, ws, p, g, t, i)) -> {Me.Read(bs, 0, Gr.U(j)) == Me.Read(bw, 0, Gr.U(j)) : Mu()}:
@@ -83,7 +84,7 @@ def ctl.eq(+two: Nat, +v: Bs(), +bs: Bs(), +bw: Bs(), +ws: Vs(), +p: La.Two, +g:
   +hj = {low.in(two, v, j, hi, sz) : Gc.Le(1n+j, Sl.Slice.size(two))}
   +fj = {Nf.fits.le(Nu.n32(), j, 64n, K.le.trans(j, 1n+j, 64n, K.le.succ(j, j, K.le.refl(j)), hi), {==}) : Pc.Fits(j)}
   through(Me.Read(bs, 0, Gr.U(j)), Me.Read(v, 0, Gr.U(j)), Me.Read(So.Out(two, ws, m), 0, Gr.U(j)), Me.Read(bw, 0, Gr.U(j)), seen(two, bs, v, j, hj, v1),
-    Equal.trans(Mu(), Me.Read(So.Out(two, ws, m), 0, Gr.U(j)), Me.Read(m, 0, Gr.U(j)), Me.Read(v, 0, Gr.U(j)), Ic.low(two, ws, m, j, sl, hi, no), Ed.stays(p, g, t, i, v, j, Ed.Lk(two), li, fj, Ed.fits.links(two, f30.of(two, v, sz)), Inl{hi}, tp, tg, wi)),
+    Equal.trans(Mu(), Me.Read(So.Out(two, ws, m), 0, Gr.U(j)), Me.Read(m, 0, Gr.U(j)), Me.Read(v, 0, Gr.U(j)), Ic.low(two, ws, m, j, sl, K.le.trans(1n+j, 64n, 66n, hi, {==}), no), Ed.stays(p, g, t, i, v, j, Ed.Lk(two), li, fj, Ed.fits.links(two, f30.of(two, v, sz)), Inl{hi}, tp, tg, wi)),
     seen(two, bw, So.Out(two, ws, m), j, hj, v2))
 
 # LEMMA: a word of the links

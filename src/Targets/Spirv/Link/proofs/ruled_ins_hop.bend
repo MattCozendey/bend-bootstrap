@@ -116,7 +116,7 @@ type Hop is Data:
 # the word that the run leaves before the words of the function (../../../../Compiler/Native/proofs/tagged_hop.bend)
 def Hop.word(h: Hop) -> Nt.Wd:
   match h:
-    case Hop{Isq.How.jump{_}, +f}:
+    case Hop{Isq.How.jump{_, _}, +f}:
       Nt.Wd.fun{f}
     case Hop{Isq.How.goto{+w, _}, +f}:
       Nt.Wd.flat{Con{w, Con{Nt.Wd.fun{f}, Nil{}}}, 0n}
@@ -136,7 +136,7 @@ def Hop.goto(ws: List<&2, Nt.Wd>) -> Maybe<&2, Hop>:
 def Hop.of(v: Nt.Wd) -> Maybe<&2, Hop>:
   match v:
     case Nt.Wd.fun{+f}:
-      Some{Hop{Isq.How.jump{Cd.Word32.fn{f}}, f}}
+      Some{Hop{Isq.How.jump{Cd.Word32.fn{f}, False{}}, f}}
     case Nt.Wd.flat{+ws, 0n}:
       Hop.goto(ws)
     case _:
@@ -217,7 +217,7 @@ def hop.is(v: Nt.Wd, +h: Hop, e: {Hop.of(v) == Some{h} : Maybe<&2, Hop>}) -> {Ho
     case Nt.Wd.u32{+a1}:
       K.none.some(Hop, {Hop.word(h) == Nt.Wd.u32{a1} : Nt.Wd}, h, e)
     case Nt.Wd.fun{+f}:
-      %K.some.inj(Hop, Hop{Isq.How.jump{Cd.Word32.fn{f}}, f}, h, e) : {Hop.word(_) == Nt.Wd.fun{f} : Nt.Wd}
+      %K.some.inj(Hop, Hop{Isq.How.jump{Cd.Word32.fn{f}, False{}}, f}, h, e) : {Hop.word(_) == Nt.Wd.fun{f} : Nt.Wd}
       {==}
     case Nt.Wd.exp{+a1}:
       K.none.some(Hop, {Hop.word(h) == Nt.Wd.exp{a1} : Nt.Wd}, h, e)
@@ -242,11 +242,11 @@ def hop.is(v: Nt.Wd, +h: Hop, e: {Hop.of(v) == Some{h} : Maybe<&2, Hop>}) -> {Ho
     case Nt.Wd.raw{+a1}:
       K.none.some(Hop, {Hop.word(h) == Nt.Wd.raw{a1} : Nt.Wd}, h, e)
 
-# a jump of the code names the function f, and a goto tells by its operation if there are words
+# a jump of the code names the function f, and each hop tells by its operation if there are words
 def Fits(how: Isq.How, +f: Nt.Fn, +us: List<&2, Nt.Wd>) -> Data:
   match how:
-    case Isq.How.jump{+x}:
-      {x == Cd.Word32.fn{f} : Cd.Word32}
+    case Isq.How.jump{+x, +some}:
+      K.P2({x == Cd.Word32.fn{f} : Cd.Word32}, {some == Isq.How.any(us) : Bool})
     case Isq.How.goto{_, +some}:
       {some == Isq.How.any(us) : Bool}
 
@@ -371,7 +371,7 @@ def Bare(w: Nt.Wd) -> Nt.Wd:
 
 def bare.hop(h: Hop) -> {Tg.Plain.word(Hop.word(h)) == Nt.Wd.fun{Hop.f(h)} : Nt.Wd}:
   match h:
-    case Hop{Isq.How.jump{_}, _}:
+    case Hop{Isq.How.jump{_, _}, _}:
       {==}
     case Hop{Isq.How.goto{_, _}, _}:
       {==}
@@ -2800,9 +2800,9 @@ def exec.jump.arity(+nr: Ck.Rule, +hp: Nat, ok: Bool, +p: Nat, +f: Nt.Fn, +es: L
             Cd.Word32.fn{f}, t, r, I.Mch.cfg(mc), I.Mch.m(mc), pc, kc, 4294967295, I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev), I.Env.most(ev), t,
             Own.env_ok.top1(ev, cl, I.Mch.m(mc), d, eo.of(nr, ev, cl, I.Mch.m(mc), d, eo)), K.le.refl(t), hvs_top, htop_o, hlen_ws, hlim_ws, Own.env_ok.hsp(ev, cl, I.Mch.m(mc), d, eo.of(nr, ev, cl, I.Mch.m(mc), d, eo)),
             I.env_ok.bools(ev), Own.env_ok.inj(ev, cl, I.Mch.m(mc), d, eo.of(nr, ev, cl, I.Mch.m(mc), d, eo)), hves, hev, hiw, hsi, Unit{}, hb, at, low.jumps(Low.is(cl)))
-          jo : Isq.JumpLast5(Iq.Host(nr), Low.is(cl), Isq.How.jump{Cd.Word32.fn{f}}, Ct.Exps.budget(es), I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), ws_args, Own.Cal.saved(cl), bank, at_f, I.Mch.cfg(mc), I.Mch.m(mc), 4294967295, Sp.Streams{I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev)}, I.Env.most(ev)) =
-            (%I.number.fn.eq(I.Env.n(ev), f, at_f, hpl_f) : Isq.JumpLast5(Iq.Host(nr), Low.is(cl), Isq.How.jump{Cd.Word32.fn{f}}, Ct.Exps.budget(es), I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), ws_args, Own.Cal.saved(cl), bank, _, I.Mch.cfg(mc), I.Mch.m(mc), 4294967295, Sp.Streams{I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev)}, I.Env.most(ev)); jo0)
-          with.jump5(nr, Isq.How.jump{Cd.Word32.fn{f}}, f, Ct.Exps.budget(es), ev, cl, bank, ws_args, {==}, st, at_f, mc,
+          jo : Isq.JumpLast5(Iq.Host(nr), Low.is(cl), Isq.How.jump{Cd.Word32.fn{f}, Isq.How.any(ws_args)}, Ct.Exps.budget(es), I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), ws_args, Own.Cal.saved(cl), bank, at_f, I.Mch.cfg(mc), I.Mch.m(mc), 4294967295, Sp.Streams{I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev)}, I.Env.most(ev)) =
+            (%I.number.fn.eq(I.Env.n(ev), f, at_f, hpl_f) : Isq.JumpLast5(Iq.Host(nr), Low.is(cl), Isq.How.jump{Cd.Word32.fn{f}, Isq.How.any(ws_args)}, Ct.Exps.budget(es), I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), ws_args, Own.Cal.saved(cl), bank, _, I.Mch.cfg(mc), I.Mch.m(mc), 4294967295, Sp.Streams{I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev)}, I.Env.most(ev)); jo0)
+          with.jump5(nr, Isq.How.jump{Cd.Word32.fn{f}, Isq.How.any(ws_args)}, f, Ct.Exps.budget(es), ev, cl, bank, ws_args, ({==}, {==}), st, at_f, mc,
             ExecOut(nr, Iq.InsBound(hp, 1n+p, Nt.Ins.jump{f, es}, I.Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc), jo,
             +k1 => +m1 => bf => +hge1 => +hk1 => +s3_1 => hsi_1 => at_1 =>
               out.end(nr, Ct.Exps.budget(es), Iq.InsBound(hp, 1n+p, Nt.Ins.jump{f, es}, I.Env.fs(ev)), 1n+p, ev, cl, Nt.Ins.jump{f, es}, vs, st, mc, Nt.Wd.flat{Con{Nt.Wd.fun{f}, ws_args}, 1n+p}, k1, m1,

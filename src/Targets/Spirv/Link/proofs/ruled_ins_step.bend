@@ -426,9 +426,9 @@ def ref_holds.of_match(+ru: Qr.Rule, +two: U32, +r: Cd.Ref, +n: Re.Nums, +top: N
   Ctq.RefHolds(ru, two, r, n, w, m, Fr.Fp(sp, top, bank)):
   (lo, (hi, (rw, ref_val.of_match(ru, two, r, n, top, sp, bank, lo, hi, m, r4, hr, hsp, rb, rm, na))))
 
-# how a hop goes: by its number, or by a word. some: the function gets words, and the last of them goes with the goto
+# how a hop goes: by its number, or by a word. some: the function gets words, and the last of them goes with the jump, or the goto
 type How is Data:
-  How.jump{f: Cd.Word32}
+  How.jump{f: Cd.Word32, some: Bool}
   How.goto{w: Nt.Wd, some: Bool}
 
 def How.any(ws: List<&2, Nt.Wd>) -> Bool:
@@ -448,20 +448,24 @@ def How.code(some: Bool) -> U32:
 # the same way with other words
 def How.with(how: How, +some: Bool) -> How:
   match how:
-    case How.jump{f}:
-      How.jump{f}
+    case How.jump{f, _}:
+      How.jump{f, some}
     case How.goto{w, _}:
       How.goto{w, some}
 
-def How.op(o: Ma.Op) -> Bool:
+def How.jumps(o: Ma.Op) -> Bool:
   U32.is_lt(U32.sub(Ma.Op.number(o), 62), 3)
+
+# jump without words, and with them jump_one or jump_two
+def How.op(+o: Ma.Op, +some: Bool) -> Bool:
+  How.jumps(o) && Bool.pick(Bool, some, Bool.not(U32.is_eq(Ma.Op.number(o), 62)), U32.is_eq(Ma.Op.number(o), 62))
 
 # the instruction of the hop
 def How.ins(how: How, +n: Re.Nums, +two: U32, +zo: Ck.Rule, -m: Mm.Buffers, +pc: U32, +fp: U32) -> Data:
   match how:
-    case How.jump{+f}:
+    case How.jump{+f, +some}:
       Sigma<&2, &2, Ma.Op, o => Sigma<&2, &2, U32, e => Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
-        K.P2({How.op(o) == True{} : Bool}, Mt.Ins(two, zo, m, pc, fp, Ma.Op.number(Re.Op.here(n, o, f)), e, Re.Number(n, f), xl, xh, yl, yh))>>>>>>
+        K.P2({How.op(o, some) == True{} : Bool}, Mt.Ins(two, zo, m, pc, fp, Ma.Op.number(Re.Op.here(n, o, f)), e, Re.Number(n, f), xl, xh, yl, yh))>>>>>>
     case How.goto{+w, +some}:
       Sigma<&2, &2, U32, op => Sigma<&2, &2, U32, e => Sigma<&2, &2, U32, d => Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
         K.P2(K.P2({U32.is_lt(U32.sub(op, 65), 2) == True{} : Bool}, {op == How.code(some) : U32}), K.P2(Re.Is(n, w, xl, xh), Mt.Ins(two, zo, m, pc, fp, op, e, d, xl, xh, yl, yh)))>>>>>>>
@@ -841,7 +845,7 @@ def jump.step5.exec(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U32, 
   +up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
   hins: Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
     Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Ma.Op.number(Re.Op.here(n, Ma.Op.jump{}, f)), 0, Re.Number(n, f), xl, xh, yl, yh)>>>>, +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, acc_vs, cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, False{}}, n, top, two, s, acc_vs, cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+xl, (+xh, (+yl, (+yh, +ins)))) = hins
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
@@ -871,7 +875,7 @@ def jump.step5.woke(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U32, 
   hwords: St.Words(acc_vs, n, m, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, f}, rest}, n, m, pc, kc),
   wk: Hsq.Woke5(ru, c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, io, most), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, acc_vs, cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, False{}}, n, top, two, s, acc_vs, cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, (calm2, (r5_2, up)))))))))) = wk
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
@@ -897,7 +901,7 @@ def jump.step5(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U32, +s: N
   hwords: St.Words(acc_vs, n, m, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, f}, rest}, n, m, pc, kc),
   at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, acc_vs, cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, False{}}, n, top, two, s, acc_vs, cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (calm, (hr, _)) = hi
   +sp = Fr.Depth(cs)
   +nz = Fr.fp.ne0(m, sp, top, bank, hr, hsp, htop)
@@ -918,7 +922,7 @@ def jump_one.step5.put(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U3
   hins: Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
     Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Ma.Op.number(Re.Op.here(n, Ma.Op.jump_one{}, f)), U32.from_nat(Nv.Wds.length(acc_vs)), Re.Number(n, f), xl, xh, yl, yh)>>,
   can: W.Can.two(m2, 0, St.At(Nat.add(Fr.Alt(Fr.Depth(cs), top, bank), Nv.Wds.length(acc_vs))), xl, xh), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, True{}}, n, top, two, s, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (+yl, (+yh, +ins)) = hins
   (+m3, +hp) = can
@@ -964,7 +968,7 @@ def jump_one.step5.woke(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U
   hx: Ctq.RefHolds(ru, two, x, n, wx, m, Fr.Fp(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.jump_one{}, x, Cd.Ref.any{}, U32.from_nat(Nv.Wds.length(acc_vs)), f}, rest}, n, m, pc, kc),
   wk: Hsq.Woke5(ru, c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, io, most), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, True{}}, n, top, two, s, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (+xl, (+xh, (rwx, hxv0))) = hx
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, (calm2, (r5_2, up)))))))))) = wk
@@ -1007,7 +1011,7 @@ def jump_one.step5(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U32, +
   hx: Ctq.RefHolds(ru, two, x, n, wx, m, Fr.Fp(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.jump_one{}, x, Cd.Ref.any{}, U32.from_nat(Nv.Wds.length(acc_vs)), f}, rest}, n, m, pc, kc),
   at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, True{}}, n, top, two, s, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (calm, (hr, _)) = hi
   +sp = Fr.Depth(cs)
@@ -1030,7 +1034,7 @@ def jump_two.step5.put2(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U
   +ins: Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Ma.Op.number(Re.Op.here(n, Ma.Op.jump_two{}, f)), U32.from_nat(Nv.Wds.length(acc_vs)), Re.Number(n, f), xl, xh, yl, yh),
   +hp1_pl: {T.Puts(m2, 0, S.Place(U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Nv.Wds.length(acc_vs))), xl, xh) == Some{m3} : Maybe<&2, Mm.Buffers>},
   can2: W.Can.two(m3, 0, St.At(Nat.add(Fr.Alt(Fr.Depth(cs), top, bank), 1n+Nv.Wds.length(acc_vs))), yl, yh), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, True{}}, n, top, two, s, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (+m4, +hp2) = can2
   +sp = Fr.Depth(cs)
@@ -1087,7 +1091,7 @@ def jump_two.step5.put1(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U
   up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
   ins: Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Ma.Op.number(Re.Op.here(n, Ma.Op.jump_two{}, f)), U32.from_nat(Nv.Wds.length(acc_vs)), Re.Number(n, f), xl, xh, yl, yh),
   can1: W.Can.two(m2, 0, St.At(Nat.add(Fr.Alt(Fr.Depth(cs), top, bank), Nv.Wds.length(acc_vs))), xl, xh), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, True{}}, n, top, two, s, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (+m3, +hp1) = can1
   +sp = Fr.Depth(cs)
@@ -1122,7 +1126,7 @@ def jump_two.step5.woke(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U
   hy: Ctq.RefHolds(ru, two, y, n, wy, m, Fr.Fp(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.jump_two{}, x, y, U32.from_nat(Nv.Wds.length(acc_vs)), f}, rest}, n, m, pc, kc),
   wk: Hsq.Woke5(ru, c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, io, most), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, True{}}, n, top, two, s, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (+xl, (+xh, (rwx, hxv0))) = hx
   (+yl, (+yh, (rwy, hyv0))) = hy
@@ -1160,7 +1164,7 @@ def jump_two.step5(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U32, +
   hy: Ctq.RefHolds(ru, two, y, n, wy, m, Fr.Fp(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.jump_two{}, x, y, U32.from_nat(Nv.Wds.length(acc_vs)), f}, rest}, n, m, pc, kc),
   at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.jump{f}, n, top, two, s, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpStep5(ru, jb, How.jump{f, True{}}, n, top, two, s, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (calm, (hr, _)) = hi
   +sp = Fr.Depth(cs)
@@ -2109,7 +2113,7 @@ def jump.put5.one(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U32, +w
   hwords: St.Words(acc_vs, n, m, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hn: Exq.NeedRes(ru, x, False{}, t, Cd.Last(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, Nv.Wds.length(acc_vs), f, r),
     n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, wx, Ex.Exp.budget(x), c, m, pc, acc, io, most), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget([x]), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget([x]), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+k1, (+m1, (+kc1, (+xl, (+xh, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (rwx, (rmx, (rbx, (nax, (hlvx, (_, (+hut, (_, (+hb1, at1)))))))))))))))))))) = hn
   +sp = Fr.Depth(cs)
   +r1 = Cd.Last(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, Nv.Wds.length(acc_vs), f, r)
@@ -2121,7 +2125,7 @@ def jump.put5.one(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U32, +w
   +hwords1 = Own.words.same_mem.alt(acc_vs, n, sp, top, bank, m, m1, hacc_le, sm1, hwords)
   +hx1 = ref_holds.of_match(ru, two, Cd.Exp.ref(x, False{}, t), n, top, sp, bank, wx, xl, xh, m1, Sp.inv.r4(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m1, hi1), Sp.inv.room(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m1, hi1), hsp, Own.ref_bound.mono(Cd.Exp.ref(x, False{}, t), Cd.Exp.next(x, False{}, t), top, hut, rbx), rwx, rmx, nax)
   +hfi = Own.fits20.of_limit(Nv.Wds.length(acc_vs), Li.le([Nv.Wds.length(acc_vs)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n32768()}}], Li.E.v{0n}, Li.E.k{Nu.n32768()}, (hlim, Unit{}), {==}))
-  jump.step5.fin(ru, jb, How.jump{f}, Ex.Exp.budget(x), Ct.Exps.budget([x]), n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, k1, m, m1, acc, io, most,
+  jump.step5.fin(ru, jb, How.jump{f, True{}}, Ex.Exp.budget(x), Ct.Exps.budget([x]), n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, f), c, k1, m, m1, acc, io, most,
     Li.le([Ex.Exp.budget(x)], [], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.k{3n}}, Unit{}, {==}), hk1, s3_1, hsi1,
     jump_one.step5(ru, jb, n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, f, Cd.Exp.ref(x, False{}, t), wx, Ex.Out.xs(r),
       Sure.Steps(ru, k1, c, most), m1, pc1, kc1, acc, io, most, (Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), (hvs, hsp)), hacc, hfi, Own.noncell.of_leaves(Cd.Exp.ref(x, False{}, t), hlvx), hi1, Ic.state_inv.r5(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most, hsi1), hwords1, hx1, hb1a, at1, hq))
@@ -2145,7 +2149,7 @@ def jump.put5.two.step2(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U
   hn2: Exq.NeedRes(ru, y, False{}, Cd.Exp.next(x, False{}, t),
     Cd.Last(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, Cd.Exp.next(x, False{}, t)), Nv.Wds.length(acc_vs), f, r),
     n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, wy, Ex.Exp.budget(y), Sure.Steps(ru, k1, c, most), m1, pc1, acc, io, most), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+k2, (+m2, (+kc2, (+yl, (+yh, (+hk2, (+s3_2, (+sm2, (+sr2, (+kb2, (+hi2, (rwy, (rmy, (rby, (nay, (hlvy, (+huv, (+hvt, (_, (+hb2, at2)))))))))))))))))))) = hn2
   +sp = Fr.Depth(cs)
   +u = Cd.Exp.next(x, False{}, t)
@@ -2164,7 +2168,7 @@ def jump.put5.two.step2(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U
   +hx2 = ref_holds.of_match(ru, two, rx, n, top, sp, bank, wx, xl, xh, m2, Sp.inv.r4(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2), hr2, hsp, Own.ref_bound.mono(rx, u, top, hu_top, rbx), rwx, rmx2, nax)
   +hy2 = ref_holds.of_match(ru, two, ry, n, top, sp, bank, wy, yl, yh, m2, Sp.inv.r4(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2), hr2, hsp, Own.ref_bound.mono(ry, Cd.Exp.next(y, False{}, u), top, hvt, rby), rwy, rmy, nay)
   +hfi = Own.fits20.of_limit(Nv.Wds.length(acc_vs), Li.le([Nv.Wds.length(acc_vs)], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.k{Nu.n32768()}}], Li.E.v{0n}, Li.E.k{Nu.n32768()}, (hlim, Unit{}), {==}))
-  jump.step5.fin(ru, jb, How.jump{f}, Nat.add(Ex.Exp.budget(x), Ex.Exp.budget(y)), Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, Nat.add(k1, k2), m, m2, acc, io, most,
+  jump.step5.fin(ru, jb, How.jump{f, True{}}, Nat.add(Ex.Exp.budget(x), Ex.Exp.budget(y)), Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, Nat.add(k1, k2), m, m2, acc, io, most,
     Li.le([Ex.Exp.budget(x), Ex.Exp.budget(y)], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.k{2n}}, Li.E.k{3n}}}, Unit{}, {==}),
     Ct.le.add(k1, Ex.Exp.budget(x), k2, Ex.Exp.budget(y), hk1, hk2),
     Kq.trans(m2, m1, m, s3_2, s3_1), hsi2,
@@ -2192,7 +2196,7 @@ def jump.put5.two.step1(+ru: Qr.Rule, +jb: Bool, +n: Re.Nums, +top: Nat, +two: U
     Cd.Exp.need(y, False{}, Cd.Exp.next(x, False{}, t),
       Cd.Last(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, Cd.Exp.next(x, False{}, t)), Nv.Wds.length(acc_vs), f, r)),
     n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, wx, Ex.Exp.budget(x), c, m, pc, acc, io, most), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
+  JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, m, acc, io, most):
   (+k1, (+m1, (+kc1, (+xl, (+xh, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (rwx, (rmx1, (rbx, (nax, (hlvx, (+htu, (+hut, (+htr1, (hb1, at1)))))))))))))))))))) = hn1
   +sp = Fr.Depth(cs)
   +u = Cd.Exp.next(x, False{}, t)
@@ -2257,7 +2261,7 @@ def jump.put5(+ru: Qr.Rule, +jb: Bool, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>
   hwords: St.Words(acc_vs, n, m, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Ex.Out.xs(Cd.Jump.put(es, f, Nv.Wds.length(acc_vs), t, r)), n, m, pc, kc),
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs, xs, qs), +hq: {(jb || Bool.not(U32.is_eq(U32.from_nat(Fr.Depth(cs)), 1))) == True{} : Bool}) ->
-  JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget(es), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, ws), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most):
+  JumpLast5(ru, jb, How.jump{f, How.any(ws)}, Ct.Exps.budget(es), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, ws), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most):
   match es ws htop_o hlen hlim hv hev hiw hb:
     case Nil{} Nil{} _ hle _ _ _ _ hb0:
       +ins0 : Cd.Instr = Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, f}
@@ -2265,8 +2269,8 @@ def jump.put5(+ru: Qr.Rule, +jb: Bool, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>
       +hacc : Li.Le(Nv.Wds.length(acc_vs), top) = (%K.add.zero(Nv.Wds.length(acc_vs)) : Li.Le(_, top); hle)
       +hvs = K.le.trans(Nv.Wds.length(vs), t, top, hvs_t, ht_top)
       %Equal.sym(List<&2, Nt.Wd>, List.append(&2, Nt.Wd, acc_vs, Nil{}), acc_vs, K.app.nil(Nt.Wd, acc_vs)) :
-        JumpLast5(ru, jb, How.jump{f}, 3n, n, top, two, ws_m, gs_r, pg, _, cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most)
-      jump.step5.fin(ru, jb, How.jump{f}, 0n, 3n, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, f), c, 0n, m, m, acc, Sp.Streams{gs, xs, qs}, most, {==}, {==}, Kq.refl(m), hsi,
+        JumpLast5(ru, jb, How.jump{f, False{}}, 3n, n, top, two, ws_m, gs_r, pg, _, cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most)
+      jump.step5.fin(ru, jb, How.jump{f, False{}}, 0n, 3n, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, f), c, 0n, m, m, acc, Sp.Streams{gs, xs, qs}, most, {==}, {==}, Kq.refl(m), hsi,
         jump.step5(ru, jb, n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, f, Ex.Out.xs(r),
           c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, htop, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hvs, hacc, hsp,
           Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), Ic.state_inv.r5(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hwords, hb0a, at, hq))
@@ -2279,7 +2283,7 @@ def jump.put5(+ru: Qr.Rule, +jb: Bool, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>
       +hokx = K.p2.fst(Ex.ExpOk(Own.ScrubExp(x), n), Own.InstrWordsOk(Ex.Out.xs(r), n),
         Own.need.ok.one(x, False{}, t, Ma.Op.jump_one{}, Cd.Ref.any{}, U32.from_nat(Nv.Wds.length(acc_vs)), f, r, n, nv, hbool, hvx, hiw0))
       %Ct.snoc.app(acc_vs, wx) :
-        JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget([x]), n, top, two, ws_m, gs_r, pg, _, cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most)
+        JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget([x]), n, top, two, ws_m, gs_r, pg, _, cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most)
       jump.put5.one(ru, jb, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, f, x, wx, t, r, c, m, pc, acc, Sp.Streams{gs, xs, qs}, most, hvs, hacc, hlim1, hsp, hsi, hwords,
         exp.need.of_code(ru, x, False{}, t, r1, n, top, two, ws_m, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, wx, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv,
           Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hvs_t, ht_top, hto, hsp, hbool, hu, hvx, hokx, evx,
@@ -2300,7 +2304,7 @@ def jump.put5(+ru: Qr.Rule, +jb: Bool, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>
           Equal.sym(List<&2, Nt.Wd>, List.append(&2, Nt.Wd, Nt.Wds.snoc(acc_vs, wx), [wy]), List.append(&2, Nt.Wd, acc_vs, [wx, wy]), Ct.app.snoc.cons(acc_vs, wx, [wy])),
           Equal.sym(List<&2, Nt.Wd>, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), List.append(&2, Nt.Wd, Nt.Wds.snoc(acc_vs, wx), [wy]), Ct.snoc.app(Nt.Wds.snoc(acc_vs, wx), wy)))
       %Equal.sym(List<&2, Nt.Wd>, List.append(&2, Nt.Wd, acc_vs, [wx, wy]), Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), e2) :
-        JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, _, cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most)
+        JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, _, cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most)
       jump.put5.two.step1(ru, jb, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, f, x, y, wx, wy, t, r, c, m, pc, acc, Sp.Streams{gs, xs, qs}, most, nv,
         hvs_t, ht_top, hacc, hlim2, hsp, hbool, hu, hvy, evy, hoky, hsi, hwords,
         exp.need.of_code(ru, x, False{}, t, r1, n, top, two, ws_m, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, wx, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv,
@@ -2330,7 +2334,7 @@ def jump.put5(+ru: Qr.Rule, +jb: Bool, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>
       +hiw2 = K.p2.snd(Ex.ExpOk(Own.ScrubExp(y), n), Own.InstrWordsOk(Ex.Out.xs(r2), n),
         K.p2.snd(Ex.ExpOk(Own.ScrubExp(x), n), K.P2(Ex.ExpOk(Own.ScrubExp(y), n), Own.InstrWordsOk(Ex.Out.xs(r2), n)),
           Own.need.ok.two(x, True{}, t, y, ok2, u, Ma.Op.arg_two{}, 0, Cd.Word32.k{U32.from_nat(i)}, r2, n, nv, hbool, hvx, hvy, hiw0)))
-      jump.put5.cons(ru, jb, How.jump{f}, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, f), x, y, z, erest, wx, wy, wz, wrest, r2, c, m, acc, Sp.Streams{gs, xs, qs}, most,
+      jump.put5.cons(ru, jb, How.jump{f, True{}}, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, f), x, y, z, erest, wx, wy, wz, wrest, r2, c, m, acc, Sp.Streams{gs, xs, qs}, most,
         args_two.dest5(ru, Own.ArgDest.alt{two}, n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, x, y, wx, wy, t, r2, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv, hvs_t, ht_top, hto, hacc, hsp, hbool, hu, hvx, hvy, evx, evy, hiw0, hsi, hwords, hb0, at),
         +c1 => +m1 => +pc1 => +kc1 => hsi1 => hwords1 => hb1 => at1 =>
           jump.put5(ru, jb, Con{z, erest}, Con{wz, wrest}, n, top, two, ws_m, gs_r, pg, vs, acc2, cs, bank, f, t, r, c1, m1, pc1, kc1, acc, gs, xs, qs, most, nv,
@@ -2341,17 +2345,17 @@ def jump.put5(+ru: Qr.Rule, +jb: Bool, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>
             hsi1, hwords1,
             (%Equal.sym(Nat, Nv.Wds.length(acc2), 2n+i, elen2) : Bl.Block(Ex.Out.xs(Cd.Jump.put(Con{z, erest}, f, _, t, r)), n, m1, pc1, kc1); hb1), at1, hq))
     case Nil{} Con{wa, wb} _ _ _ _ h0 _ _:
-      Empty.absurd(JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget(Nil{}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, wb}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
+      Empty.absurd(JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget(Nil{}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, wb}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
     case Con{ea, eb} Nil{} _ _ _ _ h0 _ _:
-      Empty.absurd(JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget(Con{ea, eb}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Nil{}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
+      Empty.absurd(JumpLast5(ru, jb, How.jump{f, False{}}, Ct.Exps.budget(Con{ea, eb}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Nil{}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
     case Con{ea, Nil{}} Con{wa, Con{wb, wc}} _ _ _ _ Tuple{_, h0} _ _:
-      Empty.absurd(JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget(Con{ea, Nil{}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, wc}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
+      Empty.absurd(JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget(Con{ea, Nil{}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, wc}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
     case Con{ea, Con{eb, ec}} Con{wa, Nil{}} _ _ _ _ Tuple{_, h0} _ _:
-      Empty.absurd(JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget(Con{ea, Con{eb, ec}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Nil{}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
+      Empty.absurd(JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget(Con{ea, Con{eb, ec}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Nil{}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
     case Con{ea, Con{eb, Nil{}}} Con{wa, Con{wb, Con{wc, wd}}} _ _ _ _ Tuple{_, Tuple{_, h0}} _ _:
-      Empty.absurd(JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget(Con{ea, Con{eb, Nil{}}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Con{wc, wd}}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
+      Empty.absurd(JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget(Con{ea, Con{eb, Nil{}}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Con{wc, wd}}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
     case Con{ea, Con{eb, Con{ec, ed}}} Con{wa, Con{wb, Nil{}}} _ _ _ _ Tuple{_, Tuple{_, h0}} _ _:
-      Empty.absurd(JumpLast5(ru, jb, How.jump{f}, Ct.Exps.budget(Con{ea, Con{eb, Con{ec, ed}}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Nil{}}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
+      Empty.absurd(JumpLast5(ru, jb, How.jump{f, True{}}, Ct.Exps.budget(Con{ea, Con{eb, Con{ec, ed}}}), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Nil{}}}), cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most), h0)
 
 def TrapOut5(+ru: Qr.Rule, +bound: Nat, -c: Md.Cfg, -qs: Md.Bytes(), +most: U32) -> Data:
   Sigma<&2, &2, Nat, k =>
