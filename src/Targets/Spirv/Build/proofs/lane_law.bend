@@ -90,6 +90,7 @@ import ./lane_tight.bend as Ti
 import ./lane_twice.bend as Tw
 import ./wrong_near.bend as Wn
 import ../../../../Compiler/Select/proofs/sim_below.bend as Kf
+import ../../../../Shared/proofs/lin.bend as Lin
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -130,7 +131,7 @@ def Law(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: 
 
 # The code of a function starts in a lane with the memory m2, with p steps left of n and with i of the watched frames
 def Mid(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +i: Nat, +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Spots(), +old2: Spots(), +p: Nat, +ws2: Words()) -> Data:
-  Gc.And(En.Kept(x, Ss.Call.trees(c), zs, i), Gc.And(He.Side(y, max, q, us, ks, w, x, far, m2, r2, g2, new2, old2, Lc.take(i, zs)), Gc.And(Sh.Stays(ks, m, m2), Gc.And(Gc.And(Gc.Le(p, n), Gc.Le(n, 2n+p)),
+  Gc.And(En.Kept(x, Ss.Call.trees(c), zs, i), Gc.And(He.Side(y, max, q, us, ks, w, x, far, m2, r2, g2, new2, old2, Lc.take(i, zs)), Gc.And(Sh.Stays(ks, m, m2), Gc.And(Gc.And(Gc.And(Gc.Le(p, n), Gc.Le(n, 2n+p)), Gc.Alt({p == n : Nat}, {n == 2n+p : Nat})),
     Gc.And(Lo.Holds.all(Ss.Call.trees(c), m2, new2, old2, ks, ws2), Gc.And(Ce.Moved(w, i, c, ws, m, ws2, m2), Gc.Le(i, 958n)))))))
 
 # The next call
@@ -341,8 +342,27 @@ def fuel.of(+n: Nat, +p: Nat, +j: Nat, +a: Gc.Le(p, n), +b: Gc.Le(n, 2n+p), h: R
   (K.le.lt(j, n, K.le.trans(1n+j, p, n, K.lt.le(j, p, lt), a)), K.le.trans(n, 2n+p, 3n+j, b, le))
 
 def mid.fuel(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +i: Nat, +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Spots(), +old2: Spots(), +p: Nat, +ws2: Words(), +j: Nat, mid: Mid(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2), h: Rd.Fuel(p, 1n, j)) -> Rd.Fuel(n, 3n, j):
-  (_, (_, (_, ((+a, +b), _)))) = mid
+  (_, (_, (_, (((+a, +b), _), _)))) = mid
   fuel.of(n, p, j, a, b, h)
+
+# how many steps the next call leaves: one hop, or that and the two of the collector
+def Far(+n: Nat, +j: Nat) -> Data:
+  Gc.Alt({n == 1n+j : Nat}, {n == 3n+j : Nat})
+
+def far.at(+n: Nat, +p: Nat, +j: Nat, +ep: {p == 1n+j : Nat}, e: Gc.Alt({p == n : Nat}, {n == 2n+p : Nat})) -> Far(n, j):
+  match e:
+    case Inl{a}:
+      Inl{Equal.trans(Nat, n, p, 1n+j, Equal.sym(Nat, p, n, a), ep)}
+    case Inr{a}:
+      Inr{Equal.trans(Nat, n, 2n+p, 3n+j, a, Equal.cong(Nat, Nat, k => 2n+k, p, 1n+j, ep))}
+
+def far.of(+n: Nat, +p: Nat, +j: Nat, h: Rd.Fuel(p, 1n, j), e: Gc.Alt({p == n : Nat}, {n == 2n+p : Nat})) -> Far(n, j):
+  (+lt, +le) = h
+  far.at(n, p, j, Lin.le.eq(p, 1n+j, le, K.lt.le(j, p, lt)), e)
+
+def mid.far(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +i: Nat, +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Spots(), +old2: Spots(), +p: Nat, +ws2: Words(), +j: Nat, +mid: Mid(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2), +h: Rd.Fuel(p, 1n, j)) -> Gc.And(Rd.Fuel(n, 3n, j), Far(n, j)):
+  (_, (_, (_, ((_, +e), _)))) = mid
+  (mid.fuel(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2, j, mid, h), far.of(n, p, j, h, e))
 
 def path.run(+bs: Bls(), +i: Nat, +t: Fl.Step, +s: Fl.State, p: Ss.Path(i, bs, t, s)) -> {Fl.State.run(i, bs, t) == Fl.Step.next{s} : Fl.Step}:
   (e, _) = p
@@ -390,7 +410,7 @@ def steps.of(+n: Nat, +p: Nat, +max: Nat, +b: Gc.Le(n, 2n+p), +lt: Gc.Lt(p, 1n+G
   K.le.lt(n, Nat.add(3n, Gc.Steps(max)), K.le.trans(1n+n, 3n+p, Nat.add(3n, Gc.Steps(max)), b, K.lt.le(p, 1n+Gc.Steps(max), lt)))
 
 def more.law(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +i: Nat, +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Spots(), +old2: Spots(), +p: Nat, +ws2: Words(), +c0: Nt.Ins, +z: Nt.Res, +ez: {z == Leg.Last(Leg.run(p, c0, ws2, SsQ.Here.state(He.Own(q, us, ks, w, m2, r2, Lg.Most(g2), He.Pages(far, g2), Bl.Len(Bl.Call.below(c)), Bl.Call.under(c, m2, N.Call.word(c, ws2))), Ss.Here{m2, r2, Fa.Eng(far, g2), new2, old2}), Lf.Funs(y, st, ps)), Lf.Funs(y, st, ps)) : Nt.Res}, mid: Mid(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2), h: Ss.Ends.more(Sn.Code.steps(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}), p, Ng.run(p, c0, ws2, SsQ.Here.state(He.Own(q, us, ks, w, m2, r2, Lg.Most(g2), He.Pages(far, g2), Bl.Len(Bl.Call.below(c)), Bl.Call.under(c, m2, N.Call.word(c, ws2))), Ss.Here{m2, r2, Fa.Eng(far, g2), new2, old2}), Lf.Funs(y, st, ps)))) -> Law(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, z):
-  (_, (_, (_, ((_, +b), _)))) = mid
+  (_, (_, (_, (((_, +b), _), _)))) = mid
   (+e, +lt) = h
   Inr{Inr{Inl{(Equal.trans(Nt.Res, z, Leg.Last(Leg.run(p, c0, ws2, SsQ.Here.state(He.Own(q, us, ks, w, m2, r2, Lg.Most(g2), He.Pages(far, g2), Bl.Len(Bl.Call.below(c)), Bl.Call.under(c, m2, N.Call.word(c, ws2))), Ss.Here{m2, r2, Fa.Eng(far, g2), new2, old2}), Lf.Funs(y, st, ps)), Lf.Funs(y, st, ps)), Nt.Res.more{}, ez, (%Equal.sym(Nt.Res, Leg.run(p, c0, ws2, SsQ.Here.state(He.Own(q, us, ks, w, m2, r2, Lg.Most(g2), He.Pages(far, g2), Bl.Len(Bl.Call.below(c)), Bl.Call.under(c, m2, N.Call.word(c, ws2))), Ss.Here{m2, r2, Fa.Eng(far, g2), new2, old2}), Lf.Funs(y, st, ps)), Nt.Res.more{}, rr.of(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2, c0, Nt.Res.more{}, e)) : {Leg.Last(_, Lf.Funs(y, st, ps)) == Nt.Res.more{} : Nt.Res}; {==})), steps.of(n, p, max, b, lt))}}}
 
