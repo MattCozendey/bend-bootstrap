@@ -642,6 +642,12 @@ W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.b
          before the host reads the status. A dispatch can end between these turns with the status 0, and the lane is then in no state. A program that is stuck (status 6) does the same.
     Held First.law (lanes_meets.bend): none of these instructions calls a function, so no walk goes from there to the start of a function (exit.not of lanes_over_run.bend).
 
+W11 Ca.Next.law of lanes_solo_call.bend (open), by the walk behind a call (Walk, Stays) and by Alone.
+    a) The walk of the first module is Goes: N.Within.go in place of N.Since, and no scan is open at its two ends. MORE IS KNOWN for the law, and the state gives it: the first module makes no turn in bulk and comes to no function of the program between two calls. Stays says
+       N.Rests in place of N.Above: LESS IS ASKED (the last turns of a run, as in W10).
+    b) Ri.Blind (lanes_rides.bend): MORE IS SAID of a turn. It touches none of the words 1 and 46 to 49 of control either. They are for the host: it counts in them in the real buffers, and the model has 0 there. True by may_loose (../../Machine/proofs).
+    c) Each turn of the walk says that it is Blind (Unseen), so that the same walk can be made on buffers where the host wrote these words.
+
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
     Why  Counterexample: a checked run that comes to a mark also runs the code from the words of the mark. Let the code store a forbidden word and return from its first words, and go round without end from the words of the mark.

@@ -53,9 +53,13 @@ def No(b: Bool) -> Data:
 # The words
 # ---------
 
+# the words of control that the first module has for its host, and that this model does not write: the status of the run, and its counts
+def Hosts() -> Bl.Marks():
+  [Bl.Mark{1, 0}, Bl.Mark{46, 0}, Bl.Mark{47, 0}, Bl.Mark{48, 0}, Bl.Mark{49, 0}]
+
 # the turn from vs and e touches none of them
 def Blind(+vs: List<&2, U32>, +e: Mm.Buffers) -> Data:
-  Bl.Misses(Bl.Touch(Ma.Turn(), 0, vs, e), Qu.Six())
+  Gc.And(Bl.Misses(Bl.Touch(Ma.Turn(), 0, vs, e), Qu.Six()), Bl.Misses(Bl.Touch(Ma.Turn(), 0, vs, e), Hosts()))
 
 def step(b: Bool, +r: Bool, +i: U32, +k: U32, -P: U32 -> Data, +e: {U32.is_eq(i, k) == b : Bool}, h: Yes(b || r), p: P(k), f: Yes(r) -> P(i)) -> P(i):
   match b:
@@ -207,8 +211,7 @@ def moved.of(+two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +us: List<&2, U32>, 
   (+v2, (e, (vw, _))) = h
   (v2, (e, Inr{(ms, (o, vw))}))
 
-# LEMMA
-def turn(+two: Nat, +vs: List<&2, U32>, +e: Mm.Buffers, +v: Mm.Buffers, +us: List<&2, U32>, +w: Mm.Buffers, +f: A.Fits(two), +r: {Turn(vs, e) == Some{Me.St{us, w}} : Mst()}, +b: Blind(vs, e), h: Qu.Rides(two, e, v)) -> Moved(two, vs, v, us, w):
+def turn.of(+two: Nat, +vs: List<&2, U32>, +e: Mm.Buffers, +v: Mm.Buffers, +us: List<&2, U32>, +w: Mm.Buffers, +f: A.Fits(two), +r: {Turn(vs, e) == Some{Me.St{us, w}} : Mst()}, +b: Bl.Misses(Bl.Touch(Ma.Turn(), 0, vs, e), Qu.Six()), h: Qu.Rides(two, e, v)) -> Moved(two, vs, v, us, w):
   match h:
     case Inl{a}:
       %Equal.sym(Mm.Buffers, v, e, a) : Moved(two, vs, _, us, w)
@@ -217,6 +220,10 @@ def turn(+two: Nat, +vs: List<&2, U32>, +e: Mm.Buffers, +v: Mm.Buffers, +us: Lis
       +ts = Bl.Touch(Ma.Turn(), 0, vs, e)
       moved.of(two, vs, v, us, w, ms, o, Fv.code(Ma.Turn(), 0, 0, 0, vs, Bx.On(ms, e), v, Sl.Slice.size(two), us, Bx.On(ms, w), 0, A.size.fits(two, f), Sc.turn.local(), vw,
         Bx.exact(Ma.Turn(), 0, 0, 0, vs, e, Me.St{us, w}, ms, r, Bx.far.of(ms, ts, misses(ms, ts, o, b)))))
+
+# LEMMA
+def turn(+two: Nat, +vs: List<&2, U32>, +e: Mm.Buffers, +v: Mm.Buffers, +us: List<&2, U32>, +w: Mm.Buffers, +f: A.Fits(two), +r: {Turn(vs, e) == Some{Me.St{us, w}} : Mst()}, +b: Blind(vs, e), h: Qu.Rides(two, e, v)) -> Moved(two, vs, v, us, w):
+  turn.of(two, vs, e, v, us, w, f, r, K.p2.fst(Bl.Misses(Bl.Touch(Ma.Turn(), 0, vs, e), Qu.Six()), Bl.Misses(Bl.Touch(Ma.Turn(), 0, vs, e), Hosts()), b), h)
 
 # One after the other
 # -------------------
