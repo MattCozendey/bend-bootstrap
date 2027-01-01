@@ -40,9 +40,9 @@ def comes(+g: N.Prog, +s: Fl.Step, +c: Ss.Call, h: Hp.Ex(Nat, n => {Fl.State.run
     case Tuple{+n, +e}:
       (n, e)
 
-def means(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +c: Ss.Call, h: Ca.Calls(g, s, c)) -> N.Means(N.Turn{g, q, s, r, e, w}, N.Alone(c, None{})):
+def means(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +c: Ss.Call, h: Ca.Called(g, s, c)) -> N.Means(N.Turn{g, q, s, r, e, w}, N.Alone(c, None{})):
   match h:
-    case Tuple{n, Tuple{+held, Tuple{+good, _}}}:
+    case Tuple{n, Tuple{+held, +good}}:
       Fi.means(N.Prog.blocks(g), s, c, good, comes(g, s, c, n), held)
 
 def near(+most: Nat, +j: Nat, +la: Bool) -> We.Near(most, N.Far.on{j, la}):
