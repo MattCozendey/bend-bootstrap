@@ -189,10 +189,14 @@ def looks(+h: L.Here, +x: Me.St, +z: Me.St, w: L.Works(h, x), +e: {L.Run(Pa.Pass
 def Aimed(+z: Me.St, +i: Nat) -> Data:
   Hp.Ex(U32, f => Hp.Ex(U32, p => Hp.Ex(U32, n => Hp.Ex(U32, y => Gc.And(Gc.And(L.Var(z, G.KF(), f), L.Var(z, Ma.Fp(), p)), Gc.And(Gc.And({Me.Read(C.St.bs(z), 3, f) == Some{n} : Maybe<&2, U32>}, L.Var(z, Ma.Many.var(), y)), Gc.Le(Nat.add(Nat.double(U32.to_nat(y)), i), Nat.double(Nat.add(U32.to_nat(p), U32.to_nat(n))))))))))
 
+# the operation is no test (number 0 to 5). Behind a test the end of the pass writes Next again (Tested of ../../Machine/impl.bend), and a stop would lose the place of its collection (../../../../../handover/worker/halts_at_false.txt)
+def Untested(+z: Me.St) -> Data:
+  Hp.Ex(U32, c => Gc.And(L.Var(z, Ma.Code(), c), {U32.is_lt(U32.and(c, 127), 6) == False{} : Bool}))
+
 # where the end of the pass writes the values of the jump (Given of ../../Machine/impl.bend): one or two of them, in the frames of the lane
 def Slot(+two: Nat, +z: Me.St) -> Data:
-  Hp.Ex(U32, a => Hp.Ex(U32, b => Hp.Ex(Nat, i => Gc.And(Gc.And(L.Var(z, Ma.To(), a), L.Var(z, Ma.PD(), b)), Gc.And({Me.Bin.eval(Sh.Bin.shl{}, U32.add(a, b), 1) == Some{Gr.U(i)} : Maybe<&2, U32>}, Gc.And(Gc.Le(64n, i),
-    Gc.And(Gc.Alt(Gc.And(L.Var(z, Ma.Many.var(), 1), Gc.Le(2n+i, Sl.Slice.links(two))), Gc.And(L.Var(z, Ma.Many.var(), 2), Gc.Le(4n+i, Sl.Slice.links(two)))), Aimed(z, i))))))))
+  Gc.And(Untested(z), Hp.Ex(U32, a => Hp.Ex(U32, b => Hp.Ex(Nat, i => Gc.And(Gc.And(L.Var(z, Ma.To(), a), L.Var(z, Ma.PD(), b)), Gc.And({Me.Bin.eval(Sh.Bin.shl{}, U32.add(a, b), 1) == Some{Gr.U(i)} : Maybe<&2, U32>}, Gc.And(Gc.Le(64n, i),
+    Gc.And(Gc.Alt(Gc.And(L.Var(z, Ma.Many.var(), 1), Gc.Le(2n+i, Sl.Slice.links(two))), Gc.And(L.Var(z, Ma.Many.var(), 2), Gc.Le(4n+i, Sl.Slice.links(two)))), Aimed(z, i)))))))))
 
 # a lane watches at most 24 frames
 def Few(+z: Me.St) -> Data:

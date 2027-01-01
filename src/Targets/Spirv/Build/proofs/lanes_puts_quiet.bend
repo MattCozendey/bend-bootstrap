@@ -245,7 +245,7 @@ def ended(-X: Type, +n: U32, +x: Me.St, +x1: Me.St, +ys: Vs(), +yb: Mm.Buffers, 
       +ld = {Jo.long.sets(ys, ds, [G.Join(), G.Goes(), G.KF(), G.KH(), G.KL(), G.Taken()], ly, (us, ({==}, ({==}, {==})))) : Tl.Long(Me.St{ds, yb})}
       +rs = {T.room(ds, ld) : Le.Room(ds)}
       quiet.not(X, n, Me.St{ys, yb}, zs, zb, ly, la,
-        Pl.before(n, ys, yb, xl, Vd.D(x1, Ma.XHi()), yl, yh, T.D(ys, Ma.PD()), Vd.D(x1, G.On()), Vd.D(x1, Ma.Left()), ds, Pl.At(n, Nil{}, zs, zb), r, hc, got.at(ys, yb, n, x1, Ma.XL(), lx, ey, {==}, {==}), got.at(ys, yb, n, x1, Ma.XHi(), lx, ey, {==}, {==}), got.at(ys, yb, n, x1, Ma.YL(), lx, ey, {==}, {==}), got.at(ys, yb, n, x1, Ma.YHi(), lx, ey, {==}, {==}), T.held(ys, Ma.PD(), r, {==}), sp, got.at(ys, yb, n, x1, G.On(), lx, ey, {==}, {==}), got.at(ys, yb, n, x1, Ma.Left(), lx, ey, {==}, {==}), la, no, nb, fr, rd,
+        Pl.before(n, ys, yb, xl, Vd.D(x1, Ma.XHi()), yl, yh, T.D(ys, Ma.PD()), Vd.D(x1, G.On()), Vd.D(x1, Ma.Left()), ds, Pl.At(n, Nil{}, zs, zb), r, hc, got.at(ys, yb, n, x1, Ma.XL(), lx, ey, {==}, {==}), got.at(ys, yb, n, x1, Ma.XHi(), lx, ey, {==}, {==}), got.at(ys, yb, n, x1, Ma.YL(), lx, ey, {==}, {==}), got.at(ys, yb, n, x1, Ma.YHi(), lx, ey, {==}, {==}), T.held(ys, Ma.PD(), r, {==}), sp, got.at(ys, yb, n, x1, G.On(), lx, ey, {==}, {==}), got.at(ys, yb, n, x1, Ma.Left(), lx, ey, {==}, {==}), 1, {==}, la, no, nb, fr, rd,
           back(n, ys, yb, xl, yl, yh, r, hj, hw, hp), Pl.lates(n, ds, yb, Pl.At(n, Nil{}, zs, zb), rs, Le.knows(us, ys, G.Goes(), 1, r, {==}, {==}), Le.knows(us, ys, G.Taken(), 0, r, {==}, {==}), Le.knows(us, ys, G.Fail(), 0, r, {==}, fl), Le.knows(us, ys, G.Late.var(), 1, r, {==}, la), e)),
         late.end(n, ds, yb, zs, zb, rs, e), q)
 
