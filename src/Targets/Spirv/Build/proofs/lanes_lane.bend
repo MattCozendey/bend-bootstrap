@@ -176,12 +176,16 @@ def Known(+h: Here, +x: Me.St) -> Data:
   Gc.And(Holds(Fixed.code(), Here.n(h), x), Gc.And(Stays(Words.code(Here.l(h)), Here.n(h), x), Gc.And(Var(x, G.Bank(), N.Other(Turn.r(Here.t(h)))),
     Gc.And(Var(x, G.Vars(), Gr.U(M.Turn.w(Here.t(h)))), {List.length(&2, U32, C.St.vs(x)) == List.length(&2, U32, M.Vars(Here.d(h))) : Nat}))))
 
+# only in the mode many a stop is wanted that need not come at once, and need not be the last one
+def Wishing(+x: Me.St) -> Data:
+  Gc.Alt(Var(x, G.Mode(), G.Mode.many()), Gc.Alt(Var(x, G.Wish(), 0), Var(x, G.Wish(), 2)))
+
 # the first lane offers calls only with pieces, wants a stop and pushes frames in time only with a checkpoint, and knows whether there are arrays. A lane that works for an offer has none
 def Wants(l: Nat, +two: Nat, +x: Me.St) -> Data:
   match l:
     case 0n:
       Gc.And(Gc.Alt(Var(x, G.Allowed(), 0), Var(x, G.Mode(), G.Mode.many())), Gc.And(Gc.Alt(Gc.And(Var(x, G.Wish(), 0), Var(x, G.Early.var(), 0)), Hp.Ex(U32, a => Gc.And(S.Link.is(C.St.bs(x), two, G.At.ground(), a), {U32.is_eq(a, 0) == False{} : Bool}))),
-        Gc.Alt({Me.Read(C.St.bs(x), 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(U32, f => Gc.And(Var(x, G.Flat(), f), {U32.is_eq(f, 0) == False{} : Bool})))))
+        Gc.And(Gc.Alt({Me.Read(C.St.bs(x), 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(U32, f => Gc.And(Var(x, G.Flat(), f), {U32.is_eq(f, 0) == False{} : Bool}))), Wishing(x))))
     case 1n+_:
       Gc.And(Var(x, G.Wish(), 0), Var(x, G.Flat(), 0))
 

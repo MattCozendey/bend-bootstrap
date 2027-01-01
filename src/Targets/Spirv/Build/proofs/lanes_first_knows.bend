@@ -76,7 +76,7 @@ def Memory(+es: Mm.Buffers, +two: Nat, +tn: U32, +bk: U32, +md: U32, +cl: U32, +
 
 # offers are for pieces, a stop is for a checkpoint, and a lane that has to learn has no entry
 def Rules(+md: U32, +cl: U32, +al: U32, +wi: U32, +g: U32, +l: U32, +k: Nat, +jo: U32) -> Data:
-  Gc.And(Gc.And(Gc.Alt({al == 0 : U32}, {md == G.Mode.many() : U32}), Gc.Alt({wi == 0 : U32}, {U32.is_eq(g, 0) == False{} : Bool})), Gc.And(Fs.Late.is(k, md, l), Gc.And(Gc.Alt({U32.is_eq(md, G.Mode.new()) == False{} : Bool}, Gc.And({k == 0n : Nat}, {jo == 0 : U32})), Mn.Class(cl))))
+  Gc.And(Gc.And(Gc.Alt({al == 0 : U32}, {md == G.Mode.many() : U32}), Gc.Alt({wi == 0 : U32}, Gc.And({U32.is_eq(g, 0) == False{} : Bool}, {md == G.Mode.many() : U32}))), Gc.And(Fs.Late.is(k, md, l), Gc.And(Gc.Alt({U32.is_eq(md, G.Mode.new()) == False{} : Bool}, Gc.And({k == 0n : Nat}, {jo == 0 : U32})), Mn.Class(cl))))
 
 # Each clause
 # -----------
@@ -95,15 +95,22 @@ def allowed(+md: U32, +al: U32, +ws: Xs(), +es: Mm.Buffers, +ha: Bt.Vars.has(ws,
     case Inr{+e}:
       Inr{(%e : Bt.Vars.has(ws, G.Mode(), _); hm)}
 
-def stops(q: Bool, +g: U32, +wi: U32, +two: Nat, +ws: Xs(), +es: Mm.Buffers, +e: {U32.is_eq(g, 0) == q : Bool}, +hg: S.Link.is(es, two, G.At.ground(), g), +hw: Bt.Vars.has(ws, G.Wish(), wi), +he: Bt.Vars.has(ws, G.Early.var(), g), h: Gc.Alt({wi == 0 : U32}, {q == False{} : Bool})) ->
+def stops(q: Bool, +g: U32, +wi: U32, +two: Nat, +ws: Xs(), +es: Mm.Buffers, +e: {U32.is_eq(g, 0) == q : Bool}, +hg: S.Link.is(es, two, G.At.ground(), g), +hw: Bt.Vars.has(ws, G.Wish(), wi), +he: Bt.Vars.has(ws, G.Early.var(), g), +md: U32, h: Gc.Alt({wi == 0 : U32}, Gc.And({q == False{} : Bool}, {md == G.Mode.many() : U32}))) ->
     Gc.Alt(Gc.And(La.Var(Me.St{ws, es}, G.Wish(), 0), La.Var(Me.St{ws, es}, G.Early.var(), 0)), Hp.Ex(U32, a => Gc.And(S.Link.is(es, two, G.At.ground(), a), {U32.is_eq(a, 0) == False{} : Bool}))):
   match q h:
     case False{} _:
       Inr{(g, (hg, e))}
     case True{} Inl{+z}:
       Inl{((%z : Bt.Vars.has(ws, G.Wish(), _); hw), (%Nu.u32.eq(g, 0, e) : Bt.Vars.has(ws, G.Early.var(), _); he))}
-    case True{} Inr{+z}:
+    case True{} Inr{Tuple{+z, _}}:
       K.ft(Gc.Alt(Gc.And(La.Var(Me.St{ws, es}, G.Wish(), 0), La.Var(Me.St{ws, es}, G.Early.var(), 0)), Hp.Ex(U32, a => Gc.And(S.Link.is(es, two, G.At.ground(), a), {U32.is_eq(a, 0) == False{} : Bool}))), z)
+
+def wishing(+md: U32, +g: U32, +wi: U32, +ws: Xs(), +es: Mm.Buffers, +hw: Bt.Vars.has(ws, G.Wish(), wi), +hm: Bt.Vars.has(ws, G.Mode(), md), h: Gc.Alt({wi == 0 : U32}, Gc.And({U32.is_eq(g, 0) == False{} : Bool}, {md == G.Mode.many() : U32}))) -> La.Wishing(Me.St{ws, es}):
+  match h:
+    case Inl{+z}:
+      Inr{Inl{(%z : Bt.Vars.has(ws, G.Wish(), _); hw)}}
+    case Inr{Tuple{_, +z}}:
+      Inl{(%z : Bt.Vars.has(ws, G.Mode(), _); hm)}
 
 def learns.new(+k: Nat, +jo: U32, +md: U32, +ws: Xs(), +es: Mm.Buffers, +em: {md == G.Mode.new() : U32}, +hm: Bt.Vars.has(ws, G.Mode(), md), +hk: Bt.Vars.has(ws, G.Ent(), U32.from_nat(k)), +hj: Bt.Vars.has(ws, G.Join(), jo), +hg: Bt.Vars.has(ws, G.Aged(), To.Less(k, U32.from_nat(k))), h: Gc.Alt({U32.is_eq(md, G.Mode.new()) == False{} : Bool}, Gc.And({k == 0n : Nat}, {jo == 0 : U32}))) ->
     Gc.And(La.Var(Me.St{ws, es}, G.Aged(), 0), Gc.And(La.Var(Me.St{ws, es}, G.Mode(), G.Mode.new()), Gc.And(La.Var(Me.St{ws, es}, G.Ent(), 0), La.Var(Me.St{ws, es}, G.Join(), 0)))):
@@ -150,4 +157,4 @@ def knows.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far,
       +two = M.Turn.two(t)
       +own = {(me, (ba, (tw, (re, Unit{})))) : L.Has.all(Fv.Own(two), ws)}
       ((Fk.fixed(ws, es, two, tn, r, c4, c2, own, ht, ho), (Fk.words(ws, es, two, N.Other(La.Turn.r(t)), md, 0, cl, r, own, (hb, (hm, (has, (hp, Unit{})))), l1, l2, l3, l4, q5), (hb, (hv, ln)))), ({==},
-        ((allowed(md, al, ws, es, hal, hm, q1), (stops(U32.is_eq(g, 0), g, wi, two, ws, es, {==}, l5, hw, he, q2), flat(U32.is_eq(x, 0), x, ws, es, {==}, cx, hfl))), (hf, (hg, (ha, (learns(k, jo, md, l, ws, es, hl, hm, hk, hj, hg0, q4, q3), (ep, (ph, (mo, (sound(ws, es, r, ba, hs), l6)))))))))))
+        ((allowed(md, al, ws, es, hal, hm, q1), (stops(U32.is_eq(g, 0), g, wi, two, ws, es, {==}, l5, hw, he, md, q2), (flat(U32.is_eq(x, 0), x, ws, es, {==}, cx, hfl), wishing(md, g, wi, ws, es, hw, hm, q2)))), (hf, (hg, (ha, (learns(k, jo, md, l, ws, es, hl, hm, hk, hj, hg0, q4, q3), (ep, (ph, (mo, (sound(ws, es, r, ba, hs), l6)))))))))))

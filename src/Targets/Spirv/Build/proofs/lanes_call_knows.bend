@@ -133,4 +133,4 @@ def knows(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +u
       +two = M.Turn.two(t)
       +own = {(me, (ba, (tw, (re, Unit{})))) : Ls.Has.all(Fv.Own(two), zs)}
       ((Fk.fixed(zs, ds, two, tn, r, c4, c2, own, ht, ho), (Fk.words(zs, ds, two, N.Other(L.Turn.r(t)), md, 0, cl, r, own, (hb, (hm, (has, (pc, Unit{})))), l1, l2, l3, l4, cc), (hb, (hv, ln)))), ({==},
-        ((Inl{ha}, (Inl{(hw, hea)}, flat(zs, w, ds, e2, fl))), (hf, (hg, (hag, (learns(md, zs, ds, hm, hae, he, hj, la), (ep, (phase.at(zs, ds, two, sm, r, (rel.sum(zs, two, re), (ba, (he, (hc, Unit{})))), ba, hp, l63), (few, (Fn.sound(zs, ds, r, ba, hs), l6)))))))))))
+        ((Inl{ha}, (Inl{(hw, hea)}, (flat(zs, w, ds, e2, fl), Inr{Inl{hw}}))), (hf, (hg, (hag, (learns(md, zs, ds, hm, hae, he, hj, la), (ep, (phase.at(zs, ds, two, sm, r, (rel.sum(zs, two, re), (ba, (he, (hc, Unit{})))), ba, hp, l63), (few, (Fn.sound(zs, ds, r, ba, hs), l6)))))))))))

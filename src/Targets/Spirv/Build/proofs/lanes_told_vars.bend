@@ -185,9 +185,9 @@ def flat(+two: Nat, +vs: Vs(), +bs: Bs(), +ds: Bs(), +e: {Me.Read(ds, 2, 0) == M
 
 def wants(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +vs: Vs(), +bs: Bs(), +ds: Bs(), +k: Ws(g, l, cs, li, bs, ds), h: L.Wants(l, N.Prog.two(g), Me.St{vs, bs})) -> L.Wants(l, N.Prog.two(g), Me.St{vs, ds}):
   match l h:
-    case 0n Tuple{a, Tuple{b, c}}:
+    case 0n Tuple{a, Tuple{b, Tuple{c, d}}}:
       +mv = {moved(g, 0n, cs, li, bs, ds, k) : Tt.Moved(N.Prog.two(g), 0n, bs, ds)}
-      (a, (stop(N.Prog.two(g), vs, bs, ds, mv, b), flat(N.Prog.two(g), vs, bs, ds, arrays(N.Prog.two(g), 0n, bs, ds, mv), c)))
+      (a, (stop(N.Prog.two(g), vs, bs, ds, mv, b), (flat(N.Prog.two(g), vs, bs, ds, arrays(N.Prog.two(g), 0n, bs, ds, mv), c), d)))
     case 1n+_ h:
       h
 
