@@ -82,41 +82,41 @@ def track.snoc(as: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, 
 # ----------------------
 
 def Roads(+g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
-  Hp.Ex(Bl.Where, p => Rl.Road(Kr.Rule(0n, x, p), Nil{}, g, x, 0n, c, z, v, cs, as))
+  Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(0n, N.Prog.layout(g), cs, Nx.Pose.space(c), p), Rl.Road(Kr.Rule(0n, x, p), Nil{}, g, x, 0n, c, z, v, cs, as)))
 
 def road(rl: Rl.Road.law(), +g: N.Prog, +x: Ss.Fix, c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), he: Mt.Here(g, x, 0n, c, z, v, cs), tr: Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh), ho: Sy.Hosted(as, False{}, 0n, N.Prog.two(g), z, v)) -> Roads(g, x, c, z, v, cs, as):
   match c he:
     case Mt.Pose{+d, +w, +m, +s, +zs} Tuple{+em, Tuple{+hw, Tuple{Tuple{Tuple{+fi, +la}, Tuple{+fr, +gd}}, Tuple{+p0, Tuple{+e, Tuple{+ws, Tuple{+o, Tuple{Tuple{+cl, Tuple{+ew, +wf}}, +sd}}}}}}}}:
-      (p0, (%Equal.sym(Nt.Wd, w, N.Call.word(d, ws), ew) : Rl.Road(Kr.Rule(0n, x, p0), Nil{}, g, x, 0n, Mt.Pose{d, _, m, s, zs}, z, v, cs, as);
+      (p0, (Nx.where.of(g, x, 0n, d, z, v, cs, s, p0, e, zs, ws, o, sd), (%Equal.sym(Nt.Wd, w, N.Call.word(d, ws), ew) : Rl.Road(Kr.Rule(0n, x, p0), Nil{}, g, x, 0n, Mt.Pose{d, _, m, s, zs}, z, v, cs, as);
         (%em : Rl.Road(Kr.Rule(0n, x, p0), Nil{}, g, x, 0n, Mt.Pose{d, N.Call.word(d, ws), _, s, zs}, z, v, cs, as);
-          rl(0n)(Nil{})(g)(x)(0n)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)({==})(((sd, (fr, hw)), (tr, ho))))))
+          rl(0n)(Nil{})(g)(x)(0n)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)({==})(((sd, (fr, hw)), (tr, ho)))))))
 
 # The lane now
 # ------------
 
 # the run of c has its end at this place (Past), or a turn goes on from zh and vh, in the call, to y and w
 def Seen(+last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
-  Gc.Alt(Nx.Past(g, x, 0n, c, zh, vh), Hp.Ex(Bl.Where, p => Hp.Ex(S.Cpu, y => Hp.Ex(Mm.Buffers, w => Hp.Ex(N.Halfs(), gs => Gc.And(Gc.And(Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), N.Above(zh)), Ne.Turned(Kr.Rule(0n, x, p), last, g, x, 0n, c, cs, zh, vh, y, w)))))))
+  Gc.Alt(Nx.Past(g, x, 0n, c, zh, vh), Hp.Ex(Bl.Where, p => Hp.Ex(S.Cpu, y => Hp.Ex(Mm.Buffers, w => Hp.Ex(N.Halfs(), gs => Gc.And(Gc.And(Gc.And(Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), N.Above(zh)), Bl.Where.is(0n, N.Prog.layout(g), cs, Nx.Pose.space(c), p)), Ne.Turned(Kr.Rule(0n, x, p), last, g, x, 0n, c, cs, zh, vh, y, w)))))))
 
 def Sees(+last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
   Gc.Alt(Ne.Wrong(x, c), Seen(last, g, x, c, cs, zh, vh))
 
-def sees.of(+p: Bl.Where, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), a: Ab.Road(g, x, c, zh, vh), h: Ne.Second(Kr.Rule(0n, x, p), last, g, x, 0n, c, cs, zh, vh, y, w)) -> Sees(last, g, x, c, cs, zh, vh):
+def sees.of(+p: Bl.Where, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +wi: Bl.Where.is(0n, N.Prog.layout(g), cs, Nx.Pose.space(c), p), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), a: Ab.Road(g, x, c, zh, vh), h: Ne.Second(Kr.Rule(0n, x, p), last, g, x, 0n, c, cs, zh, vh, y, w)) -> Sees(last, g, x, c, cs, zh, vh):
   match a h:
     case _ Inl{e}:
       Inl{e}
     case Inl{e} Inr{_}:
       Inl{e}
     case Inr{Inl{ab}} Inr{Inl{t}}:
-      Inr{Inr{(p, (y, (w, (gs, ((st, ab), t)))))}}
+      Inr{Inr{(p, (y, (w, (gs, (((st, ab), wi), t)))))}}
     case Inr{Inr{q}} Inr{Inl{_}}:
       Inr{Inl{q}}
     case Inr{_} Inr{Inr{q}}:
       Inr{Inl{q}}
 
 def second.at(+last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), +i: Tr.In(as, g, z, v, zh, vh, hh), +pl: Ab.Plain(as), +ab: N.Above(z), +kn: Nx.Know(last, g, x, 0n, z, v, as, zh, vh, hh), h: Roads(g, x, c, z, v, cs, Tr.Join(as, [T()]))) -> Sees(last, g, x, c, cs, zh, vh):
-  (+p, +rd) = h
-  sees.of(p, last, g, x, c, cs, zh, vh, y, w, gs, st, Ab.road(Kr.Rule(0n, x, p), last, g, x, c, z, v, cs, as, zh, vh, hh, pl, ab, i, kn, rd), Ne.second(Kr.Rule(0n, x, p), last, g, x, c, z, v, cs, as, zh, vh, hh, y, w, gs, st, i, kn, rd))
+  (+p, (+wi, +rd)) = h
+  sees.of(p, last, g, x, c, cs, zh, vh, y, w, gs, wi, st, Ab.road(Kr.Rule(0n, x, p), last, g, x, c, z, v, cs, as, zh, vh, hh, pl, ab, i, kn, rd), Ne.second(Kr.Rule(0n, x, p), last, g, x, c, z, v, cs, as, zh, vh, hh, y, w, gs, st, i, kn, rd))
 
 def hosted(+last: Bool, +g: N.Prog, +x: Ss.Fix, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), h: Nx.Know(last, g, x, 0n, z, v, as, zh, vh, hh)) -> Sy.Hosted(as, False{}, 0n, N.Prog.two(g), z, v):
   (_, ((_, ho), _)) = h
@@ -149,7 +149,7 @@ def near(rl: Rl.Road.law(), +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c
       K.ff(Sees(last, g, x, c, cs, zh, vh), l)
 
 def sees.with(r2: Rl.Road.law(), +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +sc: N.Scan.none(vh, N.Prog.two(g)), +i: Tr.In(as, g, z, v, zh, vh, hh), +pl: Ab.Plain(as), +ab: N.Above(z), +kn: Nx.Know(last, g, x, 0n, z, v, as, zh, vh, hh), +he: Mt.Here(g, x, 0n, c, z, v, cs), h: Roads(g, x, c, z, v, cs, as)) -> Sees(last, g, x, c, cs, zh, vh):
-  (+p, rd) = h
+  (+p, (_, rd)) = h
   near(r2, Kr.Rule(0n, x, p), last, g, x, c, z, v, cs, as, zh, vh, hh, sc, i, pl, ab, kn, he, Ne.first(Kr.Rule(0n, x, p), last, g, x, 0n, c, z, v, cs, as, zh, vh, hh, i, kn, rd))
 
 # LEMMA, with the way since the call named
