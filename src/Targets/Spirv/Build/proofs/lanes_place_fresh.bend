@@ -1,7 +1,7 @@
-# A frame is none of the frames below it
-# ======================================
+# The word below a word that holds frames
+# =======================================
 #
-# LEMMA strict: the word w holds the frames js. The word k frames down, with 1 <= k <= the number of js, goes to another place than w: the way down has an end.
+# LEMMA under: the word w holds the frames js. The word in its cell holds the frames below the first one, or there is none. LEMMA same.next: two words that go to the same place have the same word below.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -14,7 +14,6 @@ import ../../../../Compiler/Select/impl.bend as Sl
 import ./lanes_state.bend as S
 import ./lanes_holds.bend as H
 import ./lanes_now.bend as N
-import ./lanes_next_watch.bend as Nw
 import ./lanes_rest_shown.bend as Sh
 import ./lanes_halt_frames.bend as Hf
 import ../../../../Compiler/Runtime/proofs/gc_sim.bend as Sm
@@ -45,8 +44,8 @@ def none.not(h: Hf.Points(None())) -> Empty:
   (+t, (+d, (+a, (+o, +e)))) = h
   K.ff(Empty, Equal.cong(Nt.Wd, Bool, x => Is.ptr(x), None(), Nt.Wd.ptr{t, d, a, o}, e))
 
-# The end of the way down
-# -----------------------
+# One frame down
+# --------------
 
 def Held(+js: S.Frames(), +m: Words(), +w: Nt.Wd) -> Data:
   Hp.Ex(H.Spots(), new => Hp.Ex(H.Spots(), old => Hp.Ex(H.Spots(), shown => S.Holds.at(Rl.Frames.tree(js), m, new, old, shown, Gc.At.word{w}))))
@@ -101,63 +100,3 @@ def under(js: S.Frames(), +m: Words(), +w: Nt.Wd, h: Held(js, m, w)) -> Under(js
       under.at(Nil{}, m, new, old, shown, w, H.points(Nt.Cell.frame{}, False{}, Body(Nil{}), m, new, old, shown, w, h))
     case Con{Fl.Frame{+f, +vs}, +rest} Tuple{+new, Tuple{+old, Tuple{+shown, h}}}:
       under.at(Con{Fl.Frame{f, vs}, rest}, m, new, old, shown, w, H.points(Nt.Cell.frame{}, False{}, Body(Con{Fl.Frame{f, vs}, rest}), m, new, old, shown, w, h))
-
-def ends(js: S.Frames(), +m: Words(), +w: Nt.Wd, h: Held(js, m, w)) -> {N.Frame.down(1n+List.length(&2, Fl.Frame, js), m, w) == None() : Nt.Wd}:
-  match js:
-    case Nil{}:
-      under(Nil{}, m, w, h)
-    case Con{+f, +rest}:
-      ends(rest, m, N.Frame.next(m, w), under(Con{f, rest}, m, w, h))
-
-# A turn round
-# ------------
-
-# the word 1+i down is the word one turn further down
-def shift(+i: Nat, +k: Nat, +m: Words(), +w: Nt.Wd, +h: Same(N.Frame.down(1n+k, m, w), w)) -> {N.Frame.down(1n+i, m, w) == N.Frame.down(1n+Nat.add(k, 1n+i), m, w) : Nt.Wd}:
-  %Nw.down.add(1n+k, 1n+i, m, w) : {N.Frame.down(1n+i, m, w) == _ : Nt.Wd}
-  Equal.cong(Nt.Wd, Nt.Wd, x => N.Frame.down(i, m, x), N.Frame.next(m, w), N.Frame.next(m, N.Frame.down(1n+k, m, w)), Equal.sym(Nt.Wd, N.Frame.next(m, N.Frame.down(1n+k, m, w)), N.Frame.next(m, w), same.next(m, N.Frame.down(1n+k, m, w), w, h)))
-
-# 1+i and r turns
-def Turns(r: Nat, +k: Nat, i: Nat) -> Nat:
-  match r:
-    case 0n:
-      1n+i
-    case 1n+p:
-      Turns(p, k, Nat.add(k, 1n+i))
-
-def round(r: Nat, +k: Nat, +i: Nat, +m: Words(), +w: Nt.Wd, +h: Same(N.Frame.down(1n+k, m, w), w)) -> {N.Frame.down(1n+i, m, w) == N.Frame.down(Turns(r, k, i), m, w) : Nt.Wd}:
-  match r:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      Equal.trans(Nt.Wd, N.Frame.down(1n+i, m, w), N.Frame.down(1n+Nat.add(k, 1n+i), m, w), N.Frame.down(Turns(p, k, Nat.add(k, 1n+i)), m, w), shift(i, k, m, w, h), round(p, k, Nat.add(k, 1n+i), m, w, h))
-
-def add.up(+a: Nat, +k: Nat, +i: Nat) -> {Nat.is_le(Nat.add(a, 1n+i), Nat.add(a, Nat.add(k, 1n+i))) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.add(a, Nat.add(k, 1n+i)), Nat.add(Nat.add(a, 1n+i), k), Equal.trans(Nat, Nat.add(a, Nat.add(k, 1n+i)), Nat.add(a, Nat.add(1n+i, k)), Nat.add(Nat.add(a, 1n+i), k), Equal.cong(Nat, Nat, x => Nat.add(a, x), Nat.add(k, 1n+i), Nat.add(1n+i, k), K.add.comm(k, 1n+i)), Equal.sym(Nat, Nat.add(Nat.add(a, 1n+i), k), Nat.add(a, Nat.add(1n+i, k)), K.add.assoc(a, 1n+i, k)))) : {Nat.is_le(Nat.add(a, 1n+i), _) == True{} : Bool}
-  K.le.add(Nat.add(a, 1n+i), k)
-
-# r turns go at least r down
-def far(r: Nat, +k: Nat, +i: Nat) -> Gc.Le(Nat.add(r, 1n+i), Turns(r, k, i)):
-  match r:
-    case 0n:
-      K.le.refl(1n+i)
-    case 1n+(+p):
-      K.le.trans(1n+Nat.add(p, 1n+i), Nat.add(p, 1n+Nat.add(k, 1n+i)), Turns(p, k, Nat.add(k, 1n+i)),
-        (%Equal.sym(Nat, Nat.add(p, 1n+Nat.add(k, 1n+i)), 1n+Nat.add(p, Nat.add(k, 1n+i)), K.add.succ(p, Nat.add(k, 1n+i))) : {Nat.is_le(1n+Nat.add(p, 1n+i), _) == True{} : Bool}; add.up(p, k, i)), far(p, k, Nat.add(k, 1n+i)))
-
-def none.from(+a: Nat, +b: Nat, +m: Words(), +w: Nt.Wd, +le: Gc.Le(a, b), +h: {N.Frame.down(a, m, w) == None() : Nt.Wd}) -> {N.Frame.down(b, m, w) == None() : Nt.Wd}:
-  %K.le.sub(a, b, le) : {N.Frame.down(_, m, w) == None() : Nt.Wd}
-  %Nw.down.add(a, Nat.sub(b, a), m, w) : {_ == None() : Nt.Wd}
-  %Equal.sym(Nt.Wd, N.Frame.down(a, m, w), None(), h) : {N.Frame.down(Nat.sub(b, a), m, _) == None() : Nt.Wd}
-  Hf.down.none(Nat.sub(b, a), m)
-
-def points.of(+v: Nt.Wd, +w: Nt.Wd, h: Same(v, w)) -> Hf.Points(v):
-  ((p, _), _) = h
-  p
-
-# LEMMA
-def strict(+js: S.Frames(), +k: Nat, +m: Words(), +w: Nt.Wd, t: Held(js, m, w), +h: Same(N.Frame.down(1n+k, m, w), w)) -> Empty:
-  +r = {1n+List.length(&2, Fl.Frame, js) : Nat}
-  +l = {K.le.trans(r, Nat.add(r, 1n+k), Turns(r, k, k), K.le.add(r, 1n+k), far(r, k, k)) : Gc.Le(r, Turns(r, k, k))}
-  +e = {Equal.trans(Nt.Wd, N.Frame.down(1n+k, m, w), N.Frame.down(Turns(r, k, k), m, w), None(), round(r, k, k, m, w, h), none.from(r, Turns(r, k, k), m, w, l, ends(js, m, w, t))) : {N.Frame.down(1n+k, m, w) == None() : Nt.Wd}}
-  none.not((%e : Hf.Points(_); points.of(N.Frame.down(1n+k, m, w), w, h)))

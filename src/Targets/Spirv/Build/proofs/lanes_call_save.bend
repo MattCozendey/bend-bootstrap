@@ -65,11 +65,11 @@ def control(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +i: Nat, +x: 
 
 def quiet(+two: Nat, +e: U32, +vs: Vs(), +w: Mm.Buffers, +bs: Mm.Buffers, +us: Mm.Buffers, +md: U32, +ca: Hl.Carried(Kp.Links(), two, bs, us), +uw: S.View.of(us, 0n, two, So.Out(two, vs, w)), +hm: S.Link.is(us, two, 49, md), +cm: B.Calm.mode(md), b: Cg.Blank(two, So.Out(two, vs, w)), h: B.Root.quiet(two, e, bs)) -> B.Root.quiet(two, e, us):
   match b h:
-    case Tuple{+b20, Tuple{+b21, Tuple{+b44, Tuple{+b45, _}}}} Tuple{Tuple{+h17, _}, Tuple{Tuple{Tuple{+h119, +h104}, Tuple{_, Tuple{+h47, +lt}}}, Tuple{Tuple{+cl, Tuple{+h100, +c4}}, Tuple{+h124, Tuple{+h125, Tuple{+h127, Tuple{+h80, +h84}}}}}}}:
+    case Tuple{+b20, Tuple{+b21, Tuple{+b44, Tuple{+b45, _}}}} Tuple{Tuple{+h17, _}, Tuple{Tuple{Tuple{+h119, +h104}, Tuple{_, Tuple{+h47, +lt}}}, Tuple{Tuple{+cl, Tuple{+h100, +c4}}, Tuple{+h124, Tuple{+h125, Tuple{+h127, Tuple{+h80, Tuple{+h84, Tuple{+ln, Tuple{+h57, +l6}}}}}}}}}}:
       +v = So.Out(two, vs, w)
       ((Kp.carry(two, bs, us, 17n, 0, {==}, ca, h17), (Hl.of.view(two, v, us, 20n, 0, {==}, uw, b20), (Hl.of.view(two, v, us, 21n, 0, {==}, uw, b21), (Hl.of.view(two, v, us, 44n, 0, {==}, uw, b44), Hl.of.view(two, v, us, 45n, 0, {==}, uw, b45))))),
         (((Kp.carry(two, bs, us, 119n, 0, {==}, ca, h119), Kp.carry(two, bs, us, 104n, 0, {==}, ca, h104)), ((md, (hm, cm)), (Kp.carry(two, bs, us, 47n, e, {==}, ca, h47), lt))),
-          ((cl, (Kp.carry(two, bs, us, 100n, cl, {==}, ca, h100), c4)), (Kp.carry(two, bs, us, 124n, 0, {==}, ca, h124), (Kp.carry(two, bs, us, 125n, 0, {==}, ca, h125), (Kp.carry(two, bs, us, 127n, 0, {==}, ca, h127), (Kp.carry(two, bs, us, 80n, 0, {==}, ca, h80), Kp.carry(two, bs, us, 84n, 0, {==}, ca, h84))))))))
+          ((cl, (Kp.carry(two, bs, us, 100n, cl, {==}, ca, h100), c4)), (Kp.carry(two, bs, us, 124n, 0, {==}, ca, h124), (Kp.carry(two, bs, us, 125n, 0, {==}, ca, h125), (Kp.carry(two, bs, us, 127n, 0, {==}, ca, h127), (Kp.carry(two, bs, us, 80n, 0, {==}, ca, h80), (Kp.carry(two, bs, us, 84n, 0, {==}, ca, h84), (ln, (Kp.carry(two, bs, us, 57n, ln, {==}, ca, h57), l6))))))))))
 
 def status(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sz: So.Sized(two, w), +uw: S.View.of(us, 0n, two, So.Out(two, vs, w)), +h0: S.Control.is(w, 0, 0)) -> S.Control.is(us, 0, 0):
   control(two, vs, w, us, 0n, 0, Cg.low(two, vs, w, 0n, sz, {==}, {==}), {==}, uw, h0)

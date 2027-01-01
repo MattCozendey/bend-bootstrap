@@ -360,3 +360,28 @@ def top.start(+own9: Ow.Own, +il: Tp.Is.lane(own9), w: Fl.Way, vs: Fl.Val, +x: S
     case Fl.Way.frame{} +u:
       Vf.val.at(12n, u, z => Ss.Way.suits(Fl.Way.frame{}, z), z => SsQ.Here.all(own9, h, Re.Block.trees(Fl.Way.frame{}, f, z, fs), ws) -> Has.top(own9, Fl.Way.frame{}, z, ws, h, fs), suits, {==},
         v => hs => _ => a0 => top.frame(own9, il, ws, h, fs, f, v, hs, EQ.two(own9, h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, EQ.head(own9, h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, a0))))(all)
+
+# The noted run over the test of the room
+# ---------------------------------------
+
+def log.if(n: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +d: Nt.Ins, +c0: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: Funs(), +e: {Nt.State.test(s, o, x, y, ls) == Some{False{}} : Maybe<&2, Bool>}) -> {Lg.run(n, Nt.Ins.if{o, x, y, d, c0}, ls, s, fs) == Lg.run(n, c0, ls, s, fs) : Nt.Res}:
+  match n:
+    case 0n:
+      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(s, o, x, y, ls), Some{False{}}, e) : {Nt.Res.if(_, u => Lg.run(0n, d, ls, s, fs), u => Lg.run(0n, c0, ls, s, fs)) == Lg.run(0n, c0, ls, s, fs) : Nt.Res}
+      {==}
+    case 1n+(+p):
+      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(s, o, x, y, ls), Some{False{}}, e) : {Nt.Res.if(_, u => Lg.run(1n+p, d, ls, s, fs), u => Lg.run(1n+p, c0, ls, s, fs)) == Lg.run(1n+p, c0, ls, s, fs) : Nt.Res}
+      {==}
+
+def log(+c: Nt.Ins, +c0: Nt.Ins, +ls: Words(), +s: Nt.State, t: Co.Tested(c, c0, ls, s), +n: Nat, +fs: Funs()) -> {Lg.run(n, c, ls, s, fs) == Lg.run(n, c0, ls, s, fs) : Nt.Res}:
+  match t:
+    case Inl{e}:
+      Equal.cong(Nt.Ins, Nt.Res, z => Lg.run(n, z, ls, s, fs), c, c0, e)
+    case Inr{Tuple{+o, Tuple{+x, Tuple{+y, Tuple{+d, Tuple{e, +g}}}}}}:
+      %Equal.sym(Nt.Ins, c, Nt.Ins.if{o, x, y, d, c0}, e) : {Lg.run(n, _, ls, s, fs) == Lg.run(n, c0, ls, s, fs) : Nt.Res}
+      log.if(n, o, x, y, d, c0, ls, s, fs, g)
+
+# FACT: Noted of ./lanes_block.bend
+def said.noted(+c: Nt.Ins, +c0: Nt.Ins, +ls: Words(), +s: Nt.State, t: Co.Tested(c, c0, ls, s), +n: Nat, +fs: Funs(), +as: Adrs(), +o: Ss.Go, +j: Nat, +f: Nt.Fn, +us: Words(), +s2: Nt.State, +b: Nt.Ins, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +code: {Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, us)) == Some{b} : Maybe<&2, Nt.Ins>},
+  +e: {Lg.run(n, c0, ls, s, fs) == Lg.Logs(as, Ss9Q.Go.leg(j, o, us, s2)) : Nt.Res}) -> Hp.Ex(Nt.Res, r => Gc.And({Lg.run(n, c, ls, s, fs) == Lg.Logs(as, r) : Nt.Res}, {Ru.Hop(r, fs) == Ho.tail(j, f, us, s2) : Nt.Res})):
+  (Ss9Q.Go.leg(j, o, us, s2), (Equal.trans(Nt.Res, Lg.run(n, c, ls, s, fs), Lg.run(n, c0, ls, s, fs), Lg.Logs(as, Ss9Q.Go.leg(j, o, us, s2)), log(c, c0, ls, s, t, n, fs), e), leg.hop(o, j, f, us, s2, fs, b, names, code)))

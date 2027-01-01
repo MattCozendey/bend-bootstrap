@@ -24,7 +24,7 @@ DONE, main said yes (number 27 of the round, T20 of handover/law-changes.txt): G
           Low(vs, G.Fc()) stays as it is.
   MAKERS  only who proves Next.may.law. Last.may.law does not change.
 
-OPEN, a text of the state says too little: GAP 3, the entries and the word Join in a stop
+ACCEPTED, number 42 of the round, INSIDE puts it in with number 23: GAP 3, the entries and the word Join in a stop
   LAW     Next.may.law (lanes_near_law.bend), its clause Ents, and with it Nl.May.copies. Only for the first lane in a stop; the other states say enough.
   TEXT    lanes_now.bend, Halts.body: beside the words 44 and 45, which are 0 there, two clauses more:
             Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), 20, x), Gc.Le(U32.to_nat(x), 24n)))      how many entries
@@ -35,13 +35,24 @@ OPEN, a text of the state says too little: GAP 3, the entries and the word Join 
   TRUE    by reading: Halt calls Forget, which writes Join 0 (and Fc 0), and leaves Ent, which was at most 24 before. In the stop the lane walks in the collector, and no turn of it changes Ent or Join. Collected reads Ent from the list, where at most 24 stands.
   MAKERS  the start of a stop (HALTS: Halts.first.far of lanes_now.bend goes through Halts.body too), the turn of a stop (lanes_halt_ahead, lanes_halt_settle, lanes_grow_halt), and the files that carry it over other steps.
 
+OPEN, a text says too little: GAP 4, where the two frames of the first lane are between two turns
+  LAW     both Takes.law (lanes_near_takes.bend, lanes_near_stop.bend), their clause P.Frame for Fp and Alt, and so Next.may.law
+  TEXT    lanes_next_turn.bend, There: one clause more, for the place zh where the lane is, in all its cases but Past:
+            Framed(two, zh): Fp and Alt of zh are each Gr.U(f) with 64 <= f and 2f + 84 <= Co.Rel(two)      (P.Frame of lanes_turn_puts.bend)
+          It is as number 23 did it for Bulk (Sy.Step.cells there). For Past and for a stop the same has to come from the place of the return, and from the walk of the collector (Collects.on).
+  WHY     Between two turns the state says of the frames only that Fp is not 0 (S.Placed). Within.go and Collects.go name the variables of the machine, and no bound of Fp or Alt. Sy.Step.says has one only for a turn with a mark, and only for Fp.
+          What a turn touches (Ls.Touches.may) bounds a frame only when the turn touches it. Read and searched with grep, no counterexample judged.
+  TRUE    by reading: a call begins with its two frames in their places (Fr.Fp, Fr.Alt; Halted.at says it for a stop), and only a jump changes them, to frames of the next call. That all of them have room up to the links is not checked.
+  MAKERS  Nx.Next.law (LEMMA next of lanes_next_turn.bend), from Road.law. NOT SURE that the way there carries the frames at each step: whoever makes it has to look.
+
 PREMISES
   OTHER   Rows of lanes_stay_all.bend, the open laws of one lane: lanes_call_rows.bend (2 found, 0 refused) makes L.Turn.copies and Call.law from it
   OPEN    Nl.May.copies, from Next.may.law with its new text
-  MINE    Next.may.law whole, from two premises: lanes_near_open.bend (19 found, 0 refused) with lanes_near_takes.bend (18 found, 0 refused)
-            Takes.law (lanes_near_takes.bend)   the turn of the first lane on its way: it runs on the slice, both frames are in their places, and the instruction does what a step of the machine does
-            Stop.law (lanes_near_open.bend)     the same and the clause Ents, for the first lane in a stop. Ents there needs GAP 3
-          The entries on the way are proven: lanes_near_ents.bend (24 found, 0 refused)
+  MINE    Next.may.law whole: LEMMA next of lanes_near_may.bend, from three premises
+            Takes.law (lanes_near_takes.bend, 18 found, 0 refused)   the turn of the first lane on its way: it runs on the slice, both frames are in their places, and the instruction does what a step of the machine does
+            Takes.law (lanes_near_stop.bend, 16 found, 0 refused)    the same for the first lane in a stop
+            Counts.law (lanes_near_stop.bend)                        the two clauses of GAP 3, until number 42 of the round has them in Halts.body
+          Proven: the cases of the state (lanes_near_open.bend, 19 found, 0 refused) and the entries on the way (lanes_near_ents.bend, 24 found, 0 refused) and in a stop
 
 CLOSED with gap 1: 2 laws. Behind.law (no premise), and Call.law but for the premises OTHER.
 Closed without it: the closed state lanes_arrives_real.bend.

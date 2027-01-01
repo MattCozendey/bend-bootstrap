@@ -87,8 +87,8 @@ def wishing(+x: Me.St, +y: Me.St, +js: Vs(), +r: Le.Room(C.St.vs(x)), +j: J.Sets
       Inl{var(x, y, js, G.Mode(), G.Mode.many(), r, j, n1, a)}
     case Inr{Inl{a}}:
       Inr{Inl{var(x, y, js, G.Wish(), 0, r, j, n2, a)}}
-    case Inr{Inr{a}}:
-      Inr{Inr{var(x, y, js, G.Wish(), 2, r, j, n2, a)}}
+    case Inr{Inr{Tuple{a, b}}}:
+      Inr{Inr{(var(x, y, js, G.Wish(), 2, r, j, n2, a), var(x, y, js, G.Mode(), G.Mode.none(), r, j, n1, b))}}
 
 def wants(l: Nat, +tw: Nat, +x: Me.St, +y: Me.St, +js: Vs(), +r: Le.Room(C.St.vs(x)), +j: J.Sets(C.St.vs(x), C.St.vs(y), js), n: Nos(Wants.vars(), js), e: Asks(l, tw, C.St.bs(x), C.St.bs(y)), h: L.Wants(l, tw, x)) -> L.Wants(l, tw, y):
   match l n e h:
