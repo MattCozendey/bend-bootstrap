@@ -47,17 +47,11 @@ def Words() -> Data:
 # The functions
 # -------------
 
-# all functions of the linked program
-def New(x: Ss.Fix) -> Fns():
-  match x:
-    case Ss.Fix{+y, _, _, +st, +ps}:
-      Aw.All(y, st, ps)
-
 def Once(x: Ss.Fix) -> Data:
   Nu.DistinctKeys(Lks.Source.bodies(Lk.Fix.source(x)))
 
 # LEMMA
-def more(x: Ss.Fix, d: Once(x)) -> Mr.More(Bl.Lane.fs(x), New(x)):
+def more(x: Ss.Fix, d: Once(x)) -> Mr.More(Bl.Lane.fs(x), Wy.New(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
       +as = List.append(&2, Nt.Fun, Rl.Runtime.funs(y), Sl.Blocks.sel(st))
@@ -81,14 +75,14 @@ def funs.up(ds: Fns(), +fs: Fns(), +gs: Fns(), +m: Mr.More(fs, gs), h: Gc.Funs.i
       (found.up(Nt.Fun.find(fs, f), Nt.Fun.find(gs, f), Nt.Fun{f, n, c}, Mr.finds(fs, gs, m, f), a), funs.up(rest, fs, gs, m, b))
 
 # LEMMA
-def runs(x: Ss.Fix, d: Once(x)) -> Iq.Runs(New(x)):
+def runs(x: Ss.Fix, d: Once(x)) -> Iq.Runs(Wy.New(x)):
   match x:
     case Ss.Fix{+y, +q, +max, +st, +ps}:
-      Wy.runs.of(y, New(Ss.Fix{y, q, max, st, ps}), funs.up(Rl.Runtime.funs(y), Bl.Lane.fs(Ss.Fix{y, q, max, st, ps}), New(Ss.Fix{y, q, max, st, ps}), more(Ss.Fix{y, q, max, st, ps}, d), Sk.whole(Rl.Runtime.funs(y), st, ps, {==})))
+      Wy.runs.of(y, Wy.New(Ss.Fix{y, q, max, st, ps}), funs.up(Rl.Runtime.funs(y), Bl.Lane.fs(Ss.Fix{y, q, max, st, ps}), Wy.New(Ss.Fix{y, q, max, st, ps}), more(Ss.Fix{y, q, max, st, ps}, d), Sk.whole(Rl.Runtime.funs(y), st, ps, {==})))
 
 # the code of a function
-def code(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), New(x)), +f: Nt.Fn, +ws: Words(), +c: Nt.Ins, h: Tu.Code.is(x, f, ws, c)) -> {Wk.Code(f, ws, New(x)) == Some{c} : Maybe<&2, Nt.Ins>}:
-  Wr.code.up(Nt.Fun.find(Bl.Lane.fs(x), f), Nt.Fun.find(New(x), f), List.length(&2, Nt.Wd, ws), c, Mr.finds(Bl.Lane.fs(x), New(x), m, f), h)
+def code(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), Wy.New(x)), +f: Nt.Fn, +ws: Words(), +c: Nt.Ins, h: Tu.Code.is(x, f, ws, c)) -> {Wk.Code(f, ws, Wy.New(x)) == Some{c} : Maybe<&2, Nt.Ins>}:
+  Wr.code.up(Nt.Fun.find(Bl.Lane.fs(x), f), Nt.Fun.find(Wy.New(x), f), List.length(&2, Nt.Wd, ws), c, Mr.finds(Bl.Lane.fs(x), Wy.New(x), m, f), h)
 
 # A function takes a word at least, but for two
 # ---------------------------------------------
@@ -453,13 +447,13 @@ def nexts(n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: Fns(), by: Goes.ni
 def Same(+a: Nt.Res, +b: Nt.Res) -> Data:
   {a == b : Nt.Res}
 
-def asked.code(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), New(x)), +f: Nt.Fn, +vs: Words(), +us: Words(), h: Gc.Alt({Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), f), List.length(&2, Nt.Wd, us)) == Some{Rl.Collect.code(List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Ins>}, {Nt.Fun.find(Bl.Lane.fs(x), f) == Some{Rt.Fun.collect(List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Fun>})) ->
-  Gc.Alt({Nt.Fun.code(Nt.Fun.find(New(x), f), List.length(&2, Nt.Wd, us)) == Some{Rl.Collect.code(List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Ins>}, {Nt.Fun.find(New(x), f) == Some{Rt.Fun.collect(List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Fun>}):
+def asked.code(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), Wy.New(x)), +f: Nt.Fn, +vs: Words(), +us: Words(), h: Gc.Alt({Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), f), List.length(&2, Nt.Wd, us)) == Some{Rl.Collect.code(List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Ins>}, {Nt.Fun.find(Bl.Lane.fs(x), f) == Some{Rt.Fun.collect(List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Fun>})) ->
+  Gc.Alt({Nt.Fun.code(Nt.Fun.find(Wy.New(x), f), List.length(&2, Nt.Wd, us)) == Some{Rl.Collect.code(List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Ins>}, {Nt.Fun.find(Wy.New(x), f) == Some{Rt.Fun.collect(List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Fun>}):
   match h:
     case Inl{a}:
       Inl{code(x, m, f, us, Rl.Collect.code(List.length(&2, Nt.Wd, vs)), a)}
     case Inr{a}:
-      Inr{found.up(Nt.Fun.find(Bl.Lane.fs(x), f), Nt.Fun.find(New(x), f), Rt.Fun.collect(List.length(&2, Nt.Wd, vs)), Mr.finds(Bl.Lane.fs(x), New(x), m, f), a)}
+      Inr{found.up(Nt.Fun.find(Bl.Lane.fs(x), f), Nt.Fun.find(Wy.New(x), f), Rt.Fun.collect(List.length(&2, Nt.Wd, vs)), Mr.finds(Bl.Lane.fs(x), Wy.New(x), m, f), a)}
 
 def Body(d: Nt.Fun) -> Nt.Ins:
   match d:
@@ -495,9 +489,9 @@ def begun(m: Nat, +x: Ss.Fix, +n: Nat, +g: Nt.Fn, +us: Words(), +t: Nt.State, +e
       (c, cd)
 
 def Turned(+x: Ss.Fix, +f: Nt.Fn, +ws: Words(), +g: Nt.Fn) -> Data:
-  Gc.Alt(Out(x, g), Hp.Ex(Nt.Wd, v => Hp.Ex(Words(), vs => Hp.Ex(Nt.Wd, w => Tw.Asked(New(x), f, Con{v, vs}, w, ws, g)))))
+  Gc.Alt(Out(x, g), Hp.Ex(Nt.Wd, v => Hp.Ex(Words(), vs => Hp.Ex(Nt.Wd, w => Tw.Asked(Wy.New(x), f, Con{v, vs}, w, ws, g)))))
 
-def asked.up(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), New(x)), +f: Nt.Fn, +vs: Words(), +w: Nt.Wd, +us: Words(), +g: Nt.Fn, h: Tw.Asked(Bl.Lane.fs(x), f, vs, w, us, g)) -> Tw.Asked(New(x), f, vs, w, us, g):
+def asked.up(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), Wy.New(x)), +f: Nt.Fn, +vs: Words(), +w: Nt.Wd, +us: Words(), +g: Nt.Fn, h: Tw.Asked(Bl.Lane.fs(x), f, vs, w, us, g)) -> Tw.Asked(Wy.New(x), f, vs, w, us, g):
   (a, (b, c)) = h
   (a, (b, asked.code(x, m, f, vs, us, c)))
 
@@ -505,7 +499,7 @@ def out.nil(+x: Ss.Fix, +g: Nt.Fn, +us: Words(), +fine: Nm.Fix.fine(x), +lanes: 
   (+c, cd) = h
   none(x, g, c, fine, lanes, (%e : Tu.Code.is(x, g, _, c); cd))
 
-def turned.at(vs: Words(), +x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), New(x)), +f: Nt.Fn, +ws: Words(), +g: Nt.Fn, +us: Words(), +t: Nt.State, +n: Nat, +j: Nat, +s: Nt.State, +c: Nt.Ins, +w: Nt.Wd, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +cd: Tu.Code.is(x, f, ws, c), +e: {Ho.run(n, c, ws, s, Bl.Lane.fs(x)) == Ho.tail(j, g, us, t) : Nt.Res}, +b: Hp.Ex(Nt.Ins, c => Tu.Code.is(x, g, us, c)),
+def turned.at(vs: Words(), +x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), Wy.New(x)), +f: Nt.Fn, +ws: Words(), +g: Nt.Fn, +us: Words(), +t: Nt.State, +n: Nat, +j: Nat, +s: Nt.State, +c: Nt.Ins, +w: Nt.Wd, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +cd: Tu.Code.is(x, f, ws, c), +e: {Ho.run(n, c, ws, s, Bl.Lane.fs(x)) == Ho.tail(j, g, us, t) : Nt.Res}, +b: Hp.Ex(Nt.Ins, c => Tu.Code.is(x, g, us, c)),
   h: Tw.Asked(Bl.Lane.fs(x), f, vs, w, ws, g)) -> Turned(x, f, ws, g):
   match vs:
     case Nil{}:
@@ -513,7 +507,7 @@ def turned.at(vs: Words(), +x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), New(x)), +f: N
     case Con{+v, +vs0}:
       Inr{(v, (vs0, (w, asked.up(x, m, f, Con{v, vs0}, w, ws, g, h))))}
 
-def turned(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), New(x)), +f: Nt.Fn, +ws: Words(), +g: Nt.Fn, +us: Words(), +t: Nt.State, +n: Nat, +j: Nat, +s: Nt.State, +c: Nt.Ins, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +cd: Tu.Code.is(x, f, ws, c), +e: {Ho.run(n, c, ws, s, Bl.Lane.fs(x)) == Ho.tail(j, g, us, t) : Nt.Res}, +b: Hp.Ex(Nt.Ins, c => Tu.Code.is(x, g, us, c)),
+def turned(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), Wy.New(x)), +f: Nt.Fn, +ws: Words(), +g: Nt.Fn, +us: Words(), +t: Nt.State, +n: Nat, +j: Nat, +s: Nt.State, +c: Nt.Ins, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +cd: Tu.Code.is(x, f, ws, c), +e: {Ho.run(n, c, ws, s, Bl.Lane.fs(x)) == Ho.tail(j, g, us, t) : Nt.Res}, +b: Hp.Ex(Nt.Ins, c => Tu.Code.is(x, g, us, c)),
   h: Gc.Alt(Out(x, g), Hp.Ex(Words(), vs => Hp.Ex(Nt.Wd, w => Tw.Asked(Bl.Lane.fs(x), f, vs, w, ws, g))))) -> Turned(x, f, ws, g):
   match h:
     case Inl{o}:
@@ -535,18 +529,18 @@ def wy.has(fns: List<&2, Nt.Fn>, +f: Nt.Fn, +h: {Tu.Fns.has(fns, f) == False{} :
     case Con{+g, +rest}:
       wy.or(Nt.Fn.is_eq(g, f), rest, f, h, z => wy.has(rest, f, z))
 
-def to.wy(+x: Ss.Fix, +f: Nt.Fn, +ws: Words(), +g: Nt.Fn, h: Turned(x, f, ws, g)) -> Gc.Alt({Wy.Fns.has(N.Fns(Ss.Fix.bs(x)), g) == False{} : Bool}, Hp.Ex(Nt.Wd, v => Hp.Ex(Words(), vs => Hp.Ex(Nt.Wd, w => Tw.Asked(New(x), f, Con{v, vs}, w, ws, g))))):
+def to.wy(+x: Ss.Fix, +f: Nt.Fn, +ws: Words(), +g: Nt.Fn, h: Turned(x, f, ws, g)) -> Gc.Alt({Wy.Fns.has(N.Fns(Ss.Fix.bs(x)), g) == False{} : Bool}, Hp.Ex(Nt.Wd, v => Hp.Ex(Words(), vs => Hp.Ex(Nt.Wd, w => Tw.Asked(Wy.New(x), f, Con{v, vs}, w, ws, g))))):
   match h:
     case Inl{o}:
       Inl{wy.has(N.Fns(Ss.Fix.bs(x)), g, o)}
     case Inr{a}:
       Inr{a}
 
-def hop.up(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), New(x)), +n: Nat, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +r: Nt.Res, +nw: {Wr.Wrong(r) == False{} : Bool}, +e: {Ho.run(n, c, ws, s, Bl.Lane.fs(x)) == r : Nt.Res}) -> {Ho.run(n, c, ws, s, New(x)) == r : Nt.Res}:
-  Wr.same(r, Ho.run(n, c, ws, s, New(x)), Ho.run(n, c, ws, s, Bl.Lane.fs(x)), e, nw, Wr.hop(n, c, ws, s, Bl.Lane.fs(x), New(x), m))
+def hop.up(+x: Ss.Fix, +m: Mr.More(Bl.Lane.fs(x), Wy.New(x)), +n: Nat, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +r: Nt.Res, +nw: {Wr.Wrong(r) == False{} : Bool}, +e: {Ho.run(n, c, ws, s, Bl.Lane.fs(x)) == r : Nt.Res}) -> {Ho.run(n, c, ws, s, Wy.New(x)) == r : Nt.Res}:
+  Wr.same(r, Ho.run(n, c, ws, s, Wy.New(x)), Ho.run(n, c, ws, s, Bl.Lane.fs(x)), e, nw, Wr.hop(n, c, ws, s, Bl.Lane.fs(x), Wy.New(x), m))
 
 # LEMMA
-def alone(m: Nat, +x: Ss.Fix, +mo: Mr.More(Bl.Lane.fs(x), New(x)), +n: Nat, +f: Nt.Fn, +ws: Words(), +s: Nt.State, +e: Nt.Res, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +nw: {Wr.Wrong(e) == False{} : Bool}, h: Tu.Alone.run(m, N.Fns(Ss.Fix.bs(x)), x, n, f, ws, s, e)) -> Wy.Alone.run(m, N.Fns(Ss.Fix.bs(x)), New(x), n, f, ws, s, e):
+def alone(m: Nat, +x: Ss.Fix, +mo: Mr.More(Bl.Lane.fs(x), Wy.New(x)), +n: Nat, +f: Nt.Fn, +ws: Words(), +s: Nt.State, +e: Nt.Res, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +nw: {Wr.Wrong(e) == False{} : Bool}, h: Tu.Alone.run(m, N.Fns(Ss.Fix.bs(x)), x, n, f, ws, s, e)) -> Wy.Alone.run(m, N.Fns(Ss.Fix.bs(x)), Wy.New(x), n, f, ws, s, e):
   match m h:
     case 0n Tuple{+c, Tuple{+cd, +r}}:
       (c, (code(x, mo, f, ws, c, cd), hop.up(x, mo, n, c, ws, s, e, nw, r)))

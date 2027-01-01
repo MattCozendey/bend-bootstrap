@@ -62,7 +62,7 @@ def two(+l: Nat, g: N.Prog, x: Ss.Fix, +e: Hp.Eng, +ds: List<&2, Nat>, +v: Mm.Bu
       Equal.sym(Nat, two, Nat.double(top), t)
 
 # the functions of the environment are those of the linked program
-def funs(+l: Nat, g: N.Prog, x: Ss.Fix, +e: Hp.Eng, +ds: List<&2, Nat>) -> {I.Env.fs(Bg.Env(l, g, x, e, ds)) == Br.New(x) : List<&2, Nt.Fun>}:
+def funs(+l: Nat, g: N.Prog, x: Ss.Fix, +e: Hp.Eng, +ds: List<&2, Nat>) -> {I.Env.fs(Bg.Env(l, g, x, e, ds)) == Wy.New(x) : List<&2, Nt.Fun>}:
   match g x:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} Ss.Fix{+y0, +lq, +mx, +st, +ps}:
       {==}
