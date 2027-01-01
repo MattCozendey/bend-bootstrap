@@ -21,6 +21,7 @@ import ../../Machine/proofs/touched_there.bend as Th
 import ../../Machine/proofs/group.bend as Sl
 import ../../Link/proofs/lane_start.bend as Ln
 import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/may.bend as My
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/low.bend as Lo
@@ -163,7 +164,8 @@ def paged.of(+host: Bool, +top: Nat, +v: Mm.Buffers, h: Hb.Clean(host, top, v)) 
 
 def clean.turn(+host: Bool, +top: Nat, +vs: Tr.Vs(), +d: S.Cpu, +v: Mm.Buffers, +ws: Tr.Vs(), +d1: S.Cpu, +u: Mm.Buffers, +f: Tr.From(Nat.double(top), vs, d), +t: S.Vars.cpu(ws, d1), +tv: N.Turned(Nat.double(top), vs, v, ws, u), +two: U32, +l: Yes(Ls.Touches.may(two, F.Turn.touches(vs, v))), +h: Hb.Clean(host, top, v)) -> Hb.Clean(host, top, u):
   (_, +run) = tv
-  clean(host, top, v, u, Kp.run.size(vs, v, ws, u, run, 0), Kp.run.size(vs, v, ws, u, run, 2), Sts.kept(two, vs, v, ws, u, run, l, 1, {==}), Sts.kept(two, vs, v, ws, u, run, l, 5, {==}),
+  +l1 = {Fi.loose(F.Turn.touches(vs, v), two, l) : Yes(Fi.Touches.may(two, F.Turn.touches(vs, v)))}
+  clean(host, top, v, u, Kp.run.size(vs, v, ws, u, run, 0), Kp.run.size(vs, v, ws, u, run, 2), Sts.kept(two, vs, v, ws, u, run, l1, 1, {==}), Sts.kept(two, vs, v, ws, u, run, l1, 5, {==}),
     Pd.turn(host, Nat.double(top), d, v, d1, u, N.Turn.half(ws, u), paged.of(host, top, v, h), (vs, (ws, (f, (tv, (t, {==})))))), h)
 
 def bulk.size(+us: Tr.Vs(), +v: Mm.Buffers, +ws: Tr.Vs(), +u: Mm.Buffers, +b: U32, +run: {Mk.Turn(us, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}) -> F.Size.same(v, u, b):

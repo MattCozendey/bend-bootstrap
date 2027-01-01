@@ -21,7 +21,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/rule.bend as Ru
 import ../../Machine/proofs/like_same.bend as Sa
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
@@ -169,7 +169,7 @@ def status.same(+two: Nat, +keep: Bool, +last: Bool, +b: U32, +m: Mm.Buffers, +u
 
 # what a turn gives on both sides. q: the status that it leaves
 def Turned(+two: Nat, +i: U32, +q: U32, +vs: B.Vars(), +d1: S.Cpu, +u: Mm.Buffers, +m2: Mm.Buffers) -> Data:
-  Sigma<&2, &2, B.Vars(), ws => Sigma<&2, &2, Mm.Buffers, u2 => K.P2(K.P2(Runs(vs, u, ws, u2), Yes(Ls.Touches.may(Gr.U(two), Td.T0(vs, u)))), K.P2(K.P2(B.Ran(ws, two, d1, i, q), S.Placed(d1)),
+  Sigma<&2, &2, B.Vars(), ws => Sigma<&2, &2, Mm.Buffers, u2 => K.P2(K.P2(Runs(vs, u, ws, u2), Yes(Fi.Touches.may(Gr.U(two), Td.T0(vs, u)))), K.P2(K.P2(B.Ran(ws, two, d1, i, q), S.Placed(d1)),
     K.P2(K.P2(Ground(m2), K.P2(K.P2(Dp.Both(m2), Grows(q, m2)), S.Control.is(m2, 0, q))), K.P2(K.P2(So.Five(u, u2), S.Control.is(u2, 0, q)), K.P2(B.Count.zero(u2), Ne.Bond(two, Base(), Du.Keep(q), False{}, m2, u2))))))>>
 
 def grows.of(+q: U32, +m: Mm.Buffers, h: Gc.Alt({U32.is_eq(q, 4) == False{} : Bool}, Gc.And(S.Control.is(m, 5, 0), Question(m)))) -> Grows(q, m):

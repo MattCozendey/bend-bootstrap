@@ -13,7 +13,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_own_notes.bend as On
@@ -99,7 +99,7 @@ def passed(+g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m1: Os.Words(), +ks: 
   +to = {Onw.open(g, l, own, es, cs, s, Ah.At{x0, u0, m0, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}, vm, v, on) : Onw.Told(g, l, cs, s, x0, u0, m0, ks, hs, ms, cn, j, z, w, t, last, vm, v)}
   +rn = {Onw.run.of(g, vs, w, ws, u1, tu) : Gt.Runs(Ma.Turn(), 0, 0, vs, w, ws, u1)}
   +sa = {Itn.says(goes, last, ru, two, z, w, z1, u1, vs, ws, fr, rn, says) : Itn.Says(two, last, ru, Be.Touched(vs, w))}
-  +lo = {Itn.low.of(two, last, ru, Be.Touched(vs, w), sa) : Isy.Yes(Ls.Touches.may(Gr.U(two), Be.Touched(vs, w)))}
+  +lo = {Itn.low.of(two, last, ru, Be.Touched(vs, w), sa) : Isy.Yes(Fi.Touches.may(Gr.U(two), Be.Touched(vs, w)))}
   +f = {Itn.facts(Hs.Word.count(), g, x, l, cs, m1, ks, s, p, ms, cn, last, z, vs, vm, w, t, v, x0, u0, m0, hs, j, ws, u1, sz, st, sa, mr, fr, fm, tm, to) : Hx.Facts(Hs.Word.count(), g, x, l, cs, m1, ks, s, p, ms, cn, last, z, vs, vm, w, t, v)}
   out(g, x, l, cs, m1, ks, s, p, ms, last, z, vs, vm, w, t, v, own, es, ns, x0, u0, m0, hs, j, more, bs, start, size, wd, me, ws, u1, z1, f, la, mu, q1, mr, ((z0, q1), (lo, Isy.lent(l, own, s, p, more, w, u1, ne, co, pa))), ed,
     Bk.ended(Hs.Word.count(), g, x, l, cs, m1, ks, s, p, ms, cn, last, z, vs, vm, w, t, v, Gr.U(l), more, bs, start, size, wd, me, ws, u1, rn, f, la, Itn.goes.of(L.Deed.of(Gr.U(l), Me.St{Gt.Lane.vars(vm, more), bs}), mu), num, mr))

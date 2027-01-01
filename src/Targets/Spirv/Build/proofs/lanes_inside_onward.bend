@@ -16,7 +16,7 @@ import ../../Machine/proofs/run.bend as R
 import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/turn_same.bend as Ts
 import ../../Machine/proofs/together.bend as T
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_own_notes.bend as On
@@ -132,7 +132,7 @@ def cap(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(),
 
 # what the turn is, and where the machine is then
 def Turn(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +ws: Vs(), +u1: Mm.Buffers, +z1: S.Cpu) -> Data:
-  Gc.And(Gc.And(N.Turned(N.Prog.two(g), vs, w, ws, u1), S.Vars.cpu(ws, z1)), Gc.And(Gc.And(N.Poor(l, ws, u1), N.Rests(g, z1, u1)), Gc.And(Gc.And(S.Control.is(u1, 0, 0), S.Placed(z1)), Gc.And(Ct.Near(s, p), Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))))))
+  Gc.And(Gc.And(N.Turned(N.Prog.two(g), vs, w, ws, u1), S.Vars.cpu(ws, z1)), Gc.And(Gc.And(N.Poor(l, ws, u1), N.Rests(g, z1, u1)), Gc.And(Gc.And(S.Control.is(u1, 0, 0), S.Placed(z1)), Gc.And(Ct.Near(s, p), Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))))))
 
 def run.of(+g: N.Prog, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u1: Mm.Buffers, h: N.Turned(N.Prog.two(g), vs, w, ws, u1)) -> Gt.Runs(Ma.Turn(), 0, 0, vs, w, ws, u1):
   (_, a) = h

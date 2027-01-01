@@ -17,6 +17,7 @@ import ../../Machine/proofs/areas.bend as Ar
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/ks.bend as Ks
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Machine/proofs/may_memory.bend as Mw
 import ../../Machine/proofs/run.bend as R
@@ -225,28 +226,28 @@ def looks(+two: Nat, +last: Bool, +z: S.Cpu, +vs: Vs(), +vm: Vs(), +t: Mm.Buffer
 # What the turn stores
 # --------------------
 
-def store.zero(+g: N.Prog, +ts: T.Touches(), +i: U32, +ro: Re.Room(N.Prog.two(g)), +lo: Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +q: Ts2.In(T.Touch{True{}, 0, i}, ts)) -> Sr.Ok(g, 0n, Cells(), 0, i):
+def store.zero(+g: N.Prog, +ts: T.Touches(), +i: U32, +ro: Re.Room(N.Prog.two(g)), +lo: Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +q: Ts2.In(T.Touch{True{}, 0, i}, ts)) -> Sr.Ok(g, 0n, Cells(), 0, i):
   +two = N.Prog.two(g)
   Sr.control.in(g, 0n, Cells(), i, {==}, ro, Sr.high.one(i, Sr.high.at(ts, T.Touch{True{}, 0, i}, hi, q)), Sr.under(two, i, Sr.two.fits(two, ro), Da.may.at(ts, Gr.U(two), T.Touch{True{}, 0, i}, q, lo)))
 
 def store.one(+g: N.Prog, +i: U32, +f: Gc.Le(1n+U32.to_nat(i), 1073741824n)) -> Sr.Ok(g, 0n, Cells(), 1, i):
   Sr.memory.in(g, 0n, Cells(), Whole(), i, {==}, +j => Inr{Inl{(K.le.of_zero(Mw.Word.of(i)), Sr.ahead(0n, i, f))}})
 
-def store.at(+g: N.Prog, +ts: T.Touches(), +b: U32, +i: U32, +f: Gc.Le(1n+U32.to_nat(i), 1073741824n), +ro: Re.Room(N.Prog.two(g)), +lo: Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +q: Ts2.In(T.Touch{True{}, b, i}, ts), +c: Yes(To.Place.calm(False{}, True{}, b))) -> Sr.Ok(g, 0n, Cells(), b, i):
+def store.at(+g: N.Prog, +ts: T.Touches(), +b: U32, +i: U32, +f: Gc.Le(1n+U32.to_nat(i), 1073741824n), +ro: Re.Room(N.Prog.two(g)), +lo: Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +q: Ts2.In(T.Touch{True{}, b, i}, ts), +c: Yes(To.Place.calm(False{}, True{}, b))) -> Sr.Ok(g, 0n, Cells(), b, i):
   Ow.or.case(Sr.Ok(g, 0n, Cells(), b, i), U32.is_eq(b, 0), U32.is_eq(b, 1) || U32.is_eq(b, 2), c,
     +k => (%Equal.sym(U32, b, 0, Ow.eq(b, 0, k)) : Sr.Ok(g, 0n, Cells(), _, i); store.zero(g, ts, i, ro, lo, hi, Sr.as(ts, i, b, 0, Ow.eq(b, 0, k), q))),
     r => Ow.or.case(Sr.Ok(g, 0n, Cells(), b, i), U32.is_eq(b, 1), U32.is_eq(b, 2), r,
       +k => (%Equal.sym(U32, b, 1, Ow.eq(b, 1, k)) : Sr.Ok(g, 0n, Cells(), _, i); store.one(g, i, f)),
       +k => (%Equal.sym(U32, b, 2, Ow.eq(b, 2, k)) : Sr.Ok(g, 0n, Cells(), _, i); Sr.arrays.in(0n, g, Cells(), i, f, {==}))))
 
-def stores(as: St.Stores(), +g: N.Prog, +ts: T.Touches(), +v: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +lo: Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +ca: Yes(To.All.calm(False{}, ts)), t: St.There(as, v), d: Bo.Made(as, ts)) -> Il.Touches.ok(Sr.Puts(as), Is.Zones(g, 0n, Cells()), Ko.Start(0n, N.Prog.two(g))):
+def stores(as: St.Stores(), +g: N.Prog, +ts: T.Touches(), +v: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +lo: Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +ca: Yes(To.All.calm(False{}, ts)), t: St.There(as, v), d: Bo.Made(as, ts)) -> Il.Touches.ok(Sr.Puts(as), Is.Zones(g, 0n, Cells()), Ko.Start(0n, N.Prog.two(g))):
   match as t d:
     case Nil{} _ _:
       Unit{}
     case Con{St.Store{+b, +i, _}, +rest} Tuple{+t1, t2} Tuple{+d1, d2}:
       (store.at(g, ts, b, i, Sr.few(i, v, b, t1), ro, lo, hi, d1, Sr.calm.at(ts, False{}, T.Touch{True{}, b, i}, ca, d1)), stores(rest, g, ts, v, ro, lo, hi, ca, t2, d2))
 
-def writes(+g: N.Prog, +ts: T.Touches(), +t: Mm.Buffers, +v: Mm.Buffers, +t2: Mm.Buffers, +v2: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +lo: Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +ca: Yes(To.All.calm(False{}, ts)), d: Wt.Same(t, v, ts, t2, v2)) -> Sv.Writes(g, 0n, Cells(), v, v2):
+def writes(+g: N.Prog, +ts: T.Touches(), +t: Mm.Buffers, +v: Mm.Buffers, +t2: Mm.Buffers, +v2: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +lo: Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +ca: Yes(To.All.calm(False{}, ts)), d: Wt.Same(t, v, ts, t2, v2)) -> Sv.Writes(g, 0n, Cells(), v, v2):
   (+as, ((_, +e), ((_, +i), +q))) = d
   (Sr.Puts(as), (stores(as, g, ts, v, ro, lo, hi, ca, i, q), (as, (e, (i, Sr.made(as))))))
 
@@ -284,7 +285,7 @@ def Known(+g: N.Prog, +last: Bool, +z: S.Cpu, +vm: Vs(), +more: Vs(), +t: Mm.Buf
 def Gives(+g: N.Prog, +z1: S.Cpu, +u: Mm.Buffers, +vm: Vs(), +more: Vs(), +t: Mm.Buffers, +v: Mm.Buffers) -> Type:
   Sigma<&2, &1, Vs(), us => Sigma<&2, &1, Mm.Buffers, v3 => Next(g, z1, u, vm, more, v, us, v3) & Ah.Rises(0n, v, v3)>>
 
-def step.at(+g: N.Prog, +last: Bool, +z: S.Cpu, +vs: Vs(), +t: Mm.Buffers, +z1: S.Cpu, +ws: Vs(), +u: Mm.Buffers, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +us: Vs(), +v3: Mm.Buffers, +ts: T.Touches(), +ets: {ts == Be.Touched(vs, t) : T.Touches()}, +f: Tr.From(N.Prog.two(g), vs, z), +fm: Tr.From(N.Prog.two(g), vm, z), +cp: S.Vars.cpu(ws, z1), +pl: S.Placed(z1), +cu: S.Control.is(u, 0, 0), +rd: Yes(Wr.Reads.own(Be.Touched(vs, t), N.Prog.two(g), last)), +lo: Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +fr: Framed(vs, t),
+def step.at(+g: N.Prog, +last: Bool, +z: S.Cpu, +vs: Vs(), +t: Mm.Buffers, +z1: S.Cpu, +ws: Vs(), +u: Mm.Buffers, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +us: Vs(), +v3: Mm.Buffers, +ts: T.Touches(), +ets: {ts == Be.Touched(vs, t) : T.Touches()}, +f: Tr.From(N.Prog.two(g), vs, z), +fm: Tr.From(N.Prog.two(g), vm, z), +cp: S.Vars.cpu(ws, z1), +pl: S.Placed(z1), +cu: S.Control.is(u, 0, 0), +rd: Yes(Wr.Reads.own(Be.Touched(vs, t), N.Prog.two(g), last)), +lo: Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), +fr: Framed(vs, t),
   +own: Gt.Own(more, G.Me(), 0), +ro: Re.Room(N.Prog.two(g)), +z0: {W.Size(v, 0) == W.Size(t, 0) : Mu()}, +cv: S.Control.is(v, 0, 0), +sa: Same(t, v, N.Prog.two(g), last), +se: Sees(N.Prog.two(g), last, t, v), +r: Se2.Turn(vm, v, us, v3), +al: Se2.Alike(ws, us), +se2: Sees(N.Prog.two(g), False{}, u, v3), +d: Wt.Same(t, v, ts, u, v3)) -> Next(g, z1, u, vm, more, v, us, v3):
   +two = N.Prog.two(g)
   +ca = {(%Equal.sym(T.Touches(), ts, Be.Touched(vs, t), ets) : Yes(To.All.calm(False{}, _)); To.first(vs, t)) : Yes(To.All.calm(False{}, ts))}
@@ -304,7 +305,7 @@ def step.seen(+g: N.Prog, +last: Bool, +z: S.Cpu, +vs: Vs(), +t: Mm.Buffers, +z1
   +eb = {Equal.sym(Mm.Buffers, u, t3, et) : {t3 == u : Mm.Buffers}}
   +d = {(%eb : Wt.Same(t, v, Be.Touched(vs, t), _, v3); d0) : Wt.Same(t, v, Be.Touched(vs, t), u, v3)}
   +se2 = {(%eb : Wt.Sees(0n, Lay(), Nil{}, Nil{}, 0n, Whole(), two, False{}, u, _, v3); s2) : Sees(two, False{}, u, v3)}
-  (us, (v3, (step.at(g, last, z, vs, t, z1, ws, u, vm, more, v, us, v3, Be.Touched(vs, t), {==}, f, fm, cp, pl, cu, rd, lo, hi, fr, own, ro, z0, cv, sa, se, r, al, se2, d), Sy.rises(0n, Lay(), Nil{}, Nil{}, 0n, Whole(), two, last, t, t, v, u, u, v3, (se, se2), e))))
+  (us, (v3, (step.at(g, last, z, vs, t, z1, ws, u, vm, more, v, us, v3, Be.Touched(vs, t), {==}, f, fm, cp, pl, cu, rd, Fi.loose(Be.Touched(vs, t), Gr.U(two), lo), hi, fr, own, ro, z0, cv, sa, se, r, al, se2, d), Sy.rises(0n, Lay(), Nil{}, Nil{}, 0n, Whole(), two, last, t, t, v, u, u, v3, (se, se2), e))))
 
 def step.of(+g: N.Prog, +last: Bool, +z: S.Cpu, +vs: Vs(), +t: Mm.Buffers, +z1: S.Cpu, +ws: Vs(), +u: Mm.Buffers, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, e: Sy.Ends(0n, t, u), +kn: Known(g, last, z, vm, more, t, v), +ma: Made(N.Prog.two(g), last, z, vs, t, z1, ws, u), +se: Sees(N.Prog.two(g), last, t, v), h: Hp.Ex(Vs(), us => Hp.Ex(Mm.Buffers, v3 => Hp.Ex(Mm.Buffers, t3 => Se2.Seen(0n, Lay(), Nil{}, Nil{}, 0n, Whole(), N.Prog.two(g), t, t, vm, v, u, vs, ws, us, v3, t3))))) -> Gives(g, z1, u, vm, more, t, v):
   (+us, h1) = h

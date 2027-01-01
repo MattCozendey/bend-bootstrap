@@ -15,7 +15,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may_memory.bend as Mo
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_own_rule.bend as Os
@@ -102,7 +102,7 @@ def cap.of(l: Nat, +s: S.Space, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +e: 
       moved(v, v2, Lse.Cap.at(s), 0, e, rd)
 
 # LEMMA. v, v2: what the lane has before and after the turn. ts: what the turn touches
-def cap(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +t: Mm.Buffers, +v: Mm.Buffers, +t2: Mm.Buffers, +v2: Mm.Buffers, +ts: T.Touches(), st: Sr.Stand(n9, g, x, l, cs, m, ks, s, p), +ne: Ct.Near(s, p), +may: Yes(Mo.Touches.may(Kr.Rule(n9, x, p), ts)), +lo: Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts)), +d: Wt.Same(t, v, ts, t2, v2), h: Lse.Cap.now(l, s, v, N.Prog.two(g))) -> Lse.Cap.now(l, s, v2, N.Prog.two(g)):
+def cap(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +t: Mm.Buffers, +v: Mm.Buffers, +t2: Mm.Buffers, +v2: Mm.Buffers, +ts: T.Touches(), st: Sr.Stand(n9, g, x, l, cs, m, ks, s, p), +ne: Ct.Near(s, p), +may: Yes(Mo.Touches.may(Kr.Rule(n9, x, p), ts)), +lo: Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts)), +d: Wt.Same(t, v, ts, t2, v2), h: Lse.Cap.now(l, s, v, N.Prog.two(g))) -> Lse.Cap.now(l, s, v2, N.Prog.two(g)):
   (((_, +ey), (+wh, _)), (_, (_, +ro))) = st
   +k = {Ht.Thin(l, m, ks, s) : S.Cells}
   +y = {N.Prog.layout(g) : Rt.Layout}

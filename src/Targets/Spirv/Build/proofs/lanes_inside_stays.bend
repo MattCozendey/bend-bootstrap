@@ -17,7 +17,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/stores.bend as St
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -103,7 +103,7 @@ def low.of(+v: Mm.Buffers, +v2: Mm.Buffers, +ts: T.Touches(), +i: U32, +lt: Gc.L
 def lows(+t: Mm.Buffers, +v: Mm.Buffers, +ts: T.Touches(), +t2: Mm.Buffers, +v2: Mm.Buffers, +i: U32, +lt: Gc.Le(1n+U32.to_nat(i), 16n), hi: Mr.High.all(ts), d: Wt.Same(t, v, ts, t2, v2)) -> Keep(v, v2, 0, i):
   low.of(v, v2, ts, i, lt, hi, stands(t, v, ts, t2, v2, 0, i, d))
 
-def late.of(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +ts: T.Touches(), +i: U32, +ro: Re.Room(two), +le: Gc.Le(Sl.Slice.links(two), U32.to_nat(i)), +lo: Yes(Ls.Touches.may(Gr.U(two), ts)), h: Gc.Alt(Keep(v, v2, 0, i), Tp.In(T.Touch{True{}, 0, i}, ts))) -> Keep(v, v2, 0, i):
+def late.of(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +ts: T.Touches(), +i: U32, +ro: Re.Room(two), +le: Gc.Le(Sl.Slice.links(two), U32.to_nat(i)), +lo: Yes(Fi.Touches.may(Gr.U(two), ts)), h: Gc.Alt(Keep(v, v2, 0, i), Tp.In(T.Touch{True{}, 0, i}, ts))) -> Keep(v, v2, 0, i):
   match h:
     case Inl{e}:
       e
@@ -116,7 +116,7 @@ def link.at(+two: Nat, +j: Nat, +ro: Re.Room(two), +lt: Gc.Le(1n+j, 128n)) -> Gc
   %Equal.sym(Nat, U32.to_nat(Gr.U(n)), n, Pc.to.u(n, Nu.fits.le(Nms.n32(), n, Nat.mul(64n, Sl.Slice.size(two)), b, V.fits(two, ro)))) : Gc.Le(Sl.Slice.links(two), _)
   K.le.add(Sl.Slice.links(two), j)
 
-def words(n: Nat, +k: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +ts: T.Touches(), +t2: Mm.Buffers, +v2: Mm.Buffers, +ro: Re.Room(two), +lo: Yes(Ls.Touches.may(Gr.U(two), ts)), +d: Wt.Same(t, v, ts, t2, v2), +lt: Gc.Le(Nat.add(n, k), 128n)) -> S.Words.both(n, v, 0, Nat.add(Sl.Slice.links(two), k), v2, 0, Nat.add(Sl.Slice.links(two), k)):
+def words(n: Nat, +k: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +ts: T.Touches(), +t2: Mm.Buffers, +v2: Mm.Buffers, +ro: Re.Room(two), +lo: Yes(Fi.Touches.may(Gr.U(two), ts)), +d: Wt.Same(t, v, ts, t2, v2), +lt: Gc.Le(Nat.add(n, k), 128n)) -> S.Words.both(n, v, 0, Nat.add(Sl.Slice.links(two), k), v2, 0, Nat.add(Sl.Slice.links(two), k)):
   match n lt:
     case 0n _:
       Unit{}
@@ -128,7 +128,7 @@ def words(n: Nat, +k: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +ts: T.Tou
       (Equal.sym(Mu(), Me.Read(v2, 0, i), Me.Read(v, 0, i), late.of(two, v, v2, ts, i, ro, le, lo, stands(t, v, ts, t2, v2, 0, i, d))), words(p, k, two, t, v, ts, t2, v2, ro, lo, d, K.le.trans(Nat.add(p, k), 1n+Nat.add(p, k), 128n, K.le.right(1n, Nat.add(p, k)), lt)))
 
 # LEMMA
-def links(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +ts: T.Touches(), +t2: Mm.Buffers, +v2: Mm.Buffers, +ro: Re.Room(two), +lo: Yes(Ls.Touches.may(Gr.U(two), ts)), +d: Wt.Same(t, v, ts, t2, v2)) -> Il2.Links(two, v, v2):
+def links(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +ts: T.Touches(), +t2: Mm.Buffers, +v2: Mm.Buffers, +ro: Re.Room(two), +lo: Yes(Fi.Touches.may(Gr.U(two), ts)), +d: Wt.Same(t, v, ts, t2, v2)) -> Il2.Links(two, v, v2):
   ((%K.add.zero(Sl.Slice.links(two)) : S.Words.both(96n, v, 0, _, v2, 0, _); words(96n, 0n, two, t, v, ts, t2, v2, ro, lo, d, {==})), words(28n, 100n, two, t, v, ts, t2, v2, ro, lo, d, {==}))
 
 # A word between them

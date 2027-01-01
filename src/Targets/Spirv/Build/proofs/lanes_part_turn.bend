@@ -32,6 +32,7 @@ import ./lanes_ticks.bend as Tk
 import ./lanes_track.bend as Tr
 import ./lanes_turn_reads.bend as Re
 import ./lanes_walk_reads.bend as Wr
+import ./lanes_says.bend as Sy
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -106,7 +107,7 @@ def any(ts: To.Touches()) -> Yes(Mo.Touches.may(Ck.Rule.all(), ts)):
 # --------
 
 def Sure(+two: Nat, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
-  Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, Nil{}), Gc.And(Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And(Yes(Lo.Touches.may(Gr.U(two), St.T0(vs, v))), Gc.And(Yes(Mo.Touches.may(Ck.Rule.all(), St.T0(vs, v))), Yes(Wr.Reads.own(St.T0(vs, v), two, waits)))))), S.Control.is(v, 0, 0)))
+  Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, Nil{}), Gc.And(Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And(Sy.May(Gr.U(two), d, St.T0(vs, v)), Gc.And(Yes(Mo.Touches.may(Ck.Rule.all(), St.T0(vs, v))), Yes(Wr.Reads.own(St.T0(vs, v), two, waits)))))), S.Control.is(v, 0, 0)))
 
 def sure.of(+two: Nat, +waits: Bool, +n: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +r: U32, +l: U32, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +w: Mm.Buffers, +z0: S.Control.is(v, 0, 0), +pn: Tk.Plain(v, pc), +ne: {U32.is_eq(n, 49) == False{} : Bool}, +o: Op(v, pc, n),
   +lo: Yes(Lo.Touches.may(Gr.U(two), St.T0(S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two)), v))), +ow: Yes(Wr.Reads.own(St.T0(S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two)), v), two, waits)),
@@ -117,7 +118,7 @@ def sure.of(+two: Nat, +waits: Bool, +n: U32, +pc: U32, +fp: U32, +alt: U32, +sp
   +fr = {({==}, (cu, {==})) : Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc})}
   +e = {half(two, S.Cpu{pc, fp, alt, sp, acc}, pc, v, us, ws, w, n, ne, o, fr, {==}, run) : {N.Turn.half(ws, w) == Nil{} : N.Halfs()}}
   ((us, (ws, (fr, (((z0, Inl{Tk.unmarked(us, pc, fp, alt, sp, acc, Gr.U(two), v, cu, pn)}), run), (Tk.cpu(ws, S.Cpu{pc2, fp2, alt2, sp2, acc2}, Gr.U(two), w, (r, (l, seen))), Equal.sym(N.Halfs(), N.Turn.half(ws, w), Nil{}, e)))))),
-    ((us, (fr, (lo, (any(St.T0(us, v)), ow)))), z0))
+    ((us, (fr, (Inl{lo}, (any(St.T0(us, v)), ow)))), z0))
 
 def sure.two(+two: Nat, +waits: Bool, +n: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +r: U32, +l: U32, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +w: Mm.Buffers, +f: Re.Fits(two), +z0: S.Control.is(v, 0, 0), +pn: Tk.Plain(v, pc), +ne: {U32.is_eq(n, 49) == False{} : Bool}, +o: Op(v, pc, n),
   h: K.P2(T.Is(R.Run(Ma.Turn(), 0, 0, S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two)), v), T.Kept{r, l, pc2, fp2, alt2, sp2, Gr.U(two), acc2, w}), My.Fine(Gr.U(two), Ma.Turn(), 0, 0, S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two)), v))) -> Sure(two, waits, S.Cpu{pc, fp, alt, sp, acc}, v, S.Cpu{pc2, fp2, alt2, sp2, acc2}, w):

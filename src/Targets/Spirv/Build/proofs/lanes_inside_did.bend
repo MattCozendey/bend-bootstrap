@@ -17,7 +17,7 @@ import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/together_exp.bend as Xt
 import ../../Machine/proofs/may_memory.bend as Mo
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_own_view.bend as O
@@ -68,12 +68,12 @@ def highs(xs: T.Touches(), +ts: T.Touches(), s: Xt.Subs(xs, ts), +h: Mr.High.all
     case Con{+x, rest} Tuple{a, r}:
       (Sr.high.at(ts, x, h, a), highs(rest, ts, r, h))
 
-def lows(xs: T.Touches(), +ts: T.Touches(), +two: U32, s: Xt.Subs(xs, ts), +h: Yes(Ls.Touches.may(two, ts))) -> Yes(Ls.Touches.may(two, xs)):
+def lows(xs: T.Touches(), +ts: T.Touches(), +two: U32, s: Xt.Subs(xs, ts), +h: Yes(Fi.Touches.may(two, ts))) -> Yes(Fi.Touches.may(two, xs)):
   match xs s:
     case Nil{} _:
       {==}
     case Con{+x, +rest} Tuple{a, r}:
-      K.and.i(Ls.Touch.may(two, x), Ls.Touches.may(two, rest), Da.may.at(ts, two, x, a, h), lows(rest, ts, two, r, h))
+      K.and.i(Fi.Touch.may(two, x), Fi.Touches.may(two, rest), Da.may.at(ts, two, x, a, h), lows(rest, ts, two, r, h))
 
 # the turn leaves no status
 def calm.high(+u: Mm.Buffers, +ts: T.Touches(), +z: S.Control.is(u, 0, 0), h: Mr.High(u, ts)) -> Mr.High.all(ts):
@@ -106,16 +106,16 @@ def lent(l: Nat, own: Maybe<&2, S.Own>, +s: S.Space, +p: Bl.Where, +more: Vs(), 
 
 # what is asked besides the facts of the turn: the lane and the walk have no status, and the turn stores where a turn may (./lanes_stays.bend)
 def Asks(+l: Nat, +own: Maybe<&2, S.Own>, +two: Nat, +s: S.Space, +p: Bl.Where, +more: Vs(), +vs: Vs(), +w: Mm.Buffers, +u1: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Control.is(v, 0, 0), S.Control.is(u1, 0, 0)), Gc.And(Yes(Ls.Touches.may(Gr.U(two), Be.Touched(vs, w))), Lent(l, own, s, p, more, w, u1)))
+  Gc.And(Gc.And(S.Control.is(v, 0, 0), S.Control.is(u1, 0, 0)), Gc.And(Yes(Fi.Touches.may(Gr.U(two), Be.Touched(vs, w))), Lent(l, own, s, p, more, w, u1)))
 
 def Parts(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +ts: T.Touches(), +u1: Mm.Buffers, +t3: Mm.Buffers, +v3: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Sr.Stand(n9, g, x, l, cs, m, ks, s, p), Sr.Fine(n9, g, x, l, p, ts)), Gc.And(Wt.Same(t, v, ts, t3, v3), Gc.And(Sy.Two(l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), last, w, t, v, u1, t3, v3), O.Frees(On.Notes(ys, n, s), ts))))
 
-def parts.of(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +u1: Mm.Buffers, +v3: Mm.Buffers, +t3: Mm.Buffers, +ts: T.Touches(), +st: Sr.Stand(n9, g, x, l, cs, m, ks, s, p), +sm: Wt.Same(t, v, ts, t3, v3), +tw: Sy.Two(l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), last, w, t, v, u1, t3, v3), +ca: Yes(To.All.calm(Ow.Helps(l), ts)), +lo: Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), go: Pt.Good(Kr.Rule(n9, x, p), On.Notes(ys, n, s), l, N.Prog.two(g), last, ts)) -> Parts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, ts, u1, t3, v3):
+def parts.of(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +u1: Mm.Buffers, +v3: Mm.Buffers, +t3: Mm.Buffers, +ts: T.Touches(), +st: Sr.Stand(n9, g, x, l, cs, m, ks, s, p), +sm: Wt.Same(t, v, ts, t3, v3), +tw: Sy.Two(l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), last, w, t, v, u1, t3, v3), +ca: Yes(To.All.calm(Ow.Helps(l), ts)), +lo: Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts)), +hi: Mr.High.all(ts), go: Pt.Good(Kr.Rule(n9, x, p), On.Notes(ys, n, s), l, N.Prog.two(g), last, ts)) -> Parts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, ts, u1, t3, v3):
   ((+a, _), (+fr, +fi)) = go
   ((st, ((a, lo), (ca, (fi, hi)))), (sm, (tw, fr)))
 
-def parts(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +ws: Vs(), +u1: Mm.Buffers, +us: Vs(), +v3: Mm.Buffers, +t3: Mm.Buffers, +ts: T.Touches(), +more: Vs(), f: Hx.Facts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v), h: Mr.More(l, N.Prog.two(g), Kr.Rule(n9, x, p), On.Notes(ys, n, s), vs, w, ws, u1), dn: En.Done(l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), vs, vm, more, w, t, v, ws, u1, us, v3, t3, ts), +z1: S.Control.is(u1, 0, 0), +lo: Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))) -> Parts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, ts, u1, t3, v3):
+def parts(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +ws: Vs(), +u1: Mm.Buffers, +us: Vs(), +v3: Mm.Buffers, +t3: Mm.Buffers, +ts: T.Touches(), +more: Vs(), f: Hx.Facts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v), h: Mr.More(l, N.Prog.two(g), Kr.Rule(n9, x, p), On.Notes(ys, n, s), vs, w, ws, u1), dn: En.Done(l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), vs, vm, more, w, t, v, ws, u1, us, v3, t3, ts), +z1: S.Control.is(u1, 0, 0), +lo: Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))) -> Parts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, ts, u1, t3, v3):
   ((_, +st), ((+go, +se), _)) = f
   (_, (_, (_, +hi))) = h
   (_, (+se2, (+sm, (+su, +ca)))) = dn
@@ -129,7 +129,7 @@ def may.of(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +p: Bl.Where, +ts: T.Touch
   ((a, _), _) = h
   a
 
-def low.of(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +p: Bl.Where, +ts: T.Touches(), h: Sr.Fine(n9, g, x, l, p, ts)) -> Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts)):
+def low.of(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +p: Bl.Where, +ts: T.Touches(), h: Sr.Fine(n9, g, x, l, p, ts)) -> Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts)):
   ((_, a), _) = h
   a
 
@@ -141,7 +141,7 @@ def did.of(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words
   ((+st, +fi), (+sm, (+tw, +fr))) = d
   +ro = {room.of(n9, g, x, l, cs, m, ks, s, p, st) : Re.Room(N.Prog.two(g))}
   +may = {may.of(n9, g, x, l, p, ts, fi) : Yes(Mo.Touches.may(Kr.Rule(n9, x, p), ts))}
-  +lo = {low.of(n9, g, x, l, p, ts, fi) : Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts))}
+  +lo = {low.of(n9, g, x, l, p, ts, fi) : Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts))}
   +hi = {high.of(n9, g, x, l, p, ts, fi) : Mr.High.all(ts)}
   +li = {Sy.links(N.Prog.two(g), t, v, ts, t3, v3, ro, lo, sm) : Il2.Links(N.Prog.two(g), v, v3)}
   ((tu, Equal.trans(Mu(), Me.Read(v3, 0, 0), Me.Read(v, 0, 0), Some{0}, Sy.lows(t, v, ts, t3, v3, 0, {==}, hi, sm), z0)), ((Sr.writes(n9, g, x, l, cs, m, ks, s, p, ts, t, v, t3, v3, st, fi, sm), li), (Sy.calm(l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), last, w, t, v, u1, t3, v3, tw, li, sy),

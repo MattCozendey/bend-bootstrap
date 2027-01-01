@@ -25,6 +25,7 @@ import ../../Machine/proofs/spared.bend as Sp
 import ../../Machine/proofs/left.bend as Lf
 import ../../Machine/proofs/blind.bend as Bl
 import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/may_memory.bend as Mo
 import ../../Machine/proofs/host/rule.bend as Ru
 import ../../Machine/proofs/like_same.bend as Sa
@@ -70,12 +71,12 @@ def Runs(+vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
 # A word that no turn touches
 # ---------------------------
 
-def not.write(b: Bool, +two: U32, +i: U32, +j: U32, e: {U32.is_eq(j, i) == b : Bool}, +o: Off(Ls.Writes(two, j)), h: Yes(Ls.Writes(two, i))) -> Yes(Bool.not(b)):
+def not.write(b: Bool, +two: U32, +i: U32, +j: U32, e: {U32.is_eq(j, i) == b : Bool}, +o: Off(Fi.Writes(two, j)), h: Yes(Fi.Writes(two, i))) -> Yes(Bool.not(b)):
   match b:
     case False{}:
       {==}
     case True{}:
-      K.ft(Yes(False{}), Equal.trans(Bool, True{}, Ls.Writes(two, i), False{}, Equal.sym(Bool, Ls.Writes(two, i), True{}, h), (%Q.eq.of(j, i, e) : Off(Ls.Writes(two, _)); o)))
+      K.ft(Yes(False{}), Equal.trans(Bool, True{}, Fi.Writes(two, i), False{}, Equal.sym(Bool, Fi.Writes(two, i), True{}, h), (%Q.eq.of(j, i, e) : Off(Fi.Writes(two, _)); o)))
 
 def not.read(b: Bool, +two: U32, +i: U32, +j: U32, e: {U32.is_eq(j, i) == b : Bool}, +o: Off(Ls.Reads.in(two, j)), h: Yes(Ls.Reads.in(two, i))) -> Yes(Bool.not(b)):
   match b:
@@ -84,12 +85,12 @@ def not.read(b: Bool, +two: U32, +i: U32, +j: U32, e: {U32.is_eq(j, i) == b : Bo
     case True{}:
       K.ft(Yes(False{}), Equal.trans(Bool, True{}, Ls.Reads.in(two, i), False{}, Equal.sym(Bool, Ls.Reads.in(two, i), True{}, h), (%Q.eq.of(j, i, e) : Off(Ls.Reads.in(two, _)); o)))
 
-def apart.write(c: Bool, +two: U32, +b: U32, +i: U32, +j: U32, +e: {U32.is_eq(0, b) == c : Bool}, +o: Off(Ls.Writes(two, j)), h: Yes(Bool.not(U32.is_eq(b, 0)) || Ls.Writes(two, i))) -> Yes(Bool.or(Bool.not(c), Bool.not(U32.is_eq(j, i)))):
+def apart.write(c: Bool, +two: U32, +b: U32, +i: U32, +j: U32, +e: {U32.is_eq(0, b) == c : Bool}, +o: Off(Fi.Writes(two, j)), h: Yes(Bool.not(U32.is_eq(b, 0)) || Fi.Writes(two, i))) -> Yes(Bool.or(Bool.not(c), Bool.not(U32.is_eq(j, i)))):
   match c:
     case False{}:
       {==}
     case True{}:
-      not.write(U32.is_eq(j, i), two, i, j, {==}, o, (%Q.eq.sym(0, b, True{}, e) : Yes(Bool.not(_) || Ls.Writes(two, i)); h))
+      not.write(U32.is_eq(j, i), two, i, j, {==}, o, (%Q.eq.sym(0, b, True{}, e) : Yes(Bool.not(_) || Fi.Writes(two, i)); h))
 
 def apart.read(c: Bool, +two: U32, +b: U32, +i: U32, +j: U32, +e: {U32.is_eq(0, b) == c : Bool}, +o: Off(Ls.Reads.in(two, j)), h: Yes(Bool.not(U32.is_eq(b, 0)) || Ls.Reads.in(two, i))) -> Yes(Bool.or(Bool.not(c), Bool.not(U32.is_eq(j, i)))):
   match c:
@@ -98,36 +99,36 @@ def apart.read(c: Bool, +two: U32, +b: U32, +i: U32, +j: U32, +e: {U32.is_eq(0, 
     case True{}:
       not.read(U32.is_eq(j, i), two, i, j, {==}, o, (%Q.eq.sym(0, b, True{}, e) : Yes(Bool.not(_) || Ls.Reads.in(two, i)); h))
 
-def miss(ts: T.Touches(), +two: U32, +j: U32, +o: Off(Ls.Writes(two, j)), +r: Off(Ls.Reads.in(two, j)), +h: Yes(Ls.Touches.may(two, ts))) -> Bl.Miss(ts, 0, j):
+def miss(ts: T.Touches(), +two: U32, +j: U32, +o: Off(Fi.Writes(two, j)), +r: Off(Ls.Reads.in(two, j)), +h: Yes(Fi.Touches.may(two, ts))) -> Bl.Miss(ts, 0, j):
   match ts:
     case Nil{}:
       Unit{}
     case Con{T.Touch{False{}, +b, +i}, +rest}:
-      (apart.read(U32.is_eq(0, b), two, b, i, j, {==}, r, K.and.l(Ls.Touch.may(two, T.Touch{False{}, b, i}), Ls.Touches.may(two, rest), h)), miss(rest, two, j, o, r, K.and.r(Ls.Touch.may(two, T.Touch{False{}, b, i}), Ls.Touches.may(two, rest), h)))
+      (apart.read(U32.is_eq(0, b), two, b, i, j, {==}, r, K.and.l(Fi.Touch.may(two, T.Touch{False{}, b, i}), Fi.Touches.may(two, rest), h)), miss(rest, two, j, o, r, K.and.r(Fi.Touch.may(two, T.Touch{False{}, b, i}), Fi.Touches.may(two, rest), h)))
     case Con{T.Touch{True{}, +b, +i}, +rest}:
-      (apart.write(U32.is_eq(0, b), two, b, i, j, {==}, o, K.and.l(Ls.Touch.may(two, T.Touch{True{}, b, i}), Ls.Touches.may(two, rest), h)), miss(rest, two, j, o, r, K.and.r(Ls.Touch.may(two, T.Touch{True{}, b, i}), Ls.Touches.may(two, rest), h)))
+      (apart.write(U32.is_eq(0, b), two, b, i, j, {==}, o, K.and.l(Fi.Touch.may(two, T.Touch{True{}, b, i}), Fi.Touches.may(two, rest), h)), miss(rest, two, j, o, r, K.and.r(Fi.Touch.may(two, T.Touch{True{}, b, i}), Fi.Touches.may(two, rest), h)))
 
-def touch.spares(t: T.Touch, +two: U32, +j: U32, +o: Off(Ls.Writes(two, j)), h: Yes(Ls.Touch.may(two, t))) -> Yes(Sp.Touch.spares(t, 0, j)):
+def touch.spares(t: T.Touch, +two: U32, +j: U32, +o: Off(Fi.Writes(two, j)), h: Yes(Fi.Touch.may(two, t))) -> Yes(Sp.Touch.spares(t, 0, j)):
   match t h:
     case T.Touch{False{}, _, _} _:
       {==}
     case T.Touch{True{}, +b, +i} h0:
       apart.write(U32.is_eq(0, b), two, b, i, j, {==}, o, h0)
 
-def spares(ts: T.Touches(), +two: U32, +j: U32, +o: Off(Ls.Writes(two, j)), +h: Yes(Ls.Touches.may(two, ts))) -> Yes(Sp.Spares(ts, 0, j)):
+def spares(ts: T.Touches(), +two: U32, +j: U32, +o: Off(Fi.Writes(two, j)), +h: Yes(Fi.Touches.may(two, ts))) -> Yes(Sp.Spares(ts, 0, j)):
   match ts:
     case Nil{}:
       {==}
     case Con{+t, +rest}:
-      K.and.i(Sp.Touch.spares(t, 0, j), Sp.Spares(rest, 0, j), touch.spares(t, two, j, o, K.and.l(Ls.Touch.may(two, t), Ls.Touches.may(two, rest), h)), spares(rest, two, j, o, K.and.r(Ls.Touch.may(two, t), Ls.Touches.may(two, rest), h)))
+      K.and.i(Sp.Touch.spares(t, 0, j), Sp.Spares(rest, 0, j), touch.spares(t, two, j, o, K.and.l(Fi.Touch.may(two, t), Fi.Touches.may(two, rest), h)), spares(rest, two, j, o, K.and.r(Fi.Touch.may(two, t), Fi.Touches.may(two, rest), h)))
 
 # LEMMA
-def blind(+two: U32, +vs: Vs(), +v: Mm.Buffers, +h: Yes(Ls.Touches.may(two, T0(vs, v)))) -> Ri.Blind(vs, v):
+def blind(+two: U32, +vs: Vs(), +v: Mm.Buffers, +h: Yes(Fi.Touches.may(two, T0(vs, v)))) -> Ri.Blind(vs, v):
   ((miss(T0(vs, v), two, 2, {==}, {==}, h), (miss(T0(vs, v), two, 6, {==}, {==}, h), (miss(T0(vs, v), two, 7, {==}, {==}, h), (miss(T0(vs, v), two, 8, {==}, {==}, h), (miss(T0(vs, v), two, 9, {==}, {==}, h), (miss(T0(vs, v), two, 10, {==}, {==}, h), Unit{})))))),
     (miss(T0(vs, v), two, 1, {==}, {==}, h), (miss(T0(vs, v), two, 46, {==}, {==}, h), (miss(T0(vs, v), two, 47, {==}, {==}, h), (miss(T0(vs, v), two, 48, {==}, {==}, h), (miss(T0(vs, v), two, 49, {==}, {==}, h), Unit{}))))))
 
 # LEMMA
-def kept(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +run: Runs(vs, v, ws, w), +h: Yes(Ls.Touches.may(two, T0(vs, v))), +j: U32, o: Off(Ls.Writes(two, j))) -> {Me.Read(w, 0, j) == Me.Read(v, 0, j) : Mu()}:
+def kept(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +run: Runs(vs, v, ws, w), +h: Yes(Fi.Touches.may(two, T0(vs, v))), +j: U32, o: Off(Fi.Writes(two, j))) -> {Me.Read(w, 0, j) == Me.Read(v, 0, j) : Mu()}:
   K.p2.fst({Me.Read(w, 0, j) == Me.Read(v, 0, j) : Mu()}, {W.Size(w, 0) == W.Size(v, 0) : Mu()}, Sp.code(Ma.Turn(), 0, 0, 0, vs, v, Me.St{ws, w}, 0, j, run, spares(T0(vs, v), two, j, o, h)))
 
 def and.off(a: Bool, b: Bool, h: Off(b)) -> Off(a && b):
@@ -141,11 +142,11 @@ def two.fits(+two: Nat, +f: Ac.Fits(two)) -> Fn.Fits(two):
   Nm.fits.le(Nu.n32(), two, Sl.Slice.size(two), K.le.trans(two, Nat.mul(32n, two), Sl.Slice.size(two), K.le.add(two, Nat.mul(31n, two)), (%K.add.comm(Nat.mul(32n, two), 256n) : Gc.Le(Nat.mul(32n, two), _); K.le.add(Nat.mul(32n, two), 256n))), Ac.size.fits(two, f))
 
 # a word behind the machine of the lane
-def past(+two: Nat, +f: Ac.Fits(two), +p: Nat, +l: {Nat.is_lt(p, 128n) == True{} : Bool}) -> Off(Ls.Writes(Gr.U(two), Gr.U(Nat.add(Sl.Slice.links(two), p)))):
+def past(+two: Nat, +f: Ac.Fits(two), +p: Nat, +l: {Nat.is_lt(p, 128n) == True{} : Bool}) -> Off(Fi.Writes(Gr.U(two), Gr.U(Nat.add(Sl.Slice.links(two), p)))):
   +i = {Nat.add(Sl.Slice.links(two), p) : Nat}
-  and.off(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], Gr.U(i))), Ls.Under(Gr.U(two), Gr.U(i)), (%Nm.u32.from(two) : Lf.Past(_, Gr.U(i)); Bd.past(two, i, two.fits(two, f), Ac.link.fits(p, two, f, l), K.le.add(Sl.Slice.links(two), p))))
+  and.off(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], Gr.U(i))), Ls.Under(Gr.U(two), Gr.U(i)), (%Nm.u32.from(two) : Lf.Past(_, Gr.U(i)); Bd.past(two, i, two.fits(two, f), Ac.link.fits(p, two, f, l), K.le.add(Sl.Slice.links(two), p))))
 
-def words(n: Nat, +two: Nat, +f: Ac.Fits(two), +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +run: Runs(vs, v, ws, w), +h: Yes(Ls.Touches.may(Gr.U(two), T0(vs, v))), +l: Gc.Le(n, 128n)) -> S.Words.both(n, v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)):
+def words(n: Nat, +two: Nat, +f: Ac.Fits(two), +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +run: Runs(vs, v, ws, w), +h: Yes(Fi.Touches.may(Gr.U(two), T0(vs, v))), +l: Gc.Le(n, 128n)) -> S.Words.both(n, v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)):
   match n:
     case 0n:
       Unit{}
@@ -411,7 +412,7 @@ def ends.at(+more: Bool, +w: Mm.Buffers, +q: U32, +s: S.Control.is(w, 0, q), h: 
       Inr{(%K.some.inj(U32, p, q, Equal.trans(Mu(), Some{p}, Me.Read(w, 0, 0), Some{q}, Equal.sym(Mu(), Me.Read(w, 0, 0), Some{p}, sp), s)) : Ca.Status(_); k)}
 
 def turned.q(+q: U32, +two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, +ws: Vs(), +y: S.Cpu, +w: Mm.Buffers, +r: Ck.Rule, +more: Bool, +f: Ac.Fits(two), +rn: B.Runs(vs, two, z, i), +run: Runs(vs, v, ws, w), +cy: S.Vars.cpu(ws, y), pl: S.Placed(z), +z0: S.Control.is(v, 0, 0), sc: N.Scan.none(v, two),
-  +may: Yes(Ls.Touches.may(Gr.U(two), T0(vs, v))), mo: Mo.Yes(Mo.Touches.may(r, T0(vs, v))), +s: S.Control.is(w, 0, q), +h: Yes(Sy.Status.of(Some{q}, more, Ru.Asks.of(Some{q}, Some{Sy.Cpu.fp(y)}, Me.Read(w, 0, 3), Me.Read(w, 0, 5)))), ok: Ends(more, w)) -> Turned(two, i, vs, z, v, y, w, r):
+  +may: Yes(Fi.Touches.may(Gr.U(two), T0(vs, v))), mo: Mo.Yes(Mo.Touches.may(r, T0(vs, v))), +s: S.Control.is(w, 0, q), +h: Yes(Sy.Status.of(Some{q}, more, Ru.Asks.of(Some{q}, Some{Sy.Cpu.fp(y)}, Me.Read(w, 0, 3), Me.Read(w, 0, 5)))), ok: Ends(more, w)) -> Turned(two, i, vs, z, v, y, w, r):
   (+fu, (+cz, (+t, (+hr, +hl)))) = rn
   (ws, (q, (((run, ((Lg.full.back(ws, Gt.turn.full(vs, v, ws, w, Lg.full.to(vs, fu), run)), (cy, (Wm.two.turn(vs, v, ws, w, Gr.U(two), t, run), counts(vs, v, ws, w, i, q, hr, hl, (%s : Sa.Alt(Yes(Mst.Nope(_)), Mst.Stopped(ws)); Mst.stops(Gr.U(two), vs, v, ws, w, z0, may, run)), run, Gt.mid(vs, v, Me.St{ws, w}, run))))),
       (s, (words(128n, two, f, vs, v, ws, w, run, may, {==}), (placed(y, z, q, more, vs, ws, Me.Read(w, 0, 3), Me.Read(w, 0, 5), cz, cy, pl, h, (%s : Sa.Alt(Yes(Mst.Nope(_)), {Mst.At(ws, Ma.Fp()) == Mst.At(vs, Ma.Fp()) : Mu()}); Msf.stays(Gr.U(two), vs, v, ws, w, z0, may, run))),
@@ -419,7 +420,7 @@ def turned.q(+q: U32, +two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, 
     (blind(Gr.U(two), vs, v, may), Inr{sc})), mo)))
 
 def turned.at(a: Mu(), +two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, +ws: Vs(), +y: S.Cpu, +w: Mm.Buffers, +r: Ck.Rule, +more: Bool, +f: Ac.Fits(two), +rn: B.Runs(vs, two, z, i), +run: Runs(vs, v, ws, w), +cy: S.Vars.cpu(ws, y), pl: S.Placed(z), +z0: S.Control.is(v, 0, 0), sc: N.Scan.none(v, two),
-  +may: Yes(Ls.Touches.may(Gr.U(two), T0(vs, v))), mo: Mo.Yes(Mo.Touches.may(r, T0(vs, v))), +s: {Me.Read(w, 0, 0) == a : Mu()}, h: Yes(Sy.Status.of(a, more, Ru.Asks.of(a, Some{Sy.Cpu.fp(y)}, Me.Read(w, 0, 3), Me.Read(w, 0, 5)))), ok: Ends(more, w)) -> Turned(two, i, vs, z, v, y, w, r):
+  +may: Yes(Fi.Touches.may(Gr.U(two), T0(vs, v))), mo: Mo.Yes(Mo.Touches.may(r, T0(vs, v))), +s: {Me.Read(w, 0, 0) == a : Mu()}, h: Yes(Sy.Status.of(a, more, Ru.Asks.of(a, Some{Sy.Cpu.fp(y)}, Me.Read(w, 0, 3), Me.Read(w, 0, 5)))), ok: Ends(more, w)) -> Turned(two, i, vs, z, v, y, w, r):
   match a:
     case None{}:
       K.ff(Turned(two, i, vs, z, v, y, w, r), h)
@@ -432,7 +433,7 @@ def turned.of(+two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cp
   (+ws, (+run, +cy)) = m
   (h, (+us, ((+fv, (cu, tu)), (+mu, (mo, _))))) = says
   +e = {Equal.sym(T.Touches(), T0(vs, v), T0(us, v), Dt.turn(vs, us, v, Me.St{ws, w}, Wm.agree(vs, us, z, Gr.U(two), Lg.full.to(vs, fu), fv, cz, cu, t, tu), Lg.full.to(vs, fu), fv, run)) : {T0(us, v) == T0(vs, v) : T.Touches()}}
-  turned.at(Me.Read(w, 0, 0), two, i, vs, z, v, ws, y, w, r, more, f, rn, run, cy, pl, z0, sc, (%e : Yes(Ls.Touches.may(Gr.U(two), _)); mu), (%e : Mo.Yes(Mo.Touches.may(r, _)); mo), {==}, h, ok)
+  turned.at(Me.Read(w, 0, 0), two, i, vs, z, v, ws, y, w, r, more, f, rn, run, cy, pl, z0, sc, (%e : Yes(Fi.Touches.may(Gr.U(two), _)); Sy.may.first(Gr.U(two), z, T0(us, v), mu)), (%e : Mo.Yes(Mo.Touches.may(r, _)); mo), {==}, h, ok)
 
 # LEMMA
 def turned(+two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +r: Ck.Rule, +more: Bool, +last: Bool, +f: Ac.Fits(two), +rn: B.Runs(vs, two, z, i), pl: S.Placed(z), +z0: S.Control.is(v, 0, 0), sc: N.Scan.none(v, two), st: Tr.Step(Tr.Act.turn{}, two, z, v, y, w, gs),

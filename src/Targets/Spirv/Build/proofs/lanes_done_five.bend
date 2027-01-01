@@ -5,7 +5,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/together_exp.bend as Xt
 import ../../Machine/proofs/together_law.bend as Tl
@@ -149,7 +149,7 @@ def Told(q: Now, +f: Mu(), +vs: Vs(), +r: Mu(), +r5: Mu()) -> Data:
 def Rel(pp: Pp, +q: Now, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   match pp:
     case Pp{+r, +two, +f}:
-      K.P2({m == u : Mm.Buffers}, K.P2(Yes(Ls.Touches.may(two, r)), Told(q, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5))))
+      K.P2({m == u : Mm.Buffers}, K.P2(Yes(Fi.Touches.may(two, r)), Told(q, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5))))
 
 def reads(+pp: Pp, +q: Now, +vs: Vs(), +b: U32, +i: U32, +y: U32, +m: Mm.Buffers, +u: Mm.Buffers, a: Rel(pp, q, vs, m, u), lo: Yes(Lf.Four(b)), g: St.In(T.Touch{False{}, b, i}, Pp.ts(pp)), h: Lf.Got(m, b, i, y)) -> Lf.Got(u, b, i, y):
   match pp:
@@ -297,7 +297,7 @@ def told.k(o: Bool, five: Bool, +q: Now, +q2: Now, +f: Mu(), +m: Mm.Buffers, +z:
 # ----------------------------------
 
 def told.hot.to(+c: Bool, +e: Bool, +o: Bool, +s: Mst.Hot, +q2: Now, +f: Mu(), +u0: U32, +k: U32, +d: Sh.Code, +n: U32, +kk: U32, +i: U32, +m: Mm.Buffers, +z: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, 0, v, x) == Some{z} : Maybe<&2, Mm.Buffers>}, +vs: Vs(), +ts: T.Touches(), +two: U32, +ev: {Mst.Plus(Mst.At(vs, u0), k) == Some{v} : Mu()},
-  a: Told(Now{c, e, o, s}, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5)), +t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), +may: Yes(Ls.Touches.may(two, ts)), g: K.P2(Yes(Mst.Hot.is(s, u0, k) || Mst.Next.is(d, u0, U32.add(k, 1))), {Now{c, False{}, c && o, Mst.Hot.next(Mst.Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1))} == q2 : Now})) -> Told(q2, f, vs, Me.Read(z, 0, 0), Me.Read(z, 0, 5)):
+  a: Told(Now{c, e, o, s}, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5)), +t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), +may: Yes(Fi.Touches.may(two, ts)), g: K.P2(Yes(Mst.Hot.is(s, u0, k) || Mst.Next.is(d, u0, U32.add(k, 1))), {Now{c, False{}, c && o, Mst.Hot.next(Mst.Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1))} == q2 : Now})) -> Told(q2, f, vs, Me.Read(z, 0, 0), Me.Read(z, 0, 5)):
   (+p1, (_, (_, +l))) = a
   (+w, w2) = g
   +h2 = {Mst.Hot.next(Mst.Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1)) : Mst.Hot}
@@ -306,13 +306,13 @@ def told.hot.to(+c: Bool, +e: Bool, +o: Bool, +s: Mst.Hot, +q2: Now, +f: Mu(), +
   (p1, (Unit{}, (either.free(c, o, f, vs, Me.Read(m, 0, 0), Me.Read(z, 0, 5), p1), Mst.cool.next(Mst.Next.is(d, u0, U32.add(k, 1)), u0, k, v, vs, ev, Mst.small(m, v, Sa.wrote.in.of(m, 0, v, x, z, W.changed(m, 0, v, x, z, h)))))))
 
 def told.hot(q: Now, +q2: Now, +f: Mu(), +u0: U32, +k: U32, +d: Sh.Code, +n: U32, +kk: U32, +i: U32, +m: Mm.Buffers, +z: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, 0, v, x) == Some{z} : Maybe<&2, Mm.Buffers>}, +vs: Vs(), +ts: T.Touches(), +two: U32, g: {puts.var(q, u0, k, d) == Some{q2} : Maybe<&2, Now>}, +ev: {Mst.Plus(Mst.At(vs, u0), k) == Some{v} : Mu()},
-  a: Told(q, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5)), +t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), +may: Yes(Ls.Touches.may(two, ts))) -> Told(q2, f, vs, Me.Read(z, 0, 0), Me.Read(z, 0, 5)):
+  a: Told(q, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5)), +t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), +may: Yes(Fi.Touches.may(two, ts))) -> Told(q2, f, vs, Me.Read(z, 0, 0), Me.Read(z, 0, 5)):
   match q:
     case Now{+c, +e, +o, +s}:
       told.hot.to(c, e, o, s, q2, f, u0, k, d, n, kk, i, m, z, v, x, h, vs, ts, two, ev, a, t, may, when(Mst.Hot.is(s, u0, k) || Mst.Next.is(d, u0, U32.add(k, 1)), Now{c, False{}, c && o, Mst.Hot.next(Mst.Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1))}, q2, g))
 
 def told.spot(s: Mst.Spot, +q: Now, +q2: Now, +f: Mu(), +e: Sh.Exp, +d: Sh.Code, +n: U32, +kk: U32, +i: U32, +m: Mm.Buffers, +z: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, 0, v, x) == Some{z} : Maybe<&2, Mm.Buffers>}, +vs: Vs(), +ts: T.Touches(), +two: U32, +r: Mu(), g: {puts.spot(s, q, e, d) == Some{q2} : Maybe<&2, Now>}, mn: Mst.Means(s, r, vs), +er: {r == Some{v} : Mu()}, ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()},
-  a: Told(q, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5)), t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), may: Yes(Ls.Touches.may(two, ts))) -> Told(q2, f, vs, Me.Read(z, 0, 0), Me.Read(z, 0, 5)):
+  a: Told(q, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5)), t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), may: Yes(Fi.Touches.may(two, ts))) -> Told(q2, f, vs, Me.Read(z, 0, 0), Me.Read(z, 0, 5)):
   match s:
     case Mst.Spot.k{+k}:
       +e0 : {k == v : U32} = K.some.inj(U32, k, v, Equal.trans(Mu(), Some{k}, r, Some{v}, Equal.sym(Mu(), r, Some{k}, mn), er))
@@ -327,7 +327,7 @@ def other.buffer(+b: U32, +v: U32, +j: U32, eo: {U32.is_eq(b, 0) == False{} : Bo
   {==}
 
 def told.at(c: Bool, o: Bool, +q: Now, +q2: Now, +f: Mu(), +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kk: U32, +i: U32, +m: Mm.Buffers, +z: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, b, v, x) == Some{z} : Maybe<&2, Mm.Buffers>}, +vs: Vs(), +ts: T.Touches(), +two: U32, +eo: {U32.is_eq(b, 0) == o : Bool}, g: {puts.at(c, o, q, yy, e, d) == Some{q2} : Maybe<&2, Now>},
-  ey: {Me.Exp.eval(yy, n, vs, m) == Some{v} : Mu()}, ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, a: Told(q, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5)), t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), may: Yes(Ls.Touches.may(two, ts))) -> Told(q2, f, vs, Me.Read(z, 0, 0), Me.Read(z, 0, 5)):
+  ey: {Me.Exp.eval(yy, n, vs, m) == Some{v} : Mu()}, ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, a: Told(q, f, vs, Me.Read(m, 0, 0), Me.Read(m, 0, 5)), t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), may: Yes(Fi.Touches.may(two, ts))) -> Told(q2, f, vs, Me.Read(z, 0, 0), Me.Read(z, 0, 5)):
   match c o:
     case True{} True{}:
       told.spot(Mst.Spot.of(yy), q, q2, f, e, d, n, kk, i, m, z, v, x, (%Q.eq.of(b, 0, eo) : {Me.Write(m, _, v, x) == Some{z} : Maybe<&2, Mm.Buffers>}; h), vs, ts, two, Me.Exp.eval(yy, n, vs, m), g, Mst.spot(yy, n, vs, m), ey, ex, a, t, may)
@@ -351,7 +351,7 @@ def end.of(+pp: Pp, r: Maybe<&2, Me.St>, -tu: T.Touches(), -tm: T.Touches(), +ws
       a
 
 # LEMMA. From the status 0 and Many 0: behind the operation the status is 0, or Many is 0 and the word 5 is as before
-def ops(+two: U32, +k: U32, +xs: Vs(), +v: Mm.Buffers, +ys: Vs(), +u: Mm.Buffers, +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +m: None.more(xs), may: Yes(Ls.Touches.may(two, T.Code.touches(Ops(), 0, k, 0, xs, v))), h: {Me.Code.run(Ops(), 0, k, 0, xs, v) == Some{Me.St{ys, u}} : Maybe<&2, Me.St>}) -> OneOf(Me.Read(v, 0, 5), ys, Me.Read(u, 0, 0), Me.Read(u, 0, 5)):
+def ops(+two: U32, +k: U32, +xs: Vs(), +v: Mm.Buffers, +ys: Vs(), +u: Mm.Buffers, +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +m: None.more(xs), may: Yes(Fi.Touches.may(two, T.Code.touches(Ops(), 0, k, 0, xs, v))), h: {Me.Code.run(Ops(), 0, k, 0, xs, v) == Some{Me.St{ys, u}} : Maybe<&2, Me.St>}) -> OneOf(Me.Read(v, 0, 5), ys, Me.Read(u, 0, 0), Me.Read(u, 0, 5)):
   +ts = T.Code.touches(Ops(), 0, k, 0, xs, v)
   +n = {(%Equal.sym(Mu(), Me.Read(v, 0, 0), Some{0}, z) : Yes(Mst.Nope(_)); {==}) : Yes(Mst.Nope(Me.Read(v, 0, 0)))}
   end.of(Pp{ts, two, Me.Read(v, 0, 5)}, Me.Code.run(Ops(), 0, k, 0, xs, v), ts, ts, ys, u, Lf.code(~Pp, ~Now, ~Rel, ~Pp.ts, ~reads, ~clear, ~puts, ~meet, ~sets, ~one, ~other, ~writes, Pp{ts, two, Me.Read(v, 0, 5)}, Ops(), Start(), End(), 0, k, 0, xs, v, v, Me.St{ys, u}, h, ops.flow(), ops.low(), Tl.subs.all(ts), ({==}, (may, (n, ((m, {==}), (Inl{n}, Unit{})))))))
@@ -374,7 +374,7 @@ def calm.of(+pp: Pp, r: Maybe<&2, Me.St>, -tu: T.Touches(), -tm: T.Touches(), +w
       a
 
 # the status 0 stays
-def zero(+two: U32, +ys: Vs(), +u: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +n: Yes(Mst.Nope(Me.Read(u, 0, 0))), may: Yes(Ls.Touches.may(two, T.Code.touches(To.Tested(), 0, 0, 0, ys, u))), h: {Me.Code.run(To.Tested(), 0, 0, 0, ys, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}) -> Yes(Mst.Nope(Me.Read(w, 0, 0))):
+def zero(+two: U32, +ys: Vs(), +u: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +n: Yes(Mst.Nope(Me.Read(u, 0, 0))), may: Yes(Fi.Touches.may(two, T.Code.touches(To.Tested(), 0, 0, 0, ys, u))), h: {Me.Code.run(To.Tested(), 0, 0, 0, ys, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}) -> Yes(Mst.Nope(Me.Read(w, 0, 0))):
   +ts = T.Code.touches(To.Tested(), 0, 0, 0, ys, u)
   calm.of(Pp{ts, two, None{}}, Me.Code.run(To.Tested(), 0, 0, 0, ys, u), ts, ts, ws, w, Lf.code(~Pp, ~Now, ~Rel, ~Pp.ts, ~reads, ~clear, ~puts, ~meet, ~sets, ~one, ~other, ~writes, Pp{ts, two, None{}}, To.Tested(), Calm(), Calm(), 0, 0, 0, ys, u, u, Me.St{ws, w}, h, rest.flow(), rest.low(), Tl.subs.all(ts), ({==}, (may, (n, (Unit{}, (Inl{n}, Unit{})))))))
 
@@ -513,14 +513,14 @@ def under.all() -> Yes(Under(Ops(), 0)):
 def Five(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Sa.Alt(Yes(Mst.Nope(Me.Read(w, 0, 0))), {Me.Read(w, 0, 5) == Me.Read(v, 0, 5) : Mu()})
 
-def from.ops(+two: U32, +v: Mm.Buffers, +ys: Vs(), +u: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +c: U32, +hc: To.Var(ys, Ma.Code(), c), +l: Yes(U32.is_lt(U32.and(c, 127), 71)), +may: Yes(Ls.Touches.may(two, T.Code.touches(To.Tested(), 0, 0, 0, ys, u))), +h: Ends(To.Tested(), ys, u, ws, w), o: OneOf(Me.Read(v, 0, 5), ys, Me.Read(u, 0, 0), Me.Read(u, 0, 5))) -> Five(v, w):
+def from.ops(+two: U32, +v: Mm.Buffers, +ys: Vs(), +u: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +c: U32, +hc: To.Var(ys, Ma.Code(), c), +l: Yes(U32.is_lt(U32.and(c, 127), 71)), +may: Yes(Fi.Touches.may(two, T.Code.touches(To.Tested(), 0, 0, 0, ys, u))), +h: Ends(To.Tested(), ys, u, ws, w), o: OneOf(Me.Read(v, 0, 5), ys, Me.Read(u, 0, 0), Me.Read(u, 0, 5))) -> Five(v, w):
   match o:
     case Inl{+n}:
       Inl{zero(two, ys, u, ws, w, n, may, h)}
     case Inr{Tuple{+m, +f}}:
       Inr{(%Equal.sym(Mm.Buffers, w, u, rest.by(U32.is_lt(U32.and(c, 127), 6), ys, u, ws, w, c, hc, l, m, {==}, h)) : {Me.Read(_, 0, 5) == Me.Read(v, 0, 5) : Mu()}; f)}
 
-def by.code(b: Bool, +two: U32, +xs: Vs(), +v: Mm.Buffers, +ys: Vs(), +u: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +c: U32, +hc: To.Var(xs, Ma.Code(), c), +e: {U32.is_lt(U32.and(c, 127), 71) == b : Bool}, +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +m: None.more(xs), +m1: Yes(Ls.Touches.may(two, T.Code.touches(Ops(), 0, U32.and(c, 127), 0, xs, v))), +m2: Yes(Ls.Touches.may(two, T.Code.touches(To.Tested(), 0, 0, 0, ys, u))),
+def by.code(b: Bool, +two: U32, +xs: Vs(), +v: Mm.Buffers, +ys: Vs(), +u: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +c: U32, +hc: To.Var(xs, Ma.Code(), c), +e: {U32.is_lt(U32.and(c, 127), 71) == b : Bool}, +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +m: None.more(xs), +m1: Yes(Fi.Touches.may(two, T.Code.touches(Ops(), 0, U32.and(c, 127), 0, xs, v))), +m2: Yes(Fi.Touches.may(two, T.Code.touches(To.Tested(), 0, 0, 0, ys, u))),
   +r: {Me.Code.run(Ops(), 0, U32.and(c, 127), 0, xs, v) == Some{Me.St{ys, u}} : Maybe<&2, Me.St>}, +h: Ends(To.Tested(), ys, u, ws, w)) -> Five(v, w):
   match b:
     case True{}:
@@ -529,35 +529,57 @@ def by.code(b: Bool, +two: U32, +xs: Vs(), +v: Mm.Buffers, +ys: Vs(), +u: Mm.Buf
       +uv = {same.st(xs, v, ys, u, Equal.trans(Maybe<&2, Me.St>, Some{Me.St{xs, v}}, Me.Code.run(Ops(), 0, U32.and(c, 127), 0, xs, v), Some{Me.St{ys, u}}, Equal.sym(Maybe<&2, Me.St>, Me.Code.run(Ops(), 0, U32.and(c, 127), 0, xs, v), Some{Me.St{xs, v}}, none(Ops(), U32.and(c, 127), 0, e, under.all(), xs, v)), r)) : {u == v : Mm.Buffers}}
       Inl{zero(two, ys, u, ws, w, (%Equal.sym(Mm.Buffers, u, v, uv) : Yes(Mst.Nope(Me.Read(_, 0, 0))); (%Equal.sym(Mu(), Me.Read(v, 0, 0), Some{0}, z) : Yes(Mst.Nope(_)); {==})), m2, h)}
 
+def May(+two: U32, +ts: T.Touches()) -> Data:
+  Yes(Fi.Touches.may(two, ts))
+
+# a list of two parts
+def may.l(xs: T.Touches(), +ys: T.Touches(), +two: U32, h: May(two, T.Both(xs, ys))) -> May(two, xs):
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{+t, +rest}:
+      +h0 = h
+      K.and.i(Fi.Touch.may(two, t), Fi.Touches.may(two, rest), K.and.l(Fi.Touch.may(two, t), Fi.Touches.may(two, T.Both(rest, ys)), h0), may.l(rest, ys, two, K.and.r(Fi.Touch.may(two, t), Fi.Touches.may(two, T.Both(rest, ys)), h0)))
+
+def may.r(xs: T.Touches(), +ys: T.Touches(), +two: U32, h: May(two, T.Both(xs, ys))) -> May(two, ys):
+  match xs:
+    case Nil{}:
+      h
+    case Con{+t, +rest}:
+      may.r(rest, ys, two, K.and.r(Fi.Touch.may(two, t), Fi.Touches.may(two, T.Both(rest, ys)), h))
+
+def may.after(+m: Maybe<&2, Me.St>, -f: Vs() -> Mm.Buffers -> T.Touches(), +two: U32, +us: Vs(), +u: Mm.Buffers, +e: {m == Some{Me.St{us, u}} : Maybe<&2, Me.St>}, h: May(two, T.After(m, f))) -> May(two, f(us)(u)):
+  (%e : May(two, T.After(_, f)); h)
+
 # what the parts of the turn touch
-def may.sw(+two: U32, +vs: Vs(), +v: Mm.Buffers, +xs: Vs(), +may: Tm.May(two, Sq.Of(Ma.Turn(), 0, 0, vs, v)), +h: Ends(Ks.Turn.head(), vs, v, xs, v)) -> Tm.May(two, Sq.Of(Ks.Turn.sw(), 0, 0, xs, v)):
-  Tm.may.r(Sq.Of(Ks.Turn.head(), 0, 0, vs, v), Sq.Of(Ks.Turn.sw(), 0, 0, xs, v), two,
-    (%Sq.ran(Ks.Turn.head(), Ks.Turn.sw(), 0, 0, vs, v, xs, v, {==}, h) : Tm.May(two, _); (%Ks.turn.split() : Tm.May(two, Sq.Of(_, 0, 0, vs, v)); may)))
+def may.sw(+two: U32, +vs: Vs(), +v: Mm.Buffers, +xs: Vs(), +may: May(two, Sq.Of(Ma.Turn(), 0, 0, vs, v)), +h: Ends(Ks.Turn.head(), vs, v, xs, v)) -> May(two, Sq.Of(Ks.Turn.sw(), 0, 0, xs, v)):
+  may.r(Sq.Of(Ks.Turn.head(), 0, 0, vs, v), Sq.Of(Ks.Turn.sw(), 0, 0, xs, v), two,
+    (%Sq.ran(Ks.Turn.head(), Ks.Turn.sw(), 0, 0, vs, v, xs, v, {==}, h) : May(two, _); (%Ks.turn.split() : May(two, Sq.Of(_, 0, 0, vs, v)); may)))
 
-def may.both(+two: U32, +xs: Vs(), +v: Mm.Buffers, +n: U32, +e: {Me.Exp.eval(To.Which(), 0, xs, v) == Some{n} : Mu()}, +may: Tm.May(two, Sq.Of(Ks.Turn.sw(), 0, 0, xs, v))) -> Tm.May(two, T.Both(Sq.Of(Ops(), n, 0, xs, v), T.After(Me.Code.run(Ops(), 0, n, 0, xs, v), ws => w => Sq.Of(To.Tested(), 0, 0, ws, w)))):
-  (%To.choice(Ops(), To.Tested(), xs, v, n, e) : Tm.May(two, _); may)
+def may.both(+two: U32, +xs: Vs(), +v: Mm.Buffers, +n: U32, +e: {Me.Exp.eval(To.Which(), 0, xs, v) == Some{n} : Mu()}, +may: May(two, Sq.Of(Ks.Turn.sw(), 0, 0, xs, v))) -> May(two, T.Both(Sq.Of(Ops(), n, 0, xs, v), T.After(Me.Code.run(Ops(), 0, n, 0, xs, v), ws => w => Sq.Of(To.Tested(), 0, 0, ws, w)))):
+  (%To.choice(Ops(), To.Tested(), xs, v, n, e) : May(two, _); may)
 
-def five.at(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +full: Gt.Full(vs), +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +may: Tm.May(two, Sq.Of(Ma.Turn(), 0, 0, vs, v)), +run: Ends(Ma.Turn(), vs, v, ws, w), +xs: Vs(), +ys: Vs(), +u: Mm.Buffers, +h: Ends(Ks.Turn.head(), vs, v, xs, v), +c: U32, +hc: To.Var(xs, Ma.Code(), c),
+def five.at(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +full: Gt.Full(vs), +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +may: May(two, Sq.Of(Ma.Turn(), 0, 0, vs, v)), +run: Ends(Ma.Turn(), vs, v, ws, w), +xs: Vs(), +ys: Vs(), +u: Mm.Buffers, +h: Ends(Ks.Turn.head(), vs, v, xs, v), +c: U32, +hc: To.Var(xs, Ma.Code(), c),
   +a: {Me.Exp.eval(To.Which(), 0, xs, v) == Some{U32.and(c, 127)} : Mu()}, +r: {Me.Code.run(Ops(), 0, U32.and(c, 127), 0, xs, v) == Some{Me.St{ys, u}} : Maybe<&2, Me.St>}) -> Five(v, w):
   +A = T.After(Me.Code.run(Ops(), 0, U32.and(c, 127), 0, xs, v), ws => w => Sq.Of(To.Tested(), 0, 0, ws, w))
   +b = may.both(two, xs, v, U32.and(c, 127), a, may.sw(two, vs, v, xs, may, h))
   by.code(U32.is_lt(U32.and(c, 127), 71), two, xs, v, ys, u, ws, w, c, hc, {==}, z, Aq.many(vs, v, xs, full, h),
-    Tm.may.l(Sq.Of(Ops(), U32.and(c, 127), 0, xs, v), A, two, b),
-    Tm.may.after(Me.Code.run(Ops(), 0, U32.and(c, 127), 0, xs, v), ws => w => Sq.Of(To.Tested(), 0, 0, ws, w), two, ys, u, r, Tm.may.r(Sq.Of(Ops(), U32.and(c, 127), 0, xs, v), A, two, b)),
+    may.l(Sq.Of(Ops(), U32.and(c, 127), 0, xs, v), A, two, b),
+    may.after(Me.Code.run(Ops(), 0, U32.and(c, 127), 0, xs, v), ws => w => Sq.Of(To.Tested(), 0, 0, ws, w), two, ys, u, r, may.r(Sq.Of(Ops(), U32.and(c, 127), 0, xs, v), A, two, b)),
     r, Equal.trans(Maybe<&2, Me.St>, Me.Code.run(To.Tested(), 0, 0, 0, ys, u), Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v), Some{Me.St{ws, w}}, Equal.sym(Maybe<&2, Me.St>, Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v), Me.Code.run(To.Tested(), 0, 0, 0, ys, u), Gt.turn.last(U32.and(c, 127), vs, v, xs, v, ys, u, h, a, r)), run))
 
-def five.mid(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +full: Gt.Full(vs), +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +may: Tm.May(two, Sq.Of(Ma.Turn(), 0, 0, vs, v)), +run: Ends(Ma.Turn(), vs, v, ws, w), +k: U32, +xs: Vs(), +ys: Vs(), +u: Mm.Buffers, +h: Ends(Ks.Turn.head(), vs, v, xs, v), +a: {Me.Exp.eval(To.Which(), 0, xs, v) == Some{k} : Mu()},
+def five.mid(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +full: Gt.Full(vs), +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +may: May(two, Sq.Of(Ma.Turn(), 0, 0, vs, v)), +run: Ends(Ma.Turn(), vs, v, ws, w), +k: U32, +xs: Vs(), +ys: Vs(), +u: Mm.Buffers, +h: Ends(Ks.Turn.head(), vs, v, xs, v), +a: {Me.Exp.eval(To.Which(), 0, xs, v) == Some{k} : Mu()},
   +r: {Me.Code.run(Ops(), 0, k, 0, xs, v) == Some{Me.St{ys, u}} : Maybe<&2, Me.St>}) -> Five(v, w):
   X.given(U32, U32, Five(v, w), Me.At(U32, xs, Ma.Code(), 0), +x => Me.Bin.eval(Sh.Bin.and{}, x, 127), k, a, +c => +hc => e =>
     +q = {Equal.sym(U32, U32.and(c, 127), k, K.some.inj(U32, U32.and(c, 127), k, e)) : {k == U32.and(c, 127) : U32}}
     five.at(two, vs, v, ws, w, full, z, may, run, xs, ys, u, h, c, hc, (%q : {Me.Exp.eval(To.Which(), 0, xs, v) == Some{_} : Mu()}; a), (%q : {Me.Code.run(Ops(), 0, _, 0, xs, v) == Some{Me.St{ys, u}} : Maybe<&2, Me.St>}; r)))
 
-def five.of(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +full: Gt.Full(vs), +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +may: Tm.May(two, Sq.Of(Ma.Turn(), 0, 0, vs, v)), +run: Ends(Ma.Turn(), vs, v, ws, w), m: Sigma<&2, &2, Gt.Mid, m => Gt.Mid.is(vs, v, m)>) -> Five(v, w):
+def five.of(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +full: Gt.Full(vs), +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +may: May(two, Sq.Of(Ma.Turn(), 0, 0, vs, v)), +run: Ends(Ma.Turn(), vs, v, ws, w), m: Sigma<&2, &2, Gt.Mid, m => Gt.Mid.is(vs, v, m)>) -> Five(v, w):
   match m:
     case Tuple{Gt.Mid{+k, +xs, +y, +ys, +u}, Tuple{+h, Tuple{+a, +r}}}:
       +e = {still(Ks.Turn.head(), {==}, vs, v, xs, y, h) : {y == v : Mm.Buffers}}
       five.mid(two, vs, v, ws, w, full, z, may, run, k, xs, ys, u, (%e : Ends(Ks.Turn.head(), vs, v, xs, _); h), (%e : {Me.Exp.eval(To.Which(), 0, xs, _) == Some{k} : Mu()}; a), (%e : {Me.Code.run(Ops(), 0, k, 0, xs, _) == Some{Me.St{ys, u}} : Maybe<&2, Me.St>}; r))
 
 # LEMMA. From the status 0: the status behind the turn is 0, or the word 5 is as before
-def five(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +full: Gt.Full(vs), +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +may: Yes(Ls.Touches.may(two, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v))), +run: {Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}) -> Five(v, w):
+def five(+two: U32, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +full: Gt.Full(vs), +z: {Me.Read(v, 0, 0) == Some{0} : Mu()}, +may: Yes(Fi.Touches.may(two, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v))), +run: {Me.Code.run(Ma.Turn(), 0, 0, 0, vs, v) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}) -> Five(v, w):
   five.of(two, vs, v, ws, w, full, z, may, run, Gt.mid(vs, v, Me.St{ws, w}, run))

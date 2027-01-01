@@ -15,6 +15,7 @@ import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may_memory.bend as Mo
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Shader/proofs/meaning.bend as Me
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Shared/proofs/order.bend as Od
@@ -77,7 +78,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
 # What holds at each step of the way
 # ----------------------------------
 #
-#   touches     a turn touches in the memory only what q allows, and in control only what a turn of the first module may (../../Machine/proofs/may_loose.bend)
+#   touches     a turn touches in the memory only what q allows, and in control only what a turn of the first module may (../../Machine/proofs/may_loose.bend). At the depth 0 it may save in the words 64 and 65 too (../../Machine/proofs/may_first.bend)
 #   places      the places ps have the same words in the memory after the step. A word that the memory has not got yet may come with new pages
 #   status      after a turn the machine asks nothing (0), or for pages (4) of the memory or of the flat arrays, and its frame is not 0. A turn that ends the run may leave the status of this end
 #   asked       behind the steps that the lane has made, the host puts something only when the machine asks: with no question open the next step is a turn
@@ -136,12 +137,29 @@ def Status(+d: S.Cpu, +u: Mm.Buffers, +more: Bool) -> Data:
 def Step.cells(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   Hp.Ex(Nat, g => Hp.Ex(U32, k => Gc.And({Cpu.fp(d) == Bo.Frame(g) : U32}, Gc.And(Bo.Room(g, two), Gc.And(Bo.Code(v, Cpu.pc(d), k), Gc.Alt({k == 1 : U32}, Gc.Alt({k == 2 : U32}, {k == 3 : U32})))))))
 
+def Cpu.sp(d: S.Cpu) -> U32:
+  match d:
+    case S.Cpu{_, _, _, sp, _}:
+      sp
+
+# what a turn at the machine d touches in control: the rule of each turn, or, at the depth 0, that of a turn that may call
+def May(+two: U32, +d: S.Cpu, +ts: T.Touches()) -> Data:
+  Gc.Alt({Ls.Touches.may(two, ts) == True{} : Bool}, Gc.And({Cpu.sp(d) == 0 : U32}, {Fi.Touches.may(two, ts) == True{} : Bool}))
+
+# in each case the rule of ../../Machine/proofs/may_first.bend
+def may.first(+two: U32, +d: S.Cpu, +ts: T.Touches(), h: May(two, d, ts)) -> {Fi.Touches.may(two, ts) == True{} : Bool}:
+  match h:
+    case Inl{+a}:
+      Fi.loose(ts, two, a)
+    case Inr{Tuple{_, b}}:
+      b
+
 # old: the lane has made the step already. more: the way goes on behind this one. waits: whether an answer of the host waits
 def Step.says(a: Tr.Act, +old: Bool, +more: Bool, +waits: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   match a:
     case Tr.Act.turn{}:
       Gc.And(Status(d1, u, more),
-        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({Ls.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Gc.And(Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v))), {Wr.Reads.own(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v), two, waits) == True{} : Bool})))))
+        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And(May(Gr.U(two), d, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)), Gc.And(Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v))), {Wr.Reads.own(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v), two, waits) == True{} : Bool})))))
     case Tr.Act.bulk{_, _}:
       Step.cells(two, d, v)
     case Tr.Act.host{_}:

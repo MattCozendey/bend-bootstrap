@@ -18,7 +18,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/may_memory.bend as Mo
 import ../../Machine/proofs/like_same.bend as Sa
 import ../../Machine/proofs/status_turn.bend as Mst
@@ -136,7 +136,7 @@ def above(+two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +
   (+ws, (+run, +cy)) = m
   (_, (+us, ((+fv, (cu, tu)), (+mu, _)))) = says
   +e = {Equal.sym(T.Touches(), St.T0(vs, v), St.T0(us, v), Dt.turn(vs, us, v, Me.St{ws, w}, Wm.agree(vs, us, z, Gr.U(two), Lg.full.to(vs, fu), fv, cz, cu, t, tu), Lg.full.to(vs, fu), fv, run)) : {St.T0(us, v) == St.T0(vs, v) : T.Touches()}}
-  above.pick(z, y, vs, ws, w, cz, cy, ab, no, Sd.stays(Gr.U(two), vs, v, ws, w, z0, (%e : Mst.Yes(Ls.Touches.may(Gr.U(two), _)); mu), run))
+  above.pick(z, y, vs, ws, w, cz, cy, ab, no, Sd.stays(Gr.U(two), vs, v, ws, w, z0, (%e : Mst.Yes(Fi.Touches.may(Gr.U(two), _)); Sy.may.first(Gr.U(two), z, St.T0(us, v), mu)), run))
 
 def above.one(+nu: Lr.Nums, +two: Nat, y: S.Cpu, +w: Mm.Buffers, +k: Nt.Wd, h: Qt.Returns(nu, two, y, w, k)) -> N.Above(y):
   match y h:

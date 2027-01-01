@@ -22,7 +22,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/turn_same.bend as Ts
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_own_notes.bend as On
@@ -203,7 +203,7 @@ def status(+g: N.Prog, +l: Nat, +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +u0: Mm.B
   (Go.status(l, N.Prog.two(g), w, v, z0, sn), pl)
 
 # the frame of the machine is above the bottom one
-def placed(+two: Nat, +goes: Bool, +last: Bool, +q: Ck.Rule, +vs: Vs(), +z: S.Cpu, +w: Mm.Buffers, +ws: Vs(), +z1: S.Cpu, +u1: Mm.Buffers, +fr: Tr.From(two, vs, z), +run: Gt.Runs(Ma.Turn(), 0, 0, vs, w, ws, u1), +cy: S.Vars.cpu(ws, z1), +z0: S.Control.is(w, 0, 0), +q1: S.Control.is(u1, 0, 0), +pl: S.Placed(z), +lo: Yes(Ls.Touches.may(Gr.U(two), Be.Touched(vs, w))), st: Lss.Step.says(Tr.Act.turn{}, False{}, goes, last, q, two, z, w, z1, u1)) -> S.Placed(z1):
+def placed(+two: Nat, +goes: Bool, +last: Bool, +q: Ck.Rule, +vs: Vs(), +z: S.Cpu, +w: Mm.Buffers, +ws: Vs(), +z1: S.Cpu, +u1: Mm.Buffers, +fr: Tr.From(two, vs, z), +run: Gt.Runs(Ma.Turn(), 0, 0, vs, w, ws, u1), +cy: S.Vars.cpu(ws, z1), +z0: S.Control.is(w, 0, 0), +q1: S.Control.is(u1, 0, 0), +pl: S.Placed(z), +lo: Yes(Fi.Touches.may(Gr.U(two), Be.Touched(vs, w))), st: Lss.Step.says(Tr.Act.turn{}, False{}, goes, last, q, two, z, w, z1, u1)) -> S.Placed(z1):
   (_, (+cz, _)) = fr
   (+sa, _) = st
   Sot.placed(z1, z, 0, goes, vs, ws, Me.Read(u1, 0, 3), Me.Read(u1, 0, 5), cz, cy, pl, (%q1 : Yes(Lss.Status.of(_, goes, Rhu.Asks.of(_, Some{Lss.Cpu.fp(z1)}, Me.Read(u1, 0, 3), Me.Read(u1, 0, 5)))); sa), (%q1 : Las.Alt(Yes(Mst.Nope(_)), {Mst.At(ws, Ma.Fp()) == Mst.At(vs, Ma.Fp()) : Maybe<&2, U32>}); Msf.stays(Gr.U(two), vs, w, ws, u1, z0, lo, run)))
@@ -219,7 +219,7 @@ def made(+g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m1: Os.Words(), +ks: Os
   +to = {Onw.open(g, l, own, es, cs, s, Ah.At{x0, u0, m0, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}, vm, v, on) : Onw.Told(g, l, cs, s, x0, u0, m0, ks, hs, ms, cn, j, z, w, t, last, vm, v)}
   +rn = {Onw.run.of(g, vs, w, ws, u1, tu) : Gt.Runs(Ma.Turn(), 0, 0, vs, w, ws, u1)}
   +sa = {Itn.says(goes, last, ru, two, z, w, z1, u1, vs, ws, fr, rn, says) : Itn.Says(two, last, ru, Be.Touched(vs, w))}
-  +lo = {Itn.low.of(two, last, ru, Be.Touched(vs, w), sa) : Yes(Ls.Touches.may(Gr.U(two), Be.Touched(vs, w)))}
+  +lo = {Itn.low.of(two, last, ru, Be.Touched(vs, w), sa) : Yes(Fi.Touches.may(Gr.U(two), Be.Touched(vs, w)))}
   +sp = {status(g, l, cs, s, x0, u0, m0, ks, hs, ms, cn, j, z, w, t, last, vm, v, z0, to) : Gc.And(S.Control.is(w, 0, 0), S.Placed(z))}
   Itn.turn(Hs.Word.count(), g, x, l, cs, m1, ks, s, p, ms, cn, last, z, vs, vm, w, t, v, own, es, ns, x0, u0, m0, hs, j, Gr.U(l), more, bs, start, size, wd, me, ws, u1, z1, {==},
     Itn.facts(Hs.Word.count(), g, x, l, cs, m1, ks, s, p, ms, cn, last, z, vs, vm, w, t, v, x0, u0, m0, hs, j, ws, u1, sz, st, sa, mr, fr, fm, tm, to), mr, mi,
