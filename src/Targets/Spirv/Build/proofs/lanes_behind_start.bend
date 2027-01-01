@@ -129,14 +129,37 @@ def layout(+g: N.Prog, +q: Ss.Fix, +u: Mm.Buffers, h: Loaded(g, q, u)) -> {N.Pro
 # The call is good
 # ----------------
 
-def suits.of(+bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +l: Nat, +c: Ss.Call, +es: Es(), h: S.Task.fine(bs, s, Nc.Runs(l, own, c, es))) -> S.Call.suits(bs, c):
-  (_, (a, _)) = h
-  a
+# the call suits the program. Its parts are given back
+def suits.task(+bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +l: Nat, +c: Ss.Call, +es: Es(), h: S.Task.fine(bs, s, Nc.Runs(l, own, c, es))) -> S.Task.fine(bs, s, Nc.Runs(l, own, c, es)) & S.Call.suits(bs, c):
+  (b, (+a, d)) = h
+  ((b, (a, d)), a)
 
-def suits(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, a: S.All, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +l: Nat, +c: Ss.Call, +es: Es(), +eq: {N.All.tasks(a) == Tl.Tasks.at(xs, Nc.Runs(l, own, c, es), ys) : St.Ts()}, me: N.Means(N.Turn{g, q, s, r, e, wd}, a)) -> S.Call.suits(N.Prog.blocks(g), c):
+def suits.first(+bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +l: Nat, +c: Ss.Call, +es: Es(), +ys: St.Ts(), h: S.Task.fine(bs, s, Nc.Runs(l, own, c, es)) & S.Call.suits(bs, c), r: S.Tasks.fine(ys, bs, s)) -> S.Tasks.fine(Con{Nc.Runs(l, own, c, es), ys}, bs, s) & S.Call.suits(bs, c):
+  (a, t) = h
+  ((a, r), t)
+
+def suits.more(+x: S.Task, +rest: St.Ts(), +bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, a: S.Task.fine(bs, s, x), h: S.Tasks.fine(rest, bs, s) & S.Call.suits(bs, c)) -> S.Tasks.fine(Con{x, rest}, bs, s) & S.Call.suits(bs, c):
+  (b, t) = h
+  ((a, b), t)
+
+def suits.at(xs: St.Ts(), +ys: St.Ts(), +bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +l: Nat, +c: Ss.Call, +es: Es(), h: S.Tasks.fine(Tl.Tasks.at(xs, Nc.Runs(l, own, c, es), ys), bs, s)) -> S.Tasks.fine(Tl.Tasks.at(xs, Nc.Runs(l, own, c, es), ys), bs, s) & S.Call.suits(bs, c):
+  match xs:
+    case Nil{}:
+      (a, b) = h
+      suits.first(bs, s, own, l, c, es, ys, suits.task(bs, s, own, l, c, es, a), b)
+    case Con{+x, +rest}:
+      (a, b) = h
+      suits.more(x, Tl.Tasks.at(rest, Nc.Runs(l, own, c, es), ys), bs, s, c, a, suits.at(rest, ys, bs, s, own, l, c, es, b))
+
+def suits.all(+bs: S.Blocks(), +s: Fl.Step, +ts: St.Ts(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +c: Ss.Call, h: S.Tasks.fine(ts, bs, s) & S.Call.suits(bs, c), r: S.Said.fine(ss, bs) & S.All.once(S.All{ts, ss, ck}) & S.Named.agree(S.Tasks.named(ts, S.Saids.named(ss))) & S.Check.comes(bs, s, ck), o: N.All.real(S.All{ts, ss, ck}, bs, s)) ->
+  (S.All.fine(bs, s, S.All{ts, ss, ck}) & N.All.real(S.All{ts, ss, ck}, bs, s)) & S.Call.suits(bs, c):
+  (a, t) = h
+  (((a, r), o), t)
+
+def suits(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, a: S.All, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +l: Nat, +c: Ss.Call, +es: Es(), +eq: {N.All.tasks(a) == Tl.Tasks.at(xs, Nc.Runs(l, own, c, es), ys) : St.Ts()}, me: N.Means(N.Turn{g, q, s, r, e, wd}, a)) -> N.Means(N.Turn{g, q, s, r, e, wd}, a) & S.Call.suits(N.Prog.blocks(g), c):
   match a eq me:
-    case S.All{+ts, +ss, +ck} +eq Tuple{Tuple{t, _}, _}:
-      suits.of(N.Prog.blocks(g), s, own, l, c, es, En.tasks.at(xs, Nc.Runs(l, own, c, es), ys, N.Prog.blocks(g), s, (%eq : S.Tasks.fine(_, N.Prog.blocks(g), s); t)))
+    case S.All{+ts, +ss, +ck} +eq Tuple{Tuple{t, u}, o}:
+      suits.all(N.Prog.blocks(g), s, ts, ss, ck, c, (%Equal.sym(St.Ts(), ts, Tl.Tasks.at(xs, Nc.Runs(l, own, c, es), ys), eq) : S.Tasks.fine(_, N.Prog.blocks(g), s) & S.Call.suits(N.Prog.blocks(g), c); suits.at(xs, ys, N.Prog.blocks(g), s, own, l, c, es, (%eq : S.Tasks.fine(_, N.Prog.blocks(g), s); t))), u, o)
 
 # The state on
 # ------------
@@ -200,8 +223,8 @@ def called(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +
 
 def seen(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +hs: N.Halfs(), +xs: List<&2, S.Noted>, +ys: N.Halfs(), now: Ah.Now, +vm: List<&2, U32>, +v: Mm.Buffers, h: Ah.Goes.on(g, l, own, es, cs, s, Ah.At{x, u, m, ks, hs, xs, ys}, now, vm, v)) -> Gc.And(Se.Lane.memory(ks, cs, m), Sl.Same(v, u)):
   match g now h:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} Ah.Now{+j, +z, +w, +t, +last} Tuple{+si, Tuple{_, Tuple{+nk, Tuple{Tuple{+me, +vw}, _}}}}:
-      (me, Sl.back(j, last, l, N.Prog{bs, n, y, top, two, ms}, x, u, z, w, hs, ys, N.Task.count(own, es, xs), s, t, y, ks, cs, m, v, two, si, nk, (me, vw)))
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} Ah.Now{+j, +z, +w, +t, +last} Tuple{+si, Tuple{_, Tuple{+nk, Tuple{Tuple{Tuple{+me, +cp}, +vw}, _}}}}:
+      (me, Sl.back(j, last, l, N.Prog{bs, n, y, top, two, ms}, x, u, z, w, hs, ys, N.Task.count(own, es, xs), s, t, y, ks, cs, m, v, two, si, nk, ((me, cp), vw)))
 
 def on.at(+l: Nat, +g: N.Prog, +q: Ss.Fix, +cs: S.Cells, +u: Mm.Buffers, +s: S.Space, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +b: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +own: Maybe<&2, S.Own>, +es: Es(), +xs: List<&2, S.Noted>, +ys: N.Halfs(), +w: Mm.Buffers, +mo: U32, +p: U32, +kk: U32, +cl: U32, +ck: Maybe<&2, Ss.Call>,
   +of: {S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, +t: S.Call.suits(N.Prog.blocks(g), c), ld: Loaded(g, q, u), +e: Sl.Same(u, b), +r: {Me.Read(u, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Maybe<&2, U32>}, +f: {Nu.fits(Nl.n30(), Gp.Slice.size(N.Prog.two(g))) == True{} : Bool},
@@ -242,12 +265,12 @@ def old(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.D
 
 # LEMMA
 def start(h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +b: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +hs: N.Halfs(), +ns: List<&2, S.Noted>, +ms: N.Halfs(), +now: Ah.Now, +vm: List<&2, U32>,
-  me: N.Means(I.Tn(h), a), sz: Bg.Sized(h, x, u), ln: Bg.Lane(h, x, u), st: Bg.State(h, u, a, i, cs, xs, ys, own, c, es), +sa: Ah.Space.is(L.Here.l(h), cs, s),
+  +tt: S.Call.suits(N.Prog.blocks(St.Prog(I.Tn(h))), c), sz: Bg.Sized(h, x, u), ln: Bg.Lane(h, x, u), st: Bg.State(h, u, a, i, cs, xs, ys, own, c, es), +sa: Ah.Space.is(L.Here.l(h), cs, s),
   +sr: Ah.Start.is(St.Prog(I.Tn(h)), L.Here.l(h), own, c, es, k, cs, s, Ah.At{z, b, m, ks, hs, ns, ms}), +go: Ah.Goes.on(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, Ah.At{z, b, m, ks, hs, ns, ms}, now, vm, Bg.V0(h, x)),
   +wa: Cl.Words(St.Prog(I.Tn(h)), own, c, es, k, cs, s, Ah.At{z, b, m, ks, hs, ns, ms}, Bg.Out(h, x))) -> Be.Stands(St.Prog(I.Tn(h)), St.Fix(I.Tn(h)), cs, L.Here.l(h), s, c, k, z, b, ks, own, es, ns, ms, Bg.Out(h, x), Be.Mem(L.Here.l(h), m)):
-  match h me sz ln st sa sr go wa:
-    case L.Here{N.Turn{+g, +q, +sp, +r, +e, +wd}, +d, +l, +w0, +most, +a0, +j0, +b0} me Tuple{Tuple{Tuple{+hl, +ro}, Tuple{+hr, _}}, Tuple{+ft, _}} Tuple{_, Tuple{+la, Tuple{+wk, +sv}}} Tuple{Tuple{+ol, _}, Tuple{+op, +eq}} +sa +sr +go +wa:
+  match h tt sz ln st sa sr go wa:
+    case L.Here{N.Turn{+g, +q, +sp, +r, +e, +wd}, +d, +l, +w0, +most, +a0, +j0, +b0} +tt Tuple{Tuple{Tuple{+hl, +ro}, Tuple{+hr, _}}, Tuple{+ft, _}} Tuple{_, Tuple{+la, Tuple{+wk, +sv}}} Tuple{Tuple{+ol, _}, Tuple{+op, _}} +sa +sr +go +wa:
       +se = {seen(g, l, own, es, cs, s, z, b, m, ks, hs, ns, ms, now, vm, Bg.V0(St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, a0, j0, b0), x), go) : Gc.And(Se.Lane.memory(ks, cs, m), Sl.Same(Bg.V0(St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, a0, j0, b0), x), b))}
       +v = {Bg.V0(St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, a0, j0, b0), x) : Mm.Buffers}
-      both(l, g, q, sp, r, e, wd, d, w0, most, a0, j0, b0, x, u, a, i, cs, s, c, k, z, b, m, ks, own, es, ns, ms, Bg.Out(St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, a0, j0, b0), x), hl, hr, ft, sa, suits(g, q, sp, r, e, wd, a, xs, ys, own, l, c, es, eq, me), old(g, q, sp, r, e, wd, d, l, w0, most, a0, j0, b0, a, i, C.St.bs(u), ol),
+      both(l, g, q, sp, r, e, wd, d, w0, most, a0, j0, b0, x, u, a, i, cs, s, c, k, z, b, m, ks, own, es, ns, ms, Bg.Out(St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, a0, j0, b0), x), hl, hr, ft, sa, tt, old(g, q, sp, r, e, wd, d, l, w0, most, a0, j0, b0, a, i, C.St.bs(u), ol),
         Sl.then(C.St.bs(u), v, b, parts(l, N.Prog.two(g), C.St.vs(x), C.St.bs(x), v, C.St.bs(u), la), L0.snd(Se.Lane.memory(ks, cs, m), Sl.Same(v, b), se)), Is.small(N.Prog.two(g), ro), L0.fst(Se.Lane.memory(ks, cs, m), Sl.Same(v, b), se), wa, called(g, l, own, c, es, k, cs, s, z, b, m, ks, hs, ns, ms, sr), wk, sv, op)
