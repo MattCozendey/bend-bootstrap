@@ -72,9 +72,13 @@ def Ts(+n9: Nat, +y: Rt.Layout, +q: R.Places, +ks: Spots(), +w: Nat, +ens: Nat) 
 def Own(+n9: Nat, +y: Rt.Layout, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +m: Words(), +r: Gc.Regs, +ens: Nat, +pg: Nat, +dp: Nat, +wb: Nt.Wd) -> Ow.Own:
   Ow.Own.lane{q, ks, ens, r, m, us, Ts(n9, y, q, ks, w, ens), pg, dp, wb}
 
-# the lane with the list of watched frames at w, the shown cells ks and a piece of max pages. A load sees the bottom frame and the shown cells too, and no word of the gap
+# what lies between the watched frames and the nursery. For the first lane the pieces of others can be there
+def First(+q: R.Places, +w: Nat) -> Spots():
+  Gap.of(Nat.sub(Lm.Start(q), Nat.add(Rl.Watch.back(), w)), Nat.add(Rl.Watch.back(), w))
+
+# the lane with the list of watched frames at w, the shown cells ks and a piece of max pages. A load sees the bottom frame and the shown cells too, and no word of the two gaps
 def Wd(+y: Rt.Layout, +q: R.Places, +w: Nat, +ks: Spots(), +max: Nat, +n9: Nat) -> Gv9.Wide:
-  Gv9.Wide{Lw9.Low{Nat.sub(w, 4n), Shut(y, q, ks)}, Os.Spans.of(Os.Shown(ks)), max, 1n+n9}
+  Gv9.Wide{Lw9.Low{Nat.sub(w, 4n), Kp.app(First(q, w), Shut(y, q, ks))}, Os.Spans.of(Os.Shown(ks)), max, 1n+n9}
 
 # The places
 # ----------
@@ -105,12 +109,25 @@ def gap.far(n: Nat, +a: Nat, +ks: Spots(), +lo: Nat, +at: Nat, +ens: Nat, +le: G
     case 1n+(+p) +le:
       (Inr{K.le.refl(a)}, (Inl{le}, h))
 
-def gap.kin(n: Nat, +a: Nat, +ks: Spots(), +c: Nat, +o: Nat, +ca: Gc.Le(c, a), +le: Gc.Le(Nat.add(n, a), o), h: Lw9.Kin(ks, ks, c, a, o)) -> Lw9.Kin(Kp.app(Gap.of(n, a), ks), ks, c, a, o):
+def gap.kin(n: Nat, +a: Nat, +ks: Spots(), +c: Nat, +sn: Nat, +o: Nat, +ca: Gc.Le(c, a), +le: Gc.Le(Nat.add(n, a), o), h: Lw9.Kin(ks, ks, c, sn, a, o)) -> Lw9.Kin(Kp.app(Gap.of(n, a), ks), ks, c, sn, a, o):
   match n le:
     case 0n _:
       h
     case 1n+(+p) +le:
-      (Inr{(ca, (K.le.refl(a), le))}, h)
+      (Inr{(ca, (le, Inr{K.le.refl(a)}))}, h)
+
+def first.kin(n: Nat, +a: Nat, +js: Spots(), +ks: Spots(), +sn: Nat, +e: Nat, +o: Nat, +le: Gc.Le(Nat.add(n, a), sn), +so: Gc.Le(sn, o), h: Lw9.Kin(js, ks, a, sn, e, o)) -> Lw9.Kin(Kp.app(Gap.of(n, a), js), ks, a, sn, e, o):
+  match n le:
+    case 0n _:
+      h
+    case 1n+(+p) +le:
+      (Inr{(K.le.refl(a), (K.le.trans(Nat.add(1n+p, a), sn, o, le, so), Inl{le}))}, h)
+
+# the words from a up to b
+def span.le(+a: Nat, +b: Nat, +h: Gc.Le(a, b)) -> Gc.Le(Nat.add(Nat.sub(b, a), a), b):
+  +d = Nat.sub(b, a)
+  %Equal.sym(Nat, Nat.add(d, a), b, Equal.trans(Nat, Nat.add(d, a), Nat.add(a, d), b, K.add.comm(d, a), K.le.sub(a, b, h))) : Gc.Le(_, b)
+  K.le.refl(b)
 
 def gap.le(+y: Rt.Layout, +q: R.Places, +bo: Rv.Before(y, q)) -> Gc.Le(Nat.add(Nat.sub(Lm.Old(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q))), Nat.add(Rt.Layout.spare(y), Lm.Lim(q))), Lm.Old(q)):
   +a = Nat.add(Rt.Layout.spare(y), Lm.Lim(q))
@@ -182,14 +199,24 @@ def side.from(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +k
   ((+a, (+b, ((+four, +c), +d))), +rest) = side
   ((a, (b, ((Gv9.four(Wd(y, q, v, ks, k, n9), w, four), c), d))), rest)
 
-def side.rule(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, side: He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs)) -> Gv9.Side(Wd(y, q, w, ks, max, n9), ks, g, Nat.add(Rl.Watch.back(), w), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q)):
+def side.rule(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, side: He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs)) -> Gv9.Side(Wd(y, q, w, ks, max, n9), ks, g, Nat.add(Rl.Watch.back(), w), Lm.Start(q), Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q)):
   ((_, (_, ((_, (+base, (+bo, _))), _))), (_, (+fit, (_, (_, (+em, _)))))) = side
   +c = Nat.add(Rl.Watch.back(), w)
   +sp = Nat.add(Rt.Layout.spare(y), Lm.Lim(q))
-  (gap.kin(Nat.sub(Lm.Old(q), sp), sp, ks, c, Lm.Old(q), K.le.trans(c, Lm.Start(q), sp, base, start.lim(y, q, r, new, old, fit)), gap.le(y, q, bo), Lw9.kin.sub(ks, ks, c, sp, Lm.Old(q), Sh.sub.refl(ks))), Equal.sym(Nat, Hp.Eng.max(g), max, em))
+  +sl = {start.lim(y, q, r, new, old, fit) : Gc.Le(Lm.Start(q), sp)}
+  (first.kin(Nat.sub(Lm.Start(q), c), c, Shut(y, q, ks), ks, Lm.Start(q), sp, Lm.Old(q), span.le(c, Lm.Start(q), base), K.le.trans(Lm.Start(q), sp, Lm.Old(q), sl, bo),
+    gap.kin(Nat.sub(Lm.Old(q), sp), sp, ks, c, Lm.Start(q), Lm.Old(q), K.le.trans(c, Lm.Start(q), sp, base, sl), gap.le(y, q, bo), Lw9.kin.sub(ks, ks, c, Lm.Start(q), sp, Lm.Old(q), Sh.sub.refl(ks)))), Equal.sym(Nat, Hp.Eng.max(g), max, em))
 
 def back.one(+s: Nat, +h: Gc.Le(1n, s)) -> {Nat.add(Nat.sub(s, 1n), 1n) == s : Nat}:
   Equal.trans(Nat, Nat.add(Nat.sub(s, 1n), 1n), 1n+Nat.sub(s, 1n), s, K.add.comm(Nat.sub(s, 1n), 1n), K.le.sub(1n, s, h))
+
+# the first gap is in the words before the nursery
+def first.cover(n: Nat, +a: Nat, +js: Spots(), +m: Nat, +off: Ck.Spans(), +lo: Gc.Le(1n, a), +le: Gc.Le(Nat.add(n, a), Nat.add(m, 1n)), h: Cm.Cover(Os.Spans.of(js), Con{Ck.Span{1n, m}, off}, 0n)) -> Cm.Cover(Os.Spans.of(Kp.app(Gap.of(n, a), js)), Con{Ck.Span{1n, m}, off}, 0n):
+  match n le:
+    case 0n _:
+      h
+    case 1n+(+p) +le:
+      (Inr{Inl{(lo, le)}}, h)
 
 # FACT: a block does only what the rule of the lane allows
 def more(+n9: Nat, +y: Rt.Layout, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +m: Words(), +r: Gc.Regs, +ens: Nat, +pg: Nat, +dp: Nat, +wb: Nt.Wd, +max: Nat, +four: Gc.Le(4n, w), +base: Gc.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), +em: {ens == Nat.mul(max, Nt.Page.words()) : Nat}) ->
@@ -206,4 +233,5 @@ def more(+n9: Nat, +y: Rt.Layout, +q: R.Places, +us: Words(), +ks: Spots(), +w: 
   +wt = {Ck.Span{w, 960n} : Ck.Span}
   +st = {Ck.Span{1n, Nat.sub(Lm.Start(q), 1n)} : Ck.Span}
   ({==}, (Cm.within.refl(Os.Spans.of(Os.Shown(ks))), ((Inr{Inl{({==}, a)}}, (Inr{Inr{Inr{Inl{(K.le.refl(e), K.le.refl(Nat.add(1n+n9, e)))}}}},
-    Cm.cover.of(zs, Con{st, Con{wt, Con{lst, zs}}}, 0n, Cm.within.more(zs, Con{wt, Con{lst, zs}}, st, Cm.within.more(zs, Con{lst, zs}, wt, Cm.within.more(zs, zs, lst, Cm.within.refl(zs))))))), (Unit{}, ({==}, {==})))))
+    first.cover(Nat.sub(Lm.Start(q), Nat.add(Rl.Watch.back(), w)), Nat.add(Rl.Watch.back(), w), Shut(y, q, ks), Nat.sub(Lm.Start(q), 1n), Con{wt, Con{lst, zs}}, K.le.of_zero(Nat.add(959n, w)), (%Equal.sym(Nat, Nat.add(Nat.sub(Lm.Start(q), 1n), 1n), Lm.Start(q), back.one(Lm.Start(q), s1)) : Gc.Le(Nat.add(Nat.sub(Lm.Start(q), Nat.add(Rl.Watch.back(), w)), Nat.add(Rl.Watch.back(), w)), _); span.le(Nat.add(Rl.Watch.back(), w), Lm.Start(q), base)),
+    Cm.cover.of(zs, Con{st, Con{wt, Con{lst, zs}}}, 0n, Cm.within.more(zs, Con{wt, Con{lst, zs}}, st, Cm.within.more(zs, Con{lst, zs}, wt, Cm.within.more(zs, zs, lst, Cm.within.refl(zs)))))))), (Unit{}, ({==}, {==})))))

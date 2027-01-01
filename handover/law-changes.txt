@@ -496,6 +496,12 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
             So Meets.law could not be used for a jump, as it asks for Enters.
        Is it true: by reading. Op.mark of Build/group.bend marks only a jump to a function of a def, and N.Fns has these. A goto_one at the depth 1 goes to the function of a frame, or back from a collection. Below the first function of the call,
             the code of the runtime has jumps of its own. A jump to a code that is not there stops with a 6. Open until Turns.law is proven.
+ J33 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Meets.law: MORE IS SAID, in the same way as J31. Proofs only, nothing in frozen/; the program did not change.
+    old  the words between the watched frames of a lane and its nursery could be loaded and stored.
+    new  they are not loaded and not stored. First of kept_here.bend is this span. It is empty for a lane whose nursery starts where its frames end.
+    Why  The places of a state (N.Spaces.order) say only that the frames end at or before the nursery. For a first lane that was stopped, the nursery starts behind its old words and the pieces of the helpers are in front of it. A helper may change these words, so the rule must not let the first lane read them.
+    Who gives it: the proofs of the collector as before. Kin of low_seen.bend has the start of the nursery as one parameter more.
+    Judged: kept_here with low_seen and wide_seen 2086, the 17 files of seen_col and seen_far that change 4604 and 6279, seen_law/lane_law with seen_law/up and lanes_block 13187, lanes_kept_rule with lanes_kept_next, lanes_road_law and lanes_meets 14331 found, 0 refused, 0 unknown.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
