@@ -71,10 +71,10 @@ def slot(l: Nat, +nr: Maybe<&2, N.Far>, +g: N.Prog, +ps: H.Spots(), +q: Ss.Fix, 
   +ke: Go.Same(s, s2), en: Gc.Alt({l == 0n : Nat}, {N.Space.last(s2) == N.Space.last(s) : Nat}), nw: New.first(l, w, N.Prog.two(g), mo), vw: Hp.Ex(Mm.Buffers, x => S.View.of(w, l, N.Prog.two(g), x)), h: L.Body.far(nr, N.Turn{g, q, s0, r, e0, wd}, l, a, S.Cells{m, shown, notes, ss}, u, mo, p, k, c)) ->
     Al.Slot.own(l, N.Turn{g, q, s0, r, e0, wd}, g, e0, b, Js.Now(m, shown, notes, ss, l, s2), w, r, mo, p, k, c):
   match l st bu of en nw vw h:
-    case 0n +st +bu +of _ nw _ Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{ec, _}}}}}, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, fi}}, _}}}}}:
-      Jl.root(g, ps, S.Cells{m, shown, notes, ss}, Js.Now(m, shown, notes, ss, 0n, s2), u, w, q, s0, r, e0, wd, hw, hr, ro, st, a, b, mo, p, k, c, nw, {==}, sa, f, bu, ec, fi)
-    case 1n++i +st +bu +of en _ Tuple{+x, +y} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, la}}}}}, _}:
-      Jl.lane(g, ps, i, S.Cells{m, shown, notes, ss}, m, s, s2, u, w, q, s0, r, e0, wd, hl, hw, hr, ro, st, a, b, mo, p, k, c, sa, f, bu, of, kept(1n+i, i, {==}, s, s2, ke, en), x, y,
+    case 0n +st +bu +of _ nw _ Tuple{Tuple{Tuple{Tuple{+fn, Tuple{+rl, _}}, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{ec, _}}}}}, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, fi}}, _}}}}}:
+      Jl.root(g, ps, S.Cells{m, shown, notes, ss}, Js.Now(m, shown, notes, ss, 0n, s2), u, w, q, s0, r, e0, wd, hw, hr, (rl, fn), ro, st, a, b, mo, p, k, c, nw, {==}, sa, f, bu, ec, fi)
+    case 1n++i +st +bu +of en _ Tuple{+x, +y} Tuple{Tuple{Tuple{Tuple{+fn, Tuple{+rl, _}}, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, la}}}}}, _}:
+      Jl.lane(g, ps, i, S.Cells{m, shown, notes, ss}, m, s, s2, u, w, q, s0, r, e0, wd, hl, hw, hr, (rl, fn), ro, st, a, b, mo, p, k, c, sa, f, bu, of, kept(1n+i, i, {==}, s, s2, ke, en), x, y,
         Rd.lane.at(Nat.sub(N.Lanes.most(), 1n), i, N.Turn{g, q, s0, r, e0, wd}, g, e0, 2n+i, N.All.tasks(a), S.Said.ids(N.All.said(a)), S.Cells{m, shown, notes, ss}, u, p, k, c, la, hl))
 
 # The lane has a task

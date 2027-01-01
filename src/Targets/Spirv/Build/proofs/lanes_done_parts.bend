@@ -58,6 +58,8 @@ import ./lanes_link.bend as Ln
 import ./lanes_now.bend as N
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/ks.bend as Ks
+import ../../Machine/impl.bend as Ma
+import ./lanes_steps.bend as T
 import ./lanes_jumps.bend as Ju
 import ./lanes_learn_deed.bend as Ld
 import ./lanes_says.bend as Sy
@@ -109,10 +111,11 @@ def Cpu.sp(d: S.Cpu) -> U32:
       sp
 
 # The module of many lanes may take over on the way. Then the first lane looks for forks at its first jump with a frame at the depth 1 (Learn of ../../Machine/group.bend), and the word of the cap changes there. A collection that comes later would read it.
-# Plain: the turn from d and v is no such jump. It is no jump at the depth 1 and no goto, as Inside of ./lanes_hops.bend says; or the last word that it gives to the function is no frame
+# Plain: the turn from d and v is no such jump. It is no jump at the depth 1 and no goto, as Inside of ./lanes_hops.bend says; or the last word that it gives to the function is no frame, and it is not the return of a collection, for which the first lane counts (Collected)
 def Plain(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   Gc.Alt({Qr.Hop.at(Qr.Hop.one(Some{Cpu.sp(d)}), v, Some{Sy.Cpu.pc(d)}) == False{} : Bool},
-    Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v), {Ju.Jump.is_frame(Ld.High(xs)) == False{} : Bool})))))
+    Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v),
+      Gc.And({Ju.Jump.is_frame(Ld.High(xs)) == False{} : Bool}, {Bool.and(Ju.Jump.is_goto(T.D(xs, Ma.Code())), U32.is_eq(T.D(xs, Ma.XHi()), 1920)) == False{} : Bool}))))))
 
 # each turn is plain, but the jump to the first call of a turn
 def Jumps(a: Tr.Act, +call: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
@@ -176,8 +179,15 @@ def Runs() -> Nat:
 def Again() -> Nat:
   15n
 
+# the last place of the start of a program, Boot.out of ../group.bend: the jump to the start of Turn.out. It has the number 99, as Turn.out has fewer places
+def Enter() -> Nat:
+  99n
+
+def Enter.code() -> List<&2, Cd.Instr>:
+  Tn.Out.xs(Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))
+
 def Turn.code(+i: Nat) -> List<&2, Cd.Instr>:
-  List.drop(&2, Cd.Instr, Tn.Out.xs(Lk.Turn.out()), i)
+  Bool.pick(List<&2, Cd.Instr>, Nat.is_eq(i, Enter()), Enter.code(), List.drop(&2, Cd.Instr, Tn.Out.xs(Lk.Turn.out()), i))
 
 # the lane goes on in Turn.out, behind i instructions, with the locals ws and the state st of Native
 def Code.at(+ev: I.Env, +i: Nat, +ws: Words(), +st: I.St, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -193,9 +203,9 @@ def Rests(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +i: Nat, +d: S.Cpu, +v: Mm.Buffers
   Gc.And(Ss.T(Op.Next.is_good(f)), Hp.Ex(List<&2, Nat>, ds => Hp.Ex(Ls.Lane(), l => Hp.Ex(Nat, w => Hp.Ex(Words(), us => Hp.Ex(Words(), m => Hp.Ex(Gc.Regs, r => Hp.Ex(Nat, pg => Hp.Ex(List<&2, Gc.Spot>, new => Hp.Ex(List<&2, Gc.Spot>, old =>
     Gc.And(Calm(z, Env(X.Fixed.g(z), X.Fixed.x(z), ds), i, Nil{}, us, m, r, pg, d, v), Gc.And(Room(z, Env(X.Fixed.g(z), X.Fixed.x(z), ds), l, w, us, m, r, pg, new, old, v), Ow.Holds(Ls.own(l), Op.Next.tree(f), m, new, old, Gc.Regs.next(r))))))))))))))
 
-# BEFORE THE QUESTION for an input: at the start of Turn.out, or behind the question 3, before the jump to that start
+# BEFORE THE QUESTION for an input: at the start of Turn.out, or before a jump to it. That is behind the question 3, or at the end of the start of a program
 def Wants(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.Alt(Rests(z, f, 0n, d, v), Rests(z, f, Again(), d, v))
+  Gc.Alt(Rests(z, f, 0n, d, v), Gc.Alt(Rests(z, f, Again(), d, v), Rests(z, f, Enter(), d, v)))
 
 # THE HOST HAS SAID how many bytes the input x has
 def Told(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +d: S.Cpu, +v: Mm.Buffers) -> Data:

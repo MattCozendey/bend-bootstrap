@@ -8,6 +8,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lane_twice.bend as Tw
 import ./lanes_aims.bend as Ai
+import ./lanes_hopped.bend as Hd
 import ./lanes_block.bend as Bl
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
@@ -65,7 +66,7 @@ def Engine.is(l: Nat, p: Bl.Where, +v: Mm.Buffers, +e: Hp.Eng) -> Data:
     case 0n _:
       Gc.And(St.Counts(True{}, v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.all() : Nat})
     case 1n+_ Bl.Where{_, _, _, _, _, Some{+n}}:
-      Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 1, q), Gc.Le(n, U32.to_nat(q))))
+      Gc.And(Gc.Le(Hp.Eng.max(e), N.Pages.all()), Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 1, q), Gc.Le(n, U32.to_nat(q)))))
     case 1n+_ Bl.Where{_, _, _, _, _, None{}}:
       Empty
 
@@ -237,11 +238,11 @@ def Gives(c: Ss.Call) -> Bool:
     case _:
       False{}
 
-# behind the last turn of the way. At the next call e it is in the call, and when e gives a value to a frame the turn was a jump that is sure (SURE). A jump that is sure aims (./lanes_aims.bend), whatever the call is. With no e it is an end: no start of a function was there
+# behind the last turn of the way. At the next call e it is in the call, and when e gives a value to a frame the turn was a jump that is sure (SURE). A jump that is sure aims (./lanes_aims.bend), whatever the call is. And the turn is one that goes to a function (./lanes_hopped.bend). With no e it is an end: no start of a function was there
 def Clear.last(e: Maybe<&2, Ss.Call>, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   match e:
     case Some{+c}:
-      Gc.And(N.Above(d1), Gc.And(Gc.Alt({Gives(c) == False{} : Bool}, Tr.Jumps(True{}, N.Prog.two(g), d, v)), Ai.Aimed(g, d, v)))
+      Gc.And(N.Above(d1), Gc.And(Gc.Alt({Gives(c) == False{} : Bool}, Tr.Jumps(True{}, N.Prog.two(g), d, v)), Gc.And(Ai.Aimed(g, d, v), Hd.Hopped(d, v))))
     case None{}:
       Alone(g, d, v, d1)
 

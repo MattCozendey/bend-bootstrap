@@ -1,7 +1,7 @@
-# The state stays, when the end of a lane changed only its words
-# ==============================================================
+# The state stays, when the clock of a lane is written
+# ====================================================
 #
-# The clauses of lanes_now.bend on all tasks, all records and all lanes, on top of lanes_still_lane.bend and lanes_still_task.bend. The number o of the lanes that are done is not changed here.
+# The clauses of lanes_now.bend on all tasks, all records and all lanes, on top of lanes_hush_lane.bend and lanes_hush_task.bend. The number o of the lanes that are done is not changed here.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -440,12 +440,12 @@ def echo(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat
   match h:
     case Inl{a}:
       Inl{Q.link(b, r, N.Prog.two(g), v, u, 104n, 0, m, {==}, {==}, a)}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Inl{Tuple{a6, Inl{a7}}}}}}}}}}}}:
-      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), (a3, (a4, (a5, Inl{(a6, Inl{a7})}))))))))}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Inl{Tuple{a6, Inr{a7}}}}}}}}}}}}:
-      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), (a3, (a4, (a5, Inl{(a6, Inr{taken(g, q, s, e, w, o, l, r, bs, cs, id, n, hw, a7)})}))))))))}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Inr{a6}}}}}}}}}}:
-      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), (a3, (a4, (a5, Inr{a6}))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, b3}, Tuple{a4, Tuple{a5, Inl{Tuple{a6, Inl{a7}}}}}}}}}}}}:
+      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), ((a3, L.note(bs, cs, id, U32.sub(5, i), x, memory(l, r, N.Prog.two(g), bs, cs, n), b3)), (a4, (a5, Inl{(a6, Inl{a7})}))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, b3}, Tuple{a4, Tuple{a5, Inl{Tuple{a6, Inr{a7}}}}}}}}}}}}:
+      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), ((a3, L.note(bs, cs, id, U32.sub(5, i), x, memory(l, r, N.Prog.two(g), bs, cs, n), b3)), (a4, (a5, Inl{(a6, Inr{taken(g, q, s, e, w, o, l, r, bs, cs, id, n, hw, a7)})}))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, b3}, Tuple{a4, Tuple{a5, Inr{a6}}}}}}}}}}:
+      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), ((a3, L.note(bs, cs, id, U32.sub(5, i), x, memory(l, r, N.Prog.two(g), bs, cs, n), b3)), (a4, (a5, Inr{a6}))))))))}
 
 # the two words of the entry k
 def entry.first(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +k: Nat, +x: U32, +m: Q.Sim(b, r, two, v, u), +hk: Gc.Le(1n+k, 8n), h: S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), x)) -> S.Link.is(u, two, Gr.U(Nat.add(64n, Nat.double(k))), x):

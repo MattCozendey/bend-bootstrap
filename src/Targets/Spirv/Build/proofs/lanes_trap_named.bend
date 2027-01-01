@@ -11,6 +11,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
+import ./lanes_trap_grows.bend as Tg
 import ./lanes_lane_call.bend as Lc
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -26,7 +27,7 @@ import ./lanes_quits_state.bend as Q
 
 # the cells behind the turn are those before after one step
 def Stepped(+g: N.Prog, +l: Nat, +cs: S.Cells, +ds: S.Cells) -> Data:
-  Hp.Ex(Re.Recs(), rs => Re.Cells.step(N.Prog.layout(g), l, rs, Nil{}, cs, ds))
+  Hp.Ex(Re.Recs(), rs => Gc.And(Re.Cells.step(N.Prog.layout(g), l, rs, Nil{}, cs, ds), Tg.Grow(N.Prog.layout(g), l, cs, ds)))
 
 # the state, with cells that are one step from cs
 def On(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.Buffers, +cs: S.Cells) -> Data:
@@ -35,16 +36,16 @@ def On(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.B
 def Off(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.Buffers, +cs: S.Cells) -> Data:
   Hp.Ex(S.Cells, ds => Gc.And(Lc.Off.with(Some{i}, t, l, w0, a, w, ds), Stepped(g, l, cs, ds)))
 
-def stepped(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w)) -> Stepped(g, l, cs, ds):
+def stepped(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w), +gr: Tg.Grow(N.Prog.layout(g), l, cs, ds)) -> Stepped(g, l, cs, ds):
   match h:
     case Tuple{_, Tuple{_, Tuple{+x, _}}}:
-      (rs, x)
+      (rs, (x, gr))
 
-def on(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Lc.On.with(Some{i}, t, l, w0, a, w, ds), st: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w)) -> On(i, t, g, l, w0, a, w, cs):
-  (ds, (h, stepped(g, l, rs, ls, cs, ds, u, w, st)))
+def on(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Lc.On.with(Some{i}, t, l, w0, a, w, ds), st: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w), +gr: Tg.Grow(N.Prog.layout(g), l, cs, ds)) -> On(i, t, g, l, w0, a, w, cs):
+  (ds, (h, stepped(g, l, rs, ls, cs, ds, u, w, st, gr)))
 
-def off(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Lc.Off.with(Some{i}, t, l, w0, a, w, ds), st: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w)) -> Off(i, t, g, l, w0, a, w, cs):
-  (ds, (h, stepped(g, l, rs, ls, cs, ds, u, w, st)))
+def off(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Lc.Off.with(Some{i}, t, l, w0, a, w, ds), st: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w), +gr: Tg.Grow(N.Prog.layout(g), l, cs, ds)) -> Off(i, t, g, l, w0, a, w, cs):
+  (ds, (h, stepped(g, l, rs, ls, cs, ds, u, w, st, gr)))
 
 def Tasks() -> Data:
   List<&2, S.Task>
@@ -73,7 +74,7 @@ def fewer.off(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U3
 # LEMMA
 def quits(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +t: S.Task, +xs: Q.Tasks(), +ys: Q.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +pt: S.Point, +es: List<&2, S.Entry>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
   +oa: S.All.once(S.All{Q.Bef(t, xs, Q.Work(id, o, fs, l, pt, es), ys), ss, ck}), +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}), dm: N.Done.mode(Q.Bef(t, xs, Q.Work(id, o, fs, l, pt, es), ys), G.Mode.many()), hb: S.Yes(U32.is_lt(r, 2)),
-  pk: Q.Parked(l, i, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs, t), so: Q.Slot(l, g, e, N.Other(r), id, cs, bs, p, k, c), +h: Fs.But(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{Q.Bef(t, xs, Q.Work(id, o, fs, l, pt, es), ys), ss, ck}, cs, bs, G.Mode.many(), p, k, c)) ->
+  pk: Q.Parked(l, i, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs, t), +nh: S.Note.is(bs, id, U32.sub(5, U32.add(2, N.Other(r))), 3), so: Q.Slot(l, g, e, N.Other(r), id, cs, bs, p, k, c), +h: Fs.But(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{Q.Bef(t, xs, Q.Work(id, o, fs, l, pt, es), ys), ss, ck}, cs, bs, G.Mode.many(), p, k, c)) ->
   Lc.On.with(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{Q.Aft(t, xs, ys), ss, ck}, bs, cs):
   +w = {Q.Work(id, o, fs, l, pt, es) : S.Task}
   +zs = {Con{t, xs} : Q.Tasks()}
@@ -85,11 +86,11 @@ def quits(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +
   +nl = Q.no.lane(zs, ys, id, o, fs, l, pt, es, Q.once.lanes(S.All{Q.Bef(t, xs, w, ys), ss, ck}, oa))
   fewer(i, g, q, s, r, e, wd, l, w0, Q.Bef(t, xs, w, ys), us, ss, ck, cs, bs, p, k, c, Q.less(t, xs, ys, id, o, fs, l, pt, es, ss, ck, G.Mode.many(), dm, ob),
     Q.own.of(t, l, more, ss, ck, i, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs, Q.once.tops(t, more, ss, ck, ob), nl, pk),
-    Q.slot(l, g, q, s, r, e, wd, zs, ys, id, o, fs, pt, es, ss, ck, cs, bs, p, k, c, Q.once.owns(S.All{Q.Bef(t, xs, w, ys), ss, ck}, oa), Q.bank(r, hb), nl, Q.noted(zs, ys, id, o, fs, l, pt, es, ss, ck, N.Cells.notes(cs), no), op, so), h)
+    Q.slot(l, g, q, s, r, e, wd, zs, ys, id, o, fs, pt, es, ss, ck, cs, bs, p, k, c, Q.once.owns(S.All{Q.Bef(t, xs, w, ys), ss, ck}, oa), Q.bank(r, hb), nl, nh, Q.noted(zs, ys, id, o, fs, l, pt, es, ss, ck, N.Cells.notes(cs), no), op, so), h)
 
 # LEMMA
 def quits.off(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +t: S.Task, +xs: Q.Tasks(), +ys: Q.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +pt: S.Point, +es: List<&2, S.Entry>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
-  +oa: S.All.once(S.All{Q.Bef(t, xs, Q.Work(id, o, fs, 1n+j, pt, es), ys), ss, ck}), +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}), hb: S.Yes(U32.is_lt(r, 2)), so: Q.Slot(1n+j, g, e, N.Other(r), id, cs, bs, p, k, c),
+  +oa: S.All.once(S.All{Q.Bef(t, xs, Q.Work(id, o, fs, 1n+j, pt, es), ys), ss, ck}), +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}), hb: S.Yes(U32.is_lt(r, 2)), +nh: S.Note.is(bs, id, U32.sub(5, U32.add(2, N.Other(r))), 3), so: Q.Slot(1n+j, g, e, N.Other(r), id, cs, bs, p, k, c),
   +h: Fs.But.off(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Q.Bef(t, xs, Q.Work(id, o, fs, 1n+j, pt, es), ys), ss, ck}, cs, bs, p, k, c)) -> Lc.Off.with(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Q.Aft(t, xs, ys), ss, ck}, bs, cs):
   +l = {1n+j : Nat}
   +w = {Q.Work(id, o, fs, 1n+j, pt, es) : S.Task}
@@ -101,4 +102,4 @@ def quits.off(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U3
   +nl = Q.no.lane(zs, ys, id, o, fs, 1n+j, pt, es, Q.once.lanes(S.All{Q.Bef(t, xs, w, ys), ss, ck}, oa))
   fewer.off(i, g, q, s, r, e, wd, j, w0, t, Al.Tasks.at(xs, w, ys), more, ss, ck, cs, bs, p, k, c, Q.less.off(t, xs, ys, id, o, fs, 1n+j, pt, es, ss, ck, ob), Ft.buts(xs, id, o, fs, 1n+j, pt, es, ys),
     Q.none.own(more, None{}, 1n+j, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs, Lo.snd(S.Tasks.lead(Con{t, more}), S.Tasks.help(more), Q.once.tops(t, more, ss, ck, ob)), Q.rest.once(1n+j, t, more, nl)),
-    Q.slot(1n+j, g, q, s, r, e, wd, zs, ys, id, o, fs, pt, es, ss, ck, cs, bs, p, k, c, Q.once.owns(S.All{Q.Bef(t, xs, w, ys), ss, ck}, oa), Q.bank(r, hb), nl, Q.noted(zs, ys, id, o, fs, 1n+j, pt, es, ss, ck, N.Cells.notes(cs), no), op, so), h)
+    Q.slot(1n+j, g, q, s, r, e, wd, zs, ys, id, o, fs, pt, es, ss, ck, cs, bs, p, k, c, Q.once.owns(S.All{Q.Bef(t, xs, w, ys), ss, ck}, oa), Q.bank(r, hb), nl, nh, Q.noted(zs, ys, id, o, fs, 1n+j, pt, es, ss, ck, N.Cells.notes(cs), no), op, so), h)

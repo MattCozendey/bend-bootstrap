@@ -25,6 +25,8 @@ import ./lanes_turns.bend as Tu
 import ./lanes_says.bend as Sy
 import ./lanes_track.bend as Tr
 import ./lanes_hosted.bend as Ho
+import ./lanes_aims.bend as Ai
+import ./lanes_behind_aims.bend as Ba
 import ./lanes_meets.bend as Mt
 import ./lanes_road.bend as Rl
 import ./lanes_next_turn.bend as Nx
@@ -178,30 +180,34 @@ def where.back(+l: Nat, +y: Rt.Layout, cs: S.Cells, +m: Bl.Words(), a: S.Space, 
 
 def Jumped(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.Alt(Wrong(x, c), Gc.And(Hp.Ex(Nat, n => Hp.Ex(Mt.Pose, e => Mt.Next(1n+n, g, x, l, c, cs, e, z2, u, hh))),
-    Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), Said(Kr.Rule(n9, x, p), last, g, zh, vh, z2, u)))))
+    Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), Gc.And(Said(Kr.Rule(n9, x, p), last, g, zh, vh, z2, u), Ai.Aims(Ai.Top(g), zh, vh))))))
 
-def jumped.met(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +p: Bl.Where, +w: Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), +y: Said(Kr.Rule(n9, x, p), last, g, zh, vh, z2, u), h: Mt.Meets(g, x, l, c, cs, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
+def jumped.met(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +p: Bl.Where, +w: Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), +y: Said(Kr.Rule(n9, x, p), last, g, zh, vh, z2, u), +k: Tr.Jumps(True{}, N.Prog.two(g), zh, vh), h: Mt.Meets(g, x, l, c, cs, zh, vh, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{n}:
-      Inr{(n, (p, (w, y)))}
+    case Inr{Tuple{ai, n}}:
+      Inr{(n, (p, (w, (y, Ba.sure(g, zh, vh, k, ai)))))}
 
-def jumped.done(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +n: Nat, +c: Mt.Pose, +d: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +p: Bl.Where, +eb: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +b: Mt.Way(n, N.Prog.blocks(g), c, d), +w: Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), h: Done(Kr.Rule(n9, x, p), last, g, x, d, zh, vh, z2, u),
-  m: {N.Enters(g, z2) == True{} : Bool} -> Mt.Meets(g, x, l, c, cs, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
+def jumped.done(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +n: Nat, +c: Mt.Pose, +d: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +p: Bl.Where, +eb: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +b: Mt.Way(n, N.Prog.blocks(g), c, d), +w: Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), +ju: Tr.Jumps(True{}, N.Prog.two(g), zh, vh), h: Done(Kr.Rule(n9, x, p), last, g, x, d, zh, vh, z2, u),
+  m: {N.Enters(g, z2) == True{} : Bool} -> Mt.Meets(g, x, l, c, cs, zh, vh, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
   match h:
     case Inl{+o}:
       Inl{wrong.one(g, x, n, c, d, eb, b, o)}
     case Inr{Tuple{+k, +y}}:
-      jumped.met(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u, p, w, y, m(k))
+      jumped.met(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u, p, w, y, ju, m(k))
+
+def jumps.of(+two: Nat, +zh: S.Cpu, +vh: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, h: Jump(two, zh, vh, z2, u)) -> Tr.Jumps(True{}, two, zh, vh):
+  (_, (k, _)) = h
+  k
 
 def jumped.found(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +eb: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +j: Jump(N.Prog.two(g), zh, vh, z2, u), +k: Sp.Sprung(zh, vh), h: Nx.Found(n9, last, g, x, l, c, cs, zh, vh, hh),
-  m: {N.Enters(g, z2) == True{} : Bool} -> Mt.Meets(g, x, l, c, cs, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
+  m: {N.Enters(g, z2) == True{} : Bool} -> Mt.Meets(g, x, l, c, cs, zh, vh, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
   match h:
     case Inl{w}:
       Inl{w}
     case Inr{Tuple{+n, Tuple{+d, Tuple{Tuple{+b, +tk}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+p, Tuple{Tuple{_, w}, Tuple{_, t}}}}}}}}}}}:
-      jumped.done(n9, last, g, x, l, n, c, d, cs, zh, vh, hh, z2, u, p, eb, (b, tk), where.back(l, N.Prog.layout(g), cs, Mt.Pose.mem(d), Nx.Pose.space(c), Nx.Pose.space(d), p, like.far(n, N.Prog.blocks(g), c, d, b), w), there(Kr.Rule(n9, x, p), last, g, x, l, d, S.Cells.with(cs, Mt.Pose.mem(d)), zh, vh, z2, u, eb, j, k, t), m)
+      jumped.done(n9, last, g, x, l, n, c, d, cs, zh, vh, hh, z2, u, p, eb, (b, tk), where.back(l, N.Prog.layout(g), cs, Mt.Pose.mem(d), Nx.Pose.space(c), Nx.Pose.space(d), p, like.far(n, N.Prog.blocks(g), c, d, b), w), jumps.of(N.Prog.two(g), zh, vh, z2, u, j), there(Kr.Rule(n9, x, p), last, g, x, l, d, S.Cells.with(cs, Mt.Pose.mem(d)), zh, vh, z2, u, eb, j, k, t), m)
 
 def open.of(+two: Nat, +zh: S.Cpu, +vh: Mm.Buffers, h: Tr.Jumps(True{}, two, zh, vh)) -> S.Control.is(vh, 0, 0):
   match h:
@@ -267,5 +273,5 @@ def finish(+n9: Nat, ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: S
   match w:
     case Tuple{Tuple{+b, +w}, Tuple{+st, Tuple{+y, +a}}}:
       +eb = {Mt.same.blocks(g, x, l, c, z, v, cs, h) : {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}}
-      jumped.done(n9, last, g, x, l, n, c, d, cs, zh, vh, hh, z1, u1, p, eb, b, w, ahead(more, Kr.Rule(n9, x, p), last, g, x, l, d, S.Cells.with(cs, Mt.Pose.mem(d)), zh, vh, z1, u1, eb, t, y, a),
+      jumped.done(n9, last, g, x, l, n, c, d, cs, zh, vh, hh, z1, u1, p, eb, b, w, k, ahead(more, Kr.Rule(n9, x, p), last, g, x, l, d, S.Cells.with(cs, Mt.Pose.mem(d)), zh, vh, z1, u1, eb, t, y, a),
         en => ml(g)(x)(l)(c)(z)(v)(cs)(j)(zh)(vh)(last)(hh)(u1)(z1)(h)(s)(st)(en)(Sp.back.not(N.Prog.two(g), zh, vh, k))(Sp.poor.of(l, N.Prog.two(g), zh, vh, k)))
