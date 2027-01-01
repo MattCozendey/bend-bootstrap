@@ -428,8 +428,8 @@ def real.at(m: MB(), +u: Mm.Buffers, +a: U32, +n: U32, e: {Mm.Buffers.at(u, a) =
     case None{} e0:
       K.none.some(U32, Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(u, a) == Some{d} : MB()}), n, (%e0 : {Maybe.map(&2, Mm.Buffer, U32, c => Mm.Buffer.size(c), _) == Some{n} : Mu()}; h))
 
-def ready.fit(+z: X.Fixed, +b: Ln.Buf, +req: U32, +ds: Bs.Dos(), +s: Ln.State, f: Ru.Fit(Ln.Do.ask{b, req}, ds, z, s)) -> Ru.Ready(s):
-  (_, +r) = f
+def ready.fit(+z: X.Fixed, +b: Ln.Buf, +req: U32, +ds: Bs.Dos(), +s: Ln.State, f: Ru.Know(Con{Ln.Do.ask{b, req}, ds}, z, s)) -> Ru.Ready(s):
+  ((_, +r), _) = f
   r
 
 # The law

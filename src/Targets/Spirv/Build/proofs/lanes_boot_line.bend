@@ -353,7 +353,7 @@ def one(d: Ln.Do, +z: X.Fixed, +ds: Bs.Dos(), +s: Ln.State, +pc: U32, +kc: U32, 
 
 def at(+z: X.Fixed, +rich: Ru.Rich(z), +d: Ln.Do, +ds: Bs.Dos(), +s: Ln.State, +fine: X.Fixed.fine(z), +zc: S.Cpu, +u: Mm.Buffers, +n: U32, +vs: B.Vars(), +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, h: Bs.Here(z, Bs.Line{Con{d, ds}, s}, zc, u), rn: B.Runs(vs, Bs.Two(z), zc, n)) -> Bw.Turned(z, Bs.Line.next(z, Con{d, ds}, s), vs, n, u):
   ((co, _), ((+pc, (+kc, (+e, bl))), (nw, ((r4, me), +re)))) = h
-  one(d, z, ds, s, pc, kc, u, n, vs, fine, co, nw, r4, me, re, Ru.known(z, Con{d, ds}, s, hm, rich, re), bl, (%e : B.Runs(vs, Bs.Two(z), _, n); rn))
+  one(d, z, ds, s, pc, kc, u, n, vs, fine, co, nw, r4, me, re, Ru.fit.of(d, ds, z, s, Ru.known(z, Con{d, ds}, s, hm, rich, re)), bl, (%e : B.Runs(vs, Bs.Two(z), _, n); rn))
 
 def fine.most(+z: X.Fixed, h: X.Fixed.fine(z)) -> {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}:
   (_, (a, _)) = h

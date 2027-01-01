@@ -73,12 +73,25 @@ def Pages(+z: X.Fixed) -> U32:
 def Wides(+z: X.Fixed) -> U32:
   Bg.Slices.pages(U32.from_nat(Bs.Top(z)))
 
+# the registers of the pages hold them (Knows of ./lanes_boot.bend says so behind the last step)
+def Said.one(rs: List<&2, Ln.Reg>, +i: Nat, +x: U32) -> Data:
+  {Lb.Find(rs, i) == Bool.pick(Maybe<&2, Ln.Reg>, Maybe.is_some(&2, Ln.Reg, Lb.Find(rs, i)), Some{Ln.Reg{i, x, 0}}, None{}) : Maybe<&2, Ln.Reg>}
+
+def Said(s: Ln.State) -> Data:
+  match s:
+    case Ln.State{_, +q1, +q2, _, +rs}:
+      Gc.And(Said.one(rs, 17n, q1), Said.one(rs, 19n, q2))
+
 def Know(ds: Bs.Dos(), +z: X.Fixed, +s: Ln.State) -> Data:
   match ds:
     case Nil{}:
       Lb.Fine(Bs.Nums(z), Pages(z), Wides(z), X.Fixed.most(z), s)
     case Con{+d, +rest}:
-      Fit(d, rest, z, s)
+      Gc.And(Fit(d, rest, z, s), Said(s))
+
+def fit.of(+d: Ln.Do, +ds: Bs.Dos(), +z: X.Fixed, +s: Ln.State, k: Know(Con{d, ds}, z, s)) -> Fit(d, ds, z, s):
+  (+f, _) = k
+  f
 
 # Know at each place from here on
 def All(ds: Bs.Dos(), +z: X.Fixed, +s: Ln.State) -> Type:
@@ -186,26 +199,26 @@ def slices(+z: X.Fixed, +q0: U32, +q1: U32, +q2: U32, +a: U32, +l: {U32.is_lt(q0
   +all = Wides(z)
   +most = X.Fixed.most(z)
   +nn = Bs.Nums(z)
-  ((Unit{}, Inr{((Re.Hi(nn, Cd.Wd.ref(Lb.First())), Equal.cong(U32, Maybe<&2, Ln.Reg>, y => Some{Ln.Reg{27n, y, Re.Hi(nn, Cd.Wd.ref(Lb.First()))}}, Re.Lo(nn, Cd.Wd.ref(Lb.First())), G.Start.bytes(), first.lo(nn))), (kept.one(n, most, q0, q1, q2, h), kept.two(n, most, q0, q1, q2, h)))}), +x => _ =>
-    (Inr{Inl{{==}}}, (_ => _ => Lb.known.fine(nn, n, all, most, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), q1, q2, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), Lb.kept.more(n, most, q0, q1, q2, x, U32.sub(all, n), l, hm, h)),
-      e => ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inr{Unit{}}, Inl{({==}, {==})})))), Lb.known.wide(nn, n, all, most, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), q1, q2, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), Lb.kept.more(n, most, q0, q1, q2, x, U32.sub(all, n), l, hm, h), Oi.u32.lt_not_le(Sv.Spirv.grown(x, q0, U32.sub(all, n), most), all, e))))))
+  (((Unit{}, Inr{((Re.Hi(nn, Cd.Wd.ref(Lb.First())), Equal.cong(U32, Maybe<&2, Ln.Reg>, y => Some{Ln.Reg{27n, y, Re.Hi(nn, Cd.Wd.ref(Lb.First()))}}, Re.Lo(nn, Cd.Wd.ref(Lb.First())), G.Start.bytes(), first.lo(nn))), (kept.one(n, most, q0, q1, q2, h), kept.two(n, most, q0, q1, q2, h)))}), ({==}, {==})), +x => _ =>
+    ((Inr{Inl{{==}}}, ({==}, {==})), (_ => _ => Lb.known.fine(nn, n, all, most, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), q1, q2, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), Lb.kept.more(n, most, q0, q1, q2, x, U32.sub(all, n), l, hm, h)),
+      e => (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inr{Unit{}}, Inl{({==}, {==})})))), ({==}, {==})), Lb.known.wide(nn, n, all, most, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), q1, q2, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), Lb.kept.more(n, most, q0, q1, q2, x, U32.sub(all, n), l, hm, h), Oi.u32.lt_not_le(Sv.Spirv.grown(x, q0, U32.sub(all, n), most), all, e))))))
 
 # the registers behind the count of the bytes
 def words(+z: X.Fixed, +q0: U32, +q1: U32, +q2: U32, +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +h: Lb.Kept(Pages(z), X.Fixed.most(z), q0, q1, q2), +h1: S.Yes(U32.is_le(1, q1)), +h2: S.Yes(U32.is_le(1, q2))) ->
   All(Lb.Words(True{}, Pages(z), Wides(z), True{}), z, Ln.State{q0, q1, q2, q2, [Ln.Reg{19n, q2, 0}, Lb.Const(Bs.Nums(z), 18n, 1), Ln.Reg{17n, q1, 0}, Lb.Const(Bs.Nums(z), 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}):
-  ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inr{Inl{({==}, {==})}})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inr{Inr{(({==}, first.lo(Bs.Nums(z))), (h1, h2))}})))), ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), slices(z, q0, q1, q2, q2, l, hm, h))))))))))))))
+  (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inr{Inl{({==}, {==})}})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inr{Inr{(({==}, first.lo(Bs.Nums(z))), (h1, h2))}})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), slices(z, q0, q1, q2, q2, l, hm, h))))))))))))))
 
 def bytes(+z: X.Fixed, +q0: U32, +q1: U32, +a: U32, +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +r: Rich(z), +h0: {U32.is_le(Pages(z), q0) == True{} : Bool}, +h1: {U32.is_le(Lb.Pages(), q1) == True{} : Bool}, +g1: {U32.is_le(q1, X.Fixed.most(z)) == True{} : Bool}) ->
   All(Lb.Bytes(True{}, Pages(z), Wides(z), True{}), z, Ln.State{q0, q1, 0, a, [Ln.Reg{17n, q1, 0}, Lb.Const(Bs.Nums(z), 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}):
   +most = X.Fixed.most(z)
-  ((Unit{}, Inl{{==}}), +x => +d => (got.one(z, x, 0, 1, d, r, {==}, {==}), (_ => o => no(z, Nil{}, Ln.State{q0, q1, Sv.Spirv.grown(x, 0, 1, most), Sv.Spirv.grown(x, 0, 1, most), [Ln.Reg{17n, q1, 0}, Lb.Const(Bs.Nums(z), 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
-    +e => ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})}))), words(z, q0, q1, Sv.Spirv.grown(x, 0, 1, most), l, hm, (h0, (h1, (Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, 1, most), 1, e), (g1, Bt.grown.le.most(x, 0, 1, most, Lb.nothing(most)))))), Ow.le.trans(1, Lb.Pages(), q1, {==}, h1), Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, 1, most), 1, e)))))))
+  (((Unit{}, Inl{{==}}), ({==}, {==})), +x => +d => ((got.one(z, x, 0, 1, d, r, {==}, {==}), ({==}, {==})), (_ => o => no(z, Nil{}, Ln.State{q0, q1, Sv.Spirv.grown(x, 0, 1, most), Sv.Spirv.grown(x, 0, 1, most), [Ln.Reg{17n, q1, 0}, Lb.Const(Bs.Nums(z), 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
+    +e => (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})}))), ({==}, {==})), words(z, q0, q1, Sv.Spirv.grown(x, 0, 1, most), l, hm, (h0, (h1, (Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, 1, most), 1, e), (g1, Bt.grown.le.most(x, 0, 1, most, Lb.nothing(most)))))), Ow.le.trans(1, Lb.Pages(), q1, {==}, h1), Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, 1, most), 1, e)))))))
 
 def cells(+z: X.Fixed, +q0: U32, +a: U32, +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +r: Rich(z), +h0: {U32.is_le(Pages(z), q0) == True{} : Bool}) ->
   All(Lb.Cells(True{}, Pages(z), Wides(z), True{}), z, Ln.State{q0, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}):
   +most = X.Fixed.most(z)
-  ((Unit{}, Inl{{==}}), +x => +d => (got.one(z, x, 0, Lb.Pages(), d, r, {==}, {==}), (_ => o => no(z, Nil{}, Ln.State{q0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), 0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
-    +e => ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})}))), bytes(z, q0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), Sv.Spirv.grown(x, 0, Lb.Pages(), most), l, hm, r, h0, Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, Lb.Pages(), most), Lb.Pages(), e), Bt.grown.le.most(x, 0, Lb.Pages(), most, Lb.nothing(most))))))))
+  (((Unit{}, Inl{{==}}), ({==}, {==})), +x => +d => ((got.one(z, x, 0, Lb.Pages(), d, r, {==}, {==}), ({==}, {==})), (_ => o => no(z, Nil{}, Ln.State{q0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), 0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
+    +e => (((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ({==}, {==})), (((({==}, ({==}, ({==}, {==}))), (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})}))), ({==}, {==})), bytes(z, q0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), Sv.Spirv.grown(x, 0, Lb.Pages(), most), l, hm, r, h0, Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, Lb.Pages(), most), Lb.Pages(), e), Bt.grown.le.most(x, 0, Lb.Pages(), most, Lb.nothing(most))))))))
 
 def steps(b: Bool, +z: X.Fixed, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +r: Rich(z), +e: {U32.is_lt(1, Pages(z)) == b : Bool}) ->
   All(Bool.pick(List<&2, Ln.Do>, b, Con{Ln.Do.ask{Ln.Buf.control{}, U32.sub(Pages(z), 1)}, Con{Ln.Do.less{Pages(z), False{}}, Lb.Cells(True{}, Pages(z), Wides(z), True{})}}, Lb.Cells(True{}, Pages(z), Wides(z), True{})), z, Bs.Start()):
@@ -215,7 +228,7 @@ def steps(b: Bool, +z: X.Fixed, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{
     case True{}:
       +most = X.Fixed.most(z)
       +n = Pages(z)
-      ((Unit{}, Inl{{==}}), +x => +d => (frames(z, x, d, r, e), (_ => o => no(z, Nil{}, Ln.State{Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), 0, 0, Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
+      (((Unit{}, Inl{{==}}), ({==}, {==})), +x => +d => ((frames(z, x, d, r, e), ({==}, {==})), (_ => o => no(z, Nil{}, Ln.State{Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), 0, 0, Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
         +e1 => cells(z, Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), K.p2.snd({U32.is_le(1, Sv.Spirv.grown(x, 1, U32.sub(n, 1), most)) == True{} : Bool}, {U32.is_lt(Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), 65536) == True{} : Bool}, Bt.grown.ge.lt(x, 1, U32.sub(n, 1), most, {==}, hm)), hm, r, Oi.u32.lt_not_le(Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), n, e1)))))
 
 # LAW
