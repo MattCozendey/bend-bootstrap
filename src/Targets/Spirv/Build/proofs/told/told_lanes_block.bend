@@ -38,7 +38,7 @@ def Bounded(x: Ss.Fix, h: Ss.Here) -> Data:
 def Next.call(+x: Ss.Fix, +p: MeTz.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: MeTz.Words(), +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: MeTz.Words(), +k: Ss.Here) -> Data:
   Hp.Ex(Nt.Fn, f => Hp.Ex(Nt.Fn, f2 => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(MeTz.Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, c => Hp.Ex(List<&2, Nat>, as =>
     Gc.And(Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}), Gc.And(Gc.And(MeTz.Without(x, p, n, f, ws, h, j1, f1, vs, h1), Bounded(x, h1)), Gc.And(MeTz.Code.is(x, f1, vs, c),
-      Gc.And({Hc.run(La.Frames.only(as), j1, c, vs, MeTz.Lane.state(p, h1), MeTz.Lane.fs(x)) == Ho.tail(j, f2, us, MeTz.Lane.state(p, k)) : Nt.Res}, La.News(as, d, MeTz.Here.mem(k), N.Call.word(d, us), 0n)))))))))))))
+      Gc.And({Hc.run(La.Frames.only(as), j1, c, vs, MeTz.Lane.state(p, h1), MeTz.Lane.fs(x)) == Ho.tail(j, f2, us, MeTz.Lane.state(p, k)) : Nt.Res}, Gc.And(MeTz.Noted(as, j1, c, vs, MeTz.Lane.state(p, h1), MeTz.Lane.fs(x), Ho.tail(j, f2, us, MeTz.Lane.state(p, k))), La.News(as, d, MeTz.Here.mem(k), N.Call.word(d, us), 0n))))))))))))))
 
 def Quits.low(+x: Ss.Fix, +p: MeTz.Where, +j: Nat, +c: Nt.Ins, +vs: MeTz.Words(), +h: Ss.Here, +r: Nt.Res) -> Data:
   Gc.Alt({Ho.run(j, c, vs, MeTz.Lane.state(p, h), MeTz.Lane.fs(x)) == MeTz.Last.is(r) : Nt.Res}, Hp.Ex(Nat, i => Hp.Ex(MeTz.Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Ins, d => Gc.And(Bounded(x, k),

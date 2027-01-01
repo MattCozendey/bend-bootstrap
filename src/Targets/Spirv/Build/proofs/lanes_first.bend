@@ -144,7 +144,7 @@ def goes(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
     case (+x, (+z, (+u, (+w, (+k, (+j, (+hs, (+a, (+last, ((+hq, +ha), (+h2, ((+h3, ((+o0, +v0), +h7)), (+h5, +h6))))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (zero.at(128n, v, two, 44n, zv, {==}), (0, (zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
       (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (last, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (({==}, {==}), (h5,
-        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{}))))))))))))))))))))))))))
+        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, ((Inr{(zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, Inl{zero.at(128n, v, two, 21n, zv, {==})}), (h6, Unit{}))))))))))))))))))))))))))
 
 # at the last call of a turn the mode may be new
 def done(c: Ss.Call) -> N.Done.mode(Program(c), 0):
@@ -183,7 +183,7 @@ def works(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +rest : N.Lanes.now(63n, N.Turn{g, q, s, 0, 0, 1n}, g, 0, 1n, Program(c), Nil{}, One(m, x), bs, 0, 0, 0) = lanes(63n, g, q, s, c, m, x, bs, others)
   +inside : N.Others.now(N.Turn{g, q, s, 0, 0, 1n}, 1n, N.Alone(c, None{}), Program(c), One(m, x), bs, 0, 0, 0) =
     (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), ((sole(bs, two, zbs, others), Unit{}), (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
-  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==}))))
+  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 57n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==})))))
   +board : N.Board.now(bs, two, 0, 0, Program(c), 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, (S.Board{False{}, Nil{}, False{}, 0}, ({==}, (((({==}, (Nil{}, {==})), Inl{{==}}), {==}), Unit{}))))}))))
   +quiet : N.Board.quiet(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, {==})}))))
   +line : N.Lined(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{(Inl{{==}}, ((0n, (zero.at(128n, v, two, 44n, zv, {==}), Unit{})), {==}))}))))
@@ -192,12 +192,12 @@ def works(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
     (inside, ((((board, Unit{}), (line, Unit{})), Unit{}), ((Inr{((Unit{}, {==}), ((quiet, Unit{}), Cm.start(63n, N.Turn{g, q, s, 0, 0, 1n}, g, 0, 1n, Program(c), Nil{}, m, Nil{}, [S.Lane{0n, x}], bs, 0, 0, 0, Inr{(Unit{}, {==})}, rest)))}, (done(c), (Inr{(zero.at(128n, bs, two, 124n, zbs, {==}), ((zero.at(128n, bs, two, 20n, zbs, {==}), zero.at(128n, bs, two, 21n, zbs, {==})), (zero.at(128n, bs, two, 44n, zbs, {==}), zero.at(128n, bs, two, 45n, zbs, {==}))))}, Inl{{==}}))), (memory, (((zero.at(128n, bs, two, 47n, zbs, {==}), root), (Inl{{==}}, Inl{zero.at(128n, bs, two, 104n, zbs, {==})})), (zero.at(128n, bs, two, 49n, zbs, {==}), (Inr{({==}, ({==}, (x, {==})))}, {==}))))))),
     ((zero.at(128n, bs, two, 50n, zbs, {==}), (Inl{({==}, (0, (zero.at(128n, bs, two, 82n, zbs, {==}), {==})))}, zero.at(128n, bs, two, 52n, zbs, {==}))), (({==}, (zero.at(128n, bs, two, 48n, zbs, {==}), banks(63n, bs, two, zbs, {==}, others))), Inr{({==}, Unit{})}))))))))
 
-def means(+ps: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +good: S.Call.suits(ps, c), comes: S.Comes(ps, s, Ss.Call.step(ps, c)), held: Of.Held(S.Call.frames(c), None{}, ps, s)) -> S.All.fine(ps, s, N.Alone(c, None{})) & N.All.real(N.Alone(c, None{}), ps, s):
+def means(+ps: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +good: S.Call.suits(ps, c), comes: S.Comes(ps, s, Ss.Call.step(ps, c)), held: Of.Root(c, ps, s)) -> S.All.fine(ps, s, N.Alone(c, None{})) & N.All.real(N.Alone(c, None{}), ps, s):
   ((((comes, (good, Unit{})), Unit{}), (Unit{}, (({==}, (Unit{}, ({==}, ({==}, {==})))), (Unit{}, Unit{})))), (((Unit{}, held), Unit{}), Unit{}))
 
 # LEMMA B2
 def state(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: List<&2, Nt.Wd>, +x: S.Space, +v: Mm.Buffers, +bs: Mm.Buffers,
-  comes: S.Comes(ps, s, Ss.Call.step(ps, c)), +good: S.Call.suits(ps, c), held: Of.Held(S.Call.frames(c), None{}, ps, s),
+  comes: S.Comes(ps, s, Ss.Call.step(ps, c)), +good: S.Call.suits(ps, c), held: Of.Root(c, ps, s),
   +room: S.Cells.fine(y, One(m, x)), +real: Gc.And(N.Cells.real(y, Mm.Buffers.settle(bs), One(m, x)), Se.Cells.told(n, ms, Mm.Buffers.settle(bs), One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], y), +pages: N.Spaces.pages([S.Lane{0n, x}], y), +limits: N.Root.limits([S.Lane{0n, x}], y, q, None{}), +rested: N.Rested(y, None{}, 0n, 0, x), +spare: N.Spare.kept(y, m, 0), +view: S.View.of(Mm.Buffers.settle(bs), 0n, two, v), +zv: Zero(128n, v, two), +zbs: Zero(128n, Mm.Buffers.settle(bs), two), +others: Silent(63n, Mm.Buffers.settle(bs), two),
   +runs: Solo(ps, n, y, top, two, ms, c, m, x, v), +loaded: N.Loaded(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, Mm.Buffers.settle(bs)), +asks: N.Asks.fit(N.Stuck(N.Prog{ps, n, y, top, two, ms}, s), two, N.Alone(c, None{}), Mm.Buffers.settle(bs))) -> N.State(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, bs):
   (N.Alone(c, None{}), (means(ps, s, c, good, comes, held), (Inl{works(ps, n, y, top, two, ms, q, s, c, m, x, v, Mm.Buffers.settle(bs), room, real, order, pages, limits, rested, spare, view, zv, zbs, others, runs)}, (loaded, asks))))
@@ -378,7 +378,7 @@ def silent(k: Nat, +bs: Mm.Buffers, +two: Nat, +z: U32, +f: Fine(bs, two, z), +b
 # LEMMA B2, from the words of control alone. fine: control has a slice for each of the 64 lanes that there can be, in less than 2^30 words. behind: all its words behind the machine of the
 # first lane are 0. runs: the machine of one lane runs the program, on the slice of the first lane. loaded: it is this program. asks: what the host is asked for
 def first(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: List<&2, Nt.Wd>, +x: S.Space, +bs: Mm.Buffers, +z: U32,
-  comes: S.Comes(ps, s, Ss.Call.step(ps, c)), +good: S.Call.suits(ps, c), held: Of.Held(S.Call.frames(c), None{}, ps, s), +room: S.Cells.fine(y, One(m, x)), +real: Gc.And(N.Cells.real(y, Mm.Buffers.settle(bs), One(m, x)), Se.Cells.told(n, ms, Mm.Buffers.settle(bs), One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], y), +pages: N.Spaces.pages([S.Lane{0n, x}], y), +limits: N.Root.limits([S.Lane{0n, x}], y, q, None{}), +rested: N.Rested(y, None{}, 0n, 0, x), +spare: N.Spare.kept(y, m, 0),
+  comes: S.Comes(ps, s, Ss.Call.step(ps, c)), +good: S.Call.suits(ps, c), held: Of.Root(c, ps, s), +room: S.Cells.fine(y, One(m, x)), +real: Gc.And(N.Cells.real(y, Mm.Buffers.settle(bs), One(m, x)), Se.Cells.told(n, ms, Mm.Buffers.settle(bs), One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], y), +pages: N.Spaces.pages([S.Lane{0n, x}], y), +limits: N.Root.limits([S.Lane{0n, x}], y, q, None{}), +rested: N.Rested(y, None{}, 0n, 0, x), +spare: N.Spare.kept(y, m, 0),
   +fine: Fine(Mm.Buffers.settle(bs), two, z), +behind: Behind(Mm.Buffers.settle(bs), two), +runs: Solo(ps, n, y, top, two, ms, c, m, x, Slice(Mm.Buffers.settle(bs), 0n, two)), +loaded: N.Loaded(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, Mm.Buffers.settle(bs)), +asks: N.Asks.fit(N.Stuck(N.Prog{ps, n, y, top, two, ms}, s), two, N.Alone(c, None{}), Mm.Buffers.settle(bs))) ->
   N.State(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, bs):
   +us = Mm.Buffers.settle(bs)

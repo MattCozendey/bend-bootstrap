@@ -66,7 +66,6 @@ import ./lanes_idle_ready.bend as Rd
 import ./lanes_idle_clock.bend as Ck
 import ./lanes_idle_lane.bend as Lo2
 import ./lanes_idle_all.bend as Al
-import ./lanes_idle_after.bend as Af
 import ./lanes_boards.bend as Bo
 import ./lanes_boots_act.bend as Ac
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp

@@ -221,19 +221,27 @@ def room(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32, h: Q.Grows(v, u, b)) -> Gc.Le(
       %Equal.sym(Mu(), Wr.Size(u, b), Some{m}, c) : Gc.Le(Nat.sub(all, U32.to_nat(Maybe.default(&2, U32, _, 0))), Nat.sub(all, U32.to_nat(n)))
       anti(all, U32.to_nat(n), U32.to_nat(m), l)
 
-def count.le(+p: U32, +y: U32, +n: U32, +m: U32, +v: Mm.Buffers, +u: Mm.Buffers, a: Lo.Count(v, p), c: Lo.Count(u, y), g1: {Wr.Size(v, 1) == Some{n} : Mu()}, g2: {Wr.Size(u, 1) == Some{m} : Mu()}, +l: Gc.Le(U32.to_nat(n), U32.to_nat(m))) -> Gc.Le(W.Pages(v), W.Pages(u)):
-  (a1, (a2, +a3)) = a
+def count.le(+p: U32, +q: U32, +y: U32, +n: U32, +m: U32, +v: Mm.Buffers, +u: Mm.Buffers, a: Lo.Count.of(v, p, q), c: Lo.True.count(u, y), g1: {Wr.Size(v, 1) == Some{n} : Mu()}, g2: {Wr.Size(u, 1) == Some{m} : Mu()}, +l: Gc.Le(U32.to_nat(n), U32.to_nat(m))) -> Gc.Le(W.Pages(v), W.Pages(u)):
+  (a1, (a2, ((_, +a3), +a4))) = a
   (c1, (c2, +c3)) = c
   %Equal.sym(Mu(), Me.Read(v, 0, 34), Some{p}, a1) : Gc.Le(U32.to_nat(Maybe.default(&2, U32, _, 0)), W.Pages(u))
   %Equal.sym(Mu(), Me.Read(u, 0, 34), Some{y}, c1) : Gc.Le(U32.to_nat(p), U32.to_nat(Maybe.default(&2, U32, _, 0)))
-  Ql.le.nat(p, y, Dg.words.le(U32.is_lt(y, p), p, y, a3, c3, {==}, Lh.le.of.nat(U32.mul(p, 16384), U32.mul(y, 16384),
-    (%sizes(v, n, U32.mul(p, 16384), g1, a2) : Gc.Le(U32.to_nat(_), U32.to_nat(U32.mul(y, 16384))); %sizes(u, m, U32.mul(y, 16384), g2, c2) : Gc.Le(U32.to_nat(n), U32.to_nat(_)); l))))
+  K.le.trans(U32.to_nat(p), U32.to_nat(q), U32.to_nat(y), Ql.le.nat(p, q, a4), Ql.le.nat(q, y, Dg.words.le(U32.is_lt(y, q), q, y, a3, c3, {==}, Lh.le.of.nat(U32.mul(q, 16384), U32.mul(y, 16384),
+    (%sizes(v, n, U32.mul(q, 16384), g1, a2) : Gc.Le(U32.to_nat(_), U32.to_nat(U32.mul(y, 16384))); %sizes(u, m, U32.mul(y, 16384), g2, c2) : Gc.Le(U32.to_nat(n), U32.to_nat(_)); l)))))
 
-def pages(+v: Mm.Buffers, +u: Mm.Buffers, a: Hp.Ex(U32, p => Lo.Count(v, p)), c: Hp.Ex(U32, p => Lo.Count(u, p)), h: Q.Grows(v, u, 1)) -> Gc.Le(Nat.sub(N.Pages.most(), W.Pages(u)), Nat.sub(N.Pages.most(), W.Pages(v))):
+def pages.at(+v: Mm.Buffers, +u: Mm.Buffers, +p: U32, +q: U32, a: Lo.Count.of(v, p, q), c: Lo.Turned(v, u), h: Q.Grows(v, u, 1)) -> Gc.Le(Nat.sub(N.Pages.most(), W.Pages(u)), Nat.sub(N.Pages.most(), W.Pages(v))):
+  match c h:
+    case Inl{+e} _:
+      %Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(v, 0, 34), e) : Gc.Le(Nat.sub(N.Pages.most(), U32.to_nat(Maybe.default(&2, U32, _, 0))), Nat.sub(N.Pages.most(), W.Pages(v)))
+      K.le.refl(Nat.sub(N.Pages.most(), W.Pages(v)))
+    case Inr{Tuple{+y, c1}} Tuple{_, Tuple{+n, Tuple{+m, Tuple{Tuple{+s, +z}, +l}}}}:
+      anti(N.Pages.most(), W.Pages(v), W.Pages(u), count.le(p, q, y, n, m, v, u, a, c1, s, z, l))
+
+# the word does not get smaller
+def pages(+v: Mm.Buffers, +u: Mm.Buffers, a: Hp.Ex(U32, p => Lo.Count(v, p)), c: Lo.Turned(v, u), h: Q.Grows(v, u, 1)) -> Gc.Le(Nat.sub(N.Pages.most(), W.Pages(u)), Nat.sub(N.Pages.most(), W.Pages(v))):
   (+p, a1) = a
-  (+y, c1) = c
-  (_, (+n, (+m, ((+s, +z), +l)))) = h
-  anti(N.Pages.most(), W.Pages(v), W.Pages(u), count.le(p, y, n, m, v, u, a1, c1, s, z, l))
+  (+q, a2) = a1
+  pages.at(v, u, p, q, a2, c, h)
 
 # All that the rank counts before the jobs
 # ----------------------------------------
@@ -336,5 +344,6 @@ def ranked(+f: N.Far, +g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +b: U32, +e: U32, +w:
   +q1 = {W.Left(most, Q.Later(k, f)) : Nat}
   +sh = {Q.shared.to(r, two, v, h) : Q.Shared.same(u, v)}
   +gr = {memory(u, v, sh) : Q.Grows(v, u, 1)}
+  +cv = {counted(o, v, lv) : Hp.Ex(U32, p => Lo.Count(v, p))}
   (K.le.trans(q1, q0, W.Top(most), later(most, k, f), near), fewer(o, W.Top(most), a, q0, q1, u, n, later(most, k, f),
-    Rk.answered(o, W.Top(most), a, q0, v, q0, u, n, rk, (lost(o, Some{f}, a, v, u, gr, la), answers.at(two, a, q0, v, u, words(r, two, v, fs, h), sh, pages(v, u, counted(o, v, lv), counted(o, u, lu), gr))), near)))
+    Rk.answered(o, W.Top(most), a, q0, v, q0, u, n, rk, (lost(o, Some{f}, a, v, u, gr, la), answers.at(two, a, q0, v, u, words(r, two, v, fs, h), sh, pages(v, u, cv, Lo.turned(r, two, v, h, cv), gr))), near)))

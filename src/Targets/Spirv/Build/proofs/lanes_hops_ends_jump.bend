@@ -140,5 +140,5 @@ def shorter(+k: Nat, +n: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr:
 
 # LEMMA: the steps to the aim have a front that ends with the last jump, and its forks are in order too
 def runs(+k: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +go: Wr.To(nr, a, Hr.HopRun(nr, nf, b, us, st, ev, oks), I.Env.fs(ev)), h: Hm.Runs(k, as0, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Ending(k, as0, ak, nr, a, ev, nf, f0, b, us, st, oks, c):
-  (+n, (+l, (p, +o))) = h
+  (+n, (+l, (p, (+o, _)))) = h
   shorter(k, n, as0, ak, nr, a, ev, nf, f0, b, us, st, oks, c, l, o, front(a, n, ak, nr, ev, nf, f0, b, us, st, oks, c, go, p))

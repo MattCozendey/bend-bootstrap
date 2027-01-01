@@ -28,3 +28,17 @@ def Framed(+il: U32, +ih: U32, +xs: Vs(), +v: Mm.Buffers) -> Data:
 def Frames(+k: U32, +xs: Vs(), +v: Mm.Buffers) -> Data:
   Gc.And(Gt.Only(U32.is_eq(k, Ma.Op.number(Ma.Op.jump_one{})), Framed(Ma.XL(), Ma.XHi(), xs, v)),
     Gc.And(Gt.Only(U32.is_eq(k, Ma.Op.number(Ma.Op.jump_two{})), Framed(Ma.YL(), Ma.YHi(), xs, v)), Gt.Only(U32.is_eq(k, Ma.Op.number(Ma.Op.goto_one{})), Framed(Ma.YL(), Ma.YHi(), xs, v))))
+
+# A new frame
+# -----------
+
+# THE WORD IS IN THE MEMORY. k: the number of the operation, xs and v: behind the turn. A new pointer that is a frame has the word of its flags (Pushed of ../../Machine/group.bend reads it, and the turn does not)
+def Made(+k: U32, +xs: Vs(), +v: Mm.Buffers) -> Data:
+  Gt.Only(U32.is_eq(k, Ma.Op.number(Ma.Op.new{})), Framed(Ma.RL(), Ma.RH(), xs, v))
+
+def Zeroed(+il: U32, +ih: U32, +xs: Vs(), +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, h => Gc.And(S.Vars.has(xs, ih, h), Gt.Only(J.Jump.is_frame(h), Hp.Ex(U32, z => Gc.And(R.Is(G.Flags(Ma.V(il)), xs, v, z), {U32.and(z, 1) == 0 : U32})))))
+
+# and its flags say that it is no fork
+def Plain(+k: U32, +xs: Vs(), +v: Mm.Buffers) -> Data:
+  Gt.Only(U32.is_eq(k, Ma.Op.number(Ma.Op.new{})), Zeroed(Ma.RL(), Ma.RH(), xs, v))

@@ -1,0 +1,36 @@
+GAPS OF WORDS (package 23): Words.law, Blank.law
+================================================
+
+GAP 1  where a turn stores
+--------------------------
+LAW     Words.law (false today: handover/worker/words_false.txt, ONE)
+TEXT    Mo.Turn.more, `low` gets wider. Each store in the buffer 0 at a word i below 64 is one of:
+          Op.host, and i is 0, 3 or 4        Op.goto or Op.goto_one, i is 0, and the variable Many.var is 0 behind the turn (the stop with the status 6; else goto_one gives a local)
+          Op.new, and i is 16                Op.set, i is 16 or more, and i >> 1 is what the variable PD has behind the turn
+        Below 64 and not 66: a call at the depth 0 writes 64 and 65, and Ls.Writes bars these two today.
+WHY     `move` to the local 20 of the frame 1 writes the register 21, and no premise forbids it.
+TRUE    By reading: a local of a frame is at the word 128 or behind it. Not proven.
+MAKERS  Follows.law (open) is the one that gives Turn.more. No def outside more.bend reads Mo.Low (git grep).
+
+GAP 2  the register 17 of the first lane
+----------------------------------------
+LAW     Words.law (false today: words_false.txt, TWO)
+TEXT    Mo.Turn.more, beside `ends`: in the first lane, when the operation is Op.set and PD is 17, XL is what the word 34 had before the turn
+WHY     Sy.Ends of the first lane asks that the word 34 stays
+TRUE    By reading, with many lanes: the answer of the host and the word 34 are the same number when the turn sets it. NOT SURE: Served.first and Pages.asked let the state
+        have an old word 34, so the maker has to show that it is not old there.
+MAKERS  Follows.law and Guard.law (both of WALKS, both open)
+
+GAP 3  the count of the watched frames
+--------------------------------------
+LAW     Words.law (false today: words_false.txt, THREE)
+TEXT    Mo.Counts: beside Op.store and YHi = 0, the variable U behind the turn is the low half of the count (U32.shln(U32.from_nat(a), 1))
+WHY     a store at an odd half puts the low half of its value into the high half of the count
+TRUE    By reading: the program stores the count at an address that is a multiple of 8.
+MAKERS  Follows.law, Asked.law
+
+GAP 4  number 19 of round.txt
+-----------------------------
+LAW     Words.law, when Step.says lets the turn at the depth 0 write 64 and 65
+TEXT    a premise that the depth BEFORE the turn is not 0. Deep speaks of the depth behind it, and a call at the depth 0 leaves the depth 1.
+MAKERS  the callers of Words.law in lanes_more_whole.bend
