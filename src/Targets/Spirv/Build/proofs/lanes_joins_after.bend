@@ -52,6 +52,7 @@ import ./lanes_ends_on.bend as Eo
 import ./lanes_start_saved.bend as Ns
 import ./lanes_records_stay.bend as Rs
 import ./lanes_tracks_on.bend as Tk
+import ./lanes_placed.bend as Pla
 import ./lanes_joins_law.bend as Jl
 
 def Vs() -> Data:
@@ -196,7 +197,7 @@ def quiet(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +r: Le.Room(vs), +s: So.Sized(tw
 
 # the call e, as Comes of ./lanes_joins_law.bend has it, on the view w of the lane. k: the word of its frames, z: the machine
 def Call(+g: Nw.Prog, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(S.Vars.cpu(ws, z), Nw.Scan.none(w, Nw.Prog.two(g)))), Gc.And(Ns.Stands(own, e, es, ns, cs, m, s, k), S.Call.enters(e, Nw.Frames.last(Ns.Frames(own, e, es, ns), None{}))))
+  Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), Nw.Scan.none(w, Nw.Prog.two(g)))), Gc.And(Ns.Stands(own, e, es, ns, cs, m, s, k), S.Call.enters(e, Nw.Frames.last(Ns.Frames(own, e, es, ns), None{}))))
 
 def Done(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +s: S.Space, +ws: Vs(), +ds: Mm.Buffers) -> Data:
   Hp.Ex(Me.St, x => Gc.And({L.Does(L.Save.code(), Gr.U(l), Me.St{ws, ds}) == Some{x} : Maybe<&2, Me.St>}, Nx.Task.start(g, ep, said, Ns.Now(l, cs, m, s), C.St.bs(x), l, own, e, es)))
@@ -285,30 +286,30 @@ def close(+h: L.Here, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +own: Maybe<
       (z, (a, (nx, b)))
 
 # w: the view after the turn is that of the plain machine
-def turn.of(+g: Nw.Prog, +i: Nw.Far, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +vs: Vs(), +bs: Mm.Buffers, +v: Mm.Buffers, +u: Me.St, +ws: Vs(), +ds: Mm.Buffers, +w: Mm.Buffers, +ws0: Vs(), +v0: Mm.Buffers, +alt: U32, +d: U32, +lv: Pt.Long(vs), +f30: {N.fits(Nu.n30(), Ko.Size(Nw.Prog.two(g))) == True{} : Bool}, +f0: S.Vars.has(vs, G.Fail(), 0),
+def turn.of(+g: Nw.Prog, +i: Nw.Far, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +vs: Vs(), +bs: Mm.Buffers, +v: Mm.Buffers, +u: Me.St, +ws: Vs(), +ds: Mm.Buffers, +w: Mm.Buffers, +ws0: Vs(), +v0: Mm.Buffers, +alt: U32, +d: U32, +lv: Pt.Long(vs), +f30: {N.fits(Nu.n30(), Ko.Size(Nw.Prog.two(g))) == True{} : Bool}, +fr: Pla.Frames(Pla.Top(g)), +f0: S.Vars.has(vs, G.Fail(), 0),
   +su: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, go: Nw.Task.goes.far(Some{i}, g, ep, said, cs, C.St.bs(u), Nx.Runs(l, own, c, es)), t: Turn(g, l, own, es, cs, vs, bs, ws, ds, v, w, ns, m, s, alt, d), +sm: Pv.Same.turn(ws0, v0, ws, w), st: Nw.Stay(Nw.Lane.others(l, Nw.Prog.layout(g), cs), m, S.Cells.mem(cs)), sc: Nw.Scan.none(v0, Nw.Prog.two(g)), rm: Nw.Room.now(m, s, Nw.Task.count(own, es, ns)),
   k: Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, z => Gc.And(S.Vars.cpu(ws0, z), Gc.And(Nw.Prog.calls(g, l, e, k, z, v0, S.Cells.with(cs, m), s), Nw.Watched.at(Ns.Frames(own, e, es, ns), m, S.Space.lay(s), Se.Cells.shown(cs), S.Space.watch(s, 0n), k, List.length(&2, Fl.Frame, S.Call.frames(e))))))),
   nf: Nw.Noted.fine(ns, e, Nw.Entries.deep(es, S.Own.depth(own))), en: S.Call.enters(e, Nw.Frames.last(Ns.Frames(own, e, es, ns), None{}))) -> Done(g, ep, said, cs, l, own, e, es, m, s, ws, ds):
   (+q, _) = sm
-  (+wd, (+z, (zc, (cl, wa)))) = k
+  (+wd, (+z, (zc, (+cl, wa)))) = k
   +q1 = {Equal.sym(Mm.Buffers, w, v0, q) : {v0 == w : Mm.Buffers}}
   goes(g, i, ep, said, cs, l, own, c, e, es, ns, m, s, wd, z, vs, bs, v, u, ws, ds, w, alt, d, lv, f30, f0, su, go, t,
-    (((%q1 : Nw.Prog.calls(g, l, e, wd, z, _, S.Cells.with(cs, m), s); cl), (Pv.cpu(z, ws0, v0, ws, w, sm, zc), (%q1 : Nw.Scan.none(_, Nw.Prog.two(g)); sc))), ((wa, (rm, nf)), en)), st)
+    (((%q1 : Nw.Prog.calls(g, l, e, wd, z, _, S.Cells.with(cs, m), s); cl), ((Pv.cpu(z, ws0, v0, ws, w, sm, zc), Pla.calls(g, l, e, wd, z, v0, S.Cells.with(cs, m), s, fr, cl)), (%q1 : Nw.Scan.none(_, Nw.Prog.two(g)); sc))), ((wa, (rm, nf)), en)), st)
 
 def after.of(h: L.Here, x: Me.St, +u: Me.St, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +ws0: Vs(), +v0: Mm.Buffers, +xs: Vs(), +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +e: Ss.Call, +i: Nw.Far,
-  +le: Gc.Le(1n+L.Here.l(h), M.Turn.w(Jl.Tn(h))), +f: M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(Jl.Tn(h)), C.St.bs(u)), +wk: Jl.Works(h, x), +su: Jl.Saves(h, x, u), go: Gc.And(S.Cells.fine(Nw.Prog.layout(Jl.Book(h)), cs), Jl.Goes.now(h, i, ep, said, cs, C.St.bs(u), Jl.Runs(h, own, c, es))),
+  +le: Gc.Le(1n+L.Here.l(h), M.Turn.w(Jl.Tn(h))), +f: M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(Jl.Tn(h)), C.St.bs(u)), ld: Nw.Loaded(Jl.Tn(h), C.St.bs(u)), +wk: Jl.Works(h, x), +su: Jl.Saves(h, x, u), go: Gc.And(S.Cells.fine(Nw.Prog.layout(Jl.Book(h)), cs), Jl.Goes.now(h, i, ep, said, cs, C.St.bs(u), Jl.Runs(h, own, c, es))),
   tu: Jl.Turned(h, own, es, cs, C.St.vs(x), C.St.bs(x), ws, ds, v, w, ws0, v0, xs, ns, m, s), cm: Jl.Comes(h, own, es, cs, ws0, v0, ns, m, s, e)) ->
   Hp.Ex(Me.St, z => Gc.And(Jl.Saves(h, Me.St{ws, ds}, z), Gc.And(Nx.Cells.next(L.Here.l(h), Nw.Prog.layout(Jl.Book(h)), cs, Ns.Now(L.Here.l(h), cs, m, s)), Nx.Task.start(Jl.Book(h), ep, said, Ns.Now(L.Here.l(h), cs, m, s), C.St.bs(z), L.Here.l(h), own, e, es)))):
-  match h x le f wk su go tu cm:
-    case L.Here{Nw.Turn{Nw.Prog{+b0, +n0, +y0, +top, +two, +ms}, +t1, +t2, +t3, +t4, +t5}, +d, +l, +w0, +mo, +a, +j, +hb} Me.St{+vs, +bs} +le1 +f1 +wk1 +su1 Tuple{_, go1} Tuple{Tuple{+se, +s2}, Tuple{Tuple{_, Tuple{Tuple{_, +jx}, Tuple{Tuple{_, Tuple{p1, _}}, _}}}, Tuple{+tr, Tuple{Tuple{+js, +wt}, Tuple{_, Tuple{_, Tuple{+sm, Tuple{+h8, +sl}}}}}}}} Tuple{Tuple{sc, Tuple{rm, +nx}}, Tuple{k, Tuple{st, Tuple{nf, en}}}}:
+  match h x le f ld wk su go tu cm:
+    case L.Here{Nw.Turn{Nw.Prog{+b0, +n0, +y0, +top, +two, +ms}, +t1, +t2, +t3, +t4, +t5}, +d, +l, +w0, +mo, +a, +j, +hb} Me.St{+vs, +bs} +le1 +f1 +ld1 +wk1 +su1 Tuple{_, go1} Tuple{Tuple{+se, +s2}, Tuple{Tuple{_, Tuple{Tuple{_, +jx}, Tuple{Tuple{_, Tuple{p1, _}}, _}}}, Tuple{+tr, Tuple{Tuple{+js, +wt}, Tuple{_, Tuple{_, Tuple{+sm, Tuple{+h8, +sl}}}}}}}} Tuple{Tuple{sc, Tuple{rm, +nx}}, Tuple{k, Tuple{st, Tuple{nf, en}}}}:
       +h0 = {L.Here{Nw.Turn{Nw.Prog{b0, n0, y0, top, two, ms}, t1, t2, t3, t4, t5}, d, l, w0, mo, a, j, hb} : L.Here}
       +lv = {long(h0, vs, bs, wk1) : Pt.Long(vs)}
-      close(h0, ep, said, cs, own, e, es, m, s, ws, ds, nx, turn.of(Nw.Prog{b0, n0, y0, top, two, ms}, i, ep, said, cs, l, own, c, e, es, ns, m, s, vs, bs, v, u, ws, ds, w, ws0, v0, T.D(xs, Ma.Alt()), T.D(xs, Ma.PE()), lv, small(d, two, t5, l, C.St.bs(u), le1, f1), fails(h0, Me.St{vs, bs}, wk1), su1, go1,
+      close(h0, ep, said, cs, own, e, es, m, s, ws, ds, nx, turn.of(Nw.Prog{b0, n0, y0, top, two, ms}, i, ep, said, cs, l, own, c, e, es, ns, m, s, vs, bs, v, u, ws, ds, w, ws0, v0, T.D(xs, Ma.Alt()), T.D(xs, Ma.PE()), lv, small(d, two, t5, l, C.St.bs(u), le1, f1), Pla.loaded(Jl.Tn(h0), C.St.bs(u), ld1), fails(h0, Me.St{vs, bs}, wk1), su1, go1,
         ((se, s2), ((tr, phase(vs, xs, ws, lv, jx, js, p1)), ((js, wt), (h8, sl)))), sm, st, sc, rm, k, nf, en))
 
 # LAW After.law
 def after() -> Jl.After.law():
-  +h => +x => +u => +own => +c => +es => +ep => +said => +cs => +ws => +ds => +v => +w => +ws0 => +v0 => +xs => +ns => +m => +s => +e => +i => +le => +f => +wk => +su => go => tu => cm => after.of(h, x, u, own, c, es, ep, said, cs, ws, ds, v, w, ws0, v0, xs, ns, m, s, e, i, le, f, wk, su, go, tu, cm)
+  +h => +x => +u => +own => +c => +es => +ep => +said => +cs => +ws => +ds => +v => +w => +ws0 => +v0 => +xs => +ns => +m => +s => +e => +i => +le => +f => ld => +wk => +su => go => tu => cm => after.of(h, x, u, own, c, es, ep, said, cs, ws, ds, v, w, ws0, v0, xs, ns, m, s, e, i, le, f, ld, wk, su, go, tu, cm)
 
 # L.Turn.law for the kind joins, from the parts that are left
 def joins(lens: Jl.Lens.law(), come: Jl.Comes.law(), count: Jl.Count.law()) -> L.Turn.law(L.Deed.joins{}):

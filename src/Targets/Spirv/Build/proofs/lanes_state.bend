@@ -947,6 +947,16 @@ def Cpu.saved(c: Cpu, +v: Mm.Buffers) -> Data:
     case Cpu{pc, fp, alt, sp, acc}:
       Gc.And(Control.is(v, 6, pc), Gc.And(Control.is(v, 7, fp), Gc.And(Control.is(v, 8, alt), Gc.And(Control.is(v, 9, sp), Control.is(v, 10, acc)))))
 
+# The start of a dispatch takes a 0 in the word 7, the frame, for the very first dispatch (Machine.resume of ../../Machine/impl.bend). After a turn it is never 0, as the frames start at the word 64
+def Placed(z: Cpu) -> Data:
+  match z:
+    case Cpu{_, fp, _, _, _}:
+      {U32.is_eq(fp, 0) == False{} : Bool}
+
+# as saved, by a lane that has begun its work
+def Cpu.stands(+c: Cpu, +v: Mm.Buffers) -> Data:
+  Gc.And(Cpu.saved(c, v), Placed(c))
+
 # the registers of a lane: those of Native from the word 8 on, and those of ../../../../Compiler/Runtime/lanes.bend
 def Space.at(+n: Lr.Nums, +v: Mm.Buffers, s: Space) -> Data:
   match s:

@@ -296,22 +296,27 @@ def machine(z: S.Cpu, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +s: So.Sized(two, v)
       %known(vs, Ma.Acc(), acc, e) : S.Cpu.saved(S.Cpu{T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), _}, Out(two, vs, v))
       Sv.cpu(So.Lk(two), T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc()), T.D(vs, G.Ripe()), T.D(vs, G.Ent()), T.D(vs, G.Join()), T.D(vs, G.Spec()), So.Fc.on(two, vs, v), T.D(vs, G.Ready()), Nil{}, v, So.links.of(two, v, s), So.there(two, vs, v, s))
 
+def machine.on(+z: S.Cpu, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +s: So.Sized(two, v), h: Gc.And(S.Vars.cpu(vs, z), S.Placed(z))) -> S.Cpu.stands(z, Out(two, vs, v)):
+  match h:
+    case Tuple{a, b}:
+      (machine(z, two, vs, v, s, a), b)
+
 def sees(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +s: So.Sized(two, v)) -> Nx.Sees(two, v, Out(two, vs, v)):
   Sv.sees(two, T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc()), T.D(vs, G.Ripe()), T.D(vs, G.Ent()), T.D(vs, G.Join()), T.D(vs, G.Spec()), So.Fc.on(two, vs, v), T.D(vs, G.Ready()), Nil{}, v, So.links.of(two, v, s), Unit{}, So.there(two, vs, v, s))
 
 # WHAT THE OWNER OF THE TURN SHOWS, on the view w with the variables ws after it. k: the word of the frames of e, z: the machine there
 def Turned(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers) -> Data:
   +two = Nw.Prog.two(g)
-  Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(S.Vars.cpu(ws, z), Nw.Scan.none(w, two))), Gc.And(Gc.And(Links(two, w, ep, l, own, es, said, T.D(ws, G.Ready())), Stands(own, e, es, xs, cs, m, s, k)),
+  Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), Nw.Scan.none(w, two))), Gc.And(Gc.And(Links(two, w, ep, l, own, es, said, T.D(ws, G.Ready())), Stands(own, e, es, xs, cs, m, s, k)),
     Gc.And(Gc.And(Counts(own, es, xs, two, ws, w), Tracked(own, es, xs, ws, w, two)), Gc.And(S.Records.at(es, Now(l, cs, m, s)), Nw.Join.now(Out(two, ws, w), two, e, S.Call.is_own(own, e), Frames(own, e, es, xs))))))
 
-def at.start(g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), a: Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), b: S.Vars.cpu(ws, z), d: Nw.Scan.none(w, Nw.Prog.two(g)), +t: Stands(own, e, es, xs, cs, m, s, k),
+def at.start(g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), a: Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), b: Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), d: Nw.Scan.none(w, Nw.Prog.two(g)), +t: Stands(own, e, es, xs, cs, m, s, k),
   c: Counts(own, es, xs, Nw.Prog.two(g), ws, w), r: Tracked(own, es, xs, ws, w, Nw.Prog.two(g)), j: Nw.Join.now(Out(Nw.Prog.two(g), ws, w), Nw.Prog.two(g), e, S.Call.is_own(own, e), Frames(own, e, es, xs))) -> Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, Out(Nw.Prog.two(g), ws, w)):
   match g:
     case Nw.Prog{_, +n, _, +top, +two, +ms}:
       %Equal.sym(S.Cells, Se.Cells.seen(Now(l, cs, m, s), m, Se.Cells.shown(cs)), Now(l, cs, m, s), seen(l, cs, m, s)) :
-        Gc.And(Gc.And(Nw.Scan.none(w, two), Gc.And(S.Cpu.saved(z, Out(two, ws, w)), Nx.Sees(two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
-      ((d, (machine(z, two, ws, w, sz, b), sees(two, ws, w, sz))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), (memory(l, cs, m, s), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
+        Gc.And(Gc.And(Nw.Scan.none(w, two), Gc.And(S.Cpu.stands(z, Out(two, ws, w)), Nx.Sees(two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
+      ((d, (machine.on(z, two, ws, w, sz, b), sees(two, ws, w, sz))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), (memory(l, cs, m, s), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
 
 # LEMMA. bs: the buffers after the save, of which the lane sees Out
 def start(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +bs: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), vi: S.View.of(bs, l, Nw.Prog.two(g), Out(Nw.Prog.two(g), ws, w)), h: Turned(g, ep, said, cs, l, own, e, es, xs, m, s, k, z, ws, w)) ->

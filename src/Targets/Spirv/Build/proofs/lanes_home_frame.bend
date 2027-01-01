@@ -56,6 +56,8 @@ import ../../Link/proofs/control.bend as Lc
 import ../../Machine/proofs/operand.bend as O
 import ./lanes_home_regs.bend as Rg
 import ./lanes_home_view.bend as Vw
+import ../../Machine/proofs/floats/numbers.bend as Fn
+import ../../Machine/proofs/slot_view.bend as Sw
 
 # Where the frames are
 # --------------------
@@ -123,3 +125,13 @@ def second(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32,
   (
     (%Equal.sym(U32, Ls.At(1n+Lo.F(tp)), Gr.U(Nat.add(Nat.double(Nat.add(64n, two)), 2n)), at.g(tp, two, e)) : {Me.Read(Vw.View(ds, two), 0, _) == Some{fw} : Maybe<&2, U32>}; word(ds, two, 2n, fw, {==}, lg, val.on(bs, ds, two, A.Addr(H2.Areas(Ln.Halves(two), two), 0, 2n, 2), U32.inc(G.At.back()), fw, k1, Hk.got(bs, two, z, ds, 2n, 2, A.Num{Hk.link(bs, two, U32.inc(G.At.back()))}, {==}, al)))),
     (%Equal.sym(U32, U32.add(Ls.At(1n+Lo.F(tp)), 1), Gr.U(Nat.add(Nat.double(Nat.add(64n, two)), 3n)), at.h(tp, two, e)) : {Me.Read(Vw.View(ds, two), 0, _) == Some{1920} : Maybe<&2, U32>}; word(ds, two, 3n, 1920, {==}, lg, Hk.got(bs, two, z, ds, 2n, 3, A.Num{1920}, {==}, al))))
+
+def above(+two: Nat) -> {Nat.is_eq(Nat.add(64n, two), 0n) == False{} : Bool}:
+  {==}
+
+# LEMMA. The frame is not at 0
+def placed(+two: Nat, +tp: Nat, +z: U32, +sm: Sw.Small(two), +e: {two == Nat.double(tp) : Nat}) -> S.Placed(Cpu(tp, z)):
+  %fp(tp, two, e) : {U32.is_eq(_, 0) == False{} : Bool}
+  +l = {Li.lin([two], [], Li.Ex.add{Li.Ex.k{64n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}}, {==}, {==}) : Gc.Le(Nat.add(64n, two), Sl.Slice.size(two))}
+  +f = {Nu.fits.le(Nms.n32(), Nat.add(64n, two), Sl.Slice.size(two), l, K.p2.fst(Sc.Yes(Nu.fits(Nms.n32(), Sl.Slice.size(two))), Sc.Yes(Nu.fits(Nms.n30(), Sl.Slice.size(two))), sm)) : Fn.Fits(Nat.add(64n, two))}
+  Equal.trans(Bool, U32.is_eq(Gr.U(Nat.add(64n, two)), 0), Nat.is_eq(Nat.add(64n, two), 0n), False{}, Fn.eq(Nat.add(64n, two), 0n, f, {==}), above(two))
