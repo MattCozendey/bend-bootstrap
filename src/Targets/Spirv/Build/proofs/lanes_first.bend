@@ -32,6 +32,7 @@ import ./lanes_clean_code.bend as Cc
 import ./lanes_fresh_code.bend as Fc
 import ./lanes_words.bend as Lw
 import ./lanes_offer_real.bend as Of
+import ./lanes_spares.bend as Np
 import ./lanes_now.bend as N
 import ./lanes_calm.bend as Cm
 import ./lanes_sees.bend as Se
@@ -141,7 +142,7 @@ def goes(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
     case (+x, (+z, (+u, (+w, (+k, (+j, (+hs, (+a, (+last, ((+hq, +ha), (+h2, ((+h3, +h7), (+h5, +h6))))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (zero.at(128n, v, two, 44n, zv, {==}), (0, (zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
       (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (last, (((hq, Unit{}), ha), (h2, ((h3, (h7, Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (Inl{{==}}, (h5,
-        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(zero.at(128n, v, two, 21n, zv, {==}), {==})}, (h6, Unit{}))))))))))))))))))))))))))
+        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{}))))))))))))))))))))))))))
 
 # at the last call of a turn the mode may be new
 def done(c: Ss.Call) -> N.Done.mode(Program(c), 0):

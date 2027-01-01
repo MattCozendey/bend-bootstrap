@@ -3,7 +3,7 @@
 #
 # N.Since asks of each turn before a fork: it does not come to the start of a function of the program or of the runtime (N.Fns), or its jump is not sure (N.Sure). Here both ways are there, in one walk of a state that is written
 # down: the state of ./lanes_real_offer.bend, with other code. The first lane is at the start of A. Its first turn is a jump that is sure, into the collector, which is none of these functions. The second turn goes back to the start of
-# A with its argument, as the end of a collection does (the high half of the word is 1920): that jump is not sure. So the lane is 2 turns behind the start of its call, and is there again.
+# A, with no value: that jump is not sure, and it is no return from a collection (N.Back). So the lane is 2 turns behind the start of its call, and is there again.
 #
 # The code is made for this. FACT ends: when the first jump gives its value to the bottom frame, it is sure and comes to a start. No walk goes over it: there the next call begins. FACT goes: N.Lane.goes holds of the first lane with this walk, with the number 2.
 
@@ -32,10 +32,14 @@ import ./lanes_real_code.bend as Rc
 def Goes(+value: U32) -> U32:
   U32.or(Ma.Op.number(Ma.Op.goto_one{}), U32.or(256, value))
 
+# goto: the same with no value
+def Only(+value: U32) -> U32:
+  U32.or(Ma.Op.number(Ma.Op.goto{}), U32.or(256, value))
+
 # the code of A is from the word 5 on, that of the bottom frame from the word 205 on, and that of the collector from the word 305 on: first how many words it takes, and then the instructions. at: where the first jump goes
 def Code(+at: U32) -> Mm.Buffer:
   Mm.Buffer{1024, Jr.Words([Jr.Spot{4, 8}, Jr.Spot{5, 1}, Jr.Spot{6, Goes(1024)}, Jr.Spot{7, 6}, Jr.Spot{8, 8}, Jr.Spot{9, 1}, Jr.Spot{12, at}, Jr.Spot{13, Ro.Hi(Ro.Done())}, Jr.Spot{14, 0}, Jr.Spot{15, 0},
-    Jr.Spot{205, 1}, Jr.Spot{305, 1}, Jr.Spot{306, Goes(0)}, Jr.Spot{307, 6}, Jr.Spot{308, 4294967292}, Jr.Spot{309, 1}, Jr.Spot{312, 5}, Jr.Spot{313, 1920}]), Tr.Tree.none{}}
+    Jr.Spot{205, 1}, Jr.Spot{305, 1}, Jr.Spot{306, Only(0)}, Jr.Spot{307, 6}, Jr.Spot{308, 4294967292}, Jr.Spot{309, 1}, Jr.Spot{312, 5}, Jr.Spot{313, 1920}]), Tr.Tree.none{}}
 
 def Bs(+at: U32) -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 3, Code(at)), 1, Ro.Cells()), 2, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}), 0, Ro.Control())
@@ -76,7 +80,7 @@ def first() -> N.Turned(N.Prog.two(Ro.Prog()), W0(), V(305), W1(), V(305)):
   (({==}, Inl{(6, (Goes(1024), ({==}, ({==}, {==}))))}), {==})
 
 def second() -> N.Turned(N.Prog.two(Ro.Prog()), W1(), V(305), W2(), V(305)):
-  (({==}, Inl{(306, (Goes(0), ({==}, ({==}, {==}))))}), {==})
+  (({==}, Inl{(306, (Only(0), ({==}, ({==}, {==}))))}), {==})
 
 # FACT: the first jump is sure, and comes to no function of the program. The second one comes to one, and is not sure
 def sure() -> {Me.Exp.eval(N.Sure(), 0, W1(), V(305)) == Some{1} : Maybe<&2, U32>}:

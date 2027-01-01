@@ -420,7 +420,7 @@ def calm.one(+g: N.Prog, +r: Tr.Acts(), +z: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +
       (d1, (u, (Tr.Cat(gs, Nil{}), ((d1, (u, (gs, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inl{o}))))
     case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, Inl{o}}, _}}}}:
       (d1, (u, (Nil{}, ((d1, (u, (Nil{}, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inl{o}))))
-    case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, Inr{o}}, _}}}}:
+    case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, Inr{Tuple{o, _}}}, _}}}}:
       (d1, (u, (Nil{}, ((d1, (u, (Nil{}, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inr{o}))))
 
 def ends.rest(a: Tr.Act, +c: Tr.Act, +q: Tr.Acts(), e: {Tr.Ends.turn(Con{a, Con{c, q}}) == True{} : Bool}) -> {Tr.Ends.turn(Con{c, q}) == True{} : Bool}:

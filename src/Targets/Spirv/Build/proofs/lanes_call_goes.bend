@@ -10,7 +10,6 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
-import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
@@ -34,6 +33,7 @@ import ./lanes_start_saved.bend as Sa
 import ./lanes_next_call.bend as Nx
 import ./lanes_boots_act.bend as A
 import ./lanes_boots.bend as B
+import ./lanes_spares.bend as Np
 import ./lanes_unasked.bend as Qu
 import ./lanes_rides.bend as Ri
 import ./lanes_solo_call.bend as Ca
@@ -111,26 +111,6 @@ def scanned(+e: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +two: Nat, s: Nx.See
     case Tuple{_, Tuple{_, +d}}:
       Se.words.trans(4n, e, w, v, 0, Nat.add(Sl.Slice.links(two), 96n), h, d)
 
-# the lane watches no frame
-def spares(c: Ss.Call) -> N.Call.spares(c, None{}):
-  match c:
-    case Ss.Call.done{_}:
-      Unit{}
-    case Ss.Call.block{_, Fl.Way.run{}, _, _}:
-      Unit{}
-    case Ss.Call.block{_, Fl.Way.fun{_}, _, _}:
-      Unit{}
-    case Ss.Call.block{_, Fl.Way.exp{}, _, _}:
-      Unit{}
-    case Ss.Call.block{_, Fl.Way.frame{}, _, _}:
-      Unit{}
-    case Ss.Call.eval{_, _}:
-      Unit{}
-    case Ss.Call.apply{_, _, _, _}:
-      Unit{}
-    case Ss.Call.call{_, _, _, _, _}:
-      Unit{}
-
 # e: the buffers of the walk, w: what the lane sees before the save. k: how many words the memory has
 def goes(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(w, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
   +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), h: Ca.Walk(g, c, m, x, hs, z, e)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
@@ -142,7 +122,7 @@ def goes(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z
       +lane = {moved(y, m, x, e, w, v, two, sees, Ss2.held(y, B.One(m, x), x, e, w, two, k, s1, f, rd)) : Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e, So.Out(two, vs, w), two)}
       +scan = {scanned(e, w, v, two, sees, Ss2.scan(two, e, w, f, rd)) : N.Scan.same(e, So.Out(two, vs, w), two)}
       (j, (la, (x0, (z, (u, (e, (m, (Nil{}, (j, (hs, (a, (la, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{Ri.high(two, e, w, 0n, 0, {==}, {==}, rd, st)}, Inr{three(two, vs, e, w, sz, Ri.three(two, e, w, rd))}), Unit{})),
-        (Nil{}, (Nil{}, (e, (Unit{}, ((hs, {==}), (Inl{{==}}, ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, ({==}, spares(c)))}, (room, Unit{})))))))))))))))))))))))))))))
+        (Nil{}, (Nil{}, (e, (Unit{}, ((hs, {==}), (Inl{{==}}, ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, ({==}, Np.spares(c)))}, (room, Unit{})))))))))))))))))))))))))))))
 
 # The task
 # --------
