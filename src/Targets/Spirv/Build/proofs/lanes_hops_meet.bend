@@ -6,6 +6,8 @@
 # then more, and the two Pars are one.
 
 import Base
+import ../../Shader/proofs/meaning.bend as Me
+import ../../../shared/outcome.bend as Oc
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -20,6 +22,19 @@ import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/more.bend as Mo
 import ../../Model/shared/memory.bend as Mm
+import ../../Link/proofs/frames.bend as Fr
+import ../../Link/proofs/ins_hop.bend as H
+import ../../Link/proofs/ruled_ins_hop.bend as Rh
+import ../../Link/proofs/ruled_ins_turns.bend as Itq
+import ../../Machine/proofs/tail.bend as Tl
+import ../../Machine/proofs/host/live.bend as Lv
+import ../../Machine/proofs/host/awake.bend as Aw
+import ../../Machine/proofs/host/kept.bend as Kt
+import ../../Machine/proofs/host/sure.bend as Su
+import ./lanes_hops_more.bend as Hm
+import ../../Machine/proofs/may_memory.bend as Mz
+import ../../Machine/proofs/together.bend as T0
+import ../../Machine/impl.bend as Ma
 import ./lanes_follow.bend as F
 import ./lanes_follow_cut.bend as Cu
 import ./lanes_hops.bend as Ho
@@ -355,9 +370,96 @@ def met.goes(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b:
 # The law
 # -------
 
+# The model at the end of a path
+# -------------------------------
+
+def on.live(+c: Md.Cfg, +z: Tl.Kept, +b: Nat, +r: Md.Rest, h: Lv.Live(c, z, b, r)) -> {Tu.is_on(c) == True{} : Bool}:
+  (+o, +e) = h
+  %Equal.sym(Md.Cfg, c, Md.Cfg.on{Lv.Vars(z, o), Lv.Mem(z), b, r}, e) : {Tu.is_on(_) == True{} : Bool}
+  {==}
+
+def on.at(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), h: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) -> {Tu.is_on(c) == True{} : Bool}:
+  (+up, (+left, (+b, (+ts, (lv, _))))) = h
+  on.live(c, Tl.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}, lv)
+
+def on.comes(+f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: I.Env, +cl: H.Cal, +st: I.St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, +c: Md.Cfg, h: H.Comes(f, us, ev, cl, st, m, gs, c)) -> {Tu.is_on(c) == True{} : Bool}:
+  (+bank, (+at_f, (_, (_, at)))) = h
+  on.at(c, m, U32.add(at_f, 1), U32.from_nat(Fr.Fp(1n+H.Cal.sp(cl), I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n+H.Cal.sp(cl), I.Env.top(ev), bank)), U32.from_nat(1n+H.Cal.sp(cl)), I.Env.two(ev), 4294967295, gs, I.Env.xs(ev), I.Env.qs(ev), at)
+
+def on.before(+nr: Ck.Rule, +w: Nt.Wd, +ev: I.Env, +cl: H.Cal, +st: I.St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, +c: Md.Cfg, h: Rh.Before(nr, w, ev, cl, st, m, gs, c)) -> {Tu.is_on(c) == True{} : Bool}:
+  (+bank, (_, (+pc, (_, (_, (_, (_, (_, (_, at))))))))) = h
+  on.at(c, m, pc, U32.from_nat(Fr.Fp(1n+H.Cal.sp(cl), I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n+H.Cal.sp(cl), I.Env.top(ev), bank)), U32.from_nat(1n+H.Cal.sp(cl)), I.Env.two(ev), 4294967295, gs, I.Env.xs(ev), I.Env.qs(ev), at)
+
+# where the path ends the model is on
+def end.on(a: Wk.Aim, +nr: Ck.Rule, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, h: Itq.End(nr, a, ev, nf, f0, b, us, st, oks, c)) -> {Tu.is_on(c) == True{} : Bool}:
+  match a h:
+    case Wk.Aim.stop{_} Tuple{_, Tuple{+m, Tuple{+gs, Tuple{_, +co}}}}:
+      on.comes(f0, us, ev, H.Low(), st, m, gs, c, co)
+    case Wk.Aim.last{+w, +s} Tuple{_, Tuple{+f, Tuple{+m, Tuple{+gs, +be}}}}:
+      on.before(nr, w, I.Env.at(ev, f), H.Low(), Itq.St.of(s), m, gs, c, be)
+    case Wk.Aim.trap{} Tuple{_, Tuple{_, Tuple{Tuple{+ws, Tuple{+m, Tuple{+b2, Tuple{+r, +e}}}}, _}}}:
+      %Equal.sym(Md.Cfg, c, Md.Cfg.on{ws, m, b2, r}, e) : {Tu.is_on(_) == True{} : Bool}
+      {==}
+
 # before the n steps the model neither ends nor says a request
 def Lives(+n: Nat, +c: Md.Cfg, +most: U32) -> Type:
   @+m: Nat -> Gc.Lt(m, n) -> Gc.Alt({F.Is.end(Mk.Steps(1n+m, c, most)) == True{} : Bool}, F.Over(Mk.Steps(m, c, most), 3)) -> Empty
+
+# the model is on at the end of a path
+def path.on(n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, h: Hm.Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> {Tu.is_on(Mk.Steps(n, c, I.Env.most(ev))) == True{} : Bool}:
+  match n h:
+    case 0n h:
+      end.on(a, nr, ev, nf, f0, b, us, st, oks, c, h)
+    case 1n+(+m) Inl{Tuple{_, +h1}}:
+      path.on(m, ak, nr, a, ev, nf, f0, b, us, st, oks, Mk.Step(c, I.Env.most(ev)), h1)
+    case 1n+(+m) Inr{Tuple{+p, Tuple{_, Tuple{+g, Tuple{+vs, Tuple{+t, Tuple{+oks2, Tuple{+b2, Tuple{_, +h1}}}}}}}}}:
+      path.on(m, ak, nr, a, ev, p, g, b2, vs, t, oks2, Mk.Step(c, I.Env.most(ev)), h1)
+
+# an end stays an end
+def steps.end(p: Nat, +o: Oc.Outcome, +most: U32) -> {Mk.Steps(p, Md.Cfg.end{o}, most) == Md.Cfg.end{o} : Md.Cfg}:
+  match p:
+    case 0n:
+      {==}
+    case 1n+(+q):
+      steps.end(q, o, most)
+
+def end.not.of(c: Md.Cfg, +p: Nat, +most: U32, e: {F.Is.end(c) == True{} : Bool}, h: {Tu.is_on(Mk.Steps(p, c, most)) == True{} : Bool}) -> Empty:
+  match c:
+    case Md.Cfg.end{+o}:
+      K.ff(Empty, (%steps.end(p, o, most) : {Tu.is_on(_) == True{} : Bool}; h))
+    case Md.Cfg.on{_, _, _, _}:
+      K.ff(Empty, e)
+    case Md.Cfg.bad{}:
+      K.ff(Empty, e)
+
+# the model does not stop with a request where the path says No.request
+def over.of.more(+inside: Bool, +ak: Mo.Asks, c: Md.Cfg, +most: U32, h: Hm.More.at(inside, ak, c, most), o: F.Over(c, 3)) -> Empty:
+  match c h o:
+    case Md.Cfg.on{+us, +m, _, _} Tuple{_, Tuple{_, +nq}} Tuple{+ov, +st}:
+      K.ft(Empty, (%st : {Bool.and(True{}, Mo.Is(_, 3)) == False{} : Bool}; (%ov : {Bool.and(_, Mo.Is(Me.Read(m, 0, 0), 3)) == False{} : Bool}; nq)))
+    case Md.Cfg.end{_} _ o:
+      o
+    case Md.Cfg.bad{} _ o:
+      o
+
+def lives.at(m: Nat, +p: Nat, +c: Md.Cfg, +most: U32, no3: F.Over(c, 3) -> Empty, +on: {Tu.is_on(Mk.Steps(p, Mk.Step(c, most), most)) == True{} : Bool}, li: Lives(p, Mk.Step(c, most), most),
+  lt: Gc.Lt(m, 1n+p), o: Gc.Alt({F.Is.end(Mk.Steps(1n+m, c, most)) == True{} : Bool}, F.Over(Mk.Steps(m, c, most), 3))) -> Empty:
+  match m o:
+    case 0n Inl{+e}:
+      end.not.of(Mk.Step(c, most), p, most, e, on)
+    case 0n Inr{+ov}:
+      no3(ov)
+    case 1n+(+q) o:
+      li(q)(lt)(o)
+
+def lives.path(n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, h: Hm.Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Lives(n, c, I.Env.most(ev)):
+  match n h:
+    case 0n _:
+      +m => lt => _ => K.lt.zero(Empty, m, lt)
+    case 1n+(+p) Inl{Tuple{Tuple{_, +mo}, +h1}}:
+      +m => lt => o => lives.at(m, p, c, I.Env.most(ev), ov => over.of.more(True{}, ak, c, I.Env.most(ev), mo, ov), path.on(p, ak, nr, a, ev, nf, f0, b, us, st, oks, Mk.Step(c, I.Env.most(ev)), h1), lives.path(p, ak, nr, a, ev, nf, f0, b, us, st, oks, Mk.Step(c, I.Env.most(ev)), h1), lt, o)
+    case 1n+(+p) Inr{Tuple{+q, Tuple{_, Tuple{+g, Tuple{+vs, Tuple{+t, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{_, +mo}, +h1}}}}}}}}}:
+      +m => lt => o => lives.at(m, p, c, I.Env.most(ev), ov => over.of.more(False{}, ak, c, I.Env.most(ev), mo, ov), path.on(p, ak, nr, a, ev, q, g, b2, vs, t, oks2, Mk.Step(c, I.Env.most(ev)), h1), lives.path(p, ak, nr, a, ev, q, g, b2, vs, t, oks2, Mk.Step(c, I.Env.most(ev)), h1), lt, o)
 
 def lt.left(k: Nat, +j: Nat, +b: Nat, h: Gc.Lt(j, b)) -> Gc.Lt(Nat.add(k, j), Nat.add(k, b)):
   match k:
@@ -398,3 +500,115 @@ def meet.by(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: 
 def meet(lives: Lives.law()) -> Hl.Meet.law():
   +ev => +q => +ak => +a => +x => +b => +n => +group => +k => +c => +as => +d => +v => +zh => +vh => +ho => cut => +pa =>
     meet.by(ev, q, ak, a, x, b, n, group, k, c, as, d, v, zh, vh, ho, cut, pa, lives(ev)(q)(ak)(a)(x)(b)(n)(c)(pa))
+
+# The steps of the path are not bad
+# ---------------------------------
+
+def yes.and.mid(+a: Bool, +s: Bool, +m1: Bool, +m2: Bool, +o: Bool, +h: {(a && ((s && m1) && o)) == True{} : Bool}, mm: {m1 == True{} : Bool} -> {m2 == True{} : Bool}) -> {(a && ((s && m2) && o)) == True{} : Bool}:
+  +r = K.and.r(a, (s && m1) && o, h)
+  +sm = K.and.l(s && m1, o, r)
+  K.and.i(a, (s && m2) && o, K.and.l(a, (s && m1) && o, h), K.and.i(s && m2, o, K.and.i(s, m2, K.and.l(s, m1, sm), mm(K.and.r(s, m1, sm))), K.and.r(s && m1, o, r)))
+
+# the rule of a hop allows what the rule of the host does: they differ only in Hop.may, which the rule of a hop always allows
+def mem.hop(+nr: Ck.Rule, +vs: List<&2, U32>, +u: Mm.Buffers, h: {Qr.Mem.may(Iq.Host(nr), vs, u) == True{} : Bool}) -> {Qr.Mem.may(Iq.Hop(nr), vs, u) == True{} : Bool}:
+  K.and.i(Mz.Touches.may(nr, T0.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)), Qr.Hop.may(Iq.Hop(nr), vs, u), K.and.l(Mz.Touches.may(nr, T0.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)), Qr.Hop.may(Iq.Host(nr), vs, u), h), {==})
+
+def vars.hop(+nr: Ck.Rule, +ch: Bool, +vs: List<&2, U32>, +u: Mm.Buffers, h: {Qr.Vars.may(Iq.Host(nr), ch, vs, u) == True{} : Bool}) -> {Qr.Vars.may(Iq.Hop(nr), ch, vs, u) == True{} : Bool}:
+  yes.and.mid(Bool.not(Mk.Vars.mark(vs, u) && ch), Mk.Sure.of(u, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)), Qr.Mem.may(Iq.Host(nr), vs, u), Qr.Mem.may(Iq.Hop(nr), vs, u), Qr.Owns(vs, u), h, g => mem.hop(nr, vs, u, g))
+
+def run.pick(b: Bool, +asks: Bool, +m1: Bool, +m2: Bool, +cf: Bool, mm: {m1 == True{} : Bool} -> {m2 == True{} : Bool}, +h: {Bool.pick(Bool, b, asks, m1 && cf) == True{} : Bool}) -> {Bool.pick(Bool, b, asks, m2 && cf) == True{} : Bool}:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      K.and.i(m2, cf, mm(K.and.l(m1, cf, h)), K.and.r(m1, cf, h))
+
+def rule.same(f: Maybe<&2, List<&2, U32>>, +nr: Ck.Rule, +n: U32) -> {Qr.Rule.has(Qr.Rule{f, nr, False{}}, n) == Qr.Rule.has(Qr.Rule{f, nr, True{}}, n) : Bool}:
+  match f:
+    case Some{_}:
+      {==}
+    case None{}:
+      {==}
+
+def low.same(x: Maybe<&2, U32>, +nr: Ck.Rule) -> {Qr.Low.has(Iq.Host(nr), x) == Qr.Low.has(Iq.Hop(nr), x) : Bool}:
+  match x:
+    case Some{+n}:
+      rule.same(Iq.Forks(nr), nr, n)
+    case None{}:
+      {==}
+
+def cfg.same(+nr: Ck.Rule, d: Md.Cfg) -> {Qr.Cfg.fine(Iq.Host(nr), d) == Qr.Cfg.fine(Iq.Hop(nr), d) : Bool}:
+  match d:
+    case Md.Cfg.on{+vs, +m, _, _}:
+      Equal.cong(Bool, Bool, z => Bool.or(Bool.not(Qr.Is.fork(Me.Exp.eval(Qr.Forks(), 0, vs, m))), z), Qr.Low.has(Iq.Host(nr), Me.At(U32, vs, Ma.RL(), 0)), Qr.Low.has(Iq.Hop(nr), Me.At(U32, vs, Ma.RL(), 0)), low.same(Me.At(U32, vs, Ma.RL(), 0), nr))
+    case Md.Cfg.end{_}:
+      {==}
+    case Md.Cfg.bad{}:
+      {==}
+
+def run.hop(run: Maybe<&2, U32>, +asks: Bool, +m1: Bool, +m2: Bool, +nr: Ck.Rule, +d: Md.Cfg, mm: {m1 == True{} : Bool} -> {m2 == True{} : Bool}, h: {Qr.Run.fine(run, asks, m1, Iq.Host(nr), d) == True{} : Bool}) -> {Qr.Run.fine(run, asks, m2, Iq.Hop(nr), d) == True{} : Bool}:
+  match run:
+    case None{}:
+      {==}
+    case Some{+x}:
+      %cfg.same(nr, d) : {Bool.pick(Bool, U32.is_eq(x, 0), asks, m2 && _) == True{} : Bool}
+      run.pick(U32.is_eq(x, 0), asks, m1, m2, Qr.Cfg.fine(Iq.Host(nr), d), mm, h)
+
+def guard.hop(+nr: Ck.Rule, c: Md.Cfg, +d: Md.Cfg, +most: U32, h: {Qr.Guard(Iq.Host(nr), c, d, most) == True{} : Bool}) -> {Qr.Guard(Iq.Hop(nr), c, d, most) == True{} : Bool}:
+  match c:
+    case Md.Cfg.on{+vs, +m, _, +r}:
+      run.hop(Me.At(U32, vs, 0, 0), Qr.Asks.fine(vs, m), Qr.Vars.may(Iq.Host(nr), Mk.Chosen(vs, m, r), Su.Full(Su.Short(vs, most), vs), Su.Turn.sees(Su.Full(Su.Short(vs, most), vs), m, r, most)),
+        Qr.Vars.may(Iq.Hop(nr), Mk.Chosen(vs, m, r), Su.Full(Su.Short(vs, most), vs), Su.Turn.sees(Su.Full(Su.Short(vs, most), vs), m, r, most)), nr, d,
+        g => vars.hop(nr, Mk.Chosen(vs, m, r), Su.Full(Su.Short(vs, most), vs), Su.Turn.sees(Su.Full(Su.Short(vs, most), vs), m, r, most), g), h)
+    case Md.Cfg.end{_}:
+      {==}
+    case Md.Cfg.bad{}:
+      {==}
+
+def pick.mono(b: Bool, +x: Bool, +g1: Bool, +g2: Bool, mm: {g1 == True{} : Bool} -> {g2 == True{} : Bool}, h: {Bool.pick(Bool, b, x, g1) == True{} : Bool}) -> {Bool.pick(Bool, b, x, g2) == True{} : Bool}:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      mm(h)
+
+def kept.hop(+nr: Ck.Rule, +c: Md.Cfg, +most: U32, h: {Kt.Step.kept(Iq.Host(nr), c, most) == True{} : Bool}) -> {Kt.Step.kept(Iq.Hop(nr), c, most) == True{} : Bool}:
+  pick.mono(Mk.Cfg.mark(c), Mk.Mark.may(nr, c, Mk.Mark(c)), Qr.Guard(Iq.Host(nr), c, Su.Step(c, most), most), Qr.Guard(Iq.Hop(nr), c, Su.Step(c, most), most), g => guard.hop(nr, c, Su.Step(c, most), most, g), h)
+
+def on.bad(c: Md.Cfg, h: {Tu.is_on(c) == True{} : Bool}) -> {Tu.is_bad(c) == False{} : Bool}:
+  match c:
+    case Md.Cfg.on{_, _, _, _}:
+      {==}
+    case Md.Cfg.end{+o}:
+      K.ff({Tu.is_bad(Md.Cfg.end{o}) == False{} : Bool}, h)
+    case Md.Cfg.bad{}:
+      K.ff({Tu.is_bad(Md.Cfg.bad{}) == False{} : Bool}, h)
+
+# a step that keeps the rule is the step of the model
+def step.next(+nr: Ck.Rule, +p: Nat, +c: Md.Cfg, +most: U32, +k: {Kt.Step.kept(Iq.Hop(nr), c, most) == True{} : Bool}, r: {Tu.is_bad(Qr.Steps(Iq.Hop(nr), p, Mk.Step(c, most), most)) == False{} : Bool}) -> {Tu.is_bad(Qr.Steps(Iq.Hop(nr), 1n+p, c, most)) == False{} : Bool}:
+  %Equal.sym(Md.Cfg, Qr.Step(Iq.Hop(nr), c, most), Su.Turn.if(Kt.Step.kept(Iq.Hop(nr), c, most), Mk.Step(c, most)), Kt.step.of(Iq.Hop(nr), c, most)) : {Tu.is_bad(Qr.Steps(Iq.Hop(nr), p, _, most)) == False{} : Bool}
+  %Equal.sym(Bool, Kt.Step.kept(Iq.Hop(nr), c, most), True{}, k) : {Tu.is_bad(Qr.Steps(Iq.Hop(nr), p, Su.Turn.if(_, Mk.Step(c, most)), most)) == False{} : Bool}
+  r
+
+def bad.path(n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, h: Hm.Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> {Tu.is_bad(Qr.Steps(Iq.Hop(nr), n, c, I.Env.most(ev))) == False{} : Bool}:
+  match n h:
+    case 0n h:
+      on.bad(c, end.on(a, nr, ev, nf, f0, b, us, st, oks, c, h))
+    case 1n+(+p) Inl{Tuple{Tuple{+kp, _}, +h1}}:
+      step.next(nr, p, c, I.Env.most(ev), kept.hop(nr, c, I.Env.most(ev), kp), bad.path(p, ak, nr, a, ev, nf, f0, b, us, st, oks, Mk.Step(c, I.Env.most(ev)), h1))
+    case 1n+(+p) Inr{Tuple{+q, Tuple{_, Tuple{+g, Tuple{+vs, Tuple{+t, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{Tuple{_, Tuple{Tuple{_, +kh}, _}}, _}, +h1}}}}}}}}}:
+      step.next(nr, p, c, I.Env.most(ev), kh, bad.path(p, ak, nr, a, ev, q, g, b2, vs, t, oks2, Mk.Step(c, I.Env.most(ev)), h1))
+
+def lives.of(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, x: Ho.Spot, +b: Nt.Ins, +n: Nat, +c: Md.Cfg, +h: Hl.Path(ev, q, ak, a, x, b, n, c)) ->
+  {Tu.is_bad(Qr.Steps(Iq.Hop(q), n, c, I.Env.most(ev))) == False{} : Bool} & Lives(n, c, I.Env.most(ev)):
+  match x:
+    case Ho.Spot{+nf, +f, +us, +st, +oks}:
+      (bad.path(n, ak, q, a, ev, nf, f, b, us, st, oks, c, h), lives.path(n, ak, q, a, ev, nf, f, b, us, st, oks, c, h))
+
+# LAW: Lives.law
+def lives() -> Lives.law():
+  +ev => +q => +ak => +a => +x => +b => +n => +c => +h => lives.of(ev, q, ak, a, x, b, n, c, h)
+
+# LAW: Meet.law of ./lanes_hops_law.bend, with no premise
+def meet.law() -> Hl.Meet.law():
+  meet(lives())

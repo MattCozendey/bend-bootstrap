@@ -54,11 +54,11 @@ def ready.end(e: R.End(), +a: Mo.Asks, +vs: Tr.Vs(), +u: Mm.Buffers, h: {Mo.Ask.
 
 def ready.at(+inside: Bool, +ak: Mo.Asks, c: Md.Cfg, +most: U32, h: Hm.More.at(inside, ak, c, most)) -> Ss.Ready.at(c, most):
   match c h:
-    case Md.Cfg.on{_, _, _, _} Tuple{Inl{a}, +ce}:
+    case Md.Cfg.on{_, _, _, _} Tuple{Inl{a}, Tuple{+ce, _}}:
       (Inl{a}, ce)
-    case Md.Cfg.on{_, _, _, _} Tuple{Inr{Inl{a}}, +ce}:
+    case Md.Cfg.on{_, _, _, _} Tuple{Inr{Inl{a}}, Tuple{+ce, _}}:
       (Inr{Inl{a}}, ce)
-    case Md.Cfg.on{+us, +m, +b, +r} Tuple{Inr{Inr{a}}, +ce}:
+    case Md.Cfg.on{+us, +m, +b, +r} Tuple{Inr{Inr{a}}, Tuple{+ce, _}}:
       (Inr{Inr{ready.end(R.Run(Ma.Turn(), 0, 0, F.Full(us, most), F.Sees(us, m, r, most)), ak, F.Full(us, most), F.Sees(us, m, r, most), Pt.more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most), Pt.does(inside, ak, F.Full(us, most), F.Sees(us, m, r, most), most, a)))}}, ce)
     case Md.Cfg.bad{} _:
       Unit{}

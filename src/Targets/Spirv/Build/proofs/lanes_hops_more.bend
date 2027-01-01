@@ -69,10 +69,14 @@ def Cells(+us: List<&2, U32>, +m: Mm.Buffers) -> Data:
   Hp.Ex(U32, pc => Gc.And(S.Vars.has(us, Ma.Pc(), pc), Gc.Alt({Mo.Is(Me.Read(m, 3, pc), 189) == False{} : Bool},
     Hp.Ex(Nat, g => Gc.And(Gc.And(S.Vars.has(us, Ma.Fp(), Bo.Frame(g)), Bo.Room(g, Mk.Two.of(us))), {Me.Read(m, 3, U32.add(pc, 2)) == Some{0} : Maybe<&2, U32>})))))
 
+# a dispatch of a function ends with no request (3): only the start and the turn ask for one
+def No.request(+us: List<&2, U32>, +m: Mm.Buffers) -> Data:
+  {Bool.and(F.Is.over(Me.At(U32, us, Ma.Run(), 0)), Mo.Is(Me.Read(m, 0, 0), 3)) == False{} : Bool}
+
 def More.at(+inside: Bool, +ak: Mo.Asks, +c: Md.Cfg, +most: U32) -> Data:
   match c:
     case Md.Cfg.on{+us, +m, +b, +r}:
-      Gc.And(Gc.Alt({Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == True{} : Bool}, Gc.Alt({Me.At(U32, us, Ma.Run(), 0) == Some{0} : Maybe<&2, U32>}, Turn.does(inside, ak, Su.Full(Su.Short(us, most), us), Su.Turn.sees(Su.Full(Su.Short(us, most), us), m, r, most), most))), Cells(us, m))
+      Gc.And(Gc.Alt({Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == True{} : Bool}, Gc.Alt({Me.At(U32, us, Ma.Run(), 0) == Some{0} : Maybe<&2, U32>}, Turn.does(inside, ak, Su.Full(Su.Short(us, most), us), Su.Turn.sees(Su.Full(Su.Short(us, most), us), m, r, most), most))), Gc.And(Cells(us, m), No.request(us, m)))
     case _:
       Unit
 
