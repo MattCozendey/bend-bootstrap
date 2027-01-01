@@ -66,7 +66,7 @@ def slot.in(+two: U32, +m: Mm.Buffers, +i: Nat, +fp: Nat, +pc: U32, ok: My.Yes(M
 def slot(+two: U32, +m: Mm.Buffers, +top: Nat, +sp: Nat, +bank: Bool, +i: Nat, +pc: U32, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), +hsp: Li.Le(1n+sp, Nu.n16()), +hi: Li.Le(1n+i, top)) -> Slot(two, m, U32.from_nat(Fr.Fp(sp, top, bank)), pc, U32.from_nat(i)):
   +fp = Fr.Fp(sp, top, bank)
   +lt = {(%K.add.comm(fp, i) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, i, hsp, hi)) : Li.Le(1n+Nat.add(i, fp), Fr.Frame.end(top))}
-  slot.in(two, m, i, fp, pc, Ms.loads.far(m, top, two, Nat.add(i, fp), r4, hr, Li.le([i, fp], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.k{25n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==}), lt),
+  slot.in(two, m, i, fp, pc, Ms.loads.far(m, top, two, Nat.add(i, fp), r4, hr, Li.le([i, fp], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.k{27n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==}), lt),
     Fr.room.in.slot(m, top, Nat.add(i, fp), hr, lt))
 
 def Reads(+two: U32, +d: U32, +m: Mm.Buffers, +pc: U32, +fp: U32) -> Data:
