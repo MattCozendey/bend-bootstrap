@@ -1,7 +1,7 @@
-# The clauses of the state that say something of one lane, when the end of a lane changed only its words
-# ======================================================================================================
+# The clauses of the state that say something of one lane, when the clock of a lane is written
+# ============================================================================================
 #
-# Each def here has the name of a clause of lanes_now.bend or lanes_state.bend, and says that it holds of u when it holds of v. See lanes_still.bend for Sim and Near.
+# Each def here has the name of a clause of lanes_now.bend or lanes_state.bend, and says that it holds of u when it holds of v. See lanes_hush.bend for Sim and Near.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K

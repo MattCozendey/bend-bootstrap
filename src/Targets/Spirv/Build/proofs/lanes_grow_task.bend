@@ -271,13 +271,20 @@ def held(l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Spac
       Hd.held(j, y, ks, cs, p, m, r, two, t, v, u, s, rl, h)
 
 # LEMMA
+def own.silent(own: Maybe<&2, S.Own>, +b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: N.Own.silent(own, v, two)) -> N.Own.silent(own, u, two):
+  match own:
+    case None{}:
+      Unit{}
+    case Some{_}:
+      Q.link(b, r, two, v, u, 104n, 0, s, {==}, {==}, h)
+
 def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: L.Entries(), +q: Nc.Beside, +fr: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(N.Prog.two(g)))), +s: Q.Sim(Nat.is_eq(l, 0n), r, N.Prog.two(g), v, u), rl: Hd.Real(N.Prog.layout(g), cs, l, p, v), h: N.Lane.leaves(g, l, own, es, q, fr, id, cs, p, v)) -> N.Lane.leaves(g, l, own, es, q, fr, id, cs, p, u):
   match h:
-    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{Tuple{a5, +b1}, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, Tuple{c2, c3}}}}}}}}}}}}}:
+    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{Tuple{a5, Tuple{+b1, b2}}, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, Tuple{c2, c3}}}}}}}}}}}}}:
       +two = {N.Prog.two(g) : Nat}
       +b = Nat.is_eq(l, 0n)
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+L.Len(es)))
-      (x, (o, (m, (ns, (held(l, N.Prog.layout(g), ns, cs, p, m, two, o, r, v, u, fs, s, b1, rl, a1), (L.scan.same(b, r, two, o, v, u, s, a2), (L.stands(x, b, r, two, v, u, s, a3), (a4, ((Q.link(b, r, two, v, u, 17n, 4, s, {==}, {==}, a5), silent.lane(l, r, v, u, two, s, b1)), (Q.link(b, r, two, v, u, 21n, 1, s, {==}, {==}, a6),
+      (x, (o, (m, (ns, (held(l, N.Prog.layout(g), ns, cs, p, m, two, o, r, v, u, fs, s, b1, rl, a1), (L.scan.same(b, r, two, o, v, u, s, a2), (L.stands(x, b, r, two, v, u, s, a3), (a4, ((Q.link(b, r, two, v, u, 17n, 4, s, {==}, {==}, a5), (silent.lane(l, r, v, u, two, s, b1), own.silent(own, b, r, two, v, u, s, b2))), (Q.link(b, r, two, v, u, 21n, 1, s, {==}, {==}, a6),
         ((Q.link(b, r, two, v, u, 20n, k, s, {==}, {==}, a7), (Q.link(b, r, two, v, u, 44n, k, s, {==}, {==}, a8), Q.link(b, r, two, v, u, 45n, k, s, {==}, {==}, a9))), (L.waits(b, r, two, v, u, own, es, id, s, c1), (L.space.regs(N.Prog.nums(g), p, b, r, two, v, u, s, c2), rests(N.Prog.nums(g), cs, b, r, two, v, u, p, s, c3))))))))))))))
 
 # A parked program

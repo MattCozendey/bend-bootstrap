@@ -1,5 +1,5 @@
-# The end of a lane behind the epoch: no other task is in the hand of the first lane
-# ==================================================================================
+# The start of a lane behind the epoch: no other task is in the hand of the first lane
+# ====================================================================================
 #
 # In the state "off" the tasks but the first one have the epoch e, and the slice of the first lane has the next one. So none of them goes on in the first lane, and what is said of them for each number of the first lane is the same.
 # LEMMA others: so they stay when the first lane ends, whatever it writes in the words 3 to 5 of its slice.
