@@ -272,7 +272,7 @@ def reads(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
 def mode.in(+nr: Maybe<&2, N.Far>, +g: N.Prog, +l: Nat, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c)) ->
   Gc.And(N.Cells.real(N.Prog.layout(g), u, cs), Gc.And(N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs), N.Class.now(u, N.Prog.two(g)))):
   match h:
-    case Tuple{Tuple{Tuple{Tuple{_, Tuple{re, _}}, _}, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{_, Tuple{_, cl}}, _}, Tuple{_, Tuple{pi, _}}}}}}}:
+    case Tuple{Tuple{Tuple{Tuple{_, Tuple{re, _}}, _}, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{_, Tuple{_, Tuple{cl, _}}}, _}, Tuple{_, Tuple{pi, _}}}}}}}:
       (re, (pi, cl))
 
 def read.in(+g: N.Prog, +l: Nat, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c)) -> N.Read.pieces(u, N.Prog.two(g), N.Other(r), p, k, c, cs):

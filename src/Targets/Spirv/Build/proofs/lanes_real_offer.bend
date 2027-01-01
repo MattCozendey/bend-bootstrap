@@ -1033,7 +1033,7 @@ def pages.all() -> N.Spaces.pages(N.Cells.lanes(Cs()), Layout()):
   ((18n, ({==}, ({==}, {==}))), ({==}, ((9n, ({==}, ({==}, {==}))), ({==}, Unit{}))))
 
 def body() -> N.Body(Turn(), 4n, All(), Cs(), Bs(), G.Mode.many(), 1, 2, 3):
-  (others(), (((boards(), lines()), pages()), ((Inl{{==}}, (Unit{}, (Inl{{==}}, Inl{{==}}))), ((check(), (pages.all(), ({==}, Unit{}))), (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), (3, (reads(484, 3, {==}), {==})))), (Inl{{==}}, Inl{reads(488, 0, {==})})), (reads(433, 4, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), (reads(484, 3, {==}), ({==}, {==})))))}, {==})))))))
+  (others(), (((boards(), lines()), pages()), ((Inl{{==}}, (Unit{}, (Inl{{==}}, Inl{{==}}))), ((check(), (pages.all(), ({==}, Unit{}))), (((reads(431, 1, {==}), ((0, (reads(507, 0, {==}), {==})), ((3, (reads(484, 3, {==}), {==})), (G.Mode.many(), (0, (0, ((reads(433, 4, {==}), (reads(464, 0, {==}), reads(468, 0, {==}))), Inl{{==}}))))))), (Inl{{==}}, Inl{reads(488, 0, {==})})), (reads(433, 4, {==}), (Inl{({==}, (reads(438, 1, {==}), (reads(439, 2, {==}), (reads(484, 3, {==}), ({==}, {==})))))}, {==})))))))
 
 def firsts() -> N.Firsts(Bs(), 8n, 0, 1, 4n, G.Mode.many(), 1, 2, 3):
   (reads(434, 1, {==}), (Inr{reads(466, 4, {==})}, reads(436, Pieces.word(), {==})))
@@ -1042,7 +1042,7 @@ def banks() -> N.Banks.now(Bs(), 8n, 0, 4n, 4n):
   ({==}, (reads(432, 0, {==}), banks.old(60n, olds())))
 
 def works() -> N.Works.now(Turn(), All(), Bs()):
-  (Cs(), (G.Mode.many(), (1, (2, (3, (body(), (firsts(), banks())))))))
+  (Cs(), (G.Mode.many(), (1, (2, (3, (body(), (firsts(), (banks(), Inr{({==}, ({==}, Unit{}))}))))))))
 
 # What the lanes do is what the program does
 # -----------------------------------------
