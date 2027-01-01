@@ -28,7 +28,7 @@ import ./lanes_goes.bend as Go
 
 # x as the lanes run it: with no limit, and with the most pages that there are
 def Run(+x: Ss.Fix) -> Ss.Fix:
-  He.With(x, N.Pages.most())
+  He.With(x, N.Pages.all())
 
 # the first lane is at the call c, with the space s
 def At(+g: N.Prog, +x: Ss.Fix, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +s: S.Space) -> Data:

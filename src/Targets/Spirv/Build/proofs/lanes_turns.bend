@@ -61,7 +61,7 @@ import ../../../../Shared/proofs/num.bend as Nm
 def Engine.is(l: Nat, p: Bl.Where, +v: Mm.Buffers, +e: Hp.Eng) -> Data:
   match l p:
     case 0n _:
-      Gc.And(St.Counts(True{}, v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.most() : Nat})
+      Gc.And(St.Counts(True{}, v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.all() : Nat})
     case 1n+_ Bl.Where{_, _, _, _, _, Some{+n}}:
       Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 1, q), Gc.Le(n, U32.to_nat(q))))
     case 1n+_ Bl.Where{_, _, _, _, _, None{}}:
@@ -71,7 +71,7 @@ def Engine.is(l: Nat, p: Bl.Where, +v: Mm.Buffers, +e: Hp.Eng) -> Data:
 def Arrays.fit(l: Nat, +v: Mm.Buffers, +m: Bl.Words()) -> Data:
   match l:
     case 0n:
-      Gc.And(Ce.FlatZero(v, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())))), Gc.And(Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 1, q), Gc.Le(U32.to_nat(q), N.Pages.most()))), Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 2, q), Gc.Le(U32.to_nat(q), N.Pages.most())))))
+      Gc.And(Ce.FlatZero(v, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())))), Gc.And(Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 1, q), Gc.Le(U32.to_nat(q), N.Pages.all()))), Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 2, q), Gc.Le(U32.to_nat(q), N.Pages.all())))))
     case 1n+_:
       Unit
 
@@ -109,7 +109,7 @@ def Space.like(s: S.Space, s2: S.Space) -> Data:
     case S.Space{+start, +lim, +base, +old, _, _} S.Space{+start2, +lim2, +base2, +old2, _, _}:
       Gc.And({start2 == start : Nat}, Gc.And({lim2 == lim : Nat}, Gc.And({base2 == base : Nat}, {old2 == old : Nat})))
 
-# WHICH FIX: for the first lane Engine.is says that the most pages of e are N.Pages.most(), and Lane.tight that they are those of x. So x is a Fix with 65536 pages; with the pages of a driver in x there is no such state, and the law says
+# WHICH FIX: for the first lane Engine.is says that the most pages of e are N.Pages.all(), and Lane.tight that they are those of x. So x is a Fix with 65535 pages; with the pages of a driver in x there is no such state, and the law says
 # nothing. ./lanes_turns_real.bend has these premises on a state that is written down.
 # The lane l stands at the call c, in the function o with the words ws, which are those in the frame: the first word of its code comes next, on the machine z with the slice v. e: the engine of Native, but for its answers
 def Stands(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go) -> Data:

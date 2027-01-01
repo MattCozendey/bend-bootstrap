@@ -766,7 +766,7 @@ def takes.run(+bs: T.Blocks(), +o: T.Offer, +fs: T.Frames(), +y: Fl.Val, a: T.Co
   B.above.comes(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))), Nc.Beside.frames(T.Offer.beside(o), fs), a)
 
 def takes.of(-bs: T.Blocks(), -s: Fl.Step, +o: T.Offer, +fs: T.Frames(), +y: Fl.Val, r: V.Right(bs, s), w: V.Real(bs, s, o), c: T.Comes(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.ret(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)))) -> Wr.Takes(bs, o):
-  (_, (_, (t, _))) = r
+  (_, (_, t)) = r
   t(o)(fs)(y)(w)(c)
 
 def said.close(+bs: T.Blocks(), +s: Fl.Step, +xs: P.Ts(), +ys: P.Ts(), +ss: J.Saids(), +ck: Maybe<&2, Ss.Call>, +id: Nat, +o: T.Offer, +l: Nat, +y: Fl.Val, v: T.Said.one(bs, o, y), m: Rest(bs, s, xs, ys, ss, ck),

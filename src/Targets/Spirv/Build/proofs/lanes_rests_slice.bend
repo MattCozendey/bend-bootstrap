@@ -1,7 +1,7 @@
 # The slice of a lane without work, after its save
 # ===============================================
 #
-# As ./lanes_ready_slice.bend, for a lane that has no work: its save can also write the words 7, 8 and 10 of the machine, which are the ones of a lane that never ran as long as the word 7 is 0. No clause on such a lane speaks of them. LEMMA wide: what
+# As ./lanes_ready_slice.bend, for a lane that has no work: its save can also write the words 7, 8 and 10 of the machine, which are the ones of a lane that never ran as long as the word 7 is 0, and the link 22. No clause on such a lane speaks of them. LEMMA wide: what
 # holds there for one word holds here.
 
 import Base
@@ -36,8 +36,9 @@ import ./lanes_still_task.bend as T
 import ./lanes_ready_slice.bend as R
 
 
+# the results, and the link 22: no clause of the state speaks of it, and Top cuts it to the entries
 def Is.link(+q: Nat) -> Bool:
-  Nat.is_eq(q, 103n)
+  Nat.is_eq(q, 103n) || Nat.is_eq(q, 22n)
 
 def Is.cpu(+p: Nat) -> Bool:
   Nat.is_eq(p, 7n) || Nat.is_eq(p, 8n) || Nat.is_eq(p, 10n)
@@ -282,7 +283,7 @@ def wide.words(n: Nat, +links: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: R.Words(n
     case 0n _:
       Unit{}
     case 1n++p Tuple{Inl{a}, more}:
-      (Inl{or.yes(R.Is.loose(links, p), Is.cpu(p), a)}, wide.words(p, links, v, u, more))
+      (Inl{or.yes(Is.link(Nat.sub(p, links)), Is.cpu(p), or.yes(R.Is.loose(links, p), Nat.is_eq(Nat.sub(p, links), 22n), a))}, wide.words(p, links, v, u, more))
     case 1n++p Tuple{Inr{a}, more}:
       (Inr{a}, wide.words(p, links, v, u, more))
 

@@ -29,6 +29,8 @@ import ./lanes_rest_real.bend as Rr
 import ./lanes_rest_root.bend as Ro
 import ./lanes_rest_view.bend as V
 import ./lanes_rest_whole.bend as Wh
+import ./lanes_lane_call.bend as Lc
+import ./lanes_joins_on.bend as Jo
 import ./lanes_rest_word.bend as Wo
 import ./lanes_room_rest.bend as Rm
 import ./lanes_room_state.bend as Rs
@@ -169,13 +171,13 @@ def steady(+g: N.Prog, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.
 
 def join(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +w0: Nat, +m: U32, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), f: Gc.And(Le.Wrote(g, l, cs, u, w), Gc.And(Is.Steady(l, N.Prog.two(g), u, w), S.Yes(S.Nats.has(S.Tasks.lanes(N.All.tasks(a)), l)))),
   mo: Modes(l, a, m), ow: Al.Tasks.own(Some{I.Next(l, i)}, N.All.tasks(a), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(a)), cs, w), body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c), h: Gc.And(Al.Body.but(Some{i}, N.Turn{g, q, s, r, e, wd}, l, a, cs, w, m, p, k, c), Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, w, m, p, k, c))) ->
-    L.Open.on.far(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w):
+    Lc.On.with(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs):
   (wr, (sd, +bu)) = f
   (on, (one, dm)) = mo
   (h1, h2) = h
-  Dr.ends.whole(Some{I.Next(l, i)}, g, q, s, r, e, wd, w0, l, a, a, cs, w, m, p, k, c, self(a, l), on, dm, one, holds(l, N.All.tasks(a), m, bu, w, N.Prog.two(g), e), ow, slot(l, Some{i}, g, q, s, r, e, wd, a, cs, u, w, m, p, k, c, hw, hr, wr, sd, bu, body), (buts(l, i, N.Turn{g, q, s, r, e, wd}, a, cs, w, m, p, k, c, h1), h2))
+  Jo.same(Some{I.Next(l, i)}, g, q, s, r, e, wd, l, cs, w, a, a, w0, m, p, k, c, Wh.both(a, a, l, self(a, l)), on, dm, one, holds(l, N.All.tasks(a), m, bu, w, N.Prog.two(g), e), ow, slot(l, Some{i}, g, q, s, r, e, wd, a, cs, u, w, m, p, k, c, hw, hr, wr, sd, bu, body), (buts(l, i, N.Turn{g, q, s, r, e, wd}, a, cs, w, m, p, k, c, h1), h2))
 
 # LEMMA
 def on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +w0: Nat, +m: U32, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +f: Facts(g, l, a, cs, u, w), up: Up(l, u, w), +lo: Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))), ow: Al.Tasks.own(Some{I.Next(l, i)}, N.All.tasks(a), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(a)), cs, w),
-  +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c)) -> L.Open.on.far(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w):
+  +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c)) -> Lc.On.with(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs):
   join(i, g, q, s, r, e, wd, l, a, cs, u, w, w0, m, p, k, c, hw, hr, steady(g, l, a, cs, u, w, f), modes(Some{i}, g, q, s, r, e, wd, l, a, cs, u, m, p, k, c, body), ow, body, reads(Some{i}, g, q, s, r, e, wd, l, a, cs, u, w, w0, m, p, k, c, hw, h0, hr, f, up, lo, Rm.has(Some{i}, g, q, s, r, e, wd, l, a, cs, u, m, p, k, c, body), body, rd))

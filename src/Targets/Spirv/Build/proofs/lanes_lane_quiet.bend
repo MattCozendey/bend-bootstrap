@@ -452,29 +452,29 @@ def quiet(+h: L.Here, z: Me.St, +bd: Lc.Bound(h), q: Lc.Called(h, z), +a: {L.Is(
 
 # as Lc.Behind.law gives it, for one state
 def Behind(+h: L.Here, +x: Me.St) -> Type:
-  {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(Lc.After.code(), L.Here.n(h), Lc.Behind(L.Here.n(h), x)) : Maybe<&2, Me.St>} & Lc.Called(h, Lc.Behind(L.Here.n(h), x))
+  {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(Lc.After.code(), L.Here.n(h), Lc.Behind(L.Here.n(h), x)) : Maybe<&2, Me.St>} & Lc.Called(h, Lc.Behind(L.Here.n(h), x)) & M.Knows(L.Here.t(h))
 
 def halted(+h: L.Here, +z: Me.St, g: Sigma<&2, &1, Me.St, y => Lc.Rest(h, z, y) & L.Over(h, y)>) -> Goes.on(h, z):
   match g:
     case (+y, (r, o)):
       (y, (r, Inr{o}))
 
-def soon(p: Bool, q: Bool, +h: L.Here, +z: Me.St, +bd: Lc.Bound(h), c: Lc.Called(h, z), +on: {Lc.Known.fn(L.Here.n(h), z) == True{} : Bool}, +due: {L.Is(G.Due(), L.Here.n(h), z) == False{} : Bool}, +ep: {L.Is(G.Soon(), L.Here.n(h), z) == p : Bool}, +eq: {L.Is(G.Bare(), L.Here.n(h), z) == q : Bool}, wants: Lc.Wants.law(), shows: Lc.Shows.law()) -> Goes.on(h, z):
+def soon(p: Bool, q: Bool, +h: L.Here, +z: Me.St, +bd: Lc.Bound(h), c: Lc.Called(h, z), kn: M.Knows(L.Here.t(h)), +on: {Lc.Known.fn(L.Here.n(h), z) == True{} : Bool}, +due: {L.Is(G.Due(), L.Here.n(h), z) == False{} : Bool}, +ep: {L.Is(G.Soon(), L.Here.n(h), z) == p : Bool}, +eq: {L.Is(G.Bare(), L.Here.n(h), z) == q : Bool}, wants: Lc.Wants.law(), shows: Lc.Shows.law()) -> Goes.on(h, z):
   match p q:
     case False{} _:
       quiet(h, z, bd, c, due, ep)
     case True{} True{}:
       wants(h)(z)(bd)(c)(on)(due)((%Equal.sym(Bool, L.Is(G.Soon(), L.Here.n(h), z), True{}, ep) : {_ && L.Is(G.Bare(), L.Here.n(h), z) == True{} : Bool}; eq))
     case True{} False{}:
-      shows(h)(z)(bd)(c)(on)(due)(ep)(eq)
+      shows(h)(z)(bd)(c)(kn)(on)(due)(ep)(eq)
 
 # LEMMA after: what comes behind the operation
-def after(p: Bool, +h: L.Here, +z: Me.St, +bd: Lc.Bound(h), c: Lc.Called(h, z), +on: {Lc.Known.fn(L.Here.n(h), z) == True{} : Bool}, +ep: {L.Is(G.Due(), L.Here.n(h), z) == p : Bool}, halts: Lc.Halts.law(), wants: Lc.Wants.law(), shows: Lc.Shows.law()) -> Goes.on(h, z):
+def after(p: Bool, +h: L.Here, +z: Me.St, +bd: Lc.Bound(h), c: Lc.Called(h, z), kn: M.Knows(L.Here.t(h)), +on: {Lc.Known.fn(L.Here.n(h), z) == True{} : Bool}, +ep: {L.Is(G.Due(), L.Here.n(h), z) == p : Bool}, halts: Lc.Halts.law(), wants: Lc.Wants.law(), shows: Lc.Shows.law()) -> Goes.on(h, z):
   match p:
     case True{}:
       halted(h, z, halts(h)(z)(bd)(c)(on)(ep))
     case False{}:
-      soon(L.Is(G.Soon(), L.Here.n(h), z), L.Is(G.Bare(), L.Here.n(h), z), h, z, bd, c, on, ep, {==}, {==}, wants, shows)
+      soon(L.Is(G.Soon(), L.Here.n(h), z), L.Is(G.Bare(), L.Here.n(h), z), h, z, bd, c, kn, on, ep, {==}, {==}, wants, shows)
 
 def turn.join(+h: L.Here, +x: Me.St, +z: Me.St, +run: L.Var(x, Ma.Run(), 1), +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(Lc.After.code(), L.Here.n(h), z) : Maybe<&2, Me.St>}, g: Goes.on(h, z)) -> L.Goes(h, x):
   match g:
@@ -483,8 +483,8 @@ def turn.join(+h: L.Here, +x: Me.St, +z: Me.St, +run: L.Var(x, Ma.Run(), 1), +e:
 
 def turn.of(+h: L.Here, +x: Me.St, +bd: Lc.Bound(h), +run: L.Var(x, Ma.Run(), 1), +on: {Lc.Known.fn(L.Here.n(h), Lc.Behind(L.Here.n(h), x)) == True{} : Bool}, b: Behind(h, x), halts: Lc.Halts.law(), wants: Lc.Wants.law(), shows: Lc.Shows.law()) -> L.Goes(h, x):
   match b:
-    case (+e, c):
-      turn.join(h, x, Lc.Behind(L.Here.n(h), x), run, e, after(L.Is(G.Due(), L.Here.n(h), Lc.Behind(L.Here.n(h), x)), h, Lc.Behind(L.Here.n(h), x), bd, c, on, {==}, halts, wants, shows))
+    case (+e, (c, kn)):
+      turn.join(h, x, Lc.Behind(L.Here.n(h), x), run, e, after(L.Is(G.Due(), L.Here.n(h), Lc.Behind(L.Here.n(h), x)), h, Lc.Behind(L.Here.n(h), x), bd, c, kn, on, {==}, halts, wants, shows))
 
 # what Lc.Comes says of the state behind the operation
 def comes.known(+n: U32, +x: Me.St, h: {Lc.Comes(n, x) == True{} : Bool}) -> {Lc.Known.fn(n, Lc.Behind(n, x)) == True{} : Bool}:

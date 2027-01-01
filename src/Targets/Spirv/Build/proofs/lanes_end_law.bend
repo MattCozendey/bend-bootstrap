@@ -382,7 +382,7 @@ def asks(+l: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, h: Short(l, two, y
       Inr{(e, ((%e1 : S.Link.is(yb, two, G.At.short(), _); a), (%e2 : S.Link.is(z, two, G.At.short(), _); b)))}
 
 def Went(+t: N.Turn, +l: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +b: S.All, +i: N.Far, +u: Mm.Buffers) -> Data:
-  We.Went(t, l, We.Seen(N.Turn.two(t), a, b0), We.Left(most, j), b0, We.Seen(N.Turn.two(t), b, u), We.Left(most, i), u)
+  We.Went(t, l, We.Seen(N.Turn.two(t), a, N.Now(l, N.Turn.two(t), b0)), We.Left(most, j), N.Now(l, N.Turn.two(t), b0), We.Seen(N.Turn.two(t), b, u), We.Left(most, i), u)
 
 # Saved, in its parts
 def Known(+h: Lane.Here, +vs: Vs(), +bs: Mm.Buffers) -> Data:
@@ -411,7 +411,7 @@ def rests.of(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +
       +e0 = {K.p2.fst({W.Size(z, 0) == W.Size(yb, 0) : Maybe<&2, U32>}, Sc.Shared.same(z, yb), sm) : {W.Size(z, 0) == W.Size(yb, 0) : Maybe<&2, U32>}}
       +e1 = {K.p2.snd({W.Size(z, 0) == W.Size(yb, 0) : Maybe<&2, U32>}, Sc.Shared.same(z, yb), sm) : Sc.Shared.same(z, yb)}
       (Me.St{xv, z}, (run, (b, (i, ((f, rl), (wi, (fits(d, two, Bn.Pow(c), l, r, yb, z, an, e0, e1, ft), (sizes(b0, yb, z, e0, e1, sz), (ne,
-        Ws.still(g, q0, s, Me.Bit(r), e, Bn.Pow(c), l, We.Seen(two, a, b0), We.Left(most, j), b0, b, We.Left(most, i), yb, z, Rw.once(two, b, yb, o), same.ended(l, r, two, yb, z, an, e1), asks(l, two, yb, z, sh), we))))))))))
+        Ws.still(g, q0, s, Me.Bit(r), e, Bn.Pow(c), l, We.Seen(two, a, N.Now(l, two, b0)), We.Left(most, j), N.Now(l, two, b0), b, We.Left(most, i), yb, z, Rw.once(two, b, yb, o), same.ended(l, r, two, yb, z, an, e1), asks(l, two, yb, z, sh), we))))))))))
 
 def core.of(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +b: S.All, +i: N.Far, +hc: Gc.Le(c, 6n), +hl: Gc.Le(1n+l, Bn.Pow(c)), +rn: {T.Code(Lane.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +op: Lane.Open.far(Some{i}, E.Turn(g, q0, s, r, e, Bn.Pow(c)), l, w0, b, yb), +ft: M.Fits(d, N.Prog.two(g), Bn.Pow(c), yb), +sz: Boots.Sizes(b0, yb),
   +ne: We.Near(most, i), +wk: Lane.Walked(True{}, l, i), +we: Went(E.Turn(g, q0, s, r, e, Bn.Pow(c)), l, most, a, j, b0, b, i, yb), me: N.Means(E.Turn(g, q0, s, r, e, Bn.Pow(c)), b), va: Gc.And(Le.Enough(vs), Vars(l, N.Prog.two(g), Bool.not(r), Bn.Pow(c), vs, bs))) -> Lane.Rests(Hr(g, q0, s, Me.Bit(r), e, Bn.Pow(c), d, l, w0, most, a, j, b0), Me.St{vs, bs}):
