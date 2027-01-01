@@ -60,7 +60,7 @@ def Cpu.pc(d: S.Cpu) -> U32:
     case S.Cpu{pc, _, _, _, _}:
       pc
 
-# What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
+# No turn of a helper is one at which it gives up (Poor). What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
 # than the first one has no host
 def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
@@ -69,7 +69,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
     case Con{Tr.Act.host{+w}, rest}:
       Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w)), Hosted(rest, b, l, two, d, w)))
     case Con{Tr.Act.turn{}, rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, l, two, d1, u)))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Tr.Poor(l, two, d, v)), Hosted(rest, False{}, l, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
       Gc.And(Fo.Stays(v, d, d1), Hosted(rest, False{}, l, two, d1, u))
 
