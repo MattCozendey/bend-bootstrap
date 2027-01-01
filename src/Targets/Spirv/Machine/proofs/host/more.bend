@@ -9,7 +9,7 @@
 #   first    in a helper: it stores nothing in the first word of the memory. The rule of a lane allows this store, since Rt.output makes it
 #   frames   when it makes a frame, or goes to a function with a last word that is a frame, the rule lets it load the flags of this frame
 #   marks    an operation with the mark of a def is at the depth 1
-#   sets     in a helper: it writes no function for the next input, each other register gets a high half that is 0, where the old space starts stays, and so does the count of the gaps
+#   sets     in a helper: it writes no function for the next input, each other register gets a high half that is 0. Where the old space starts stays, and so do the count of the gaps and the counts of the pages (a helper has none of its own, and the host says 0 to it)
 #   ends     in the first lane: the end of the memory does not fall, and its high half is 0
 #   counts   what it stores in the word that counts the watched frames has a high half that is 0
 #   stays    it is in the call still, and at the depth 1 not at the start of a function. Only for a turn inside a function
@@ -186,11 +186,15 @@ def Marks(+vs: Vs(), +ws: Vs()) -> Bool:
 # The registers
 # -------------
 
-# the register with the number d (8 and more: where it is in control, in words of 64 bits) gets what x and h are
+# 16 to 19 have the counts of the pages, 21 is where the old space starts, 22 the gaps
+def Stands(+r: U32) -> Bool:
+  U32.is_lt(U32.sub(r, 16), 4) || (U32.is_eq(r, 21) || U32.is_eq(r, 22))
+
+# the register with the number d (8 to 28: where it is in control, in words of 64 bits) gets what x and h are
 def Set.one(+u: Mm.Buffers, d: Mu(), +x: Mu(), +h: Mu()) -> Bool:
   match d:
     case Some{+r}:
-      Bool.not(U32.is_eq(r, 15)) && (Is(h, 0) && Then(U32.is_eq(r, 21) || U32.is_eq(r, 22), Same(Me.Read(u, 0, U32.shln(r, 1n)), x)))
+      (Bool.not(U32.is_eq(r, 15)) && U32.is_lt(r, 29)) && (Is(h, 0) && Then(Stands(r), Same(Me.Read(u, 0, U32.shln(r, 1n)), x)))
     case None{}:
       False{}
 

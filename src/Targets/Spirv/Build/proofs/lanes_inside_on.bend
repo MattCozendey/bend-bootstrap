@@ -109,7 +109,7 @@ def slot(l: Nat, +nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r:
 
 def dr(+g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Le.Wrote(g, l, cs, u, w)) -> Dr.Wrote(g, l, Nil{}, cs, u, w):
   (a, (k, f)) = h
-  (a, (k, (Unit{}, (Unit{}, (Inl{({==}, ({==}, {==}))}, f)))))
+  (a, (k, (Unit{}, (Unit{}, (({==}, ({==}, {==})), f)))))
 
 def buts(l: Nat, +i: N.Far, t: N.Turn, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Al.Body.but(Some{i}, t, l, a, cs, bs, m, p, k, c)) -> Al.Body.but(Some{I.Next(l, i)}, t, l, a, cs, bs, m, p, k, c):
   match l t h:

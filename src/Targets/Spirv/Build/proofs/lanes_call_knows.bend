@@ -82,7 +82,7 @@ def late.if(+md: U32, +ws: Vs(), +ys: Vs(), +f: B.Full(ws, Ma.Vars.count()), h: 
   match h:
     case Inl{+a}:
       Inl{Bl.own(ws, ys, G.Late.var(), 0, f, a, {==})}
-    case Inr{Tuple{+e, +a}}:
+    case Inr{Tuple{+e, Tuple{+a, _}}}:
       Inr{(e, Bl.own(ws, ys, G.Late.var(), 2, f, a, {==}))}
 
 def late(+two: Nat, +md: U32, +ws: Vs(), +ys: Vs(), +f: B.Full(ws, Ma.Vars.count()), h: B.Idle(two, md, ys)) -> Late(md, Bl.All(ws, ys)):
