@@ -93,14 +93,14 @@ def has.one(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.T
 def Top(+l: Nat, +p: U32, +c: U32) -> Nat:
   Nat.add(N.Piece.pages(c), Nat.add(U32.to_nat(p), Nat.mul(l, N.Piece.pages(c))))
 
-def top.most(+l: Nat, +p: U32, +k: U32, +c: U32, +le: Gc.Le(1n+l, U32.to_nat(k)), +h: Gc.Le(Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535))) -> Gc.Le(Top(l, p, c), N.Pages.most()):
+def top.most(+l: Nat, +p: U32, +k: U32, +c: U32, +le: Gc.Le(1n+l, U32.to_nat(k)), +h: Gc.Le(Nat.add(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535))) -> Gc.Le(Top(l, p, c), N.Pages.most()):
   +n = N.Piece.pages(c)
   +x = U32.to_nat(p)
   +m = Nat.mul(l, n)
   %Equal.sym(Nat, Nat.add(x, m), Nat.add(m, x), K.add.comm(x, m)) : Gc.Le(Nat.add(n, _), N.Pages.most())
   %K.add.assoc(n, m, x) : Gc.Le(_, N.Pages.most())
   K.le.trans(Nat.add(Nat.add(n, m), x), Nat.add(Nat.mul(U32.to_nat(k), n), x), N.Pages.most(), L.le.both(Nat.add(n, m), Nat.mul(U32.to_nat(k), n), x, x, Rw.mul.le(1n+l, U32.to_nat(k), n, le), K.le.refl(x)),
-    K.le.trans(Nat.add(Nat.mul(U32.to_nat(k), n), x), Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), n), x)), N.Pages.most(), K.le.right(8n, Nat.add(Nat.mul(U32.to_nat(k), n), x)), K.le.trans(Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), n), x)), U32.to_nat(65535), N.Pages.most(), h, {==})))
+    K.le.trans(Nat.add(Nat.mul(U32.to_nat(k), n), x), Nat.add(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), n), x)), N.Pages.most(), K.le.right(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), n), x)), K.le.trans(Nat.add(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), n), x)), U32.to_nat(65535), N.Pages.most(), h, {==})))
 
 def none(+l: Nat, +k: U32, +e: {k == 0 : U32}, -A: Type, le: Gc.Le(1n+l, U32.to_nat(k))) -> A:
   K.ff(A, (%e : Gc.Le(1n+l, U32.to_nat(_)); le))

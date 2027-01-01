@@ -1392,6 +1392,11 @@ J58 N.Lane.comes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, so the st
    Why  At the call (Far.to{0n}) the turn is the first of the program, and a lane that made no turn from its call has Cap.now: the word of the kept roots is the one of its mode. With a checkpoint nothing in the state said that the mode is not stop.
    Who shows it  Back.go of src/Targets/Spirv/Machine/group.bend writes the mode off when the way back begins (by reading), and every def that gives this state from another one carries the mode as before.
    Who uses it  LEMMA first of lanes_walks_first.bend (First.law, so Comes.law, for the kinds plain and arrays)
+J59 Pieces.are and Due.piece of src/Targets/Spirv/Build/proofs/lanes_now.bend, so every state that names the pieces, and with them Pieces.low of lanes_make.bend, Room of lanes_make_regs.bend and Numbers of lanes_enter_told.bend (the state; proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+  old  8 pages are free behind the pieces, below the page 65535
+  new  Spare.pages(c) are free there: 160, 80, 40 or 20 pages for the classes 0 to 3
+  Why  Rt.major sets the register to of a helper to top + 2u + slack, and full in the same way. Both may point past the piece. With 8 pages they could pass 2^32 in bytes, and then the high halves of these registers change.
+  Who shows it  LEMMA enough.spare of lanes_make_numbers.bend, from Pieces.fit: the program asks for 160 >> c pages beside the pieces (Pieces.need of src/Targets/Spirv/Machine/group.bend)
 V9 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law and Road.law in the conclusion (asked by inside): THE LAWS SAY MORE.
    old  the turn to the next call is in the call, is sure when the call gives a value to a frame, and aims
    new  also Hopped of lanes_hopped.bend: the word under the machine is a jump or a goto (62 to 66)
