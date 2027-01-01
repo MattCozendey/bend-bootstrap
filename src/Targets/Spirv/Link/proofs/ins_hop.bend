@@ -101,7 +101,7 @@ def EnvOk(+ev: I.Env, +cl: Cal, +m: Mm.Buffers, +d: Nat) -> Data:
 def Before(+w: Nt.Wd, +ev: I.Env, +cl: Cal, +st: I.St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
   Sigma<&2, &2, Bool, bank => Sigma<&2, &2, List<&2, Nt.Wd>, vs => Sigma<&2, &2, U32, pc => Sigma<&2, &2, U32, kc => Sigma<&2, &2, Cd.Ref, re => Sigma<&2, &2, List<&2, Cd.Instr>, xs =>
     K.P2(SI(ev, cl, bank, vs, st, m), K.P2(Bl.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(ev), m, pc, kc),
-      K.P2(Ct.RefHolds(re, I.Env.n(ev), w, m, Fr.Fp(1n+Cal.sp(cl), I.Env.top(ev), bank)), Aw.At(c, m, pc, U32.from_nat(Fr.Fp(1n+Cal.sp(cl), I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n+Cal.sp(cl), I.Env.top(ev), bank)), U32.from_nat(1n+Cal.sp(cl)), I.Env.two(ev), 4294967295, gs, I.Env.xs(ev), I.Env.qs(ev)))))>>>>>>
+      K.P2(Ct.RefHolds(I.Env.two(ev), re, I.Env.n(ev), w, m, Fr.Fp(1n+Cal.sp(cl), I.Env.top(ev), bank)), Aw.At(c, m, pc, U32.from_nat(Fr.Fp(1n+Cal.sp(cl), I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n+Cal.sp(cl), I.Env.top(ev), bank)), U32.from_nat(1n+Cal.sp(cl)), I.Env.two(ev), 4294967295, gs, I.Env.xs(ev), I.Env.qs(ev)))))>>>>>>
 
 # the machine is before the first instruction of the function f, with the words us
 def Comes(+f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: I.Env, +cl: Cal, +st: I.St, +m: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, -c: Md.Cfg) -> Data:
@@ -361,7 +361,7 @@ def ret.before(+ev: I.Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.S
   +ins0 : Cd.Instr = Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}
   +hb1a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, I.Env.n(ev), m1, pc1, kc1) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, I.Env.n(ev), m1, pc1, kc1); hb1)
   +hsi1 = Is.state_inv.of_exp(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), vs, vs, Cal.saved(cl), bank, I.Mch.m(mc), m1, I.Env.most(ev), sm1, hi1, hsi)
-  +he1 = Is.ref_holds.of_match(re, I.Env.n(ev), I.Env.top(ev), 1n+Cal.sp(cl), bank, we, el, eh, m1, Sp.inv.room(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank, m1, hi1), hsp,
+  +he1 = Is.ref_holds.of_match(I.Env.two(ev), re, I.Env.n(ev), I.Env.top(ev), 1n+Cal.sp(cl), bank, we, el, eh, m1, Sp.inv.r4(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank, m1, hi1), Sp.inv.room(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.nt(st, ev, Nil{}), vs, Cal.saved(cl), bank, m1, hi1), hsp,
     Is.ref_bound.mono(re, Cd.Exp.next(e, True{}, t), I.Env.top(ev), hut, rbe), rwe, rme, nae)
   (k1, (m1, (hk1, (s3_1, (bank, (vs, (pc1, (kc1, (re, (Ex.Out.xs(r), (hsi1, (hb1a, (he1, at1)))))))))))))
 
@@ -379,7 +379,7 @@ def none.true(+ev: I.Env, +cl: Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +w: Nt.Wd
   +ins0 : Cd.Instr = Cd.Instr{Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0, Cd.Word32.k{0}}
   +hbp1a : Bl.Block(Con{ins0, Ex.Out.xs(q0)}, n, m1, pc1, kc1) = (%Ex.out.xs.ins(q0, ins0) : Bl.Block(_, n, m1, pc1, kc1); hbp1)
   +rnone : Re.Is(n, Nt.Status.none(), 2, 0) = (({==}, Unit{}), (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))
-  +he_none : Ct.RefHolds(Cd.Wd.ref(Nt.Status.none()), n, Nt.Status.none(), m1, Fr.Fp(1n+Cal.sp(cl), I.Env.top(ev), bank)) =
+  +he_none : Ct.RefHolds(I.Env.two(ev), Cd.Wd.ref(Nt.Status.none()), n, Nt.Status.none(), m1, Fr.Fp(1n+Cal.sp(cl), I.Env.top(ev), bank)) =
     (2, (0, (rnone, (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))))
   (k1, (m1, (K.le.trans(k1, 2n, 4n, hk1, {==}), (s3_1, (bank, (Nt.Wds.snoc(vs, w), (pc1, (kc1, (Cd.Wd.ref(Nt.Status.none()), (Ex.Out.xs(q0), (hsi1, (hbp1a, (he_none, at1)))))))))))))
 

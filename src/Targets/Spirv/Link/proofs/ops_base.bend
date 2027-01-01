@@ -51,7 +51,7 @@ def Src.ref(s: Src, x: Cd.Ref, y: Cd.Ref) -> Cd.Ref:
 # A single machine instruction turn taking (xl, xh), (yl, yh) and writing (rl, rh)
 def OpTurn(+o: Ma.Op, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32) -> Type:
   @+two: U32 -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+e: U32 -> @+d: U32 -> @+m: Mm.Buffers -> @+m2: Mm.Buffers ->
-    S.Ins(m, pc, fp, Ma.Op.number(o), e, d, xl, xh, yl, yh) ->
+    S.Ins(two, m, pc, fp, Ma.Op.number(o), e, d, xl, xh, yl, yh) ->
     {T.Puts(m, 0, S.Place(fp, d), rl, rh) == Some{m2} : Maybe<&2, Mm.Buffers>} ->
     My.Yes(My.Puts(two, S.Place(fp, d))) ->
     S.Turns(two, pc, fp, alt, sp, acc, m, False{}, U32.add(pc, 4), fp, alt, sp, acc, m2)

@@ -44,7 +44,7 @@ def Got(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32
     case O.Mode.reg{}:
       K.P2(Unit, O.Two(m, 0, O.Left(U32.add(a, 0), 1n), l, h))
 
-def got(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: O.Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+def got(+two: U32, o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: O.Arg(o, two, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)
@@ -55,7 +55,7 @@ def got(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32
     case O.Mode.reg{} Tuple{_, t}:
       (Unit{}, t)
 
-def got.answer(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: An.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+def got.answer(+two: U32, o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: An.operand_Arg(two, o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)
@@ -66,7 +66,7 @@ def got.answer(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, 
     case O.Mode.reg{} Tuple{_, t}:
       (Unit{}, t)
 
-def got.pages(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Pa.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+def got.pages(+two: U32, o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Pa.operand_Arg(two, o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)
@@ -77,7 +77,7 @@ def got.pages(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -
     case O.Mode.reg{} Tuple{_, t}:
       (Unit{}, t)
 
-def got.arrays(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Aa.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+def got.arrays(+two: U32, o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Aa.operand_Arg(two, o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)

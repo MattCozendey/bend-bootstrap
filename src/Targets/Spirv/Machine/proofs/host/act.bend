@@ -31,7 +31,7 @@ import ../together.bend as Tg
 
 # what the end of a dispatch leaves, and what the host then does for the status st with a and n
 def Served(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, -r: Md.Rest, -most: U32, -st: U32, -a: U32, -n: U32) -> Data:
-  Sigma<&2, &2, Mm.Buffers, m5 => K.P2({Su.Step(c, most) == Su.After(st, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>
+  Sigma<&2, &2, Mm.Buffers, m5 => K.P2({Su.Step(c, most) == Su.After(st, a, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>
 
 def over.of(+m: Mm.Buffers, +o: Li.Other, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +b: Nat, +r: Md.Rest, +most: U32, +st: U32, +a: U32, +n: U32, e: Ov.Ends(m, pc, fp, alt, sp, acc), s: Ov.Reads(m, 0, 0, st), i: Ov.Reads(m, 0, 3, a), j: Ov.Reads(m, 0, 4, n)) ->
   Served(Md.Cfg.on{Li.Vars(T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, o), m, b, r}, m, pc, fp, alt, sp, acc, r, most, st, a, n):
@@ -40,10 +40,10 @@ def over.of(+m: Mm.Buffers, +o: Li.Other, +left: U32, +pc: U32, +fp: U32, +alt: 
       (+m5, e1) = e
       (+h, +l) = e1
       (m5, ((%Equal.sym(Maybe<&2, Me.St>, Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, [0, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m), Some{Me.St{[0, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m5}},
-          Re.saves(0, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm, m, m5, h)) : {Su.Over(_, r, most) == Su.After(st, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg};
-        %Equal.sym(U32, Sv.Spirv.control(m5, 0), st, Lo.control(m5, 0, st, Ov.low(m, m5, pc, fp, alt, sp, acc, 0, st, l, {==}, s))) : {Su.After(_, Md.Serve(_, m5, Sv.Spirv.control(m5, 3), Sv.Spirv.control(m5, 4), r, most), most) == Su.After(st, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg};
-        %Equal.sym(U32, Sv.Spirv.control(m5, 3), a, Lo.control(m5, 3, a, Ov.low(m, m5, pc, fp, alt, sp, acc, 3, a, l, {==}, i))) : {Su.After(st, Md.Serve(st, m5, _, Sv.Spirv.control(m5, 4), r, most), most) == Su.After(st, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg};
-        %Equal.sym(U32, Sv.Spirv.control(m5, 4), n, Lo.control(m5, 4, n, Ov.low(m, m5, pc, fp, alt, sp, acc, 4, n, l, {==}, j))) : {Su.After(st, Md.Serve(st, m5, a, _, r, most), most) == Su.After(st, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg};
+          Re.saves(0, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm, m, m5, h)) : {Su.Over(_, r, most) == Su.After(st, a, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg};
+        %Equal.sym(U32, Sv.Spirv.control(m5, 0), st, Lo.control(m5, 0, st, Ov.low(m, m5, pc, fp, alt, sp, acc, 0, st, l, {==}, s))) : {Su.After(_, Sv.Spirv.control(m5, 3), Md.Serve(_, m5, Sv.Spirv.control(m5, 3), Sv.Spirv.control(m5, 4), r, most), most) == Su.After(st, a, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg};
+        %Equal.sym(U32, Sv.Spirv.control(m5, 3), a, Lo.control(m5, 3, a, Ov.low(m, m5, pc, fp, alt, sp, acc, 3, a, l, {==}, i))) : {Su.After(st, _, Md.Serve(st, m5, _, Sv.Spirv.control(m5, 4), r, most), most) == Su.After(st, a, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg};
+        %Equal.sym(U32, Sv.Spirv.control(m5, 4), n, Lo.control(m5, 4, n, Ov.low(m, m5, pc, fp, alt, sp, acc, 4, n, l, {==}, j))) : {Su.After(st, a, Md.Serve(st, m5, a, _, r, most), most) == Su.After(st, a, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg};
         {==}), (Ov.saved(m, pc, fp, alt, sp, acc, m5, h), l)))
 
 # LAW: when the machine stops, the host serves

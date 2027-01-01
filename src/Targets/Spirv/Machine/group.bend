@@ -1497,8 +1497,8 @@ def Group.words() -> List<&2, U32>:
 # ready. When it is, the next dispatch but one runs it, and it goes on from the same state. The turns are those of
 # ./impl.bend, so waiting costs nothing in a turn. The question has no dispatch of its own.
 
-# registers: how many dispatches there were; the words 4 and 5 of control, which the answer may not change, as the program may still
-# read them; whether it asked; and whether control has a slice for each lane, as the start of the program says
+# registers: how many dispatches there were; the words 4 and 3 of control, which the question and its answer may not change, as the
+# program may still read them; whether it asked; and whether control has a slice for each lane, as the start of the program says
 def Wait.count() -> U32:
   46
 
@@ -1513,12 +1513,12 @@ def Wait.wide() -> U32:
 
 def Wait.start() -> Sh.Code:
   When(Sh.Exp.at{0, K(Wait.asked())}, Ma.Put(0, K(Wait.asked()), K(0), Ma.Put(0, K(1), Sh.Exp.at{0, K(4)},
-    Ma.Put(0, K(4), Sh.Exp.at{0, K(Wait.kept())}, Ma.Put(0, K(5), Sh.Exp.at{0, K(U32.inc(Wait.kept()))}, Ma.End())))))
+    Ma.Put(0, K(4), Sh.Exp.at{0, K(Wait.kept())}, Ma.Put(0, K(3), Sh.Exp.at{0, K(U32.inc(Wait.kept()))}, Ma.End())))))
 
 def Wait.end() -> Sh.Code:
   Ma.Put(0, K(Wait.count()), Ma.Add(Sh.Exp.at{0, K(Wait.count())}, K(1)),
     When(Ma.And(Ma.And(Ma.Eq(Sh.Exp.at{0, K(0)}, K(0)), Ma.Eq(Sh.Exp.at{0, K(1)}, K(0))), Ma.And(Sh.Exp.at{0, K(Wait.wide())}, Ma.Eq(Ma.And(Sh.Exp.at{0, K(Wait.count())}, K(7)), K(0)))),
-      Ma.Put(0, K(Wait.kept()), Sh.Exp.at{0, K(4)}, Ma.Put(0, K(U32.inc(Wait.kept())), Sh.Exp.at{0, K(5)}, Ma.Put(0, K(Wait.asked()), K(1),
+      Ma.Put(0, K(Wait.kept()), Sh.Exp.at{0, K(4)}, Ma.Put(0, K(U32.inc(Wait.kept())), Sh.Exp.at{0, K(3)}, Ma.Put(0, K(Wait.asked()), K(1),
         Ma.Put(0, K(3), K(1), Ma.Put(0, K(0), K(7), Ma.End())))))))
 
 def Wait.shader() -> Sh.Shader:

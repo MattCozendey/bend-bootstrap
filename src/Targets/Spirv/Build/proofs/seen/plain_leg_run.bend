@@ -71,7 +71,7 @@ def run.fix.has(+own9: Ow.Own, n: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: 
     case 1n+(+p):
       Equal.trans(Nt.Res, Gv9.Leg.run(own9, 1n+p, Nt.Ins.fix{o, x, y, a, u, es, d}, ls, s, fs), Nt.Res.word(Gv9.State.exp(own9, s, a, ls), w => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs)), Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs),
         Sr.res.fix(Gv9.State.test(own9, s, o, x, y, ls), True{}, Gv9.State.exp(own9, s, a, ls), w => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs),
-          v => Nt.Res.words(Gv9.State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))), e),
+          v => Nt.Res.words(Gv9.State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))), e),
         Sr.res.word(Gv9.State.exp(own9, s, a, ls), w, w => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), h))
 
 def run.fix.call(+own9: Ow.Own, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +r: Nt.Res,
@@ -79,15 +79,15 @@ def run.fix.call(+own9: Ow.Own, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a
   {Gv9.Leg.run(own9, 1n+p, Nt.Ins.fix{o, x, y, a, u, es, d}, ls, s, fs) == Leg.need(r, w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}:
   %b : {Gv9.Leg.run(own9, 1n+p, Nt.Ins.fix{o, x, y, a, u, es, d}, ls, s, fs) == Leg.need(_, w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}
   Equal.trans(Nt.Res, Gv9.Leg.run(own9, 1n+p, Nt.Ins.fix{o, x, y, a, u, es, d}, ls, s, fs),
-    Nt.Res.words(Gv9.State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))),
+    Nt.Res.words(Gv9.State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))),
     Leg.need(Gc0.Fn.at(own9, p, Nt.Fn.rt{u}, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)),
     Sr.res.fix(Gv9.State.test(own9, s, o, x, y, ls), False{}, Gv9.State.exp(own9, s, a, ls), w => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs),
-      v => Nt.Res.words(Gv9.State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))), e),
-    Equal.trans(Nt.Res, Nt.Res.words(Gv9.State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))),
-      Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))),
+      v => Nt.Res.words(Gv9.State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))), e),
+    Equal.trans(Nt.Res, Nt.Res.words(Gv9.State.exps(own9, s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))),
+      Nt.Res.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))),
       Leg.need(Gc0.Fn.at(own9, p, Nt.Fn.rt{u}, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)),
-      Sr.res.words(Gv9.State.exps(own9, s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), h),
-      Me0.code.need(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))
+      Sr.res.words(Gv9.State.exps(own9, s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Leg.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), h),
+      Me0.code.need(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, Nt.Fn.rt{u}), Nv.Wds.length(ws)), b => Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Gv9.Leg.run(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))
 
 def run.jump(+own9: Ow.Own, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, a: {Gv9.State.exps(own9, s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}) ->
   {Gv9.Leg.run(own9, 1n+p, Nt.Ins.jump{f, es}, ls, s, fs) == Leg.jump(p, f, ws, s) : Nt.Res}:
