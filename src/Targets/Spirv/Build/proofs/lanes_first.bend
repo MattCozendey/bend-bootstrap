@@ -170,7 +170,7 @@ def works(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +rest : N.Lanes.now(63n, N.Turn{g, q, s, 0, 0, 1n}, g, 0, 1n, Program(c), Nil{}, One(m, x), bs, 0, 0, 0) = lanes(63n, g, q, s, c, m, x, bs, others)
   +inside : N.Others.now(N.Turn{g, q, s, 0, 0, 1n}, 1n, N.Alone(c, None{}), Program(c), One(m, x), bs, 0, 0, 0) =
     (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
-  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==}))))
+  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 57n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==})))))
   +board : N.Board.now(bs, two, 0, 0, Program(c), 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, (S.Board{False{}, Nil{}, False{}, 0}, ({==}, (((({==}, (Nil{}, {==})), Inl{{==}}), {==}), Unit{}))))}))))
   +quiet : N.Board.quiet(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, {==})}))))
   +line : N.Lined(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{(Inl{{==}}, ((0n, (zero.at(128n, v, two, 44n, zv, {==}), Unit{})), {==}))}))))

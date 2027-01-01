@@ -1246,3 +1246,19 @@ V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend
    old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
    new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
    Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.
+
+ J60 Three clauses more for the first lane, which Wants.at of src/Targets/Spirv/Build/proofs/lanes_lane_named.bend needs (proofs only; the program and the frozen laws did not change; the main agent said yes to the first one).
+    1. Root.now of lanes_now.bend and Root.quiet of lanes_boots.bend: MORE IS SAID.
+    old  nothing of the word At.less, but in the mode asked
+    new  and N.Less.now: the word At.less is there and is at most 6
+    Why  Pieces.most shifts 63 by this word, and a shift by 33 is one by 1. Counterexample (less of lanes_wants_false.bend): the mode is none and the word is 33. The lane asks the host, and Asked.now wants at most 5.
+    The program writes the word at one place only, Pieces.answer in the mode asked: 6 - ones(At.many), so at most 6. A boot and the start of a program find 0 or the word as it was.
+    2. Starts of lanes_lane_call.bend: MORE IS SAID.
+    old  the lane is at the start of a call e
+    new  and e is not the end of the program (Live)
+    Why  Counterexample (done of lanes_wants_false.bend): e is done and the variable Aged is 1. So Soon holds, the lane asks the host, and Done.mode lets in no such mode. No jump goes to done: who shows Starts had Live already (lanes_behind_opens.bend).
+    The clause "Aged is at most Ent" was the first idea. It does not hold there: Pop lowers Ent in the same turn, and only Top, at the end, cuts Aged.
+    3. Starts of lanes_lane_call.bend: MORE IS SAID.
+    old  the number i of the first lane is any one that N.Far has
+    new  for the first lane it is N.Far.on{0n, False{}} (Begun)
+    Why  With i = gathers{n, False{}}, n > 0, the lane that gets ready to collect would begin again at gathers{0n, False{}}, and the measure Left would grow. Read from the texts; it is no closed counterexample. Who shows Starts uses Nc.Far.next, which is this number.

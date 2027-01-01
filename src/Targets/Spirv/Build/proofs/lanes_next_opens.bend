@@ -229,7 +229,7 @@ def take.off(+i: N.Far, t: N.Turn, +l: Nat, +w0: Nat, xs: List<&2, S.Task>, +ys:
 # the task of the lane is at the start of the call e in the buffers w, with the entries fs. z: the lane behind the operation. cs: the cells before
 def Starts.at(+h: L.Here, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +w: Mm.Buffers, +z: Me.St) -> Data:
   +g = Nc.Prog.of(L.Here.t(h))
-  Hp.Ex(S.Cells, ds => Gc.And(Nc.Cells.next(L.Here.l(h), N.Prog.layout(g), cs, ds), Gc.And(Lc.Place(g, e, z), Lc.Start.now(g, ep, said, ds, w, L.Here.l(h), own, e, fs))))
+  Hp.Ex(S.Cells, ds => Gc.And(Nc.Cells.next(L.Here.l(h), N.Prog.layout(g), cs, ds), Gc.And(Gc.And(Lc.Live(e), Lc.Place(g, e, z)), Lc.Start.now(g, ep, said, ds, w, L.Here.l(h), own, e, fs))))
 
 # WHAT THE OWNER OF THE KIND SHOWS of its task, by start above. For the cells cs of the state there is a call e: Meets.law gives it for these cells, and other cells may give another one. es: the entries before the jump, fs: after it.
 # The call e is what the program does (N.Means)
@@ -266,16 +266,16 @@ def Opens.law() -> Type:
   @+i: N.Far -> @+h: L.Here -> @+z: Me.St -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+xs: List<&2, S.Task> -> @+ys: List<&2, S.Task> -> @+ss: List<&2, S.Said> -> @+ck: Maybe<&2, Ss.Call> -> @+own: Maybe<&2, S.Own> -> @+c: Ss.Call -> @+es: List<&2, S.Entry> ->
     Own.now(h, xs, ys, ss, ck, own, c, es, u, w, z) -> Others.now(i, h, xs, ys, ss, ck, own, c, es, u, w) -> No.stop(i, h, Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u) -> No.off(i, h, xs, Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u) -> L.Open.far(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u) -> Behind(i, h, xs, ys, ss, ck, own, w, z)
 
-def starts(t: N.Turn, +l: Nat, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +ds: S.Cells, +w: Mm.Buffers, +z: Me.St, a: Lc.Place(Nc.Prog.of(t), e, z),
-  b: Lc.Start.now(Nc.Prog.of(t), L.Turn.e(t), S.Said.ids(ss), ds, w, l, own, e, fs)) -> Lc.Starts(t, l, Nc.With(xs, Nc.Runs(l, own, e, fs), ys, ss, ck), ds, w, z):
-  match t:
-    case N.Turn{+g, +q, +s, +r, +ep, +wd}:
-      (xs, (ys, (own, (e, (fs, ({==}, (a, b)))))))
+def starts(+i: N.Far, t: N.Turn, +l: Nat, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +ds: S.Cells, +w: Mm.Buffers, +z: Me.St, a: Gc.And(Lc.Live(e), Lc.Place(Nc.Prog.of(t), e, z)),
+  b: Lc.Start.now(Nc.Prog.of(t), L.Turn.e(t), S.Said.ids(ss), ds, w, l, own, e, fs)) -> Lc.Starts(Some{Nc.Far.next(l, i)}, t, l, Nc.With(xs, Nc.Runs(l, own, e, fs), ys, ss, ck), ds, w, z):
+  match t a:
+    case N.Turn{+g, +q, +s, +r, +ep, +wd} Tuple{li, pl}:
+      (xs, (ys, (own, (e, (fs, ({==}, (pl, ((li, Lc.begun(l, i)), b))))))))
 
-def close.with(+i: N.Far, +h: L.Here, +z: Me.St, +w: Mm.Buffers, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +ds: S.Cells, pl: Lc.Place(Nc.Prog.of(L.Here.t(h)), e, z),
+def close.with(+i: N.Far, +h: L.Here, +z: Me.St, +w: Mm.Buffers, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +ds: S.Cells, pl: Gc.And(Lc.Live(e), Lc.Place(Nc.Prog.of(L.Here.t(h)), e, z)),
   st: Lc.Start.now(Nc.Prog.of(L.Here.t(h)), L.Turn.e(L.Here.t(h)), S.Said.ids(ss), ds, w, L.Here.l(h), own, e, fs), k: Gc.And(L.Open.far(Some{Nc.Far.next(L.Here.l(h), i)}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck), w), Open.with(Nc.Far.next(L.Here.l(h), i), L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck), w, ds))) -> Lc.Opens(Some{Nc.Far.next(L.Here.l(h), i)}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck), w, z):
   (a, b) = k
-  (a, (ds, (b, starts(L.Here.t(h), L.Here.l(h), xs, ys, ss, ck, own, e, fs, ds, w, z, pl, st))))
+  (a, (ds, (b, starts(i, L.Here.t(h), L.Here.l(h), xs, ys, ss, ck, own, e, fs, ds, w, z, pl, st))))
 
 def close(+i: N.Far, +h: L.Here, +z: Me.St, +u: Mm.Buffers, +w: Mm.Buffers, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +e: Ss.Call, +fs: List<&2, S.Entry>, +cs: S.Cells, ot: Others.at(i, h, Nc.Runs(L.Here.l(h), own, e, fs), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck), u, w), op: L.Open.far(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), o: Open.with(i, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u, cs), k: Starts.at(h, L.Turn.e(L.Here.t(h)), S.Said.ids(ss), cs, own, e, fs, w, z)) -> Lc.Opens(Some{Nc.Far.next(L.Here.l(h), i)}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck), w, z):
   (+ds, (+nx, (+pl, +st))) = k
