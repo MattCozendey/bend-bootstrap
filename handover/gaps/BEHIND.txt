@@ -6,7 +6,7 @@ WRITTEN WHOLE, from named premises, 0 refused:
   lanes_calls_puts.bend    Go.Puts.law(calls)         Late, Bounds, Count, Named, Told
   lanes_behind_trap.bend   Go.Trap.law(q), each q     Ro2.Room.law, Site.law(q), Alone.law(q)
   lanes_halt_laws.bend     St.Halt.law(q), each q     Next.law(q), Kind.law(q, way) for four ways (by INSIDE; I give the ways of my five kinds)
-  lanes_behind_rest.bend   Rest.law(q), each q        Nx.Next.law, and for the kind: Enter.law, Sites (stay, trap, call, back), Bulk.law, Past.law, Gave.law, Away.law
+  lanes_rest_firm.bend     Rest.law(q), each q        Nx.Next.law, and for the kind: Enter.law, Sites (stay, trap, call, back), Bulk.law, Past.law, Gave.law, Away.law
 Leads.law and Heads.law of calls and notes are proven. Rest.law of joins and pops too.
 NOT YET WRITTEN WHOLE: Puts.law(notes). It was only read for gaps.
 The clauses below were accepted by our solver as defs in a scratch file (not kept). That the old texts are too weak, and TRUE, is read in the code and the texts, not proven.
@@ -39,8 +39,8 @@ GAP 3  THE END OF THE MEMORY DOES NOT GO BACK
 CHANGE IN A FILE OF MINE, NO SHARED TEXT
   A JUMP THAT NOTES A FORK. Go.Puts.law(notes) is false when Note() of Machine/group.bend runs in the jump: Shown says that the count behind is the old one, and Note writes one entry more, its two watch words and the count.
   This happens: with Join 1 a fork that is pushed is not noted, and a later goto under it, with Join 0, notes it.
-  Firm of lanes_behind_firm.bend gets "&& Still(L.Deed.of(n, x), n, x)": Still(notes) says that the condition of Note() is 0 in the variables Kd.Keys, and Still of each other kind is True. Then such a turn belongs to Rest.law(notes), where I show it.
-  Users that read Firm get a repair by me. Nobody needs to wait for it.
+  Firm of lanes_behind_firm.bend has now "&& Still(L.Deed.of(n, x), n, x)": Still(notes) says that the condition of Note() is 0 in the variables Kd.Keys, and Still of each other kind is True. Then such a turn belongs to Rest.law(notes), where I show it.
+  Done, with its readers (lanes_calls_deed, lanes_firm_turn, lanes_firm_gives).
 
 CHECKED BY READING, NO GAP
   Count of entries at most 24: N.Notes.kept has it now.
