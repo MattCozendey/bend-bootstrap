@@ -71,6 +71,7 @@ import ../../Machine/impl.bend as Ma
 import ./lanes_steps.bend as Tt
 import ./lanes_jumps.bend as Ju
 import ./lanes_learn_deed.bend as Ld
+import ./lanes_x2_fair.bend as Fa
 import ./lanes_done_road.bend as Rd
 import ./lanes_many_page.bend as Pg
 import ./lanes_many_step.bend as Sp
@@ -173,11 +174,9 @@ def Begun(+z: X.Fixed, +s: Fl.Step, +v: Fl.Val, +xs: X.Bs(), +bs: Mm.Buffers) ->
 def Went(+t: N.Turn, +v: Fl.Val, +bs: Mm.Buffers) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Bool, last => N.Works.now.far(Some{N.Far.on{j, last}}, t, Ts.Over(v), bs)))
 
-# STATE. A free driver has given all that the lane asked for since that call: there is such a way to the place where it is now
+# STATE. A free driver has given all that the lane asked for since that call
 def Gave(+z: X.Fixed, +s: Fl.Step, +v: Fl.Val, +bs: Mm.Buffers) -> Data:
-  Gc.Alt({Dp.Free(z) == False{} : Bool}, Hp.Ex(Dp.Words(), mm => Hp.Ex(S.Space, x => Hp.Ex(S.Cpu, d => Hp.Ex(Mm.Buffers, v0 => Hp.Ex(Tr.Acts(), as => Hp.Ex(S.Cpu, zc => Hp.Ex(Mm.Buffers, w => Hp.Ex(Bool, last => Hp.Ex(Mm.Buffers, u =>
-    Gc.And(Gc.And(Ca.Home(X.Fixed.g(z), X.Fixed.x(z), v0), Ca.At(X.Fixed.g(z), X.Fixed.x(z), s, Ss.Call.done{v}, mm, x, d, v0)), Gc.And(Gc.And(Wa.Made(as, St.Part(St.Seg.said{v}, z), False{}, last, d, v0, zc, w), Wy.Single(as)),
-      Gc.And(Gc.And(S.View.of(bs, 0n, St.Two(z), u), S.Cpu.saved(zc, u)), Gc.And(N.Status.now(0n, St.Two(z), w, u), Gc.And(N.Unread(last, w, u), N.Scan.same(w, u, St.Two(z)))))))))))))))))
+  Fa.Since(Dp.Free(z), X.Fixed.most(z), X.Fixed.g(z), X.Fixed.x(z), s, Ss.Call.done{v}, bs)
 
 # STATE: to be two clauses of L.Last
 def State.law() -> Type:
