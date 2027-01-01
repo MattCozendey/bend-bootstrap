@@ -4400,7 +4400,7 @@ def goto_one.step5(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2
     Hs.wake5(c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, calm, r5, nz, at))
 
 # 4b.5 call_arg.step5 (53), call_arg_two.step5 (54), call.step5 (67), call_one.step5 (68)
-def call.step5.exec(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+def call.step5.exec(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +place: U32, +fh: U32, +d: Nat, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
@@ -4438,7 +4438,7 @@ def call.step5.exec(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, 
     U32.add(place, 1), U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), U32.add(U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), O.Right(two, 1n)), U32.add(U32.from_nat(sp), 1), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     D.none(67, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, U32.from_nat(d), xl, xh, place, fh, m2, False{},
       U32.add(place, 1), U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), U32.add(U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), O.Right(two, 1n)), U32.add(U32.from_nat(sp), 1), acc, ee, xl, xh, U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), m3,
-      ins, Ch.call(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, U32.from_nat(d), xl, xh, place, fh, m2, m3, hp_save, (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) : My.Yes(My.Puts(two, _)); Ms.saved.puts(two, sp, hsp1))), ({==}, {==})))
+      ins, Ch.call(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, U32.from_nat(d), xl, xh, place, fh, m2, m3, hp_save, (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) : My.Yes(My.Puts(two, _)); Ms.saved.puts(two, sp, h1, hsp1))), ({==}, {==})))
   (1n+k, (m3, (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk,
     (Bf.trans(3, m3, m2, m, s3_23, s3),
      (s125_3,
@@ -4451,7 +4451,7 @@ def call.step5.exec(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, 
         %esp : Sp.At(Sure.Step(Sure.Steps(k, c, most), most), m3, U32.add(place, 1), U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), U32.add(U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), O.Right(two, 1n)), _, two, acc, io);
         at3))))))))
 
-def call.step5.woke(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+def call.step5.woke(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +f: Cd.Ref, +place: U32, +fh: U32, +d: Nat, +rest: List<&2, Cd.Instr>,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +hgs: St.Regs(St.State.regs(s)),
@@ -4485,11 +4485,11 @@ def call.step5.woke(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, 
   +hins0 = Ct.block.ins.y(two, Ma.Op.call{}, f, 0, Cd.Word32.k{U32.from_nat(d)}, rest, n, m2, pc, kc, fp, place, fh, hf_nc, {==}, hf2, hb2)
   +hins : Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => S.Ins(two, m2, pc, U32.from_nat(fp), 67, 0, U32.from_nat(d), xl, xh, place, fh)>> =
     (%en : Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => S.Ins(two, m2, pc, U32.from_nat(fp), 67, 0, _, xl, xh, place, fh)>>; hins0)
-  call.step5.exec(n, top, s, vs, acc_vs, cs, bank, place, fh, d, 0, c, k, m, m2, pc, acc, left, b, ts, io, most,
+  call.step5.exec(n, top, s, vs, acc_vs, cs, bank, h1, place, fh, d, 0, c, k, m, m2, pc, acc, left, b, ts, io, most,
     hk, s3, s125, hgs, hvs, hacc, hsp, hi2, hwords2, hdat2, up, hins,
     Fr.room.can(m2, top, Nat.add(Nu.n32(), sp), pc, U32.from_nat(fp), hr2, Ct.save.lt.end(sp, top, hsp1)))
 
-def call.step5(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+def call.step5(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +f: Cd.Ref, +place: U32, +fh: U32, +d: Nat, +rest: List<&2, Cd.Instr>,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +htop: Li.Le(1n, top),
@@ -4508,10 +4508,10 @@ def call.step5(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_
   +sp = Fr.Depth(cs)
   +hsp1 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
   +nz = Fr.fp.ne0(m, sp, top, bank, hr, hsp1, htop)
-  call.step5.woke(n, top, s, vs, acc_vs, cs, bank, f, place, fh, d, rest, c, m, pc, kc, acc, io, most, hgs, hvs, hacc, hsp, hf_nc, hi, r5, hwords, hf, hb,
+  call.step5.woke(n, top, s, vs, acc_vs, cs, bank, h1, f, place, fh, d, rest, c, m, pc, kc, acc, io, most, hgs, hvs, hacc, hsp, hf_nc, hi, r5, hwords, hf, hb,
     Hs.wake5(c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), U32.from_nat(Nat.double(top)), acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, calm, r5, nz, at))
 
-def call_one.step5.put2(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+def call_one.step5.put2(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +place: U32, +fh: U32, +d: Nat, +wx: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
@@ -4552,7 +4552,7 @@ def call_one.step5.put2(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.W
     U32.add(place, 1), to_u32, U32.add(to_u32, O.Right(two, 1n)), U32.add(U32.from_nat(sp), 1), acc, m4, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     D.one(68, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), U32.from_nat(d), xl, xh, place, fh, m2, False{},
       U32.add(place, 1), to_u32, U32.add(to_u32, O.Right(two, 1n)), U32.add(U32.from_nat(sp), 1), acc, U32.from_nat(i), xl, xh, to_u32, m3, m4,
-      ins, Ch.call_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), U32.from_nat(d), xl, xh, place, fh, m2, m3, hp_save, (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) : My.Yes(My.Puts(two, _)); Ms.saved.puts(two, sp, hsp1))), ({==}, {==}), hp2_pl,
+      ins, Ch.call_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), U32.from_nat(d), xl, xh, place, fh, m2, m3, hp_save, (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) : My.Yes(My.Puts(two, _)); Ms.saved.puts(two, sp, h1, hsp1))), ({==}, {==}), hp2_pl,
       (%Equal.sym(U32, to_u32, U32.from_nat(nb), ebase) : My.Yes(My.Puts(two, S.Place(_, U32.from_nat(i)))); Ms.local.puts(m3, top, two, 1n+sp, False{}, i, K.p2.snd(Fr.Space(m3, 0, Fr.Frame.end(top)), F.At(m3, 3, 4, two), hr3), hr3, hsp, hacc))))
   (1n+k, (m4, (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk,
     (Bf.trans(3, m4, m3, m, s3_34, s3_2),
@@ -4566,7 +4566,7 @@ def call_one.step5.put2(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.W
         %esp : Sp.At(Sure.Step(Sure.Steps(k, c, most), most), m4, U32.add(place, 1), to_u32, U32.add(to_u32, O.Right(two, 1n)), _, two, acc, io);
         at4))))))))
 
-def call_one.step5.put1(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+def call_one.step5.put1(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +place: U32, +fh: U32, +d: Nat, +wx: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
@@ -4600,11 +4600,11 @@ def call_one.step5.put1(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.W
   +hp_save : {T.Puts(m2, 0, U32.add(O.Left(U32.from_nat(sp), 1n), 64), pc, U32.from_nat(fp)) == Some{m3} : Maybe<&2, Mm.Buffers>} =
     (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) :
       {T.Puts(m2, 0, _, pc, U32.from_nat(fp)) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp1)
-  call_one.step5.put2(n, top, s, vs, acc_vs, cs, bank, place, fh, d, wx, xl, xh, c, k, m, m2, m3, pc, acc, left, b, ts, io, most,
+  call_one.step5.put2(n, top, s, vs, acc_vs, cs, bank, h1, place, fh, d, wx, xl, xh, c, k, m, m2, m3, pc, acc, left, b, ts, io, most,
     hk, s3_2, s125_2, hgs, hacc, hsp, hi3, hdat3, rwx, up, ins, hp_save,
     Fr.room.can(m3, top, Nat.add(nb, i), xl, xh, hr3, Fr.local.lt.end(1n+sp, top, False{}, i, hsp, hacc)))
 
-def call_one.step5.woke(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+def call_one.step5.woke(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +x: Cd.Ref, +f: Cd.Ref, +place: U32, +fh: U32, +d: Nat, +wx: Nt.Wd, +rest: List<&2, Cd.Instr>,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +hgs: St.Regs(St.State.regs(s)),
@@ -4644,11 +4644,11 @@ def call_one.step5.woke(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.W
   +ins0 = Ct.block.ins.xy.nc(two, Ma.Op.call_one{}, x, f, U32.from_nat(i), Cd.Word32.k{U32.from_nat(d)}, rest, n, m2, pc, kc, fp, xl, xh, place, fh, hx_nc, hf_nc, Ct.fits20.from_nat(i, hfi), hxv, hf2, hb2)
   +ins : S.Ins(two, m2, pc, U32.from_nat(fp), 68, U32.from_nat(i), U32.from_nat(d), xl, xh, place, fh) =
     (%en : S.Ins(two, m2, pc, U32.from_nat(fp), 68, U32.from_nat(i), _, xl, xh, place, fh); ins0)
-  call_one.step5.put1(n, top, s, vs, acc_vs, cs, bank, place, fh, d, wx, xl, xh, c, k, m, m2, pc, acc, left, b, ts, io, most,
+  call_one.step5.put1(n, top, s, vs, acc_vs, cs, bank, h1, place, fh, d, wx, xl, xh, c, k, m, m2, pc, acc, left, b, ts, io, most,
     hk, s3, s125, hgs, hvs, hacc, hsp, hi2, hwords2, hdat2, rwx, up, ins,
     Fr.room.can(m2, top, Nat.add(Nu.n32(), sp), pc, U32.from_nat(fp), hr2, Ct.save.lt.end(sp, top, hsp1)))
 
-def call_one.step5(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+def call_one.step5(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +x: Cd.Ref, +f: Cd.Ref, +place: U32, +fh: U32, +d: Nat, +wx: Nt.Wd, +rest: List<&2, Cd.Instr>,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   +hgs: St.Regs(St.State.regs(s)),
@@ -4669,7 +4669,7 @@ def call_one.step5(+n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, Nt.Wd>, +
   +hsp1 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
   +htop = Li.le([Nv.Wds.length(acc_vs), top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.v{1n}, (hacc, Unit{}), {==})
   +nz = Fr.fp.ne0(m, sp, top, bank, hr, hsp1, htop)
-  call_one.step5.woke(n, top, s, vs, acc_vs, cs, bank, x, f, place, fh, d, wx, rest, c, m, pc, kc, acc, io, most, hgs, hvs, hacc, hsp, hfi, hx_nc, hf_nc, hi, r5, hwords, hx, hf, hb,
+  call_one.step5.woke(n, top, s, vs, acc_vs, cs, bank, h1, x, f, place, fh, d, wx, rest, c, m, pc, kc, acc, io, most, hgs, hvs, hacc, hsp, hfi, hx_nc, hf_nc, hi, r5, hwords, hx, hf, hb,
     Hs.wake5(c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), U32.from_nat(Nat.double(top)), acc, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, calm, r5, nz, at))
 
 # 4b.6 return.step5 (69)
@@ -5973,7 +5973,7 @@ def call.step5.fin(+b1: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, N
       (state_inv.of_same125(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, ws_out, cs, Con{Fr.Saved{pc1, bank, vs}, cs}, bank, False{}, m1, m2, most, s125_2, hi2, hsi1), at2)))))))))))
 
 def call.put5.one(+n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +wl: Cd.Word32, +wh: Cd.Word32, +d: Nat, +x: Nt.Exp, +wx: Nt.Wd, +t: Nat, +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
   +hvs: Li.Le(Nv.Wds.length(vs), top),
@@ -6004,7 +6004,7 @@ def call.put5.one(+n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2
   +kc2 = U32.add(kc1, Bl.Mode.consts(Cd.Ref.mode(rx, U32.sub(kc1, pc1)), Cd.Ref.mode(Cd.Ref.const{wl, wh}, U32.add(U32.sub(kc1, pc1), Cd.Mode.size(Cd.Ref.mode(rx, U32.sub(kc1, pc1)))))))
   call.step5.fin(Ex.Exp.budget(x), Ct.Exps.budget([x]), n, top, ws_m, gs_r, pg, vs, Nt.Wds.snoc(acc_vs, wx), cs, bank, Re.Number(n, wl), d, r, c, k1, m, m1, pc1, kc2, acc, io, most,
     Li.le([Ex.Exp.budget(x)], [], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.k{3n}}, Unit{}, {==}), hk1, s3_1, hsi1, hbr1,
-    call_one.step5(n, top, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, rx, Cd.Ref.const{wl, wh}, Re.Number(n, wl), Re.Hi.of(n, wl, wh), d, wx, Ex.Out.xs(r),
+    call_one.step5(n, top, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, h1, rx, Cd.Ref.const{wl, wh}, Re.Number(n, wl), Re.Hi.of(n, wl, wh), d, wx, Ex.Out.xs(r),
       Sure.Steps(k1, c, most), m1, pc1, kc1, acc, io, most, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hvs, hacc, hsp, hfi, noncell.of_leaves(rx, hlvx), Unit{}, hi1, Ic.state_inv.r5(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most, hsi1), hwords1, hx1, ({==}, {==}), hb1a, at1))
 
 def call.put5.two(+n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -6057,7 +6057,7 @@ def call.put5.cons(+n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&
 # LAW: End-to-end Cd.Call.put simulation preserving StateInv in 1 <= k <= Ct.Exps.budget(es) steps
 def call.put5(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
   +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
-  +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
+  +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +h1: Li.Le(1n, Fr.Depth(cs)),
   +wl: Cd.Word32, +wh: Cd.Word32, +d: Nat, +t: Nat, +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
   +htop: Li.Le(1n, top),
@@ -6088,7 +6088,7 @@ def call.put5(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
       +hbr0 = block.tail(Ma.Op.call{}, Cd.Ref.any{}, Cd.Ref.const{wl, wh}, 0, Cd.Word32.k{U32.from_nat(d)}, Ex.Out.xs(r), n, m, pc, kc, hb0a)
       +kc_after = U32.add(kc, Bl.Mode.consts(Cd.Ref.mode(Cd.Ref.any{}, U32.sub(kc, pc)), Cd.Ref.mode(Cd.Ref.const{wl, wh}, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(Cd.Ref.any{}, U32.sub(kc, pc)))))))
       call.step5.fin(0n, 3n, n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, wl), d, r, c, 0n, m, m, pc, kc_after, acc, Sp.Streams{gs, xs, qs}, most, {==}, {==}, {==}, hsi, hbr0,
-        call.step5(n, top, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, Cd.Ref.const{wl, wh}, Re.Number(n, wl), Re.Hi.of(n, wl, wh), d, Ex.Out.xs(r),
+        call.step5(n, top, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, h1, Cd.Ref.const{wl, wh}, Re.Number(n, wl), Re.Hi.of(n, wl, wh), d, Ex.Out.xs(r),
           c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, htop, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hvs, hacc, hsp, Unit{},
           Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), Ic.state_inv.r5(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hwords, ({==}, {==}), hb0a, at))
     case Con{+x, Nil{}} Con{+wx, Nil{}} hto hle hli hv0 Tuple{evx, _} hiw0 hb0:
@@ -6103,7 +6103,7 @@ def call.put5(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
         need.ok.one.uses(x, False{}, t, Ma.Op.call_one{}, Cd.Ref.const{wl, wh}, U32.from_nat(Nv.Wds.length(acc_vs)), Cd.Word32.k{U32.from_nat(d)}, d, r, n, nv, hbool, hvx, hiw0))
       %Ct.snoc.app(acc_vs, wx) :
         CallOut5(Ct.Exps.budget([x]), n, top, ws_m, gs_r, pg, vs, _, cs, bank, Re.Number(n, wl), d, r, c, m, acc, Sp.Streams{gs, xs, qs}, most)
-      call.put5.one(n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, wl, wh, d, x, wx, t, r, c, m, pc, acc, Sp.Streams{gs, xs, qs}, most, hvs, hacc, hlim1, hsp, hsi, hwords,
+      call.put5.one(n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, h1, wl, wh, d, x, wx, t, r, c, m, pc, acc, Sp.Streams{gs, xs, qs}, most, hvs, hacc, hlim1, hsp, hsi, hwords,
         exp.need.of_code(x, False{}, t, r1, n, top, two, ws_m, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, wx, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv,
           Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hvs_t, ht_top, hto, hsp1, hbool, hu, hvx, hokx, evx,
           Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hb0, at))
@@ -6127,7 +6127,7 @@ def call.put5(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
       call.put5.two(n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, wl), d, x, y, wx, wy, r, r2, c, m, acc, Sp.Streams{gs, xs, qs}, most,
         args_one.dest5(ArgDest.next{}, n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, x, wx, t, r2, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv, hvs_t, ht_top, hto, hacc, hsp, hbool, hu, hvx, evx, hiw0, hsi, hwords, hb0, at),
         +c1 => +m1 => +pc1 => +kc1 => hsi1 => hwords1 => hb1 => at1 =>
-          call.put5([y], [wy], n, top, ws_m, gs_r, pg, vs, acc1, cs, bank, wl, wh, d, t, r, c1, m1, pc1, kc1, acc, gs, xs, qs, most, nv,
+          call.put5([y], [wy], n, top, ws_m, gs_r, pg, vs, acc1, cs, bank, h1, wl, wh, d, t, r, c1, m1, pc1, kc1, acc, gs, xs, qs, most, nv,
             htop, hvs_t, ht_top,
             (%Equal.sym(Nat, Nv.Wds.length(acc1), 1n+i, elen1) : Li.Le(Ex.Out.top(Cd.Call.put([y], Cd.Ref.const{wl, wh}, d, _, t, r)), top); htop2),
             hlen1, hlim1, hsp, hbool, hu, hvy_all, (evy, Unit{}),
@@ -6161,7 +6161,7 @@ def call.put5(es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
       call.put5.cons(n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, wl), d, x, y, z, erest, wx, wy, wz, wrest, r, r2, c, m, acc, Sp.Streams{gs, xs, qs}, most,
         args_two.dest5(ArgDest.next{}, n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, x, y, wx, wy, t, r2, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv, hvs_t, ht_top, hto, hacc, hsp, hbool, hu, hvx, hvy, evx, evy, hiw0, hsi, hwords, hb0, at),
         +c1 => +m1 => +pc1 => +kc1 => hsi1 => hwords1 => hb1 => at1 =>
-          call.put5(Con{z, erest}, Con{wz, wrest}, n, top, ws_m, gs_r, pg, vs, acc2, cs, bank, wl, wh, d, t, r, c1, m1, pc1, kc1, acc, gs, xs, qs, most, nv,
+          call.put5(Con{z, erest}, Con{wz, wrest}, n, top, ws_m, gs_r, pg, vs, acc2, cs, bank, h1, wl, wh, d, t, r, c1, m1, pc1, kc1, acc, gs, xs, qs, most, nv,
             htop, hvs_t, ht_top,
             (%Equal.sym(Nat, Nv.Wds.length(acc2), 2n+i, elen2) : Li.Le(Ex.Out.top(Cd.Call.put(Con{z, erest}, Cd.Ref.const{wl, wh}, d, _, t, r)), top); htop2),
             hlen2, hlim2, hsp, hbool, hu, hvzr, hevr,

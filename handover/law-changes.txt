@@ -707,6 +707,11 @@ T9 B.Near (lanes_boots.bend) and So.Near (lanes_solo.bend), what the start of a 
        Why  Since X13 the spare word gets the number for the mode that was there at the end of the dispatch. The old text allowed a u with another mode, many for example. The next dispatch then writes another number in the spare word, and a lane
             at the same place would find a word that its way does not have. So the two clauses together say: the memory and the arrays at the start of a dispatch are word for word those at the end of the last one, but for new pages.
     Who gives it: near of lanes_boots_near.bend, near.act and near.back of lanes_boots_host.bend, near.act of lanes_solo_host.bend, back of lanes_solo_first.bend, near of lanes_boots_road.bend. Grown is gone. B.Road, So.Way and So.Early ask less now: they hold for these u only.
+T10 Both and Counted in the four part laws (lanes_done_parts.bend, open): MORE IS SAID of the word 38, how many pages the arrays have.
+    old  the word 34 is the number of pages of the memory, at the start and at the end
+    new  also: the word 38 is the number of pages of the buffer 2
+    Why  The program asks the host for more pages of the arrays by that word. With any other number in it the answer of the host is not the one that the way has.
+    Who gives it: the start of the program, each answer of the host, and the turns, which write neither word.
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
@@ -789,6 +794,12 @@ W23 The rule of W16 and W17, for the word 5 of control, the high half of an answ
     Why  The first module has to know that the word 5 is 0 when it asks the host (So.Way and So.Early of Build/proofs/lanes_solo.bend), and nothing said that a turn leaves it.
     Exception  The start of the program keeps the rule of its own of W16 (may_start.bend).
     Proof of the code  may_slots.bend: the registers and the frames of a function begin at the word 16.
+W24 The rule of W16, W17 and W23, for the words 64 and 65 of control, the frame 0. MORE IS SAID of each turn of a function. The program did not change.
+    old  a turn of a function writes none of the words of W16, W17 and W23
+    new  nor the words 64 and 65. It may read them.
+    Why  N.Ground.frame (W22) says where the first lane goes back to at the end of a run. It has to hold at each call and return, and nothing said that a turn leaves that frame.
+    The code  A call writes its frame at 64 + 2*sp, and sp is 1 or more in each function (call.step5 and its parts in ins_step.bend and ruled_ins_step.bend of Link/proofs have that as a premise; Link/proofs/ins.bend and ruled_ins.bend give it).
+    Exception  The call at the depth 0 writes the frame 0: that of Boot.out, and now that of Turn.out too. These turns have the rule of the start (may_start.bend, W16).
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
@@ -1126,3 +1137,9 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
  V2 New law Follow.cut.law of src/Targets/Spirv/Build/proofs/lanes_follow_cut.bend, PROVEN in lanes_follow_cut_law.bend (4603 found, 0 refused). Follow.law stays as it is.
     What it says: with the same k, ts, gs, xs and m for each number j of steps of the model that is good: the j steps are a front of the way of the lane (Cuts), or the whole way and 1+i more steps behind it (Goes.on).
     Why  Ways.law takes a way that may be longer than the run of Native to the aim. Follow.law asks that the model is good to the end of the way.
+ J49 Turned of src/Targets/Spirv/Build/proofs/lanes_stay_kind.bend, how the cells behind a turn belong to those before it (proofs only; the program and the frozen laws did not change): LESS IS ASKED.
+    old  one Cells.step from the cells before to the cells behind, with Gone.right
+    new  that (Moved), or a list of cells with one Cells.step to each next one (Steps), and nothing gone in each of them
+    Why  A pass with a jump can change the cells two times: the jump, and then the lane shows its cells. One step asks that each new note is in the room that the lane had before. For the first lane the state says only that its memory does not end before
+         (Later of lanes_next_space.bend): when it ends later behind the jump, the new note can be behind the old end. Read from the texts; there is no closed picture of such a run.
+    LEMMA moved of lanes_stay_kind.bend: one step is enough. So who shows one step changes one line.
