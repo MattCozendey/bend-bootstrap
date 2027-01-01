@@ -1301,9 +1301,24 @@ def Boards.quiet(k: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32) -> Data:
     case 1n++p:
       Gc.And(Board.quiet(bs, two, r, e, p), Boards.quiet(p, bs, two, r, e))
 
-# in each mode but the one with many lanes the program is alone, and nobody shows anything
+# THE LANE l IS CALM: when it has seen the epoch e, nobody reads its work (17), and it says nothing at its next start (104)
+def Lane.calm(+bs: Mm.Buffers, +two: Nat, +e: U32, +l: Nat) -> Data:
+  Gc.Alt(Hp.Ex(U32, x => Gc.And(Lane.link(bs, two, l, G.At.epoch(), x), {U32.is_eq(x, e) == False{} : Bool})), Gc.And(Lane.link(bs, two, l, 17, 0), Lane.link(bs, two, l, G.At.echo(), 0)))
+
+# the lanes from 1 to k are, but for the lane l. With l = 0 all of them
+def Lanes.calm(k: Nat, +l: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Gc.Alt({Nat.is_eq(1n+p, l) == True{} : Bool}, Lane.calm(bs, two, e, 1n+p)), Lanes.calm(p, l, bs, two, e))
+
+# in each mode but the one with many lanes the program is alone, nobody shows anything, and all others are calm. Mode.but: what the lane l has to say of itself is not in it
+def Mode.but(+l: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +ts: List<&2, S.Task>, +o: Nat, +m: U32) -> Data:
+  Gc.Alt({m == G.Mode.many() : U32}, Gc.And(Gc.And(S.Tasks.are_one(ts), S.Yes(S.Nats.has(S.Tasks.lanes(ts), 0n))), Gc.And(Boards.quiet(o, bs, two, r, e), Lanes.calm(Nat.sub(Lanes.most(), 1n), l, bs, two, e))))
+
 def Mode.now(+bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +ts: List<&2, S.Task>, +o: Nat, +m: U32) -> Data:
-  Gc.Alt({m == G.Mode.many() : U32}, Gc.And(Gc.And(S.Tasks.are_one(ts), S.Yes(S.Nats.has(S.Tasks.lanes(ts), 0n))), Boards.quiet(o, bs, two, r, e)))
+  Mode.but(0n, bs, two, r, e, ts, o, m)
 
 # Words of the first lane for all others
 # --------------------------------------

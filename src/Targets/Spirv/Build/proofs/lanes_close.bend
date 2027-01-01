@@ -26,6 +26,7 @@ import ./lanes_all_proof.bend as Ap
 import ./lanes_bridge.bend as Br
 import ./lanes_boards.bend as B
 import ./lanes_now.bend as N
+import ./lanes_calm.bend as Cm
 import ./lanes_main.bend as M
 import ./lanes_stood.bend as St
 
@@ -364,10 +365,11 @@ def backs(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: N
     case (+c, (+eq, (+ck, (((+m, (+x, (((fine, order), (+echo, goes)), (check, still)))), (+board, +line)), mode)))):
       +cs2 = {S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]} : S.Cells}
       +ts2 = {N.All.tasks(N.Alone(c, None{})) : List<&2, S.Task>}
+      +old = {lanes.old(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, 1n+w}, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, e, l, l2, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0, 1n+w, ts2, Nil{}, cs2, 0, 0, 0, ({==}, Inr{(x, {==})}), others) : N.Lanes.now(63n, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, U32.inc(e), 1n+w, ts2, Nil{}, cs2, bs, 0, 0, 0)}
       (U32.inc(e), (N.Alone(c, None{}), ((%eq : Meant(g, s, _); goes.back(g, s, a, means)),
         (Inl{(cs2, (G.Mode.off(), (0, (0, (0,
-          ((((fine, ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{goes}, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, Unit{})), (Inl{echo}, lanes.old(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, 1n+w}, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, e, l, l2, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0, 1n+w, ts2, Nil{}, cs2, 0, 0, 0, ({==}, Inr{(x, {==})}), others)))))),
-            (((boards.now(w, bs, N.Prog.two(g), r, e, l, ts2, board, known), lines(w, bs, N.Prog.two(g), r, e, banks, line, known)), pages.all(w, bs, N.Prog.two(g), r, e, l, cs2, ({==}, Inr{(x, {==})}), known)), ((Inr{((Unit{}, {==}), boards.quiet(w, bs, N.Prog.two(g), r, e, l, zero, known))}, (goes.on(c, still), (Inl{{==}}, Inl{{==}}))), (check, ((ep, (Inl{{==}}, Inl{echo})), (mode, (Inr{({==}, ({==}, (x, {==})))}, l2))))))),
+          ((((fine, ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{goes}, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, Unit{})), (Inl{echo}, old))))),
+            (((boards.now(w, bs, N.Prog.two(g), r, e, l, ts2, board, known), lines(w, bs, N.Prog.two(g), r, e, banks, line, known)), pages.all(w, bs, N.Prog.two(g), r, e, l, cs2, ({==}, Inr{(x, {==})}), known)), ((Inr{((Unit{}, {==}), (boards.quiet(w, bs, N.Prog.two(g), r, e, l, zero, known), Cm.start(63n, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, U32.inc(e), 1n+w, ts2, Nil{}, m, Nil{}, [S.Lane{0n, x}], bs, 0, 0, 0, Inr{(Unit{}, {==})}, old)))}, (goes.on(c, still), (Inl{{==}}, Inl{{==}}))), (check, ((ep, (Inl{{==}}, Inl{echo})), (mode, (Inr{({==}, ({==}, (x, {==})))}, l2))))))),
             (firsts, (banks, Inr{(K.le.of_zero(w), Unit{})}))))))))}, fit.back(a, N.Alone(c, None{}), c, bs, ck, fit)))))
 
 def off.root(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +p: U32, +k: U32, +c0: U32, +bs: Mm.Buffers, means: Meant(g, s, a), +l: S.Yes(U32.is_lt(e, Lim())), +l2: S.Yes(U32.is_lt(U32.inc(e), Lim())),

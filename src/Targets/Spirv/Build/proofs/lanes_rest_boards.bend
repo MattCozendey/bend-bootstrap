@@ -18,6 +18,9 @@ import ./lanes_sees.bend as Se
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 import ./lanes_rest_told.bend as Wo
+import ./lanes_rest_view.bend as V
+import ./lanes_calm.bend as Cm
+import ../../Machine/proofs/group.bend as Sl
 import ./lanes_rest_pieces.bend as Pi
 import ./lanes_rest_record.bend as Rd
 import ./lanes_rest_lines.bend as Ln
@@ -58,10 +61,10 @@ def Banks.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
     @+r: U32 -> @+o: Nat -> @+n: Nat -> N.Banks.now(u, N.Prog.two(g), r, o, n) -> N.Banks.now(w, N.Prog.two(g), r, o, n)
 
-# LAW. The mode
+# LAW. The mode, when nothing is known of the lane l itself (Cm.forget of ./lanes_calm.bend: when it is)
 def Mode.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.boards(ls) ->
-    @+r: U32 -> @+e: U32 -> @+ts: Re.Tasks() -> @+o: Nat -> @+m: U32 -> Gc.Le(o, 64n) -> S.Yes(U32.is_lt(r, 2)) -> N.Mode.now(u, N.Prog.two(g), r, e, ts, o, m) -> N.Mode.now(w, N.Prog.two(g), r, e, ts, o, m)
+    @+r: U32 -> @+e: U32 -> @+ts: Re.Tasks() -> @+o: Nat -> @+m: U32 -> Gc.Le(o, 64n) -> S.Yes(U32.is_lt(r, 2)) -> N.Mode.but(l, u, N.Prog.two(g), r, e, ts, o, m) -> N.Mode.but(l, w, N.Prog.two(g), r, e, ts, o, m)
 
 # Proofs
 # ======
@@ -170,12 +173,34 @@ def quiets(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gon
     case 1n++p Tuple{a, r}:
       (quiet(g, l, rs, ls, gone, cs, u, w, p, b, e, hk, hb, st, a), quiets(p, g, l, rs, ls, gone, cs, u, w, b, e, less(p, hk), hb, st, r))
 
-def mode.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +r: U32, +e: U32, +ts: Re.Tasks(), +o: Nat, +m: U32, +ho: Gc.Le(o, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w), h: N.Mode.now(u, N.Prog.two(g), r, e, ts, o, m)) -> N.Mode.now(w, N.Prog.two(g), r, e, ts, o, m):
+# the words of another lane stay
+def calm.same(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +ne: {Nat.is_eq(1n+k, l) == False{} : Bool}, +hk: Gc.Le(2n+k, 64n), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w)) -> Cm.Same(u, w, N.Prog.two(g), 1n+k):
+  match st:
+    case Tuple{+r, Tuple{+a, Tuple{_, +f}}}:
+      +two = N.Prog.two(g)
+      +z = Sl.Slice.links(two)
+      (V.word(g, l, rs, ls, gone, cs, u, w, 1n+k, Nat.add(z, 47n), f, r, hk, ne, Wo.link.in(two, 47n, {==}), a), (V.word(g, l, rs, ls, gone, cs, u, w, 1n+k, Nat.add(z, 17n), f, r, hk, ne, Wo.link.in(two, 17n, {==}), a), V.word(g, l, rs, ls, gone, cs, u, w, 1n+k, Nat.add(z, 104n), f, r, hk, ne, Wo.link.in(two, 104n, {==}), a)))
+
+def calm.one(q: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +eq: {Nat.is_eq(1n+k, l) == q : Bool}, +hk: Gc.Le(2n+k, 64n), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w)) -> Gc.Alt({Nat.is_eq(1n+k, l) == True{} : Bool}, Cm.Same(u, w, N.Prog.two(g), 1n+k)):
+  match q:
+    case True{}:
+      Inl{eq}
+    case False{}:
+      Inr{calm.same(g, l, rs, ls, gone, cs, u, w, k, eq, hk, st)}
+
+def calms(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +hk: Gc.Le(1n+k, 64n), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w)) -> Cm.Sames(k, l, u, w, N.Prog.two(g)):
+  match k:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      (calm.one(Nat.is_eq(1n+p, l), g, l, rs, ls, gone, cs, u, w, p, {==}, hk, st), calms(p, g, l, rs, ls, gone, cs, u, w, less(1n+p, hk), st))
+
+def mode.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +r: U32, +e: U32, +ts: Re.Tasks(), +o: Nat, +m: U32, +ho: Gc.Le(o, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +st: Wo.Pre(g, l, rs, ls, gone, cs, u, w), h: N.Mode.but(l, u, N.Prog.two(g), r, e, ts, o, m)) -> N.Mode.but(l, w, N.Prog.two(g), r, e, ts, o, m):
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{Tuple{a, b}}:
-      Inr{(a, quiets(o, g, l, rs, ls, gone, cs, u, w, r, e, ho, hr, st, b))}
+    case Inr{Tuple{a, Tuple{b, c}}}:
+      Inr{(a, (quiets(o, g, l, rs, ls, gone, cs, u, w, r, e, ho, hr, st, b), Cm.stays(63n, l, u, w, N.Prog.two(g), e, Wo.Pre.small(g, l, rs, ls, gone, cs, u, w, st), calms(63n, g, l, rs, ls, gone, cs, u, w, {==}, st), c)))}
 
 def mode() -> Mode.law():
   +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => miss => +r => +e => +ts => +o => +m => +ho => +hr => h => mode.of(g, l, rs, ls, gone, cs, u, w, r, e, ts, o, m, ho, hr, Wo.pre(g, l, rs, ls, gone, cs, cs2, u, w, st, miss), h)

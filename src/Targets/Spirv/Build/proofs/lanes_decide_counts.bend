@@ -11,6 +11,7 @@ import ../../Machine/proofs/assign.bend as As
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
 import ./lanes_taken.bend as T
+import ./lanes_calm.bend as Cm
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_give.bend as Gv
@@ -144,7 +145,7 @@ def join(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
   match y h:
     case Tuple{ot, Tuple{rd, dl}} Tuple{_, Tuple{Tuple{Tuple{b1, b2}, b3}, Tuple{Tuple{b4, Tuple{b5, Tuple{b6, b7}}}, Tuple{b8, Tuple{Tuple{b9, id}, more}}}}}:
       +two = {N.Prog.two(g) : Nat}
-      ((others(ix, g, q, s, r, e, w, l, n, ts, ss, ck, cs, bs, p, k, c, ot), (((boards(l, bs, two, r, e, ts, l, n, K.le.refl(l), b1), b2), b3), ((mode(bs, two, r, e, ts, l, n, m, b4), (Gv.done(ts, l, n, m, b5), (not.first(l, N.New.now(bs, two, m), b6), b7))), (b8, ((b9, idle(l, g, ts, n, r, cs, bs, id)), more))))),
+      ((others(ix, g, q, s, r, e, w, l, n, ts, ss, ck, cs, bs, p, k, c, ot), (((boards(l, bs, two, r, e, ts, l, n, K.le.refl(l), b1), b2), b3), ((Cm.forget(l, bs, two, r, e, Gv.Tasks.give(l, n, ts), l, m, mode(bs, two, r, e, ts, l, n, m, b4)), (Gv.done(ts, l, n, m, b5), (not.first(l, N.New.now(bs, two, m), b6), b7))), (b8, ((b9, idle(l, g, ts, n, r, cs, bs, id)), more))))),
         ((rd, (dl, rp)), (fi, ba)))
 
 # LEMMA. From the state after the first l lanes to what is not of the lane l in its turn. xs: the boards that the lane reads

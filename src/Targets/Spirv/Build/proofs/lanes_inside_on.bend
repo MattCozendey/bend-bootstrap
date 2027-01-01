@@ -145,12 +145,12 @@ def reads(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
 def self(+a: S.All, +l: Nat) -> Al.Alike(a, a, l):
   ((({==}, {==}), (({==}, {==}), ({==}, ({==}, {==})))), +j => {==})
 
-def holds(l: Nat, +ts: Re.Tasks(), +m: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), l))) -> Wh.Holds(l, ts, m):
+def holds(l: Nat, +ts: Re.Tasks(), +m: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), l)), +bs: Mm.Buffers, +two: Nat, +e: U32) -> Wh.Holds(l, ts, m, bs, two, e):
   match l bu:
     case 0n +bu:
-      Inr{Inr{bu}}
-    case 1n+_ _:
-      Inr{Inl{{==}}}
+      Inr{Inr{({==}, bu)}}
+    case 1n+_ +bu:
+      Inr{Inl{({==}, Inl{bu})}}
 
 def Modes(+l: Nat, +a: S.All, +m: U32) -> Data:
   Gc.And(S.All.once(a), Gc.And(Gc.Alt({m == G.Mode.many() : U32}, S.Tasks.are_one(N.All.tasks(a))), N.Done.mode(N.All.tasks(a), m)))
@@ -172,7 +172,7 @@ def join(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: 
   (wr, (sd, +bu)) = f
   (on, (one, dm)) = mo
   (h1, h2) = h
-  Dr.ends.whole(Some{I.Next(l, i)}, g, q, s, r, e, wd, w0, l, a, a, cs, w, m, p, k, c, self(a, l), on, dm, one, holds(l, N.All.tasks(a), m, bu), ow, slot(l, Some{i}, g, q, s, r, e, wd, a, cs, u, w, m, p, k, c, hw, hr, wr, sd, bu, body), (buts(l, i, N.Turn{g, q, s, r, e, wd}, a, cs, w, m, p, k, c, h1), h2))
+  Dr.ends.whole(Some{I.Next(l, i)}, g, q, s, r, e, wd, w0, l, a, a, cs, w, m, p, k, c, self(a, l), on, dm, one, holds(l, N.All.tasks(a), m, bu, w, N.Prog.two(g), e), ow, slot(l, Some{i}, g, q, s, r, e, wd, a, cs, u, w, m, p, k, c, hw, hr, wr, sd, bu, body), (buts(l, i, N.Turn{g, q, s, r, e, wd}, a, cs, w, m, p, k, c, h1), h2))
 
 # LEMMA
 def on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +w0: Nat, +m: U32, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +f: Facts(g, l, a, cs, u, w), up: Up(l, u, w), ow: Al.Tasks.own(Some{I.Next(l, i)}, N.All.tasks(a), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(a)), cs, w),

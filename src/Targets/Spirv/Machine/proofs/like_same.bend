@@ -349,11 +349,19 @@ def Size.is(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
 def Sizes(+m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   K.P2(Size.is(m, u, 0), K.P2(Size.is(m, u, 1), Size.is(m, u, 2)))
 
+# u is as long as m, or it has all the words that a code can read
+def Long(+u: Mm.Buffers, +b: U32, +p: U32) -> Data:
+  Sigma<&2, &2, U32, q => K.P2({W.Size(u, b) == Some{q} : Mu()}, Alt(Yes(U32.is_le(p, q)), Yes(U32.is_le(1073741824, q))))>
+
 def Less(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
-  Sigma<&2, &2, U32, p => Sigma<&2, &2, U32, q => K.P2({W.Size(m, b) == Some{p} : Mu()}, K.P2({W.Size(u, b) == Some{q} : Mu()}, Yes(U32.is_le(p, q))))>>
+  Sigma<&2, &2, U32, p => K.P2({W.Size(m, b) == Some{p} : Mu()}, Alt({p == 0 : U32}, Long(u, b, p)))>
 
 def Lesses(+m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   K.P2(Less(m, u, 0), K.P2(Less(m, u, 1), Less(m, u, 2)))
+
+# the word was the same, or the code finds none there
+def There(+m0: Mm.Buffers, +u0: Mm.Buffers, +i: U32) -> Data:
+  Alt(Is(m0, u0, 0, i), {Me.Read(m0, 0, i) == None{} : Mu()})
 
 # the words that the code reads in control were the same before
 def Seen(ts: T.Touches(), +m0: Mm.Buffers, +u0: Mm.Buffers) -> Data:
@@ -361,7 +369,7 @@ def Seen(ts: T.Touches(), +m0: Mm.Buffers, +u0: Mm.Buffers) -> Data:
     case Nil{}:
       Unit
     case Con{T.Touch{False{}, +b, +i}, rest}:
-      K.P2(Alt({U32.is_eq(b, 0) == False{} : Bool}, Is(m0, u0, 0, i)), Seen(rest, m0, u0))
+      K.P2(Alt({U32.is_eq(b, 0) == False{} : Bool}, There(m0, u0, i)), Seen(rest, m0, u0))
     case Con{T.Touch{True{}, _, _}, rest}:
       Seen(rest, m0, u0)
 
@@ -394,15 +402,28 @@ def four.if(-G: U32 -> Data, c0: Bool, c1: Bool, c2: Bool, c3: Bool, +b: U32, e0
 def four(-G: U32 -> Data, +b: U32, h: Yes(U32.is_eq(b, 0) || (U32.is_eq(b, 1) || (U32.is_eq(b, 2) || U32.is_eq(b, 3)))), g0: G(0), g1: G(1), g2: G(2), g3: G(3)) -> G(b):
   four.if(G, U32.is_eq(b, 0), U32.is_eq(b, 1), U32.is_eq(b, 2), U32.is_eq(b, 3), b, {==}, {==}, {==}, {==}, h, g0, g1, g2, g3)
 
+def long.lt(+i: U32, +p: U32, +q: U32, +l: Yes(U32.is_lt(i, 1073741824) && U32.is_lt(i, p)), h: Alt(Yes(U32.is_le(p, q)), Yes(U32.is_le(1073741824, q)))) -> Yes(U32.is_lt(i, q)):
+  match h:
+    case Inl{a}:
+      Q.lt.le.trans(i, p, q, K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l), a)
+    case Inr{a}:
+      Q.lt.le.trans(i, 1073741824, q, K.and.l(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l), a)
+
+def long.in(+u: Mm.Buffers, +b: U32, +i: U32, +p: U32, +l: Yes(U32.is_lt(i, 1073741824) && U32.is_lt(i, p)), h: Alt({p == 0 : U32}, Long(u, b, p))) -> W.In(u, b, i):
+  match h:
+    case Inl{e}:
+      K.lt.zero(W.In(u, b, i), U32.to_nat(i), Q.lt.nat(i, 0, (%e : Yes(U32.is_lt(i, _)); K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l))))
+    case Inr{Tuple{+q, Tuple{eq, le}}}:
+      (q, (eq, K.and.i(U32.is_lt(i, 1073741824), U32.is_lt(i, q), K.and.l(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l), long.lt(i, p, q, l, le))))
+
 def less.in(+m0: Mm.Buffers, +u0: Mm.Buffers, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, l: Less(m0, u0, b), s: Size.is(m0, m, b), t: Size.is(u0, u, b), g: W.In(m, b, i)) -> W.In(u, b, i):
   (+p, l1) = l
-  (+q, l2) = l1
-  (ep, l3) = l2
-  (eq, le) = l3
+  (ep, le) = l1
   (+n, g1) = g
   (en, +g2) = g1
   +x : {n == p : U32} = K.some.inj(U32, n, p, K.trans3(Mu(), Some{n}, W.Size(m, b), W.Size(m0, b), Some{p}, Equal.sym(Mu(), W.Size(m, b), Some{n}, en), s, ep))
-  (q, (Equal.trans(Mu(), W.Size(u, b), W.Size(u0, b), Some{q}, t, eq), K.and.i(U32.is_lt(i, 1073741824), U32.is_lt(i, q), K.and.l(U32.is_lt(i, 1073741824), U32.is_lt(i, n), g2), Q.lt.le.trans(i, n, q, K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, n), g2), (%Equal.sym(U32, n, p, x) : Yes(U32.is_le(_, q)); le)))))
+  %Equal.sym(Mu(), W.Size(u, b), W.Size(u0, b), t) : Sigma<&2, &2, U32, n => K.P2({_ == Some{n} : Mu()}, {Bool.and(U32.is_lt(i, 1073741824), U32.is_lt(i, n)) == True{} : Bool})>
+  long.in(u0, b, i, p, (%x : Yes(U32.is_lt(i, 1073741824) && U32.is_lt(i, _)); g2), le)
 
 def in.some.of(a: Maybe<&2, Mm.Buffer>, +i: U32, +n: U32, e: {W.Size.of(a) == Some{n} : Mu()}) -> Sigma<&2, &2, U32, y => {Raw.of(a, i) == Some{y} : Mu()}>:
   match a:
@@ -426,19 +447,21 @@ def in.small(+m: Mm.Buffers, +b: U32, +i: U32, +n: Nat, h: W.In(m, b, i), e: {n 
   %Equal.sym(Nat, n, U32.to_nat(1073741824), e) : Yes(Nat.is_lt(U32.to_nat(i), _))
   Q.lt.nat(i, 1073741824, K.and.l(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l))
 
-def seen.here(+b: U32, +i: U32, +m0: Mm.Buffers, +u0: Mm.Buffers, e: {U32.is_eq(b, 0) == True{} : Bool}, a: Alt({U32.is_eq(b, 0) == False{} : Bool}, Is(m0, u0, 0, i))) -> Is(m0, u0, 0, i):
+def seen.here(+b: U32, +i: U32, +m0: Mm.Buffers, +u0: Mm.Buffers, e: {U32.is_eq(b, 0) == True{} : Bool}, a: Alt({U32.is_eq(b, 0) == False{} : Bool}, There(m0, u0, i))) -> There(m0, u0, i):
   match a:
     case Inl{f}:
-      K.ft(Is(m0, u0, 0, i), Equal.trans(Bool, True{}, U32.is_eq(b, 0), False{}, Equal.sym(Bool, U32.is_eq(b, 0), True{}, e), f))
+      K.ft(There(m0, u0, i), Equal.trans(Bool, True{}, U32.is_eq(b, 0), False{}, Equal.sym(Bool, U32.is_eq(b, 0), True{}, e), f))
     case Inr{g}:
       g
 
-def read0(+m0: Mm.Buffers, +u0: Mm.Buffers, +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +y: U32, a: Ctl(View{m0, u0, m, u}, i), s: Is(m0, u0, 0, i), h: {Me.Read(m, 0, i) == Some{y} : Mu()}) -> {Me.Read(u, 0, i) == Some{y} : Mu()}:
-  match a:
-    case Inl{e}:
+def read0(+m0: Mm.Buffers, +u0: Mm.Buffers, +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +y: U32, a: Ctl(View{m0, u0, m, u}, i), s: There(m0, u0, i), h: {Me.Read(m, 0, i) == Some{y} : Mu()}) -> {Me.Read(u, 0, i) == Some{y} : Mu()}:
+  match a s:
+    case Inl{e} _:
       Equal.trans(Mu(), Me.Read(u, 0, i), Me.Read(m, 0, i), Some{y}, Equal.sym(Mu(), Me.Read(m, 0, i), Me.Read(u, 0, i), e), h)
-    case Inr{Tuple{e, f}}:
-      K.trans4(Mu(), Me.Read(u, 0, i), Me.Read(u0, 0, i), Me.Read(m0, 0, i), Me.Read(m, 0, i), Some{y}, f, Equal.sym(Mu(), Me.Read(m0, 0, i), Me.Read(u0, 0, i), s), Equal.sym(Mu(), Me.Read(m, 0, i), Me.Read(m0, 0, i), e), h)
+    case Inr{Tuple{e, f}} Inl{s0}:
+      K.trans4(Mu(), Me.Read(u, 0, i), Me.Read(u0, 0, i), Me.Read(m0, 0, i), Me.Read(m, 0, i), Some{y}, f, Equal.sym(Mu(), Me.Read(m0, 0, i), Me.Read(u0, 0, i), s0), Equal.sym(Mu(), Me.Read(m, 0, i), Me.Read(m0, 0, i), e), h)
+    case Inr{Tuple{e, f}} Inr{s0}:
+      K.none.some(U32, {Me.Read(u, 0, i) == Some{y} : Mu()}, y, K.trans3(Mu(), None{}, Me.Read(m0, 0, i), Me.Read(m, 0, i), Some{y}, Equal.sym(Mu(), Me.Read(m0, 0, i), None{}, s0), Equal.sym(Mu(), Me.Read(m, 0, i), Me.Read(m0, 0, i), e), h))
 
 def read1.of(+hs: Hs(), +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +y: U32, g: Sigma<&2, &2, U32, x => {Me.Read(u, 1, i) == Some{x} : Mu()}>, a: Mem(Late{hs, m, u}, i), h: {Raw(m, 1, i) == Some{y} : Mu()}) -> {Me.Read(u, 1, i) == Some{y} : Mu()}:
   (+x, +e) = g
@@ -447,11 +470,11 @@ def read1.of(+hs: Hs(), +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +y: U32, g: Sig
 def read2(+m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +y: U32, g: W.In(u, 2, i), e: {Words.of(Mm.Buffers.at(m, 2)) == Words.of(Mm.Buffers.at(u, 2)) : Ws()}, h: {Raw(m, 2, i) == Some{y} : Mu()}) -> {Me.Read(u, 2, i) == Some{y} : Mu()}:
   K.trans3(Mu(), Me.Read(u, 2, i), Raw(u, 2, i), Raw(m, 2, i), Some{y}, in.raw(u, 2, i, g), Equal.sym(Mu(), Raw(m, 2, i), Raw(u, 2, i), words.raw(m, u, 2, i, e)), h)
 
-def seen.back(t: T.Touch, +i: U32, +m0: Mm.Buffers, +u0: Mm.Buffers, e: {T.Touch{False{}, 0, i} == t : T.Touch}, h: Seen([t], m0, u0)) -> K.P2(Is(m0, u0, 0, i), Unit):
-  (seen.here(0, i, m0, u0, {==}, K.p2.fst(Alt({U32.is_eq(0, 0) == False{} : Bool}, Is(m0, u0, 0, i)), Unit, (%Equal.sym(T.Touch, T.Touch{False{}, 0, i}, t, e) : Seen([_], m0, u0); h))), Unit{})
+def seen.back(t: T.Touch, +i: U32, +m0: Mm.Buffers, +u0: Mm.Buffers, e: {T.Touch{False{}, 0, i} == t : T.Touch}, h: Seen([t], m0, u0)) -> K.P2(There(m0, u0, i), Unit):
+  (seen.here(0, i, m0, u0, {==}, K.p2.fst(Alt({U32.is_eq(0, 0) == False{} : Bool}, There(m0, u0, i)), Unit, (%Equal.sym(T.Touch, T.Touch{False{}, 0, i}, t, e) : Seen([_], m0, u0); h))), Unit{})
 
-def seen.now(t: T.Touch, +i: U32, +m0: Mm.Buffers, +u0: Mm.Buffers, e: {T.Touch{False{}, 0, i} == t : T.Touch}, h: Seen([t], m0, u0)) -> Is(m0, u0, 0, i):
-  K.p2.fst(Is(m0, u0, 0, i), Unit, seen.back(t, i, m0, u0, e, h))
+def seen.now(t: T.Touch, +i: U32, +m0: Mm.Buffers, +u0: Mm.Buffers, e: {T.Touch{False{}, 0, i} == t : T.Touch}, h: Seen([t], m0, u0)) -> There(m0, u0, i):
+  K.p2.fst(There(m0, u0, i), Unit, seen.back(t, i, m0, u0, e, h))
 
 def seen.tail(t: T.Touch, +rest: T.Touches(), +m0: Mm.Buffers, +u0: Mm.Buffers, a: Seen(Con{t, rest}, m0, u0)) -> Seen(rest, m0, u0):
   match t a:
@@ -467,10 +490,10 @@ def seen.one(t: T.Touch, +rest: T.Touches(), +m0: Mm.Buffers, +u0: Mm.Buffers, a
     case T.Touch{True{}, _, _} b:
       Unit{}
 
-def seen.at(ts: T.Touches(), +i: U32, +m0: Mm.Buffers, +u0: Mm.Buffers, g: St.In(T.Touch{False{}, 0, i}, ts), +a: Seen(ts, m0, u0)) -> Is(m0, u0, 0, i):
+def seen.at(ts: T.Touches(), +i: U32, +m0: Mm.Buffers, +u0: Mm.Buffers, g: St.In(T.Touch{False{}, 0, i}, ts), +a: Seen(ts, m0, u0)) -> There(m0, u0, i):
   match ts g:
     case Nil{} e:
-      Empty.absurd(Is(m0, u0, 0, i), e)
+      Empty.absurd(There(m0, u0, i), e)
     case Con{+t, +rest} Inl{e}:
       seen.now(t, i, m0, u0, e, seen.one(t, rest, m0, u0, a))
     case Con{+t, +rest} Inr{g1}:
