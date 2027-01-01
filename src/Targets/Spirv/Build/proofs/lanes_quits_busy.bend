@@ -43,6 +43,7 @@ import ./lanes_room_task.bend as Rt
 import ./lanes_quits_saves.bend as Qs
 import ./lanes_quits_vars.bend as Qv
 import ./lanes_quits_words.bend as Qw
+import ./lanes_quits_wide.bend as Wi
 import ./lanes_quits_zero.bend as Q0
 
 def Vs() -> Data:
@@ -53,12 +54,12 @@ def Run(+l: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers) -> Data
 
 # the zones of the save
 def few(+l: Nat, +two: Nat, +b: Bool, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +g0: Et.Longs(two, bs), +rm: Le.Room(vs), +hf: Ef.Has(vs, G.Fail(), 0), +so: L.Sound(Gr.U(l), Me.St{vs, bs}), +fx: Ef.Fix(l, two, b, wd, vs), +rn: Run(l, vs, bs, yv, yb)) ->
-  Sa.From(Qw.Few(Jk.Start(l, two), two), bs, yb):
+  Sa.From(Qw.Few(Jk.Start(l, two), two, Nil{}), bs, yb):
   +sm = {Et.small(two, bs, g0) : Sw.Small(two)}
   +hb = {Qv.based(l, two, b, wd, vs, fx) : Ef.Has(vs, G.Base(), Ln.Start(l, two))}
   +vb = {Qs.At(l, two, bs) : Mm.Buffers}
   +vw = {Qs.view(l, two, bs, hl, g0, sm) : S.View.of(bs, l, two, vb)}
-  Jk.one(l, two, Qw.Few(Jk.Start(l, two), two), vs, bs, Me.St{yv, yb}, vb, Qw.spots(l, two, hl, ro), rm, Qs.sees(l, two, vs, bs, vb, sm, hb, vw), Qv.reled(l, two, b, wd, vs, fx), rn, (hf, Q0.seen(l, two, bs, vb, Q0.before(l, two, vs, bs, rm, hb, so, Et.there(l, two, bs, 0n, hl, {==}, g0)), vw)))
+  Jk.one(l, two, Qw.Few(Jk.Start(l, two), two, Nil{}), vs, bs, Me.St{yv, yb}, vb, Qw.spots(l, two, Nil{}, hl, ro), rm, Qs.sees(l, two, vs, bs, vb, sm, hb, vw), Qv.reled(l, two, b, wd, vs, fx), rn, (hf, Q0.seen(l, two, bs, vb, Q0.before(l, two, vs, bs, rm, hb, so, Et.there(l, two, bs, 0n, hl, {==}, g0)), vw)))
 
 def turned(+u: Mm.Buffers, +w: Mm.Buffers, +j: U32, h: Sp.Same(u, w, 0, j)) -> Sp.Same(w, u, 0, j):
   match h:
@@ -66,8 +67,8 @@ def turned(+u: Mm.Buffers, +w: Mm.Buffers, +j: U32, h: Sp.Same(u, w, 0, j)) -> S
       (Equal.sym(Maybe<&2, U32>, Me.Read(w, 0, j), Me.Read(u, 0, j), a), Equal.sym(Maybe<&2, U32>, W.Size(w, 0), W.Size(u, 0), b))
 
 # a word of the lane that the save keeps
-def kept(+l: Nat, +two: Nat, +bs: Mm.Buffers, +yb: Mm.Buffers, +i: U32, +x: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +sm: Sw.Small(two), +hi: Gc.Le(1n+U32.to_nat(i), 128n), +t: Qw.Yes(Re.Told.has(Qw.Stay(), i)), +f: Sa.From(Qw.Few(Jk.Start(l, two), two), bs, yb), h: N.Lane.link(bs, two, l, i, x)) -> N.Lane.link(yb, two, l, i, x):
-  Wo.lane.view(l, two, i, x, bs, yb, sm, hi, turned(yb, bs, Wo.Raw(l, two, i), Qw.same(l, two, yb, bs, i, hl, ro, t, Qw.keeps(l, two, bs, yb, bs, hl, ro, f, Pl.from.none(Fw.Words(Ko.Start(l, two), Ko.Rel(two)), bs)))), h)
+def kept(+l: Nat, +two: Nat, +bs: Mm.Buffers, +yb: Mm.Buffers, +i: U32, +x: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +sm: Sw.Small(two), +hi: Gc.Le(1n+U32.to_nat(i), 128n), +t: Qw.Yes(Re.Told.has(Qw.Stay(), i)), +f: Sa.From(Qw.Few(Jk.Start(l, two), two, Nil{}), bs, yb), h: N.Lane.link(bs, two, l, i, x)) -> N.Lane.link(yb, two, l, i, x):
+  Wo.lane.view(l, two, i, x, bs, yb, sm, hi, turned(yb, bs, Wo.Raw(l, two, i), Qw.same(l, two, Nil{}, yb, bs, i, hl, ro, t, Qw.keeps(l, two, Nil{}, bs, yb, bs, hl, ro, f, Pl.from.none(Wi.Words(Ko.Start(l, two), Ko.Rel(two), Nil{}), bs)))), h)
 
 def slot.of(+l: Nat, +two: Nat, +yb: Mm.Buffers, +sm: Sw.Small(two), h: N.Lane.link(yb, two, l, 17, 1)) -> Rt.Works.word(l, two, yb):
   match h:
