@@ -4,6 +4,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -33,50 +34,12 @@ def cell.inv.go(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: 
 
 def cell.inv(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, w: Nt.Wd, h: Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, old, w)) ->
   Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Cell.in(t, xs, m, new, old, a)))):
-  match w:
-    case Nt.Wd.ptr{+u, +e, +a, +o}:
-      (p, (q, c)) = h
-      cell.inv.go(t, d, xs, m, new, old, u, e, a, o, p, q, c)
-    case Nt.Wd.ctor{_}:
-      match h:
-    case Nt.Wd.odd{_}:
-      match h:
-    case Nt.Wd.lab{_}:
-      match h:
-    case Nt.Wd.rfl{}:
-      match h:
-    case Nt.Wd.opq{}:
-      match h:
-    case Nt.Wd.nil{}:
-      match h:
-    case Nt.Wd.nat{_}:
-      match h:
-    case Nt.Wd.word{_, _}:
-      match h:
-    case Nt.Wd.u32{_}:
-      match h:
-    case Nt.Wd.fun{_}:
-      match h:
-    case Nt.Wd.exp{_}:
-      match h:
-    case Nt.Wd.none{}:
-      match h:
-    case Nt.Wd.hdr{_, _}:
-      match h:
-    case Nt.Wd.fwd{_}:
-      match h:
-    case Nt.Wd.adr{_}:
-      match h:
-    case Nt.Wd.num{_}:
-      match h:
-    case Nt.Wd.slot{_, _}:
-      match h:
-    case Nt.Wd.raw{_}:
-      match h:
-    case Nt.Wd.flat{_, _}:
-      match h:
-    case Nt.Wd.arr{_, _, _, _}:
-      match h:
+  Nv.wd.at.f(0n, Data, w,
+    u => Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, old, u), _ => Empty,
+    u => R => R -> Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({u == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Cell.in(t, xs, m, new, old, a)))),
+    +u => e0 => Empty.absurd(Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({u == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Cell.in(t, xs, m, new, old, a)))), e0),
+    {==},
+    +u => +e => +a => +o => \{Tuple: p => \{Tuple: q => c => cell.inv.go(t, d, xs, m, new, old, u, e, a, o, p, q, c); \{}}; \{}})(h)
 
 def cell.out(-t: Nt.Cell, -d: Bool, -xs: Sp.Tree, -m: List<&2, Nt.Wd>, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, -a: Nat, -o: Bool, c: Cell.in(t, xs, m, new, old, a)) ->
   Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, old, Nt.Wd.ptr{t, d, a, o}):
@@ -412,7 +375,7 @@ def Hp.holds.count(xs, m, new, old, ws, holds):
     case Sp.Tree.nil{} Nil{} _:
       {==}
     case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{_, t}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, more), Sp.Tree.count(rest), Hp.holds.count(rest, m, new, old, more, t))
+      Equal.cong(Nat, Nat, n => 1n+n, Nv.Wds.length(more), Sp.Tree.count(rest), Hp.holds.count(rest, m, new, old, more, t))
     case Sp.Tree.nil{} Con{_, _} h:
       match h:
     case Sp.Tree.con{_, _} Nil{} h:

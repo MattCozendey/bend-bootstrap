@@ -6,19 +6,22 @@
 # functions in full, or that the part has functions of the runtime only (Names).
 
 import Base
-import ../../../Compiler/Wasm/shared/bytes.bend as By
+import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_func.bend as F
-import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Wasm/Link/proofs/num_cells.bend as C
-import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
+import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Targets/Wasm/Link/proofs/num_cells.bend as C
+import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
 import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_fns.bend as Fn
+import ../../../Targets/shared/proofs/turns.bend as Tu
+import ../../../Targets/shared/backend.bend as Be
 
 def Bs() -> Data:
   A.Bs()
@@ -44,8 +47,8 @@ def types(ss: L.Slots(), ts: L.Slots(), +h: {Lk.Slots.are_same(ss, ts) == True{}
     case Con{Lk.Slot.fn{+f}, +rest} Con{Lk.Slot.free{}, +more}:
       K.ff({By.Uleb(Lk.Func.type(f), Lk.Slots.types(rest, Nil{})) == By.Uleb(0, Lk.Slots.types(more, Nil{})) : Bs()}, h)
     case Con{Lk.Slot.fn{+f}, +rest} Con{Lk.Slot.fn{+g}, +more}:
-      %same.type(f, g, K.and.l(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), Lk.Slots.are_same(rest, more), h)) : {By.Uleb(Lk.Func.type(f), Lk.Slots.types(rest, Nil{})) == By.Uleb(_, Lk.Slots.types(more, Nil{})) : Bs()}
-      Equal.cong(Bs(), Bs(), r => By.Uleb(Lk.Func.type(f), r), Lk.Slots.types(rest, Nil{}), Lk.Slots.types(more, Nil{}), types(rest, more, K.and.r(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), Lk.Slots.are_same(rest, more), h)))
+      %same.type(f, g, S.same.l(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), u => Lk.Slots.are_same(rest, more), h)) : {By.Uleb(Lk.Func.type(f), Lk.Slots.types(rest, Nil{})) == By.Uleb(_, Lk.Slots.types(more, Nil{})) : Bs()}
+      Equal.cong(Bs(), Bs(), r => By.Uleb(Lk.Func.type(f), r), Lk.Slots.types(rest, Nil{}), Lk.Slots.types(more, Nil{}), types(rest, more, S.same.r(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), u => Lk.Slots.are_same(rest, more), h)))
 
 def entries(ss: L.Slots(), ts: L.Slots(), +i: U32, +h: {Lk.Slots.are_same(ss, ts) == True{} : Bool}) -> {Lk.Slots.entries(ss, i, Nil{}) == Lk.Slots.entries(ts, i, Nil{}) : Bs()}:
   match ss ts:
@@ -56,7 +59,7 @@ def entries(ss: L.Slots(), ts: L.Slots(), +i: U32, +h: {Lk.Slots.are_same(ss, ts
     case Con{+s, +rest} Nil{}:
       K.ff({Lk.Slots.entries(Con{s, rest}, i, Nil{}) == Nil{} : Bs()}, h)
     case Con{+s, +rest} Con{+t, +more}:
-      Equal.cong(Bs(), Bs(), r => By.Uleb(i, r), Lk.Slots.entries(rest, U32.inc(i), Nil{}), Lk.Slots.entries(more, U32.inc(i), Nil{}), entries(rest, more, U32.inc(i), K.and.r(Lk.Slot.is_same(s, t), Lk.Slots.are_same(rest, more), h)))
+      Equal.cong(Bs(), Bs(), r => By.Uleb(i, r), Lk.Slots.entries(rest, U32.inc(i), Nil{}), Lk.Slots.entries(more, U32.inc(i), Nil{}), entries(rest, more, U32.inc(i), S.same.r(Lk.Slot.is_same(s, t), u => Lk.Slots.are_same(rest, more), h)))
 
 # Names
 # -----
@@ -109,24 +112,24 @@ def names(ss: L.Slots(), ts: L.Slots(), +i: U32, +h: {Lk.Slots.are_same(ss, ts) 
     case Con{Lk.Slot.fn{+f}, +rest} Con{Lk.Slot.fn{+g}, +more}:
       (o1, o2) = o
       (p1, p2) = p
-      names.step(f, g, rest, more, i, named.same(f, g, i, Lk.Slots.names(rest, U32.inc(i), Nil{}), o1, p1, same.cmp(f, g, K.and.l(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), Lk.Slots.are_same(rest, more), h))),
-        names(rest, more, U32.inc(i), K.and.r(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), Lk.Slots.are_same(rest, more), h), o2, p2))
+      names.step(f, g, rest, more, i, named.same(f, g, i, Lk.Slots.names(rest, U32.inc(i), Nil{}), o1, p1, same.cmp(f, g, S.same.l(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), u => Lk.Slots.are_same(rest, more), h))),
+        names(rest, more, U32.inc(i), S.same.r(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), u => Lk.Slots.are_same(rest, more), h), o2, p2))
 
 # all functions are the runtime's
 def Rts(ss: L.Slots()) -> Data:
   C.Slots.All(ss, f => {F.H(f) == Nt.Home.rt{} : Nt.Home})
 
-def rt.digits(h: Nt.Home, u: Nat, -a: U32, -ms: Lk.Homes<Lk.Member>, e: {h == Nt.Home.rt{} : Nt.Home}) -> {Lk.Short.digits(h, u, a, ms) == None{} : Maybe<&2, List<&2, U32>>}:
+def rt.digits(h: Nt.Home, u: Nat, -a: U32, -ms: Hm.Homes<Lk.Member>, e: {h == Nt.Home.rt{} : Nt.Home}) -> {Lk.Short.digits(h, u, a, ms) == None{} : Maybe<&2, List<&2, U32>>}:
   match h u:
     case Nt.Home.rt{} _:
       {==}
     case Nt.Home.def{_, _} 0n:
       {==}
     case Nt.Home.def{+s, +k} 1n++v:
-      K.ff({Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) == None{} : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, True{}, False{}, Equal.cong(Nt.Home, Bool, x => E.Def.is(x), Nt.Home.def{s, k}, Nt.Home.rt{}, e)))
+      K.ff({Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) == None{} : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, True{}, False{}, Equal.cong(Nt.Home, Bool, x => Tu.Home.is_def(x), Nt.Home.def{s, k}, Nt.Home.rt{}, e)))
 
 # FACT: these have their full names in both styles
-def rt.short(ss: L.Slots(), +i: U32, +ms: Lk.Homes<Lk.Member>, a: Rts(ss)) -> {Lk.Slots.short(ss, i, ms, Nil{}) == Lk.Slots.names(ss, i, Nil{}) : Bs()}:
+def rt.short(ss: L.Slots(), +i: U32, +ms: Hm.Homes<Lk.Member>, a: Rts(ss)) -> {Lk.Slots.short(ss, i, ms, Nil{}) == Lk.Slots.names(ss, i, Nil{}) : Bs()}:
   match ss:
     case Nil{}:
       {==}
@@ -162,7 +165,7 @@ def rts.same(ss: L.Slots(), ts: L.Slots(), +h: {Lk.Slots.are_same(ss, ts) == Tru
       K.ff(Rts(Con{Lk.Slot.free{}, more}), h)
     case Con{Lk.Slot.fn{+f}, +rest} Con{Lk.Slot.fn{+g}, +more}:
       (a1, a2) = a
-      ((%F.same.h(f, g, same.cmp(f, g, K.and.l(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), Lk.Slots.are_same(rest, more), h))) : {_ == Nt.Home.rt{} : Nt.Home}; a1), rts.same(rest, more, K.and.r(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), Lk.Slots.are_same(rest, more), h), a2))
+      ((%F.same.h(f, g, same.cmp(f, g, S.same.l(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), u => Lk.Slots.are_same(rest, more), h))) : {_ == Nt.Home.rt{} : Nt.Home}; a1), rts.same(rest, more, S.same.r(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), u => Lk.Slots.are_same(rest, more), h), a2))
 
 # Pieces
 # ------

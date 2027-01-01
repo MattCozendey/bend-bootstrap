@@ -5,19 +5,21 @@
 # the bytes that the linker would write at once (join).
 
 import Base
-import ../../../Compiler/Wasm/shared/bytes.bend as By
+import ../../../Targets/Wasm/shared/bytes.bend as By
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Emit/impl.bend as Em
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/numbers.bend as Nb
-import ../../../Compiler/Wasm/Link/proofs/num_bytes.bend as B
-import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Targets/Wasm/Emit/impl.bend as Em
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/Wasm/Link/numbers.bend as Nb
+import ../../../Targets/Wasm/Link/proofs/num_bytes.bend as B
+import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
 import ../../../Shared/proofs/kit.bend as K
 import ../spec.bend as Sp
 import ./host_at.bend as A
 import ./host_looks.bend as L
 import ./host_nums.bend as M
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Bs() -> Data:
   A.Bs()
@@ -72,7 +74,7 @@ def short.eq(q: Maybe<&2, List<&2, U32>>, +h: Nt.Home, +ds: List<&2, U32>, +m: N
     case None{}:
       name.eq(m, h, ds, r, s, t, h0)
 
-def short.app(ss: L.Slots(), +i: U32, +ms: Lk.Homes<Lk.Member>, +r: Bs(), +s: Bs()) -> {B.Then(Lk.Slots.short(ss, i, ms, r), s) == Lk.Slots.short(ss, i, ms, B.Then(r, s)) : Bs()}:
+def short.app(ss: L.Slots(), +i: U32, +ms: Hm.Homes<Lk.Member>, +r: Bs(), +s: Bs()) -> {B.Then(Lk.Slots.short(ss, i, ms, r), s) == Lk.Slots.short(ss, i, ms, B.Then(r, s)) : Bs()}:
   match ss:
     case Nil{}:
       {==}
@@ -99,7 +101,7 @@ def code.app(ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs(), +s: Bs()) -> {B.Then(
     case Con{Ob.Part.two{+y}, +rest}:
       code.app(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), r)), s)
     case Con{Ob.Part.three{+y}, +rest}:
-      code.app(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, 16n), r))), s)
+      code.app(rest, t, By.Put(y, By.Put(U32.shrn(y, 8n), By.Put(U32.shrn(y, Nu.n16()), r))), s)
     case Con{Ob.Part.half{+y0, +y1, +y2, +y3}, +rest}:
       code.app(rest, t, Ob.Four(y3, Ob.Four(y2, Ob.Four(y1, Ob.Four(y0, r)))), s)
     case Con{Ob.Part.pair{+y0, +y1}, +rest}:
@@ -242,7 +244,7 @@ def all.row(+qs: A.Pieces(), +k: U32, +m: Nat, +p: Nat, +r: Bs(), +y: Bs(), +z: 
   g
 
 # x1 to x4: the bytes of the heads. Their normal form is very long, so here they are variables
-def join.of(+qs: A.Pieces(), +x1: Bs(), +x2: Bs(), +x3: Bs(), +x4: Bs(), +ps: L.Parts(), +ns: M.Ns(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +rt: Ob.Obj, +hs: List<&2, Nb.Part>, +l: Lk.Linked,
+def join.of(+qs: A.Pieces(), +x1: Bs(), +x2: Bs(), +x3: Bs(), +x4: Bs(), +ps: L.Parts(), +ns: M.Ns(), +names: Lk.Naming, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, +rt: Ob.Obj, +hs: List<&2, Nb.Part>, +l: Lk.Linked,
   cn: {U32.to_nat(Sp.Host.count(qs, 78)) == List.length(&2, Nb.Slot, ns) : Nat}, +cp: {U32.to_nat(Sp.Host.count(qs, 80)) == List.length(&2, Lk.Part, ps) : Nat},
   h1: {Sp.Host.at(qs, 65, 0) == x1 : Bs()}, h2: {Sp.Host.at(qs, 69, 0) == x2 : Bs()}, h3: {Sp.Host.at(qs, 67, 0) == x3 : Bs()}, h4: {Sp.Host.at(qs, 72, 0) == x4 : Bs()},
   +pl: Places(ps, 0n), +pa: Parts.are(ps, qs, names), fa: Fns.are(ns, 0n, qs, rt, hs, l), ec: @+r: Bs() -> {Lk.Parts.code(ps, ts, t0, r) == Nb.Slots.code(ns, rt, hs, l, r) : Bs()}) ->
@@ -273,11 +275,11 @@ def join.of(+qs: A.Pieces(), +x1: Bs(), +x2: Bs(), +x3: Bs(), +x4: Bs(), +ps: L.
     row.types(ps, 0n, qs, names, n3, pl, pa)))
 
 # the same text around any four heads: no head is opened
-def heads.around(+x: Bs(), +y: Bs(), +c: Bs(), +d: Bs(), +ps: L.Parts(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) -> {List.append(&2, Word(8n), x, Lk.Parts.types(ps, List.append(&2, Word(8n), y, Lk.Parts.entries(ps, List.append(&2, Word(8n), c, Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), d, Lk.Parts.names(ps, names, Nil{})))))))) == B.Then(x, Lk.Parts.types(ps, B.Then(y, Lk.Parts.entries(ps, B.Then(c, Lk.Parts.code(ps, ts, t0, B.Then(d, Lk.Parts.names(ps, names, Nil{})))))))) : List<&2, Word(8n)>}:
+def heads.around(+x: Bs(), +y: Bs(), +c: Bs(), +d: Bs(), +ps: L.Parts(), +names: Lk.Naming, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows) -> {List.append(&2, Word(8n), x, Lk.Parts.types(ps, List.append(&2, Word(8n), y, Lk.Parts.entries(ps, List.append(&2, Word(8n), c, Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), d, Lk.Parts.names(ps, names, Nil{})))))))) == B.Then(x, Lk.Parts.types(ps, B.Then(y, Lk.Parts.entries(ps, B.Then(c, Lk.Parts.code(ps, ts, t0, B.Then(d, Lk.Parts.names(ps, names, Nil{})))))))) : List<&2, Word(8n)>}:
   {==}
 
 # the module in the words of Head. This opens the head of the table, and no other proof here does
-def module.heads(t: Lk.Total, +n: Nat, +a: Nat, +k: Nat, +ps: L.Parts(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) ->
+def module.heads(t: Lk.Total, +n: Nat, +a: Nat, +k: Nat, +ps: L.Parts(), +names: Lk.Naming, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows) ->
   {B.Then(Head(A.Head.start{}, t, n, a, k), Lk.Parts.types(ps, B.Then(Head(A.Head.table{}, t, n, a, k), Lk.Parts.entries(ps, B.Then(Head(A.Head.code{}, t, n, a, k), Lk.Parts.code(ps, ts, t0, B.Then(Head(A.Head.names{}, t, n, a, k), Lk.Parts.names(ps, names, Nil{})))))))) == Lk.Module.of(t, n, a, k, ps, names, ts, t0) : List<&2, Word(8n)>}:
   match t:
     case Lk.Total{Lk.Sum{+s0, +s1, +s2, +s3, +s4, +s5, +s6}, +z}:
@@ -293,7 +295,7 @@ def head.is(+qs: A.Pieces(), +h: A.Head, +j: U32, +x: Bs(), e: {A.Head.kind(h) =
   g
 
 # FACT: a host that has all pieces of a program has its module. ps: its parts; ns: its slots
-def join(+qs: A.Pieces(), +t: Lk.Total, +n: Nat, +a: Nat, +k: Nat, +ps: L.Parts(), +ns: M.Ns(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows, +rt: Ob.Obj, +hs: List<&2, Nb.Part>, +l: Lk.Linked,
+def join(+qs: A.Pieces(), +t: Lk.Total, +n: Nat, +a: Nat, +k: Nat, +ps: L.Parts(), +ns: M.Ns(), +names: Lk.Naming, +ts: Hm.Homes<Ob.Rows>, +t0: Ob.Rows, +rt: Ob.Obj, +hs: List<&2, Nb.Part>, +l: Lk.Linked,
   cn: {U32.to_nat(Sp.Host.count(qs, 78)) == List.length(&2, Nb.Slot, ns) : Nat}, +cp: {U32.to_nat(Sp.Host.count(qs, 80)) == List.length(&2, Lk.Part, ps) : Nat},
   h1: Head.is(qs, A.Head.start{}, t, n, a, k), h2: Head.is(qs, A.Head.table{}, t, n, a, k), h3: Head.is(qs, A.Head.code{}, t, n, a, k), h4: Head.is(qs, A.Head.names{}, t, n, a, k),
   +pl: Places(ps, 0n), +pa: Parts.are(ps, qs, names), fa: Fns.are(ns, 0n, qs, rt, hs, l), ec: @+r: Bs() -> {Lk.Parts.code(ps, ts, t0, r) == Nb.Slots.code(ns, rt, hs, l, r) : Bs()}) ->

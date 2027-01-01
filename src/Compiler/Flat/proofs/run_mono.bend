@@ -250,12 +250,13 @@ def mono(c: Cd.Code, +kd: List<&2, Cd.Def>, +ws: List<&2, K.Sh>, +ss: List<&2, K
       (z, (t, u)) = k
       (z, (L.term.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), L.atom.le(a, kd, ws, ss, h), t), L.term.le(K.Atom.sh(b, kd, ws), K.Atom.sh(b, kd, ss), L.atom.le(b, kd, ws, ss, h), u)))
     case Cd.Code.push{+f, +as, +c2}:
+      (lw, k0) = k
       +w = Ps.Code.gives(c2)
-      with.le(K.Atoms.held(as, kd, ws), K.Atoms.held(as, kd, ss), L.held.les(as, kd, ws, ss, h),
+      (lw, with.le(K.Atoms.held(as, kd, ws), K.Atoms.held(as, kd, ss), L.held.les(as, kd, ws, ss, h),
         vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ws, w), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(w)]), g)),
-        vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ss, w), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(w)]), g)), k,
+        vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ss, w), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(w)]), g)), k0,
         vs => us => r => a => three({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, ws, w), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(w)]), g), K.Kd(c2, kd, ss, w), K.Kd(f, kd, K.Shs.append(us, [K.Sh.first(w)]), g), a, x => mono(c2, kd, ws, ss, w, h, x),
-          x => mono(f, kd, K.Shs.append(vs, [K.Sh.first(w)]), K.Shs.append(us, [K.Sh.first(w)]), g, L.append.le(vs, us, [K.Sh.first(w)], [K.Sh.first(w)], r, L.les.refl([K.Sh.first(w)])), x)))
+          x => mono(f, kd, K.Shs.append(vs, [K.Sh.first(w)]), K.Shs.append(us, [K.Sh.first(w)]), g, L.append.le(vs, us, [K.Sh.first(w)], [K.Sh.first(w)], r, L.les.refl([K.Sh.first(w)])), x))))
     case Cd.Code.clo{_, +f, +as, +c2}:
       with.le(K.Atoms.held(as, kd, ws), K.Atoms.held(as, kd, ss), L.held.les(as, kd, ws, ss, h),
         vs => K.P4(K.False(g), K.Last(c2, K.Shs.length(ws)), K.False(Ps.Code.gives(f)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.term{}]), False{})),

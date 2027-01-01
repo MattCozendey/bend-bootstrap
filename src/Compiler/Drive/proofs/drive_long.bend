@@ -9,10 +9,12 @@ import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/vals.bend as Vs
 import ../impl.bend as Dr
 import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_kit.bend as Tk
+import ../../Flow/proofs/view.bend as Fv
 
 # Lists
 # -----
@@ -21,62 +23,10 @@ def append.con(+a: Fl.Val, -x: Fl.Val, -y: Fl.Val, e: {x == y : Fl.Val}) -> {Fl.
   Equal.cong(Fl.Val, Fl.Val, z => Fl.Val.con{a, z}, x, y, e)
 
 def append.snoc(e: Fl.Val, +vs: Fl.Val, +v: Fl.Val) -> {Fl.Val.snoc(Fl.Val.append(e, vs), v) == Fl.Val.append(e, Fl.Val.snoc(vs, v)) : Fl.Val}:
-  match e:
-    case Fl.Val.con{+a, +b}:
-      append.con(a, Fl.Val.snoc(Fl.Val.append(b, vs), v), Fl.Val.append(b, Fl.Val.snoc(vs, v)), append.snoc(b, vs, v))
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.snoc.append(e, vs, v)
 
 def append.assoc(e: Fl.Val, +vs: Fl.Val, +ws: Fl.Val) -> {Fl.Val.append(Fl.Val.append(e, vs), ws) == Fl.Val.append(e, Fl.Val.append(vs, ws)) : Fl.Val}:
-  match e:
-    case Fl.Val.con{+a, +b}:
-      append.con(a, Fl.Val.append(Fl.Val.append(b, vs), ws), Fl.Val.append(b, Fl.Val.append(vs, ws)), append.assoc(b, vs, ws))
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.append.assoc(e, vs, ws)
 
 def longer.snoc(+env0: Fl.Val, +env: Fl.Val, +v: Fl.Val, m: T.Longer(env0, env)) -> T.Longer(env0, Fl.Val.snoc(env, v)):
   (+vs, +e) = m
@@ -141,33 +91,12 @@ def after.norm(t: Maybe<&2, Fl.Val>, +env: Fl.Val, +env0: Fl.Val, m: T.Longer(en
       Unit{}
 
 def after.rfl(v: Fl.Val, -env: Fl.Val, -env0: Fl.Val, m: T.Longer(env0, env)) -> After(Fl.Step.rfl(v, Fl.State{Fl.Code.stuck{}, env, Nil{}}), env0):
-  match v:
-    case Fl.Val.rfl{}:
-      m
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.con{_, _}:
-      Unit{}
+  Fv.val.at.f(1n, Data, v,
+    it => After(Fl.Step.rfl(it, Fl.State{Fl.Code.stuck{}, env, Nil{}}), env0),
+    _ => Unit,
+    _ => result => result,
+    _ => Unit{}, {==},
+    m)
 
 def bind.after(b: Dr.Bind, +env: Fl.Val, +env0: Fl.Val, +m: T.Longer(env0, env)) -> After(Fl.State.step(Nil{}, Fl.State{Dr.Bind.code(b, Fl.Code.stuck{}), env, Nil{}}), env0):
   match b:

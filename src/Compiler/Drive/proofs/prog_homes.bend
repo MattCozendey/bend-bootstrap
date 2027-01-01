@@ -5,6 +5,7 @@
 # as a test of each part, for the parts ps of a program.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
@@ -145,7 +146,7 @@ def In(-hs: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, -b:
 def two(+a: Bool, -b: Bool, -hs: List<&2, Nt.Home>, -gs: List<&2, Nt.Home>, -r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: In(hs, bk, ps, a, gs), g: In(gs, bk, ps, b, r)) -> In(hs, bk, ps, Bool.and(a, b), r):
   %Equal.sym(Bool, Bp.Homes.within(hs, bk, ps), Bool.and(a, Bp.Homes.within(gs, bk, ps)), h) : {_ == Bool.and(Bool.and(a, b), Bp.Homes.within(r, bk, ps)) : Bool}
   %Equal.sym(Bool, Bp.Homes.within(gs, bk, ps), Bool.and(b, Bp.Homes.within(r, bk, ps)), g) : {Bool.and(a, _) == Bool.and(Bool.and(a, b), Bp.Homes.within(r, bk, ps)) : Bool}
-  Equal.sym(Bool, Bool.and(Bool.and(a, b), Bp.Homes.within(r, bk, ps)), Bool.and(a, Bool.and(b, Bp.Homes.within(r, bk, ps))), Da.and.assoc(a, b, Bp.Homes.within(r, bk, ps)))
+  Equal.sym(Bool, Bool.and(Bool.and(a, b), Bp.Homes.within(r, bk, ps)), Bool.and(a, Bool.and(b, Bp.Homes.within(r, bk, ps))), Bo.and.assoc(a, b, Bp.Homes.within(r, bk, ps)))
 
 def fn.in(f: Nt.Fn, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> In(Con{Bp.Fn.home(f), r}, bk, ps, Fn.in(f, bk, ps), r):
   {==}

@@ -1,5 +1,6 @@
 import Base
 import ../../Shared/shared.bend as Sd
+import ../../Shared/leaf.bend as Lf
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
 import ../../Solver/Core/impl.bend as So
@@ -12,7 +13,7 @@ import ../Flow/impl.bend as Fw
 import ../Names/impl.bend as Nm
 import ../../Eval/impl.bend as Ev
 import ../../Theory/impl.bend as Th
-import ../../Theory/swaps.bend as Sw
+import ../../Theory/form.bend as Fo
 
 # Facts
 # =====
@@ -219,10 +220,13 @@ def Look.if(seen: Bool, k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Look:
     case False{}:
       Look.of(Nm.Trie.get(Bk.Def, k, t))
 
-def Walk.seen(w: Walk, k: List<&2, Word(8n)>) -> Bool:
+def Walk.seen.at(w: Walk, k: List<&2, Word(8n)>, +h: U32) -> Bool:
   match w:
     case Walk{seen, _, _, _}:
-      Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, seen))
+      Maybe.is_some(&2, Unit, Nm.Trie.find(Unit, seen, h, h, k))
+
+def Walk.seen(w: Walk, +k: List<&2, Word(8n)>) -> Bool:
+  Walk.seen.at(w, k, Nm.Name.hash(k))
 
 def Walk.look(w: Walk, +k: List<&2, Word(8n)>, t: Nm.Trie<Bk.Def>) -> Look:
   Look.if(Walk.seen(w, k), k, t)
@@ -354,7 +358,7 @@ def Term.is_list(t: Bk.Term) -> Bool:
     case Bk.Term.App{_, f, _}:
       Term.is_list(f)
     case Bk.Term.Ref{k}:
-      Nm.Name.same(k, Name.list())
+      Sd.Name.same(k, Name.list())
     case _:
       False{}
 
@@ -458,14 +462,27 @@ def Seen.none() -> Y.Seen:
 def Names.join(js: List<&2, List<&2, Word(8n)>>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   List.append(&2, List<&2, Word(8n)>, js, ks)
 
+# A link can survive many edits. Keep each reference's hash with its
+# name so the walk hashes only its starting names.
+type Runs is Data:
+  Runs.end{}
+  Runs.use{k: List<&2, Word(8n)>, h: U32, rest: Runs}
+
+def Runs.of(ks: List<&2, List<&2, Word(8n)>>) -> Runs:
+  match ks:
+    case Nil{}:
+      Runs.end{}
+    case Con{+k, rest}:
+      Runs.use{k, Nm.Name.hash(k), Runs.of(rest)}
+
 # runs, rest: the names of Def.runs and Def.rest. refs: each name in the def, one time. T: those in its type. is_type:
 # the def makes types, since its type ends in Type. told: the labels in its type. own: those in its body
 type Link is Data:
-  Link{d: Bk.Def, runs: List<&2, List<&2, Word(8n)>>, rest: List<&2, List<&2, Word(8n)>>, refs: List<&2, List<&2, Word(8n)>>,
+  Link{d: Bk.Def, runs: Runs, rest: Runs, refs: List<&2, List<&2, Word(8n)>>,
     T: List<&2, List<&2, Word(8n)>>, is_type: Bool, told: List<&2, List<&2, Word(8n)>>, own: List<&2, List<&2, Word(8n)>>}
 
 def Link.on(+d: Bk.Def, +T: Bk.Term, +v: Bk.Term) -> Link:
-  Link{d, Def.runs(d), Def.rest(d, Nil{}), Y.Seen.ks(Y.Term.seen(v, Y.Term.seen(T, Seen.none()))), Y.Term.refs(T), Type.is_last(T), Y.Seen.ks(Term.labels(T, Seen.none())), Y.Seen.ks(Term.labels(v, Seen.none()))}
+  Link{d, Runs.of(Def.runs(d)), Runs.of(Def.rest(d, Nil{})), Y.Seen.ks(Y.Term.seen(v, Y.Term.seen(T, Seen.none()))), Y.Term.refs(T), Type.is_last(T), Y.Seen.ks(Term.labels(T, Seen.none())), Y.Seen.ks(Term.labels(v, Seen.none()))}
 
 def Link.of(d: Bk.Def) -> Link:
   match d:
@@ -499,7 +516,7 @@ def Links.put(ds: List<&2, Bk.Def>, +ls: Nm.Trie<Link>) -> Nm.Trie<Link>:
 type Stop is Data:
   Stop.old{}
   Stop.none{}
-  Stop.new{d: Bk.Def, runs: List<&2, List<&2, Word(8n)>>, rest: List<&2, List<&2, Word(8n)>>}
+  Stop.new{d: Bk.Def, runs: Runs, rest: Runs}
 
 def Stop.of(l: Maybe<&2, Link>) -> Stop:
   match l:
@@ -508,57 +525,91 @@ def Stop.of(l: Maybe<&2, Link>) -> Stop:
     case None{}:
       Stop.none{}
 
-def Stop.if(seen: Bool, k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
+def Stop.look(+h: U32, seen: Bool, k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
   match seen:
     case True{}:
       Stop.old{}
     case False{}:
-      Stop.of(Nm.Trie.get(Link, k, ls))
+      Stop.of(Nm.Trie.find(Link, ls, h, h, k))
 
-def Stop.runs(l: Stop) -> List<&2, List<&2, Word(8n)>>:
+def Stop.if(seen: Bool, +k: List<&2, Word(8n)>, ls: Nm.Trie<Link>) -> Stop:
+  Stop.look(Nm.Name.hash(k), seen, k, ls)
+
+def Stop.runs(l: Stop) -> Runs:
   match l:
     case Stop.new{_, runs, _}:
       runs
     case _:
-      Nil{}
+      Runs.end{}
 
-def Stop.enter(l: Stop, k: List<&2, Word(8n)>, w: Walk) -> Walk:
+def Runs.join(ks: Runs, tail: Runs) -> Runs:
+  match ks:
+    case Runs.end{}:
+      tail
+    case Runs.use{k, h, rest}:
+      Runs.use{k, h, Runs.join(rest, tail)}
+
+def Runs.names(ks: Runs) -> List<&2, List<&2, Word(8n)>>:
+  match ks:
+    case Runs.end{}:
+      Nil{}
+    case Runs.use{k, _, rest}:
+      Con{k, Runs.names(rest)}
+
+# A Walk with the hashes for the next round still in place.
+type Visit is Data:
+  Visit{seen: Nm.Trie<Unit>, out: List<&2, Bk.Def>, more: Runs, ok: Bool}
+
+def Visit.has(w: Visit, k: List<&2, Word(8n)>, +h: U32) -> Bool:
+  match w:
+    case Visit{seen, _, _, _}:
+      Maybe.is_some(&2, Unit, Nm.Trie.find(Unit, seen, h, h, k))
+
+def Visit.fail(w: Visit) -> Visit:
+  match w:
+    case Visit{seen, out, more, _}:
+      Visit{seen, out, more, False{}}
+
+def Stop.mark(+h: U32, l: Stop, k: List<&2, Word(8n)>, w: Visit) -> Visit:
   match l w:
-    case Stop.new{_, _, rest} Walk{seen, out, more, ok}:
-      Walk{Nm.Trie.set(Unit, k, Some{Unit{}}, seen), out, Names.join(rest, more), ok}
+    case Stop.new{_, _, rest} Visit{seen, out, more, ok}:
+      Visit{Nm.Trie.put(Unit, seen, h, h, k, Some{Unit{}}), out, Runs.join(rest, more), ok}
     case Stop.old{} w0:
       w0
     case Stop.none{} w0:
-      Walk.fail(w0)
+      Visit.fail(w0)
 
-def Stop.leave(l: Stop, w: Walk) -> Walk:
+def Stop.enter(l: Stop, +k: List<&2, Word(8n)>, w: Visit) -> Visit:
+  Stop.mark(Nm.Name.hash(k), l, k, w)
+
+def Stop.leave(l: Stop, w: Visit) -> Visit:
   match l w:
-    case Stop.new{d, _, _} Walk{seen, out, more, ok}:
-      Walk{seen, Con{d, out}, more, ok}
+    case Stop.new{d, _, _} Visit{seen, out, more, ok}:
+      Visit{seen, Con{d, out}, more, ok}
     case _ w0:
       w0
 
-def Links.go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ls: Nm.Trie<Link>, +w: Walk) -> Walk:
+def Links.go(n: Nat, ks: Runs, +ls: Nm.Trie<Link>, +w: Visit) -> Visit:
   match n ks:
-    case _ Nil{}:
+    case _ Runs.end{}:
       w
-    case 0n Con{_, _}:
-      Walk.fail(w)
-    case 1n++p Con{+k, rest}:
-      +l = Stop.if(Walk.seen(w, k), k, ls)
-      Links.go(1n+p, rest, ls, Stop.leave(l, Links.go(p, Stop.runs(l), ls, Stop.enter(l, k, w))))
+    case 0n Runs.use{_, _, _}:
+      Visit.fail(w)
+    case 1n++p Runs.use{+k, +h, rest}:
+      +l = Stop.look(h, Visit.has(w, k, h), k, ls)
+      Links.go(1n+p, rest, ls, Stop.leave(l, Links.go(p, Stop.runs(l), ls, Stop.mark(h, l, k, w))))
 
-def Links.rounds(m: Nat, +n: Nat, +ls: Nm.Trie<Link>, w: Walk) -> Walk:
+def Links.rounds(m: Nat, +n: Nat, +ls: Nm.Trie<Link>, w: Visit) -> Walk:
   match m w:
-    case _ Walk{seen, out, Nil{}, ok}:
+    case _ Visit{seen, out, Runs.end{}, ok}:
       Walk{seen, out, Nil{}, ok}
-    case 0n Walk{seen, out, Con{k, ks}, _}:
-      Walk{seen, out, Con{k, ks}, False{}}
-    case 1n+l Walk{seen, out, Con{k, ks}, ok}:
-      Links.rounds(l, n, ls, Links.go(n, Con{k, ks}, ls, Walk{seen, out, Nil{}, ok}))
+    case 0n Visit{seen, out, Runs.use{k, _, ks}, _}:
+      Walk{seen, out, Con{k, Runs.names(ks)}, False{}}
+    case 1n+l Visit{seen, out, Runs.use{k, h, ks}, ok}:
+      Links.rounds(l, n, ls, Links.go(n, Runs.use{k, h, ks}, ls, Visit{seen, out, Runs.end{}, ok}))
 
 def Links.walk.from(+n: Nat, ls: Nm.Trie<Link>, ks: List<&2, List<&2, Word(8n)>>) -> Walk:
-  Links.rounds(n, n, ls, Walk{Nm.Trie.empty{}, Nil{}, ks, True{}})
+  Links.rounds(n, n, ls, Visit{Nm.Trie.empty{}, Nil{}, Runs.of(ks), True{}})
 
 def Links.walk(+n: Nat, ls: Nm.Trie<Link>) -> Walk:
   Links.walk.from(n, ls, [Pg.Program.name.main()])
@@ -915,7 +966,7 @@ def Defs.begin(js: List<&2, List<&2, Word(8n)>>, ds: List<&2, Bk.Def>) -> Bool:
     case Nil{} _:
       True{}
     case Con{k, rest} Con{Bk.Def{j, _, _, _}, more}:
-      And.then(Nm.Name.same(j, k), u => Defs.begin(rest, more))
+      And.then(Sd.Name.same(j, k), u => Defs.begin(rest, more))
     case Con{_, _} Nil{}:
       False{}
 
@@ -1047,12 +1098,26 @@ def Defs.own_turn(ds: List<&2, Bk.Def>, own: Bool) -> Bool:
     case Con{Bk.Def{j, _, _, _}, _} False{}:
       Name.is_own(j)
 
+def Groups.of.turn(turn: Bool, rest: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Bool:
+  match turn:
+    case True{}:
+      True{}
+    case False{}:
+      Defs.own_turn(rest, Name.is_own(k))
+
+def Groups.of.ends(ends: Bool, +rest: List<&2, Bk.Def>, o: Bool, k: List<&2, Word(8n)>) -> Bool:
+  match ends:
+    case True{}:
+      True{}
+    case False{}:
+      Groups.of.turn(Defs.turn(rest, o), rest, k)
+
 def Groups.of(ds: List<&2, Bk.Def>) -> List<&2, Group>:
   match ds:
     case Nil{}:
       Nil{}
     case Con{Bk.Def{+k, _, _, o}, +rest}:
-      Groups.put(Bool.or(Name.ends(k), Bool.or(Defs.turn(rest, o), Defs.own_turn(rest, Name.is_own(k)))), k, Groups.of(rest))
+      Groups.put(Groups.of.ends(Name.ends(k), rest, o, k), k, Groups.of(rest))
 
 def Groups.are_found(+k: U32, gs: List<&2, Group>, +x: Sh.Shelf, +ls: Links) -> Bool:
   match gs:
@@ -1196,14 +1261,9 @@ type Arg is Data:
   Arg.lab{k: List<&2, Word(8n)>}
   Arg.tup{a: Arg, b: Arg}
 
-# what a def that gives a type gives at each answer for its type arguments; a node answers for one, no then yes
-type Tree is Data:
-  Tree.leaf{h: Bool}
-  Tree.node{no: Tree, yes: Tree}
-
 # ts: for each argument of the def, whether the tree answers for it
 type Fam is Data:
-  Fam{ts: List<&2, Bool>, tree: Tree}
+  Fam{ts: List<&2, Bool>, tree: Lf.Leaf<Bool>}
 
 # the next table, and whether the fam of each def is within the table that the round read
 type Round is Data:
@@ -1228,20 +1288,35 @@ def Env.get(e: List<&2, Arg>, i: Nat) -> Arg:
     case Con{_, rest} 1n+j:
       Env.get(rest, j)
 
-def Labels.hold(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match ks:
-    case Nil{}:
+def Label.holds.if(hit: Bool, k: List<&2, Word(8n)>) -> Bool:
+  match hit:
+    case True{}:
+      True{}
+    case False{}:
+      Sd.Name.is_eq(k, Fw.Name.node())
+
+def Label.holds(+k: List<&2, Word(8n)>) -> Bool:
+  Label.holds.if(Sd.Name.is_eq(k, Fw.Name.leaf()), k)
+
+def Labels.hold.go(ks: List<&2, List<&2, Word(8n)>>, hit: Bool) -> Bool:
+  match ks hit:
+    case _ True{}:
+      True{}
+    case Nil{} False{}:
       False{}
-    case Con{+k, rest}:
-      Bool.or(Bool.or(Sd.Name.is_eq(k, Fw.Name.leaf()), Sd.Name.is_eq(k, Fw.Name.node())), Labels.hold(rest))
+    case Con{k, rest} False{}:
+      Labels.hold.go(rest, Label.holds(k))
+
+def Labels.hold(ks: List<&2, List<&2, Word(8n)>>) -> Bool:
+  Labels.hold.go(ks, False{})
 
 # what the tree t gives on the arguments args. An argument that may hold an array takes both answers, so that more known
 # of the arguments never gives more
-def Tree.look(ts: List<&2, Bool>, t: Tree, args: List<&2, Arg>) -> Bool:
+def Tree.look(ts: List<&2, Bool>, t: Lf.Leaf<Bool>, args: List<&2, Arg>) -> Bool:
   match ts t args:
-    case Nil{} Tree.leaf{h} Nil{}:
+    case Nil{} Lf.Leaf.one{h} Nil{}:
       h
-    case Con{True{}, +rest} Tree.node{no, yes} Con{a, +more}:
+    case Con{True{}, +rest} Lf.Leaf.two{no, yes} Con{a, +more}:
       Bool.or(Tree.look(rest, no, more), Bool.and(Arg.hold(a), Tree.look(rest, yes, more)))
     case Con{False{}, rest} t0 Con{_, more}:
       Tree.look(rest, t0, more)
@@ -1320,21 +1395,21 @@ def Args.back(pre: List<&2, Arg>, xs: List<&2, Arg>) -> List<&2, Arg>:
       Args.back(rest, Con{a, xs})
 
 # the tree of the body v, where pre is known of the arguments before, the last one first
-def Tree.of(ts: List<&2, Bool>, +v: Bk.Term, +pre: List<&2, Arg>, +tab: Nm.Trie<Fam>) -> Tree:
+def Tree.of(ts: List<&2, Bool>, +v: Bk.Term, +pre: List<&2, Arg>, +tab: Nm.Trie<Fam>) -> Lf.Leaf<Bool>:
   match ts:
     case Nil{}:
-      Tree.leaf{Arg.hold(Arg.of(v, Args.back(pre, Nil{}), Nil{}, tab))}
+      Lf.Leaf.one{Arg.hold(Arg.of(v, Args.back(pre, Nil{}), Nil{}, tab))}
     case Con{True{}, +rest}:
-      Tree.node{Tree.of(rest, v, Con{Arg.any{False{}}, pre}, tab), Tree.of(rest, v, Con{Arg.any{True{}}, pre}, tab)}
+      Lf.Leaf.two{Tree.of(rest, v, Con{Arg.any{False{}}, pre}, tab), Tree.of(rest, v, Con{Arg.any{True{}}, pre}, tab)}
     case Con{False{}, rest}:
       Tree.of(rest, v, Con{Arg.top(), pre}, tab)
 
-def Tree.zero(ts: List<&2, Bool>) -> Tree:
+def Tree.zero(ts: List<&2, Bool>) -> Lf.Leaf<Bool>:
   match ts:
     case Nil{}:
-      Tree.leaf{False{}}
+      Lf.Leaf.one{False{}}
     case Con{True{}, +rest}:
-      Tree.node{Tree.zero(rest), Tree.zero(rest)}
+      Lf.Leaf.two{Tree.zero(rest), Tree.zero(rest)}
     case Con{False{}, rest}:
       Tree.zero(rest)
 
@@ -1364,11 +1439,11 @@ def Bools.is_eq(a: List<&2, Bool>, b: List<&2, Bool>) -> Bool:
     case _ _:
       False{}
 
-def Tree.le(a: Tree, b: Tree) -> Bool:
+def Tree.le(a: Lf.Leaf<Bool>, b: Lf.Leaf<Bool>) -> Bool:
   match a b:
-    case Tree.leaf{x} Tree.leaf{y}:
+    case Lf.Leaf.one{x} Lf.Leaf.one{y}:
       Bool.or(Bool.not(x), y)
-    case Tree.node{p, q} Tree.node{r, s}:
+    case Lf.Leaf.two{p, q} Lf.Leaf.two{r, s}:
       Bool.and(Tree.le(p, r), Tree.le(q, s))
     case _ _:
       False{}
@@ -1452,20 +1527,20 @@ def Type.may_array(tab: Nm.Trie<Fam>, T: Bk.Term) -> Bool:
 # A session state that is no Do halts with the bytes that it holds (README 1.3), which Program.unbytes reads at pairs of Q1
 # only; a Do asks with bytes, which Nu.Val.ask reads the same way. Code.whole tells Q2 from Q1 nowhere, so the compiler
 # uses it only where these hold pairs of Q1: a main of a list of bytes, or a session main whose state's arms Nil and Con,
-# where its labels have them, are those of a list of bytes and whose arm Do holds the bytes of a request (as Sw.Main.fits
+# where its labels have them, are those of a list of bytes and whose arm Do holds the bytes of a request (as Fo.Main.fits
 # reads a type), or a main of no function type. A state whose labels the form does not read passes no check.
 
 # the fields of Con: a byte, and the rest, a list of bytes
-def Halt.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Sw.Two>) -> Bool:
+def Halt.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Fo.Two>) -> Bool:
   match x:
-    case Some{Sw.Two{+F, +G}}:
-      Bool.and(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Bytes.is_type(bk, Sw.Type.form(bk, G)))
+    case Some{Fo.Two{+F, +G}}:
+      Bool.and(Fo.Word.is_type(8n, bk, Fo.Type.form(bk, F)), Fo.Bytes.is_type(bk, Fo.Type.form(bk, G)))
     case None{}:
       False{}
 
 def Halt.arms(+bk: List<&2, Bk.Def>, +E: Bk.Term, +S: Bk.Term) -> Bool:
-  Bool.and(Bool.or(Bool.not(Sw.Type.has(E, Pg.Program.name.nil())), Sw.Type.none(Sw.Type.arm(bk, S, Pg.Program.name.nil()))),
-    Bool.or(Bool.not(Sw.Type.has(E, Pg.Program.name.con())), Halt.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, S, Pg.Program.name.con())))))
+  Bool.and(Bool.or(Bool.not(Fo.Type.has(E, Pg.Program.name.nil())), Fo.Type.none(Fo.Type.arm(bk, S, Pg.Program.name.nil()))),
+    Bool.or(Bool.not(Fo.Type.has(E, Pg.Program.name.con())), Halt.two(bk, Fo.Type.two(bk, Fo.Type.arm(bk, S, Pg.Program.name.con())))))
 
 # the labels E of a state S: only labels that the form reads say which arms there are
 def Halt.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
@@ -1479,22 +1554,22 @@ def Halt.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
 def Halt.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
   match S:
     case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
-      Halt.enu(bk, Sw.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+      Halt.enu(bk, Fo.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
     case _:
       False{}
 
 # the fields of Do: the bytes of a request, and the function that takes the answer
-def Ask.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Sw.Two>) -> Bool:
+def Ask.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Fo.Two>) -> Bool:
   match x:
-    case Some{Sw.Two{+F, _}}:
-      Sw.Bytes.is_type(bk, Sw.Type.form(bk, F))
+    case Some{Fo.Two{+F, _}}:
+      Fo.Bytes.is_type(bk, Fo.Type.form(bk, F))
     case None{}:
       False{}
 
 def Ask.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
   match E:
     case Bk.Term.Enu{+ks}:
-      Bool.or(Bool.not(Sw.Type.has(Bk.Term.Enu{ks}, Name.do())), Ask.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, S, Name.do()))))
+      Bool.or(Bool.not(Fo.Type.has(Bk.Term.Enu{ks}, Name.do())), Ask.two(bk, Fo.Type.two(bk, Fo.Type.arm(bk, S, Name.do()))))
     case _:
       False{}
 
@@ -1503,14 +1578,14 @@ def Ask.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
 def Ask.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
   match S:
     case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
-      Ask.enu(bk, Sw.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+      Ask.enu(bk, Fo.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
     case _:
       False{}
 
 # the same for the closed type C of the defs ds, read in the defs that it reaches
 def Halt.ok(+ds: List<&2, Bk.Def>, +C: Bk.Term) -> Bool:
-  +bk = Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), ds, Nil{})
-  Bool.and(Th.Term.is_closed(C, 0n), Bool.and(Halt.is_type(bk, Sw.Type.form(bk, C)), Ask.is_type(bk, Sw.Type.form(bk, C))))
+  +bk = Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), ds, Nil{})
+  Bool.and(Th.Term.is_closed(C, 0n), Bool.and(Halt.is_type(bk, Fo.Type.form(bk, C)), Ask.is_type(bk, Fo.Type.form(bk, C))))
 
 # whether a type's form has labels that do not include Do (for a list main, which has no %do)
 def NoDo.enu(E: Bk.Term) -> Bool:
@@ -1523,13 +1598,13 @@ def NoDo.enu(E: Bk.Term) -> Bool:
 def NoDo.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
   match S:
     case Bk.Term.Sig{Bk.Quan.Q1{}, A, _}:
-      NoDo.enu(Sw.Type.form(bk, A))
+      NoDo.enu(Fo.Type.form(bk, A))
     case _:
       False{}
 
 def List.no_do(+ds: List<&2, Bk.Def>) -> Bool:
-  +bk = Sw.Book.reach(256n, Sw.Term.refs(Type.bytes(), Nil{}), ds, Nil{})
-  NoDo.is_type(bk, Sw.Type.form(bk, Type.bytes()))
+  +bk = Fo.Book.reach(256n, Fo.Term.refs(Type.bytes(), Nil{}), ds, Nil{})
+  NoDo.is_type(bk, Fo.Type.form(bk, Type.bytes()))
 
 def Whole.ends(list: Bool, +ds: List<&2, Bk.Def>, +C: Bk.Term) -> Bool:
   match list:

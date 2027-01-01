@@ -6,6 +6,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Sl
@@ -22,7 +23,6 @@ import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
 import ./sim_end.bend as Sn
 import ./sim_test.bend as St
-import ../../Runtime/proofs/arr_spec.bend as A
 import ./sim_steps.bend as Sb
 import ./sim_begin.bend as B
 import ./sim_linked.bend as Ln
@@ -39,13 +39,13 @@ def fuel.shift(+a: Nat, +p: Nat, +p1: Nat, few: Gc.Le(a, 2n), h: Rd.Fuel(p, 1n, 
 
 def next.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +t: Fl.Step, +r: Nt.Res, few: Gc.Le(a, 2n), h: Rd.Round.next(x, 1n, p, t, r)) -> Rd.Round.next(x, 3n, Nat.add(a, p), t, r):
   match h:
-    case Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p1, Tuple{e1, Tuple{e2, Tuple{w, Tuple{fuel, mk}}}}}}}}:
-      (i, (s, (d, (p1, (e1, (e2, (w, (fuel.shift(a, p, p1, few, fuel), mk))))))))
+    case Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p1, Tuple{e1, Tuple{e2, Tuple{to, Tuple{w, Tuple{fuel, mk}}}}}}}}}:
+      (i, (s, (d, (p1, (e1, (e2, (to, (w, (fuel.shift(a, p, p1, few, fuel), mk)))))))))
 
 def pass.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +c: Ss.Call, +r: Nt.Res, few: Gc.Le(a, 2n), h: Rd.Round.pass(x, 1n, p, c, r)) -> Rd.Round.pass(x, 3n, Nat.add(a, p), c, r):
   match h:
-    case Tuple{+d, Tuple{+p1, Tuple{e1, Tuple{rk, Tuple{w, Tuple{fuel, mk}}}}}}:
-      (d, (p1, (e1, (rk, (w, (fuel.shift(a, p, p1, few, fuel), mk))))))
+    case Tuple{+d, Tuple{+p1, Tuple{e1, Tuple{to, Tuple{rk, Tuple{w, Tuple{fuel, mk}}}}}}}:
+      (d, (p1, (e1, (to, (rk, (w, (fuel.shift(a, p, p1, few, fuel), mk)))))))
 
 # the code runs after a <= 2 steps
 def round.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +c: Ss.Call, +r: Nt.Res, +few: Gc.Le(a, 2n), h: Rd.Round(x, Sn.Code.steps(x), 1n, p, c, r)) -> Rd.Round(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), 3n, Nat.add(a, p), c, r):
@@ -68,9 +68,9 @@ def call.good(+x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, h: Ss.Is.call(x, c, 
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, good}}}}}}}:
       good
 
-def call.of(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, +i: Nat, +s: Fl.State, +d: Ss.Call, +p: Nat, e1: {Fl.State.run(i, Ss.Fix.bs(x), t) == Fl.Step.next{s} : Fl.Step}, e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
-  e3: {Ss.Tail.call(s) == Some{d} : Maybe<&2, Ss.Call>}, fuel: Rd.Fuel(n, k, p), +mk: Ss.Is.call(x, d, p, r)) -> Rd.Round.next(x, k, n, t, r):
-  (i, (s, (d, (p, (e1, (e2, (Wo.tail(s, d, e3, call.good(x, d, p, r, mk)), (fuel, mk))))))))
+def call.of(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, +i: Nat, +s: Fl.State, +d: Ss.Call, +p: Nat, e1: Ss.Path(i, Ss.Fix.bs(x), t, s), e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
+  +e3: {Ss.Tail.call(s) == Some{d} : Maybe<&2, Ss.Call>}, fuel: Rd.Fuel(n, k, p), +mk: Ss.Is.call(x, d, p, r)) -> Rd.Round.next(x, k, n, t, r):
+  (i, (s, (d, (p, (e1, (e2, (Inl{e3}, (Wo.tail(s, d, e3, call.good(x, d, p, r, mk)), (fuel, mk)))))))))
 
 def call.next(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, h: Ss.Ends.call(x, k, n, t, r)) -> Rd.Round.next(x, k, n, t, r):
   match h:
@@ -101,7 +101,7 @@ def fuel.few(+x: Ss.Fix, +p: Nat, +k: Nat, +few: Gc.Le(k, 2n), lt: Gc.Lt(p, Gc.S
   Sb.lt.shift(k, p, Gc.Steps(Ss.Fix.max(x)), few, lt)
 
 def after(e: Hp.Turned, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n0: Nat, +a: Nat, +xs: Gc.Tree, +k: Nat, +p: Nat, +few: Gc.Le(k, 2n), +t: Ss.Call, +c0: Nt.Ins, +r1: Nt.Res, er: {r1 == Hp.Turned.code(e, p, c0, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})) : Nt.Res}, mk: Ah.Turned.is(y, q, max, xs, n0, 1n+a, e),
-  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {Nv.Wds.length(ws2) == n0 : Nat} ->
     Rd.Round(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(Ss.Fix{y, q, max, st, ps}), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, Nat.add(k, p), t, r1):
   match e er mk:
     case Hp.Turned.goes{+ws2, +m2, +r2, +g2, +new2, +old2} e1 Tuple{live, Tuple{all, Tuple{len, Tuple{+flat, room}}}}:
@@ -112,7 +112,7 @@ def after(e: Hp.Turned, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.B
       Inr{Inr{Inr{Inl{((s, e1), Inl{no})}}}}
 
 def goes(e: Hp.Turned, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n0: Nat, +a: Nat, +xs: Gc.Tree, +k: Nat, +p: Nat, +few: Gc.Le(k, 2n), +t: Ss.Call, +c0: Nt.Ins, +r1: Nt.Res, runs: Gc.Runs(p, max, r1, Hp.Turned.code(e, p, c0, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))), mk: Ah.Turned.is(y, q, max, xs, n0, 1n+a, e),
-  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {Nv.Wds.length(ws2) == n0 : Nat} ->
     Rd.Round(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(Ss.Fix{y, q, max, st, ps}), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, Nat.add(k, p), t, r1):
   match runs:
     case Inl{er}:
@@ -121,7 +121,7 @@ def goes(e: Hp.Turned, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Bl
       Inr{Inr{Inl{(more, fuel.few(Ss.Fix{y, q, max, st, ps}, p, k, few, lt))}}}
 
 def entered.at(+n: Nat, +e: Hp.Turned, +k: Nat, +few: Gc.Le(k, 2n), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Gc.Tree, +t: Ss.Call, mk: Ah.Turned.is(y, q, max, xs, n0, 1n+a, e), runs: (@+p: Nat -> Gc.Runs(p, max, Gc.Fn.run(Nat.add(k, p), f, ws, Hp.State.of(m, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), Hp.Turned.code(e, p, c0, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))),
-  less: (@+p: Nat -> Gc.Lt(p, k) -> {Gc.Fn.run(p, f, ws, Hp.State.of(m, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})) == Nt.Res.more{} : Nt.Res}), body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+  less: (@+p: Nat -> Gc.Lt(p, k) -> {Gc.Fn.run(p, f, ws, Hp.State.of(m, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})) == Nt.Res.more{} : Nt.Res}), body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {Nv.Wds.length(ws2) == n0 : Nat} ->
     Rd.Round(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(Ss.Fix{y, q, max, st, ps}), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))), o: Gc.Alt(Gc.Le(k, n), Gc.Le(1n+n, k))) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, t, Gc.Fn.run(n, f, ws, Hp.State.of(m, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))):
   match o:
     case Inl{le}:
@@ -130,7 +130,7 @@ def entered.at(+n: Nat, +e: Hp.Turned, +k: Nat, +few: Gc.Le(k, 2n), +y: Rt.Layou
     case Inr{+lt}:
       Inr{Inr{Inl{(less(n, K.le.lt(n, k, lt)), K.lt.le.lt(n, k, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), K.le.lt(n, k, lt), K.le.trans(k, 2n, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), few, {==})))}}}
 
-def entered(+n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Gc.Tree, +t: Ss.Call, en: Ah.Enters(y, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), q, max, m, r, g, f, n0, a, c0, ws, xs), body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+def entered(+n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Gc.Tree, +t: Ss.Call, en: Ah.Enters(y, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), q, max, m, r, g, f, n0, a, c0, ws, xs), body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, 1n+a) -> Ss.Here.all(h2, xs, ws2) -> {Nv.Wds.length(ws2) == n0 : Nat} ->
     Rd.Round(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(Ss.Fix{y, q, max, st, ps}), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, t, Gc.Fn.run(n, f, ws, Hp.State.of(m, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))):
   (+e, (+k, (mk, (+le, (runs, less))))) = en
   entered.at(n, e, k, le, y, q, max, st, ps, m, r, g, f, n0, a, c0, ws, xs, t, mk, runs, less, body, M.le.or(k, n))
@@ -147,8 +147,8 @@ def add.none(+n: Nat) -> {Nat.add(0n, n) == n : Nat}:
 
 # LAW: a function runs its code c0 from a heap with room for what it takes, or memory ends
 def begin(m0: Nat, +n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Gc.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +f: Nt.Fn, +n0: Nat, +few: Gc.Le(n0, Gc.Roots.most()), +small: Gc.Le(m0, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins,
-  +found: {Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n0 : Nat}, +xs: Gc.Tree, +pure: Ak.Pure(xs), +holds: Ah.Holds.all(xs, m, new, old, ws), +asks: Gc.Lim.asks(q, xs, m0), +t: Ss.Call, +tight: Gc.Regs.room(r, 0n),
-  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, m0) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+  +found: {Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +len: {Nv.Wds.length(ws) == n0 : Nat}, +xs: Gc.Tree, +pure: Ak.Pure(xs), +holds: Ah.Holds.all(xs, m, new, old, ws), +asks: Gc.Lim.asks(q, xs, m0), +t: Ss.Call, +tight: Gc.Regs.room(r, 0n),
+  body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, m0) -> Ss.Here.all(h2, xs, ws2) -> {Nv.Wds.length(ws2) == n0 : Nat} ->
     Rd.Round(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(Ss.Fix{y, q, max, st, ps}), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, t, Gc.Fn.run(n, f, ws, Hp.State.of(m, r, g), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))):
   match m0:
     case 0n:

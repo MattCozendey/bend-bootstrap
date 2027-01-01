@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Term/lit.bend as L
 import ../Text/impl.bend as X
@@ -11,6 +12,10 @@ import ./scope.bend as Sc
 import ./eta.bend as Et
 import ./model.bend as M
 import ./items.bend as I
+import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
+import ../../Shared/ctrl.bend as Ct
+import ../../Shared/sort.bend as So
 
 # Parts of the emission
 # =====================
@@ -28,11 +33,11 @@ type Chain is Data:
 
 # an argument: its quantity, its type, and its value when its parameter is specialized. Then x is a closed term, as the source has it
 type Pass is Data:
-  Pass{q: T.Quan, x: T.Term, A: T.Term, v: Maybe<&2, T.Term>}
+  Pass{q: Bk.Quan, x: T.Term, A: T.Term, v: Maybe<&2, T.Term>}
 
 type Bound is Data:
   # a let of the kernel: j is its place among the lets of the source
-  Bound{q: T.Quan, l: U32, v: Kr.Ker, j: U32}
+  Bound{q: Bk.Quan, l: U32, v: Kr.Ker, j: U32}
   # a + let of the source that the kernel does not have (Ker.spent)
   Bound.spent{v: Kr.Ker}
 
@@ -144,7 +149,7 @@ type Node is Data:
 def Node.of(t: T.Term) -> Node:
   match t:
     case T.Lam{q, i, e, f}:
-      Node.lam{Bool.not(T.Quan.is_eq(q, T.Q1{})), i, e, f}
+      Node.lam{Bool.not(T.Quan.is_eq(q, Bk.Quan.Q1{})), i, e, f}
     case T.Mat{_, _, _}:
       Node.match{}
     case T.Efq{}:
@@ -175,8 +180,8 @@ def Cols.head(cols: T.Term) -> Maybe<&2, T.Term>:
 def Fun.opt(m: Maybe<&2, S.Fun>) -> Maybe<&2, T.Term>:
   Maybe.map(&2, S.Fun, T.Term, f => S.Fun.dom(f), m)
 
-def Fun.quan(m: Maybe<&2, S.Fun>) -> T.Quan:
-  Maybe.default(&2, T.Quan, Maybe.map(&2, S.Fun, T.Quan, f => S.Fun.quan(f), m), T.Q1{})
+def Fun.quan(m: Maybe<&2, S.Fun>) -> Bk.Quan:
+  Maybe.default(&2, Bk.Quan, Maybe.map(&2, S.Fun, Bk.Quan, f => S.Fun.quan(f), m), Bk.Quan.Q1{})
 
 def Fun.result(m: Maybe<&2, S.Fun>, x: T.Term) -> Maybe<&2, T.Term>:
   Maybe.map(&2, S.Fun, T.Term, f => S.Fun.at(f, x), m)
@@ -191,9 +196,9 @@ def Chains.next(fs: List<&2, Chain>) -> List<&2, Chain>:
       fs
 
 # whether the source copies what comes next, which has the quantity q
-def Chains.two(fs: List<&2, Chain>, q: T.Quan) -> Bool:
+def Chains.two(fs: List<&2, Chain>, q: Bk.Quan) -> Bool:
   match fs q:
-    case _ T.Q2{}:
+    case _ Bk.Quan.Q2{}:
       True{}
     case Con{Chain{_, _, two}, _} _:
       two
@@ -226,9 +231,9 @@ def Chains.scope(fs: List<&2, Chain>, +s: Sc.Scope) -> Sc.Scope:
 def Empty.of(pair: Bool, l: U32) -> Kr.Ker:
   match pair:
     case True{}:
-      Kr.Ker.app{T.Q1{}, Kr.Ker.prj{Kr.Ker.efq{}}, Kr.Ker.var{l}}
+      Kr.Ker.app{Bk.Quan.Q1{}, Kr.Ker.prj{Kr.Ker.efq{}}, Kr.Ker.var{l}}
     case False{}:
-      Kr.Ker.app{T.Q1{}, Kr.Ker.efq{}, Kr.Ker.var{l}}
+      Kr.Ker.app{Bk.Quan.Q1{}, Kr.Ker.efq{}, Kr.Ker.var{l}}
 
 def Fun.empty(m: Maybe<&2, S.Fun>) -> S.C(Bool):
   match m:
@@ -280,7 +285,7 @@ def Fields.lams(n: Nat, +j: U32, f: T.Term) -> T.Term:
     case 0n:
       f
     case 1n+n:
-      T.Lam{T.Q1{}, Field.i(j), T.Nul{}, Fields.lams(n, U32.add(j, 1), f)}
+      T.Lam{Bk.Quan.Q1{}, Field.i(j), T.Nul{}, Fields.lams(n, U32.add(j, 1), f)}
 
 def Fields.vars(n: Nat, +j: U32) -> T.Term:
   match n:
@@ -338,8 +343,8 @@ def Copy.of(F: T.Term, x: T.Term, +f: S.Fun, +s: Sc.Scope) -> S.C(T.Term):
 #
 # A variable that both arms of a match use goes into them as an argument.
 
-def Level.has(+us: T.Tab<U32>, l: U32) -> Bool:
-  Maybe.is_some(&2, U32, T.Tab.get(U32, us, l))
+def Level.has(+us: Tr.Tree<Maybe<&2, U32>>, l: U32) -> Bool:
+  Maybe.is_some(&2, U32, Tr.Tree.get(~U32, us, l))
 
 def Ker.is_level(v: Kr.Ker, l: U32) -> Bool:
   match v:
@@ -365,15 +370,15 @@ def Level.is_data(n: Nat, +i: U32, +l: U32, +s: Sc.Scope) -> S.C(Bool):
     case 1n+n:
       S.C.or(Known.is_data(Sc.Scope.known(s, i), l, s), u => Level.is_data(n, U32.add(i, 1), l, s))
 
-def Quan.is_one(m: Maybe<&2, T.Quan>) -> Bool:
+def Quan.is_one(m: Maybe<&2, Bk.Quan>) -> Bool:
   match m:
-    case Some{T.Q1{}}:
+    case Some{Bk.Quan.Q1{}}:
       True{}
     case _:
       False{}
 
 # those of n levels, from l on, that are used twice, and that no binder may copy
-def Ride.first(n: Nat, +l: U32, +us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.first(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
   match n:
     case 0n:
       S.C.pure(List<&2, U32>, Nil{})
@@ -381,50 +386,54 @@ def Ride.first(n: Nat, +l: U32, +us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U
       do S.C<List<&2, U32>>:
         data : Bool <- S.C.if(Bool, Bool.and(Quan.is_one(Sc.Scope.quan(s, l)), U32.is_gt(Kr.Uses.of(us, l), 1)),
           u => Level.is_data(U32.to_nat(Sc.Scope.d(s)), 0, l, s), u => S.C.pure(Bool, True{}))
-        r : List<&2, U32> <- Ride.first(n, U32.add(l, 1), us, s)
-        return List.append(&2, U32, Bool.pick(List<&2, U32>, data, Nil{}, [l]), r)
+        +r : List<&2, U32> <- Ride.first(n, U32.add(l, 1), us, s)
+        return Bool.pick(List<&2, U32>, data, r, Con{l, r})
 
 # a default's tag and fields ride together
-def Ride.tags(ls: List<&2, U32>, +tags: List<&2, U32>, acc: List<&2, U32>) -> List<&2, U32>:
+def Ride.tags.go(ls: List<&2, U32>, +ts: Se.Keys(), +acc: Se.Keys()) -> Se.Keys():
   match ls:
     case Nil{}:
       acc
     case Con{+l, r}:
-      Ride.tags(r, tags, I.U32s.adds(Bool.pick(List<&2, U32>, C.U32s.has(tags, l), [l, U32.add(l, 1)],
-        Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), C.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
+      +acc1 = Ct.If(~Se.Keys(), Se.Keys.has(ts, l),
+        u => Se.Keys.add(Se.Keys.add(acc, l), U32.add(l, 1)),
+        u => Ct.If(~Se.Keys(), Bool.and(Bool.not(U32.is_zero(l)), Se.Keys.has(ts, U32.sub(l, 1))),
+          u1 => Se.Keys.add(Se.Keys.add(acc, U32.sub(l, 1)), l),
+          u1 => Se.Keys.add(acc, l)))
+      Ride.tags.go(r, ts, acc1)
+
+def Ride.tags(ls: List<&2, U32>, tags: List<&2, U32>, acc: Se.Keys()) -> Se.Keys():
+  match tags:
+    case Nil{}:
+      Se.Keys.adds(ls, acc)
+    case Con{t, more}:
+      Ride.tags.go(ls, Se.Keys.of_list(Con{t, more}), acc)
 
 # the levels that o names
-def Levels.of(t: T.Tab<U32>, +at: U32, +by: U32) -> List<&2, U32>:
-  match t:
-    case T.Tip{}:
-      Nil{}
-    case T.Bin{m, l, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, Maybe.is_some(&2, U32, m), [at], Nil{}),
-        List.append(&2, U32, Levels.of(l, U32.add(at, by), U32.add(by, by)), Levels.of(r, U32.add(at, U32.add(by, by)), U32.add(by, by))))
-
 def Ker.levels(o: Kr.Ker) -> List<&2, U32>:
-  Levels.of(Kr.Ker.uses(o), 0, 1)
+  Tr.Tree.keys(~U32, Kr.Ker.uses(o))
 
-def Levels.any_in(ls: List<&2, U32>, +ks: List<&2, U32>) -> Bool:
+def Levels.any_in(ls: List<&2, U32>, +ks: Se.Keys()) -> Bool:
   match ls:
     case Nil{}:
       False{}
     case Con{l, r}:
-      Bool.or(C.U32s.has(ks, l), Levels.any_in(r, ks))
+      Ct.If(~Bool, Se.Keys.has(ks, l), u => True{}, u => Levels.any_in(r, ks))
 
-def Levels.any_used(ls: List<&2, U32>, +us: T.Tab<U32>) -> Bool:
+def Levels.any_used(ls: List<&2, U32>, +us: Tr.Tree<Maybe<&2, U32>>) -> Bool:
   match ls:
     case Nil{}:
       False{}
     case Con{l, r}:
-      Bool.or(Level.has(us, l), Levels.any_used(r, us))
+      Ct.If(~Bool, Level.has(us, l), u => True{}, u => Levels.any_used(r, us))
 
-def Levels.without(ls: List<&2, U32>, +ks: List<&2, U32>) -> List<&2, U32>:
+def Levels.without(ls: List<&2, U32>, +ks: Se.Keys()) -> List<&2, U32>:
   match ls:
     case Nil{}:
       Nil{}
     case Con{+l, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, C.U32s.has(ks, l), Nil{}, [l]), Levels.without(r, ks))
+      +tail = Levels.without(r, ks)
+      Bool.pick(List<&2, U32>, Se.Keys.has(ks, l), tail, Con{l, tail})
 
 def Known.levels(m: Maybe<&2, Sc.Known>) -> List<&2, U32>:
   match m:
@@ -461,13 +470,16 @@ def Typed.is_alias(o: Sc.Typed) -> Bool:
       False{}
 
 # those of the first n variables of the source that one of the levels vs stands for
-def Ride.vars(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope) -> List<&2, U32>:
+def Ride.vars.go(n: Nat, +vs: Se.Keys(), +s: Sc.Scope, +acc: List<&2, U32>) -> List<&2, U32>:
   match n:
     case 0n:
-      Nil{}
+      acc
     case 1n++p:
       +i = U32.from_nat(p)
-      List.append(&2, U32, Ride.vars(p, vs, s), Bool.pick(List<&2, U32>, Levels.any_in(Known.levels(Sc.Scope.known(s, i)), vs), [i], Nil{}))
+      Ride.vars.go(p, vs, s, Bool.pick(List<&2, U32>, Levels.any_in(Known.levels(Sc.Scope.known(s, i)), vs), Con{i, acc}, acc))
+
+def Ride.vars(n: Nat, vs: Se.Keys(), s: Sc.Scope) -> List<&2, U32>:
+  Ride.vars.go(n, vs, s, Nil{})
 
 def Ride.typed(A: Maybe<&2, T.Term>, js: List<&2, U32>, d: U32) -> S.C(Bool):
   match A js:
@@ -477,63 +489,55 @@ def Ride.typed(A: Maybe<&2, T.Term>, js: List<&2, U32>, d: U32) -> S.C(Bool):
       S.C.pure(Bool, False{})
 
 # vs, with the variable i when it is used and its type names one of them
-def Ride.more(+i: U32, +vs: List<&2, U32>, +us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.more(+i: U32, +vs: Se.Keys(), +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(Se.Keys()):
   +k = Sc.Scope.known(s, i)
   +ls = Levels.without(Known.levels(k), vs)
-  do S.C<List<&2, U32>>:
+  do S.C<Se.Keys()>:
     hit : Bool <- S.C.if(Bool, Levels.any_used(ls, us), u => Ride.typed(Known.type(k), Ride.vars(U32.to_nat(i), vs, s), Sc.Scope.d(s)), u => S.C.pure(Bool, False{}))
-    return List.append(&2, U32, vs, Bool.pick(List<&2, U32>, hit, ls, Nil{}))
+    return Ct.If(~Se.Keys(), hit, u => Se.Keys.adds(ls, vs), u => vs)
 
-def Ride.mores(n: Nat, +i: U32, +vs: List<&2, U32>, +us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.mores(n: Nat, +i: U32, +vs: Se.Keys(), +us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(Se.Keys()):
   match n:
     case 0n:
-      S.C.pure(List<&2, U32>, vs)
+      S.C.pure(Se.Keys(), vs)
     case 1n+n:
-      S.C.if(List<&2, U32>, List.is_empty(&2, U32, vs), u => S.C.pure(List<&2, U32>, Nil{}),
-        u => S.C.bind(List<&2, U32>, List<&2, U32>, Ride.more(i, vs, us, s), ws => Ride.mores(n, U32.add(i, 1), ws, us, s)))
-
-def U32s.insert(ks: List<&2, U32>, +k: U32) -> List<&2, U32>:
-  match ks:
-    case Nil{}:
-      [k]
-    case Con{+j, +r}:
-      Bool.pick(List<&2, U32>, U32.is_lt(k, j), Con{k, Con{j, r}}, Con{j, U32s.insert(r, k)})
-
-def U32s.sort(ks: List<&2, U32>) -> List<&2, U32>:
-  match ks:
-    case Nil{}:
-      Nil{}
-    case Con{k, r}:
-      U32s.insert(U32s.sort(r), k)
+      S.C.if(Se.Keys(), Se.Keys.is_empty(vs), u => S.C.pure(Se.Keys(), Se.Keys.empty()),
+        u => S.C.bind(Se.Keys(), Se.Keys(), Ride.more(i, vs, us, s), ws => Ride.mores(n, U32.add(i, 1), ws, us, s)))
 
 # the levels that ride into the arms of a match with the uses us
-def Ride.of(+us: T.Tab<U32>, +s: Sc.Scope) -> S.C(List<&2, U32>):
+def Ride.of(+us: Tr.Tree<Maybe<&2, U32>>, +s: Sc.Scope) -> S.C(List<&2, U32>):
   do S.C<List<&2, U32>>:
     a : List<&2, U32> <- Ride.first(U32.to_nat(Sc.Scope.D(s)), 0, us, s)
-    b : List<&2, U32> <- Ride.mores(U32.to_nat(Sc.Scope.d(s)), 0, Ride.tags(a, Sc.Scope.tags(s), Nil{}), us, s)
-    return U32s.sort(b)
+    b : Se.Keys() <- Ride.mores(U32.to_nat(Sc.Scope.d(s)), 0, Ride.tags(a, Sc.Scope.tags(s), Se.Keys.empty()), us, s)
+    return So.Sort.by(~U32, ~(x => y => U32.is_lt(x, y)), Se.Keys.to_list(b))
 
-def Quan.used(n: U32) -> T.Quan:
-  Bool.pick(T.Quan, U32.is_zero(n), T.Q0{}, T.Q1{})
+def Quan.used(n: U32) -> Bk.Quan:
+  Bool.pick(Bk.Quan, U32.is_zero(n), Bk.Quan.Q0{}, Bk.Quan.Q1{})
+
+def Dry.args.cons(has: Bool, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>, rest: List<&2, Kr.Ker.Arg>) -> List<&2, Kr.Ker.Arg>:
+  match has:
+    case True{}:
+      Con{Kr.Ker.Arg.of{Quan.used(Kr.Uses.of(us, l)), Kr.Ker.var{l}}, rest}
+    case False{}:
+      rest
 
 # those of n levels, from l on, that are used, as arguments
-def Dry.args(n: Nat, +l: U32, +us: T.Tab<U32>) -> List<&2, Kr.Ker.Arg>:
+def Dry.args(n: Nat, +l: U32, +us: Tr.Tree<Maybe<&2, U32>>) -> List<&2, Kr.Ker.Arg>:
   match n:
     case 0n:
       Nil{}
     case 1n+n:
-      List.append(&2, Kr.Ker.Arg, Bool.pick(List<&2, Kr.Ker.Arg>, Level.has(us, l), [Kr.Ker.Arg.of{Quan.used(Kr.Uses.of(us, l)), Kr.Ker.var{l}}], Nil{}),
-        Dry.args(n, U32.add(l, 1), us))
+      Dry.args.cons(Level.has(us, l), l, us, Dry.args(n, U32.add(l, 1), us))
 
 def Ride.args(cv: List<&2, U32>, +s: Sc.Scope) -> List<&2, Kr.Ker.Arg>:
   match cv:
     case Nil{}:
       Nil{}
     case Con{+l, r}:
-      Con{Kr.Ker.Arg.of{Maybe.default(&2, T.Quan, Sc.Scope.quan(s, l), T.Q1{}), Kr.Ker.var{l}}, Ride.args(r, s)}
+      Con{Kr.Ker.Arg.of{Maybe.default(&2, Bk.Quan, Sc.Scope.quan(s, l), Bk.Quan.Q1{}), Kr.Ker.var{l}}, Ride.args(r, s)}
 
 # λt => λf => b, which bind a default's tag and its fields. b uses one of them twice: both copy
-def Ker.lams2(q: T.Quan, +l: U32, b: Kr.Ker) -> Kr.Ker:
+def Ker.lams2(q: Bk.Quan, +l: U32, b: Kr.Ker) -> Kr.Ker:
   +g = Kr.Ker.used(b)
   +us = Kr.Ker.uses(g)
   +r = Kr.Quan.copies(Kr.Quan.copies(q, us, l), us, U32.add(l, 1))
@@ -550,20 +554,52 @@ def Ker.free_if(two: Bool, o: Kr.Ker) -> Kr.Ker:
 # Lets
 # ----
 
+type Wrapped is Data:
+  Wrapped{us: Tr.Tree<Maybe<&2, U32>>, x: Kr.Ker}
+
+def Wrapped.of(f: Kr.Ker) -> Wrapped:
+  match f:
+    case Kr.Ker.use{us, x}:
+      Wrapped{us, x}
+    case +f:
+      Wrapped{Kr.Uses.go(f, True{}, Tr.Tree.none{}), f}
+
+def Wrapped.ker(w: Wrapped) -> Kr.Ker:
+  match w:
+    case Wrapped{us, x}:
+      Kr.Ker.use{us, x}
+
+def Bounds.wrap.let(q: Bk.Quan, +l: U32, +v: Kr.Ker, w: Wrapped) -> Wrapped:
+  match w:
+    case Wrapped{+us, x}:
+      +q1 = Kr.Quan.copies(q, us, l)
+      Wrapped{Kr.Uses.go(v, Kr.Quan.runs(True{}, q1), us), Kr.Ker.let{q1, l, v, x}}
+
+def Bounds.wrap.spent(v: Kr.Ker, w: Wrapped) -> Wrapped:
+  match w:
+    case Wrapped{us, x}:
+      Wrapped{Kr.Uses.join(Kr.Uses.mask(Kr.Ker.uses(v), 12), True{}, us), x}
+
+def Bounds.wrap.go(bs: List<&2, Bound>, f: Kr.Ker) -> Wrapped:
+  match bs:
+    case Nil{}:
+      Wrapped.of(f)
+    case Con{Bound{q, l, v, _}, r}:
+      Bounds.wrap.let(q, l, v, Bounds.wrap.go(r, f))
+    case Con{Bound.spent{v}, r}:
+      Bounds.wrap.spent(v, Bounds.wrap.go(r, f))
+
 def Bounds.wrap(bs: List<&2, Bound>, f: Kr.Ker) -> Kr.Ker:
   match bs:
     case Nil{}:
       f
-    case Con{Bound{q, +l, v, _}, r}:
-      +g = Kr.Ker.used(Bounds.wrap(r, f))
-      Kr.Ker.let{Kr.Quan.copies(q, Kr.Ker.uses(g), l), l, v, g}
-    case Con{Bound.spent{v}, r}:
-      Kr.Ker.spent(v, Bounds.wrap(r, f))
+    case Con{b, r}:
+      Wrapped.ker(Bounds.wrap.go(Con{b, r}, f))
 
 # what a let of the quantity q leaves when the kernel does not have it
-def Bounds.spent(q: T.Quan, v: Kr.Ker) -> List<&2, Bound>:
+def Bounds.spent(q: Bk.Quan, v: Kr.Ker) -> List<&2, Bound>:
   match q:
-    case T.Q2{}:
+    case Bk.Quan.Q2{}:
       [Bound.spent{v}]
     case _:
       Nil{}
@@ -595,65 +631,61 @@ def Levels.add(m: Maybe<&2, U32>, ls: List<&2, U32>) -> List<&2, U32>:
     case None{}:
       ls
 
-# t is a call: ls, with the levels of its live arguments that are variables when its head is k
-def Self.args(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: List<&2, U32>) -> List<&2, U32>:
+# ls, with each level that some call of k in t has as a live argument; here collects live arg levels along an app spine
+def Self.levels.go(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: Se.Keys()) -> Se.Keys():
   match t:
-    case Kr.Ker.app{q, f, x}:
-      Self.args(f, k, Bool.pick(List<&2, U32>, T.Quan.is_none(q), here, Levels.add(Kr.Ker.level(x), here)), ls)
+    case Kr.Ker.app{q, f, +x}:
+      +ls1 = Self.levels.go(x, k, Nil{}, ls)
+      +here1 = Ct.If(~List<&2, U32>, T.Quan.is_none(q), u => here, u => Levels.add(Kr.Ker.level(x), here))
+      Self.levels.go(f, k, here1, ls1)
     case Kr.Ker.use{_, x}:
-      Self.args(x, k, here, ls)
+      Self.levels.go(x, k, here, ls)
     case Kr.Ker.ref{j}:
-      Bool.pick(List<&2, U32>, U32.is_eq(j, k), List.append(&2, U32, here, ls), ls)
+      Ct.If(~Se.Keys(), U32.is_eq(j, k), u => Se.Keys.adds(here, ls), u => ls)
+    case Kr.Ker.ann{x, X}:
+      Self.levels.go(x, k, Nil{}, Self.levels.go(X, k, Nil{}, ls))
+    case Kr.Ker.let{_, _, v, f}:
+      Self.levels.go(v, k, Nil{}, Self.levels.go(f, k, Nil{}, ls))
+    case Kr.Ker.typ{q}:
+      Self.levels.go(q, k, Nil{}, ls)
+    case Kr.Ker.min{a, b}:
+      Self.levels.go(a, k, Nil{}, Self.levels.go(b, k, Nil{}, ls))
+    case Kr.Ker.all{_, _, A, B}:
+      Self.levels.go(A, k, Nil{}, Self.levels.go(B, k, Nil{}, ls))
+    case Kr.Ker.sig{_, _, A, B}:
+      Self.levels.go(A, k, Nil{}, Self.levels.go(B, k, Nil{}, ls))
+    case Kr.Ker.lam{_, _, f}:
+      Self.levels.go(f, k, Nil{}, ls)
+    case Kr.Ker.tup{_, a, b}:
+      Self.levels.go(a, k, Nil{}, Self.levels.go(b, k, Nil{}, ls))
+    case Kr.Ker.prj{h}:
+      Self.levels.go(h, k, Nil{}, ls)
+    case Kr.Ker.mat{_, h, m}:
+      Self.levels.go(h, k, Nil{}, Self.levels.go(m, k, Nil{}, ls))
+    case Kr.Ker.eql{a, b, X}:
+      Self.levels.go(a, k, Nil{}, Self.levels.go(b, k, Nil{}, Self.levels.go(X, k, Nil{}, ls)))
+    case Kr.Ker.rwt{e, _, P, f}:
+      Self.levels.go(e, k, Nil{}, Self.levels.go(P, k, Nil{}, Self.levels.go(f, k, Nil{}, ls)))
     case _:
       ls
 
-# ls, with each level that some call of k in t has as a live argument
-def Self.levels(t: Kr.Ker, +k: U32, ls: List<&2, U32>) -> List<&2, U32>:
-  match t:
-    case Kr.Ker.app{+q, +f, +x}:
-      Self.levels(f, k, Self.levels(x, k, Self.args(Kr.Ker.app{q, f, x}, k, Nil{}, ls)))
-    case Kr.Ker.use{_, x}:
-      Self.levels(x, k, ls)
-    case Kr.Ker.ann{x, X}:
-      Self.levels(x, k, Self.levels(X, k, ls))
-    case Kr.Ker.let{_, _, v, f}:
-      Self.levels(v, k, Self.levels(f, k, ls))
-    case Kr.Ker.typ{q}:
-      Self.levels(q, k, ls)
-    case Kr.Ker.min{a, b}:
-      Self.levels(a, k, Self.levels(b, k, ls))
-    case Kr.Ker.all{_, _, A, B}:
-      Self.levels(A, k, Self.levels(B, k, ls))
-    case Kr.Ker.sig{_, _, A, B}:
-      Self.levels(A, k, Self.levels(B, k, ls))
-    case Kr.Ker.lam{_, _, f}:
-      Self.levels(f, k, ls)
-    case Kr.Ker.tup{_, a, b}:
-      Self.levels(a, k, Self.levels(b, k, ls))
-    case Kr.Ker.prj{h}:
-      Self.levels(h, k, ls)
-    case Kr.Ker.mat{_, h, m}:
-      Self.levels(h, k, Self.levels(m, k, ls))
-    case Kr.Ker.eql{a, b, X}:
-      Self.levels(a, k, Self.levels(b, k, Self.levels(X, k, ls)))
-    case Kr.Ker.rwt{e, _, P, f}:
-      Self.levels(e, k, Self.levels(P, k, Self.levels(f, k, ls)))
-    case _:
-      ls
+def Self.levels(t: Kr.Ker, +k: U32, ls: Se.Keys()) -> Se.Keys():
+  Self.levels.go(t, k, Nil{}, ls)
 
 # the places of the lets bs that a self-call takes as they are; ls: the levels of the live arguments of the self-calls
-def Bounds.hit(bs: List<&2, Bound>, +ls: List<&2, U32>) -> List<&2, U32>:
+def Bounds.hit(bs: List<&2, Bound>, +ls: Se.Keys()) -> List<&2, U32>:
   match bs:
     case Nil{}:
       Nil{}
     case Con{Bound{_, l, v, j}, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), C.U32s.has(ls, l)), [j], Nil{}), Bounds.hit(r, ls))
+      +tail = Bounds.hit(r, ls)
+      Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), Se.Keys.has(ls, l)), Con{j, tail}, tail)
     case Con{_, r}:
       Bounds.hit(r, ls)
 
 # the lets that a self-call in f takes as they are: their places
 def Bounds.taken(bs: List<&2, Bound>, f: Kr.Ker, self: U32) -> List<&2, U32>:
-  Bounds.hit(bs, Self.levels(f, self, Nil{}))
+  Bounds.hit(bs, Self.levels(f, self, Se.Keys.empty()))
 
 # the environment e, where each of the lets bs is the next level
 def Lets.levels(bs: T.Term, +d: U32, e: T.Term) -> T.Term:
@@ -973,7 +1005,7 @@ def Lam.at(t: T.Term, x: T.Term) -> T.Term:
 def Lam.twice(m: Maybe<&2, S.Fun>, twice: Bool, +s: Sc.Scope) -> S.C(Bool):
   match m twice:
     case Some{+f} True{}:
-      S.C.if(Bool, T.Quan.is_eq(S.Fun.quan(f), T.Q1{}), u => do S.C<Bool>:
+      S.C.if(Bool, T.Quan.is_eq(S.Fun.quan(f), Bk.Quan.Q1{}), u => do S.C<Bool>:
         k : U32 <- Sc.C.kind(S.Fun.dom(f), s)
         S.C.if(Bool, U32.is_eq(k, 1), u => do S.C<Bool>:
           A : T.Term <- S.C.wnf(S.Fun.dom(f))
@@ -982,13 +1014,6 @@ def Lam.twice(m: Maybe<&2, S.Fun>, twice: Bool, +s: Sc.Scope) -> S.C(Bool):
           return Bool.not(Bool.or(Term.is_eql(A), U32.is_eq(j, 2))), u => S.C.pure(Bool, False{})), u => S.C.pure(Bool, False{}))
     case _ _:
       S.C.pure(Bool, False{})
-
-def Ref.name(t: T.Term) -> U32:
-  match t:
-    case T.Ref{k}:
-      k
-    case _:
-      X.K.none
 
 def Passed.of(A: Maybe<&2, T.Term>, xs: T.Term, n: Nat, k: U32, s: Sc.Scope) -> S.C(Passed):
   match A xs:
@@ -1033,7 +1058,7 @@ def Bins.ones(ps: List<&2, Kr.Ker.Bin>) -> List<&2, U32>:
   match ps:
     case Nil{}:
       Nil{}
-    case Con{Kr.Ker.Bin.of{T.Q1{}, l, _}, r}:
+    case Con{Kr.Ker.Bin.of{Bk.Quan.Q1{}, l, _}, r}:
       Con{l, Bins.ones(r)}
     case Con{_, r}:
       Bins.ones(r)
@@ -1043,7 +1068,7 @@ def Levels.args(ls: List<&2, U32>) -> List<&2, Kr.Ker.Arg>:
     case Nil{}:
       Nil{}
     case Con{l, r}:
-      Con{Kr.Ker.Arg.of{T.Q1{}, Kr.Ker.var{l}}, Levels.args(r)}
+      Con{Kr.Ker.Arg.of{Bk.Quan.Q1{}, Kr.Ker.var{l}}, Levels.args(r)}
 
 def Equ.opt(t: T.Term) -> Maybe<&2, C.Equ>:
   match t:

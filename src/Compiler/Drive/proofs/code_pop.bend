@@ -6,8 +6,9 @@
 
 import Base
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -30,25 +31,7 @@ def entry(empty: Bool, n: Nat, r: Nat) -> Nat:
       1n+Nat.add(n, r)
 
 def entry.eq(a: Cd.Val, +n: Nat, +r: Nat) -> {Sp.Entry.words(a, n, r) == entry(Ta.is_nil(a), n, r) : Nat}:
-  match a:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Nat, a, x => Sp.Entry.words(x, n, r), x => entry(Ta.is_nil(x), n, r), {==})
 
 def entry.step(b: Bool, +n: Nat, +r: Nat, +r2: Nat, +k: Nat, h: Ki.Le(r2, 1n+Nat.add(k, r))) -> Ki.Le(entry(b, n, r2), 1n+Nat.add(k, entry(b, n, r))):
   match b:

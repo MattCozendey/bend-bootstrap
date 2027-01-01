@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -11,13 +12,14 @@ import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
+import ./proposer.bend as Ops
 import ./solver_check.bend as Ck
 import ./solver_found.bend as F
 import ./solver_page.bend as P
 import ./solver_rows.bend as Rw
 import ./solver_went.bend as Wt
 import ../search.bend as Se
-import ../proposal.bend as Pr
+import ./ctx.bend as Ctx
 
 # A found has a body for each hole: Law.Bodies
 # ============================================
@@ -25,11 +27,11 @@ import ../proposal.bend as Pr
 # The names of the book
 # ---------------------
 
-def name_put(b: Bool, +j: F.Name(), +k: F.Name(), +x: Bool, +s: Nm.Trie<Bool>, -r: Bool, ih: {Y.Marks.has(k, s) == r : Bool}, +e: {Sd.Name.is_eq(j, k) == b : Bool}) ->
+def name_put(b: Bool, +j: F.Name(), +k: F.Name(), +x: Bool, +s: Ctx.Marks(), -r: Bool, ih: {Y.Marks.has(k, s) == r : Bool}, +e: {Sd.Name.is_eq(j, k) == b : Bool}) ->
   {Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{x}, s)) == Bool.or(b, r) : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, e) : {Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{x}, s)) == True{} : Bool}
+      %Np.name.eq(j, k, e) : Bo.True(Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{x}, s)))
       Equal.cong(Maybe<&2, Bool>, Bool, m => Ck.is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{x}, s)), Some{x}, Np.get.same(Bool, j, Some{x}, s))
     case False{}:
       Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{x}, s)), Y.Marks.has(k, s), r,
@@ -50,24 +52,20 @@ def Good(bad: Maybe<&2, V.Misnamed>) -> Data:
 def not_good(-G: Type, -m: V.Misnamed, h: Good(Some{m})) -> G:
   K.ft(G, Equal.cong(Maybe<&2, V.Misnamed>, Bool, x => Maybe.is_some(&2, V.Misnamed, x), Some{m}, None{}, h))
 
-def name_good(m: Maybe<&2, Bool>, -k: F.Name(), -rest: Maybe<&2, V.Misnamed>, h: Good(V.Name.missing(m, k, rest))) -> Sp.And<{Ck.is_marked(m) == True{} : Bool}, Good(rest)>:
+def name_good(m: Maybe<&2, Bool>, -k: F.Name(), -rest: Maybe<&2, V.Misnamed>, h: Good(V.Name.missing(m, k, rest))) -> Sp.And<Bo.True(Ck.is_marked(m)), Good(rest)>:
   match m:
     case Some{_}:
       Sp.And{{==}, h}
     case None{}:
-      not_good(Sp.And<{False{} == True{} : Bool}, Good(rest)>, V.Misnamed{False{}, k}, h)
+      not_good(Sp.And<Bo.True(False{}), Good(rest)>, V.Misnamed{False{}, k}, h)
 
-def both(-a: Bool, -b: Bool, x: {a == True{} : Bool}, y: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, x) : {Bool.and(_, b) == True{} : Bool}
-  y
-
-def known_step(+k: F.Name(), +ks: F.Names(), -rest: List<&2, D.Asked>, x: Sp.And<{Ck.is_marked(Nm.Trie.get(Bool, k, V.Names.of(ks))) == True{} : Bool}, Good(V.Asked.bad(rest, V.Names.of(ks)))>,
-  ih: Good(V.Asked.bad(rest, V.Names.of(ks))) -> {Sl.Asked.Known(rest, ks) == True{} : Bool}) -> {Bool.and(Th.Names.has(ks, k), Sl.Asked.Known(rest, ks)) == True{} : Bool}:
+def known_step(+k: F.Name(), +ks: F.Names(), -rest: List<&2, D.Asked>, x: Sp.And<Bo.True(Ck.is_marked(Nm.Trie.get(Bool, k, V.Names.of(ks)))), Good(V.Asked.bad(rest, V.Names.of(ks)))>,
+  ih: Good(V.Asked.bad(rest, V.Names.of(ks))) -> Bo.True(Sl.Asked.Known(rest, ks))) -> Bo.True(Bool.and(Th.Names.has(ks, k), Sl.Asked.Known(rest, ks))):
   match x:
     case Sp.And{a, b}:
-      both(Th.Names.has(ks, k), Sl.Asked.Known(rest, ks), (%named(ks, k) : {_ == True{} : Bool}; a), ih(b))
+      Bo.and.i(Th.Names.has(ks, k), Sl.Asked.Known(rest, ks), (%named(ks, k) : Bo.True(_); a), ih(b))
 
-def known(asked: List<&2, D.Asked>, +ks: F.Names(), h: Good(V.Asked.bad(asked, V.Names.of(ks)))) -> {Sl.Asked.Known(asked, ks) == True{} : Bool}:
+def known(asked: List<&2, D.Asked>, +ks: F.Names(), h: Good(V.Asked.bad(asked, V.Names.of(ks)))) -> Bo.True(Sl.Asked.Known(asked, ks)):
   match asked:
     case Nil{}:
       {==}
@@ -81,13 +79,13 @@ def goals_good(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, r: Contract.
     case None{}:
       {==}
 
-def question_known(q: D.Question, +i: D.Instance, -names: Nm.Trie<Bool>, -ks: F.Names(), en: {names == V.Names.of(Sl.Defs.names(Sl.Instance.book(i))) : Nm.Trie<Bool>}, ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}) -> Sl.Question.Known(i, q):
+def question_known(q: D.Question, +i: D.Instance, -names: Ctx.Marks(), -ks: F.Names(), en: {names == V.Names.of(Sl.Defs.names(Sl.Instance.book(i))) : Ctx.Marks()}, ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}) -> Sl.Question.Known(i, q):
   match q:
     case D.Question{+asked, +r}:
       +ea2 : {V.Question.ask(D.Question{asked, r}, V.Names.of(Sl.Defs.names(Sl.Instance.book(i)))) == V.Ask.goals{ks} : V.Ask} = (%en : {V.Question.ask(D.Question{asked, r}, _) == V.Ask.goals{ks} : V.Ask}; ea)
       known(asked, Sl.Defs.names(Sl.Instance.book(i)), goals_good(V.Asked.bad(asked, V.Names.of(Sl.Defs.names(Sl.Instance.book(i)))), asked, r, ks, ea2))
 
-def valid_known(+q: D.Question, +i: D.Instance, -w: List<&2, Bk.Term>, v: F.Valid<i, q, w>) -> Sl.Question.Known(i, q):
+def valid_known(+q: D.Question, +i: D.Instance, -w: Ctx.Terms(), v: F.Valid<i, q, w>) -> Sl.Question.Known(i, q):
   match v:
     case F.Valid{names, en, ks, _, _, _, _, _, ea, _, _, _, _}:
       question_known(q, i, names, ks, en, ea)
@@ -95,20 +93,17 @@ def valid_known(+q: D.Question, +i: D.Instance, -w: List<&2, Bk.Term>, v: F.Vali
 # The page
 # --------
 
-def World() -> Data:
-  List<&2, Bk.Term>
-
 def Say(-p: V.Page, at: Nat, y: V.Say) -> Data:
   {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}
 
 def Bodies(-p: V.Page, i: D.Instance, batch: List<&2, D.Question>, at: Nat) -> Type:
-  Sigma<Contract.Asked(D.domain(), batch, at, q => Sl.Question.Known(i, q)), _ => Sigma<List<&2, Bk.Term>, world => Sigma<
-    {List.length(&2, Bk.Term, world) == List.length(&2, List<&2, Word(8n)>, Sl.Instance.open(i)) : Nat}, _ => Sp.Witnesses<p, at, world>>>>
+  Sigma<Contract.Asked(D.domain(), batch, at, q => Sl.Question.Known(i, q)), _ => Sigma<Ctx.Terms(), world => Sigma<
+    {List.length(&2, Bk.Term, world) == List.length(&2, Ctx.Name(), Sl.Instance.open(i)) : Nat}, _ => Sp.Witnesses<p, at, world>>>>
 
-def told_of(-room: Bool, -w: World(), -told: Maybe<&2, World()>, er: {room == True{} : Bool}, et: {V.Told.of(room, w) == told : Maybe<&2, World()>}) -> {told == Some{w} : Maybe<&2, World()>}:
-  Equal.sym(Maybe<&2, World()>, Some{w}, told, (%er : {V.Told.of(_, w) == told : Maybe<&2, World()>}; et))
+def told_of(-room: Bool, -w: Ctx.World(), -told: Maybe<&2, Ctx.World()>, er: Bo.True(room), et: {V.Told.of(room, w) == told : Maybe<&2, Ctx.World()>}) -> {told == Some{w} : Maybe<&2, Ctx.World()>}:
+  Equal.sym(Maybe<&2, Ctx.World()>, Some{w}, told, (%er : {V.Told.of(_, w) == told : Maybe<&2, Ctx.World()>}; et))
 
-def with_found(-p: V.Page, +i: D.Instance, -batch: List<&2, D.Question>, -at: Nat, +q: D.Question, -room: Bool, -told: Maybe<&2, World()>, er: {room == True{} : Bool}, e: Say(p, at, V.Say.found{told}), eq: P.At(batch, at, q), x: F.Found<i, q, room, told>) ->
+def with_found(-p: V.Page, +i: D.Instance, -batch: List<&2, D.Question>, -at: Nat, +q: D.Question, -room: Bool, -told: Maybe<&2, Ctx.World()>, er: Bo.True(room), e: Say(p, at, V.Say.found{told}), eq: P.At(batch, at, q), x: F.Found<i, q, room, told>) ->
   Bodies(p, i, batch, at):
   match x:
     case F.Found{+w, v, len, et}:
@@ -121,7 +116,7 @@ def is_found(v: Contract.Verdict) -> Bool:
     case _:
       False{}
 
-def with_say(-p: V.Page, y: V.Say, +c: V.Compiled, +i: D.Instance, -batch: List<&2, D.Question>, -at: Nat, +q: D.Question, +room: Bool, er: {room == True{} : Bool}, e: Say(p, at, y), eq: P.At(batch, at, q), ey: {V.Say.of(c, q, room) == y : V.Say},
+def with_say(-p: V.Page, y: V.Say, +c: V.Compiled, +i: D.Instance, -batch: List<&2, D.Question>, -at: Nat, +q: D.Question, +room: Bool, er: Bo.True(room), e: Say(p, at, y), eq: P.At(batch, at, q), ey: {V.Say.of(c, q, room) == y : V.Say},
   ev: {Sp.Say.verdict(y) == Contract.Verdict.Found{} : Contract.Verdict}, r: Sp.Represents(c, i)) -> Bodies(p, i, batch, at):
   match y:
     case V.Say.found{+told}:
@@ -129,20 +124,20 @@ def with_say(-p: V.Page, y: V.Say, +c: V.Compiled, +i: D.Instance, -batch: List<
     case V.Say.unknown{hs}:
       K.ff(Bodies(p, i, batch, at), Equal.cong(Contract.Verdict, Bool, v => is_found(v), Contract.Verdict.Unknown{}, Contract.Verdict.Found{}, ev))
 
-def with_of(-p: V.Page, +y: V.Say, +c: V.Compiled, +i: D.Instance, -batch: List<&2, D.Question>, -at: Nat, +room: Bool, er: {room == True{} : Bool}, e: Say(p, at, y),
+def with_of(-p: V.Page, +y: V.Say, +c: V.Compiled, +i: D.Instance, -batch: List<&2, D.Question>, -at: Nat, +room: Bool, er: Bo.True(room), e: Say(p, at, y),
   ev: {Sp.Say.verdict(y) == Contract.Verdict.Found{} : Contract.Verdict}, r: Sp.Represents(c, i), x: Rw.Of<batch, c, room, at, y>) -> Bodies(p, i, batch, at):
   match x:
     case Rw.Of{+q, eq, ey}:
       with_say(p, y, c, i, batch, at, q, room, er, e, eq, ey, ev, r)
 
-def with_gives(+m: Nat, +batch: List<&2, D.Question>, +next: Nat, +c: V.Compiled, +i: D.Instance, +room: Bool, er: {room == True{} : Bool}, r: Sp.Represents(c, i), +at: Nat,
+def with_gives(+m: Nat, +batch: List<&2, D.Question>, +next: Nat, +c: V.Compiled, +i: D.Instance, +room: Bool, er: Bo.True(room), r: Sp.Represents(c, i), +at: Nat,
   g: Sp.Gives<V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, at, Contract.Verdict.Found{}>) -> Bodies(V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, i, batch, at):
   match g:
     case Sp.Gives{+y, +e, ev}:
       with_of(V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, y, c, i, batch, at, room, er, e, ev, r, Rw.of_page(m, batch, next, at, c, room, y, e))
 
-def room(+limits: Contract.Limits, h: Sl.Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits))) -> {P.Limits.room(limits) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_zero(Contract.Limits.max_witnesses_per_answer(limits)), False{}, h) : {Bool.not(_) == True{} : Bool}
+def room(+limits: Contract.Limits, h: Sl.Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits))) -> Bo.True(P.Limits.room(limits)):
+  %Equal.sym(Bool, U32.is_zero(Contract.Limits.max_witnesses_per_answer(limits)), False{}, h) : Bo.True(Bool.not(_))
   {==}
 
 def went_ok(-i: D.Instance, -c: V.Compiled, -fuel: U32, -c2: V.Compiled, -fuel2: U32, w: Rw.Went<i, c, fuel, c2, fuel2>) -> Sp.Represents(c2, i):
@@ -155,11 +150,11 @@ def with_page(+c: V.Compiled, +next: Nat, +i: D.Instance, +batch: List<&2, D.Que
   with_gives(P.Limits.m(limits), batch, next, c, i, P.Limits.room(limits), room(limits, allowed), r, at, g)
 
 # each page, for the solver of any proposer
-def bodies(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, s: Se.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits,
-  +allowed: Sl.Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits))) -> Sl.Bodies.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, Se.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
-  Wt.page(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, x => Sl.Bodies.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, x),
+def bodies(~X: Type, ~ops: Ops.Proposer<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, s: Se.Session<X>, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits,
+  +allowed: Sl.Some.Allowed(Contract.Limits.max_witnesses_per_answer(limits))) -> Sl.Bodies.Of(Ops.solver(~X, ~ops), i, batch, Ops.Solver.page(~X, ~ops, s, fuel, limits)):
+  Wt.page(~X, ~ops, s, i, batch, implied, h, fuel, limits, x => Sl.Bodies.Of(Ops.solver(~X, ~ops), i, batch, x),
     c => again => +next => r => n => +c2 => fuel2 => w => s2 => done => n2 => st2 => at => g => with_page(c2, next, i, batch, limits, allowed, went_ok(i, c, fuel, c2, fuel2, w), at, g))
 
 # Law.Bodies, whole
-def law_bodies(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Bodies(Sp.solver(~X, ~make, ~edit, ~propose, ~steps)):
-  i => batch => implied => s => h => fuel => limits => allowed => bodies(~X, ~make, ~edit, ~propose, ~steps, i, batch, implied, s, h, fuel, limits, allowed)
+def law_bodies(~X: Type, ~ops: Ops.Proposer<X>) -> Sl.Law.Bodies(Ops.solver(~X, ~ops)):
+  i => batch => implied => s => h => fuel => limits => allowed => bodies(~X, ~ops, i, batch, implied, s, h, fuel, limits, allowed)

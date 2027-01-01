@@ -5,6 +5,7 @@
 # kinds of kinds.bend hold of the whole book as they hold of the book.
 
 import Base
+import ./view.bend as Vc
 import ../impl.bend as Cd
 import ./kinds.bend as K
 import ./whole.bend as W
@@ -35,21 +36,10 @@ def glo.whole(kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>) -> {K.Sort.glo(Cd.De
       glo.if(Sd.Name.is_eq(n, k), Cd.Def.run{n, c}, Cd.Def.run{n, Cd.Code.whole(c)}, u => Cd.Def.find(rest, k), u => Cd.Def.find(W.Defs.whole(rest), k), {==}, glo.whole(rest, k))
 
 def atom.whole(a: Cd.Atom, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>) -> {K.Atom.sort(a, W.Defs.whole(kd), ks) == K.Atom.sort(a, kd, ks) : Maybe<&2, K.Sort>}:
-  match a:
-    case Cd.Atom.glo{+k}:
-      glo.whole(kd, k)
-    case Cd.Atom.loc{_}:
-      {==}
-    case Cd.Atom.lab{_}:
-      {==}
-    case Cd.Atom.rfl{}:
-      {==}
-    case Cd.Atom.opq{}:
-      {==}
-    case Cd.Atom.nil{}:
-      {==}
-    case Cd.Atom.bad{}:
-      {==}
+  Vc.atom.except(5n, Maybe<&2, K.Sort>, a,
+    a => K.Atom.sort(a, W.Defs.whole(kd), ks),
+    a => K.Atom.sort(a, kd, ks), {==},
+    +k => glo.whole(kd, k))
 
 def as.whole(+a: Cd.Atom, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>, -k: K.Sort, h: K.As(a, kd, ks, k)) -> K.As(a, W.Defs.whole(kd), ks, k):
   Equal.trans(Maybe<&2, K.Sort>, K.Atom.sort(a, W.Defs.whole(kd), ks), K.Atom.sort(a, kd, ks), Some{k}, atom.whole(a, kd, ks), h)
@@ -206,138 +196,42 @@ def kd.whole(c: Cd.Code, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>, -r: K.Sor
 
 # the whole of a value of the shape s, in the whole program
 def wf.whole(+v: Cd.Val, +kd: List<&2, Cd.Def>, +s: K.Shape, w: K.Wf(v, kd, s)) -> K.Wf(W.Val.all(v), W.Defs.whole(kd), s):
-  match v:
-    case Cd.Val.lab{_}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              w
-            case K.Sort.list{}:
-              w
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{_, _}:
-              w
-    case Cd.Val.rfl{}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              w
-            case K.Sort.list{}:
-              w
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{_, _}:
-              w
-    case Cd.Val.opq{}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              w
-            case K.Sort.list{}:
-              w
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{_, _}:
-              w
-    case Cd.Val.tup{_, +a, +b}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              (x, y) = w
-              (wf.whole(a, kd, K.Shape.one{K.Sort.term{}}, x), wf.whole(b, kd, K.Shape.one{K.Sort.term{}}, y))
-            case K.Sort.list{}:
-              w
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{_, _}:
-              w
-    case Cd.Val.fun{_, f, +vs}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              (+ks, (x, y)) = w
-              (ks, (wf.whole(vs, kd, K.Shape.env{ks}, x), kd.whole(f, kd, K.Sorts.snoc(ks, K.Sort.term{}), K.Sort.term{}, y)))
-            case K.Sort.list{}:
-              w
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{_, _}:
-              w
-    case Cd.Val.exp{f, +vs}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              (+ks, (x, y)) = w
-              (ks, (wf.whole(vs, kd, K.Shape.env{ks}, x), kd.whole(f, kd, ks, K.Sort.term{}, y)))
-            case K.Sort.list{}:
-              w
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{_, _}:
-              w
-    case Cd.Val.pap{_, _, +vs}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              wf.whole(vs, kd, K.Shape.one{K.Sort.list{}}, w)
-            case K.Sort.list{}:
-              w
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{_, _}:
-              w
-    case Cd.Val.nil{}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              w
-            case K.Sort.list{}:
-              w
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{+k, +ks2}:
-              w
-    case Cd.Val.con{+a, +b}:
-      match s:
-        case K.Shape.one{k}:
-          match k:
-            case K.Sort.term{}:
-              w
-            case K.Sort.list{}:
-              (x, y) = w
-              (wf.whole(a, kd, K.Shape.one{K.Sort.term{}}, x), wf.whole(b, kd, K.Shape.one{K.Sort.list{}}, y))
-        case K.Shape.env{ks}:
-          match ks:
-            case Nil{}:
-              w
-            case Con{+k, +ks2}:
-              (x, y) = w
-              (wf.whole(a, kd, K.Shape.one{k}, x), wf.whole(b, kd, K.Shape.env{ks2}, y))
+  match v s:
+    case Cd.Val.tup{_, +a, +b} K.Shape.one{K.Sort.term{}}:
+      (x, y) = w
+      (wf.whole(a, kd, K.Shape.one{K.Sort.term{}}, x), wf.whole(b, kd, K.Shape.one{K.Sort.term{}}, y))
+    case Cd.Val.fun{_, f, +vs} K.Shape.one{K.Sort.term{}}:
+      (+ks, (x, y)) = w
+      (ks, (wf.whole(vs, kd, K.Shape.env{ks}, x), kd.whole(f, kd, K.Sorts.snoc(ks, K.Sort.term{}), K.Sort.term{}, y)))
+    case Cd.Val.exp{f, +vs} K.Shape.one{K.Sort.term{}}:
+      (+ks, (x, y)) = w
+      (ks, (wf.whole(vs, kd, K.Shape.env{ks}, x), kd.whole(f, kd, ks, K.Sort.term{}, y)))
+    case Cd.Val.pap{_, _, +vs} K.Shape.one{K.Sort.term{}}:
+      wf.whole(vs, kd, K.Shape.one{K.Sort.list{}}, w)
+    case Cd.Val.con{+a, +b} K.Shape.one{K.Sort.list{}}:
+      (x, y) = w
+      (wf.whole(a, kd, K.Shape.one{K.Sort.term{}}, x), wf.whole(b, kd, K.Shape.one{K.Sort.list{}}, y))
+    case Cd.Val.con{+a, +b} K.Shape.env{Con{+k, +ks2}}:
+      (x, y) = w
+      (wf.whole(a, kd, K.Shape.one{k}, x), wf.whole(b, kd, K.Shape.env{ks2}, y))
+    case Cd.Val.lab{_} K.Shape.one{K.Sort.term{}}:
+      w
+    case Cd.Val.rfl{} K.Shape.one{K.Sort.term{}}:
+      w
+    case Cd.Val.opq{} K.Shape.one{K.Sort.term{}}:
+      w
+    case Cd.Val.nil{} K.Shape.one{K.Sort.list{}}:
+      w
+    case Cd.Val.nil{} K.Shape.env{Nil{}}:
+      w
+    case _ K.Shape.one{K.Sort.term{}}:
+      w
+    case _ K.Shape.one{K.Sort.list{}}:
+      w
+    case _ K.Shape.env{Nil{}}:
+      w
+    case _ K.Shape.env{Con{_, _}}:
+      w
 
 def fr.whole(fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, +r: K.Sort, h: K.Fr(fs, kd, r)) -> K.Fr(W.Frames.whole(fs), W.Defs.whole(kd), r):
   match fs:

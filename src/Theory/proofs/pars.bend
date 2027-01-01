@@ -1,554 +1,94 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
+import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
 import ./par.bend as P
 
 # Reduction under each term form
 # ==============================
 #
-# A run of steps of one part of a term is a run of steps of the term. One def for each part
-# of each term form: its name is the form, then the part. The run comes before the part that
-# it is of, so that a call on the rest of the run descends: the run is of from, and the part
-# is a term that is the same as from.
+# A run of steps of one part of a term is a run of steps of the term.
 
-def ann_x(
-  -ds: List<&2, Bk.Def>,
-  +T: Bk.Term,
-  -from: Bk.Term,
-  -x2: Bk.Term,
-  run: Th.Pars<ds, from, x2>,
-  +x: Bk.Term,
-  same: {x == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x2, T}>:
+def lift(~C: Data, ~F: C -> Bk.Term -> Bk.Term, ~step: @-ds: List<&2, Bk.Def> -> @+c: C -> @+a: Bk.Term -> @+b: Bk.Term -> Th.Par<ds, a, b> -> Th.Par<ds, F(c, a), F(c, b)>, -ds: List<&2, Bk.Def>, +c: C, -from: Bk.Term, -x2: Bk.Term, run: Th.Pars<ds, from, x2>, +x: Bk.Term, same: {x == from : Bk.Term}) -> Th.Pars<ds, F(c, x), F(c, x2)>:
   match run:
     case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{_, T}>
-      %same : Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{_, T}>
+      %eq : Th.Pars<ds, F(c, x), F(c, _)>
+      %same : Th.Pars<ds, F(c, x), F(c, _)>
       Th.Pars.refl{{==}}
     case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Ann{mid, T},
-        Th.Par.ann{x, mid, T, T, (%Equal.sym(Bk.Term, x, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, x, mid>), P.refl(ds, T), {==}, {==}},
-        ann_x(ds, T, mid, x2, rest, mid, {==})
-      }
+      Th.Pars.step{F(c, mid), step(ds, c, x, mid, (%Equal.sym(Bk.Term, x, from, same) : Th.Par<ds, _, mid>; s)), lift(~C, ~F, ~step, ds, c, mid, x2, rest, mid, {==})}
 
-def ann_T(
-  -ds: List<&2, Bk.Def>,
-  +x: Bk.Term,
-  -from: Bk.Term,
-  -T2: Bk.Term,
-  run: Th.Pars<ds, from, T2>,
-  +T: Bk.Term,
-  same: {T == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x, T2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x, _}>
-      %same : Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Ann{x, mid},
-        Th.Par.ann{x, x, T, mid, P.refl(ds, x), (%Equal.sym(Bk.Term, T, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, T, mid>), {==}, {==}},
-        ann_T(ds, x, mid, T2, rest, mid, {==})
-      }
+def ann_x(-ds: List<&2, Bk.Def>, +T: Bk.Term, -from: Bk.Term, -x2: Bk.Term, run: Th.Pars<ds, from, x2>, +x: Bk.Term, same: {x == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x2, T}>:
+  lift(~Bk.Term, ~(t => a => Bk.Term.Ann{a, t}), ~(d => t => a => b => s => Th.Par.ann{a, b, t, t, s, P.refl(d, t), {==}, {==}}), ds, T, from, x2, run, x, same)
 
-def let_v(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +f: Bk.Term,
-  -from: Bk.Term,
-  -v2: Bk.Term,
-  run: Th.Pars<ds, from, v2>,
-  +v: Bk.Term,
-  same: {v == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v2, f}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, _, f}>
-      %same : Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, _, f}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Let{q, mid, f},
-        Th.Par.lett{q, v, mid, f, f, (%Equal.sym(Bk.Term, v, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, v, mid>), P.refl(ds, f), {==}, {==}},
-        let_v(ds, q, f, mid, v2, rest, mid, {==})
-      }
+def ann_T(-ds: List<&2, Bk.Def>, +x: Bk.Term, -from: Bk.Term, -T2: Bk.Term, run: Th.Pars<ds, from, T2>, +T: Bk.Term, same: {T == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x, T2}>:
+  lift(~Bk.Term, ~(t => a => Bk.Term.Ann{t, a}), ~(d => t => a => b => s => Th.Par.ann{t, t, a, b, P.refl(d, t), s, {==}, {==}}), ds, x, from, T2, run, T, same)
 
-def let_f(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +v: Bk.Term,
-  -from: Bk.Term,
-  -f2: Bk.Term,
-  run: Th.Pars<ds, from, f2>,
-  +f: Bk.Term,
-  same: {f == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v, f2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v, _}>
-      %same : Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Let{q, v, mid},
-        Th.Par.lett{q, v, v, f, mid, P.refl(ds, v), (%Equal.sym(Bk.Term, f, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, f, mid>), {==}, {==}},
-        let_f(ds, q, v, mid, f2, rest, mid, {==})
-      }
+def let_v(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, -from: Bk.Term, -v2: Bk.Term, run: Th.Pars<ds, from, v2>, +v: Bk.Term, same: {v == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v2, f}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.Let{K.p2.fst(Bk.Quan, Bk.Term, p), a, K.p2.snd(Bk.Quan, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.lett{K.p2.fst(Bk.Quan, Bk.Term, p), a, b, K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), s, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), {==}, {==}}), ds, (q, f), from, v2, run, v, same)
 
-def typ_q(
-  -ds: List<&2, Bk.Def>,
-  -from: Bk.Term,
-  -q2: Bk.Term,
-  run: Th.Pars<ds, from, q2>,
-  +q: Bk.Term,
-  same: {q == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Typ{q}, Bk.Term.Typ{q2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Typ{q}, Bk.Term.Typ{_}>
-      %same : Th.Pars<ds, Bk.Term.Typ{q}, Bk.Term.Typ{_}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Typ{mid},
-        Th.Par.typ{q, mid, (%Equal.sym(Bk.Term, q, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, q, mid>), {==}, {==}},
-        typ_q(ds, mid, q2, rest, mid, {==})
-      }
+def let_f(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +v: Bk.Term, -from: Bk.Term, -f2: Bk.Term, run: Th.Pars<ds, from, f2>, +f: Bk.Term, same: {f == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v, f2}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.Let{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a}), ~(d => p => a => b => s => Th.Par.lett{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a, b, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), s, {==}, {==}}), ds, (q, v), from, f2, run, f, same)
 
-def min_a(
-  -ds: List<&2, Bk.Def>,
-  +b: Bk.Term,
-  -from: Bk.Term,
-  -a2: Bk.Term,
-  run: Th.Pars<ds, from, a2>,
-  +a: Bk.Term,
-  same: {a == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Min{a, b}, Bk.Term.Min{a2, b}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Min{a, b}, Bk.Term.Min{_, b}>
-      %same : Th.Pars<ds, Bk.Term.Min{a, b}, Bk.Term.Min{_, b}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Min{mid, b},
-        Th.Par.min{a, mid, b, b, (%Equal.sym(Bk.Term, a, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, a, mid>), P.refl(ds, b), {==}, {==}},
-        min_a(ds, b, mid, a2, rest, mid, {==})
-      }
+def typ_q(-ds: List<&2, Bk.Def>, -from: Bk.Term, -q2: Bk.Term, run: Th.Pars<ds, from, q2>, +q: Bk.Term, same: {q == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Typ{q}, Bk.Term.Typ{q2}>:
+  lift(~Unit, ~(_ => a => Bk.Term.Typ{a}), ~(_ => _ => a => b => s => Th.Par.typ{a, b, s, {==}, {==}}), ds, Unit{}, from, q2, run, q, same)
 
-def min_b(
-  -ds: List<&2, Bk.Def>,
-  +a: Bk.Term,
-  -from: Bk.Term,
-  -b2: Bk.Term,
-  run: Th.Pars<ds, from, b2>,
-  +b: Bk.Term,
-  same: {b == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Min{a, b}, Bk.Term.Min{a, b2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Min{a, b}, Bk.Term.Min{a, _}>
-      %same : Th.Pars<ds, Bk.Term.Min{a, b}, Bk.Term.Min{a, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Min{a, mid},
-        Th.Par.min{a, a, b, mid, P.refl(ds, a), (%Equal.sym(Bk.Term, b, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, b, mid>), {==}, {==}},
-        min_b(ds, a, mid, b2, rest, mid, {==})
-      }
+def min_a(-ds: List<&2, Bk.Def>, +b: Bk.Term, -from: Bk.Term, -a2: Bk.Term, run: Th.Pars<ds, from, a2>, +a: Bk.Term, same: {a == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Min{a, b}, Bk.Term.Min{a2, b}>:
+  lift(~Bk.Term, ~(t => a => Bk.Term.Min{a, t}), ~(d => t => a => b => s => Th.Par.min{a, b, t, t, s, P.refl(d, t), {==}, {==}}), ds, b, from, a2, run, a, same)
 
-def all_A(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +B: Bk.Term,
-  -from: Bk.Term,
-  -A2: Bk.Term,
-  run: Th.Pars<ds, from, A2>,
-  +A: Bk.Term,
-  same: {A == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.All{q, A, B}, Bk.Term.All{q, A2, B}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.All{q, A, B}, Bk.Term.All{q, _, B}>
-      %same : Th.Pars<ds, Bk.Term.All{q, A, B}, Bk.Term.All{q, _, B}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.All{q, mid, B},
-        Th.Par.all{q, A, mid, B, B, (%Equal.sym(Bk.Term, A, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, A, mid>), P.refl(ds, B), {==}, {==}},
-        all_A(ds, q, B, mid, A2, rest, mid, {==})
-      }
+def min_b(-ds: List<&2, Bk.Def>, +a: Bk.Term, -from: Bk.Term, -b2: Bk.Term, run: Th.Pars<ds, from, b2>, +b: Bk.Term, same: {b == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Min{a, b}, Bk.Term.Min{a, b2}>:
+  lift(~Bk.Term, ~(t => a => Bk.Term.Min{t, a}), ~(d => t => a => b => s => Th.Par.min{t, t, a, b, P.refl(d, t), s, {==}, {==}}), ds, a, from, b2, run, b, same)
 
-def all_B(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +A: Bk.Term,
-  -from: Bk.Term,
-  -B2: Bk.Term,
-  run: Th.Pars<ds, from, B2>,
-  +B: Bk.Term,
-  same: {B == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.All{q, A, B}, Bk.Term.All{q, A, B2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.All{q, A, B}, Bk.Term.All{q, A, _}>
-      %same : Th.Pars<ds, Bk.Term.All{q, A, B}, Bk.Term.All{q, A, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.All{q, A, mid},
-        Th.Par.all{q, A, A, B, mid, P.refl(ds, A), (%Equal.sym(Bk.Term, B, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, B, mid>), {==}, {==}},
-        all_B(ds, q, A, mid, B2, rest, mid, {==})
-      }
+def all_A(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +B: Bk.Term, -from: Bk.Term, -A2: Bk.Term, run: Th.Pars<ds, from, A2>, +A: Bk.Term, same: {A == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.All{q, A, B}, Bk.Term.All{q, A2, B}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.All{K.p2.fst(Bk.Quan, Bk.Term, p), a, K.p2.snd(Bk.Quan, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.all{K.p2.fst(Bk.Quan, Bk.Term, p), a, b, K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), s, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), {==}, {==}}), ds, (q, B), from, A2, run, A, same)
 
-def lam_f(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  -from: Bk.Term,
-  -f2: Bk.Term,
-  run: Th.Pars<ds, from, f2>,
-  +f: Bk.Term,
-  same: {f == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{q, f2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{q, _}>
-      %same : Th.Pars<ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{q, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Lam{q, mid},
-        Th.Par.lam{q, q, f, mid, (%Equal.sym(Bk.Term, f, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, f, mid>), P.lams_as_refl(q), {==}, {==}},
-        lam_f(ds, q, mid, f2, rest, mid, {==})
-      }
+def all_B(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +A: Bk.Term, -from: Bk.Term, -B2: Bk.Term, run: Th.Pars<ds, from, B2>, +B: Bk.Term, same: {B == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.All{q, A, B}, Bk.Term.All{q, A, B2}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.All{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a}), ~(d => p => a => b => s => Th.Par.all{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a, b, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), s, {==}, {==}}), ds, (q, A), from, B2, run, B, same)
 
-def app_f(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +x: Bk.Term,
-  -from: Bk.Term,
-  -f2: Bk.Term,
-  run: Th.Pars<ds, from, f2>,
-  +f: Bk.Term,
-  same: {f == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.App{q, f, x}, Bk.Term.App{q, f2, x}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.App{q, f, x}, Bk.Term.App{q, _, x}>
-      %same : Th.Pars<ds, Bk.Term.App{q, f, x}, Bk.Term.App{q, _, x}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.App{q, mid, x},
-        Th.Par.app{q, f, mid, x, x, (%Equal.sym(Bk.Term, f, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, f, mid>), P.refl(ds, x), {==}, {==}},
-        app_f(ds, q, x, mid, f2, rest, mid, {==})
-      }
+def lam_f(-ds: List<&2, Bk.Def>, +q: Bk.Quan, -from: Bk.Term, -f2: Bk.Term, run: Th.Pars<ds, from, f2>, +f: Bk.Term, same: {f == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{q, f2}>:
+  lift(~Bk.Quan, ~(q0 => a => Bk.Term.Lam{q0, a}), ~(_ => q0 => a => b => s => Th.Par.lam{q0, q0, a, b, s, P.lams_as_refl(q0), {==}, {==}}), ds, q, from, f2, run, f, same)
 
-def app_x(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +f: Bk.Term,
-  -from: Bk.Term,
-  -x2: Bk.Term,
-  run: Th.Pars<ds, from, x2>,
-  +x: Bk.Term,
-  same: {x == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.App{q, f, x}, Bk.Term.App{q, f, x2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.App{q, f, x}, Bk.Term.App{q, f, _}>
-      %same : Th.Pars<ds, Bk.Term.App{q, f, x}, Bk.Term.App{q, f, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.App{q, f, mid},
-        Th.Par.app{q, f, f, x, mid, P.refl(ds, f), (%Equal.sym(Bk.Term, x, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, x, mid>), {==}, {==}},
-        app_x(ds, q, f, mid, x2, rest, mid, {==})
-      }
+def app_f(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +x: Bk.Term, -from: Bk.Term, -f2: Bk.Term, run: Th.Pars<ds, from, f2>, +f: Bk.Term, same: {f == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.App{q, f, x}, Bk.Term.App{q, f2, x}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.App{K.p2.fst(Bk.Quan, Bk.Term, p), a, K.p2.snd(Bk.Quan, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.app{K.p2.fst(Bk.Quan, Bk.Term, p), a, b, K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), s, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), {==}, {==}}), ds, (q, x), from, f2, run, f, same)
 
-def sig_A(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +B: Bk.Term,
-  -from: Bk.Term,
-  -A2: Bk.Term,
-  run: Th.Pars<ds, from, A2>,
-  +A: Bk.Term,
-  same: {A == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, A2, B}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, _, B}>
-      %same : Th.Pars<ds, Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, _, B}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Sig{q, mid, B},
-        Th.Par.sig{q, A, mid, B, B, (%Equal.sym(Bk.Term, A, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, A, mid>), P.refl(ds, B), {==}, {==}},
-        sig_A(ds, q, B, mid, A2, rest, mid, {==})
-      }
+def app_x(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, -from: Bk.Term, -x2: Bk.Term, run: Th.Pars<ds, from, x2>, +x: Bk.Term, same: {x == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.App{q, f, x}, Bk.Term.App{q, f, x2}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.App{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a}), ~(d => p => a => b => s => Th.Par.app{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a, b, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), s, {==}, {==}}), ds, (q, f), from, x2, run, x, same)
 
-def sig_B(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +A: Bk.Term,
-  -from: Bk.Term,
-  -B2: Bk.Term,
-  run: Th.Pars<ds, from, B2>,
-  +B: Bk.Term,
-  same: {B == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, A, B2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, A, _}>
-      %same : Th.Pars<ds, Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, A, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Sig{q, A, mid},
-        Th.Par.sig{q, A, A, B, mid, P.refl(ds, A), (%Equal.sym(Bk.Term, B, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, B, mid>), {==}, {==}},
-        sig_B(ds, q, A, mid, B2, rest, mid, {==})
-      }
+def sig_A(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +B: Bk.Term, -from: Bk.Term, -A2: Bk.Term, run: Th.Pars<ds, from, A2>, +A: Bk.Term, same: {A == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, A2, B}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.Sig{K.p2.fst(Bk.Quan, Bk.Term, p), a, K.p2.snd(Bk.Quan, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.sig{K.p2.fst(Bk.Quan, Bk.Term, p), a, b, K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), s, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), {==}, {==}}), ds, (q, B), from, A2, run, A, same)
 
-def tup_a(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +b: Bk.Term,
-  -from: Bk.Term,
-  -a2: Bk.Term,
-  run: Th.Pars<ds, from, a2>,
-  +a: Bk.Term,
-  same: {a == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, a2, b}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, _, b}>
-      %same : Th.Pars<ds, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, _, b}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Tup{q, mid, b},
-        Th.Par.tup{q, a, mid, b, b, (%Equal.sym(Bk.Term, a, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, a, mid>), P.refl(ds, b), {==}, {==}},
-        tup_a(ds, q, b, mid, a2, rest, mid, {==})
-      }
+def sig_B(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +A: Bk.Term, -from: Bk.Term, -B2: Bk.Term, run: Th.Pars<ds, from, B2>, +B: Bk.Term, same: {B == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, A, B2}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.Sig{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a}), ~(d => p => a => b => s => Th.Par.sig{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a, b, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), s, {==}, {==}}), ds, (q, A), from, B2, run, B, same)
 
-def tup_b(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +a: Bk.Term,
-  -from: Bk.Term,
-  -b2: Bk.Term,
-  run: Th.Pars<ds, from, b2>,
-  +b: Bk.Term,
-  same: {b == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, a, b2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, a, _}>
-      %same : Th.Pars<ds, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, a, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Tup{q, a, mid},
-        Th.Par.tup{q, a, a, b, mid, P.refl(ds, a), (%Equal.sym(Bk.Term, b, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, b, mid>), {==}, {==}},
-        tup_b(ds, q, a, mid, b2, rest, mid, {==})
-      }
+def tup_a(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +b: Bk.Term, -from: Bk.Term, -a2: Bk.Term, run: Th.Pars<ds, from, a2>, +a: Bk.Term, same: {a == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, a2, b}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.Tup{K.p2.fst(Bk.Quan, Bk.Term, p), a, K.p2.snd(Bk.Quan, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.tup{K.p2.fst(Bk.Quan, Bk.Term, p), a, b, K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), s, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), {==}, {==}}), ds, (q, b), from, a2, run, a, same)
 
-def prj_h(
-  -ds: List<&2, Bk.Def>,
-  -from: Bk.Term,
-  -h2: Bk.Term,
-  run: Th.Pars<ds, from, h2>,
-  +h: Bk.Term,
-  same: {h == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Prj{h}, Bk.Term.Prj{h2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Prj{h}, Bk.Term.Prj{_}>
-      %same : Th.Pars<ds, Bk.Term.Prj{h}, Bk.Term.Prj{_}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Prj{mid},
-        Th.Par.prj{h, mid, (%Equal.sym(Bk.Term, h, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, h, mid>), {==}, {==}},
-        prj_h(ds, mid, h2, rest, mid, {==})
-      }
+def tup_b(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, -from: Bk.Term, -b2: Bk.Term, run: Th.Pars<ds, from, b2>, +b: Bk.Term, same: {b == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Tup{q, a, b}, Bk.Term.Tup{q, a, b2}>:
+  lift(~K.P2(Bk.Quan, Bk.Term), ~(p => a => Bk.Term.Tup{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a}), ~(d => p => a => b => s => Th.Par.tup{K.p2.fst(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), K.p2.snd(Bk.Quan, Bk.Term, p), a, b, P.refl(d, K.p2.snd(Bk.Quan, Bk.Term, p)), s, {==}, {==}}), ds, (q, a), from, b2, run, b, same)
 
-def mat_h(
-  -ds: List<&2, Bk.Def>,
-  +k: List<&2, Word(8n)>,
-  +m: Bk.Term,
-  -from: Bk.Term,
-  -h2: Bk.Term,
-  run: Th.Pars<ds, from, h2>,
-  +h: Bk.Term,
-  same: {h == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{k, h2, m}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{k, _, m}>
-      %same : Th.Pars<ds, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{k, _, m}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Mat{k, mid, m},
-        Th.Par.mat{k, h, mid, m, m, (%Equal.sym(Bk.Term, h, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, h, mid>), P.refl(ds, m), {==}, {==}},
-        mat_h(ds, k, m, mid, h2, rest, mid, {==})
-      }
+def prj_h(-ds: List<&2, Bk.Def>, -from: Bk.Term, -h2: Bk.Term, run: Th.Pars<ds, from, h2>, +h: Bk.Term, same: {h == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Prj{h}, Bk.Term.Prj{h2}>:
+  lift(~Unit, ~(_ => a => Bk.Term.Prj{a}), ~(_ => _ => a => b => s => Th.Par.prj{a, b, s, {==}, {==}}), ds, Unit{}, from, h2, run, h, same)
 
-def mat_m(
-  -ds: List<&2, Bk.Def>,
-  +k: List<&2, Word(8n)>,
-  +h: Bk.Term,
-  -from: Bk.Term,
-  -m2: Bk.Term,
-  run: Th.Pars<ds, from, m2>,
-  +m: Bk.Term,
-  same: {m == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{k, h, m2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{k, h, _}>
-      %same : Th.Pars<ds, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{k, h, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Mat{k, h, mid},
-        Th.Par.mat{k, h, h, m, mid, P.refl(ds, h), (%Equal.sym(Bk.Term, m, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, m, mid>), {==}, {==}},
-        mat_m(ds, k, h, mid, m2, rest, mid, {==})
-      }
+def mat_h(-ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +m: Bk.Term, -from: Bk.Term, -h2: Bk.Term, run: Th.Pars<ds, from, h2>, +h: Bk.Term, same: {h == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{k, h2, m}>:
+  lift(~K.P2(List<&2, Word(8n)>, Bk.Term), ~(p => a => Bk.Term.Mat{K.p2.fst(List<&2, Word(8n)>, Bk.Term, p), a, K.p2.snd(List<&2, Word(8n)>, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.mat{K.p2.fst(List<&2, Word(8n)>, Bk.Term, p), a, b, K.p2.snd(List<&2, Word(8n)>, Bk.Term, p), K.p2.snd(List<&2, Word(8n)>, Bk.Term, p), s, P.refl(d, K.p2.snd(List<&2, Word(8n)>, Bk.Term, p)), {==}, {==}}), ds, (k, m), from, h2, run, h, same)
 
-def eql_a(
-  -ds: List<&2, Bk.Def>,
-  +b: Bk.Term,
-  +T: Bk.Term,
-  -from: Bk.Term,
-  -a2: Bk.Term,
-  run: Th.Pars<ds, from, a2>,
-  +a: Bk.Term,
-  same: {a == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a2, b, T}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{_, b, T}>
-      %same : Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{_, b, T}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Eql{mid, b, T},
-        Th.Par.eql{a, mid, b, b, T, T, (%Equal.sym(Bk.Term, a, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, a, mid>), P.refl(ds, b), P.refl(ds, T), {==}, {==}},
-        eql_a(ds, b, T, mid, a2, rest, mid, {==})
-      }
+def mat_m(-ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Term, -from: Bk.Term, -m2: Bk.Term, run: Th.Pars<ds, from, m2>, +m: Bk.Term, same: {m == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{k, h, m2}>:
+  lift(~K.P2(List<&2, Word(8n)>, Bk.Term), ~(p => a => Bk.Term.Mat{K.p2.fst(List<&2, Word(8n)>, Bk.Term, p), K.p2.snd(List<&2, Word(8n)>, Bk.Term, p), a}), ~(d => p => a => b => s => Th.Par.mat{K.p2.fst(List<&2, Word(8n)>, Bk.Term, p), K.p2.snd(List<&2, Word(8n)>, Bk.Term, p), K.p2.snd(List<&2, Word(8n)>, Bk.Term, p), a, b, P.refl(d, K.p2.snd(List<&2, Word(8n)>, Bk.Term, p)), s, {==}, {==}}), ds, (k, h), from, m2, run, m, same)
 
-def eql_b(
-  -ds: List<&2, Bk.Def>,
-  +a: Bk.Term,
-  +T: Bk.Term,
-  -from: Bk.Term,
-  -b2: Bk.Term,
-  run: Th.Pars<ds, from, b2>,
-  +b: Bk.Term,
-  same: {b == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, b2, T}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, _, T}>
-      %same : Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, _, T}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Eql{a, mid, T},
-        Th.Par.eql{a, a, b, mid, T, T, P.refl(ds, a), (%Equal.sym(Bk.Term, b, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, b, mid>), P.refl(ds, T), {==}, {==}},
-        eql_b(ds, a, T, mid, b2, rest, mid, {==})
-      }
+def eql_a(-ds: List<&2, Bk.Def>, +b: Bk.Term, +T: Bk.Term, -from: Bk.Term, -a2: Bk.Term, run: Th.Pars<ds, from, a2>, +a: Bk.Term, same: {a == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a2, b, T}>:
+  lift(~K.P2(Bk.Term, Bk.Term), ~(p => a => Bk.Term.Eql{a, K.p2.fst(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.eql{a, b, K.p2.fst(Bk.Term, Bk.Term, p), K.p2.fst(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), s, P.refl(d, K.p2.fst(Bk.Term, Bk.Term, p)), P.refl(d, K.p2.snd(Bk.Term, Bk.Term, p)), {==}, {==}}), ds, (b, T), from, a2, run, a, same)
 
-def eql_T(
-  -ds: List<&2, Bk.Def>,
-  +a: Bk.Term,
-  +b: Bk.Term,
-  -from: Bk.Term,
-  -T2: Bk.Term,
-  run: Th.Pars<ds, from, T2>,
-  +T: Bk.Term,
-  same: {T == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, b, T2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, b, _}>
-      %same : Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, b, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Eql{a, b, mid},
-        Th.Par.eql{a, a, b, b, T, mid, P.refl(ds, a), P.refl(ds, b), (%Equal.sym(Bk.Term, T, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, T, mid>), {==}, {==}},
-        eql_T(ds, a, b, mid, T2, rest, mid, {==})
-      }
+def eql_b(-ds: List<&2, Bk.Def>, +a: Bk.Term, +T: Bk.Term, -from: Bk.Term, -b2: Bk.Term, run: Th.Pars<ds, from, b2>, +b: Bk.Term, same: {b == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, b2, T}>:
+  lift(~K.P2(Bk.Term, Bk.Term), ~(p => a => Bk.Term.Eql{K.p2.fst(Bk.Term, Bk.Term, p), a, K.p2.snd(Bk.Term, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.eql{K.p2.fst(Bk.Term, Bk.Term, p), K.p2.fst(Bk.Term, Bk.Term, p), a, b, K.p2.snd(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), P.refl(d, K.p2.fst(Bk.Term, Bk.Term, p)), s, P.refl(d, K.p2.snd(Bk.Term, Bk.Term, p)), {==}, {==}}), ds, (a, T), from, b2, run, b, same)
 
-def rwt_e(
-  -ds: List<&2, Bk.Def>,
-  +P: Bk.Term,
-  +f: Bk.Term,
-  -from: Bk.Term,
-  -e2: Bk.Term,
-  run: Th.Pars<ds, from, e2>,
-  +e: Bk.Term,
-  same: {e == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e2, P, f}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{_, P, f}>
-      %same : Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{_, P, f}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Rwt{mid, P, f},
-        Th.Par.rwt{e, mid, P, P, f, f, (%Equal.sym(Bk.Term, e, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, e, mid>), P.refl(ds, P), P.refl(ds, f), {==}, {==}},
-        rwt_e(ds, P, f, mid, e2, rest, mid, {==})
-      }
+def eql_T(-ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, -from: Bk.Term, -T2: Bk.Term, run: Th.Pars<ds, from, T2>, +T: Bk.Term, same: {T == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, b, T2}>:
+  lift(~K.P2(Bk.Term, Bk.Term), ~(p => a => Bk.Term.Eql{K.p2.fst(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), a}), ~(d => p => a => b => s => Th.Par.eql{K.p2.fst(Bk.Term, Bk.Term, p), K.p2.fst(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), a, b, P.refl(d, K.p2.fst(Bk.Term, Bk.Term, p)), P.refl(d, K.p2.snd(Bk.Term, Bk.Term, p)), s, {==}, {==}}), ds, (a, b), from, T2, run, T, same)
 
-def rwt_P(
-  -ds: List<&2, Bk.Def>,
-  +e: Bk.Term,
-  +f: Bk.Term,
-  -from: Bk.Term,
-  -P2: Bk.Term,
-  run: Th.Pars<ds, from, P2>,
-  +P: Bk.Term,
-  same: {P == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e, P2, f}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e, _, f}>
-      %same : Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e, _, f}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Rwt{e, mid, f},
-        Th.Par.rwt{e, e, P, mid, f, f, P.refl(ds, e), (%Equal.sym(Bk.Term, P, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, P, mid>), P.refl(ds, f), {==}, {==}},
-        rwt_P(ds, e, f, mid, P2, rest, mid, {==})
-      }
+def rwt_e(-ds: List<&2, Bk.Def>, +P: Bk.Term, +f: Bk.Term, -from: Bk.Term, -e2: Bk.Term, run: Th.Pars<ds, from, e2>, +e: Bk.Term, same: {e == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e2, P, f}>:
+  lift(~K.P2(Bk.Term, Bk.Term), ~(p => a => Bk.Term.Rwt{a, K.p2.fst(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.rwt{a, b, K.p2.fst(Bk.Term, Bk.Term, p), K.p2.fst(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), s, P.refl(d, K.p2.fst(Bk.Term, Bk.Term, p)), P.refl(d, K.p2.snd(Bk.Term, Bk.Term, p)), {==}, {==}}), ds, (P, f), from, e2, run, e, same)
 
-def rwt_f(
-  -ds: List<&2, Bk.Def>,
-  +e: Bk.Term,
-  +P: Bk.Term,
-  -from: Bk.Term,
-  -f2: Bk.Term,
-  run: Th.Pars<ds, from, f2>,
-  +f: Bk.Term,
-  same: {f == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e, P, f2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e, P, _}>
-      %same : Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e, P, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Rwt{e, P, mid},
-        Th.Par.rwt{e, e, P, P, f, mid, P.refl(ds, e), P.refl(ds, P), (%Equal.sym(Bk.Term, f, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, f, mid>), {==}, {==}},
-        rwt_f(ds, e, P, mid, f2, rest, mid, {==})
-      }
+def rwt_P(-ds: List<&2, Bk.Def>, +e: Bk.Term, +f: Bk.Term, -from: Bk.Term, -P2: Bk.Term, run: Th.Pars<ds, from, P2>, +P: Bk.Term, same: {P == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e, P2, f}>:
+  lift(~K.P2(Bk.Term, Bk.Term), ~(p => a => Bk.Term.Rwt{K.p2.fst(Bk.Term, Bk.Term, p), a, K.p2.snd(Bk.Term, Bk.Term, p)}), ~(d => p => a => b => s => Th.Par.rwt{K.p2.fst(Bk.Term, Bk.Term, p), K.p2.fst(Bk.Term, Bk.Term, p), a, b, K.p2.snd(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), P.refl(d, K.p2.fst(Bk.Term, Bk.Term, p)), s, P.refl(d, K.p2.snd(Bk.Term, Bk.Term, p)), {==}, {==}}), ds, (e, f), from, P2, run, P, same)
+
+def rwt_f(-ds: List<&2, Bk.Def>, +e: Bk.Term, +P: Bk.Term, -from: Bk.Term, -f2: Bk.Term, run: Th.Pars<ds, from, f2>, +f: Bk.Term, same: {f == from : Bk.Term}) -> Th.Pars<ds, Bk.Term.Rwt{e, P, f}, Bk.Term.Rwt{e, P, f2}>:
+  lift(~K.P2(Bk.Term, Bk.Term), ~(p => a => Bk.Term.Rwt{K.p2.fst(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), a}), ~(d => p => a => b => s => Th.Par.rwt{K.p2.fst(Bk.Term, Bk.Term, p), K.p2.fst(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), K.p2.snd(Bk.Term, Bk.Term, p), a, b, P.refl(d, K.p2.fst(Bk.Term, Bk.Term, p)), P.refl(d, K.p2.snd(Bk.Term, Bk.Term, p)), s, {==}, {==}}), ds, (e, P), from, f2, run, f, same)

@@ -1,10 +1,12 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ./state.bend as S
 import ./tokens.bend as K
 import ./flat.bend as F
 import ../Term/lit.bend as L
+import ../../Shared/tree.bend as Tr
 
 # Terms and bodies
 # ================
@@ -72,7 +74,7 @@ def Wd.of(+k: U32) -> Wd:
 # Small terms
 # -----------
 
-def Term.qan(n: Nat, +q: T.Quan, r: T.Term) -> T.Term:
+def Term.qan(n: Nat, +q: Bk.Quan, r: T.Term) -> T.Term:
   match n:
     case 0n:
       r
@@ -85,7 +87,7 @@ def Term.call(k: U32, xs: T.Term) -> T.Term:
 def Fill.if(hit: Bool, +xs: T.Term, g: Nat) -> T.Term:
   match hit:
     case True{}:
-      Term.qan(g, T.Q1{}, xs)
+      Term.qan(g, Bk.Quan.Q1{}, xs)
     case False{}:
       xs
 
@@ -189,20 +191,20 @@ def P.var.at(m: Maybe<&2, U32>, +k: U32, +at: U32) -> S.P(T.Term):
 # the name k: a binder's, or else a def's
 def P.var(+k: U32, +at: U32) -> S.P(T.Term):
   do S.P<T.Term>:
-    sc : T.Tab<U32> <- S.P.scope
-    P.var.at(T.Tab.get(U32, sc, k), k, at)
+    sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
+    P.var.at(Tr.Tree.get(~U32, sc, k), k, at)
 
-def P.quan() -> S.P(T.Quan):
-  do S.P<T.Quan>:
+def P.quan() -> S.P(Bk.Quan):
+  do S.P<Bk.Quan>:
     S.P.skip
     no : Bool <- S.P.take("-")
-    S.P.if(T.Quan, no, u => S.P.pure(T.Quan, T.Q0{}), u => do S.P<T.Quan>:
+    S.P.if(Bk.Quan, no, u => S.P.pure(Bk.Quan, Bk.Quan.Q0{}), u => do S.P<Bk.Quan>:
       many : Bool <- S.P.take("+")
-      return Bool.pick(T.Quan, many, T.Q2{}, T.Q1{}))
+      return Bool.pick(Bk.Quan, many, Bk.Quan.Q2{}, Bk.Quan.Q1{}))
 
 # The number of a name on its own, for a binder
 type Bin is Data:
-  Bin{i: U32, q: T.Quan}
+  Bin{i: U32, q: Bk.Quan}
 
 # the binder that the name t opens
 def P.bind(t: T.Term) -> S.P(Bin):
@@ -210,7 +212,7 @@ def P.bind(t: T.Term) -> S.P(Bin):
     case T.Nam{k, _, _, +p, _}:
       do S.P<Bin>:
         i : U32 <- S.P.open(k)
-        return Bin{i, Bool.pick(T.Quan, p, T.Q2{}, T.Q1{})}
+        return Bin{i, Bool.pick(Bk.Quan, p, Bk.Quan.Q2{}, Bk.Quan.Q1{})}
     case _:
       S.P.fail(Bin, "one name (k => body)")
 
@@ -520,14 +522,14 @@ def Plus.data(k: U32, +g: Nat, full: Bool, xs: T.Term) -> S.P(T.Term):
     case False{}:
       S.P.fail(T.Term, "a datatype with leading quantities after +")
     case True{}:
-      S.P.pure(T.Term, T.Adt{k, Term.qan(g, T.Q2{}, T.Term.drop(g, xs)), Nil{}})
+      S.P.pure(T.Term, T.Adt{k, Term.qan(g, Bk.Quan.Q2{}, T.Term.drop(g, xs)), Nil{}})
 
 def Plus.of(d: Maybe<&2, T.Tld>, t: T.Term, k: U32) -> S.P(T.Term):
   match d t:
     case Some{T.Dat{_, +g, _, _, _, _}} T.Adt{_, xs, _}:
       Plus.data(k, g, Bool.not(Nat.is_eq(g, 0n)), xs)
     case Some{T.Dat{+n, +g, _, _, _, _}} _:
-      Plus.data(k, g, Bool.and(Bool.not(Nat.is_eq(g, 0n)), Nat.is_eq(g, n)), Term.qan(n, T.Q1{}, T.End{}))
+      Plus.data(k, g, Bool.and(Bool.not(Nat.is_eq(g, 0n)), Nat.is_eq(g, n)), Term.qan(n, Bk.Quan.Q1{}, T.End{}))
     case _ T.Nam{j, i, r, _, at}:
       S.P.pure(T.Term, T.Nam{j, i, r, True{}, at})
     case _ _:

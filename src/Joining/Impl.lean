@@ -7,7 +7,7 @@ import Joining.Generated.Trusted
 -- The names that `bend -o` gives our code's defs and labels in the book of
 -- main.bend, which imports the files of src/: p ++ k for each name k of the
 -- file whose prefix is p (its path, as trustedVersion.prefixes lists them:
--- Compiler/Wasm/impl.bend's is Compiler_2f_Wasm_2f_impl_3a_), and Base's names as they are.
+-- Targets/Wasm/impl.bend's is Targets_2f_Wasm_2f_impl_3a_), and Base's names as they are.
 -- The Lean versions of our code (each feature's Generated/) name them k, as one book
 -- would. impl is the renaming of Rename that swaps k and p ++ k for each such
 -- k (trustedVersion.names, as the book of main.bend names them), and keeps
@@ -21,7 +21,7 @@ def kept : List String :=
    "Zero", "Succ", "Nat", "Nat.arms", "Nil", "Con", "List", "List.arms", "U32", "U32.arms",
    "WNil", "WCon", "Word", "Word.Nil", "Word.Nil.arms", "Word.Con", "Word.Con.arms",
    "False", "True", "Bool", "Bool.arms", "None", "Some", "Maybe", "Maybe.arms",
-   "Or", "Either", "Either.arms", "Inl", "Inr", "Empty", "Empty.arms"]
+   "Either", "Either.arms", "Inl", "Inr", "Empty", "Empty.arms"]
 
 -- s without the prefix p, when it has it
 def stripPre (p s : String) : Option String :=

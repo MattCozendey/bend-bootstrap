@@ -1,7 +1,5 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
@@ -16,7 +14,6 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./eval.bend as El
 import ./check_base.bend as B
-import ./check_cod.bend as Cd
 import ./check_types.bend as T
 import ./check_job.bend as J
 import ./check_rules.bend as R
@@ -24,6 +21,8 @@ import ./check_cx.bend as X
 import ./check_step.bend as P
 import ./check_want.bend as Wt
 import ./check_quan.bend as Qn
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A binder: its domain is Data when its quantity asks that
 # ========================================================
@@ -32,7 +31,7 @@ import ./check_quan.bend as Qn
 type DataOf<-c: St.Ctx, -cs: FT.Cells(), -q: Bk.Quan, -D: Bk.Term> is Data:
   DataOf{W: Bk.Term, r: MF.Run<St.Ctx.ds(c), D, W>, p: TD.TypedD.data(St.Ctx.ds(c), FT.Ctx(cs), q, FT.Bd(FT.Cells.len(cs), W, 0n))}
 
-def data_here(+q: Bk.Quan, -c: St.Ctx, -cs: FT.Cells(), +D: Bk.Term, e: {Qn.Is.q2(q) == False{} : Bool}) -> DataOf<c, cs, q, D>:
+def data_here(+q: Bk.Quan, -c: St.Ctx, -cs: FT.Cells(), +D: Bk.Term, e: Bo.False(Qn.Is.q2(q))) -> DataOf<c, cs, q, D>:
   DataOf{D, MF.Run.refl{{==}}, Qn.data_unit(q, e, St.Ctx.ds(c), FT.Ctx(cs), FT.Bd(FT.Cells.len(cs), D, 0n))}
 
 def data_enum(-c: St.Ctx, -cs: FT.Cells(), -w: Mg.Rows, -d: U32, +q: Bk.Quan, +D: Bk.Term, p: Wt.Enumed<c, w, d, D>) -> DataOf<c, cs, q, D>:
@@ -40,15 +39,12 @@ def data_enum(-c: St.Ctx, -cs: FT.Cells(), -w: Mg.Rows, -d: U32, +q: Bk.Quan, +D
     case Wt.Enumed{+ks, _, eD}:
       DataOf{Bk.Term.Enu{ks}, MF.Run.refl{eD}, Qn.data_any(q, St.Ctx.ds(c), FT.Ctx(cs), Bk.Term.Enu{ks}, R.enu(c, cs, ks))}
 
-def not_false(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}:
-  P.not_not(b, h)
-
 def data_free(-c: St.Ctx, -cs: FT.Cells(), -w: Mg.Rows, +d: U32, +e: List<&2, U32>, +q: Bk.Quan, +D: Bk.Term, pd: B.Valued<c, w, d, e, D>, f: Qn.Free<q, Bool.not(S.Ref.is(d, S.K.ENU()))>) -> DataOf<c, cs, q, D>:
   match f:
     case Qn.Free.quan{e}:
       data_here(q, c, cs, D, e)
     case Qn.Free.other{h}:
-      data_enum(c, cs, w, d, q, D, Wt.enum_of(c, w, d, e, D, not_false(S.Ref.is(d, S.K.ENU()), h), pd))
+      data_enum(c, cs, w, d, q, D, Wt.enum_of(c, w, d, e, D, Bo.not.f(S.Ref.is(d, S.K.ENU()), h), pd))
 
 # the soft facts of a domain
 def Dom(-c: St.Ctx, -cs: FT.Cells(), -D: Bk.Term) -> Data:
@@ -93,13 +89,13 @@ def head_of(
             B.may_two(m2, {D2 == D : Bk.Term}, MF.Run<St.Ctx.ds(c), D2, R0>, Heads<c, D, R0>, a => b => Heads{D2, a, b}, Sl.may_later(w1, m1, w2, m2, {D2 == D : Bk.Term}, la2, q1), q2))))
 
 # What a binder's body still needs
-type Body<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -d: U32, -e: List<&2, U32>, -q: Bk.Quan, -D: Bk.Term, -cx2: Ch.Cx, -t: U32, -y: Ch.Ex, -cs2: FT.Cells(), -xs2: List<&2, Bk.Term>, -T: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type Body<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -cs: FT.Cells(), -xs: Ctx.Terms(), -d: U32, -e: List<&2, U32>, -q: Bk.Quan, -D: Bk.Term, -cx2: Ch.Cx, -t: U32, -y: Ch.Ex, -cs2: FT.Cells(), -xs2: Ctx.Terms(), -T: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   Body{
     px: B.CxIs(c, w, cx, cs, xs), pd: B.Valued<c, w, d, e, D>, so: St.May<m, Dom(c, cs, D)>, p: J.Asks<c, w, m, cx2, t, y, cs2, xs2, T, Y>,
     back: J.Fin(w, m, Su.Both<DataOf<c, cs, q, D>, J.Holds(c, cs2, J.At(T, xs2), Y)>, Q)}
 
 def body_free(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -cx: Ch.Cx, +cs: FT.Cells(), -xs: List<&2, Bk.Term>, +d: U32, +e: List<&2, U32>, +q: Bk.Quan, +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -cx: Ch.Cx, +cs: FT.Cells(), -xs: Ctx.Terms(), +d: U32, +e: List<&2, U32>, +q: Bk.Quan, +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   f: Qn.Free<q, Bool.not(S.Ref.is(d, S.K.ENU()))>, u: Body<c, w, m, cx, cs, xs, d, e, q, D, cx2, t, y, cs2, xs2, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.check{St.st(m), cx2, t, y}, Q>:
   match u:
@@ -116,7 +112,7 @@ def body_both(
       Su.Both{heads_data(c, cs, q, D, R0, tr, h, p), z}
 
 def body_ask(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +d: U32, +e: List<&2, U32>, +q: Bk.Quan, +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), +d: U32, +e: List<&2, U32>, +q: Bk.Quan, +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: Body<c, w, m, cx, cs, xs, d, e, q, D, cx2, t, y, cs2, xs2, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.bind.dom(Ch.Weak.next(E.Inst.of(St.st(m), d, e)), cx, cx2, t, y), Q>:
   match u:
@@ -135,8 +131,8 @@ def body_ask(
                   h => p => body_both(c, cs, q, D, R0, tr, h, J.Holds(c, cs2, J.At(T0, xs2), Y), p))})))
 
 def body_if(
-  b: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +d: U32, +e: List<&2, U32>, +q: U32, hq: B.IsQuan(q),
-  eb: {Bool.and(U32.is_gt(q, 1), Bool.not(S.Ref.is(d, S.K.ENU()))) == b : Bool}, +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), +d: U32, +e: List<&2, U32>, +q: U32, hq: B.IsQuan(q),
+  eb: {Bool.and(U32.is_gt(q, 1), Bool.not(S.Ref.is(d, S.K.ENU()))) == b : Bool}, +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: Body<c, w, m, cx, cs, xs, d, e, Mg.Quan.of(q), D, cx2, t, y, cs2, xs2, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.bind.if(b, St.st(m), cx, d, e, cx2, t, y), Q>:
   match b:
@@ -146,8 +142,8 @@ def body_if(
       body_free(c, w, m, ok, cx, cs, xs, d, e, Mg.Quan.of(q), D, cx2, t, y, cs2, xs2, T0, Y, Q, Qn.asks_no(q, hq, Bool.not(S.Ref.is(d, S.K.ENU())), eb), u)
 
 def bind(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +d: U32, +e: List<&2, U32>, +q: U32, hq: B.IsQuan(q),
-  +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), +d: U32, +e: List<&2, U32>, +q: U32, hq: B.IsQuan(q),
+  +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: Body<c, w, m, cx, cs, xs, d, e, Mg.Quan.of(q), D, cx2, t, y, cs2, xs2, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.bind(St.st(m), q, cx, d, e, cx2, t, y), Q>:
   body_if(Bool.and(U32.is_gt(q, 1), Bool.not(S.Ref.is(d, S.K.ENU()))), c, hc, ba, w, m, ok, cx, cs, xs, d, e, q, hq, {==}, D, cx2, t, y, cs2, xs2, T0, Y, Q, u)

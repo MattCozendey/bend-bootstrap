@@ -180,12 +180,20 @@ def Marks.add(ks: List<&2, Name()>, +s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
     case Con{+k, rest}:
       Marks.add(rest, Marks.add.if(Y.Marks.has(k, s), k, s))
 
+# marked names that still appear in ds, so Spot.of consumes deleted marked defs in O(1)
+def Marks.keep(ds: List<&2, Bk.Def>, +marks: Nm.Trie<Bool>, +s: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match ds:
+    case Nil{}:
+      s
+    case Con{Bk.Def{+k, _, _, _}, rest}:
+      Marks.keep(rest, marks, Marks.add.if(Bool.or(Bool.not(Y.Marks.has(k, marks)), Y.Marks.has(k, s)), k, s))
+
 # where the old book has the def of a name
 type Spot is Data:
   # it is o, after so many that are gone, and before the defs rest
   Spot.at{gone: Nat, o: Bk.Def, rest: List<&2, Bk.Def>}
-  # not before a def that has no mark
-  Spot.no{}
+  # not here; gone marked defs before rest are deleted and consumed
+  Spot.no{gone: Nat, rest: List<&2, Bk.Def>}
 
 def Spot.if(is_it: Bool, gone: Nat, o: Bk.Def, rest: List<&2, Bk.Def>, more: Unit -> Spot) -> Spot:
   match is_it:
@@ -194,20 +202,23 @@ def Spot.if(is_it: Bool, gone: Nat, o: Bk.Def, rest: List<&2, Bk.Def>, more: Uni
     case False{}:
       more(Unit{})
 
-def Spot.past(is_marked: Bool, more: Unit -> Spot) -> Spot:
-  match is_marked:
+def Spot.past(skip: Bool, gone: Nat, rest: List<&2, Bk.Def>, more: Unit -> Spot) -> Spot:
+  match skip:
     case True{}:
       more(Unit{})
     case False{}:
-      Spot.no{}
+      Spot.no{gone, rest}
 
-def Spot.of(old: List<&2, Bk.Def>, +k: Name(), +marks: Nm.Trie<Bool>, +gone: Nat) -> Spot:
+def Spot.of(old: List<&2, Bk.Def>, +k: Name(), +marked_d: Bool, +marks: Nm.Trie<Bool>, +keep: Nm.Trie<Bool>, +gone: Nat) -> Spot:
   match old:
     case Nil{}:
-      Spot.no{}
-    case Con{Bk.Def{+j, T, v, o}, +rest}:
-      Spot.if(Nm.Name.same(j, k), gone, Bk.Def{j, T, v, o}, rest,
-        _ => Spot.past(Y.Marks.has(j, marks), _ => Spot.of(rest, k, marks, 1n+gone)))
+      Spot.no{gone, Nil{}}
+    case Con{Bk.Def{+j, +T, +v, +o}, +rest}:
+      Spot.if(Sd.Name.same(j, k), gone, Bk.Def{j, T, v, o}, rest,
+        _ => Spot.past(
+          Bool.and(Y.Marks.has(j, marks), Bool.or(Bool.not(marked_d), Bool.not(Y.Marks.has(j, keep)))),
+          gone, Con{Bk.Def{j, T, v, o}, rest},
+          _ => Spot.of(rest, k, marked_d, marks, keep, 1n+gone)))
 
 # whether the new def d is its old def o. A def with no mark is
 def Def.kept(is_marked: Bool, d: Bk.Def, o: Bk.Def) -> Bool:
@@ -230,12 +241,12 @@ def Step.at(is_kept: Bool, gone: Nat, d: Bk.Def, rest: List<&2, Bk.Def>, n: Nat,
     case False{} g:
       Step{rest, 0n, Bk.Term.Min{Gone.put(1n+g, Run.put(n, t)), Def.term(d)}}
 
-def Step.of(s: Spot, +d: Bk.Def, +marks: Nm.Trie<Bool>, old: List<&2, Bk.Def>, n: Nat, t: Bk.Term) -> Step:
+def Step.of(s: Spot, +d: Bk.Def, marked_d: Bool, n: Nat, t: Bk.Term) -> Step:
   match s:
     case Spot.at{gone, o, rest}:
-      Step.at(Def.kept(Y.Marks.has(Sl.Def.name(d), marks), d, o), gone, d, rest, n, t)
-    case Spot.no{}:
-      Step{old, 0n, Bk.Term.Min{Run.put(n, t), Def.term(d)}}
+      Step.at(Def.kept(marked_d, d, o), gone, d, rest, n, t)
+    case Spot.no{gone, rest}:
+      Step{rest, 0n, Bk.Term.Min{Gone.put(gone, Run.put(n, t)), Def.term(d)}}
 
 def Step.old(s: Step) -> List<&2, Bk.Def>:
   match s:
@@ -260,13 +271,14 @@ def Changes.end(old: List<&2, Bk.Def>, n: Nat, t: Bk.Term) -> Bk.Term:
       Gone.put(List.length(&2, Bk.Def, Con{o, rest}), Run.put(n, t))
 
 # the changes t, a run of n defs, and what makes the defs ds of the defs old. This is a loop
-def Changes.term(ds: List<&2, Bk.Def>, +old: List<&2, Bk.Def>, +marks: Nm.Trie<Bool>, n: Nat, t: Bk.Term) -> Bk.Term:
+def Changes.term(ds: List<&2, Bk.Def>, +old: List<&2, Bk.Def>, +marks: Nm.Trie<Bool>, +keep: Nm.Trie<Bool>, n: Nat, t: Bk.Term) -> Bk.Term:
   match ds:
     case Nil{}:
       Changes.end(old, n, t)
     case Con{Bk.Def{+k, +T, +v, +o}, rest}:
-      +s = Step.of(Spot.of(old, k, marks, 0n), Bk.Def{k, T, v, o}, marks, old, n, t)
-      Changes.term(rest, Step.old(s), marks, Step.run(s), Step.term(s))
+      +md = Y.Marks.has(k, marks)
+      +s = Step.of(Spot.of(old, k, md, marks, keep, 0n), Bk.Def{k, T, v, o}, md, n, t)
+      Changes.term(rest, Step.old(s), marks, keep, Step.run(s), Step.term(s))
 
 # the open names, each one as a def
 def Opens.of(ks: List<&2, Name()>) -> List<&2, Bk.Def>:
@@ -295,9 +307,11 @@ def Was.of(i: D.Instance) -> Was:
 # base: the marks of the old open names
 def Instance.term(was: Was, base: Nm.Trie<Bool>, next: D.Instance, changed: List<&2, Name()>) -> Bk.Term:
   match was next:
-    case Was{book, opens} D.Instance{ds, +open}:
+    case Was{book, opens} D.Instance{+ds, +open}:
       +marks = Marks.add(List.append(&2, Name(), open, changed), base)
-      Bk.Term.Ann{Changes.term(Opens.of(open), opens, marks, 0n, Bk.Term.Efq{}), Changes.term(ds, book, marks, 0n, Bk.Term.Efq{})}
+      Bk.Term.Ann{
+        Changes.term(Opens.of(open), opens, marks, V.Marks.of(open), 0n, Bk.Term.Efq{}),
+        Changes.term(ds, book, marks, Marks.keep(ds, marks, Nm.Trie.empty{}), 0n, Bk.Term.Efq{})}
 
 type Piece is Data:
   Piece.def{d: Bk.Def}

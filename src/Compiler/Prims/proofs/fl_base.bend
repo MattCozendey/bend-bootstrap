@@ -3,15 +3,10 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Shared/f32.bend as F32
 import ../../../Shared/num/float.bend as Fl
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as El
-import ../../../Program/impl.bend as Pg
 import ../impl.bend as Pm
 import ../spec.bend as Sp
-import ./kit.bend as K
-import ./ctx.bend as C
 import ./walk.bend as W
 import ./expr.bend as E
 import ./good.bend as G
@@ -25,7 +20,6 @@ import ./divide.bend as Dv
 import ./byte.bend as By
 import ./count.bend as Cn
 import ./fl_enc.bend as En
-import ./fl_if.bend as If
 
 def u32_is_lt(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.u32_is_lt{}, n>, +a: U32, +b: U32) -> E.Cl<ds, n, [W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.u32(b)}], Sp.T.bool(U32.is_lt(a, b))>:
   U.is_lt(ds, n, G.i2(ds, n, Pm.Prim.u32_is_lt{}, Pm.Prim.cmp_is_lt{}, Pm.Prim.u32_cmp{}, g, {==}), a, b)
@@ -68,9 +62,6 @@ def u32_lit0(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Pri
 
 def u32_lit1(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.u32_lit1{}, n>) -> E.Cl<ds, n, [], Sp.T.u32(1)>:
   Cn.lit1(ds, n, G.i0(ds, n, Pm.Prim.u32_lit1{}, g, {==}))
-
-def bool_to_u32(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.bool_to_u32{}, n>, +a: Bool) -> E.Cl<ds, n, [W.A.l{Sp.T.bool(a)}], Sp.T.u32(Bool.to_u32(a))>:
-  Cn.to_u32(ds, n, g, a)
 
 def word_zero(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.word_zero{}, n>, +m: Nat) -> E.Cl<ds, n, [W.A.l{Sp.T.nat(m)}], Sp.T.word(m, Word.zero(m))>:
   Wd.zero(ds, n, G.i0(ds, n, Pm.Prim.word_zero{}, g, {==}), m)
@@ -135,26 +126,12 @@ def bool_not(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Pri
 def word_low(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.word_low{}, n>, +l: Nat, +m: Nat, +w: Word(Nat.add(l, m))) -> E.Cl<ds, n, [W.A.l{Sp.T.nat(l)}, W.A.l{Sp.T.nat(m)}, W.A.l{Sp.T.word(Nat.add(l, m), w)}], Sp.T.word(l, Sd.Word.low(l, m, w))>:
   By.low(ds, n, G.i0(ds, n, Pm.Prim.word_low{}, g, {==}), l, m, w)
 
-def pick_u32(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.bool_pick{}, n>, +t: Bk.Term, c: Bool, +a: U32, +b: U32) -> E.Cl<ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.u32(b)}], Sp.T.u32(Bool.pick(U32, c, a, b))>:
-  match g c:
-    case G.Good.mk{+ns, +hb, hg} False{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(False{})}, W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.u32(b)}], Sp.T.u32(b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{Sp.T.u32(b)}, hb, {==}, P.u32(b), {==})
-    case G.Good.mk{+ns, +hb, hg} True{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(True{})}, W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.u32(b)}], Sp.T.u32(a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{Sp.T.u32(a)}, hb, {==}, P.u32(a), {==})
-
 def pick_word(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.bool_pick{}, n>, +t: Bk.Term, +w: Nat, c: Bool, +a: Word(w), +b: Word(w)) -> E.Cl<ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{Sp.T.word(w, a)}, W.A.l{Sp.T.word(w, b)}], Sp.T.word(w, Bool.pick(Word(w), c, a, b))>:
   match g c:
     case G.Good.mk{+ns, +hb, hg} False{}:
       E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(False{})}, W.A.l{Sp.T.word(w, a)}, W.A.l{Sp.T.word(w, b)}], Sp.T.word(w, b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{Sp.T.word(w, b)}, hb, {==}, P.word(w, b), {==})
     case G.Good.mk{+ns, +hb, hg} True{}:
       E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(True{})}, W.A.l{Sp.T.word(w, a)}, W.A.l{Sp.T.word(w, b)}], Sp.T.word(w, a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{Sp.T.word(w, a)}, hb, {==}, P.word(w, a), {==})
-
-def pick_real(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.bool_pick{}, n>, +t: Bk.Term, +w: Nat, c: Bool, +a: Fl.Float.Real<w>, +b: Fl.Float.Real<w>) -> E.Cl<ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{En.T.real(w, a)}, W.A.l{En.T.real(w, b)}], En.T.real(w, Bool.pick(Fl.Float.Real<w>, c, a, b))>:
-  match g c:
-    case G.Good.mk{+ns, +hb, hg} False{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(False{})}, W.A.l{En.T.real(w, a)}, W.A.l{En.T.real(w, b)}], En.T.real(w, b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.real(w, b)}, hb, {==}, En.real(w, b), {==})
-    case G.Good.mk{+ns, +hb, hg} True{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(True{})}, W.A.l{En.T.real(w, a)}, W.A.l{En.T.real(w, b)}], En.T.real(w, a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.real(w, a)}, hb, {==}, En.real(w, a), {==})
 
 def pick_class(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.bool_pick{}, n>, +t: Bk.Term, +w: Nat, c: Bool, +a: Fl.Float.Class<w>, +b: Fl.Float.Class<w>) -> E.Cl<ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{En.T.class(w, a)}, W.A.l{En.T.class(w, b)}], En.T.class(w, Bool.pick(Fl.Float.Class<w>, c, a, b))>:
   match g c:

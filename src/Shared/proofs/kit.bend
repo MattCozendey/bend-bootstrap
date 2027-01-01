@@ -1,7 +1,8 @@
-# Facts about Wasm: the tools of the proofs
-# =========================================
+# Core proof tools
+# ================
 
 import Base
+import ./nums.bend as Nu
 
 # Pairs
 # -----
@@ -16,6 +17,28 @@ def p2.fst(-A: Data, -B: Data, p: P2(A, B)) -> A:
 def p2.snd(-A: Data, -B: Data, p: P2(A, B)) -> B:
   (_, y) = p
   y
+
+# Equality
+# --------
+
+def trans3(-A: Type, -a: A, -b: A, -c: A, -d: A,
+  ab: {a == b : A}, bc: {b == c : A}, cd: {c == d : A}) -> {a == d : A}:
+  Equal.trans(A, a, c, d, Equal.trans(A, a, b, c, ab, bc), cd)
+
+def trans4(-A: Type, -a: A, -b: A, -c: A, -d: A, -e: A,
+  ab: {a == b : A}, bc: {b == c : A}, cd: {c == d : A}, de: {d == e : A}) -> {a == e : A}:
+  Equal.trans(A, a, d, e, trans3(A, a, b, c, d, ab, bc, cd), de)
+
+def sym_trans(-A: Type, -a: A, -b: A, -c: A,
+  ab: {a == b : A}, ac: {a == c : A}) -> {b == c : A}:
+  Equal.trans(A, b, a, c, Equal.sym(A, a, b, ab), ac)
+
+def cong2(-A: Type, -B: Type, -C: Type, -f: A -> B -> C,
+  -a1: A, -a2: A, -b1: B, -b2: B,
+  ea: {a1 == a2 : A}, eb: {b1 == b2 : B}) -> {f(a1, b1) == f(a2, b2) : C}:
+  Equal.trans(C, f(a1, b1), f(a2, b1), f(a2, b2),
+    Equal.cong(A, C, x => f(x, b1), a1, a2, ea),
+    Equal.cong(B, C, y => f(a2, y), b1, b2, eb))
 
 # Booleans
 # --------
@@ -272,8 +295,8 @@ def prev.eq(a: Nat, b: Nat, h: Prev(a, b)) -> {a == b : Nat}:
       Empty.absurd({1n+x == 0n : Nat}, h)
 
 # Bend counts from one of these to the other, so the count is here only
-def most.number() -> {U32.to_nat(65536) == 65536n : Nat}:
-  prev.eq(U32.to_nat(65536), 65536n, {==})
+def most.number() -> {U32.to_nat(65536) == Nu.n65536() : Nat}:
+  prev.eq(U32.to_nat(65536), Nu.n65536(), {==})
 
 # prev.eq for two names of one list that is not empty
 def Heads(-A: Data, xs: List<&2, A>, ys: List<&2, A>) -> Data:
@@ -444,6 +467,46 @@ def lt.weak(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_le
       ff({Nat.is_le(1n+p, 0n) == True{} : Bool}, h)
     case 1n+p 1n+q:
       lt.weak(p, q, h)
+
+def le.lt.lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_lt(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
+  le.lt(a, c, le.trans(1n+a, 1n+b, c, h, lt.le(b, c, g)))
+
+def le.right(a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
+  match a:
+    case 0n: le.refl(b)
+    case 1n++p: le.succ(b, Nat.add(p, b), le.right(p, b))
+
+def sub.le(a: Nat, b: Nat) -> {Nat.is_le(Nat.sub(a, b), a) == True{} : Bool}:
+  match a b:
+    case 0n _: {==}
+    case 1n++p 0n: le.refl(p)
+    case 1n++p 1n++q: le.succ(Nat.sub(p, q), p, sub.le(p, q))
+
+def lt.next(a: Nat) -> {Nat.is_lt(a, 1n+a) == True{} : Bool}:
+  match a:
+    case 0n: {==}
+    case 1n+p: lt.next(p)
+
+def lt.none(a: Nat) -> {Nat.is_lt(a, 0n) == False{} : Bool}:
+  match a:
+    case 0n: {==}
+    case 1n+_: {==}
+
+def lt.before(a: Nat, b: Nat, h: {Nat.is_lt(a, 1n+b) == True{} : Bool}, ne: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
+  match a b:
+    case 0n 0n: ft({False{} == True{} : Bool}, ne)
+    case 0n 1n+_: {==}
+    case 1n+p 0n: lt.zero({False{} == True{} : Bool}, p, h)
+    case 1n+p 1n+q: lt.before(p, q, h, ne)
+
+def lt.add(a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(a, Nat.add(b, c)) == True{} : Bool}:
+  lt.le.lt(a, b, Nat.add(b, c), h, le.add(b, c))
+
+def double.le(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
+  match a b:
+    case 0n +b: le.of_zero(Nat.double(b))
+    case 1n+p 0n: ff({Nat.is_le(Nat.double(1n+p), 0n) == True{} : Bool}, h)
+    case 1n+p 1n+q: double.le(p, q, h)
 
 def lt.ne(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_eq(a, b) == False{} : Bool}:
   match a b:

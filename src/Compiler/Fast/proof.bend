@@ -10,6 +10,7 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Theory/live.bend as Lv
 import ../../Theory/swaps.bend as Sw
+import ../../Theory/proofs/swap_subst.bend as SS
 import ../../Theory/proofs/run_reduces.bend as RR
 import ../Names/proof.bend as Np
 import ../../Shared/proofs/kit.bend as K
@@ -27,73 +28,31 @@ import ./impl.bend as F
 # Reflexive
 # ---------
 
-# FACT: a term stands for itself
-def refl(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Sw.Swap<rs, t, t>:
-  match t:
-    case Bk.Term.Var{+i}:
-      Sw.Swap.var{i, {==}, {==}}
-    case Bk.Term.Ref{+k}:
-      Sw.Swap.ref{k, {==}, {==}}
-    case Bk.Term.Ann{+x, +T}:
-      Sw.Swap.ann{x, x, T, T, refl(rs, x), {==}, {==}}
-    case Bk.Term.Let{+q, +v, +f}:
-      Sw.Swap.lett{q, v, v, f, f, refl(rs, v), refl(rs, f), {==}, {==}}
-    case Bk.Term.Typ{+q}:
-      Sw.Swap.type{Bk.Term.Typ{q}, Bk.Term.Typ{q}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Min{+a, +b}:
-      Sw.Swap.min{a, a, b, b, refl(rs, a), refl(rs, b), {==}, {==}}
-    case Bk.Term.All{+q, +A, +B}:
-      Sw.Swap.type{Bk.Term.All{q, A, B}, Bk.Term.All{q, A, B}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Lam{+q, +f}:
-      Sw.Swap.lam{q, f, f, refl(rs, f), {==}, {==}}
-    case Bk.Term.App{+q, +f, +x}:
-      Sw.Swap.app{q, f, f, x, x, refl(rs, f), refl(rs, x), {==}, {==}}
-    case Bk.Term.Sig{+q, +A, +B}:
-      Sw.Swap.type{Bk.Term.Sig{q, A, B}, Bk.Term.Sig{q, A, B}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Tup{+q, +a, +b}:
-      Sw.Swap.tup{q, a, a, b, b, refl(rs, a), refl(rs, b), {==}, {==}}
-    case Bk.Term.Prj{+h}:
-      Sw.Swap.prj{h, h, refl(rs, h), {==}, {==}}
-    case Bk.Term.Enu{+ks}:
-      Sw.Swap.type{Bk.Term.Enu{ks}, Bk.Term.Enu{ks}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Lab{+k}:
-      Sw.Swap.lab{k, {==}, {==}}
-    case Bk.Term.Mat{+k, +h, +m}:
-      Sw.Swap.mat{k, h, h, m, m, refl(rs, h), refl(rs, m), {==}, {==}}
-    case Bk.Term.Efq{}:
-      Sw.Swap.efq{{==}, {==}}
-    case Bk.Term.Eql{+a, +b, +T}:
-      Sw.Swap.type{Bk.Term.Eql{a, b, T}, Bk.Term.Eql{a, b, T}, {==}, {==}, {==}, {==}}
-    case Bk.Term.Rfl{}:
-      Sw.Swap.rfl{{==}, {==}}
-    case Bk.Term.Rwt{+e, +P, +f}:
-      Sw.Swap.rwt{e, e, P, P, f, f, refl(rs, e), refl(rs, f), {==}, {==}}
-
 # a case tree that takes the variable v again, at the head f: a node when f's head takes it
 def tree.var(b: Bool, +rs: List<&2, Sw.Rule>, +q: Bk.Quan, +f: Bk.Term, +v: Nat, +eb: {Lv.Term.node(Bk.Term.App{q, f, Bk.Term.Var{v}}) == b : Bool}, ih: Sw.Tree<rs, f, f>) -> Sw.Tree<rs, Bk.Term.App{q, f, Bk.Term.Var{v}}, Bk.Term.App{q, f, Bk.Term.Var{v}}>:
   match b:
     case True{}:
       Sw.Tree.app{q, f, f, v, ih, eb, eb, {==}, {==}}
     case False{}:
-      Sw.Tree.leaf{eb, eb, refl(rs, Bk.Term.App{q, f, Bk.Term.Var{v}})}
+      Sw.Tree.leaf{eb, eb, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Var{v}})}
 
 # FACT: a body stands for itself, as a case tree
 def tree(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Sw.Tree<rs, t, t>:
   match t:
     case Bk.Term.Var{+i}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Var{i})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Var{i})}
     case Bk.Term.Ref{+k}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Ref{k})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Ref{k})}
     case Bk.Term.Ann{+x, +T}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Ann{x, T})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Ann{x, T})}
     case Bk.Term.Let{+q, +v, +f}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Let{q, v, f})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Let{q, v, f})}
     case Bk.Term.Typ{+q}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Typ{q})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Typ{q})}
     case Bk.Term.Min{+a, +b}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Min{a, b})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Min{a, b})}
     case Bk.Term.All{+q, +A, +B}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.All{q, A, B})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.All{q, A, B})}
     case Bk.Term.Lam{+q, +f}:
       Sw.Tree.lam{q, f, f, tree(rs, f), {==}, {==}}
     case Bk.Term.App{+q, +f, x}:
@@ -101,61 +60,61 @@ def tree(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Sw.Tree<rs, t, t>:
         case Bk.Term.Var{+v}:
           tree.var(Lv.Term.node(Bk.Term.App{q, f, Bk.Term.Var{v}}), rs, q, f, v, {==}, tree(rs, f))
         case Bk.Term.Ref{+k2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Ref{k2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Ref{k2}})}
         case Bk.Term.Ann{+x2, +T2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Ann{x2, T2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Ann{x2, T2}})}
         case Bk.Term.Let{+q2, +v2, +f2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Let{q2, v2, f2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Let{q2, v2, f2}})}
         case Bk.Term.Typ{+q2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Typ{q2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Typ{q2}})}
         case Bk.Term.Min{+a2, +b2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Min{a2, b2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Min{a2, b2}})}
         case Bk.Term.All{+q2, +A2, +B2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.All{q2, A2, B2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.All{q2, A2, B2}})}
         case Bk.Term.Lam{+q2, +f2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Lam{q2, f2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Lam{q2, f2}})}
         case Bk.Term.App{+q2, +f2, +x2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.App{q2, f2, x2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.App{q2, f2, x2}})}
         case Bk.Term.Sig{+q2, +A2, +B2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Sig{q2, A2, B2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Sig{q2, A2, B2}})}
         case Bk.Term.Tup{+q2, +a2, +b2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Tup{q2, a2, b2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Tup{q2, a2, b2}})}
         case Bk.Term.Prj{+h2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Prj{h2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Prj{h2}})}
         case Bk.Term.Enu{+ks2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Enu{ks2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Enu{ks2}})}
         case Bk.Term.Lab{+k2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Lab{k2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Lab{k2}})}
         case Bk.Term.Mat{+k2, +h2, +m2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Mat{k2, h2, m2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Mat{k2, h2, m2}})}
         case Bk.Term.Efq{}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Efq{}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Efq{}})}
         case Bk.Term.Eql{+a2, +b2, +T2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Eql{a2, b2, T2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Eql{a2, b2, T2}})}
         case Bk.Term.Rfl{}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Rfl{}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Rfl{}})}
         case Bk.Term.Rwt{+e2, +P2, +f2}:
-          Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.App{q, f, Bk.Term.Rwt{e2, P2, f2}})}
+          Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.App{q, f, Bk.Term.Rwt{e2, P2, f2}})}
     case Bk.Term.Sig{+q, +A, +B}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Sig{q, A, B})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Sig{q, A, B})}
     case Bk.Term.Tup{+q, +a, +b}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Tup{q, a, b})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Tup{q, a, b})}
     case Bk.Term.Prj{+h}:
       Sw.Tree.prj{h, h, tree(rs, h), {==}, {==}}
     case Bk.Term.Enu{+ks}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Enu{ks})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Enu{ks})}
     case Bk.Term.Lab{+k}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Lab{k})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Lab{k})}
     case Bk.Term.Mat{+k, +h, +m}:
       Sw.Tree.mat{k, h, h, m, m, tree(rs, h), tree(rs, m), {==}, {==}}
     case Bk.Term.Efq{}:
       Sw.Tree.efq{{==}, {==}}
     case Bk.Term.Eql{+a, +b, +T}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Eql{a, b, T})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Eql{a, b, T})}
     case Bk.Term.Rfl{}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Rfl{})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Rfl{})}
     case Bk.Term.Rwt{+e, +P, +f}:
-      Sw.Tree.leaf{{==}, {==}, refl(rs, Bk.Term.Rwt{e, P, f})}
+      Sw.Tree.leaf{{==}, {==}, SS.refl(rs, Bk.Term.Rwt{e, P, f})}
 
 # Hits
 # ----
@@ -181,7 +140,7 @@ def hit.if(c: Bool, +first: Bool, +j: List<&2, Word(8n)>, +n: List<&2, Word(8n)>
   Hit.Ok(Con{Sw.Rule{first, j, n, bs, b, A, R}, rest}, k, xs, F.Hit.if(c, Sw.Rule{first, j, n, bs, b, A, R}, u => F.Rules.hit(rest, k, xs))):
   match c:
     case True{}:
-      Tuple{{==}, Tuple{Np.name.eq(j, k, Np.and.l(Sd.Name.is_eq(j, k), Sw.Binds.take(bs, xs), ec)), Np.and.r(Sd.Name.is_eq(j, k), Sw.Binds.take(bs, xs), ec)}}
+      Tuple{{==}, Tuple{Np.name.eq(j, k, K.and.l(Sd.Name.is_eq(j, k), Sw.Binds.take(bs, xs), ec)), K.and.r(Sd.Name.is_eq(j, k), Sw.Binds.take(bs, xs), ec)}}
     case False{}:
       next.ok(Sw.Rule{first, j, n, bs, b, A, R}, rest, k, xs, F.Rules.hit(rest, k, xs), ih)
 
@@ -219,7 +178,7 @@ def rule.at(+rs: List<&2, Sw.Rule>, -t: Bk.Term, +xs: List<&2, Ev.Arg>, +k: List
     case Tuple{at, Tuple{ejk, full}}:
       Sw.Swap.rule{i, first, j, n, bs, b, A, R, xs, at, full,
         (%Equal.sym(List<&2, Word(8n)>, j, k, ejk) : {t == Ev.Term.spine(xs, Bk.Term.Ref{_}) : Bk.Term}; et),
-        refl(rs, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n))}
+        SS.refl(rs, Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n))}
 
 def term.hit(+rs: List<&2, Sw.Rule>, -t: Bk.Term, +k: List<&2, Word(8n)>, +xs: List<&2, Ev.Arg>, m: Maybe<&2, F.Hit>, ok: Hit.Ok(rs, k, xs, m), et: {t == Ev.Term.spine(xs, Bk.Term.Ref{k}) : Bk.Term},
   -u: Bk.Term, eu: {F.Hit.term(m, xs) == Some{u} : Maybe<Bk.Term>}) -> Sw.Swap<rs, t, u>:
@@ -306,23 +265,23 @@ def swap.sound(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Sw.Swap<rs, t, F.Term.swap
     case Bk.Term.Rwt{+e, +P, +f}:
       Sw.Swap.rwt{e, F.Term.swap(rs, e), P, P, f, F.Term.swap(rs, f), swap.sound(rs, e), swap.sound(rs, f), {==}, {==}}
     case Bk.Term.Var{+i}:
-      refl(rs, Bk.Term.Var{i})
+      SS.refl(rs, Bk.Term.Var{i})
     case Bk.Term.Typ{+q}:
-      refl(rs, Bk.Term.Typ{q})
+      SS.refl(rs, Bk.Term.Typ{q})
     case Bk.Term.All{+q, +A, +B}:
-      refl(rs, Bk.Term.All{q, A, B})
+      SS.refl(rs, Bk.Term.All{q, A, B})
     case Bk.Term.Sig{+q, +A, +B}:
-      refl(rs, Bk.Term.Sig{q, A, B})
+      SS.refl(rs, Bk.Term.Sig{q, A, B})
     case Bk.Term.Enu{+ks}:
-      refl(rs, Bk.Term.Enu{ks})
+      SS.refl(rs, Bk.Term.Enu{ks})
     case Bk.Term.Lab{+k}:
-      refl(rs, Bk.Term.Lab{k})
+      SS.refl(rs, Bk.Term.Lab{k})
     case Bk.Term.Efq{}:
-      refl(rs, Bk.Term.Efq{})
+      SS.refl(rs, Bk.Term.Efq{})
     case Bk.Term.Eql{+a, +b, +T}:
-      refl(rs, Bk.Term.Eql{a, b, T})
+      SS.refl(rs, Bk.Term.Eql{a, b, T})
     case Bk.Term.Rfl{}:
-      refl(rs, Bk.Term.Rfl{})
+      SS.refl(rs, Bk.Term.Rfl{})
 
 # Swaps of bodies
 # ---------------

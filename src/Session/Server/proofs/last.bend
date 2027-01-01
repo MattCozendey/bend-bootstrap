@@ -1,156 +1,77 @@
 # The compile server: a module has a last part
 # ============================================
 #
-# Each part takes a patch at least, when one waits. So after C as many N as there were patches
-# are enough (whole.done).
+# The proof for any target is finish.bend. This is what it asks of the WASM server.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Incremental/Engine/impl.bend as En
 import ../impl.bend as Sv
-import ../share.bend as Sh
-import ./share.bend as Ss
+import ../core.bend as Sc
 import ../spec.bend as Sp
 import ./parts.bend as P
 import ./client.bend as C
 import ./after.bend as A
+import ../contract.bend as G
+import ../../../Compiler/Build/impl.bend as Bd
+import ./transcript.bend as T
+import ./finish.bend as F
+import ./drain.bend as D
+import ../../../Shared/queue.bend as Qu
 
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
+def Yes(b: Bool) -> Data: {b == True{} : Bool}
 
 # Requests without a halt
 # -----------------------
 
-def Turn.server(t: Sv.Turn, sv: Sv.Server) -> Sv.Server:
+def Turn.server(t: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, sv: Sc.Server<En.Engine, Lk.Patch>) -> Sc.Server<En.Engine, Lk.Patch>:
   match t:
-    case Sv.Turn.halt{_}:
-      sv
-    case Sv.Turn.do{_, next}:
-      next
+    case Sc.Turn.halt{_}: sv
+    case Sc.Turn.do{_, next}: next
 
 # the server after the requests qs
-def Run(qs: A.List.of(), +sv: Sv.Server) -> Sv.Server:
+def Run(qs: A.List.of(), +sv: Sc.Server<En.Engine, Lk.Patch>) -> Sc.Server<En.Engine, Lk.Patch>:
   match qs:
-    case Nil{}:
-      sv
-    case Con{q, rest}:
-      Run(rest, Turn.server(Sv.Server.step(sv, Sv.Cmd.read(q)), sv))
+    case Nil{}: sv
+    case Con{q, rest}: Run(rest, Turn.server(Sv.Server.step(sv, Sv.Cmd.read(q)), sv))
 
-def Goes.on(t: Sv.Turn) -> Bool:
-  match t:
-    case Sv.Turn.halt{_}:
-      False{}
-    case Sv.Turn.do{_, _}:
-      True{}
+def Goes.on(t: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>) -> Bool:
+  T.Goes.on(En.Engine, Lk.Patch, Sv.Made, t)
 
-def cut.on(k: Sv.Cut, +st: En.Engine, +rev: U32) -> Yes(Goes.on(Sv.Server.cut(k, st, rev))):
-  match k:
-    case Sv.Cut{_, Nil{}}:
-      {==}
-    case Sv.Cut{_, Con{_, _}}:
-      {==}
-
-def compiled.on(c: En.Compiled, +ps: P.Patches(), +rev: U32) -> Yes(Goes.on(Sv.Server.compiled(c, ps, rev))):
+def compiled.on(c: En.Compiled, +ps: P.Pending(), +rev: U32) -> Yes(Goes.on(Sv.Server.compiled(c, ps, rev))):
   match c:
     case En.Compiled{+qs, +st, _}:
-      cut.on(Sv.Patches.cut(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), Nil{}), st, rev)
-
-def load.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches()) -> Yes(Goes.on(Sv.Server.load(b, st, rev, ps))):
-  match b:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
-
-def upsert.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches()) -> Yes(Goes.on(Sv.Server.upsert(b, st, rev, ps))):
-  match b:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
+      F.cut.on(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Lk.Patch.put, Sv.Patches.cut(Sv.Patches.enqueue(ps, qs), Sv.Reply.room(), Nil{}), st, rev)
 
 # FACT: only a halt ends the session
-def step.on(sv: Sv.Server, c: Sv.Cmd, no: {Sp.Cmd.is_halt(c) == False{} : Bool}) -> Yes(Goes.on(Sv.Server.step(sv, c))):
-  match sv c:
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.load{+p}:
-      load.on(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.upsert{+p}:
-      upsert.on(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
-    case Sv.Server{_, _, _} Sv.Cmd.remove{_}:
-      {==}
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.compile{}:
-      compiled.on(En.Engine.compile(st), ps, rev)
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.next{}:
-      cut.on(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev)
-    case Sv.Server{_, _, _} Sv.Cmd.log{_, _}:
-      {==}
-    case Sv.Server{_, _, _} Sv.Cmd.work{}:
-      {==}
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.halt{}:
-      K.ft(Yes(Goes.on(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.halt{}))), no)
-    case Sv.Server{_, _, _} Sv.Cmd.bad{}:
-      {==}
+def step.on(sv: Sc.Server<En.Engine, Lk.Patch>, c: Sc.Cmd, no: {G.Cmd.is_halt(c) == False{} : Bool}) -> Yes(Goes.on(Sv.Server.step(sv, c))):
+  F.step.on(~En.Engine, ~Lk.Patch, ~Sv.Made, ~En.Engine.load, ~En.Engine.edit, ~Sv.Compile.turn,
+    ~(s => sd => k => En.Engine.log(s, sd, k)), ~(s => Sv.Engine.made(s)), ~Lk.Patch.room, ~Lk.Patch.put,
+    st => +ps => +rev => compiled.on(En.Engine.compile(st), ps, rev), sv, c, no)
 
 # the replies after a turn that goes on
-def rest.on(t: Sv.Turn, +qs: A.List.of(), +m: Nat, +sv: Sv.Server, on: Yes(Goes.on(t))) -> {A.Turn.rest(t, qs, m) == A.Answers(qs, m, Turn.server(t, sv)) : A.List.of()}:
+def rest.on(t: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +qs: A.List.of(), +m: Nat, +sv: Sc.Server<En.Engine, Lk.Patch>, on: Yes(Goes.on(t))) -> {A.Turn.rest(t, qs, m) == A.Answers(qs, m, Turn.server(t, sv)) : A.List.of()}:
   match t:
-    case Sv.Turn.halt{+r}:
-      K.ff({A.Turn.rest(Sv.Turn.halt{r}, qs, m) == A.Answers(qs, m, Turn.server(Sv.Turn.halt{r}, sv)) : A.List.of()}, on)
-    case Sv.Turn.do{_, _}:
-      {==}
+    case Sc.Turn.halt{+r}: K.ff({A.Turn.rest(Sc.Turn.halt{r}, qs, m) == A.Answers(qs, m, Turn.server(Sc.Turn.halt{r}, sv)) : A.List.of()}, on)
+    case Sc.Turn.do{_, _}: {==}
 
-def Len(qs: A.List.of()) -> Nat:
-  List.length(&2, Sp.Bytes(), qs)
-
-# one reply more before the last ones
-def done.con(qs: A.List.of(), t: Nat, +sv: Sv.Server, +l: Sp.Bytes(), h: {A.some(qs) == True{} : Bool}, d: Yes(Sp.Replies.are_done(A.Answers(qs, t, sv)))) -> Yes(Sp.Replies.are_done(Con{l, A.Answers(qs, t, sv)})):
-  match qs t:
-    case Nil{} _:
-      K.ff(Yes(Sp.Reply.is_last(l)), h)
-    case Con{+q, +rest} 0n:
-      %Equal.sym(A.List.of(), A.Answers(Con{q, rest}, 0n, sv), Con{Nil{}, A.Empties(rest)}, A.answers.none(q, rest, sv)) : Yes(Sp.Replies.are_done(Con{l, _}))
-      (%A.answers.none(q, rest, sv) : Yes(Sp.Replies.are_done(_)); d)
-    case Con{+q, +rest} 1n++m:
-      +tn = Sv.Server.step(sv, Sv.Cmd.read(q))
-      %Equal.sym(A.List.of(), A.Answers(Con{q, rest}, 1n+m, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, m)}, A.answers.step(q, rest, m, sv)) : Yes(Sp.Replies.are_done(Con{l, _}))
-      (%A.answers.step(q, rest, m, sv) : Yes(Sp.Replies.are_done(_)); d)
+def Len(qs: A.List.of()) -> Nat: List.length(&2, Sp.Bytes(), qs)
 
 def some.app(xs: A.List.of(), +qs: A.List.of(), h: {A.some(qs) == True{} : Bool}) -> {A.some(List.append(&2, Sp.Bytes(), xs, qs)) == True{} : Bool}:
   match xs:
-    case Nil{}:
-      h
-    case Con{_, _}:
-      {==}
-
-# FACT: the replies to the requests xs and then to qs end as those of the server after xs do
-def run.done(xs: A.List.of(), +qs: A.List.of(), +t: Nat, +sv: Sv.Server, +more: {A.some(qs) == True{} : Bool}, +on: {Sp.Requests.have_halt(xs) == False{} : Bool}, d: Yes(Sp.Replies.are_done(A.Answers(qs, Nat.add(Len(qs), t), Run(xs, sv))))) ->
-  Yes(Sp.Replies.are_done(A.Answers(List.append(&2, Sp.Bytes(), xs, qs), Nat.add(Len(List.append(&2, Sp.Bytes(), xs, qs)), t), sv))):
-  match xs:
-    case Nil{}:
-      d
-    case Con{+q, +rest}:
-      +k = Sv.Cmd.read(q)
-      +tn = Sv.Server.step(sv, k)
-      +ys = List.append(&2, Sp.Bytes(), rest, qs)
-      +m = Nat.add(Len(ys), t)
-      %Equal.sym(A.List.of(), A.Answers(Con{q, ys}, 1n+m, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, ys, m)}, A.answers.step(q, ys, m, sv)) : Yes(Sp.Replies.are_done(_))
-      %Equal.sym(A.List.of(), A.Turn.rest(tn, ys, m), A.Answers(ys, m, Turn.server(tn, sv)), rest.on(tn, ys, m, sv, step.on(sv, k, A.or.no.l(Sp.Cmd.is_halt(k), Sp.Requests.have_halt(rest), on)))) : Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), _}))
-      done.con(ys, m, Turn.server(tn, sv), C.Turn.bytes(tn), some.app(rest, qs, more), run.done(rest, qs, t, Turn.server(tn, sv), more, A.or.no.r(Sp.Cmd.is_halt(k), Sp.Requests.have_halt(rest), on), d))
+    case Nil{}: h
+    case Con{_, _}: {==}
 
 # FACT: a server that takes more requests answers these the same
-def more.if(t: Sv.Turn, +qs: A.List.of(), +a: Nat, +b: Nat, go: @+sv: Sv.Server -> {A.Answers(qs, a, sv) == A.Answers(qs, b, sv) : A.List.of()}) -> {A.Turn.rest(t, qs, a) == A.Turn.rest(t, qs, b) : A.List.of()}:
+def more.if(t: Sc.Turn<En.Engine, Lk.Patch, Sv.Made>, +qs: A.List.of(), +a: Nat, +b: Nat, go: @+sv: Sc.Server<En.Engine, Lk.Patch> -> {A.Answers(qs, a, sv) == A.Answers(qs, b, sv) : A.List.of()}) -> {A.Turn.rest(t, qs, a) == A.Turn.rest(t, qs, b) : A.List.of()}:
   match t:
-    case Sv.Turn.halt{_}:
-      {==}
-    case Sv.Turn.do{_, +sv}:
-      go(sv)
+    case Sc.Turn.halt{_}: {==}
+    case Sc.Turn.do{_, +sv}: go(sv)
 
-def more.same(qs: A.List.of(), +t: Nat, +u: Nat, +sv: Sv.Server) -> {A.Answers(qs, Nat.add(Len(qs), t), sv) == A.Answers(qs, Nat.add(Len(qs), u), sv) : A.List.of()}:
+def more.same(qs: A.List.of(), +t: Nat, +u: Nat, +sv: Sc.Server<En.Engine, Lk.Patch>) -> {A.Answers(qs, Nat.add(Len(qs), t), sv) == A.Answers(qs, Nat.add(Len(qs), u), sv) : A.List.of()}:
   match qs:
-    case Nil{}:
-      {==}
+    case Nil{}: {==}
     case Con{+q, +rest}:
       +tn = Sv.Server.step(sv, Sv.Cmd.read(q))
       +a = Nat.add(Len(rest), t)
@@ -159,111 +80,47 @@ def more.same(qs: A.List.of(), +t: Nat, +u: Nat, +sv: Sv.Server) -> {A.Answers(q
       %Equal.sym(A.List.of(), A.Answers(Con{q, rest}, 1n+b, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, b)}, A.answers.step(q, rest, b, sv)) : {Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, a)} == _ : A.List.of()}
       Equal.cong(A.List.of(), A.List.of(), x => Con{C.Turn.bytes(tn), x}, A.Turn.rest(tn, rest, a), A.Turn.rest(tn, rest, b), more.if(tn, rest, a, b, sw => more.same(rest, t, u, sw)))
 
-# Parts
-# -----
+# What the shared proof asks of the server
+# ----------------------------------------
 
-def Count(ps: P.Patches()) -> Nat:
-  List.length(&2, Lk.Patch, ps)
+def Compiled.patches(c: En.Compiled) -> P.Patches():
+  match c:
+    case En.Compiled{qs, _, _}: qs
 
-def Cut.rest(k: Sv.Cut) -> P.Patches():
-  match k:
-    case Sv.Cut{_, ps}:
-      ps
+def Compiled.engine(c: En.Compiled) -> En.Engine:
+  match c:
+    case En.Compiled{_, st, _}: st
 
-def cut.le(ps: P.Patches(), room: Nat, +r: P.Patches()) -> Yes(Nat.is_le(Count(Cut.rest(Sv.Patches.cut(ps, room, r))), Count(ps))):
-  match ps room:
-    case Nil{} _:
-      {==}
-    case Con{+p, +rest} 0n:
-      K.le.refl(1n+Count(rest))
-    case Con{+p, +rest} 1n++m:
-      K.le.succ(Count(Cut.rest(Sv.Patches.cut(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}))), Count(rest), cut.le(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}))
+def Engine.patches(st: En.Engine) -> P.Patches():
+  Compiled.patches(En.Engine.compile(st))
 
-# FACT: a part takes a patch when there is one
-def cut.less(ps: P.Patches(), room: Nat, +k: Nat, pos: Yes(Nat.is_lt(0n, room)), h: Yes(Nat.is_le(Count(ps), 1n+k))) -> Yes(Nat.is_le(Count(Cut.rest(Sv.Patches.cut(ps, room, Nil{}))), k)):
-  match ps room:
-    case Nil{} _:
-      K.le.of_zero(k)
-    case Con{+p, +rest} 0n:
-      K.ff(Yes(Nat.is_le(1n+Count(rest), k)), pos)
-    case Con{+p, +rest} 1n++m:
-      K.le.trans(Count(Cut.rest(Sv.Patches.cut(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, Nil{}}))), Count(rest), k, cut.le(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, Nil{}}), h)
+def Engine.after(st: En.Engine) -> En.Engine:
+  Compiled.engine(En.Engine.compile(st))
 
-# FACT: a part that leaves nothing is a last one
-def cut.end(k: Sv.Cut, +st: En.Engine, +rev: U32) -> Yes(Bool.or(Bool.not(C.None.left(Cut.rest(k))), Sp.Reply.is_last(C.Turn.bytes(Sv.Server.cut(k, st, rev))))):
-  match k:
-    case Sv.Cut{_, Nil{}}:
-      {==}
-    case Sv.Cut{_, Con{_, _}}:
-      {==}
+def compiled.is(c: En.Compiled, +ps: P.Pending(), +rev: U32) ->
+  {Sv.Server.compiled(c, ps, rev) ==
+    Sc.Server.compiled(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Lk.Patch.room, ~Lk.Patch.put, Compiled.patches(c), Compiled.engine(c), ps, rev) : Sc.Turn<En.Engine, Lk.Patch, Sv.Made>}:
+  match c:
+    case En.Compiled{_, _, _}: {==}
 
-def cut.server(k: Sv.Cut, +st: En.Engine, +rev: U32, +qs: A.List.of(), +m: Nat) -> {A.Turn.rest(Sv.Server.cut(k, st, rev), qs, m) == A.Answers(qs, m, Sv.Server{st, rev, Cut.rest(k)}) : A.List.of()}:
-  match k:
-    case Sv.Cut{_, Nil{}}:
-      {==}
-    case Sv.Cut{_, Con{_, _}}:
-      {==}
-
-def Nexts(m: Nat) -> A.List.of():
-  List.replicate(Sp.Bytes(), m, Sp.Next())
-
-def none.end(ps: P.Patches(), +l: Sp.Bytes(), h: Yes(Nat.is_le(Count(ps), 0n)), z: Yes(Bool.or(Bool.not(C.None.left(ps)), Sp.Reply.is_last(l)))) -> Yes(Sp.Reply.is_last(l)):
-  match ps:
-    case Nil{}:
-      z
-    case Con{_, _}:
-      K.ff(Yes(Sp.Reply.is_last(l)), h)
-
-# FACT: as many N as patches wait. l: the reply before them
-def parts.done(m: Nat, +t: Nat, +st: En.Engine, +rev: U32, +ps: P.Patches(), +l: Sp.Bytes(), +h: Yes(Nat.is_le(Count(ps), m)), +z: Yes(Bool.or(Bool.not(C.None.left(ps)), Sp.Reply.is_last(l)))) ->
-  Yes(Sp.Replies.are_done(Con{l, A.Answers(Nexts(m), Nat.add(Len(Nexts(m)), t), Sv.Server{st, rev, ps})})):
+def steps(m: Nat, +st: En.Engine, +rev: U32, +ps: Qu.Queue<Lk.Patch>) -> F.Steps(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Server.step, ~Lk.Patch.room, ~Lk.Patch.put, m, st, rev, ps):
   match m:
     case 0n:
-      none.end(ps, l, h, z)
-    case 1n++k:
-      +c = Sv.Patches.cut(ps, Sv.Reply.room(), Nil{})
-      +tn = Sv.Server.cut(c, st, rev)
-      +n = Nat.add(Len(Nexts(k)), t)
-      %Equal.sym(A.List.of(), A.Answers(Con{Sp.Next(), Nexts(k)}, 1n+n, Sv.Server{st, rev, ps}), Con{C.Turn.bytes(tn), A.Turn.rest(tn, Nexts(k), n)}, A.next.step(Nexts(k), n, st, rev, ps)) : Yes(Sp.Replies.are_done(Con{l, _}))
-      %Equal.sym(A.List.of(), A.Turn.rest(tn, Nexts(k), n), A.Answers(Nexts(k), n, Sv.Server{st, rev, Cut.rest(c)}), cut.server(c, st, rev, Nexts(k), n)) : Yes(Sp.Replies.are_done(Con{l, Con{C.Turn.bytes(tn), _}}))
-      parts.done(k, t, st, rev, Cut.rest(c), C.Turn.bytes(tn), cut.less(ps, Sv.Reply.room(), k, {==}, h), cut.end(c, st, rev))
+      Unit{}
+    case 1n+k:
+      ({==}, steps(k, st, rev, D.Cut.rest(Lk.Patch, Sc.Patches.cut(~Lk.Patch, ~Lk.Patch.room, ps, Sc.Reply.room(), Nil{}))))
 
-# the patches that wait after the compile c
-def Behind(ps: P.Patches(), c: En.Compiled) -> P.Patches():
-  match c:
-    case En.Compiled{qs, _, _}:
-      List.append(&2, Lk.Patch, ps, qs)
+def same() -> F.Same(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Server.step, ~Lk.Patch.room, ~Lk.Patch.put, ~Engine.patches, ~Engine.after):
+  +st => +rev => +ps => compiled.is(En.Engine.compile(st), ps, rev)
 
-def compiled.done(c: En.Compiled, +ps: P.Patches(), +rev: U32, +t: Nat) ->
-  Yes(Sp.Replies.are_done(Con{C.Turn.bytes(Sv.Server.compiled(c, ps, rev)), A.Turn.rest(Sv.Server.compiled(c, ps, rev), Nexts(Count(Behind(ps, c))), Nat.add(Len(Nexts(Count(Behind(ps, c)))), t))})):
-  match c:
-    case En.Compiled{+qs, +st, _}:
-      +as = List.append(&2, Lk.Patch, ps, qs)
-      +k = Sv.Patches.cut(as, Sv.Reply.room(), Nil{})
-      +m = Count(as)
-      +n = Nat.add(Len(Nexts(m)), t)
-      +tn = Sv.Server.cut(k, st, rev)
-      %Equal.sym(A.List.of(), A.Turn.rest(tn, Nexts(m), n), A.Answers(Nexts(m), n, Sv.Server{st, rev, Cut.rest(k)}), cut.server(k, st, rev, Nexts(m), n)) : Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), _}))
-      parts.done(m, t, st, rev, Cut.rest(k), C.Turn.bytes(tn), cut.le(as, Sv.Reply.room(), Nil{}), cut.end(k, st, rev))
+# FACT: a new server gives these replies. The words of its session are those of the law
+def replies.is(qs: T.List.of(), +t: Nat, +o: Bd.Own, +n: Nat) ->
+  {T.Answers(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Made.put, ~Sv.Server.step, qs, t, Sv.Server.open(o, n)) == G.Server.replies(~(i => own => fuel => q => Sv.Live.run(i, Sv.Server.open(own, fuel), q)), t, o, n, qs) : T.List.of()}:
+  match qs:
+    case Nil{}: {==}
+    case Con{_, _}: {==}
 
-# how many N are enough for the server sv
-def More(sv: Sv.Server) -> Nat:
-  match sv:
-    case Sv.Server{st, _, ps}:
-      Count(Behind(ps, En.Engine.compile(st)))
-
-# FACT: C, and then so many N
-def whole.done(sv: Sv.Server, +t: Nat) -> Yes(Sp.Replies.are_done(A.Answers(Con{Sp.Compile(), Nexts(More(sv))}, Nat.add(Len(Con{Sp.Compile(), Nexts(More(sv))}), t), sv))):
-  match sv:
-    case Sv.Server{+st, +rev, +ps}:
-      +c = En.Engine.compile(st)
-      +m = Count(Behind(ps, c))
-      +n = Nat.add(Len(Nexts(m)), t)
-      %Equal.sym(A.List.of(), A.Answers(Con{Sp.Compile(), Nexts(m)}, 1n+n, Sv.Server{st, rev, ps}), Con{C.Turn.bytes(Sv.Server.compiled(c, ps, rev)), A.Turn.rest(Sv.Server.compiled(c, ps, rev), Nexts(m), n)}, A.compile.step(Nexts(m), n, st, rev, ps)) : Yes(Sp.Replies.are_done(_))
-      compiled.done(c, ps, rev, t)
-
-# FACT: any requests but a halt, then C and so many N
-def ends(+xs: A.List.of(), +t: Nat, +sv: Sv.Server, +on: {Sp.Requests.have_halt(xs) == False{} : Bool}) ->
-  Yes(Sp.Replies.are_done(A.Answers(Sp.Requests.whole(xs, More(Run(xs, sv))), Nat.add(Len(Sp.Requests.whole(xs, More(Run(xs, sv)))), t), sv))):
-  run.done(xs, Con{Sp.Compile(), Nexts(More(Run(xs, sv)))}, t, sv, {==}, on, whole.done(Run(xs, sv), t))
-
+# FACT: a compile of a WASM server has a last part
+def finishes() -> G.Client.finishes(~(i => own => fuel => q => Sv.Live.run(i, Sv.Server.open(own, fuel), q))):
+  F.finishes(~En.Engine, ~Lk.Patch, ~Sv.Made, ~Sv.Made.put, ~Sv.Server.step, ~Lk.Patch.room, ~Lk.Patch.put, ~step.on,
+    ~Engine.patches, ~Engine.after, ~Sv.Server.open, ~(i => own => fuel => q => Sv.Live.run(i, Sv.Server.open(own, fuel), q)), +m => +st => +rev => +ps => steps(m, st, rev, ps), same(), +qs => +t => +o => +n => replies.is(qs, t, o, n))

@@ -14,6 +14,7 @@ import ./shelf.bend as Sh
 import ./ones.bend as O
 import ./small.bend as Q
 import ./write.bend as Wr
+import ../../Shared/ctrl.bend as Ct
 
 # Solver
 # ======
@@ -1165,29 +1166,63 @@ def Job.pick(j: Job, plain: Unit -> List<&2, List<&2, Word(8n)>>, first: List<&2
 def Byte.is_one(b: Word(8n)) -> Bool:
   Sd.Byte.is_eq(b, Sd.Byte.from_u32(49))
 
-# The sizes of a run, by the number of the defs. The last of the four, the letters of the names, is the one that gives up
-# first: 2^16 are enough for 1697 defs of our own compiler, 2^18 for 3206, and 2^22 for the 55,476 of its whole book, which also
-# needs 2^22 terms. Each step takes larger ones
-def Sizes.fit(step: Nat, some: Bool, many: Bool, huge: Bool) -> Sl.Sizes:
-  match step some many huge:
-    case 0n _ _ True{}:
+# The sizes of a run: the terms, the finder of the book, the names, and the letters of the names. When one is too small, the core gives up
+# at each def of the run. They go by the number of the defs: 2^22 terms are enough for the 55,476 of our whole compiler, and 138,641 have
+# about 2^23. The letters go by the names too, since a long path is in each name of its file. Each step takes larger ones
+def Sizes.first(some: Bool, many: Bool, huge: Bool, most: Bool) -> Sl.Sizes:
+  match some many huge most:
+    case _ _ _ True{}:
+      Sl.Sizes{24, 23, 20, 22}
+    case _ _ True{} False{}:
       Sl.Sizes{23, 22, 18, 22}
-    case 0n False{} _ _:
-      Sl.Sizes{18, 16, 14, 16}
-    case 0n True{} False{} _:
-      Sl.Sizes{20, 18, 16, 18}
-    case 0n True{} True{} _:
+    case _ True{} False{} False{}:
       Sl.Sizes{22, 21, 18, 21}
-    case 1n False{} _ _:
-      Sl.Sizes{21, 19, 17, 19}
-    case 1n True{} _ _:
-      Sl.Sizes{23, 22, 20, 22}
-    case 1n+(1n+_) _ _ _:
-      Sl.Sizes{24, 24, 24, 24}
+    case True{} False{} False{} False{}:
+      Sl.Sizes{20, 18, 16, 18}
+    case False{} False{} False{} False{}:
+      Sl.Sizes{18, 16, 14, 16}
 
-def Sizes.of(step: Nat, ds: List<&2, Bk.Def>) -> Sl.Sizes:
-  +n = List.length(&2, Bk.Def, ds)
-  Sizes.fit(step, Nat.is_gt(n, 1024n), Nat.is_gt(n, 4096n), U32.is_lt(32768, U32.from_nat(n)))
+def Sizes.next(some: Bool, most: Bool) -> Sl.Sizes:
+  match some most:
+    case _ True{}:
+      Sl.Sizes{24, 24, 22, 24}
+    case True{} False{}:
+      Sl.Sizes{23, 22, 20, 23}
+    case False{} False{}:
+      Sl.Sizes{21, 19, 17, 19}
+
+# how many letters the names of the defs have
+def Defs.letters(ds: List<&2, Bk.Def>, n: U32) -> U32:
+  match ds:
+    case Nil{}:
+      n
+    case Con{Bk.Def{k, _, _, _}, rest}:
+      Defs.letters(rest, U32.add(n, U32.from_nat(List.length(&2, Word(8n), k))))
+
+# how many bits n has, and b more
+def Bits.of(k: Nat, +n: U32, +b: U32) -> U32:
+  match k:
+    case 0n:
+      b
+    case 1n+p:
+      Bits.of(p, U32.shrn(n, 1n), Bool.pick(U32, U32.is_zero(n), b, U32.inc(b)))
+
+# the sizes, with room for n letters of names, and for a quarter more: the labels have letters too
+def Sizes.room(z: Sl.Sizes, +n: U32) -> Sl.Sizes:
+  match z:
+    case Sl.Sizes{a, b, c, d}:
+      Sl.Sizes{a, b, c, U32.min(24, U32.max(d, Bits.of(32n, U32.add(n, U32.shrn(n, 2n)), 0)))}
+
+def Sizes.of(step: Nat, +ds: List<&2, Bk.Def>) -> Sl.Sizes:
+  match step:
+    case 0n:
+      +n = U32.from_nat(List.length(&2, Bk.Def, ds))
+      Sizes.room(Sizes.first(U32.is_lt(1024, n), U32.is_lt(4096, n), U32.is_lt(32768, n), U32.is_lt(65536, n)), Defs.letters(ds, 0))
+    case 1n:
+      +n = U32.from_nat(List.length(&2, Bk.Def, ds))
+      Sizes.room(Sizes.next(U32.is_lt(1024, n), U32.is_lt(65536, n)), U32.shln(Defs.letters(ds, 0), 1n))
+    case 1n+(1n+_):
+      Sl.Sizes{24, 24, 24, 24}
 
 def Bytes.drop(n: Nat, bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match n bs:
@@ -1416,10 +1451,15 @@ def Core.shown(ds: List<&2, Bk.Def>, +skip: Nm.Trie<Bool>, +at: Tells, +j: U32, 
 type Ran is Data:
   Ran{bs: List<&2, Word(8n)>, shown: List<&2, Shown>}
 
+def Skip.put.if(one: Bool, k: List<&2, Word(8n)>, skip: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
+  match one:
+    case True{}: skip
+    case False{}: Y.Marks.put(k, skip)
+
 def Skip.put(b: Maybe<&2, Word(8n)>, k: List<&2, Word(8n)>, +skip: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
   match b:
     case Some{b}:
-      Bool.pick(Nm.Trie<Bool>, Byte.is_one(b), skip, Y.Marks.put(k, skip))
+      Skip.put.if(Byte.is_one(b), k, skip)
     case None{}:
       skip
 
@@ -1452,11 +1492,16 @@ def Ran.each(ds: List<&2, Bk.Def>, +small: Bool, +all: List<&2, Bk.Def>, +old: N
       +k = L.Def.name(d)
       Ran.next(Core.next(Y.Marks.has(k, old), j, c), k, skip, skip => c => Ran.each(rest, small, all, old, skip, U32.add(j, 1), c))
 
+def Ran.skip(small: Bool, ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>) -> Nm.Trie<Bool>:
+  match small:
+    case True{}: Nm.Trie.empty{}
+    case False{}: Skip.of(ds, bs, Nm.Trie.empty{})
+
 def Ran.all(r: C.Reply, +small: Bool, +ds: List<&2, Bk.Def>) -> Ran:
   match r:
     case C.Reply{bs, c}:
       +bs = Bytes.drop(12n, bs)
-      Ran{bs, Core.shown(ds, Bool.pick(Nm.Trie<Bool>, small, Nm.Trie.empty{}, Skip.of(ds, bs, Nm.Trie.empty{})), Tells.of(small, ds), 0, c)}
+      Ran{bs, Core.shown(ds, Ran.skip(small, ds, bs), Tells.of(small, ds), 0, c)}
 
 # the letters of the part, and what was read for the ones that it asked for
 def Part.ran(small: Bool, n: Sl.Sizes, +ds: List<&2, Bk.Def>, old: Part) -> Ran:
@@ -1877,13 +1922,18 @@ def One.take(one: Bool, +k: List<&2, Word(8n)>, +real: Nm.Trie<Bool>, x: Sh.Shel
     case False{}:
       ones
 
+def One.take.if(bad: Bool, +k: List<&2, Word(8n)>, +real: Nm.Trie<Bool>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
+  match bad:
+    case True{}: ones
+    case False{}: One.take(Defs.is_one(Q.Shelf.names(x, [k])), k, real, x, ones)
+
 # each def of ks that the core accepted in the small book keeps its 1, with what it rests on there. bad: the others
 def Ones.take(ks: List<&2, List<&2, Word(8n)>>, +bad: Nm.Trie<Bool>, +real: Nm.Trie<Bool>, +x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   match ks:
     case Nil{}:
       ones
     case Con{+k, rest}:
-      One.take(Bool.and(Bool.not(Y.Marks.has(k, bad)), Defs.is_one(Q.Shelf.names(x, [k]))), k, real, x, Ones.take(rest, bad, real, x, ones))
+      One.take.if(Y.Marks.has(k, bad), k, real, x, Ones.take(rest, bad, real, x, ones))
 
 def Ones.heard(h: Heard, ks: List<&2, List<&2, Word(8n)>>, real: Nm.Trie<Bool>, x: Sh.Shelf, ones: Nm.Trie<O.One>) -> Nm.Trie<O.One>:
   match h:

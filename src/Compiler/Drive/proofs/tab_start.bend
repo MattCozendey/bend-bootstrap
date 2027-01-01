@@ -2,7 +2,10 @@
 # ==================================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
@@ -24,25 +27,7 @@ import ./tab_first.bend as Fi
 # -------
 
 def of.term(ys: Cd.Val, h: R.True(Ks.Val.is_term(ys))) -> {D.Rho.of(ys) == Nil{} : D.Rho()}:
-  match ys:
-    case Cd.Val.con{a, b}:
-      K.ff({Con{Some{a}, D.Rho.of(b)} == Nil{} : D.Rho()}, h)
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cases.when(D.Rho(), ys, Ks.Val.is_term, D.Rho.of, _ => Nil{}, h, {==})
 
 def length.term(+vs: Fl.Val, +E: D.Env, +ys: Cd.Val, d: R.Is(D.Val.den(E, vs), ys), t: R.True(Fl.Val.is_term(vs))) -> {0n == D.Rho.length(D.Rho.of(ys)) : Nat}:
   %Equal.sym(D.Rho(), D.Rho.of(ys), Nil{}, of.term(ys, (%V.val.term(E, vs, ys, d) : R.True(_); t))) : {0n == D.Rho.length(_) : Nat}
@@ -124,11 +109,11 @@ def Eval(-o: Maybe<&2, Dr.Tpl>, -l: D.Fit, -E: D.Env, -vs: Fl.Val, -u: Cd.Val, -
   &t: Dr.Tpl -> R.P5({o == Some{t} : Maybe<&2, Dr.Tpl>}, {R.Tpl.way(t) == Fl.Way.exp{} : Fl.Way}, {Fl.Val.length(vs) == Dr.Tpl.count(t) : Nat},
     {D.Tpl.pos.if(l, t, E, vs, kf) == Some{Cd.Step.eval(u, kf)} : Maybe<&2, Cd.Step>}, T.Fits(t, E, vs, kf, R.Hands(u, kf)))
 
-def fit.n(-hole: Bool, -es: Dr.Ix, -m: Nat, -n: Nat, -env: Fl.Val, h: Kn.Fit(hole, es, m, n, env)) -> {n == Fl.Val.length(env) : Nat}:
+def fit.n(-hole: Bool, -es: Tr.Tree<Maybe<&2, Dr.Ent>>, -m: Nat, -n: Nat, -env: Fl.Val, h: Kn.Fit(hole, es, m, n, env)) -> {n == Fl.Val.length(env) : Nat}:
   (_, (_, (e, _))) = h
   e
 
-def fit.right(-hole: Bool, -es: Dr.Ix, -m: Nat, -n: Nat, -env: Fl.Val, h: Kn.Fit(hole, es, m, n, env)) -> R.True(D.Ents.are_right(es, m, n)):
+def fit.right(-hole: Bool, -es: Tr.Tree<Maybe<&2, Dr.Ent>>, -m: Nat, -n: Nat, -env: Fl.Val, h: Kn.Fit(hole, es, m, n, env)) -> R.True(D.Ents.are_right(es, m, n)):
   (_, (e, _)) = h
   e
 
@@ -212,7 +197,7 @@ def Ret(-o: Maybe<&2, Dr.Tpl>, -l: D.Fit, -E: D.Env, -vs: Fl.Val, -a: Fl.Val, -v
 # the words of a value, and of what the frames hold
 def ret.gives(+v: Cd.Val, +ys: Cd.Val, +n: Nat, +c: Nat, h: W.Le(2n+Nat.add(D.Held.size(ys), n), c)) -> W.Le(Nat.add(W.cost(Cd.Val.con{v, ys}), n), 1n+Nat.add(W.own(v), c)):
   W.le.trans(Nat.add(W.cost(Cd.Val.con{v, ys}), n), 1n+Nat.add(Nat.add(W.own(v), D.Held.size(ys)), n), 1n+Nat.add(W.own(v), c), gives.le(v, ys, D.Held.size(ys), n, W.le.refl(D.Held.size(ys))),
-    W.le.from(Nat.add(Nat.add(W.own(v), D.Held.size(ys)), n), Nat.add(W.own(v), Nat.add(D.Held.size(ys), n)), Nat.add(W.own(v), c), W.add.assoc(W.own(v), D.Held.size(ys), n),
+    W.le.from(Nat.add(Nat.add(W.own(v), D.Held.size(ys)), n), Nat.add(W.own(v), Nat.add(D.Held.size(ys), n)), Nat.add(W.own(v), c), Kt.add.assoc(W.own(v), D.Held.size(ys), n),
       W.le.add(W.own(v), W.own(v), Nat.add(D.Held.size(ys), n), c, W.le.refl(W.own(v)), W.le.trans(Nat.add(D.Held.size(ys), n), 2n+Nat.add(D.Held.size(ys), n), c, W.le.more(2n, Nat.add(D.Held.size(ys), n)), h))))
 
 # the frames of a block are the frames hs, and the block gets the value v

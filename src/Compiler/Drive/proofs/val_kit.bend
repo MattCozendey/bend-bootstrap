@@ -8,9 +8,9 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
@@ -107,65 +107,9 @@ def when.use(ok: Bool, -v: Unit -> Maybe<&2, Cd.Val>, -G: Type, -x: Cd.Val, h: R
 # Names
 # -----
 
-def cmp.fin.eq(x: Bool, y: Bool, c: Cmp, h: R.True(Cmp.is_eq(Word.cmp.fin(x, y, c)))) -> R.True(Cmp.is_eq(c)):
-  match c:
-    case LT{}:
-      h
-    case EQ{}:
-      {==}
-    case GT{}:
-      h
-
-def cmp.fin.bit(c: Cmp, x: Bool, y: Bool, h: R.True(Cmp.is_eq(Word.cmp.fin(x, y, c)))) -> {x == y : Bool}:
-  match c:
-    case LT{}:
-      ff({x == y : Bool}, h)
-    case EQ{}:
-      match x y:
-        case True{} True{}:
-          {==}
-        case False{} False{}:
-          {==}
-        case True{} False{}:
-          ff({True{} == False{} : Bool}, h)
-        case False{} True{}:
-          h
-    case GT{}:
-      ff({x == y : Bool}, h)
-
-# words that compare equal are equal
-def word.eq(n: Nat, a: Word(n), b: Word(n), +h: R.True(Cmp.is_eq(Word.cmp(n, a, b)))) -> {a == b : Word(n)}:
-  match n:
-    case 0n:
-      match a b:
-        case WNil{} WNil{}:
-          {==}
-    case 1n+(+p):
-      match a b:
-        case WCon{+x, +at} WCon{+y, +bt}:
-          +c = Word.cmp(p, at, bt)
-          %cmp.fin.bit(c, x, y, h) : {WCon{x, at} == WCon{_, bt} : Word(1n+p)}
-          %word.eq(p, at, bt, cmp.fin.eq(x, y, c, h)) : {WCon{x, at} == WCon{x, _} : Word(1n+p)}
-          {==}
-
 # names that compare equal are equal
 def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: R.True(Sd.Name.is_eq(a, b))) -> {a == b : List<&2, Word(8n)>}:
-  match a b:
-    case Nil{} Nil{}:
-      {==}
-    case Nil{} Con{y, ys}:
-      ff({Nil{} == Con{y, ys} : List<&2, Word(8n)>}, h)
-    case Con{x, xs} Nil{}:
-      ff({Con{x, xs} == Nil{} : List<&2, Word(8n)>}, h)
-    case Con{+x, +xs} Con{+y, +ys}:
-      +e1 = word.eq(8n, x, y, and.l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
-      +e2 = name.eq(xs, ys, and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
-      %e1 : {Con{x, xs} == Con{_, ys} : List<&2, Word(8n)>}
-      %e2 : {Con{x, xs} == Con{x, _} : List<&2, Word(8n)>}
-      {==}
-
-def same.eq(+a: List<&2, Word(8n)>, +b: List<&2, Word(8n)>, +h: R.True(Nm.Name.same(a, b))) -> {a == b : List<&2, Word(8n)>}:
-  Np.same.eq(a, b, h)
+  Np.name.eq(a, b, h)
 
 # Parts of values
 # ---------------
@@ -221,46 +165,16 @@ def ctor.mk(-k: List<&2, Word(8n)>, -m: Maybe<&2, Cd.Val>, -ys: Cd.Val, a: R.Is(
 # --------------
 
 def terms.list(x: Cd.Val, h: R.True(Ks.Val.are_terms(x))) -> {Ks.Val.is_term(x) == False{} : Bool}:
-  match x:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.rfl{}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.opq{}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.tup{_, _, _}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.fun{_, _, _}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.exp{_, _}:
-      ff({True{} == False{} : Bool}, h)
-    case Cd.Val.pap{_, _, _}:
-      ff({True{} == False{} : Bool}, h)
+  Vc.val.at.f2(7n, 8n, Data, x,
+    it => R.True(Ks.Val.are_terms(it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @h: result -> {Ks.Val.is_term(it) == False{} : Bool},
+    +it => h => ff({Ks.Val.is_term(it) == False{} : Bool}, h), {==},
+    h => {==},
+    _ => _ => h => {==})(h)
 
 def row.term(xs: Cd.Val) -> R.True(Ks.Val.is_term(D.K.row(xs))):
-  match xs:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Bool, xs, x => Ks.Val.is_term(D.K.row(x)), _ => True{}, {==})
 
 # Functions and thunks
 # --------------------

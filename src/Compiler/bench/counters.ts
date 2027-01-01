@@ -74,7 +74,7 @@ const NUMBERS: readonly (readonly number[])[] = [
   [0x11, 0x13],
 ];
 const [FIRST_PLAIN, LAST_PLAIN] = [0x45, 0xc4];
-// the words of the backend (src/Compiler/Wasm/Emit/impl.bend): the kind of a word is in its bits from
+// the words of the backend (src/Targets/Wasm/Emit/impl.bend): the kind of a word is in its bits from
 // KIND on. A cell of n words that are not all values has a header, whose kind is HEADER + SIZE *
 // n; the pointer to a new cell is a constant that is added to an address, with the bit IS_POINTER,
 // and in the bits of FIELDS the size of a cell without a header.

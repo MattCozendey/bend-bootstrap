@@ -16,6 +16,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ./walk_val.bend as W
 import ./tree_spec.bend as Ts
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/nums.bend as Nu
 
 # the word of the number n
 def Wn(+n: Nat) -> Nt.Wd:
@@ -119,27 +120,16 @@ def half.le(+n: Nat) -> {Nat.is_le(Nt.Nat.half(n), n) == True{} : Bool}:
   Q.half.le(n)
 
 def fits.half(+n: Nat, +f: W.Fits(n)) -> W.Fits(Nt.Nat.half(n)):
-  N.fits.le(32n, Nt.Nat.half(n), n, half.le(n), f)
+  N.fits.le(Nu.n32(), Nt.Nat.half(n), n, half.le(n), f)
 
 def fits.twice(+n: Nat, +f: W.Fits(n)) -> W.Fits(Nat.double(Nt.Nat.half(n))):
-  N.fits.le(32n, Nat.double(Nt.Nat.half(n)), n, double.half(n), f)
+  N.fits.le(Nu.n32(), Nat.double(Nt.Nat.half(n)), n, double.half(n), f)
 
 def fits.lt(+i: Nat, +n: Nat, +lt: Lt(i, n), +f: W.Fits(n)) -> W.Fits(i):
-  N.fits.le(32n, i, n, K.lt.weak(i, n, lt), f)
-
-def sub.le(i: Nat, h: Nat) -> {Nat.is_le(Nat.sub(i, h), i) == True{} : Bool}:
-  match i h:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+(+p) 0n:
-      K.le.refl(1n+p)
-    case 1n+(+p) 1n+(+q):
-      K.le.succ(Nat.sub(p, q), p, sub.le(p, q))
+  N.fits.le(Nu.n32(), i, n, K.lt.weak(i, n, lt), f)
 
 def fits.sub(+i: Nat, +h: Nat, +f: W.Fits(i)) -> W.Fits(Nat.sub(i, h)):
-  N.fits.le(32n, Nat.sub(i, h), i, sub.le(i, h), f)
+  N.fits.le(Nu.n32(), Nat.sub(i, h), i, K.sub.le(i, h), f)
 
 # Powers of 2
 # -----------
@@ -159,8 +149,8 @@ def size.shl(k: Nat) -> {U.U(W.Size(k)) == Shl(k) : U32}:
       %size.shl(p) : {U.U(W.Size(1n+p)) == U32.shl(_) : U32}
       Equal.sym(U32, U32.shl(U.U(W.Size(p))), U.U(W.Size(1n+p)), u.shl(W.Size(p)))
 
-def size.top(+k: Nat, +e: {k == 31n : Nat}) -> {U.U(W.Size(k)) == 2147483648 : U32}:
-  Equal.trans(U32, U.U(W.Size(k)), Shl(k), 2147483648, size.shl(k), (%Equal.sym(Nat, k, 31n, e) : {Shl(_) == 2147483648 : U32}; {==}))
+def size.top(+k: Nat, +e: {k == Nu.n31() : Nat}) -> {U.U(W.Size(k)) == 2147483648 : U32}:
+  Equal.trans(U32, U.U(W.Size(k)), Shl(k), 2147483648, size.shl(k), (%Equal.sym(Nat, k, Nu.n31(), e) : {Shl(_) == 2147483648 : U32}; {==}))
 
 def fits.double(+w: Nat, +n: Nat, +f: {N.fits(w, n) == True{} : Bool}) -> {N.fits(1n+w, Nat.double(n)) == True{} : Bool}:
   N.eq.fits(1n+w, Nat.double(n), (%Equal.sym(Word(1n+w), N.from(1n+w, Nat.double(n)), WCon{False{}, N.from(w, n)}, Q.from.double(n, w)) : {N.to(1n+w, _) == Nat.double(n) : Nat};
@@ -173,9 +163,9 @@ def fits.size(k: Nat) -> {N.fits(1n+k, W.Size(k)) == True{} : Bool}:
     case 1n+(+p):
       fits.double(1n+p, W.Size(p), fits.size(p))
 
-def fits.pow(+k: Nat, +le: Gc.Le(k, 31n)) -> W.Fits(W.Size(k)):
-  %K.le.sub(k, 31n, le) : {N.fits(1n+_, W.Size(k)) == True{} : Bool}
-  N.fits.more(1n+k, Nat.sub(31n, k), W.Size(k), fits.size(k))
+def fits.pow(+k: Nat, +le: Gc.Le(k, Nu.n31())) -> W.Fits(W.Size(k)):
+  %K.le.sub(k, Nu.n31(), le) : {N.fits(1n+_, W.Size(k)) == True{} : Bool}
+  N.fits.more(1n+k, Nat.sub(Nu.n31(), k), W.Size(k), fits.size(k))
 
 def double.up(n: Nat) -> {Nat.is_le(n, Nat.double(n)) == True{} : Bool}:
   match n:

@@ -26,6 +26,7 @@ import ./arr_fill.bend as Af
 import ./arr_take.bend as Ak
 import ./arr_room.bend as Ar
 import ./arr_gap.bend as Arg
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The results
 # -----------
@@ -168,7 +169,7 @@ def chunk.code(+fs: List<&2, Nt.Fun>, h: Chunk.found(fs)) -> Chunk.code(fs):
   (a, _) = h
   a
 
-def chunk.done(+q: Nat, +n: Nat, +m: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +le: Sp.Le(n, m), +c: Nat, +mv: As.Moves(s, u),
+def chunk.done(+q: Nat, +n: Nat, +m: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +le: Sp.Le(n, m), +c: Nat, +mv: As.Moves(s, u),
   +ra: {Arg.Room.run(1n+q, Rt.Log.chunk(), s, fs) == Nt.Res.ret{Nt.Wd.num{c}, u} : Nt.Res}, +cap: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(u))), +hi: Sp.Le(3n+c, A.Flat.end(Nt.State.flat(u))),
   h: Ak.Taken(ds, max, Chunk.s3(u, Nt.State.flat(u), Rt.Log.chunk(), c), Ak.Take.run(1n+q, c, Rt.Log.chunk(), Chunk.s3(u, Nt.State.flat(u), Rt.Log.chunk(), c), fs), c, New(m))) -> Got(ds, max, n, s, Chunk.run(2n+q, s, fs)):
   (+v, (+e, (mt, (+xs, (+flat, (+has, af)))))) = h
@@ -198,12 +199,12 @@ def chunk.end(+q: Nat, +n: Nat, +m: Nat, +e: {3n+m == Rt.Log.chunk() : Nat}, +ds
       +es = Equal.sym(Nat, 3n+m, z, e)
       +three = {(%e : Sp.Le(3n, _); K.le.of_zero(m)) : Sp.Le(3n, z)}
       +s3 = Chunk.s3(u, f, z, c)
-      chunk.done(q, n, m, ds, max, s, u, fs, found, hm, le, c, mv, r1, cap, L.lin([Rt.Log.chunk(), c, A.Flat.end(f)], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.C{3n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (three, (hi, Unit{})), {==}),
+      chunk.done(q, n, m, ds, max, s, u, fs, found, le, c, mv, r1, cap, L.lin([Rt.Log.chunk(), c, A.Flat.end(f)], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.C{3n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (three, (hi, Unit{})), {==}),
         Ak.take.run(q, y, c, z, Head(z, c), ds, max, s3, f, fs, chunk.take(fs, found), s3.flat(u, f, z, c), cap, +a => +zs => Unit{}, flat, place, head.inside(z, c, three), (%e : Ak.Ready(y, c, _, Am.Puts(Head(_, c), Nt.Flat.ws(f))); head.ready(m, c, Nt.Flat.ws(f))), hi))
 
 def chunk.run(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max),
-  +le: Sp.Le(n, 4093n), +steps: Sp.Le(Nat.add(max, A.Dir.end(ds)), 1n+q)) -> Got(ds, max, n, s, Chunk.run(2n+q, s, fs)):
-  chunk.end(q, n, 4093n, {==}, ds, max, s, fs, found, hm, le, Arg.room.run(1n+q, Rt.Log.chunk(), ds, max, fs, chunk.room(fs, found), hm, Gn.lit.le(4096, Sp.Ask.most(), {==}), s, f, hf, hx, flat, steps))
+  +le: Sp.Le(n, Nu.n4093()), +steps: Sp.Le(Nat.add(max, A.Dir.end(ds)), 1n+q)) -> Got(ds, max, n, s, Chunk.run(2n+q, s, fs)):
+  chunk.end(q, n, Nu.n4093(), {==}, ds, max, s, fs, found, hm, le, Arg.room.run(1n+q, Rt.Log.chunk(), ds, max, fs, chunk.room(fs, found), hm, Gn.lit.le(4096, Sp.Ask.most(), {==}), s, f, hf, hx, flat, steps))
 
 # Rt.array.log
 # ------------
@@ -289,19 +290,19 @@ def log.pick(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f
 def few.lit() -> Sp.Le(U32.to_nat(4093), U32.to_nat(Sp.Ask.most())):
   Gn.lit.le(4093, Sp.Ask.most(), {==})
 
-def few.nat() -> {4093n == U32.to_nat(4093) : Nat}:
+def few.nat() -> {Nu.n4093() == U32.to_nat(4093) : Nat}:
   {==}
 
 def few.of(+n: Nat, +m: Nat, +c: U32, +ask: Nat, le: Sp.Le(n, m), e: {m == U32.to_nat(c) : Nat}, h: Sp.Le(U32.to_nat(c), ask)) -> Sp.Le(n, ask):
   K.le.trans(n, U32.to_nat(c), ask, %e : Sp.Le(n, _); le, h)
 
-def few.ask(+n: Nat, +le: Sp.Le(n, 4093n)) -> Sp.Le(n, U32.to_nat(Sp.Ask.most())):
-  few.of(n, 4093n, 4093, U32.to_nat(Sp.Ask.most()), le, few.nat(), few.lit())
+def few.ask(+n: Nat, +le: Sp.Le(n, Nu.n4093())) -> Sp.Le(n, U32.to_nat(Sp.Ask.most())):
+  few.of(n, Nu.n4093(), 4093, U32.to_nat(Sp.Ask.most()), le, few.nat(), few.lit())
 
 def near.sum(+n: Nat, +e: Nat, +m: Nat, +c: Nat, +end: Nat, +ask: Nat, +few: Sp.Le(n, ask), +fine: Sp.Le(e, 3n+Nat.add(m, c)), +hi: Sp.Le(Nat.add(3n+m, c), end)) -> Sp.Le(Nat.add(n, e), Nat.add(ask, Nat.add(end, end))):
   L.lin([n, e, m, c, end, ask], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{5n}, L.P{L.V{4n}, L.V{4n}}}, [L.F{L.V{0n}, L.V{5n}}, L.F{L.V{1n}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}, L.V{4n}}], (few, (fine, (hi, Unit{}))), {==})
 
-def log.chunk(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Log.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +flat: A.Flat.is(f, ds, max), +le: Sp.Le(n, 4093n), +new: Got(ds, max, n, s, Chunk.run(q, s, fs)),
+def log.chunk(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Log.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +flat: A.Flat.is(f, ds, max), +le: Sp.Le(n, Nu.n4093()), +new: Got(ds, max, n, s, Chunk.run(q, s, fs)),
   +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +has: A.Dir.has(ds, c, A.Log{m, vs}), +i5: A.Is(Nt.Flat.ws(f), 5n, Nt.Wd.num{c}), at: Al.Block.is(A.Log{m, vs}, c, Nt.Flat.ws(f), A.Flat.end(f)), cmp: Sp.Alt(Sp.Le(Nat.add(n, A.Ents.end(vs, c)), Nat.add(3n+m, c)), Sp.Le(1n+Nat.add(3n+m, c), Nat.add(n, A.Ents.end(vs, c))))) ->
   Got(ds, max, n, s, Log.run(1n+q, n, s, fs)):
   (((fine0, _), (_, (i1, (i2, _)))), (low, hi0)) = at
@@ -313,7 +314,7 @@ def log.chunk(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +
   log.pick(q, n, ds, max, s, f, fs, log.code(fs, found), hf, cap, flat, new, c, m, vs, has, i5, i1, i2, low, hi, fe, flat.five(f, ds, max, flat), cmp)
 
 # Rt.array.log on a memory with a chunk, or with none
-def log.at(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Log.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +flat: A.Flat.is(f, ds, max), +le: Sp.Le(n, 4093n),
+def log.at(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Log.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +flat: A.Flat.is(f, ds, max), +le: Sp.Le(n, Nu.n4093()),
   +new: Got(ds, max, n, s, Chunk.run(q, s, fs)), at: A.Chunk.at(ds, Nt.Flat.ws(f))) -> Got(ds, max, n, s, Log.run(1n+q, n, s, fs)):
   match at:
     case Inl{+i5}:
@@ -323,5 +324,5 @@ def log.at(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: 
 
 # LAW: Rt.array.log gives a chunk with room for n words, or there is no memory for it
 def log.run(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Log.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max),
-  +le: Sp.Le(n, 4093n), +steps: Sp.Le(Nat.add(max, A.Dir.end(ds)), 1n+q)) -> Got(ds, max, n, s, Log.run(3n+q, n, s, fs)):
+  +le: Sp.Le(n, Nu.n4093()), +steps: Sp.Le(Nat.add(max, A.Dir.end(ds)), 1n+q)) -> Got(ds, max, n, s, Log.run(3n+q, n, s, fs)):
   log.at(2n+q, n, ds, max, s, f, fs, found, hm, hf, flat, le, chunk.run(q, n, ds, max, s, f, fs, log.chunks(fs, found), hm, hf, hx, flat, le, steps), flat.chunk(f, ds, max, flat))

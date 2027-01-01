@@ -179,7 +179,7 @@ def atoms.fits(as: List<&2, Fl.Atom>, +h: Boo.True(Fl.Atoms.fit(as))) -> Boo.Tru
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      Boo.and.i(Atom.is_bare(a), Atoms.are_bare(rest), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)), atoms.fits(rest, K.and.r(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)))
+      Boo.and.i(Atom.is_bare(a), Atoms.are_bare(rest), atom.fits(a, Ki.and.l(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)), atoms.fits(rest, K.and.r(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)))
 
 # le: a cell holds so many. Bend counts up to the most words of a cell when it compares two
 # forms of this, so the types are written as in valid_head.bend
@@ -195,7 +195,7 @@ def hold.fits(as: List<&2, Fl.Atom>, +i: Nat, h: V.T(Fl.Atoms.hold(as, i))) -> B
       hold.two(a, rest, {Nat.is_le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()) == True{} : Bool}, Vh.hold.con(a, rest, i, h))
 
 def two.fits(+a: Fl.Atom, +b: Fl.Atom, +h: Boo.True(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)))) -> Boo.True(Bool.and(Atom.is_bare(a), Atom.is_bare(b))):
-  Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), h)), atom.fits(b, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), h)))
+  Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, Ki.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), h)), atom.fits(b, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), h)))
 
 def op.fits(o: Fl.Op, +h: Boo.True(Fl.Op.fits(o))) -> Boo.True(Op.is_bare(o)):
   match o:
@@ -204,68 +204,92 @@ def op.fits(o: Fl.Op, +h: Boo.True(Fl.Op.fits(o))) -> Boo.True(Op.is_bare(o)):
     case Fl.Op.con{+a, +b}:
       two.fits(a, b, h)
     case Fl.Op.ctor{_, +as}:
-      atoms.fits(as, K.and.l(Fl.Atoms.fit(as), Fl.Fields.fit(List.length(&2, Fl.Atom, as)), h))
+      atoms.fits(as, Ki.and.l(Fl.Atoms.fit(as), Fl.Fields.fit(List.length(&2, Fl.Atom, as)), h))
     case Fl.Op.fun{_, +as}:
       hold.fits(as, 1n, h)
     case Fl.Op.exp{_, +as}:
       hold.fits(as, 1n, h)
     case Fl.Op.prim{+p, +a, +b}:
       +v = Nt.Op.is_valid(Nt.Op.prim{p})
-      Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.r(v, Fl.Atom.fits(a), K.and.l(Bool.and(v, Fl.Atom.fits(a)), Fl.Atom.fits(b), h))), atom.fits(b, K.and.r(Bool.and(v, Fl.Atom.fits(a)), Fl.Atom.fits(b), h)))
+      Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.r(v, Fl.Atom.fits(a), Ki.and.l(Bool.and(v, Fl.Atom.fits(a)), Fl.Atom.fits(b), h))), atom.fits(b, K.and.r(Bool.and(v, Fl.Atom.fits(a)), Fl.Atom.fits(b), h)))
     case Fl.Op.pick{_, +a, +b, +x, +y}:
       +t = Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b))
-      +g = {K.and.l(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h) : Boo.True(Bool.and(t, Fl.Atom.fits(x)))}
-      Boo.and.i(Bool.and(Atom.is_bare(a), Atom.is_bare(b)), Bool.and(Atom.is_bare(x), Atom.is_bare(y)), two.fits(a, b, K.and.l(t, Fl.Atom.fits(x), g)), Boo.and.i(Atom.is_bare(x), Atom.is_bare(y), atom.fits(x, K.and.r(t, Fl.Atom.fits(x), g)), atom.fits(y, K.and.r(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h))))
+      +g = {Ki.and.l(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h) : Boo.True(Bool.and(t, Fl.Atom.fits(x)))}
+      Boo.and.i(Bool.and(Atom.is_bare(a), Atom.is_bare(b)), Bool.and(Atom.is_bare(x), Atom.is_bare(y)), two.fits(a, b, Ki.and.l(t, Fl.Atom.fits(x), g)), Boo.and.i(Atom.is_bare(x), Atom.is_bare(y), atom.fits(x, K.and.r(t, Fl.Atom.fits(x), g)), atom.fits(y, K.and.r(Bool.and(t, Fl.Atom.fits(x)), Fl.Atom.fits(y), h))))
     case Fl.Op.whole{+x}:
       atom.fits(x, h)
+
+def sp2(+a: Bool, -b: Bool, -R: Type, +h: Boo.True(Bool.and(a, b)), f: Boo.True(a) -> Boo.True(b) -> R) -> R:
+  f(Ki.and.l(a, b, h), K.and.r(a, b, h))
+
+def sp3(+a: Bool, +b: Bool, -c: Bool, -R: Type, +h: Boo.True(Bool.and(Bool.and(a, b), c)), f: Boo.True(a) -> Boo.True(b) -> Boo.True(c) -> R) -> R:
+  sp2(Bool.and(a, b), c, R, h, +ab => hc => sp2(a, b, R, ab, ha => hb => f(ha, hb, hc)))
+
+def sp4(+a: Bool, +b: Bool, +c: Bool, -d: Bool, -R: Type, +h: Boo.True(Bool.and(Bool.and(Bool.and(a, b), c), d)), f: Boo.True(a) -> Boo.True(b) -> Boo.True(c) -> Boo.True(d) -> R) -> R:
+  sp2(Bool.and(Bool.and(a, b), c), d, R, h, +abc => hd => sp3(a, b, c, R, abc, ha => hb => hc => f(ha, hb, hc, hd)))
+
+def bi2(+a: Bool, +b: Bool, ha: Boo.True(a), hb: Boo.True(b)) -> Boo.True(Bool.and(a, b)):
+  Boo.and.i(a, b, ha, hb)
+
+def bi3(+a: Bool, +b: Bool, +c: Bool, ha: Boo.True(a), hb: Boo.True(b), hc: Boo.True(c)) -> Boo.True(Bool.and(a, Bool.and(b, c))):
+  bi2(a, Bool.and(b, c), ha, bi2(b, c, hb, hc))
 
 # the code c, whose cells take at most left words
 def code.fits(c: Fl.Code, +left: Nat, +h: Boo.True(Fl.Code.fits(c, left))) -> Boo.True(Code.is_bare(c)):
   match c:
     case Fl.Code.op{+o, +d}:
-      +n = Fl.Op.room(o)
-      +le = Nat.is_le(n, left)
-      Boo.and.i(Op.is_bare(o), Code.is_bare(d), op.fits(o, K.and.l(Fl.Op.fits(o), le, K.and.l(Bool.and(Fl.Op.fits(o), le), Fl.Code.fits(d, Nat.sub(left, n)), h))), code.fits(d, Nat.sub(left, n), K.and.r(Bool.and(Fl.Op.fits(o), le), Fl.Code.fits(d, Nat.sub(left, n)), h)))
-    case Fl.Code.push{_, +as, +d}:
-      +n = Fl.Frame.room(as)
-      +le = Nat.is_le(n, left)
-      Boo.and.i(Atoms.are_bare(as), Code.is_bare(d), hold.fits(as, 2n, K.and.l(Fl.Atoms.hold(as, 2n), le, K.and.l(Bool.and(Fl.Atoms.hold(as, 2n), le), Fl.Code.fits(d, Nat.sub(left, n)), h))), code.fits(d, Nat.sub(left, n), K.and.r(Bool.and(Fl.Atoms.hold(as, 2n), le), Fl.Code.fits(d, Nat.sub(left, n)), h)))
+      sp3(Fl.Op.fits(o), Nat.is_le(Fl.Op.room(o), left), Fl.Code.fits(d, Nat.sub(left, Fl.Op.room(o))), Boo.True(Code.is_bare(Fl.Code.op{o, d})), h,
+        +ho => _ => +hd => bi2(Op.is_bare(o), Code.is_bare(d), op.fits(o, ho), code.fits(d, Nat.sub(left, Fl.Op.room(o)), hd)))
+    case Fl.Code.push{+f, +as, +d}:
+      sp3(Fl.Atoms.hold(as, 2n), Nat.is_le(Fl.Frame.room(as), left), Fl.Code.fits(d, Nat.sub(left, Fl.Frame.room(as))), Boo.True(Code.is_bare(Fl.Code.push{f, as, d})), h,
+        +ha => _ => +hd => bi2(Atoms.are_bare(as), Code.is_bare(d), hold.fits(as, 2n, ha), code.fits(d, Nat.sub(left, Fl.Frame.room(as)), hd)))
     case Fl.Code.open{+a, +d}:
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Code.fits(d, left), h)), code.fits(d, left, K.and.r(Fl.Atom.fits(a), Fl.Code.fits(d, left), h)))
+      sp2(Fl.Atom.fits(a), Fl.Code.fits(d, left), Boo.True(Code.is_bare(Fl.Code.open{a, d})), h, +ha => +hd => bi2(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, ha), code.fits(d, left, hd)))
     case Fl.Code.pair{_, +a, +d}:
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Code.fits(d, left), h)), code.fits(d, left, K.and.r(Fl.Atom.fits(a), Fl.Code.fits(d, left), h)))
+      sp2(Fl.Atom.fits(a), Fl.Code.fits(d, left), Boo.True(Code.is_bare(Fl.Code.open{a, d})), h, +ha => +hd => bi2(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, ha), code.fits(d, left, hd)))
     case Fl.Code.data{+a, +d}:
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Code.fits(d, left), h)), code.fits(d, left, K.and.r(Fl.Atom.fits(a), Fl.Code.fits(d, left), h)))
+      sp2(Fl.Atom.fits(a), Fl.Code.fits(d, left), Boo.True(Code.is_bare(Fl.Code.open{a, d})), h, +ha => +hd => bi2(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, ha), code.fits(d, left, hd)))
     case Fl.Code.rfl{+a, +d}:
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Code.fits(d, left), h)), code.fits(d, left, K.and.r(Fl.Atom.fits(a), Fl.Code.fits(d, left), h)))
+      sp2(Fl.Atom.fits(a), Fl.Code.fits(d, left), Boo.True(Code.is_bare(Fl.Code.open{a, d})), h, +ha => +hd => bi2(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, ha), code.fits(d, left, hd)))
     case Fl.Code.split{_, +a, +d}:
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, K.and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left), K.and.l(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left)), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), h))), code.fits(d, Nat.sub(left, Fl.Split.room()), K.and.r(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left)), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), h)))
+      sp3(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), Boo.True(Code.is_bare(Fl.Code.open{a, d})), h,
+        +ha => _ => +hd => bi2(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, ha), code.fits(d, Nat.sub(left, Fl.Split.room()), hd)))
     case Fl.Code.unpair{+a, +d}:
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, K.and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left), K.and.l(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left)), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), h))), code.fits(d, Nat.sub(left, Fl.Split.room()), K.and.r(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left)), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), h)))
+      sp3(Fl.Atom.fits(a), Nat.is_le(Fl.Split.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Split.room())), Boo.True(Code.is_bare(Fl.Code.open{a, d})), h,
+        +ha => _ => +hd => bi2(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, ha), code.fits(d, Nat.sub(left, Fl.Split.room()), hd)))
     case Fl.Code.norm{+a, +d}:
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, K.and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Norm.room(), left), K.and.l(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Norm.room(), left)), Fl.Code.fits(d, Nat.sub(left, Fl.Norm.room())), h))), code.fits(d, Nat.sub(left, Fl.Norm.room()), K.and.r(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Norm.room(), left)), Fl.Code.fits(d, Nat.sub(left, Fl.Norm.room())), h)))
+      sp3(Fl.Atom.fits(a), Nat.is_le(Fl.Norm.room(), left), Fl.Code.fits(d, Nat.sub(left, Fl.Norm.room())), Boo.True(Code.is_bare(Fl.Code.open{a, d})), h,
+        +ha => _ => +hd => bi2(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, ha), code.fits(d, Nat.sub(left, Fl.Norm.room()), hd)))
     case Fl.Code.mat{+a, _, +h1, +m}:
-      +g = {K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h) : Boo.True(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)))}
-      Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Code.fits(h1, left), g)), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), code.fits(h1, left, K.and.r(Fl.Atom.fits(a), Fl.Code.fits(h1, left), g)), code.fits(m, left, K.and.r(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h))))
+      sp3(Fl.Atom.fits(a), Fl.Code.fits(h1, left), Fl.Code.fits(m, left), Boo.True(Code.is_bare(Fl.Code.more{a, h1, m})), h,
+        +ha => +hh => +hm => bi3(Atom.is_bare(a), Code.is_bare(h1), Code.is_bare(m), atom.fits(a, ha), code.fits(h1, left, hh), code.fits(m, left, hm)))
     case Fl.Code.more{+a, +h1, +m}:
-      +g = {K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h) : Boo.True(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)))}
-      Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Code.fits(h1, left), g)), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), code.fits(h1, left, K.and.r(Fl.Atom.fits(a), Fl.Code.fits(h1, left), g)), code.fits(m, left, K.and.r(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h))))
+      sp3(Fl.Atom.fits(a), Fl.Code.fits(h1, left), Fl.Code.fits(m, left), Boo.True(Code.is_bare(Fl.Code.more{a, h1, m})), h,
+        +ha => +hh => +hm => bi3(Atom.is_bare(a), Code.is_bare(h1), Code.is_bare(m), atom.fits(a, ha), code.fits(h1, left, hh), code.fits(m, left, hm)))
     case Fl.Code.arm{+a, +j, +r, +h1, +o, +m}:
-      +f = {K.and.l(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r)))), Fl.Code.fits(o, left)), Fl.Code.fits(m, left), h) : Boo.True(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r)))), Fl.Code.fits(o, left)))}
-      +g = {K.and.l(Bool.and(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r)))), Fl.Code.fits(o, left), f) : Boo.True(Bool.and(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r)))))}
-      Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Bool.and(Code.is_bare(o), Code.is_bare(m))), atom.fits(a, K.and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left), K.and.l(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r))), g))), Boo.and.i(Code.is_bare(h1), Bool.and(Code.is_bare(o), Code.is_bare(m)), code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r)), K.and.r(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r))), g)), Boo.and.i(Code.is_bare(o), Code.is_bare(m), code.fits(o, left, K.and.r(Bool.and(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r)))), Fl.Code.fits(o, left), f)), code.fits(m, left, K.and.r(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Arm.room(j, r)))), Fl.Code.fits(o, left)), Fl.Code.fits(m, left), h)))))
+      +ar = Fl.Arm.room(j, r)
+      sp4(Bool.and(Fl.Atom.fits(a), Nat.is_le(ar, left)), Fl.Code.fits(h1, Nat.sub(left, ar)), Fl.Code.fits(o, left), Fl.Code.fits(m, left), Boo.True(Code.is_bare(Fl.Code.arm{a, j, r, h1, o, m})), h,
+        +hal => +hh => +ho => +hm => sp2(Fl.Atom.fits(a), Nat.is_le(ar, left), Boo.True(Code.is_bare(Fl.Code.arm{a, j, r, h1, o, m})), hal,
+          +ha => _ => bi2(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Bool.and(Code.is_bare(o), Code.is_bare(m))), atom.fits(a, ha), bi3(Code.is_bare(h1), Code.is_bare(o), Code.is_bare(m), code.fits(h1, Nat.sub(left, ar), hh), code.fits(o, left, ho), code.fits(m, left, hm)))))
     case Fl.Code.num{+t, +a, +h1, +m}:
-      +f = {K.and.l(Bool.and(Bool.and(Nt.Num.is_valid(t), Fl.Atom.fits(a)), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h) : Boo.True(Bool.and(Bool.and(Nt.Num.is_valid(t), Fl.Atom.fits(a)), Fl.Code.fits(h1, left)))}
-      Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(a, K.and.r(Nt.Num.is_valid(t), Fl.Atom.fits(a), K.and.l(Bool.and(Nt.Num.is_valid(t), Fl.Atom.fits(a)), Fl.Code.fits(h1, left), f))), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), code.fits(h1, left, K.and.r(Bool.and(Nt.Num.is_valid(t), Fl.Atom.fits(a)), Fl.Code.fits(h1, left), f)), code.fits(m, left, K.and.r(Bool.and(Bool.and(Nt.Num.is_valid(t), Fl.Atom.fits(a)), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h))))
+      sp3(Bool.and(Nt.Num.is_valid(t), Fl.Atom.fits(a)), Fl.Code.fits(h1, left), Fl.Code.fits(m, left), Boo.True(Code.is_bare(Fl.Code.more{a, h1, m})), h,
+        +hta => +hh => +hm => bi3(Atom.is_bare(a), Code.is_bare(h1), Code.is_bare(m), atom.fits(a, K.and.r(Nt.Num.is_valid(t), Fl.Atom.fits(a), hta)), code.fits(h1, left, hh), code.fits(m, left, hm)))
     case Fl.Code.test{_, +a, +b, +h1, +m}:
-      +f = {K.and.l(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h) : Boo.True(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)), Fl.Code.fits(h1, left)))}
-      Boo.and.i(Bool.and(Atom.is_bare(a), Atom.is_bare(b)), Bool.and(Code.is_bare(h1), Code.is_bare(m)), two.fits(a, b, K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)), Fl.Code.fits(h1, left), f)), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), code.fits(h1, left, K.and.r(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)), Fl.Code.fits(h1, left), f)), code.fits(m, left, K.and.r(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h))))
+      sp3(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)), Fl.Code.fits(h1, left), Fl.Code.fits(m, left), Boo.True(Code.is_bare(Fl.Code.test{Nt.Rel.eq{}, a, b, h1, m})), h,
+        +hab => +hh => +hm => bi3(Bool.and(Atom.is_bare(a), Atom.is_bare(b)), Code.is_bare(h1), Code.is_bare(m), two.fits(a, b, hab), code.fits(h1, left, hh), code.fits(m, left, hm)))
     case Fl.Code.len{+a, +h1, +m}:
-      Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Code.fits(h1, left), K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h))), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), code.fits(h1, left, K.and.r(Fl.Atom.fits(a), Fl.Code.fits(h1, left), K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h))), code.fits(m, left, K.and.r(Bool.and(Fl.Atom.fits(a), Fl.Code.fits(h1, left)), Fl.Code.fits(m, left), h))))
+      sp3(Fl.Atom.fits(a), Fl.Code.fits(h1, left), Fl.Code.fits(m, left), Boo.True(Code.is_bare(Fl.Code.more{a, h1, m})), h,
+        +ha => +hh => +hm => bi3(Atom.is_bare(a), Code.is_bare(h1), Code.is_bare(m), atom.fits(a, ha), code.fits(h1, left, hh), code.fits(m, left, hm)))
     case Fl.Code.at{+a, +n, +i, +h1, +m}:
-      Boo.and.i(Atom.is_bare(a), Bool.and(Atom.is_bare(n), Bool.and(Atom.is_bare(i), Bool.and(Code.is_bare(h1), Code.is_bare(m)))), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(n), K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i), K.and.l(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left), K.and.l(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Row.room())), h)))))), Boo.and.i(Atom.is_bare(n), Bool.and(Atom.is_bare(i), Bool.and(Code.is_bare(h1), Code.is_bare(m))), atom.fits(n, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(n), K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i), K.and.l(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left), K.and.l(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Row.room())), h)))))), Boo.and.i(Atom.is_bare(i), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(i, K.and.r(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i), K.and.l(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left), K.and.l(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Row.room())), h))))), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), code.fits(h1, Nat.sub(left, Fl.Row.room()), K.and.r(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Row.room())), h))), code.fits(m, Nat.sub(left, Fl.Row.room()), K.and.r(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(Fl.Row.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Row.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Row.room())), h))))))
+      +rm = Fl.Row.room()
+      sp4(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Nat.is_le(rm, left), Fl.Code.fits(h1, Nat.sub(left, rm)), Fl.Code.fits(m, Nat.sub(left, rm)), Boo.True(Code.is_bare(Fl.Code.at{a, n, i, h1, m})), h,
+        +hani => _ => +hh => +hm => sp3(Fl.Atom.fits(a), Fl.Atom.fits(n), Fl.Atom.fits(i), Boo.True(Code.is_bare(Fl.Code.at{a, n, i, h1, m})), hani,
+          +ha => +hn => +hi => bi3(Atom.is_bare(a), Atom.is_bare(n), Bool.and(Atom.is_bare(i), Bool.and(Code.is_bare(h1), Code.is_bare(m))), atom.fits(a, ha), atom.fits(n, hn), bi3(Atom.is_bare(i), Code.is_bare(h1), Code.is_bare(m), atom.fits(i, hi), code.fits(h1, Nat.sub(left, rm), hh), code.fits(m, Nat.sub(left, rm), hm)))))
     case Fl.Code.put{+a, +n, +i, +v, +h1, +m}:
-      Boo.and.i(Atom.is_bare(a), Bool.and(Atom.is_bare(n), Bool.and(Atom.is_bare(i), Bool.and(Atom.is_bare(v), Bool.and(Code.is_bare(h1), Code.is_bare(m))))), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(n), K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i), K.and.l(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v), K.and.l(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Put.room())), h))))))), Boo.and.i(Atom.is_bare(n), Bool.and(Atom.is_bare(i), Bool.and(Atom.is_bare(v), Bool.and(Code.is_bare(h1), Code.is_bare(m)))), atom.fits(n, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(n), K.and.l(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i), K.and.l(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v), K.and.l(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Put.room())), h))))))), Boo.and.i(Atom.is_bare(i), Bool.and(Atom.is_bare(v), Bool.and(Code.is_bare(h1), Code.is_bare(m))), atom.fits(i, K.and.r(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i), K.and.l(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v), K.and.l(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Put.room())), h)))))), Boo.and.i(Atom.is_bare(v), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(v, K.and.r(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v), K.and.l(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Put.room())), h))))), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), code.fits(h1, Nat.sub(left, Fl.Put.room()), K.and.r(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room())), K.and.l(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Put.room())), h))), code.fits(m, Nat.sub(left, Fl.Put.room()), K.and.r(Bool.and(Bool.and(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(Fl.Put.room(), left)), Fl.Code.fits(h1, Nat.sub(left, Fl.Put.room()))), Fl.Code.fits(m, Nat.sub(left, Fl.Put.room())), h)))))))
+      +rm = Fl.Put.room()
+      sp4(Bool.and(Bool.and(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(n)), Fl.Atom.fits(i)), Fl.Atom.fits(v)), Nat.is_le(rm, left), Fl.Code.fits(h1, Nat.sub(left, rm)), Fl.Code.fits(m, Nat.sub(left, rm)), Boo.True(Code.is_bare(Fl.Code.put{a, n, i, v, h1, m})), h,
+        +haniv => _ => +hh => +hm => sp4(Fl.Atom.fits(a), Fl.Atom.fits(n), Fl.Atom.fits(i), Fl.Atom.fits(v), Boo.True(Code.is_bare(Fl.Code.put{a, n, i, v, h1, m})), haniv,
+          +ha => +hn => +hi => +hv => bi3(Atom.is_bare(a), Atom.is_bare(n), Bool.and(Atom.is_bare(i), Bool.and(Atom.is_bare(v), Bool.and(Code.is_bare(h1), Code.is_bare(m)))), atom.fits(a, ha), atom.fits(n, hn), bi3(Atom.is_bare(i), Atom.is_bare(v), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(i, hi), atom.fits(v, hv), bi2(Code.is_bare(h1), Code.is_bare(m), code.fits(h1, Nat.sub(left, rm), hh), code.fits(m, Nat.sub(left, rm), hm))))))
     case Fl.Code.ret{+a}:
       atom.fits(a, h)
     case Fl.Code.eval{+a}:
@@ -285,7 +309,7 @@ def code.fits(c: Fl.Code, +left: Nat, +h: Boo.True(Fl.Code.fits(c, left))) -> Bo
 def block.fits(b: Fl.Block, +most: U32, +h: Boo.True(Fl.Block.fits(b, most))) -> Boo.True(Block.is_bare(b)):
   match b:
     case Fl.Block{_, +w, +n, +c}:
-      Boo.and.i(Fl.Way.fits(w, n), Code.is_bare(c), K.and.l(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(most)), h), code.fits(c, U32.to_nat(most), K.and.r(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(most)), h)))
+      Boo.and.i(Fl.Way.fits(w, n), Code.is_bare(c), Ki.and.l(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(most)), h), code.fits(c, U32.to_nat(most), K.and.r(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(most)), h)))
 
 # those that the optimizer keeps
 def kept.fits(bs: List<&2, Fl.Block>, +h: Boo.True(Dr.Blocks.fit(bs))) -> Boo.True(Blocks.are_bare(bs)):
@@ -293,7 +317,7 @@ def kept.fits(bs: List<&2, Fl.Block>, +h: Boo.True(Dr.Blocks.fit(bs))) -> Boo.Tr
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Boo.and.i(Block.is_bare(b), Blocks.are_bare(rest), block.fits(b, Dr.Room.limit(), K.and.l(Fl.Block.fits(b, Dr.Room.limit()), Dr.Blocks.fit(rest), h)), kept.fits(rest, K.and.r(Fl.Block.fits(b, Dr.Room.limit()), Dr.Blocks.fit(rest), h)))
+      Boo.and.i(Block.is_bare(b), Blocks.are_bare(rest), block.fits(b, Dr.Room.limit(), Ki.and.l(Fl.Block.fits(b, Dr.Room.limit()), Dr.Blocks.fit(rest), h)), kept.fits(rest, K.and.r(Fl.Block.fits(b, Dr.Room.limit()), Dr.Blocks.fit(rest), h)))
 
 # bs from the last one on, then r
 def rev.bare(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Boo.True(Blocks.are_bare(bs)), g: Boo.True(Blocks.are_bare(r))) -> Boo.True(Blocks.are_bare(Fa.Blocks.rev(bs, r))):
@@ -301,49 +325,46 @@ def rev.bare(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Boo.True(Blocks
     case Nil{}:
       g
     case Con{+b, +rest}:
-      rev.bare(rest, Con{b, r}, K.and.r(Block.is_bare(b), Blocks.are_bare(rest), h), Boo.and.i(Block.is_bare(b), Blocks.are_bare(r), K.and.l(Block.is_bare(b), Blocks.are_bare(rest), h), g))
+      rev.bare(rest, Con{b, r}, K.and.r(Block.is_bare(b), Blocks.are_bare(rest), h), Boo.and.i(Block.is_bare(b), Blocks.are_bare(r), Ki.and.l(Block.is_bare(b), Blocks.are_bare(rest), h), g))
 
 # Plain blocks
 # ------------
+
+def good.a1(+a: Fl.Atom, +d: Fl.Code, +sg: Gd.Sigs, +ns: Nm.Trie<Fc.Info>, h: Ki.P2(Boo.True(Fl.Atom.fits(a)), Gd.Good(d, sg, ns)), ih: Gd.Good(d, sg, ns) -> Boo.True(Code.is_bare(d))) -> Boo.True(Bool.and(Atom.is_bare(a), Code.is_bare(d))):
+  (a1, d1) = h
+  bi2(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, a1), ih(d1))
 
 def good(c: Fl.Code, +sg: Gd.Sigs, +ns: Nm.Trie<Fc.Info>, h: Gd.Good(c, sg, ns)) -> Boo.True(Code.is_bare(c)):
   match c:
     case Fl.Code.op{+o, +d}:
       (a1, d1) = h
-      Boo.and.i(Op.is_bare(o), Code.is_bare(d), op.fits(o, a1), good(d, sg, ns, d1))
+      bi2(Op.is_bare(o), Code.is_bare(d), op.fits(o, a1), good(d, sg, ns, d1))
     case Fl.Code.push{_, +as, +d}:
       (a1, d1) = h
-      Boo.and.i(Atoms.are_bare(as), Code.is_bare(d), hold.fits(as, 2n, a1), good(d, sg, ns, d1))
+      bi2(Atoms.are_bare(as), Code.is_bare(d), hold.fits(as, 2n, a1), good(d, sg, ns, d1))
     case Fl.Code.open{+a, +d}:
-      (a1, d1) = h
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, a1), good(d, sg, ns, d1))
+      good.a1(a, d, sg, ns, h, d1 => good(d, sg, ns, d1))
     case Fl.Code.split{_, +a, +d}:
-      (a1, d1) = h
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, a1), good(d, sg, ns, d1))
+      good.a1(a, d, sg, ns, h, d1 => good(d, sg, ns, d1))
     case Fl.Code.unpair{+a, +d}:
-      (a1, d1) = h
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, a1), good(d, sg, ns, d1))
+      good.a1(a, d, sg, ns, h, d1 => good(d, sg, ns, d1))
     case Fl.Code.pair{_, +a, +d}:
-      (a1, d1) = h
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, a1), good(d, sg, ns, d1))
+      good.a1(a, d, sg, ns, h, d1 => good(d, sg, ns, d1))
     case Fl.Code.data{+a, +d}:
-      (a1, d1) = h
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, a1), good(d, sg, ns, d1))
+      good.a1(a, d, sg, ns, h, d1 => good(d, sg, ns, d1))
     case Fl.Code.rfl{+a, +d}:
-      (a1, d1) = h
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, a1), good(d, sg, ns, d1))
+      good.a1(a, d, sg, ns, h, d1 => good(d, sg, ns, d1))
     case Fl.Code.norm{+a, +d}:
-      (a1, d1) = h
-      Boo.and.i(Atom.is_bare(a), Code.is_bare(d), atom.fits(a, a1), good(d, sg, ns, d1))
+      good.a1(a, d, sg, ns, h, d1 => good(d, sg, ns, d1))
     case Fl.Code.mat{+a, _, +h1, +m}:
       (a1, (h2, m1)) = h
-      Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(a, a1), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), good(h1, sg, ns, h2), good(m, sg, ns, m1)))
+      bi3(Atom.is_bare(a), Code.is_bare(h1), Code.is_bare(m), atom.fits(a, a1), good(h1, sg, ns, h2), good(m, sg, ns, m1))
     case Fl.Code.more{+a, +h1, +m}:
       (a1, (h2, m1)) = h
-      Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Code.is_bare(m)), atom.fits(a, a1), Boo.and.i(Code.is_bare(h1), Code.is_bare(m), good(h1, sg, ns, h2), good(m, sg, ns, m1)))
+      bi3(Atom.is_bare(a), Code.is_bare(h1), Code.is_bare(m), atom.fits(a, a1), good(h1, sg, ns, h2), good(m, sg, ns, m1))
     case Fl.Code.arm{+a, _, _, +h1, +o, +m}:
       (a1, (h2, (o1, m1))) = h
-      Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Bool.and(Code.is_bare(o), Code.is_bare(m))), atom.fits(a, a1), Boo.and.i(Code.is_bare(h1), Bool.and(Code.is_bare(o), Code.is_bare(m)), good(h1, sg, ns, h2), Boo.and.i(Code.is_bare(o), Code.is_bare(m), good(o, sg, ns, o1), good(m, sg, ns, m1))))
+      bi2(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Bool.and(Code.is_bare(o), Code.is_bare(m))), atom.fits(a, a1), bi3(Code.is_bare(h1), Code.is_bare(o), Code.is_bare(m), good(h1, sg, ns, h2), good(o, sg, ns, o1), good(m, sg, ns, m1)))
     case Fl.Code.num{+t, +a, +h1, +m}:
       K.ff(Boo.True(Code.is_bare(Fl.Code.num{t, a, h1, m})), h)
     case Fl.Code.test{+t, +a, +b, +h1, +m}:
@@ -360,13 +381,13 @@ def good(c: Fl.Code, +sg: Gd.Sigs, +ns: Nm.Trie<Fc.Info>, h: Gd.Good(c, sg, ns))
       atom.fits(a, h)
     case Fl.Code.app{_, +a, +b}:
       (a1, b1) = h
-      Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, a1), atom.fits(b, b1))
+      bi2(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, a1), atom.fits(b, b1))
     case Fl.Code.apply{_, +a, +b}:
       (a1, b1) = h
-      Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, a1), atom.fits(b, b1))
+      bi2(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, a1), atom.fits(b, b1))
     case Fl.Code.min{+a, +b}:
       (a1, b1) = h
-      Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, a1), atom.fits(b, b1))
+      bi2(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, a1), atom.fits(b, b1))
     case Fl.Code.jump{_, +as}:
       (a1, _) = h
       atoms.fits(as, a1)

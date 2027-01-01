@@ -1,7 +1,6 @@
 import Base
 import ./ones_known.bend as Ok
 import ../ones.bend as On
-import ../../../Shared/shared.bend as Sd
 import ../../../solver_contract/spec.bend as Contract
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
@@ -32,54 +31,47 @@ import ./solver_core.bend as Co
 import ./solver_found.bend as Fo
 import ./solver_grow.bend as G
 import ./solver_out.bend as O
-import ./solver_page.bend as P
-import ./solver_rows.bend as Rw
-import ./solver_say.bend as Sa
 import ./solver_inv.bend as Inv
 import ./checks_inv.bend as Ci
 import ./checks_kept.bend as Kk
-import ../../../Theory/proofs/run_type_fits.bend as Rf
 import ./ones_edit.bend as Oe
 import ./solver_every.bend as E
 import ../rest.bend as Y
 import ./solver_work.bend as W
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bos
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The price of a question, and what the core says after its work
 # ==============================================================
 
-def Name() -> Data:
-  List<&2, Word(8n)>
-
 def Names() -> Data:
-  List<&2, Name()>
-
-def Is(b: Bool) -> Data:
-  {b == True{} : Bool}
+  List<&2, Ctx.Name()>
 
 # The names that a question asks for
 # ----------------------------------
 
-def put_in(b: Bool, -p: D.Position, +more: Names(), +ns: Names(), +k: Name(), hk: Is(Th.Names.has(ns, k)), h: O.In(more, ns)) -> O.In(Fo.Names.put(b, k, more), ns):
+def put_in(b: Bool, +more: Names(), +ns: Names(), +k: Ctx.Name(), hk: Bos.True(Th.Names.has(ns, k)), h: O.In(more, ns)) -> O.In(Fo.Names.put(b, k, more), ns):
   match b:
     case True{}:
       K.and.i(Th.Names.has(ns, k), Th.Names.within(more, ns), hk, h)
     case False{}:
       h
 
-def goal_in(+k: Name(), +c: D.Claim, +t: Contract.Tag, -rest: V.Ask, -ks: Names(), +ns: Names(), g: Fo.Goal<D.Position{k, c}, t, rest, ks>, hk: Is(Th.Names.has(ns, k)), go: @more: Names() -> {rest == V.Ask.goals{more} : V.Ask} -> O.In(more, ns)) -> O.In(ks, ns):
+def goal_in(+k: Ctx.Name(), +c: D.Claim, +t: Contract.Tag, -rest: V.Ask, -ks: Names(), +ns: Names(), g: Fo.Goal<D.Position{k, c}, t, rest, ks>, hk: Bos.True(Th.Names.has(ns, k)), go: @more: Names() -> {rest == V.Ask.goals{more} : V.Ask} -> O.In(more, ns)) -> O.In(ks, ns):
   match g:
     case Fo.Goal{+more, er, es}:
       %Equal.sym(Names(), ks, Fo.Names.put(Fo.Tag.is_goal(D.Position{k, c}, t), k, more), es) : O.In(_, ns)
-      put_in(Fo.Tag.is_goal(D.Position{k, c}, t), D.Position{k, c}, more, ns, k, hk, go(more, er))
+      put_in(Fo.Tag.is_goal(D.Position{k, c}, t), more, ns, k, hk, go(more, er))
 
 def strip_e(-looks: Bool, -p: D.Position, -q: D.Question, -rest: V.Ask, -ks: Names(), s: Fo.Strip<looks, p, q, rest, ks>) -> {rest == V.Ask.goals{ks} : V.Ask}:
   match s:
     case Fo.Strip{e, _}:
       e
 
-def asked_in(asked: List<&2, D.Asked>, +q: D.Question, +ks: Names(), +ns: Names(), e: {V.Asked.ask(asked, q) == V.Ask.goals{ks} : V.Ask}, +h: Is(Sl.Asked.Known(asked, ns))) -> O.In(ks, ns):
+def asked_in(asked: List<&2, D.Asked>, +q: D.Question, +ks: Names(), +ns: Names(), e: {V.Asked.ask(asked, q) == V.Ask.goals{ks} : V.Ask}, +h: Bos.True(Sl.Asked.Known(asked, ns))) -> O.In(ks, ns):
   match asked:
     case Nil{}:
       %Equal.cong(V.Ask, Names(), x => Fo.Ask.ks(x), V.Ask.goals{Nil{}}, V.Ask.goals{ks}, e) : O.In(_, ns)
@@ -89,7 +81,7 @@ def asked_in(asked: List<&2, D.Asked>, +q: D.Question, +ks: Names(), +ns: Names(
         Fo.goal(D.Position{k, c}, t, V.Asked.ask(rest, q), ks, strip_e(V.Tag.is_hard(D.Position{k, c}, t), D.Position{k, c}, q, V.Ask.goal(D.Position{k, c}, t, V.Asked.ask(rest, q)), ks, Fo.strip(V.Tag.is_hard(D.Position{k, c}, t), D.Position{k, c}, q, V.Ask.goal(D.Position{k, c}, t, V.Asked.ask(rest, q)), ks, e))),
         K.and.l(Th.Names.has(ns, k), Sl.Asked.Known(rest, ns), h), more => er => asked_in(rest, q, more, ns, er, K.and.r(Th.Names.has(ns, k), Sl.Asked.Known(rest, ns), h)))
 
-def rest_in(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, r: Contract.Tag, +ks: Names(), +ns: Names(), e: {V.Ask.rest(m, asked, r) == V.Ask.goals{ks} : V.Ask}, h: Is(Sl.Asked.Known(asked, ns))) -> O.In(ks, ns):
+def rest_in(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, r: Contract.Tag, +ks: Names(), +ns: Names(), e: {V.Ask.rest(m, asked, r) == V.Ask.goals{ks} : V.Ask}, h: Bos.True(Sl.Asked.Known(asked, ns))) -> O.In(ks, ns):
   match m r:
     case Some{+m} +r:
       Fo.not_goals(O.In(ks, ns), V.Ask.bad{m}, ks, e, {==})
@@ -105,13 +97,13 @@ def names_in(q: D.Question, +i: D.Instance, +ks: Names(), +ea: {V.Question.ask(q
     case D.Question{+asked, +r}:
       rest_in(V.Asked.bad(asked, Sp.Names.marked(i)), asked, r, ks, Sl.Defs.names(Sl.Instance.book(i)), ea, kn)
 
-def known_in(q: D.Question, -i: D.Instance, kn: Sl.Question.Known(i, q)) -> Is(Cs.Asked.known(q, Sl.Defs.names(Sl.Instance.book(i)))):
+def known_in(q: D.Question, -i: D.Instance, kn: Sl.Question.Known(i, q)) -> Bos.True(Cs.Asked.known(q, Sl.Defs.names(Sl.Instance.book(i)))):
   match q:
     case D.Question{asked, r}:
       kn
 
 # a list that holds the question has its names
-def held_in(+q: D.Question, +i: D.Instance, +ks: Names(), +js: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +h: Is(Sl.Question.within(q, js))) -> O.In(ks, js):
+def held_in(+q: D.Question, +i: D.Instance, +ks: Names(), +js: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +h: Bos.True(Sl.Question.within(q, js))) -> O.In(ks, js):
   +ns = Sl.Defs.names(Sl.Instance.book(i))
   +kn = known_in(q, i, Bo.question_known(q, i, Sp.Names.marked(i), ks, {==}, ea))
   +e = Ka.question_asks(q, js, ns, h, En.listed_all(q, ns, kn))
@@ -122,7 +114,7 @@ def held_in(+q: D.Question, +i: D.Instance, +ks: Names(), +js: Names(), +ea: {V.
 # The price in the hint
 # ---------------------
 
-def len_one(ds: List<&2, Bk.Def>, +k: Name(), h: Is(Th.Names.has(Sl.Defs.names(ds), k))) -> Go.Le(1n, List.length(&2, Bk.Def, ds)):
+def len_one(ds: Ctx.Defs(), +k: Ctx.Name(), h: Bos.True(Th.Names.has(Sl.Defs.names(ds), k))) -> Go.Le(1n, List.length(&2, Bk.Def, ds)):
   match ds:
     case Nil{}:
       K.ff(Go.Le(1n, 0n), h)
@@ -130,7 +122,7 @@ def len_one(ds: List<&2, Bk.Def>, +k: Name(), h: Is(Th.Names.has(Sl.Defs.names(d
       K.le.of_zero(List.length(&2, Bk.Def, rest))
 
 # a closed part with the names has a def
-def some_def(ks: Names(), +book: List<&2, Bk.Def>, +js: Names(), -ps: List<&2, V.Part>, ea: {V.Parts.all(ks, ps) == False{} : Bool}, +hk: O.In(ks, js), +hb: O.In(ks, Sl.Defs.names(book))) -> Go.Le(1n, List.length(&2, Bk.Def, D.Defs.keep(book, js))):
+def some_def(ks: Names(), +book: Ctx.Defs(), +js: Names(), -ps: List<&2, V.Part>, ea: Bos.False(V.Parts.all(ks, ps)), +hk: O.In(ks, js), +hb: O.In(ks, Sl.Defs.names(book))) -> Go.Le(1n, List.length(&2, Bk.Def, D.Defs.keep(book, js))):
   match ks:
     case Nil{}:
       K.ft(Go.Le(1n, List.length(&2, Bk.Def, D.Defs.keep(book, js))), ea)
@@ -151,18 +143,18 @@ def Hint.units(h: Sl.Hint) -> U32:
     case _:
       0
 
-def Hint.k(h: Sl.Hint) -> Name():
+def Hint.k(h: Sl.Hint) -> Ctx.Name():
   match h:
     case Sl.Hint.fuel{k, _}:
       k
     case _:
       Nil{}
 
-def units_is(-j: Name(), -u: U32, -k: Name(), -n: U32, e: {Sl.Hint.fuel{j, u} == Sl.Hint.fuel{k, n} : Sl.Hint}) -> {u == n : U32}:
+def units_is(-j: Ctx.Name(), -u: U32, -k: Ctx.Name(), -n: U32, e: {Sl.Hint.fuel{j, u} == Sl.Hint.fuel{k, n} : Sl.Hint}) -> {u == n : U32}:
   Equal.cong(Sl.Hint, U32, h => Hint.units(h), Sl.Hint.fuel{j, u}, Sl.Hint.fuel{k, n}, e)
 
-def k_is(-j: Name(), -u: U32, -k: Name(), -n: U32, e: {Sl.Hint.fuel{j, u} == Sl.Hint.fuel{k, n} : Sl.Hint}) -> {j == k : Name()}:
-  Equal.cong(Sl.Hint, Name(), h => Hint.k(h), Sl.Hint.fuel{j, u}, Sl.Hint.fuel{k, n}, e)
+def k_is(-j: Ctx.Name(), -u: U32, -k: Ctx.Name(), -n: U32, e: {Sl.Hint.fuel{j, u} == Sl.Hint.fuel{k, n} : Sl.Hint}) -> {j == k : Ctx.Name()}:
+  Equal.cong(Sl.Hint, Ctx.Name(), h => Hint.k(h), Sl.Hint.fuel{j, u}, Sl.Hint.fuel{k, n}, e)
 
 def world_ok(+i: D.Instance, -t: V.Tried, sf: Sp.Shelf.For<V.Tried.x(t), D.Instance.fill(i, V.Tried.world(t))>) -> Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(Sl.Instance.book(i), Sl.Instance.open(i), V.Tried.world(t))>:
   match i:
@@ -172,8 +164,8 @@ def world_ok(+i: D.Instance, -t: V.Tried, sf: Sp.Shelf.For<V.Tried.x(t), D.Insta
 def Fair(+i: D.Instance, +q: D.Question, +units: U32) -> Type:
   Sl.Fair(i, q, units)
 
-def fair_of(+i: D.Instance, +q: D.Question, +t: V.Tried, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t), +ks: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, -units: U32, eu: {V.Left.units(Wo.Price(ks, Sl.Instance.open(i), t)) == units : U32}, b: Cy.Known3<t, ks, Sl.Instance.open(i)>, +js: Names(), h: Sl.Holds(i, q, js)) ->
-  {Nat.is_le(U32.to_nat(units), List.length(&2, Bk.Def, D.Defs.keep(Sl.Instance.book(i), js))) == True{} : Bool}:
+def fair_of(+i: D.Instance, +q: D.Question, +t: V.Tried, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : Ctx.Terms()}, +tt: Sp.Tried.Ok(i, t), +ks: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, -units: U32, eu: {V.Left.units(Wo.Price(ks, Sl.Instance.open(i), t)) == units : U32}, b: Cy.Known3<t, ks, Sl.Instance.open(i)>, +js: Names(), h: Sl.Holds(i, q, js)) ->
+  Bos.True(Nat.is_le(U32.to_nat(units), List.length(&2, Bk.Def, D.Defs.keep(Sl.Instance.book(i), js)))):
   match b h:
     case Cy.Known3{+ep, _, _} Tuple{+hq, +hc}:
       +book = Sl.Instance.book(i)
@@ -184,7 +176,7 @@ def fair_of(+i: D.Instance, +q: D.Question, +t: V.Tried, +eg: {V.Tried.world(t) 
       units_few(Wo.Price(ks, open, t), n, Fa.fair(book, open, t, eg, world_ok(i, t, St.tried_of(i, t, tt)), ks, js, hk, hc),
         some_def(ks, book, js, V.Tried.parts(t), Ok.known_parts(ks, V.Tried.parts(t), V.Tried.ones(t), ep), hk, names_in(q, i, ks, ea, Bo.question_known(q, i, Sp.Names.marked(i), ks, {==}, ea))))
 
-def fair(+i: D.Instance, +q: D.Question, +t: V.Tried, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t), -more: List<&2, V.Tried>, -k: Name(), +units: U32, p: Cy.Priced<V.Question.ask(q, Sp.Names.marked(i)), t, i, more, k, units>) -> Fair(i, q, units):
+def fair(+i: D.Instance, +q: D.Question, +t: V.Tried, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : Ctx.Terms()}, +tt: Sp.Tried.Ok(i, t), -more: List<&2, V.Tried>, -k: Ctx.Name(), +units: U32, p: Cy.Priced<V.Question.ask(q, Sp.Names.marked(i)), t, i, more, k, units>) -> Fair(i, q, units):
   match p:
     case Cy.Priced{+ks, +ea, Cy.Cost{b, +e, _}}:
       +js => h => fair_of(i, q, t, eg, tt, ks, ea, units, units_is(V.Name.first(ks), V.Left.units(Wo.Price(ks, Sl.Instance.open(i), t)), k, units, e), Cy.blank_is(t, ks, Sl.Instance.open(i), b), js, h)
@@ -220,7 +212,7 @@ def units_nat(p: Nat, +u: U32, +hp: Go.Le(p, U32.to_nat(u)), +units: U32, e: {V.
       Sp.And{{==}, {==}}
     case 1n++p:
       %e : Sp.And<Go.Le(1n, U32.to_nat(_)), Go.Le(1n+p, U32.to_nat(_))>
-      %Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(32n, 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))) : Sp.And<Go.Le(1n, _), Go.Le(1n+p, _)>
+      %Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(Nu.n32(), 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))) : Sp.And<Go.Le(1n, _), Go.Le(1n+p, _)>
       Sp.And{K.le.of_zero(p), K.le.refl(p)}
 
 def Own.u(+ks: Names(), t: V.Tried) -> U32:
@@ -249,7 +241,7 @@ def of_none(-A: Type, t: V.Tried, -ks: Names(), -open: Names(), b: Wo.Blank(ks, 
       blank_none(A, x, ps, os, fs, ks, open, b, h)
 
 # after the price is paid no price is said
-def priced_none(-A: Type, -a: V.Ask, +t: V.Tried, -i: D.Instance, -more: List<&2, V.Tried>, -j: Name(), -m: U32, +ks: Names(), +ea: {a == V.Ask.goals{ks} : V.Ask}, h: Wa.Of(ks, Sl.Instance.open(i), t), p: Cy.Priced<a, t, i, more, j, m>) -> A:
+def priced_none(-A: Type, -a: V.Ask, +t: V.Tried, -i: D.Instance, -more: List<&2, V.Tried>, -j: Ctx.Name(), -m: U32, +ks: Names(), +ea: {a == V.Ask.goals{ks} : V.Ask}, h: Wa.Of(ks, Sl.Instance.open(i), t), p: Cy.Priced<a, t, i, more, j, m>) -> A:
   match p:
     case Cy.Priced{+ls, +el, Cy.Cost{b, _, _}}:
       +e = Equal.cong(V.Ask, Names(), x => Fo.Ask.ks(x), V.Ask.goals{ks}, V.Ask.goals{ls}, Equal.trans(V.Ask, V.Ask.goals{ks}, a, V.Ask.goals{ls}, Equal.sym(V.Ask, a, V.Ask.goals{ks}, ea), el))
@@ -267,7 +259,7 @@ def blank_runs(t: V.Tried, -ks: Names(), -open: Names(), -rest: List<&2, V.Run>,
       b
 
 # the price l is said
-def cost_less(-u: V.Tried, +t: V.Tried, -i: D.Instance, -ks: Names(), -more: List<&2, V.Tried>, -k: Name(), +left: U32, +l: Nat, +el: {U32.to_nat(left) == 1n+l : Nat}, ek: {V.Name.first(ks) == k : Name()}, b: Wo.Blank(ks, Sl.Instance.open(i), t), m: {Cy.Has(more, ks) == False{} : Bool},
+def cost_less(-u: V.Tried, +t: V.Tried, -i: D.Instance, -ks: Names(), -more: List<&2, V.Tried>, -k: Ctx.Name(), +left: U32, +l: Nat, +el: {U32.to_nat(left) == 1n+l : Nat}, ek: {V.Name.first(ks) == k : Ctx.Name()}, b: Wo.Blank(ks, Sl.Instance.open(i), t), m: Bos.False(Cy.Has(more, ks)),
   x: Wo.Less<u, t, ks, Sl.Instance.open(i), 1n+l>) -> Cy.Cost<u, i, ks, more, k, left>:
   match x:
     case Wo.Less{+rest, eu, ep}:
@@ -295,7 +287,7 @@ def price_is(p: Nat, +u: U32, +hp: Go.Le(p, U32.to_nat(u)), +units: U32, e: {V.L
       one_not(a, l, Equal.trans(Nat, 1n, U32.to_nat(units), 1n+Nat.add(a, 1n+l), Equal.cong(U32, Nat, z => U32.to_nat(z), 1, units, e), h))
     case 1n++p:
       Equal.trans(Nat, 1n+p, U32.to_nat(units), 1n+Nat.add(a, 1n+l), Equal.trans(Nat, 1n+p, U32.to_nat(U32.from_nat(1n+p)), U32.to_nat(units),
-        Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(32n, 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))), Equal.cong(U32, Nat, z => U32.to_nat(z), U32.from_nat(1n+p), units, e)), h)
+        Equal.sym(Nat, U32.to_nat(U32.from_nat(1n+p)), 1n+p, U321.to.from(1n+p, N.fits.le(Nu.n32(), 1n+p, U32.to_nat(u), hp, Dou.fits.u32(u)))), Equal.cong(U32, Nat, z => U32.to_nat(z), U32.from_nat(1n+p), units, e)), h)
 
 def work_none(t: V.Tried, -i: D.Instance, -q: D.Question, -st: V.Stay) -> {Work(0n, t, i, q, st) == t : V.Tried}:
   match t:
@@ -305,8 +297,8 @@ def work_none(t: V.Tried, -i: D.Instance, -q: D.Question, -st: V.Stay) -> {Work(
 def same_units(+a: U32, +b: U32, e: {U32.to_nat(a) == U32.to_nat(b) : Nat}) -> {a == b : U32}:
   Equal.trans(U32, a, U32.from_nat(U32.to_nat(a)), b, Equal.sym(U32, U32.from_nat(U32.to_nat(a)), a, U321.back(a)), Equal.trans(U32, U32.from_nat(U32.to_nat(a)), U32.from_nat(U32.to_nat(b)), b, Equal.cong(Nat, U32, z => U32.from_nat(z), U32.to_nat(a), U32.to_nat(b), e), U321.back(b)))
 
-def part_at(n: Nat, +i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +more: List<&2, V.Tried>, +k: Name(), +units: U32, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), +b: Wo.Blank(ks, Sl.Instance.open(i), t),
-  +e: {Sl.Hint.fuel{V.Name.first(ks), V.Left.units(Wo.Price(ks, Sl.Instance.open(i), t))} == Sl.Hint.fuel{k, units} : Sl.Hint}, m: {Cy.Has(more, ks) == False{} : Bool}, +left: U32, +l: Nat, +el: {U32.to_nat(left) == 1n+l : Nat}, +h: {U32.to_nat(units) == Nat.add(n, U32.to_nat(left)) : Nat},
+def part_at(n: Nat, +i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +more: List<&2, V.Tried>, +k: Ctx.Name(), +units: U32, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), +b: Wo.Blank(ks, Sl.Instance.open(i), t),
+  +e: {Sl.Hint.fuel{V.Name.first(ks), V.Left.units(Wo.Price(ks, Sl.Instance.open(i), t))} == Sl.Hint.fuel{k, units} : Sl.Hint}, m: Bos.False(Cy.Has(more, ks)), +left: U32, +l: Nat, +el: {U32.to_nat(left) == 1n+l : Nat}, +h: {U32.to_nat(units) == Nat.add(n, U32.to_nat(left)) : Nat},
   hm: Sp.And<Go.Part.held(ks, V.Tried.x(t)), Wo.Marked(ks, Sl.Instance.open(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t)>, -st: V.Stay) -> Cy.Cost<Work(n, t, i, q, st), i, ks, more, k, left>:
   match n hm:
     case 0n _:
@@ -322,7 +314,7 @@ def part_at(n: Nat, +i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.O
         Wo.part(1n+a, l, t, i, names, over, q, ks, price_is(Wo.Price(ks, open, t), Own.u(ks, t), own_low(t, ks, open), units, units_is(V.Name.first(ks), V.Left.units(Wo.Price(ks, open, t)), k, units, e), a, l, h2), price_pays(i, q, t, tt, ks, ea, b, hm), Co.Fits(i), st))
 
 # with less fuel, the price is less by what was paid
-def part(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +more: List<&2, V.Tried>, +k: Name(), +units: U32, p: Cy.Priced<Asked(i, q), t, i, more, k, units>, +n: Nat, +left: U32, nz: {U32.is_zero(left) == False{} : Bool}, +h: {U32.to_nat(units) == Nat.add(n, U32.to_nat(left)) : Nat}, -st: V.Stay) ->
+def part(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +more: List<&2, V.Tried>, +k: Ctx.Name(), +units: U32, p: Cy.Priced<Asked(i, q), t, i, more, k, units>, +n: Nat, +left: U32, nz: Bos.False(U32.is_zero(left)), +h: {U32.to_nat(units) == Nat.add(n, U32.to_nat(left)) : Nat}, -st: V.Stay) ->
   Cy.Priced<Asked(i, q), Work(n, t, i, q, st), i, more, k, left>:
   match p:
     case Cy.Priced{+ks, +ea, Cy.Cost{b, +e, m}}:
@@ -331,14 +323,14 @@ def part(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +m
 # Whoever pays the price hears no price
 # -------------------------------------
 
-def Names.of(+i: D.Instance) -> Nm.Trie<Bool>:
+def Names.of(+i: D.Instance) -> Ctx.Marks():
   Sp.Names.marked(i)
 
-def Over(+i: D.Instance, +t: V.Tried) -> Nm.Trie<Bool>:
+def Over(+i: D.Instance, +t: V.Tried) -> Ctx.Marks():
   V.Open.over(Sl.Instance.open(i), V.Tried.x(t))
 
 def Pay.Start(+ks: Names(), +i: D.Instance, +q: D.Question, n: Nat, +t: V.Tried) -> Data:
-  Inv.Start(~Ci.Ctx, ~c => j => names => over => qs => n => w => Ci.Pay.U(c, j, names, over, qs, n, w), ~c => j => names => over => qs => y => Ci.Pay.F(c, j, names, over, qs, y), Ci.Ctx{ks, q, 0n}, i, Names.of(i), Over(i, t), [q], False{}, n, t)
+  Inv.Start(~Ci.Ctx, ~c => j => names => over => qs => n => w => Ci.Pay.U(c, j, names, over, qs, n, w), ~c => j => names => over => qs => y => Ci.Pay.F(c, j, over, y), Ci.Ctx{ks, q, 0n}, i, Names.of(i), Over(i, t), [q], False{}, n, t)
 
 # the book of the core that stays has the names of the book
 def stay_names(i: D.Instance) -> {Sl.Defs.names(Sp.Stay.book(i)) == Sl.Defs.names(Sl.Instance.book(i)) : Names()}:
@@ -356,21 +348,21 @@ def pay_start(n: Nat, +i: D.Instance, +q: D.Question, +t: V.Tried, +ks: Names(),
       +x = V.Tried.x(t)
       +open = Sl.Instance.open(i)
       +c = V.Names.part(ks, x)
-      +hs = E.And.r(Go.Le(0n, Go.Job.step(j)), {V.Job.serves(j, ks, c, open) == True{} : Bool}, Go.serves_job(j, left, 0n, ks, c, open, sv))
+      +hs = E.And.r(Go.Le(0n, Go.Job.step(j)), Bos.True(V.Job.serves(j, ks, c, open)), Go.serves_job(j, left, 0n, ks, c, open, sv))
       +ex = Equal.sym(Sh.Shelf, V.Tried.x(Go.Runs(t, rest)), x, Go.runs_x(t, rest))
       Sp.And{Sp.And{Sp.And{{==}, ea}, (%Equal.sym(Names(), Sl.Defs.names(Sp.Stay.book(i)), Sl.Defs.names(Sl.Instance.book(i)), stay_names(i)) : Kk.Is(Th.Names.within(ks, _)); book_has(i, q, ks, ea))},
         (%Equal.sym(V.Work, Go.Wo(t, i, Sp.Names.marked(i), Over(i, t), q, False{}), V.Work.run{Go.Runs(t, rest), V.Run{j, left}}, e) : Ci.Both(ks, open, Over(i, t), 0n, 1n+m, _);
          Inl{Sp.And{Sp.And{hn, (%Equal.sym(Nat, left, Wo.Price(ks, open, t), el) : Go.Le(_, 1n+m); hp)},
            Go.Starts{
-             (%ex : {V.Job.serves(j, ks, V.Names.part(ks, _), open) == True{} : Bool}; hs),
+             (%ex : Bos.True(V.Job.serves(j, ks, V.Names.part(ks, _), open)); hs),
              K.le.of_zero(Go.Job.step(j)),
              (%ex : {Go.Job.part(j) == V.Names.part(Go.Job.asked(j), _) : V.Part}; ep),
-             (%ex : {Y.Names.in(ks, V.Part.s(V.Names.part(ks, _))) == True{} : Bool}; hk),
+             (%ex : Bos.True(Y.Names.in(ks, V.Part.s(V.Names.part(ks, _)))); hk),
              Go.serves_stays(j, left, 0n, ks, c, open, sv)}}})}
 
 # no price is said of u
 def Unpriced(+i: D.Instance, +q: D.Question, u: V.Tried) -> Type:
-  @-A: Type -> @-more: List<&2, V.Tried> -> @-j: Name() -> @-m: U32 -> Cy.Priced<Asked(i, q), u, i, more, j, m> -> A
+  @-A: Type -> @-more: List<&2, V.Tried> -> @-j: Ctx.Name() -> @-m: U32 -> Cy.Priced<Asked(i, q), u, i, more, j, m> -> A
 
 def Whole.K(+i: D.Instance, +q: D.Question, -G: V.Worked & V.Stay -> Type) -> Type:
   @y: V.Worked & V.Stay -> W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)) -> Unpriced(i, q, Go.Worked.t(Pair.fst(V.Worked, V.Stay, y))) -> G(y)
@@ -384,12 +376,12 @@ def none_by(y: V.Worked & V.Stay, +i: D.Instance, +q: D.Question, +t: V.Tried, +
       k((V.Worked{n, u}, st), ok, A => more => j => m => p2 =>
         priced_none(A, Asked(i, q), u, i, more, j, m, ks, ea, Wa.after(u, ks, open, over, (%Equal.sym(Sh.Shelf, V.Tried.x(u), V.Tried.x(t), ex) : Wa.Marked(ks, _, open, over); hm), f), p2))
 
-def whole_go(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), +b: Wo.Blank(ks, Sl.Instance.open(i), t),
+def whole_go(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : Ctx.Terms()}, +ks: Names(), +ea: Go.Asks(q, Sp.Names.marked(i), ks), +b: Wo.Blank(ks, Sl.Instance.open(i), t),
   +n: Nat, hn: Sp.And<Go.Le(1n, n), Go.Le(Wo.Price(ks, Sl.Instance.open(i), t), n)>, hm2: Sp.And<Go.Part.held(ks, V.Tried.x(t)), Wo.Marked(ks, Sl.Instance.open(i), Over(i, t), t)>, st: V.Stay, hs: Sp.Stay.Part<st, i>, -G: V.Worked & V.Stay -> Type, kk: Whole.K(i, q, G)) ->
   G(V.Work.all(n, t, i, Sp.Names.marked(i), Over(i, t), [q], False{}, Co.Fits(i), st)):
   match hn hm2:
     case Sp.And{h1, hp} Sp.And{+hk, +hm}:
-      Inv.all_on(~Ci.Ctx, ~c => j => names => over => qs => n => w => Ci.Pay.U(c, j, names, over, qs, n, w), ~c => j => names => over => qs => y => Ci.Pay.F(c, j, names, over, qs, y),
+      Inv.all_on(~Ci.Ctx, ~c => j => names => over => qs => n => w => Ci.Pay.U(c, j, names, over, qs, n, w), ~c => j => names => over => qs => y => Ci.Pay.F(c, j, over, y),
         ~c => j => names => over => qs => again => m => t => r => l => u => hu => ri => Ci.pay_step(c, j, names, over, qs, again, m, t, r, l, u, hu, ri),
         ~c => j => names => over => qs => m => t => r => l => hu => Ci.pay_wait(c, j, names, over, qs, m, t, r, l, hu),
         ~c => j => names => over => qs => n => t => hu => Ci.pay_idle(c, j, names, over, qs, n, t, hu),
@@ -399,7 +391,7 @@ def whole_go(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t)
         y => ok => g => hs2 => f => none_by(y, i, q, t, ks, ea, hm, ok, g, f, G, kk))
 
 # whoever pays the price hears no price: k gets the work with that, and that what it ends in is of the instance
-def whole_by(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, -more: List<&2, V.Tried>, -k: Name(), +units: U32,
+def whole_by(+i: D.Instance, +q: D.Question, +t: V.Tried, +tt: Sp.Tried.Ok(i, t), +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : Ctx.Terms()}, -more: List<&2, V.Tried>, -k: Ctx.Name(), +units: U32,
   p: Cy.Priced<Asked(i, q), t, i, more, k, units>, st: V.Stay, hs: Sp.Stay.Part<st, i>, -G: V.Worked & V.Stay -> Type, kk: Whole.K(i, q, G)) ->
   G(V.Work.all(U32.to_nat(units), t, i, Sp.Names.marked(i), Over(i, t), [q], False{}, Co.Fits(i), st)):
   match p:

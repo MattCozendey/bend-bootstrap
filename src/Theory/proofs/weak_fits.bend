@@ -5,10 +5,8 @@ import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
-import ../../Shared/shared.bend as Sd
 import ./meta_par.bend as MP
 import ./meta_fits.bend as MF
-import ./meta_subst.bend as MS
 import ./part_book.bend as Pb
 import ./par.bend as P
 import ./weak_rel.bend as W

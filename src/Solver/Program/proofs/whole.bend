@@ -1,7 +1,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Shared/proofs/kit.bend as K

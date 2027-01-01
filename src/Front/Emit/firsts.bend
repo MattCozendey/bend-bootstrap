@@ -1,10 +1,13 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
 import ./state.bend as S
 import ./data.bend as C
 import ./items.bend as I
+import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # The first instances
 # ===================
@@ -20,23 +23,23 @@ type Call is Data:
 
 # ins: the arguments of each template's instances, the last one first; seen: the keys of the instances
 type Firsts is Data:
-  Firsts{ins: T.Tab<List<&2, T.Term>>, seen: T.Tab<Bool>}
+  Firsts{ins: Tr.Tree<Maybe<&2, List<&2, T.Term>>>, seen: Se.Keys()}
 
 def Firsts.of(f: Firsts, k: U32) -> List<&2, T.Term>:
   match f:
     case Firsts{ins, _}:
-      List.reverse(&2, T.Term, Maybe.default(&2, List<&2, T.Term>, T.Tab.get(List<&2, T.Term>, ins, k), Nil{}))
+      List.reverse(&2, T.Term, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(~List<&2, T.Term>, ins, k), Nil{}))
 
 def Firsts.add(f: Firsts, +k: U32, xs: T.Term, key: U32) -> Firsts:
   match f:
     case Firsts{+ins, seen}:
-      Firsts{T.Tab.put(List<&2, T.Term>, ins, k, Con{xs, Maybe.default(&2, List<&2, T.Term>, T.Tab.get(List<&2, T.Term>, ins, k), Nil{})}),
-        T.Tab.put(Bool, seen, key, True{})}
+      Firsts{Tr.Tree.add(~List<&2, T.Term>, ins, k, Con{xs, Maybe.default(&2, List<&2, T.Term>, Tr.Tree.get(~List<&2, T.Term>, ins, k), Nil{})}),
+        Se.Keys.add(seen, key)}
 
 def Firsts.has(f: Firsts, key: U32) -> Bool:
   match f:
     case Firsts{_, seen}:
-      Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, key))
+      Se.Keys.has(seen, key)
 
 # The calls that run
 # ------------------
@@ -113,13 +116,13 @@ def Calls.go(n: Nat, j: Job, +bk: T.Book, cs: List<&2, Call>) -> List<&2, Call>:
       Bool.pick(List<&2, Call>, Nat.is_eq(x, 0n), r, Con{Call{k, T.Term.take(x, xs)}, r})
     case 1n++p Job.call{f, xs}:
       Calls.go(p, Job.node{f}, bk, Calls.go(p, Job.args{xs, T.Hol{}}, bk, cs))
-    case 1n+p Job.args{T.Arg{_, xs}, T.All{T.Q0{}, _, _, _, B}}:
+    case 1n+p Job.args{T.Arg{_, xs}, T.All{Bk.Quan.Q0{}, _, _, _, B}}:
       Calls.go(p, Job.args{xs, Term.look(B)}, bk, cs)
     case 1n++p Job.args{T.Arg{x, xs}, T.All{_, _, _, _, B}}:
       Calls.go(p, Job.term{x}, bk, Calls.go(p, Job.args{xs, Term.look(B)}, bk, cs))
     case 1n++p Job.args{T.Arg{x, xs}, _}:
       Calls.go(p, Job.term{x}, bk, Calls.go(p, Job.args{xs, T.Hol{}}, bk, cs))
-    case 1n+p Job.lets{T.Bind{T.Q0{}, _, _, bs}}:
+    case 1n+p Job.lets{T.Bind{Bk.Quan.Q0{}, _, _, bs}}:
       Calls.go(p, Job.lets{bs}, bk, cs)
     case 1n++p Job.lets{T.Bind{_, _, v, bs}}:
       Calls.go(p, Job.term{v}, bk, Calls.go(p, Job.lets{bs}, bk, cs))
@@ -170,7 +173,7 @@ def Firsts.go(ks: List<&2, U32>, +i: U32, +bk: T.Book, +f: Firsts) -> S.C(Firsts
         Firsts.go(r, U32.add(i, 1), bk, g)
 
 def Firsts.of_book(+bk: T.Book) -> S.C(Firsts):
-  Firsts.go(T.Book.names(bk), 0, bk, Firsts{T.Tip{}, T.Tip{}})
+  Firsts.go(T.Book.names(bk), 0, bk, Firsts{Tr.Tree.none{}, Se.Keys.empty()})
 
 # Arguments that fit
 # ------------------

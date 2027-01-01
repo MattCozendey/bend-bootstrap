@@ -88,10 +88,6 @@ def moves.with(s: Nt.State, +f: Nt.Wd) -> Moves(s, Ao.With(s, f)):
 # The run of a function
 # ---------------------
 
-# the word w and the directory xs of the state t come from the run r in the state s with the directory ds
-def Turned(+s: Nt.State, +ds: List<&2, A.Blk>, +max: Nat, +r: Nt.Res, +w: Nt.Wd, +t: Nt.State, +xs: List<&2, A.Blk>) -> Data:
-  Sp.And({r == Nt.Res.ret{w, t} : Nt.Res}, Sp.And(Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), A.Dir.after(ds, xs))))
-
 # the memory of arrays has at most the pages that an address can name
 def flat.cap(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), h: A.Flat.is(f, ds, max)) -> Ft.Cap(Sp.Pages.most(), A.Flat.end(f)):
   (_, (_, (_, (_, (_, le))))) = h

@@ -8,6 +8,7 @@ import ../../Core/search.bend as F
 import ../../Core/search_book.bend as B
 import ../../Core/propose.bend as Pr
 import ../../Core/solver_spec.bend as Sp
+import ../../Core/proofs/standard.bend as Std
 import ../../Core/proofs/solver_meets.bend as Me
 import ../../Core/proofs/solver_edit.bend as Ed
 import ../../../Shared/proofs/kit.bend as K
@@ -28,7 +29,7 @@ import ../compact.bend as Cp
 # -------------------------
 
 def solver() -> Sl.Solver():
-  Sp.solver(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps)
+  Std.solver()
 
 def edit() -> W.Edit(solver()):
   c => change => F.Solver.edit(~B.Kept, ~Pr.Propose.edit, c, change)
@@ -361,7 +362,7 @@ def At(rs: List<&2, P.Cmd>) -> W.State<solver()>:
   M.At(~solver(), ~edit(), rs)
 
 def has(+rs: List<&2, P.Cmd>) -> M.State.Has(solver(), At(rs), M.Sent.at(rs)):
-  M.has(~solver(), ~edit(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), rs)
+  M.has(~solver(), ~edit(), ~Me.law_meets(~B.Kept, ~Std.proposer()), ~Ed.law_edit(~B.Kept, ~Std.proposer()), rs)
 
 # what the program tells after the command c, when the commands rs came before it
 def told(~write: D.Instance -> P.Reply -> P.Bytes(), +rs: List<&2, P.Cmd>, +c: P.Cmd) -> Told.is(~write, At(rs), c, Pieces(rs), P.Sent.instance(M.Sent.at(rs))):
@@ -373,13 +374,6 @@ def Said.bytes(~write: D.Instance -> P.Reply -> P.Bytes(), rs: List<&2, P.Cmd>, 
 
 def nope(-A: Type, h: {False{} == True{} : Bool}) -> A:
   K.ff(A, h)
-
-def nothing_less(-A: Type, n: Nat, h: {Nat.is_lt(n, 0n) == True{} : Bool}) -> A:
-  match n h:
-    case 0n h:
-      nope(A, h)
-    case 1n+_ h:
-      nope(A, h)
 
 def said(~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, -x: G.State<R.Reader>, -r: P.Bytes(), h: {Nat.is_lt(0n, n) == True{} : Bool}) -> {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, G.Told{x, r})) == r : P.Bytes()}:
   match n h:
@@ -401,7 +395,7 @@ def live(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, n:
         {L.Live.reply(rest, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, p, _), a) == Said.bytes(~write, M.Back(P.Cmds.read(rest), Con{P.Cmd.read(q), rs}), P.Cmd.read(a)) : P.Bytes()}
       live(~write, rest, p, Con{P.Cmd.read(q), rs}, Said.bytes(~write, rs, P.Cmd.read(q)), a, h)
     case cs 0n h:
-      nothing_less({L.Live.reply(cs, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, 0n, G.Told{Of(At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}, 1n+List.length(&2, P.Bytes(), cs), h)
+      K.lt.zero({L.Live.reply(cs, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, 0n, G.Told{Of(At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}, 1n+List.length(&2, P.Bytes(), cs), h)
 
 def session(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, +n: Nat, +a: P.Bytes(), h: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == True{} : Bool}) ->
   {L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), Nil{}), P.Cmd.read(a)) : P.Bytes()}:

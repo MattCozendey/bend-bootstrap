@@ -5,6 +5,8 @@
 # holds at least what a part of it holds. And how the ranks and the places of blocks go on.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -244,13 +246,6 @@ def on.zero(-n: Nat, -m: Nat, +q: Nat, +r: Nat, h: On(n, m, q, r)) -> On(n, m, q
   (b, k) = h
   on.zero.side(b, n, m, q, r, k)
 
-def lt.none(r: Nat) -> {Nat.is_lt(r, 0n) == False{} : Bool}:
-  match r:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def later.if(a: Bool, b: Bool, -c: Bool, h: R.True(Bool.or(a, Bool.and(b, False{})))) -> R.True(Bool.or(a, Bool.and(b, c))):
   match a b:
     case True{} _:
@@ -262,7 +257,7 @@ def later.if(a: Bool, b: Bool, -c: Bool, h: R.True(Bool.or(a, Bool.and(b, False{
 
 # what is later than a block of the rank 0 is later than one of any rank
 def later.more(+n: Nat, +m: Nat, -q: Nat, +r: Nat, h: R.True(N.Later(n, m, 0n, r))) -> R.True(N.Later(n, m, q, r)):
-  later.if(Nat.is_lt(n, m), Nat.is_eq(n, m), Nat.is_lt(r, q), (%lt.none(r) : R.True(Bool.or(Nat.is_lt(n, m), Bool.and(Nat.is_eq(n, m), _))); h))
+  later.if(Nat.is_lt(n, m), Nat.is_eq(n, m), Nat.is_lt(r, q), (%Kt.lt.none(r) : R.True(Bool.or(Nat.is_lt(n, m), Bool.and(Nat.is_eq(n, m), _))); h))
 
 def on.le.side(b: Bool, +n: Nat, +m: Nat, -q: Nat, -r: Nat, h: R.Data.if(b, T.Le(1n+n, m), R.P2({n == m : Nat}, T.Le(1n+r, q)))) -> T.Le(n, m):
   match b:
@@ -270,7 +265,7 @@ def on.le.side(b: Bool, +n: Nat, +m: Nat, -q: Nat, -r: Nat, h: R.Data.if(b, T.Le
       T.le.trans(n, 1n+n, m, T.le.s(n, n, T.le.refl(n)), h)
     case False{}:
       (e, _) = h
-      T.le.eq(n, m, e)
+      Li.eq.le(n, m, e)
 
 def on.le(+n: Nat, +m: Nat, -q: Nat, -r: Nat, h: On(n, m, q, r)) -> T.Le(n, m):
   (b, k) = h

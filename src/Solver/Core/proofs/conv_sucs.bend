@@ -1,23 +1,16 @@
 import Base
+import ../../../Shared/proofs/max.bend as Mx
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/free.bend as Fr
-import ../../../Theory/proofs/par.bend as Pr
-import ../../../Theory/proofs/meta_par.bend as MP
-import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Theory/proofs/meta_conv.bend as MC
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Nq
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as Us
 import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
-import ../eval.bend as E
 import ../conv.bend as Cv
-import ./array.bend as Ar
 import ./meaning.bend as Mg
+import ./store_suc.bend as Sc
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
@@ -26,6 +19,9 @@ import ./conv_open.bend as Co
 import ./conv_parts.bend as Cp
 import ./conv_kinds.bend as Ck
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Two runs of successors
 # ======================
@@ -35,44 +31,7 @@ import ../../../Shared/proofs/u32.bend as U321
 # Runs
 # ----
 
-def most_zero(a: Nat) -> {Mg.Most(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+a:
-      {==}
-
-def and_true(a: Bool) -> {Bool.and(a, True{}) == a : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def loose_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term) -> {Mg.Term.loose(Mg.Sucs(n, s, u, X)) == Mg.Term.loose(X) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++n:
-      %Equal.sym(Nat, Mg.Term.loose(Mg.Sucs(n, s, u, X)), Mg.Term.loose(X), loose_sucs(n, s, u, X)) : {Mg.Most(_, 0n) == Mg.Term.loose(X) : Nat}
-      most_zero(Mg.Term.loose(X))
-
-def below_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +l: Nat) -> {Mg.Term.below(Mg.Sucs(n, s, u, X), l) == Mg.Term.below(X, l) : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++n:
-      %Equal.sym(Bool, Mg.Term.below(Mg.Sucs(n, s, u, X), l), Mg.Term.below(X, l), below_sucs(n, s, u, X, l)) : {Bool.and(_, True{}) == Mg.Term.below(X, l) : Bool}
-      and_true(Mg.Term.below(X, l))
-
-def sucs_add(m: Nat, +n: Nat, -s: Mg.Name, -u: Mg.Name, -x: Bk.Term) -> {Mg.Sucs(m, s, u, Mg.Sucs(n, s, u, x)) == Mg.Sucs(Nat.add(m, n), s, u, x) : Bk.Term}:
-  match m:
-    case 0n:
-      {==}
-    case 1n++m:
-      Equal.cong(Bk.Term, Bk.Term, y => Mg.Suc(s, u, y), Mg.Sucs(m, s, u, Mg.Sucs(n, s, u, x)), Mg.Sucs(Nat.add(m, n), s, u, x), sucs_add(m, n, s, u, x))
-
-def cv_sucs(+ds: List<&2, Bk.Def>, n: Nat, +s: Mg.Name, +u: Mg.Name, +X: Bk.Term, +Y: Bk.Term, x: TD.ConvD<ds, X, Y>) -> TD.ConvD<ds, Mg.Sucs(n, s, u, X), Mg.Sucs(n, s, u, Y)>:
+def cv_sucs(+ds: Ctx.Defs(), n: Nat, +s: Mg.Name, +u: Mg.Name, +X: Bk.Term, +Y: Bk.Term, x: TD.ConvD<ds, X, Y>) -> TD.ConvD<ds, Mg.Sucs(n, s, u, X), Mg.Sucs(n, s, u, Y)>:
   match n:
     case 0n:
       x
@@ -86,63 +45,36 @@ def cv_sucs(+ds: List<&2, Bk.Def>, n: Nat, +s: Mg.Name, +u: Mg.Name, +X: Bk.Term
 # Numbers
 # -------
 
-def nmin_l(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), a) == True{} : Bool}:
-  match a b:
-    case 0n b:
-      {==}
-    case 1n+a 0n:
-      {==}
-    case 1n++a 1n++b:
-      nmin_l(a, b)
-
-def nmin_r(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), b) == True{} : Bool}:
-  match a b:
-    case 0n +b:
-      K.le.of_zero(b)
-    case 1n+a 0n:
-      {==}
-    case 1n++a 1n++b:
-      nmin_r(a, b)
-
-def nsub_le(a: Nat, b: Nat) -> {Nat.is_le(Nat.sub(a, b), a) == True{} : Bool}:
-  match a b:
-    case 0n b:
-      {==}
-    case 1n++a 0n:
-      K.le.refl(1n+a)
-    case 1n++a 1n++b:
-      K.le.succ(Nat.sub(a, b), a, nsub_le(a, b))
-
-def sub_to(+a: U32, +b: U32, +h: {Nat.is_le(U32.to_nat(b), U32.to_nat(a)) == True{} : Bool}) -> {U32.to_nat(U32.sub(a, b)) == Nat.sub(U32.to_nat(a), U32.to_nat(b)) : Nat}:
+def sub_to(+a: U32, +b: U32, +h: Bo.True(Nat.is_le(U32.to_nat(b), U32.to_nat(a)))) -> {U32.to_nat(U32.sub(a, b)) == Nat.sub(U32.to_nat(a), U32.to_nat(b)) : Nat}:
   +x = U32.to_nat(a)
   +y = U32.to_nat(b)
   %Nn.from.to(a) : {U32.to_nat(U32.sub(_, b)) == Nat.sub(x, y) : Nat}
   %Nn.from.to(b) : {U32.to_nat(U32.sub(U32.from_nat(x), _)) == Nat.sub(x, y) : Nat}
   %Equal.sym(U32, U32.sub(U32.from_nat(x), U32.from_nat(y)), U32.from_nat(Nat.sub(x, y)), Us.sub(x, y, h)) : {U32.to_nat(_) == Nat.sub(x, y) : Nat}
-  U321.to.from(Nat.sub(x, y), N.fits.le(32n, Nat.sub(x, y), x, nsub_le(x, y), Nn.to.fits(a)))
+  U321.to.from(Nat.sub(x, y), N.fits.le(Nu.n32(), Nat.sub(x, y), x, K.sub.le(x, y), Nn.to.fits(a)))
 
 # the number k without c is no larger, and with it again is k
-def sub_small(+k: U32, +c: U32, +top: U32, +h: {Nat.is_le(U32.to_nat(c), U32.to_nat(k)) == True{} : Bool}, +t: {U32.is_lt(k, top) == True{} : Bool}) -> {U32.is_lt(U32.sub(k, c), top) == True{} : Bool}:
+def sub_small(+k: U32, +c: U32, +top: U32, +h: Bo.True(Nat.is_le(U32.to_nat(c), U32.to_nat(k))), +t: Bo.True(U32.is_lt(k, top))) -> Bo.True(U32.is_lt(U32.sub(k, c), top)):
   Nq.le.lt.trans(U32.sub(k, c), k, top,
-    (%Equal.sym(Bool, U32.is_le(U32.sub(k, c), k), Nat.is_le(U32.to_nat(U32.sub(k, c)), U32.to_nat(k)), Nn.le.to(U32.sub(k, c), k)) : {_ == True{} : Bool};
-     %Equal.sym(Nat, U32.to_nat(U32.sub(k, c)), Nat.sub(U32.to_nat(k), U32.to_nat(c)), sub_to(k, c, h)) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool};
-     nsub_le(U32.to_nat(k), U32.to_nat(c))), t)
+    (%Equal.sym(Bool, U32.is_le(U32.sub(k, c), k), Nat.is_le(U32.to_nat(U32.sub(k, c)), U32.to_nat(k)), Nn.le.to(U32.sub(k, c), k)) : Bo.True(_);
+     %Equal.sym(Nat, U32.to_nat(U32.sub(k, c)), Nat.sub(U32.to_nat(k), U32.to_nat(c)), sub_to(k, c, h)) : Bo.True(Nat.is_le(_, U32.to_nat(k)));
+     K.sub.le(U32.to_nat(k), U32.to_nat(c))), t)
 
-def sucs_split(+k: U32, +c: U32, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +h: {Nat.is_le(U32.to_nat(c), U32.to_nat(k)) == True{} : Bool}) -> {Mg.Sucs(U32.to_nat(k), s, u, X) == Mg.Sucs(U32.to_nat(c), s, u, Mg.Sucs(U32.to_nat(U32.sub(k, c)), s, u, X)) : Bk.Term}:
+def sucs_split(+k: U32, +c: U32, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +h: Bo.True(Nat.is_le(U32.to_nat(c), U32.to_nat(k)))) -> {Mg.Sucs(U32.to_nat(k), s, u, X) == Mg.Sucs(U32.to_nat(c), s, u, Mg.Sucs(U32.to_nat(U32.sub(k, c)), s, u, X)) : Bk.Term}:
   +a = U32.to_nat(k)
   +b = U32.to_nat(c)
   %Equal.sym(Nat, U32.to_nat(U32.sub(k, c)), Nat.sub(a, b), sub_to(k, c, h)) : {Mg.Sucs(a, s, u, X) == Mg.Sucs(b, s, u, Mg.Sucs(_, s, u, X)) : Bk.Term}
-  %Equal.sym(Bk.Term, Mg.Sucs(b, s, u, Mg.Sucs(Nat.sub(a, b), s, u, X)), Mg.Sucs(Nat.add(b, Nat.sub(a, b)), s, u, X), sucs_add(b, Nat.sub(a, b), s, u, X)) : {Mg.Sucs(a, s, u, X) == _ : Bk.Term}
+  %Equal.sym(Bk.Term, Mg.Sucs(b, s, u, Mg.Sucs(Nat.sub(a, b), s, u, X)), Mg.Sucs(Nat.add(b, Nat.sub(a, b)), s, u, X), Sc.sucs_add(b, Nat.sub(a, b), s, u, X)) : {Mg.Sucs(a, s, u, X) == _ : Bk.Term}
   %Equal.sym(Nat, Nat.add(b, Nat.sub(a, b)), a, K.le.sub(b, a, h)) : {Mg.Sucs(a, s, u, X) == Mg.Sucs(_, s, u, X) : Bk.Term}
   {==}
 
-def min_l(+k: U32, +n: U32) -> {Nat.is_le(U32.to_nat(U32.min(k, n)), U32.to_nat(k)) == True{} : Bool}:
-  %Equal.sym(Nat, U32.to_nat(U32.min(k, n)), Nat.min(U32.to_nat(k), U32.to_nat(n)), Cp.min_to(k, n)) : {Nat.is_le(_, U32.to_nat(k)) == True{} : Bool}
-  nmin_l(U32.to_nat(k), U32.to_nat(n))
+def min_l(+k: U32, +n: U32) -> Bo.True(Nat.is_le(U32.to_nat(U32.min(k, n)), U32.to_nat(k))):
+  %Equal.sym(Nat, U32.to_nat(U32.min(k, n)), Nat.min(U32.to_nat(k), U32.to_nat(n)), Cp.min_to(k, n)) : Bo.True(Nat.is_le(_, U32.to_nat(k)))
+  Mx.min.l(U32.to_nat(k), U32.to_nat(n))
 
-def min_r(+k: U32, +n: U32) -> {Nat.is_le(U32.to_nat(U32.min(k, n)), U32.to_nat(n)) == True{} : Bool}:
-  %Equal.sym(Nat, U32.to_nat(U32.min(k, n)), Nat.min(U32.to_nat(k), U32.to_nat(n)), Cp.min_to(k, n)) : {Nat.is_le(_, U32.to_nat(n)) == True{} : Bool}
-  nmin_r(U32.to_nat(k), U32.to_nat(n))
+def min_r(+k: U32, +n: U32) -> Bo.True(Nat.is_le(U32.to_nat(U32.min(k, n)), U32.to_nat(n))):
+  %Equal.sym(Nat, U32.to_nat(U32.min(k, n)), Nat.min(U32.to_nat(k), U32.to_nat(n)), Cp.min_to(k, n)) : Bo.True(Nat.is_le(_, U32.to_nat(n)))
+  Mx.min.r(U32.to_nat(k), U32.to_nat(n))
 
 # Made again
 # ----------
@@ -166,23 +98,23 @@ def made_low(-T: Bk.Term, -X: Bk.Term, +l: U32, p: Sl.Made<T, X>, h: Co.Low(X, l
       {==}
 
 def tight_sucs(+c: St.Ctx, +n: U32, +X: Bk.Term, h: Sl.Tight(X)) -> Sl.Tight(Sl.Suced(c, n, X)):
-  %Equal.sym(Nat, Mg.Term.loose(Sl.Suced(c, n, X)), Mg.Term.loose(X), loose_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X)) : {_ == 0n : Nat}
+  %Equal.sym(Nat, Mg.Term.loose(Sl.Suced(c, n, X)), Mg.Term.loose(X), Sc.loose_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X)) : {_ == 0n : Nat}
   h
 
 def low_sucs(+c: St.Ctx, +n: U32, +X: Bk.Term, +l: U32, h: Co.Low(X, l)) -> Co.Low(Sl.Suced(c, n, X), l):
-  %Equal.sym(Bool, Mg.Term.below(Sl.Suced(c, n, X), U32.to_nat(l)), Mg.Term.below(X, U32.to_nat(l)), below_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X, U32.to_nat(l))) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Mg.Term.below(Sl.Suced(c, n, X), U32.to_nat(l)), Mg.Term.below(X, U32.to_nat(l)), Sc.below_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X, U32.to_nat(l))) : Bo.True(_)
   h
 
 def sucs_tight(+c: St.Ctx, +n: U32, +X: Bk.Term, h: Sl.Tight(Sl.Suced(c, n, X))) -> Sl.Tight(X):
-  %loose_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X) : {_ == 0n : Nat}
+  %Sc.loose_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X) : {_ == 0n : Nat}
   h
 
 def sucs_low(+c: St.Ctx, +n: U32, +X: Bk.Term, +l: U32, h: Co.Low(Sl.Suced(c, n, X), l)) -> Co.Low(X, l):
-  %below_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X, U32.to_nat(l)) : {_ == True{} : Bool}
+  %Sc.below_sucs(U32.to_nat(n), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X, U32.to_nat(l)) : Bo.True(_)
   h
 
 def old(+c: St.Ctx, +t: U32, h: Su.Checks(c)) -> St.Older(c, t):
-  %Equal.sym(Bool, St.Ctx.checks(c), True{}, h) : {Bool.or(_, Bool.not(Mg.Ref.is_new(t))) == True{} : Bool}
+  %Equal.sym(Bool, St.Ctx.checks(c), True{}, h) : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(t))))
   {==}
 
 # what is said of the terms that are left is said of all of them
@@ -198,12 +130,12 @@ def sucs_back(+c: St.Ctx, +k: U32, +n: U32, +X: Bk.Term, +Y: Bk.Term, +T: Bk.Ter
   %Equal.sym(Bk.Term, Sl.Suced(c, n, Y), Mg.Sucs(U32.to_nat(d), s, u, Y2), sucs_split(n, d, s, u, Y, min_r(k, n))) : TD.ConvD<St.Ctx.ds(c), Mg.Sucs(U32.to_nat(d), s, u, X2), _>
   cv_sucs(St.Ctx.ds(c), U32.to_nat(d), s, u, X2, Y2, Co.conv_eq(St.Ctx.ds(c), T, R, X2, Y2, et, er, x))
 
-def few_l(+a: U32, -b: Bool, h: {Bool.and(Bool.not(U32.is_zero(a)), b) == True{} : Bool}) -> {b == True{} : Bool}:
+def few_l(+a: U32, -b: Bool, h: Bo.True(Bool.and(Bool.not(U32.is_zero(a)), b))) -> Bo.True(b):
   K.and.r(Bool.not(U32.is_zero(a)), b, h)
 
 def ask_sucs(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +l: U32, +k: U32, +x: U32, +n: U32, +y: U32, +X: Bk.Term, +Y: Bk.Term,
-  +hk: {U32.is_lt(k, 2147483648) == True{} : Bool}, +hn: {U32.is_lt(n, 2147483648) == True{} : Bool},
+  +hk: Bo.True(U32.is_lt(k, 2147483648)), +hn: Bo.True(U32.is_lt(n, 2147483648)),
   +px: St.Is(c, w, x, X), +py: St.Is(c, w, y, Y), +tx: Sl.Tight(X), +ty: Sl.Tight(Y), +lx: St.May<m, Co.Low(X, l)>, +ly: St.May<m, Co.Low(Y, l)>,
   -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), Sl.Suced(c, k, X), Sl.Suced(c, n, Y)> -> Q>
 ) -> Ca.Asked<c, w, m, Cv.Ask.sucs(St.st(m), l, k, x, n, y), Q>:

@@ -1,6 +1,6 @@
 // milestones.ts WORK: checks that the milestones of README sections 2 and 3 still hold, and stops
 // at the first check that fails. WORK is a folder for what the checks write. It needs the bend
-// submodule, the Lean toolchain (lake), and the tools that src/Wasm/tests/spec.ts pins.
+// submodule, the Lean toolchain (lake), and the tools that src/Targets/Wasm/Model/tests/spec.ts pins.
 //
 //   1. `lake build`: each theorem of the Lean library checks, with no axiom but Lean's own
 //      (src/Bootstrap.lean's guard). README 2.1 to 2.3 and 2.5.
@@ -11,22 +11,22 @@
 //      src/Joining/scripts/BendLaws.lean: the laws of frozen/laws.txt are as they were frozen.
 //      A book that an earlier run, or tools/verdict.ts, left in WORK is kept when what it was lowered
 //      from is the same.
-//   3. src/Wasm/scripts/WasmTests.lean on src/Wasm/tests/bin: no assertion fails or runs out of
+//   3. src/Targets/Wasm/Model/scripts/WasmTests.lean on src/Targets/Wasm/Model/tests/bin: no assertion fails or runs out of
 //      fuel, each unsupported one has a cause outside the subset, and passing assertions run each
 //      form of instruction, module part and encoding that the compiler emits (README
 //      3.1). README 2.4.
 //      Two runs of it must give this: on each script, with the model compiled by bin/seed.wasm
-//      (src/Wasm/tests/model.ts), and on each script but those of SLOW, with the model run by the
+//      (src/Targets/Wasm/Model/tests/model.ts), and on each script but those of SLOW, with the model run by the
 //      Lean interpreter; and on each script of both, they must give the same counts and causes. With
 //      LEAN_ALL=1 the interpreter runs those of SLOW too.
 //      What a script gives by the interpreter depends only on its bytes, the model's book and the
 //      Lean code that runs it. So a script in which nothing failed leaves a record in WORK/kept,
 //      named by the hash of all these, and does not run again while they are the same. The totals
 //      are counted anew each time.
-//   4. src/Wasm/tests/agree.ts: the model's Host section and a real host give the same outcome on
+//   4. src/Targets/Wasm/Model/tests/agree.ts: the model's Host section and a real host give the same outcome on
 //      each of its cases (README 1.6), and on engines that refuse some grows, the model
 //      gives the spec's outcome, fixed in agree.ts (1.6). README 2.4.
-//   5. src/Wasm/tests/differential.ts: on modules inside the subset that seeds generate, the model
+//   5. src/Targets/Wasm/Model/tests/differential.ts: on modules inside the subset that seeds generate, the model
 //      gives what the spec's reference interpreter gives (README 3.1). README 2.4.
 //
 //   [BEND=1] opam exec --switch=wasm-spec -- bun tools/milestones.ts WORK
@@ -59,7 +59,7 @@ import {
   runModule,
   SEED,
 } from "../src/Shared/shared.ts";
-import { writeRunner } from "../src/Wasm/tests/model.ts";
+import { writeRunner } from "../src/Targets/Wasm/Model/tests/model.ts";
 
 // constants
 
@@ -75,7 +75,7 @@ const SCRIPT = /^\S.*?([^\\/]+)\.bin\.wast: (\d+ passed, .* not done), \d+ s((?:
 // the host of README 3.1 does not give, and Wasm GC
 const OUTSIDE = ["imports", "Wasm GC"];
 
-const TESTS = join(REPO, "src/Wasm/tests/bin");
+const TESTS = join(REPO, "src/Targets/Wasm/Model/tests/bin");
 // the scripts that took the Lean interpreter more than 5 seconds each: 149 of its 150 minutes
 const SLOW = [
   "br_table",
@@ -116,7 +116,7 @@ const SLOW = [
   "simd-simd_f64x2_pmin_pmax",
   "skip-stack-guard-page",
 ];
-const HARNESS = "src/Wasm/scripts/WasmTests.lean";
+const HARNESS = "src/Targets/Wasm/Model/scripts/WasmTests.lean";
 // what decides, with the Lean files, the code that Lean runs (lakefile.lean)
 const LEAN_SETUP = ["lean-toolchain", "lakefile.lean", "lake-manifest.json"];
 // an import of a Lean file; the folders of lakefile.lean's libraries; and the libraries that come
@@ -210,7 +210,7 @@ console.log(
   "2. ok: main.bend's book holds the proven Bend versions exactly, and server.bend, front.bend and the solver's program are made of them",
 );
 
-run(getPart(join(REPO, "src/Wasm/impl.bend"), at("wasm.bendtt")));
+run(getPart(join(REPO, "src/Targets/Wasm/Model/impl.bend"), at("wasm.bendtt")));
 writeBooks([join(REPO, "src/Compiler/tests/forms.bend")], work);
 runModule(SEED, at("forms.book"), at("forms.wasm"));
 // the program gives the same modules on each input
@@ -267,11 +267,11 @@ console.log(
     `interpreter gives the same on ${leanScripts.length} of them. Kept: ${lean.match(KEPT)?.[1] ?? "?"}`,
 );
 
-run({ cmd: [process.execPath, join(REPO, "src/Wasm/tests/agree.ts"), at("agree")] });
+run({ cmd: [process.execPath, join(REPO, "src/Targets/Wasm/Model/tests/agree.ts"), at("agree")] });
 console.log("4. ok: the model's Host section and a real host agree on each case; engine cases ok");
 
 run({
-  cmd: [process.execPath, join(REPO, "src/Wasm/tests/differential.ts"), at("differential")],
+  cmd: [process.execPath, join(REPO, "src/Targets/Wasm/Model/tests/differential.ts"), at("differential")],
   env: { ...process.env, ...runner },
 });
 console.log(

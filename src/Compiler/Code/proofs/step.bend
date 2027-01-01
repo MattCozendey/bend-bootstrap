@@ -2,6 +2,7 @@
 # =======================================
 
 import Base
+import ./view.bend as Vc
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
@@ -12,12 +13,6 @@ import ./vals.bend as V
 
 # Tools
 # -----
-
-def T() -> K.Sort:
-  K.Sort.term{}
-
-def L() -> K.Sort:
-  K.Sort.list{}
 
 def bool.is(b: Bool) -> Type:
   match b:
@@ -490,25 +485,9 @@ def case.lab(x: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +a: Cd.Code
 
 def case.live(x: Cd.Val, -t: Cd.Val, -k: List<&2, Word(8n)>, -n: Nat, -a: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>) ->
   {Cd.Step.case(Cd.Val.tup{Bk.Quan.Q1{}, x, t}, k, n, a, m, e, fs) == Cd.Step.case(Cd.Val.tup{Bk.Quan.Q2{}, x, t}, k, n, a, m, e, fs) : Cd.Step}:
-  match x:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Cd.Step, x,
+    x => Cd.Step.case(Cd.Val.tup{Bk.Quan.Q1{}, x, t}, k, n, a, m, e, fs),
+    x => Cd.Step.case(Cd.Val.tup{Bk.Quan.Q2{}, x, t}, k, n, a, m, e, fs), {==})
 
 def case.dead(x: Cd.Val, -t: Cd.Val, -k: List<&2, Word(8n)>, -n: Nat, -a: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, -kd: List<&2, Cd.Def>) ->
   K.Wp(Cd.Step.case(Cd.Val.tup{Bk.Quan.Q0{}, x, t}, k, n, a, m, e, fs), kd):

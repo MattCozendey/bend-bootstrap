@@ -1,6 +1,7 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
@@ -19,7 +20,8 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./facts.bend as Fa
 import ./sealed.bend as Se
-import ./heads_typed.bend as Ht
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What the evaluator asks of the state
 # ====================================
@@ -33,8 +35,8 @@ import ./heads_typed.bend as Ht
 def from_to(x: U32) -> {U.U(U32.to_nat(x)) == x : U32}:
   match x:
     case U32{+w}:
-      %Equal.sym(U32, U.U(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, N.u32.from(N.to(32n, w))) : {_ == U32{w} : U32}
-      Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w))
+      %Equal.sym(U32, U.U(N.to(Nu.n32(), w)), U32{N.from(Nu.n32(), N.to(Nu.n32(), w))}, N.u32.from(N.to(Nu.n32(), w))) : {_ == U32{w} : U32}
+      Equal.cong(Word(Nu.n32()), U32, v => U32{v}, N.from(Nu.n32(), N.to(Nu.n32(), w)), w, Q.inc.to(Nu.n32(), w))
 
 def left_of(-A: Data, -B: Data, p: Ar.Both<A, B>) -> A:
   match p:
@@ -56,27 +58,16 @@ def bit_head(-p: Nat, w: Word(1n+p)) -> Bool:
     case WCon{b, _}:
       b
 
-def same_bit(a: Bool, b: Bool, -c: Bool, h: {Bool.or(Bool.xor(a, b), c) == False{} : Bool}) -> {a == b : Bool}:
+def same_bit(a: Bool, b: Bool, -c: Bool, h: Bo.False(Bool.or(Bool.xor(a, b), c))) -> {a == b : Bool}:
   match a b:
     case True{} True{}:
       {==}
     case False{} False{}:
       {==}
     case True{} False{}:
-      Kt.ft({True{} == False{} : Bool}, h)
+      Kt.ft(Bo.False(True{}), h)
     case False{} True{}:
-      Kt.ft({False{} == True{} : Bool}, h)
-
-def or_swap(a: Bool, b: Bool) -> {Bool.or(a, b) == Bool.or(b, a) : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
+      Kt.ft(Bo.True(False{}), h)
 
 def differ_none(w: Nat, a: Word(w), b: Word(w), c: Word(w), d: Word(w), +h: {Word.or(w, Word.xor(w, a, b), Word.xor(w, c, d)) == Word.zero(w) : Word(w)}) -> Ar.Both<{a == b : Word(w)}, {c == d : Word(w)}>:
   match w a b c d:
@@ -87,21 +78,21 @@ def differ_none(w: Nat, a: Word(w), b: Word(w), c: Word(w), d: Word(w), +h: {Wor
       +lr = differ_none(p, a, b, c, d, Equal.cong(Word(1n+p), Word(p), x => bit_tail(p, x), WCon{Bool.or(Bool.xor(a0, b0), Bool.xor(c0, d0)), Word.or(p, Word.xor(p, a, b), Word.xor(p, c, d))}, Word.zero(1n+p), h))
       Ar.Both{
         (%same_bit(a0, b0, Bool.xor(c0, d0), hh) : {WCon{a0, a} == WCon{_, b} : Word(1n+p)}; %left_of({a == b : Word(p)}, {c == d : Word(p)}, lr) : {WCon{a0, a} == WCon{a0, _} : Word(1n+p)}; {==}),
-        (%same_bit(c0, d0, Bool.xor(a0, b0), (%or_swap(Bool.xor(a0, b0), Bool.xor(c0, d0)) : {_ == False{} : Bool}; hh)) : {WCon{c0, c} == WCon{_, d} : Word(1n+p)}; %right_of({a == b : Word(p)}, {c == d : Word(p)}, lr) : {WCon{c0, c} == WCon{c0, _} : Word(1n+p)}; {==})}
+        (%same_bit(c0, d0, Bool.xor(a0, b0), (%Bo.or.comm(Bool.xor(a0, b0), Bool.xor(c0, d0)) : Bo.False(_); hh)) : {WCon{c0, c} == WCon{_, d} : Word(1n+p)}; %right_of({a == b : Word(p)}, {c == d : Word(p)}, lr) : {WCon{c0, c} == WCon{c0, _} : Word(1n+p)}; {==})}
 
-def word_of(x: U32) -> Word(32n):
+def word_of(x: U32) -> Word(Nu.n32()):
   match x:
     case U32{w}:
       w
 
-def zero_word(a: U32, b: U32, c: U32, d: U32, h: {U32.is_zero(U32.or(U32.xor(a, b), U32.xor(c, d))) == True{} : Bool}) -> Ar.Both<{a == b : U32}, {c == d : U32}>:
+def zero_word(a: U32, b: U32, c: U32, d: U32, h: Bo.True(U32.is_zero(U32.or(U32.xor(a, b), U32.xor(c, d))))) -> Ar.Both<{a == b : U32}, {c == d : U32}>:
   match a b c d:
     case U32{+a} U32{+b} U32{+c} U32{+d}:
-      +lr = differ_none(32n, a, b, c, d, Equal.cong(U32, Word(32n), x => word_of(x), U32{Word.or(32n, Word.xor(32n, a, b), Word.xor(32n, c, d))}, 0, U.zero.eq(U32{Word.or(32n, Word.xor(32n, a, b), Word.xor(32n, c, d))}, h)))
-      Ar.Both{Equal.cong(Word(32n), U32, w => U32{w}, a, b, left_of({a == b : Word(32n)}, {c == d : Word(32n)}, lr)), Equal.cong(Word(32n), U32, w => U32{w}, c, d, right_of({a == b : Word(32n)}, {c == d : Word(32n)}, lr))}
+      +lr = differ_none(Nu.n32(), a, b, c, d, Equal.cong(U32, Word(Nu.n32()), x => word_of(x), U32{Word.or(Nu.n32(), Word.xor(Nu.n32(), a, b), Word.xor(Nu.n32(), c, d))}, 0, U.zero.eq(U32{Word.or(Nu.n32(), Word.xor(Nu.n32(), a, b), Word.xor(Nu.n32(), c, d))}, h)))
+      Ar.Both{Equal.cong(Word(Nu.n32()), U32, w => U32{w}, a, b, left_of({a == b : Word(Nu.n32())}, {c == d : Word(Nu.n32())}, lr)), Equal.cong(Word(Nu.n32()), U32, w => U32{w}, c, d, right_of({a == b : Word(Nu.n32())}, {c == d : Word(Nu.n32())}, lr))}
 
-def lt_irrefl(+a: Nat, -G: Type, h: {Nat.is_lt(a, a) == True{} : Bool}) -> G:
-  Kt.ft(G, Equal.trans(Bool, True{}, Nat.is_lt(a, a), False{}, Equal.sym(Bool, Nat.is_lt(a, a), True{}, h), (%Equal.sym(Cmp, Nat.cmp(a, a), EQ{}, Kt.cmp.refl(a)) : {Cmp.is_lt(_) == False{} : Bool}; {==})))
+def lt_irrefl(+a: Nat, -G: Type, h: Bo.True(Nat.is_lt(a, a))) -> G:
+  Kt.ft(G, Equal.trans(Bool, True{}, Nat.is_lt(a, a), False{}, Equal.sym(Bool, Nat.is_lt(a, a), True{}, h), (%Equal.sym(Cmp, Nat.cmp(a, a), EQ{}, Kt.cmp.refl(a)) : Bo.False(Cmp.is_lt(_)); {==})))
 
 # The same state but for weak heads and the log
 # ---------------------------------------------
@@ -109,7 +100,7 @@ def lt_irrefl(+a: Nat, -G: Type, h: {Nat.is_lt(a, a) == True{} : Bool}) -> G:
 def may_same(-m: St.M, -m2: St.M, -P: Data, e: {St.M.left(m) == St.M.left(m2) : U32}, p: St.May<m, P>) -> St.May<m2, P>:
   match p:
     case St.May.dead{h}:
-      St.May.dead{(%e : {U32.is_zero(_) == True{} : Bool}; h)}
+      St.May.dead{(%e : Bo.True(U32.is_zero(_)); h)}
     case St.May.yes{q}:
       St.May.yes{q}
 
@@ -120,7 +111,7 @@ def weak_one(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -x: S.Weak, 
     case St.WeakOk.now{t, r, ex, +T, +R, pt, pr, q, tr}:
       St.WeakOk.now{t, r, ex, T, R, pt, pr, may_same(m, m2, MF.Run<St.Ctx.ds(c), T, R>, e, q), tr}
 
-def weak_all(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -a: Ar.Tree<S.Weak>, +e: {St.M.left(m) == St.M.left(m2) : U32}, p: Ar.All<S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, h>, a>) -> Ar.All<S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, h>, a>:
+def weak_all(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -a: Lf.Leaf<S.Weak>, +e: {St.M.left(m) == St.M.left(m2) : U32}, p: Ar.All<S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, h>, a>) -> Ar.All<S.Weak, h => St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, ea}:
       Ar.All.leaf{x, weak_one(c, w, g, m, m2, x, e, px), ea}
@@ -136,34 +127,34 @@ def same_one(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -x: S.Same, 
     case St.SameOk.now{a, b, r, ex, +A, +B, pa, pb, q}:
       St.SameOk.now{a, b, r, ex, A, B, pa, pb, may_same(m, m2, TD.ConvD<St.Ctx.ds(c), A, B>, e, q)}
 
-def same_all(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -a: Ar.Tree<S.Same>, +e: {St.M.left(m) == St.M.left(m2) : U32}, p: Ar.All<S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, h>, a>) -> Ar.All<S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, h>, a>:
+def same_all(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -a: Lf.Leaf<S.Same>, +e: {St.M.left(m) == St.M.left(m2) : U32}, p: Ar.All<S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, h>, a>) -> Ar.All<S.Same, h => St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, h>, a>:
   match p:
     case Ar.All.leaf{+x, px, ea}:
       Ar.All.leaf{x, same_one(c, w, g, m, m2, x, e, px), ea}
     case Ar.All.node{+xs, +ys, l, r, ea}:
       Ar.All.node{xs, ys, same_all(c, w, g, m, m2, xs, e, l), same_all(c, w, g, m, m2, ys, e, r), ea}
 
-def weaks_left(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -a: Ar.Tree<S.Weak>, +e: {St.M.left(m) == St.M.left(m2) : U32}, p: St.Weaks<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, a>) -> St.Weaks<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, a>:
+def weaks_left(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -a: Lf.Leaf<S.Weak>, +e: {St.M.left(m) == St.M.left(m2) : U32}, p: St.Weaks<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, a>) -> St.Weaks<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, a>:
   match p:
     case St.Weaks{+xs, ys, ea, sx, sy, near, far}:
       St.Weaks{xs, ys, ea, sx, sy, weak_all(c, w, g, m, m2, xs, e, near), far}
 
-def sames_left(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -x: St.World, -x2: St.World, es: {St.World.same(x2) == St.World.same(x) : Ar.Tree<S.Same>}, eo: {St.World.open(x2) == St.World.open(x) : Bool}, ee: {St.World.era(x2) == St.World.era(x) : U32},
+def sames_left(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -x: St.World, -x2: St.World, es: {St.World.same(x2) == St.World.same(x) : Lf.Leaf<S.Same>}, eo: {St.World.open(x2) == St.World.open(x) : Bool}, ee: {St.World.era(x2) == St.World.era(x) : U32},
   +e: {St.M.left(m) == St.M.left(m2) : U32}, p: St.Sames<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, x>) -> St.Sames<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, x2>:
   match p:
     case St.Sames{+xs, +ys, ea, sx, sy, near, far, fo}:
-      St.Sames{xs, ys, Equal.trans(Ar.Tree<S.Same>, St.World.same(x2), St.World.same(x), Ar.Node{xs, ys}, es, ea), sx, sy, same_all(c, w, g, m, m2, xs, e, near), far, Fa.facts_world(St.Ctx.ds(c), x, x2, eo, ee, fo)}
+      St.Sames{xs, ys, Equal.trans(Lf.Leaf<S.Same>, St.World.same(x2), St.World.same(x), Lf.Leaf.two{xs, ys}, es, ea), sx, sy, same_all(c, w, g, m, m2, xs, e, near), far, Fa.facts_world(St.Ctx.ds(c), x, x2, eo, ee, fo)}
 
 # no entry in a table of weak heads, as while the book is read
-def None(-a: Ar.Tree<S.Weak>) -> Data:
+def None(-a: Lf.Leaf<S.Weak>) -> Data:
   Ar.All<S.Weak, h => {h == S.Weak{0, 0, 0} : S.Weak}, a>
 
 def touch_based(
-  -c: St.Ctx, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -weak2: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32,
-  -book: Ar.Tree<S.Head>, -bm: U32, -defs: Ar.Tree<S.Def>, -same: Ar.Tree<S.Same>, -seen: Ar.Tree<U32>, -log: Ar.Tree<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
-  -seen2: Ar.Tree<U32>, -log2: Ar.Tree<U32>, -logged2: U32,
+  -c: St.Ctx, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -heads: Lf.Leaf<S.Head>, -mask: U32, -weak: Lf.Leaf<S.Weak>, -weak2: Lf.Leaf<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32,
+  -book: Lf.Leaf<S.Head>, -bm: U32, -defs: Lf.Leaf<S.Def>, -same: Lf.Leaf<S.Same>, -seen: Lf.Leaf<U32>, -log: Lf.Leaf<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
+  -seen2: Lf.Leaf<U32>, -log2: Lf.Leaf<U32>, -logged2: U32,
   p: St.Based<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>,
-  z: {St.Ctx.checks(c) == False{} : Bool} -> None(weak) -> None(weak2)
+  z: Bo.False(St.Ctx.checks(c)) -> None(weak) -> None(weak2)
 ) -> St.Based<c, w, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, wtop, wera, open}}>:
   match p:
     case St.Based.read{+e, fr, eg, zw, zs, zb, uc, mz, nc, ze}:
@@ -173,8 +164,8 @@ def touch_based(
 
 def touch_world(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -m2: St.M, eg: {St.M.g(m) == St.M.g(m2) : U32}, el: {St.M.left(m) == St.M.left(m2) : U32},
-  -book: Ar.Tree<S.Head>, -bm: U32, -defs: Ar.Tree<S.Def>, -same: Ar.Tree<S.Same>, -seen: Ar.Tree<U32>, -log: Ar.Tree<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
-  -seen2: Ar.Tree<U32>, -log2: Ar.Tree<U32>, -logged2: U32,
+  -book: Lf.Leaf<S.Head>, -bm: U32, -defs: Lf.Leaf<S.Def>, -same: Lf.Leaf<S.Same>, -seen: Lf.Leaf<U32>, -log: Lf.Leaf<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
+  -seen2: Lf.Leaf<U32>, -log2: Lf.Leaf<U32>, -logged2: U32,
   p: St.WorldOk<St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, m, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}>
 ) -> St.WorldOk<St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, m2, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, wtop, wera, open}>:
   match p:
@@ -182,18 +173,18 @@ def touch_world(
       St.WorldOk{hb, dn, fd, fn, ln, de, (%eg : St.Sames<St.Ctx.N(c), St.Ctx.ds(c), w, _, m2, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, wtop, wera, open}>; sames_left(c, w, St.M.g(m), m, m2, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, wtop, wera, open}, {==}, {==}, {==}, el, sa)), so}
 
 # the numbers of a state stay symbols here
-def touch_small(-m: St.M, -m2: St.M, ek: {St.M.mask(m) == St.M.mask(m2) : U32}, eg: {St.M.g(m) == St.M.g(m2) : U32}, h: {Bool.or(Bool.not(U32.is_eq(St.M.mask(m), S.Mask.small())), St.Lt(St.M.g(m), 4294967290)) == True{} : Bool}) -> {Bool.or(Bool.not(U32.is_eq(St.M.mask(m2), S.Mask.small())), St.Lt(St.M.g(m2), 4294967290)) == True{} : Bool}:
-  %ek : {Bool.or(Bool.not(U32.is_eq(_, S.Mask.small())), St.Lt(St.M.g(m2), 4294967290)) == True{} : Bool}
-  %eg : {Bool.or(Bool.not(U32.is_eq(St.M.mask(m), S.Mask.small())), St.Lt(_, 4294967290)) == True{} : Bool}
+def touch_small(-m: St.M, -m2: St.M, ek: {St.M.mask(m) == St.M.mask(m2) : U32}, eg: {St.M.g(m) == St.M.g(m2) : U32}, h: Bo.True(Bool.or(Bool.not(U32.is_eq(St.M.mask(m), S.Mask.small())), St.Lt(St.M.g(m), 4294967290)))) -> Bo.True(Bool.or(Bool.not(U32.is_eq(St.M.mask(m2), S.Mask.small())), St.Lt(St.M.g(m2), 4294967290))):
+  %ek : Bo.True(Bool.or(Bool.not(U32.is_eq(_, S.Mask.small())), St.Lt(St.M.g(m2), 4294967290)))
+  %eg : Bo.True(Bool.or(Bool.not(U32.is_eq(St.M.mask(m), S.Mask.small())), St.Lt(_, 4294967290)))
   h
 
 def touch(
-  -c: St.Ctx, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -weak2: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32,
-  -book: Ar.Tree<S.Head>, -bm: U32, -defs: Ar.Tree<S.Def>, -same: Ar.Tree<S.Same>, -seen: Ar.Tree<U32>, -log: Ar.Tree<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
-  -seen2: Ar.Tree<U32>, -log2: Ar.Tree<U32>, -logged2: U32,
+  -c: St.Ctx, -w: Mg.Rows, -rows: Lf.Leaf<S.Row>, -heads: Lf.Leaf<S.Head>, -mask: U32, -weak: Lf.Leaf<S.Weak>, -weak2: Lf.Leaf<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32,
+  -book: Lf.Leaf<S.Head>, -bm: U32, -defs: Lf.Leaf<S.Def>, -same: Lf.Leaf<S.Same>, -seen: Lf.Leaf<U32>, -log: Lf.Leaf<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
+  -seen2: Lf.Leaf<U32>, -log2: Lf.Leaf<U32>, -logged2: U32,
   ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>,
   ws2: St.Weaks<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, wtop, wera, open}}, weak2>,
-  z: {St.Ctx.checks(c) == False{} : Bool} -> None(weak) -> None(weak2)
+  z: Bo.False(St.Ctx.checks(c)) -> None(weak) -> None(weak2)
 ) -> St.Ok<c, w, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, wtop, wera, open}}>:
   match ok:
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
@@ -232,9 +223,9 @@ type WeakGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, -r: S.St & U32> is 
 type Kept<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St> is Data:
   Kept{
     m2: St.M, e: {r == St.st(m2) : S.St}, ok: St.Ok<c, w, m2>, el: {St.M.left(m) == St.M.left(m2) : U32},
-    em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}}
+    em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Lf.Leaf<S.Def>}}
 
-def same_later(-w: Mg.Rows, +m: St.M, -m2: St.M, el: {St.M.left(m) == St.M.left(m2) : U32}, em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}) -> St.Later<w, m, w, m2>:
+def same_later(-w: Mg.Rows, +m: St.M, -m2: St.M, el: {St.M.left(m) == St.M.left(m2) : U32}, em: {St.World.mark(St.M.w(m2)) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(St.M.w(m2)) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Lf.Leaf<S.Def>}) -> St.Later<w, m, w, m2>:
   St.Later{Mg.Ext.same{{==}}, St.Kept.same{(%el : {U32.is_zero(_) == U32.is_zero(St.M.left(m)) : Bool}; {==})}, em, eo, ed}
 
 def hit_no(b: Bool, +g2: U32, +g: U32, +t: U32, +t2: U32, -r: U32, e: {U32.is_zero(U32.or(U32.xor(g, g2), U32.xor(t, t2))) == b : Bool}, no: {g == g2 : U32} -> Empty) -> {Bool.pick(U32, b, r, 0) == 0 : U32}:
@@ -256,7 +247,7 @@ def weak_hit(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, -x: S.Weak, +g: U32
   match p:
     case St.WeakOk.old{+g2, +t2, +r, ex, +lt}:
       %Equal.sym(S.Weak, x, S.Weak{g2, t2, r}, ex) : Known<c, w, m, T, E.Weak.hit(_, g, t)>
-      Known.none{hit_no(U32.is_zero(U32.or(U32.xor(g, g2), U32.xor(t, t2))), g2, g, t, t2, r, {==}, eg => lt_irrefl(U32.to_nat(g), Empty, (%Equal.sym(U32, g, g2, eg) : {Nat.is_lt(U32.to_nat(_), U32.to_nat(g)) == True{} : Bool}; lt)))}
+      Known.none{hit_no(U32.is_zero(U32.or(U32.xor(g, g2), U32.xor(t, t2))), g2, g, t, t2, r, {==}, eg => lt_irrefl(U32.to_nat(g), Empty, (%Equal.sym(U32, g, g2, eg) : Bo.True(Nat.is_lt(U32.to_nat(_), U32.to_nat(g))); lt)))}
     case St.WeakOk.now{+t2, +r, ex, +T2, +R, pt2, pr, q, tr}:
       %Equal.sym(S.Weak, x, S.Weak{g, t2, r}, ex) : Known<c, w, m, T, E.Weak.hit(_, g, t)>
       known_hit(c, w, m, T, t, t2, T2, g, R, r, U32.is_zero(U32.or(U32.xor(g, g), U32.xor(t, t2))), {==}, ok, pt, pt2, pr, tr, q)
@@ -295,7 +286,7 @@ def far_hit(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, -x: S.Weak, +stamp: 
       lost_hit(c, w, m, T, t, t2, stamp, s, r, U32.is_zero(U32.or(U32.xor(stamp, s), U32.xor(t, t2))), {==}, ok, pt, u)
 
 def weak_got_far(
-  -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,
+  -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}>, +t: U32, -T: Bk.Term, pt: St.Is(c, w, t, T)
 ) -> WeakGot<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, T,
   E.Weak.of.all(E.World.stamp(St.wo(x), E.FACT.weak()), Ar.arr(S.Weak, weak), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, n, g, new, left, t)>:
@@ -310,7 +301,7 @@ def weak_got_far(
             Fa.weaks_far(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, weak, ok_weak(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok), t))}
 
 def weak_got(
-  -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,
+  -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}>, +t: U32, -T: Bk.Term, pt: St.Is(c, w, t, T), z: Bool
 ) -> WeakGot<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, T,
   E.Weak.near(z, E.Weak.hit(P.At(S.Weak, weak, E.Weak.slot(t)), g, t), Ar.arr(S.Weak, weak), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, n, g, new, left, St.wo(x), t)>:
@@ -334,17 +325,17 @@ def ok_facts(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.Facts<
       Fa.sames_fo(St.Ctx.N(c), St.Ctx.ds(c), w, St.M.g(m), m, St.M.w(m), sa)
 
 # a stamp that is not 0 is that of a check that keeps facts: in the book with heads
-def kept_run(-ds: List<&2, Bk.Def>, -x: St.World, +open: Bool, +era: U32, eo: {St.World.open(x) == open : Bool}, ee: {St.World.era(x) == era : U32}, f: St.Facts<ds, x>,
-  nz: {U32.is_zero(Bool.pick(U32, Bool.or(open, U32.is_zero(era)), 0, U32.add(U32.shln(era, 2n), E.FACT.weak()))) == False{} : Bool}, -T: Bk.Term, -R: Bk.Term, q: MF.Run<ds, T, R>) -> MF.Run<Se.Sealed(ds), T, R>:
+def kept_run(-ds: Ctx.Defs(), -x: St.World, +open: Bool, +era: U32, eo: {St.World.open(x) == open : Bool}, ee: {St.World.era(x) == era : U32}, f: St.Facts<ds, x>,
+  nz: Bo.False(U32.is_zero(Bool.pick(U32, Bool.or(open, U32.is_zero(era)), 0, U32.add(U32.shln(era, 2n), E.FACT.weak())))), -T: Bk.Term, -R: Bk.Term, q: MF.Run<ds, T, R>) -> MF.Run<Se.Sealed(ds), T, R>:
   match f:
     case St.Facts.on{e}:
-      %Equal.sym(List<&2, Bk.Def>, Se.Sealed(ds), ds, e) : MF.Run<_, T, R>
+      %Equal.sym(Ctx.Defs(), Se.Sealed(ds), ds, e) : MF.Run<_, T, R>
       q
     case St.Facts.off{e}:
-      +e2 : {Bool.or(open, U32.is_zero(era)) == True{} : Bool} = (%eo : {Bool.or(_, U32.is_zero(era)) == True{} : Bool}; %ee : {Bool.or(St.World.open(x), U32.is_zero(_)) == True{} : Bool}; e)
-      Kt.ff(MF.Run<Se.Sealed(ds), T, R>, Equal.sym(Bool, True{}, False{}, (%e2 : {U32.is_zero(Bool.pick(U32, _, 0, U32.add(U32.shln(era, 2n), E.FACT.weak()))) == False{} : Bool}; nz)))
+      +e2 : Bo.True(Bool.or(open, U32.is_zero(era))) = (%eo : Bo.True(Bool.or(_, U32.is_zero(era))); %ee : Bo.True(Bool.or(St.World.open(x), U32.is_zero(_))); e)
+      Kt.ff(MF.Run<Se.Sealed(ds), T, R>, Equal.sym(Bool, True{}, False{}, (%e2 : Bo.False(U32.is_zero(Bool.pick(U32, _, 0, U32.add(U32.shln(era, 2n), E.FACT.weak())))); nz)))
 
-def may_run(-m: St.M, +left: U32, el: {St.M.left(m) == left : U32}, nz: {U32.is_zero(left) == False{} : Bool}, -P: Data, q: St.May<m, P>) -> P:
+def may_run(-m: St.M, +left: U32, el: {St.M.left(m) == left : U32}, nz: Bo.False(U32.is_zero(left)), -P: Data, q: St.May<m, P>) -> P:
   match q:
     case St.May.dead{e}:
       Kt.ff(P, Equal.sym(Bool, True{}, False{}, Equal.trans(Bool, True{}, U32.is_zero(left), False{}, (%el : {True{} == U32.is_zero(_) : Bool}; Equal.sym(Bool, U32.is_zero(St.M.left(m)), True{}, e)), nz)))
@@ -352,8 +343,8 @@ def may_run(-m: St.M, +left: U32, el: {St.M.left(m) == left : U32}, nz: {U32.is_
       p
 
 def weak_keep.if(
-  -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +weak2: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool,
+  -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +weak2: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>, hc: Su.Checks(c), +t: U32, +r: U32, +T: Bk.Term, +R: Bk.Term, +pt: St.Is(c, w, t, T), +pr: St.Is(c, w, r, R), +tr: Sl.Tight(R),
   +q: St.May<St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, MF.Run<St.Ctx.ds(c), T, R>>,
   ws2: St.Weaks<St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, weak2>, z: Bool,
@@ -407,7 +398,7 @@ def weak_keep(
 
 type Lower<-a: Nat, -b: Nat> is Data:
   Lower.top{e: {a == b : Nat}}
-  Lower.less{h: {Nat.is_lt(a, b) == True{} : Bool}}
+  Lower.less{h: Bo.True(Nat.is_lt(a, b))}
 
 def lower_up(-a: Nat, -b: Nat, x: Lower<a, b>) -> Lower<1n+a, 1n+b>:
   match x:
@@ -416,7 +407,7 @@ def lower_up(-a: Nat, -b: Nat, x: Lower<a, b>) -> Lower<1n+a, 1n+b>:
     case Lower.less{h}:
       Lower.less{h}
 
-def lower(a: Nat, b: Nat, h: {Nat.is_lt(a, 1n+b) == True{} : Bool}) -> Lower<a, b>:
+def lower(a: Nat, b: Nat, h: Bo.True(Nat.is_lt(a, 1n+b))) -> Lower<a, b>:
   match a b:
     case 0n 0n:
       Lower.top{{==}}
@@ -427,7 +418,7 @@ def lower(a: Nat, b: Nat, h: {Nat.is_lt(a, 1n+b) == True{} : Bool}) -> Lower<a, 
     case 1n+a 1n+b:
       lower_up(a, b, lower(a, b, h))
 
-def defs_pick(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.Def>, -p: Nat, -k: Nat, x: Lower<k, p>, d: Ar.Both<St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>, St.DefsOk(N, ds, w, defs, p)>, rec: {Nat.is_lt(k, p) == True{} : Bool} -> St.DefsOk(N, ds, w, defs, p) -> St.DefOk<N, ds, w, U.U(k), P.At(S.Def, defs, U.U(k))>) -> St.DefOk<N, ds, w, U.U(k), P.At(S.Def, defs, U.U(k))>:
+def defs_pick(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, -p: Nat, -k: Nat, x: Lower<k, p>, d: Ar.Both<St.DefOk<N, ds, w, U.U(p), P.At(S.Def, defs, U.U(p))>, St.DefsOk(N, ds, w, defs, p)>, rec: Bo.True(Nat.is_lt(k, p)) -> St.DefsOk(N, ds, w, defs, p) -> St.DefOk<N, ds, w, U.U(k), P.At(S.Def, defs, U.U(k))>) -> St.DefOk<N, ds, w, U.U(k), P.At(S.Def, defs, U.U(k))>:
   match x d:
     case Lower.top{e} Ar.Both{l, _}:
       %Equal.sym(Nat, k, p, e) : St.DefOk<N, ds, w, U.U(_), P.At(S.Def, defs, U.U(_))>
@@ -435,7 +426,7 @@ def defs_pick(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S
     case Lower.less{h} Ar.Both{_, r}:
       rec(h, r)
 
-def defs_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.Def>, n: Nat, +k: Nat, h: {Nat.is_lt(k, n) == True{} : Bool}, d: St.DefsOk(N, ds, w, defs, n)) -> St.DefOk<N, ds, w, U.U(k), P.At(S.Def, defs, U.U(k))>:
+def defs_at(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -defs: Lf.Leaf<S.Def>, n: Nat, +k: Nat, h: Bo.True(Nat.is_lt(k, n)), d: St.DefsOk(N, ds, w, defs, n)) -> St.DefOk<N, ds, w, U.U(k), P.At(S.Def, defs, U.U(k))>:
   match n:
     case 0n:
       Kt.lt.zero(St.DefOk<N, ds, w, U.U(k), P.At(S.Def, defs, U.U(k))>, k, h)
@@ -451,26 +442,26 @@ def names_read(-N: Mg.Names, no: St.NamesOk<N>) -> Read<N>:
     case St.NamesOk{k0, more, eq, df, so}:
       Read{Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, eq}
 
-def name_below(-N: Mg.Names, r: Read<N>, +k: U32, +d: Nat, hk: {Mg.Names.has(N, k) == True{} : Bool}, ln: {Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(d)) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(k), P.Pow(d)) == True{} : Bool}:
+def name_below(-N: Mg.Names, r: Read<N>, +k: U32, +d: Nat, hk: Bo.True(Mg.Names.has(N, k)), ln: Bo.True(Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(d)))) -> Bo.True(Nat.is_lt(U32.to_nat(k), P.Pow(d))):
   match r:
     case Read{+M, +e}:
       Kt.lt.le.lt(U32.to_nat(k), List.length(&2, Mg.Name, M), P.Pow(d),
-        Kt.and.r(Bool.not(U32.is_zero(k)), Nat.is_lt(U32.to_nat(k), List.length(&2, Mg.Name, M)), (%e : {Mg.Names.has(_, k) == True{} : Bool}; hk)),
-        (%e : {Nat.is_le(List.length(&2, Mg.Name, _), P.Pow(d)) == True{} : Bool}; ln))
+        Kt.and.r(Bool.not(U32.is_zero(k)), Nat.is_lt(U32.to_nat(k), List.length(&2, Mg.Name, M)), (%e : Bo.True(Mg.Names.has(_, k)); hk)),
+        (%e : Bo.True(Nat.is_le(List.length(&2, Mg.Name, _), P.Pow(d))); ln))
 
-def world_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -x: St.World, no: St.NamesOk<St.Ctx.N(c)>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, wk: St.WorldOk<St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, m, x>) -> St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, P.At(S.Def, St.World.defs(x), k)>:
+def world_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -x: St.World, no: St.NamesOk<St.Ctx.N(c)>, +k: U32, hk: Bo.True(Mg.Names.has(St.Ctx.N(c), k)), wk: St.WorldOk<St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, m, x>) -> St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, P.At(S.Def, St.World.defs(x), k)>:
   match wk:
     case St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}:
       %from_to(k) : St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, _, P.At(S.Def, St.World.defs(x), _)>
       defs_at(St.Ctx.N(c), St.Ctx.ds(c), w, St.World.defs(x), P.Pow(dn), U32.to_nat(k), name_below(St.Ctx.N(c), names_read(St.Ctx.N(c), no), k, dn, hk, ln), de)
 
-def ok_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, P.At(S.Def, St.World.defs(St.M.w(m)), k)>:
+def ok_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +k: U32, hk: Bo.True(Mg.Names.has(St.Ctx.N(c), k))) -> St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, P.At(S.Def, St.World.defs(St.M.w(m)), k)>:
   match ok:
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
       world_def(c, w, m, St.M.w(m), no, k, hk, wk)
 
 # a world that may be open has no mark that says that it is not
-def ok_open(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> {Bool.and(St.Shut(St.Ctx.N(c)), St.World.open(St.M.w(m))) == False{} : Bool}:
+def ok_open(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Bo.False(Bool.and(St.Shut(St.Ctx.N(c)), St.World.open(St.M.w(m)))):
   match ok:
     case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, St.WorldOk{hb, dn, fd, fn, ln, de, sa, so}}:
       so
@@ -479,13 +470,13 @@ def ok_open(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> {Bool.and(
 # -------
 
 type Logged<
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -rows: Ar.Tree<S.Row>, -heads: Ar.Tree<S.Head>, -mask: U32, -weak: Ar.Tree<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -r: S.World> is Data:
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -rows: Lf.Leaf<S.Row>, -heads: Lf.Leaf<S.Head>, -mask: U32, -weak: Lf.Leaf<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32, -r: S.World> is Data:
   Logged{x: St.World, e: {r == St.wo(x) : S.World}, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}>,
-    em: {St.World.mark(x) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(x) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(x) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}}
+    em: {St.World.mark(x) == St.World.mark(St.M.w(m)) : U32}, eo: {St.World.open(x) == St.World.open(St.M.w(m)) : Bool}, ed: {St.World.defs(x) == St.World.defs(St.M.w(m)) : Lf.Leaf<S.Def>}}
 
 def log_if(
-  -c: St.Ctx, -w: Mg.Rows, old: Bool, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool, +k: U32,
+  -c: St.Ctx, -w: Mg.Rows, old: Bool, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool, +k: U32,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>
 ) -> Logged<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, rows, heads, mask, weak, n, g, new, left,
   E.Log.if(old, Ar.arr(U32, seen), Ar.arr(U32, log), logged, k, turn, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), mark, wtop, wera, open)>:
@@ -516,12 +507,12 @@ def Part(body: Bool, open: Bool, x: S.Def) -> U32:
       Bool.pick(U32, body, Bool.pick(U32, Bool.and(Bool.not(open), U32.is_eq(U32.and(f, 1), 1)), 0, v), ty)
 
 # a world that may not be open
-def shut_world(-N: Mg.Names, -o: Bool, sh: {St.Shut(N) == True{} : Bool}, so: {Bool.and(St.Shut(N), o) == False{} : Bool}) -> {o == False{} : Bool}:
-  %sh : {Bool.and(_, o) == False{} : Bool}
+def shut_world(-N: Mg.Names, -o: Bool, sh: Bo.True(St.Shut(N)), so: Bo.False(Bool.and(St.Shut(N), o))) -> Bo.False(o):
+  %sh : Bo.False(Bool.and(_, o))
   so
 
 # there the body of an opaque def is not given
-def part_shut(-N: Mg.Names, -o: Bool, -i: U32, -t: U32, -b: U32, -f: U32, sh: {St.Shut(N) == True{} : Bool}, so: {Bool.and(St.Shut(N), o) == False{} : Bool}, op: {U32.is_eq(U32.and(f, 1), 1) == True{} : Bool}) -> {Part(True{}, o, S.Def{i, t, b, f}) == 0 : U32}:
+def part_shut(-N: Mg.Names, -o: Bool, -i: U32, -t: U32, -b: U32, -f: U32, sh: Bo.True(St.Shut(N)), so: Bo.False(Bool.and(St.Shut(N), o)), op: Bo.True(U32.is_eq(U32.and(f, 1), 1))) -> {Part(True{}, o, S.Def{i, t, b, f}) == 0 : U32}:
   %Equal.sym(Bool, o, False{}, shut_world(N, o, sh, so)) : {Part(True{}, _, S.Def{i, t, b, f}) == 0 : U32}
   %Equal.sym(Bool, U32.is_eq(U32.and(f, 1), 1), True{}, op) : {Bool.pick(U32, _, 0, b) == 0 : U32}
   {==}
@@ -532,11 +523,11 @@ def Rule(x: S.Def) -> U32:
       U32.shr(f)
 
 type Viewed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -k: U32, -body: Bool, -r: E.Got> is Data:
-  Viewed{x: S.Def, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>, m2: St.M, o: Bool, e: {r == E.Got{St.st(m2), Part(body, o, x), Rule(x)} : E.Got}, so: {Bool.and(St.Shut(St.Ctx.N(c)), o) == False{} : Bool}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>}
+  Viewed{x: S.Def, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>, m2: St.M, o: Bool, e: {r == E.Got{St.st(m2), Part(body, o, x), Rule(x)} : E.Got}, so: Bo.False(Bool.and(St.Shut(St.Ctx.N(c)), o)), ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>}
 
 def viewed_log(
-  -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x0: St.World,
-  -k: U32, -body: Bool, +open: Bool, +i: U32, +ty: U32, +v: U32, +f: U32, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, S.Def{i, ty, v, f}>, so: {Bool.and(St.Shut(St.Ctx.N(c)), open) == False{} : Bool}, -r: S.World,
+  -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x0: St.World,
+  -k: U32, -body: Bool, +open: Bool, +i: U32, +ty: U32, +v: U32, +f: U32, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, S.Def{i, ty, v, f}>, so: Bo.False(Bool.and(St.Shut(St.Ctx.N(c)), open)), -r: S.World,
   l: Logged<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x0}, rows, heads, mask, weak, n, g, new, left, r>
 ) -> Viewed<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x0}, k, body,
   E.Got{S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, r}},
@@ -549,8 +540,8 @@ def viewed_log(
         ok, same_later(w, St.M{rows, heads, mask, weak, n, g, new, left, x0}, St.M{rows, heads, mask, weak, n, g, new, left, x}, {==}, em, eo, ed)}
 
 def viewed_at(
-  -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool, +k: U32, +part: U32, +body: Bool,
+  -c: St.Ctx, -w: Mg.Rows, +rows: Lf.Leaf<S.Row>, +heads: Lf.Leaf<S.Head>, +mask: U32, +weak: Lf.Leaf<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
+  +book: Lf.Leaf<S.Head>, +bm: U32, +defs: Lf.Leaf<S.Def>, +same: Lf.Leaf<S.Same>, +seen: Lf.Leaf<U32>, +log: Lf.Leaf<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool, +k: U32, +part: U32, +body: Bool,
   +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>, +x: S.Def, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>
 ) -> Viewed<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, k, body,
   E.Def.seen(E.Def.view((Ar.arr(S.Def, defs), x), k, part, body, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)>:
@@ -579,7 +570,7 @@ def ask_body(s: S.St, -k: U32) -> {Def.ask(s, k, 1, True{}) == E.Def.body(s, k) 
     case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
       {==}
 
-def viewed(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +part: U32, +body: Bool, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> Viewed<c, w, m, k, body, Def.ask(St.st(m), k, part, body)>:
+def viewed(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +part: U32, +body: Bool, hk: Bo.True(Mg.Names.has(St.Ctx.N(c), k))) -> Viewed<c, w, m, k, body, Def.ask(St.st(m), k, part, body)>:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +x}:
       match x:

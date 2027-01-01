@@ -5,23 +5,16 @@
 # after the other.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../../Levels/impl.bend as Lv
 import ../../Drive/proofs/tab_kit.bend as B
 import ../../Drive/proofs/tab_nat.bend as W
-import ../impl.bend as Fa
 import ./run_code.bend as C
 
 # Numbers
 # -------
-
-def sub.zero(n: Nat) -> {Nat.sub(n, 0n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 # nothing is left of n below n + j
 def sub.past(n: Nat, +j: Nat) -> {Nat.sub(n, Nat.add(n, j)) == 0n : Nat}:
@@ -39,33 +32,10 @@ def sub.more(n: Nat, +m: Nat) -> {Nat.sub(1n+Nat.add(n, m), n) == 1n+m : Nat}:
     case 1n+p:
       sub.more(p, m)
 
-def no.lt(-G: Type, n: Nat, h: {Nat.is_lt(n, 0n) == True{} : Bool}) -> G:
-  match n:
-    case 0n:
-      B.ff(G, h)
-    case 1n+_:
-      B.ff(G, h)
-
-def lt.zero(n: Nat) -> {Nat.is_lt(n, 0n) == False{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def lt.add(j: Nat, w: Nat, -v: Nat, h: {Nat.is_lt(j, w) == True{} : Bool}) -> {Nat.is_lt(j, Nat.add(w, v)) == True{} : Bool}:
-  match j w:
-    case +i 0n:
-      no.lt({Nat.is_lt(i, v) == True{} : Bool}, i, h)
-    case 0n 1n+_:
-      {==}
-    case 1n+i 1n+x:
-      lt.add(i, x, v, h)
-
 def ge.lt(j: Nat, w: Nat, +v: Nat, h: {Nat.is_lt(j, w) == False{} : Bool}) -> {Nat.is_lt(j, Nat.add(w, v)) == Nat.is_lt(Nat.sub(j, w), v) : Bool}:
   match j w:
     case +i 0n:
-      %Equal.sym(Nat, Nat.sub(i, 0n), i, sub.zero(i)) : {Nat.is_lt(i, v) == Nat.is_lt(_, v) : Bool}
+      %Equal.sym(Nat, Nat.sub(i, 0n), i, Kt.sub.zero(i)) : {Nat.is_lt(i, v) == Nat.is_lt(_, v) : Bool}
       {==}
     case 0n 1n+(+x):
       B.ft({True{} == Nat.is_lt(0n, v) : Bool}, h)
@@ -75,7 +45,7 @@ def ge.lt(j: Nat, w: Nat, +v: Nat, h: {Nat.is_lt(j, w) == False{} : Bool}) -> {N
 def ge.sub(j: Nat, w: Nat, +v: Nat, h: {Nat.is_lt(j, w) == False{} : Bool}) -> {Nat.sub(j, Nat.add(w, v)) == Nat.sub(Nat.sub(j, w), v) : Nat}:
   match j w:
     case +i 0n:
-      %Equal.sym(Nat, Nat.sub(i, 0n), i, sub.zero(i)) : {Nat.sub(i, v) == Nat.sub(_, v) : Nat}
+      %Equal.sym(Nat, Nat.sub(i, 0n), i, Kt.sub.zero(i)) : {Nat.sub(i, v) == Nat.sub(_, v) : Nat}
       {==}
     case 0n 1n+(+x):
       B.ft({0n == Nat.sub(0n, v) : Nat}, h)
@@ -92,7 +62,7 @@ def joined.at(-A: Data, b: Bool, +w: Nat, +v: Nat, +t: Lv.Tree<A>, +u: Lv.Tree<A
     Lv.Near.if(A, b, y => Lv.Tree.at(A, t, j, z), y => Lv.Trees.at(A, Lv.Trees.con{v, u, rest}, Nat.sub(j, w), z)) : A}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Nat.is_lt(j, Nat.add(w, v)), True{}, lt.add(j, w, v, e)) :
+      %Equal.sym(Bool, Nat.is_lt(j, Nat.add(w, v)), True{}, Kt.lt.add(j, w, v, e)) :
         {Lv.Near.if(A, _, y => Lv.Tree.at(A, t, j, z), y => Lv.Trees.at(A, rest, Nat.sub(j, Nat.add(w, v)), z)) == Lv.Tree.at(A, t, j, z) : A}
       {==}
     case False{}:
@@ -104,8 +74,8 @@ def joined.at(-A: Data, b: Bool, +w: Nat, +v: Nat, +t: Lv.Tree<A>, +u: Lv.Tree<A
 
 def one.at(-A: Data, +x: A, +ts: Lv.Trees<A>, +j: Nat, +z: A) -> {Lv.Trees.at(A, Lv.Trees.con{1n, Lv.Tree.node{0n, x, Lv.Tree.tip{}, Lv.Tree.tip{}}, ts}, 1n+j, z) == Lv.Trees.at(A, ts, j, z) : A}:
   +one = {Lv.Tree.node{0n, x, Lv.Tree.tip{}, Lv.Tree.tip{}} : Lv.Tree<A>}
-  %Equal.sym(Bool, Nat.is_lt(j, 0n), False{}, lt.zero(j)) : {Lv.Near.if(A, _, y => Lv.Tree.at(A, one, 1n+j, z), y => Lv.Trees.at(A, ts, Nat.sub(j, 0n), z)) == Lv.Trees.at(A, ts, j, z) : A}
-  %Equal.sym(Nat, Nat.sub(j, 0n), j, sub.zero(j)) : {Lv.Trees.at(A, ts, _, z) == Lv.Trees.at(A, ts, j, z) : A}
+  %Equal.sym(Bool, Nat.is_lt(j, 0n), False{}, Kt.lt.none(j)) : {Lv.Near.if(A, _, y => Lv.Tree.at(A, one, 1n+j, z), y => Lv.Trees.at(A, ts, Nat.sub(j, 0n), z)) == Lv.Trees.at(A, ts, j, z) : A}
+  %Equal.sym(Nat, Nat.sub(j, 0n), j, Kt.sub.zero(j)) : {Lv.Trees.at(A, ts, _, z) == Lv.Trees.at(A, ts, j, z) : A}
   {==}
 
 def push.if(-A: Data, b: Bool, +x: A, +w: Nat, +t: Lv.Tree<A>, +v: Nat, +u: Lv.Tree<A>, +rest: Lv.Trees<A>, +j: Nat, +z: A) ->
@@ -180,7 +150,7 @@ def pushes.old(-A: Data, xs: List<&2, A>, +ts: Lv.Trees<A>, +i: Nat, +m: Nat, +z
     case Con{+x, +rest}:
       +ts2 = Lv.Trees.push(A, ts, x)
       Equal.trans(A, Lv.Levels.at(A, pushes(A, rest, Lv.Levels{2n+Nat.add(i, m), ts2}), i, z), Lv.Trees.at(A, ts2, 1n+m, z), Lv.Trees.at(A, ts, m, z),
-        (%W.add.succ(i, m) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+_, ts2}), i, z) == Lv.Trees.at(A, ts2, 1n+m, z) : A}; pushes.old(A, rest, ts2, i, 1n+m, z)), push.old(A, ts, x, m, z))
+        (%Kt.add.succ(i, m) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+_, ts2}), i, z) == Lv.Trees.at(A, ts2, 1n+m, z) : A}; pushes.old(A, rest, ts2, i, 1n+m, z)), push.old(A, ts, x, m, z))
 
 # LEMMA: after the n elements of l come those of xs
 def pushes.at(-A: Data, xs: List<&2, A>, +n: Nat, +ts: Lv.Trees<A>, j: Nat, +z: A) -> {Lv.Levels.at(A, pushes(A, xs, Lv.Levels{n, ts}), Nat.add(n, j), z) == get(A, xs, j, z) : A}:
@@ -190,11 +160,11 @@ def pushes.at(-A: Data, xs: List<&2, A>, +n: Nat, +ts: Lv.Trees<A>, j: Nat, +z: 
       {==}
     case Con{+x, +rest} 0n:
       +ts2 = Lv.Trees.push(A, ts, x)
-      %Equal.sym(Nat, Nat.add(n, 0n), n, W.add.zero(n)) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+n, ts2}), _, z) == x : A}
+      %Equal.sym(Nat, Nat.add(n, 0n), n, Kt.add.zero(n)) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+n, ts2}), _, z) == x : A}
       Equal.trans(A, Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+n, ts2}), n, z), Lv.Trees.at(A, ts2, 0n, z), x,
-        (%W.add.zero(n) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+_, ts2}), n, z) == Lv.Trees.at(A, ts2, 0n, z) : A}; pushes.old(A, rest, ts2, n, 0n, z)), push.new(A, ts, x, z))
+        (%Kt.add.zero(n) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+_, ts2}), n, z) == Lv.Trees.at(A, ts2, 0n, z) : A}; pushes.old(A, rest, ts2, n, 0n, z)), push.new(A, ts, x, z))
     case Con{+x, rest} 1n+(+i):
-      %Equal.sym(Nat, Nat.add(n, 1n+i), 1n+Nat.add(n, i), W.add.succ(n, i)) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+n, Lv.Trees.push(A, ts, x)}), _, z) == get(A, rest, i, z) : A}
+      %Equal.sym(Nat, Nat.add(n, 1n+i), 1n+Nat.add(n, i), Kt.add.succ(n, i)) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+n, Lv.Trees.push(A, ts, x)}), _, z) == get(A, rest, i, z) : A}
       pushes.at(A, rest, 1n+n, Lv.Trees.push(A, ts, x), i, z)
 
 # LEMMA: the element j of a list that was pushed from the start

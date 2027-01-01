@@ -16,6 +16,7 @@ import ./search_make.bend as M
 import ./search_prog.bend as Pg
 import ./search_out.bend as O
 import ./search_book.bend as B
+import ./rest.bend as Y
 
 # Propose
 # =======
@@ -306,19 +307,23 @@ def Program(kept: B.Kept, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>
 # The holes of a question
 # -----------------------
 
+def Refs.has.go(ks: List<&2, U32>, hit: Bool, +k: U32) -> Bool:
+  match ks hit:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{j, rest} False{}: Refs.has.go(rest, U32.is_eq(j, k), k)
+
 def Refs.has(ks: List<&2, U32>, +k: U32) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, rest}:
-      Bool.or(U32.is_eq(j, k), Refs.has(rest, k))
+  Refs.has.go(ks, False{}, k)
+
+def Refs.any.go(ks: List<&2, U32>, hit: Bool, +js: List<&2, U32>) -> Bool:
+  match ks hit:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{k, rest} False{}: Refs.any.go(rest, Refs.has(js, k), js)
 
 def Refs.any(ks: List<&2, U32>, +js: List<&2, U32>) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{k, rest}:
-      Bool.or(Refs.has(js, k), Refs.any(rest, js))
+  Refs.any.go(ks, False{}, js)
 
 # the holes that are laws, and the ones that are programs
 type Parted is Type:
@@ -381,11 +386,16 @@ def Parted.start(kept: B.Kept, +ks: List<&2, List<&2, Word(8n)>>) -> Parted:
 # Which laws can test a program
 # -----------------------------
 
+def Law.tests.hit(has: Bool, +open: List<&2, U32>, +ks: List<&2, U32>) -> U32:
+  match has:
+    case False{}: 0
+    case True{}: Bool.pick(U32, Refs.any(open, ks), 0, 1)
+
 # whether the type of the law l names the def k, and none of the defs open
 def Law.tests(q: K.Q, +l: U32, +k: U32, +open: List<&2, U32>) -> K.Q & U32:
   K.Type.of(K.Q & U32, q, l, q => +t =>
   G.Terms.on(K.Q & U32, Refs(256n, q, t, Nil{}), q => +ks =>
-  (q, Bool.pick(U32, Bool.and(Refs.has(ks, k), Bool.not(Refs.any(open, ks))), 1, 0))))
+  (q, Law.tests.hit(Refs.has(ks, k), open, ks))))
 
 # the names of a question with their numbers
 type Named is Type:

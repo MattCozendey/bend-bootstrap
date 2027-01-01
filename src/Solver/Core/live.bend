@@ -153,12 +153,19 @@ def Tag.is(t: Tag, j: U32, p: Path) -> Bool:
     case Tag.at{i, q}:
       Bool.and(U32.is_eq(i, j), Path.same(p, q))
 
+def Hits.hit(eq_i: Bool, eq_h: Bool, p: Path, q: Path) -> Bool:
+  match eq_i eq_h:
+    case True{} True{}: Path.same(p, q)
+    case _ _: False{}
+
+def Hits.has.go(hits: Hits, hit: Bool, +j: U32, +p: Path, +k: U32) -> Bool:
+  match hits hit:
+    case _ True{}: True{}
+    case Hits.nil{} False{}: False{}
+    case Hits.at{i, q, h, rest} False{}: Hits.has.go(rest, Hits.hit(U32.is_eq(i, j), U32.is_eq(h, k), p, q), j, p, k)
+
 def Hits.has(hits: Hits, +j: U32, +p: Path, +k: U32) -> Bool:
-  match hits:
-    case Hits.nil{}:
-      False{}
-    case Hits.at{i, q, h, rest}:
-      Bool.or(Bool.and(Bool.and(U32.is_eq(i, j), U32.is_eq(h, k)), Path.same(p, q)), Hits.has(rest, j, p, k))
+  Hits.has.go(hits, False{}, j, p, k)
 
 def Tag.if(inner: Bool, tags: List<&2, Tag>, i: U32) -> Tag:
   match inner:

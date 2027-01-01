@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Term/lit.bend as L
 import ./heap.bend as H
@@ -353,18 +354,18 @@ def Wnf.go(n: Nat, j: Job, r: Wait, +w: View, +h: H.Heap) -> H.Hv:
       +y = Term.shared(t, h)
       +u = Hv.term(y)
       Wnf.go(p, Job.go{u, Fold.no{}}, r, w, Cell.fill(Hv.heap(y), a, u, X))
-    case 1n+p Job.back{T.Qan{T.Q2{}}} Wait.mna{b, r}:
+    case 1n+p Job.back{T.Qan{Bk.Quan.Q2{}}} Wait.mna{b, r}:
       Wnf.go(p, Job.go{b, Fold.no{}}, r, w, h)
-    case 1n+p Job.back{T.Qan{T.Q0{}}} Wait.mna{_, r}:
-      Wnf.go(p, Job.back{T.Qan{T.Q0{}}}, r, w, h)
+    case 1n+p Job.back{T.Qan{Bk.Quan.Q0{}}} Wait.mna{_, r}:
+      Wnf.go(p, Job.back{T.Qan{Bk.Quan.Q0{}}}, r, w, h)
     case 1n+p Job.back{t} Wait.mna{b, r}:
       Wnf.go(p, Job.go{b, Fold.no{}}, Wait.mnb{t, r}, w, h)
-    case 1n+p Job.back{T.Qan{T.Q2{}}} Wait.mnb{a, r}:
+    case 1n+p Job.back{T.Qan{Bk.Quan.Q2{}}} Wait.mnb{a, r}:
       Wnf.go(p, Job.back{a}, r, w, h)
-    case 1n+p Job.back{T.Qan{T.Q0{}}} Wait.mnb{_, r}:
-      Wnf.go(p, Job.back{T.Qan{T.Q0{}}}, r, w, h)
-    case 1n+p Job.back{T.Qan{T.Q1{}}} Wait.mnb{T.Qan{_}, r}:
-      Wnf.go(p, Job.back{T.Qan{T.Q1{}}}, r, w, h)
+    case 1n+p Job.back{T.Qan{Bk.Quan.Q0{}}} Wait.mnb{_, r}:
+      Wnf.go(p, Job.back{T.Qan{Bk.Quan.Q0{}}}, r, w, h)
+    case 1n+p Job.back{T.Qan{Bk.Quan.Q1{}}} Wait.mnb{T.Qan{_}, r}:
+      Wnf.go(p, Job.back{T.Qan{Bk.Quan.Q1{}}}, r, w, h)
     case 1n+p Job.back{t} Wait.mnb{a, r}:
       Wnf.go(p, Job.back{T.Min{a, t}}, r, w, h)
     case 1n+p Job.back{T.Rfl{}} Wait.rwt{_, f, l, r}:

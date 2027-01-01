@@ -79,20 +79,9 @@ def Unpack.one(r: Run) -> Bool:
     case _:
       False{}
 
-def Unpack.at(here: Bool, p: Bytes(), before: Maybe<&2, Bytes()>) -> Maybe<&2, Bytes()>:
-  match here:
-    case True{}:
-      Some{p}
-    case False{}:
-      before
-
-# the part i: the one with i parts before it
-def Unpack.part(+i: Nat, ps: List<&2, Bytes()>) -> Maybe<&2, Bytes()>:
-  match ps:
-    case Nil{}:
-      None{}
-    case Con{p, +rest}:
-      Unpack.at(Nat.is_eq(i, List.length(&2, Bytes(), rest)), p, Unpack.part(i, rest))
+# Parts are stored newest first and numbered in completion order.
+def Unpack.part(i: Nat, ps: List<&2, Bytes()>) -> Maybe<&2, Bytes()>:
+  List.get(&2, Bytes(), List.reverse(&2, Bytes(), ps), i)
 
 def Unpack.index(r: C.Num) -> U32:
   match r:

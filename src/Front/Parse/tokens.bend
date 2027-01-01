@@ -228,8 +228,15 @@ def Text.chain(cs: +List<U32>) -> T.Term:
       T.Ctr{X.K.SCon, T.Term.args2(T.Ctr{X.K.Chr, T.Term.args1(T.Wrd{X.K.U32, c})}, Text.chain(r))}
 
 # the text cs: one literal, or its characters when one is no Unicode scalar value
+def Text.term.if(plain: Bool, cs: +List<U32>) -> T.Term:
+  match plain:
+    case True{}:
+      T.Str{cs}
+    case False{}:
+      Text.chain(cs)
+
 def Text.term(+cs: +List<U32>) -> T.Term:
-  Bool.pick(T.Term, Text.is_plain(cs), T.Str{cs}, Text.chain(cs))
+  Text.term.if(Text.is_plain(cs), cs)
 
 # Numbers
 # =======
@@ -237,37 +244,32 @@ def Text.term(+cs: +List<U32>) -> T.Term:
 type Digits is Data:
   Digits{ds: +List<U32>, c: X.Cur}
 
-def Digits.if(hit: Bool, yes: Unit -> Digits, no: Unit -> Digits) -> Digits:
-  match hit:
-    case True{}:
-      yes(Unit{})
-    case False{}:
-      no(Unit{})
+def Digits.read.go(n: Nat, hit: Bool, +c: X.Cur, d: U32, +acc: +List<U32>) -> Digits:
+  match n hit:
+    case 1n+p True{}:
+      +c1 = X.Cur.next(c)
+      +d1 = X.Cur.peek(c1)
+      Digits.read.go(p, X.Code.is_digit(d1), c1, d1, Con{U32.sub(d, 48), acc})
+    case _ _:
+      Digits{List.reverse(&2, U32, acc), c}
 
 # the digits from c on, before those of acc in reverse
-def Digits.read(n: Nat, +c: X.Cur, +acc: +List<U32>) -> Digits:
-  match n:
-    case 0n:
-      Digits{List.reverse(&2, U32, acc), c}
-    case 1n+p:
-      +d = X.Cur.peek(c)
-      Digits.if(X.Code.is_digit(d), u => Digits.read(p, X.Cur.next(c), Con{U32.sub(d, 48), acc}), u => Digits{List.reverse(&2, U32, acc), c})
+def Digits.read(n: Nat, +c: X.Cur, acc: +List<U32>) -> Digits:
+  +d = X.Cur.peek(c)
+  Digits.read.go(n, X.Code.is_digit(d), c, d, acc)
 
-def Num.value.if(big: Bool, rest: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
-  match big:
-    case True{}:
+def Num.value.go(ds: +List<U32>, ok: Bool, +v: U32) -> Maybe<&2, U32>:
+  match ds ok:
+    case _ False{}:
       None{}
-    case False{}:
-      rest(Unit{})
+    case Nil{} True{}:
+      Some{v}
+    case Con{+d, r} True{}:
+      Num.value.go(r, Bool.not(Bool.or(U32.is_gt(v, 429496729), Bool.and(U32.is_eq(v, 429496729), U32.is_gt(d, 5)))), U32.add(U32.mul(v, 10), d))
 
 # the number that the digits write, when it is a U32
-def Num.value(ds: +List<U32>, +v: U32) -> Maybe<&2, U32>:
-  match ds:
-    case Nil{}:
-      Some{v}
-    case Con{+d, r}:
-      Num.value.if(Bool.or(U32.is_gt(v, 429496729), Bool.and(U32.is_eq(v, 429496729), U32.is_gt(d, 5))),
-        u => Num.value(r, U32.add(U32.mul(v, 10), d)))
+def Num.value(ds: +List<U32>, v: U32) -> Maybe<&2, U32>:
+  Num.value.go(ds, True{}, v)
 
 # Floats
 # ------
@@ -307,10 +309,17 @@ def Dec.twice(ds: +List<U32>) -> Twice:
 type Dec is Data:
   Dec{n: Nat, ds: +List<U32>}
 
+def Dec.double.if(z: Bool, n: Nat, c: U32, ds: +List<U32>) -> Dec:
+  match z:
+    case True{}:
+      Dec{n, ds}
+    case False{}:
+      Dec{1n+n, Con{c, ds}}
+
 def Dec.double.at(+n: Nat, r: Twice) -> Dec:
   match r:
-    case Twice{+c, +ds}:
-      Bool.pick(Dec, U32.is_zero(c), Dec{n, ds}, Dec{1n+n, Con{c, ds}})
+    case Twice{+c, ds}:
+      Dec.double.if(U32.is_zero(c), n, c, ds)
 
 # the whole part, or a large number for one with more than 9 digits
 def Dec.whole(n: Nat, ds: +List<U32>, +v: U32) -> U32:
@@ -322,12 +331,33 @@ def Dec.whole(n: Nat, ds: +List<U32>, +v: U32) -> U32:
     case 0n _:
       v
 
-def Dec.is_zero(ds: +List<U32>) -> Bool:
-  match ds:
-    case Nil{}:
+def Dec.is_zero.go(ds: +List<U32>, ok: Bool) -> Bool:
+  match ds ok:
+    case _ False{}:
+      False{}
+    case Nil{} True{}:
       True{}
-    case Con{d, r}:
-      Bool.and(U32.is_zero(d), Dec.is_zero(r))
+    case Con{d, r} True{}:
+      Dec.is_zero.go(r, U32.is_zero(d))
+
+def Dec.is_zero(ds: +List<U32>) -> Bool:
+  Dec.is_zero.go(ds, True{})
+
+def Dec.up.eq(eq: Bool, odd: Bool, r: +List<U32>) -> Bool:
+  match eq odd:
+    case True{} True{}:
+      True{}
+    case True{} False{}:
+      Bool.not(Dec.is_zero(r))
+    case False{} _:
+      False{}
+
+def Dec.up.gt(gt: Bool, d: U32, odd: Bool, r: +List<U32>) -> Bool:
+  match gt:
+    case True{}:
+      True{}
+    case False{}:
+      Dec.up.eq(U32.is_eq(d, 5), odd, r)
 
 # whether the part after the point rounds up, for a whole part that is odd or not
 def Dec.up(ds: +List<U32>, odd: Bool) -> Bool:
@@ -335,11 +365,18 @@ def Dec.up(ds: +List<U32>, odd: Bool) -> Bool:
     case Nil{}:
       False{}
     case Con{+d, r}:
-      Bool.or(U32.is_gt(d, 5), Bool.and(U32.is_eq(d, 5), Bool.or(odd, Bool.not(Dec.is_zero(r)))))
+      Dec.up.gt(U32.is_gt(d, 5), d, odd, r)
 
 # the bits of w * 2^(k - 200), for a w that has 24 bits or, for the least k, less
 def Bits.make(+w: U32, k: U32) -> U32:
   Bool.pick(U32, U32.is_lt(w, 8388608), w, U32.add(U32.shln(U32.sub(k, 50), 23n), U32.sub(w, 8388608)))
+
+def Float.bits.done(over: Bool, +w: U32, n: Nat, ds: +List<U32>, k: U32) -> U32:
+  match over:
+    case True{}:
+      2139095040
+    case False{}:
+      Bits.make(U32.add(w, Bool.to_u32(Dec.up(List.drop(&2, U32, ds, n), U32.is_eq(U32.and(w, 1), 1)))), k)
 
 def Float.if(-A: Data, c: Bool, yes: Unit -> A, no: Unit -> A) -> A:
   match c:
@@ -359,7 +396,7 @@ def Float.bits(f: Nat, d: Dec, +k: U32) -> U32:
       Float.if(U32, U32.is_ge(w, 16777216), u => Float.bits(q, Dec{n, Dec.halve(ds, False{})}, U32.add(k, 1)),
         u => Float.if(U32, Bool.and(U32.is_lt(w, 8388608), U32.is_gt(k, 51)),
           u => Float.bits(q, Dec.double.at(n, Dec.twice(ds)), U32.sub(k, 1)),
-          u => Bool.pick(U32, U32.is_ge(k, 305), 2139095040, Bits.make(U32.add(w, Bool.to_u32(Dec.up(List.drop(&2, U32, ds, n), U32.is_eq(U32.and(w, 1), 1)))), k))))
+          u => Float.bits.done(U32.is_ge(k, 305), w, n, ds, k)))
 
 def Zeros.add(n: Nat, ds: +List<U32>) -> +List<U32>:
   match n:
@@ -395,13 +432,21 @@ def Digits.cur(d: Digits) -> X.Cur:
 def Exp.value(ds: +List<U32>) -> Nat:
   U32.to_nat(U32.min(1000, Maybe.default(&2, U32, Num.value(ds, 0), 1000)))
 
+def Float.exp.if(has: Bool, d: Dec, c: X.Cur, e: X.Cur, neg: Bool) -> S.P(T.Term):
+  match has:
+    case True{}:
+      +x = Digits.read(1000000n, e, Nil{})
+      do S.P<T.Term>:
+        S.P.move(Digits.cur(x))
+        Float.term(Float.bits(100000n, Dec.shift(d, neg, Exp.value(Digits.ds(x))), 200))
+    case False{}:
+      do S.P<T.Term>:
+        S.P.move(c)
+        Float.term(Float.bits(100000n, d, 200))
+
 # the exponent at c, an e with or without a sign, of the number d
-def Float.exp(+d: Dec, +c: X.Cur, +e: X.Cur, neg: Bool) -> S.P(T.Term):
-  +x = Digits.read(1000000n, e, Nil{})
-  +has = Bool.and(U32.is_eq(U32.or(X.Cur.peek(c), 32), 101), X.Code.is_digit(X.Cur.peek(e)))
-  do S.P<T.Term>:
-    S.P.move(Bool.pick(X.Cur, has, Digits.cur(x), c))
-    Float.term(Float.bits(100000n, Bool.pick(Dec, has, Dec.shift(d, neg, Exp.value(Digits.ds(x))), d), 200))
+def Float.exp(d: Dec, +c: X.Cur, +e: X.Cur, neg: Bool) -> S.P(T.Term):
+  Float.exp.if(Bool.and(U32.is_eq(U32.or(X.Cur.peek(c), 32), 101), X.Code.is_digit(X.Cur.peek(e))), d, c, e, neg)
 
 # the float whose digits before the point are ds, and that goes on with the ones of f
 def Float.read(ds: +List<U32>, f: Digits) -> S.P(T.Term):

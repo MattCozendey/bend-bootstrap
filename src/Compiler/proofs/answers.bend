@@ -11,12 +11,13 @@ import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Sn
 import ../Naive/turns.bend as Nu
 import ../Naive/proofs/kit.bend as K
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/lin.bend as Li
 import ../Naive/proofs/size.bend as Si
 import ../Naive/proofs/peak.bend as Pk
 import ../Naive/proofs/sessions.bend as Se
 import ../Native/impl.bend as Nt
 import ../Flow/spec.bend as Fs
+import ../../Shared/proofs/nums.bend as Nms
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -179,9 +180,6 @@ def same.run(+n: Nat, p: Nt.Program, +i: Bytes(), +rs: List<&2, Bytes()>, +max: 
 def Few(-us: List<&2, Bytes()>, -G: Nat) -> Data:
   Li.Le(Nat.mul(8n, Fs.Inputs.room(us)), G)
 
-def few.up(+us: List<&2, Bytes()>, +G: Nat, +H: Nat, h: Few(us, G), g: Li.Le(G, H)) -> Few(us, H):
-  Si.le.trans(Nat.mul(8n, Fs.Inputs.room(us)), G, H, h, g)
-
 # the bytes of an input are in words
 def words.le(n: Nat) -> Li.Le(Nt.Byte.words(n), n):
   match n:
@@ -232,19 +230,19 @@ def word.size(n: Nat, w: Word(n)) -> Li.Le(Nat.mul(8n, n), Pg.Term.size(Pg.Progr
             Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
             Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}}}, {==}, (word.size(p, t), (bit.size(b), {==})))
 
-def bytes.size(i: Bytes()) -> Li.Le(Nat.mul(24n, List.length(&2, Word(8n), i)), Pg.Term.size(Pg.Program.bytes(i))):
+def bytes.size(i: Bytes()) -> Li.Le(Nat.mul(Nms.n24(), List.length(&2, Word(8n), i)), Pg.Term.size(Pg.Program.bytes(i))):
   match i:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Li.lin([List.length(&2, Word(8n), rest), Pg.Term.size(Pg.Program.bytes(rest)), Pg.Term.size(Pg.Program.word(8n, b))], [Li.Hy{1n, Li.Ex.mul{24n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.k{64n}, Li.Ex.v{2n}}],
-        Li.Ex.mul{24n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
+      Li.lin([List.length(&2, Word(8n), rest), Pg.Term.size(Pg.Program.bytes(rest)), Pg.Term.size(Pg.Program.word(8n, b))], [Li.Hy{1n, Li.Ex.mul{Nms.n24(), Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.k{Nms.n64()}, Li.Ex.v{2n}}],
+        Li.Ex.mul{Nms.n24(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
         Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}}}, {==}, (bytes.size(rest), (word.size(8n, b), {==})))
 
 def input.few(+i: Bytes()) -> Li.Le(Nat.mul(8n, Fs.Input.room(i)), Pg.Term.size(Pg.Program.bytes(i))):
   +n = List.length(&2, Word(8n), i)
   Li.lin([n, Nat.double(n), Nt.Byte.words(n), Pg.Term.size(Pg.Program.bytes(i))],
-    [Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Hy{8n, Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{24n, Li.Ex.v{0n}}, Li.Ex.v{3n}}],
+    [Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Hy{8n, Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{Nms.n24(), Li.Ex.v{0n}}, Li.Ex.v{3n}}],
     Li.Ex.mul{8n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}, {==}, (double.le(n), (words.le(n), (bytes.size(i), {==}))))
 
 # the input of a turn is in its first term
@@ -260,9 +258,6 @@ def turn.few(+n: Nat, +ds: List<&2, Bk.Def>, +f: Bk.Term, +i: Bytes()) -> Li.Le(
 # answers (G), and have room for the answers
 def Kept(+ds: List<&2, Bk.Def>, +us: List<&2, Bytes()>, +st: Maybe<&2, Sn.Session.Step>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +G: Nat) -> Data:
   K.P2({Sn.Session.gives.turn(ds, us, st, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}, K.P2({Sn.Session.largest.turn(ds, us, st, ns) == G : Nat}, Few(us, G)))
-
-def eval.asked(+q: Bytes(), +tr: Sn.Session.Trace, h: {Some{Sn.Session.Trace.yield{[q]}} == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> {[q] == reqs(tr) : List<&2, Bytes()>}:
-  Equal.cong(Sn.Session.Trace, List<&2, Bytes()>, t => reqs(t), Sn.Session.Trace.yield{[q]}, tr, Se.tr.some.inj(Sn.Session.Trace.yield{[q]}, tr, h))
 
 def eval.halted(+o: Bytes(), +tr: Sn.Session.Trace, h: {Some{Sn.Session.Trace.halt{Nil{}, o}} == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> {Nil{} == reqs(tr) : List<&2, Bytes()>}:
   Equal.cong(Sn.Session.Trace, List<&2, Bytes()>, t => reqs(t), Sn.Session.Trace.halt{Nil{}, o}, tr, Se.tr.some.inj(Sn.Session.Trace.halt{Nil{}, o}, tr, h))

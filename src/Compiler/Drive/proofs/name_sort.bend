@@ -8,7 +8,7 @@ import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -17,6 +17,9 @@ import ./tab_names.bend as Tn
 import ./val_kit.bend as K
 import ./val_num.bend as N
 import ./val_pack.bend as P
+import ../../Flow/proofs/view.bend as Fv
+import ./view_dr.bend as Dv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Lists of one symbol and of two
 # ------------------------------
@@ -47,57 +50,10 @@ def label.bit(m: Maybe<&2, Bool>, +k: List<&2, Word(8n)>, -v: Cd.Val, e: {Pg.Pro
 
 # a constant that is a Bool
 def val.bit(u: Fl.Val, -kd: List<&2, Cd.Def>, -v: Cd.Val, b: R.True(Dr.Val.is_bool(u)), h: R.Is(D.Imm.den(kd, u), v)) -> Bit(v):
-  match u:
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      label.bit(Pg.Program.unbit(k), k, v, {==}, b, h)
-    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.opq{}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
-      K.ff(Bit(v), b)
-    case Fl.Val.lab{_}:
-      K.ff(Bit(v), b)
-    case Fl.Val.rfl{}:
-      K.ff(Bit(v), b)
-    case Fl.Val.opq{}:
-      K.ff(Bit(v), b)
-    case Fl.Val.tup{_, _, _}:
-      K.ff(Bit(v), b)
-    case Fl.Val.nat{_}:
-      K.ff(Bit(v), b)
-    case Fl.Val.u32{_}:
-      K.ff(Bit(v), b)
-    case Fl.Val.word{_, _}:
-      K.ff(Bit(v), b)
-    case Fl.Val.odd{_}:
-      K.ff(Bit(v), b)
-    case Fl.Val.fun{_, _}:
-      K.ff(Bit(v), b)
-    case Fl.Val.exp{_, _}:
-      K.ff(Bit(v), b)
-    case Fl.Val.nil{}:
-      K.ff(Bit(v), b)
-    case Fl.Val.con{_, _}:
-      K.ff(Bit(v), b)
+  Fv.val.at(4n, u, x => Dr.Val.is_bool(x), x => R.Is(D.Imm.den(kd, x), v) -> Bit(v), b, {==},
+    +k => +vs => b0 => h0 => Fv.val.at(11n, vs, y => Dr.Val.is_bool(Fl.Val.ctor{k, y}),
+      y => R.Is(D.Imm.den(kd, Fl.Val.ctor{k, y}), v) -> Bit(v), b0, {==},
+      b1 => h1 => label.bit(Pg.Program.unbit(k), k, v, {==}, b1, h1))(h0))(h)
 
 def pick.bit(c: Bool, +u: Fl.Val, +w: Fl.Val, -kd: List<&2, Cd.Def>, -r: D.Rho(), -v: Cd.Val, b: R.True(Bool.and(Dr.Val.is_bool(u), Dr.Val.is_bool(w))),
   h: R.Is(D.Sym.den(kd, r, R.K.pick(c, Dr.Sym.imm{u}, Dr.Sym.imm{w})), v)) -> Bit(v):
@@ -118,6 +74,26 @@ def known.bit(-o: Nt.Rel, -a: Dr.Sym, -b0: Dr.Sym, +u: Fl.Val, +w: Fl.Val, -E: D
   (d, _) = h6
   pick.bit(c, u, w, D.Env.defs(E), r, v, b, d)
 
+def pick.syms.bit(sx: Dr.Sym, sy: Dr.Sym, -i: Nat, -at: Maybe<&2, Fl.Atom>, -o: Nt.Rel, -a: Dr.Sym, -b0: Dr.Sym, -so: Dr.Sort, -up: Maybe<&2, Nat>, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val,
+  b: R.True(Dr.Look.is_bool(Dr.Look.nam{i, Dr.Ent{at, Dr.Node.pick{o, a, b0, sx, sy}, so, up}})),
+  h: T.Look.is(Dr.Look.nam{i, Dr.Ent{at, Dr.Node.pick{o, a, b0, sx, sy}, so, up}}, s, x, env, r, v)) -> Bit(v):
+  match sx sy:
+    case Dr.Sym.imm{+u} Dr.Sym.imm{+w}:
+      (_, h1) = h
+      (_, h2) = h1
+      (_, h3) = h2
+      (_, h4) = h3
+      (k, _) = h4
+      known.bit(o, a, b0, u, w, R.Cx.env(x), env, r, v, b, k)
+    case Dr.Sym.imm{_} Dr.Sym.nam{_}:
+      K.ff(Bit(v), b)
+    case Dr.Sym.imm{_} Dr.Sym.con{_, _}:
+      K.ff(Bit(v), b)
+    case Dr.Sym.nam{_} _:
+      K.ff(Bit(v), b)
+    case Dr.Sym.con{_, _} _:
+      K.ff(Bit(v), b)
+
 # what Dr.Look.is_bool says of a symbol
 def look.bit(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, b: R.True(Dr.Look.is_bool(l)), h: T.Look.is(l, s, x, env, r, v)) -> Bit(v):
   match l:
@@ -125,51 +101,10 @@ def look.bit(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd
       val.bit(u, R.Cx.defs(x), v, b, h)
     case Dr.Look.con{_, _}:
       K.ff(Bit(v), b)
-    case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.pick{+o, +a, +b0, Dr.Sym.imm{+u}, Dr.Sym.imm{+w}}, +so, +up}}:
-      (_, h1) = h
-      (_, h2) = h1
-      (_, h3) = h2
-      (_, h4) = h3
-      (k, _) = h4
-      known.bit(o, a, b0, u, w, R.Cx.env(x), env, r, v, b, k)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.nam{_}}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.con{_, _}}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pick{_, _, _, Dr.Sym.nam{_}, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pick{_, _, _, Dr.Sym.con{_, _}, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.any{}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.tup{_, _, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.row{_}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.ctor{_, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.norm{_}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.view{_, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.two{_, _, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.fun{_, _, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pap{_, _, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.exp{_, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.part{_, _, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.rest{_, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.tail{_, _, _}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.open{_}, _, _}}:
-      K.ff(Bit(v), b)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.prim{_, _, _}, _, _}}:
-      K.ff(Bit(v), b)
+    case Dr.Look.nam{+i, Dr.Ent{+at, nd, +so, +up}}:
+      Dv.node.at(15n, nd, nd0 => Dr.Look.is_bool(Dr.Look.nam{i, Dr.Ent{at, nd0, so, up}}),
+        nd0 => T.Look.is(Dr.Look.nam{i, Dr.Ent{at, nd0, so, up}}, s, x, env, r, v) -> Bit(v), b, {==},
+        +o => +a => +b0 => +sx => +sy => b1 => h0 => pick.syms.bit(sx, sy, i, at, o, a, b0, so, up, s, x, env, r, v, b1, h0))(h)
 
 # Kinds
 # -----
@@ -307,7 +242,7 @@ def sort.u32(so: Dr.Sort, -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Val, h: Says(s
       (+z, h1) = h
       (e, k) = h1
       %Equal.sym(Cd.Val, y, D.K.num(z), e) : R.Sorted(Dr.Sort.num{Nt.Num.u32{}}, None{}, x, m, env, D.K.ctor(Nt.Name.u32(), D.K.one(_)))
-      N.word.use(32n, z, k, z2 => R.Sorted(Dr.Sort.num{Nt.Num.u32{}}, None{}, x, m, env, D.K.ctor(Nt.Name.u32(), D.K.one(D.K.num(z2)))), w => (Nt.Number.u32{U32{w}}, ({==}, ({==}, (Unit{}, Unit{})))))
+      N.word.use(Nu.n32(), z, k, z2 => R.Sorted(Dr.Sort.num{Nt.Num.u32{}}, None{}, x, m, env, D.K.ctor(Nt.Name.u32(), D.K.one(D.K.num(z2)))), w => (Nt.Number.u32{U32{w}}, ({==}, ({==}, (Unit{}, Unit{})))))
     case Dr.Sort.num{Nt.Num.word{0n}}:
       Unit{}
     case Dr.Sort.num{Nt.Num.word{1n}}:
@@ -394,7 +329,7 @@ def sort.word(bit: Bool, so: Dr.Sort, -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Va
       (+z0, h1) = h
       (e, k) = h1
       %Equal.sym(Cd.Val, z, D.K.num(z0), e) : R.Sorted(Dr.Ctor.sort.word(True{}, Dr.Sort.num{Nt.Num.word{n}}), None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y, D.K.one(_)}))
-      word.if(Nat.is_lt(n, 32n), n, z0, k, x, m, env, y, b({==}))
+      word.if(Nat.is_lt(n, Nu.n32()), n, z0, k, x, m, env, y, b({==}))
     case True{} Dr.Sort.any{}:
       Unit{}
     case True{} Dr.Sort.free{}:

@@ -5,11 +5,14 @@
 # of the term stays free (Vb).
 
 import Base
+import ../../../Shared/proofs/kit.bend as Sk
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ./pick.bend as P
@@ -17,7 +20,7 @@ import ./nodes.bend as N
 import ./nodes4.bend as L
 import ./kit.bend as K
 import ./ghost.bend as Gh
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 
 def w(v: Cd.Val) -> Nat:
@@ -32,25 +35,9 @@ def Vb(-v: Cd.Val, -t: Bk.Term) -> Data:
 
 # an environment of one value
 def ew.one(v: Cd.Val) -> Li.Le(ew(P.en1(v)), 1n+w(v)):
-  match v:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{+y0}:
-      Li.lin([w(Cd.Val.lab{y0})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.rfl{}:
-      Li.lin([w(Cd.Val.rfl{})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.opq{}:
-      Li.lin([w(Cd.Val.opq{})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.tup{y0, y1, y2})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.fun{y0, y1, y2})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(Cd.Val.exp{y0, y1})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.pap{y0, y1, y2})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(Cd.Val.con{y0, y1})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+  Vc.val.at.f(7n, Nat, v, u => ew(P.en1(u)), u => 1n+Nat.add(w(u), 0n), u => n => Li.Le(n, 1n+w(u)),
+    +u => Li.lin([w(u)], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==}),
+    {==}, {==})
 
 # Lists of values
 # ---------------
@@ -60,43 +47,20 @@ def Lb(b: Cd.Val, -m: Nat) -> Data:
   match b:
     case Cd.Val.nil{}:
       Gh.Tt()
-    case Cd.Val.lab{+y0}:
-      Li.Le(Nat.add(Nat.mul(2n, w(Cd.Val.lab{y0})), 5n), Nat.mul(5n, m))
-    case Cd.Val.rfl{}:
-      Li.Le(Nat.add(Nat.mul(2n, w(Cd.Val.rfl{})), 5n), Nat.mul(5n, m))
-    case Cd.Val.opq{}:
-      Li.Le(Nat.add(Nat.mul(2n, w(Cd.Val.opq{})), 5n), Nat.mul(5n, m))
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.Le(Nat.add(Nat.mul(2n, w(Cd.Val.tup{y0, y1, y2})), 5n), Nat.mul(5n, m))
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.Le(Nat.add(Nat.mul(2n, w(Cd.Val.fun{y0, y1, y2})), 5n), Nat.mul(5n, m))
-    case Cd.Val.exp{+y0, +y1}:
-      Li.Le(Nat.add(Nat.mul(2n, w(Cd.Val.exp{y0, y1})), 5n), Nat.mul(5n, m))
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.Le(Nat.add(Nat.mul(2n, w(Cd.Val.pap{y0, y1, y2})), 5n), Nat.mul(5n, m))
-    case Cd.Val.con{+y0, +y1}:
-      Li.Le(Nat.add(Nat.mul(2n, w(Cd.Val.con{y0, y1})), 5n), Nat.mul(5n, m))
+    case _:
+      Li.Le(Nat.add(Nat.mul(2n, w(b)), 5n), Nat.mul(5n, m))
+
+def lb.G(P: Nat -> Type, r: Sigma<Nat, _ => Data>) -> Type:
+  match r:
+    case Tuple{n, Q}:
+      Q -> P(n)
 
 def lb.con(+h: Cd.Val, r: Cd.Val, +z: Nat, +m: Nat, p: Li.Le(Nat.add(Nat.mul(2n, w(h)), 5n), Nat.mul(5n, z)), q: Lb(r, m)) -> Lb(Cd.Val.con{h, r}, Nat.add(z, m)):
-  match r:
-    case Cd.Val.nil{}:
-      Li.lin([w(h), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, (p, {==}))
-    case Cd.Val.lab{+y0}:
-      Li.lin([w(h), w(Cd.Val.lab{y0}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
-    case Cd.Val.rfl{}:
-      Li.lin([w(h), w(Cd.Val.rfl{}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
-    case Cd.Val.opq{}:
-      Li.lin([w(h), w(Cd.Val.opq{}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(h), w(Cd.Val.tup{y0, y1, y2}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(h), w(Cd.Val.fun{y0, y1, y2}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
-    case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(h), w(Cd.Val.exp{y0, y1}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(h), w(Cd.Val.pap{y0, y1, y2}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
-    case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(h), w(Cd.Val.con{y0, y1}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+  Vc.val.at.f(7n, Sigma<Nat, _ => Data>, r, u => Tuple{w(Cd.Val.con{h, u}), Lb(u, m)}, u => Tuple{2n+Nat.add(w(h), w(u)), Li.Le(Nat.add(Nat.mul(2n, w(u)), 5n), Nat.mul(5n, m))},
+    _ => lb.G(n => Li.Le(Nat.add(Nat.mul(2n, w(h)), 5n), Nat.mul(5n, z)) -> Li.Le(Nat.add(Nat.mul(2n, n), 5n), Nat.mul(5n, Nat.add(z, m)))),
+    +u => q0 => p0 => Li.lin([w(h), w(u), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p0, q0, {==})),
+    {==},
+    _ => p0 => Li.lin([w(h), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, (p0, {==})))(q, p)
 
 def lb.if(b: Bool, +h: Cd.Val, +r: Cd.Val, +z: Nat, +m: Nat, p: Li.Le(Nat.add(Nat.mul(2n, w(h)), 5n), Nat.mul(5n, z)), q: Lb(r, m)) -> Lb(P.pick.if(b, h, r), Nat.add(Sz.bz(b, z), m)):
   match b:
@@ -107,46 +71,16 @@ def lb.if(b: Bool, +h: Cd.Val, +r: Cd.Val, +z: Nat, +m: Nat, p: Li.Le(Nat.add(Na
 
 # the words of a cell, and of a frame, that hold the list b
 def lb.cell(b: Cd.Val, +m: Nat, q: Lb(b, m)) -> Li.Le(Nat.mul(2n, Sp.Cell.words(ew(P.en1(b)))), Nat.mul(5n, m)):
-  match b:
-    case Cd.Val.nil{}:
-      Li.le.zero(Nat.mul(5n, m))
-    case Cd.Val.lab{+y0}:
-      Li.lin([w(Cd.Val.lab{y0}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.rfl{}:
-      Li.lin([w(Cd.Val.rfl{}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.opq{}:
-      Li.lin([w(Cd.Val.opq{}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.tup{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.fun{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(Cd.Val.exp{y0, y1}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.pap{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(Cd.Val.con{y0, y1}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+  Vc.val.at.f(7n, Sigma<Nat, _ => Data>, b, u => Tuple{Sp.Cell.words(ew(P.en1(u))), Lb(u, m)}, u => Tuple{2n+Nat.add(w(u), 0n), Li.Le(Nat.add(Nat.mul(2n, w(u)), 5n), Nat.mul(5n, m))},
+    _ => lb.G(n => Li.Le(Nat.mul(2n, n), Nat.mul(5n, m))),
+    +u => q0 => Li.lin([w(u), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q0, {==})),
+    {==}, _ => Li.le.zero(Nat.mul(5n, m)))(q)
 
 def lb.env(b: Cd.Val, +m: Nat, q: Lb(b, m)) -> Li.Le(Nat.mul(2n, ew(P.en1(b))), Nat.mul(5n, m)):
-  match b:
-    case Cd.Val.nil{}:
-      Li.le.zero(Nat.mul(5n, m))
-    case Cd.Val.lab{+y0}:
-      Li.lin([w(Cd.Val.lab{y0}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.rfl{}:
-      Li.lin([w(Cd.Val.rfl{}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.opq{}:
-      Li.lin([w(Cd.Val.opq{}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.tup{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.fun{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(Cd.Val.exp{y0, y1}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.pap{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
-    case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(Cd.Val.con{y0, y1}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+  Vc.val.at.f(7n, Sigma<Nat, _ => Data>, b, u => Tuple{ew(P.en1(u)), Lb(u, m)}, u => Tuple{1n+Nat.add(w(u), 0n), Li.Le(Nat.add(Nat.mul(2n, w(u)), 5n), Nat.mul(5n, m))},
+    _ => lb.G(n => Li.Le(Nat.mul(2n, n), Nat.mul(5n, m))),
+    +u => q0 => Li.lin([w(u), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q0, {==})),
+    {==}, _ => Li.le.zero(Nat.mul(5n, m)))(q)
 
 # Environments
 # ------------
@@ -207,93 +141,73 @@ def pw(+l: Cd.Val) -> Nat:
 def two(+a: Nat, +b: Nat) -> {Nat.add(2n+a, 2n+b) == 4n+Nat.add(a, b) : Nat}:
   Equal.cong(Nat, Nat, n => 2n+n, Nat.add(a, 2n+b), 2n+Nat.add(a, b), Equal.trans(Nat, Nat.add(a, 2n+b), 1n+Nat.add(a, 1n+b), 2n+Nat.add(a, b), K.add_succ(a, 1n+b), Equal.cong(Nat, Nat, n => 1n+n, Nat.add(a, 1n+b), 1n+Nat.add(a, b), K.add_succ(a, b))))
 
+def pw.G(+z: Cd.Val, p: Sigma<Nat, _ => Nat>) -> Type:
+  match p:
+    case Tuple{a, b}:
+      {a == Nat.add(2n+w(z), b) : Nat}
+
 def pw.con(+z: Cd.Val, r: Cd.Val) -> {pw(Cd.Val.con{z, r}) == Nat.add(2n+w(z), pw(r)) : Nat}:
-  match r:
-    case Cd.Val.nil{}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 0n), 2n+w(z), K.add_zero(2n+w(z)))
-    case Cd.Val.lab{+y0}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(Cd.Val.lab{y0})), 4n+Nat.add(w(z), w(Cd.Val.lab{y0})), two(w(z), w(Cd.Val.lab{y0})))
-    case Cd.Val.rfl{}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(Cd.Val.rfl{})), 4n+Nat.add(w(z), w(Cd.Val.rfl{})), two(w(z), w(Cd.Val.rfl{})))
-    case Cd.Val.opq{}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(Cd.Val.opq{})), 4n+Nat.add(w(z), w(Cd.Val.opq{})), two(w(z), w(Cd.Val.opq{})))
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(Cd.Val.tup{y0, y1, y2})), 4n+Nat.add(w(z), w(Cd.Val.tup{y0, y1, y2})), two(w(z), w(Cd.Val.tup{y0, y1, y2})))
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(Cd.Val.fun{y0, y1, y2})), 4n+Nat.add(w(z), w(Cd.Val.fun{y0, y1, y2})), two(w(z), w(Cd.Val.fun{y0, y1, y2})))
-    case Cd.Val.exp{+y0, +y1}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(Cd.Val.exp{y0, y1})), 4n+Nat.add(w(z), w(Cd.Val.exp{y0, y1})), two(w(z), w(Cd.Val.exp{y0, y1})))
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(Cd.Val.pap{y0, y1, y2})), 4n+Nat.add(w(z), w(Cd.Val.pap{y0, y1, y2})), two(w(z), w(Cd.Val.pap{y0, y1, y2})))
-    case Cd.Val.con{+y0, +y1}:
-      Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(Cd.Val.con{y0, y1})), 4n+Nat.add(w(z), w(Cd.Val.con{y0, y1})), two(w(z), w(Cd.Val.con{y0, y1})))
+  Vc.val.at.f(7n, Sigma<Nat, _ => Nat>, r,
+    u => Tuple{pw(Cd.Val.con{z, u}), pw(u)}, u => Tuple{4n+Nat.add(w(z), w(u)), 2n+w(u)},
+    _ => pw.G(z),
+    +u => Equal.sym(Nat, Nat.add(2n+w(z), 2n+w(u)), 4n+Nat.add(w(z), w(u)), two(w(z), w(u))),
+    {==}, Equal.sym(Nat, Nat.add(2n+w(z), 0n), 2n+w(z), K.add_zero(2n+w(z))))
 
 # a list that is not empty
 def w.app(+z: Cd.Val, r: Cd.Val, +f: Cd.Val, +x: Cd.Val) -> {w(Cd.Val.con{z, Cd.Val.append(r, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})}) == 2n+Nat.add(w(z), w(Cd.Val.append(r, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}}))) : Nat}:
-  match r:
-    case Cd.Val.lab{+y0}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      {==}
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      {==}
-    case Cd.Val.exp{+y0, +y1}:
-      {==}
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{+y0, +y1}:
+  Vc.val.at.f(8n, Nat, r,
+    u => w(Cd.Val.con{z, Cd.Val.append(u, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})}),
+    u => 2n+Nat.add(w(z), w(Cd.Val.append(u, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}}))),
+    u => n => {n == 2n+Nat.add(w(z), w(Cd.Val.append(u, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}}))) : Nat},
+    _ => {==}, {==}, _ => _ => {==})
+
+def app.w.con(+z: Cd.Val, +r: Cd.Val, +f: Cd.Val, +x: Cd.Val, ih: Li.Le(w(Cd.Val.append(r, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})), Nat.add(pw(r), 2n+Nat.add(w(f), w(x))))) ->
+  Li.Le(w(Cd.Val.con{z, Cd.Val.append(r, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})}), Nat.add(pw(Cd.Val.con{z, r}), 2n+Nat.add(w(f), w(x)))):
+  +a = Cd.Val.append(r, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})
+  %Equal.sym(Nat, w(Cd.Val.con{z, a}), 2n+Nat.add(w(z), w(a)), w.app(z, r, f, x)) : Li.Le(_, Nat.add(pw(Cd.Val.con{z, r}), 2n+Nat.add(w(f), w(x))))
+  %Equal.sym(Nat, pw(Cd.Val.con{z, r}), Nat.add(2n+w(z), pw(r)), pw.con(z, r)) : Li.Le(2n+Nat.add(w(z), w(a)), Nat.add(_, 2n+Nat.add(w(f), w(x))))
+  Li.lin([w(z), w(a), pw(r), w(f), w(x)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (ih, {==}))
+
+type Fx is Data:
+  Fx{f: Cd.Val, x: Cd.Val}
+
+def Fx.words(c: Fx, u: Cd.Val) -> Nat:
+  match c:
+    case Fx{f, x}:
+      w(Cd.Val.append(u, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}}))
+
+def Fx.tail(c: Fx, u: Cd.Val) -> Nat:
+  match c:
+    case Fx{f, x}:
+      2n+Nat.add(w(f), w(x))
+
+def Fx.bound(c: Fx, u: Cd.Val, n: Nat) -> Type:
+  +u = u
+  Li.Le(n, Nat.add(pw(u), Fx.tail(c, u)))
+
+def Fx.empty(+c: Fx, +u: Cd.Val) -> Fx.bound(c, u, Fx.tail(c, u)):
+  Sk.le.right(pw(u), Fx.tail(c, u))
+
+def Fx.step(+c: Fx, +z: Cd.Val, +r: Cd.Val, ih: Fx.bound(c, r, Fx.words(c, r))) ->
+  Fx.bound(c, Cd.Val.con{z, r}, Fx.words(c, Cd.Val.con{z, r})):
+  match c:
+    case Fx{+f, +x}:
+      app.w.con(z, r, f, x, ih)
+
+def Fx.other(+c: Fx) -> {Vc.val.sees(Nat, Vc.val.mask_f(8n, Nat, u => Fx.words(c, u), u => Fx.tail(c, u))) == Vc.val.sees(Nat, Vc.val.def_f(Nat, u => Fx.tail(c, u))) : Cd.Val -> Nat -> Type}:
+  match c:
+    case Fx{+f, +x}:
       {==}
 
 def app.w(l: Cd.Val, +f: Cd.Val, +x: Cd.Val) -> Li.Le(w(Cd.Val.append(l, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})), Nat.add(pw(l), 2n+Nat.add(w(f), w(x)))):
-  match l:
-    case Cd.Val.con{+z, +r}:
-      +a = Cd.Val.append(r, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})
-      %Equal.sym(Nat, w(Cd.Val.con{z, a}), 2n+Nat.add(w(z), w(a)), w.app(z, r, f, x)) : Li.Le(_, Nat.add(pw(Cd.Val.con{z, r}), 2n+Nat.add(w(f), w(x))))
-      %Equal.sym(Nat, pw(Cd.Val.con{z, r}), Nat.add(2n+w(z), pw(r)), pw.con(z, r)) : Li.Le(2n+Nat.add(w(z), w(a)), Nat.add(_, 2n+Nat.add(w(f), w(x))))
-      Li.lin([w(z), w(a), pw(r), w(f), w(x)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (app.w(r, f, x), {==}))
-    case Cd.Val.lab{+y0}:
-      Li.lin([pw(Cd.Val.lab{y0}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
-    case Cd.Val.rfl{}:
-      Li.lin([pw(Cd.Val.rfl{}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
-    case Cd.Val.opq{}:
-      Li.lin([pw(Cd.Val.opq{}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([pw(Cd.Val.tup{y0, y1, y2}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([pw(Cd.Val.fun{y0, y1, y2}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
-    case Cd.Val.exp{+y0, +y1}:
-      Li.lin([pw(Cd.Val.exp{y0, y1}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([pw(Cd.Val.pap{y0, y1, y2}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
-    case Cd.Val.nil{}:
-      Li.lin([pw(Cd.Val.nil{}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+  Vc.val.con.rec(~Fx, ~Nat, ~Fx.words, ~Fx.tail, ~Fx.bound, ~Fx.empty, ~Fx.step, ~Fx.other, Fx{f, x}, l)
 
 def pw.app(l: Cd.Val, +f: Cd.Val, +x: Cd.Val) -> {pw(Cd.Val.append(l, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})) == 2n+w(Cd.Val.append(l, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})) : Nat}:
-  match l:
-    case Cd.Val.lab{+y0}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      {==}
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      {==}
-    case Cd.Val.exp{+y0, +y1}:
-      {==}
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{+y0, +y1}:
-      {==}
+  Vc.val.at.f(8n, Nat, l,
+    u => pw(Cd.Val.append(u, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})),
+    u => 2n+w(Cd.Val.append(u, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})),
+    u => n => {n == 2n+w(Cd.Val.append(u, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})) : Nat},
+    _ => {==}, {==}, _ => _ => {==})
 
 # one argument more
 def args.go(+d: Bool, +l: Cd.Val, +x: Cd.Val, +s: Nat, +z: Nat, ih: Li.Le(Nat.add(Nat.mul(2n, pw(l)), 5n), Nat.mul(5n, s)), h: Li.Le(Nat.add(Nat.mul(2n, w(x)), 5n), Nat.mul(5n, z))) ->
@@ -333,25 +247,9 @@ def args.pw(xs: Gh.G, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, h: An(xs, sg
 
 # the list itself
 def list.pw(l: Cd.Val) -> Li.Le(w(l), pw(l)):
-  match l:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{+y0}:
-      Li.lin([w(Cd.Val.lab{y0})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.rfl{}:
-      Li.lin([w(Cd.Val.rfl{})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.opq{}:
-      Li.lin([w(Cd.Val.opq{})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.tup{y0, y1, y2})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.fun{y0, y1, y2})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(Cd.Val.exp{y0, y1})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.pap{y0, y1, y2})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
-    case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(Cd.Val.con{y0, y1})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+  Vc.val.at.f(7n, Nat, l, u => pw(u), u => 2n+w(u), u => n => Li.Le(w(u), n),
+    +u => Li.lin([w(u)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==}),
+    {==}, {==})
 
 # Values
 # ------
@@ -398,86 +296,12 @@ def sz.pos(t: Bk.Term) -> Li.Le(1n, Sz.sz(t)):
       Li.le.zero(Nat.add(Sz.sz(z0), Nat.add(Sz.sz(z1), Sz.sz(z2))))
 
 def nv.takes(u: Bk.Term, h: {El.Term.takes(u) == True{} : Bool}) -> {Sz.nv(u) == 1n : Nat}:
-  match u:
-    case Bk.Term.Var{_}:
-      K.ff({0n == 1n : Nat}, h)
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(0n, Nat, u, Sz.nv, _ => 1n, t => n => {El.Term.takes(t) == True{} : Bool} -> {n == 1n : Nat},
+    _ => _ => {==}, {==}, _ => h0 => K.ff({0n == 1n : Nat}, h0))(h)
 
 def nv.runs(u: Bk.Term, h: {Gh.runs(u) == True{} : Bool}) -> {Sz.nv(u) == 1n : Nat}:
-  match u:
-    case Bk.Term.Var{_}:
-      K.ff({0n == 1n : Nat}, h)
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(0n, Nat, u, Sz.nv, _ => 1n, t => n => {Gh.runs(t) == True{} : Bool} -> {n == 1n : Nat},
+    _ => _ => {==}, {==}, _ => h0 => K.ff({0n == 1n : Nat}, h0))(h)
 
 # what the code of u captures, for a term u that is no variable
 def cap(+u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Nv.Pend>, h: En(es, sg), e: {Sz.nv(u) == 1n : Nat}) ->

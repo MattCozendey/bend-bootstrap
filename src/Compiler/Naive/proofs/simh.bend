@@ -8,6 +8,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./kit.bend as K
+import ./calm.bend as Ca
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./nodes4.bend as L
@@ -25,7 +26,7 @@ import ./state.bend as S
 import ./peak.bend as Pk
 import ./bound.bend as Bd
 import ./words.bend as Wd
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Si
 import ./state3.bend as S3
 import ./simk.bend as Sk
@@ -108,14 +109,14 @@ def app.gen(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: L
   Sf.go.same(ds, kf, s, s2, fs, hf, El.Term.subst(Bk.Term.App{q, f, x}, Gh.te(es), 0n), {==}, (hs, (hs, hf)),
     (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), q, f, x, em) : K.KR1(Nv.Book.code(ds), Sf.ST(_, Gh.val(Nv.Sigs.of(ds), es), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kst(ds, s2, kf));
       Sz.k.gen(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), Cd.Quan.is_dead(q), Nv.Book.code(ds), Gh.val(Nv.Sigs.of(ds), es), S.kfs(Nv.Sigs.of(ds), fs, kf), h) : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))),
-    {==}, {==}, 3n, {==}, {==}, {==})
+    {==}, {==}, 3n, {==}, {==}, {==}, {==})
 
 # A call of a def
 # ---------------
 
 # the machine has a raw argument, and calls k
 def call0.d(+x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v),
-  h: Pk.KB(Nv.Book.code(ds), S.kst(ds, S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{Bk.Quan.Q0{}, Rw.RAW(ds, x, es), Gh.G.nil{}}), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.Bo(S.tms(S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}), kf))) ->
+  h: Pk.KB(Nv.Book.code(ds), S.kst(ds, S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{Bk.Quan.Q0{}, Rw.RAW(ds, x, es), Gh.G.nil{}}), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.Bo(S.tms(S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}), kf)), p: Ca.Stays(Nv.Book.code(ds), S.kst(ds, S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}, kf), Rk.RS(ds, x, es, Con{Cd.Frame{Cd.Code.call{k, [Nv.Atom.flag(True{}), Cd.Atom.loc{0n}]}, Cd.Val.nil{}}, S.kfs(Nv.Sigs.of(ds), fs, kf)}))) ->
   S.Res<ds, kf, S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs}>:
   (+w, k0, +b0) = h
   +s = {S.Cf.ev{Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, x}, es, fs} : S.Cf}
@@ -125,7 +126,7 @@ def call0.d(+x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh
   +hr = {({==}, Rw.raw.wf(x, ds, es, hs), {==}) : Gh.wa(A, ds)}
   Sc.cal.k(ds, kf, s, k, v, A, fs, En.call(ds, k, v, Bk.Quan.Q0{}, g, Gh.G.nil{}, kf2, S.fw(fs), hd, hr, S2.nl(Gh.G.nil{}, v, S2.df.f(ds, k, v, hd), {==})), {==}, hf, hd, hr, S3.ref.vl(k, v, ds, hd),
     w, b0, K.ke.kp(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), Gh.vl(Nv.Sigs.of(ds), A), kf2), w, k0), {==},
-    Equal.cong(Bk.Term, Bk.Term, z => Cx.plugs(S.cx(fs), Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, z}), Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n), Rw.raw.tm(x, ds, es)), 6n, {==})
+    Equal.cong(Bk.Term, Bk.Term, z => Cx.plugs(S.cx(fs), Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, z}), Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n), Rw.raw.tm(x, ds, es)), 6n, {==}, S.Pre.raw{S.Raws.of{x, es, S.Fr.fun0{Bk.Quan.Q0{}, k, v}, fs, hs, hd, hf, p}})
 
 def call0(q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +em: {Nv.Call.mode(El.Term.takes(El.Term.head(Bk.Term.Ref{k})), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -r: Nat, +ef: {S.spn(S.xo(Nv.Sigs.of(ds), Bk.Term.Ref{k}, es)) == Nv.Spine.of{k, Nil{}, 1n+r} : Nv.Spine}) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, Bk.Term.Ref{k}, x}, es, fs}>:
   match q:
@@ -147,7 +148,9 @@ def call0(q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame
           Pk.kb.trans(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), F1), T, B,
             Pk.kb.mono(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), F1), Rk.RB(x, es, F1), B, Bd.under(fs, ds, kf, Si.sz(x0), 0n, tt, hf, Li.lin([Si.sz(x0)], Nil{}, Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, {==}, {==})), Rk.raw.k(x, ds, es, F1, hs)),
             (K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), (0n, {==}), (%Rw.raw.tm(x, ds, es) : Pk.Hw(K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), S.Bo(Cx.plugs(S.cx(fs), Bk.Term.App{Bk.Quan.Q0{}, f, _}), kf)); Bd.call(fs, ds, kf, A, k, hf, ({==}, Rw.raw.wf(x, ds, es, hs), {==}))
-              : Pk.Hw(K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), B))))))
+              : Pk.Hw(K.rw(Gh.vl(Nv.Sigs.of(ds), A), kf2), B))))), Ca.stays.kr(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1), K.kr.of1(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1),
+          (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), Bk.Quan.Q0{}, f, x, em) : K.KR1(Nv.Book.code(ds), Sf.ST(_, Gh.val(Nv.Sigs.of(ds), es), kf2), Rk.RS(ds, x, es, F1));
+            Sz.k.sp0(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), True{}, Nv.Book.code(ds), Gh.val(Nv.Sigs.of(ds), es), kf2, k, r, ef, Sz.ref.ms(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), k)) : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1))))))
     case Bk.Quan.Q1{}:
       +f = {Bk.Term.Ref{k} : Bk.Term}
       +s = {S.Cf.ev{Bk.Term.App{Bk.Quan.Q1{}, f, x}, es, fs} : S.Cf}
@@ -156,7 +159,7 @@ def call0(q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame
       Sf.go.same(ds, kf, s, s2, fs, hf, El.Term.subst(Bk.Term.App{Bk.Quan.Q1{}, f, x}, Gh.te(es), 0n), {==}, (hs, (({==}, hd), hf)),
         (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), Bk.Quan.Q1{}, f, x, em) : K.KR1(Nv.Book.code(ds), Sf.ST(_, Gh.val(Nv.Sigs.of(ds), es), kf2), S.kst(ds, s2, kf));
           Sz.k.sp0(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), False{}, Nv.Book.code(ds), Gh.val(Nv.Sigs.of(ds), es), kf2, k, r, ef, Sz.ref.ms(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), k)) : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))),
-        {==}, {==}, 5n, {==}, {==}, {==})
+        {==}, {==}, 5n, {==}, {==}, {==}, {==})
     case Bk.Quan.Q2{}:
       +f = {Bk.Term.Ref{k} : Bk.Term}
       +s = {S.Cf.ev{Bk.Term.App{Bk.Quan.Q2{}, f, x}, es, fs} : S.Cf}
@@ -165,7 +168,7 @@ def call0(q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame
       Sf.go.same(ds, kf, s, s2, fs, hf, El.Term.subst(Bk.Term.App{Bk.Quan.Q2{}, f, x}, Gh.te(es), 0n), {==}, (hs, (({==}, hd), hf)),
         (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), Bk.Quan.Q2{}, f, x, em) : K.KR1(Nv.Book.code(ds), Sf.ST(_, Gh.val(Nv.Sigs.of(ds), es), kf2), S.kst(ds, s2, kf));
           Sz.k.sp0(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), False{}, Nv.Book.code(ds), Gh.val(Nv.Sigs.of(ds), es), kf2, k, r, ef, Sz.ref.ms(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), k)) : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))),
-        {==}, {==}, 5n, {==}, {==}, {==})
+        {==}, {==}, 5n, {==}, {==}, {==}, {==})
 
 def call0.f(+k: List<&2, Word(8n)>, +f: Bk.Term, e: {Bk.Term.Ref{k} == f : Bk.Term}, +q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +fs: List<&2, S.Fr>, +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds), +v: Bk.Term, +hd: S.DefOk(ds, k, v), em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -r: Nat, ef: {S.spn(S.xo(Nv.Sigs.of(ds), f, es)) == Nv.Spine.of{k, Nil{}, 1n+r} : Nv.Spine}) -> S.Res<ds, kf, S.Cf.ev{Bk.Term.App{q, f, x}, es, fs}>:
   +e2 = {Equal.sym(Bk.Term, Bk.Term.Ref{k}, f, e) : {f == Bk.Term.Ref{k} : Bk.Term}}
@@ -204,7 +207,7 @@ def call(b: List<&2, Bool>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2,
             Sz.k.sp1(of, ox, dd, Nv.Book.code(ds), VS, kf2, k, d0, b0, r, ef)
             : K.KR1(Nv.Book.code(ds), Sf.ST(Sn.AO(dd, of, ox), VS, kf2), S.kst(ds, s2, kf)))
           : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))),
-        {==}, {==}, 1n, Sz.sa.w1(Cd.Quan.is_dead(q), f, x, Wt.gws(es), S.fw(fs)), {==}, {==})
+        {==}, {==}, 1n, Sz.sa.w1(Cd.Quan.is_dead(q), f, x, Wt.gws(es), S.fw(fs)), {==}, {==}, {==})
 
 # App
 # ---

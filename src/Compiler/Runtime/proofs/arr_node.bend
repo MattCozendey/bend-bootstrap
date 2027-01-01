@@ -19,14 +19,11 @@ import ./arr_els.bend as Ae
 import ./arr_ops.bend as Ao
 import ./arr_look.bend as Al
 import ./arr_get.bend as Ag
-import ./arr_push.bend as Au
 import ./arr_dir.bend as Ad
 import ./arr_num.bend as An
 import ./arr_state.bend as As
 import ./arr_fill.bend as Af
 
-import ./gc_num.bend as Gn
-import ../../../Shared/proofs/half.bend as H
 import ./arr_tree.bend as At
 import ./arr_room.bend as Ar
 import ./arr_seal.bend as Ase
@@ -43,6 +40,7 @@ import ./arr_set.bend as As2
 import ./arr_join.bend as Aj
 import ../../Flow/impl.bend as Fl
 import ../../../Shared/proofs/numop.bend as No
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Which arrays are small
 # ----------------------
@@ -78,7 +76,7 @@ def same.of(+k: Nat, +j: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.F
   As2.size.inj(k, j, dk, dj, Equal.trans(Nat, n, U32.to_nat(U32.from_nat(n)), m, Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, An.size.back(k, dk)),
     (%Equal.sym(U32, U32.from_nat(n), U32.from_nat(m), No.eq.of(U32.from_nat(n), U32.from_nat(m), h)) : {U32.to_nat(_) == m : Nat}; An.size.back(j, dj))))
 
-def deep.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +k: Nat, +s: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, g: Al.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(k, Nt.Flat.depth()):
+def deep.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +ea: List<&2, A.Row()>, +k: Nat, +s: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, g: Al.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(k, Nt.Flat.depth()):
   match x g:
     case A.Blk{+u, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, len}}, _}, _}, _}:
       +n = Nt.Flat.size(k)
@@ -92,7 +90,7 @@ def deep.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2,
 def deep.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +k: Nat, +s: Nat, +flat: A.Flat.is(f, ds, max), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), sees: A.Dir.sees(ds, a, t, ea)) -> Sp.Le(k, Nt.Flat.depth()):
   (+b, (+x, (has, (_, at0)))) = sees
   +at = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}}
-  deep.block(f, ds, a, t, ea, k, s, le, b, x, at, Al.dir.block(ds, Nt.Flat.ws(f), b, x, Av.flat.dir(f, ds, max, flat), has))
+  deep.block(f, ds, a, ea, k, s, le, b, x, at, Al.dir.block(ds, Nt.Flat.ws(f), b, x, Av.flat.dir(f, ds, max, flat), has))
 
 # The test of the function
 # ------------------------
@@ -243,15 +241,15 @@ def same.run(+q: Nat, +a1: Nat, +s1: Nat, +ux: Bool, +k: Nat, +t1: A.Sh, +ea1: L
   %e : Nodes(ds, max, s, Node.run(3n+q, x, Nt.Wd.arr{a2, s2, _, uy}, s, fs), x, Nt.Wd.arr{a2, s2, _, uy}, A.Node.tree(A.Els.tree(t1, k, s1, ea1), A.Els.tree(t2, _, s2, ea2)))
   same.go(q, a1, s1, ux, k, t1, ea1, a2, s2, uy, t2, ea2, ds, max, s, fs, env, (%g : Aj.Space(s, Aj.Node(), [x, Nt.Wd.arr{a2, s2, _, uy}]); sp), deep, sees1, l1, sees2, (%g : Sp.Le(Nat.add(Nt.Flat.size(_), s2), A.Els.len(ea2)); l2), (%g : T(s, x, Nt.Wd.arr{a2, s2, _, uy}, True{}); t))
 
-def four() -> {An.Pow(23n) == 8388608 : U32}:
+def four() -> {An.Pow(Nu.n23()) == 8388608 : U32}:
   {==}
 
 def most.of(+d: Nat, +x: U32, e: {An.Pow(d) == x : U32}, le: Sp.Le(d, Nt.Flat.depth())) -> {U32.to_nat(x) == Nt.Flat.size(d) : Nat}:
   %e : {U32.to_nat(_) == Nt.Flat.size(d) : Nat}
   An.pow.nat(d, le)
 
-def lt.most(+k: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608) == True{} : Bool}) -> Sp.Le(1n+k, 23n):
-  lt.of(k, 23n, 8388608, most.of(23n, 8388608, four(), {==}), dk, g)
+def lt.most(+k: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608) == True{} : Bool}) -> Sp.Le(1n+k, Nu.n23()):
+  lt.of(k, Nu.n23(), 8388608, most.of(Nu.n23(), 8388608, four(), {==}), dk, g)
 
 # two arrays
 def both.run(+q: Nat, +a1: Nat, +s1: Nat, +ux: Bool, +k: Nat, +t1: A.Sh, +ea1: List<&2, A.Row()>, +a2: Nat, +s2: Nat, +uy: Bool, +j: Nat, +t2: A.Sh, +ea2: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +env: Env(q, ds, max, s, fs), +sp: Aj.Space(s, Aj.Node(), [Nt.Wd.arr{a1, s1, k, ux}, Nt.Wd.arr{a2, s2, j, uy}]),

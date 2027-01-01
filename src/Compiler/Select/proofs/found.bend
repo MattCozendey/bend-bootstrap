@@ -168,7 +168,7 @@ def num.no(z: Bool, +h: Nt.Home, +u: Nat, +w: Nat, e: {Nt.Fn.is_eq(Nt.Home.fn(h,
     case False{}:
       {==}
     case True{}:
-      +q = Equal.cong(Nt.Fn, Nat, f => Fn.num(f), Nt.Home.fn(h, u), Nt.Home.fn(h, w), F.fn.eq(Nt.Home.fn(h, u), Nt.Home.fn(h, w), e))
+      +q = Equal.cong(Nt.Fn, Nat, f => Fn.num(f), Nt.Home.fn(h, u), Nt.Home.fn(h, w), Sam.fn.eq(Nt.Home.fn(h, u), Nt.Home.fn(h, w), e))
       +q2 = Equal.trans(Nat, u, Fn.num(Nt.Home.fn(h, u)), w, Equal.sym(Nat, Fn.num(Nt.Home.fn(h, u)), u, num.fn(h, u)), Equal.trans(Nat, Fn.num(Nt.Home.fn(h, u)), Fn.num(Nt.Home.fn(h, w)), w, q, num.fn(h, w)))
       +n1 = {(%q2 : {Nat.is_eq(_, w) == False{} : Bool}; lt) : {Nat.is_eq(w, w) == False{} : Bool}}
       Equal.trans(Bool, True{}, Nat.is_eq(w, w), False{}, Equal.sym(Bool, Nat.is_eq(w, w), True{}, K.eq.refl(w)), n1)
@@ -239,10 +239,10 @@ def blks(+h: Nt.Home, +fn: Nt.Fn, +u: Nat, +v: Nat, +pre: List<&2, Fl.Block>, +b
 def home.of(b: Fl.Block, +rest: List<&2, Fl.Block>, h: Nt.Home, +u: Nat, +n: F.T(Fl.Block.is_at(b, Nt.Home.fn(h, u)))) -> {Sl.Blocks.home(Con{b, rest}) == h : Nt.Home}:
   match b h:
     case Fl.Block{+g, +w, +m, +c} Nt.Home.def{+s, +k}:
-      %Equal.sym(Nt.Fn, g, Nt.Fn.def{s, k, u}, F.fn.eq(g, Nt.Fn.def{s, k, u}, n)) : {Sl.Blocks.home(Con{Fl.Block{_, w, m, c}, rest}) == Nt.Home.def{s, k} : Nt.Home}
+      %Equal.sym(Nt.Fn, g, Nt.Fn.def{s, k, u}, Sam.fn.eq(g, Nt.Fn.def{s, k, u}, n)) : {Sl.Blocks.home(Con{Fl.Block{_, w, m, c}, rest}) == Nt.Home.def{s, k} : Nt.Home}
       {==}
     case Fl.Block{+g, +w, +m, +c} Nt.Home.rt{}:
-      %Equal.sym(Nt.Fn, g, Nt.Fn.rt{u}, F.fn.eq(g, Nt.Fn.rt{u}, n)) : {Sl.Blocks.home(Con{Fl.Block{_, w, m, c}, rest}) == Nt.Home.rt{} : Nt.Home}
+      %Equal.sym(Nt.Fn, g, Nt.Fn.rt{u}, Sam.fn.eq(g, Nt.Fn.rt{u}, n)) : {Sl.Blocks.home(Con{Fl.Block{_, w, m, c}, rest}) == Nt.Home.rt{} : Nt.Home}
       {==}
 
 # The functions of the parts
@@ -386,7 +386,7 @@ def st.open(st: List<&2, Fl.Block>, n: F.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs
     case Nil{}:
       {==}
     case Con{Fl.Block{+g, +w, +m, +c}, +rest}:
-      %Equal.sym(Nt.Fn, g, Nt.Fn.rt{Fs.Prog.start()}, F.fn.eq(g, Nt.Fn.rt{Fs.Prog.start()}, K.and.l(Fl.Block.is_at(Fl.Block{g, w, m, c}, Nt.Home.fn(Nt.Home.rt{}, Fs.Prog.start())), Fs.Blocks.are_of(rest, Nt.Home.rt{}, 1n+Fs.Prog.start()), n))) :
+      %Equal.sym(Nt.Fn, g, Nt.Fn.rt{Fs.Prog.start()}, Sam.fn.eq(g, Nt.Fn.rt{Fs.Prog.start()}, K.and.l(Fl.Block.is_at(Fl.Block{g, w, m, c}, Nt.Home.fn(Nt.Home.rt{}, Fs.Prog.start())), Fs.Blocks.are_of(rest, Nt.Home.rt{}, 1n+Fs.Prog.start()), n))) :
         {Sl.Blocks.are_open(Con{Fl.Block{_, w, m, c}, rest}) == False{} : Bool}
       {==}
 

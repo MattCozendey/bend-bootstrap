@@ -3,9 +3,10 @@
 
 import Base
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/nodes.bend as N
 import ./rel.bend as R
 import ./code_kit.bend as Ki
@@ -87,25 +88,7 @@ def one.in(v: Cd.Val) -> Ki.Le(one(v), in(v)):
 
 # the list b ends with an argument more, so it has a cell
 def list.more(b: Cd.Val, -d: Bool, -y: Cd.Val, -n: Nat, -r: Nat) -> {Sp.List.words(Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{})), n, r) == 2n+Nat.add(n, r) : Nat}:
-  match b:
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.eq(Nat, b, x => Sp.List.words(Cd.Val.append(x, N.ar(d, y, Cd.Val.nil{})), n, r), _ => 2n+Nat.add(n, r), {==})
 
 def snoc.con(+a: Cd.Val, +b: Cd.Val, +d: Bool, +y: Cd.Val) -> {one(Cd.Val.append(Cd.Val.con{a, b}, N.ar(d, y, Cd.Val.nil{}))) == 2n+Nat.add(one(a), one(Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{})))) : Nat}:
   list.more(b, d, y, one(a), one(Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{}))))

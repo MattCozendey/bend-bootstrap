@@ -1,0 +1,394 @@
+# The jumps of a lane that have to do with forks: the statements
+# ==============================================================
+#
+# UNFINISHED: definitions and statements only (W4 of handover/stop/lemmas.txt). A statement is a Type here, X.law; a proof has this type.
+#
+# The state is ./lanes_state.bend, which speaks of the time between two dispatches. This file speaks of one turn: the variables of the lane hold what
+# its slice holds there (Tracks). The code runs as lane 0 on the view of the slice. A task may always forget an offer that it only made: nobody asks for its value then. So
+# most jumps keep the task, or leave out its last entry.
+#
+# NOT HERE: Finish, Leave, Late, Adopt and Park. Where a jump goes on with one of them, its statement says in which state that code starts.
+
+import Base
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Native/calls.bend as Nc
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../shared/word.bend as Wo
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/impl.bend as Sh
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/impl.bend as Ma
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/lets.bend as Le
+import ../../Machine/proofs/stores.bend as St
+import ../../tuning.bend as Tune
+import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/state.bend as Ls
+import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/numop.bend as Q
+import ./lanes_state.bend as S
+import ./lanes_words.bend as Lw
+
+# Running a piece of the turn
+# ---------------------------
+
+# the code c takes the variables vs and the buffers v to ws and u
+def Runs(c: Sh.Code, +vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
+  {Me.Code.run(c, 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}
+
+# i is one of js
+def Word.in(js: List<&2, U32>, +i: U32) -> Data:
+  match js:
+    case Nil{}:
+      Empty
+    case Con{+j, rest}:
+      Gc.Alt({i == j : U32}, Word.in(rest, i))
+
+def Stores.in(cs: St.Stores(), +js: List<&2, U32>, +ks: List<&2, U32>) -> Data:
+  match cs:
+    case Nil{}:
+      Unit
+    case Con{St.Store{+b, +i, _}, rest}:
+      Gc.And(Gc.Alt(Gc.And({b == 0 : U32}, Word.in(js, i)), Gc.And({b == 1 : U32}, Word.in(ks, i))), Stores.in(rest, js, ks))
+
+# the buffers u are v after some writes, each to one of the words js of control or ks of the cells
+def Writes(+v: Mm.Buffers, +u: Mm.Buffers, +js: List<&2, U32>, +ks: List<&2, U32>) -> Data:
+  Hp.Ex(St.Stores(), cs => Gc.And({u == St.After(cs, v) : Mm.Buffers}, Gc.And(St.There(cs, v), Stores.in(cs, js, ks))))
+
+# the variables ws are vs after some of js were set
+def Sets(+vs: List<&2, U32>, +ws: List<&2, U32>, +js: List<&2, U32>) -> Data:
+  Hp.Ex(Le.Sets(), us => Gc.And({ws == Le.Puts(us, vs) : List<&2, U32>}, Gc.And(Le.Yes(Le.Sets.ok(us)), Le.Yes(Le.Sets.of(us, js)))))
+
+# The entries in the variables
+# ----------------------------
+
+# how many entries are offers or the own work, and how many there are
+def Offered(own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>) -> Nat:
+  Nat.add(S.Own.count(own), List.length(&2, S.Entry, es))
+
+def Count(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>) -> Nat:
+  Nat.add(Offered(own, es), List.length(&2, S.Noted, xs))
+
+# the word of the buffer of the cells where the frame of the entry i is
+def Root(+s: S.Space, +i: Nat) -> U32:
+  Ls.At(S.Space.watch(s, i))
+
+# the last entry: its frame is in the variable Watch, and its phase in Phase, when it is an offer or the own work
+def Last(n: Nat, +k: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +s: S.Space) -> Data:
+  match n:
+    case 0n:
+      Gc.And(S.Vars.has(vs, G.Watch(), 4294967295), S.Vars.has(vs, G.Phase(), 0))
+    case 1n++p:
+      Hp.Ex(U32, w => Gc.And({Me.Read(v, 1, Root(s, p)) == Some{w} : Maybe<&2, U32>}, Gc.And(S.Vars.has(vs, G.Watch(), w),
+        Gc.Alt(Gc.And({Nat.is_eq(1n+p, k) == True{} : Bool}, Hp.Ex(U32, f => Gc.And(S.Link.is(v, two, Gr.U(Nat.add(65n, Nat.double(p))), f), S.Vars.has(vs, G.Phase(), f)))),
+          Gc.And({Nat.is_eq(1n+p, k) == False{} : Bool}, S.Vars.has(vs, G.Phase(), 0))))))
+
+def Bit(b: Bool) -> U32:
+  S.Bit(b)
+
+# THE LANE TRACKS its task: own, the offers es and the forks xs that it noted. enters: it is in the frame of its last entry, on the way to the call beside.
+# The words are those of S.Task.words, but how many there are and Join are in variables during a dispatch
+def Tracks(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +hole: Bool, +enters: Bool, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +c: S.Cells, +s: S.Space) -> Data:
+  match c:
+    case S.Cells{+m, +shown, _, _}:
+      +k = Offered(own, es)
+      Gc.And(Gc.And(S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(S.Vars.has(vs, G.On(), 1), Gc.And(S.Vars.has(vs, G.Ent(), Gr.U(Count(own, es, xs))), Gc.And(S.Vars.has(vs, G.Fc(), Gr.U(k)), S.Vars.has(vs, G.Join(), Bit(enters)))))),
+        Gc.And(Last(Count(own, es, xs), k, vs, v, two, s), Gc.And(S.Own.at(own, v, two), Gc.And(S.Offers.at(es, v, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own))))),
+          Gc.And(S.Watched.at(S.Watched.own(own, hole, S.Watched.entries(es, S.Watched.noted(xs))), m, S.Space.lay(s), shown, S.Space.watch(s, 0n)), Gc.And(S.Space.at(n, v, s), Lw.Words(m, n, ms, v, 1, 0n)))))))
+
+# the word l, h is a pointer to the frame f on the frames fs
+def Frame.word(+n: Lr.Nums, +c: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +l: U32, +h: U32) -> Data:
+  match c:
+    case S.Cells{+m, +shown, _, _}:
+      Hp.Ex(Nt.Wd, w => Gc.And(Lr.Is(n, w, l, h), S.Holds(m, S.Space.lay(s), shown, Re.Frames.tree(Con{f, fs}), w)))
+
+# The entries can still grow: G.Entries.most
+def Room(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>) -> Data:
+  Gc.And(Gc.Le(Count(own, es, xs), 24n), Gc.Le(Offered(own, es), 8n))
+
+def Cells.lanes(c: S.Cells) -> List<&2, S.Lane>:
+  match c:
+    case S.Cells{_, _, _, ss}:
+      ss
+
+# the buffer of the cells has q pages, as Ls.Counts says it, and the word a of 64 bits is in them
+def Reaches(+v: Mm.Buffers, +a: Nat) -> Data:
+  Hp.Ex(Nat, q => Gc.And({N.fits(Nu.n16(), q) == True{} : Bool}, Gc.And({W.Size(v, 1) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>}, Gc.Le(1n+a, Q.times2(13n, q)))))
+
+# the lane l has the memory s. So its watched frames are words that the buffer of the cells has, and that no cell and no other lane has: a jump writes there
+def Stands(+l: Nat, +c: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
+  Gc.And(S.Cells.fine(Tune.layout(), c), Gc.And({S.Spaces.of(Cells.lanes(c), l) == Some{s} : Maybe<&2, S.Space>}, Reaches(v, S.Space.watch(s, 958n))))
+
+# Note and Pushed
+# ---------------
+
+# what Note, and Top after it, may change: variables, and words of the watched frames
+def Note.vars() -> List<&2, U32>:
+  [G.U0(), G.Ent(), G.Again(), G.Aged(), G.Fc(), G.Ripe(), G.Spec(), G.Ready(), G.Watch(), G.Phase()]
+
+def Note.words(+s: S.Space, +i: Nat) -> List<&2, U32>:
+  [Root(s, i), U32.inc(Root(s, i)), U32.sub(Root(s, 0n), 2)]
+
+# the list with one more fork, or the same one
+def Noted.next(+xs: List<&2, S.Noted>, +f: Fl.Frame, +fs: S.Frames(), +ys: List<&2, S.Noted>) -> Data:
+  Gc.Alt({ys == xs : List<&2, S.Noted>}, {ys == List.append(&2, S.Noted, xs, [S.Noted{f, fs}]) : List<&2, S.Noted>})
+
+# after the code c the lane tracks the same task, with ys in place of xs
+def Notes(c: Sh.Code, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +f: Fl.Frame, +fs: S.Frames(), +js: List<&2, U32>) -> Type:
+  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, S.Noted>, ys => Sigma<List<&2, Nt.Wd>, m =>
+    Runs(c, vs, v, ws, u) & Noted.next(xs, f, fs, ys) & Room(own, es, ys) & Tracks(own, es, ys, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) &
+      S.Wrote(S.Cells.mem(cs), m, [Gc.Spot{Nat.sub(S.Space.watch(s, 0n), 1n), 25n}]) & Sets(vs, ws, js) & Writes(v, u, Nil{}, Note.words(s, Count(own, es, xs)))>>>>
+
+# A FORK IS NOTED before a jump goes on under it, or it is left out: the task does not change
+def Note.law() -> Type:
+  @+lane: Nat -> @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) ->
+  S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> S.Vars.has(vs, G.Again(), 0) -> Frame.word(n, cs, s, f, fs, l, h) ->
+  Notes(G.Seq(G.Note(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Note.vars())
+
+# A NEW FRAME that is a fork is noted at once. The result of Op.new is in RL and RH
+def Pushed.law() -> Type:
+  @+lane: Nat -> @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) ->
+  S.Vars.has(vs, Ma.RL(), l) -> S.Vars.has(vs, Ma.RH(), h) -> S.Vars.has(vs, G.Again(), 0) -> Frame.word(n, cs, s, f, fs, l, h) ->
+  Notes(G.Seq(G.Pushed(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, f, fs, Con{G.KL(), Con{G.KH(), Note.vars()}})
+
+# IN THE FRAME OF ITS LAST ENTRY, on the way to the call beside, a lane notes no new frame
+def Pushed.still.law() -> Type:
+  @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+hole: Bool -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Tracks(own, es, xs, hole, True{}, vs, v, n, ms, two, cs, s) -> @+l: U32 -> @+h: U32 -> @+g: U32 -> @+sp: U32 -> S.Vars.has(vs, Ma.RL(), l) -> S.Vars.has(vs, Ma.RH(), h) -> S.Vars.has(vs, Ma.Sp(), sp) ->
+  {Me.Read(v, 1, U32.add(U32.shrn(l, 2n), 1)) == Some{g} : Maybe<&2, U32>} -> Runs(G.Pushed(), vs, v, vs, v)
+
+# Say
+# ---
+
+def Read.some(+v: Mm.Buffers, +b: U32, +i: U32) -> Data:
+  Hp.Ex(U32, x => {Me.Read(v, b, i) == Some{x} : Maybe<&2, U32>})
+
+# the word i of the links of the slice, as a place in control
+def Link.word(+two: Nat, +i: U32) -> U32:
+  U32.add(Gr.U(Sl.Slice.links(two)), i)
+
+# the bank b is the one that this dispatch reads; the next one reads the other
+def Other(+b: U32) -> U32:
+  U32.xor(b, 1)
+
+# THE LANE SAYS x OF ITS OWN WORK, with the record id: in the bank of the next dispatch; the other one gets it in the next dispatch, by the two words of the echo
+def Say.law() -> Type:
+  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+two: Nat -> @+id: Nat -> @+b: U32 -> @+x: U32 -> S.Vars.has(vs, G.Rel(), Gr.U(Sl.Slice.links(two))) -> S.Vars.has(vs, G.Bank(), b) -> {U32.is_lt(b, 2) == True{} : Bool} ->
+  S.Link.is(v, two, G.At.own(), S.Bytes(id)) -> {N.fits(Nu.n32(), Nat.mul(8n, id)) == True{} : Bool} -> Read.some(v, 1, U32.add(Ls.At(id), U32.add(2, Other(b)))) ->
+  Read.some(v, 0, Link.word(two, G.At.echo())) -> Read.some(v, 0, Link.word(two, U32.inc(G.At.echo()))) -> Read.some(v, 0, Link.word(two, 17)) ->
+  Sigma<Mm.Buffers, u => Runs(G.Say(Ma.K(x), Ma.End()), vs, v, vs, u) & S.Note.is(u, id, U32.add(2, Other(b)), x) & S.Link.is(u, two, G.At.echo(), U32.add(S.Bytes(id), U32.shln(U32.add(2, b), 2n))) &
+    S.Link.is(u, two, U32.inc(G.At.echo()), x) & S.Link.is(u, two, 17, 0) & Writes(v, u, [Link.word(two, G.At.echo()), Link.word(two, U32.inc(G.At.echo())), Link.word(two, 17)], [U32.add(Ls.At(id), U32.add(2, Other(b)))])>
+
+# Back
+# ----
+
+# es and xs without the last entry of both
+def Popped(+es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +as: List<&2, S.Entry>, +ys: List<&2, S.Noted>) -> Data:
+  Gc.Alt(Gc.And({as == es : List<&2, S.Entry>}, Hp.Ex(S.Noted, z => {xs == List.append(&2, S.Noted, ys, [z]) : List<&2, S.Noted>})),
+    Gc.And(Gc.And({xs == Nil{} : List<&2, S.Noted>}, {ys == Nil{} : List<&2, S.Noted>}), Hp.Ex(S.Entry, e => {es == List.append(&2, S.Entry, as, [e]) : List<&2, S.Entry>})))
+
+# the word of the record of an entry that says that nobody needs its value any more
+def Dropped(es: List<&2, S.Entry>, +b: U32) -> List<&2, U32>:
+  match es:
+    case Nil{}:
+      Nil{}
+    case Con{S.Entry.closed{_, _}, rest}:
+      Dropped(rest, b)
+    case Con{S.Entry{+id, _, _, _}, rest}:
+      Con{U32.add(Ls.At(id), U32.add(9, Other(b))), Dropped(rest, b)}
+
+# the lane forgets its last entry. The words of the records may change, but only those of offers that it had
+def Pops(c: Sh.Code, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +vs: List<&2, U32>, +v: Mm.Buffers, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +cs: S.Cells, +s: S.Space, +b: U32) -> Type:
+  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, S.Entry>, as => Sigma<List<&2, S.Noted>, ys => Sigma<List<&2, Nt.Wd>, m =>
+    Runs(c, vs, v, ws, u) & Popped(es, xs, as, ys) & Tracks(own, as, ys, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) &
+      Sets(vs, ws, Con{G.Join(), Con{G.T2(), Note.vars()}}) & Writes(v, u, Nil{}, Con{U32.sub(Root(s, 0n), 2), Dropped(es, b)})>>>>>
+
+# the phase of the last entry, and whether the frame l is the one that it watches
+def Last.is(+vs: List<&2, U32>, +x: U32, +w: U32) -> Data:
+  Gc.And(S.Vars.has(vs, G.Phase(), x), S.Vars.has(vs, G.Watch(), w))
+
+# the offers can be written: the word of each of their records is there
+def Records.there(es: List<&2, S.Entry>, +v: Mm.Buffers, +b: U32) -> Data:
+  match es:
+    case Nil{}:
+      Unit
+    case Con{S.Entry.closed{_, _}, rest}:
+      Records.there(rest, v, b)
+    case Con{S.Entry{+id, _, _, _}, rest}:
+      Gc.And(Gc.And(Gc.Le(1n, id), Read.some(v, 1, U32.add(Ls.At(id), U32.add(9, Other(b))))), Records.there(rest, v, b))
+
+# A VALUE GOES BACK TO ANOTHER FRAME than the one of the last entry: nothing has to do with forks
+def Back.past.law() -> Type:
+  @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> @+x: U32 -> @+w: U32 -> Last.is(vs, x, w) -> {U32.is_eq(l, w) == False{} : Bool} -> Runs(G.Back(), vs, v, vs, v)
+
+# IT GOES TO THE FRAME OF AN OFFER THAT ANOTHER LANE HAS: the next jump under a frame is the call beside. The task goes on by Flow, with the value in the frame
+def Back.enters.law() -> Type:
+  @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> Last.is(vs, 1, l) ->
+  Sigma<List<&2, U32>, ws => Runs(G.Back(), vs, v, ws, v) & Tracks(own, es, xs, False{}, True{}, ws, v, n, ms, two, cs, s) & Sets(vs, ws, [G.Join()])>
+
+# IT GOES TO THE FRAME OF ANOTHER ENTRY: the frame has its value, so it is no fork any more. A call that the lane ran itself has ended
+def Back.pops.law() -> Type:
+  @+lane: Nat -> @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, xs) -> Stands(lane, cs, s, v) -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> S.Vars.has(vs, G.Again(), 0) -> @+b: U32 -> S.Vars.has(vs, G.Bank(), b) -> Records.there(es, v, b) ->
+  @+x: U32 -> Last.is(vs, x, l) -> {U32.is_eq(x, 1) == False{} : Bool} -> {U32.is_eq(x, 3) == False{} : Bool} -> Pops(G.Seq(G.Back(), G.Top.late()), own, es, xs, vs, v, n, ms, two, cs, s, b)
+
+# THE OWN WORK HAS ITS VALUE: Finish starts in the same state
+def Back.finish.law() -> Type:
+  @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+xs: List<&2, S.Noted> -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+f: Fl.Frame -> @+fs: S.Frames() -> @+l: U32 -> @+h: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Tracks(own, es, xs, False{}, False{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> Last.is(vs, 3, l) ->
+  {Me.Code.run(G.Back(), 0, 0, 0, vs, v) == Me.Code.run(G.Finish(), 0, 0, 0, vs, v) : Maybe<&2, Me.St>}
+
+# A LANE IN THE FRAME OF AN OFFER ends a call before it comes to the call beside. By Offer.fine this does not happen; the code forgets the entry
+def Back.first() -> Sh.Code:
+  Ma.Let(G.Join(), G.K(0), Sh.Code.if{Ma.Eq(G.V(G.Phase()), G.K(3)), G.GiveUp(), G.Seq(G.Pop(), G.Top.late()), Ma.End()})
+
+# Under and Before
+# ----------------
+
+# A JUMP UNDER A FRAME is the call beside, when the lane is in the frame of its last entry, and else a call whose frame may be a fork
+def Under.law() -> Type:
+  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+enters: Bool -> S.Vars.has(vs, G.Join(), Bit(enters)) ->
+  {Me.Code.run(G.Under(), 0, 0, 0, vs, v) == Bool.pick(Maybe<&2, Me.St>, enters, Me.Code.run(G.Beside(), 0, 0, 0, vs, v), Me.Code.run(G.Note(), 0, 0, 0, vs, v)) : Maybe<&2, Me.St>}
+
+# what Before does, once it knows the frame l, h of the jump
+type Way is Data:
+  # a value goes back to the frame
+  Way.back{}
+  # a call goes on under it
+  Way.under{}
+  # the jump does not go on with a frame
+  Way.none{}
+
+def Way.code(w: Way) -> Sh.Code:
+  match w:
+    case Way.back{}:
+      G.Back()
+    case Way.under{}:
+      G.Under()
+    case Way.none{}:
+      Ma.End()
+
+def Goto() -> U32:
+  Ma.Op.number(Ma.Op.goto_one{})
+
+def Jump.is_goto(+c: U32) -> Bool:
+  U32.is_eq(c, Goto())
+
+# the word of the frame under which the instruction c goes on: the first operand of a jump with one value, else the second one
+def Jump.word(+c: U32, +x: U32, +y: U32) -> U32:
+  Bool.pick(U32, U32.is_eq(U32.and(c, 127), Ma.Op.number(Ma.Op.jump_one{})), x, y)
+
+# whether the high half h is of a pointer to a frame
+def Jump.is_frame(+h: U32) -> Bool:
+  U32.is_eq(U32.shrn(h, 7n), Wo.Kind.frame())
+
+# a goto to the function of the frame itself is a return: xl is where it goes to, and g the first word of the frame
+def Jump.way(+c: U32, +xl: U32, +h: U32, +g: U32) -> Way:
+  Bool.pick(Way, Jump.is_frame(h), Bool.pick(Way, Bool.and(Jump.is_goto(c), U32.is_eq(g, xl)), Way.back{}, Way.under{}), Way.none{})
+
+# BEFORE A JUMP THE LANE KNOWS ITS FRAME l, h, and does what the way says. Not for a goto of the first word of a collection (1920) or to the bottom frame, the end of a turn, and
+# not when the first lane has a late value: these are other lemmas. c: the word of the instruction without its operands; d: where it goes to when that is known
+def Before.law() -> Type:
+  @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: U32 -> @+xl: U32 -> @+xh: U32 -> @+yl: U32 -> @+yh: U32 -> @+d: U32 -> @+g: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} ->
+  S.Vars.has(vs, Ma.Code(), c) -> S.Vars.has(vs, Ma.XL(), xl) -> S.Vars.has(vs, Ma.XHi(), xh) -> S.Vars.has(vs, Ma.YL(), yl) -> S.Vars.has(vs, Ma.YHi(), yh) -> S.Vars.has(vs, Ma.PD(), d) ->
+  {Bool.and(Jump.is_goto(c), U32.is_eq(xh, 1920)) == False{} : Bool} -> {Bool.and(Jump.is_goto(c), U32.is_eq(Jump.word(c, xl, yl), G.Bottom.bytes())) == False{} : Bool} ->
+  Gc.Alt({Jump.is_frame(Jump.word(c, xh, yh)) == False{} : Bool}, {Me.Read(v, 1, U32.shrn(Jump.word(c, xl, yl), 2n)) == Some{g} : Maybe<&2, U32>}) ->
+  Sigma<List<&2, U32>, ws => Sets(vs, ws, [G.KL(), G.KH(), G.KF(), G.Goes()]) & S.Vars.has(ws, G.KL(), Jump.word(c, xl, yl)) & S.Vars.has(ws, G.KH(), Jump.word(c, xh, yh)) &
+    S.Vars.has(ws, G.KF(), Bool.pick(U32, Jump.is_goto(c), xl, d)) & S.Vars.has(ws, G.Goes(), U32.or(Bit(Jump.is_goto(c)), U32.shrn(c, 7n))) &
+      @+ds: List<&2, U32> -> @+u: Mm.Buffers -> Runs(Way.code(Jump.way(c, xl, Jump.word(c, xh, yh), g)), ws, v, ds, u) -> S.Vars.has(ds, G.Late.var(), 0) -> Runs(G.Before(), vs, v, ds, u)>
+
+# Beside
+# ------
+
+# the word l, h points to the frames of the call beside r, on the frames fs
+def Beside.frame(+n: Lr.Nums, +c: S.Cells, +s: S.Space, +r: Nc.Beside, +fs: S.Frames(), +l: U32, +h: U32) -> Data:
+  match c:
+    case S.Cells{+m, +shown, _, _}:
+      Hp.Ex(Nt.Wd, w => Gc.And(Lr.Is(n, w, l, h), S.Holds(m, S.Space.lay(s), shown, Re.Frames.tree(Nc.Beside.frames(r, fs)), w)))
+
+# n words of control from the word i on
+def Locals.words(n: Nat, +i: U32) -> List<&2, U32>:
+  match n:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      Con{i, Locals.words(p, U32.inc(i))}
+
+def Locals.some(n: Nat, +v: Mm.Buffers, +i: U32) -> Data:
+  match n:
+    case 0n:
+      Unit
+    case 1n+p:
+      Gc.And(Read.some(v, 0, i), Locals.some(p, v, U32.inc(i)))
+
+# the first words of the frame at fp can be written
+def Locals.there(+n: Nat, +v: Mm.Buffers, +fp: U32) -> Data:
+  Locals.some(n, v, U32.shln(fp, 1n))
+
+def Locals.are(xs: List<&2, U32>, +v: Mm.Buffers, +i: U32) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{x, rest}:
+      Gc.And({Me.Read(v, 0, i) == Some{x} : Maybe<&2, U32>}, Locals.are(rest, v, U32.inc(i)))
+
+# the walk of Beside from the frame l, h down to the frame stop finds the frame r of the call beside: F3 of lemmas.txt, a premise here
+def Finds(+v: Mm.Buffers, +vs: List<&2, U32>, +gl: U32, +gh: U32) -> Type:
+  Sigma<List<&2, U32>, ws => Runs(G.Seq(G.Below(), G.Seq(G.Below(), G.Seq(G.Below(), G.Seq(G.Below(), G.Below())))), vs, v, ws, v) & S.Vars.has(ws, G.Came(), 1) & S.Vars.has(ws, G.GL(), gl) & S.Vars.has(ws, G.GH(), gh) & {U32.is_eq(gl, 0) == False{} : Bool} &
+    Sets(vs, ws, [G.T(), G.T2(), G.CL(), G.CH(), G.GL(), G.GH(), G.Came()])>
+
+# the variables where the walk starts
+def Walk.vars(+vs: List<&2, U32>, +l: U32, +h: U32, +stop: U32) -> List<&2, U32>:
+  S.Vars.put(S.Vars.put(S.Vars.put(S.Vars.put(S.Vars.put(S.Vars.put(S.Vars.put(vs, G.Join(), 0), G.GL(), 0), G.Came(), 0), G.CL(), l), G.CH(), h), G.T(), 1), G.Stop(), stop)
+
+def Beside.vars() -> List<&2, U32>:
+  List.append(&2, U32, [G.Join(), G.T(), G.T2(), G.CL(), G.CH(), G.GL(), G.GH(), G.Came(), G.Stop(), G.J()], Note.vars())
+
+# the frame of a last entry, and the frame below it where the walk ends
+def Walks(+vs: List<&2, U32>, +v: Mm.Buffers, +s: S.Space, +p: Nat, +l: U32, +h: U32, +gl: U32, +gh: U32) -> Type:
+  Sigma<U32, w => Sigma<U32, z => {Me.Read(v, 1, Root(s, p)) == Some{w} : Maybe<&2, U32>} & {Me.Read(v, 1, U32.add(U32.shrn(w, 2n), 2)) == Some{z} : Maybe<&2, U32>} & Finds(v, Walk.vars(vs, l, h, z), gl, gh)>>
+
+# THE OWN WORK COMES TO ITS CALL BESIDE b, on the frames fs below the frame of the offer: from now on the lane watches the frame of this call. l, h: the frame under which the call goes on
+def Beside.own.law() -> Type:
+  @+lane: Nat -> @+id: Nat -> @+o: S.Offer -> @+fs: S.Frames() -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space -> @+l: U32 -> @+h: U32 -> @+gl: U32 -> @+gh: U32 ->
+  {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Stands(lane, cs, s, v) -> Tracks(Some{S.Own{id, o, fs}}, Nil{}, Nil{}, True{}, True{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> S.Vars.has(vs, G.Again(), 0) -> Walks(vs, v, s, 0n, l, h, gl, gh) -> Beside.frame(n, cs, s, S.Offer.beside(o), fs, gl, gh) ->
+  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m => Runs(G.Beside(), vs, v, ws, u) & Tracks(Some{S.Own{id, o, fs}}, Nil{}, Nil{}, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) &
+    Sets(vs, ws, Beside.vars()) & Writes(v, u, Nil{}, [Root(s, 0n), U32.inc(Root(s, 0n))])>>>
+
+# the last entry is the offer id, which another lane has, and r is the call beside with the value that came to the frame
+def Last.given(+es: List<&2, S.Entry>, +as: List<&2, S.Entry>, +id: Nat, +o: S.Offer, +fs: S.Frames()) -> Data:
+  {es == List.append(&2, S.Entry, as, [S.Entry{id, o, S.Phase.given{}, fs}]) : List<&2, S.Entry>}
+
+# THE VALUE IS THERE: the lane goes on with the frame of the call beside, as Ss.Give.call(y, frames) does (S Task.waits and Task.gets). x: the word of the value in the record
+def Beside.gets.law() -> Type:
+  @+lane: Nat -> @+own: Maybe<&2, S.Own> -> @+es: List<&2, S.Entry> -> @+as: List<&2, S.Entry> -> @+id: Nat -> @+o: S.Offer -> @+r: Nc.Beside -> @+fs: S.Frames() -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+l: U32 -> @+h: U32 -> @+gl: U32 -> @+gh: U32 -> @+xl: U32 -> @+xh: U32 -> @+b: U32 -> @+fp: U32 -> @+at: U32 -> Last.given(es, as, id, o, fs) ->
+  {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(own, es, Nil{}) -> Stands(lane, cs, s, v) -> Tracks(own, es, Nil{}, False{}, True{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> S.Vars.has(vs, G.Again(), 0) -> S.Vars.has(vs, G.Bank(), b) -> S.Vars.has(vs, Ma.Fp(), fp) -> Records.there(es, v, b) ->
+  Walks(vs, v, s, Nat.sub(Offered(own, es), 1n), l, h, gl, gh) -> Beside.frame(n, cs, s, r, fs, gl, gh) ->
+  S.Note.is(v, id, U32.add(2, b), 2) -> S.Note.is(v, id, 4, xl) -> S.Note.is(v, id, 5, xh) -> {Me.Read(v, 1, U32.shrn(gl, 2n)) == Some{at} : Maybe<&2, U32>} -> Locals.there(4n, v, fp) ->
+  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m => Runs(G.Seq(G.Beside(), G.Top.late()), vs, v, ws, u) & Tracks(own, as, Nil{}, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) &
+    S.Vars.has(ws, G.Taken(), 1) & S.Vars.has(ws, Ma.Next(), U32.inc(at)) & Locals.are([xl, xh, gl, gh], u, U32.shln(fp, 1n)) & Sets(vs, ws, List.append(&2, U32, [G.KL(), G.KH(), G.Taken(), Ma.Next(), Ma.Many.var()], Beside.vars())) &
+      Writes(v, u, Locals.words(4n, U32.shln(fp, 1n)), Con{U32.sub(Root(s, 0n), 2), Dropped(es, b)})>>>
+
+# THE FIRST LANE RUNS THE CALL BESIDE ITSELF, as it waited long enough: S Task.alone. It watches the frame of this call then
+def Beside.alone.law() -> Type:
+  @+lane: Nat -> @+es: List<&2, S.Entry> -> @+as: List<&2, S.Entry> -> @+id: Nat -> @+o: S.Offer -> @+r: Nc.Beside -> @+fs: S.Frames() -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+cs: S.Cells -> @+s: S.Space ->
+  @+l: U32 -> @+h: U32 -> @+gl: U32 -> @+gh: U32 -> @+b: U32 -> @+j: U32 -> @+solo: U32 -> @+ready: U32 -> Last.given(es, as, id, o, fs) ->
+  {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Room(None{}, es, Nil{}) -> Stands(lane, cs, s, v) -> Tracks(None{}, es, Nil{}, False{}, True{}, vs, v, n, ms, two, cs, s) -> S.Vars.has(vs, G.KL(), l) -> S.Vars.has(vs, G.KH(), h) -> S.Vars.has(vs, G.Again(), 0) -> S.Vars.has(vs, G.Bank(), b) -> S.Vars.has(vs, G.Me(), 0) -> S.Vars.has(vs, G.Aside(), 0) ->
+  Walks(vs, v, s, Nat.sub(List.length(&2, S.Entry, es), 1n), l, h, gl, gh) -> Beside.frame(n, cs, s, r, fs, gl, gh) ->
+  S.Note.is(v, id, U32.add(2, b), j) -> {U32.is_lt(j, 2) == True{} : Bool} -> S.Vars.has(vs, G.Ready(), ready) -> {U32.and(U32.shrn(ready, Nat.sub(List.length(&2, S.Entry, es), 1n)), 1) == 0 : U32} ->
+  S.Link.is(v, two, G.At.solo(), solo) -> {U32.is_eq(solo, 0) == False{} : Bool} ->
+  Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m => Runs(G.Seq(G.Beside(), G.Top.late()), vs, v, ws, u) &
+    Tracks(None{}, List.append(&2, S.Entry, as, [S.Entry{id, o, S.Phase.self{r}, fs}]), Nil{}, False{}, False{}, ws, u, n, ms, two, S.Cells.with(cs, m), s) & Sets(vs, ws, Beside.vars()) &
+      Writes(v, u, [Link.word(two, G.At.solo()), Link.word(two, Gr.U(Nat.add(63n, Nat.double(List.length(&2, S.Entry, es)))))], [Root(s, Nat.sub(List.length(&2, S.Entry, es), 1n)), U32.inc(Root(s, Nat.sub(List.length(&2, S.Entry, es), 1n))), U32.sub(Root(s, 0n), 2)])>>>

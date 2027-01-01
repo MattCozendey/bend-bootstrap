@@ -5,6 +5,7 @@
 # to the result, or builds a name first, or tests one.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/proofs/kit.bend as K
@@ -38,6 +39,7 @@ import ./call_fit.bend as Fi
 import ./call_form.bend as Cf
 import ./call_ret.bend as Re
 import ./call_state.bend as Cs
+import ../../../Shared/proofs/nums.bend as Nms
 
 # All arguments
 # -------------
@@ -143,7 +145,7 @@ def guard.if(b: Bool, +u: Nt.Num, +w: Fl.Val, +a: Fl.Atom, +nd: Dr.Node, +so: Dr
     case False{}:
       Unit{}
 
-def ent.built(-e0: Dr.Ent, -at: Maybe<&2, Fl.Atom>, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: R.EntOk(Dr.Ent{at, nd, so, up}, x, i, env, r, v)) -> R.Built(at, nd, R.Cx.env(x), env, v):
+def ent.built(-at: Maybe<&2, Fl.Atom>, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: R.EntOk(Dr.Ent{at, nd, so, up}, x, i, env, r, v)) -> R.Built(at, nd, R.Cx.env(x), env, v):
   (_, h1) = h
   (b, _) = h1
   b
@@ -165,7 +167,7 @@ def guard.ent(e0: Dr.Ent, +i: Nat, +u: Nt.Num, +a: Fl.Atom, +run: Dr.Run, +fs: L
       %Equal.sym(Maybe<&2, Fl.Atom>, at, Some{a}, qa) : R.Guard.is(Fl.Atom.val(env, a), u, x, env, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent{_, nd, Dr.Sort.num{u}, up})))
       Ki.sig.use(Fl.Val, w => R.P2({Fl.Atom.val(env, a) == Some{w} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), w), v)),
         R.Guard.is(Fl.Atom.val(env, a), u, x, env, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent{Some{a}, nd, Dr.Sort.num{u}, up}))),
-        built.at(a, nd, x, env, v, ent.built(e0, Some{a}, nd, so, up, x, i, env, r, v, k2)),
+        built.at(a, nd, x, env, v, ent.built(Some{a}, nd, so, up, x, i, env, r, v, k2)),
         w => p => Ki.p2.use({Fl.Atom.val(env, a) == Some{w} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), w), v),
           R.Guard.is(Fl.Atom.val(env, a), u, x, env, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent{Some{a}, nd, Dr.Sort.num{u}, up}))), p,
           e => d => (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{w}, e) : R.Guard.is(_, u, x, env, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent{Some{a}, nd, Dr.Sort.num{u}, up})));
@@ -382,13 +384,13 @@ def alive.zip(ds: List<&2, Bool>, vs: Cd.Val, l: {Ar.live(ds) == True{} : Bool},
 def Gives(+a: Fc.Arith, +zs: List<&2, Nt.Number>, -x: R.Cx, -n: Nat, +gs: List<&2, Cd.Frame>) -> Data:
   Sigma<&2, &2, Cd.Val, w => R.P2({Nu.Arith.val(a, zs) == Some{w} : Maybe<&2, Cd.Val>}, He.Gave(x, n, w, gs))>
 
-def gives.ok(+x: R.Cx, +n: Nat, +k: List<&2, Word(8n)>, +i: Fc.Info, +hi: {D.Info.of(D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Ar.Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, +zs: List<&2, Nt.Number>,
+def gives.ok(~limits: Cfg.Limits, +x: R.Cx, +n: Nat, +k: List<&2, Word(8n)>, +i: Fc.Info, +hi: {D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>}, +a: Fc.Arith, +ha: {Ar.Info.arith(i) == Some{a} : Maybe<&2, Fc.Arith>}, +zs: List<&2, Nt.Number>,
   +hz: R.True(Nu.Arith.fits(a, zs)), +gs: List<&2, Cd.Frame>, +xs: Cd.Val, e: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs) : Cd.Step}, +vs: Cd.Val, q: {xs == Ta.zip(Fc.Info.args(Some{i}), vs) : Cd.Val},
   s: Ta.Same(Fc.Info.args(Some{i}), vs), +ez: {vs == Cf.vals(zs) : Cd.Val}) -> Gives(a, zs, x, n, gs):
   +ds = D.Env.book(R.Cx.env(x))
   +fl = Fc.Info.args(Some{i})
-  +xl = {Equal.trans(Cd.Val, xs, Ta.zip(fl, Cf.vals(zs)), Ar.lives(zs), (%ez : {xs == Ta.zip(fl, _) : Cd.Val}; q), lives.zip(fl, zs, Ar.arith.live(ds, k, i, hi, a, ha), (%ez : Ta.Same(fl, _); s))) : {xs == Ar.lives(zs) : Cd.Val}}
-  Ki.sig.use(Cd.Val, w => K.P2({Nu.Arith.val(a, zs) == Some{w} : Maybe<&2, Cd.Val>}, Pr.Calls(ds, k, gs, Ar.lives(zs), w)), Gives(a, zs, x, n, gs), Ar.arith(ds, k, i, hi, a, ha, zs, hz, gs),
+  +xl = {Equal.trans(Cd.Val, xs, Ta.zip(fl, Cf.vals(zs)), Ar.lives(zs), (%ez : {xs == Ta.zip(fl, _) : Cd.Val}; q), lives.zip(fl, zs, Ar.arith.live(~limits, ds, k, i, hi, a, ha), (%ez : Ta.Same(fl, _); s))) : {xs == Ar.lives(zs) : Cd.Val}}
+  Ki.sig.use(Cd.Val, w => K.P2({Nu.Arith.val(a, zs) == Some{w} : Maybe<&2, Cd.Val>}, Pr.Calls(ds, k, gs, Ar.lives(zs), w)), Gives(a, zs, x, n, gs), Ar.arith(~limits, ds, k, i, hi, a, ha, zs, hz, gs),
     w => p => (w, (K.p2.fst({Nu.Arith.val(a, zs) == Some{w} : Maybe<&2, Cd.Val>}, Pr.Calls(ds, k, gs, Ar.lives(zs), w), p),
       He.gave(x, n, Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ar.lives(zs), gs), w, gs, (%xl : {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), _, gs) : Cd.Step}; e),
         K.p2.snd({Nu.Arith.val(a, zs) == Some{w} : Maybe<&2, Cd.Val>}, Pr.Calls(ds, k, gs, Ar.lives(zs), w), p)))))
@@ -400,13 +402,13 @@ def shape.found(+p0: Pm.Prim, +n1: Nat, +m1: Nat, +b1: Bool, +u1: U32, +run: Dr.
   (hp, e) = q
   Cf.table(p0, n1, m1, b1, u1, run, fs, t, o, x, env, r, n, h, k, gs, a, (%Cf.form.is(p, p0, e) : Ps.Is(Bd.Defs.of(D.Env.book(R.Cx.env(x))), k, _); hp))
 
-def shape.of(+p0: Pm.Prim, +n1: Nat, +m1: Nat, +b1: Bool, +u1: U32, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +i: Fc.Info, +hi: {D.Info.of(D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>}, +ha: {Ar.Info.arith(i) == Some{Fc.Arith.form{p0}} : Maybe<&2, Fc.Arith>}) ->
+def shape.of(~limits: Cfg.Limits, +p0: Pm.Prim, +n1: Nat, +m1: Nat, +b1: Bool, +u1: U32, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +i: Fc.Info, +hi: {D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>}, +ha: {Ar.Info.arith(i) == Some{Fc.Arith.form{p0}} : Maybe<&2, Fc.Arith>}) ->
   Cf.Claim(Fc.Shape.of(p0, n1, m1, b1, u1), run, fs, t, o, x, env, r, n, k, gs):
-  shape.found(p0, n1, m1, b1, u1, run, fs, t, o, x, env, r, n, h, k, gs, a, Ar.arith.prim(D.Env.book(R.Cx.env(x)), k, i, hi, Fc.Arith.form{p0}, ha))
+  shape.found(p0, n1, m1, b1, u1, run, fs, t, o, x, env, r, n, h, k, gs, a, Ar.arith.prim(~limits, D.Env.book(R.Cx.env(x)), k, i, hi, Fc.Arith.form{p0}, ha))
 
 # LEMMA: what Drive does with the call of a def that is the arithmetic m is right
-def arith.ok(m: Maybe<&2, Fc.Arith>, ss: List<&2, Dr.Sym>, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +i: Fc.Info,
-  +hi: {D.Info.of(D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>}, +ha: {Ar.Info.arith(i) == m : Maybe<&2, Fc.Arith>}, +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +vs: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs), +xs: Cd.Val,
+def arith.ok(~limits: Cfg.Limits, m: Maybe<&2, Fc.Arith>, ss: List<&2, Dr.Sym>, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +i: Fc.Info,
+  +hi: {D.Info.of(~limits, D.Env.book(R.Cx.env(x)), k) == Some{i} : Maybe<&2, Fc.Info>}, +ha: {Ar.Info.arith(i) == m : Maybe<&2, Fc.Arith>}, +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +vs: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs), +xs: Cd.Val,
   +e: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs) : Cd.Step}, +q: {xs == Ta.zip(Fc.Info.args(Some{i}), vs) : Cd.Val}, +sm: Ta.Same(Fc.Info.args(Some{i}), vs), +w: Nat, +ev: R.Ever(x, w), +l: Ki.Le(Wo.all(vs), w)) ->
   A.Maybe.right(Dr.St.arith(m, ss, Dr.St{run, fs, t, o}), x, env):
   match m ss:
@@ -414,21 +416,21 @@ def arith.ok(m: Maybe<&2, Fc.Arith>, ss: List<&2, Dr.Sym>, +run: Dr.Run, +fs: Li
       Unit{}
     case Some{Fc.Arith{+ts, +d0}} +ss0:
       of.ok(Dr.Args.fit(ts, ss0, t), d0, ts, ss0, run, fs, t, o, x, env, r, n, h, vs, fits.ok(ts, ss0, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n, h), vs, d, w, ev, l), gs, a,
-        zs => kz => ez => gives.ok(x, n, k, i, hi, Fc.Arith{ts, d0}, ha, zs, kz, gs, xs, e, vs, q, sm, ez))
+        zs => kz => ez => gives.ok(~limits, x, n, k, i, hi, Fc.Arith{ts, d0}, ha, zs, kz, gs, xs, e, vs, q, sm, ez))
     case Some{Fc.Arith.word{+d0}} Con{Dr.Sym.imm{Fl.Val.nat{+j}}, +ss2}:
       Sy.con.use(Some{D.K.nat(j)}, D.Syms.den(R.Cx.defs(x), r, ss2), z => @+q: {xs == Ta.zip(Fc.Info.args(Some{i}), z) : Cd.Val} -> @+sm: Ta.Same(Fc.Info.args(Some{i}), z) -> @+l: Ki.Le(Wo.all(z), w) ->
-          A.Maybe.right(Dr.St.arith.word(Nat.is_le(j, 32n), Dr.Nums.two(Nt.Num.word{j}), d0, ss2, Dr.St{run, fs, t, o}), x, env), vs, d,
+          A.Maybe.right(Dr.St.arith.word(Nat.is_le(j, Nms.n32()), Dr.Nums.two(Nt.Num.word{j}), d0, ss2, Dr.St{run, fs, t, o}), x, env), vs, d,
         v0 => ys => d1 => d2 => Sy.is.use(D.K.nat(j), v => @+q: {xs == Ta.zip(Fc.Info.args(Some{i}), Cd.Val.con{v, ys}) : Cd.Val} -> @+sm: Ta.Same(Fc.Info.args(Some{i}), Cd.Val.con{v, ys}) -> @+l: Ki.Le(Wo.all(Cd.Val.con{v, ys}), w) ->
-            A.Maybe.right(Dr.St.arith.word(Nat.is_le(j, 32n), Dr.Nums.two(Nt.Num.word{j}), d0, ss2, Dr.St{run, fs, t, o}), x, env), v0, d1,
-          q => sm => l => word.ok(Nat.is_le(j, 32n), d0, Dr.Nums.two(Nt.Num.word{j}), ss2, run, fs, t, o, x, env, r, n, h, ys, d2, w, ev, Ki.le.trans(Wo.all(ys), Wo.all(Cd.Val.con{D.K.nat(j), ys}), w, Wo.all.rest(D.K.nat(j), ys), l), gs, a,
-            zs => kz => ez => gives.ok(x, n, k, i, hi, Fc.Arith.word{d0}, ha, Con{Nt.Number.nat{j}, zs}, kz, gs, xs, e, Cd.Val.con{D.K.nat(j), ys}, q, sm, Equal.cong(Cd.Val, Cd.Val, u => Cd.Val.con{D.K.nat(j), u}, ys, Cf.vals(zs), ez)))))(q, sm, l)
+            A.Maybe.right(Dr.St.arith.word(Nat.is_le(j, Nms.n32()), Dr.Nums.two(Nt.Num.word{j}), d0, ss2, Dr.St{run, fs, t, o}), x, env), v0, d1,
+          q => sm => l => word.ok(Nat.is_le(j, Nms.n32()), d0, Dr.Nums.two(Nt.Num.word{j}), ss2, run, fs, t, o, x, env, r, n, h, ys, d2, w, ev, Ki.le.trans(Wo.all(ys), Wo.all(Cd.Val.con{D.K.nat(j), ys}), w, Wo.all.rest(D.K.nat(j), ys), l), gs, a,
+            zs => kz => ez => gives.ok(~limits, x, n, k, i, hi, Fc.Arith.word{d0}, ha, Con{Nt.Number.nat{j}, zs}, kz, gs, xs, e, Cd.Val.con{D.K.nat(j), ys}, q, sm, Equal.cong(Cd.Val, Cd.Val, u => Cd.Val.con{D.K.nat(j), u}, ys, Cf.vals(zs), ez)))))(q, sm, l)
     case Some{Fc.Arith.nat{}} Con{Dr.Sym.imm{Fl.Val.nat{+j}}, +ss2}:
       Sy.con.use(Some{D.K.nat(j)}, D.Syms.den(R.Cx.defs(x), r, ss2), z => @+q: {xs == Ta.zip(Fc.Info.args(Some{i}), z) : Cd.Val} -> @+sm: Ta.Same(Fc.Info.args(Some{i}), z) -> @+l: Ki.Le(Wo.all(z), w) ->
-          A.Maybe.right(Dr.St.arith.word(Nat.is_le(j, 32n), [Nt.Num.word{j}], Fc.Does.prim{Nt.Prim.word_nat{j}}, ss2, Dr.St{run, fs, t, o}), x, env), vs, d,
+          A.Maybe.right(Dr.St.arith.word(Nat.is_le(j, Nms.n32()), [Nt.Num.word{j}], Fc.Does.prim{Nt.Prim.word_nat{j}}, ss2, Dr.St{run, fs, t, o}), x, env), vs, d,
         v0 => ys => d1 => d2 => Sy.is.use(D.K.nat(j), v => @+q: {xs == Ta.zip(Fc.Info.args(Some{i}), Cd.Val.con{v, ys}) : Cd.Val} -> @+sm: Ta.Same(Fc.Info.args(Some{i}), Cd.Val.con{v, ys}) -> @+l: Ki.Le(Wo.all(Cd.Val.con{v, ys}), w) ->
-            A.Maybe.right(Dr.St.arith.word(Nat.is_le(j, 32n), [Nt.Num.word{j}], Fc.Does.prim{Nt.Prim.word_nat{j}}, ss2, Dr.St{run, fs, t, o}), x, env), v0, d1,
-          q => sm => l => word.ok(Nat.is_le(j, 32n), Fc.Does.prim{Nt.Prim.word_nat{j}}, [Nt.Num.word{j}], ss2, run, fs, t, o, x, env, r, n, h, ys, d2, w, ev, Ki.le.trans(Wo.all(ys), Wo.all(Cd.Val.con{D.K.nat(j), ys}), w, Wo.all.rest(D.K.nat(j), ys), l), gs, a,
-            zs => kz => ez => gives.ok(x, n, k, i, hi, Fc.Arith.nat{}, ha, Con{Nt.Number.nat{j}, zs}, kz, gs, xs, e, Cd.Val.con{D.K.nat(j), ys}, q, sm, Equal.cong(Cd.Val, Cd.Val, u => Cd.Val.con{D.K.nat(j), u}, ys, Cf.vals(zs), ez)))))(q, sm, l)
+            A.Maybe.right(Dr.St.arith.word(Nat.is_le(j, Nms.n32()), [Nt.Num.word{j}], Fc.Does.prim{Nt.Prim.word_nat{j}}, ss2, Dr.St{run, fs, t, o}), x, env), v0, d1,
+          q => sm => l => word.ok(Nat.is_le(j, Nms.n32()), Fc.Does.prim{Nt.Prim.word_nat{j}}, [Nt.Num.word{j}], ss2, run, fs, t, o, x, env, r, n, h, ys, d2, w, ev, Ki.le.trans(Wo.all(ys), Wo.all(Cd.Val.con{D.K.nat(j), ys}), w, Wo.all.rest(D.K.nat(j), ys), l), gs, a,
+            zs => kz => ez => gives.ok(~limits, x, n, k, i, hi, Fc.Arith.nat{}, ha, Con{Nt.Number.nat{j}, zs}, kz, gs, xs, e, Cd.Val.con{D.K.nat(j), ys}, q, sm, Equal.cong(Cd.Val, Cd.Val, u => Cd.Val.con{D.K.nat(j), u}, ys, Cf.vals(zs), ez)))))(q, sm, l)
     case Some{Fc.Arith.form{+p0}} +ss0:
       +ds = D.Env.book(R.Cx.env(x))
       +fl = Fc.Info.args(Some{i})
@@ -436,9 +438,9 @@ def arith.ok(m: Maybe<&2, Fc.Arith>, ss: List<&2, Dr.Sym>, +run: Dr.Run, +fs: Li
       +m1 = Dr.Syms.nat(ss0, 1n)
       +b1 = Dr.Syms.is_true(ss0, 3n)
       +u1 = Dr.Syms.u32(ss0, 2n)
-      +xl = {Equal.trans(Cd.Val, xs, Ta.zip(fl, vs), Cf.alive(vs), q, alive.zip(fl, vs, Ar.arith.live(ds, k, i, hi, Fc.Arith.form{p0}, ha), sm)) : {xs == Cf.alive(vs) : Cd.Val}}
+      +xl = {Equal.trans(Cd.Val, xs, Ta.zip(fl, vs), Cf.alive(vs), q, alive.zip(fl, vs, Ar.arith.live(~limits, ds, k, i, hi, Fc.Arith.form{p0}, ha), sm)) : {xs == Cf.alive(vs) : Cd.Val}}
       sized.ok(Fc.Shape.of(p0, n1, m1, b1, u1), ss0, run, fs, t, o, x, env, r, n, h, vs, d, w, ev, l, k, gs, (%xl : {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), _, gs) : Cd.Step}; e),
-        shape.of(p0, n1, m1, b1, u1, run, fs, t, o, x, env, r, n, h, k, gs, a, i, hi, ha))
+        shape.of(~limits, p0, n1, m1, b1, u1, run, fs, t, o, x, env, r, n, h, k, gs, a, i, hi, ha))
     case Some{Fc.Arith.word{_}} Nil{}:
       Unit{}
     case Some{Fc.Arith.word{_}} Con{Dr.Sym.nam{_}, _}:

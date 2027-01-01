@@ -4,6 +4,7 @@
 # A code that fits an environment of some shapes fits one whose shapes know more too.
 
 import Base
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Drive/proofs/tab_kit.bend as B
@@ -321,7 +322,7 @@ def size.le(b: K.Sh, +n: Nat, h: Le(K.Sh.list{n}, b)) -> W.Le(n, K.Sh.size(b)):
     case K.Sh.bad{}:
       Empty.absurd(W.Le(n, 0n), h)
     case K.Sh.nil{}:
-      W.le.eq(n, 0n, h)
+      Li.eq.le(n, 0n, h)
     case K.Sh.list{_}:
       h
     case K.Sh.con{_, +c}:

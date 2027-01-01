@@ -3,10 +3,10 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ./meaning.bend as Mg
 import ./known_terms.bend as K
 import ./eval_runs.bend as R
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The known bodies on runs of successors
 # ======================================
@@ -103,7 +103,7 @@ def Bn() -> Mg.Name:
 def Mn() -> Mg.Name:
   K.Nm([78, 97, 116, 46, 109, 117, 108])
 
-def call(-ds: R.Ds, +k: Mg.Name, +v: Bk.Term, h: Has<ds, k, v>, e: {Th.Term.is_closed(v, 0n) == True{} : Bool}, +q: Bk.Quan, +x: Bk.Term) -> R.Run(ds, Bk.Term.App{q, Bk.Term.Ref{k}, x}, Bk.Term.App{q, v, x}):
+def call(-ds: R.Ds, +k: Mg.Name, +v: Bk.Term, h: Has<ds, k, v>, e: Bo.True(Th.Term.is_closed(v, 0n)), +q: Bk.Quan, +x: Bk.Term) -> R.Run(ds, Bk.Term.App{q, Bk.Term.Ref{k}, x}, Bk.Term.App{q, v, x}):
   match h:
     case Has{n, T, o, g}:
       R.app_f(ds, q, Bk.Term.Ref{k}, v, x, R.delta(ds, k, n, T, v, o, g, e))
@@ -194,7 +194,7 @@ def double(-ds: R.Ds, k: Nat, +h: Has<ds, Dn(), K.Kt.double()>, +q: Bk.Quan, +x:
 def Two(p: Bk.Quan, a: Bk.Term, b: Bk.Term, k: Mg.Name) -> Bk.Term:
   Case(a, Arm(p, Case(b, Arm(Q1(), Rec(k, Q1(), Bk.Term.Var{1n}, Bk.Term.Var{0n})))))
 
-def two_one(-ds: R.Ds, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, h: Has<ds, k, Two(pv, a, b, k)>, e: {Th.Term.is_closed(Two(pv, a, b, k), 0n) == True{} : Bool}, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{k}, Suc(x), Suc(y)), Rec(k, Q1(), x, y)):
+def two_one(-ds: R.Ds, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, h: Has<ds, k, Two(pv, a, b, k)>, e: Bo.True(Th.Term.is_closed(Two(pv, a, b, k), 0n)), +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{k}, Suc(x), Suc(y)), Rec(k, Q1(), x, y)):
   +v = Two(pv, a, b, k)
   +t = {Bk.Term.App{p, Bk.Term.Ref{k}, Suc(x)} : Bk.Term}
   +f = Case(b, Arm(Q1(), Rec(k, Q1(), Bk.Term.Var{1n}, Bk.Term.Var{0n})))
@@ -205,7 +205,7 @@ def two_one(-ds: R.Ds, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, h: H
     (%R.back(x, y) : R.Run(ds, Bk.Term.App{q, g, Suc(y)}, Rec(k, Q1(), _, y));
      case_suc(ds, q, Ev.Term.inst(b, x), Q1(), r, y)))
 
-def two(-ds: R.Ds, c: Nat, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: Has<ds, k, Two(pv, a, b, k)>, +e: {Th.Term.is_closed(Two(pv, a, b, k), 0n) == True{} : Bool}, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{k}, Sucs(1n+c, x), Sucs(1n+c, y)), Rec(k, Q1(), x, y)):
+def two(-ds: R.Ds, c: Nat, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: Has<ds, k, Two(pv, a, b, k)>, +e: Bo.True(Th.Term.is_closed(Two(pv, a, b, k), 0n)), +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{k}, Sucs(1n+c, x), Sucs(1n+c, y)), Rec(k, Q1(), x, y)):
   match c:
     case 0n:
       two_one(ds, k, pv, a, b, h, e, p, q, x, y)

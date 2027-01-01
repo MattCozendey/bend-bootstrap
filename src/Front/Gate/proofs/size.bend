@@ -1,8 +1,9 @@
 import Base
+import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Compiler/Runtime/proofs/gc_num.bend as Nm
 import ../../../Compiler/proofs/reader_few.bend as Rf
 import ../../../Shared/proofs/half.bend as Hf
@@ -11,6 +12,7 @@ import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as S
 import ../../../Solver/Core/write.bend as W
 import ../size.bend as Z
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Size: the count is right
 # ========================
@@ -39,24 +41,24 @@ def Counts(+n: U32, +M: U32, l: Nat) -> Data:
 # --------------
 
 def lt.nat(+a: U32, +b: U32, +r: Bool, e: {U32.is_lt(a, b) == r : Bool}) -> {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == r : Bool}:
-  %Nm.lit.cmp(a, b) : {Cmp.is_lt(_) == r : Bool}
+  %Na.cmp.to(a, b) : {Cmp.is_lt(_) == r : Bool}
   e
 
-def sum(+a: U32, +b: U32, h: {N.fits(32n, Nat.add(U32.to_nat(a), U32.to_nat(b))) == True{} : Bool}) -> {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(U32.add(a, b)) : Nat}:
+def sum(+a: U32, +b: U32, h: {N.fits(Nu.n32(), Nat.add(U32.to_nat(a), U32.to_nat(b))) == True{} : Bool}) -> {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(U32.add(a, b)) : Nat}:
   +x = U32.to_nat(a)
   +y = U32.to_nat(b)
   %Nm.from.to(Nat.add(x, y), h) : {_ == U32.to_nat(U32.add(a, b)) : Nat}
   %S.add(x, y) : {U32.to_nat(_) == U32.to_nat(U32.add(a, b)) : Nat}
-  %Equal.sym(U32, U32.from_nat(x), a, Nm.lit.from(a)) : {U32.to_nat(U32.add(_, U32.from_nat(y))) == U32.to_nat(U32.add(a, b)) : Nat}
-  %Equal.sym(U32, U32.from_nat(y), b, Nm.lit.from(b)) : {U32.to_nat(U32.add(a, _)) == U32.to_nat(U32.add(a, b)) : Nat}
+  %Equal.sym(U32, U32.from_nat(x), a, Na.from.to(a)) : {U32.to_nat(U32.add(_, U32.from_nat(y))) == U32.to_nat(U32.add(a, b)) : Nat}
+  %Equal.sym(U32, U32.from_nat(y), b, Na.from.to(b)) : {U32.to_nat(U32.add(a, _)) == U32.to_nat(U32.add(a, b)) : Nat}
   {==}
 
 def two(+n: U32, +M: U32, +l: Nat, +u: Room(M), +e: {U32.is_lt(n, M) == True{} : Bool}, c: {U32.to_nat(n) == l : Nat}) -> {U32.to_nat(U32.add(n, 2)) == 2n+l : Nat}:
   +x = U32.to_nat(n)
   +m = U32.to_nat(M)
   +i = {Li.lin([x, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{2n}}, {==}, (Rf.lt.le(x, m, lt.nat(n, M, True{}, e)), {==})) : Li.Le(Nat.add(x, 2n), Nat.add(m, 2n))}
-  +f = {(%Equal.sym(Nat, Nat.add(m, 2n), U32.to_nat(U32.add(M, 2)), Nm.lit.add(M, 2, u)) : {N.fits(32n, _) == True{} : Bool}; Nm.lit.fits(U32.add(M, 2))) : {N.fits(32n, Nat.add(m, 2n)) == True{} : Bool}}
-  %sum(n, 2, N.fits.le(32n, Nat.add(x, 2n), Nat.add(m, 2n), i, f)) : {_ == 2n+l : Nat}
+  +f = {(%Equal.sym(Nat, Nat.add(m, 2n), U32.to_nat(U32.add(M, 2)), Nm.lit.add(M, 2, u)) : {N.fits(Nu.n32(), _) == True{} : Bool}; Na.to.fits(U32.add(M, 2))) : {N.fits(Nu.n32(), Nat.add(m, 2n)) == True{} : Bool}}
+  %sum(n, 2, N.fits.le(Nu.n32(), Nat.add(x, 2n), Nat.add(m, 2n), i, f)) : {_ == 2n+l : Nat}
   %c : {Nat.add(U32.to_nat(n), 2n) == 2n+_ : Nat}
   Li.lineq([x], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==})
 

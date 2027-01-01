@@ -15,6 +15,7 @@ import ../../Code/spec.bend as Ks
 import ../../Naive/impl.bend as Nv
 import ../../Build/impl.bend as Bd
 import ../../Build/proofs/whole.bend as Bw
+import ../../Drive/impl.bend as Dr
 import ./specs.bend as Ps
 
 # Pairs
@@ -321,6 +322,10 @@ def Last(c: Cd.Code, -n: Nat) -> Data:
     case _:
       Empty
 
+# the optimizer reads from the code f of a frame that it waits for a list (w), at the level n
+def Waits(-f: Cd.Code, -n: Nat, -w: Bool) -> Data:
+  {Dr.List.waits(f, n) == w : Bool}
+
 # the code c fits an environment of the shapes ss, and ends with a list (g) or a term
 def Kd(c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>, +g: Bool) -> Data:
   match c:
@@ -343,8 +348,9 @@ def Kd(c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>, +g: Bool) -> Data:
     case Cd.Code.min{a, b}:
       P3(False(g), True(Sh.is_term(Atom.sh(a, kd, ss))), True(Sh.is_term(Atom.sh(b, kd, ss))))
     # the frame waits for what c2 gives
-    case Cd.Code.push{+f, as, +c2}:
-      With(Atoms.held(as, kd, ss), vs => P3({Ps.Code.gives(f) == g : Bool}, Kd(c2, kd, ss, Ps.Code.gives(c2)), Kd(f, kd, Shs.append(vs, [Sh.first(Ps.Code.gives(c2))]), g)))
+    case Cd.Code.push{+f, +as, +c2}:
+      P2(Waits(f, List.length(&2, Cd.Atom, as), Ps.Code.gives(c2)),
+        With(Atoms.held(as, kd, ss), vs => P3({Ps.Code.gives(f) == g : Bool}, Kd(c2, kd, ss, Ps.Code.gives(c2)), Kd(f, kd, Shs.append(vs, [Sh.first(Ps.Code.gives(c2))]), g))))
     case Cd.Code.clo{_, +f, as, c2}:
       With(Atoms.held(as, kd, ss), vs => P4(False(g), Last(c2, Shs.length(ss)), False(Ps.Code.gives(f)), Kd(f, kd, Shs.append(vs, [Sh.term{}]), False{})))
     case Cd.Code.exp{+f, as, c2}:

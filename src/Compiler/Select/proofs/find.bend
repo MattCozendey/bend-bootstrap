@@ -5,58 +5,18 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../Prims/proofs/kit.bend as Nm
-import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ./raw_spec.bend as Raw
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ./spec.bend as Sp
+import ../../../Shared/proofs/nums.bend as Nu
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
-
-# Names
-# -----
-
-def side.eq(s: Nt.Side, t: Nt.Side, h: T(Nt.Side.is_eq(s, t))) -> {s == t : Nt.Side}:
-  match s t:
-    case Nt.Side.call{} Nt.Side.call{}:
-      {==}
-    case Nt.Side.value{} Nt.Side.value{}:
-      {==}
-    case Nt.Side.tree{} Nt.Side.tree{}:
-      {==}
-    case Nt.Side.call{} Nt.Side.value{}:
-      K.ff({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, h)
-    case Nt.Side.call{} Nt.Side.tree{}:
-      K.ff({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, h)
-    case Nt.Side.value{} Nt.Side.call{}:
-      K.ff({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, h)
-    case Nt.Side.value{} Nt.Side.tree{}:
-      K.ff({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, h)
-    case Nt.Side.tree{} Nt.Side.call{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, h)
-    case Nt.Side.tree{} Nt.Side.value{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, h)
-
-def fn.eq(f: Nt.Fn, g: Nt.Fn, h: T(Nt.Fn.is_eq(f, g))) -> {f == g : Nt.Fn}:
-  match f g:
-    case Nt.Fn.def{+s, +k, +i} Nt.Fn.def{+t, +j, +u}:
-      +c = {h : T(Nt.Side.is_eq(s, t) && Sd.Name.is_eq(k, j) && Nat.is_eq(i, u))}
-      +d = K.and.l(Nt.Side.is_eq(s, t) && Sd.Name.is_eq(k, j), Nat.is_eq(i, u), c)
-      %side.eq(s, t, K.and.l(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{_, j, u} : Nt.Fn}
-      %Nm.name.eq(k, j, K.and.r(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{s, _, u} : Nt.Fn}
-      %K.eq.nat(i, u, K.and.r(Nt.Side.is_eq(s, t) && Sd.Name.is_eq(k, j), Nat.is_eq(i, u), c)) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{s, k, _} : Nt.Fn}
-      {==}
-    case Nt.Fn.rt{+i} Nt.Fn.rt{+j}:
-      Equal.cong(Nat, Nt.Fn, n => Nt.Fn.rt{n}, i, j, K.eq.nat(i, j, h))
-    case Nt.Fn.def{+s, +k, +i} Nt.Fn.rt{+j}:
-      K.ff({Nt.Fn.def{s, k, i} == Nt.Fn.rt{j} : Nt.Fn}, h)
-    case Nt.Fn.rt{+j} Nt.Fn.def{+s, +k, +i}:
-      K.ff({Nt.Fn.rt{j} == Nt.Fn.def{s, k, i} : Nt.Fn}, h)
 
 # Lists of functions and of blocks
 # --------------------------------
@@ -141,14 +101,14 @@ def Fn.is_own(f: Nt.Fn) -> Bool:
     case Nt.Fn.def{_, _, _}:
       True{}
     case Nt.Fn.rt{u}:
-      Nat.is_le(127n, u)
+      Nat.is_le(Nu.n127(), u)
 
 def own.next(h: Nt.Home, +u: Nat, l: T(Fn.is_own(Nt.Home.fn(h, u)))) -> T(Fn.is_own(Nt.Home.fn(h, 1n+u))):
   match h:
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
-      K.le.succ(127n, u, l)
+      K.le.succ(Nu.n127(), u, l)
 
 def Name.of(b: Fl.Block) -> Nt.Fn:
   match b:
@@ -158,7 +118,7 @@ def Name.of(b: Fl.Block) -> Nt.Fn:
 def at.name(b: Fl.Block, +f: Nt.Fn, h: T(Fl.Block.is_at(b, f))) -> {Name.of(b) == f : Nt.Fn}:
   match b:
     case Fl.Block{+g, _, _, _}:
-      fn.eq(g, f, h)
+      Same.fn.eq(g, f, h)
 
 # the block that is found has the name that is looked for
 def own.if(hit: Bool, +b: Fl.Block, +rest: Maybe<&2, Fl.Block>, +f: Nt.Fn, +x: Fl.Block, +e: {Fl.Block.is_at(b, f) == hit : Bool}, l: T(Fn.is_own(Name.of(b))),
@@ -260,7 +220,7 @@ def in.find(bs: List<&2, Fl.Block>, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +x: Fl.Blo
 def rt.in(+y: Rt.Layout) -> All.in(Prog.rt(), Rt.Runtime.funs.of(y)):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))
 
-def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(127n, j)}) == None{} : Maybe<&2, Nt.Fun>}:
+def rt.none.of(+j: Nat, +y: Rt.Layout) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{Nat.add(Nu.n127(), j)}) == None{} : Maybe<&2, Nt.Fun>}:
   {==}
 
 def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runtime.funs.of(y), f) == None{} : Maybe<&2, Nt.Fun>}:
@@ -268,8 +228,8 @@ def rt.none(f: Nt.Fn, +y: Rt.Layout, h: T(Fn.is_own(f))) -> {Nt.Fun.find(Rt.Runt
     case Nt.Fn.def{_, _, _}:
       {==}
     case Nt.Fn.rt{+u}:
-      %K.le.sub(127n, u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
-      rt.none.of(Nat.sub(u, 127n), y)
+      %K.le.sub(Nu.n127(), u, h) : {Nt.Fun.find(Rt.Runtime.funs.of(y), Nt.Fn.rt{_}) == None{} : Maybe<&2, Nt.Fun>}
+      rt.none.of(Nat.sub(u, Nu.n127()), y)
 
 # a jump to a block of the program finds a function that takes its words
 def fun.takes(b: Bool, c: Nt.Ins, h: T(b)) -> T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code.if(b, c))):

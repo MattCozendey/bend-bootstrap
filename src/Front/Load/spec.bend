@@ -5,6 +5,7 @@ import ../Term/impl.bend as T
 import ../Parse/state.bend as Ps
 import ./impl.bend as L
 import ./reach.bend as R
+import ../../Shared/tree.bend as Tr
 
 # What a session keeps: its law
 # =============================
@@ -27,9 +28,9 @@ def Memo.Good(me: Maybe<&2, R.Memo>, ss: List<&2, L.Step>, texts: Nm.Trie<X.Pack
     case None{}:
       Unit
     case Some{R.Memo{b, files, fs, edges}}:
-      {R.Memo.ok(R.Memo{b, files, fs, T.Tip{}}) == True{} : Bool} &
-        ({R.Memo{b, files, fs, T.Tip{}} == R.Memo.of(L.Steps.scans(ss)) : R.Memo} &
-          (@+i: U32 -> Edge.Good(T.Tab.get(List<&2, U32>, edges, i), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), texts, i))))
+      {R.Memo.ok(R.Memo{b, files, fs, Tr.Tree.none{}}) == True{} : Bool} &
+        ({R.Memo{b, files, fs, Tr.Tree.none{}} == R.Memo.of(L.Steps.scans(ss)) : R.Memo} &
+          (@+i: U32 -> Edge.Good(Tr.Tree.get(~List<&2, U32>, edges, i), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), texts, i))))
 
 def Kept.Good(k: L.Kept) -> Type:
   match k:
@@ -41,17 +42,17 @@ def Kept.Good(k: L.Kept) -> Type:
 # Parse result equivalence up to name-table ID bijection and declaration order
 # ----------------------------------------------------------------------------
 
-def Rename.at(m: T.Tab<U32>, +x: U32) -> U32:
-  Maybe.default(&2, U32, T.Tab.get(U32, m, x), x)
+def Rename.at(m: Tr.Tree<Maybe<&2, U32>>, +x: U32) -> U32:
+  Maybe.default(&2, U32, Tr.Tree.get(~U32, m, x), x)
 
-def U32s.map(+f: T.Tab<U32>, xs: List<&2, U32>) -> List<&2, U32>:
+def U32s.map(+f: Tr.Tree<Maybe<&2, U32>>, xs: List<&2, U32>) -> List<&2, U32>:
   match xs:
     case Nil{}:
       Nil{}
     case Con{x, r}:
       Con{Rename.at(f, x), U32s.map(f, r)}
 
-def Term.map_names(+f: T.Tab<U32>, t: T.Term) -> T.Term:
+def Term.map_names(+f: Tr.Tree<Maybe<&2, U32>>, t: T.Term) -> T.Term:
   match t:
     case T.Var{i}: T.Var{i}
     case T.Ref{k}: T.Ref{Rename.at(f, k)}
@@ -93,19 +94,19 @@ def Term.map_names(+f: T.Tab<U32>, t: T.Term) -> T.Term:
     case T.Sub{i, v, b}: T.Sub{i, Term.map_names(f, v), Term.map_names(f, b)}
     case T.Tel{q, i, k, Ty, b, ti, r}: T.Tel{q, i, Rename.at(f, k), Term.map_names(f, Ty), b, ti, Term.map_names(f, r)}
 
-def Con.map_names(+f: T.Tab<U32>, c: T.Con) -> T.Con:
+def Con.map_names(+f: Tr.Tree<Maybe<&2, U32>>, c: T.Con) -> T.Con:
   match c:
     case T.Cst{k, n, Ty}:
       T.Cst{Rename.at(f, k), n, Term.map_names(f, Ty)}
 
-def Cons.map_names(+f: T.Tab<U32>, cs: List<&2, T.Con>) -> List<&2, T.Con>:
+def Cons.map_names(+f: Tr.Tree<Maybe<&2, U32>>, cs: List<&2, T.Con>) -> List<&2, T.Con>:
   match cs:
     case Nil{}:
       Nil{}
     case Con{c, r}:
       Con{Con.map_names(f, c), Cons.map_names(f, r)}
 
-def Tld.map_names(+f: T.Tab<U32>, t: T.Tld) -> T.Tld:
+def Tld.map_names(+f: Tr.Tree<Maybe<&2, U32>>, t: T.Tld) -> T.Tld:
   match t:
     case T.Dat{n, g, Ty, cs, b, at}:
       T.Dat{n, g, Term.map_names(f, Ty), Cons.map_names(f, cs), b, at}
@@ -126,7 +127,7 @@ def Tld.place(t: T.Tld) -> U32:
     case T.Def{_, _, _, _, _, _, _, _, at, _}:
       at
 
-def Own.map_names(+f: T.Tab<U32>, c: T.Own) -> T.Own:
+def Own.map_names(+f: Tr.Tree<Maybe<&2, U32>>, c: T.Own) -> T.Own:
   match c:
     case T.Own{n, d}:
       T.Own{n, Rename.at(f, d)}
@@ -137,7 +138,7 @@ def Names.next(ns: X.Names) -> U32:
     case X.Names{_, _, _, n}:
       n
 
-def Hooks.map_names(+f: T.Tab<U32>, h: L.Hooks) -> L.Hooks:
+def Hooks.map_names(+f: Tr.Tree<Maybe<&2, U32>>, h: L.Hooks) -> L.Hooks:
   match h:
     case L.Hooks{done, ty, next}:
       L.Hooks{Rename.at(f, done), Rename.at(f, ty), Rename.at(f, next)}
@@ -273,8 +274,8 @@ def Tld.uses(+bk: T.Book, x: U32, +y: U32) -> Bool:
 # load can take its own block of numbers)
 type Res.OkEquiv<-ns1: X.Names, -bk1: T.Book, -h1: Maybe<&2, L.Hooks>, -ns2: X.Names, -bk2: T.Book, -h2: Maybe<&2, L.Hooks>> is Type:
   Res.OkEquiv{
-    f: T.Tab<U32>,
-    g: T.Tab<U32>,
+    f: Tr.Tree<Maybe<&2, U32>>,
+    g: Tr.Tree<Maybe<&2, U32>>,
     gf: @+x: U32 -> {Rename.at(g, Rename.at(f, x)) == x : U32},
     fg: @+y: U32 -> {Rename.at(f, Rename.at(g, y)) == y : U32},
     text: @+x: U32 -> {X.Names.text(ns1, x) == X.Names.text(ns2, Rename.at(f, x)) : X.Bytes},

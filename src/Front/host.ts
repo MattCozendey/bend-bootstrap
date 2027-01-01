@@ -49,8 +49,8 @@ export const getResult = (module: WebAssembly.Module, input: Uint8Array): Outcom
   return { bytes: new Uint8Array(memory.buffer, view.getUint32(0, true), view.getUint32(4, true)).slice() };
 };
 
-const getOutcome = (module: WebAssembly.Module, command: Command, file: string): Outcome => {
-  const result = getResult(module, getSources(command, file));
+const getOutcome = (module: WebAssembly.Module, command: Command, file: string, isModule?: boolean): Outcome => {
+  const result = getResult(module, getSources(command, file, isModule));
   if ("refused" in result) return result;
   const { bytes } = result;
   const head = Buffer.from(bytes.subarray(0, REFUSED.length)).toString("latin1");
@@ -58,9 +58,9 @@ const getOutcome = (module: WebAssembly.Module, command: Command, file: string):
 };
 
 // the same, and a file that cannot be read, or an engine that gives up, is a refusal too
-export const tryOutcome = (module: WebAssembly.Module, command: Command, file: string): Outcome => {
+export const tryOutcome = (module: WebAssembly.Module, command: Command, file: string, isModule?: boolean): Outcome => {
   try {
-    return getOutcome(module, command, file);
+    return getOutcome(module, command, file, isModule);
   } catch (error) {
     return { refused: error instanceof Error ? error.message : String(error) };
   }

@@ -8,6 +8,7 @@
 
 import Base
 import ./Demand/impl.bend as Dm
+import ./Demand/wasm.bend as Wd
 
 # A session asks its host with a constructor whose name is Do (Session/impl.bend). In the book of
 # this program only the names of this file have no path before them. So its type is here.
@@ -16,4 +17,5 @@ type Live is Type:
   End{}
 
 def main(i: List<&2, Word(8n)>) -> Live:
-  Dm.Server.session(~Live, ~(r => k => Do{r, k}), ~End{}, U32.to_nat(4294967295), Dm.Demand.open(), i)
+  Dm.Server.session(~Wd.Engine(), ~Wd.Server.step, ~Live, ~(r => k => Do{r, k}), ~End{}, U32.to_nat(4294967295),
+    Dm.Demand.open(~Wd.Engine(), ~Wd.Engine.open), i)

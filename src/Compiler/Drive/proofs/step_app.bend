@@ -23,7 +23,7 @@ import ./run_kit.bend as Rk
 import ./run_spec.bend as S
 import ./prog_homes.bend as H
 import ./prog_vals.bend as Pv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./call_words.bend as Wo
 import ./step_kind.bend as Kd
 import ./step_enter.bend as En

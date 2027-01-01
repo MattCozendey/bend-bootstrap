@@ -1,41 +1,20 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
-import ../check.bend as Ch
-import ../live.bend as L
-import ../read.bend as R
 import ../known.bend as Kn
-import ../impl.bend as C
 import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
-import ./store.bend as Sl
-import ./subst.bend as Su
-import ./check.bend as Cl
-import ./live.bend as Ll
-import ./top_nums.bend as T
-import ./top_places.bend as Tp
-import ../../../Theory/proofs/free.bend as Fr
-import ./store_keep.bend as Sk
 
 import ./impl.bend as I
-import ../laws.bend as La
-import ../../spec.bend as D
 
-import ./top_data.bend as Da
-import ./top_over.bend as Ov
 
 import ./known_terms.bend as Kt
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The state while the book is read
 # ================================
@@ -43,11 +22,11 @@ import ./known_terms.bend as Kt
 # What the store has of the names N, the defs ds and the rows w, before the stack and the names of the reader.
 
 # the context while the book is read
-def Cx(+N: Mg.Names, ds: List<&2, Bk.Def>, d: Nat) -> St.Ctx:
+def Cx(+N: Mg.Names, ds: Ctx.Defs(), d: Nat) -> St.Ctx:
   St.Ctx{False{}, N, ds, Nil{}, d}
 
 # and when its defs are checked
-def Cy(+N: Mg.Names, ds: List<&2, Bk.Def>, w: Mg.Rows, d: Nat) -> St.Ctx:
+def Cy(+N: Mg.Names, ds: Ctx.Defs(), w: Mg.Rows, d: Nat) -> St.Ctx:
   St.Ctx{True{}, N, ds, w, d}
 
 # the names that each book has: the number 0, and those of Kt.names
@@ -85,8 +64,8 @@ type KnownOk<-N: Mg.Names, -w: Mg.Rows, -k: Kn.Known> is Data:
 # ---------------------------
 
 # the store s is ready for the check of the defs
-type Frozen<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -d: Nat, -s: S.St> is Data:
-  Frozen{m2: St.M, e: {s == St.st(m2) : S.St}, fx: I.Fixed<Cy(N, ds, w, d)>, ok: St.Ok<Cy(N, ds, w, d), w, m2>, eo: {St.World.open(St.M.w(m2)) == True{} : Bool}}
+type Frozen<-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -d: Nat, -s: S.St> is Data:
+  Frozen{m2: St.M, e: {s == St.st(m2) : S.St}, fx: I.Fixed<Cy(N, ds, w, d)>, ok: St.Ok<Cy(N, ds, w, d), w, m2>, eo: Bo.True(St.World.open(St.M.w(m2)))}
 
 # a new store, with the terms that each book has first
 type Begun<-d: Nat, -dn: Nat, -r: S.St & U32> is Data:

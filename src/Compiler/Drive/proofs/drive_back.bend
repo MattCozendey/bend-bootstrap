@@ -5,6 +5,7 @@
 # is in the world from then on.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -38,13 +39,13 @@ def plain.new(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World 
     case Dr.Placed{+u, Dr.World{+v, +ms, +td, +z, +pl}} Tuple{Tuple{a, Tuple{b, _}}, Tuple{_, e}}:
       plain.put(u, v, ms, td, z, next, cx, t, lo, x, q, p, env, fs, a, b, e, k)
 
-def plain.does(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>, f: W.World.fits(w, t, lo), k: Next(next, cx, t, lo, x, q, p, env, fs)) ->
-  Do.Does(Dr.Plain.jump(w, cx, t, next), cx, x, q, p, env, fs):
+def plain.does(~limits: Cfg.Limits, w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>, f: W.World.fits(w, t, lo), k: Next(next, cx, t, lo, x, q, p, env, fs)) ->
+  Do.Does(Dr.Plain.jump(~limits, w, cx, t, next), cx, x, q, p, env, fs):
   match w f:
     case Dr.World{+v, +ms, +td, +z, Some{+u}} Tuple{a, Tuple{b, e}}:
       plain.put(u, v, ms, td, z, next, cx, t, lo, x, q, p, env, fs, a, b, e, k)
     case Dr.World{+v, +ms, +td, +z, None{}} +f0:
-      plain.new(Dr.World.place(Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t)), cx, t, next, lo, Dr.World{v, ms, td, z, None{}}, x, q, p, env, fs, F.place.go(Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t), t, lo, f0), k)
+      plain.new(Dr.World.place(~limits, Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t)), cx, t, next, lo, Dr.World{v, ms, td, z, None{}}, x, q, p, env, fs, F.place.go(~limits, Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t), t, lo, f0), k)
 
 # Guards
 # ------
@@ -73,7 +74,7 @@ def guard.back(v: Maybe<&2, Fl.Val>, r: Dr.Driven, +t: Nt.Num, +a: Fl.Atom, +no:
 # what the relation says of a way gives what the two branches do. K is stuck where a
 # constructor has other fields
 def way.paths(w: R.Way, r: Dr.Driven, next: Dr.World -> Dr.Chooser -> Dr.Driven, -t: Dr.Tpl, -lo: Nat, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, -p: Fs.Prog, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -s: Dr.St, -m: Dr.St, i: R.Way.is(w, x, env, s, m), g: Lo.Going(w, env0),
-  yes: @+env2: Fl.Val -> @+m: T.Longer(env0, env2) -> @+h: R.Right(s, x, env2) -> Do.Does(r, cx, x, q, p, env2, fs),
+  +hs: N.Stands(x, fs), yes: @+env2: Fl.Val -> @+m: T.Longer(env0, env2) -> @+h: R.Right(s, x, env2) -> Do.Does(r, cx, x, q, p, env2, fs),
   no: @+h: R.Right(m, x, env) -> @+w: Dr.World -> @+c: Dr.Chooser -> @f: W.World.fits(w, t, lo) -> Do.Does(next(w, c), cx, x, q, p, env, fs)) -> Do.Paths(w, r, next, Fl.Code.stuck{}, t, lo, cx, x, q, p, env, fs):
   match w:
     case R.Way.yes{+env2}:
@@ -81,7 +82,7 @@ def way.paths(w: R.Way, r: Dr.Driven, next: Dr.World -> Dr.Chooser -> Dr.Driven,
     case R.Way.no{}:
       no(i)
     case R.Way.other{}:
-      Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, i))
+      Kt.end(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.stuck{}, env, fs}, ({==}, (i, hs)))
     case R.Way.stuck{}:
       i
     case R.Way.wrong{}:

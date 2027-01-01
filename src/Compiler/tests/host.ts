@@ -1,4 +1,4 @@
-// The host of Wasm.run (src/Wasm/impl.bend, Host) in bun's engine, JavaScriptCore: runs a compiled
+// The host of Wasm.run_session (src/Targets/Wasm/Model/impl.bend, Host) in bun's engine, JavaScriptCore: runs a compiled
 // module on the bytes of a file, and writes the bytes of its result to a file.
 //
 //   bun host.ts <module.wasm> <input> <output>

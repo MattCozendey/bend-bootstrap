@@ -1,5 +1,5 @@
-import Joining.OrLaw
-import Joining.Generated.Base
+import Joining.Trusted
+import Joining.Join
 
 -- Proved
 -- ======
@@ -15,6 +15,23 @@ import Joining.Generated.Base
 open Quan Term
 
 set_option linter.unusedSimpArgs false
+
+-- Base's Either, under its names in main.bend's book
+def eitherVersion : List Def := [«trustedVersion.Either», «trustedVersion.Either.arms»]
+
+theorem Trusted.either (hB : Trusted B) : Contains B eitherVersion := by
+  intro d hd
+  simp only [eitherVersion, List.mem_cons, List.not_mem_nil, or_false] at hd
+  rcases hd with rfl | rfl
+  · simpa [Rename.defn, Rename.term, «trustedVersion.Either»] using hB.get (d := «trustedVersion.Either») (by simp [trustedVersion])
+  · simpa [Rename.defn, Rename.term, «trustedVersion.Either.arms»] using hB.get (d := «trustedVersion.Either.arms») (by simp [trustedVersion])
+
+-- a closed, live call on closed, live arguments
+theorem live_args (hk : Book.get B k = some d) (h : ∀ a ∈ xs, Term.Live B a.2) :
+    Term.Live B (spine (Ref k) xs) := by
+  refine live_spine.2 ⟨?_, fun a ha _ => h a ha⟩
+  obtain ⟨j, hj⟩ := index_of_get hk
+  simp [Term.Live, Term.live, called, unspine, hj, index_lt hj]
 
 -- a closed, live term t of the type T in B
 structure Has (B : Book) (t T : Term) : Prop where
@@ -33,6 +50,9 @@ theorem Has.ref (hk : Book.get B k = some d) : Has B (Ref k) d.T := by
   refine ⟨fun _ => rfl, live_args (xs := []) hk nofun, ?_⟩
   have h := Typed.ref (Γ := []) (σ := Env.sub []) hk
   rwa [env_nil] at h
+
+theorem Has.app (h : Has B f (All q A C)) (hx : Has B x A) : Has B (App q f x) (Term.inst C x) :=
+  ⟨fun s => by simp only [Term.sub]; rw [h.closed s, hx.closed s], live_app.2 ⟨h.live, fun _ => hx.live⟩, Typed.app h.typed hx.typed⟩
 
 -- a term of a type is one of each type that converts to it
 theorem Has.at (h : Has B t T) (c : Conv B T T') : Has B t T' := ⟨h.closed, h.live, .conv h.typed (.conv c)⟩
@@ -161,6 +181,13 @@ private theorem all_inv (h : Typed B Γ (All q A C) K) : Typed B (A :: Γ) C T1 
   generalize e : All q A C = t at h
   induction h generalizing A C with
   | all _ hB => cases e; exact hB
+  | conv _ _ ih => exact ih e
+  | _ => cases e
+
+private theorem all_dom (h : Typed B Γ (All q A C) K) : ∃ K, Typed B Γ A K := by
+  generalize e : All q A C = t at h
+  induction h generalizing A C with
+  | all hA _ => cases e; exact ⟨_, hA⟩
   | conv _ _ ih => exact ih e
   | _ => cases e
 
@@ -313,6 +340,14 @@ theorem Proved.first (h : Proved B e (Eql x z T)) (hX : sub (Env.sub e) x = X :=
     Has B X (sub (Env.sub e) T) := by
   subst hX
   obtain ⟨he, -, K, hT⟩ := h
+  exact first_has he hx (eql_inv hT).1
+
+-- the same of an equation that a ∀ asks for
+theorem Proved.asks (h : Proved B e (All q (Eql x z T) C)) (hX : sub (Env.sub e) x = X := by rfl) (hx : x.first = true := by rfl) :
+    Has B X (sub (Env.sub e) T) := by
+  subst hX
+  obtain ⟨he, -, K, hT⟩ := h
+  obtain ⟨_, hT⟩ := all_dom hT
   exact first_has he hx (eql_inv hT).1
 
 theorem Proved.conv (hc : Book.Sound B) (h : Proved B e (Eql x z T)) :
@@ -540,12 +575,12 @@ private theorem side_pars (cl : Book.Closed B) (hA : Book.get B "Either.arms" = 
       | exact .step (.miss (by decide) par_refl) (.step (.hit par_refl) .refl)
 
 -- a proof of an Either gives a proof of one of its sides
-theorem Proved.either (hc : Book.Sound B) (ho : Contains B orVersion) (h : Proved B e (eitherOf g0 g1 X Y)) :
+theorem Proved.either (hc : Book.Sound B) (ho : Contains B eitherVersion) (h : Proved B e (eitherOf g0 g1 X Y)) :
     Proved B e X ∨ Proved B e Y := by
   obtain ⟨he, ⟨p, hp⟩, K, hT⟩ := h
   have ⟨wt, lv⟩ := hc
-  have h1 := ho «trustedVersion.Either» (by simp [orVersion])
-  have h2 := ho «trustedVersion.Either.arms» (by simp [orVersion])
+  have h1 := ho «trustedVersion.Either» (by simp [eitherVersion])
+  have h2 := ho «trustedVersion.Either.arms» (by simp [eitherVersion])
   -- X and Y are types
   obtain ⟨-, K1, t1⟩ := sig_inv (pars_sr wt hT (either_pars lv.1 h1))
   have side (k : String) (hk : k ∈ ["Inl", "Inr"]) := typed_inst t1 (.lab hk)
@@ -576,3 +611,38 @@ theorem Proved.empty (hc : Book.Sound B) (hE : Book.get B "Empty" = some «trust
   obtain ⟨a, b, rfl, ha, -⟩ := canon_sig wt vv hv.typed ⟨_, .step (.delta hE (lv.1 _ _ hE)) .refl, .refl⟩
   obtain ⟨k, hk, -⟩ := canon_enu wt ((value_tup vv).1 rfl) ha
   simp at hk
+
+-- Reductions
+-- ----------
+
+-- a call goes to the leaf of its walk
+theorem pars_call (cl : Book.Closed B) (hk : Book.get B k = some d) (w : walk B d.v [] xs = some (some u)) :
+    Pars B (spine (Ref k) xs) u := by
+  obtain ⟨_, p, e | ⟨e, _⟩⟩ := walk_pars' (walk_iff.1 w) <;> cases e
+  rw [env_nil] at p; exact .step (par_spine (.delta hk (cl _ _ hk))) p
+
+-- where the walk of a call goes in a def's body, as walk has it, but for arguments of any form: conversion does not wait
+-- for values
+def leaf : Term → Env → List Arg → Term
+  | Lam _ f, e, (_, x) :: xs => leaf f (x :: e) xs
+  | Let _ v f, e, xs => leaf f (sub (Env.sub e) v :: e) xs
+  | Prj h, e, (q, Tup r a b) :: xs => leaf h e ((Quan.fld r q, a) :: (q, b) :: xs)
+  | Mat k h m, e, (q, Lab j) :: xs => if j = k then leaf h e xs else leaf m e ((q, Lab j) :: xs)
+  | t, e, xs => spine (sub (Env.sub e) t) xs
+
+theorem leaf_pars : Pars B (spine (sub (Env.sub e) t) xs) (leaf t e xs) := by
+  fun_induction leaf t e xs with
+  | case1 e p f q x xs ih => exact .step (par_spine (a := App ..) (.beta par_refl par_refl)) (by rw [← env_inst]; exact ih)
+  | case2 e p v f xs ih => exact .step (par_spine (.unlet par_refl par_refl)) (by rw [← env_inst]; exact ih)
+  | case3 e h q r a b xs ih => exact .step (par_spine (a := App ..) (.split par_refl par_refl par_refl)) ih
+  | case4 e h m q j xs ih => exact .step (par_spine (a := App ..) (.hit par_refl)) ih
+  | case5 e k h m q j xs n ih => exact .step (par_spine (a := App ..) (.miss n par_refl)) ih
+  | case6 => exact .refl
+
+theorem pars_leaf (cl : Book.Closed B) (hk : Book.get B k = some d) : Pars B (spine (Ref k) xs) (leaf d.v [] xs) := by
+  have p := leaf_pars (B := B) (t := d.v) (e := []) (xs := xs)
+  rw [env_nil] at p
+  exact .step (par_spine (.delta hk (cl _ _ hk))) p
+
+theorem pars_app (pf : Pars B f f') (px : Pars B x x') : Pars B (App q f x) (App q f' x') := pars2 _ .app pf px
+theorem pars_tup (pa : Pars B a a') (pb : Pars B b b') : Pars B (Tup q a b) (Tup q a' b') := pars2 _ .tup pa pb

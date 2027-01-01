@@ -134,3 +134,50 @@ def gen(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, 
       typed(ds, G, t, Bk.Term.Rwt{e, P, f}, T1, T1, et, {==}, Unit{})
     case TD.TypedD.conv{+U, +q, +c}:
       Typed.fits(ds, G, t, U, T1, gen(ds, G, t, U, q, U, {==}), (%t1 : TD.FitsD<ds, U, _>; c))
+
+type GenVar<-G: List<&2, Bk.Term>, -i: Nat> is Data:
+  GenVar{i0: Nat, A: Bk.Term, ei: {i == i0 : Nat}, eg: {Th.Ctx.get(G, i0) == Some{A} : Maybe<Bk.Term>}}
+
+type GenRef<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -T: Bk.Term> is Data:
+  GenRef{n: List<&2, Word(8n)>, D: Bk.Term, v: Bk.Term, o: Bool, eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, D, v, o}} : Maybe<Bk.Def>}, fit: TD.FitsD<ds, D, T>}
+
+type GenAll<-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -q: Bk.Quan, -A: Bk.Term, -B: Bk.Term> is Data:
+  GenAll{pA: TD.TypedD<ds, G, A, Th.Term.kindof(q, Th.Term.T1())>, pB: TD.TypedD<ds, Con{A, G}, B, Th.Term.T1()>}
+
+type GenEql<-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -a: Bk.Term, -b: Bk.Term, -A: Bk.Term> is Data:
+  GenEql{pa: TD.TypedD<ds, G, a, A>, pb: TD.TypedD<ds, G, b, A>}
+
+def Head(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, t: Bk.Term, -T: Bk.Term) -> Data:
+  match t:
+    case Bk.Term.Var{i}: GenVar<G, i>
+    case Bk.Term.Ref{k}: GenRef<ds, k, T>
+    case Bk.Term.All{q, A, B}: GenAll<ds, G, q, A, B>
+    case Bk.Term.Eql{a, b, A}: GenEql<ds, G, a, b, A>
+    case _: Unit
+
+def head_mk(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -s: Bk.Term, -T: Bk.Term, et: {t == s : Bk.Term}, h: Head(ds, G, s, T)) -> Head(ds, G, t, T):
+  %Equal.sym(Bk.Term, t, s, et) : Head(ds, G, _, T)
+  h
+
+def head(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>, -T1: Bk.Term, f: @-X: Bk.Term -> TD.FitsD<ds, X, T> -> TD.FitsD<ds, X, T1>) -> Head(ds, G, t, T1):
+  match p:
+    case TD.TypedD.var{+i, +A, +eg, +et, _}: head_mk(ds, G, t, Bk.Term.Var{i}, T1, et, GenVar{i, A, {==}, eg})
+    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, _, +et, +eT}: head_mk(ds, G, t, Bk.Term.Ref{k}, T1, et, GenRef{n, D, v, o, eg, f(D, (%Equal.sym(Bk.Term, T, D, eT) : TD.FitsD<ds, D, _>; RC.fits_refl(ds, D)))})
+    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, _}: head_mk(ds, G, t, Bk.Term.All{q, A, B}, T1, et, GenAll{pA, pB})
+    case TD.TypedD.eql{+a, +b, +A, _, +pa, +pb, +et, _}: head_mk(ds, G, t, Bk.Term.Eql{a, b, A}, T1, et, GenEql{pa, pb})
+    case TD.TypedD.typ{+q, _, +et, _}: head_mk(ds, G, t, Bk.Term.Typ{q}, T1, et, Unit{})
+    case TD.TypedD.min{+a, +b, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Min{a, b}, T1, et, Unit{})
+    case TD.TypedD.lam{+q, _, _, _, +f, _, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Lam{q, f}, T1, et, Unit{})
+    case TD.TypedD.app{+q, +f, +x, _, _, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.App{q, f, x}, T1, et, Unit{})
+    case TD.TypedD.sig{+q, +A, +B, _, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Sig{q, A, B}, T1, et, Unit{})
+    case TD.TypedD.tup{+q, +a, +b, _, _, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Tup{q, a, b}, T1, et, Unit{})
+    case TD.TypedD.prj{_, _, +h, _, _, _, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Prj{h}, T1, et, Unit{})
+    case TD.TypedD.enu{+ks, +et, _}: head_mk(ds, G, t, Bk.Term.Enu{ks}, T1, et, Unit{})
+    case TD.TypedD.lab{+k, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Lab{k}, T1, et, Unit{})
+    case TD.TypedD.mat{_, +k, _, +h, +m, _, _, _, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Mat{k, h, m}, T1, et, Unit{})
+    case TD.TypedD.efq{_, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Efq{}, T1, et, Unit{})
+    case TD.TypedD.rfl{_, _, _, _, +et, _}: head_mk(ds, G, t, Bk.Term.Rfl{}, T1, et, Unit{})
+    case TD.TypedD.ann{+x, _, _, +et}: head_mk(ds, G, t, Bk.Term.Ann{x, T}, T1, et, Unit{})
+    case TD.TypedD.lett{+q, +v, _, +f, _, _, _, +et}: head_mk(ds, G, t, Bk.Term.Let{q, v, f}, T1, et, Unit{})
+    case TD.TypedD.rwt{+e, +P, +f, _, _, _, _, _, _, _, +et}: head_mk(ds, G, t, Bk.Term.Rwt{e, P, f}, T1, et, Unit{})
+    case TD.TypedD.conv{+U, +q, +c}: head(ds, G, t, U, q, T1, X => g => f(X, TD.FitsD.trans{U, g, c}))

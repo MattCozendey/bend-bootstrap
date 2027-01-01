@@ -1,8 +1,8 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
+import ../../../Theory/proofs/free.bend as Fr
 import ../../../Eval/impl.bend as Ev
-import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/par.bend as P
 import ../../../Theory/proofs/pars.bend as Ps
@@ -11,6 +11,8 @@ import ../../../Theory/proofs/meta_subst.bend as MS
 import ../../../Theory/proofs/meta_par.bend as MP
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ./meaning.bend as Mg
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # Runs of steps
 # =============
@@ -18,10 +20,10 @@ import ./meaning.bend as Mg
 # The rules of the kernel as runs of one step (MF.Run), and runs of a part of a term. Closed terms.
 
 def Ds() -> Data:
-  List<&2, Bk.Def>
+  Ctx.Defs()
 
 def Name() -> Data:
-  List<&2, Word(8n)>
+  Ctx.Name()
 
 def Run(-ds: Ds, -t: Bk.Term, -u: Bk.Term) -> Data:
   MF.Run<ds, t, u>
@@ -70,7 +72,7 @@ def rwt_e(-ds: Ds, +e: Bk.Term, -e2: Bk.Term, +p: Bk.Term, +f: Bk.Term, r: Run(d
 # Rules
 # -----
 
-def delta(-ds: Ds, +k: Name, +n: Name, +T: Bk.Term, +v: Bk.Term, +o: Bool, g: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}, h: {Th.Term.is_closed(v, 0n) == True{} : Bool}) -> Run(ds, Bk.Term.Ref{k}, v):
+def delta(-ds: Ds, +k: Name, +n: Name, +T: Bk.Term, +v: Bk.Term, +o: Bool, g: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}, h: Bo.True(Th.Term.is_closed(v, 0n))) -> Run(ds, Bk.Term.Ref{k}, v):
   one(ds, Bk.Term.Ref{k}, v, Th.Par.delta{k, n, T, o, g, h, {==}})
 
 def unann(-ds: Ds, +x: Bk.Term, +T: Bk.Term) -> Run(ds, Bk.Term.Ann{x, T}, x):
@@ -88,7 +90,7 @@ def split(-ds: Ds, +q: Bk.Quan, +r: Bk.Quan, +h: Bk.Term, +a: Bk.Term, +b: Bk.Te
 def hit(-ds: Ds, +q: Bk.Quan, +k: Name, +h: Bk.Term, +m: Bk.Term) -> Run(ds, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{k}}, h):
   one(ds, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{k}}, h, Th.Par.hit{q, k, h, m, P.refl(ds, h), {==}})
 
-def miss(-ds: Ds, +q: Bk.Quan, +j: Name, +k: Name, +h: Bk.Term, +m: Bk.Term, ne: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> Run(ds, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, Bk.Term.App{q, m, Bk.Term.Lab{j}}):
+def miss(-ds: Ds, +q: Bk.Quan, +j: Name, +k: Name, +h: Bk.Term, +m: Bk.Term, ne: Bo.False(Sd.Name.is_eq(j, k))) -> Run(ds, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, Bk.Term.App{q, m, Bk.Term.Lab{j}}):
   one(ds, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, Bk.Term.App{q, m, Bk.Term.Lab{j}}, Th.Par.miss{q, j, k, h, m, m, P.refl(ds, m), ne, {==}, {==}})
 
 def cast(-ds: Ds, +p: Bk.Term, +f: Bk.Term) -> Run(ds, Bk.Term.Rwt{Bk.Term.Rfl{}, p, f}, f):
@@ -100,107 +102,11 @@ def meet(-ds: Ds, +a: Bk.Term, +b: Bk.Term) -> Run(ds, Bk.Term.Min{a, b}, Th.Ter
 # Terms that need no index
 # ------------------------
 
-def most_l(a: Nat, b: Nat, d: Nat, h: {Nat.is_le(Mg.Most(a, b), d) == True{} : Bool}) -> {Nat.is_le(a, d) == True{} : Bool}:
-  match a b d:
-    case 0n b d:
-      Kt.le.of_zero(d)
-    case 1n+a 0n d:
-      h
-    case 1n+a 1n+b 0n:
-      h
-    case 1n+a 1n+b 1n+d:
-      most_l(a, b, d, h)
-
-def most_r(a: Nat, b: Nat, d: Nat, h: {Nat.is_le(Mg.Most(a, b), d) == True{} : Bool}) -> {Nat.is_le(b, d) == True{} : Bool}:
-  match a b d:
-    case 0n b d:
-      h
-    case 1n+a 0n d:
-      Kt.le.of_zero(d)
-    case 1n+a 1n+b 0n:
-      h
-    case 1n+a 1n+b 1n+d:
-      most_r(a, b, d, h)
-
-def less_up(a: Nat, d: Nat, h: {Nat.is_le(Nat.sub(a, 1n), d) == True{} : Bool}) -> {Nat.is_le(a, 1n+d) == True{} : Bool}:
-  match a:
-    case 0n:
-      {==}
-    case 1n++a:
-      (%Kt.sub.zero(a) : {Nat.is_le(_, d) == True{} : Bool}; h)
-
-def less_two(a: Nat, d: Nat, h: {Nat.is_le(Nat.sub(a, 2n), d) == True{} : Bool}) -> {Nat.is_le(a, 2n+d) == True{} : Bool}:
-  match a:
-    case 0n:
-      {==}
-    case 1n:
-      {==}
-    case 2n++a:
-      (%Kt.sub.zero(a) : {Nat.is_le(_, d) == True{} : Bool}; h)
-
-def le_lt(a: Nat, d: Nat, h: {Nat.is_le(1n+a, d) == True{} : Bool}) -> {Nat.is_lt(a, d) == True{} : Bool}:
-  match a d:
-    case 0n 0n:
-      h
-    case 0n 1n+d:
-      {==}
-    case 1n+a 0n:
-      h
-    case 1n+a 1n+d:
-      le_lt(a, d, h)
-
-def loose_closed(+T: Bk.Term, +d: Nat, +h: {Nat.is_le(Mg.Term.loose(T), d) == True{} : Bool}) -> {Th.Term.is_closed(T, d) == True{} : Bool}:
-  match T:
-    case Bk.Term.Var{i}:
-      le_lt(i, d, h)
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{+x, +A}:
-      Kt.and.i(Th.Term.is_closed(x, d), Th.Term.is_closed(A, d), loose_closed(x, d, most_l(Mg.Term.loose(x), Mg.Term.loose(A), d, h)), loose_closed(A, d, most_r(Mg.Term.loose(x), Mg.Term.loose(A), d, h)))
-    case Bk.Term.Let{_, +v, +f}:
-      Kt.and.i(Th.Term.is_closed(v, d), Th.Term.is_closed(f, 1n+d), loose_closed(v, d, most_l(Mg.Term.loose(v), Nat.sub(Mg.Term.loose(f), 1n), d, h)), loose_closed(f, 1n+d, less_up(Mg.Term.loose(f), d, most_r(Mg.Term.loose(v), Nat.sub(Mg.Term.loose(f), 1n), d, h))))
-    case Bk.Term.Typ{+q}:
-      loose_closed(q, d, h)
-    case Bk.Term.Min{+a, +b}:
-      Kt.and.i(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d), loose_closed(a, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)), loose_closed(b, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)))
-    case Bk.Term.All{_, +A, +B}:
-      Kt.and.i(Th.Term.is_closed(A, d), Th.Term.is_closed(B, 1n+d), loose_closed(A, d, most_l(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 1n), d, h)), loose_closed(B, 1n+d, less_up(Mg.Term.loose(B), d, most_r(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 1n), d, h))))
-    case Bk.Term.Lam{_, +f}:
-      loose_closed(f, 1n+d, less_up(Mg.Term.loose(f), d, h))
-    case Bk.Term.App{_, +a, +b}:
-      Kt.and.i(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d), loose_closed(a, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)), loose_closed(b, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)))
-    case Bk.Term.Sig{_, +A, +B}:
-      Kt.and.i(Th.Term.is_closed(A, d), Th.Term.is_closed(B, 1n+d), loose_closed(A, d, most_l(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 1n), d, h)), loose_closed(B, 1n+d, less_up(Mg.Term.loose(B), d, most_r(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 1n), d, h))))
-    case Bk.Term.Tup{_, +a, +b}:
-      Kt.and.i(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d), loose_closed(a, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)), loose_closed(b, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)))
-    case Bk.Term.Prj{+a}:
-      loose_closed(a, d, h)
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, +a, +b}:
-      Kt.and.i(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d), loose_closed(a, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)), loose_closed(b, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+a, +b, +A}:
-      +hab = most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(A), d, h)
-      Kt.and.i(Bool.and(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d)), Th.Term.is_closed(A, d),
-        Kt.and.i(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d), loose_closed(a, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, hab)), loose_closed(b, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, hab))),
-        loose_closed(A, d, most_r(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(A), d, h)))
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+a, +b, +A}:
-      +hab = most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(A), d, h)
-      Kt.and.i(Bool.and(Th.Term.is_closed(a, d), Th.Term.is_closed(b, 2n+d)), Th.Term.is_closed(A, d),
-        Kt.and.i(Th.Term.is_closed(a, d), Th.Term.is_closed(b, 2n+d), loose_closed(a, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), d, hab)), loose_closed(b, 2n+d, less_two(Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), d, hab)))),
-        loose_closed(A, d, most_r(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(A), d, h)))
-
-def tight_closed(+T: Bk.Term, h: {Mg.Term.loose(T) == 0n : Nat}) -> {Th.Term.is_closed(T, 0n) == True{} : Bool}:
-  loose_closed(T, 0n, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))
+def tight_closed(+T: Bk.Term, h: {Mg.Term.loose(T) == 0n : Nat}) -> Bo.True(Th.Term.is_closed(T, 0n)):
+  Fr.loose_closed(T, 0n, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : Bo.True(Nat.is_le(_, 0n)); {==}))
 
 # values in place of indexes that a term has not
-def tight_subst(+T: Bk.Term, +e: List<&2, Bk.Term>, h: {Mg.Term.loose(T) == 0n : Nat}) -> {Ev.Term.subst(T, e, 0n) == T : Bk.Term}:
+def tight_subst(+T: Bk.Term, +e: Ctx.Terms(), h: {Mg.Term.loose(T) == 0n : Nat}) -> {Ev.Term.subst(T, e, 0n) == T : Bk.Term}:
   Equal.sym(Bk.Term, T, Ev.Term.subst(T, e, 0n), MS.closed_any(T, e, 0n, tight_closed(T, h)))
 
 # the variable under one more binder, and back

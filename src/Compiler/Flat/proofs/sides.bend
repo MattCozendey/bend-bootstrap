@@ -14,6 +14,7 @@ import ../impl.bend as Fa
 import ./plain.bend as Pl
 import ./good.bend as G
 import ./calm.bend as C
+import ../../../Shared/proofs/nums.bend as Nu
 
 def Sigs() -> Data:
   G.Sigs
@@ -41,7 +42,7 @@ def goods.app(bs: List<&2, Fl.Block>, +next: List<&2, Fl.Block>, +sg: Sigs(), +n
       (i, goods.app(rest, next, sg, ns, j, g))
 
 # the blocks of a code, of which the first one takes few values
-def blocks.good(r: Fa.Flat, -f: Nt.Fn, +n: Nat, +then: List<&2, Fl.Block>, +sg: Sigs(), +ns: Infos(), h: G.Nice(r, sg, ns), g: G.Goods(then, sg, ns), k: G.Ok(Nat.is_le(n, 39n))) -> G.Goods(Fa.Flat.blocks(r, f, n, then), sg, ns):
+def blocks.good(r: Fa.Flat, -f: Nt.Fn, +n: Nat, +then: List<&2, Fl.Block>, +sg: Sigs(), +ns: Infos(), h: G.Nice(r, sg, ns), g: G.Goods(then, sg, ns), k: G.Ok(Nat.is_le(n, Nu.n39()))) -> G.Goods(Fa.Flat.blocks(r, f, n, then), sg, ns):
   match r:
     case Fa.Flat{_, +bs, _}:
       (i, j) = h
@@ -100,14 +101,14 @@ def atoms.length(+i: Nat) -> {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n+i
 # ------
 
 # a cell holds the function and up to 18 of its arguments
-def held.way(n: Nat, h: G.Ok(Nat.is_le(n, 19n))) -> G.Ok(Fl.Held.fits(n)):
+def held.way(n: Nat, h: G.Ok(Nat.is_le(n, Nu.n19()))) -> G.Ok(Fl.Held.fits(n)):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      K.le.trans(2n+p, 20n, Nt.Cell.limit(), h, {==})
+      K.le.trans(2n+p, Nu.n20(), Nt.Cell.limit(), h, {==})
 
-def fun.way(-d: Bool, +n: Nat, h: G.Ok(Nat.is_le(n, 19n))) -> G.Ok(Fl.Way.fits(Fl.Way.fun{d}, n)):
+def fun.way(-d: Bool, +n: Nat, h: G.Ok(Nat.is_le(n, Nu.n19()))) -> G.Ok(Fl.Way.fits(Fl.Way.fun{d}, n)):
   held.way(n, h)
 
 # the last of the functions that the def k is: it calls k with its n arguments
@@ -125,11 +126,11 @@ def add.one(i: Nat) -> {Nat.add(i, 1n) == 1n+i : Nat}:
       Equal.cong(Nat, Nat, m => 1n+m, Nat.add(p, 1n), 1n+p, add.one(p))
 
 # 1 + i is no more than i, 1 and m
-def one.more(+i: Nat, +m: Nat, +n: Nat, e: {Nat.add(i, 1n+m) == n : Nat}, few: G.Ok(Nat.is_le(n, 19n))) -> G.Ok(Nat.is_le(1n+i, 19n)):
-  K.le.trans(1n+i, n, 19n, %e : G.Ok(Nat.is_le(1n+i, _)); %Equal.sym(Nat, Nat.add(i, 1n+m), 1n+Nat.add(i, m), K.add.succ(i, m)) : G.Ok(Nat.is_le(1n+i, _)); K.le.add(i, m), few)
+def one.more(+i: Nat, +m: Nat, +n: Nat, e: {Nat.add(i, 1n+m) == n : Nat}, few: G.Ok(Nat.is_le(n, Nu.n19()))) -> G.Ok(Nat.is_le(1n+i, Nu.n19())):
+  K.le.trans(1n+i, n, Nu.n19(), %e : G.Ok(Nat.is_le(1n+i, _)); %Equal.sym(Nat, Nat.add(i, 1n+m), 1n+Nat.add(i, m), K.add.succ(i, m)) : G.Ok(Nat.is_le(1n+i, _)); K.le.add(i, m), few)
 
 def values.good(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +sg: Sigs(), +ns: Infos(), +e: {Nat.add(i, List.length(&2, Bool, ds)) == List.length(&2, Bool, all) : Nat},
-  +few: G.Ok(Nat.is_le(List.length(&2, Bool, all), 19n)), +f: G.Fun(k, sg), l: G.Known(Nt.Fn.call(k), List.length(&2, Bool, all), sg, ns)) -> G.Goods(Fa.Vals.blocks(ds, k, i, all), sg, ns):
+  +few: G.Ok(Nat.is_le(List.length(&2, Bool, all), Nu.n19())), +f: G.Fun(k, sg), l: G.Known(Nt.Fn.call(k), List.length(&2, Bool, all), sg, ns)) -> G.Goods(Fa.Vals.blocks(ds, k, i, all), sg, ns):
   match ds:
     case Nil{}:
       {==}
@@ -179,7 +180,7 @@ def Last(s: Nt.Side, ds: List<&2, Bool>, d: Cd.Def, sg: Sigs(), ns: Infos()) -> 
     case _ _ _:
       G.Ok(True{})
 
-def value.good(ds: List<&2, Bool>, d: Cd.Def, +sg: Sigs(), +ns: Infos(), f: Self(d, sg), few: G.Ok(Nat.is_le(List.length(&2, Bool, ds), 19n)), l: Last(Nt.Side.value{}, ds, d, sg, ns)) -> G.Goods(Fa.Def.value(ds, d), sg, ns):
+def value.good(ds: List<&2, Bool>, d: Cd.Def, +sg: Sigs(), +ns: Infos(), f: Self(d, sg), few: G.Ok(Nat.is_le(List.length(&2, Bool, ds), Nu.n19())), l: Last(Nt.Side.value{}, ds, d, sg, ns)) -> G.Goods(Fa.Def.value(ds, d), sg, ns):
   match ds d:
     case Nil{} _:
       {==}
@@ -188,11 +189,11 @@ def value.good(ds: List<&2, Bool>, d: Cd.Def, +sg: Sigs(), +ns: Infos(), f: Self
     case Con{+x, +rest} Cd.Def.run{+k, +c}:
       K.ff(G.Goods(Fa.Def.value(Con{x, rest}, Cd.Def.run{k, c}), sg, ns), l)
 
-def side.good(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +sg: Sigs(), +ns: Infos(), h: C.Def.calm(d, sg), f: Self(d, sg), +few: G.Ok(Nat.is_le(List.length(&2, Bool, ds), 19n)), l: Last(s, ds, d, sg, ns)) -> G.Goods(Pl.Side.blocks(s, ns, ds, d), sg, ns):
+def side.good(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +sg: Sigs(), +ns: Infos(), h: C.Def.calm(d, sg), f: Self(d, sg), +few: G.Ok(Nat.is_le(List.length(&2, Bool, ds), Nu.n19())), l: Last(s, ds, d, sg, ns)) -> G.Goods(Pl.Side.blocks(s, ns, ds, d), sg, ns):
   match s d:
     case Nt.Side.call{} Cd.Def.fun{+k, _, _}:
       +n = List.length(&2, Bool, ds)
-      ((K.le.trans(n, 19n, 39n, few, {==}), G.tree.good(k, Fa.Args.zip(ds, Fa.Atoms.levels(n, 0n)), n, sg, ns, zip.fit(ds, Fa.Atoms.levels(n, 0n), levels.fit(n, 0n)), f)), {==})
+      ((K.le.trans(n, Nu.n19(), Nu.n39(), few, {==}), G.tree.good(k, Fa.Args.zip(ds, Fa.Atoms.levels(n, 0n)), n, sg, ns, zip.fit(ds, Fa.Atoms.levels(n, 0n), levels.fit(n, 0n)), f)), {==})
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
       +o = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}])
@@ -219,17 +220,17 @@ def take.few(n: Nat, ds: List<&2, Bool>) -> G.Ok(Nat.is_le(List.length(&2, Bool,
     case 0n _:
       {==}
 
-def first.few(-d: Bool, r: Maybe<&2, List<&2, Bool>>) -> G.Ok(Nat.is_le(List.length(&2, Bool, Fc.Flags.first(d, r)), 19n)):
+def first.few(-d: Bool, r: Maybe<&2, List<&2, Bool>>) -> G.Ok(Nat.is_le(List.length(&2, Bool, Fc.Flags.first(d, r)), Nu.n19())):
   match r:
     case Some{Con{_, +rest}}:
-      take.few(18n, rest)
+      take.few(Nu.n18(), rest)
     case Some{Nil{}}:
       {==}
     case None{}:
       {==}
 
 # the calls of a def give at most 19 arguments at once
-def args.few(takes: Bool, +v: Bk.Term) -> G.Ok(Nat.is_le(List.length(&2, Bool, Fc.Def.args(takes, v)), 19n)):
+def args.few(takes: Bool, +v: Bk.Term) -> G.Ok(Nat.is_le(List.length(&2, Bool, Fc.Def.args(takes, v)), Nu.n19())):
   match takes:
     case True{}:
       first.few(Nv.Term.is_dead_fun(v), Fc.Term.flags(v))

@@ -1,4 +1,4 @@
-import Joining.GivesRun
+import Joining.Unbytes
 import Joining.Values
 import Program.Generated.Need
 import Joining.Generated.Trusted
@@ -7,9 +7,9 @@ import Shared.Nodes
 -- NeedRun
 -- =======
 --
--- Program.need(p, i, n) and Program.memory(m) (src/Program/impl.bend), on the bytes p
--- that the Lean writer writes for the book bk, give F of README 3.1 as Lean
--- computes it (need, memory): 64 × (P + S) + 2^24, with P the nodes of the
+-- What Session.need (src/Session/impl.bend) and Program.memory (src/Program/impl.bend) are made
+-- of, on the bytes p that the Lean writer writes for the book bk, gives F of README 3.1 as Lean
+-- computes it (need, memory; need_one of Turns.lean puts it together): 64 × (P + S) + 2^24, with P the nodes of the
 -- data form of bk (Form.defs), S the most nodes of a term that the run from
 -- start i reaches within n steps, and the bytes of min(m, 2^16) pages of 2^16
 -- bytes.
@@ -36,7 +36,7 @@ def need (bk : Book) (i : List UInt8) (n : Nat) : Nat :=
 -- the bytes of m pages of 2^16 bytes, up to 2^16 pages
 def memory (m : UInt64) : Nat := 65536 * min m.toNat 65536
 
--- the versions that Program.need and Program.memory need
+-- the versions that Session.need and Program.memory need
 structure NeedHolds (B : Book) : Prop where
   holds : Holds B
   need : Contains B needVersion
@@ -409,44 +409,6 @@ theorem go_run (h : NeedHolds B) {bk : Book} :
       simp only [clo, Term.inst, Term.sub, Subst.one, plain_nat.sub, plain_defs.sub]
       exact Kit.runs_eq ih (by simp [largest, hst])
 
-theorem largest_run (h : NeedHolds B) :
-    Runs B (spine (Ref "Program.largest") [(Q1, bytes (write bk)), (Q1, bytes i), (Q1, Form.nat n)])
-      (Form.nat (largest bk n (start i))) := by
-  have hk := h.get (d := «needVersion.Program.largest»)
-  have ho := h.get (d := «needVersion.Program.largest.of»)
-  have hg := h.get (d := «needVersion.Program.largest.go»)
-  refine Kit.call hk (.cons (fun _ => value_bytes) (.cons (fun _ => value_bytes) (.cons (fun _ => value_nat) .nil)))
-    (u := spine (Ref "Program.largest.of") [(Q1, App Q1 (Ref "Book.read") (bytes (write bk))), (Q1, bytes i),
-      (Q1, Form.nat n)]) (by nwalks «needVersion.Program.largest») ?_
-  refine Kit.runs_args ho (.r rfl (read_write h.holds.reader) (.v rfl value_bytes (.v rfl value_nat .nil))) ?_ ?_
-  · intro m hm; simp at hm
-    rcases m with _ | _ | _ | m <;> first | omega | nwalks «needVersion.Program.largest.of»
-  refine Kit.call ho (.cons (fun _ => value_ctor (by simp [value_defs])) (.cons (fun _ => value_bytes)
-    (.cons (fun _ => value_nat) .nil)))
-    (u := spine (Ref "Program.largest.go") [(Q1, Form.nat n), (Q2, Form.defs bk.defs),
-      (Q2, App Q1 (Ref "Program.start") (bytes i))]) (by nwalks «needVersion.Program.largest.of») ?_
-  refine Kit.runs_args hg (.v rfl value_nat (.v rfl value_defs (.r rfl (start_run h.holds) .nil))) ?_ (go_run h)
-  intro m hm; simp at hm
-  rcases m with _ | _ | _ | m <;> first | omega | (cases n <;> nwalks «needVersion.Program.largest.go»)
-
-theorem need_run (h : NeedHolds B) :
-    Runs B (spine (Ref "Program.need") [(Q2, bytes (write bk)), (Q1, bytes i), (Q1, Form.nat n)])
-      (Form.nat (need bk i n)) := by
-  have hk := h.get (d := «needVersion.Program.need»)
-  refine Kit.call hk (.cons (fun _ => value_bytes) (.cons (fun _ => value_bytes) (.cons (fun _ => value_nat) .nil)))
-    (u := App Q1 (App Q1 (Ref "Nat.add") (App Q2 (App Q1 (Ref "Nat.mul") (Form.nat 64))
-      (App Q1 (App Q1 (Ref "Nat.add") (App Q1 (Ref "Program.size")
-        (bytes (write bk)))) (spine (Ref "Program.largest") [(Q1, bytes (write bk)), (Q1, bytes i),
-          (Q1, Form.nat n)]))))
-      (App Q1 (App Q1 (Ref "Nat.add") (App Q2 (App Q1 (Ref "Nat.mul") (Form.nat 4096)) (Form.nat 4096)))
-        (ctor "Zero" [])))
-    (by simp [«needVersion.Program.need», walk, bindsAt, Quan.live, Quan.fld, takes, Term.sub, Env.sub,
-      Term.spine, ctor, data, dbytes, dnat, plain_nat.sub, word8]) ?_
-  have r := add_run' h.holds (mul_run' h (nat_run (n := 64)) (add_run' h.holds (program_size_run (bk := bk) h)
-    (largest_run (bk := bk) (i := i) (n := n) h)))
-    (add_run' h.holds (mul_run' h (nat_run (n := 4096)) (nat_run (n := 4096))) (nat_run (n := 0)))
-  exact Kit.runs_eq r (congrArg Form.nat (by unfold need; rfl))
-
 -- Comparisons
 -- -----------
 
@@ -519,13 +481,5 @@ theorem memory_run (h : NeedHolds B) :
 end Gives
 
 namespace Gives
-
--- Nat.is_le(Program.need(p, i, n), Program.memory(m)) says whether F fits in
--- the memory of m pages
-theorem big_run (h : NeedHolds B) :
-    Runs B (App Q1 (App Q1 (Ref "Nat.is__le") (spine (Ref "Program.need") [(Q2, bytes (write bk)), (Q1, bytes i),
-      (Q1, Form.nat n)])) (App Q1 (Ref "Program.memory") (bits 64 m.toNat)))
-      (Form.bool (decide (need bk i n ≤ memory m))) :=
-  is_le_run h (need_run h) (memory_run h)
 
 end Gives

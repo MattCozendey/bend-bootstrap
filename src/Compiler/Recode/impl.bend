@@ -1,7 +1,6 @@
 import Base
 import ../../Shared/f32.bend as F32
 import ../../Shared/shared.bend as Sd
-import ../Names/impl.bend as Nm
 import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
 
@@ -58,7 +57,7 @@ def Val.token(v: Fl.Val) -> Maybe<&2, Token>:
 def Token.same(a: Maybe<&2, Token>, b: Maybe<&2, Token>) -> Bool:
   match a b:
     case Some{Token{t, k, n, x, f}} Some{Token{u, j, m, y, g}}:
-      Nat.is_eq(t, u) && (Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))))
+      Nat.is_eq(t, u) && (Sd.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))))
     case _ _:
       False{}
 
@@ -270,7 +269,7 @@ def Op.is(+ls: Levels(), o: Fl.Op, p: Fl.Op) -> Bool:
     case Fl.Op.con{a, b} Fl.Op.con{c, d}:
       Atom.is(ls, a, c) && Atom.is(ls, b, d)
     case Fl.Op.ctor{k, as} Fl.Op.ctor{j, bs}:
-      Nm.Name.same(k, j) && Atoms.are(ls, as, bs)
+      Sd.Name.same(k, j) && Atoms.are(ls, as, bs)
     case Fl.Op.fun{f, as} Fl.Op.fun{g, bs}:
       Nt.Fn.is_eq(f, g) && Atoms.are(ls, as, bs)
     case Fl.Op.exp{f, as} Fl.Op.exp{g, bs}:
@@ -480,7 +479,7 @@ def Is.rfl(ls: Levels(), a: Fl.Atom, d: Fl.Code) -> Bool:
 def Is.mat(ls: Levels(), a: Fl.Atom, k: List<&2, Word(8n)>, d: Fl.Code) -> Bool:
   match d:
     case Fl.Code.mat{a1, k1, _, _}:
-      Atom.is(ls, a, a1) && Nm.Name.same(k, k1)
+      Atom.is(ls, a, a1) && Sd.Name.same(k, k1)
     case _:
       False{}
 
@@ -494,7 +493,7 @@ def Is.norm(ls: Levels(), a: Fl.Atom, d: Fl.Code) -> Bool:
 def Is.arm(ls: Levels(), a: Fl.Atom, k: List<&2, Word(8n)>, n: Nat, d: Fl.Code) -> Bool:
   match d:
     case Fl.Code.arm{a1, k1, n1, _, _, _}:
-      Atom.is(ls, a, a1) && (Nm.Name.same(k, k1) && Nat.is_eq(n, n1))
+      Atom.is(ls, a, a1) && (Sd.Name.same(k, k1) && Nat.is_eq(n, n1))
     case _:
       False{}
 

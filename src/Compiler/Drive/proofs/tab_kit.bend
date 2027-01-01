@@ -2,8 +2,11 @@
 # ===========================================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/vals.bend as Vs
+import ../../Flow/proofs/view.bend as Fv
 import ./rel.bend as R
 
 # Pairs
@@ -116,13 +119,6 @@ def lift2(-F: Maybe<&2, Cd.Val> -> Maybe<&2, Cd.Val> -> Maybe<&2, Cd.Val>, m: Ma
 # Numbers
 # -------
 
-def sub.zero(n: Nat) -> {Nat.sub(n, 0n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def lt.zero(-G: Type, i: Nat, h: R.True(Nat.is_lt(i, 0n))) -> G:
   match i:
     case 0n:
@@ -153,7 +149,7 @@ def spot(l: Nat, i: Nat, h: R.True(Nat.is_lt(i, 1n+l))) -> Sigma<&2, &2, Bool, b
     case 0n 1n+j:
       lt.zero(Sigma<&2, &2, Bool, b => Spot(b, 0n, 1n+j)>, j, h)
     case 1n+(+k) 0n:
-      (False{}, (Equal.cong(Nat, Nat, n => 1n+n, k, Nat.sub(k, 0n), Equal.sym(Nat, Nat.sub(k, 0n), k, sub.zero(k))), {==}))
+      (False{}, (Equal.cong(Nat, Nat, n => 1n+n, k, Nat.sub(k, 0n), Equal.sym(Nat, Nat.sub(k, 0n), k, Kt.sub.zero(k))), {==}))
     case 1n+(+k) 1n+(+j):
       spot.up(k, j, spot(k, j, h))
 
@@ -173,124 +169,52 @@ def More(env: Fl.Val, env2: Fl.Val) -> Data:
       Unit
 
 def more.refl(env: Fl.Val) -> More(env, env):
-  match env:
-    case Fl.Val.con{_, b}:
-      ({==}, more.refl(b))
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
+  Fv.val.con.ind(~Unit, ~(_ => u => More(u, u)), ~(_ => Unit), ~(+_ => Unit{}), ~(+_ => +_ => +_ => ih => ({==}, ih)), ~(+_ => {==}), Unit{}, env)
+
+def more.append.con(+u: Unit, +a: Fl.Val, +b: Fl.Val, ih: @-w: Fl.Val -> More(b, Fl.Val.append(b, w)), -w: Fl.Val) -> More(Fl.Val.con{a, b}, Fl.Val.append(Fl.Val.con{a, b}, w)):
+  ({==}, ih(w))
 
 def more.append(env: Fl.Val, -vs: Fl.Val) -> More(env, Fl.Val.append(env, vs)):
-  match env:
-    case Fl.Val.con{_, b}:
-      ({==}, more.append(b, vs))
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
+  Fv.val.con.rec(~Unit, ~Type,
+    ~(_ => u => @-w: Fl.Val -> More(u, Fl.Val.append(u, w))),
+    ~(_ => _ => @-w: Fl.Val -> Unit),
+    ~(_ => _ => R => R),
+    ~(+_ => +_ => _ => Unit{}),
+    ~more.append.con,
+    ~(+_ => {==}), Unit{}, env)(vs)
 
 # a value stays at its level
+def at.grow.nat(j0: Nat, +a: Fl.Val, -b: Fl.Val, +a2: Fl.Val, b2: Fl.Val, -y: Fl.Val, m0: R.P2({a2 == a : Fl.Val}, More(b, b2)), h0: {Fl.Val.at(Fl.Val.con{a, b}, j0) == Some{y} : Maybe<&2, Fl.Val>},
+  ih: @env2: Fl.Val -> @j: Nat -> @-y: Fl.Val -> More(b, env2) -> {Fl.Val.at(b, j) == Some{y} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}) ->
+  {Fl.Val.at(Fl.Val.con{a2, b2}, j0) == Some{y} : Maybe<&2, Fl.Val>}:
+  match j0:
+    case 0n:
+      (e, _) = m0
+      (%Equal.sym(Fl.Val, a2, a, e) : {Some{_} == Some{y} : Maybe<&2, Fl.Val>}; h0)
+    case 1n+k:
+      (_, n) = m0
+      ih(b2, k, y, n, h0)
+
+def at.grow.con(+u: Unit, +a: Fl.Val, +b: Fl.Val,
+  ih: @env2: Fl.Val -> @j: Nat -> @-y: Fl.Val -> More(b, env2) -> {Fl.Val.at(b, j) == Some{y} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>},
+  env2: Fl.Val, j: Nat, -y: Fl.Val, m: More(Fl.Val.con{a, b}, env2), h: {Fl.Val.at(Fl.Val.con{a, b}, j) == Some{y} : Maybe<&2, Fl.Val>}) ->
+  {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}:
+  Fv.val.at.f(12n, Data, env2, u => More(Fl.Val.con{a, b}, u), _ => Empty,
+    u => R => R -> @j0: Nat -> {Fl.Val.at(Fl.Val.con{a, b}, j0) == Some{y} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(u, j0) == Some{y} : Maybe<&2, Fl.Val>},
+    u => m0 => j0 => _ => Empty.absurd({Fl.Val.at(u, j0) == Some{y} : Maybe<&2, Fl.Val>}, m0),
+    {==}, +a2 => +b2 => m0 => j0 => h0 => at.grow.nat(j0, a, b, a2, b2, y, m0, h0, ih))(m, j, h)
+
+def at.grow.other(+u: Unit, +x: Fl.Val, e: Fl.Val, j: Nat, -y: Fl.Val, m: Unit, h: {None{} == Some{y} : Maybe<&2, Fl.Val>}) -> {Fl.Val.at(e, j) == Some{y} : Maybe<&2, Fl.Val>}:
+  none.some(Fl.Val, {Fl.Val.at(e, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
+
 def at.grow(env: Fl.Val, env2: Fl.Val, j: Nat, -y: Fl.Val, m: More(env, env2), h: {Fl.Val.at(env, j) == Some{y} : Maybe<&2, Fl.Val>}) -> {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}:
-  match env:
-    case Fl.Val.con{+a, b}:
-      match env2:
-        case Fl.Val.con{+a2, b2}:
-          match j:
-            case 0n:
-              (e, _) = m
-              (%Equal.sym(Fl.Val, a2, a, e) : {Some{_} == Some{y} : Maybe<&2, Fl.Val>}; h)
-            case 1n+k:
-              (_, n) = m
-              at.grow(b, b2, k, y, n, h)
-        case Fl.Val.lab{_}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.rfl{}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.opq{}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.tup{_, _, _}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.ctor{_, _}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.nat{_}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.u32{_}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.word{_, _}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.odd{_}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.fun{_, _}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.exp{_, _}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-        case Fl.Val.nil{}:
-          Empty.absurd({None{} == Some{y} : Maybe<&2, Fl.Val>}, m)
-    case Fl.Val.lab{_}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.rfl{}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.opq{}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.tup{_, _, _}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.ctor{_, _}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.nat{_}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.u32{_}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.word{_, _}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.odd{_}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.fun{_, _}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.exp{_, _}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
-    case Fl.Val.nil{}:
-      none.some(Fl.Val, {Fl.Val.at(env2, j) == Some{y} : Maybe<&2, Fl.Val>}, y, h)
+  Fv.val.con.rec(~Unit, ~Type,
+    ~(_ => u => @e2: Fl.Val -> @j0: Nat -> @-y0: Fl.Val -> More(u, e2) -> {Fl.Val.at(u, j0) == Some{y0} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(e2, j0) == Some{y0} : Maybe<&2, Fl.Val>}),
+    ~(_ => _ => @e2: Fl.Val -> @j0: Nat -> @-y0: Fl.Val -> Unit -> {None{} == Some{y0} : Maybe<&2, Fl.Val>} -> {Fl.Val.at(e2, j0) == Some{y0} : Maybe<&2, Fl.Val>}),
+    ~(_ => _ => R => R),
+    ~at.grow.other,
+    ~at.grow.con,
+    ~(+_ => {==}), Unit{}, env)(env2, j, y, m, h)
 
 def atom.grow(a: Fl.Atom, env: Fl.Val, env2: Fl.Val, -y: Fl.Val, m: More(env, env2), h: {Fl.Atom.val(env, a) == Some{y} : Maybe<&2, Fl.Val>}) -> {Fl.Atom.val(env2, a) == Some{y} : Maybe<&2, Fl.Val>}:
   match a:
@@ -300,62 +224,10 @@ def atom.grow(a: Fl.Atom, env: Fl.Val, env2: Fl.Val, -y: Fl.Val, m: More(env, en
       h
 
 def snoc.length(env: Fl.Val, u: Fl.Val) -> {Fl.Val.length(Fl.Val.snoc(env, u)) == 1n+Fl.Val.length(env) : Nat}:
-  match env:
-    case Fl.Val.con{_, +b}:
-      Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.snoc(b, u)), 1n+Fl.Val.length(b), snoc.length(b, u))
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.length.snoc(env, u)
 
 def snoc.append(env: Fl.Val, +u: Fl.Val) -> {Fl.Val.append(env, Fl.Val.con{u, Fl.Val.nil{}}) == Fl.Val.snoc(env, u) : Fl.Val}:
-  match env:
-    case Fl.Val.con{+a, +b}:
-      Equal.cong(Fl.Val, Fl.Val, x => Fl.Val.con{a, x}, Fl.Val.append(b, Fl.Val.con{u, Fl.Val.nil{}}), Fl.Val.snoc(b, u), snoc.append(b, u))
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.append.one(env, u)
 
 def snoc.more(+env: Fl.Val, +u: Fl.Val) -> More(env, Fl.Val.snoc(env, u)):
   %snoc.append(env, u) : More(env, _)

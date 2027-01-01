@@ -1,11 +1,13 @@
-# Link: numbers
-# =============
+# Naturals and U32 conversion
+# ===========================
 
 import Base
 import ./kit.bend as K
 import ./num.bend as N
 import ./numop.bend as Q
 import ./u32.bend as U321
+import ./double.bend as Dou
+import ./nums.bend as Nu
 
 def cmp.add(z: Nat, -a: Nat, -b: Nat) -> {Nat.cmp(Nat.add(z, a), Nat.add(z, b)) == Nat.cmp(a, b) : Cmp}:
   match z:
@@ -42,7 +44,8 @@ def min.zero(a: Nat) -> {Nat.min(a, 0n) == 0n : Nat}:
 def min.min(z: Nat, a: Nat, +w: Nat) -> {Nat.min(Nat.min(a, Nat.add(z, w)), z) == Nat.min(a, z) : Nat}:
   match z a:
     case 0n +b:
-      Equal.trans(Nat, Nat.min(Nat.min(b, w), 0n), 0n, Nat.min(b, 0n), min.zero(Nat.min(b, w)), Equal.sym(Nat, Nat.min(b, 0n), 0n, min.zero(b)))
+      %Equal.sym(Nat, Nat.min(Nat.min(b, w), 0n), 0n, min.zero(Nat.min(b, w))) : {_ == Nat.min(b, 0n) : Nat}
+      Equal.sym(Nat, Nat.min(b, 0n), 0n, min.zero(b))
     case 1n+y 0n:
       {==}
     case 1n+y 1n+b:
@@ -52,7 +55,9 @@ def min.min(z: Nat, a: Nat, +w: Nat) -> {Nat.min(Nat.min(a, Nat.add(z, w)), z) =
 def min.sub(z: Nat, a: Nat, +w: Nat) -> {Nat.sub(Nat.min(a, Nat.add(z, w)), z) == Nat.min(Nat.sub(a, z), w) : Nat}:
   match z a:
     case 0n +b:
-      Equal.trans(Nat, Nat.sub(Nat.min(b, w), 0n), Nat.min(b, w), Nat.min(Nat.sub(b, 0n), w), K.sub.zero(Nat.min(b, w)), Equal.sym(Nat, Nat.min(Nat.sub(b, 0n), w), Nat.min(b, w), Equal.cong(Nat, Nat, n => Nat.min(n, w), Nat.sub(b, 0n), b, K.sub.zero(b))))
+      %Equal.sym(Nat, Nat.sub(Nat.min(b, w), 0n), Nat.min(b, w), K.sub.zero(Nat.min(b, w))) : {_ == Nat.min(Nat.sub(b, 0n), w) : Nat}
+      %Equal.sym(Nat, Nat.sub(b, 0n), b, K.sub.zero(b)) : {Nat.min(b, w) == Nat.min(_, w) : Nat}
+      {==}
     case 1n+y 0n:
       {==}
     case 1n+y 1n+b:
@@ -72,14 +77,10 @@ def min.rest(+z: Nat, +w: Nat, +a: Nat, +b: Nat, h: {Nat.min(a, Nat.add(z, w)) =
 # ----------------
 
 def to.fits(a: U32) -> {N.fits(32n, U32.to_nat(a)) == True{} : Bool}:
-  match a:
-    case U32{+w}:
-      N.eq.fits(32n, N.to(32n, w), Equal.cong(Word(32n), Nat, v => N.to(32n, v), N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
+  Dou.fits.u32(a)
 
 def from.to(a: U32) -> {U32.from_nat(U32.to_nat(a)) == a : U32}:
-  match a:
-    case U32{+w}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, U32{w}, N.u32.from(N.to(32n, w)), Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
+  U321.back(a)
 
 def cmp.to(a: U32, b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}:
   match a b:
@@ -99,7 +100,7 @@ def eq.to(+a: U32, +b: U32) -> {U32.is_eq(a, b) == Nat.is_eq(U32.to_nat(a), U32.
 def inc.to(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.to_nat(U32.inc(a)) == 1n+U32.to_nat(a) : Nat}:
   +n = U32.to_nat(a)
   %from.to(a) : {U32.to_nat(U32.inc(_)) == 1n+U32.to_nat(a) : Nat}
-  U321.to.from(1n+n, N.fits.le(32n, 1n+n, U32.to_nat(b), K.lt.le(n, U32.to_nat(b), (%lt.to(a, b) : {_ == True{} : Bool}; h)), to.fits(b)))
+  U321.to.from(1n+n, N.fits.le(Nu.n32(), 1n+n, U32.to_nat(b), K.lt.le(n, U32.to_nat(b), (%lt.to(a, b) : {_ == True{} : Bool}; h)), to.fits(b)))
 
 def inc.le(+a: U32, +b: U32, +h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_le(U32.inc(a), b) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_le(U32.inc(a), b), Nat.is_le(U32.to_nat(U32.inc(a)), U32.to_nat(b)), le.to(U32.inc(a), b)) : {_ == True{} : Bool}
@@ -139,5 +140,5 @@ def low.le(u: Nat, +w: Nat) -> {Nat.is_le(N.to(w, N.from(w, u)), u) == True{} : 
 
 # 32 bits of u are no more than u
 def bits.le(+u: Nat) -> {Nat.is_le(U32.to_nat(U32.from_nat(u)), u) == True{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(u), U32{N.from(32n, u)}, N.u32.from(u)) : {Nat.is_le(U32.to_nat(_), u) == True{} : Bool}
-  low.le(u, 32n)
+  %Equal.sym(U32, U32.from_nat(u), U32{N.from(Nu.n32(), u)}, N.u32.from(u)) : {Nat.is_le(U32.to_nat(_), u) == True{} : Bool}
+  low.le(u, Nu.n32())

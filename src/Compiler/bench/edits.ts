@@ -30,7 +30,6 @@ import {
   compile,
   getMade,
   getModule,
-  getPieces,
   getSession,
   getSnapshot,
   getTurn,
@@ -38,6 +37,7 @@ import {
   type Pieces,
   type Session,
 } from "../../Session/host.ts";
+import { getPieces } from "../../Targets/Wasm/host.ts";
 import {
   getCount,
   getLoad,

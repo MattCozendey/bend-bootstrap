@@ -2,8 +2,8 @@
 # ======================================
 
 import Base
+import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as No
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
@@ -93,7 +93,7 @@ def len.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea:
   len.block(f, ds, a, ea, b, x, at, Al.dir.block(ds, Nt.Flat.ws(f), b, x, Av.flat.dir(f, ds, max, flat), has))
 
 def lt.cmp(+a: U32, +b: U32, h: {Nat.is_lt(U32.to_nat(a), U32.to_nat(b)) == True{} : Bool}) -> {U32.is_lt(a, b) == True{} : Bool}:
-  %Equal.sym(Cmp, U32.cmp(a, b), Nat.cmp(U32.to_nat(a), U32.to_nat(b)), Gn.lit.cmp(a, b)) : {Cmp.is_lt(_) == True{} : Bool}
+  %Equal.sym(Cmp, U32.cmp(a, b), Nat.cmp(U32.to_nat(a), U32.to_nat(b)), Na.cmp.to(a, b)) : {Cmp.is_lt(_) == True{} : Bool}
   h
 
 def nat.back(+n: Nat, h: {Nt.Nat.fits(n) == True{} : Bool}) -> {U32.to_nat(U32.from_nat(n)) == n : Nat}:
@@ -184,12 +184,12 @@ def Half.i(first: Bool) -> Nat:
 def low.le(+k: Nat, +s: Nat, +n: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(1n+k), s), n)) -> Sp.Le(Nat.add(Nt.Flat.size(k), s), n):
   +c = Nt.Flat.size(k)
   +g = {(%Gn.double.add(c) : Sp.Le(Nat.add(_, s), n); h) : Sp.Le(Nat.add(Nat.add(c, c), s), n)}
-  L.lin([c, s, n], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (g, Unit{}), {==})
+  L.le.skip(0n, c, Nat.add(c, s), n, L.le.regroup(c, c, s, n, g))
 
 def high.le(+k: Nat, +s: Nat, +n: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(1n+k), s), n)) -> Sp.Le(Nat.add(Nt.Flat.size(k), Nat.add(Nt.Flat.size(k), s)), n):
   +c = Nt.Flat.size(k)
   +g = {(%Gn.double.add(c) : Sp.Le(Nat.add(_, s), n); h) : Sp.Le(Nat.add(Nat.add(c, c), s), n)}
-  L.lin([c, s, n], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (g, Unit{}), {==})
+  L.le.regroup(c, c, s, n, g)
 
 def half.low(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, h: A.Arr(ds, a, s, 1n+k, z)) -> A.Arr(ds, a, s, k, Tree.part(z, 0n)):
   (+t, (+ea, (+sees, (+le, (+at, e))))) = h

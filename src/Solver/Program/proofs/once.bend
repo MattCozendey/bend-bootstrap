@@ -1,4 +1,5 @@
 import Base
+import ../../Core/proofs/proposer.bend as Ops
 import ../../Core/proofs/ones_known.bend as Ok
 import ../../Core/proofs/seal_book.bend as Sb
 import ../../Core/proofs/sealed.bend as Ss
@@ -17,12 +18,10 @@ import ../../spec.bend as D
 import ../../Core/laws.bend as L
 import ../../Core/rest.bend as Y
 import ../../Core/solver.bend as V
-import ../../Core/proposal.bend as Pr
 import ../../Core/solver_laws.bend as Sl
 import ../../Core/solver_spec.bend as Sp
 import ../../Core/proofs/impl.bend as I
 import ../../Core/proofs/part_proof.bend as Pp
-import ../../Core/proofs/part_known.bend as Pn
 import ../../Core/proofs/ones_edit.bend as Oe
 import ../../Core/proofs/hint_part.bend as Hp
 import ../../Core/proofs/solver_check.bend as Ck
@@ -34,7 +33,6 @@ import ../../Core/proofs/solver_bodies.bend as Bo
 import ../../Core/proofs/keep_parts.bend as Kp
 import ../../Core/proofs/fails_known.bend as Fk
 import ../../Core/proofs/seal_found.bend as Sf
-import ../../Core/proofs/seal_proof.bend as Sq
 import ../../Core/proofs/laws.bend as La
 import ../../Core/proofs/heads.bend as He
 import ./part.bend as Pt
@@ -100,22 +98,6 @@ def lt_self(n: Nat) -> Not(Nat.is_lt(n, n)):
     case 1n+p:
       lt_self(p)
 
-def lt_succ(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      lt_succ(p)
-
-def lt_next(m: Nat, n: Nat, h: {Nat.is_lt(m, n) == True{} : Bool}) -> {Nat.is_lt(m, 1n+n) == True{} : Bool}:
-  match m n:
-    case 0n _:
-      {==}
-    case 1n+a 0n:
-      K.ff({Nat.is_lt(1n+a, 1n) == True{} : Bool}, h)
-    case 1n+a 1n+b:
-      lt_next(a, b, h)
-
 def Index.or(m: Maybe<&2, Nat>) -> Nat:
   match m:
     case Some{n}:
@@ -139,7 +121,7 @@ def none_after(+ds: Defs(), rest: Defs(), +i: Nat, +k: Name(), +m: Nat, +hk: {Lv
     case Nil{} _:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r} Sp.And{hn, more}:
-      other_step(Sd.Name.is_eq(n, k), ds, n, k, m, i, Sl.Defs.count(r, k), {==}, hk, lt, hn, none_after(ds, r, 1n+i, k, m, hk, lt_next(m, i, lt), more))
+      other_step(Sd.Name.is_eq(n, k), ds, n, k, m, i, Sl.Defs.count(r, k), {==}, hk, lt, hn, none_after(ds, r, 1n+i, k, m, hk, K.lt.succ(m, i, lt), more))
 
 def Is.some(m: Maybe<Bk.Def>) -> Data:
   {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool}
@@ -148,7 +130,7 @@ def one_step(b: Bool, +ds: Defs(), +n: Name(), +k: Name(), +i: Nat, +r: Defs(), 
   there: Is.some(Ev.Book.get.if(b, d, Ev.Book.get(r, k))), ih: Firsts(ds, 1n+i, r) -> Is.some(Ev.Book.get(r, k)) -> {Sl.Defs.count(r, k) == 1n : Nat}) -> {Sl.Defs.count.if(b, Sl.Defs.count(r, k)) == 1n : Nat}:
   match b:
     case True{}:
-      Equal.cong(Nat, Nat, x => 1n+x, Sl.Defs.count(r, k), 0n, none_after(ds, r, 1n+i, k, i, (%Np.name.eq(n, k, eb) : {Lv.Book.index(ds, _) == Some{i} : Maybe<&2, Nat>}; hn), lt_succ(i), more))
+      Equal.cong(Nat, Nat, x => 1n+x, Sl.Defs.count(r, k), 0n, none_after(ds, r, 1n+i, k, i, (%Np.name.eq(n, k, eb) : {Lv.Book.index(ds, _) == Some{i} : Maybe<&2, Nat>}; hn), K.lt.next(i), more))
     case False{}:
       ih(more, there)
 
@@ -535,8 +517,8 @@ def page_one(+m: Nat, +batch: List<&2, D.Question>, +next: Nat, +c: V.Compiled, 
     case Sp.Witnesses{e}:
       of_one(batch, c, i, room, at, w, r, Rw.of_page(m, batch, next, at, c, room, V.Say.found{Some{w}}, e), q, hq, k, eq)
 
-def law_only(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Law.Only(Sp.solver(~X, ~make, ~edit, ~propose, ~steps)):
+def law_only(~X: Type, ~ops: Ops.Proposer<X>) -> Law.Only(Ops.solver(~X, ~ops)):
   +i => +batch => implied => s => h => +fuel => +limits =>
-    Wt.page(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, h, fuel, limits, x => Once.Of(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, x),
+    Wt.page(~X, ~ops, s, i, batch, implied, h, fuel, limits, x => Once.Of(Ops.solver(~X, ~ops), i, batch, x),
       c => again => +next => r => n => +c2 => fuel2 => went => s2 => done => n2 => st2 => +at => +w => g => +q => hq => +k => eq =>
         page_one(P.Limits.m(limits), batch, next, c2, i, P.Limits.room(limits), Bo.went_ok(i, c, fuel, c2, fuel2, went), at, w, g, q, hq, k, eq))

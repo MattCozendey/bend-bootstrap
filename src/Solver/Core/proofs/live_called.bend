@@ -4,23 +4,21 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ../live.bend as L
 import ./meaning.bend as Mg
-import ./array.bend as Ar
-import ./places.bend as P
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./spine.bend as Sp
-import ./live_theory.bend as Lt
 import ./live_rel.bend as R
 import ./live_comp.bend as Cp
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Whether a call may be there
 # ===========================
@@ -59,7 +57,7 @@ def calls_below(ys: List<&2, Sp.Call>, +T: Bk.Term, h: R.Tr(Mg.Term.below(Sp.Cal
 # Quantities
 # ----------
 
-def live_go(n: Nat, -a: U32, u: {U.U(U32.to_nat(a)) == a : U32}, e: {U32.to_nat(a) == n : Nat}, +f: R.Tr(N.fits(32n, n))) -> R.Bl(S.Quan.live(a), Ev.Quan.live(Mg.Quan.up(n))):
+def live_go(n: Nat, -a: U32, u: {U.U(U32.to_nat(a)) == a : U32}, e: {U32.to_nat(a) == n : Nat}, +f: R.Tr(N.fits(Nu.n32(), n))) -> R.Bl(S.Quan.live(a), Ev.Quan.live(Mg.Quan.up(n))):
   match n:
     case 0n:
       %Cp.quan_eq(a, 0n, u, e) : R.Bl(S.Quan.live(_), Ev.Quan.live(Mg.Quan.up(0n)))
@@ -138,7 +136,7 @@ def drop_le(j: Nat, xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r}
     case 1n+p Con{x, rest}:
       drop_le(p, rest, c, r, h)
 
-def inc_to(+a: U32, +h: R.Tr(N.fits(32n, 1n+U32.to_nat(a)))) -> {U32.to_nat(U32.inc(a)) == 1n+U32.to_nat(a) : Nat}:
+def inc_to(+a: U32, +h: R.Tr(N.fits(Nu.n32(), 1n+U32.to_nat(a)))) -> {U32.to_nat(U32.inc(a)) == 1n+U32.to_nat(a) : Nat}:
   +n = U32.to_nat(a)
   %R.u_to(a) : {U32.to_nat(U32.inc(_)) == 1n+n : Nat}
   U321.to.from(1n+n, h)
@@ -196,7 +194,7 @@ def arg_go(col: Bool, live: Bool, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: S
     case False{} False{}:
       Argd{w, m, 0n, L.Path.nil{}, {==}, ok, Sl.later_refl(w, m), St.May.yes{{==}}}
 
-def arg_open(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -k: Nat, -j: Nat, -q: Bk.Quan, -X: Bk.Term) ->
+def arg_open(-N: Mg.Names, -ds: Ctx.Defs(), -i: Nat, g: L.Guard, -k: Nat, -j: Nat, -q: Bk.Quan, -X: Bk.Term) ->
   Eo(Lv.Arg.cmp.of(Lv.Cols.at(L.Guard.cols(g), j), Ev.Quan.live(q), u => Lv.Pat.cmp(Lv.Guard.pat(R.gd(N, ds, i, g, k), j), R.gd(N, ds, i, g, k), j, Nil{}, X)), Lv.Arg.cmp(R.gd(N, ds, i, g, k), j, Ev.Arg{q, X})):
   match g:
     case L.Guard{depth, tags, cols, n, hits}:
@@ -234,7 +232,7 @@ def dq_go(way: Nat, -V: Cmp, -ys: List<&2, Sp.Call>, -G: Lv.Guard, -j: Nat, h: E
   %Equal.sym(Cmp, V, Ord(way), h) : Eo(Lv.Arg.descend.pick(_, u => Lv.Arg.descend(Args(ys, Nil{}), G, j)), LT{})
   dq_way(way, ys, G, j, d)
 
-def said_if(-w: Mg.Rows, -m: St.M, -A: Data, -B: Data, -D: Data, b: Bool, f: A -> B -> D, a: St.May<m, A>, q: St.If<b, St.May<m, B>>) -> St.If<b, St.May<m, D>>:
+def said_if(-m: St.M, -A: Data, -B: Data, -D: Data, b: Bool, f: A -> B -> D, a: St.May<m, A>, q: St.If<b, St.May<m, B>>) -> St.If<b, St.May<m, D>>:
   match a q:
     case a St.If.no{e}:
       St.If.no{e}
@@ -249,7 +247,7 @@ def said_if(-w: Mg.Rows, -m: St.M, -A: Data, -B: Data, -D: Data, b: Bool, f: A -
 def said_up(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -r: S.St & Bool, -A: Data, -B: Data, -D: Data, f: A -> B -> D, la: St.Later<w, m, w2, m2>, a: St.May<m2, A>, z: St.Said<c, w2, m2, r, B>) -> St.Said<c, w, m, r, D>:
   match z:
     case St.Said{w3, +m3, +b, e, ok, +la2, q}:
-      St.Said{w3, m3, b, e, ok, Sl.later_trans(w, m, w2, m2, w3, m3, la, la2), said_if(w3, m3, A, B, D, b, f, Sl.may_later(w2, m2, w3, m3, A, la2, a), q)}
+      St.Said{w3, m3, b, e, ok, Sl.later_trans(w, m, w2, m2, w3, m3, la, la2), said_if(m3, A, B, D, b, f, Sl.may_later(w2, m2, w3, m3, A, la2, a), q)}
 
 def down_then(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Order, -V: Cmp, -xs: E.Args, -cols: Bools, -F: L.Down -> S.St & Bool, -ys: List<&2, Sp.Call>, -G: Lv.Guard, -j: Nat, z: Argd<c, w, m, r, V>,
   k: @-w2: Mg.Rows -> @m2: St.M -> @ok: St.Ok<c, w2, m2> -> @la: St.Later<w, m, w2, m2> -> @way: Nat -> St.Said<c, w2, m2, F(L.Down{way, St.st(m2), xs, cols}), Dq(way, ys, G, j)>
@@ -266,10 +264,10 @@ def down_dead(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -Q: Data, -s: S.St, z: Sl.Halte
       %Equal.sym(S.St, s, St.st(m2), e) : St.Said<c, w, m, (_, False{}), Q>
       St.Said{w, m2, False{}, {==}, ok, la, St.If.no{{==}}}
 
-def down_fits(+j: Nat, +xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r} : Bools}, f: R.Tr(N.fits(32n, List.length(&2, Bool, xs)))) -> R.Tr(N.fits(32n, 1n+j)):
-  N.fits.le(32n, 1n+j, List.length(&2, Bool, xs), drop_le(j, xs, c, r, h), f)
+def down_fits(+j: Nat, +xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r} : Bools}, f: R.Tr(N.fits(Nu.n32(), List.length(&2, Bool, xs)))) -> R.Tr(N.fits(Nu.n32(), 1n+j)):
+  N.fits.le(Nu.n32(), 1n+j, List.length(&2, Bool, xs), drop_le(j, xs, c, r, h), f)
 
-def down_next(+j: U32, +xs: Bools, -c: Bool, -r: Bools, +h: {Drop(U32.to_nat(j), xs) == Con{c, r} : Bools}, f: R.Tr(N.fits(32n, List.length(&2, Bool, xs)))) -> {Drop(U32.to_nat(U32.inc(j)), xs) == r : Bools}:
+def down_next(+j: U32, +xs: Bools, -c: Bool, -r: Bools, +h: {Drop(U32.to_nat(j), xs) == Con{c, r} : Bools}, f: R.Tr(N.fits(Nu.n32(), List.length(&2, Bool, xs)))) -> {Drop(U32.to_nat(U32.inc(j)), xs) == r : Bools}:
   %Equal.sym(Nat, U32.to_nat(U32.inc(j)), 1n+U32.to_nat(j), inc_to(j, down_fits(U32.to_nat(j), xs, c, r, h, f))) : {Drop(_, xs) == r : Bools}
   drop_next(U32.to_nat(j), xs, c, r, h)
 
@@ -323,7 +321,7 @@ def down_arg(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -q: U32, -x: U32, -rest: E.Args,
       %Equal.sym(List<&2, Sp.Call>, ys, Con{Sp.Call{Mg.Quan.of(q), X}, ys2}, h) : St.Said<c, w, m, F(L.Down.next(r, rest, more)), Dq(0n, _, G, j)>
       down_then(c, w, m, r, Lv.Arg.cmp(G, j, Ev.Arg{Mg.Quan.of(q), X}), rest, more, F, ys2, G, 1n+j, a(X, px), k(ys2, p))
 
-def down(n: Nat, way: Nat, xs: E.Args, cols: Bools, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(32n, List.length(&2, Bool, L.Guard.cols(g)))), +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -ys: List<&2, Sp.Call>, pa: Sp.Args.Of<c, w, False{}, xs, ys>,
+def down(n: Nat, way: Nat, xs: E.Args, cols: Bools, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: St.NamesOk<St.Ctx.N(c)>, +g: L.Guard, +k: Nat, +l: U32, +hu: R.Under(g, k, l), +ho: R.HitsOk(St.Ctx.N(c), R.Ghits(g)), +fa: R.Tr(N.fits(Nu.n32(), List.length(&2, Bool, L.Guard.cols(g)))), +j: U32, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -ys: List<&2, Sp.Call>, pa: Sp.Args.Of<c, w, False{}, xs, ys>,
   +hd: {Drop(U32.to_nat(j), L.Guard.cols(g)) == cols : Bools}
 ) -> St.Said<c, w, m, L.Down.go(n, L.Down{way, St.st(m), xs, cols}, g, l, j), Dq(way, ys, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j))>:
   match n way xs cols:

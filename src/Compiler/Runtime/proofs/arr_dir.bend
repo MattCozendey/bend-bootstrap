@@ -640,7 +640,7 @@ def fresh.log.go(+n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.
       %Equal.sym(Nat, A.Ents.end(vs, c), A.Ents.end(us, d), g) : {Nat.is_eq(_, a) == False{} : Bool}
       M.ne.gt(A.Ents.end(us, d), a, L.lin([A.Ent.size(e), a, A.Ents.end(us, d)], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], (u, (pos, Unit{})), {==}))
     case Inr{g}:
-      fresh.apart(n, c, A.Ents.end(vs, c), d, A.Log{m, us}, a, Am.ents.low(vs, c), room, L.lin([d, a], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (l, Unit{}), {==}), L.lin([A.Ent.size(e), a, A.Ents.end(us, d), m, d], L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{3n}}, L.V{4n}}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.V{2n}, L.P{L.C{3n}, L.P{L.V{3n}, L.V{4n}}}}], (u, (pos, (fine, Unit{}))), {==}), g)
+      fresh.apart(n, c, A.Ents.end(vs, c), d, A.Log{m, us}, a, Am.ents.low(vs, c), room, L.le.trim(0n, 3n, d, a, {==}, l), L.lin([A.Ent.size(e), a, A.Ents.end(us, d), m, d], L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{3n}}, L.V{4n}}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.V{2n}, L.P{L.C{3n}, L.P{L.V{3n}, L.V{4n}}}}], (u, (pos, (fine, Unit{}))), {==}), g)
 
 def fresh.log.in(+ds: List<&2, A.Blk>, -ws: List<&2, Nt.Wd>, +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +a: Nat, +e: A.Ent, +d: Nat, +m: Nat, +us: List<&2, A.Ent>, +has2: A.Dir.has(ds, d, A.Log{m, us}), +fine: Sp.Le(A.Ents.end(us, d), 3n+Nat.add(m, d)),
   w: Sp.And(A.Ent.in(e, ws, a), Sp.And(Sp.Le(3n+d, a), Sp.Le(Nat.add(A.Ent.size(e), a), A.Ents.end(us, d))))) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}:
@@ -667,7 +667,7 @@ def fresh.first.go(+n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ent
     case Inl{Tuple{_, j}}:
       K.ft({Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}, Equal.cong(A.Blk, Bool, z => Log.no(z), A.Log{n, vs}, A.Blk{t, k, es, us}, j))
     case Inr{g}:
-      fresh.apart(n, c, A.Ents.end(vs, c), b, A.Blk{t, k, es, us}, 2n+b, Am.ents.low(vs, c), room, L.lin([b], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), L.lin([b, Nat.mul(Nt.Flat.size(k), A.Sh.r(t))], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==}), g)
+      fresh.apart(n, c, A.Ents.end(vs, c), b, A.Blk{t, k, es, us}, 2n+b, Am.ents.low(vs, c), room, L.le.up(2n, b), L.le.right(3n, 3n+Nat.mul(Nt.Flat.size(k), A.Sh.r(t)), b, K.le.add(3n, Nat.mul(Nt.Flat.size(k), A.Sh.r(t)))), g)
 
 def fresh.olds(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ds, ws), +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +t: A.Sh, us: List<&2, A.Old>, +b: Nat, first: {Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}, l: A.Olds.linked(t, us, b, ds)) -> A.Olds.fresh(A.Ents.end(vs, c), us, 2n+b):
   match us l:

@@ -1,38 +1,23 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as NO
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
-import ../eval.bend as E
 import ../check.bend as Ch
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./eval.bend as El
 import ./check_base.bend as B
-import ./check_cod.bend as Cd
-import ./check_types.bend as T
 import ./check_job.bend as J
 import ./check_rules.bend as R
-import ./check_cx.bend as X
 import ./check_step.bend as P
-import ./check_want.bend as Wt
-import ./check_quan.bend as Qn
-import ./check_bind.bend as Bi
-import ./check_lam.bend as Lm
-import ./check_value.bend as V
 import ./check_let.bend as Le
-import ./check_call.bend as Ca
 import ./check_arg.bend as Ag
 import ./check_real.bend as Rl
 import ./check_rwt.bend as Rw
+import ./ctx.bend as Ctx
 
 # What follows the result of a job
 # ================================
@@ -42,7 +27,7 @@ import ./check_rwt.bend as Rw
 
 def both_some(
   b0: Bool, +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -P0: Data, +h: St.May<m, P0>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, p: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, Su.Both<P0, J.Holds(c, cs, J.At(T0, xs), Y)>, Q)
+  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, p: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, Su.Both<P0, J.Holds(c, cs, J.At(T0, xs), Y)>, Q)
 ) -> J.Stepped<c, w, m, Ch.Both.if(b0, St.st(m), cx, t, y), Q>:
   match b0:
     case True{}:
@@ -53,7 +38,7 @@ def both_some(
 
 def both_got(
   +r: U32, +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -P0: Data, h: J.NZ<r, St.May<m, P0>>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, p: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, Su.Both<P0, J.Holds(c, cs, J.At(T0, xs), Y)>, Q)
+  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, p: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, Su.Both<P0, J.Holds(c, cs, J.At(T0, xs), Y)>, Q)
 ) -> J.Stepped<c, w, m, Ch.Both.if(U32.is_zero(r), St.st(m), cx, t, y), Q>:
   match h:
     case J.NZ.no{e}:
@@ -64,7 +49,7 @@ def both_got(
 
 def both_next(
   +c: St.Ctx, -w: Mg.Rows, -m: St.M, -P0: Data, -g: Ch.Got, h: J.Res<c, w, m, g, Ag.Fine(P0)>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, p: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, Su.Both<P0, J.Holds(c, cs, J.At(T0, xs), Y)>, Q)
+  +cx: Ch.Cx, +t: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +T0: Bk.Term, +Y: Bk.Term, p: J.Asks<c, w, m, cx, t, y, cs, xs, T0, Y>, back: J.Fin(w, m, Su.Both<P0, J.Holds(c, cs, J.At(T0, xs), Y)>, Q)
 ) -> J.Stepped<c, w, m, Ch.Both.next(g, cx, t, y), Q>:
   match h:
     case J.Res{w2, +m2, +r, e, eg, +ok, +la, h}:
@@ -128,11 +113,11 @@ def fit_is(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), -V: Bk.Term
     case Su.Both{_, p}:
       R.fits(c, so, cs, V, D, Y, f, p)
 
-type AnyIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -y: Ch.Ex, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -X0: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type AnyIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -y: Ch.Ex, -cs: FT.Cells(), -xs: Ctx.Terms(), -X0: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   AnyIs{px: B.CxIs(c, w, cx, cs, xs), py: B.ExIs(c, w, y, Y), so: St.May<m, FT.Below(FT.Cells.len(cs), Y)>, back: J.Fin(w, m, J.Holds(c, cs, X0, Y), Q)}
 
 def any_some(
-  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +t: U32, +e: List<&2, U32>, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -X0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +t: U32, +e: List<&2, U32>, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), -X0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   h: J.Inferred<c, w, m, t, e, cs, X0>, u: AnyIs<c, w, m, cx, y, cs, xs, X0, Y, Q>
 ) -> J.Res<c, w, m, Ch.Any.fits(b0, St.st(m), Ch.Cx.l(cx), t, e, y), Q>:
   match b0 h u:
@@ -146,7 +131,7 @@ def any_some(
         P.shown(w, m, J.Holds(c, cs, X0, Y), Q, back, Le.Typ1(c, cs, X0, D), a, TD.FitsD<St.Ctx.ds(c), D, Y>, a => f => fit_is(c, P.solid(c, ba), cs, X0, D, Y, a, f)))
 
 def any_got(
-  +t: U32, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +e: List<&2, U32>, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -X0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +t: U32, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +e: List<&2, U32>, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), -X0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   h: J.NZ<t, J.Inferred<c, w, m, t, e, cs, X0>>, u: AnyIs<c, w, m, cx, y, cs, xs, X0, Y, Q>
 ) -> J.Res<c, w, m, Ch.Any.fits(Bool.not(U32.is_zero(t)), St.st(m), Ch.Cx.l(cx), t, e, y), Q>:
   match h:
@@ -157,14 +142,14 @@ def any_got(
       any_some(Bool.not(U32.is_zero(t)), c, hc, ba, w, m, ok, cx, t, e, y, cs, xs, X0, Y, Q, h, u)
 
 def any_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -X0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: AnyIs<c, w, m, cx, y, cs, xs, X0, Y, Q>
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), -X0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: AnyIs<c, w, m, cx, y, cs, xs, X0, Y, Q>
 ) -> AnyIs<c, w2, m2, cx, y, cs, xs, X0, Y, Q>:
   match u:
     case AnyIs{px, py, so, back}:
       AnyIs{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), B.ex_later(c, w, m, w2, m2, la, y, Y, py), Sl.may_later(w, m, w2, m2, FT.Below(FT.Cells.len(cs), Y), la, so), J.fin_later(w, m, w2, m2, la, J.Holds(c, cs, X0, Y), Q, back)}
 
 def any_next(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -X0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), -X0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   -g: Ch.Got, h: J.Res<c, w, m, g, Le.Typed1(c, cs, X0)>, u: AnyIs<c, w, m, cx, y, cs, xs, X0, Y, Q>
 ) -> J.Res<c, w, m, Ch.Any.next(g, Ch.Cx.l(cx), y), Q>:
   match h:

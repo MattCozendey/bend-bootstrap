@@ -1,5 +1,6 @@
 import Base
-import ../../Compiler/Names/impl.bend as Nm
+import ../../Shared/shared.bend as Sd
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
@@ -64,11 +65,11 @@ def Keys.has(ks: List<&2, X.Bytes>, +k: X.Bytes) -> Bool:
     case Nil{}:
       False{}
     case Con{j, r}:
-      E.Bool.or_else(Nm.Name.same(j, k), u => Keys.has(r, k))
+      E.Bool.or_else(Sd.Name.same(j, k), u => Keys.has(r, k))
 
-def Hands.add(q: T.Quan, i: U32, A: T.Term, hs: List<&2, Hand>) -> List<&2, Hand>:
+def Hands.add(q: Bk.Quan, i: U32, A: T.Term, hs: List<&2, Hand>) -> List<&2, Hand>:
   match q:
-    case T.Q0{}:
+    case Bk.Quan.Q0{}:
       hs
     case _:
       List.append(&2, Hand, hs, [Hand{i, A}])
@@ -146,7 +147,7 @@ def Model.go(n: Nat, j: Job, +d: U32, +path: List<&2, X.Bytes>, +hs: List<&2, Ha
         +r : Found <- Model.go(p, Job.type{T.Term.at(i, T.Var{d}, e, B)}, U32.add(d, 1), path, Hands.add(q, d, A, hs), proj, pb)
         Found.then(r, t => p => do S.C<Found>:
           u : T.Term <- S.C.lower(t, U32.add(d, 1))
-          return Found{Some{T.Lam{T.Q1{}, d, T.Nul{}, u}}, p})
+          return Found{Some{T.Lam{Bk.Quan.Q1{}, d, T.Nul{}, u}}, p})
     case 1n++p Job.of{T.Adt{+k, +xs, +r}}:
       do S.C<Found>:
         +F : T.Term = T.Adt{k, xs, r}
@@ -253,7 +254,7 @@ def Models.show(on: Bool) -> S.C(Unit):
 
 def Defs.all(s: S.St) -> List<&2, U32>:
   match s:
-    case S.St{_, T.Book{_, _, o, _}, _, _, _, _, _, _}:
+    case S.St{_, T.Book{_, _, o, _}, _, _, _, _, _, _, _}:
       List.reverse(&2, U32, o)
 
 def Model.def(A: T.Term) -> S.C(Maybe<&2, T.Term>):

@@ -5,18 +5,17 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
-import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
-import ../shelf.bend as Sh
 import ../turns.bend as T
 import ./heads_typed.bend as Hd
 import ./solver_checks.bend as Sc
 import ./solver_fill.bend as Fi
-import ./part_known.bend as Pk
 import ./sealed.bend as Se
 import ../../../Compiler/Names/proof.bend as Np
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # A book but for its flags
 # ========================
@@ -91,7 +90,7 @@ def sealed_bare(ds: Fi.Defs()) -> {Bare(ds) == Se.Sealed(Bare(ds)) : Fi.Defs()}:
 def known_bare(+ds: Fi.Defs(), +i: Nat, x: Sp.Known<ds, i>) -> Sp.Known<Bare(ds), i>:
   match x:
     case Sp.Known{+bs, +j, +ks, +js, f, kb, kd, er, +small, closed, _}:
-      Sp.Known{bs, j, ks, js, f, kb, (%Equal.sym(Bool, Pb.kept(Bare(ds), i, js), Pb.kept(ds, i, js), bare_kept(ds, i, js)) : {_ == True{} : Bool}; kd),
+      Sp.Known{bs, j, ks, js, f, kb, (%Equal.sym(Bool, Pb.kept(Bare(ds), i, js), Pb.kept(ds, i, js), bare_kept(ds, i, js)) : Bo.True(_); kd),
         (%Equal.sym(Nat, Pb.rank(Bare(ds), i, js), Pb.rank(ds, i, js), bare_rank(ds, i, js)) : {Pb.rank(bs, j, ks) == _ : Nat}; er), (%bare_keep(ds, js) : Hd.Heads(D.Defs.keep(bs, ks), _); to_bare(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), small)), closed,
         Se.Seal.whole{(%bare_keep(ds, js) : Hd.Heads(D.Defs.keep(bs, ks), Se.Sealed(_)); %sealed_bare(D.Defs.keep(ds, js)) : Hd.Heads(D.Defs.keep(bs, ks), _); to_bare(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), small))}}
 
@@ -113,7 +112,7 @@ def Flat(plain: Bool, ds: Fi.Defs()) -> Fi.Defs():
 def flat_piece(plain: Bool, +a: Fi.Defs(), +ks: Fi.Names(), x: Sp.Piece<ks, a>) -> Sp.Piece<ks, Flat(plain, a)>:
   match plain x:
     case True{} Sp.Piece{closed, all}:
-      Sp.Piece{(%Equal.sym(Bool, Sl.Defs.within(Bare(a), ks), Sl.Defs.within(a, ks), bare_within(a, ks)) : {_ == True{} : Bool}; closed), knowns_bare(a, a, 0n, all)}
+      Sp.Piece{(%Equal.sym(Bool, Sl.Defs.within(Bare(a), ks), Sl.Defs.within(a, ks), bare_within(a, ks)) : Bo.True(_); closed), knowns_bare(a, a, 0n, all)}
     case False{} x:
       x
 
@@ -127,7 +126,7 @@ def flat_con(plain: Bool, +k: Fi.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -x:
     case False{}:
       Equal.cong(Fi.Defs(), Fi.Defs(), r => Con{Bk.Def{k, T, v, o}, r}, x, y, e)
 
-def headed_if(b: Bool, h: Bool, +plain: Bool, +k: Fi.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -x: Fi.Defs(), -y: Fi.Defs(), eh: {b == True{} : Bool} -> {h == False{} : Bool}, e: {Flat(plain, x) == y : Fi.Defs()}) ->
+def headed_if(b: Bool, h: Bool, +plain: Bool, +k: Fi.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -x: Fi.Defs(), -y: Fi.Defs(), eh: Bo.True(b) -> Bo.False(h), e: {Flat(plain, x) == y : Fi.Defs()}) ->
   {Flat(plain, D.Defs.keep.if(b, Bk.Def{k, T, v, o}, x)) == D.Defs.keep.if(b, Sl.Def.headed(h, plain, k, T, v, o), y) : Fi.Defs()}:
   match b h:
     case False{} _:
@@ -151,7 +150,7 @@ def keep_headed_if(b: Bool, +js: Fi.Names(), +k: Fi.Name(), +T: Bk.Term, +v: Bk.
     case False{}:
       {==}
 
-def keep_headed(ds: Fi.Defs(), +hs: Fi.Names(), +plain: Bool, +js: Fi.Names(), +ap: {Sl.Names.apart(js, hs) == True{} : Bool}) -> {Flat(plain, D.Defs.keep(ds, js)) == D.Defs.keep(Sl.Defs.headed(ds, hs, plain), js) : Fi.Defs()}:
+def keep_headed(ds: Fi.Defs(), +hs: Fi.Names(), +plain: Bool, +js: Fi.Names(), +ap: Bo.True(Sl.Names.apart(js, hs))) -> {Flat(plain, D.Defs.keep(ds, js)) == D.Defs.keep(Sl.Defs.headed(ds, hs, plain), js) : Fi.Defs()}:
   match ds:
     case Nil{}:
       flat_nil(plain)
@@ -185,9 +184,9 @@ def of_length(n: Nat) -> {List.length(&2, Word(8n), V.Name.of(n)) == n : Nat}:
       Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Word(8n), V.Name.of(m)), m, of_length(m))
 
 def Le(+a: Nat, +b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+  Bo.True(Nat.is_le(a, b))
 
-def longer_k(k: List<&2, Word(8n)>, n: Nat) -> Le(List.length(&2, Word(8n), k), V.Name.longer(k, n)):
+def longer_k(k: Ctx.Name(), n: Nat) -> Le(List.length(&2, Word(8n), k), V.Name.longer(k, n)):
   match k n:
     case Nil{} n:
       K.le.of_zero(n)
@@ -196,7 +195,7 @@ def longer_k(k: List<&2, Word(8n)>, n: Nat) -> Le(List.length(&2, Word(8n), k), 
     case Con{_, rest} 1n+m:
       longer_k(rest, m)
 
-def longer_n(k: List<&2, Word(8n)>, n: Nat) -> Le(n, V.Name.longer(k, n)):
+def longer_n(k: Ctx.Name(), n: Nat) -> Le(n, V.Name.longer(k, n)):
   match k n:
     case Nil{} +n:
       K.le.refl(n)
@@ -205,7 +204,7 @@ def longer_n(k: List<&2, Word(8n)>, n: Nat) -> Le(n, V.Name.longer(k, n)):
     case Con{_, rest} 1n+m:
       longer_n(rest, m)
 
-def long_if(b: Bool, +j: Fi.Name(), +k: Fi.Name(), -m: Bool, +n: Nat, eb: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Bool.or(b, m) == True{} : Bool}, go: {m == True{} : Bool} -> Le(List.length(&2, Word(8n), k), n)) -> Le(List.length(&2, Word(8n), k), V.Name.longer(j, n)):
+def long_if(b: Bool, +j: Fi.Name(), +k: Fi.Name(), -m: Bool, +n: Nat, eb: {Sd.Name.is_eq(j, k) == b : Bool}, h: Bo.True(Bool.or(b, m)), go: Bo.True(m) -> Le(List.length(&2, Word(8n), k), n)) -> Le(List.length(&2, Word(8n), k), V.Name.longer(j, n)):
   match b:
     case True{}:
       %Np.name.eq(j, k, eb) : Le(List.length(&2, Word(8n), _), V.Name.longer(j, n))
@@ -228,10 +227,10 @@ def no_le(-G: Type, l: Nat, h: Le(1n+l, l)) -> G:
     case 1n+p:
       no_le(G, p, h)
 
-def too_long(b: Bool, +ks: Fi.Names(), +n: Nat, eb: {Th.Names.has(ks, V.Name.of(n)) == b : Bool}, hn: {Nat.is_lt(T.Names.longest(ks), n) == True{} : Bool}) -> {b == False{} : Bool}:
+def too_long(b: Bool, +ks: Fi.Names(), +n: Nat, eb: {Th.Names.has(ks, V.Name.of(n)) == b : Bool}, hn: Bo.True(Nat.is_lt(T.Names.longest(ks), n))) -> Bo.False(b):
   match b:
     case False{}:
       {==}
     case True{}:
       +l = T.Names.longest(ks)
-      no_le({True{} == False{} : Bool}, l, K.le.trans(1n+l, n, l, K.lt.le(l, n, hn), (%of_length(n) : Le(_, l); long(ks, V.Name.of(n), eb))))
+      no_le(Bo.False(True{}), l, K.le.trans(1n+l, n, l, K.lt.le(l, n, hn), (%of_length(n) : Le(_, l); long(ks, V.Name.of(n), eb))))

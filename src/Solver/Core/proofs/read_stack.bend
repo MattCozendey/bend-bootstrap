@@ -1,49 +1,14 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as Nu
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
-import ../check.bend as Ch
-import ../live.bend as L
-import ../read.bend as R
-import ../known.bend as Kn
-import ../impl.bend as C
 import ./array.bend as Ar
-import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
-import ./store.bend as Sl
-import ./subst.bend as Su
-import ./check.bend as Cl
-import ./live.bend as Ll
-import ./top_nums.bend as T
-import ./top_places.bend as Tp
-import ../../../Theory/proofs/free.bend as Fr
-import ./store_keep.bend as Sk
-import ./impl.bend as I
-import ../laws.bend as La
-import ../../spec.bend as D
-import ./top_core.bend as Co
-import ./top_data.bend as Da
-import ./top_over.bend as Ov
-import ./known_terms.bend as Kt
-import ./read_rel.bend as Rr
-import ./top_shut.bend as Sh
 import ./read_keep.bend as Rk
 import ./read_seek.bend as Se
 import ./read_names.bend as Rn
-import ./read_letter.bend as Rl
-import ./read_number.bend as Rm
-import ./read_named.bend as Rd
-import ./store_labels.bend as Lb
-import ./store_is.bend as Si
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The stack of the reader
 # =======================
@@ -72,10 +37,10 @@ def Cap(n: Nat) -> U32:
       U32.min(U32.inc(Cap(p)), S.LEVELS())
 
 type Tm<-N: Mg.Names, -w: Mg.Rows, -x: U32, -T: Bk.Term> is Data:
-  Tm{p: Mg.Is<N, w, x, T>, o: {Mg.Ref.is_new(x) == False{} : Bool}}
+  Tm{p: Mg.Is<N, w, x, T>, o: Bo.False(Mg.Ref.is_new(x))}
 
 type Ls<-N: Mg.Names, -w: Mg.Rows, -x: U32, -ks: List<&2, Mg.Name>> is Data:
-  Ls{p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}}
+  Ls{p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: Bo.True(S.Ref.is_closed(x)), o: Bo.False(Mg.Ref.is_new(x))}
 
 def Fl(o: Bool) -> U32:
   match o:
@@ -84,10 +49,10 @@ def Fl(o: Bool) -> U32:
     case True{}:
       1
 
-def Sk(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -l: Se.Lts) -> Data:
+def Sk(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -l: Se.Lts) -> Data:
   match its:
     case Nil{}:
-      Ar.Both<{st == Nil{} : List<&2, U32>}, {ds == Nil{} : List<&2, Bk.Def>}>
+      Ar.Both<{st == Nil{} : List<&2, U32>}, {ds == Nil{} : Ctx.Defs()}>
     case Con{Bk.Item.quan{q}, its}:
       Top<st, x => {x == Qu(q) : U32}, r => Sk(its, r, N, ds, w, l)>
     case Con{Bk.Item.nat{n}, its}:
@@ -103,7 +68,7 @@ def Sk(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<&2, B
     case Con{Bk.Item.def{Bk.Def{k, T, v, o}}, its}:
       Top<st, x => {x == Fl(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>>
     case Con{Bk.Item.defs{es}, its}:
-      Ar.Both<{st == [0] : List<&2, U32>}, Ar.Both<{es == ds : List<&2, Bk.Def>}, {its == Nil{} : List<&2, Bk.Item>}>>
+      Ar.Both<{st == [0] : List<&2, U32>}, Ar.Both<{es == ds : Ctx.Defs()}, {its == Nil{} : List<&2, Bk.Item>}>>
 
 # The stack when the core grows
 # -----------------------------
@@ -138,7 +103,7 @@ def at_sub(-l: Se.Lts, -l2: Se.Lts, s: Se.Sub<l, l2>, -i: U32, -k: Mg.Name, a: R
     case Rn.At{b, p, n, in}:
       Rn.At{b, p, n, Se.in_sub(l, l2, Se.Lt{i, b, p, n, k}, s, in)}
 
-def sk_rows(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -l: Se.Lts, -w2: Mg.Rows, +e: Mg.Ext<w, w2>, s: Sk(its, st, N, ds, w, l)) -> Sk(its, st, N, ds, w2, l):
+def sk_rows(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -l: Se.Lts, -w2: Mg.Rows, +e: Mg.Ext<w, w2>, s: Sk(its, st, N, ds, w, l)) -> Sk(its, st, N, ds, w2, l):
   match its:
     case Nil{}:
       s
@@ -159,7 +124,7 @@ def sk_rows(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<
     case Con{Bk.Item.defs{es}, its}:
       s
 
-def sk_named(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -l: Se.Lts, +no: St.NamesOk<N>, -k0: Mg.Name, s: Sk(its, st, N, ds, w, l)) -> Sk(its, st, Rk.Named(N, k0), ds, w, l):
+def sk_named(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -l: Se.Lts, +no: St.NamesOk<N>, -k0: Mg.Name, s: Sk(its, st, N, ds, w, l)) -> Sk(its, st, Rk.Named(N, k0), ds, w, l):
   match its:
     case Nil{}:
       s
@@ -180,7 +145,7 @@ def sk_named(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List
     case Con{Bk.Item.defs{es}, its}:
       s
 
-def sk_sub(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -l: Se.Lts, -l2: Se.Lts, +e: Se.Sub<l, l2>, s: Sk(its, st, N, ds, w, l)) -> Sk(its, st, N, ds, w, l2):
+def sk_sub(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -l: Se.Lts, -l2: Se.Lts, +e: Se.Sub<l, l2>, s: Sk(its, st, N, ds, w, l)) -> Sk(its, st, N, ds, w, l2):
   match its:
     case Nil{}:
       s

@@ -16,6 +16,7 @@ import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./tab_kit.bend as K
 import ./run.bend as N
+import ./run_takes.bend as Tk2
 import ./run_spec.bend as S
 import ./prog_homes.bend as H
 import ./prog_within.bend as Pw
@@ -77,7 +78,5 @@ def ret.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +v: Fl.Val, fs:
     case Con{Fl.Frame{+f, +vs}, +rest}:
       (e, +t) = b
       +E = R.Cx.env(x)
-      +w = Cd.Bool.is_eq(N.Fn.waits(E, f), i)
-      +k = N.Stack.takes(E, rest, N.Fn.gives(E, f))
       frame.starts(p, x, has, f, Fl.Val.con{v, vs}, rest, u, kf, n, q, K.and.l(H.Fn.in(f, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Val.in(vs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), K.and.l(Bool.and(H.Fn.in(f, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Val.in(vs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), H.Frames.in(rest, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), h)),
-        K.and.r(w, k, t), T.ret.starts(E, f, vs, rest, kf, e, v, u, d, waits.fit(N.Fn.waits(E, f), i, u, K.and.l(w, k, t), j)), g)
+        Tk2.rest(E, f, vs, rest, i, t), T.ret.starts(E, f, vs, rest, kf, e, v, u, d, waits.fit(N.Fn.waits(E, f), i, u, Tk2.frame(E, f, vs, rest, i, t), j)), g)

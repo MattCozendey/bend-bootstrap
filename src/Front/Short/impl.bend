@@ -22,17 +22,19 @@ def Bytes() -> Data:
 type St is Data:
   St{ids: Nm.Trie<U32>, n: U32, ks: List<&2, Bytes()>, out: Bytes()}
 
-def Num.put(f: Nat, +n: U32, +out: Bytes()) -> Bytes():
-  match f:
-    case 0n:
+def Num.put(f: Nat, small: Bool, +n: U32, out: Bytes()) -> Bytes():
+  match f small:
+    case 0n _:
       out
-    case 1n+p:
-      Bool.pick(Unit -> Bytes(), U32.is_lt(n, 128), u => Con{Sd.Byte.from_u32(n), out},
-        u => Con{Sd.Byte.from_u32(U32.or(128, U32.and(n, 127))), Num.put(p, U32.shrn(n, 7n), out)})(Unit{})
+    case 1n+_ True{}:
+      Con{Sd.Byte.from_u32(n), out}
+    case 1n+p False{}:
+      +m = U32.shrn(n, 7n)
+      Con{Sd.Byte.from_u32(U32.or(128, U32.and(n, 127))), Num.put(p, U32.is_lt(m, 128), m, out)}
 
 # a U32 has at most 5 times 7 bits
-def Num.write(n: U32, out: Bytes()) -> Bytes():
-  Num.put(5n, n, out)
+def Num.write(+n: U32, out: Bytes()) -> Bytes():
+  Num.put(5n, U32.is_lt(n, 128), n, out)
 
 def St.kind(b: U32, s: St) -> St:
   match s:

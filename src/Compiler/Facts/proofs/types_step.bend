@@ -6,6 +6,7 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
@@ -163,28 +164,28 @@ def leaf.le(x: Bool, y: Bool, h: {Bool.or(Bool.not(x), y) == True{} : Bool}) -> 
     case False{} False{}:
       {==}
 
-def tree.le(ts: List<&2, Bool>, +t1: F.Tree, +t2: F.Tree, +ys: List<&2, F.Arg>, +h: {F.Tree.le(t1, t2) == True{} : Bool}) -> {O.Hold.le(F.Tree.look(ts, t1, ys), F.Tree.look(ts, t2, ys)) == True{} : Bool}:
+def tree.le(ts: List<&2, Bool>, +t1: Lf.Leaf<Bool>, +t2: Lf.Leaf<Bool>, +ys: List<&2, F.Arg>, +h: {F.Tree.le(t1, t2) == True{} : Bool}) -> {O.Hold.le(F.Tree.look(ts, t1, ys), F.Tree.look(ts, t2, ys)) == True{} : Bool}:
   match ts t1 t2 ys:
-    case Nil{} F.Tree.leaf{+x} F.Tree.leaf{+y} Nil{}:
+    case Nil{} Lf.Leaf.one{+x} Lf.Leaf.one{+y} Nil{}:
       leaf.le(x, y, h)
-    case Nil{} F.Tree.leaf{_} F.Tree.leaf{_} Con{_, _}:
+    case Nil{} Lf.Leaf.one{_} Lf.Leaf.one{_} Con{_, _}:
       {==}
-    case Nil{} F.Tree.node{_, _} F.Tree.node{_, _} _:
+    case Nil{} Lf.Leaf.two{_, _} Lf.Leaf.two{_, _} _:
       {==}
-    case Con{True{}, +rt} F.Tree.node{+p, +q} F.Tree.node{+r, +s} Con{+a, +m}:
+    case Con{True{}, +rt} Lf.Leaf.two{+p, +q} Lf.Leaf.two{+r, +s} Con{+a, +m}:
       O.hle.or(F.Tree.look(rt, p, m), Bool.and(F.Arg.hold(a), F.Tree.look(rt, q, m)), F.Tree.look(rt, r, m), Bool.and(F.Arg.hold(a), F.Tree.look(rt, s, m)),
         tree.le(rt, p, r, m, K.and.l(F.Tree.le(p, r), F.Tree.le(q, s), h)),
         O.hle.and(F.Arg.hold(a), F.Tree.look(rt, q, m), F.Arg.hold(a), F.Tree.look(rt, s, m), O.hle.refl(F.Arg.hold(a)), tree.le(rt, q, s, m, K.and.r(F.Tree.le(p, r), F.Tree.le(q, s), h))))
-    case Con{True{}, _} F.Tree.leaf{_} F.Tree.leaf{_} Con{_, _}:
+    case Con{True{}, _} Lf.Leaf.one{_} Lf.Leaf.one{_} Con{_, _}:
       {==}
     case Con{False{}, +rt} +u1 +u2 Con{_, +m}:
       tree.le(rt, u1, u2, m, h)
     case Con{_, _} _ _ Nil{}:
       {==}
-    case +ts0 F.Tree.leaf{+x} F.Tree.node{+p, +q} +ys0:
-      K.ff({O.Hold.le(F.Tree.look(ts0, F.Tree.leaf{x}, ys0), F.Tree.look(ts0, F.Tree.node{p, q}, ys0)) == True{} : Bool}, h)
-    case +ts0 F.Tree.node{+p, +q} F.Tree.leaf{+x} +ys0:
-      K.ff({O.Hold.le(F.Tree.look(ts0, F.Tree.node{p, q}, ys0), F.Tree.look(ts0, F.Tree.leaf{x}, ys0)) == True{} : Bool}, h)
+    case +ts0 Lf.Leaf.one{+x} Lf.Leaf.two{+p, +q} +ys0:
+      K.ff({O.Hold.le(F.Tree.look(ts0, Lf.Leaf.one{x}, ys0), F.Tree.look(ts0, Lf.Leaf.two{p, q}, ys0)) == True{} : Bool}, h)
+    case +ts0 Lf.Leaf.two{+p, +q} Lf.Leaf.one{+x} +ys0:
+      K.ff({O.Hold.le(F.Tree.look(ts0, Lf.Leaf.two{p, q}, ys0), F.Tree.look(ts0, Lf.Leaf.one{x}, ys0)) == True{} : Bool}, h)
 
 def look.none(m: Maybe<&2, F.Fam>, +ys: List<&2, F.Arg>, h: {Fam.ok(None{}, m) == True{} : Bool}) -> {F.Fam.look(m, ys) == True{} : Bool}:
   match m:

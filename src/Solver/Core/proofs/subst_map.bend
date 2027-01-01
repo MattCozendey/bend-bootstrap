@@ -1,6 +1,5 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
@@ -8,6 +7,7 @@ import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
+import ./store_suc.bend as Sc
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst_terms.bend as Tm
@@ -17,6 +17,9 @@ import ./subst_look.bend as Lk
 import ./subst_peek.bend as Pe
 import ./subst_join.bend as Jo
 import ./kind_way.bend as KW
+import ./kind_view.bend as Kv
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The map
 # =======
@@ -31,7 +34,7 @@ def peek_sub(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +X
       %Equal.sym(E.Sub, sub, E.Sub.pick{v, top}, eu) : Pe.Looked<c, w, m, _, sb, d, X, E.Peek.sub(_, St.st(m), t, U.U(d))>
       %Equal.sym(Pa.Sb, sb, Pa.Sb.pick{v, top, V}, eb) : Pe.Looked<c, w, m, E.Sub.pick{v, top}, _, d, X, E.Peek.pick(E.Peek.pick.way(t, v), St.st(m), t, U.U(d), top)>
       Pe.peek_pick(c, w, m, ok, t, v, top, X, V, d, fd, pt, pv, tv,
-        (%K.add.zero(d) : {Nat.is_le(Mg.Term.loose(X), _) == True{} : Bool}; (%eb : Pa.Needs(X, d, Pa.Sb.in(_)); nd)))
+        (%K.add.zero(d) : Bo.True(Nat.is_le(Mg.Term.loose(X), _)); (%eb : Pa.Needs(X, d, Pa.Sb.in(_)); nd)))
 
 def peek_if(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +X: Bk.Term, +d: Nat, +fd: Pe.Fits(d), +pt: St.Is(c, w, t, X), -sub: E.Sub, +sb: Pa.Sb, su: Pe.Subs<c, w, sub, sb>, nd: Pa.Needs(X, d, Pa.Sb.in(sb)),
   b: Bool, eb: {U32.is_zero(St.M.left(m)) == b : Bool}
@@ -56,20 +59,20 @@ def peek_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +X:
 
 # the steps that are left are for two binders each
 def Room(+d: Nat, n: Nat) -> Data:
-  {N.fits(32n, Nat.add(d, Nat.double(n))) == True{} : Bool}
+  Bo.True(N.fits(Nu.n32(), Nat.add(d, Nat.double(n))))
 
 def room_here(+d: Nat, +n: Nat, h: Room(d, n)) -> Pe.Fits(d):
-  N.fits.add(32n, d, Nat.double(n), h)
+  N.fits.add(Nu.n32(), d, Nat.double(n), h)
 
-def two_more(+q: Nat, +d: Nat, +e: Nat, h: {Nat.is_le(q, 2n) == True{} : Bool}) -> {Nat.is_le(Nat.add(Nat.add(q, d), e), Nat.add(d, 2n+e)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.add(d, 2n+e), Nat.add(2n, Nat.add(d, e)), K.add.swap(2n, d, e)) : {Nat.is_le(Nat.add(Nat.add(q, d), e), _) == True{} : Bool}
-  %Equal.sym(Nat, Nat.add(Nat.add(q, d), e), Nat.add(q, Nat.add(d, e)), K.add.assoc(q, d, e)) : {Nat.is_le(_, 2n+Nat.add(d, e)) == True{} : Bool}
-  %K.add.comm(Nat.add(d, e), q) : {Nat.is_le(_, 2n+Nat.add(d, e)) == True{} : Bool}
-  %K.add.comm(Nat.add(d, e), 2n) : {Nat.is_le(Nat.add(Nat.add(d, e), q), _) == True{} : Bool}
+def two_more(+q: Nat, +d: Nat, +e: Nat, h: Bo.True(Nat.is_le(q, 2n))) -> Bo.True(Nat.is_le(Nat.add(Nat.add(q, d), e), Nat.add(d, 2n+e))):
+  %Equal.sym(Nat, Nat.add(d, 2n+e), Nat.add(2n, Nat.add(d, e)), K.add.swap(2n, d, e)) : Bo.True(Nat.is_le(Nat.add(Nat.add(q, d), e), _))
+  %Equal.sym(Nat, Nat.add(Nat.add(q, d), e), Nat.add(q, Nat.add(d, e)), K.add.assoc(q, d, e)) : Bo.True(Nat.is_le(_, 2n+Nat.add(d, e)))
+  %K.add.comm(Nat.add(d, e), q) : Bo.True(Nat.is_le(_, 2n+Nat.add(d, e)))
+  %K.add.comm(Nat.add(d, e), 2n) : Bo.True(Nat.is_le(Nat.add(Nat.add(d, e), q), _))
   K.le.mono(Nat.add(d, e), q, 2n, h)
 
-def room_next(+q: Nat, +d: Nat, +n: Nat, h: {Nat.is_le(q, 2n) == True{} : Bool}, r: Room(d, 1n+n)) -> Room(Nat.add(q, d), n):
-  N.fits.le(32n, Nat.add(Nat.add(q, d), Nat.double(n)), Nat.add(d, 2n+Nat.double(n)), two_more(q, d, Nat.double(n), h), r)
+def room_next(+q: Nat, +d: Nat, +n: Nat, h: Bo.True(Nat.is_le(q, 2n)), r: Room(d, 1n+n)) -> Room(Nat.add(q, d), n):
+  N.fits.le(Nu.n32(), Nat.add(Nat.add(q, d), Nat.double(n)), Nat.add(d, 2n+Nat.double(n)), two_more(q, d, Nat.double(n), h), r)
 
 # The walk
 # --------
@@ -125,13 +128,13 @@ def two_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +k: Nat, f: {K
       %Equal.sym(E.Out, o, E.Out{St.st(m2), xb, xa, S.RFL()}, e) : Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.two(_, U.U(k), mm, y, z)>
       Jo.join_two(c, hc, w, m, w2, m2, la, ok, k, f, mm, a, sb, d, A, B, xa, xb, y, z, S.RFL(), pa, pb)
 
-def bind_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +k: Nat, f: {KW.Shape.old(k) == 3n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, -y: U32, -z: U32, -o: E.Out, h: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, r: Two<c, w, m, sb, d, A, 1n+d, B, o>) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.bind(o, U.U(k), mm, y, z)>:
+def bind_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +k: Nat, f: {KW.Shape.old(k) == 3n : Nat}, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, -y: U32, -z: U32, -o: E.Out, h: Bo.True(Mg.Row.ab.ok(k, mm, a, B)), r: Two<c, w, m, sb, d, A, 1n+d, B, o>) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.bind(o, U.U(k), mm, y, z)>:
   match r:
     case Two{w2, +m2, +xa, +xb, e, +ok, +la, pa, pb}:
       %Equal.sym(E.Out, o, E.Out{St.st(m2), xb, xa, S.RFL()}, e) : Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.bind(_, U.U(k), mm, y, z)>
       Jo.join_bind(c, hc, w, m, w2, m2, la, ok, k, f, mm, a, sb, d, A, B, xa, xb, y, z, S.RFL(), h, pa, pb)
 
-def mat_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, -y: U32, -z: U32, -o: E.Out, h: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, r: Two<c, w, m, sb, d, A, d, B, o>) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), y, z, E.Join.mat(o, a, y, z)>:
+def mat_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, -y: U32, -z: U32, -o: E.Out, h: Bo.True(Mg.Names.has(St.Ctx.N(c), a)), r: Two<c, w, m, sb, d, A, d, B, o>) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), y, z, E.Join.mat(o, a, y, z)>:
   match r:
     case Two{w2, +m2, +xa, +xb, e, +ok, +la, pa, pb}:
       %Equal.sym(E.Out, o, E.Out{St.st(m2), xb, xa, S.RFL()}, e) : Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), y, z, E.Join.mat(_, a, y, z)>
@@ -149,13 +152,13 @@ def one_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +k: Nat, f: {K
       %Equal.sym(E.Out, o, E.Out{St.st(m2), xa, S.RFL(), S.RFL()}, e) : Jo.Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), k, mm, a, A), y, z, E.Join.one(_, U.U(k), 0, 0, y, z)>
       Jo.join_one(c, hc, w, m, w2, m2, la, ok, k, f, mm, a, sb, d, A, xa, y, z, S.RFL(), S.RFL(), pa)
 
-def suc_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, -y: U32, -z: U32, -o: E.Out, h: {Mg.Row.b.ok(14n, a, A) == True{} : Bool}, r: Jo.Mapped<c, w, m, sb, d, A, S.RFL(), S.RFL(), o>) -> Jo.Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), y, z, E.Join.suc(o, a, y, z)>:
+def suc_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +mm: U32, +a: U32, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, -y: U32, -z: U32, -o: E.Out, h: Bo.True(Mg.Row.b.ok(14n, a, A)), r: Jo.Mapped<c, w, m, sb, d, A, S.RFL(), S.RFL(), o>) -> Jo.Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), y, z, E.Join.suc(o, a, y, z)>:
   match r:
     case Jo.Mapped{w2, +m2, +xa, e, +ok, +la, pa}:
       %Equal.sym(E.Out, o, E.Out{St.st(m2), xa, S.RFL(), S.RFL()}, e) : Jo.Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), y, z, E.Join.suc(_, a, y, z)>
       Jo.join_suc(c, hc, w, m, w2, m2, la, ok, mm, a, sb, d, A, h, xa, y, z, S.RFL(), S.RFL(), pa)
 
-def three_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +k: Nat, +f: {Tm.Three(k) == True{} : Bool}, +g: {Mg.Form(k) == 5n : Nat}, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, -y: U32, -z: U32, -o: E.Out, r: Three<c, w, m, sb, d, A, Nat.add(Sl.Dep(k), d), B, C, o>) -> Jo.Mapped<c, w, m, sb, d, Mg.Made3(k, A, B, C), y, z, E.Join.three(o, U32.from_nat(k), U32.from_nat(Sl.Dep(k)), y, z)>:
+def three_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +k: Nat, +f: Bo.True(Tm.Three(k)), +g: {Mg.Form(k) == 5n : Nat}, +sb: Pa.Sb, +d: Nat, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, -y: U32, -z: U32, -o: E.Out, r: Three<c, w, m, sb, d, A, Nat.add(Sl.Dep(k), d), B, C, o>) -> Jo.Mapped<c, w, m, sb, d, Mg.Made3(k, A, B, C), y, z, E.Join.three(o, U32.from_nat(k), U32.from_nat(Sl.Dep(k)), y, z)>:
   match r:
     case Three{w2, +m2, +xa, +xb, +xc, e, +ok, +la, pa, pb, pc}:
       %Equal.sym(E.Out, o, E.Out{St.st(m2), xc, xb, xa}, e) : Jo.Mapped<c, w, m, sb, d, Mg.Made3(k, A, B, C), y, z, E.Join.three(_, U32.from_nat(k), U32.from_nat(Sl.Dep(k)), y, z)>
@@ -164,164 +167,24 @@ def three_join(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, -m: St.M, +k: Nat, +f:
 # The parts of a row
 # ------------------
 
-def need_two(k: Nat, f: {KW.Shape.old(k) == 2n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +B: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i)) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)):
-  match k:
-    case 0n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 1n:
-      Pa.needs2(1n, {==}, N, mm, a, A, B, d, i, nd)
-    case 2n:
-      Pa.needs2(2n, {==}, N, mm, a, A, B, d, i, nd)
-    case 3n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 4n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 5n:
-      Pa.needs2(5n, {==}, N, mm, a, A, B, d, i, nd)
-    case 6n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 3n, 2n, f))
-    case 7n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 9n, 2n, f))
-    case 8n:
-      Pa.needs2(8n, {==}, N, mm, a, A, B, d, i, nd)
-    case 9n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 4n, 2n, f))
-    case 10n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 5n, 2n, f))
-    case 11n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 7n, 2n, f))
-    case 12n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 13n:
-      Pa.needs2(13n, {==}, N, mm, a, A, B, d, i, nd)
-    case 14n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 6n, 2n, f))
-    case 15n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 16n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 17n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 3n, 2n, f))
-    case 18n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 3n, 2n, f))
-    case 19n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 5n, 2n, f))
-    case 20n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 21n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 8n, 2n, f))
-    case 22n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 23n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
-    case 24n+j:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 2n), 0n, 2n, f))
+def need_two(+k: Nat, f: {KW.Shape.old(k) == 2n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +B: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i)) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)):
+  Kv.on_shape2(k, k => Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, d, i)), f,
+    nd => Pa.needs2(1n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(2n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(5n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(8n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(13n, {==}, N, mm, a, A, B, d, i, nd))(nd)
 
-def need_bind(k: Nat, f: {KW.Shape.old(k) == 3n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +B: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i)) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)):
-  match k:
-    case 0n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 1n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 2n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 3n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 4n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 5n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 6n:
-      Pa.needs2(6n, {==}, N, mm, a, A, B, d, i, nd)
-    case 7n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 9n, 3n, f))
-    case 8n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 9n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 4n, 3n, f))
-    case 10n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 5n, 3n, f))
-    case 11n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 7n, 3n, f))
-    case 12n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 13n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 2n, 3n, f))
-    case 14n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 6n, 3n, f))
-    case 15n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 16n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 17n:
-      Pa.needs2(17n, {==}, N, mm, a, A, B, d, i, nd)
-    case 18n:
-      Pa.needs2(18n, {==}, N, mm, a, A, B, d, i, nd)
-    case 19n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 5n, 3n, f))
-    case 20n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 21n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 8n, 3n, f))
-    case 22n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 23n:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
-    case 24n+j:
-      Tm.no(K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 3n), 0n, 3n, f))
+def need_bind(+k: Nat, f: {KW.Shape.old(k) == 3n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +B: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i)) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)):
+  Kv.on_shape3(k, k => Pa.Needs(Mg.Made2(N, k, mm, a, A, B), d, i) -> K.P2(Pa.Needs(A, d, i), Pa.Needs(B, 1n+d, i)), f,
+    nd => Pa.needs2(6n, {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(Nu.n17(), {==}, N, mm, a, A, B, d, i, nd),
+    nd => Pa.needs2(Nu.n18(), {==}, N, mm, a, A, B, d, i, nd))(nd)
 
-def need_one(k: Nat, f: {KW.Shape.old(k) == 5n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made1(N, k, mm, a, A), d, i)) -> Pa.Needs(A, d, i):
-  match k:
-    case 0n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 1n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 2n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 3n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 4n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 5n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 6n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 3n, 5n, f))
-    case 7n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 9n, 5n, f))
-    case 8n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 9n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 4n, 5n, f))
-    case 10n:
-      Pa.needs1(10n, {==}, N, mm, a, A, d, i, nd)
-    case 11n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 7n, 5n, f))
-    case 12n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 13n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 2n, 5n, f))
-    case 14n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 6n, 5n, f))
-    case 15n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 16n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 17n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 3n, 5n, f))
-    case 18n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 3n, 5n, f))
-    case 19n:
-      Pa.needs1(19n, {==}, N, mm, a, A, d, i, nd)
-    case 20n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 21n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 8n, 5n, f))
-    case 22n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 23n:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
-    case 24n+j:
-      Tm.no(Pa.Needs(A, d, i), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 5n), 0n, 5n, f))
+def need_one(+k: Nat, f: {KW.Shape.old(k) == 5n : Nat}, -N: Mg.Names, -mm: U32, -a: U32, +A: Bk.Term, +d: Nat, +i: Nat, nd: Pa.Needs(Mg.Made1(N, k, mm, a, A), d, i)) -> Pa.Needs(A, d, i):
+  Kv.on_shape5(k, k => Pa.Needs(Mg.Made1(N, k, mm, a, A), d, i) -> Pa.Needs(A, d, i), f,
+    nd => Pa.needs1(10n, {==}, N, mm, a, A, d, i, nd),
+    nd => Pa.needs1(Nu.n19(), {==}, N, mm, a, A, d, i, nd))(nd)
 
 def case_two(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {KW.Shape.old(k) == 2n : Nat}, +mm: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +nd: Pa.Needs(Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.two(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(d)), U.U(d), sub), U.U(k), mm, y, z)>:
   +n2 = need_two(k, f, St.Ctx.N(c), mm, a, A, B, d, Pa.Sb.in(sb), nd)
@@ -330,14 +193,14 @@ def case_two(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c,
       rec1(w, m, ok, a, A, d, room_next(0n, d, p, {==}, rm), px, su, K.p2.fst(Pa.Needs(A, d, Pa.Sb.in(sb)), Pa.Needs(B, d, Pa.Sb.in(sb)), n2), S.RFL(), S.RFL()),
       rec2, b, B, d, room_next(0n, d, p, {==}, rm), py, su, K.p2.snd(Pa.Needs(A, d, Pa.Sb.in(sb)), Pa.Needs(B, d, Pa.Sb.in(sb)), n2)))
 
-def case_bind(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {KW.Shape.old(k) == 3n : Nat}, +mm: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, h: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +nd: Pa.Needs(Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.bind(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(1n+d)), U.U(1n+d), sub), U.U(k), mm, y, z)>:
+def case_bind(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {KW.Shape.old(k) == 3n : Nat}, +mm: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, h: Bo.True(Mg.Row.ab.ok(k, mm, a, B)), +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +nd: Pa.Needs(Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), y, z, E.Join.bind(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(1n+d)), U.U(1n+d), sub), U.U(k), mm, y, z)>:
   +n2 = need_bind(k, f, St.Ctx.N(c), mm, a, A, B, d, Pa.Sb.in(sb), nd)
   bind_join(c, hc, w, m, k, f, mm, a, sb, d, A, B, y, z, E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(1n+d)), U.U(1n+d), sub), h,
     walk_two(c, w, m, sub, sb, p, d, A, E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub),
       rec1(w, m, ok, a, A, d, room_next(0n, d, p, {==}, rm), px, su, K.p2.fst(Pa.Needs(A, d, Pa.Sb.in(sb)), Pa.Needs(B, 1n+d, Pa.Sb.in(sb)), n2), S.RFL(), S.RFL()),
       rec2, b, B, 1n+d, room_next(1n, d, p, {==}, rm), py, su, K.p2.snd(Pa.Needs(A, d, Pa.Sb.in(sb)), Pa.Needs(B, 1n+d, Pa.Sb.in(sb)), n2)))
 
-def case_mat(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +mm: U32, +a: U32, +b: U32, +cc: U32, +A: Bk.Term, +B: Bk.Term, h: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, +px: St.Is(c, w, b, A), +py: St.Is(c, w, cc, B), +nd: Pa.Needs(Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), y, z, E.Join.mat(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), b, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, cc, U.U(d)), U.U(d), sub), a, y, z)>:
+def case_mat(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +mm: U32, +a: U32, +b: U32, +cc: U32, +A: Bk.Term, +B: Bk.Term, h: Bo.True(Mg.Names.has(St.Ctx.N(c), a)), +px: St.Is(c, w, b, A), +py: St.Is(c, w, cc, B), +nd: Pa.Needs(Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), y, z, E.Join.mat(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), b, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, cc, U.U(d)), U.U(d), sub), a, y, z)>:
   +n2 = Pa.needs2(11n, {==}, St.Ctx.N(c), mm, a, A, B, d, Pa.Sb.in(sb), nd)
   mat_join(c, hc, w, m, mm, a, sb, d, A, B, y, z, E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), b, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, cc, U.U(d)), U.U(d), sub), h,
     walk_two(c, w, m, sub, sb, p, d, A, E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), b, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub),
@@ -352,13 +215,13 @@ def case_one(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c,
   one_join(c, hc, w, m, k, f, mm, a, sb, d, A, y, z, E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub),
     rec1(w, m, ok, a, A, d, room_next(0n, d, p, {==}, rm), px, su, need_one(k, f, St.Ctx.N(c), mm, a, A, d, Pa.Sb.in(sb), nd), S.RFL(), S.RFL()))
 
-def case_suc(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +mm: U32, +a: U32, +b: U32, +A: Bk.Term, h: {Mg.Row.b.ok(14n, a, A) == True{} : Bool}, +px: St.Is(c, w, b, A), +nd: Pa.Needs(Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), y, z, E.Join.suc(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), b, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), a, y, z)>:
+def case_suc(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +mm: U32, +a: U32, +b: U32, +A: Bk.Term, h: Bo.True(Mg.Row.b.ok(14n, a, A)), +px: St.Is(c, w, b, A), +nd: Pa.Needs(Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), y, z, E.Join.suc(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), b, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), a, y, z)>:
   suc_join(c, hc, w, m, mm, a, sb, d, A, y, z, E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), b, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), h,
-    rec1(w, m, ok, b, A, d, room_next(0n, d, p, {==}, rm), px, su, (%Pa.loose_sucs(U32.to_nat(a), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), A) : {Nat.is_le(_, Nat.add(d, Pa.Sb.in(sb))) == True{} : Bool}; nd), S.RFL(), S.RFL()))
+    rec1(w, m, ok, b, A, d, room_next(0n, d, p, {==}, rm), px, su, (%Sc.loose_sucs(U32.to_nat(a), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), A) : Bo.True(Nat.is_le(_, Nat.add(d, Pa.Sb.in(sb)))); nd), S.RFL(), S.RFL()))
 
-def case_eql(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +a: U32, +b: U32, +cc: U32, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +pz: St.Is(c, w, cc, C), +nd: Pa.Needs(Mg.Made3(21n, A, B, C), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p), rec3: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made3(21n, A, B, C), y, z, E.Join.three(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(d)), U.U(d), sub), sub, cc, U.U(d)), U.U(d), sub), U.U(21n), 0, y, z)>:
-  +n3 = Pa.needs3(21n, {==}, A, B, C, d, Pa.Sb.in(sb), nd)
-  three_join(c, hc, w, m, 21n, {==}, {==}, sb, d, A, B, C, y, z, E.Map.go(p, E.Peek.next(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(d)), U.U(d), sub), sub, cc, U.U(d)), U.U(d), sub),
+def case_eql(-c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +a: U32, +b: U32, +cc: U32, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +pz: St.Is(c, w, cc, C), +nd: Pa.Needs(Mg.Made3(Nu.n21(), A, B, C), d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p), rec3: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, Mg.Made3(Nu.n21(), A, B, C), y, z, E.Join.three(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(d)), U.U(d), sub), sub, cc, U.U(d)), U.U(d), sub), U.U(Nu.n21()), 0, y, z)>:
+  +n3 = Pa.needs3(Nu.n21(), {==}, A, B, C, d, Pa.Sb.in(sb), nd)
+  three_join(c, hc, w, m, Nu.n21(), {==}, {==}, sb, d, A, B, C, y, z, E.Map.go(p, E.Peek.next(E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(d)), U.U(d), sub), sub, cc, U.U(d)), U.U(d), sub),
     walk_three(c, w, m, sub, sb, p, d, A, d, B, E.Map.go(p, E.Peek.next(E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub), sub, b, U.U(d)), U.U(d), sub),
     walk_two(c, w, m, sub, sb, p, d, A, E.Map.go(p, E.Kept{E.Peek.of(sub, St.st(m), a, U.U(d)), S.RFL(), S.RFL()}, U.U(d), sub),
       rec1(w, m, ok, a, A, d, room_next(0n, d, p, {==}, rm), px, su, K.p2.fst(Pa.Needs(A, d, Pa.Sb.in(sb)), K.P2(Pa.Needs(B, d, Pa.Sb.in(sb)), Pa.Needs(C, d, Pa.Sb.in(sb))), n3), S.RFL(), S.RFL()),
@@ -409,7 +272,7 @@ def row_two(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w
   %Equal.sym(Bk.Term, X, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), eX) : Jo.Mapped<c, w, m, sb, d, _, y, z, E.Map.go(1n+p, E.Kept{E.Peek{2n, U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   case_two(c, hc, w, m, ok, sub, sb, d, p, rm, su, k, f, mm, a, b, A, B, px, py, (%eX : Pa.Needs(_, d, Pa.Sb.in(sb)); nd), y, z, rec1, rec2)
 
-def row_bind(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {KW.Shape.old(k) == 3n : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, +B: Bk.Term, ok2: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
+def row_bind(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {KW.Shape.old(k) == 3n : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, +B: Bk.Term, ok2: Bo.True(Mg.Row.ab.ok(k, mm, a, B)), +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
   %Equal.sym(Nat, KW.Shape.old(k), 3n, f) : Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{_, U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   %Equal.sym(Bk.Term, X, Mg.Made2(St.Ctx.N(c), k, mm, a, A, B), eX) : Jo.Mapped<c, w, m, sb, d, _, y, z, E.Map.go(1n+p, E.Kept{E.Peek{3n, U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   case_bind(c, hc, w, m, ok, sub, sb, d, p, rm, su, k, f, mm, a, b, A, B, ok2, px, py, (%eX : Pa.Needs(_, d, Pa.Sb.in(sb)); nd), y, z, rec1, rec2)
@@ -424,19 +287,19 @@ def row_one(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w
   %Equal.sym(Bk.Term, X, Mg.Made1(St.Ctx.N(c), k, mm, a, A), eX) : Jo.Mapped<c, w, m, sb, d, _, y, z, E.Map.go(1n+p, E.Kept{E.Peek{5n, U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   case_one(c, hc, w, m, ok, sub, sb, d, p, rm, su, k, f, mm, a, A, px, (%eX : Pa.Needs(_, d, Pa.Sb.in(sb)); nd), y, z, rec1)
 
-def row_suc(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {k == 14n : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, ok2: {Mg.Row.b.ok(14n, a, A) == True{} : Bool}, +px: St.Is(c, w, b, A), +eX: {X == Mg.Made1(St.Ctx.N(c), 14n, mm, a, A) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
+def row_suc(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {k == 14n : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, ok2: Bo.True(Mg.Row.b.ok(14n, a, A)), +px: St.Is(c, w, b, A), +eX: {X == Mg.Made1(St.Ctx.N(c), 14n, mm, a, A) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
   %Equal.sym(Nat, k, 14n, f) : Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(_), U.U(_), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   %Equal.sym(Bk.Term, X, Mg.Made1(St.Ctx.N(c), 14n, mm, a, A), eX) : Jo.Mapped<c, w, m, sb, d, _, y, z, E.Map.go(1n+p, E.Kept{E.Peek{6n, U.U(14n), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   case_suc(c, hc, w, m, ok, sub, sb, d, p, rm, su, mm, a, b, A, ok2, px, (%eX : Pa.Needs(_, d, Pa.Sb.in(sb)); nd), y, z, rec1)
 
-def row_mat(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {k == 11n : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, +B: Bk.Term, ok2: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, +px: St.Is(c, w, b, A), +py: St.Is(c, w, cc, B), +eX: {X == Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
+def row_mat(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {k == 11n : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, +B: Bk.Term, ok2: Bo.True(Mg.Names.has(St.Ctx.N(c), a)), +px: St.Is(c, w, b, A), +py: St.Is(c, w, cc, B), +eX: {X == Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
   %Equal.sym(Nat, k, 11n, f) : Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(_), U.U(_), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   %Equal.sym(Bk.Term, X, Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B), eX) : Jo.Mapped<c, w, m, sb, d, _, y, z, E.Map.go(1n+p, E.Kept{E.Peek{7n, U.U(11n), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   case_mat(c, hc, w, m, ok, sub, sb, d, p, rm, su, mm, a, b, cc, A, B, ok2, px, py, (%eX : Pa.Needs(_, d, Pa.Sb.in(sb)); nd), y, z, rec1, rec2)
 
-def row_eql(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {k == 21n : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +pz: St.Is(c, w, cc, C), +eX: {X == Mg.Made3(21n, A, B, C) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p), rec3: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
-  %Equal.sym(Nat, k, 21n, f) : Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(_), U.U(_), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
-  %Equal.sym(Bk.Term, X, Mg.Made3(21n, A, B, C), eX) : Jo.Mapped<c, w, m, sb, d, _, y, z, E.Map.go(1n+p, E.Kept{E.Peek{8n, U.U(21n), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
+def row_eql(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {k == Nu.n21() : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +pz: St.Is(c, w, cc, C), +eX: {X == Mg.Made3(Nu.n21(), A, B, C) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p), rec3: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
+  %Equal.sym(Nat, k, Nu.n21(), f) : Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(_), U.U(_), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
+  %Equal.sym(Bk.Term, X, Mg.Made3(Nu.n21(), A, B, C), eX) : Jo.Mapped<c, w, m, sb, d, _, y, z, E.Map.go(1n+p, E.Kept{E.Peek{8n, U.U(Nu.n21()), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>
   case_eql(c, hc, w, m, ok, sub, sb, d, p, rm, su, a, b, cc, A, B, C, px, py, pz, (%eX : Pa.Needs(_, d, Pa.Sb.in(sb)); nd), y, z, rec1, rec2, rec3)
 
 def row_rwt(-c: St.Ctx, hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +p: Nat, +rm: Room(d, 1n+p), +su: Pe.Subs<c, w, sub, sb>, +k: Nat, +f: {k == 7n : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, +X: Bk.Term, +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +px: St.Is(c, w, a, A), +py: St.Is(c, w, b, B), +pz: St.Is(c, w, cc, C), +eX: {X == Mg.Made3(7n, A, B, C) : Bk.Term}, +nd: Pa.Needs(X, d, Pa.Sb.in(sb)), -y: U32, -z: U32, rec1: Walk(c, sub, sb, p), rec2: Walk(c, sub, sb, p), rec3: Walk(c, sub, sb, p)) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(1n+p, E.Kept{E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, y, z}, U.U(d), sub)>:
@@ -515,23 +378,23 @@ def map_go(n: Nat, -c: St.Ctx, +hc: Jo.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St
 # --------------
 
 # a number with no last bit is one of a bit less
-def less_bits(n: Nat, a: Word(1n+n), h: {Bi.Last(n, a) == False{} : Bool}) -> {N.fits(n, Word.to_nat(1n+n, a)) == True{} : Bool}:
+def less_bits(n: Nat, a: Word(1n+n), h: Bo.False(Bi.Last(n, a))) -> Bo.True(N.fits(n, Word.to_nat(1n+n, a))):
   match n:
     case 0n:
       match a:
         case WCon{b, t}:
           match b t:
             case True{} _:
-              Tm.no({N.fits(0n, Word.to_nat(1n, WCon{True{}, t})) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, h))
+              Tm.no(Bo.True(N.fits(0n, Word.to_nat(1n, WCon{True{}, t}))), Equal.sym(Bool, True{}, False{}, h))
             case False{} WNil{}:
               {==}
     case 1n++p:
       match a:
         case WCon{+b, +t}:
-          %Equal.sym(Nat, Word.to_nat(2n+p, WCon{b, t}), Q.bit(b, Word.to_nat(1n+p, t)), Q.to.bit(1n+p, b, t)) : {N.fits(1n+p, _) == True{} : Bool}
+          %Equal.sym(Nat, Word.to_nat(2n+p, WCon{b, t}), Q.bit(b, Word.to_nat(1n+p, t)), Q.to.bit(1n+p, b, t)) : Bo.True(N.fits(1n+p, _))
           Q.fits.bit(b, Word.to_nat(1n+p, t), p, less_bits(p, t, h))
 
-def last_pad(n: Nat, w: Word(n)) -> {Bi.Last(n, Word.shr.pad(n, w)) == False{} : Bool}:
+def last_pad(n: Nat, w: Word(n)) -> Bo.False(Bi.Last(n, Word.shr.pad(n, w))):
   match n:
     case 0n:
       {==}
@@ -540,15 +403,15 @@ def last_pad(n: Nat, w: Word(n)) -> {Bi.Last(n, Word.shr.pad(n, w)) == False{} :
         case WCon{b, t}:
           last_pad(p, t)
 
-def last_shr(x: U32) -> {Bi.ULast(U32.shr(x)) == False{} : Bool}:
+def last_shr(x: U32) -> Bo.False(Bi.ULast(U32.shr(x))):
   match x:
     case U32{WCon{b, t}}:
-      last_pad(31n, t)
+      last_pad(Nu.n31(), t)
 
-def room_if(x: U32, h: {Bi.ULast(x) == False{} : Bool}) -> Room(0n, U32.to_nat(x)):
+def room_if(x: U32, h: Bo.False(Bi.ULast(x))) -> Room(0n, U32.to_nat(x)):
   match x:
     case U32{+w}:
-      Q.fits.double(Word.to_nat(32n, w), 31n, less_bits(31n, w, h))
+      Q.fits.double(Word.to_nat(Nu.n32(), w), Nu.n31(), less_bits(Nu.n31(), w, h))
 
 # The map of a term
 # -----------------

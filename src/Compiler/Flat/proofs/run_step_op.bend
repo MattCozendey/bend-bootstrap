@@ -96,7 +96,7 @@ def op.then(+o: Fl.Op, -c: Fl.Code, +env: Fl.Val, -fs: List<&2, Fl.Frame>, -bs: 
 # the program does the operation o, and goes on with its value
 def op.runs(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, +o: Fl.Op, -c: Fl.Code, +env: Fl.Val, -fs: List<&2, Fl.Frame>, +v: Fl.Val, f: {Fl.Op.is_fine(o, env) == True{} : Bool}, r: {Fl.Op.run(o, env) == Some{v} : Maybe<&2, Fl.Val>},
   w: {0n == Fs.State.words(Fl.State{Fl.Code.op{o, c}, env, fs}) : Nat}, h: N.Runs(p, x, n, q, Fl.State{c, Fl.Val.snoc(env, v), fs})) -> N.Runs(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}):
-  Sk.quiet(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}, Fl.State{c, Fl.Val.snoc(env, v), fs}, op.then(o, c, env, fs, Fs.Prog.blocks(p), v, f, r), w, h)
+  Sk.quiet(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}, Fl.State{c, Fl.Val.snoc(env, v), fs}, op.then(o, c, env, fs, Fs.Prog.blocks(p), v, f, r), {==}, w, h)
 
 # what a value is that an atom has, and that this is one of a term
 def term.val.at(-m: Maybe<&2, Fl.Val>, +E: D.Env, +y: Cd.Val, t: R.True(Ks.Val.is_term(y)), +u: Fl.Val, e: {m == Some{u} : Maybe<&2, Fl.Val>}, +d: R.Is(D.Val.den(E, u), y)) -> Sigma<&2, &2, Fl.Val, u => R.P3({m == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), y), R.True(Fl.Val.is_term(u)))>:

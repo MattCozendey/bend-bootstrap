@@ -7,7 +7,7 @@ import Joining.Generated.Sessions
 --
 -- The Bend values that the theorems of Promises.lean pass to the laws besides those of
 -- Values.lean: the answers of a host, which are a list of lists of bytes, and the trace of a
--- session (Session/impl.bend, Wasm/impl.bend). They are plain, and typed in a book that holds
+-- session (Session/impl.bend, Targets/Wasm/Model/impl.bend). They are plain, and typed in a book that holds
 -- the defs of their types. And the closed values of a type List<&2, A> are the lists of closed
 -- values of A: lists of Nats (canon_nats), and lists of bytes (canon_bytes).
 
@@ -32,10 +32,17 @@ def traceOf : Trace → Term
   | .halt reqs out => ctor "Session_2f_impl_3a_Session.Trace.halt" [Form.texts reqs, bytes out]
   | .yield reqs => ctor "Session_2f_impl_3a_Session.Trace.yield" [Form.texts reqs]
 
--- the trace, as a value of Wasm.SessionOutcome
+-- the trace, as a value of Outcome (Targets/shared/outcome.bend)
 def outcomeOf : Trace → Term
-  | .halt reqs out => ctor "Wasm_2f_impl_3a_Wasm.SessionOutcome.halt" [Form.texts reqs, bytes out]
-  | .yield reqs => ctor "Wasm_2f_impl_3a_Wasm.SessionOutcome.yield" [Form.texts reqs]
+  | .halt reqs out => ctor "Targets_2f_shared_2f_outcome_3a_Outcome.halt" [Form.texts reqs, bytes out]
+  | .yield reqs => ctor "Targets_2f_shared_2f_outcome_3a_Outcome.yield" [Form.texts reqs]
+
+-- the outcomes that are no trace: Outcome.out_of_memory{} and so on
+def outOfMemory : Term := ctor "Targets_2f_shared_2f_outcome_3a_Outcome.out__of__memory" []
+def outOfStack : Term := ctor "Targets_2f_shared_2f_outcome_3a_Outcome.out__of__stack" []
+def refused : Term := ctor "Targets_2f_shared_2f_outcome_3a_Outcome.refused" []
+-- what the model of a machine does not cover
+def unsupported : Term := ctor "Targets_2f_shared_2f_outcome_3a_Outcome.unsupported" []
 
 theorem plain_texts : Plain (Form.texts rs) := plain_list (by
   intro x hx
@@ -49,16 +56,16 @@ theorem plain_outcome : Plain (outcomeOf tr) := by
   cases tr <;> exact plain_ctor (by simp [plain_texts, plain_bytes])
 
 -- the names that main.bend's book gives four of our names (Impl.lean)
-theorem impl_compile : impl "Compiler.compile" = "Compiler_2f_Wasm_2f_impl_3a_Compiler.compile" := by decide +kernel
-theorem impl_engine : impl "Wasm.Engine" = "Wasm_2f_impl_3a_Wasm.Engine" := by decide +kernel
-theorem impl_holds : impl "Wasm.holds" = "Wasm_2f_impl_3a_Wasm.holds" := by decide +kernel
+theorem impl_compile : impl "Compiler.compile" = "Targets_2f_Wasm_2f_impl_3a_Compiler.compile" := by decide +kernel
+theorem impl_engine : impl "Wasm.Engine" = "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.Engine" := by decide +kernel
+theorem impl_holds : impl "Wasm.holds" = "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.holds" := by decide +kernel
 theorem impl_frames : impl "Program.frames" = "Program_2f_impl_3a_Program.frames" := by decide +kernel
 
-theorem engine_form : engineOf e = ctor "Wasm_2f_impl_3a_Wasm.Engine"
+theorem engine_form : engineOf e = ctor "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.Engine"
     [bits 64 e.pages.toNat, Form.bools e.grows, Form.bool e.accepts, Form.nats e.calls, Form.bools e.bits] := by
   rw [engineOf, impl_engine]
 
-theorem holds_form : holdsOf cs = App Q2 (App Q1 (Ref "Wasm_2f_impl_3a_Wasm.holds") (Form.nats cs)) (Ref "Program_2f_impl_3a_Program.frames") := by
+theorem holds_form : holdsOf cs = App Q2 (App Q1 (Ref "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.holds") (Form.nats cs)) (Ref "Program_2f_impl_3a_Program.frames") := by
   rw [holdsOf, impl_holds, impl_frames]
 
 theorem plain_end : Plain (ctor k []) := plain_ctor (fs := []) nofun
@@ -113,7 +120,7 @@ theorem typed_list (hT : Contains B baseTypes) (cl : Book.Closed B) (hA : Term.C
     refine typed_pair (Bt := Enu ["()"]) (ih fun y hy => h y (by simp [hy])) (typed_label (ks := ["()"]) (by simp) ?_) .refl
     simp only [Term.inst, Term.sub]; exact .refl
 
-private theorem canon_unit (wt : Book.WellTyped B) (v : Value B u) (h : Typed B [] u T) (c : Conv B T (Enu ["()"])) : u = Lab "()" := by
+theorem canon_unit (wt : Book.WellTyped B) (v : Value B u) (h : Typed B [] u T) (c : Conv B T (Enu ["()"])) : u = Lab "()" := by
   obtain ⟨k, hk, rfl⟩ := canon_enu wt v (.conv h (.conv c))
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
   rw [hk]
@@ -299,7 +306,7 @@ theorem canon_bytes (wt : Book.WellTyped B) (hT : Contains B baseTypes) (cl : Bo
 -- Types
 -- -----
 
-theorem has_engine (hB : Trusted B) (cl : Book.Closed B) : Has B (engineOf e) (Ref "Wasm_2f_impl_3a_Wasm.Engine") := by
+theorem has_engine (hB : Trusted B) (cl : Book.Closed B) : Has B (engineOf e) (Ref "Targets_2f_Wasm_2f_Model_2f_impl_3a_Wasm.Engine") := by
   have h := typed_engine hB cl (e := e)
   rw [impl_engine] at h
   exact plain_engine.has h
@@ -326,13 +333,13 @@ theorem typed_trace (hT : Contains B baseTypes) (cl : Book.Closed B) (hS : Conta
       | refine typed_pair (Bt := Enu ["()"]) (typed_texts hT cl) (typed_label (ks := ["()"]) (by simp) .refl) ?_
         exact .step (.app (.delta h2 (cl _ _ h2)) par_refl) (.step (.miss (by decide) par_refl) (.step (.hit par_refl) .refl))
 
--- Session.outcome_of(tr)
+-- Outcome.of(tr)
 theorem outcome_run (hS : Contains B sessionVersion) :
-    Runs B (App Q1 (Ref "Session_2f_spec_3a_Session.outcome__of") (traceOf tr)) (outcomeOf tr) := by
-  have hk := hS «sessionVersion.Session_2f_spec_3a_Session.outcome__of» (by simp [sessionVersion])
+    Runs B (App Q1 (Ref "Targets_2f_shared_2f_target_3a_Outcome.of") (traceOf tr)) (outcomeOf tr) := by
+  have hk := hS «sessionVersion.Targets_2f_shared_2f_target_3a_Outcome.of» (by simp [sessionVersion])
   cases tr <;>
     exact Kit.call hk (.cons (fun _ => plain_trace.value) .nil)
-      (by simp [«sessionVersion.Session_2f_spec_3a_Session.outcome__of», traceOf, ctor, walk, bindsAt, Quan.live, Quan.fld, takes, Term.sub,
+      (by simp [«sessionVersion.Targets_2f_shared_2f_target_3a_Outcome.of», traceOf, ctor, walk, bindsAt, Quan.live, Quan.fld, takes, Term.sub,
         Env.sub, Term.spine]; rfl) (.refl plain_outcome.value)
 
 end

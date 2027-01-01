@@ -296,6 +296,134 @@ def ke.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, -w: Nat,
   %e : KE(kd, a, _, w)
   p
 
+# A run that gets stuck
+# ---------------------
+
+def State.frames(t: Cd.State) -> List<&2, Cd.Frame>:
+  match t:
+    case Cd.State{_, _, fs}:
+      fs
+
+def Step.frames(s: Cd.Step) -> Maybe<&2, List<&2, Cd.Frame>>:
+  match s:
+    case Cd.Step.next{t}:
+      Some{State.frames(t)}
+    case _:
+      None{}
+
+def After.rest(t: Bool, xs: Maybe<&2, Cd.Val>, +fs: List<&2, Cd.Frame>) -> List<&2, Cd.Frame>:
+  match xs:
+    case Some{Cd.Val.con{Cd.Val.lab{_}, Cd.Val.con{_, rest}}}:
+      Cd.Step.apply.rest(t, rest, fs)
+    case _:
+      fs
+
+# the frames of a call that the state t makes: an apply pushes one for its other arguments
+def State.after(+kd: List<&2, Cd.Def>, t: Cd.State) -> List<&2, Cd.Frame>:
+  match t:
+    case Cd.State{Cd.Code.apply{b, _, p}, +e, +fs}:
+      After.rest(b, Cd.Atom.val(kd, e, p), fs)
+    case Cd.State{_, _, fs}:
+      fs
+
+def Step.after(+kd: List<&2, Cd.Def>, s: Cd.Step) -> Maybe<&2, List<&2, Cd.Frame>>:
+  match s:
+    case Cd.Step.next{t}:
+      Some{State.after(kd, t)}
+    case _:
+      None{}
+
+def halt.of(u: Cd.Step, fs: List<&2, Cd.Frame>, r: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
+  match u:
+    case Cd.Step.stuck{}:
+      Some{fs}
+    case _:
+      r
+
+# the frames that are left when s gets stuck in n steps
+def halt(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> Maybe<&2, List<&2, Cd.Frame>>:
+  match n s:
+    case 1n+(+m) Cd.Step.next{+t}:
+      halt.of(Cd.State.step(kd, t), State.after(kd, t), halt(m, kd, Cd.State.step(kd, t)))
+    case _ _:
+      None{}
+
+# the last step of a run gives u: it is stuck, on the frames fs
+def Dead(-u: Cd.Step, -fs: List<&2, Cd.Frame>) -> Data:
+  P2({At{u, 0n} == At{Cd.Step.stuck{}, 0n} : At}, {halt.of(u, fs, None{}) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>})
+
+# s gets stuck on the frames fs, and no block ends on the way
+def KH(-kd: List<&2, Cd.Def>, -s: Cd.Step, -fs: List<&2, Cd.Frame>) -> Data:
+  Sigma<&2, &2, Nat, j => P2({path(j, kd, s) == At{Cd.Step.stuck{}, 0n} : At}, {halt(j, kd, s) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>})>
+
+# the same, with blocks that end on the way
+def KG(-kd: List<&2, Cd.Def>, -s: Cd.Step, -fs: List<&2, Cd.Frame>) -> Data:
+  Sigma<&2, &2, Nat, j => {halt(j, kd, s) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}>
+
+def halt.done(n: Nat, -kd: List<&2, Cd.Def>, -v: Cd.Val, -m: Maybe<&2, List<&2, Cd.Frame>>, g: {halt(n, kd, Cd.Step.done{v}) == m : Maybe<&2, List<&2, Cd.Frame>>}) -> {None{} == m : Maybe<&2, List<&2, Cd.Frame>>}:
+  match n:
+    case 0n:
+      g
+    case 1n+_:
+      g
+
+def halt.stuck(n: Nat, -kd: List<&2, Cd.Def>, -m: Maybe<&2, List<&2, Cd.Frame>>, g: {halt(n, kd, Cd.Step.stuck{}) == m : Maybe<&2, List<&2, Cd.Frame>>}) -> {None{} == m : Maybe<&2, List<&2, Cd.Frame>>}:
+  match n:
+    case 0n:
+      g
+    case 1n+_:
+      g
+
+def halt.wrong(n: Nat, -kd: List<&2, Cd.Def>, -m: Maybe<&2, List<&2, Cd.Frame>>, g: {halt(n, kd, Cd.Step.wrong{}) == m : Maybe<&2, List<&2, Cd.Frame>>}) -> {None{} == m : Maybe<&2, List<&2, Cd.Frame>>}:
+  match n:
+    case 0n:
+      g
+    case 1n+_:
+      g
+
+def is_some(m: Maybe<&2, List<&2, Cd.Frame>>) -> Bool:
+  match m:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+def halt.no(-X: Type, -fs: List<&2, Cd.Frame>, e: {None{} == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}) -> X:
+  ff(X, Equal.cong(Maybe<&2, List<&2, Cd.Frame>>, Bool, z => is_some(z), None{}, Some{fs}, e))
+
+# the step u is not the last one
+def halt.skip(u: Cd.Step, -f0: List<&2, Cd.Frame>, n: Nat, -kd: List<&2, Cd.Def>, -fs: List<&2, Cd.Frame>, h: {halt(n, kd, u) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}) ->
+  {halt.of(u, f0, halt(n, kd, u)) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}:
+  match u:
+    case Cd.Step.next{_}:
+      h
+    case Cd.Step.done{_}:
+      h
+    case Cd.Step.stuck{}:
+      halt.no({Some{f0} == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}, fs, halt.stuck(n, kd, Some{fs}, h))
+    case Cd.Step.wrong{}:
+      h
+
+# a run to b, and then on to where b gets stuck
+def halt.run(i: Nat, +j: Nat, +kd: List<&2, Cd.Def>, a: Cd.Step, -b: Cd.Step, -fs: List<&2, Cd.Frame>, e: {Cd.State.run(i, kd, a) == b : Cd.Step}, g: {halt(j, kd, b) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}) ->
+  {halt(Nat.add(i, j), kd, a) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}:
+  match i a:
+    case 0n +a0:
+      %Equal.sym(Cd.Step, a0, b, e) : {halt(j, kd, _) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}
+      g
+    case 1n+(+p) Cd.Step.next{+t}:
+      halt.skip(Cd.State.step(kd, t), State.after(kd, t), Nat.add(p, j), kd, fs, halt.run(p, j, kd, Cd.State.step(kd, t), b, fs, e, g))
+    case 1n+_ Cd.Step.done{+v}:
+      halt.done(j, kd, v, Some{fs}, (%Equal.sym(Cd.Step, Cd.Step.done{v}, b, e) : {halt(j, kd, _) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}; g))
+    case 1n+_ Cd.Step.stuck{}:
+      halt.stuck(j, kd, Some{fs}, (%Equal.sym(Cd.Step, Cd.Step.stuck{}, b, e) : {halt(j, kd, _) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}; g))
+    case 1n+_ Cd.Step.wrong{}:
+      halt.wrong(j, kd, Some{fs}, (%Equal.sym(Cd.Step, Cd.Step.wrong{}, b, e) : {halt(j, kd, _) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}; g))
+
+# one step
+def dead.one(+kd: List<&2, Cd.Def>, +t: Cd.State, +e: {Cd.State.run(1n, kd, Cd.Step.next{t}) == Cd.Step.stuck{} : Cd.Step}, m: {Sp.State.words(kd, t) == None{} : Maybe<&2, Nat>}) -> KH(kd, Cd.Step.next{t}, State.after(kd, t)):
+  (1n, (one(kd, t, Cd.Step.stuck{}, e, m), (%Equal.sym(Cd.Step, Cd.State.step(kd, t), Cd.Step.stuck{}, e) : {halt.of(_, State.after(kd, t), None{}) == Some{State.after(kd, t)} : Maybe<&2, List<&2, Cd.Frame>>}; {==})))
+
 # The machine's own run
 # ---------------------
 
@@ -324,6 +452,28 @@ def path.run(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {At.step(path(n, kd, 
 def run.of(+n: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, -t: Cd.Step, -w: Nat, e: {path(n, kd, s) == At{t, w} : At}) -> {Cd.State.run(n, kd, s) == t : Cd.Step}:
   %path.run(n, kd, s) : {_ == t : Cd.Step}
   Equal.cong(At, Cd.Step, p => At.step(p), path(n, kd, s), At{t, w}, e)
+
+# some steps, then a run that gets stuck
+def kh.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -fs: List<&2, Cd.Frame>, p: KR(kd, a, b), q: KH(kd, b, fs)) -> KH(kd, a, fs):
+  (+i, +e) = p
+  (+j, (g, h)) = q
+  (Nat.add(i, j), (path.then(i, j, kd, a, b, 0n, Cd.Step.stuck{}, 0n, e, g), halt.run(i, j, kd, a, b, fs, run.of(i, kd, a, b, 0n, e), h)))
+
+def kh.trans1(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -fs: List<&2, Cd.Frame>, p: KR1(kd, a, b), q: KH(kd, b, fs)) -> KH(kd, a, fs):
+  kh.trans(kd, a, b, fs, kr.of1(kd, a, b, p), q)
+
+def kh.kr(-kd: List<&2, Cd.Def>, -s: Cd.Step, -fs: List<&2, Cd.Frame>, h: KH(kd, s, fs)) -> KR(kd, s, Cd.Step.stuck{}):
+  (j, (e, _)) = h
+  (j, e)
+
+def kh.kg(-kd: List<&2, Cd.Def>, -s: Cd.Step, -fs: List<&2, Cd.Frame>, h: KH(kd, s, fs)) -> KG(kd, s, fs):
+  (j, (_, e)) = h
+  (j, e)
+
+def kg.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -fs: List<&2, Cd.Frame>, -w: Nat, p: KP(kd, a, b, w), q: KG(kd, b, fs)) -> KG(kd, a, fs):
+  (+i, e) = p
+  (+j, h) = q
+  (Nat.add(i, j), halt.run(i, j, kd, a, b, fs, run.of(i, kd, a, b, w, e), h))
 
 def run_done(b: Nat, +kd: List<&2, Cd.Def>, +v: Cd.Val) -> {Cd.State.run(b, kd, Cd.Step.done{v}) == Cd.Step.done{v} : Cd.Step}:
   match b:

@@ -1,7 +1,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Theory/proofs/free.bend as Fr
 import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/subst.bend as Sb
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/proofs/num.bend as N
@@ -16,11 +16,14 @@ import ./subst.bend as Su
 import ./subst_bits.bend as Bi
 import ./spine.bend as Sp
 import ./eval_runs.bend as Rn
-import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
+import ./kind_view.bend as Kv
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The walk of a case tree
 # =======================
@@ -31,7 +34,7 @@ import ../../../Shared/proofs/double.bend as Dou
 def Good(-c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term) -> Data:
   Su.Both<St.Is(c, w, x, X), Sl.Tight(X)>
 
-def env_get(n: Nat, -c: St.Ctx, -w: Mg.Rows, l: List<&2, U32>, ES: List<&2, Bk.Term>, +hf: {N.fits(32n, n) == True{} : Bool}, h: {Nat.is_lt(n, List.length(&2, Bk.Term, ES)) == True{} : Bool}, pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(ES, n)):
+def env_get(n: Nat, -c: St.Ctx, -w: Mg.Rows, l: List<&2, U32>, ES: Ctx.Terms(), +hf: Bo.True(N.fits(Nu.n32(), n)), h: Bo.True(Nat.is_lt(n, List.length(&2, Bk.Term, ES))), pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(ES, n)):
   match n l ES:
     case n Nil{} Nil{}:
       Kt.lt.zero(Good(c, w, E.Env.get(Nil{}, U.U(n)), Ev.Env.sub(Nil{}, n)), n, h)
@@ -46,16 +49,16 @@ def env_get(n: Nat, -c: St.Ctx, -w: Mg.Rows, l: List<&2, U32>, ES: List<&2, Bk.T
       Su.Both{px, r} = pl
       %Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, Bi.zero_u(p, hf)) : Good(c, w, E.Env.get.go(Con{x, rest}, _, U.U(1n+p)), Ev.Env.sub(more, p))
       %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : Good(c, w, E.Env.get(rest, _), Ev.Env.sub(more, p))
-      env_get(p, c, w, rest, more, N.fits.pred(32n, p, hf), h, r)
+      env_get(p, c, w, rest, more, N.fits.pred(Nu.n32(), p, hf), h, r)
 
-def env_at(-c: St.Ctx, -w: Mg.Rows, +i: U32, +l: List<&2, U32>, +ES: List<&2, Bk.Term>, h: {Nat.is_lt(U32.to_nat(i), List.length(&2, Bk.Term, ES)) == True{} : Bool}, pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, i), Ev.Env.sub(ES, U32.to_nat(i))):
+def env_at(-c: St.Ctx, -w: Mg.Rows, +i: U32, +l: List<&2, U32>, +ES: Ctx.Terms(), h: Bo.True(Nat.is_lt(U32.to_nat(i), List.length(&2, Bk.Term, ES))), pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, i), Ev.Env.sub(ES, U32.to_nat(i))):
   %Bi.u_of(i) : Good(c, w, E.Env.get(l, _), Ev.Env.sub(ES, U32.to_nat(i)))
   env_get(U32.to_nat(i), c, w, l, ES, Dou.fits.u32(i), h, pl)
 
-def kind_of(+t: U32, +k: U32, h: {S.Ref.is(t, k) == True{} : Bool}) -> {Mg.Knd(t) == U32.to_nat(k) : Nat}:
+def kind_of(+t: U32, +k: U32, h: Bo.True(S.Ref.is(t, k))) -> {Mg.Knd(t) == U32.to_nat(k) : Nat}:
   Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), k, Q.eq.of(S.Ref.kind(t), k, h))
 
-def leaf_tight(-c: St.Ctx, -x: U32, -X: Bk.Term, v: Mg.View0<St.Ctx.N(c), x, 16n, X>) -> Sl.Tight(X):
+def leaf_tight(-c: St.Ctx, -x: U32, -X: Bk.Term, v: Mg.View0<St.Ctx.N(c), x, Nu.n16(), X>) -> Sl.Tight(X):
   match v:
     case Mg.View0{lk, eq, cu0}:
       %Equal.sym(Bk.Term, X, Bk.Term.Ref{Mg.Free.name(S.Ref.at(x))}, eq) : Sl.Tight(_)
@@ -68,24 +71,24 @@ def flt_tight(-c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term, v: Mg.View1b<St.Ctx
       Kt.eq.nat(Mg.Term.loose(Y), 0n, Kt.and.l(Nat.is_eq(Mg.Term.loose(Y), 0n), Mg.Term.below(Y, U32.to_nat(a)), ok))
 
 # a free variable needs no index
-def free_tight(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, px: St.Is(c, w, x, X), b: Bool, eb: {S.Ref.is(x, S.K.FVR()) == b : Bool}, h: {Bool.or(b, S.Ref.is(x, S.K.FLT())) == True{} : Bool}) -> Sl.Tight(X):
+def free_tight(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, px: St.Is(c, w, x, X), b: Bool, eb: {S.Ref.is(x, S.K.FVR()) == b : Bool}, h: Bo.True(Bool.or(b, S.Ref.is(x, S.K.FLT())))) -> Sl.Tight(X):
   match b:
     case True{}:
-      leaf_tight(c, x, X, Mg.Is.view(St.Ctx.N(c), w, x, X, px, 16n, kind_of(x, S.K.FVR(), eb)))
+      leaf_tight(c, x, X, Mg.Is.view(St.Ctx.N(c), w, x, X, px, Nu.n16(), kind_of(x, S.K.FVR(), eb)))
     case False{}:
       flt_tight(c, w, x, X, Mg.Is.view(St.Ctx.N(c), w, x, X, px, 4n, kind_of(x, S.K.FLT(), h)))
 
-def var_at(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, +l: List<&2, U32>, +ES: List<&2, Bk.Term>, pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), v: Mg.View0<St.Ctx.N(c), x, 23n, X>) -> Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(X, ES, 0n)):
+def var_at(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, +l: List<&2, U32>, +ES: Ctx.Terms(), pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), v: Mg.View0<St.Ctx.N(c), x, Nu.n23(), X>) -> Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(X, ES, 0n)):
   match v:
     case Mg.View0{lk, +eq, cu0}:
       %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}, eq) : Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(_, ES, 0n))
-      env_at(c, w, S.Ref.at(x), l, ES, Rn.le_lt(U32.to_nat(S.Ref.at(x)), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv)), pl)
+      env_at(c, w, S.Ref.at(x), l, ES, Kt.le.lt(U32.to_nat(S.Ref.at(x)), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv)), pl)
 
 # the argument x of a node of a tree, with the values l
-def var_value(-c: St.Ctx, -w: Mg.Rows, b: Bool, +x: U32, +X: Bk.Term, +l: List<&2, U32>, +ES: List<&2, Bk.Term>, +px: St.Is(c, w, x, X), pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), eb: {S.Ref.is(x, S.K.VAR()) == b : Bool}, h: {Bool.or(b, S.Ref.is_free(x)) == True{} : Bool}) -> Good(c, w, E.Var.value(b, x, l), Ev.Term.subst(X, ES, 0n)):
+def var_value(-c: St.Ctx, -w: Mg.Rows, b: Bool, +x: U32, +X: Bk.Term, +l: List<&2, U32>, +ES: Ctx.Terms(), +px: St.Is(c, w, x, X), pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), eb: {S.Ref.is(x, S.K.VAR()) == b : Bool}, h: Bo.True(Bool.or(b, S.Ref.is_free(x)))) -> Good(c, w, E.Var.value(b, x, l), Ev.Term.subst(X, ES, 0n)):
   match b:
     case True{}:
-      var_at(c, w, x, X, l, ES, pl, cv, Mg.Is.view(St.Ctx.N(c), w, x, X, px, 23n, kind_of(x, S.K.VAR(), eb)))
+      var_at(c, w, x, X, l, ES, pl, cv, Mg.Is.view(St.Ctx.N(c), w, x, X, px, Nu.n23(), kind_of(x, S.K.VAR(), eb)))
     case False{}:
       +tx = free_tight(c, w, x, X, px, S.Ref.is(x, S.K.FVR()), {==}, h)
       %Equal.sym(Bk.Term, Ev.Term.subst(X, ES, 0n), X, Rn.tight_subst(X, ES, tx)) : Good(c, w, x, _)
@@ -97,78 +100,37 @@ def var_value(-c: St.Ctx, -w: Mg.Rows, b: Bool, +x: U32, +X: Bk.Term, +l: List<&
 type Called<-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term> is Data:
   Called{mm: U32, a: U32, b: U32, cc: U32, F: Bk.Term, X: Bk.Term, r: Mg.Rowed<w, t, mm, a, b, cc, T>, pf: St.Is(c, w, a, F), px: St.Is(c, w, b, X), eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}}
 
-def called_go(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, k: Nat, h: {U32.is_lt(U32.sub(U.U(k), 1), 2) == True{} : Bool}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T)) -> Called<c, w, t, T>:
-  match k:
-    case 0n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 1n:
-      Mg.View2{mm, a, b, cc, F, X, r, pf, px, o1, eq} = v
-      Called{mm, a, b, cc, F, X, r, pf, px, eq}
-    case 2n:
-      Mg.View2{mm, a, b, cc, F, X, r, pf, px, o1, eq} = v
-      Called{mm, a, b, cc, F, X, r, pf, px, eq}
-    case 3n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 4n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 5n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 6n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 7n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 8n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 9n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 10n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 11n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 12n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 13n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 14n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 15n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 16n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 17n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 18n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 19n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 20n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 21n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 22n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 23n:
-      Kt.ff(Called<c, w, t, T>, h)
-    case 24n+_:
-      Empty.absurd(Called<c, w, t, T>, v)
+def called_v1(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, v: Mg.View2<St.Ctx.N(c), w, t, 1n, T>) -> Called<c, w, t, T>:
+  Mg.View2{mm, a, b, cc, F, X, r, pf, px, o1, eq} = v
+  Called{mm, a, b, cc, F, X, r, pf, px, eq}
 
-def called(-c: St.Ctx, -w: Mg.Rows, +t: U32, -T: Bk.Term, pt: St.Is(c, w, t, T), h: {E.Ref.is_call(t) == True{} : Bool}) -> Called<c, w, t, T>:
-  called_go(c, w, t, T, Mg.Knd(t), (%Bi.kind_u(t) : {U32.is_lt(U32.sub(_, 1), 2) == True{} : Bool}; h), Mg.Is.view.at(St.Ctx.N(c), w, t, T, pt))
+def called_v2(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, v: Mg.View2<St.Ctx.N(c), w, t, 2n, T>) -> Called<c, w, t, T>:
+  Mg.View2{mm, a, b, cc, F, X, r, pf, px, o1, eq} = v
+  Called{mm, a, b, cc, F, X, r, pf, px, eq}
+
+def called_go(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, +k: Nat, h: Bo.True(U32.is_lt(U32.sub(U.U(k), 1), 2)), v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T)) -> Called<c, w, t, T>:
+  Kv.on_call(k, k0 => Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k0), k0, T) -> Called<c, w, t, T>, h,
+    ef => v0 => Empty.absurd(Called<c, w, t, T>, (%ef : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T); v0)),
+    v0 => called_v1(c, w, t, T, v0),
+    v0 => called_v2(c, w, t, T, v0))(v)
+
+def called(-c: St.Ctx, -w: Mg.Rows, +t: U32, -T: Bk.Term, pt: St.Is(c, w, t, T), h: Bo.True(E.Ref.is_call(t))) -> Called<c, w, t, T>:
+  called_go(c, w, t, T, Mg.Knd(t), (%Bi.kind_u(t) : Bo.True(U32.is_lt(U32.sub(_, 1), 2)); h), Mg.Is.view.at(St.Ctx.N(c), w, t, T, pt))
 
 def quan_row(+mm: U32) -> {Mg.Quan.of(S.Quan.of(mm)) == Mg.Quan.of(mm) : Bk.Quan}:
   Equal.cong(U32, Bk.Quan, x => Mg.Quan.up(U32.to_nat(x)), S.Quan.of(S.Quan.of(mm)), S.Quan.of(mm), Bi.quan_quan(mm))
 
 # one more argument: the call of F on X with the values ES
-def node_eq(+mm: U32, -F: Bk.Term, -X: Bk.Term, -T: Bk.Term, -ES: List<&2, Bk.Term>, -YS: List<&2, Sp.Call>, eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}) -> {Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)) == Sp.Calls(J.Con1(S.Quan.of(mm), Ev.Term.subst(X, ES, 0n), YS), Ev.Term.subst(F, ES, 0n)) : Bk.Term}:
+def node_eq(+mm: U32, -F: Bk.Term, -X: Bk.Term, -T: Bk.Term, -ES: Ctx.Terms(), -YS: List<&2, Sp.Call>, eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}) -> {Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)) == Sp.Calls(J.Con1(S.Quan.of(mm), Ev.Term.subst(X, ES, 0n), YS), Ev.Term.subst(F, ES, 0n)) : Bk.Term}:
   %Equal.sym(Bk.Term, T, Bk.Term.App{Mg.Quan.of(mm), F, X}, eq) : {Sp.Calls(YS, Ev.Term.subst(_, ES, 0n)) == Sp.Calls(J.Con1(S.Quan.of(mm), Ev.Term.subst(X, ES, 0n), YS), Ev.Term.subst(F, ES, 0n)) : Bk.Term}
   %Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.of(mm)), Mg.Quan.of(mm), quan_row(mm)) : {Sp.Calls(YS, Bk.Term.App{Mg.Quan.of(mm), Ev.Term.subst(F, ES, 0n), Ev.Term.subst(X, ES, 0n)}) == Sp.Calls(YS, Bk.Term.App{_, Ev.Term.subst(F, ES, 0n), Ev.Term.subst(X, ES, 0n)}) : Bk.Term}
   {==}
 
-def covers_f(+mm: U32, +F: Bk.Term, +X: Bk.Term, -T: Bk.Term, +ES: List<&2, Bk.Term>, eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}, cv: Su.Covers(T, ES)) -> Su.Covers(F, ES):
-  Rn.most_l(Mg.Term.loose(F), Mg.Term.loose(X), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv))
+def covers_f(+mm: U32, +F: Bk.Term, +X: Bk.Term, -T: Bk.Term, +ES: Ctx.Terms(), eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}, cv: Su.Covers(T, ES)) -> Su.Covers(F, ES):
+  Fr.most_l(Mg.Term.loose(F), Mg.Term.loose(X), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv))
 
-def covers_x(+mm: U32, +F: Bk.Term, +X: Bk.Term, -T: Bk.Term, +ES: List<&2, Bk.Term>, eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}, cv: Su.Covers(T, ES)) -> Su.Covers(X, ES):
-  Rn.most_r(Mg.Term.loose(F), Mg.Term.loose(X), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv))
+def covers_x(+mm: U32, +F: Bk.Term, +X: Bk.Term, -T: Bk.Term, +ES: Ctx.Terms(), eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}, cv: Su.Covers(T, ES)) -> Su.Covers(X, ES):
+  Fr.most_r(Mg.Term.loose(F), Mg.Term.loose(X), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv))
 
 # A leaf
 # ------
@@ -192,13 +154,13 @@ def at_made(
             a => b => (%Equal.sym(Bk.Term, T, Z, b) : J.Runs(c, T0, Sp.Calls(YS, _)); a))}}}
 
 # the walk is over at the call t
-type Leafed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -t: U32, -l: List<&2, U32>, -ys: E.Args, -T: Bk.Term, -ES: List<&2, Bk.Term>, -YS: List<&2, Sp.Call>> is Data:
+type Leafed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -t: U32, -l: List<&2, U32>, -ys: E.Args, -T: Bk.Term, -ES: Ctx.Terms(), -YS: List<&2, Sp.Call>> is Data:
   Leafed{
     p0: St.Is(c, w, t0, T0), pt: St.Is(c, w, t, T), pl: Su.Env(c, w, l, ES), cv: Su.Covers(T, ES), py: Sp.Args.Is(c, w, ys, YS),
     q: St.May<m, J.Runs(c, T0, Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)))>}
 
 def leaf_next(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, +t0: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, +t0: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>,
   +mm: U32, +F: Bk.Term, +X: Bk.Term, +a: U32, -r: S.St & U32, p0: St.Is(c, w, t0, T0), pf: St.Is(c, w, a, F), pl: Su.Env(c, w, l, ES), cv: Su.Covers(F, ES), py: Sp.Args.Is(c, w, ys, YS),
   q: St.May<m, J.Runs(c, T0, Sp.Calls(J.Con1(S.Quan.of(mm), Ev.Term.subst(X, ES, 0n), YS), Ev.Term.subst(F, ES, 0n)))>, s: J.Gives(c, w, m, Ev.Term.subst(X, ES, 0n), r),
   -n: Nat,
@@ -216,7 +178,7 @@ def leaf_next(
             u => v => (%Equal.sym(Bk.Term, Y, Ev.Term.subst(X, ES, 0n), v) : J.Runs(c, T0, Sp.Calls(J.Con1(S.Quan.of(mm), _, YS), Ev.Term.subst(F, ES, 0n))); u))}))
 
 def leaf_call(
-  -p: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +t: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>,
+  -p: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +t: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>,
   p0: St.Is(c, w, t0, T0), +pl: Su.Env(c, w, l, ES), +cv: Su.Covers(T, ES), py: Sp.Args.Is(c, w, ys, YS), q: St.May<m, J.Runs(c, T0, Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)))>, k: Called<c, w, t, T>,
   go: @-w2:Mg.Rows -> @+m2:St.M -> @+a:U32 -> @+ys2:E.Args -> @+F:Bk.Term -> @+YS2:List<&2, Sp.Call> -> St.Ok<c, w2, m2> -> Leafed<c, w2, m2, T0, t0, a, l, ys2, F, ES, YS2> -> J.Stepped<c, w2, m2, T0, E.Leaf.open(p, E.Leaf{St.st(m2), a, ys2, E.Ref.is_call(a)}, l, t0)>
 ) -> J.Stepped<c, w, m, T0, E.Leaf.open(p, E.Leaf.next(S.Row.view(St.st(m), t), l, ys), l, t0)>:
@@ -228,7 +190,7 @@ def leaf_call(
         w2 => m2 => x => Y => ok2 => lf2 => go(w2, m2, a, E.Args.arg{S.Quan.of(mm), x, ys}, F, J.Con1(S.Quan.of(mm), Y, YS), ok2, lf2))
 
 def leaf_open(
-  n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, b: Bool, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +t: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>,
+  n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, b: Bool, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +t: U32, +l: List<&2, U32>, +ys: E.Args, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>,
   lf: Leafed<c, w, m, T0, t0, t, l, ys, T, ES, YS>, eb: {E.Ref.is_call(t) == b : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Leaf.open(n, E.Leaf{St.st(m), t, ys, b}, l, t0)>:
   match n b lf:
@@ -242,7 +204,7 @@ def leaf_open(
 
 def leaf(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
-  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS)
+  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS)
 ) -> J.Stepped<c, w, m, T0, E.Leaf.of(St.st(m), t, l, t0, ys)>:
   match he wa:
     case J.Here{p0, ph, th, px, q} J.Walk{pt, pl, cv, q2}:
@@ -254,15 +216,15 @@ def leaf(
 
 # the walk goes on at t2, with the values l2, on the arguments YS2
 def walked(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, -l: List<&2, U32>, -T: Bk.Term, -ES: List<&2, Bk.Term>, -YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>,
-  -t2: U32, -l2: List<&2, U32>, -T2: Bk.Term, -ES2: List<&2, Bk.Term>, -YS2: List<&2, Sp.Call>, pt: St.Is(c, w, t2, T2), pl: Su.Env(c, w, l2, ES2), cv: Su.Covers(T2, ES2),
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, -l: List<&2, U32>, -T: Bk.Term, -ES: Ctx.Terms(), -YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>,
+  -t2: U32, -l2: List<&2, U32>, -T2: Bk.Term, -ES2: Ctx.Terms(), -YS2: List<&2, Sp.Call>, pt: St.Is(c, w, t2, T2), pl: Su.Env(c, w, l2, ES2), cv: Su.Covers(T2, ES2),
   r: St.May<m, J.Runs(c, Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)), Sp.Calls(YS2, Ev.Term.subst(T2, ES2, 0n)))>
 ) -> J.Walk<c, w, m, H, XS, t2, l2, T2, ES2, YS2>:
   match wa:
     case J.Walk{pt0, pl0, cv0, q}:
       J.Walk{pt, pl, cv, J.may_run(c, m, Sp.Calls(XS, H), Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)), Sp.Calls(YS2, Ev.Term.subst(T2, ES2, 0n)), q, r)}
 
-def walk_env(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, -l: List<&2, U32>, -T: Bk.Term, -ES: List<&2, Bk.Term>, -YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>) -> Su.Both<Su.Env(c, w, l, ES), Su.Covers(T, ES)>:
+def walk_env(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, -l: List<&2, U32>, -T: Bk.Term, -ES: Ctx.Terms(), -YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>) -> Su.Both<Su.Env(c, w, l, ES), Su.Covers(T, ES)>:
   match wa:
     case J.Walk{pt0, pl0, cv0, q}:
       Su.Both{pl0, cv0}
@@ -277,16 +239,9 @@ def snd(-A: Data, -B: Data, p: Su.Both<A, B>) -> B:
     case Su.Both{a, b}:
       b
 
-def node_free(b: Bool, -d: Bool, h: {Bool.and(b, d) == True{} : Bool}) -> {d == True{} : Bool}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      Kt.ff({d == True{} : Bool}, h)
-
 def tree_node(
   -c: St.Ctx, -w: Mg.Rows, node: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
-  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS),
+  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS),
   +mm: U32, +a: U32, +b: U32, +F: Bk.Term, +X: Bk.Term, pf: St.Is(c, w, a, F), px: St.Is(c, w, b, X), +eq: {T == Bk.Term.App{Mg.Quan.of(mm), F, X} : Bk.Term}, en: {S.Ref.is_node(t, b) == node : Bool}
 ) -> J.Stepped<c, w, m, T0, E.Tree.node(node, St.st(m), mm, a, b, t0, h, xs, t, l, ys)>:
   match node:
@@ -298,22 +253,22 @@ def tree_node(
       +cv = snd(Su.Env(c, w, l, ES), Su.Covers(T, ES), pc)
       +X2 = Ev.Term.subst(X, ES, 0n)
       +b2 = E.Var.value(S.Ref.is(b, S.K.VAR()), b, l)
-      +g = var_value(c, w, S.Ref.is(b, S.K.VAR()), b, X, l, ES, px, pl, covers_x(mm, F, X, T, ES, eq, cv), {==}, node_free(S.Ref.is(t, S.K.APL()), Bool.or(S.Ref.is(b, S.K.VAR()), S.Ref.is_free(b)), en))
+      +g = var_value(c, w, S.Ref.is(b, S.K.VAR()), b, X, l, ES, px, pl, covers_x(mm, F, X, T, ES, eq, cv), {==}, Kt.and.r(S.Ref.is(t, S.K.APL()), Bool.or(S.Ref.is(b, S.K.VAR()), S.Ref.is_free(b)), en))
       J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.tree{t0, h, xs, a, l, E.Args.arg{S.Quan.of(mm), b2, ys}, H, XS, F, ES, J.Con1(S.Quan.of(mm), X2, YS), {==}, he,
         walked(c, w, m, H, XS, t, l, T, ES, YS, wa, a, l, F, ES, J.Con1(S.Quan.of(mm), X2, YS), pf, pl, covers_f(mm, F, X, T, ES, eq, cv),
           St.May.yes{J.run_eq(St.Ctx.ds(c), Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)), Sp.Calls(J.Con1(S.Quan.of(mm), X2, YS), Ev.Term.subst(F, ES, 0n)), node_eq(mm, F, X, T, ES, YS, eq))}),
         Sp.Args.arg{S.Quan.of(mm), b2, ys, X2, YS, {==}, fst(St.Is(c, w, b2, X2), Sl.Tight(X2), g), snd(St.Is(c, w, b2, X2), Sl.Tight(X2), g), Bi.keep_quan(mm), py, {==}}}}
 
-def lam_run(-c: St.Ctx, +q: U32, +p: Bk.Quan, +F: Bk.Term, +X: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>) -> J.Runs(c, Sp.Calls(J.Con1(q, X, YS), Bk.Term.Lam{p, Ev.Term.subst(F, ES, 1n)}), Sp.Calls(YS, Ev.Term.subst(F, Con{X, ES}, 0n))):
+def lam_run(-c: St.Ctx, +q: U32, +p: Bk.Quan, +F: Bk.Term, +X: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>) -> J.Runs(c, Sp.Calls(J.Con1(q, X, YS), Bk.Term.Lam{p, Ev.Term.subst(F, ES, 1n)}), Sp.Calls(YS, Ev.Term.subst(F, Con{X, ES}, 0n))):
   %Sb.subst_inst(F, ES, X) : J.Runs(c, Sp.Calls(J.Con1(q, X, YS), Bk.Term.Lam{p, Ev.Term.subst(F, ES, 1n)}), Sp.Calls(YS, _))
   J.run_calls(St.Ctx.ds(c), YS, Bk.Term.App{Mg.Quan.of(q), Bk.Term.Lam{p, Ev.Term.subst(F, ES, 1n)}, X}, Ev.Term.inst(Ev.Term.subst(F, ES, 1n), X), Rn.beta(St.Ctx.ds(c), Mg.Quan.of(q), p, Ev.Term.subst(F, ES, 1n), X))
 
-def covers_lam(+p: Bk.Quan, +F: Bk.Term, -X: Bk.Term, -T: Bk.Term, +ES: List<&2, Bk.Term>, eq: {T == Bk.Term.Lam{p, F} : Bk.Term}, cv: Su.Covers(T, ES)) -> Su.Covers(F, Con{X, ES}):
-  Rn.less_up(Mg.Term.loose(F), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv))
+def covers_lam(+p: Bk.Quan, +F: Bk.Term, -X: Bk.Term, -T: Bk.Term, +ES: Ctx.Terms(), eq: {T == Bk.Term.Lam{p, F} : Bk.Term}, cv: Su.Covers(T, ES)) -> Su.Covers(F, Con{X, ES}):
+  Fr.under(1n, Mg.Term.loose(F), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv))
 
 def tree_lam(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
-  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS), p: Sp.Args.Is(c, w, ys, YS),
+  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS), p: Sp.Args.Is(c, w, ys, YS),
   +mm: U32, +a: U32, +b: U32, +cc: U32, +F: Bk.Term, +pf: St.Is(c, w, a, F), +eq: {T == Bk.Term.Lam{Mg.Quan.of(mm), F} : Bk.Term}
 ) -> J.Stepped<c, w, m, T0, E.Tree.lam(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, ys)>:
   match p:

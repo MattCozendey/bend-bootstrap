@@ -2,6 +2,7 @@
 # =================================================================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
@@ -14,15 +15,17 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ./waits.bend as Wa
 
 # The run of K
 # ------------
 
-# the instruction at the place s takes each value for what it is
+# the instruction at the place s takes each value for what it is, and each frame gets what it waits for:
+# a list, or the value of a term
 def Takes(s: Cd.Step, -kd: List<&2, Cd.Def>) -> Data:
   match s:
     case Cd.Step.next{t}:
-      R.True(Ks.State.is_fine(kd, t))
+      R.P2(R.True(Ks.State.is_fine(kd, t)), R.True(Wa.State.takes(t)))
     case _:
       Unit
 
@@ -96,9 +99,10 @@ law parts.ok:
 
 # build the name i of the state s, which is its first task
 law build.ok:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +cx: Dr.Ctx
-  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
   for +u: Dr.Run
   for +fs: List<&2, Dr.Fr>
   for +t: Dr.Tab
@@ -108,13 +112,14 @@ law build.ok:
   for +r: D.Rho()
   for +n: Nat
   for h: R.StOk(Dr.St.task(Dr.St{u, fs, t, o}, i), x, env, r, n)
-  R.Act.is(Dr.St.build(Dr.Tab.at(t, i), cx, Dr.St.task(Dr.St{u, fs, t, o}, i), i), x, env)
+  R.Act.is(Dr.St.build(~limits, Dr.Tab.at(t, i), cx, Dr.St.task(Dr.St{u, fs, t, o}, i), i), x, env)
 
 # Values for frames
 # -----------------
 
 # the first frame gets the value y
 law ret.ok:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +u: Dr.Run
   for +fs: List<&2, Dr.Fr>
@@ -125,15 +130,16 @@ law ret.ok:
   for +r: D.Rho()
   for +n: Nat
   for h: R.StOk(Dr.St{Dr.Run.val{y}, fs, t, o}, x, env, r, n)
-  R.Act.is(Dr.St.ret(Dr.St{u, fs, t, o}, y), x, env)
+  R.Act.is(Dr.St.ret(~limits, Dr.St{u, fs, t, o}, y), x, env)
 
 # Calls
 # -----
 
 law call.ok:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +cx: Dr.Ctx
-  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
   for +d: Bool
   for +f: Dr.Sym
   for +y: Dr.Sym
@@ -145,12 +151,13 @@ law call.ok:
   for +n: Nat
   for h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n)
   for hn: Sane(x, n)
-  R.Act.is(Dr.St.call(cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, y), x, env)
+  R.Act.is(Dr.St.call(~limits, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, y), x, env)
 
 law args.ok:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +cx: Dr.Ctx
-  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
   for +k: List<&2, Word(8n)>
   for +p: Dr.Sym
   for +fs: List<&2, Dr.Fr>
@@ -161,7 +168,7 @@ law args.ok:
   for +n: Nat
   for h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n)
   for hn: Sane(x, n)
-  R.Act.is(Dr.St.args(cx, Dr.St{Dr.Run.args{k, p}, fs, t, o}, k, p), x, env)
+  R.Act.is(Dr.St.args(~limits, cx, Dr.St{Dr.Run.args{k, p}, fs, t, o}, k, p), x, env)
 
 # Codes
 # -----
@@ -181,13 +188,14 @@ def Code.is_call(c: Cd.Code) -> Bool:
       False{}
 
 # what the optimizer does in the state s with the code c and the environment e
-def Code.right(+c: Cd.Code, +e: List<&2, Dr.Sym>, fs: List<&2, Dr.Fr>, t: Dr.Tab, o: Dr.Mode, cx: Dr.Ctx, -x: R.Cx, +env: Fl.Val) -> Data:
-  R.Act.is(Dr.St.code(c, cx, Dr.St{Dr.Run.code{c, e}, fs, t, o}, e), x, env)
+def Code.right(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, fs: List<&2, Dr.Fr>, t: Dr.Tab, o: Dr.Mode, cx: Dr.Ctx, -x: R.Cx, +env: Fl.Val) -> Data:
+  R.Act.is(Dr.St.code(~limits, c, cx, Dr.St{Dr.Run.code{c, e}, fs, t, o}, e), x, env)
 
 law code.calls:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +cx: Dr.Ctx
-  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
   for +c: Cd.Code
   for ic: R.True(Code.is_call(c))
   for +e: List<&2, Dr.Sym>
@@ -200,7 +208,7 @@ law code.calls:
   for h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n)
   for hn: Sane(x, n)
   for hm: Sane(x, 1n+n)
-  Code.right(c, e, fs, t, o, cx, x, env)
+  Code.right(~limits, c, e, fs, t, o, cx, x, env)
 
 # a code that looks for a constructor or a label
 def Code.is_test(c: Cd.Code) -> Bool:
@@ -213,9 +221,10 @@ def Code.is_test(c: Cd.Code) -> Bool:
       False{}
 
 law code.tests:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +cx: Dr.Ctx
-  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
   for +c: Cd.Code
   for ic: R.True(Code.is_test(c))
   for +e: List<&2, Dr.Sym>
@@ -228,12 +237,13 @@ law code.tests:
   for h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n)
   for hn: Sane(x, n)
   for hm: Sane(x, 1n+n)
-  Code.right(c, e, fs, t, o, cx, x, env)
+  Code.right(~limits, c, e, fs, t, o, cx, x, env)
 
 law code.ok:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +cx: Dr.Ctx
-  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
   for +c: Cd.Code
   for +e: List<&2, Dr.Sym>
   for +fs: List<&2, Dr.Fr>
@@ -246,7 +256,7 @@ law code.ok:
   for hn: Sane(x, n)
   for hm: Sane(x, 1n+n)
   for hk: Sane(x, 2n+n)
-  Code.right(c, e, fs, t, o, cx, x, env)
+  Code.right(~limits, c, e, fs, t, o, cx, x, env)
 
 # Going on in another block
 # -------------------------
@@ -261,6 +271,7 @@ def Maybe.right(a: Maybe<&2, Dr.Act>, -x: R.Cx, +env: Fl.Val) -> Data:
 
 # h, as: the template of the state s, with its first frames, and what its block gets
 law leave.ok:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +s: Dr.St
   for +env: Fl.Val
@@ -269,17 +280,18 @@ law leave.ok:
   for h: R.StOk(s, x, env, r, n)
   for +g: Dr.Tpl
   for +as: List<&2, Fl.Atom>
-  for m: {Dr.St.made(Dr.St.topped(s)) == Dr.Made.ok{g, as} : Dr.Made}
-  Maybe.right(Dr.St.leave(s, g, as), x, env)
+  for m: {Dr.St.made(~limits, Dr.St.topped(~limits, s)) == Dr.Made.ok{g, as} : Dr.Made}
+  Maybe.right(Dr.St.leave(~limits, s, g, as), x, env)
 
 # All states
 # ----------
 
 # LAW: what the optimizer does in a state that is right, is right
 law act.ok:
+  for ~limits: Cfg.Limits
   for +x: R.Cx
   for +cx: Dr.Ctx
-  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
   for +s: Dr.St
   for +env: Fl.Val
   for +r: D.Rho()
@@ -288,4 +300,4 @@ law act.ok:
   for hn: Sane(x, n)
   for hm: Sane(x, 1n+n)
   for hk: Sane(x, 2n+n)
-  R.Act.is(Dr.St.act(cx, s), x, env)
+  R.Act.is(Dr.St.act(~limits, cx, s), x, env)

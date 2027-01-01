@@ -12,6 +12,7 @@ import ./gc_mem.bend as M
 import ./gc_ensure.bend as En
 import ./gc_need.bend as Nd
 import ./gc_sim.bend as Se
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What is known of the memory
 # ---------------------------
@@ -32,7 +33,7 @@ def Bound(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat) -> Data:
     case Sp.Lim.none{}:
       Unit
     case Sp.Lim.most{+l, +a0}:
-      Sp.And({Hp.Eng.oks(g) == Nil{} : List<&2, Bool>}, Nd.Few(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(40n, l)),
+      Sp.And({Hp.Eng.oks(g) == Nil{} : List<&2, Bool>}, Nd.Few(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(Nu.n40(), l)),
         Nat.mul(Hp.Eng.max(g), Nt.Page.words()), full))
 
 def is_nil(bs: List<&2, Bool>) -> Bool:
@@ -64,8 +65,8 @@ def bound.later(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +h: Hp.Eng, +full: Nat, +
       Unit{}
     case Sp.Lim.most{+l, +a0} Tuple{e, f}:
       (oks.later(g, h, gr, e), (%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max.later(g, h, gr)) :
-          Nd.Few(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(40n, l)), Nat.mul(_, Nt.Page.words()), full); f
-        : Nd.Few(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(40n, l)), Nat.mul(Hp.Eng.max(h), Nt.Page.words()), full)))
+          Nd.Few(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(Nu.n40(), l)), Nat.mul(_, Nt.Page.words()), full); f
+        : Nd.Few(l, a0, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(Nu.n40(), l)), Nat.mul(Hp.Eng.max(h), Nt.Page.words()), full)))
 
 # Grows
 # -----

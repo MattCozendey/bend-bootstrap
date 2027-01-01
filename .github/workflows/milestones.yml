@@ -1,6 +1,6 @@
 # The checks of tools/milestones.ts, the type check, and the promised statements
 # (frozen/statements.txt), on each pull request, with the tools that the repo pins: Lean by
-# lean-toolchain, bun by package.json, and OCaml, dune and menhir by src/Wasm/tests/spec.ts.
+# lean-toolchain, bun by package.json, and OCaml, dune and menhir by src/Targets/Wasm/Model/tests/spec.ts.
 # A pull request reads only its own caches and main's, so a merge also starts a run: what it keeps
 # (the Lean build, and WORK/kept of tools/milestones.ts) is where the first run of
 # the next pull request starts. A merge also runs the slow WASM tests in Lean, which a pull request
@@ -221,7 +221,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bun src/Compiler/bench/cost.ts "$RUNNER_TEMP/cost" "$BASE"
 
-  # the model of SPIR-V against Khronos' official tests, validator and optimizer (src/Spirv/tests). A merge also runs the slow
+  # the model of SPIR-V against Khronos' official tests, validator and optimizer (src/Targets/Spirv/Model/tests). A merge also runs the slow
   # tests, on Linux
   spirv:
     strategy:
@@ -261,7 +261,7 @@ jobs:
             ${{ runner.temp }}/spirv/tools
             ${{ runner.temp }}/spirv/googletest
             ${{ runner.temp }}/spirv/build
-          key: spirv-${{ matrix.os }}-${{ env.COMPILER }}-${{ hashFiles('src/Spirv/tests/spec.ts', 'src/Spirv/tests/khronos/**') }}
+          key: spirv-${{ matrix.os }}-${{ env.COMPILER }}-${{ hashFiles('src/Targets/Spirv/Model/tests/spec.ts', 'src/Targets/Spirv/Model/tests/khronos/**') }}
 
       - name: The tests of SPIR-V
         env:
@@ -269,11 +269,11 @@ jobs:
         run: |
           bun install --frozen-lockfile
           for test in program random official validator; do
-            bun src/Spirv/tests/$test.ts "$RUNNER_TEMP/spirv"
+            bun src/Targets/Spirv/Model/tests/$test.ts "$RUNNER_TEMP/spirv"
           done
 
       - name: Build SPIR-V host
-        run: cargo build --manifest-path src/Spirv/host/Cargo.toml --release --locked
+        run: cargo build --manifest-path src/Targets/Spirv/Model/host/Cargo.toml --release --locked
 
       - name: Restore pinned Vulkan software drivers
         if: runner.os == 'Linux'
@@ -321,5 +321,5 @@ jobs:
       - name: Compare SPIR-V against WASM on pinned lavapipe and SwiftShader
         if: runner.os == 'Linux'
         run: |
-          SPV_ICD="$RUNNER_TEMP/drivers/lavapipe.so" bun src/Compiler/Spirv/tests/compare.ts "$RUNNER_TEMP/compare-lavapipe"
-          SPV_ICD="$RUNNER_TEMP/drivers/swiftshader.so" bun src/Compiler/Spirv/tests/compare.ts "$RUNNER_TEMP/compare-swiftshader"
+          SPV_ICD="$RUNNER_TEMP/drivers/lavapipe.so" bun src/Targets/Spirv/tests/compare.ts "$RUNNER_TEMP/compare-lavapipe"
+          SPV_ICD="$RUNNER_TEMP/drivers/swiftshader.so" bun src/Targets/Spirv/tests/compare.ts "$RUNNER_TEMP/compare-swiftshader"

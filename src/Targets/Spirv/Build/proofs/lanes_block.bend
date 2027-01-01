@@ -1,0 +1,117 @@
+# A call of a lane goes on by Flow: the statements
+# ================================================
+#
+# UNFINISHED: definitions and statements only. N.Lane.goes says of a lane that it was at the call c, j turns ago. What a lane comes to next stands on two laws, and neither has a proof or an owner yet.
+#   Block.law   the function of the call runs in Native, in the memory of a lane, up to the next call d, as Flow does. The law `block` of ../../../../Compiler/Select/proofs/sim_spec.bend says this
+#               for a memory with the places of Rt.Layout and no shown cell. A lane has places of its own, cells that are shown, frames that it watches, and the collector of
+#               ../../../../Compiler/Runtime/lanes.bend
+#   Turns.law   this run of Native is some turns of the machine on the slice. ../../Link/proofs says it for one lane, with Lr.Is for each word of the memory: a header has no flags of forks there
+
+import Base
+import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/lanes.bend as Rl
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
+import ../../../../Compiler/Runtime/proofs/lane_regs.bend as R
+import ../../../../Compiler/Runtime/proofs/lane_shown.bend as Sh
+import ../../../../Compiler/Runtime/proofs/lane_room.bend as Lm
+import ../../../../Compiler/Runtime/proofs/lane_gather.bend as Lg
+import ../../../../Compiler/Runtime/proofs/lane_collect.bend as Lc
+import ../../../../Compiler/Select/proofs/find.bend as F
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../Model/shared/memory.bend as Mm
+import ./lanes_state.bend as S
+import ./lanes_now.bend as N
+
+def Spots() -> Data:
+  List<&2, Gc.Spot>
+
+def Words() -> Data:
+  List<&2, Nt.Wd>
+
+# A lane in Native
+# ----------------
+
+# What stays while a function runs: q: its places; us: its registers behind the first eight; ks: the cells that are shown and all other places where it never writes; w: where its watched frames
+# are, x: how many words of roots a collection may not have
+type Where is Data:
+  Where{q: R.Places, us: Words(), ks: Spots(), w: Nat, x: Nat}
+
+# the functions of a program for lanes: those of Fix.fs with the runtime of a lane
+def Lane.fs(x: Ss.Fix) -> List<&2, Nt.Fun>:
+  match x:
+    case Ss.Fix{+y, _, _, +st, +ps}:
+      F.Prog.whole(Rl.Runtime.funs(y), st, ps)
+
+def Lane.state(p: Where, h: Ss.Here) -> Nt.State:
+  match p h:
+    case Where{_, us, _, _, _} Ss.Here{m, r, +g, _, _}:
+      Lm.St(m, r, g, us)
+
+# h is the memory of the lane, and its watched frames hold the trees zs. As Ss.Here.tight
+def Lane.tight(x: Ss.Fix, p: Where, h: Ss.Here, +zs: Gc.Tree) -> Data:
+  match x p h:
+    case Ss.Fix{+y, +lq, +max, _, _} Where{+q, +us, +ks, +w, +k} Ss.Here{+m, +r, +g, +new, +old}:
+      Gc.And(Lc.Place(y, q, lq, ks, us, w, Lg.Most(g)), Gc.And(Lc.Space(y, q, lq, ks, w, k, m, r, g, new, old, Nil{}, Gc.Tree.nil{}, zs), Gc.And({Hp.Eng.max(g) == max : Nat}, Gc.And(Ah.Flats(m, max), Gc.Regs.room(r, 0n)))))
+
+# the words ws hold the trees xs
+def Lane.all(p: Where, h: Ss.Here, +xs: Gc.Tree, +ws: Words()) -> Data:
+  match p h:
+    case Where{_, _, +ks, _, _} Ss.Here{+m, _, _, +new, +old}:
+      Lc.Sees.all(xs, m, new, old, ks, ws)
+
+# the words where the lane never writes are the same in both
+def Lane.stays(p: Where, h: Ss.Here, k: Ss.Here) -> Data:
+  match p h k:
+    case Where{_, _, +ks, _, _} Ss.Here{+m, _, _, _, _} Ss.Here{+n, _, _, _, _}:
+      Sh.Stays(ks, m, n)
+
+# as Ss.Is.call: the lane makes the call c in the memory k. A collection may have dropped the last ones of its watched frames
+def Is.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, r: Nt.Res) -> Data:
+  Hp.Ex(Ss.Go, o => Hp.Ex(Words(), ws => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And({r == Ss.Go.run(n, o, ws, Lane.state(p, k), Lane.fs(x)) : Nt.Res},
+    Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Lane.tight(x, p, k, Lc.take(i, zs)), Gc.And(Lane.all(p, k, Ss.Call.trees(c), ws),
+      Gc.And(Lane.stays(p, h, k), {Ss.Call.is_good(c) == True{} : Bool})))))))))
+
+# as Ss.Ends.call
+def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
+  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, c => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), t, s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step},
+    Gc.And({Ss.Tail.call(s) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(Gc.Lt(j, n), Gc.Le(n, Nat.add(k, j))), Is.call(x, p, h, zs, c, j, r)))))))))
+
+# LAW, open: as the law `block`, for a lane. b: the steps that are enough
+def Block.law() -> Type:
+  @+x: Ss.Fix -> @+p: Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+b: Nat -> Ss.Fix.fine(x) -> {Ss.Call.is_good(c) == True{} : Bool} -> Lane.tight(x, p, h, zs) ->
+    Lane.all(p, h, Ss.Call.trees(c), ws) -> Ss.Call.asks(x, c) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} -> {b == Nat.add(3n, Gc.Steps(Ss.Fix.max(x))) : Nat} ->
+      Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
+        Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))), Gc.Alt(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x))),
+          Ends.call(x, p, h, zs, 3n, n, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Lane.state(p, h), Lane.fs(x)))))))
+
+# The same in the module
+# ----------------------
+
+# the places of a space, as Native has them, and its cells
+def Space.places(s: S.Space) -> R.Places:
+  match s:
+    case S.Space{start, lim, _, old, _, _}:
+      R.Places{start, lim, old}
+
+def Space.here(s: S.Space, +m: Words(), +g: Hp.Eng) -> Ss.Here:
+  match s:
+    case S.Space{_, _, _, _, r, S.Lay{new, old}}:
+      Ss.Here{m, r, g, new, old}
+
+# the lane l has the places of s
+def Where.is(+l: Nat, +y: Rt.Layout, +cs: S.Cells, s: S.Space, p: Where) -> Data:
+  match s p:
+    case S.Space{+start, +lim, +base, +old, _, _} Where{+q, _, +ks, +w, +x}:
+      Gc.And({q == R.Places{start, lim, old} : R.Places}, Gc.And({ks == N.Lane.others(l, y, cs) : Spots()}, Gc.And({Nat.add(w, S.Watch.words()) == base : Nat}, {x == 24n : Nat})))
+
+# LAW, open: when the function of the call c in Native comes to the call d, so do some turns of the machine on the slice v. One of them may be a question to the host, for more memory
+def Turns.law() -> Type:
+  @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Words() -> @+o: Ss.Go -> @+n: Nat -> @+d: Ss.Call -> @+j: Nat ->
+    {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()} -> N.Prog.calls(g, l, c, z, v, cs, s) -> Where.is(l, N.Prog.layout(g), cs, s, p) -> Lane.all(p, Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws) ->
+      {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> Gc.Lt(j, n) -> Is.call(x, p, Space.here(s, S.Cells.mem(cs), e), zs, d, j, Ss.Go.run(n, o, ws, Lane.state(p, Space.here(s, S.Cells.mem(cs), e)), Lane.fs(x))) ->
+        Hp.Ex(Nat, i => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Words(), m => Hp.Ex(S.Space, s2 => Gc.And(Gc.Le(1n, i), Gc.And(N.Steps(i, N.Prog.two(g), z, v, z2, u), Gc.And(N.Prog.calls(g, l, d, z2, u, S.Cells.with(cs, m), s2),
+          N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))

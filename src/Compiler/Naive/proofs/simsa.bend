@@ -8,6 +8,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./kit.bend as K
+import ./calm.bend as Ca
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./ghost.bend as Gh
@@ -21,10 +22,11 @@ import ./state.bend as S
 import ./peak.bend as Pk
 import ./bound.bend as Bd
 import ./words.bend as Wd
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 import ./state3.bend as S3
 import ./spine.bend as Sn
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The machine
 # -----------
@@ -128,8 +130,8 @@ def lt.self(n: Nat, -r: Nat) -> {Nat.is_lt(n, 1n+Nat.add(n, r)) == True{} : Bool
 def few.at(a: Maybe<&2, Nat>, +p: Nat, +r: Nat, e: {Some{Nv.Sig.of(True{}, a)} == Some{Nv.Sig.fun{1n+Nat.add(p, 1n+r)}} : Maybe<&2, Nv.Sig>}) -> {Ar.few(a, 1n+p) == True{} : Bool}:
   match a:
     case Some{1n++m}:
-      +l = {1n+Nat.min(m, 18n) : Nat}
-      K.p2.fst({Nat.is_lt(1n+p, 1n+m) == True{} : Bool}, {Nat.is_lt(1n+p, 19n) == True{} : Bool}, Ar.lt.min(1n+p, 1n+m, 19n,
+      +l = {1n+Nat.min(m, Nu.n18()) : Nat}
+      K.p2.fst({Nat.is_lt(1n+p, 1n+m) == True{} : Bool}, {Nat.is_lt(1n+p, Nu.n19()) == True{} : Bool}, Ar.lt.min(1n+p, 1n+m, Nu.n19(),
         (%Equal.sym(Nat, l, 1n+Nat.add(1n+p, r), Equal.trans(Nat, l, 1n+Nat.add(p, 1n+r), 2n+Nat.add(p, r), Equal.cong(Maybe<&2, Nv.Sig>, Nat, g => sg.n(g), Some{Nv.Sig.fun{l}}, Some{Nv.Sig.fun{1n+Nat.add(p, 1n+r)}}, e), Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, 1n+r), 1n+Nat.add(p, r), K.add_succ(p, r)))) : {Nat.is_lt(1n+p, _) == True{} : Bool};
           lt.self(1n+p, r) : {Nat.is_lt(1n+p, l) == True{} : Bool})))
     case Some{0n}:
@@ -232,7 +234,12 @@ def sa0(q: Bk.Quan, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +x: Bk.Term,
             Pk.kb.mono(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(vg, F1), Rk.RB(x, es, F1), B, Bd.sp.raw(fs, ds, kf, rest, es, k, [True{}], Sz.sz(x0), 0n, tt, hf, hs, Li.lin([Sz.sz(x0)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.k{0n}}}}, Li.Ex.k{4n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, {==}, {==})), Rk.raw.k(x, ds, es, F1, hs)),
             (K.rw(Cd.Val.con{vg, Cd.Val.nil{}}, K2), (1n, {==}), Bd.sp.end(fs, ds, kf, rest, es, k, [True{}], Wd.w(vg), tt, hf, hs, Li.lin([Wd.w(vg), Sz.sz(x0)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{4n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, {==}, (Rk.raw.vb(x, ds, es, hs), {==})))))),
         S3.rv.lift(ds, fs, hf, El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, f, x0}), S.mw(s), El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, f, Gh.tm(g)}), S.mw(s2),
-          Cx.Pg.same{Equal.cong(Bk.Term, Bk.Term, z => El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, f, z}), x0, Gh.tm(g), Equal.sym(Bk.Term, Gh.tm(g), x0, Rw.raw.tm(x, ds, es))), 3n, {==}}))
+          Cx.Pg.same{Equal.cong(Bk.Term, Bk.Term, z => El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, f, z}), x0, Gh.tm(g), Equal.sym(Bk.Term, Gh.tm(g), x0, Rw.raw.tm(x, ds, es))), 3n, {==}}), {==}, S.Mid.raw{S.Raws.of{x, es, S.Fr.sl{k, v, Gh.G.nil{}, Bk.Quan.Q0{}, rest, es}, fs, hs, (hd, ({==}, (hs, hc))), hf, Ca.stays.kr(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1), K.kr.of1(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1),
+          (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), Bk.Quan.Q0{}, f, x, em) : K.KR1(Nv.Book.code(ds), N.St(S.ac(_), S.xe(_, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(_)), kf2)), Rk.RS(ds, x, es, F1));
+            (%Equal.sym(List<&2, Bool>, S.spd(S.spn(oA)), [True{}], ao.spd(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), True{}, k, Nil{}, r, ef)) : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, _, kf2)), Rk.RS(ds, x, es, F1));
+              k.a0(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), True{}, Nv.Book.code(ds), VS, K2, k, r, ef, ref.ms(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), k))
+              : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(oA)), kf2)), Rk.RS(ds, x, es, F1)))
+            : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1)))))}})
     case Bk.Quan.Q1{}:
       +f = {Bk.Term.Ref{k} : Bk.Term}
       +oA = Sn.AO(False{}, S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es))
@@ -249,7 +256,11 @@ def sa0(q: Bk.Quan, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +x: Bk.Term,
             : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(oA)), kf2)), S.kst(ds, s2, kf)))
           : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))),
         S3.rv.push(ds, fs, hf, k, v, Gh.G.nil{}, hd, {==}, {==}, Con{El.Arg{Bk.Quan.Q1{}, El.Term.subst(x, Gh.te(es), 0n)}, S.agS(rest, Gh.te(es))}, S.mw(s), S.mw(s2), 3n,
-          Equal.cong(Nat, Nat, n1 => 4n+n1, 2n+Wt.uw(x, Wt.gws(es), 2n+b), Wt.uw(x, Wt.gws(es), 4n+b), Equal.sym(Nat, Wt.uw(x, Wt.gws(es), 4n+b), 2n+Wt.uw(x, Wt.gws(es), 2n+b), Wt.uw.add(2n, x, Wt.gws(es), 2n+b))))}
+          Equal.cong(Nat, Nat, n1 => 4n+n1, 2n+Wt.uw(x, Wt.gws(es), 2n+b), Wt.uw(x, Wt.gws(es), 4n+b), Equal.sym(Nat, Wt.uw(x, Wt.gws(es), 4n+b), 2n+Wt.uw(x, Wt.gws(es), 2n+b), Wt.uw.add(2n, x, Wt.gws(es), 2n+b)))), {==}, S.Mid.goes{Ca.goes.kr(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf), (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), Bk.Quan.Q1{}, f, x, em) : K.KR1(Nv.Book.code(ds), N.St(S.ac(_), S.xe(_, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(_)), kf2)), S.kst(ds, s2, kf));
+          (%Equal.sym(List<&2, Bool>, S.spd(S.spn(oA)), [False{}], ao.spd(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), False{}, k, Nil{}, r, ef)) : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, _, kf2)), S.kst(ds, s2, kf));
+            k.a0(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), False{}, Nv.Book.code(ds), VS, K2, k, r, ef, ref.ms(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), k))
+            : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(oA)), kf2)), S.kst(ds, s2, kf)))
+          : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))))}}
     case Bk.Quan.Q2{}:
       +f = {Bk.Term.Ref{k} : Bk.Term}
       +oA = Sn.AO(False{}, S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es))
@@ -266,7 +277,11 @@ def sa0(q: Bk.Quan, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +x: Bk.Term,
             : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(oA)), kf2)), S.kst(ds, s2, kf)))
           : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))),
         S3.rv.push(ds, fs, hf, k, v, Gh.G.nil{}, hd, {==}, {==}, Con{El.Arg{Bk.Quan.Q2{}, El.Term.subst(x, Gh.te(es), 0n)}, S.agS(rest, Gh.te(es))}, S.mw(s), S.mw(s2), 3n,
-          Equal.cong(Nat, Nat, n1 => 4n+n1, 2n+Wt.uw(x, Wt.gws(es), 2n+b), Wt.uw(x, Wt.gws(es), 4n+b), Equal.sym(Nat, Wt.uw(x, Wt.gws(es), 4n+b), 2n+Wt.uw(x, Wt.gws(es), 2n+b), Wt.uw.add(2n, x, Wt.gws(es), 2n+b))))}
+          Equal.cong(Nat, Nat, n1 => 4n+n1, 2n+Wt.uw(x, Wt.gws(es), 2n+b), Wt.uw(x, Wt.gws(es), 4n+b), Equal.sym(Nat, Wt.uw(x, Wt.gws(es), 4n+b), 2n+Wt.uw(x, Wt.gws(es), 2n+b), Wt.uw.add(2n, x, Wt.gws(es), 2n+b)))), {==}, S.Mid.goes{Ca.goes.kr(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf), (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), Bk.Quan.Q2{}, f, x, em) : K.KR1(Nv.Book.code(ds), N.St(S.ac(_), S.xe(_, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(_)), kf2)), S.kst(ds, s2, kf));
+          (%Equal.sym(List<&2, Bool>, S.spd(S.spn(oA)), [False{}], ao.spd(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), False{}, k, Nil{}, r, ef)) : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, _, kf2)), S.kst(ds, s2, kf));
+            k.a0(S.xo(Nv.Sigs.of(ds), f, es), S.xo(Nv.Sigs.of(ds), x, es), False{}, Nv.Book.code(ds), VS, K2, k, r, ef, ref.ms(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), k))
+            : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(oA)), kf2)), S.kst(ds, s2, kf)))
+          : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))))}}
 
 def sa0.f(+k: List<&2, Word(8n)>, +f: Bk.Term, e: {Bk.Term.Ref{k} == f : Bk.Term}, +q: Bk.Quan, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +x: Bk.Term, +es: Gh.G, +v: Bk.Term, +rest: List<&2, S.SI>, +fs: List<&2, S.Fr>, +hd: S.DefOk(ds, k, v), +hs: Gh.we(es, ds), +hf: S.FsOk(fs, ds),
   em: {Nv.Call.mode(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)) == Nv.Call.run{} : Nv.Call}, -r: Nat, ef: {S.spn(S.xo(Nv.Sigs.of(ds), f, es)) == Nv.Spine.of{k, Nil{}, 1n+r} : Nv.Spine}, +hc: S.CntOk(0n, rest, v)) -> SAR(ds, kf, Bk.Term.App{q, f, x}, es, k, v, rest, fs):
@@ -306,7 +321,13 @@ def sa.app(b: List<&2, Bool>, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +q
               : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), K2), S.kst(ds, s2, kf)))
             : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(oA)), kf2)), S.kst(ds, s2, kf)))
           : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))),
-        S3.rv.lift(ds, fs, hf, t, S.mw(s), t, S.mw(s2), Cx.Pg.same{{==}, 1n, sa.w1(Cd.Quan.is_dead(q), f, x, Wt.gws(es), S.spw(rest, Wt.gws(es), S.fw(fs)))})}
+        S3.rv.lift(ds, fs, hf, t, S.mw(s), t, S.mw(s2), Cx.Pg.same{{==}, 1n, sa.w1(Cd.Quan.is_dead(q), f, x, Wt.gws(es), S.spw(rest, Wt.gws(es), S.fw(fs)))}), {==}, S.Mid.goes{Ca.goes.kr(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf), (%Sn.app.run(Nv.Sigs.of(ds), Gh.tns(es), q, f, x, em) : K.KR1(Nv.Book.code(ds), N.St(S.ac(_), S.xe(_, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(_)), kf2)), S.kst(ds, s2, kf));
+          (%Equal.sym(List<&2, Bool>, S.spd(S.spn(oA)), Con{d, B}, ao.spd(of, ox, d, k, B, r, ef)) : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, _, kf2)), S.kst(ds, s2, kf));
+            (%Equal.sym(List<&2, Bool>, S.spd(S.spn(of)), B, Equal.cong(Nv.Spine, List<&2, Bool>, z => S.spd(z), S.spn(of), Nv.Spine.of{k, B, 1n+r}, ef)) : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), K2), N.St(S.ac(of), S.xe(of, VS), Con{WF(Nv.Spine.next(), d, ox, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, Con{d, _}, kf2)}));
+              k.a1(of, ox, d, Nv.Book.code(ds), VS, K2, k, d0, b0, r, ef)
+              : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), K2), S.kst(ds, s2, kf)))
+            : K.KR1(Nv.Book.code(ds), N.St(S.ac(oA), S.xe(oA, VS), S.spf(Nv.Sigs.of(ds), rest, es, k, S.spd(S.spn(oA)), kf2)), S.kst(ds, s2, kf)))
+          : K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf))))}}
 
 def tl(b: List<&2, Bool>) -> List<&2, Bool>:
   match b:

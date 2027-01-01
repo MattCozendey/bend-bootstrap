@@ -3,10 +3,13 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../impl.bend as Nv
 import ./kit.bend as K
+import ./calm.bend as Ca
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./ghost.bend as Gh
@@ -23,6 +26,7 @@ import ./subst.bend as Ssb
 import ./vals.bend as V
 import ./ops.bend as O
 import ./nodes2.bend as M
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Let
 # ---
@@ -90,14 +94,14 @@ def r.let.b(b: Bool, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +
       S.Res.go{S.Cf.ev{f, Gh.G.con{False{}, g, es}, fs}, {==}, ((hg, hw, hs), hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.let{q, f, es}, fs}}, S.Cf.ev{f, Gh.G.con{False{}, g, es}, fs}, kf), let.k(ds, kf, g, fs, hg, hw, hf, q, f, es, hq, hb),
         S3.rv.lift(ds, fs, hf, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}, S.fw(fs), El.Term.subst(f, Con{Gh.tm(g), Gh.te(es)}, 0n), Wt.uw(f, Con{Wt.gw(g), Wt.gws(es)}, S.fw(fs)), Cx.Pg.steps{0n, (%Ssb.inst_subst(f, Gh.tm(g), Gh.te(es)) : {El.Eval.step(ds, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}) == Some{_} : Maybe<Bk.Term>};
           let.step(q, ds, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n), True{}, hq, G2.vl.full(g, ds, hw, hg), Equal.trans(Bool, El.Quan.fits(q, Gh.tm(g)), N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), True{}, Equal.sym(Bool, N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), El.Quan.fits(q, Gh.tm(g)), G2.fits.eq(q, g, Nv.Sigs.of(ds), ds, hw)), hb))
-          : {El.Eval.step(ds, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}) == Some{El.Term.subst(f, Con{Gh.tm(g), Gh.te(es)}, 0n)} : Maybe<Bk.Term>})})}
+          : {El.Eval.step(ds, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}) == Some{El.Term.subst(f, Con{Gh.tm(g), Gh.te(es)}, 0n)} : Maybe<Bk.Term>})}), {==}, S.Mid.goes{Ca.goes.kr(Nv.Book.code(ds), S.kst(ds, S.Cf.ret{g, Con{S.Fr.let{q, f, es}, fs}}, kf), S.kst(ds, S.Cf.ev{f, Gh.G.con{False{}, g, es}, fs}, kf), let.k(ds, kf, g, fs, hg, hw, hf, q, f, es, hq, hb))}}
     case False{}:
       +o = Nv.Term.out(Nv.Sigs.of(ds), f, Con{Cd.Quan.is_dead(q), Gh.tns(es)}, None{}, None{}, Nil{})
       +X = {Cd.Val.con{P.pick(Nv.Mask.tail(N.ms(o)), Gh.val(Nv.Sigs.of(ds), es)), Cd.Val.con{Gh.val(Nv.Sigs.of(ds), g), Cd.Val.nil{}}} : Cd.Val}
       +c1 = Nv.Ops.enter(None{}, Nv.Ops.bind(Nv.Mask.head(N.ms(o)), Cd.Atom.loc{1n}, Nv.Atom.e(), 2n, Nil{}), Nil{}, Nv.Atom.p(), Nv.Out.code(o))
-      S.Res.stuck{0n, N.data.stuck(q, Nv.Book.code(ds), X, Cd.Atom.loc{1n}, Gh.val(Nv.Sigs.of(ds), g), c1, S.kfs(Nv.Sigs.of(ds), fs, kf), {==}, hb),
+      S.res.stuck(ds, kf, S.Cf.ret{g, Con{S.Fr.let{q, f, es}, fs}}, fs, hf, N.data.stuck(q, Nv.Book.code(ds), X, Cd.Atom.loc{1n}, Gh.val(Nv.Sigs.of(ds), g), c1, S.kfs(Nv.Sigs.of(ds), fs, kf), {==}, hb),
         S3.st.lift(ds, fs, hf, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)}, S3.no.stk(ds, Bk.Term.Let{q, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n)},
-          (let.step(q, ds, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n), False{}, hq, G2.vl.full(g, ds, hw, hg), Equal.trans(Bool, El.Quan.fits(q, Gh.tm(g)), N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), False{}, Equal.sym(Bool, N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), El.Quan.fits(q, Gh.tm(g)), G2.fits.eq(q, g, Nv.Sigs.of(ds), ds, hw)), hb)), {==})))}
+          (let.step(q, ds, Gh.tm(g), El.Term.subst(f, Gh.te(es), 1n), False{}, hq, G2.vl.full(g, ds, hw, hg), Equal.trans(Bool, El.Quan.fits(q, Gh.tm(g)), N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), False{}, Equal.sym(Bool, N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), El.Quan.fits(q, Gh.tm(g)), G2.fits.eq(q, g, Nv.Sigs.of(ds), ds, hw)), hb)), {==}))))
 
 def r.let(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +q: Bk.Quan, +f: Bk.Term, +es: Gh.G, +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hs: Gh.we(es, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.let{q, f, es}, fs}}>:
   r.let.b(N.fits(q, Gh.val(Nv.Sigs.of(ds), g)), ds, kf, g, fs, hg, hw, hf, q, f, es, hq, hs, {==})
@@ -113,86 +117,10 @@ def isR(t: Bk.Term) -> Bool:
       False{}
 
 def ty.rfl(t: Bk.Term, h: {Gh.is_ty(t) == True{} : Bool}) -> {isR(t) == False{} : Bool}:
-  match t:
-    case Bk.Term.Rfl{}:
-      K.ff({isR(Bk.Term.Rfl{}) == False{} : Bool}, h)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(Nu.n17(), Bool, t, isR, _ => False{}, u => b => {Gh.is_ty(u) == True{} : Bool} -> {b == False{} : Bool}, _ => _ => {==}, {==}, h0 => K.ff({isR(Bk.Term.Rfl{}) == False{} : Bool}, h0))(h)
 
 def node.rfl(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> {isR(El.Term.subst(t, e, 0n)) == False{} : Bool}:
-  match t:
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Var{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Ref{z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Ref{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Ann{z0, z1}:
-      K.ff({isR(El.Term.subst(Bk.Term.Ann{z0, z1}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Let{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Let{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Typ{z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Typ{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Min{z0, z1}:
-      K.ff({isR(El.Term.subst(Bk.Term.Min{z0, z1}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.All{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.All{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.App{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.App{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Sig{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Tup{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Enu{z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Enu{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Lab{z0}:
-      K.ff({isR(El.Term.subst(Bk.Term.Lab{z0}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Eql{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Rfl{}:
-      K.ff({isR(El.Term.subst(Bk.Term.Rfl{}, e, 0n)) == False{} : Bool}, h)
-    case Bk.Term.Rwt{z0, z1, z2}:
-      K.ff({isR(El.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, 0n)) == False{} : Bool}, h)
+  G2.takes.at(t, u => {isR(El.Term.subst(u, e, 0n)) == False{} : Bool}, h, _ => _ => {==}, _ => {==}, _ => _ => _ => {==}, {==})
 
 def rt.rfl(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {isR(Gh.rt(xs, k)) == False{} : Bool}:
   match xs:
@@ -202,45 +130,8 @@ def rt.rfl(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {isR(Gh.rt(xs, k)) =
       {==}
 
 def cast.no(t: Bk.Term, -f: Bk.Term, h: {isR(t) == False{} : Bool}) -> {El.Eval.step.cast(t, f) == None{} : Maybe<Bk.Term>}:
-  match t:
-    case Bk.Term.Rfl{}:
-      K.ft({El.Eval.step.cast(Bk.Term.Rfl{}, f) == None{} : Maybe<Bk.Term>}, h)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(Nu.n17(), Maybe<Bk.Term>, t, u => El.Eval.step.cast(u, f), _ => None{}, u => r => {isR(u) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+    _ => _ => {==}, {==}, h0 => K.ft({El.Eval.step.cast(Bk.Term.Rfl{}, f) == None{} : Maybe<Bk.Term>}, h0))(h)
 
 def rwt.no(+ds: List<&2, Bk.Def>, +t: Bk.Term, -P0: Bk.Term, -f: Bk.Term, +hv: E.Vl(ds, t), h: {isR(t) == False{} : Bool}) -> E.No(ds, Bk.Term.Rwt{t, P0, f}):
   ((%Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, t), None{}, E.vl.none(ds, t, hv)) : {El.Eval.step.rwt(t, P0, f, _, El.Eval.vals(ds, t, False{})) == None{} : Maybe<Bk.Term>};
@@ -257,29 +148,29 @@ def r.rwt(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, g: Gh.G, +fs: List<&2,
   match g:
     case Gh.G.rfl{}:
       S.Res.go{S.Cf.ev{f, es, fs}, {==}, (hs, hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.rwt{P0, f, es}, fs}}, S.Cf.ev{f, es, fs}, kf), (1n, {==}),
-        S3.rv.lift(ds, fs, hf, Bk.Term.Rwt{Bk.Term.Rfl{}, El.Term.subst(P0, Gh.te(es), 2n), El.Term.subst(f, Gh.te(es), 0n)}, S.fw(fs), El.Term.subst(f, Gh.te(es), 0n), Wt.uw(f, Wt.gws(es), S.fw(fs)), Cx.Pg.steps{0n, {==}})}
+        S3.rv.lift(ds, fs, hf, Bk.Term.Rwt{Bk.Term.Rfl{}, El.Term.subst(P0, Gh.te(es), 2n), El.Term.subst(f, Gh.te(es), 0n)}, S.fw(fs), El.Term.subst(f, Gh.te(es), 0n), Wt.uw(f, Wt.gws(es), S.fw(fs)), Cx.Pg.steps{0n, {==}}), {==}, S.Mid.goes{(1n, ({==}, {==}))}}
     case Gh.G.opq{+t}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.opq{t}, fs, hg, hw, hf, P0, f, es, ty.rfl(t, hw))}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.opq{t}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.opq{t}, fs, hg, hw, hf, P0, f, es, ty.rfl(t, hw)))
     case Gh.G.fun{+u, +e2}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.fun{u, e2}, fs, hg, hw, hf, P0, f, es, node.rfl(u, Gh.te(e2), K.p2.fst({El.Term.takes(u) == True{} : Bool}, Gh.we(e2, ds), hw)))}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.fun{u, e2}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.fun{u, e2}, fs, hg, hw, hf, P0, f, es, node.rfl(u, Gh.te(e2), K.p2.fst({El.Term.takes(u) == True{} : Bool}, Gh.we(e2, ds), hw))))
     case Gh.G.par{+k, +v, +xs, +u, +e2}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.par{k, v, xs, u, e2}, fs, hg, hw, hf, P0, f, es, rt.rfl(Gh.xa(xs), k))}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.par{k, v, xs, u, e2}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.par{k, v, xs, u, e2}, fs, hg, hw, hf, P0, f, es, rt.rfl(Gh.xa(xs), k)))
     case Gh.G.bad{+i}:
       K.ff(S.Res<ds, kf, S.Cf.ret{Gh.G.bad{i}, Con{S.Fr.rwt{P0, f, es}, fs}}>, hg)
     case Gh.G.thk{+u, +e2}:
       K.ff(S.Res<ds, kf, S.Cf.ret{Gh.G.thk{u, e2}, Con{S.Fr.rwt{P0, f, es}, fs}}>, hg)
     case Gh.G.lab{+k}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.lab{k}, fs, hg, hw, hf, P0, f, es, {==})}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.lab{k}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.lab{k}, fs, hg, hw, hf, P0, f, es, {==}))
     case Gh.G.tup{+q, +a, +b}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.tup{q, a, b}, fs, hg, hw, hf, P0, f, es, {==})}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.tup{q, a, b}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.tup{q, a, b}, fs, hg, hw, hf, P0, f, es, {==}))
     case Gh.G.ref{+k, +v}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.ref{k, v}, fs, hg, hw, hf, P0, f, es, {==})}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.ref{k, v}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.ref{k, v}, fs, hg, hw, hf, P0, f, es, {==}))
     case Gh.G.nil{}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.nil{}, fs, hg, hw, hf, P0, f, es, {==})}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.nil{}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.nil{}, fs, hg, hw, hf, P0, f, es, {==}))
     case Gh.G.con{+t, +a, +b}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.con{t, a, b}, fs, hg, hw, hf, P0, f, es, {==})}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.con{t, a, b}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.con{t, a, b}, fs, hg, hw, hf, P0, f, es, {==}))
     case Gh.G.arg{+q, +a, +b}:
-      S.Res.stuck{0n, (1n, {==}), rwt.st(ds, Gh.G.arg{q, a, b}, fs, hg, hw, hf, P0, f, es, {==})}
+      S.res.stuck(ds, kf, S.Cf.ret{Gh.G.arg{q, a, b}, Con{S.Fr.rwt{P0, f, es}, fs}}, fs, hf, (1n, ({==}, {==})), rwt.st(ds, Gh.G.arg{q, a, b}, fs, hg, hw, hf, P0, f, es, {==}))
 
 # Min
 # ---
@@ -296,133 +187,26 @@ def min.step(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +ha: E.Vl(ds, a), 
   {==}
 
 def meet.no.r(-i: List<&2, Word(8n)>, b: Bk.Term, h: {G2.isL(b) == False{} : Bool}) -> {El.Eval.meet(Bk.Term.Lab{i}, b) == None{} : Maybe<Bk.Term>}:
-  match b:
-    case Bk.Term.Lab{+j}:
-      K.ft({El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}) == None{} : Maybe<Bk.Term>}, h)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(13n, Maybe<Bk.Term>, b, u => El.Eval.meet(Bk.Term.Lab{i}, u), _ => None{}, u => r => {G2.isL(u) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+    _ => _ => {==}, {==}, +j => h0 => K.ft({El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}) == None{} : Maybe<Bk.Term>}, h0))(h)
 
 def meet.no.l(a: Bk.Term, -b: Bk.Term, h: {G2.isL(a) == False{} : Bool}) -> {El.Eval.meet(a, b) == None{} : Maybe<Bk.Term>}:
-  match a:
-    case Bk.Term.Lab{+j}:
-      K.ft({El.Eval.meet(Bk.Term.Lab{j}, b) == None{} : Maybe<Bk.Term>}, h)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(13n, Maybe<Bk.Term>, a, u => El.Eval.meet(u, b), _ => None{}, u => r => {G2.isL(u) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+    _ => _ => {==}, {==}, +j => h0 => K.ft({El.Eval.meet(Bk.Term.Lab{j}, b) == None{} : Maybe<Bk.Term>}, h0))(h)
 
 def smin.no.r(-i: List<&2, Word(8n)>, b: Cd.Val, -k: List<&2, Cd.Frame>, h: {M.is_lab(b) == False{} : Bool}) -> {Cd.Step.min(Cd.Val.lab{i}, b, k) == Cd.Step.stuck{} : Cd.Step}:
-  match b:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.min(Cd.Val.lab{i}, Cd.Val.lab{j}, k) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.at.f(0n, Cd.Step, b, u => Cd.Step.min(Cd.Val.lab{i}, u, k), _ => Cd.Step.stuck{}, u => r => {M.is_lab(u) == False{} : Bool} -> {r == Cd.Step.stuck{} : Cd.Step},
+    _ => _ => {==}, {==}, +j => h0 => K.ft({Cd.Step.min(Cd.Val.lab{i}, Cd.Val.lab{j}, k) == Cd.Step.stuck{} : Cd.Step}, h0))(h)
 
 def smin.no.l(a: Cd.Val, -b: Cd.Val, -k: List<&2, Cd.Frame>, h: {M.is_lab(a) == False{} : Bool}) -> {Cd.Step.min(a, b, k) == Cd.Step.stuck{} : Cd.Step}:
-  match a:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.min(Cd.Val.lab{j}, b, k) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Vc.val.at.f(0n, Cd.Step, a, u => Cd.Step.min(u, b, k), _ => Cd.Step.stuck{}, u => r => {M.is_lab(u) == False{} : Bool} -> {r == Cd.Step.stuck{} : Cd.Step},
+    _ => _ => {==}, {==}, +j => h0 => K.ft({Cd.Step.min(Cd.Val.lab{j}, b, k) == Cd.Step.stuck{} : Cd.Step}, h0))(h)
 
-def min.st(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +a: Gh.G, +ha: {Gh.full(a) == True{} : Bool}, +hx: Gh.wf(a, ds), ek: {Cd.Step.min(Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.stuck{} : Cd.Step}, em: {El.Eval.meet(Gh.tm(a), Gh.tm(g)) == None{} : Maybe<Bk.Term>}) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.mina{a}, fs}}>:
+def min.st(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +a: Gh.G, +ha: {Gh.full(a) == True{} : Bool}, +hx: Gh.wf(a, ds), +ek: {Cd.Step.min(Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.stuck{} : Cd.Step}, em: {El.Eval.meet(Gh.tm(a), Gh.tm(g)) == None{} : Maybe<Bk.Term>}) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.mina{a}, fs}}>:
   +t = {Bk.Term.Min{Gh.tm(a), Gh.tm(g)} : Bk.Term}
   +w = K.rw2(Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf))
-  S.Res.stuck{w, (1n, Equal.cong(Cd.Step, K.At, z => K.At{z, w}, Cd.Step.min(Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), Cd.Step.stuck{}, ek)), S3.st.lift(ds, fs, hf, t, S3.no.stk(ds, t, (Equal.trans(Maybe<Bk.Term>, El.Eval.step(ds, t), El.Eval.meet(Gh.tm(a), Gh.tm(g)), None{}, min.step(ds, Gh.tm(a), Gh.tm(g), G2.vl.full(a, ds, hx, ha), G2.vl.full(g, ds, hw, hg)), em), {==})))}
+  S.Res.stuck{w, (1n, Equal.cong(Cd.Step, K.At, z => K.At{z, w}, Cd.Step.min(Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), Cd.Step.stuck{}, ek)), S3.st.lift(ds, fs, hf, t, S3.no.stk(ds, t, (Equal.trans(Maybe<Bk.Term>, El.Eval.step(ds, t), El.Eval.meet(Gh.tm(a), Gh.tm(g)), None{}, min.step(ds, Gh.tm(a), Gh.tm(g), G2.vl.full(a, ds, hx, ha), G2.vl.full(g, ds, hw, hg)), em), {==}))),
+    S.Halts.on{fs, hf, (1n, (%Equal.sym(Cd.Step, Cd.Step.min(Gh.val(Nv.Sigs.of(ds), a), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), Cd.Step.stuck{}, ek) : {K.halt.of(_, S.kfs(Nv.Sigs.of(ds), fs, kf), None{}) == Some{S.kfs(Nv.Sigs.of(ds), fs, kf)} : Maybe<&2, List<&2, Cd.Frame>>}; {==}))}, S.mid.fr(ds, kf, S.kst(ds, S.Cf.ret{g, Con{S.Fr.mina{a}, fs}}, kf), Cd.Step.stuck{}, fs, hf, (0n, ({==}, ({==}, ek))))}
 
 def min.lab(p: Maybe<Bk.Quan>, q: Maybe<Bk.Quan>, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +j: List<&2, Word(8n)>, +fs: List<&2, S.Fr>, +hf: S.FsOk(fs, ds), +i: List<&2, Word(8n)>, +ep: {El.Quan.read(i) == p : Maybe<Bk.Quan>}, +eq: {El.Quan.read(j) == q : Maybe<Bk.Quan>}) -> S.Res<ds, kf, S.Cf.ret{Gh.G.lab{j}, Con{S.Fr.mina{Gh.G.lab{i}}, fs}}>:
   match p q:
@@ -435,7 +219,7 @@ def min.lab(p: Maybe<Bk.Quan>, q: Maybe<Bk.Quan>, +ds: List<&2, Bk.Def>, +kf: Li
       S.Res.go{S.Cf.ret{Gh.G.lab{k}, fs}, {==}, ({==}, {==}, hf), w, Bd.bl(w, ds, S.Cf.ret{Gh.G.lab{j}, Con{S.Fr.mina{Gh.G.lab{i}}, fs}}, S.Cf.ret{Gh.G.lab{k}, fs}, kf, Bd.ret2(fs, ds, kf, Cd.Val.lab{i}, Cd.Val.lab{j}, Bk.Term.Lab{i}, Bk.Term.Lab{j}, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, hf, {==}, {==}, {==})),
         (0n, (%Equal.sym(Maybe<Bk.Term>, El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), Some{Bk.Term.Lab{k}}, em) : {K.At{Cd.Step.min.of(_, S.kfs(Nv.Sigs.of(ds), fs, kf)), w} == K.At{Cd.Step.ret(Cd.Val.lab{k}, S.kfs(Nv.Sigs.of(ds), fs, kf)), w} : K.At}; {==}
           : {K.path(1n, Nv.Book.code(ds), S.kst(ds, S.Cf.ret{Gh.G.lab{j}, Con{S.Fr.mina{Gh.G.lab{i}}, fs}}, kf)) == K.At{Cd.Step.ret(Cd.Val.lab{k}, S.kfs(Nv.Sigs.of(ds), fs, kf)), w} : K.At})),
-        S3.rv.lift(ds, fs, hf, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, S.fw(fs), Bk.Term.Lab{k}, S.fw(fs), Cx.Pg.steps{0n, em})}
+        S3.rv.lift(ds, fs, hf, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, S.fw(fs), Bk.Term.Lab{k}, S.fw(fs), Cx.Pg.steps{0n, em}), {==}, S.mid.fr(ds, kf, S.kst(ds, S.Cf.ret{Gh.G.lab{j}, Con{S.Fr.mina{Gh.G.lab{i}}, fs}}, kf), S.kst(ds, S.Cf.ret{Gh.G.lab{k}, fs}, kf), fs, hf, (0n, ({==}, ({==}, (%Equal.sym(Maybe<Bk.Term>, El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), Some{Bk.Term.Lab{k}}, em) : {Cd.Step.min.of(_, S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.ret(Cd.Val.lab{k}, S.kfs(Nv.Sigs.of(ds), fs, kf)) : Cd.Step}; {==} : {Cd.Step.min(Cd.Val.lab{i}, Cd.Val.lab{j}, S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.ret(Cd.Val.lab{k}, S.kfs(Nv.Sigs.of(ds), fs, kf)) : Cd.Step})))))}
     case None{} _:
       min.st(ds, kf, Gh.G.lab{j}, fs, {==}, {==}, hf, Gh.G.lab{i}, {==}, {==},
         (%Equal.sym(Maybe<Bk.Quan>, El.Quan.read(i), None{}, ep) : {Cd.Step.min.of(El.Eval.meet.of(_, El.Quan.read(j)), S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.stuck{} : Cd.Step}; {==} : {Cd.Step.min(Cd.Val.lab{i}, Cd.Val.lab{j}, S.kfs(Nv.Sigs.of(ds), fs, kf)) == Cd.Step.stuck{} : Cd.Step}),

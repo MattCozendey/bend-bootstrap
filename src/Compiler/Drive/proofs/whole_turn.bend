@@ -3,12 +3,13 @@
 #
 # A turn of a session starts with the function that waits for the answer and the bytes of the answer (Nu.Turn.start). In
 # the whole code that function is the whole of the one of the code, and the bytes are whole; so the run of a turn of the
-# whole code is the whole of the run of the turn (./whole_prim.bend's run.whole), with as many words at each block.
+# whole code is the whole of the run of the turn, with as many words at each block.
 
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
+import ../../Build/proofs/whole.bend as Bw
 import ../../Code/proofs/whole.bend as W
 import ../../Code/proofs/kinds.bend as Kc
 import ../../Naive/impl.bend as Nv
@@ -18,13 +19,6 @@ import ../../Code/proofs/run.bend as Rc
 import ../../Code/proofs/fine.bend as Fi
 import ../../Code/proofs/book.bend as Bo
 import ./whole_prim.bend as Wp
-
-def Val.may(k: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
-  match k:
-    case Some{f}:
-      Some{W.Val.all(f)}
-    case None{}:
-      None{}
 
 # the start of a turn of the whole code of ds (Nu.Turn.start, on W.Defs.whole)
 def Turn.start(k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: List<&2, Word(8n)>) -> Cd.Step:
@@ -64,92 +58,20 @@ def bytes.whole(i: List<&2, Word(8n)>) -> Wp.Whole(Sp.Val.of(Pg.Program.bytes(i)
     case Con{+b, +rest}:
       ctor2.whole(Pg.Program.name.con(), Pg.Program.word(8n, b), Pg.Program.bytes(rest), word.whole(8n, b), bytes.whole(rest))
 
-def if.whole(b: Bool, +st: Cd.State) -> {Cd.Step.if(b, W.State.whole(st)) == W.Step.whole(Cd.Step.if(b, st)) : Cd.Step}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def call.all(m: Maybe<&2, Cd.Def>, +xs: Cd.Val, +kf: List<&2, Cd.Frame>) -> {Cd.Step.call(Wp.Def.may(m), W.Val.all(xs), W.Frames.whole(kf)) == W.Step.whole(Cd.Step.call(m, xs, kf)) : Cd.Step}:
-  match m:
-    case Some{Cd.Def.fun{_, _, _}}:
-      {==}
-    case Some{Cd.Def.run{_, _}}:
-      {==}
-    case None{}:
-      {==}
-
-def append.all(vs: Cd.Val, +ys: Cd.Val) -> {W.Val.all(Cd.Val.append(vs, ys)) == Cd.Val.append(W.Val.all(vs), W.Val.all(ys)) : Cd.Val}:
-  match vs:
-    case Cd.Val.con{+a, +b}:
-      %Equal.sym(Cd.Val, W.Val.all(Cd.Val.append(b, ys)), Cd.Val.append(W.Val.all(b), W.Val.all(ys)), append.all(b, ys)) : {Cd.Val.con{W.Val.all(a), _} == Cd.Val.con{W.Val.all(a), Cd.Val.append(W.Val.all(b), W.Val.all(ys))} : Cd.Val}
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-
-def pap.whole(b: Bool, +kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, +vs: Cd.Val, +d: Bool, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.app.pap(b, W.Defs.whole(kd), k, W.Val.all(vs), d, W.Val.all(x), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.app.pap(b, kd, k, vs, d, x, fs)) : Cd.Step}:
-  match b:
-    case True{}:
-      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd), k), Wp.Def.may(Cd.Def.find(kd, k)), Wp.find.whole(kd, k)) : {Cd.Step.call(_, Cd.Val.append(W.Val.all(vs), Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{W.Val.all(x), Cd.Val.nil{}}}), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)) : Cd.Step}
-      %append.all(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}) : {Cd.Step.call(Wp.Def.may(Cd.Def.find(kd, k)), _, W.Frames.whole(fs)) == W.Step.whole(Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)) : Cd.Step}
-      call.all(Cd.Def.find(kd, k), Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)
-    case False{}:
-      {==}
-
-# an application in the whole code of the whole of a function is the whole of the application
-def app.whole(+kd: List<&2, Cd.Def>, +d: Bool, f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.app(W.Defs.whole(kd), d, W.Val.all(f), W.Val.all(x), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.app(kd, d, f, x, fs)) : Cd.Step}:
-  match f:
-    case Cd.Val.fun{+d2, +g, +vs}:
-      %Wp.snoc.all(vs, x) : {Cd.Step.if(Cd.Bool.is_eq(d, d2), Cd.State{Cd.Code.whole(g), _, W.Frames.whole(fs)}) == W.Step.whole(Cd.Step.if(Cd.Bool.is_eq(d, d2), Cd.State{g, Cd.Val.snoc(vs, x), fs})) : Cd.Step}
-      if.whole(Cd.Bool.is_eq(d, d2), Cd.State{g, Cd.Val.snoc(vs, x), fs})
-    case Cd.Val.pap{+k, +d2, +vs}:
-      pap.whole(Cd.Bool.is_eq(d, d2), kd, k, vs, d, x, fs)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
 # the start of a turn of the whole code, after the whole of the function k, is the whole of the start
-def start.whole(k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> {Turn.start(Val.may(k), ds, i) == W.Step.whole(Nu.Turn.start(k, ds, i)) : Cd.Step}:
+def start.whole(k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> {Turn.start(W.Mb.all(k), ds, i) == W.Step.whole(Nu.Turn.start(k, ds, i)) : Cd.Step}:
   match k:
     case None{}:
       Equal.sym(Cd.Step, W.Step.whole(Sp.Book.begin(ds, i)), Sp.Book.begin(ds, i), W.begin.whole(ds, i))
     case Some{+f}:
       %bytes.whole(i) : {Cd.Step.app(W.Defs.whole(Nv.Book.code(ds)), False{}, W.Val.all(f), _, Nil{}) == W.Step.whole(Cd.Step.app(Nv.Book.code(ds), False{}, f, Sp.Val.of(Pg.Program.bytes(i)), Nil{})) : Cd.Step}
-      app.whole(Nv.Book.code(ds), False{}, f, Sp.Val.of(Pg.Program.bytes(i)), Nil{})
+      W.app(Nv.Book.code(ds), False{}, f, Sp.Val.of(Pg.Program.bytes(i)), Nil{})
 
 # FACT: the run of a turn of the whole code is the whole of the run of the turn, where its start's kinds hold
 def turn.whole(n: Nat, +ds: List<&2, Bk.Def>, +k: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +w: Kc.Wp(Nu.Turn.start(k, ds, i), Nv.Book.code(ds))) ->
-  {Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), Turn.start(Val.may(k), ds, i)) == W.Step.whole(Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i))) : Cd.Step}:
-  %Equal.sym(Cd.Step, Turn.start(Val.may(k), ds, i), W.Step.whole(Nu.Turn.start(k, ds, i)), start.whole(k, ds, i)) : {Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), _) == W.Step.whole(Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i))) : Cd.Step}
-  Wp.run.whole(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i), Bo.book.k(ds), w)
+  {Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), Turn.start(W.Mb.all(k), ds, i)) == W.Step.whole(Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i))) : Cd.Step}:
+  %Equal.sym(Cd.Step, Turn.start(W.Mb.all(k), ds, i), W.Step.whole(Nu.Turn.start(k, ds, i)), start.whole(k, ds, i)) : {Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), _) == W.Step.whole(Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i))) : Cd.Step}
+  Bw.run.go(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i), Bo.book.k(ds), w)
 
 # and holds as many words at the end of each block
 def words.whole(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +p: Kc.Dfs(kd, kd), +w: Kc.Wp(s, kd)) ->

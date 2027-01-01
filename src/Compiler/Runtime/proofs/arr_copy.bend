@@ -27,8 +27,6 @@ import ./arr_fill.bend as Af
 import ./arr_row.bend as Aw
 import ./arr_cell.bend as Ac
 
-import ./gc_num.bend as Gn
-import ../../../Shared/proofs/half.bend as H
 import ./arr_tree.bend as At
 import ./arr_room.bend as Ar
 import ./arr_seal.bend as Ase
@@ -232,7 +230,7 @@ def all.args(t: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.
       +m1 = {Nt.Wds.cons(x1, Some{l2}) : Maybe<&2, List<&2, Nt.Wd>>}
       Ao.cons(Some{w}, w, Nt.Wds.cons(Some{Nt.Wd.num{0n}}, Nt.Wds.cons(Some{Nt.Wd.num{n}}, m1)), Con{Nt.Wd.num{0n}, Con{Nt.Wd.num{n}, l1}}, {==},
         Ao.cons(Some{Nt.Wd.num{0n}}, Nt.Wd.num{0n}, Nt.Wds.cons(Some{Nt.Wd.num{n}}, m1), Con{Nt.Wd.num{n}, l1}, {==}, Ao.cons(Some{Nt.Wd.num{n}}, Nt.Wd.num{n}, m1, l1, {==},
-          Ao.cons(x1, Nt.Wd.adr{3n+b}, Some{l2}, l2, at.exp(b, r, 0n, end, c, L.lin([b, end, Nat.mul(n, r)], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==})), {==}))))
+          Ao.cons(x1, Nt.Wd.adr{3n+b}, Some{l2}, l2, at.exp(b, r, 0n, end, c, L.le.skip(3n, Nat.mul(n, r), b, end, hi)), {==}))))
 
 def put.args(u: Nt.State, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +b: Nat, +v: Nt.Wd, +tw: Nt.Wd, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +in: Sp.Le(Nat.add(r, Ag.Place(r, i, b)), end)) ->
   {Nt.State.exps(u, [Rt.L(2n), Copy.at(Rt.L(1n)), Rt.N(0n), Rt.L(5n)], Copy.ls(w, i, v, tw, n, r, [Nt.Wd.num{b}, Nt.Wd.num{0n}])) == Some{[v, Nt.Wd.adr{Ag.Place(r, i, b)}, Nt.Wd.num{0n}, Nt.Wd.num{r}]} : Maybe<&2, List<&2, Nt.Wd>>}:
@@ -439,7 +437,7 @@ def copy.some(+q: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +i: Nat, +v: Nt.Wd
   +nx = {Ac.mul.up(n, r, L.fst(Sp.Le(1n, r), Sp.Le(r, 8n), Ad2.sh.most(t, good.sh(t, k, i, s0, ea, w, good)))) : Sp.Le(n, xx)}
   +sz = {Ft.below(Ase.Size(t, n), end, c, K.le.trans(Ase.Size(t, n), Nat.add(Ase.Size(t, n), b), end, K.le.add(Ase.Size(t, n), b), hi)) : {Nt.Nat.fits(A.Block.size(r, n)) == True{} : Bool}}
   +fr = {Ft.fits.le(r, 8, L.snd(Sp.Le(1n, r), Sp.Le(r, 8n), Ad2.sh.most(t, good.sh(t, k, i, s0, ea, w, good)))) : {Nt.Nat.fits(r) == True{} : Bool}}
-  +fb = {Ft.below(b, end, c, L.lin([b, end, xx], L.V{0n}, L.V{1n}, [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (hz, Unit{}), {==})) : {Nt.Nat.fits(b) == True{} : Bool}}
+  +fb = {Ft.below(b, end, c, L.le.skip(0n, 3n+xx, b, end, hz)) : {Nt.Nat.fits(b) == True{} : Bool}}
   +run = Copy.run(3n+q, wa, i, v, tw, s, fs)
   +ls = Copy.ls(wa, i, v, tw, n, r, [Nt.Wd.num{b}])
   gives.up(ds, max, s, u, run, run, k, Copy.tree(t, k, i, s0, ea, w), mv,

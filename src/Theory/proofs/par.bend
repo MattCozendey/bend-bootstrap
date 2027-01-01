@@ -1,6 +1,5 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
 import ../impl.bend as Th
 
 # Reduction: its first facts

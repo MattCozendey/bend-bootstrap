@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
@@ -6,6 +7,8 @@ import ../Eval/key.bend as K
 import ./state.bend as S
 import ./data.bend as D
 import ./kernel.bend as Kr
+import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # Scopes
 # ======
@@ -24,16 +27,16 @@ type Known is Data:
 # the tags of default arms; dry: the tree is only built to count uses; again: it is built again;
 # dead: nothing here runs
 type Scope is Data:
-  Scope{c: T.Tab<Known>, d: U32, D: U32, cols: T.Term, self: U32, empty: List<&2, Kr.Ker>, sub: Bool, kq: T.Tab<T.Quan>,
+  Scope{c: Tr.Tree<Maybe<&2, Known>>, d: U32, D: U32, cols: T.Term, self: U32, empty: List<&2, Kr.Ker>, sub: Bool, kq: Tr.Tree<Maybe<&2, Bk.Quan>>,
     tags: List<&2, U32>, dry: Bool, again: Bool, dead: Bool}
 
 def Scope.first() -> Scope:
-  Scope{T.Tip{}, 0, 0, T.End{}, X.K.none, Nil{}, False{}, T.Tip{}, Nil{}, False{}, False{}, False{}}
+  Scope{Tr.Tree.none{}, 0, 0, T.End{}, X.K.none, Nil{}, False{}, Tr.Tree.none{}, Nil{}, False{}, False{}, False{}}
 
 def Scope.known(s: Scope, i: U32) -> Maybe<&2, Known>:
   match s:
     case Scope{c, _, _, _, _, _, _, _, _, _, _, _}:
-      T.Tab.get(Known, c, i)
+      Tr.Tree.get(~Known, c, i)
 
 def Scope.d(s: Scope) -> U32:
   match s:
@@ -65,10 +68,10 @@ def Scope.sub(s: Scope) -> Bool:
     case Scope{_, _, _, _, _, _, sub, _, _, _, _, _}:
       sub
 
-def Scope.quan(s: Scope, l: U32) -> Maybe<&2, T.Quan>:
+def Scope.quan(s: Scope, l: U32) -> Maybe<&2, Bk.Quan>:
   match s:
     case Scope{_, _, _, _, _, _, _, kq, _, _, _, _}:
-      T.Tab.get(T.Quan, kq, l)
+      Tr.Tree.get(~Bk.Quan, kq, l)
 
 def Scope.tags(s: Scope) -> List<&2, U32>:
   match s:
@@ -135,40 +138,57 @@ def Scope.below(s: Scope, r: Scope) -> Scope:
 def Scope.blank(s: Scope, cols: T.Term) -> Scope:
   match s:
     case Scope{_, _, D, _, self, empty, _, kq, tags, dry, again, dead}:
-      Scope{T.Tip{}, 0, D, cols, self, empty, False{}, kq, tags, dry, again, dead}
+      Scope{Tr.Tree.none{}, 0, D, cols, self, empty, False{}, kq, tags, dry, again, dead}
 
 # the next variable of the source is k
 def Scope.add(s: Scope, k: Known) -> Scope:
   match s:
     case Scope{c, +d, D, cols, self, empty, sub, kq, tags, dry, again, dead}:
-      Scope{T.Tab.put(Known, c, d, k), U32.add(d, 1), D, cols, self, empty, sub, kq, tags, dry, again, dead}
+      Scope{Tr.Tree.add(~Known, c, d, k), U32.add(d, 1), D, cols, self, empty, sub, kq, tags, dry, again, dead}
 
 # the next variable of the source is o
 def Scope.bind(s: Scope, o: Kr.Ker, A: Maybe<&2, T.Term>, v: Maybe<&2, T.Term>) -> Scope:
   Scope.add(s, Known{o, A, v, None{}})
 
 # a binder of the kernel that no variable of the source has
-def Scope.hide(s: Scope, q: Maybe<&2, T.Quan>) -> Scope:
+def Scope.hide(s: Scope, q: Maybe<&2, Bk.Quan>) -> Scope:
   match s q:
     case Scope{c, d, D, cols, self, empty, sub, kq, tags, dry, again, dead} None{}:
       Scope{c, d, U32.add(D, 1), cols, self, empty, sub, kq, tags, dry, again, dead}
     case Scope{c, d, +D, cols, self, empty, sub, kq, tags, dry, again, dead} Some{q}:
-      Scope{c, d, U32.add(D, 1), cols, self, empty, sub, T.Tab.put(T.Quan, kq, D, q), tags, dry, again, dead}
+      Scope{c, d, U32.add(D, 1), cols, self, empty, sub, Tr.Tree.add(~Bk.Quan, kq, D, q), tags, dry, again, dead}
 
 # a binder of both
-def Scope.var(+s: Scope, A: Maybe<&2, T.Term>, q: Maybe<&2, T.Quan>) -> Scope:
+def Scope.var(+s: Scope, A: Maybe<&2, T.Term>, q: Maybe<&2, Bk.Quan>) -> Scope:
   Scope.bind(Scope.hide(s, q), Kr.Ker.var{Scope.D(s)}, A, None{})
 
 # the same for the let of the value w
-def Scope.let(+s: Scope, A: Maybe<&2, T.Term>, q: T.Quan, w: Kr.Ker) -> Scope:
+def Scope.let(+s: Scope, A: Maybe<&2, T.Term>, q: Bk.Quan, w: Kr.Ker) -> Scope:
   Scope.add(Scope.hide(s, Some{q}), Known{Kr.Ker.var{Scope.D(s)}, A, None{}, Some{w}})
 
 # the same for a variable that is free if two (Ker.free)
-def Scope.var_as(+s: Scope, two: Bool, A: Maybe<&2, T.Term>, q: Maybe<&2, T.Quan>) -> Scope:
+def Scope.var_as(+s: Scope, two: Bool, A: Maybe<&2, T.Term>, q: Maybe<&2, Bk.Quan>) -> Scope:
   Scope.bind(Scope.hide(s, q), Bool.pick(Kr.Ker, two, Kr.Ker.free(Kr.Ker.var{Scope.D(s)}), Kr.Ker.var{Scope.D(s)}), A, None{})
 
 # Moves
 # -----
+
+def Ker.move.raw(o: Kr.Ker, +a: U32, +b: U32) -> Kr.Ker:
+  match o:
+    case Kr.Ker.var{+l}:
+      Kr.Ker.var{Bool.pick(U32, U32.is_eq(l, a), b, l)}
+    case Kr.Ker.app{q, f, x}:
+      Kr.Ker.app{q, Ker.move.raw(f, a, b), Ker.move.raw(x, a, b)}
+    case Kr.Ker.tup{q, x, y}:
+      Kr.Ker.tup{q, Ker.move.raw(x, a, b), Ker.move.raw(y, a, b)}
+    case Kr.Ker.prj{h}:
+      Kr.Ker.prj{Ker.move.raw(h, a, b)}
+    case Kr.Ker.ann{x, X}:
+      Kr.Ker.ann{Ker.move.raw(x, a, b), Ker.move.raw(X, a, b)}
+    case Kr.Ker.use{_, x}:
+      Ker.move.raw(x, a, b)
+    case o:
+      o
 
 def Ker.move(o: Kr.Ker, +a: U32, +b: U32) -> Kr.Ker:
   match o:
@@ -183,7 +203,7 @@ def Ker.move(o: Kr.Ker, +a: U32, +b: U32) -> Kr.Ker:
     case Kr.Ker.ann{x, X}:
       Kr.Ker.ann{Ker.move(x, a, b), Ker.move(X, a, b)}
     case Kr.Ker.use{_, x}:
-      Kr.Ker.free(Ker.move(x, a, b))
+      Kr.Ker.free(Ker.move.raw(x, a, b))
     case o:
       o
 
@@ -201,19 +221,21 @@ def Known.move(m: Maybe<&2, Known>, a: U32, b: U32) -> Maybe<&2, Known>:
     case None{}:
       None{}
 
-def Knowns.move(c: T.Tab<Known>, +a: U32, +b: U32) -> T.Tab<Known>:
-  match c:
-    case T.Tip{}:
-      T.Tip{}
-    case T.Bin{m, l, r}:
-      T.Bin{Known.move(m, a, b), Knowns.move(l, a, b), Knowns.move(r, a, b)}
+def Known.move.pair(ab: Sigma<&2, &2, U32, _ => U32>, m: Maybe<&2, Known>) -> Maybe<&2, Known>:
+  match ab:
+    case Tuple{a, b}:
+      Known.move(m, a, b)
+
+def Knowns.move(c: Tr.Tree<Maybe<&2, Known>>, a: U32, b: U32) -> Tr.Tree<Maybe<&2, Known>>:
+  Tr.Tree.map(~Maybe<&2, Known>, ~Maybe<&2, Known>, ~Sigma<&2, &2, U32, _ => U32>, ~Known.move.pair, Tuple{a, b}, c)
 
 def Tags.move(ts: List<&2, U32>, +a: U32, +b: U32) -> List<&2, U32>:
   match ts:
     case Nil{}:
       Nil{}
     case Con{+t, r}:
-      Con{t, List.append(&2, U32, Bool.pick(List<&2, U32>, U32.is_eq(t, a), [b], Nil{}), Tags.move(r, a, b))}
+      +tail = Tags.move(r, a, b)
+      Con{t, Bool.pick(List<&2, U32>, U32.is_eq(t, a), Con{b, tail}, tail)}
 
 # the variable of the kernel at the level a is at b from here on
 def Scope.move(s: Scope, +a: U32, +b: U32) -> Scope:
@@ -227,7 +249,7 @@ def Convoy.bind(cv: List<&2, U32>, +s: Scope, f: Scope -> S.C(Kr.Ker)) -> S.C(Kr
     case Nil{}:
       f(s)
     case Con{+l, r}:
-      +q = Maybe.default(&2, T.Quan, Scope.quan(s, l), T.Q1{})
+      +q = Maybe.default(&2, Bk.Quan, Scope.quan(s, l), Bk.Quan.Q1{})
       +b = Scope.D(s)
       do S.C<Kr.Ker>:
         o : Kr.Ker <- Convoy.bind(r, Scope.move(Scope.hide(s, Some{q}), l, b), f)
@@ -338,7 +360,7 @@ def Term.is_node(t: T.Term) -> Bool:
 
 # λy => t(y), at the function type f
 def Term.eta(t: T.Term, +f: S.Fun) -> T.Term:
-  T.At{T.Lam{T.Q1{}, S.B.x, T.Bnd{S.B.f, t, T.Bnd{S.B.g, S.Fun.lam(f), T.Nul{}}},
+  T.At{T.Lam{Bk.Quan.Q1{}, S.B.x, T.Bnd{S.B.f, t, T.Bnd{S.B.g, S.Fun.lam(f), T.Nul{}}},
     T.At{T.Ap{T.Var{S.B.f}, T.Var{S.B.x}}, T.Ap{T.Var{S.B.g}, T.Var{S.B.x}}}}, S.Fun.term(f)}
 
 # the head of a call, with its type, and its arguments. A head whose type is written stays as it is
@@ -352,12 +374,19 @@ def Spine.go(n: Nat, h: T.Term, t: T.Term, xs: T.Term, +m: H.Heap) -> T.Spine:
 def C.spine(+t: T.Term) -> S.C(T.Spine):
   S.C.read(T.Spine, +s => Spine.go(H.Fuel, t, Term.placed(H.Fuel, Term.look(S.St.heap(s), t), S.St.heap(s)), T.End{}, S.St.heap(s)))
 
-def Adt.gone(cs: List<&2, T.Con>, +r: List<&2, U32>) -> Bool:
+def Adt.gone.set(cs: List<&2, T.Con>, +rs: Se.Keys()) -> Bool:
   match cs:
     case Nil{}:
       True{}
     case Con{T.Cst{k, _, _}, cs}:
-      Bool.and(D.U32s.has(r, k), Adt.gone(cs, r))
+      Bool.and(Se.Keys.has(rs, k), Adt.gone.set(cs, rs))
+
+def Adt.gone(cs: List<&2, T.Con>, r: List<&2, U32>) -> Bool:
+  match r:
+    case Nil{}:
+      List.is_empty(&2, T.Con, cs)
+    case Con{k, more}:
+      Adt.gone.set(cs, Se.Keys.of_list(Con{k, more}))
 
 def Tld.gone(t: Maybe<&2, T.Tld>, r: List<&2, U32>) -> Bool:
   match t:
@@ -478,7 +507,7 @@ def Snf.go(n: Nat, j: Nj, +d: U32) -> S.C(T.Term):
       do S.C<T.Term>:
         g : T.Term <- Snf.go(p, Nj.term{T.Term.at(i, T.Var{d}, e, f)}, U32.add(d, 1))
         # the source uses the variable as often as it may: what is written out here can use it more often
-        return T.Lam{T.Q2{}, d, T.Nul{}, g}
+        return T.Lam{Bk.Quan.Q2{}, d, T.Nul{}, g}
     case 1n+p Nj.of{T.Ap{T.Ref{k}, x}}:
       S.C.bind(T.Term, T.Term, Snf.go(p, Nj.term{x}, d), y => S.C.pure(T.Term, T.Ap{T.Ref{k}, y}))
     case 1n++p Nj.of{T.Ap{f, x}}:
@@ -611,22 +640,22 @@ type Sub is Data:
 def Subs() -> Data:
   List<&2, Sub>
 
-def Quan.num(q: T.Quan) -> U32:
+def Quan.num(q: Bk.Quan) -> U32:
   match q:
-    case T.Q0{}:
+    case Bk.Quan.Q0{}:
       0
-    case T.Q1{}:
+    case Bk.Quan.Q1{}:
       1
-    case T.Q2{}:
+    case Bk.Quan.Q2{}:
       2
 
-def Nums.same(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
-  match xs ys:
-    case Nil{} Nil{}:
+def Nums.same(xs: List<&2, U32>, same: Bool, ys: List<&2, U32>) -> Bool:
+  match xs same ys:
+    case Nil{} True{} Nil{}:
       True{}
-    case Con{x, r} Con{y, s}:
-      Bool.and(U32.is_eq(x, y), Nums.same(r, s))
-    case _ _:
+    case Con{x, r} True{} Con{y, s}:
+      Nums.same(r, U32.is_eq(x, y), s)
+    case _ _ _:
       False{}
 
 # the parts js, unless ok is false: then the terms differ
@@ -659,7 +688,7 @@ def Subs.of(a: T.Term, b: T.Term, +d: U32) -> Maybe<&2, Subs>:
     case T.Ap{f, x} T.Ap{g, y}:
       Some{[Sub.head{f, g, d}, Sub.term{x, y, d}]}
     case T.Adt{k, xs, r} T.Adt{j, ys, s}:
-      Subs.when(Bool.and(U32.is_eq(k, j), Nums.same(r, s)), [Sub.args{xs, ys, d}])
+      Subs.when(Nums.same(r, U32.is_eq(k, j), s), [Sub.args{xs, ys, d}])
     case T.Ctr{k, xs} T.Ctr{j, ys}:
       Subs.when(U32.is_eq(k, j), [Sub.args{xs, ys, d}])
     case T.Eql{a, x, X} T.Eql{b, y, Y}:
@@ -677,7 +706,7 @@ def Subs.of(a: T.Term, b: T.Term, +d: U32) -> Maybe<&2, Subs>:
     case T.Wrd{k, v} T.Wrd{j, w}:
       Subs.when(Bool.and(U32.is_eq(k, j), U32.is_eq(v, w)), Nil{})
     case T.Str{x} T.Str{y}:
-      Subs.when(Nums.same(x, y), Nil{})
+      Subs.when(Nums.same(x, True{}, y), Nil{})
     case T.Qnt{} T.Qnt{}:
       Some{Nil{}}
     case T.Efq{} T.Efq{}:
@@ -767,7 +796,7 @@ def Quan.kind(m: Maybe<&2, T.Term>) -> U32:
   match m:
     case None{}:
       0
-    case Some{T.Qan{T.Q2{}}}:
+    case Some{T.Qan{Bk.Quan.Q2{}}}:
       2
     case Some{_}:
       1

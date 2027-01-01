@@ -5,6 +5,7 @@ import ../impl.bend as C
 import ../laws.bend as L
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
+import ./ctx.bend as Ctx
 
 # The core that stays, as Data
 # ============================
@@ -14,10 +15,10 @@ import ../solver_spec.bend as Sp
 # often as it needs.
 
 def Cmds() -> Data:
-  List<&2, List<&2, Word(8n)>>
+  Ctx.Names()
 
 # the core after the commands m, with the index of each def of ds; none: no core
-def Stay.from(m: Maybe<&2, Cmds()>, +ds: List<&2, Bk.Def>) -> V.Stay:
+def Stay.from(m: Maybe<&2, Cmds()>, +ds: Ctx.Defs()) -> V.Stay:
   match m:
     case None{}:
       V.Stay.none{}
@@ -25,18 +26,18 @@ def Stay.from(m: Maybe<&2, Cmds()>, +ds: List<&2, Bk.Def>) -> V.Stay:
       V.Stay.kept{L.Core.after(cs, C.Core.first()), V.At.of(ds, 0)}
 
 # the commands give the book ds
-def Reads(m: Maybe<&2, Cmds()>, ds: List<&2, Bk.Def>) -> Data:
+def Reads(m: Maybe<&2, Cmds()>, ds: Ctx.Defs()) -> Data:
   match m:
     case None{}:
       Unit
     case Some{cs}:
-      {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+      {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<Ctx.Defs()>}
 
 # st is the core after the commands m
-type Copy<-st: V.Stay, -ds: List<&2, Bk.Def>> is Data:
+type Copy<-st: V.Stay, -ds: Ctx.Defs()> is Data:
   Copy{m: Maybe<&2, Cmds()>, e: {st == Stay.from(m, ds) : V.Stay}, read: Reads(m, ds)}
 
-def copy(st: V.Stay, -ds: List<&2, Bk.Def>, h: Sp.Stay.Ok(st, ds)) -> Copy<st, ds>:
+def copy(st: V.Stay, -ds: Ctx.Defs(), h: Sp.Stay.Ok(st, ds)) -> Copy<st, ds>:
   match st h:
     case V.Stay.none{} _:
       Copy{None{}, {==}, Unit{}}
@@ -46,7 +47,7 @@ def copy(st: V.Stay, -ds: List<&2, Bk.Def>, h: Sp.Stay.Ok(st, ds)) -> Copy<st, d
       Copy{Some{cs}, {==}, read}
 
 # the core built again has the book
-def from_ok(m: Maybe<&2, Cmds()>, +ds: List<&2, Bk.Def>, read: Reads(m, ds)) -> Sp.Stay.Ok(Stay.from(m, ds), ds):
+def from_ok(m: Maybe<&2, Cmds()>, +ds: Ctx.Defs(), read: Reads(m, ds)) -> Sp.Stay.Ok(Stay.from(m, ds), ds):
   match m:
     case None{}:
       Unit{}

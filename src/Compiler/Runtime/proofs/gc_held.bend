@@ -4,10 +4,12 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
 import ./gc_keep.bend as Kp
+import ../../../Shared/proofs/nums.bend as Nu
 
 # the word w does not point to a word between lo and hi
 def Still(+lo: Nat, +hi: Nat, w: Nt.Wd) -> Data:
@@ -37,94 +39,27 @@ def Plain(+lo: Nat, +hi: Nat, +w: Nt.Wd) -> Data:
   Sp.And({Nt.Test.run(Nt.Test.ptr{}, w, any()) == Some{False{}} : Maybe<&2, Bool>}, Still(lo, hi, w))
 
 def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
-  match w:
-    case Nt.Wd.ctor{+x}:
-      ({==}, {==})
-    case Nt.Wd.odd{+x}:
-      ({==}, {==})
-    case Nt.Wd.lab{+x}:
-      ({==}, {==})
-    case Nt.Wd.rfl{}:
-      ({==}, {==})
-    case Nt.Wd.opq{}:
-      ({==}, {==})
-    case Nt.Wd.nil{}:
-      ({==}, {==})
-    case Nt.Wd.nat{+x}:
-      ({==}, {==})
-    case Nt.Wd.word{+x, +z}:
-      ({==}, {==})
-    case Nt.Wd.u32{+x}:
-      ({==}, {==})
-    case Nt.Wd.fun{+x}:
-      ({==}, {==})
-    case Nt.Wd.exp{+x}:
-      ({==}, {==})
-    case Nt.Wd.hdr{+x, +z}:
-      ({==}, {==})
-    case Nt.Wd.ptr{+x, +z, +u, +uw1732}:
-      K.ff(Quiet(Nt.Wd.ptr{x, z, u, uw1732}), h)
-    case Nt.Wd.none{}:
-      K.ff(Quiet(Nt.Wd.none{}), h)
-    case Nt.Wd.fwd{+x}:
-      K.ff(Quiet(Nt.Wd.fwd{x}), h)
-    case Nt.Wd.adr{+x}:
-      K.ff(Quiet(Nt.Wd.adr{x}), h)
-    case Nt.Wd.num{+x}:
-      K.ff(Quiet(Nt.Wd.num{x}), h)
-    case Nt.Wd.slot{+x, +z}:
-      K.ff(Quiet(Nt.Wd.slot{x, z}), h)
-    case Nt.Wd.raw{+x}:
-      K.ff(Quiet(Nt.Wd.raw{x}), h)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff(Quiet(Nt.Wd.flat{ws, pg}), h)
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw1733}:
-      ({==}, {==})
+  Nv.wd.at.f(Nu.n17(), K.P2(Bool, Maybe<&2, Bool>), w,
+    u => Bool.pick(K.P2(Bool, Maybe<&2, Bool>), Sp.Wd.is_plain(u), (Wd.is_fwd(u), Nt.Test.run(Nt.Test.fwd{}, u, any())), (False{}, Some{False{}})),
+    _ => (False{}, Some{False{}}),
+    u => r => {Sp.Wd.is_plain(u) == True{} : Bool} -> {Bool.pick(K.P2(Bool, Maybe<&2, Bool>), Sp.Wd.is_plain(u), (Wd.is_fwd(u), Nt.Test.run(Nt.Test.fwd{}, u, any())), (False{}, Some{False{}})) == r : K.P2(Bool, Maybe<&2, Bool>)} -> Quiet(u),
+    +u => hp => eq =>
+      +e = {(%hp : {Bool.pick(K.P2(Bool, Maybe<&2, Bool>), _, (Wd.is_fwd(u), Nt.Test.run(Nt.Test.fwd{}, u, any())), (False{}, Some{False{}})) == (False{}, Some{False{}}) : K.P2(Bool, Maybe<&2, Bool>)}; eq) : {(Wd.is_fwd(u), Nt.Test.run(Nt.Test.fwd{}, u, any())) == (False{}, Some{False{}}) : K.P2(Bool, Maybe<&2, Bool>)}}
+      (Equal.cong(K.P2(Bool, Maybe<&2, Bool>), Bool, p => K.p2.fst(Bool, Maybe<&2, Bool>, p), (Wd.is_fwd(u), Nt.Test.run(Nt.Test.fwd{}, u, any())), (False{}, Some{False{}}), e),
+       Equal.cong(K.P2(Bool, Maybe<&2, Bool>), Maybe<&2, Bool>, p => K.p2.snd(Bool, Maybe<&2, Bool>, p), (Wd.is_fwd(u), Nt.Test.run(Nt.Test.fwd{}, u, any())), (False{}, Some{False{}}), e)),
+    {==}, _ => _ => _ => _ => _ => _ => ({==}, {==}))(h, {==})
 
-def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Plain(lo, hi, w):
-  match w:
-    case Nt.Wd.ctor{+x}:
-      ({==}, Unit{})
-    case Nt.Wd.odd{+x}:
-      ({==}, Unit{})
-    case Nt.Wd.lab{+x}:
-      ({==}, Unit{})
-    case Nt.Wd.rfl{}:
-      ({==}, Unit{})
-    case Nt.Wd.opq{}:
-      ({==}, Unit{})
-    case Nt.Wd.nil{}:
-      ({==}, Unit{})
-    case Nt.Wd.nat{+x}:
-      ({==}, Unit{})
-    case Nt.Wd.word{+x, +z}:
-      ({==}, Unit{})
-    case Nt.Wd.u32{+x}:
-      ({==}, Unit{})
-    case Nt.Wd.fun{+x}:
-      ({==}, Unit{})
-    case Nt.Wd.exp{+x}:
-      ({==}, Unit{})
-    case Nt.Wd.hdr{+x, +z}:
-      ({==}, Unit{})
-    case Nt.Wd.ptr{+x, +z, +u, +uw1734}:
-      K.ff(Plain(lo, hi, Nt.Wd.ptr{x, z, u, uw1734}), h)
-    case Nt.Wd.none{}:
-      K.ff(Plain(lo, hi, Nt.Wd.none{}), h)
-    case Nt.Wd.fwd{+x}:
-      K.ff(Plain(lo, hi, Nt.Wd.fwd{x}), h)
-    case Nt.Wd.adr{+x}:
-      K.ff(Plain(lo, hi, Nt.Wd.adr{x}), h)
-    case Nt.Wd.num{+x}:
-      K.ff(Plain(lo, hi, Nt.Wd.num{x}), h)
-    case Nt.Wd.slot{+x, +z}:
-      K.ff(Plain(lo, hi, Nt.Wd.slot{x, z}), h)
-    case Nt.Wd.raw{+x}:
-      K.ff(Plain(lo, hi, Nt.Wd.raw{x}), h)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff(Plain(lo, hi, Nt.Wd.flat{ws, pg}), h)
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw1735}:
-      ({==}, Unit{})
+def plain.still(+lo: Nat, +hi: Nat, +w: Nt.Wd, +h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Plain(lo, hi, w):
+  (Nv.wd.at.f(Nu.n17(), Maybe<&2, Bool>, w,
+    u => Bool.pick(Maybe<&2, Bool>, Sp.Wd.is_plain(u), Nt.Test.run(Nt.Test.ptr{}, u, any()), Some{False{}}),
+    _ => Some{False{}},
+    u => r => {Sp.Wd.is_plain(u) == True{} : Bool} -> {Bool.pick(Maybe<&2, Bool>, Sp.Wd.is_plain(u), Nt.Test.run(Nt.Test.ptr{}, u, any()), Some{False{}}) == r : Maybe<&2, Bool>} -> {Nt.Test.run(Nt.Test.ptr{}, u, any()) == Some{False{}} : Maybe<&2, Bool>},
+    +u => hp => eq => (%hp : {Bool.pick(Maybe<&2, Bool>, _, Nt.Test.run(Nt.Test.ptr{}, u, any()), Some{False{}}) == Some{False{}} : Maybe<&2, Bool>}; eq),
+    {==}, _ => _ => _ => _ => _ => _ => {==})(h, {==}),
+   Nv.wd.at.f(0n, Data, w, u => Still(lo, hi, u), _ => Unit,
+    u => R => {Sp.Wd.is_plain(u) == True{} : Bool} -> R,
+    +_ => _ => Unit{}, {==},
+    +x => +z => +u => +uw => hp => K.ff(Still(lo, hi, Nt.Wd.ptr{x, z, u, uw}), hp))(h))
 
 def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => Sigma<Bool, o => {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}>>) -> Quiet(w):
   (a, (o, e)) = h

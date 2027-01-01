@@ -6,6 +6,9 @@
 # gives None{} for one that stands for nothing.
 
 import Base
+import ../../shared.bend as Cfg
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as Tn
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
@@ -300,16 +303,16 @@ def Ents.hole(es: List<&2, Dr.Ent>) -> Bool:
       False{}
 
 # the m entries of es, the last one first; one that es does not have is the empty one
-def Ix.list(+es: Dr.Ix, m: Nat) -> List<&2, Dr.Ent>:
+def Ix.list(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat) -> List<&2, Dr.Ent>:
   match m:
     case 0n:
       Nil{}
     case 1n+(+p):
-      Con{Maybe.default(&2, Dr.Ent, Dr.Ix.get(es, p), Dr.Ent.none()), Ix.list(es, p)}
+      Con{Maybe.default(&2, Dr.Ent, Tn.Tree.nat.get(~Dr.Ent, es, p), Dr.Ent.none()), Ix.list(es, p)}
 
 # the entry e of the name p is right for n values; k: whether the names before it are, for
 # the values that it leaves
-def Ent.right(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, k: Nat -> Bool) -> Bool:
+def Ent.right(e: Maybe<&2, Dr.Ent>, +es: Tr.Tree<Maybe<&2, Dr.Ent>>, +p: Nat, +n: Nat, k: Nat -> Bool) -> Bool:
   match e:
     case Some{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, _, None{}}}:
       Bool.and(Nat.is_eq(n, 1n+j), k(j))
@@ -320,12 +323,12 @@ def Ent.right(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, k: Nat -> Bool
 
 # es has m names for n values, each value once and in their order; a name that is no
 # value of the block is not built, and its sort is the one that its node has
-def Ents.are_right(+es: Dr.Ix, m: Nat, +n: Nat) -> Bool:
+def Ents.are_right(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat, +n: Nat) -> Bool:
   match m:
     case 0n:
       Nat.is_eq(n, 0n)
     case 1n+(+p):
-      Ent.right(Dr.Ix.get(es, p), es, p, n, j => Ents.are_right(es, p, j))
+      Ent.right(Tn.Tree.nat.get(~Dr.Ent, es, p), es, p, n, j => Ents.are_right(es, p, j))
 
 # the table t is right for a block that gets the values env; hole: the block does
 # not know the first one
@@ -375,17 +378,27 @@ def Env.book(E: Env) -> List<&2, Bk.Def>:
 def Env.defs(E: Env) -> List<&2, Cd.Def>:
   Bw.Book.made(Env.book(E))
 
+def Args.made(d: Maybe<&2, Bk.Def>) -> List<&2, Bool>:
+  match d:
+    case Some{Bk.Def{_, _, +v, _}}:
+      Fc.Def.args(Nv.Term.is_fun(v), v)
+    case None{}:
+      Nil{}
+
+def Args.of(ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> List<&2, Bool>:
+  Args.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)))
+
 # what is known of the def d of the book ds, as Build computes it
-def Info.made(d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>:
+def Info.made(~limits: Cfg.Limits, d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>:
   match d:
     case Some{+d0}:
-      Some{Fc.Def.info(d0, u => Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
+      Some{Fc.Def.info(~limits, d0, u => Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d0), Pm.Prims.at(Bd.Defs.of(ds), Bd.Def.name(d0)))}
     case None{}:
       None{}
 
 # what is known of the def k of the book ds
-def Info.of(+ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
-  Info.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
+def Info.of(~limits: Cfg.Limits, +ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
+  Info.made(~limits, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
 
 def Spec.find.if(hit: Bool, t: Dr.Tpl, rest: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, Dr.Tpl>:
   match hit:
@@ -469,9 +482,9 @@ def Spec.at(E: Env, f: Nt.Fn) -> Maybe<&2, Dr.Tpl>:
     case Env{_, ts} Nt.Fn.rt{+u}:
       Tpl.or(Rt.tpl(u), z => Spec.find(ts, Nt.Fn.rt{u}))
     case Env{bk, ts} Nt.Fn.def{Nt.Side.value{}, +k, +u}:
-      Tpl.or(Value.tpl(Fc.Info.args(Info.of(bk, k)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, u}))
+      Tpl.or(Value.tpl(Args.of(bk, k), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, u}))
     case Env{bk, ts} Nt.Fn.def{Nt.Side.tree{}, +k, +u}:
-      Tpl.or(Tree.tpl(Fc.Info.args(Info.of(bk, k)), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}))
+      Tpl.or(Tree.tpl(Args.of(bk, k), k, u), z => Spec.find(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}))
     case Env{_, ts} Nt.Fn.def{Nt.Side.call{}, k, u}:
       Spec.find(ts, Nt.Fn.def{Nt.Side.call{}, k, u})
 
@@ -719,6 +732,33 @@ def Stack.den(+E: Env, fs: List<&2, Fl.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
       Some{Nil{}}
     case Con{Fl.Frame{+f, +vs}, rest}:
       Frame.den(Spec.at(E, f), Env.defs(E), Fn.gets(E, f), vs, Val.den(E, vs), Stack.den(E, rest))
+
+# What a frame waits for
+# ----------------------
+
+# the values of the list v
+def Val.count(v: Cd.Val) -> Nat:
+  match v:
+    case Cd.Val.con{_, b}:
+      1n+Val.count(b)
+    case _:
+      0n
+
+# the first of the frames fs waits for a list
+def Top.waits(fs: List<&2, Cd.Frame>) -> Bool:
+  match fs:
+    case Con{Cd.Frame{f, vs}, _}:
+      Dr.List.waits(f, Val.count(vs))
+    case Nil{}:
+      False{}
+
+# the same of the frames m, if there are any
+def Tops.waits(m: Maybe<&2, List<&2, Cd.Frame>>) -> Bool:
+  match m:
+    case Some{fs}:
+      Top.waits(fs)
+    case None{}:
+      False{}
 
 # Places of a run of K
 # --------------------

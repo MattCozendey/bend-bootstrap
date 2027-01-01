@@ -6,9 +6,7 @@ import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/weak_good.bend as Wg
 import ../../../Shared/proofs/kit.bend as K
-import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
-import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
@@ -32,6 +30,7 @@ import ./solver_plain.bend as Pl
 import ./solver_trial.bend as Tr
 import ./solver_verdict.bend as Vd
 import ./solver_work.bend as W
+import ../../../Shared/proofs/bools.bend as Bos
 
 # A best result is a partial result
 # =================================
@@ -40,10 +39,10 @@ import ./solver_work.bend as W
 # goals.
 
 def Has(ks: Fi.Names(), k: Fi.Name()) -> Data:
-  {Th.Names.has(ks, k) == True{} : Bool}
+  Bos.True(Th.Names.has(ks, k))
 
 def Not(ks: Fi.Names(), k: Fi.Name()) -> Data:
-  {Th.Names.has(ks, k) == False{} : Bool}
+  Bos.False(Th.Names.has(ks, k))
 
 def Next(+ds: Fi.Defs(), +open: Fi.Names(), +all: Fi.Choices(), +new: Fi.News()) -> D.Instance:
   V.Instance.with(D.Instance{ds, open}, all, new)
@@ -175,13 +174,6 @@ def fill_nil(ds: Fi.Defs(), +open: Fi.Names()) -> {D.Defs.fill(ds, open, Nil{}) 
       %Equal.sym(Bk.Term, D.World.body(open, Nil{}, k, v), v, body_nil(open, k, v)) : {Con{Bk.Def{k, Q, _, o}, D.Defs.fill(rest, open, Nil{})} == Con{Bk.Def{k, Q, v, o}, rest} : Fi.Defs()}
       Equal.cong(Fi.Defs(), Fi.Defs(), x => Con{Bk.Def{k, Q, v, o}, x}, D.Defs.fill(rest, open, Nil{}), rest, fill_nil(rest, open))
 
-def lt_next(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+m:
-      lt_next(m)
-
 def with_in(b: Bool, +ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +k: Fi.Name(), +eb: {Th.Names.has(Sh.News.names(new), k) == b : Bool}, h: Has(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), k)) -> Has(Pl.Join(Sl.Defs.names(ds), Sh.News.names(new)), k):
   match b:
     case True{}:
@@ -193,7 +185,7 @@ def with_in(b: Bool, +ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +k: Fi.
 def free_not(+ds: Fi.Defs(), +open: Fi.Names(), +cs: Fi.Choices(), +new: Fi.News()) -> Not(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), T.Goals.free(D.Instance{ds, open}, new)):
   +ks = Pl.Join(Sl.Defs.names(ds), Sh.News.names(new))
   +n = T.Goals.free(D.Instance{ds, open}, new)
-  Fi.not_in(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), ks, n, Th.Names.has(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), n), {==}, Fl.too_long(Th.Names.has(ks, n), ks, 1n+T.Names.longest(ks), {==}, lt_next(T.Names.longest(ks))),
+  Fi.not_in(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), ks, n, Th.Names.has(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), n), {==}, Fl.too_long(Th.Names.has(ks, n), ks, 1n+T.Names.longest(ks), {==}, K.lt.next(T.Names.longest(ks))),
     e => with_in(Th.Names.has(Sh.News.names(new), n), ds, cs, new, n, {==}, e))
 
 def Is.some(m: Maybe<Bk.Def>) -> Data:
@@ -203,7 +195,7 @@ def Is.some(m: Maybe<Bk.Def>) -> Data:
     case Some{_}:
       Unit
 
-def some_if(b: Bool, -d: Bk.Def, -m: Maybe<Bk.Def>, go: {b == False{} : Bool} -> Is.some(m)) -> Is.some(Ev.Book.get.if(b, d, m)):
+def some_if(b: Bool, -d: Bk.Def, -m: Maybe<Bk.Def>, go: Bos.False(b) -> Is.some(m)) -> Is.some(Ev.Book.get.if(b, d, m)):
   match b:
     case True{}:
       Unit{}
@@ -246,7 +238,7 @@ def one_goal(m: Maybe<Bk.Def>, +own: Fi.Names(), +ns: Fi.Defs(), +k: Fi.Name(), 
     case Some{+d}:
       Tuple{d, Tuple{em, Tuple{x, more}}}
 
-def or_right(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, hb: {b == False{} : Bool}) -> {a == True{} : Bool}:
+def or_right(a: Bool, -b: Bool, h: Bos.True(Bool.or(a, b)), hb: Bos.False(b)) -> Bos.True(a):
   match a:
     case True{}:
       {==}
@@ -256,7 +248,7 @@ def or_right(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, hb: {b == F
 # a goal that is not new is a hole of the book
 def old_goal(+open: Fi.Names(), +own: Fi.Names(), +cs: Fi.Choices(), +new: Fi.News(), +k: Fi.Name(), +hw: Pl.In(open, own), hk: Has(Pl.Join(V.Names.left(open, Sh.Choices.names(cs)), Sh.News.names(new)), k), +en: Not(Sh.News.names(new), k)) -> Has(own, k):
   +left = V.Names.left(open, Sh.Choices.names(cs))
-  Wg.has_in(left, own, k, Pl.in_two(left, open, own, Tr.left_in(open, Sh.Choices.names(cs)), hw), or_right(Th.Names.has(left, k), Th.Names.has(Sh.News.names(new), k), (%Pl.join_has(left, Sh.News.names(new), k) : {_ == True{} : Bool}; hk), en))
+  Wg.has_in(left, own, k, Pl.in_two(left, open, own, Tr.left_in(open, Sh.Choices.names(cs)), hw), or_right(Th.Names.has(left, k), Th.Names.has(Sh.News.names(new), k), (%Pl.join_has(left, Sh.News.names(new), k) : Bos.True(_); hk), en))
 
 def goal_if(b: Bool, +ds: Fi.Defs(), +open: Fi.Names(), +cs: Fi.Choices(), +new: Fi.News(), +c: Fi.Names(), +S: Fi.Defs(), +n: Fi.Name(), +k: Fi.Name(), +rest: Fi.Names(), +eb: {Th.Names.has(Sh.News.names(new), k) == b : Bool}, +hk: Has(Pl.Join(V.Names.left(open, Sh.Choices.names(cs)), Sh.News.names(new)), k),
   +hw: Pl.In(open, Sl.Defs.names(ds)), +hp: Pl.In(Sh.News.places(new), Sl.Defs.names(ds)), +ha: Pl.Apart(Sh.News.names(new), Sl.Defs.names(ds)), +hn: Not(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), n), +hd: Hd.Heads(S, D.Defs.keep(Sh.Defs.with(ds, cs, new), c)), +ty: Sp.Goals.Typed(S, n, new),

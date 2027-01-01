@@ -242,35 +242,35 @@ def term_seen_sub(t: Bk.Term, +x: Y.Seen, +M: Names(), +ht: {N.known(t, M) == Tr
     case Bk.Term.Ref{+k}:
       seen_put_sub(Y.Seen.has(x, k), k, x, M, ht, hx)
     case Bk.Term.Ann{+a, +b}:
-      term_seen_sub(a, Y.Term.seen(b, x), M, Np.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, Np.and.r(N.known(a, M), N.known(b, M), ht), hx))
+      term_seen_sub(a, Y.Term.seen(b, x), M, K.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, K.and.r(N.known(a, M), N.known(b, M), ht), hx))
     case Bk.Term.Let{_, +a, +b}:
-      term_seen_sub(a, Y.Term.seen(b, x), M, Np.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, Np.and.r(N.known(a, M), N.known(b, M), ht), hx))
+      term_seen_sub(a, Y.Term.seen(b, x), M, K.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, K.and.r(N.known(a, M), N.known(b, M), ht), hx))
     case Bk.Term.Typ{+a}:
       term_seen_sub(a, x, M, ht, hx)
     case Bk.Term.Min{+a, +b}:
-      term_seen_sub(a, Y.Term.seen(b, x), M, Np.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, Np.and.r(N.known(a, M), N.known(b, M), ht), hx))
+      term_seen_sub(a, Y.Term.seen(b, x), M, K.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, K.and.r(N.known(a, M), N.known(b, M), ht), hx))
     case Bk.Term.All{_, +a, +b}:
-      term_seen_sub(a, Y.Term.seen(b, x), M, Np.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, Np.and.r(N.known(a, M), N.known(b, M), ht), hx))
+      term_seen_sub(a, Y.Term.seen(b, x), M, K.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, K.and.r(N.known(a, M), N.known(b, M), ht), hx))
     case Bk.Term.Lam{_, +a}:
       term_seen_sub(a, x, M, ht, hx)
     case Bk.Term.App{_, +a, +b}:
-      term_seen_sub(a, Y.Term.seen(b, x), M, Np.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, Np.and.r(N.known(a, M), N.known(b, M), ht), hx))
+      term_seen_sub(a, Y.Term.seen(b, x), M, K.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, K.and.r(N.known(a, M), N.known(b, M), ht), hx))
     case Bk.Term.Sig{_, +a, +b}:
-      term_seen_sub(a, Y.Term.seen(b, x), M, Np.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, Np.and.r(N.known(a, M), N.known(b, M), ht), hx))
+      term_seen_sub(a, Y.Term.seen(b, x), M, K.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, K.and.r(N.known(a, M), N.known(b, M), ht), hx))
     case Bk.Term.Tup{_, +a, +b}:
-      term_seen_sub(a, Y.Term.seen(b, x), M, Np.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, Np.and.r(N.known(a, M), N.known(b, M), ht), hx))
+      term_seen_sub(a, Y.Term.seen(b, x), M, K.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, K.and.r(N.known(a, M), N.known(b, M), ht), hx))
     case Bk.Term.Prj{+a}:
       term_seen_sub(a, x, M, ht, hx)
     case Bk.Term.Mat{_, +a, +b}:
-      term_seen_sub(a, Y.Term.seen(b, x), M, Np.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, Np.and.r(N.known(a, M), N.known(b, M), ht), hx))
+      term_seen_sub(a, Y.Term.seen(b, x), M, K.and.l(N.known(a, M), N.known(b, M), ht), term_seen_sub(b, x, M, K.and.r(N.known(a, M), N.known(b, M), ht), hx))
     case Bk.Term.Eql{+a, +b, +c}:
-      +hbc = Np.and.r(N.known(a, M), Bool.and(N.known(b, M), N.known(c, M)), ht)
-      term_seen_sub(a, Y.Term.seen(b, Y.Term.seen(c, x)), M, Np.and.l(N.known(a, M), Bool.and(N.known(b, M), N.known(c, M)), ht),
-        term_seen_sub(b, Y.Term.seen(c, x), M, Np.and.l(N.known(b, M), N.known(c, M), hbc), term_seen_sub(c, x, M, Np.and.r(N.known(b, M), N.known(c, M), hbc), hx)))
+      +hbc = K.and.r(N.known(a, M), Bool.and(N.known(b, M), N.known(c, M)), ht)
+      term_seen_sub(a, Y.Term.seen(b, Y.Term.seen(c, x)), M, K.and.l(N.known(a, M), Bool.and(N.known(b, M), N.known(c, M)), ht),
+        term_seen_sub(b, Y.Term.seen(c, x), M, K.and.l(N.known(b, M), N.known(c, M), hbc), term_seen_sub(c, x, M, K.and.r(N.known(b, M), N.known(c, M), hbc), hx)))
     case Bk.Term.Rwt{+a, +b, +c}:
-      +hbc = Np.and.r(N.known(a, M), Bool.and(N.known(b, M), N.known(c, M)), ht)
-      term_seen_sub(a, Y.Term.seen(b, Y.Term.seen(c, x)), M, Np.and.l(N.known(a, M), Bool.and(N.known(b, M), N.known(c, M)), ht),
-        term_seen_sub(b, Y.Term.seen(c, x), M, Np.and.l(N.known(b, M), N.known(c, M), hbc), term_seen_sub(c, x, M, Np.and.r(N.known(b, M), N.known(c, M), hbc), hx)))
+      +hbc = K.and.r(N.known(a, M), Bool.and(N.known(b, M), N.known(c, M)), ht)
+      term_seen_sub(a, Y.Term.seen(b, Y.Term.seen(c, x)), M, K.and.l(N.known(a, M), Bool.and(N.known(b, M), N.known(c, M)), ht),
+        term_seen_sub(b, Y.Term.seen(c, x), M, K.and.l(N.known(b, M), N.known(c, M), hbc), term_seen_sub(c, x, M, K.and.r(N.known(b, M), N.known(c, M), hbc), hx)))
     case Bk.Term.Var{_}:
       hx
     case Bk.Term.Enu{_}:
@@ -287,7 +287,7 @@ def join_sub(a: Names(), +b: Names(), +M: Names(), +ha: {N.sub(a, M) == True{} :
     case Nil{}:
       hb
     case Con{+k, +r}:
-      N.both(N.has(M, k), N.sub(F.Names.join(r, b), M), Np.and.l(N.has(M, k), N.sub(r, M), ha), join_sub(r, b, M, Np.and.r(N.has(M, k), N.sub(r, M), ha), hb))
+      N.both(N.has(M, k), N.sub(F.Names.join(r, b), M), K.and.l(N.has(M, k), N.sub(r, M), ha), join_sub(r, b, M, K.and.r(N.has(M, k), N.sub(r, M), ha), hb))
 
 # Lookup a name of out in Wholes(out, ds, M)
 type InOut<-ds: Defs(), -M: Names(), -k: Name()> is Data:
@@ -338,8 +338,8 @@ def need_look_ok(old: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: 
     case True{} F.Need{_, _, _}:
       (hx, hks)
     case False{} F.Need{js, real, seen}:
-      +hT = Np.and.l(N.known(T, M), N.known(v, M), hw)
-      +hv = Np.and.r(N.known(T, M), N.known(v, M), hw)
+      +hT = K.and.l(N.known(T, M), N.known(v, M), hw)
+      +hv = K.and.r(N.known(T, M), N.known(v, M), hw)
       need_put_ok(F.Rule.is_open(r, F.Type.is_last(T), Y.Seen.ks(F.Term.labels(v, F.Seen.none())), k),
         Y.Term.refs(T), Y.Seen.ks(Y.Term.seen(v, Y.Term.seen(T, F.Seen.none()))), k, ks, F.Need{js, real, Y.Marks.put(k, seen)}, M,
         hk, term_seen_sub(T, Y.Seen{Nil{}, Nm.Trie.empty{}}, M, hT, {==}),
@@ -368,8 +368,8 @@ def need_go_sub(n: Nat, l: F.Next, +r: F.Rule, +ds: Defs(), +T0: Bk.Term, +out: 
       hx
     case 1n+m F.Next{+x, Con{+k, +ks}} Tuple{hx, +hks}:
       +ls = F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds)))
-      +hk = Np.and.l(N.has(Wk.names(out), k), N.sub(ks, Wk.names(out)), hks)
-      +hkr = Np.and.r(N.has(Wk.names(out), k), N.sub(ks, Wk.names(out)), hks)
+      +hk = K.and.l(N.has(Wk.names(out), k), N.sub(ks, Wk.names(out)), hks)
+      +hkr = K.and.r(N.has(Wk.names(out), k), N.sub(ks, Wk.names(out)), hks)
       need_go_sub(m, F.Need.look(F.Need.has(x, k), F.Links.get(k, ls), k, r, ks, x), r, ds, T0, out, ho, wh,
         need_step_in(ds, T0, out, k, in_out(out, ds, Wk.names(out), k, wh, hk), F.Need.has(x, k), r, ks, x, ho, hk, hkr, hx))
 
@@ -380,15 +380,23 @@ def need_sealed_ks(b: Bool, need: F.Need, +ls: F.Links) -> {Need.ks(F.Need.seale
     case False{} F.Need{_, _, _}:
       {==}
 
+# Keep the links abstract here to avoid reducing a whole book during the rewrite.
+def need_group_from(+js: Names(), +ls: F.Links, +w: F.Width, +M: Names(), hjs: {N.sub(js, M) == True{} : Bool},
+  go: @+n: Nat -> @+l: F.Next -> @+r: F.Rule -> Next.sub(l, M) -> {N.sub(Need.ks(F.Need.go(n, l, r, ls)), M) == True{} : Bool}) ->
+  {N.sub(Need.ks(F.Need.group(js, ls, w)), M) == True{} : Bool}:
+  +need = F.Need.of(js, ls, w)
+  +sealed = F.Names.are_sealed(js, ls)
+  %Equal.sym(Names(), Need.ks(F.Need.sealed(sealed, need, ls)), Need.ks(need), need_sealed_ks(sealed, need, ls)) :
+    {N.sub(_, M) == True{} : Bool}
+  go(F.Links.room(ls), F.Next{F.Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
+    F.Rule{Sb.Names.all(js, F.Links.types(js, ls, F.Width.near(w, js, ls))), F.Links.labels(js, ls), w}, ({==}, hjs))
+
 def need_group_sub(+js: Names(), +w: F.Width, +ds: Defs(), +T0: Bk.Term, +out: Defs(),
   +ho: {Fa.Defs.order(ds, Nm.Trie.empty{}) == True{} : Bool}, +wh: Wk.Wholes(out, ds, Wk.names(out)),
   hjs: {N.sub(js, Wk.names(out)) == True{} : Bool}) ->
   {N.sub(Need.ks(F.Need.group(js, F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds))), w)), Wk.names(out)) == True{} : Bool}:
-  +ls = F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds)))
-  %Equal.sym(Names(), Need.ks(F.Need.sealed(F.Names.are_sealed(js, ls), F.Need.of(js, ls, w), ls)), Need.ks(F.Need.of(js, ls, w)), need_sealed_ks(F.Names.are_sealed(js, ls), F.Need.of(js, ls, w), ls)) :
-    {N.sub(_, Wk.names(out)) == True{} : Bool}
-  need_go_sub(F.Links.room(ls), F.Next{F.Need{Nil{}, Nm.Trie.empty{}, Nm.Trie.empty{}}, js},
-    F.Rule{Sb.Names.all(js, F.Links.types(js, ls, F.Width.near(w, js, ls))), F.Links.labels(js, ls), w}, ds, T0, out, ho, wh, ({==}, hjs))
+  need_group_from(js, F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds))), w, Wk.names(out), hjs,
+    n => l => r => h => need_go_sub(n, l, r, ds, T0, out, ho, wh, h))
 
 # Building Ft.Covers(As.Kept(used, ks, real), es)
 # -----------------------------------------------
@@ -797,11 +805,31 @@ def groups_step_homo(rest: Defs(), gs: List<&2, F.Group>, +k: Name(), +T: Bk.Ter
       Empty.absurd(K.P2(GroupsHomo(F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))), k, Nil{}), ds, M),
         HeadFlag(Con{Bk.Def{k, T, v, o}, rest}, F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))), k, Nil{}), ds, M)), hf)
 
+def turn_or(turn: Bool, -rest: Defs(), -k: Name()) -> {F.Groups.of.turn(turn, rest, k) == Bool.or(turn, F.Defs.own_turn(rest, F.Name.is_own(k))) : Bool}:
+  match turn:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def ends_or(ends: Bool, +rest: Defs(), +o: Bool, +k: Name()) ->
+  {F.Groups.of.ends(ends, rest, o, k) == Bool.or(ends, Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))) : Bool}:
+  match ends:
+    case True{}:
+      {==}
+    case False{}:
+      turn_or(F.Defs.turn(rest, o), rest, k)
+
 def groups_of_homo(xs: Defs(), +ds: Defs(), +M: Names(), ok: DefsOK(xs, ds, M)) -> K.P2(GroupsHomo(F.Groups.of(xs), ds, M), HeadFlag(xs, F.Groups.of(xs), ds, M)):
   match xs ok:
     case Nil{} _:
       (Unit{}, Unit{})
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} Tuple{ek, okr}:
+      +ends = F.Name.ends(k)
+      +cut = Bool.or(ends, Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k))))
+      %Equal.sym(Bool, F.Groups.of.ends(ends, rest, o, k), cut, ends_or(ends, rest, o, k)) :
+        K.P2(GroupsHomo(F.Groups.put(_, k, F.Groups.of(rest)), ds, M),
+          HeadFlag(Con{Bk.Def{k, T, v, o}, rest}, F.Groups.put(_, k, F.Groups.of(rest)), ds, M))
       groups_step_homo(rest, F.Groups.of(rest), k, T, v, o, ds, M, ek, groups_of_homo(rest, ds, M, okr))
 
 # DefsOK(F.Used.book(T0, out), ds, Wk.names(out))
@@ -821,8 +849,8 @@ def out_defs_ok(rs: Defs(), +xs: Defs(), +ds: Defs(), +M: Names(),
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} Tuple{Tuple{g, _}, whr}:
       +eg = Wk.gives.book(ds, k, Bk.Def{k, T, v, o}, g)
       +nk = order_no_own(ds, Nm.Trie.empty{}, k, Bk.Def{k, T, v, o}, ho, eg)
-      +hk = Np.and.l(N.has(M, k), N.sub(Wk.names(rest), M), hsub)
-      +hr = Np.and.r(N.has(M, k), N.sub(Wk.names(rest), M), hsub)
+      +hk = K.and.l(N.has(M, k), N.sub(Wk.names(rest), M), hsub)
+      +hr = K.and.r(N.has(M, k), N.sub(Wk.names(rest), M), hsub)
       +ek = {(%Equal.sym(Bool, F.Name.is_own(k), False{}, nk) : Entry(_, k, o, ds, M); (hk, (T, (v, eg)))) : Entry(F.Name.is_own(k), k, o, ds, M)}
       out_defs_ok(rest, Con{Bk.Def{k, T, v, o}, xs}, ds, M, ho, whr, hr, (ek, xok))
 

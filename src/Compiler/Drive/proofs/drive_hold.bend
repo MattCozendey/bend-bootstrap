@@ -24,6 +24,7 @@ import ./name_pair.bend as Np
 import ./name_hold.bend as Ho
 import ./drive_does.bend as Do
 import ./drive_long.bend as Lo
+import ./view_dr.bend as Vd
 
 # The value
 # ---------
@@ -120,78 +121,28 @@ def Clo(-v: Cd.Val) -> Data:
 
 # the node of a closure stands for one
 def node.clo(nd: Dr.Node, +kd: List<&2, Cd.Def>, +r: D.Rho(), -v: Cd.Val, c: R.True(R.Node.is_closure(nd)), d: R.Is(D.Node.den(kd, r, nd), v)) -> Clo(v):
-  match nd:
-    case Dr.Node.fun{+z, +f, +vs}:
-      Vk.map.use(D.Syms.den(kd, r, vs), xs => Cd.Val.fun{z, f, xs}, y => Clo(y), v, d, xs => a => ({==}, {==}))
-    case Dr.Node.pap{+k, +z, +l}:
-      Vk.map.use(D.Sym.den(kd, r, l), xs => Cd.Val.pap{k, z, xs}, y => Clo(y), v, d, xs => a => ({==}, {==}))
-    case Dr.Node.exp{+f, +vs}:
-      Vk.map.use(D.Syms.den(kd, r, vs), xs => Cd.Val.exp{f, xs}, y => Clo(y), v, d, xs => a => ({==}, {==}))
-    case Dr.Node.any{}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.tup{_, _, _}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.row{_}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.ctor{_, _}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.norm{_}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.view{_, _}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.two{_, _, _}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.part{_, _, _}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.rest{_, _}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.tail{_, _, _}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.open{_}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.prim{_, _, _}:
-      Tk.ff(Clo(v), c)
-    case Dr.Node.pick{_, _, _, _, _}:
-      Tk.ff(Clo(v), c)
+  Vd.node.closure_or(nd, Data,
+    it => R.True(R.Node.is_closure(it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @c: result -> @d: R.Is(D.Node.den(kd, r, it), v) -> Clo(v),
+    _ => c => d => Tk.ff(Clo(v), c), {==},
+    +z => +f => +vs => c => d => Vk.map.use(D.Syms.den(kd, r, vs), xs => Cd.Val.fun{z, f, xs}, y => Clo(y), v, d, xs => a => ({==}, {==})),
+    +k => +z => +l => c => d => Vk.map.use(D.Sym.den(kd, r, l), xs => Cd.Val.pap{k, z, xs}, y => Clo(y), v, d, xs => a => ({==}, {==})),
+    +f => +vs => c => d => Vk.map.use(D.Syms.den(kd, r, vs), xs => Cd.Val.exp{f, xs}, y => Clo(y), v, d, xs => a => ({==}, {==})))(c, d)
 
 # what else an entry says of it
 def Says(-nd: Dr.Node, -E: D.Env, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, -w: Fl.Val, -a: Fl.Atom, -env2: Fl.Val) -> Data:
   R.P3(R.Known(nd, E, env, r, v), O.Picks(nd, w), R.Picked(Some{a}, nd, env2))
 
 def node.says(nd: Dr.Node, -E: D.Env, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, -w: Fl.Val, -a: Fl.Atom, -env2: Fl.Val, c: R.True(R.Node.is_closure(nd)), d: R.Is(D.Node.den(D.Env.defs(E), r, nd), v)) -> Says(nd, E, env, r, v, w, a, env2):
-  match nd:
-    case Dr.Node.fun{_, _, _}:
-      (d, (Unit{}, Unit{}))
-    case Dr.Node.pap{_, _, _}:
-      (d, (Unit{}, Unit{}))
-    case Dr.Node.exp{_, _}:
-      (d, (Unit{}, Unit{}))
-    case Dr.Node.any{}:
-      Tk.ff(Says(Dr.Node.any{}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.tup{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.tup{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.row{+x1}:
-      Tk.ff(Says(Dr.Node.row{x1}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.ctor{+x1, +x2}:
-      Tk.ff(Says(Dr.Node.ctor{x1, x2}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.norm{+x1}:
-      Tk.ff(Says(Dr.Node.norm{x1}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.view{+x1, +x2}:
-      Tk.ff(Says(Dr.Node.view{x1, x2}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.two{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.two{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.part{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.part{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.rest{+x1, +x2}:
-      Tk.ff(Says(Dr.Node.rest{x1, x2}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.tail{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.tail{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.open{+x1}:
-      Tk.ff(Says(Dr.Node.open{x1}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.prim{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.prim{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.pick{+x1, +x2, +x3, +x4, +x5}:
-      Tk.ff(Says(Dr.Node.pick{x1, x2, x3, x4, x5}, E, env, r, v, w, a, env2), c)
+  Vd.node.closure_or(nd, Data,
+    it => R.True(R.Node.is_closure(it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @c: result -> @d: R.Is(D.Node.den(D.Env.defs(E), r, it), v) -> Says(it, E, env, r, v, w, a, env2),
+    +it => c => d => Tk.ff(Says(it, E, env, r, v, w, a, env2), c), {==},
+    _ => _ => _ => c => d => (d, (Unit{}, Unit{})),
+    _ => _ => _ => c => d => (d, (Unit{}, Unit{})),
+    _ => _ => c => d => (d, (Unit{}, Unit{})))(c, d)
 
 # e: the entry of the name so far. Its sort is not that of a number
 def Sorts(-e: Dr.Ent, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env2: Fl.Val, -v: Cd.Val, -w: Fl.Val) -> Data:

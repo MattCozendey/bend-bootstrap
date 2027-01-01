@@ -5,12 +5,13 @@
 # is the one at this place. The optimizer has its last block first.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Face/impl.bend as Fc
-import ../../Names/impl.bend as Nm
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Flat/impl.bend as Fa
@@ -25,13 +26,12 @@ import ./run_book.bend as B
 import ./run_look.bend as Lo
 import ./prog_find.bend as P
 import ./prog_list.bend as L
-import ./prog_opt.bend as O
 
 # two names of a home are the same when their numbers are
 def fn.number(h: Nt.Home, +u: Nat, +v: Nat) -> {Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(h, v)) == Nat.is_eq(u, v) : Bool}:
   match h:
     case Nt.Home.def{+s, +k}:
-      %Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, O.side.refl(s)) : {Bool.and(Bool.and(_, Sd.Name.is_eq(k, k)), Nat.is_eq(u, v)) == Nat.is_eq(u, v) : Bool}
+      %Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, Same.side.refl(s)) : {Bool.and(Bool.and(_, Sd.Name.is_eq(k, k)), Nat.is_eq(u, v)) == Nat.is_eq(u, v) : Bool}
       %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Bool.and(Bool.and(True{}, _), Nat.is_eq(u, v)) == Nat.is_eq(u, v) : Bool}
       {==}
     case Nt.Home.rt{}:
@@ -46,7 +46,7 @@ def number.skip(+h: Nt.Home, +u: Nat, +v: Nat, -w: Fl.Way, -n: Nat, -c: Fl.Code,
 
 def number.hit(+h: Nt.Home, +v: Nat, -w: Fl.Way, -n: Nat, -c: Fl.Code, -rest: List<&2, Fl.Block>) ->
   {Fl.Block.find(Con{Fl.Block{Nt.Home.fn(h, v), w, n, c}, rest}, Nt.Home.fn(h, v)) == Some{Fl.Block{Nt.Home.fn(h, v), w, n, c}} : Maybe<&2, Fl.Block>}:
-  %Equal.sym(Bool, Nt.Fn.is_eq(Nt.Home.fn(h, v), Nt.Home.fn(h, v)), True{}, O.fn.refl(Nt.Home.fn(h, v))) :
+  %Equal.sym(Bool, Nt.Fn.is_eq(Nt.Home.fn(h, v), Nt.Home.fn(h, v)), True{}, Same.fn.refl(Nt.Home.fn(h, v))) :
     {Fl.Block.find.if(_, Fl.Block{Nt.Home.fn(h, v), w, n, c}, z => Fl.Block.find(rest, Nt.Home.fn(h, v))) == Some{Fl.Block{Nt.Home.fn(h, v), w, n, c}} : Maybe<&2, Fl.Block>}
   {==}
 
@@ -62,7 +62,7 @@ def Place(-bs: List<&2, Fl.Block>, -m: Nat, -v: Nat, -b: Fl.Block) -> Data:
 
 def place.next(-c: Fl.Block, -rest: List<&2, Fl.Block>, +m: Nat, -v: Nat, -b: Fl.Block, p: Place(rest, 1n+m, v, b)) -> Place(Con{c, rest}, m, v, b):
   (+i, (e, g)) = p
-  (1n+i, (Equal.trans(Nat, v, Nat.add(i, 1n+m), 1n+Nat.add(i, m), e, T.add.succ(i, m)), g))
+  (1n+i, (Equal.trans(Nat, v, Nat.add(i, 1n+m), 1n+Nat.add(i, m), e, Kt.add.succ(i, m)), g))
 
 def place.if(hit: Bool, +c: Fl.Block, -rest: List<&2, Fl.Block>, +h: Nt.Home, +m: Nat, +v: Nat, -b: Fl.Block, q: {Fl.Block.is_at(c, Nt.Home.fn(h, v)) == hit : Bool}, a: R.True(Fl.Block.is_at(c, Nt.Home.fn(h, m))),
   e: {Fl.Block.find.if(hit, c, u => Fl.Block.find(rest, Nt.Home.fn(h, v))) == Some{b} : Maybe<&2, Fl.Block>}, ih: @e: Hit(rest, Nt.Home.fn(h, v), b) -> Place(rest, 1n+m, v, b)) -> Place(Con{c, rest}, m, v, b):
@@ -82,7 +82,7 @@ def find.place(cs: List<&2, Fl.Block>, +h: Nt.Home, +m: Nat, +v: Nat, +b: Fl.Blo
 
 def get.of(-cs: List<&2, Fl.Block>, -v: Nat, -b: Fl.Block, p: Place(cs, 0n, v, b)) -> {List.get(&2, Fl.Block, cs, v) == Some{b} : Maybe<&2, Fl.Block>}:
   (+i, (e, g)) = p
-  %Equal.sym(Nat, v, i, Equal.trans(Nat, v, Nat.add(i, 0n), i, e, T.add.zero(i))) : {List.get(&2, Fl.Block, cs, _) == Some{b} : Maybe<&2, Fl.Block>}
+  %Equal.sym(Nat, v, i, Equal.trans(Nat, v, Nat.add(i, 0n), i, e, Kt.add.zero(i))) : {List.get(&2, Fl.Block, cs, _) == Some{b} : Maybe<&2, Fl.Block>}
   g
 
 # from 0 on, the number is the place

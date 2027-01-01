@@ -32,8 +32,9 @@ These rules hold for every language.
   reason says why (for example, a measurement).
 - **2.1.2** When a deterministic tool and a skill disagree, obey the tool.
 - **2.1.3** Before you show me your changes, do sweeps. A sweep:
-  - **2.1.3.1** Reads each changed area once with `thermo-nuclear-code-quality-review` and
-    `erasure`, and the changed functions with `cyclomatic-complexity`. It fixes what they find.
+  - **2.1.3.1** Reads each changed area once with `thermo-nuclear-code-quality-review`, `erasure`,
+    and `shared-first-domains`, and the changed functions with `cyclomatic-complexity`. It fixes
+    what they find.
   - **2.1.3.2** Runs the project's lint and type check until they pass.
   - **2.1.3.3** Commits its in-area changes, then its cross-area changes.
 
@@ -45,7 +46,7 @@ These rules hold for every language.
 - **2.1.4** A file over 1000 lines can be fine. Ask me before you split one.
 - **2.1.5** Our own folder structure should be basically the same `experimental-bend-spec` skill
   states.
-- **2.1.6** While proving Bend, always use preflight.ts and bend-synth (`bun run synth prove <file.bend> <def>`) as the first step of every proof; check defs through `tools/bend-synth/chk.sh FILE [REGEX]` (via WSL on Windows), never `chkdefs` directly, so parallel checks share the machine; and see what is left to prove with `tools/bend-synth/remaining.sh`.
+- **2.1.6** While proving Bend, always use preflight.ts and the search of our own solver (`bun src/Solver/scripts/solve.ts BOOK.bendtt hole:<def> ask:<def>`) as the first step of every proof; check a file with our own solver, `bun run solvercheck FILE.bend ..` (natively on Windows too); and see what is left to prove with `tools/bend-synth/remaining.sh`.
 - **2.1.7** To judge the book, use our own solver: `FRESH=1 bun tools/verdict.ts WORK` (README 5.4). Use `KERNEL=1` only when there is no accepted book yet, or when our solver does not find a def.
 
 ### 2.2 Documentation

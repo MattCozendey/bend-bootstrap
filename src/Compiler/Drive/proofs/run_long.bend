@@ -7,6 +7,8 @@
 # (Whole) is data, so a proof can use it at every step.
 
 import Base
+import ../../shared.bend as Cfg
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
@@ -31,38 +33,37 @@ import ./prog_within.bend as W
 import ./step_end.bend as Se
 import ./step_next.bend as Sx
 import ./run_prog_block.bend as Pb
-import ./run_prog_has.bend as Ph
 
 # The program of a book
 # ---------------------
 
 # p is the program of a book with some homes, and E has the templates of its blocks
-def Whole(-p: Fs.Prog, -E: D.Env) -> Data:
+def Whole(~limits: Cfg.Limits, -p: Fs.Prog, -E: D.Env) -> Data:
   Sigma<&2, &2, Nat, n => Sigma<&2, &2, List<&2, Bk.Def>, ds => Sigma<&2, &2, List<&2, Nt.Home>, hs =>
-    R.P3({p == Bp.Book.prog(n, ds, hs) : Fs.Prog}, {E == B.Book.env(n, ds, hs) : D.Env}, Bp.Homes.are_ok(n, ds, hs))>>>
+    R.P3({p == Bp.Book.prog(~limits, n, ds, hs) : Fs.Prog}, {E == B.Book.env(~limits, n, ds, hs) : D.Env}, Bp.Homes.are_ok(~limits, n, ds, hs))>>>
 
-def whole.closed(+p: Fs.Prog, +E: D.Env, w: Whole(p, E)) -> R.True(Bp.Prog.is_closed(p, S.Env.names(E))):
+def whole.closed(~limits: Cfg.Limits, +p: Fs.Prog, +E: D.Env, w: Whole(~limits, p, E)) -> R.True(Bp.Prog.is_closed(p, S.Env.names(E))):
   (+n, (+ds, (+hs, (ep, (ee, ok))))) = w
-  %Equal.sym(Fs.Prog, p, Bp.Book.prog(n, ds, hs), ep) : R.True(Bp.Prog.is_closed(_, S.Env.names(E)))
-  %Equal.sym(D.Env, E, B.Book.env(n, ds, hs), ee) : R.True(Bp.Prog.is_closed(Bp.Book.prog(n, ds, hs), S.Env.names(_)))
-  K.and.r(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(n, ds, hs), Bd.Defs.of(ds)), ok)
+  %Equal.sym(Fs.Prog, p, Bp.Book.prog(~limits, n, ds, hs), ep) : R.True(Bp.Prog.is_closed(_, S.Env.names(E)))
+  %Equal.sym(D.Env, E, B.Book.env(~limits, n, ds, hs), ee) : R.True(Bp.Prog.is_closed(Bp.Book.prog(~limits, n, ds, hs), S.Env.names(_)))
+  K.and.r(Bp.Homes.are_once(hs), Bp.Prog.is_closed(Bp.Book.prog(~limits, n, ds, hs), Bd.Defs.of(ds)), ok)
 
-def whole.has(+p: Fs.Prog, +E: D.Env, w: Whole(p, E)) -> S.Has(p, E):
+def whole.has(~limits: Cfg.Limits, +p: Fs.Prog, +E: D.Env, w: Whole(~limits, p, E)) -> S.Has(p, E):
   (+n, (+ds, (+hs, (ep, (ee, ok))))) = w
-  %Equal.sym(Fs.Prog, p, Bp.Book.prog(n, ds, hs), ep) : S.Has(_, E)
-  %Equal.sym(D.Env, E, B.Book.env(n, ds, hs), ee) : S.Has(Bp.Book.prog(n, ds, hs), _)
-  B.book.has(n, ds, hs, ok)
+  %Equal.sym(Fs.Prog, p, Bp.Book.prog(~limits, n, ds, hs), ep) : S.Has(_, E)
+  %Equal.sym(D.Env, E, B.Book.env(~limits, n, ds, hs), ee) : S.Has(Bp.Book.prog(~limits, n, ds, hs), _)
+  B.book.has(~limits, n, ds, hs, ok)
 
 def Blocky(-p: Fs.Prog, -E: D.Env) -> Type:
   @+f: Nt.Fn -> @+t: Dr.Tpl -> @+c: Fl.Code -> @h: {Fl.Block.find(Fs.Prog.blocks(p), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>} -> @e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>} ->
     N.Block.right(p, E, f, t, c)
 
-def whole.blocks(+p: Fs.Prog, +E: D.Env, w: Whole(p, E)) -> Blocky(p, E):
+def whole.blocks(~limits: Cfg.Limits, +p: Fs.Prog, +E: D.Env, w: Whole(~limits, p, E)) -> Blocky(p, E):
   (+n, (+ds, (+hs, (ep, (ee, ok0))))) = w
-  +ok = {ok0 : Bp.Homes.are_ok(n, ds, hs)}
-  %Equal.sym(Fs.Prog, p, Bp.Book.prog(n, ds, hs), ep) : Blocky(_, E)
-  %Equal.sym(D.Env, E, B.Book.env(n, ds, hs), ee) : Blocky(Bp.Book.prog(n, ds, hs), _)
-  f => t => c => h => e => B.book.block(n, ds, hs, ok, f, t, c, h, e)
+  +ok = {ok0 : Bp.Homes.are_ok(~limits, n, ds, hs)}
+  %Equal.sym(Fs.Prog, p, Bp.Book.prog(~limits, n, ds, hs), ep) : Blocky(_, E)
+  %Equal.sym(D.Env, E, B.Book.env(~limits, n, ds, hs), ee) : Blocky(Bp.Book.prog(~limits, n, ds, hs), _)
+  f => t => c => h => e => B.book.block(~limits, n, ds, hs, ok, f, t, c, h, e)
 
 # Homes
 # -----
@@ -89,15 +90,15 @@ def in.of(r: Fl.Step, +p: Fs.Prog, +E: D.Env, closed: R.True(Bp.Prog.is_closed(p
     case Fl.Step.wrong{}:
       Unit{}
 
-def in.step(+p: Fs.Prog, +E: D.Env, w: Whole(p, E), +s: Fl.State, h: S.Within(s, S.Env.names(E), p)) -> In(Fl.State.step(Fs.Prog.blocks(p), s), E, p):
-  in.of(Fl.State.step(Fs.Prog.blocks(p), s), p, E, whole.closed(p, E, w), s, h, {==})
+def in.step(~limits: Cfg.Limits, +p: Fs.Prog, +E: D.Env, w: Whole(~limits, p, E), +s: Fl.State, h: S.Within(s, S.Env.names(E), p)) -> In(Fl.State.step(Fs.Prog.blocks(p), s), E, p):
+  in.of(Fl.State.step(Fs.Prog.blocks(p), s), p, E, whole.closed(~limits, p, E, w), s, h, {==})
 
-def in.run(j: Nat, r: Fl.Step, +p: Fs.Prog, +E: D.Env, +w: Whole(p, E), h: In(r, E, p)) -> In(Fl.State.run(j, Fs.Prog.blocks(p), r), E, p):
+def in.run(~limits: Cfg.Limits, j: Nat, r: Fl.Step, +p: Fs.Prog, +E: D.Env, +w: Whole(~limits, p, E), h: In(r, E, p)) -> In(Fl.State.run(j, Fs.Prog.blocks(p), r), E, p):
   match j r:
     case 0n _:
       h
     case 1n+i Fl.Step.next{+s}:
-      in.run(i, Fl.State.step(Fs.Prog.blocks(p), s), p, E, w, in.step(p, E, w, s, h))
+      in.run(~limits, i, Fl.State.step(Fs.Prog.blocks(p), s), p, E, w, in.step(~limits, p, E, w, s, h))
     case 1n+_ Fl.Step.done{_}:
       h
     case 1n+_ Fl.Step.stuck{}:
@@ -155,29 +156,29 @@ def begins.spec(-f: Nt.Fn, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -fs: Lis
   (e, _) = h
   e
 
-def goes.start(+p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +s: Fl.State, +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, h: S.Starts.at(s, p, x, n, q)) -> S.Reaches(p, x, n, q, s):
+def goes.start(~limits: Cfg.Limits, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +s: Fl.State, +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, h: S.Starts.at(s, p, x, n, q)) -> S.Reaches(p, x, n, q, s):
   (+f, (+t, (+c, (+env, (+fs, (+kf, (+es, (eb, (eq, beg0))))))))) = h
   +beg = {beg0 : N.Begins(f, t, x, n, env, fs, kf)}
   %Equal.sym(Nat, q, N.Rank.of(f, t), eq) : S.Reaches(p, x, n, _, s)
   %Equal.sym(Fl.State, s, Fl.State{c, env, fs}, es) : S.Reaches(p, x, n, N.Rank.of(f, t), _)
-  S.block.next(p, x, whole.closed(p, R.Cx.env(x), w), whole.has(p, R.Cx.env(x), w), real, f, t, c, whole.blocks(p, R.Cx.env(x), w, f, t, c, eb, begins.spec(f, t, x, n, env, fs, kf, beg)), n, env, fs, kf, beg,
+  S.block.next(p, x, whole.closed(~limits, p, R.Cx.env(x), w), whole.has(~limits, p, R.Cx.env(x), w), real, f, t, c, whole.blocks(~limits, p, R.Cx.env(x), w, f, t, c, eb, begins.spec(f, t, x, n, env, fs, kf, beg)), n, env, fs, kf, beg,
     (%es : S.Within(_, S.Env.names(R.Cx.env(x)), p); i))
 
-def goes.value(+p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), real: N.Real(x), +s: Fl.State, i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, +h: S.Evals.at(s, x, n)) -> S.Reaches(p, x, n, q, s):
+def goes.value(~limits: Cfg.Limits, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), real: N.Real(x), +s: Fl.State, i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, +h: S.Evals.at(s, x, n)) -> S.Reaches(p, x, n, q, s):
   (0n, (Fl.State.step(Fs.Prog.blocks(p), s), ({==}, (Rk.ever.max(x, Fs.State.words(s), 0n, B.evals.words(x, s, n, h), Rk.ever.zero(x)),
-    right.more(Fl.State.step(Fs.Prog.blocks(p), s), p, x, n, q, S.eval.step(p, x, whole.has(p, R.Cx.env(x), w), real, s, i, n, h))))))
+    right.more(Fl.State.step(Fs.Prog.blocks(p), s), p, x, n, q, S.eval.step(p, x, whole.has(~limits, p, R.Cx.env(x), w), real, s, i, n, h))))))
 
-def goes.side(b: Bool, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +s: Fl.State, +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, h: R.Data.if(b, S.Starts.at(s, p, x, n, q), S.Evals.at(s, x, n))) -> S.Reaches(p, x, n, q, s):
+def goes.side(~limits: Cfg.Limits, b: Bool, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +s: Fl.State, +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, h: R.Data.if(b, S.Starts.at(s, p, x, n, q), S.Evals.at(s, x, n))) -> S.Reaches(p, x, n, q, s):
   match b:
     case True{}:
-      goes.start(p, x, w, real, s, i, n, q, h)
+      goes.start(~limits, p, x, w, real, s, i, n, q, h)
     case False{}:
-      goes.value(p, x, w, real, s, i, n, q, h)
+      goes.value(~limits, p, x, w, real, s, i, n, q, h)
 
 # from each place the program goes on to the next one
-def here.goes(+p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +s: Fl.State, +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, h: Here(s, p, x, n, q)) -> S.Reaches(p, x, n, q, s):
+def here.goes(~limits: Cfg.Limits, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +s: Fl.State, +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +n: Nat, +q: Nat, h: Here(s, p, x, n, q)) -> S.Reaches(p, x, n, q, s):
   (b, k) = h
-  goes.side(b, p, x, w, real, s, i, n, q, k)
+  goes.side(~limits, b, p, x, w, real, s, i, n, q, k)
 
 # Any number of steps
 # -------------------
@@ -229,18 +230,18 @@ def ahead.reach(+s: Fl.State, +p: Fs.Prog, +x: R.Cx, +m: Nat, +r: Nat, h: S.Reac
   (+j, (+r0, (e, (w, k)))) = h
   (j, (m, (r, (w, (%Equal.sym(Fl.Step, Fl.State.run(1n+j, Fs.Prog.blocks(p), Fl.Step.next{s}), r0, e) : S.Step.right(_, p, x, m, r); k)))))
 
-def ahead.found(+s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), -n: Nat, -q: Nat, f: Found(s, p, x, n, q)) -> Ahead(s, p, x):
+def ahead.found(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), -n: Nat, -q: Nat, f: Found(s, p, x, n, q)) -> Ahead(s, p, x):
   (+m, (+r, (_, (_, h)))) = f
-  ahead.reach(s, p, x, m, r, here.goes(p, x, w, real, s, i, m, r, h))
+  ahead.reach(s, p, x, m, r, here.goes(~limits, p, x, w, real, s, i, m, r, h))
 
-def ahead.now(+s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), h: Soon(0n, Fl.Step.next{s}, p, x)) -> Ahead(s, p, x):
+def ahead.now(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), h: Soon(0n, Fl.Step.next{s}, p, x)) -> Ahead(s, p, x):
   (+n, (+q, (_, k))) = h
-  ahead.found(s, p, x, w, real, i, n, q, found.of(s, p, x, n, q, k))
+  ahead.found(~limits, s, p, x, w, real, i, n, q, found.of(s, p, x, n, q, k))
 
-def ahead.of(j: Nat, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), h: Soon(j, Fl.Step.next{s}, p, x)) -> Ahead(s, p, x):
+def ahead.of(~limits: Cfg.Limits, j: Nat, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), h: Soon(j, Fl.Step.next{s}, p, x)) -> Ahead(s, p, x):
   match j:
     case 0n:
-      ahead.now(s, p, x, w, real, i, h)
+      ahead.now(~limits, s, p, x, w, real, i, h)
     case 1n+(+j0):
       (j0, h)
 
@@ -264,7 +265,7 @@ def words.join(-A: Data, +x: R.Cx, +a: Nat, +b: Nat, w: R.Ever(x, a), h: R.P2(A,
 
 # m steps after r: the program is still running, or it has come to the end of K; and it
 # holds at most 8 words more than K did
-def sound.go(m: Nat, r: Fl.Step, +j: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +i: In(r, R.Cx.env(x), p), h: Soon(j, r, p, x)) ->
+def sound.go(~limits: Cfg.Limits, m: Nat, r: Fl.Step, +j: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: In(r, R.Cx.env(x), p), h: Soon(j, r, p, x)) ->
   R.P2(Final(Fl.State.run(m, Fs.Prog.blocks(p), r), p, x), R.Ever(x, Fs.Run.words(m, Fs.Prog.blocks(p), r))):
   match m r:
     case 0n +r0:
@@ -272,9 +273,9 @@ def sound.go(m: Nat, r: Fl.Step, +j: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.
     case 1n+(+m0) Fl.Step.next{+s}:
       +bs = Fs.Prog.blocks(p)
       +s2 = Fl.State.step(bs, s)
-      ahead.use(R.P2(Final(Fl.State.run(m0, bs, s2), p, x), R.Ever(x, Nat.max(Fs.State.words(s), Fs.Run.words(m0, bs, s2)))), s, p, x, ahead.of(j, s, p, x, w, real, i, h),
+      ahead.use(R.P2(Final(Fl.State.run(m0, bs, s2), p, x), R.Ever(x, Nat.max(Fs.State.words(s), Fs.Run.words(m0, bs, s2)))), s, p, x, ahead.of(~limits, j, s, p, x, w, real, i, h),
         j1 => +g => words.join(Final(Fl.State.run(m0, bs, s2), p, x), x, Fs.State.words(s), Fs.Run.words(m0, bs, s2), soon.words(j1, s, p, x, g),
-          sound.go(m0, s2, j1, p, x, w, real, in.step(p, R.Cx.env(x), w, s, i), soon.step(j1, s, p, x, g))))
+          sound.go(~limits, m0, s2, j1, p, x, w, real, in.step(~limits, p, R.Cx.env(x), w, s, i), soon.step(j1, s, p, x, g))))
     case 1n+_ Fl.Step.done{+v}:
       (final.now(Fl.Step.done{v}, j, p, x, i, h), Rk.ever.zero(x))
     case 1n+_ Fl.Step.stuck{}:
@@ -359,12 +360,12 @@ def next.reach(-s: Fl.State, -p: Fs.Prog, -x: R.Cx, -m: Nat, -t: Nat, +m2: Nat, 
   (+j, (+r2, (e, (_, k)))) = h
   (m2, (t2, (j, (r2, (o, (l, (e, k)))))))
 
-def next.found(+s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), -m: Nat, -t: Nat, f: Found(s, p, x, m, t)) -> Next(s, p, x, m, t):
+def next.found(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), -m: Nat, -t: Nat, f: Found(s, p, x, m, t)) -> Next(s, p, x, m, t):
   (+m2, (+t2, (o, (l, h)))) = f
-  next.reach(s, p, x, m, t, m2, t2, o, l, here.goes(p, x, w, real, s, i, m2, t2, h))
+  next.reach(s, p, x, m, t, m2, t2, o, l, here.goes(~limits, p, x, w, real, s, i, m2, t2, h))
 
-def next.of(+s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +m: Nat, +t: Nat, h: S.Step.right(Fl.Step.next{s}, p, x, m, t)) -> Next(s, p, x, m, t):
-  next.found(s, p, x, w, real, i, m, t, found.of(s, p, x, m, t, h))
+def next.of(~limits: Cfg.Limits, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +i: S.Within(s, S.Env.names(R.Cx.env(x)), p), +m: Nat, +t: Nat, h: S.Step.right(Fl.Step.next{s}, p, x, m, t)) -> Next(s, p, x, m, t):
+  next.found(~limits, s, p, x, w, real, i, m, t, found.of(s, p, x, m, t, h))
 
 def next.use(-G: Type, -s: Fl.State, -p: Fs.Prog, -x: R.Cx, -m: Nat, -t: Nat, h: Next(s, p, x, m, t),
   k: @+m2: Nat -> @+t2: Nat -> @+j: Nat -> @+r2: Fl.Step -> @+side: Bool -> @o: R.Data.if(side, T.Le(1n+m, m2), R.P2({m == m2 : Nat}, T.Le(1n+t2, t))) -> @l: T.Le(t2, 8n) ->
@@ -384,13 +385,13 @@ def ends.later(d: Nat, +s: Fl.State, +p: Fs.Prog, +x: R.Cx, real: N.Real(x), +n:
   h: S.Step.right(Fl.Step.next{s}, p, x, m, t), l: T.Le(N, Nat.add(n, d))) -> Ends(Fl.Step.next{s}, p):
   match d:
     case 0n:
-      late(Ends(Fl.Step.next{s}, p), s, p, x, real, m, t, N, o, T.le.trans(N, n, m, T.le.to(N, Nat.add(n, 0n), n, l, T.add.zero(n)), T.le.trans(n, 1n+n, m, T.le.s(n, n, T.le.refl(n)), a)), h)
+      late(Ends(Fl.Step.next{s}, p), s, p, x, real, m, t, N, o, T.le.trans(N, n, m, T.le.to(N, Nat.add(n, 0n), n, l, Kt.add.zero(n)), T.le.trans(n, 1n+n, m, T.le.s(n, n, T.le.refl(n)), a)), h)
     case 1n+(+d0):
-      less(Fl.Step.next{s}, m, t, i, h, T.le.trans(N, 1n+Nat.add(n, d0), Nat.add(m, d0), T.le.to(N, Nat.add(n, 1n+d0), 1n+Nat.add(n, d0), l, T.add.succ(n, d0)), T.le.add(1n+n, m, d0, d0, a, T.le.refl(d0))), lt)
+      less(Fl.Step.next{s}, m, t, i, h, T.le.trans(N, 1n+Nat.add(n, d0), Nat.add(m, d0), T.le.to(N, Nat.add(n, 1n+d0), 1n+Nat.add(n, d0), l, Kt.add.succ(n, d0)), T.le.add(1n+n, m, d0, d0, a, T.le.refl(d0))), lt)
 
 # r: a step that is right, where K is after m steps, later than a block of the rank q that
 # started after n steps (side: further on). b: more than the rank q
-def ends.go(b: Nat, side: Bool, r: Fl.Step, +n: Nat, +q: Nat, +m: Nat, +t: Nat, +d: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +N: Nat, less: Less(d, p, x, N), +o: Over(x, N),
+def ends.go(~limits: Cfg.Limits, b: Nat, side: Bool, r: Fl.Step, +n: Nat, +q: Nat, +m: Nat, +t: Nat, +d: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +N: Nat, less: Less(d, p, x, N), +o: Over(x, N),
   a: R.Data.if(side, T.Le(1n+n, m), R.P2({n == m : Nat}, T.Le(1n+t, q))), +lt: T.Le(t, 8n), +i: In(r, R.Cx.env(x), p), h: S.Step.right(r, p, x, m, t), l: T.Le(N, Nat.add(n, d)), kb: T.Le(q, b)) -> Ends(r, p):
   match b side r:
     case _ _ Fl.Step.done{_}:
@@ -406,18 +407,18 @@ def ends.go(b: Nat, side: Bool, r: Fl.Step, +n: Nat, +q: Nat, +m: Nat, +t: Nat, 
       K.ff(Ends(Fl.Step.next{s}, p), T.le.trans(1n+t, q, 0n, a2, kb))
     case 1n+(+b0) False{} Fl.Step.next{+s}:
       (e1, a2) = a
-      next.use(Ends(Fl.Step.next{s}, p), s, p, x, m, t, next.of(s, p, x, w, real, i, m, t, h),
+      next.use(Ends(Fl.Step.next{s}, p), s, p, x, m, t, next.of(~limits, s, p, x, w, real, i, m, t, h),
         m2 => t2 => j => r2 => side2 => a3 => lt2 => +e => g => ends.run(1n+j, Fl.Step.next{s}, p, r2, e,
-          ends.go(b0, side2, r2, m, t, m2, t2, d, p, x, w, real, N, less, o, a3, lt2, (%e : In(_, R.Cx.env(x), p); in.run(1n+j, Fl.Step.next{s}, p, R.Cx.env(x), w, i)), g,
+          ends.go(~limits, b0, side2, r2, m, t, m2, t2, d, p, x, w, real, N, less, o, a3, lt2, (%e : In(_, R.Cx.env(x), p); in.run(~limits, 1n+j, Fl.Step.next{s}, p, R.Cx.env(x), w, i)), g,
             (%e1 : T.Le(N, Nat.add(_, d)); l), T.le.trans(1n+t, q, 1n+b0, a2, kb))))
 
-def ends.all(d: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +N: Nat, +o: Over(x, N)) -> Less(1n+d, p, x, N):
+def ends.all(~limits: Cfg.Limits, d: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +N: Nat, +o: Over(x, N)) -> Less(1n+d, p, x, N):
   match d:
     case 0n:
-      r => n => q => +i => h => l => +k => ends.go(9n, False{}, r, n, 1n+q, n, q, 0n, p, x, w, real, N, Unit{}, o, ({==}, T.le.refl(1n+q)), k, i, h, l, k)
+      r => n => q => +i => h => l => +k => ends.go(~limits, 9n, False{}, r, n, 1n+q, n, q, 0n, p, x, w, real, N, Unit{}, o, ({==}, T.le.refl(1n+q)), k, i, h, l, k)
     case 1n+(+d0):
-      r => n => q => +i => h => l => +k => ends.go(9n, False{}, r, n, 1n+q, n, q, 1n+d0, p, x, w, real, N, ends.all(d0, p, x, w, real, N, o), o, ({==}, T.le.refl(1n+q)), k, i, h, l, k)
+      r => n => q => +i => h => l => +k => ends.go(~limits, 9n, False{}, r, n, 1n+q, n, q, 1n+d0, p, x, w, real, N, ends.all(~limits, d0, p, x, w, real, N, o), o, ({==}, T.le.refl(1n+q)), k, i, h, l, k)
 
 # when K ends, so does the program that is at a right step
-def ends(+r: Fl.Step, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +N: Nat, +o: Over(x, N), +i: In(r, R.Cx.env(x), p), +q: Nat, h: S.Step.right(r, p, x, 0n, q), k: T.Le(q, 8n)) -> Ends(r, p):
-  ends.all(N, p, x, w, real, N, o, r, 0n, q, i, h, T.le.refl(N), k)
+def ends(~limits: Cfg.Limits, +r: Fl.Step, +p: Fs.Prog, +x: R.Cx, +w: Whole(~limits, p, R.Cx.env(x)), +real: N.Real(x), +N: Nat, +o: Over(x, N), +i: In(r, R.Cx.env(x), p), +q: Nat, h: S.Step.right(r, p, x, 0n, q), k: T.Le(q, 8n)) -> Ends(r, p):
+  ends.all(~limits, N, p, x, w, real, N, o, r, 0n, q, i, h, T.le.refl(N), k)

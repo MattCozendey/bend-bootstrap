@@ -58,9 +58,10 @@ wreds! u_end [unp "ended", "Bool.and", unp "one", unp "run", "U32.is__lt", "U32.
   [("Con", cl (unp "end") [(Q1, ctor "Con" [Var 0, Var 1]), (Q1, Var 2), (Q2, Var 3)])]
 wreds! u_ended := [("True", cl (unp "ended") [(Q1, bf true), (Q1, Var 0)])]
 wreds! u_copy ["List.append", unp "add"] := [("Some", cl (unp "copy") [(Q1, ctor "Some" [Var 0]), (Q1, Var 1), (Q1, Var 2), (Q1, Var 3)])]
-wreds! u_part [unp "at", "Nat.is__eq", "List.length"] := [("Nil", cl (unp "part") [(Q2, Var 0), (Q1, ctor "Nil" [])]),
-  ("Con", cl (unp "part") [(Q2, Var 0), (Q1, ctor "Con" [Var 1, Var 2])])]
-wreds! u_at := [("True", cl (unp "at") [(Q1, bf true), (Q1, Var 0), (Q1, Var 1)]), ("False", cl (unp "at") [(Q1, bf false), (Q1, Var 0), (Q1, Var 1)])]
+wreds! u_part ["List.get", "List.reverse"] := [("all", cl (unp "part") [(Q1, Var 0), (Q1, Var 1)])]
+wreds! u_rev ["List.reverse.go"] := [("all", cl "List.reverse" [(Q0, Lab "Q2"), (Q0, Var 0), (Q1, Var 1)])]
+wreds! u_rev_go := [("Nil", cl "List.reverse.go" [(Q0, Lab "Q2"), (Q0, Var 0), (Q1, ctor "Nil" []), (Q1, Var 1)]),
+  ("Con", cl "List.reverse.go" [(Q0, Lab "Q2"), (Q0, Var 0), (Q1, ctor "Con" [Var 1, Var 2]), (Q1, Var 3)])]
 wreds! u_add ["List.append"] := [("Nil", cl (unp "add") [(Q1, ctor "Nil" []), (Q2, Var 0)]), ("Con", cl (unp "add") [(Q1, ctor "Con" [Var 0, Var 1]), (Q2, Var 2)])]
 wreds! u_run ["Book.read.step"] := [("Nil", cl (unp "run") [(Q1, ctor "Nil" []), (Q1, Var 0)]),
   ("None", cl (unp "run") [(Q1, ctor "Con" [Var 0, Var 1]), (Q1, ctor "compact_3a_Run" [Var 2, ctor "None" []])]),
@@ -154,23 +155,46 @@ theorem one_q (hr : Contains B reader) (h : Compact.one p = true) :
     exact u_one.one (B := B) (mk B x)
   · cases h
 
--- the part i
-theorem part_q : ∀ {ps : List (List UInt8)} {i : Nat} {p : List UInt8}, Compact.part i ps = some p →
-    ⟪"compact_3a_Unpack.part" Q2 (mk B (Form.nat i)) Q1 (mk B (Form.texts ps))⟫ = qCtor "Some" [mk B (bytes p)]
-  | [], _, _, h => by simp [Compact.part] at h
-  | q :: ps, i, p, h => by
-    refine (u_part.Con (mk B (Form.nat i)) (mk B (bytes q)) (mk B (Form.texts ps))).trans ?_
-    rw [len_q, nat_eq_q]
-    simp only [Compact.part] at h
+theorem rev_go_q : ∀ {ps acc : List (List UInt8)} {A : Qt B},
+    ⟪"List.reverse.go" Q0 (mk B (Lab "Q2")) Q0 A Q1 (mk B (Form.texts ps)) Q1 (mk B (Form.texts acc))⟫ = mk B (Form.texts (ps.reverse ++ acc))
+  | [], acc, A => u_rev_go.Nil A _
+  | p :: ps, acc, A => by
+    refine (u_rev_go.Con A (mk B (bytes p)) (mk B (Form.texts ps)) (mk B (Form.texts acc))).trans ?_
+    refine (rev_go_q (ps := ps) (acc := p :: acc)).trans ?_
+    rw [List.reverse_cons, List.append_assoc]
+    rfl
+
+theorem get_q : ∀ {ps : List (List UInt8)} {i : Nat} {p : List UInt8} {A : Qt B}, ps[i]? = some p →
+    ⟪"List.get" Q0 (mk B (Lab "Q2")) Q0 A Q1 (mk B (Form.texts ps)) Q1 (mk B (Form.nat i))⟫ = qCtor "Some" [mk B (bytes p)]
+  | [], _, _, _, h => by simp at h
+  | q :: ps, 0, p, A, h => by
+    cases h
+    exact list_get.Zero A (mk B (bytes q)) (mk B (Form.texts ps))
+  | q :: ps, i + 1, p, A, h => (list_get.Succ A (mk B (bytes q)) (mk B (Form.texts ps)) (mk B (Form.nat i))).trans (get_q (by simpa using h))
+
+theorem part_eq : ∀ {ps : List (List UInt8)} {i : Nat}, Compact.part i ps = ps.reverse[i]?
+  | [], _ => by simp [Compact.part]
+  | p :: ps, i => by
+    simp only [Compact.part, List.reverse_cons]
     by_cases e : i = ps.length
-    · simp only [e, ↓reduceIte] at h
-      cases h
-      rw [decide_eq_true e]
-      exact u_at.True _ _
-    · simp only [e, ↓reduceIte] at h
-      rw [decide_eq_false e]
-      refine (u_at.False _ _).trans ?_
-      exact part_q h
+    · subst e; simp
+    · simp only [e, ↓reduceIte]
+      rw [part_eq]
+      by_cases l : i < ps.length
+      · rw [List.getElem?_append_left (by simpa using l)]
+      · rw [List.getElem?_eq_none (by simp; omega), List.getElem?_eq_none (by simp; omega)]
+
+-- the part i
+theorem part_q {ps : List (List UInt8)} {i : Nat} {p : List UInt8} (h : Compact.part i ps = some p) :
+    ⟪"compact_3a_Unpack.part" Q1 (mk B (Form.nat i)) Q1 (mk B (Form.texts ps))⟫ = qCtor "Some" [mk B (bytes p)] := by
+  refine (u_part.all (mk B (Form.nat i)) (mk B (Form.texts ps))).trans ?_
+  have r : ∀ {A : Qt B}, ⟪"List.reverse" Q0 (mk B (Lab "Q2")) Q0 A Q1 (mk B (Form.texts ps))⟫ = mk B (Form.texts ps.reverse) := by
+    intro A
+    refine (u_rev.all A (mk B (Form.texts ps))).trans ?_
+    refine (rev_go_q (ps := ps) (acc := [])).trans ?_
+    rw [List.append_nil]
+  rw [r]
+  exact get_q (part_eq ▸ h)
 
 theorem four_number (a b c : UInt8) : four (Compact.number a b c) = [0, a, b, c] ∧ Compact.number a b c < 2 ^ 32 := by
   have ha := a.toNat_lt; have hb := b.toNat_lt; have hc := c.toNat_lt

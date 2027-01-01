@@ -2,6 +2,7 @@
 # =======================================================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
@@ -209,6 +210,7 @@ def Made.closes(m: Dr.Made, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> 
       Unit
 
 law fun.tpl:
+  for ~limits: Cfg.Limits
   for +t: Dr.Tab
   for +x: R.Cx
   for +env: Fl.Val
@@ -219,9 +221,10 @@ law fun.tpl:
   for +vs: List<&2, Dr.Sym>
   for +xs: Cd.Val
   for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
-  Made.closes(Dr.Fun.tpl(t, d, f, vs), x, env, r, Cd.Val.fun{d, f, xs})
+  Made.closes(Dr.Fun.tpl(~limits, t, d, f, vs), x, env, r, Cd.Val.fun{d, f, xs})
 
 law pap.tpl:
+  for ~limits: Cfg.Limits
   for +t: Dr.Tab
   for +x: R.Cx
   for +env: Fl.Val
@@ -232,9 +235,10 @@ law pap.tpl:
   for +p: Dr.Sym
   for +xs: Cd.Val
   for e: R.Is(D.Sym.den(R.Cx.defs(x), r, p), xs)
-  Made.closes(Dr.Pap.tpl(t, k, d, p), x, env, r, Cd.Val.pap{k, d, xs})
+  Made.closes(Dr.Pap.tpl(~limits, t, k, d, p), x, env, r, Cd.Val.pap{k, d, xs})
 
 law exp.tpl:
+  for ~limits: Cfg.Limits
   for +t: Dr.Tab
   for +x: R.Cx
   for +env: Fl.Val
@@ -244,19 +248,20 @@ law exp.tpl:
   for +vs: List<&2, Dr.Sym>
   for +xs: Cd.Val
   for e: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), xs)
-  Made.closes(Dr.Exp.tpl(t, f, vs), x, env, r, Cd.Val.exp{f, xs})
+  Made.closes(Dr.Exp.tpl(~limits, t, f, vs), x, env, r, Cd.Val.exp{f, xs})
 
-# the pushes make the frames hs on the frames gs
-def Pushes.make(ps: Dr.Pushes, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -gs: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>) -> Data:
+# the pushes make the frames hs on the frames gs, and no list goes from one of them to the next one
+def Pushes.make(ps: Dr.Pushes, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +gs: List<&2, Cd.Frame>, -hs: List<&2, Cd.Frame>) -> Data:
   match ps:
-    case Dr.Pushes.ok{ps0}:
-      {R.Pushes.den(ps0, R.Cx.env(x), env, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
+    case Dr.Pushes.ok{+ps0}:
+      R.P2({R.Pushes.den(ps0, R.Cx.env(x), env, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}, R.True(R.Tails(ps0, R.Cx.env(x), env, gs)))
     case Dr.Pushes.miss{i}:
       R.Named(r, i)
     case Dr.Pushes.no{}:
       Unit
 
 law pushes.ok:
+  for ~limits: Cfg.Limits
   for +t: Dr.Tab
   for +x: R.Cx
   for +env: Fl.Val
@@ -268,7 +273,7 @@ law pushes.ok:
   for +gs: List<&2, Cd.Frame>
   for +hs: List<&2, Cd.Frame>
   for e: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}
-  Pushes.make(Dr.Frs.pushes(n, t, sl, fs), x, env, r, gs, hs)
+  Pushes.make(Dr.Frs.pushes(~limits, n, t, sl, fs), x, env, r, gs, hs)
 
 # Jumps
 # -----
@@ -320,6 +325,7 @@ def Made.first(m: Dr.Made, a: Fl.Atom) -> Dr.Made:
 
 # a jump that gives the value v at a to the frames f, fs
 law join.ok:
+  for ~limits: Cfg.Limits
   for +t: Dr.Tab
   for +x: R.Cx
   for +env: Fl.Val
@@ -335,7 +341,7 @@ law join.ok:
   for +v: Cd.Val
   for k: R.Atom.is(R.Cx.env(x), env, a, v)
   for w: R.True(Ks.Val.is_term(v))
-  Made.jumps(Made.first(Dr.Frs.tpl(t, Fl.Way.run{}, Con{f, fs}, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
+  Made.jumps(Made.first(Dr.Frs.tpl(~limits, t, Fl.Way.run{}, Con{f, fs}, sl), a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
 
 # what a block of the way w gets before the values that it captures
 def Way.is_first(w: Fl.Way) -> Bool:
@@ -353,16 +359,17 @@ def Way.abs(w: Fl.Way) -> Dr.Abs:
       Dr.Abs.start()
 
 # the same as m, when the values of its environment are among those of e0
-def Made.kept(m: Dr.Made, t: Dr.Tab, e0: List<&2, Dr.Sym>) -> Dr.Made:
+def Made.kept(~limits: Cfg.Limits, m: Dr.Made, t: Dr.Tab, e0: List<&2, Dr.Sym>) -> Dr.Made:
   match m:
     case Dr.Made.ok{+h, +as}:
-      Kept.if(Dr.Atoms.within(Dr.Tpl.env(h, as), Dr.Env.atoms(t, e0)), Dr.Made.ok{h, as})
+      Kept.if(Dr.Atoms.within(Dr.Tpl.env(h, as), Dr.Env.atoms(~limits, t, e0)), Dr.Made.ok{h, as})
     case m0:
       m0
 
 # a jump to the code c with the environment e, for the frames fs. e0: the
 # environment that K held, with the values that the jump needs (Dr.St.keeps)
 law go.ok:
+  for ~limits: Cfg.Limits
   for +t: Dr.Tab
   for +x: R.Cx
   for +env: Fl.Val
@@ -381,7 +388,7 @@ law go.ok:
   for +e0: List<&2, Dr.Sym>
   for +ys: Cd.Val
   for h0: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)
-  Made.jumps(Made.kept(Dr.Go.tpl(t, w, Way.abs(w), c, e, fs, sl), t, e0), Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs))
+  Made.jumps(Made.kept(~limits, Dr.Go.tpl(~limits, t, w, Way.abs(w), c, e, fs, sl), t, e0), Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs))
 
 # Starts
 # ------
@@ -437,21 +444,22 @@ law ret.starts:
       {D.Tpl.pos.if(D.Fn.gets(E, f), t, E, Fl.Val.con{a, vs}, kf) == Some{Cd.Step.ret(v, hs)} : Maybe<&2, Cd.Step>}, Fits(t, E, Fl.Val.con{a, vs}, kf, R.Hands(v, hs))))
 
 # whether the block of the template t has a plain version (Dr.Tpl.start)
-def Tpl.has_plain(t: Dr.Tpl) -> Bool:
+def Tpl.has_plain(~limits: Cfg.Limits, t: Dr.Tpl) -> Bool:
   match t:
     case Dr.Tpl{_, _, t2, sl}:
-      Dr.Plain.fits(sl, Dr.Tab.vals(t2))
+      Dr.Plain.fits(~limits, sl, Dr.Tab.vals(t2))
 
 # the state that a block starts with is right
 law start.ok:
+  for ~limits: Cfg.Limits
   for +t: Dr.Tpl
   for +x: R.Cx
-  for p: {R.Cx.plain(x) == Tpl.has_plain(t) : Bool}
+  for p: {R.Cx.plain(x) == Tpl.has_plain(~limits, t) : Bool}
   for +env: Fl.Val
   for +fs: List<&2, Fl.Frame>
   for h: R.Starts(t, x, env, fs)
   for +cx: Dr.Ctx
-  for hc: R.Ctx.fits(cx, R.Cx.env(x))
+  for hc: R.Ctx.fits(~limits, cx, R.Cx.env(x))
   for +s: Dr.St
-  for e: {Dr.Tpl.start(t, cx) == Some{s} : Maybe<&2, Dr.St>}
+  for e: {Dr.Tpl.start(~limits, t, cx) == Some{s} : Maybe<&2, Dr.St>}
   R.Right(s, x, env)

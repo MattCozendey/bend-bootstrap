@@ -1,20 +1,10 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/free.bend as Fr
-import ../../../Theory/proofs/par.bend as Pr
-import ../../../Theory/proofs/meta_par.bend as MP
-import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Theory/proofs/meta_conv.bend as MC
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Nq
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/sums.bend as Us
-import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
-import ../eval.bend as E
 import ../conv.bend as Cv
 import ./array.bend as Ar
 import ./places.bend as P
@@ -27,7 +17,8 @@ import ./conv_open.bend as Co
 import ./conv_parts.bend as Cp
 import ./conv_kinds.bend as Ck
 import ./conv_sucs.bend as Cs
-import ./eval.bend as El
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Two terms by their heads
 # ========================
@@ -78,7 +69,7 @@ def Blank(k: Nat) -> Bool:
     case _:
       True{}
 
-def blank_is(k: Nat, -s: S.St, -m1: U32, -a1: U32, -b1: U32, -c1: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, -l: U32, h: {Blank(k) == True{} : Bool}) -> {Cv.Ask.parts(k, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}:
+def blank_is(k: Nat, -s: S.St, -m1: U32, -a1: U32, -b1: U32, -c1: U32, -m2: U32, -a2: U32, -b2: U32, -c2: U32, -l: U32, h: Bo.True(Blank(k))) -> {Cv.Ask.parts(k, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}:
   match k:
     case 0n:
       {==}
@@ -115,19 +106,19 @@ def blank_is(k: Nat, -s: S.St, -m1: U32, -a1: U32, -b1: U32, -c1: U32, -m2: U32,
     case 16n:
       {==}
     case 17n:
-      K.ff({Cv.Ask.parts(17n, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
+      K.ff({Cv.Ask.parts(Nu.n17(), S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
     case 18n:
-      K.ff({Cv.Ask.parts(18n, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
+      K.ff({Cv.Ask.parts(Nu.n18(), S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
     case 19n:
-      K.ff({Cv.Ask.parts(19n, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
+      K.ff({Cv.Ask.parts(Nu.n19(), S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
     case 20n:
       {==}
     case 21n:
-      K.ff({Cv.Ask.parts(21n, S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
+      K.ff({Cv.Ask.parts(Nu.n21(), S.View{s, m2, a2, b2, c2}, l, m1, a1, b1, c1) == Cv.Ask.done{s, False{}} : Cv.Ask}, h)
     case 22n+_:
       {==}
 
-def blank(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, -Q: Data, +k: Nat, h: {Blank(k) == True{} : Bool}, sa: Seen<m, a>, sb: Seen<m, b>) -> Ca.Asked<c, w, m, Ck.Rows(k, S.Row.view(St.st(m), a), l, b), Q>:
+def blank(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, -Q: Data, +k: Nat, h: Bo.True(Blank(k)), sa: Seen<m, a>, sb: Seen<m, b>) -> Ca.Asked<c, w, m, Ck.Rows(k, S.Row.view(St.st(m), a), l, b), Q>:
   match sa sb:
     case Seen{+m1, +a1, +b1, +c1, +e1} Seen{+m2, +a2, +b2, +c2, +e2}:
       %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, e1) : Ca.Asked<c, w, m, Ck.Rows(k, _, l, b), Q>
@@ -172,17 +163,17 @@ def rows(
     case 15n:
       blank(c, w, m, ok, l, a, b, Q, 15n, {==}, seen(m, a), seen(m, b))
     case 16n:
-      blank(c, w, m, ok, l, a, b, Q, 16n, {==}, seen(m, a), seen(m, b))
+      blank(c, w, m, ok, l, a, b, Q, Nu.n16(), {==}, seen(m, a), seen(m, b))
     case 17n:
-      Ck.k_all(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), 17n, ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), 17n, eb))
+      Ck.k_all(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), Nu.n17(), ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), Nu.n17(), eb))
     case 18n:
-      Ck.k_sig(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), 18n, ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), 18n, eb))
+      Ck.k_sig(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), Nu.n18(), ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), Nu.n18(), eb))
     case 19n:
-      Ck.k_typ(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), 19n, ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), 19n, eb))
+      Ck.k_typ(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), Nu.n19(), ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), Nu.n19(), eb))
     case 20n:
-      blank(c, w, m, ok, l, a, b, Q, 20n, {==}, seen(m, a), seen(m, b))
+      blank(c, w, m, ok, l, a, b, Q, Nu.n20(), {==}, seen(m, a), seen(m, b))
     case 21n:
-      Ck.k_eql(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), 21n, ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), 21n, eb))
+      Ck.k_eql(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Mg.Is.view(St.Ctx.N(c), w, a, A, Ca.one_p(c, w, m, l, a, A, oa), Nu.n21(), ea), Mg.Is.view(St.Ctx.N(c), w, b, B, Ca.one_p(c, w, m, l, b, B, ob), Nu.n21(), eb))
     case 22n++p:
       blank(c, w, m, ok, l, a, b, Q, 22n+p, {==}, seen(m, a), seen(m, b))
 
@@ -218,33 +209,19 @@ def suc_q(+m: St.M, +x: U32, h: {S.Ref.kind(x) == 14 : U32}) -> {Part.q(S.Parts.
   %Equal.sym(U32, S.Ref.kind(x), 14, h) : {Part.q(S.Parts.go(Bool.pick(Nat, U32.is_eq(_, S.K.TUP()), 0n, Bool.pick(Nat, U32.is_eq(_, S.K.SUC()), 1n, 2n)), St.st(m), x)) == 1 : U32}
   suc_view_q(S.Row.view(St.st(m), x))
 
-def when_off(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, -Q: Data, y: Bool, -gs: Cv.Goals, no: {y == True{} : Bool} -> Empty) -> Ca.Asked<c, w, m, Cv.Ask.when(y, St.st(m), l, gs), Q>:
+def when_off(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, -Q: Data, y: Bool, -gs: Cv.Goals, no: Bo.True(y) -> Empty) -> Ca.Asked<c, w, m, Cv.Ask.when(y, St.st(m), l, gs), Q>:
   match y:
     case True{}:
       Empty.absurd(Ca.Asked<c, w, m, Cv.Ask.when(True{}, St.st(m), l, gs), Q>, no({==}))
     case False{}:
       Ca.ask_no(c, w, m, ok, Q)
 
-def nat_zero(n: Nat, h: {Nat.is_le(n, 0n) == True{} : Bool}) -> {n == 0n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+n:
-      K.ff({1n+n == 0n : Nat}, h)
-
-def or_f(b: Bool, h: {Bool.or(b, False{}) == True{} : Bool}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 type Side<-A: Data, -B: Data> is Data:
   Side.l{x: A}
   Side.r{y: B}
 
-def part_tight(+X: Bk.Term, -A: Bk.Term, h: {Nat.is_le(Mg.Term.loose(X), Mg.Term.loose(A)) == True{} : Bool}, t: Sl.Tight(A)) -> Sl.Tight(X):
-  nat_zero(Mg.Term.loose(X), (%t : {Nat.is_le(Mg.Term.loose(X), _) == True{} : Bool}; h))
+def part_tight(+X: Bk.Term, -A: Bk.Term, h: Bo.True(Nat.is_le(Mg.Term.loose(X), Mg.Term.loose(A))), t: Sl.Tight(A)) -> Sl.Tight(X):
+  K.le.zero(Mg.Term.loose(X), (%t : Bo.True(Nat.is_le(Mg.Term.loose(X), _)); h))
 
 def low_l(+A: Bk.Term, +l: U32, +q: Bk.Quan, +X: Bk.Term, +Y: Bk.Term, e: {A == Bk.Term.Tup{q, X, Y} : Bk.Term}, h: Co.Low(A, l)) -> Co.Low(X, l):
   K.and.l(Mg.Term.below(X, U32.to_nat(l)), Mg.Term.below(Y, U32.to_nat(l)), (%e : Co.Low(_, l); h))
@@ -252,16 +229,16 @@ def low_l(+A: Bk.Term, +l: U32, +q: Bk.Quan, +X: Bk.Term, +Y: Bk.Term, e: {A == 
 def low_r(+A: Bk.Term, +l: U32, +q: Bk.Quan, +X: Bk.Term, +Y: Bk.Term, e: {A == Bk.Term.Tup{q, X, Y} : Bk.Term}, h: Co.Low(A, l)) -> Co.Low(Y, l):
   K.and.r(Mg.Term.below(X, U32.to_nat(l)), Mg.Term.below(Y, U32.to_nat(l)), (%e : Co.Low(_, l); h))
 
-def cv_pair(-ds: List<&2, Bk.Def>, +q: U32, -r: U32, e: {q == r : U32}, +X1: Bk.Term, +X2: Bk.Term, +Y1: Bk.Term, +Y2: Bk.Term, x: TD.ConvD<ds, X1, X2>, y: TD.ConvD<ds, Y1, Y2>) -> TD.ConvD<ds, Bk.Term.Tup{Mg.Quan.of(q), X1, Y1}, Bk.Term.Tup{Mg.Quan.of(r), X2, Y2}>:
+def cv_pair(-ds: Ctx.Defs(), +q: U32, -r: U32, e: {q == r : U32}, +X1: Bk.Term, +X2: Bk.Term, +Y1: Bk.Term, +Y2: Bk.Term, x: TD.ConvD<ds, X1, X2>, y: TD.ConvD<ds, Y1, Y2>) -> TD.ConvD<ds, Bk.Term.Tup{Mg.Quan.of(q), X1, Y1}, Bk.Term.Tup{Mg.Quan.of(r), X2, Y2}>:
   %e : TD.ConvD<ds, Bk.Term.Tup{Mg.Quan.of(q), X1, Y1}, Bk.Term.Tup{Mg.Quan.of(_), X2, Y2}>
   Cp.cv_tup(ds, Mg.Quan.of(q), X1, X2, Y1, Y2, x, y)
 
 # no quantity is 3 or more, and less than 3
-def far(-q: U32, -r: U32, hq: {U32.is_lt(q, 3) == False{} : Bool}, hr: {U32.is_lt(r, 3) == True{} : Bool}, e: {q == r : U32}) -> Empty:
+def far(-q: U32, -r: U32, hq: Bo.False(U32.is_lt(q, 3)), hr: Bo.True(U32.is_lt(r, 3)), e: {q == r : U32}) -> Empty:
   Ar.no(Empty, Equal.trans(Bool, False{}, U32.is_lt(r, 3), True{}, (%e : {False{} == U32.is_lt(_, 3) : Bool}; Equal.sym(Bool, U32.is_lt(q, 3), False{}, hq)), hr))
 
 # a successor has the quantity 1
-def suc_near(+m: St.M, +x: U32, h: {S.Ref.kind(x) == 14 : U32}, -q: U32, -a: U32, -b: U32, -s: S.St, e: {S.Parts.of(St.st(m), x) == S.Parts{s, q, a, b} : S.Parts}, hq: {U32.is_lt(q, 3) == False{} : Bool}) -> Empty:
+def suc_near(+m: St.M, +x: U32, h: {S.Ref.kind(x) == 14 : U32}, -q: U32, -a: U32, -b: U32, -s: S.St, e: {S.Parts.of(St.st(m), x) == S.Parts{s, q, a, b} : S.Parts}, hq: Bo.False(U32.is_lt(q, 3))) -> Empty:
   far(q, 1, hq, {==}, (%e : {Part.q(_) == 1 : U32}; suc_q(m, x, h)))
 
 # a and its parts, in a later state
@@ -270,7 +247,7 @@ type Halves<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -q: U32, -x: U32, -y: U3
 
 def halves(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +l: U32, +q: U32, +x: U32, +y: U32, +X: Bk.Term, +Y: Bk.Term, +A: Bk.Term, +ta: Sl.Tight(A), +la: St.May<m, Co.Low(A, l)>,
-  px: St.Is(c, w, x, X), py: St.Is(c, w, y, Y), tx: {Nat.is_le(Mg.Term.loose(X), Mg.Term.loose(A)) == True{} : Bool}, ty: {Nat.is_le(Mg.Term.loose(Y), Mg.Term.loose(A)) == True{} : Bool},
+  px: St.Is(c, w, x, X), py: St.Is(c, w, y, Y), tx: Bo.True(Nat.is_le(Mg.Term.loose(X), Mg.Term.loose(A))), ty: Bo.True(Nat.is_le(Mg.Term.loose(Y), Mg.Term.loose(A))),
   +h: St.May<m, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term}>
 ) -> Halves<c, w, m, l, q, x, y, X, Y, A>:
   Halves{
@@ -301,7 +278,7 @@ def pairs_both(
 # a is a pair
 def pairs_yes(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +tb: Sl.Tight(B), +lb: St.May<m, Co.Low(B, l)>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  +q: U32, +x: U32, +y: U32, +X: Bk.Term, +Y: Bk.Term, h: Halves<c, w, m, l, q, x, y, X, Y, A>, +hq: {U32.is_lt(q, 3) == True{} : Bool}, p: Sl.Parted<c, w, m, S.Parts.of(St.st(m), b), B>
+  +q: U32, +x: U32, +y: U32, +X: Bk.Term, +Y: Bk.Term, h: Halves<c, w, m, l, q, x, y, X, Y, A>, +hq: Bo.True(U32.is_lt(q, 3)), p: Sl.Parted<c, w, m, S.Parts.of(St.st(m), b), B>
 ) -> Ca.Asked<c, w, m, Cv.Ask.pairs.b(S.Parts.of(St.st(m), b), l, q, x, y), Q>:
   match p:
     case Sl.Parted.no{+r, +z, +v, +e, +hr}:
@@ -315,7 +292,7 @@ def pairs_yes(
 
 # a is none, as far as its number says
 def pairs_no(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +b: U32, -B: Bk.Term, -Q: Data, +q: U32, +x: U32, +y: U32, +hq: {U32.is_lt(q, 3) == False{} : Bool},
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +b: U32, -B: Bk.Term, -Q: Data, +q: U32, +x: U32, +y: U32, +hq: Bo.False(U32.is_lt(q, 3)),
   +hs: Side<Empty, {S.Ref.kind(b) == 14 : U32}>, p: Sl.Parted<c, w, m, S.Parts.of(St.st(m), b), B>
 ) -> Ca.Asked<c, w, m, Cv.Ask.pairs.b(S.Parts.of(St.st(m), b), l, q, x, y), Q>:
   match hs p:
@@ -328,7 +305,7 @@ def pairs_no(
       Ca.asked_from(c, w, m, w2, m2, la, Cv.Ask.when(U32.is_eq(q, r), St.st(m2), l, Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}), Q,
         when_off(c, w2, m2, ok2, l, Q, U32.is_eq(q, r), Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}, g => far(q, r, hq, hr, Nq.eq.of(q, r, g))))
 
-def side_of(+m: St.M, +a: U32, -b: U32, hs: Side<{S.Ref.kind(a) == 14 : U32}, {S.Ref.kind(b) == 14 : U32}>, -q: U32, -x: U32, -y: U32, e: {S.Parts.of(St.st(m), a) == S.Parts{St.st(m), q, x, y} : S.Parts}, hq: {U32.is_lt(q, 3) == False{} : Bool}) -> Side<Empty, {S.Ref.kind(b) == 14 : U32}>:
+def side_of(+m: St.M, +a: U32, -b: U32, hs: Side<{S.Ref.kind(a) == 14 : U32}, {S.Ref.kind(b) == 14 : U32}>, -q: U32, -x: U32, -y: U32, e: {S.Parts.of(St.st(m), a) == S.Parts{St.st(m), q, x, y} : S.Parts}, hq: Bo.False(U32.is_lt(q, 3))) -> Side<Empty, {S.Ref.kind(b) == 14 : U32}>:
   match hs:
     case Side.l{ka}:
       Side.l{suc_near(m, a, ka, q, x, y, St.st(m), e, hq)}
@@ -351,7 +328,7 @@ def pairs_at(
           Sl.parts(c, w2, m2, ok2, b, B, Sl.is_later(c, w, m, w2, m2, la, b, B, Ca.one_p(c, w, m, l, b, B, ob)), Cs.old(c, b, hc))))
 
 # two pairs of two kinds: one of them is a successor
-def side_if(+x: U32, +y: U32, h: {Bool.and(Bool.or(U32.is_eq(x, 13), U32.is_eq(x, 14)), Bool.or(U32.is_eq(y, 13), U32.is_eq(y, 14))) == True{} : Bool}, no: {U32.is_eq(x, y) == False{} : Bool},
+def side_if(+x: U32, +y: U32, h: Bo.True(Bool.and(Bool.or(U32.is_eq(x, 13), U32.is_eq(x, 14)), Bool.or(U32.is_eq(y, 13), U32.is_eq(y, 14)))), no: Bo.False(U32.is_eq(x, y)),
   p: Bool, +ep: {U32.is_eq(x, 14) == p : Bool}, q: Bool, +eq: {U32.is_eq(y, 14) == q : Bool}) -> Side<{x == 14 : U32}, {y == 14 : U32}>:
   match p q:
     case True{} _:
@@ -359,10 +336,9 @@ def side_if(+x: U32, +y: U32, h: {Bool.and(Bool.or(U32.is_eq(x, 13), U32.is_eq(x
     case False{} True{}:
       Side.r{Nq.eq.of(y, 14, eq)}
     case False{} False{}:
-      +h2: {Bool.and(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{})) == True{} : Bool} =
-        (%ep : {Bool.and(Bool.or(U32.is_eq(x, 13), _), Bool.or(U32.is_eq(y, 13), False{})) == True{} : Bool};
-         %eq : {Bool.and(Bool.or(U32.is_eq(x, 13), U32.is_eq(x, 14)), Bool.or(U32.is_eq(y, 13), _)) == True{} : Bool}; h)
-      +ex: {x == 13 : U32} = Nq.eq.of(x, 13, or_f(U32.is_eq(x, 13), K.and.l(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{}), h2)))
-      +ey: {y == 13 : U32} = Nq.eq.of(y, 13, or_f(U32.is_eq(y, 13), K.and.r(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{}), h2)))
+      +h2: Bo.True(Bool.and(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{}))) =
+        (%ep : Bo.True(Bool.and(Bool.or(U32.is_eq(x, 13), _), Bool.or(U32.is_eq(y, 13), False{})));
+         %eq : Bo.True(Bool.and(Bool.or(U32.is_eq(x, 13), U32.is_eq(x, 14)), Bool.or(U32.is_eq(y, 13), _))); h)
+      +ex: {x == 13 : U32} = Nq.eq.of(x, 13, Bo.or.only(U32.is_eq(x, 13), K.and.l(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{}), h2)))
+      +ey: {y == 13 : U32} = Nq.eq.of(y, 13, Bo.or.only(U32.is_eq(y, 13), K.and.r(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{}), h2)))
       Empty.absurd(Side<{x == 14 : U32}, {y == 14 : U32}>, Ar.no(Empty, (%ey : {False{} == U32.is_eq(13, _) : Bool}; %ex : {False{} == U32.is_eq(_, y) : Bool}; Equal.sym(Bool, U32.is_eq(x, y), False{}, no))))
-

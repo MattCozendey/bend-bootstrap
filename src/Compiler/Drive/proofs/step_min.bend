@@ -7,6 +7,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Naive/spec.bend as Sp
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -23,46 +24,12 @@ import ./step_eval.bend as Ev
 import ./step_apply.bend as Al
 
 def no.first(u: Cd.Val, -k: Kd.Form, -v: Cd.Val, -kf: List<&2, Cd.Frame>, h: Kd.Of(u, k), e: {Al.is_lab(k) == False{} : Bool}) -> {Cd.Step.min(u, v, kf) == Cd.Step.stuck{} : Cd.Step}:
-  match u:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.min(Cd.Val.lab{j}, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Kd.Form, Kd.Form.lab{}, k, h) : {Al.is_lab(_) == False{} : Bool}; e))
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Cd.Step, u, x => Al.is_lab(Kd.form(x)), x => Cd.Step.min(x, v, kf), _ => Cd.Step.stuck{},
+    (%Equal.sym(Kd.Form, Kd.form(u), k, h) : {Al.is_lab(_) == False{} : Bool}; e), {==})
 
 def no.second(v: Cd.Val, -k: Kd.Form, -i: List<&2, Word(8n)>, -kf: List<&2, Cd.Frame>, h: Kd.Of(v, k), e: {Al.is_lab(k) == False{} : Bool}) -> {Cd.Step.min(Cd.Val.lab{i}, v, kf) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.min(Cd.Val.lab{i}, Cd.Val.lab{j}, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Kd.Form, Kd.Form.lab{}, k, h) : {Al.is_lab(_) == False{} : Bool}; e))
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Cd.Step, v, x => Al.is_lab(Kd.form(x)), x => Cd.Step.min(Cd.Val.lab{i}, x, kf), _ => Cd.Step.stuck{},
+    (%Equal.sym(Kd.Form, Kd.form(v), k, h) : {Al.is_lab(_) == False{} : Bool}; e), {==})
 
 # m: what the two labels meet in
 def min.of(m: Maybe<Bk.Term>, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, hf: Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), b: N.Below(R.Cx.env(x), False{}, fs, kf),

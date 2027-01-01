@@ -33,7 +33,7 @@ def Head(+t: A.Sh, +n: Nat, +b: Nat) -> List<&2, Am.Put>:
   [Am.Put{b, Nt.Wd.num{2n+b}}, Am.Put{1n+b, Nt.Wd.num{n}}, Am.Put{2n+b, A.Sh.wd(t, b)}]
 
 def head.inside(+t: A.Sh, +n: Nat, +b: Nat, +hi: Nat, +le: Sp.Le(3n+b, hi)) -> Au.Inside(Head(t, n, b), b, hi):
-  ((K.le.refl(b), L.lin([b, hi], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (le, Unit{}), {==})), ((L.le.up(1n, b), L.lin([b, hi], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (le, Unit{}), {==})), ((L.le.up(2n, b), le), Unit{})))
+  ((K.le.refl(b), L.le.trim(1n, 3n, b, hi, {==}, le)), ((L.le.up(1n, b), L.le.trim(2n, 3n, b, hi, {==}, le)), ((L.le.up(2n, b), le), Unit{})))
 
 def Fresh(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>) -> Data:
   Sp.And(A.Sh.fine(t), Sp.And(Sp.Le(k, Nt.Flat.depth()), Sp.And({A.Els.len(es) == Nt.Flat.size(k) : Nat}, A.Els.fine(A.Sh.r(t), es))))
@@ -42,7 +42,7 @@ def New(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>) -> A.Blk:
   A.Blk{t, k, es, Nil{}}
 
 def size.head(+t: A.Sh, +n: Nat, +b: Nat) -> Sp.Le(3n+b, Nat.add(Size(t, n), b)):
-  L.lin([b, Nat.mul(n, A.Sh.r(t))], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==})
+  L.le.right(3n, 3n+Nat.mul(n, A.Sh.r(t)), b, K.le.add(3n, Nat.mul(n, A.Sh.r(t))))
 
 def new.ready(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +b: Nat, +ws: List<&2, Nt.Wd>, fresh: Fresh(t, k, es), els: A.Els.in(A.Sh.r(t), es, ws, 3n+b)) -> Ak.Ready(New(t, k, es), b, Size(t, Nt.Flat.size(k)), Am.Puts(Head(t, Nt.Flat.size(k), b), ws)):
   (shf, (deep, (len, fine0))) = fresh
@@ -137,14 +137,14 @@ def seal.goes(s: Nt.State, u: Nt.State, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +
       +wn = {Nt.Wd.num{n} : Nt.Wd}
       +t0 = A.Sh.word(t, b0, o)
       +hz = {hi : Sp.Le(Nat.add(3n+Nat.mul(n, r), b), end)}
-      +in2 = {L.lin([b, end, Nat.mul(n, r)], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (hz, Unit{}), {==}) : Sp.Le(3n+b, end)}
+      +in2 = {L.le.skip(3n, Nat.mul(n, r), b, end, hz) : Sp.Le(3n+b, end)}
       +in1 = {K.le.trans(2n+b, 3n+b, end, L.le.up(1n, 2n+b), in2) : Sp.Le(2n+b, end)}
       +in0 = {K.le.trans(1n+b, 2n+b, end, L.le.up(1n, 1n+b), in1) : Sp.Le(1n+b, end)}
       +fp = {Ft.below(2n+b, end, c, in1) : {Nt.Nat.fits(2n+b) == True{} : Bool}}
       +ep = Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{2n})
       +hp = {Ao.plus(b, 2n, 2n+b, {==}, fp) : {ep == Some{Nt.Wd.adr{2n+b}} : Maybe<&2, Nt.Wd>}}
       +er = Nt.Op.run(Nt.Op.size{}, Nt.Wd.none{}, t0)
-      +fr = {Ft.below(r, end, c, K.le.trans(r, z, end, L.lin([r, Nat.mul(n, r)], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, [L.F{L.V{0n}, L.V{1n}}], (row.le(k, r), Unit{}), {==}), K.le.trans(z, Nat.add(z, b), end, K.le.add(z, b), hi))) : {Nt.Nat.fits(r) == True{} : Bool}}
+      +fr = {Ft.below(r, end, c, K.le.trans(r, z, end, L.tr(r, Nat.mul(n, r), 3n+Nat.mul(n, r), row.le(k, r), L.le.up(3n, Nat.mul(n, r))), K.le.trans(z, Nat.add(z, b), end, K.le.add(z, b), hi))) : {Nt.Nat.fits(r) == True{} : Bool}}
       +hr = {sh.size(t, b0, o, fr) : {er == Some{Nt.Wd.num{r}} : Maybe<&2, Nt.Wd>}}
       +es = {size.exp(er, Some{wn}, r, n, hr, {==}, Ft.below(z, end, c, K.le.trans(z, Nat.add(z, b), end, K.le.add(z, b), hi))) : {Size.exp(er, Some{wn}) == Some{Nt.Wd.num{z}} : Maybe<&2, Nt.Wd>}}
       D.fun.run(Rt.Fun.array.seal(), q, [wb, wn, t0], s0, fs, Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, True{}}, u0}, found, {==},

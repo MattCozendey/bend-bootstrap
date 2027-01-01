@@ -6,6 +6,7 @@
 # solver's book as it does in the book of the source.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
@@ -197,7 +198,7 @@ def fail.no(w: F.Walk) -> {Walk.ok(F.Walk.fail(w)) == False{} : Bool}:
       {==}
 
 def failed(-X: Type, +w: F.Walk, h: {Walk.ok(F.Walk.fail(w)) == True{} : Bool}) -> X:
-  Np.ft(X, (%fail.no(w) : {_ == True{} : Bool}; h))
+  Kt.ff(X, (%fail.no(w) : {_ == True{} : Bool}; h))
 
 def enter.ok.new(-d: Bk.Def, -k: List<&2, Word(8n)>, w: F.Walk, h: {Walk.ok(F.Walk.enter(F.Look.new{d}, k, w)) == True{} : Bool}) -> {Walk.ok(w) == True{} : Bool}:
   match w:
@@ -313,7 +314,7 @@ def seen.in(w: F.Walk, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -P: List<&
     case F.Walk{+s, +o, +m, +b} Inv{sv, lo, es}:
       %seen(L, k) : {_ == True{} : Bool}
       %sv : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, _)) == True{} : Bool}
-      h
+      Np.to.get(Unit, v => {Maybe.is_some(&2, Unit, v) == True{} : Bool}, k, s, h)
 
 def sub.one(+k: List<&2, Word(8n)>, +L: List<&2, List<&2, Word(8n)>>, h: {N.has(L, k) == True{} : Bool}) -> {N.sub(Con{k, Nil{}}, L) == True{} : Bool}:
   N.both(N.has(L, k), True{}, h, {==})
@@ -332,8 +333,8 @@ def left.new(+ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>, w: F.Wal
           Tuple{Tuple{(%Equal.sym(List<&2, Word(8n)>, F.Def.name(d), k, gives.name(ds, k, d, a)) : Gives(ds, _, d); a),
             Tuple{all, N.sub.trans(F.Def.rest(d, Nil{}), F.Def.rest(d, m), N.app(L2, N.app(m2, Q)), rest.own(d, m),
               N.sub.trans(F.Def.rest(d, m), m2, N.app(L2, N.app(m2, Q)), more, N.sub.trans(m2, N.app(m2, Q), N.app(L2, N.app(m2, Q)), N.app.l(m2, Q), N.app.r(L2, N.app(m2, Q)))))}}, es}},
-        Np.and.r(N.has(L2, k), N.sub(L, L2), up),
-        sub.one(k, L2, Np.and.l(N.has(L2, k), N.sub(L, L2), up)),
+        Kt.and.r(N.has(L2, k), N.sub(L, L2), up),
+        sub.one(k, L2, Kt.and.l(N.has(L2, k), N.sub(L, L2), up)),
         x}
 
 def left.old(-ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -w: F.Walk, -z: F.Walk, -P: List<&2, List<&2, Word(8n)>>, -Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, h: {N.has(L, k) == True{} : Bool}, g: Went<ds, w, z, P, Q, L, Nil{}>) -> Went<ds, w, z, P, Q, L, Con{k, Nil{}}>:
@@ -361,7 +362,7 @@ def went.then(-ds: List<&2, Bk.Def>, +w: F.Walk, +y: F.Walk, +z: F.Walk, -P: Lis
   @j: Went<ds, y, z, P, Q, Went.names(ds, w, y, P, Q, L, Con{k, Nil{}}, g), rest> -> Went<ds, w, z, P, Q, L, Con{k, rest}>:
   match g:
     case Went{+L2, i, up, +all, more}:
-      j => went.two(ds, w, y, z, P, Q, L, L2, k, rest, up, Np.and.l(N.has(L2, k), True{}, all), more, j)
+      j => went.two(ds, w, y, z, P, Q, L, L2, k, rest, up, Kt.and.l(N.has(L2, k), True{}, all), more, j)
 
 # FACT: a walk that is right went into each of its names
 def go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +w: F.Walk, +P: List<&2, List<&2, Word(8n)>>, +Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, +i: Inv<ds, w, P, Q, L>, +h: {Walk.ok(F.Walk.go(n, ks, F.Defs.of(ds), w)) == True{} : Bool}) -> Went<ds, w, F.Walk.go(n, ks, F.Defs.of(ds), w), P, Q, L, ks>:
@@ -394,7 +395,7 @@ def rounds.back(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: F.Walk, +h: {Walk.ok(F.
     case 1n++l F.Walk{+s, +o, Nil{}, +b}:
       h
     case 0n F.Walk{+s, +o, Con{+k, +ks}, +b}:
-      Np.ft({b == True{} : Bool}, h)
+      Kt.ff({b == True{} : Bool}, h)
     case 1n++l F.Walk{+s, +o, Con{+k, +ks}, +b}:
       back(n, Con{k, ks}, t, F.Walk{s, o, Nil{}, b}, rounds.back(l, n, t, F.Walk.go(n, Con{k, ks}, t, F.Walk{s, o, Nil{}, b}), h))
 
@@ -438,7 +439,7 @@ def rounds(m: Nat, +n: Nat, +ds: List<&2, Bk.Def>, w: F.Walk, +L: List<&2, List<
     case 1n++l F.Walk{+s, +o, Nil{}, +b}:
       Ended{L, i, N.sub.refl(L), {==}, {==}}
     case 0n F.Walk{+s, +o, Con{+k, +ks}, +b}:
-      Np.ft(Ended<ds, F.Walk{s, o, Con{k, ks}, b}, F.Walk{s, o, Con{k, ks}, False{}}, L>, h)
+      Kt.ff(Ended<ds, F.Walk{s, o, Con{k, ks}, b}, F.Walk{s, o, Con{k, ks}, False{}}, L>, h)
     case 1n++l F.Walk{+s, +o, Con{+k, +ks}, +b}:
       +t = F.Defs.of(ds)
       +K0 = {Con{k, ks} : List<&2, List<&2, Word(8n)>>}
@@ -512,7 +513,7 @@ def hit.if(b: Bool, -c: Bool, -j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +d
 def hit(rs: List<&2, Bk.Def>, +xs: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +M: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +d0: Bk.Def, a: Wholes(rs, ds, M), +g: Gives(ds, k, d0), h: {N.has(names(rs), k) == True{} : Bool}) -> {El.Book.get(F.Defs.back(rs, xs), k) == Some{d0} : Maybe<Bk.Def>}:
   match rs:
     case Nil{}:
-      Np.ft({El.Book.get(xs, k) == Some{d0} : Maybe<Bk.Def>}, h)
+      Kt.ff({El.Book.get(xs, k) == Some{d0} : Maybe<Bk.Def>}, h)
     case Con{Bk.Def{+j, +T0, +v, +o}, +rest}:
       ((b, _), +more) = a
       hit.if(Sd.Name.is_eq(j, k), N.has(names(rest), k), j, k, ds, Bk.Def{j, T0, v, o}, d0, El.Book.get(xs, k), {El.Book.get(F.Defs.back(rest, Con{Bk.Def{j, T0, v, o}, xs}), k) == Some{d0} : Maybe<Bk.Def>}, {==}, b, g, h, x => Np.name.eq(j, k, x),
@@ -526,9 +527,9 @@ def agree(p: List<&2, Bk.Def>, +o: List<&2, Bk.Def>, +xs: List<&2, Bk.Def>, +ds:
       ((+g, w), more) = a
       +k = F.Def.name(d)
       Tuple{Tuple{
-        (%Equal.sym(Maybe<Bk.Def>, El.Book.get(F.Defs.back(o, xs), k), Some{d}, hit(o, xs, ds, names(o), k, d, b, g, Np.and.l(N.has(names(o), k), N.sub(names(rest), names(o)), h))) : {El.Book.get(ds, k) == _ : Maybe<Bk.Def>}; gives.book(ds, k, d, g)),
+        (%Equal.sym(Maybe<Bk.Def>, El.Book.get(F.Defs.back(o, xs), k), Some{d}, hit(o, xs, ds, names(o), k, d, b, g, Kt.and.l(N.has(names(o), k), N.sub(names(rest), names(o)), h))) : {El.Book.get(ds, k) == _ : Maybe<Bk.Def>}; gives.book(ds, k, d, g)),
         (%Equal.sym(Maybe<Bk.Def>, El.Book.get(ds, k), Some{d}, gives.book(ds, k, d, g)) : {R.defs(_, names(o)) == True{} : Bool}; w)},
-        agree(rest, o, xs, ds, more, b, Np.and.r(N.has(names(o), k), N.sub(names(rest), names(o)), h))}
+        agree(rest, o, xs, ds, more, b, Kt.and.r(N.has(names(o), k), N.sub(names(rest), names(o)), h))}
 
 # FACTS
 # -----

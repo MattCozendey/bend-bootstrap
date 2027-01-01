@@ -1,29 +1,36 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
+import ../Text/impl.bend as X
 import ./kernel.bend as Kr
+import ../../Shared/tree.bend as Tr
 
 # Packed kernel terms
 # ===================
 #
 # Compact chunked byte representation of emitted kernel terms (Kr.Ker) and Short output bytes.
-# Each full chunk holds 14 U32s (56 bytes) in one 15-field cell (128 bytes = 2.29 bytes/byte).
+# Each full chunk holds 13 U32s (52 bytes) in one 14-field cell (112 bytes = 2.15 bytes/byte): the cell of a constructor
+# has at most 14 fields, and one with more is a list of pairs, of 16 bytes for each field.
 # Bytes are pushed in LIFO order: the last byte pushed is the first byte read by Rd.pop and
 # the first byte of Buf.to_bytes.
 #
 # Kernel terms are stored in reverse pre-order (RPN / Ids.term order) with de Bruijn indices,
 # so Ids.book_packed scans them in one flat linear pass with no recursion or AST materialization,
 # while Ker.unpack reconstructs Kr.Ker via a small RPN stack + level assignment.
+#
+# The kernel has a constructor as pairs: its label, its fields, and the label (). Three kinds are for those that a book has
+# most: Kind.succs, n times Succ around a term; Kind.bare, a constructor with no fields; and Kind.unit, the label ().
 
 # Byte chunks
 # -----------
 
 type Chunks is Data:
   Chunks.nil{}
-  Chunks.w14{w0: U32, w1: U32, w2: U32, w3: U32, w4: U32, w5: U32, w6: U32,
-    w7: U32, w8: U32, w9: U32, w10: U32, w11: U32, w12: U32, w13: U32, r: Chunks}
+  Chunks.w13{w0: U32, w1: U32, w2: U32, w3: U32, w4: U32, w5: U32, w6: U32,
+    w7: U32, w8: U32, w9: U32, w10: U32, w11: U32, w12: U32, r: Chunks}
 
-# 0..13 full words ahead of Chunks, newest word first (w0)
+# 0..12 full words ahead of Chunks, newest word first (w0)
 type Words is Data:
   W0{r: Chunks}
   W1{w0: U32, r: Chunks}
@@ -38,7 +45,6 @@ type Words is Data:
   W10{w0: U32, w1: U32, w2: U32, w3: U32, w4: U32, w5: U32, w6: U32, w7: U32, w8: U32, w9: U32, r: Chunks}
   W11{w0: U32, w1: U32, w2: U32, w3: U32, w4: U32, w5: U32, w6: U32, w7: U32, w8: U32, w9: U32, w10: U32, r: Chunks}
   W12{w0: U32, w1: U32, w2: U32, w3: U32, w4: U32, w5: U32, w6: U32, w7: U32, w8: U32, w9: U32, w10: U32, w11: U32, r: Chunks}
-  W13{w0: U32, w1: U32, w2: U32, w3: U32, w4: U32, w5: U32, w6: U32, w7: U32, w8: U32, w9: U32, w10: U32, w11: U32, w12: U32, r: Chunks}
 
 def Words.push(w: U32, ws: Words) -> Words:
   match ws:
@@ -54,9 +60,8 @@ def Words.push(w: U32, ws: Words) -> Words:
     case W9{w0, w1, w2, w3, w4, w5, w6, w7, w8, r}: W10{w, w0, w1, w2, w3, w4, w5, w6, w7, w8, r}
     case W10{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, r}: W11{w, w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, r}
     case W11{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, r}: W12{w, w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, r}
-    case W12{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, r}: W13{w, w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, r}
-    case W13{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}:
-      W0{Chunks.w14{w, w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}}
+    case W12{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, r}:
+      W0{Chunks.w13{w, w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, r}}
 
 # 0..3 bytes in the low bits of w (newest byte in bits 0..7) ahead of ws
 type Buf is Data:
@@ -103,8 +108,8 @@ def Chunks.rev(c: Chunks, acc: Chunks) -> Chunks:
   match c:
     case Chunks.nil{}:
       acc
-    case Chunks.w14{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, r}:
-      Chunks.rev(r, Chunks.w14{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, acc})
+    case Chunks.w13{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}:
+      Chunks.rev(r, Chunks.w13{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, acc})
 
 def Word.unpack(+w: U32, acc: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Con{Sd.Byte.from_u32(w),
@@ -116,12 +121,12 @@ def Chunks.unpack(c: Chunks, acc: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match c:
     case Chunks.nil{}:
       acc
-    case Chunks.w14{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, r}:
+    case Chunks.w13{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}:
       Chunks.unpack(r,
         Word.unpack(w0, Word.unpack(w1, Word.unpack(w2, Word.unpack(w3,
           Word.unpack(w4, Word.unpack(w5, Word.unpack(w6, Word.unpack(w7,
             Word.unpack(w8, Word.unpack(w9, Word.unpack(w10, Word.unpack(w11,
-              Word.unpack(w12, Word.unpack(w13, acc)))))))))))))))
+              Word.unpack(w12, acc))))))))))))))
 
 def Words.unpack(ws: Words) -> List<&2, Word(8n)>:
   match ws:
@@ -138,7 +143,6 @@ def Words.unpack(ws: Words) -> List<&2, Word(8n)>:
     case W10{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, r}: Word.unpack(w0, Word.unpack(w1, Word.unpack(w2, Word.unpack(w3, Word.unpack(w4, Word.unpack(w5, Word.unpack(w6, Word.unpack(w7, Word.unpack(w8, Word.unpack(w9, Chunks.unpack(Chunks.rev(r, Chunks.nil{}), Nil{})))))))))))
     case W11{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, r}: Word.unpack(w0, Word.unpack(w1, Word.unpack(w2, Word.unpack(w3, Word.unpack(w4, Word.unpack(w5, Word.unpack(w6, Word.unpack(w7, Word.unpack(w8, Word.unpack(w9, Word.unpack(w10, Chunks.unpack(Chunks.rev(r, Chunks.nil{}), Nil{}))))))))))))
     case W12{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, r}: Word.unpack(w0, Word.unpack(w1, Word.unpack(w2, Word.unpack(w3, Word.unpack(w4, Word.unpack(w5, Word.unpack(w6, Word.unpack(w7, Word.unpack(w8, Word.unpack(w9, Word.unpack(w10, Word.unpack(w11, Chunks.unpack(Chunks.rev(r, Chunks.nil{}), Nil{})))))))))))))
-    case W13{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}: Word.unpack(w0, Word.unpack(w1, Word.unpack(w2, Word.unpack(w3, Word.unpack(w4, Word.unpack(w5, Word.unpack(w6, Word.unpack(w7, Word.unpack(w8, Word.unpack(w9, Word.unpack(w10, Word.unpack(w11, Word.unpack(w12, Chunks.unpack(Chunks.rev(r, Chunks.nil{}), Nil{}))))))))))))))
 
 def Buf.to_bytes(buf: Buf) -> List<&2, Word(8n)>:
   match buf:
@@ -160,8 +164,8 @@ type Rd is Data:
 def Words.rd(ws: Words) -> Rd:
   match ws:
     case W0{Chunks.nil{}}: Rd.end{}
-    case W0{Chunks.w14{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, r}}:
-      Rd.b4{w0, W13{w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, r}}
+    case W0{Chunks.w13{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}}:
+      Rd.b4{w0, W12{w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}}
     case W1{w0, r}: Rd.b4{w0, W0{r}}
     case W2{w0, w1, r}: Rd.b4{w0, W1{w1, r}}
     case W3{w0, w1, w2, r}: Rd.b4{w0, W2{w1, w2, r}}
@@ -174,7 +178,6 @@ def Words.rd(ws: Words) -> Rd:
     case W10{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, r}: Rd.b4{w0, W9{w1, w2, w3, w4, w5, w6, w7, w8, w9, r}}
     case W11{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, r}: Rd.b4{w0, W10{w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, r}}
     case W12{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, r}: Rd.b4{w0, W11{w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, r}}
-    case W13{w0, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}: Rd.b4{w0, W12{w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, r}}
 
 def Rd.of(buf: Buf) -> Rd:
   match buf:
@@ -221,15 +224,15 @@ def Ker() -> Data:
 type Def is Data:
   Def{k: U32, A: Ker(), v: Ker(), o: Bool}
 
-def Quan.bits(q: T.Quan) -> U32:
+def Quan.bits(q: Bk.Quan) -> U32:
   match q:
-    case T.Q0{}: 0
-    case T.Q1{}: 32
-    case T.Q2{}: 64
+    case Bk.Quan.Q0{}: 0
+    case Bk.Quan.Q1{}: 32
+    case Bk.Quan.Q2{}: 64
 
-def Quan.of(op: U32) -> T.Quan:
+def Quan.of(op: U32) -> Bk.Quan:
   +q = U32.shrn(op, 5n)
-  Bool.pick(T.Quan, U32.is_zero(q), T.Q0{}, Bool.pick(T.Quan, U32.is_eq(q, 1), T.Q1{}, T.Q2{}))
+  Bool.pick(Bk.Quan, U32.is_zero(q), Bk.Quan.Q0{}, Bool.pick(Bk.Quan, U32.is_eq(q, 1), Bk.Quan.Q1{}, Bk.Quan.Q2{}))
 
 def Ker.pack.var(at: Maybe<&2, U32>, l: U32, d: U32, b: Buf) -> Buf:
   match at:
@@ -248,52 +251,85 @@ def Ker.pack.labs(ks: List<&2, U32>, b: Buf) -> Buf:
     case Con{k, r}:
       Ker.pack.labs(r, Buf.push(19, Buf.num(k, b)))
 
-def Ker.pack.go(t: Kr.Ker, +e: T.Tab<U32>, +d: U32, b: Buf) -> Buf:
+def Kind.succs() -> U32: 21
+def Kind.bare() -> U32: 22
+def Kind.unit() -> U32: 23
+
+def Label.is_unit(u: U32) -> Bool:
+  U32.is_eq(u, X.K.unit)
+
+# r times Succ, which the term after them is in
+def Buf.succs(+r: U32, b: Buf) -> Buf:
+  Bool.pick(Buf -> Buf, U32.is_zero(r), b => b, b => Buf.push(Kind.succs, Buf.num(r, b)))(b)
+
+def Ker.pack.lab(+k: U32, b: Buf) -> Buf:
+  Bool.pick(Buf -> Buf, Label.is_unit(k), b => Buf.push(Kind.unit, b), b => Buf.push(13, Buf.num(k, b)))(b)
+
+# the pair of the quantity Q1 of the labels k and u
+def Ker.pack.two(+k: U32, +u: U32, b: Buf) -> Buf:
+  Bool.pick(Buf -> Buf, Label.is_unit(u), b => Buf.push(Kind.bare, Buf.num(k, b)),
+    b => Ker.pack.lab(u, Ker.pack.lab(k, Buf.push(U32.or(10, Quan.bits(Bk.Quan.Q1{})), b))))(b)
+
+# the constructor of the label k with one field x, whose list of fields ends with the label u. r: how many times Succ is around it
+def Ker.pack.one(is_succ: Bool, +k: U32, +u: U32, +r: U32, x: U32 -> Buf -> Buf, b: Buf) -> Buf:
+  match is_succ:
+    case True{}:
+      x(U32.add(r, 1))(b)
+    case False{}:
+      +q = U32.or(10, Quan.bits(Bk.Quan.Q1{}))
+      Ker.pack.lab(u, x(0)(Buf.push(q, Ker.pack.lab(k, Buf.push(q, Buf.succs(r, b))))))
+
+# r: how many times Succ is around t
+def Ker.pack.go(t: Kr.Ker, +e: Tr.Tree<Maybe<&2, U32>>, +d: U32, +r: U32, b: Buf) -> Buf:
   match t:
     case Kr.Ker.use{_, x}:
-      Ker.pack.go(x, e, d, b)
+      Ker.pack.go(x, e, d, r, b)
     case Kr.Ker.var{+l}:
-      Ker.pack.var(T.Tab.get(U32, e, l), l, d, b)
+      Ker.pack.var(Tr.Tree.get(~U32, e, l), l, d, Buf.succs(r, b))
     case Kr.Ker.ref{k}:
-      Buf.push(1, Buf.num(k, b))
+      Buf.push(1, Buf.num(k, Buf.succs(r, b)))
     case Kr.Ker.ann{x, X}:
-      Ker.pack.go(X, e, d, Ker.pack.go(x, e, d, Buf.push(2, b)))
+      Ker.pack.go(X, e, d, 0, Ker.pack.go(x, e, d, 0, Buf.push(2, Buf.succs(r, b))))
     case Kr.Ker.let{q, l, v, f}:
-      Ker.pack.go(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), Ker.pack.go(v, e, d, Buf.push(U32.or(3, Quan.bits(q)), b)))
+      Ker.pack.go(f, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), 0, Ker.pack.go(v, e, d, 0, Buf.push(U32.or(3, Quan.bits(q)), Buf.succs(r, b))))
     case Kr.Ker.typ{q}:
-      Ker.pack.go(q, e, d, Buf.push(4, b))
+      Ker.pack.go(q, e, d, 0, Buf.push(4, Buf.succs(r, b)))
     case Kr.Ker.min{a, b_}:
-      Ker.pack.go(b_, e, d, Ker.pack.go(a, e, d, Buf.push(5, b)))
+      Ker.pack.go(b_, e, d, 0, Ker.pack.go(a, e, d, 0, Buf.push(5, Buf.succs(r, b))))
     case Kr.Ker.all{q, l, A, B}:
-      Ker.pack.go(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), Ker.pack.go(A, e, d, Buf.push(U32.or(6, Quan.bits(q)), b)))
+      Ker.pack.go(B, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), 0, Ker.pack.go(A, e, d, 0, Buf.push(U32.or(6, Quan.bits(q)), Buf.succs(r, b))))
     case Kr.Ker.lam{q, l, f}:
-      Ker.pack.go(f, T.Tab.put(U32, e, l, d), U32.add(d, 1), Buf.push(U32.or(7, Quan.bits(q)), b))
+      Ker.pack.go(f, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), 0, Buf.push(U32.or(7, Quan.bits(q)), Buf.succs(r, b)))
     case Kr.Ker.app{q, f, x}:
-      Ker.pack.go(x, e, d, Ker.pack.go(f, e, d, Buf.push(U32.or(8, Quan.bits(q)), b)))
+      Ker.pack.go(x, e, d, 0, Ker.pack.go(f, e, d, 0, Buf.push(U32.or(8, Quan.bits(q)), Buf.succs(r, b))))
     case Kr.Ker.sig{q, l, A, B}:
-      Ker.pack.go(B, T.Tab.put(U32, e, l, d), U32.add(d, 1), Ker.pack.go(A, e, d, Buf.push(U32.or(9, Quan.bits(q)), b)))
+      Ker.pack.go(B, Tr.Tree.add(~U32, e, l, d), U32.add(d, 1), 0, Ker.pack.go(A, e, d, 0, Buf.push(U32.or(9, Quan.bits(q)), Buf.succs(r, b))))
+    case Kr.Ker.tup{Bk.Quan.Q1{}, Kr.Ker.lab{k}, Kr.Ker.lab{u}}:
+      Ker.pack.two(k, u, Buf.succs(r, b))
+    case Kr.Ker.tup{Bk.Quan.Q1{}, Kr.Ker.lab{+k}, Kr.Ker.tup{Bk.Quan.Q1{}, x, Kr.Ker.lab{+u}}}:
+      Ker.pack.one(Bool.and(U32.is_eq(k, X.K.Succ), Label.is_unit(u)), k, u, r, r => b => Ker.pack.go(x, e, d, r, b), b)
     case Kr.Ker.tup{q, a, b_}:
-      Ker.pack.go(b_, e, d, Ker.pack.go(a, e, d, Buf.push(U32.or(10, Quan.bits(q)), b)))
+      Ker.pack.go(b_, e, d, 0, Ker.pack.go(a, e, d, 0, Buf.push(U32.or(10, Quan.bits(q)), Buf.succs(r, b))))
     case Kr.Ker.prj{h}:
-      Ker.pack.go(h, e, d, Buf.push(11, b))
+      Ker.pack.go(h, e, d, 0, Buf.push(11, Buf.succs(r, b)))
     case Kr.Ker.enu{+ks}:
-      Ker.pack.labs(ks, Buf.push(12, Buf.num(U32.from_nat(List.length(&2, U32, ks)), b)))
+      Ker.pack.labs(ks, Buf.push(12, Buf.num(U32.from_nat(List.length(&2, U32, ks)), Buf.succs(r, b))))
     case Kr.Ker.lab{k}:
-      Buf.push(13, Buf.num(k, b))
+      Ker.pack.lab(k, Buf.succs(r, b))
     case Kr.Ker.mat{k, h, m}:
-      Ker.pack.go(m, e, d, Ker.pack.go(h, e, d, Buf.push(14, Buf.num(k, b))))
+      Ker.pack.go(m, e, d, 0, Ker.pack.go(h, e, d, 0, Buf.push(14, Buf.num(k, Buf.succs(r, b)))))
     case Kr.Ker.efq{}:
-      Buf.push(15, b)
+      Buf.push(15, Buf.succs(r, b))
     case Kr.Ker.eql{a, b_, X}:
-      Ker.pack.go(X, e, d, Ker.pack.go(b_, e, d, Ker.pack.go(a, e, d, Buf.push(16, b))))
+      Ker.pack.go(X, e, d, 0, Ker.pack.go(b_, e, d, 0, Ker.pack.go(a, e, d, 0, Buf.push(16, Buf.succs(r, b)))))
     case Kr.Ker.rfl{}:
-      Buf.push(17, b)
+      Buf.push(17, Buf.succs(r, b))
     case Kr.Ker.rwt{a, +l, P, f}:
-      Ker.pack.go(f, e, d, Ker.pack.go(P, T.Tab.put(U32, T.Tab.put(U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2),
-        Ker.pack.go(a, e, d, Buf.push(18, b))))
+      Ker.pack.go(f, e, d, 0, Ker.pack.go(P, Tr.Tree.add(~U32, Tr.Tree.add(~U32, e, l, d), U32.add(l, 1), U32.add(d, 1)), U32.add(d, 2), 0,
+        Ker.pack.go(a, e, d, 0, Buf.push(18, Buf.succs(r, b)))))
 
 def Ker.pack(t: Kr.Ker) -> Ker():
-  Ker.pack.go(t, T.Tip{}, 0, Buf.empty)
+  Ker.pack.go(t, Tr.Tree.none{}, 0, 0, Buf.empty)
 
 # Unpacking Ker -> Kr.Ker
 # -----------------------
@@ -303,14 +339,14 @@ type Db is Data:
   Db.free{l: U32}
   Db.ref{k: U32}
   Db.ann{x: Db, T: Db}
-  Db.let{q: T.Quan, v: Db, f: Db}
+  Db.let{q: Bk.Quan, v: Db, f: Db}
   Db.typ{q: Db}
   Db.min{a: Db, b: Db}
-  Db.all{q: T.Quan, A: Db, B: Db}
-  Db.sig{q: T.Quan, A: Db, B: Db}
-  Db.lam{q: T.Quan, f: Db}
-  Db.app{q: T.Quan, f: Db, x: Db}
-  Db.tup{q: T.Quan, a: Db, b: Db}
+  Db.all{q: Bk.Quan, A: Db, B: Db}
+  Db.sig{q: Bk.Quan, A: Db, B: Db}
+  Db.lam{q: Bk.Quan, f: Db}
+  Db.app{q: Bk.Quan, f: Db, x: Db}
+  Db.tup{q: Bk.Quan, a: Db, b: Db}
   Db.prj{h: Db}
   Db.enu{ks: List<&2, U32>}
   Db.lab{k: U32}
@@ -319,6 +355,8 @@ type Db is Data:
   Db.eql{a: Db, b: Db, T: Db}
   Db.rfl{}
   Db.rwt{e: Db, P: Db, f: Db}
+  Db.succs{n: U32, x: Db}
+  Db.bare{k: U32}
 
 type TakeLabs is Data:
   TakeLabs{ks: List<&2, U32>, rest: List<&2, U32>}
@@ -397,6 +435,9 @@ def Scan.op.at(k: Nat, +b: U32, r: Rd, ts: List<&2, Db>, ls: List<&2, U32>) -> S
     case 18n: ScanSt{Rd.pop(r), Db.pop3(a => P => f => Db.rwt{a, P, f}, ts), ls}
     case 19n: Scan.num(r, k => r2 => ScanSt{Rd.pop(r2), ts, Con{k, ls}})
     case 20n: Scan.num(r, l => r2 => ScanSt{Rd.pop(r2), Con{Db.free{l}, ts}, ls})
+    case 21n: Scan.num(r, n => r2 => ScanSt{Rd.pop(r2), Db.pop1(x => Db.succs{n, x}, ts), ls})
+    case 22n: Scan.num(r, k => r2 => ScanSt{Rd.pop(r2), Con{Db.bare{k}, ts}, ls})
+    case 23n: ScanSt{Rd.pop(r), Con{Db.lab{X.K.unit}, ts}, ls}
     case _: ScanSt{Rd.pop(r), ts, ls}
 
 def Scan.op(+b: U32, r: Rd, ts: List<&2, Db>, ls: List<&2, U32>) -> ScanSt:
@@ -418,6 +459,17 @@ def Db.scan(n: Nat, st: ScanSt) -> Db:
       Db.scan(p, Scan.step(b, r, ts, ls))
     case _ ScanSt{_, ts, _}:
       Db.top(ts)
+
+# a constructor with the fields xs
+def Ker.ctor(k: U32, xs: Kr.Ker) -> Kr.Ker:
+  Kr.Ker.tup{Bk.Quan.Q1{}, Kr.Ker.lab{k}, xs}
+
+def Ker.succs(n: Nat, o: Kr.Ker) -> Kr.Ker:
+  match n:
+    case 0n:
+      o
+    case 1n+n:
+      Ker.succs(n, Ker.ctor(X.K.Succ, Kr.Ker.tup{Bk.Quan.Q1{}, o, Kr.Ker.lab{X.K.unit}}))
 
 def Db.to_ker(t: Db, +d: U32) -> Kr.Ker:
   match t:
@@ -441,6 +493,8 @@ def Db.to_ker(t: Db, +d: U32) -> Kr.Ker:
     case Db.eql{a, b, X}: Kr.Ker.eql{Db.to_ker(a, d), Db.to_ker(b, d), Db.to_ker(X, d)}
     case Db.rfl{}: Kr.Ker.rfl{}
     case Db.rwt{e, P, f}: Kr.Ker.rwt{Db.to_ker(e, d), d, Db.to_ker(P, U32.add(d, 2)), Db.to_ker(f, d)}
+    case Db.succs{n, x}: Ker.succs(U32.to_nat(n), Db.to_ker(x, d))
+    case Db.bare{k}: Ker.ctor(k, Kr.Ker.lab{X.K.unit})
 
 def Ker.unpack(p: Ker()) -> Kr.Ker:
   Db.to_ker(Db.scan(1000000000n, ScanSt{Rd.pop(Rd.of(p)), Nil{}, Nil{}}), 0)

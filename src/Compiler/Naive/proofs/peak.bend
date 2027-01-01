@@ -5,7 +5,7 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 
 # w words are at most half of B

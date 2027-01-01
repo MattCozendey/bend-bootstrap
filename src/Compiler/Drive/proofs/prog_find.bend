@@ -7,12 +7,12 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/same.bend as Same
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ./rel.bend as R
 import ./run.bend as N
 import ./val_kit.bend as K
-import ./name_eq.bend as E
 import ./code_kit.bend as Ki
 
 # Lists of blocks
@@ -42,7 +42,7 @@ def find.append(as: List<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +f: Nt.Fn) -> {
 # Homes
 # -----
 
-def and.third(a: Bool, b: Bool, c: Bool, h: {Bool.and(Bool.and(a, b), True{}) == False{} : Bool}) -> {Bool.and(Bool.and(a, b), c) == False{} : Bool}:
+def and.third(a: Bool, b: Bool, c: Bool, h: {Bool.and(a, b) == False{} : Bool}) -> {Bool.and(Bool.and(a, b), c) == False{} : Bool}:
   match a b:
     case True{} True{}:
       K.ft({c == False{} : Bool}, h)
@@ -55,7 +55,7 @@ def and.third(a: Bool, b: Bool, c: Bool, h: {Bool.and(Bool.and(a, b), True{}) ==
 def home.other(h: Nt.Home, g: Nt.Home, +u: Nat, +v: Nat, e: {Nt.Home.is_eq(h, g) == False{} : Bool}) -> {Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(g, v)) == False{} : Bool}:
   match h g:
     case Nt.Home.def{+s, +k} Nt.Home.def{+t, +j}:
-      and.third(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), Nat.is_eq(u, v), e)
+      and.third(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), Nat.is_eq(u, v), Equal.trans(Bool, Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)), Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}), False{}, Same.home.and(s, t, k, j), e))
     case Nt.Home.def{_, _} Nt.Home.rt{}:
       {==}
     case Nt.Home.rt{} Nt.Home.def{_, _}:
@@ -74,7 +74,7 @@ def none.if(hit: Bool, -b: Fl.Block, -r: Maybe<&2, Fl.Block>, h: {hit == False{}
 def at.name(b: Fl.Block, +g: Nt.Fn, -f: Nt.Fn, h: R.True(Fl.Block.is_at(b, g))) -> {Fl.Block.is_at(b, f) == Nt.Fn.is_eq(g, f) : Bool}:
   match b:
     case Fl.Block{+j, _, _, _}:
-      Equal.cong(Nt.Fn, Bool, i => Nt.Fn.is_eq(i, f), j, g, E.fn.eq(j, g, h))
+      Equal.cong(Nt.Fn, Bool, i => Nt.Fn.is_eq(i, f), j, g, Same.fn.eq(j, g, h))
 
 # the blocks of a home do not have the name of another one
 def find.other(cs: List<&2, Fl.Block>, +h: Nt.Home, +i: Nat, +g: Nt.Home, +v: Nat, +e: {Nt.Home.is_eq(h, g) == False{} : Bool}, +n: R.True(Fs.Blocks.are_of(cs, h, i))) -> {Fl.Block.find(cs, Nt.Home.fn(g, v)) == None{} : Maybe<&2, Fl.Block>}:
@@ -117,18 +117,6 @@ def Has(ps: List<&2, Fs.Part>, -h: Nt.Home, -cs: List<&2, Fl.Block>) -> Data:
       Empty
     case Con{Fs.Part{g, bs}, rest}:
       N.Alt(R.P2({g == h : Nt.Home}, {bs == cs : List<&2, Fl.Block>}), Has(rest, h, cs))
-
-def home.eq(h: Nt.Home, g: Nt.Home, +e: R.True(Nt.Home.is_eq(h, g))) -> {h == g : Nt.Home}:
-  match h g:
-    case Nt.Home.def{+s, +k} Nt.Home.def{+t, +j}:
-      +a = {E.fn.eq(Nt.Fn.def{s, k, 0n}, Nt.Fn.def{t, j, 0n}, e) : {Nt.Fn.def{s, k, 0n} == Nt.Fn.def{t, j, 0n} : Nt.Fn}}
-      Equal.cong(Nt.Fn, Nt.Home, f => Fn.home(f), Nt.Fn.def{s, k, 0n}, Nt.Fn.def{t, j, 0n}, a)
-    case Nt.Home.def{+s, +k} Nt.Home.rt{}:
-      K.ff({Nt.Home.def{s, k} == Nt.Home.rt{} : Nt.Home}, e)
-    case Nt.Home.rt{} Nt.Home.def{+s, +k}:
-      K.ff({Nt.Home.rt{} == Nt.Home.def{s, k} : Nt.Home}, e)
-    case Nt.Home.rt{} Nt.Home.rt{}:
-      {==}
 
 # the blocks of the part cs, then the others, which have not the name f
 def find.first(+cs: List<&2, Fl.Block>, +rest: List<&2, Fl.Block>, +f: Nt.Fn, h: {Fl.Block.find(rest, f) == None{} : Maybe<&2, Fl.Block>}) -> {Fl.Block.find(List.append(&2, Fl.Block, cs, rest), f) == Fl.Block.find(cs, f) : Maybe<&2, Fl.Block>}:
@@ -192,7 +180,7 @@ def find.if(b: Bool, +g: Nt.Home, +bs: List<&2, Fl.Block>, +rest: List<&2, Fs.Pa
     case True{}:
       (a, m) = n
       (_, d) = m
-      %home.eq(g, h, e) : At(Con{Fs.Part{g, bs}, rest}, _, u)
+      %Same.home.eq(g, h, e) : At(Con{Fs.Part{g, bs}, rest}, _, u)
       (bs, ((True{}, ({==}, {==})), find.first(bs, Fs.Parts.blocks(rest), Nt.Home.fn(g, u), parts.none(rest, g, u, a, d))))
     case False{}:
       (_, m) = n

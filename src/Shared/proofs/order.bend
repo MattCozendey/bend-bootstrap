@@ -1,11 +1,13 @@
-# Facts about the order of numbers of 32 bits
-# ===========================================
+# Order of 32-bit numbers
+# =======================
 
 import Base
 import ./kit.bend as K
 import ./numop.bend as Q
 import ./word.bend as W
+import ./num.bend as N
 import ../order.bend as Ord
+import ./nums.bend as Nu
 
 def cmp.lt.le(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_le(c) == True{} : Bool}:
   match c:
@@ -22,7 +24,7 @@ def lt.le(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_le
 def u32.eq(a: U32, b: U32, h: {U32.cmp(a, b) == EQ{} : Cmp}) -> {a == b : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      Equal.cong(Word(32n), U32, w => U32{w}, x, y, W.eq.word(32n, x, y, h))
+      Equal.cong(Word(Nu.n32()), U32, w => U32{w}, x, y, W.eq.word(Nu.n32(), x, y, h))
 
 def le.trans.of(+a: U32, +b: U32, +c: U32, d: Cmp, e: {U32.cmp(a, b) == d : Cmp}, h: {Cmp.is_le(d) == True{} : Bool}, g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_le(a, c) == True{} : Bool}:
   match d:
@@ -55,34 +57,21 @@ def fin.le(c: Cmp, a: Bool, b: Bool, h: {Cmp.is_le(c) == True{} : Bool}, g: {Cmp
     case GT{} _ _:
       K.ff({Cmp.is_le(Word.cmp.fin(a, b, GT{})) == True{} : Bool}, h)
 
-def one.bit(a: Bool) -> {Cmp.is_le(Bool.cmp(a, True{})) == True{} : Bool}:
-  match a:
+def pick.le(b: Bool) -> {Cmp.is_le(Bool.pick(Cmp, b, EQ{}, LT{})) == True{} : Bool}:
+  match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def Ones(n: Nat) -> Word(n):
-  match n:
-    case 0n:
-      WNil{}
-    case 1n++p:
-      WCon{True{}, Ones(p)}
-
-def ones.word(n: Nat, a: Word(n)) -> {Cmp.is_le(Word.cmp(n, a, Ones(n))) == True{} : Bool}:
-  match n a:
-    case 0n WNil{}:
-      {==}
-    case 1n++p WCon{+x, +t}:
-      fin.le(Word.cmp(p, t, Ones(p)), x, True{}, ones.word(p, t), one.bit(x))
-
 def never.le(a: U32) -> {U32.is_le(a, Ord.Page.never()) == True{} : Bool}:
   match a:
-    case U32{x}:
-      ones.word(32n, x)
+    case U32{+x}:
+      %Equal.sym(Cmp, Word.cmp(Nu.n32(), x, W.ones(Nu.n32())), Bool.pick(Cmp, N.full(Nu.n32(), x), EQ{}, LT{}), Q.lt.ones(Nu.n32(), x)) : {Cmp.is_le(_) == True{} : Bool}
+      pick.le(N.full(Nu.n32(), x))
 
-# The size that stops
-# -------------------
+# Minimum and flip
+# ----------------
 
 def min.is(a: U32, b: U32) -> {U32.min(a, b) == Bool.pick(U32, U32.is_lt(a, b), a, b) : U32}:
   match a b:
@@ -108,18 +97,8 @@ def flip(c: Cmp) -> Cmp:
     case GT{}:
       LT{}
 
-# no two results are the same
-def Tag(c: Cmp) -> Type:
-  match c:
-    case LT{}:
-      Empty
-    case EQ{}:
-      Unit
-    case GT{}:
-      Empty
-
 def eq.lt(-G: Type, h: {EQ{} == LT{} : Cmp}) -> G:
-  Empty.absurd(G, (%h : Tag(_); Unit{}))
+  K.ff(G, Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), EQ{}, LT{}, h))
 
 def gt.lt(-G: Type, h: {GT{} == LT{} : Cmp}) -> G:
   K.ff(G, Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), GT{}, LT{}, h))
@@ -230,20 +209,20 @@ def word.trans(n: Nat, a: Word(n), b: Word(n), c: Word(n), h: {Word.cmp(n, a, b)
         i => word.same.l(p, t, u, v, i),
         i => word.same.r(p, u, v, t, i),
         i => j => bool.trans(x, y, z, i, j),
-        Equal.trans(Cmp, Ord.Cmp.or(Word.cmp(p, t, u), w => Bool.cmp(x, y)), Word.cmp.fin(x, y, Word.cmp(p, t, u)), LT{}, Equal.sym(Cmp, Word.cmp.fin(x, y, Word.cmp(p, t, u)), Ord.Cmp.or(Word.cmp(p, t, u), w => Bool.cmp(x, y)), fin.or(x, y, Word.cmp(p, t, u))), h),
-        Equal.trans(Cmp, Ord.Cmp.or(Word.cmp(p, u, v), w => Bool.cmp(y, z)), Word.cmp.fin(y, z, Word.cmp(p, u, v)), LT{}, Equal.sym(Cmp, Word.cmp.fin(y, z, Word.cmp(p, u, v)), Ord.Cmp.or(Word.cmp(p, u, v), w => Bool.cmp(y, z)), fin.or(y, z, Word.cmp(p, u, v))), g))
+        (%fin.or(x, y, Word.cmp(p, t, u)) : {_ == LT{} : Cmp}; h),
+        (%fin.or(y, z, Word.cmp(p, u, v)) : {_ == LT{} : Cmp}; g))
 
 def u32.refl(a: U32) -> {U32.cmp(a, a) == EQ{} : Cmp}:
   match a:
     case U32{+x}:
-      W.cmp.same(32n, x)
+      W.cmp.same(Nu.n32(), x)
 
 def u32.flip(a: U32, b: U32) -> {U32.cmp(b, a) == flip(U32.cmp(a, b)) : Cmp}:
   match a b:
     case U32{x} U32{y}:
-      word.flip(32n, x, y)
+      word.flip(Nu.n32(), x, y)
 
 def u32.trans(a: U32, b: U32, c: U32, h: {U32.cmp(a, b) == LT{} : Cmp}, g: {U32.cmp(b, c) == LT{} : Cmp}) -> {U32.cmp(a, c) == LT{} : Cmp}:
   match a b c:
     case U32{x} U32{y} U32{z}:
-      word.trans(32n, x, y, z, h, g)
+      word.trans(Nu.n32(), x, y, z, h, g)

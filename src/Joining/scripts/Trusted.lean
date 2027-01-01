@@ -6,8 +6,8 @@ import Shared.Script
 -- =======
 --
 -- Checks that the book of a .bendtt file (main.bend's) holds what the theorems
--- ask of it: each def of trustedDefs and existsVersion, and a def of the type
--- of each law (Trusted.missing, src/Joining/Trusted.lean); and each law of
+-- ask of it: each def of trustedDefs and existsVersion, and the law of what the
+-- compiler makes (Trusted.missing, src/Joining/Trusted.lean); and each law of
 -- promises, with the defs that say what it means (Law.missing,
 -- src/Joining/Promises.lean); and what the law of the gate asks (Gate.missing,
 -- src/Solver/Gate.lean). With SERVER, the .bendtt file of src/server.bend,
@@ -25,7 +25,7 @@ def check : IO Unit := do
   let B ← Script.book
   let defs := (trustedDefs ++ existsVersion ++ (promises ++ [gateLaw]).flatMap (·.defs)).map (·.k)
   let bad := (Trusted.missing B ++ promises.flatMap (·.missing B) ++ Gate.missing B).eraseDups
-  IO.println s!"{defs.eraseDups.length} defs, {laws.length + promises.length + 1} laws; missing or different: {bad}"
+  IO.println s!"{defs.eraseDups.length} defs, {promises.length + 1} laws; missing or different: {bad}"
   -- what the program at the path in this variable lacks, when there is one
   let lacks (what var : String) (missing : Book → Book → List String) : IO (List String) := do
     let some path ← IO.getEnv var | pure []

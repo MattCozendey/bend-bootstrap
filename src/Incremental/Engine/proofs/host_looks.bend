@@ -6,9 +6,9 @@
 # is one of them, or it is a part of the old one (tree.from).
 
 import Base
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_tree.bend as R
-import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/proofs/num_tree.bend as R
+import ../../../Targets/Wasm/Link/proofs/num_parts.bend as P
 import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 

@@ -2,6 +2,7 @@
 # ==========================
 
 import Base
+import ../../../Shared/proofs/kit.bend as Ktp
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../impl.bend as Nv
@@ -165,7 +166,7 @@ def app.no(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +hf: E.
   (Equal.trans(Maybe<Bk.Term>, El.Eval.step(ds, Bk.Term.App{q, f, x}), El.Eval.redex(ds, q, f, x), None{},
       Ev.ap.step(q, ds, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Eval.redex(ds, q, f, x), E.vl.none(ds, f, hf), hf, hx), er),
    (%Equal.sym(Bool, El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, x})), False{}, hw) : {Bool.and(Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))), _) == False{} : Bool};
-     E.and.f(Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))))
+     Ktp.and.f(Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))))
      : {El.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == False{} : Bool}))
 
 def call.none(ok: Bool) -> {El.Eval.call.if(ok, None{}) == None{} : Maybe<Bk.Term>}:
@@ -242,4 +243,3 @@ def rt.no(R: Gh.G, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +
       isw.nil(v, E.No(ds, Bk.Term.Ref{k}), df.f(ds, k, v, hd), hn)
     case Gh.G.con{_, _, _}:
       isw.nil(v, E.No(ds, Bk.Term.Ref{k}), df.f(ds, k, v, hd), hn)
-

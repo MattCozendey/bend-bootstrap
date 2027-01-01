@@ -1,5 +1,6 @@
 import Base
 import ../../Book/impl.bend as Bk
+import ../../Book/proofs/view_term.bend as Vt
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
@@ -67,52 +68,28 @@ def shift_subst.var(lt: Bool, +es: List<&2, Bk.Term>, +d: Nat, +i: Nat, +k: Nat,
         {Ev.Term.shift(Ev.Term.shift(Ev.Env.sub(es, Nat.sub(i, d)), d, 0n), k, d) == Ev.Term.shift(_, d, 0n) : Bk.Term}
       MS.shift_shift(Ev.Env.sub(es, Nat.sub(i, d)), d, 0n, k, 0n)
 
+def shift_subst.v(+es: List<&2, Bk.Term>, +d: Nat, +k: Nat, +i: Nat, +h: {Nat.is_lt(i, Nat.add(d, Env.len(es))) == True{} : Bool}) -> {Ev.Term.shift(Ev.Term.lift(es, d, i), k, d) == Ev.Term.lift(Env.shift(es, k, 0n), d, i) : Bk.Term}:
+  %MS.lift_eq(es, d, i) : {Ev.Term.shift(_, k, d) == Ev.Term.lift(Env.shift(es, k, 0n), d, i) : Bk.Term}
+  %MS.lift_eq(Env.shift(es, k, 0n), d, i) : {Ev.Term.shift(Ev.Term.lift.at(Nat.is_lt(i, d), i, Ev.Term.shift(Ev.Env.sub(es, Nat.sub(i, d)), d, 0n)), k, d) == _ : Bk.Term}
+  shift_subst.var(Nat.is_lt(i, d), es, d, i, k, {==}, Equal.sym(Bool, Nat.is_lt(i, Nat.add(d, Env.len(es))), True{}, h))
+
 # Laws
 # ----
 
 # the shift, from under its d binders on, of a substitution that leaves no variable of the
 # term free is the substitution of the shifted terms (Lean: ren_sub, for a closed term)
 def shift_subst(+t: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +k: Nat, +h: {Th.Term.is_closed(t, Nat.add(d, Env.len(es))) == True{} : Bool}) -> {Ev.Term.shift(Ev.Term.subst(t, es, d), k, d) == Ev.Term.subst(t, Env.shift(es, k, 0n), d) : Bk.Term}:
-  match t:
-    case Bk.Term.Var{+p0}:
-      %MS.lift_eq(es, d, p0) :
-        {Ev.Term.shift(_, k, d) == Ev.Term.lift(Env.shift(es, k, 0n), d, p0) : Bk.Term}
-      %MS.lift_eq(Env.shift(es, k, 0n), d, p0) :
-        {Ev.Term.shift(Ev.Term.lift.at(Nat.is_lt(p0, d), p0, Ev.Term.shift(Ev.Env.sub(es, Nat.sub(p0, d)), d, 0n)), k, d) == _ : Bk.Term}
-      shift_subst.var(Nat.is_lt(p0, d), es, d, p0, k, {==}, Equal.sym(Bool, Nat.is_lt(p0, Nat.add(d, Env.len(es))), True{}, h))
-    case Bk.Term.Ref{+p0}:
-      {==}
-    case Bk.Term.Ann{+p0, +p1}:
-      MS.Cg.Ann(Ev.Term.shift(Ev.Term.subst(p0, es, d), k, d), Ev.Term.subst(p0, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), shift_subst(p0, es, d, k, K.and.l(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), h)), shift_subst(p1, es, d, k, K.and.r(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.Let{+p0, +p1, +p2}:
-      MS.Cg.Let(p0, Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p2, es, 1n+d), k, 1n+d), Ev.Term.subst(p2, Env.shift(es, k, 0n), 1n+d), shift_subst(p1, es, d, k, K.and.l(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, 1n+Nat.add(d, Env.len(es))), h)), shift_subst(p2, es, 1n+d, k, K.and.r(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, 1n+Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.Typ{+p0}:
-      MS.Cg.Typ(Ev.Term.shift(Ev.Term.subst(p0, es, d), k, d), Ev.Term.subst(p0, Env.shift(es, k, 0n), d), shift_subst(p0, es, d, k, h))
-    case Bk.Term.Min{+p0, +p1}:
-      MS.Cg.Min(Ev.Term.shift(Ev.Term.subst(p0, es, d), k, d), Ev.Term.subst(p0, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), shift_subst(p0, es, d, k, K.and.l(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), h)), shift_subst(p1, es, d, k, K.and.r(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.All{+p0, +p1, +p2}:
-      MS.Cg.All(p0, Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p2, es, 1n+d), k, 1n+d), Ev.Term.subst(p2, Env.shift(es, k, 0n), 1n+d), shift_subst(p1, es, d, k, K.and.l(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, 1n+Nat.add(d, Env.len(es))), h)), shift_subst(p2, es, 1n+d, k, K.and.r(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, 1n+Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.Lam{+p0, +p1}:
-      MS.Cg.Lam(p0, Ev.Term.shift(Ev.Term.subst(p1, es, 1n+d), k, 1n+d), Ev.Term.subst(p1, Env.shift(es, k, 0n), 1n+d), shift_subst(p1, es, 1n+d, k, h))
-    case Bk.Term.App{+p0, +p1, +p2}:
-      MS.Cg.App(p0, Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p2, es, d), k, d), Ev.Term.subst(p2, Env.shift(es, k, 0n), d), shift_subst(p1, es, d, k, K.and.l(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)), shift_subst(p2, es, d, k, K.and.r(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
-      MS.Cg.Sig(p0, Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p2, es, 1n+d), k, 1n+d), Ev.Term.subst(p2, Env.shift(es, k, 0n), 1n+d), shift_subst(p1, es, d, k, K.and.l(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, 1n+Nat.add(d, Env.len(es))), h)), shift_subst(p2, es, 1n+d, k, K.and.r(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, 1n+Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
-      MS.Cg.Tup(p0, Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p2, es, d), k, d), Ev.Term.subst(p2, Env.shift(es, k, 0n), d), shift_subst(p1, es, d, k, K.and.l(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)), shift_subst(p2, es, d, k, K.and.r(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.Prj{+p0}:
-      MS.Cg.Prj(Ev.Term.shift(Ev.Term.subst(p0, es, d), k, d), Ev.Term.subst(p0, Env.shift(es, k, 0n), d), shift_subst(p0, es, d, k, h))
-    case Bk.Term.Enu{+p0}:
-      {==}
-    case Bk.Term.Lab{+p0}:
-      {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
-      MS.Cg.Mat(p0, Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p2, es, d), k, d), Ev.Term.subst(p2, Env.shift(es, k, 0n), d), shift_subst(p1, es, d, k, K.and.l(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)), shift_subst(p2, es, d, k, K.and.r(Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+p0, +p1, +p2}:
-      MS.Cg.Eql(Ev.Term.shift(Ev.Term.subst(p0, es, d), k, d), Ev.Term.subst(p0, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p1, es, d), k, d), Ev.Term.subst(p1, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p2, es, d), k, d), Ev.Term.subst(p2, Env.shift(es, k, 0n), d), shift_subst(p0, es, d, k, K.and.l(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), K.and.l(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h))), shift_subst(p1, es, d, k, K.and.r(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es))), K.and.l(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h))), shift_subst(p2, es, d, k, K.and.r(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)))
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+p0, +p1, +p2}:
-      MS.Cg.Rwt(Ev.Term.shift(Ev.Term.subst(p0, es, d), k, d), Ev.Term.subst(p0, Env.shift(es, k, 0n), d), Ev.Term.shift(Ev.Term.subst(p1, es, 2n+d), k, 2n+d), Ev.Term.subst(p1, Env.shift(es, k, 0n), 2n+d), Ev.Term.shift(Ev.Term.subst(p2, es, d), k, d), Ev.Term.subst(p2, Env.shift(es, k, 0n), d), shift_subst(p0, es, d, k, K.and.l(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es))), K.and.l(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h))), shift_subst(p1, es, 2n+d, k, K.and.r(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es))), K.and.l(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h))), shift_subst(p2, es, d, k, K.and.r(Bool.and(Th.Term.is_closed(p0, Nat.add(d, Env.len(es))), Th.Term.is_closed(p1, 2n+Nat.add(d, Env.len(es)))), Th.Term.is_closed(p2, Nat.add(d, Env.len(es))), h)))
+  Vt.term.hom_eq_g(
+    ~K.P2(List<&2, Bk.Term>, Nat), ~Nat, ~Nat.add,
+    ~(c => d0 => u => Ev.Term.shift(Ev.Term.subst(u, K.p2.fst(List<&2, Bk.Term>, Nat, c), d0), K.p2.snd(List<&2, Bk.Term>, Nat, c), d0)),
+    ~(c => d0 => u => Ev.Term.subst(u, Env.shift(K.p2.fst(List<&2, Bk.Term>, Nat, c), K.p2.snd(List<&2, Bk.Term>, Nat, c), 0n), d0)),
+    ~(c => d0 => i => Ev.Term.shift(Ev.Term.lift(K.p2.fst(List<&2, Bk.Term>, Nat, c), d0, i), K.p2.snd(List<&2, Bk.Term>, Nat, c), d0)),
+    ~(c => d0 => i => Ev.Term.lift(Env.shift(K.p2.fst(List<&2, Bk.Term>, Nat, c), K.p2.snd(List<&2, Bk.Term>, Nat, c), 0n), d0, i)),
+    ~(_ => _ => m => Bk.Term.Ref{m}), ~(_ => _ => m => Bk.Term.Ref{m}),
+    ~False{},
+    ~(c => d0 => u => Th.Term.is_closed(u, Nat.add(d0, Env.len(K.p2.fst(List<&2, Bk.Term>, Nat, c))))),
+    ~(c => d0 => i => Nat.is_lt(i, Nat.add(d0, Env.len(K.p2.fst(List<&2, Bk.Term>, Nat, c))))),
+    ~(_ => _ => _ => True{}),
+    ~(c => d0 => i => h0 => shift_subst.v(K.p2.fst(List<&2, Bk.Term>, Nat, c), d0, K.p2.snd(List<&2, Bk.Term>, Nat, c), i, h0)),
+    ~(_ => _ => _ => _ => {==}),
+    t, (es, k), d, h, {==}, {==}, {==})

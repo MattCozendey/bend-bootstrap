@@ -2,17 +2,15 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
-import ../eval.bend as E
 import ../check.bend as Ch
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # What the parts of a job stand for
 # =================================
@@ -55,18 +53,18 @@ def IsQuan(-q: U32) -> Data:
   {S.Quan.of(q) == q : U32}
 
 # P needs one index more than es has
-def Covers1(-P: Bk.Term, -es: List<&2, Bk.Term>) -> Data:
-  {Nat.is_le(Mg.Term.loose(P), 1n+List.length(&2, Bk.Term, es)) == True{} : Bool}
+def Covers1(-P: Bk.Term, -es: Ctx.Terms()) -> Data:
+  Bo.True(Nat.is_le(Mg.Term.loose(P), 1n+List.length(&2, Bk.Term, es)))
 
 # K, which has one index, is the type of a call by its argument. R: the meaning of the inner one
 type AtIs<-c: St.Ctx, -w: Mg.Rows, -named: Bool, -p: U32, -e: List<&2, U32>, -K: Bk.Term> is Data:
   AtIs{
-    P: Bk.Term, es: List<&2, Bk.Term>, pp: St.Is(c, w, p, P), pe: Su.Env(c, w, e, es), cv: Covers1(P, es),
-    nm: {Bool.or(named, Mg.Term.lacks(P, 0n)) == True{} : Bool}, eK: {K == Ev.Term.subst(P, es, 1n) : Bk.Term}}
+    P: Bk.Term, es: Ctx.Terms(), pp: St.Is(c, w, p, P), pe: Su.Env(c, w, e, es), cv: Covers1(P, es),
+    nm: Bo.True(Bool.or(named, Mg.Term.lacks(P, 0n))), eK: {K == Ev.Term.subst(P, es, 1n) : Bk.Term}}
 
 type FstIs<-c: St.Ctx, -w: Mg.Rows, -q: U32, -r: U32, -b: U32, -e: List<&2, U32>, -R: Bk.Term -> Data, -K: Bk.Term> is Data:
   FstIs{
-    B: Bk.Term, es: List<&2, Bk.Term>, K2: Bk.Term, hq: IsQuan(q), hr: IsQuan(r), pb: St.Is(c, w, b, B), pe: Su.Env(c, w, e, es), cv: Covers1(B, es), pk: R(K2),
+    B: Bk.Term, es: Ctx.Terms(), K2: Bk.Term, hq: IsQuan(q), hr: IsQuan(r), pb: St.Is(c, w, b, B), pe: Su.Env(c, w, e, es), cv: Covers1(B, es), pk: R(K2),
     eK: {K == Bk.Term.All{Mg.Quan.of(r), Ev.Term.subst(B, es, 1n), Th.Term.at_pair(Mg.Quan.of(q), K2)} : Bk.Term}}
 
 type SndIs<-c: St.Ctx, -w: Mg.Rows, -q: U32, -x: U32, -R: Bk.Term -> Data, -K: Bk.Term> is Data:
@@ -85,7 +83,7 @@ def CodIs(-c: St.Ctx, -w: Mg.Rows, k: Ch.Cod, -K: Bk.Term) -> Data:
 
 # the term T with the values es
 type Valued<-c: St.Ctx, -w: Mg.Rows, -t: U32, -e: List<&2, U32>, -R: Bk.Term> is Data:
-  Valued{T: Bk.Term, es: List<&2, Bk.Term>, pt: St.Is(c, w, t, T), pe: Su.Env(c, w, e, es), cv: Su.Covers(T, es), eT: {R == Ev.Term.subst(T, es, 0n) : Bk.Term}}
+  Valued{T: Bk.Term, es: Ctx.Terms(), pt: St.Is(c, w, t, T), pe: Su.Env(c, w, e, es), cv: Su.Covers(T, es), eT: {R == Ev.Term.subst(T, es, 0n) : Bk.Term}}
 
 type FunIs<-c: St.Ctx, -w: Mg.Rows, -q: U32, -d: U32, -e: List<&2, U32>, -k: Ch.Cod, -Y: Bk.Term> is Data:
   FunIs{D: Bk.Term, K: Bk.Term, hq: IsQuan(q), pd: Valued<c, w, d, e, D>, pk: CodIs(c, w, k, K), eY: {Y == Bk.Term.All{Mg.Quan.of(q), D, K} : Bk.Term}}
@@ -120,7 +118,7 @@ def Tys(-c: St.Ctx, -w: Mg.Rows, ts: List<&2, Ch.Ty>, cs: FT.Cells()) -> Data:
       Empty
 
 # the values of the indexes: the terms of the last cells
-def Vals(xs: List<&2, Bk.Term>, cs: FT.Cells()) -> Data:
+def Vals(xs: Ctx.Terms(), cs: FT.Cells()) -> Data:
   match xs cs:
     case Nil{} _:
       Unit
@@ -129,10 +127,10 @@ def Vals(xs: List<&2, Bk.Term>, cs: FT.Cells()) -> Data:
     case _ _:
       Empty
 
-type CxOf<-c: St.Ctx, -w: Mg.Rows, -l: U32, -vs: List<&2, U32>, -ts: List<&2, Ch.Ty>, -cs: FT.Cells(), -xs: List<&2, Bk.Term>> is Data:
+type CxOf<-c: St.Ctx, -w: Mg.Rows, -l: U32, -vs: List<&2, U32>, -ts: List<&2, Ch.Ty>, -cs: FT.Cells(), -xs: Ctx.Terms()> is Data:
   CxOf{nl: {U32.to_nat(l) == FT.Cells.len(cs) : Nat}, pv: Su.Env(c, w, vs, xs), pr: Vals(xs, cs), pt: Tys(c, w, ts, cs)}
 
-def CxIs(-c: St.Ctx, -w: Mg.Rows, x: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>) -> Data:
+def CxIs(-c: St.Ctx, -w: Mg.Rows, x: Ch.Cx, -cs: FT.Cells(), -xs: Ctx.Terms()) -> Data:
   match x:
     case Ch.Cx{l, vs, ts}:
       CxOf<c, w, l, vs, ts, cs, xs>
@@ -179,7 +177,7 @@ def tys_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St
     case Con{y, rest} Con{x, more} Su.Both{p, r}:
       Su.Both{ty_later(c, w, m, w2, m2, a, y, x, p), tys_later(c, w, m, w2, m2, a, rest, more, r)}
 
-def cx_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St.Later<w, m, w2, m2>, x: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, p: CxIs(c, w, x, cs, xs)) -> CxIs(c, w2, x, cs, xs):
+def cx_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St.Later<w, m, w2, m2>, x: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), p: CxIs(c, w, x, cs, xs)) -> CxIs(c, w2, x, cs, xs):
   match x p:
     case Ch.Cx{l, +vs, +ts} CxOf{nl, pv, pr, pt}:
       CxOf{nl, Su.env_later(c, w, m, w2, m2, a, vs, xs, pv), pr, tys_later(c, w, m, w2, m2, a, ts, cs, pt)}

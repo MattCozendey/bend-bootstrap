@@ -3,10 +3,10 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
+import ../../Book/proofs/view_term.bend as Vt
 import ../impl.bend as Th
 import ../live.bend as Lv
 import ../claims.bend as Cl
-import ./free.bend as Fr
 import ./subst.bend as S
 import ./run_live_alive.bend as A
 import ./run_live_subst.bend as Sb
@@ -24,468 +24,241 @@ import ./run_live_steps.bend as St
 # a term whose head is a def names one of the book
 def Head.has(h: Bk.Term, +ds: List<&2, Bk.Def>) -> Bool:
   match h:
-    case Bk.Term.Ref{k}:
-      A.Book.has(ds, k)
-    case _:
-      True{}
+    case Bk.Term.Ref{k}: A.Book.has(ds, k)
+    case _: True{}
 
 def Term.headed(t: Bk.Term, +ds: List<&2, Bk.Def>) -> Bool:
   Head.has(Ev.Term.head(t), ds)
 
 def Guard.book(g: Lv.Guard) -> List<&2, Bk.Def>:
   match g:
-    case Lv.Guard{ds, _, _, _, _}:
-      ds
+    case Lv.Guard{ds, _, _, _, _}: ds
 
 def called.some(m: Maybe<&2, Nat>, -self: Nat, -f: Unit -> Cmp, h: {Lv.Term.called.at(m, self, f) == True{} : Bool}) -> {K.Maybe.is(Nat, m) == True{} : Bool}:
   match m:
-    case Some{_}:
-      {==}
-    case None{}:
-      h
+    case Some{_}: {==}
+    case None{}: h
 
 def called.has(hd: Bk.Term, +ds: List<&2, Bk.Def>, -self: Nat, -cols: List<&2, Bool>, -tags: List<&2, Maybe<&2, Lv.Piece>>, -hits: List<&2, Lv.Hit>, -xs: List<&2, Ev.Arg>, h: {Lv.Term.called.head(hd, xs, Lv.Guard{ds, self, cols, tags, hits}) == True{} : Bool}) -> {Head.has(hd, ds) == True{} : Bool}:
-  match hd:
-    case Bk.Term.Ref{+k}:
-      called.some(Lv.Book.index(ds, k), self, u => Lv.Arg.descend(xs, Lv.Guard{ds, self, cols, tags, hits}, 0n), h)
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.App{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
+  Vt.term.at.f(1n, Bool, hd, u => Head.has(u, ds), _ => True{}, u => r => @h0: {Lv.Term.called.head(u, xs, Lv.Guard{ds, self, cols, tags, hits}) == True{} : Bool} -> {r == True{} : Bool}, _ => _ => {==}, {==}, k => h0 => called.some(Lv.Book.index(ds, k), self, u => Lv.Arg.descend(xs, Lv.Guard{ds, self, cols, tags, hits}, 0n), h0))(h)
 
 def live.headed(t: Bk.Term, +ds: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +h: {Lv.Term.live(t, Lv.Guard{ds, self, cols, tags, hits}, True{}) == True{} : Bool}) -> {Term.headed(t, ds) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ref{+z0}:
-      called.has(Bk.Term.Ref{z0}, ds, self, cols, tags, hits, Nil{}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.App{+z0, +z1, +z2}:
-      called.has(Ev.Term.head(z1), ds, self, cols, tags, hits, Ev.Term.args(Bk.Term.App{z0, z1, z2}, Nil{}), K.and.l(Lv.Bool.or_else(Bool.not(True{}), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{}), K.and.l(Bool.and(Lv.Bool.or_else(Bool.not(True{}), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{})), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{})), h)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
+  Vt.term.at.f2(1n, 8n, Bool, t, u => Term.headed(u, ds), _ => True{}, u => r => @+h0: {Lv.Term.live(u, Lv.Guard{ds, self, cols, tags, hits}, True{}) == True{} : Bool} -> {r == True{} : Bool}, _ => _ => {==}, {==}, z0 => h0 => called.has(Bk.Term.Ref{z0}, ds, self, cols, tags, hits, Nil{}, h0), z0 => z1 => z2 => h0 => called.has(Ev.Term.head(z1), ds, self, cols, tags, hits, Ev.Term.args(Bk.Term.App{z0, z1, z2}, Nil{}), K.and.l(Lv.Bool.or_else(Bool.not(True{}), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{}), K.and.l(Bool.and(Lv.Bool.or_else(Bool.not(True{}), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{})), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{})), h0))))(h)
 
 def when.of(q: Bk.Quan, -a: Bool, -b: Bool, h: {Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => a) == True{} : Bool}, f: @+y: {a == True{} : Bool} -> {b == True{} : Bool}) -> {A.Quan.when(q, b) == True{} : Bool}:
   match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      f(h)
-    case Bk.Quan.Q2{}:
-      f(h)
+    case Bk.Quan.Q0{}: {==}
+    case Bk.Quan.Q1{}: f(h)
+    case Bk.Quan.Q2{}: f(h)
 
 def when.to(q: Bk.Quan, -a: Bool, -b: Bool, h: {A.Quan.when(q, a) == True{} : Bool}, f: @y: {a == True{} : Bool} -> {b == True{} : Bool}) -> {Lv.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => b) == True{} : Bool}:
   match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      f(h)
-    case Bk.Quan.Q2{}:
-      f(h)
+    case Bk.Quan.Q0{}: {==}
+    case Bk.Quan.Q1{}: f(h)
+    case Bk.Quan.Q2{}: f(h)
 
 # a term that passes the live check is alive
 def live.alive(+t: Bk.Term, +ds: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +top: Bool, +G: List<&2, Bool>, +a: {A.Flags.all(G) == True{} : Bool}, +hd: {Term.headed(t, ds) == True{} : Bool}, +h: {Lv.Term.live(t, Lv.Guard{ds, self, cols, tags, hits}, top) == True{} : Bool}) -> {A.Term.alive(t, ds, G) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{+z0}:
-      A.all.at(G, z0, a)
-    case Bk.Term.Ref{+z0}:
-      hd
-    case Bk.Term.Ann{+z0, +z1}:
-      live.alive(z0, ds, self, cols, tags, hits, True{}, G, a, live.headed(z0, ds, self, cols, tags, hits, h), h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G})), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), K.and.l(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)), K.and.i(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G}), when.of(z0, Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), A.Term.alive(z1, ds, G), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), K.and.l(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)), +y => live.alive(z1, ds, self, cols, tags, hits, True{}, G, a, live.headed(z1, ds, self, cols, tags, hits, y), y)), live.alive(z2, ds, self, cols, Con{None{}, tags}, hits, True{}, Con{True{}, G}, a, live.headed(z2, ds, self, cols, Con{None{}, tags}, hits, K.and.r(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)), K.and.r(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h))))
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      K.and.i(A.Term.alive(z0, ds, G), A.Term.alive(z1, ds, G), live.alive(z0, ds, self, cols, tags, hits, True{}, G, a, live.headed(z0, ds, self, cols, tags, hits, K.and.l(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.l(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), live.alive(z1, ds, self, cols, tags, hits, True{}, G, a, live.headed(z1, ds, self, cols, tags, hits, K.and.r(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.r(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)))
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), A.Term.alive(z1, ds, Con{True{}, G}), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Lv.Term.live(z1, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h), live.alive(z1, ds, self, cols, Con{None{}, tags}, hits, True{}, Con{True{}, G}, a, live.headed(z1, ds, self, cols, Con{None{}, tags}, hits, K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Lv.Term.live(z1, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Lv.Term.live(z1, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)))
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.and.i(A.Term.alive(z1, ds, G), A.Quan.when(z0, A.Term.alive(z2, ds, G)), live.alive(z1, ds, self, cols, tags, hits, False{}, G, a, hd, K.and.r(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{}), K.and.l(Bool.and(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{})), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{})), h))), when.of(z0, Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), A.Term.alive(z2, ds, G), K.and.r(Bool.and(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{})), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{})), h), +y => live.alive(z2, ds, self, cols, tags, hits, True{}, G, a, live.headed(z2, ds, self, cols, tags, hits, y), y)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.and.i(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, G), when.of(z0, Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), A.Term.alive(z1, ds, G), K.and.l(Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h), +y => live.alive(z1, ds, self, cols, tags, hits, True{}, G, a, live.headed(z1, ds, self, cols, tags, hits, y), y)), live.alive(z2, ds, self, cols, tags, hits, True{}, G, a, live.headed(z2, ds, self, cols, tags, hits, K.and.r(Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.r(Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)))
-    case Bk.Term.Prj{+z0}:
-      live.alive(z0, ds, self, cols, tags, hits, True{}, G, a, live.headed(z0, ds, self, cols, tags, hits, h), h)
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.and.i(A.Term.alive(z1, ds, G), A.Term.alive(z2, ds, G), live.alive(z1, ds, self, cols, tags, hits, True{}, G, a, live.headed(z1, ds, self, cols, tags, hits, K.and.l(Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.l(Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), live.alive(z2, ds, self, cols, tags, hits, True{}, G, a, live.headed(z2, ds, self, cols, tags, hits, K.and.r(Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.r(Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.and.i(A.Term.alive(z0, ds, G), A.Term.alive(z2, ds, G), live.alive(z0, ds, self, cols, tags, hits, True{}, G, a, live.headed(z0, ds, self, cols, tags, hits, K.and.l(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.l(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), live.alive(z2, ds, self, cols, tags, hits, True{}, G, a, live.headed(z2, ds, self, cols, tags, hits, K.and.r(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.r(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)))
+    case Bk.Term.Var{+z0}: A.all.at(G, z0, a)
+    case Bk.Term.Ref{+z0}: hd
+    case Bk.Term.Ann{+z0, +z1}: live.alive(z0, ds, self, cols, tags, hits, True{}, G, a, live.headed(z0, ds, self, cols, tags, hits, h), h)
+    case Bk.Term.Let{+z0, +z1, +z2}: K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G})), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), K.and.l(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)), K.and.i(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G}), when.of(z0, Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), A.Term.alive(z1, ds, G), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), K.and.l(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)), +y => live.alive(z1, ds, self, cols, tags, hits, True{}, G, a, live.headed(z1, ds, self, cols, tags, hits, y), y)), live.alive(z2, ds, self, cols, Con{None{}, tags}, hits, True{}, Con{True{}, G}, a, live.headed(z2, ds, self, cols, Con{None{}, tags}, hits, K.and.r(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)), K.and.r(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h))))
+    case Bk.Term.Typ{+z0}: {==}
+    case Bk.Term.Min{+z0, +z1}: K.and.i(A.Term.alive(z0, ds, G), A.Term.alive(z1, ds, G), live.alive(z0, ds, self, cols, tags, hits, True{}, G, a, live.headed(z0, ds, self, cols, tags, hits, K.and.l(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.l(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), live.alive(z1, ds, self, cols, tags, hits, True{}, G, a, live.headed(z1, ds, self, cols, tags, hits, K.and.r(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.r(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)))
+    case Bk.Term.All{+z0, +z1, +z2}: {==}
+    case Bk.Term.Lam{+z0, +z1}: K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), A.Term.alive(z1, ds, Con{True{}, G}), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Lv.Term.live(z1, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h), live.alive(z1, ds, self, cols, Con{None{}, tags}, hits, True{}, Con{True{}, G}, a, live.headed(z1, ds, self, cols, Con{None{}, tags}, hits, K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Lv.Term.live(z1, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Lv.Term.live(z1, Lv.Guard{ds, self, cols, Con{None{}, tags}, hits}, True{}), h)))
+    case Bk.Term.App{+z0, +z1, +z2}: K.and.i(A.Term.alive(z1, ds, G), A.Quan.when(z0, A.Term.alive(z2, ds, G)), live.alive(z1, ds, self, cols, tags, hits, False{}, G, a, hd, K.and.r(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{}), K.and.l(Bool.and(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{})), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{})), h))), when.of(z0, Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), A.Term.alive(z2, ds, G), K.and.r(Bool.and(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(Lv.Guard{ds, self, cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, False{})), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{})), h), +y => live.alive(z2, ds, self, cols, tags, hits, True{}, G, a, live.headed(z2, ds, self, cols, tags, hits, y), y)))
+    case Bk.Term.Sig{+z0, +z1, +z2}: {==}
+    case Bk.Term.Tup{+z0, +z1, +z2}: K.and.i(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, G), when.of(z0, Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), A.Term.alive(z1, ds, G), K.and.l(Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h), +y => live.alive(z1, ds, self, cols, tags, hits, True{}, G, a, live.headed(z1, ds, self, cols, tags, hits, y), y)), live.alive(z2, ds, self, cols, tags, hits, True{}, G, a, live.headed(z2, ds, self, cols, tags, hits, K.and.r(Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.r(Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{})), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)))
+    case Bk.Term.Prj{+z0}: live.alive(z0, ds, self, cols, tags, hits, True{}, G, a, live.headed(z0, ds, self, cols, tags, hits, h), h)
+    case Bk.Term.Enu{+z0}: {==}
+    case Bk.Term.Lab{+z0}: {==}
+    case Bk.Term.Mat{+z0, +z1, +z2}: K.and.i(A.Term.alive(z1, ds, G), A.Term.alive(z2, ds, G), live.alive(z1, ds, self, cols, tags, hits, True{}, G, a, live.headed(z1, ds, self, cols, tags, hits, K.and.l(Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.l(Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), live.alive(z2, ds, self, cols, tags, hits, True{}, G, a, live.headed(z2, ds, self, cols, tags, hits, K.and.r(Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.r(Lv.Term.live(z1, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)))
+    case Bk.Term.Efq{}: {==}
+    case Bk.Term.Eql{+z0, +z1, +z2}: {==}
+    case Bk.Term.Rfl{}: {==}
+    case Bk.Term.Rwt{+z0, +z1, +z2}: K.and.i(A.Term.alive(z0, ds, G), A.Term.alive(z2, ds, G), live.alive(z0, ds, self, cols, tags, hits, True{}, G, a, live.headed(z0, ds, self, cols, tags, hits, K.and.l(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.l(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), live.alive(z2, ds, self, cols, tags, hits, True{}, G, a, live.headed(z2, ds, self, cols, tags, hits, K.and.r(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)), K.and.r(Lv.Term.live(z0, Lv.Guard{ds, self, cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, self, cols, tags, hits}, True{}), h)))
 
 def live.alive.at(+t: Bk.Term, g: Lv.Guard, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, a: {A.Flags.all(G) == True{} : Bool}, e: {Guard.book(g) == ds : List<&2, Bk.Def>}, +h: {Lv.Term.live(t, g, True{}) == True{} : Bool}) -> {A.Term.alive(t, ds, G) == True{} : Bool}:
   match g:
-    case Lv.Guard{+es, +self, +cols, +tags, +hits}:
-      %e : {A.Term.alive(t, _, G) == True{} : Bool}
-      live.alive(t, es, self, cols, tags, hits, True{}, G, a, live.headed(t, es, self, cols, tags, hits, h), h)
+    case Lv.Guard{+es, +self, +cols, +tags, +hits}: (%e : {A.Term.alive(t, _, G) == True{} : Bool}; live.alive(t, es, self, cols, tags, hits, True{}, G, a, live.headed(t, es, self, cols, tags, hits, h), h))
 
 # Case trees
 # ----------
 
 def book.next(g: Lv.Guard, ps: List<&2, Maybe<&2, Lv.Piece>>, -l: Bool, -ds: List<&2, Bk.Def>, e: {Guard.book(g) == ds : List<&2, Bk.Def>}) -> {Guard.book(Lv.Next.guard(Lv.Guard.next(g, ps, l))) == ds : List<&2, Bk.Def>}:
   match g ps:
-    case Lv.Guard{_, _, _, _, _} Nil{}:
-      e
-    case Lv.Guard{_, _, _, _, _} Con{_, _}:
-      e
+    case Lv.Guard{_, _, _, _, _} Nil{}: e
+    case Lv.Guard{_, _, _, _, _} Con{_, _}: e
 
 def book.bind(g: Lv.Guard, -p: Maybe<&2, Lv.Piece>, -ds: List<&2, Bk.Def>, e: {Guard.book(g) == ds : List<&2, Bk.Def>}) -> {Guard.book(Lv.Guard.bind(g, p)) == ds : List<&2, Bk.Def>}:
   match g:
-    case Lv.Guard{_, _, _, _, _}:
-      e
+    case Lv.Guard{_, _, _, _, _}: e
 
 def book.hit(g: Lv.Guard, p: Maybe<&2, Lv.Piece>, -k: List<&2, Word(8n)>, -ds: List<&2, Bk.Def>, e: {Guard.book(g) == ds : List<&2, Bk.Def>}) -> {Guard.book(Lv.Guard.hit(g, p, k)) == ds : List<&2, Bk.Def>}:
   match g p:
-    case Lv.Guard{_, _, _, _, _} None{}:
-      e
-    case Lv.Guard{_, _, _, _, _} Some{Lv.Piece{_, _}}:
-      e
+    case Lv.Guard{_, _, _, _, _} None{}: e
+    case Lv.Guard{_, _, _, _, _} Some{Lv.Piece{_, _}}: e
 
 def when.in(q: Bk.Quan, -b: Bool, h: {b == True{} : Bool}) -> {A.Quan.when(q, b) == True{} : Bool}:
   match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q2{}:
-      h
+    case Bk.Quan.Q0{}: {==}
+    case Bk.Quan.Q1{}: h
+    case Bk.Quan.Q2{}: h
 
 def tree.app(b: Bool, +q: Bk.Quan, +f: Bk.Term, +v: Nat, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, a: {A.Flags.all(G) == True{} : Bool}, e: {Guard.book(g) == ds : List<&2, Bk.Def>}, h: {Lv.Term.tree.app(b, u => Lv.Term.tree(f, g, Con{Lv.Tags.at(Lv.Guard.tags(g), v), ps}), u => Lv.Term.live(Bk.Term.App{q, f, Bk.Term.Var{v}}, g, True{})) == True{} : Bool}, av: {A.Flags.at(G, v) == True{} : Bool}, r: @y: {Lv.Term.tree(f, g, Con{Lv.Tags.at(Lv.Guard.tags(g), v), ps}) == True{} : Bool} -> {A.Term.alive(f, ds, G) == True{} : Bool}) -> {A.Term.alive(Bk.Term.App{q, f, Bk.Term.Var{v}}, ds, G) == True{} : Bool}:
   match b:
-    case True{}:
-      K.and.i(A.Term.alive(f, ds, G), A.Quan.when(q, A.Flags.at(G, v)), r(h), when.in(q, A.Flags.at(G, v), av))
-    case False{}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Var{v}}, g, ds, G, a, e, h)
+    case True{}: K.and.i(A.Term.alive(f, ds, G), A.Quan.when(q, A.Flags.at(G, v)), r(h), when.in(q, A.Flags.at(G, v), av))
+    case False{}: live.alive.at(Bk.Term.App{q, f, Bk.Term.Var{v}}, g, ds, G, a, e, h)
+
+def tree.alive.lam(+q: Bk.Quan, +f: Bk.Term, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +a: {A.Flags.all(G) == True{} : Bool}, +e: {Guard.book(g) == ds : List<&2, Bk.Def>}, +h: {Lv.Term.tree(Bk.Term.Lam{q, f}, g, ps) == True{} : Bool}, ih: @+g0: Lv.Guard -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @+a0: {A.Flags.all(G0) == True{} : Bool} -> @+e0: {Guard.book(g0) == ds0 : List<&2, Bk.Def>} -> @+h0: {Lv.Term.tree(f, g0, ps0) == True{} : Bool} -> {A.Term.alive(f, ds0, G0) == True{} : Bool}) -> {A.Term.alive(Bk.Term.Lam{q, f}, ds, G) == True{} : Bool}:
+  +n = {Lv.Guard.next(g, ps, Ev.Quan.live(q)) : Lv.Next}
+  +al = {Lv.Quan.allows(q, Lv.Term.uses(f, 0n)) : Bool}
+  +tr = {Lv.Term.tree(f, Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n)) : Bool}
+  K.and.i(al, A.Term.alive(f, ds, Con{True{}, G}), K.and.l(al, tr, h), ih(Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n), ds, Con{True{}, G}, a, book.bind(Lv.Next.guard(n), Lv.Next.tag(n), ds, book.next(g, ps, Ev.Quan.live(q), ds, e)), K.and.r(al, tr, h)))
+
+def tree.alive.app(+q: Bk.Quan, +f: Bk.Term, x: Bk.Term, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +a: {A.Flags.all(G) == True{} : Bool}, +e: {Guard.book(g) == ds : List<&2, Bk.Def>}, +h: {Lv.Term.tree(Bk.Term.App{q, f, x}, g, ps) == True{} : Bool}, ih: @+g0: Lv.Guard -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @+a0: {A.Flags.all(G0) == True{} : Bool} -> @+e0: {Guard.book(g0) == ds0 : List<&2, Bk.Def>} -> @+h0: {Lv.Term.tree(f, g0, ps0) == True{} : Bool} -> {A.Term.alive(f, ds0, G0) == True{} : Bool}) -> {A.Term.alive(Bk.Term.App{q, f, x}, ds, G) == True{} : Bool}:
+  Vt.term.at.f(0n, Bool, x, v => Lv.Term.tree(Bk.Term.App{q, f, v}, g, ps), v => Lv.Term.live(Bk.Term.App{q, f, v}, g, True{}), v => r => @+h0: {r == True{} : Bool} -> {A.Term.alive(Bk.Term.App{q, f, v}, ds, G) == True{} : Bool}, v => h0 => live.alive.at(Bk.Term.App{q, f, v}, g, ds, G, a, e, h0), {==}, w0 => h0 => tree.app(Lv.Term.node(Bk.Term.App{q, f, Bk.Term.Var{w0}}), q, f, w0, g, ps, ds, G, a, e, h0, A.all.at(G, w0, a), y => ih(g, Con{Lv.Tags.at(Lv.Guard.tags(g), w0), ps}, ds, G, a, e, y)))(h)
+
+def tree.alive.prj(+f: Bk.Term, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +a: {A.Flags.all(G) == True{} : Bool}, +e: {Guard.book(g) == ds : List<&2, Bk.Def>}, +h: {Lv.Term.tree(Bk.Term.Prj{f}, g, ps) == True{} : Bool}, ih: @+g0: Lv.Guard -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @+a0: {A.Flags.all(G0) == True{} : Bool} -> @+e0: {Guard.book(g0) == ds0 : List<&2, Bk.Def>} -> @+h0: {Lv.Term.tree(f, g0, ps0) == True{} : Bool} -> {A.Term.alive(f, ds0, G0) == True{} : Bool}) -> {A.Term.alive(Bk.Term.Prj{f}, ds, G) == True{} : Bool}:
+  +n = {Lv.Guard.next(g, ps, True{}) : Lv.Next}
+  ih(Lv.Next.guard(n), Con{Lv.Piece.field(Lv.Next.tag(n), False{}), Con{Lv.Piece.field(Lv.Next.tag(n), True{}), Lv.Next.rest(n)}}, ds, G, a, book.next(g, ps, True{}, ds, e), h)
+
+def tree.alive.mat(+k: List<&2, Word(8n)>, +f: Bk.Term, +m: Bk.Term, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +a: {A.Flags.all(G) == True{} : Bool}, +e: {Guard.book(g) == ds : List<&2, Bk.Def>}, +h: {Lv.Term.tree(Bk.Term.Mat{k, f, m}, g, ps) == True{} : Bool}, ihf: @+g0: Lv.Guard -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @+a0: {A.Flags.all(G0) == True{} : Bool} -> @+e0: {Guard.book(g0) == ds0 : List<&2, Bk.Def>} -> @+h0: {Lv.Term.tree(f, g0, ps0) == True{} : Bool} -> {A.Term.alive(f, ds0, G0) == True{} : Bool}, ihm: @+g0: Lv.Guard -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @+a0: {A.Flags.all(G0) == True{} : Bool} -> @+e0: {Guard.book(g0) == ds0 : List<&2, Bk.Def>} -> @+h0: {Lv.Term.tree(m, g0, ps0) == True{} : Bool} -> {A.Term.alive(m, ds0, G0) == True{} : Bool}) -> {A.Term.alive(Bk.Term.Mat{k, f, m}, ds, G) == True{} : Bool}:
+  +n = {Lv.Guard.next(g, ps, True{}) : Lv.Next}
+  +t1 = {Lv.Term.tree(f, Lv.Guard.hit(Lv.Next.guard(n), Lv.Next.tag(n), k), Lv.Next.rest(n)) : Bool}
+  +t2 = {Lv.Term.tree(m, Lv.Next.guard(n), Con{Lv.Next.tag(n), Lv.Next.rest(n)}) : Bool}
+  +en = {book.next(g, ps, True{}, ds, e) : {Guard.book(Lv.Next.guard(n)) == ds : List<&2, Bk.Def>}}
+  K.and.i(A.Term.alive(f, ds, G), A.Term.alive(m, ds, G), ihf(Lv.Guard.hit(Lv.Next.guard(n), Lv.Next.tag(n), k), Lv.Next.rest(n), ds, G, a, book.hit(Lv.Next.guard(n), Lv.Next.tag(n), k, ds, en), K.and.l(t1, t2, h)), ihm(Lv.Next.guard(n), Con{Lv.Next.tag(n), Lv.Next.rest(n)}, ds, G, a, en, K.and.r(t1, t2, h)))
 
 # a case tree that passes the live check is alive
 def tree.alive(+t: Bk.Term, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +a: {A.Flags.all(G) == True{} : Bool}, +e: {Guard.book(g) == ds : List<&2, Bk.Def>}, +h: {Lv.Term.tree(t, g, ps) == True{} : Bool}) -> {A.Term.alive(t, ds, G) == True{} : Bool}:
-  match t:
-    case Bk.Term.Lam{+q, +f}:
-      +n = {Lv.Guard.next(g, ps, Ev.Quan.live(q)) : Lv.Next}
-      +al = {Lv.Quan.allows(q, Lv.Term.uses(f, 0n)) : Bool}
-      +tr = {Lv.Term.tree(f, Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n)) : Bool}
-      K.and.i(al, A.Term.alive(f, ds, Con{True{}, G}), K.and.l(al, tr, h),
-        tree.alive(f, Lv.Guard.bind(Lv.Next.guard(n), Lv.Next.tag(n)), Lv.Next.rest(n), ds, Con{True{}, G}, a, book.bind(Lv.Next.guard(n), Lv.Next.tag(n), ds, book.next(g, ps, Ev.Quan.live(q), ds, e)), K.and.r(al, tr, h)))
-    case Bk.Term.Prj{+f}:
-      +n = {Lv.Guard.next(g, ps, True{}) : Lv.Next}
-      tree.alive(f, Lv.Next.guard(n), Con{Lv.Piece.field(Lv.Next.tag(n), False{}), Con{Lv.Piece.field(Lv.Next.tag(n), True{}), Lv.Next.rest(n)}}, ds, G, a, book.next(g, ps, True{}, ds, e), h)
-    case Bk.Term.Mat{+k, +f, +m}:
-      +n = {Lv.Guard.next(g, ps, True{}) : Lv.Next}
-      +t1 = {Lv.Term.tree(f, Lv.Guard.hit(Lv.Next.guard(n), Lv.Next.tag(n), k), Lv.Next.rest(n)) : Bool}
-      +t2 = {Lv.Term.tree(m, Lv.Next.guard(n), Con{Lv.Next.tag(n), Lv.Next.rest(n)}) : Bool}
-      +en = {book.next(g, ps, True{}, ds, e) : {Guard.book(Lv.Next.guard(n)) == ds : List<&2, Bk.Def>}}
-      K.and.i(A.Term.alive(f, ds, G), A.Term.alive(m, ds, G),
-        tree.alive(f, Lv.Guard.hit(Lv.Next.guard(n), Lv.Next.tag(n), k), Lv.Next.rest(n), ds, G, a, book.hit(Lv.Next.guard(n), Lv.Next.tag(n), k, ds, en), K.and.l(t1, t2, h)),
-        tree.alive(m, Lv.Next.guard(n), Con{Lv.Next.tag(n), Lv.Next.rest(n)}, ds, G, a, en, K.and.r(t1, t2, h)))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Var{+v}}:
-      tree.app(Lv.Term.node(Bk.Term.App{q, f, Bk.Term.Var{v}}), q, f, v, g, ps, ds, G, a, e, h, A.all.at(G, v, a), y => tree.alive(f, g, Con{Lv.Tags.at(Lv.Guard.tags(g), v), ps}, ds, G, a, e, y))
-    case Bk.Term.App{+q, +f, Bk.Term.Ref{+z0}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Ref{z0}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Ann{+z0, +z1}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Ann{z0, z1}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Let{+z0, +z1, +z2}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Let{z0, z1, z2}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Typ{+z0}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Typ{z0}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Min{+z0, +z1}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Min{z0, z1}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.All{+z0, +z1, +z2}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.All{z0, z1, z2}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Lam{+z0, +z1}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Lam{z0, z1}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.App{+z0, +z1, +z2}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.App{z0, z1, z2}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Sig{+z0, +z1, +z2}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Sig{z0, z1, z2}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Tup{+z0, +z1, +z2}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Tup{z0, z1, z2}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Prj{+z0}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Prj{z0}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Enu{+z0}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Enu{z0}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Lab{+z0}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Lab{z0}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Mat{+z0, +z1, +z2}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Mat{z0, z1, z2}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Efq{}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Efq{}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Eql{+z0, +z1, +z2}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Eql{z0, z1, z2}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Rfl{}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Rfl{}}, g, ds, G, a, e, h)
-    case Bk.Term.App{+q, +f, Bk.Term.Rwt{+z0, +z1, +z2}}:
-      live.alive.at(Bk.Term.App{q, f, Bk.Term.Rwt{z0, z1, z2}}, g, ds, G, a, e, h)
-    case Bk.Term.Var{+z0}:
-      live.alive.at(Bk.Term.Var{z0}, g, ds, G, a, e, h)
-    case Bk.Term.Ref{+z0}:
-      live.alive.at(Bk.Term.Ref{z0}, g, ds, G, a, e, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      live.alive.at(Bk.Term.Ann{z0, z1}, g, ds, G, a, e, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      live.alive.at(Bk.Term.Let{z0, z1, z2}, g, ds, G, a, e, h)
-    case Bk.Term.Typ{+z0}:
-      live.alive.at(Bk.Term.Typ{z0}, g, ds, G, a, e, h)
-    case Bk.Term.Min{+z0, +z1}:
-      live.alive.at(Bk.Term.Min{z0, z1}, g, ds, G, a, e, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      live.alive.at(Bk.Term.All{z0, z1, z2}, g, ds, G, a, e, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      live.alive.at(Bk.Term.Sig{z0, z1, z2}, g, ds, G, a, e, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      live.alive.at(Bk.Term.Tup{z0, z1, z2}, g, ds, G, a, e, h)
-    case Bk.Term.Enu{+z0}:
-      live.alive.at(Bk.Term.Enu{z0}, g, ds, G, a, e, h)
-    case Bk.Term.Lab{+z0}:
-      live.alive.at(Bk.Term.Lab{z0}, g, ds, G, a, e, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      live.alive.at(Bk.Term.Eql{z0, z1, z2}, g, ds, G, a, e, h)
-    case Bk.Term.Rfl{}:
-      live.alive.at(Bk.Term.Rfl{}, g, ds, G, a, e, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      live.alive.at(Bk.Term.Rwt{z0, z1, z2}, g, ds, G, a, e, h)
+  Vt.term.walk_ind(~Lv.Guard -> List<&2, Maybe<&2, Lv.Piece>> -> Bool, ~(u => g0 => ps0 => Lv.Term.tree(u, g0, ps0)), ~(u => g0 => _ => Lv.Term.live(u, g0, True{})), ~(u => r => @+g0: Lv.Guard -> @+ps0: List<&2, Maybe<&2, Lv.Piece>> -> @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @+a0: {A.Flags.all(G0) == True{} : Bool} -> @+e0: {Guard.book(g0) == ds0 : List<&2, Bk.Def>} -> @+h0: {r(g0, ps0) == True{} : Bool} -> {A.Term.alive(u, ds0, G0) == True{} : Bool}), ~(u => g0 => _ => ds0 => G0 => a0 => e0 => h0 => live.alive.at(u, g0, ds0, G0, a0, e0, h0)), ~(z0 => z1 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.lam(z0, z1, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => z1 => z2 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.app(z0, z1, z2, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => ih => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.prj(z0, g0, ps0, ds0, G0, a0, e0, h0, ih)), ~(z0 => z1 => z2 => ihf => ihm => g0 => ps0 => ds0 => G0 => a0 => e0 => h0 => tree.alive.mat(z0, z1, z2, g0, ps0, ds0, G0, a0, e0, h0, ihf, ihm)), ~(_ => _ => _ => _ => _ => _ => _ => {==}), {==}, t)(g, ps, ds, G, a, e, h)
 
 # Alive gives the live check
 # --------------------------
 
 def index.below(m: Maybe<&2, Nat>, n: Nat) -> Bool:
   match m:
-    case None{}:
-      False{}
-    case Some{i}:
-      Nat.is_lt(i, n)
+    case None{}: False{}
+    case Some{i}: Nat.is_lt(i, n)
 
 def index.if(b: Bool, m: Maybe<&2, Nat>, -n: Nat, h: {K.Maybe.is(Nat, Lv.Book.index.if(b, m)) == True{} : Bool}, r: @y: {K.Maybe.is(Nat, m) == True{} : Bool} -> {index.below(m, n) == True{} : Bool}) -> {index.below(Lv.Book.index.if(b, m), 1n+n) == True{} : Bool}:
   match b m:
-    case True{} None{}:
-      {==}
-    case True{} Some{_}:
-      {==}
-    case False{} None{}:
-      h
-    case False{} Some{i}:
-      r({==})
+    case True{} None{}: {==}
+    case True{} Some{_}: {==}
+    case False{} None{}: h
+    case False{} Some{i}: r({==})
 
 # the index of a name is below the length of the book
 def index.lt(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: {A.Book.has(ds, k) == True{} : Bool}) -> {index.below(Lv.Book.index(ds, k), List.length(&2, Bk.Def, ds)) == True{} : Bool}:
   match ds:
-    case Nil{}:
-      h
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      index.if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k), List.length(&2, Bk.Def, rest), h, y => index.lt(rest, k, y))
+    case Nil{}: h
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest}: index.if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k), List.length(&2, Bk.Def, rest), h, y => index.lt(rest, k, y))
 
 def called.lt(m: Maybe<&2, Nat>, +n: Nat, -f: Unit -> Cmp, h: {index.below(m, n) == True{} : Bool}) -> {Lv.Term.called.at(m, n, f) == True{} : Bool}:
   match m:
-    case None{}:
-      h
-    case Some{+i}:
-      %Equal.sym(Bool, Nat.is_lt(i, n), True{}, h) : {Lv.Bool.or_else(_, u => Lv.Term.called.own(Nat.is_eq(i, n), f)) == True{} : Bool}
-      {==}
+    case None{}: h
+    case Some{+i}: (%Equal.sym(Bool, Nat.is_lt(i, n), True{}, h) : {Lv.Bool.or_else(_, u => Lv.Term.called.own(Nat.is_eq(i, n), f)) == True{} : Bool}; {==})
 
 def called.out(hd: Bk.Term, +ds: List<&2, Bk.Def>, -cols: List<&2, Bool>, -tags: List<&2, Maybe<&2, Lv.Piece>>, -hits: List<&2, Lv.Hit>, -xs: List<&2, Ev.Arg>, h: {Head.has(hd, ds) == True{} : Bool}) -> {Lv.Term.called.head(hd, xs, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}) == True{} : Bool}:
-  match hd:
-    case Bk.Term.Ref{+k}:
-      called.lt(Lv.Book.index(ds, k), List.length(&2, Bk.Def, ds), u => Lv.Arg.descend(xs, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, 0n), index.lt(ds, k, h))
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.App{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
+  Vt.term.at.f(1n, Bool, hd, u => Lv.Term.called.head(u, xs, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}), _ => True{}, u => r => @h0: {Head.has(u, ds) == True{} : Bool} -> {r == True{} : Bool}, _ => _ => {==}, {==}, k => h0 => called.lt(Lv.Book.index(ds, k), List.length(&2, Bk.Def, ds), u => Lv.Arg.descend(xs, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, 0n), index.lt(ds, k, h0)))(h)
 
 def top.or(top: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Lv.Bool.or_else(Bool.not(top), u => b) == True{} : Bool}:
   match top:
-    case True{}:
-      h
-    case False{}:
-      {==}
+    case True{}: h
+    case False{}: {==}
+
+def alive.headed.view(u: Bk.Term) -> List<&2, Bk.Def> -> Bool:
+  ds0 =>
+    Term.headed(u, ds0)
+
+def alive.headed.Goal(u: Bk.Term, r: List<&2, Bk.Def> -> Bool) -> Type:
+  @+ds0: List<&2, Bk.Def> -> @+G0: List<&2, Bool> -> @h0: {A.Term.alive(u, ds0, G0) == True{} : Bool} -> {r(ds0) == True{} : Bool}
+
+def alive.headed.app(+z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  ih1: alive.headed.Goal(z1, alive.headed.view(z1)), ih2: alive.headed.Goal(z2, alive.headed.view(z2))) -> alive.headed.Goal(Bk.Term.App{z0, z1, z2}, alive.headed.view(Bk.Term.App{z0, z1, z2})):
+  +ds0 => +G0 => h0 =>
+    ih1(ds0, G0, K.and.l(A.Term.alive(z1, ds0, G0), A.Quan.when(z0, A.Term.alive(z2, ds0, G0)), h0))
 
 def alive.headed(t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, h: {A.Term.alive(t, ds, G) == True{} : Bool}) -> {Term.headed(t, ds) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ref{+z0}:
-      h
-    case Bk.Term.Ann{+z0, +z1}:
-      {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      {==}
-    case Bk.Term.App{+z0, +z1, +z2}:
-      alive.headed(z1, ds, G, K.and.l(A.Term.alive(z1, ds, G), A.Quan.when(z0, A.Term.alive(z2, ds, G)), h))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Prj{+z0}:
-      {==}
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      {==}
+  Vt.term.vals_ind(~(List<&2, Bk.Def> -> Bool), ~alive.headed.view,
+    ~(_ => _ => True{}), ~alive.headed.Goal,
+    ~(_ => _ => _ => _ => {==}),
+    ~(_ => _ => _ => h0 => h0),
+    ~alive.headed.app,
+    ~(_ => _ => _ => _ => _ => _ => _ => _ => {==}), {==}, t)(ds, G, h)
+
+def al.ds(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>))) -> List<&2, Bk.Def>: K.p2.fst(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>), p)
+def al.cols(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>))) -> List<&2, Bool>: K.p2.fst(List<&2, Bool>, List<&2, Lv.Hit>, K.p2.snd(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>), p))
+def al.hits(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>))) -> List<&2, Lv.Hit>: K.p2.snd(List<&2, Bool>, List<&2, Lv.Hit>, K.p2.snd(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>), p))
+def al.tags(+q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>))) -> List<&2, Maybe<&2, Lv.Piece>>: K.p2.fst(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>), q)
+def al.top(+q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>))) -> Bool: K.p2.fst(Bool, List<&2, Bool>, K.p2.snd(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>), q))
+def al.g(+q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>))) -> List<&2, Bool>: K.p2.snd(Bool, List<&2, Bool>, K.p2.snd(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>), q))
+def al.gd(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)), +ts: List<&2, Maybe<&2, Lv.Piece>>) -> Lv.Guard: Lv.Guard{al.ds(p), List.length(&2, Bk.Def, al.ds(p)), al.cols(p), ts, al.hits(p)}
+def alive.live.Goal(p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), s: Bk.Term) -> Type:
+  @+h0: {A.Term.alive(s, al.ds(p), al.g(q)) == True{} : Bool} -> {Lv.Term.live(s, al.gd(p, al.tags(q)), al.top(q)) == True{} : Bool}
+
+def alive.live.One(p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), x: Bk.Term) -> Type:
+  @+h0: {A.Term.alive(x, al.ds(p), al.g(q)) == True{} : Bool} -> {Lv.Term.live(x, al.gd(p, al.tags(q)), True{}) == True{} : Bool}
+
+def alive.live.Both(p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), x: Bk.Term, y: Bk.Term) -> Type:
+  @+h0: {Bool.and(A.Term.alive(x, al.ds(p), al.g(q)), A.Term.alive(y, al.ds(p), al.g(q))) == True{} : Bool} -> {Bool.and(Lv.Term.live(x, al.gd(p, al.tags(q)), True{}), Lv.Term.live(y, al.gd(p, al.tags(q)), True{})) == True{} : Bool}
+
+def alive.live.one(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  +q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), +x: Bk.Term,
+  iha: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, x)) -> alive.live.One(p, q, x):
+  +h0 =>
+    iha((al.tags(q), (True{}, al.g(q))), h0)
+
+def alive.live.both(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  +q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), +x: Bk.Term, +y: Bk.Term,
+  iha: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, x),
+  ihb: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, y)) -> alive.live.Both(p, q, x, y):
+  +h0 =>
+    A.and.map(A.Term.alive(x, al.ds(p), al.g(q)), A.Term.alive(y, al.ds(p), al.g(q)), Lv.Term.live(x, al.gd(p, al.tags(q)), True{}), Lv.Term.live(y, al.gd(p, al.tags(q)), True{}), h0, l => iha((al.tags(q), (True{}, al.g(q))), l), r => ihb((al.tags(q), (True{}, al.g(q))), r))
+
+def alive.live.let(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  +q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  iha: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, z1),
+  ihb: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, z2)) -> alive.live.Goal(p, q, Bk.Term.Let{z0, z1, z2}):
+  +h0 =>
+    +hr = K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, al.ds(p), al.g(q))), A.Term.alive(z2, al.ds(p), Con{True{}, al.g(q)})), h0)
+    K.and.i(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, al.gd(p, al.tags(q)), True{}))), Lv.Term.live(z2, al.gd(p, Con{None{}, al.tags(q)}), True{}), K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, al.gd(p, al.tags(q)), True{})), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, al.ds(p), al.g(q))), A.Term.alive(z2, al.ds(p), Con{True{}, al.g(q)})), h0), when.to(z0, A.Term.alive(z1, al.ds(p), al.g(q)), Lv.Term.live(z1, al.gd(p, al.tags(q)), True{}), K.and.l(A.Quan.when(z0, A.Term.alive(z1, al.ds(p), al.g(q))), A.Term.alive(z2, al.ds(p), Con{True{}, al.g(q)}), hr), y => iha((al.tags(q), (True{}, al.g(q))), y))), ihb((Con{None{}, al.tags(q)}, (True{}, Con{True{}, al.g(q)})), K.and.r(A.Quan.when(z0, A.Term.alive(z1, al.ds(p), al.g(q))), A.Term.alive(z2, al.ds(p), Con{True{}, al.g(q)}), hr)))
+
+def alive.live.lam(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  +q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), +z0: Bk.Quan, +z1: Bk.Term,
+  iha: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, z1)) -> alive.live.Goal(p, q, Bk.Term.Lam{z0, z1}):
+  +h0 =>
+    A.and.map(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), A.Term.alive(z1, al.ds(p), Con{True{}, al.g(q)}), Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Lv.Term.live(z1, al.gd(p, Con{None{}, al.tags(q)}), True{}), h0, l => l, r => iha((Con{None{}, al.tags(q)}, (True{}, Con{True{}, al.g(q)})), r))
+
+def alive.live.app(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  +q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  iha: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, z1),
+  ihb: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, z2)) -> alive.live.Goal(p, q, Bk.Term.App{z0, z1, z2}):
+  +h0 =>
+    A.and.map(A.Term.alive(z1, al.ds(p), al.g(q)), A.Quan.when(z0, A.Term.alive(z2, al.ds(p), al.g(q))), Bool.and(Lv.Bool.or_else(Bool.not(al.top(q)), u => Lv.Term.called(al.gd(p, al.tags(q)), Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, al.gd(p, al.tags(q)), False{})), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z2, al.gd(p, al.tags(q)), True{})), h0, l => K.and.i(Lv.Bool.or_else(Bool.not(al.top(q)), u => Lv.Term.called(al.gd(p, al.tags(q)), Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, al.gd(p, al.tags(q)), False{}), top.or(al.top(q), Lv.Term.called(al.gd(p, al.tags(q)), Bk.Term.App{z0, z1, z2}), called.out(Ev.Term.head(z1), al.ds(p), al.cols(p), al.tags(q), al.hits(p), Ev.Term.args(Bk.Term.App{z0, z1, z2}, Nil{}), alive.headed(z1, al.ds(p), al.g(q), l))), iha((al.tags(q), (False{}, al.g(q))), l)), r => when.to(z0, A.Term.alive(z2, al.ds(p), al.g(q)), Lv.Term.live(z2, al.gd(p, al.tags(q)), True{}), r, y => ihb((al.tags(q), (True{}, al.g(q))), y)))
+
+def alive.live.tup(+p: K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)),
+  +q: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)), +z0: Bk.Quan, +z1: Bk.Term, +z2: Bk.Term,
+  iha: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, z1),
+  ihb: @+env: K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)) -> alive.live.Goal(p, env, z2)) -> alive.live.Goal(p, q, Bk.Term.Tup{z0, z1, z2}):
+  +h0 =>
+    A.and.map(A.Quan.when(z0, A.Term.alive(z1, al.ds(p), al.g(q))), A.Term.alive(z2, al.ds(p), al.g(q)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, al.gd(p, al.tags(q)), True{})), Lv.Term.live(z2, al.gd(p, al.tags(q)), True{}), h0, l => when.to(z0, A.Term.alive(z1, al.ds(p), al.g(q)), Lv.Term.live(z1, al.gd(p, al.tags(q)), True{}), l, y => iha((al.tags(q), (True{}, al.g(q))), y)), r => ihb((al.tags(q), (True{}, al.g(q))), r))
 
 # an alive term passes the live check outside of the book
 def alive.live(+t: Bk.Term, +ds: List<&2, Bk.Def>, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +top: Bool, +G: List<&2, Bool>, +h: {A.Term.alive(t, ds, G) == True{} : Bool}) -> {Lv.Term.live(t, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, top) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{+z0}:
-      {==}
-    case Bk.Term.Ref{+z0}:
-      top.or(top, Lv.Term.called(Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, Bk.Term.Ref{z0}), called.out(Bk.Term.Ref{z0}, ds, cols, tags, hits, Nil{}, h))
-    case Bk.Term.Ann{+z0, +z1}:
-      alive.live(z0, ds, cols, tags, hits, True{}, G, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.and.i(Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}))), Lv.Term.live(z2, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, Con{None{}, tags}, hits}, True{}), K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{})), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G})), h), when.to(z0, A.Term.alive(z1, ds, G), Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), K.and.l(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G}), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G})), h)), y => alive.live(z1, ds, cols, tags, hits, True{}, G, y))), alive.live(z2, ds, cols, Con{None{}, tags}, hits, True{}, Con{True{}, G}, K.and.r(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G}), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, Con{True{}, G})), h))))
-    case Bk.Term.Typ{+z0}:
-      {==}
-    case Bk.Term.Min{+z0, +z1}:
-      K.and.i(Lv.Term.live(z0, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), alive.live(z0, ds, cols, tags, hits, True{}, G, K.and.l(A.Term.alive(z0, ds, G), A.Term.alive(z1, ds, G), h)), alive.live(z1, ds, cols, tags, hits, True{}, G, K.and.r(A.Term.alive(z0, ds, G), A.Term.alive(z1, ds, G), h)))
-    case Bk.Term.All{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, Con{None{}, tags}, hits}, True{}), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), A.Term.alive(z1, ds, Con{True{}, G}), h), alive.live(z1, ds, cols, Con{None{}, tags}, hits, True{}, Con{True{}, G}, K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), A.Term.alive(z1, ds, Con{True{}, G}), h)))
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.and.i(Bool.and(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, False{})), Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z2, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{})), K.and.i(Lv.Bool.or_else(Bool.not(top), u => Lv.Term.called(Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, Bk.Term.App{z0, z1, z2})), Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, False{}), top.or(top, Lv.Term.called(Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, Bk.Term.App{z0, z1, z2}), called.out(Ev.Term.head(z1), ds, cols, tags, hits, Ev.Term.args(Bk.Term.App{z0, z1, z2}, Nil{}), alive.headed(z1, ds, G, K.and.l(A.Term.alive(z1, ds, G), A.Quan.when(z0, A.Term.alive(z2, ds, G)), h)))), alive.live(z1, ds, cols, tags, hits, False{}, G, K.and.l(A.Term.alive(z1, ds, G), A.Quan.when(z0, A.Term.alive(z2, ds, G)), h))), when.to(z0, A.Term.alive(z2, ds, G), Lv.Term.live(z2, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), K.and.r(A.Term.alive(z1, ds, G), A.Quan.when(z0, A.Term.alive(z2, ds, G)), h), y => alive.live(z2, ds, cols, tags, hits, True{}, G, y)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.and.i(Lv.Bool.or_else(Bool.not(Ev.Quan.live(z0)), u => Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{})), Lv.Term.live(z2, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), when.to(z0, A.Term.alive(z1, ds, G), Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), K.and.l(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, G), h), y => alive.live(z1, ds, cols, tags, hits, True{}, G, y)), alive.live(z2, ds, cols, tags, hits, True{}, G, K.and.r(A.Quan.when(z0, A.Term.alive(z1, ds, G)), A.Term.alive(z2, ds, G), h)))
-    case Bk.Term.Prj{+z0}:
-      alive.live(z0, ds, cols, tags, hits, True{}, G, h)
-    case Bk.Term.Enu{+z0}:
-      {==}
-    case Bk.Term.Lab{+z0}:
-      {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.and.i(Lv.Term.live(z1, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), alive.live(z1, ds, cols, tags, hits, True{}, G, K.and.l(A.Term.alive(z1, ds, G), A.Term.alive(z2, ds, G), h)), alive.live(z2, ds, cols, tags, hits, True{}, G, K.and.r(A.Term.alive(z1, ds, G), A.Term.alive(z2, ds, G), h)))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.and.i(Lv.Term.live(z0, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), Lv.Term.live(z2, Lv.Guard{ds, List.length(&2, Bk.Def, ds), cols, tags, hits}, True{}), alive.live(z0, ds, cols, tags, hits, True{}, G, K.and.l(A.Term.alive(z0, ds, G), A.Term.alive(z2, ds, G), h)), alive.live(z2, ds, cols, tags, hits, True{}, G, K.and.r(A.Term.alive(z0, ds, G), A.Term.alive(z2, ds, G), h)))
+  Vt.term.live_ind(~K.P2(List<&2, Bk.Def>, K.P2(List<&2, Bool>, List<&2, Lv.Hit>)), ~K.P2(List<&2, Maybe<&2, Lv.Piece>>, K.P2(Bool, List<&2, Bool>)),
+    ~alive.live.Goal, ~(_ => _ => @+h0: {True{} == True{} : Bool} -> {True{} == True{} : Bool}), ~alive.live.One, ~alive.live.Both,
+    ~(_ => _ => _ => {==}),
+    ~(_ => _ => _ => _ => {==}),
+    ~(p => q => z0 => h0 => top.or(al.top(q), Lv.Term.called(al.gd(p, al.tags(q)), Bk.Term.Ref{z0}), called.out(Bk.Term.Ref{z0}, al.ds(p), al.cols(p), al.tags(q), al.hits(p), Nil{}, h0))),
+    ~alive.live.one, ~alive.live.both, ~alive.live.let, ~alive.live.lam, ~alive.live.app, ~alive.live.tup,
+    t, (ds, (cols, hits)), (tags, (top, G)), {==}, h)
 
 # Arguments
 # ---------
@@ -493,131 +266,77 @@ def alive.live(+t: Bk.Term, +ds: List<&2, Bk.Def>, +cols: List<&2, Bool>, +tags:
 # each argument is closed, and each live one is alive
 def Args.good(xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>) -> Bool:
   match xs:
-    case Nil{}:
-      True{}
-    case Con{Ev.Arg{q, +x}, rest}:
-      Bool.and(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(rest, ds))
+    case Nil{}: True{}
+    case Con{Ev.Arg{q, +x}, rest}: Bool.and(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(rest, ds))
 
 # t is closed and alive
 def Term.good(+t: Bk.Term, +ds: List<&2, Bk.Def>) -> Bool:
   Bool.and(Th.Term.is_closed(t, 0n), A.Term.alive(t, ds, Nil{}))
 
 def good.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +h: {Term.good(f, ds) == True{} : Bool}, +cx: {Th.Term.is_closed(x, 0n) == True{} : Bool}, ax: {A.Quan.when(q, A.Term.alive(x, ds, Nil{})) == True{} : Bool}) -> {Term.good(Bk.Term.App{q, f, x}, ds) == True{} : Bool}:
-  K.and.i(Bool.and(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n)), Bool.and(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))),
-    K.and.i(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), K.and.l(Th.Term.is_closed(f, 0n), A.Term.alive(f, ds, Nil{}), h), cx), K.and.i(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), K.and.r(Th.Term.is_closed(f, 0n), A.Term.alive(f, ds, Nil{}), h), ax))
+  K.and.i(Bool.and(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n)), Bool.and(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), K.and.i(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), K.and.l(Th.Term.is_closed(f, 0n), A.Term.alive(f, ds, Nil{}), h), cx), K.and.i(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), K.and.r(Th.Term.is_closed(f, 0n), A.Term.alive(f, ds, Nil{}), h), ax))
 
 def good.spine(xs: List<&2, Ev.Arg>, +t: Bk.Term, +ds: List<&2, Bk.Def>, +h: {Term.good(t, ds) == True{} : Bool}, +g: {Args.good(xs, ds) == True{} : Bool}) -> {Term.good(Ev.Term.spine(xs, t), ds) == True{} : Bool}:
   match xs:
-    case Nil{}:
-      h
+    case Nil{}: h
     case Con{Ev.Arg{+q, +x}, +rest}:
       +gx = {K.and.l(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(rest, ds), g) : {Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))) == True{} : Bool}}
       good.spine(rest, Bk.Term.App{q, t, x}, ds, good.app(q, t, x, ds, h, K.and.l(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), gx), K.and.r(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), gx)), K.and.r(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(rest, ds), g))
 
+def good.args.Goal(u: Bk.Term, r: List<&2, Ev.Arg> -> List<&2, Ev.Arg>) -> Type:
+  @+xs0: List<&2, Ev.Arg> -> @+ds0: List<&2, Bk.Def> -> @+c0: {Th.Term.is_closed(u, 0n) == True{} : Bool} -> @+a0: {A.Term.alive(u, ds0, Nil{}) == True{} : Bool} -> @+g0: {Args.good(xs0, ds0) == True{} : Bool} -> {Args.good(r(xs0), ds0) == True{} : Bool}
+
+def good.args.app(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
+  ih: good.args.Goal(f, Ev.Term.args(f))) -> good.args.Goal(Bk.Term.App{q, f, x}, Ev.Term.args(Bk.Term.App{q, f, x})):
+  +xs0 => +ds0 => +c0 => +a0 => +g0 =>
+    ih(Con{Ev.Arg{q, x}, xs0}, ds0, K.and.l(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), c0), K.and.l(A.Term.alive(f, ds0, Nil{}), A.Quan.when(q, A.Term.alive(x, ds0, Nil{})), a0), K.and.i(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds0, Nil{}))), Args.good(xs0, ds0), K.and.i(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds0, Nil{})), K.and.r(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), c0), K.and.r(A.Term.alive(f, ds0, Nil{}), A.Quan.when(q, A.Term.alive(x, ds0, Nil{})), a0)), g0))
+
 def good.args(t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +c: {Th.Term.is_closed(t, 0n) == True{} : Bool}, +a: {A.Term.alive(t, ds, Nil{}) == True{} : Bool}, +g: {Args.good(xs, ds) == True{} : Bool}) -> {Args.good(Ev.Term.args(t, xs), ds) == True{} : Bool}:
-  match t:
-    case Bk.Term.App{+q, +f, +x}:
-      good.args(f, Con{Ev.Arg{q, x}, xs}, ds, K.and.l(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), c), K.and.l(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), a),
-        K.and.i(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(xs, ds), K.and.i(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), K.and.r(Th.Term.is_closed(f, 0n), Th.Term.is_closed(x, 0n), c), K.and.r(A.Term.alive(f, ds, Nil{}), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), a)), g))
-    case Bk.Term.Var{+z0}:
-      g
-    case Bk.Term.Ref{+z0}:
-      g
-    case Bk.Term.Ann{+z0, +z1}:
-      g
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Typ{+z0}:
-      g
-    case Bk.Term.Min{+z0, +z1}:
-      g
-    case Bk.Term.All{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Lam{+z0, +z1}:
-      g
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Prj{+z0}:
-      g
-    case Bk.Term.Enu{+z0}:
-      g
-    case Bk.Term.Lab{+z0}:
-      g
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Efq{}:
-      g
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      g
-    case Bk.Term.Rfl{}:
-      g
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      g
+  Vt.term.app_ind(~(List<&2, Ev.Arg> -> List<&2, Ev.Arg>), ~Ev.Term.args,
+    ~(_ => xs0 => xs0), ~good.args.Goal,
+    ~(_ => _ => _ => _ => _ => g0 => g0),
+    ~good.args.app, {==}, t)(xs, ds, c, a, g)
 
 # Walks
 # -----
 
 def binds.live(p: Bk.Quan, q: Bk.Quan, -x: Bk.Term, h: {Ev.Quan.binds(p, q, x) == True{} : Bool}) -> {Ev.Quan.live(p) == Ev.Quan.live(q) : Bool}:
   match p q:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      h
-    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      {==}
+    case Bk.Quan.Q0{} Bk.Quan.Q0{}: {==}
+    case Bk.Quan.Q0{} Bk.Quan.Q1{}: h
+    case Bk.Quan.Q0{} Bk.Quan.Q2{}: h
+    case Bk.Quan.Q1{} Bk.Quan.Q0{}: K.ff({True{} == False{} : Bool}, h)
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}: {==}
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}: {==}
+    case Bk.Quan.Q2{} Bk.Quan.Q0{}: K.ff({True{} == False{} : Bool}, h)
+    case Bk.Quan.Q2{} Bk.Quan.Q1{}: {==}
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}: {==}
 
 def zero.is(n: Nat, h: {Nat.is_eq(n, 0n) == True{} : Bool}) -> {n == 0n : Nat}:
   match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      K.ff({1n+p == 0n : Nat}, h)
+    case 0n: {==}
+    case 1n+p: K.ff({1n+p == 0n : Nat}, h)
 
 # the body of a binder is alive with its variable on only when the binder is live
 def body.alive(p: Bk.Quan, +f: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +u: {Lv.Quan.allows(p, Lv.Term.uses(f, 0n)) == True{} : Bool}, +h: {A.Term.alive(f, ds, Con{True{}, G}) == True{} : Bool}) -> {A.Term.alive(f, ds, Con{Ev.Quan.live(p), G}) == True{} : Bool}:
   match p:
-    case Bk.Quan.Q0{}:
-      A.alive_off(f, ds, Con{True{}, G}, 0n, zero.is(Lv.Term.uses(f, 0n), u), h)
-    case Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q2{}:
-      h
+    case Bk.Quan.Q0{}: A.alive_off(f, ds, Con{True{}, G}, 0n, zero.is(Lv.Term.uses(f, 0n), u), h)
+    case Bk.Quan.Q1{}: h
+    case Bk.Quan.Q2{}: h
 
 def flag.when(q: Bk.Quan, -b: Bool, h: {A.Quan.when(q, b) == True{} : Bool}) -> {Sb.Flag.when(Ev.Quan.live(q), b) == True{} : Bool}:
   match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q2{}:
-      h
+    case Bk.Quan.Q0{}: {==}
+    case Bk.Quan.Q1{}: h
+    case Bk.Quan.Q2{}: h
 
 def field.when(r: Bk.Quan, q: Bk.Quan, -b: Bool, hq: {Ev.Quan.live(q) == True{} : Bool}, h: {A.Quan.when(r, b) == True{} : Bool}) -> {A.Quan.when(Ev.Quan.fld(r, q), b) == True{} : Bool}:
   match r q:
-    case Bk.Quan.Q0{} _:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      h
-    case Bk.Quan.Q2{} _:
-      h
+    case Bk.Quan.Q0{} _: {==}
+    case Bk.Quan.Q1{} Bk.Quan.Q0{}: {==}
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}: h
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}: h
+    case Bk.Quan.Q2{} _: h
 
 # an entry whose flag is on is alive
 def entry.alive(+e: List<&2, Bk.Term>, +i: Nat, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +c: {Sb.Env.closed(e) == True{} : Bool}, a: {Sb.Env.alive(e, ds, G) == True{} : Bool}, h: {A.Flags.at(G, i) == True{} : Bool}) -> {A.Term.alive(Ev.Env.sub(e, i), ds, Nil{}) == True{} : Bool}:
@@ -634,10 +353,7 @@ def walk.keeps(-t0: Bk.Term, -e0: List<&2, Bk.Term>, -xs0: List<&2, Ev.Arg>, -u:
       +ha = {(%et : {A.Term.alive(_, ds, G) == True{} : Bool}; at) : {Bool.and(Lv.Quan.allows(p, Lv.Term.uses(f, 0n)), A.Term.alive(f, ds, Con{True{}, G})) == True{} : Bool}}
       +hg = {(%ex : {Args.good(_, ds) == True{} : Bool}; g) : {Bool.and(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(rest, ds)) == True{} : Bool}}
       +gx = {K.and.l(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(rest, ds), hg) : {Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))) == True{} : Bool}}
-      walk.keeps(f, Con{x, e0}, rest, u, w, f, Con{x, e}, rest, {==}, (%se : {Con{x, e} == Con{x, _} : List<&2, Bk.Term>}; {==}), {==}, ds, Con{Ev.Quan.live(p), G},
-        K.and.i(Th.Term.is_closed(x, 0n), Sb.Env.closed(e), K.and.l(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), gx), ce),
-        K.and.i(Sb.Flag.when(Ev.Quan.live(p), A.Term.alive(x, ds, Nil{})), Sb.Env.alive(e, ds, G), (%Equal.sym(Bool, Ev.Quan.live(p), Ev.Quan.live(q), binds.live(p, q, x, hb)) : {Sb.Flag.when(_, A.Term.alive(x, ds, Nil{})) == True{} : Bool}; flag.when(q, A.Term.alive(x, ds, Nil{}), K.and.r(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), gx))), ae),
-        hc, body.alive(p, f, ds, G, K.and.l(Lv.Quan.allows(p, Lv.Term.uses(f, 0n)), A.Term.alive(f, ds, Con{True{}, G}), ha), K.and.r(Lv.Quan.allows(p, Lv.Term.uses(f, 0n)), A.Term.alive(f, ds, Con{True{}, G}), ha)), K.and.r(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(rest, ds), hg))
+      walk.keeps(f, Con{x, e0}, rest, u, w, f, Con{x, e}, rest, {==}, (%se : {Con{x, e} == Con{x, _} : List<&2, Bk.Term>}; {==}), {==}, ds, Con{Ev.Quan.live(p), G}, K.and.i(Th.Term.is_closed(x, 0n), Sb.Env.closed(e), K.and.l(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), gx), ce), K.and.i(Sb.Flag.when(Ev.Quan.live(p), A.Term.alive(x, ds, Nil{})), Sb.Env.alive(e, ds, G), (%Equal.sym(Bool, Ev.Quan.live(p), Ev.Quan.live(q), binds.live(p, q, x, hb)) : {Sb.Flag.when(_, A.Term.alive(x, ds, Nil{})) == True{} : Bool}; flag.when(q, A.Term.alive(x, ds, Nil{}), K.and.r(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{})), gx))), ae), hc, body.alive(p, f, ds, G, K.and.l(Lv.Quan.allows(p, Lv.Term.uses(f, 0n)), A.Term.alive(f, ds, Con{True{}, G}), ha), K.and.r(Lv.Quan.allows(p, Lv.Term.uses(f, 0n)), A.Term.alive(f, ds, Con{True{}, G}), ha)), K.and.r(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(q, A.Term.alive(x, ds, Nil{}))), Args.good(rest, ds), hg))
     case St.Walk.prj{+h, +q, +r, +a, +b, +rest, +hq, w, +et0, +ex0}:
       +et = {Equal.trans(Bk.Term, t, t0, Bk.Term.Prj{h}, st, et0) : {t == Bk.Term.Prj{h} : Bk.Term}}
       +ex = {Equal.trans(List<&2, Ev.Arg>, xs, xs0, Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest}, sx, ex0) : {xs == Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest} : List<&2, Ev.Arg>}}
@@ -645,11 +361,7 @@ def walk.keeps(-t0: Bk.Term, -e0: List<&2, Bk.Term>, -xs0: List<&2, Ev.Arg>, -u:
       +gp = {K.and.l(Bool.and(Bool.and(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n)), A.Quan.when(q, Bool.and(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{})))), Args.good(rest, ds), hg) : {Bool.and(Bool.and(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n)), A.Quan.when(q, Bool.and(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{})))) == True{} : Bool}}
       +cp = {K.and.l(Bool.and(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n)), A.Quan.when(q, Bool.and(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}))), gp) : {Bool.and(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n)) == True{} : Bool}}
       +ap = {St.when.on(q, Bool.and(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{})), hq, K.and.r(Bool.and(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n)), A.Quan.when(q, Bool.and(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}))), gp)) : {Bool.and(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{})) == True{} : Bool}}
-      walk.keeps(h, e0, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w, h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, {==}, se, {==}, ds, G, ce, ae,
-        (%et : {Th.Term.is_closed(_, List.length(&2, Bk.Term, e)) == True{} : Bool}; ct), (%et : {A.Term.alive(_, ds, G) == True{} : Bool}; at),
-        K.and.i(Bool.and(Th.Term.is_closed(a, 0n), A.Quan.when(Ev.Quan.fld(r, q), A.Term.alive(a, ds, Nil{}))), Bool.and(Bool.and(Th.Term.is_closed(b, 0n), A.Quan.when(q, A.Term.alive(b, ds, Nil{}))), Args.good(rest, ds)),
-          K.and.i(Th.Term.is_closed(a, 0n), A.Quan.when(Ev.Quan.fld(r, q), A.Term.alive(a, ds, Nil{})), K.and.l(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), cp), field.when(r, q, A.Term.alive(a, ds, Nil{}), hq, K.and.l(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}), ap))),
-          K.and.i(Bool.and(Th.Term.is_closed(b, 0n), A.Quan.when(q, A.Term.alive(b, ds, Nil{}))), Args.good(rest, ds), K.and.i(Th.Term.is_closed(b, 0n), A.Quan.when(q, A.Term.alive(b, ds, Nil{})), K.and.r(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), cp), when.in(q, A.Term.alive(b, ds, Nil{}), K.and.r(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}), ap))), K.and.r(Bool.and(Bool.and(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n)), A.Quan.when(q, Bool.and(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{})))), Args.good(rest, ds), hg))))
+      walk.keeps(h, e0, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w, h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, {==}, se, {==}, ds, G, ce, ae, (%et : {Th.Term.is_closed(_, List.length(&2, Bk.Term, e)) == True{} : Bool}; ct), (%et : {A.Term.alive(_, ds, G) == True{} : Bool}; at), K.and.i(Bool.and(Th.Term.is_closed(a, 0n), A.Quan.when(Ev.Quan.fld(r, q), A.Term.alive(a, ds, Nil{}))), Bool.and(Bool.and(Th.Term.is_closed(b, 0n), A.Quan.when(q, A.Term.alive(b, ds, Nil{}))), Args.good(rest, ds)), K.and.i(Th.Term.is_closed(a, 0n), A.Quan.when(Ev.Quan.fld(r, q), A.Term.alive(a, ds, Nil{})), K.and.l(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), cp), field.when(r, q, A.Term.alive(a, ds, Nil{}), hq, K.and.l(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}), ap))), K.and.i(Bool.and(Th.Term.is_closed(b, 0n), A.Quan.when(q, A.Term.alive(b, ds, Nil{}))), Args.good(rest, ds), K.and.i(Th.Term.is_closed(b, 0n), A.Quan.when(q, A.Term.alive(b, ds, Nil{})), K.and.r(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), cp), when.in(q, A.Term.alive(b, ds, Nil{}), K.and.r(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{}), ap))), K.and.r(Bool.and(Bool.and(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n)), A.Quan.when(q, Bool.and(A.Quan.when(r, A.Term.alive(a, ds, Nil{})), A.Term.alive(b, ds, Nil{})))), Args.good(rest, ds), hg))))
     case St.Walk.hit{+k, +h, +m, +q, +rest, +hq, w, +et0, +ex0}:
       +et = {Equal.trans(Bk.Term, t, t0, Bk.Term.Mat{k, h, m}, st, et0) : {t == Bk.Term.Mat{k, h, m} : Bk.Term}}
       +ex = {Equal.trans(List<&2, Ev.Arg>, xs, xs0, Con{Ev.Arg{q, Bk.Term.Lab{k}}, rest}, sx, ex0) : {xs == Con{Ev.Arg{q, Bk.Term.Lab{k}}, rest} : List<&2, Ev.Arg>}}
@@ -668,8 +380,7 @@ def walk.keeps(-t0: Bk.Term, -e0: List<&2, Bk.Term>, -xs0: List<&2, Ev.Arg>, -u:
       +hc = {(%et : {Th.Term.is_closed(_, List.length(&2, Bk.Term, e)) == True{} : Bool}; ct) : {Bool.and(Th.Term.is_closed(f, List.length(&2, Bk.Term, e)), Nat.is_lt(v, List.length(&2, Bk.Term, e))) == True{} : Bool}}
       +ha = {(%et : {A.Term.alive(_, ds, G) == True{} : Bool}; at) : {Bool.and(A.Term.alive(f, ds, G), A.Quan.when(q, A.Flags.at(G, v))) == True{} : Bool}}
       +rv = {K.and.r(Th.Term.is_closed(f, List.length(&2, Bk.Term, e)), Nat.is_lt(v, List.length(&2, Bk.Term, e)), hc) : {Nat.is_lt(v, List.length(&2, Bk.Term, e)) == True{} : Bool}}
-      walk.keeps(f, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}, u, w, f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}, {==}, se, (%se : {Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs} == Con{Ev.Arg{q, Ev.Env.sub(_, v)}, xs0} : List<&2, Ev.Arg>}; %sx : {Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs} == Con{Ev.Arg{q, Ev.Env.sub(e, v)}, _} : List<&2, Ev.Arg>}; {==}), ds, G, ce, ae, K.and.l(Th.Term.is_closed(f, List.length(&2, Bk.Term, e)), Nat.is_lt(v, List.length(&2, Bk.Term, e)), hc), K.and.l(A.Term.alive(f, ds, G), A.Quan.when(q, A.Flags.at(G, v)), ha),
-        K.and.i(Bool.and(Th.Term.is_closed(Ev.Env.sub(e, v), 0n), A.Quan.when(q, A.Term.alive(Ev.Env.sub(e, v), ds, Nil{}))), Args.good(xs, ds), K.and.i(Th.Term.is_closed(Ev.Env.sub(e, v), 0n), A.Quan.when(q, A.Term.alive(Ev.Env.sub(e, v), ds, Nil{})), Sb.closed.at(e, v, ce, rv), A.when.map(q, A.Flags.at(G, v), A.Term.alive(Ev.Env.sub(e, v), ds, Nil{}), K.and.r(A.Term.alive(f, ds, G), A.Quan.when(q, A.Flags.at(G, v)), ha), y => entry.alive(e, v, ds, G, ce, ae, y))), g))
+      walk.keeps(f, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs0}, u, w, f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}, {==}, se, (%se : {Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs} == Con{Ev.Arg{q, Ev.Env.sub(_, v)}, xs0} : List<&2, Ev.Arg>}; %sx : {Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs} == Con{Ev.Arg{q, Ev.Env.sub(e, v)}, _} : List<&2, Ev.Arg>}; {==}), ds, G, ce, ae, K.and.l(Th.Term.is_closed(f, List.length(&2, Bk.Term, e)), Nat.is_lt(v, List.length(&2, Bk.Term, e)), hc), K.and.l(A.Term.alive(f, ds, G), A.Quan.when(q, A.Flags.at(G, v)), ha), K.and.i(Bool.and(Th.Term.is_closed(Ev.Env.sub(e, v), 0n), A.Quan.when(q, A.Term.alive(Ev.Env.sub(e, v), ds, Nil{}))), Args.good(xs, ds), K.and.i(Th.Term.is_closed(Ev.Env.sub(e, v), 0n), A.Quan.when(q, A.Term.alive(Ev.Env.sub(e, v), ds, Nil{})), Sb.closed.at(e, v, ce, rv), A.when.map(q, A.Flags.at(G, v), A.Term.alive(Ev.Env.sub(e, v), ds, Nil{}), K.and.r(A.Term.alive(f, ds, G), A.Quan.when(q, A.Flags.at(G, v)), ha), y => entry.alive(e, v, ds, G, ce, ae, y))), g))
     case St.Walk.done{+hn, +eu}:
       %Equal.sym(Bk.Term, u, Ev.Term.spine(xs0, Ev.Term.subst(t0, e0, 0n)), eu) : {Term.good(_, ds) == True{} : Bool}
       %st : {Term.good(Ev.Term.spine(xs0, Ev.Term.subst(_, e0, 0n)), ds) == True{} : Bool}
@@ -682,40 +393,30 @@ def walk.keeps(-t0: Bk.Term, -e0: List<&2, Bk.Term>, -xs0: List<&2, Ev.Arg>, -u:
 
 def Got(m: Maybe<Bk.Def>) -> Type:
   match m:
-    case Some{_}:
-      Empty
-    case None{}:
-      Unit
+    case Some{_}: Empty
+    case None{}: Unit
 
 def get.none(-G: Type, -d: Bk.Def, h: {None{} == Some{d} : Maybe<Bk.Def>}) -> G:
   Empty.absurd(G, (%h : Got(_); Unit{}))
 
 def got.body(m: Maybe<Bk.Def>, d: Bk.Term) -> Bk.Term:
   match m:
-    case Some{Bk.Def{_, _, v, _}}:
-      v
-    case None{}:
-      d
+    case Some{Bk.Def{_, _, v, _}}: v
+    case None{}: d
 
 def body.good(+v: Bk.Term, +i: Nat, +ds: List<&2, Bk.Def>, +h: {Bool.and(Th.Term.is_closed(v, 0n), Lv.Def.is_live(ds, i, v)) == True{} : Bool}) -> {Term.good(v, ds) == True{} : Bool}:
-  K.and.i(Th.Term.is_closed(v, 0n), A.Term.alive(v, ds, Nil{}), K.and.l(Th.Term.is_closed(v, 0n), Lv.Def.is_live(ds, i, v), h),
-    tree.alive(v, Lv.Guard{ds, i, Nil{}, Nil{}, Nil{}}, Nil{}, ds, Nil{}, {==}, {==}, K.and.r(Th.Term.is_closed(v, 0n), Lv.Def.is_live(ds, i, v), h)))
+  K.and.i(Th.Term.is_closed(v, 0n), A.Term.alive(v, ds, Nil{}), K.and.l(Th.Term.is_closed(v, 0n), Lv.Def.is_live(ds, i, v), h), tree.alive(v, Lv.Guard{ds, i, Nil{}, Nil{}, Nil{}}, Nil{}, ds, Nil{}, {==}, {==}, K.and.r(Th.Term.is_closed(v, 0n), Lv.Def.is_live(ds, i, v), h)))
 
 def defs.good.at(b: Bool, +n1: List<&2, Word(8n)>, +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +tail: List<&2, Bk.Def>, +i: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, h: {Bool.and(Bool.and(Th.Term.is_closed(v1, 0n), Lv.Def.is_live(ds, i, v1)), Cl.Defs.are_live(tail, 1n+i, ds)) == True{} : Bool}, e: {Ev.Book.get.if(b, Bk.Def{n1, T1, v1, o1}, Ev.Book.get(tail, k)) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}, r: @y: {Cl.Defs.are_live(tail, 1n+i, ds) == True{} : Bool} -> @z: {Ev.Book.get(tail, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>} -> {Term.good(v, ds) == True{} : Bool}) -> {Term.good(v, ds) == True{} : Bool}:
   match b:
-    case True{}:
-      %{(%e : {v1 == got.body(_, v1) : Bk.Term}; {==}) : {v1 == v : Bk.Term}} : {Term.good(_, ds) == True{} : Bool}
-      body.good(v1, i, ds, K.and.l(Bool.and(Th.Term.is_closed(v1, 0n), Lv.Def.is_live(ds, i, v1)), Cl.Defs.are_live(tail, 1n+i, ds), h))
-    case False{}:
-      r(K.and.r(Bool.and(Th.Term.is_closed(v1, 0n), Lv.Def.is_live(ds, i, v1)), Cl.Defs.are_live(tail, 1n+i, ds), h), e)
+    case True{}: (%{(%e : {v1 == got.body(_, v1) : Bk.Term}; {==}) : {v1 == v : Bk.Term}} : {Term.good(_, ds) == True{} : Bool}; body.good(v1, i, ds, K.and.l(Bool.and(Th.Term.is_closed(v1, 0n), Lv.Def.is_live(ds, i, v1)), Cl.Defs.are_live(tail, 1n+i, ds), h)))
+    case False{}: r(K.and.r(Bool.and(Th.Term.is_closed(v1, 0n), Lv.Def.is_live(ds, i, v1)), Cl.Defs.are_live(tail, 1n+i, ds), h), e)
 
 # the body of each def of the book is closed and alive
 def defs.good(rest: List<&2, Bk.Def>, +i: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, h: {Cl.Defs.are_live(rest, i, ds) == True{} : Bool}, e: {Ev.Book.get(rest, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> {Term.good(v, ds) == True{} : Bool}:
   match rest:
-    case Nil{}:
-      get.none({Term.good(v, ds) == True{} : Bool}, Bk.Def{n, T, v, o}, e)
-    case Con{Bk.Def{+n1, +T1, +v1, +o1}, +tail}:
-      defs.good.at(Sd.Name.is_eq(n1, k), n1, T1, v1, o1, tail, i, ds, k, n, T, v, o, h, e, y => z => defs.good(tail, 1n+i, ds, k, n, T, v, o, y, z))
+    case Nil{}: get.none({Term.good(v, ds) == True{} : Bool}, Bk.Def{n, T, v, o}, e)
+    case Con{Bk.Def{+n1, +T1, +v1, +o1}, +tail}: defs.good.at(Sd.Name.is_eq(n1, k), n1, T1, v1, o1, tail, i, ds, k, n, T, v, o, h, e, y => z => defs.good(tail, 1n+i, ds, k, n, T, v, o, y, z))
 
 # Steps
 # -----
@@ -732,25 +433,17 @@ def good.a(+t: Bk.Term, +ds: List<&2, Bk.Def>, h: {Term.good(t, ds) == True{} : 
 # the body f of a binder of the quantity q, with x put in
 def good.inst(+q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +ds: List<&2, Bk.Def>, +cf: {Th.Term.is_closed(f, 1n) == True{} : Bool}, +cx: {Th.Term.is_closed(x, 0n) == True{} : Bool}, +u: {Lv.Quan.allows(q, Lv.Term.uses(f, 0n)) == True{} : Bool}, +af: {A.Term.alive(f, ds, Con{True{}, Nil{}}) == True{} : Bool}, +ax: {A.Quan.when(q, A.Term.alive(x, ds, Nil{})) == True{} : Bool}) -> {Term.good(Ev.Term.inst(f, x), ds) == True{} : Bool}:
   +ce = {K.and.i(Th.Term.is_closed(x, 0n), True{}, cx, {==}) : {Sb.Env.closed(Con{x, Nil{}}) == True{} : Bool}}
-  good.of(Ev.Term.inst(f, x), ds, Sb.closed_subst(f, Con{x, Nil{}}, 0n, ce, cf),
-    Sb.alive_subst(f, Con{x, Nil{}}, ds, Con{Ev.Quan.live(q), Nil{}}, 0n, ce, K.and.i(Sb.Flag.when(Ev.Quan.live(q), A.Term.alive(x, ds, Nil{})), True{}, flag.when(q, A.Term.alive(x, ds, Nil{}), ax), {==}), body.alive(q, f, ds, Nil{}, u, af)))
+  good.of(Ev.Term.inst(f, x), ds, Sb.closed_subst(f, Con{x, Nil{}}, 0n, ce, cf), Sb.alive_subst(f, Con{x, Nil{}}, ds, Con{Ev.Quan.live(q), Nil{}}, 0n, ce, K.and.i(Sb.Flag.when(Ev.Quan.live(q), A.Term.alive(x, ds, Nil{})), True{}, flag.when(q, A.Term.alive(x, ds, Nil{}), ax), {==}), body.alive(q, f, ds, Nil{}, u, af)))
 
 def when.same(p: Bk.Quan, q: Bk.Quan, -x: Bk.Term, -b: Bool, hb: {Ev.Quan.binds(p, q, x) == True{} : Bool}, h: {A.Quan.when(q, b) == True{} : Bool}) -> {A.Quan.when(p, b) == True{} : Bool}:
   match p q:
-    case Bk.Quan.Q0{} _:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({b == True{} : Bool}, hb)
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      h
-    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({b == True{} : Bool}, hb)
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      h
+    case Bk.Quan.Q0{} _: {==}
+    case Bk.Quan.Q1{} Bk.Quan.Q0{}: K.ff({b == True{} : Bool}, hb)
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}: h
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}: h
+    case Bk.Quan.Q2{} Bk.Quan.Q0{}: K.ff({b == True{} : Bool}, hb)
+    case Bk.Quan.Q2{} Bk.Quan.Q1{}: h
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}: h
 
 # a step of a good term gives a good term
 def step.keeps(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, -t0: Bk.Term, -u: Bk.Term, s: St.Step<ds, t0, u>, +t: Bk.Term, +st: {t == t0 : Bk.Term}, +gt: {Term.good(t, ds) == True{} : Bool}) -> {Term.good(u, ds) == True{} : Bool}:
@@ -871,17 +564,14 @@ def step.keeps(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bo
       +gy = {step.keeps(ds, book, b, c, s, b, {==}, good.of(b, ds, K.and.r(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), cc), K.and.r(A.Term.alive(a, ds, Nil{}), A.Term.alive(b, ds, Nil{}), aa))) : {Term.good(c, ds) == True{} : Bool}}
       %Equal.sym(Bk.Term, u, Bk.Term.Min{a, c}, eu) : {Term.good(_, ds) == True{} : Bool}
       good.of(Bk.Term.Min{a, c}, ds, K.and.i(Th.Term.is_closed(a, 0n), Th.Term.is_closed(c, 0n), K.and.l(Th.Term.is_closed(a, 0n), Th.Term.is_closed(b, 0n), cc), good.c(c, ds, gy)), K.and.i(A.Term.alive(a, ds, Nil{}), A.Term.alive(c, ds, Nil{}), K.and.l(A.Term.alive(a, ds, Nil{}), A.Term.alive(b, ds, Nil{}), aa), good.a(c, ds, gy)))
-    case St.Step.meet{+i, +j, +p, +q, +hi, +hj, +et0, +eu}:
-      %Equal.sym(Bk.Term, u, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, eu) : {Term.good(_, ds) == True{} : Bool}
-      {==}
+    case St.Step.meet{+i, +j, +p, +q, +hi, +hj, +et0, +eu}: (%Equal.sym(Bk.Term, u, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, eu) : {Term.good(_, ds) == True{} : Bool}; {==})
 
 # The claim
 # ---------
 
 def live.good(+ds: List<&2, Bk.Def>, +t: Bk.Term, +h: {Cl.Term.is_live(ds, t) == True{} : Bool}) -> {Term.good(t, ds) == True{} : Bool}:
   +l = {K.and.r(Th.Term.is_closed(t, 0n), Lv.Term.live(t, Lv.Guard{ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}}, True{}), h) : {Lv.Term.live(t, Lv.Guard{ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}}, True{}) == True{} : Bool}}
-  good.of(t, ds, K.and.l(Th.Term.is_closed(t, 0n), Lv.Term.live(t, Lv.Guard{ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}}, True{}), h),
-    live.alive(t, ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}, True{}, Nil{}, {==}, live.headed(t, ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}, l), l))
+  good.of(t, ds, K.and.l(Th.Term.is_closed(t, 0n), Lv.Term.live(t, Lv.Guard{ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}}, True{}), h), live.alive(t, ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}, True{}, Nil{}, {==}, live.headed(t, ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}, l), l))
 
 def good.live(+ds: List<&2, Bk.Def>, +t: Bk.Term, +h: {Term.good(t, ds) == True{} : Bool}) -> {Cl.Term.is_live(ds, t) == True{} : Bool}:
   K.and.i(Th.Term.is_closed(t, 0n), Lv.Term.live(t, Lv.Guard{ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}}, True{}), good.c(t, ds, h), alive.live(t, ds, Nil{}, Nil{}, Nil{}, True{}, Nil{}, good.a(t, ds, h)))

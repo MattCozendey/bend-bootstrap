@@ -1,6 +1,6 @@
 import Base
+import ../../Shared/proofs/bools.bend as Bo
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
 import ../../Shared/shared.bend as Sd
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/solver_laws.bend as Sl
@@ -103,20 +103,13 @@ def spread(+ds: W.Defs(), rest: W.Defs(), +i: Nat, +ks: W.Names(), +e: {Pt.drop(
 def Both(a: W.Names(), b: W.Names()) -> W.Names():
   List.append(&2, Name(), a, b)
 
-def or_assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.or(Bool.or(a, b), c) == Bool.or(a, Bool.or(b, c)) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def has_both(a: W.Names(), +b: W.Names(), +k: Name()) -> {Bool.or(Th.Names.has(a, k), Th.Names.has(b, k)) == Th.Names.has(Both(a, b), k) : Bool}:
   match a:
     case Nil{}:
       {==}
     case Con{+j, +r}:
       %has_both(r, b, k) : {Bool.or(Bool.or(Sd.Name.is_eq(j, k), Th.Names.has(r, k)), Th.Names.has(b, k)) == Bool.or(Sd.Name.is_eq(j, k), _) : Bool}
-      or_assoc(Sd.Name.is_eq(j, k), Th.Names.has(r, k), Th.Names.has(b, k))
+      Bo.or.assoc(Sd.Name.is_eq(j, k), Th.Names.has(r, k), Th.Names.has(b, k))
 
 def merge_if(a: Bool, b: Bool, -ds: W.Defs(), -i: Nat, -d: Bk.Def, x: Good.if(a, ds, i, d), y: Good.if(b, ds, i, d)) -> Good.if(Bool.or(a, b), ds, i, d):
   match a b:

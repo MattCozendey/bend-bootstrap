@@ -5,54 +5,56 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as C
 import ../laws.bend as L
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The core after one more command
 # ===============================
 
-def after_snoc(cs: List<&2, List<&2, Word(8n)>>, -x: List<&2, Word(8n)>, -c: C.Core) ->
-  {L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), c) == L.Reply.core(C.Core.run(x, L.Core.after(cs, c))) : C.Core}:
+def after_snoc(cs: Ctx.Names(), -x: Ctx.Name(), -c: C.Core) ->
+  {L.Core.after(List.append(&2, Ctx.Name(), cs, [x]), c) == L.Reply.core(C.Core.run(x, L.Core.after(cs, c))) : C.Core}:
   match cs:
     case Nil{}:
       {==}
     case Con{y, rest}:
       after_snoc(rest, x, L.Reply.core(C.Core.run(y, c)))
 
-def book_snoc(cs: List<&2, List<&2, Word(8n)>>, -from: U32, -count: U32, -bs: List<&2, Word(8n)>) ->
-  {L.Commands.book(List.append(&2, List<&2, Word(8n)>, cs, [L.Command.ask(from, count)]), bs) == L.Commands.book(cs, bs) : List<&2, Word(8n)>}:
+def book_snoc(cs: Ctx.Names(), -from: U32, -count: U32, -bs: Ctx.Name()) ->
+  {L.Commands.book(List.append(&2, Ctx.Name(), cs, [L.Command.ask(from, count)]), bs) == L.Commands.book(cs, bs) : Ctx.Name()}:
   match cs:
     case Nil{}:
       {==}
     case Con{y, rest}:
       book_snoc(rest, from, count, L.Command.book(y, bs))
 
-def Reads(-ds: List<&2, Bk.Def>, -cs: List<&2, List<&2, Word(8n)>>) -> Data:
-  {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+def Reads(-ds: Ctx.Defs(), -cs: Ctx.Names()) -> Data:
+  {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<Ctx.Defs()>}
 
-def reads_snoc(-ds: List<&2, Bk.Def>, +cs: List<&2, List<&2, Word(8n)>>, -from: U32, -count: U32, h: Reads(ds, cs)) ->
-  Reads(ds, List.append(&2, List<&2, Word(8n)>, cs, [L.Command.ask(from, count)])):
-  %Equal.sym(List<&2, Word(8n)>, L.Commands.book(List.append(&2, List<&2, Word(8n)>, cs, [L.Command.ask(from, count)]), Nil{}), L.Commands.book(cs, Nil{}), book_snoc(cs, from, count, Nil{})) :
-    {Bk.Book.read(_) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+def reads_snoc(-ds: Ctx.Defs(), +cs: Ctx.Names(), -from: U32, -count: U32, h: Reads(ds, cs)) ->
+  Reads(ds, List.append(&2, Ctx.Name(), cs, [L.Command.ask(from, count)])):
+  %Equal.sym(Ctx.Name(), L.Commands.book(List.append(&2, Ctx.Name(), cs, [L.Command.ask(from, count)]), Nil{}), L.Commands.book(cs, Nil{}), book_snoc(cs, from, count, Nil{})) :
+    {Bk.Book.read(_) == Some{ds} : Maybe<Ctx.Defs()>}
   h
 
-def Ask(+i: Nat) -> List<&2, Word(8n)>:
+def Ask(+i: Nat) -> Ctx.Name():
   L.Command.ask(U32.from_nat(i), 1)
 
 # the core after the commands cs, which stays a name here: a check must not run it
-def Is.after(-c: C.Core, -cs: List<&2, List<&2, Word(8n)>>) -> Data:
+def Is.after(-c: C.Core, -cs: Ctx.Names()) -> Data:
   {c == L.Core.after(cs, C.Core.first()) : C.Core}
 
-def after_next(+cs: List<&2, List<&2, Word(8n)>>, -x: List<&2, Word(8n)>, -c: C.Core, ec: Is.after(c, cs)) ->
-  Is.after(L.Reply.core(C.Core.run(x, c)), List.append(&2, List<&2, Word(8n)>, cs, [x])):
+def after_next(+cs: Ctx.Names(), -x: Ctx.Name(), -c: C.Core, ec: Is.after(c, cs)) ->
+  Is.after(L.Reply.core(C.Core.run(x, c)), List.append(&2, Ctx.Name(), cs, [x])):
   Equal.trans(C.Core, L.Reply.core(C.Core.run(x, c)), L.Reply.core(C.Core.run(x, L.Core.after(cs, C.Core.first()))),
-    L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
+    L.Core.after(List.append(&2, Ctx.Name(), cs, [x]), C.Core.first()),
     Equal.cong(C.Core, C.Core, d => L.Reply.core(C.Core.run(x, d)), c, L.Core.after(cs, C.Core.first()), ec),
-    Equal.sym(C.Core, L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
+    Equal.sym(C.Core, L.Core.after(List.append(&2, Ctx.Name(), cs, [x]), C.Core.first()),
       L.Reply.core(C.Core.run(x, L.Core.after(cs, C.Core.first()))), after_snoc(cs, x, C.Core.first())))
 
 # A byte
 # ------
 
-def one_some(b: Maybe<&2, Word(8n)>, h: {Sd.Byte.is_eq(L.Byte.or(b), Sd.Byte.from_u32(49)) == True{} : Bool}) -> {b == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
+def one_some(b: Maybe<&2, Word(8n)>, h: Bo.True(Sd.Byte.is_eq(L.Byte.or(b), Sd.Byte.from_u32(49)))) -> {b == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
   match b:
     case None{}:
       K.ff({None{} == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)

@@ -5,6 +5,7 @@
 # (Dr.Atoms.within), each one once, their values have at most as many words.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -33,7 +34,7 @@ def size.append(xs: List<&2, Fl.Atom>, +ys: List<&2, Fl.Atom>, +E: D.Env, +env: 
     case Con{+a, +rest}:
       Equal.trans(Nat, Nat.add(one(a, E, env), size(List.append(&2, Fl.Atom, rest, ys), E, env)), Nat.add(one(a, E, env), Nat.add(size(rest, E, env), size(ys, E, env))), Nat.add(Nat.add(one(a, E, env), size(rest, E, env)), size(ys, E, env)),
         Equal.cong(Nat, Nat, i => Nat.add(one(a, E, env), i), size(List.append(&2, Fl.Atom, rest, ys), E, env), Nat.add(size(rest, E, env), size(ys, E, env)), size.append(rest, ys, E, env)),
-        Equal.sym(Nat, Nat.add(Nat.add(one(a, E, env), size(rest, E, env)), size(ys, E, env)), Nat.add(one(a, E, env), Nat.add(size(rest, E, env), size(ys, E, env))), W.add.assoc(one(a, E, env), size(rest, E, env), size(ys, E, env))))
+        Equal.sym(Nat, Nat.add(Nat.add(one(a, E, env), size(rest, E, env)), size(ys, E, env)), Nat.add(one(a, E, env), Nat.add(size(rest, E, env), size(ys, E, env))), Kt.add.assoc(one(a, E, env), size(rest, E, env), size(ys, E, env))))
 
 # the order does not matter
 def size.rev(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val) -> {size(List.reverse(&2, Fl.Atom, as), E, env) == size(as, E, env) : Nat}:
@@ -44,8 +45,8 @@ def size.rev(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val) -> {size(List.rever
       %Equal.sym(List<&2, Fl.Atom>, List.reverse(&2, Fl.Atom, Con{a, rest}), List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, rest), [a]), P.rev.con(a, rest)) : {size(_, E, env) == size(Con{a, rest}, E, env) : Nat}
       %Equal.sym(Nat, size(List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, rest), [a]), E, env), Nat.add(size(List.reverse(&2, Fl.Atom, rest), E, env), size([a], E, env)), size.append(List.reverse(&2, Fl.Atom, rest), [a], E, env)) : {_ == size(Con{a, rest}, E, env) : Nat}
       %Equal.sym(Nat, size(List.reverse(&2, Fl.Atom, rest), E, env), size(rest, E, env), size.rev(rest, E, env)) : {Nat.add(_, size([a], E, env)) == size(Con{a, rest}, E, env) : Nat}
-      %Equal.sym(Nat, Nat.add(one(a, E, env), 0n), one(a, E, env), W.add.zero(one(a, E, env))) : {Nat.add(size(rest, E, env), _) == Nat.add(one(a, E, env), size(rest, E, env)) : Nat}
-      W.add.comm(size(rest, E, env), one(a, E, env))
+      %Equal.sym(Nat, Nat.add(one(a, E, env), 0n), one(a, E, env), Kt.add.zero(one(a, E, env))) : {Nat.add(size(rest, E, env), _) == Nat.add(one(a, E, env), size(rest, E, env)) : Nat}
+      Kt.add.comm(size(rest, E, env), one(a, E, env))
 
 # they are the words of a cell with these values
 def size.are(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, -us: Fl.Val, +ys: Cd.Val, h: {Fl.Atom.vals(env, as) == Some{us} : Maybe<&2, Fl.Val>}, d: R.Is(D.Val.den(E, us), ys)) -> {D.Held.size(ys) == size(as, E, env) : Nat}:
@@ -151,7 +152,7 @@ def rev.length(xs: List<&2, Fl.Atom>, +zs: List<&2, Fl.Atom>) -> {List.length(&2
       {==}
     case Con{+a, +rest}:
       Equal.trans(Nat, List.length(&2, Fl.Atom, List.reverse.go(&2, Fl.Atom, rest, Con{a, zs})), Nat.add(List.length(&2, Fl.Atom, rest), 1n+List.length(&2, Fl.Atom, zs)), 1n+Nat.add(List.length(&2, Fl.Atom, rest), List.length(&2, Fl.Atom, zs)),
-        rev.length(rest, Con{a, zs}), W.add.succ(List.length(&2, Fl.Atom, rest), List.length(&2, Fl.Atom, zs)))
+        rev.length(rest, Con{a, zs}), Kt.add.succ(List.length(&2, Fl.Atom, rest), List.length(&2, Fl.Atom, zs)))
 
 # a list whose last atoms are as, in the order of the values: as many of them as as has
 # atoms are those of as
@@ -160,7 +161,7 @@ def first.size(+bs: List<&2, Fl.Atom>, +as: List<&2, Fl.Atom>, +E: D.Env, +env: 
   %Equal.sym(List<&2, Fl.Atom>, List.reverse(&2, Fl.Atom, List.append(&2, Fl.Atom, bs, as)), List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), rs),
       Equal.trans(List<&2, Fl.Atom>, List.reverse(&2, Fl.Atom, List.append(&2, Fl.Atom, bs, as)), List.reverse.go(&2, Fl.Atom, as, rs), List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), rs), rev.append(bs, as, Nil{}), P.rev.go(as, Nil{}, rs)))
     : {size(List.take(&2, Fl.Atom, _, List.length(&2, Fl.Atom, as)), E, env) == size(as, E, env) : Nat}
-  %Equal.trans(Nat, List.length(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as)), Nat.add(List.length(&2, Fl.Atom, as), 0n), List.length(&2, Fl.Atom, as), rev.length(as, Nil{}), W.add.zero(List.length(&2, Fl.Atom, as)))
+  %Equal.trans(Nat, List.length(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as)), Nat.add(List.length(&2, Fl.Atom, as), 0n), List.length(&2, Fl.Atom, as), rev.length(as, Nil{}), Kt.add.zero(List.length(&2, Fl.Atom, as)))
     : {size(List.take(&2, Fl.Atom, List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), rs), _), E, env) == size(as, E, env) : Nat}
   %Equal.sym(List<&2, Fl.Atom>, List.take(&2, Fl.Atom, List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as), rs), List.length(&2, Fl.Atom, List.reverse(&2, Fl.Atom, as))), List.reverse(&2, Fl.Atom, as), take.append(List.reverse(&2, Fl.Atom, as), rs))
     : {size(_, E, env) == size(as, E, env) : Nat}

@@ -1,29 +1,15 @@
 import Base
-import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
-import ../../../Shared/proofs/kit.bend as Kt
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
-import ./known_terms.bend as K
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./subst_bits.bend as Bi
-import ./subst_parts.bend as Pa
 import ./spine.bend as Sp
-import ./eval_runs.bend as Rn
-import ./eval_num.bend as Nu
-import ./eval_u32.bend as W
-import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
-import ./eval_tree.bend as T
 import ./eval_walk.bend as Wk
 import ./eval_need.bend as Ne
 import ./eval_rest.bend as Re
@@ -99,13 +85,6 @@ def tight_min(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32
     case J.Here{p0, ph, th, px, q}:
       A.tight_l(Mg.Term.loose(A), Mg.Term.loose(B), th)
 
-def not_false(b: Bool, h: {b == False{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
-  match b:
-    case True{}:
-      Kt.ft({False{} == True{} : Bool}, h)
-    case False{}:
-      {==}
-
 def first_term(-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -XS: List<&2, Sp.Call>, f: Fa.First<c, w, xs, XS>) -> Bk.Term:
   match f:
     case Fa.First{Z, pf, tf, fi}:
@@ -167,7 +146,7 @@ def run(
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.fast2{+t0, +h, +f, +body, +k, +r, +H, +q, +z, +q2, +y, +ys, +Z, +Y, +X, +YS, e, +he, +fa, +hf, +pz, +tz, +hq, +py, +ty, +hq2, +ps, +pr, +tr, +hk, +lk, +rz}}:
       %Equal.sym(E.Job, j, E.Job.fast2{St.st(m2), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, f, body, k, r}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.fast2{St.st(m2), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, f, body, k, r}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.fast2(E.Eval.run(p, E.Want.of(St.st(m2), y)), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, f, body, k, r),
-        Fa.after_fast2(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, f, body, fa, hf, ps, k, r, X, pr, tr, lk, rz, Ne.not_zero(k, not_false(U32.is_zero(k), hk)), E.Eval.run(p, E.Want.of(St.st(m2), y)), run(p, c, w2, m2, hc, ba, Y, E.Want.of(St.st(m2), y), A.want(c, w2, m2, ok, y, Y, py, ty)))))
+        Fa.after_fast2(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, f, body, fa, hf, ps, k, r, X, pr, tr, lk, rz, Ne.not_zero(k, Bo.not.of_false(U32.is_zero(k), hk)), E.Eval.run(p, E.Want.of(St.st(m2), y)), run(p, c, w2, m2, hc, ba, Y, E.Want.of(St.st(m2), y), A.want(c, w2, m2, ok, y, Y, py, ty)))))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.count{+t0, +h, +body, +k, +r, +H, +q, +z, +ys, +Z, +X, +YS, e, +he, +fa, +eH, +bs, +ps, +pr, +tr, +n, +ek, +rz}}:
       %Equal.sym(E.Job, j, E.Job.count{St.st(m2), t0, h, E.Args.arg{q, z, ys}, body, k, r}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.count{St.st(m2), t0, h, E.Args.arg{q, z, ys}, body, k, r}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.count(E.Eval.run(p, E.Want.of(St.st(m2), r)), t0, h, E.Args.arg{q, z, ys}, body, k),
@@ -181,13 +160,13 @@ def run(
       +xs = {E.Args.arg{q, z, E.Args.arg{q2, y, ys}} : E.Args}
       %Equal.sym(E.Job, j, E.Job.dmc{St.st(m2), t0, h, xs, body, mm, a, r, x}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.dmc{St.st(m2), t0, h, xs, body, mm, a, r, x}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.dmc(E.Eval.run(p, E.Want.of(St.st(m2), x)), t0, h, xs, body, mm, a, r),
-        Fa.after_dmc(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, body, fa, eH, hv, e1, ps, mm, dj, em, fm, ry, n, qn, rn, a, AA, pa, ta, qa, r, er, lr, eq, x, X, rz,
+        Fa.after_dmc(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, body, fa, eH, hv, e1, ps, mm, dj, em, fm, ry, n, qn, rn, a, AA, pa, ta, qa, r, er, lr, eq, X, rz,
           E.Eval.run(p, E.Want.of(St.st(m2), x)), run(p, c, w2, m2, hc, ba, X, E.Want.of(St.st(m2), x), A.want(c, w2, m2, ok, x, X, px, tx)))))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.mulc{+t0, +h, +body, +k, +a, +y, +H, +q, +z, +q2, +y0, +ys, +Z, +Y, +X, +W, +B, +AA, +YR, +YS, e, +he, +fa, +eH, +hm, +ha, +ps, +py, +ty, +pa, +ta, +pk, +ek, +fk, +t, +qa, +rb, +qz, +qy, +qw}}:
       +xs = {E.Args.arg{q, z, E.Args.arg{q2, y0, ys}} : E.Args}
       %Equal.sym(E.Job, j, E.Job.mulc{St.st(m2), t0, h, xs, body, k, a, y}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.mulc{St.st(m2), t0, h, xs, body, k, a, y}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.mulc(E.Eval.run(p, E.Want.of(St.st(m2), y)), t0, h, xs, body, k, a),
-        Fa.after_mulc(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y0, ys, H, Z, Y, YS, he, body, fa, eH, hm, ha, ps, k, pk, ek, fk, X, W, B, rb, qz, qy, t, a, AA, pa, ta, qa, y, YR, qw,
+        Fa.after_mulc(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y0, ys, H, Z, Y, YS, he, body, fa, eH, hm, ha, ps, k, pk, ek, fk, X, W, B, rb, qz, qy, t, a, AA, pa, ta, qa, YR, qw,
           E.Eval.run(p, E.Want.of(St.st(m2), y)), run(p, c, w2, m2, hc, ba, YR, E.Want.of(St.st(m2), y), A.want(c, w2, m2, ok, y, YR, py, ty)))))
 
 def weak(

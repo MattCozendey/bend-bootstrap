@@ -4,7 +4,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/part_book.bend as Pb
-import ../../../Theory/proofs/weak_good.bend as Wg
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
@@ -18,6 +17,7 @@ import ./small.bend as Sm
 import ./small_law.bend as Sw
 import ./solver_fill.bend as Fi
 import ./solver_flat.bend as Fl
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The type of a goal is a type
 # ============================
@@ -25,10 +25,10 @@ import ./solver_flat.bend as Fl
 # The core accepted `n : Type = T` behind a part of the book. So it is good behind the whole book (Law.Small).
 
 def Has(ks: Fi.Names(), k: Fi.Name()) -> Data:
-  {Th.Names.has(ks, k) == True{} : Bool}
+  Bo.True(Th.Names.has(ks, k))
 
 def Not(ks: Fi.Names(), k: Fi.Name()) -> Data:
-  {Th.Names.has(ks, k) == False{} : Bool}
+  Bo.False(Th.Names.has(ks, k))
 
 def Behind(ds: Fi.Defs(), d: Bk.Def) -> Fi.Defs():
   List.append(&2, Bk.Def, ds, Con{d, Nil{}})
@@ -43,20 +43,20 @@ def More(c: Fi.Names(), n: Fi.Name()) -> Fi.Names():
   Con{n, c}
 
 def has_self(+n: Fi.Name(), +c: Fi.Names()) -> Has(More(c, n), n):
-  %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Bool.or(_, Th.Names.has(c, n)) == True{} : Bool}
+  %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : Bo.True(Bool.or(_, Th.Names.has(c, n)))
   {==}
 
 def keep_not_if(b: Bool, -d: Bk.Def, -x: Fi.Defs(), -y: Fi.Defs(), e: {x == y : Fi.Defs()}) -> {D.Defs.keep.if(b, d, x) == D.Defs.keep.if(b, d, y) : Fi.Defs()}:
   Equal.cong(Fi.Defs(), Fi.Defs(), z => D.Defs.keep.if(b, d, z), x, y, e)
 
-def or_not(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> Sp.And<{a == False{} : Bool}, {b == False{} : Bool}>:
+def or_not(a: Bool, b: Bool, h: Bo.False(Bool.or(a, b))) -> Sp.And<Bo.False(a), Bo.False(b)>:
   match a b:
     case False{} False{}:
       Sp.And{{==}, {==}}
     case False{} True{}:
-      K.ft(Sp.And<{False{} == False{} : Bool}, {True{} == False{} : Bool}>, h)
+      K.ft(Sp.And<Bo.False(False{}), Bo.False(True{})>, h)
     case True{} _:
-      K.ft(Sp.And<{True{} == False{} : Bool}, {b == False{} : Bool}>, h)
+      K.ft(Sp.And<Bo.False(True{}), Bo.False(b)>, h)
 
 def and_l(-A: Data, -B: Data, x: Sp.And<A, B>) -> A:
   match x:
@@ -68,7 +68,7 @@ def and_r(-A: Data, -B: Data, x: Sp.And<A, B>) -> B:
     case Sp.And{_, b}:
       b
 
-def drop_or(a: Bool, -b: Bool, h: {a == False{} : Bool}) -> {Bool.or(a, b) == b : Bool}:
+def drop_or(a: Bool, -b: Bool, h: Bo.False(a)) -> {Bool.or(a, b) == b : Bool}:
   match a:
     case False{}:
       {==}
@@ -82,15 +82,15 @@ def keep_more(ds: Fi.Defs(), +c: Fi.Names(), +n: Fi.Name(), +hn: Not(Sl.Defs.nam
       {==}
     case Con{Bk.Def{+k, +Q, +v, +o}, +rest}:
       +h = or_not(Sd.Name.is_eq(k, n), Th.Names.has(Sl.Defs.names(rest), n), hn)
-      +hk = and_l({Sd.Name.is_eq(k, n) == False{} : Bool}, Not(Sl.Defs.names(rest), n), h)
+      +hk = and_l(Bo.False(Sd.Name.is_eq(k, n)), Not(Sl.Defs.names(rest), n), h)
       %Equal.sym(Bool, Bool.or(Sd.Name.is_eq(n, k), Th.Names.has(c, k)), Th.Names.has(c, k), drop_or(Sd.Name.is_eq(n, k), Th.Names.has(c, k), Np.name.sym(k, n, hk))) :
         {D.Defs.keep.if(_, Bk.Def{k, Q, v, o}, D.Defs.keep(rest, More(c, n))) == D.Defs.keep.if(Th.Names.has(c, k), Bk.Def{k, Q, v, o}, D.Defs.keep(rest, c)) : Fi.Defs()}
-      keep_not_if(Th.Names.has(c, k), Bk.Def{k, Q, v, o}, D.Defs.keep(rest, More(c, n)), D.Defs.keep(rest, c), keep_more(rest, c, n, and_r({Sd.Name.is_eq(k, n) == False{} : Bool}, Not(Sl.Defs.names(rest), n), h)))
+      keep_not_if(Th.Names.has(c, k), Bk.Def{k, Q, v, o}, D.Defs.keep(rest, More(c, n)), D.Defs.keep(rest, c), keep_more(rest, c, n, and_r(Bo.False(Sd.Name.is_eq(k, n)), Not(Sl.Defs.names(rest), n), h)))
 
 # The last def
 # ------------
 
-def kept_last(ds: Fi.Defs(), +js: Fi.Names(), +n: Fi.Name(), -Q: Bk.Term, -v: Bk.Term, -o: Bool, h: Has(js, n)) -> {Pb.kept(Behind(ds, Bk.Def{n, Q, v, o}), Len(ds), js) == True{} : Bool}:
+def kept_last(ds: Fi.Defs(), +js: Fi.Names(), +n: Fi.Name(), -Q: Bk.Term, -v: Bk.Term, -o: Bool, h: Has(js, n)) -> Bo.True(Pb.kept(Behind(ds, Bk.Def{n, Q, v, o}), Len(ds), js)):
   match ds:
     case Nil{}:
       h
@@ -138,7 +138,7 @@ def heads_length(a: Fi.Defs(), b: Fi.Defs(), h: Hd.Heads(a, b)) -> {Len(a) == Le
     case Con{Bk.Def{_, _, _, _}, +r} Con{Bk.Def{_, _, _, _}, +r2} Tuple{_, Tuple{_, Tuple{_, h}}}:
       Equal.cong(Nat, Nat, x => 1n+x, Len(r), Len(r2), heads_length(r, r2, h))
 
-def keep_one(b: Bool, -d: Bk.Def, h: {b == True{} : Bool}) -> {D.Defs.keep.if(b, d, Nil{}) == Con{d, Nil{}} : Fi.Defs()}:
+def keep_one(b: Bool, -d: Bk.Def, h: Bo.True(b)) -> {D.Defs.keep.if(b, d, Nil{}) == Con{d, Nil{}} : Fi.Defs()}:
   match b:
     case True{}:
       {==}
@@ -189,7 +189,7 @@ def put_said(new: Fi.News(), -S: Fi.Defs(), +n: Fi.Name(), +j: Fi.Name(), +x: Fi
     case Con{Sh.New{Bk.Def{+m, +Q, +v, +o}, +i}, +more} Sp.And{f, ty}:
       put_said_if(Sd.Name.is_eq(i, j), Sd.Name.is_eq(m, k), Bk.Def{m, Q, v, o}, S, n, Sh.News.put(more, j, x), k, {==}, f, put_said(more, S, n, j, x, k, ty, h))
 
-def old_said(a: Bool, -d: Bk.Def, -m: Maybe<Bk.Def>, -S: Fi.Defs(), -n: Fi.Name(), e: {a == False{} : Bool}, h: Said(S, n, m)) -> Said(S, n, Ev.Book.get.if(a, d, m)):
+def old_said(a: Bool, -d: Bk.Def, -m: Maybe<Bk.Def>, -S: Fi.Defs(), -n: Fi.Name(), e: Bo.False(a), h: Said(S, n, m)) -> Said(S, n, Ev.Book.get.if(a, d, m)):
   match a:
     case False{}:
       h
@@ -205,5 +205,5 @@ def new_said(ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), -S: Fi.Defs(), +
       +h = or_not(Sd.Name.is_eq(j, k), Th.Names.has(Sl.Defs.names(rest), k), hk)
       +d = {Bk.Def{j, Q, Sh.Choice.get(cs, j, v), o} : Bk.Def}
       put_said(new, S, n, j, Con{d, Sh.Defs.with(rest, cs, new)}, k, ty,
-        old_said(Sd.Name.is_eq(j, k), d, Ev.Book.get(Sh.Defs.with(rest, cs, new), k), S, n, and_l({Sd.Name.is_eq(j, k) == False{} : Bool}, Not(Sl.Defs.names(rest), k), h),
-          new_said(rest, cs, new, S, n, k, and_r({Sd.Name.is_eq(j, k) == False{} : Bool}, Not(Sl.Defs.names(rest), k), h), ty)))
+        old_said(Sd.Name.is_eq(j, k), d, Ev.Book.get(Sh.Defs.with(rest, cs, new), k), S, n, and_l(Bo.False(Sd.Name.is_eq(j, k)), Not(Sl.Defs.names(rest), k), h),
+          new_said(rest, cs, new, S, n, k, and_r(Bo.False(Sd.Name.is_eq(j, k)), Not(Sl.Defs.names(rest), k), h), ty)))

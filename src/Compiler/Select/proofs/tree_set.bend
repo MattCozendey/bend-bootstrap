@@ -5,6 +5,8 @@
 # and the way back starts; or it gives none, and the array is split like one of two halves.
 
 import Base
+import ../../../Shared/leaf.bend as Lf
+import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Native/impl.bend as Nt
@@ -39,7 +41,7 @@ law call:
   for +uw: Bool
   for +sh: A.Sh
   for +es: List<&2, A.Row()>
-  for +t: W.Tr
+  for +t: Lf.Leaf<Fl.Val>
   for +o: Fa.Opened(Jb.J.v(j), ds, p, s, k, sh, es, t)
   for +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
   for +en: {Jb.J.n(j) == W.Size(k) : Nat}

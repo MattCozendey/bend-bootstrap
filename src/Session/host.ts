@@ -1,16 +1,11 @@
-// The host of a session (README 1.3), which runs the turns of its module, and saves the session
-// between two turns and restores it; and the host of the compile server (Server/impl.bend), which
-// keeps the module that the server compiled. The server sends that module in pieces
-// (src/Compiler/Wasm/Link/impl.bend, Patches), and after an edit only the pieces that changed. getModule
-// joins them, as Host.join of src/Incremental/Engine/spec.bend does: the laws there and in
-// Server/spec.bend say that this gives the module of a fresh compile.
+// A session can resume from a snapshot between turns. Its compile server sends only changed
+// pieces. Each entry supplies their order and the wire field that counts each row.
 
 // types
 
 type Bytes = Uint8Array<ArrayBuffer>;
 
-// what a compiled module exports to its host (src/Wasm/impl.bend, Host): save and load move its
-// registers into the memory and back
+// save and load move the registers into the memory and back
 export type Session = {
   readonly memory: WebAssembly.Memory;
   // the memory of arrays
@@ -26,12 +21,13 @@ export type Stop = { readonly isEnd: boolean; readonly bytes: Bytes };
 
 type Piece = { readonly kind: string; readonly index: number; readonly bytes: Bytes };
 
-// BLOCK pieces of one kind, one after the other, and their bytes joined. A piece that never came is
-// empty
+// The pieces, and their bytes joined: getModule then joins few long parts after any number of edits.
 type Block = { readonly pieces: readonly Bytes[]; readonly bytes: Bytes };
+type Entry = readonly [number, Block];
+type Index = { readonly children?: readonly (Index | undefined)[]; readonly entry?: Entry };
+type Blocks = Iterable<Entry> & { readonly index: Index; readonly get: (key: number) => Block | undefined };
 
-// all pieces of one kind that came, in blocks by their index, and how many of them the module has
-type Row = { readonly count: number; readonly blocks: ReadonlyMap<number, Block> };
+type Row = { readonly count: number; readonly countedBy?: string; readonly blocks: Blocks };
 
 // the pieces of a module by their kinds, in the order that they have in the module
 export type Pieces = ReadonlyMap<string, Row>;
@@ -62,16 +58,15 @@ const TOP = REGISTERS + 8 * 4;
 // bytes of the latter follow, of 8 bytes each
 const HEAD = 8 * 3;
 
-// A: all before the types; T: the types of the functions of a part; E: the tables; X: the entries
-// of a part; C: the head of the code; F: a function; H: the head of the names; M: those of a part
-const KINDS = "ATEXCFHM";
-// the kind whose index says how many pieces of this kind the module has. Of the others it has one
-const COUNTS: Record<string, string> = { F: "N", T: "P", X: "P", M: "P" };
-
-// of 16 to 256 pieces in a block, about this many gave the least time for an edit
-const BLOCK = 32;
+// Use one digit per level, with the low digit selecting the piece in a block.
+const INDEX_BITS = 32;
+const DIGIT_BITS = 5;
+const BLOCK = 1 << DIGIT_BITS;
+const MASK = BLOCK - 1;
+const TOP_SHIFT = DIGIT_BITS * (Math.ceil(INDEX_BITS / DIGIT_BITS) - 2);
 const NONE = new Uint8Array();
-const NO_BLOCK: Block = { pieces: Array.from({ length: BLOCK }, () => NONE), bytes: NONE };
+const EMPTY_PIECES: readonly Bytes[] = Array.from({ length: BLOCK }, () => NONE);
+const EMPTY_BRANCH: readonly (Index | undefined)[] = Array.from({ length: BLOCK }, () => undefined);
 
 const COMPILE = Buffer.from("C");
 const NEXT = Buffer.from("N");
@@ -151,20 +146,42 @@ export const getStop = ({ memory, alloc, run }: Session, input: Uint8Array): Sto
 // the same, for a host that knows from the bytes whether they are the end
 export const getTurn = (session: Session, input: Uint8Array): Bytes => getStop(session, input).bytes;
 
-// no module yet
-export const getPieces = (): Pieces =>
-  new Map(Array.from(KINDS, (kind) => [kind, { count: 1, blocks: new Map() }]));
+// A new version copies only the path to the block being replaced.
+const getChanged = (index: Index | undefined, entry: Entry, shift = TOP_SHIFT): Index => {
+  if (shift < 0) return { entry };
+  const digit = (entry[0] >>> shift) & MASK;
+  const children = index?.children ?? EMPTY_BRANCH;
+  return { children: children.with(digit, getChanged(children[digit], entry, shift - DIGIT_BITS)) };
+};
+
+const getBlock = (index: Index | undefined, key: number, shift = TOP_SHIFT): Block | undefined => {
+  if (!index || shift < 0) return index?.entry?.[1];
+  return getBlock(index.children?.[(key >>> shift) & MASK], key, shift - DIGIT_BITS);
+};
+
+const getEntries = (index: Index): readonly Entry[] =>
+  index.entry ? [index.entry] : (index.children ?? []).flatMap((child) => (child ? getEntries(child) : []));
+
+const getBlocks = (index: Index): Blocks => ({
+  index,
+  get: (key) => getBlock(index, key),
+  [Symbol.iterator]: () => getEntries(index).values(),
+});
+
+// A row with no count field contributes one piece.
+export const getPieces = (layout: readonly (readonly [kind: string, countedBy?: string])[]): Pieces =>
+  new Map(layout.map(([kind, countedBy]) => [kind, { countedBy, count: 1, blocks: getBlocks({}) }] as const));
 
 // the pieces in a reply of the server: after its first byte, each one has its kind, its index and
 // its size, of 4 bytes each, and its bytes
 const getSent = (reply: Bytes): readonly Piece[] => {
-  const view = new DataView(reply.buffer);
+  const view = new DataView(reply.buffer, reply.byteOffset, reply.byteLength);
   const [sent] = getItems(
     (at) => {
       const end = at + 9 + view.getUint32(at + 5, true);
       const kind = String.fromCharCode(view.getUint8(at));
       const index = view.getUint32(at + 1, true);
-      return [{ kind, index, bytes: reply.slice(at + 9, end) }, end];
+      return [{ kind, index, bytes: reply.subarray(at + 9, end) }, end];
     },
     1,
     reply.length,
@@ -188,15 +205,15 @@ export const compile = (
   );
   const sent = Map.groupBy(replies.flatMap(getSent), ({ kind }) => kind);
   const rows = [...pieces].map(([kind, row]) => {
-    const count = sent.get(COUNTS[kind] ?? "")?.at(-1)?.index ?? row.count;
-    const changed = Map.groupBy(sent.get(kind) ?? [], ({ index }) => Math.floor(index / BLOCK));
-    if (changed.size === 0) return [kind, { ...row, count }] as const;
-    const blocks = [...changed].map(([k, news]) => {
-      const { pieces: old } = row.blocks.get(k) ?? NO_BLOCK;
-      const all = news.reduce((all, { index, bytes }) => all.with(index % BLOCK, bytes), old);
-      return [k, { pieces: all, bytes: Buffer.concat(all) }] as const;
-    });
-    return [kind, { count, blocks: new Map([...row.blocks, ...blocks]) }] as const;
+    const count = (row.countedBy ? sent.get(row.countedBy)?.at(-1)?.index : undefined) ?? row.count;
+    const changed = Map.groupBy(sent.get(kind) ?? [], ({ index }) => index >>> DIGIT_BITS);
+    if (changed.size === 0) return [kind, count === row.count ? row : { ...row, count }] as const;
+    const index = [...changed].reduce((tree, [k, news]) => {
+      const old = row.blocks.get(k)?.pieces ?? EMPTY_PIECES;
+      const all = news.reduce((prior, { index, bytes }) => prior.with(index & MASK, bytes), old);
+      return getChanged(tree, [k, { pieces: all, bytes: Buffer.concat(all) }]);
+    }, row.blocks.index);
+    return [kind, { ...row, count, blocks: getBlocks(index) }] as const;
   });
   return { pieces: new Map(rows), size: replies.reduce((size, reply) => size + reply.length, 0) };
 };
@@ -206,10 +223,11 @@ export const getModule = (pieces: Pieces): Bytes =>
   Buffer.concat(
     [...pieces.values()].flatMap(({ count, blocks }) =>
       Array.from({ length: Math.ceil(count / BLOCK) }, (_, k) => {
-        const { pieces: some, bytes } = blocks.get(k) ?? NO_BLOCK;
+        const block = blocks.get(k);
+        if (!block) return [];
         const size = count - k * BLOCK;
-        return size < BLOCK ? Buffer.concat(some.slice(0, size)) : bytes;
-      }),
+        return size < BLOCK ? block.pieces.slice(0, size) : [block.bytes];
+      }).flat(),
     ),
   );
 

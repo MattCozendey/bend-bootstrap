@@ -1,6 +1,4 @@
 import Base
-import ../../../Book/impl.bend as Bk
-import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
@@ -10,12 +8,8 @@ import ../solver_spec.bend as Sp
 import ../shelf.bend as Sh
 import ../turns.bend as T
 import ../ones.bend as On
-import ./edit_refs.bend as R
-import ./run_clear.bend as Cr
 import ./solver_failed.bend as Fd
 import ./solver_fill.bend as Fi
-import ./solver_flat.bend as Fl
-import ./solver_goals.bend as Go
 import ./solver_heads.bend as Hh
 import ./solver_hints.bend as H
 import ./solver_jobs.bend as Jb
@@ -27,12 +21,13 @@ import ./solver_trial.bend as Tr
 import ./solver_whole.bend as Wh
 import ./solver_typed.bend as Ty
 import ./solver_work.bend as W
+import ../../../Shared/proofs/bools.bend as Bo
 
 # What a try comes to
 # ===================
 
 def Is(b: Bool) -> Data:
-  {b == True{} : Bool}
+  Bo.True(b)
 
 def Parts() -> Data:
   List<&2, V.Part>

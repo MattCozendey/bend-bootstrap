@@ -6,6 +6,10 @@
 # same values at the same place of K, and has a smaller rank.
 
 import Base
+import ../../shared.bend as Cfg
+import ../../../Shared/proofs/kit.bend as Ktp
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as STn
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
@@ -24,7 +28,6 @@ import ./run_kit.bend as Kt
 import ./code_kit.bend as Ki
 import ./tab_less.bend as L
 import ./world_grows.bend as G
-import ./world_fits.bend as F
 import ./world_rounds.bend as Wr
 import ./step_place.bend as Pl
 import ./plain_tab.bend as Pt
@@ -190,12 +193,12 @@ def first.none.at(at: Maybe<&2, Fl.Atom>, -i: Nat, -rest: List<&2, Dr.Sym>, h: {
       h
 
 # no names are among the first 0 ones
-def first.none(+es: Dr.Ix, m: Nat) -> {Dr.Ents.first(es, m, 0n, 0n) == Nil{} : List<&2, Dr.Sym>}:
+def first.none(+es: Tr.Tree<Maybe<&2, Dr.Ent>>, m: Nat) -> {Dr.Ents.first(es, m, 0n, 0n) == Nil{} : List<&2, Dr.Sym>}:
   match m:
     case 0n:
       {==}
     case 1n+(+i):
-      first.none.at(Dr.Ent.place.of(Dr.Ix.get(es, i)), i, Dr.Ents.first(es, i, 0n, 0n), first.none(es, i))
+      first.none.at(Dr.Ent.place.of(STn.Tree.nat.get(~Dr.Ent, es, i)), i, Dr.Ents.first(es, i, 0n, 0n), first.none(es, i))
 
 def go.words(ys: Maybe<&2, Cd.Val>, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +n: Nat, t: Dr.Tab, +kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>) ->
   Tn.Le(D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.go{c, e, fs, 0n}, t, kd, kf), D.Tpl.words.of(ys, Fl.Way.frame{}, Dr.Body.go{c, e, fs, n}, t, kd, kf)):
@@ -423,10 +426,10 @@ def or.r(a: Bool, -b: Bool, h: R.True(b)) -> R.True(Bool.or(a, b)):
 
 # at the same place of K, a block of a smaller rank comes later
 def later.same(+n: Nat, +q: Nat, +r: Nat, h: R.True(Nat.is_lt(r, q))) -> R.True(N.Later(n, n, q, r)):
-  or.r(Nat.is_lt(n, n), Bool.and(Nat.is_eq(n, n), Nat.is_lt(r, q)), Tk.and.i(Nat.is_eq(n, n), Nat.is_lt(r, q), F.nat.same(n), h))
+  or.r(Nat.is_lt(n, n), Bool.and(Nat.is_eq(n, n), Nat.is_lt(r, q)), Tk.and.i(Nat.is_eq(n, n), Nat.is_lt(r, q), Ktp.eq.refl(n), h))
 
 # the block g has numbers that the plain version tests no more
-def plain.later(sl: Bool, +w: Fl.Way, +b: Dr.Body, +t2: Dr.Tab, +g: Nt.Fn, +f: Nt.Fn, +n: Nat, h: R.True(Dr.Plain.fits(sl, Dr.Tab.vals(t2))), e: {N.Fn.rank(f) == 0n : Nat}) ->
+def plain.later(~limits: Cfg.Limits, sl: Bool, +w: Fl.Way, +b: Dr.Body, +t2: Dr.Tab, +g: Nt.Fn, +f: Nt.Fn, +n: Nat, h: R.True(Dr.Plain.fits(~limits, sl, Dr.Tab.vals(t2))), e: {N.Fn.rank(f) == 0n : Nat}) ->
   R.True(N.Later(n, n, N.Rank.of(g, Dr.Tpl{w, b, t2, sl}), N.Rank.of(f, Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl})))):
   match sl:
     case True{}:
@@ -457,8 +460,8 @@ def plain.begins(+w: Fl.Way, +b: Dr.Body, +t2: Dr.Tab, +sl: Bool, +x: R.Cx, +f: 
 
 # the jump back: g is the block, of the template t, and u its plain version. env0: the values
 # with which g started, which are the first ones of env
-def plain.end(t: Dr.Tpl, +cx: Dr.Ctx, +x: R.Cx, +u: Nat, +g: Nt.Fn, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +l: Later.on(cx, u), +own: W.Own(R.Cx.env(x), Dr.Ctx.fn(cx, u), Dr.Tpl.plain(t)), +start: R.Starts(t, x, env0, fs),
-  takes: R.True(N.Stack.takes(R.Cx.env(x), fs, False{})), more: T.Longer(env0, env), pl: {R.Cx.plain(x) == T.Tpl.has_plain(t) : Bool}, yes: R.True(R.Cx.plain(x))) ->
+def plain.end(~limits: Cfg.Limits, t: Dr.Tpl, +cx: Dr.Ctx, +x: R.Cx, +u: Nat, +g: Nt.Fn, +env0: Fl.Val, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +l: Later.on(cx, u), +own: W.Own(R.Cx.env(x), Dr.Ctx.fn(cx, u), Dr.Tpl.plain(t)), +start: R.Starts(t, x, env0, fs),
+  takes: R.True(N.Stack.takes(R.Cx.env(x), fs, False{})), more: T.Longer(env0, env), pl: {R.Cx.plain(x) == T.Tpl.has_plain(~limits, t) : Bool}, yes: R.True(R.Cx.plain(x))) ->
   N.End.right(Fl.State{Dr.Plain.code(cx, u, t), env, fs}, x, R.Cx.start(x), N.Rank.of(g, t)):
   match t start more:
     case Dr.Tpl{+w, +b, +t2, +sl} Tuple{_, Tuple{a, Tuple{_, Tuple{+ys, Tuple{+d, _}}}}} Tuple{+vs, +e}:
@@ -472,5 +475,5 @@ def plain.end(t: Dr.Tpl, +cx: Dr.Ctx, +x: R.Cx, +u: Nat, +g: Nt.Fn, +env0: Fl.Va
             %n : {Fl.Atom.vals(Fl.Val.append(env0, vs), Dr.Levels.of(_, 0n)) == Some{env0} : Maybe<&2, Fl.Val>};
             first.vals(env0, vs, E, ys, d, tt)),
           (Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}), (R.Cx.start(x), (kf, (plain.way(w, b, t2, sl),
-            (plain.later(sl, w, b, t2, g, f, R.Cx.start(x), (%pl : R.True(_); yes), fn.rank(cx, u, l)),
+            (plain.later(~limits, sl, w, b, t2, g, f, R.Cx.start(x), (%pl : R.True(_); yes), fn.rank(cx, u, l)),
               plain.begins(w, b, t2, sl, x, f, env0, fs, own, start, takes, called.not(cx, u, x, R.Cx.start(x), l))))))))))

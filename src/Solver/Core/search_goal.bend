@@ -2,6 +2,7 @@ import Base
 import ./store.bend as S
 import ./check.bend as Ch
 import ./search_kit.bend as K
+import ../../Shared/ctrl.bend as Ct
 
 # Goals
 # =====
@@ -101,13 +102,15 @@ def V.quan(v: V) -> U32:
 def V.none() -> V:
   V{0, 0, 0, 0, 0}
 
+def Vars.get.go(vs: List<&2, V>, eq: Bool, h: V, +x: U32) -> V:
+  match vs eq:
+    case _ True{}: h
+    case Nil{} False{}: V.none()
+    case Con{V{+v, t, u, org, sub}, rest} False{}: Vars.get.go(rest, U32.is_eq(v, x), V{v, t, u, org, sub}, x)
+
 # the variable x of the context, or V.none
 def Vars.get(vs: List<&2, V>, +x: U32) -> V:
-  match vs:
-    case Nil{}:
-      V.none()
-    case Con{V{+v, t, u, org, sub}, rest}:
-      Bool.pick(V, U32.is_eq(v, x), V{v, t, u, org, sub}, Vars.get(rest, x))
+  Vars.get.go(vs, False{}, V.none(), x)
 
 # the types of the levels from l on, up to n more, the last one first
 def Vars.types(n: Nat, +vs: List<&2, V>, +l: U32, ts: List<&2, Ch.Ty>) -> List<&2, Ch.Ty>:

@@ -10,7 +10,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/nodes.bend as No
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -32,8 +32,7 @@ import ./special_join.bend as J
 import ./special_list.bend as L
 import ./special_tree.bend as Tr
 # the laws of other packages that the proofs use are filled in these files
-import ../../Drive/proofs/val_den.bend as Vd
-import ../../Drive/proofs/val_words.bend as Vw
+import ../../Code/proofs/view.bend as Cv
 
 # Words
 # -----
@@ -99,25 +98,12 @@ def cells.ge(a: Fl.Val, +h: R.True(J.is_list(a))) -> Ki.Le(J.cells(a), 2n+Fs.Val
 
 # the list xs of K, with a value, when another value holds it
 def in.eq(xs: Cd.Val, h: R.True(D.Val.is_long(1n, xs))) -> {Wo.in(xs) == 2n+Wo.one(xs) : Nat}:
-  match xs:
-    case Cd.Val.con{+a, +b}:
-      {==}
-    case Cd.Val.nil{}:
-      K.ff({Wo.in(Cd.Val.nil{}) == 2n+Wo.one(Cd.Val.nil{}) : Nat}, h)
-    case Cd.Val.lab{+r0}:
-      K.ff({Wo.in(Cd.Val.lab{r0}) == 2n+Wo.one(Cd.Val.lab{r0}) : Nat}, h)
-    case Cd.Val.rfl{}:
-      K.ff({Wo.in(Cd.Val.rfl{}) == 2n+Wo.one(Cd.Val.rfl{}) : Nat}, h)
-    case Cd.Val.opq{}:
-      K.ff({Wo.in(Cd.Val.opq{}) == 2n+Wo.one(Cd.Val.opq{}) : Nat}, h)
-    case Cd.Val.tup{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.tup{r0, r1, r2}) == 2n+Wo.one(Cd.Val.tup{r0, r1, r2}) : Nat}, h)
-    case Cd.Val.fun{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.fun{r0, r1, r2}) == 2n+Wo.one(Cd.Val.fun{r0, r1, r2}) : Nat}, h)
-    case Cd.Val.exp{+r0, +r1}:
-      K.ff({Wo.in(Cd.Val.exp{r0, r1}) == 2n+Wo.one(Cd.Val.exp{r0, r1}) : Nat}, h)
-    case Cd.Val.pap{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.pap{r0, r1, r2}) == 2n+Wo.one(Cd.Val.pap{r0, r1, r2}) : Nat}, h)
+  Cv.val.at.f(8n, Data, xs,
+    it => R.True(D.Val.is_long(1n, it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @h: result -> {Wo.in(it) == 2n+Wo.one(it) : Nat},
+    +it => h => K.ff({Wo.in(it) == 2n+Wo.one(it) : Nat}, h), {==},
+    +a => +b => h => {==})(h)
 
 # all that the program has while it joins the lists: at most 4 words more than K's list and
 # the frames
@@ -156,18 +142,18 @@ def Pap(k: List<&2, Word(8n)>, on: Bool) -> Fl.Code:
 def pap.steps(+k: List<&2, Word(8n)>, +on: Bool, +p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +v: Fl.Val, +a: Fl.Val, jo: Pr.Joined.in(p, k), +hv: R.True(Fl.Val.is_term(v)), +ha: R.True(J.is_list(a)), +w: R.Ever(x, Nat.add(J.cells(a), Nat.add(J.cells(Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fs.Frames.words(Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs})))), +w1: R.Ever(x, Nat.add(Fs.Val.words(Fl.Val.append(a, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), False{}), Fs.Frames.words(Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}))),
   fin: N.Runs(p, x, n, q, Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, Fl.Val.con{Fl.Val.append(a, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fl.Val.nil{}}, fs})) -> N.Runs(p, x, n, q, Fl.State{Pap(k, on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, fs}):
   +ht = {K.and.i(Fl.Val.is_term(v), True{}, hv, {==}) : R.True(J.is_list(Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}))}
-  Rk.step(p, x, n, q, Fl.State{Pap(k, on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, fs}, Fl.State{Value(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, {==}, Rk.ever.zero(x),
-    Rk.step(p, x, n, q, Fl.State{Value(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, Fl.State{Label(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.nil{}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, (%Equal.sym(Bool, Fl.Val.is_term(v), True{}, hv) : {Fl.State.step.if(_, Fs.Prog.blocks(p), Fl.State{Value(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}) == Fl.Step.next{Fl.State{Label(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.nil{}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}} : Fl.Step}; {==}), Rk.ever.zero(x),
-      Rk.step(p, x, n, q, Fl.State{Label(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.nil{}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, Fl.State{Give(), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, Fl.Val.nil{}}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, {==}, Rk.ever.zero(x),
+  Rk.step(p, x, n, q, Fl.State{Pap(k, on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, fs}, Fl.State{Value(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, {==}, {==}, Rk.ever.zero(x),
+    Rk.step(p, x, n, q, Fl.State{Value(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, Fl.State{Label(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.nil{}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, (%Equal.sym(Bool, Fl.Val.is_term(v), True{}, hv) : {Fl.State.step.if(_, Fs.Prog.blocks(p), Fl.State{Value(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.nil{}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}) == Fl.Step.next{Fl.State{Label(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.nil{}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}} : Fl.Step}; {==}), {==}, Rk.ever.zero(x),
+      Rk.step(p, x, n, q, Fl.State{Label(on), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.nil{}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, Fl.State{Give(), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, Fl.Val.nil{}}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, {==}, {==}, Rk.ever.zero(x),
         Rk.step(p, x, n, q, Fl.State{Give(), Fl.Val.con{v, Fl.Val.con{a, Fl.Val.con{Fl.Val.con{v, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, Fl.Val.nil{}}}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}}, J.spill.at(a, Fl.Val.nil{}, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}),
           (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(p), Fl.Rt.spill()), Some{Fl.Block{Fl.Rt.spill(), Fl.Way.run{}, 3n, J.Spill()}}, J.spill.found(p)) :
               {Fl.Step.enter(_, Fl.Way.run{}, Fl.Val.con{a, J.two(Fl.Val.nil{}, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}})}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}) == Fl.Step.next{J.spill.at(a, Fl.Val.nil{}, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs})} : Fl.Step};
-            {==}),
+            {==}), {==},
           Rk.ever.le(x, Nat.add(Nat.add(Fs.Val.words(a, False{}), Nat.add(Fs.Val.words(Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, False{}), 0n)), Fs.Frames.words(Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs})), Nat.add(J.cells(a), Nat.add(J.cells(Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fs.Frames.words(Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}))),
             J.two.le(Fs.Val.words(a, False{}), Fs.Val.words(Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, False{}), J.cells(a), J.cells(Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fs.Frames.words(Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}), J.cells.le(a, ha), J.cells.le(Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, ht)), w),
           J.join.runs(a, p, x, n, q, Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}, ha, ht, w,
             Rk.step(p, x, n, q, J.joined.at(Fl.Val.append(a, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Con{Fl.Frame{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Val.nil{}}, fs}), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, Fl.Val.con{Fl.Val.append(a, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fl.Val.nil{}}, fs},
-              (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(p), Nt.Fn.def{Nt.Side.tree{}, k, 3n}), Some{Pr.Joined.block(k)}, jo) : {Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{Fl.Val.append(a, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fl.Val.nil{}}, fs) == Fl.Step.next{Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, Fl.Val.con{Fl.Val.append(a, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fl.Val.nil{}}, fs}} : Fl.Step}; {==}), w1, fin))))))
+              (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(p), Nt.Fn.def{Nt.Side.tree{}, k, 3n}), Some{Pr.Joined.block(k)}, jo) : {Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{Fl.Val.append(a, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fl.Val.nil{}}, fs) == Fl.Step.next{Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, Fl.Val.con{Fl.Val.append(a, Fl.Val.con{Fl.Val.lab{Cd.Name.quan(on)}, Fl.Val.con{v, Fl.Val.nil{}}}), Fl.Val.nil{}}, fs}} : Fl.Step}; {==}), {==}, w1, fin))))))
 
 # K joins them in one step
 def pap.pos(+k: List<&2, Word(8n)>, +on: Bool, +dead: Bool, +c: Cd.Code, +E: D.Env, +v: Fl.Val, +a: Fl.Val, +y: Cd.Val, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, fun: S.Fun.at(E, k, dead, c), dv: R.Is(D.Val.den(E, v), y), da: R.Is(D.Val.den(E, a), xs), ty: R.True(Ks.Val.is_term(y)),

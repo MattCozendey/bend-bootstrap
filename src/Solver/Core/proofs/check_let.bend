@@ -2,12 +2,8 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as NO
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
 import ../eval.bend as E
 import ../check.bend as Ch
@@ -15,7 +11,6 @@ import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./eval.bend as El
 import ./check_base.bend as B
 import ./check_cod.bend as Cd
 import ./check_types.bend as T
@@ -23,11 +18,9 @@ import ./check_job.bend as J
 import ./check_rules.bend as R
 import ./check_cx.bend as X
 import ./check_step.bend as P
-import ./check_want.bend as Wt
-import ./check_quan.bend as Qn
 import ./check_bind.bend as Bi
-import ./check_lam.bend as Lm
 import ./check_value.bend as V
+import ./ctx.bend as Ctx
 
 # let
 # ===
@@ -36,7 +29,7 @@ import ./check_value.bend as V
 type Valt<-c: St.Ctx, -cs: FT.Cells(), -V: Bk.Term, -D: Bk.Term, -T2: Bk.Term> is Data:
   Valt{b: FT.Below(FT.Cells.len(cs), D), p: J.Holds(c, cs, V, D), e: {T2 == V : Bk.Term}}
 
-def let_soft(+c: St.Ctx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +D: Bk.Term, +T2: Bk.Term, s: J.Soft<c, cs, J.At(Bk.Term.Let{q, V, F}, xs), Y>, v: Valt<c, cs, J.At(V, xs), D, T2>) ->
+def let_soft(+c: St.Ctx, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +D: Bk.Term, +T2: Bk.Term, s: J.Soft<c, cs, J.At(Bk.Term.Let{q, V, F}, xs), Y>, v: Valt<c, cs, J.At(V, xs), D, T2>) ->
   J.Soft<c, Con{FT.Cell{T2, D}, cs}, J.At(F, Con{T2, xs}), Y>:
   match s v:
     case J.Soft{g, +x, y} Valt{b, p, e}:
@@ -52,7 +45,7 @@ def let_dom(+c: St.Ctx, +cs: FT.Cells(), -X0: Bk.Term, -Y: Bk.Term, +D: Bk.Term,
       J.Soft{g, b, {==}}
 
 def let_is(
-  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +D: Bk.Term, +T2: Bk.Term,
+  +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +xs: Ctx.Terms(), +q: Bk.Quan, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +D: Bk.Term, +T2: Bk.Term,
   s: Su.Both<J.Soft<c, cs, J.At(Bk.Term.Let{q, V, F}, xs), Y>, Valt<c, cs, J.At(V, xs), D, T2>>, p: Su.Both<Bi.DataOf<c, cs, q, D>, J.Holds(c, Con{FT.Cell{T2, D}, cs}, J.At(F, Con{T2, xs}), Y)>
 ) -> J.Holds(c, cs, J.At(Bk.Term.Let{q, V, F}, xs), Y):
   match s p:
@@ -61,13 +54,13 @@ def let_is(
         K.and.r(Mg.Term.below(J.At(V, xs), FT.Cells.len(cs)), Mg.Term.below(Ev.Term.subst(F, xs, 1n), FT.Cells.len(cs)), x), y, (%e : J.Holds(c, Con{FT.Cell{_, D}, cs}, J.At(F, Con{_, xs}), Y); pf))
 
 # a let's facts, as its job has them
-type LetIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -v: U32, -f: U32, -y: Ch.Ex, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -q: U32, -V: Bk.Term, -F: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type LetIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -v: U32, -f: U32, -y: Ch.Ex, -cs: FT.Cells(), -xs: Ctx.Terms(), -q: U32, -V: Bk.Term, -F: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   LetIs{
     ro: X.Room(cx), px: B.CxIs(c, w, cx, cs, xs), hq: B.IsQuan(q), pv: St.Is(c, w, v, V), pf: St.Is(c, w, f, F), cv: Su.Covers(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), py: B.ExIs(c, w, y, Y),
     so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y), Q)}
 
 def let_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> LetIs<c, w2, m2, cx, v, f, y, cs, xs, q, V, F, Y, Q>:
   match u:
@@ -76,7 +69,7 @@ def let_later(
         Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>, la, so), J.fin_later(w, m, w2, m2, la, J.Holds(c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y), Q, back)}
 
 def let_at(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +t: U32, +e: List<&2, U32>, +D: Bk.Term, +pd: B.Valued<c, w, t, e, D>, +x: U32, +T2: Bk.Term, px2: St.Is(c, w, x, T2), +t2: Sl.Tight(T2), +vt: St.May<m, Valt<c, cs, J.At(V, xs), D, T2>>, u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.bind(St.st(m), q, cx, t, e, Ch.Cx.let(cx, x, t, e), f, y), Q>:
   match u:
@@ -99,7 +92,7 @@ def valt_of(-c: St.Ctx, -cs: FT.Cells(), -V: Bk.Term, -D: Bk.Term, -X1: Bk.Term,
       Valt{b, p, Equal.trans(Bk.Term, T2, X1, V, e, e1)}
 
 def let_flt(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +t: U32, +e: List<&2, U32>, +D: Bk.Term, +pd: B.Valued<c, w, t, e, D>, +X1: Bk.Term, +t1: Sl.Tight(X1), +a: St.May<m, Su.Both<Typ1(c, cs, J.At(V, xs), D), {X1 == J.At(V, xs) : Bk.Term}>>, -r: S.St & U32, z: Sl.made(c, w, m, r, X1), u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Let.at(r, q, cx, t, e, f, y), Q>:
   match z:
@@ -120,7 +113,7 @@ def let_low(+c: St.Ctx, +cs: FT.Cells(), +V: Bk.Term, +F: Bk.Term, -q: Bk.Quan, 
       K.and.l(Mg.Term.below(V, FT.Cells.len(cs)), Mg.Term.below(F, FT.Cells.len(cs)), x)
 
 def let_value(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +t: U32, +e: List<&2, U32>, +D: Bk.Term, +pd: B.Valued<c, w, t, e, D>, a: St.May<m, Typ1(c, cs, J.At(V, xs), D)>, -r: S.St & U32, z: St.Ran<c, w, m, r, X1 => Sl.Tight(X1), X1 => {X1 == J.At(V, xs) : Bk.Term}>, u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Let.bind(r, q, cx, Ch.Cx.l(cx), t, e, f, y), Q>:
   match z u:
@@ -140,7 +133,7 @@ def Typed1(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term) -> Mg.Rows -> St.M -> U32 
   w => m => t => e => J.Inferred<c, w, m, t, e, cs, X0>
 
 def let_some(
-  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +t: U32, +e: List<&2, U32>, p: J.Inferred<c, w, m, t, e, cs, J.At(V, xs)>, u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Let.if(b0, St.st(m), q, cx, v, t, e, f, y), Q>:
   match b0 p u:
@@ -151,7 +144,7 @@ def let_some(
         Su.inst(c, w, m, ok, hc, v, Ch.Cx.e(cx), V, xs, pv, X.cx_env(c, w, cx, cs, xs, px), T.bind_a(V, F, P.len(xs), cv)), LetIs{ro, px, hq, pv, pf, cv, py, so, back})
 
 def let_got(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +t: U32, +e: List<&2, U32>, p: J.NZ<t, J.Inferred<c, w, m, t, e, cs, J.At(V, xs)>>, u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Let.if(U32.is_zero(t), St.st(m), q, cx, v, t, e, f, y), Q>:
   match p:
@@ -162,7 +155,7 @@ def let_got(
       let_some(U32.is_zero(t), c, hc, ba, w, m, ok, cx, v, f, y, cs, xs, q, V, F, Y, Q, t, e, p, u)
 
 def let_next(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   -g: Ch.Got, p: J.Res<c, w, m, g, Typed1(c, cs, J.At(V, xs))>, u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Let.next(g, q, cx, v, f, y), Q>:
   match p:

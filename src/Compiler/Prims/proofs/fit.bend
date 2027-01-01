@@ -8,7 +8,7 @@ import ../../../Program/impl.bend as Pg
 import ../impl.bend as Pm
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./same.bend as S
+import ../../../Book/Same/proof.bend as S
 import ./call.bend as L
 import ./good.bend as G
 import ./rn_name.bend as N
@@ -37,7 +37,7 @@ def add.hd(ms: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>, -k: List<&2
     case Nil{}:
       K.ns2(List<&2, Word(8n)>, k, {Some{n} == Some{k} : Maybe<&2, List<&2, Word(8n)>>}, h)
     case Con{+m, +rest}:
-      add.hd.if(Sd.Name.is_eq(m, n), m, rest, u => Pm.Names.add(rest, n), k, h)
+      add.hd.if(Sd.Name.same(m, n), m, rest, u => Pm.Names.add(rest, n), k, h)
 
 # the names that a body calls come after the name of the def
 def join.hd(ns: List<&2, List<&2, Word(8n)>>, +ms: List<&2, List<&2, Word(8n)>>, -k: List<&2, Word(8n)>, h: {hd(ms) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}) -> {hd(Pm.Names.join(ns, ms)) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}:
@@ -76,28 +76,6 @@ def row.ok(r: Pm.Row, -p: Pm.Prim, +ns: List<&2, List<&2, Word(8n)>>, +b: Bk.Ter
     case Pm.Row{+us, +v}:
       if.ok(Pm.Term.is_eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, v, ns, b, k, hk, {==})
 
-# m is right for a def of the name k with the body o
-def Ok(-o: Maybe<Bk.Term>, -k: List<&2, Word(8n)>, m: Maybe<&2, Pm.Fit>) -> Data:
-  match m:
-    case None{}:
-      Unit
-    case Some{Pm.Fit{p, us, cs}}:
-      K.P2({us == G.us(p) : List<&2, Pm.Prim>}, {o == Some{G.tm(p, Con{k, cs})} : Maybe<Bk.Term>})
-
-def ok.at(-p: Pm.Prim, -q: Pm.Prim, -us: List<&2, Pm.Prim>, -cs: List<&2, List<&2, Word(8n)>>, +b: Bk.Term, -k: List<&2, Word(8n)>,
-  +hp: {p == q : Pm.Prim}, hu: {us == G.us(p) : List<&2, Pm.Prim>}, hb: {b == G.tm(p, Con{k, cs}) : Bk.Term}) -> Ok(Some{b}, k, Some{Pm.Fit{q, us, cs}}):
-  ((%hp : {us == G.us(_) : List<&2, Pm.Prim>}; hu),
-    (%hp : {Some{b} == Some{G.tm(_, Con{k, cs})} : Maybe<Bk.Term>}; %hb : {Some{b} == Some{_} : Maybe<Bk.Term>}; {==}))
-
-def ok.of(m: Maybe<&2, Pm.Fit>, -p: Pm.Prim, +b: Bk.Term, -k: List<&2, Word(8n)>, h: OkR(Pm.Prim.row(p), p, b, k, m)) -> Ok(Some{b}, k, m):
-  match m:
-    case None{}:
-      Unit{}
-    case Some{Pm.Fit{+q, +us, +cs}}:
-      (hp, h2) = h
-      (hu, hb) = h2
-      ok.at(p, q, us, cs, b, k, hp, hu, hb)
-
 # m is right for a def of the name k with the body o, read through r
 def OkV(-r: Pm.Ren, -o: Maybe<Bk.Term>, -k: List<&2, Word(8n)>, m: Maybe<&2, Pm.Fit>) -> Data:
   match m:
@@ -115,7 +93,7 @@ def Us(m: Maybe<&2, Pm.Fit>) -> Data:
       {us == G.us(p) : List<&2, Pm.Prim>}
 
 def back.ok(+r: Pm.Ren, +h: N.Ok(r), m: Maybe<&2, Pm.Fit>, -p: Pm.Prim, +b: Bk.Term, +k: List<&2, Word(8n)>, hm: OkR(Pm.Prim.row(p), p, Pm.Term.ren(r, b), Pm.Ren.name(r, k), m)) ->
-  OkV(r, Some{b}, k, Pm.Fit.back(r, m)):
+  OkV(r, Some{b}, k, Pm.Fit.back(Pm.Ren.swap(r), m)):
   match m:
     case None{}:
       Unit{}
@@ -136,7 +114,7 @@ def us.when(ok: Bool, -q: Pm.Prim, -us: List<&2, Pm.Prim>, -cs: List<&2, List<&2
     case False{}:
       Unit{}
 
-def back.us(+r: Pm.Ren, m: Maybe<&2, Pm.Fit>, -p: Pm.Prim, -b: Bk.Term, -k: List<&2, Word(8n)>, hm: OkR(Pm.Prim.row(p), p, b, k, m)) -> Us(Pm.Fit.back(r, m)):
+def back.us(+r: Pm.Ren, m: Maybe<&2, Pm.Fit>, -p: Pm.Prim, -b: Bk.Term, -k: List<&2, Word(8n)>, hm: OkR(Pm.Prim.row(p), p, b, k, m)) -> Us(Pm.Fit.back(Pm.Ren.swap(r), m)):
   match m:
     case None{}:
       Unit{}
@@ -145,7 +123,7 @@ def back.us(+r: Pm.Ren, m: Maybe<&2, Pm.Fit>, -p: Pm.Prim, -b: Bk.Term, -k: List
       (hu, hb) = h2
       us.when(Pm.Ren.ok(r), q, us, Pm.Ren.names(r, cs), (%hp : {us == G.us(_) : List<&2, Pm.Prim>}; hu))
 
-def guess.ok(+px: List<&2, Word(8n)>, g: Maybe<&2, Pm.Prim>, +k: List<&2, Word(8n)>, +b: Bk.Term, +h: N.Ok(Pm.Px.ren(px))) -> OkV(Pm.Px.ren(px), Some{b}, k, Pm.Guess.fit(px, g, k, b)):
+def guess.ok(+px: List<&2, Word(8n)>, g: Maybe<&2, Pm.Prim>, +k: List<&2, Word(8n)>, +b: Bk.Term, +h: N.Ok(Pm.Px.ren(px))) -> OkV(Pm.Px.ren(px), Some{b}, k, Pm.Guess.fit(u => Pm.Ren.swap(Pm.Px.ren(px)), g, k, b)):
   match g:
     case None{}:
       Unit{}
@@ -155,7 +133,7 @@ def guess.ok(+px: List<&2, Word(8n)>, g: Maybe<&2, Pm.Prim>, +k: List<&2, Word(8
       +ns = Pm.Names.join(Pm.Term.names(v, Nil{}), [Pm.Ren.name(r, k)])
       back.ok(r, h, Pm.Row.fit(Pm.Prim.row(p), p, ns, v), p, b, k, row.ok(Pm.Prim.row(p), p, ns, v, Pm.Ren.name(r, k), join.hd(Pm.Term.names(v, Nil{}), [Pm.Ren.name(r, k)], Pm.Ren.name(r, k), {==})))
 
-def guess.us(+px: List<&2, Word(8n)>, g: Maybe<&2, Pm.Prim>, +k: List<&2, Word(8n)>, +b: Bk.Term) -> Us(Pm.Guess.fit(px, g, k, b)):
+def guess.us(+px: List<&2, Word(8n)>, g: Maybe<&2, Pm.Prim>, +k: List<&2, Word(8n)>, +b: Bk.Term) -> Us(Pm.Guess.fit(u => Pm.Ren.swap(Pm.Px.ren(px)), g, k, b)):
   match g:
     case None{}:
       Unit{}

@@ -8,6 +8,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/view.bend as Nv
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Sl
@@ -17,7 +18,6 @@ import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ../../Runtime/proofs/arr_kept.bend as Ak
 import ./rel_pure.bend as Rp
-import ./find.bend as F
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -30,23 +30,24 @@ import ./sim_take.bend as Tk
 import ./sim_rcall.bend as Rc
 import ./sim_rapply2.bend as Ra
 import ./sim_rsplit.bend as Re2
+import ./sim_dispatch.bend as Dp
 
 # The start
 # ---------
 
 # the words are as many as the trees
-def len.two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, +all: Ss.Here.all(h, Re.Pair.trees(z1, z2), ws)) -> {List.length(&2, Nt.Wd, ws) == 2n : Nat}:
-  Tk.two(h, z1, z2, ws, l => {List.length(&2, Nt.Wd, l) == 2n : Nat}, all, +w1 => +w2 => _ => _ => {==})
+def len.two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, +all: Ss.Here.all(h, Re.Pair.trees(z1, z2), ws)) -> {Nv.Wds.length(ws) == 2n : Nat}:
+  Tk.two(h, z1, z2, ws, l => {Nv.Wds.length(l) == 2n : Nat}, all, +w1 => +w2 => _ => _ => {==})
 
-def len.three(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +z3: Gc.Tree, +ws: List<&2, Nt.Wd>, +all: Ss.Here.all(h, Gc.Tree.con{z1, Re.Pair.trees(z2, z3)}, ws)) -> {List.length(&2, Nt.Wd, ws) == 3n : Nat}:
-  Tk.three(h, z1, z2, z3, ws, l => {List.length(&2, Nt.Wd, l) == 3n : Nat}, all, +w1 => +w2 => +w3 => _ => _ => _ => {==})
+def len.three(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +z3: Gc.Tree, +ws: List<&2, Nt.Wd>, +all: Ss.Here.all(h, Gc.Tree.con{z1, Re.Pair.trees(z2, z3)}, ws)) -> {Nv.Wds.length(ws) == 3n : Nat}:
+  Tk.three(h, z1, z2, z3, ws, l => {Nv.Wds.length(l) == 3n : Nat}, all, +w1 => +w2 => +w3 => _ => _ => _ => {==})
 
-def len.four(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +z3: Gc.Tree, +z4: Gc.Tree, +ws: List<&2, Nt.Wd>, +all: Ss.Here.all(h, Gc.Tree.con{z1, Gc.Tree.con{z2, Re.Pair.trees(z3, z4)}}, ws)) -> {List.length(&2, Nt.Wd, ws) == 4n : Nat}:
-  Tk.four(h, z1, z2, z3, z4, ws, l => {List.length(&2, Nt.Wd, l) == 4n : Nat}, all, +w1 => +w2 => +w3 => +w4 => _ => _ => _ => _ => {==})
+def len.four(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +z3: Gc.Tree, +z4: Gc.Tree, +ws: List<&2, Nt.Wd>, +all: Ss.Here.all(h, Gc.Tree.con{z1, Gc.Tree.con{z2, Re.Pair.trees(z3, z4)}}, ws)) -> {Nv.Wds.length(ws) == 4n : Nat}:
+  Tk.four(h, z1, z2, z3, z4, ws, l => {Nv.Wds.length(l) == 4n : Nat}, all, +w1 => +w2 => +w3 => +w4 => _ => _ => _ => _ => {==})
 
 # a function of the runtime that is called by its name or by a word
-def starts(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ss.Here.tight(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}), +n: Nat, +o: Ss.Go, +ws: List<&2, Nt.Wd>, +f: Nt.Fn, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +m0: Nat, +n0: Nat, +few: Gc.Le(n0, Gc.Roots.most()), +small: Gc.Le(m0, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins, +found: {Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +len: {List.length(&2, Nt.Wd, ws) == n0 : Nat},
-  +xs: Gc.Tree, +pure: Ak.Pure(xs), +holds: Ah.Holds.all(xs, m, new, old, ws), +asks: Gc.Lim.asks(q, xs, m0), +t: Ss.Call, body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, m0) -> Ss.Here.all(h2, xs, ws2) -> {List.length(&2, Nt.Wd, ws2) == n0 : Nat} ->
+def starts(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ss.Here.tight(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}), +n: Nat, +o: Ss.Go, +ws: List<&2, Nt.Wd>, +f: Nt.Fn, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +m0: Nat, +n0: Nat, +few: Gc.Le(n0, Gc.Roots.most()), +small: Gc.Le(m0, U32.to_nat(Gc.Ask.most())), +c0: Nt.Ins, +found: {Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), f) == Some{Sl.Fun.of(m0, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +len: {Nv.Wds.length(ws) == n0 : Nat},
+  +xs: Gc.Tree, +pure: Ak.Pure(xs), +holds: Ah.Holds.all(xs, m, new, old, ws), +asks: Gc.Lim.asks(q, xs, m0), +t: Ss.Call, body: @+p: Nat -> @+h2: Ss.Here -> @+ws2: List<&2, Nt.Wd> -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, h2) -> Ss.Here.room(h2, m0) -> Ss.Here.all(h2, xs, ws2) -> {Nv.Wds.length(ws2) == n0 : Nat} ->
     Rd.Round(Ss.Fix{y, q, max, st, ps}, Sn.Code.steps(Ss.Fix{y, q, max, st, ps}), 1n, p, t, Nt.Ins.run(p, c0, ws2, Ss.Here.state(h2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, t, Ss.Go.run(n, o, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))):
   %Equal.sym(Nt.Res, Ss.Go.run(n, o, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), Gc.Fn.run(n, f, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), B.go.run(m0, o, n, f, names, n0, c0, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), found, len)) : Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, t, _)
   %Equal.sym(Nt.State, Ss.Here.state(Ss.Here{m, r, g, new, old}), Hp.State.of(m, r, g), Rs.state.eq(m, r, g, new, old)) : Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, t, Gc.Fn.run(n, f, ws, _, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))
@@ -56,7 +57,7 @@ def starts(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: L
 # ----------------------------
 
 def eval(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ss.Here.tight(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}), +n: Nat, +o: Ss.Go, +ws: List<&2, Nt.Wd>, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +good: Ss.T(Ss.Call.is_good(Ss.Call.eval{v, fs})), +holds: Ss.Here.all(Ss.Here{m, r, g, new, old}, Ss.Call.trees(Ss.Call.eval{v, fs}), ws), +asks: Ss.Call.asks(Ss.Fix{y, q, max, st, ps}, Ss.Call.eval{v, fs}), +names: {Ss.Go.fn(o) == Some{Ss.Call.fn(Ss.Call.eval{v, fs})} : Maybe<&2, Nt.Fn>}) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, Ss.Call.eval{v, fs}, Ss.Go.run(n, o, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))):
-  starts(y, q, max, st, ps, fine, m, r, g, new, old, live, n, o, ws, Nt.Fn.rt{Sl.Rt.eval()}, names, Nat.add(3n, Fl.Split.room()), 2n, {==}, {==}, Rt.If1(Nt.Test.data{}, Rt.L(0n), Sl.Ins.give(Rt.L(0n), Rt.L(1n)), Rt.If1(Nt.Test.exp{}, Rt.L(0n), Nt.Ins.goto{Sl.Exp.code(Rt.L(0n)), [Rt.L(0n), Rt.L(1n)]}, Rt.If1(Nt.Test.is_ctor{}, Rt.L(0n), Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rt.Go(Sl.Rt.eval(), [Rt.L(2n), Rt.L(1n)])}, Rt.If1(Nt.Test.pair{Bk.Quan.Q0{}}, Rt.L(0n), Rt.Frame(Fl.Rt.pair_b(Bk.Quan.Q0{}), Rt.L(1n), Nt.Exp.load{Rt.L(0n), 0n}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), 1n}, Rt.L(2n)])), Rt.If1(Nt.Test.pair{Bk.Quan.Q1{}}, Rt.L(0n), Rt.Frame(Fl.Rt.pair_a(Bk.Quan.Q1{}), Rt.L(1n), Nt.Exp.load{Rt.L(0n), 1n}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), 0n}, Rt.L(2n)])), Rt.If1(Nt.Test.pair{Bk.Quan.Q2{}}, Rt.L(0n), Rt.Frame(Fl.Rt.pair_a(Bk.Quan.Q2{}), Rt.L(1n), Nt.Exp.load{Rt.L(0n), 1n}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), 0n}, Rt.L(2n)])), Sl.Ins.give(Rt.L(0n), Rt.L(1n)))))))), {==}, len.two(Ss.Here{m, r, g, new, old}, Re.Tree.of(v), Re.Frames.tree(fs), ws, holds), Ss.Call.trees(Ss.Call.eval{v, fs}), Rp.call(Ss.Call.eval{v, fs}), holds, asks, Ss.Call.eval{v, fs}, +p => +h2 => +ws2 => live2 => space2 => all2 => _ => Re2.body(Ss.Fix{y, q, max, st, ps}, fine, p, v, fs, good, h2, live2, space2, ws2, all2))
+  starts(y, q, max, st, ps, fine, m, r, g, new, old, live, n, o, ws, Nt.Fn.rt{Sl.Rt.eval()}, names, Nat.add(3n, Fl.Split.room()), 2n, {==}, {==}, Dp.Eval.code(), {==}, len.two(Ss.Here{m, r, g, new, old}, Re.Tree.of(v), Re.Frames.tree(fs), ws, holds), Ss.Call.trees(Ss.Call.eval{v, fs}), Rp.call(Ss.Call.eval{v, fs}), holds, asks, Ss.Call.eval{v, fs}, +p => +h2 => +ws2 => live2 => space2 => all2 => _ => Re2.body(Ss.Fix{y, q, max, st, ps}, fine, p, v, fs, good, h2, live2, space2, ws2, all2))
 
 def apply(t: Bool, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Ss.Here.tight(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}), +n: Nat, +o: Ss.Go, +ws: List<&2, Nt.Wd>, +v: Fl.Val, +u: Fl.Val, +fs: List<&2, Fl.Frame>, +good: Ss.T(Ss.Call.is_good(Ss.Call.apply{t, v, u, fs})), +holds: Ss.Here.all(Ss.Here{m, r, g, new, old}, Ss.Call.trees(Ss.Call.apply{t, v, u, fs}), ws), +asks: Ss.Call.asks(Ss.Fix{y, q, max, st, ps}, Ss.Call.apply{t, v, u, fs}), +names: {Ss.Go.fn(o) == Some{Ss.Call.fn(Ss.Call.apply{t, v, u, fs})} : Maybe<&2, Nt.Fn>}) -> Rd.Round(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, Ss.Call.apply{t, v, u, fs}, Ss.Go.run(n, o, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))):
   match t:

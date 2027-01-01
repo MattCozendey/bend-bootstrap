@@ -1,10 +1,10 @@
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
-import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../shelf.bend as Sh
@@ -29,10 +29,10 @@ import ../../../Theory/proofs/weak_good.bend as Wg
 # the partial result, in each world: `heads`. `facts` reads what the core said of it.
 
 def Has(ks: Fi.Names(), k: Fi.Name()) -> Data:
-  {Th.Names.has(ks, k) == True{} : Bool}
+  Bo.True(Th.Names.has(ks, k))
 
 def Not(ks: Fi.Names(), k: Fi.Name()) -> Data:
-  {Th.Names.has(ks, k) == False{} : Bool}
+  Bo.False(Th.Names.has(ks, k))
 
 # the heads of the part c
 def Hs(+left: Fi.Names(), +c: Fi.Names()) -> Fi.Names():
@@ -47,7 +47,7 @@ def World(+ds: Fi.Defs(), +left: Fi.Names(), +c: Fi.Names(), +w: Fi.World()) -> 
 # One def
 # -------
 
-def one_head(h: Bool, -plain: Bool, +k: Fi.Name(), +Q: Bk.Term, +v: Bk.Term, +u: Bk.Term, +o: Bool, -x: Fi.Defs(), -y: Fi.Defs(), eh: {h == True{} : Bool}, ih: Hd.Heads(x, y)) -> Hd.Heads(Con{Sl.Def.headed(h, plain, k, Q, v, o), x}, Con{Bk.Def{k, Q, u, o}, y}):
+def one_head(h: Bool, -plain: Bool, +k: Fi.Name(), +Q: Bk.Term, +v: Bk.Term, +u: Bk.Term, +o: Bool, -x: Fi.Defs(), -y: Fi.Defs(), eh: Bo.True(h), ih: Hd.Heads(x, y)) -> Hd.Heads(Con{Sl.Def.headed(h, plain, k, Q, v, o), x}, Con{Bk.Def{k, Q, u, o}, y}):
   match h:
     case True{}:
       Tuple{{==}, Tuple{{==}, Tuple{Hd.BodyOf.head{{==}}, ih}}}
@@ -62,10 +62,10 @@ def one_same(h: Bool, -plain: Bool, +k: Fi.Name(), +Q: Bk.Term, +v: Bk.Term, +u:
       Tuple{{==}, Tuple{{==}, Tuple{Hd.BodyOf.same{e}, ih}}}
 
 def is_head(+left: Fi.Names(), +c: Fi.Names(), +k: Fi.Name(), hc: Has(c, k), hl: Has(left, k)) -> Has(Hs(left, c), k):
-  Tr.in_has(left, V.Part.of(c), k, (%Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : {_ == True{} : Bool}; hc), hl)
+  Tr.in_has(left, V.Part.of(c), k, (%Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : Bo.True(_); hc), hl)
 
 def one(bc: Bool, bl: Bool, +left: Fi.Names(), +c: Fi.Names(), +w: Fi.World(), +plain: Bool, +k: Fi.Name(), +Q: Bk.Term, +v: Bk.Term, +u: Bk.Term, +o: Bool, +x: Fi.Defs(), +y: Fi.Defs(),
-  ec: {Th.Names.has(c, k) == bc : Bool}, +el: {Th.Names.has(left, k) == bl : Bool}, e: {bl == False{} : Bool} -> {v == u : Bk.Term}, ih: Hd.Heads(Small(x, left, c, plain), World(y, left, c, w))) ->
+  ec: {Th.Names.has(c, k) == bc : Bool}, +el: {Th.Names.has(left, k) == bl : Bool}, e: Bo.False(bl) -> {v == u : Bk.Term}, ih: Hd.Heads(Small(x, left, c, plain), World(y, left, c, w))) ->
   Hd.Heads(Sl.Defs.headed(D.Defs.keep.if(bc, Bk.Def{k, Q, v, o}, D.Defs.keep(x, c)), Hs(left, c), plain), D.Defs.keep.if(bc, Bk.Def{k, Q, D.World.body(left, w, k, u), o}, D.Defs.keep(D.Defs.fill(y, left, w), c))):
   match bc bl:
     case False{} _:
@@ -100,7 +100,7 @@ def put(new: Fi.News(), +left: Fi.Names(), +c: Fi.Names(), +w: Fi.World(), +plai
 # The bodies
 # ----------
 
-def get_if(b: Bool, -u: Bk.Term, -x: Bk.Term, -y: Bk.Term, go: {b == False{} : Bool} -> {x == y : Bk.Term}) -> {D.World.body.if(b, u, x) == D.World.body.if(b, u, y) : Bk.Term}:
+def get_if(b: Bool, -u: Bk.Term, -x: Bk.Term, -y: Bk.Term, go: Bo.False(b) -> {x == y : Bk.Term}) -> {D.World.body.if(b, u, x) == D.World.body.if(b, u, y) : Bk.Term}:
   match b:
     case True{}:
       {==}
@@ -115,19 +115,19 @@ def get_any(cs: Fi.Choices(), +k: Fi.Name(), +v: Bk.Term, +u: Bk.Term, +h: Has(S
     case Con{Sl.Choice{+j, +b}, +rest}:
       get_if(Sd.Name.is_eq(j, k), b, Sh.Choice.get(rest, k, v), Sh.Choice.get(rest, k, u), e => get_any(rest, k, v, u, Fi.or_past(Sd.Name.is_eq(j, k), Th.Names.has(Sh.Choices.names(rest), k), e, h)))
 
-def left_has_if(b: Bool, c: Bool, +j: Fi.Name(), +k: Fi.Name(), +rest: Fi.Names(), eb: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool}, hc: {b == True{} : Bool} -> {c == False{} : Bool}, +kept: Fi.Names(), go: Has(rest, k) -> Has(kept, k)) -> Has(V.Names.left.if(c, j, kept), k):
+def left_has_if(b: Bool, c: Bool, +j: Fi.Name(), +k: Fi.Name(), +rest: Fi.Names(), eb: {Sd.Name.is_eq(j, k) == b : Bool}, h: Bo.True(Bool.or(b, Th.Names.has(rest, k))), hc: Bo.True(b) -> Bo.False(c), +kept: Fi.Names(), go: Has(rest, k) -> Has(kept, k)) -> Has(V.Names.left.if(c, j, kept), k):
   match b c:
     case True{} True{}:
       K.ft(Has(kept, k), hc({==}))
     case True{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {Bool.or(_, Th.Names.has(kept, k)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : Bo.True(Bool.or(_, Th.Names.has(kept, k)))
       {==}
     case False{} True{}:
       go(h)
     case False{} False{}:
-      Fi.later(Sd.Name.is_eq(j, k), Th.Names.has(kept, k), go(h))
+      Bo.or.r(Sd.Name.is_eq(j, k), Th.Names.has(kept, k), go(h))
 
-def not_same(-hs: Fi.Names(), +j: Fi.Name(), +k: Fi.Name(), +hk: Not(hs, k), e: {Sd.Name.is_eq(j, k) == True{} : Bool}) -> Not(hs, j):
+def not_same(-hs: Fi.Names(), +j: Fi.Name(), +k: Fi.Name(), +hk: Not(hs, k), e: Bo.True(Sd.Name.is_eq(j, k))) -> Not(hs, j):
   %Equal.sym(Fi.Name(), j, k, Np.name.eq(j, k, e)) : Not(hs, _)
   hk
 
@@ -165,7 +165,7 @@ def heads(ds: Fi.Defs(), +open: Fi.Names(), +w0: Fi.World(), +cs: Fi.Choices(), 
 # What the core said
 # ------------------
 
-def fact_one(h: Bool, a: Bool, b: Bool, +S: Fi.Defs(), +i: Nat, el: {h == False{} : Bool} -> {a == False{} : Bool} -> {b == True{} : Bool}, x: Sp.Known.if(a, S, i), y: Sp.Found.if(b, S, i)) -> Pr.Fact(h, S, i):
+def fact_one(h: Bool, a: Bool, b: Bool, +S: Fi.Defs(), +i: Nat, el: Bo.False(h) -> Bo.False(a) -> Bo.True(b), x: Sp.Known.if(a, S, i), y: Sp.Found.if(b, S, i)) -> Pr.Fact(h, S, i):
   match h a b:
     case True{} _ _:
       Unit{}

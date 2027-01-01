@@ -37,7 +37,7 @@ def Fun.tree(-E: D.Env, +k: List<&2, Word(8n)>, dead: Bool, +c: Cd.Code) -> Data
 
 # ds: the arguments that its calls give at once
 def Fun.args(-E: D.Env, -k: List<&2, Word(8n)>, -ds: List<&2, Bool>) -> Data:
-  {Fc.Info.args(D.Info.of(D.Env.book(E), k)) == ds : List<&2, Bool>}
+  {D.Args.of(D.Env.book(E), k) == ds : List<&2, Bool>}
 
 # LAW: tree(k,1) and tree(k,2) add the next argument to the list that they captured, and
 # give it to tree(k,3), which goes to the code of k. on: this argument is dead

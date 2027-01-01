@@ -2,6 +2,7 @@
 # ==============================================
 
 import Base
+import ../../../Compiler/shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
@@ -9,7 +10,7 @@ import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/scope_run.bend as Srn
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../impl.bend as Eg
+import ../core.bend as Eg
 import ./sets.bend as St
 
 # What a scope knows comes from its names
@@ -139,6 +140,6 @@ def go.direct(js: List<&2, List<&2, Word(8n)>>, +m: Nat, +f: Nm.Trie<Bd.Iface>, 
       go.direct.if(Sd.Name.is_eq(k, j), k, rest, Nat.add(List.length(&2, List<&2, Word(8n)>, rest), m), f, r, fit, j, {==}, i, x => go.direct(rest, m, f, Bd.Scope.look(Bd.Scope.has(r, k), k, f, r), look.fit(Bd.Scope.has(r, k), k, f, r, fit), j, x))
 
 # FACT: the names js of a def are among those of its scope
-def direct(+js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +j: List<&2, Word(8n)>, i: St.In(js, j)) -> St.In(Bd.Scope.names(Bd.Scope.of(js, f)), j):
-  %Equal.sym(Bd.Scope, Bd.Scope.of(js, f), Srn.Of(js, f), Srn.of.is(js, f)) : St.In(Bd.Scope.names(_), j)
-  go.direct(js, Bd.Scope.room(), f, Bd.Scope.empty(), {==}, j, i)
+def direct(~limits: Cfg.Limits, +js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +j: List<&2, Word(8n)>, i: St.In(js, j)) -> St.In(Bd.Scope.names(Bd.Scope.of(~limits, js, f)), j):
+  %Equal.sym(Bd.Scope, Bd.Scope.of(~limits, js, f), Srn.Of(~limits, js, f), Srn.of.is(~limits, js, f)) : St.In(Bd.Scope.names(_), j)
+  go.direct(js, Cfg.limit(~Bd.Scope.room(limits)), f, Bd.Scope.empty(), {==}, j, i)

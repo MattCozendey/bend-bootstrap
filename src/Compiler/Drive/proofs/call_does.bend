@@ -9,7 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
@@ -29,6 +29,7 @@ import ./call_num.bend as Nu
 import ./call_words.bend as Wo
 import ./trie_kit.bend as Tk2
 import ../../../Shared/f32.bend as F32
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Kinds
 # -----
@@ -48,14 +49,14 @@ def kind.if(b: Bool, -z: Nt.Number, -t: Nt.Num, h: R.True(Nt.Num.is_eq(Nt.Num.of
     case False{}:
       {==}
 
-def tail.kind(+m: Nat, +n: Nat, -w: Word(n), e: {Nat.is_eq(m, n) == True{} : Bool}) -> R.True(Nat.is_eq(n, m)):
+def tail.kind(+m: Nat, +n: Nat, e: {Nat.is_eq(m, n) == True{} : Bool}) -> R.True(Nat.is_eq(n, m)):
   %Vn.eq.nat(m, n, e) : R.True(Nat.is_eq(_, m))
   Vn.nat.same(m)
 
 def tail.if(b: Bool, +m: Nat, +n: Nat, +w: Word(n), e: {Nat.is_eq(m, n) == b : Bool}) -> R.True(Gives(Nt.Number.if(b, Nt.Number.word{n, w}), Nt.Num.word{m})):
   match b:
     case True{}:
-      tail.kind(m, n, w, e)
+      tail.kind(m, n, e)
     case False{}:
       {==}
 
@@ -77,7 +78,7 @@ def pred.of(n: Nat, -y: Nt.Number) -> R.True(Gives(Nt.Prim.run(Nt.Prim.nat_pred{
     case 1n+_:
       {==}
 
-def flo.kind(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, y: Maybe<&2, Word(32n)>) -> R.True(Gives(Nt.Flo.number(two, o, x, y), Nt.Num.word{32n})):
+def flo.kind(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(Nms.n32())>, y: Maybe<&2, Word(Nms.n32())>) -> R.True(Gives(Nt.Flo.number(two, o, x, y), Nt.Num.word{Nms.n32()})):
   match two x y:
     case True{} Some{_} Some{_}:
       {==}
@@ -92,245 +93,129 @@ def flo.kind(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, y: Maybe<&2, Word(
     case False{} None{} _:
       {==}
 
+def ok.xy(x: Nt.Number, y: Nt.Number, -f: Nt.Number -> Nt.Number -> Bool,
+  nn: @a: Nat -> @b: Nat -> R.True(f(Nt.Number.nat{a}, Nt.Number.nat{b})),
+  nu: @a: Nat -> @b: Word(Nms.n32()) -> R.True(f(Nt.Number.nat{a}, Nt.Number.u32{U32{b}})),
+  nw: @a: Nat -> @m: Nat -> @v: Word(m) -> R.True(f(Nt.Number.nat{a}, Nt.Number.word{m, v})),
+  un: @a: Word(Nms.n32()) -> @b: Nat -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.nat{b})),
+  uu: @a: Word(Nms.n32()) -> @b: Word(Nms.n32()) -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.u32{U32{b}})),
+  uw: @a: Word(Nms.n32()) -> @m: Nat -> @v: Word(m) -> R.True(f(Nt.Number.u32{U32{a}}, Nt.Number.word{m, v})),
+  wn: @n: Nat -> @w: Word(n) -> @b: Nat -> R.True(f(Nt.Number.word{n, w}, Nt.Number.nat{b})),
+  wu: @n: Nat -> @w: Word(n) -> @b: Word(Nms.n32()) -> R.True(f(Nt.Number.word{n, w}, Nt.Number.u32{U32{b}})),
+  ww: @n: Nat -> @w: Word(n) -> @m: Nat -> @v: Word(m) -> R.True(f(Nt.Number.word{n, w}, Nt.Number.word{m, v}))) -> R.True(f(x, y)):
+  match x y:
+    case Nt.Number.nat{a} Nt.Number.nat{b}: nn(a, b)
+    case Nt.Number.nat{a} Nt.Number.u32{U32{b}}: nu(a, b)
+    case Nt.Number.nat{a} Nt.Number.word{m, v}: nw(a, m, v)
+    case Nt.Number.u32{U32{a}} Nt.Number.nat{b}: un(a, b)
+    case Nt.Number.u32{U32{a}} Nt.Number.u32{U32{b}}: uu(a, b)
+    case Nt.Number.u32{U32{a}} Nt.Number.word{m, v}: uw(a, m, v)
+    case Nt.Number.word{n, w} Nt.Number.nat{b}: wn(n, w, b)
+    case Nt.Number.word{n, w} Nt.Number.u32{U32{b}}: wu(n, w, b)
+    case Nt.Number.word{n, w} Nt.Number.word{m, v}: ww(n, w, m, v)
+
 # an operation gives a number of its kind
 def prim.kind(p: Nt.Prim, x: Nt.Number, y: Nt.Number) -> R.True(Gives(Nt.Prim.run(p, x, y), Nt.Prim.num(p))):
-  match p x y:
-    case Nt.Prim.f32{+o} +x0 +y0:
-      flo.kind(F32.Flo.is_two(o), o, Nt.Number.float(x0), Nt.Number.float(y0))
-    case Nt.Prim.nat_add{} Nt.Number.nat{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.nat_add{} Nt.Number.nat{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.nat_add{} Nt.Number.nat{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.nat_add{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.nat_add{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.nat_sub{} Nt.Number.nat{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.nat_div{} Nt.Number.nat{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.nat_mod{} Nt.Number.nat{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.nat_sub{} Nt.Number.nat{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.nat_div{} Nt.Number.nat{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.nat_mod{} Nt.Number.nat{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.nat_sub{} Nt.Number.nat{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.nat_div{} Nt.Number.nat{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.nat_mod{} Nt.Number.nat{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.nat_sub{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.nat_div{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.nat_mod{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.nat_sub{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.nat_div{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.nat_mod{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.nat_mul{} Nt.Number.nat{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.nat_mul{} Nt.Number.nat{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.nat_mul{} Nt.Number.nat{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.nat_mul{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.nat_mul{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.nat_double{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.nat_double{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.nat_double{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.nat_pred{} Nt.Number.nat{+n} +y0:
-      pred.of(n, y0)
-    case Nt.Prim.nat_pred{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.nat_pred{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_add{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_add{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_add{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_add{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_add{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_sub{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_sub{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_sub{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_sub{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_sub{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_mul{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_div{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_mod{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_mul{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_div{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_mod{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_mul{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_div{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_mod{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_mul{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_div{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_mod{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_mul{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_div{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_mod{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_and{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_and{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_and{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_and{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_and{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_or{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_or{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_or{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_or{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_or{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_xor{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_xor{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_xor{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_xor{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_xor{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_not{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_not{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.u32_not{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_inc{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_inc{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.u32_inc{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_shl{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_shl{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.u32_shl{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_shr{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_shr{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.u32_shr{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_shln{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_shln{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_shln{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_shln{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_shln{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_shrn{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_shrn{} Nt.Number.u32{_} Nt.Number.nat{_}:
-      {==}
-    case Nt.Prim.u32_shrn{} Nt.Number.u32{_} Nt.Number.u32{_}:
-      {==}
-    case Nt.Prim.u32_shrn{} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      {==}
-    case Nt.Prim.u32_shrn{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_to_nat{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_count{+c0} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_to_nat{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.u32_count{+c0} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.u32_to_nat{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_count{+c0} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_from_nat{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_from_nat{} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.u32_from_nat{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.u32_fit{_} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_fit{+m} Nt.Number.u32{U32{+w}} _:
-      kind.if(Nat.is_le(m, 32n), Nt.Number.word{m, Sd.Word.resize(32n, m, w)}, Nt.Num.word{m}, Vn.nat.same(m))
-    case Nt.Prim.u32_fit{_} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.word_u32{_} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.word_u32{_} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.word_u32{+m} Nt.Number.word{+n, +w} _:
-      kind.if(Nat.is_eq(m, n), Nt.Number.u32{U32{Sd.Word.resize(n, 32n, w)}}, Nt.Num.u32{}, {==})
-    case Nt.Prim.word_nat{+m} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.word_nat{+m} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.word_nat{+m} Nt.Number.word{+n, +w} _:
-      kind.if(Nat.is_eq(m, n), Nt.Number.nat{Word.to_nat(n, w)}, Nt.Num.nat{}, {==})
-    case Nt.Prim.u32_word{} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.u32_word{} Nt.Number.u32{U32{_}} _:
-      {==}
-    case Nt.Prim.u32_word{} Nt.Number.word{_, _} _:
-      {==}
-    case Nt.Prim.word_tail{+m} Nt.Number.nat{_} _:
-      {==}
-    case Nt.Prim.word_tail{+m} Nt.Number.u32{_} _:
-      {==}
-    case Nt.Prim.word_tail{+m} Nt.Number.word{+n, +w} +y0:
-      tail.of(m, n, w, y0)
+  match p:
+    case Nt.Prim.f32{+o}:
+      flo.kind(F32.Flo.is_two(o), o, Nt.Number.float(x), Nt.Number.float(y))
+    case Nt.Prim.nat_add{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.nat_add{}, a, b), Nt.Num.nat{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.nat_sub{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.nat_sub{}, a, b), Nt.Num.nat{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.nat_div{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.nat_div{}, a, b), Nt.Num.nat{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.nat_mod{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.nat_mod{}, a, b), Nt.Num.nat{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.nat_mul{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.nat_mul{}, a, b), Nt.Num.nat{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.nat_double{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.nat_double{}, a, b), Nt.Num.nat{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.nat_pred{}:
+      match x:
+        case Nt.Number.nat{+n}: pred.of(n, y)
+        case Nt.Number.u32{_}: {==}
+        case Nt.Number.word{_, _}: {==}
+    case Nt.Prim.u32_add{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_add{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_sub{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_sub{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_mul{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_mul{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_div{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_div{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_mod{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_mod{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_and{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_and{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_or{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_or{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_xor{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_xor{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_not{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_not{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_inc{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_inc{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_shl{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_shl{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_shr{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_shr{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_shln{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_shln{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_shrn{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_shrn{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_to_nat{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_to_nat{}, a, b), Nt.Num.nat{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_count{+c0}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_count{c0}, a, b), Nt.Num.nat{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_from_nat{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_from_nat{}, a, b), Nt.Num.u32{}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.u32_fit{+m}:
+      match x:
+        case Nt.Number.nat{_}: {==}
+        case Nt.Number.u32{U32{+w}}: kind.if(Nat.is_le(m, Nms.n32()), Nt.Number.word{m, Sd.Word.resize(Nms.n32(), m, w)}, Nt.Num.word{m}, Vn.nat.same(m))
+        case Nt.Number.word{_, _}: {==}
+    case Nt.Prim.word_u32{+m}:
+      match x:
+        case Nt.Number.nat{_}: {==}
+        case Nt.Number.u32{_}: {==}
+        case Nt.Number.word{+n, +w}: kind.if(Nat.is_eq(m, n), Nt.Number.u32{U32{Sd.Word.resize(n, Nms.n32(), w)}}, Nt.Num.u32{}, {==})
+    case Nt.Prim.word_nat{+m}:
+      match x:
+        case Nt.Number.nat{_}: {==}
+        case Nt.Number.u32{_}: {==}
+        case Nt.Number.word{+n, +w}: kind.if(Nat.is_eq(m, n), Nt.Number.nat{Word.to_nat(n, w)}, Nt.Num.nat{}, {==})
+    case Nt.Prim.u32_word{}:
+      ok.xy(x, y, a => b => Gives(Nt.Prim.run(Nt.Prim.u32_word{}, a, b), Nt.Num.word{Nms.n32()}),
+        _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => {==}, _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => {==}, _ => _ => _ => _ => {==})
+    case Nt.Prim.word_tail{+m}:
+      match x:
+        case Nt.Number.nat{_}: {==}
+        case Nt.Number.u32{_}: {==}
+        case Nt.Number.word{+n, +w}: tail.of(m, n, w, y)
 
 # two numbers that lt compares are of one kind
 def lt.word(b: Bool, +n: Nat, +m: Nat, -i: Nat, -j: Nat, -c: Bool, e: {Nat.is_eq(n, m) == b : Bool}, h: {Nt.Rel.word(b, Nt.Rel.lt{}, i, j) == Some{c} : Maybe<&2, Bool>}) -> R.True(Nat.is_eq(m, n)):

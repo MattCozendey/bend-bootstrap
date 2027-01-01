@@ -26,7 +26,7 @@ import ./call_does.bend as Do
 import ./step_words.bend as Sw
 import ./val_kit.bend as Vk
 import ./name_ops.bend as Os
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 
 # One operation
 # -------------
@@ -157,7 +157,7 @@ def one.runs(+o: Fl.Op, +n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env:
   (f, g3) = g2
   (d, g4) = g3
   (t, l) = g4
-  Rk.step(p, x, n, q, Fl.State{Fl.Code.op{o, Fl.Code.ret{Fl.Atom.loc{n0}}}, env, fs}, Fl.State{Fl.Code.ret{Fl.Atom.loc{n0}}, Fl.Val.snoc(env, u), fs}, op.next(p, o, Fl.Code.ret{Fl.Atom.loc{n0}}, env, fs, u, r, f),
+  Rk.step(p, x, n, q, Fl.State{Fl.Code.op{o, Fl.Code.ret{Fl.Atom.loc{n0}}}, env, fs}, Fl.State{Fl.Code.ret{Fl.Atom.loc{n0}}, Fl.Val.snoc(env, u), fs}, op.next(p, o, Fl.Code.ret{Fl.Atom.loc{n0}}, env, fs, u, r, f), {==},
     Sw.gets.ever(x, n, Cd.Step.ret(v, kf), 4n, R.Hands(v, kf), Fs.State.words(Fl.State{Fl.Code.op{o, Fl.Code.ret{Fl.Atom.loc{n0}}}, env, fs}), {==},
       W.le.trans(Fs.State.words(Fl.State{Fl.Code.op{o, Fl.Code.ret{Fl.Atom.loc{n0}}}, env, fs}), Sp.Val.words(v, False{}), R.Hands(v, kf), l, le.more(Sp.Val.words(v, False{}), Sp.Frames.words(kf))), k),
     ret.runs(p, x, n, q, Fl.Val.snoc(env, u), fs, kf, Fl.Atom.loc{n0}, u, v, new(u), d, t, b, k))
@@ -182,7 +182,7 @@ def cmp.runs(+c: Bool, +c2: Bool, +n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: 
   k: Ends(x, n, Do.choose(c2, Nu.Name.val(Nt.Name.lt()), Do.choose(c, Nu.Name.val(Nt.Name.eq()), Nu.Name.val(Nt.Name.gt()))), kf)) -> N.Runs(p, x, n, q, Fl.State{Dr.Does.code(Fc.Does.cmp{}, n0), env, fs}):
   Rk.step(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.pick{Nt.Rel.eq{}, Fl.Atom.loc{0n}, Dr.Last.atom(n0), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.eq())}, Fl.Atom.imm{Fl.Val.nullary(Nt.Name.gt())}}, Fl.Code.op{Fl.Op.pick{Nt.Rel.lt{}, Fl.Atom.loc{0n}, Dr.Last.atom(n0), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.lt())}, Fl.Atom.loc{n0}}, Fl.Code.ret{Fl.Atom.loc{1n+n0}}}}, env, fs}, Fl.State{Fl.Code.op{Fl.Op.pick{Nt.Rel.lt{}, Fl.Atom.loc{0n}, Dr.Last.atom(n0), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.lt())}, Fl.Atom.loc{n0}}, Fl.Code.ret{Fl.Atom.loc{1n+n0}}}, Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), fs},
     op.next(p, Fl.Op.pick{Nt.Rel.eq{}, Fl.Atom.loc{0n}, Dr.Last.atom(n0), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.eq())}, Fl.Atom.imm{Fl.Val.nullary(Nt.Name.gt())}}, Fl.Code.op{Fl.Op.pick{Nt.Rel.lt{}, Fl.Atom.loc{0n}, Dr.Last.atom(n0), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.lt())}, Fl.Atom.loc{n0}}, Fl.Code.ret{Fl.Atom.loc{1n+n0}}}, env, fs, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt())), pick.run(Nt.Rel.eq{}, env, Fl.Atom.loc{0n}, Dr.Last.atom(n0), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.eq())}, Fl.Atom.imm{Fl.Val.nullary(Nt.Name.gt())}, a, b, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()), c, e1, e2, {==}, {==}, q1),
-      second.fine(True{}, env, Dr.Last.atom(n0), b, e2)), Rk.ever.zero(x),
+      second.fine(True{}, env, Dr.Last.atom(n0), b, e2)), {==}, Rk.ever.zero(x),
     one.runs(Fl.Op.pick{Nt.Rel.lt{}, Fl.Atom.loc{0n}, Dr.Last.atom(n0), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.lt())}, Fl.Atom.loc{n0}}, 1n+n0, p, x, n, q, Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), fs, kf, Do.choose(c2, Nu.Name.val(Nt.Name.lt()), Do.choose(c, Nu.Name.val(Nt.Name.eq()), Nu.Name.val(Nt.Name.gt()))),
       pick.does(Nt.Rel.lt{}, Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Fl.Atom.loc{0n}, Dr.Last.atom(n0), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.lt())}, Fl.Atom.loc{n0}, a, b, Fl.Val.nullary(Nt.Name.lt()), pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt())), Nu.Name.val(Nt.Name.lt()), Do.choose(c, Nu.Name.val(Nt.Name.eq()), Nu.Name.val(Nt.Name.gt())), c2, R.Cx.env(x), Fl.Code.ret{Fl.Atom.loc{1n+n0}}, fs,
         Ki.fst({Fl.Atom.val(Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Fl.Atom.loc{0n}) == Some{Fl.Number.val(a)} : Maybe<&2, Fl.Val>}, {Fl.Atom.val(Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Dr.Last.atom(n0)) == Some{Fl.Number.val(b)} : Maybe<&2, Fl.Val>}, old), Ki.snd({Fl.Atom.val(Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Fl.Atom.loc{0n}) == Some{Fl.Number.val(a)} : Maybe<&2, Fl.Val>}, {Fl.Atom.val(Fl.Val.snoc(env, pick(c, Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()))), Dr.Last.atom(n0)) == Some{Fl.Number.val(b)} : Maybe<&2, Fl.Val>}, old), {==}, new, {==}, pick.den(c, R.Cx.env(x), Fl.Val.nullary(Nt.Name.eq()), Fl.Val.nullary(Nt.Name.gt()), Nu.Name.val(Nt.Name.eq()), Nu.Name.val(Nt.Name.gt()), {==}, {==}), {==},
@@ -194,7 +194,7 @@ def cmp.runs(+c: Bool, +c2: Bool, +n0: Nat, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: 
 # an operation, then the code c, which ends with v
 def op.runs(+o: Fl.Op, +c: Fl.Code, +p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +u: Fl.Val, +v: Cd.Val, r: {Fl.Op.run(o, env) == Some{u} : Maybe<&2, Fl.Val>}, f: R.True(Fl.Op.is_fine(o, env)),
   l: W.Le(Fs.State.words(Fl.State{Fl.Code.op{o, c}, env, fs}), Sp.Val.words(v, False{})), k: Ends(x, n, v, kf), next: N.Runs(p, x, n, q, Fl.State{c, Fl.Val.snoc(env, u), fs})) -> N.Runs(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}):
-  Rk.step(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}, Fl.State{c, Fl.Val.snoc(env, u), fs}, op.next(p, o, c, env, fs, u, r, f),
+  Rk.step(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}, Fl.State{c, Fl.Val.snoc(env, u), fs}, op.next(p, o, c, env, fs, u, r, f), {==},
     Sw.gets.ever(x, n, Cd.Step.ret(v, kf), 4n, R.Hands(v, kf), Fs.State.words(Fl.State{Fl.Code.op{o, c}, env, fs}), {==},
       W.le.trans(Fs.State.words(Fl.State{Fl.Code.op{o, c}, env, fs}), Sp.Val.words(v, False{}), R.Hands(v, kf), l, le.more(Sp.Val.words(v, False{}), Sp.Frames.words(kf))), k), next)
 

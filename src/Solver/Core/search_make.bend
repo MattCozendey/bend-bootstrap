@@ -6,6 +6,8 @@ import ./search_kit.bend as K
 import ./search_goal.bend as G
 import ./search_law.bend as Lw
 import ./search_run.bend as Sr
+import ../../Shared/ctrl.bend as Ct
+import ./rest.bend as Y
 
 # Search: programs, in the store
 # ==============================
@@ -152,12 +154,14 @@ def Cases.on(-R: Type, x: Cases, k: K.Q -> List<&2, Case> -> R) -> R:
     case Cases{q, cs}:
       k(q, cs)
 
+def List.at.go(xs: List<&2, U32>, hit: Bool, +val: U32, +i: U32) -> U32:
+  match xs hit:
+    case _ True{}: val
+    case Nil{} False{}: 0
+    case Con{x, rest} False{}: List.at.go(rest, U32.is_zero(i), x, U32.sub(i, 1))
+
 def List.at(xs: List<&2, U32>, +i: U32) -> U32:
-  match xs:
-    case Nil{}:
-      0
-    case Con{x, rest}:
-      Bool.pick(U32, U32.is_zero(i), x, List.at(rest, U32.sub(i, 1)))
+  List.at.go(xs, False{}, 0, i)
 
 # the case of the number m for the law type t. h: a number that says which values it has. 0n for a: there is none
 def Case.of(n: Nat, q: K.Q, +t: U32, +h: U32, +nat: U32) -> Cases:
@@ -179,19 +183,24 @@ def Case.of(n: Nat, q: K.Q, +t: U32, +h: U32, +nat: U32) -> Cases:
             q => K.On(Cases, K.Q.inst(q, b, Con{List.at(vs, U32.mod(U32.shrn(h, 8n), len)), Nil{}}), q => +b2 =>
             Case.of(p, q, b2, Bool.pick(U32, U32.is_zero(h), 0, U32.add(U32.mul(h, 1664525), 1013904223)), nat))))))))
 
+def Case.has.go(cs: List<&2, Case>, hit: Bool, +a: U32, +b: U32) -> Bool:
+  match cs hit:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{Case{x, y}, rest} False{}: Case.has.go(rest, Bool.and(U32.is_eq(a, x), U32.is_eq(b, y)), a, b)
+
 def Case.has(cs: List<&2, Case>, +a: U32, +b: U32) -> Bool:
-  match cs:
-    case Nil{}:
-      False{}
-    case Con{Case{x, y}, rest}:
-      Bool.or(Bool.and(U32.is_eq(a, x), U32.is_eq(b, y)), Case.has(rest, a, b))
+  Case.has.go(cs, False{}, a, b)
+
+def Case.add.if(has: Bool, cs: List<&2, Case>, a: U32, b: U32) -> List<&2, Case>:
+  match has:
+    case True{}: cs
+    case False{}: Con{Case{a, b}, cs}
 
 def Case.add(new: List<&2, Case>, +cs: List<&2, Case>) -> List<&2, Case>:
   match new:
-    case Con{Case{+a, +b}, _}:
-      Bool.pick(List<&2, Case>, Case.has(cs, a, b), cs, Con{Case{a, b}, cs})
-    case Nil{}:
-      cs
+    case Con{Case{+a, +b}, _}: Case.add.if(Case.has(cs, a, b), cs, a, b)
+    case Nil{}: cs
 
 # the cases of the numbers from m on, until there are most of them; the last one first
 def Cases.of(n: Nat, q: K.Q, +t: U32, +m: U32, +most: U32, +nat: U32, +cs: List<&2, Case>) -> Cases:
@@ -209,8 +218,23 @@ def Cases.of(n: Nat, q: K.Q, +t: U32, +m: U32, +most: U32, +nat: U32, +cs: List<
 # -------------
 
 # what two sides say: 0 they are the same, 1 they never are, 2 nothing, or else the hole that comes next
+def Says.join.lt2(c: Bool, a: U32, b: U32) -> U32:
+  match c:
+    case True{}: b
+    case False{}: U32.max(a, b)
+
+def Says.join.lt1(c: Bool, +a: U32, +b: U32) -> U32:
+  match c:
+    case True{}: a
+    case False{}: Says.join.lt2(U32.is_lt(2, b), a, b)
+
+def Says.join.eq(c: Bool, +a: U32, +b: U32) -> U32:
+  match c:
+    case True{}: 1
+    case False{}: Says.join.lt1(U32.is_lt(2, a), a, b)
+
 def Says.join(+a: U32, +b: U32) -> U32:
-  Bool.pick(U32, Bool.or(U32.is_eq(a, 1), U32.is_eq(b, 1)), 1, Bool.pick(U32, U32.is_lt(2, a), a, Bool.pick(U32, U32.is_lt(2, b), b, U32.max(a, b))))
+  Says.join.eq(Bool.or(U32.is_eq(a, 1), U32.is_eq(b, 1)), a, b)
 
 # whether a value is made by a constructor
 def Is.made(+t: U32) -> Bool:
@@ -403,12 +427,14 @@ def Fields.holes(n: Nat, fs: List<&2, G.V>, q: K.Q, +vs: List<&2, G.V>, +t: U32,
       G.Vars.on(Made, G.Vars.swap(rest, q, f, call), q => +rest2 =>
       Fields.holes(p, rest2, q, vs, t2, next, news))))
 
+def Arm.at.go(xs: List<&2, G.Arm>, hit: Bool, +val: Maybe<&2, G.Arm>, +i: U32) -> Maybe<&2, G.Arm>:
+  match xs hit:
+    case _ True{}: val
+    case Nil{} False{}: None{}
+    case Con{+x, rest} False{}: Arm.at.go(rest, U32.is_zero(i), Some{x}, U32.sub(i, 1))
+
 def Arm.at(xs: List<&2, G.Arm>, +i: U32) -> Maybe<&2, G.Arm>:
-  match xs:
-    case Nil{}:
-      None{}
-    case Con{+x, rest}:
-      Bool.pick(Maybe<&2, G.Arm>, U32.is_zero(i), Some{x}, Arm.at(rest, U32.sub(i, 1)))
+  Arm.at.go(xs, False{}, None{}, i)
 
 def Args.first(xs: List<&2, U32>) -> U32:
   List.at(xs, 0)
@@ -484,12 +510,25 @@ def Arms.holes(xs: List<&2, G.Arm>, q: K.Q, +root: U32, +next: U32, +news: List<
       Arms.holes(rest, q, root, next, news, Con{G.Made{lab, r}, ts}, x, ds)))))
 
 # the variable of the context that is the argument i of the program, whole
+def Vars.whole.go(vs: List<&2, G.V>, hit: Bool, +val: U32, +i: U32) -> U32:
+  match vs hit:
+    case _ True{}: val
+    case Nil{} False{}: 0
+    case Con{G.V{+v, _, _, +org, +sub}, rest} False{}: Vars.whole.go(rest, Bool.and(U32.is_eq(org, i), U32.is_zero(sub)), v, i)
+
 def Vars.whole(vs: List<&2, G.V>, +i: U32) -> U32:
-  match vs:
-    case Nil{}:
-      0
-    case Con{G.V{+v, _, _, +org, +sub}, rest}:
-      Bool.pick(U32, Bool.and(U32.is_eq(org, i), U32.is_zero(sub)), v, Vars.whole(rest, i))
+  Vars.whole.go(vs, False{}, 0, i)
+
+def Known.erased(zero_at: Bool, +vs: List<&2, G.V>, +env: List<&2, U32>, +i: U32) -> U32:
+  match zero_at:
+    case True{}: List.at(env, U32.sub(i, 1))
+    case False{}: Vars.whole(vs, i)
+
+def Known.arg(is_at: Bool, zero_r: Bool, +part: U32, +at: U32, +vs: List<&2, G.V>, +env: List<&2, U32>, +i: U32) -> U32:
+  match is_at zero_r:
+    case True{} _: part
+    case False{} True{}: Known.erased(U32.is_zero(at), vs, env, i)
+    case False{} False{}: 0
 
 # the call f of the type t, with a new hole for each argument. In the place at stands the variable part. An argument
 # that is erased is the same one as in the program, or the one that env has
@@ -504,7 +543,7 @@ def Args.holes(n: Nat, q: K.Q, +vs: List<&2, G.V>, +f: U32, +t: U32, +i: U32, +a
         Made{q, Bool.pick(U32, U32.is_eq(same, 1), f, 0), news, next}),
         q => K.Row(Made, q, w, q => +u => +a => +b => _ =>
         +r = S.Quan.of(u)
-        +known = Bool.pick(U32, U32.is_eq(i, at), part, Bool.pick(U32, U32.is_zero(r), Bool.pick(U32, U32.is_zero(at), List.at(env, U32.sub(i, 1)), Vars.whole(vs, i)), 0))
+        +known = Known.arg(U32.is_eq(i, at), U32.is_zero(r), part, at, vs, env, i)
         K.If(Made, K.is_some(known), q,
           q => K.On(Made, K.Q.app(q, r, f, known), q => +f2 =>
           K.On(Made, K.Q.inst(q, b, Con{known, Nil{}}), q => +t2 =>
@@ -528,12 +567,17 @@ def Fit.on(-R: Type, x: Fit, k: K.Q -> Bool -> List<&2, U32> -> R) -> R:
     case Fit{q, ok, env}:
       k(q, ok, env)
 
+def List.put.go(xs: List<&2, U32>, here: Bool, +i: U32, +x: U32) -> List<&2, U32>:
+  match xs here:
+    case Nil{} _: Nil{}
+    case Con{_, rest} True{}: Con{x, rest}
+    case Con{+y, Nil{}} False{}: Con{y, Nil{}}
+    case Con{+y, Con{+y2, +rest2}} False{}: Con{y, List.put.go(Con{y2, rest2}, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1), x)}
+
 def List.put(xs: List<&2, U32>, +i: U32, +x: U32) -> List<&2, U32>:
   match xs:
-    case Nil{}:
-      Nil{}
-    case Con{+y, +rest}:
-      Bool.pick(List<&2, U32>, U32.is_zero(i), Con{x, rest}, Con{y, List.put(rest, U32.sub(i, 1), x)})
+    case Nil{}: Nil{}
+    case Con{+y, +rest}: List.put.go(Con{y, rest}, U32.is_zero(i), i, x)
 
 # the type p of a def, under its binders, against the type t
 def Fits(n: Nat, q: K.Q, +p: U32, +t: U32, +env: List<&2, U32>) -> Fit:
@@ -631,12 +675,14 @@ def Fits.args(ps: List<&2, U32>, ts: List<&2, U32>, q: K.Q, +env: List<&2, U32>)
       Fit{q, False{}, env}
 
 # no variable of the law is left open: a premise would be one
+def Env.whole.go(env: List<&2, U32>, ok: Bool) -> Bool:
+  match env ok:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{x, rest} True{}: Env.whole.go(rest, Bool.not(U32.is_zero(x)))
+
 def Env.whole(env: List<&2, U32>) -> Bool:
-  match env:
-    case Nil{}:
-      True{}
-    case Con{x, rest}:
-      Bool.and(Bool.not(U32.is_zero(x)), Env.whole(rest))
+  Env.whole.go(env, True{})
 
 def Head(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
   match n:
@@ -648,6 +694,11 @@ def Head(n: Nat, q: K.Q, +t: U32) -> K.Q & U32:
         Head(p, q, f)),
         q => (q, t))
 
+def Law.side.ok(ok: Bool, env: List<&2, U32>) -> Bool:
+  match ok:
+    case False{}: True{}
+    case True{}: Bool.not(Env.whole(env))
+
 # b with what the arguments say of its variables, when a is a call of the program root; or 0
 def Law.side(q: K.Q, +a: U32, +b: U32, +args: List<&2, U32>, +root: U32, +n: U32) -> K.Q & U32:
   K.On(K.Q & U32, Head(64n, q, a), q => +f =>
@@ -655,18 +706,25 @@ def Law.side(q: K.Q, +a: U32, +b: U32, +args: List<&2, U32>, +root: U32, +n: U32
     q => (q, 0),
     q => G.Terms.on(K.Q & U32, Args.of(64n, q, a), q => +ps =>
     Fit.on(K.Q & U32, Fits.args(ps, args, q, List.replicate(U32, U32.to_nat(n), 0)), q => +ok => +env =>
-    K.If(K.Q & U32, Bool.not(Bool.and(ok, Env.whole(env))), q,
+    K.If(K.Q & U32, Law.side.ok(ok, env), q,
       q => (q, 0),
       q => K.Q.inst(q, b, env))))))
 
 # whether each call of the program root in t gets a variable for an argument that is a constructor in args: such a
 # program ends, most of the time
+def Args.less.go(ys: List<&2, U32>, hit: Bool, xs: List<&2, U32>) -> Bool:
+  match ys hit xs:
+    case _ True{} _: True{}
+    case Con{y, more} False{} Con{x, rest}: Args.less.go(more, Bool.and(S.Ref.is(y, S.K.FVR()), S.Ref.is_pair(x)), rest)
+    case _ False{} _: False{}
+
 def Args.less(ys: List<&2, U32>, xs: List<&2, U32>) -> Bool:
-  match ys xs:
-    case Con{y, more} Con{x, rest}:
-      Bool.or(Bool.and(S.Ref.is(y, S.K.FVR()), S.Ref.is_pair(x)), Args.less(more, rest))
-    case _ _:
-      False{}
+  Args.less.go(ys, False{}, xs)
+
+def Is.less.bad(same: Bool, ys: List<&2, U32>, args: List<&2, U32>) -> Bool:
+  match same:
+    case False{}: False{}
+    case True{}: Bool.not(Args.less(ys, args))
 
 def Is.less(n: Nat, q: K.Q, +t: U32, +args: List<&2, U32>, +root: U32) -> K.Q & U32:
   match n:
@@ -676,7 +734,7 @@ def Is.less(n: Nat, q: K.Q, +t: U32, +args: List<&2, U32>, +root: U32) -> K.Q & 
       K.If(K.Q & U32, K.is_call(t), q,
         q => K.On(K.Q & U32, Head(64n, q, t), q => +f =>
         G.Terms.on(K.Q & U32, Args.of(64n, q, t), q => +ys =>
-        K.If(K.Q & U32, Bool.and(U32.is_eq(f, S.Ref.ref(root)), Bool.not(Args.less(ys, args))), q,
+        K.If(K.Q & U32, Is.less.bad(U32.is_eq(f, S.Ref.ref(root)), ys, args), q,
           q => (q, 0),
           q => K.Row(K.Q & U32, q, t, q => _ => +g => +x => _ =>
           K.If(K.Q & U32, Bool.or(U32.is_eq(g, S.Ref.ref(root)), Bool.and(K.is_call(g), U32.is_eq(f, S.Ref.ref(root)))), q,
@@ -794,19 +852,26 @@ def Moves.calls(ks: List<&2, U32>) -> List<&2, Move>:
     case Con{k, rest}:
       Con{Move.call{k}, Moves.calls(rest)}
 
+def Moves.cons.if(ok: Bool, xs: List<&2, G.Arm>) -> List<&2, Move>:
+  match ok:
+    case True{}: Moves.cons(List.length(&2, G.Arm, xs), 0)
+    case False{}: Nil{}
+
 # the values that can stand for the type t
 def Moves.made(q: K.Q, +vs: List<&2, G.V>, +t: U32, +l: U32) -> Moves:
   K.On(Moves, K.Q.weak(q, t), q => +w =>
   K.If(Moves, S.Ref.is(w, S.K.SIG()), q,
     q => G.Arms.on(Moves, Cons.of(q, vs, w, l), q => +ok => +xs =>
-    Moves{q, Bool.pick(List<&2, Move>, ok, Moves.cons(List.length(&2, G.Arm, xs), 0), Nil{})}),
+    Moves{q, Moves.cons.if(ok, xs)}),
     q => K.If(Moves, S.Ref.is(w, S.K.ENU()), q,
       q => G.Terms.on(Moves, Labels.go(64n, q, S.Labels.list(w)), q => +ls =>
       Moves{q, Moves.labs(ls)}),
       q => Moves{q, Bool.pick(List<&2, Move>, S.Ref.is(w, S.K.EQL()), Con{Move.lab{0}, Nil{}}, Nil{})})))
 
 def List.if(-A: Data, c: Bool, xs: List<&2, A>) -> List<&2, A>:
-  Bool.pick(List<&2, A>, c, xs, Nil{})
+  match c:
+    case True{}: xs
+    case False{}: Nil{}
 
 # all moves for a goal, the ones that are tried first first. calls: the defs that may be called. laws: those of the
 # program. deep: the hole is no argument, so it may be split

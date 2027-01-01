@@ -4,11 +4,12 @@
 # It depends on the defs of the names that Prims.names gives, and so do these names.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Prims/impl.bend as Pm
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../impl.bend as Eg
+import ../core.bend as Eg
 
 # whether the def c is p, when f is what its body says; and then whether the next
 # ones are what they should be
@@ -47,7 +48,7 @@ def are.fit(+px: List<&2, Word(8n)>, f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, +m: Nat,
   r: {Pm.Prims.are(px, 1n+m, t, us, rest) == Pm.Prims.are(px, 1n+m, u, us, rest) : Bool}) -> {Are(px, f, p, m, t, us, rest) == Are(px, f, p, m, u, us, rest) : Bool}:
   match f:
     case Some{Pm.Fit{+q, +vs, +cs}}:
-      K.cong2(Bool, Bool, Bool, a => b => Pm.Bool.all(Pm.Bool.all(Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)), x => a), y => b),
+      Kt.cong2(Bool, Bool, Bool, a => b => Pm.Bool.all(Pm.Bool.all(Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)), x => a), y => b),
         Pm.Prims.are(px, m, t, vs, cs), Pm.Prims.are(px, m, u, vs, cs), Pm.Prims.are(px, 1n+m, t, us, rest), Pm.Prims.are(px, 1n+m, u, us, rest), ih(vs, cs, e), r)
     case None{}:
       {==}

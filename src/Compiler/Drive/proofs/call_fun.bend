@@ -6,9 +6,11 @@
 
 import Base
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Fv
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -33,133 +35,40 @@ def No(-v: Cd.Val) -> Data:
 
 # K is stuck
 def no.stuck(u: Cd.Val, -kd: List<&2, Cd.Def>, -d: Bool, -v: Cd.Val, -gs: List<&2, Cd.Frame>, h: No(u)) -> {Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}:
-  match u:
-    case Cd.Val.fun{+e, +c, +us}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.fun{e, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.pap{+k, +e, +us}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.pap{k, e, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cv.val.at.f2(4n, 6n, Cd.Step, u, w => Cd.Step.app(kd, d, w, v, gs), _ => Cd.Step.stuck{},
+    w => r => No(w) -> {r == Cd.Step.stuck{} : Cd.Step}, _ => _ => {==}, {==},
+    +e => +c => +us => h0 => K.ft({Cd.Step.app(kd, d, Cd.Val.fun{e, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h0),
+    +k => +e => +us => h0 => K.ft({Cd.Step.app(kd, d, Cd.Val.pap{k, e, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h0))(h)
 
 # Values of a kind
 # ----------------
 
 def data.no(v: Cd.Val, h: R.True(Cd.Val.is_data(v))) -> No(v):
-  match v:
-    case Cd.Val.fun{+e, +c, +us}:
-      K.ff(No(Cd.Val.fun{e, c, us}), h)
-    case Cd.Val.pap{+k, +e, +us}:
-      K.ff(No(Cd.Val.pap{k, e, us}), h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cv.val.at.f2(4n, 6n, Bool, v, is_fun, _ => False{},
+    w => b => R.True(Cd.Val.is_data(w)) -> {b == False{} : Bool}, _ => _ => {==}, {==},
+    +e => +c => +us => h0 => K.ff(No(Cd.Val.fun{e, c, us}), h0),
+    +k => +e => +us => h0 => K.ff(No(Cd.Val.pap{k, e, us}), h0))(h)
 
 def view.no(v: Cd.Val, -c: R.Ctor, h: {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}) -> No(v):
-  match v:
-    case Cd.Val.fun{+e, +f, +us}:
-      Ki.none.some(R.Ctor, No(Cd.Val.fun{e, f, us}), c, h)
-    case Cd.Val.pap{+k, +e, +us}:
-      Ki.none.some(R.Ctor, No(Cd.Val.pap{k, e, us}), c, h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cv.val.at.f2(4n, 6n, Bool, v, is_fun, _ => False{},
+    w => b => {R.K.view(w) == Some{c} : Maybe<&2, R.Ctor>} -> {b == False{} : Bool}, _ => _ => {==}, {==},
+    +e => +f => +us => h0 => Ki.none.some(R.Ctor, No(Cd.Val.fun{e, f, us}), c, h0),
+    +k => +e => +us => h0 => Ki.none.some(R.Ctor, No(Cd.Val.pap{k, e, us}), c, h0))(h)
 
 def ctor.no(v: Cd.Val, h: R.True(R.K.is_ctor(v))) -> No(v):
-  match v:
-    case Cd.Val.fun{+e, +c, +us}:
-      K.ff(No(Cd.Val.fun{e, c, us}), h)
-    case Cd.Val.pap{+k, +e, +us}:
-      K.ff(No(Cd.Val.pap{k, e, us}), h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cv.val.at.f2(4n, 6n, Bool, v, is_fun, _ => False{},
+    w => b => R.True(R.K.is_ctor(w)) -> {b == False{} : Bool}, _ => _ => {==}, {==},
+    +e => +c => +us => h0 => K.ff(No(Cd.Val.fun{e, c, us}), h0),
+    +k => +e => +us => h0 => K.ff(No(Cd.Val.pap{k, e, us}), h0))(h)
 
 def fields.no(-n: Nat, v: Cd.Val, -xs: Cd.Val, h: R.Is(Cd.Val.fields(1n+n, v), xs)) -> No(v):
-  match v:
-    case Cd.Val.fun{+e, +c, +us}:
-      Sy.no.use(No(Cd.Val.fun{e, c, us}), xs, h)
-    case Cd.Val.pap{+k, +e, +us}:
-      Sy.no.use(No(Cd.Val.pap{k, e, us}), xs, h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cv.val.at.f2(4n, 6n, Bool, v, is_fun, _ => False{},
+    w => b => R.Is(Cd.Val.fields(1n+n, w), xs) -> {b == False{} : Bool}, _ => _ => {==}, {==},
+    +e => +c => +us => h0 => Sy.no.use(No(Cd.Val.fun{e, c, us}), xs, h0),
+    +k => +e => +us => h0 => Sy.no.use(No(Cd.Val.pap{k, e, us}), xs, h0))(h)
 
 def row.no(xs: Cd.Val) -> No(D.K.row(xs)):
-  match xs:
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cv.val.at.f(9n, Bool, xs, w => is_fun(D.K.row(w)), _ => False{}, _ => b => {b == False{} : Bool}, _ => {==}, {==}, Unit{})
 
 def num.no(+z: Nt.Number) -> No(D.K.num(z)):
   data.no(D.K.num(z), V.num.data(z))
@@ -174,103 +83,38 @@ def Imm.is_fun(w: Fl.Val) -> Bool:
 
 def thunk.no(u: Nat, -v: Cd.Val, h: R.Is(D.Thunk.den(u), v)) -> No(v):
   match u:
-    case 0n:
-      Sy.no.use(No(v), v, h)
-    case 1n:
-      Sy.no.use(No(v), v, h)
-    case 2n:
-      Sy.no.use(No(v), v, h)
-    case 3n:
-      Sy.no.use(No(v), v, h)
-    case 4n:
-      Sy.no.use(No(v), v, h)
-    case 5n:
-      Sy.no.use(No(v), v, h)
-    case 6n:
-      Sy.no.use(No(v), v, h)
-    case 7n:
-      Sy.is.use(Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}, z => No(z), v, h, {==})
-    case 8n+_:
-      Sy.no.use(No(v), v, h)
+    case 0n: Sy.no.use(No(v), v, h)
+    case 1n: Sy.no.use(No(v), v, h)
+    case 2n: Sy.no.use(No(v), v, h)
+    case 3n: Sy.no.use(No(v), v, h)
+    case 4n: Sy.no.use(No(v), v, h)
+    case 5n: Sy.no.use(No(v), v, h)
+    case 6n: Sy.no.use(No(v), v, h)
+    case 7n: Sy.is.use(Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}, z => No(z), v, h, {==})
+    case 8n+_: Sy.no.use(No(v), v, h)
 
 def imm.no(w: Fl.Val, -kd: List<&2, Cd.Def>, -v: Cd.Val, h: R.Is(D.Imm.den(kd, w), v), e: {Imm.is_fun(w) == False{} : Bool}) -> No(v):
   match w:
-    case Fl.Val.lab{+j}:
-      Sy.is.use(Cd.Val.lab{j}, z => No(z), v, h, {==})
-    case Fl.Val.rfl{}:
-      Sy.is.use(Cd.Val.rfl{}, z => No(z), v, h, {==})
-    case Fl.Val.opq{}:
-      Sy.is.use(Cd.Val.opq{}, z => No(z), v, h, {==})
-    case Fl.Val.nil{}:
-      Sy.is.use(Cd.Val.nil{}, z => No(z), v, h, {==})
-    case Fl.Val.ctor{+j, Fl.Val.nil{}}:
-      Sy.is.use(D.K.ctor(j, Cd.Val.nil{}), z => No(z), v, h, {==})
-    case Fl.Val.nat{+n}:
-      Sy.is.use(D.K.nat(n), z => No(z), v, h, num.no(Nt.Number.nat{n}))
-    case Fl.Val.u32{+u}:
-      Sy.is.use(D.K.u32(u), z => No(z), v, h, num.no(Nt.Number.u32{u}))
-    case Fl.Val.word{+n, +u}:
-      Sy.is.use(D.K.word(n, u), z => No(z), v, h, num.no(Nt.Number.word{n, u}))
-    case Fl.Val.exp{Nt.Fn.rt{u}, Fl.Val.nil{}}:
-      thunk.no(u, v, h)
-    case Fl.Val.fun{_, _}:
-      K.ft(No(v), e)
-    case Fl.Val.tup{_, _, _}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.odd{_}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.con{_, _}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.def{_, _, _}, _}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.opq{}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.lab{_}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.rfl{}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.opq{}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.tup{_, _, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.ctor{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.nat{_}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.u32{_}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.word{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.odd{_}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.fun{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.exp{_, _}}:
-      Sy.no.use(No(v), v, h)
-    case Fl.Val.exp{Nt.Fn.rt{_}, Fl.Val.con{_, _}}:
-      Sy.no.use(No(v), v, h)
+    case Fl.Val.lab{+j}: Sy.is.use(Cd.Val.lab{j}, z => No(z), v, h, {==})
+    case Fl.Val.rfl{}: Sy.is.use(Cd.Val.rfl{}, z => No(z), v, h, {==})
+    case Fl.Val.opq{}: Sy.is.use(Cd.Val.opq{}, z => No(z), v, h, {==})
+    case Fl.Val.nil{}: Sy.is.use(Cd.Val.nil{}, z => No(z), v, h, {==})
+    case Fl.Val.ctor{+j, us}:
+      Fv.val.at.f(11n, Maybe<&2, Cd.Val>, us, u => D.Imm.den(kd, Fl.Val.ctor{j, u}), _ => None{},
+        _ => m => R.Is(m, v) -> No(v), _ => h0 => Sy.no.use(No(v), v, h0), {==},
+        h0 => Sy.is.use(D.K.ctor(j, Cd.Val.nil{}), z => No(z), v, h0, {==}))(h)
+    case Fl.Val.nat{+n}: Sy.is.use(D.K.nat(n), z => No(z), v, h, num.no(Nt.Number.nat{n}))
+    case Fl.Val.u32{+u}: Sy.is.use(D.K.u32(u), z => No(z), v, h, num.no(Nt.Number.u32{u}))
+    case Fl.Val.word{+n, +u}: Sy.is.use(D.K.word(n, u), z => No(z), v, h, num.no(Nt.Number.word{n, u}))
+    case Fl.Val.exp{Nt.Fn.rt{u}, us}:
+      Fv.val.at.f(11n, Maybe<&2, Cd.Val>, us, x => D.Imm.den(kd, Fl.Val.exp{Nt.Fn.rt{u}, x}), _ => None{},
+        _ => m => R.Is(m, v) -> No(v), _ => h0 => Sy.no.use(No(v), v, h0), {==},
+        h0 => thunk.no(u, v, h0))(h)
+    case Fl.Val.exp{Nt.Fn.def{_, _, _}, _}: Sy.no.use(No(v), v, h)
+    case Fl.Val.fun{_, _}: K.ft(No(v), e)
+    case Fl.Val.tup{_, _, _}: Sy.no.use(No(v), v, h)
+    case Fl.Val.odd{_}: Sy.no.use(No(v), v, h)
+    case Fl.Val.con{_, _}: Sy.no.use(No(v), v, h)
 
 # Names
 # -----

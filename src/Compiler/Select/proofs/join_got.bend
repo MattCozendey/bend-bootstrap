@@ -6,7 +6,6 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -16,6 +15,9 @@ import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Drive/proofs/call_does.bend as Cd
 import ./join_env.bend as E
 import ./join_sym.bend as Y
+import ../../Flow/proofs/view.bend as Fv
+import ../../Native/proofs/view.bend as Nv
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Cells
 # -----
@@ -45,33 +47,7 @@ def Ok(r: Sl.Got, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val) -> Data:
       Hp.Ex(Fl.Val, +g1 => K.P2(Ops(os, g, g1), K.P2(E.Ext(g, g1), K.P2({Fl.Val.length(g1) == m : Nat}, E.Vals(as, e, bs, g1)))))
 
 def at.snoc(g: Fl.Val, +x: Fl.Val) -> {Fl.Val.at(Fl.Val.snoc(g, x), Fl.Val.length(g)) == Some{x} : E.Mv()}:
-  match g:
-    case Fl.Val.con{_, +g1}:
-      at.snoc(g1, x)
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Fv.val.con.ind(~Fl.Val, ~(x0 => z => {Fl.Val.at(Fl.Val.snoc(z, x0), Fl.Val.length(z)) == Some{x0} : E.Mv()}), ~(x0 => {Some{x0} == Some{x0} : E.Mv()}), ~(+_ => {==}), ~(+_ => +_ => +_ => ih => ih), ~(+_ => {==}), x, g)
 
 def at.level(+g: Fl.Val, +x: Fl.Val, +n: Nat, l: {Fl.Val.length(g) == n : Nat}) -> {Fl.Val.at(Fl.Val.snoc(g, x), n) == Some{x} : E.Mv()}:
   %l : {Fl.Val.at(Fl.Val.snoc(g, x), _) == Some{x} : E.Mv()}
@@ -101,19 +77,13 @@ def then.atom(r: Sl.Got, +a: Fl.Atom, +b: Fl.Atom, +as: Y.Atms(), +e: Fl.Val, +g
         case Tuple{+g1, Tuple{p, Tuple{+x, Tuple{l, w}}}}:
           (g1, (p, (x, (l, ((E.hold.ext(Fl.Atom.val(e, a), g, g1, b, x, h), y), w)))))
 
-def then.ctor(r: Sl.Got, +a: Fl.Atom, +o: Fl.Op, +n: Nat, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val, +v: Fl.Val, +l: {Fl.Val.length(g) == n : Nat}, +h: E.Hold(Fl.Atom.val(e, a), Fl.Val.snoc(g, v), Sl.Loc(n)), +y: E.Kept(a, Sl.Loc(n)), t: {Fl.Op.run(o, g) == Some{v} : E.Mv()}, f: E.T(Fl.Op.is_fine(o, g)), c: Is.ctor(o),
+def then.ctor(r: Sl.Got, +a: Fl.Atom, +o: Fl.Op, +n: Nat, +as: Y.Atms(), +e: Fl.Val, +g: Fl.Val, +v: Fl.Val, +h: E.Hold(Fl.Atom.val(e, a), Fl.Val.snoc(g, v), Sl.Loc(n)), +y: E.Kept(a, Sl.Loc(n)), t: {Fl.Op.run(o, g) == Some{v} : E.Mv()}, f: E.T(Fl.Op.is_fine(o, g)), c: Is.ctor(o),
   k: Ok(r, as, e, Fl.Val.snoc(g, v))) -> Ok(Sl.Got.before([Sl.Loc(n)], [o], r), Con{a, as}, e, g):
   match r:
     case Sl.Got{+bs, +os, +m}:
       match k:
         case Tuple{+g1, Tuple{p, Tuple{+x, Tuple{q, w}}}}:
           (g1, ((v, (t, (f, (c, p)))), (E.ext.trans(g, Fl.Val.snoc(g, v), g1, E.ext.snoc(g, v), x), (q, ((E.hold.ext(Fl.Atom.val(e, a), Fl.Val.snoc(g, v), g1, Sl.Loc(n), x, h), y), w)))))
-
-def pack.pair(+vs: Fl.Val) -> {Fl.Val.pack(Sl.Name.tuple(), vs) == Y.Tupled(vs) : Fl.Val}:
-  {==}
-
-def Pick() -> Type:
-  Nat -> Sl.Got
 
 # the atom a, when it holds the place of a size, is not in a cell
 def Keeps(+a: Fl.Atom, s: Sl.Sym) -> Data:
@@ -144,7 +114,7 @@ def gots.ctor(m: Maybe<&2, Fl.Val>, +a: Fl.Atom, +k: List<&2, Word(8n)>, +bs: Y.
     case Some{+v}:
       match h:
         case Tuple{+p, Tuple{+vs, Tuple{+y, Tuple{+r, t}}}}:
-          then.ctor(Sl.Gots.of(as, env, 1n+n), a, Fl.Op.ctor{k, bs}, n, as, e, g, v, l, (%Equal.sym(E.Mv(), Fl.Atom.val(e, a), Some{v}, q) : E.Hold(_, Fl.Val.snoc(g, v), Sl.Loc(n)); at.level(g, v, n, l)), E.kept.no(Sl.Loc(n), a, o),
+          then.ctor(Sl.Gots.of(as, env, 1n+n), a, Fl.Op.ctor{k, bs}, n, as, e, g, v, (%Equal.sym(E.Mv(), Fl.Atom.val(e, a), Some{v}, q) : E.Hold(_, Fl.Val.snoc(g, v), Sl.Loc(n)); at.level(g, v, n, l)), E.kept.no(Sl.Loc(n), a, o),
             (%Equal.sym(List<&2, Word(8n)>, k, Sl.Name.tuple(), p) : {Fl.Op.run(Fl.Op.ctor{_, bs}, g) == Some{v} : E.Mv()};
             %Equal.sym(E.Mv(), Fl.Atom.vals(g, bs), Some{vs}, y) : {Maybe.map(&2, Fl.Val, Fl.Val, x => Fl.Val.pack(Sl.Name.tuple(), x), _) == Some{v} : E.Mv()};
             %Equal.sym(Fl.Val, v, Y.Tupled(vs), r) : {Some{Fl.Val.pack(Sl.Name.tuple(), vs)} == Some{_} : E.Mv()};
@@ -263,25 +233,13 @@ def op.u32(+p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +j: Nat, +g: Fl.Val, +h: E.T(N
           (%ey : {Maybe.bind(&2, Fl.Val, Fl.Val, Some{x}, x0 => Maybe.bind(&2, Fl.Val, Fl.Val, _, y0 => Fl.Prim.run(p, x0, y0))) == Some{v} : E.Mv()};
           %ex : {Maybe.bind(&2, Fl.Val, Fl.Val, _, x0 => Maybe.bind(&2, Fl.Val, Fl.Val, Fl.Atom.val(g, b), y0 => Fl.Prim.run(p, x0, y0))) == Some{v} : E.Mv()}; r))))
 
-def has.op(o: Fl.Op, +j: Nat, +i: Nat, +g: Fl.Val, -rest: Bool, -ks: List<&2, Sl.Known>, a: Got.op(o, j, g), e: E.T(Sl.Known.has_u32(Con{Sl.Known.op{j, o}, ks}, i)), k: E.T(Sl.Known.has_u32(ks, i)) -> U32.at(i, g)) -> U32.at(i, g):
-  match o:
-    case Fl.Op.prim{+p, +x, +y}:
-      or.go(Nat.is_eq(j, i) && Nt.Num.is_eq(Nt.Prim.num(p), Nt.Num.u32{}), Sl.Known.has_u32(ks, i), U32.at(i, g), e,
-        +t => (%K.eq.nat(j, i, K.and.l(Nat.is_eq(j, i), Nt.Num.is_eq(Nt.Prim.num(p), Nt.Num.u32{}), t)) : U32.at(_, g); op.u32(p, x, y, j, g, K.and.r(Nat.is_eq(j, i), Nt.Num.is_eq(Nt.Prim.num(p), Nt.Num.u32{}), t), a)), k)
-    case Fl.Op.tup{_, _, _}:
-      k(e)
-    case Fl.Op.con{_, _}:
-      k(e)
-    case Fl.Op.whole{_}:
-      k(e)
-    case Fl.Op.ctor{_, _}:
-      k(e)
-    case Fl.Op.fun{_, _}:
-      k(e)
-    case Fl.Op.exp{_, _}:
-      k(e)
-    case Fl.Op.pick{_, _, _, _, _}:
-      k(e)
+def has.op(o: Fl.Op, +j: Nat, +i: Nat, +g: Fl.Val, -ks: List<&2, Sl.Known>, a: Got.op(o, j, g), e: E.T(Sl.Known.has_u32(Con{Sl.Known.op{j, o}, ks}, i)), k: E.T(Sl.Known.has_u32(ks, i)) -> U32.at(i, g)) -> U32.at(i, g):
+  Fv.op.at.f(5n, Bool, o, u => Sl.Known.has_u32(Con{Sl.Known.op{j, u}, ks}, i), _ => Sl.Known.has_u32(ks, i),
+    u => b => Got.op(u, j, g) -> E.T(b) -> (E.T(Sl.Known.has_u32(ks, i)) -> U32.at(i, g)) -> U32.at(i, g),
+    _ => _ => e0 => k0 => k0(e0), {==},
+    p => x => y => a0 => e0 => k0 =>
+      or.go(Nat.is_eq(j, i) && Nt.Num.is_eq(Nt.Prim.num(p), Nt.Num.u32{}), Sl.Known.has_u32(ks, i), U32.at(i, g), e0,
+        +t => (%K.eq.nat(j, i, K.and.l(Nat.is_eq(j, i), Nt.Num.is_eq(Nt.Prim.num(p), Nt.Num.u32{}), t)) : U32.at(_, g); op.u32(p, x, y, j, g, K.and.r(Nat.is_eq(j, i), Nt.Num.is_eq(Nt.Prim.num(p), Nt.Num.u32{}), t), a0)), k0))(a, e, k)
 
 def has.u32(ks: List<&2, Sl.Known>, +i: Nat, +g: Fl.Val, h: Y.Knowns(ks, g), e: E.T(Sl.Known.has_u32(ks, i))) -> U32.at(i, g):
   match ks:
@@ -289,7 +247,7 @@ def has.u32(ks: List<&2, Sl.Known>, +i: Nat, +g: Fl.Val, h: Y.Knowns(ks, g), e: 
       K.ff(U32.at(i, g), e)
     case Con{Sl.Known.op{+j, +o}, +rest}:
       (a, b) = h
-      has.op(o, j, i, g, True{}, rest, a, e, z => has.u32(rest, i, g, b, z))
+      has.op(o, j, i, g, rest, a, e, z => has.u32(rest, i, g, b, z))
     case Con{Sl.Known.u32{+j}, +rest}:
       (a, b) = h
       or.go(Nat.is_eq(j, i), Sl.Known.has_u32(rest, i), U32.at(i, g), e, t => (%K.eq.nat(j, i, t) : U32.at(_, g); a), z => has.u32(rest, i, g, b, z))
@@ -305,57 +263,8 @@ def is.u32(+ks: List<&2, Sl.Known>, a: Fl.Atom, +g: Fl.Val, h: Y.Knowns(ks, g), 
 # ------------------
 
 def loc.same.imm(v: Fl.Val, +i: Nat, h: E.T(Sl.Atom.same(Fl.Atom.imm{v}, Fl.Atom.loc{i}))) -> {Fl.Atom.imm{v} == Fl.Atom.loc{i} : Fl.Atom}:
-  match v:
-    case Fl.Val.lab{+x}:
-      K.ff({Fl.Atom.imm{Fl.Val.lab{x}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Atom.imm{Fl.Val.rfl{}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Atom.imm{Fl.Val.opq{}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.tup{+q, +x, +y}:
-      K.ff({Fl.Atom.imm{Fl.Val.tup{q, x, y}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.nat{+n}:
-      K.ff({Fl.Atom.imm{Fl.Val.nat{n}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.u32{+x}:
-      K.ff({Fl.Atom.imm{Fl.Val.u32{x}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.word{+n, +w}:
-      K.ff({Fl.Atom.imm{Fl.Val.word{n, w}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.odd{+x}:
-      K.ff({Fl.Atom.imm{Fl.Val.odd{x}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.fun{+f, +x}:
-      K.ff({Fl.Atom.imm{Fl.Val.fun{f, x}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.exp{+f, +x}:
-      K.ff({Fl.Atom.imm{Fl.Val.exp{f, x}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.nil{}:
-      K.ff({Fl.Atom.imm{Fl.Val.nil{}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.con{+x, +y}:
-      K.ff({Fl.Atom.imm{Fl.Val.con{x, y}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.lab{+x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.lab{x}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.rfl{}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.opq{}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.tup{+q, +x, +y}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.tup{q, x, y}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.nat{+n}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.nat{n}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.u32{+x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.u32{x}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.word{+n, +w}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.word{n, w}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.odd{+x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.odd{x}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.fun{+f, +x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.fun{f, x}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.exp{+f, +x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.exp{f, x}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.con{+x, +y}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.con{x, y}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.ctor{+j, +x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.ctor{j, x}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} == Fl.Atom.loc{i} : Fl.Atom}, h)
+  Fv.val.at(4n, v, u => Sl.Atom.same(Fl.Atom.imm{u}, Fl.Atom.loc{i}), u => {Fl.Atom.imm{u} == Fl.Atom.loc{i} : Fl.Atom}, h, {==},
+    k => vs => h0 => Fv.val.at(13n, vs, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k, w}}, Fl.Atom.loc{i}), w => {Fl.Atom.imm{Fl.Val.ctor{k, w}} == Fl.Atom.loc{i} : Fl.Atom}, h0, {==}, Unit{}))
 
 def loc.same(a: Fl.Atom, +i: Nat, h: E.T(Sl.Atom.same(a, Fl.Atom.loc{i}))) -> {a == Fl.Atom.loc{i} : Fl.Atom}:
   match a:
@@ -365,57 +274,9 @@ def loc.same(a: Fl.Atom, +i: Nat, h: E.T(Sl.Atom.same(a, Fl.Atom.loc{i}))) -> {a
       loc.same.imm(v, i, h)
 
 def bool.same.imm(v: Fl.Val, +b: Bool, h: E.T(Sl.Atom.same(Fl.Atom.imm{v}, Sl.Atom.bool(b)))) -> {Fl.Atom.imm{v} == Sl.Atom.bool(b) : Fl.Atom}:
-  match v:
-    case Fl.Val.lab{+x}:
-      K.ff({Fl.Atom.imm{Fl.Val.lab{x}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Atom.imm{Fl.Val.rfl{}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Atom.imm{Fl.Val.opq{}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.tup{+q, +x, +y}:
-      K.ff({Fl.Atom.imm{Fl.Val.tup{q, x, y}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.nat{+n}:
-      K.ff({Fl.Atom.imm{Fl.Val.nat{n}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.u32{+x}:
-      K.ff({Fl.Atom.imm{Fl.Val.u32{x}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.word{+n, +w}:
-      K.ff({Fl.Atom.imm{Fl.Val.word{n, w}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.odd{+x}:
-      K.ff({Fl.Atom.imm{Fl.Val.odd{x}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.fun{+f, +x}:
-      K.ff({Fl.Atom.imm{Fl.Val.fun{f, x}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.exp{+f, +x}:
-      K.ff({Fl.Atom.imm{Fl.Val.exp{f, x}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.nil{}:
-      K.ff({Fl.Atom.imm{Fl.Val.nil{}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.con{+x, +y}:
-      K.ff({Fl.Atom.imm{Fl.Val.con{x, y}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.lab{+x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.lab{x}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.rfl{}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.opq{}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.tup{+q, +x, +y}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.tup{q, x, y}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.nat{+n}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.nat{n}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.u32{+x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.u32{x}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.word{+n, +w}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.word{n, w}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.odd{+x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.odd{x}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.fun{+f, +x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.fun{f, x}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.exp{+f, +x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.exp{f, x}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.con{+x, +y}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.con{x, y}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.ctor{+j, +x}}:
-      K.ff({Fl.Atom.imm{Fl.Val.ctor{k, Fl.Val.ctor{j, x}}} == Sl.Atom.bool(b) : Fl.Atom}, h)
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      Equal.cong(List<&2, Word(8n)>, Fl.Atom, j => Fl.Atom.imm{Fl.Val.ctor{j, Fl.Val.nil{}}}, k, Nt.Name.bool(b), Np.same.eq(k, Nt.Name.bool(b), h))
+  Fv.val.at(4n, v, u => Sl.Atom.same(Fl.Atom.imm{u}, Sl.Atom.bool(b)), u => {Fl.Atom.imm{u} == Sl.Atom.bool(b) : Fl.Atom}, h, {==},
+    k => vs => h0 => Fv.val.at(11n, vs, w => Sl.Atom.same(Fl.Atom.imm{Fl.Val.ctor{k, w}}, Sl.Atom.bool(b)), w => {Fl.Atom.imm{Fl.Val.ctor{k, w}} == Sl.Atom.bool(b) : Fl.Atom}, h0, {==},
+      h1 => Equal.cong(List<&2, Word(8n)>, Fl.Atom, j => Fl.Atom.imm{Fl.Val.ctor{j, Fl.Val.nil{}}}, k, Nt.Name.bool(b), Np.same.eq(k, Nt.Name.bool(b), h1))))
 
 def bool.same(a: Fl.Atom, +b: Bool, h: E.T(Sl.Atom.same(a, Sl.Atom.bool(b)))) -> {a == Sl.Atom.bool(b) : Fl.Atom}:
   match a:
@@ -441,84 +302,19 @@ def half.go(+a: Fl.Atom, +c: Fl.Atom, +b: Fl.Atom, +i: Nat, +g: Fl.Val, +x: U32,
         %s : {Fl.Op.run(Fl.Op.prim{Nt.Prim.u32_shr{}, _, c}, g) == Some{v} : E.Mv()}; r))) : {Fl.Atom.val(g, b) == Some{_} : E.Mv()}
       q
 
+def half.prim(p: Nt.Prim, +a: Fl.Atom, +c: Fl.Atom, +ks: List<&2, Sl.Known>, +b: Fl.Atom, +i: Nat, +g: Fl.Val, +x: U32, +k: Y.Knowns(ks, g), +e: {Sl.Known.at(ks, b) == Some{Fl.Op.prim{p, a, c}} : Maybe<&2, Fl.Op>}, +n: {Fl.Val.at(g, i) == Some{Fl.Val.u32{x}} : E.Mv()}, h: E.T(Sl.Op.is_half(Some{Fl.Op.prim{p, a, c}}, Fl.Atom.loc{i}))) -> Halved(b, g, x):
+  Nv.prim.at.f(Nu.n18(), Data, p,
+    it => E.T(Sl.Op.is_half(Some{Fl.Op.prim{it, a, c}}, Fl.Atom.loc{i})),
+    _ => {False{} == True{} : Bool},
+    it => result => @+e: {Sl.Known.at(ks, b) == Some{Fl.Op.prim{it, a, c}} : Maybe<&2, Fl.Op>} -> @h: result -> Halved(b, g, x),
+    _ => +e => h => K.ff(Halved(b, g, x), h), {==},
+    +e => h => half.go(a, c, b, i, g, x, n, loc.same(a, i, h), found.at(ks, b, Fl.Op.prim{Nt.Prim.u32_shr{}, a, c}, g, k, e)))(e, h)
+
 def half.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +b: Fl.Atom, +i: Nat, +g: Fl.Val, +x: U32, +k: Y.Knowns(ks, g), +e: {Sl.Known.at(ks, b) == o : Maybe<&2, Fl.Op>}, +n: {Fl.Val.at(g, i) == Some{Fl.Val.u32{x}} : E.Mv()}, h: E.T(Sl.Op.is_half(o, Fl.Atom.loc{i}))) -> Halved(b, g, x):
   match o:
-    case Some{Fl.Op.prim{+p, +a, +c}}:
-      match p:
-        case Nt.Prim.u32_shr{}:
-          half.go(a, c, b, i, g, x, n, loc.same(a, i, h), found.at(ks, b, Fl.Op.prim{Nt.Prim.u32_shr{}, a, c}, g, k, e))
-        case Nt.Prim.nat_add{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.nat_sub{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.nat_mul{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.nat_double{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.nat_pred{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.nat_div{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.nat_mod{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_add{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_sub{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_mul{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_div{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_mod{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_and{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_or{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_xor{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_not{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_inc{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_shl{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_shln{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_shrn{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_to_nat{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_count{_}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_from_nat{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_fit{_}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.word_u32{_}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.word_nat{_}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.u32_word{}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.word_tail{_}:
-          K.ff(Halved(b, g, x), h)
-        case Nt.Prim.f32{_}:
-          K.ff(Halved(b, g, x), h)
-    case Some{Fl.Op.tup{_, _, _}}:
-      K.ff(Halved(b, g, x), h)
-    case Some{Fl.Op.con{_, _}}:
-      K.ff(Halved(b, g, x), h)
-    case Some{Fl.Op.whole{_}}:
-      K.ff(Halved(b, g, x), h)
-    case Some{Fl.Op.ctor{_, _}}:
-      K.ff(Halved(b, g, x), h)
-    case Some{Fl.Op.fun{_, _}}:
-      K.ff(Halved(b, g, x), h)
-    case Some{Fl.Op.exp{_, _}}:
-      K.ff(Halved(b, g, x), h)
-    case Some{Fl.Op.pick{_, _, _, _, _}}:
-      K.ff(Halved(b, g, x), h)
+    case Some{op}:
+      Fv.op.at(5n, op, u => Sl.Op.is_half(Some{u}, Fl.Atom.loc{i}), u => @+e0: {Sl.Known.at(ks, b) == Some{u} : Maybe<&2, Fl.Op>} -> Halved(b, g, x), h, {==},
+        p => a => c => h0 => e0 => half.prim(p, a, c, ks, b, i, g, x, k, e0, n, h0))(e)
     case None{}:
       K.ff(Halved(b, g, x), h)
 
@@ -545,17 +341,10 @@ def first.go(+a: Fl.Atom, +b: Fl.Atom, +x0: Fl.Atom, +y0: Fl.Atom, +i: Nat, +z: 
         %ey : {Fl.Op.run(Fl.Op.pick{Nt.Rel.lt{}, a, b, x0, _}, g) == Some{v} : E.Mv()}; r))) : {Fl.Atom.val(g, z) == Some{_} : E.Mv()}
       q
 
-def Rels(o: Maybe<&2, Fl.Op>) -> Maybe<&2, Nt.Rel>:
-  match o:
-    case Some{Fl.Op.pick{r, _, _, _, _}}:
-      Some{r}
-    case _:
-      None{}
-
-def first.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +z: Fl.Atom, +i: Nat, +j: Nat, +g: Fl.Val, +x: U32, +y: U32, +k: Y.Knowns(ks, g), +e: {Sl.Known.at(ks, z) == o : Maybe<&2, Fl.Op>}, +nx: {Fl.Val.at(g, j) == Some{Fl.Val.u32{x}} : E.Mv()}, +ny: {Fl.Val.at(g, i) == Some{Fl.Val.u32{y}} : E.Mv()},
-  +h: E.T(Sl.Op.is_first(o, Fl.Atom.loc{i}, Fl.Atom.loc{j}, ks))) -> {Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}:
-  match o:
-    case Some{Fl.Op.pick{Nt.Rel.lt{}, +a, +b, +x0, +y0}}:
+def first.rel(r: Nt.Rel, +a: Fl.Atom, +b: Fl.Atom, +x0: Fl.Atom, +y0: Fl.Atom, +ks: List<&2, Sl.Known>, +z: Fl.Atom, +i: Nat, +j: Nat, +g: Fl.Val, +x: U32, +y: U32, +k: Y.Knowns(ks, g), +e: {Sl.Known.at(ks, z) == Some{Fl.Op.pick{r, a, b, x0, y0}} : Maybe<&2, Fl.Op>}, +nx: {Fl.Val.at(g, j) == Some{Fl.Val.u32{x}} : E.Mv()}, +ny: {Fl.Val.at(g, i) == Some{Fl.Val.u32{y}} : E.Mv()},
+  +h: E.T(Sl.Op.is_first(Some{Fl.Op.pick{r, a, b, x0, y0}}, Fl.Atom.loc{i}, Fl.Atom.loc{j}, ks))) -> {Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}:
+  match r:
+    case Nt.Rel.lt{}:
       +A = Sl.Atom.same(a, Fl.Atom.loc{i})
       +B = Sl.Atom.same(x0, Sl.Atom.bool(True{}))
       +C = Sl.Atom.same(y0, Sl.Atom.bool(False{}))
@@ -564,24 +353,15 @@ def first.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +z: Fl.Atom, +i: Nat,
       +h2 = {K.and.r(B, C && D, h1) : E.T(C && D)}
       first.go(a, b, x0, y0, i, z, g, x, y, loc.same(a, i, K.and.l(A, B && (C && D), h)), half.of(Sl.Known.at(ks, b), ks, b, j, g, x, k, {==}, nx, K.and.r(C, D, h2)), bool.same(x0, True{}, K.and.l(B, C && D, h1)), bool.same(y0, False{}, K.and.l(C, D, h2)), ny,
         found.at(ks, z, Fl.Op.pick{Nt.Rel.lt{}, a, b, x0, y0}, g, k, e))
-    case Some{Fl.Op.pick{Nt.Rel.eq{}, _, _, _, _}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
-    case Some{Fl.Op.pick{Nt.Rel.bit{}, _, _, _, _}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
-    case Some{Fl.Op.tup{_, _, _}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
-    case Some{Fl.Op.con{_, _}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
-    case Some{Fl.Op.whole{_}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
-    case Some{Fl.Op.ctor{_, _}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
-    case Some{Fl.Op.fun{_, _}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
-    case Some{Fl.Op.exp{_, _}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
-    case Some{Fl.Op.prim{_, _, _}}:
-      K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
+    case Nt.Rel.eq{}: K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
+    case Nt.Rel.bit{}: K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
+
+def first.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +z: Fl.Atom, +i: Nat, +j: Nat, +g: Fl.Val, +x: U32, +y: U32, +k: Y.Knowns(ks, g), +e: {Sl.Known.at(ks, z) == o : Maybe<&2, Fl.Op>}, +nx: {Fl.Val.at(g, j) == Some{Fl.Val.u32{x}} : E.Mv()}, +ny: {Fl.Val.at(g, i) == Some{Fl.Val.u32{y}} : E.Mv()},
+  +h: E.T(Sl.Op.is_first(o, Fl.Atom.loc{i}, Fl.Atom.loc{j}, ks))) -> {Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}:
+  match o:
+    case Some{op}:
+      Fv.op.at(6n, op, u => Sl.Op.is_first(Some{u}, Fl.Atom.loc{i}, Fl.Atom.loc{j}, ks), u => @+e0: {Sl.Known.at(ks, z) == Some{u} : Maybe<&2, Fl.Op>} -> {Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h, {==},
+        r => a => b => x0 => y0 => h0 => e0 => first.rel(r, a, b, x0, y0, ks, z, i, j, g, x, y, k, e0, nx, ny, h0))(e)
     case None{}:
       K.ff({Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}, h)
 

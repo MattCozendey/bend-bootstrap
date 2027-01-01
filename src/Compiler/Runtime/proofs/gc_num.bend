@@ -4,37 +4,22 @@
 # A literal is a U32 here, so that nothing counts up to it.
 
 import Base
+import ../../../Shared/proofs/lin.bend as Li
+import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/half.bend as H
 import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as S
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 
-def lit.cmp(a: U32, b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}:
-  match a b:
-    case U32{+x} U32{+y}:
-      Q.cmp.to(32n, x, y)
-
 def lit.le(+a: U32, +b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> Sp.Le(U32.to_nat(a), U32.to_nat(b)):
-  %lit.cmp(a, b) : {Cmp.is_le(_) == True{} : Bool}
+  %Na.cmp.to(a, b) : {Cmp.is_le(_) == True{} : Bool}
   h
 
 def lit.lt(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> Sp.Lt(U32.to_nat(a), U32.to_nat(b)):
-  %lit.cmp(a, b) : {Cmp.is_lt(_) == True{} : Bool}
+  %Na.cmp.to(a, b) : {Cmp.is_lt(_) == True{} : Bool}
   h
-
-def lit.fits(a: U32) -> {N.fits(32n, U32.to_nat(a)) == True{} : Bool}:
-  match a:
-    case U32{+x}:
-      N.eq.fits(32n, N.to(32n, x), Equal.cong(Word(32n), Nat, w => N.to(32n, w), N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))
-
-def lit.from(a: U32) -> {U32.from_nat(U32.to_nat(a)) == a : U32}:
-  match a:
-    case U32{+x}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, U32{x}, N.u32.from(N.to(32n, x)),
-        Equal.cong(Word(32n), U32, w => U32{w}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))
 
 # the number of a sum of 32 bits, when it fits
 def from.to(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {U32.to_nat(U32.from_nat(n)) == n : Nat}:
@@ -53,13 +38,13 @@ def lit.add(+a: U32, +b: U32, +h: {H.carry(a, b) == False{} : Bool}) -> {Nat.add
   +y = U32.to_nat(b)
   +fits = not.false(N.fits(32n, Nat.add(x, y)),
     (%h : {_ == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool};
-     %lit.from(a) : {H.carry(_, b) == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool};
-     %lit.from(b) : {H.carry(U32.from_nat(x), _) == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool};
-     S.carry(x, y, lit.fits(a), lit.fits(b)) : {False{} == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool}))
+     %Na.from.to(a) : {H.carry(_, b) == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool};
+     %Na.from.to(b) : {H.carry(U32.from_nat(x), _) == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool};
+     S.carry(x, y, Na.to.fits(a), Na.to.fits(b)) : {False{} == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool}))
   %from.to(Nat.add(x, y), fits) : {_ == U32.to_nat(U32.add(a, b)) : Nat}
   %S.add(x, y) : {U32.to_nat(_) == U32.to_nat(U32.add(a, b)) : Nat}
-  %Equal.sym(U32, U32.from_nat(x), a, lit.from(a)) : {U32.to_nat(U32.add(_, U32.from_nat(y))) == U32.to_nat(U32.add(a, b)) : Nat}
-  %Equal.sym(U32, U32.from_nat(y), b, lit.from(b)) : {U32.to_nat(U32.add(a, _)) == U32.to_nat(U32.add(a, b)) : Nat}
+  %Equal.sym(U32, U32.from_nat(x), a, Na.from.to(a)) : {U32.to_nat(U32.add(_, U32.from_nat(y))) == U32.to_nat(U32.add(a, b)) : Nat}
+  %Equal.sym(U32, U32.from_nat(y), b, Na.from.to(b)) : {U32.to_nat(U32.add(a, _)) == U32.to_nat(U32.add(a, b)) : Nat}
   {==}
 
 # n times a, and whether it has 32 bits
@@ -114,13 +99,6 @@ def mul.double(n: Nat, +b: Nat) -> {Nat.mul(n, Nat.double(b)) == Nat.double(Nat.
         {Nat.add(Nat.double(b), _) == Nat.double(Nat.add(b, Nat.mul(p, b))) : Nat}
       add.double(b, Nat.mul(p, b))
 
-def mul.one(n: Nat) -> {Nat.mul(n, 1n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.mul(p, 1n), p, mul.one(p))
-
 # n doubled k times
 def Nat.twice(k: Nat, n: Nat) -> Nat:
   match k:
@@ -144,7 +122,7 @@ def page.twice() -> {Nat.twice(13n, 1n) == Nt.Page.words() : Nat}:
 def pages.twice(+n: Nat) -> {Nat.twice(13n, n) == Nat.mul(n, Nt.Page.words()) : Nat}:
   %page.twice() : {Nat.twice(13n, n) == Nat.mul(n, _) : Nat}
   Equal.trans(Nat, Nat.twice(13n, n), Nat.twice(13n, Nat.mul(n, 1n)), Nat.mul(n, Nat.twice(13n, 1n)),
-    Equal.cong(Nat, Nat, x => Nat.twice(13n, x), n, Nat.mul(n, 1n), Equal.sym(Nat, Nat.mul(n, 1n), n, mul.one(n))), mul.twice(13n, n, 1n))
+    Equal.cong(Nat, Nat, x => Nat.twice(13n, x), n, Nat.mul(n, 1n), Equal.sym(Nat, Nat.mul(n, 1n), n, Li.mul.one(n))), mul.twice(13n, n, 1n))
 
 # a doubled k times, and whether it has 32 bits
 def Twice(k: Nat, +a: U32) -> U32:

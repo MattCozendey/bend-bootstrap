@@ -1,5 +1,6 @@
 import Base
 import ../Term/impl.bend as T
+import ../../Shared/tree.bend as Tr
 
 # The heap
 # ========
@@ -14,10 +15,10 @@ type Cell is Data:
 # n: the next free cell; ln: the cells that were found equal to another one, and that one; mk: the cells
 # before it are frozen: they stand for their terms, and nothing shares or changes them any more
 type Heap is Data:
-  Heap{cs: T.Tab<Cell>, n: U32, ln: T.Tab<U32>, mk: U32}
+  Heap{cs: Tr.Tree<Maybe<&2, Cell>>, n: U32, ln: Tr.Tree<Maybe<&2, U32>>, mk: U32}
 
 def Heap.first() -> Heap:
-  Heap{T.Tip{}, 0, T.Tip{}, 0}
+  Heap{Tr.Tree.none{}, 0, Tr.Tree.none{}, 0}
 
 # the most steps of one computation
 def Fuel() -> Nat:
@@ -35,22 +36,17 @@ def Cell.term(c: Maybe<&2, Cell>) -> T.Term:
 def Heap.term(h: Heap, a: U32) -> T.Term:
   match h:
     case Heap{cs, _, _, _}:
-      Cell.term(T.Tab.get(Cell, cs, a))
+      Cell.term(Tr.Tree.get(~Cell, cs, a))
 
 def Heap.cell(h: Heap, a: U32) -> Maybe<&2, Cell>:
   match h:
     case Heap{cs, _, _, _}:
-      T.Tab.get(Cell, cs, a)
+      Tr.Tree.get(~Cell, cs, a)
 
 def Heap.put(h: Heap, a: U32, c: Cell) -> Heap:
   match h:
     case Heap{cs, n, ln, mk}:
-      Heap{T.Tab.put(Cell, cs, a, c), n, ln, mk}
-
-def Heap.freeze(h: Heap) -> Heap:
-  match h:
-    case Heap{cs, +n, _, _}:
-      Heap{cs, n, T.Tip{}, n}
+      Heap{Tr.Tree.add(~Cell, cs, a, c), n, ln, mk}
 
 def Heap.is_frozen(h: Heap, a: U32) -> Bool:
   match h:
@@ -64,7 +60,7 @@ type Hv is Data:
 def Heap.new(h: Heap, t: T.Term) -> Hv:
   match h:
     case Heap{cs, +n, ln, mk}:
-      Hv{Heap{T.Tab.put(Cell, cs, n, Raw{t}), U32.add(n, 1), ln, mk}, T.Adr{n}}
+      Hv{Heap{Tr.Tree.add(~Cell, cs, n, Raw{t}), U32.add(n, 1), ln, mk}, T.Adr{n}}
 
 def Heap.share.adr(frozen: Bool, h: Heap, a: U32) -> Hv:
   match frozen:

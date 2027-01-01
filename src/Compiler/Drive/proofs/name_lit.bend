@@ -7,6 +7,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
+import ../../Code/proofs/view.bend as Cv
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
@@ -83,25 +84,18 @@ def lit.const(v: Cd.Val, in: Bool, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.const
     case Cd.Val.lab{_} False{}:
       {==}
     case Cd.Val.tup{Bk.Quan.Q1{}, +a, +b} True{}:
-      lit.con(Fc.Lit.const(a, False{}), Fc.Lit.const(b, True{}), kd, a, b, lit.const(a, False{}, kd), lit.const(b, True{}, kd))
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, +b} False{}:
-      lit.ctor(Fc.Lit.const(b, True{}), k, kd, b, lit.const(b, True{}, kd))
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.rfl{}, _} False{}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.opq{}, _} False{}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.tup{_, _, _}, _} False{}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.fun{_, _, _}, _} False{}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.exp{_, _}, _} False{}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.pap{_, _, _}, _} False{}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.nil{}, _} False{}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.con{_, _}, _} False{}:
-      Unit{}
+      Cv.val.at.f(0n, Data, a,
+        u => Lit.is(Fc.Lit.const(Cd.Val.tup{Bk.Quan.Q1{}, u, b}, True{}), True{}, kd, Cd.Val.tup{Bk.Quan.Q1{}, u, b}),
+        u => Lit.is(Fc.Fields.con(Fc.Lit.const(u, False{}), Fc.Lit.const(b, True{})), True{}, kd, Cd.Val.tup{Bk.Quan.Q1{}, u, b}),
+        u => R => Lit.is(Fc.Lit.const(u, False{}), False{}, kd, u) -> R,
+        +u => ia => lit.con(Fc.Lit.const(u, False{}), Fc.Lit.const(b, True{}), kd, u, b, ia, lit.const(b, True{}, kd)),
+        {==},
+        +k => ia => lit.con(Fc.Lit.const(Cd.Val.lab{k}, False{}), Fc.Lit.const(b, True{}), kd, Cd.Val.lab{k}, b, ia, lit.const(b, True{}, kd)))(lit.const(a, False{}, kd))
+    case Cd.Val.tup{Bk.Quan.Q1{}, a, +b} False{}:
+      Cv.val.at.f(0n, Data, a,
+        u => Lit.is(Fc.Lit.const(Cd.Val.tup{Bk.Quan.Q1{}, u, b}, False{}), False{}, kd, Cd.Val.tup{Bk.Quan.Q1{}, u, b}),
+        _ => Unit, _ => R => R, _ => Unit{}, {==},
+        +k => lit.ctor(Fc.Lit.const(b, True{}), k, kd, b, lit.const(b, True{}, kd)))
     case Cd.Val.tup{Bk.Quan.Q0{}, _, _} True{}:
       Unit{}
     case Cd.Val.tup{Bk.Quan.Q0{}, _, _} False{}:
@@ -142,41 +136,9 @@ def number.if(s: Nt.Special, -m: Maybe<&2, Fl.Val>, -kd: List<&2, Cd.Def>, -v: C
 
 # the number that a constant is
 def lit.number(v: Cd.Val, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.number(v), False{}, kd, v):
-  match v:
-    case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
-      number.if(Nt.Special.of(k), Fc.Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}), kd, Cd.Val.tup{q, Cd.Val.lab{k}, b}, lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}, kd))
-    case Cd.Val.tup{_, Cd.Val.rfl{}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.opq{}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.tup{_, _, _}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.fun{_, _, _}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.exp{_, _}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.pap{_, _, _}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.nil{}, _}:
-      Unit{}
-    case Cd.Val.tup{_, Cd.Val.con{_, _}, _}:
-      Unit{}
-    case Cd.Val.lab{_}:
-      Unit{}
-    case Cd.Val.rfl{}:
-      Unit{}
-    case Cd.Val.opq{}:
-      Unit{}
-    case Cd.Val.fun{_, _, _}:
-      Unit{}
-    case Cd.Val.exp{_, _}:
-      Unit{}
-    case Cd.Val.pap{_, _, _}:
-      Unit{}
-    case Cd.Val.nil{}:
-      Unit{}
-    case Cd.Val.con{_, _}:
-      Unit{}
+  Cv.val.at.f(3n, Data, v, u => Lit.is(Fc.Lit.number(u), False{}, kd, u), _ => Unit, _ => R => R, _ => Unit{}, {==},
+    +q => +a => +b => Cv.val.at.f(0n, Data, a, u => Lit.is(Fc.Lit.number(Cd.Val.tup{q, u, b}), False{}, kd, Cd.Val.tup{q, u, b}), _ => Unit, _ => R => R, _ => Unit{}, {==},
+      +k => number.if(Nt.Special.of(k), Fc.Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}), kd, Cd.Val.tup{q, Cd.Val.lab{k}, b}, lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}, kd))))
 
 # One name after another
 # ----------------------
@@ -207,25 +169,7 @@ def or.makes(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, -rest: Dr.Tab -> Dr.Named, +x: R.
       k
 
 def const.term(v: Cd.Val, c: R.True(Ks.Val.is_const(v))) -> R.True(Ks.Val.is_term(v)):
-  match v:
-    case Cd.Val.lab{k}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{q, a, b}:
-      {==}
-    case Cd.Val.fun{d, f, vs}:
-      {==}
-    case Cd.Val.exp{f1, vs1}:
-      {==}
-    case Cd.Val.pap{k1, d1, vs2}:
-      {==}
-    case Cd.Val.nil{}:
-      c
-    case Cd.Val.con{a1, b1}:
-      c
+  Cv.val.at.f2(7n, 8n, Type, v, u => R.True(Ks.Val.is_const(u)) -> R.True(Ks.Val.is_term(u)), u => R.True(Ks.Val.is_const(u)) -> R.True(True{}), _ => R => R, _ => _ => {==}, {==}, h => h, _ => _ => h => h)(c)
 
 # the constant v
 def lit.named(v: Cd.Val, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +c: R.True(Ks.Val.is_const(v))) -> A.Makes(Dr.Lit.named(v, t), x, env, r, v):

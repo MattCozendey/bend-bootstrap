@@ -6,18 +6,20 @@
 # that K held the words that the block needs.
 
 import Base
+import ../../../Shared/tree.bend as Tr
+import ../../../Shared/tree_nat.bend as STn
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ../../../Shared/proofs/kit.bend as Wk
 import ./tab_kit.bend as Tk
-import ./tab_ix.bend as Ix
+import ../../../Shared/proofs/tree_nat.bend as Ix
 import ./tab_view.bend as Tv
 import ./tab_names.bend as Tn
 import ./tab_first.bend as Tf
@@ -38,12 +40,12 @@ def ent(p: Nat) -> Dr.Ent:
   Dr.Ent{Some{Fl.Atom.loc{p}}, Dr.Node.any{}, Dr.Sort.any{}, None{}}
 
 # the names of the first n values, by their numbers
-def seq(n: Nat) -> Dr.Ix:
+def seq(n: Nat) -> Tr.Tree<Maybe<&2, Dr.Ent>>:
   match n:
     case 0n:
-      Dr.Ix.tip{}
+      Tr.Tree.none{}
     case 1n+(+p):
-      Dr.Ix.set(seq(p), p, ent(p))
+      STn.Tree.nat.add(~Dr.Ent, seq(p), p, ent(p))
 
 # the same, the last one first
 def ents(n: Nat) -> List<&2, Dr.Ent>:
@@ -78,7 +80,7 @@ def seq.right(n: Nat) -> R.True(D.Ents.are_right(seq(n), n, n)):
     case 0n:
       {==}
     case 1n+(+p):
-      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(seq(1n+p), p), Some{ent(p)}, Ix.set.at(seq(p), p, ent(p))) :
+      %Equal.sym(Maybe<&2, Dr.Ent>, STn.Tree.nat.get(~Dr.Ent, seq(1n+p), p), Some{ent(p)}, Ix.get.same(~Dr.Ent, seq(p), p, ent(p))) :
         R.True(D.Ent.right(_, seq(1n+p), p, 1n+p, j => D.Ents.are_right(seq(1n+p), p, j)))
       K.and.i(Nat.is_eq(1n+p, 1n+p), D.Ents.are_right(seq(1n+p), p, p), Vn.nat.same(1n+p),
         (%Equal.sym(Bool, D.Ents.are_right(seq(1n+p), p, p), D.Ents.are_right(seq(p), p, p), Tv.right.agree(seq(1n+p), seq(p), p, p, Tv.agree.set(seq(p), p, ent(p), p, Wk.le.refl(p)))) : R.True(_); seq.right(p)))

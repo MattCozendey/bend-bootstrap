@@ -4,6 +4,8 @@ import ../../../solver_contract/proofs/vacuous.bend as Vac
 import ../../spec.bend as D
 import ../../../Theory/impl.bend as Th
 import ../solver_laws.bend as Sl
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The laws of the solver are not met by silence
 # =============================================
@@ -107,12 +109,12 @@ def lazy_pages(n: Nat, t: Turn, -fuel: U32, -l: Contract.Limits, p: Sl.Pages.Say
     case 1n+m Turn{i, b, at} Inr{r}:
       lazy_pages(m, Turn{i, b, 1n+at}, fuel, l, r)
 
-def Empty.part(js: List<&2, List<&2, Word(8n)>>, h: Sl.Holds(D.Instance{Nil{}, Nil{}}, Ask(), js)) -> {Th.Names.within(Nil{}, js) == True{} : Bool}:
+def Empty.part(js: Ctx.Names(), h: Sl.Holds(D.Instance{Nil{}, Nil{}}, Ask(), js)) -> Bo.True(Th.Names.within(Nil{}, js)):
   {==}
 
 def lazy_none(
   -rows: Turn -> List<&2, Sl.Row>,
-  p: Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Sl.Holds.more(D.Instance{Nil{}, Nil{}}, Nil{}, js), _ => Sigma<Sl.Sizes, n => Sigma<
+  p: Sigma<Ctx.Names(), js => Sigma<Sl.Holds.more(D.Instance{Nil{}, Nil{}}, Nil{}, js), _ => Sigma<Sl.Sizes, n => Sigma<
     Sl.Sizes.Fit(n, Nil{}, Nil{}),
     _ => Sigma<
       Sl.Comes.found(Lazy(), D.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{}),

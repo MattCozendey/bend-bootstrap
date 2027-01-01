@@ -9,7 +9,7 @@ import ../../Names/impl.bend as Nm
 import ../impl.bend as Pm
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./same.bend as S
+import ../../../Book/Same/proof.bend as S
 import ./call.bend as L
 import ./good.bend as G
 import ./ids.bend as I
@@ -69,8 +69,8 @@ def is.ok(f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, -go: List<&2, Pm.Prim> -> List<&2, 
     case Some{Pm.Fit{+q, +us, +cs}}:
       (hu, hb) = hf
       +same = Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p))
-      +e = I.id.inj(q, p, S.nat.eq(Pm.Prim.id(q), Pm.Prim.id(p), S.all.l(same, u => go(us, cs), h)))
-      good.at(ds, p, q, us, Pm.Ren.names(r, cs), Pm.Ren.name(r, c), T.Mt.ren(r, o), e, hu, hb, hc, ih(us, cs, hr, S.all.r(same, u => go(us, cs), h)))
+      +e = I.id.inj(q, p, S.nat.eq(Pm.Prim.id(q), Pm.Prim.id(p), S.then.l(same, u => go(us, cs), h)))
+      good.at(ds, p, q, us, Pm.Ren.names(r, cs), Pm.Ren.name(r, c), T.Mt.ren(r, o), e, hu, hb, hc, ih(us, cs, hr, S.then.r(same, u => go(us, cs), h)))
 
 def bod.ren(+r: Pm.Ren, m: Maybe<Bk.Def>) -> {L.bod(T.Mdef.ren(r, m)) == T.Mt.ren(r, L.bod(m)) : Maybe<Bk.Term>}:
   match m:
@@ -114,8 +114,8 @@ def are.ok(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, +ds: List<&2, B
       +r = Pm.Px.ren(px)
       +vs = T.Defs.ren(r, ds)
       +first = Pm.Fit.is(fit(px, t, c), p, vs => es => Pm.Prims.are(px, m, t, vs, es))
-      +h1 = S.all.l(first, u => Pm.Prims.are(px, 1n+m, t, ps2, cs2), hp)
-      +h2p = S.all.r(first, u => Pm.Prims.are(px, 1n+m, t, ps2, cs2), hp)
+      +h1 = S.then.l(first, u => Pm.Prims.are(px, 1n+m, t, ps2, cs2), hp)
+      +h2p = S.then.r(first, u => Pm.Prims.are(px, 1n+m, t, ps2, cs2), hp)
       K.both(Sp.Holds.at(t, ds, reach(px, m, t, calls(fit(px, t, c)))), Sp.Holds.at(t, ds, reach(px, 1n+m, t, cs2)), G.Goods(vs, Con{p, ps2}, Pm.Ren.names(r, Con{c, cs2})),
         split(t, ds, reach(px, m, t, calls(fit(px, t, c))), reach(px, 1n+m, t, cs2), h2), ha => hb =>
         (is.ok(fit(px, t, c), p, vs => es => Pm.Prims.are(px, m, t, vs, es), vs, c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Sp.Holds.at(t, ds, reach(px, m, t, es)), r,

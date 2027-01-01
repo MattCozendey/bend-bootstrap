@@ -2,6 +2,7 @@
 # =========================================================
 
 import Base
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
@@ -90,45 +91,9 @@ def full.sf(t: Maybe<&2, Bool>, +es: Gh.G, +v: Nat, -ds: List<&2, Bk.Def>, hs: G
       {==}
 
 def out.hd(u: Bk.Term, -sg: Nm.Trie<Nv.Sig>, -tn: List<&2, Bool>, -me: Maybe<&2, List<&2, Word(8n)>>, -ds: List<&2, Nv.Pend>) -> {Nv.Term.out(sg, u, tn, me, Some{El.Term.takes(El.Term.head(u))}, ds) == Nv.Term.out(sg, u, tn, me, None{}, ds) : Nv.Out}:
-  match u:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.eq(Nv.Out, u,
+    u => Nv.Term.out(sg, u, tn, me, Some{El.Term.takes(El.Term.head(u))}, ds),
+    u => Nv.Term.out(sg, u, tn, me, None{}, ds), {==})
 
 # outside of a def's case tree, the third value is the list of no values
 def ZOk(me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.Val) -> Data:

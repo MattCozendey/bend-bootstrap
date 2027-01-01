@@ -10,6 +10,7 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./eval_num.bend as Nu
 import ./eval_store.bend as Es
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The bodies that a rule rests on
 # ================================
@@ -28,7 +29,7 @@ def Got.open(m: Maybe<Bk.Def>) -> Bool:
       False{}
 
 # the body of a def that has the flag, where no check opens it
-def flagged(-c: St.Ctx, -w: Mg.Rows, -k: U32, -x: S.Def, -o: Bool, -n: Mg.Name, -T: Bk.Term, -u: Bk.Term, sh: {St.Shut(St.Ctx.N(c)) == True{} : Bool}, so: {Bool.and(St.Shut(St.Ctx.N(c)), o) == False{} : Bool},
+def flagged(-c: St.Ctx, -w: Mg.Rows, -k: U32, -x: S.Def, -o: Bool, -n: Mg.Name, -T: Bk.Term, -u: Bk.Term, sh: Bo.True(St.Shut(St.Ctx.N(c))), so: Bo.False(Bool.and(St.Shut(St.Ctx.N(c)), o)),
   g: {Ev.Book.get(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k)) == Some{Bk.Def{n, T, u, True{}}} : Maybe<Bk.Def>}, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> {Es.Part(True{}, o, x) == 0 : U32}:
   match d:
     case St.DefOk.none{e}:
@@ -44,24 +45,24 @@ def flagged(-c: St.Ctx, -w: Mg.Rows, -k: U32, -x: S.Def, -o: Bool, -n: Mg.Name, 
     case St.DefOk.some{i, t, b, f, e, j, T2, v, o2, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       %Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : {Es.Part(True{}, o, _) == 0 : U32}
       Es.part_shut(St.Ctx.N(c), o, i, t, b, f, sh, so, Equal.trans(Bool, U32.is_eq(U32.and(f, 1), 1), o2, True{}, op,
-        (%gb : {Got.open(_) == True{} : Bool}; %Equal.sym(Maybe<Bk.Def>, Ev.Book.get(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k)), Some{Bk.Def{n, T, u, True{}}}, g) : {Got.open(_) == True{} : Bool}; {==})))
+        (%gb : Bo.True(Got.open(_)); %Equal.sym(Maybe<Bk.Def>, Ev.Book.get(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k)), Some{Bk.Def{n, T, u, True{}}}, g) : Bo.True(Got.open(_)); {==})))
 
 # with its body, the def is the one that the rule rests on
 def dep_has(-c: St.Ctx, -w: Mg.Rows, -k: U32, -x: S.Def, -o: Bool, -nm: Mg.Name, en: {Mg.Names.get(St.Ctx.N(c), k) == nm : Mg.Name}, -B: Bk.Term, h: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), nm, B>,
-  so: {Bool.and(St.Shut(St.Ctx.N(c)), o) == False{} : Bool}, d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> St.If<Bool.not(U32.is_zero(Es.Part(True{}, o, x))), Nu.Has<St.Ctx.ds(c), nm, B>>:
+  so: Bo.False(Bool.and(St.Shut(St.Ctx.N(c)), o)), d: St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, x>) -> St.If<Bool.not(U32.is_zero(Es.Part(True{}, o, x))), Nu.Has<St.Ctx.ds(c), nm, B>>:
   match h:
     case St.Dep.is{n, T, o1, e}:
       St.If.yes{Nu.Has{n, T, o1, e}}
     case St.Dep.shut{sh, n, T, u, e}:
       St.If.no{(%Equal.sym(U32, Es.Part(True{}, o, x), 0, flagged(c, w, k, x, o, n, T, u, sh, so,
-        (%Equal.sym(Mg.Name, Mg.Names.get(St.Ctx.N(c), k), nm, en) : {Ev.Book.get(St.Ctx.ds(c), _) == Some{Bk.Def{n, T, u, True{}}} : Maybe<Bk.Def>}; e), d)) : {Bool.not(U32.is_zero(_)) == False{} : Bool}; {==})}
+        (%Equal.sym(Mg.Name, Mg.Names.get(St.Ctx.N(c), k), nm, en) : {Ev.Book.get(St.Ctx.ds(c), _) == Some{Bk.Def{n, T, u, True{}}} : Maybe<Bk.Def>}; e), d)) : Bo.False(Bool.not(U32.is_zero(_))); {==})}
 
 def if_both(b: Bool, -d: Bool, -P: Data, -Q: Data, p: St.If<b, P>, q: St.If<d, Q>) -> St.If<Bool.and(b, d), Ar.Both<P, Q>>:
   match b p q:
     case False{} _ _:
       St.If.no{{==}}
     case True{} St.If.no{e} _:
-      St.If.no{Kt.ft({d == False{} : Bool}, e)}
+      St.If.no{Kt.ft(Bo.False(d), e)}
     case True{} _ St.If.no{e}:
       St.If.no{e}
     case True{} St.If.yes{p} St.If.yes{q}:
@@ -76,7 +77,7 @@ def asked_got(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -k: U32, -r: E.Got, b: Bool, -P
       %Equal.sym(E.Got, r, E.Got{St.st(m2), Es.Part(True{}, o, x), Es.Rule(x)}, e) : Asked<c, w, m, E.Asked.of(_, b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>
       Asked{m2, Bool.and(b, Bool.not(U32.is_zero(Es.Part(True{}, o, x)))), {==}, ok, la, if_both(b, Bool.not(U32.is_zero(Es.Part(True{}, o, x))), P, Nu.Has<St.Ctx.ds(c), nm, B>, p, dep_has(c, w, k, x, o, nm, en, B, h, so, d))}
 
-def asked(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, b: Bool, -P: Data, p: St.If<b, P>, -nm: Mg.Name, en: {Mg.Names.get(St.Ctx.N(c), k) == nm : Mg.Name}, -B: Bk.Term, h: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), nm, B>, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool})
+def asked(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, b: Bool, -P: Data, p: St.If<b, P>, -nm: Mg.Name, en: {Mg.Names.get(St.Ctx.N(c), k) == nm : Mg.Name}, -B: Bk.Term, h: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), nm, B>, hk: Bo.True(Mg.Names.has(St.Ctx.N(c), k)))
   -> Asked<c, w, m, E.Asked.of(E.Def.body(St.st(m), k), b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>:
   +b = b
   %Es.ask_body(St.st(m), k) : Asked<c, w, m, E.Asked.of(_, b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>
@@ -87,7 +88,7 @@ def asked_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -m1: St.M, -r: S.St & Bool, -
     case Asked{m2, b, e, ok, la2, q}:
       Asked{m2, b, e, ok, Sl.later_trans(w, m, w, m1, w, m2, la, la2), q}
 
-def asked_next(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +k: U32, -P: Data, -nm: Mg.Name, en: {Mg.Names.get(St.Ctx.N(c), k) == nm : Mg.Name}, -B: Bk.Term, h: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), nm, B>, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, -r: S.St & Bool, a: Asked<c, w, m, r, P>)
+def asked_next(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +k: U32, -P: Data, -nm: Mg.Name, en: {Mg.Names.get(St.Ctx.N(c), k) == nm : Mg.Name}, -B: Bk.Term, h: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), nm, B>, hk: Bo.True(Mg.Names.has(St.Ctx.N(c), k)), -r: S.St & Bool, a: Asked<c, w, m, r, P>)
   -> Asked<c, w, m, E.Asked.next(r, k), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>:
   match a:
     case Asked{+m2, +b, e, ok, la, q}:

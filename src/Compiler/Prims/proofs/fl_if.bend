@@ -16,7 +16,6 @@ import ./ctx.bend as C
 import ./call.bend as L
 import ./expr.bend as E
 import ./good.bend as G
-import ./plain.bend as P
 import ./divide.bend as Dv
 import ./fl_enc.bend as En
 
@@ -135,3 +134,98 @@ def normalize_if(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, d: G.Good<ds, Pm
       +b = G.tm(Pm.Prim.flt{Pm.Flt.normalize_if{}}, Con{k, ns})
       +s0 = L.sp.next(ds, k, Bk.Term.Ref{k}, Nil{}, L.sp.ref(ds, k), L.sp.val(ds, k, Bk.Term.Ref{k}, Nil{}, L.sp.ref(ds, k), L.sp.walk(ds, k, b, Bk.Term.Ref{k}, Nil{}, L.sp.ref(ds, k), hb)), Bk.Quan.Q0{}, tn, Unit{})
       (go(ds, k, b, hb, Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, tn}, [El.Arg{Bk.Quan.Q0{}, tn}], s0, E.X.tm(cx, Bk.Term.Efq{}), Sp.T.bool(False{}), E.X.tm(zx, Bk.Term.Efq{}), En.T.real(n, z), g, on(fn(g), nothing()), En.T.real(n, y), to(ds, cx, Sp.T.bool(False{}), xc, hc), to(ds, zx, En.T.real(n, z), xz, hz), {==}, {==}, {==}, {==}, (%hy : K.Rn(ds, on(fn(g), nothing()), _); beta(ds, g, yx, i, ran(ds, E.X.tm(yx, Bk.Term.Efq{}), E.X.res(yx), E.ev(yx, True{}, ds, xy))))), is_plain(ds, E.X.tm(yx, Bk.Term.Efq{}), En.T.real(n, y), to(ds, yx, En.T.real(n, y), xy, hy)))
+
+# Structural down-substitution over a skeleton
+# --------------------------------------------
+
+type Sk is Data:
+  Sk.k{t: Bk.Term}
+  Sk.p{t: Bk.Term}
+  Sk.app{q: Bk.Quan, a: Sk, b: Sk}
+  Sk.tup{q: Bk.Quan, a: Sk, b: Sk}
+  Sk.let{q: Bk.Quan, a: Sk, b: Sk}
+  Sk.ann{a: Sk, T: Bk.Term}
+
+def Sk.p.dst(t: Bk.Term, d: Nat) -> Bk.Term:
+  match d:
+    case 0n:
+      t
+    case 1n+p:
+      El.Term.shift(t, 1n+p, 0n)
+
+def Sk.src(s: Sk, +d: Nat) -> Bk.Term:
+  match s:
+    case Sk.k{t}:
+      t
+    case Sk.p{t}:
+      El.Term.shift(t, 1n+d, 0n)
+    case Sk.app{q, a, b}:
+      Bk.Term.App{q, Sk.src(a, d), Sk.src(b, d)}
+    case Sk.tup{q, a, b}:
+      Bk.Term.Tup{q, Sk.src(a, d), Sk.src(b, d)}
+    case Sk.let{q, a, b}:
+      Bk.Term.Let{q, Sk.src(a, d), Sk.src(b, 1n+d)}
+    case Sk.ann{a, T}:
+      Bk.Term.Ann{Sk.src(a, d), T}
+
+def Sk.dst(s: Sk, +v: Bk.Term, +d: Nat) -> Bk.Term:
+  match s:
+    case Sk.k{t}:
+      El.Term.subst(t, [v], d)
+    case Sk.p{t}:
+      Sk.p.dst(t, d)
+    case Sk.app{q, a, b}:
+      Bk.Term.App{q, Sk.dst(a, v, d), Sk.dst(b, v, d)}
+    case Sk.tup{q, a, b}:
+      Bk.Term.Tup{q, Sk.dst(a, v, d), Sk.dst(b, v, d)}
+    case Sk.let{q, a, b}:
+      Bk.Term.Let{q, Sk.dst(a, v, d), Sk.dst(b, v, 1n+d)}
+    case Sk.ann{a, T}:
+      Bk.Term.Ann{Sk.dst(a, v, d), El.Term.subst(T, [v], d)}
+
+def Sk.ok(s: Sk) -> Data:
+  match s:
+    case Sk.k{_}:
+      Unit
+    case Sk.p{t}:
+      C.Pl(t)
+    case Sk.app{_, a, b}:
+      K.P2(Sk.ok(a), Sk.ok(b))
+    case Sk.tup{_, a, b}:
+      K.P2(Sk.ok(a), Sk.ok(b))
+    case Sk.let{_, a, b}:
+      K.P2(Sk.ok(a), Sk.ok(b))
+    case Sk.ann{a, _}:
+      Sk.ok(a)
+
+def sk.eq(s: Sk, +v: Bk.Term, +d: Nat, h: Sk.ok(s)) -> {El.Term.subst(Sk.src(s, d), [v], d) == Sk.dst(s, v, d) : Bk.Term}:
+  match s:
+    case Sk.k{_}:
+      {==}
+    case Sk.p{+t}:
+      match d:
+        case 0n:
+          down0(t, v, h)
+        case 1n+p:
+          down(t, v, 1n+p, h)
+    case Sk.app{+q, +a, +b}:
+      (ha, hb) = h
+      %sk.eq(a, v, d, ha) : {Bk.Term.App{q, El.Term.subst(Sk.src(a, d), [v], d), El.Term.subst(Sk.src(b, d), [v], d)} == Bk.Term.App{q, _, Sk.dst(b, v, d)} : Bk.Term}
+      %sk.eq(b, v, d, hb) : {Bk.Term.App{q, El.Term.subst(Sk.src(a, d), [v], d), El.Term.subst(Sk.src(b, d), [v], d)} == Bk.Term.App{q, El.Term.subst(Sk.src(a, d), [v], d), _} : Bk.Term}
+      {==}
+    case Sk.tup{+q, +a, +b}:
+      (ha, hb) = h
+      %sk.eq(a, v, d, ha) : {Bk.Term.Tup{q, El.Term.subst(Sk.src(a, d), [v], d), El.Term.subst(Sk.src(b, d), [v], d)} == Bk.Term.Tup{q, _, Sk.dst(b, v, d)} : Bk.Term}
+      %sk.eq(b, v, d, hb) : {Bk.Term.Tup{q, El.Term.subst(Sk.src(a, d), [v], d), El.Term.subst(Sk.src(b, d), [v], d)} == Bk.Term.Tup{q, El.Term.subst(Sk.src(a, d), [v], d), _} : Bk.Term}
+      {==}
+    case Sk.let{+q, +a, +b}:
+      (ha, hb) = h
+      %sk.eq(a, v, d, ha) : {Bk.Term.Let{q, El.Term.subst(Sk.src(a, d), [v], d), El.Term.subst(Sk.src(b, 1n+d), [v], 1n+d)} == Bk.Term.Let{q, _, Sk.dst(b, v, 1n+d)} : Bk.Term}
+      %sk.eq(b, v, 1n+d, hb) : {Bk.Term.Let{q, El.Term.subst(Sk.src(a, d), [v], d), El.Term.subst(Sk.src(b, 1n+d), [v], 1n+d)} == Bk.Term.Let{q, El.Term.subst(Sk.src(a, d), [v], d), _} : Bk.Term}
+      {==}
+    case Sk.ann{+a, +T}:
+      %sk.eq(a, v, d, h) : {Bk.Term.Ann{El.Term.subst(Sk.src(a, d), [v], d), El.Term.subst(T, [v], d)} == Bk.Term.Ann{_, El.Term.subst(T, [v], d)} : Bk.Term}
+      {==}
+
+def sk.inst(s: Sk, +v: Bk.Term, h: Sk.ok(s)) -> {El.Term.inst(Sk.src(s, 0n), v) == Sk.dst(s, v, 0n) : Bk.Term}:
+  sk.eq(s, v, 0n, h)

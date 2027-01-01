@@ -1,21 +1,11 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/free.bend as Fr
-import ../../../Theory/proofs/par.bend as Pr
-import ../../../Theory/proofs/meta_par.bend as MP
-import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Theory/proofs/meta_conv.bend as MC
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Nq
-import ../../../Shared/proofs/sums.bend as Us
-import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
-import ../eval.bend as E
 import ../conv.bend as Cv
-import ./array.bend as Ar
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
@@ -23,6 +13,9 @@ import ./subst.bend as Su
 import ./conv_ask.bend as Ca
 import ./conv_open.bend as Co
 import ./conv_parts.bend as Cp
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Two rows of one kind
 # ====================
@@ -41,18 +34,18 @@ def rows_is(v: S.View, +k: U32, +l: U32, +b: U32) -> {Cv.Ask.rows(v, k, l, b) ==
 # Binders
 # -------
 
-def up_one(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {Nat.is_le(U32.to_nat(l), U32.to_nat(U32.add(l, 1))) == True{} : Bool}:
-  %Equal.sym(Nat, U32.to_nat(U32.add(l, 1)), 1n+U32.to_nat(l), Co.level_one(l, h)) : {Nat.is_le(U32.to_nat(l), _) == True{} : Bool}
-  Co.le_add(1n, U32.to_nat(l))
+def up_one(+l: U32, h: Bo.True(U32.is_lt(l, S.LEVELS()))) -> Bo.True(Nat.is_le(U32.to_nat(l), U32.to_nat(U32.add(l, 1)))):
+  %Equal.sym(Nat, U32.to_nat(U32.add(l, 1)), 1n+U32.to_nat(l), Co.level_one(l, h)) : Bo.True(Nat.is_le(U32.to_nat(l), _))
+  K.le.right(1n, U32.to_nat(l))
 
-def up_two(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {Nat.is_le(U32.to_nat(l), U32.to_nat(U32.add(l, 2))) == True{} : Bool}:
-  %Equal.sym(Nat, U32.to_nat(U32.add(l, 2)), 2n+U32.to_nat(l), Co.level_two(l, h)) : {Nat.is_le(U32.to_nat(l), _) == True{} : Bool}
-  Co.le_add(2n, U32.to_nat(l))
+def up_two(+l: U32, h: Bo.True(U32.is_lt(l, S.LEVELS()))) -> Bo.True(Nat.is_le(U32.to_nat(l), U32.to_nat(U32.add(l, 2)))):
+  %Equal.sym(Nat, U32.to_nat(U32.add(l, 2)), 2n+U32.to_nat(l), Co.level_two(l, h)) : Bo.True(Nat.is_le(U32.to_nat(l), _))
+  K.le.right(2n, U32.to_nat(l))
 
 def binder_yes(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +hl: {U32.is_lt(l, S.LEVELS()) == True{} : Bool},
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +hl: Bo.True(U32.is_lt(l, S.LEVELS())),
   +a: U32, +x: U32, +b: U32, +d: U32, +A: Bk.Term, +X: Bk.Term, +B: Bk.Term, +D: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ox: Ca.One<c, w, m, l, x, X>,
-  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: {Nat.is_le(Mg.Term.loose(B), 1n) == True{} : Bool}, cd: {Nat.is_le(Mg.Term.loose(D), 1n) == True{} : Bool},
+  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: Bo.True(Nat.is_le(Mg.Term.loose(B), 1n)), cd: Bo.True(Nat.is_le(Mg.Term.loose(D), 1n)),
   +bb: St.May<m, Co.Low(B, l)>, +bd: St.May<m, Co.Low(D, l)>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, X> -> TD.ConvD<St.Ctx.ds(c), B, D> -> Q>
 ) -> Ca.Asked<c, w, m, Cv.Ask.binder.if(True{}, St.st(m), l, a, b, x, d), Q>:
   +l2 = U32.add(l, 1)
@@ -69,8 +62,8 @@ def binder_yes(
              Ca.mays_later(w, m, w2, m2, TD.ConvD<St.Ctx.ds(c), A, X> -> TD.ConvD<St.Ctx.ds(c), B, D> -> Q, la, i), j, f => g => p => q => f(p, g(q)))))))
 
 def lam_yes(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +hl: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}, +b: U32, +d: U32, +B: Bk.Term, +D: Bk.Term,
-  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: {Nat.is_le(Mg.Term.loose(B), 1n) == True{} : Bool}, cd: {Nat.is_le(Mg.Term.loose(D), 1n) == True{} : Bool},
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +hl: Bo.True(U32.is_lt(l, S.LEVELS())), +b: U32, +d: U32, +B: Bk.Term, +D: Bk.Term,
+  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: Bo.True(Nat.is_le(Mg.Term.loose(B), 1n)), cd: Bo.True(Nat.is_le(Mg.Term.loose(D), 1n)),
   +bb: St.May<m, Co.Low(B, l)>, +bd: St.May<m, Co.Low(D, l)>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), B, D> -> Q>
 ) -> Ca.Asked<c, w, m, Cv.Ask.binder.if(True{}, St.st(m), l, 0, b, 0, d), Q>:
   +l2 = U32.add(l, 1)
@@ -85,10 +78,10 @@ def lam_yes(
 
 # two rewrites
 def rwt_yes(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +hl: {U32.is_lt(l, S.LEVELS()) == True{} : Bool},
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +hl: Bo.True(U32.is_lt(l, S.LEVELS())),
   +a: U32, +x: U32, +b: U32, +d: U32, +f: U32, +g: U32, +A: Bk.Term, +X: Bk.Term, +B: Bk.Term, +D: Bk.Term, +F: Bk.Term, +G: Bk.Term,
   +oa: Ca.One<c, w, m, l, a, A>, +ox: Ca.One<c, w, m, l, x, X>, +of: Ca.One<c, w, m, l, f, F>, +og: Ca.One<c, w, m, l, g, G>,
-  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: {Nat.is_le(Mg.Term.loose(B), 2n) == True{} : Bool}, cd: {Nat.is_le(Mg.Term.loose(D), 2n) == True{} : Bool},
+  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: Bo.True(Nat.is_le(Mg.Term.loose(B), 2n)), cd: Bo.True(Nat.is_le(Mg.Term.loose(D), 2n)),
   +bb: St.May<m, Co.Low(B, l)>, +bd: St.May<m, Co.Low(D, l)>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, X> -> TD.ConvD<St.Ctx.ds(c), B, D> -> TD.ConvD<St.Ctx.ds(c), F, G> -> Q>
 ) -> Ca.Asked<c, w, m, Cv.Ask.rwts(True{}, St.st(m), l, a, b, f, x, d, g), Q>:
   +l2 = U32.add(l, 2)
@@ -113,7 +106,7 @@ def rwt_go(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, y: Bool, +e: {U32.is_lt(l, S.LEVELS()) == y : Bool},
   +a: U32, +x: U32, +b: U32, +d: U32, +f: U32, +g: U32, +A: Bk.Term, +X: Bk.Term, +B: Bk.Term, +D: Bk.Term, +F: Bk.Term, +G: Bk.Term,
   +oa: Ca.One<c, w, m, l, a, A>, +ox: Ca.One<c, w, m, l, x, X>, +of: Ca.One<c, w, m, l, f, F>, +og: Ca.One<c, w, m, l, g, G>,
-  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: {Nat.is_le(Mg.Term.loose(B), 2n) == True{} : Bool}, cd: {Nat.is_le(Mg.Term.loose(D), 2n) == True{} : Bool},
+  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: Bo.True(Nat.is_le(Mg.Term.loose(B), 2n)), cd: Bo.True(Nat.is_le(Mg.Term.loose(D), 2n)),
   +bb: St.May<m, Co.Low(B, l)>, +bd: St.May<m, Co.Low(D, l)>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, X> -> TD.ConvD<St.Ctx.ds(c), B, D> -> TD.ConvD<St.Ctx.ds(c), F, G> -> Q>
 ) -> Ca.Asked<c, w, m, Cv.Ask.rwts(y, St.st(m), l, a, b, f, x, d, g), Q>:
   match y:
@@ -123,10 +116,10 @@ def rwt_go(
       rwt_yes(c, w, m, ok, hc, ba, l, e, a, x, b, d, f, g, A, X, B, D, F, G, oa, ox, of, og, pb, pd, cb, cd, bb, bd, Q, i)
 
 def binder_go(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, y: Bool, hl: {y == True{} : Bool} -> {U32.is_lt(l, S.LEVELS()) == True{} : Bool},
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, y: Bool, hl: Bo.True(y) -> Bo.True(U32.is_lt(l, S.LEVELS())),
   +a: U32, +x: U32, +b: U32, +d: U32, +A: Bk.Term, +X: Bk.Term, +B: Bk.Term, +D: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ox: Ca.One<c, w, m, l, x, X>,
-  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: {Nat.is_le(Mg.Term.loose(B), 1n) == True{} : Bool}, cd: {Nat.is_le(Mg.Term.loose(D), 1n) == True{} : Bool},
-  +bb: St.May<m, Co.Low(B, l)>, +bd: St.May<m, Co.Low(D, l)>, -Q: Data, i: {y == True{} : Bool} -> Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, X> -> TD.ConvD<St.Ctx.ds(c), B, D> -> Q>
+  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: Bo.True(Nat.is_le(Mg.Term.loose(B), 1n)), cd: Bo.True(Nat.is_le(Mg.Term.loose(D), 1n)),
+  +bb: St.May<m, Co.Low(B, l)>, +bd: St.May<m, Co.Low(D, l)>, -Q: Data, i: Bo.True(y) -> Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, X> -> TD.ConvD<St.Ctx.ds(c), B, D> -> Q>
 ) -> Ca.Asked<c, w, m, Cv.Ask.binder.if(y, St.st(m), l, a, b, x, d), Q>:
   match y:
     case False{}:
@@ -135,10 +128,10 @@ def binder_go(
       binder_yes(c, w, m, ok, hc, ba, l, hl({==}), a, x, b, d, A, X, B, D, oa, ox, pb, pd, cb, cd, bb, bd, Q, i({==}))
 
 def lam_go(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, y: Bool, hl: {y == True{} : Bool} -> {U32.is_lt(l, S.LEVELS()) == True{} : Bool},
+  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, y: Bool, hl: Bo.True(y) -> Bo.True(U32.is_lt(l, S.LEVELS())),
   +b: U32, +d: U32, +B: Bk.Term, +D: Bk.Term,
-  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: {Nat.is_le(Mg.Term.loose(B), 1n) == True{} : Bool}, cd: {Nat.is_le(Mg.Term.loose(D), 1n) == True{} : Bool},
-  +bb: St.May<m, Co.Low(B, l)>, +bd: St.May<m, Co.Low(D, l)>, -Q: Data, i: {y == True{} : Bool} -> Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), B, D> -> Q>
+  pb: St.Is(c, w, b, B), pd: St.Is(c, w, d, D), cb: Bo.True(Nat.is_le(Mg.Term.loose(B), 1n)), cd: Bo.True(Nat.is_le(Mg.Term.loose(D), 1n)),
+  +bb: St.May<m, Co.Low(B, l)>, +bd: St.May<m, Co.Low(D, l)>, -Q: Data, i: Bo.True(y) -> Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), B, D> -> Q>
 ) -> Ca.Asked<c, w, m, Cv.Ask.binder.if(y, St.st(m), l, 0, b, 0, d), Q>:
   match y:
     case False{}:
@@ -212,7 +205,7 @@ def name_at(-N: Mg.Names, -j: U32, +k: U32, e: {j == k : U32}) -> {Mg.Names.get(
   %e : {Mg.Names.get(N, j) == Mg.Names.get(N, _) : Mg.Name}
   {==}
 
-def cv_mats(-ds: List<&2, Bk.Def>, +j: Mg.Name, -k: Mg.Name, e: {j == k : Mg.Name}, +h1: Bk.Term, +h2: Bk.Term, +m1: Bk.Term, +m2: Bk.Term, x: TD.ConvD<ds, h1, h2>, y: TD.ConvD<ds, m1, m2>) -> TD.ConvD<ds, Bk.Term.Mat{j, h1, m1}, Bk.Term.Mat{k, h2, m2}>:
+def cv_mats(-ds: Ctx.Defs(), +j: Mg.Name, -k: Mg.Name, e: {j == k : Mg.Name}, +h1: Bk.Term, +h2: Bk.Term, +m1: Bk.Term, +m2: Bk.Term, x: TD.ConvD<ds, h1, h2>, y: TD.ConvD<ds, m1, m2>) -> TD.ConvD<ds, Bk.Term.Mat{j, h1, m1}, Bk.Term.Mat{k, h2, m2}>:
   %e : TD.ConvD<ds, Bk.Term.Mat{j, h1, m1}, Bk.Term.Mat{_, h2, m2}>
   Cp.cv_mat(ds, j, h1, h2, m1, m2, x, y)
 
@@ -249,12 +242,12 @@ def k_prj(
 
 def k_typ(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  va: Mg.View1<St.Ctx.N(c), w, a, 19n, A>, vb: Mg.View1<St.Ctx.N(c), w, b, 19n, B>
-) -> Ca.Asked<c, w, m, Rows(19n, S.Row.view(St.st(m), a), l, b), Q>:
+  va: Mg.View1<St.Ctx.N(c), w, a, Nu.n19(), A>, vb: Mg.View1<St.Ctx.N(c), w, b, Nu.n19(), B>
+) -> Ca.Asked<c, w, m, Rows(Nu.n19(), S.Row.view(St.st(m), a), l, b), Q>:
   match va vb:
     case Mg.View1{+m1, +a1, +b1, +c1, +X1, +r1, +pa1, +eq1} Mg.View1{+m2, +a2, +b2, +c2, +X2, +r2, +pa2, +eq2}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(19n, _, l, b), Q>
-      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(19n, _, l, m1, a1, b1, c1), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(Nu.n19(), _, l, b), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(Nu.n19(), _, l, m1, a1, b1, c1), Q>
       +t1: Sl.Tight(Bk.Term.Typ{X1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, a, A, oa))
       +t2: Sl.Tight(Bk.Term.Typ{X2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, b, B, ob))
       +h1: St.May<m, Co.Low(Bk.Term.Typ{X1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, a, A, oa))
@@ -275,7 +268,7 @@ def lin_at(+p: U32) -> {Th.Quan.lin(Mg.Quan.of(p)) == Mg.Quan.up(U32.to_nat(U32.
   %Equal.sym(Nat, U32.to_nat(U32.min(S.Quan.of(p), 1)), Nat.min(U32.to_nat(S.Quan.of(p)), 1n), Cp.min_to(S.Quan.of(p), 1)) : {Th.Quan.lin(Mg.Quan.of(p)) == Mg.Quan.up(_) : Bk.Quan}
   quan_lin(U32.to_nat(S.Quan.of(p)))
 
-def lin_eq(+p: U32, +q: U32, h: {U32.is_eq(U32.min(S.Quan.of(p), 1), U32.min(S.Quan.of(q), 1)) == True{} : Bool}) -> {Th.Quan.lin(Mg.Quan.of(p)) == Th.Quan.lin(Mg.Quan.of(q)) : Bk.Quan}:
+def lin_eq(+p: U32, +q: U32, h: Bo.True(U32.is_eq(U32.min(S.Quan.of(p), 1), U32.min(S.Quan.of(q), 1)))) -> {Th.Quan.lin(Mg.Quan.of(p)) == Th.Quan.lin(Mg.Quan.of(q)) : Bk.Quan}:
   %Equal.sym(Bk.Quan, Th.Quan.lin(Mg.Quan.of(p)), Mg.Quan.up(U32.to_nat(U32.min(S.Quan.of(p), 1))), lin_at(p)) : {_ == Th.Quan.lin(Mg.Quan.of(q)) : Bk.Quan}
   %Equal.sym(Bk.Quan, Th.Quan.lin(Mg.Quan.of(q)), Mg.Quan.up(U32.to_nat(U32.min(S.Quan.of(q), 1))), lin_at(q)) : {Mg.Quan.up(U32.to_nat(U32.min(S.Quan.of(p), 1))) == _ : Bk.Quan}
   Equal.cong(U32, Bk.Quan, x => Mg.Quan.up(U32.to_nat(x)), U32.min(S.Quan.of(p), 1), U32.min(S.Quan.of(q), 1), Nq.eq.of(U32.min(S.Quan.of(p), 1), U32.min(S.Quan.of(q), 1), h))
@@ -299,12 +292,12 @@ def k_lam(
 
 def k_all(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  va: Mg.View2<St.Ctx.N(c), w, a, 17n, A>, vb: Mg.View2<St.Ctx.N(c), w, b, 17n, B>
-) -> Ca.Asked<c, w, m, Rows(17n, S.Row.view(St.st(m), a), l, b), Q>:
+  va: Mg.View2<St.Ctx.N(c), w, a, Nu.n17(), A>, vb: Mg.View2<St.Ctx.N(c), w, b, Nu.n17(), B>
+) -> Ca.Asked<c, w, m, Rows(Nu.n17(), S.Row.view(St.st(m), a), l, b), Q>:
   match va vb:
     case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +kb1, +eq1} Mg.View2{+m2, +a2, +b2, +c2, +X2, +Y2, +r2, +pa2, +pb2, +kb2, +eq2}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(17n, _, l, b), Q>
-      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(17n, _, l, m1, a1, b1, c1), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(Nu.n17(), _, l, b), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(Nu.n17(), _, l, m1, a1, b1, c1), Q>
       +t1: Sl.Tight(Bk.Term.All{Mg.Quan.of(m1), X1, Y1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, a, A, oa))
       +t2: Sl.Tight(Bk.Term.All{Mg.Quan.of(m2), X2, Y2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, b, B, ob))
       +h1: St.May<m, Co.Low(Bk.Term.All{Mg.Quan.of(m1), X1, Y1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, a, A, oa))
@@ -317,12 +310,12 @@ def k_all(
 
 def k_sig(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  va: Mg.View2<St.Ctx.N(c), w, a, 18n, A>, vb: Mg.View2<St.Ctx.N(c), w, b, 18n, B>
-) -> Ca.Asked<c, w, m, Rows(18n, S.Row.view(St.st(m), a), l, b), Q>:
+  va: Mg.View2<St.Ctx.N(c), w, a, Nu.n18(), A>, vb: Mg.View2<St.Ctx.N(c), w, b, Nu.n18(), B>
+) -> Ca.Asked<c, w, m, Rows(Nu.n18(), S.Row.view(St.st(m), a), l, b), Q>:
   match va vb:
     case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +kb1, +eq1} Mg.View2{+m2, +a2, +b2, +c2, +X2, +Y2, +r2, +pa2, +pb2, +kb2, +eq2}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(18n, _, l, b), Q>
-      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(18n, _, l, m1, a1, b1, c1), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(Nu.n18(), _, l, b), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(Nu.n18(), _, l, m1, a1, b1, c1), Q>
       +t1: Sl.Tight(Bk.Term.Sig{Mg.Quan.of(m1), X1, Y1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, a, A, oa))
       +t2: Sl.Tight(Bk.Term.Sig{Mg.Quan.of(m2), X2, Y2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, b, B, ob))
       +h1: St.May<m, Co.Low(Bk.Term.Sig{Mg.Quan.of(m1), X1, Y1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, a, A, oa))
@@ -335,12 +328,12 @@ def k_sig(
 
 def k_eql(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  va: Mg.View3<St.Ctx.N(c), w, a, 21n, A>, vb: Mg.View3<St.Ctx.N(c), w, b, 21n, B>
-) -> Ca.Asked<c, w, m, Rows(21n, S.Row.view(St.st(m), a), l, b), Q>:
+  va: Mg.View3<St.Ctx.N(c), w, a, Nu.n21(), A>, vb: Mg.View3<St.Ctx.N(c), w, b, Nu.n21(), B>
+) -> Ca.Asked<c, w, m, Rows(Nu.n21(), S.Row.view(St.st(m), a), l, b), Q>:
   match va vb:
     case Mg.View3{+m1, +a1, +b1, +c1, +X1, +Y1, +Z1, +r1, +pa1, +pb1, +pc1, +eq1} Mg.View3{+m2, +a2, +b2, +c2, +X2, +Y2, +Z2, +r2, +pa2, +pb2, +pc2, +eq2}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(21n, _, l, b), Q>
-      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(21n, _, l, m1, a1, b1, c1), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, a, m1, a1, b1, c1, A, r1)) : Ca.Asked<c, w, m, Rows(Nu.n21(), _, l, b), Q>
+      %Equal.sym(S.View, S.Row.view(St.st(m), b), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, b, m2, a2, b2, c2, B, r2)) : Ca.Asked<c, w, m, Cv.Ask.parts(Nu.n21(), _, l, m1, a1, b1, c1), Q>
       +t1: Sl.Tight(Bk.Term.Eql{X1, Y1, Z1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, a, A, oa))
       +t2: Sl.Tight(Bk.Term.Eql{X2, Y2, Z2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, b, B, ob))
       +h1: St.May<m, Co.Low(Bk.Term.Eql{X1, Y1, Z1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, a, A, oa))
@@ -365,4 +358,3 @@ def k_rwt(
       rwt_go(c, w, m, ok, hc, ba, l, U32.is_lt(l, S.LEVELS()), {==}, a1, a2, b1, b2, c1, c2, X1, X2, Y1, Y2, Z1, Z2, Ca.One{pa1, Cp.most_zl(Mg.Term.loose(X1), Nat.sub(Mg.Term.loose(Y1), 2n), Cp.most_zl(Mg.Most(Mg.Term.loose(X1), Nat.sub(Mg.Term.loose(Y1), 2n)), Mg.Term.loose(Z1), t1)), Cp.may_l(m, Mg.Term.below(X1, U32.to_nat(l)), Bool.and(Mg.Term.below(Y1, U32.to_nat(l)), Mg.Term.below(Z1, U32.to_nat(l))), h1)}, Ca.One{pa2, Cp.most_zl(Mg.Term.loose(X2), Nat.sub(Mg.Term.loose(Y2), 2n), Cp.most_zl(Mg.Most(Mg.Term.loose(X2), Nat.sub(Mg.Term.loose(Y2), 2n)), Mg.Term.loose(Z2), t2)), Cp.may_l(m, Mg.Term.below(X2, U32.to_nat(l)), Bool.and(Mg.Term.below(Y2, U32.to_nat(l)), Mg.Term.below(Z2, U32.to_nat(l))), h2)}, Ca.One{pc1, Cp.most_zr(Mg.Most(Mg.Term.loose(X1), Nat.sub(Mg.Term.loose(Y1), 2n)), Mg.Term.loose(Z1), t1), Cp.may_r(m, Mg.Term.below(Y1, U32.to_nat(l)), Mg.Term.below(Z1, U32.to_nat(l)), Cp.may_r(m, Mg.Term.below(X1, U32.to_nat(l)), Bool.and(Mg.Term.below(Y1, U32.to_nat(l)), Mg.Term.below(Z1, U32.to_nat(l))), h1))}, Ca.One{pc2, Cp.most_zr(Mg.Most(Mg.Term.loose(X2), Nat.sub(Mg.Term.loose(Y2), 2n)), Mg.Term.loose(Z2), t2), Cp.may_r(m, Mg.Term.below(Y2, U32.to_nat(l)), Mg.Term.below(Z2, U32.to_nat(l)), Cp.may_r(m, Mg.Term.below(X2, U32.to_nat(l)), Bool.and(Mg.Term.below(Y2, U32.to_nat(l)), Mg.Term.below(Z2, U32.to_nat(l))), h2))}, pb1, pb2,
         Cp.sub_le(Mg.Term.loose(Y1), 2n, Cp.most_zr(Mg.Term.loose(X1), Nat.sub(Mg.Term.loose(Y1), 2n), Cp.most_zl(Mg.Most(Mg.Term.loose(X1), Nat.sub(Mg.Term.loose(Y1), 2n)), Mg.Term.loose(Z1), t1))), Cp.sub_le(Mg.Term.loose(Y2), 2n, Cp.most_zr(Mg.Term.loose(X2), Nat.sub(Mg.Term.loose(Y2), 2n), Cp.most_zl(Mg.Most(Mg.Term.loose(X2), Nat.sub(Mg.Term.loose(Y2), 2n)), Mg.Term.loose(Z2), t2))), Cp.may_l(m, Mg.Term.below(Y1, U32.to_nat(l)), Mg.Term.below(Z1, U32.to_nat(l)), Cp.may_r(m, Mg.Term.below(X1, U32.to_nat(l)), Bool.and(Mg.Term.below(Y1, U32.to_nat(l)), Mg.Term.below(Z1, U32.to_nat(l))), h1)), Cp.may_l(m, Mg.Term.below(Y2, U32.to_nat(l)), Mg.Term.below(Z2, U32.to_nat(l)), Cp.may_r(m, Mg.Term.below(X2, U32.to_nat(l)), Bool.and(Mg.Term.below(Y2, U32.to_nat(l)), Mg.Term.below(Z2, U32.to_nat(l))), h2)), Q,
         Cp.mays_map(m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q, TD.ConvD<St.Ctx.ds(c), X1, X2> -> TD.ConvD<St.Ctx.ds(c), Y1, Y2> -> TD.ConvD<St.Ctx.ds(c), Z1, Z2> -> Q, i, f => p => q => r => f(Cp.cv_at(St.Ctx.ds(c), A, B, Bk.Term.Rwt{X1, Y1, Z1}, Bk.Term.Rwt{X2, Y2, Z2}, eq1, eq2, Cp.cv_rwt(St.Ctx.ds(c), X1, X2, Y1, Y2, Z1, Z2, p, q, r)))))
-

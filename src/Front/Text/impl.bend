@@ -2,6 +2,8 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
+import ../../Shared/tree.bend as Tr
+import ../../Shared/ctrl.bend as Ct
 
 # Text
 # ====
@@ -48,7 +50,7 @@ def Bytes.num.go(f: Nat, +n: U32, acc: Bytes) -> Bytes:
     case 1n+p:
       +q = U32.div(n, 10)
       +a = {Con{Sd.Byte.from_u32(U32.add(48, U32.sub(n, U32.mul(q, 10)))), acc} : Bytes}
-      Bool.pick(Bytes, U32.is_zero(q), a, Bytes.num.go(p, q, a))
+      Ct.If(~Bytes, U32.is_zero(q), u => a, u => Bytes.num.go(p, q, a))
 
 def Bytes.num(n: U32) -> Bytes:
   Bytes.num.go(10n, n, Nil{})
@@ -237,14 +239,6 @@ def Bytes.name(bs: Bytes) -> Bytes:
     case Con{+b, r}:
       Bytes.name.if(Code.is_name(Sd.Byte.to_u32(b)), u => Con{b, Bytes.name(r)})
 
-# whether each dot of a name has a letter or _ after it
-def Bytes.is_words(k: Bytes) -> Bool:
-  match k:
-    case Nil{}:
-      True{}
-    case Con{b, +r}:
-      Bool.and(Bool.or(Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 46)), Code.is_head(Bytes.peek(r))), Bytes.is_words(r))
-
 # a name read from the text, in one walk: its bytes, how many they are, the hash of Nm.Name.hash before its end (h),
 # whether each dot in it has a letter or _ after it, and the text after it
 type Lex is Data:
@@ -413,45 +407,15 @@ def Pack.is_eq(a: Pack, b: Pack) -> Bool:
 type Keyed is Data:
   Keyed{k: Pack, n: U32}
 
-# the numbers of the names, their texts, and the next number. ks: the keys, by a part of their hash
-type Names is Data:
-  Names{ids: Nm.Trie<U32>, txs: T.Tab<Bytes>, ks: T.Tab<List<&2, Keyed>>, n: U32}
+# things by the low bits of the hash of their bytes
+def Table() -> Data:
+  Tr.Tree<Maybe<&2, List<&2, Keyed>>>
 
-def Names.find(ns: Names, k: Bytes) -> Maybe<&2, U32>:
-  match ns:
-    case Names{ids, _, _, _}:
-      Nm.Trie.get(U32, k, ids)
+def Table.place(h: U32) -> U32:
+  U32.and(h, 262143)
 
-def Names.add.if(old: Maybe<&2, U32>, +k: Bytes, ns: Names) -> Names & U32:
-  match old:
-    case Some{i}:
-      (ns, i)
-    case None{}:
-      match ns:
-        case Names{ids, txs, ks, +n}:
-          (Names{Nm.Trie.set(U32, k, Some{n}, ids), T.Tab.put(Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
-
-# the number of k
-def Names.add(+ns: Names, +k: Bytes) -> Names & U32:
-  Names.add.if(Names.find(ns, k), k, ns)
-
-def Names.add.at(old: Maybe<&2, U32>, +h: U32, +k: Bytes, ns: Names) -> Names & U32:
-  match old:
-    case Some{i}:
-      (ns, i)
-    case None{}:
-      match ns:
-        case Names{ids, txs, ks, +n}:
-          (Names{Nm.Trie.put(U32, ids, h, h, k, Some{n}), T.Tab.put(Bytes, txs, n, k), ks, U32.add(n, 1)}, n)
-
-def Names.ids(ns: Names) -> Nm.Trie<U32>:
-  match ns:
-    case Names{ids, _, _, _}:
-      ids
-
-# the same, where h is Nm.Name.hash(k)
-def Names.add.hashed(+ns: Names, +k: Bytes, +h: U32) -> Names & U32:
-  Names.add.at(Nm.Trie.find(U32, Names.ids(ns), h, h, k), h, k, ns)
+def Table.at(t: Table, i: U32) -> List<&2, Keyed>:
+  Maybe.default(&2, List<&2, Keyed>, Tr.Tree.get(~List<&2, Keyed>, t, i), Nil{})
 
 def Keys.find(ks: List<&2, Keyed>, +k: Pack) -> Maybe<&2, U32>:
   match ks:
@@ -460,21 +424,58 @@ def Keys.find(ks: List<&2, Keyed>, +k: Pack) -> Maybe<&2, U32>:
     case Con{Keyed{j, n}, r}:
       Bytes.split.if(U32, Pack.is_eq(j, k), u => Some{n}, u => Keys.find(r, k))
 
+# the numbers of the names, their texts, and the next number. ks: the numbers of the keys. A name is packed, once for both
+type Names is Data:
+  Names{ids: Table, txs: Tr.Tree<Maybe<&2, Pack>>, ks: Table, n: U32}
+
+def Names.ids(ns: Names) -> Table:
+  match ns:
+    case Names{ids, _, _, _}:
+      ids
+
+def Names.find(ns: Names, +k: Bytes) -> Maybe<&2, U32>:
+  Keys.find(Table.at(Names.ids(ns), Table.place(Nm.Name.hash(k))), Pack.of(k))
+
+# the name p, which has no number, gets the next one. at: its place in the table, and js: what is there
+def Names.add.if(old: Maybe<&2, U32>, at: U32, js: List<&2, Keyed>, +p: Pack, ns: Names) -> Names & U32:
+  match old ns:
+    case Some{i} ns:
+      (ns, i)
+    case None{} Names{ids, txs, ks, +n}:
+      (Names{Tr.Tree.add(~List<&2, Keyed>, ids, at, Con{Keyed{p, n}, js}), Tr.Tree.add(~Pack, txs, n, p), ks, U32.add(n, 1)}, n)
+
+# the number of k, where h is Nm.Name.hash(k)
+def Names.add.hashed(+ns: Names, k: Bytes, h: U32) -> Names & U32:
+  +at = Table.place(h)
+  +js = Table.at(Names.ids(ns), at)
+  +p = Pack.all(k, Pack.end{})
+  Names.add.if(Keys.find(js, p), at, js, p, ns)
+
+# the number of k
+def Names.add(ns: Names, +k: Bytes) -> Names & U32:
+  Names.add.hashed(ns, k, Nm.Name.hash(k))
+
+# the name k has the number i, in place of any that it had
+def Names.ids.set(ids: Table, +k: Bytes, i: U32) -> Table:
+  +t = ids
+  +at = Table.place(Nm.Name.hash(k))
+  Tr.Tree.add(~List<&2, Keyed>, t, at, Con{Keyed{Pack.of(k), i}, Table.at(t, at)})
+
 def Names.key.if(old: Maybe<&2, U32>, ns: Names, +at: U32, k: Pack, js: List<&2, Keyed>) -> Names & U32:
   match old ns:
     case Some{i} ns:
       (ns, i)
     case None{} Names{ids, txs, ks, +n}:
-      (Names{ids, txs, T.Tab.put(List<&2, Keyed>, ks, at, Con{Keyed{k, n}, js}), U32.add(n, 1)}, n)
+      (Names{ids, txs, Tr.Tree.add(~List<&2, Keyed>, ks, at, Con{Keyed{k, n}, js}), U32.add(n, 1)}, n)
 
 def Names.keys(ns: Names, at: U32) -> List<&2, Keyed>:
   match ns:
     case Names{_, _, ks, _}:
-      Maybe.default(&2, List<&2, Keyed>, T.Tab.get(List<&2, Keyed>, ks, at), Nil{})
+      Table.at(ks, at)
 
 # the number of the key k: bytes that say what something is (Eval/key.bend). No name has this number, and it has no text
 def Names.key(+ns: Names, +k: Bytes) -> Names & U32:
-  +at = U32.and(Nm.Name.hash(k), 262143)
+  +at = Table.place(Nm.Name.hash(k))
   +p = Pack.of(k)
   +js = Names.keys(ns, at)
   Names.key.if(Keys.find(js, p), ns, at, p, js)
@@ -486,7 +487,7 @@ def Names.of(r: Names & U32) -> Names:
 def Names.text(ns: Names, i: U32) -> Bytes:
   match ns:
     case Names{_, txs, _, _}:
-      Maybe.default(&2, Bytes, T.Tab.get(Bytes, txs, i), Nil{})
+      Pack.bytes(Maybe.default(&2, Pack, Tr.Tree.get(~Pack, txs, i), Pack.end{}), Nil{})
 
 def Names.adds(ks: +List<String>, ns: Names) -> Names:
   match ks:
@@ -502,7 +503,7 @@ def Names.first() -> Names:
     "False", "String", "SNil", "SCon", "Chr", "Unit", "Empty", "Tuple", "Con", "Nil", "Pair", "Or", "Exists",
     "Bool.and", "Bool.or", "String.append", "Array.new", "Array.get", "Array.set", "Nat.add", "Nat.mul", "IO",
     ".add", ".sub", ".mul", ".div", ".mod", ".is_lt", ".is_le", ".is_gt", ".is_ge", ".or", ".xor", ".and",
-    ".shln", ".shrn", "()", "Q0", "Q1", "Q2"], Names{Nm.Trie.empty{}, T.Tip{}, T.Tip{}, 0})
+    ".shln", ".shrn", "()", "Q0", "Q1", "Q2"], Names{Tr.Tree.none{}, Tr.Tree.none{}, Tr.Tree.none{}, 0})
 
 def K.is_word(k: U32) -> Bool:
   U32.is_lt(k, 16)
@@ -523,7 +524,6 @@ def K.WNil() -> U32: 23
 def K.WCon() -> U32: 24
 def K.True() -> U32: 25
 def K.False() -> U32: 26
-def K.String() -> U32: 27
 def K.SNil() -> U32: 28
 def K.SCon() -> U32: 29
 def K.Chr() -> U32: 30

@@ -19,6 +19,8 @@ import ./run_kind.bend as K
 import ./run_env.bend as Re
 # the law val.imm is filled in this file
 import ../../Drive/proofs/val_imm.bend as Vi
+import ../../Code/proofs/view.bend as Cv
+import ../../Flow/proofs/view.bend as Fv
 
 # Environments
 # ------------
@@ -47,25 +49,12 @@ def con.use(xs: Cd.Val, -l: Ps.Lv, -rest: List<&2, Ps.Lv>, -E: D.Env, -env: Fl.V
       Empty.absurd(G(Cd.Val.nil{}), h0)
 
 def nil.use(xs: Cd.Val, -E: D.Env, -env: Fl.Val, -G: Cd.Val -> Type, h: Re.Lvs.are(Nil{}, E, env, xs), f: G(Cd.Val.nil{})) -> G(xs):
-  match xs:
-    case Cd.Val.nil{}:
-      f
-    case Cd.Val.lab{+k}:
-      Empty.absurd(G(Cd.Val.lab{k}), h)
-    case Cd.Val.rfl{}:
-      Empty.absurd(G(Cd.Val.rfl{}), h)
-    case Cd.Val.opq{}:
-      Empty.absurd(G(Cd.Val.opq{}), h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Empty.absurd(G(Cd.Val.tup{q, a, b}), h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      Empty.absurd(G(Cd.Val.fun{d, f, vs}), h)
-    case Cd.Val.exp{+f, +vs}:
-      Empty.absurd(G(Cd.Val.exp{f, vs}), h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      Empty.absurd(G(Cd.Val.pap{k, d, vs}), h)
-    case Cd.Val.con{+x, +ys}:
-      Empty.absurd(G(Cd.Val.con{x, ys}), h)
+  Cv.val.at.f(7n, Data, xs,
+    it => Re.Lvs.are(Nil{}, E, env, it),
+    _ => Empty,
+    it => result => @h: result -> G(it),
+    +it => h => Empty.absurd(G(it), h), {==},
+    h => f)(h)
 
 # Atoms
 # -----
@@ -244,25 +233,12 @@ def long.terms(n: Nat, v: Cd.Val, +h: R.True(D.Val.is_long(n, v))) -> R.True(Ks.
 
 # a list of 1 + n values or more has one or more
 def long.one(+n: Nat, v: Cd.Val, +h: R.True(D.Val.is_long(1n+n, v))) -> R.True(D.Val.is_long(1n, v)):
-  match v:
-    case Cd.Val.con{+a, +b}:
-      Tk.and.i(Ks.Val.is_term(a), Ks.Val.are_terms(b), Tk.and.l(Ks.Val.is_term(a), D.Val.is_long(n, b), h), long.terms(n, b, Tk.and.r(Ks.Val.is_term(a), D.Val.is_long(n, b), h)))
-    case Cd.Val.lab{_}:
-      h
-    case Cd.Val.rfl{}:
-      h
-    case Cd.Val.opq{}:
-      h
-    case Cd.Val.tup{_, _, _}:
-      h
-    case Cd.Val.fun{_, _, _}:
-      h
-    case Cd.Val.exp{_, _}:
-      h
-    case Cd.Val.pap{_, _, _}:
-      h
-    case Cd.Val.nil{}:
-      h
+  Cv.val.at.f(8n, Data, v,
+    it => R.True(D.Val.is_long(1n, it)),
+    it => R.True(D.Val.is_long(1n+n, it)),
+    it => result => @+h: R.True(D.Val.is_long(1n+n, it)) -> result,
+    _ => +h => h, {==},
+    +a => +b => +h => Tk.and.i(Ks.Val.is_term(a), Ks.Val.are_terms(b), Tk.and.l(Ks.Val.is_term(a), D.Val.is_long(n, b), h), long.terms(n, b, Tk.and.r(Ks.Val.is_term(a), D.Val.is_long(n, b), h))))(h)
 
 # a value of a term is of one of these shapes
 def level.term(l: Ps.Lv, -E: D.Env, -env: Fl.Val, -x: Cd.Val, -s: K.Sh, q: {Re.Lv.sh(l) == s : K.Sh}, e: R.True(K.Sh.is_term(Some{s})), h: Re.Lv.is(l, E, env, x)) -> R.True(Ks.Val.is_term(x)):
@@ -278,33 +254,12 @@ def level.term(l: Ps.Lv, -E: D.Env, -env: Fl.Val, -x: Cd.Val, -s: K.Sh, q: {Re.L
 
 # a constant is no list
 def imm.sh(v: Fl.Val, -G: Type, h: R.True(K.Sh.is_list(Some{Re.Imm.sh(v)}))) -> G:
-  match v:
-    case Fl.Val.lab{_}:
-      Tk.ff(G, h)
-    case Fl.Val.rfl{}:
-      Tk.ff(G, h)
-    case Fl.Val.opq{}:
-      Tk.ff(G, h)
-    case Fl.Val.tup{_, _, _}:
-      Tk.ff(G, h)
-    case Fl.Val.ctor{_, _}:
-      Tk.ff(G, h)
-    case Fl.Val.nat{_}:
-      Tk.ff(G, h)
-    case Fl.Val.u32{_}:
-      Tk.ff(G, h)
-    case Fl.Val.word{_, _}:
-      Tk.ff(G, h)
-    case Fl.Val.odd{_}:
-      Tk.ff(G, h)
-    case Fl.Val.fun{_, _}:
-      Tk.ff(G, h)
-    case Fl.Val.exp{_, _}:
-      Tk.ff(G, h)
-    case Fl.Val.nil{}:
-      Tk.ff(G, h)
-    case Fl.Val.con{_, _}:
-      Tk.ff(G, h)
+  Fv.val.at.f(13n, Data, v,
+    it => R.True(K.Sh.is_list(Some{Re.Imm.sh(it)})),
+    _ => {False{} == True{} : Bool},
+    _ => result => @h: result -> G,
+    _ => h => Tk.ff(G, h), {==},
+    Unit{})(h)
 
 def level.list(l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, -s: K.Sh, q: {Re.Lv.sh(l) == s : K.Sh}, e: R.True(K.Sh.is_list(Some{s})), h: Re.Lv.is(l, E, env, x)) -> R.True(Ks.Val.are_terms(x)):
   match l h:

@@ -1,20 +1,17 @@
 import Base
+import ../ctrl.bend as Ct
 import ../shared.bend as Sd
 
 # Float
 # =====
 #
-# The floating-point operators of WebAssembly 3.0 (spec 4.3.3, 4.3.4), as
-# pure functions on bits. A float of m fraction bits and e exponent bits is
-# a Word(Float.width(m, e)), lowest bit first: its fraction, its exponent
-# field, then its sign (spec 4.3.1: fbits). f32 is m = 23n, e = 8n; f64 is
-# m = 52n, e = 11n. Every operator rounds to nearest, ties to even (spec
-# 4.3.3: ieee).
+# IEEE-754 binary floating-point operators as pure functions on bits. A float of
+# m fraction bits and e exponent bits is a Word(Float.width(m, e)), lowest bit
+# first: fraction, exponent field, then sign. binary32 is m = 23n, e = 8n;
+# binary64 is m = 52n, e = 11n. Every operator rounds to nearest, ties to even.
 #
-# A result that is a NaN is Float.Out.nan: the spec leaves its sign open,
-# and its payload too when an input's payload is not canonical (spec 4.3.3:
-# nans), so the executor picks them. fneg, fabs and fcopysign act on the
-# bits and give them.
+# A NaN result is Float.Out.nan: its sign (and payload when non-canonical) is
+# left open for the caller. neg, abs and copysign act directly on the bits.
 
 # Types
 # -----
@@ -346,11 +343,18 @@ def Float.sum.align(+n: Nat, +sa: Bool, ga: Word(n), +qa: U32, +sb: Bool, gb: Wo
     Float.shr_jam(U32.to_nat(U32.min(U32.sub(qa, qb), U32.from_nat(1n+n))), 1n+n, Sd.Word.resize(n, 1n+n, gb)),
     qa)
 
+# Choose the larger exponent before shifting the other significand.
+def Float.sum.order(first: Bool, n: Nat, sa: Bool, ga: Word(n), qa: U32, sb: Bool, gb: Word(n), qb: U32) -> Float.Real<1n+n>:
+  match first:
+    case False{}:
+      Float.sum.align(n, sb, gb, qb, sa, ga, qa)
+    case True{}:
+      Float.sum.align(n, sa, ga, qa, sb, gb, qb)
+
 def Float.sum.of(+n: Nat, x: Float.Real<n>, y: Float.Real<n>) -> Float.Real<1n+n>:
   match x y:
-    case Float.Real{+sa, +ga, +qa} Float.Real{+sb, +gb, +qb}:
-      Bool.pick(Float.Real<1n+n>, U32.is_ge(qa, qb),
-        Float.sum.align(n, sa, ga, qa, sb, gb, qb), Float.sum.align(n, sb, gb, qb, sa, ga, qa))
+    case Float.Real{sa, ga, +qa} Float.Real{sb, gb, +qb}:
+      Float.sum.order(U32.is_ge(qa, qb), n, sa, ga, qa, sb, gb, qb)
 
 # x + y, for sigs other than 0 of fewer than n bits, n at least m + 4: both
 # sigs move to the top of n bits, so a sum that drops bits keeps n - 1 bits
@@ -580,8 +584,8 @@ def Float.Real.integral.of(d: Float.Dir, +w: Nat, +s: Bool, t: Word(2n+w)) -> Fl
 def Float.Real.integral(d: Float.Dir, +w: Nat, x: Float.Real<w>) -> Float.Real<w>:
   match x:
     case Float.Real{+s, +g, +q}:
-      Bool.pick(Float.Real<w>, U32.is_ge(q, Float.offset()), Float.Real{s, g, q},
-        Float.Real.integral.of(d, w, s,
+      Float.normalize.if(w, U32.is_ge(q, Float.offset()), Float.Real{s, g, q},
+        _ => Float.Real.integral.of(d, w, s,
           Float.shr_jam(U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(2n+w))), 2n+w,
             WCon{False{}, WCon{False{}, g}})))
 
@@ -607,9 +611,9 @@ def Float.order.of(+m: Nat, +e: Nat, a: Bool & Word(Nat.add(m, e)), b: Bool & Wo
     case Tuple{True{}, ma} Tuple{True{}, mb}:
       Word.cmp(Nat.add(m, e), mb, ma)
     case Tuple{False{}, ma} Tuple{True{}, mb}:
-      Bool.pick(Cmp, Sd.Word.is_zero(Nat.add(m, e), ma) && Sd.Word.is_zero(Nat.add(m, e), mb), EQ{}, GT{})
+      Bool.pick(Cmp, Ct.And.then(Sd.Word.is_zero(Nat.add(m, e), ma), u => Sd.Word.is_zero(Nat.add(m, e), mb)), EQ{}, GT{})
     case Tuple{True{}, ma} Tuple{False{}, mb}:
-      Bool.pick(Cmp, Sd.Word.is_zero(Nat.add(m, e), ma) && Sd.Word.is_zero(Nat.add(m, e), mb), EQ{}, LT{})
+      Bool.pick(Cmp, Ct.And.then(Sd.Word.is_zero(Nat.add(m, e), ma), u => Sd.Word.is_zero(Nat.add(m, e), mb)), EQ{}, LT{})
 
 def Float.Class.is_nan(-w: Nat, c: Float.Class<w>) -> Bool:
   match c:
@@ -619,11 +623,12 @@ def Float.Class.is_nan(-w: Nat, c: Float.Class<w>) -> Bool:
       False{}
 
 # how a compares with b as numbers, the infinities at the ends and the two
-# zeros equal (spec 4.3.3: feq_N to fge_N); none when one is a NaN
+# zeros equal; none when one is a NaN
 def Float.order(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Maybe<&2, Cmp>:
-  Bool.pick(Maybe<&2, Cmp>,
-    Float.Class.is_nan(Nat.add(m, 1n), Float.classify(m, e, a)) || Float.Class.is_nan(Nat.add(m, 1n), Float.classify(m, e, b)),
-    None{}, Some{Float.order.of(m, e, Float.unpack(m, e, a), Float.unpack(m, e, b))})
+  +w = Nat.add(m, 1n)
+  Ct.If(~Maybe<&2, Cmp>,
+    Ct.Or.then(Float.Class.is_nan(w, Float.classify(m, e, a)), u => Float.Class.is_nan(w, Float.classify(m, e, b))),
+    u => None{}, u => Some{Float.order.of(m, e, Float.unpack(m, e, a), Float.unpack(m, e, b))})
 
 def Float.order.is(o: Maybe<&2, Cmp>, lt: Bool, eq: Bool, gt: Bool) -> Bool:
   match o:
@@ -636,39 +641,34 @@ def Float.order.is(o: Maybe<&2, Cmp>, lt: Bool, eq: Bool, gt: Bool) -> Bool:
     case Some{GT{}}:
       gt
 
-# feq_N (spec 4.3.3)
 def Float.eq(+m: Nat, +e: Nat, a: Word(Float.width(m, e)), b: Word(Float.width(m, e))) -> Bool:
   Float.order.is(Float.order(m, e, a, b), False{}, True{}, False{})
 
-# fne_N (spec 4.3.3)
 def Float.ne(+m: Nat, +e: Nat, a: Word(Float.width(m, e)), b: Word(Float.width(m, e))) -> Bool:
   Bool.not(Float.order.is(Float.order(m, e, a, b), False{}, True{}, False{}))
 
-# flt_N (spec 4.3.3)
 def Float.lt(+m: Nat, +e: Nat, a: Word(Float.width(m, e)), b: Word(Float.width(m, e))) -> Bool:
   Float.order.is(Float.order(m, e, a, b), True{}, False{}, False{})
 
-# fgt_N (spec 4.3.3)
 def Float.gt(+m: Nat, +e: Nat, a: Word(Float.width(m, e)), b: Word(Float.width(m, e))) -> Bool:
   Float.order.is(Float.order(m, e, a, b), False{}, False{}, True{})
 
-# fle_N (spec 4.3.3)
 def Float.le(+m: Nat, +e: Nat, a: Word(Float.width(m, e)), b: Word(Float.width(m, e))) -> Bool:
   Float.order.is(Float.order(m, e, a, b), True{}, True{}, False{})
 
-# fge_N (spec 4.3.3)
 def Float.ge(+m: Nat, +e: Nat, a: Word(Float.width(m, e)), b: Word(Float.width(m, e))) -> Bool:
   Float.order.is(Float.order(m, e, a, b), False{}, True{}, True{})
 
-# fmin_N or, when max holds, fmax_N (spec 4.3.3), by the order o of a and
-# b: of two zeros, the negative one (the positive one)
+# min or, when max holds, max, by the order o of a and b:
+# of two zeros, the negative one (the positive one)
 def Float.minmax(
   +m: Nat, +e: Nat, max: Bool, o: Maybe<&2, Cmp>, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))
 ) -> Float.Out<Float.width(m, e)>:
   match o:
     case None{}:
-      Float.Out.nan{Float.Class.is_arithmetic(Nat.add(m, 1n), Float.classify(m, e, a))
-        || Float.Class.is_arithmetic(Nat.add(m, 1n), Float.classify(m, e, b))}
+      +w = Nat.add(m, 1n)
+      Float.Out.nan{Ct.Or.then(Float.Class.is_arithmetic(w, Float.classify(m, e, a)),
+        u => Float.Class.is_arithmetic(w, Float.classify(m, e, b)))}
     case Some{LT{}}:
       Float.Out.val{Bool.pick(Word(Float.width(m, e)), max, b, a)}
     case Some{GT{}}:
@@ -676,19 +676,17 @@ def Float.minmax(
     case Some{EQ{}}:
       Float.Out.val{Bool.pick(Word(Float.width(m, e)), Bool.xor(max, Sd.Word.msb(Float.width(m, e), a)), a, b)}
 
-# fmin_N (spec 4.3.3)
 def Float.min(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Float.Out<Float.width(m, e)>:
   Float.minmax(m, e, False{}, Float.order(m, e, a, b), a, b)
 
-# fmax_N (spec 4.3.3)
 def Float.max(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Float.Out<Float.width(m, e)>:
   Float.minmax(m, e, True{}, Float.order(m, e, a, b), a, b)
 
-# fpmin_N (spec 4.3.3): b when b < a, else a, NaNs too
+# b when b < a, else a, NaNs too
 def Float.pmin(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Word(Float.width(m, e)):
   Bool.pick(Word(Float.width(m, e)), Float.lt(m, e, b, a), b, a)
 
-# fpmax_N (spec 4.3.3): b when a < b, else a, NaNs too
+# b when a < b, else a, NaNs too
 def Float.pmax(+m: Nat, +e: Nat, +a: Word(Float.width(m, e)), +b: Word(Float.width(m, e))) -> Word(Float.width(m, e)):
   Bool.pick(Word(Float.width(m, e)), Float.lt(m, e, a, b), b, a)
 
@@ -702,9 +700,10 @@ def Float.to_int.fit(-n: Nat, +w: Nat, +s: Bool, lh: Word(n) & Word(w)) -> Float
 # trunc(s * g * 2^q) against n bits, in n + w bits: g shifted left q bits,
 # at most n (which leaves it at 2^n or more), or right -q bits
 def Float.to_int.num(+n: Nat, +w: Nat, s: Bool, +g: Word(w), +q: U32) -> Float.Int<n>:
-  Float.to_int.fit(n, w, s, Sd.Word.split(n, w, Bool.pick(Word(Nat.add(n, w)), U32.is_ge(q, Float.offset()),
-      Sd.Word.shl_by(Nat.add(n, w), U32.to_nat(U32.min(U32.sub(q, Float.offset()), U32.from_nat(n))), Sd.Word.resize(w, Nat.add(n, w), g)),
-      Sd.Word.resize(w, Nat.add(n, w), Sd.Word.shr_by(w, U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(w))), g)))))
+  +nw = Nat.add(n, w)
+  Float.to_int.fit(n, w, s, Sd.Word.split(n, w, Ct.Pick.lazy(Word(nw), U32.is_ge(q, Float.offset()),
+      u => Sd.Word.shl_by(nw, U32.to_nat(U32.min(U32.sub(q, Float.offset()), U32.from_nat(n))), Sd.Word.resize(w, nw, g)),
+      u => Sd.Word.resize(w, nw, Sd.Word.shr_by(w, U32.to_nat(U32.min(U32.sub(Float.offset(), q), U32.from_nat(w))), g)))))
 
 def Float.to_int.of(+n: Nat, +w: Nat, c: Float.Class<w>) -> Float.Int<n>:
   match c:
@@ -717,19 +716,18 @@ def Float.to_int.of(+n: Nat, +w: Nat, c: Float.Class<w>) -> Float.Int<n>:
     case Float.Class.num{Float.Real{s, g, q}}:
       Float.to_int.num(n, w, s, g, q)
 
-# trunc(a) (spec 4.3.4) against n bits
+# trunc(a) against n bits
 def Float.to_int(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> Float.Int<n>:
   Float.to_int.of(n, Nat.add(m, 1n), Float.classify(m, e, a))
 
 def Float.trunc_u.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
   match r:
     case Float.Int.of{s, +mag}:
-      Bool.pick(Maybe<&2, Word(n)>, s && Bool.not(Sd.Word.is_zero(n, mag)), None{}, Some{mag})
+      Bool.pick(Maybe<&2, Word(n)>, Ct.And.then(s, u => Bool.not(Sd.Word.is_zero(n, mag))), None{}, Some{mag})
     case _:
       None{}
 
-# trunc_u_{M,N} (spec 4.3.4): none (a trap) for a NaN, an infinity, or
-# trunc(a) outside 0 to 2^n - 1
+# none for a NaN, an infinity, or trunc(a) outside 0 to 2^n - 1
 def Float.trunc_u(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> Maybe<&2, Word(n)>:
   Float.trunc_u.of(n, Float.to_int(m, e, n, a))
 
@@ -738,13 +736,12 @@ def Float.trunc_s.of(+n: Nat, r: Float.Int<n>) -> Maybe<&2, Word(n)>:
     case Float.Int.of{False{}, +mag}:
       Bool.pick(Maybe<&2, Word(n)>, Sd.Word.msb(n, mag), None{}, Some{mag})
     case Float.Int.of{True{}, +mag}:
-      Bool.pick(Maybe<&2, Word(n)>, Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))),
-        Some{Word.sub(n, Word.zero(n), mag)}, None{})
+      Ct.Pick.lazy(Maybe<&2, Word(n)>, Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))),
+        u => Some{Word.sub(n, Word.zero(n), mag)}, u => None{})
     case _:
       None{}
 
-# trunc_s_{M,N} (spec 4.3.4): none (a trap) for a NaN, an infinity, or
-# trunc(a) outside -2^(n-1) to 2^(n-1) - 1
+# none for a NaN, an infinity, or trunc(a) outside -2^(n-1) to 2^(n-1) - 1
 def Float.trunc_s(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> Maybe<&2, Word(n)>:
   Float.trunc_s.of(n, Float.to_int(m, e, n, a))
 
@@ -753,12 +750,11 @@ def Float.trunc_sat_u.of(+n: Nat, r: Float.Int<n>) -> Word(n):
     case Float.Int.nan{}:
       Word.zero(n)
     case Float.Int.over{s}:
-      Bool.pick(Word(n), s, Word.zero(n), Word.not(n, Word.zero(n)))
+      Ct.Pick.lazy(Word(n), s, u => Word.zero(n), u => Word.not(n, Word.zero(n)))
     case Float.Int.of{s, mag}:
-      Bool.pick(Word(n), s, Word.zero(n), mag)
+      Ct.Pick.lazy(Word(n), s, u => Word.zero(n), u => mag)
 
-# trunc_sat_u_{M,N} (spec 4.3.4): trunc(a) saturated to 0 to 2^n - 1; a
-# NaN is 0
+# trunc(a) saturated to 0 to 2^n - 1; a NaN is 0
 def Float.trunc_sat_u(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> Word(n):
   Float.trunc_sat_u.of(n, Float.to_int(m, e, n, a))
 
@@ -767,14 +763,15 @@ def Float.trunc_sat_s.of(+n: Nat, r: Float.Int<n>) -> Word(n):
     case Float.Int.nan{}:
       Word.zero(n)
     case Float.Int.over{s}:
-      Bool.pick(Word(n), s, Sd.Word.top(n), Word.not(n, Sd.Word.top(n)))
+      +t = Sd.Word.top(n)
+      Ct.Pick.lazy(Word(n), s, u => t, u => Word.not(n, t))
     case Float.Int.of{False{}, +mag}:
-      Bool.pick(Word(n), Sd.Word.msb(n, mag), Word.not(n, Sd.Word.top(n)), mag)
+      Ct.Pick.lazy(Word(n), Sd.Word.msb(n, mag), u => Word.not(n, Sd.Word.top(n)), u => mag)
     case Float.Int.of{True{}, +mag}:
-      Bool.pick(Word(n), Cmp.is_le(Word.cmp(n, mag, Sd.Word.top(n))), Word.sub(n, Word.zero(n), mag), Sd.Word.top(n))
+      +t = Sd.Word.top(n)
+      Ct.Pick.lazy(Word(n), Cmp.is_le(Word.cmp(n, mag, t)), u => Word.sub(n, Word.zero(n), mag), u => t)
 
-# trunc_sat_s_{M,N} (spec 4.3.4): trunc(a) saturated to -2^(n-1) to
-# 2^(n-1) - 1; a NaN is 0
+# trunc(a) saturated to -2^(n-1) to 2^(n-1) - 1; a NaN is 0
 def Float.trunc_sat_s(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> Word(n):
   Float.trunc_sat_s.of(n, Float.to_int(m, e, n, a))
 
@@ -782,13 +779,13 @@ def Float.trunc_sat_s(+m: Nat, +e: Nat, +n: Nat, a: Word(Float.width(m, e))) -> 
 def Float.convert_u(+m: Nat, +e: Nat, +n: Nat, i: Word(n)) -> Word(Float.width(m, e)):
   Float.round(m, e, n, Float.Real{False{}, i, Float.offset()})
 
-# convert_s_{M,N} (spec 4.3.4): ieee(signed(i))
+# ieee(signed(i))
 def Float.convert_s(+m: Nat, +e: Nat, +n: Nat, +i: Word(n)) -> Word(Float.width(m, e)):
-  Float.round(m, e, n, Float.Real{Sd.Word.msb(n, i),
-    Bool.pick(Word(n), Sd.Word.msb(n, i), Word.sub(n, Word.zero(n), i), i), Float.offset()})
+  +s = Sd.Word.msb(n, i)
+  Float.round(m, e, n, Float.Real{s,
+    Ct.Pick.lazy(Word(n), s, u => Word.sub(n, Word.zero(n), i), u => i), Float.offset()})
 
-# promote_{M,N} and demote_{M,N} (spec 4.3.4), from the format m, e to
-# m2, e2: the two have the same rules. A canonical NaN gives nans{} (a
-# canonical NaN), another NaN any arithmetic NaN, and a number ieee of it
+# promote/demote from format (m, e) to (m2, e2): a canonical NaN stays
+# canonical, another NaN becomes arithmetic, and a number rounds to nearest
 def Float.to_format(+m: Nat, +e: Nat, +m2: Nat, +e2: Nat, a: Word(Float.width(m, e))) -> Float.Out<Float.width(m2, e2)>:
   Float.Class.round(m2, e2, Nat.add(m, 1n), Float.classify(m, e, a))

@@ -1,43 +1,22 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as NO
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
-import ../eval.bend as E
 import ../check.bend as Ch
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./eval.bend as El
 import ./check_base.bend as B
-import ./check_cod.bend as Cd
-import ./check_types.bend as T
 import ./check_job.bend as J
-import ./check_rules.bend as R
-import ./check_cx.bend as X
 import ./check_step.bend as P
-import ./check_want.bend as Wt
-import ./check_quan.bend as Qn
-import ./check_bind.bend as Bi
-import ./check_lam.bend as Lm
-import ./check_value.bend as V
-import ./check_let.bend as Le
 import ../../../Theory/proofs/subst.bend as Sb
-import ./check_call.bend as Ca
 import ./check_arg.bend as Ag
-import ./check_rwt.bend as Rw
-import ./check_motive.bend as Mo
-import ./check_infer.bend as In
-import ./check_next.bend as Nx
-import ./check_go.bend as Go
 import ./check_run.bend as Ru
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The law of the check
 # ====================
@@ -57,16 +36,16 @@ def bare(-c: St.Ctx, +T0: Bk.Term, +Y: Bk.Term, h: J.Holds(c, Nil{}, J.At(T0, Ni
   %bare_is(Y) : TD.TypedD<St.Ctx.ds(c), Nil{}, FT.Bd(0n, J.At(T0, Nil{}), 0n), _>
   h
 
-def tight(+T0: Bk.Term, h: {St.Closed(T0) == True{} : Bool}) -> Sl.Tight(T0):
+def tight(+T0: Bk.Term, h: Bo.True(St.Closed(T0))) -> Sl.Tight(T0):
   K.eq.nat(Mg.Term.loose(T0), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(T0), 0n), Mg.Term.below(T0, 0n), h))
 
-def below(+T0: Bk.Term, h: {St.Closed(T0) == True{} : Bool}) -> FT.Below(0n, T0):
+def below(+T0: Bk.Term, h: Bo.True(St.Closed(T0))) -> FT.Below(0n, T0):
   K.and.r(Nat.is_eq(Mg.Term.loose(T0), 0n), Mg.Term.below(T0, 0n), h)
 
 def asks(
-  +c: St.Ctx, -w: Mg.Rows, -m: St.M, +t: U32, +y: U32, +T0: Bk.Term, +Y: Bk.Term, pt: St.Is(c, w, t, T0), py: St.Is(c, w, y, Y), +ct: {St.Closed(T0) == True{} : Bool}, +cy: {St.Closed(Y) == True{} : Bool}
+  +c: St.Ctx, -w: Mg.Rows, -m: St.M, +t: U32, +y: U32, +T0: Bk.Term, +Y: Bk.Term, pt: St.Is(c, w, t, T0), py: St.Is(c, w, y, Y), +ct: Bo.True(St.Closed(T0)), +cy: Bo.True(St.Closed(Y))
 ) -> J.Asks<c, w, m, Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y), Nil{}, Nil{}, T0, Y>:
-  J.Asks{B.CxOf{{==}, Unit{}, Unit{}, Unit{}}, pt, (%Equal.sym(Nat, Mg.Term.loose(T0), 0n, tight(T0, ct)) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}),
+  J.Asks{B.CxOf{{==}, Unit{}, Unit{}, Unit{}}, pt, (%Equal.sym(Nat, Mg.Term.loose(T0), 0n, tight(T0, ct)) : Bo.True(Nat.is_le(_, 0n)); {==}),
     P.closed_ty(c, w, y, Y, py, tight(Y, cy), Sb.subst_nil(Y, 0n)),
     St.May.yes{J.Soft{Unit{}, (%Sb.subst_nil(T0, 0n) : FT.Below(0n, _); below(T0, ct)), below(Y, cy)}}}
 
@@ -89,7 +68,7 @@ def answer(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -P0: Data, -g: Ch.Got, p: J.Res<c,
 
 def check(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +y: U32, +T: Bk.Term, +Y: Bk.Term,
-  pt: St.Is(c, w, t, T), py: St.Is(c, w, y, Y), ct: {St.Closed(T) == True{} : Bool}, cy: {St.Closed(Y) == True{} : Bool}
+  pt: St.Is(c, w, t, T), py: St.Is(c, w, y, Y), ct: Bo.True(St.Closed(T)), cy: Bo.True(St.Closed(Y))
 ) -> St.Said<c, w, m, Ch.Check(St.st(m), t, y), TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>>:
   answer(c, w, m, TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, Ch.Job.run(S.Steps.of(t), Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}),
     Ru.run(S.Steps.of(t), c, hc, ba, w, m, Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}, Ag.Fine(TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>),

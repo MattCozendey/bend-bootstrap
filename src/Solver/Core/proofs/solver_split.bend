@@ -1,43 +1,28 @@
 import Base
-import ../../../Shared/shared.bend as Sd
-import ../../../Book/impl.bend as Bk
-import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Shared/proofs/kit.bend as K
-import ../solver_laws.bend as Sl
-import ../proposal.bend as Pr
-import ../shelf.bend as Sh
 import ../solver.bend as V
 import ../turns.bend as T
 import ./solver_break.bend as Br
-import ./solver_fuel.bend as Fu
 import ./solver_grow.bend as G
 import ./solver_turns.bend as Tu
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # A turn of the search that is paid in two parts
 # ==============================================
-
-def Names() -> Data:
-  List<&2, List<&2, Word(8n)>>
 
 def Turns() -> Data:
   List<&2, V.Turn>
 
 def Asks() -> Data:
-  List<&2, List<&2, List<&2, Word(8n)>>>
-
-def Is(b: Bool) -> Data:
-  {b == True{} : Bool}
-
-def No(b: Bool) -> Data:
-  {b == False{} : Bool}
+  List<&2, Ctx.Names()>
 
 # The turns of the questions
 # --------------------------
 
-def same_refl(+ks: Names()) -> Is(V.Names.same(ks, ks)):
+def same_refl(+ks: Ctx.Names()) -> Bo.True(V.Names.same(ks, ks)):
   Br.names_same(ks)
 
-def twice_if(b: Bool, +u: V.Turn, +ts: Turns(), +ks: Names(), e: {V.Names.same(T.Turn.ks(u), ks) == b : Bool}, ih: {T.Turns.drop(T.Turns.drop(ts, ks), ks) == T.Turns.drop(ts, ks) : Turns()}) ->
+def twice_if(b: Bool, +u: V.Turn, +ts: Turns(), +ks: Ctx.Names(), e: {V.Names.same(T.Turn.ks(u), ks) == b : Bool}, ih: {T.Turns.drop(T.Turns.drop(ts, ks), ks) == T.Turns.drop(ts, ks) : Turns()}) ->
   {T.Turns.drop(T.Turns.drop.if(b, u, T.Turns.drop(ts, ks)), ks) == T.Turns.drop.if(b, u, T.Turns.drop(ts, ks)) : Turns()}:
   match b:
     case True{}:
@@ -46,7 +31,7 @@ def twice_if(b: Bool, +u: V.Turn, +ts: Turns(), +ks: Names(), e: {V.Names.same(T
       %Equal.sym(Bool, V.Names.same(T.Turn.ks(u), ks), False{}, e) : {T.Turns.drop.if(_, u, T.Turns.drop(T.Turns.drop(ts, ks), ks)) == Con{u, T.Turns.drop(ts, ks)} : Turns()}
       Equal.cong(Turns(), Turns(), x => Con{u, x}, T.Turns.drop(T.Turns.drop(ts, ks), ks), T.Turns.drop(ts, ks), ih)
 
-def drop_twice(ts: Turns(), +ks: Names()) -> {T.Turns.drop(T.Turns.drop(ts, ks), ks) == T.Turns.drop(ts, ks) : Turns()}:
+def drop_twice(ts: Turns(), +ks: Ctx.Names()) -> {T.Turns.drop(T.Turns.drop(ts, ks), ks) == T.Turns.drop(ts, ks) : Turns()}:
   match ts:
     case Nil{}:
       {==}
@@ -54,17 +39,17 @@ def drop_twice(ts: Turns(), +ks: Names()) -> {T.Turns.drop(T.Turns.drop(ts, ks),
       twice_if(V.Names.same(T.Turn.ks(u), ks), u, rest, ks, {==}, drop_twice(rest, ks))
 
 # the same, where only the names are at hand
-def put_put_ks(+ts: Turns(), +ks: Names(), -u: V.Turn, -v: V.Turn, eu: {T.Turn.ks(u) == ks : Names()}, ev: {T.Turn.ks(v) == ks : Names()}) -> {T.Turns.put(T.Turns.put(ts, u), v) == T.Turns.put(ts, v) : Turns()}:
-  %Equal.sym(Names(), T.Turn.ks(u), ks, eu) : {Con{v, T.Turns.drop.if(V.Names.same(_, T.Turn.ks(v)), u, T.Turns.drop(T.Turns.drop(ts, _), T.Turn.ks(v)))} == T.Turns.put(ts, v) : Turns()}
-  %Equal.sym(Names(), T.Turn.ks(v), ks, ev) : {Con{v, T.Turns.drop.if(V.Names.same(ks, _), u, T.Turns.drop(T.Turns.drop(ts, ks), _))} == Con{v, T.Turns.drop(ts, _)} : Turns()}
+def put_put_ks(+ts: Turns(), +ks: Ctx.Names(), -u: V.Turn, -v: V.Turn, eu: {T.Turn.ks(u) == ks : Ctx.Names()}, ev: {T.Turn.ks(v) == ks : Ctx.Names()}) -> {T.Turns.put(T.Turns.put(ts, u), v) == T.Turns.put(ts, v) : Turns()}:
+  %Equal.sym(Ctx.Names(), T.Turn.ks(u), ks, eu) : {Con{v, T.Turns.drop.if(V.Names.same(_, T.Turn.ks(v)), u, T.Turns.drop(T.Turns.drop(ts, _), T.Turn.ks(v)))} == T.Turns.put(ts, v) : Turns()}
+  %Equal.sym(Ctx.Names(), T.Turn.ks(v), ks, ev) : {Con{v, T.Turns.drop.if(V.Names.same(ks, _), u, T.Turns.drop(T.Turns.drop(ts, ks), _))} == Con{v, T.Turns.drop(ts, _)} : Turns()}
   %Equal.sym(Bool, V.Names.same(ks, ks), True{}, same_refl(ks)) : {Con{v, T.Turns.drop.if(_, u, T.Turns.drop(T.Turns.drop(ts, ks), ks))} == Con{v, T.Turns.drop(ts, ks)} : Turns()}
   Equal.cong(Turns(), Turns(), x => Con{v, x}, T.Turns.drop(T.Turns.drop(ts, ks), ks), T.Turns.drop(ts, ks), drop_twice(ts, ks))
 
-def get_put_same(+ts: Turns(), +u: V.Turn, +ks: Names(), h: Is(V.Names.same(T.Turn.ks(u), ks))) -> {T.Turns.get(T.Turns.put(ts, u), ks) == u : V.Turn}:
+def get_put_same(+ts: Turns(), +u: V.Turn, +ks: Ctx.Names(), h: Bo.True(V.Names.same(T.Turn.ks(u), ks))) -> {T.Turns.get(T.Turns.put(ts, u), ks) == u : V.Turn}:
   %Equal.sym(Bool, V.Names.same(T.Turn.ks(u), ks), True{}, h) : {T.Turns.get.if(_, u, T.Turns.get(T.Turns.drop(ts, T.Turn.ks(u)), ks)) == u : V.Turn}
   {==}
 
-def get_drop_if(b: Bool, +u: V.Turn, +ts: Turns(), +js: Names(), +ks: Names(), +e: {V.Names.same(T.Turn.ks(u), js) == b : Bool}, hn: No(V.Names.same(js, ks)), ih: {T.Turns.get(T.Turns.drop(ts, js), ks) == T.Turns.get(ts, ks) : V.Turn}) ->
+def get_drop_if(b: Bool, +u: V.Turn, +ts: Turns(), +js: Ctx.Names(), +ks: Ctx.Names(), +e: {V.Names.same(T.Turn.ks(u), js) == b : Bool}, hn: Bo.False(V.Names.same(js, ks)), ih: {T.Turns.get(T.Turns.drop(ts, js), ks) == T.Turns.get(ts, ks) : V.Turn}) ->
   {T.Turns.get(T.Turns.drop.if(b, u, T.Turns.drop(ts, js)), ks) == T.Turns.get(Con{u, ts}, ks) : V.Turn}:
   match b:
     case True{}:
@@ -73,14 +58,14 @@ def get_drop_if(b: Bool, +u: V.Turn, +ts: Turns(), +js: Names(), +ks: Names(), +
     case False{}:
       Equal.cong(V.Turn, V.Turn, x => T.Turns.get.if(V.Names.same(T.Turn.ks(u), ks), u, x), T.Turns.get(T.Turns.drop(ts, js), ks), T.Turns.get(ts, ks), ih)
 
-def get_drop(ts: Turns(), +js: Names(), +ks: Names(), +hn: No(V.Names.same(js, ks))) -> {T.Turns.get(T.Turns.drop(ts, js), ks) == T.Turns.get(ts, ks) : V.Turn}:
+def get_drop(ts: Turns(), +js: Ctx.Names(), +ks: Ctx.Names(), +hn: Bo.False(V.Names.same(js, ks))) -> {T.Turns.get(T.Turns.drop(ts, js), ks) == T.Turns.get(ts, ks) : V.Turn}:
   match ts:
     case Nil{}:
       {==}
     case Con{+u, +rest}:
       get_drop_if(V.Names.same(T.Turn.ks(u), js), u, rest, js, ks, {==}, hn, get_drop(rest, js, ks, hn))
 
-def get_put_other(+ts: Turns(), +u: V.Turn, +ks: Names(), +h: No(V.Names.same(T.Turn.ks(u), ks))) -> {T.Turns.get(T.Turns.put(ts, u), ks) == T.Turns.get(ts, ks) : V.Turn}:
+def get_put_other(+ts: Turns(), +u: V.Turn, +ks: Ctx.Names(), +h: Bo.False(V.Names.same(T.Turn.ks(u), ks))) -> {T.Turns.get(T.Turns.put(ts, u), ks) == T.Turns.get(ts, ks) : V.Turn}:
   %Equal.sym(Bool, V.Names.same(T.Turn.ks(u), ks), False{}, h) : {T.Turns.get.if(_, u, T.Turns.get(T.Turns.drop(ts, T.Turn.ks(u)), ks)) == T.Turns.get(ts, ks) : V.Turn}
   get_drop(ts, T.Turn.ks(u), ks, h)
 
@@ -95,17 +80,17 @@ def Pay(b: Bool, u: V.Turn, f: U32) -> V.Turn:
     case False{}:
       u
 
-def Paid(+u: V.Turn, js: Names(), f: U32) -> V.Turn:
+def Paid(+u: V.Turn, js: Ctx.Names(), f: U32) -> V.Turn:
   Pay(V.Names.same(js, T.Turn.ks(u)), u, f)
 
-def Paid.maybe(m: Maybe<&2, V.Turn>, js: Names(), f: U32) -> Maybe<&2, V.Turn>:
+def Paid.maybe(m: Maybe<&2, V.Turn>, js: Ctx.Names(), f: U32) -> Maybe<&2, V.Turn>:
   match m:
     case None{}:
       None{}
     case Some{+u}:
       Some{Paid(u, js, f)}
 
-def pay_ks(u: V.Turn, -f: U32) -> {T.Turn.ks(T.Turn.pay(u, f)) == T.Turn.ks(u) : Names()}:
+def pay_ks(u: V.Turn, -f: U32) -> {T.Turn.ks(T.Turn.pay(u, f)) == T.Turn.ks(u) : Ctx.Names()}:
   match u:
     case V.Turn{_, _, _, _, _, _, _, _, _}:
       {==}
@@ -130,29 +115,29 @@ def pay_n(b: Bool, u: V.Turn, -f: U32) -> {T.Turn.n(Pay(b, u, f)) == T.Turn.n(u)
     case True{} V.Turn{_, Nil{}, _, _, _, _, _, _, _}:
       {==}
 
-def paid_ks(+ts: Turns(), +js: Names(), +f: U32) -> {T.Turn.ks(T.Turn.pay(T.Turns.get(ts, js), f)) == js : Names()}:
-  Equal.trans(Names(), T.Turn.ks(T.Turn.pay(T.Turns.get(ts, js), f)), T.Turn.ks(T.Turns.get(ts, js)), js, pay_ks(T.Turns.get(ts, js), f), Tu.get_ks(ts, js))
+def paid_ks(+ts: Turns(), +js: Ctx.Names(), +f: U32) -> {T.Turn.ks(T.Turn.pay(T.Turns.get(ts, js), f)) == js : Ctx.Names()}:
+  Equal.trans(Ctx.Names(), T.Turn.ks(T.Turn.pay(T.Turns.get(ts, js), f)), T.Turn.ks(T.Turns.get(ts, js)), js, pay_ks(T.Turns.get(ts, js), f), Tu.get_ks(ts, js))
 
-def get_paid_if(b: Bool, +ts: Turns(), +js: Names(), +ks: Names(), +f: U32, +e: {V.Names.same(js, ks) == b : Bool}) -> {T.Turns.get(T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f)), ks) == Pay(b, T.Turns.get(ts, ks), f) : V.Turn}:
+def get_paid_if(b: Bool, +ts: Turns(), +js: Ctx.Names(), +ks: Ctx.Names(), +f: U32, +e: {V.Names.same(js, ks) == b : Bool}) -> {T.Turns.get(T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f)), ks) == Pay(b, T.Turns.get(ts, ks), f) : V.Turn}:
   match b:
     case True{}:
       %G.same_eq(js, ks, e) : {T.Turns.get(T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f)), _) == T.Turn.pay(T.Turns.get(ts, _), f) : V.Turn}
-      get_put_same(ts, T.Turn.pay(T.Turns.get(ts, js), f), js, (%Equal.sym(Names(), T.Turn.ks(T.Turn.pay(T.Turns.get(ts, js), f)), js, paid_ks(ts, js, f)) : Is(V.Names.same(_, js)); same_refl(js)))
+      get_put_same(ts, T.Turn.pay(T.Turns.get(ts, js), f), js, (%Equal.sym(Ctx.Names(), T.Turn.ks(T.Turn.pay(T.Turns.get(ts, js), f)), js, paid_ks(ts, js, f)) : Bo.True(V.Names.same(_, js)); same_refl(js)))
     case False{}:
-      get_put_other(ts, T.Turn.pay(T.Turns.get(ts, js), f), ks, (%Equal.sym(Names(), T.Turn.ks(T.Turn.pay(T.Turns.get(ts, js), f)), js, paid_ks(ts, js, f)) : No(V.Names.same(_, ks)); e))
+      get_put_other(ts, T.Turn.pay(T.Turns.get(ts, js), f), ks, (%Equal.sym(Ctx.Names(), T.Turn.ks(T.Turn.pay(T.Turns.get(ts, js), f)), js, paid_ks(ts, js, f)) : Bo.False(V.Names.same(_, ks)); e))
 
-def get_paid(+ts: Turns(), +js: Names(), +ks: Names(), +f: U32) -> {T.Turns.get(T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f)), ks) == Paid(T.Turns.get(ts, ks), js, f) : V.Turn}:
-  %Equal.sym(Names(), T.Turn.ks(T.Turns.get(ts, ks)), ks, Tu.get_ks(ts, ks)) : {T.Turns.get(T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f)), ks) == Pay(V.Names.same(js, _), T.Turns.get(ts, ks), f) : V.Turn}
+def get_paid(+ts: Turns(), +js: Ctx.Names(), +ks: Ctx.Names(), +f: U32) -> {T.Turns.get(T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f)), ks) == Paid(T.Turns.get(ts, ks), js, f) : V.Turn}:
+  %Equal.sym(Ctx.Names(), T.Turn.ks(T.Turns.get(ts, ks)), ks, Tu.get_ks(ts, ks)) : {T.Turns.get(T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f)), ks) == Pay(V.Names.same(js, _), T.Turns.get(ts, ks), f) : V.Turn}
   get_paid_if(V.Names.same(js, ks), ts, js, ks, f, {==})
 
-def some_paid(b: Bool, -u: V.Turn, -v: V.Turn, -js: Names(), -f: U32) -> {Some{T.Turns.get.if(b, Paid(u, js, f), Paid(v, js, f))} == Paid.maybe(Some{T.Turns.get.if(b, u, v)}, js, f) : Maybe<&2, V.Turn>}:
+def some_paid(b: Bool, -u: V.Turn, -v: V.Turn, -js: Ctx.Names(), -f: U32) -> {Some{T.Turns.get.if(b, Paid(u, js, f), Paid(v, js, f))} == Paid.maybe(Some{T.Turns.get.if(b, u, v)}, js, f) : Maybe<&2, V.Turn>}:
   match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def least_paid(l: Bool, +u: V.Turn, m: Maybe<&2, V.Turn>, +js: Names(), +f: U32) -> {T.Turn.least(l, Paid(u, js, f), Paid.maybe(m, js, f)) == Paid.maybe(T.Turn.least(l, u, m), js, f) : Maybe<&2, V.Turn>}:
+def least_paid(l: Bool, +u: V.Turn, m: Maybe<&2, V.Turn>, +js: Ctx.Names(), +f: U32) -> {T.Turn.least(l, Paid(u, js, f), Paid.maybe(m, js, f)) == Paid.maybe(T.Turn.least(l, u, m), js, f) : Maybe<&2, V.Turn>}:
   match l m:
     case False{} m:
       {==}
@@ -163,7 +148,7 @@ def least_paid(l: Bool, +u: V.Turn, m: Maybe<&2, V.Turn>, +js: Names(), +f: U32)
       %Equal.sym(U32, T.Turn.n(Paid(v, js, f)), T.Turn.n(v), pay_n(V.Names.same(js, T.Turn.ks(v)), v, f)) : {Some{T.Turns.get.if(U32.is_le(T.Turn.n(u), _), Paid(u, js, f), Paid(v, js, f))} == Paid.maybe(Some{T.Turns.get.if(U32.is_le(T.Turn.n(u), T.Turn.n(v)), u, v)}, js, f) : Maybe<&2, V.Turn>}
       some_paid(U32.is_le(T.Turn.n(u), T.Turn.n(v)), u, v, js, f)
 
-def pick_paid(asks: Asks(), +ts: Turns(), +js: Names(), +f: U32) -> {T.Turns.pick(asks, T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f))) == Paid.maybe(T.Turns.pick(asks, ts), js, f) : Maybe<&2, V.Turn>}:
+def pick_paid(asks: Asks(), +ts: Turns(), +js: Ctx.Names(), +f: U32) -> {T.Turns.pick(asks, T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f))) == Paid.maybe(T.Turns.pick(asks, ts), js, f) : Maybe<&2, V.Turn>}:
   match asks:
     case Nil{}:
       {==}
@@ -183,8 +168,8 @@ def Kept(m: Maybe<&2, V.Turn>, +ts: Turns()) -> Data:
     case Some{+t}:
       {T.Turns.get(ts, T.Turn.ks(t)) == t : V.Turn}
 
-def kept_get(+ts: Turns(), +ks: Names()) -> {T.Turns.get(ts, T.Turn.ks(T.Turns.get(ts, ks))) == T.Turns.get(ts, ks) : V.Turn}:
-  Equal.cong(Names(), V.Turn, x => T.Turns.get(ts, x), T.Turn.ks(T.Turns.get(ts, ks)), ks, Tu.get_ks(ts, ks))
+def kept_get(+ts: Turns(), +ks: Ctx.Names()) -> {T.Turns.get(ts, T.Turn.ks(T.Turns.get(ts, ks))) == T.Turns.get(ts, ks) : V.Turn}:
+  Equal.cong(Ctx.Names(), V.Turn, x => T.Turns.get(ts, x), T.Turn.ks(T.Turns.get(ts, ks)), ks, Tu.get_ks(ts, ks))
 
 def kept_some(b: Bool, -u: V.Turn, -v: V.Turn, -ts: Turns(), hu: Kept(Some{u}, ts), hv: Kept(Some{v}, ts)) -> Kept(Some{T.Turns.get.if(b, u, v)}, ts):
   match b:

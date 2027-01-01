@@ -28,7 +28,7 @@ def Scan(+v: Lk.Env, +z: In.Zone, +k: Nat, +i: Nat, +m: List<&2, Nt.Wd>, +top: N
 # the run from the position u on; q: the steps of its calls
 def Run(v: Lk.Env, z: In.Zone, +u: Ps.At, +q: Nat, +m: List<&2, Nt.Wd>, +top: Nat) -> Nt.Res:
   match v z:
-    case Lk.Env{+hp, +lim, +full, +en, +next, +g, +fs, _} In.Zone{+lo, +hi, _, _, _, _, _, _, _}:
+    case Lk.Env{+hp, +lim, +full, +en, +next, +g, +fs, _} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _}:
       Ps.Run(u, q, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g, fs)
 
 # after a word that is no pointer, the same call looks at the next one, or a new one does
@@ -42,7 +42,7 @@ def After(u: Ps.At, +v: Lk.Env, +z: In.Zone, +q: Nat, +m: List<&2, Nt.Wd>, +top:
 # a call of the function is a run from its first word on
 def call.run(v: Lk.Env, z: In.Zone, +s: Nat, +i: Nat, +m: List<&2, Nt.Wd>, +top: Nat) -> {Scan(v, z, 1n+s, i, m, top) == Run(v, z, Ps.At.first{i}, s, m, top) : Nt.Res}:
   match v z:
-    case Lk.Env{_, _, _, _, _, _, _, _} In.Zone{_, _, _, _, _, _, _, _, _}:
+    case Lk.Env{_, _, _, _, _, _, _, _} In.Zone{_, _, _, _, _, _, _, _, _, _}:
       {==}
 
 # One word
@@ -50,64 +50,64 @@ def call.run(v: Lk.Env, z: In.Zone, +s: Nat, +i: Nat, +m: List<&2, Nt.Wd>, +top:
 
 def run.end(v: Lk.Env, z: In.Zone, +u: Ps.At, +q: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +il: Sp.Le(Ps.At.at(u), Lk.Env.end(v)), +le: Sp.Le(top, Ps.At.at(u))) -> {Run(v, z, u, q, m, top) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, z, m, top)} : Nt.Res}:
   match v z fv:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{f, _}}}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{f, _}}}:
       Ps.pass.end(u, q, m, hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, nx, g, fs, f, end, e, c, il, le)
 
 def run.plain(v: Lk.Env, z: In.Zone, +u: Ps.At, +q: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +lt: Sp.Le(1n+Ps.At.at(u), top), +le: Sp.Le(1n+Ps.At.at(u), Lk.Env.end(v)), no: {Nt.Test.run(Nt.Test.ptr{}, Nt.Mem.get(m, Ps.At.at(u)), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}) ->
   {Run(v, z, u, q, m, top) == After(u, v, z, q, m, top) : Nt.Res}:
   match v z u fv:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Ps.At.first{+a} Tuple{+e, Tuple{+c, Tuple{f, _}}}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Ps.At.first{+a} Tuple{+e, Tuple{+c, Tuple{f, _}}}:
       Ps.plain.first(q, a, m, hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, nx, g, fs, f, end, e, c, lt, le, no)
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Ps.At.second{+a, +w} Tuple{+e, Tuple{+c, Tuple{f, _}}}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Ps.At.second{+a, +w} Tuple{+e, Tuple{+c, Tuple{f, _}}}:
       Ps.plain.second(q, a, w, m, hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, nx, g, fs, f, end, e, c, lt, le, no)
 
 # lo <= hi
 def ordered(z: In.Zone, fine: In.Zone.fine(z)) -> Sp.Le(In.Zone.lo(z), In.Zone.hi(z)):
   match z fine:
-    case In.Zone{+lo, +hi, _, _, _, +new, _, _, _} Tuple{_, Tuple{fn, _}}:
+    case In.Zone{+lo, +hi, _, _, _, +new, _, _, _, _} Tuple{_, Tuple{fn, _}}:
       Wr.fit.le(new, lo, hi, fn)
 
-def run.out(v: Lk.Env, z: In.Zone, +u: Ps.At, +q: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +lt: Sp.Le(1n+Ps.At.at(u), top), +le: Sp.Le(1n+Ps.At.at(u), Lk.Env.end(v)), +t: Nt.Cell, +d: Bool, +ou: Bool, +b: Nat, +w: {Nt.Mem.get(m, Ps.At.at(u)) == Nt.Wd.ptr{t, d, b, ou} : Nt.Wd}, +ord: Sp.Le(In.Zone.lo(z), In.Zone.hi(z)), +lb: Sp.Le(b, Lk.Env.end(v)), still: In.Zone.out(z, b)) ->
+def run.out(v: Lk.Env, z: In.Zone, +u: Ps.At, +q: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +lt: Sp.Le(1n+Ps.At.at(u), top), +le: Sp.Le(1n+Ps.At.at(u), Lk.Env.end(v)), +t: Nt.Cell, +d: Bool, +ou: Bool, +b: Nat, +w: {Nt.Mem.get(m, Ps.At.at(u)) == Nt.Wd.ptr{t, d, b, ou} : Nt.Wd}, +ord: Sp.Le(In.Zone.lo(z), In.Zone.hi(z)), +lb: {Nt.Nat.fits(b) == True{} : Bool}, still: In.Zone.out(z, b)) ->
   {Run(v, z, u, q, m, top) == Scan(v, z, q, 1n+Ps.At.at(u), m, top) : Nt.Res}:
   match v z fv:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{f, _}}}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{f, _}}}:
       Ps.pass.out(u, q, m, hp, lim, lo, hi, top, full, en, nx, g, fs, f, end, e, c, lt, le, t, d, ou, b, w, ord, lb, still)
 
 def run.old(v: Lk.Env, z: In.Zone, +u: Ps.At, +q: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +lt: Sp.Le(1n+Ps.At.at(u), top), +le: Sp.Le(1n+Ps.At.at(u), Lk.Env.end(v)), +two: Sp.Le(2n, Ps.At.at(u)), +t: Nt.Cell, +d: Bool, +ou: Bool, +b: Nat, +w: {Nt.Mem.get(m, Ps.At.at(u)) == Nt.Wd.ptr{t, d, b, ou} : Nt.Wd}, +lb: Sp.Le(b, Lk.Env.end(v)), +to: Nat, +m2: List<&2, Nt.Wd>, +call: {Lk.Env.call(v, z, Rt.Rt.move(), q, Nt.Wd.ptr{t, d, b, ou}, m, top) == Nt.Res.ret{Nt.Wd.ptr{t, d, to, ou}, Lk.Env.state(v, z, m2, top)} : Nt.Res}, r: In.Zone.in(z, b)) ->
   {Run(v, z, u, q, m, top) == Scan(v, z, q, 1n+Ps.At.at(u), Nt.Wds.set(m2, Ps.At.at(u), Nt.Wd.ptr{t, d, to, ou}), top) : Nt.Res}:
   match v z fv r:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{f, _}}} Tuple{+r1, +r2}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{f, _}}} Tuple{+r1, +r2}:
       Ps.pass.old(u, q, m, hp, lim, lo, hi, top, full, en, nx, g, fs, f, end, e, c, lt, le, two, t, d, ou, b, w, r1, r2, lb, to, m2, top, call, K.le.refl(top))
 
 def run.new(v: Lk.Env, z: In.Zone, +u: Ps.At, +q: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +lt: Sp.Le(1n+Ps.At.at(u), top), +le: Sp.Le(1n+Ps.At.at(u), Lk.Env.end(v)), +two: Sp.Le(2n, Ps.At.at(u)), +t: Nt.Cell, +d: Bool, +ou: Bool, +b: Nat, +w: {Nt.Mem.get(m, Ps.At.at(u)) == Nt.Wd.ptr{t, d, b, ou} : Nt.Wd}, +lb: Sp.Le(b, Lk.Env.end(v)), +to: Nat, +m2: List<&2, Nt.Wd>, +y: Nat, +call: {Lk.Env.call(v, z, Rt.Rt.move(), q, Nt.Wd.ptr{t, d, b, ou}, m, top) == Nt.Res.ret{Nt.Wd.ptr{t, d, to, ou}, Lk.Env.state(v, z, m2, 1n+y)} : Nt.Res}, r: In.Zone.in(z, b), +more: Sp.Le(top, y), +ly: Sp.Le(y, Lk.Env.end(v)), +m4: List<&2, Nt.Wd>, +top4: Nat,
   +follow: {Follow(v, z, q, y, Nt.Wds.set(m2, Ps.At.at(u), Nt.Wd.ptr{t, d, to, ou}), 1n+y) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, z, m4, top4)} : Nt.Res}) ->
   {Run(v, z, u, q, m, top) == Scan(v, z, q, 1n+Ps.At.at(u), m4, top4) : Nt.Res}:
   match v z fv r:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{f, _}}} Tuple{+r1, +r2}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{f, _}}} Tuple{+r1, +r2}:
       Ps.pass.new(u, q, m, hp, lim, lo, hi, top, full, en, nx, g, fs, f, end, e, c, lt, le, two, t, d, ou, b, w, r1, r2, lb, to, m2, y, call, more, ly, m4, top4, follow)
 
 def follow.plain(v: Lk.Env, z: In.Zone, +q: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +le: Sp.Le(1n+a, Lk.Env.end(v)), no: {Nt.Test.run(Nt.Test.ptr{}, Nt.Mem.get(m, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}) ->
   {Follow(v, z, 1n+q, a, m, top) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, z, m, top)} : Nt.Res}:
   match v z fv:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}}:
       Ps.follow.plain(q, a, m, hp, lim, lo, hi, top, full, en, nx, g, fs, f, end, e, c, le, no)
 
-def follow.out(v: Lk.Env, z: In.Zone, +q: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +le: Sp.Le(1n+a, Lk.Env.end(v)), +t: Nt.Cell, +d: Bool, +ou: Bool, +b: Nat, +w: {Nt.Mem.get(m, a) == Nt.Wd.ptr{t, d, b, ou} : Nt.Wd}, +ord: Sp.Le(In.Zone.lo(z), In.Zone.hi(z)), +lb: Sp.Le(b, Lk.Env.end(v)), still: In.Zone.out(z, b)) ->
+def follow.out(v: Lk.Env, z: In.Zone, +q: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +le: Sp.Le(1n+a, Lk.Env.end(v)), +t: Nt.Cell, +d: Bool, +ou: Bool, +b: Nat, +w: {Nt.Mem.get(m, a) == Nt.Wd.ptr{t, d, b, ou} : Nt.Wd}, +ord: Sp.Le(In.Zone.lo(z), In.Zone.hi(z)), +lb: {Nt.Nat.fits(b) == True{} : Bool}, still: In.Zone.out(z, b)) ->
   {Follow(v, z, 1n+q, a, m, top) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, z, m, top)} : Nt.Res}:
   match v z fv:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}}:
       Ps.follow.out(q, a, m, hp, lim, lo, hi, top, full, en, nx, g, fs, f, end, e, c, le, t, d, ou, b, w, ord, lb, still)
 
 def follow.old(v: Lk.Env, z: In.Zone, +q: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +le: Sp.Le(1n+a, Lk.Env.end(v)), +two: Sp.Le(2n, a), +t: Nt.Cell, +d: Bool, +ou: Bool, +b: Nat, +w: {Nt.Mem.get(m, a) == Nt.Wd.ptr{t, d, b, ou} : Nt.Wd}, +lb: Sp.Le(b, Lk.Env.end(v)), +to: Nat, +m2: List<&2, Nt.Wd>, +call: {Lk.Env.call(v, z, Rt.Rt.move(), q, Nt.Wd.ptr{t, d, b, ou}, m, top) == Nt.Res.ret{Nt.Wd.ptr{t, d, to, ou}, Lk.Env.state(v, z, m2, top)} : Nt.Res}, r: In.Zone.in(z, b)) ->
   {Follow(v, z, 1n+q, a, m, top) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, z, Nt.Wds.set(m2, a, Nt.Wd.ptr{t, d, to, ou}), top)} : Nt.Res}:
   match v z fv r:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}} Tuple{+r1, +r2}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}} Tuple{+r1, +r2}:
       Ps.follow.old(q, a, m, hp, lim, lo, hi, top, full, en, nx, g, fs, f, end, e, c, le, two, t, d, ou, b, w, r1, r2, lb, to, m2, top, call, K.le.refl(top))
 
 def follow.new(v: Lk.Env, z: In.Zone, +q: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +top: Nat, fv: Lk.Env.fine(v), +le: Sp.Le(1n+a, Lk.Env.end(v)), +two: Sp.Le(2n, a), +t: Nt.Cell, +d: Bool, +ou: Bool, +b: Nat, +w: {Nt.Mem.get(m, a) == Nt.Wd.ptr{t, d, b, ou} : Nt.Wd}, +lb: Sp.Le(b, Lk.Env.end(v)), +to: Nat, +m2: List<&2, Nt.Wd>, +y: Nat, +call: {Lk.Env.call(v, z, Rt.Rt.move(), q, Nt.Wd.ptr{t, d, b, ou}, m, top) == Nt.Res.ret{Nt.Wd.ptr{t, d, to, ou}, Lk.Env.state(v, z, m2, 1n+y)} : Nt.Res}, r: In.Zone.in(z, b), +more: Sp.Le(top, y), +ly: Sp.Le(y, Lk.Env.end(v))) ->
   {Follow(v, z, 1n+q, a, m, top) == Follow(v, z, q, y, Nt.Wds.set(m2, a, Nt.Wd.ptr{t, d, to, ou}), 1n+y) : Nt.Res}:
   match v z fv r:
-    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}} Tuple{+r1, +r2}:
+    case Lk.Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{_, Tuple{_, f}}}}} Tuple{+r1, +r2}:
       Ps.follow.new(q, a, m, hp, lim, lo, hi, top, full, en, nx, g, fs, f, end, e, c, le, two, t, d, ou, b, w, r1, r2, lb, to, m2, y, call, more, ly)
 
 # Rt.follow
@@ -140,7 +140,7 @@ def last.of(n: Nat, +i: Nat, +y: Nat, +e: {Nat.add(n, i) == 1n+y : Nat}, +le: Sp
 
 def ends.at(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs})) -> {Nat.add(Sp.Tree.count(q), i) == top : Nat}:
   match z inv:
-    case In.Zone{_, _, _, _, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{n, _}}}}}}}}:
+    case In.Zone{_, _, _, _, _, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{n, _}}}}}}}}:
       n
 
 # the memory is large enough for what a scan makes
@@ -166,7 +166,7 @@ def follow.case(+v: Lk.Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd
       (h, (m, (top, (ns, (q, (es, (zs, (follow.plain(v, z, 1n+s, b, m, top, fv, K.le.trans(1n+b, top, Lk.Env.end(v), lt, Lk.within(z, h, m, top, ns, i, j, q, es, zs, Lk.Env.end(v), inv, room)), no), (inv, few)))))))))
     case Inr{Inl{(+t, (+d, (+a, (+ou, (w, (o, (la, _)))))))}}:
       +te = Lk.within(z, h, m, top, ns, i, j, q, es, zs, Lk.Env.end(v), inv, room)
-      (h, (m, (top, (ns, (q, (es, (zs, (follow.out(v, z, 1n+s, b, m, top, fv, K.le.trans(1n+b, top, Lk.Env.end(v), lt, te), t, d, ou, a, w, ordered(z, fine), K.le.trans(a, top, Lk.Env.end(v), la, te), o), (inv, few)))))))))
+      (h, (m, (top, (ns, (q, (es, (zs, (follow.out(v, z, 1n+s, b, m, top, fv, K.le.trans(1n+b, top, Lk.Env.end(v), lt, te), t, d, ou, a, w, ordered(z, fine), Lk.near.fits(v, a, top, fv, te, la), o), (inv, few)))))))))
     case Inr{Inr{(+t, (+d, (+a, (+ou, (w, (r, (la, (+to, (+m2, (+h2, (+ns2, (+q2, (+es2, (+zs2, Inl{(call, (inv2, (few2, _)))}))))))))))))))}}:
       +te = Lk.within(z, h, m, top, ns, i, j, q, es, zs, Lk.Env.end(v), inv, room)
       (h2, (Nt.Wds.set(m2, b, Nt.Wd.ptr{t, d, to, ou}), (top, (ns2, (q2, (es2, (zs2, (follow.old(v, z, 1n+s, b, m, top, fv, K.le.trans(1n+b, top, Lk.Env.end(v), lt, te), two.of(z, h, m, top, ns, i, j, q, es, zs, b, fine, inv, ib), t, d, ou, a, w, K.le.trans(a, top, Lk.Env.end(v), la, te), to, m2, call, r), (inv2, few2)))))))))
@@ -252,7 +252,7 @@ def step(+v: Lk.Env, +z: In.Zone, +most: Nat, +s: Nat, +u: Ps.At, +h: List<&2, N
         plain(In.skip(z, h, m, top, ns, Ps.At.at(u), j, q, es, zs, inv, lt, mv), few.tail(q, es, top, most, few)))
     case Inr{Inl{(+t, (+d, (+a, (+ou, (w, (o, (la, mv)))))))}}:
       +te = Lk.within(z, h, m, top, ns, Ps.At.at(u), j, q, es, zs, Lk.Env.end(v), inv, room)
-      onward(v, z, most, Run(v, z, u, 1n+s, m, top), Scan(v, z, 1n+s, 1n+Ps.At.at(u), m, top), run.out(v, z, u, 1n+s, m, top, fv, lt, K.le.trans(1n+Ps.At.at(u), top, Lk.Env.end(v), lt, te), t, d, ou, a, w, ordered(z, fine), K.le.trans(a, top, Lk.Env.end(v), la, te), o),
+      onward(v, z, most, Run(v, z, u, 1n+s, m, top), Scan(v, z, 1n+s, 1n+Ps.At.at(u), m, top), run.out(v, z, u, 1n+s, m, top, fv, lt, K.le.trans(1n+Ps.At.at(u), top, Lk.Env.end(v), lt, te), t, d, ou, a, w, ordered(z, fine), Lk.near.fits(v, a, top, fv, te, la), o),
         next(h, m, top, ns, So.Tree.tail(q), So.Flags.tail(es), zs, In.skip(z, h, m, top, ns, Ps.At.at(u), j, q, es, zs, inv, lt, mv), few.tail(q, es, top, most, few)))
     case Inr{Inr{(+t, (+d, (+a, (+ou, (w, (r, (la, (+to, (+m2, (+h2, (+ns2, (+q2, (+es2, (+zs2, Inl{(call, (inv2, (few2, mv)))}))))))))))))))}}:
       +te = Lk.within(z, h, m, top, ns, Ps.At.at(u), j, q, es, zs, Lk.Env.end(v), inv, room)

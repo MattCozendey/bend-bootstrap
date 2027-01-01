@@ -24,60 +24,8 @@ theorem closed_term (h : Ok σ) (c : Term.Closed t) : Term.Closed (term σ t) :=
   have e : term σ ∘ term σ ∘ s = s := funext fun i => term_term h
   rw [e] at this; exact this.symm
 
-theorem term_lab (h : Ok σ) (hk : k ∈ QS) : (term σ a = Lab k) ↔ a = Lab k := by
-  conv => lhs; rw [show Lab k = term σ (Lab k) by simp [term, h.qs k hk]]
-  exact term_eq h
-
-theorem term_qmin (h : Ok σ) : term σ (Term.qmin a b) = Term.qmin (term σ a) (term σ b) := by
-  have q0 : σ "Q0" = "Q0" := h.qs _ (by simp [QS])
-  have q1 : σ "Q1" = "Q1" := h.qs _ (by simp [QS])
-  rw [Sound.qmin_cases, Sound.qmin_cases (term σ a)]
-  simp only [term_lab h (k := "Q0") (by simp [QS]), term_lab h (k := "Q1") (by simp [QS]), term_lab h (k := "Q2") (by simp [QS])]
-  split; · rfl
-  split; · rfl
-  split; · simp [term, q0]
-  split; · simp [term, q0]
-  split; · simp [term, q1]
-  rfl
-
 theorem get_some (h : Ok σ) (e : Book.get B k = some d) : Book.get (book σ B) (σ k) = some (defn σ d) := by
   rw [get_book h, h.inv, e]; rfl
-
-theorem par_term (h : Ok σ) (p : Par B t u) : Par (book σ B) (term σ t) (term σ u) := by
-  induction p <;> simp only [term, term_inst, term_qmin h]
-  case var => exact .var
-  case ref => exact .ref
-  case ann a b => exact .ann a b
-  case lett a b => exact .lett a b
-  case typ a => exact .typ a
-  case min a b => exact .min a b
-  case all a b => exact .all a b
-  case lam e a => exact .lam a e
-  case app a b => exact .app a b
-  case sig a b => exact .sig a b
-  case tup a b => exact .tup a b
-  case prj a => exact .prj a
-  case enu => exact .enu
-  case lab => exact .lab
-  case mat a b => exact .mat a b
-  case efq => exact .efq
-  case eql a b c => exact .eql a b c
-  case rfl => exact .rfl
-  case rwt a b c => exact .rwt a b c
-  case delta e c => exact .delta (get_some h e) (closed_term h c)
-  case unann a => exact .unann a
-  case unlet a b => exact .unlet a b
-  case beta a b => exact .beta a b
-  case split a b c => exact .split a b c
-  case hit a => exact .hit a
-  case miss n _ a => exact .miss (fun e => n (h.inj.1 e)) a
-  case cast a => exact .cast a
-  case meet a b => exact .meet a b
-
-theorem pars_term (h : Ok σ) (p : Pars B t u) : Pars (book σ B) (term σ t) (term σ u) := by
-  induction p with
-  | refl => exact .refl
-  | step p _ ih => exact .step (par_term h p) ih
 
 theorem conv_term (h : Ok σ) : Conv B t u → Conv (book σ B) (term σ t) (term σ u) :=
   fun ⟨c, p, q⟩ => ⟨_, pars_term h p, pars_term h q⟩

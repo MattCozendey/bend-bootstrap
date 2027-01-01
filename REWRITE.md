@@ -98,7 +98,7 @@ There are no phases. Order comes from two things only: a value that a run must l
 
 ## 5. Code that arrives while the machine runs
 
-Code is data from the first day. The SPIR-V target already works this way: one fixed shader runs the program's code from a buffer (`src/Compiler/Spirv/Machine/impl.bend`). The new machine does so on every target. A new def is a few new rows, and the next worker that needs it reads them.
+Code is data from the first day. The SPIR-V target already works this way: one fixed shader runs the program's code from a buffer (`src/Targets/Spirv/Machine/impl.bend`). The new machine does so on every target. A new def is a few new rows, and the next worker that needs it reads them.
 
 Hot code then becomes a module of its own, and the host loads it beside the machine. On x86 the machine can write that code itself. The run changes to it at a call. A result from the typed facts, such as "this array has one owner", is used from the moment the fact exists.
 
@@ -178,7 +178,7 @@ The goals are proposals. None of them is measured.
 - **Records can cost more than they save.** Vague records waste work after an edit, and exact ones slow down the run. Section 3 mixes them, and step 1 measures both before anything else is built.
 - **Splitting can explode.** Fuel limits it, and folding has to find the loop early. This is the known hard part of every supercompiler.
 - **One machine for all jobs can be slower than each special one.** Step 3 measures each job against the program that does it today.
-- **The proof that a rule is right for every order of the workers** has no example in this repository, except for the lanes of the SPIR-V machine (`src/Compiler/Spirv/Machine/proofs/dispatch.bend`). On x86 it also needs a model of how threads share memory.
+- **The proof that a rule is right for every order of the workers** has no example in this repository, except for the lanes of the SPIR-V machine (`src/Targets/Spirv/Machine/proofs/dispatch.bend`). On x86 it also needs a model of how threads share memory.
 
 ## 11. Answers and questions
 

@@ -74,14 +74,15 @@ def Small.marks(ks: List<&2, List<&2, Word(8n)>>, +real: Nm.Trie<Bool>) -> Nm.Tr
 
 # Some def that has its body is opaque. The core unfolds such a def only when it checks an opaque one, and then it would
 # unfold the heads too
+def Defs.is_open.go(ds: List<&2, Bk.Def>, b: Bool, +real: Nm.Trie<Bool>) -> Bool:
+  match ds b:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{Bk.Def{_, _, _, False{}}, rest} False{}: Defs.is_open.go(rest, False{}, real)
+    case Con{Bk.Def{k, _, _, True{}}, rest} False{}: Defs.is_open.go(rest, Y.Marks.has(k, real), real)
+
 def Defs.is_open(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>) -> Bool:
-  match ds:
-    case Nil{}:
-      False{}
-    case Con{Bk.Def{_, _, _, False{}}, rest}:
-      Defs.is_open(rest, real)
-    case Con{Bk.Def{k, _, _, True{}}, rest}:
-      Bool.or(Y.Marks.has(k, real), Defs.is_open(rest, real))
+  Defs.is_open.go(ds, False{}, real)
 
 # plain: only the heads are opaque (Sl.Def.headed)
 def Defs.small(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>, +plain: Bool) -> List<&2, Bk.Def>:

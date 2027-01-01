@@ -2,7 +2,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as NO
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
@@ -26,6 +25,9 @@ import ./check_cx.bend as X
 import ./check_step.bend as P
 import ./check_want.bend as Wt
 import ./check_lam.bend as Lm
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Equations and rewrites
 # ======================
@@ -40,7 +42,7 @@ def eql_t(+l: Nat, +a: Bk.Term, +b: Bk.Term, +D: Bk.Term, h: FT.Below(l, Bk.Term
   K.and.r(Mg.Term.below(b, l), Mg.Term.below(D, l), K.and.r(Mg.Term.below(a, l), Bool.and(Mg.Term.below(b, l), Mg.Term.below(D, l)), h))
 
 # below the level of a context, and below the number that the context has for it
-def at_level(-c: St.Ctx, -w: Mg.Rows, +cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, px: B.CxIs(c, w, cx, cs, xs), -Z: Bk.Term, h: FT.Below(FT.Cells.len(cs), Z)) -> FT.Below(U32.to_nat(Ch.Cx.l(cx)), Z):
+def at_level(-c: St.Ctx, -w: Mg.Rows, +cx: Ch.Cx, -cs: FT.Cells(), -xs: Ctx.Terms(), px: B.CxIs(c, w, cx, cs, xs), -Z: Bk.Term, h: FT.Below(FT.Cells.len(cs), Z)) -> FT.Below(U32.to_nat(Ch.Cx.l(cx)), Z):
   %Equal.sym(Nat, U32.to_nat(Ch.Cx.l(cx)), FT.Cells.len(cs), X.cx_len(c, w, cx, cs, xs, px)) : FT.Below(_, Z)
   h
 
@@ -75,7 +77,7 @@ def rfl_is(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +A: Bk.Term
       R.rfl(c, so, cs, A, D, V, (%ea : TD.ConvD<St.Ctx.ds(c), _, D>; (%ed : TD.ConvD<St.Ctx.ds(c), A2, _>; p)))
 
 def rfl_run(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: Ctx.Terms(), -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +a: U32, +b: U32, +e: List<&2, U32>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, +pa: B.Valued<c, w, a, e, A>, +pb: B.Valued<c, w, b, e, D>,
   h: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Rfl{}, Bk.Term.Eql{A, D, V}, Q>
 ) -> J.Stepped<c, w, m, Ch.Rfl.a(E.Inst.of(St.st(m), a, e), Ch.Cx.l(cx), b, e), Q>:
@@ -102,7 +104,7 @@ def rfl_run(
                       TD.ConvD<St.Ctx.ds(c), A2, D2>, z => p => rfl_is(c, P.solid(c, ba), cs, A, D, V, A2, D2, z, p)))))))
 
 def rfl(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, -y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, -y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   -r: Ch.Eql, g: Wt.EqlGot<c, w, m, r, Y>, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Rfl{}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rfl.eql(r, Ch.Cx.l(cx)), Q>:
   match g:
@@ -122,13 +124,13 @@ def rfl(
 def Shown1(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -Y0: Bk.Term) -> Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data:
   w => m => t => e => St.May<m, J.Holds(c, cs, X0, Y0)>
 
-type EqlIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -a: U32, -b: U32, -t: U32, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -A: Bk.Term, -D: Bk.Term, -V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type EqlIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -a: U32, -b: U32, -t: U32, -cs: FT.Cells(), -xs: Ctx.Terms(), -A: Bk.Term, -D: Bk.Term, -V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   EqlIs{
     px: B.CxIs(c, w, cx, cs, xs), pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, D), pt: St.Is(c, w, t, V), cv: Su.Covers(Bk.Term.Eql{A, D, V}, xs),
     so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, J.At(Bk.Term.Eql{A, D, V}, xs), Q)}
 
 def eql_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: EqlIs<c, w, m, cx, a, b, t, cs, xs, A, D, V, Q>
 ) -> EqlIs<c, w2, m2, cx, a, b, t, cs, xs, A, D, V, Q>:
   match u:
@@ -152,11 +154,11 @@ def eql_is(+c: St.Ctx, +cs: FT.Cells(), +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, p
       Su.Both{{==}, R.eql(c, cs, A, D, V, pv, pa, pd)}
 
 # a term of the context as a type
-def cx_valued(-c: St.Ctx, -w: Mg.Rows, +cx: Ch.Cx, -cs: FT.Cells(), +xs: List<&2, Bk.Term>, px: B.CxIs(c, w, cx, cs, xs), +t: U32, +V: Bk.Term, pt: St.Is(c, w, t, V), cv: Su.Covers(V, xs)) -> B.Valued<c, w, t, Ch.Cx.e(cx), J.At(V, xs)>:
+def cx_valued(-c: St.Ctx, -w: Mg.Rows, +cx: Ch.Cx, -cs: FT.Cells(), +xs: Ctx.Terms(), px: B.CxIs(c, w, cx, cs, xs), +t: U32, +V: Bk.Term, pt: St.Is(c, w, t, V), cv: Su.Covers(V, xs)) -> B.Valued<c, w, t, Ch.Cx.e(cx), J.At(V, xs)>:
   B.Valued{V, xs, pt, X.cx_env(c, w, cx, cs, xs, px), cv, {==}}
 
 def eql_some(
-  b0: Bool, +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  b0: Bool, +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   p: St.May<m, J.Holds(c, cs, J.At(V, xs), Th.Term.T1())>, u: EqlIs<c, w, m, cx, a, b, t, cs, xs, A, D, V, Q>
 ) -> J.Stepped<c, w, m, Ch.Eql.next.if(b0, St.st(m), cx, a, b, t), Q>:
   match b0 u:
@@ -171,7 +173,7 @@ def eql_some(
             Su.Both<J.Holds(c, cs, J.At(A, xs), J.At(V, xs)), J.Holds(c, cs, J.At(D, xs), J.At(V, xs))>, pv => p => eql_is(c, cs, J.At(A, xs), J.At(D, xs), J.At(V, xs), pv, p))})
 
 def eql_got(
-  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +r: U32, p: J.NZ<r, St.May<m, J.Holds(c, cs, J.At(V, xs), Th.Term.T1())>>, u: EqlIs<c, w, m, cx, a, b, t, cs, xs, A, D, V, Q>
 ) -> J.Stepped<c, w, m, Ch.Eql.next.if(U32.is_zero(r), St.st(m), cx, a, b, t), Q>:
   match p:
@@ -182,7 +184,7 @@ def eql_got(
       eql_some(U32.is_zero(r), c, ba, w, m, ok, cx, a, b, t, cs, xs, A, D, V, Q, p, u)
 
 def eql_next(
-  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +a: U32, +b: U32, +t: U32, +cs: FT.Cells(), +xs: Ctx.Terms(), +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   -g: Ch.Got, p: J.Res<c, w, m, g, Shown1(c, cs, J.At(V, xs), Th.Term.T1())>, u: EqlIs<c, w, m, cx, a, b, t, cs, xs, A, D, V, Q>
 ) -> J.Stepped<c, w, m, Ch.Eql.next(g, cx, a, b, t), Q>:
   match p:
@@ -198,7 +200,7 @@ def eql_next(
 type Idle<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -g: Ch.Got> is Data:
   Idle{
     m2: St.M, t: U32, e: List<&2, U32>, eg: {g == Ch.Got{St.st(m2), t, e} : Ch.Got}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>,
-    hf: {S.Ref.is(t, 17) == False{} : Bool}, hq: {S.Ref.is(t, 21) == False{} : Bool}}
+    hf: Bo.False(S.Ref.is(t, 17)), hq: Bo.False(S.Ref.is(t, 21))}
 
 def idle_halt(-c: St.Ctx, -w: Mg.Rows, -m: St.M, h: Sl.Halted<c, w, m, S.St.halt(St.st(m))>) -> Idle<c, w, m, Ch.Got{S.St.halt(St.st(m)), S.RFL(), Nil{}}>:
   match h:
@@ -237,13 +239,13 @@ def ends_is(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -A: Bk.Term, -D: Bk.Term,
   %Equal.sym(Bk.Term, V2, V, ev) : Ends<c, cs, X0, A, D, _>
   p
 
-type RwtIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -r: U32, -p: U32, -f: U32, -y: Ch.Ex, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, -R0: Bk.Term, -P0: Bk.Term, -F: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
+type RwtIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -r: U32, -p: U32, -f: U32, -y: Ch.Ex, -cs: FT.Cells(), -xs: Ctx.Terms(), -R0: Bk.Term, -P0: Bk.Term, -F: Bk.Term, -Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data> is Type:
   RwtIs{
     px: B.CxIs(c, w, cx, cs, xs), pr: St.Is(c, w, r, R0), pp: St.Is(c, w, p, P0), pf: St.Is(c, w, f, F), cv: Su.Covers(Bk.Term.Rwt{R0, P0, F}, xs), py: B.ExIs(c, w, y, Y),
     so: St.May<m, J.Soft<c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y>>, back: J.Fin(w, m, J.Holds(c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y), Q)}
 
 def rwt_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: RwtIs<c, w, m, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>
 ) -> RwtIs<c, w2, m2, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>:
   match u:
@@ -258,7 +260,7 @@ def room_two(cx: Ch.Cx, -d: U32, -e: List<&2, U32>, h: X.Roomy(cx)) -> X.Room(Ch
       X.room_inc(l, h)
 
 def cx_two(
-  -c: St.Ctx, -w: Mg.Rows, +cx: Ch.Cx, +cs: FT.Cells(), -xs: List<&2, Bk.Term>, px: B.CxIs(c, w, cx, cs, xs), +ro: X.Roomy(cx), +t: U32, +V: Bk.Term, pt: B.Valued<c, w, t, Nil{}, V>, +h: U32, +H: Bk.Term, ph: B.Valued<c, w, h, Nil{}, H>
+  -c: St.Ctx, -w: Mg.Rows, +cx: Ch.Cx, +cs: FT.Cells(), -xs: Ctx.Terms(), px: B.CxIs(c, w, cx, cs, xs), +ro: X.Roomy(cx), +t: U32, +V: Bk.Term, pt: B.Valued<c, w, t, Nil{}, V>, +h: U32, +H: Bk.Term, ph: B.Valued<c, w, h, Nil{}, H>
 ) -> B.CxIs(c, w, Ch.Cx.bind(Ch.Cx.bind(cx, t, Nil{}), h, Nil{}), Con{FT.Cell{Fr.Term.free(1n+FT.Cells.len(cs)), H}, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), V}, cs}}, Con{Fr.Term.free(1n+FT.Cells.len(cs)), Con{Fr.Term.free(FT.Cells.len(cs)), xs}}):
   X.cx_bind(c, w, Ch.Cx.bind(cx, t, Nil{}), Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), V}, cs}, Con{Fr.Term.free(FT.Cells.len(cs)), xs},
     X.cx_bind(c, w, cx, cs, xs, px, X.room(cx, ro), t, Nil{}, V, pt), room_two(cx, t, Nil{}, ro), h, Nil{}, H, ph)
@@ -275,7 +277,7 @@ def tight_eql(-A: Bk.Term, -n: Nat, -V: Bk.Term, ha: Sl.Tight(A), hv: Sl.Tight(V
   hv
 
 def rwt_bind(
-  +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +a: U32, +b: U32, +t: U32, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +pb: St.Is(c, w, b, D), +tb: Sl.Tight(D), +pt: St.Is(c, w, t, V), +tt: Sl.Tight(V),
   i: St.May<m, Ends<c, cs, J.At(R0, xs), A, D, V>>, -h: S.St & U32, z: Sl.made(c, w, m, h, Bk.Term.Eql{A, Fr.Term.free(FT.Cells.len(cs)), V}), u: RwtIs<c, w, m, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rwt.bind(h, cx, r, p, f, a, b, t, y), Q>:
@@ -295,14 +297,14 @@ def rwt_bind(
             J.fin_later(w, m, w2, m2, la, J.Holds(c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y), Q, back)}))
 
 def rwt_free(
-  +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +a: U32, +b: U32, +t: U32, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, +pa: St.Is(c, w, a, A), +ta: Sl.Tight(A), +pb: St.Is(c, w, b, D), +tb: Sl.Tight(D), +pt: St.Is(c, w, t, V), +tt: Sl.Tight(V),
   i: St.May<m, Ends<c, cs, J.At(R0, xs), A, D, V>>, u: RwtIs<c, w, m, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rwt.bind(S.Mk.three(St.st(m), S.K.EQL(), a, S.Ref.free(Ch.Cx.l(cx)), t, 0), cx, r, p, f, a, b, t, y), Q>:
   match u:
     case RwtIs{+px, pr, pp, pf, cv, py, so, back}:
       rwt_bind(c, hc, w, m, cx, ro, r, p, f, y, cs, xs, R0, P0, F, Y, Q, a, b, t, A, D, V, pa, ta, pb, tb, pt, tt, i, S.Mk.three(St.st(m), S.K.EQL(), a, S.Ref.free(Ch.Cx.l(cx)), t, 0),
-        Sl.mk_three(c, w, m, ok, 21n, a, S.Ref.free(Ch.Cx.l(cx)), t, A, Fr.Term.free(FT.Cells.len(cs)), V, {==}, pa, X.cx_free(c, w, cx, cs, xs, px, X.room(cx, ro)), pt, Cd.older(c, hc, a), Cd.older(c, hc, S.Ref.free(Ch.Cx.l(cx))), Cd.older(c, hc, t)),
+        Sl.mk_three(c, w, m, ok, Nu.n21(), a, S.Ref.free(Ch.Cx.l(cx)), t, A, Fr.Term.free(FT.Cells.len(cs)), V, {==}, pa, X.cx_free(c, w, cx, cs, xs, px, X.room(cx, ro)), pt, Cd.older(c, hc, a), Cd.older(c, hc, S.Ref.free(Ch.Cx.l(cx))), Cd.older(c, hc, t)),
         RwtIs{px, pr, pp, pf, cv, py, so, back})
 
 def ends_to(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -A: Bk.Term, -D: Bk.Term, -V: Bk.Term, -A2: Bk.Term, -D2: Bk.Term, -V2: Bk.Term, z: Su.Both<{A2 == A : Bk.Term}, Su.Both<{D2 == D : Bk.Term}, {V2 == V : Bk.Term}>>, p: Ends<c, cs, X0, A, D, V>) -> Ends<c, cs, X0, A2, D2, V2>:
@@ -311,7 +313,7 @@ def ends_to(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -A: Bk.Term, -D: Bk.Term,
       ends_is(c, cs, X0, A, D, V, A2, D2, V2, ea, ed, ev, p)
 
 def rwt_run(
-  +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +a: U32, +b: U32, +t: U32, +e: List<&2, U32>, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, +pa: B.Valued<c, w, a, e, A>, +pb: B.Valued<c, w, b, e, D>, +pt: B.Valued<c, w, t, e, V>, +i: St.May<m, Ends<c, cs, J.At(R0, xs), A, D, V>>, u: RwtIs<c, w, m, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rwt.a(E.Inst.of(St.st(m), a, e), cx, r, p, f, b, t, e, y), Q>:
   P.ran_use(c, w, m, E.Inst.of(St.st(m), a, e), A2 => Sl.Tight(A2), A2 => {A2 == A : Bk.Term}, J.Stepped<c, w, m, Ch.Rwt.a(E.Inst.of(St.st(m), a, e), cx, r, p, f, b, t, e, y), Q>, T.inst_valued(c, w, m, ok, hc, a, e, A, pa),
@@ -334,7 +336,7 @@ def rwt_run(
           rwt_later(c, w2, m2, w3, m3, la3, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q, rwt_later(c, w1, m1, w2, m2, la2, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q, rwt_later(c, w, m, w1, m1, la1, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q, u))))))))))
 
 def rwt_eql(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +R1: Bk.Term, +i: St.May<m, Su.Both<FT.Below(FT.Cells.len(cs), R1), J.Holds(c, cs, J.At(R0, xs), R1)>>, -q: Ch.Eql, g: Wt.EqlGot<c, w, m, q, R1>, u: RwtIs<c, w, m, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rwt.eql(q, cx, r, p, f, y), Q>:
   match g:
@@ -358,7 +360,7 @@ def rwt_idle(
       J.step_from(c, w, m, w, m2, la, Ch.Job.no(St.st(m2)), Q, J.no(c, w, m2, ok, Q))
 
 def rwt_got(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +t: U32, +e: List<&2, U32>, i: J.NZ<t, J.Inferred<c, w, m, t, e, cs, J.At(R0, xs)>>, u: RwtIs<c, w, m, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rwt.eql(Ch.Eql.of(Ch.Got.type(St.st(m), t, e)), cx, r, p, f, y), Q>:
   match i:
@@ -373,7 +375,7 @@ def Typed1(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term) -> Mg.Rows -> St.M -> U32 
   w => m => t => e => J.Inferred<c, w, m, t, e, cs, X0>
 
 def rwt_next(
-  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
+  +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Roomy(cx), +r: U32, +p: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: Ctx.Terms(), +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   -g: Ch.Got, i: J.Res<c, w, m, g, Typed1(c, cs, J.At(R0, xs))>, u: RwtIs<c, w, m, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rwt.next(g, cx, r, p, f, y), Q>:
   match i:

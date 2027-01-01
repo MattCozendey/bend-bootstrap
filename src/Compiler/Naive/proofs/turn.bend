@@ -23,7 +23,7 @@ import ./eval.bend as E
 import ./state.bend as S
 import ./state3.bend as S3
 import ./size.bend as Si
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./words.bend as Wd
 import ./peak.bend as Pk
 import ./simsa.bend as Sz

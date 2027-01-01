@@ -12,7 +12,7 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./eval.bend as E
 import ./state3.bend as S3
 import ./fwd.bend as Fw

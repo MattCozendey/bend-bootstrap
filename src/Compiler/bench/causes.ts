@@ -18,7 +18,7 @@ import { type Counted, getCounted, getCounts, type Run, type Target } from "./co
 
 type Bytes = Uint8Array<ArrayBuffer>;
 
-// what a module exports to its host (src/Wasm/impl.bend, Host)
+// what a module exports to its host (src/Targets/Wasm/Model/impl.bend, Host)
 type Exports = {
   readonly memory: WebAssembly.Memory;
   readonly alloc: (size: number) => number;

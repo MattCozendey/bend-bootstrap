@@ -7,15 +7,19 @@
 import Base
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_order.bend as O
-import ../../../Compiler/Wasm/Link/proofs/num_labels.bend as L
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/label.bend as Lb
+import ../../../Targets/shared/proofs/label_cells.bend as L
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
-import ./sets.bend as St
-import ./one_tries.bend as Tr
+import ./prog_one.bend as Po
+import ./one_tries.bend as Ot
+import ../../../Shared/tree.bend as Tr
 import ./quiet_out.bend as Q
+import ../../../Compiler/Native/proofs/same.bend as Same
+import ../../../Targets/shared/proofs/label_names.bend as Ln
+import ./facts.bend as Fa
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -43,21 +47,21 @@ def At(p: Ob.Place, t: Table()) -> Maybe<&2, Spot>:
       None{}
 
 # the numbers of the functions of the name m
-def Fns.of(m: Maybe<&2, Spot>, +ms: Nm.Trie<Lk.Member>) -> Ob.Fns:
+def Fns.of(m: Maybe<&2, Spot>, +ms: Nm.Trie<Lk.Member>) -> Tr.Tree<U32>:
   match m:
     case Some{Spot{+h, k}}:
       Lk.Member.fns(Nm.Trie.find(Lk.Member, ms, h, h, k))
     case None{}:
-      Ob.Fns.none{}
+      Tr.Tree.none{}
 
-def Kind.of(m: Maybe<&2, Spot>, +ls: Lk.Labels) -> U32:
+def Kind.of(m: Maybe<&2, Spot>, +ls: Lb.Labels) -> U32:
   match m:
     case Some{Spot{h, k}}:
-      Lk.Label.number(h, k, ls)
+      Lb.Label.number(h, k, ls)
     case None{}:
       0
 
-def row.fns(p: Ob.Place, t: Table(), +ms: Nm.Trie<Lk.Member>) -> {Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, ms), Ob.Fns.none{}) == Fns.of(At(p, t), ms) : Ob.Fns}:
+def row.fns(p: Ob.Place, t: Table(), +ms: Nm.Trie<Lk.Member>) -> {Ob.Place.at(Tr.Tree<U32>, p, Lk.Table.fns(t, ms), Tr.Tree.none{}) == Fns.of(At(p, t), ms) : Tr.Tree<U32>}:
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       {==}
@@ -72,7 +76,7 @@ def row.fns(p: Ob.Place, t: Table(), +ms: Nm.Trie<Lk.Member>) -> {Ob.Row.at(Ob.F
     case Ob.Place.hi{+q} Nm.Trie.node{_, _, _, _, +hi}:
       row.fns(q, hi, ms)
 
-def row.kinds(p: Ob.Place, t: Table(), +ls: Lk.Labels) -> {Ob.Row.at(U32, p, Lk.Table.kinds(t, ls), 0) == Kind.of(At(p, t), ls) : U32}:
+def row.kinds(p: Ob.Place, t: Table(), +ls: Lb.Labels) -> {Ob.Place.at(U32, p, Lk.Table.kinds(t, ls), 0) == Kind.of(At(p, t), ls) : U32}:
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       {==}
@@ -118,28 +122,21 @@ def Spot.name(m: Maybe<&2, Spot>) -> Name():
     case None{}:
       Nil{}
 
-def homes.keep(t: Table(), +s: Nt.Side, +r: Q.Homes(), +h: Nt.Home, e: T(En.Homes.are_in(r, h))) -> T(En.Homes.are_in(Ob.Table.homes(s, t, r), h)):
-  match t:
-    case Nm.Trie.empty{}:
-      e
-    case Nm.Trie.node{_, +k, _, +lo, +hi}:
-      St.or.r(En.Home.is_eq(Nt.Home.def{s, k}, h), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), h), homes.keep(lo, s, Ob.Table.homes(s, hi, r), h, homes.keep(hi, s, r, h, e)))
-
 def homes.at(p: Ob.Place, t: Table(), +s: Nt.Side, +r: Q.Homes(), +h: U32, +k: Name(), +e: {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}) -> T(En.Homes.are_in(Ob.Table.homes(s, t, r), Nt.Home.def{s, k})):
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.here{} Nm.Trie.node{+i, +j, _, +lo, +hi}:
-      %Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Bool.or(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _}), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, _})))
-      St.or.l(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, j}), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, j}), Q.self.is(Nt.Home.def{s, j}))
+      %Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(En.Homes.are_in(Con{Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r))}, Nt.Home.def{s, _}))
+      Po.homes.head(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, j}, Same.home.refl(Nt.Home.def{s, j}))
     case Ob.Place.lo{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.lo{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      St.or.r(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}), homes.at(q, lo, s, Ob.Table.homes(s, hi, r), h, k, e))
+      Po.homes.tail(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}, homes.at(q, lo, s, Ob.Table.homes(s, hi, r), h, k, e))
     case Ob.Place.hi{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(En.Homes.are_in(r, Nt.Home.def{s, k})), Spot{h, k}, e)
     case Ob.Place.hi{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      St.or.r(En.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), En.Homes.are_in(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}), homes.keep(lo, s, Ob.Table.homes(s, hi, r), Nt.Home.def{s, k}, homes.at(q, hi, s, r, h, k, e)))
+      Po.homes.tail(Nt.Home.def{s, j}, Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), Nt.Home.def{s, k}, Fa.table.rest(lo, s, Ob.Table.homes(s, hi, r), Nt.Home.def{s, k}, homes.at(q, hi, s, r, h, k, e)))
 
 def some.r(a: Nat, -b: Nat, e: T(Nat.is_lt(0n, b))) -> T(Nat.is_lt(0n, Nat.add(a, b))):
   match a:
@@ -155,24 +152,23 @@ def some.l(a: Nat, -b: Nat, e: T(Nat.is_lt(0n, a))) -> T(Nat.is_lt(0n, Nat.add(a
     case 1n++_:
       {==}
 
-def nodes.at(p: Ob.Place, t: Table(), +h: U32, +k: Name(), +e: {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}) -> T(Nat.is_lt(0n, L.Nodes(t, k))):
+def nodes.at(p: Ob.Place, t: Table(), +h: U32, +k: Name(), +e: {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}) -> T(Nat.is_lt(0n, L.Nodes(Ob.Place, t, k))):
   match p t:
     case Ob.Place.here{} Nm.Trie.empty{}:
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)
     case Ob.Place.here{} Nm.Trie.node{+i, +j, _, +lo, +hi}:
-      +x = L.Pick(Lk.Name.cmp(k, j), 1n, 0n)
-      some.r(L.Nodes(hi, k), Nat.add(L.Nodes(lo, k), x), some.r(L.Nodes(lo, k), x,
-        (%Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Nat.is_lt(0n, L.Pick(Lk.Name.cmp(_, j), 1n, 0n)));
-         %Equal.sym(Cmp, Lk.Name.cmp(j, j), EQ{}, O.name.refl(j)) : T(Nat.is_lt(0n, L.Pick(_, 1n, 0n))); {==})))
+      +x = L.Pick(Lb.Name.cmp(k, j), 1n, 0n)
+      some.r(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), x), some.r(L.Nodes(Ob.Place, lo, k), x, (%Equal.cong(Maybe<&2, Spot>, Name(), m => Spot.name(m), Some{Spot{i, j}}, Some{Spot{h, k}}, e) : T(Nat.is_lt(0n, L.Pick(Lb.Name.cmp(_, j), 1n, 0n)));
+         %Equal.sym(Cmp, Lb.Name.cmp(j, j), EQ{}, Ln.name.refl(j)) : T(Nat.is_lt(0n, L.Pick(_, 1n, 0n))); {==})))
     case Ob.Place.lo{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)
     case Ob.Place.lo{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      +x = L.Pick(Lk.Name.cmp(k, j), 1n, 0n)
-      some.r(L.Nodes(hi, k), Nat.add(L.Nodes(lo, k), x), some.l(L.Nodes(lo, k), x, nodes.at(q, lo, h, k, e)))
+      +x = L.Pick(Lb.Name.cmp(k, j), 1n, 0n)
+      some.r(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), x), some.l(L.Nodes(Ob.Place, lo, k), x, nodes.at(q, lo, h, k, e)))
     case Ob.Place.hi{_} Nm.Trie.empty{}:
       K.none.some(Spot, T(Nat.is_lt(0n, 0n)), Spot{h, k}, e)
     case Ob.Place.hi{+q} Nm.Trie.node{_, +j, _, +lo, +hi}:
-      some.l(L.Nodes(hi, k), Nat.add(L.Nodes(lo, k), L.Pick(Lk.Name.cmp(k, j), 1n, 0n)), nodes.at(q, hi, h, k, e))
+      some.l(L.Nodes(Ob.Place, hi, k), Nat.add(L.Nodes(Ob.Place, lo, k), L.Pick(Lb.Name.cmp(k, j), 1n, 0n)), nodes.at(q, hi, h, k, e))
 
 # The way to a name
 # -----------------
@@ -216,8 +212,8 @@ def way.node(has: Bool, zero: Bool, +i: U32, +j: Name(), +v: Maybe<&2, Ob.Place>
   match has zero:
     case True{} _:
       %K.some.inj(Ob.Place, Ob.Place.here{}, p, e) : {At(_, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}
-      %Tr.has.hash(i, j, h, k, U32.is_eq(i, h), {==}, eh) : {Some{Spot{i, j}} == Some{Spot{_, k}} : Maybe<&2, Spot>}
-      %Tr.has.name(i, j, h, k, eh) : {Some{Spot{i, j}} == Some{Spot{i, _}} : Maybe<&2, Spot>}
+      %Ot.has.hash(i, j, h, k, U32.is_eq(i, h), {==}, eh) : {Some{Spot{i, j}} == Some{Spot{_, k}} : Maybe<&2, Spot>}
+      %Ot.has.name(i, j, h, k, eh) : {Some{Spot{i, j}} == Some{Spot{i, _}} : Maybe<&2, Spot>}
       {==}
     case False{} True{}:
       way.lo(i, j, v, lo, hi, a, p, Spot{h, k}, before.lo(a, p, e), il)

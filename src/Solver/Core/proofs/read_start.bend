@@ -1,17 +1,9 @@
 import Base
-import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/max.bend as Mx
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as Nu
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
-import ../check.bend as Ch
-import ../live.bend as L
 import ../read.bend as R
 import ../known.bend as Kn
 import ../impl.bend as C
@@ -19,48 +11,25 @@ import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
-import ./store.bend as Sl
-import ./subst.bend as Su
-import ./check.bend as Cl
-import ./live.bend as Ll
-import ./top_nums.bend as T
-import ./top_places.bend as Tp
-import ../../../Theory/proofs/free.bend as Fr
-import ./store_keep.bend as Sk
-import ./impl.bend as I
-import ../laws.bend as La
-import ../../spec.bend as D
-import ./top_core.bend as Co
 import ./top_data.bend as Da
 import ./top_over.bend as Ov
 import ./known_terms.bend as Kt
 import ./read_rel.bend as Rr
 import ./top_shut.bend as Sh
-import ./conv_sucs.bend as Cu
 import ./read_keep.bend as Rk
 import ./read_seek.bend as Se
 import ./read_names.bend as Rn
-import ./read_letter.bend as Rl
-import ./read_number.bend as Rm
-import ./read_named.bend as Rd
-import ./store_labels.bend as Lb
-import ./store_is.bend as Si
 import ./read_stack.bend as Ss
-import ./subst_terms.bend as Tms
-import ./store_two.bend as Tw
-import ./store_loose.bend as Lo
-import ./store_bits.bend as B
 import ./read_token.bend as Rt
 import ./read_tokname.bend as Tn
-import ./store_fill.bend as Fi
-import ./read_tokmore.bend as Tm
-import ./read_tokdef.bend as Td
 import ./top_bytes.bend as By
 import ./read_step.bend as Rp
 import ./read_first.bend as Rf
 import ./read_new.bend as Nw
-import ./top_ask.bend as As
 import ./read_on.bend as Ro
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A new book
 # ==========
@@ -142,7 +111,7 @@ type Begun<-r: Kn.Start, -d: Nat, -dn: Nat> is Data:
   Begun.over{-r2: R.Reader, known: Kn.Known, o: Ov.Over<r2>, e: {r == Kn.Start{r2, known} : Kn.Start}}
   Begun.on{-r2: R.Reader, known: Kn.Known, o: Rt.On<Nil{}, r2, d, dn, Some{known}>, e: {r == Kn.Start{r2, known} : Kn.Start}}
 
-def of_over(st: List<&2, U32>, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32, +bad: Bool, -d: Nat, -dn: Nat, f: @+b: Bool -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, bad)}>) ->
+def of_over(st: List<&2, U32>, +m: St.M, +n: Da.NM, +order: Lf.Leaf<U32>, +count: U32, +bad: Bool, -d: Nat, -dn: Nat, f: @+b: Bool -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, bad)}>) ->
   Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}), d, dn>:
   match st:
     case Nil{}:
@@ -176,7 +145,7 @@ def of_over(st: List<&2, U32>, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count
     case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, _}}}}}}}}}}}}}}:
       Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
 
-def over_bad(b: Bool, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32) -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, True{})}>:
+def over_bad(b: Bool, +m: St.M, +n: Da.NM, +order: Lf.Leaf<U32>, +count: U32) -> Ov.Over<R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, Bool.or(b, True{})}>:
   match b:
     case True{}:
       Ov.Over.bad{m, n, Nil{}, order, count, {==}}
@@ -192,7 +161,7 @@ def of_over.any(-r: R.Reader, -d: Nat, -dn: Nat, o: Ov.Over<r>) -> Begun<Kn.Star
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, e) : Begun<Kn.Start.of(_), d, dn>
       of_over(st, m, n, order, count, bad, d, dn, b => Ov.Over.out{m, n, Nil{}, order, count, Bool.or(b, bad), o, {==}})
 
-def env_known(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, -known: Kn.Known, k: Rr.KnownOk<N, w, known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) -> Rt.Env<N, ds, w, m, n, l, count, d, dn, Some{known}>:
+def env_known(-N: Mg.Names, -ds: Ctx.Defs(), -w: Mg.Rows, -m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, -known: Kn.Known, k: Rr.KnownOk<N, w, known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) -> Rt.Env<N, ds, w, m, n, l, count, d, dn, Some{known}>:
   match en:
     case Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}:
       Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, k}
@@ -248,7 +217,7 @@ def start_of(-r: R.Reader, -d: Nat, -dn: Nat, t: Rt.Tk<Some{Con{Bk.Item.term{Kt.
 # The state before the first token
 # --------------------------------
 
-def five(names: Nat, h: {Nat.is_le(26n, P.Pow(names)) == True{} : Bool}) -> {Nat.is_le(5n, names) == True{} : Bool}:
+def five(names: Nat, h: Bo.True(Nat.is_le(Nu.n26(), P.Pow(names)))) -> Bo.True(Nat.is_le(5n, names)):
   match names:
     case 0n:
       h
@@ -263,7 +232,7 @@ def five(names: Nat, h: {Nat.is_le(26n, P.Pow(names)) == True{} : Bool}) -> {Nat
     case 5n+p:
       K.le.of_zero(p)
 
-def five_tb(+names: Nat, -n: Da.NM, -l: Se.Lts, t: Rn.Tb<n, l, Con{Nil{}, Kt.Kt.names()}, names>) -> {Nat.is_le(5n, names) == True{} : Bool}:
+def five_tb(+names: Nat, -n: Da.NM, -l: Se.Lts, t: Rn.Tb<n, l, Con{Nil{}, Kt.Kt.names()}, names>) -> Bo.True(Nat.is_le(5n, names)):
   match t:
     case Rn.Tb{rows, heads, dense, d, v, el, en, hd, he, fr, fh, fd, ok, lk, hv, de, cv, bl, ls, l1, m1, ms}:
       five(names, ms)
@@ -286,7 +255,7 @@ def first_on(-r: S.St & U32, +rows: Nat, +names: Nat, +n: Da.NM, +l: Se.Lts, tb:
       %Equal.sym(Array<U32>, Array.new(U32, names, 0), Ar.arr(U32, Ar.Fill(U32, names, 0)), Nw.array_new(U32, names, 0)) : Rt.Tk<Some{Nil{}}, R.Reader{St.st(m), Da.na(n), Nil{}, _, 0, False{}}, rows, names, None{}>
       Rt.Tk.on{Nil{}, {==}, Rt.On{Rr.N0(), Nil{}, w, m, n, l, Nil{}, Ar.Fill(U32, names, 0), 0, {==}, Rt.Env{ok, tb, fd, pl, {==}, {==}, fi, {==}, Unit{}}, Ar.Both{{==}, {==}}}}
 
-def first_tk(+rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool}, hn: {Nat.is_le(names, 24n) == True{} : Bool},
+def first_tk(+rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)), hn: Bo.True(Nat.is_le(names, Nu.n24())),
   -ns: R.Names, f: Rf.First<names, ns>) -> Rt.Tk<Some{Nil{}}, C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names), rows, names, None{}>:
   match f:
     case Rf.First.no{+n, e, z}:
@@ -299,27 +268,27 @@ def first_tk(+rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == 
 def core_of(-s: Kn.Start, +rows: Nat, +names: Nat, b: Begun<s, rows, names>) -> Ro.Read<Nil{}, C.Core.start(s, U32.shln(1, rows), rows)>:
   match b:
     case Begun.over{r2, +known, o, e}:
-      +us = Ar.Fill(U32, C.Places.near(rows, 18n), 0)
+      +us = Ar.Fill(U32, C.Places.near(rows, Nu.n18()), 0)
       %Equal.sym(Kn.Start, s, Kn.Start{r2, known}, e) : Ro.Read<Nil{}, C.Core.start(_, U32.shln(1, rows), rows)>
-      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, 18n), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, 18n), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
+      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, Nu.n18()), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, Nu.n18()), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
       Ro.Read.shut{Sh.shut_of(r2, us, U32.shln(1, rows), known, o)}
     case Begun.on{r2, +known, o, e}:
-      +us = Ar.Fill(U32, C.Places.near(rows, 18n), 0)
+      +us = Ar.Fill(U32, C.Places.near(rows, Nu.n18()), 0)
       %Equal.sym(Kn.Start, s, Kn.Start{r2, known}, e) : Ro.Read<Nil{}, C.Core.start(_, U32.shln(1, rows), rows)>
-      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, 18n), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, 18n), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
-      Ro.Read.on{Ro.Reading{Nil{}, {==}, {==}, Nil{}, {==}, rows, names, r2, known, us, U32.shln(1, rows), o, Nw.shln_u(rows), P.Uses{C.Places.near(rows, 18n), K.le.trans(C.Places.near(rows, 18n), 18n, 24n, Cu.nmin_r(rows, 18n), {==}), Nw.fill_full(U32, C.Places.near(rows, 18n), 0)}, {==}}}
+      %Equal.sym(Array<U32>, Array.new(U32, C.Places.near(rows, Nu.n18()), 0), Ar.arr(U32, us), Nw.array_new(U32, C.Places.near(rows, Nu.n18()), 0)) : Ro.Read<Nil{}, C.Core{r2, _, U32.shln(1, rows), known, False{}, 0, 0, 0}>
+      Ro.Read.on{Ro.Reading{Nil{}, {==}, {==}, Nil{}, {==}, rows, names, r2, known, us, U32.shln(1, rows), o, Nw.shln_u(rows), P.Uses{C.Places.near(rows, Nu.n18()), K.le.trans(C.Places.near(rows, Nu.n18()), Nu.n18(), Nu.n24(), Mx.min.r(rows, Nu.n18()), {==}), Nw.fill_full(U32, C.Places.near(rows, Nu.n18()), 0)}, {==}}}
 
 def start_new(-r: R.Reader, +d: Nat, +dn: Nat, t: Rt.Tk<Some{Nil{}}, r, d, dn, None{}>) -> Begun<Kn.Start.new(r), d, dn>:
   start_of(Kn.Reader.tokens(Kn.Known.dm(), Kn.Reader.tokens(Kn.Known.go(), Kn.Reader.tokens(Kn.Known.wnat(), Kn.Reader.tokens(Kn.Known.wzero(), Kn.Reader.nats(r))))), d, dn,
     dbodies(Kn.Reader.tokens(Kn.Known.wnat(), Kn.Reader.tokens(Kn.Known.wzero(), Kn.Reader.nats(r))), d, dn, wbodies(Kn.Reader.nats(r), d, dn, bodies(Kn.Reader.sums(r), d, dn, sums(r, d, dn, t)))))
 
-def start_ns(+rows: Nat, +book: Nat, +names: Nat, +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool}, +hn: {Nat.is_le(names, 24n) == True{} : Bool}, -ns: R.Names, f: Rf.First<names, ns>) ->
+def start_ns(+rows: Nat, +book: Nat, +names: Nat, +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)), +hn: Bo.True(Nat.is_le(names, Nu.n24())), -ns: R.Names, f: Rf.First<names, ns>) ->
   Ro.Read<Nil{}, C.Core.start(Kn.Start.new(C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names)), U32.shln(1, rows), rows)>:
   core_of(Kn.Start.new(C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names)), rows, names, start_new(C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), ns, names), rows, names, first_tk(rows, book, names, hr, hb, hs, hn, ns, f)))
 
 # a new book. The sizes are 2^24 at most, and the finder of the book is not the small one
 def start(+rows: Nat, +book: Nat, +names: Nat, +letters: Nat,
-  +hr: {Nat.is_le(rows, 24n) == True{} : Bool}, hb: {Nat.is_le(book, 24n) == True{} : Bool}, hs: {Nat.is_eq(book, 12n) == False{} : Bool},
-  +hn: {Nat.is_le(names, 24n) == True{} : Bool}, hl: {Nat.is_le(letters, 24n) == True{} : Bool}
+  +hr: Bo.True(Nat.is_le(rows, Nu.n24())), hb: Bo.True(Nat.is_le(book, Nu.n24())), hs: Bo.False(Nat.is_eq(book, 12n)),
+  +hn: Bo.True(Nat.is_le(names, Nu.n24())), hl: Bo.True(Nat.is_le(letters, Nu.n24()))
 ) -> Ro.Read<Nil{}, C.Core.new(rows, book, names, letters)>:
   start_ns(rows, book, names, hr, hb, hs, hn, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names)), Rf.first(letters, names, hl, hn))

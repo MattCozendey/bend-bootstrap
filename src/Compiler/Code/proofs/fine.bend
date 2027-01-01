@@ -97,29 +97,6 @@ def terms.are(v: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(v, kd, K.Shape.one{K.Sor
     case Cd.Val.pap{_, _, _}:
       Empty.absurd(K.True(False{}), w)
 
-# the value of a term holds no list
-def clean.is(v: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(v, kd, K.Shape.one{K.Sort.term{}})) -> K.True(Ks.Val.is_clean(v)):
-  match v:
-    case Cd.Val.nil{}:
-      Empty.absurd(K.True(False{}), w)
-    case Cd.Val.con{_, _}:
-      Empty.absurd(K.True(False{}), w)
-    case Cd.Val.tup{_, +a, +b}:
-      (wa, wb) = w
-      and.i(Ks.Val.is_clean(a), Ks.Val.is_clean(b), clean.is(a, kd, wa), clean.is(b, kd, wb))
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
 # Atoms
 # -----
 

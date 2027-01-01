@@ -6,6 +6,7 @@
 
 import Base
 import ../../../Shared/shared.bend as Sd
+import ../../../Shared/leaf.bend as Lf
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
@@ -16,20 +17,20 @@ import ./types_order.bend as O
 # Trees
 # -----
 
-def tree.mono(ts: List<&2, Bool>, +t: F.Tree, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +hx: {O.Args.le(xs, ys) == True{} : Bool}) -> {O.Hold.le(F.Tree.look(ts, t, xs), F.Tree.look(ts, t, ys)) == True{} : Bool}:
+def tree.mono(ts: List<&2, Bool>, +t: Lf.Leaf<Bool>, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +hx: {O.Args.le(xs, ys) == True{} : Bool}) -> {O.Hold.le(F.Tree.look(ts, t, xs), F.Tree.look(ts, t, ys)) == True{} : Bool}:
   match ts t xs ys:
-    case Nil{} F.Tree.leaf{+h} Nil{} Nil{}:
+    case Nil{} Lf.Leaf.one{+h} Nil{} Nil{}:
       O.hle.refl(h)
-    case Nil{} F.Tree.leaf{_} Con{_, _} Con{_, _}:
+    case Nil{} Lf.Leaf.one{_} Con{_, _} Con{_, _}:
       {==}
-    case Nil{} F.Tree.node{_, _} _ _:
+    case Nil{} Lf.Leaf.two{_, _} _ _:
       {==}
-    case Con{True{}, +rest} F.Tree.node{+no, +yes} Con{+a, +r} Con{+b, +q}:
+    case Con{True{}, +rest} Lf.Leaf.two{+no, +yes} Con{+a, +r} Con{+b, +q}:
       O.hle.or(F.Tree.look(rest, no, r), Bool.and(F.Arg.hold(a), F.Tree.look(rest, yes, r)), F.Tree.look(rest, no, q), Bool.and(F.Arg.hold(b), F.Tree.look(rest, yes, q)),
         tree.mono(rest, no, r, q, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hx)),
         O.hle.and(F.Arg.hold(a), F.Tree.look(rest, yes, r), F.Arg.hold(b), F.Tree.look(rest, yes, q), O.le.hold(a, b, K.and.l(O.Arg.le(a, b), O.Args.le(r, q), hx)),
           tree.mono(rest, yes, r, q, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hx))))
-    case Con{True{}, _} F.Tree.leaf{_} Con{_, _} Con{_, _}:
+    case Con{True{}, _} Lf.Leaf.one{_} Con{_, _} Con{_, _}:
       {==}
     case Con{False{}, +rest} +t0 Con{+a, +r} Con{+b, +q}:
       tree.mono(rest, t0, r, q, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hx))
@@ -111,7 +112,21 @@ def cong.prj(+a: F.Arg, +b: F.Arg, +h1: Bk.Term, +h2: Bk.Term, +r: List<&2, F.Ar
     case F.Arg.lab{+j} F.Arg.tup{+b1, +b2}:
       K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h1}, Con{F.Arg.lab{j}, r}, e, tab), F.Arg.of(Bk.Term.Prj{h2}, Con{F.Arg.tup{b1, b2}, q}, d, tab)) == True{} : Bool}, hx)
 
-def mono(t: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e: List<&2, F.Arg>, +d: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool}, +he: {O.Env.le(e, d) == True{} : Bool}) ->
+def Env() -> Data:
+  List<&2, F.Arg>
+
+def env.app(C1: Env(), C2: Env(), +e1: Env(), +e2: Env(), +hc: {O.Args.le(C1, C2) == True{} : Bool}, +he: {O.Env.le(e1, e2) == True{} : Bool}) -> {O.Env.le(K.app(F.Arg, C1, e1), K.app(F.Arg, C2, e2)) == True{} : Bool}:
+  match C1 C2:
+    case Nil{} Nil{}:
+      he
+    case Con{+a, +r} Con{+b, +q}:
+      O.env.con(a, b, K.app(F.Arg, r, e1), K.app(F.Arg, q, e2), K.and.l(O.Arg.le(a, b), O.Args.le(r, q), hc), env.app(r, q, e1, e2, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hc), he))
+    case Nil{} Con{+b, +q}:
+      K.ff({O.Env.le(K.app(F.Arg, Nil{}, e1), K.app(F.Arg, Con{b, q}, e2)) == True{} : Bool}, hc)
+    case Con{+a, +r} Nil{}:
+      K.ff({O.Env.le(K.app(F.Arg, Con{a, r}, e1), K.app(F.Arg, Nil{}, e2)) == True{} : Bool}, hc)
+
+def mono(t: Bk.Term, +xs: Env(), +ys: Env(), +e: Env(), +d: Env(), +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool}, +he: {O.Env.le(e, d) == True{} : Bool}) ->
   {O.Arg.le(F.Arg.of(t, xs, e, tab), F.Arg.of(t, ys, d, tab)) == True{} : Bool}:
   match t xs ys:
     case Bk.Term.Var{+i} Nil{} Nil{}:

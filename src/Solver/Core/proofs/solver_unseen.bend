@@ -1,5 +1,4 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../spec.bend as S
@@ -7,16 +6,18 @@ import ../solver_laws.bend as Sl
 import ../proposal.bend as Pr
 import ../solver.bend as V
 import ../turns.bend as T
+import ../rest.bend as Y
 import ../search.bend as F
 import ./solver_bare.bend as Ba
 import ./solver_search.bend as Se
 import ./solver_halves.bend as H
+import ./ctx.bend as Ctx
 
 # The search does not read the looks that are kept
 # ================================================
 
 def Asks() -> Data:
-  List<&2, List<&2, List<&2, Word(8n)>>>
+  List<&2, Ctx.Names()>
 
 # with no look
 def bare(c: V.Compiled) -> V.Compiled:
@@ -40,12 +41,12 @@ def with_bare(c: V.Compiled, -u: V.Turn) -> {T.Compiled.with(bare(c), u) == bare
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def found_bare(c: V.Compiled, -w: V.Tried, -ks: List<&2, List<&2, Word(8n)>>) -> {T.Compiled.found(bare(c), w, ks) == bare(T.Compiled.found(c, w, ks)) : V.Compiled}:
+def found_bare(c: V.Compiled, -w: V.Tried, -ks: Ctx.Names()) -> {T.Compiled.found(bare(c), w, ks) == bare(T.Compiled.found(c, w, ks)) : V.Compiled}:
   match c:
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def judged_bare(j: T.Judged, +c: V.Compiled, -t: V.Turn, -cs: List<&2, Sl.Choice>, -goals: List<&2, Bk.Def>, -step: Nat) -> {T.Compiled.judged(j, bare(c), t, cs, goals, step) == bare(T.Compiled.judged(j, c, t, cs, goals, step)) : V.Compiled}:
+def judged_bare(j: T.Judged, +c: V.Compiled, -t: V.Turn, -cs: List<&2, Sl.Choice>, -goals: Ctx.Defs(), -step: Nat) -> {T.Compiled.judged(j, bare(c), t, cs, goals, step) == bare(T.Compiled.judged(j, c, t, cs, goals, step)) : V.Compiled}:
   match j:
     case T.Judged.found{world}:
       found_bare(c, world, T.Turn.ks(t))
@@ -111,7 +112,7 @@ def price_bare(left: List<&2, V.Try>, +t: V.Turn, +c: V.Compiled, -price: U32 ->
 def need_bare(+t: V.Turn, +c: V.Compiled, -price: U32 -> U32) -> {Se.Need(t, bare(c), price) == Se.Need(t, c, price) : U32}:
   Equal.cong(U32, U32, x => T.U32.less(x, T.Turn.paid(t)), Se.Price(t, bare(c), T.Turn.left(t), price), Se.Price(t, c, T.Turn.left(t), price), price_bare(T.Turn.left(t), t, c, price))
 
-def give_bare(+c: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, -ps: List<&2, Pr.Proposal>) -> {T.Compiled.give(bare(c), ks, ps) == bare(T.Compiled.give(c, ks, ps)) : V.Compiled}:
+def give_bare(+c: V.Compiled, +ks: Ctx.Names(), -ps: List<&2, Pr.Proposal>) -> {T.Compiled.give(bare(c), ks, ps) == bare(T.Compiled.give(c, ks, ps)) : V.Compiled}:
   %Equal.sym(List<&2, V.Turn>, T.Compiled.turns(bare(c)), T.Compiled.turns(c), turns_bare(c)) :
     {T.Compiled.with(bare(c), T.Turn.give(T.Turn.is_kept(T.Turns.get(_, ks)), T.Turns.get(_, ks), ps)) == bare(T.Compiled.give(c, ks, ps)) : V.Compiled}
   with_bare(c, T.Turn.give(T.Turn.is_kept(T.Turns.get(T.Compiled.turns(c), ks)), T.Turns.get(T.Compiled.turns(c), ks), ps))
@@ -131,16 +132,36 @@ def core(c: V.Compiled) -> V.Compiled:
 def Kin(c: V.Compiled, d: V.Compiled) -> Data:
   {core(c) == core(d) : V.Compiled}
 
-def want_bare(a: V.Ask, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +once: Bool, t: V.Tried, +more: List<&2, V.Tried>, -r: Asks()) -> {T.Ask.wants(a, names, over, once, Ba.bare(t), more, r) == T.Ask.wants(a, names, over, once, t, more, r) : Asks()}:
-  match a t:
-    case V.Ask.goals{_} V.Tried{_, _, _, _, _, _, _}:
+def pending_bare(open: Bool, t: V.Tried, -more: List<&2, V.Tried>, -ks: Ctx.Names()) -> {T.Ask.pending(Con{Ba.bare(t), more}, open, ks) == T.Ask.pending(Con{t, more}, open, ks) : Bool}:
+  match open t:
+    case False{} _:
       {==}
-    case V.Ask.bad{_} _:
-      {==}
-    case V.Ask.open{_, _} _:
+    case True{} V.Tried{_, _, _, _, _, _, _}:
       {==}
 
-def asks_of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>) -> {T.Asks.of(qs, names, over, once, Ba.bare(t), more) == T.Asks.of(qs, names, over, once, t, more) : Asks()}:
+def open_bare(pending: Bool, once: Bool, -ks: Ctx.Names(), -names: Ctx.Marks(), t: V.Tried) -> {T.Ask.is_open(pending, once, ks, names, Ba.bare(t)) == T.Ask.is_open(pending, once, ks, names, t) : Bool}:
+  match pending once t:
+    case False{} _ _:
+      {==}
+    case True{} True{} _:
+      {==}
+    case True{} False{} V.Tried{_, _, _, _, _, _, _}:
+      {==}
+
+def want_bare(a: V.Ask, +names: Ctx.Marks(), +over: Ctx.Marks(), +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>, -r: Asks()) -> {T.Ask.wants(a, names, over, once, Ba.bare(t), more, r) == T.Ask.wants(a, names, over, once, t, more, r) : Asks()}:
+  match a:
+    case V.Ask.goals{+ks}:
+      +open = Y.Names.meet(ks, over)
+      +pending = T.Ask.pending(Con{t, more}, open, ks)
+      %Equal.sym(Bool, T.Ask.pending(Con{Ba.bare(t), more}, open, ks), pending, pending_bare(open, t, more, ks)) :
+        {T.Asks.put(T.Ask.is_open(_, once, ks, names, Ba.bare(t)), ks, r) == T.Asks.put(T.Ask.is_open(pending, once, ks, names, t), ks, r) : Asks()}
+      Equal.cong(Bool, Asks(), b => T.Asks.put(b, ks, r), T.Ask.is_open(pending, once, ks, names, Ba.bare(t)), T.Ask.is_open(pending, once, ks, names, t), open_bare(pending, once, ks, names, t))
+    case V.Ask.bad{_}:
+      {==}
+    case V.Ask.open{_, _}:
+      {==}
+
+def asks_of(qs: List<&2, S.Question>, +names: Ctx.Marks(), +over: Ctx.Marks(), +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>) -> {T.Asks.of(qs, names, over, once, Ba.bare(t), more) == T.Asks.of(qs, names, over, once, t, more) : Asks()}:
   match qs:
     case Nil{}:
       {==}
@@ -149,7 +170,7 @@ def asks_of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool
         {T.Ask.wants(V.Question.ask(q, names), names, over, once, Ba.bare(t), more, _) == T.Asks.of(Con{q, rest}, names, over, once, t, more) : Asks()}
       want_bare(V.Question.ask(q, names), names, over, once, t, more, T.Asks.of(rest, names, over, once, t, more))
 
-def asks_if(whole: Bool, i: S.Instance, +qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +t: V.Tried, +more: List<&2, V.Tried>) -> {T.Asks.if(whole, i, qs, names, over, Ba.bare(t), more) == T.Asks.if(whole, i, qs, names, over, t, more) : Asks()}:
+def asks_if(whole: Bool, i: S.Instance, +qs: List<&2, S.Question>, +names: Ctx.Marks(), +over: Ctx.Marks(), +t: V.Tried, +more: List<&2, V.Tried>) -> {T.Asks.if(whole, i, qs, names, over, Ba.bare(t), more) == T.Asks.if(whole, i, qs, names, over, t, more) : Asks()}:
   match whole i:
     case True{} S.Instance{+ds, Con{_, _}}:
       asks_of(qs, names, over, V.Names.are_once(Sl.Defs.names(ds), names), t, more)
@@ -192,7 +213,7 @@ def near_by(-g: V.Compiled -> V.Compiled, -c: V.Compiled, -d: V.Compiled, n: Nea
 def near_with(+c: V.Compiled, +d: V.Compiled, -u: V.Turn, n: Near(c, d)) -> Near(T.Compiled.with(c, u), T.Compiled.with(d, u)):
   near_by(x => T.Compiled.with(x, u), c, d, n, with_bare(c, u), with_bare(d, u))
 
-def near_give(+c: V.Compiled, +d: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, -ps: List<&2, Pr.Proposal>, n: Near(c, d)) -> Near(T.Compiled.give(c, ks, ps), T.Compiled.give(d, ks, ps)):
+def near_give(+c: V.Compiled, +d: V.Compiled, +ks: Ctx.Names(), -ps: List<&2, Pr.Proposal>, n: Near(c, d)) -> Near(T.Compiled.give(c, ks, ps), T.Compiled.give(d, ks, ps)):
   near_by(x => T.Compiled.give(x, ks, ps), c, d, n, give_bare(c, ks, ps), give_bare(d, ks, ps))
 
 def Went.c(x: T.Next, c: V.Compiled) -> V.Compiled:
@@ -202,13 +223,13 @@ def Went.c(x: T.Next, c: V.Compiled) -> V.Compiled:
     case x:
       c
 
-def Tries(+t: V.Turn, +c: V.Compiled, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, rest: List<&2, V.Try>) -> V.Compiled:
+def Tries(+t: V.Turn, +c: V.Compiled, +cs: List<&2, Sl.Choice>, +goals: Ctx.Defs(), +step: Nat, rest: List<&2, V.Try>) -> V.Compiled:
   T.Compiled.tried(T.Compiled.trial(c, V.Try{cs, goals, step}, T.Turn.filled(t), T.Turn.ks(t)), c, t, cs, goals, step, rest, V.Compiled.i(c))
 
-def tries_bare(+t: V.Turn, +c: V.Compiled, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, +rest: List<&2, V.Try>) -> {Tries(t, bare(c), cs, goals, step, rest) == bare(Tries(t, c, cs, goals, step, rest)) : V.Compiled}:
+def tries_bare(+t: V.Turn, +c: V.Compiled, +cs: List<&2, Sl.Choice>, +goals: Ctx.Defs(), +step: Nat, +rest: List<&2, V.Try>) -> {Tries(t, bare(c), cs, goals, step, rest) == bare(Tries(t, c, cs, goals, step, rest)) : V.Compiled}:
   Equal.cong(T.Next, V.Compiled, x => Went.c(x, c), Se.Goes(Con{V.Try{cs, goals, step}, rest}, t, bare(c), 0), Next.bare(Se.Goes(Con{V.Try{cs, goals, step}, rest}, t, c, 0)), goes_bare(Con{V.Try{cs, goals, step}, rest}, t, c, 0))
 
-def near_tries(+t: V.Turn, +c: V.Compiled, +d: V.Compiled, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, +rest: List<&2, V.Try>, n: Near(c, d)) -> Near(Tries(t, c, cs, goals, step, rest), Tries(t, d, cs, goals, step, rest)):
+def near_tries(+t: V.Turn, +c: V.Compiled, +d: V.Compiled, +cs: List<&2, Sl.Choice>, +goals: Ctx.Defs(), +step: Nat, +rest: List<&2, V.Try>, n: Near(c, d)) -> Near(Tries(t, c, cs, goals, step, rest), Tries(t, d, cs, goals, step, rest)):
   near_by(x => Tries(t, x, cs, goals, step, rest), c, d, n, tries_bare(t, c, cs, goals, step, rest), tries_bare(t, d, cs, goals, step, rest))
 
 # Kin
@@ -219,12 +240,12 @@ def kin_with(c: V.Compiled, -u: V.Turn) -> Kin(c, T.Compiled.with(c, u)):
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def kin_found(c: V.Compiled, -w: V.Tried, -ks: List<&2, List<&2, Word(8n)>>) -> Kin(c, T.Compiled.found(c, w, ks)):
+def kin_found(c: V.Compiled, -w: V.Tried, -ks: Ctx.Names()) -> Kin(c, T.Compiled.found(c, w, ks)):
   match c:
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def kin_judged(j: T.Judged, +c: V.Compiled, -t: V.Turn, -cs: List<&2, Sl.Choice>, -goals: List<&2, Bk.Def>, -step: Nat) -> Kin(c, T.Compiled.judged(j, c, t, cs, goals, step)):
+def kin_judged(j: T.Judged, +c: V.Compiled, -t: V.Turn, -cs: List<&2, Sl.Choice>, -goals: Ctx.Defs(), -step: Nat) -> Kin(c, T.Compiled.judged(j, c, t, cs, goals, step)):
   match j:
     case T.Judged.found{world}:
       kin_found(c, world, T.Turn.ks(t))

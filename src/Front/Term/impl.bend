@@ -1,4 +1,6 @@
 import Base
+import ../../Book/impl.bend as Bk
+import ../../Shared/tree.bend as Tr
 
 # Terms
 # =====
@@ -12,11 +14,6 @@ import Base
 # values to the variables of a term that nothing inside it binds; its values are outside of the term, so
 # no binder of the term captures their variables.
 
-type Quan is Data:
-  Q0{}
-  Q1{}
-  Q2{}
-
 type Term is Data:
   Var{i: U32}
   Ref{k: U32}
@@ -24,10 +21,10 @@ type Term is Data:
   Let{bs: Term, e: Term, f: Term}
   Typ{g: Term}
   Qnt{}
-  Qan{q: Quan}
+  Qan{q: Bk.Quan}
   Min{a: Term, b: Term}
-  All{q: Quan, i: U32, A: Term, e: Term, B: Term}
-  Lam{q: Quan, i: U32, e: Term, f: Term}
+  All{q: Bk.Quan, i: U32, A: Term, e: Term, B: Term}
+  Lam{q: Bk.Quan, i: U32, e: Term, f: Term}
   Ap{f: Term, x: Term}
   # r: the constructors that a match took away
   Adt{k: U32, xs: Term, r: List<&2, U32>}
@@ -60,66 +57,66 @@ type Term is Data:
   # the environment d with the values of e, and then e: Env.sus of d at e, before anything looks at it
   Cmp{e: Term, d: Term}
   # the lets of a Let
-  Bind{q: Quan, i: U32, v: Term, bs: Term}
+  Bind{q: Bk.Quan, i: U32, v: Term, bs: Term}
   # what only the parser makes. A name k at the byte at of its file: r is the binder i, or the def i; p: it
   # was written +k
   Nam{k: U32, i: U32, r: Bool, p: Bool, at: U32}
   # a pattern's variable
-  Pva{i: U32, q: Quan}
+  Pva{i: U32, q: Bk.Quan}
   # a match on es, and its cases; a local statement
   Mtc{es: Term, rs: Term}
   Row{ps: Term, f: Term, rs: Term}
-  Loc{ks: Term, q: Quan, vs: Term, f: Term}
+  Loc{ks: Term, q: Bk.Quan, vs: Term, f: Term}
   # a body where the variable i is the pattern v
   Sub{i: U32, v: Term, f: Term}
   # a telescope. b: only a name was written; t: it was written with ~
-  Tel{q: Quan, i: U32, k: U32, T: Term, b: Bool, t: Bool, r: Term}
+  Tel{q: Bk.Quan, i: U32, k: U32, T: Term, b: Bool, t: Bool, r: Term}
 
 # Quantities
 # ----------
 
-def Quan.is_eq(a: Quan, b: Quan) -> Bool:
+def Quan.is_eq(a: Bk.Quan, b: Bk.Quan) -> Bool:
   match a b:
-    case Q0{} Q0{}:
+    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       True{}
-    case Q1{} Q1{}:
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       True{}
-    case Q2{} Q2{}:
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
       True{}
     case _ _:
       False{}
 
-def Quan.is_none(q: Quan) -> Bool:
-  Quan.is_eq(q, Q0{})
+def Quan.is_none(q: Bk.Quan) -> Bool:
+  Quan.is_eq(q, Bk.Quan.Q0{})
 
-def Quan.is_many(q: Quan) -> Bool:
-  Quan.is_eq(q, Q2{})
+def Quan.is_many(q: Bk.Quan) -> Bool:
+  Quan.is_eq(q, Bk.Quan.Q2{})
 
-def Quan.add(a: Quan, b: Quan) -> Quan:
+def Quan.add(a: Bk.Quan, b: Bk.Quan) -> Bk.Quan:
   match a b:
-    case Q0{} q:
+    case Bk.Quan.Q0{} q:
       q
-    case q Q0{}:
+    case q Bk.Quan.Q0{}:
       q
     case _ _:
-      Q2{}
+      Bk.Quan.Q2{}
 
-def Quan.join(a: Quan, b: Quan) -> Quan:
+def Quan.join(a: Bk.Quan, b: Bk.Quan) -> Bk.Quan:
   match a b:
-    case Q0{} q:
+    case Bk.Quan.Q0{} q:
       q
-    case Q2{} _:
-      Q2{}
-    case Q1{} Q2{}:
-      Q2{}
-    case Q1{} _:
-      Q1{}
+    case Bk.Quan.Q2{} _:
+      Bk.Quan.Q2{}
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
+      Bk.Quan.Q2{}
+    case Bk.Quan.Q1{} _:
+      Bk.Quan.Q1{}
 
 # the demand of what a binder of q takes, where the demand is d
-def Quan.dem(q: Quan, d: Quan) -> Quan:
+def Quan.dem(q: Bk.Quan, d: Bk.Quan) -> Bk.Quan:
   match q:
-    case Q0{}:
-      Q0{}
+    case Bk.Quan.Q0{}:
+      Bk.Quan.Q0{}
     case _:
       d
 
@@ -208,14 +205,18 @@ def Term.args2(a: Term, b: Term) -> Term:
 # Environments
 # ------------
 
+# In a composition, a binding in d suffices. Do not walk e on a hit.
+def Env.has.go(e: Term, found: Bool, +i: U32) -> Bool:
+  match e found:
+    case Bnd{j, _, r} False{}:
+      Env.has.go(r, U32.is_eq(i, j), i)
+    case Cmp{e, d} False{}:
+      Env.has.go(e, Env.has.go(d, False{}, i), i)
+    case _ b:
+      b
+
 def Env.has(e: Term, +i: U32) -> Bool:
-  match e:
-    case Bnd{j, _, r}:
-      Bool.or(U32.is_eq(i, j), Env.has(r, i))
-    case Cmp{e, d}:
-      Bool.or(Env.has(d, i), Env.has(e, i))
-    case _:
-      False{}
+  Env.has.go(e, False{}, i)
 
 # the environment d with the values of e, and then e, as Env.sus gives it, but with no walk of d: the two go together as
 # they are, and a lookup takes a binding of d under e then (Env.sus of a Var). d is as long as the binders around it
@@ -355,84 +356,33 @@ def Term.push(e: Term, t: Term) -> Term:
     case e:
       Env.push(e, t)
 
-def Env.bind.if(same: Bool, +i: U32, x: Term, e: Term) -> Term:
-  match same:
+def Env.bind.if(bound: Bool, i: U32, x: Term, e: Term) -> Term:
+  match bound:
     case True{}:
-      e
-    case False{}:
       Bnd{i, x, e}
+    case False{}:
+      e
 
-def Env.bind.var(+i: U32, +j: U32, +e: Term) -> Term:
-  Env.bind.if(Bool.and(U32.is_eq(i, j), Bool.not(Env.has(e, i))), i, Var{j}, e)
+# Only a self-binding can be omitted, and only if it shadows nothing.
+def Env.bind.var(same: Bool, +i: U32, j: U32, +e: Term) -> Term:
+  match same:
+    case False{}:
+      Bnd{i, Var{j}, e}
+    case True{}:
+      Env.bind.if(Env.has(e, i), i, Var{j}, e)
 
 # e with the value x of i; as it is when it would give i itself
 def Env.bind(i: U32, x: Term, e: Term) -> Term:
   match x:
-    case Var{j}:
-      Env.bind.var(i, j, e)
+    case Var{+j}:
+      +i = i
+      Env.bind.var(U32.is_eq(i, j), i, j, e)
     case x:
       Bnd{i, x, e}
 
 # the body f of the binder i, in the environment e, at x
 def Term.at(i: U32, x: Term, e: Term, f: Term) -> Term:
   Term.with(Env.bind(i, x, e), f)
-
-# Tables
-# ------
-
-# a map from numbers: the number 0 is at the top, and the lowest bit of k - 1 says where k is
-type Tab<-V: Data> is Data:
-  Tip{}
-  Bin{v: Maybe<&2, V>, l: Tab<V>, r: Tab<V>}
-
-def Tab.get.if(-V: Data, zero: Bool, odd: Bool, v: Maybe<&2, V>, l: Unit -> Maybe<&2, V>, r: Unit -> Maybe<&2, V>) -> Maybe<&2, V>:
-  match zero odd:
-    case True{} _:
-      v
-    case False{} True{}:
-      r(Unit{})
-    case False{} False{}:
-      l(Unit{})
-
-def Tab.get(-V: Data, t: Tab<V>, +k: U32) -> Maybe<&2, V>:
-  match t:
-    case Tip{}:
-      None{}
-    case Bin{v, l, r}:
-      +j = U32.sub(k, 1)
-      Tab.get.if(V, U32.is_zero(k), U32.is_eq(U32.and(j, 1), 1), v, u => Tab.get(V, l, U32.shr(j)), u => Tab.get(V, r, U32.shr(j)))
-
-def Tab.set.if(-V: Data, zero: Bool, odd: Bool, v: Unit -> Tab<V>, l: Unit -> Tab<V>, r: Unit -> Tab<V>) -> Tab<V>:
-  match zero odd:
-    case True{} _:
-      v(Unit{})
-    case False{} True{}:
-      r(Unit{})
-    case False{} False{}:
-      l(Unit{})
-
-# n: more than the bits of k
-def Tab.set.go(-V: Data, n: Nat, t: Tab<V>, +k: U32, +x: Maybe<&2, V>) -> Tab<V>:
-  match n t:
-    case 0n t:
-      t
-    case 1n+p Tip{}:
-      +j = U32.sub(k, 1)
-      +q = p
-      Tab.set.if(V, U32.is_zero(k), U32.is_eq(U32.and(j, 1), 1),
-        u => Bin{x, Tip{}, Tip{}},
-        u => Bin{None{}, Tab.set.go(V, q, Tip{}, U32.shr(j), x), Tip{}},
-        u => Bin{None{}, Tip{}, Tab.set.go(V, q, Tip{}, U32.shr(j), x)})
-    case 1n+p Bin{+v, +l, +r}:
-      +j = U32.sub(k, 1)
-      +q = p
-      Tab.set.if(V, U32.is_zero(k), U32.is_eq(U32.and(j, 1), 1),
-        u => Bin{x, l, r},
-        u => Bin{v, Tab.set.go(V, q, l, U32.shr(j), x), r},
-        u => Bin{v, l, Tab.set.go(V, q, r, U32.shr(j), x)})
-
-def Tab.put(-V: Data, t: Tab<V>, k: U32, x: V) -> Tab<V>:
-  Tab.set.go(V, 34n, t, k, Some{x})
 
 # Terms that stay
 # ---------------
@@ -499,7 +449,7 @@ type Own is Data:
 
 # order: the declarations, the last one first; n: how many
 type Book is Data:
-  Book{ts: Tab<Tld>, cs: Tab<Own>, order: List<&2, U32>, n: U32}
+  Book{ts: Tr.Tree<Maybe<&2, Tld>>, cs: Tr.Tree<Maybe<&2, Own>>, order: List<&2, U32>, n: U32}
 
 def Con.tight(c: Con) -> Con:
   match c:
@@ -523,22 +473,22 @@ def Tld.tight(t: Tld) -> Tld:
 def Book.tld(b: Book, k: U32) -> Maybe<&2, Tld>:
   match b:
     case Book{ts, _, _, _}:
-      Tab.get(Tld, ts, k)
+      Tr.Tree.get(~Tld, ts, k)
 
 def Book.own(b: Book, k: U32) -> Maybe<&2, Own>:
   match b:
     case Book{_, cs, _, _}:
-      Tab.get(Own, cs, k)
+      Tr.Tree.get(~Own, cs, k)
 
 def Book.put(b: Book, k: U32, t: Tld) -> Book:
   match b:
     case Book{ts, cs, o, n}:
-      Book{Tab.put(Tld, ts, k, t), cs, o, n}
+      Book{Tr.Tree.add(~Tld, ts, k, t), cs, o, n}
 
 def Book.put_own(b: Book, k: U32, c: Own) -> Book:
   match b:
     case Book{ts, cs, o, n}:
-      Book{ts, Tab.put(Own, cs, k, c), o, n}
+      Book{ts, Tr.Tree.add(~Own, cs, k, c), o, n}
 
 # the names of the declarations, in their order
 def Book.names(b: Book) -> List<&2, U32>:

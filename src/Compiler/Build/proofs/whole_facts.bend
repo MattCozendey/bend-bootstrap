@@ -6,6 +6,7 @@
 # and a program runs in es as in ds (Facts/proofs/used_walk.bend).
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -13,7 +14,7 @@ import ../../../Program/impl.bend as Pg
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/claims.bend as Cl
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/swaps.bend as Sw
+import ../../../Theory/form.bend as Fo
 import ../../../Theory/proofs/run_live_alive.bend as Al
 import ../../../Theory/proofs/swap_main.bend as SM
 import ../../../Solver/Core/laws.bend as La
@@ -30,6 +31,7 @@ import ../../Facts/proofs/groups.bend as Gr
 import ../../Facts/proofs/bridge.bend as Br
 import ../impl.bend as Bd
 import ./whole_bytes.bend as B
+import ../../../Shared/proofs/nums.bend as Nu
 
 # What the solver's answer gives
 # ------------------------------
@@ -41,8 +43,8 @@ type Main<-es: List<&2, Bk.Def>> is Data:
     hn: {F.List.no_do(es) == True{} : Bool}}
   Main.session{q: Bk.Quan, C: Bk.Term, hm: {Ev.Book.get(es, F.Name.own(Pg.Program.name.main())) == Some{F.Def.main(q, C)} : Maybe<Bk.Def>},
     ht: {Ev.Book.get(es, F.Name.own(F.Name.do())) == Some{F.Def.turn(C)} : Maybe<Bk.Def>}, hc: {Th.Term.is_closed(C, 0n) == True{} : Bool},
-    hk: {F.Halt.is_type(Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{}), Sw.Type.form(Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool},
-    ha: {F.Ask.is_type(Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{}), Sw.Type.form(Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool}}
+    hk: {F.Halt.is_type(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), Fo.Type.form(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool},
+    ha: {F.Ask.is_type(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), Fo.Type.form(Fo.Book.reach(256n, Fo.Term.refs(C, Nil{}), es, Nil{}), C)) == True{} : Bool}}
   Main.efq{hm: {Ev.Book.get(es, F.Name.own(Pg.Program.name.main())) == Some{F.Def.main(Bk.Quan.Q1{}, Bk.Term.Efq{})} : Maybe<Bk.Def>}}
 
 # the book es that the solver checked for ds: typed and live, with the defs of the start, main, and the runs of ds
@@ -192,14 +194,14 @@ def main.ends(b: Bool, +q: Bk.Quan, +A: Bk.Term, +C: Bk.Term, +out: List<&2, Bk.
         (%Equal.sym(Bool, F.Term.is_list(C), True{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, F.Type.bytes())} : Maybe<&2, Bk.Def>}; {==}), hn), hw}
     case False{}:
       +es = F.Used.book(Bk.Term.All{q, A, C}, out)
-      +bk = Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{})
-      +hha = K.and.r(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C))), hw)
+      +bk = Fo.Book.reach(Nu.n256(), Fo.Term.refs(C, Nil{}), es, Nil{})
+      +hha = K.and.r(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Fo.Type.form(bk, C)), F.Ask.is_type(bk, Fo.Type.form(bk, C))), hw)
       Main.session{q, C,
         start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, C), (%Equal.sym(Bool, F.Term.is_list(C), False{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, C)} : Maybe<&2, Bk.Def>}; {==}), hn),
         start.at(out, Bk.Term.All{q, A, C}, 7n, F.Def.turn(C), (%Equal.sym(Bool, F.Term.is_list(C), False{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 1n) == Some{F.Def.turn(C)} : Maybe<&2, Bk.Def>}; {==}), hn),
-        K.and.l(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C))), hw),
-        K.and.l(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C)), hha),
-        K.and.r(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C)), hha)}
+        K.and.l(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Fo.Type.form(bk, C)), F.Ask.is_type(bk, Fo.Type.form(bk, C))), hw),
+        K.and.l(F.Halt.is_type(bk, Fo.Type.form(bk, C)), F.Ask.is_type(bk, Fo.Type.form(bk, C)), hha),
+        K.and.r(F.Halt.is_type(bk, Fo.Type.form(bk, C)), F.Ask.is_type(bk, Fo.Type.form(bk, C)), hha)}
 
 def main.efq(+T: Bk.Term, +out: List<&2, Bk.Def>, e: {List.get(&2, Bk.Def, F.Type.ends(T), 0n) == Some{F.Def.main(Bk.Quan.Q1{}, Bk.Term.Efq{})} : Maybe<&2, Bk.Def>},
   +hn: {F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}) == True{} : Bool}) -> Main<F.Used.book(T, out)>:
@@ -291,6 +293,6 @@ def found.use(+ds: List<&2, Bk.Def>, u: Use2<F.Defs.of(ds), F.Walk.room()>) -> F
     case Use2{+k, +ls, +j, +T, +v, +o, +seen, +out, +more, +em, +ew, +af, +hw}:
       found.walk(ds, k, ls, j, T, v, o, seen, out, more, em, ew, af, hw, Wk.whole.used(F.Walk.room(), ds, seen, out, more, ew))
 
-def found.of(+m: Nat, +ds: List<&2, Bk.Def>, fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool}, hw: {F.Book.is_whole(ds) == True{} : Bool}) -> Found<ds>:
+def found.of(~limits: Cfg.Limits, +m: Nat, +ds: List<&2, Bk.Def>, fd: {Bd.Known.found(Bd.Known.of(~limits, m, ds)) == True{} : Bool}, hw: {F.Book.is_whole(ds) == True{} : Bool}) -> Found<ds>:
   +k = Bd.Known.work(Bd.Defs.of(ds))
   found.use(ds, if.af(k, F.Defs.of(ds), F.Walk.room(), {==}, K.and.l(F.Book.is_found(k, ds), F.Book.is_whole(ds), (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; fd)), hw))

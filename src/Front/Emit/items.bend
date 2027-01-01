@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
@@ -9,6 +10,11 @@ import ./data.bend as C
 import ./kernel.bend as Kr
 import ./pack.bend as Pk
 import ./solve.bend as Q
+import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
+import ../../Shared/queue.bend as Qu
+import ../../Shared/sort.bend as So
+import ../../Shared/ctrl.bend as Ct
 
 # Items
 # =====
@@ -28,13 +34,6 @@ def Hex.code(+c: U32, +r: X.Bytes) -> X.Bytes:
 def Code.is_plain(+c: U32, +first: Bool) -> Bool:
   Bool.or(Bool.and(X.Code.is_head(c), U32.is_ne(c, 95)), Bool.and(Bool.not(first), Bool.or(X.Code.is_digit(c), U32.is_eq(c, 46))))
 
-def Bytes.tt.if(c: Bool, yes: Unit -> X.Bytes, no: Unit -> X.Bytes) -> X.Bytes:
-  match c:
-    case True{}:
-      yes(Unit{})
-    case False{}:
-      no(Unit{})
-
 # the name k in the letters of the kernel: _ is __, and any other letter that it lacks is _hex_
 def Bytes.tt(k: X.Bytes, first: Bool) -> X.Bytes:
   match k:
@@ -42,9 +41,10 @@ def Bytes.tt(k: X.Bytes, first: Bool) -> X.Bytes:
       Nil{}
     case Con{+b, r}:
       +c = Sd.Byte.to_u32(b)
-      +u = Sd.Byte.from_u32(95)
       +t = Bytes.tt(r, False{})
-      Bytes.tt.if(Code.is_plain(c, first), u0 => Con{b, t}, u0 => Con{u, Bool.pick(X.Bytes, U32.is_eq(c, 95), Con{u, t}, Hex.code(c, Con{u, t}))})
+      Ct.If(~X.Bytes, Code.is_plain(c, first), u => Con{b, t}, u =>
+        +u0 = Sd.Byte.from_u32(95)
+        Con{u0, Ct.If(~X.Bytes, U32.is_eq(c, 95), u1 => Con{u0, t}, u1 => Hex.code(c, Con{u0, t}))})
 
 # the kernel's name for the name k of the source
 def Name.tt.got(m: Maybe<&2, U32>, +k: U32) -> S.C(U32):
@@ -56,7 +56,7 @@ def Name.tt.got(m: Maybe<&2, U32>, +k: U32) -> S.C(U32):
         +j => S.C.bind(Unit, U32, S.C.step(s => S.St.with_tt(s, k, j)), u => S.C.pure(U32, j))))
 
 def Name.tt(+k: U32) -> S.C(U32):
-  S.C.bind(Maybe<&2, U32>, U32, S.C.read(Maybe<&2, U32>, s => T.Tab.get(U32, S.St.tt(s), k)), m => Name.tt.got(m, k))
+  S.C.bind(Maybe<&2, U32>, U32, S.C.read(Maybe<&2, U32>, s => Tr.Tree.get(~U32, S.St.tt(s), k)), m => Name.tt.got(m, k))
 
 def Em.get() -> S.C(S.Em):
   S.C.read(S.Em, s => S.St.em(s))
@@ -67,12 +67,12 @@ def Em.set(m: S.Em) -> S.C(Unit):
 def Em.taken(m: S.Em, k: U32) -> Bool:
   match m:
     case S.Em{_, _, _, _, taken, _, _, _, _, _}:
-      Maybe.is_some(&2, Bool, T.Tab.get(Bool, taken, k))
+      Se.Keys.has(taken, k)
 
 def Em.take(m: S.Em, k: U32) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, seen, todo, T.Tab.put(Bool, taken, k, True{}), gs, st, grew, cs, fin}
+      S.Em{out, nm, seen, todo, Se.Keys.add(taken, k), gs, st, grew, cs, fin}
 
 # the first of k_i, k_(i + 1), .. that is not taken, or k itself when i is 0
 def Fresh.go(n: Nat, +k: X.Bytes, +i: U32) -> S.C(U32):
@@ -81,7 +81,7 @@ def Fresh.go(n: Nat, +k: X.Bytes, +i: U32) -> S.C(U32):
       S.C.out(U32, "too many defs of one name")
     case 1n+p:
       do S.C<U32>:
-        +j : U32 <- S.C.name(Bool.pick(X.Bytes, U32.is_zero(i), k, X.Bytes.cat(k, X.Bytes.cat(X.Bytes.of("_"), X.Bytes.num(i)))))
+        +j : U32 <- S.C.name(Ct.If(~X.Bytes, U32.is_zero(i), u => k, u => X.Bytes.cat(k, X.Bytes.cat(X.Bytes.of("_"), X.Bytes.num(i)))))
         +m : S.Em <- Em.get
         S.C.if(U32, Em.taken(m, j), u => Fresh.go(p, k, U32.add(i, 1)), u => S.C.bind(Unit, U32, Em.set(Em.take(m, j)), u => S.C.pure(U32, j)))
 
@@ -139,15 +139,6 @@ def Cols.any(cols: T.Term) -> Bool:
     case _:
       False{}
 
-def Cols.key(cols: T.Term, r: X.Bytes) -> X.Bytes:
-  match cols:
-    case T.Arg{T.Nul{}, xs}:
-      Cols.key(xs, r)
-    case T.Arg{x, xs}:
-      K.Term.key(x, Cols.key(xs, r))
-    case _:
-      r
-
 # the arguments cols as they are written out
 def Cols.lower(cols: T.Term) -> S.C(T.Term):
   match cols:
@@ -161,27 +152,25 @@ def Cols.lower(cols: T.Term) -> S.C(T.Term):
     case _:
       S.C.pure(T.Term, T.End{})
 
-# the key of k at cols, or of the group of k
-def Item.key(g: Bool, k: U32, cols: T.Term, any: Bool, cs: X.Bytes) -> S.C(U32):
+# the key of k at the arguments of the key cs, or of the group of k
+def Item.key(g: Bool, k: U32, any: Bool, cs: X.Bytes) -> S.C(U32):
   match g any:
     case False{} False{}:
       S.C.pure(U32, k)
     case False{} True{}:
       S.C.key(K.tag(4, K.num(k, cs)))
-    case True{} False{}:
-      S.C.key(K.tag(5, K.num(k, Cols.key(cols, Nil{}))))
-    case True{} True{}:
+    case True{} _:
       S.C.key(K.tag(5, K.num(k, cs)))
 
 def Cols.tag(cols: T.Term) -> X.Bytes:
   match cols:
     case T.Arg{T.Nul{}, r}:
       Cols.tag(r)
-    case T.Arg{T.Qan{T.Q0{}}, r}:
+    case T.Arg{T.Qan{Bk.Quan.Q0{}}, r}:
       X.Bytes.cat(X.Bytes.of("0"), Cols.tag(r))
-    case T.Arg{T.Qan{T.Q1{}}, r}:
+    case T.Arg{T.Qan{Bk.Quan.Q1{}}, r}:
       X.Bytes.cat(X.Bytes.of("1"), Cols.tag(r))
-    case T.Arg{T.Qan{T.Q2{}}, r}:
+    case T.Arg{T.Qan{Bk.Quan.Q2{}}, r}:
       X.Bytes.cat(X.Bytes.of("2"), Cols.tag(r))
     case T.Arg{_, r}:
       X.Bytes.cat(X.Bytes.of("v"), Cols.tag(r))
@@ -202,14 +191,14 @@ def Item.suffix(g: Bool, tag: X.Bytes) -> X.Bytes:
 def Em.name(m: S.Em, key: U32) -> Maybe<&2, U32>:
   match m:
     case S.Em{_, nm, _, _, _, _, _, _, _, _}:
-      T.Tab.get(U32, nm, key)
+      Tr.Tree.get(~U32, nm, key)
 
 def Em.name_as(m: S.Em, +key: U32, n: U32, i: Maybe<&2, S.Item>) -> S.Em:
   match m i:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin} Some{i}:
-      S.Em{out, T.Tab.put(U32, nm, key, n), seen, Con{i, todo}, taken, gs, st, grew, cs, fin}
+      S.Em{out, Tr.Tree.add(~U32, nm, key, n), seen, Qu.Queue.push_front(~S.Item, i, todo), taken, gs, st, grew, cs, fin}
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin} None{}:
-      S.Em{out, T.Tab.put(U32, nm, key, n), seen, todo, taken, gs, st, grew, cs, fin}
+      S.Em{out, Tr.Tree.add(~U32, nm, key, n), seen, todo, taken, gs, st, grew, cs, fin}
 
 def Item.named(m: Maybe<&2, U32>, +i: S.Item) -> S.C(U32):
   match m i:
@@ -250,13 +239,18 @@ def Items.k(st: List<&2, S.Item>) -> U32:
 def Going.need(c: Bool, why: String) -> S.C(Unit):
   S.C.bind(S.Em, Unit, Em.get, m => S.C.need(c, Items.k(Em.stack(m)), why))
 
+def Em.asked.todo(old: Bool, i: S.Item, todo: Qu.Queue<S.Item>) -> Qu.Queue<S.Item>:
+  match old:
+    case True{}:
+      todo
+    case False{}:
+      Qu.Queue.push_back(~S.Item, i, todo)
+
 # m, with the item i to come after all the others, once
-def Em.asked(m: S.Em, key: U32, i: S.Item) -> S.Em:
+def Em.asked(m: S.Em, +key: U32, i: S.Item) -> S.Em:
   match m:
-    case S.Em{out, nm, +seen, +todo, taken, gs, st, grew, cs, fin}:
-      +k = key
-      +old = Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, k))
-      S.Em{out, nm, T.Tab.put(Bool, seen, k, True{}), Bool.pick(List<&2, S.Item>, old, todo, List.append(&2, S.Item, todo, [i])), taken, gs, st, grew, cs, fin}
+    case S.Em{out, nm, +seen, todo, taken, gs, st, grew, cs, fin}:
+      S.Em{out, nm, Se.Keys.add(seen, key), Em.asked.todo(Se.Keys.has(seen, key), i, todo), taken, gs, st, grew, cs, fin}
 
 # the simplest form v of a ~ argument goes out, and the solver has to judge the one that the source has, x, when it is another
 # one: x waits among the items (Item.finish) at its type A, for the template k
@@ -271,39 +265,73 @@ def Arg.ask(+x: T.Term, v: T.Term, +A: T.Term, +k: U32) -> S.C(Unit):
       m : S.Em <- Em.get
       Em.set(Em.asked(m, key, S.Item{key, k, False{}, T.At{x, A}})))
 
-# whether bs has fewer than n bytes, with no look past the n-th
-def Bytes.fewer(n: Nat, bs: X.Bytes) -> Bool:
+# n less how many bytes bs has, with no look past the n-th
+def Bytes.left(n: Nat, bs: X.Bytes) -> Nat:
   match n bs:
     case 0n _:
-      False{}
+      0n
     case 1n+p Nil{}:
-      True{}
+      1n+p
     case 1n+p Con{_, r}:
-      Bytes.fewer(p, r)
+      Bytes.left(p, r)
 
-# the key of cols when there is a ~ argument in it, which the item needs: it is made once
-def Cols.keyed(any: Bool, cols: T.Term) -> X.Bytes:
-  match any:
-    case True{}:
-      Cols.key(cols, Nil{})
-    case False{}:
-      Nil{}
+# the arguments cols and their key. A long argument is there once, and the key has the number of its own key. left: how many bytes the
+# arguments may have in all
+type Keyed is Data:
+  Keyed{cols: T.Term, key: X.Bytes, left: Nat}
 
-# whether the key of cols is small enough, when there is a ~ argument in it
-def Cols.small(any: Bool, +cs: X.Bytes) -> Bool:
-  match any:
-    case True{}:
-      Bytes.fewer(262144n, cs)
-    case False{}:
+def Keyed.nul(r: Keyed) -> Keyed:
+  match r:
+    case Keyed{cols, key, left}:
+      Keyed{T.Arg{T.Nul{}, cols}, key, left}
+
+# x: an argument of the bytes bs, and cs: its part of the key
+def Keyed.con(x: T.Term, bs: X.Bytes, cs: X.Bytes, r: Keyed) -> Keyed:
+  match r:
+    case Keyed{cols, key, left}:
+      Keyed{T.Arg{x, cols}, X.Bytes.cat(cs, key), Bytes.left(left, bs)}
+
+# whether the bytes of x are no more than those of a number
+def Col.is_short(x: T.Term) -> Bool:
+  match x:
+    case T.Qan{_}:
       True{}
+    case T.Ref{_}:
+      True{}
+    case T.Num{_}:
+      True{}
+    case T.Var{_}:
+      True{}
+    case _:
+      False{}
+
+def Col.keyed(+x: T.Term, +r: Keyed) -> S.C(Keyed):
+  +bs = K.Term.key(x, Nil{})
+  S.C.if(Keyed, Col.is_short(x), u => S.C.pure(Keyed, Keyed.con(x, bs, bs, r)), u => do S.C<Keyed>:
+    +a : U32 <- S.C.key(bs)
+    y : T.Term <- S.C.arg(a, x)
+    return Keyed.con(y, bs, K.tag(27, K.num(a, Nil{})), r))
+
+def Cols.keyed(cols: T.Term) -> S.C(Keyed):
+  match cols:
+    case T.Arg{T.Nul{}, xs}:
+      S.C.bind(Keyed, Keyed, Cols.keyed(xs), r => S.C.pure(Keyed, Keyed.nul(r)))
+    case T.Arg{x, xs}:
+      S.C.bind(Keyed, Keyed, Cols.keyed(xs), r => Col.keyed(x, r))
+    case _:
+      S.C.pure(Keyed, Keyed{T.End{}, Nil{}, 262144n})
+
+def Item.keyed(+g: Bool, +k: U32, +any: Bool, r: Keyed) -> S.C(S.Item):
+  match r:
+    case Keyed{+cols, +key, +left}:
+      do S.C<S.Item>:
+        Going.need(Nat.is_gt(left, 0n), "a ~ argument that stops growing")
+        +i : U32 <- Item.key(g, k, any, key)
+        return S.Item{i, k, g, cols}
 
 def Item.of(+g: Bool, +k: U32, +cols: T.Term) -> S.C(S.Item):
   +any = Cols.any(cols)
-  +cs = Cols.keyed(any, cols)
-  do S.C<S.Item>:
-    Going.need(Cols.small(any, cs), "a ~ argument that stops growing")
-    +key : U32 <- Item.key(g, k, cols, any, cs)
-    return S.Item{key, k, g, cols}
+  S.C.bind(Keyed, S.Item, S.C.if(Keyed, any, u => Cols.keyed(cols), u => S.C.pure(Keyed, Keyed{cols, Nil{}, 1n})), r => Item.keyed(g, k, any, r))
 
 # Going out
 # ---------
@@ -311,12 +339,12 @@ def Item.of(+g: Bool, +k: U32, +cols: T.Term) -> S.C(S.Item):
 def Em.seen(m: S.Em, key: U32) -> Bool:
   match m:
     case S.Em{_, _, seen, _, _, _, _, _, _, _}:
-      Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, key))
+      Se.Keys.has(seen, key)
 
 def Em.enter(m: S.Em, +i: S.Item) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
-      S.Em{out, nm, T.Tab.put(Bool, seen, Item.id(i), True{}), todo, taken, gs, Con{i, st}, grew, cs, fin}
+      S.Em{out, nm, Se.Keys.add(seen, Item.id(i)), todo, taken, gs, Con{i, st}, grew, cs, fin}
 
 # m, with the items that were going out in old
 def Em.leave(m: S.Em, old: S.Em) -> S.Em:
@@ -366,7 +394,7 @@ def Items.def(st: List<&2, S.Item>) -> Maybe<&2, U32>:
     case Con{S.Item{_, _, True{}, _}, _}:
       None{}
     case Con{S.Item{_, k, False{}, cols}, r}:
-      Bool.pick(Maybe<&2, U32>, Cols.any(cols), Items.def(r), Some{k})
+      Ct.If(~Maybe<&2, U32>, Cols.any(cols), u => Items.def(r), u => Some{k})
 
 # how many instances of templates go out in that def, one in the other
 def Items.nested(st: List<&2, S.Item>) -> Nat:
@@ -374,12 +402,12 @@ def Items.nested(st: List<&2, S.Item>) -> Nat:
     case Nil{}:
       0n
     case Con{S.Item{_, _, _, cols}, r}:
-      Bool.pick(Nat, Cols.any(cols), 1n+Items.nested(r), 0n)
+      Ct.If(~Nat, Cols.any(cols), u => 1n+Items.nested(r), u => 0n)
 
 def Em.group(m: S.Em, k: U32) -> Maybe<&2, S.Group>:
   match m:
     case S.Em{_, _, _, _, _, gs, _, _, _, _}:
-      T.Tab.get(S.Group, gs, k)
+      Tr.Tree.get(~S.Group, gs, k)
 
 # the state old, with what lasts of the state new
 def Em.undo(old: S.Em, new: S.Em) -> S.Em:
@@ -389,8 +417,8 @@ def Em.undo(old: S.Em, new: S.Em) -> S.Em:
 
 def St.undo(old: S.St, new: S.St) -> S.St:
   match old new:
-    case S.St{h, bk, _, now, model, said, em, _} S.St{_, _, ns, _, _, _, en, tt}:
-      S.St{h, bk, ns, now, model, said, Em.undo(em, en), tt}
+    case S.St{h, bk, _, now, model, said, em, _, _} S.St{_, _, ns, _, _, _, en, tt, ag}:
+      S.St{h, bk, ns, now, model, said, Em.undo(em, en), tt, ag}
 
 def Exn.is_group(x: S.Exn, key: U32) -> Bool:
   match x:
@@ -484,51 +512,51 @@ def Call.args(t: T.Term, xs: T.Term, +k: U32) -> Maybe<&2, T.Term>:
     case _ _:
       None{}
 
-def Calls.or(m: Maybe<&2, T.Term>, rest: Unit -> List<&2, T.Term>) -> List<&2, T.Term>:
+def Calls.or(m: Maybe<&2, T.Term>, acc: List<&2, T.Term>, rest: Unit -> List<&2, T.Term>) -> List<&2, T.Term>:
   match m:
     case Some{xs}:
-      [xs]
+      Con{xs, acc}
     case None{}:
       rest(Unit{})
 
-def Calls.cat(a: List<&2, T.Term>, b: List<&2, T.Term>) -> List<&2, T.Term>:
-  List.append(&2, T.Term, a, b)
-
 # the arguments of each call of k in the term t
-def Calls.of(t: T.Term, +k: U32) -> List<&2, T.Term>:
+def Calls.of.go(t: T.Term, +k: U32, +acc: List<&2, T.Term>) -> List<&2, T.Term>:
   match t:
     case T.Ann{x, _}:
-      Calls.of(x, k)
+      Calls.of.go(x, k, acc)
     case T.At{x, _}:
-      Calls.of(x, k)
+      Calls.of.go(x, k, acc)
     case T.Ap{+f, +x}:
-      Calls.or(Call.args(T.Ap{f, x}, T.End{}, k), u => Calls.cat(Calls.of(f, k), Calls.of(x, k)))
+      Calls.or(Call.args(T.Ap{f, x}, T.End{}, k), acc, u => Calls.of.go(f, k, Calls.of.go(x, k, acc)))
     case T.Let{bs, _, f}:
-      Calls.cat(Calls.of(bs, k), Calls.of(f, k))
+      Calls.of.go(bs, k, Calls.of.go(f, k, acc))
     case T.Bind{_, _, v, r}:
-      Calls.cat(Calls.of(v, k), Calls.of(r, k))
+      Calls.of.go(v, k, Calls.of.go(r, k, acc))
     case T.Typ{g}:
-      Calls.of(g, k)
+      Calls.of.go(g, k, acc)
     case T.Min{a, b}:
-      Calls.cat(Calls.of(a, k), Calls.of(b, k))
+      Calls.of.go(a, k, Calls.of.go(b, k, acc))
     case T.All{_, _, A, _, C}:
-      Calls.cat(Calls.of(A, k), Calls.of(C, k))
+      Calls.of.go(A, k, Calls.of.go(C, k, acc))
     case T.Lam{_, _, _, f}:
-      Calls.of(f, k)
+      Calls.of.go(f, k, acc)
     case T.Adt{_, xs, _}:
-      Calls.of(xs, k)
+      Calls.of.go(xs, k, acc)
     case T.Ctr{_, xs}:
-      Calls.of(xs, k)
+      Calls.of.go(xs, k, acc)
     case T.Arg{x, r}:
-      Calls.cat(Calls.of(x, k), Calls.of(r, k))
+      Calls.of.go(x, k, Calls.of.go(r, k, acc))
     case T.Mat{_, h, m}:
-      Calls.cat(Calls.of(h, k), Calls.of(m, k))
+      Calls.of.go(h, k, Calls.of.go(m, k, acc))
     case T.Eql{a, b, X}:
-      Calls.cat(Calls.of(a, k), Calls.cat(Calls.of(b, k), Calls.of(X, k)))
+      Calls.of.go(a, k, Calls.of.go(b, k, Calls.of.go(X, k, acc)))
     case T.Rwt{e, P, f}:
-      Calls.cat(Calls.of(e, k), Calls.cat(Calls.of(P, k), Calls.of(f, k)))
+      Calls.of.go(e, k, Calls.of.go(P, k, Calls.of.go(f, k, acc)))
     case _:
-      Nil{}
+      acc
+
+def Calls.of(t: T.Term, k: U32) -> List<&2, T.Term>:
+  Calls.of.go(t, k, Nil{})
 
 def Term.is_level(t: T.Term, i: U32) -> Bool:
   match t:
@@ -580,9 +608,15 @@ def Lams.count(t: T.Term) -> Nat:
     case _:
       0n
 
+def Lead.of.go(cs: List<&2, T.Term>, +t: T.Term) -> Nat:
+  match cs:
+    case Nil{}:
+      0n
+    case Con{c, r}:
+      Calls.lead(Lams.count(t), Con{c, r}, 0)
+
 def Lead.of(+t: T.Term, k: U32) -> Nat:
-  +cs = Calls.of(t, k)
-  Bool.pick(Nat, List.is_empty(&2, T.Term, cs), 0n, Calls.lead(Lams.count(t), cs, 0))
+  Lead.of.go(Calls.of(t, k), t)
 
 # the least lead of the helpers hs
 def Leads.least(hs: List<&2, U32>, +k: U32, +n: Nat) -> S.C(Nat):
@@ -632,22 +666,20 @@ def Going.ready(t: Maybe<&2, T.Tld>) -> S.C(Unit):
 type Spot is Data:
   Spot{at: U32, k: U32}
 
-def Spots.add(ss: List<&2, Spot>, +s: Spot) -> List<&2, Spot>:
-  match ss s:
-    case Nil{} s:
-      [s]
-    case Con{Spot{+a, +j}, +r} Spot{+b, k}:
-      Bool.pick(List<&2, Spot>, U32.is_lt(b, a), Con{Spot{b, k}, Con{Spot{a, j}, r}}, Con{Spot{a, j}, Spots.add(r, Spot{b, k})})
+def Spot.lt(a: Spot, b: Spot) -> Bool:
+  match a b:
+    case Spot{x, _} Spot{y, _}:
+      U32.is_lt(x, y)
 
 # the defs ks in the order of the book
 def Spots.of(ks: List<&2, U32>, ss: List<&2, Spot>) -> S.C(List<&2, Spot>):
   match ks:
     case Nil{}:
-      S.C.pure(List<&2, Spot>, ss)
+      S.C.pure(List<&2, Spot>, So.Sort.by(~Spot, ~Spot.lt, List.reverse(&2, Spot, ss)))
     case Con{+k, r}:
       do S.C<List<&2, Spot>>:
         t : Maybe<&2, T.Tld> <- S.C.tld(k)
-        Spots.of(r, Spots.add(ss, Spot{Tld.place(t), k}))
+        Spots.of(r, Con{Spot{Tld.place(t), k}, ss})
 
 def Spots.names(ss: List<&2, Spot>) -> List<&2, U32>:
   match ss:
@@ -658,7 +690,7 @@ def Spots.names(ss: List<&2, Spot>) -> List<&2, U32>:
 
 def U32s.add(ks: List<&2, U32>, +k: U32) -> List<&2, U32>:
   +js = ks
-  Bool.pick(List<&2, U32>, C.U32s.has(js, k), js, List.append(&2, U32, js, [k]))
+  Ct.If(~List<&2, U32>, C.U32s.has(js, k), u => js, u => List.append(&2, U32, js, [k]))
 
 def U32s.adds(ks: List<&2, U32>, js: List<&2, U32>) -> List<&2, U32>:
   match ks:
@@ -703,9 +735,14 @@ def Ring.of(st: List<&2, S.Item>, +key: U32, +m: S.Em) -> Ring:
 # whether the circle joins defs that were not one group already
 def Ring.is_new(r: Ring) -> Bool:
   match r:
-    case Ring{+ms, gs, most}:
-      Bool.not(Bool.or(Nat.is_lt(List.length(&2, U32, ms), 2n),
-        Bool.and(Nat.is_eq(List.length(&2, U32, gs), 1n), Nat.is_eq(List.length(&2, U32, ms), most))))
+    case Ring{Nil{}, _, _}:
+      False{}
+    case Ring{Con{_, Nil{}}, _, _}:
+      False{}
+    case Ring{ms, Con{_, Nil{}}, most}:
+      Bool.not(Nat.is_eq(List.length(&2, U32, ms), most))
+    case _:
+      True{}
 
 def Ring.ms(r: Ring) -> List<&2, U32>:
   match r:
@@ -717,29 +754,31 @@ def Ring.has_group(r: Ring) -> Bool:
     case Ring{_, gs, _}:
       Bool.not(List.is_empty(&2, U32, gs))
 
-def Groups.put(ks: List<&2, U32>, +g: S.Group, gs: T.Tab<S.Group>) -> T.Tab<S.Group>:
+def Groups.put(ks: List<&2, U32>, +g: S.Group, gs: Tr.Tree<Maybe<&2, S.Group>>) -> Tr.Tree<Maybe<&2, S.Group>>:
   match ks:
     case Nil{}:
       gs
     case Con{k, r}:
-      Groups.put(r, g, T.Tab.put(S.Group, gs, k, g))
+      Groups.put(r, g, Tr.Tree.add(~S.Group, gs, k, g))
 
 def Em.join(m: S.Em, ks: List<&2, U32>, g: S.Group, more: Bool) -> S.Em:
   match m:
     case S.Em{out, nm, seen, todo, taken, gs, st, grew, cs, fin}:
       S.Em{out, nm, seen, todo, taken, Groups.put(ks, g, gs), st, Bool.or(grew, more), cs, fin}
 
-def Quans.live(qs: List<&2, T.Quan>, x: Nat) -> Bool:
+def Quans.live(qs: List<&2, Bk.Quan>, x: Nat) -> Bool:
   match qs x:
     case Nil{} _:
       False{}
     case Con{_, r} 1n+x:
       Quans.live(r, x)
-    case Con{q, r} 0n:
-      Bool.or(Bool.not(T.Quan.is_none(q)), Quans.live(r, 0n))
+    case Con{Bk.Quan.Q0{}, r} 0n:
+      Quans.live(r, 0n)
+    case Con{_, _} 0n:
+      True{}
 
-def Quans.take(n: Nat, qs: List<&2, T.Quan>) -> List<&2, T.Quan>:
-  List.take(&2, T.Quan, qs, n)
+def Quans.take(n: Nat, qs: List<&2, Bk.Quan>) -> List<&2, Bk.Quan>:
+  List.take(&2, Bk.Quan, qs, n)
 
 # the group of the circle through the item key. Then the item starts again
 def Group.close(+key: U32) -> S.C(U32):
@@ -755,8 +794,8 @@ def Group.close(+key: U32) -> S.C(U32):
     +n : Nat <- Leads.least(hs, k, 1000000n)
     t : Maybe<&2, T.Tld> <- S.C.tld(k)
     +t : Maybe<&2, T.Tld> = t
-    as : List<&2, T.Quan> <- C.Tele.quans(1000000n, Tld.type(t), 0)
-    +qs : List<&2, T.Quan> = Quans.take(n, as)
+    as : List<&2, Bk.Quan> <- C.Tele.quans(1000000n, Tld.type(t), 0)
+    +qs : List<&2, Bk.Quan> = Quans.take(n, as)
     S.C.if(Unit, Quans.live(qs, Tld.x(t)), u => S.C.pure(Unit, Unit{}), u => S.C.out(Unit, "a mutual recursion that no live parameter leads"))
     S.C.set(old)
     Em.set(Em.join(m, Con{k, hs}, S.Group{k, Con{k, hs}, qs}, Ring.has_group(r)))

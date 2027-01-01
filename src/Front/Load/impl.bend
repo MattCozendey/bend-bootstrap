@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
 import ../Term/impl.bend as T
@@ -7,6 +8,8 @@ import ../Parse/state.bend as S
 import ../Parse/impl.bend as P
 import ./index.bend as I
 import ./reach.bend as R
+import ../../Shared/tree.bend as Tr
+import ../../Shared/ctrl.bend as Ct
 
 # Files
 # =====
@@ -57,48 +60,82 @@ def Path.join(ks: Segs) -> X.Bytes:
     case Con{k, r}:
       X.Bytes.cat(k, Con{Sd.Byte.from_u32(47), Path.join(r)})
 
-def Seg.is_up(+k: X.Bytes) -> Bool:
-  Bool.and(X.Bytes.starts("..", k), Nat.is_eq(List.length(&2, Word(8n), k), 2n))
+def Seg.is_up(k: X.Bytes) -> Bool:
+  match k:
+    case Con{b0, Con{b1, Nil{}}}:
+      Bool.and(U32.is_eq(Sd.Byte.to_u32(b0), 46), U32.is_eq(Sd.Byte.to_u32(b1), 46))
+    case _:
+      False{}
 
-def Seg.is_here(+k: X.Bytes) -> Bool:
-  Bool.and(X.Bytes.starts(".", k), Nat.is_eq(List.length(&2, Word(8n), k), 1n))
+def Seg.is_here(k: X.Bytes) -> Bool:
+  match k:
+    case Con{b0, Nil{}}:
+      U32.is_eq(Sd.Byte.to_u32(b0), 46)
+    case _:
+      False{}
 
 def Code.is_word(+c: U32) -> Bool:
   Bool.or(X.Code.is_head(c), Bool.or(X.Code.is_digit(c), U32.is_eq(c, 45)))
 
-def Seg.all_word(k: X.Bytes) -> Bool:
-  match k:
-    case Nil{}:
+def Seg.all_word.go(k: X.Bytes, ok: Bool) -> Bool:
+  match k ok:
+    case _ False{}:
+      False{}
+    case Nil{} True{}:
       True{}
-    case Con{b, r}:
-      Bool.and(Code.is_word(Sd.Byte.to_u32(b)), Seg.all_word(r))
+    case Con{b, r} True{}:
+      Seg.all_word.go(r, Code.is_word(Sd.Byte.to_u32(b)))
 
 # whether k is a plain name: a letter or _, then letters, digits, _ and -
-def Seg.is_plain(+k: X.Bytes) -> Bool:
-  Bool.and(X.Code.is_head(X.Bytes.peek(k)), Seg.all_word(k))
-
-def Segs.all_plain(ks: Segs) -> Bool:
-  match ks:
-    case Nil{}:
-      True{}
-    case Con{k, r}:
-      Bool.and(Seg.is_plain(k), Segs.all_plain(r))
-
-# whether ks is some "..", if up, and then one plain name or more
-def Segs.is_ok(ks: Segs, +up: Bool) -> Bool:
-  match ks:
+def Seg.is_plain(k: X.Bytes) -> Bool:
+  match k:
     case Nil{}:
       False{}
-    case Con{+k, +r}:
-      Bool.or(Bool.and(Bool.and(up, Seg.is_up(k)), Segs.is_ok(r, True{})), Segs.all_plain(Con{k, r}))
+    case Con{b, r}:
+      Seg.all_word.go(r, X.Code.is_head(Sd.Byte.to_u32(b)))
+
+def Segs.all_plain.go(ks: Segs, ok: Bool) -> Bool:
+  match ks ok:
+    case _ False{}:
+      False{}
+    case Nil{} True{}:
+      True{}
+    case Con{k, r} True{}:
+      Segs.all_plain.go(r, Seg.is_plain(k))
+
+def Segs.is_ok.go(ks: Segs, is_up: Bool, +k: X.Bytes) -> Bool:
+  match ks is_up:
+    case Nil{} True{}:
+      False{}
+    case Con{+k2, r} True{}:
+      Segs.is_ok.go(r, Seg.is_up(k2), k2)
+    case r False{}:
+      Segs.all_plain.go(r, Seg.is_plain(k))
+
+# whether ks is some "..", if up, and then one plain name or more
+def Segs.is_ok(ks: Segs, up: Bool) -> Bool:
+  match ks up:
+    case Nil{} _:
+      False{}
+    case Con{+k, r} True{}:
+      Segs.is_ok.go(r, Seg.is_up(k), k)
+    case Con{k, r} False{}:
+      Segs.all_plain.go(r, Seg.is_plain(k))
+
+def Segs.start.if(here: Bool, k: X.Bytes, r: Segs) -> Segs:
+  match here:
+    case True{}:
+      r
+    case False{}:
+      Con{k, r}
 
 # the parts of a path that an import writes: a first "." is dropped
 def Segs.start(ks: Segs) -> Segs:
   match ks:
     case Nil{}:
       Nil{}
-    case Con{+k, +r}:
-      Bool.pick(Segs, Seg.is_here(k), r, Con{k, r})
+    case Con{+k, r}:
+      Segs.start.if(Seg.is_here(k), k, r)
 
 # whether ks is a path that an import can name
 def Segs.is_path(ks: Segs) -> Bool:
@@ -239,7 +276,7 @@ def Words.clean(ks: Segs) -> Segs:
     case Con{Nil{}, r}:
       Words.clean(r)
     case Con{Con{+b, k}, r}:
-      Bool.pick(Segs, U32.is_eq(Sd.Byte.to_u32(b), 35), Nil{}, Con{Con{b, k}, Words.clean(r)})
+      Ct.If(~Segs, U32.is_eq(Sd.Byte.to_u32(b), 35), u => Nil{}, u => Con{Con{b, k}, Words.clean(r)})
 
 def Line.of_if(hit: Bool, ws: Segs) -> Line:
   match hit:
@@ -507,7 +544,7 @@ def Load.top(l: Load) -> Segs:
 def World.at(w: S.World, own: X.Bytes, al: List<&2, S.Alias>) -> S.World:
   match w:
     case S.World{ns, bk, _, _, over, _}:
-      S.World{ns, bk, own, al, over, T.Tip{}}
+      S.World{ns, bk, own, al, over, Tr.Tree.none{}}
 
 def Tld.base(t: T.Tld) -> T.Tld:
   match t:
@@ -569,7 +606,7 @@ def World.over(w: S.World, over: Bool) -> S.World:
 def Names.retext.at(i: Maybe<&2, U32>, t: X.Bytes, ns: X.Names) -> X.Names:
   match i ns:
     case Some{i} X.Names{ids, txs, ks, n}:
-      X.Names{ids, T.Tab.put(X.Bytes, txs, i, t), ks, n}
+      X.Names{ids, Tr.Tree.add(~X.Pack, txs, i, X.Pack.all(t, X.Pack.end{})), ks, n}
     case None{} ns:
       ns
 
@@ -581,7 +618,7 @@ def Names.retext(+ns: X.Names, k: X.Bytes, t: X.Bytes) -> X.Names:
 def Names.take(ns: X.Names, i: U32, +k: X.Bytes, t: X.Bytes) -> X.Names & U32:
   match ns:
     case X.Names{ids, txs, ks, +n}:
-      (X.Names{Nm.Trie.set(U32, k, Some{n}, ids), T.Tab.put(X.Bytes, T.Tab.put(X.Bytes, txs, i, t), n, k), ks, U32.add(n, 1)}, n)
+      (X.Names{X.Names.ids.set(ids, k, n), Tr.Tree.add(~X.Pack, Tr.Tree.add(~X.Pack, txs, i, X.Pack.all(t, X.Pack.end{})), n, X.Pack.of(k)), ks, U32.add(n, 1)}, n)
 
 # the constructors of Live go out without "Live."
 def Names.bare(ks: +List<String>, +ns: X.Names) -> X.Names:
@@ -627,22 +664,27 @@ type Look is Data:
   Look.def{k: U32, t: Maybe<&2, T.Tld>}
 
 # whether the type at j is an IO: its head is Base's IO, or a def that stands for one
-def Type.is_io(n: Nat, j: Look, +b: T.Book) -> Bool:
-  match n j:
-    case 1n+p Look.at{T.Ann{x, _}}:
-      Type.is_io(p, Look.at{x}, b)
-    case 1n+p Look.at{T.At{x, _}}:
-      Type.is_io(p, Look.at{x}, b)
-    case 1n+p Look.at{T.Ap{f, _}}:
-      Type.is_io(p, Look.at{f}, b)
-    case 1n+p Look.at{T.Lam{_, _, _, f}}:
-      Type.is_io(p, Look.at{f}, b)
-    case 1n+p Look.at{T.Ref{+k}}:
-      Type.is_io(p, Look.def{k, T.Book.tld(b, k)}, b)
-    case 1n+p Look.def{k, Some{T.Def{_, _, _, _, Some{v}, _, _, _, _, _}}}:
-      Bool.or(U32.is_eq(k, X.K.IO), Type.is_io(p, Look.at{v}, b))
-    case _ _:
+def Type.is_io.go(n: Nat, found: Bool, j: Look, +b: T.Book) -> Bool:
+  match n found j:
+    case _ True{} _:
+      True{}
+    case 1n+p False{} Look.at{T.Ann{x, _}}:
+      Type.is_io.go(p, False{}, Look.at{x}, b)
+    case 1n+p False{} Look.at{T.At{x, _}}:
+      Type.is_io.go(p, False{}, Look.at{x}, b)
+    case 1n+p False{} Look.at{T.Ap{f, _}}:
+      Type.is_io.go(p, False{}, Look.at{f}, b)
+    case 1n+p False{} Look.at{T.Lam{_, _, _, f}}:
+      Type.is_io.go(p, False{}, Look.at{f}, b)
+    case 1n+p False{} Look.at{T.Ref{+k}}:
+      Type.is_io.go(p, False{}, Look.def{k, T.Book.tld(b, k)}, b)
+    case 1n+p False{} Look.def{k, Some{T.Def{_, _, _, _, Some{v}, _, _, _, _, _}}}:
+      Type.is_io.go(p, U32.is_eq(k, X.K.IO), Look.at{v}, b)
+    case _ _ _:
       False{}
+
+def Type.is_io(n: Nat, j: Look, +b: T.Book) -> Bool:
+  Type.is_io.go(n, False{}, j, b)
 
 def Main.is_io(t: Maybe<&2, T.Tld>, b: T.Book) -> Bool:
   match t:
@@ -655,8 +697,8 @@ def Main.is_io(t: Maybe<&2, T.Tld>, b: T.Book) -> Bool:
 def World.main(+w: S.World, r: X.Names & U32, k: U32, h: Hooks) -> S.World:
   (ns, i) = r
   Hooks{done, T, next} = h
-  S.World.rebook(S.World.rename(w, ns), P.Book.end(S.World.book(w), i, T.Def{0n, 0n, Nil{}, T.Ref{T}, Some{T.Lam{T.Q1{}, 0, T.Nul{},
-    T.Term.apps(T.Term.args2(T.Adt{X.K.Unit, T.End{}, Nil{}}, T.Ctr{next, T.Arg{T.Lam{T.Q1{}, 1, T.Nul{}, T.Ref{done}}, T.End{}}}), T.Ref{k})}}, False{}, False{}, False{}, 0, None{}}))
+  S.World.rebook(S.World.rename(w, ns), P.Book.end(S.World.book(w), i, T.Def{0n, 0n, Nil{}, T.Ref{T}, Some{T.Lam{Bk.Quan.Q1{}, 0, T.Nul{},
+    T.Term.apps(T.Term.args2(T.Adt{X.K.Unit, T.End{}, Nil{}}, T.Ctr{next, T.Arg{T.Lam{Bk.Quan.Q1{}, 1, T.Nul{}, T.Ref{done}}, T.End{}}}), T.Ref{k})}}, False{}, False{}, False{}, 0, None{}}))
 
 def World.main_if(io: Bool, +w: S.World, +k: U32, h: Hooks) -> S.World:
   match io:
@@ -808,7 +850,7 @@ def Load.go(n: Nat, j: Job, +l: Load) -> Res:
           m => Load.go(p, Job.head{path, ns, ims, Con{S.Alias{a, Path.join(sub)}, al}, c}, m)))
 
 def World.first() -> S.World:
-  S.World{X.Names.first, T.Book{T.Tip{}, T.Tip{}, Nil{}, 0}, Nil{}, Nil{}, False{}, T.Tip{}}
+  S.World{X.Names.first, T.Book{Tr.Tree.none{}, Tr.Tree.none{}, Nil{}, 0}, Nil{}, Nil{}, False{}, Tr.Tree.none{}}
 
 def Load.start(f: Files, ix: Ix) -> Load:
   match f:
@@ -987,13 +1029,20 @@ def Memo.edit(me: Maybe<&2, R.Memo>, same: Bool, +path: X.Bytes, +x: Fix) -> May
     case _ _:
       None{}
 
+def Had.same(had: Bool, path: X.Bytes, fx: Nm.Trie<Fix>, x: Fix) -> Bool:
+  match had:
+    case True{}:
+      Fix.same(Nm.Trie.get(Fix, path, fx), x)
+    case False{}:
+      False{}
+
 # the file path has the bytes bs now
 def Kept.edit(k: Kept, +path: X.Bytes, +bs: X.Bytes) -> Kept:
   match k:
     case Kept{+f, m, me}:
       +x = Fix.of(bs)
       +had = Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, Files.all(f)))
-      +same = Bool.and(had, Fix.same(Nm.Trie.get(Fix, path, Files.fixes(f)), x))
+      +same = Had.same(had, path, Files.fixes(f), x)
       Kept{Files.set(f, path, bs, x), Steps.edit(m, same, path, x), Memo.edit(me, same, path, x)}
 
 # the walk of the index of the files f, Base first

@@ -1,7 +1,7 @@
 // run.ts WORK: tests of kind c of the compiler of README 2.5, which the laws of
-// src/Compiler/Wasm/spec.bend (no_wrong_result, no_other_failure, enough_memory) replace once they are
+// src/Targets/Wasm/spec.bend (no_wrong_result, no_other_failure, enough_memory) replace once they are
 // proven. Each program of progs/ is compiled, and its module runs on each input in a real engine,
-// bun's JavaScriptCore, as the host of Wasm.run does. It must give the result that the Lean
+// bun's JavaScriptCore, as the host of Wasm.run_session does. It must give the result that the Lean
 // interpreter gives (src/Interpreter/scripts/Run.lean, which gives what Eval gives), or no result
 // when it gives none. The compiler is bin/seed.wasm, in the same engine. bun is pinned: the script
 // refuses any other. WORK is a folder for what the tests write.

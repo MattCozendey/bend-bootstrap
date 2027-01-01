@@ -1,16 +1,17 @@
 # forms: a program that gives, whatever its input is, modules with every form of instruction,
 # module part and encoding that the compiler writes (README 3.1), each after its length in 4
-# bytes, the lowest first. src/Wasm/scripts/WasmTests.lean checks that passing tests run each
+# bytes, the lowest first. src/Targets/Wasm/Model/scripts/WasmTests.lean checks that passing tests run each
 # form. The modules are not meant to run.
 
 import Base
 import ../../Shared/shared.bend as Sd
 import ../Native/impl.bend as Nt
-import ../Wasm/Emit/impl.bend as Em
-import ../Wasm/Object/impl.bend as Ob
-import ../Wasm/Link/impl.bend as Lk
-import ../Runtime/impl.bend as Rt
-import ../Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Emit/impl.bend as Em
+import ../../Targets/Wasm/Object/impl.bend as Ob
+import ../../Targets/Wasm/Link/impl.bend as Lk
+import ../Build/impl.bend as Bd
+import ../../Targets/Wasm/Build/impl.bend as Bui
+import ../../Targets/shared/backend.bend as Be
 
 # the opcode after o. A new opcode makes this match incomplete
 def Opcode.next(o: Em.Opcode) -> Maybe<&2, Em.Opcode>:
@@ -148,5 +149,5 @@ def Modules.bytes(ws: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
 
 # a module with them, and the one that only says a status, which has the runtime alone
 def main(+i: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  +rt = Ob.Obj.of(Rt.Runtime.funs())
-  Modules.bytes([Lk.Linked.bytes(Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, [Lk.Edit{Nt.Home.def{Nt.Side.call{}, Name.x()}, None{}, Some{Forms.obj()}}]))), Bui.Status.module(rt, Nt.Status.none())])
+  +rt = Bui.Own.runtime(Bd.Own{})
+  Modules.bytes([Lk.Linked.bytes(Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, [Be.Edit{Nt.Home.def{Nt.Side.call{}, Name.x()}, None{}, Some{Forms.obj()}}]))), Bui.Status.module(rt, Nt.Status.none())])

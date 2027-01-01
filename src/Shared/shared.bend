@@ -1,4 +1,5 @@
 import Base
+import ./ctrl.bend as Ct
 
 # Words
 # =====
@@ -108,8 +109,7 @@ def Word.resize(n: Nat, m: Nat, w: Word(n)) -> Word(m):
         case WCon{b, t}:
           WCon{b, Word.resize(p, q, t)}
 
-# the n bits w, then k copies of its top bit when s (extend_s, spec
-# 4.3.4), else k 0 bits (extend_u)
+# the n bits w, then k copies of its top bit when s (sign-extend), else k 0 bits (zero-extend)
 def Word.extend(+n: Nat, k: Nat, s: Bool, +w: Word(n)) -> Word(Nat.add(n, k)):
   match s:
     case True{}:
@@ -205,10 +205,8 @@ def Word.times(~S: Data, ~f: S -> Maybe<&2, S>, +q: Nat, +n: Word(q), s: Maybe<&
 # Bytes
 # =====
 #
-# A byte is a Word(8n). Where the WASM spec reads a byte as a number, the
-# version of WASM takes its value (Byte.to_u32); where it writes a number
-# as a byte, its low byte (Byte.from_u32), as load8_u and store8 do (spec
-# 4.4.7).
+# A byte is a Word(8n): zero-extended to U32 via Byte.to_u32, truncated to its
+# low 8 bits via Byte.from_u32.
 
 # the low byte of x
 def Byte.from_u32(x: U32) -> Word(8n):
@@ -229,5 +227,15 @@ def Name.is_eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
       True{}
     case Con{x, xs} Con{y, ys}:
       Byte.is_eq(x, y) && Name.is_eq(xs, ys)
+    case _ _:
+      False{}
+
+# Stop at the first unequal byte.
+def Name.same(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
+  match a b:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, xs} Con{y, ys}:
+      Ct.And.then(Byte.is_eq(x, y), u => Name.same(xs, ys))
     case _ _:
       False{}

@@ -9,12 +9,14 @@ import Base
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_made.bend as Mk
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/shared/homes.bend as Hm
+import ../../../Targets/Wasm/Link/proofs/num_made.bend as Mk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Q
 import ./turns.bend as Tn
+import ../../../Targets/shared/backend.bend as Be
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -23,7 +25,7 @@ def Tree() -> Data:
   Nm.Trie<Lk.Member>
 
 def Members() -> Data:
-  Lk.Homes<Lk.Member>
+  Hm.Homes<Lk.Member>
 
 def Node(v: Maybe<&2, Lk.Member>, -i: U32, -j: Name()) -> Data:
   match v:
@@ -42,7 +44,7 @@ def Right(t: Tree()) -> Data:
 
 def All(ms: Members()) -> Data:
   match ms:
-    case Lk.Homes{cs, vs, ts}:
+    case Hm.Homes{cs, vs, ts}:
       K.P2(Right(cs), K.P2(Right(vs), Right(ts)))
 
 # One change
@@ -114,26 +116,26 @@ def number(t: Tree(), +b: U32, +h: U32, +k: Name(), +u: Nat, +n: U32, w: Right(t
 # All homes
 # ---------
 
-def set(h: Nt.Home, +v: Maybe<&2, Lk.Member>, ms: Members(), w: All(ms)) -> All(Lk.Homes.set(Lk.Member, h, v, ms)):
+def set(h: Nt.Home, +v: Maybe<&2, Lk.Member>, ms: Members(), w: All(ms)) -> All(Hm.Homes.set(Lk.Member, h, v, ms)):
   match h ms w:
-    case Nt.Home.def{Nt.Side.call{}, +k} Lk.Homes{+cs, _, _} Tuple{a, r}:
+    case Nt.Home.def{Nt.Side.call{}, +k} Hm.Homes{+cs, _, _} Tuple{a, r}:
       (put(cs, Nm.Name.hash(k), k, v, a), r)
-    case Nt.Home.def{Nt.Side.value{}, +k} Lk.Homes{_, +vs, _} Tuple{a, Tuple{b, c}}:
+    case Nt.Home.def{Nt.Side.value{}, +k} Hm.Homes{_, +vs, _} Tuple{a, Tuple{b, c}}:
       (a, (put(vs, Nm.Name.hash(k), k, v, b), c))
-    case Nt.Home.def{Nt.Side.tree{}, +k} Lk.Homes{_, _, +ts} Tuple{a, Tuple{b, c}}:
+    case Nt.Home.def{Nt.Side.tree{}, +k} Hm.Homes{_, _, +ts} Tuple{a, Tuple{b, c}}:
       (a, (b, put(ts, Nm.Name.hash(k), k, v, c)))
-    case Nt.Home.rt{} Lk.Homes{_, _, _} r:
+    case Nt.Home.rt{} Hm.Homes{_, _, _} r:
       r
 
 def home.number(h: Nt.Home, +a: U32, +u: Nat, +n: U32, ms: Members(), w: All(ms)) -> All(Lk.Homes.number(h, a, u, n, ms)):
   match h ms w:
-    case Nt.Home.def{Nt.Side.call{}, +k} Lk.Homes{+cs, _, _} Tuple{x, r}:
+    case Nt.Home.def{Nt.Side.call{}, +k} Hm.Homes{+cs, _, _} Tuple{x, r}:
       (number(cs, a, a, k, u, n, x), r)
-    case Nt.Home.def{Nt.Side.value{}, +k} Lk.Homes{_, +vs, _} Tuple{x, Tuple{y, z}}:
+    case Nt.Home.def{Nt.Side.value{}, +k} Hm.Homes{_, +vs, _} Tuple{x, Tuple{y, z}}:
       (x, (number(vs, a, a, k, u, n, y), z))
-    case Nt.Home.def{Nt.Side.tree{}, +k} Lk.Homes{_, _, +ts} Tuple{x, Tuple{y, z}}:
+    case Nt.Home.def{Nt.Side.tree{}, +k} Hm.Homes{_, _, +ts} Tuple{x, Tuple{y, z}}:
       (x, (y, number(ts, a, a, k, u, n, z)))
-    case Nt.Home.rt{} Lk.Homes{_, _, _} r:
+    case Nt.Home.rt{} Hm.Homes{_, _, _} r:
       r
 
 def one(p: Lk.Put, +ms: Members(), w: All(ms)) -> All(Lk.Members.number(p, ms)):
@@ -155,19 +157,19 @@ def zero(fs: List<&2, Lk.Func>, +ms: Members(), w: All(ms)) -> All(Lk.Members.ze
     case Con{+f, +rest}:
       zero(rest, Lk.Members.number(Lk.Put{f, 0}, ms), one(Lk.Put{f, 0}, ms, w))
 
-def edits(es: List<&2, Lk.Edit>, +ms: Members(), w: All(ms)) -> All(Lk.Edits.members(es, ms)):
+def edits(es: List<&2, Be.Edit<Ob.Obj>>, +ms: Members(), w: All(ms)) -> All(Lk.Edits.members(es, ms)):
   match es:
     case Nil{}:
       w
-    case Con{Lk.Edit{+h, _, +p}, +rest}:
-      +v = Lk.Edit.member(p, Lk.Homes.get(Lk.Member, h, ms))
-      edits(rest, Lk.Homes.set(Lk.Member, h, v, ms), set(h, v, ms, w))
+    case Con{Be.Edit{+h, _, +p}, +rest}:
+      +v = Lk.Edit.member(p, Hm.Homes.get(Lk.Member, h, ms))
+      edits(rest, Hm.Homes.set(Lk.Member, h, v, ms), set(h, v, ms, w))
 
 # Steps
 # -----
 
 # the homes of the program l have the right hashes
-def edited(l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Linked.edited(l, rt, es))):
+def edited(l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Linked.edited(l, rt, es))):
   match l:
     case Lk.Linked{_, +ms, _, _, _}:
       zero(Lk.Edits.cuts(es), Lk.Edits.members(es, ms), edits(es, ms, w))
@@ -177,12 +179,12 @@ def with(l: Lk.Linked, +t: Lk.Pages, +cs: Lk.Changes, +deep: Nat, w: All(Lk.Link
     case Lk.Linked{_, _, _, _, _}:
       w
 
-def of(+o: Lk.Linked, l: Lk.Linked, +es: List<&2, Lk.Edit>, +cs: Lk.Changes, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.of(o, l, es, cs, deep)))):
+def of(+o: Lk.Linked, l: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +cs: Lk.Changes, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.of(o, l, es, cs, deep)))):
   match l:
     case Lk.Linked{+rt, +ms, +ls, +n, +t}:
       numbers(Lk.Linked.puts(o, Lk.Linked{rt, ms, ls, n, t}, cs, deep), ms, w)
 
-def on(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, l, es, deep)))):
+def on(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, l, es, deep)))):
   +cs = Lk.Pages.changes(Lk.Linked.pages(o), Lk.Linked.width(o), Lk.Linked.width(l), Lk.Edits.cuts(es), Lk.Edits.sets(es), deep)
   of(o, Lk.Linked.with(l, Lk.Linked.pages(o), cs, deep), es, cs, deep, with(l, Lk.Linked.pages(o), cs, deep, w))
 
@@ -191,7 +193,7 @@ def anew(+m: Lk.Linked, +deep: Nat) -> All(Lk.Linked.members(Lk.Step.linked(Lk.S
   +rt = Lk.Linked.runtime(m)
   on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, es), es, deep, edited(Lk.Linked.empty(), rt, es, (Unit{}, (Unit{}, Unit{}))))
 
-def tried(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, w: All(Lk.Linked.members(m))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.if(b, l, m, es, deep)))):
+def tried(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Be.Edit<Ob.Obj>>, +deep: Nat, w: All(Lk.Linked.members(m))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.if(b, l, m, es, deep)))):
   match b:
     case True{}:
       on(l, m, es, deep, w)
@@ -206,19 +208,19 @@ def again(b: Bool, +s: Lk.Step, +deep: Nat, w: All(Lk.Linked.members(Lk.Step.lin
       anew(Lk.Step.linked(s), deep)
 
 # FACT: after a step
-def step(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Linked.step(l, rt, es)))):
+def step(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Be.Edit<Ob.Obj>>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Linked.step(l, rt, es)))):
   +d = Lk.Pages.depth()
   +s = Mk.Tried(l, rt, es, d)
   %Equal.sym(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(Mk.Tried(l, rt, es, Lk.Pages.depth())), Mk.Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth()), Mk.step.is(l, rt, es)) : All(Lk.Linked.members(Lk.Step.linked(_)))
   again(Lk.Step.keeps(s), s, d, tried(Mk.Starts(l, rt, es), l, Lk.Linked.edited(l, rt, es), es, d, edited(l, rt, es, w)))
 
 # FACT: after any turns
-def turns(ts: Tn.Turns()) -> All(Lk.Linked.members(Tn.Turns.linked(ts))):
+def turns(ts: Tn.Turns(Ob.Obj, Ob.Obj)) -> All(Lk.Linked.members(Tn.Turns.linked(ts))):
   match ts:
     case Nil{}:
       (Unit{}, (Unit{}, Unit{}))
     case Con{+t, +rest}:
-      step(Tn.Turns.linked(rest), Tn.Turn.runtime(t), Tn.Turn.edits(t), turns(rest))
+      step(Tn.Turns.linked(rest), Tn.Turn.runtime(Ob.Obj, Ob.Obj, t), Tn.Turn.edits(Ob.Obj, Ob.Obj, t), turns(rest))
 
 # A wrong hash
 # ------------
@@ -248,11 +250,11 @@ def wrong(t: Tree(), +b: U32, +h: U32, +k: Name(), w: Right(t), +ne: {U32.is_eq(
       (l, r) = bc
       wrong.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, v, h, k, Nm.Trie.find(Lk.Member, lo, U32.shr(b), h, k), Nm.Trie.find(Lk.Member, hi, U32.shr(b), h, k), {==}, ne, a, wrong(lo, U32.shr(b), h, k, l, ne), wrong(hi, U32.shr(b), h, k, r, ne))
 
-def side(s: Nt.Side, ms: Members(), w: All(ms)) -> Right(Lk.Homes.side(Lk.Member, s, ms)):
+def side(s: Nt.Side, ms: Members(), w: All(ms)) -> Right(Hm.Homes.side(Lk.Member, s, ms)):
   match s ms w:
-    case Nt.Side.call{} Lk.Homes{_, _, _} Tuple{a, _}:
+    case Nt.Side.call{} Hm.Homes{_, _, _} Tuple{a, _}:
       a
-    case Nt.Side.value{} Lk.Homes{_, _, _} Tuple{_, Tuple{b, _}}:
+    case Nt.Side.value{} Hm.Homes{_, _, _} Tuple{_, Tuple{b, _}}:
       b
-    case Nt.Side.tree{} Lk.Homes{_, _, _} Tuple{_, Tuple{_, c}}:
+    case Nt.Side.tree{} Hm.Homes{_, _, _} Tuple{_, Tuple{_, c}}:
       c

@@ -1,4 +1,6 @@
 import Base
+import ../../Book/impl.bend as Bk
+import ../../Shared/set.bend as Se
 import ../Term/impl.bend as T
 import ./state.bend as S
 
@@ -11,12 +13,8 @@ import ./state.bend as S
 # Datatypes
 # ---------
 
-def U32s.has(ks: List<&2, U32>, +k: U32) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, r}:
-      Bool.or(U32.is_eq(j, k), U32s.has(r, k))
+def U32s.has(ks: List<&2, U32>, k: U32) -> Bool:
+  Se.U32s.has(ks, k)
 
 # a datatype at a type: how many parameters it has, and the constructors that are left
 type Data_ is Data:
@@ -29,28 +27,20 @@ def Cons.keep(gone: Bool, c: T.Con, r: List<&2, T.Con>) -> List<&2, T.Con>:
     case False{}:
       Con{c, r}
 
-# whether the constructor k is one of r, when it is not the next one of them (hit)
-def Cons.gone(hit: Bool, +r: List<&2, U32>, k: U32) -> Bool:
-  match hit:
-    case True{}:
-      True{}
-    case False{}:
-      U32s.has(r, k)
-
-# cs without the constructors of r. rest: those of r that cs did not meet yet. A match mostly takes its cases in the order
-# of the constructors, so the next one of rest is most often the one at hand, and another looks in all of r
-def Cons.left.go(cs: List<&2, T.Con>, rest: List<&2, U32>, +r: List<&2, U32>) -> List<&2, T.Con>:
-  match cs rest:
-    case Nil{} _:
+def Cons.left.set(cs: List<&2, T.Con>, +rs: Se.Keys()) -> List<&2, T.Con>:
+  match cs:
+    case Nil{}:
       Nil{}
-    case Con{T.Cst{+k, n, X}, cs} Con{+j, +more}:
-      +hit = U32.is_eq(j, k)
-      Cons.keep(Cons.gone(hit, r, k), T.Cst{k, n, X}, Cons.left.go(cs, Bool.pick(List<&2, U32>, hit, more, Con{j, more}), r))
-    case left Nil{}:
-      left
+    case Con{T.Cst{+k, n, X}, rest}:
+      Cons.keep(Se.Keys.has(rs, k), T.Cst{k, n, X}, Cons.left.set(rest, rs))
 
-def Cons.left(cs: List<&2, T.Con>, +r: List<&2, U32>) -> List<&2, T.Con>:
-  Cons.left.go(cs, r, r)
+# cs without the constructors of r
+def Cons.left(cs: List<&2, T.Con>, r: List<&2, U32>) -> List<&2, T.Con>:
+  match r:
+    case Nil{}:
+      cs
+    case Con{k, more}:
+      Cons.left.set(cs, Se.Keys.of_list(Con{k, more}))
 
 def Tld.is_data(t: Maybe<&2, T.Tld>) -> Bool:
   match t:
@@ -130,18 +120,18 @@ def Con.open(xs: T.Term, A: T.Term, e: T.Term) -> Opened:
       Opened{e, A}
 
 # a field of q, of what is matched at s
-def Quan.field(q: T.Quan, +s: T.Quan) -> T.Quan:
+def Quan.field(q: Bk.Quan, +s: Bk.Quan) -> Bk.Quan:
   match q:
-    case T.Q0{}:
-      T.Q0{}
-    case T.Q1{}:
+    case Bk.Quan.Q0{}:
+      Bk.Quan.Q0{}
+    case Bk.Quan.Q1{}:
       s
-    case T.Q2{}:
+    case Bk.Quan.Q2{}:
       T.Quan.add(s, s)
 
 # the function type from the fields A of the constructor k to its goal, which the variable B.f gives. xs: the
 # fields so far, the last one first; s: the quantity of what is matched
-def Goal.fields(A: T.Term, +k: U32, +s: T.Quan, xs: T.Term) -> T.Term:
+def Goal.fields(A: T.Term, +k: U32, +s: Bk.Quan, xs: T.Term) -> T.Term:
   match A:
     case T.All{+q, +i, A, _, B}:
       T.All{Quan.field(q, s), i, A, T.Nul{},
@@ -149,13 +139,13 @@ def Goal.fields(A: T.Term, +k: U32, +s: T.Quan, xs: T.Term) -> T.Term:
     case _:
       T.Ap{T.Var{S.B.f}, T.Ctr{k, T.Term.rev(xs, T.End{})}}
 
-def Goal.opened(o: Opened, k: U32, s: T.Quan, f: T.Term) -> T.Term:
+def Goal.opened(o: Opened, k: U32, s: Bk.Quan, f: T.Term) -> T.Term:
   match o:
     case Opened{e, A}:
       T.Sus{T.Bnd{S.B.f, f, e}, Goal.fields(A, k, s, T.End{})}
 
 # the type of the arm of the constructor c: from its fields, at the parameters ps, to the result of f at it
-def Goal.arm(c: T.Con, ps: T.Term, s: T.Quan, f: S.Fun) -> T.Term:
+def Goal.arm(c: T.Con, ps: T.Term, s: Bk.Quan, f: S.Fun) -> T.Term:
   match c:
     case T.Cst{k, _, A}:
       Goal.opened(Con.open(ps, A, T.Nul{}), k, s, S.Fun.lam(f))
@@ -169,22 +159,22 @@ def Goal.rest(f: S.Fun, a: Inst_, k: U32) -> T.Term:
 # Types
 # -----
 
-def Tele.quans.if(m: Maybe<&2, S.Fun>, f: S.Fun -> S.C(List<&2, T.Quan>)) -> S.C(List<&2, T.Quan>):
+def Tele.quans.if(m: Maybe<&2, S.Fun>, f: S.Fun -> S.C(List<&2, Bk.Quan>)) -> S.C(List<&2, Bk.Quan>):
   match m:
     case Some{g}:
       f(g)
     case None{}:
-      S.C.pure(List<&2, T.Quan>, Nil{})
+      S.C.pure(List<&2, Bk.Quan>, Nil{})
 
 # the quantities of the parameters of the type A
-def Tele.quans(n: Nat, A: T.Term, +d: U32) -> S.C(List<&2, T.Quan>):
+def Tele.quans(n: Nat, A: T.Term, +d: U32) -> S.C(List<&2, Bk.Quan>):
   match n:
     case 0n:
-      S.C.pure(List<&2, T.Quan>, Nil{})
+      S.C.pure(List<&2, Bk.Quan>, Nil{})
     case 1n+p:
-      S.C.bind(Maybe<&2, S.Fun>, List<&2, T.Quan>, S.C.fun(A), m => Tele.quans.if(m, f => do S.C<List<&2, T.Quan>>:
+      S.C.bind(Maybe<&2, S.Fun>, List<&2, Bk.Quan>, S.C.fun(A), m => Tele.quans.if(m, f => do S.C<List<&2, Bk.Quan>>:
         +g : S.Fun = f
-        qs : List<&2, T.Quan> <- Tele.quans(p, S.Fun.at(g, T.Var{d}), U32.add(d, 1))
+        qs : List<&2, Bk.Quan> <- Tele.quans(p, S.Fun.at(g, T.Var{d}), U32.add(d, 1))
         return Con{S.Fun.quan(g), qs}))
 
 def Term.is_mat(t: T.Term) -> Bool:

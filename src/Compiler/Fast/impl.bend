@@ -6,6 +6,7 @@ import ../../Theory/live.bend as Lv
 import ../../Theory/claims.bend as Cl
 import ../../Theory/ends.bend as En
 import ../../Theory/swaps.bend as Sw
+import ../../Theory/form.bend as Fo
 import ../Facts/impl.bend as Fx
 import ../Names/impl.bend as Nm
 import ../../Program/impl.bend as Pg
@@ -336,7 +337,7 @@ def Book.order(+js: List<&2, List<&2, Word(8n)>>, +fs: List<&2, Bk.Def>) -> List
 
 def Gate.fits(+js: List<&2, List<&2, Word(8n)>>, +es: List<&2, Bk.Def>, +rs: List<&2, Sw.Rule>) -> Bool:
   +fs = Book.order(js, Book.swap(rs, es))
-  Main.is_program(Ev.Book.get(es, Pg.Program.name.main())) && Sw.Main.fits(es) && En.Book.is_short(es) && Cl.Book.is_live(fs) && En.Book.is_short(fs)
+  Main.is_program(Ev.Book.get(es, Pg.Program.name.main())) && Fo.Main.fits(es) && En.Book.is_short(es) && Cl.Book.is_live(fs) && En.Book.is_short(fs)
 
 def Gate.rules(ok: Bool, rs: List<&2, Sw.Rule>) -> List<&2, Sw.Rule>:
   match ok:
@@ -394,7 +395,7 @@ def Fast.book(+ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
 # Later: a retry for enough_memory
 # --------------------------------
 #
-# Not built. A swapped book may need more memory than Program.need asks, which only the plain book's
+# Not built. A swapped book may need more memory than Session.need asks, which only the plain book's
 # run bounds (README 4.2 keeps "enough" free of the compiler). So the compiler of README 2.5 uses no
 # rule yet, and a compile with rules is the entry of measure/fastdefs/compiler.bend. The plan, for a
 # program (a session can not run again: its requests are out):

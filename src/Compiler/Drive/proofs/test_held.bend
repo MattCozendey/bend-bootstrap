@@ -6,10 +6,13 @@
 # constructor.
 
 import Base
+import ../../shared.bend as Cfg
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as Nk
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -37,27 +40,21 @@ def sum(xs: Cd.Val) -> Nat:
     case _:
       0n
 
+def sum.append.con(+u: Unit, +a: Cd.Val, +b: Cd.Val,
+  ih: @+ws: Cd.Val -> {sum(Cd.Val.append(b, ws)) == Nat.add(sum(b), sum(ws)) : Nat}, +ws: Cd.Val) ->
+  {sum(Cd.Val.append(Cd.Val.con{a, b}, ws)) == Nat.add(sum(Cd.Val.con{a, b}), sum(ws)) : Nat}:
+  (%Equal.sym(Nat, sum(Cd.Val.append(b, ws)), Nat.add(sum(b), sum(ws)), ih(ws)) : {Nat.add(Wo.one(a), _) == Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)) : Nat};
+   Equal.sym(Nat, Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)), Nat.add(Wo.one(a), Nat.add(sum(b), sum(ws))), Kt.add.assoc(Wo.one(a), sum(b), sum(ws))))
+
 def sum.append(us: Cd.Val, +ws: Cd.Val) -> {sum(Cd.Val.append(us, ws)) == Nat.add(sum(us), sum(ws)) : Nat}:
-  match us:
-    case Cd.Val.con{+a, +b}:
-      %Equal.sym(Nat, sum(Cd.Val.append(b, ws)), Nat.add(sum(b), sum(ws)), sum.append(b, ws)) : {Nat.add(Wo.one(a), _) == Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)) : Nat}
-      Equal.sym(Nat, Nat.add(Nat.add(Wo.one(a), sum(b)), sum(ws)), Nat.add(Wo.one(a), Nat.add(sum(b), sum(ws))), W.add.assoc(Wo.one(a), sum(b), sum(ws)))
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+  Cv.val.con.rec(~Unit, ~Type,
+    ~(_ => us => @+ws: Cd.Val -> {sum(Cd.Val.append(us, ws)) == Nat.add(sum(us), sum(ws)) : Nat}),
+    ~(_ => _ => @+ws: Cd.Val -> {sum(ws) == sum(ws) : Nat}),
+    ~(_ => _ => result => result),
+    ~(+_ => +_ => +ws => {==}),
+    ~sum.append.con,
+    ~(+_ => {==}), Unit{}, us)(ws)
+
 
 def entry.le(a: Cd.Val, +s: Nat, +w: Nat, h: Ki.Le(s, w)) -> Ki.Le(Nat.add(Wo.one(a), s), Sp.Entry.words(a, Wo.one(a), w)):
   match a:
@@ -253,21 +250,21 @@ def holds.le(n: Nat, +t: Dr.Tab, ss: List<&2, Dr.Sym>, +i: Nat, +x: R.Cx, +env: 
 # --------------------------------
 
 # the start e0 of the naive code at hand holds the value v of the name i
-def kept.big(+e0: List<&2, Dr.Sym>, +t: Dr.Tab, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, -fs: List<&2, Dr.Fr>, h: R.TabOk(t, x, env, r), +v: Cd.Val, q: R.Is(D.Rho.at(r, i), v), k: R.Kept(Some{e0}, fs, x, r, n), e: R.True(Dr.Tab.holds(48n, t, e0, i))) -> Do.Big(v, x):
+def kept.big(+fuel: Nat, +e0: List<&2, Dr.Sym>, +t: Dr.Tab, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, -fs: List<&2, Dr.Fr>, h: R.TabOk(t, x, env, r), +v: Cd.Val, q: R.Is(D.Rho.at(r, i), v), k: R.Kept(Some{e0}, fs, x, r, n), e: R.True(Dr.Tab.holds(fuel, t, e0, i))) -> Do.Big(v, x):
   (+xs, k1) = k
   (+gs, k2) = k1
   (d, k3) = k2
   (_, w) = k3
   +all = Nat.add(Wo.all(xs), Sp.Frames.words(gs))
   (all, ((n, Ru.held.more(x, n, 4n, 4n, all, w)),
-    Ki.le.trans(Wo.one(v), sum(xs), all, holds.le(48n, t, e0, i, x, env, r, h, v, q, xs, e, d), Ki.le.trans(sum(xs), Wo.all(xs), all, sum.all(xs), Li.le.add(Wo.all(xs), Sp.Frames.words(gs))))))
+    Ki.le.trans(Wo.one(v), sum(xs), all, holds.le(fuel, t, e0, i, x, env, r, h, v, q, xs, e, d), Ki.le.trans(sum(xs), Wo.all(xs), all, sum.all(xs), Li.le.add(Wo.all(xs), Sp.Frames.words(gs))))))
 
-def holds.big(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +v: Cd.Val, +q: R.Is(D.Rho.at(r, i), v),
-  k: R.True(Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i))) -> R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)):
+def holds.big(~limits: Cfg.Limits, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +v: Cd.Val, +q: R.Is(D.Rho.at(r, i), v),
+  k: R.True(Dr.St.holds(~limits, Dr.St{Dr.Run.code{c, e}, fs, t, o}, i))) -> R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)):
   match o:
     case Dr.Mode{+tk, +sh, +no, +sl, True{}, +go, Some{+e0}}:
       St.ok.use(Dr.Run.code{c, e}, fs, t, Dr.Mode{tk, sh, no, sl, True{}, go, Some{e0}}, x, env, r, n, R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)), h,
-        tb => _ => _ => m => _ => p => (Equal.sym(Bool, True{}, R.Cx.plain(x), p), kept.big(e0, t, i, x, env, r, n, fs, tb, v, q, m, k)))
+        tb => _ => _ => m => _ => p => (Equal.sym(Bool, True{}, R.Cx.plain(x), p), kept.big(Cfg.limit(~Dr.Hold.limit(limits)), e0, t, i, x, env, r, n, fs, tb, v, q, m, k)))
     case Dr.Mode{_, _, _, _, True{}, _, None{}}:
       Nk.ff(R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)), k)
     case Dr.Mode{_, _, _, _, False{}, _, _}:

@@ -1,6 +1,5 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
@@ -14,6 +13,7 @@ import ./eval_at.bend as A
 import ./eval_tree.bend as Tr
 import ./eval_need.bend as Ne
 import ./kind_way.bend as KW
+import ./ctx.bend as Ctx
 
 # The walk of a case tree, by the kind of the tree
 # ================================================
@@ -21,7 +21,7 @@ import ./kind_way.bend as KW
 # a λ-match needs y. When y has no step, its weak head is y itself
 def need_of(
   b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +lab: U32, +a: U32, +bb: U32, +l: List<&2, U32>, +q: U32, +y: U32, +ys: E.Args, +t: U32,
-  +H: Bk.Term, +XS: List<&2, Sp.Call>, +Tt: Bk.Term, +ES: List<&2, Bk.Term>, +Y: Bk.Term, +YS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
+  +H: Bk.Term, +XS: List<&2, Sp.Call>, +Tt: Bk.Term, +ES: Ctx.Terms(), +Y: Bk.Term, +YS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>,
   +wa: J.Walk<c, w, m, H, XS, t, l, Tt, ES, J.Con1(q, Y, YS)>, +ar: J.Arm<c, w, t, lab, a, bb, Tt>, +hq: {S.Mask.keep(q) == q : U32}, +py: St.Is(c, w, y, Y), +ty: Sl.Tight(Y), +ps: Sp.Args.Is(c, w, ys, YS)
 ) -> J.Stepped<c, w, m, T0, E.Need.of(b, St.st(m), t0, h, xs, lab, a, bb, l, q, y, ys, t)>:
   match b:
@@ -33,7 +33,7 @@ def need_of(
 
 def tree_prj(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
-  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS), p: Sp.Args.Is(c, w, ys, YS),
+  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS), p: Sp.Args.Is(c, w, ys, YS),
   +mm: U32, +a: U32, +b: U32, +cc: U32, ar: J.Arm<c, w, t, 0, a, 0, T>
 ) -> J.Stepped<c, w, m, T0, E.Tree.prj(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, ys)>:
   match p:
@@ -47,7 +47,7 @@ def tree_prj(
 
 def tree_mat(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
-  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS), p: Sp.Args.Is(c, w, ys, YS),
+  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS), p: Sp.Args.Is(c, w, ys, YS),
   +mm: U32, +a: U32, +b: U32, +cc: U32, ar: J.Arm<c, w, t, a, b, cc, T>
 ) -> J.Stepped<c, w, m, T0, E.Tree.mat(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, ys)>:
   match p:
@@ -61,7 +61,7 @@ def tree_mat(
 
 def tree_kind(
   -c: St.Ctx, -w: Mg.Rows, k: Nat, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
-  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS),
+  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, +he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS),
   +ek: {Mg.Knd(t) == k : Nat}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T)
 ) -> J.Stepped<c, w, m, T0, E.Tree.kind(KW.Tree.old(k), St.st(m), t0, h, xs, t, l, ys)>:
   match k:
@@ -127,7 +127,7 @@ def tree_kind(
 # the walk is at t
 def tree_step(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +t: U32, +l: List<&2, U32>, +ys: E.Args,
-  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS)
+  +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: Ctx.Terms(), +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS)
 ) -> J.Stepped<c, w, m, T0, E.Tree.kind(E.Tree.way(S.Ref.kind(t)), St.st(m), t0, h, xs, t, l, ys)>:
   match wa:
     case J.Walk{+pt, +pl, +cv, +q}:

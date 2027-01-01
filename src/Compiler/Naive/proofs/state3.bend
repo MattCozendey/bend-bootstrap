@@ -8,6 +8,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./kit.bend as K
+import ./calm.bend as Ca
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./nodes4.bend as L
@@ -302,21 +303,50 @@ def raw.ok(+g: Gh.G, -fs: List<&2, S.Fr>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)
       ({==}, h, hf)
 
 # the state s runs the raw value g next
+# a raw value runs: that is no call
+def raw.lands(g: Gh.G, -fs: List<&2, S.Fr>, -ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step) -> S.Lands(S.mkraw(g, fs), ds, kf, s):
+  match g:
+    case Gh.G.opq{_}:
+      {==}
+    case Gh.G.fun{_, _}:
+      {==}
+    case Gh.G.par{_, _, _, _, _}:
+      {==}
+    case Gh.G.bad{_}:
+      {==}
+    case Gh.G.thk{_, _}:
+      {==}
+    case Gh.G.lab{_}:
+      {==}
+    case Gh.G.rfl{}:
+      {==}
+    case Gh.G.tup{_, _, _}:
+      {==}
+    case Gh.G.ref{_, _}:
+      {==}
+    case Gh.G.nil{}:
+      {==}
+    case Gh.G.con{_, _, _}:
+      {==}
+    case Gh.G.arg{_, _, _}:
+      {==}
+
 def go.raw(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +g: Gh.G, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, hg: Gh.wf(g, ds), hf: S.FsOk(fs, ds), +w: Nat, b: Pk.Hw(w, S.Bo(S.tms(s), kf)), k: K.KE(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), w),
-  r: S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), Nat.add(Wt.gw(g), S.fw(fs)))) -> S.Res<ds, kf, s>:
+  r: S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), Nat.add(Wt.gw(g), S.fw(fs))), m: S.Mid<ds, kf, S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf))>) -> S.Res<ds, kf, s>:
   S.Res.go{S.mkraw(g, fs), nf, raw.ok(g, fs, ds, hg, hf), w, Bd.bl(w, ds, s, S.mkraw(g, fs), kf, b), K.ke.eq(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.eval(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kst(ds, S.mkraw(g, fs), kf), w, raw.kst(g, ds, fs, kf), k),
     (%raw.als(g, fs) : S.Rv(S.als(s), _, ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs)));
       (%raw.tms(g, fs) : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), _, S.mw(S.mkraw(g, fs)));
         (%raw.mw(g, fs) : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), _); r
           : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), Gh.tm(g)), S.mw(S.mkraw(g, fs))))
         : S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs))))
-      : S.Rv(S.als(s), S.als(S.mkraw(g, fs)), ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs))))}
+      : S.Rv(S.als(s), S.als(S.mkraw(g, fs)), ds, S.tms(s), S.mw(s), S.tms(S.mkraw(g, fs)), S.mw(S.mkraw(g, fs)))), raw.lands(g, fs, ds, kf, S.kst(ds, s, kf)),
+    (%raw.kst(g, ds, fs, kf) : S.Mid<ds, kf, S.kst(ds, s, kf), _>; m)}
 
 # the state s goes to s2
 def go.x(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +s2: S.Cf, nf: {S.isfin(s) == False{} : Bool}, ok: S.Ok(s2, ds), k: Pk.KB(Nv.Book.code(ds), S.kst(ds, s, kf), S.kst(ds, s2, kf), S.Bo(S.tms(s), kf)),
-  r: S.Rv(S.als(s), S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2))) -> S.Res<ds, kf, s>:
+  r: S.Rv(S.als(s), S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2)), l: S.Lands(s2, ds, kf, S.kst(ds, s, kf)), m: S.Mid<ds, kf, S.kst(ds, s, kf), S.kst(ds, s2, kf)>) -> S.Res<ds, kf, s>:
   (+w, k1, b) = k
-  S.Res.go{s2, nf, ok, w, Bd.bl(w, ds, s, s2, kf, b), k1, r}
+  S.Res.go{s2, nf, ok, w, Bd.bl(w, ds, s, s2, kf, b), k1, r, l, m}
 
 # States that go on
 # -----------------

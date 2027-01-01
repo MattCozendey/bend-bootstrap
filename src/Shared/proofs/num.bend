@@ -1,8 +1,8 @@
-# Facts about Wasm: naturals in n bits
-# ====================================
+# Naturals in n bits
+# ==================
 #
-# from(w, n) is the number n in w bits: exactly n when it fits, as Native's
-# Nat.fits says. Sums, differences and shifts of numbers are numbers.
+# from(w, n) is the number n in w bits: exactly n when it fits.
+# Sums, differences and shifts of numbers are numbers.
 
 import Base
 import ../shared.bend as Sd

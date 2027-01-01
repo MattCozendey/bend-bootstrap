@@ -1,4 +1,5 @@
 import Base
+import ../../Book/impl.bend as Bk
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
@@ -6,6 +7,8 @@ import ./state.bend as S
 import ./flat.bend as F
 import ./parse.bend as U
 import ./grammar.bend as G
+import ../../Shared/tree.bend as Tr
+import ../../Shared/set.bend as Se
 
 # Declarations
 # ============
@@ -17,12 +20,8 @@ def Term.close(t: T.Term) -> T.Term:
 # Telescopes
 # ----------
 
-def U32s.has(ks: +List<U32>, +k: U32) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, r}:
-      Bool.or(U32.is_eq(j, k), U32s.has(r, k))
+def U32s.has(ks: +List<U32>, k: U32) -> Bool:
+  Se.U32s.has(ks, k)
 
 # the binders up to the text c. tilde: one with ~ may come; fields: they are the fields ks and more, each
 # with a name of its own
@@ -36,18 +35,18 @@ def P.tele(n: Nat, +c: String, +tilde: Bool, +fields: Bool, +ks: +List<U32>) -> 
         end : Bool <- S.P.take(c)
         S.P.if(T.Term, end, u => S.P.pure(T.Term, T.End{}), u => do S.P<T.Term>:
           +ct : Bool <- S.P.if(Bool, tilde, u => S.P.take("~"), u => S.P.pure(Bool, False{}))
-          +q : T.Quan <- S.P.if(T.Quan, ct, u => S.P.pure(T.Quan, T.Q0{}), u => U.P.quan)
+          +q : Bk.Quan <- S.P.if(Bk.Quan, ct, u => S.P.pure(Bk.Quan, Bk.Quan.Q0{}), u => U.P.quan)
           +k : U32 <- S.P.name
           S.P.need(Bool.not(Bool.and(fields, U32s.has(ks, k))), "a fresh field name")
           S.P.skip
           ty : Bool <- S.P.has(":")
-          +bare : Bool = Bool.and(T.Quan.is_eq(q, T.Q1{}), Bool.not(ty))
+          +bare : Bool = Bool.and(T.Quan.is_eq(q, Bk.Quan.Q1{}), Bool.not(ty))
           A : T.Term <- S.P.if(T.Term, bare, u => S.P.pure(T.Term, T.Qnt{}), u => S.P.bind(Unit, T.Term, S.P.eat(":"), u => G.P.term))
           i : U32 <- S.P.open(k)
           S.P.skip
           sep : Bool <- S.P.take(",")
           r : T.Term <- P.tele(p, c, ct, fields, Con{k, ks})
-          return T.Tel{Bool.pick(T.Quan, bare, T.Q0{}, q), i, k, A, bare, ct, r})
+          return T.Tel{Bool.pick(Bk.Quan, bare, Bk.Quan.Q0{}, q), i, k, A, bare, ct, r})
 
 def P.params(+c: String, tilde: Bool, fields: Bool) -> S.P(T.Term):
   P.tele(1000000n, c, tilde, fields, Nil{})
@@ -70,7 +69,7 @@ def Tele.vars(ts: T.Term) -> T.Term:
 def Tele.patts(ts: T.Term) -> T.Term:
   match ts:
     case T.Tel{_, i, _, _, _, _, r}:
-      T.Arg{T.Pva{i, T.Q1{}}, Tele.patts(r)}
+      T.Arg{T.Pva{i, Bk.Quan.Q1{}}, Tele.patts(r)}
     case _:
       T.End{}
 
@@ -118,7 +117,7 @@ def Tld.placed(t: T.Tld, at: U32) -> T.Tld:
 def Book.end(b: T.Book, +k: U32, t: T.Tld) -> T.Book:
   match b:
     case T.Book{ts, cs, o, +n}:
-      T.Book{T.Tab.put(T.Tld, ts, k, T.Tld.tight(Tld.placed(t, n))), cs, Con{k, o}, U32.add(n, 1)}
+      T.Book{Tr.Tree.add(~T.Tld, ts, k, T.Tld.tight(Tld.placed(t, n))), cs, Con{k, o}, U32.add(n, 1)}
 
 def P.declare(k: U32, t: T.Tld) -> S.P(Unit):
   do S.P<Unit>:
@@ -171,12 +170,23 @@ def Tld.is_template(t: T.Tld) -> Bool:
     case _:
       False{}
 
-def Bytes.ends(k: X.Bytes, +s: String) -> Bool:
-  match k:
-    case Nil{}:
+def Bytes.ends.at(short: Bool, k: X.Bytes, +n: Nat, +m: Nat, +s: String) -> Bool:
+  match short:
+    case True{}:
       False{}
-    case Con{+b, +r}:
-      Bool.or(Bool.and(X.Bytes.starts(s, Con{b, r}), Nat.is_eq(List.length(&2, Word(8n), Con{b, r}), X.Text.len(s))), Bytes.ends(r, s))
+    case False{}:
+      X.Bytes.starts(s, List.drop(&2, Word(8n), k, Nat.sub(n, m)))
+
+def Bytes.ends.go(m: Nat, +k: X.Bytes, +s: String) -> Bool:
+  match m:
+    case 0n:
+      False{}
+    case 1n++p:
+      +n = List.length(&2, Word(8n), k)
+      Bytes.ends.at(Nat.is_lt(n, 1n+p), k, n, 1n+p, s)
+
+def Bytes.ends(+k: X.Bytes, +s: String) -> Bool:
+  Bytes.ends.go(X.Text.len(s), k, s)
 
 # the text up to a quote
 def P.path(n: Nat, acc: X.Bytes) -> S.P(X.Bytes):
@@ -250,7 +260,7 @@ def P.ctrs(n: Nat, +d: U32, +ps: T.Term) -> S.P(List<&2, T.Con>):
           nm : U32 <- S.P.name
           +k : U32 <- S.P.new(nm, True{})
           S.P.eat("{")
-          sc : T.Tab<U32> <- S.P.scope
+          sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
           +fs : T.Term <- P.params("}", False{}, True{})
           S.P.rescope(sc)
           b : T.Book <- S.P.book
@@ -290,18 +300,18 @@ def P.clauses(n: Nat, +tilde: Bool) -> S.P(T.Term):
         S.P.if(T.Term, Bool.or(all, ex), u => do S.P<T.Term>:
           S.P.skip
           +ct : Bool <- S.P.if(Bool, Bool.and(all, tilde), u => S.P.take("~"), u => S.P.pure(Bool, False{}))
-          +q : T.Quan <- S.P.if(T.Quan, Bool.and(all, Bool.not(ct)), u => U.P.quan, u => S.P.pure(T.Quan, Bool.pick(T.Quan, ct, T.Q0{}, T.Q1{})))
+          +q : Bk.Quan <- S.P.if(Bk.Quan, Bool.and(all, Bool.not(ct)), u => U.P.quan, u => S.P.pure(Bk.Quan, Bool.pick(Bk.Quan, ct, Bk.Quan.Q0{}, Bk.Quan.Q1{})))
           +k : U32 <- S.P.name
           S.P.eat(":")
           +A : T.Term <- G.P.term
           where_ : Bool <- S.P.word("where")
           X : T.Term <- S.P.if(T.Term, where_, u => do S.P<T.Term>:
-            sc : T.Tab<U32> <- S.P.scope
+            sc : Tr.Tree<Maybe<&2, U32>> <- S.P.scope
             +j : U32 <- S.P.open(k)
             w : T.Term <- G.P.term
             S.P.rescope(sc)
             e : U32 <- S.P.own(X.K.Exists, False{})
-            return U.Term.call(e, T.Term.args2(A, T.Lam{T.Q1{}, j, T.Nul{}, w})), u => S.P.pure(T.Term, A))
+            return U.Term.call(e, T.Term.args2(A, T.Lam{Bk.Quan.Q1{}, j, T.Nul{}, w})), u => S.P.pure(T.Term, A))
           i : U32 <- S.P.open(k)
           r : T.Term <- P.clauses(p, ct)
           return T.Tel{q, i, k, X, Bool.not(all), ct, r}, u => S.P.pure(T.Term, T.End{}))
@@ -312,7 +322,7 @@ def Law.type(ts: T.Term, b: T.Term, +e: U32) -> T.Term:
     case T.Tel{q, i, _, A, False{}, _, r}:
       T.All{q, i, A, T.Nul{}, Law.type(r, b, e)}
     case T.Tel{_, i, _, A, True{}, _, r}:
-      U.Term.call(e, T.Term.args2(A, T.Lam{T.Q1{}, i, T.Nul{}, Law.type(r, b, e)}))
+      U.Term.call(e, T.Term.args2(A, T.Lam{Bk.Quan.Q1{}, i, T.Nul{}, Law.type(r, b, e)}))
     case _:
       b
 
@@ -371,7 +381,7 @@ def P.decls(n: Nat) -> S.P(Unit):
 
 # the world after the file at c
 def File.parse(c: X.Cur, w: S.World) -> S.Out<Unit>:
-  P.decls(1000000000n)(S.State{c, T.Tip{}, 0, T.Tip{}, w})
+  P.decls(1000000000n)(S.State{c, Tr.Tree.none{}, 0, Tr.Tree.none{}, w})
 
 # to the byte to, where an item begins
 def P.jump.to(+to: U32, +s: S.State) -> S.Out<Unit>:
@@ -395,4 +405,4 @@ def P.decls.only(n: Nat, ats: List<&2, U32>) -> S.P(Unit):
 
 # the world after the items of the file at c that begin at the bytes ats
 def File.parse.only(c: X.Cur, w: S.World, ats: List<&2, U32>) -> S.Out<Unit>:
-  P.decls.only(1000000000n, ats)(S.State{c, T.Tip{}, 0, T.Tip{}, w})
+  P.decls.only(1000000000n, ats)(S.State{c, Tr.Tree.none{}, 0, Tr.Tree.none{}, w})

@@ -5,6 +5,7 @@
 # words that a function may ask for has 32 bits.
 
 import Base
+import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/half.bend as H
 import ../../../Shared/proofs/num.bend as N
@@ -12,14 +13,15 @@ import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_num.bend as M
 import ./gc_lin.bend as L
+import ../../../Shared/proofs/nums.bend as Nu
 
-def fits.of(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == True{} : Bool}
+def fits.of(+n: Nat, h: {N.fits(Nu.n32(), n) == True{} : Bool}) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  %Equal.sym(U32, U32.from_nat(n), U32{N.from(Nu.n32(), n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == True{} : Bool}
   h
 
 # a number that is at most k
 def fits.le(+n: Nat, +k: U32, +h: Sp.Le(n, U32.to_nat(k))) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  fits.of(n, N.fits.le(32n, n, U32.to_nat(k), h, M.lit.fits(k)))
+  fits.of(n, N.fits.le(Nu.n32(), n, U32.to_nat(k), h, Na.to.fits(k)))
 
 # the two ways to say that n is at most l
 def upto.le(+n: Nat, +l: U32, h: Sp.Upto(n, l)) -> Sp.Le(n, U32.to_nat(l)):
@@ -29,7 +31,7 @@ def upto.le(+n: Nat, +l: U32, h: Sp.Upto(n, l)) -> Sp.Le(n, U32.to_nat(l)):
 
 def upto.of(+n: Nat, +l: U32, +h: Sp.Le(n, U32.to_nat(l))) -> Sp.Upto(n, l):
   +f = fits.le(n, l, h)
-  (f, (%Equal.sym(Cmp, U32.cmp(U32.from_nat(n), l), Nat.cmp(U32.to_nat(U32.from_nat(n)), U32.to_nat(l)), M.lit.cmp(U32.from_nat(n), l)) : {Cmp.is_le(_) == True{} : Bool};
+  (f, (%Equal.sym(Cmp, U32.cmp(U32.from_nat(n), l), Nat.cmp(U32.to_nat(U32.from_nat(n)), U32.to_nat(l)), Na.cmp.to(U32.from_nat(n), l)) : {Cmp.is_le(_) == True{} : Bool};
     %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, K.eq.nat(U32.to_nat(U32.from_nat(n)), n, f)) : Sp.Le(_, U32.to_nat(l));
     h))
 
@@ -88,6 +90,17 @@ def near.test() -> {Near.test(Sp.Ask.most(), 536870912) == True{} : Bool}:
 # a sum of two addresses and of the words that a function may ask for
 def near(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, n, cap, most.twice(), most.fits(), near.test(), c, h)
+
+# a bound for lemmas on the room that a collection makes: a function asks for at most Sp.Ask.most, and some code of a target adds a few words
+# to it (roles/worker.bend: Collect.room). The laws do not name it
+def Ask.wide() -> U32:
+  1073741888
+
+def near.wide.test() -> {Near.test(Ask.wide(), 536870912) == True{} : Bool}:
+  {==}
+
+def near.wide(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Ask.wide()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  near.of(Sp.Pages.most(), Ask.wide(), 536870912, n, cap, most.twice(), most.fits(), near.wide.test(), c, h)
 
 # the same for five addresses
 def Far.test(+a: U32, +b: U32) -> Bool:
@@ -211,3 +224,32 @@ def wide.test() -> {Near.test(Wide.most(), 536870912) == True{} : Bool}:
 
 def wide(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Wide.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near.of(Sp.Pages.most(), Wide.most(), 536870912, n, cap, most.twice(), most.fits(), wide.test(), c, h)
+
+# the same with the wider bound
+def wide.up(+a: Nat, h: Sp.Le(a, U32.to_nat(Sp.Ask.most()))) -> Sp.Le(a, U32.to_nat(Ask.wide())):
+  K.le.trans(a, U32.to_nat(Sp.Ask.most()), U32.to_nat(Ask.wide()), h, M.lit.le(Sp.Ask.most(), Ask.wide(), {==}))
+
+def Wider.most() -> U32:
+  U32.add(Sp.Again.most(), U32.add(Ask.wide(), Ask.wide()))
+
+def wider.eq() -> {U32.add(Sp.Again.most(), U32.add(Ask.wide(), Ask.wide())) == Wider.most() : U32}:
+  {==}
+
+def wider.twice(+x: Nat, +m: Nat, +hx: Sp.Le(x, U32.to_nat(Sp.Again.most())), +hm: Sp.Le(m, U32.to_nat(Ask.wide()))) -> Sp.Le(Nat.add(x, Nat.add(m, m)), U32.to_nat(Wider.most())):
+  %wider.eq() : Sp.Le(Nat.add(x, Nat.add(m, m)), U32.to_nat(_))
+  twice.le(x, m, Sp.Again.most(), Ask.wide(), {==}, {==}, hx, hm)
+
+def wider.test() -> {Near.test(Wider.most(), 536870912) == True{} : Bool}:
+  {==}
+
+def wider(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Nat.add(U32.to_nat(Wider.most()), Nat.add(cap, cap)))) -> {Nt.Nat.fits(n) == True{} : Bool}:
+  near.of(Sp.Pages.most(), Wider.most(), 536870912, n, cap, most.twice(), most.fits(), wider.test(), c, h)
+
+def wide.sum() -> {U32.add(64, Sp.Ask.most()) == Ask.wide() : U32}:
+  {==}
+
+# a few words more than a function asks for
+def wide.more(+n: Nat, +a: Nat, +few: Sp.Le(n, U32.to_nat(64)), h: Sp.Le(a, U32.to_nat(Sp.Ask.most()))) -> Sp.Le(Nat.add(n, a), U32.to_nat(Ask.wide())):
+  %wide.sum() : Sp.Le(Nat.add(n, a), U32.to_nat(_))
+  %M.lit.add(64, Sp.Ask.most(), {==}) : Sp.Le(Nat.add(n, a), _)
+  L.le.both(n, U32.to_nat(64), a, U32.to_nat(Sp.Ask.most()), few, h)

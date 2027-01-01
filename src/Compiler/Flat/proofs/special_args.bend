@@ -132,7 +132,7 @@ def make.runs(pre: List<&2, Fl.Atom>, +k: List<&2, Word(8n)>, +p: Fs.Prog, +x: R
     case Con{+b, +rest}:
       vals.use(Fl.Atom.val(env, b), Fl.Atom.vals(env, rest), z => @+t: R.True(J.is_list(z)) -> @fin: (@+env2: Fl.Val -> @+b: Fl.Atom -> @+at: {Fl.Atom.val(env2, b) == Some{J.rev(z, us)} : Maybe<&2, Fl.Val>} -> N.Runs(p, x, n, q, Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [b]}, env2, fs})) -> N.Runs(p, x, n, q, Fl.State{Make(k, Con{b, rest}, a, m), env, fs}), ws, e, v => r => i => j => t => fin =>
         Rk.step(p, x, n, q, Fl.State{Make(k, Con{b, rest}, a, m), env, fs}, Fl.State{Make(k, rest, Fl.Atom.loc{m}, 1n+m), Fl.Val.snoc(env, Fl.Val.con{v, us}), fs},
-          make.next(p, Make(k, rest, Fl.Atom.loc{m}, 1n+m), env, fs, a, b, us, v, i, at, K.and.l(Fl.Val.is_term(v), J.is_list(r), t)), Rk.ever.zero(x),
+          make.next(p, Make(k, rest, Fl.Atom.loc{m}, 1n+m), env, fs, a, b, us, v, i, at, K.and.l(Fl.Val.is_term(v), J.is_list(r), t)), {==}, Rk.ever.zero(x),
           make.runs(rest, k, p, x, n, q, fs, Fl.Val.snoc(env, Fl.Val.con{v, us}), r, Fl.Val.con{v, us}, Fl.Atom.loc{m}, 1n+m, vals.snoc(rest, env, Fl.Val.con{v, us}, r, j), K.and.r(Fl.Val.is_term(v), J.is_list(r), t),
             Tn.last.val(env, Fl.Val.con{v, us}, m, Equal.sym(Nat, Fl.Val.length(env), m, l)), Equal.trans(Nat, Fl.Val.length(Fl.Val.snoc(env, Fl.Val.con{v, us})), 1n+Fl.Val.length(env), 1n+m, Tk.snoc.length(env, Fl.Val.con{v, us}), Equal.cong(Nat, Nat, z => 1n+z, Fl.Val.length(env), m, l)),
             fin)))(t)(fin)
@@ -237,7 +237,7 @@ def entry.begins(+k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +ds: List<&2,
   entry.fits(k, dead, c, ds, p, x, n, env, fs, kf, Tr.zero.of(R.Cx.env(x), k, dead, c, (%i : S.Fun.tree(_, k, dead, c); tree)), (%g1 : N.Below(R.Cx.env(x), _, fs, kf); bl), (%g2 : N.Place(_, Dr.Def.entry(ds, c), x, n, env, kf); pl), some.one(ds, one), h)
 
 def S.entry.right(E, k, dead, c, fun, tree, ds, args, one, calls, p):
-  %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(D.Env.book(E), k)), ds, args) : N.Block.right(p, E, Nt.Fn.call(k), Dr.Def.entry(_, c), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds)))
+  %Equal.sym(List<&2, Bool>, D.Args.of(D.Env.book(E), k), ds, args) : N.Block.right(p, E, Nt.Fn.call(k), Dr.Def.entry(_, c), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds)))
   x => n => env => fs => kf => e => b => real => entry.begins(k, dead, c, ds, p, x, n, env, fs, kf, E, e, tree, one, calls(k, Cd.Def.fun{k, dead, c}, fun), b)
 
 # The value of a function

@@ -26,6 +26,7 @@ import ./code_step.bend as Sp
 import ./code_act.bend as Ac
 import ./test_spot.bend as Pl
 import ./test_step.bend as Ts
+import ../../../Shared/proofs/nums.bend as Nms
 
 # K is at the case of the value v
 def Casing(-x: R.Cx, -n: Nat, -v: Cd.Val, -k: List<&2, Word(8n)>, -l: Nat, -h1: Cd.Code, -m1: Cd.Code, -xs: Cd.Val, -gs: List<&2, Cd.Frame>) -> Data:
@@ -175,7 +176,7 @@ def const.ok(+u: Fl.Val, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>
     case Fl.Val.nat{1n+(+p)}:
       const.of(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, Nt.Name.succ(), [Dr.Sym.imm{Fl.Val.nat{p}}], D.K.one(D.K.nat(p)), k, l, h1, m1, hd, {==}, K.and.i(Ks.Val.is_term(D.K.nat(p)), True{}, Vd.nat.term(p), {==}), kk)
     case Fl.Val.u32{U32{+w}}:
-      const.of(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, Nt.Name.u32(), [Dr.Sym.imm{Fl.Val.word{32n, w}}], D.K.one(D.K.word(32n, w)), k, l, h1, m1, hd, {==}, K.and.i(Ks.Val.is_term(D.K.word(32n, w)), True{}, Vd.word.term(32n, w), {==}), kk)
+      const.of(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, Nt.Name.u32(), [Dr.Sym.imm{Fl.Val.word{Nms.n32(), w}}], D.K.one(D.K.word(Nms.n32(), w)), k, l, h1, m1, hd, {==}, K.and.i(Ks.Val.is_term(D.K.word(Nms.n32(), w)), True{}, Vd.word.term(Nms.n32(), w), {==}), kk)
     case Fl.Val.word{0n, _}:
       const.of(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, Pg.Program.name.wnil(), Nil{}, Cd.Val.nil{}, k, l, h1, m1, hd, {==}, {==}, kk)
     case Fl.Val.word{1n+(+p), WCon{+b, +w}}:

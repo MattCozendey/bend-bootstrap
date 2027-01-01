@@ -198,7 +198,7 @@ What Bend guarantees and compiled programs do not use yet, the largest gap first
 **Native code, threads and the GPU** (the owner; the text is from before PR #12). An unfinished try is on the branch `explore/native-x86-wip`.
 
 - **Step 9 (100% Proven Composite Native + GPU Backend — Zero Unproven Targets):**
-  - **Formalized GPU (`src/Spirv/` + `src/Ptx/`):** formalize pure data-parallel subsets of **SPIR-V** (universal GPU target across Vulkan / Metal / DX12 / WebGPU — NVIDIA, AMD, Intel, Apple Silicon) and **PTX** (NVIDIA's CUDA ISA, backed by NVIDIA Research's formal PTX memory model, for direct CUDA execution with zero Vulkan translation) in Bend2 (disjoint buffers indexed by invocation/thread ID, zero locks/races — much smaller than `src/Wasm/`) and prove the same 4 `README.md` 2.5 laws for `on simt(gpu):` kernels. Large buffers stay GPU-resident behind opaque `GpuBuf` handles across `Do` turns to avoid copy overhead.
+  - **Formalized GPU (`src/Targets/Spirv/Model/` + `src/Ptx/`):** formalize pure data-parallel subsets of **SPIR-V** (universal GPU target across Vulkan / Metal / DX12 / WebGPU — NVIDIA, AMD, Intel, Apple Silicon) and **PTX** (NVIDIA's CUDA ISA, backed by NVIDIA Research's formal PTX memory model, for direct CUDA execution with zero Vulkan translation) in Bend2 (disjoint buffers indexed by invocation/thread ID, zero locks/races — much smaller than `src/Targets/Wasm/Model/`) and prove the same 4 `README.md` 2.5 laws for `on simt(gpu):` kernels. Large buffers stay GPU-resident behind opaque `GpuBuf` handles across `Do` turns to avoid copy overhead.
   - **Formalized Native CPU (`src/X86/`):** adapt an **x86-64** formal subset from `anthropics/rattle`'s Apache-2.0 `x86-model/` (avoiding any unproven C compiler in the trust chain), delivering real OS threads (`fork_join(cpu)`), native SIMD, and direct zero-copy DMA submission into Vulkan/SPIR-V alongside the already-proven Wasm 3.0 host target.
 
 ### Item 10: the first compile
@@ -220,7 +220,7 @@ A median edit takes 2 to 11 ms, and 95 of 100 at most 0.11 s. To measure: `bun s
 - [ ] **Memory after an edit that makes nearly all sides again.** A session of 11,690 defs holds 673 MiB after its first compile and 1,009 after two such edits. A WASM memory never gets smaller and ends at 4 GiB, which is about 47,000 to 70,000 small defs. 152 MiB of the rise come from a rule of the collector (`b42a1d4`); where the other 184 come from is not known.
 - [ ] **An edit of a def that nearly all others use** makes them all again: 5.4 to 8.7 s, as long as a first compile.
 - [ ] **Keep something smaller than a def.** The optimizer on the one edited def is 47% of a median edit.
-- [ ] **Do not compare the code of functions that did not change** (`Homes.patches`, `Parts.same` in `src/Compiler/Wasm/Link/impl.bend`): 6.6% of a small edit, 40% of one.
+- [ ] **Do not compare the code of functions that did not change** (`Homes.patches`, `Parts.same` in `src/Targets/Wasm/Link/impl.bend`): 6.6% of a small edit, 40% of one.
 - [ ] **The memory of the engine depends on the history of the book:** a deleted name leaves an empty node.
 - [ ] **Many values that stay alive in one def:** 400 values take ten times the work of 200.
 - [ ] **The binary's book in the order of the names** (the owner said yes). Then a change of proofs never changes `bin/seed.wasm`. The fingerprint of `prune_gives` changes.
@@ -545,7 +545,7 @@ book that the kernel accepts and that has certain defs; those defs are Lean data
 `Bytes.build`, `Bytes.build.of`, `Bytes.are_few`, `Bytes.few.go`, `Own`, the server's `Cmd`,
 `Reply`, `Put`, `Live`, with the defs that read and write them (`Cmd.read`, `Reply.put`,
 `Choices.put` and others, so `Choice` can have no new case), and each def of `Session/impl`, `Session/spec`,
-`Compiler/Wasm/Link/numbers`, `Compiler/Wasm/Build/spec`, `Incremental/Engine/spec`, `Incremental/impl`,
+`Targets/Wasm/Link/numbers`, `Targets/Wasm/Build/spec`, `Incremental/Engine/spec`, `Incremental/impl`,
 `Session/Server/spec`; by type only the 16 laws and `Compiler.fuel`. All other compiler code
 is free. The steps of a change: (1) change or add Bend code outside the pinned list, and add
 no def to a pinned file; (2) prove each law again: `KERNEL=1 FRESH=1 bun tools/verdict.ts`; (3)

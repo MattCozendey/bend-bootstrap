@@ -23,12 +23,12 @@ def againOf (before edits : List (List UInt8)) : Term :=
 
 -- Reply.put(Reply.made{ms}): the bytes of the reply that tells the sides ms
 def madeReply (ms : Term) : Term :=
-  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_impl_3a_Reply.made" [ms])
+  App Q1 (Ref "Session_2f_Server_2f_impl_3a_Reply.put") (ctor "Session_2f_Server_2f_core_3a_Reply.made" [ms])
 
--- Work.is_new(ms, ks, rt, Known.of(n, ds), ds): none of the sides ms is one of a def of ks that the program of the book ds has
+-- Work.is_new(ms, ks, rt, Known.fresh(n, ds), ds): none of the sides ms is one of a def of ks that the program of the book ds has
 def newOf (n ms : Term) (ks : List (List UInt8)) (ds : Term) : Term :=
   App Q2 (App Q2 (App Q2 (App Q2 (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Work.is__new") ms) (Form.texts ks)) runtimeOf)
-    (App Q2 (App Q1 (Ref "Compiler_2f_Build_2f_impl_3a_Known.of") n) ds)) ds
+    (knownFresh n ds)) ds
 
 namespace Work
 
@@ -131,15 +131,13 @@ theorem has_keep (cl : Book.Closed B) (hb : Contains B baseVersion) (hE : Contai
         conv_trans (conv_trans (csym (get_conv ⟨_, book_cons cl hS, .refl⟩)) (c k hk (q :: xs) ys (by rw [e]; rfl))) (csym (c1 hk))
     have p := pars_leaf (xs := [(Q1, Form.texts (q :: edits)), (Q2, Form.texts ks), (Q2, ds)]) cl hk
     simp [«serverVersion.Session_2f_Server_2f_spec_3a_Requests.keep», leaf, Turns.texts_cons, Quan.fld, Term.sub, Env.sub, Term.spine, Subst.up, Term.ren, ren_texts] at p
-    have p2 := pars_trans p (.step (.unlet par_refl par_refl) .refl)
-    simp only [Term.inst, Term.sub, Subst.one, Subst.up, Term.ren, sub_succ, one_ren, sub_texts, ren_texts, sub_bytes, ren_bytes] at p2
     have h1 : Has B Rfl (Eql (App Q1 (Ref "Session_2f_Server_2f_spec_3a_Cmd.is__halt") (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Cmd.read") (bytes q)))
         (Tup Q1 (Lab "False") (Lab "()")) (Ref "Bool")) := pars_eq (is_halt cl hb hS (nh q (by simp))) .refl
     have h23 := Has.sigma (g0 := Lab "Q2") (g1 := Lab "Q2") (P := Lam Q0 (keepOf edits ks (cmdBook q (ren Nat.succ ds)))) cl hE h2
       (h3.at (csym ⟨_, .step (.beta par_refl par_refl) (by
         simp only [keepOf, cmdBook, Term.inst, Term.sub, one_ren, sub_texts, sub_bytes]; exact .refl), .refl⟩))
     refine ⟨_, (Has.sigma cl hE h1 (h23.at (csym ⟨_, .step (.beta par_refl par_refl) (by
-      simp only [Term.inst, Term.sub, Subst.up, sub_succ, one_ren, sub_texts, sub_bytes]; exact .refl), .refl⟩))).at (csym ⟨_, p2, .refl⟩)⟩
+      simp only [Term.inst, Term.sub, Subst.up, sub_succ, one_ren, sub_texts, sub_bytes]; exact .refl), .refl⟩))).at (csym ⟨_, p, .refl⟩)⟩
 
 -- the requests of the law, as a host sends them
 theorem again_pars (hB : Trusted B) (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) :

@@ -2,9 +2,11 @@
 # ===============================================
 
 import Base
+import ../../../Shared/proofs/numop.bend as Qo
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
@@ -48,18 +50,10 @@ def nat.size(n: Nat) -> {Sp.Val.words(D.K.nat(n), False{}) == 2n+Nat.double(Nat.
       %Equal.sym(Nat, Sp.Val.words(D.K.nat(p), False{}), 2n+Nat.double(Nat.double(p)), nat.size(p)) : {4n+_ == 6n+Nat.double(Nat.double(p)) : Nat}
       {==}
 
-def twice(n: Nat) -> {Nat.double(n) == Nat.add(n, n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), Q.add.succ(p, p)) : {2n+Nat.double(p) == 1n+_ : Nat}
-      Equal.cong(Nat, Nat, m => 2n+m, Nat.double(p), Nat.add(p, p), twice(p))
-
 def four(+n: Nat) -> {Nat.mul(4n, n) == Nat.double(Nat.double(n)) : Nat}:
   %Equal.sym(Nat, Nat.add(n, 0n), n, Q.add.zero(n)) : {Nat.add(n, Nat.add(n, Nat.add(n, _))) == Nat.double(Nat.double(n)) : Nat}
-  %Equal.sym(Nat, Nat.double(Nat.double(n)), Nat.add(Nat.double(n), Nat.double(n)), twice(Nat.double(n))) : {Nat.add(n, Nat.add(n, Nat.add(n, n))) == _ : Nat}
-  %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), twice(n)) : {Nat.add(n, Nat.add(n, Nat.add(n, n))) == Nat.add(_, _) : Nat}
+  %Equal.sym(Nat, Nat.double(Nat.double(n)), Nat.add(Nat.double(n), Nat.double(n)), Qo.twice(Nat.double(n))) : {Nat.add(n, Nat.add(n, Nat.add(n, n))) == _ : Nat}
+  %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), Qo.twice(n)) : {Nat.add(n, Nat.add(n, Nat.add(n, n))) == Nat.add(_, _) : Nat}
   Equal.sym(Nat, Nat.add(Nat.add(n, n), Nat.add(n, n)), Nat.add(n, Nat.add(n, Nat.add(n, n))), Q.add.assoc(n, n, Nat.add(n, n)))
 
 def double.le(n: Nat) -> Le(n, Nat.double(n)):
@@ -103,25 +97,7 @@ def is_nil(z: Cd.Val) -> Bool:
 
 # a list in K whose tail is not empty
 def tail.words(z: Cd.Val, +m: Nat, +s: Nat, e: {is_nil(z) == False{} : Bool}) -> {Sp.List.words(z, m, s) == 2n+Nat.add(m, s) : Nat}:
-  match z:
-    case Cd.Val.nil{}:
-      K.ft({m == 2n+Nat.add(m, s) : Nat}, e)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Nat, z, is_nil, x => Sp.List.words(x, m, s), _ => 2n+Nat.add(m, s), e, {==})
 
 # an entry of an environment of K
 def entry.le(y: Cd.Val, +n: Nat, +r: Nat, +s: Nat, h: Le(n, Sp.Val.words(y, False{})), g: Le(r, s)) -> Le(Nat.add(n, r), Sp.Entry.words(y, Sp.Val.words(y, False{}), s)):

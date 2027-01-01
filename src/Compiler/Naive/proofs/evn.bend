@@ -7,6 +7,7 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
+import ../../../Book/proofs/view_term.bend as Vt
 import ../../../Eval/impl.bend as El
 import ./subst.bend as Ssb
 import ./kit.bend as K
@@ -135,90 +136,21 @@ def prj.ok(tree: Bool, +ds: List<&2, Bk.Def>, +h: Bk.Term, +e: List<&2, Bk.Term>
 
 def prj.wn(x: Bk.Term, +h: Bk.Term, +e: List<&2, Bk.Term>, +q: Bk.Quan, +ys: List<&2, El.Arg>, g: {Bool.and(El.Quan.live(q), G2.isT(x)) == False{} : Bool}) ->
   {W.WP(Bk.Term.Prj{h}, e, Con{El.Arg{q, x}, ys}) == W.WR.none{} : W.WR}:
-  match x:
-    case Bk.Term.Tup{+r, +a, +b}:
-      +w = W.WP(h, e, Con{El.Arg{El.Quan.fld(r, q), a}, Con{El.Arg{q, b}, ys}})
-      %Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g)) : {W.WP.if(_, w) == W.WR.none{} : W.WR}
-      {==}
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(10n, W.WR, x,
+    u => W.WP(Bk.Term.Prj{h}, e, Con{El.Arg{q, u}, ys}), _ => W.WR.none{},
+    u => r => {Bool.and(El.Quan.live(q), G2.isT(u)) == False{} : Bool} -> {r == W.WR.none{} : W.WR},
+    _ => _ => {==}, {==},
+    +r => +a => +b => g0 =>
+      (%Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g0)) : {W.WP.if(_, W.WP(h, e, Con{El.Arg{El.Quan.fld(r, q), a}, Con{El.Arg{q, b}, ys}})) == W.WR.none{} : W.WR}; {==}))(g)
 
 def prj.rn(x: Bk.Term, -ds: List<&2, Bk.Def>, +h: Bk.Term, +q: Bk.Quan, g: {Bool.and(El.Quan.live(q), G2.isT(x)) == False{} : Bool}) ->
   {El.Eval.redex(ds, q, Bk.Term.Prj{h}, x) == None{} : Maybe<Bk.Term>}:
-  match x:
-    case Bk.Term.Tup{+r, +a, +b}:
-      %Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g)) : {El.Eval.redex.if(_, Bk.Term.App{q, Bk.Term.App{El.Quan.fld(r, q), h, a}, b}) == None{} : Maybe<Bk.Term>}
-      {==}
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(10n, Maybe<Bk.Term>, x,
+    u => El.Eval.redex(ds, q, Bk.Term.Prj{h}, u), _ => None{},
+    u => r => {Bool.and(El.Quan.live(q), G2.isT(u)) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+    _ => _ => {==}, {==},
+    +r => +a => +b => g0 =>
+      (%Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g0)) : {El.Eval.redex.if(_, Bk.Term.App{q, Bk.Term.App{El.Quan.fld(r, q), h, a}, b}) == None{} : Maybe<Bk.Term>}; {==}))(g)
 
 def prj.no(tree: Bool, +ds: List<&2, Bk.Def>, +h: Bk.Term, +e: List<&2, Bk.Term>, +q: Bk.Quan, +x: Bk.Term, +ys: List<&2, El.Arg>,
   g: {Bool.and(El.Quan.live(q), G2.isT(x)) == False{} : Bool}, hv: Vx(tree, ds, q, x)) ->
@@ -285,90 +217,21 @@ def mat.miss(tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.T
 
 def mat.wn(x: Bk.Term, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +e: List<&2, Bk.Term>, +q: Bk.Quan, +ys: List<&2, El.Arg>, g: {Bool.and(El.Quan.live(q), G2.isL(x)) == False{} : Bool}) ->
   {W.WP(Bk.Term.Mat{k, h, m}, e, Con{El.Arg{q, x}, ys}) == W.WR.none{} : W.WR}:
-  match x:
-    case Bk.Term.Lab{+j}:
-      +w = W.WP.pick(Sd.Name.is_eq(j, k), W.WP(h, e, ys), W.WP(m, e, Con{El.Arg{q, Bk.Term.Lab{j}}, ys}))
-      %Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g)) : {W.WP.if(_, w) == W.WR.none{} : W.WR}
-      {==}
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(13n, W.WR, x,
+    u => W.WP(Bk.Term.Mat{k, h, m}, e, Con{El.Arg{q, u}, ys}), _ => W.WR.none{},
+    u => r => {Bool.and(El.Quan.live(q), G2.isL(u)) == False{} : Bool} -> {r == W.WR.none{} : W.WR},
+    _ => _ => {==}, {==},
+    +j => g0 =>
+      (%Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g0)) : {W.WP.if(_, W.WP.pick(Sd.Name.is_eq(j, k), W.WP(h, e, ys), W.WP(m, e, Con{El.Arg{q, Bk.Term.Lab{j}}, ys}))) == W.WR.none{} : W.WR}; {==}))(g)
 
 def mat.rn(x: Bk.Term, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +q: Bk.Quan, g: {Bool.and(El.Quan.live(q), G2.isL(x)) == False{} : Bool}) ->
   {El.Eval.redex(ds, q, Bk.Term.Mat{k, h, m}, x) == None{} : Maybe<Bk.Term>}:
-  match x:
-    case Bk.Term.Lab{+j}:
-      %Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g)) : {El.Eval.redex.if(_, El.Eval.redex.pick(Sd.Name.is_eq(j, k), h, Bk.Term.App{q, m, Bk.Term.Lab{j}})) == None{} : Maybe<Bk.Term>}
-      {==}
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(13n, Maybe<Bk.Term>, x,
+    u => El.Eval.redex(ds, q, Bk.Term.Mat{k, h, m}, u), _ => None{},
+    u => r => {Bool.and(El.Quan.live(q), G2.isL(u)) == False{} : Bool} -> {r == None{} : Maybe<Bk.Term>},
+    _ => _ => {==}, {==},
+    +j => g0 =>
+      (%Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g0)) : {El.Eval.redex.if(_, El.Eval.redex.pick(Sd.Name.is_eq(j, k), h, Bk.Term.App{q, m, Bk.Term.Lab{j}})) == None{} : Maybe<Bk.Term>}; {==}))(g)
 
 def mat.no(tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +e: List<&2, Bk.Term>, +q: Bk.Quan, +x: Bk.Term, +ys: List<&2, El.Arg>,
   g: {Bool.and(El.Quan.live(q), G2.isL(x)) == False{} : Bool}, hv: Vx(tree, ds, q, x)) ->
@@ -388,45 +251,7 @@ def mat.no(tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Ter
 # ---
 
 def efq.rn(x: Bk.Term, -ds: List<&2, Bk.Def>, -q: Bk.Quan) -> {El.Eval.redex(ds, q, Bk.Term.Efq{}, x) == None{} : Maybe<Bk.Term>}:
-  match x:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  Vt.term.at.f(0n, Maybe<Bk.Term>, x, u => El.Eval.redex(ds, q, Bk.Term.Efq{}, u), _ => None{}, _ => r => {r == None{} : Maybe<Bk.Term>}, _ => {==}, {==}, _ => {==})
 
 def efq.no(tree: Bool, +ds: List<&2, Bk.Def>, -e: List<&2, Bk.Term>, +q: Bk.Quan, +x: Bk.Term, +ys: List<&2, El.Arg>, hv: Vx(tree, ds, q, x)) ->
   EN(tree, ds, El.Term.spine(Con{El.Arg{q, x}, ys}, El.Term.subst(Bk.Term.Efq{}, e, 0n)), W.WP(Bk.Term.Efq{}, e, Con{El.Arg{q, x}, ys})):

@@ -9,7 +9,6 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as Nu
 import ../../../Shared/proofs/numop.bend as Q
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -22,6 +21,9 @@ import ./sim_val.bend as Sv
 import ./sim_node.bend as Nd
 import ./sim_make.bend as Mk
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/view_pick.bend as P
+import ../../Native/proofs/view.bend as Nv
+import ../../../Shared/proofs/nums.bend as Nms
 
 # Numbers
 # -------
@@ -32,8 +34,8 @@ def U32.low(u: U32) -> Bool:
       b
 
 def even.low(+n: Nat) -> {U32.low(U32.from_nat(Nat.double(n))) == False{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(Nat.double(n)), U32{Nu.from(32n, Nat.double(n))}, Nu.u32.from(Nat.double(n))) : {U32.low(_) == False{} : Bool}
-  %Equal.sym(Word(32n), Nu.from(32n, Nat.double(n)), WCon{False{}, Nu.from(31n, n)}, Q.from.double(n, 31n)) : {U32.low(U32{_}) == False{} : Bool}
+  %Equal.sym(U32, U32.from_nat(Nat.double(n)), U32{Nu.from(Nms.n32(), Nat.double(n))}, Nu.u32.from(Nat.double(n))) : {U32.low(_) == False{} : Bool}
+  %Equal.sym(Word(Nms.n32()), Nu.from(Nms.n32(), Nat.double(n)), WCon{False{}, Nu.from(Nms.n31(), n)}, Q.from.double(n, Nms.n31())) : {U32.low(U32{_}) == False{} : Bool}
   {==}
 
 def not.one(b: Bool, +u: U32, low: {U32.low(u) == False{} : Bool}, e: {U32.is_eq(u, 1) == b : Bool}) -> {b == False{} : Bool}:
@@ -102,69 +104,12 @@ def run.arr(k: Nat, +a: Nat, +s: Nat, +u: Bool) -> {Run(Some{Nt.Wd.arr{a, s, k, 
       {==}
 
 def run.is(w: Nt.Wd, known: Is.known(w)) -> {Run(Some{w}) == Some{Tree.seen(w)} : Maybe<&2, Nt.Wd>}:
-  match w:
-    case Nt.Wd.arr{+a, +s, +k, +uw1777}:
-      run.arr(k, a, s, uw1777)
-    case Nt.Wd.none{}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.none{}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.none{}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.none{}}) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.hdr{+a, +b}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.hdr{a, b}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.hdr{a, b}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.hdr{a, b}}) == Some{Nt.Wd.hdr{a, b}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.fwd{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.fwd{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.fwd{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.fwd{a}}) == Some{Nt.Wd.fwd{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.adr{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.adr{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.adr{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.adr{a}}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.num{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.num{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.num{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.num{a}}) == Some{Nt.Wd.num{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.slot{+a, +b}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.slot{a, b}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.slot{a, b}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.slot{a, b}}) == Some{Nt.Wd.slot{a, b}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.raw{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.raw{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.raw{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.raw{a}}) == Some{Nt.Wd.raw{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.flat{+a, +b}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.flat{a, b}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.flat{a, b}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.flat{a, b}}) == Some{Nt.Wd.flat{a, b}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.ptr{+a, +b, +c, +uw1778}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.ptr{a, b, c, uw1778}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.ptr{a, b, c, uw1778}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.ptr{a, b, c, uw1778}}) == Some{Nt.Wd.ptr{a, b, c, uw1778}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.ctor{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.ctor{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.ctor{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.ctor{a}}) == Some{Nt.Wd.ctor{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.odd{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.odd{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.odd{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.odd{a}}) == Some{Nt.Wd.odd{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.lab{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.lab{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.lab{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.lab{a}}) == Some{Nt.Wd.lab{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.rfl{}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.rfl{}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.rfl{}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.rfl{}}) == Some{Nt.Wd.rfl{}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.opq{}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.opq{}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.opq{}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.opq{}}) == Some{Nt.Wd.opq{}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.nil{}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.nil{}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.nil{}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.nil{}}) == Some{Nt.Wd.nil{}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.nat{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.nat{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.nat{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.nat{a}}) == Some{Nt.Wd.nat{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.word{+a, +b}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.word{a, b}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.word{a, b}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.word{a, b}}) == Some{Nt.Wd.word{a, b}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.u32{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.u32{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.u32{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.u32{a}}) == Some{Nt.Wd.u32{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.fun{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.fun{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.fun{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.fun{a}}) == Some{Nt.Wd.fun{a}} : Maybe<&2, Nt.Wd>}
-      {==}
-    case Nt.Wd.exp{+a}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, Nt.Wd.exp{a}, Nt.Wd.none{}), Some{False{}}, known) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{Nt.Wd.exp{a}}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{Nt.Wd.exp{a}}) == Some{Nt.Wd.exp{a}} : Maybe<&2, Nt.Wd>}
-      {==}
+  Nv.wd.at.f(Nms.n17(), Type, w,
+    u => Is.known(u) -> {Run(Some{u}) == Some{Tree.seen(u)} : Maybe<&2, Nt.Wd>},
+    u => {Nt.Test.run(Nt.Test.arr{}, u, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>} -> {Run(Some{u}) == Some{u} : Maybe<&2, Nt.Wd>},
+    _ => R => R,
+    +u => k0 => (%Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.arr{}, u, Nt.Wd.none{}), Some{False{}}, k0) : {Nt.Exp.if.run(_, Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.rel{Nt.Rel.eq{}}, Nt.Exp.op.run(Nt.Op.count{}, Some{u}, Some{Nt.Wd.none{}}), Some{Sl.Wd.of(Fl.Val.u32{1})}), Some{Cell.leaf()}, Some{Cell.node()}), Some{u}) == Some{u} : Maybe<&2, Nt.Wd>}; {==}),
+    {==}, +a => +s => +k => +u0 => _ => run.arr(k, a, s, u0))(known)
 
 def seen.run(t: Sl.Tree, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +w: Nt.Wd, g: {Nt.Exp.run(e, ls, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}, known: Is.known(w)) ->
   {Nt.Exp.run(Sl.Exp.seen(t, e), ls, m, gs, pages) == Some{Seen(t, w)} : Maybe<&2, Nt.Wd>}:
@@ -267,94 +212,15 @@ def Is.none(t: Sl.Tree) -> Bool:
       False{}
 
 def whole.known(w: Nt.Wd, whole: Ss.T(Nd.Wd.is_whole(w))) -> Is.known(w):
-  match w:
-    case Nt.Wd.none{}:
-      K.ff(Is.known(Nt.Wd.none{}), whole)
-    case Nt.Wd.hdr{+a, +b}:
-      K.ff(Is.known(Nt.Wd.hdr{a, b}), whole)
-    case Nt.Wd.fwd{+a}:
-      K.ff(Is.known(Nt.Wd.fwd{a}), whole)
-    case Nt.Wd.adr{+a}:
-      K.ff(Is.known(Nt.Wd.adr{a}), whole)
-    case Nt.Wd.num{+a}:
-      K.ff(Is.known(Nt.Wd.num{a}), whole)
-    case Nt.Wd.slot{+a, +b}:
-      K.ff(Is.known(Nt.Wd.slot{a, b}), whole)
-    case Nt.Wd.raw{+a}:
-      K.ff(Is.known(Nt.Wd.raw{a}), whole)
-    case Nt.Wd.flat{+a, +b}:
-      K.ff(Is.known(Nt.Wd.flat{a, b}), whole)
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.arr{+a, +b, +c, +uw1779}:
-      K.ff(Is.known(Nt.Wd.arr{a, b, c, uw1779}), whole)
+  h = Nv.wd.at.f(Nms.n21(), Data, w,
+    u => P.mask.f(Nd.Wd.is_whole(u), Data, {Some{False{}} == Some{False{}} : Maybe<&2, Bool>}, Is.known(u)),
+    _ => {Some{False{}} == Some{False{}} : Maybe<&2, Bool>},
+    _ => R => R, _ => {==}, {==}, Unit{})
+  (%whole : P.mask.f(_, Data, {Some{False{}} == Some{False{}} : Maybe<&2, Bool>}, Is.known(w)); h)
 
 def whole.seen(w: Nt.Wd, whole: Ss.T(Nd.Wd.is_whole(w))) -> {Tree.seen(w) == w : Nt.Wd}:
-  match w:
-    case Nt.Wd.none{}:
-      K.ff({Tree.seen(Nt.Wd.none{}) == Nt.Wd.none{} : Nt.Wd}, whole)
-    case Nt.Wd.hdr{+a, +b}:
-      K.ff({Tree.seen(Nt.Wd.hdr{a, b}) == Nt.Wd.hdr{a, b} : Nt.Wd}, whole)
-    case Nt.Wd.fwd{+a}:
-      K.ff({Tree.seen(Nt.Wd.fwd{a}) == Nt.Wd.fwd{a} : Nt.Wd}, whole)
-    case Nt.Wd.adr{+a}:
-      K.ff({Tree.seen(Nt.Wd.adr{a}) == Nt.Wd.adr{a} : Nt.Wd}, whole)
-    case Nt.Wd.num{+a}:
-      K.ff({Tree.seen(Nt.Wd.num{a}) == Nt.Wd.num{a} : Nt.Wd}, whole)
-    case Nt.Wd.slot{+a, +b}:
-      K.ff({Tree.seen(Nt.Wd.slot{a, b}) == Nt.Wd.slot{a, b} : Nt.Wd}, whole)
-    case Nt.Wd.raw{+a}:
-      K.ff({Tree.seen(Nt.Wd.raw{a}) == Nt.Wd.raw{a} : Nt.Wd}, whole)
-    case Nt.Wd.flat{+a, +b}:
-      K.ff({Tree.seen(Nt.Wd.flat{a, b}) == Nt.Wd.flat{a, b} : Nt.Wd}, whole)
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.arr{+a, +b, +c, +uw1780}:
-      K.ff({Tree.seen(Nt.Wd.arr{a, b, c, uw1780}) == Nt.Wd.arr{a, b, c, uw1780} : Nt.Wd}, whole)
+  h = Nv.wd.at.f(Nms.n21(), Nt.Wd, w, u => P.mask.f(Nd.Wd.is_whole(u), Nt.Wd, u, Tree.seen(u)), u => u, u => r => {r == u : Nt.Wd}, _ => {==}, {==}, Unit{})
+  (%whole : {P.mask.f(_, Nt.Wd, w, Tree.seen(w)) == w : Nt.Wd}; h)
 
 def cell.tree.known(z: Gc.Tree, +a: Nat, +u: Bool, whole: Ss.T(Nd.Is.whole(z))) -> Is.known(Sv.Tree.cell(z, a, u)):
   match z:
@@ -411,10 +277,10 @@ def seen.by(-P: @-w: Nt.Wd -> Data, t: Sl.Tree, +w: Nt.Wd, +c: Nt.Wd, +c0: Nt.Wd
       %Equal.sym(Nt.Wd, Tree.seen(Nt.Wd.arr{b, s, n, u}), c0, q) : P(_)
       two
 
-def no.name(+k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, e: {Nm.Name.same(j, k) == False{} : Bool}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
-  Np.name.sym(j, k, (%Np.same.is(j, k) : {_ == False{} : Bool}; e))
+def no.name(+k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, e: {Sd.Name.same(j, k) == False{} : Bool}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
+  Np.name.sym(j, k, (%Np.name.and(j, True{}, k) : {_ == False{} : Bool}; e))
 
-def named.none(b: Bool, c: Bool, +j: List<&2, Word(8n)>, e1: {Nm.Name.same(j, Sl.Name.leaf()) == b : Bool}, e2: {Nm.Name.same(j, Sl.Name.node()) == c : Bool}, e: {Sl.Tree.or(Sl.Tree.if(b, Sl.Tree.leaf{}), Sl.Tree.if(c, Sl.Tree.node{})) == Sl.Tree.none{} : Sl.Tree}) ->
+def named.none(b: Bool, c: Bool, +j: List<&2, Word(8n)>, e1: {Sd.Name.same(j, Sl.Name.leaf()) == b : Bool}, e2: {Sd.Name.same(j, Sl.Name.node()) == c : Bool}, e: {Sl.Tree.or(Sl.Tree.if(b, Sl.Tree.leaf{}), Sl.Tree.if(c, Sl.Tree.node{})) == Sl.Tree.none{} : Sl.Tree}) ->
   Gc.And({Sd.Name.is_eq(Sl.Name.leaf(), j) == False{} : Bool}, {Sd.Name.is_eq(Sl.Name.node(), j) == False{} : Bool}):
   match b c:
     case False{} False{}:
@@ -436,7 +302,7 @@ def other.of(+k: Maybe<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, n: Gc.An
 
 def other(+k: Maybe<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, h: Gc.And({Sl.Tree.named(j) == Sl.Tree.none{} : Sl.Tree}, Gc.Alt({k == Some{Sl.Name.leaf()} : Maybe<&2, List<&2, Word(8n)>>}, {k == Some{Sl.Name.node()} : Maybe<&2, List<&2, Word(8n)>>}))) -> {Nt.Label.is(k, j) == False{} : Bool}:
   (e, n) = h
-  other.of(k, j, named.none(Nm.Name.same(j, Sl.Name.leaf()), Nm.Name.same(j, Sl.Name.node()), j, {==}, {==}, e), n)
+  other.of(k, j, named.none(Sd.Name.same(j, Sl.Name.leaf()), Sd.Name.same(j, Sl.Name.node()), j, {==}, {==}, e), n)
 
 # LAW: the test Test.ctor says of the value v what Flow says
 def test.ctor(+v: Fl.Val, +j: List<&2, Word(8n)>, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Test.run(Nt.Test.ctor{j}, Seen(Sl.Tree.named(j), Sv.Val.word(v, a)), Nt.Wd.none{}) == Some{Nt.Label.is(Sv.View.label(Fl.Val.view(v)), j)} : Maybe<&2, Bool>}:

@@ -6,6 +6,9 @@
 # run_sites.bend.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../Code/proofs/view.bend as Vc
+import ../../Flow/proofs/view.bend as Vf
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
@@ -98,42 +101,20 @@ def syms.fill(ls: List<&2, Ps.Lv>, i: Nat) -> {Lvs.syms(Ps.Lvs.fill(ls, i)) == L
       Equal.cong(List<&2, Fa.Sym>, List<&2, Fa.Sym>, xs => Con{Lv.sym(l), xs}, Lvs.syms(Ps.Lvs.fill(rest, p)), Lvs.syms(rest), syms.fill(rest, p))
 
 def env.fill(+ls: List<&2, Ps.Lv>, a: Cd.Atom) -> {Env.is(Ps.Atom.fill(ls, a)) == Env.is(ls) : Fa.Env()}:
-  match a:
-    case Cd.Atom.loc{+i}:
-      Equal.cong(List<&2, Fa.Sym>, Fa.Env(), xs => L.pushes(Fa.Sym, xs, Ls.Levels.none(Fa.Sym)), Lvs.syms(Ps.Lvs.fill(ls, i)), Lvs.syms(ls), syms.fill(ls, i))
-    case Cd.Atom.lab{_}:
-      {==}
-    case Cd.Atom.rfl{}:
-      {==}
-    case Cd.Atom.opq{}:
-      {==}
-    case Cd.Atom.nil{}:
-      {==}
-    case Cd.Atom.glo{_}:
-      {==}
-    case Cd.Atom.bad{}:
-      {==}
+  Vc.atom.except(0n, Fa.Env(), a,
+    a => Env.is(Ps.Atom.fill(ls, a)),
+    a => Env.is(ls), {==},
+    +i => Equal.cong(List<&2, Fa.Sym>, Fa.Env(), xs => L.pushes(Fa.Sym, xs, Ls.Levels.none(Fa.Sym)), Lvs.syms(Ps.Lvs.fill(ls, i)), Lvs.syms(ls), syms.fill(ls, i)))
 
 # Atoms
 # -----
 
 # what an atom of K is
 def env.sym(+ls: List<&2, Ps.Lv>, a: Cd.Atom) -> {Fa.Env.sym(Env.is(ls), a) == Lv.sym(Ps.Atom.lv(ls, a)) : Fa.Sym}:
-  match a:
-    case Cd.Atom.loc{+i}:
-      Equal.trans(Fa.Sym, Fa.Env.sym(Env.is(ls), Cd.Atom.loc{i}), L.get(Fa.Sym, Lvs.syms(ls), i, Fa.Sym.imm(Fl.Val.nil{})), Lv.sym(Ps.Lvs.at(ls, i)), L.list.at(Fa.Sym, Lvs.syms(ls), i, Fa.Sym.imm(Fl.Val.nil{})), syms.get(ls, i))
-    case Cd.Atom.lab{_}:
-      {==}
-    case Cd.Atom.rfl{}:
-      {==}
-    case Cd.Atom.opq{}:
-      {==}
-    case Cd.Atom.nil{}:
-      {==}
-    case Cd.Atom.glo{_}:
-      {==}
-    case Cd.Atom.bad{}:
-      {==}
+  Vc.atom.except(0n, Fa.Sym, a,
+    a => Fa.Env.sym(Env.is(ls), a),
+    a => Lv.sym(Ps.Atom.lv(ls, a)), {==},
+    +i => Equal.trans(Fa.Sym, Fa.Env.sym(Env.is(ls), Cd.Atom.loc{i}), L.get(Fa.Sym, Lvs.syms(ls), i, Fa.Sym.imm(Fl.Val.nil{})), Lv.sym(Ps.Lvs.at(ls, i)), L.list.at(Fa.Sym, Lvs.syms(ls), i, Fa.Sym.imm(Fl.Val.nil{})), syms.get(ls, i)))
 
 def atom.is(+ls: List<&2, Ps.Lv>, +a: Cd.Atom) -> {Fa.Atom.flat(Env.is(ls), a) == C.Atom.at(ls, a) : Fl.Atom}:
   %Equal.sym(Fa.Sym, Fa.Env.sym(Env.is(ls), a), Lv.sym(Ps.Atom.lv(ls, a)), env.sym(ls, a)) : {Fa.Sym.at(_) == C.Atom.at(ls, a) : Fl.Atom}
@@ -455,10 +436,10 @@ def num.one(a: Nat, +u: Nat) -> {Nat.add(Nat.add(a, 1n), u) == 1n+Nat.add(a, u) 
       Equal.cong(Nat, Nat, z => 1n+z, Nat.add(Nat.add(p, 1n), u), 1n+Nat.add(p, u), num.one(p, u))
 
 def num.two(+a: Nat, +b: Nat, +u: Nat) -> {Nat.add(Nat.add(a, b), u) == Nat.add(b, Nat.add(a, u)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(a, b), u), Nat.add(a, Nat.add(b, u)), Nat.add(b, Nat.add(a, u)), W.add.assoc(a, b, u), W.add.swap(a, b, u))
+  Equal.trans(Nat, Nat.add(Nat.add(a, b), u), Nat.add(a, Nat.add(b, u)), Nat.add(b, Nat.add(a, u)), Kt.add.assoc(a, b, u), W.add.swap(a, b, u))
 
 def num.push(+a: Nat, +b: Nat, +u: Nat) -> {Nat.add(Nat.add(a, 1n+b), u) == Nat.add(b, 1n+Nat.add(a, u)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(a, 1n+b), u), 1n+Nat.add(b, Nat.add(a, u)), Nat.add(b, 1n+Nat.add(a, u)), num.two(a, 1n+b, u), Equal.sym(Nat, Nat.add(b, 1n+Nat.add(a, u)), 1n+Nat.add(b, Nat.add(a, u)), W.add.succ(b, Nat.add(a, u))))
+  Equal.trans(Nat, Nat.add(Nat.add(a, 1n+b), u), 1n+Nat.add(b, Nat.add(a, u)), Nat.add(b, 1n+Nat.add(a, u)), num.two(a, 1n+b, u), Equal.sym(Nat, Nat.add(b, 1n+Nat.add(a, u)), 1n+Nat.add(b, Nat.add(a, u)), Kt.add.succ(b, Nat.add(a, u))))
 
 # Frames
 # ------
@@ -771,33 +752,9 @@ def test.of(x: Fl.Atom, -f: Fl.Atom -> Fl.Code -> Fl.Code, ok: Fl.Val -> Bool, -
       test.if(ok(v), c2, o, ls, n, bs, u, ok(v), ok2(v), {==}, g(v), h2(v, e))
 
 def rfl.same(v: Fl.Val) -> {Ps.Val.is_rfl(v) == Fa.Val.is_rfl(v) : Bool}:
-  match v:
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{_, _}:
-      {==}
+  Vf.val.eq(Bool, v,
+    v => Ps.Val.is_rfl(v),
+    v => Fa.Val.is_rfl(v), {==})
 
 def data.go(+a: Cd.Atom, +c2: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, h1: @+i: Nat -> @e: {C.Atom.at(ls, a) == Fl.Atom.loc{i} : Fl.Atom} -> Gives(c2, o, ls, n),
   h2: @+v: Fl.Val -> @e: {C.Atom.at(ls, a) == Fl.Atom.imm{v} : Fl.Atom} -> @k: {Fl.Val.is_data(v) == True{} : Bool} -> Gives(c2, o, ls, n)) -> {Fa.Code.flat(Cd.Code.data{a, c2}, o, Env.is(ls), n, bs, u) == Out(Cd.Code.data{a, c2}, o, ls, n, bs, u) : Fa.Flat}:

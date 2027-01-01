@@ -9,9 +9,11 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/vals.bend as Vs
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
+import ../../Flow/proofs/view.bend as Fv
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -57,231 +59,74 @@ def Ext(g: Fl.Val, g2: Fl.Val) -> Data:
       Unit
 
 def ext.refl(g: Fl.Val) -> Ext(g, g):
-  match g:
-    case Fl.Val.con{_, x}:
-      ({==}, ext.refl(x))
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
+  Fv.val.con.ind(~Unit, ~(_ => z => Ext(z, z)), ~(_ => Unit), ~(+_ => Unit{}), ~(+_ => +_ => +_ => ih => ({==}, ih)), ~(+_ => {==}), Unit{}, g)
+
+def ext.trans.step(+a: Fl.Val, +g1: Fl.Val, +b: Fl.Val, +h1: Fl.Val, +c: Fl.Val, +k1: Fl.Val, x: Ext(Fl.Val.con{a, g1}, Fl.Val.con{b, h1}), y: Ext(Fl.Val.con{b, h1}, Fl.Val.con{c, k1}), ih: @+h0: Fl.Val -> @+k0: Fl.Val -> Ext(g1, h0) -> Ext(h0, k0) -> Ext(g1, k0)) -> Ext(Fl.Val.con{a, g1}, Fl.Val.con{c, k1}):
+  (p, q) = x
+  (r, s) = y
+  (Equal.trans(Fl.Val, a, b, c, p, r), ih(h1, k1, q, s))
+
+def ext.trans.Goal(ctx: Unit, z: Fl.Val, r: (Fl.Val -> Data)) -> Type:
+  @+h0: Fl.Val -> @+k0: Fl.Val -> Ext(z, h0) -> Ext(h0, k0) -> r(k0)
+
+def ext.trans.cons(+ctx: Unit, +a: Fl.Val, +g1: Fl.Val, ih: ext.trans.Goal(ctx, g1, k0 => Ext(g1, k0))) ->
+  ext.trans.Goal(ctx, Fl.Val.con{a, g1}, k0 => Ext(Fl.Val.con{a, g1}, k0)):
+  +h0 => +k0 => x0 => y0 =>
+    Fv.val.at.f(12n, Data, h0, u => Ext(Fl.Val.con{a, g1}, u), _ => Empty,
+      u => r0 => r0 -> Ext(u, k0) -> Ext(Fl.Val.con{a, g1}, k0),
+      _ => ex => _ => Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), ex), {==},
+      b => h1 => x1 => y1 =>
+        Fv.val.at.f(12n, Data, k0, w => Ext(Fl.Val.con{b, h1}, w), _ => Empty,
+          w => r1 => Ext(Fl.Val.con{a, g1}, Fl.Val.con{b, h1}) -> r1 -> Ext(Fl.Val.con{a, g1}, w),
+          w => _ => ey => Empty.absurd(Ext(Fl.Val.con{a, g1}, w), ey), {==},
+          c => k1 => x2 => y2 => ext.trans.step(a, g1, b, h1, c, k1, x2, y2, ih))(x1, y1))(x0, y0)
 
 def ext.trans(g: Fl.Val, h: Fl.Val, k: Fl.Val, x: Ext(g, h), y: Ext(h, k)) -> Ext(g, k):
-  match g h k:
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.con{+c, +k1}:
-      (p, q) = x
-      (r, s) = y
-      (Equal.trans(Fl.Val, a, b, c, p, r), ext.trans(g1, h1, k1, q, s))
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.lab{_}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.rfl{}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.opq{}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.tup{_, _, _}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.ctor{_, _}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.nat{_}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.u32{_}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.word{_, _}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.odd{_}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.fun{_, _}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.exp{_, _}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} Fl.Val.nil{}:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k), y)
-    case Fl.Val.con{+a, +g1} Fl.Val.lab{_} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.rfl{} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.opq{} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.tup{_, _, _} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.ctor{_, _} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.nat{_} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.u32{_} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.word{_, _} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.odd{_} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.fun{_, _} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.exp{_, _} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.con{+a, +g1} Fl.Val.nil{} +k0:
-      Empty.absurd(Ext(Fl.Val.con{a, g1}, k0), x)
-    case Fl.Val.lab{_} _ _:
-      Unit{}
-    case Fl.Val.rfl{} _ _:
-      Unit{}
-    case Fl.Val.opq{} _ _:
-      Unit{}
-    case Fl.Val.tup{_, _, _} _ _:
-      Unit{}
-    case Fl.Val.ctor{_, _} _ _:
-      Unit{}
-    case Fl.Val.nat{_} _ _:
-      Unit{}
-    case Fl.Val.u32{_} _ _:
-      Unit{}
-    case Fl.Val.word{_, _} _ _:
-      Unit{}
-    case Fl.Val.odd{_} _ _:
-      Unit{}
-    case Fl.Val.fun{_, _} _ _:
-      Unit{}
-    case Fl.Val.exp{_, _} _ _:
-      Unit{}
-    case Fl.Val.nil{} _ _:
-      Unit{}
+  Fv.val.con.rec(~Unit, ~(Fl.Val -> Data), ~(_ => z => k0 => Ext(z, k0)), ~(_ => _ => _ => Unit),
+    ~ext.trans.Goal,
+    ~(+_ => +_ => +_ => +_ => _ => _ => Unit{}),
+    ~ext.trans.cons,
+    ~(+_ => {==}), Unit{}, g)(h, k, x, y)
 
 def ext.snoc(g: Fl.Val, +x: Fl.Val) -> Ext(g, Fl.Val.snoc(g, x)):
-  match g:
-    case Fl.Val.con{_, +g1}:
-      ({==}, ext.snoc(g1, x))
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
+  Fv.val.con.ind(~Fl.Val, ~(x0 => z => Ext(z, Fl.Val.snoc(z, x0))), ~(_ => Unit), ~(+_ => Unit{}), ~(+_ => +_ => +_ => ih => ({==}, ih)), ~(+_ => {==}), x, g)
 
 def ext.app(g: Fl.Val, +x: Fl.Val) -> Ext(g, Fl.Val.append(g, x)):
-  match g:
-    case Fl.Val.con{_, +g1}:
-      ({==}, ext.app(g1, x))
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.nat{_}:
-      Unit{}
-    case Fl.Val.u32{_}:
-      Unit{}
-    case Fl.Val.word{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
+  Fv.val.con.ind(~Fl.Val, ~(x0 => z => Ext(z, Fl.Val.append(z, x0))), ~(_ => Unit), ~(+_ => Unit{}), ~(+_ => +_ => +_ => ih => ({==}, ih)), ~(+_ => {==}), x, g)
 
 def none.at(-G: Type, -x: Fl.Val, h: {None{} == Some{x} : Mv()}) -> G:
   K.none.some(Fl.Val, G, x, h)
 
-def ext.at(g: Fl.Val, h: Fl.Val, i: Nat, +v: Fl.Val, x: Ext(g, h), e: {Fl.Val.at(g, i) == Some{v} : Mv()}) -> {Fl.Val.at(h, i) == Some{v} : Mv()}:
-  match g h i:
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} 0n:
+def ext.at.step(+a: Fl.Val, +g1: Fl.Val, +b: Fl.Val, +h1: Fl.Val, i: Nat, +v: Fl.Val, x: Ext(Fl.Val.con{a, g1}, Fl.Val.con{b, h1}), e: {Fl.Val.at(Fl.Val.con{a, g1}, i) == Some{v} : Mv()}, ih: @+h0: Fl.Val -> @+j: Nat -> Ext(g1, h0) -> {Fl.Val.at(g1, j) == Some{v} : Mv()} -> {Fl.Val.at(h0, j) == Some{v} : Mv()}) -> {Fl.Val.at(Fl.Val.con{b, h1}, i) == Some{v} : Mv()}:
+  match i:
+    case 0n:
       (p, _) = x
       %p : {Some{_} == Some{v} : Mv()}
       e
-    case Fl.Val.con{+a, +g1} Fl.Val.con{+b, +h1} 1n+(+j):
+    case 1n+(+j):
       (_, q) = x
-      ext.at(g1, h1, j, v, q, e)
-    case Fl.Val.con{+a, +g1} Fl.Val.lab{_} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.rfl{} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.opq{} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.tup{_, _, _} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.ctor{_, _} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.nat{_} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.u32{_} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.word{_, _} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.odd{_} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.fun{_, _} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.exp{_, _} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.con{+a, +g1} Fl.Val.nil{} +j:
-      Empty.absurd({Fl.Val.at(h, j) == Some{v} : Mv()}, x)
-    case Fl.Val.lab{_} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.rfl{} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.opq{} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.tup{_, _, _} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.ctor{_, _} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.nat{_} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.u32{_} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.word{_, _} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.odd{_} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.fun{_, _} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.exp{_, _} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
-    case Fl.Val.nil{} +h0 +j:
-      none.at({Fl.Val.at(h0, j) == Some{v} : Mv()}, v, e)
+      ih(h1, j, q, e)
+
+def ext.at.Goal(v0: Fl.Val, z: Fl.Val, r: (Nat -> Mv())) -> Type:
+  @+h0: Fl.Val -> @+j: Nat -> Ext(z, h0) -> {r(j) == Some{v0} : Mv()} -> {Fl.Val.at(h0, j) == Some{v0} : Mv()}
+
+def ext.at.cons(+v0: Fl.Val, +a: Fl.Val, +g1: Fl.Val, ih: ext.at.Goal(v0, g1, j => Fl.Val.at(g1, j))) ->
+  ext.at.Goal(v0, Fl.Val.con{a, g1}, j => Fl.Val.at(Fl.Val.con{a, g1}, j)):
+  +h0 => +j => x0 => e0 =>
+    Fv.val.at.f(12n, Data, h0, u => Ext(Fl.Val.con{a, g1}, u), _ => Empty,
+      u => r0 => r0 -> {Fl.Val.at(Fl.Val.con{a, g1}, j) == Some{v0} : Mv()} -> {Fl.Val.at(u, j) == Some{v0} : Mv()},
+      u => ex => _ => Empty.absurd({Fl.Val.at(u, j) == Some{v0} : Mv()}, ex), {==},
+      b => h1 => x1 => e1 => ext.at.step(a, g1, b, h1, j, v0, x1, e1, ih))(x0, e0)
+
+def ext.at.base(+v0: Fl.Val, +u: Fl.Val) -> ext.at.Goal(v0, u, j => None{}):
+  +h0 => +j => _ => e0 => none.at({Fl.Val.at(h0, j) == Some{v0} : Mv()}, v0, e0)
+
+def ext.at(g: Fl.Val, h: Fl.Val, i: Nat, +v: Fl.Val, x: Ext(g, h), e: {Fl.Val.at(g, i) == Some{v} : Mv()}) -> {Fl.Val.at(h, i) == Some{v} : Mv()}:
+  Fv.val.con.rec(~Fl.Val, ~(Nat -> Mv()), ~(_ => z => j => Fl.Val.at(z, j)), ~(_ => _ => _ => None{}),
+    ~ext.at.Goal,
+    ~ext.at.base,
+    ~ext.at.cons,
+    ~(+_ => {==}), v, g)(h, i, x, e)
 
 def ext.val(+g: Fl.Val, +h: Fl.Val, a: Fl.Atom, +v: Fl.Val, x: Ext(g, h), e: {Fl.Atom.val(g, a) == Some{v} : Mv()}) -> {Fl.Atom.val(h, a) == Some{v} : Mv()}:
   match a:
@@ -291,149 +136,19 @@ def ext.val(+g: Fl.Val, +h: Fl.Val, a: Fl.Atom, +v: Fl.Val, x: Ext(g, h), e: {Fl
       e
 
 def len.snoc(g: Fl.Val, +x: Fl.Val) -> {Fl.Val.length(Fl.Val.snoc(g, x)) == 1n+Fl.Val.length(g) : Nat}:
-  match g:
-    case Fl.Val.con{_, +g1}:
-      Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.snoc(g1, x)), 1n+Fl.Val.length(g1), len.snoc(g1, x))
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.length.snoc(g, x)
 
 def len.app(g: Fl.Val, +x: Fl.Val) -> {Fl.Val.length(Fl.Val.append(g, x)) == Nat.add(Fl.Val.length(g), Fl.Val.length(x)) : Nat}:
-  match g:
-    case Fl.Val.con{_, +g1}:
-      Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.append(g1, x)), Nat.add(Fl.Val.length(g1), Fl.Val.length(x)), len.app(g1, x))
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.length.append(g, x)
 
 def at.app(g: Fl.Val, +v: Fl.Val, +x: Fl.Val) -> {Fl.Val.at(Fl.Val.append(g, Fl.Val.con{v, x}), Fl.Val.length(g)) == Some{v} : Mv()}:
-  match g:
-    case Fl.Val.con{_, +g1}:
-      at.app(g1, v, x)
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.at.append(g, v, x)
 
 def app.snoc(g: Fl.Val, +v: Fl.Val, +x: Fl.Val) -> {Fl.Val.append(Fl.Val.snoc(g, v), x) == Fl.Val.append(g, Fl.Val.con{v, x}) : Fl.Val}:
-  match g:
-    case Fl.Val.con{+a, +g1}:
-      Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a, y}, Fl.Val.append(Fl.Val.snoc(g1, v), x), Fl.Val.append(g1, Fl.Val.con{v, x}), app.snoc(g1, v, x))
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.append.snoc(g, v, x)
 
 def snoc.app(g: Fl.Val, +v: Fl.Val) -> {Fl.Val.append(g, Fl.Val.con{v, Fl.Val.nil{}}) == Fl.Val.snoc(g, v) : Fl.Val}:
-  match g:
-    case Fl.Val.con{+a, +g1}:
-      Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a, y}, Fl.Val.append(g1, Fl.Val.con{v, Fl.Val.nil{}}), Fl.Val.snoc(g1, v), snoc.app(g1, v))
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.append.one(g, v)
 
 # Atoms
 # -----
@@ -467,33 +182,7 @@ def nil.is(a: Fl.Atom, e: {Fl.Atom.is_nil(a) == True{} : Bool}) -> {a == Fl.Atom
     case Fl.Atom.loc{+i}:
       K.ff({Fl.Atom.loc{i} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
     case Fl.Atom.imm{v}:
-      match v:
-        case Fl.Val.lab{+k1}:
-          K.ff({Fl.Atom.imm{Fl.Val.lab{k1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.rfl{}:
-          K.ff({Fl.Atom.imm{Fl.Val.rfl{}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.opq{}:
-          K.ff({Fl.Atom.imm{Fl.Val.opq{}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.tup{+q1, +a1, +b1}:
-          K.ff({Fl.Atom.imm{Fl.Val.tup{q1, a1, b1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.ctor{+k1, +vs1}:
-          K.ff({Fl.Atom.imm{Fl.Val.ctor{k1, vs1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.nat{+n1}:
-          K.ff({Fl.Atom.imm{Fl.Val.nat{n1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.u32{+u1}:
-          K.ff({Fl.Atom.imm{Fl.Val.u32{u1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.word{+n1, +w1}:
-          K.ff({Fl.Atom.imm{Fl.Val.word{n1, w1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.odd{+k1}:
-          K.ff({Fl.Atom.imm{Fl.Val.odd{k1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.fun{+f1, +vs1}:
-          K.ff({Fl.Atom.imm{Fl.Val.fun{f1, vs1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.exp{+f1, +vs1}:
-          K.ff({Fl.Atom.imm{Fl.Val.exp{f1, vs1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
-        case Fl.Val.nil{}:
-          {==}
-        case Fl.Val.con{+a1, +b1}:
-          K.ff({Fl.Atom.imm{Fl.Val.con{a1, b1}} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e)
+      Fv.val.at(11n, v, z => Fl.Atom.is_nil(Fl.Atom.imm{z}), z => {Fl.Atom.imm{z} == Fl.Atom.imm{Fl.Val.nil{}} : Fl.Atom}, e, {==}, _ => {==})
 
 def val.at.nil(+g: Fl.Val, +b: Fl.Atom, +y: Fl.Val, +h: {Fl.Atom.val(g, b) == Some{y} : Maybe<&2, Fl.Val>}, e: {Fl.Atom.is_nil(b) == True{} : Bool}) -> {y == Fl.Val.nil{} : Fl.Val}:
   Equal.sym(Fl.Val, Fl.Val.nil{}, y, K.some.inj(Fl.Val, Fl.Val.nil{}, y, (%nil.is(b, e) : {Fl.Atom.val(g, _) == Some{y} : Maybe<&2, Fl.Val>}; h)))
@@ -587,18 +276,6 @@ def vals.hold(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, +vs: Fl.Val, h: Va
       Empty.absurd({Fl.Atom.vals(g, Con{b, bs1}) == Some{vs} : Mv()}, h)
     case Con{+a, +as1} Nil{}:
       Empty.absurd({Fl.Atom.vals(g, Nil{}) == Some{vs} : Mv()}, h)
-
-def vals.len(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, h: Vals(as, e, bs, g)) -> {List.length(&2, Fl.Atom, as) == List.length(&2, Fl.Atom, bs) : Nat}:
-  match as bs:
-    case Nil{} Nil{}:
-      {==}
-    case Con{+a, +as1} Con{+b, +bs1}:
-      (_, q) = h
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Fl.Atom, as1), List.length(&2, Fl.Atom, bs1), vals.len(as1, e, bs1, g, q))
-    case Nil{} Con{+b, +bs1}:
-      Empty.absurd({0n == 1n+List.length(&2, Fl.Atom, bs1) : Nat}, h)
-    case Con{+a, +as1} Nil{}:
-      Empty.absurd({1n+List.length(&2, Fl.Atom, as1) == 0n : Nat}, h)
 
 # an atom that is a term
 def term.get.go(m: Maybe<&2, Fl.Val>, +q: Maybe<&2, Fl.Val>, -G: Type, e: {q == m : Mv()}, h: T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, m, Fl.Val.nil{}))), k: @+v: Fl.Val -> @a: {q == Some{v} : Mv()} -> @b: T(Fl.Val.is_term(v)) -> G) -> G:

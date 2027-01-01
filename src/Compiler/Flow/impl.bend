@@ -4,7 +4,6 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../Code/impl.bend as Cd
-import ../Names/impl.bend as Nm
 import ../Native/impl.bend as Nt
 
 # Flow
@@ -1210,7 +1209,7 @@ def Arm.room.if(leaf: Bool) -> Nat:
 def Arm.room(k: List<&2, Word(8n)>, r: Nat) -> Nat:
   match r:
     case 1n:
-      Arm.room.if(Nm.Name.same(k, Name.leaf()))
+      Arm.room.if(Sd.Name.same(k, Name.leaf()))
     case _:
       0n
 

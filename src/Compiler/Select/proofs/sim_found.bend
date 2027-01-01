@@ -24,17 +24,6 @@ def View(+w: Fl.Way, +b: Maybe<&2, Fl.Block>, +vs: Fl.Val, +fs: List<&2, Fl.Fram
       Gc.And({Nt.Bool.is_eq(d, d2) == False{} : Bool}, {Ss.Block.step(w, b, vs, fs) == Fl.Step.stuck{} : Fl.Step})))))))),
     Hp.Ex(Nt.Fn, f0 => Hp.Ex(Fl.Code, c => Gc.And({b == Some{Fl.Block{f0, w, Fl.Val.length(vs), c}} : Maybe<&2, Fl.Block>}, {Ss.Block.step(w, b, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step})))))
 
-def bool.eq(a: Bool, b: Bool, h: Ss.T(Nt.Bool.is_eq(a, b))) -> {a == b : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
-
 def goes(+w: Fl.Way, +b: Maybe<&2, Fl.Block>, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +f0: Nt.Fn, +c: Fl.Code, e: {b == Some{Fl.Block{f0, w, Fl.Val.length(vs), c}} : Maybe<&2, Fl.Block>}, s: {Ss.Block.step(w, b, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step}) -> View(w, b, vs, fs):
   Inr{Inr{(f0, (c, (e, s)))}}
 

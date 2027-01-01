@@ -9,9 +9,11 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
+import ../../Code/spec.bend as Ks
 import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ./kit.bend as K
+import ./calm.bend as Ca
 import ./size.bend as Sz
 import ./peak.bend as Pk
 import ./pick.bend as P
@@ -549,10 +551,147 @@ def Bo(t: Bk.Term, +kf: List<&2, Cd.Frame>) -> Nat:
 def Rm(-w: Nat, -ds: List<&2, Bk.Def>, -t: Bk.Term, +kf: List<&2, Cd.Frame>) -> Data:
   Sigma<&2, &2, Nat, i => Sigma<&2, &2, Bk.Term, u => K.P2({El.Eval.run(i, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}, Pk.Hw(w, Bo(u, kf)))>>
 
+# the frames when the machine goes on from s to u, by its last step
+def Near(-kd: List<&2, Cd.Def>, -s: Cd.Step, -u: Cd.Step, -fs: List<&2, Cd.Frame>) -> Data:
+  Sigma<&2, &2, Nat, m => K.P2({K.Step.after(kd, Cd.State.run(m, kd, s)) == Some{fs} : Maybe<&2, List<&2, Cd.Frame>>}, {Cd.State.run(1n+m, kd, s) == u : Cd.Step})>
+
+def run.last(+i: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, +t: Cd.State, e: {Cd.State.run(i, kd, s) == Cd.Step.next{t} : Cd.Step}) -> {Cd.State.run(1n+i, kd, s) == Cd.State.step(kd, t) : Cd.Step}:
+  %K.add_zero(i) : {Cd.State.run(1n+_, kd, s) == Cd.State.step(kd, t) : Cd.Step}
+  %K.add_succ(i, 0n) : {Cd.State.run(_, kd, s) == Cd.State.step(kd, t) : Cd.Step}
+  %Equal.sym(Cd.Step, Cd.State.run(Nat.add(i, 1n), kd, s), Cd.State.run(1n, kd, Cd.State.run(i, kd, s)), K.run_add(i, 1n, kd, s)) : {_ == Cd.State.step(kd, t) : Cd.Step}
+  %Equal.sym(Cd.Step, Cd.State.run(i, kd, s), Cd.Step.next{t}, e) : {Cd.State.run(1n, kd, _) == Cd.State.step(kd, t) : Cd.Step}
+  {==}
+
+def near.last(-kd: List<&2, Cd.Def>, -s: Cd.Step, -u: Cd.Step, -fs: List<&2, Cd.Frame>, h: Ca.Last(kd, s, u, fs)) -> Near(kd, s, u, fs):
+  (j, (_, g)) = h
+  (j, g)
+
+def near.of(+kd: List<&2, Cd.Def>, +s: Cd.Step, +t: Cd.State, -w: Nat, p: K.KP(kd, s, Cd.Step.next{t}, w)) -> Near(kd, s, Cd.State.step(kd, t), K.State.after(kd, t)):
+  (+i, e) = p
+  +r = {K.run.of(i, kd, s, Cd.Step.next{t}, w, e) : {Cd.State.run(i, kd, s) == Cd.Step.next{t} : Cd.Step}}
+  (i, ((%Equal.sym(Cd.Step, Cd.State.run(i, kd, s), Cd.Step.next{t}, r) : {K.Step.after(kd, _) == Some{K.State.after(kd, t)} : Maybe<&2, List<&2, Cd.Frame>>}; {==}), run.last(i, kd, s, t, r)))
+
+# a call can be stuck at once. The frames before it are right too
+def Lands(s2: Cf, -ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step) -> Data:
+  match s2:
+    case Cf.cal{+f, +q, +x, +fs}:
+      Sigma<&2, &2, List<&2, Fr>, gs => K.P2(FsOk(gs, ds), Near(Nv.Book.code(ds), s, kst(ds, Cf.cal{f, q, x, fs}, kf), kfs(Nv.Sigs.of(ds), gs, kf)))>
+    case _:
+      Gh.Tt()
+
+# the machine gets stuck from s: on frames that are right, or with no step
+type Halts<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step> is Data:
+  Halts.on{gs: List<&2, Fr>, ok: FsOk(gs, ds), k: K.KG(Nv.Book.code(ds), s, kfs(Nv.Sigs.of(ds), gs, kf))}
+  Halts.now{e: {s == Cd.Step.stuck{} : Cd.Step}}
+
+# Frames on the way
+# -----------------
+
+# the raw code of the term u starts
+def raw(+ds: List<&2, Bk.Def>, u: Bk.Term, +es: Gh.G, fs: List<&2, Cd.Frame>) -> Cd.Step:
+  +o = xo(Nv.Sigs.of(ds), u, es)
+  N.St(N.rw(o), xe(o, Gh.val(Nv.Sigs.of(ds), es)), fs)
+
+# L are the frames of a state that is right, or those of the arguments of a call
+type Lf<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -L: List<&2, Cd.Frame>> is Data:
+  Lf.fr{gs: List<&2, Fr>, ok: FsOk(gs, ds), e: {L == kfs(Nv.Sigs.of(ds), gs, kf) : List<&2, Cd.Frame>}}
+  Lf.sp{k: List<&2, Word(8n)>, v: Bk.Term, d: Bool, fl: List<&2, Bool>, rs: List<&2, SI>, es: Gh.G, fs: List<&2, Fr>, hd: DefOk(ds, k, v), hs: Gh.we(es, ds), hf: FsOk(fs, ds), hc: CntOk(bln(fl), rs, v),
+    e: {L == spf(Nv.Sigs.of(ds), rs, es, k, Con{d, fl}, kfs(Nv.Sigs.of(ds), fs, kf)) : List<&2, Cd.Frame>}}
+
+def dl.bln(R: Gh.G) -> {bln(dl(R)) == rln(R) : Nat}:
+  match R:
+    case Gh.G.arg{_, _, +b}:
+      Equal.cong(Nat, Nat, z => 1n+z, bln(dl(b)), rln(b), dl.bln(b))
+    case Gh.G.opq{_}:
+      {==}
+    case Gh.G.fun{_, _}:
+      {==}
+    case Gh.G.par{_, _, _, _, _}:
+      {==}
+    case Gh.G.bad{_}:
+      {==}
+    case Gh.G.thk{_, _}:
+      {==}
+    case Gh.G.lab{_}:
+      {==}
+    case Gh.G.rfl{}:
+      {==}
+    case Gh.G.tup{_, _, _}:
+      {==}
+    case Gh.G.ref{_, _}:
+      {==}
+    case Gh.G.nil{}:
+      {==}
+    case Gh.G.con{_, _, _}:
+      {==}
+
+# the frame f waits for a dead value, which stays raw
+def DdOk(f: Fr, -ds: List<&2, Bk.Def>) -> Data:
+  match f:
+    case Fr.fun{Bk.Quan.Q0{}, +f0}:
+      K.P2({Gh.full(f0) == True{} : Bool}, Gh.wf(f0, ds))
+    case Fr.fun0{Bk.Quan.Q0{}, k, v}:
+      DefOk(ds, k, v)
+    case Fr.sl{k, +v, +R, Bk.Quan.Q0{}, rest, es}:
+      K.P2(DefOk(ds, k, v), K.P2(Gh.wa(R, ds), K.P2(Gh.we(es, ds), CntOk(rln(R), rest, v))))
+    case Fr.let{Bk.Quan.Q0{}, _, es}:
+      Gh.we(es, ds)
+    case Fr.tupb{Bk.Quan.Q0{}, _, es}:
+      Gh.we(es, ds)
+    case _:
+      Empty
+
+# s comes to the raw code of a dead argument
+type Raws<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step> is Data:
+  Raws.of{u: Bk.Term, es: Gh.G, f: Fr, fs: List<&2, Fr>, hs: Gh.we(es, ds), ho: DdOk(f, ds), hf: FsOk(fs, ds), h: Ca.Stays(Nv.Book.code(ds), s, raw(ds, u, es, kfr(Nv.Sigs.of(ds), f, kfs(Nv.Sigs.of(ds), fs, kf))))}
+
+# Which frames get a value on the way from s to t. Each one can go on with a type
+type Mid<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step, -t: Cd.Step> is Data:
+  # none
+  Mid.goes{h: Ca.Goes(Nv.Book.code(ds), s, t)}
+  # only by the last step
+  Mid.last{L: List<&2, Cd.Frame>, ok: Lf<ds, kf, L>, h: Ca.Last(Nv.Book.code(ds), s, t, L)}
+  Mid.raw{h: Raws<ds, kf, s>}
+  # s is stuck
+  Mid.now{e: {s == Cd.Step.stuck{} : Cd.Step}}
+  # the constant that g is
+  Mid.lit{g: Gh.G, X: Cd.Val, fs: List<&2, Fr>, hg: {Gh.full(g) == True{} : Bool}, hc: {Ks.Val.is_const(Gh.val(Nv.Sigs.of(ds), g)) == True{} : Bool}, hw: Gh.wf(g, ds), hf: FsOk(fs, ds), h: Ca.Stays(Nv.Book.code(ds), s, N.St(Cd.Code.lit{Gh.val(Nv.Sigs.of(ds), g)}, X, kfs(Nv.Sigs.of(ds), fs, kf)))}
+
+# the way to a call
+type Pre<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cd.Step, -t: Cd.Step> is Data:
+  Pre.stays{h: Ca.Stays(Nv.Book.code(ds), s, t)}
+  Pre.raw{h: Raws<ds, kf, s>}
+
+def mid.fr(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, -s: Cd.Step, -t: Cd.Step, +fs: List<&2, Fr>, hf: FsOk(fs, ds), h: Ca.Last(Nv.Book.code(ds), s, t, kfs(Nv.Sigs.of(ds), fs, kf))) -> Mid<ds, kf, s, t>:
+  Mid.last{kfs(Nv.Sigs.of(ds), fs, kf), Lf.fr{fs, hf, {==}}, h}
+
+def mid.pre(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, +s: Cd.Step, +c: Cd.Step, -t: Cd.Step, p: Pre<ds, kf, s, c>, h: Ca.Goes(Nv.Book.code(ds), c, t)) -> Mid<ds, kf, s, t>:
+  match p:
+    case Pre.stays{g}:
+      Mid.goes{Ca.stays.goes(Nv.Book.code(ds), s, c, t, g, h)}
+    case Pre.raw{g}:
+      Mid.raw{g}
+
+def mid.pre.last(+ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, +s: Cd.Step, +c: Cd.Step, -t: Cd.Step, +L: List<&2, Cd.Frame>, ok: Lf<ds, kf, L>, p: Pre<ds, kf, s, c>, h: Ca.Last(Nv.Book.code(ds), c, t, L)) -> Mid<ds, kf, s, t>:
+  match p:
+    case Pre.stays{g}:
+      Mid.last{L, ok, Ca.last.trans(Nv.Book.code(ds), s, c, t, L, g, h)}
+    case Pre.raw{g}:
+      Mid.raw{g}
+
 # What the state s does next. w: the most words that the machine holds where a
 # block ends, on the way to s2; b: a term that Eval gets to has room for them
 type Res<-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: Cf> is Data:
-  Res.go{s2: Cf, nf: {isfin(s) == False{} : Bool}, ok: Ok(s2, ds), w: Nat, b: Gh.Imp(als(s) && als(s2), Rm(w, ds, tms(s), kf)), k: K.KE(Nv.Book.code(ds), kst(ds, s, kf), kst(ds, s2, kf), w), r: Rv(als(s), als(s2), ds, tms(s), mw(s), tms(s2), mw(s2))}
-  Res.stuck{w: Nat, k: K.KP(Nv.Book.code(ds), kst(ds, s, kf), Cd.Step.stuck{}, w), r: Gh.Imp(als(s), Ev.Stk(ds, tms(s)))}
+  Res.go{s2: Cf, nf: {isfin(s) == False{} : Bool}, ok: Ok(s2, ds), w: Nat, b: Gh.Imp(als(s) && als(s2), Rm(w, ds, tms(s), kf)), k: K.KE(Nv.Book.code(ds), kst(ds, s, kf), kst(ds, s2, kf), w), r: Rv(als(s), als(s2), ds, tms(s), mw(s), tms(s2), mw(s2)), l: Lands(s2, ds, kf, kst(ds, s, kf)), m: Mid<ds, kf, kst(ds, s, kf), kst(ds, s2, kf)>}
+  Res.stuck{w: Nat, k: K.KP(Nv.Book.code(ds), kst(ds, s, kf), Cd.Step.stuck{}, w), r: Gh.Imp(als(s), Ev.Stk(ds, tms(s))), h: Halts<ds, kf, kst(ds, s, kf)>, m: Mid<ds, kf, kst(ds, s, kf), Cd.Step.stuck{}>}
   # it is a value, with no frame
   Res.fin{g: Gh.G, hf: {Gh.full(g) == True{} : Bool}, hw: Gh.wf(g, ds), e: {s == Cf.ret{g, Nil{}} : Cf}}
+
+# s gets stuck in the middle of a block
+def res.stuck(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cf, +fs: List<&2, Fr>, +hf: FsOk(fs, ds), +h: K.KH(Nv.Book.code(ds), kst(ds, s, kf), kfs(Nv.Sigs.of(ds), fs, kf)), r: Gh.Imp(als(s), Ev.Stk(ds, tms(s)))) -> Res<ds, kf, s>:
+  Res.stuck{0n, K.kh.kr(Nv.Book.code(ds), kst(ds, s, kf), kfs(Nv.Sigs.of(ds), fs, kf), h), r, Halts.on{fs, hf, K.kh.kg(Nv.Book.code(ds), kst(ds, s, kf), kfs(Nv.Sigs.of(ds), fs, kf), h)},
+    mid.fr(ds, kf, kst(ds, s, kf), Cd.Step.stuck{}, fs, hf, Ca.last.kh(Nv.Book.code(ds), kst(ds, s, kf), kfs(Nv.Sigs.of(ds), fs, kf), h))}
+
+# s has no step
+def res.now(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cf, +e: {kst(ds, s, kf) == Cd.Step.stuck{} : Cd.Step}, r: Gh.Imp(als(s), Ev.Stk(ds, tms(s)))) -> Res<ds, kf, s>:
+  Res.stuck{0n, K.kr.at(Nv.Book.code(ds), kst(ds, s, kf), Cd.Step.stuck{}, e), r, Halts.now{e}, Mid.now{e}}

@@ -4,13 +4,17 @@
 // also of the programs of src/server.bend and src/front.bend, and src/Book/scripts/Write.lean writes its pruned book. Then bin/seed.wasm, the last trusted
 // binary, compiles that, and the result compiles it again, so that our compiler's own
 // optimizations apply to it. By next_binary (src/Joining/SelfHost.lean), this gives the binary
-// that the interpreter would write. Each of the two compiles runs in two engines, bun's
+// that the interpreter would write. The new binary also compiles the SPIR-V compiler, which then
+// compiles itself, and src/coordinator.bend, the program that runs a pair. Nothing here compares
+// the defs of these two with those of the judged book. Each compile runs in two engines, bun's
 // JavaScriptCore and node's V8, which must write the same bytes. On success, they become
-// bin/seed.wasm, and the solver of the book bin/solver.wasm (src/Solver/scripts/accepted.ts).
+// bin/seed.wasm, bin/seed.spirv and bin/coordinator.wasm, and the solver of the book
+// bin/solver.wasm (src/Solver/scripts/accepted.ts).
 //
 //   [KERNEL=1] [FRESH=1] [BEND=1] bun tools/selfhost.ts WORK
 //
-// BEND=1 is src/Front/lower.ts's: `bend -o` makes the books, and not our own parser.
+// BEND=1 is src/Front/lower.ts's: `bend -o` makes the books, and not our own parser. Our own always makes
+// those of the SPIR-V compiler and of the coordinator, with REACH=1, for the coordinator imports laws and not their proofs.
 // KERNEL=1 and FRESH=1 are verdict.ts's: who judges the proofs, and whether it is a verdict or only
 // a forecast. A binary to commit needs FRESH=1.
 
@@ -18,7 +22,7 @@
 
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { getMain, getPart } from "../src/Front/lower.ts";
+import { getFront, getMain, getPart } from "../src/Front/lower.ts";
 import { writeBin } from "../src/Solver/scripts/accepted.ts";
 import { getArgs, getFileHash, getLake, HOST, REPO, run, SEED } from "../src/Shared/shared.ts";
 
@@ -63,14 +67,14 @@ run(
   }),
 );
 
-// the file of what a module writes for the pruned book, in each engine at once
+// the file of what a module writes for a book, in each engine at once
 // It has no def %steps, so the compiler does not ask the solver; a checked compile needs that def, and a book not pruned: with the defs that types name.
-const getBinary = async (module: string, name: string): Promise<string> => {
+const getBinary = async (module: string, input: string, name: string): Promise<string> => {
   const start = performance.now();
   const outputs = await Promise.all(
     ENGINES.map(async ([engine, cmd]) => {
-      const output = at(`${name}.${engine}.wasm`);
-      const child = Bun.spawn([cmd, HOST, module, at("main.book"), output], { stdout: "ignore", stderr: "inherit" });
+      const output = at(`${engine}.${name}`);
+      const child = Bun.spawn([cmd, HOST, module, input, output], { stdout: "ignore", stderr: "inherit" });
       if ((await child.exited) !== 0) stop(`${engine}: ${module} has no result`);
       return output;
     }),
@@ -79,10 +83,20 @@ const getBinary = async (module: string, name: string): Promise<string> => {
   console.log(`${name}: the same bytes in each engine, ${Math.round(performance.now() - start)} ms`);
   return outputs[0] ?? stop("no engine");
 };
-const next = await getBinary(await getBinary(SEED, "first"), "second");
+// the book of only the defs that the main of a file needs
+const getBook = (file: string, name: string): string => {
+  run({ ...getFront(join(REPO, file), at(name)), env: { ...process.env, REACH: "1" } });
+  return at(name);
+};
+const next = await getBinary(await getBinary(SEED, at("main.book"), "first.wasm"), at("main.book"), "second.wasm");
+const compiler = getBook("src/Targets/Spirv/tests/compile.bend", "spirv.book");
+const spirv = await getBinary(await getBinary(next, compiler, "spirv.wasm"), compiler, "seed.spirv");
+const coordinator = await getBinary(next, getBook("src/coordinator.bend", "coordinator.book"), "coordinator.wasm");
 if (getFileHash(book) !== hash) stop("the book changed during the run");
 const kept = getFileHash(next) === getFileHash(SEED);
 copyFileSync(next, SEED);
+copyFileSync(spirv, join(REPO, "bin/seed.spirv"));
+copyFileSync(coordinator, join(REPO, "bin/coordinator.wasm"));
 writeBin(hash);
 console.log(
   `bin/seed.wasm: ${readFileSync(SEED).length} bytes${kept ? ", as before" : ""}, from the book ${hash}`,

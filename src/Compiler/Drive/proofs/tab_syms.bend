@@ -2,6 +2,7 @@
 # ======================================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
@@ -294,25 +295,25 @@ def fail.end(b: Dr.Abs, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Ma
       (us, (+ys, ((a, (c, l)), _))) = h
       (us, (ys, ((a, (c, W.le.trans(D.Held.size(ys), w, Nat.add(W.cost(xs), w), l, W.le.more(W.cost(xs), w)))), Unit{})))
 
-def none.end(-ss: List<&2, Dr.Sym>, +b: Dr.Abs, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, +w: Nat, -xs: Cd.Val, d: R.Is(Some{Cd.Val.nil{}}, xs), h: A.Out(b, p => A.Any(p), x, env, r, hole, q, w)) ->
+def none.end(+b: Dr.Abs, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, +w: Nat, -xs: Cd.Val, d: R.Is(Some{Cd.Val.nil{}}, xs), h: A.Out(b, p => A.Any(p), x, env, r, hole, q, w)) ->
   A.SymsOut(Dr.AbsSyms{Nil{}, b}, x, env, r, hole, q, xs, Nat.add(W.cost(xs), w)):
   %K.some.inj(Cd.Val, Cd.Val.nil{}, xs, d) : A.SymsOut(Dr.AbsSyms{Nil{}, b}, x, env, r, hole, q, _, Nat.add(W.cost(_), w))
   A.weak(b, p => A.Any(p), p => R.Is(Some{Cd.Val.nil{}}, Cd.Val.nil{}), x, env, r, hole, q, w, w, W.le.refl(w), h, p => g => {==})
 
 # the symbols of a template for the symbols ss of the state, which stand for xs
-def syms.ok(n: Nat, +t: Dr.Tab, +bd: Bool, ss: List<&2, Dr.Sym>, +b: Dr.Abs, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +tk: R.TabOk(t, x, env, r), +q: Maybe<&2, D.Rho()>, +w: Nat, +xs: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs),
-  +h: A.Out(b, p => A.Any(p), x, env, r, hole, q, w)) -> A.SymsOut(Dr.Abs.syms(n, t, bd, ss, b), x, env, r, hole, q, xs, Nat.add(W.cost(xs), w)):
+def syms.ok(~limits: Cfg.Limits, n: Nat, +t: Dr.Tab, +bd: Bool, ss: List<&2, Dr.Sym>, +b: Dr.Abs, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +hole: Bool, +tk: R.TabOk(t, x, env, r), +q: Maybe<&2, D.Rho()>, +w: Nat, +xs: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs),
+  +h: A.Out(b, p => A.Any(p), x, env, r, hole, q, w)) -> A.SymsOut(Dr.Abs.syms(~limits, n, t, bd, ss, b), x, env, r, hole, q, xs, Nat.add(W.cost(xs), w)):
   match n ss:
     case 0n Nil{}:
-      none.end(Nil{}, b, x, env, r, hole, q, w, xs, d, h)
+      none.end(b, x, env, r, hole, q, w, xs, d, h)
     case 1n+_ Nil{}:
-      none.end(Nil{}, b, x, env, r, hole, q, w, xs, d, h)
+      none.end(b, x, env, r, hole, q, w, xs, d, h)
     case 0n Con{_, _}:
       fail.end(b, x, env, r, hole, q, w, xs, h)
     case 1n+(+m) Con{+s, +rest}:
-      N.cons.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, rest), z => A.SymsOut(Dr.Abs.syms(1n+m, t, bd, Con{s, rest}, b), x, env, r, hole, q, z, Nat.add(W.cost(z), w)), xs, d,
-        y => ys => i => j => (%W.cost.con(y, ys, w) : A.SymsOut(Dr.Abs.syms(1n+m, t, bd, Con{s, rest}, b), x, env, r, hole, q, Cd.Val.con{y, ys}, _);
-          visit.then(Dr.Abs.visit(s, t, bd, b), b, ks => b2 => Dr.Abs.syms(m, t, bd, ks, b2), b2 => Dr.Abs.syms(m, t, bd, rest, b2), x, env, r, hole, q, w, Nat.add(W.cost(ys), Nat.add(W.one(y), w)), y, ys,
-            A.visit.ok(s, t, bd, b, x, env, r, hole, q, w, y, i, tk, h),
-            ks => zs => e => syms.ok(m, t, bd, ks, b, x, env, r, hole, tk, q, w, zs, e, h),
-            b2 => q2 => o => syms.ok(m, t, bd, rest, b2, x, env, r, hole, tk, q2, Nat.add(W.one(y), w), ys, j, o))))
+      N.cons.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, rest), z => A.SymsOut(Dr.Abs.syms(~limits, 1n+m, t, bd, Con{s, rest}, b), x, env, r, hole, q, z, Nat.add(W.cost(z), w)), xs, d,
+        y => ys => i => j => (%W.cost.con(y, ys, w) : A.SymsOut(Dr.Abs.syms(~limits, 1n+m, t, bd, Con{s, rest}, b), x, env, r, hole, q, Cd.Val.con{y, ys}, _);
+          visit.then(Dr.Abs.visit(~limits, s, t, bd, b), b, ks => b2 => Dr.Abs.syms(~limits, m, t, bd, ks, b2), b2 => Dr.Abs.syms(~limits, m, t, bd, rest, b2), x, env, r, hole, q, w, Nat.add(W.cost(ys), Nat.add(W.one(y), w)), y, ys,
+            A.visit.ok(~limits, s, t, bd, b, x, env, r, hole, q, w, y, i, tk, h),
+            ks => zs => e => syms.ok(~limits, m, t, bd, ks, b, x, env, r, hole, tk, q, w, zs, e, h),
+            b2 => q2 => o => syms.ok(~limits, m, t, bd, rest, b2, x, env, r, hole, tk, q2, Nat.add(W.one(y), w), ys, j, o))))

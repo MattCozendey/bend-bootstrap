@@ -26,6 +26,7 @@ import ./walk_fast.bend as Fa
 import ./walk_new.bend as Wn
 import ./walks.bend as Ws
 import ./found.bend as Fo
+import ../../Flow/proofs/view.bend as Fv
 
 # The code of the block
 # ---------------------
@@ -66,33 +67,13 @@ def split.con(+u: Fl.Val, +r: Fl.Val, +ws: List<&2, Nt.Wd>, +n: Nat, +h: Ss.Here
       (u, (r, (w, (m, ({==}, (ew, ((K.and.l(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(r, Re.Place.held{}), good), hw), (K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(r, Re.Place.held{}), good), (K.succ.inj(Fl.Val.length(r), n, len), hs)))))))))
 
 def split(vs: Fl.Val, +ws: List<&2, Nt.Wd>, +n: Nat, +h: Ss.Here, +zk: Gc.Tree, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), len: {Fl.Val.length(vs) == 1n+n : Nat}, all: Ss.Here.all(h, Re.Trees.append(Re.Val.tree(vs, True{}), One(zk)), ws)) -> Split(vs, ws, n, h, zk):
-  match vs:
-    case Fl.Val.con{+u, +r}:
-      split.con(u, r, ws, n, h, zk, good, len, E.head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(r, True{}), One(zk)), ws, all))
-    case Fl.Val.nil{}:
-      K.zero.succ(Split(Fl.Val.nil{}, ws, n, h, zk), n, len)
-    case Fl.Val.lab{+k1}:
-      K.ff(Split(Fl.Val.lab{k1}, ws, n, h, zk), good)
-    case Fl.Val.rfl{}:
-      K.ff(Split(Fl.Val.rfl{}, ws, n, h, zk), good)
-    case Fl.Val.opq{}:
-      K.ff(Split(Fl.Val.opq{}, ws, n, h, zk), good)
-    case Fl.Val.tup{+k1, +k2, +k3}:
-      K.ff(Split(Fl.Val.tup{k1, k2, k3}, ws, n, h, zk), good)
-    case Fl.Val.ctor{+k1, +k2}:
-      K.ff(Split(Fl.Val.ctor{k1, k2}, ws, n, h, zk), good)
-    case Fl.Val.nat{+k1}:
-      K.ff(Split(Fl.Val.nat{k1}, ws, n, h, zk), good)
-    case Fl.Val.word{+k1, +k2}:
-      K.ff(Split(Fl.Val.word{k1, k2}, ws, n, h, zk), good)
-    case Fl.Val.u32{+k1}:
-      K.ff(Split(Fl.Val.u32{k1}, ws, n, h, zk), good)
-    case Fl.Val.odd{+k1}:
-      K.ff(Split(Fl.Val.odd{k1}, ws, n, h, zk), good)
-    case Fl.Val.fun{+k1, +k2}:
-      K.ff(Split(Fl.Val.fun{k1, k2}, ws, n, h, zk), good)
-    case Fl.Val.exp{+k1, +k2}:
-      K.ff(Split(Fl.Val.exp{k1, k2}, ws, n, h, zk), good)
+  Fv.val.at.f2(12n, 11n, Data, vs,
+    it => Ss.T(Re.Val.is_good(it, Re.Place.held{})),
+    _ => {False{} == True{} : Bool},
+    it => result => @+good: result -> @len: {Fl.Val.length(it) == 1n+n : Nat} -> @all: Ss.Here.all(h, Re.Trees.append(Re.Val.tree(it, True{}), One(zk)), ws) -> Split(it, ws, n, h, zk),
+    +it => +good => len => all => K.ff(Split(it, ws, n, h, zk), good), {==},
+    +u => +r => +good => len => all => split.con(u, r, ws, n, h, zk, good, len, E.head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(r, True{}), One(zk)), ws, all)),
+    +good => len => all => K.zero.succ(Split(Fl.Val.nil{}, ws, n, h, zk), n, len))(good, len, all)
 
 def Last(+vs: Fl.Val, +ws: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree) -> Data:
   K.P2({vs == Fl.Val.nil{} : Fl.Val}, Hp.Ex(Nt.Wd, w => K.P2({ws == [w] : List<&2, Nt.Wd>}, Ss.Here.holds(h, zk, w))))
@@ -103,33 +84,13 @@ def last.nil(+ws: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, all: E.Head(h, zk,
       ({==}, (w, ((%E.end(h, m, hs) : {ws == Con{w, _} : List<&2, Nt.Wd>}; ew), hw)))
 
 def last(vs: Fl.Val, +ws: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), len: {Fl.Val.length(vs) == 0n : Nat}, all: Ss.Here.all(h, Re.Trees.append(Re.Val.tree(vs, True{}), One(zk)), ws)) -> Last(vs, ws, h, zk):
-  match vs:
-    case Fl.Val.nil{}:
-      last.nil(ws, h, zk, E.head(h, zk, Gc.Tree.nil{}, ws, all))
-    case Fl.Val.con{+u, +r}:
-      K.zero.succ(Last(Fl.Val.con{u, r}, ws, h, zk), Fl.Val.length(r), Equal.sym(Nat, 1n+Fl.Val.length(r), 0n, len))
-    case Fl.Val.lab{+k1}:
-      K.ff(Last(Fl.Val.lab{k1}, ws, h, zk), good)
-    case Fl.Val.rfl{}:
-      K.ff(Last(Fl.Val.rfl{}, ws, h, zk), good)
-    case Fl.Val.opq{}:
-      K.ff(Last(Fl.Val.opq{}, ws, h, zk), good)
-    case Fl.Val.tup{+k1, +k2, +k3}:
-      K.ff(Last(Fl.Val.tup{k1, k2, k3}, ws, h, zk), good)
-    case Fl.Val.ctor{+k1, +k2}:
-      K.ff(Last(Fl.Val.ctor{k1, k2}, ws, h, zk), good)
-    case Fl.Val.nat{+k1}:
-      K.ff(Last(Fl.Val.nat{k1}, ws, h, zk), good)
-    case Fl.Val.word{+k1, +k2}:
-      K.ff(Last(Fl.Val.word{k1, k2}, ws, h, zk), good)
-    case Fl.Val.u32{+k1}:
-      K.ff(Last(Fl.Val.u32{k1}, ws, h, zk), good)
-    case Fl.Val.odd{+k1}:
-      K.ff(Last(Fl.Val.odd{k1}, ws, h, zk), good)
-    case Fl.Val.fun{+k1, +k2}:
-      K.ff(Last(Fl.Val.fun{k1, k2}, ws, h, zk), good)
-    case Fl.Val.exp{+k1, +k2}:
-      K.ff(Last(Fl.Val.exp{k1, k2}, ws, h, zk), good)
+  Fv.val.at.f2(11n, 12n, Data, vs,
+    it => Ss.T(Re.Val.is_good(it, Re.Place.held{})),
+    _ => {False{} == True{} : Bool},
+    it => result => @+good: result -> @len: {Fl.Val.length(it) == 0n : Nat} -> @all: Ss.Here.all(h, Re.Trees.append(Re.Val.tree(it, True{}), One(zk)), ws) -> Last(it, ws, h, zk),
+    +it => +good => len => all => K.ff(Last(it, ws, h, zk), good), {==},
+    +good => len => all => last.nil(ws, h, zk, E.head(h, zk, Gc.Tree.nil{}, ws, all)),
+    +u => +r => +good => len => all => K.zero.succ(Last(Fl.Val.con{u, r}, ws, h, zk), Fl.Val.length(r), Equal.sym(Nat, 1n+Fl.Val.length(r), 0n, len)))(good, len, all)
 
 # what the values are, by their first one and the rest
 def vs.eq(+vs: Fl.Val, +u: Fl.Val, +r: Fl.Val, +t: Fl.Val, +e: {vs == Fl.Val.con{u, r} : Fl.Val}, f: {r == t : Fl.Val}) -> {vs == Fl.Val.con{u, t} : Fl.Val}:
@@ -166,25 +127,25 @@ def new.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, 
   %Equal.sym(List<&2, Nt.Wd>, ws, [w0, w1, w2, wk], ew) : Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), Fl.Val.con{ty, Fl.Val.con{n, Fl.Val.con{v, Fl.Val.nil{}}}}, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), _, Ss.Here.state(h), Ss.Fix.fs(x)))
   new.at(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, ty, n, v, w0, w1, w2, wk, v1, v2, hk, (%ew : Sp.At(x, Pt.of(3n, _, h, Fl.Val.con{ty, Fl.Val.con{n, Fl.Val.con{v, Fl.Val.nil{}}}}, fs), Fl.Code.room(Sl.Code.new(fh, fl))); %ev : Sp.At(x, Pt.of(3n, ws, h, _, fs), Fl.Code.room(Sl.Code.new(fh, fl))); at))
 
-def new.s3(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +fits: Ss.T(Fl.Code.fits(Sl.Code.new(fh, fl), left)), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +at: Sp.At(x, Pt.of(3n, ws, h, vs, fs), Fl.Code.room(Sl.Code.new(fh, fl))), +ty: Fl.Val, +r0: Fl.Val, +w0: Nt.Wd, +m0: List<&2, Nt.Wd>, +ev0: {vs == Fl.Val.con{ty, r0} : Fl.Val}, +ew0: {ws == Con{w0, m0} : List<&2, Nt.Wd>}, +v0: Fa.Has(h, ty, w0), +n: Fl.Val, +r1: Fl.Val, +w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +ev1: {r0 == Fl.Val.con{n, r1} : Fl.Val}, +ew1: {m0 == Con{w1, m1} : List<&2, Nt.Wd>}, +v1: Fa.Has(h, n, w1), +v: Fl.Val, +r2: Fl.Val, +w2: Nt.Wd, +m2: List<&2, Nt.Wd>, +ev2: {r1 == Fl.Val.con{v, r2} : Fl.Val}, +ew2: {m1 == Con{w2, m2} : List<&2, Nt.Wd>}, +v2: Fa.Has(h, v, w2), s: Last(r2, m2, h, Re.Frames.tree(fs))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), vs, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), ws, Ss.Here.state(h), Ss.Fix.fs(x))):
+def new.s3(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +fits: Ss.T(Fl.Code.fits(Sl.Code.new(fh, fl), left)), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +at: Sp.At(x, Pt.of(3n, ws, h, vs, fs), Fl.Code.room(Sl.Code.new(fh, fl))), +ty: Fl.Val, +r0: Fl.Val, +w0: Nt.Wd, +m0: List<&2, Nt.Wd>, +ev0: {vs == Fl.Val.con{ty, r0} : Fl.Val}, +ew0: {ws == Con{w0, m0} : List<&2, Nt.Wd>}, +n: Fl.Val, +r1: Fl.Val, +w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +ev1: {r0 == Fl.Val.con{n, r1} : Fl.Val}, +ew1: {m0 == Con{w1, m1} : List<&2, Nt.Wd>}, +v1: Fa.Has(h, n, w1), +v: Fl.Val, +r2: Fl.Val, +w2: Nt.Wd, +m2: List<&2, Nt.Wd>, +ev2: {r1 == Fl.Val.con{v, r2} : Fl.Val}, +ew2: {m1 == Con{w2, m2} : List<&2, Nt.Wd>}, +v2: Fa.Has(h, v, w2), s: Last(r2, m2, h, Re.Frames.tree(fs))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), vs, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), ws, Ss.Here.state(h), Ss.Fix.fs(x))):
   match s:
     case Tuple{+el, Tuple{+wk, Tuple{+em, hk}}}:
       new.eq(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, ty, n, v, w0, w1, w2, wk, v1, v2, hk, vs, ws, vs.eq(vs, ty, r0, Fl.Val.con{n, Fl.Val.con{v, Fl.Val.nil{}}}, ev0, vs.eq(r0, n, r1, Fl.Val.con{v, Fl.Val.nil{}}, ev1, vs.eq(r1, v, r2, Fl.Val.nil{}, ev2, el))), ws.eq(ws, w0, m0, Con{w1, Con{w2, [wk]}}, ew0, ws.eq(m0, w1, m1, Con{w2, [wk]}, ew1, ws.eq(m1, w2, m2, [wk], ew2, em))), at)
 
-def new.s2(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +fits: Ss.T(Fl.Code.fits(Sl.Code.new(fh, fl), left)), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +at: Sp.At(x, Pt.of(3n, ws, h, vs, fs), Fl.Code.room(Sl.Code.new(fh, fl))), +ty: Fl.Val, +r0: Fl.Val, +w0: Nt.Wd, +m0: List<&2, Nt.Wd>, +ev0: {vs == Fl.Val.con{ty, r0} : Fl.Val}, +ew0: {ws == Con{w0, m0} : List<&2, Nt.Wd>}, +v0: Fa.Has(h, ty, w0), +n: Fl.Val, +r1: Fl.Val, +w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +ev1: {r0 == Fl.Val.con{n, r1} : Fl.Val}, +ew1: {m0 == Con{w1, m1} : List<&2, Nt.Wd>}, +v1: Fa.Has(h, n, w1), s: Split(r1, m1, 0n, h, Re.Frames.tree(fs))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), vs, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), ws, Ss.Here.state(h), Ss.Fix.fs(x))):
+def new.s2(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +fits: Ss.T(Fl.Code.fits(Sl.Code.new(fh, fl), left)), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +at: Sp.At(x, Pt.of(3n, ws, h, vs, fs), Fl.Code.room(Sl.Code.new(fh, fl))), +ty: Fl.Val, +r0: Fl.Val, +w0: Nt.Wd, +m0: List<&2, Nt.Wd>, +ev0: {vs == Fl.Val.con{ty, r0} : Fl.Val}, +ew0: {ws == Con{w0, m0} : List<&2, Nt.Wd>}, +n: Fl.Val, +r1: Fl.Val, +w1: Nt.Wd, +m1: List<&2, Nt.Wd>, +ev1: {r0 == Fl.Val.con{n, r1} : Fl.Val}, +ew1: {m0 == Con{w1, m1} : List<&2, Nt.Wd>}, +v1: Fa.Has(h, n, w1), s: Split(r1, m1, 0n, h, Re.Frames.tree(fs))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), vs, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), ws, Ss.Here.state(h), Ss.Fix.fs(x))):
   match s:
     case Tuple{+v, Tuple{+r2, Tuple{+w2, Tuple{+m2, Tuple{+ev2, Tuple{+ew2, Tuple{+v2, Tuple{gr, Tuple{len, all}}}}}}}}}:
-      new.s3(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, vs, ws, at, ty, r0, w0, m0, ev0, ew0, v0, n, r1, w1, m1, ev1, ew1, v1, v, r2, w2, m2, ev2, ew2, v2, last(r2, m2, h, Re.Frames.tree(fs), gr, len, all))
+      new.s3(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, vs, ws, at, ty, r0, w0, m0, ev0, ew0, n, r1, w1, m1, ev1, ew1, v1, v, r2, w2, m2, ev2, ew2, v2, last(r2, m2, h, Re.Frames.tree(fs), gr, len, all))
 
-def new.s1(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +fits: Ss.T(Fl.Code.fits(Sl.Code.new(fh, fl), left)), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +at: Sp.At(x, Pt.of(3n, ws, h, vs, fs), Fl.Code.room(Sl.Code.new(fh, fl))), +ty: Fl.Val, +r0: Fl.Val, +w0: Nt.Wd, +m0: List<&2, Nt.Wd>, +ev0: {vs == Fl.Val.con{ty, r0} : Fl.Val}, +ew0: {ws == Con{w0, m0} : List<&2, Nt.Wd>}, +v0: Fa.Has(h, ty, w0), s: Split(r0, m0, 1n, h, Re.Frames.tree(fs))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), vs, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), ws, Ss.Here.state(h), Ss.Fix.fs(x))):
+def new.s1(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +fits: Ss.T(Fl.Code.fits(Sl.Code.new(fh, fl), left)), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +at: Sp.At(x, Pt.of(3n, ws, h, vs, fs), Fl.Code.room(Sl.Code.new(fh, fl))), +ty: Fl.Val, +r0: Fl.Val, +w0: Nt.Wd, +m0: List<&2, Nt.Wd>, +ev0: {vs == Fl.Val.con{ty, r0} : Fl.Val}, +ew0: {ws == Con{w0, m0} : List<&2, Nt.Wd>}, s: Split(r0, m0, 1n, h, Re.Frames.tree(fs))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), vs, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), ws, Ss.Here.state(h), Ss.Fix.fs(x))):
   match s:
     case Tuple{+n, Tuple{+r1, Tuple{+w1, Tuple{+m1, Tuple{+ev1, Tuple{+ew1, Tuple{+v1, Tuple{gr, Tuple{len, all}}}}}}}}}:
-      new.s2(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, vs, ws, at, ty, r0, w0, m0, ev0, ew0, v0, n, r1, w1, m1, ev1, ew1, v1, split(r1, m1, 0n, h, Re.Frames.tree(fs), gr, len, all))
+      new.s2(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, vs, ws, at, ty, r0, w0, m0, ev0, ew0, n, r1, w1, m1, ev1, ew1, v1, split(r1, m1, 0n, h, Re.Frames.tree(fs), gr, len, all))
 
 def new.s0(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +fits: Ss.T(Fl.Code.fits(Sl.Code.new(fh, fl), left)), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +at: Sp.At(x, Pt.of(3n, ws, h, vs, fs), Fl.Code.room(Sl.Code.new(fh, fl))), s: Split(vs, ws, 2n, h, Re.Frames.tree(fs))) -> Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), vs, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), ws, Ss.Here.state(h), Ss.Fix.fs(x))):
   match s:
     case Tuple{+ty, Tuple{+r0, Tuple{+w0, Tuple{+m0, Tuple{+ev0, Tuple{+ew0, Tuple{+v0, Tuple{gr, Tuple{len, all}}}}}}}}}:
-      new.s1(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, vs, ws, at, ty, r0, w0, m0, ev0, ew0, v0, split(r0, m0, 1n, h, Re.Frames.tree(fs), gr, len, all))
+      new.s1(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, vs, ws, at, ty, r0, w0, m0, ev0, ew0, split(r0, m0, 1n, h, Re.Frames.tree(fs), gr, len, all))
 
 def new(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +left: Nat, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +fits: Ss.T(Fl.Code.fits(Sl.Code.new(fh, fl), left)), +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +at: Sp.At(x, Pt.of(3n, ws, h, vs, fs), Fl.Code.room(Sl.Code.new(fh, fl))), +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), +len: {Fl.Val.length(vs) == 3n : Nat}, all: Ss.Here.all(h, Re.Trees.append(Re.Val.tree(vs, True{}), One(Re.Frames.tree(fs))), ws)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, q, Fl.Step.next{Fl.State{Sl.Code.new(fh, fl), vs, fs}}, Nt.Ins.run(q, Sl.New.fast(Slow(Sl.Code.new(fh, fl), 3n, 4n), Slow(Sl.Code.new(fh, fl), 3n, 5n)), ws, Ss.Here.state(h), Ss.Fix.fs(x))):
   new.s0(x, fine, left, q, h, live, fh, fl, fr, find, f1, f2, fits, fs, gf, vs, ws, at, split(vs, ws, 2n, h, Re.Frames.tree(fs), good, len, all))

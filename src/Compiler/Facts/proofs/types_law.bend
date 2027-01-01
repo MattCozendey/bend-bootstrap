@@ -6,6 +6,7 @@
 # whose two parts have types that hold no array either. So, part by part, no ALeaf or ANode is ever in it.
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -59,20 +60,6 @@ type Free<-ds: List<&2, Bk.Def>, -tab: Nm.Trie<F.Fam>, -w: Bk.Term> is Data:
 # Bools
 # -----
 
-def or.false.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({True{} == False{} : Bool}, h)
-    case False{}:
-      {==}
-
-def or.false.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
-
 # x below y, where y is False
 def hle.false(x: Bool, -y: Bool, h: {O.Hold.le(x, y) == True{} : Bool}, g: {y == False{} : Bool}) -> {x == False{} : Bool}:
   match x:
@@ -81,13 +68,31 @@ def hle.false(x: Bool, -y: Bool, h: {O.Hold.le(x, y) == True{} : Bool}, g: {y ==
     case False{}:
       {==}
 
+def labels.hold.l(ks: List<&2, List<&2, Word(8n)>>, hit: Bool, h: {F.Labels.hold.go(ks, hit) == False{} : Bool}) -> {hit == False{} : Bool}:
+  match ks hit:
+    case _ False{}:
+      {==}
+    case Nil{} True{}:
+      K.ft({True{} == False{} : Bool}, h)
+    case Con{_, _} True{}:
+      K.ft({True{} == False{} : Bool}, h)
+
+def labels.hold.r(ks: List<&2, List<&2, Word(8n)>>, hit: Bool, h: {F.Labels.hold.go(ks, hit) == False{} : Bool}) -> {F.Labels.hold(ks) == False{} : Bool}:
+  match ks hit:
+    case _ False{}:
+      h
+    case Nil{} True{}:
+      K.ft({F.Labels.hold(Nil{}) == False{} : Bool}, h)
+    case Con{x, r} True{}:
+      K.ft({F.Labels.hold(Con{x, r}) == False{} : Bool}, h)
+
 def labels.at(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +eb: {Sd.Name.is_eq(j, k) == b : Bool}, hk: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool},
   +hl: {F.Labels.hold(Con{j, rest}) == False{} : Bool}, rec: {Th.Names.has(rest, k) == True{} : Bool} -> {F.Labels.hold(Con{k, Nil{}}) == False{} : Bool}) -> {F.Labels.hold(Con{k, Nil{}}) == False{} : Bool}:
   match b:
     case True{}:
       %Np.name.eq(j, k, eb) : {F.Labels.hold(Con{_, Nil{}}) == False{} : Bool}
-      %Equal.sym(Bool, Bool.or(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), False{}), Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), K.or.f(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())))) : {_ == False{} : Bool}
-      or.false.l(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), F.Labels.hold(rest), hl)
+      %Equal.sym(Bool, F.Label.holds(j), False{}, labels.hold.l(rest, F.Label.holds(j), hl)) : {F.Labels.hold.go(Nil{}, _) == False{} : Bool}
+      {==}
     case False{}:
       rec(hk)
 
@@ -97,7 +102,7 @@ def labels.one(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, hk: {Th
     case Nil{}:
       K.ff({F.Labels.hold(Con{k, Nil{}}) == False{} : Bool}, hk)
     case Con{+j, +rest}:
-      labels.at(Sd.Name.is_eq(j, k), j, k, rest, {==}, hk, hl, h => labels.one(rest, k, h, or.false.r(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), F.Labels.hold(rest), hl)))
+      labels.at(Sd.Name.is_eq(j, k), j, k, rest, {==}, hk, hl, h => labels.one(rest, k, h, labels.hold.r(rest, F.Label.holds(j), hl)))
 
 # Liveness
 # --------
@@ -157,8 +162,8 @@ def free.sig(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Boo
   match rt:
     case RC.RunSig{+A2, +B2, _, _, +eu}:
       free.tup(ds, book, live, tab, w, v, lw, q0, A2, B2, (%eu : TD.TypedD<ds, Nil{}, w, _>; TD.TypedD.conv{T, pw, TD.FitsD.conv{TD.ConvD{C, pa, MF.Run.refl{{==}}}}}),
-        or.false.l(F.Arg.hold(F.Arg.of(A2, Nil{}, Nil{}, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), Nil{}}, tab)), (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc)),
-        or.false.r(F.Arg.hold(F.Arg.of(A2, Nil{}, Nil{}, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), Nil{}}, tab)), (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc)),
+        Bo.or.f.l(F.Arg.hold(F.Arg.of(A2, Nil{}, Nil{}, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), Nil{}}, tab)), (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc)),
+        Bo.or.f.r(F.Arg.hold(F.Arg.of(A2, Nil{}, Nil{}, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), Nil{}}, tab)), (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc)),
         VF.is_tup(ds, book, live, w, q0, A2, B2, (%eu : TD.TypedD<ds, Nil{}, w, _>; TD.TypedD.conv{T, pw, TD.FitsD.conv{TD.ConvD{C, pa, MF.Run.refl{{==}}}}}), v))
 def free.lab(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +tab: Nm.Trie<F.Fam>, +w: Bk.Term, +v: {Ev.Eval.vals(ds, w, False{}) == True{} : Bool}, +lw: {Cl.Term.is_live(ds, w) == True{} : Bool}, +js: List<&2, List<&2, Word(8n)>>, +hl: {F.Labels.hold(js) == False{} : Bool}, il: VF.IsLab<w, js>) -> Free<ds, tab, w>:
   match il:

@@ -6,14 +6,15 @@
 # sort of the name says (Does).
 
 import Base
+import ../../../Shared/proofs/numop.bend as Qo
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/vals.bend as Vs
 import ../../Flow/spec.bend as Fs
-import ../../Naive/proofs/kit.bend as Nk
-import ../../Naive/proofs/lin.bend as Li
-import ../../../Shared/proofs/limits.bend as Lm
+import ../../../Shared/proofs/lin.bend as Li
+import ../../Native/proofs/limits.bend as Lm
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -23,7 +24,6 @@ import ./tab_less.bend as L
 import ./tab_names.bend as Tn
 import ./val_spec.bend as V
 import ./val_kit.bend as K
-import ./val_num.bend as Vn
 import ./name_sort.bend as S
 import ./name_pair.bend as N
 import ./name_parts.bend as Pt
@@ -89,16 +89,8 @@ def fits.gt(le: Bool, +n: Nat, +a: Nat, e: {Nat.is_le(n, a) == le : Bool}, h: {N
     case False{}:
       gt.of(n, a, e)
 
-def double.add(n: Nat) -> {Nat.double(n) == Nat.add(n, n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), Nk.add_succ(p, p)) : {2n+Nat.double(p) == 1n+_ : Nat}
-      Equal.cong(Nat, Nat, k => 2n+k, Nat.double(p), Nat.add(p, p), double.add(p))
-
 def double.two(+n: Nat) -> Li.Le(Nat.add(n, n), Nat.double(n)):
-  %double.add(n) : Li.Le(_, Nat.double(n))
+  %Qo.twice(n) : Li.Le(_, Nat.double(n))
   Tn.le.refl(Nat.double(n))
 
 def ever.big(fits: Bool, +n: Nat, +x: R.Cx, +i: Nat, +m: Nat, f: R.Few(Nt.Number.nat{n}, x, i), l: R.True(Nat.is_lt(i, m)), sh: {Nt.Nat.fits(Nat.double(m)) == True{} : Bool}, e: {Nt.Nat.fits(n) == fits : Bool}) -> R.Ever(x, Fs.Nat.words(fits, n)):
@@ -148,33 +140,7 @@ def Does(+o: Fl.Op, nd: Dr.Node, so: Dr.Sort, -x: R.Cx, +env: Fl.Val, -v: Cd.Val
 # -------------
 
 def env.last(env: Fl.Val, -w: Fl.Val) -> {Fl.Val.at(Fl.Val.snoc(env, w), Fl.Val.length(env)) == Some{w} : Maybe<&2, Fl.Val>}:
-  match env:
-    case Fl.Val.con{_, b}:
-      env.last(b, w)
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
+  Vs.at.snoc(env, w)
 
 def stored.new(so: Dr.Sort, -j: Nat, -x: R.Cx, -i: Nat, -env: Fl.Val, -env2: Fl.Val, -v: Cd.Val, -w: Fl.Val, l: {Fl.Val.at(env2, j) == Some{w} : Maybe<&2, Fl.Val>}, h: R.Sorted(so, None{}, x, i, env, v), g: Stores(so, v, w)) -> R.Sorted(so, Some{Fl.Atom.loc{j}}, x, i, env2, v):
   match so:

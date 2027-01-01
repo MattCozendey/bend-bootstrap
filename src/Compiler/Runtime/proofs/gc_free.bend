@@ -13,6 +13,7 @@ import ./gc_write.bend as Wr
 import ./gc_cells.bend as Ce
 import ./gc_new.bend as Nw
 import ./gc_fits.bend as Ft
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The memory of an engine
 # -----------------------
@@ -120,20 +121,20 @@ def half.le(n: Nat) -> Sp.Le(Nat.add(Nt.Nat.half(n), Nt.Nat.half(n)), n):
 
 # h: half of 40 + l
 def free.bound(+l: Nat, +k: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nursery: Nat, +grow: Nat, +h: Nat, +full: Nat, +lim: Nat, +top: Nat, +hp: Nat, +cap: Nat,
-  +a: Sp.Le(full, Nat.add(old, Nat.add(Nat.add(40n, l), Nat.add(h, slack)))), +b: Sp.Le(top, Nat.add(k, full)), +c: Sp.Le(lim, Nat.add(k, full)), +d: Sp.Le(hp, Nat.add(spare, lim)), +e: Sp.Le(Nat.add(h, h), Nat.add(40n, l)),
-  +f: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nursery, spare))), Nat.add(240n, grow))))), cap)) ->
+  +a: Sp.Le(full, Nat.add(old, Nat.add(Nat.add(Nu.n40(), l), Nat.add(h, slack)))), +b: Sp.Le(top, Nat.add(k, full)), +c: Sp.Le(lim, Nat.add(k, full)), +d: Sp.Le(hp, Nat.add(spare, lim)), +e: Sp.Le(Nat.add(h, h), Nat.add(Nu.n40(), l)),
+  +f: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nursery, spare))), Nat.add(Nu.n240(), grow))))), cap)) ->
   Sp.And(Sp.Le(Nat.add(grow, Nat.add(l, top)), cap), Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(spare, hp))), cap)):
   +env = {[l, k, old, spare, slack, nursery, grow, h, full, lim, top, hp, cap] : List<&2, Nat>}
   +z = {L.C{0n} : L.E}
   +three = {L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}} : L.E}
   +two = {L.P{L.V{1n}, L.P{L.V{1n}, z}} : L.E}
   +x = {L.P{L.V{4n}, L.P{L.V{5n}, L.V{3n}}} : L.E}
-  +need = {L.P{three, L.P{two, L.P{L.V{2n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{240n}, L.V{6n}}}}}} : L.E}
-  +fa = {L.F{L.V{8n}, L.P{L.V{2n}, L.P{L.P{L.C{40n}, L.V{0n}}, L.P{L.V{7n}, L.V{4n}}}}} : L.F}
+  +need = {L.P{three, L.P{two, L.P{L.V{2n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{Nu.n240()}, L.V{6n}}}}}} : L.E}
+  +fa = {L.F{L.V{8n}, L.P{L.V{2n}, L.P{L.P{L.C{Nu.n40()}, L.V{0n}}, L.P{L.V{7n}, L.V{4n}}}}} : L.F}
   +fb = {L.F{L.V{10n}, L.P{L.V{1n}, L.V{8n}}} : L.F}
   +fc = {L.F{L.V{9n}, L.P{L.V{1n}, L.V{8n}}} : L.F}
   +fd = {L.F{L.V{11n}, L.P{L.V{3n}, L.V{9n}}} : L.F}
-  +fe = {L.F{L.P{L.V{7n}, L.V{7n}}, L.P{L.C{40n}, L.V{0n}}} : L.F}
+  +fe = {L.F{L.P{L.V{7n}, L.V{7n}}, L.P{L.C{Nu.n40()}, L.V{0n}}} : L.F}
   +ff = {L.F{need, L.V{12n}} : L.F}
   (L.lin(env, L.P{L.V{6n}, L.P{L.V{0n}, L.V{10n}}}, L.V{12n}, [fa, fb, fe, ff], (a, (b, (e, (f, Unit{})))), {==}),
     L.lin(env, L.P{L.V{6n}, L.P{L.V{0n}, L.P{L.V{3n}, L.V{11n}}}}, L.V{12n}, [fa, fc, fd, fe, ff], (a, (c, (d, (e, (f, Unit{}))))), {==}))
@@ -149,22 +150,22 @@ def pick.le(b: Bool, -x: Nat, -z: Nat, -g: Nat, -l: Nat, -cap: Nat, h: Sp.And(Sp
 # collection is there. An output of l words, more or less than are below a, fits then
 def Again.sum(+n: Nat, +s: Nat) -> L.E:
   +x = {L.P{L.V{n}, L.V{s}} : L.E}
-  L.P{L.P{x, L.P{x, L.C{0n}}}, L.C{126n}}
+  L.P{L.P{x, L.P{x, L.C{0n}}}, L.C{Nu.n126()}}
 
-def late.few(+l: Nat, +a: Nat, +old: Nat, +nur: Nat, +spare: Nat, +grow: Nat, +end: Nat, +cap: Nat, +ready: Sp.Le(Nat.add(Nat.add(a, a), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n)), Nat.add(old, end)), +he: Sp.Le(end, cap), +turn: Sp.Le(grow, Nat.mul(2n, nur)),
+def late.few(+l: Nat, +a: Nat, +old: Nat, +nur: Nat, +spare: Nat, +grow: Nat, +end: Nat, +cap: Nat, +ready: Sp.Le(Nat.add(Nat.add(a, a), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), Nu.n126())), Nat.add(old, end)), +he: Sp.Le(end, cap), +turn: Sp.Le(grow, Nat.mul(2n, nur)),
   +few: Sp.Le(Nat.add(l, old), a)) -> Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
   L.lin([l, a, old, nur, spare, grow, end, cap], L.P{L.V{5n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, L.C{0n}}}, L.V{1n}}}}, L.V{7n},
     [L.F{L.P{L.P{L.V{1n}, L.V{1n}}, Again.sum(3n, 4n)}, L.P{L.V{2n}, L.V{6n}}}, L.F{L.V{6n}, L.V{7n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.P{L.V{3n}, L.C{0n}}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}], (ready, (he, (turn, (few, Unit{})))), {==})
 
-def late.many(+l: Nat, +k: Nat, +a: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nur: Nat, +grow: Nat, +cap: Nat, +need: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nur, spare))), Nat.add(240n, grow))))), cap),
+def late.many(+l: Nat, +k: Nat, +a: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nur: Nat, +grow: Nat, +cap: Nat, +need: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nur, spare))), Nat.add(Nu.n240(), grow))))), cap),
   +many: Sp.Le(a, Nat.add(l, old))) -> Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
   +z = {L.C{0n} : L.E}
   +x = {L.P{L.V{5n}, L.P{L.V{6n}, L.V{4n}}} : L.E}
   L.lin([l, k, a, old, spare, slack, nur, grow, cap], L.P{L.V{7n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, z}}, L.V{2n}}}}, L.V{8n},
-    [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.P{L.V{3n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{240n}, L.V{7n}}}}}}, L.V{8n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}], (need, (many, Unit{})), {==})
+    [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.P{L.V{3n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{Nu.n240()}, L.V{7n}}}}}}, L.V{8n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}], (need, (many, Unit{})), {==})
 
-def late.le(+l: Nat, +k: Nat, +a: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nur: Nat, +grow: Nat, +end: Nat, +cap: Nat, +ready: Sp.Le(Nat.add(Nat.add(a, a), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n)), Nat.add(old, end)), +he: Sp.Le(end, cap), +turn: Sp.Le(grow, Nat.mul(2n, nur)),
-  +need: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nur, spare))), Nat.add(240n, grow))))), cap), o: Sp.Alt(Sp.Le(Nat.add(l, old), a), Sp.Le(1n+a, Nat.add(l, old)))) ->
+def late.le(+l: Nat, +k: Nat, +a: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nur: Nat, +grow: Nat, +end: Nat, +cap: Nat, +ready: Sp.Le(Nat.add(Nat.add(a, a), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), Nu.n126())), Nat.add(old, end)), +he: Sp.Le(end, cap), +turn: Sp.Le(grow, Nat.mul(2n, nur)),
+  +need: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nur, spare))), Nat.add(Nu.n240(), grow))))), cap), o: Sp.Alt(Sp.Le(Nat.add(l, old), a), Sp.Le(1n+a, Nat.add(l, old)))) ->
   Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
   match o:
     case Inl{few}:
@@ -188,8 +189,8 @@ def Hp.free.le(y, fine, l, k, max, r, g, new, old, live):
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Tuple{Tuple{_, Tuple{fit, _}}, Tuple{Tuple{Tuple{_, need}, Tuple{a, Inl{Tuple{b, c}}}}, e}}:
       %e : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, Hp.Regs.free(y, Sp.Regs{hp, lim, from, to, top, full, end, next}))), Nat.mul(_, Nt.Page.words()))
       pick.le(Nat.is_eq(lim, Rt.Layout.lim(y)), top, Nat.add(Rt.Layout.spare(y), hp), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), l, Nat.mul(Hp.Eng.max(g), Nt.Page.words()),
-        free.bound(l, k, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(40n, l)), full, lim, top, hp, Nat.mul(Hp.Eng.max(g), Nt.Page.words()),
-          a, b, c, Nw.hp.most(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, fit), half.le(Nat.add(40n, l)), need))
+        free.bound(l, k, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(Nu.n40(), l)), full, lim, top, hp, Nat.mul(Hp.Eng.max(g), Nt.Page.words()),
+          a, b, c, Nw.hp.most(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, fit), half.le(Nat.add(Nu.n40(), l)), need))
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Tuple{Tuple{_, Tuple{fit, Tuple{pg, Tuple{le, _}}}}, Tuple{Tuple{Tuple{_, need}, Tuple{_, Inr{Tuple{b, c}}}}, e}}:
       +old1 = Rt.Layout.old(y)
       +spare = Rt.Layout.spare(y)

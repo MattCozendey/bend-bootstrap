@@ -22,7 +22,6 @@ import ./join_run.bend as Rn
 import ./join_end.bend as En
 import ./walk_flow.bend as Wf
 import ./walks.bend as Wa
-import ../../Flat/proofs/names.bend as Na
 import ../../Native/proofs/same.bend as Sam
 
 def Bl() -> Type:
@@ -54,7 +53,7 @@ def num.fn(h: Nt.Home, +u: Nat) -> {Sl.Fn.num(Nt.Home.fn(h, u)) == u : Nat}:
 
 def at.fn(+all: Rn.Bs(), +h: Nt.Home, +u: Nat) -> {Sl.Block.at(all, Nt.Home.fn(h, u), h) == List.get(&2, Fl.Block, all, u) : Bl()}:
   %Equal.sym(Nat, Sl.Fn.num(Nt.Home.fn(h, u)), u, num.fn(h, u)) : {Sl.Block.at.if(Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(h, _)), List.get(&2, Fl.Block, all, _)) == List.get(&2, Fl.Block, all, u) : Bl()}
-  %Equal.sym(Bool, Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(h, u)), True{}, Na.fn.refl(h, u)) : {Sl.Block.at.if(_, List.get(&2, Fl.Block, all, u)) == List.get(&2, Fl.Block, all, u) : Bl()}
+  %Equal.sym(Bool, Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(h, u)), True{}, Sam.fn.refl(Nt.Home.fn(h, u))) : {Sl.Block.at.if(_, List.get(&2, Fl.Block, all, u)) == List.get(&2, Fl.Block, all, u) : Bl()}
   {==}
 
 # a frame that the walk has

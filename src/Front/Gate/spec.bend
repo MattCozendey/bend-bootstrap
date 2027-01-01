@@ -1,8 +1,8 @@
 import Base
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Compiler/Wasm/impl.bend as C
-import ../../Compiler/Spirv/impl.bend as Cs
+import ../../Targets/Wasm/impl.bend as C
+import ../../Targets/Spirv/impl.bend as Cs
 import ../../Program/impl.bend as Pg
 import ../../Solver/spec.bend as D
 import ../../Solver/Core/laws.bend as La

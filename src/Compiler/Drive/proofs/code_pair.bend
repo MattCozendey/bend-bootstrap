@@ -2,9 +2,11 @@
 # ==============================
 
 import Base
+import ../../shared.bend as Cfg
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
+import ./val_cases.bend as Cases
 import ../../Code/spec.bend as Ks
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
@@ -25,88 +27,28 @@ import ./code_act.bend as Ac
 import ./code_look.bend as Lo
 import ./code_two.bend as Tw
 import ./test_ent.bend as En
+import ./view_dr.bend as Vd
 
 # Pairs
 # -----
 
 # only a pair can be taken apart
 def split.off(v: Cd.Val, -d: Bool, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {R.K.is_pair(v) == False{} : Bool}) -> {Cd.Step.split(d, v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.split(d, Cd.Val.tup{q, a, b}, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Cd.Step, v, R.K.is_pair, x => Cd.Step.split(d, x, c, e, fs), _ => Cd.Step.stuck{}, h, {==})
 
 def unpair.off(v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {R.K.is_pair(v) == False{} : Bool}) -> {Cd.Step.unpair(v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.unpair(Cd.Val.tup{q, a, b}, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
+  Cases.unless(Cd.Step, v, R.K.is_pair, x => Cd.Step.unpair(x, c, e, fs), _ => Cd.Step.stuck{}, h, {==})
 
 # a pair is no function and no thunk
 def pair.open(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -q: Bk.Quan, -y: Cd.Val, -z: Cd.Val, h: R.Known(nd, R.Cx.env(x), env, r, Cd.Val.tup{q, y, z})) -> {R.Node.is_closure(nd) == False{} : Bool}:
-  match nd:
-    case Dr.Node.fun{+d, +f, +vs}:
-      Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{d, f, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==})
-    case Dr.Node.pap{+j, +d, +a}:
-      Vk.map.use(D.Sym.den(R.Cx.defs(x), r, a), z => Cd.Val.pap{j, d, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==})
-    case Dr.Node.exp{+f, +vs}:
-      Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==})
-    case Dr.Node.any{}:
-      {==}
-    case Dr.Node.tup{_, _, _}:
-      {==}
-    case Dr.Node.row{_}:
-      {==}
-    case Dr.Node.ctor{_, _}:
-      {==}
-    case Dr.Node.norm{_}:
-      {==}
-    case Dr.Node.view{_, _}:
-      {==}
-    case Dr.Node.two{_, _, _}:
-      {==}
-    case Dr.Node.part{_, _, _}:
-      {==}
-    case Dr.Node.rest{_, _}:
-      {==}
-    case Dr.Node.tail{_, _, _}:
-      {==}
-    case Dr.Node.open{_}:
-      {==}
-    case Dr.Node.prim{_, _, _}:
-      {==}
-    case Dr.Node.pick{_, _, _, _, _}:
-      {==}
+  Vd.node.closure_or(nd, Data,
+    it => {R.Node.is_closure(it) == False{} : Bool},
+    _ => {False{} == False{} : Bool},
+    it => result => @h: R.Known(it, R.Cx.env(x), env, r, Cd.Val.tup{q, y, z}) -> result,
+    _ => h => {==}, {==},
+    +d => +f => +vs => h => Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{d, f, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==}),
+    +j => +d => +a => h => Vk.map.use(D.Sym.den(R.Cx.defs(x), r, a), z => Cd.Val.pap{j, d, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==}),
+    +f => +vs => h => Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, w => {R.K.is_pair(w) == False{} : Bool}, Cd.Val.tup{q, y, z}, h, ys => p => {==}))(h)
 
 # The label of a pair that the optimizer knows
 # --------------------------------------------
@@ -255,10 +197,10 @@ def split.two(w: Maybe<&2, Fl.Two>, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: Li
       (1n+n, Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.split(d, v, c2, xs, gs), Cd.Step.stuck{}, k, split.off(v, d, c2, xs, gs, l)))
 
 # the program takes the name i apart
-def split.new(+d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
+def split.new(~limits: Cfg.Limits, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +i: Nat, +e0: Dr.Ent, +v: Cd.Val, +m: R.Is(D.Rho.at(r, i), v), +en: R.EntOk(e0, x, i, env, r, v),
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.split(d, v, c2, xs, gs) : Cd.Step}) -> R.Act.is(Dr.St.split.new(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), d, c2, e, i, e0, t), x, env):
-  Ac.use.ok(e0, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), i, a => Dr.Act.bind{Dr.Bind.split{d, a}, split.next(d, a0, c2, e, fs, t, o, i, e0)}, x, env, r, n, h, (v, m),
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.split(d, v, c2, xs, gs) : Cd.Step}) -> R.Act.is(Dr.St.split.new(~limits, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), d, c2, e, i, e0, t), x, env):
+  Ac.use.ok(~limits, e0, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), i, a => Dr.Act.bind{Dr.Bind.split{d, a}, split.next(d, a0, c2, e, fs, t, o, i, e0)}, x, env, r, n, h, (v, m),
     a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.split{d, a}, split.next(d, a0, c2, e, fs, t, o, i, e0)}, x, env), en, q,
       u => p1 => d0 => tt => ((%Lo.ran.split(d, a, env, u, p1, tt) : R.Ran.is(_, x, split.next(d, a0, c2, e, fs, t, o, i, e0));
         split.two(Fl.Val.two(u), d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k, V.val.two(R.Cx.env(x), u, v, d0))), Ru.ever.none(x))))

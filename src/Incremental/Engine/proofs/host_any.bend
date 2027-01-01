@@ -6,13 +6,12 @@
 
 import Base
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/proofs/num_order.bend as O
-import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
+import ./prog_one.bend as Po
 import ../spec.bend as Sp
 import ./host_at.bend as A
 import ./host_looks.bend as L
@@ -22,6 +21,7 @@ import ./host_nums.bend as M
 import ./host_join.bend as J
 import ./host_step.bend as St
 import ./host_sends.bend as Se
+import ../../../Compiler/Native/proofs/same.bend as Same
 
 # the old parts that the step can find
 def Old(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +fo: L.Parts(), +vo: L.Parts()) -> Data:
@@ -69,8 +69,7 @@ def free(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Home
   match z:
     case Tuple{+q, Tuple{+i, +f}}:
       +os = St.Olds(deep, o, l, fo, vo)
-      free.res(deep, o, l, cs, hs, ps, os, x, Se.low.fills(deep, o, l, cs, hs, x, g), k,
-        S.from.fill(St.Looks(deep, o, l, cs), Lk.Linked.naming(l), St.Fns(o, l, hs), W.All(deep, l), os, q, x, f, St.from(deep, o, l, cs, fo, vo, e, q, i), fair(deep, o, l, cs, fo, vo, e, h)))
+      free.res(deep, o, l, cs, hs, ps, os, x, Se.low.fills(deep, o, l, cs, hs, x, g), k, S.from.fill(St.Looks(deep, o, l, cs), Lk.Linked.naming(l), St.Fns(o, l, hs), W.All(deep, l), os, q, x, f, St.from(deep, o, l, cs, fo, vo, e, q, i), fair(deep, o, l, cs, fo, vo, e, h)))
 
 # Functions
 # ---------
@@ -105,10 +104,10 @@ def fn(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Homes(
 # Homes in a list
 # ---------------
 
-def mem.if(b: Bool, +i: Nt.Home, +rest: Fn.Homes(), +h: Nt.Home, eb: {En.Home.is_eq(i, h) == b : Bool}, ih: Either<&2, &2, Fn.Mem(rest, h), {En.Homes.are_in(rest, h) == False{} : Bool}>) -> Either<&2, &2, Fn.Mem(Con{i, rest}, h), {Bool.or(b, En.Homes.are_in(rest, h)) == False{} : Bool}>:
+def mem.if(b: Bool, +i: Nt.Home, +rest: Fn.Homes(), +h: Nt.Home, eb: {Nt.Home.is_eq(i, h) == b : Bool}, ih: Either<&2, &2, Fn.Mem(rest, h), {En.Homes.are_in(rest, h) == False{} : Bool}>) -> Either<&2, &2, Fn.Mem(Con{i, rest}, h), {Bool.or(b, En.Homes.are_in(rest, h)) == False{} : Bool}>:
   match b ih:
     case True{} _:
-      Inl{Inl{O.home.eq(i, h, E.is.eq(Lk.Home.cmp(i, h), eb))}}
+      Inl{Inl{Same.home.eq(i, h, eb)}}
     case False{} Inl{m}:
       Inl{Inr{m}}
     case False{} Inr{n}:
@@ -120,4 +119,5 @@ def mem(hs: Fn.Homes(), +h: Nt.Home) -> Either<&2, &2, Fn.Mem(hs, h), {En.Homes.
     case Nil{}:
       Inr{{==}}
     case Con{+i, +rest}:
-      mem.if(En.Home.is_eq(i, h), i, rest, h, {==}, mem(rest, h))
+      %Po.homes.or(i, rest, h) : Either<&2, &2, Fn.Mem(Con{i, rest}, h), {_ == False{} : Bool}>
+      mem.if(Nt.Home.is_eq(i, h), i, rest, h, {==}, mem(rest, h))

@@ -81,16 +81,9 @@ def has_erase(ks: List<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, +k: List
 # Kinds that differ
 # -----------------
 
-def nat_refl(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+m:
-      nat_refl(m)
-
 # no term converts to two formers of types that differ
 def apart(-Z: Type, +ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +i: Nat, +j: Nat, c: TD.ConvD<ds, a, b>, ea: {RC.kind(a) == 1n+i : Nat}, eb: {RC.kind(b) == 1n+j : Nat}, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> Z:
-  K.ft(Z, Equal.trans(Bool, True{}, Nat.is_eq(i, j), False{}, (%RC.conv_kind(ds, a, b, i, j, c, ea, eb) : {True{} == Nat.is_eq(i, _) : Bool}; Equal.sym(Bool, Nat.is_eq(i, i), True{}, nat_refl(i))), ne))
+  K.ft(Z, Equal.trans(Bool, True{}, Nat.is_eq(i, j), False{}, (%RC.conv_kind(ds, a, b, i, j, c, ea, eb) : {True{} == Nat.is_eq(i, _) : Bool}; Equal.sym(Bool, Nat.is_eq(i, i), True{}, K.eq.refl(i))), ne))
 
 # the former i is none of a pair type and an equation
 def apart_two(-Z: Type, +ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +i: Nat, +j: Nat, c: TD.ConvD<ds, a, b>, ea: {RC.kind(a) == 1n+i : Nat}, eb: {RC.kind(b) == 1n+j : Nat}, s: {Bool.or(Nat.is_eq(2n, j), Nat.is_eq(4n, j)) == True{} : Bool}, ne: {Bool.or(Nat.is_eq(2n, i), Nat.is_eq(4n, i)) == False{} : Bool}) -> Z:

@@ -6,30 +6,32 @@
 # linker finds for it (parts.where).
 
 import Base
+import ../../../Shared/proofs/numop.bend as Qo
 import ../../../Compiler/Native/impl.bend as Nt
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
-import ../../../Compiler/Wasm/Link/numbers.bend as Nb
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/numbers.bend as Nb
 import ../../../Shared/proofs/nat.bend as T
-import ../../../Compiler/Wasm/Link/proofs/num_func.bend as F
-import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
-import ../../../Compiler/Wasm/Link/proofs/num_state.bend as St
-import ../../../Compiler/Wasm/Link/proofs/num_cells.bend as C
-import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
-import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
-import ../../../Compiler/Wasm/Link/proofs/num_at.bend as Pl
-import ../../../Compiler/Wasm/Link/proofs/num_rel.bend as Re
-import ../../../Compiler/Wasm/Link/proofs/num_sorted.bend as So
-import ../../../Compiler/Wasm/Link/proofs/num_reg.bend as G
-import ../../../Compiler/Wasm/Link/proofs/num_tree.bend as R
-import ../../../Compiler/Wasm/Link/proofs/num_known.bend as Kn
-import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Targets/Wasm/Link/proofs/num_func.bend as F
+import ../../../Targets/Wasm/Link/proofs/num_edit.bend as E
+import ../../../Targets/Wasm/Link/proofs/num_state.bend as St
+import ../../../Targets/Wasm/Link/proofs/num_cells.bend as C
+import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Targets/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Targets/Wasm/Link/proofs/num_at.bend as Pl
+import ../../../Targets/Wasm/Link/proofs/num_rel.bend as Re
+import ../../../Targets/shared/proofs/label_sorted.bend as So
+import ../../../Targets/shared/proofs/registry.bend as G
+import ../../../Targets/Wasm/Link/proofs/num_tree.bend as R
+import ../../../Targets/Wasm/Link/proofs/num_known.bend as Kn
+import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as Nu
 import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_fns.bend as Fn
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/nums.bend as Nms
 
 def Ns() -> Data:
   List<&2, Nb.Slot>
@@ -89,15 +91,15 @@ def parts.free(ps: L.Parts(), +n: Nat, +x: U32, +p: Lk.Part, i: L.In(ps, p), c: 
       (_, c2) = c
       spot.past(x, n, ss, P.Total(rest), Nb.Parts.slots(rest), Nb.Slot.empty{}, parts.free(rest, Nat.add(n, N.Len(ss)), x, p, k, c2, h))
 
-def spot.at(+x: U32, +t: Nat, +ns: Ns(), +s: Nb.Slot, +fits: {Nu.fits(32n, t) == True{} : Bool}, h: Spot(x, 0n, t, ns, s)) -> {At(ns, U32.to_nat(x)) == Some{s} : Maybe<&2, Nb.Slot>}:
+def spot.at(+x: U32, +t: Nat, +ns: Ns(), +s: Nb.Slot, +fits: {Nu.fits(Nms.n32(), t) == True{} : Bool}, h: Spot(x, 0n, t, ns, s)) -> {At(ns, U32.to_nat(x)) == Some{s} : Maybe<&2, Nb.Slot>}:
   match h:
     case Tuple{+k, Tuple{e, Tuple{lt, g}}}:
       %Equal.sym(U32, x, N.U(k), e) : {At(ns, U32.to_nat(_)) == Some{s} : Maybe<&2, Nb.Slot>}
-      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, Nu.fits.le(32n, k, t, K.lt.weak(k, t, lt), fits))) : {At(ns, _) == Some{s} : Maybe<&2, Nb.Slot>}
+      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, Nu.fits.le(Nms.n32(), k, t, K.lt.weak(k, t, lt), fits))) : {At(ns, _) == Some{s} : Maybe<&2, Nb.Slot>}
       g
 
 # FACT: the slot of a free number
-def free.at(+ps: L.Parts(), +x: U32, +p: Lk.Part, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, h: {S.Part.frees(p, x) == True{} : Bool}) -> {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}:
+def free.at(+ps: L.Parts(), +x: U32, +p: Lk.Part, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(Nms.n32(), P.Total(ps)) == True{} : Bool}, h: {S.Part.frees(p, x) == True{} : Bool}) -> {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}:
   spot.at(x, P.Total(ps), Nb.Parts.slots(ps), Nb.Slot.empty{}, fits, parts.free(ps, 0n, x, p, i, c, h))
 
 # The slot of a function
@@ -317,15 +319,15 @@ def parts.where(ps: L.Parts(), +n: Nat, +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Bo
 # -------------------
 
 # f is a function of the homes g
-def Mine(+g: G.Reg(), +f: Lk.Func) -> Data:
+def Mine(+g: G.Reg(Ob.Obj), +f: Lk.Func) -> Data:
   K.P2(F.Own(f), {St.Fun(g, F.H(f), F.U(f)) == Some{f} : E.One()})
 
-def its.mine(-deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, -f: Lk.Func, h: St.Its(deep, g, b, p, f)) -> Mine(g, f):
+def its.mine(-deep: Nat, -g: G.Reg(Ob.Obj), -b: U32, -p: Nat, -f: Lk.Func, h: St.Its(deep, g, b, p, f)) -> Mine(g, f):
   (a, r) = h
   (_, c) = r
   (a, c)
 
-def fns.mine(fs: R.Fns(), -deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, h: So.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> So.All(Lk.Func, fs, f => Mine(g, f)):
+def fns.mine(fs: R.Fns(), -deep: Nat, -g: G.Reg(Ob.Obj), -b: U32, -p: Nat, h: So.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> So.All(Lk.Func, fs, f => Mine(g, f)):
   match fs:
     case Nil{}:
       Unit{}
@@ -333,7 +335,7 @@ def fns.mine(fs: R.Fns(), -deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, h: So.All(L
       (a, r) = h
       (its.mine(deep, g, b, p, f, a), fns.mine(rest, deep, g, b, p, r))
 
-def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, -g: G.Reg(), good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, g, b, z, t)) -> Kn.Tree.All(d, t, f => Mine(g, f)):
+def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, -g: G.Reg(Ob.Obj), good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, g, b, z, t)) -> Kn.Tree.All(d, t, f => Mine(g, f)):
   match d t:
     case 0n +t0:
       (_, h) = sound
@@ -349,7 +351,7 @@ def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +de
       (tree.mine(e, lo, n, a, z, y, deep, b, g, gl, sl), tree.mine(e, hi, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), Nat.add(z, R.Two(e)), y, deep, b, g, gh, sh))
 
 # FACT: each function after the runtime's part is one of the homes
-def tail.mine(+deep: Nat, -g: G.Reg(), +l: Lk.Linked, good: W.Good(deep, l), s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l))) -> Kn.Parts.All(W.Tail(deep, l), f => Mine(g, f)):
+def tail.mine(+deep: Nat, -g: G.Reg(Ob.Obj), +l: Lk.Linked, good: W.Good(deep, l), s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l))) -> Kn.Parts.All(W.Tail(deep, l), f => Mine(g, f)):
   +w = Lk.Linked.pages(l)
   +t = {tree.mine(deep, w, W.Wide(l), 0n, 0n, P.Lay(W.End(l), W.W(l)), deep, Lk.Linked.width(l), g, good, s) : Kn.Tree.All(deep, w, f => Mine(g, f))}
   Kn.parts.all(deep, w, N.U(0n), P.Lay(W.End(l), W.W(l)), [Lk.Linked.over(l)], f => Mine(g, f), t,
@@ -396,23 +398,23 @@ def parts.holds(ps: L.Parts(), +k: Nat, -p: Lk.Func -> Data, +h: Nt.Home, +u: Na
       cut.holds(ss, rest, k, p, h, u, b, a1, g, q => parts.holds(rest, Nat.sub(k, N.Len(ss)), p, h, u, b, a2, q), cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
 
 # the home h has the function u, which is b
-def Has(+g: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
-  Sigma<&2, &2, Ob.Obj, o => K.P2({G.Get(g, h) == Some{o} : G.Obj()}, {Fn.At(Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>})>
+def Has(+g: G.Reg(Ob.Obj), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
+  Sigma<&2, &2, Ob.Obj, o => K.P2({G.Get(Ob.Obj, g, h) == Some{o} : Maybe<&2, Ob.Obj>}, {Fn.At(Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>})>
 
-def has.of(m: G.Obj(), +g: G.Reg(), +f: Lk.Func, em: {G.Get(g, F.H(f)) == m : G.Obj()}, e: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Has(g, F.H(f), F.U(f), F.B(f)):
+def has.of(m: Maybe<&2, Ob.Obj>, +g: G.Reg(Ob.Obj), +f: Lk.Func, em: {G.Get(Ob.Obj, g, F.H(f)) == m : Maybe<&2, Ob.Obj>}, e: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Has(g, F.H(f), F.U(f), F.B(f)):
   match m:
     case Some{+o}:
       (o, (em, Kn.its.get(Fn.At(Lk.Obj.bodies(o), F.U(f)), F.H(f), F.U(f), f, e)))
     case None{}:
       Kn.some.no(Has(g, F.H(f), F.U(f), F.B(f)), Lk.Func, f, e)
 
-def mine.has(+g: G.Reg(), -h: Nt.Home, -u: Nat, -b: Ob.Body, h0: Holds(f => Mine(g, f), h, u, b)) -> Has(g, h, u, b):
+def mine.has(+g: G.Reg(Ob.Obj), -h: Nt.Home, -u: Nat, -b: Ob.Body, h0: Holds(f => Mine(g, f), h, u, b)) -> Has(g, h, u, b):
   match h0:
     case Tuple{+f, Tuple{Tuple{_, e}, Tuple{eh, Tuple{eu, eb}}}}:
       %eh : Has(g, _, u, b)
       %eu : Has(g, F.H(f), _, b)
       %eb : Has(g, F.H(f), F.U(f), _)
-      has.of(G.Get(g, F.H(f)), g, f, {==}, e)
+      has.of(G.Get(Ob.Obj, g, F.H(f)), g, f, {==}, e)
 
 # The runtime
 # -----------
@@ -457,7 +459,7 @@ def slots.frees(ss: L.Slots(), k: Nat, +n: Nat, +r: Ns(), lt: {Nat.is_lt(k, N.Le
       K.lt.zero({False{} == True{} : Bool}, j, lt)
     case Con{Lk.Slot.free{}, +rest} 0n:
       %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Bool.or(U32.is_eq(N.U(_), N.U(n)), S.Frees(rest, N.U(1n+n), N.U(_))) == True{} : Bool}
-      %Equal.sym(Bool, U32.is_eq(N.U(n), N.U(n)), True{}, S.u32.refl(N.U(n))) : {Bool.or(_, S.Frees(rest, N.U(1n+n), N.U(n))) == True{} : Bool}
+      %Equal.sym(Bool, U32.is_eq(N.U(n), N.U(n)), True{}, Qo.eq.same(N.U(n))) : {Bool.or(_, S.Frees(rest, N.U(1n+n), N.U(n))) == True{} : Bool}
       {==}
     case Con{Lk.Slot.fn{Lk.Func{_, +i, +v, _, _, _, _, +d}}, +rest} 0n:
       empty.not({S.Frees(rest, N.U(1n+n), N.U(Nat.add(n, 0n))) == True{} : Bool}, i, v, d, Equal.sym(Maybe<&2, Nb.Slot>, Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.empty{}}, g))
@@ -498,7 +500,7 @@ def parts.frees(ps: L.Parts(), +n: Nat, +k: Nat, ch: P.Chain(ps, n), +g: {At(Nb.
       (e, c2) = ch
       cut.frees(j, i, ss, rest, n, k, e, g, q => parts.frees(rest, Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss)), c2, q), cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
 
-def not.free.if(b: Bool, +ps: L.Parts(), +x: U32, +p: Lk.Part, +h: Nt.Home, +u: Nat, +b0: Ob.Body, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}, eb: {S.Part.frees(p, x) == b : Bool}) -> {b == False{} : Bool}:
+def not.free.if(b: Bool, +ps: L.Parts(), +x: U32, +p: Lk.Part, +h: Nt.Home, +u: Nat, +b0: Ob.Body, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(Nms.n32(), P.Total(ps)) == True{} : Bool}, g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}, eb: {S.Part.frees(p, x) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
       empty.not({True{} == False{} : Bool}, h, u, b0, (%free.at(ps, x, p, i, c, fits, eb) : {_ == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}; g))
@@ -528,7 +530,7 @@ def subs.refl(ps: L.Parts()) -> Subs(ps, ps):
     case Con{+p, +rest}:
       (Inl{{==}}, subs.more(rest, rest, p, subs.refl(rest)))
 
-def not.free.all(qs: L.Parts(), +ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, s: Subs(qs, ps), +c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(qs, x):
+def not.free.all(qs: L.Parts(), +ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, s: Subs(qs, ps), +c: P.Chain(ps, 0n), +fits: {Nu.fits(Nms.n32(), P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(qs, x):
   match qs:
     case Nil{}:
       Unit{}
@@ -537,5 +539,5 @@ def not.free.all(qs: L.Parts(), +ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +
       (not.free.if(S.Part.frees(q, x), ps, x, q, h, u, b, i, c, fits, g, {==}), not.free.all(rest, ps, x, h, u, b, r, c, fits, g))
 
 # FACT: the number of a function is not free
-def not.free(+ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(ps, x):
+def not.free(+ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: P.Chain(ps, 0n), +fits: {Nu.fits(Nms.n32(), P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(ps, x):
   not.free.all(ps, ps, x, h, u, b, subs.refl(ps), c, fits, g)

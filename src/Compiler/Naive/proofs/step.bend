@@ -7,6 +7,7 @@ import ../../../Eval/impl.bend as El
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./nodes.bend as N
+import ../../../Shared/proofs/bools.bend as Bo
 import ./ghost.bend as Gh
 import ./mask.bend as Mk
 import ./raw.bend as Rw
@@ -55,19 +56,19 @@ def ev(u: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +f
     case Bk.Term.Efq{}:
       Sf.ev.node(Bk.Term.Efq{}, ds, kf, es, fs, hs, hf, {==})
     case Bk.Term.Lab{+k}:
-      Sf.ev.val(Bk.Term.Lab{k}, ds, kf, es, fs, hs, hf, Gh.G.lab{k}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(Bk.Term.Lab{k}, ds, kf, es, fs, hs, hf, Gh.G.lab{k}, {==}, {==}, {==}, {==}, ((0n, {==}), (0n, ({==}, ({==}, {==})))))
     case Bk.Term.Rfl{}:
-      Sf.ev.val(Bk.Term.Rfl{}, ds, kf, es, fs, hs, hf, Gh.G.rfl{}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(Bk.Term.Rfl{}, ds, kf, es, fs, hs, hf, Gh.G.rfl{}, {==}, {==}, {==}, {==}, ((0n, {==}), (0n, ({==}, ({==}, {==})))))
     case Bk.Term.Typ{+q}:
-      Sf.ev.val(Bk.Term.Typ{q}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Typ{q}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(Bk.Term.Typ{q}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Typ{q}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, ((0n, {==}), (0n, ({==}, ({==}, {==})))))
     case Bk.Term.All{+q, +A, +B}:
-      Sf.ev.val(Bk.Term.All{q, A, B}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.All{q, A, B}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(Bk.Term.All{q, A, B}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.All{q, A, B}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, ((0n, {==}), (0n, ({==}, ({==}, {==})))))
     case Bk.Term.Sig{+q, +A, +B}:
-      Sf.ev.val(Bk.Term.Sig{q, A, B}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Sig{q, A, B}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(Bk.Term.Sig{q, A, B}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Sig{q, A, B}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, ((0n, {==}), (0n, ({==}, ({==}, {==})))))
     case Bk.Term.Enu{+ks}:
-      Sf.ev.val(Bk.Term.Enu{ks}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Enu{ks}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(Bk.Term.Enu{ks}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Enu{ks}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, ((0n, {==}), (0n, ({==}, ({==}, {==})))))
     case Bk.Term.Eql{+a, +b, +T}:
-      Sf.ev.val(Bk.Term.Eql{a, b, T}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Eql{a, b, T}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(Bk.Term.Eql{a, b, T}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Eql{a, b, T}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, ((0n, {==}), (0n, ({==}, ({==}, {==})))))
 
 # the value g goes to the frame f
 def ret(f: S.Fr, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), h: S.FrOk(f, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{f, fs}}>:
@@ -76,21 +77,21 @@ def ret(f: S.Fr, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: 
       Sr.r.arg(ds, kf, g, fs, hg, hw, hf, q, x, es, h)
     case S.Fr.fun{+q, +f0}:
       (_, h1, h2) = h
-      Sr.r.fun(ds, kf, g, fs, hg, hw, hf, q, f0, h1, h2)
+      Sr.r.fun(ds, kf, g, fs, hw, hf, q, Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), f0, h1, h2)
     case S.Fr.fun0{+q, +k, +v}:
       (_, h1) = h
-      Sr.r.fun0(ds, kf, g, fs, hg, hw, hf, q, k, v, h1)
+      Sr.r.fun0(ds, kf, g, fs, hw, hf, q, Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), k, v, h1)
     case S.Fr.app{+t, +q, +x, +xs}:
       Sa.r.app(ds, kf, g, fs, hg, hw, hf, t, q, x, xs, h)
     case S.Fr.sl{+k, +v, +R, +q, +rest, +es}:
       (h0, h1, h2, h3, h4) = h
-      Sq.r.sl(ds, kf, g, fs, hg, hw, hf, k, v, R, q, rest, es, h1, h2, h3, h4)
+      Sq.r.sl(ds, kf, g, fs, hw, hf, k, v, R, q, Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), rest, es, h1, h2, h3, h4)
     case S.Fr.let{+q, +f0, +es}:
       (h0, h1) = h
       Sr2.r.let(ds, kf, g, fs, hg, hw, hf, q, f0, es, h0, h1)
     case S.Fr.tupb{+q, +b, +es}:
       (_, h1) = h
-      Sr.r.tupb(ds, kf, g, fs, hg, hw, hf, q, b, es, h1)
+      Sr.r.tupb(ds, kf, g, fs, hw, hf, q, Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hg), b, es, h1)
     case S.Fr.tupa{+q, +a}:
       (h0, h1) = h
       Sr.r.tupa(ds, kf, g, fs, hg, hw, hf, q, a, h0, h1)

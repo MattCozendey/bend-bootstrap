@@ -5,11 +5,13 @@
 # that knows them. Here is that the values at the atoms are of these kinds.
 
 import Base
-import ../../Names/impl.bend as Nm
+import ../../shared.bend as Cfg
+import ../../../Shared/shared.bend as Sd
+import ../../../Shared/tree.bend as Tr
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -17,6 +19,8 @@ import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
+import ./waits.bend as Wa
+import ./call_state.bend as Cs
 import ./tab_spec.bend as T
 import ./tab_fuel.bend as Fu
 import ./tab_names.bend as Tn
@@ -270,7 +274,7 @@ def held.one(+x: R.Cx, +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, m: R.Held(
 # starts there
 def tpl.place(+ks: Dr.Kinds(), +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +x: R.Cx, +n: Nat, +us: Fl.Val, +vs: Cd.Val, +gs: List<&2, Cd.Frame>, +du: R.Is(D.Val.den(R.Cx.env(x), us), vs), +s: Ta.Same(ds, vs), w: R.True(Ks.Val.are_terms(vs)),
   +o: On(ks, us), k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ta.zip(ds, vs), gs) : Cd.Step}, m: R.Held(x, n, 2n, R.Hands(Ta.zip(ds, vs), gs))) -> R.Place(Dr.Loop.tpl(k, ds, ks), x, n, us, gs):
-  Lp.body.place(k, ds, Dr.Tab.kinds(ks, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}), False{}, x, n, us, vs, gs, du, s, w,
+  Lp.body.place(k, ds, Dr.Tab.kinds(ks, Dr.Tab{Tr.Tree.none{}, 0n, 0n}), False{}, x, n, us, vs, gs, du, s, w,
     Lp.kinds.names(ks, ds, R.Cx.env(x), us, vs, du, s, on.from(ks, us, o), Equal.trans(Nat, List.length(&2, Maybe<&2, Nt.Num>, ks), Fl.Val.length(us), F.len(ds), on.length(ks, us, o), Go.flow.length(ds, us, R.Cx.env(x), vs, du, s))),
     k0, held.one(x, n, Ta.zip(ds, vs), gs, m))
 
@@ -284,16 +288,16 @@ def round.end(+ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +t: 
 def goto.is(+h: Dr.Tpl, +as: List<&2, Fl.Atom>) -> {Dr.Fin.end(Dr.Fin.goto{h}, as) == Dr.End.goto{h, as} : Dr.End}:
   {==}
 
-def round.got(g: Dr.Got, +ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +tb: R.TabOk(t, x, env, r), +went: R.Went(Dr.Mode.goes(o), x, n),
+def round.got(~limits: Cfg.Limits, g: Dr.Got, +ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +tb: R.TabOk(t, x, env, r), +went: R.Went(Dr.Mode.goes(o), x, n),
   +vs: Cd.Val, +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ta.zip(ds, vs), gs) : Cd.Step}, +m: R.Held(x, n, 2n, R.Hands(Ta.zip(ds, vs), gs)), +ss: List<&2, Dr.Sym>,
   +dv: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs), +s: Ta.Same(ds, vs), +b: R.True(Dr.Syms.are(ks, ss, t)), e: {Dr.Tab.atoms(t, ss) == g : Dr.Got}, c: T.Got.is(g, x, env, r, vs)) ->
-  R.Act.is(Dr.St.tail.got(g, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), x, env):
+  R.Act.is(Dr.St.tail.got(~limits, g, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), x, env):
   match g:
     case Dr.Got.ok{+as}:
       (i, w) = c
-      %Equal.sym(Dr.Act, Dr.St.tail.got(Dr.Got.ok{as}, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as)), Fu.tail.is(as, Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)})) : R.Act.is(_, x, env)
-      %Equal.sym(Dr.End, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as), Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, goto.is(Dr.Loop.tpl(k, ds, ks), as)) : R.Act.is(Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, _), x, env)
-      Tl.push.ok(Dr.Abs.fuel(), Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), fs, Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, x, env, r, n, h, gs, a,
+      %Equal.sym(Dr.Act, Dr.St.tail.got(~limits, Dr.Got.ok{as}, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), Dr.St.end(Dr.Frs.pushes(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as)), Fu.tail.is(~limits, as, Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)})) : R.Act.is(_, x, env)
+      %Equal.sym(Dr.End, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as), Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, goto.is(Dr.Loop.tpl(k, ds, ks), as)) : R.Act.is(Dr.St.end(Dr.Frs.pushes(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, _), x, env)
+      Tl.push.ok(~limits, Cfg.limit(~Dr.Abs.fuel(limits)), Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), fs, Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, x, env, r, n, h, gs, a, Wa.need.any(fs, Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, gs, Cs.args.plain(k, p, fs, t, o, x, env, r, n, h, gs, a)),
         go => round.end(ks, ds, k, t, x, env, r, n, tb, vs, gs, k0, m, (%go : R.Went(_, x, n); went), ss, dv, s, b, as, e, i, w))
     case Dr.Got.miss{+i}:
       Ac.task.act(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n, h, i, c)
@@ -301,11 +305,11 @@ def round.got(g: Dr.Got, +ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word
       Unit{}
 
 # LEMMA: a call that is a round of a loop goes to the block of the loop
-def round.ok(+ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +vs: Cd.Val, +gs: List<&2, Cd.Frame>,
+def round.ok(~limits: Cfg.Limits, +ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +vs: Cd.Val, +gs: List<&2, Cd.Frame>,
   +a: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ta.zip(ds, vs), gs) : Cd.Step}, +m: R.Held(x, n, 2n, R.Hands(Ta.zip(ds, vs), gs)), +ss: List<&2, Dr.Sym>, +dv: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs), +s: Ta.Same(ds, vs), +b: R.True(Dr.Syms.are(ks, ss, t))) ->
-  R.Act.is(Dr.St.tail(Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), ss, Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), x, env):
-  St.ok.use(Dr.Run.args{k, p}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.tail(Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), ss, Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), x, env), h,
-    tb => _ => went => _ => _ => _ => round.got(Dr.Tab.atoms(t, ss), ks, ds, k, p, fs, t, o, x, env, r, n, h, tb, went, vs, gs, a, k0, m, ss, dv, s, b, {==}, T.atoms.ok(t, x, env, r, tb, ss, vs, dv)))
+  R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), ss, Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), x, env):
+  St.ok.use(Dr.Run.args{k, p}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.tail(~limits, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), ss, Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), x, env), h,
+    tb => _ => went => _ => _ => _ => round.got(~limits, Dr.Tab.atoms(t, ss), ks, ds, k, p, fs, t, o, x, env, r, n, h, tb, went, vs, gs, a, k0, m, ss, dv, s, b, {==}, T.atoms.ok(t, x, env, r, tb, ss, vs, dv)))
 
 def if.use(ok: Bool, -t: Unit -> Dr.Tpl, -G: Maybe<&2, Dr.Tpl> -> Type, +b: Bool, e: {b == ok : Bool}, no: G(None{}), yes: @h: R.True(b) -> G(Some{t(Unit{})})) -> G(Dr.Loop.if(ok, t)):
   match ok:
@@ -345,4 +349,4 @@ def round.use(l: Dr.Loop, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool
 def loop.use(cx: Dr.Ctx, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +ss: List<&2, Dr.Sym>, +t: Dr.Tab, -G: Maybe<&2, Dr.Tpl> -> Type, no: G(None{}), yes: @+ks: Dr.Kinds() -> @b: R.True(Dr.Syms.are(ks, ss, t)) -> G(Some{Dr.Loop.tpl(k, ds, ks)})) -> G(Dr.Ctx.loop(cx, k, ds, ss, t)):
   match cx:
     case Dr.Ctx{_, +d, Dr.Infos{_, l}}:
-      round.use(l, Nm.Name.same(Cd.Def.name(d), k), k, ds, ss, t, G, no, yes)
+      round.use(l, Sd.Name.same(Cd.Def.name(d), k), k, ds, ss, t, G, no, yes)

@@ -5,6 +5,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ./kit.bend as K
+import ../../../Shared/proofs/kit.bend as Sk
 
 # Values
 # ------
@@ -13,15 +14,76 @@ import ./kit.bend as K
 def Vl(-ds: List<&2, Bk.Def>, -v: Bk.Term) -> Data:
   K.P2({El.Eval.step(ds, v) == None{} : Maybe<Bk.Term>}, {El.Eval.vals(ds, v, False{}) == True{} : Bool})
 
-# labels, and pairs of the quantity Q1 of such terms: the terms of numbers
-def plain(t: Bk.Term) -> Bool:
+# Number terms are trees of linear pairs. The label test also describes
+# the subset of trees whose names survive a renaming.
+def tree(~accept: List<&2, Word(8n)> -> Bool, t: Bk.Term) -> Bool:
   match t:
-    case Bk.Term.Lab{_}:
-      True{}
+    case Bk.Term.Lab{k}:
+      accept(k)
     case Bk.Term.Tup{Bk.Quan.Q1{}, a, b}:
-      plain(a) && plain(b)
+      tree(~accept, a) && tree(~accept, b)
     case _:
       False{}
+
+def tree.ind(~accept: List<&2, Word(8n)> -> Bool, ~Ctx: Data, ~G: Ctx -> Bk.Term -> Data,
+    ~label: @+c: Ctx -> @+k: List<&2, Word(8n)> -> {accept(k) == True{} : Bool} -> G(c, Bk.Term.Lab{k}),
+    ~pair: @+c: Ctx -> @+a: Bk.Term -> @+b: Bk.Term -> G(c, a) -> G(c, b) -> G(c, Bk.Term.Tup{Bk.Quan.Q1{}, a, b}),
+    +c: Ctx, t: Bk.Term, +h: {tree(~accept, t) == True{} : Bool}) -> G(c, t):
+  match t:
+    case Bk.Term.Lab{+k}:
+      label(c, k, h)
+    case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
+      pair(c, a, b,
+        tree.ind(~accept, ~Ctx, ~G, ~label, ~pair, c, a, K.and.l(tree(~accept, a), tree(~accept, b), h)),
+        tree.ind(~accept, ~Ctx, ~G, ~label, ~pair, c, b, K.and.r(tree(~accept, a), tree(~accept, b), h)))
+    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
+      K.ff(G(c, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}), h)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
+      K.ff(G(c, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}), h)
+    case Bk.Term.Var{+a}:
+      K.ff(G(c, Bk.Term.Var{a}), h)
+    case Bk.Term.Ref{+a}:
+      K.ff(G(c, Bk.Term.Ref{a}), h)
+    case Bk.Term.Ann{+a, +b}:
+      K.ff(G(c, Bk.Term.Ann{a, b}), h)
+    case Bk.Term.Let{+a, +b, +z}:
+      K.ff(G(c, Bk.Term.Let{a, b, z}), h)
+    case Bk.Term.Typ{+a}:
+      K.ff(G(c, Bk.Term.Typ{a}), h)
+    case Bk.Term.Min{+a, +b}:
+      K.ff(G(c, Bk.Term.Min{a, b}), h)
+    case Bk.Term.All{+a, +b, +z}:
+      K.ff(G(c, Bk.Term.All{a, b, z}), h)
+    case Bk.Term.Lam{+a, +b}:
+      K.ff(G(c, Bk.Term.Lam{a, b}), h)
+    case Bk.Term.App{+a, +b, +z}:
+      K.ff(G(c, Bk.Term.App{a, b, z}), h)
+    case Bk.Term.Sig{+a, +b, +z}:
+      K.ff(G(c, Bk.Term.Sig{a, b, z}), h)
+    case Bk.Term.Prj{+a}:
+      K.ff(G(c, Bk.Term.Prj{a}), h)
+    case Bk.Term.Enu{+a}:
+      K.ff(G(c, Bk.Term.Enu{a}), h)
+    case Bk.Term.Mat{+a, +b, +z}:
+      K.ff(G(c, Bk.Term.Mat{a, b, z}), h)
+    case Bk.Term.Efq{}:
+      K.ff(G(c, Bk.Term.Efq{}), h)
+    case Bk.Term.Eql{+a, +b, +z}:
+      K.ff(G(c, Bk.Term.Eql{a, b, z}), h)
+    case Bk.Term.Rfl{}:
+      K.ff(G(c, Bk.Term.Rfl{}), h)
+    case Bk.Term.Rwt{+a, +b, +z}:
+      K.ff(G(c, Bk.Term.Rwt{a, b, z}), h)
+
+def any.label(k: List<&2, Word(8n)>) -> Bool:
+  True{}
+
+def plain(t: Bk.Term) -> Bool:
+  tree(~any.label, t)
+
+def pair.eq(-x: Bk.Term, -a: Bk.Term, -y: Bk.Term, -b: Bk.Term, h: {x == a : Bk.Term}, g: {y == b : Bk.Term}) ->
+    {Bk.Term.Tup{Bk.Quan.Q1{}, x, y} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}:
+  Sk.cong2(Bk.Term, Bk.Term, Bk.Term, l => r => Bk.Term.Tup{Bk.Quan.Q1{}, l, r}, x, a, y, b, h, g)
 
 def Pl(-t: Bk.Term) -> Data:
   {plain(t) == True{} : Bool}
@@ -38,97 +100,14 @@ def vl.tup(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, va: Vl(ds, a), vb: V
     {==}),
     (%Equal.sym(Bool, El.Eval.vals(ds, a, False{}), True{}, wa) : {Bool.and(_, El.Eval.vals(ds, b, False{})) == True{} : Bool}; wb))
 
-# a plain term is a value
+# A plain term is a value and is Data.
 def pl.vl(t: Bk.Term, +ds: List<&2, Bk.Def>, +h: Pl(t)) -> Vl(ds, t):
-  match t:
-    case Bk.Term.Lab{_}:
-      ({==}, {==})
-    case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      vl.tup(ds, a, b, pl.vl(a, ds, K.and.l(plain(a), plain(b), h)), pl.vl(b, ds, K.and.r(plain(a), plain(b), h)))
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff(Vl(ds, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}), h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff(Vl(ds, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}), h)
-    case Bk.Term.Var{+a}:
-      K.ff(Vl(ds, Bk.Term.Var{a}), h)
-    case Bk.Term.Ref{+a}:
-      K.ff(Vl(ds, Bk.Term.Ref{a}), h)
-    case Bk.Term.Ann{+a, +b}:
-      K.ff(Vl(ds, Bk.Term.Ann{a, b}), h)
-    case Bk.Term.Let{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Let{a, b, c}), h)
-    case Bk.Term.Typ{+a}:
-      K.ff(Vl(ds, Bk.Term.Typ{a}), h)
-    case Bk.Term.Min{+a, +b}:
-      K.ff(Vl(ds, Bk.Term.Min{a, b}), h)
-    case Bk.Term.All{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.All{a, b, c}), h)
-    case Bk.Term.Lam{+a, +b}:
-      K.ff(Vl(ds, Bk.Term.Lam{a, b}), h)
-    case Bk.Term.App{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.App{a, b, c}), h)
-    case Bk.Term.Sig{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Sig{a, b, c}), h)
-    case Bk.Term.Prj{+a}:
-      K.ff(Vl(ds, Bk.Term.Prj{a}), h)
-    case Bk.Term.Enu{+a}:
-      K.ff(Vl(ds, Bk.Term.Enu{a}), h)
-    case Bk.Term.Mat{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Mat{a, b, c}), h)
-    case Bk.Term.Efq{}:
-      K.ff(Vl(ds, Bk.Term.Efq{}), h)
-    case Bk.Term.Eql{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Eql{a, b, c}), h)
-    case Bk.Term.Rfl{}:
-      K.ff(Vl(ds, Bk.Term.Rfl{}), h)
-    case Bk.Term.Rwt{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Rwt{a, b, c}), h)
+  tree.ind(~any.label, ~(List<&2, Bk.Def>), ~(defs => v => Vl(defs, v)), ~(+_ => +_ => _ => ({==}, {==})),
+    ~(+defs => +a => +b => x => y => vl.tup(defs, a, b, x, y)), ds, t, h)
 
-# a plain term is Data
 def pl.data(t: Bk.Term, +h: Pl(t)) -> {El.Term.is_data(t) == True{} : Bool}:
-  match t:
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      K.and.i(El.Term.is_data(a), El.Term.is_data(b), pl.data(a, K.and.l(plain(a), plain(b), h)), pl.data(b, K.and.r(plain(a), plain(b), h)))
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({El.Term.is_data(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}) == True{} : Bool}, h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({El.Term.is_data(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}) == True{} : Bool}, h)
-    case Bk.Term.Var{+a}:
-      h
-    case Bk.Term.Ref{+a}:
-      h
-    case Bk.Term.Ann{+a, +b}:
-      h
-    case Bk.Term.Let{+a, +b, +c}:
-      h
-    case Bk.Term.Typ{+a}:
-      h
-    case Bk.Term.Min{+a, +b}:
-      h
-    case Bk.Term.All{+a, +b, +c}:
-      h
-    case Bk.Term.Lam{+a, +b}:
-      h
-    case Bk.Term.App{+a, +b, +c}:
-      h
-    case Bk.Term.Sig{+a, +b, +c}:
-      h
-    case Bk.Term.Prj{+a}:
-      h
-    case Bk.Term.Enu{+a}:
-      h
-    case Bk.Term.Mat{+a, +b, +c}:
-      h
-    case Bk.Term.Efq{}:
-      h
-    case Bk.Term.Eql{+a, +b, +c}:
-      h
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+a, +b, +c}:
-      h
+  tree.ind(~any.label, ~Unit, ~(_ => x => {El.Term.is_data(x) == True{} : Bool}),
+    ~(+_ => +_ => _ => {==}), ~(+_ => +a => +b => x => y => K.and.i(El.Term.is_data(a), El.Term.is_data(b), x, y)), Unit{}, t, h)
 
 # Contexts
 # --------

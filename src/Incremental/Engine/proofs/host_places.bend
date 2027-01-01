@@ -5,14 +5,14 @@
 # part (uniq).
 
 import Base
-import ../../../Compiler/Wasm/Link/impl.bend as Lk
+import ../../../Targets/Wasm/Link/impl.bend as Lk
 import ../../../Shared/proofs/nat.bend as T
-import ../../../Compiler/Wasm/Link/proofs/num_tree.bend as R
-import ../../../Compiler/Wasm/Link/proofs/num_slots.bend as N
-import ../../../Compiler/Wasm/Link/proofs/num_parts.bend as P
-import ../../../Compiler/Wasm/Link/proofs/num_tiles.bend as Ti
-import ../../../Compiler/Wasm/Link/proofs/num_whole.bend as W
-import ../../../Compiler/Wasm/Link/proofs/num_hash.bend as Hs
+import ../../../Targets/Wasm/Link/proofs/num_tree.bend as R
+import ../../../Targets/Wasm/Link/proofs/num_slots.bend as N
+import ../../../Targets/Wasm/Link/proofs/num_parts.bend as P
+import ../../../Targets/Wasm/Link/proofs/num_tiles.bend as Ti
+import ../../../Targets/Wasm/Link/proofs/num_whole.bend as W
+import ../../../Targets/Wasm/Link/proofs/num_hash.bend as Hs
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as Nu
 import ../../../Shared/proofs/numop.bend as Q
@@ -21,6 +21,7 @@ import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_join.bend as J
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/nums.bend as Nms
 
 def Len(ps: L.Parts()) -> Nat:
   List.length(&2, Lk.Part, ps)
@@ -54,7 +55,7 @@ def places.if(b: Bool, +e: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +u:
       zero.places(e, n, a, y, deep, u, r, Ti.sub.no(R.Two(e), n, eb), g, h)
 
 # FACT: the pages have the places from 1 + a on
-def tree.places(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: L.Parts(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, g: R.Good(d, n, a, y, deep, t), h: J.Places(r, 1n+Nat.add(a, Ti.Num(d, n)))) -> J.Places(P.Of(d, t, a, y, r), 1n+a):
+def tree.places(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: L.Parts(), +hd: {Nat.is_le(d, Nms.n32()) == True{} : Bool}, g: R.Good(d, n, a, y, deep, t), h: J.Places(r, 1n+Nat.add(a, Ti.Num(d, n)))) -> J.Places(P.Of(d, t, a, y, r), 1n+a):
   match d:
     case 0n:
       %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), N.U(a), y, deep), g) : J.Places(P.Of(0n, _, a, y, r), 1n+a)
@@ -62,7 +63,7 @@ def tree.places(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Page
     case 1n++e:
       (p, k) = g
       (gl, gh) = k
-      +he = R.le.pred(e, 32n, hd)
+      +he = R.le.pred(e, Nms.n32(), hd)
       +hi = Lk.Pages.hi(t)
       +z = R.Two(e)
       +g2 = {(%R.half.two(e, hd) : R.Good(e, Nat.sub(n, _), Nat.add(a, z), y, deep, hi); gh) : R.Good(e, Nat.sub(n, z), Nat.add(a, z), y, deep, hi)}
@@ -79,7 +80,7 @@ def leaf.len(n: Nat, +fs: R.Fns(), +a: Nat, +y: Lk.Layout, +deep: Nat, +r: L.Par
       {==}
 
 # FACT: how many pages there are
-def tree.len(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: L.Parts(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, g: R.Good(d, n, a, y, deep, t)) -> {Len(P.Of(d, t, a, y, r)) == Nat.add(Ti.Num(d, n), Len(r)) : Nat}:
+def tree.len(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: L.Parts(), +hd: {Nat.is_le(d, Nms.n32()) == True{} : Bool}, g: R.Good(d, n, a, y, deep, t)) -> {Len(P.Of(d, t, a, y, r)) == Nat.add(Ti.Num(d, n), Len(r)) : Nat}:
   match d:
     case 0n:
       %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), N.U(a), y, deep), g) : {Len(P.Of(0n, _, a, y, r)) == Nat.add(Ti.Num(0n, n), Len(r)) : Nat}
@@ -87,7 +88,7 @@ def tree.len(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, 
     case 1n++e:
       (p, k) = g
       (gl, gh) = k
-      +he = R.le.pred(e, 32n, hd)
+      +he = R.le.pred(e, Nms.n32(), hd)
       +hi = Lk.Pages.hi(t)
       +z = R.Two(e)
       +g2 = {(%R.half.two(e, hd) : R.Good(e, Nat.sub(n, _), Nat.add(a, z), y, deep, hi); gh) : R.Good(e, Nat.sub(n, z), Nat.add(a, z), y, deep, hi)}
@@ -101,8 +102,8 @@ def tree.len(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, 
 # The program
 # -----------
 
-def deep.le(+deep: Nat, dp: Hs.Deep(deep)) -> {Nat.is_le(deep, 32n) == True{} : Bool}:
-  R.le.pred(deep, 32n, Hs.deep.few(deep, dp))
+def deep.le(+deep: Nat, dp: Hs.Deep(deep)) -> {Nat.is_le(deep, Nms.n32()) == True{} : Bool}:
+  R.le.pred(deep, Nms.n32(), Hs.deep.few(deep, dp))
 
 def over.place(+l: Lk.Linked) -> {A.Index(Lk.Linked.over(l)) == N.U(1n+W.Wide(l)) : U32}:
   %Equal.sym(U32, U32.from_nat(U32.to_nat(Lk.Linked.width(l))), Lk.Linked.width(l), T.from.to(Lk.Linked.width(l))) : {U32.inc(Lk.Linked.width(l)) == U32.inc(_) : U32}
@@ -121,7 +122,7 @@ def all.len(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), g: W.Good(deep, l), +
 # One part for a place
 # --------------------
 
-def ne.nums(+a: Nat, +b: Nat, +ha: {Nu.fits(32n, a) == True{} : Bool}, +hb: {Nu.fits(32n, b) == True{} : Bool}, h: {Nat.is_eq(a, b) == False{} : Bool}) -> {U32.is_eq(N.U(a), N.U(b)) == False{} : Bool}:
+def ne.nums(+a: Nat, +b: Nat, +ha: {Nu.fits(Nms.n32(), a) == True{} : Bool}, +hb: {Nu.fits(Nms.n32(), b) == True{} : Bool}, h: {Nat.is_eq(a, b) == False{} : Bool}) -> {U32.is_eq(N.U(a), N.U(b)) == False{} : Bool}:
   %Equal.sym(Bool, U32.is_eq(N.U(a), N.U(b)), Nat.is_eq(U32.to_nat(N.U(a)), U32.to_nat(N.U(b))), T.eq.to(N.U(a), N.U(b))) : {_ == False{} : Bool}
   %Equal.sym(Nat, U32.to_nat(U32.from_nat(a)), a, U321.to.from(a, ha)) : {Nat.is_eq(_, U32.to_nat(N.U(b))) == False{} : Bool}
   %Equal.sym(Nat, U32.to_nat(U32.from_nat(b)), b, U321.to.from(b, hb)) : {Nat.is_eq(a, _) == False{} : Bool}
@@ -157,54 +158,47 @@ def when.all(b: Bool, -p: Data, h: p) -> A.When(b, p):
     case False{}:
       Unit{}
 
-def fits.lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}, f: {Nu.fits(32n, Nat.add(b, c)) == True{} : Bool}) -> {Nu.fits(32n, a) == True{} : Bool}:
-  Nu.fits.le(32n, a, Nat.add(b, c), K.le.trans(a, b, Nat.add(b, c), K.lt.weak(a, b, h), K.le.add(b, c)), f)
+def fits.lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}, f: {Nu.fits(Nms.n32(), Nat.add(b, c)) == True{} : Bool}) -> {Nu.fits(Nms.n32(), a) == True{} : Bool}:
+  Nu.fits.le(Nms.n32(), a, Nat.add(b, c), K.le.trans(a, b, Nat.add(b, c), K.lt.weak(a, b, h), K.le.add(b, c)), f)
 
 # the place m of q is before those of ps
-def uniq.past(ps: L.Parts(), +n: Nat, +m: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt: {Nat.is_lt(m, n) == True{} : Bool}, +ei: {A.Index(q) == N.U(m) : U32}, +f: {Nu.fits(32n, Nat.add(n, Len(ps))) == True{} : Bool}) -> S.Uniq(ps, q):
+def uniq.past(ps: L.Parts(), +n: Nat, +m: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt: {Nat.is_lt(m, n) == True{} : Bool}, +ei: {A.Index(q) == N.U(m) : U32}, +f: {Nu.fits(Nms.n32(), Nat.add(n, Len(ps))) == True{} : Bool}) -> S.Uniq(ps, q):
   match ps:
     case Nil{}:
       Unit{}
     case Con{+p, +rest}:
       (a, b) = c
       (S.when.not(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}, (%Equal.sym(U32, A.Index(q), N.U(m), ei) : {U32.is_eq(_, A.Index(p)) == False{} : Bool}; (%Equal.sym(U32, A.Index(p), N.U(n), a) : {U32.is_eq(N.U(m), _) == False{} : Bool};
-        ne.nums(m, n, fits.lt(m, n, 1n+Len(rest), lt, f), Nu.fits.le(32n, n, Nat.add(n, 1n+Len(rest)), K.le.add(n, 1n+Len(rest)), f), K.lt.ne(m, n, lt))))),
-        uniq.past(rest, 1n+n, m, q, b, K.lt.succ(m, n, lt), ei, (%K.add.succ(n, Len(rest)) : {Nu.fits(32n, _) == True{} : Bool}; f)))
-
-def lt.self(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+m:
-      lt.self(m)
+        ne.nums(m, n, fits.lt(m, n, 1n+Len(rest), lt, f), Nu.fits.le(Nms.n32(), n, Nat.add(n, 1n+Len(rest)), K.le.add(n, 1n+Len(rest)), f), K.lt.ne(m, n, lt))))),
+        uniq.past(rest, 1n+n, m, q, b, K.lt.succ(m, n, lt), ei, (%K.add.succ(n, Len(rest)) : {Nu.fits(Nms.n32(), _) == True{} : Bool}; f)))
 
 def lt.add(+n: Nat, +j: Nat) -> {Nat.is_lt(n, 1n+Nat.add(n, j)) == True{} : Bool}:
-  K.lt.le.lt(n, 1n+n, 1n+Nat.add(n, j), lt.self(n), K.le.add(n, j))
+  K.lt.le.lt(n, 1n+n, 1n+Nat.add(n, j), K.lt.next(n), K.le.add(n, j))
 
-def uniq.at(ps: L.Parts(), k: Nat, +n: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt: {Nat.is_lt(k, Len(ps)) == True{} : Bool}, g: {At(ps, k) == Some{q} : Maybe<&2, Lk.Part>}, +ei: {A.Index(q) == N.U(Nat.add(n, k)) : U32}, +f: {Nu.fits(32n, Nat.add(n, Len(ps))) == True{} : Bool}) -> S.Uniq(ps, q):
+def uniq.at(ps: L.Parts(), k: Nat, +n: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt: {Nat.is_lt(k, Len(ps)) == True{} : Bool}, g: {At(ps, k) == Some{q} : Maybe<&2, Lk.Part>}, +ei: {A.Index(q) == N.U(Nat.add(n, k)) : U32}, +f: {Nu.fits(Nms.n32(), Nat.add(n, Len(ps))) == True{} : Bool}) -> S.Uniq(ps, q):
   match ps k:
     case Nil{} +j:
       Unit{}
     case Con{+p, +rest} 0n:
       (_, b) = c
       (when.all(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}, K.some.inj(Lk.Part, p, q, g)),
-        uniq.past(rest, 1n+n, n, q, b, lt.self(n), (%K.add.zero(n) : {A.Index(q) == N.U(_) : U32}; ei), (%K.add.succ(n, Len(rest)) : {Nu.fits(32n, _) == True{} : Bool}; f)))
+        uniq.past(rest, 1n+n, n, q, b, K.lt.next(n), (%K.add.zero(n) : {A.Index(q) == N.U(_) : U32}; ei), (%K.add.succ(n, Len(rest)) : {Nu.fits(Nms.n32(), _) == True{} : Bool}; f)))
     case Con{+p, +rest} 1n++j:
       (a, b) = c
       +m = Nat.add(n, 1n+j)
       +e2 = {(%K.add.succ(n, j) : {A.Index(q) == N.U(_) : U32}; ei) : {A.Index(q) == N.U(1n+Nat.add(n, j)) : U32}}
-      +f2 = {(%K.add.succ(n, Len(rest)) : {Nu.fits(32n, _) == True{} : Bool}; f) : {Nu.fits(32n, 1n+Nat.add(n, Len(rest))) == True{} : Bool}}
+      +f2 = {(%K.add.succ(n, Len(rest)) : {Nu.fits(Nms.n32(), _) == True{} : Bool}; f) : {Nu.fits(Nms.n32(), 1n+Nat.add(n, Len(rest))) == True{} : Bool}}
       +le = {K.le.mono(n, 1n+j, Len(rest), K.lt.le(j, Len(rest), lt)) : {Nat.is_le(Nat.add(n, 1n+j), Nat.add(n, Len(rest))) == True{} : Bool}}
       (S.when.not(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}, (%Equal.sym(U32, A.Index(q), N.U(m), ei) : {U32.is_eq(_, A.Index(p)) == False{} : Bool}; (%Equal.sym(U32, A.Index(p), N.U(n), a) : {U32.is_eq(N.U(m), _) == False{} : Bool};
-        Q.eq.sym(N.U(n), N.U(m), False{}, ne.nums(n, m, Nu.fits.le(32n, n, Nat.add(n, 1n+Len(rest)), K.le.add(n, 1n+Len(rest)), f), Nu.fits.le(32n, m, Nat.add(n, 1n+Len(rest)), K.le.trans(m, Nat.add(n, Len(rest)), Nat.add(n, 1n+Len(rest)), le, K.le.mono(n, Len(rest), 1n+Len(rest), K.le.succ(Len(rest), Len(rest), K.le.refl(Len(rest))))), f),
+        Q.eq.sym(N.U(n), N.U(m), False{}, ne.nums(n, m, Nu.fits.le(Nms.n32(), n, Nat.add(n, 1n+Len(rest)), K.le.add(n, 1n+Len(rest)), f), Nu.fits.le(Nms.n32(), m, Nat.add(n, 1n+Len(rest)), K.le.trans(m, Nat.add(n, Len(rest)), Nat.add(n, 1n+Len(rest)), le, K.le.mono(n, Len(rest), 1n+Len(rest), K.le.succ(Len(rest), Len(rest), K.le.refl(Len(rest))))), f),
           K.lt.ne(n, m, (%Equal.sym(Nat, m, 1n+Nat.add(n, j), K.add.succ(n, j)) : {Nat.is_lt(n, _) == True{} : Bool}; lt.add(n, j)))))))),
         uniq.at(rest, j, 1n+n, q, b, lt, g, e2, f2))
 
-def uniq.of(+ps: L.Parts(), +q: Lk.Part, c: J.Places(ps, 0n), +f: {Nu.fits(32n, Len(ps)) == True{} : Bool}, h: Spot(ps, 0n, q)) -> S.Uniq(ps, q):
+def uniq.of(+ps: L.Parts(), +q: Lk.Part, c: J.Places(ps, 0n), +f: {Nu.fits(Nms.n32(), Len(ps)) == True{} : Bool}, h: Spot(ps, 0n, q)) -> S.Uniq(ps, q):
   match h:
     case Tuple{+k, Tuple{e, Tuple{lt, g}}}:
       uniq.at(ps, k, 0n, q, c, lt, g, e, f)
 
 # FACT
-def uniq(+ps: L.Parts(), +q: Lk.Part, i: L.In(ps, q), +c: J.Places(ps, 0n), +f: {Nu.fits(32n, Len(ps)) == True{} : Bool}) -> S.Uniq(ps, q):
+def uniq(+ps: L.Parts(), +q: Lk.Part, i: L.In(ps, q), +c: J.Places(ps, 0n), +f: {Nu.fits(Nms.n32(), Len(ps)) == True{} : Bool}) -> S.Uniq(ps, q):
   uniq.of(ps, q, c, f, spot(ps, 0n, q, i, c))

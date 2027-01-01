@@ -5,6 +5,7 @@
 # names the other. So the table is right only when it has both.
 
 import Base
+import ../../../Shared/tree_nat.bend as STn
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -66,8 +67,8 @@ def tab.add2(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, en
   R.TabOk(Dr.Tab.add(Dr.Tab.add(t, a), b), x, env, snoc2(r, v, w)):
   match t:
     case Dr.Tab{+es, +m, +n}:
-      +t1 = Dr.Ix.set(es, m, a)
-      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(Dr.Ix.set(t1, 1n+m, b), 2n+m), Con{b, D.Ix.list(t1, 1n+m)}, Tv.list.push(t1, 1n+m, b)) : Tn.Ok(_, 2n+m, n, x, env, snoc2(r, v, w))
+      +t1 = STn.Tree.nat.add(~Dr.Ent, es, m, a)
+      %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(STn.Tree.nat.add(~Dr.Ent, t1, 1n+m, b), 2n+m), Con{b, D.Ix.list(t1, 1n+m)}, Tv.list.push(t1, 1n+m, b)) : Tn.Ok(_, 2n+m, n, x, env, snoc2(r, v, w))
       %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(t1, 1n+m), Con{a, D.Ix.list(es, m)}, Tv.list.push(es, m, a)) : Tn.Ok(Con{b, _}, 2n+m, n, x, env, snoc2(r, v, w))
       add2.list(D.Ix.list(es, m), m, n, x, env, r, h, a, v, b, w, ka, kb)
 

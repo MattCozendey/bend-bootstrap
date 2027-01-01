@@ -2,15 +2,9 @@ import Base
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Solver/spec.bend as D
-import ../../Solver/Core/solver_laws.bend as Sl
-import ../../Shared/proofs/kit.bend as K
 import ../impl.bend as Th
-import ../../Shared/shared.bend as Sd
 import ./meta_par.bend as MP
-import ./part_book.bend as Pb
-import ./par.bend as P
 import ./weak_rel.bend as W
-import ./weak_hide.bend as Hi
 import ./weak_view.bend as V
 
 # A step in the book is a step in the part

@@ -13,6 +13,7 @@ import ./good.bend as G
 import ./plain.bend as P
 import ./bool.bend as B
 import ./word.bend as Wd
+import ../../../Shared/proofs/nums.bend as Nu
 
 def low.as(+n: Nat, +m: Nat, w: Word(Nat.add(n, m))) -> List<&2, W.A>:
   [W.A.l{Sp.T.nat(n)}, W.A.l{Sp.T.nat(m)}, W.A.l{Sp.T.word(Nat.add(n, m), w)}]
@@ -47,16 +48,16 @@ def pad(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Prim.w
 def from_u32(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.byte_from_u32{}, Pm.Prim.word_low{}>, a: U32) -> E.Cl<ds, n, [W.A.l{Sp.T.u32(a)}], Sp.T.byte(Sd.Byte.from_u32(a))>:
   match i a:
     case G.I1.mk{+j, hb, g} U32{+x}:
-      +r = {Sp.T.word(8n, Sd.Word.low(8n, 24n, x)) : Bk.Term}
-      E.cl(ds, n, [W.A.l{Sp.T.u32(U32{x})}], r, G.tm(Pm.Prim.byte_from_u32{}, [n, j]), E.f3(j, Wd.n1(8n), Wd.n1(24n), Wd.w(32n, x), r), hb, {==},
-        E.ok3(ds, j, Wd.n1(8n), Wd.n1(24n), Wd.w(32n, x), r, P.nat(8n), P.nat(24n), P.word(32n, x), low(ds, j, G.i0(ds, j, Pm.Prim.word_low{}, g, {==}), 8n, 24n, x)), {==})
+      +r = {Sp.T.word(8n, Sd.Word.low(8n, Nu.n24(), x)) : Bk.Term}
+      E.cl(ds, n, [W.A.l{Sp.T.u32(U32{x})}], r, G.tm(Pm.Prim.byte_from_u32{}, [n, j]), E.f3(j, Wd.n1(8n), Wd.n1(Nu.n24()), Wd.w(Nu.n32(), x), r), hb, {==},
+        E.ok3(ds, j, Wd.n1(8n), Wd.n1(Nu.n24()), Wd.w(Nu.n32(), x), r, P.nat(8n), P.nat(Nu.n24()), P.word(Nu.n32(), x), low(ds, j, G.i0(ds, j, Pm.Prim.word_low{}, g, {==}), 8n, Nu.n24(), x)), {==})
 
 def to_u32(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.byte_to_u32{}, Pm.Prim.word_pad{}>, +a: Word(8n)) -> E.Cl<ds, n, [W.A.l{Sp.T.byte(a)}], Sp.T.u32(Sd.Byte.to_u32(a))>:
   match i:
     case G.I1.mk{+j, hb, g}:
-      +r = {Sp.T.word(32n, Sd.Word.pad(8n, 24n, a)) : Bk.Term}
-      E.cl(ds, n, [W.A.l{Sp.T.byte(a)}], Sp.T.u32(Sd.Byte.to_u32(a)), G.tm(Pm.Prim.byte_to_u32{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, Wd.n1(8n), Wd.n1(24n), Wd.w(8n, a), r)}, hb, {==},
-        E.ok3(ds, j, Wd.n1(8n), Wd.n1(24n), Wd.w(8n, a), r, P.nat(8n), P.nat(24n), P.word(8n, a), pad(ds, j, G.i1(ds, j, Pm.Prim.word_pad{}, Pm.Prim.word_zero{}, g, {==}), 8n, 24n, a)), {==})
+      +r = {Sp.T.word(Nu.n32(), Sd.Word.pad(8n, Nu.n24(), a)) : Bk.Term}
+      E.cl(ds, n, [W.A.l{Sp.T.byte(a)}], Sp.T.u32(Sd.Byte.to_u32(a)), G.tm(Pm.Prim.byte_to_u32{}, [n, j]), E.X.c1{Sp.Name.u32(), E.f3(j, Wd.n1(8n), Wd.n1(Nu.n24()), Wd.w(8n, a), r)}, hb, {==},
+        E.ok3(ds, j, Wd.n1(8n), Wd.n1(Nu.n24()), Wd.w(8n, a), r, P.nat(8n), P.nat(Nu.n24()), P.word(8n, a), pad(ds, j, G.i1(ds, j, Pm.Prim.word_pad{}, Pm.Prim.word_zero{}, g, {==}), 8n, Nu.n24(), a)), {==})
 
 def is_eq(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.byte_is_eq{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.word_cmp{}>, +a: Word(8n), +b: Word(8n)) ->
   E.Cl<ds, n, [W.A.l{Sp.T.byte(a)}, W.A.l{Sp.T.byte(b)}], Sp.T.bool(Sd.Byte.is_eq(a, b))>:

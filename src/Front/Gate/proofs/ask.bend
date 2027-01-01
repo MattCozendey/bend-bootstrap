@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/proofs/list.bend as Ls
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/live.bend as Lv
@@ -26,6 +27,7 @@ import ../../../Compiler/Facts/proofs/seals.bend as Fs
 import ../../../Solver/Core/proofs/write.bend as Wp
 import ../../Text/impl.bend as X
 import ../ask.bend as A
+import ../../../Shared/proofs/nums.bend as Nu
 
 # Gate: what the solver does not leave is good
 # ============================================
@@ -37,7 +39,7 @@ def Bs() -> Data:
 # -------
 
 # the q-th def after the place a has the mark 1
-def one(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +f: {N.fits(32n, Nat.add(a, q)) == True{} : Bool}, m: {La.Bytes.at(As.Answer(rows, e, S, a, n), q) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}) -> La.Found<S, Nat.add(a, q)>:
+def one(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +f: {N.fits(Nu.n32(), Nat.add(a, q)) == True{} : Bool}, m: {La.Bytes.at(As.Answer(rows, e, S, a, n), q) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}) -> La.Found<S, Nat.add(a, q)>:
   +cs = Fe.Commands(rows, e, S)
   +w = La.Command.ask(U32.from_nat(a), U32.from_nat(n))
   La.Found{cs, U32.from_nat(a), U32.from_nat(n), q,
@@ -78,11 +80,11 @@ def Kept(ds: Tr.Defs(), ks: A.Names(), real: Nm.Trie<Bool>) -> Tr.Defs():
   As.Kept(ds, ks, real)
 
 # the def at a place with the mark 1 is good in each book es that has these defs, with any bodies for the heads
-def held(+ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bool>, +es: Tr.Defs(), +hd: Hd.Heads(Kept(ds, ks, real), D.Defs.keep(es, ks)), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +k: Tr.Name(), -d: Bk.Def, +f: {N.fits(32n, List.length(&2, Bk.Def, Kept(ds, ks, real))) == True{} : Bool},
+def held(+ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bool>, +es: Tr.Defs(), +hd: Hd.Heads(Kept(ds, ks, real), D.Defs.keep(es, ks)), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +k: Tr.Name(), -d: Bk.Def, +f: {N.fits(Nu.n32(), List.length(&2, Bk.Def, Kept(ds, ks, real))) == True{} : Bool},
   +g: {List.get(&2, Bk.Def, Kept(ds, ks, real), Nat.add(a, q)) == Some{d} : Maybe<&2, Bk.Def>}, ek: {La.Def.name(d) == k : Tr.Name()}, m: {La.Bytes.at(As.Answer(rows, e, Kept(ds, ks, real), a, n), q) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}) -> Gr.Held(es, k):
   +S = Kept(ds, ks, real)
   +i = Nat.add(a, q)
-  +w = one(S, rows, e, a, n, q, N.fits.le(32n, i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Lp.get_lt(Bk.Def, S, i, d, g)), f), m)
+  +w = one(S, rows, e, a, n, q, N.fits.le(Nu.n32(), i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Ls.get.lt(Bk.Def, S, i, d, g)), f), m)
   Sp.kept_go(S, i, es, ks, k, w, hd, (%ek : {Lv.Book.index(S, _) == Some{i} : Maybe<&2, Nat>}; Lp.first_of(S, i, d, g, Lp.found_good(S, i, w))))
 
 # js: the names that are asked for. When the ones that are left are good, all are
@@ -102,7 +104,7 @@ def step.at(+a: Nat, +q: Nat, -S: Tr.Defs(), -t: Tr.Defs(), h: {Lp.drop(1n+Nat.a
   h
 
 # rest: the defs of the small book from the place a + q on. bs: their marks
-def left.good(rest: Tr.Defs(), +ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bool>, +es: Tr.Defs(), +hd: Hd.Heads(Kept(ds, ks, real), D.Defs.keep(es, ks)), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +f: {N.fits(32n, List.length(&2, Bk.Def, Kept(ds, ks, real))) == True{} : Bool}, js: A.Names(), bs: Bs(),
+def left.good(rest: Tr.Defs(), +ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bool>, +es: Tr.Defs(), +hd: Hd.Heads(Kept(ds, ks, real), D.Defs.keep(es, ks)), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +f: {N.fits(Nu.n32(), List.length(&2, Bk.Def, Kept(ds, ks, real))) == True{} : Bool}, js: A.Names(), bs: Bs(),
   +er: {Lp.drop(Nat.add(a, q), Kept(ds, ks, real)) == rest : Tr.Defs()}, +eb: {List.drop(&2, Word(8n), As.Answer(rows, e, Kept(ds, ks, real), a, n), q) == bs : Bs()}, al: Gr.All(A.Names.left(rest, js, bs), es)) -> Gr.All(js, es):
   match rest js bs:
     case Nil{} _ _:
@@ -118,7 +120,7 @@ def left.good(rest: Tr.Defs(), +ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bo
       +w = As.Answer(rows, e, S, a, n)
       +gd = Gr.get.drop(i, S, d, more, er)
       +gb = mark.drop(q, w, b, s, eb)
-      put.good(Nm.Name.same(j, k), U32.is_eq(Sd.Byte.to_u32(b), 49), k, r, es, l => A.Names.left(more, l, s),
+      put.good(Sd.Name.same(j, k), U32.is_eq(Sd.Byte.to_u32(b), 49), k, r, es, l => A.Names.left(more, l, s),
         x => y => held(ds, ks, real, es, hd, rows, e, a, n, q, k, d, f, K.p2.fst({List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, gd), Nn.same.eq(j, k, x),
           (%As.byte.one(b, y) : {La.Bytes.at(w, q) == Some{_} : Maybe<&2, Word(8n)>}; K.p2.fst({La.Bytes.at(w, q) == Some{b} : Maybe<&2, Word(8n)>}, {List.drop(&2, Word(8n), w, 1n+q) == s : Bs()}, gb))),
         l => z => left.good(more, ds, ks, real, es, hd, rows, e, a, n, 1n+q, f, l, s, step.at(a, q, S, more, K.p2.snd({List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, gd)),
@@ -138,13 +140,6 @@ def drop.same(a: Nat, ds: Tr.Defs()) -> {Lp.drop(a, ds) == List.drop(&2, Bk.Def,
     case 1n+p Con{_, t}:
       drop.same(p, t)
 
-def drop.none(bs: Bs()) -> {List.drop(&2, Word(8n), bs, 0n) == bs : Bs()}:
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 def Left.js(l: A.Left) -> A.Names():
   match l:
     case A.Left{js, _}:
@@ -159,7 +154,7 @@ def ask.kept(b: Bool, +rows: U32, +e: U32, +js: A.Names(), +ds: Tr.Defs(), +ks: 
       +S = Kept(ds, ks, real)
       +w = As.Answer(rows, e, S, a, n)
       left.good(List.drop(&2, Bk.Def, S, a), ds, ks, real, es, hd, rows, e, a, n, 0n, As.fits.of(List.length(&2, Bk.Def, S), eb), js, w,
-        (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {Lp.drop(_, S) == List.drop(&2, Bk.Def, S, a) : Tr.Defs()}; drop.same(a, S)), drop.none(w), al)
+        (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {Lp.drop(_, S) == List.drop(&2, Bk.Def, S, a) : Tr.Defs()}; drop.same(a, S)), K.drop.zero(Word(8n), w), al)
 
 def ask.good(b: Bool, +rows: U32, +e: U32, +js: A.Names(), +ds: Tr.Defs(), +ks: A.Names(), +real: Nm.Trie<Bool>, +es: Tr.Defs(), +hd: Hd.Heads(Kept(ds, ks, real), D.Defs.keep(es, ks)), +S: Tr.Defs(), +eS: {S == Kept(ds, ks, real) : Tr.Defs()}, +a: Nat, +n: Nat,
   eb: {Nat.is_eq(U32.to_nat(U32.from_nat(List.length(&2, Bk.Def, S))), List.length(&2, Bk.Def, S)) == b : Bool}, al: Gr.All(Left.js(A.Small.ask(b, rows, e, js, S, a, n)), es)) -> Gr.All(js, es):

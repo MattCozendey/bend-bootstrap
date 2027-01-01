@@ -8,6 +8,8 @@ import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Prims/proofs/kit.bend as Nr
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # A book with heads
 # =================
@@ -17,7 +19,7 @@ import ../../../Compiler/Prims/proofs/kit.bend as Nr
 # The cases are made by a script from the rules of ../../../Theory/proofs/typed_data.bend.
 
 def Name() -> Data:
-  List<&2, Word(8n)>
+  Ctx.Name()
 
 # the body v of the def k in the book with heads, and u in the other
 type BodyOf<-k: Name(), -v: Bk.Term, -u: Bk.Term> is Data:
@@ -25,7 +27,7 @@ type BodyOf<-k: Name(), -v: Bk.Term, -u: Bk.Term> is Data:
   BodyOf.head{e: {v == Bk.Term.Ref{k} : Bk.Term}}
 
 # ds is ds2, but for some heads, and for the flags, of which the theory does not speak
-def Heads(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>) -> Data:
+def Heads(ds: Ctx.Defs(), ds2: Ctx.Defs()) -> Data:
   match ds ds2:
     case Nil{} Nil{}:
       Unit
@@ -37,7 +39,7 @@ def Heads(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>) -> Data:
 # The def of a name
 # -----------------
 
-type Got<-ds2: List<&2, Bk.Def>, -k: Name(), -n: Name(), -T: Bk.Term, -v: Bk.Term> is Data:
+type Got<-ds2: Ctx.Defs(), -k: Name(), -n: Name(), -T: Bk.Term, -v: Bk.Term> is Data:
   Got{v2: Bk.Term, o2: Bool, e: {Ev.Book.get(ds2, k) == Some{Bk.Def{n, T, v2, o2}} : Maybe<Bk.Def>}, en: {n == k : Name()}, b: BodyOf<n, v, v2>}
 
 def Def.name(d: Bk.Def) -> Name():
@@ -72,13 +74,13 @@ def Def.is(m: Maybe<Bk.Def>) -> Bool:
 def none_some(-P: Type, -d: Bk.Def, e: {None{} == Some{d} : Maybe<Bk.Def>}) -> P:
   K.ff(P, Equal.cong(Maybe<Bk.Def>, Bool, m => Def.is(m), None{}, Some{d}, e))
 
-def got_next(-ds2: List<&2, Bk.Def>, -k: Name(), -k1: Name(), -T1: Bk.Term, -v2: Bk.Term, -o2: Bool, -n: Name(), -T: Bk.Term, -v: Bk.Term, eb: {Sd.Name.is_eq(k1, k) == False{} : Bool}, g: Got<ds2, k, n, T, v>) -> Got<Con{Bk.Def{k1, T1, v2, o2}, ds2}, k, n, T, v>:
+def got_next(-ds2: Ctx.Defs(), -k: Name(), -k1: Name(), -T1: Bk.Term, -v2: Bk.Term, -o2: Bool, -n: Name(), -T: Bk.Term, -v: Bk.Term, eb: Bo.False(Sd.Name.is_eq(k1, k)), g: Got<ds2, k, n, T, v>) -> Got<Con{Bk.Def{k1, T1, v2, o2}, ds2}, k, n, T, v>:
   match g:
     case Got{v3, o3, e, en, b}:
       Got{v3, o3, (%Equal.sym(Bool, Sd.Name.is_eq(k1, k), False{}, eb) : {Ev.Book.get.if(_, Bk.Def{k1, T1, v2, o2}, Ev.Book.get(ds2, k)) == Some{Bk.Def{n, T, v3, o3}} : Maybe<Bk.Def>}; e), en, b}
 
-def got_here(-ds2: List<&2, Bk.Def>, +k: Name(), +k1: Name(), +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +v2: Bk.Term, +o2: Bool, +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool,
-  +eb: {Sd.Name.is_eq(k1, k) == True{} : Bool}, bo: BodyOf<k1, v1, v2>, +ed: {Bk.Def{k1, T1, v1, o1} == Bk.Def{n, T, v, o} : Bk.Def}) -> Got<Con{Bk.Def{k1, T1, v2, o2}, ds2}, k, n, T, v>:
+def got_here(-ds2: Ctx.Defs(), +k: Name(), +k1: Name(), +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +v2: Bk.Term, +o2: Bool, +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool,
+  +eb: Bo.True(Sd.Name.is_eq(k1, k)), bo: BodyOf<k1, v1, v2>, +ed: {Bk.Def{k1, T1, v1, o1} == Bk.Def{n, T, v, o} : Bk.Def}) -> Got<Con{Bk.Def{k1, T1, v2, o2}, ds2}, k, n, T, v>:
   +ek = Equal.cong(Bk.Def, Name(), d => Def.name(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, ed)
   +eT = Equal.cong(Bk.Def, Bk.Term, d => Def.type(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, ed)
   +ev = Equal.cong(Bk.Def, Bk.Term, d => Def.body(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, ed)
@@ -90,7 +92,7 @@ def got_here(-ds2: List<&2, Bk.Def>, +k: Name(), +k1: Name(), +T1: Bk.Term, +v1:
     (%ek : {_ == k : Name()}; Nr.name.eq(k1, k, eb)),
     (%ek : BodyOf<_, v, v2>; %ev : BodyOf<k1, _, v2>; bo)}
 
-def got_at(b: Bool, -ds2: List<&2, Bk.Def>, +k: Name(), +k1: Name(), +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +v2: Bk.Term, +o2: Bool, -m: Maybe<Bk.Def>, +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool,
+def got_at(b: Bool, -ds2: Ctx.Defs(), +k: Name(), +k1: Name(), +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +v2: Bk.Term, +o2: Bool, -m: Maybe<Bk.Def>, +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool,
   eb: {Sd.Name.is_eq(k1, k) == b : Bool}, bo: BodyOf<k1, v1, v2>,
   eg: {Ev.Book.get.if(b, Bk.Def{k1, T1, v1, o1}, m) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>},
   later: @e: {m == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>} -> Got<ds2, k, n, T, v>) -> Got<Con{Bk.Def{k1, T1, v2, o2}, ds2}, k, n, T, v>:
@@ -101,7 +103,7 @@ def got_at(b: Bool, -ds2: List<&2, Bk.Def>, +k: Name(), +k1: Name(), +T1: Bk.Ter
     case False{}:
       got_next(ds2, k, k1, T1, v2, o2, n, T, v, eb, later(eg))
 
-def got(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, h: Heads(ds, ds2), +k: Name(), +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Got<ds2, k, n, T, v>:
+def got(ds: Ctx.Defs(), ds2: Ctx.Defs(), h: Heads(ds, ds2), +k: Name(), +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Got<ds2, k, n, T, v>:
   match ds ds2 h:
     case Nil{} ds2 _:
       none_some(Got<ds2, k, n, T, v>, Bk.Def{n, T, v, o}, eg)
@@ -112,14 +114,14 @@ def got(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, h: Heads(ds, ds2), +k: Name
     case Con{_, _} Nil{} h:
       Empty.absurd(Got<Nil{}, k, n, T, v>, h)
 
-def step_delta(-ds2: List<&2, Bk.Def>, +k: Name(), +n: Name(), +T: Bk.Term, -u: Bk.Term, -o: Bool, -t: Bk.Term, g: Got<ds2, k, n, T, u>, ec: {Th.Term.is_closed(u, 0n) == True{} : Bool}, et: {t == Bk.Term.Ref{k} : Bk.Term}) -> MP.Step<ds2, t, u>:
+def step_delta(-ds2: Ctx.Defs(), +k: Name(), +n: Name(), +T: Bk.Term, -u: Bk.Term, -o: Bool, -t: Bk.Term, g: Got<ds2, k, n, T, u>, ec: Bo.True(Th.Term.is_closed(u, 0n)), et: {t == Bk.Term.Ref{k} : Bk.Term}) -> MP.Step<ds2, t, u>:
   match g:
     case Got{+v2, +o2, e, en, BodyOf.same{+b}}:
       MP.Step.delta{k, n, T, o2, (%Equal.sym(Bk.Term, u, v2, b) : {Ev.Book.get(ds2, k) == Some{Bk.Def{n, T, _, o2}} : Maybe<Bk.Def>}; e), ec, et}
     case Got{+v2, +o2, e, en, BodyOf.head{b}}:
       MP.Step.ref{k, et, (%en : {u == Bk.Term.Ref{_} : Bk.Term}; b)}
 
-def typed_ref(-ds2: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +k: Name(), +n: Name(), +D: Bk.Term, -v: Bk.Term, -o: Bool, -t: Bk.Term, -T: Bk.Term, g: Got<ds2, k, n, D, v>, ec: {Th.Term.is_closed(D, 0n) == True{} : Bool}, et: {t == Bk.Term.Ref{k} : Bk.Term}, eT: {T == D : Bk.Term}) -> TD.TypedD<ds2, G, t, T>:
+def typed_ref(-ds2: Ctx.Defs(), -G: Ctx.Terms(), +k: Name(), +n: Name(), +D: Bk.Term, -v: Bk.Term, -o: Bool, -t: Bk.Term, -T: Bk.Term, g: Got<ds2, k, n, D, v>, ec: Bo.True(Th.Term.is_closed(D, 0n)), et: {t == Bk.Term.Ref{k} : Bk.Term}, eT: {T == D : Bk.Term}) -> TD.TypedD<ds2, G, t, T>:
   match g:
     case Got{+v2, +o2, e, en, b}:
       TD.TypedD.ref{k, n, D, v2, o2, e, ec, et, eT}
@@ -127,7 +129,7 @@ def typed_ref(-ds2: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +k: Name(), +n: Nam
 # Reduction
 # ---------
 
-def step(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>) -> MP.Step<ds2, t, u>:
+def step(+ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Heads(ds, ds2), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>) -> MP.Step<ds2, t, u>:
   match p:
     case MP.Step.var{+i, et, eu}:
       MP.Step.var{i, et, eu}
@@ -186,14 +188,14 @@ def step(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -t:
     case MP.Step.meet{+a, +a2, +b, +b2, pa, pb, et, eu}:
       MP.Step.meet{a, a2, b, b2, step(ds, ds2, hd, a, a2, pa), step(ds, ds2, hd, b, b2, pb), et, eu}
 
-def run(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>) -> MF.Run<ds2, t, u>:
+def run(+ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Heads(ds, ds2), -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>) -> MF.Run<ds2, t, u>:
   match r:
     case MF.Run.refl{e}:
       MF.Run.refl{e}
     case MF.Run.step{+m, p, rest}:
       MF.Run.step{m, step(ds, ds2, hd, t, m, p), run(ds, ds2, hd, m, u, rest)}
 
-def convs(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -a: Bk.Term, -b: Bk.Term, c: TD.ConvD<ds, a, b>) -> TD.ConvD<ds2, a, b>:
+def convs(+ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Heads(ds, ds2), -a: Bk.Term, -b: Bk.Term, c: TD.ConvD<ds, a, b>) -> TD.ConvD<ds2, a, b>:
   match c:
     case TD.ConvD{+m, pa, pb}:
       TD.ConvD{m, run(ds, ds2, hd, a, m, pa), run(ds, ds2, hd, b, m, pb)}
@@ -201,7 +203,7 @@ def convs(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -a
 # Fitting
 # -------
 
-def above(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -x: Bk.Term, -y: Bk.Term, p: TD.AboveD<ds, x, y>) -> TD.AboveD<ds2, x, y>:
+def above(+ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Heads(ds, ds2), -x: Bk.Term, -y: Bk.Term, p: TD.AboveD<ds, x, y>) -> TD.AboveD<ds2, x, y>:
   match p:
     case TD.AboveD.conv{c}:
       TD.AboveD.conv{convs(ds, ds2, hd, x, y, c)}
@@ -218,7 +220,7 @@ def above(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -x
     case TD.AboveD.pre{+x2, +y2, rx, ry, q}:
       TD.AboveD.pre{x2, y2, run(ds, ds2, hd, x, x2, rx), run(ds, ds2, hd, y, y2, ry), above(ds, ds2, hd, x2, y2, q)}
 
-def fits(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U, T>) -> TD.FitsD<ds2, U, T>:
+def fits(+ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Heads(ds, ds2), -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U, T>) -> TD.FitsD<ds2, U, T>:
   match p:
     case TD.FitsD.conv{c}:
       TD.FitsD.conv{convs(ds, ds2, hd, U, T, c)}
@@ -234,7 +236,7 @@ def fits(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -U:
 # Typing
 # ------
 
-def typed(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>) -> TD.TypedD<ds2, G, t, T>:
+def typed(+ds: Ctx.Defs(), +ds2: Ctx.Defs(), +hd: Heads(ds, ds2), -G: Ctx.Terms(), -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>) -> TD.TypedD<ds2, G, t, T>:
   match p:
     case TD.TypedD.var{+i, +A, +eg, +et, +eT}:
       TD.TypedD.var{i, A, eg, et, eT}

@@ -4,6 +4,7 @@ import ./search_kit.bend as K
 import ./search_class.bend as Cl
 import ./search_goal.bend as G
 import ./search_law.bend as Lw
+import ./rest.bend as Y
 
 # Closure
 # =======
@@ -267,12 +268,14 @@ def Way.terms(w: List<&2, U32>, q: K.Q) -> G.Terms:
       K.On(G.Terms, Cl.Node.term(q, x), q => +t =>
       G.Terms{q, Con{Bool.pick(U32, U32.is_zero(x), 0, t), ts}}))
 
+def Way.is_full.go(w: List<&2, U32>, ok: Bool) -> Bool:
+  match w ok:
+    case _ False{}: False{}
+    case Nil{} True{}: True{}
+    case Con{x, rest} True{}: Way.is_full.go(rest, K.is_some(x))
+
 def Way.is_full(w: List<&2, U32>) -> Bool:
-  match w:
-    case Nil{}:
-      True{}
-    case Con{x, rest}:
-      Bool.and(K.is_some(x), Way.is_full(rest))
+  Way.is_full.go(w, True{})
 
 # whether the sides a and b with the values es are of one class already
 def Is.old(q: K.Q, full: Bool, +a: U32, +b: U32, +es: List<&2, U32>) -> K.Q & U32:

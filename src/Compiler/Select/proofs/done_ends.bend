@@ -41,6 +41,7 @@ import ./done_goal.bend as Dn
 import ./done_loop.bend as Do
 import ./ctor_open.bend as Co
 import ./byte.bend as Bt
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The code
 # --------
@@ -177,12 +178,12 @@ def goal.eq(-x: Ss.Fix, -v: Fl.Val, -n: Nat, -r: Nt.Res, -r2: Nt.Res, e: {r == r
   g
 
 # n steps after the first one. a, b: the parts of the output and of v, s: the steps of a grow
-def steps.next(+a: Nat, +b: Nat, +n: Nat, +s: Nat, le: Gc.Le(a, b), lt: Gc.Lt(n, Nat.add(a, Nat.add(255n, s)))) -> Gc.Lt(1n+n, Nat.add(b, Nat.add(256n, s))):
-  K.le.lt(1n+n, Nat.add(b, Nat.add(256n, s)), L.lin([a, b, n, s], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{255n}, L.V{3n}}}}],
-    (le, (K.lt.le(n, Nat.add(a, Nat.add(255n, s)), lt), Unit{})), {==}))
+def steps.next(+a: Nat, +b: Nat, +n: Nat, +s: Nat, le: Gc.Le(a, b), lt: Gc.Lt(n, Nat.add(a, Nat.add(Nu.n255(), s)))) -> Gc.Lt(1n+n, Nat.add(b, Nat.add(Nu.n256(), s))):
+  K.le.lt(1n+n, Nat.add(b, Nat.add(Nu.n256(), s)), L.lin([a, b, n, s], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{Nu.n256()}, L.V{3n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{Nu.n255()}, L.V{3n}}}}],
+    (le, (K.lt.le(n, Nat.add(a, Nat.add(Nu.n255(), s)), lt), Unit{})), {==}))
 
-def steps.few(+n: Nat, +b: Nat, +s: Nat, lt: Gc.Lt(n, 1n+s)) -> Gc.Lt(n, Nat.add(b, Nat.add(256n, s))):
-  K.le.lt(n, Nat.add(b, Nat.add(256n, s)), L.lin([n, b, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], (K.lt.le(n, 1n+s, lt), Unit{}), {==}))
+def steps.few(+n: Nat, +b: Nat, +s: Nat, lt: Gc.Lt(n, 1n+s)) -> Gc.Lt(n, Nat.add(b, Nat.add(Nu.n256(), s))):
+  K.le.lt(n, Nat.add(b, Nat.add(Nu.n256(), s)), L.lin([n, b, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{Nu.n256()}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], (K.lt.le(n, 1n+s, lt), Unit{}), {==}))
 
 # u: the list that Rt.output takes, v itself or its request
 def goal.up(+x: Ss.Fix, +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +s: Nt.Wd, +u: Fl.Val, +n: Nat, +r: Nt.Res, le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), g: Dn.Goal(x, z, s, Nil{}, u, n, r), ends: (Dn.Out(x, z, s, Nil{}, Fs.Val.bytes(u), r) -> Ds.Ended(x, Fs.Val.turn(v), r))) -> Goal(x, v, 1n+n, r):
@@ -265,7 +266,7 @@ def ask.turn(+v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.P
     Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Da.Ask.of(Dr.Read(v)), Fs.Ask.if(True{}, Fs.Val.bytes(f0), f1), Da.ask.read(v, K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good)), (%Equal.sym(Maybe<&2, Fl.View>, Dr.Read(v), Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}}, ec) : {Da.Ask.of(_) == Fs.Ask.if(True{}, Fs.Val.bytes(f0), f1) : Fs.Turn}; Dc.do.ask(k, f0, f1, ek))))
 
 # the request goes to Rt.output, with f1 in Reg.next
-def ask.last(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w3: Nt.Wd, +w4: Nt.Wd, h3: Ss.Here.holds(c, Re.Tree.of(f0), w3), h4: Ss.Here.holds(c, Re.Tree.of(f1), w4), p0: Dp.Field(f0, v), p1: Dp.Field(f1, v),
+def ask.last(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +f0: Fl.Val, +f1: Fl.Val, +w3: Nt.Wd, +w4: Nt.Wd, h3: Ss.Here.holds(c, Re.Tree.of(f0), w3), h4: Ss.Here.holds(c, Re.Tree.of(f1), w4), p0: Dp.Field(f0, v), p1: Dp.Field(f1, v),
   t: Gc.And({Fs.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}, {Fs.Val.ask(Fs.Val.live(v)) == Fs.Ask.if(True{}, Fs.Val.bytes(f0), f1) : Fs.Turn})) -> Goal(x, v, n, Rf.Runs(x, n, Out.code(Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], Here.keep(c, w4))):
   match p0 p1 t:
     case Tuple{g0, Tuple{s0, l0}} Tuple{g1, _} Tuple{eb, ask}:
@@ -277,7 +278,7 @@ def ask.second(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss
   match p s:
     case Tuple{p0, p1} Tuple{+w4, Tuple{e4, h4}}:
       goal.eq(x, v, n, Rf.Runs(x, n, Ask.code(Layout.of(x)), [w, v0, u], c), Rf.Runs(x, n, Out.code(Layout.of(x), Rt.L(3n), Nt.Status.more()), [w, v0, u, w3, w4], Here.keep(c, w4)), ask.run(x, n, c, w, v0, u, w3, w4, e3, e4),
-        ask.last(x, fine, n, v, good, c, live, a, frame, need, w, v0, u, f0, f1, w3, w4, h3, h4, p0, p1, ask.turn(v, good, k, f0, f1, ec, ek)))
+        ask.last(x, fine, n, v, c, live, a, frame, need, w, v0, u, f0, f1, w3, w4, h3, h4, p0, p1, ask.turn(v, good, k, f0, f1, ec, ek)))
 
 def ask.first(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +u: Nt.Wd, +opn: Co.Opened(c, Dr.Val.read(v), u), +k: List<&2, Word(8n)>, +f0: Fl.Val, +f1: Fl.Val, +ec: {Dr.Read(v) == Some{Fl.View{k, Fl.Val.con{f0, Fl.Val.con{f1, Fl.Val.nil{}}}}} : Maybe<&2, Fl.View>}, +ek: {Sd.Name.is_eq(k, Sn.Session.name.do()) == True{} : Bool}, +label: Ss.T(Nt.Label.is(Sv.View.label(Dr.Read(v)), Sn.Session.name.do())), +at1: {Fl.Val.at(Sm.View.fields(Dr.Read(v)), 1n) == Some{f1} : Maybe<&2, Fl.Val>}, s: Sm.Field(c, [w, v0, u], Rt.L(2n), Sn.Session.name.do(), 0n, f0)) -> Goal(x, v, n, Rf.Runs(x, n, Ask.code(Layout.of(x)), [w, v0, u], c)):
   match s:
@@ -324,7 +325,7 @@ def open.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.
 # LEMMA: the run of Rt.done
 def done.goal(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +h: Ss.Here, +live: Ss.Here.live(x, h), +a: Nat, +frame: Dl.Frame(x, h, a, None{}), +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))), +w: Nt.Wd, +v0: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w)) -> Goal(x, v, n, Rf.Runs(x, n, Done.code(Layout.of(x)), [w, v0], h)):
   open.goal(x, fine, n, v, good, h, live, a, frame, need, w, v0, holds, Rf.Runs(x, n, Done.code(Layout.of(x)), [w, v0], h),
-    Co.open.run(x, fine, h, live, Dl.frame.spare(x, h, a, None{}, frame), v, K.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), w, holds, a, Dl.frame.past(x, h, a, None{}, frame), 0n, n, Rt.L(0n), Open.code(Layout.of(x)), [w, v0], Rk.exp.loc(h, 0n, [w, v0], w, {==})))
+    Co.open.run(x, fine, h, live, Dl.frame.spare(x, h, a, None{}, frame), v, K.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), K.and.r(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), good), w, holds, a, 0n, Ds.past.apart(h, a, 0n, Dl.frame.past(x, h, a, None{}, frame)), n, Rt.L(0n), Open.code(Layout.of(x)), [w, v0], Rk.exp.loc(h, 0n, [w, v0], w, {==})))
 
 def need.of(x: Ss.Fix, +v: Fl.Val, asks: Ss.Call.asks(x, Ss.Call.done{v})) -> Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v))):
   match x asks:

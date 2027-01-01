@@ -19,6 +19,7 @@ import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run_spec.bend as S
 import ../../Drive/proofs/prog_homes.bend as H
 import ../../Drive/proofs/tab_kit.bend as Tk
+import ./run_step_kit.bend as Sk
 import ../impl.bend as Fa
 import ./specs.bend as Ps
 import ./run_kind.bend as K
@@ -33,30 +34,31 @@ import ./run_step_tests.bend as Te
 import ./run_step_ways.bend as Wy
 import ./run_step_lists.bend as Ls
 import ./run_step_sites.bend as Si
+import ../../Flow/proofs/view.bend as Fv
 
 def In(-c: Fl.Code, -p: Fs.Prog, -E: D.Env) -> Data:
   R.True(H.Code.in(c, S.Env.names(E), S.Prog.parts(p)))
 
 # what is known of the code c, whose sites have the numbers from u on
-def Part(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool) -> Data:
+def Part(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool) -> Data:
   R.P3(F.Fit(c, D.Env.defs(E), ls, g), Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), E), In(C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), p, E))
 
-def part.fit(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> F.Fit(c, D.Env.defs(E), ls, g):
+def part.fit(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> F.Fit(c, D.Env.defs(E), ls, g):
   match x:
     case Tuple{a, _}:
       a
 
-def part.kd(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> K.Kd(c, D.Env.defs(E), Re.Lvs.shs(ls), g):
+def part.kd(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> K.Kd(c, D.Env.defs(E), Re.Lvs.shs(ls), g):
   match x:
     case Tuple{Tuple{_, k}, _}:
       k
 
-def part.has(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), E):
+def part.has(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), E):
   match x:
     case Tuple{_, Tuple{o, _}}:
       o
 
-def part.in(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> In(C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), p, E):
+def part.in(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool, x: Part(c, p, E, h, ns, ls, n, u, g)) -> In(C.Code.plain(c, Fa.Place{h, ns}, ls, n, u), p, E):
   match x:
     case Tuple{_, Tuple{_, w}}:
       w
@@ -65,204 +67,18 @@ def part.in(-c: Cd.Code, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.In
 # ---------------------------
 
 # Flat leaves out an instruction f before a code that is stuck
+def stuck.in(-c: Fl.Code, -p: Fs.Prog, -E: D.Env, e: {c == Fl.Code.stuck{} : Fl.Code}) -> In(c, p, E):
+  %Equal.sym(Fl.Code, c, Fl.Code.stuck{}, e) : In(_, p, E)
+  {==}
+
 def with.in(c: Fl.Code, -f: Fl.Code -> Fl.Code, -p: Fs.Prog, -E: D.Env, h: In(Fa.Code.with(c, f), p, E), k: @h: In(f(c), p, E) -> In(c, p, E)) -> In(c, p, E):
-  match c:
-    case Fl.Code.stuck{}:
-      {==}
-    case Fl.Code.op{_, _}:
-      k(h)
-    case Fl.Code.push{_, _, _}:
-      k(h)
-    case Fl.Code.open{_, _}:
-      k(h)
-    case Fl.Code.split{_, _, _}:
-      k(h)
-    case Fl.Code.unpair{_, _}:
-      k(h)
-    case Fl.Code.pair{_, _, _}:
-      k(h)
-    case Fl.Code.data{_, _}:
-      k(h)
-    case Fl.Code.rfl{_, _}:
-      k(h)
-    case Fl.Code.mat{_, _, _, _}:
-      k(h)
-    case Fl.Code.norm{_, _}:
-      k(h)
-    case Fl.Code.arm{_, _, _, _, _, _}:
-      k(h)
-    case Fl.Code.more{_, _, _}:
-      k(h)
-    case Fl.Code.num{_, _, _, _}:
-      k(h)
-    case Fl.Code.test{_, _, _, _, _}:
-      k(h)
-    case Fl.Code.len{_, _, _}:
-      k(h)
-    case Fl.Code.at{_, _, _, _, _}:
-      k(h)
-    case Fl.Code.put{_, _, _, _, _, _}:
-      k(h)
-    case Fl.Code.ret{_}:
-      k(h)
-    case Fl.Code.eval{_}:
-      k(h)
-    case Fl.Code.app{_, _, _}:
-      k(h)
-    case Fl.Code.apply{_, _, _}:
-      k(h)
-    case Fl.Code.jump{_, _}:
-      k(h)
-    case Fl.Code.min{_, _}:
-      k(h)
+  Sk.with.use(c, f, u => In(u, p, E) -> In(c, p, E), e => _ => stuck.in(c, p, E, e), k)(h)
 
 def or.first(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.Prog, -E: D.Env, h: In(Fa.Code.or(c, d, f), p, E), k: @h: In(f(c, d), p, E) -> In(c, p, E)) -> In(c, p, E):
-  match c d:
-    case Fl.Code.stuck{} _:
-      {==}
-    case Fl.Code.op{_, _} _:
-      k(h)
-    case Fl.Code.push{_, _, _} _:
-      k(h)
-    case Fl.Code.open{_, _} _:
-      k(h)
-    case Fl.Code.split{_, _, _} _:
-      k(h)
-    case Fl.Code.unpair{_, _} _:
-      k(h)
-    case Fl.Code.pair{_, _, _} _:
-      k(h)
-    case Fl.Code.data{_, _} _:
-      k(h)
-    case Fl.Code.rfl{_, _} _:
-      k(h)
-    case Fl.Code.mat{_, _, _, _} _:
-      k(h)
-    case Fl.Code.norm{_, _} _:
-      k(h)
-    case Fl.Code.arm{_, _, _, _, _, _} _:
-      k(h)
-    case Fl.Code.more{_, _, _} _:
-      k(h)
-    case Fl.Code.num{_, _, _, _} _:
-      k(h)
-    case Fl.Code.test{_, _, _, _, _} _:
-      k(h)
-    case Fl.Code.len{_, _, _} _:
-      k(h)
-    case Fl.Code.at{_, _, _, _, _} _:
-      k(h)
-    case Fl.Code.put{_, _, _, _, _, _} _:
-      k(h)
-    case Fl.Code.ret{_} _:
-      k(h)
-    case Fl.Code.eval{_} _:
-      k(h)
-    case Fl.Code.app{_, _, _} _:
-      k(h)
-    case Fl.Code.apply{_, _, _} _:
-      k(h)
-    case Fl.Code.jump{_, _} _:
-      k(h)
-    case Fl.Code.min{_, _} _:
-      k(h)
+  Sk.or.use(c, d, f, u => In(u, p, E) -> In(c, p, E), e => _ => _ => stuck.in(c, p, E, e), k)(h)
 
 def or.second(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -p: Fs.Prog, -E: D.Env, h: In(Fa.Code.or(c, d, f), p, E), k: @h: In(f(c, d), p, E) -> In(d, p, E)) -> In(d, p, E):
-  match c d:
-    case Fl.Code.stuck{} Fl.Code.stuck{}:
-      {==}
-    case Fl.Code.stuck{} Fl.Code.op{_, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.push{_, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.open{_, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.split{_, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.unpair{_, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.pair{_, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.data{_, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.rfl{_, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.mat{_, _, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.norm{_, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.arm{_, _, _, _, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.more{_, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.num{_, _, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.test{_, _, _, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.len{_, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.at{_, _, _, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.put{_, _, _, _, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.ret{_}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.eval{_}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.app{_, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.apply{_, _, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.jump{_, _}:
-      k(h)
-    case Fl.Code.stuck{} Fl.Code.min{_, _}:
-      k(h)
-    case Fl.Code.op{_, _} _:
-      k(h)
-    case Fl.Code.push{_, _, _} _:
-      k(h)
-    case Fl.Code.open{_, _} _:
-      k(h)
-    case Fl.Code.split{_, _, _} _:
-      k(h)
-    case Fl.Code.unpair{_, _} _:
-      k(h)
-    case Fl.Code.pair{_, _, _} _:
-      k(h)
-    case Fl.Code.data{_, _} _:
-      k(h)
-    case Fl.Code.rfl{_, _} _:
-      k(h)
-    case Fl.Code.mat{_, _, _, _} _:
-      k(h)
-    case Fl.Code.norm{_, _} _:
-      k(h)
-    case Fl.Code.arm{_, _, _, _, _, _} _:
-      k(h)
-    case Fl.Code.more{_, _, _} _:
-      k(h)
-    case Fl.Code.num{_, _, _, _} _:
-      k(h)
-    case Fl.Code.test{_, _, _, _, _} _:
-      k(h)
-    case Fl.Code.len{_, _, _} _:
-      k(h)
-    case Fl.Code.at{_, _, _, _, _} _:
-      k(h)
-    case Fl.Code.put{_, _, _, _, _, _} _:
-      k(h)
-    case Fl.Code.ret{_} _:
-      k(h)
-    case Fl.Code.eval{_} _:
-      k(h)
-    case Fl.Code.app{_, _, _} _:
-      k(h)
-    case Fl.Code.apply{_, _, _} _:
-      k(h)
-    case Fl.Code.jump{_, _} _:
-      k(h)
-    case Fl.Code.min{_, _} _:
-      k(h)
+  Sk.or.use(c, d, f, u => In(u, p, E) -> In(d, p, E), _ => e => _ => stuck.in(d, p, E, e), k)(h)
 
 # One code after the instruction
 # ------------------------------
@@ -336,33 +152,7 @@ def data.part(+a: Cd.Atom, +d: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns
       data.at(C.Atom.at(ls, a), a, d, p, E, h, ns, ls, n, u, g, {==}, lo, k, o, w)
 
 def rfl.same(v: Fl.Val) -> {Ps.Val.is_rfl(v) == Fa.Val.is_rfl(v) : Bool}:
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{_, _}:
-      {==}
+  Fv.val.at.f(1n, Data, v, u => {Ps.Val.is_rfl(u) == Fa.Val.is_rfl(u) : Bool}, _ => {False{} == False{} : Bool}, _ => R => R, _ => {==}, {==}, {==})
 
 def rfl.imm(+v: Fl.Val, +a: Cd.Atom, +d: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, e: {C.Atom.at(ls, a) == Fl.Atom.imm{v} : Fl.Atom}, +lo: {Fa.Val.is_rfl(v) == True{} : Bool}, k: F.Fit(Cd.Code.rfl{a, d}, D.Env.defs(E), ls, g), o: Pr.Has(Ps.Sites.specs(Ps.Sites.if(Ps.Val.is_rfl(v), z => Ps.Code.sites(d, ls, n), z => Nil{}), h, u), E),
   w: In(C.Code.if(Fa.Val.is_rfl(v), z => C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), z => Fl.Code.stuck{}), p, E)) -> Part(d, p, E, h, ns, ls, n, u, g):
@@ -422,32 +212,14 @@ def mat.first.at(at: Fl.Atom, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code,
     case Fl.Atom.loc{+j}:
       (fst(F.Fit(h1, D.Env.defs(E), ls, g), F.Fit(m1, D.Env.defs(E), ls, g), F.mat.loc(a, k, h1, m1, D.Env.defs(E), ls, j, g, e, f)), (fst(Pl.Owns(Ps.Code.sites(h1, ls, n), h, u, E), Pl.Owns(Ps.Code.sites(m1, ls, n), h, Nat.add(C.Sites.count(h1, ls, n), u), E), Pl.owns.app(Ps.Code.sites(h1, ls, n), Ps.Code.sites(m1, ls, n), h, u, E, o)),
         or.first(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), c => d => Fl.Code.mat{Fl.Atom.loc{j}, k, c, d}, p, E, w, r => Tk.and.l(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
-    case Fl.Atom.imm{Fl.Val.lab{+q}}:
-      mat.first.lab(q, a, k, h1, m1, p, E, h, ns, ls, n, u, g, e, lo, f, o, w)
-    case Fl.Atom.imm{Fl.Val.rfl{}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.opq{}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.tup{_, _, _}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.ctor{_, _}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.nat{_}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.u32{_}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.word{_, _}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.odd{_}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.fun{_, _}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.exp{_, _}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.nil{}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.con{_, _}}:
-      Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo)
+    case Fl.Atom.imm{+v}:
+      Fv.val.at.f(0n, Data, v, x => Wy.Way(Fl.Atom.imm{x}, k, True{}), _ => Empty,
+        x => W => W -> {C.Atom.at(ls, a) == Fl.Atom.imm{x} : Fl.Atom} ->
+          Pr.Has(Ps.Sites.specs(Ps.Mat.sites(Fl.Atom.imm{x}, k, z => Ps.Code.sites(h1, ls, n), z => Ps.Code.sites(m1, ls, n)), h, u), E) ->
+          In(C.Mat.code(Fl.Atom.imm{x}, k, z => C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), z => C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.imm{x}, C.Sites.count(h1, ls, n), u))), p, E) ->
+          Part(h1, p, E, h, ns, ls, n, u, g),
+        _ => lo0 => _ => _ => _ => Empty.absurd(Part(h1, p, E, h, ns, ls, n, u, g), lo0), {==},
+        +q => lo0 => e0 => o0 => w0 => mat.first.lab(q, a, k, h1, m1, p, E, h, ns, ls, n, u, g, e0, lo0, f, o0, w0))(lo, e, o, w)
 
 def mat.first(+a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code, +m1: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, lo: Wy.Way(C.Atom.at(ls, a), k, True{}), x: Part(Cd.Code.mat{a, k, h1, m1}, p, E, h, ns, ls, n, u, g)) -> Part(h1, p, E, h, ns, ls, n, u, g):
   match x:
@@ -463,32 +235,14 @@ def mat.second.at(at: Fl.Atom, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code
     case Fl.Atom.loc{+j}:
       (snd(F.Fit(h1, D.Env.defs(E), ls, g), F.Fit(m1, D.Env.defs(E), ls, g), F.mat.loc(a, k, h1, m1, D.Env.defs(E), ls, j, g, e, f)), (snd(Pl.Owns(Ps.Code.sites(h1, ls, n), h, u, E), Pl.Owns(Ps.Code.sites(m1, ls, n), h, Nat.add(C.Sites.count(h1, ls, n), u), E), Pl.owns.app(Ps.Code.sites(h1, ls, n), Ps.Code.sites(m1, ls, n), h, u, E, o)),
         or.second(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), c => d => Fl.Code.mat{Fl.Atom.loc{j}, k, c, d}, p, E, w, r => Tk.and.r(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
-    case Fl.Atom.imm{Fl.Val.lab{+q}}:
-      mat.second.lab(q, a, k, h1, m1, p, E, h, ns, ls, n, u, g, e, lo, f, o, w)
-    case Fl.Atom.imm{Fl.Val.rfl{}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.opq{}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.tup{_, _, _}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.ctor{_, _}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.nat{_}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.u32{_}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.word{_, _}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.odd{_}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.fun{_, _}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.exp{_, _}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.nil{}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
-    case Fl.Atom.imm{Fl.Val.con{_, _}}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo)
+    case Fl.Atom.imm{+v}:
+      Fv.val.at.f(0n, Data, v, x => Wy.Way(Fl.Atom.imm{x}, k, False{}), _ => Empty,
+        x => W => W -> {C.Atom.at(ls, a) == Fl.Atom.imm{x} : Fl.Atom} ->
+          Pr.Has(Ps.Sites.specs(Ps.Mat.sites(Fl.Atom.imm{x}, k, z => Ps.Code.sites(h1, ls, n), z => Ps.Code.sites(m1, ls, n)), h, u), E) ->
+          In(C.Mat.code(Fl.Atom.imm{x}, k, z => C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), z => C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.imm{x}, C.Sites.count(h1, ls, n), u))), p, E) ->
+          Part(m1, p, E, h, ns, ls, n, u, g),
+        _ => lo0 => _ => _ => _ => Empty.absurd(Part(m1, p, E, h, ns, ls, n, u, g), lo0), {==},
+        +q => lo0 => e0 => o0 => w0 => mat.second.lab(q, a, k, h1, m1, p, E, h, ns, ls, n, u, g, e0, lo0, f, o0, w0))(lo, e, o, w)
 
 def mat.second(+a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code, +m1: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, lo: Wy.Way(C.Atom.at(ls, a), k, False{}), x: Part(Cd.Code.mat{a, k, h1, m1}, p, E, h, ns, ls, n, u, g)) -> Part(m1, p, E, h, ns, ls, n, C.Mat.next(C.Atom.at(ls, a), C.Sites.count(h1, ls, n), u), g):
   match x:
@@ -566,7 +320,7 @@ def case.second(+a: Cd.Atom, +k: List<&2, Word(8n)>, +r0: Nat, +h1: Cd.Code, +m1
 # -----
 
 # what the law knows at a site f of the code, whose block is site
-def Push(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c2: Cd.Code, -site: Nt.Fn, -v: Nat, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, -g: Bool) -> Data:
+def Push(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c2: Cd.Code, -site: Nt.Fn, -v: Nat, -p: Fs.Prog, -E: D.Env, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -ls: List<&2, Ps.Lv>, -n: Nat, -u: Nat, +g: Bool) -> Data:
   R.P4(Sigma<&2, &2, List<&2, K.Sh>, vs => {K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)) == Some{vs} : Maybe<&2, List<&2, K.Sh>>}>, {Ps.Code.gives(f) == g : Bool},
     Si.Owned(E, site, Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)), Part(c2, p, E, h, ns, ls, n, 1n+v, Ps.Code.gives(c2)))
 
@@ -587,7 +341,7 @@ def push.of(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +p: Fs.Prog, +E: 
 
 def push.part(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +x: Part(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g)) -> Push(f, as, c2, Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), p, E, h, ns, ls, n, u, g):
   +w = {part.in(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x) : In(C.Code.plain(Cd.Code.push{f, as, c2}, Fa.Place{h, ns}, ls, n, u), p, E)}
-  push.of(f, as, c2, p, E, h, ns, ls, n, u, g, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), held.of(K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, D.Env.defs(E), Re.Lvs.shs(ls), Ps.Code.gives(c2)), K.Kd(f, D.Env.defs(E), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), part.kd(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x)),
+  push.of(f, as, c2, p, E, h, ns, ls, n, u, g, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), held.of(K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, D.Env.defs(E), Re.Lvs.shs(ls), Ps.Code.gives(c2)), K.Kd(f, D.Env.defs(E), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g)), snd(K.Waits(f, List.length(&2, Cd.Atom, as), Ps.Code.gives(c2)), K.With(K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, D.Env.defs(E), Re.Lvs.shs(ls), Ps.Code.gives(c2)), K.Kd(f, D.Env.defs(E), K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c2))]), g))), part.kd(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x))),
     F.push.fit(f, as, c2, D.Env.defs(E), ls, g, part.fit(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x)), snd(Pl.Owns(Ps.Code.sites(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), h, u, E), Pl.Owns(Con{Ps.Site{Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u), E), Pl.owns.app(Ps.Code.sites(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), Con{Ps.Site{Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, u, E, part.has(Cd.Code.push{f, as, c2}, p, E, h, ns, ls, n, u, g, x))), w)
 
 def clo.site(+q0: Bool, +f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, x: Part(Cd.Code.clo{q0, f, as, c2}, p, E, h, ns, ls, n, u, g)) -> Si.Owned(E, Nt.Home.fn(h, Nat.add(C.Sites.count(f, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(False{})]), 1n+Ps.Held.count(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n))), u)), Fl.Way.fun{q0}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), False{}, False{}):

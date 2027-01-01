@@ -9,7 +9,7 @@ import ../../Names/impl.bend as Nm
 import ../impl.bend as Pm
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./same.bend as S
+import ../../../Book/Same/proof.bend as S
 import ./call.bend as L
 import ./good.bend as G
 import ./ids.bend as I
@@ -48,7 +48,7 @@ def add.same(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<
       (g, Unit{})
     case Con{+x, +rest}:
       (hx, +hr) = h
-      add.same.if(Sd.Name.is_eq(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), hx, hr, add.same(m, px, t, u, rest, n, hr, g))
+      add.same.if(Sd.Name.same(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), hx, hr, add.same(m, px, t, u, rest, n, hr, g))
 
 def add.tl.if(same: Bool, -m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, -x: List<&2, Word(8n)>, -rest: List<&2, List<&2, Word(8n)>>, -more: Unit -> List<&2, List<&2, Word(8n)>>,
   hr: Sp.Same(1n+m, px, t, u, rest), hm: Sp.Same(1n+m, px, t, u, more(Unit{}))) -> Sp.Same(1n+m, px, t, u, tl(Pm.Names.add.if(same, x, rest, more))):
@@ -64,7 +64,7 @@ def add.tl(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk
     case Nil{}:
       K.ns2(List<&2, Word(8n)>, k, Sp.Same(1n+m, px, t, u, Nil{}), hk)
     case Con{+x, +rest}:
-      add.tl.if(Sd.Name.is_eq(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), h, add.same(m, px, t, u, rest, n, h, g))
+      add.tl.if(Sd.Name.same(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), h, add.same(m, px, t, u, rest, n, h, g))
 
 def join.same(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, ns: List<&2, List<&2, Word(8n)>>, +ms: List<&2, List<&2, Word(8n)>>, -k: List<&2, Word(8n)>, +hk: {F.hd(ms) == Some{k} : Maybe<&2, List<&2, Word(8n)>>},
   h: Sp.Same(1n+m, px, t, u, ns), g: Sp.Same(1n+m, px, t, u, tl(ms))) -> Sp.Same(1n+m, px, t, u, tl(Pm.Names.join(ns, ms))):
@@ -84,7 +84,7 @@ def calls.when(b: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, -cs: List<&2, List<
       Unit{}
 
 def calls.if(ok: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, ns: List<&2, List<&2, Word(8n)>>, -m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, +r: Pm.Ren,
-  h: Sp.Same(1n+m, px, t, u, Pm.Ren.names(r, tl(ns)))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Fit.back(r, Pm.Fit.if(ok, p, us, ns)))):
+  h: Sp.Same(1n+m, px, t, u, Pm.Ren.names(r, tl(ns)))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Fit.back(Pm.Ren.swap(r), Pm.Fit.if(ok, p, us, ns)))):
   match ok ns:
     case False{} Nil{}:
       Unit{}
@@ -96,7 +96,7 @@ def calls.if(ok: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, ns: List<&2, List<&2
       calls.when(Pm.Ren.ok(r), p, us, Pm.Ren.names(r, cs), m, px, t, u, h)
 
 def calls.row(r0: Pm.Row, -p: Pm.Prim, +ns: List<&2, List<&2, Word(8n)>>, b: Bk.Term, -m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, +r: Pm.Ren,
-  h: Sp.Same(1n+m, px, t, u, Pm.Ren.names(r, tl(ns)))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Fit.back(r, Pm.Row.fit(r0, p, ns, b)))):
+  h: Sp.Same(1n+m, px, t, u, Pm.Ren.names(r, tl(ns)))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Fit.back(Pm.Ren.swap(r), Pm.Row.fit(r0, p, ns, b)))):
   match r0:
     case Pm.Row{+us, +v}:
       calls.if(Pm.Term.is_eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns, m, px, t, u, r, h)
@@ -111,7 +111,7 @@ def tl.ren(+r: Pm.Ren, ns: List<&2, List<&2, Word(8n)>>) -> {tl(Pm.Ren.names(r, 
 # the names that the def k with the body b calls, through the Ren of px, are among
 # those in b
 def calls.guess(+px: List<&2, Word(8n)>, g: Maybe<&2, Pm.Prim>, +k: List<&2, Word(8n)>, +b: Bk.Term, -m: Nat, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.Def>, +ok: N.Ok(Pm.Px.ren(px)),
-  h: Sp.Same(1n+m, px, t, u, Pm.Term.names(b, Nil{}))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Guess.fit(px, g, k, b))):
+  h: Sp.Same(1n+m, px, t, u, Pm.Term.names(b, Nil{}))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Guess.fit(u => Pm.Ren.swap(Pm.Px.ren(px)), g, k, b))):
   match g:
     case None{}:
       Unit{}
@@ -252,8 +252,8 @@ def are.same(+px: List<&2, Word(8n)>, +ok: N.Ok(Pm.Px.ren(px)), n: Nat, +t: Nm.T
       (h1, h2) = h
       +d = D.le(I.depth(p), m)
       D.all.same(Pm.Fit.is(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, m, t, vs, es)), Pm.Fit.is(So.fit(px, u, c), p, vs => es => Pm.Prims.are(px, m, u, vs, es)), Pm.Prims.are(px, 1n+m, t, ps2, cs2), Pm.Prims.are(px, 1n+m, u, ps2, cs2),
-        one.same(px, ok, m, t, u, c, p, S.all.l(d, x => D.ranks(ps2, 1n+m), hn), h1, vs => es => r => s => are.same(px, ok, m, t, u, vs, es, r, s)),
-        are.same(px, ok, 1n+m, t, u, ps2, cs2, S.all.r(d, x => D.ranks(ps2, 1n+m), hn), h2))
+        one.same(px, ok, m, t, u, c, p, S.then.l(d, x => D.ranks(ps2, 1n+m), hn), h1, vs => es => r => s => are.same(px, ok, m, t, u, vs, es, r, s)),
+        are.same(px, ok, 1n+m, t, u, ps2, cs2, S.then.r(d, x => D.ranks(ps2, 1n+m), hn), h2))
 
 def prim.same(f: Maybe<&2, Pm.Fit>, -ga: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -gb: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -R: List<&2, List<&2, Word(8n)>> -> Data,
   hf: F.Us(f), hr: R(So.calls(f)), ih: @+us: List<&2, Pm.Prim> -> @+es: List<&2, List<&2, Word(8n)>> -> @+q: Pm.Prim -> R(es) -> {us == G.us(q) : List<&2, Pm.Prim>} -> {ga(us, es) == gb(us, es) : Bool}) ->

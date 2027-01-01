@@ -3,11 +3,9 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as NO
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
 import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
 import ../eval.bend as E
 import ../check.bend as Ch
@@ -16,16 +14,13 @@ import ./store_bits.bend as SB
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./eval.bend as El
 import ./check_base.bend as B
 import ./check_cod.bend as Cd
-import ./check_types.bend as T
-import ./check_job.bend as J
-import ./check_rules.bend as R
 import ./check_cx.bend as X
-import ./check_step.bend as P
 import ./conv.bend as Cv
 import ./check_lam.bend as Lm
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A type as a term
 # ================
@@ -34,9 +29,9 @@ import ./check_lam.bend as Lm
 # ------------------------------------------------
 
 type Bit<-q: U32> is Data:
-  Bit{k: {S.Mask.keep(U32.or(q, 67108864)) == U32.or(q, 67108864) : U32}, n: {S.Mask.named(U32.or(q, 67108864)) == True{} : Bool}, e: {Mg.Quan.of(U32.or(q, 67108864)) == Mg.Quan.of(q) : Bk.Quan}}
+  Bit{k: {S.Mask.keep(U32.or(q, 67108864)) == U32.or(q, 67108864) : U32}, n: Bo.True(S.Mask.named(U32.or(q, 67108864))), e: {Mg.Quan.of(U32.or(q, 67108864)) == Mg.Quan.of(q) : Bk.Quan}}
 
-def bit.at(b0: Bool, b1: Bool) -> Bit<SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})>:
+def bit.at(b0: Bool, b1: Bool) -> Bit<SB.W2(b0, b1)>:
   match b0 b1:
     case True{} True{}:
       Bit{{==}, {==}, {==}}
@@ -50,7 +45,7 @@ def bit.at(b0: Bool, b1: Bool) -> Bit<SB.W(b0, b1, False{}, False{}, False{}, Fa
 def bit.go(+q: U32, s: SB.Shape2<q>) -> Bit<q>:
   match s:
     case SB.Shape2{+b0, +b1, +e}:
-      %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : Bit<_>
+      %Equal.sym(U32, q, SB.W2(b0, b1), e) : Bit<_>
       bit.at(b0, b1)
 
 def bit(+q: U32, h: B.IsQuan(q)) -> Bit<q>:
@@ -63,7 +58,7 @@ def Low(-l: U32, -T: Bk.Term) -> Data:
   FT.Below(U32.to_nat(l), T)
 
 # a body, with the variable of its level put in, is below the next level
-def low_open(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}, +K0: Bk.Term, +k: Low(l, K0)) -> Low(U32.inc(l), Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l)))):
+def low_open(+l: U32, h: Bo.True(U32.is_lt(l, S.LEVELS())), +K0: Bk.Term, +k: Low(l, K0)) -> Low(U32.inc(l), Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l)))):
   %Equal.sym(Nat, U32.to_nat(U32.inc(l)), 1n+U32.to_nat(l), X.inc_nat(l, X.room_most(l, h))) : FT.Below(_, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))))
   Fr.below_inst(K0, Fr.Term.free(U32.to_nat(l)), 1n+U32.to_nat(l), FT.below_more(U32.to_nat(l), K0, k), Fr.below_free(U32.to_nat(l)))
 
@@ -74,7 +69,7 @@ def back_is(+l: U32, +T0: Bk.Term, +K0: Bk.Term, +R0: Bk.Term, +k: Low(l, K0), +
       K.ff({R0 == K0 : Bk.Term}, Equal.trans(Bool, False{}, U32.is_eq(S.Ref.free(l), S.Ref.free(l)), True{}, Equal.sym(Bool, U32.is_eq(S.Ref.free(l), S.Ref.free(l)), False{}, h), NO.eq.same(S.Ref.free(l))))
     case Su.Picked{+e2, Su.Out.more{h}}:
       K.ff({R0 == K0 : Bk.Term}, Equal.trans(Bool, False{}, Mg.Term.below(T0, 1n+U32.to_nat(l)), True{}, Equal.sym(Bool, Mg.Term.below(T0, 1n+U32.to_nat(l)), False{}, h),
-        (%Equal.sym(Bk.Term, T0, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))), e) : {Mg.Term.below(_, 1n+U32.to_nat(l)) == True{} : Bool}; Fr.below_inst(K0, Fr.Term.free(U32.to_nat(l)), 1n+U32.to_nat(l), FT.below_more(U32.to_nat(l), K0, k), Fr.below_free(U32.to_nat(l))))))
+        (%Equal.sym(Bk.Term, T0, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))), e) : Bo.True(Mg.Term.below(_, 1n+U32.to_nat(l))); Fr.below_inst(K0, Fr.Term.free(U32.to_nat(l)), 1n+U32.to_nat(l), FT.below_more(U32.to_nat(l), K0, k), Fr.below_free(U32.to_nat(l))))))
     case Su.Picked{+e2, Su.Out.yes{h}}:
       Equal.trans(Bk.Term, R0, Fr.Term.bound(Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))), U32.to_nat(l), 1n, 0n), K0,
         (%Equal.trans(Bk.Term, Ev.Term.inst(R0, Fr.Term.free(U32.to_nat(l))), T0, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))), e2, e) : {R0 == Fr.Term.bound(_, U32.to_nat(l), 1n, 0n) : Bk.Term}; Fr.undo(R0, U32.to_nat(l), h)),
@@ -90,7 +85,7 @@ type RealIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Real, -Y: Bk.Term> is Data
   RealIs.done{t: U32, X0: Bk.Term, er: {r == Ch.Real.done{St.st(m), t} : Ch.Real}, pt: St.Is(c, w, t, X0), ol: St.Older(c, t), tt: Sl.Tight(X0), so: St.May<m, {X0 == Y : Bk.Term}>}
   RealIs.of{l: U32, y: Ch.Ex, Y2: Bk.Term, er: {r == Ch.Real.of{St.st(m), l, y} : Ch.Real}, py: B.ExIs(c, w, y, Y2), so: St.May<m, Su.Both<Low(l, Y2), {Y2 == Y : Bk.Term}>>}
   RealIs.fun{
-    l: U32, q: U32, d: U32, k: Ch.Cod, D2: Bk.Term, K0: Bk.Term, er: {r == Ch.Real.fun{St.st(m), l, q, d, k} : Ch.Real}, hl: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}, hq: B.IsQuan(q),
+    l: U32, q: U32, d: U32, k: Ch.Cod, D2: Bk.Term, K0: Bk.Term, er: {r == Ch.Real.fun{St.st(m), l, q, d, k} : Ch.Real}, hl: Bo.True(U32.is_lt(l, S.LEVELS())), hq: B.IsQuan(q),
     pd: St.Is(c, w, d, D2), td: Sl.Tight(D2), pk: B.CodIs(c, w, k, K0), so: St.May<m, Su.Both<Low(l, K0), {Bk.Term.All{Mg.Quan.of(q), D2, K0} == Y : Bk.Term}>>}
 
 type RealGot<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Real, -Y: Bk.Term> is Data:
@@ -174,7 +169,7 @@ def start(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks
 # The last step
 # -------------
 
-def loose_body(n: Nat, h: {Nat.is_le(n, 1n) == True{} : Bool}) -> {Mg.Most(0n, Nat.sub(n, 1n)) == 0n : Nat}:
+def loose_body(n: Nat, h: Bo.True(Nat.is_le(n, 1n))) -> {Mg.Most(0n, Nat.sub(n, 1n)) == 0n : Nat}:
   match n:
     case 0n:
       {==}
@@ -183,11 +178,11 @@ def loose_body(n: Nat, h: {Nat.is_le(n, 1n) == True{} : Bool}) -> {Mg.Most(0n, N
     case 2n+n:
       K.ff({Mg.Most(0n, Nat.sub(2n+n, 1n)) == 0n : Nat}, h)
 
-def loose_all(-a: Nat, +n: Nat, h0: {a == 0n : Nat}, h: {Nat.is_le(n, 1n) == True{} : Bool}) -> {Mg.Most(a, Nat.sub(n, 1n)) == 0n : Nat}:
+def loose_all(-a: Nat, +n: Nat, h0: {a == 0n : Nat}, h: Bo.True(Nat.is_le(n, 1n))) -> {Mg.Most(a, Nat.sub(n, 1n)) == 0n : Nat}:
   %Equal.sym(Nat, a, 0n, h0) : {Mg.Most(_, Nat.sub(n, 1n)) == 0n : Nat}
   loose_body(n, h)
 
-def all_is(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, +q: Bk.Quan, +D2: Bk.Term, +R0: Bk.Term, +K0: Bk.Term, -Y: Bk.Term, -l: U32, td: Sl.Tight(D2), hr: {Nat.is_le(Mg.Term.loose(R0), 1n) == True{} : Bool},
+def all_is(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, +q: Bk.Quan, +D2: Bk.Term, +R0: Bk.Term, +K0: Bk.Term, -Y: Bk.Term, -l: U32, td: Sl.Tight(D2), hr: Bo.True(Nat.is_le(Mg.Term.loose(R0), 1n)),
   so: St.May<m, Su.Both<{R0 == K0 : Bk.Term}, Su.Both<Low(l, K0), {Bk.Term.All{q, D2, K0} == Y : Bk.Term}>>>, p: Sl.made(c, w, m, r, Bk.Term.All{q, D2, R0})) -> RealT(c, w, m, r, Y):
   match p:
     case St.Ran{w2, +m2, +x, +X0, er, ok, +la, px, ol, md, e}:
@@ -221,12 +216,12 @@ def all_made(
   match t:
     case Bit{kq, nq, e}:
       %e : Sl.made(c, w, m, S.Mk.two(St.st(m), 17, U32.or(q, 67108864), d, b, 1), Bk.Term.All{_, D2, R0})
-      Sl.mk_two(c, w, m, ok, 17n, U32.or(q, 67108864), d, b, D2, R0, {==}, kq, pd, pb, Cd.older(c, hc, d), Cd.older(c, hc, b),
-        (%Equal.sym(Bool, S.Mask.named(U32.or(q, 67108864)), True{}, nq) : {Bool.or(_, Mg.Term.lacks(R0, 0n)) == True{} : Bool}; {==}))
+      Sl.mk_two(c, w, m, ok, Nu.n17(), U32.or(q, 67108864), d, b, D2, R0, {==}, kq, pd, pb, Cd.older(c, hc, d), Cd.older(c, hc, b),
+        (%Equal.sym(Bool, S.Mask.named(U32.or(q, 67108864)), True{}, nq) : Bo.True(Bool.or(_, Mg.Term.lacks(R0, 0n))); {==}))
 
 def fun_all(
   -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, -m: St.M, +l: U32, +q: U32, +d: U32, +D2: Bk.Term, +K0: Bk.Term, +Y: Bk.Term, +T0: Bk.Term, so: St.May<m, {T0 == Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))) : Bk.Term}>, u: Fun<c, w, m, l, q, d, D2, K0, Y>,
-  -r: S.St & U32, p: St.Ran<c, w, m, r, R => {Nat.is_le(Mg.Term.loose(R), 1n) == True{} : Bool}, R => Su.Picked<T0, S.Ref.free(l), Fr.Term.free(U32.to_nat(l)), l, R>>
+  -r: S.St & U32, p: St.Ran<c, w, m, r, R => Bo.True(Nat.is_le(Mg.Term.loose(R), 1n)), R => Su.Picked<T0, S.Ref.free(l), Fr.Term.free(U32.to_nat(l)), l, R>>
 ) -> RealT(c, w, m, Ch.Real.all(r, q, d), Y):
   match u p:
     case Fun{+hq, pd, td, sk} St.Ran{w2, +m2, +b, +R0, er, +ok, +la, pb, _, lo, e}:
@@ -241,7 +236,7 @@ def fun_all(
           all_made(c, hc, w2, m2, ok, q, d, b, D2, R0, Sl.is_later(c, w, m, w2, m2, la, d, D2, pd), pb, bit(q, hq))))
 
 def fun_bind(
-  -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, -m: St.M, +l: U32, hl: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}, +q: U32, +d: U32, +D2: Bk.Term, +K0: Bk.Term, +Y: Bk.Term, u: Fun<c, w, m, l, q, d, D2, K0, Y>,
+  -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, -m: St.M, +l: U32, hl: Bo.True(U32.is_lt(l, S.LEVELS())), +q: U32, +d: U32, +D2: Bk.Term, +K0: Bk.Term, +Y: Bk.Term, u: Fun<c, w, m, l, q, d, D2, K0, Y>,
   -r: S.St & U32, p: RealT(c, w, m, r, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))))
 ) -> RealT(c, w, m, Ch.Real.all(Ch.Real.bind(r, l), q, d), Y):
   match p:
@@ -254,7 +249,7 @@ def fun_bind(
 # All steps
 # ---------
 
-def body_soft(+l: U32, hl: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}, +K0: Bk.Term, -P0: Data, -Y2: Bk.Term, a: Su.Both<Low(l, K0), P0>, +e: {Y2 == Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))) : Bk.Term}) ->
+def body_soft(+l: U32, hl: Bo.True(U32.is_lt(l, S.LEVELS())), +K0: Bk.Term, -P0: Data, -Y2: Bk.Term, a: Su.Both<Low(l, K0), P0>, +e: {Y2 == Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))) : Bk.Term}) ->
   Su.Both<Low(U32.inc(l), Y2), {Y2 == Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))) : Bk.Term}>:
   match a:
     case Su.Both{k, _}:
@@ -264,7 +259,7 @@ def Go(-c: St.Ctx, -p: Nat) -> Type:
   @-w: Mg.Rows -> @+m: St.M -> @-r: Ch.Real -> @+Y: Bk.Term -> @u: RealIs<c, w, m, r, Y> -> @ok: St.Ok<c, w, m> -> RealT(c, w, m, Ch.Real.go(p, r), Y)
 
 def go_cod(
-  -c: St.Ctx, +hc: Su.Checks(c), -p: Nat, ih: Go(c, p), -w: Mg.Rows, -m: St.M, +l: U32, +hl: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}, +q: U32, +d: U32, +D2: Bk.Term, +K0: Bk.Term, +Y: Bk.Term, +u: Fun<c, w, m, l, q, d, D2, K0, Y>,
+  -c: St.Ctx, +hc: Su.Checks(c), -p: Nat, ih: Go(c, p), -w: Mg.Rows, -m: St.M, +l: U32, +hl: Bo.True(U32.is_lt(l, S.LEVELS())), +q: U32, +d: U32, +D2: Bk.Term, +K0: Bk.Term, +Y: Bk.Term, +u: Fun<c, w, m, l, q, d, D2, K0, Y>,
   -r: Ch.Want, g: Cd.Went<c, w, m, r, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l)))>
 ) -> RealT(c, w, m, Ch.Real.all(Ch.Real.bind(Ch.Real.go(p, Ch.Real.cod(r, l)), l), q, d), Y):
   match u g:

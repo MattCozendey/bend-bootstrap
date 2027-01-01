@@ -1,23 +1,13 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/free.bend as Fr
-import ../../../Theory/proofs/par.bend as Pr
-import ../../../Theory/proofs/meta_par.bend as MP
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Theory/proofs/meta_conv.bend as MC
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Nq
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/sums.bend as Us
-import ../../../Shared/proofs/nat.bend as Nn
 import ../store.bend as S
 import ../eval.bend as E
 import ../conv.bend as Cv
-import ./array.bend as Ar
-import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
@@ -25,11 +15,11 @@ import ./subst.bend as Su
 import ./conv_ask.bend as Ca
 import ./conv_open.bend as Co
 import ./conv_parts.bend as Cp
-import ./conv_kinds.bend as Ck
 import ./conv_sucs.bend as Cs
 import ./eval.bend as El
 import ./conv_heads.bend as Ch
-import ./conv_table.bend as Ct
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # The machine of conversion
 # =========================
@@ -79,7 +69,7 @@ def heads_go(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Che
       Ca.ask_of(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i)
 
 # the weak head of a term with no variable of the level l has none
-def one_run(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ds: List<&2, Bk.Def>, +so: Fr.Solid(ds), +l: U32, -x: U32, -A: Bk.Term, -X: Bk.Term, p: St.Is(c, w, x, X), t: Sl.Tight(X), b: St.May<m, Co.Low(A, l)>, r: St.May<m, MF.Run<ds, A, X>>) -> Ca.One<c, w, m, l, x, X>:
+def one_run(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ds: Ctx.Defs(), +so: Fr.Solid(ds), +l: U32, -x: U32, -A: Bk.Term, -X: Bk.Term, p: St.Is(c, w, x, X), t: Sl.Tight(X), b: St.May<m, Co.Low(A, l)>, r: St.May<m, MF.Run<ds, A, X>>) -> Ca.One<c, w, m, l, x, X>:
   Ca.One{p, t, Ca.may_zip(m, Co.Low(A, l), MF.Run<ds, A, X>, Co.Low(X, l), b, r, h => q => Fr.run_below(ds, A, X, q, so, U32.to_nat(l), h))}
 
 def heads(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>) -> Ca.Asked<c, w, m, Cv.Ask.heads(St.st(m), l, a, b), Q>:
@@ -136,7 +126,7 @@ def call_head(+m: St.M, +t: U32) -> Stays<m, Cv.Call.head(St.st(m), t)>:
 def calls_if(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +f: U32, +x: U32, +g: U32, +y: U32, +F: Bk.Term, +X: Bk.Term, +G: Bk.Term, +Y: Bk.Term,
   +of: Ca.One<c, w, m, l, f, F>, +ox: Ca.One<c, w, m, l, x, X>, +og: Ca.One<c, w, m, l, g, G>, +oy: Ca.One<c, w, m, l, y, Y>,
-  z: Bool, j: {z == True{} : Bool} -> Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), F, G> -> TD.ConvD<St.Ctx.ds(c), X, Y> -> TD.ConvD<St.Ctx.ds(c), A, B>>
+  z: Bool, j: Bo.True(z) -> Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), F, G> -> TD.ConvD<St.Ctx.ds(c), X, Y> -> TD.ConvD<St.Ctx.ds(c), A, B>>
 ) -> Ca.Asked<c, w, m, Cv.Calls.if(z, St.st(m), l, f, x, g, y, a, b), Q>:
   match z:
     case True{}:
@@ -160,7 +150,7 @@ def calls_app(
         h => Cp.mays_map(m, TD.ConvD<St.Ctx.ds(c), T, D> -> TD.ConvD<St.Ctx.ds(c), A, B>, TD.ConvD<St.Ctx.ds(c), X1, X2> -> TD.ConvD<St.Ctx.ds(c), Y1, Y2> -> TD.ConvD<St.Ctx.ds(c), A, B>, j,
           f => p => q => f(Cp.cv_at(St.Ctx.ds(c), T, D, Bk.Term.App{Mg.Quan.of(m1), X1, Y1}, Bk.Term.App{Mg.Quan.of(m2), X2, Y2}, eq1, eq2, Cp.cq_app(St.Ctx.ds(c), m1, m2, X1, X2, Y1, Y2, h, p, q)))))
 
-def knd_app(+t: U32, h: {S.Ref.is(t, S.K.APP()) == True{} : Bool}) -> {Mg.Knd(t) == 1n : Nat}:
+def knd_app(+t: U32, h: Bo.True(S.Ref.is(t, S.K.APP()))) -> {Mg.Knd(t) == 1n : Nat}:
   Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), 1, Nq.eq.of(S.Ref.kind(t), 1, h))
 
 def calls_go(

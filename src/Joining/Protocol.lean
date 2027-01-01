@@ -295,32 +295,32 @@ theorem is_letter (cl : Book.Closed B) (hb : Contains B baseVersion) {b : UInt8}
 -- one of the questions of Cmd.of: whether the letter b is the one with the number n
 theorem ask_letter (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) {b : UInt8} (pl : Pars B L (u32 n)) (hn : n < 2 ^ 32)
     (ht : Pars B (Term.inst f (ctor "Unit" [])) u) (he : Pars B (Term.inst g (ctor "Unit" [])) v) :
-    Pars B (App Q1 (App Q1 (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Cmd.if") (App Q1 (App Q1 (Ref "U32.is__eq") (u32 b.toNat)) L)) (Lam Q1 f)) (Lam Q1 g))
+    Pars B (App Q1 (App Q1 (App Q1 (Ref "Shared_2f_ctrl_3a_If.qv_3") (App Q1 (App Q1 (Ref "U32.is__eq") (u32 b.toNat)) L)) (Lam Q1 f)) (Lam Q1 g))
       (if b.toNat = n then u else v) := by
-  have hk := sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.if»
+  have hk := sv hS «serverVersion.Shared_2f_ctrl_3a_If.qv_3»
   refine pars_trans (pars_app (pars_app (pars_app .refl (is_letter cl hb pl hn)) .refl) .refl) ?_
   by_cases h : b.toNat = n
   · simp only [h, decide_true, ite_true]
     exact pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q1, _)]) cl hk (u := App Q1 (Lam Q1 f) (ctor "Unit" []))
-      (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.if»]; walks_num)) (.step (.beta par_refl par_refl) ht)
+      (by simp only [«serverVersion.Shared_2f_ctrl_3a_If.qv_3»]; walks_num)) (.step (.beta par_refl par_refl) ht)
   · simp only [h, decide_false, ite_false]
     exact pars_trans (pars_call (xs := [(Q1, _), (Q1, _), (Q1, _)]) cl hk (u := App Q1 (Lam Q1 g) (ctor "Unit" []))
-      (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.if»]; walks_num)) (.step (.beta par_refl par_refl) he)
+      (by simp only [«serverVersion.Shared_2f_ctrl_3a_If.qv_3»]; walks_num)) (.step (.beta par_refl par_refl) he)
 
 -- the command of the bytes b :: p
 def cmdOf (b : UInt8) (p : List UInt8) : Term :=
-  if b.toNat = 76 then ctor "Session_2f_Server_2f_impl_3a_Cmd.load" [bytes p]
-  else if b.toNat = 85 then ctor "Session_2f_Server_2f_impl_3a_Cmd.upsert" [bytes p]
-  else if b.toNat = 82 then ctor "Session_2f_Server_2f_impl_3a_Cmd.remove" [bytes p]
-  else if b.toNat = 67 then ctor "Session_2f_Server_2f_impl_3a_Cmd.compile" []
+  if b.toNat = 76 then ctor "Session_2f_Server_2f_core_3a_Cmd.load" [bytes p]
+  else if b.toNat = 85 then ctor "Session_2f_Server_2f_core_3a_Cmd.upsert" [bytes p]
+  else if b.toNat = 82 then ctor "Session_2f_Server_2f_core_3a_Cmd.remove" [bytes p]
+  else if b.toNat = 67 then ctor "Session_2f_Server_2f_core_3a_Cmd.compile" []
   else if b.toNat = 71 then match p with
-    | [] => ctor "Session_2f_Server_2f_impl_3a_Cmd.bad" []
-    | s :: k => ctor "Session_2f_Server_2f_impl_3a_Cmd.log" [App Q1 (Ref "Session_2f_Server_2f_impl_3a_Side.read")
+    | [] => ctor "Session_2f_Server_2f_core_3a_Cmd.bad" []
+    | s :: k => ctor "Session_2f_Server_2f_core_3a_Cmd.log" [App Q1 (Ref "Session_2f_Server_2f_core_3a_Side.read")
         (App Q1 (App Q1 (Ref "U32.is__eq") (App Q1 (Ref "Shared_2f_shared_3a_Byte.to__u32") (byte s))) (Ref "U32.lit118")), bytes k]
-  else if b.toNat = 78 then ctor "Session_2f_Server_2f_impl_3a_Cmd.next" []
-  else if b.toNat = 72 then ctor "Session_2f_Server_2f_impl_3a_Cmd.halt" []
-  else if b.toNat = 87 then ctor "Session_2f_Server_2f_impl_3a_Cmd.work" []
-  else ctor "Session_2f_Server_2f_impl_3a_Cmd.bad" []
+  else if b.toNat = 78 then ctor "Session_2f_Server_2f_core_3a_Cmd.next" []
+  else if b.toNat = 72 then ctor "Session_2f_Server_2f_core_3a_Cmd.halt" []
+  else if b.toNat = 87 then ctor "Session_2f_Server_2f_core_3a_Cmd.work" []
+  else ctor "Session_2f_Server_2f_core_3a_Cmd.bad" []
 
 theorem plain_u32 : Plain (u32 n) := plain_ctor (by simpa using plain_bits)
 theorem sub_u32 : Term.sub s (u32 n) = u32 n := plain_u32.sub
@@ -330,15 +330,26 @@ theorem data_u32 : data (u32 n) = true := data_iff.2 plain_u32.data
 theorem bytes_nil : bytes [] = Tup Q1 (Lab "Nil") (Lab "()") := rfl
 theorem bytes_cons : bytes (b :: p) = Tup Q1 (Lab "Con") (Tup Q1 (byte b) (Tup Q1 (bytes p) (Lab "()"))) := rfl
 
+-- the server's Cmd.read is that of any target (Session/Server/core.bend)
+theorem read_core (cl : Book.Closed B) (hS : Contains B serverVersion) {q : List UInt8} :
+    Pars B (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Cmd.read") (bytes q)) (App Q1 (Ref "Session_2f_Server_2f_core_3a_Cmd.read") (bytes q)) :=
+  pars_call (xs := [(Q1, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read»)
+    (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read»]; walks)
+
+theorem read_nil (cl : Book.Closed B) (hS : Contains B serverVersion) :
+    Pars B (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Cmd.read") (bytes [])) (ctor "Session_2f_Server_2f_core_3a_Cmd.bad" []) :=
+  pars_trans (read_core cl hS) (pars_call (xs := [(Q1, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_core_3a_Cmd.read»)
+    (by simp only [«serverVersion.Session_2f_Server_2f_core_3a_Cmd.read», bytes_nil]; walks))
+
 theorem cmd_read (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contains B serverVersion) {b : UInt8} {p : List UInt8} :
     Pars B (App Q1 (Ref "Session_2f_Server_2f_impl_3a_Cmd.read") (bytes (b :: p))) (cmdOf b p) := by
-  have hl := sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.log.read»
-  refine pars_trans (pars_call (xs := [(Q1, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read»)
-    (u := App Q2 (App Q2 (Ref "Session_2f_Server_2f_impl_3a_Cmd.of") (App Q1 (Ref "Shared_2f_shared_3a_Byte.to__u32") (byte b))) (bytes p))
-    (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read», bytes_cons]; walks)) ?_
+  have hl := sv hS «serverVersion.Session_2f_Server_2f_core_3a_Cmd.log.read»
+  refine pars_trans (read_core cl hS) (pars_trans (pars_call (xs := [(Q1, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_core_3a_Cmd.read»)
+    (u := App Q2 (App Q2 (Ref "Session_2f_Server_2f_core_3a_Cmd.of") (App Q1 (Ref "Shared_2f_shared_3a_Byte.to__u32") (byte b))) (bytes p))
+    (by simp only [«serverVersion.Session_2f_Server_2f_core_3a_Cmd.read», bytes_cons]; walks)) ?_)
   refine pars_trans (pars_app (pars_app .refl (to_u32 cl hb (sv hS «serverVersion.Shared_2f_shared_3a_Word.pad») (sv hS «serverVersion.Shared_2f_shared_3a_Byte.to__u32»))) .refl) ?_
-  refine pars_trans (pars_call (xs := [(Q2, _), (Q2, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.of»)
-    (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.of»]
+  refine pars_trans (pars_call (xs := [(Q2, _), (Q2, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_core_3a_Cmd.of»)
+    (by simp only [«serverVersion.Session_2f_Server_2f_core_3a_Cmd.of»]
         simp [walk, bindsAt, Quan.live, data_u32, Gives.dbytes, unspine, Term.node, takes, Term.sub, Env.sub, Term.spine, Subst.up, Term.ren, ren_u32]
         rfl)) ?_
   unfold cmdOf
@@ -353,8 +364,8 @@ theorem cmd_read (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contai
   refine ask_letter cl hb hS (litd «baseVersion.U32.lit71») (by decide) ?_ ?_
   · simp only [Term.inst, Term.sub, sub_bytes]
     cases p with
-    | nil => exact pars_call (xs := [(Q1, _)]) cl hl (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.log.read», bytes_nil]; walks)
-    | cons s k => exact pars_call (xs := [(Q1, _)]) cl hl (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.log.read», bytes_cons]; walks)
+    | nil => exact pars_call (xs := [(Q1, _)]) cl hl (by simp only [«serverVersion.Session_2f_Server_2f_core_3a_Cmd.log.read», bytes_nil]; walks)
+    | cons s k => exact pars_call (xs := [(Q1, _)]) cl hl (by simp only [«serverVersion.Session_2f_Server_2f_core_3a_Cmd.log.read», bytes_cons]; walks)
   simp only [Term.inst, Term.sub, sub_bytes, sub_u32]
   refine ask_letter cl hb hS (litd «baseVersion.U32.lit78») (by decide) (by simp only [Term.inst, Term.sub]; exact .refl) ?_
   simp only [Term.inst, Term.sub, sub_bytes, sub_u32]
@@ -367,8 +378,7 @@ theorem is_compile (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Cont
   have hk := sv hS «serverVersion.Session_2f_Server_2f_spec_3a_Cmd.is__compile»
   cases q with
   | nil =>
-    refine pars_trans (pars_app .refl (pars_call (xs := [(Q1, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read»)
-      (u := ctor "Session_2f_Server_2f_impl_3a_Cmd.bad" []) (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read», bytes_nil]; walks))) ?_
+    refine pars_trans (pars_app .refl (read_nil cl hS)) ?_
     exact pars_call (xs := [(Q1, _)]) cl hk (by simp only [«serverVersion.Session_2f_Server_2f_spec_3a_Cmd.is__compile»]; walks_num)
   | cons b p =>
     have hb67 : b.toNat ≠ 67 := by
@@ -385,8 +395,7 @@ theorem is_halt (cl : Book.Closed B) (hb : Contains B baseVersion) (hS : Contain
   have hk := sv hS «serverVersion.Session_2f_Server_2f_spec_3a_Cmd.is__halt»
   cases q with
   | nil =>
-    refine pars_trans (pars_app .refl (pars_call (xs := [(Q1, _)]) cl (sv hS «serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read»)
-      (u := ctor "Session_2f_Server_2f_impl_3a_Cmd.bad" []) (by simp only [«serverVersion.Session_2f_Server_2f_impl_3a_Cmd.read», bytes_nil]; walks))) ?_
+    refine pars_trans (pars_app .refl (read_nil cl hS)) ?_
     exact pars_call (xs := [(Q1, _)]) cl hk (by simp only [«serverVersion.Session_2f_Server_2f_spec_3a_Cmd.is__halt»]; walks_num)
   | cons b p =>
     have hb72 : b.toNat ≠ 72 := by

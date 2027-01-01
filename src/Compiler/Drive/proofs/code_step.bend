@@ -14,6 +14,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./act_spec.bend as A
+import ./waits.bend as Wa
 import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 import ./code_st.bend as St
@@ -29,7 +30,13 @@ def fine.next(-x: R.Cx, -n: Nat, h: A.Sane(x, n)) -> R.Fine(x, 1n+n):
 def takes.at(-x: R.Cx, -n: Nat, -s: Cd.State, k: {R.Cx.at(x, n) == Cd.Step.next{s} : Cd.Step}, h: A.Sane(x, n)) -> R.True(Ks.State.is_fine(R.Cx.defs(x), s)):
   (_, p) = h
   (_, q) = p
-  (%k : A.Takes(_, R.Cx.defs(x)); q : A.Takes(Cd.Step.next{s}, R.Cx.defs(x)))
+  Wa.fst(R.True(Ks.State.is_fine(R.Cx.defs(x), s)), R.True(Wa.State.takes(s)), (%k : A.Takes(_, R.Cx.defs(x)); q : A.Takes(Cd.Step.next{s}, R.Cx.defs(x))))
+
+# what the frame of s waits for
+def waits.at(-x: R.Cx, -n: Nat, -s: Cd.State, k: {R.Cx.at(x, n) == Cd.Step.next{s} : Cd.Step}, h: A.Sane(x, n)) -> R.True(Wa.State.takes(s)):
+  (_, p) = h
+  (_, q) = p
+  Wa.snd(R.True(Ks.State.is_fine(R.Cx.defs(x), s)), R.True(Wa.State.takes(s)), (%k : A.Takes(_, R.Cx.defs(x)); q : A.Takes(Cd.Step.next{s}, R.Cx.defs(x))))
 
 def not.wrong(-G: Type, -s: Cd.Step, e: {s == Cd.Step.wrong{} : Cd.Step}, w: {R.Step.is_wrong(s) == False{} : Bool}) -> G:
   K.ft(G, Equal.trans(Bool, True{}, R.Step.is_wrong(s), False{}, Equal.sym(Bool, R.Step.is_wrong(s), True{}, Equal.cong(Cd.Step, Bool, z => R.Step.is_wrong(z), s, Cd.Step.wrong{}, e)), w))

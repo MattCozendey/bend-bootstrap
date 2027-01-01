@@ -8,11 +8,13 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ./specs.bend as Ps
+import ../../Drive/impl.bend as Dr
 import ./run_kind.bend as K
 import ./run_less.bend as L
 import ./run_mono.bend as Mo
 import ./run_mask.bend as M
 import ./run_ops.bend as O
+import ../../Code/proofs/view.bend as Cv
 
 # Codes that end with a list
 # --------------------------
@@ -25,55 +27,12 @@ def NoRet(c: Cd.Code) -> Data:
       Unit
 
 def gives.con(-a: Cd.Atom, -b: Cd.Atom, c: Cd.Code, n: NoRet(c)) -> {Ps.Code.gives(Cd.Code.con{a, b, c}) == Ps.Code.gives(c) : Bool}:
-  match c:
-    case Cd.Code.ret{+x}:
-      Empty.absurd({Ps.Code.gives(Cd.Code.con{a, b, Cd.Code.ret{x}}) == Ps.Code.gives(Cd.Code.ret{x}) : Bool}, n)
-    case Cd.Code.lit{_}:
-      {==}
-    case Cd.Code.eval{_}:
-      {==}
-    case Cd.Code.app{_, _, _}:
-      {==}
-    case Cd.Code.apply{_, _, _}:
-      {==}
-    case Cd.Code.call{_, _}:
-      {==}
-    case Cd.Code.jump{_}:
-      {==}
-    case Cd.Code.push{_, _, _}:
-      {==}
-    case Cd.Code.tup{_, _, _, _}:
-      {==}
-    case Cd.Code.con{_, _, _}:
-      {==}
-    case Cd.Code.clo{_, _, _, _}:
-      {==}
-    case Cd.Code.exp{_, _, _}:
-      {==}
-    case Cd.Code.pap{_, _, _, _}:
-      {==}
-    case Cd.Code.open{_, _}:
-      {==}
-    case Cd.Code.split{_, _, _}:
-      {==}
-    case Cd.Code.unpair{_, _}:
-      {==}
-    case Cd.Code.data{_, _}:
-      {==}
-    case Cd.Code.mat{_, _, _, _}:
-      {==}
-    case Cd.Code.case{_, _, _, _, _}:
-      {==}
-    case Cd.Code.rfl{_, _}:
-      {==}
-    case Cd.Code.min{_, _}:
-      {==}
-    case Cd.Code.cut{_, _}:
-      {==}
-    case Cd.Code.more{_, _, _}:
-      {==}
-    case Cd.Code.stuck{}:
-      {==}
+  Cv.code.at.f(0n, Data, c,
+    it => {Ps.Code.gives(Cd.Code.con{a, b, it}) == Ps.Code.gives(it) : Bool},
+    it => {Ps.Code.gives(it) == Ps.Code.gives(it) : Bool},
+    it => result => @n: NoRet(it) -> result,
+    _ => n => {==}, {==},
+    +x => n => Empty.absurd({Ps.Code.gives(Cd.Code.con{a, b, Cd.Code.ret{x}}) == Ps.Code.gives(Cd.Code.ret{x}) : Bool}, n))(n)
 
 # instructions that build lists do not change what a code ends with
 def gives.ops(ops: List<&2, Nv.Op>, +c: Cd.Code, n: NoRet(c)) -> {Ps.Code.gives(Nv.Ops.code(ops, c)) == Ps.Code.gives(c) : Bool}:
@@ -272,13 +231,13 @@ def wait.held(+f: Cd.Code, -c2: Cd.Code, -x: Cd.Atom, +kd: List<&2, Cd.Def>, -X:
 
 # a frame that captures one list
 def wait.push(+a: List<&2, Bool>, +f: Cd.Code, +c2: Cd.Code, +x: Cd.Atom, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +g: Bool, +w: Bool, +ga: K.True(M.good(a)), hx: O.Sees(x, kd, X, M.Wk(a)),
-  gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c2) == w : Bool}, kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c2, kd, X, w)) -> K.Kd(Cd.Code.push{f, [x], c2}, kd, X, g):
+  gf: {Ps.Code.gives(f) == g : Bool}, +gc: {Ps.Code.gives(c2) == w : Bool}, lw: K.Waits(f, 1n, w), kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c2, kd, X, w)) -> K.Kd(Cd.Code.push{f, [x], c2}, kd, X, g):
   (+z, (+e, l)) = hx
-  %Equal.sym(Bool, Ps.Code.gives(c2), w, gc) : K.With(K.Atoms.held([x], kd, X), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, _), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(_)]), g)))
-  wait.held(f, c2, x, kd, X, g, w, M.Wk(a), z, e, M.held.wk(a, z, ga, l), gf, kf, kc)
+  (Equal.trans(Bool, Dr.List.waits(f, 1n), w, Ps.Code.gives(c2), lw, Equal.sym(Bool, Ps.Code.gives(c2), w, gc)), (%Equal.sym(Bool, Ps.Code.gives(c2), w, gc) : K.With(K.Atoms.held([x], kd, X), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, _), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(_)]), g)));
+    wait.held(f, c2, x, kd, X, g, w, M.Wk(a), z, e, M.held.wk(a, z, ga, l), gf, kf, kc)))
 
 def wait.of(o: Nv.Ops, +a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code, +kd: List<&2, Cd.Def>, +g: Bool, +w: Bool, ga: K.True(M.good(a)),
-  t: O.Tr(kd, E1(Nv.Mask.or(a, b)), E1(Nv.Mask.or(a, b)), o, M.Wk(a)), gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c) == w : Bool}, kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c, kd, E1(b), w)) ->
+  t: O.Tr(kd, E1(Nv.Mask.or(a, b)), E1(Nv.Mask.or(a, b)), o, M.Wk(a)), gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c) == w : Bool}, lw: K.Waits(f, 1n, w), kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c, kd, E1(b), w)) ->
   K.Kd(Nv.Code.wait.of(o, a, b, f, c), kd, E1(Nv.Mask.or(a, b)), g):
   match o:
     case Nv.Ops{+ops, +x, +n}:
@@ -286,17 +245,17 @@ def wait.of(o: Nv.Ops, +a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: 
       +X0 = E1(Nv.Mask.or(a, b))
       +c2 = Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)
       O.ex.kd(ops, kd, X0, X, Cd.Code.push{f, [x], c2}, g, he,
-        wait.push(a, f, c2, x, kd, X, g, w, ga, ha, gf, Equal.trans(Bool, Ps.Code.gives(c2), Ps.Code.gives(c), w, gives.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c), gc), kf,
+        wait.push(a, f, c2, x, kd, X, g, w, ga, ha, gf, Equal.trans(Bool, Ps.Code.gives(c2), Ps.Code.gives(c), w, gives.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c), gc), lw, kf,
           trim.kd(Nil{}, None{}, b, a, Nv.Atom.e(), n, Nv.Atom.p(), c, kd, X, w, as.comm(Nv.Atom.e(), kd, X, a, b, O.as.ext(Nv.Atom.e(), kd, X0, X, M.Wk(Nv.Mask.or(a, b)), hx, {==})), hn, Unit{}, kc)))
 
 # LEMMA: c, then the frame f, which waits for a list (w) or a term
 def wait.kd(+a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code, +kd: List<&2, Cd.Def>, +g: Bool, +w: Bool, ga: K.True(M.good(a)),
-  gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c) == w : Bool}, kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c, kd, E1(b), w)) -> K.Kd(Nv.Code.wait(a, b, f, c), kd, E1(Nv.Mask.or(a, b)), g):
+  gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c) == w : Bool}, lw: K.Waits(f, 1n, w), kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c, kd, E1(b), w)) -> K.Kd(Nv.Code.wait(a, b, f, c), kd, E1(Nv.Mask.or(a, b)), g):
   +X = E1(Nv.Mask.or(a, b))
-  wait.of(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), a, b, f, c, kd, g, w, ga, O.tr.trim(a, b, kd, Nv.Atom.e(), 1n, Nil{}, X, X, {==}, {==}, {==}), gf, gc, kf, kc)
+  wait.of(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), a, b, f, c, kd, g, w, ga, O.tr.trim(a, b, kd, Nv.Atom.e(), 1n, Nil{}, X, X, {==}, {==}, {==}), gf, gc, lw, kf, kc)
 
 # the same with the masks the other way round
 def wait.kd2(+a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code, +kd: List<&2, Cd.Def>, +g: Bool, +w: Bool, ga: K.True(M.good(a)),
-  gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c) == w : Bool}, kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c, kd, E1(b), w)) -> K.Kd(Nv.Code.wait(a, b, f, c), kd, E1(Nv.Mask.or(b, a)), g):
+  gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c) == w : Bool}, lw: K.Waits(f, 1n, w), kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c, kd, E1(b), w)) -> K.Kd(Nv.Code.wait(a, b, f, c), kd, E1(Nv.Mask.or(b, a)), g):
   %M.or.comm(a, b) : K.Kd(Nv.Code.wait(a, b, f, c), kd, E1(_), g)
-  wait.kd(a, b, f, c, kd, g, w, ga, gf, gc, kf, kc)
+  wait.kd(a, b, f, c, kd, g, w, ga, gf, gc, lw, kf, kc)

@@ -2,6 +2,7 @@
 # ============================================================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
@@ -14,7 +15,7 @@ import ./nodes4.bend as L
 import ./ghost.bend as Gh
 import ./pend.bend as Pd
 import ./raw.bend as Rw
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 import ./words.bend as Wd
 import ./peak.bend as Pk
@@ -240,7 +241,7 @@ def ct.pair(+q: Bk.Quan, -sg: Nm.Trie<Nv.Sig>, +ga: Gh.G, +gb: Gh.G, +xa: Cd.Val
         : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == Cd.Val.tup{q, Gh.val(sg, ga), xb} : Cd.Val})
       : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == Cd.Val.tup{q, xa, xb} : Cd.Val})
     : {Cd.Val.tup{q, Gh.val(sg, ga), Gh.val(sg, gb)} == x : Cd.Val}),
-   K.and.i(Bool.or(Cd.Quan.is_dead(q), Gh.full(ga)), Gh.full(gb), Pd.or.r(Cd.Quan.is_dead(q), Gh.full(ga), fa), fb),
+   K.and.i(Bool.or(Cd.Quan.is_dead(q), Gh.full(ga)), Gh.full(gb), Bo.or.r(Cd.Quan.is_dead(q), Gh.full(ga), fa), fb),
    (%e : Li.Le(dsz(_), Sz.sz(Gh.tm(Gh.G.tup{q, ga, gb}))); Sz.le.add2(dsz(xa), Sz.sz(Gh.tm(ga)), dsz(xb), Sz.sz(Gh.tm(gb)), da, db) : Li.Le(dsz(x), Sz.sz(Gh.tm(Gh.G.tup{q, ga, gb})))))
 
 def ct.tup(q: Bk.Quan, ma: Maybe<&2, Cd.Val>, mb: Maybe<&2, Cd.Val>, -sg: Nm.Trie<Nv.Sig>, +ga: Gh.G, +gb: Gh.G, -x: Cd.Val, e: {Nv.Tup.const(q, ma, mb) == Some{x} : Maybe<&2, Cd.Val>},

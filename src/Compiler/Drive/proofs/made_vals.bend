@@ -16,28 +16,17 @@ import ./code_kit.bend as Ki
 import ./code_sym.bend as Sy
 # the laws of other packages that the proofs use are filled in these files
 import ./val_den.bend as Vd
+import ../../Code/proofs/view.bend as Cv
 
 # a value is a term or a list, not both
 def term.list(y: Cd.Val, -G: Type, a: R.True(Ks.Val.is_term(y)), b: R.True(Ks.Val.are_terms(y))) -> G:
-  match y:
-    case Cd.Val.lab{_}:
-      K.ff(G, b)
-    case Cd.Val.rfl{}:
-      K.ff(G, b)
-    case Cd.Val.opq{}:
-      K.ff(G, b)
-    case Cd.Val.tup{_, _, _}:
-      K.ff(G, b)
-    case Cd.Val.fun{_, _, _}:
-      K.ff(G, b)
-    case Cd.Val.exp{_, _}:
-      K.ff(G, b)
-    case Cd.Val.pap{_, _, _}:
-      K.ff(G, b)
-    case Cd.Val.nil{}:
-      K.ff(G, a)
-    case Cd.Val.con{_, _}:
-      K.ff(G, a)
+  Cv.val.at.f2(7n, 8n, Data, y,
+    it => R.True(Ks.Val.are_terms(it)),
+    _ => {False{} == True{} : Bool},
+    it => result => @a: R.True(Ks.Val.is_term(it)) -> @b: result -> G,
+    _ => a => b => K.ff(G, b), {==},
+    a => b => K.ff(G, a),
+    _ => _ => a => b => K.ff(G, a))(a, b)
 
 def succ.no(-G: Type, -n: Nat, l: {1n+n == 0n : Nat}) -> G:
   K.ff(G, Equal.cong(Nat, Bool, m => Nat.is_eq(m, 0n), 1n+n, 0n, l))

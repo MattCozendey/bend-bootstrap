@@ -3,7 +3,6 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
-import ../Names/impl.bend as Nm
 import ../../Shared/f32.bend as F
 
 # Native
@@ -504,11 +503,11 @@ def Special.pick(may: Bool, +k: List<&2, Word(8n)>) -> Special:
     case False{}:
       Special.none{}
     case True{}:
-      Special.if(Nm.Name.same(k, Name.zero()), Special.zero{}, u =>
-      Special.if(Nm.Name.same(k, Name.succ()), Special.succ{}, u =>
-        Special.if(Nm.Name.same(k, Pg.Program.name.wnil()), Special.wnil{}, u =>
-          Special.if(Nm.Name.same(k, Pg.Program.name.wcon()), Special.wcon{}, u =>
-            Special.if(Nm.Name.same(k, Name.u32()), Special.u32{}, u => Special.none{})))))
+      Special.if(Sd.Name.same(k, Name.zero()), Special.zero{}, u =>
+      Special.if(Sd.Name.same(k, Name.succ()), Special.succ{}, u =>
+        Special.if(Sd.Name.same(k, Pg.Program.name.wnil()), Special.wnil{}, u =>
+          Special.if(Sd.Name.same(k, Pg.Program.name.wcon()), Special.wcon{}, u =>
+            Special.if(Sd.Name.same(k, Name.u32()), Special.u32{}, u => Special.none{})))))
 
 # the compiler asks this for each label again and again, and nearly all are none of these
 def Special.of(+k: List<&2, Word(8n)>) -> Special:
@@ -2481,8 +2480,14 @@ def Fun.all_valid(gs: List<&2, Fun>, +fs: List<&2, Fun>, +ds: List<&2, Nat>) -> 
     case Con{Fun{f, +n, c}, rest}:
       Nat.is_lt(n, Fun.limit()) && Ins.is_valid(c, n, fs, ds, Fn.depth(f, ds)) && Fun.all_valid(rest, fs, ds)
 
-def Home.is_eq(h: Home, g: Home) -> Bool:
-  Fn.is_eq(Home.fn(h, 0n), Home.fn(g, 0n))
+def Home.is_eq(h: Home, i: Home) -> Bool:
+  match h i:
+    case Home.rt{} Home.rt{}:
+      True{}
+    case Home.def{s, j} Home.def{t, k}:
+      Side.is_eq(s, t) && Sd.Name.is_eq(j, k)
+    case _ _:
+      False{}
 
 def Parts.has(ps: List<&2, Part>, +h: Home) -> Bool:
   match ps:

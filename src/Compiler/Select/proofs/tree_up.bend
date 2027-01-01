@@ -176,12 +176,12 @@ def Goal(+x: Ss.Fix, +ps: List<&2, Step>, +h: Ss.Here, +u: Fl.Val, +r: Nt.Res) -
   Ss.Gives(x, Path.room(ps), h, Re.Tree.of(Plug(ps, u)), r)
 
 # the word of the empty path
-def nil.word(+h: Ss.Here, +p: Nt.Wd, e: Hp.Ex(Sv.Ad, a => {p == Sv.Tree.word(Nil.tree(), a) : Nt.Wd})) -> {p == Nt.Wd.nil{} : Nt.Wd}:
+def nil.word(+p: Nt.Wd, e: Hp.Ex(Sv.Ad, a => {p == Sv.Tree.word(Nil.tree(), a) : Nt.Wd})) -> {p == Nt.Wd.nil{} : Nt.Wd}:
   (_, f) = e
   f
 
 def nil.is(+h: Ss.Here, +p: Nt.Wd, +holds: Ss.Here.holds(h, Nil.tree(), p)) -> {p == Nt.Wd.nil{} : Nt.Wd}:
-  nil.word(h, p, Sv.tree.word(Nil.tree(), h, p, {==}, holds))
+  nil.word(p, Sv.tree.word(Nil.tree(), h, p, {==}, holds))
 
 def up.nil(+x: Ss.Fix, +q: Nat, +h: Ss.Here, +live: Ss.Here.live(x, h), +u: Fl.Val, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(u), w), +p: Nt.Wd, +ep: {p == Nt.Wd.nil{} : Nt.Wd}) -> Goal(x, Nil{}, h, u, Tk.Run(x, q, Up.code(), [w, p], h)):
   %Equal.sym(Nt.Wd, p, Nt.Wd.nil{}, ep) : Goal(x, Nil{}, h, u, Tk.Run(x, q, Up.code(), [w, _], h))

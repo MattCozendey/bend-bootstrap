@@ -1,14 +1,14 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Compiler/Wasm/impl.bend as C
-import ../../Compiler/Spirv/impl.bend as Cs
-import ../../Compiler/Spirv/Link/impl.bend as Slk
-import ../../Compiler/Spirv/Build/impl.bend as Sb
-import ../../Compiler/Spirv/proofs/build.bend as Sbu
+import ../../Targets/Wasm/impl.bend as C
+import ../../Targets/Spirv/impl.bend as Cs
+import ../../Targets/Spirv/Link/impl.bend as Slk
+import ../../Targets/Spirv/Build/impl.bend as Sb
+import ../../Targets/Spirv/proofs/build.bend as Sbu
 import ../../Compiler/Build/impl.bend as Bd
 import ../../Compiler/Names/impl.bend as Nm
 import ../../Compiler/Facts/proofs/groups.bend as Gr
-import ../../Compiler/Wasm/proofs/build.bend as Bu
+import ../../Targets/Wasm/proofs/build.bend as Bu
 import ../../Shared/proofs/kit.bend as K
 import ../../Program/impl.bend as Pg
 import ../../Solver/spec.bend as D
@@ -27,7 +27,7 @@ import ./proofs/part.bend as Pp
 import ./proofs/seals.bend as Se
 import ./proofs/size.bend as Sz
 import ./spec.bend as S
-import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Targets/Wasm/Build/impl.bend as Bui
 
 # Gate: the proof of its law
 # ==========================

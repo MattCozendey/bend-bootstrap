@@ -1,26 +1,20 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
 import ../../spec.bend as D
-import ../laws.bend as L
 import ./heads_typed.bend as Hd
+import ./ctx.bend as Ctx
+import ../../../Shared/proofs/bools.bend as Bo
 
 # The book with a head in the place of each opaque body
 # =====================================================
 #
 # What is typed there rests on no opaque body (../laws.bend, Law.Seals).
 
-def Name() -> Data:
-  List<&2, Word(8n)>
-
-def Names() -> Data:
-  List<&2, Name()>
-
 def Defs() -> Data:
-  List<&2, Bk.Def>
+  Ctx.Defs()
 
-def Sealed.def(o: Bool, +k: Name(), T: Bk.Term, v: Bk.Term) -> Bk.Def:
+def Sealed.def(o: Bool, +k: Ctx.Name(), T: Bk.Term, v: Bk.Term) -> Bk.Def:
   match o:
     case True{}:
       Bk.Def{k, T, Bk.Term.Ref{k}, True{}}
@@ -48,14 +42,14 @@ def Def.flag(ds: Defs(), i: Nat) -> Bool:
 # The core said 1 of the def at j in the book bs, where it rests on the defs S. These are the defs T of another book, with
 # heads for some. Then the 1 rests on no opaque body of T, but when the def itself is opaque. o: it is opaque there
 type Seal<-bs: Defs(), -j: Nat, -S: Defs(), -T: Defs(), -o: Bool> is Data:
-  Seal.opaque{e: {o == True{} : Bool}}
-  Seal.both{e: {Def.flag(bs, j) == False{} : Bool}, h: Hd.Heads(Sealed(S), Sealed(T))}
+  Seal.opaque{e: Bo.True(o)}
+  Seal.both{e: Bo.False(Def.flag(bs, j)), h: Hd.Heads(Sealed(S), Sealed(T))}
   Seal.whole{h: Hd.Heads(S, Sealed(T))}
 
 # Parts
 # -----
 
-def keep_con(o: Bool, b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs(), +ks: Names(), eb: {Th.Names.has(ks, k) == b : Bool}, -x: Defs(), ih: {Sealed(x) == D.Defs.keep(rest, ks) : Defs()}) -> {Sealed(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, x)) == D.Defs.keep(Con{Sealed.def(o, k, T, v), rest}, ks) : Defs()}:
+def keep_con(o: Bool, b: Bool, +k: Ctx.Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs(), +ks: Ctx.Names(), eb: {Th.Names.has(ks, k) == b : Bool}, -x: Defs(), ih: {Sealed(x) == D.Defs.keep(rest, ks) : Defs()}) -> {Sealed(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, x)) == D.Defs.keep(Con{Sealed.def(o, k, T, v), rest}, ks) : Defs()}:
   match o b:
     case True{} True{}:
       %Equal.sym(Bool, Th.Names.has(ks, k), True{}, eb) : {Con{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, Sealed(x)} == D.Defs.keep.if(_, Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, D.Defs.keep(rest, ks)) : Defs()}
@@ -70,7 +64,7 @@ def keep_con(o: Bool, b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs
       %Equal.sym(Bool, Th.Names.has(ks, k), False{}, eb) : {Sealed(x) == D.Defs.keep.if(_, Bk.Def{k, T, v, False{}}, D.Defs.keep(rest, ks)) : Defs()}
       ih
 
-def seal_keep(ds: Defs(), +ks: Names()) -> {Sealed(D.Defs.keep(ds, ks)) == D.Defs.keep(Sealed(ds), ks) : Defs()}:
+def seal_keep(ds: Defs(), +ks: Ctx.Names()) -> {Sealed(D.Defs.keep(ds, ks)) == D.Defs.keep(Sealed(ds), ks) : Defs()}:
   match ds:
     case Nil{}:
       {==}

@@ -211,6 +211,48 @@ theorem steps_term (h : Ok σ) (s : Steps B n t u) : Steps (book σ B) n (term �
   | refl => exact .refl
   | step e _ ih => exact .step (eval_term h e) ih
 
+-- a label is one of a quantity, and kept, or none, and becomes none
+theorem lab_cases (h : Ok σ) (i : String) : (i = "Q0" ∧ σ i = "Q0") ∨ (i = "Q1" ∧ σ i = "Q1") ∨ (i = "Q2" ∧ σ i = "Q2") ∨
+    (i ≠ "Q0" ∧ i ≠ "Q1" ∧ i ≠ "Q2" ∧ σ i ≠ "Q0" ∧ σ i ≠ "Q1" ∧ σ i ≠ "Q2") := by
+  have q : ∀ s ∈ QS, σ i = s ↔ i = s := fun s hs => by rw [← h.inj (a := i), h.qs s hs]
+  simp only [ne_eq, q "Q0" (by simp [QS]), q "Q1" (by simp [QS]), q "Q2" (by simp [QS])]
+  by_cases i = "Q0" <;> by_cases i = "Q1" <;> by_cases i = "Q2" <;> simp_all
+
+theorem term_qmin (h : Ok σ) : term σ (Term.qmin a b) = Term.qmin (term σ a) (term σ b) := by
+  by_cases ha : ∃ i, a = Lab i
+  · obtain ⟨i, rfl⟩ := ha
+    by_cases hb : ∃ j, b = Lab j
+    · obtain ⟨j, rfl⟩ := hb
+      rcases lab_cases h i with ⟨rfl, e⟩ | ⟨rfl, e⟩ | ⟨rfl, e⟩ | e <;>
+      rcases lab_cases h j with ⟨rfl, f⟩ | ⟨rfl, f⟩ | ⟨rfl, f⟩ | f <;> simp [Term.qmin, term, e, f]
+    · rcases lab_cases h i with ⟨rfl, e⟩ | ⟨rfl, e⟩ | ⟨rfl, e⟩ | e <;>
+      cases b <;> first | (exact absurd ⟨_, rfl⟩ hb) | simp [Term.qmin, term, e]
+  · by_cases hb : ∃ j, b = Lab j
+    · obtain ⟨j, rfl⟩ := hb
+      rcases lab_cases h j with ⟨rfl, f⟩ | ⟨rfl, f⟩ | ⟨rfl, f⟩ | f <;>
+      cases a <;> first | (exact absurd ⟨_, rfl⟩ ha) | simp [Term.qmin, term, f]
+    · cases a <;> first | (exact absurd ⟨_, rfl⟩ ha) | (cases b <;> first | (exact absurd ⟨_, rfl⟩ hb) | rfl)
+
+theorem par_term (h : Ok σ) (p : Par B t u) : Par (book σ B) (term σ t) (term σ u) := by
+  induction p with
+  | delta hk hc =>
+    refine .delta (d := defn σ _) (by rw [get_book h, h.inv, hk]; rfl) fun s => ?_
+    have e : s = term σ ∘ (term σ ∘ s) := by funext i; simp [term_term h]
+    show sub s (term σ _) = term σ _
+    rw [e, ← term_sub, hc]
+  | unlet _ _ iv jf => rw [term_inst]; exact .unlet iv jf
+  | beta _ _ jf ix => rw [term_inst]; exact .beta jf ix
+  | meet _ _ ia ib => rw [term_qmin h]; exact .meet ia ib
+  | miss n _ ih => exact .miss (fun e => n ((h.inj).1 e)) ih
+  | split _ _ _ ih ia ib => exact .split ih ia ib
+  | lam _ q ih => exact .lam ih q
+  | _ => constructor <;> assumption
+
+theorem pars_term (h : Ok σ) (p : Pars B t u) : Pars (book σ B) (term σ t) (term σ u) := by
+  induction p with
+  | refl => exact .refl
+  | step p _ ih => exact .step (par_term h p) ih
+
 theorem runs_term (h : Ok σ) : Runs B t v → Runs (book σ B) (term σ t) (term σ v)
   | ⟨n, s, v⟩ => ⟨n, steps_term h s, value_term h v⟩
 

@@ -1,4 +1,5 @@
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../store.bend as S
 import ../read.bend as R
 import ../known.bend as Kn
@@ -8,16 +9,17 @@ import ./array.bend as Ar
 import ./places.bend as P
 import ./state.bend as St
 import ./top_data.bend as Da
+import ./ctx.bend as Ctx
 
 # What the last check read
 # ========================
 #
 # The command R gives back the core as it was: it only reads the log and the defs.
 
-type Same<-log: Ar.Tree<U32>, -defs: Ar.Tree<S.Def>, -r: C.Reads> is Data:
-  Same{l: List<&2, Word(8n)>, e: {r == C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), l} : C.Reads}}
+type Same<-log: Lf.Leaf<U32>, -defs: Lf.Leaf<S.Def>, -r: C.Reads> is Data:
+  Same{l: Ctx.Name(), e: {r == C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), l} : C.Reads}}
 
-def key(+log: Ar.Tree<U32>, +defs: Ar.Tree<S.Def>, +i: U32, +count: U32, +open: Bool, +l: List<&2, Word(8n)>) ->
+def key(+log: Lf.Leaf<U32>, +defs: Lf.Leaf<S.Def>, +i: U32, +count: U32, +open: Bool, +l: Ctx.Name()) ->
   {C.Reads.key(Array.get(U32, Ar.arr(U32, log), i), Ar.arr(S.Def, defs), count, open, l)
     == C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), C.Bytes.four(C.Read.of(P.At(U32, log, i), P.At(S.Def, defs, U32.shrn(P.At(U32, log, i), 1n)), count, open), l)} : C.Reads}:
   +k = P.At(U32, log, i)
@@ -28,7 +30,7 @@ def key(+log: Ar.Tree<U32>, +defs: Ar.Tree<S.Def>, +i: U32, +count: U32, +open: 
     {C.Reads.def(_, Ar.arr(U32, log), k, count, open, l) == C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), C.Bytes.four(C.Read.of(k, x, count, open), l)} : C.Reads}
   {==}
 
-def add(n: Nat, +log: Ar.Tree<U32>, +defs: Ar.Tree<S.Def>, +count: U32, +open: Bool, +l: List<&2, Word(8n)>) ->
+def add(n: Nat, +log: Lf.Leaf<U32>, +defs: Lf.Leaf<S.Def>, +count: U32, +open: Bool, +l: Ctx.Name()) ->
   Same<log, defs, C.Reads.add(n, count, open, C.Reads{Ar.arr(U32, log), Ar.arr(S.Def, defs), l})>:
   match n:
     case 0n:
@@ -40,7 +42,7 @@ def add(n: Nat, +log: Ar.Tree<U32>, +defs: Ar.Tree<S.Def>, +count: U32, +open: B
         Same<log, defs, C.Reads.add(p, count, open, _)>
       add(p, log, defs, count, open, l2)
 
-def end(-log: Ar.Tree<U32>, -defs: Ar.Tree<S.Def>, -r: C.Reads, h: Same<log, defs, r>,
+def end(-log: Lf.Leaf<U32>, -defs: Lf.Leaf<S.Def>, -r: C.Reads, h: Same<log, defs, r>,
   -book: Array<S.Head>, -bm: U32, -same: Array<S.Same>, -seen: Array<U32>, -logged: U32, -turn: U32, -mark: U32, -wtop: U32, -wera: U32, -open: Bool,
   -rows: Array<S.Row>, -heads: Array<S.Head>, -mask: U32, -weak: Array<S.Weak>, -n: U32, -g: U32, -new: U32, -left: U32,
   -ns: R.Names, -st: List<&2, U32>, -order: Array<U32>, -count: U32, -bad: Bool,

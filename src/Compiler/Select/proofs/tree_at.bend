@@ -2,6 +2,7 @@
 # ===========================================
 
 import Base
+import ../../../Shared/leaf.bend as Lf
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as U
@@ -43,6 +44,7 @@ import ./tree_kit.bend as Tk
 import ./tree_run.bend as Tu
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The code
 # --------
@@ -83,9 +85,6 @@ def Node.go(b: Bool) -> Nt.Ins:
 
 def Node.in() -> Nt.Ins:
   Rt.If.rel(Nt.Rel.lt{}, Rt.L(2n), Rt.L(3n), Node.go(True{}), Node.go(False{}))
-
-def Node.test() -> Nt.Ins:
-  Rt.If1(Tk.Node.test(), Rt.L(0n), Rt.Tree.half(Rt.L(1n), 3n, Node.in()), Tu.None.code())
 
 def Leaf.only() -> Nt.Ins:
   Rt.If1(Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Tu.None.code())
@@ -294,7 +293,7 @@ def flat.code(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.liv
       Tk.res.same(r => Fd(x, h, Some{v}, r), Tk.Run(x, 1n+q, Aq.Read.code(), ls, h), u, D.does.ok(Aq.Read.code(), q, ls, Ss.Here.state(h), Ss.Fix.fs(x), u, does), flat.gives(x, fine, h, live, room, t, es, j, sh, u, v, at, got))
 
 # LAW: the element i of a flat array of n elements. The second local is of no use
-def flat.read(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +u: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, o: Fa.Opened(v, ds, p, s, k, sh, es, t), +i: Nat, +fi: W.Fits(i), +lt: Tn.Lt(i, W.Size(k)), +aa: Nt.Wd, q: Nat, +steps: Gc.Le(11n+Tu.End(h), q)) ->
+def flat.read(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +u: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, o: Fa.Opened(v, ds, p, s, k, sh, es, t), +i: Nat, +fi: W.Fits(i), +lt: Tn.Lt(i, W.Size(k)), +aa: Nt.Wd, q: Nat, +steps: Gc.Le(11n+Tu.End(h), q)) ->
   Fd(x, h, Fl.Val.look(v, W.Size(k), i), Tk.Run(x, q, Aq.Read.code(), [Nt.Wd.arr{p, s, k, u}, aa, Tn.Wn(i)], h)):
   match o q:
     case _ 0n:
@@ -311,7 +310,7 @@ def flat.read(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.liv
       flat.code(x, fine, h, live, room, sh, es, Nat.add(i, s), el, W.Tr.at(k, t, i), Wt.at.tree(k, t, i, sh, s, es, ist, (%ea : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good), l1, tree), q1, l3,
         Aq.read.run(q1, p, s, k, u, aa, Tn.Wn(i), i, ds, sh, es, Ss.Fix.max(x), st, Ss.Fix.fs(x), Sd.get.found(x), Fa.num.run(U.U(i), i, fi, Fa.to.fits(i, fi)), As.flat.cap(fl, ds, Ss.Fix.max(x), Nd.flats.most(x, h, ds, f), now), now, sees, Fa.in.len(i, W.Size(k), s, A.Els.len(es), l1, len), Sw.roomy(x, fine, h, live, room), steps))
 
-def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +u: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(v, ds, p, s, k, sh, es, t), +ea: {v == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +fk: W.Fits(W.Size(k)), +i: Nat, +fi: W.Fits(i), +q: Nat, +steps: Gc.Le(11n+Tu.End(h), q), z: Ae.Known(Nat.is_lt(i, W.Size(k)))) ->
+def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +u: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, +o: Fa.Opened(v, ds, p, s, k, sh, es, t), +ea: {v == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +fk: W.Fits(W.Size(k)), +i: Nat, +fi: W.Fits(i), +q: Nat, +steps: Gc.Le(11n+Tu.End(h), q), z: Ae.Known(Nat.is_lt(i, W.Size(k)))) ->
   G(x, h, v, Nt.Wd.arr{p, s, k, u}, W.Size(k), i, q, Flat.in()):
   match z:
     case Inl{+e}:
@@ -323,7 +322,7 @@ def flat.lt(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(
       Tk.two(r => Fd(x, h, Fl.Val.look(v, W.Size(k), i), r), x, q, False{}, Lt.test(), Rt.L(2n), Rt.L(1n), Aq.Read.code(), Tu.None.code(), Args(w, W.Size(k), i), h, Tn.Wn(i), Tn.Wn(W.Size(k)), loc2(h, w, W.Size(k), i), loc1(h, w, W.Size(k), i), lt.is(i, W.Size(k), fi, fk, False{}, e),
         Tu.none.run(x, q, Sl.Row.most(), Args(w, W.Size(k), i), h, live, Fl.Val.look(v, W.Size(k), i), (%Equal.sym(Fl.Val, v, W.Tr.val(t), ea) : {Fl.Val.look(_, W.Size(k), i) == None{} : Maybe<&2, Fl.Val>}; Lk.look.out(k, t, ist, i, e))))
 
-def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +u: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +o: Fa.Opened(v, ds, p, s, k, sh, es, t), +ea: {v == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +fk: W.Fits(W.Size(k)), +n: Nat, +fn: W.Fits(n), +i: Nat, +fi: W.Fits(i), +q: Nat, +steps: Gc.Le(11n+Tu.End(h), q), z: Ae.Known(Nat.is_eq(n, W.Size(k)))) ->
+def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most()), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, +u: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: Lf.Leaf<Fl.Val>, +o: Fa.Opened(v, ds, p, s, k, sh, es, t), +ea: {v == W.Tr.val(t) : Fl.Val}, +ist: Ss.T(W.Tr.is(k, t)), +fk: W.Fits(W.Size(k)), +n: Nat, +fn: W.Fits(n), +i: Nat, +fi: W.Fits(i), +q: Nat, +steps: Gc.Le(11n+Tu.End(h), q), z: Ae.Known(Nat.is_eq(n, W.Size(k)))) ->
   G(x, h, v, Nt.Wd.arr{p, s, k, u}, n, i, q, Flat.code()):
   match z:
     case Inl{+e}:
@@ -392,8 +391,8 @@ def walk(e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live:
     case 1n+(+p):
       step(1n+p, q, x, fine, h, live, room, v, f, w, holds, n, i, fe, fn, fi, steps, v2 => w2 => n2 => i2 => q2 => f2 => h2 => fe2 => fn2 => fi2 => s2 => walk(p, q2, x, fine, h, live, room, v2, f2, w2, h2, n2, i2, fe2, fn2, fi2, s2))
 
-def all.steps(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h)) -> Gc.Le(Nat.add(32n, 12n+Tu.End(h)), Nd.Enough(x)):
-  L.lin([Tu.End(h), Tu.Most(x), Nd.Enough(x)], L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{2n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{64n}, L.V{1n}}, L.V{2n}}], (Tu.end.max(x, h, live), (Tu.enough(x), Unit{})), {==})
+def all.steps(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h)) -> Gc.Le(Nat.add(Nu.n32(), 12n+Tu.End(h)), Nd.Enough(x)):
+  L.lin([Tu.End(h), Tu.Most(x), Nd.Enough(x)], L.P{L.C{Nu.n32()}, L.P{L.C{12n}, L.V{0n}}}, L.V{2n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{Nu.n64()}, L.V{1n}}, L.V{2n}}], (Tu.end.max(x, h, live), (Tu.enough(x), Unit{})), {==})
 
 def u.word(+a: U32) -> {Tn.Wn(U32.to_nat(a)) == Ts.Wu(a) : Nt.Wd}:
   Equal.cong(U32, Nt.Wd, u => Ts.Wu(u), U.U(U32.to_nat(a)), a, U321.back(a))
@@ -406,4 +405,4 @@ def all.args(+w: Nt.Wd, +a: U32, +b: U32) -> {Args(w, U32.to_nat(a), U32.to_nat(
 def Ts.look(x, fine, h, live, room, v, term, good, a, b, w, holds, n):
   Tu.later(x, Sl.Row.most(), h, Fl.Val.look(v, U32.to_nat(a), U32.to_nat(b)), n, Sl.Rt.tree.at(), [w, Ts.Wu(a), Ts.Wu(b)],
     (%all.args(w, a, b) : Fd(x, h, Fl.Val.look(v, U32.to_nat(a), U32.to_nat(b)), Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.tree.at(), _, h));
-      walk(32n, Nd.Enough(x), x, fine, h, live, room, v, (term, good), w, holds, U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(a), Dou.fits.u32(b), all.steps(x, h, live))))
+      walk(Nu.n32(), Nd.Enough(x), x, fine, h, live, room, v, (term, good), w, holds, U32.to_nat(a), U32.to_nat(b), Dou.fits.u32(a), Dou.fits.u32(a), Dou.fits.u32(b), all.steps(x, h, live))))

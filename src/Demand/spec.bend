@@ -17,6 +17,7 @@ import ../Solver/Core/search_book.bend as B
 import ../Solver/Core/propose.bend as Pr
 import ./graph.bend as G
 import ./impl.bend as Dm
+import ../Shared/tree.bend as Tr
 
 # On-demand supercompiler server: behavioral contract
 # ===================================================
@@ -37,7 +38,7 @@ def Spec.has_u32(xs: List<&2, U32>, +x: U32) -> Bool:
       Bool.or(U32.is_eq(y, x), Spec.has_u32(r, x))
 
 def Spec.has_edge(adj: G.Adj(), u: U32, v: U32) -> Bool:
-  Spec.has_u32(Maybe.default(&2, List<&2, U32>, T.Tab.get(List<&2, U32>, adj, u), Nil{}), v)
+  Spec.has_u32(Maybe.default(&2, List<&2, U32>, Tr.Tree.get(~List<&2, U32>, adj, u), Nil{}), v)
 
 # every step from u through rest is an edge in adj, ending at goal
 def Walk.Valid(rest: List<&2, U32>, +adj: G.Adj(), +u: U32, +goal: U32) -> Bool:
@@ -56,9 +57,14 @@ def Path.Valid(+adj: G.Adj(), +start: U32, +goal: U32, path: List<&2, U32>) -> B
       Bool.and(U32.is_eq(u, start), Walk.Valid(rest, adj, u, goal))
 
 # Postcondition of an edit step
-def Edit.Good(+meta: Dm.Meta, +path: X.Bytes, +bs: X.Bytes, +next: Dm.Meta) -> Type:
-  {Dm.Meta.rev(next) == U32.inc(Dm.Meta.rev(meta)) : U32} &
-    {Dm.Meta.kept(next) == L.Kept.edit(Dm.Meta.kept(meta), path, bs) : L.Kept}
+def Edit.Good(-E: Data, +meta: Dm.Meta<E>, +path: X.Bytes, +bs: X.Bytes, +next: Dm.Meta<E>) -> Type:
+  {Dm.Meta.rev(E, next) == U32.inc(Dm.Meta.rev(E, meta)) : U32} &
+    {Dm.Meta.kept(E, next) == L.Kept.edit(Dm.Meta.kept(E, meta), path, bs) : L.Kept}
+
+# Any real server edit increments the revision and applies exactly this path and replacement to its kept load. Generalizes edit_advances_revision without requiring an initialized engine.
+def Edit.advances(~E: Data, ~step: Dm.Demand<E> -> Dm.Cmd -> Dm.Turn<E>) -> Type:
+  @+meta: Dm.Meta<E> -> @sk: Maybe<&1, F.Kept<B.Kept>> -> @cur: Dm.Cursor -> @+path: X.Bytes -> @+bs: X.Bytes ->
+  Edit.Good(E, meta, path, bs, Dm.Turn.meta(E, step(Dm.Demand{meta, sk, cur}, Dm.Cmd.edit{path, bs})))
 
 # The proven solver instance delegated to by Dm.Check.*
 def DemandSolver() -> Sl.Solver():
@@ -148,15 +154,6 @@ law cost_reports_recorded_steps:
   for +left: U32
   for h: {U32.is_ge(given, left) == True{} : Bool}
   {Dm.Cost.get(Dm.Cost.record(costs, k, given, left), k) == U32.add(Dm.Cost.get(costs, k), U32.sub(given, left)) : U32}
-
-# LAW: edit increments rev and updates L.Kept via L.Kept.edit
-law edit_advances_revision:
-  for +meta: Dm.Meta
-  for sk: Maybe<&1, F.Kept<B.Kept>>
-  for cur: Dm.Cursor
-  for +path: X.Bytes
-  for +bs: X.Bytes
-  Edit.Good(meta, path, bs, Dm.Turn.meta(Dm.Server.step(Dm.Demand{meta, sk, cur}, Dm.Cmd.edit{path, bs})))
 
 # LAW: every Found answer returned by the server's check delegates to the proven Sl.Solver (Law.Meets)
 law check_soundness:

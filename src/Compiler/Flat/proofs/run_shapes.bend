@@ -8,7 +8,9 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Cv
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Fv
 import ../../Drive/proofs/tab_kit.bend as B
 import ../impl.bend as Fa
 import ./specs.bend as Ps
@@ -59,21 +61,8 @@ def at.good(ls: List<&2, Ps.Lv>, i: Nat, h: Sized(ls)) -> Good(Ps.Lvs.at(ls, i))
       at.good(rest, p, r)
 
 def lv.good(a: Cd.Atom, +ls: List<&2, Ps.Lv>, h: Sized(ls)) -> Good(Ps.Atom.lv(ls, a)):
-  match a:
-    case Cd.Atom.loc{i}:
-      at.good(ls, i, h)
-    case Cd.Atom.lab{_}:
-      ({==}, {==})
-    case Cd.Atom.rfl{}:
-      ({==}, {==})
-    case Cd.Atom.opq{}:
-      ({==}, {==})
-    case Cd.Atom.nil{}:
-      ({==}, {==})
-    case Cd.Atom.glo{_}:
-      ({==}, {==})
-    case Cd.Atom.bad{}:
-      ({==}, {==})
+  Cv.atom.at.f2(0n, 4n, Data, a, u => Good(Ps.Atom.lv(ls, u)), _ => K.P2(K.True(True{}), K.True(True{})),
+    _ => R => Sized(ls) -> R, _ => _ => ({==}, {==}), {==}, +i => h0 => at.good(ls, i, h0), _ => ({==}, {==}))(h)
 
 def lvs.good(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +h: Sized(ls)) -> Sized(Ps.Atoms.lvs(ls, as)):
   match as:
@@ -252,33 +241,7 @@ def cut.fit(+as: List<&2, Cd.Atom>, -d: Cd.Code, +kd: List<&2, Cd.Def>, +ls: Lis
 # ---------------
 
 def imm.size(v: Fl.Val) -> {K.Sh.size(Re.Imm.sh(v)) == 0n : Nat}:
-  match v:
-    case Fl.Val.lab{+j}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +a, +b}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      {==}
-    case Fl.Val.nat{+n}:
-      {==}
-    case Fl.Val.u32{+w}:
-      {==}
-    case Fl.Val.word{+n, +w}:
-      {==}
-    case Fl.Val.odd{+x}:
-      {==}
-    case Fl.Val.fun{+f, +vs}:
-      {==}
-    case Fl.Val.exp{+f, +vs}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+a, +b}:
-      {==}
+  Fv.val.at.f(13n, Nat, v, u => K.Sh.size(Re.Imm.sh(u)), _ => 0n, _ => n => {n == 0n : Nat}, _ => {==}, {==}, Unit{})
 
 def size.sh(l: Ps.Lv, h: Good(l)) -> {K.Sh.size(Re.Lv.sh(l)) == Ps.Lv.size(l) : Nat}:
   match l:
@@ -297,33 +260,8 @@ def size.sh(l: Ps.Lv, h: Good(l)) -> {K.Sh.size(Re.Lv.sh(l)) == Ps.Lv.size(l) : 
 
 # a constant that a block knows stays a constant
 def held.imm(v: Fl.Val, +s: K.Sh, e: {K.Sh.held(Some{Re.Imm.sh(v)}) == Some{s} : Maybe<&2, K.Sh>}) -> {Re.Imm.sh(v) == s : K.Sh}:
-  match v:
-    case Fl.Val.lab{+j}:
-      some.of(Re.Imm.sh(Fl.Val.lab{j}), s, e)
-    case Fl.Val.rfl{}:
-      some.of(Re.Imm.sh(Fl.Val.rfl{}), s, e)
-    case Fl.Val.opq{}:
-      some.of(Re.Imm.sh(Fl.Val.opq{}), s, e)
-    case Fl.Val.tup{+q, +a, +b}:
-      some.of(Re.Imm.sh(Fl.Val.tup{q, a, b}), s, e)
-    case Fl.Val.ctor{+k, +vs}:
-      some.of(Re.Imm.sh(Fl.Val.ctor{k, vs}), s, e)
-    case Fl.Val.nat{+n}:
-      some.of(Re.Imm.sh(Fl.Val.nat{n}), s, e)
-    case Fl.Val.u32{+w}:
-      some.of(Re.Imm.sh(Fl.Val.u32{w}), s, e)
-    case Fl.Val.word{+n, +w}:
-      some.of(Re.Imm.sh(Fl.Val.word{n, w}), s, e)
-    case Fl.Val.odd{+x}:
-      some.of(Re.Imm.sh(Fl.Val.odd{x}), s, e)
-    case Fl.Val.fun{+f, +vs}:
-      some.of(Re.Imm.sh(Fl.Val.fun{f, vs}), s, e)
-    case Fl.Val.exp{+f, +vs}:
-      some.of(Re.Imm.sh(Fl.Val.exp{f, vs}), s, e)
-    case Fl.Val.nil{}:
-      some.of(Re.Imm.sh(Fl.Val.nil{}), s, e)
-    case Fl.Val.con{+a, +b}:
-      some.of(Re.Imm.sh(Fl.Val.con{a, b}), s, e)
+  Fv.val.at.f(13n, Maybe<&2, K.Sh>, v, u => K.Sh.held(Some{Re.Imm.sh(u)}), u => Some{Re.Imm.sh(u)},
+    u => m => {m == Some{s} : Maybe<&2, K.Sh>} -> {Re.Imm.sh(u) == s : K.Sh}, u => e0 => some.of(Re.Imm.sh(u), s, e0), {==}, Unit{})(e)
 
 # a level that a block captured, as the block has it
 def Moved(a: Fl.Atom, l: Ps.Lv, i: Nat) -> Ps.Lv:
@@ -488,14 +426,19 @@ def push.parts(-f: Cd.Code, +as: List<&2, Cd.Atom>, -c: Cd.Code, +kd: List<&2, C
 # LEMMA: the frame f of Code.push, and the code c after it
 def push.fit(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.push{f, as, c}, kd, ls, g)) ->
   K.P3({Ps.Code.gives(f) == g : Bool}, Fit(f, kd, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c))]), g), Fit(c, kd, ls, Ps.Code.gives(c))):
-  (+hs, k) = h
+  (+hs, (_, k)) = h
   with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c, kd, Re.Lvs.shs(ls), Ps.Code.gives(c)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c))]), g)),
     K.P3({Ps.Code.gives(f) == g : Bool}, Fit(f, kd, Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c))]), g), Fit(c, kd, ls, Ps.Code.gives(c))), k,
     vs => e => k2 => push.parts(f, as, c, kd, ls, vs, Ps.Code.gives(c), g, hs, e, k2))
 
+# LEMMA: it waits for what that code gives
+def push.waits(-f: Cd.Code, -as: List<&2, Cd.Atom>, -c: Cd.Code, -kd: List<&2, Cd.Def>, -ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.push{f, as, c}, kd, ls, g)) -> K.Waits(f, List.length(&2, Cd.Atom, as), Ps.Code.gives(c)):
+  (_, (lw, _)) = h
+  lw
+
 # LEMMA: what it captured
 def push.caught(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, -g: Bool, h: Fit(Cd.Code.push{f, as, c}, kd, ls, g)) -> Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), 1n):
-  (+hs, k) = h
+  (+hs, (_, k)) = h
   with.use(K.Atoms.held(as, kd, Re.Lvs.shs(ls)), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c, kd, Re.Lvs.shs(ls), Ps.Code.gives(c)), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(Ps.Code.gives(c))]), g)),
     Caught(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), 1n), k, vs => e => k2 => caught.of(as, ls, kd, 1n, vs, hs, e))
 
@@ -503,67 +446,13 @@ def push.caught(-f: Cd.Code, +as: List<&2, Cd.Atom>, +c: Cd.Code, +kd: List<&2, 
 # --------------------
 
 def last.ret(c: Cd.Code, +ss: List<&2, K.Sh>, h: K.Last(c, K.Shs.length(ss))) -> {c == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}:
-  match c:
-    case Cd.Code.ret{Cd.Atom.loc{+i}}:
-      Equal.cong(Nat, Cd.Code, n => Cd.Code.ret{Cd.Atom.loc{n}}, i, K.Shs.length(ss), h)
-    case Cd.Code.ret{Cd.Atom.lab{+k}}:
-      Empty.absurd({Cd.Code.ret{Cd.Atom.lab{k}} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.ret{Cd.Atom.rfl{}}:
-      Empty.absurd({Cd.Code.ret{Cd.Atom.rfl{}} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.ret{Cd.Atom.opq{}}:
-      Empty.absurd({Cd.Code.ret{Cd.Atom.opq{}} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.ret{Cd.Atom.nil{}}:
-      Empty.absurd({Cd.Code.ret{Cd.Atom.nil{}} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.ret{Cd.Atom.glo{+k}}:
-      Empty.absurd({Cd.Code.ret{Cd.Atom.glo{k}} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.ret{Cd.Atom.bad{}}:
-      Empty.absurd({Cd.Code.ret{Cd.Atom.bad{}} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.lit{+a}:
-      Empty.absurd({Cd.Code.lit{a} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.eval{+a}:
-      Empty.absurd({Cd.Code.eval{a} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.app{+a, +b, +c}:
-      Empty.absurd({Cd.Code.app{a, b, c} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.apply{+a, +b, +c}:
-      Empty.absurd({Cd.Code.apply{a, b, c} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.call{+a, +b}:
-      Empty.absurd({Cd.Code.call{a, b} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.jump{+a}:
-      Empty.absurd({Cd.Code.jump{a} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.push{+a, +b, +c}:
-      Empty.absurd({Cd.Code.push{a, b, c} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.tup{+a, +b, +c, +d}:
-      Empty.absurd({Cd.Code.tup{a, b, c, d} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.con{+a, +b, +c}:
-      Empty.absurd({Cd.Code.con{a, b, c} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.clo{+a, +b, +c, +d}:
-      Empty.absurd({Cd.Code.clo{a, b, c, d} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.exp{+a, +b, +c}:
-      Empty.absurd({Cd.Code.exp{a, b, c} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.pap{+a, +b, +c, +d}:
-      Empty.absurd({Cd.Code.pap{a, b, c, d} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.open{+a, +b}:
-      Empty.absurd({Cd.Code.open{a, b} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.split{+a, +b, +c}:
-      Empty.absurd({Cd.Code.split{a, b, c} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.unpair{+a, +b}:
-      Empty.absurd({Cd.Code.unpair{a, b} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.data{+a, +b}:
-      Empty.absurd({Cd.Code.data{a, b} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.mat{+a, +b, +c, +d}:
-      Empty.absurd({Cd.Code.mat{a, b, c, d} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.case{+a, +b, +c, +d, +e}:
-      Empty.absurd({Cd.Code.case{a, b, c, d, e} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.rfl{+a, +b}:
-      Empty.absurd({Cd.Code.rfl{a, b} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.min{+a, +b}:
-      Empty.absurd({Cd.Code.min{a, b} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.cut{+a, +b}:
-      Empty.absurd({Cd.Code.cut{a, b} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.more{+a, +b, +c}:
-      Empty.absurd({Cd.Code.more{a, b, c} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
-    case Cd.Code.stuck{}:
-      Empty.absurd({Cd.Code.stuck{} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h)
+  Cv.code.at.f(0n, Data, c, u => K.Last(u, K.Shs.length(ss)), _ => Empty,
+    u => R => R -> {u == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code},
+    u => h0 => Empty.absurd({u == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h0), {==},
+    a => Cv.atom.at.f(0n, Data, a, x => K.Last(Cd.Code.ret{x}, K.Shs.length(ss)), _ => Empty,
+      x => R => R -> {Cd.Code.ret{x} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code},
+      x => h0 => Empty.absurd({Cd.Code.ret{x} == Cd.Code.ret{Cd.Atom.loc{K.Shs.length(ss)}} : Cd.Code}, h0), {==},
+      +i => h0 => Equal.cong(Nat, Cd.Code, n => Cd.Code.ret{Cd.Atom.loc{n}}, i, K.Shs.length(ss), h0)))(h)
 
 def shs.length(ls: List<&2, Ps.Lv>) -> {K.Shs.length(Re.Lvs.shs(ls)) == List.length(&2, Ps.Lv, ls) : Nat}:
   match ls:
@@ -691,116 +580,38 @@ def is_exp(v: Fl.Val) -> Bool:
       False{}
 
 def imm.apart(v: Fl.Val, -A: Data, e: {is_exp(v) == False{} : Bool}, h: K.Apart(Some{Re.Imm.sh(v)}, A)) -> A:
-  match v:
-    case Fl.Val.lab{+j}:
-      h
-    case Fl.Val.rfl{}:
-      h
-    case Fl.Val.opq{}:
-      h
-    case Fl.Val.tup{+q, +a, +b}:
-      h
-    case Fl.Val.ctor{+k, +vs}:
-      h
-    case Fl.Val.nat{+n}:
-      h
-    case Fl.Val.u32{+w}:
-      h
-    case Fl.Val.word{+n, +w}:
-      h
-    case Fl.Val.odd{+x}:
-      h
-    case Fl.Val.fun{+f, +vs}:
-      h
-    case Fl.Val.exp{+f, +vs}:
-      B.ft(A, e)
-    case Fl.Val.nil{}:
-      h
-    case Fl.Val.con{+a, +b}:
-      h
+  Fv.val.at.f(10n, Data, v, u => K.Apart(Some{Re.Imm.sh(u)}, A), _ => A,
+    u => R => {is_exp(u) == False{} : Bool} -> R -> A, _ => _ => h0 => h0, {==},
+    _ => _ => e0 => _ => B.ft(A, e0))(e, h)
 
 def is_imm(a: Fl.Atom, d: Fl.Val) -> Fl.Val:
   match a:
-    case Fl.Atom.imm{v}:
-      v
-    case Fl.Atom.loc{_}:
-      d
+    case Fl.Atom.imm{v}: v
+    case Fl.Atom.loc{_}: d
 
 # a constant that is no thunk can pass a test
 def const.lv(l: Ps.Lv, +v: Fl.Val, -A: Data, ok: {is_exp(v) == False{} : Bool}, e: {Ps.Lv.at(l) == Fl.Atom.imm{v} : Fl.Atom}, h: K.Apart(Some{Re.Lv.sh(l)}, A)) -> A:
   match l:
-    case Ps.Lv.term{Fl.Atom.loc{+i}}:
-      loc.imm(A, v, i, e)
+    case Ps.Lv.term{Fl.Atom.loc{+i}}: loc.imm(A, v, i, e)
     case Ps.Lv.term{Fl.Atom.imm{+w}}:
       +q = {Equal.cong(Fl.Atom, Fl.Val, a => is_imm(a, v), Fl.Atom.imm{w}, Fl.Atom.imm{v}, e) : {w == v : Fl.Val}}
       imm.apart(w, A, (%Equal.sym(Fl.Val, w, v, q) : {is_exp(_) == False{} : Bool}; ok), h)
-    case Ps.Lv.list{Fl.Atom.loc{_}, _}:
-      Empty.absurd(A, h)
-    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
-      Empty.absurd(A, h)
-    case Ps.Lv.con{_, _, _}:
-      Empty.absurd(A, h)
+    case Ps.Lv.list{Fl.Atom.loc{_}, _}: Empty.absurd(A, h)
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}: Empty.absurd(A, h)
+    case Ps.Lv.con{_, _, _}: Empty.absurd(A, h)
 
 def const.of(+a: Cd.Atom, +ls: List<&2, Ps.Lv>, +kd: List<&2, Cd.Def>, +v: Fl.Val, -A: Data, ok: {is_exp(v) == False{} : Bool}, e: {Ps.Lv.at(Ps.Atom.lv(ls, a)) == Fl.Atom.imm{v} : Fl.Atom}, h: K.Apart(K.Atom.sh(a, kd, Re.Lvs.shs(ls)), A)) -> A:
   const.lv(Ps.Atom.lv(ls, a), v, A, ok, e, to.lv(K.Atom.sh(a, kd, Re.Lvs.shs(ls)), a, ls, kd, m => K.Apart(m, A), {==}, x => x, h))
 
 def data.exp(v: Fl.Val, h: {Fl.Val.is_data(v) == True{} : Bool}) -> {is_exp(v) == False{} : Bool}:
-  match v:
-    case Fl.Val.lab{+j}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +a, +b}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      {==}
-    case Fl.Val.nat{+n}:
-      {==}
-    case Fl.Val.u32{+w}:
-      {==}
-    case Fl.Val.word{+n, +w}:
-      {==}
-    case Fl.Val.odd{+x}:
-      {==}
-    case Fl.Val.fun{+f, +vs}:
-      {==}
-    case Fl.Val.exp{+f, +vs}:
-      B.ff({is_exp(Fl.Val.exp{f, vs}) == False{} : Bool}, h)
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+a, +b}:
-      {==}
+  Fv.val.at.f(10n, Bool, v, u => is_exp(u), _ => False{},
+    u => b => {Fl.Val.is_data(u) == True{} : Bool} -> {b == False{} : Bool}, _ => _ => {==}, {==},
+    _ => _ => h0 => B.ff({True{} == False{} : Bool}, h0))(h)
 
 def rfl.exp(v: Fl.Val, h: {Fa.Val.is_rfl(v) == True{} : Bool}) -> {is_exp(v) == False{} : Bool}:
-  match v:
-    case Fl.Val.lab{+j}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +a, +b}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      {==}
-    case Fl.Val.nat{+n}:
-      {==}
-    case Fl.Val.u32{+w}:
-      {==}
-    case Fl.Val.word{+n, +w}:
-      {==}
-    case Fl.Val.odd{+x}:
-      {==}
-    case Fl.Val.fun{+f, +vs}:
-      {==}
-    case Fl.Val.exp{+f, +vs}:
-      B.ff({is_exp(Fl.Val.exp{f, vs}) == False{} : Bool}, h)
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+a, +b}:
-      {==}
+  Fv.val.at.f(10n, Bool, v, u => is_exp(u), _ => False{},
+    u => b => {Fa.Val.is_rfl(u) == True{} : Bool} -> {b == False{} : Bool}, _ => _ => {==}, {==},
+    _ => _ => h0 => B.ff({True{} == False{} : Bool}, h0))(h)
 
 def data.of(-a: Cd.Atom, -d: Cd.Code, -kd: List<&2, Cd.Def>, -ls: List<&2, Ps.Lv>, -g: Bool, f: K.Apart(K.Atom.sh(a, kd, Re.Lvs.shs(ls)), K.Kd(d, kd, Re.Lvs.shs(ls), g)) -> K.Kd(d, kd, Re.Lvs.shs(ls), g), h: Fit(Cd.Code.data{a, d}, kd, ls, g)) -> Fit(d, kd, ls, g):
   (hs, k) = h
@@ -893,40 +704,12 @@ def Open.levels(l: Ps.Lv, +n: Nat) -> List<&2, Ps.Lv>:
       [Ps.Lv.term{Fl.Atom.loc{n}}, Ps.Lv.list{Fl.Atom.loc{1n+n}, Ps.Nat.less(Ps.Lv.size(l0))}]
 
 def imm.open(v: Fl.Val, -f: List<&2, K.Sh> -> Data, -G: Type, h: K.Open(Some{Re.Imm.sh(v)}, f)) -> G:
-  match v:
-    case Fl.Val.lab{+j}:
-      Empty.absurd(G, h)
-    case Fl.Val.rfl{}:
-      Empty.absurd(G, h)
-    case Fl.Val.opq{}:
-      Empty.absurd(G, h)
-    case Fl.Val.tup{+q, +a, +b}:
-      Empty.absurd(G, h)
-    case Fl.Val.ctor{+k, +vs}:
-      Empty.absurd(G, h)
-    case Fl.Val.nat{+n}:
-      Empty.absurd(G, h)
-    case Fl.Val.u32{+w}:
-      Empty.absurd(G, h)
-    case Fl.Val.word{+n, +w}:
-      Empty.absurd(G, h)
-    case Fl.Val.odd{+x}:
-      Empty.absurd(G, h)
-    case Fl.Val.fun{+f, +vs}:
-      Empty.absurd(G, h)
-    case Fl.Val.exp{+f, +vs}:
-      Empty.absurd(G, h)
-    case Fl.Val.nil{}:
-      Empty.absurd(G, h)
-    case Fl.Val.con{+a, +b}:
-      Empty.absurd(G, h)
+  Fv.val.at.f(13n, Data, v, u => K.Open(Some{Re.Imm.sh(u)}, f), _ => Empty, _ => R => R -> G, _ => h0 => Empty.absurd(G, h0), {==}, Unit{})(h)
 
 def term.open(a: Fl.Atom, -f: List<&2, K.Sh> -> Data, -G: Type, h: K.Open(Some{Re.Term.sh(a)}, f)) -> G:
   match a:
-    case Fl.Atom.loc{_}:
-      Empty.absurd(G, h)
-    case Fl.Atom.imm{v}:
-      imm.open(v, f, G, h)
+    case Fl.Atom.loc{_}: Empty.absurd(G, h)
+    case Fl.Atom.imm{v}: imm.open(v, f, G, h)
 
 def open.lv(l: Ps.Lv, -d: Cd.Code, -kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, hs: Sized(ls), hl: Good(l), h: K.Open(Some{Re.Lv.sh(l)}, vs => K.Kd(d, kd, K.Shs.append(Re.Lvs.shs(ls), vs), g))) ->
   Fit(d, kd, Ps.Lvs.append(ls, Open.levels(l, n)), g):
@@ -951,112 +734,54 @@ def open.fit(+a: Cd.Atom, -d: Cd.Code, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.L
 # which code follows Code.more on the list l
 def More.of(l: Ps.Lv, H: Data, M: Data) -> Data:
   match l:
-    case Ps.Lv.con{_, _, _}:
-      H
-    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
-      M
-    case Ps.Lv.list{Fl.Atom.loc{_}, _}:
-      K.P2(H, M)
-    case Ps.Lv.term{_}:
-      Empty
+    case Ps.Lv.con{_, _, _}: H
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}: M
+    case Ps.Lv.list{Fl.Atom.loc{_}, _}: K.P2(H, M)
+    case Ps.Lv.term{_}: Empty
 
 def fill.imm(v: Fl.Val) -> {Re.Imm.sh(v) == K.Sh.fill(Re.Imm.sh(v)) : K.Sh}:
-  match v:
-    case Fl.Val.lab{+j}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +a, +b}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      {==}
-    case Fl.Val.nat{+n}:
-      {==}
-    case Fl.Val.u32{+w}:
-      {==}
-    case Fl.Val.word{+n, +w}:
-      {==}
-    case Fl.Val.odd{+x}:
-      {==}
-    case Fl.Val.fun{+f, +vs}:
-      {==}
-    case Fl.Val.exp{+f, +vs}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+a, +b}:
-      {==}
+  Fv.val.at.f(13n, K.Sh, v, u => K.Sh.fill(Re.Imm.sh(u)), u => Re.Imm.sh(u), u => s => {Re.Imm.sh(u) == s : K.Sh}, _ => {==}, {==}, Unit{})
 
 def fill.sh(l: Ps.Lv) -> {Re.Lv.sh(Ps.Lv.fill(l)) == K.Sh.fill(Re.Lv.sh(l)) : K.Sh}:
   match l:
-    case Ps.Lv.term{Fl.Atom.loc{_}}:
-      {==}
-    case Ps.Lv.term{Fl.Atom.imm{v}}:
-      fill.imm(v)
-    case Ps.Lv.list{Fl.Atom.loc{_}, 0n}:
-      {==}
-    case Ps.Lv.list{Fl.Atom.loc{_}, 1n+_}:
-      {==}
-    case Ps.Lv.list{Fl.Atom.imm{_}, 0n}:
-      {==}
-    case Ps.Lv.list{Fl.Atom.imm{_}, 1n+_}:
-      {==}
-    case Ps.Lv.con{_, _, _}:
-      {==}
+    case Ps.Lv.term{Fl.Atom.loc{_}}: {==}
+    case Ps.Lv.term{Fl.Atom.imm{v}}: fill.imm(v)
+    case Ps.Lv.list{Fl.Atom.loc{_}, 0n}: {==}
+    case Ps.Lv.list{Fl.Atom.loc{_}, 1n+_}: {==}
+    case Ps.Lv.list{Fl.Atom.imm{_}, 0n}: {==}
+    case Ps.Lv.list{Fl.Atom.imm{_}, 1n+_}: {==}
+    case Ps.Lv.con{_, _, _}: {==}
 
 def fill.shs(ls: List<&2, Ps.Lv>, i: Nat) -> {Re.Lvs.shs(Ps.Lvs.fill(ls, i)) == K.Shs.fill(Re.Lvs.shs(ls), i) : List<&2, K.Sh>}:
   match ls i:
-    case Nil{} _:
-      {==}
+    case Nil{} _: {==}
     case Con{+l, +rest} 0n:
       Equal.cong(K.Sh, List<&2, K.Sh>, s => Con{s, Re.Lvs.shs(rest)}, Re.Lv.sh(Ps.Lv.fill(l)), K.Sh.fill(Re.Lv.sh(l)), fill.sh(l))
     case Con{+l, +rest} 1n+(+p):
       Equal.cong(List<&2, K.Sh>, List<&2, K.Sh>, r => Con{Re.Lv.sh(l), r}, Re.Lvs.shs(Ps.Lvs.fill(rest, p)), K.Shs.fill(Re.Lvs.shs(rest), p), fill.shs(rest, p))
 
 def fill.atom(a: Cd.Atom, +ls: List<&2, Ps.Lv>) -> {Re.Lvs.shs(Ps.Atom.fill(ls, a)) == K.Atom.fill(Re.Lvs.shs(ls), a) : List<&2, K.Sh>}:
-  match a:
-    case Cd.Atom.loc{i}:
-      fill.shs(ls, i)
-    case Cd.Atom.lab{_}:
-      {==}
-    case Cd.Atom.rfl{}:
-      {==}
-    case Cd.Atom.opq{}:
-      {==}
-    case Cd.Atom.nil{}:
-      {==}
-    case Cd.Atom.glo{_}:
-      {==}
-    case Cd.Atom.bad{}:
-      {==}
+  Cv.atom.at.f(0n, Data, a, u => {Re.Lvs.shs(Ps.Atom.fill(ls, u)) == K.Atom.fill(Re.Lvs.shs(ls), u) : List<&2, K.Sh>},
+    _ => {Re.Lvs.shs(ls) == Re.Lvs.shs(ls) : List<&2, K.Sh>},
+    _ => R => R, _ => {==}, {==}, +i => fill.shs(ls, i))
 
 # l is no constant list: that one has no value to fill
 def NoConst(l: Ps.Lv) -> Data:
   match l:
-    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
-      Empty
-    case _:
-      Unit
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}: Empty
+    case _: Unit
 
 def fill.good(l: Ps.Lv, h: Good(l), n: NoConst(l)) -> Good(Ps.Lv.fill(l)):
   match l:
-    case Ps.Lv.term{_}:
-      h
-    case Ps.Lv.list{Fl.Atom.loc{_}, 0n}:
-      Unit{}
-    case Ps.Lv.list{Fl.Atom.loc{_}, 1n+_}:
-      Unit{}
-    case Ps.Lv.list{Fl.Atom.imm{+v}, +m}:
-      Empty.absurd(Good(Ps.Lv.fill(Ps.Lv.list{Fl.Atom.imm{v}, m})), n)
-    case Ps.Lv.con{_, _, _}:
-      h
+    case Ps.Lv.term{_}: h
+    case Ps.Lv.list{Fl.Atom.loc{_}, 0n}: Unit{}
+    case Ps.Lv.list{Fl.Atom.loc{_}, 1n+_}: Unit{}
+    case Ps.Lv.list{Fl.Atom.imm{+v}, +m}: Empty.absurd(Good(Ps.Lv.fill(Ps.Lv.list{Fl.Atom.imm{v}, m})), n)
+    case Ps.Lv.con{_, _, _}: h
 
 def fills.good(ls: List<&2, Ps.Lv>, i: Nat, h: Sized(ls), n: NoConst(Ps.Lvs.at(ls, i))) -> Sized(Ps.Lvs.fill(ls, i)):
   match ls i:
-    case Nil{} _:
-      Unit{}
+    case Nil{} _: Unit{}
     case Con{l, _} 0n:
       (a, r) = h
       (fill.good(l, a, n), r)
@@ -1065,50 +790,12 @@ def fills.good(ls: List<&2, Ps.Lv>, i: Nat, h: Sized(ls), n: NoConst(Ps.Lvs.at(l
       (a, fills.good(rest, p, r, n))
 
 def fill.sized(a: Cd.Atom, +ls: List<&2, Ps.Lv>, h: Sized(ls), n: NoConst(Ps.Atom.lv(ls, a))) -> Sized(Ps.Atom.fill(ls, a)):
-  match a:
-    case Cd.Atom.loc{i}:
-      fills.good(ls, i, h, n)
-    case Cd.Atom.lab{_}:
-      h
-    case Cd.Atom.rfl{}:
-      h
-    case Cd.Atom.opq{}:
-      h
-    case Cd.Atom.nil{}:
-      h
-    case Cd.Atom.glo{_}:
-      h
-    case Cd.Atom.bad{}:
-      h
+  Cv.atom.at.f(0n, List<&2, Ps.Lv>, a, u => Ps.Atom.fill(ls, u), _ => ls,
+    u => ms => Sized(ls) -> NoConst(Ps.Atom.lv(ls, u)) -> Sized(ms),
+    _ => h0 => _ => h0, {==}, +i => h0 => n0 => fills.good(ls, i, h0, n0))(h, n)
 
 def imm.more(v: Fl.Val, -H: Data, -M: Data, h: K.More(Some{Re.Imm.sh(v)}, H, M)) -> Empty:
-  match v:
-    case Fl.Val.lab{+j}:
-      h
-    case Fl.Val.rfl{}:
-      h
-    case Fl.Val.opq{}:
-      h
-    case Fl.Val.tup{+q, +a, +b}:
-      h
-    case Fl.Val.ctor{+k, +vs}:
-      h
-    case Fl.Val.nat{+n}:
-      h
-    case Fl.Val.u32{+w}:
-      h
-    case Fl.Val.word{+n, +w}:
-      h
-    case Fl.Val.odd{+x}:
-      h
-    case Fl.Val.fun{+f, +vs}:
-      h
-    case Fl.Val.exp{+f, +vs}:
-      h
-    case Fl.Val.nil{}:
-      h
-    case Fl.Val.con{+a, +b}:
-      h
+  Fv.val.at.f(13n, Data, v, u => K.More(Some{Re.Imm.sh(u)}, H, M), _ => Empty, _ => R => R -> Empty, _ => h0 => h0, {==}, Unit{})(h)
 
 def more.lv(l: Ps.Lv, -c: Cd.Code, -d: Cd.Code, -kd: List<&2, Cd.Def>, -hls: List<&2, Ps.Lv>, -ls: List<&2, Ps.Lv>, -g: Bool, f: NoConst(l) -> Sized(hls), hs: Sized(ls), h: K.More(Some{Re.Lv.sh(l)}, K.Kd(c, kd, Re.Lvs.shs(hls), g), K.Kd(d, kd, Re.Lvs.shs(ls), g))) ->
   More.of(l, Fit(c, kd, hls, g), Fit(d, kd, ls, g)):

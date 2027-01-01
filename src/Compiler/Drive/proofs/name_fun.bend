@@ -5,9 +5,13 @@
 # (Dr.Def.part), when the optimizer knows that they are its first ones (Dr.Args.prefix).
 
 import Base
+import ../../shared.bend as Cfg
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/view.bend as Vc
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Native/impl.bend as Nt
@@ -40,46 +44,12 @@ def Long(u: Nat, ys: Cd.Val) -> Data:
       Empty
 
 def nil.long(ys: Cd.Val, lo: Long(0n, ys), -G: Cd.Val -> Type, f: G(Cd.Val.nil{})) -> G(ys):
-  match ys:
-    case Cd.Val.nil{}:
-      f
-    case Cd.Val.lab{_}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.rfl{}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.opq{}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.tup{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.fun{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.exp{_, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.pap{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.con{_, _}:
-      Empty.absurd(G(ys), lo)
+  Vc.val.at.f(7n, Data, ys, x => Long(0n, x), _ => Empty, x => shape => shape -> G(x),
+    x => h => Empty.absurd(G(x), h), {==}, _ => f)(lo)
 
 def con.long(-p: Nat, ys: Cd.Val, lo: Long(1n+p, ys), -G: Cd.Val -> Type, f: @+y: Cd.Val -> @+b: Cd.Val -> @+l: Long(p, b) -> G(Cd.Val.con{y, b})) -> G(ys):
-  match ys:
-    case Cd.Val.con{+a, +b}:
-      f(a, b, lo)
-    case Cd.Val.lab{_}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.rfl{}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.opq{}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.tup{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.fun{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.exp{_, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.pap{_, _, _}:
-      Empty.absurd(G(ys), lo)
-    case Cd.Val.nil{}:
-      Empty.absurd(G(ys), lo)
+  Vc.val.at.f(8n, Data, ys, x => Long(1n+p, x), _ => Empty, x => shape => @+h: shape -> G(x),
+    x => h => Empty.absurd(G(x), h), {==}, a => b => h => f(a, b, h))(lo)
 
 def long.k(u: Nat, +ys: Cd.Val, lo: Long(u, ys)) -> {Vf.Val.length(ys) == u : Nat}:
   match u:
@@ -120,7 +90,7 @@ def zip.den(ds: List<&2, Bool>, u: Nat, +ys: Cd.Val, lo: Long(u, ys), +kd: List<
 def cell.le(z: Cd.Val, +a: Nat) -> W.Le(Nat.add(a, W.own(z)), Sp.List.words(z, a, W.own(z))):
   match z:
     case Cd.Val.nil{}:
-      W.le.eq(Nat.add(a, 0n), a, W.add.zero(a))
+      Li.eq.le(Nat.add(a, 0n), a, Kt.add.zero(a))
     case Cd.Val.lab{+a0}:
       W.le.more(2n, Nat.add(a, W.own(Cd.Val.lab{a0})))
     case Cd.Val.rfl{}:
@@ -184,7 +154,7 @@ def names.are(+kd: List<&2, Cd.Def>, +u: Nat, +ys: Cd.Val, lo: Long(u, ys)) -> {
   Go.seq.all(1n+u, kd, Con{None{}, D.Rho.of(ys)}, Equal.cong(Nat, Nat, n => 1n+n, D.Rho.length(D.Rho.of(ys)), u, long.rho(u, ys, lo)))
 
 def own.next(+n: Nat) -> W.Le(n, 1n+Nat.add(n, 0n)):
-  W.le.s(n, Nat.add(n, 0n), W.le.eq(n, Nat.add(n, 0n), Equal.sym(Nat, Nat.add(n, 0n), n, W.add.zero(n))))
+  W.le.s(n, Nat.add(n, 0n), Li.eq.le(n, Nat.add(n, 0n), Equal.sym(Nat, Nat.add(n, 0n), n, Kt.add.zero(n))))
 
 def one.own(z: Cd.Val) -> W.Le(W.own(z), W.one(z)):
   match z:
@@ -228,7 +198,7 @@ def part.den(+u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +k: List<&2, Word(8n)>, 
         W.le.trans(Sp.Cell.words(D.Held.size(ys)), Sp.Cell.words(W.one(Ta.zip(ds, ys))), W.own(v), W.cell.mono(D.Held.size(ys), W.one(Ta.zip(ds, ys)), size.one(ds, u, ys, lo, d, g)), W.pap.cell(k, d, Ta.zip(ds, ys))))))
 
 # LEMMA: the def k of the arguments ds, with the values vs of the first u ones
-def value.den(E: D.Env, +k: List<&2, Word(8n)>, +u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +d: Bool, +vs: Fl.Val, eds: {Fc.Info.args(D.Info.of(D.Env.book(E), k)) == ds : List<&2, Bool>}, +lo: Long(u, ys), +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>},
+def value.den(~limits: Cfg.Limits, E: D.Env, +k: List<&2, Word(8n)>, +u: Nat, +ds: List<&2, Bool>, +ys: Cd.Val, +d: Bool, +vs: Fl.Val, eds: {D.Args.of(D.Env.book(E), k) == ds : List<&2, Bool>}, +lo: Long(u, ys), +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>},
   t: R.True(Ks.Val.are_terms(ys)), +dv: R.Is(D.Val.den(E, vs), ys)) -> R.Is(D.Val.den(E, Fl.Val.fun{Nt.Fn.value(k, u), vs}), Cd.Val.pap{k, d, Ta.zip(ds, ys)}):
   match E:
     case D.Env{+bk, +ts}:
@@ -236,7 +206,7 @@ def value.den(E: D.Env, +k: List<&2, Word(8n)>, +u: Nat, +ds: List<&2, Bool>, +y
       +f = {Nt.Fn.def{Nt.Side.value{}, k, u} : Nt.Fn}
       +v = {Cd.Val.pap{k, d, Ta.zip(ds, ys)} : Cd.Val}
       %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E0, vs), Some{ys}, dv) : R.Is(D.Fun.den(D.Spec.at(E0, f), D.Env.defs(E0), D.Fn.gets(E0, f), vs, _), v)
-      %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(bk, k)), ds, eds) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, u), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets(E0, f), vs, Some{ys}), v)
+      %Equal.sym(List<&2, Bool>, D.Args.of(bk, k), ds, eds) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, u), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets(E0, f), vs, Some{ys}), v)
       %Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, ds, u), Some{d}, g) : R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl.of(_, k, u, ds), z => D.Spec.find(ts, f)), D.Env.defs(E0), D.Fn.gets(E0, f), vs, Some{ys}), v)
       part.den(u, ds, ys, k, d, D.Env.defs(E0), vs, lo, g, t, Equal.trans(Nat, Fl.Val.length(vs), Vf.Val.length(ys), u, Equal.sym(Nat, Vf.Val.length(ys), Fl.Val.length(vs), Vm.length.same(vs, E0, ys, dv)), long.k(u, ys, lo)))
 

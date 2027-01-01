@@ -5,6 +5,7 @@
 # the list. Here is which template the block of a number was made for.
 
 import Base
+import ../../../Shared/proofs/kit.bend as Kt
 import ../../Naive/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
 import ../../Flat/impl.bend as Fa
@@ -55,7 +56,7 @@ def In(-bs: List<&2, Fl.Block>, -r: List<&2, Fl.Block>, -u: Nat, -c: Fl.Block) -
 
 def at.here(-b: Fl.Block, +rest: List<&2, Fl.Block>, +u: Nat, -c: Fl.Block, e: {u == List.length(&2, Fl.Block, rest) : Nat}, g: {b == c : Fl.Block}) -> {at(Con{b, rest}, u) == Some{c} : Maybe<&2, Fl.Block>}:
   %Equal.sym(Nat, u, List.length(&2, Fl.Block, rest), e) : {at.if(Nat.is_eq(List.length(&2, Fl.Block, rest), _), b, z => at(rest, _)) == Some{c} : Maybe<&2, Fl.Block>}
-  %Equal.sym(Bool, Nat.is_eq(List.length(&2, Fl.Block, rest), List.length(&2, Fl.Block, rest)), True{}, F.nat.same(List.length(&2, Fl.Block, rest))) :
+  %Equal.sym(Bool, Nat.is_eq(List.length(&2, Fl.Block, rest), List.length(&2, Fl.Block, rest)), True{}, Kt.eq.refl(List.length(&2, Fl.Block, rest))) :
     {at.if(_, b, z => at(rest, List.length(&2, Fl.Block, rest))) == Some{c} : Maybe<&2, Fl.Block>}
   Equal.cong(Fl.Block, Maybe<&2, Fl.Block>, z => Some{z}, b, c, g)
 

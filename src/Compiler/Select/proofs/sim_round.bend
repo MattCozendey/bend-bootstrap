@@ -12,6 +12,7 @@ import ../../Flow/spec.bend as Fs
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./sim_spec.bend as Ss
+import ./sim_then.bend as Th
 
 # the turn goes on with c
 def Call.goes(c: Ss.Call) -> Bool:
@@ -52,16 +53,16 @@ def Fuel(+n: Nat, +k: Nat, +p: Nat) -> Data:
   Gc.And(Gc.Lt(p, n), Gc.Le(n, Nat.add(k, p)))
 
 # Flow gets to a state s, whose next step is the call d. The words of the bottom frame are
-# not among those of s
+# not among those of s. Ends.in says which call d is, without the blocks
 def Round.next(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
-  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, p => Gc.And({Fl.State.run(i, Ss.Fix.bs(x), t) == Fl.Step.next{s} : Fl.Step},
-    Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Gc.Le(Call.words(d), 2n+Fs.State.words(s)),
-      Gc.And(Fuel(n, k, p), Ss.Is.call(x, d, p, r)))))))))
+  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, p => Gc.And(Ss.Path(i, Ss.Fix.bs(x), t, s),
+    Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Th.Ends.in(s, d), Gc.And(Gc.Le(Call.words(d), 2n+Fs.State.words(s)),
+      Gc.And(Fuel(n, k, p), Ss.Is.call(x, d, p, r))))))))))
 
 # Flow is where it was: c goes over into d. A constructor as a pair has some words more
 def Round.pass(+x: Ss.Fix, +k: Nat, +n: Nat, +c: Ss.Call, +r: Nt.Res) -> Data:
-  Hp.Ex(Ss.Call, d => Hp.Ex(Nat, p => Gc.And({Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Gc.Lt(Call.rank(d), Call.rank(c)),
-    Gc.And(Gc.Le(Call.words(d), Nat.add(17n, Call.words(c))), Gc.And(Fuel(n, k, p), Ss.Is.call(x, d, p, r)))))))
+  Hp.Ex(Ss.Call, d => Hp.Ex(Nat, p => Gc.And({Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Th.Goes.over(c, d), Gc.And(Gc.Lt(Call.rank(d), Call.rank(c)),
+    Gc.And(Gc.Le(Call.words(d), Nat.add(17n, Call.words(c))), Gc.And(Fuel(n, k, p), Ss.Is.call(x, d, p, r))))))))
 
 # how the call c ends that has n steps and gives r; the first four are those of Ends
 def Round(+x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, +r: Nt.Res) -> Data:

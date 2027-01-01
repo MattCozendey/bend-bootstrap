@@ -32,6 +32,7 @@ import ./rt_fields.bend as Rf
 import ./rt_norm.bend as Rn
 import ./done_spec.bend as Ds
 import ./strict_fields.bend as Sf
+import ../../../Shared/proofs/nums.bend as Nu
 
 # The code of Rt.strict
 # ---------------------
@@ -267,7 +268,7 @@ def self.holds(+h: Sf.Given, +z: Gc.Tree, +w: Nt.Wd, hw: Ss.Here.holds(heap(h), 
   %Equal.sym(Ss.Here, Self(h), heap(h), self.eq(h)) : Ss.Here.holds(_, z, w)
   hw
 
-def top.low(+x: Ss.Fix, fine: Ss.Fix.fine(x), h: Sf.Given, live0: Sf.Ok(x, h)) -> Gc.Le(24n, Sf.Here.top(h)):
+def top.low(+x: Ss.Fix, fine: Ss.Fix.fine(x), h: Sf.Given, live0: Sf.Ok(x, h)) -> Gc.Le(Nu.n24(), Sf.Here.top(h)):
   match x fine h live0:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, _, _} Tuple{lv, _}:
       Sf.hp.low(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m0, r, g, new, old, lv)))
@@ -317,7 +318,7 @@ def odd.says(+x: Ss.Fix, h: Sf.Given, +live0: Sf.Ok(x, h), +b: Nat, +n: Nat, +r:
 def steps.most(+x: Ss.Fix, -h: Sf.Given, -z: Fl.Val, +n: Nat, -r: Nt.Res, g: Says(h, z, 1n+Rf.Bound(x, 15n), n, r)) -> Says(h, z, Ss.Helper.steps(x), n, r):
   match g:
     case Inl{(m, lt)}:
-      Inl{(m, K.lt.le.lt(n, 1n+Rf.Bound(x, 15n), Ss.Helper.steps(x), lt, Y.le.right(33n, 64n, Ss.Far(x), {==})))}
+      Inl{(m, K.lt.le.lt(n, 1n+Rf.Bound(x, 15n), Ss.Helper.steps(x), lt, Y.le.right(Nu.n33(), Nu.n64(), Ss.Far(x), {==})))}
     case Inr{o}:
       Inr{o}
 
@@ -411,6 +412,14 @@ def value.says(v: Fl.Val, +j: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.G
     case Fl.Val.con{+c1, +c2}:
       none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.con{c1, c2}, j), Rf.quan.no(Fl.Val.con{c1, c2}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.con{c1, c2}, Bk.Quan.Q2{}, j, term, {==}))
 
-def Ds.strict(x, fine, h, live, spare, v, term, good, other, w, holds, a, past, k, n):
+# FACT: Rt.strict, with any words that it does not write (Ds.Here.apart)
+def strict.apart(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +spare: Ds.Here.spare(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +other: {Maybe.is_some(&2, Fl.View, Fl.Val.view(v)) == False{} : Bool}, +w: Nt.Wd,
+  +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +a: Nat, +k: Nat, +past: Ds.Here.apart(h, a, k), +n: Nat) ->
+  Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h)),
+    Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({Ss.Helper.run(x, n, Rt.Rt.strict(), [w], h) == Nt.Res.ret{Sv.Val.cell(Ds.Val.strict(v), Rt.Strict.fields(), False{}), Ss.Here.state(Ds.Here.with(h, m))} : Nt.Res},
+      Gc.And(Ds.Here.keeps(h, m, a, k), Ds.Here.fields(h, Ds.Val.strict(v), m, Rt.Strict.fields()))))):
   Rf.by.word(v, w, h, w0 => Says(Sf.Given{h, a, k}, Ds.Val.strict(v), Ss.Helper.steps(x), n, Strict(x, n, w0, h)), Sv.tree.word(Re.Tree.of(v), h, w, Sp.tree.value(v), holds), holds,
     +j => +hj => value.says(v, j, x, fine, Sf.Given{h, a, k}, (live, (spare, past)), n, term, good, hj))
+
+def Ds.strict(x, fine, h, live, spare, v, term, good, other, w, holds, a, past, k, n):
+  strict.apart(x, fine, h, live, spare, v, term, good, other, w, holds, a, k, Ds.past.apart(h, a, k, past), n)

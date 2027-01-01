@@ -6,12 +6,15 @@
 # of the two ends that the same test chooses.
 
 import Base
+import ../../shared.bend as Cfg
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Native/impl.bend as Nt
 import ../../Face/impl.bend as Fc
 import ../../Flow/impl.bend as Fl
+import ../../Flow/proofs/view.bend as Fv
 import ../impl.bend as Dr
+import ./view_dr.bend as Dv
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
@@ -57,39 +60,16 @@ def num.fits(b: Bool, +u: Nt.Num, +v: Nt.Num, +l: Dr.Look, +m: Dr.Look, +so: Dr.
       Ki.none.some(Dr.Sort, R.P2(Fits(so, l), Fits(so, m)), so, h)
 
 def sorts.fits(a: Dr.Sort, b: Dr.Sort, +l: Dr.Look, +m: Dr.Look, +so: Dr.Sort, ea: {Dr.Look.sort(l) == a : Dr.Sort}, eb: {Dr.Look.sort(m) == b : Dr.Sort}, h: {Dr.Sel.sorts(a, b, l, m) == Some{so} : Maybe<&2, Dr.Sort>}) -> R.P2(Fits(so, l), Fits(so, m)):
-  match a b:
-    case Dr.Sort.num{+u} Dr.Sort.num{+v}:
-      num.fits(Nt.Num.is_eq(u, v), u, v, l, m, so, ea, eb, {==}, h)
-    case Dr.Sort.num{_} Dr.Sort.any{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.num{_} Dr.Sort.data{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.num{_} Dr.Sort.free{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.any{} Dr.Sort.num{_}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.any{} Dr.Sort.any{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.any{} Dr.Sort.data{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.any{} Dr.Sort.free{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.data{} Dr.Sort.num{_}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.data{} Dr.Sort.any{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.data{} Dr.Sort.data{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.data{} Dr.Sort.free{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.free{} Dr.Sort.num{_}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.free{} Dr.Sort.any{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.free{} Dr.Sort.data{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
-    case Dr.Sort.free{} Dr.Sort.free{}:
-      unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
+  match a:
+    case Dr.Sort.num{+u}:
+      match b:
+        case Dr.Sort.num{+v}: num.fits(Nt.Num.is_eq(u, v), u, v, l, m, so, ea, eb, {==}, h)
+        case Dr.Sort.any{}: unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
+        case Dr.Sort.data{}: unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
+        case Dr.Sort.free{}: unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
+    case Dr.Sort.any{}: unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
+    case Dr.Sort.data{}: unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
+    case Dr.Sort.free{}: unit.fits(Bool.and(Dr.Look.is_unit(l), Dr.Look.is_unit(m)), l, m, so, {==}, h)
 
 def is_num(so: Dr.Sort) -> Bool:
   match so:
@@ -104,105 +84,41 @@ def any.no(-G: Type, -u: Nt.Num, e: {Dr.Sort.any{} == Dr.Sort.num{u} : Dr.Sort})
 
 def num.den(m: Fl.Val, -kd: List<&2, Cd.Def>, -u: Nt.Num, e: {Dr.Val.sort(Fl.Val.number(m)) == Dr.Sort.num{u} : Dr.Sort}) -> Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>:
   match m:
-    case Fl.Val.nat{+n}:
-      (D.K.nat(n), {==})
-    case Fl.Val.u32{+n}:
-      (D.K.u32(n), {==})
-    case Fl.Val.word{+n, +w}:
-      (D.K.word(n, w), {==})
-    case Fl.Val.lab{_}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.rfl{}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.opq{}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.tup{_, _, _}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.ctor{_, _}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.odd{_}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.fun{_, _}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.exp{_, _}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.nil{}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
-    case Fl.Val.con{_, _}:
-      any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.nat{+n}: (D.K.nat(n), {==})
+    case Fl.Val.u32{+n}: (D.K.u32(n), {==})
+    case Fl.Val.word{+n, +w}: (D.K.word(n, w), {==})
+    case Fl.Val.lab{_}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.rfl{}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.opq{}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.tup{_, _, _}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.ctor{_, _}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.odd{_}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.fun{_, _}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.exp{_, _}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.nil{}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
+    case Fl.Val.con{_, _}: any.no(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, u, e)
 
 def unit.den(m: Fl.Val, -kd: List<&2, Cd.Def>, e: R.True(Dr.Look.is_unit(Dr.Look.imm{m}))) -> Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>:
-  match m:
-    case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      (D.K.ctor(k, Cd.Val.nil{}), {==})
-    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.opq{}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.lab{_}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.rfl{}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.opq{}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.tup{_, _, _}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.nat{_}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.u32{_}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.word{_, _}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.odd{_}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.fun{_, _}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.exp{_, _}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.nil{}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
-    case Fl.Val.con{_, _}:
-      K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>, e)
+  Fv.val.at.f(4n, Bool, m, u => Dr.Look.is_unit(Dr.Look.imm{u}), _ => False{},
+    u => b => {b == True{} : Bool} -> Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, u), w)>,
+    u => e0 => K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, u), w)>, e0), {==},
+    +k => vs => Fv.val.at.f(11n, Bool, vs, z => Dr.Look.is_unit(Dr.Look.imm{Fl.Val.ctor{k, z}}), _ => False{},
+      z => b => {b == True{} : Bool} -> Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, Fl.Val.ctor{k, z}), w)>,
+      z => e0 => K.ff(Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, Fl.Val.ctor{k, z}), w)>, e0), {==},
+      _ => (D.K.ctor(k, Cd.Val.nil{}), {==})))(e)
 
 def imm.den(so: Dr.Sort, +m: Fl.Val, -kd: List<&2, Cd.Def>, h: Fits(so, Dr.Look.imm{m})) -> Sigma<&2, &2, Cd.Val, w => R.Is(D.Imm.den(kd, m), w)>:
   match so:
-    case Dr.Sort.num{+u}:
-      num.den(m, kd, u, h)
-    case Dr.Sort.any{}:
-      unit.den(m, kd, h)
-    case Dr.Sort.data{}:
-      unit.den(m, kd, h)
-    case Dr.Sort.free{}:
-      unit.den(m, kd, h)
+    case Dr.Sort.num{+u}: num.den(m, kd, u, h)
+    case Dr.Sort.any{}: unit.den(m, kd, h)
+    case Dr.Sort.data{}: unit.den(m, kd, h)
+    case Dr.Sort.free{}: unit.den(m, kd, h)
 
 def loose.den(y: Dr.Sym, +so: Dr.Sort, -t: Dr.Tab, -kd: List<&2, Cd.Def>, -r: D.Rho(), h: Ar.Loose(y, kd, r), f: Fits(so, Dr.Tab.look(t, y))) -> Sigma<&2, &2, Cd.Val, w => R.Is(D.Sym.den(kd, r, y), w)>:
   match y:
-    case Dr.Sym.imm{+m}:
-      imm.den(so, m, kd, f)
-    case Dr.Sym.nam{_}:
-      h
-    case Dr.Sym.con{_, _}:
-      h
+    case Dr.Sym.imm{+m}: imm.den(so, m, kd, f)
+    case Dr.Sym.nam{_}: h
+    case Dr.Sym.con{_, _}: h
 
 # What the name of the result stands for
 # --------------------------------------
@@ -216,61 +132,17 @@ def Good(so: Dr.Sort, -v: Cd.Val) -> Data:
       R.P3(R.True(R.K.is_ctor(v)), R.True(Ks.Val.is_clean(v)), R.True(Cd.Val.is_data(v)))
 
 def unit.good(m: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: T.Look.is(m, s, x, env, r, v), e: R.True(Dr.Look.is_unit(m))) -> Good(Dr.Sort.data{}, v):
-  match m:
-    case Dr.Look.imm{Fl.Val.ctor{+k, Fl.Val.nil{}}}:
-      (%Ki.some.inj(Cd.Val, D.K.ctor(k, Cd.Val.nil{}), v, h) : Good(Dr.Sort.data{}, _); ({==}, ({==}, {==})))
-    case Dr.Look.nam{_, _}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.con{_, _}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.lab{_}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.rfl{}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.opq{}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.ctor{_, _}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.nat{_}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.u32{_}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.word{_, _}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.odd{_}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.fun{_, _}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.exp{_, _}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.ctor{_, Fl.Val.con{_, _}}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.lab{_}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.rfl{}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.opq{}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.tup{_, _, _}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.nat{_}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.u32{_}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.word{_, _}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.odd{_}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.fun{_, _}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.exp{_, _}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.nil{}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
-    case Dr.Look.imm{Fl.Val.con{_, _}}:
-      K.ff(Good(Dr.Sort.data{}, v), e)
+  match m h e:
+    case Dr.Look.imm{u} h0 e0:
+      Fv.val.at.f(4n, Bool, u, z => Dr.Look.is_unit(Dr.Look.imm{z}), _ => False{},
+        z => b => T.Look.is(Dr.Look.imm{z}, s, x, env, r, v) -> {b == True{} : Bool} -> Good(Dr.Sort.data{}, v),
+        _ => _ => e1 => K.ff(Good(Dr.Sort.data{}, v), e1), {==},
+        +k => vs => Fv.val.at.f(11n, Bool, vs, z => Dr.Look.is_unit(Dr.Look.imm{Fl.Val.ctor{k, z}}), _ => False{},
+          z => b => T.Look.is(Dr.Look.imm{Fl.Val.ctor{k, z}}, s, x, env, r, v) -> {b == True{} : Bool} -> Good(Dr.Sort.data{}, v),
+          _ => _ => e1 => K.ff(Good(Dr.Sort.data{}, v), e1), {==},
+          h1 => _ => (%Ki.some.inj(Cd.Val, D.K.ctor(k, Cd.Val.nil{}), v, h1) : Good(Dr.Sort.data{}, _); ({==}, ({==}, {==})))))(h0, e0)
+    case Dr.Look.nam{_, _} _ e0: K.ff(Good(Dr.Sort.data{}, v), e0)
+    case Dr.Look.con{_, _} _ e0: K.ff(Good(Dr.Sort.data{}, v), e0)
 
 def fits.good(so: Dr.Sort, +m: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: T.Look.is(m, s, x, env, r, v), f: Fits(so, m)) -> Good(so, v):
   match so:
@@ -355,7 +227,7 @@ def pick.way(c: Bool, -r: D.Rho(), +i: Nat, +j: List<&2, Word(8n)>, +k: List<&2,
     case False{}:
       (Unit{}, (%Equal.sym(Cd.Val, D.K.ctor(k, Cd.Val.nil{}), v, Ki.some.inj(Cd.Val, D.K.ctor(k, Cd.Val.nil{}), v, d)) : R.Is(D.Rho.at(r, i), _); g))
 
-def kn.of(c: Bool, +cx: Dr.Ctx, -E: D.Env, kn: @+k: List<&2, Word(8n)> -> R.Name.known(cx, E, k)) -> Sigma<&1, &1, Ar.Kn(c, cx, E), _ => Ar.Kn(Bool.not(c), cx, E)>:
+def kn.of(~limits: Cfg.Limits, c: Bool, +cx: Dr.Ctx, -E: D.Env, kn: @+k: List<&2, Word(8n)> -> R.Name.known(~limits, cx, E, k)) -> Sigma<&1, &1, Ar.Kn(~limits, c, cx, E), _ => Ar.Kn(~limits, Bool.not(c), cx, E)>:
   match c:
     case True{}:
       (kn, Unit{})
@@ -375,134 +247,67 @@ def ways.ok(p1: Maybe<&2, Dr.Sym>, p2: Maybe<&2, Dr.Sym>, +c0: Cd.Code, +e: List
     case None{} _:
       Unit{}
 
-def pair.ok(+c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+def pair.ok(~limits: Cfg.Limits, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
   +cx: Dr.Ctx, +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +a: Nt.Number, +b: Nt.Number, +c: Bool, +d1: R.Is(D.Sym.den(R.Cx.defs(x), r, s1), D.K.num(a)), +d2: R.Is(D.Sym.den(R.Cx.defs(x), r, s2), D.K.num(b)), +er: {Nt.Rel.run(q, a, b) == Some{c} : Maybe<&2, Bool>}, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step},
-  ks: Sigma<&1, &1, Ar.Kn(c, cx, R.Cx.env(x)), _ => Ar.Kn(Bool.not(c), cx, R.Cx.env(x))>, ws: R.P2(Ar.Way(c, r, i, j), Ar.Way(Bool.not(c), r, i, k))) ->
-  A.Maybe.right(Dr.Sel.of(Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, k), Sp.at(c0, e, fs, t, o), q, s1, s2), x, env):
+  ks: Sigma<&1, &1, Ar.Kn(~limits, c, cx, R.Cx.env(x)), _ => Ar.Kn(~limits, Bool.not(c), cx, R.Cx.env(x))>, ws: R.P2(Ar.Way(c, r, i, j), Ar.Way(Bool.not(c), r, i, k))) ->
+  A.Maybe.right(Dr.Sel.of(Dr.Arm.end(Cfg.limit(~Dr.Arm.steps(limits)), c0, cx, e, i, j), Dr.Arm.end(Cfg.limit(~Dr.Arm.steps(limits)), c0, cx, e, i, k), Sp.at(c0, e, fs, t, o), q, s1, s2), x, env):
   (kn1, kn2) = ks
   (+w1, +w2) = ws
   +he = Pl.Spot.env(c0, e, fs, t, o, x, env, r, n, xs, gs, sp)
-  ways.ok(Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, k), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, q, s1, s2, a, b, c, d1, d2, er, k0,
-    y => q1 => Ar.arm.ok(Dr.Arm.steps(), c0, c, cx, R.Cx.env(x), kn1, e, i, j, r, xs, gs, he, w1, y, q1),
-    y => q1 => Ar.arm.ok(Dr.Arm.steps(), c0, Bool.not(c), cx, R.Cx.env(x), kn2, e, i, k, r, xs, gs, he, w2, y, q1))
+  ways.ok(Dr.Arm.end(Cfg.limit(~Dr.Arm.steps(limits)), c0, cx, e, i, j), Dr.Arm.end(Cfg.limit(~Dr.Arm.steps(limits)), c0, cx, e, i, k), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, q, s1, s2, a, b, c, d1, d2, er, k0,
+    y => q1 => Ar.arm.ok(~limits, Cfg.limit(~Dr.Arm.steps(limits)), c0, c, cx, R.Cx.env(x), kn1, e, i, j, r, xs, gs, he, w1, y, q1),
+    y => q1 => Ar.arm.ok(~limits, Cfg.limit(~Dr.Arm.steps(limits)), c0, Bool.not(c), cx, R.Cx.env(x), kn2, e, i, k, r, xs, gs, he, w2, y, q1))
 
-def pick.ok(+c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
-  +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v),
+def pick.ok(~limits: Cfg.Limits, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+  +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v),
   kw: R.Known(Dr.Node.pick{q, s1, s2, Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.nil{}}}, Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}}}, R.Cx.env(x), env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) ->
-  A.Maybe.right(Dr.Sel.of(Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, j), Dr.Arm.end(Dr.Arm.steps(), c0, cx, e, i, k), Sp.at(c0, e, fs, t, o), q, s1, s2), x, env):
+  A.Maybe.right(Dr.Sel.of(Dr.Arm.end(Cfg.limit(~Dr.Arm.steps(limits)), c0, cx, e, i, j), Dr.Arm.end(Cfg.limit(~Dr.Arm.steps(limits)), c0, cx, e, i, k), Sp.at(c0, e, fs, t, o), q, s1, s2), x, env):
   (_, kc) = hc
   (+a, (+b, (+c, (+d1, (+d2, (+er, (+dv, _))))))) = kw
-  pair.ok(c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, i, q, s1, s2, a, b, c, d1, d2, er, j, k, k0, kn.of(c, cx, R.Cx.env(x), kc), pick.way(c, r, i, j, k, R.Cx.defs(x), v, g, dv))
+  pair.ok(~limits, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, i, q, s1, s2, a, b, c, d1, d2, er, j, k, k0, kn.of(~limits, c, cx, R.Cx.env(x), kc), pick.way(c, r, i, j, k, R.Cx.defs(x), v, g, dv))
 
 def unit.of(s: Dr.Sym, -k: List<&2, Word(8n)>, e: {Dr.Sym.unit_of(s) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}) -> {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}:
-  match s:
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.nil{}}}:
-      Equal.cong(List<&2, Word(8n)>, Dr.Sym, z => Dr.Sym.imm{Fl.Val.ctor{z, Fl.Val.nil{}}}, j, k, Ki.some.inj(List<&2, Word(8n)>, j, k, e))
-    case Dr.Sym.imm{Fl.Val.lab{+f0}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.lab{f0}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.rfl{}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.rfl{}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.opq{}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.opq{}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.tup{+f0, +f1, +f2}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.tup{f0, f1, f2}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.nat{+f0}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.nat{f0}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.u32{+f0}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.u32{f0}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.word{+f0, +f1}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.word{f0, f1}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.odd{+f0}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.odd{f0}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.fun{+f0, +f1}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.fun{f0, f1}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.exp{+f0, +f1}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.exp{f0, f1}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.nil{}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.nil{}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.con{+f0, +f1}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.con{f0, f1}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.lab{+f0}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.lab{f0}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.rfl{}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.rfl{}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.opq{}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.opq{}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.tup{+f0, +f1, +f2}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.tup{f0, f1, f2}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.ctor{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.ctor{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.nat{+f0}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.nat{f0}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.u32{+f0}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.u32{f0}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.word{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.word{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.odd{+f0}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.odd{f0}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.fun{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.fun{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.exp{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.exp{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.con{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.con{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.nam{+j}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.nam{j} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
-    case Dr.Sym.con{+a, +b}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.con{a, b} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+  match s e:
+    case Dr.Sym.imm{u} e0:
+      Fv.val.at.f(4n, Maybe<&2, List<&2, Word(8n)>>, u, z => Dr.Sym.unit_of(Dr.Sym.imm{z}), _ => None{},
+        z => m => {m == Some{k} : Maybe<&2, List<&2, Word(8n)>>} -> {Dr.Sym.imm{z} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym},
+        z => e1 => Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{z} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e1), {==},
+        +j => vs => Fv.val.at.f(11n, Maybe<&2, List<&2, Word(8n)>>, vs, z => Dr.Sym.unit_of(Dr.Sym.imm{Fl.Val.ctor{j, z}}), _ => None{},
+          z => m => {m == Some{k} : Maybe<&2, List<&2, Word(8n)>>} -> {Dr.Sym.imm{Fl.Val.ctor{j, z}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym},
+          z => e1 => Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, z}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e1), {==},
+          e1 => Equal.cong(List<&2, Word(8n)>, Dr.Sym, z => Dr.Sym.imm{Fl.Val.ctor{z, Fl.Val.nil{}}}, j, k, Ki.some.inj(List<&2, Word(8n)>, j, k, e1))))(e0)
+    case Dr.Sym.nam{+j} e0:
+      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.nam{j} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e0)
+    case Dr.Sym.con{+a, +b} e0:
+      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.con{a, b} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e0)
 
-def units.ok(m1: Maybe<&2, List<&2, Word(8n)>>, m2: Maybe<&2, List<&2, Word(8n)>>, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
-  +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +u1: Dr.Sym, +u2: Dr.Sym, e1: {Dr.Sym.unit_of(u1) == m1 : Maybe<&2, List<&2, Word(8n)>>}, e2: {Dr.Sym.unit_of(u2) == m2 : Maybe<&2, List<&2, Word(8n)>>},
+def units.ok(~limits: Cfg.Limits, m1: Maybe<&2, List<&2, Word(8n)>>, m2: Maybe<&2, List<&2, Word(8n)>>, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+  +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +u1: Dr.Sym, +u2: Dr.Sym, e1: {Dr.Sym.unit_of(u1) == m1 : Maybe<&2, List<&2, Word(8n)>>}, e2: {Dr.Sym.unit_of(u2) == m2 : Maybe<&2, List<&2, Word(8n)>>},
   +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), kw: R.Known(Dr.Node.pick{q, s1, s2, u1, u2}, R.Cx.env(x), env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) ->
-  A.Maybe.right(Dr.Sel.ways(m1, m2, cx, Sp.at(c0, e, fs, t, o), c0, e, i, q, s1, s2), x, env):
+  A.Maybe.right(Dr.Sel.ways(~limits, m1, m2, cx, Sp.at(c0, e, fs, t, o), c0, e, i, q, s1, s2), x, env):
   match m1 m2:
     case Some{+j} Some{+k}:
-      pick.ok(c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, j, k, v, g,
+      pick.ok(~limits, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, j, k, v, g,
         (%unit.of(u1, j, e1) : R.Known(Dr.Node.pick{q, s1, s2, _, Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}}}, R.Cx.env(x), env, r, v); (%unit.of(u2, k, e2) : R.Known(Dr.Node.pick{q, s1, s2, u1, _}, R.Cx.env(x), env, r, v); kw)), k0)
-    case Some{_} None{}:
-      Unit{}
-    case None{} _:
-      Unit{}
+    case Some{_} None{}: Unit{}
+    case None{} _: Unit{}
+
+def select.pick(~limits: Cfg.Limits, +i: Nat, +at: Maybe<&2, Fl.Atom>, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +u1: Dr.Sym, +u2: Dr.Sym, +so: Dr.Sort, +up: Maybe<&2, Nat>, -s: Dr.Sym, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+  +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +v: Cd.Val, hl: T.Look.is(Dr.Look.nam{i, Dr.Ent{at, Dr.Node.pick{q, s1, s2, u1, u2}, so, up}}, s, x, env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) -> A.Maybe.right(Dr.St.select(~limits, Dr.Look.nam{i, Dr.Ent{at, Dr.Node.pick{q, s1, s2, u1, u2}, so, up}}, cx, Sp.at(c0, e, fs, t, o), c0, e), x, env):
+  (_, (g, (_, (_, (kw, _))))) = hl
+  units.ok(~limits, Dr.Sym.unit_of(u1), Dr.Sym.unit_of(u2), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, u1, u2, {==}, {==}, v, g, kw, k0)
 
 # LAW: a case of one of two constants, whose ways end with numbers of one kind or with
 # constants, is one of these two
-def select.ok(l: Dr.Look, -s: Dr.Sym, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
-  +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +v: Cd.Val, hl: T.Look.is(l, s, x, env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) -> A.Maybe.right(Dr.St.select(l, cx, Sp.at(c0, e, fs, t, o), c0, e), x, env):
-  match l:
-    case Dr.Look.imm{_}:
-      Unit{}
-    case Dr.Look.con{_, _}:
-      Unit{}
-    case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.pick{+q, +s1, +s2, +u1, +u2}, +so, +up}}:
-      (_, (g, (_, (_, (kw, _))))) = hl
-      units.ok(Dr.Sym.unit_of(u1), Dr.Sym.unit_of(u2), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, u1, u2, {==}, {==}, v, g, kw, k0)
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.any{}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.tup{_, _, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.row{_}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.ctor{_, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.norm{_}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.view{_, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.two{_, _, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.fun{_, _, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pap{_, _, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.exp{_, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.part{_, _, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.rest{_, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.tail{_, _, _}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.open{_}, _, _}}:
-      Unit{}
-    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.prim{_, _, _}, _, _}}:
-      Unit{}
+def select.ok(~limits: Cfg.Limits, l: Dr.Look, -s: Dr.Sym, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
+  +cx: Dr.Ctx, hc: R.Ctx.fits(~limits, cx, R.Cx.env(x)), +v: Cd.Val, hl: T.Look.is(l, s, x, env, r, v), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c0, xs, gs}} : Cd.Step}) -> A.Maybe.right(Dr.St.select(~limits, l, cx, Sp.at(c0, e, fs, t, o), c0, e), x, env):
+  match l hl:
+    case Dr.Look.imm{_} _: Unit{}
+    case Dr.Look.con{_, _} _: Unit{}
+    case Dr.Look.nam{+i, Dr.Ent{+at, nd, +so, +up}} hl0:
+      Dv.node.at.f(15n, Maybe<&2, Dr.Act>, nd,
+        u => Dr.St.select(~limits, Dr.Look.nam{i, Dr.Ent{at, u, so, up}}, cx, Sp.at(c0, e, fs, t, o), c0, e),
+        _ => None{},
+        u => m => R.Ctx.fits(~limits, cx, R.Cx.env(x)) -> T.Look.is(Dr.Look.nam{i, Dr.Ent{at, u, so, up}}, s, x, env, r, v) -> A.Maybe.right(m, x, env),
+        _ => _ => _ => Unit{}, {==},
+        +q => +s1 => +s2 => +u1 => +u2 => hc0 => hl1 => select.pick(~limits, i, at, q, s1, s2, u1, u2, so, up, s, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc0, v, hl1, k0))(hc, hl0)

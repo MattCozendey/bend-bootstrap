@@ -14,7 +14,7 @@ import ./ctx.bend as Cx
 import ./evn.bend as Ev
 import ../../../Program/impl.bend as Pg
 import ../spec.bend as Sp
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 import ./peak.bend as Pk
 import ./state.bend as S
@@ -159,10 +159,10 @@ def co.fin(-F: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +h
 def co.res(-F: Nat, -D: Nat, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +u: Bk.Term, +G: Nat, +hv: E.Vl(ds, u), +a: {S.als(s) == True{} : Bool}, r: S.Res<ds, kf, s>, mb: MB(F, ds, S.tms(s), u, G), db: DB1(D, S.mw(s)), ih1: IH1(F, ds, kf, u, G), ih2: IH2(F, D, ds, kf, u, G)) ->
   Co(ds, kf, S.kst(ds, s, kf), u, G):
   match r:
-    case S.Res.go{+s2, _, ok, +w, b, k, r1}:
+    case S.Res.go{+s2, _, ok, +w, b, k, r1, _, _}:
       co.go(S.als(s2), F, D, ds, kf, S.kst(ds, s, kf), S.tms(s), S.mw(s), u, G, hv, s2, w, k, (%a : Gh.Imp(_ && S.als(s2), S.Rm(w, ds, S.tms(s), kf)); b : Gh.Imp(True{} && S.als(s2), S.Rm(w, ds, S.tms(s), kf))),
         (%a : S.Rv(_, S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2)); r1 : S.Rv(True{}, S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2))), ok, {==}, mb, db, ih1, ih2)
-    case S.Res.stuck{_, _, r1}:
+    case S.Res.stuck{_, _, r1, _, _}:
       co.stk(Co(ds, kf, S.kst(ds, s, kf), u, G), F, ds, S.tms(s), u, G, hv, (%a : Gh.Imp(_, Ev.Stk(ds, S.tms(s))); r1 : Gh.Imp(True{}, Ev.Stk(ds, S.tms(s)))), mb)
     case S.Res.fin{+g, hg, hw, +es}:
       %Equal.sym(S.Cf, s, S.Cf.ret{g, Nil{}}, es) : Co(ds, kf, S.kst(ds, _, kf), u, G)

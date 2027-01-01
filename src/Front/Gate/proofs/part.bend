@@ -164,13 +164,6 @@ def Whole(ds: Defs(), p: Defs(), +js: Names()) -> Type:
 def Part(ds: Defs(), p: Defs()) -> Type:
   Sigma<Names(), js => Whole(ds, p, js)>
 
-def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      K.ff({True{} == False{} : Bool}, h)
-    case False{}:
-      {==}
-
 def if_right(b: Bool, +ds: Defs(), +js: Names(), e: {P.Part.is_whole(P.Defs.out(ds, V.Marks.of(js)), V.Marks.of(js)) == b : Bool}) ->
   Part(ds, P.Part.if(b, P.Defs.out(ds, V.Marks.of(js)), ds)):
   match b:
@@ -181,7 +174,7 @@ def if_right(b: Bool, +ds: Defs(), +js: Names(), e: {P.Part.is_whole(P.Defs.out(
       +l = Bool.not(Y.Marks.has(m, s))
       +e = e
       (js, ((%clears_miss(p, js) : {_ == True{} : Bool}; K.and.r(l, P.Defs.clear(p, s), e)),
-        (not_true(Th.Names.has(js, m), (%no_mark(js, m) : {_ == True{} : Bool}; K.and.l(l, P.Defs.clear(p, s), e))), out_without(ds, js))))
+        (K.not.t(Th.Names.has(js, m), (%no_mark(js, m) : {_ == True{} : Bool}; K.and.l(l, P.Defs.clear(p, s), e))), out_without(ds, js))))
     case False{}:
       (Nil{}, (miss_none(ds), ({==}, Equal.sym(Defs(), S.Defs.without(ds, Nil{}), ds, without_none(ds)))))
 

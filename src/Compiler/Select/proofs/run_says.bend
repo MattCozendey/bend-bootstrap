@@ -75,12 +75,12 @@ def made(+x: Ss.Fix, +n: Nat, +d: Ss.Call, +p: Nat, +r: Nt.Res, lt: Gc.Lt(p, n),
 
 def says.next(+x: Ss.Fix, +n: Nat, +t: Fl.Step, +r: Nt.Res, h: Rd.Round.next(x, 3n, n, t, r), ih: @+d: Ss.Call -> @+p: Nat -> @+o2: Ss.Go -> @+ws2: List<&2, Nt.Wd> -> @+h2: Ss.Here -> Gc.Lt(p, n) -> Ss.T(Ss.Call.is_good(d)) -> Ss.Here.tight(x, h2) -> Ss.Here.all(h2, Ss.Call.trees(d), ws2) -> {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>} -> Ss.T(Ss.Go.suits(o2, d)) -> Says(x, Ss.Call.step(Ss.Fix.bs(x), d), Ss.Go.run(p, o2, ws2, Ss.Here.state(h2), Ss.Fix.fs(x)))) -> Says(x, t, r):
   match h:
-    case Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p, Tuple{+e, Tuple{+g, Tuple{_, Tuple{Tuple{lt, _}, mk}}}}}}}}:
+    case Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p, Tuple{Tuple{+e, _}, Tuple{+g, Tuple{_, Tuple{_, Tuple{Tuple{lt, _}, mk}}}}}}}}}:
       says.on(x, i, t, s, Ss.Call.step(Ss.Fix.bs(x), d), r, e, g, made(x, n, d, p, r, lt, mk, ih))
 
 def says.pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, h: Rd.Round.pass(x, 3n, n, c, r), ih: @+d: Ss.Call -> @+p: Nat -> @+o2: Ss.Go -> @+ws2: List<&2, Nt.Wd> -> @+h2: Ss.Here -> Gc.Lt(p, n) -> Ss.T(Ss.Call.is_good(d)) -> Ss.Here.tight(x, h2) -> Ss.Here.all(h2, Ss.Call.trees(d), ws2) -> {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>} -> Ss.T(Ss.Go.suits(o2, d)) -> Says(x, Ss.Call.step(Ss.Fix.bs(x), d), Ss.Go.run(p, o2, ws2, Ss.Here.state(h2), Ss.Fix.fs(x)))) -> Says(x, Ss.Call.step(Ss.Fix.bs(x), c), r):
   match h:
-    case Tuple{+d, Tuple{+p, Tuple{+e, Tuple{_, Tuple{_, Tuple{Tuple{lt, _}, mk}}}}}}:
+    case Tuple{+d, Tuple{+p, Tuple{+e, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{lt, _}, mk}}}}}}}:
       says.same(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Call.step(Ss.Fix.bs(x), d), r, e, made(x, n, d, p, r, lt, mk, ih))
 
 def stuck.final(+x: Ss.Fix, +t: Fl.Step, +r: Nt.Res, +i: Nat, e: {Fl.State.run(i, Ss.Fix.bs(x), t) == Fl.Step.stuck{} : Fl.Step}, h: Final(x, Fl.Step.stuck{}, r)) -> Final(x, Fl.State.run(i, Ss.Fix.bs(x), t), r):

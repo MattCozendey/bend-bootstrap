@@ -2,26 +2,15 @@
 # =========================
 
 import Base
+import ../../../Shared/proofs/bools.bend as Bo
 import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../impl.bend as Eg
+import ../core.bend as Eg
 
 # Bools
 # -----
-
-def or.l(a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, h) :
-    {Bool.or(_, b) == True{} : Bool}
-  {==}
-
-def or.r(a: Bool, b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case False{}:
-      h
-    case True{}:
-      {==}
 
 # a is no, so b is what is left
 def or.rest(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, n: {a == False{} : Bool}) -> {b == True{} : Bool}:
@@ -30,20 +19,6 @@ def or.rest(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, n: {a == Fal
       h
     case True{}:
       Empty.absurd({b == True{} : Bool}, {(%n : {\{False: Empty; \{True: Unit; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-
-def or.no.l(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case False{}:
-      {==}
-    case True{}:
-      h
-
-def or.no.r(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case False{}:
-      h
-    case True{}:
-      Empty.absurd({b == False{} : Bool}, {(%h : {\{False: Empty; \{True: Unit; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
 
 # Lists of names
 # --------------
@@ -62,7 +37,7 @@ def in.here(+k: List<&2, Word(8n)>, -ks: List<&2, List<&2, Word(8n)>>) -> In(Con
   {==}
 
 def in.there(+j: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, h: In(ks, k)) -> In(Con{j, ks}, k):
-  or.r(Sd.Name.is_eq(j, k), Eg.Names.has(ks, k), h)
+  Bo.or.r(Sd.Name.is_eq(j, k), Eg.Names.has(ks, k), h)
 
 # js are names of ks
 def Sub(js: List<&2, List<&2, Word(8n)>>, -ks: List<&2, List<&2, Word(8n)>>) -> Data:
@@ -80,7 +55,7 @@ def sub.con(js: List<&2, List<&2, Word(8n)>>, +ks: List<&2, List<&2, Word(8n)>>,
       match h:
         case Tuple{fst, snd}:
           +head = head
-          Tuple{or.r(Sd.Name.is_eq(k, head), Eg.Names.has(ks, head), fst), sub.con(tail, ks, k, snd)}
+          Tuple{Bo.or.r(Sd.Name.is_eq(k, head), Eg.Names.has(ks, head), fst), sub.con(tail, ks, k, snd)}
 
 def sub.refl(ks: List<&2, List<&2, Word(8n)>>) -> Sub(ks, ks):
   match ks:
@@ -194,7 +169,7 @@ def add.keep.if(b: Bool, +j: List<&2, Word(8n)>, s: Eg.Picked, +k: List<&2, Word
     case False{}:
       match s:
         case Eg.Picked{ks, t}:
-          or.r(Sd.Name.is_eq(j, k), Eg.Names.has(ks, k), h)
+          Bo.or.r(Sd.Name.is_eq(j, k), Eg.Names.has(ks, k), h)
     case True{}:
       h
 
@@ -290,7 +265,7 @@ def others.in(js: List<&2, List<&2, Word(8n)>>, +s: Eg.Picked, +k: List<&2, Word
 def add.inv.if(b: Bool, +j: List<&2, Word(8n)>, s: Eg.Picked, +k: List<&2, Word(8n)>, h: In(Eg.Picked.names(Eg.Picked.if(b, j, s)), k)) -> {Bool.or(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Picked.names(s), k)) == True{} : Bool}:
   match b s:
     case True{} +s0:
-      or.r(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Picked.names(s0), k), h)
+      Bo.or.r(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Picked.names(s0), k), h)
     case False{} Eg.Picked{ks, t}:
       h
 
@@ -312,13 +287,6 @@ def adds.inv(js: List<&2, List<&2, Word(8n)>>, +s: Eg.Picked, +k: List<&2, Word(
     case Con{+j, +rest}:
       adds.inv.step(Eg.Names.has(rest, k), Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Picked.names(Eg.Picked.add(j, s)), k), Eg.Names.has(Eg.Picked.names(s), k), adds.inv(rest, Eg.Picked.add(j, s), k, h), x => add.inv.if(Eg.Picked.has(s, j), j, s, k, x))
 
-def or.false(b: Bool, h: {Bool.or(b, False{}) == True{} : Bool}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 # a set of the names ks has no others
 def of.inv(+ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, h: In(Eg.Picked.names(Eg.Picked.of(ks)), k)) -> In(ks, k):
-  or.false(Eg.Names.has(ks, k), adds.inv(ks, Eg.Picked.empty(), k, h))
+  Bo.or.only(Eg.Names.has(ks, k), adds.inv(ks, Eg.Picked.empty(), k, h))

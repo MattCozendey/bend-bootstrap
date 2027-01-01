@@ -20,6 +20,7 @@ import ./arr_look.bend as Al
 import ./arr_dir.bend as Ad
 import ./arr_state.bend as As
 import ./arr_fill.bend as Af
+import ../../../Shared/proofs/nums.bend as Nu
 
 # A grow
 # ------
@@ -63,10 +64,6 @@ def grow.goes(s: Nt.State, +f: Nt.Wd, +n: Nat, +max: Nat, hf: {Nt.State.flat(s) 
 # The two numbers
 # ---------------
 
-# the number c, or x when it is 0
-def pick.zero(+x: Nat) -> {Nt.Exp.if.run(Some{Nat.is_eq(0n, 0n)}, Some{Nt.Wd.num{x}}, Some{Nt.Wd.num{0n}}) == Some{Nt.Wd.num{x}} : Maybe<&2, Nt.Wd>}:
-  {==}
-
 def pick.some(+x: Nat, +c: Nat, +h: Sp.Le(1n, c)) -> {Nt.Exp.if.run(Some{Nat.is_eq(c, 0n)}, Some{Nt.Wd.num{x}}, Some{Nt.Wd.num{c}}) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Bool, Nat.is_eq(c, 0n), False{}, M.ne.gt(c, 0n, h)) : {Nt.Exp.if.run(Some{_}, Some{Nt.Wd.num{x}}, Some{Nt.Wd.num{c}}) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>}
   {==}
@@ -106,9 +103,6 @@ def grown.end(+f: Nt.Wd, +n: Nat) -> {Nat.add(Nat.mul(n, Nt.Page.words()), A.Fla
 def grown.le(+f: Nt.Wd, +n: Nat) -> Sp.Le(A.Flat.end(f), A.Flat.end(Grown(f, n))):
   %grown.end(f, n) : Sp.Le(A.Flat.end(f), _)
   L.le.up(Nat.mul(n, Nt.Page.words()), A.Flat.end(f))
-
-def more.end(+f: Nt.Wd, +n: Nat) -> {A.Flat.end(More(f, n)) == A.Flat.end(Grown(f, n)) : Nat}:
-  {==}
 
 def word.zero(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, h: Sp.Alt(Sp.And(A.Is(ws, 0n, Nt.Wd.num{0n}), {ds == Nil{} : List<&2, A.Blk>}), A.Is(ws, 0n, Nt.Wd.num{A.Dir.end(ds)}))) ->
   Sp.Alt(Sp.And(A.Is(Nt.Flat.sets(ws, 1n, w), 0n, Nt.Wd.num{0n}), {ds == Nil{} : List<&2, A.Blk>}), A.Is(Nt.Flat.sets(ws, 1n, w), 0n, Nt.Wd.num{A.Dir.end(ds)})):
@@ -151,7 +145,7 @@ def High.got(+ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.State, +r: Nt.Res)
   Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Sp.And({r == Nt.Res.ret{w, t} : Nt.Res}, Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), ds, max),
     Sp.Alt({w == Nt.Wd.none{} : Nt.Wd}, Sp.And({w == Nt.Wd.num{A.Dir.end(ds)} : Nt.Wd}, Sp.Le(Nat.add(n, A.Dir.end(ds)), A.Flat.end(Nt.State.flat(t))))))))))
 
-def more.goes(t: Nt.State, +q: Nat, +g: Nat, +n: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: Nt.Wd, +rest: List<&2, Nt.Wd>, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +r: Nt.Res,
+def more.goes(t: Nt.State, +q: Nat, +g: Nat, +n: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: Nt.Wd, +rest: List<&2, Nt.Wd>, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +r: Nt.Res,
   hf: {Nt.State.flat(t) == Grown(f, g) : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Grown(f, g))), +one: Sp.Le(1n, Nt.Flat.pages(f)), run: {High.run(q, n, Ao.With(t, More(f, g)), fs) == r : Nt.Res}) ->
   D.Does(Rt.Room.more(g), q, Con{Nt.Wd.num{n}, Con{x, Con{y, Con{z, Con{Nt.Wd.num{A.Flat.end(f)}, rest}}}}}, t, fs, r):
   match t:
@@ -189,7 +183,7 @@ def more.does(+q: Nat, +g: Nat, +n: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: Nt.Wd, +rest:
   +hf: {Nt.State.flat(t) == Grown(f, g) : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Grown(f, g))), +one: Sp.Le(1n, Nt.Flat.pages(f)), +mv: As.Moves(s, t), h: High.got(ds, max, n, Ao.With(t, More(f, g)), High.run(q, n, Ao.With(t, More(f, g)), fs))) ->
   Room.does(Rt.Room.more(g), q, Con{Nt.Wd.num{n}, Con{x, Con{y, Con{z, Con{Nt.Wd.num{A.Flat.end(f)}, rest}}}}}, t, fs, ds, max, n, s):
   (+w, (+u, (run, (m2, (is2, a))))) = h
-  (w, (u, (more.goes(t, q, g, n, x, y, z, rest, f, ds, max, fs, Nt.Res.ret{w, u}, hf, c, one, run), (As.moves.trans(s, Ao.With(t, More(f, g)), u, As.moves.trans(s, t, Ao.With(t, More(f, g)), mv, As.moves.with(t, More(f, g))), m2), (is2, a)))))
+  (w, (u, (more.goes(t, q, g, n, x, y, z, rest, f, fs, Nt.Res.ret{w, u}, hf, c, one, run), (As.moves.trans(s, Ao.With(t, More(f, g)), u, As.moves.trans(s, t, Ao.With(t, More(f, g)), mv, As.moves.with(t, More(f, g))), m2), (is2, a)))))
 
 def page.cap(+f: Nt.Wd, +n: Nat, +e: {Nt.Flat.pages(f) == n : Nat}, h: Sp.Le(n, U32.to_nat(Sp.Pages.most()))) -> Ft.Cap(Sp.Pages.most(), A.Flat.end(f)):
   +g = {Equal.cong(Nat, Nat, x => Nat.mul(x, Nt.Page.words()), n, Nt.Flat.pages(f), Equal.sym(Nat, Nt.Flat.pages(f), n, e)) : {Nat.mul(n, Nt.Page.words()) == A.Flat.end(f) : Nat}}
@@ -293,7 +287,7 @@ def loc(t: Nt.State, +i: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, h: {Nt.Wds.get(ls
 
 def tail.yes(+q: Nat, +n: Nat, +x: Nt.Wd, +z: Nt.Wd, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>,
   test: {Nt.State.test(s, Nt.Test.lt{}, Rt.L(4n), Rt.Add(Rt.L(2n), Rt.L(0n)), Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, [])) == Some{True{}} : Maybe<&2, Bool>},
-  h: Room.does(Nt.Ins.flat_grow{Rt.N(128n), Rt.Room.then(128n, 5n, Rt.Room.no(16n))}, q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s)) -> Room.does(Rt.Room.test(), q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s):
+  h: Room.does(Nt.Ins.flat_grow{Rt.N(Nu.n128()), Rt.Room.then(Nu.n128(), 5n, Rt.Room.no(Nu.n16()))}, q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s)) -> Room.does(Rt.Room.test(), q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s):
   (+w, (+u, (d, e))) = h
   (w, (u, (Inl{(test, d)}, e)))
 
@@ -307,7 +301,7 @@ def tail.does(+q: Nat, +n: Nat, +x: Nt.Wd, +z: Nt.Wd, +s: Nt.State, +f: Nt.Wd, +
         (As.moves.refl(s), ((%Equal.sym(Nt.Wd, Nt.State.flat(s), f, hf) : A.Flat.is(_, ds, max); is0), Inr{({==}, (%Equal.sym(Nt.Wd, Nt.State.flat(s), f, hf) : Sp.Le(Nat.add(n, from), A.Flat.end(_)); le))})))))
     case Inr{+lt}:
       tail.yes(q, n, x, z, s, f, ds, max, fs, tail.test(s, n, x, z, A.Dir.end(ds), f, True{}, fits, O.less.yes(A.Flat.end(f), Nat.add(n, A.Dir.end(ds)), lt)),
-        grow.first(128n, 16n, {==}, {==}, q, n, x, Nt.Wd.num{A.Dir.end(ds)}, z, s, f, ds, max, fs, most, hm, one, is0, steps, ih, grow.goes(s, f, 128n, max, hf, hm)))
+        grow.first(Nu.n128(), Nu.n16(), {==}, {==}, q, n, x, Nt.Wd.num{A.Dir.end(ds)}, z, s, f, ds, max, fs, most, hm, one, is0, steps, ih, grow.goes(s, f, Nu.n128(), max, hf, hm)))
 
 # the number in the local i, or x when it is 0
 def if.exp(t: Nt.State, +i: Nat, +x: Nat, +c: Nat, +e: Nat, +ls: List<&2, Nt.Wd>, +has: {Nt.Wds.get(ls, i) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>},
@@ -321,7 +315,7 @@ def if.exp(t: Nt.State, +i: Nat, +x: Nat, +c: Nat, +e: Nat, +ls: List<&2, Nt.Wd>
 def get.imm(+t: Nt.State, +f: Nt.Wd, +x: Nat, +w: Nt.Wd, +ls: List<&2, Nt.Wd>, hf: {Nt.State.flat(t) == f : Nt.Wd}, in: Ao.In(f, x), has: A.Is(Nt.Flat.ws(f), x, w)) -> {Nt.Flat.get(Nt.State.flat(t), Nt.State.exp(t, Rt.A(x), ls)) == Some{w} : Maybe<&2, Nt.Wd>}:
   Ao.fetch(t, f, Nt.State.exp(t, Rt.A(x), ls), x, w, hf, imm(t, Nt.Wd.adr{x}, ls), in, has)
 
-def head.body(+test: Nt.Ins, +page: Nat, +q: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +from: Nat, +fs: List<&2, Nt.Fun>, +c: Nat, +d: Nat, +e: Nat, +r: Nt.Res,
+def head.body(+test: Nt.Ins, +page: Nat, +q: Nat, +n: Nat, +s: Nt.State, +from: Nat, +fs: List<&2, Nt.Fun>, +c: Nat, +d: Nat, +e: Nat, +r: Nt.Res,
   gc: {Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, Rt.A(0n), [Nt.Wd.num{n}])) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>},
   ec: {Nt.State.exp(s, Rt.Room.or(1n, Rt.Block.first()), [Nt.Wd.num{n}, Nt.Wd.num{c}]) == Some{Nt.Wd.num{from}} : Maybe<&2, Nt.Wd>},
   gd: {Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, Rt.A(1n), [Nt.Wd.num{n}, Nt.Wd.num{c}, Nt.Wd.num{from}])) == Some{Nt.Wd.num{d}} : Maybe<&2, Nt.Wd>},
@@ -341,7 +335,7 @@ def head.at(+q: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +ma
   (+w, (+u, (go, e))) = h
   +from = A.Dir.end(ds)
   (w, (u, (head.run(Rt.Room.test(), Nt.Page.words(), q, [Nt.Wd.num{n}], s, fs, Nt.Res.ret{w, u}, found, {==},
-      head.body(Rt.Room.test(), Nt.Page.words(), q, n, s, f, from, fs, c, d, A.Flat.end(f), Nt.Res.ret{w, u}, gc, if.exp(s, 1n, Rt.Block.first(), c, from, [Nt.Wd.num{n}, Nt.Wd.num{c}], {==}, ec), gd,
+      head.body(Rt.Room.test(), Nt.Page.words(), q, n, s, from, fs, c, d, A.Flat.end(f), Nt.Res.ret{w, u}, gc, if.exp(s, 1n, Rt.Block.first(), c, from, [Nt.Wd.num{n}, Nt.Wd.num{c}], {==}, ec), gd,
         if.exp(s, 3n, Nt.Page.words(), d, A.Flat.end(f), [Nt.Wd.num{n}, Nt.Wd.num{c}, Nt.Wd.num{from}, Nt.Wd.num{d}], {==}, ed), go)), e)))
 
 def flat.one(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, max)) -> Sp.Le(1n, Nt.Flat.pages(f)):

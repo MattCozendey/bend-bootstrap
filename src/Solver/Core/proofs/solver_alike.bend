@@ -1,6 +1,5 @@
 import Base
 import ../ones.bend as Oo
-import ../../../Shared/shared.bend as Sd
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Book/impl.bend as Bk
 import ../../spec.bend as S
@@ -14,16 +13,17 @@ import ./solver_core.bend as Co
 import ./solver_look.bend as Lk
 import ./solver_bare.bend as Ba
 import ./solver_unseen.bend as U
+import ./ctx.bend as Ctx
 
 # What compiled instances say that differ in the looks only
 # =========================================================
 
-def Comp(+i: S.Instance, over: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, turns: List<&2, V.Turn>) -> V.Compiled:
+def Comp(+i: S.Instance, over: Ctx.Marks(), t: V.Tried, more: List<&2, V.Tried>, turns: List<&2, V.Turn>) -> V.Compiled:
   V.Compiled{i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), over, t, more, turns}
 
 # c is of the instance, as far as its answers go
 type Fit<-i: S.Instance, -c: V.Compiled> is Data:
-  Fit{over: Nm.Trie<Bool>, t: V.Tried, more: List<&2, V.Tried>, turns: List<&2, V.Turn>, e: {c == Comp(i, over, t, more, turns) : V.Compiled}, tt: Sp.Tried.Ok(i, t)}
+  Fit{over: Ctx.Marks(), t: V.Tried, more: List<&2, V.Tried>, turns: List<&2, V.Turn>, e: {c == Comp(i, over, t, more, turns) : V.Compiled}, tt: Sp.Tried.Ok(i, t)}
 
 def fit_of(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i)) -> Fit<i, c>:
   match c r:
@@ -32,7 +32,7 @@ def fit_of(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i)) -> Fit<i, c>:
         (%Equal.sym(S.Instance, j, i, ei) : {V.Compiled{_, names, bad, whole, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
          %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : {V.Compiled{i, names, _, whole, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
          %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : {V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), _, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
-         %Equal.sym(Nm.Trie<Bool>, names, Sp.Names.marked(i), en) : {V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
+         %Equal.sym(Ctx.Marks(), names, Sp.Names.marked(i), en) : {V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
          {==}), tt}
 
 # The search leaves the core as it is
@@ -66,14 +66,14 @@ def fit_kin(+i: S.Instance, -c: V.Compiled, +d: V.Compiled, f: Fit<i, c>, k: U.K
 # The looks
 # ---------
 
-def put_bare(told: Bool, -k: Unit -> V.Glance, t: V.Tried, -ks: List<&2, List<&2, Word(8n)>>) -> {Ba.bare(V.Tried.glance.put(told, k, t, ks)) == Ba.bare(t) : V.Tried}:
+def put_bare(told: Bool, -k: Unit -> V.Glance, t: V.Tried, -ks: Ctx.Names()) -> {Ba.bare(V.Tried.glance.put(told, k, t, ks)) == Ba.bare(t) : V.Tried}:
   match told t:
     case True{} V.Tried{_, _, _, _, _, _, _}:
       {==}
     case False{} t:
       {==}
 
-def new_bare(seen: Bool, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>, +ks: List<&2, List<&2, Word(8n)>>) -> {Ba.bare(V.Tried.glance.new(seen, t, open, names, bad, near, ks)) == Ba.bare(t) : V.Tried}:
+def new_bare(seen: Bool, +t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>, +ks: Ctx.Names()) -> {Ba.bare(V.Tried.glance.new(seen, t, open, names, bad, near, ks)) == Ba.bare(t) : V.Tried}:
   match seen:
     case True{}:
       {==}
@@ -81,7 +81,7 @@ def new_bare(seen: Bool, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +name
       +c = V.Nears.part(near, ks, V.Tried.x(t))
       put_bare(V.Fails.told(V.Tried.fails(t), ks, c, open), u => V.Glance.told(t, open, names, bad, ks, c), t, ks)
 
-def ask_bare(a: V.Ask, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {Ba.bare(V.Ask.glance(a, t, open, names, bad, near)) == Ba.bare(t) : V.Tried}:
+def ask_bare(a: V.Ask, +t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {Ba.bare(V.Ask.glance(a, t, open, names, bad, near)) == Ba.bare(t) : V.Tried}:
   match a:
     case V.Ask.goals{+ks}:
       new_bare(Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, open, names, bad, near, ks)
@@ -90,7 +90,7 @@ def ask_bare(a: V.Ask, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names:
     case V.Ask.open{_, _}:
       {==}
 
-def looks_bare(m: Nat, qs: List<&2, S.Question>, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {Ba.bare(V.Tried.glance(m, qs, t, open, names, bad, near)) == Ba.bare(t) : V.Tried}:
+def looks_bare(m: Nat, qs: List<&2, S.Question>, +t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: List<&2, Sl.Hint>, +near: Maybe<&2, List<&2, V.Near>>) -> {Ba.bare(V.Tried.glance(m, qs, t, open, names, bad, near)) == Ba.bare(t) : V.Tried}:
   match m qs:
     case 0n _:
       {==}
@@ -100,7 +100,7 @@ def looks_bare(m: Nat, qs: List<&2, S.Question>, +t: V.Tried, +open: List<&2, Li
       +u = V.Ask.glance(V.Question.ask(q, names), t, open, names, bad, near)
       Equal.trans(V.Tried, Ba.bare(V.Tried.glance(m, rest, u, open, names, bad, near)), Ba.bare(u), Ba.bare(t), looks_bare(m, rest, u, open, names, bad, near), ask_bare(V.Question.ask(q, names), t, open, names, bad, near))
 
-def look_if(any: Bool, +m: Nat, +qs: List<&2, S.Question>, +t: V.Tried, +open: List<&2, List<&2, Word(8n)>>, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>) -> {Ba.bare(V.Tried.glance.if(any, m, qs, t, open, names, bad)) == Ba.bare(t) : V.Tried}:
+def look_if(any: Bool, +m: Nat, +qs: List<&2, S.Question>, +t: V.Tried, +open: Ctx.Names(), +names: Ctx.Marks(), +bad: List<&2, Sl.Hint>) -> {Ba.bare(V.Tried.glance.if(any, m, qs, t, open, names, bad)) == Ba.bare(t) : V.Tried}:
   match any:
     case True{}:
       looks_bare(m, qs, t, open, names, bad, V.Tried.near(m, qs, t, open, names, bad))
@@ -134,7 +134,7 @@ def looks(t: V.Tried, u: V.Tried, +e: {Ba.bare(t) == Ba.bare(u) : V.Tried}) -> L
       +a : V.Tried = V.Tried{w, x, ps, os, fs, rs, Nm.Trie.empty{}}
       +b : V.Tried = V.Tried{w2, x2, ps2, os2, fs2, rs2, Nm.Trie.empty{}}
       +h : {b == a : V.Tried} = Equal.sym(V.Tried, a, b, e)
-      Lk.Looks{Equal.cong(V.Tried, List<&2, Bk.Term>, t => V.Tried.world(t), b, a, h), Equal.cong(V.Tried, Sh.Shelf, t => V.Tried.x(t), b, a, h),
+      Lk.Looks{Equal.cong(V.Tried, Ctx.Terms(), t => V.Tried.world(t), b, a, h), Equal.cong(V.Tried, Sh.Shelf, t => V.Tried.x(t), b, a, h),
         Equal.cong(V.Tried, List<&2, V.Part>, t => V.Tried.parts(t), b, a, h), Equal.cong(V.Tried, List<&2, V.Failed>, t => V.Tried.fails(t), b, a, h),
         Equal.cong(V.Tried, Nm.Trie<Oo.One>, t => V.Tried.ones(t), b, a, h)}
 
@@ -154,7 +154,7 @@ def Compiled.turns(c: V.Compiled) -> List<&2, V.Turn>:
       turns
 
 # what the runs of the core add takes nothing away
-def grown_say(+i: S.Instance, -over: Nm.Trie<Bool>, -over2: Nm.Trie<Bool>, +t: V.Tried, +u: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, tt: Sp.Tried.Ok(i, t), uu: Sp.Tried.Ok(i, u), g: G.Grows<t, u>, +q: S.Question, +room: Bool, +room2: Bool) ->
+def grown_say(+i: S.Instance, -over: Ctx.Marks(), -over2: Ctx.Marks(), +t: V.Tried, +u: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, tt: Sp.Tried.Ok(i, t), uu: Sp.Tried.Ok(i, u), g: G.Grows<t, u>, +q: S.Question, +room: Bool, +room2: Bool) ->
   Y.More<V.Say.of(Comp(i, over, t, more, turns), q, room), V.Say.of(Comp(i, over2, u, more, turns), q, room2)>:
   G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Co.Whole(i), more, turns, room, room2, tt, uu, g)
 

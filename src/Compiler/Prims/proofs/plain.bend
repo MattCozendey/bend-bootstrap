@@ -7,21 +7,13 @@ import ../../../Program/impl.bend as Pg
 import ../spec.bend as Sp
 import ./kit.bend as K
 import ./ctx.bend as C
+import ../../../Shared/proofs/nums.bend as Nu
 
 def bool(b: Bool) -> C.Pl(Sp.T.bool(b)):
   match b:
     case True{}:
       {==}
     case False{}:
-      {==}
-
-def cmp(c: Cmp) -> C.Pl(Sp.T.cmp(c)):
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
       {==}
 
 def nat(n: Nat) -> C.Pl(Sp.T.nat(n)):
@@ -45,4 +37,4 @@ def word(n: Nat, w: Word(n)) -> C.Pl(Sp.T.word(n, w)):
 def u32(x: U32) -> C.Pl(Sp.T.u32(x)):
   match x:
     case U32{+w}:
-      K.and.i(C.plain(Sp.T.word(32n, w)), True{}, word(32n, w), {==})
+      K.and.i(C.plain(Sp.T.word(Nu.n32(), w)), True{}, word(Nu.n32(), w), {==})

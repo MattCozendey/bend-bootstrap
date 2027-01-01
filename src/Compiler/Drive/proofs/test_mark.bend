@@ -34,8 +34,8 @@ def room.mark(u: Dr.Run, +fs: List<&2, Dr.Fr>, ev: Maybe<&2, List<&2, Dr.Sym>>, 
       (+gs, (b, c)) = h
       (gs, (below.mark(fs, x, r, gs, b), c))
     case Dr.Run.app{_, _, _} _:
-      (+gs, (b, c)) = h
-      (gs, (below.mark(fs, x, r, gs, b), c))
+      (+gs, (b, (c, d))) = h
+      (gs, (below.mark(fs, x, r, gs, b), (c, d)))
     case Dr.Run.args{_, _} _:
       (+gs, (b, c)) = h
       (gs, (below.mark(fs, x, r, gs, b), c))

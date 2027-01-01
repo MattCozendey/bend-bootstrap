@@ -1,9 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
-import ../../../Shared/proofs/kit.bend as Kt
-import ../../../Shared/proofs/numop.bend as Q
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
@@ -12,12 +9,13 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./spine.bend as Sp
 import ./eval_runs.bend as Rn
-import ./eval_store.bend as Es
 import ./eval_num.bend as Nu
 import ./known_terms.bend as K
 import ./eval_nat.bend as Cn
 import ./eval_div.bend as Dv
 import ../../../Shared/proofs/num.bend as N
+import ../../../Shared/proofs/bools.bend as Bo
+import ./ctx.bend as Ctx
 
 # What a job of the evaluator means
 # =================================
@@ -38,7 +36,7 @@ type Here<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -x
     q: St.May<m, Runs(c, T0, Sp.Calls(XS, H))>}
 
 # the walk of the case tree of h came to t, with the values l and the arguments ys
-type Walk<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, -l: List<&2, U32>, -T: Bk.Term, -ES: List<&2, Bk.Term>, -YS: List<&2, Sp.Call>> is Data:
+type Walk<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, -l: List<&2, U32>, -T: Bk.Term, -ES: Ctx.Terms(), -YS: List<&2, Sp.Call>> is Data:
   Walk{
     pt: St.Is(c, w, t, T), pl: Su.Env(c, w, l, ES), cv: Su.Covers(T, ES),
     q: St.May<m, Runs(c, Sp.Calls(XS, H), Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)))>}
@@ -47,7 +45,7 @@ type Walk<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>
 type Arm<-c: St.Ctx, -w: Mg.Rows, -t: U32, -lab: U32, -a: U32, -b: U32, -T: Bk.Term> is Data:
   Arm.pair{A: Bk.Term, el: {lab == 0 : U32}, ek: {Mg.Knd(t) == 10n : Nat}, pa: St.Is(c, w, a, A), eT: {T == Bk.Term.Prj{A} : Bk.Term}}
   Arm.lab{
-    A: Bk.Term, B: Bk.Term, hl: {Mg.Names.has(St.Ctx.N(c), lab) == True{} : Bool}, pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B),
+    A: Bk.Term, B: Bk.Term, hl: Bo.True(Mg.Names.has(St.Ctx.N(c), lab)), pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, B),
     eT: {T == Bk.Term.Mat{Mg.Names.get(St.Ctx.N(c), lab), A, B} : Bk.Term}}
 
 # the body of U32.from_nat, and what its rule rests on
@@ -65,7 +63,7 @@ type Fast<-c: St.Ctx, -w: Mg.Rows, -h: U32, -f: Nat, -body: U32, -H: Bk.Term> is
   Fast{
     k: Mg.Name, n: Mg.Name, T: Bk.Term, V: Bk.Term, o: Bool, fw: U32, eH: {H == Bk.Term.Ref{k} : Bk.Term},
     g: {Ev.Book.get(St.Ctx.ds(c), k) == Some{Bk.Def{n, T, V, o}} : Maybe<Bk.Def>},
-    pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ef: {f == U32.to_nat(fw) : Nat}, nz: {U32.is_zero(fw) == False{} : Bool}, ru: St.RuleOk<St.Ctx.N(c), St.Ctx.ds(c), k, V, fw>}
+    pb: St.Is(c, w, body, V), tb: Sl.Tight(V), ef: {f == U32.to_nat(fw) : Nat}, nz: Bo.False(U32.is_zero(fw)), ru: St.RuleOk<St.Ctx.N(c), St.Ctx.ds(c), k, V, fw>}
 
 # the rules that take two numbers
 def Two(+f: Nat) -> Bool:
@@ -87,11 +85,11 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     e: {j == E.Job.min2{St.st(m), t0, xs, a, b} : E.Job}, p0: St.Is(c, w, t0, T0), px: Sp.Args.Is(c, w, xs, XS),
     pa: St.Is(c, w, a, A), ta: Sl.Tight(A), pb: St.Is(c, w, b, B), tb: Sl.Tight(B), q: St.May<m, Runs(c, T0, Sp.Calls(XS, Bk.Term.Min{A, B}))>}
   Jobs.tree{
-    t0: U32, h: U32, xs: E.Args, t: U32, l: List<&2, U32>, ys: E.Args, H: Bk.Term, XS: List<&2, Sp.Call>, T: Bk.Term, ES: List<&2, Bk.Term>, YS: List<&2, Sp.Call>,
+    t0: U32, h: U32, xs: E.Args, t: U32, l: List<&2, U32>, ys: E.Args, H: Bk.Term, XS: List<&2, Sp.Call>, T: Bk.Term, ES: Ctx.Terms(), YS: List<&2, Sp.Call>,
     e: {j == E.Job.tree{St.st(m), t0, h, xs, t, l, ys} : E.Job}, he: Here<c, w, m, T0, t0, h, xs, H, XS>, wa: Walk<c, w, m, H, XS, t, l, T, ES, YS>, py: Sp.Args.Is(c, w, ys, YS)}
   Jobs.need{
     t0: U32, h: U32, xs: E.Args, lab: U32, a: U32, b: U32, l: List<&2, U32>, q: U32, y: U32, ys: E.Args, t: U32,
-    H: Bk.Term, XS: List<&2, Sp.Call>, T: Bk.Term, ES: List<&2, Bk.Term>, Y: Bk.Term, YS: List<&2, Sp.Call>,
+    H: Bk.Term, XS: List<&2, Sp.Call>, T: Bk.Term, ES: Ctx.Terms(), Y: Bk.Term, YS: List<&2, Sp.Call>,
     e: {j == E.Job.need{St.st(m), t0, h, xs, lab, a, b, l, q, y, ys, t} : E.Job}, he: Here<c, w, m, T0, t0, h, xs, H, XS>,
     wa: Walk<c, w, m, H, XS, t, l, T, ES, Con1(q, Y, YS)>, ar: Arm<c, w, t, lab, a, b, T>,
     hq: {S.Mask.keep(q) == q : U32}, py: St.Is(c, w, y, Y), ty: Sl.Tight(Y), ps: Sp.Args.Is(c, w, ys, YS)}
@@ -104,9 +102,9 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     q: U32, z: U32, q2: U32, y: U32, ys: E.Args, Z: Bk.Term, Y: Bk.Term, X: Bk.Term, YS: List<&2, Sp.Call>,
     e: {j == E.Job.fast2{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, f, body, k, r} : E.Job},
     he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>, fa: Fast<c, w, h, f, body, H>,
-    hf: {Two(f) == True{} : Bool},
+    hf: Bo.True(Two(f)),
     pz: St.Is(c, w, z, Z), tz: Sl.Tight(Z), hq: {S.Mask.keep(q) == q : U32}, py: St.Is(c, w, y, Y), ty: Sl.Tight(Y), hq2: {S.Mask.keep(q2) == q2 : U32}, ps: Sp.Args.Is(c, w, ys, YS),
-    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), hk: {U32.is_zero(k) == False{} : Bool}, lk: {U32.is_lt(k, 2147483648) == True{} : Bool},
+    pr: St.Is(c, w, r, X), tr: Sl.Tight(X), hk: Bo.False(U32.is_zero(k)), lk: Bo.True(U32.is_lt(k, 2147483648)),
     rz: St.May<m, Runs(c, Z, Sl.Suced(c, k, X))>}
   # the argument of U32.from_nat is n successors of r, and k is n modulo 2^32
   Jobs.count{
@@ -126,8 +124,8 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     e: {j == E.Job.dmc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, mm, a, r, x} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
     fa: Fast<c, w, h, 8n, body, H>, eH: {H == Bk.Term.Ref{Dv.Vn()} : Bk.Term}, hv: Nu.Has<St.Ctx.ds(c), Dv.Vn(), K.Kt.divmod()>, e1: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), Mg.Names.go(K.Kt.names(), 23n), K.Kt.divgo()>,
     ps: Sp.Args.Is(c, w, ys, YS), px: St.Is(c, w, x, X), tx: Sl.Tight(X), pa: St.Is(c, w, a, A), ta: Sl.Tight(A),
-    dj: Nat, em: {mm == U32.from_nat(1n+dj) : U32}, fm: {N.fits(31n, 1n+dj) == True{} : Bool},
-    n: Nat, qn: Nat, rn: Nat, er: {r == U32.from_nat(rn) : U32}, lr: {Nat.is_le(rn, dj) == True{} : Bool}, eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat},
+    dj: Nat, em: {mm == U32.from_nat(1n+dj) : U32}, fm: Bo.True(N.fits(31n, 1n+dj)),
+    n: Nat, qn: Nat, rn: Nat, er: {r == U32.from_nat(rn) : U32}, lr: Bo.True(Nat.is_le(rn, dj)), eq: {n == Nat.add(Nat.mul(qn, 1n+dj), rn) : Nat},
     qa: St.May<m, {A == Dv.Num(qn) : Bk.Term}>, rz: St.May<m, Runs(c, Z, Nu.Sucs(n, X))>, ry: St.May<m, Runs(c, Y, Dv.Num(1n+dj))>}
   # Nat.mul by k = 1 + p of the second argument, whose weak head W comes to t successors of the rest y so far: a is k t of them on the base B
   Jobs.mulc{
@@ -136,7 +134,7 @@ type Jobs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -j: E.Job> is Data:
     e: {j == E.Job.mulc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, ys}}, body, k, a, y} : E.Job}, he: Here<c, w, m, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, ys}}, H, Con1(q, Z, Con1(q2, Y, YS))>,
     fa: Fast<c, w, h, 5n, body, H>, eH: {H == Bk.Term.Ref{Nu.Mn()} : Bk.Term}, hm: Nu.Has<St.Ctx.ds(c), Nu.Mn(), K.Kt.mul()>, ha: Nu.Has<St.Ctx.ds(c), Nu.An(), K.Kt.add()>,
     ps: Sp.Args.Is(c, w, ys, YS), py: St.Is(c, w, y, YR), ty: Sl.Tight(YR), pa: St.Is(c, w, a, A), ta: Sl.Tight(A),
-    p: Nat, ek: {k == U32.from_nat(1n+p) : U32}, fk: {N.fits(31n, 1n+p) == True{} : Bool}, t: Nat,
+    p: Nat, ek: {k == U32.from_nat(1n+p) : U32}, fk: Bo.True(N.fits(31n, 1n+p)), t: Nat,
     qa: St.May<m, {A == Nu.Sucs(Nat.mul(1n+p, t), B) : Bk.Term}>, rb: St.May<m, Runs(c, Nu.Rec(Nu.Mn(), Nu.Q2(), X, W), B)>,
     qz: St.May<m, Runs(c, Z, Nu.Sucs(1n+p, X))>, qy: St.May<m, Runs(c, Y, W)>, qw: St.May<m, Runs(c, W, Nu.Sucs(t, YR))>}
 
@@ -194,7 +192,7 @@ def here_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -T0: 
       Here{Sl.is_later(c, w, m, w2, m2, la, t0, T0, p0), Sl.is_later(c, w, m, w2, m2, la, h, H, ph), th, Sp.args_later(c, w, m, w2, m2, la, True{}, xs, XS, px),
         Sl.may_later(w, m, w2, m2, Runs(c, T0, Sp.Calls(XS, H)), la, q)}
 
-def walk_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, +l: List<&2, U32>, -T: Bk.Term, +ES: List<&2, Bk.Term>, -YS: List<&2, Sp.Call>, +la: St.Later<w, m, w2, m2>, wa: Walk<c, w, m, H, XS, t, l, T, ES, YS>) -> Walk<c, w2, m2, H, XS, t, l, T, ES, YS>:
+def walk_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, +l: List<&2, U32>, -T: Bk.Term, +ES: Ctx.Terms(), -YS: List<&2, Sp.Call>, +la: St.Later<w, m, w2, m2>, wa: Walk<c, w, m, H, XS, t, l, T, ES, YS>) -> Walk<c, w2, m2, H, XS, t, l, T, ES, YS>:
   match wa:
     case Walk{pt, pl, cv, q}:
       Walk{Sl.is_later(c, w, m, w2, m2, la, t, T, pt), Su.env_later(c, w, m, w2, m2, la, l, ES, pl), cv, Sl.may_later(w, m, w2, m2, Runs(c, Sp.Calls(XS, H), Sp.Calls(YS, Ev.Term.subst(T, ES, 0n))), la, q)}
@@ -223,7 +221,7 @@ def got(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -Z: Bk.Term, -r: S.St &
         may_both(m2, Runs(c, T0, Z), {T == Z : Bk.Term}, Runs(c, T0, T), Sl.may_later(w, m, w2, m2, Runs(c, T0, Z), la, q0), q, a => b => (%Equal.sym(Bk.Term, T, Z, b) : Runs(c, T0, _); a))}
 
 def older(-c: St.Ctx, -t: U32, hc: Su.Checks(c)) -> St.Older(c, t):
-  %Equal.sym(Bool, St.Ctx.checks(c), True{}, hc) : {Bool.or(_, Bool.not(Mg.Ref.is_new(t))) == True{} : Bool}
+  %Equal.sym(Bool, St.Ctx.checks(c), True{}, hc) : Bo.True(Bool.or(_, Bool.not(Mg.Ref.is_new(t))))
   {==}
 
 # a number as it is

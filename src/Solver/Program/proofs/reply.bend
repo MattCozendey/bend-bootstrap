@@ -278,8 +278,8 @@ def drop_con(d: Bk.Def, +rest: Defs(), +m: Nm.Trie<Bool>) -> {Drop(Con{d, rest},
 # what a place in the old book says: the defs gs before it are gone, and none of them is without a mark
 def Spot.Is(s: R.Spot, +old: Defs(), +m: Nm.Trie<Bool>, +k: R.Name(), +g0: Nat) -> Type:
   match s:
-    case R.Spot.no{}:
-      Unit
+    case R.Spot.no{+g, +rest}:
+      Sigma<Defs(), gs => Sigma<{old == Joined(gs, rest) : Defs()}, _ => Sigma<{g == Nat.add(Len(gs), g0) : Nat}, _ => {Drop(old, m) == Drop(rest, m) : Defs()}>>>
     case R.Spot.at{+g, +o, +rest}:
       Sigma<Defs(), gs => Sigma<{old == Joined(gs, Con{o, rest}) : Defs()}, _ => Sigma<{g == Nat.add(Len(gs), g0) : Nat}, _ => Sigma<{Name(o) == k : R.Name()}, _ => {Drop(old, m) == Drop(Con{o, rest}, m) : Defs()}>>>>
 
@@ -289,35 +289,41 @@ def drop_marked(+x: Bk.Def, +rest: Defs(), +m: Nm.Trie<Bool>, h: {Has(x, m) == T
 
 def spot_past(s: R.Spot, +x: Bk.Def, +old: Defs(), +m: Nm.Trie<Bool>, +k: R.Name(), +g0: Nat, h: {Has(x, m) == True{} : Bool}, w: Spot.Is(s, old, m, k, 1n+g0)) -> Spot.Is(s, Con{x, old}, m, k, g0):
   match s w:
-    case R.Spot.no{} _:
-      Unit{}
+    case R.Spot.no{+g, +rest} Tuple{+gs, Tuple{e1, Tuple{e2, e4}}}:
+      Tuple{Con{x, gs}, Tuple{Equal.cong(Defs(), Defs(), l => Con{x, l}, old, Joined(gs, rest), e1),
+        Tuple{Equal.trans(Nat, g, Nat.add(Len(gs), 1n+g0), 1n+Nat.add(Len(gs), g0), e2, K.add.succ(Len(gs), g0)),
+          Equal.trans(Defs(), Drop(Con{x, old}, m), Drop(old, m), Drop(rest, m), drop_marked(x, old, m, h), e4)}}}
     case R.Spot.at{+g, +o, +rest} Tuple{+gs, Tuple{e1, Tuple{e2, Tuple{e3, e4}}}}:
       Tuple{Con{x, gs}, Tuple{Equal.cong(Defs(), Defs(), l => Con{x, l}, old, Joined(gs, Con{o, rest}), e1),
         Tuple{Equal.trans(Nat, g, Nat.add(Len(gs), 1n+g0), 1n+Nat.add(Len(gs), g0), e2, K.add.succ(Len(gs), g0)),
           Tuple{e3, Equal.trans(Defs(), Drop(Con{x, old}, m), Drop(old, m), Drop(Con{o, rest}, m), drop_marked(x, old, m, h), e4)}}}}
 
-def spot_if(b: Bool, c: Bool, +x: Bk.Def, +old: Defs(), +m: Nm.Trie<Bool>, +k: R.Name(), +g0: Nat, eb: {Nm.Name.same(Name(x), k) == b : Bool}, ec: {Has(x, m) == c : Bool}, w: Spot.Is(R.Spot.of(old, k, m, 1n+g0), old, m, k, 1n+g0)) ->
-  Spot.Is(R.Spot.if(b, g0, x, old, _ => R.Spot.past(c, _ => R.Spot.of(old, k, m, 1n+g0))), Con{x, old}, m, k, g0):
+def spot_if(b: Bool, c: Bool, +x: Bk.Def, +old: Defs(), +md: Bool, +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +k: R.Name(), +g0: Nat,
+  eb: {Sd.Name.same(Name(x), k) == b : Bool},
+  ec: {Bool.and(Has(x, m), Bool.or(Bool.not(md), Bool.not(Y.Marks.has(Name(x), kp)))) == c : Bool},
+  w: Spot.Is(R.Spot.of(old, k, md, m, kp, 1n+g0), old, m, k, 1n+g0)) ->
+  Spot.Is(R.Spot.if(b, g0, x, old, _ => R.Spot.past(c, g0, Con{x, old}, _ => R.Spot.of(old, k, md, m, kp, 1n+g0))), Con{x, old}, m, k, g0):
   match b c:
     case True{} _:
       Tuple{Nil{}, Tuple{{==}, Tuple{{==}, Tuple{Np.same.eq(Name(x), k, eb), {==}}}}}
     case False{} True{}:
-      spot_past(R.Spot.of(old, k, m, 1n+g0), x, old, m, k, g0, ec, w)
+      spot_past(R.Spot.of(old, k, md, m, kp, 1n+g0), x, old, m, k, g0, K.and.l(Has(x, m), Bool.or(Bool.not(md), Bool.not(Y.Marks.has(Name(x), kp))), ec), w)
     case False{} False{}:
-      Unit{}
+      Tuple{Nil{}, Tuple{{==}, Tuple{{==}, {==}}}}
 
-def spot(old: Defs(), +k: R.Name(), +m: Nm.Trie<Bool>, +g0: Nat) -> Spot.Is(R.Spot.of(old, k, m, g0), old, m, k, g0):
+def spot(old: Defs(), +k: R.Name(), +md: Bool, +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +g0: Nat) -> Spot.Is(R.Spot.of(old, k, md, m, kp, g0), old, m, k, g0):
   match old:
     case Nil{}:
-      Unit{}
+      Tuple{Nil{}, Tuple{{==}, Tuple{{==}, {==}}}}
     case Con{Bk.Def{+j, +T, +v, +o}, +rest}:
-      spot_if(Nm.Name.same(j, k), Y.Marks.has(j, m), Bk.Def{j, T, v, o}, rest, m, k, g0, {==}, {==}, spot(rest, k, m, 1n+g0))
+      spot_if(Sd.Name.same(j, k), Bool.and(Y.Marks.has(j, m), Bool.or(Bool.not(md), Bool.not(Y.Marks.has(j, kp)))),
+        Bk.Def{j, T, v, o}, rest, md, m, kp, k, g0, {==}, {==}, spot(rest, k, md, m, kp, 1n+g0))
 
 def is_at(s: R.Spot) -> Bool:
   match s:
     case R.Spot.at{_, _, _}:
       True{}
-    case R.Spot.no{}:
+    case R.Spot.no{_, _}:
       False{}
 
 def Defs.head(ds: Defs(), d: Bk.Def) -> Bk.Def:
@@ -340,28 +346,30 @@ def heads(+x: Bk.Def, -a: Defs(), -y: Bk.Def, -b: Defs(), e: {Con{x, a} == Con{y
 def tails(-x: Bk.Def, -a: Defs(), -y: Bk.Def, -b: Defs(), e: {Con{x, a} == Con{y, b} : Defs()}) -> {a == b : Defs()}:
   Equal.cong(Defs(), Defs(), l => R.Defs.tail(l), Con{x, a}, Con{y, b}, e)
 
-def same_refl(+k: R.Name()) -> {Nm.Name.same(k, k) == True{} : Bool}:
-  Equal.trans(Bool, Nm.Name.same(k, k), Sd.Name.is_eq(k, k), True{}, Np.same.is(k, k), Np.name.refl(k))
+def same_refl(+k: R.Name()) -> {Sd.Name.same(k, k) == True{} : Bool}:
+  Equal.trans(Bool, Sd.Name.same(k, k), Sd.Name.is_eq(k, k), True{}, Np.name.and(k, True{}, k), Np.name.refl(k))
 
-def there_if(b: Bool, c: Bool, +x: Bk.Def, +old: Defs(), +d: Bk.Def, +tail: Defs(), +m: Nm.Trie<Bool>, +g0: Nat, eb: {Nm.Name.same(Name(x), Name(d)) == b : Bool}, e: {Sl.Defs.drop.if(c, x, Drop(old, m)) == Con{d, tail} : Defs()},
-  rec: {Drop(old, m) == Con{d, tail} : Defs()} -> {is_at(R.Spot.of(old, Name(d), m, 1n+g0)) == True{} : Bool}) ->
-  {is_at(R.Spot.if(b, g0, x, old, _ => R.Spot.past(c, _ => R.Spot.of(old, Name(d), m, 1n+g0)))) == True{} : Bool}:
+def there_if(b: Bool, c: Bool, +x: Bk.Def, +old: Defs(), +d: Bk.Def, +tail: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +g0: Nat,
+  eb: {Sd.Name.same(Name(x), Name(d)) == b : Bool}, e: {Sl.Defs.drop.if(c, x, Drop(old, m)) == Con{d, tail} : Defs()},
+  rec: {Drop(old, m) == Con{d, tail} : Defs()} -> {is_at(R.Spot.of(old, Name(d), False{}, m, kp, 1n+g0)) == True{} : Bool}) ->
+  {is_at(R.Spot.if(b, g0, x, old, _ => R.Spot.past(Bool.and(c, True{}), g0, Con{x, old}, _ => R.Spot.of(old, Name(d), False{}, m, kp, 1n+g0)))) == True{} : Bool}:
   match b c:
     case True{} _:
       {==}
     case False{} True{}:
       rec(e)
     case False{} False{}:
-      Equal.trans(Bool, False{}, Nm.Name.same(Name(x), Name(d)), True{}, Equal.sym(Bool, Nm.Name.same(Name(x), Name(d)), False{}, eb),
-        (%heads(x, Drop(old, m), d, tail, e) : {Nm.Name.same(Name(x), Name(_)) == True{} : Bool}; same_refl(Name(x))))
+      Equal.trans(Bool, False{}, Sd.Name.same(Name(x), Name(d)), True{}, Equal.sym(Bool, Sd.Name.same(Name(x), Name(d)), False{}, eb),
+        (%heads(x, Drop(old, m), d, tail, e) : {Sd.Name.same(Name(x), Name(_)) == True{} : Bool}; same_refl(Name(x))))
 
 # the first def without a mark is found
-def there(old: Defs(), +d: Bk.Def, +tail: Defs(), +m: Nm.Trie<Bool>, +g0: Nat, e: {Drop(old, m) == Con{d, tail} : Defs()}) -> {is_at(R.Spot.of(old, Name(d), m, g0)) == True{} : Bool}:
+def there(old: Defs(), +d: Bk.Def, +tail: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +g0: Nat, e: {Drop(old, m) == Con{d, tail} : Defs()}) ->
+  {is_at(R.Spot.of(old, Name(d), False{}, m, kp, g0)) == True{} : Bool}:
   match old:
     case Nil{}:
       K.ff({False{} == True{} : Bool}, Equal.cong(Defs(), Bool, l => Bool.not(Defs.is_nil(l)), Nil{}, Con{d, tail}, e))
     case Con{Bk.Def{+j, +T, +v, +o}, +rest}:
-      there_if(Nm.Name.same(j, Name(d)), Y.Marks.has(j, m), Bk.Def{j, T, v, o}, rest, d, tail, m, g0, {==}, e, h => there(rest, d, tail, m, 1n+g0, h))
+      there_if(Sd.Name.same(j, Name(d)), Y.Marks.has(j, m), Bk.Def{j, T, v, o}, rest, d, tail, m, kp, g0, {==}, e, h => there(rest, d, tail, m, kp, 1n+g0, h))
 
 # the parts of two books that have a def of one name first. b: whether the name has a mark
 def firsts(+d: Bk.Def, +o: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, n: {Name(o) == Name(d) : R.Name()}, e: {Drop(Con{d, rest}, m) == Drop(Con{o, old}, m) : Defs()}) ->
@@ -386,61 +394,68 @@ def kept(b: Bool, +d: Bk.Def, +o: Bk.Def, +a: Defs(), +c: Defs(), n: {Name(o) ==
       heads(d, a, o, c, e)
 
 # the changes for the defs rest, after the step s
-def Go(rest: Defs(), +s: R.Step, +m: Nm.Trie<Bool>) -> Bk.Term:
-  R.Changes.term(rest, R.Step.old(s), m, R.Step.run(s), R.Step.term(s))
+def Go(rest: Defs(), +s: R.Step, +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>) -> Bk.Term:
+  R.Changes.term(rest, R.Step.old(s), m, kp, R.Step.run(s), R.Step.term(s))
 
-def Rest(+rest: Defs(), +m: Nm.Trie<Bool>) -> Type:
+def Rest(+rest: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>) -> Type:
   @+old: Defs() -> @+pre: Defs() -> @+t: Bk.Term -> @e: {Drop(rest, m) == Drop(old, m) : Defs()} ->
-    Made(R.Changes.term(rest, old, m, Len(pre), t), t, Joined(pre, old), Joined(pre, rest))
+    Made(R.Changes.term(rest, old, m, kp, Len(pre), t), t, Joined(pre, old), Joined(pre, rest))
 
-def step_at(k: Bool, gs: Defs(), +d: Bk.Def, +o: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +pre: Defs(), +t: Bk.Term,
-  is_o: {k == True{} : Bool} -> {d == o : Bk.Def}, e: {Drop(rest, m) == Drop(old, m) : Defs()}, rec: Rest(rest, m)) ->
-  Made(Go(rest, R.Step.at(k, Len(gs), d, old, Len(pre), t), m), t, Joined(pre, Joined(gs, Con{o, old})), Joined(pre, Con{d, rest})):
+def step_at(k: Bool, gs: Defs(), +d: Bk.Def, +o: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +pre: Defs(), +t: Bk.Term,
+  is_o: {k == True{} : Bool} -> {d == o : Bk.Def}, e: {Drop(rest, m) == Drop(old, m) : Defs()}, rec: Rest(rest, m, kp)) ->
+  Made(Go(rest, R.Step.at(k, Len(gs), d, old, Len(pre), t), m, kp), t, Joined(pre, Joined(gs, Con{o, old})), Joined(pre, Con{d, rest})):
   match k gs:
     case True{} Nil{}:
       +p = Joined(pre, [d])
-      %is_o({==}) : Made(R.Changes.term(rest, old, m, 1n+Len(pre), t), t, Joined(pre, Con{_, old}), Joined(pre, Con{d, rest}))
-      %len_end(pre, d) : Made(R.Changes.term(rest, old, m, _, t), t, Joined(pre, Con{d, old}), Joined(pre, Con{d, rest}))
-      %K.app.assoc(Bk.Def, pre, [d], old) : Made(R.Changes.term(rest, old, m, Len(p), t), t, _, Joined(pre, Con{d, rest}))
-      %K.app.assoc(Bk.Def, pre, [d], rest) : Made(R.Changes.term(rest, old, m, Len(p), t), t, Joined(p, old), _)
+      %is_o({==}) : Made(R.Changes.term(rest, old, m, kp, 1n+Len(pre), t), t, Joined(pre, Con{_, old}), Joined(pre, Con{d, rest}))
+      %len_end(pre, d) : Made(R.Changes.term(rest, old, m, kp, _, t), t, Joined(pre, Con{d, old}), Joined(pre, Con{d, rest}))
+      %K.app.assoc(Bk.Def, pre, [d], old) : Made(R.Changes.term(rest, old, m, kp, Len(p), t), t, _, Joined(pre, Con{d, rest}))
+      %K.app.assoc(Bk.Def, pre, [d], rest) : Made(R.Changes.term(rest, old, m, kp, Len(p), t), t, Joined(p, old), _)
       rec(old, p, t, e)
     case True{} Con{+g, +gr}:
       +u = R.Gone.put(1n+Len(gr), R.Run.put(Len(pre), t))
-      made_past(R.Changes.term(rest, old, m, 1n, u), t, pre, Con{g, gr}, Con{o, old}, Con{d, rest},
-        (%is_o({==}) : Made(R.Changes.term(rest, old, m, 1n, u), u, Con{_, old}, Con{d, rest}); rec(old, [d], u, e)))
+      made_past(R.Changes.term(rest, old, m, kp, 1n, u), t, pre, Con{g, gr}, Con{o, old}, Con{d, rest},
+        (%is_o({==}) : Made(R.Changes.term(rest, old, m, kp, 1n, u), u, Con{_, old}, Con{d, rest}); rec(old, [d], u, e)))
     case False{} +gs:
       +u = R.Gone.put(1n+Len(gs), R.Run.put(Len(pre), t))
-      +all = R.Changes.term(rest, old, m, 0n, Bk.Term.Min{u, R.Def.term(d)})
+      +all = R.Changes.term(rest, old, m, kp, 0n, Bk.Term.Min{u, R.Def.term(d)})
       %K.app.assoc(Bk.Def, gs, [o], old) : Made(all, t, Joined(pre, _), Joined(pre, Con{d, rest}))
       made_past(all, t, pre, Joined(gs, [o]), old, Con{d, rest},
         (%Equal.sym(Nat, Len(Joined(gs, [o])), 1n+Len(gs), len_end(gs, o)) : Made(all, R.Gone.put(_, R.Run.put(Len(pre), t)), old, Con{d, rest});
          made_def(all, u, d, old, rest, rec(old, Nil{}, Bk.Term.Min{u, R.Def.term(d)}, e))))
 
 # a def that is not found in the old book has a mark
-def step_no(b: Bool, +d: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, es: {R.Spot.of(old, Name(d), m, 0n) == R.Spot.no{} : R.Spot}, e: {Sl.Defs.drop.if(b, d, Drop(rest, m)) == Drop(old, m) : Defs()}) -> {Drop(rest, m) == Drop(old, m) : Defs()}:
+def step_no(b: Bool, +d: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +g: Nat, +next: Defs(),
+  es: {R.Spot.of(old, Name(d), b, m, kp, 0n) == R.Spot.no{g, next} : R.Spot}, e: {Sl.Defs.drop.if(b, d, Drop(rest, m)) == Drop(old, m) : Defs()}) ->
+  {Drop(rest, m) == Drop(old, m) : Defs()}:
   match b:
     case True{}:
       e
     case False{}:
       K.ff({Drop(rest, m) == Drop(old, m) : Defs()},
-        (%es : {is_at(_) == True{} : Bool}; there(old, d, Drop(rest, m), m, 0n, Equal.sym(Defs(), Con{d, Drop(rest, m)}, Drop(old, m), e))))
+        (%es : {is_at(_) == True{} : Bool}; there(old, d, Drop(rest, m), m, kp, 0n, Equal.sym(Defs(), Con{d, Drop(rest, m)}, Drop(old, m), e))))
 
-def step(s: R.Spot, +d: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +pre: Defs(), +t: Bk.Term, es: {R.Spot.of(old, Name(d), m, 0n) == s : R.Spot}, w: Spot.Is(s, old, m, Name(d), 0n),
-  +e: {Drop(Con{d, rest}, m) == Drop(old, m) : Defs()}, rec: Rest(rest, m)) ->
-  Made(Go(rest, R.Step.of(s, d, m, old, Len(pre), t), m), t, Joined(pre, old), Joined(pre, Con{d, rest})):
+def step(s: R.Spot, +d: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +pre: Defs(), +t: Bk.Term,
+  es: {R.Spot.of(old, Name(d), Has(d, m), m, kp, 0n) == s : R.Spot}, w: Spot.Is(s, old, m, Name(d), 0n),
+  +e: {Drop(Con{d, rest}, m) == Drop(old, m) : Defs()}, rec: Rest(rest, m, kp)) ->
+  Made(Go(rest, R.Step.of(s, d, Has(d, m), Len(pre), t), m, kp), t, Joined(pre, old), Joined(pre, Con{d, rest})):
   match s w:
-    case R.Spot.no{} _:
-      +u = R.Run.put(Len(pre), t)
-      +all = R.Changes.term(rest, old, m, 0n, Bk.Term.Min{u, R.Def.term(d)})
-      made_past(all, t, pre, Nil{}, old, Con{d, rest}, made_def(all, u, d, old, rest, rec(old, Nil{}, Bk.Term.Min{u, R.Def.term(d)},
-        step_no(Has(d, m), d, rest, old, m, es, (%drop_con(d, rest, m) : {_ == Drop(old, m) : Defs()}; e)))))
+    case R.Spot.no{+g, +next} Tuple{+gs, Tuple{e1, Tuple{e2, e4}}}:
+      +en = Equal.trans(Defs(), Drop(rest, m), Drop(old, m), Drop(next, m),
+        step_no(Has(d, m), d, rest, old, m, kp, g, next, es, (%drop_con(d, rest, m) : {_ == Drop(old, m) : Defs()}; e)), e4)
+      %Equal.sym(Nat, g, Nat.add(Len(gs), 0n), e2) : Made(Go(rest, R.Step.of(R.Spot.no{_, next}, d, Has(d, m), Len(pre), t), m, kp), t, Joined(pre, old), Joined(pre, Con{d, rest}))
+      %Equal.sym(Nat, Nat.add(Len(gs), 0n), Len(gs), K.add.zero(Len(gs))) : Made(Go(rest, R.Step.of(R.Spot.no{_, next}, d, Has(d, m), Len(pre), t), m, kp), t, Joined(pre, old), Joined(pre, Con{d, rest}))
+      %Equal.sym(Defs(), old, Joined(gs, next), e1) : Made(Go(rest, R.Step.of(R.Spot.no{Len(gs), next}, d, Has(d, m), Len(pre), t), m, kp), t, Joined(pre, _), Joined(pre, Con{d, rest}))
+      +u = R.Gone.put(Len(gs), R.Run.put(Len(pre), t))
+      +all = R.Changes.term(rest, next, m, kp, 0n, Bk.Term.Min{u, R.Def.term(d)})
+      made_past(all, t, pre, gs, next, Con{d, rest}, made_def(all, u, d, next, rest, rec(next, Nil{}, Bk.Term.Min{u, R.Def.term(d)}, en)))
     case R.Spot.at{+g, +o, +next} Tuple{+gs, Tuple{e1, Tuple{e2, Tuple{+e3, e4}}}}:
       +f = {firsts(d, o, rest, next, m, e3, Equal.trans(Defs(), Drop(Con{d, rest}, m), Drop(old, m), Drop(Con{o, next}, m), e, e4)) :
         {Sl.Defs.drop.if(Has(d, m), d, Drop(rest, m)) == Sl.Defs.drop.if(Has(d, m), o, Drop(next, m)) : Defs()}}
-      %Equal.sym(Nat, g, Nat.add(Len(gs), 0n), e2) : Made(Go(rest, R.Step.of(R.Spot.at{_, o, next}, d, m, old, Len(pre), t), m), t, Joined(pre, old), Joined(pre, Con{d, rest}))
-      %Equal.sym(Nat, Nat.add(Len(gs), 0n), Len(gs), K.add.zero(Len(gs))) : Made(Go(rest, R.Step.of(R.Spot.at{_, o, next}, d, m, old, Len(pre), t), m), t, Joined(pre, old), Joined(pre, Con{d, rest}))
-      %Equal.sym(Defs(), old, Joined(gs, Con{o, next}), e1) : Made(Go(rest, R.Step.of(R.Spot.at{Len(gs), o, next}, d, m, old, Len(pre), t), m), t, Joined(pre, _), Joined(pre, Con{d, rest}))
-      step_at(R.Def.kept(Has(d, m), d, o), gs, d, o, rest, next, m, pre, t, h => kept(Has(d, m), d, o, Drop(rest, m), Drop(next, m), e3, f, h), past_firsts(Has(d, m), d, o, Drop(rest, m), Drop(next, m), f), rec)
+      %Equal.sym(Nat, g, Nat.add(Len(gs), 0n), e2) : Made(Go(rest, R.Step.of(R.Spot.at{_, o, next}, d, Has(d, m), Len(pre), t), m, kp), t, Joined(pre, old), Joined(pre, Con{d, rest}))
+      %Equal.sym(Nat, Nat.add(Len(gs), 0n), Len(gs), K.add.zero(Len(gs))) : Made(Go(rest, R.Step.of(R.Spot.at{_, o, next}, d, Has(d, m), Len(pre), t), m, kp), t, Joined(pre, old), Joined(pre, Con{d, rest}))
+      %Equal.sym(Defs(), old, Joined(gs, Con{o, next}), e1) : Made(Go(rest, R.Step.of(R.Spot.at{Len(gs), o, next}, d, Has(d, m), Len(pre), t), m, kp), t, Joined(pre, _), Joined(pre, Con{d, rest}))
+      step_at(R.Def.kept(Has(d, m), d, o), gs, d, o, rest, next, m, kp, pre, t, h => kept(Has(d, m), d, o, Drop(rest, m), Drop(next, m), e3, f, h), past_firsts(Has(d, m), d, o, Drop(rest, m), Drop(next, m), f), rec)
 
 def walk_end(old: Defs(), +pre: Defs(), +t: Bk.Term) -> Made(R.Changes.end(old, Len(pre), t), t, Joined(pre, old), Joined(pre, Nil{})):
   match old:
@@ -452,12 +467,12 @@ def walk_end(old: Defs(), +pre: Defs(), +t: Bk.Term) -> Made(R.Changes.end(old, 
       made_past(all, t, pre, Con{o, rest}, Nil{}, Nil{}, Tuple{Nil{}, Tuple{{==}, {==}}})
 
 # the changes make the new defs of the old ones, when these are the same but for the marked names. pre: the run so far
-def walk(ds: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +pre: Defs(), +t: Bk.Term, e: {Drop(ds, m) == Drop(old, m) : Defs()}) -> Made(R.Changes.term(ds, old, m, Len(pre), t), t, Joined(pre, old), Joined(pre, ds)):
+def walk(ds: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, +pre: Defs(), +t: Bk.Term, e: {Drop(ds, m) == Drop(old, m) : Defs()}) -> Made(R.Changes.term(ds, old, m, kp, Len(pre), t), t, Joined(pre, old), Joined(pre, ds)):
   match ds:
     case Nil{}:
       walk_end(old, pre, t)
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      step(R.Spot.of(old, k, m, 0n), Bk.Def{k, T, v, o}, rest, old, m, pre, t, {==}, spot(old, k, m, 0n), e, l => p => u => h => walk(rest, l, m, p, u, h))
+      step(R.Spot.of(old, k, Y.Marks.has(k, m), m, kp, 0n), Bk.Def{k, T, v, o}, rest, old, m, kp, pre, t, {==}, spot(old, k, Y.Marks.has(k, m), m, kp, 0n), e, l => p => u => h => walk(rest, l, m, kp, p, u, h))
 
 # The marks
 # ---------
@@ -557,11 +572,11 @@ def within_more(ks: Names(), +js: Names(), +j: R.Name(), +h: {Th.Names.within(ks
       {==}
     case Con{head, tail}:
       +head = head
-      %Equal.sym(Bool, Th.Names.has(js, head), True{}, Np.and.l(Th.Names.has(js, head), Th.Names.within(tail, js), h)) :
+      %Equal.sym(Bool, Th.Names.has(js, head), True{}, K.and.l(Th.Names.has(js, head), Th.Names.within(tail, js), h)) :
         {Bool.and(Bool.or(Sd.Name.is_eq(j, head), _), Th.Names.within(tail, j <> js)) == True{} : Bool}
       %Equal.sym(Bool, Bool.or(Sd.Name.is_eq(j, head), True{}), True{}, K.or.t(Sd.Name.is_eq(j, head))) :
         {Bool.and(_, Th.Names.within(tail, j <> js)) == True{} : Bool}
-      within_more(tail, js, j, Np.and.r(Th.Names.has(js, head), Th.Names.within(tail, js), h))
+      within_more(tail, js, j, K.and.r(Th.Names.has(js, head), Th.Names.within(tail, js), h))
 
 def within_first(ks: Names(), +zs: Names()) -> {Th.Names.within(ks, Both(ks, zs)) == True{} : Bool}:
   match ks:
@@ -607,9 +622,9 @@ def within_self(+ks: Names()) -> {Th.Names.within(ks, ks) == True{} : Bool}:
   within_first(ks, Nil{})
 
 # read back
-def changes(+ds: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, e: {Drop(ds, m) == Drop(old, m) : Defs()}) ->
-  Sigma<List<&2, R.Piece>, ps => Sigma<{R.Changes.read(R.Changes.term(ds, old, m, 0n, Bk.Term.Efq{})) == Some{ps} : Maybe<&2, List<&2, R.Piece>>}, _ => {R.Pieces.fill(ps, old) == ds : Defs()}>>:
-  walk(ds, old, m, Nil{}, Bk.Term.Efq{}, e)
+def changes(+ds: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +kp: Nm.Trie<Bool>, e: {Drop(ds, m) == Drop(old, m) : Defs()}) ->
+  Sigma<List<&2, R.Piece>, ps => Sigma<{R.Changes.read(R.Changes.term(ds, old, m, kp, 0n, Bk.Term.Efq{})) == Some{ps} : Maybe<&2, List<&2, R.Piece>>}, _ => {R.Pieces.fill(ps, old) == ds : Defs()}>>:
+  walk(ds, old, m, kp, Nil{}, Bk.Term.Efq{}, e)
 
 def Was(i: D.Instance) -> R.Was:
   R.Was.of(i)
@@ -635,11 +650,13 @@ def instance(i: D.Instance, next: D.Instance, +ks: Names(), near: Sl.Only(i, ks,
     case D.Instance{+old, +os} D.Instance{+ds, +open} near:
       +xs = Both(open, ks)
       +m = Marks(xs, os)
-      instance_of(R.Changes.term(R.Opens.of(open), R.Opens.of(os), m, 0n, Bk.Term.Efq{}), R.Changes.term(ds, old, m, 0n, Bk.Term.Efq{}), old, os, ds, open,
-        changes(R.Opens.of(open), R.Opens.of(os), m, Equal.trans(Defs(), Drop(R.Opens.of(open), m), Nil{}, Drop(R.Opens.of(os), m),
+      +kp_o = V.Marks.of(open)
+      +kp_b = R.Marks.keep(ds, m, Nm.Trie.empty{})
+      instance_of(R.Changes.term(R.Opens.of(open), R.Opens.of(os), m, kp_o, 0n, Bk.Term.Efq{}), R.Changes.term(ds, old, m, kp_b, 0n, Bk.Term.Efq{}), old, os, ds, open,
+        changes(R.Opens.of(open), R.Opens.of(os), m, kp_o, Equal.trans(Defs(), Drop(R.Opens.of(open), m), Nil{}, Drop(R.Opens.of(os), m),
           opens_none(open, xs, os, (%Equal.sym(Names(), Both(Both(open, ks), os), Both(open, Both(ks, os)), K.app.assoc(R.Name(), open, ks, os)) : {Th.Names.within(open, _) == True{} : Bool}; within_first(open, Both(ks, os)))),
           Equal.sym(Defs(), Drop(R.Opens.of(os), m), Nil{}, opens_none(os, xs, os, within_last(xs, os, within_self(os)))))),
-        changes(ds, old, m, Equal.trans(Defs(), Drop(ds, m), Drop(Sl.Defs.drop(ds, xs), m), Drop(old, m), Equal.sym(Defs(), Drop(Sl.Defs.drop(ds, xs), m), Drop(ds, m), drop_drop(ds, xs, os)),
+        changes(ds, old, m, kp_b, Equal.trans(Defs(), Drop(ds, m), Drop(Sl.Defs.drop(ds, xs), m), Drop(old, m), Equal.sym(Defs(), Drop(Sl.Defs.drop(ds, xs), m), Drop(ds, m), drop_drop(ds, xs, os)),
           Equal.trans(Defs(), Drop(Sl.Defs.drop(ds, xs), m), Drop(Sl.Defs.drop(old, xs), m), Drop(old, m), Equal.cong(Defs(), Defs(), l => Drop(l, m), Sl.Defs.drop(ds, xs), Sl.Defs.drop(old, xs), near), drop_drop(old, xs, os)))))
 
 # Hints

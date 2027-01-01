@@ -6,26 +6,28 @@
 # two agree for each object that Object writes: each name of a table is found in it.
 
 import Base
+import ../../../Targets/Wasm/tuning.bend as Tune
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Native/impl.bend as Nt
+import ../../../Compiler/Native/proofs/same.bend as Same
 import ../../../Compiler/Select/impl.bend as Sl
 import ../../../Compiler/Drive/impl.bend as Dr
-import ../../../Compiler/Wasm/Emit/impl.bend as Em
-import ../../../Compiler/Wasm/Object/impl.bend as Ob
-import ../../../Compiler/Wasm/Link/proofs/toks.bend as To
-import ../../../Compiler/Wasm/Link/proofs/out.bend as Ot
+import ../../../Targets/Wasm/Emit/impl.bend as Em
+import ../../../Targets/Wasm/Object/impl.bend as Ob
+import ../../../Targets/Wasm/Link/proofs/toks.bend as To
+import ../../../Targets/Wasm/Link/proofs/out.bend as Ot
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/program.bend as Bp
 import ../../../Compiler/Build/proofs/kit.bend as K
-import ../../../Compiler/Wasm/Build/proofs/walk_homes.bend as H
-import ../../../Compiler/Wasm/Build/proofs/walk_obj.bend as O
+import ../../../Targets/Wasm/Build/proofs/walk_obj.bend as O
 import ../impl.bend as En
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Compiler/Build/proofs/fun_names.bend as Fun
-import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Targets/Wasm/Build/impl.bend as Bui
+import ../../../Targets/shared/walk.bend as Wk
 
 # Tables
 # ------
@@ -94,123 +96,36 @@ def add.found(+k: Fun.Name(), +t: O.Tab(), f: Found(t, t)) -> Found(O.Added.t(Ob
 # one finds each def that the tables list
 def Full(tb: Ob.Tables) -> Data:
   match tb:
-    case Ob.Tables{_, +cs, +vs, +ts}:
-      K.P2(Found(cs, cs), K.P2(Found(vs, vs), Found(ts, ts)))
+    case Ob.Tables{_, +cs, +vs, +ts}: K.P2(Found(cs, cs), K.P2(Found(vs, vs), Found(ts, ts)))
 
-def label.of(a: Ob.Added, +ls: O.Tab(), +cs: O.Tab(), +vs: O.Tab(), +ts: O.Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, h: Full(Ob.Tables{ls, cs, vs, ts})) ->
-  Full(Ot.tabs(Ob.Out.part(Ob.Added.named(a, ls2 => Ob.Tables{ls2, cs, vs, ts}, f), n, w, ps, z))):
-  match a:
-    case Ob.Added{_, _}:
-      h
-
-def label.full(o: Ob.Out, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.label(j, f, o))):
-  match o:
-    case Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      label.of(Ob.Table.add(j, ls), ls, cs, vs, ts, f, n, w, ps, z, h)
-
-def def.of(t: Nt.Side, a: Ob.Added, +ls: O.Tab(), +cs: O.Tab(), +vs: O.Tab(), +ts: O.Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, h: Full(O.Side.set(t, O.Added.t(a), Ob.Tables{ls, cs, vs, ts}))) ->
-  Full(Ot.tabs(Ob.Out.part(O.Side.named(t, a, Ob.Tables{ls, cs, vs, ts}, f), n, w, ps, z))):
-  match t a:
-    case Nt.Side.call{} Ob.Added{_, _}:
-      h
-    case Nt.Side.value{} Ob.Added{_, _}:
-      h
-    case Nt.Side.tree{} Ob.Added{_, _}:
-      h
-
-def def.full(t: Nt.Side, o: Ob.Out, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.def(t, j, f, o))):
-  match t o:
-    case Nt.Side.call{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
+def side.full(t: Nt.Side, +j: Fun.Name(), tb: Ob.Tables, h: Full(tb)) -> Full(O.Side.set(t, O.Added.t(Ob.Table.add(j, O.Side.tab(t, tb))), tb)):
+  match t tb:
+    case Nt.Side.call{} Ob.Tables{_, +cs, _, _}:
       (a, r) = h
-      def.of(Nt.Side.call{}, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, (add.found(j, cs, a), r))
-    case Nt.Side.value{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
+      (add.found(j, cs, a), r)
+    case Nt.Side.value{} Ob.Tables{_, _, +vs, _}:
       (a, r) = h
       (b, c) = r
-      def.of(Nt.Side.value{}, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, (a, (add.found(j, vs, b), c)))
-    case Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
+      (a, (add.found(j, vs, b), c))
+    case Nt.Side.tree{} Ob.Tables{_, _, _, +ts}:
       (a, r) = h
       (b, c) = r
-      def.of(Nt.Side.tree{}, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, (a, (b, add.found(j, ts, c))))
-
-def tabs.full(-t: Ob.Tables, -u: Ob.Tables, e: {u == t : Ob.Tables}, h: Full(t)) -> Full(u):
-  %Equal.sym(Ob.Tables, u, t, e) : Full(_)
-  h
-
-def tok.full(t: To.Tok, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(To.Tok.out(t, o))):
-  match t:
-    case To.Tok.byte{+b}:
-      tabs.full(Ot.tabs(o), Ot.tabs(Ob.Out.byte(b, o)), O.byte.tabs(b, o), h)
-    case To.Tok.uleb{+x}:
-      tabs.full(Ot.tabs(o), Ot.tabs(Ob.Out.uleb(x, o)), O.uleb.go.tabs(5n, x, o), h)
-    case To.Tok.sleb{+hi, +lo}:
-      tabs.full(Ot.tabs(o), Ot.tabs(Ob.Out.sleb(hi, lo, o)), O.sleb.go.tabs(10n, hi, lo, o), h)
-    case To.Tok.high{+hi}:
-      tabs.full(Ot.tabs(o), Ot.tabs(Ob.Out.high(hi, o)), O.high.tabs(hi, o), h)
-    case To.Tok.fn{+t0, +j, +u}:
-      def.full(t0, o, j, p => Ob.Part.fn{t0, p, u}, h)
-    case To.Tok.kind{+j}:
-      label.full(o, j, p => Ob.Part.kind{p}, h)
-    case To.Tok.fn_low{+t0, +j, +u}:
-      def.full(t0, o, j, p => Ob.Part.fn_low{t0, p, u}, h)
-    case To.Tok.kind_low{+j}:
-      label.full(o, j, p => Ob.Part.kind_low{p}, h)
-    case To.Tok.ctor{+j, +flags, +lo}:
-      label.full(o, j, p => Ob.Part.ctor{p, flags, lo}, h)
-
-def toks.full(ts: List<&2, To.Tok>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(To.Toks.out(ts, o))):
-  match ts:
-    case Nil{}:
-      h
-    case Con{+t, +rest}:
-      toks.full(rest, To.Tok.out(t, o), tok.full(t, o, h))
-
-def code.full(+xs: List<&2, Em.Instr>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.code(xs, o))):
-  %To.out(xs, Nil{}, o) : Full(Ot.tabs(_))
-  toks.full(To.toks(xs, Nil{}), o, h)
-
-# Objects
-# -------
-
-def with.full(o: Ob.Out, -t: U32, -n: Nat, -size: Nat, -bs: List<&2, Ob.Body>, h: Full(Ot.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.with(o, t, n, size, bs))):
-  match o:
-    case Ob.Out{_, _, _, _, _}:
-      h
-
-def locals.full(ls: Maybe<&2, U32>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.locals(ls, o))):
-  match ls:
-    case None{}:
-      tok.full(To.Tok.byte{0}, o, h)
-    case Some{+n}:
-      tok.full(To.Tok.byte{126}, Ob.Out.uleb(n, Ob.Out.byte(1, o)), tok.full(To.Tok.uleb{n}, Ob.Out.byte(1, o), tok.full(To.Tok.byte{1}, o, h)))
-
-def body.full(b: Em.Body, o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.add(b, o))):
-  match b o:
-    case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +size, +bs, +tb}:
-      +o0 = {Ob.Out{0n, 0, Nil{}, 0n, tb} : Ob.Out}
-      +o1 = Ob.Out.locals(ls, o0)
-      with.full(Ob.Out.byte(11, Ob.Out.code(xs, o1)), t, n, size, bs, tok.full(To.Tok.byte{11}, Ob.Out.code(xs, o1), code.full(xs, o1, locals.full(ls, o0, h))))
-
-def funs.full(fs: List<&2, Nt.Fun>, +o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.funs(fs, o))):
-  match fs:
-    case Nil{}:
-      h
-    case Con{+f, +rest}:
-      funs.full(rest, Ob.Obj.add(Em.Fun.put(f), o), body.full(Em.Fun.put(f), o, h))
+      (a, (b, add.found(j, ts, c)))
 
 def of.full(+fs: List<&2, Nt.Fun>) -> Full(O.Obj.tabs(Ob.Obj.of(fs))):
-  funs.full(fs, Ob.Obj.empty(), (Unit{}, (Unit{}, Unit{})))
+  O.tabs.funs(~(tb => Full(tb)), ~(+ls => +cs => +vs => +ts => +nm => x => x), ~(+t0 => +nm => +tb => x => side.full(t0, nm, tb, x)), fs, Ob.Obj.empty(), (Unit{}, (Unit{}, Unit{})))
 
-def opt.full(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> Full(O.Obj.tabs(Bui.Out.obj(Bui.Out.of(o, ks)))):
+def opt.full(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> Full(O.Obj.tabs(Wk.Out.obj(Ob.Obj, Wk.Out.of(~Tune.limits(), ~Ob.Obj, ~Ob.Obj.of, o, ks)))):
   match o:
     case Dr.Opt{+bs, _}:
-      of.full(Sl.Home.funs(bs))
+      of.full(Sl.Home.funs(~Tune.limits(), bs))
 
 # FACT: one finds each def that the object of a def lists
-def out.full(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> Full(O.Obj.tabs(Bui.Out.obj(Bui.Known.out(kn, s, d)))):
+def out.full(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> Full(O.Obj.tabs(Wk.Out.obj(Ob.Obj, Bui.Known.out(kn, s, d)))):
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
-      +r = Bd.Scope.of(Bd.Def.names(d), ifs)
-      opt.full(Bd.Def.opt(s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r))
+      +r = Bd.Scope.of(~Tune.limits(), Bd.Def.names(d), ifs)
+      opt.full(Bd.Def.opt(~Tune.limits(), s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r))
 
 # Homes
 # -----
@@ -263,7 +178,7 @@ def names.if(hit: Bool, +j: Nt.Home, -rest: List<&2, Nt.Home>, -o: Ob.Obj, +h: N
   next: Boo.True(Bp.Homes.has(rest, h)) -> Boo.True(En.Obj.names(o, h))) -> Boo.True(En.Obj.names(o, h)):
   match hit:
     case True{}:
-      %H.home.eq(j, h, e) : Boo.True(En.Obj.names(o, _))
+      %Same.home.eq(j, h, e) : Boo.True(En.Obj.names(o, _))
       a
     case False{}:
       next(has)

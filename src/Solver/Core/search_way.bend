@@ -5,6 +5,8 @@ import ./search_goal.bend as G
 import ./search_law.bend as Lw
 import ./search_class.bend as Cl
 import ./search_close.bend as Cs
+import ../../Shared/ctrl.bend as Ct
+import ./rest.bend as Y
 
 # Search: ways to build a goal
 # ============================
@@ -99,12 +101,22 @@ def Way.open(w: Way) -> U32:
       0
 
 # w before the ways with fewer terms that are not known, so that the best one comes last. n: how many it has
+def Way.put.go(ws: List<&2, Way>, here: Bool, +w: Way, +n: U32) -> List<&2, Way>:
+  match ws here:
+    case ws True{}: Con{w, ws}
+    case Nil{} False{}: Con{w, Nil{}}
+    case Con{+v, Nil{}} False{}: Con{v, Con{w, Nil{}}}
+    case Con{+v, Con{+v2, +rest2}} False{}: Con{v, Way.put.go(Con{v2, rest2}, U32.is_le(Way.open(v2), n), w, n)}
+
 def Way.put(ws: List<&2, Way>, +w: Way, +n: U32) -> List<&2, Way>:
   match ws:
-    case Nil{}:
-      Con{w, Nil{}}
-    case Con{+v, +rest}:
-      Bool.pick(List<&2, Way>, U32.is_le(Way.open(v), n), Con{w, Con{v, rest}}, Con{v, Way.put(rest, w, n)})
+    case Nil{}: Con{w, Nil{}}
+    case Con{+v, +rest}: Way.put.go(Con{v, rest}, U32.is_le(Way.open(v), n), w, n)
+
+def Rule.put.mv(skip: Bool, +mv: List<&2, Way>, +e: U32, +t: U32, +rts: List<&2, U32>, +self: U32, +open: U32) -> List<&2, Way>:
+  match skip:
+    case True{}: mv
+    case False{}: Way.put(mv, Way.rule{e, t, rts, U32.add(self, 2)}, open)
 
 def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, +out: List<&2, Way>) -> Ways:
   match ws:
@@ -113,11 +125,12 @@ def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, 
     case Con{+w, rest}:
       G.Terms.on(Ways, Cs.Way.terms(w, q), q => +ts =>
       +open = Terms.open(ts)
-      +w: Way = Way.rule{e, t, List.reverse(&2, U32, ts), self}
+      +rts = List.reverse(&2, U32, ts)
+      +w: Way = Way.rule{e, t, rts, self}
       # a rule with arguments that the goal does not give comes twice: with meta variables, and with a guess from the
       # context for each one (self + 2)
       +mv: List<&2, Way> = Way.put(out, w, open)
-      Rule.put(rest, q, e, t, self, Bool.pick(List<&2, Way>, Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), mv, Way.put(mv, Way.rule{e, t, List.reverse(&2, U32, ts), U32.add(self, 2)}, open))))
+      Rule.put(rest, q, e, t, self, Rule.put.mv(Bool.or(U32.is_zero(open), U32.is_eq(self, 1)), mv, e, t, rts, self, open)))
 
 # the term e of the type t, whose end under n binders is c, for the goal of the node x; or of the nodes x and y, for an
 # equation. out: the ways before, the best one last
@@ -133,14 +146,20 @@ def Rule.ways(q: K.Q, +e: U32, +t: U32, +c: U32, +n: U32, +self: U32, +x: U32, +
       Lw.Ways.on(Ways, Lw.Match(4096n, q, Lw.Work.at{b, y}, ws), q => +ws =>
       Rule.put(ws, q, e, t, self, out))))))
 
+def Way.seen.go(ws: List<&2, Way>, hit: Bool, +e: U32) -> Bool:
+  match ws hit:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{Way.rule{+f, _, _, _}, rest} False{}: Way.seen.go(rest, U32.is_eq(f, e), e)
+    case Con{_, rest} False{}: Way.seen.go(rest, False{}, e)
+
 def Way.seen(ws: List<&2, Way>, +e: U32) -> Bool:
-  match ws:
-    case Nil{}:
-      False{}
-    case Con{Way.rule{+f, _, _, _}, rest}:
-      Bool.or(U32.is_eq(f, e), Way.seen(rest, e))
-    case Con{_, rest}:
-      Way.seen(rest, e)
+  Way.seen.go(ws, False{}, e)
+
+def Chain.skip(skip: Bool, +out: List<&2, Way>, +k: U32) -> Bool:
+  match skip:
+    case True{}: True{}
+    case False{}: Way.seen(out, S.Ref.ref(k))
 
 # the laws of the entry i and those after it, the ones that end as the goal does
 def Chain(n: Nat, q: K.Q, +i: U32, +root: U32, +place: U32, +x: U32, +y: U32, +most: U32, +out: List<&2, Way>) -> Ways:
@@ -161,7 +180,7 @@ def Chain(n: Nat, q: K.Q, +i: U32, +root: U32, +place: U32, +x: U32, +y: U32, +m
         # each law once, by any entry: a side as it stands or evaluated, or a premise of a law whose end says what a
         # variable is
         K.On(Ways, Lw.End.first(q, c), q => +first =>
-        K.If(Ways, Bool.or(U32.is_lt(place, at), Bool.or(Way.seen(out, S.Ref.ref(k)), Bool.and(U32.is_zero(y), S.Ref.is(c, S.K.EQL())))), q,
+        K.If(Ways, Chain.skip(Bool.or(U32.is_lt(place, at), Bool.and(U32.is_zero(y), S.Ref.is(c, S.K.EQL()))), out, k), q,
           q => Chain(p, q, next, root, place, x, y, most, out),
           q => K.Type.of(Ways, q, k, q => +t =>
           Ways.on(Ways, Rule.ways(q, S.Ref.ref(k), t, c, n, Bool.pick(U32, U32.is_eq(k, root), 1, 0), x, y, out), q => +out =>
@@ -189,12 +208,19 @@ def Rules.head(q: K.Q, +h: U32, +x: U32, +y: U32, +out: List<&2, Way>) -> Ways:
     K.On(Ways, K.Q.get(q, K.Reg.ways()), q => +most =>
     Chain(4096n, q, i, root, place, x, y, most, out))))))
 
+def Is.in.go(hs: List<&2, U32>, hit: Bool, +h: U32) -> Bool:
+  match hs hit:
+    case _ True{}: True{}
+    case Nil{} False{}: False{}
+    case Con{+g, rest} False{}: Is.in.go(rest, U32.is_eq(g, h), h)
+
 def Is.in(hs: List<&2, U32>, +h: U32) -> Bool:
-  match hs:
-    case Nil{}:
-      False{}
-    case Con{+g, rest}:
-      Bool.or(U32.is_eq(g, h), Is.in(rest, h))
+  Is.in.go(hs, False{}, h)
+
+def Heads.add.if(zero: Bool, +hs: List<&2, U32>, +h: U32) -> List<&2, U32>:
+  match zero:
+    case True{}: hs
+    case False{}: Bool.pick(List<&2, U32>, Is.in(hs, h), hs, Con{h, hs})
 
 # the heads of the term t, as it stands and evaluated, that are not in hs
 def Heads.of(q: K.Q, +t: U32, +hs: List<&2, U32>) -> G.Terms:
@@ -203,8 +229,8 @@ def Heads.of(q: K.Q, +t: U32, +hs: List<&2, U32>) -> G.Terms:
     q => K.On(G.Terms, Lw.Head(1024n, q, t), q => +h =>
     K.On(G.Terms, K.Q.norm(q, t), q => +v =>
     K.On(G.Terms, Lw.Head(1024n, q, v), q => +g =>
-    +hs2 = Bool.pick(List<&2, U32>, Bool.or(U32.is_zero(h), Is.in(hs, h)), hs, Con{h, hs})
-    G.Terms{q, Bool.pick(List<&2, U32>, Bool.or(U32.is_zero(g), Is.in(hs2, g)), hs2, Con{g, hs2})}))))
+    +hs2 = Heads.add.if(U32.is_zero(h), hs, h)
+    G.Terms{q, Heads.add.if(U32.is_zero(g), hs2, g)}))))
 
 def Rules.heads(hs: List<&2, U32>, q: K.Q, +x: U32, +y: U32, +out: List<&2, Way>) -> Ways:
   match hs:
