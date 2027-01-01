@@ -466,8 +466,8 @@ def fed.of(+most: U32, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +z: Mm.Bu
       Inl{e}
     case Inr{Inl{Tuple{_, Tuple{+k, Tuple{Tuple{pz, pw}, _}}}}}:
       Inr{Inr{(k, (pz, pw))}}
-    case Inr{Inr{Tuple{v3, _}}}:
-      Inr{Inl{v3}}
+    case Inr{Inr{Tuple{v3, Tuple{_, Tuple{_, un}}}}}:
+      Inr{Inl{(v3, un)}}
 
 def fed(+two: Nat, +most: U32, +n: Nat, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +c: Md.Cfg, +ts: Fw.Rs(), +gs: Fw.Grants(), +xs: Md.Bytes(), +qs: Md.Bytes(), +d: S.Cpu, +w: Mm.Buffers, h: To.paid(two, most, n, hs, m, v, c, ts, gs, xs, qs, d, w)) -> F.Fed(most, Mk.Step(c, most), v, w):
   (+us2, h1) = h

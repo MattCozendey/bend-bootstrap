@@ -160,7 +160,7 @@ def ran(module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +ask
     case Inr{Tuple{m, Tuple{+v, Tuple{+g, +b}}}}:
       answered(module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left, order, ts, gs, ds, gr, r, a, m, v, b, g, Tuple{ds, Tuple{Sv.Spirv.answer(gs), Tuple{Sv.Spirv.turn(ts), Tuple{v, Tuple{Tuple{b0, ask}, Tuple{Tuple{gv, g}, {==}}}}}}})
 
-def host.use(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers, g: L.Works.host.goes(z, s, r, e, w, a, c, x, n, bs), +fine: X.Fixed.fine(z), +gv: Br.Driver.gives(X.Fixed.driver(z), x), +fw: L.Epoch.few(e), m: N.Means(X.Turn.of(z, s, r, e, w), a), +bt: Gc.And(N.Between(X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs)), X.Ranked(c, z, X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs))), +ask: X.Asked(z, s, Mm.Buffers.settle(bs)),
+def host.use(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers, g: L.Works.host.goes(z, s, r, e, w, a, c, x, n, bs), +fine: X.Fixed.fine(z), +gv: Br.Driver.gives(X.Fixed.driver(z), x), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w)), m: N.Means(X.Turn.of(z, s, r, e, w), a), +bt: Gc.And(N.Between(X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs)), X.Ranked(c, z, X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs))), +ask: X.Asked(z, s, Mm.Buffers.settle(bs)),
   +kp: L.Kept(z, Mm.Buffers.settle(bs))) -> L.Works.host.after(z, s, r, e, w, a, c, x, n, bs):
   g(fine)(gv)(fw)(m)(bt)(ask)(kp)
 
@@ -174,5 +174,5 @@ def host(module: L.Module.law(), rule: L.Works.host.law(), +z: X.Fixed, +t: Nat,
       +b2 = {(%tw : N.Between(t0, a, _); bw) : N.Between(t0, a, Mm.Buffers.settle(ds))}
       +as2 = {(%tw : X.Asked(z, s, _); ask) : X.Asked(z, s, Mm.Buffers.settle(ds))}
       ran(module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left, order, ts, gs, ds, gr, Tuple{wh, Tuple{fine, Tuple{fw, cn}}}, a, b2, as2, gives(z, gs, gr),
-        host.use(z, s, X.Bank(odd), e, w0, a, c, Sv.Spirv.answer(gs), Sv.Spirv.turn(ts), ds, rule(z)(s)(X.Bank(odd))(e)(w0)(a)(c)(Sv.Spirv.answer(gs))(Sv.Spirv.turn(ts))(ds), fine, gives(z, gs, gr), few(e, w0, fw), m,
+        host.use(z, s, X.Bank(odd), e, w0, a, c, Sv.Spirv.answer(gs), Sv.Spirv.turn(ts), ds, rule(z)(s)(odd)(e)(w0)(a)(c)(Sv.Spirv.answer(gs))(Sv.Spirv.turn(ts))(ds), fine, gives(z, gs, gr), fw, m,
           Tuple{b2, (%tw : X.Ranked(c, z, t0, a, _); rk)}, as2, Tuple{(%tw : X.Sized(z, _); sz), (%tw : S.Control.is(_, 1, 1); ct)}))
