@@ -77,6 +77,21 @@ def placed(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, len: Ly
       Lk2.rest.of(Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, nn, m,
         (Ly.bodies.link.at(Lk2.All(bs, forks), Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, m, 5, Lk2.lens(bs, forks, len), l), Nu.places.of(Lk2.All(bs, forks), Lk2.Labels(bs, forks), ms, d)))))
 
+# the function Turn.out is at its place
+def turn.of(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, h: K.P2(Ly.BodiesCode(Con{Lk2.Turn(), bs}, Lk2.Nums(bs, forks, ms), m, Lk2.TurnAt(bs, forks)), Nu.PlacesAt(Con{Lk2.Turn(), bs}, Lk2.TurnAt(bs, forks), Lk2.Nums(bs, forks, ms)))) ->
+  K.P2(De.Code(De.Link.words(Ly.Body.ws(Lk2.Turn()), Lk2.Nums(bs, forks, ms), Nil{}), m, Lk2.TurnAt(bs, forks)), Re.Place.at(Lk2.Nums(bs, forks, ms), Lk.Fn.turn(), Lk2.TurnAt(bs, forks))):
+  ((x, _), (p, _)) = h
+  (x, p)
+
+def turn.placed(+bs: Bodies(), +forks: Bool, +ms: Re.Marks(), +m: Mm.Buffers, len: Ly.BodiesLen(bs), d: Nu.DistinctKeys(Lk2.All(bs, forks)), h: De.Code(Lo.Code(Lk2.Two(bs), Lk2.Linked(bs, forks)), m, 0)) ->
+  K.P2(De.Code(De.Link.words(Ly.Body.ws(Lk2.Turn()), Lk2.Nums(bs, forks, ms), Nil{}), m, Lk2.TurnAt(bs, forks)), Re.Place.at(Lk2.Nums(bs, forks, ms), Lk.Fn.turn(), Lk2.TurnAt(bs, forks))):
+  (_, (_, (_, (_, (_, l))))) = h
+  +nn = Lk2.Nums(bs, forks, ms)
+  turn.of(bs, forks, ms, m,
+    K.p2.snd(De.Code(De.Link.words(Ly.Body.ws(Lk2.Boot(Lk2.Top(bs), forks)), nn, Nil{}), m, 88), K.P2(Ly.BodiesCode(Con{Lk2.Turn(), bs}, nn, m, Lk2.TurnAt(bs, forks)), Nu.PlacesAt(Con{Lk2.Turn(), bs}, Lk2.TurnAt(bs, forks), nn)),
+      Lk2.rest.of(Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, nn, m,
+        (Ly.bodies.link.at(Lk2.All(bs, forks), Lk2.Places(bs, forks), Lk2.Labels(bs, forks), ms, m, 5, Lk2.lens(bs, forks, len), l), Nu.places.of(Lk2.All(bs, forks), Lk2.Labels(bs, forks), ms, d)))))
+
 # The environment of the source
 # -----------------------------
 
