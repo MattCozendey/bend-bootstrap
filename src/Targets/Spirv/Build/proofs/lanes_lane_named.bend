@@ -52,7 +52,7 @@ def Called.grown(+h: L.Here, +b: S.All, +i: N.Far, +w: Me.St) -> Type:
 
 # THE STATE BEHIND THE OPERATION. c: what comes in this pass
 def Called.at(+c: Sh.Code, +h: L.Here, +z: Me.St, +ds: S.Cells, +b: S.All, +i: N.Far, +w: Me.St) -> Type:
-  N.Means(L.Here.t(h), b) & Called.grown(h, b, i, w) & Gc.And(Called.vars(c, h, z), Gc.And(Called.runs(h, z, w), Called.open(h, z, ds, b, i, w)))
+  N.Means(L.Here.t(h), b) & Lc.Called.moved(h, b, i, C.St.bs(w)) & Gc.And(Called.vars(c, h, z), Gc.And(Called.runs(h, z, w), Called.open(h, z, ds, b, i, w)))
 
 # What may come
 # -------------
@@ -89,7 +89,7 @@ def Shows.at() -> Type:
 def Named(+c: Sh.Code, +h: L.Here, +z: Me.St) -> Type:
   Sigma<&2, &1, S.Cells, ds => Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => Sigma<&2, &1, Me.St, w => Called.at(c, h, z, ds, b, i, w)>>>>
 
-def named.cells(+c: Sh.Code, +h: L.Here, +z: Me.St, +b: S.All, +i: N.Far, +w: Me.St, me: N.Means(L.Here.t(h), b), gr: Called.grown(h, b, i, w), +v: Called.vars(c, h, z), +r: Called.runs(h, z, w), +op: L.Open.far(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w)),
+def named.cells(+c: Sh.Code, +h: L.Here, +z: Me.St, +b: S.All, +i: N.Far, +w: Me.St, me: N.Means(L.Here.t(h), b), gr: Lc.Called.moved(h, b, i, C.St.bs(w)), +v: Called.vars(c, h, z), +r: Called.runs(h, z, w), +op: L.Open.far(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w)),
   k: Hp.Ex(S.Cells, cs => Gc.And(Nx.Open.with(i, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), cs), Lc.Starts(L.Here.t(h), L.Here.l(h), b, cs, C.St.bs(w), z))),
   +m: Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)), Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(True{}, L.Here.l(h), i)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), We.Seen(L.Here.two(h), b, C.St.bs(w)), We.Left(L.Here.most(h), i), C.St.bs(w)))))) -> Named(c, h, z):
   (+ds, +o) = k
