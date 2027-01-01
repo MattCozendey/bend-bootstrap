@@ -222,7 +222,11 @@ def there(+cs: Mm.Buffers, +b: U32, h: M.Whole(cs, b)) -> There(cs, b):
   (+n, (s, p)) = h
   there.of(Mm.Buffers.at(cs, b), n, s, p)
 
-def four(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +o: B.Says, +xs: Md.Bytes(), +x: Maybe<&2, Nat>, +most: U32, +t: U32, +f: A.Fits(N.Prog.two(g)), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, N.Prog.two(g), Fs.Saves(z, w)), +st: S.Control.is(w, 0, 4), pg: Ca.Pages(4, w),
+def pages.of(+q: U32, +w: Mm.Buffers, h: Ca.Pages(q, w)) -> Ca.Grows(q, w):
+  (_, a) = h
+  a
+
+def four(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +o: B.Says, +xs: Md.Bytes(), +x: Maybe<&2, Nat>, +most: U32, +t: U32, +f: A.Fits(N.Prog.two(g)), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, N.Prog.two(g), Fs.Saves(z, w)), +st: S.Control.is(w, 0, 4), pg: Ca.Grows(4, w),
   +hm: S.Yes(U32.is_lt(most, 65536)), +n1: U32, +n2: U32, +s1: {W.Size(w, 1) == Some{n1} : Mu()}, +s2: {W.Size(w, 2) == Some{n2} : Mu()}, +e1: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(cs, 1) : MB()}, +e2: {Mm.Buffers.at(w, 2) == Mm.Buffers.at(cs, 2) : MB()}, m1: There(cs, 1), m2: There(cs, 2), n: Ca.Stands(g, fx, s, z, w)) -> Four(g, fx, s, cs, o, xs, x, most, t):
   match pg m1 m2:
     case Inl{e} _ _:
@@ -253,7 +257,7 @@ def of.status(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +
     case Inr{+e}:
       +eq = {is.status(z, w, cs, N.Prog.two(g), f, g5, h, q, 4n, st, e) : {q == 4 : U32}}
       %Equal.sym(Nat, B.Status(cs), 4n, e) : Answer(Bh.Host.does(_, cs, o, xs, x, most), g, fx, s, t, cs)
-      four(g, fx, s, z, w, cs, o, xs, x, most, t, f, g5, h, (%eq : S.Control.is(w, 0, _); st), (%eq : Ca.Pages(_, w); pg), hm, n1, n2, s1, s2, e1, e2, m1, m2, n)
+      four(g, fx, s, z, w, cs, o, xs, x, most, t, f, g5, h, (%eq : S.Control.is(w, 0, _); st), pages.of(4, w, (%eq : Ca.Pages(_, w); pg)), hm, n1, n2, s1, s2, e1, e2, m1, m2, n)
 
 def view.at(+v: Mm.Buffers, +cs: Mm.Buffers, +tw: Nat, h: S.View.of(cs, 0n, tw, v)) -> {Mm.Buffers.at(v, 1) == Mm.Buffers.at(cs, 1) : MB()}:
   (_, (_, (x, _))) = h

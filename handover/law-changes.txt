@@ -442,11 +442,14 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
  J27 Turns.law (lanes_turns.bend): THE FUNCTION OF THE CALL IS THERE, AND A HELPER COMES TO THE NEXT CALL OR GIVES UP.
     a) Fresh says There(bs, c) too: Flow is not stuck at a call of a block (Fl.Way.fun with the other flag). It is a premise for c and a part of the result for d.
        Why  At such a call the code in Native takes another number of words. The run of Native traps there, and a machine that stood at the start of the code would run it: Turns.law was false. No lane is there: the jump to it stops with a 6.
-       Who gives it: of d, Turns.law, by LEMMA on of lanes_there.bend (the run comes to d, so the code is there). Of the call of a lane in the state, the state (S.Point.suits, where is_good is): not yet done, it needs the clause There(bs, c).
+       Who gives it: of d, Turns.law, by LEMMA on of lanes_there.bend (the run comes to d, so the code is there). Of the call of a lane in the state, the state: see e).
     b) Helper.calls and Helper.ends ask nothing of the arrays in k or r. They say: the lane comes to d, or to r, or it gives up on the way. So Made and Helper.traps are gone.
        Why  Before, one had to decide if two memories have the same arrays. The code on the way decides it at once: an instruction of an array is there, or not.
     c) Next.call, Next.end and what they use are those of lanes_block.bend. lanes_turns.bend had a second copy, with the same text.
     d) Call of lanes_road.bend: the lane comes to the next call, or a collection was on the way (Returned). After a collection it may have fewer watched frames, and then Next is false.
+    e) THE STATE SAYS IT TOO. There and Is.stuck are in lanes_state.bend now, and Call.suits(bs, c) is is_good(c) and There(bs, c). It stands in place of is_good(c) for the call of a lane that runs (Point.suits), for the call that waits for its check (Check.comes), for the
+       call of a lane that is about to jump (N.Lane.jumps), for the first call (Arrives of lanes_boots.bend, Calls of lanes_solo_call.bend, Start.law of lanes_end.bend), and for the next call d in the laws of the jumps (lanes_tasks, lanes_far, lanes_past, lanes_wrong, lanes_jump_tasks and what rests on it).
+       Who gives it: for a call that gives a value to a frame, also of a taken offer or behind a return, nobody has to: LEMMAS gives and suits of lanes_there_gives.bend (Flow is stuck at a block only when a function gets its argument). For each other next call, Meets.law (Here of lanes_meets.bend has Fresh).
     Judged: lanes_there 1459, lanes_road_law (LEMMA road: Road.law from Turns.law, Kept.next.law and Done.law) 4031 found, 0 refused, 0 unknown.
  J28 Hop of lanes_meets.bend, Ends.call of seen_law/lanes_block.bend, lanes_kept_rule.bend and lanes_kept_next.bend, Round of seen/sim_round.bend and kept_ends.bend: MORE IS SAID.
     new  Keeps(bs, c) of src/Compiler/Select/proofs/sim_below.bend, new: the step of the call c has the frames below c, and maybe some above them.
@@ -579,6 +582,24 @@ W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.b
     Why  Counterexample without it: the lane 1 waits for the id X, which the task of the lane 2 owns, and the word 2 of X is 3 from before. Each old clause holds.
          The lane 1 finds the 3 and gives up: it writes 1 into its flag of X. But N.Flags.now wants 0 in both flags of an id that is owned, so After.law of the way leaves is false there.
     Held Record.flags writes 0 into the words before an offer is shown, also in a used slot. A result is written in the turn in which the task ends, and the other half at the start of the next one. The first task owns nothing.
+ W3 Ca.Next.law (lanes_solo_call.bend), one turn of the first module behind a call, which was open: THREE MORE PREMISES, each of them known where the law is used. Stands has one more clause.
+    new  The frames fit in 32 bits (Ac.Fits), the program is in the buffer 3 (B.Code.there), and the control is placed (S.Placed). Stands and Fresh of lanes_solo_call.bend, and the premises of Behind.law of lanes_call_law.bend, say B.Code.there too.
+    Why  Counterexample: a state right at a call, with an empty buffer 3. Each clause of the old premises holds, for none speaks of the buffer 3. The turn reads no instruction, so it gives no state, and the law asks for one.
+    Held The dispatch before it has the program from X.Coded (lanes_x2_dispatch.bend). A turn and the host write nothing in the buffer 3, so the next dispatch has it too.
+ W4 Ca.Next.law (lanes_solo_call.bend, open): LESS IS PROMISED about where a turn starts, and MORE about its status.
+    new  Calls says that the call is not Ss.Call.done (Live). So Stand, Stands and Fresh speak only of a turn of the program that is not over. The result of the law stays: B.Arrives may be at Call.done.
+         Behind one turn (Stepped) and at the first call (enter) there are two cases, Behind: Fresh, or Over: the machine is at Call.done of some value, with the program in the buffer 3.
+    Why  Counterexample to the old text: at Call.done the machine asks the host, and behind the input it comes to the first call of the NEXT turn. That is not in the call, and it is no call of the turn that starts at s, so neither result of the law holds.
+    new  Pages says that the status of the turn is 0, 4, 5 or 6 (Status).
+    Why  First.host.law has to know it behind a call, and no clause said it. The statuses 1, 2 and 3 come only from Rt.done and the start of a program.
+ W5 Ca.Next.law (lanes_solo_call.bend, open): ONE MORE PREMISE. Ca.Home(g, fx, v) stands where B.Code.there(g, fx, v) stood: besides, control is the slice of the lane, and the memory and the arrays have whole pages, fewer than 2^16 (Ca.Sized).
+         Stands, Fresh and Over say the same of the place where the lane is. Behind.law of lanes_call_law.bend has Home too, in place of Code.there and B.Memory.
+    Why  Counterexample: a state right at a call, with a memory or arrays of a length that is no whole number of pages. The machine asks for more pages by the word that counts them, and the host adds whole pages to what there is, so Native's run and the machine do not
+         have the same words at the end. The law of the road (Buffers.fit of lanes_turns.bend) asks for these lengths.
+    Held The host gives whole pages (Up.Paged), and a turn changes no length. lanes_solo_serve.bend shows it behind an answer.
+ W6 B.Came (lanes_boots.bend) for the first module (plain): MORE IS SAID of the way to the call. Before: some turns may come between the call and the place where the lane is. Now: none, only one answer of the host, and no turn reads what it wrote (Mute). For the lanes the text means the same.
+    Why  Each step of a way of the first module is one turn, and the way ends at the call itself. With turns between them the last call of the turn of the program could be passed, and no law says what comes behind it.
+         The host gives memory that nobody asked for only when the lanes want it (Break.grown), and the first module has no lanes.
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
@@ -589,6 +610,7 @@ O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). 
     Who gives it: head.no of lane_enter.bend. The program has the scan and the slide under their names, their code does not begin with the question for room, and that of a function with a head does. So goes.eq and goes.pass have the same premises as before.
  O3 Gone, for the same reason; nothing used them: go and fun (seen/own_tree_kit.bend), fn.run (seen/plain_rt_kit.bend), fix.ret, fix.none and fix.more (seen/sim_call.bend), gives and part.runs (seen/own_rt_list.bend), fun.code (plain_gc_steps.bend of seen_col and seen_far).
     The same names with free. before them say it for a function without a mark.
+
  O4 Gone from seen_col, for the same reason: the lemmas that went through the scan and the slide step by step (plain_gc_pass, plain_gc_slide, plain_gc_scan, plain_gc_look; slide.end to slide.step of plain_lane_slide.bend), and plain_gc_move, plain_gc_done and plain_gc_fresh, which only those files used.
     Why  Counterexample: each step is a jump of the function to itself. Where no mark may be the checked run finds no such function and is wrong, so after one step it is not the run from the next word.
     Now  One proof for the whole call: mark.run of plain_gc_all.bend (the scan) and slide.run of plain_lane_slide.bend, with fun.mark of mark_call.bend. scan.all has the text that it had.
@@ -601,3 +623,23 @@ X11 One.like of lanes_x2.bend (the state of the first module: the real buffers a
     new  behind the end of control both have only 0 in the tree of its words (Zeros of lanes_control_zero.bend), and control has whole pages
     Why  The program of one lane may ask for pages of control at its start. Then the new words of both must be the same. Nothing said what the tree has behind the end: put a 5 there on one side, and the two differ behind the answer.
     Who gives it: the start (Spirv.first has control with no words), each run of a module (LEMMA run of lanes_control_zero.bend), each answer of the host (lanes_x2_both.bend).
+ O7 Task.went of src/Targets/Spirv/Build/proofs/lanes_went.bend, the step of one task by n steps of Flow (proofs only, nothing in frozen/). Before: new offers only with n >= 1, and with n = 0 no new offer.
+    Now  n >= 1 as before. With n = 0 (Task.over) one of two: no new offer, and Point.passes does not grow; or new offers, and Point.passes is less by 1 or more. Point.passes of a task that waits is 2, the most of any call, and was 0.
+    Why  Counterexample: a call Rt.eval goes over into Rt.apply, or Rt.apply into a function, with no step of Flow (Goes.over of sim_then.bend). The lane then makes the offers of that call in the same pass, so they are new with n = 0.
+         Why 2 for a task that waits: it goes on with its call beside with n = 0, and that call may be one of Rt.eval. A task comes to wait only with n >= 1.
+    Rank The cost of a job and of the program is 3 * steps + passes, and was the steps (Costs of lanes_costs.bend). It falls with each step and with each go. An offer starts at the enter of a frame, where no go is left, so it costs at most 3 * steps of its task.
+         Cap of lanes_rank.bend has Limit(b) = 2 + 3 * b in place of b. The names and the arguments of Rank, Cap, Top, Left and Went are as before, and so are the texts of went, begins, turned and answered.
+
+G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Build/proofs). The program did not change.
+ G1 Called.by of lanes_lane_call.bend, the state behind the operation of a jump: MORE IS SAID, and with it Behind.law (open, of the owners of the jumps) has to give more. Halts.law, Wants.law and Shows.law take more, and give the same.
+    old  Went from the start of the turn to the state that the lane would save if nothing more came in this pass
+    new  beside it Grown (lanes_grown.bend): Went also to this state with any more offers ds of the lane's task, and with any words v that count as the saved ones do (Counts), where each lost offer stays lost. The offers are as W.Task.new
+         wants them: 8 at most, and the open ones wait on the frames of the task.
+    Why  Counterexample to Shows.law with the old text, by reading: Show runs in the pass of the jump and makes new offers. W.Task.went allows new offers only in the step in which the task itself went on. But that step is inside of the old
+         Went, and ends at the state without them; a step from there to the state with them has n = 0. So L.Goal was false for each lane that offers a call.
+    Who gives it: LEMMA next of lanes_grown_next.bend, from the steps of the task (Stepped), with the premises of `next` of lanes_went_next.bend. LEMMA behind puts it behind what the lane did before, and LEMMA gone is for the way back to a checkpoint.
+ G2 The other half is O7, Task.went: a call that goes over into another one (Goes.over) has n = 0, and may have new offers too. `next` takes both: a step of Flow or more, or a call that goes over.
+ O8 exec, woke, step, jump and call of src/Targets/Spirv/Link/proofs/ruled_lead.bend, the one instruction in front of the code of a function (proofs only, nothing in frozen/). step, woke and exec: ONE MORE PREMISE, Qr.Free(two, m, pc). The state behind them also says that the words of the collector are as they were (Keeps).
+    jump and call: two more premises, that the function is not rt 11 or rt 12 and that no collection is half done (Done). Done holds behind them too (JumpDone, CallDone).
+    Why  Counterexample: the word at pc is the mark of the scan or of the slide (189), and a collection is half done. Then the rule does the whole scan or slide in one step (Mk.Sure.Step), and the next place is not pc + d with the same state.
+    Who gives it: the callers in ruled_ins.bend and its parts know that the collection is done. A call of rt 11 or rt 12 has a step of its own there.
