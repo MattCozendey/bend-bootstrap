@@ -1251,3 +1251,8 @@ V6 F.Heeds, F.Fed and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend,
    old  Heeds: the word Next. Fed, at the arrays: the lane asked for the buffer 2. A side with a step of the model says nothing of the pages before and behind it, and a side end nothing of waits
    new  Heeds: also Run is 1, and the model has a request behind it. Fed, at the arrays: also the word 38 of the model is Untold. Each side with a step of the model says also Swells: with a host the memory has p pages before the step and q behind it, and p <= q. A side end says also that no answer waits
    Why  The walk (Ways.hops.law) needs that a turn of the model is no end of a dispatch, and that the numbers of pages never fall. LEMMA swells of lanes_follow_swells.bend shows the last one for each step of the model.
+
+V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law and Road.law in the conclusion, and Arrived of lanes_meets.bend, so First.law there (J54, asked by joins): THE LAWS SAY MORE.
+   old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
+   new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
+   Who shows it  Turns.law (open). Road.law and First.law of lanes_meets.bend pass it on (proven)
