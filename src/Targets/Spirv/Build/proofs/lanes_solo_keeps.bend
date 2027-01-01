@@ -140,7 +140,7 @@ def above(+two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +
 
 def above.one(+nu: Lr.Nums, +two: Nat, y: S.Cpu, +w: Mm.Buffers, +k: Nt.Wd, h: Qt.Returns(nu, two, y, w, k)) -> N.Above(y):
   match y h:
-    case S.Cpu{_, _, _, +sp, _} Tuple{_, Tuple{_, Tuple{_, Tuple{+e, _}}}}:
+    case S.Cpu{_, _, _, +sp, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e, _}}}}}}}:
       %Equal.sym(U32, sp, 1, e) : {U32.is_eq(_, 0) == False{} : Bool}
       {==}
 
