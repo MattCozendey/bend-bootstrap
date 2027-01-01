@@ -964,16 +964,16 @@ def m.run(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +for
     case None{} _ _ _:
       ({==}, Unit{})
 
-def call.if(b: Bool, +lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, +e: {(marks && Ck.Is.bulk(f)) == b : Bool}, +fit: Fit(p, s), go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> @+fit: Fit(p, s) -> Both(p, go(ws)(s), go2(ws)(s))) -> Both(p, Ck.Call.if(b, Ck.Rule{lo, seen, off, shut, forks, marks}, f, ws, s, all, go), Ck.Call.if(b, High(lo, seen, off, shut, forks, marks, p, n9), f, ws, s, all, go2)):
+def call.if(b: Bool, +lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, +e: {(Ck.Is.bulk(f) && marks) == b : Bool}, +fit: Fit(p, s), go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> @+fit: Fit(p, s) -> Both(p, go(ws)(s), go2(ws)(s))) -> Both(p, Ck.Call.if(b, Ck.Rule{lo, seen, off, shut, forks, marks}, f, ws, s, all, go), Ck.Call.if(b, High(lo, seen, off, shut, forks, marks, p, n9), f, ws, s, all, go2)):
   match b:
     case True{}:
-      m.run(lo, seen, off, shut, forks, marks, p, n9, Bm.Fn.entry(f, ws, s), s, Bm.Fn.writes(f, ws, s), all, Bk.sized(f, ws, s, K.and.r(marks, Ck.Is.bulk(f), e)), fit, go, go2, h)
+      m.run(lo, seen, off, shut, forks, marks, p, n9, Bm.Fn.entry(f, ws, s), s, Bm.Fn.writes(f, ws, s), all, Bk.sized(f, ws, s, K.and.l(Ck.Is.bulk(f), marks, e)), fit, go, go2, h)
     case False{}:
       h(ws)(s)(fit)
 
 # a call, also one that comes to a mark
 def call(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, +fit: Fit(p, s), go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> @+fit: Fit(p, s) -> Both(p, go(ws)(s), go2(ws)(s))) -> Both(p, Ck.Call.run(Ck.Rule{lo, seen, off, shut, forks, marks}, f, ws, s, all, go), Ck.Call.run(High(lo, seen, off, shut, forks, marks, p, n9), f, ws, s, all, go2)):
-  call.if(marks && Ck.Is.bulk(f), lo, seen, off, shut, forks, marks, p, n9, f, ws, s, all, {==}, fit, go, go2, h)
+  call.if(Ck.Is.bulk(f) && marks, lo, seen, off, shut, forks, marks, p, n9, f, ws, s, all, {==}, fit, go, go2, h)
 
 def named.same(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, +fs: List<&2, Nt.Fun>, m: Maybe<&2, Nt.Fn>) -> {Ck.Plain.named(Ck.Rule{lo, seen, off, shut, forks, marks}, fs, m) == Ck.Plain.named(High(lo, seen, off, shut, forks, marks, p, n9), fs, m) : Maybe<&2, Nt.Fun>}:
   match m:

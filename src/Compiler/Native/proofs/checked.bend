@@ -205,11 +205,14 @@ def Is.bulk(f: Nt.Fn) -> Bool:
     case Nt.Fn.def{_, _, _}:
       False{}
 
-# f has a mark that the rule asks about
-def Marked(o: Rule, +f: Nt.Fn) -> Bool:
+def Rule.asks(o: Rule) -> Bool:
   match o:
     case Rule{_, _, _, _, _, m}:
-      m && Is.bulk(f)
+      m
+
+# f has a mark that the rule asks about. The function comes first: one without a mark is so for each rule
+def Marked(o: Rule, +f: Nt.Fn) -> Bool:
+  Is.bulk(f) && Rule.asks(o)
 
 # the function f, when it has no mark
 def Plain.find(+o: Rule, +fs: List<&2, Nt.Fun>, +f: Nt.Fn) -> Maybe<&2, Nt.Fun>:

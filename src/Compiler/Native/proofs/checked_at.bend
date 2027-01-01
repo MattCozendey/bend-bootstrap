@@ -16,11 +16,8 @@ def Fs() -> Data:
   List<&2, Nt.Fun>
 
 def unmarked(o: Ck.Rule, +f: Nt.Fn, no: No(f)) -> {Ck.Marked(o, f) == False{} : Bool}:
-  match o:
-    case Ck.Rule{_, _, _, _, _, True{}}:
-      no
-    case Ck.Rule{_, _, _, _, _, False{}}:
-      {==}
+  %Equal.sym(Bool, Ck.Is.bulk(f), False{}, no) : {(_ && Ck.Rule.asks(o)) == False{} : Bool}
+  {==}
 
 def find(+o: Ck.Rule, +fs: Fs(), +f: Nt.Fn, no: No(f)) -> {Ck.Plain.find(o, fs, f) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}:
   %Equal.sym(Bool, Ck.Marked(o, f), False{}, unmarked(o, f, no)) : {Bool.pick(Maybe<&2, Nt.Fun>, _, None{}, Nt.Fun.find(fs, f)) == Nt.Fun.find(fs, f) : Maybe<&2, Nt.Fun>}

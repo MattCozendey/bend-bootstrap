@@ -578,10 +578,8 @@ def mark.run(e: Maybe<&2, Bm.Entry>, -e2: Maybe<&2, Bm.Entry>, +ps: List<&2, Sp.
     case None{} _:
       Unit{}
 
-def bulk.of(o: Ck.Rule, +f: Nt.Fn, h: {Ck.Marked(o, f) == True{} : Bool}) -> {Ck.Is.bulk(f) == True{} : Bool}:
-  match o:
-    case Ck.Rule{_, _, _, _, _, +m}:
-      K.and.r(m, Ck.Is.bulk(f), h)
+def bulk.of(+o: Ck.Rule, +f: Nt.Fn, h: {Ck.Marked(o, f) == True{} : Bool}) -> {Ck.Is.bulk(f) == True{} : Bool}:
+  K.and.l(Ck.Is.bulk(f), Ck.Rule.asks(o), h)
 
 def paged.if(b: Bool, +o: Ck.Rule, +f: Nt.Fn, +e: {Ck.Marked(o, f) == b : Bool}, +ws: S.Ws(), +s: Nt.State, +all: Nt.Res, +aq: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, gq: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +l: Lp.Full(s, p),
   h1: Lp.Wide(aq, all, q, p), h2: @+ws: List<&2, Nt.Wd> -> @+t: Nt.State -> @+l: Lp.Full(t, p) -> Lp.Wide(gq(ws)(Lp.State.paged(t, q)), go(ws)(t), q, p)) -> Lp.Wide(Ck.Call.if(b, o, f, ws, Lp.State.paged(s, q), aq, gq), Ck.Call.if(b, o, f, ws, s, all, go), q, p):

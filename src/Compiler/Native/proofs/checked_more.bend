@@ -1091,7 +1091,7 @@ def r.goto.at(+d: Maybe<&2, Nt.Fun>, -d2: Maybe<&2, Nt.Fun>, h: Un(Nt.Fun, d, d2
 def marked(o: Ck.Rule, o2: Ck.Rule, mo: More(o, o2), +f: Nt.Fn) -> {Ck.Marked(o, f) == Ck.Marked(o2, f) : Bool}:
   match o o2 mo:
     case Ck.Rule{_, _, _, _, _, +marks} Ck.Rule{_, _, _, _, _, +marks2} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +e}}}}}:
-      %e : {(marks && Ck.Is.bulk(f)) == (_ && Ck.Is.bulk(f)) : Bool}
+      %e : {(Ck.Is.bulk(f) && marks) == (Ck.Is.bulk(f) && _) : Bool}
       {==}
 
 def s.find(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +fs: List<&2, Nt.Fun>, +f: Nt.Fn) -> {Ck.Plain.find(o, fs, f) == Ck.Plain.find(o2, fs, f) : Maybe<&2, Nt.Fun>}:
