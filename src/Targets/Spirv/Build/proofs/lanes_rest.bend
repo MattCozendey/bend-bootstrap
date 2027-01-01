@@ -83,17 +83,17 @@ def Recs.now(rs: Recs(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
 def Half.unread(+i: U32) -> Data:
   Gc.Alt({i == 9 : U32}, {i == 10 : U32})
 
-# The half 2 or 3 said that there is no value, and says so now
-def Half.none(+u: Mm.Buffers, +id: Nat, +i: U32, +x: U32) -> Data:
-  Gc.And(Gc.Alt({i == 2 : U32}, {i == 3 : U32}), Gc.And({U32.is_eq(x, 2) == False{} : Bool}, Hp.Ex(U32, y => Gc.And(S.Note.is(u, id, i, y), {U32.is_eq(y, 2) == False{} : Bool}))))
+# The halves 2 and 3: whether there is a value. The clauses of the values and of the quiet records speak of them, not those of the tasks
+def Half.none(+i: U32) -> Data:
+  Gc.Alt({i == 2 : U32}, {i == 3 : U32})
 
-# what a task that has a record of ids may see in rs: nothing, a half that nobody reads, or that there still is no value
+# what a task that has a record of ids may see in rs: nothing, a half that nobody reads, or whether there is a value
 def Recs.harmless(rs: Recs(), +ids: Nats(), +u: Mm.Buffers) -> Data:
   match rs:
     case Nil{}:
       Unit
     case Con{Rec{+id, +i, +x}, rest}:
-      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Half.unread(i), Half.none(u, id, i, x))), Recs.harmless(rest, ids, u))
+      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Half.unread(i), Half.none(i))), Recs.harmless(rest, ids, u))
 
 # each record with a new half that is not one of 9 and 10 is one of ids
 def Recs.known(rs: Recs(), +ids: Nats()) -> Data:
