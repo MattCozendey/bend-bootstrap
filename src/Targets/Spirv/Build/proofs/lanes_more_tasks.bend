@@ -3,7 +3,7 @@
 #
 # For ./lanes_more_on.bend: the task of the lane l has the offers ds behind those that it had. What the tasks say then is said by the old ones with one more task that has ds alone (Fake of ./lanes_more_state.bend).
 #
-#   less   LEMMA
+#   same, less   LEMMA
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -182,9 +182,12 @@ def owned(+a: Ns(), +b: Ns(), e: {a == b : Ns()}) -> Fw.Fewer(b, a):
   %e : Fw.Fewer(_, a)
   Fw.self(a)
 
+# what the numbers of both are
+def Same(+ts: Ts(), +us: Ts(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +l: Nat) -> Data:
+  Gc.And(Gc.And(Wh.Buts(ts, us, l), Fw.Few(ts, us)), Gc.And(Fw.Fewer(N.Numbers(S.All{us, ss, ck}), N.Numbers(S.All{ts, ss, ck})), {N.Tasks.lefts(ts) == N.Tasks.lefts(us) : Ns()}))
+
 # LEMMA
-def less(+xs: Ts(), +l: Nat, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +ds: Es(), +ys: Ts(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +m: U32, d: N.Done.mode(At(xs, l, ow, c, es, ys), m), on: S.All.once(S.All{At(xs, l, ow, c, More(es, ds), ys), ss, ck})) ->
-  Fs.Less(Mo.Fake(l, ds, At(xs, l, ow, c, es, ys)), At(xs, l, ow, c, More(es, ds), ys), ss, ck, l, m):
+def same(+xs: Ts(), +l: Nat, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +ds: Es(), +ys: Ts(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>) -> Same(Mo.Fake(l, ds, At(xs, l, ow, c, es, ys)), At(xs, l, ow, c, More(es, ds), ys), ss, ck, l):
   +ts = At(xs, l, ow, c, es, ys)
   +us = At(xs, l, ow, c, More(es, ds), ys)
   +fk = Mo.Fake(l, ds, ts)
@@ -193,4 +196,13 @@ def less(+xs: Ts(), +l: Nat, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +ds:
   +f1 = {owned(S.Tasks.owns(ts), S.Tasks.owns(us), e) : Fw.Fewer(S.Tasks.owns(us), S.Tasks.owns(ts))}
   +f2 = {wants(xs, l, ow, c, es, ds, ys) : Fw.Fewer(S.Tasks.wants(us), S.Tasks.wants(fk))}
   ((Equal.trans(Ts(), Re.Tasks.but(fk, l), Re.Tasks.but(ts, l), Re.Tasks.but(us, l), Equal.sym(Ts(), Re.Tasks.but(ts, l), Re.Tasks.but(fk, l), Mo.fake.but(l, ds, ts)), but(xs, l, ow, c, es, More(es, ds), ys)), (f1, (f2, opens(xs, l, ow, c, es, ds, ys)))),
-    (Fw.both(S.Tasks.owns(us), S.Tasks.owns(ts), On(S.Tasks.wants(us), sd), On(S.Tasks.wants(fk), sd), f1, Fw.both(S.Tasks.wants(us), S.Tasks.wants(fk), sd, sd, f2, Fw.self(sd))), (lefts(xs, l, ow, c, es, More(es, ds), ys), (done(xs, l, ow, c, es, More(es, ds), ys, m, d), on))))
+    (Fw.both(S.Tasks.owns(us), S.Tasks.owns(ts), On(S.Tasks.wants(us), sd), On(S.Tasks.wants(fk), sd), f1, Fw.both(S.Tasks.wants(us), S.Tasks.wants(fk), sd, sd, f2, Fw.self(sd))), lefts(xs, l, ow, c, es, More(es, ds), ys)))
+
+def less.of(+ts: Ts(), +us: Ts(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +l: Nat, +m: U32, d: N.Done.mode(us, m), on: S.All.once(S.All{us, ss, ck}), h: Same(ts, us, ss, ck, l)) -> Fs.Less(ts, us, ss, ck, l, m):
+  (a, (n, lf)) = h
+  (a, (n, (lf, (d, on))))
+
+# LEMMA
+def less(+xs: Ts(), +l: Nat, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +ds: Es(), +ys: Ts(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +m: U32, d: N.Done.mode(At(xs, l, ow, c, es, ys), m), on: S.All.once(S.All{At(xs, l, ow, c, More(es, ds), ys), ss, ck})) ->
+  Fs.Less(Mo.Fake(l, ds, At(xs, l, ow, c, es, ys)), At(xs, l, ow, c, More(es, ds), ys), ss, ck, l, m):
+  less.of(Mo.Fake(l, ds, At(xs, l, ow, c, es, ys)), At(xs, l, ow, c, More(es, ds), ys), ss, ck, l, m, done(xs, l, ow, c, es, More(es, ds), ys, m, d), on, same(xs, l, ow, c, es, ds, ys, ss, ck))
