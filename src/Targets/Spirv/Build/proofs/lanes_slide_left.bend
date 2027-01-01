@@ -173,35 +173,52 @@ def turn(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U3
 def Out(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat) -> Type:
   Sigma<&1, &1, Bf.Mids(), M => Sigma<&1, &1, Nat, +i => M(k)(i)(v) & Bf.Goes(M, top, Bf.Cpu(pc, top, cs, bank, acc)) & Bf.Turns(M, Nt.Fn.rt{12n}, us, Scl.At.words(gs, m, pg, max), n, top, pc, cs, bank, acc, most, pg, e) & Bf.Hosts(M, n, top, cs, bank, most, pg) & Lf.Heads(M, Nt.Fn.rt{12n}, n, top, cs, bank, most, pg, e) & Lf.Small(M, k)>>
 
-def law.facts(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), +fc: Sll.Facts(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j), +a: Sd.At(n, Sll.Gl(gs, m, i, j), Bf.Cpu(pc, top, cs, bank, acc), v, Sd.Row{Long(gs, i), i, j, m}), +no: N.Scan.none(v, Nat.double(top)), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, Two(i, j), cs, bank, v, most)) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), En(Long(gs, i), gs, m, pe, max, i, j), v, Long(gs, i)):
-  (k1 => z1 => v1 => Mid(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, Long(gs, i), k1, z1, v1), (0n, ((({==}, (no, (Sd.Row{Long(gs, i), i, j, m}, ({==}, (a, (pg, (K.le.refl(pg), st))))))), K.le.refl(Long(gs, i))),
-    (+k => +z => +v1 => +vs => at => +from => goes(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, fc, Long(gs, i), k, z, v1, vs, from, at),
-      (+k => +z => +v1 => +vs => +ws => +u => +d => at => +from => +b => +c => turn(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, Long(gs, i), k, z, v1, vs, ws, u, d, from, b, c, fc, at),
-        (+k => +z => +v1 => +w => at => +b => +gr => keep => hosts(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, fc, Long(gs, i), k, z, v1, w, b, gr, keep, at),
-          (+k => +z => +v1 => at => no1 => heads(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, Long(gs, i), k, z, v1, hp, at),
-            +k => +z => +v1 => at => small(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, Long(gs, i), k, z, v1, at))))))))
+# between two turns of the cells: the slide started at i and j
+def Ep(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +e: Bm.Entry, +i: Nat, +j: Nat, +K: Nat, +k: Nat, +z: Nat, +v: Mm.Buffers) -> Data:
+  Gc.And(Sll.Heap(gs, m, i, j, pg), Gc.And(Sll.Facts(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j), Gc.And(Hp.Ex(Nat, pe => {e == En(Long(gs, i), gs, m, pe, max, i, j) : Bm.Entry}), Mid(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, K, k, z, v))))
 
-def law.heap(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +v: Mm.Buffers, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 1), +no: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, Two(i, j), cs, bank, v, most), +hp: Sll.Heap(gs, m, i, j, pg)) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), En(Long(gs, i), gs, m, pe, max, i, j), v, Long(gs, i)):
+def Start(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat) -> Data:
+  Hp.Ex(Nat, i => Hp.Ex(Nat, j => Gc.And({us == Two(i, j) : Ss.Ws()}, Hp.Ex(Nat, z => Ep(n, top, cs, bank, most, pc, acc, m, gs, pg, max, e, i, j, k, k, z, v)))))
+
+def law.facts(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), +fc: Sll.Facts(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j), +a: Sd.At(n, Sll.Gl(gs, m, i, j), Bf.Cpu(pc, top, cs, bank, acc), v, Sd.Row{Long(gs, i), i, j, m}), +no: N.Scan.none(v, Nat.double(top)), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, Two(i, j), cs, bank, v, most)) -> Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), En(Long(gs, i), gs, m, pe, max, i, j), v, Long(gs, i)):
+  (i, (j, ({==}, (0n, (hp, (fc, ((pe, {==}), (({==}, (no, (Sd.Row{Long(gs, i), i, j, m}, ({==}, (a, (pg, (K.le.refl(pg), st))))))), K.le.refl(Long(gs, i))))))))))
+
+def law.heap(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +v: Mm.Buffers, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 1), +no: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, Two(i, j), cs, bank, v, most), +hp: Sll.Heap(gs, m, i, j, pg)) -> Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), En(Long(gs, i), gs, m, pe, max, i, j), v, Long(gs, i)):
   +rs = Sll.heap.regs(gs, m, i, j, pg, hp)
   law.facts(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, v, hp, ((t1, deep), (hp, K.p2.snd({List.get(&2, Nt.Wd, gs, Nt.Reg.top()) == Some{Nt.Wd.adr{Lf.Tp(gs)}} : Maybe<&2, Nt.Wd>}, {Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{Lf.Tp(gs)}) == gs : Ss.Ws()}, K.p2.snd(Sll.Reg(gs, Nt.Reg.to()), Sll.Reg(gs, Nt.Reg.top()), rs)))), Sll.start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, v, hp, mk, calm, rs, st), no, st)
 
 def long.of(+k: Nat, +i: Nat, +t: Nat, +sum: {Nat.add(k, i) == t : Nat}) -> {Nat.sub(t, i) == k : Nat}:
   Li.cancel(i, Nat.sub(t, i), k, Equal.trans(Nat, Nat.add(Nat.sub(t, i), i), t, Nat.add(k, i), Gst.gap(i, t, (%sum : Li.Le(i, _); K.le.right(k, i))), Equal.sym(Nat, Nat.add(k, i), t, sum)))
 
-def law.way(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 1), +no: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, Two(i, j), cs, bank, v, most), h: Lf.Slide.way(k, m, i, j, Lf.Hi(gs), Lf.Tp(gs), Lf.Words(pg))) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), En(k, gs, m, pe, max, i, j), v, k):
+def law.way(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 1), +no: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, Two(i, j), cs, bank, v, most), h: Lf.Slide.way(k, m, i, j, Lf.Hi(gs), Lf.Tp(gs), Lf.Words(pg))) -> Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), En(k, gs, m, pe, max, i, j), v, k):
   ((+ji, (+sum, +te)), (+to, +as)) = h
   +ek = long.of(k, i, Lf.Tp(gs), sum)
   +it = {(%sum : Li.Le(i, _); K.le.right(k, i)) : Li.Le(i, Lf.Tp(gs))}
-  %ek : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), En(_, gs, m, pe, max, i, j), v, _)
+  %ek : Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), En(_, gs, m, pe, max, i, j), v, _)
   law.heap(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, v, t1, deep, mk, no, calm, st, (ji, ((it, te), (to, (%Equal.sym(Nat, Long(gs, i), k, ek) : Sls.Asks(_, m, i); as)))))
 
-def law.of(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 1), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, us, cs, bank, v, most), h: Lf.Slide.left(k, us, Scl.At.words(gs, m, pg, max), e)) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k):
+def law.of(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 1), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, us, cs, bank, v, most), h: Lf.Slide.left(k, us, Scl.At.words(gs, m, pg, max), e)) -> Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k):
   (+i, (+j, (+pe, ((+eu, +ee), +w)))) = h
-  %Equal.sym(Ss.Ws(), us, Two(i, j), eu) : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, _, e, v, k)
-  %Equal.sym(Bm.Entry, e, En(k, gs, m, pe, max, i, j), ee) : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), _, v, k)
+  %Equal.sym(Ss.Ws(), us, Two(i, j), eu) : Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, _, e, v, k)
+  %Equal.sym(Bm.Entry, e, En(k, gs, m, pe, max, i, j), ee) : Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), _, v, k)
   law.way(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, v, k, t1, deep, mk, none, calm, (%eu : Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, _, cs, bank, v, most); st), w)
+
+def out.end(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +e: Bm.Entry, +i: Nat, +j: Nat, +K: Nat, +z0: Nat, +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), +fc: Sll.Facts(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j), +a: Mid(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, K, K, z0, v), h: Hp.Ex(Nat, pe => {e == En(Long(gs, i), gs, m, pe, max, i, j) : Bm.Entry})) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), e, v, K):
+  (+pe, +ee) = h
+  %Equal.sym(Bm.Entry, e, En(Long(gs, i), gs, m, pe, max, i, j), ee) : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, Two(i, j), _, v, K)
+  (k1 => z1 => v1 => Mid(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, K, k1, z1, v1), (z0, (a,
+    (+k => +z => +v1 => +vs => at => +from => goes(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, fc, K, k, z, v1, vs, from, at),
+      (+k => +z => +v1 => +vs => +ws => +u => +d => at => +from => +b => +c => turn(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, K, k, z, v1, vs, ws, u, d, from, b, c, fc, at),
+        (+k => +z => +v1 => +w => at => +b => +gr => keep => hosts(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, fc, K, k, z, v1, w, b, gr, keep, at),
+          (+k => +z => +v1 => at => no1 => heads(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, K, k, z, v1, hp, at),
+            +k => +z => +v1 => at => small(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, K, k, z, v1, at))))))))
+
+def out.of(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, h: Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k)) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k):
+  (+i, (+j, (+eu, (+z, (+hp, (+fc, (+ee, +a))))))) = h
+  %Equal.sym(Ss.Ws(), us, Two(i, j), eu) : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, _, e, v, k)
+  out.end(n, top, cs, bank, most, pc, acc, m, gs, pg, max, e, i, j, k, z, v, hp, fc, a, ee)
 
 # LAW
 def slide() -> Lf.Left.law(Nt.Fn.rt{12n}):
   +n => +top => +cs => +bank => +most => +pc => +acc => +us => +m => +gs => +pg => +max => +e => +v => +k => +t1 => +deep => +mark => slice => +none => +calm => +state => left =>
-    law.of(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, t1, deep, mark, none, calm, state, left)
+    out.of(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, law.of(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, t1, deep, mark, none, calm, state, left))
