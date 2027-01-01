@@ -113,7 +113,7 @@ def Rest.links(+two: Nat, +top: Nat) -> List<&2, U32>:
   [J.Link.word(two, 17), J.Link.word(two, 64), J.Link.word(two, 65), t, U32.add(t, 1), U32.add(t, 2), U32.add(t, 3)]
 
 # THE LANE ENTERS the frame of the offer o, whose record is id. l, h: the pointer to this frame, the word w, as the record has it; at: the place of its function. ws1, u1: after Begin,
-# where the lane has the memory s and the cells are c. Then the own work is there, and the machine is at the call S.Offer.enter(o, fs)
+# where the lane has the memory s and the cells are c. Then the own work is there, and the machine is at the call S.Offer.enter(o, fs). The first watched frame is the word w itself
 def Enter.law() -> Type:
   @+n: Lr.Nums -> @+ms: Lw.Marks() -> @+two: Nat -> @+top: Nat -> @+lane: Nat -> @+id: Nat -> @+o: S.Offer -> @+fs: S.Frames() -> @+vs: List<&2, U32> -> @+v: Mm.Buffers -> @+c: S.Cells -> @+s: S.Space -> @+ws1: List<&2, U32> -> @+u1: Mm.Buffers ->
   @+l: U32 -> @+h: U32 -> @+w: Nt.Wd -> @+at: U32 -> {List.length(&2, U32, vs) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat} -> Slice(v, two, top) -> Slice(u1, two, top) ->
@@ -123,7 +123,7 @@ def Enter.law() -> Type:
   Sigma<List<&2, U32>, ws => Sigma<Mm.Buffers, u => Sigma<List<&2, Nt.Wd>, m =>
     J.Runs(G.Enter(), vs, v, ws, u) & Works(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s) & Cpu(ws, top, at) & Ls.Words(Words(w), n, u, 0, Fr.Fp(1n, top, False{})) & Trees(S.Cells.with(c, m), s, o, fs, w) &
       S.Link.is(u, two, 17, 1) & S.Vars.has(ws, G.Ripe(), 1) & S.Vars.has(ws, G.Ready(), 0) & S.Wrote(S.Cells.mem(c), m, [Gc.Spot{S.Space.watch(s, 0n), 1n}]) &
-        J.Sets(vs, ws, Enter.vars()) & J.Writes(u1, u, Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))])>>>
+        J.Sets(vs, ws, Enter.vars()) & J.Writes(u1, u, Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))]) & {Nt.Mem.get(m, S.Space.watch(s, 0n)) == w : Nt.Wd}>>>
 
 # when the two words of the room of the watched frames were numbers, they say now that there is one frame
 def Counted(+m0: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +s: S.Space) -> Type:

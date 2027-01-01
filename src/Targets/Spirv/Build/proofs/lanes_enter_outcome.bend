@@ -70,7 +70,7 @@ def drops(+l: Nat, +nn: U32, +vs0: Xs(), +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat
   (+ws, g1) = g
   (+u, g2) = g1
   (+m, g3) = g2
-  (+run, (+wk, (_, (_, (_, (+h17, (_, (+hd, (+wr, (+js, +wt)))))))))) = g3
+  (+run, (+wk, (_, (_, (_, (+h17, (_, (+hd, (+wr, (+js, (+wt, _))))))))))) = g3
   +s0 = Ln.Start(l, two)
   +rw = {Rd.room.on(us, ws, E.Enter.vars(), ru, js) : L.Room(ws)}
   +c1 = {S.Cells.with(c, m) : S.Cells}
