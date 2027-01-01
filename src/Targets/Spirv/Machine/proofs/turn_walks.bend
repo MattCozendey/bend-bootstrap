@@ -301,7 +301,7 @@ def read.there8(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)),
     case False{}:
       {==}
 
-def read.end(b: Bool) -> Reads(Lu.End(), Con{Kn.Var{G.Fc(), Few()}, Vars(b, Tz.No(), Tz.No())}, Tz.Side(Nil{}, Nil{}), Look()):
+def read.any(b: Bool) -> Yes(Rd.Code.fair(Lu.End(), False{}, G.Fc(), Few(), 0, 0, Con{Kn.Var{G.Fc(), Few()}, Vars(b, Tz.No(), Tz.No())}, Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Look())):
   match b:
     case True{}:
       {==}

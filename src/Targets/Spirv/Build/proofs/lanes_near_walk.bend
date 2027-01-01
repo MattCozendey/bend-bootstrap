@@ -30,6 +30,7 @@ import ../../Machine/proofs/known_apart.bend as Ka
 import ../../Machine/proofs/known_control.bend as Kc
 import ../../Machine/proofs/known_mine.bend as Km
 import ../../Machine/proofs/known_reads.bend as Rd
+import ../../Machine/proofs/lane_union.bend as Lu
 import ../../Machine/proofs/lets.bend as L
 import ../../Machine/proofs/passes_count.bend as Pc
 import ../../Machine/proofs/together.bend as T
@@ -445,3 +446,32 @@ def park(+out: Bool, +b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +w
       Empty.absurd(Near(G.Park.pass(), two, b, k, vs, v), park.st(out, st, K.some.inj(U32, Way.stage(out), st, Equal.trans(Mu(), Some{Way.stage(out)}, Me.At(U32, vs, G.Stage(), 0), Some{st}, Equal.sym(Mu(), Me.At(U32, vs, G.Stage(), 0), Some{Way.stage(out)}, hs), hs2)), no))
     case Tuple{+st, Tuple{+ch, Tuple{_, Tuple{+hc, Inr{+x}}}}}:
       park.cut(out, b, two, k, U32.to_nat(ch), vs, v, ws, u, f, h, r, o, g, hs, (%Equal.sym(U32, Gr.U(U32.to_nat(ch)), ch, Cs.is.u(ch)) : St.Has(vs, G.CH(), _); hc), run, e, cut(Nat.add(two, two), U32.to_nat(ch), less.nat(two, ch, f, x)))
+
+# The last code
+# -------------
+
+def end.put(b: Bool, +two: Nat, +k: Nat, +c: U32, +i: U32, +f: Cs.Fits(two), +h: Yes(Nat.is_lt(k, 7n)), a: Kc.Touch.fair(Fk.Zones(b, k), Fz.Syms(two), T.Touch{True{}, c, i})) -> Fz.Zoned(two, b, k, T.Touch{True{}, c, i}):
+  Fz.zoned(True{}, c, i, two, b, k, f, h, a)
+
+def end.every(ts: T.Touches(), +two: Nat, +b: Bool, +k: Nat, +f: Cs.Fits(two), +h: Yes(Nat.is_lt(k, 7n)), x: Kc.All(ts, Fk.Zones(b, k), Fz.Syms(two)), y: Rd.All(ts, Tw.Look(), Fz.Syms(two))) -> Fz.Every(ts, two, b, k):
+  match ts x y:
+    case Nil{} _ _:
+      Unit{}
+    case Con{T.Touch{True{}, +q, +i}, +rest} Tuple{a, x1} Tuple{_, y1}:
+      (end.put(b, two, k, q, i, f, h, a), end.every(rest, two, b, k, f, h, x1, y1))
+    case Con{T.Touch{False{}, +q, +i}, +rest} Tuple{_, x1} Tuple{a, y1}:
+      (read.in(Tw.Look(), Syms(two, Gr.U(0n)), q, i, two, b, k, look.own(b, two, k, 0n, f), a), end.every(rest, two, b, k, f, h, x1, y1))
+
+def own.vars(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), h: Own(b, two, k, vs)) -> St.Has(vs, G.Vars(), Fz.W(k)):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +v}}}}}}:
+      v
+
+# LEMMA. The last code of the first lane
+def end(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +f: Cs.Fits(two), +h: Yes(Nat.is_lt(k, 7n)), +r: L.Room(vs), +o: Own(b, two, k, vs), +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, +fc: Ip.At(vs, Nil{}, G.Fc(), Tw.Few()), +run: {Me.Code.run(Lu.End(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}) -> Near(Lu.End(), two, b, k, vs, v):
+  +ss = {Syms(two, Gr.U(0n)) : Vs()}
+  +hv = {vars(b, two, k, Gr.U(0n), Tz.No(), Tz.No(), vs, r, o, Ip.free(vs, ss, G.Stage(), r, {==}), Ip.free(vs, ss, G.CH(), r, {==})) : Kn.Vars.hold(Tw.Vars(b, Tz.No(), Tz.No()), vs, ss)}
+  +sd = {side(Nil{}, two, Gr.U(0n), v, g, Unit{}) : Kn.Side.holds(Tz.Side(Nil{}, Nil{}), v, ss)}
+  end.every(Of(Lu.End(), vs, v), two, b, k, f, h,
+    Kc.code(Lu.End(), Con{Kn.Var{G.Vars(), Fk.Num(Fz.W(k))}, Tw.Vars(b, Tz.No(), Tz.No())}, Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Fk.Zones(b, k), 0, 0, 0, vs, v, Fz.Syms(two), Tw.at.end(b, k, h), (Ip.num(vs, Fz.Syms(two), G.Vars(), Fz.W(k), own.vars(b, two, k, vs, o)), hv), Unit{}, Fz.fars(two, f), sd),
+    Rd.code(Lu.End(), False{}, G.Fc(), Tw.Few(), Con{Kn.Var{G.Fc(), Tw.Few()}, Tw.Vars(b, Tz.No(), Tz.No())}, Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Tw.Look(), 0, 0, vs, v, Fz.Syms(two), ws, u, Tw.read.any(b), (fc, hv), Unit{}, Fz.fars(two, f), sd, run, Inl{{==}}))
