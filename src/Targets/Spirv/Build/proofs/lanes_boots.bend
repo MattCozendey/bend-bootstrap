@@ -299,11 +299,6 @@ def Saying(+u: Mm.Buffers, +x: List<&2, Word(8n)>) -> Data:
 def Status(+u: Mm.Buffers) -> Nat:
   U32.to_nat(Sv.Spirv.control(u, 0))
 
-# The turn that starts at s, with the answer of the host in it, gets stuck: Flow has no rule for it, and no result. A turn may end with a value that is no function, like Do{[], 0}, and ask for an input. When the program has got it, it says that it
-# has no result (6). A program whose types are right never does so (found by rolecall)
-def Stuck(+g: N.Prog, +s: Fl.Step) -> Data:
-  Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Fl.Step.stuck{} : Fl.Step})
-
 # q: the status. It fits what the turn gives. The run may end for want of memory (5), but not with a free driver
 def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says) -> Type:
   match q o:
@@ -324,7 +319,7 @@ def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: 
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
     case 6n Says.has{}:
-      Stuck(g, s)
+      N.Stuck(g, s)
     case _ _:
       Empty
 
@@ -502,7 +497,7 @@ def Host.fits(q: Nat, o: Says, +d: Driver, +g: N.Prog, +s: Fl.Step, +y: Maybe<&2
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
     case 6n Says.has{}:
-      Stuck(g, s)
+      N.Stuck(g, s)
     case _ _:
       Empty
 

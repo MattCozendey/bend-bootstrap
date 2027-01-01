@@ -92,7 +92,7 @@ def out(+z: X.Fixed, +w: X.Pos, +f: {X.Run.free(X.Fixed.run(z)) == False{} : Boo
   Inl{Tuple{Oc.Outcome.out_of_memory{}, Tuple{{==}, En.memory(z, f)}}}
 
 # the turn gets stuck after its input, so it ended without a value
-def stuck.ends(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), wh: X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), h: Br.Stuck(X.Fixed.g(z), s)) -> X.Ended(z, t, n, us, asked, k, j, Fs.Turn.none{}):
+def stuck.ends(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), wh: X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), h: N.Stuck(X.Fixed.g(z), s)) -> X.Ended(z, t, n, us, asked, k, j, Fs.Turn.none{}):
   match wh h:
     case Tuple{+at, Tuple{+es, _}} Tuple{+m, +e}:
       Tuple{at, Tuple{m, (%es : {Fs.Step.turn(Fl.State.run(m, X.Fixed.blocks(z), _)) == Fs.Turn.none{} : Fs.Turn}; (%Equal.sym(Fl.Step, Fl.State.run(m, X.Fixed.blocks(z), s), Fl.Step.stuck{}, e) : {Fs.Step.turn(_) == Fs.Turn.none{} : Fs.Turn}; {==}))}}
@@ -142,7 +142,7 @@ def answered(module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(),
   +kp = {kept(z, X.Turn.of(z, s, X.Bank(odd), e, w0), a, c, Mm.Buffers.settle(On.Fresh(v, Sv.Spirv.turn(ts))), h) : L.Kept(z, Mm.Buffers.settle(On.Fresh(v, Sv.Spirv.turn(ts))))}
   answered.by(module, z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left, order, ts, gs, ds, gr, r, v, kp, held(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left, a, On.Fresh(v, Sv.Spirv.turn(ts)), r, m, h), g)
 
-def stuck(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +w: X.Pos, +f: Br.Stuck(X.Fixed.g(z), s), r: Rest(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left)) -> X.Hosted(z, w, Sv.Spirv.Next.end{Oc.Outcome.no_result{}}):
+def stuck(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +w: X.Pos, +f: N.Stuck(X.Fixed.g(z), s), r: Rest(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c, left)) -> X.Hosted(z, w, Sv.Spirv.Next.end{Oc.Outcome.no_result{}}):
   match r:
     case Tuple{+wh, Tuple{+fine, _}}:
       Inl{Tuple{Oc.Outcome.no_result{}, Tuple{{==}, En.none(z, t, n, us, asked, k, j, fine, stuck.ends(z, t, n, us, asked, k, j, s, xs, qs, wh, f))}}}

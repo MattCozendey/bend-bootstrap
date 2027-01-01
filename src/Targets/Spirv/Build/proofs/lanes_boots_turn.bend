@@ -5,7 +5,7 @@
 # work, and each does the same (./lanes_idle_law.bend). A Road is a function, and a function can be used once. So the first lane goes first here, and what its run gives is an equation that the others and M1 use.
 #   First.law  the first lane, from Boots
 #   Apart.law  what all lanes touch, in the words of M1. That each lane ends alone is quiet of ./lanes_idle_quiet.bend
-#   Word.law   the word 1 stays                    Over.law    what the end of the state of all lanes is for the host
+#   Word.law   the word 1 stays. What the end of the state of all lanes is for the host: LEMMA ends of ./lanes_over.bend
 #   turn       LEMMA: Turn.law, from these and from the laws of lanes_main.bend
 
 import Base
@@ -82,10 +82,6 @@ def Apart.law() -> Type:
 # no lane writes the word 1 of control, which says which module comes next
 def Word.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+bs: Mm.Buffers -> @+u: Mm.Buffers -> Mp.Fits(t, d, bs) -> {Mp.Runs(M.Disp.n(d), 0n, d, bs) == Some{u} : Maybe<&2, Mm.Buffers>} -> {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>}
-
-# the state of all lanes, with what the host is asked for: the program goes on, or the turn is over
-def Over.law() -> Type:
-  @+t: N.Turn -> @+u: Mm.Buffers -> N.State(t, u) -> N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) -> La.Ends(t, u)
 
 # The state in parts
 # ------------------
@@ -238,7 +234,7 @@ def ordered(+d: M.Disp, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, 
 
 # those that come after the last lane
 def Ends.laws() -> Type:
-  M.Close.law() & Word.law() & Over.law()
+  M.Close.law() & Word.law()
 
 # the laws of the parts, as often as they are used
 def Laws(+t: N.Turn, +d: M.Disp) -> Type:
@@ -284,16 +280,11 @@ def Kept(+t: N.Turn, +d: M.Disp, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Byte
   Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & B.Sizes(bs, u) & {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>} & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
     Goal.gives(t, k, h, o, xs, u)>
 
-def two.next(t: N.Turn, +e: U32) -> {M.Turn.two(M.Turn.next(t, e)) == M.Turn.two(t) : Nat}:
-  match t:
-    case N.Turn{_, _, _, _, _, _}:
-      {==}
-
-def came(+t: N.Turn, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers, +cl: Tl.Clean(u), +g: {o == B.Says.has{} : B.Says}, over: Over.law(), y: Sigma<U32, e => N.State(M.Turn.next(t, e), u)> & N.Question.now(u, M.Turn.two(t))) -> N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) & Goal.gives(t, k, h, o, xs, u):
+def came(+t: N.Turn, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers, +cl: Tl.Clean(u), +g: {o == B.Says.has{} : B.Says}, y: Sigma<U32, e => N.State(M.Turn.next(t, e), u)> & N.Question.now(u, M.Turn.two(t))) -> N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) & Goal.gives(t, k, h, o, xs, u):
   match y:
     case Tuple{Tuple{+e, x}, +q}:
       +qs = {(%Equal.sym(Mm.Buffers, Mm.Buffers.settle(u), u, cl) : N.Question.now(_, M.Turn.two(t)); q) : N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t))}
-      (qs, Inr{(e, (g, over(M.Turn.next(t, e))(u)(x)((%Equal.sym(Nat, M.Turn.two(M.Turn.next(t, e)), M.Turn.two(t), two.next(t, e)) : N.Question.now(Mm.Buffers.settle(u), _); qs))))})
+      (qs, Inr{(e, (g, La.ends(M.Turn.next(t, e), u, x)))})
 
 def Aside(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Data:
   Gc.And(B.Others(N.Turn{g, q, s, r, e, w}, g, r, e, l, bs), Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, 0, 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)), Gc.And(N.Firsts(bs, N.Prog.two(g), r, e, w, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), r, l, w))))
@@ -315,13 +306,13 @@ def mid.asked(t: N.Turn, +k: Nat, +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +l:
     case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{root, Tuple{Tuple{Tuple{+f, +o1}, +o2}, +more}}:
       mid.back(k, d, o, xs, g, q, s, r, e, w, l, w0, bs, (((f, o1), o2), more), Bq.question(k, d, g, q, s, e, o, xs, bs, f, root))
 
-def after.end(+t: N.Turn, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers, +cl: Tl.Clean(u), +w1: Gc.Le(1n, M.Turn.w(t)), close: M.Close.law(), over: Over.law(), y: After(t, w0, k, h, o, xs, u)) ->
+def after.end(+t: N.Turn, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers, +cl: Tl.Clean(u), +w1: Gc.Le(1n, M.Turn.w(t)), close: M.Close.law(), y: After(t, w0, k, h, o, xs, u)) ->
   N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) & Goal.gives(t, k, h, o, xs, u):
   match y:
     case Inl{Tuple{+j, Tuple{+lt, mid}}}:
       near(t, w0, k, h, o, xs, u, cl, j, lt, mid.asked(t, j, h, o, xs, M.Turn.w(t), w0, u, mid))
     case Inr{Tuple{+g, mid}}:
-      came(t, k, h, o, xs, u, cl, g, over, Mp.ended(t, w0, u, cl, close, w1, mid))
+      came(t, k, h, o, xs, u, cl, g, Mp.ended(t, w0, u, cl, close, w1, mid))
 
 def word.one(+u: Mm.Buffers, +bs: Mm.Buffers, h: {Me.Read(u, 0, 1) == Me.Read(Mm.Buffers.settle(bs), 0, 1) : Maybe<&2, U32>}) -> {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>}:
   Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 1), Me.Read(Mm.Buffers.settle(bs), 0, 1), Me.Read(bs, 0, 1), h, Tl.read(bs, 0, 1))
@@ -329,8 +320,8 @@ def word.one(+u: Mm.Buffers, +bs: Mm.Buffers, h: {Me.Read(u, 0, 1) == Me.Read(Mm
 def closed(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, +w1: Gc.Le(1n, M.Turn.w(t)), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)), close: Ends.laws(), g: Goal(d, c, r, ls, Mm.Buffers.settle(bs), order),
   y: All.after(M.Disp.n(d), 0n, t, d, w0, k, h, o, xs, Mm.Buffers.settle(bs))) -> Kept(t, d, k, h, o, xs, bs, ls, c, r, order):
   match close g y:
-    case Tuple{end, Tuple{word, over}} Tuple{+u, Tuple{+cl, Tuple{+z, Tuple{+e, done}}}} Tuple{+v, Tuple{+i, a}}:
-      (u, (done, (sizes(u, bs, z), (word.one(u, bs, word(t)(d)(Mm.Buffers.settle(bs))(u)(f)(e)), after.end(t, w0, k, h, o, xs, u, cl, w1, end, over, (%Mp.one.end(v, u, Mp.Runs(M.Disp.n(d), 0n, d, Mm.Buffers.settle(bs)), i, e) : After(t, w0, k, h, o, xs, _); a))))))
+    case Tuple{end, word} Tuple{+u, Tuple{+cl, Tuple{+z, Tuple{+e, done}}}} Tuple{+v, Tuple{+i, a}}:
+      (u, (done, (sizes(u, bs, z), (word.one(u, bs, word(t)(d)(Mm.Buffers.settle(bs))(u)(f)(e)), after.end(t, w0, k, h, o, xs, u, cl, w1, end, (%Mp.one.end(v, u, Mp.Runs(M.Disp.n(d), 0n, d, Mm.Buffers.settle(bs)), i, e) : After(t, w0, k, h, o, xs, _); a))))))
 
 def is_some.of(+m: Maybe<&2, Me.St>, +x: Me.St, e: {m == Some{x} : Maybe<&2, Me.St>}) -> S.Yes(Maybe.is_some(&2, Me.St, m)):
   %Equal.sym(Maybe<&2, Me.St>, m, Some{x}, e) : S.Yes(Maybe.is_some(&2, Me.St, _))

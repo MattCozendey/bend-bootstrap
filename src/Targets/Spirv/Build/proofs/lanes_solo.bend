@@ -71,7 +71,7 @@ def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, 
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
     case 6n B.Says.has{}:
-      B.Stuck(g, s)
+      N.Stuck(g, s)
     case _ _:
       Empty
 
@@ -129,7 +129,7 @@ def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, 
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
     case 6n B.Says.has{}:
-      B.Stuck(g, s)
+      N.Stuck(g, s)
     case _ _:
       Empty
 

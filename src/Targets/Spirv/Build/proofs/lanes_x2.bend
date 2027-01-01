@@ -691,7 +691,7 @@ def Place.control(p: Place, +said: Bool, +bs: Mm.Buffers) -> Data:
 
 # the statuses of a turn at s that is not over. 5: it has no memory left, and the driver has limits. 6: it is stuck, and so is Flow
 def Asked.by(+z: Fixed, +s: Fl.Step, +q: U32) -> Data:
-  Gc.Alt({q == 0 : U32}, Gc.Alt({q == 4 : U32}, Gc.Alt(Gc.And({q == 5 : U32}, {Run.free(Fixed.run(z)) == False{} : Bool}), Gc.And({q == 6 : U32}, Br.Stuck(Fixed.g(z), s)))))
+  Gc.Alt({q == 0 : U32}, Gc.Alt({q == 4 : U32}, Gc.Alt(Gc.And({q == 5 : U32}, {Run.free(Fixed.run(z)) == False{} : Bool}), Gc.And({q == 6 : U32}, N.Stuck(Fixed.g(z), s)))))
 
 # What the first lane left in control and in its slice for the host, once the dispatch is over and the turn at s is not: N.Question.now, and the status
 def Asked(+z: Fixed, +s: Fl.Step, +bs: Mm.Buffers) -> Data:
