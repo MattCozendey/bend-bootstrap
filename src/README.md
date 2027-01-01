@@ -23,4 +23,4 @@ Inside a folder, `spec.bend` has the laws, `impl.bend` the code, and `proof.bend
 
 The full name of a def has the path of its file in it, so a `.bend` file that moves changes the book, the binaries and maybe the frozen hashes.
 
-Beside `src/`: `bin/` has the two binaries, `tools/` the scripts, and `frozen/` the hashes of the laws that may not change. `TODO.md` has the plan, the designs and the reference.
+Beside `src/`: `bin/` has the two binaries, `tools/` the scripts, and `frozen/` the promised laws, and the hashes of the promised Lean statements. `TODO.md` has the plan, the designs and the reference.
