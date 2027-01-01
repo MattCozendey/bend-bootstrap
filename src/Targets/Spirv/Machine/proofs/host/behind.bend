@@ -17,6 +17,7 @@ import ../together.bend as T
 import ../touched.bend as To
 import ../writes.bend as W
 import ../may_loose.bend as My
+import ../may_wide.bend as Wd
 import ../left.bend as Lf
 import ./model.bend as M
 import ./serve.bend as Sr
@@ -69,11 +70,11 @@ def ends.of(y: Maybe<&2, Me.St>, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), h: 
     case Some{Me.St{_, _}} h0 g0:
       (h0, g0)
 
-def code(+c: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +f: Yes(My.Touches.may(U32{two}, T.Code.touches(c, 0, 0, 0, vs, m))), +l: Yes(To.Code.leaves(c, Nil{})), +q: Yes(Lf.Sites.spare(To.Code.sites(c, Nil{}), 3))) ->
+def code(+c: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +two: Word(Nu.n32()), +j: U32, +r: Lf.Wd(), +p: Past(two, j), +s: Stay(m, two, j, r), +f: Yes(Lf.All.spare(T.Code.touches(c, 0, 0, 0, vs, m), 0, j)), +l: Yes(To.Code.leaves(c, Nil{})), +q: Yes(Lf.Sites.spare(To.Code.sites(c, Nil{}), 3))) ->
   Ends(Me.Code.run(c, 0, 0, 0, vs, m), two, j, r):
   +ts = T.Code.touches(c, 0, 0, 0, vs, m)
   ends.of(Me.Code.run(c, 0, 0, 0, vs, m), two, j, r,
-    Lf.code(c, 0, 0, 0, vs, m, 0, j, r, Lf.past(ts, U32{two}, j, p, f), K.p2.fst({Lf.Raw(m, 0, j) == r : Lf.Wd()}, {Lf.Raw(m, 3, 4) == Some{two} : Lf.Wd()}, s)),
+    Lf.code(c, 0, 0, 0, vs, m, 0, j, r, f, K.p2.fst({Lf.Raw(m, 0, j) == r : Lf.Wd()}, {Lf.Raw(m, 3, 4) == Some{two} : Lf.Wd()}, s)),
     Lf.code(c, 0, 0, 0, vs, m, 3, 4, Some{two}, Lf.sites(ts, To.Code.sites(c, Nil{}), Nil{}, 0, vs, 3, 4, To.code(c, Nil{}, 0, 0, 0, Nil{}, vs, vs, m, l, Unit{}), q), K.p2.snd({Lf.Raw(m, 0, j) == r : Lf.Wd()}, {Lf.Raw(m, 3, 4) == Some{two} : Lf.Wd()}, s)))
 
 # a turn leaves the size of the frames
@@ -95,7 +96,7 @@ def turn(b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +q: M.Rest, +two: Word(Nu.n
       Unit{}
     case 1n++n:
       turn.on(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m), vs, m, n, q, two, j, r, {==},
-        code(Ma.Turn(), vs, m, two, j, r, p, s, (%z : Yes(My.Touches.may(Maybe.default(&2, U32, _, 0), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m))); Su.touches(vs, m, q, f)), {==}, {==}), z)
+        code(Ma.Turn(), vs, m, two, j, r, p, s, Lf.past(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), U32{two}, j, p, (%z : Yes(Wd.Touches.may(Maybe.default(&2, U32, _, 0), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m))); Su.touches(vs, m, q, f))), {==}, {==}), z)
 
 # The host writes control
 # -----------------------
@@ -357,6 +358,83 @@ def over(y: Maybe<&2, Me.St>, +q: M.Rest, +most: U32, +two: Word(Nu.n32()), +j: 
     case Some{Me.St{_, +m}} +h0:
       serve(Sv.Spirv.control(m, 0), m, Sv.Spirv.control(m, 3), Sv.Spirv.control(m, 4), q, most, two, j, r, p, h0)
 
+# The end of a dispatch
+# ---------------------
+
+# a site that writes control does it at a place before the word 128 that is fixed in the text
+def Site.low(w: Bool, c: U32, e: Sh.Exp) -> Bool:
+  match e:
+    case Sh.Exp.k{n}:
+      Bool.not(w && U32.is_eq(0, c)) || U32.is_lt(n, 128)
+    case _:
+      Bool.not(w && U32.is_eq(0, c)) || False{}
+
+def Sites.low(ss: To.Sites()) -> Bool:
+  match ss:
+    case Nil{}:
+      True{}
+    case Con{To.Site{w, c, e}, rest}:
+      Site.low(w, c, e) && Sites.low(rest)
+
+def not.last(a: Bool, s: Bool, q: Bool, h: Yes(Bool.not(q))) -> Yes(Bool.not(a && (s && q))):
+  match a s:
+    case True{} True{}:
+      h
+    case True{} False{}:
+      {==}
+    case False{} _:
+      {==}
+
+def no.site(a: Bool, +s: Bool, +q: Bool, h: Yes(Bool.not(a && s) || False{})) -> Yes(Bool.not(a && (s && q))):
+  match a s h:
+    case True{} True{} h0:
+      K.ff(Yes(Bool.not(q)), h0)
+    case True{} False{} _:
+      {==}
+    case False{} _ _:
+      {==}
+
+def low.pick(z: Bool, +a: Bool, +s: Bool, +q: Bool, +l: Bool, +e: {Bool.not(a && s) == z : Bool}, h: Yes(z || l), f: Yes(l) -> Yes(Bool.not(q))) -> Yes(Bool.not(a && (s && q))):
+  match z:
+    case True{}:
+      Lf.not.more(a, s, q, e)
+    case False{}:
+      not.last(a, s, q, f(h))
+
+def low.site(e: Sh.Exp, +w: Bool, +b: U32, +i: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, +n: U32, +two: Word(Nu.n32()), +j: U32, +p: Past(two, j), x: {Me.Exp.eval(e, n, ws, ds) == Some{i} : Maybe<&2, U32>}, h: Yes(Site.low(w, b, e))) -> Yes(Lf.Touch.spares(T.Touch{w, b, i}, 0, j)):
+  match e:
+    case Sh.Exp.k{+c}:
+      %K.some.inj(U32, c, i, x) : Yes(Lf.Touch.spares(T.Touch{w, b, _}, 0, j))
+      low.pick(Bool.not(w && U32.is_eq(0, b)), w, U32.is_eq(0, b), U32.is_eq(j, c), U32.is_lt(c, 128), {==}, h, l => low.if(U32.is_eq(j, c), two, j, c, {==}, p, l))
+    case Sh.Exp.var{_}:
+      no.site(w, U32.is_eq(0, b), U32.is_eq(j, i), h)
+    case Sh.Exp.at{_, _}:
+      no.site(w, U32.is_eq(0, b), U32.is_eq(j, i), h)
+    case Sh.Exp.op{_, _, _}:
+      no.site(w, U32.is_eq(0, b), U32.is_eq(j, i), h)
+    case Sh.Exp.ones{_}:
+      no.site(w, U32.is_eq(0, b), U32.is_eq(j, i), h)
+    case Sh.Exp.pick{_, _, _}:
+      no.site(w, U32.is_eq(0, b), U32.is_eq(j, i), h)
+    case Sh.Exp.lane{}:
+      no.site(w, U32.is_eq(0, b), U32.is_eq(j, i), h)
+
+def low.one(ss: To.Sites(), t: T.Touch, +ws: List<&2, U32>, +ds: Mm.Buffers, +n: U32, +two: Word(Nu.n32()), +j: U32, +p: Past(two, j), h: To.One.of(ss, t, n, ws, ds), q: Yes(Sites.low(ss))) -> Yes(Lf.Touch.spares(t, 0, j)):
+  match ss t h:
+    case Nil{} +t0 h0:
+      Empty.absurd(Yes(Lf.Touch.spares(t0, 0, j)), h0)
+    case Con{To.Site{+v, +c, +e}, +rest} T.Touch{+w, +b, +i} Inl{((ev, eb), ei)}:
+      low.site(e, w, b, i, ws, ds, n, two, j, p, ei, (%Equal.sym(U32, b, c, eb) : Yes(Site.low(w, _, e)); %Equal.sym(Bool, w, v, ev) : Yes(Site.low(_, c, e)); K.and.l(Site.low(v, c, e), Sites.low(rest), q)))
+    case Con{To.Site{+v, +c, +e}, +rest} +t0 Inr{h0}:
+      low.one(rest, t0, ws, ds, n, two, j, p, h0, K.and.r(Site.low(v, c, e), Sites.low(rest), q))
+
+def low(ts: T.Touches(), +ss: To.Sites(), +fs: List<&2, U32>, +n: U32, +vs: List<&2, U32>, +two: Word(Nu.n32()), +j: U32, +p: Past(two, j), h: To.All.reached(ts, ss, fs, n, vs), +q: Yes(Sites.low(ss))) -> Yes(Lf.All.spare(ts, 0, j)):
+  match ts h:
+    case Nil{} _:
+      {==}
+    case Con{+t, +rest} Tuple{(+ws, (+ds, (_, h0))), more}:
+      K.and.i(Lf.Touch.spares(t, 0, j), Lf.All.spare(rest, 0, j), low.one(ss, t, ws, ds, n, two, j, p, h0, q), low(rest, ss, fs, n, vs, two, j, p, more, q))
+
 # Steps
 # -----
 
@@ -366,7 +444,7 @@ def step.word(z: Bool, +w: Word(Nu.n32()), +vs: List<&2, U32>, +m: Mm.Buffers, +
     case True{}:
       %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : Keep(M.Step.on(Some{U32{_}}, vs, m, b, q, most), two, j, r)
       +c = Ck.Z(Ma.Machine.shader())
-      over(Me.Code.run(c, 0, 0, 0, vs, m), q, most, two, j, r, p, code(c, vs, m, two, j, r, p, s, My.quiet(c, U32{two}, 0, 0, vs, m, {==}, {==}), {==}, {==}))
+      over(Me.Code.run(c, 0, 0, 0, vs, m), q, most, two, j, r, p, code(c, vs, m, two, j, r, p, s, low(T.Code.touches(c, 0, 0, 0, vs, m), To.Code.sites(c, Nil{}), Nil{}, 0, vs, two, j, p, To.code(c, Nil{}, 0, 0, 0, Nil{}, vs, vs, m, {==}, Unit{}), {==}), {==}, {==}))
     case False{}:
       %Equal.sym(M.Cfg, M.Step.on(Some{U32{w}}, vs, m, b, q, most), M.Turn(b, vs, m, q), Tu.another(w, vs, m, b, q, most, e)) : Keep(_, two, j, r)
       turn(b, vs, m, q, two, j, r, p, s, y,

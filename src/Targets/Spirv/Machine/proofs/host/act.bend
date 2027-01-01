@@ -21,6 +21,8 @@ import ../may_loose.bend as Ls
 import ../may_pages.bend as Pg
 import ../may_arrays.bend as Ar
 import ../arrays.bend as Aa
+import ../may_start.bend as Bo
+import ../starts.bend as Be
 import ../may_answer.bend as An
 import ../answers.bend as Aw
 import ../pages.bend as Pa
@@ -224,17 +226,23 @@ def Arrays.may(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
 def Answer.may(+vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest) -> Bool:
   An.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m)) && Su.Early(vs, r)
 
+def Start.may(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
+  Bo.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m))
+
 def may.pages(+vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, f: {Pages.may(vs, m) == True{} : Bool}) -> {Su.Turn.may(vs, m, r) == True{} : Bool}:
-  An.or.l(Pages.may(vs, m), Arrays.may(vs, m) || Answer.may(vs, m, r), f)
+  An.or.l(Pages.may(vs, m), Arrays.may(vs, m) || (Answer.may(vs, m, r) || Start.may(vs, m)), f)
 
 def may.strict(+vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, f: {My.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m)) == True{} : Bool}) -> {Su.Turn.may(vs, m, r) == True{} : Bool}:
   may.pages(vs, m, r, My.pages(Su.Turn.touches(vs, m), Su.Turn.two(vs), f))
 
 def may.arrays(+vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, f: {Arrays.may(vs, m) == True{} : Bool}) -> {Su.Turn.may(vs, m, r) == True{} : Bool}:
-  An.or.r(Pages.may(vs, m), Arrays.may(vs, m) || Answer.may(vs, m, r), An.or.l(Arrays.may(vs, m), Answer.may(vs, m, r), f))
+  An.or.r(Pages.may(vs, m), Arrays.may(vs, m) || (Answer.may(vs, m, r) || Start.may(vs, m)), An.or.l(Arrays.may(vs, m), Answer.may(vs, m, r) || Start.may(vs, m), f))
 
 def may.early(+vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, f: {An.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m)) == True{} : Bool}, y: {Su.Early(vs, r) == True{} : Bool}) -> {Su.Turn.may(vs, m, r) == True{} : Bool}:
-  An.or.r(Pages.may(vs, m), Arrays.may(vs, m) || Answer.may(vs, m, r), An.or.r(Arrays.may(vs, m), Answer.may(vs, m, r), K.and.i(An.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m)), Su.Early(vs, r), f, y)))
+  An.or.r(Pages.may(vs, m), Arrays.may(vs, m) || (Answer.may(vs, m, r) || Start.may(vs, m)), An.or.r(Arrays.may(vs, m), Answer.may(vs, m, r) || Start.may(vs, m), An.or.l(Answer.may(vs, m, r), Start.may(vs, m), K.and.i(An.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m)), Su.Early(vs, r), f, y))))
+
+def may.start(+vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, f: {Start.may(vs, m) == True{} : Bool}) -> {Su.Turn.may(vs, m, r) == True{} : Bool}:
+  An.or.r(Pages.may(vs, m), Arrays.may(vs, m) || (Answer.may(vs, m, r) || Start.may(vs, m)), An.or.r(Arrays.may(vs, m), Answer.may(vs, m, r) || Start.may(vs, m), An.or.r(Answer.may(vs, m, r), Start.may(vs, m), f)))
 
 def turned.fine(+vs: List<&2, U32>, +left: U32, +two: U32, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, h: K.P2(T.Is(R.Run(Ma.Turn(), 0, 0, vs, m), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2)), My.Fine(two, Ma.Turn(), 0, 0, vs, m)),
   +e2: {Me.At(U32, vs, Ma.Two(), 0) == Some{two} : Maybe<&2, U32>}, l: Long(left, most), s: Silent(stop, m2, most)) -> Turned(vs, After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), m, b, r, most):
@@ -249,6 +257,13 @@ def turned.early(+vs: List<&2, U32>, +left: U32, +two: U32, +stop: Bool, +pc2: U
   +f2 = {(%Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, Ma.Two(), 0), Some{two}, e2) : {An.Touches.may(Maybe.default(&2, U32, _, 0), Su.Turn.touches(vs, m)) == True{} : Bool}; f) : {An.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m)) == True{} : Bool}}
   +k = looks.not(vs, m, most, An.none(Su.Turn.touches(vs, m), Su.Turn.two(vs), f2), asks.not(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2, most, R.Run(Ma.Turn(), 0, 0, vs, m), l, s, Li.whole(R.Run(Ma.Turn(), 0, 0, vs, m), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), g)))
   turned.may(vs, After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), m, b, r, most, g, may.early(vs, m, r, f2, y), k, counts.not(vs, m, most, no.and(Ls.Touches.arrays(Su.Turn.touches(vs, m)), Md.Gives(most), An.none.arrays(Su.Turn.touches(vs, m), Su.Turn.two(vs), f2))))
+
+def turned.start(+vs: List<&2, U32>, +left: U32, +two: U32, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, h: K.P2(T.Is(R.Run(Ma.Turn(), 0, 0, vs, m), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2)), Bo.Fine(two, Ma.Turn(), 0, 0, vs, m)),
+  +e2: {Me.At(U32, vs, Ma.Two(), 0) == Some{two} : Maybe<&2, U32>}, l: Long(left, most), s: Silent(stop, m2, most)) -> Turned(vs, After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), m, b, r, most):
+  (+g, +f) = h
+  +f2 = {(%Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, Ma.Two(), 0), Some{two}, e2) : {Bo.Touches.may(Maybe.default(&2, U32, _, 0), Su.Turn.touches(vs, m)) == True{} : Bool}; f) : {Bo.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m)) == True{} : Bool}}
+  +k = looks.not(vs, m, most, Bo.none(Su.Turn.touches(vs, m), Su.Turn.two(vs), f2), asks.not(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2, most, R.Run(Ma.Turn(), 0, 0, vs, m), l, s, Li.whole(R.Run(Ma.Turn(), 0, 0, vs, m), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), g)))
+  turned.may(vs, After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), m, b, r, most, g, may.start(vs, m, r, f2), k, counts.not(vs, m, most, no.and(Ls.Touches.arrays(Su.Turn.touches(vs, m)), Md.Gives(most), Bo.none.arrays(Su.Turn.touches(vs, m), Su.Turn.two(vs), f2))))
 
 def act.of(o: Li.Other, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, t: S.Turns(two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2), s: Silent(stop, m2, most)) -> K.P2(Li.Live(Su.Step(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r), Same(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, most)):
   match o:
@@ -291,6 +306,22 @@ def act.begins(-c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32,
   (+o, e) = l
   %Equal.sym(Md.Cfg, c, Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, e) : K.P2(Li.Live(Su.Step(_, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r), Same(_, most))
   early.of(o, left, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most, An.or.r(U32.is_eq(Maybe.default(&2, U32, Me.At(U32, Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), Ma.Next(), 0), 1), 0), Su.is.none(Md.Rest.reqs(r)), q), t, s)
+
+# A turn of the start of a program
+# --------------------------------
+
+def start.of(o: Li.Other, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, t: Be.step_Turns(two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2), s: Silent(stop, m2, most)) -> K.P2(Li.Live(Su.Step(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r), Same(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, most)):
+  match o:
+    case Li.Other{+next, +code, +pe, +pa, +pb, +pd, +xl, +xh, +yl, +yh, +rl, +rh, +many, +to, +ok, +u, +w, +fs, +fe, +fm}:
+      step.of(Li.Other{next, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm}, left, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most, +l => long =>
+        turned.start([1, l, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], l, two, stop, pc2, fp2, alt2, sp2, acc2, m2, m, b, r, most, t(1)(l)(next)(code)(pe)(pa)(pb)(pd)(xl)(xh)(yl)(yh)(rl)(rh)(many)(to)(ok)(u)(w)(fs)(fe)(fm), {==}, long, s))
+
+# LAW: it may write the words 52 and 53
+def act.start(-c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32,
+  l: Li.Live(c, T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, 1n+b, r), t: Be.step_Turns(two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2), s: Silent(stop, m2, most)) -> K.P2(Li.Live(Su.Step(c, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r), Same(c, most)):
+  (+o, e) = l
+  %Equal.sym(Md.Cfg, c, Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, e) : K.P2(Li.Live(Su.Step(_, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r), Same(_, most))
+  start.of(o, left, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most, t, s)
 
 # A turn that looks how many pages there are
 # ------------------------------------------

@@ -2,8 +2,8 @@
 # =================================================
 #
 # Done.steps is the number k of Done.law of lanes_boots.bend: from the program x of the turn, the value v that ends the turn and the input xs, and from nothing else. So it is one for all buffers, epochs and numbers of lanes. Fuel is enough in Native
-# for each function that runs then (Rt.done; Rt.alloc and Rt.run up to the first call), and FnBound of ../../Link/proofs/ins.bend says how many turns of the machine a run with this fuel takes at most, when a mark is one turn. TurnStepBound of
-# ../../Link/proofs/session.bend has the code between these runs too. The pages are those of the engine of Native: it knows nothing of the driver, which may give fewer.
+# for each function that runs then (Rt.done; Rt.alloc and Rt.run up to the first call), and Most.of of ./lanes_ways.bend says how many turns of the machine a run with this fuel takes at most. TurnStepBound of ../../Link/proofs/session.bend
+# has the code between these runs too. The pages are those of the engine of Native: it knows nothing of the driver, which may give fewer.
 
 import Base
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -11,10 +11,10 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/done_spec.bend as Ds
 import ../../Machine/proofs/host/model.bend as Md
-import ../../Link/proofs/ins.bend as In
 import ../../Link/proofs/session.bend as Se
 import ./lanes_block.bend as Bk
 import ./lanes_boots.bend as B
+import ./lanes_ways.bend as Wy
 
 # the bytes of the next input
 def First(xs: Md.Bytes()) -> Nat:
@@ -28,14 +28,10 @@ def First(xs: Md.Bytes()) -> Nat:
 def Max() -> Nat:
   Md.Max(Md.Unasked())
 
-# At a mark the lane moves some cells in each turn, and the model of the link all of them in one step. So many turns are enough for each step: a mark has two numbers that go down one after the other (Less of ./lanes_bulk_fn.bend), and both are words
-def Marks() -> Nat:
-  +w = {U32.to_nat(4294967295) : Nat}
-  Nat.add(1n, Nat.mul(w, w))
-
-# the turns of a run with so much fuel, and of the code around it
+# the turns of a run with so much fuel, and of the code around it. Ways.law gives the first number
 def Turns(+x: Ss.Fix, +fuel: Nat) -> Nat:
-  Nat.mul(Marks(), Se.TurnStepBound(In.FnBound(Nat.add(4n, fuel), Bk.Lane.fs(x))))
+  +fs = Bk.Lane.fs(x)
+  Se.TurnStepBound(Wy.Most.of(Wy.Marked.most(fs), Nat.add(4n, fuel), fs))
 
 # up to what the turn gives
 def Said.turns(+x: Ss.Fix, +v: Fl.Val) -> Nat:

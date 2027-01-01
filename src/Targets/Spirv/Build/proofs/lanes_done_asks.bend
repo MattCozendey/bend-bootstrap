@@ -758,24 +758,51 @@ def put.if(t: Bool, q: Now, +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +v: U32, +d: Sh.Co
 # The relation
 # ------------
 
+# u0: the buffers that are there before the turn
 type Run is Data:
-  Run{f: Dl.Free, two: U32, ts: List<&2, T.Touch>}
+  Run{f: Dl.Free, two: U32, ts: List<&2, T.Touch>, u0: Mm.Buffers}
+
+# the word n is the same in both, or it is as it was
+def Old(+u0: Bu(), +m: Bu(), +u: Bu(), +n: U32) -> Data:
+  Sa.Alt(Eqs(m, u, n), {Me.Read(u, 0, n) == Me.Read(u0, 0, n) : Mu()})
+
+def Olds(+u0: Bu(), +m: Bu(), +u: Bu()) -> Data:
+  K.P2(Old(u0, m, u, 34), Old(u0, m, u, 38))
+
+def old.if(c: Bool, +u0: Bu(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +b: U32, +v: U32, +x: U32, +n: U32, +e: {W.Apart(b, v, 0, n) == c : Bool}, +h: Wr(m, b, v, x, z), +g: Wr(u, b, v, x, y), a: {Me.Read(u, 0, n) == Me.Read(u0, 0, n) : Mu()}) -> Old(u0, z, y, n):
+  match c:
+    case True{}:
+      Inr{Equal.trans(Mu(), Me.Read(y, 0, n), Me.Read(u, 0, n), Me.Read(u0, 0, n), W.other(u, b, v, x, y, 0, n, g, e), a)}
+    case False{}:
+      Inl{eqs.here(U32.is_eq(0, b), U32.is_eq(n, v), m, u, z, y, b, v, x, n, {==}, {==}, e, h, g)}
+
+def old(+u0: Bu(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +b: U32, +v: U32, +x: U32, +n: U32, +h: Wr(m, b, v, x, z), +g: Wr(u, b, v, x, y), a: Old(u0, m, u, n)) -> Old(u0, z, y, n):
+  match a:
+    case Inl{a}:
+      Inl{eqs(m, u, z, y, b, v, x, n, h, g, a)}
+    case Inr{a}:
+      old.if(W.Apart(b, v, 0, n), u0, m, u, z, y, b, v, x, n, {==}, h, g, a)
+
+def olds(+u0: Bu(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +b: U32, +v: U32, +x: U32, +h: Wr(m, b, v, x, z), +g: Wr(u, b, v, x, y), a: Olds(u0, m, u)) -> Olds(u0, z, y):
+  (a3, a8) = a
+  (old(u0, m, u, z, y, b, v, x, 34, h, g, a3), old(u0, m, u, z, y, b, v, x, 38, h, g, a8))
 
 def Run.ts(r: Run) -> Ts():
   match r:
-    case Run{_, _, ts}:
+    case Run{_, _, ts, _}:
       ts
 
 def Rel(r: Run, +q: Now, +vs: Vs(), +m: Bu(), +u: Bu()) -> Data:
   match r:
-    case Run{+f, +two, +ts}:
-      K.P2(Dl.Likes(f, m, u), K.P2(K.P2(Yes(Dl.Bar(f, ts)), Yes(Ls.Touches.may(two, ts))), Body(q, two, vs, m, u)))
+    case Run{+f, +two, +ts, +u0}:
+      K.P2(Dl.Likes(f, m, u), K.P2(K.P2(K.P2(Yes(Dl.Bar(f, ts)), Yes(Ls.Touches.may(two, ts))), Olds(u0, m, u)), Body(q, two, vs, m, u)))
 
 def reads(+r: Run, +q: Now, +vs: Vs(), +b: U32, +i: U32, +y: U32, +m: Bu(), +u: Bu(), a: Rel(r, q, vs, m, u), lo: Yes(Lf.Four(b)), g: St.In(T.Touch{False{}, b, i}, Run.ts(r)), h: Lf.Got(m, b, i, y)) -> Lf.Got(u, b, i, y):
   match r:
-    case Run{+f, +two, +ts}:
+    case Run{+f, +two, +ts, _}:
       (l, a1) = a
-      (c, _) = a1
+      (c1, _) = a1
+      (c, _) = c1
       (+c0, _) = c
       Dl.read(f, m, u, b, i, y, l, Sa.four.is(b, lo), Dl.bar.at(ts, f, b, i, g, c0), h)
 
@@ -859,7 +886,7 @@ def drop(l: Last, +i: U32, +vs: Vs(), +x: U32, +two: U32, a: Last.at(l, vs, two)
 
 def sets(+r: Run, +q: Now, +vs: Vs(), +m: Bu(), +u: Bu(), +i: U32, +x: U32, +e: Sh.Exp, +n: U32, h: Ev(e, n, vs, m, x), a: Rel(r, q, vs, m, u)) -> Rel(r, clear(q, i, e), Me.With(U32, vs, i, 0, x), m, u):
   match r q:
-    case Run{_, +two, _} Now{+how, +three, +four, +last}:
+    case Run{_, +two, _, _} Now{+how, +three, +four, +last}:
       (l, a1) = a
       (b, a2) = a1
       (ho, a3) = a2
@@ -991,7 +1018,7 @@ def if.two(a: Bool, b: Bool, -A: Data, h: If(b, A)) -> If(a && b, A):
 
 def one(+r: Run, +q: Now, +q2: Now, +vs: Vs(), +m: Bu(), +u: Bu(), a: Rel(r, q, vs, m, u)) -> Rel(r, meet(q, q2), vs, m, u):
   match r q q2:
-    case Run{_, _, _} Now{+how, +t, +f, _} Now{+how2, +t2, +f2, _}:
+    case Run{_, _, _, _} Now{+how, +t, +f, _} Now{+how2, +t2, +f2, _}:
       (l, a1) = a
       (b, a2) = a1
       (ho, a3) = a2
@@ -1002,7 +1029,7 @@ def one(+r: Run, +q: Now, +q2: Now, +vs: Vs(), +m: Bu(), +u: Bu(), a: Rel(r, q, 
 
 def other(+r: Run, +q2: Now, +q: Now, +vs: Vs(), +m: Bu(), +u: Bu(), a: Rel(r, q, vs, m, u)) -> Rel(r, meet(q2, q), vs, m, u):
   match r q2 q:
-    case Run{_, _, _} Now{+how2, +t2, +f2, _} Now{+how, +t, +f, _}:
+    case Run{_, _, _, _} Now{+how2, +t2, +f2, _} Now{+how, +t, +f, _}:
       (l, a1) = a
       (b, a2) = a1
       (ho, a3) = a2
@@ -1011,49 +1038,51 @@ def other(+r: Run, +q2: Now, +q: Now, +vs: Vs(), +m: Bu(), +u: Bu(), a: Rel(r, q
       (wo, _) = a4
       (l, (b, (how.two(how2, how, Me.At(U32, vs, Ma.Run(), 0), Me.Read(m, 0, 0), ho), ((if.two(t2, t, Eqs(m, u, 3), f3), if.two(f2, f, Eqs(m, u, 4), f4)), (wo, Unit{})))))
 
-def wrote.rel(+q: Now, +r: Maybe<&2, Now>, +e: {r == Some{q} : Maybe<&2, Now>}, +f: Dl.Free, +two: U32, +ts: Ts(), +vs: Vs(), +z: Bu(), +y: Bu(), l: Dl.Likes(f, z, y), c: K.P2(Yes(Dl.Bar(f, ts)), Yes(Ls.Touches.may(two, ts))), h: After(r, two, vs, z, y)) -> Rel(Run{f, two, ts}, q, vs, z, y):
+def wrote.rel(+q: Now, +r: Maybe<&2, Now>, +e: {r == Some{q} : Maybe<&2, Now>}, +f: Dl.Free, +two: U32, +ts: Ts(), +u0: Bu(), +vs: Vs(), +z: Bu(), +y: Bu(), l: Dl.Likes(f, z, y), c: K.P2(K.P2(Yes(Dl.Bar(f, ts)), Yes(Ls.Touches.may(two, ts))), Olds(u0, z, y)), h: After(r, two, vs, z, y)) -> Rel(Run{f, two, ts, u0}, q, vs, z, y):
   (l, (c, (%e : After(_, two, vs, z, y); h)))
 
-def wrote.all(+q: Now, +q2: Now, +f: Dl.Free, +two: U32, +ts: Ts(), +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: Vs(), +v: U32, +x: U32, +m: Bu(), +u: Bu(), +z: Bu(), +fl: {puts(q, b, yy, e, d) == Some{q2} : Maybe<&2, Now>}, +ey: Ev(yy, n, vs, m, v), +ev: Ev(e, n, vs, m, x), +w: St.In(T.Touch{True{}, b, v}, ts), +s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +h: Wr(m, b, v, x, z), +c: Yes(Dl.Bar(f, ts)), +my: Yes(Ls.Touches.may(two, ts)), +a: Body(q, two, vs, m, u), o: Dl.Wrote(f, u, z, b, v, x)) ->
-  Sigma<&2, &2, Bu(), u2 => K.P2({Me.Write(u, b, v, x) == Some{u2} : Maybe<&2, Bu()>}, Rel(Run{f, two, ts}, q2, vs, z, u2))>:
+def wrote.all(+q: Now, +q2: Now, +f: Dl.Free, +two: U32, +ts: Ts(), +u0: Bu(), +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: Vs(), +v: U32, +x: U32, +m: Bu(), +u: Bu(), +z: Bu(), +fl: {puts(q, b, yy, e, d) == Some{q2} : Maybe<&2, Now>}, +ey: Ev(yy, n, vs, m, v), +ev: Ev(e, n, vs, m, x), +w: St.In(T.Touch{True{}, b, v}, ts), +s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +h: Wr(m, b, v, x, z), +c: Yes(Dl.Bar(f, ts)), +my: Yes(Ls.Touches.may(two, ts)), +ol: Olds(u0, m, u), +a: Body(q, two, vs, m, u), o: Dl.Wrote(f, u, z, b, v, x)) ->
+  Sigma<&2, &2, Bu(), u2 => K.P2({Me.Write(u, b, v, x) == Some{u2} : Maybe<&2, Bu()>}, Rel(Run{f, two, ts, u0}, q2, vs, z, u2))>:
   (+y, o1) = o
   (+g, l) = o1
-  (y, (g, wrote.rel(q2, puts(q, b, yy, e, d), fl, f, two, ts, vs, z, y, l, (c, my), put.if(U32.is_eq(b, 0), q, b, yy, e, v, d, n, k, i, two, vs, m, u, z, y, x, ts, {==}, ey, ev, h, g, a, s, my, w))))
+  (y, (g, wrote.rel(q2, puts(q, b, yy, e, d), fl, f, two, ts, u0, vs, z, y, l, ((c, my), olds(u0, m, u, z, y, b, v, x, h, g, ol)), put.if(U32.is_eq(b, 0), q, b, yy, e, v, d, n, k, i, two, vs, m, u, z, y, x, ts, {==}, ey, ev, h, g, a, s, my, w))))
 
 def writes(+r: Run, +q: Now, +q2: Now, +w: Lf.Put.at, +u: Bu(), a: Rel(r, q, Lf.Put.vs(w), Lf.Put.m(w), u), f: {puts(q, Lf.Put.b(w), Lf.Put.y(w), Lf.Put.e(w), Lf.Put.d(w)) == Some{q2} : Maybe<&2, Now>}, ok: Lf.Put.ok(w, Run.ts(r))) ->
   Sigma<&2, &2, Bu(), u2 => K.P2({Me.Write(u, Lf.Put.b(w), Lf.Put.v(w), Lf.Put.x(w)) == Some{u2} : Maybe<&2, Bu()>}, Rel(r, q2, Lf.Put.vs(w), Lf.Put.z(w), u2))>:
   match r w:
-    case Run{+f0, +two, +ts} Lf.Put.at{+b, +yy, +e, +d, +n, +k, +i, +vs, +v, +x, +m, +z}:
+    case Run{+f0, +two, +ts, +u0} Lf.Put.at{+b, +yy, +e, +d, +n, +k, +i, +vs, +v, +x, +m, +z}:
       (+l, a1) = a
-      (cm, +bo) = a1
+      (cn, +bo) = a1
+      (cm, +ol) = cn
       (+c, +my) = cm
       (lo, g1) = ok
       (+ey, g2) = g1
       (+ev, g3) = g2
       (+wi, g4) = g3
       (+sb, +h) = g4
-      wrote.all(q, q2, f0, two, ts, b, yy, e, d, n, k, i, vs, v, x, m, u, z, f, ey, ev, wi, sb, h, c, my, bo, Dl.write(f0, m, u, z, b, v, x, l, Sa.four.is(b, lo), h))
+      wrote.all(q, q2, f0, two, ts, u0, b, yy, e, d, n, k, i, vs, v, x, m, u, z, f, ey, ev, wi, sb, h, c, my, ol, bo, Dl.write(f0, m, u, z, b, v, x, l, Sa.four.is(b, lo), h))
 
 def turn.flow() -> {Lf.Flow(~Now, ~clear, ~puts, ~meet, Ma.Turn(), Begin()) == Some{End()} : Maybe<&2, Now>}:
   {==}
 
-# the turn that ends in ws and m2 goes the same way on u. It runs on with the status 0, or it stops. And the status is 0 or 6, or it asks the same of the host
+# the turn that ends in ws and m2 goes the same way on u. It runs on with the status 0, or it stops. And the status is 0 or 6, or it asks the same of the host. Each of the words 34 and 38 is the same in both behind it, or the turn did not write it
 def Turned(+f: Dl.Free, +vs: Vs(), +m: Bu(), +u: Bu(), +ws: Vs(), +m2: Bu()) -> Data:
   Sigma<&2, &2, Bu(), u2 => K.P2({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u) == Some{Me.St{ws, u2}} : Maybe<&2, Me.St>}, K.P2(Dl.Likes(f, m2, u2), K.P2({Dl.Ts.of(vs, u) == Dl.Ts.of(vs, m) : Ts()},
-    K.P2(Sa.Alt(Runs(Me.At(U32, ws, Ma.Run(), 0), Me.Read(m2, 0, 0)), {Me.At(U32, ws, Ma.Run(), 0) == Some{0} : Mu()}), Asked(Me.Read(m2, 0, 0), m2, u2)))))>
+    K.P2(Sa.Alt(Runs(Me.At(U32, ws, Ma.Run(), 0), Me.Read(m2, 0, 0)), {Me.At(U32, ws, Ma.Run(), 0) == Some{0} : Mu()}), K.P2(Asked(Me.Read(m2, 0, 0), m2, u2), Olds(u, m2, u2))))))>
 
-def turn.out(+f: Dl.Free, +two: U32, +ts: Ts(), +vs: Vs(), +m: Bu(), +u: Bu(), +ws: Vs(), +m2: Bu(), h: Lf.Out(~Run, ~Now, ~Rel, Run{f, two, ts}, End(), Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u), Dl.Ts.of(vs, u), Dl.Ts.of(vs, m), Me.St{ws, m2})) -> Turned(f, vs, m, u, ws, m2):
+def turn.out(+f: Dl.Free, +two: U32, +ts: Ts(), +vs: Vs(), +m: Bu(), +u: Bu(), +ws: Vs(), +m2: Bu(), h: Lf.Out(~Run, ~Now, ~Rel, Run{f, two, ts, u}, End(), Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u), Dl.Ts.of(vs, u), Dl.Ts.of(vs, m), Me.St{ws, m2})) -> Turned(f, vs, m, u, ws, m2):
   (+u2, h1) = h
   (e, h2) = h1
   (a, t) = h2
   (l, a1) = a
-  (_, a2) = a1
+  (c, a2) = a1
+  (_, ol) = c
   (ho, a3) = a2
   (_, a4) = a3
   (wo, _) = a4
-  (u2, (e, (l, (t, (ho, wo)))))
+  (u2, (e, (l, (t, (ho, (wo, ol))))))
 
 # LEMMA
 def turn(+f: Dl.Free, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +ws: Vs(), +m2: Bu(), +h: {Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m) == Some{Me.St{ws, m2}} : Maybe<&2, Me.St>}, b: Yes(Dl.Bar(f, Dl.Ts.of(vs, m))), t: Yes(Ls.Touches.may(two, Dl.Ts.of(vs, m))), l: Dl.Likes(f, m, u), r: Var(vs, Ma.Run(), 1), +w: {Me.Read(m, 0, 0) == Some{0} : Mu()}) -> Turned(f, vs, m, u, ws, m2):
   +ts = Dl.Ts.of(vs, m)
-  turn.out(f, two, ts, vs, m, u, ws, m2, Lf.code(~Run, ~Now, ~Rel, ~Run.ts, ~reads, ~clear, ~puts, ~meet, ~sets, ~one, ~other, ~writes, Run{f, two, ts}, Ma.Turn(), Begin(), End(), 0, 0, 0, vs, m, u, Me.St{ws, m2}, h, turn.flow(), Dl.turn.low(), Tl.subs.all(ts), (l, ((b, t), ((r, w), ((Unit{}, Unit{}), (Inl{Inl{w}}, Unit{})))))))
+  turn.out(f, two, ts, vs, m, u, ws, m2, Lf.code(~Run, ~Now, ~Rel, ~Run.ts, ~reads, ~clear, ~puts, ~meet, ~sets, ~one, ~other, ~writes, Run{f, two, ts, u}, Ma.Turn(), Begin(), End(), 0, 0, 0, vs, m, u, Me.St{ws, m2}, h, turn.flow(), Dl.turn.low(), Tl.subs.all(ts), (l, (((b, t), (Inr{{==}}, Inr{{==}})), ((r, w), ((Unit{}, Unit{}), (Inl{Inl{w}}, Unit{})))))))
