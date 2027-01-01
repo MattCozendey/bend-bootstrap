@@ -709,3 +709,13 @@ H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not
     Why  Works.law has to give Epoch.few of the next turn: inc(e2) < 4294967294, where e2 can be inc(e). The old state says only inc(e) < 4294967294, so with e = 4294967292 a stop was allowed in the text and Works.law was false.
          The machine makes no pieces from 4294967288 on (Pieces.most of group.bend), and after that a turn has at most three more stops.
     Who gives it: a turn that keeps the mode and the checkpoint passes it on. Halts.law and the turns that change the mode show it, with the lemmas of lanes_epoch_top.bend.
+Q. WHAT THE LANES TOUCH IN A DISPATCH OF THE STOP BETWEEN TWO CALLS (src/Targets/Spirv/Build/proofs, proofs only). The program did not change.
+ Q1 Apart.law and Word.law of lanes_boots_turn.bend are GONE, and First.law gives their part (First.own). Boots.turn keeps its text.
+    old  from B.Boots alone: no two of the lanes touch one word (Apart.law), and nobody writes the word 1 of control (Word.law)
+    now  First.law also gives: all that the first lane touches is in its part of the deal (the program, the arrays, the memory and its own words of control). The other lanes have LAW share of lanes_idle_share.bend. LEMMA each joins both to no race.
+    Why  As they stood they said it for the first lane from B.Boots without M.Right. So they were about a program that goes wrong, and nothing bounds what its instructions touch. Found by reading, not by a closed term.
+ Q2 First.law of lanes_boots_turn.bend and Call.law of lanes_boots_mids.bend take M.Rights twice (Twice): one for the run, and one for what the run touches. It is the same fact; a function can be used once only.
+    Who gives it: LEMMA right of lanes_x2_legal.bend makes M.Right as often as it is asked.
+ Q3 Call.law of lanes_boots_mids.bend also says that the passes from the first turn on, and the last code, stay in the first lane's part of the deal.
+    Who gives it: lanes_call_law.bend, from the open Call.stay.law there, which is about the lane from the turn of the call on.
+ Q4 B.Turned and B.Looked of lanes_boots.bend also say which words of control the turn and the look for forks touch (Touching). Boots.law has to show it with each turn.
