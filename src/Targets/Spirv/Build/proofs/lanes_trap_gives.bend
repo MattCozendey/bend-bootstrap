@@ -13,6 +13,7 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
+import ./lanes_trap_grows.bend as Tg
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
@@ -105,8 +106,8 @@ def opened(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd
 
 def moved(+h: L.Here, +u: Mm.Buffers, +g: N.Prog, +eg: {g == Nc.Prog.of(L.Here.t(h)) : N.Prog}, +cs: S.Cells, +ds: S.Cells, k: Tm.Stepped(g, L.Here.l(h), cs, ds)) -> Sk.Moved(h, u, cs, ds):
   match k:
-    case Tuple{+rs, +x}:
-      (rs, (Nil{}, ((%eg : Re.Cells.step(N.Prog.layout(_), L.Here.l(h), rs, Nil{}, cs, ds); x), Inl{{==}})))
+    case Tuple{+rs, Tuple{+x, +gr}}:
+      (rs, (Nil{}, ((%eg : Re.Cells.step(N.Prog.layout(_), L.Here.l(h), rs, Nil{}, cs, ds); x), (Inl{{==}}, (%eg : Tg.Grow(N.Prog.layout(_), L.Here.l(h), cs, ds); gr)))))
 
 def last(+h: L.Here, +g: N.Prog, +eg: {g == Nc.Prog.of(L.Here.t(h)) : N.Prog}, +u: Mm.Buffers, +cs: S.Cells, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, m: N.Means(L.Here.t(h), b), k: Cut(h, g, i, b, C.St.bs(z), cs), n: I.New(True{}, h, y, z, b, i)) -> Back(h, u, cs, y):
   match k:

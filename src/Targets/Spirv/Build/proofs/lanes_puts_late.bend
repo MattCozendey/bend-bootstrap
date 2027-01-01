@@ -154,8 +154,10 @@ def less.is(+k: U32) -> {U32.is_ne(U32.and(0, k), 0) == False{} : Bool}:
 def Goto() -> U32:
   J.Goto()
 
-def goto.is(+c: Kn.At, h: Kn.Ev(c, G.V(Ma.Code()), Goto())) -> Kn.Ev(c, G.Op.is(Ma.Op.goto_one{}), 1):
-  Kn.op(c, Sh.Bin.eq{}, G.V(Ma.Code()), Ma.K(Ma.Op.number(Ma.Op.goto_one{})), Goto(), Goto(), 1, h, {==}, {==})
+def goto.is(c: Kn.At, h: Kn.Ev(c, G.V(Ma.Code()), Goto())) -> Kn.Ev(c, G.Op.is(Ma.Op.goto_one{}), 1):
+  match c h:
+    case Kn.At{+n, +us, +vs, +cs, +bs} +h:
+      Kn.op(Kn.At{n, us, vs, cs, bs}, Sh.Bin.eq{}, G.V(Ma.Code()), Ma.K(Ma.Op.number(Ma.Op.goto_one{})), Goto(), Goto(), 1, h, {==}, {==})
 
 # nothing of the bottom
 def bottoms(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +xl: U32, +yl: U32, +yh: U32, +o: U32, +r: Le.Room(vs), +hc: S.Vars.has(vs, Ma.Code(), Goto()), +ho: S.Vars.has(vs, G.On(), o), +nb: {U32.is_eq(yl, G.Bottom.bytes()) == False{} : Bool}) -> Kn.Does(Sl(Bottoms()), At(n, Found(xl, yl, yh), vs, bs), At(n, Found(xl, yl, yh), vs, bs)):
@@ -214,22 +216,46 @@ def Val(c: Sh.Code) -> Sh.Exp:
     case _:
       Ma.K(0)
 
+def Ones() -> Sh.Exp:
+  Ma.Eq(Ma.And(G.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_one{})))
+
+def is.one(c: Kn.At, h: Kn.Ev(c, G.V(Ma.Code()), Goto())) -> Kn.Ev(c, Ones(), 0):
+  match c h:
+    case Kn.At{+n, +us, +vs, +cs, +bs} +h:
+      +c = {Kn.At{n, us, vs, cs, bs} : Kn.At}
+      Kn.op(c, Sh.Bin.eq{}, Ma.And(G.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_one{})), 66, 63, 0, Kn.op(c, Sh.Bin.and{}, G.V(Ma.Code()), Ma.K(127), Goto(), 127, 66, h, {==}, {==}), {==}, {==})
+
+def U2() -> Le.Sets():
+  [Le.Known{G.Goes(), 0}, Le.Known{G.Taken(), 0}]
+
+def key4(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +o: U32, +k: U32, +ds: Vs(), +z: Kn.At, +r: Le.Room(vs), +hc: S.Vars.has(vs, Ma.Code(), Goto()), +hx: S.Vars.has(vs, Ma.XL(), xl), +hh: S.Vars.has(vs, Ma.XHi(), xh), +hy: S.Vars.has(vs, Ma.YL(), yl), +hz: S.Vars.has(vs, Ma.YHi(), yh), +hd: S.Vars.has(vs, Ma.PD(), d),
+  +sp: S.Vars.has(vs, Ma.Sp(), 1), +ho: S.Vars.has(vs, G.On(), o), +hk: S.Vars.has(vs, Ma.Left(), k), +la: S.Vars.has(vs, G.Late.var(), 1), +no: {U32.is_eq(xh, 1920) == False{} : Bool}, +nb: {U32.is_eq(yl, G.Bottom.bytes()) == False{} : Bool}, +fr: {J.Jump.is_frame(yh) == True{} : Bool},
+  +rd: {Me.Read(bs, 1, U32.shrn(yl, 2n)) == Some{xl} : Mu()}, b: Kn.Does(Sl(G.Back()), At(n, Found(xl, yl, yh), vs, bs), At(n, Nil{}, ds, bs)), l: Kn.Does(Sl(Lates()), At(n, Nil{}, ds, bs), z)) -> Kn.Does(Sl(Key(3n)), At(n, Con{Le.Known{G.KF(), xl}, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}}, vs, bs), z):
+  Kn.set(At(n, Con{Le.Known{G.KF(), xl}, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}}, vs, bs), G.Goes(), Val(Key(3n)), Sl(Key(4n)), 1, z, (r, ({==}, Unit{})), Kn.op(At(n, Con{Le.Known{G.KF(), xl}, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}}, vs, bs), Sh.Bin.or{}, G.Op.is(Ma.Op.goto_one{}), Ma.Shr(G.V(Ma.Code()), 7), 1, 0, 1, goto.is(At(n, Con{Le.Known{G.KF(), xl}, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}}, vs, bs), hc), Kn.op(At(n, Con{Le.Known{G.KF(), xl}, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}}, vs, bs), Sh.Bin.shr{}, G.V(Ma.Code()), Ma.K(7), Goto(), 7, 0, hc, {==}, {==}), {==}),
+    begun(n, vs, bs, xl, xh, yl, yh, o, k, ds, z, r, hc, hx, hh, ho, hk, la, no, nb, fr, rd, b, l))
+
+def key3(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +o: U32, +k: U32, +ds: Vs(), +z: Kn.At, +r: Le.Room(vs), +hc: S.Vars.has(vs, Ma.Code(), Goto()), +hx: S.Vars.has(vs, Ma.XL(), xl), +hh: S.Vars.has(vs, Ma.XHi(), xh), +hy: S.Vars.has(vs, Ma.YL(), yl), +hz: S.Vars.has(vs, Ma.YHi(), yh), +hd: S.Vars.has(vs, Ma.PD(), d),
+  +sp: S.Vars.has(vs, Ma.Sp(), 1), +ho: S.Vars.has(vs, G.On(), o), +hk: S.Vars.has(vs, Ma.Left(), k), +la: S.Vars.has(vs, G.Late.var(), 1), +no: {U32.is_eq(xh, 1920) == False{} : Bool}, +nb: {U32.is_eq(yl, G.Bottom.bytes()) == False{} : Bool}, +fr: {J.Jump.is_frame(yh) == True{} : Bool},
+  +rd: {Me.Read(bs, 1, U32.shrn(yl, 2n)) == Some{xl} : Mu()}, b: Kn.Does(Sl(G.Back()), At(n, Found(xl, yl, yh), vs, bs), At(n, Nil{}, ds, bs)), l: Kn.Does(Sl(Lates()), At(n, Nil{}, ds, bs), z)) -> Kn.Does(Sl(Key(2n)), At(n, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}, vs, bs), z):
+  Kn.set(At(n, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}, vs, bs), G.KF(), Val(Key(2n)), Sl(Key(3n)), xl, z, (r, ({==}, Unit{})), Kn.pick(At(n, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}, vs, bs), G.Op.is(Ma.Op.goto_one{}), Ma.X(), G.V(Ma.PD()), 1, xl, d, goto.is(At(n, Con{Le.Known{G.KH(), yh}, Con{Le.Known{G.KL(), yl}, U2()}}, vs, bs), hc), hx, hd), key4(n, vs, bs, xl, xh, yl, yh, d, o, k, ds, z, r, hc, hx, hh, hy, hz, hd, sp, ho, hk, la, no, nb, fr, rd, b, l))
+
+def key2(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +o: U32, +k: U32, +ds: Vs(), +z: Kn.At, +r: Le.Room(vs), +hc: S.Vars.has(vs, Ma.Code(), Goto()), +hx: S.Vars.has(vs, Ma.XL(), xl), +hh: S.Vars.has(vs, Ma.XHi(), xh), +hy: S.Vars.has(vs, Ma.YL(), yl), +hz: S.Vars.has(vs, Ma.YHi(), yh), +hd: S.Vars.has(vs, Ma.PD(), d),
+  +sp: S.Vars.has(vs, Ma.Sp(), 1), +ho: S.Vars.has(vs, G.On(), o), +hk: S.Vars.has(vs, Ma.Left(), k), +la: S.Vars.has(vs, G.Late.var(), 1), +no: {U32.is_eq(xh, 1920) == False{} : Bool}, +nb: {U32.is_eq(yl, G.Bottom.bytes()) == False{} : Bool}, +fr: {J.Jump.is_frame(yh) == True{} : Bool},
+  +rd: {Me.Read(bs, 1, U32.shrn(yl, 2n)) == Some{xl} : Mu()}, b: Kn.Does(Sl(G.Back()), At(n, Found(xl, yl, yh), vs, bs), At(n, Nil{}, ds, bs)), l: Kn.Does(Sl(Lates()), At(n, Nil{}, ds, bs), z)) -> Kn.Does(Sl(Key(1n)), At(n, Con{Le.Known{G.KL(), yl}, U2()}, vs, bs), z):
+  Kn.set(At(n, Con{Le.Known{G.KL(), yl}, U2()}, vs, bs), G.KH(), Val(Key(1n)), Sl(Key(2n)), yh, z, (r, ({==}, Unit{})), Kn.pick(At(n, Con{Le.Known{G.KL(), yl}, U2()}, vs, bs), Ones(), Ma.XH(), Ma.YH(), 0, xh, yh, is.one(At(n, Con{Le.Known{G.KL(), yl}, U2()}, vs, bs), hc), hh, hz), key3(n, vs, bs, xl, xh, yl, yh, d, o, k, ds, z, r, hc, hx, hh, hy, hz, hd, sp, ho, hk, la, no, nb, fr, rd, b, l))
+
+def key1(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +o: U32, +k: U32, +ds: Vs(), +z: Kn.At, +r: Le.Room(vs), +hc: S.Vars.has(vs, Ma.Code(), Goto()), +hx: S.Vars.has(vs, Ma.XL(), xl), +hh: S.Vars.has(vs, Ma.XHi(), xh), +hy: S.Vars.has(vs, Ma.YL(), yl), +hz: S.Vars.has(vs, Ma.YHi(), yh), +hd: S.Vars.has(vs, Ma.PD(), d),
+  +sp: S.Vars.has(vs, Ma.Sp(), 1), +ho: S.Vars.has(vs, G.On(), o), +hk: S.Vars.has(vs, Ma.Left(), k), +la: S.Vars.has(vs, G.Late.var(), 1), +no: {U32.is_eq(xh, 1920) == False{} : Bool}, +nb: {U32.is_eq(yl, G.Bottom.bytes()) == False{} : Bool}, +fr: {J.Jump.is_frame(yh) == True{} : Bool},
+  +rd: {Me.Read(bs, 1, U32.shrn(yl, 2n)) == Some{xl} : Mu()}, b: Kn.Does(Sl(G.Back()), At(n, Found(xl, yl, yh), vs, bs), At(n, Nil{}, ds, bs)), l: Kn.Does(Sl(Lates()), At(n, Nil{}, ds, bs), z)) -> Kn.Does(Sl(Key(0n)), At(n, U2(), vs, bs), z):
+  Kn.set(At(n, U2(), vs, bs), G.KL(), Val(Key(0n)), Sl(Key(1n)), yl, z, (r, ({==}, Unit{})), Kn.pick(At(n, U2(), vs, bs), Ones(), Ma.X(), Ma.Y(), 0, xl, yl, is.one(At(n, U2(), vs, bs), hc), hx, hy), key2(n, vs, bs, xl, xh, yl, yh, d, o, k, ds, z, r, hc, hx, hh, hy, hz, hd, sp, ho, hk, la, no, nb, fr, rd, b, l))
+
+def safe(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +o: U32, +k: U32, +ds: Vs(), +z: Kn.At, +r: Le.Room(vs), +hc: S.Vars.has(vs, Ma.Code(), Goto()), +hx: S.Vars.has(vs, Ma.XL(), xl), +hh: S.Vars.has(vs, Ma.XHi(), xh), +hy: S.Vars.has(vs, Ma.YL(), yl), +hz: S.Vars.has(vs, Ma.YHi(), yh), +hd: S.Vars.has(vs, Ma.PD(), d),
+  +sp: S.Vars.has(vs, Ma.Sp(), 1), +ho: S.Vars.has(vs, G.On(), o), +hk: S.Vars.has(vs, Ma.Left(), k), +la: S.Vars.has(vs, G.Late.var(), 1), +no: {U32.is_eq(xh, 1920) == False{} : Bool}, +nb: {U32.is_eq(yl, G.Bottom.bytes()) == False{} : Bool}, +fr: {J.Jump.is_frame(yh) == True{} : Bool},
+  +rd: {Me.Read(bs, 1, U32.shrn(yl, 2n)) == Some{xl} : Mu()}, b: Kn.Does(Sl(G.Back()), At(n, Found(xl, yl, yh), vs, bs), At(n, Nil{}, ds, bs)), l: Kn.Does(Sl(Lates()), At(n, Nil{}, ds, bs), z)) -> Kn.Does(Sl(Nxt(Nxt(L.Before.code()))), At(n, U2(), vs, bs), z):
+  Kn.ask(True{}, G.Safe(), Sl(G.Before()), Ma.End(), At(n, U2(), vs, bs), 1, z, (r, ({==}, Unit{})), Kn.op(At(n, U2(), vs, bs), Sh.Bin.eq{}, G.V(Ma.Sp()), Ma.K(1), 1, 1, 1, sp, {==}, {==}), {==}, key1(n, vs, bs, xl, xh, yl, yh, d, o, k, ds, z, r, hc, hx, hh, hy, hz, hd, sp, ho, hk, la, no, nb, fr, rd, b, l))
+
 # LEMMA. vs, bs: the lane behind the marks of its jump; ds: behind Back; z: behind Late
 def before(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +d: U32, +o: U32, +k: U32, +ds: Vs(), +z: Kn.At, +r: Le.Room(vs), +hc: S.Vars.has(vs, Ma.Code(), Goto()), +hx: S.Vars.has(vs, Ma.XL(), xl), +hh: S.Vars.has(vs, Ma.XHi(), xh), +hy: S.Vars.has(vs, Ma.YL(), yl), +hz: S.Vars.has(vs, Ma.YHi(), yh), +hd: S.Vars.has(vs, Ma.PD(), d),
   +sp: S.Vars.has(vs, Ma.Sp(), 1), +ho: S.Vars.has(vs, G.On(), o), +hk: S.Vars.has(vs, Ma.Left(), k), +la: S.Vars.has(vs, G.Late.var(), 1), +no: {U32.is_eq(xh, 1920) == False{} : Bool}, +nb: {U32.is_eq(yl, G.Bottom.bytes()) == False{} : Bool}, +fr: {J.Jump.is_frame(yh) == True{} : Bool},
   +rd: {Me.Read(bs, 1, U32.shrn(yl, 2n)) == Some{xl} : Mu()}, b: Kn.Does(Sl(G.Back()), At(n, Found(xl, yl, yh), vs, bs), At(n, Nil{}, ds, bs)), l: Kn.Does(Sl(Lates()), At(n, Nil{}, ds, bs), z)) -> Kn.Does(Sl(L.Before.code()), At(n, Nil{}, vs, bs), z):
-  +u1 = {[Le.Known{G.Taken(), 0}] : Le.Sets()}
-  +u2 = {Con{Le.Known{G.Goes(), 0}, u1} : Le.Sets()}
-  +u3 = {Con{Le.Known{G.KL(), yl}, u2} : Le.Sets()}
-  +u4 = {Con{Le.Known{G.KH(), yh}, u3} : Le.Sets()}
-  +u5 = {Con{Le.Known{G.KF(), xl}, u4} : Le.Sets()}
-  +one = {Ma.Eq(Ma.And(G.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_one{}))) : Sh.Exp}
-  +isone = {(+us => h => Kn.op(At(n, us, vs, bs), Sh.Bin.eq{}, Ma.And(G.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_one{})), 66, 63, 0, Kn.op(At(n, us, vs, bs), Sh.Bin.and{}, G.V(Ma.Code()), Ma.K(127), Goto(), 127, 66, h, {==}, {==}), {==}, {==})) : @+us: Le.Sets() -> Kn.Ev(At(n, us, vs, bs), G.V(Ma.Code()), Goto()) -> Kn.Ev(At(n, us, vs, bs), one, 0)}
-  Kn.set(At(n, Nil{}, vs, bs), G.Taken(), Ma.K(0), Sl(Nxt(L.Before.code())), 0, z, (r, ({==}, Unit{})), {==},
-    Kn.set(At(n, u1, vs, bs), G.Goes(), Ma.K(0), Sl(Nxt(Nxt(L.Before.code()))), 0, z, (r, ({==}, Unit{})), {==},
-      Kn.ask(True{}, G.Safe(), Sl(G.Before()), Ma.End(), At(n, u2, vs, bs), 1, z, (r, ({==}, Unit{})), Kn.op(At(n, u2, vs, bs), Sh.Bin.eq{}, G.V(Ma.Sp()), Ma.K(1), 1, 1, 1, sp, {==}, {==}), {==},
-        Kn.set(At(n, u2, vs, bs), G.KL(), Val(Key(0n)), Sl(Key(1n)), yl, z, (r, ({==}, Unit{})), Kn.pick(At(n, u2, vs, bs), one, Ma.X(), Ma.Y(), 0, xl, yl, isone(u2)(hc), hx, hy),
-          Kn.set(At(n, u3, vs, bs), G.KH(), Val(Key(1n)), Sl(Key(2n)), yh, z, (r, ({==}, Unit{})), Kn.pick(At(n, u3, vs, bs), one, Ma.XH(), Ma.YH(), 0, xh, yh, isone(u3)(hc), hh, hz),
-            Kn.set(At(n, u4, vs, bs), G.KF(), Val(Key(2n)), Sl(Key(3n)), xl, z, (r, ({==}, Unit{})), Kn.pick(At(n, u4, vs, bs), G.Op.is(Ma.Op.goto_one{}), Ma.X(), G.V(Ma.PD()), 1, xl, d, goto.is(At(n, u4, vs, bs), hc), hx, hd),
-              Kn.set(At(n, u5, vs, bs), G.Goes(), Val(Key(3n)), Sl(Key(4n)), 1, z, (r, ({==}, Unit{})), Kn.op(At(n, u5, vs, bs), Sh.Bin.or{}, G.Op.is(Ma.Op.goto_one{}), Ma.Shr(G.V(Ma.Code()), 7), 1, 0, 1, goto.is(At(n, u5, vs, bs), hc), Kn.op(At(n, u5, vs, bs), Sh.Bin.shr{}, G.V(Ma.Code()), Ma.K(7), Goto(), 7, 0, hc, {==}, {==}), {==}),
-                begun(n, vs, bs, xl, xh, yl, yh, o, k, ds, z, r, hc, hx, hh, ho, hk, la, no, nb, fr, rd, b, l))))))))
+  Kn.set(At(n, Nil{}, vs, bs), G.Taken(), Ma.K(0), Sl(Nxt(L.Before.code())), 0, z, (r, ({==}, Unit{})), {==}, Kn.set(At(n, [Le.Known{G.Taken(), 0}], vs, bs), G.Goes(), Ma.K(0), Sl(Nxt(Nxt(L.Before.code()))), 0, z, (r, ({==}, Unit{})), {==}, safe(n, vs, bs, xl, xh, yl, yh, d, o, k, ds, z, r, hc, hx, hh, hy, hz, hd, sp, ho, hk, la, no, nb, fr, rd, b, l)))
