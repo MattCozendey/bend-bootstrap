@@ -100,7 +100,7 @@ def fits.of(+h: L.Here, +r: Bool, +yb: Mm.Buffers, +z: Mm.Buffers, +an: As.Ended
 
 def stands(+h: L.Here, +v: Cells(), +b: S.All, +i: N.Far, +yb: Mm.Buffers, +z: Mm.Buffers, u: La.Null(v, L.Here.t(h), L.Here.l(h), L.Here.w0(h), i, b, yb, z), f: Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), yb), We.Near(L.Here.most(h), i))) -> Stands(v, After(h, b, i, z)):
   match u f:
-    case Tuple{+r, Tuple{_, Tuple{+an, Tuple{_, m}}}} Tuple{fi, ne}:
+    case Tuple{+r, Tuple{_, Tuple{Tuple{+an, _}, Tuple{_, m}}}} Tuple{fi, ne}:
       ((m, ne), (fits.of(h, r, yb, z, an, fi, El.near.shared(L.Here.l(h), r, L.Here.two(h), yb, z, an)), Inl{K.le.both(0n, L.Here.l(h), K.le.of_zero(L.Here.l(h)))}))
 
 # A lane
@@ -134,10 +134,27 @@ def step(+h: L.Here, +w: Cells(), start: Wy.Start.law(), way: @+q: L.Way -> Wy.W
 # The lanes before one
 # --------------------
 
-# from the cells w0 and the state of h0 the first k lanes came to w and h
+# from the cells w0 and the state of h0 the first k lanes came to w and h. Each of them had a state before it
 def Chain(k: Nat, +h0: L.Here, +w0: Cells(), +h: L.Here, +w: Cells()) -> Data:
   match k:
     case 0n:
       Gc.And({h == h0 : L.Here}, {w == w0 : Cells()})
     case 1n+p:
-      Hp.Ex(L.Here, g => Hp.Ex(Cells(), v => Hp.Ex(S.All, b => Hp.Ex(N.Far, i => Hp.Ex(Mm.Buffers, n => Gc.And(Gc.And({h == After(g, b, i, n) : L.Here}, Did(g, v, w, b, i, n)), Chain(p, h0, w0, g, v)))))))
+      Hp.Ex(L.Here, g => Hp.Ex(Cells(), v => Hp.Ex(S.All, b => Hp.Ex(N.Far, i => Hp.Ex(Mm.Buffers, n => Gc.And(Gc.And(Gc.And({h == After(g, b, i, n) : L.Here}, {L.Here.l(g) == p : Nat}), Gc.And(Gc.And(Stands(v, g), I.Wide(g)), Did(g, v, w, b, i, n))), Chain(p, h0, w0, g, v)))))))
+
+# one lane more
+def more(+h0: L.Here, +w0: Cells(), +h: L.Here, +w: Cells(), +v: Cells(), +b: S.All, +i: N.Far, +n: Mm.Buffers, +st: Stands(w, h), +hl: I.Wide(h), +d: Did(h, w, v, b, i, n), +c: Chain(L.Here.l(h), h0, w0, h, w)) -> Chain(1n+L.Here.l(h), h0, w0, After(h, b, i, n), v):
+  (h, (w, (b, (i, (n, ((({==}, {==}), ((st, hl), d)), c))))))
+
+# the lanes are of one dispatch
+def Alike(+h0: L.Here, +h: L.Here) -> Data:
+  Gc.And(Gc.And({L.Here.t(h) == L.Here.t(h0) : N.Turn}, {L.Here.d(h) == L.Here.d(h0) : M.Disp}), Gc.And({L.Here.w0(h) == L.Here.w0(h0) : Nat}, {L.Here.most(h) == L.Here.most(h0) : Nat}))
+
+def alike(k: Nat, +h0: L.Here, +w0: Cells(), +h: L.Here, +w: Cells(), c: Chain(k, h0, w0, h, w)) -> Alike(h0, h):
+  match k c:
+    case 0n Tuple{+e, _}:
+      %Equal.sym(L.Here, h, h0, e) : Alike(h0, _)
+      (({==}, {==}), ({==}, {==}))
+    case 1n++p Tuple{+g, Tuple{+v, Tuple{+b, Tuple{+i, Tuple{+n, Tuple{Tuple{Tuple{+e, _}, _}, c}}}}}}:
+      %Equal.sym(L.Here, h, After(g, b, i, n), e) : Alike(h0, _)
+      alike(p, h0, w0, g, v, c)
