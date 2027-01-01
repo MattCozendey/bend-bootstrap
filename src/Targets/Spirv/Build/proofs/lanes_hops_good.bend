@@ -39,6 +39,10 @@ import ./lanes_like.bend as L
 import ./lanes_like_rest.bend as Lr
 import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
+import ./lanes_ways.bend as Wy
+import ./lanes_hops_meet.bend as Hx
+import ../../Link/proofs/ruled_ins.bend as Iq
+import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./lanes_hops_more.bend as Hm
 import ./lanes_state.bend as S
 
@@ -449,3 +453,192 @@ def lots.lane(+room: U32, +most: U32, +v: Mm.Buffers, +u: Mm.Buffers, +hh: {Md.H
       K.ft(Lane(room, v, u), Equal.trans(Bool, True{}, Md.Has.host(most), False{}, Equal.sym(Bool, Md.Has.host(most), True{}, hh), h))
     case Inr{+x}:
       lots.of(room, most, v, u, hh, pl, lr, x)
+
+# The sides that do not end with a question
+# -----------------------------------------
+
+def gave.not(+room: U32, c: Md.Cfg, c1: Md.Cfg, no: F.Over(c, 4) -> Empty) -> Hm.Gave.at(room, c, c1):
+  match c c1 no:
+    case Md.Cfg.on{+us, +m, +b, +r} Md.Cfg.on{+us1, +m1, +b1, +r1} no0:
+      +o => Empty.absurd(Given(room, m, m1), no0(o))
+    case Md.Cfg.on{_, _, _, _} Md.Cfg.end{_} _:
+      Unit{}
+    case Md.Cfg.on{_, _, _, _} Md.Cfg.bad{} _:
+      Unit{}
+    case Md.Cfg.end{_} _ _:
+      Unit{}
+    case Md.Cfg.bad{} _ _:
+      Unit{}
+
+# a turn runs
+def turn.over(+waits: Bool, c: Md.Cfg, he: F.Heeds(waits, c), o: F.Over(c, 4)) -> Empty:
+  match c he o:
+    case Md.Cfg.on{+us, _, _, _} he0 o0:
+      (_, (+r1, _)) = he0
+      (+io, _) = o0
+      K.ff(Empty, (%r1 : {F.Is.over(_) == True{} : Bool}; io))
+    case Md.Cfg.end{_} he0 _:
+      he0
+    case Md.Cfg.bad{} he0 _:
+      he0
+
+# a mark is no end of a dispatch
+def mark.over(x: Mu(), +bb: Bool, o: {F.Is.over(x) == True{} : Bool}, mk: {Mk.Run.mark(x, bb) == True{} : Bool}) -> Empty:
+  match x o mk:
+    case Some{+n} o0 mk0:
+      K.ff(Empty, (%zero.of(n, o0) : {Mk.Run.mark(Some{_}, bb) == True{} : Bool}; mk0))
+    case None{} o0 _:
+      K.ff(Empty, o0)
+
+def bulk.on(+us: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, o: F.Over(Md.Cfg.on{us, m, b, r}, 4), +mk: {Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == True{} : Bool}) -> Empty:
+  (+ov, _) = o
+  mark.over(Me.At(U32, us, 0, 0), Mk.Vars.mark(us, m) && Mk.Chosen(us, m, r), ov, mk)
+
+def bulk.over(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, bb: F.Bulk.both(two, most, c, d, v, d1, u), +o: F.Over(c, 4)) -> Empty:
+  (+us, (+m, (+b, (+r, (_, (_, ((+ec, (+mk, _)), _))))))) = bb
+  bulk.on(us, m, b, r, (%ec : F.Over(_, 4); o), (%ec : {Mk.Cfg.mark(_) == True{} : Bool}; mk))
+
+# the front of a block: the status of the lane is 0
+def zero.four(+m: Mm.Buffers, +a: S.Control.is(m, 0, 0), +b: S.Control.is(m, 0, 4)) -> Empty:
+  K.ff(Empty, Equal.cong(U32, Bool, z => U32.is_eq(z, 4), 0, 4, K.some.inj(U32, 0, 4, Equal.trans(Mu(), Some{0}, Me.Read(m, 0, 0), Some{4}, Equal.sym(Mu(), Me.Read(m, 0, 0), Some{0}, a), b))))
+
+def front.zero(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, fb: F.Front.both(two, most, c, d, v, d1, u)) -> S.Control.is(v, 0, 0):
+  (_, ((_, (_, (_, (_, ((_, (_, ((+c0, _), _))), _))))), _)) = fb
+  c0
+
+def front.over(+two: Nat, +most: U32, +waits: Bool, c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, me: F.Meets(two, most, waits, c, d, v), +v0: S.Control.is(v, 0, 0), o: F.Over(c, 4)) -> Empty:
+  match c me o:
+    case Md.Cfg.on{_, +m, _, _} me0 o0:
+      (_, (_, (+wl, _))) = me0
+      (_, +s4) = o0
+      zero.four(m, model.word(two, F.Asked(v), waits, m, v, 0, 0, wl, {==}, {==}, v0), s4)
+    case Md.Cfg.end{_} me0 _:
+      me0
+    case Md.Cfg.bad{} me0 _:
+      me0
+
+# the run is over, with the status 0
+def end.over(c: Md.Cfg, a: F.Over(c, 0), o: F.Over(c, 4)) -> Empty:
+  match c a o:
+    case Md.Cfg.on{_, +m, _, _} a0 o0:
+      (_, +s0) = a0
+      (_, +s4) = o0
+      zero.four(m, s0, s4)
+    case Md.Cfg.end{_} a0 _:
+      a0
+    case Md.Cfg.bad{} a0 _:
+      a0
+
+# The walk
+# --------
+
+def node(+two: Nat, +most: U32, +room: U32, +waits: Bool, c: Md.Cfg, c1: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, me: F.Meets(two, most, waits, c, d, v), me1: F.Meets(two, most, True{}, c1, d, u), +v0: S.Control.is(v, 0, 4),
+  lo: K.P2(N.Longer(v, u, 1), N.Longer(v, u, 2)), fed: F.Fed(most, c1, v, u), ab: F.Over(c, 4) -> Asks(c), lg: Lane(room, v, u), +hh: {Md.Has.host(most) == True{} : Bool}) -> Hm.Gave.at(room, c, c1):
+  match c c1 me me1 fed ab:
+    case Md.Cfg.on{+us, +m, +b, +r} Md.Cfg.on{+us1, +m1, +b1, +r1} me0 me10 fed0 ab0:
+      +o => node.on(two, most, room, waits, us, m, us1, m1, b1, r1, d, v, u, me0, me10, v0, lo, fed0, ab0(o), lg, hh)
+    case Md.Cfg.on{_, _, _, _} Md.Cfg.end{_} _ _ _ _:
+      Unit{}
+    case Md.Cfg.on{_, _, _, _} Md.Cfg.bad{} _ _ _ _:
+      Unit{}
+    case Md.Cfg.end{_} _ _ _ _ _:
+      Unit{}
+    case Md.Cfg.bad{} _ _ _ _ _:
+      Unit{}
+
+# each Par starts where the model and the lane meet
+def par.meets(ss: F.Sides(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, p: F.Par(ss, two, most, waits, last, c, d, v, c2, d2, w)) -> F.Meets(two, most, waits, c, d, v):
+  match ss p:
+    case Nil{} p0:
+      (+me, _) = p0
+      me
+    case Con{F.Side.turn{}, _} p0:
+      (+me, _) = p0
+      me
+    case Con{F.Side.bulk{_, _}, _} p0:
+      (+me, _) = p0
+      me
+    case Con{F.Side.front{_, _}, _} p0:
+      (+me, _) = p0
+      me
+    case Con{F.Side.end{}, _} p0:
+      (+me, _) = p0
+      me
+    case Con{F.Side.ask{_, _}, _} p0:
+      (+me, _) = p0
+      me
+    case Con{F.Side.rest{_}, _} p0:
+      (+me, _) = p0
+      me
+
+# a lane that asks gets what it can
+def fills.lane(+room: U32, +v: Mm.Buffers, +u: Mm.Buffers, +v0: S.Control.is(v, 0, 4), f: Wy.Fills(room, v, u)) -> Lane(room, v, u):
+  match f:
+    case Inl{+z}:
+      Empty.absurd(Lane(room, v, u), zero.four(v, z, v0))
+    case Inr{+l}:
+      l
+
+def Gv(rest: F.Sides(), +as2: Tr.Acts(), +room: U32, +two: Nat, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+  Wy.Gives(List.append(&2, Tr.Act, F.Lane.acts(rest), as2), room, two, d1, u)
+
+def gv.one(rest: F.Sides(), +as2: Tr.Acts(), +room: U32, +two: Nat, +d1: S.Cpu, +u: Mm.Buffers, +ks: N.Halfs(), +e1: S.Cpu, +y: Mm.Buffers, +gs: N.Halfs(), o: Tr.One(d1, u, ks, e1, y, gs), g: Gv(rest, as2, room, two, e1, y)) -> Gv(rest, as2, room, two, d1, u):
+  (+o1, (+o2, _)) = o
+  %Equal.sym(S.Cpu, d1, e1, o1) : Gv(rest, as2, room, two, _, u)
+  %Equal.sym(Mm.Buffers, u, y, o2) : Gv(rest, as2, room, two, e1, _)
+  g
+
+def gv.ex(rest: F.Sides(), +as2: Tr.Acts(), +room: U32, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +e1: S.Cpu, +y: Mm.Buffers, +gs: N.Halfs(),
+  ex: Hp.Ex(N.Halfs(), ks => Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, ks)), st: Tr.Step(Tr.Act.turn{}, two, d, v, e1, y, gs), g: Gv(rest, as2, room, two, e1, y)) -> Gv(rest, as2, room, two, d1, u):
+  (+ks, +sk) = ex
+  gv.one(rest, as2, room, two, d1, u, ks, e1, y, gs, Tr.step.one(Tr.Act.turn{}, two, d, v, d1, u, ks, e1, y, gs, sk, st), g)
+
+def Kp(+nr: Ck.Rule, +t: Nat, +c: Md.Cfg, +most: U32) -> Data:
+  {Kt.Steps.kept(Iq.Hop(nr), 1n+t, c, most) == True{} : Bool}
+
+# The front of the way: the lane got what it asked for (Fills)
+def walk.cut(ss: F.Sides(), t: Nat, +two: Nat, +most: U32, +room: U32, +waits: Bool, +last: Bool, +nr: Ck.Rule, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, +as2: Tr.Acts(),
+  p: F.Par(ss, two, most, waits, last, c, d, v, c2, d2, w), lt: Gc.Lt(t, F.Model.steps(ss)), gv: Gv(ss, as2, room, two, d, v), kp: Kp(nr, t, c, most), +hh: {Md.Has.host(most) == True{} : Bool}) ->
+  Hm.Gave.at(room, Mk.Steps(t, c, most), Mk.Steps(1n+t, c, most)):
+  match ss t p lt gv kp:
+    case Nil{} +k _ lt0 _ _:
+      K.lt.zero(Hm.Gave.at(room, Mk.Steps(k, c, most), Mk.Steps(1n+k, c, most)), k, lt0)
+    case Con{F.Side.turn{}, +rest} 0n p0 _ _ _:
+      (_, (_, (_, (((_, +he), _), _)))) = p0
+      gave.not(room, c, Mk.Step(c, most), o => turn.over(waits, c, he, o))
+    case Con{F.Side.turn{}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (+d1, (+u, (((+tb, _), _), +pr)))) = p0
+      (+e1, (+y, (+gs, (+st, +gr)))) = gv0
+      walk.cut(rest, j, two, most, room, False{}, last, nr, Mk.Step(c, most), d1, u, c2, d2, w, as2, pr, lt0, gv.ex(rest, as2, room, two, d, v, d1, u, e1, y, gs, Hx.turn.step(two, most, c, d, v, d1, u, tb), st, gr),
+        K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh)
+    case Con{F.Side.bulk{+d1, +u}, +rest} 0n p0 _ _ _:
+      (_, ((+bb, _), _)) = p0
+      gave.not(room, c, Mk.Step(c, most), o => bulk.over(two, most, c, d, v, d1, u, bb, o))
+    case Con{F.Side.bulk{+d1, +u}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (_, +pr)) = p0
+      walk.cut(rest, j, two, most, room, False{}, last, nr, Mk.Step(c, most), d1, u, c2, d2, w, as2, pr, lt0, gv0, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh)
+    case Con{F.Side.front{+d1, +u}, +rest} 0n p0 _ _ _:
+      (+me, ((+fb, _), _)) = p0
+      gave.not(room, c, Mk.Step(c, most), o => front.over(two, most, waits, c, d, v, me, front.zero(two, most, c, d, v, d1, u, fb), o))
+    case Con{F.Side.front{+d1, +u}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (_, +pr)) = p0
+      walk.cut(rest, j, two, most, room, False{}, last, nr, Mk.Step(c, most), d1, u, c2, d2, w, as2, pr, lt0, gv0, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh)
+    case Con{F.Side.end{}, +rest} 0n p0 _ _ _:
+      (_, ((+ov, _), _)) = p0
+      gave.not(room, c, Mk.Step(c, most), o => end.over(c, ov, o))
+    case Con{F.Side.end{}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (_, +pr)) = p0
+      walk.cut(rest, j, two, most, room, waits, last, nr, Mk.Step(c, most), d, v, c2, d2, w, as2, pr, lt0, gv0, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh)
+    case Con{F.Side.ask{+u, +lots}, +rest} 0n p0 _ gv0 kp0:
+      (+me, ((_, +v0), (((+bp, (_, +fed)), _), +pr))) = p0
+      (+fl, _) = gv0
+      node(two, most, room, waits, c, Mk.Step(c, most), d, v, u, me, par.meets(rest, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w, pr), v0, Fk.longs(v, u, two, bp), fed,
+        o => buf.of(Iq.Hop(nr), c, most, K.and.l(Kt.Step.kept(Iq.Hop(nr), c, most), True{}, kp0), o), fills.lane(room, v, u, v0, fl), hh)
+    case Con{F.Side.ask{+u, +lots}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (_, (_, +pr))) = p0
+      (_, +gr) = gv0
+      walk.cut(rest, j, two, most, room, True{}, last, nr, Mk.Step(c, most), d, u, c2, d2, w, as2, pr, lt0, gr, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh)
+    case Con{F.Side.rest{+u}, +rest} +k p0 lt0 gv0 kp0:
+      (_, (_, (_, +pr))) = p0
+      (_, +gr) = gv0
+      walk.cut(rest, k, two, most, room, waits, last, nr, c, d, u, c2, d2, w, as2, pr, lt0, gr, kp0, hh)
