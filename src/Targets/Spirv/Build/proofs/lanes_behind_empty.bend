@@ -16,6 +16,7 @@ import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/code.bend as C
 import ../../Shader/proofs/meaning.bend as Me
 import ./lanes_behind_ground.bend as Bg
+import ./lanes_behind_firm.bend as Fm
 import ./lanes_behind_law.bend as Bl2
 import ./lanes_inside_before.bend as Bf
 import ./lanes_inside_law.bend as I
@@ -126,4 +127,4 @@ def odd.of(g: Gathers.law(L.Deed.joins{}), +h: L.Here, +x: Me.St, +u: Me.St, +a:
 
 # LEMMA
 def odd(g: Gathers.law(L.Deed.joins{})) -> Bl2.Odd.law(L.Deed.joins{}):
-  h => x => u => a => i => cs => xs => ys => own => c => es => s => ri => me => bd => bo => dq => gr => o => odd.of(g, h, x, u, a, i, cs, xs, ys, own, c, es, s, ri, me, bd, bo, dq, gr, o)
+  h => x => u => a => i => cs => xs => ys => own => c => es => s => ri => me => bd => bo => dq => gr => o => odd.of(g, h, x, u, a, i, cs, xs, ys, own, c, es, s, ri, me, bd, bo, K.p2.fst({L.Deed.of(L.Here.n(h), x) == L.Deed.joins{} : L.Deed}, {Fm.Firm(L.Here.n(h), x) == True{} : Bool}, dq), gr, o)
