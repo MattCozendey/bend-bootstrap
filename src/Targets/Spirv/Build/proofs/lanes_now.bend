@@ -168,13 +168,17 @@ def Saids.now(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buf
 def Record.quiet(+bs: Mm.Buffers, +id: Nat) -> Data:
   Gc.And(Word.quiet(bs, id, 2), Word.quiet(bs, id, 3))
 
-# each number of ids has a value among those of vs, or its record says that it has none
+# the words 9 and 10 say that nobody needs the value (Drop of ../../Machine/group.bend)
+def Record.needed(+bs: Mm.Buffers, +id: Nat) -> Data:
+  Gc.And(S.Note.is(bs, id, 9, 0), S.Note.is(bs, id, 10, 0))
+
+# each number of ids has a value among those of vs, or its record says that it has none. Somebody needs the value
 def Records.quiet(ids: List<&2, Nat>, +vs: List<&2, Nat>, +bs: Mm.Buffers) -> Data:
   match ids:
     case Nil{}:
       Unit
     case Con{+id, rest}:
-      Gc.And(Gc.Alt(S.Yes(S.Nats.has(vs, id)), Record.quiet(bs, id)), Records.quiet(rest, vs, bs))
+      Gc.And(Gc.And(Gc.Alt(S.Yes(S.Nats.has(vs, id)), Record.quiet(bs, id)), Record.needed(bs, id)), Records.quiet(rest, vs, bs))
 
 # Turns, and what the host says between two of them
 # -------------------------------------------------
