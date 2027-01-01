@@ -19,7 +19,7 @@ import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 #
 # since, same and call.ret are ends.since of ./sim_end.bend, ends.same of ./sim_test.bend and call.ret of ./sim_call.bend for Ends.far of ./sim_spec.bend: the fast code of Array.new needs them.
 
-def since(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), e: Ss9Q0.Ends.far(own9, top9, gs, i, x, b, k, n, t, r)) -> Ss9Q0.Ends.far(own9, top9, gs, h, x, b, k, n, t, r):
+def since(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, +r: Nt.Res, +s: NwQ.Since(own9, x, h, i), e: Ss9Q0.Ends.far(own9, top9, gs, i, x, b, k, n, t, r)) -> Ss9Q0.Ends.far(own9, top9, gs, h, x, b, k, n, t, r):
   match e:
     case Inl{g}:
       Inl{g}

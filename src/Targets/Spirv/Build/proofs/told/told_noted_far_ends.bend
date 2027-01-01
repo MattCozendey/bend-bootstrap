@@ -16,7 +16,7 @@ import ../../../../../Compiler/Native/proofs/logged.bend as Lg
 import ../noted/proofs_leg_run.bend as Lr0
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 
-def since(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), e: Ss9Q0Tz.Ends.far(own9, top9, gs, i, x, b, k, n, t, r)) -> Ss9Q0Tz.Ends.far(own9, top9, gs, h, x, b, k, n, t, r):
+def since(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, +r: Nt.Res, +s: NwQ.Since(own9, x, h, i), e: Ss9Q0Tz.Ends.far(own9, top9, gs, i, x, b, k, n, t, r)) -> Ss9Q0Tz.Ends.far(own9, top9, gs, h, x, b, k, n, t, r):
   match e:
     case Inl{g}:
       Inl{g}

@@ -27,7 +27,7 @@ import ./lanes_framed.bend as Fd
 import ./lanes_hops_less.bend as Le
 import ./lanes_hops_more.bend as Hm
 import ./lanes_now.bend as N
-import ./lanes_pushes.bend as Pu
+import ./lanes_sent.bend as Se
 
 # a front of n steps or less that ends so
 def Front(+n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg) -> Data:
@@ -119,24 +119,24 @@ def ordered(as: Maybe<&2, List<&2, Nat>>, +n: Lr.Nums, +hs: N.Halfs(), +ts: N.Ha
     case Some{+ls} o:
       pushed(ls, n, hs, ts, o)
 
-def forks.add(j: Nat, +i: Nat, +c: Md.Cfg, +most: U32) -> {Pu.Forks(Nat.add(j, i), c, most) == List.append(&2, N.Half, Pu.Forks(j, c, most), Pu.Forks(i, Mk.Steps(j, c, most), most)) : N.Halfs()}:
+def forks.add(j: Nat, +i: Nat, +c: Md.Cfg, +most: U32) -> {Se.Frames(Nat.add(j, i), c, most) == List.append(&2, N.Half, Se.Frames(j, c, most), Se.Frames(i, Mk.Steps(j, c, most), most)) : N.Halfs()}:
   match j:
     case 0n:
       {==}
     case 1n+(+p):
-      +one = {Bool.pick(N.Halfs(), Mk.Cfg.mark(c), Nil{}, Pu.Cfg.push(c, Su.Step(c, most))) : N.Halfs()}
-      %Equal.sym(N.Halfs(), List.append(&2, N.Half, List.append(&2, N.Half, one, Pu.Forks(p, Mk.Step(c, most), most)), Pu.Forks(i, Mk.Steps(p, Mk.Step(c, most), most), most)), List.append(&2, N.Half, one, List.append(&2, N.Half, Pu.Forks(p, Mk.Step(c, most), most), Pu.Forks(i, Mk.Steps(p, Mk.Step(c, most), most), most))), K.app.assoc(N.Half, one, Pu.Forks(p, Mk.Step(c, most), most), Pu.Forks(i, Mk.Steps(p, Mk.Step(c, most), most), most))) : {List.append(&2, N.Half, one, Pu.Forks(Nat.add(p, i), Mk.Step(c, most), most)) == _ : N.Halfs()}
-      Equal.cong(N.Halfs(), N.Halfs(), z => List.append(&2, N.Half, one, z), Pu.Forks(Nat.add(p, i), Mk.Step(c, most), most), List.append(&2, N.Half, Pu.Forks(p, Mk.Step(c, most), most), Pu.Forks(i, Mk.Steps(p, Mk.Step(c, most), most), most)), forks.add(p, i, Mk.Step(c, most), most))
+      +one = {Se.One(c, most) : N.Halfs()}
+      %Equal.sym(N.Halfs(), List.append(&2, N.Half, List.append(&2, N.Half, one, Se.Frames(p, Mk.Step(c, most), most)), Se.Frames(i, Mk.Steps(p, Mk.Step(c, most), most), most)), List.append(&2, N.Half, one, List.append(&2, N.Half, Se.Frames(p, Mk.Step(c, most), most), Se.Frames(i, Mk.Steps(p, Mk.Step(c, most), most), most))), K.app.assoc(N.Half, one, Se.Frames(p, Mk.Step(c, most), most), Se.Frames(i, Mk.Steps(p, Mk.Step(c, most), most), most))) : {List.append(&2, N.Half, one, Se.Frames(Nat.add(p, i), Mk.Step(c, most), most)) == _ : N.Halfs()}
+      Equal.cong(N.Halfs(), N.Halfs(), z => List.append(&2, N.Half, one, z), Se.Frames(Nat.add(p, i), Mk.Step(c, most), most), List.append(&2, N.Half, Se.Frames(p, Mk.Step(c, most), most), Se.Frames(i, Mk.Steps(p, Mk.Step(c, most), most), most)), forks.add(p, i, Mk.Step(c, most), most))
 
 # a path of k steps or less, its forks in order, that ends as it has to
 def Ending(+k: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg) -> Data:
-  Hp.Ex(Nat, j => Gc.And(Gc.Le(j, k), Gc.And(Hm.Path(j, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Gc.And(Fd.Ordered(as0, I.Env.n(ev), Pu.Forks(j, c, I.Env.most(ev))), Hm.Ends(a, ev, nr, j, c)))))
+  Hp.Ex(Nat, j => Gc.And(Gc.Le(j, k), Gc.And(Hm.Path(j, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Gc.And(Fd.Ordered(as0, I.Env.n(ev), Se.Frames(j, c, I.Env.most(ev))), Hm.Ends(a, ev, nr, j, c)))))
 
-def shorter(+k: Nat, +n: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +l: Gc.Le(n, k), +o: Fd.Ordered(as0, I.Env.n(ev), Pu.Forks(n, c, I.Env.most(ev))), h: Front(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Ending(k, as0, ak, nr, a, ev, nf, f0, b, us, st, oks, c):
+def shorter(+k: Nat, +n: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +l: Gc.Le(n, k), +o: Fd.Ordered(as0, I.Env.n(ev), Se.Frames(n, c, I.Env.most(ev))), h: Front(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Ending(k, as0, ak, nr, a, ev, nf, f0, b, us, st, oks, c):
   (+j, (+m, (p, e))) = h
   +i = {Nat.sub(n, j) : Nat}
-  (j, (K.le.trans(j, n, k, m, l), (p, (ordered(as0, I.Env.n(ev), Pu.Forks(j, c, I.Env.most(ev)), Pu.Forks(i, Mk.Steps(j, c, I.Env.most(ev)), I.Env.most(ev)),
-    (%forks.add(j, i, c, I.Env.most(ev)) : Fd.Ordered(as0, I.Env.n(ev), _); (%Equal.sym(Nat, Nat.add(j, i), n, K.le.sub(j, n, m)) : Fd.Ordered(as0, I.Env.n(ev), Pu.Forks(_, c, I.Env.most(ev))); o))), e))))
+  (j, (K.le.trans(j, n, k, m, l), (p, (ordered(as0, I.Env.n(ev), Se.Frames(j, c, I.Env.most(ev)), Se.Frames(i, Mk.Steps(j, c, I.Env.most(ev)), I.Env.most(ev)),
+    (%forks.add(j, i, c, I.Env.most(ev)) : Fd.Ordered(as0, I.Env.n(ev), _); (%Equal.sym(Nat, Nat.add(j, i), n, K.le.sub(j, n, m)) : Fd.Ordered(as0, I.Env.n(ev), Se.Frames(_, c, I.Env.most(ev))); o))), e))))
 
 # LEMMA: the steps to the aim have a front that ends with the last jump, and its forks are in order too
 def runs(+k: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +go: Wr.To(nr, a, Hr.HopRun(nr, nf, b, us, st, ev, oks), I.Env.fs(ev)), h: Hm.Runs(k, as0, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Ending(k, as0, ak, nr, a, ev, nf, f0, b, us, st, oks, c):

@@ -61,7 +61,7 @@ import ./lanes_hops_more.bend as Hm
 import ./lanes_hops_step.bend as Hq
 import ./lanes_hops_walk.bend as Hw
 import ./lanes_now.bend as N
-import ./lanes_pushes.bend as Pu
+import ./lanes_sent.bend as Se
 import ./lanes_says.bend as Sy
 import ./lanes_state.bend as S
 import ./lanes_track.bend as Tr
@@ -176,11 +176,11 @@ def Lists() -> Data:
 
 # what Runs of ./lanes_hops_more.bend says of the n steps beside the path
 def Tells(+x: Lists(), +q: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +st: I.St, +n: Nat, +c: Md.Cfg) -> Data:
-  Gc.And(Fd.Ordered(x, I.Env.n(ev), Pu.Forks(n, c, I.Env.most(ev))), Gc.And(Hm.Ends(a, ev, q, n, c), Hm.Arrays(a, ev, st, n, c)))
+  Gc.And(Fd.Ordered(x, I.Env.n(ev), Se.Frames(n, c, I.Env.most(ev))), Gc.And(Hm.Ends(a, ev, q, n, c), Hm.Arrays(a, ev, st, n, c)))
 
 # the acts bs of the lane from d and v are beside steps of the model, and what these push is in the order of x
 def Beside(+x: Lists(), +ev: I.Env, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +bs: Tr.Acts(), +d2: S.Cpu, +w: Mm.Buffers) -> Data:
-  Hp.Ex(F.Sides(), ss => Hp.Ex(Md.Cfg, c => Hp.Ex(Md.Cfg, c2 => Hp.Ex(Bool, last => Gc.And({bs == F.Lane.acts(ss) : Tr.Acts()}, Gc.And(F.Par(ss, two, I.Env.most(ev), False{}, last, c, d, v, c2, d2, w), Fd.Ordered(x, I.Env.n(ev), Pu.Forks(F.Model.steps(ss), c, I.Env.most(ev)))))))))
+  Hp.Ex(F.Sides(), ss => Hp.Ex(Md.Cfg, c => Hp.Ex(Md.Cfg, c2 => Hp.Ex(Bool, last => Gc.And({bs == F.Lane.acts(ss) : Tr.Acts()}, Gc.And(F.Par(ss, two, I.Env.most(ev), False{}, last, c, d, v, c2, d2, w), Fd.Ordered(x, I.Env.n(ev), Se.Frames(F.Model.steps(ss), c, I.Env.most(ev)))))))))
 
 # as Reaches of ./lanes_turns_order.bend, with Beside in place of the order of hs
 def Reaches(+l: Nat, +x0: Lists(), +w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +two: Nat, +x: Ho.Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
@@ -454,10 +454,10 @@ def walk.of(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +nf: Nat, +f: Nt.
     (%Equal.sym(Nat, F.Model.steps(ss), n, e2) : Hm.Path(_, ak, q, a, ev, nf, f, b, us, st, oks, c); pa), par, (%Equal.sym(Tr.Acts(), F.Lane.acts(ss), bs, e1) : F.Hosted(_, False{}, I.Env.most(ev), Hq.Two(ev), d, v); ho), inv)
 
 # the steps of the model beside the way, with what E says of them
-def beside(+x: Lists(), +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +y: Ho.Spot, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +ec: Fd.Ordered(x, I.Env.n(ev), Pu.Forks(n, c, I.Env.most(ev))), j: Joined(Env(ev, xs), q, ak, a, y, b, n, bs, c, d, v, d2, w)) ->
+def beside(+x: Lists(), +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +y: Ho.Spot, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +ec: Fd.Ordered(x, I.Env.n(ev), Se.Frames(n, c, I.Env.most(ev))), j: Joined(Env(ev, xs), q, ak, a, y, b, n, bs, c, d, v, d2, w)) ->
   Beside(x, ev, Hq.Two(ev), d, v, bs, d2, w):
   (+ss, (+last, ((+e1, +e2), (_, ((_, +par), _))))) = j
-  (ss, (c, (Mk.Steps(n, c, I.Env.most(ev)), (last, (Equal.sym(Tr.Acts(), F.Lane.acts(ss), bs, e1), (par, (%Equal.sym(Nat, F.Model.steps(ss), n, e2) : Fd.Ordered(x, I.Env.n(ev), Pu.Forks(_, c, I.Env.most(ev))); ec)))))))
+  (ss, (c, (Mk.Steps(n, c, I.Env.most(ev)), (last, (Equal.sym(Tr.Acts(), F.Lane.acts(ss), bs, e1), (par, (%Equal.sym(Nat, F.Model.steps(ss), n, e2) : Fd.Ordered(x, I.Env.n(ev), Se.Frames(_, c, I.Env.most(ev))); ec)))))))
 
 def reach.end(+x: Lists(), +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +a: Wk.Aim, +want: Wy.Want, +l: Nat, +group: Bool, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +c: Md.Cfg, +n: Nat, +bs: Tr.Acts(), +d2: S.Cpu, +w: Mm.Buffers, +al: Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), Wy.Most(nf, ev)), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, Hq.Two(ev), zh, vh))), +far: Wy.Far(a, bs), +sa: Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, Hq.Two(ev), d, v), +fl: Fa.Flat(l, a, st, bs, Hq.Two(ev), d, v), +ge: Wy.Want.gets(want, a, Env(ev, xs), Hq.Two(ev), d, v, bs),
   be: Beside(x, ev, Hq.Two(ev), d, v, bs, d2, w), t: Hp.Ex(N.Halfs(), hs => Gc.And(Tr.Track(bs, Hq.Two(ev), d, v, d2, w, hs), Ho.Forked(Iq.Forks(q), hs))), g: Hw.Goal(bs, a, q, ak, Env(ev, xs), Ho.Spot{nf, f, us, st, oks}, d, v, d2, w)) -> Reaches(l, x, want, group, a, ev, q, ak, ps, Hq.Two(ev), Ho.Spot{nf, f, us, st, oks}, nf, d, v, as, zh, vh):

@@ -43,7 +43,7 @@ import ../../Machine/proofs/turn_memory.bend as Mt
 import ../../Machine/proofs/host/turns.bend as Tu
 import ./lanes_follow.bend as F
 import ./lanes_framed.bend as Fd
-import ./lanes_pushes.bend as Pu
+import ./lanes_sent.bend as Se
 import ./lanes_state.bend as S
 import ./lanes_ways.bend as Wy
 
@@ -114,7 +114,7 @@ def Arrays(a: Wk.Aim, +ev: I.Env, +st: I.St, +n: Nat, +c: Md.Cfg) -> Data:
 
 # The steps to the aim. as0: the frames that Native makes on the way, or nothing: what these steps push are some of them in this order
 def Runs(+k: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg) -> Data:
-  Sigma<&2, &2, Nat, n => K.P2(Li.Le(n, k), K.P2(Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Gc.And(Fd.Ordered(as0, I.Env.n(ev), Pu.Forks(n, c, I.Env.most(ev))), Gc.And(Ends(a, ev, nr, n, c), Arrays(a, ev, st, n, c)))))>
+  Sigma<&2, &2, Nat, n => K.P2(Li.Le(n, k), K.P2(Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Gc.And(Fd.Ordered(as0, I.Env.n(ev), Se.Frames(n, c, I.Env.most(ev))), Gc.And(Ends(a, ev, nr, n, c), Arrays(a, ev, st, n, c)))))>
 
 # The answers
 # -----------
