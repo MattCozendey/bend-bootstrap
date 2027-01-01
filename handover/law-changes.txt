@@ -611,3 +611,9 @@ X11 One.like of lanes_x2.bend (the state of the first module: the real buffers a
     new  behind the end of control both have only 0 in the tree of its words (Zeros of lanes_control_zero.bend), and control has whole pages
     Why  The program of one lane may ask for pages of control at its start. Then the new words of both must be the same. Nothing said what the tree has behind the end: put a 5 there on one side, and the two differ behind the answer.
     Who gives it: the start (Spirv.first has control with no words), each run of a module (LEMMA run of lanes_control_zero.bend), each answer of the host (lanes_x2_both.bend).
+ O7 Task.went of src/Targets/Spirv/Build/proofs/lanes_went.bend, the step of one task by n steps of Flow (proofs only, nothing in frozen/). Before: new offers only with n >= 1, and with n = 0 no new offer.
+    Now  n >= 1 as before. With n = 0 (Task.over) one of two: no new offer, and Point.passes does not grow; or new offers, and Point.passes is less by 1 or more. Point.passes of a task that waits is 2, the most of any call, and was 0.
+    Why  Counterexample: a call Rt.eval goes over into Rt.apply, or Rt.apply into a function, with no step of Flow (Goes.over of sim_then.bend). The lane then makes the offers of that call in the same pass, so they are new with n = 0.
+         Why 2 for a task that waits: it goes on with its call beside with n = 0, and that call may be one of Rt.eval. A task comes to wait only with n >= 1.
+    Rank The cost of a job and of the program is 3 * steps + passes, and was the steps (Costs of lanes_costs.bend). It falls with each step and with each go. An offer starts at the enter of a frame, where no go is left, so it costs at most 3 * steps of its task.
+         Cap of lanes_rank.bend has Limit(b) = 2 + 3 * b in place of b. The names and the arguments of Rank, Cap, Top, Left and Went are as before, and so are the texts of went, begins, turned and answered.

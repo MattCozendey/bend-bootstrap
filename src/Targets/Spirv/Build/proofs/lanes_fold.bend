@@ -332,30 +332,27 @@ def did.new.of(+bs: C.Bs(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +q: S.Point, +xs
   (+ls, (f, i)) = w
   did.step(bs, id, o, fs, q, xs, t1, n, d, ls, j, Inl{i}, T.spent(t1, id, c, d, ls, x, l, f))
 
-def job.news(+bs: C.Bs(), +had1: Ids(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +q: S.Point, +es: List<&2, S.Entry>, +d: Nat, j: C.Job(bs, Some{S.Own{id, o, fs}}, q, d), bg: W.Point.begun(Some{S.Own{id, o, fs}}, q), l: T.Le(List.length(&2, S.Entry, es), 8n),
-  op: W.Entries.open(es, bs, q, Nc.Beside.frames(S.Offer.beside(o), fs))) -> C.News(W.Entries.free(es, had1), bs, 8n, d):
+def job.news.at(+bs: C.Bs(), +had1: Ids(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +q: S.Point, +es: List<&2, S.Entry>, +c: Nat, j: C.Work(bs, Some{S.Own{id, o, fs}}, q, c), bg: W.Point.begun(Some{S.Own{id, o, fs}}, q), l: T.Le(List.length(&2, S.Entry, es), 8n),
+  op: W.Entries.open(es, bs, q, Nc.Beside.frames(S.Offer.beside(o), fs))) -> C.News(W.Entries.free(es, had1), bs, 8n, C.Costs(q, c)):
   match j:
     case Inl{x}:
       (e, _) = x
-      C.new.begun(o, C.News(W.Entries.free(es, had1), bs, 8n, d), id, fs, q, bg, e)
+      C.new.begun(o, C.News(W.Entries.free(es, had1), bs, 8n, C.Costs(q, c)), id, fs, q, bg, e)
     case Inr{x}:
       (_, (+st, +le)) = x
-      C.news(es, 8n, bs, had1, Nc.Beside.frames(S.Offer.beside(o), fs), q, d, st, le, l, op)
+      C.news.up(W.Entries.free(es, had1), bs, 8n, q, c, C.news(es, 8n, bs, had1, Nc.Beside.frames(S.Offer.beside(o), fs), q, c, st, le, l, op))
 
-def did.new.cmp(+bs: C.Bs(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +q: S.Point, +xs: W.Names(), +t1: T.Rows(), +n: Nat, +c: Nat, +d: Nat, x: T.In(t1, T.Row{id, c}), l: T.Le(1n, n), m: Either<&2, &2, K.P2({n == 0n : Nat}, {d == c : Nat}), T.Le(1n+d, c)>,
-  j: C.Job(bs, Some{S.Own{id, o, fs}}, q, d), w: C.News(xs, bs, 8n, d)) -> Did(bs, id, o, fs, q, xs, t1, n):
-  match m:
-    case Inl{y}:
-      (z, _) = y
-      zero.no(Did(bs, id, o, fs, q, xs, t1, n), n, l, z)
-    case Inr{y}:
-      did.new.of(bs, id, o, fs, q, xs, t1, n, c, d, x, y, j, w)
+def job.news(+bs: C.Bs(), +had1: Ids(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +q: S.Point, +es: List<&2, S.Entry>, +d: Nat, j: C.Job(bs, Some{S.Own{id, o, fs}}, q, d), bg: W.Point.begun(Some{S.Own{id, o, fs}}, q), l: T.Le(List.length(&2, S.Entry, es), 8n),
+  op: W.Entries.open(es, bs, q, Nc.Beside.frames(S.Offer.beside(o), fs))) -> C.News(W.Entries.free(es, had1), bs, 8n, d):
+  (+c, (e, x)) = j
+  %Equal.sym(Nat, d, C.Costs(q, c), e) : C.News(W.Entries.free(es, had1), bs, 8n, _)
+  job.news.at(bs, had1, id, o, fs, q, es, c, x, bg, l, op)
 
-def did.new(+bs: C.Bs(), +had1: Ids(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +hd: S.Hand, +q: S.Point, +es: List<&2, S.Entry>, +t1: T.Rows(), +n: Nat, +c: Nat, x: T.In(t1, T.Row{id, c}), +l: T.Le(1n, n), +tn: W.Task.new(bs, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}),
-  nx: C.Next(bs, Some{S.Own{id, o, fs}}, q, n, c)) -> Did(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n):
+def did.new(+bs: C.Bs(), +had1: Ids(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +hd: S.Hand, +q: S.Point, +es: List<&2, S.Entry>, +t1: T.Rows(), +n: Nat, +c: Nat, x: T.In(t1, T.Row{id, c}), +tn: W.Task.new(bs, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}),
+  nx: C.Less(bs, Some{S.Own{id, o, fs}}, q, c)) -> Did(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n):
   (bg, (l8, op)) = tn
-  (+d, (m, +j)) = nx
-  did.new.cmp(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n, c, d, x, l, m, j, job.news(bs, had1, id, o, fs, q, es, d, j, bg, l8, op))
+  (+d, (l, +j)) = nx
+  did.new.of(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n, c, d, x, l, j, job.news(bs, had1, id, o, fs, q, es, d, j, bg, l8, op))
 
 # no step: all its offers are old
 def did.old.cmp(+bs: C.Bs(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +q: S.Point, +xs: W.Names(), +t1: T.Rows(), +n: Nat, +c: Nat, +d: Nat, x: T.In(t1, T.Row{id, c}), z: {n == 0n : Nat}, f: C.Named.in(xs, bs, t1), fr: Frees(xs, Con{id, Nil{}}),
@@ -372,19 +369,28 @@ def did.old(+bs: C.Bs(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +q: S.Point, +xs: W
   (+d, (m, j)) = nx
   did.old.cmp(bs, id, o, fs, q, xs, t1, n, c, d, x, z, f, fr, m, j)
 
+def begun.of(+bs: C.Bs(), +own: Maybe<&2, S.Own>, +hd: S.Hand, +q: S.Point, +es: List<&2, S.Entry>, tn: W.Task.new(bs, S.Task{own, hd, q, es})) -> W.Point.begun(own, q):
+  (a, _) = tn
+  a
+
+# the offers ys of the task at p, and those now after n steps
+def Offers(+bs: C.Bs(), +own: Maybe<&2, S.Own>, +hd: S.Hand, +p: S.Point, +q: S.Point, +es: List<&2, S.Entry>, +had1: Ids(), +ys: W.Names(), +n: Nat) -> Data:
+  Gc.Alt(Gc.And(Gc.Le(1n, n), W.Task.new(bs, S.Task{own, hd, q, es})), Gc.And({n == 0n : Nat}, Gc.Alt(Gc.And(Gc.Le(W.Point.passes(q), W.Point.passes(p)), W.All.in(W.Entries.free(es, had1), ys)), Gc.And(Gc.Le(1n+W.Point.passes(q), W.Point.passes(p)), W.Task.new(bs, S.Task{own, hd, q, es})))))
+
 # the task at p came to q by n steps
 def did.of(+bs: C.Bs(), +had: Ids(), +had1: Ids(), +t0: T.Rows(), +pre: Ids(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +hd: S.Hand, +q: S.Point, +es: List<&2, S.Entry>, +t1: T.Rows(), +n: Nat, +p: S.Point, +ys: W.Names(), +k: T.Keep(t0, pre, t1), a: T.No(pre, id),
   fr: Frees(W.Entries.free(es, had1), pre), fr2: Frees(W.Entries.free(es, had1), Con{id, Nil{}}), h: C.Named.in(ys, bs, t0), g: W.Point.went(Some{S.Own{id, o, fs}}, bs, p, q, n),
-  w: Gc.Alt(Gc.And(Gc.Le(1n, n), W.Task.new(bs, S.Task{Some{S.Own{id, o, fs}}, hd, q, es})), Gc.And({n == 0n : Nat}, W.All.in(W.Entries.free(es, had1), ys))), r: Row.of(Some{S.Own{id, o, fs}}, bs, p, t0)) -> Did(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n):
+  w: Offers(bs, Some{S.Own{id, o, fs}}, hd, p, q, es, had1, ys, n), r: Row.of(Some{S.Own{id, o, fs}}, bs, p, t0)) -> Did(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n):
   match w:
-    case Inl{y}:
-      (+l, +tn) = y
+    case Inl{Tuple{+l, +tn}}:
       (+c, (x, j)) = r
-      did.new(bs, had1, id, o, fs, hd, q, es, t1, n, c, T.kept(t0, pre, t1, id, c, x, k, a), l, tn, C.went(bs, Some{S.Own{id, o, fs}}, p, q, n, c, j, Inr{(l, K.p2.fst(W.Point.begun(Some{S.Own{id, o, fs}}, q), Gc.And(Gc.Le(List.length(&2, S.Entry, es), 8n), W.Entries.open(es, bs, q, Nc.Beside.frames(S.Offer.beside(o), fs))), tn))}, g))
-    case Inr{y}:
-      (+z, i) = y
+      did.new(bs, had1, id, o, fs, hd, q, es, t1, n, c, T.kept(t0, pre, t1, id, c, x, k, a), tn, C.went.falls(bs, Some{S.Own{id, o, fs}}, p, q, n, c, j, Inr{(l, begun.of(bs, Some{S.Own{id, o, fs}}, hd, q, es, tn))}, g, Inl{l}))
+    case Inr{Tuple{+z, Inr{Tuple{+l, +tn}}}}:
       (+c, (x, j)) = r
-      did.old(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n, c, T.kept(t0, pre, t1, id, c, x, k, a), z, named.keep(W.Entries.free(es, had1), bs, t0, pre, t1, named.some(W.Entries.free(es, had1), bs, t0, ys, h, i), k, fr), fr2, C.went(bs, Some{S.Own{id, o, fs}}, p, q, n, c, j, Inl{z}, g))
+      did.new(bs, had1, id, o, fs, hd, q, es, t1, n, c, T.kept(t0, pre, t1, id, c, x, k, a), tn, C.went.falls(bs, Some{S.Own{id, o, fs}}, p, q, n, c, j, Inl{z}, g, Inr{l}))
+    case Inr{Tuple{+z, Inl{Tuple{+l, +i}}}}:
+      (+c, (x, j)) = r
+      did.old(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n, c, T.kept(t0, pre, t1, id, c, x, k, a), z, named.keep(W.Entries.free(es, had1), bs, t0, pre, t1, named.some(W.Entries.free(es, had1), bs, t0, ys, h, i), k, fr), fr2, C.went.stays(bs, Some{S.Own{id, o, fs}}, p, q, n, c, j, g, z, l))
 
 def did.from(t: S.Task, +bs: C.Bs(), +had: Ids(), +had1: Ids(), +t0: T.Rows(), +pre: Ids(), +id: Nat, +o: S.Offer, +fs: C.Fs(), +hd: S.Hand, +q: S.Point, +es: List<&2, S.Entry>, +t1: T.Rows(), +n: Nat, k: T.Keep(t0, pre, t1), a: T.No(pre, id),
   fr: Frees(W.Entries.free(es, had1), pre), fr2: Frees(W.Entries.free(es, had1), Con{id, Nil{}}), s: Was(bs, had, t0, t), w: W.Task.went(bs, had, had1, t, S.Task{Some{S.Own{id, o, fs}}, hd, q, es}, n)) -> Did(bs, id, o, fs, q, W.Entries.free(es, had1), t1, n):
