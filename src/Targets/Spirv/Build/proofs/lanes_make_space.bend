@@ -42,6 +42,8 @@ import ../../Link/proofs/frames.bend as Fm
 import ../../Link/proofs/turn.bend as Tn
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Machine/proofs/spares.bend as Sp
+import ../../Link/proofs/cells.bend as Ce
+import ../../../../Compiler/Native/proofs/view.bend as Vi
 
 def slack() -> {U32.to_nat(G.Slack()) == Mn.W(8n) : Nat}:
   Equal.trans(Nat, U32.to_nat(G.Slack()), Mn.T(16n, 1n), Mn.W(8n), Bo.u32.to_nat.pow2(16n, {==}), Equal.sym(Nat, Mn.W(8n), Mn.T(13n, 8n), Fm.mul.times2(13n, 8n)))
@@ -121,12 +123,12 @@ def size.same(+bs: Mm.Buffers, +cs: Mm.Buffers, +k: U32, e: {Mm.Buffers.at(cs, k
   Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Wr.Size.of(m), Mm.Buffers.at(cs, k), Mm.Buffers.at(bs, k), e)
 
 # LEMMA: the arrays stay
-def arrays(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +n: U32, +p: Bool, +g: Bool, +x0: U32, +fp: U32, +pd: U32, +fx: U32, +w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat, +cs: Mm.Buffers, +h: After(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, cs), +nn: Lr.Nums, +fw: Nt.Wd, +e: {Mm.Buffers.at(cs, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>}, x: Ls.Arrays(fw, nn, bs)) -> Ls.Arrays(fw, nn, cs):
+def arrays(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +n: U32, +p: Bool, +g: Bool, +x0: U32, +fp: U32, +pd: U32, +fx: U32, +w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat, +cs: Mm.Buffers, +h: After(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, cs), +nn: Lr.Nums, +fw: Nt.Wd, +e: {Mm.Buffers.at(cs, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>}, x: Gc.And(Ls.Arrays(fw, nn, bs), S.Arrays.zero(bs, fw))) -> Gc.And(Ls.Arrays(fw, nn, cs), S.Arrays.zero(cs, fw)):
   match x:
-    case (+ws, (+q, (+a, (+b, (+c, ((+d1, +d2), (+d3, +d4))))))):
-      (Tn.words.same.buf(Nt.Flat.ws(fw), nn, bs, cs, 2, 0n, e, ws), (q, (a, (b, (Equal.trans(Maybe<&2, U32>, Wr.Size(cs, 2), Wr.Size(bs, 2), Some{U32.mul(U32.from_nat(q), 16384)}, size.same(bs, cs, 2, e), c),
+    case ((+ws, (+q, (+a, (+b, (+c, ((+d1, +d2), (+d3, +d4))))))), zs):
+      ((Tn.words.same.buf(Nt.Flat.ws(fw), nn, bs, cs, 2, 0n, e, ws), (q, (a, (b, (Equal.trans(Maybe<&2, U32>, Wr.Size(cs, 2), Wr.Size(bs, 2), Some{U32.mul(U32.from_nat(q), 16384)}, size.same(bs, cs, 2, e), c),
         ((Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 36), Me.Read(bs, 0, 36), Some{Ls.Shown(Lr.Nums.has_host(nn), Nt.Flat.pages(fw))}, stay(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, cs, 36, h, {==}, {==}), d1), Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 37), Me.Read(bs, 0, 37), Some{0}, stay(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, cs, 37, h, {==}, {==}), d2)),
-          (Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 38), Me.Read(bs, 0, 38), Some{Ls.Shown(Lr.Nums.has_host(nn), q)}, stay(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, cs, 38, h, {==}, {==}), d3), Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 39), Me.Read(bs, 0, 39), Some{0}, stay(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, cs, 39, h, {==}, {==}), d4))))))))
+          (Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 38), Me.Read(bs, 0, 38), Some{Ls.Shown(Lr.Nums.has_host(nn), q)}, stay(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, cs, 38, h, {==}, {==}), d3), Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 39), Me.Read(bs, 0, 39), Some{0}, stay(vs, bs, two, v, n, p, g, x0, fp, pd, fx, w, cl, le, ep, top, cs, 39, h, {==}, {==}), d4)))))))), Ce.flat.zero.move(bs, cs, Vi.Wds.length(Nt.Flat.ws(fw)), e, zs))
 
 def up.is(+bs: Mm.Buffers, +two: Nat, +p0: Nat, d: {Me.Read(bs, 0, 32) == Some{U32.from_nat(p0)} : Maybe<&2, U32>}) -> {Mw.X(bs, two, 0n, G.Pages.used()) == Gr.U(p0) : U32}:
   %Nu.u32.from(p0) : {Mw.X(bs, two, 0n, G.Pages.used()) == _ : U32}

@@ -381,13 +381,19 @@ def gathers(g: N.Prog, +i: Maybe<&2, N.Far>, +l: Nat, +own: Maybe<&2, S.Own>, +c
     case N.Prog{+bs, +n, +y, +top, +two, +ms} +s Tuple{a0, Tuple{d0, Tuple{+x0, Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+k, Tuple{+last, a}}}}}}}}}}}}:
       (a0, (gathers.mode(two, v, u, s, d0), (x0, (x, (z, (o, (w, (m, (ns, (j, (k, (last, T.asked.done(i, l, N.Far.gathers{j, last}, T.Reads(v, u), T.Gathers(bs, n, y, top, two, ms, l, own, c, es, cs, p, x0, x, z, o, w, m, ns, j, k, last, v), T.Gathers(bs, n, y, top, two, ms, l, own, c, es, cs, p, x0, x, z, o, w, m, ns, j, k, last, u), an, d => t => gathers.in(bs, n, y, top, two, ms, l, own, c, es, cs, p, x0, x, z, o, w, m, ns, j, k, last, v, u, s, d, t), a)))))))))))))
 
+def rests(+k: Lr.Nums, ks: S.Cells, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: S.Space, +m: Sim(two, v, u), h: N.Room.rests(k, ks, v, x)) -> N.Room.rests(k, ks, u, x):
+  match ks h:
+    case S.Cells{_, _, _, _} Tuple{a, Tuple{c, Tuple{+p, Tuple{+q, Tuple{d, e}}}}}:
+      +i = memory(two, v, u, m)
+      (idle(k, two, v, u, x, m, a), (c, (p, (q, (T.has.memory(k, Nt.Wd.num{p}, v, u, Nat.sub(S.Space.watch(x, 0n), 1n), i, d), T.has.memory(k, Nt.Wd.num{q}, v, u, S.Space.watch(x, 958n), i, e))))))
+
 def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: L.Entries(), +q: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(N.Prog.two(g), v, u), h: N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, v)) -> N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, u):
   match h:
-    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, c2}}}}}}}}}}}}:
+    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, Tuple{c2, c3}}}}}}}}}}}}}:
       +two = {N.Prog.two(g) : Nat}
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+L.Len(es)))
       (x, (o, (m, (ns, (held(l, N.Prog.layout(g), ns, cs, p, m, two, o, v, u, s, a1), (scan.same(two, o, v, u, s, a2), (stands(x, two, v, u, s, a3), (a4, (link(two, v, u, 17n, 4, s, {==}, {==}, a5), (link(two, v, u, 21n, 1, s, {==}, {==}, a6),
-        ((link(two, v, u, 20n, k, s, {==}, {==}, a7), (link(two, v, u, 44n, k, s, {==}, {==}, a8), link(two, v, u, 45n, k, s, {==}, {==}, a9))), (waits(two, v, u, own, es, id, s, c1), space.regs(N.Prog.nums(g), p, two, v, u, s, c2)))))))))))))
+        ((link(two, v, u, 20n, k, s, {==}, {==}, a7), (link(two, v, u, 44n, k, s, {==}, {==}, a8), link(two, v, u, 45n, k, s, {==}, {==}, a9))), (waits(two, v, u, own, es, id, s, c1), (space.regs(N.Prog.nums(g), p, two, v, u, s, c2), rests(N.Prog.nums(g), cs, two, v, u, p, s, c3))))))))))))))
 
 # the words of the memory that a clause reads
 
@@ -410,12 +416,6 @@ def blank(+k: Lr.Nums, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w: Nt.Wd, +m:
   match h:
     case (h1, (h2, (h3, h4))):
       (has(k, w, two, v, u, 15n, 30n, {==}, {==}, m, {==}, {==}, {==}, h1), (has(k, Nt.Wd.num{0n}, two, v, u, 22n, 44n, {==}, {==}, m, {==}, {==}, {==}, h2), (blank.low(two, v, u, m, h3), blank.high(two, v, u, m, h4))))
-
-def rests(+k: Lr.Nums, ks: S.Cells, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: S.Space, +m: Sim(two, v, u), h: N.Room.rests(k, ks, v, x)) -> N.Room.rests(k, ks, u, x):
-  match ks h:
-    case S.Cells{_, _, _, _} Tuple{a, Tuple{c, Tuple{+p, Tuple{+q, Tuple{d, e}}}}}:
-      +i = memory(two, v, u, m)
-      (idle(k, two, v, u, x, m, a), (c, (p, (q, (Sa.has.memory(k, Nt.Wd.num{p}, v, u, Nat.sub(S.Space.watch(x, 0n), 1n), i, d), Sa.has.memory(k, Nt.Wd.num{q}, v, u, S.Space.watch(x, 958n), i, e))))))
 
 def words.first(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +k: Nat, +x: U32, +m: Sim(two, v, u), +hk: Gc.Le(1n+k, 8n), h: S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), x)) -> S.Link.is(u, two, Gr.U(Nat.add(64n, Nat.double(k))), x):
   entry(two, v, u, Nat.double(k), x, m, L.entry.first(Nat.double(k), L.half.fit(k, hk)), h)

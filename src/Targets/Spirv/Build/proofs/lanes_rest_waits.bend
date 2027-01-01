@@ -57,6 +57,7 @@ import ./lanes_rest_left.bend as Lf
 import ./lanes_rest_task.bend as Ta
 
 import ./lanes_rest_kinds.bend as Ki
+import ./lanes_rest_room.bend as Rm
 
 def No(b: Bool) -> Data:
   {b == False{} : Bool}
@@ -140,6 +141,13 @@ def few(+g: N.Prog, +i: Nat, +oid: Nat, +of: S.Offer, +ofs: S.Frames(), +es: Es(
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{e, _}, _}, _}}}}}}}}}}}}:
       K.le.trans(1n+List.length(&2, S.Entry, es), 2n+List.length(&2, S.Entry, es), 8n, K.le.right(1n, 1n+List.length(&2, S.Entry, es)), e)
 
+# the words that a lane without a task needs
+def rests(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +t: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(ss, i, t), h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w),
+  +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1), +e0: La.Ctl(v, x), +a: N.Room.rests(N.Prog.nums(g), S.Cells{m, shown, ns, ss}, v, t)) -> N.Room.rests(N.Prog.nums(g), S.Cells{k, shown2, ns2, ss2}, x, t):
+  match h a:
+    case Tuple{Tuple{kn, Tuple{pa, _}}, _} Tuple{+a1, +a2}:
+      Rm.rests(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, i, t, v, x, ne, ei, kn, pa, ev, ex, La.idle.on(t, N.Prog.nums(g), v, x, e0, a1), (a1, a2))
+
 def leaves.view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +b: U32, +e: U32, +said: Re.Nats(), +i: Nat, +own: Nat, +oi: Fl.Frame, +ob: Nc.Beside, +ofs: S.Frames(), +id: Nat, +o: S.Offer, +r: Nc.Beside, +fs: S.Frames(), +es: Es(), +t: S.Space, +v: Mm.Buffers, +bk: Bank(b), +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(ss, i, t), pl: Gc.And(Ap.Of(ss2, i, t), Gc.Le(1n+i, 64n)), +iz: S.Yes(S.Nats.has(ids, id)), +j: Gc.Spots.has(ns, id, 6n), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +sv: Sc.Shared.same(v, u),
   q: Hp.Ex(Mm.Buffers, x => Gc.And(Vi.New(v, w, x), S.View.of(w, i, N.Prog.two(g), x))), r1: Gc.And(S.Record.at(S.Cells{k, shown2, ns2, ss2}, id, S.Offer.frame(o), fs), {Nat.is_eq(own, id) == False{} : Bool}), r2: S.Records.at(es, S.Cells{k, shown2, ns2, ss2}), a1: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), a2: N.Ready.of(v, N.Prog.two(g), Some{S.Own{own, S.Offer{oi, ob}, ofs}}, es, said),
   a3: N.Left.at(S.Cells{m, shown, ns, ss}, v, b, S.Task{Some{S.Own{own, S.Offer{oi, ob}, ofs}}, S.Hand.leaves{i}, S.Point.waits{id, o, r, fs}, es}), a4: S.Note.is(v, id, U32.add(6, N.Other(b)), 0), +a5: N.Lane.leaves(g, i, Some{S.Own{own, S.Offer{oi, ob}, ofs}}, es, r, fs, id, S.Cells{m, shown, ns, ss}, t, v)) ->
@@ -154,7 +162,7 @@ def leaves.view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: 
       (r1, (r2, (x, (y, ((La.link(v, x, two, G.At.epoch(), e, e0, a1), La.ready(two, ow, es, said, v, x, e0, a2)),
         ((any(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, v, x, b, own, oi, ob, ofs, S.Hand.leaves{i}, id, o, r, fs, es, bk, h, ev, ex, iz, j, few(g, i, own, S.Offer{oi, ob}, ofs, es, r, fs, id, S.Cells{m, shown, ns, ss}, t, v, a5), a3),
           Lf.read(v, x, U32.add(Ls.At(id), U32.add(6, N.Other(b))), 0, half(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, ids, hs, v, x, id, U32.add(6, N.Other(b)), six(N.Other(b), other(b, bk)), h, ev, ex, iz, j), a4)),
-            (t, (e2, La.leaves(g, i, ow, es, r, fs, id, m, shown, ns, ss, k, shown2, ns2, ss2, t, v, x, e0, a5, +ks => +n => +c => q0 => Ta.held(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, t, v, x, ne, ei, h, sv, new, ks, n, c, q0))))))))))
+            (t, (e2, La.leaves(g, i, ow, es, r, fs, id, m, shown, ns, ss, k, shown2, ns2, ss2, t, v, x, e0, a5, +ks => +n => +c => q0 => Ta.held(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, t, v, x, ne, ei, h, sv, new, ks, n, c, q0), +h9 => rests(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, i, t, v, x, ne, ei, h, ev, ex, e0, h9))))))))))
 
 # LEMMA
 def leaves(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +hs: Re.Recs.harmless(rs, ids, u), +b: U32, +e: U32, +said: Re.Nats(), +i: Nat, +own: Maybe<&2, S.Own>, +id: Nat, +o: S.Offer, +r: Nc.Beside, +fs: S.Frames(), +es: Es(), +bk: Bank(b), +ne: No(Nat.is_eq(l, i)), +iz: S.Yes(S.Nats.has(ids, id)), +ie: Ta.In(S.Entries.ids(es), ids), +h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), a: N.Task.leaves(g, b, e, said, S.Cells{m, shown, ns, ss}, u, S.Task{own, S.Hand.leaves{i}, S.Point.waits{id, o, r, fs}, es})) ->

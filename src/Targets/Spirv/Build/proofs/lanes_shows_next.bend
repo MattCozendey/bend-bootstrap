@@ -63,21 +63,9 @@ def notes.stay(ps: H.Spots(), +m: H.Mem(), +k: H.Mem(), h: N.Stay(ps, m, k)) -> 
       (Inl{(x, Unit{})}, notes.stay(rest, m, k, t))
 
 # what the walk of the lane says, with the notes after the rest
-def order(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, h: N.Stay(N.Lane.others(l, y, S.Cells{m0, shown, notes, ss}), m, m0)) ->
-  Gc.And(N.Stay(Con{Se.Bottom(), Ap.app(shown, S.Spaces.spans(P.Lanes.less(ss, l), y))}, m, m0), N.Stay(notes, m, m0)):
+def order(+m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, h: N.Stay(Se.Open(S.Cells{m0, shown, notes, ss}), m, m0)) -> Gc.And(N.Stay(Con{Se.Bottom(), shown}, m, m0), N.Stay(notes, m, m0)):
   (b, +t) = h
-  +qs = S.Spaces.spans(P.Lanes.less(ss, l), y)
-  +u = stay.right(shown, Ap.app(notes, qs), m, m0, t)
-  ((b, stay.app(shown, qs, m, m0, stay.left(shown, Ap.app(notes, qs), m, m0, t), stay.right(notes, qs, m, m0, u))), stay.left(notes, qs, m, m0, u))
-
-# no write of the lane is in the places of another one
-def others(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, +e: Ap.Of(ss, l, s), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +ls: H.Spots(), +c: P.Cover(ls, S.Space.spans(y, s)), +vs: List<&2, S.Put>, +g: S.Puts.in(vs, ls)) ->
-  Hp.Spots.same(S.Spaces.spans(P.Lanes.less(ss, l), y), m, S.Puts.on(vs, m)):
-  +all = S.Spaces.spans(ss, y)
-  +qs = S.Space.spans(y, s)
-  +os = S.Spaces.spans(P.Lanes.less(ss, l), y)
-  +q = Ap.are.app(notes, all, L.fst(S.Yes(S.Spots.are_apart(Ap.app(notes, all))), Ap.Apart(shown, Ap.app(notes, all)), Ap.are.app(shown, Ap.app(notes, all), Ap.places.are(y, m, shown, notes, ss, fine))))
-  Ap.puts.spots(os, vs, m, ls, Ap.apart.sym(ls, os, P.cover.apart(ls, qs, os, c, P.less.own(ss, l, y, s, e, P.are.of(all, L.fst(S.Yes(S.Spots.are_apart(all)), Ap.Apart(notes, all), q))))), g)
+  ((b, stay.left(shown, notes, m, m0, t)), stay.right(shown, notes, m, m0, t))
 
 def both(+shown: H.Spots(), +qs: H.Spots(), +a: H.Mem(), +b: H.Mem(), h: N.Stay(Con{Se.Bottom(), shown}, a, b), g: N.Stay(qs, a, b)) -> N.Stay(Con{Se.Bottom(), Ap.app(shown, qs)}, a, b):
   (x, t) = h
@@ -87,15 +75,12 @@ def both(+shown: H.Spots(), +qs: H.Spots(), +a: H.Mem(), +b: H.Mem(), h: N.Stay(
 def Rest(+y: Rt.Layout, +shown: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat) -> H.Spots():
   Con{Se.Bottom(), Ap.app(shown, S.Spaces.spans(P.Lanes.less(ss, l), y))}
 
-# LEMMA: they and the notes stay since m0, when the lane writes vs in its own places ls. The cells are those before the lane showed
+# LEMMA: what is shown and the notes stay since m0, when the lane writes vs in its own places ls. The cells are those before the lane showed
 def stays(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +ls: H.Spots(), +vs: List<&2, S.Put>, +e: Ap.Of(ss, l, s), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +c: P.Cover(ls, S.Space.spans(y, s)), +g: S.Puts.in(vs, ls),
-  w: Gc.And(N.Stay(Rest(y, shown, ss, l), m, m0), N.Stay(notes, m, m0))) -> Gc.And(N.Stay(Rest(y, shown, ss, l), S.Puts.on(vs, m), m0), N.Stay(notes, S.Puts.on(vs, m), m0)):
+  w: Gc.And(N.Stay(Con{Se.Bottom(), shown}, m, m0), N.Stay(notes, m, m0))) -> Gc.And(N.Stay(Con{Se.Bottom(), shown}, S.Puts.on(vs, m), m0), N.Stay(notes, S.Puts.on(vs, m), m0)):
   (w1, w2) = w
   +k = S.Puts.on(vs, m)
-  +os = S.Spaces.spans(P.Lanes.less(ss, l), y)
-  +a = both(shown, os, k, m, stay.of(Con{Se.Bottom(), shown}, m, k, To.same.of(y, m, shown, notes, ss, l, s, e, fine, ls, c, vs, g)), stay.of(os, m, k, others(y, m, shown, notes, ss, l, s, e, fine, ls, c, vs, g)))
-  +b = stay.of(notes, m, k, Re.notes.same(y, m, shown, notes, ss, l, s, e, fine, ls, c, vs, g))
-  (stay.trans(Rest(y, shown, ss, l), k, m, m0, a, w1), stay.trans(notes, k, m, m0, b, w2))
+  (stay.trans(Con{Se.Bottom(), shown}, k, m, m0, stay.of(Con{Se.Bottom(), shown}, m, k, To.same.of(y, m, shown, notes, ss, l, s, e, fine, ls, c, vs, g)), w1), stay.trans(notes, k, m, m0, stay.of(notes, m, k, Re.notes.same(y, m, shown, notes, ss, l, s, e, fine, ls, c, vs, g)), w2))
 
 # LAW. m0: the memory of the state, k: that of now. new, olds: the cells that the lane showed, ns: the notes that it made, s2: its space
 def next(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s2: S.Space, +new: H.Spots(), +olds: H.Spots(), +ns: H.Spots(), w: Gc.And(N.Stay(Rest(y, shown, ss, l), k, m0), N.Stay(notes, k, m0)),

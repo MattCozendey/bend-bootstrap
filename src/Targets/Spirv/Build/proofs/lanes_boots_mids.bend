@@ -58,6 +58,7 @@ import ./lanes_boots_opens.bend as Op
 import ./lanes_boots_near.bend as Ne
 import ./lanes_boots_end.bend as En
 import ./lanes_boots_loop.bend as Bl
+import ./lanes_boots_seen.bend as Sn
 import ./lanes_idle_mid.bend as Mi2
 import ./lanes_solo_turns.bend as Sot
 import ../../../../Compiler/Flow/impl.bend as Fl2
@@ -124,7 +125,6 @@ import ./lanes_idle_says.bend as Sa
 import ./lanes_boots_turn.bend as Tu
 import ./lanes_main_proof.bend as Mp
 import ./lanes_bridge.bend as Brg
-import ./lanes_live.bend as V2
 import ../../Machine/proofs/touched_there.bend as Tth
 import ../../Model/shared/shared/tree.bend as Tr
 
@@ -549,13 +549,13 @@ def halted(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +k0: Nat, +d: B.Driver, +o: B.Sa
       (j, (lj, halted.go(p, vs, cs, j, d, o, g, fx, s, b, e, xs, w0, n, size, kk, tn, k, bs, v, u, ws, ys, pc, fp, alt, spp, acc, w1, ds, q, md, sh, ew, hk, fb, f30, vb, lk, sl0, lv, hs, nsh, sa0, rm, bas, vu, par, be, loop, f, cp, tw2, vw, sl1, z, kn, shp, hst, ln, hw, as, id, cm, hm, cz, road)))
 
 # The turns from the start on: the Road is that of the buffers before the start, and the start leaves what is Near
-def turns.near(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.Says, +xs: Md3.Bytes(), +m: Nat, +i: U32, +md: U32, +vs: Vs(), +more: Vs(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +cs: Mm.Buffers, +keep: Bool, +fw: Act.Fits(N.Prog.two(g)), +le: Gc.Le(Bl.Need(md, i), m), +ne: B.Near(keep, N.Prog.two(g), v, u), h: Bl.At(N.Prog.two(g), i, md, vs, more, z, u, cs, keep), road: B.Road(k, d, g, fx, s, keep, o, xs, z, v)) ->
+def turns.near(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.Says, +xs: Md3.Bytes(), +m: Nat, +i: U32, +md: U32, +vs: Vs(), +more: Vs(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +cs: Mm.Buffers, +keep: Bool, +fw: Act.Fits(N.Prog.two(g)), +le: Gc.Le(Bl.Need(md, i), m), +ne: B.Near(keep, N.Prog.two(g), v, u), +sn: Sn.Seeing(o, N.Prog.two(g), Bl.All(vs, more), u, cs), h: Bl.At(N.Prog.two(g), i, md, vs, more, z, u, cs, keep), road: B.Road(k, d, g, fx, s, keep, o, xs, z, v)) ->
   Bl.After(k, d, g, fx, s, o, xs, m, Bl.All(vs, more), u, cs):
   match k h road:
     case 0n _ no:
       Hh.never(Bl.After(0n, d, g, fx, s, o, xs, m, Bl.All(vs, more), u, cs), no)
     case 1n++p Tuple{Tuple{+runs, Tuple{+idle, +mode}}, Tuple{Tuple{+st, +asks}, Tuple{Tuple{+view, +base}, Tuple{+c, +kept}}}} Tuple{_, f}:
-      Bl.at(o, p, d, g, fx, s, xs, m, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, st, asks, view, base, c, +m2 => +i2 => +md2 => +us => +ys => +y => +w => +ds => +keep2 => +l2 => h2 => r2 => Bl.turns(p, d, g, fx, s, o, xs, m2, i2, md2, us, ys, y, w, ds, keep2, fw, l2, h2, r2),
+      Bl.at(o, p, d, g, fx, s, xs, m, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, st, asks, view, base, c, sn, +m2 => +i2 => +md2 => +us => +ys => +y => +w => +ds => +keep2 => +l2 => h2 => +s2 => r2 => Bl.turns(p, d, g, fx, s, o, xs, m2, i2, md2, us, ys, y, w, ds, keep2, fw, l2, h2, s2, r2),
         (%Sot.status(u, st) : B.Road.at(Bl.Next(p, d, g, fx, s), d, g, fx, s, xs, z, u, _, o); f(u)(ne)))
 
 # When the call comes, the rest of the dispatch gives this (the call is the task of ./lanes_boots_call.bend)
@@ -588,16 +588,26 @@ def Begun(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +k: Nat, +n
 def Call.goes(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +v: Mm.Buffers) -> Type:
   @+p: Nat -> @+vs: Vs() -> @+u: Mm.Buffers -> @+cs: Mm.Buffers -> @+tn: U32 -> Begun(g, fx, s, b, e, k, n, size, kk, w0, tn, bs, v, vs, u, cs) -> Bl.Came(g, fx, s, o, p, vs, u, cs) -> Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs)
 
+# only when the program has its input
+def seeing(o: B.Says, +two: Nat, +zs: Vs(), +u: Mm.Buffers, +cs: Mm.Buffers, +h: Gc.Alt(S.Control.is(u, G.Reg.start(), 0), Sn.Seen(two, zs, u, cs))) -> Sn.Seeing(o, two, zs, u, cs):
+  match o:
+    case B.Says.has{}:
+      h
+    case B.Says.wants{}:
+      Unit{}
+    case B.Says.gives{_}:
+      Unit{}
+
 def opened.go(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +v: Mm.Buffers, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool,
   +ew: {Wt.Wide(n) == Bn.Pow(k) : Nat}, +hk: Gc.Le(k, 6n), +fb: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(N.Prog.two(g)))) == True{} : Bool}, +vb: S.View.of(bs, 0n, N.Prog.two(g), v), +par: S.Link.is(bs, N.Prog.two(g), G.At.parity(), Me.Bit(b)), +be: Before(g, b, e, w0, k, bs),
   call: Call.goes(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, v), road: B.Road(k0, d, g, fx, s, keep, o, xs, S.Cpu{pc, kp, ax, sp, ac}, v), h: Bf.Opened(N.Prog.two(g), b, e, n, size, kk, Bn.Pow(k), pc, kp, ax, sp, ac, keep, v, bs)) -> Tu.First.after(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, k0, d, o, xs, bs):
   match h:
-    case Tuple{+q, Tuple{+tn, Tuple{+ws, Tuple{+more, Tuple{+u, Tuple{+cs, Tuple{+p, Tuple{+run, Tuple{+need, Tuple{Tuple{+a1, Tuple{+a2, Tuple{Tuple{+vu, +bas}, +a3}}}, Tuple{+ne, Tuple{+lk, Tuple{+sl0, Tuple{+lv, Tuple{Tuple{+a0, Tuple{+sh, Tuple{+hs, +nsh}}}, Tuple{+sz, Tuple{+rm, +e2}}}}}}}}}}}}}}}}}:
+    case Tuple{+q, Tuple{+tn, Tuple{+ws, Tuple{+more, Tuple{+u, Tuple{+cs, Tuple{+p, Tuple{+run, Tuple{+need, Tuple{Tuple{+a1, Tuple{+a2, Tuple{Tuple{+vu, +bas}, +a3}}}, Tuple{+ne, Tuple{+lk, Tuple{+sl0, Tuple{+lv, Tuple{Tuple{+a0, Tuple{+sh, Tuple{+hs, +nsh}}}, Tuple{+sz, Tuple{+rm, Tuple{+e2, +sn}}}}}}}}}}}}}}}}}}:
       +vs = Bl.All(ws, more)
       +sa0 = {(sz, e2) : Same(bs, cs)}
       either.after(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, bs, tn, v, u, sh, run, ew, hk, fb, f30, vb, lk, sl0, lv, hs, nsh, sa0, rm, bas, vu, par, be,
         call(p)(vs)(u)(cs)(tn)((lk, (sl0, (lv, ((a0, (sh, (hs, nsh))), (sa0, (rm, (vb, (par, (be, fb)))))))))),
-        turns.near(k0, d, g, fx, s, o, xs, p, tn, De.Md(q), ws, more, S.Cpu{pc, kp, ax, sp, ac}, v, u, cs, keep, f30, need, ne, (a1, (a2, ((vu, bas), a3))), road))
+        turns.near(k0, d, g, fx, s, o, xs, p, tn, De.Md(q), ws, more, S.Cpu{pc, kp, ax, sp, ac}, v, u, cs, keep, f30, need, ne, seeing(o, N.Prog.two(g), vs, u, cs, sn), (a1, (a2, ((vu, bas), a3))), road))
 
 # From the state before the dispatch
 # ----------------------------------
@@ -653,15 +663,23 @@ def Goes(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +r: U32, +e: U32, +w: Nat, +n: 
 
 def Call.law() -> Type:
   @+g: N.Prog -> @+fx: Ss2.Fix -> @+s: Fl2.Step -> @+b: Bool -> @+e: U32 -> @+k: Nat -> @+n: Nat -> @+size: U32 -> @+kk: Nat -> @+w0: Nat -> @+k0: Nat -> @+d: B.Driver -> @+o: B.Says -> @+xs: Md3.Bytes() -> @+bs: Mm.Buffers -> @+v: Mm.Buffers ->
-    M.Right(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}) -> M.Few(N.Prog.two(g), bs) -> B.Code.there(g, fx, bs) -> Call.goes(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, v)
+    M.Rights(3n+kk, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}) -> M.Few(N.Prog.two(g), bs) -> B.Code.there(g, fx, bs) -> Call.goes(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, v)
 
 def goes.bit(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +ew: {Wt.Wide(n) == Bn.Pow(k) : Nat}, +hk: Gc.Le(k, 6n), +w1: Gc.Le(1n, w0), call: @+v: Mm.Buffers -> Call.goes(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, v)) -> Goes(g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k), n, size, kk, w0, k0, d, o, xs, bs):
   root => rest => +fb => root.go(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, ew, hk, w1, fb, call, root, (%Equal.sym(U32, Me.Bit(b), N.Other(Me.Bit(Bool.not(b))), bit.other(b)) : Gc.And(B.Others(N.Turn{g, fx, s, _, e, w0}, g, _, e, w0, bs), Gc.And(N.Firsts(bs, N.Prog.two(g), _, e, w0, 0, 0, 0, 0), N.Banks.now(bs, N.Prog.two(g), _, w0, w0))); rest))
 
-def law.at(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +few: M.Few(N.Prog.two(g), bs), +ld: B.Code.there(g, fx, bs), right: V2.Right(N.Prog.blocks(g), s), calls: Call.law()) -> @+v: Mm.Buffers -> Call.goes(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, v):
-  +v => calls(g)(fx)(s)(b)(e)(k)(n)(size)(kk)(w0)(k0)(d)(o)(xs)(bs)(v)(right)(few)(ld)
+# M.Right speaks of the program and the step only
+def rights.as(k: Nat, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +r: U32, +e: U32, +w: Nat, +r2: U32, +e2: U32, +w2: Nat, h: M.Rights(k, N.Turn{g, fx, s, r, e, w})) -> M.Rights(k, N.Turn{g, fx, s, r2, e2, w2}):
+  match k h:
+    case 0n _:
+      Unit{}
+    case 1n++p Tuple{one, rest}:
+      (one, rights.as(p, g, fx, s, r, e, w, r2, e2, w2, rest))
 
-def goes.bank(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +r: U32, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +ew: {Wt.Wide(n) == Bn.Pow(k) : Nat}, +hk: Gc.Le(k, 6n), +w1: Gc.Le(1n, w0), +few: M.Few(N.Prog.two(g), bs), +ld: B.Code.there(g, fx, bs), right: V2.Right(N.Prog.blocks(g), s), calls: Call.law(), h: Opn.Two(r)) -> Goes(g, fx, s, r, e, Bn.Pow(k), n, size, kk, w0, k0, d, o, xs, bs):
+def law.at(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +few: M.Few(N.Prog.two(g), bs), +ld: B.Code.there(g, fx, bs), right: M.Rights(3n+kk, N.Turn{g, fx, s, 0, 0, 0n}), calls: Call.law()) -> @+v: Mm.Buffers -> Call.goes(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, v):
+  +v => calls(g)(fx)(s)(b)(e)(k)(n)(size)(kk)(w0)(k0)(d)(o)(xs)(bs)(v)(rights.as(3n+kk, g, fx, s, 0, 0, 0n, Me.Bit(Bool.not(b)), e, Bn.Pow(k), right))(few)(ld)
+
+def goes.bank(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +r: U32, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +ew: {Wt.Wide(n) == Bn.Pow(k) : Nat}, +hk: Gc.Le(k, 6n), +w1: Gc.Le(1n, w0), +few: M.Few(N.Prog.two(g), bs), +ld: B.Code.there(g, fx, bs), right: M.Rights(3n+kk, N.Turn{g, fx, s, 0, 0, 0n}), calls: Call.law(), h: Opn.Two(r)) -> Goes(g, fx, s, r, e, Bn.Pow(k), n, size, kk, w0, k0, d, o, xs, bs):
   match h:
     case Inl{+q}:
       %Equal.sym(U32, r, 0, q) : Goes(g, fx, s, _, e, Bn.Pow(k), n, size, kk, w0, k0, d, o, xs, bs)
@@ -670,18 +688,18 @@ def goes.bank(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +r: U32, +e: U32, +k: Nat,
       %Equal.sym(U32, r, 1, q) : Goes(g, fx, s, _, e, Bn.Pow(k), n, size, kk, w0, k0, d, o, xs, bs)
       goes.bit(g, fx, s, False{}, e, k, n, size, kk, w0, k0, d, o, xs, bs, ew, hk, w1, law.at(g, fx, s, False{}, e, k, n, size, kk, w0, k0, d, o, xs, bs, few, ld, right, calls))
 
-def goes.width(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +ew: {w == Wt.Wide(n) : Nat}, +w1: Gc.Le(1n, w0), +few: M.Few(N.Prog.two(g), bs), +ld: B.Code.there(g, fx, bs), right: V2.Right(N.Prog.blocks(g), s), calls: Call.law(), +h: Opn.Two(r), pw: Wi.Power(w)) -> Goes(g, fx, s, r, e, w, n, size, kk, w0, k0, d, o, xs, bs):
+def goes.width(+g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +r: U32, +e: U32, +w: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, +ew: {w == Wt.Wide(n) : Nat}, +w1: Gc.Le(1n, w0), +few: M.Few(N.Prog.two(g), bs), +ld: B.Code.there(g, fx, bs), right: M.Rights(3n+kk, N.Turn{g, fx, s, 0, 0, 0n}), calls: Call.law(), +h: Opn.Two(r), pw: Wi.Power(w)) -> Goes(g, fx, s, r, e, w, n, size, kk, w0, k0, d, o, xs, bs):
   match pw:
     case Tuple{+k, Tuple{+hk, +q}}:
       %Equal.sym(Nat, w, Bn.Pow(k), q) : Goes(g, fx, s, r, e, _, n, size, kk, w0, k0, d, o, xs, bs)
       goes.bank(g, fx, s, r, e, k, n, size, kk, w0, k0, d, o, xs, bs, Equal.trans(Nat, Wt.Wide(n), w, Bn.Pow(k), Equal.sym(Nat, w, Wt.Wide(n), ew), q), hk, w1, few, ld, right, calls, h)
 
-def first.at(t: N.Turn, dd: M.Disp, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, calls: Call.law(), right: M.Right(t), +w1: Gc.Le(1n, w0), fw: Mp.Fits(t, dd, Mm.Buffers.settle(bs)), few: M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)), ld: B.Code.of(t, Mm.Buffers.settle(bs)), h: B.Boots(True{}, k0, d, o, M.Turn.last(t, w0), xs, bs)) -> Tu.First.after(t, dd, w0, k0, d, o, xs, Mm.Buffers.settle(bs)):
+def first.at(t: N.Turn, dd: M.Disp, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Md3.Bytes(), +bs: Mm.Buffers, calls: Call.law(), right: M.Rights(3n+M.Disp.k(dd), t), +w1: Gc.Le(1n, w0), fw: Mp.Fits(t, dd, Mm.Buffers.settle(bs)), few: M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)), ld: B.Code.of(t, Mm.Buffers.settle(bs)), h: B.Boots(True{}, k0, d, o, M.Turn.last(t, w0), xs, bs)) -> Tu.First.after(t, dd, w0, k0, d, o, xs, Mm.Buffers.settle(bs)):
   match t dd calls right fw few ld h:
     case N.Turn{+g, +fx, +s, +r, +e, +w} M.Disp{+n, +size, +kk} calls right +fw +few +ld Tuple{root, Tuple{+oth, Tuple{+fo, Tuple{+rr, +bk}}}}:
       +us = Mm.Buffers.settle(bs)
       +ew = K.p2.fst({w == Wt.Wide(n) : Nat}, Li.Le(w, n), Iw.wide.is(N.Prog.two(g), w, n, size, kk, us, fw))
-      goes.width(g, fx, s, r, e, w, n, size, kk, w0, k0, d, o, xs, us, ew, w1, few, ld, right, calls, Opn.two.of(r, rr), Iw.power(n, w, ew))(root)((oth, (fo, (rr, bk))))(fw)
+      goes.width(g, fx, s, r, e, w, n, size, kk, w0, k0, d, o, xs, us, ew, w1, few, ld, rights.as(3n+kk, g, fx, s, r, e, w, 0, 0, 0n, right), calls, Opn.two.of(r, rr), Iw.power(n, w, ew))(root)((oth, (fo, (rr, bk))))(fw)
 
 # LEMMA. The law for the first lane, when the call is proven
 def first(calls: Call.law()) -> Tu.First.law():

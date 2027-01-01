@@ -238,7 +238,7 @@ def first.idle() -> N.Space.idle(Ro.Nums(), Bs(First()), first.space()):
   (((reads(First(), 40, 8192, {==}), reads(First(), 41, 0, {==})), ((reads(First(), 50, 2104832, {==}), reads(First(), 51, 0, {==})), ((reads(First(), 54, 8192, {==}), reads(First(), 55, 0, {==})), ((reads(First(), 42, 2105344, {==}), reads(First(), 43, 0, {==})), (reads(First(), 28, 2162688, {==}), reads(First(), 29, 0, {==})))))), (zero(First(), 15n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(First(), 22n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (reads(First(), 17, 0, {==}), (reads(First(), 19, 0, {==}), (reads(First(), 21, 0, {==}), reads(First(), 25, 0, {==})))))))
 
 def first.arrays() -> S.Arrays.at(0n, Ro.Nums(), Bs(First()), Mem(Nil{}), first.space()):
-  ((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(First(), 36, 1, {==}), reads(First(), 37, 0, {==})), (reads(First(), 38, 1, {==}), reads(First(), 39, 0, {==})))))))),
+  (((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(First(), 36, 1, {==}), reads(First(), 37, 0, {==})), (reads(First(), 38, 1, {==}), reads(First(), 39, 0, {==})))))))), Unit{}),
     (33n, ({==}, (100n, ({==}, ({==}, ({==}, ((reads(First(), 32, 33, {==}), reads(First(), 33, 0, {==})), (reads(First(), 34, 100, {==}), reads(First(), 35, 0, {==}))))))))))
 
 def first.check() -> N.Check.at(Prog(), Fix(), first.cells(), Bs(First()), None{}, 0n):
@@ -366,7 +366,7 @@ def again.idle() -> N.Space.idle(Ro.Nums(), Bs(Again()), again.space()):
   (((reads(Again(), 40, 2162688, {==}), reads(Again(), 41, 0, {==})), ((reads(Again(), 50, 2424320, {==}), reads(Again(), 51, 0, {==})), ((reads(Again(), 54, 8192, {==}), reads(Again(), 55, 0, {==})), ((reads(Again(), 42, 2424832, {==}), reads(Again(), 43, 0, {==})), (reads(Again(), 28, 2555904, {==}), reads(Again(), 29, 0, {==})))))), (zero(Again(), 15n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (zero(Again(), 22n, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (reads(Again(), 17, 0, {==}), (reads(Again(), 19, 0, {==}), (reads(Again(), 21, 0, {==}), reads(Again(), 25, 0, {==})))))))
 
 def again.arrays() -> S.Arrays.at(0n, Ro.Nums(), Bs(Again()), Mem(Again.mem()), again.space()):
-  ((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(Again(), 36, 1, {==}), reads(Again(), 37, 0, {==})), (reads(Again(), 38, 1, {==}), reads(Again(), 39, 0, {==})))))))),
+  (((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(Again(), 36, 1, {==}), reads(Again(), 37, 0, {==})), (reads(Again(), 38, 1, {==}), reads(Again(), 39, 0, {==})))))))), Unit{}),
     (39n, ({==}, (100n, ({==}, ({==}, ({==}, ((reads(Again(), 32, 39, {==}), reads(Again(), 33, 0, {==})), (reads(Again(), 34, 100, {==}), reads(Again(), 35, 0, {==}))))))))))
 
 def again.check() -> N.Check.at(Prog(), Fix(), again.cells(), Bs(Again()), Some{C()}, U32.to_nat(270336)):

@@ -34,6 +34,8 @@ import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
+import ../../Link/proofs/cells.bend as Ce
+import ../../../../Compiler/Native/proofs/view.bend as Vi
 import ../../Link/proofs/frames.bend as Fr
 
 def Blocks() -> Data:
@@ -969,12 +971,16 @@ def Space.lay(s: Space) -> Lay:
     case Space{_, _, _, _, _, y}:
       y
 
+# w: the word of the arrays. The words behind the last one that Native has are 0, as Native reads them
+def Arrays.zero(+v: Mm.Buffers, +w: Nt.Wd) -> Data:
+  Ce.FlatZero(v, Vi.Wds.length(Nt.Flat.ws(w)))
+
 # The arrays, and the pages that the host gave, are of the first lane. Another lane sees no array: it reads 0 in place of the first words of their buffer, and
 # gives up at any other one.
 def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
   match l s:
     case 0n Space{_, _, _, _, +r, _}:
-      Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, v, 1, 16n, p))))
+      Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Arrays.zero(v, Nt.Mem.get(m, Nt.Flat.at()))), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, v, 1, 16n, p))))
     case 1n+_ _:
       Words.zero(17n, v, 2)
 
