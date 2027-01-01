@@ -1,7 +1,7 @@
 # The run of Rt.run keeps its rule
 # ================================
 #
-# LAW law: Run.run.law of ./lanes_x2_runs.bend. The legs up to the code of Rt.turn are those of ./lanes_run_input.bend, this code that of ./lanes_run_turn.bend.
+# LEMMA run, for Run.run.law of ./lanes_x2_runs.bend: a lane keeps its rule in Rt.run, for the aims that fit. The legs up to the code of Rt.turn are those of ./lanes_run_input.bend, this code that of ./lanes_run_turn.bend.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -64,6 +64,9 @@ def natural(a: Wk.Aim, +n: Nat, +c: Nt.Ins, +us: Words(), +s: Nt.State, +fs: P.F
       Equal.trans(Nt.Res, Ck.Ins.run(Rl.All(), n, c, us, s, fs), Nt.Ins.run(n, c, us, s, fs), Nt.Res.ret{w, t}, Ca.run(n, c, us, s, fs), h)
     case Wk.Aim.trap{} h:
       Equal.trans(Nt.Res, Ck.Ins.run(Rl.All(), n, c, us, s, fs), Nt.Ins.run(n, c, us, s, fs), Nt.Res.trap{}, Ca.run(n, c, us, s, fs), h)
+
+def Hops(+q: Ck.Rule, +n: Nat, +c: Nt.Ins, +us: Words(), +s: Nt.State, +fs: P.Fs()) -> Nt.Res:
+  Hoc.run(q, n, c, us, s, fs)
 
 def hops(a: Wk.Aim, +q: Ck.Rule, +n: Nat, +c: Nt.Ins, +us: Words(), +s: Nt.State, +fs: P.Fs(), h: Rl.From(a, q, n, c, us, s, fs)) -> Wr.To(q, a, Hoc.run(q, n, c, us, s, fs), fs):
   match a h:

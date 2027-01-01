@@ -6,7 +6,8 @@ THE WHOLE LAWS, all 0 refused:
   Says.law      lanes_x2_ask_says.bend, no premise
   Change.law    lanes_x2_ask_change.bend, LEMMA change, and lanes_x2_ask_pages.bend, LEMMA waits
   Alloc.law     lanes_x2_runs.bend, LEMMA alloc
-  Rt.done, Rt.run   lanes_x2_runs.bend, the texts Done.run.law and Run.run.law: they had no text until now
+  Rt.run        lanes_run_law.bend, LAW whole: Run.run.law of lanes_x2_runs.bend, no premise
+  Rt.done       lanes_x2_runs.bend, the text Done.run.law: it had no text until now
 
 GAP 1 (goes with number 3)
   LAW     Change.law
@@ -44,11 +45,22 @@ PREMISES
   MINE    Alloc.keeps.law    the run of Rt.alloc keeps Quiet
           Alloc.enough.law   with a free driver it does not end without memory
           Done.run.law       both for Rt.done
-          Run.run.law        both for Rt.run, up to the code of Rt.turn
           Firm.law of lanes_hops_still.bend: falls away with number 11
           Waits.pages.law and Home.pages.law: fall away with GAP 1
   Tried to break them with: an input of no bytes; an input larger than Layout.input (Rt.alloc gives none at once; with a free driver the limit leaves room for the input); an answer of no bytes (Rt.output stores in the word 0, not in the two words); an answer that needs more memory (Rt.ensure asks for a leap, then for 16 pages);
     a refused leap; the nursery in its second half (the bytes go behind the cells, and behind the two words); the first turn, which has no function; the second module, where the same code runs.
   OTHER   Ways.hops.law (older), Follows.law (WALKS)
+
+TWO TEXTS WERE WRONG, both mine, both repaired in lanes_x2_runs.bend
+  Run.run.law     FALSE for some ends. With N(x) steps the block of the function that waits starts with no fuel. There it may make a frame and then be stuck (it calls what is no function), and the run ends with Status.none. Quiet lets no run make a frame, so the run with the rule does not end so.
+                  Found by reading, not judged as a counterexample. Now it speaks of the aims of Fit (lanes_run_turn.bend): where the run comes to a function, and its end when no function waits. It says nothing of Enough, as Rt.run never gives Wd.none.
+  Done.run.law    its Enough spoke of Wd.none, but Rt.done gives Status.memory when it has no memory. Now it speaks of Status.memory.
+
+OPEN, where the work stopped
+  Not proven      Done.run.law, Alloc.keeps.law, Alloc.enough.law
+  No user yet     Run.run.law gives Kept for the aims of Fit only. `way` of lanes_runs.bend and first.along of lane_run_way.bend ask for all aims (Made). They need a form for these aims.
+  Number 40       not started in the files. Words: Since and Over of lanes_x2_fair.bend, in L.Last, L.Over, X.Work and X.Behind. Gap 4 (Works.now.far) needs number 38 first.
+  Change.law      waits for number 3. Want.clear for Gets.law and the end of Firm.law wait for number 11.
+  Judging         lanes_run_free.bend and lanes_run_law.bend need much memory when all defs are asked at once: ask few defs at a time. Each def was found, but the whole book was not judged.
 
 CLOSED when all of this holds: Ways.law, Want.clear, Says.law (closed today), Change.law, Alloc.law and the two of Rt.done and Rt.run: 7.
