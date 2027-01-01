@@ -1597,3 +1597,8 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
     6  Half.at, Pushed, Ordered, Framed.last, Framed, Asked moved from lanes_turns_order.bend to lanes_framed.bend, as they were.
     Asked.law  (new, OPEN) lanes_hops_asked.bend: the real run of a lane passes Asked. A helper only up to the start of Rt.output. It has one premise that the state must give: Regs.start, in a helper the registers 2 and 3 have a high half 0, the gaps are 0, and the registers 13 and 20 are the same.
     Judged  more 42, asked 38, lanes_framed 6, lanes_hops_more 21, lanes_turns_order 3, lanes_hops_asked 11, lanes_ways_law 4: 0 refused.
+ E3 (number 22 of the round) Enter.law of src/Targets/Spirv/Build/proofs/lanes_enter.bend, with Goal of lanes_enter_law.bend and Facts of lanes_enter_pass.bend (inner; proofs only; the program and the frozen laws did not change; the main agent said yes): THE LAW SAYS MORE.
+    new  at the end: {Nt.Mem.get(m, S.Space.watch(s, 0n)) == w : Nt.Wd}. The word of the first watched frame is the word w of the call.
+    Why  the state asks for it at a task that works (Task.words, Watched.at: the first watched frame is the frame that the call enters). The proof wrote this word already, but the law did not say it.
+    Repaired  lanes_enter_law (made), lanes_enter_pass (topped, entered), lanes_enter_ready (runs.of), lanes_enter_outcome (drops).
+    Judged  the 16 files whose defs reach a changed one: lanes_enter 19, _law 52, _pass 30, _ready 38, _outcome 11, _join 50, _whole 24, _begins_real 5, _had 25, _piece 18, _state 23, lanes_enters_words 10, _all 6, _piece 10, _seen 8, _table 4: 0 refused.
