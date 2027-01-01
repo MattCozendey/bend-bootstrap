@@ -534,10 +534,12 @@ J35 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Mee
  J37 The first case of Goal of lanes_kept_next.bend and lanes_kept_rule.bend (so Kept.next.law), and so Road.law, First.law, Meets.law, Next.law (Found), He.At and Wrong of lanes_solo_near.bend: MORE IS SAID. Proofs only, nothing in the compiler.
     old  Ss.Ends.wrong of the step of c: a run of c is wrong at some time
     new  Goal: Wn.Block(x, c) of wrong_near.bend: the step of c is wrong, or Flow comes to a wrong step in the block of c and did not leave this block before, or the block of c calls d (the words of Ends.call) and the step of d is wrong.
-         The laws over more blocks: Mt.Near(x, c), the lane comes from c by n blocks to a call d with Block(x, d)
+         The laws over more blocks: Mt.Near(x, c), the lane comes from c by n blocks to a call d with Block(x, d). When n is not 0, d gives no value to a frame, or the step of d itself is wrong (Near.last)
          (The first text of J37 let the wrong step come in a later block above the frames below c. That was true in a good state too, for a helper at the enter of its offer: the frame of the offer calls and gets back before the block ends.)
     Why  the old case is true in a good state of a helper: its run goes on behind the value of its call beside, in the frame of the offer, and there the other value is the hole (opq), on which a match is wrong. So the laws said nothing for a helper,
          and Goes.law and Behind.law could not use them.
+    It can be refuted now: LEMMA none of lanes_next_near.bend, from N.Means at c, V.Right, and the last entry below c (Low). At the enter of an offer Low is false, and there a wrong step can be right: with a blank offer the quiet block may end with the hole
+         evaluated (Next.fine of lanes_quiet.bend), where the machine gives the offer up. So for a helper at the enter of a blank offer Kept.next says nothing, and the turns up to the end of this block need their own law.
     Proven again with the new text: seen/, seen_law/lane_law.bend (open.law), kept_ends.bend, lanes_kept_rule.bend. Mt.near.ends gives the old case back, for a lane with no hole (V.Never).
  J41 Starts of src/Targets/Spirv/Build/proofs/lanes_follow.bend, a premise of Follow.law (proofs only, nothing in frozen/; the program did not change): ONE MORE PART, Paged.
     old  the status is 0, the code is there and its word 4 is two, and the lane is like itself
