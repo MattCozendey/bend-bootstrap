@@ -220,7 +220,7 @@ def pages.like(host: Bool, +most: U32, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Bu
   match host p a:
     case True{} Tuple{Tuple{e, t}, o} Tuple{_, Tuple{x, y}}:
       (arrays.move(m, v, w, e, t, arrays.same(v, w, z, x)), one.of(m, v, w, most, no.wants(v, z), o, y))
-    case False{} Tuple{e, t} Tuple{_, Tuple{x, y}}:
+    case False{} Tuple{e, t} Tuple{_, Tuple{x, Tuple{y, _}}}:
       (word.move(m, v, w, 34, e, x), word.move(m, v, w, 38, t, y))
 
 # Control

@@ -11,6 +11,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/like_same.bend as Sa
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/rule.bend as Qr
@@ -75,7 +76,15 @@ def Answers(host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Granted(most, v, w)), Gc.And(Gc.Alt(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 2)), Gc.And(Size.same(v, w, 2), Word.same(v, w, 38))),
         Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, 1, p), Pages(w, 1, q)), Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(Word.same(v, w, 34), S.Control.is(w, 34, q))), Gc.And(Gc.Alt(S.Control.is(w, 34, q), Gc.And(Wants(v), Word.same(v, w, 34))), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(most)) == True{} : Bool}))))))))
     case False{}:
-      Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.same(v, w, 34), Word.same(v, w, 38)))
+      Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.same(v, w, 34), Gc.And(Word.same(v, w, 38), Size.same(v, w, 2))))
+
+# The same, and what Stands of ../../Link/proofs/lane_start.bend asks behind it: no host writes the word 1, and the word 5 is 0
+def Puts(+host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(Answers(host, most, v, w), N.Served.low(v, w))
+
+def puts.of(+host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers, h: Puts(host, most, v, w)) -> Answers(host, most, v, w):
+  (a, _) = h
+  a
 
 # The host of the lane l: only the first lane has one
 def Host.of(l: Nat) -> U32:
@@ -101,7 +110,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm
     case Nil{}:
       Unit
     case Con{Tr.Act.host{+w}, rest}:
-      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Answers(Md.Has.host(most), most, v, w)), Hosted(rest, b, most, two, d, w)))
+      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Puts(Md.Has.host(most), most, v, w)), Hosted(rest, b, most, two, d, w)))
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, most, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
@@ -126,10 +135,6 @@ def Free(i: U32, +asked: Bool, +waits: Bool) -> Bool:
     case 10: True{}
     case 34: True{}
     case 38: True{}
-    case 46: True{}
-    case 47: True{}
-    case 48: True{}
-    case 49: True{}
     case _: False{}
 
 def Words.like(n: Nat, +asked: Bool, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
@@ -158,10 +163,10 @@ def Pages.like(host: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
 def Asked(+v: Mm.Buffers) -> Bool:
   U32.is_eq(Sv.Spirv.control(v, 0), 4)
 
-# m are buffers of the model and v those of the lane. waits: whether an answer of the host waits
+# m are buffers of the model and v those of the lane. The arrays have the same words in both, behind the end too. waits: whether an answer of the host waits
 def Alike(+two: Nat, +most: U32, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
   Gc.And({W.Size(m, 0) == Some{Gr.U(Sl.Slice.size(two))} : Maybe<&2, U32>}, Gc.And(Words.like(Sl.Slice.size(two), Asked(v), waits, m, v), Gc.And(Pages.like(Md.Has.host(most), m, v),
-    Gc.And(N.Longer(m, v, 1), Gc.And(N.Longer(m, v, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(m, 3) : Maybe<&2, Mm.Buffer>})))))
+    Gc.And(N.Longer(m, v, 1), Gc.And(N.Longer(m, v, 2), Gc.And({Mm.Buffers.at(v, 3) == Mm.Buffers.at(m, 3) : Maybe<&2, Mm.Buffer>}, {Sa.Words.of(Mm.Buffers.at(m, 2)) == Sa.Words.of(Mm.Buffers.at(v, 2)) : Sa.Ws()}))))))
 
 # the model c and the lane, at d with v, are at one place
 def Meets(+two: Nat, +most: U32, +waits: Bool, c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -305,13 +310,29 @@ def Over(c: Md.Cfg, +st: U32) -> Data:
     case _:
       Empty
 
+# The first turn of a dispatch is the one behind an answer: so a turn with no answer never writes the word 34 (G.Go.early)
+def Heeds(+waits: Bool, c: Md.Cfg) -> Data:
+  match c:
+    case Md.Cfg.on{+us, _, _, _}:
+      S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1))
+    case _:
+      Empty
+
+# behind a question for pages of the memory the model c, which has answered it, has as many of them as the lane. v, u: the lane before and behind the answer
+def Fed(+most: U32, c: Md.Cfg, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  match c:
+    case Md.Cfg.on{_, +m, _, _}:
+      Gc.Alt({Md.Has.host(most) == False{} : Bool}, Gc.Alt(S.Control.is(v, 3, 2), Hp.Ex(U32, p => Gc.And(Pages(m, 1, p), Pages(u, 1, p)))))
+    case _:
+      Empty
+
 # From the model c and the lane at d with v, to the model c2 and the lane at d2 with w. They meet at each place of the way. waits, last: whether an answer of the host waits at the start, and at the end
 def Par(ss: Sides(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers) -> Data:
   match ss:
     case Nil{}:
       Gc.And(Meets(two, most, waits, c, d, v), Gc.And({last == waits : Bool}, Gc.And({c2 == c : Md.Cfg}, Gc.And({d2 == d : S.Cpu}, {w == v : Mm.Buffers}))))
     case Con{Side.turn{}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.And(Turn.both(two, most, c, d, v, d1, u), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))))
+      Gc.And(Meets(two, most, waits, c, d, v), Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Turn.both(two, most, c, d, v, d1, u), Heeds(waits, c)), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))))
     case Con{Side.bulk{+d1, +u}, rest}:
       Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Bulk.both(two, most, c, d, v, d1, u), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))
     case Con{Side.front{+d1, +u}, rest}:
@@ -319,7 +340,7 @@ def Par(ss: Sides(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cf
     case Con{Side.end{}, rest}:
       Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Over(c, 0), Par(rest, two, most, waits, last, Mk.Step(c, most), d, v, c2, d2, w)))
     case Con{Side.ask{+u, +lots}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Over(c, 4), S.Control.is(v, 0, 4)), Gc.And(Gc.And(N.Break.puts(v, u, two), Lots(lots, most, v, u)), Par(rest, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w))))
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Over(c, 4), S.Control.is(v, 0, 4)), Gc.And(Gc.And(N.Break.puts(v, u, two), Gc.And(Lots(lots, most, v, u), Fed(most, Mk.Step(c, most), v, u))), Par(rest, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w))))
     case Con{Side.rest{+u}, rest}:
       Gc.And(Meets(two, most, waits, c, d, v), Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Break.puts(v, u, two), Par(rest, two, most, waits, last, c, d, u, c2, d2, w))))
 

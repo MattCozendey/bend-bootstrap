@@ -214,7 +214,7 @@ def Nums(+most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
 
 # all that Tail.law needs of it
 def Good(+two: Nat, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(N.Break.puts(v, w, two), F.Answers(Md.Has.host(most), most, v, w)), Gc.And(F.Lots(True{}, most, v, w), Gc.Alt({Md.Has.host(most) == False{} : Bool}, Nums(most, v, w))))
+  Gc.And(Gc.And(N.Break.puts(v, w, two), F.Puts(Md.Has.host(most), most, v, w)), Gc.And(F.Lots(True{}, most, v, w), Gc.Alt({Md.Has.host(most) == False{} : Bool}, Nums(most, v, w))))
 
 def has.pages(+v: Mm.Buffers, +g: Mm.Buffers, +x: U32, +b: Lo.Big(g), +c: U32, +n: {U32.is_eq(c, 0) == False{} : Bool}, +q: U32, +l: Yes(U32.is_lt(q, 65536)), h: {W.Size(g, c) == Some{U32.mul(q, 16384)} : Mu()}) -> F.Pages(Put(g, x), c, q):
   (l, Equal.trans(Mu(), W.Size(Put(g, x), c), W.Size(g, c), Some{U32.mul(q, 16384)}, Lo.size(Ws(x), g, Put(g, x), c, lows(g, x, b)), h))
@@ -261,7 +261,7 @@ def with.one(+two: Nat, +most: U32, +v: Mm.Buffers, +d: Mm.Buffer, +y: U32, +p: 
   +e8 = {off(v, g, q, b, nr, 38, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : F.Word.same(v, w, 38)}
   +sm = {Equal.trans(Mu(), W.Size(w, 2), W.Size(g, 2), W.Size(v, 2), Lo.size(Ws(q), g, w, 2, lows(g, q, b)), Equal.cong(MB(), Mu(), a => W.Size.of(a), Mm.Buffers.at(g, 2), Mm.Buffers.at(v, 2), Fr.given.other(d, v, 1, q, 2, {==}))) : F.Size.same(v, w, 2)}
   ((puts(two, v, g, q, U32.mul(p, 16384), n2, f, bv, st, nr, s1, s2, lo, more(v, w, 1, y, p, q, Inl{{==}}, v3, v4, pv, pw, w4, w5, le), (p, (q, ((pv, pw), (l, Inr{Inr{Inr{((st, v3), e4)}}}))))),
-      (%Equal.sym(Bool, Md.Has.host(most), True{}, hh) : F.Answers(_, most, v, w); (Inr{granted(most, v, w, 1, y, p, q, Inl{{==}}, v3, v4, pv, pw, w4, w5, e4, lq, le)}, (Inr{(sm, e8)}, (p, (q, ((pv, pw), Inr{(Inr{((st, v3), e4)}, (l, lq))}))))))),
+      ((%Equal.sym(Bool, Md.Has.host(most), True{}, hh) : F.Answers(_, most, v, w); (Inr{granted(most, v, w, 1, y, p, q, Inl{{==}}, v3, v4, pv, pw, w4, w5, e4, lq, le)}, (Inr{(sm, e8)}, (p, (q, ((pv, pw), Inr{(Inr{((st, v3), e4)}, (l, lq))}))))))), (off(v, g, q, b, nr, 1, ({==}, ({==}, ({==}, ({==}, Unit{}))))), w5)),
     rest.of(most, v, w, 1, y, p, q, Inl{{==}}, v3, v4, pv, pw, w4, w5, lt, gg, Inl{(v3, l)}))
 
 def with.two(+two: Nat, +most: U32, +v: Mm.Buffers, +d: Mm.Buffer, +y: U32, +p: U32, +p1: U32, +q: U32, +gv: {Md.Gives(most) == True{} : Bool}, +hh: {Md.Has.host(most) == True{} : Bool}, +f: {Nm.fits(Nu.n32(), Size(two)) == True{} : Bool}, +bv: Lo.Big(v), +st: S.Control.is(v, 0, 4), +v3: S.Control.is(v, 3, 2), +v4: S.Control.is(v, 4, y),
@@ -283,7 +283,7 @@ def with.two(+two: Nat, +most: U32, +v: Mm.Buffers, +d: Mm.Buffer, +y: U32, +p: 
   +e8 = {off(v, g, q, b, nr, 38, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : F.Word.same(v, w, 38)}
   +pn = {has.pages(v, g, q, b, 1, {==}, p1, l1, Equal.trans(Mu(), W.Size(g, 1), W.Size(v, 1), Some{U32.mul(p1, 16384)}, Equal.cong(MB(), Mu(), a => W.Size.of(a), Mm.Buffers.at(g, 1), Mm.Buffers.at(v, 1), Fr.given.other(d, v, 2, q, 1, {==})), s1)) : F.Pages(w, 1, p1)}
   ((puts(two, v, g, q, U32.mul(p1, 16384), U32.mul(p, 16384), f, bv, st, nr, s1, s2, Sa.grown(v, w, 1, U32.mul(p1, 16384), s1, grows(v, g, q, b, 1, {==}, other(v, 2, q, d, 1, {==}))), more(v, w, 2, y, p, q, Inr{{==}}, v3, v4, pv, pw, w4, w5, le), (p1, (p1, ((po, pn), (Lh.le.of.nat(p1, p1, K.le.refl(U32.to_nat(p1))), Inl{{==}}))))),
-      (%Equal.sym(Bool, Md.Has.host(most), True{}, hh) : F.Answers(_, most, v, w); (Inr{granted(most, v, w, 2, y, p, q, Inr{{==}}, v3, v4, pv, pw, w4, w5, e8, lq, le)}, (Inl{(st, v3)}, (p1, (p1, ((po, pn), Inl{({==}, Inl{e4})}))))))),
+      ((%Equal.sym(Bool, Md.Has.host(most), True{}, hh) : F.Answers(_, most, v, w); (Inr{granted(most, v, w, 2, y, p, q, Inr{{==}}, v3, v4, pv, pw, w4, w5, e8, lq, le)}, (Inl{(st, v3)}, (p1, (p1, ((po, pn), Inl{({==}, Inl{e4})}))))))), (off(v, g, q, b, nr, 1, ({==}, ({==}, ({==}, ({==}, Unit{}))))), w5)),
     rest.of(most, v, w, 2, y, p, q, Inr{{==}}, v3, v4, pv, pw, w4, w5, lt, gg, Inr{(v3, (Equal.trans(Mu(), W.Size(w, 1), W.Size(g, 1), W.Size(v, 1), Lo.size(Ws(q), g, w, 1, lows(g, q, b)), Equal.cong(MB(), Mu(), a => W.Size.of(a), Mm.Buffers.at(g, 1), Mm.Buffers.at(v, 1), Fr.given.other(d, v, 2, q, 1, {==}))), e4))}))
 
 # The answer of nobody
@@ -295,7 +295,7 @@ def without(+two: Nat, +most: U32, +v: Mm.Buffers, +p1: U32, +n2: U32, +hh: {Md.
   +w4 = {four(v, 0, bv) : S.Control.is(w, 4, 0)}
   +w5 = {five(v, 0, bv) : S.Control.is(w, 5, 0)}
   ((puts(two, v, v, 0, U32.mul(p1, 16384), n2, f, bv, st, nr, s1, s2, Sa.grown(v, w, 1, U32.mul(p1, 16384), s1, grows(v, v, 0, bv, 1, {==}, Inl{{==}})), Inr{(w5, Inr{(w4, (put.at(v, 0, bv, 1, {==}), put.at(v, 0, bv, 2, {==})))})}, (p1, (p1, ((po, has.pages(v, v, 0, bv, 1, {==}, p1, l1, s1)), (Lh.le.of.nat(p1, p1, K.le.refl(U32.to_nat(p1))), Inl{{==}}))))),
-      (%Equal.sym(Bool, Md.Has.host(most), False{}, hh) : F.Answers(_, most, v, w); (Inr{(w4, w5)}, (off(v, v, 0, bv, nr, 34, ({==}, ({==}, ({==}, ({==}, Unit{}))))), off(v, v, 0, bv, nr, 38, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))),
+      ((%Equal.sym(Bool, Md.Has.host(most), False{}, hh) : F.Answers(_, most, v, w); (Inr{(w4, w5)}, (off(v, v, 0, bv, nr, 34, ({==}, ({==}, ({==}, ({==}, Unit{}))))), (off(v, v, 0, bv, nr, 38, ({==}, ({==}, ({==}, ({==}, Unit{}))))), Equal.cong(MB(), Mu(), a => W.Size.of(a), Mm.Buffers.at(w, 2), Mm.Buffers.at(v, 2), put.at(v, 0, bv, 2, {==}))))))), (off(v, v, 0, bv, nr, 1, ({==}, ({==}, ({==}, ({==}, Unit{}))))), w5)),
     (Inl{hh}, Inl{hh}))
 
 # One for each lane

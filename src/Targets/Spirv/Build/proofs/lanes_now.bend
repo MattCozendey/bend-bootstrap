@@ -301,13 +301,13 @@ def Served.first(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
 def Served.low(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Word.stays(v, w, 1), S.Control.is(w, 5, 0))
 
-# a helper has no host: the answer is 0, and its counts stay
+# a helper has no host: the answer is 0, and its counts stay. The arrays do not get longer while it works: who asks for more of them is the first lane, in its own walk
 def Served.of(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match l:
     case 0n:
       Served.first(v, w)
     case 1n+_:
-      Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.stays(v, w, 34), Word.stays(v, w, 38)))
+      Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.stays(v, w, 34), Gc.And(Word.stays(v, w, 38), Size.stays(v, w, 2))))
 
 def Served(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Served.low(v, w), Served.of(l, v, w))

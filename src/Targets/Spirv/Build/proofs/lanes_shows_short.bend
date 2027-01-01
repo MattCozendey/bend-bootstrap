@@ -35,6 +35,8 @@ import ./lanes_inside_ran.bend as Ir
 import ./lanes_known_on.bend as Ko
 import ./lanes_lane.bend as L
 import ./lanes_lane_call.bend as Lc
+import ./lanes_lane_named.bend as Ln
+import ./lanes_after_quiet.bend as Aq
 import ./lanes_lane_ends.bend as En
 import ./lanes_lane_quiet.bend as Lq
 import ./lanes_main.bend as M
@@ -92,10 +94,12 @@ def shared(+l: Nat, +two: Nat, +v: Bs(), +u: Bs(), +bs: Bs(), +ds: Bs(), +m: R.S
 # The turn goes on, when the lane writes the link
 # -----------------------------------------------
 
-def went(+h: L.Here, +vs: Vs(), +bs: Bs(), +ds: Bs(), +ed: {L.Does(Lc.After.code(), L.Here.n(h), Me.St{vs, bs}) == L.Does(Lc.Quiet.code(), L.Here.n(h), Me.St{vs, ds}) : Ms()}, t: Lq.Tail.on(h, Me.St{vs, ds})) -> Lq.Goes.on(h, Me.St{vs, bs}):
-  match t:
-    case Tuple{+y, Tuple{+r, g}}:
-      (y, (Equal.trans(Ms(), L.Does(Lc.After.code(), L.Here.n(h), Me.St{vs, bs}), L.Does(Lc.Quiet.code(), L.Here.n(h), Me.St{vs, ds}), Some{y}, ed, r), g))
+# the rest of the pass is the quiet block from z1, for the same cells and tasks
+def done(+c: Sh.Code, +h: L.Here, +z: Me.St, +z1: Me.St, +u: Bs(), +w: Me.St, +cc: S.Cells, +ba: S.All, +ia: N.Far, +bd: Lc.Bound(h), +v: Ln.Called.vars(c, h, z1), +r: Ln.Called.runs(h, z1, w), +ec: {L.Does(Lc.After.code(), L.Here.n(h), z) == L.Does(Lc.Quiet.code(), L.Here.n(h), z1) : Ms()}, +e2: {L.Does(c, L.Here.n(h), z1) == L.Does(Lc.Quiet.code(), L.Here.n(h), z1) : Ms()},
+  op: Jn.Open(h, C.St.bs(w), z1, cc, ba, ia)) -> Ln.After.at(h, z, cc, ba, Me.St{Nil{}, u}):
+  match op:
+    case Tuple{me, Tuple{_, +op}}:
+      Aq.after(c, h, z, z1, Me.St{Nil{}, u}, w, cc, cc, ba, ba, ia, bd, me, v, r, op, ec, e2, Aq.self(h, z1, cc, ba, ia, w, u, op), Inl{{==}})
 
 def due.does(+n: U32, +vs: Vs(), +bs: Bs(), +ds: Bs(), h: {L.Does(Lc.Due.code(), n, Me.St{vs, bs}) == Some{Me.St{vs, ds}} : Ms()}) -> {L.Does(Lc.After.code(), n, Me.St{vs, bs}) == L.Does(Lc.Quiet.code(), n, Me.St{vs, ds}) : Ms()}:
   Lt.seq(G.Group.slice(Lc.Due.code()), G.Group.slice(Lc.Quiet.code()), n, vs, bs, vs, ds, h)
@@ -108,7 +112,7 @@ def epoch(+h: L.Here, +z: Me.St, v: Lc.Lane.vars(h, z)) -> N.Lane.link(C.St.bs(z
 # c: how many frames the lane watches, v: what it sees
 def told.at(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +jj: N.Far, +b0: Bs(), +li: Bool, +b: Nat, +c: Nat, +i: Nat, +t: U32, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +us: Bs(), +y: Bs(), +x2: Vs(), +z2: Vs(), +ds: Bs(), +es: Bs(), +fs: Bs(), +bd: Lc.Bound(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0)), +hl: Gc.Le(1n+l, 64n), +he: Tw.Is(vs, G.Ent(), Gr.U(c)), +lc: Gc.Le(c, 24n), +ht: Ed.Here(l, N.Prog.two(g), b, vs, bs, v, i, t),
   +va: Lc.Lane.vars(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}), +bu: L.Busy(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}), +lk: Lc.Looks.by(Lc.After.code(), Gr.U(l), Me.St{vs, bs}), +sl: Lc.Slot(N.Prog.two(g), Me.St{vs, bs}), +bw: Lo.Bound(vs), +ro: Re.Room(N.Prog.two(g)), +mu: Re.Memory.fits(us), +mb: Re.Memory.fits(bs), +fi: Jn.Fine(N.Turn{g, x, s, r0, e0, wd}, w0), +wa: Jn.Was(l, li, N.Prog.two(g), us), +mo: R.Many(l, N.Prog.two(g), us),
-  +db: Pi.Double(Lc.Due.code(), l, N.Prog.two(g), Ak.Num(li), vs, v, bs, ws, us, y, x2, z2, ds, es, fs), op: Jn.Open(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), us, Me.St{vs, bs})) -> Lq.Goes.on(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}):
+  +db: Pi.Double(Lc.Due.code(), l, N.Prog.two(g), Ak.Num(li), vs, v, bs, ws, us, y, x2, z2, ds, es, fs), +cc: S.Cells, +ba: S.All, +ia: N.Far, op: Jn.Open(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), us, Me.St{vs, bs}, cc, ba, ia)) -> Ln.After.at(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}, cc, ba, Me.St{Nil{}, us}):
   match ht db:
     case Tuple{Tuple{+se, Tuple{+sz, +sm}}, Tuple{Tuple{+rm, +pl}, _}} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, +rd}}}}, Tuple{Tuple{+re, +rf}, Tuple{_, Tuple{_, Tuple{+w1, +w2}}}}}:
       +two = N.Prog.two(g)
@@ -120,17 +124,17 @@ def told.at(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +
       +ek = {epoch(h, Me.St{vs, bs}, va) : N.Lane.link(bs, two, l, 47, e0)}
       +sh = {shared(l, two, v, u, bs, ds, Nr.sim(two, Ak.Num(li), v, Wt.tells(li), sm, sz), w1, w2) : Gc.And({Mm.Buffers.at(ds, 1) == Mm.Buffers.at(bs, 1) : Mb()}, {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Mb()})}
       +ed = {due.does(Gr.U(l), vs, bs, ds, rd) : {L.Does(Lc.After.code(), Gr.U(l), Me.St{vs, bs}) == L.Does(Lc.Quiet.code(), Gr.U(l), Me.St{vs, ds}) : Ms()}}
-      went(h, vs, bs, ds, ed, Lq.tail(Lc.Quiet.code(), h, Me.St{vs, ds}, bd,
-        (((Tv.vars(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, cs, li, b, vs, bs, ds, rm, wb, pl, va), Tv.busy(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, vs, bs, ds, mv, bu)),
+      done(Lc.Quiet.code(), h, Me.St{vs, bs}, Me.St{vs, ds}, us, Me.St{z2, fs}, cc, ba, ia, bd,
+        ((Tv.vars(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, cs, li, b, vs, bs, ds, rm, wb, pl, va), Tv.busy(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, vs, bs, ds, mv, bu)),
           (Lo.looks(Lc.After.code(), l, two, b, c, e0, vs, bs, ds, sm, rm, he, lc, bw, pl, mv, ek, Tv.lane.link(l, two, bs, ds, 47n, e0, {==}, {==}, mv, ek), K.p2.fst({Mm.Buffers.at(ds, 1) == Mm.Buffers.at(bs, 1) : Mb()}, {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Mb()}, sh), ed, lk),
             (Lo.slot(two, vs, bs, ds, K.p2.snd({Mm.Buffers.at(ds, 1) == Mm.Buffers.at(bs, 1) : Mb()}, {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Mb()}, sh), sl), (c, (he, lc))))),
-          (Me.St{ws, es}, (re, (Me.St{z2, fs}, (rf, Jn.on(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, li, cs, us, fs, Me.St{vs, bs}, Me.St{vs, ds}, fi, {==}, cz => Wt.saved(Lc.Due.code(), g, l, cz, li, vs, v, bs, ws, us, y, x2, z2, ds, es, fs, hl, ro, sm, mu, db),
-            Wt.saved(Lc.Due.code(), g, l, cs, li, vs, v, bs, ws, us, y, x2, z2, ds, es, fs, hl, ro, sm, mu, db), wa, mo, op)))))), {==}))
+        (Me.St{ws, es}, (re, rf)), ed, {==}, Jn.on(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, li, cc, us, fs, Me.St{vs, bs}, Me.St{vs, ds}, ba, ia, fi, {==}, cz => Wt.saved(Lc.Due.code(), g, l, cz, li, vs, v, bs, ws, us, y, x2, z2, ds, es, fs, hl, ro, sm, mu, db),
+          Wt.saved(Lc.Due.code(), g, l, cc, li, vs, v, bs, ws, us, y, x2, z2, ds, es, fs, hl, ro, sm, mu, db), wa, mo, op))
 
 # LEMMA
 def told(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +jj: N.Far, +b0: Bs(), +li: Bool, +b: Nat, +c: Nat, +i: Nat, +t: U32, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +us: Bs(), +bd: Lc.Bound(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0)), +hl: Gc.Le(1n+l, 64n), +he: Tw.Is(vs, G.Ent(), Gr.U(c)), +lc: Gc.Le(c, 24n), +ht: Ed.Here(l, N.Prog.two(g), b, vs, bs, v, i, t),
   +va: Lc.Lane.vars(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}), +bu: L.Busy(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}), +lk: Lc.Looks.by(Lc.After.code(), Gr.U(l), Me.St{vs, bs}), +sl: Lc.Slot(N.Prog.two(g), Me.St{vs, bs}), +bw: Lo.Bound(vs), +ro: Re.Room(N.Prog.two(g)), +mu: Re.Memory.fits(us), +mb: Re.Memory.fits(bs), +fi: Jn.Fine(N.Turn{g, x, s, r0, e0, wd}, w0), +wa: Jn.Was(l, li, N.Prog.two(g), us), +mo: R.Many(l, N.Prog.two(g), us),
-  db: Pi.Doubles(Lc.Due.code(), l, N.Prog.two(g), Ak.Num(li), vs, v, bs, ws, us), op: Jn.Open(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), us, Me.St{vs, bs})) -> Lq.Goes.on(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}):
+  db: Pi.Doubles(Lc.Due.code(), l, N.Prog.two(g), Ak.Num(li), vs, v, bs, ws, us), +cc: S.Cells, +ba: S.All, +ia: N.Far, op: Jn.Open(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), us, Me.St{vs, bs}, cc, ba, ia)) -> Ln.After.at(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}, cc, ba, Me.St{Nil{}, us}):
   match db:
     case Tuple{+y, Tuple{+x2, Tuple{+z2, Tuple{+ds, Tuple{+es, Tuple{+fs, +k}}}}}}:
-      told.at(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, li, b, c, i, t, vs, v, bs, ws, us, y, x2, z2, ds, es, fs, bd, hl, he, lc, ht, va, bu, lk, sl, bw, ro, mu, mb, fi, wa, mo, k, op)
+      told.at(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, li, b, c, i, t, vs, v, bs, ws, us, y, x2, z2, ds, es, fs, bd, hl, he, lc, ht, va, bu, lk, sl, bw, ro, mu, mb, fi, wa, mo, k, cc, ba, ia, op)
