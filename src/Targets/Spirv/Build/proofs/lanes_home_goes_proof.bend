@@ -110,7 +110,7 @@ def comes(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, 
   match x:
     case (_, (ek, ((l3, (tl, l41)), hb))):
       Lp.loads()(nn)(ms)(Hh.Mem(f, b, m))(Hm.Space(Hh.Y(), from, to, top, full, e, next, olds))(tp)(two)(a)(fw)(1920)(ar)(kk)(U32.add(z, 1))(kc)(Vw.View(ds, two))(c)(e2)(l3)(tl)(l41)(ek)(Mp.fits8(a, na))(kp)(Bl.block.same3(Lo.Code(kk, 0n, ar), nn, bs, Vw.View(ds, two), U32.add(z, 1), kc, Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Vw.View(ds, two), 3), Mm.Buffers.at(ds, 3), Mm.Buffers.at(bs, 3), Ke.three(ds, two, Vw.shared(ds, two, lg)), e3), hb))(pl)(
-        (%by.len(ws, Hh.Mem(f, b, m), a, U32.to_nat(ar), el, wm) : S.Holds.all(Hh.Mem(f, b, m), S.Lay{Nil{}, olds}, Nil{}, Ss.Call.trees(c), _); ho))({==})((Nil{}, fl))
+        (%by.len(ws, Hh.Mem(f, b, m), a, U32.to_nat(ar), el, wm) : S.Holds.all(Hh.Mem(f, b, m), S.Lay{Nil{}, olds}, Nil{}, Ss.Call.trees(c), _); ho))(({==}, {==}))((Nil{}, fl))
 
 def fetch.of(+nn: Lr.Nums, +tp: Nat, +fw: U32, +ar: U32, +kk: Nat, +z: U32, +kc: U32, +bs: Mm.Buffers, x: Go.Loader(nn, tp, fw, ar, kk, z, kc, bs)) -> Fe.At(bs, 3, fw, ar):
   match x:

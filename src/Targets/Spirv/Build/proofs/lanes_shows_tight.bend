@@ -155,8 +155,7 @@ def Inn(b: Bool, +a: Nat, +st: Nat, +lm: Nat) -> Data:
     case False{}:
       Gc.Le(st, lm)
 
-# LAW: b: whether the lane is in its nursery; q: whether it takes a new one; a: its free memory before the records, and e after them. rm: Roomy. in: a nursery starts before its limit
-def tight(b: Bool, q: Bool, +me: U32, +a: Nat, +e: Nat, +st: Nat, +lm: Nat, +tp: Nat, +en: U32, +nd: U32, +al8: U32, +nb: U32, +np: Nat, +k: Quarter(nb, np), +hl: Mn.Near(lm), +a6: Gc.Le(64n, a), +ae: Gc.Le(a, e), +le: Gc.Le(e, Nat.add(48n, a)), inn: Inn(b, a, st, lm),
+def tight.of(b: Bool, q: Bool, +me: U32, +a: Nat, +e: Nat, +st: Nat, +lm: Nat, +tp: Nat, +en: U32, +nd: U32, +al8: U32, +nb: U32, +np: Nat, +k: Quarter(nb, np), +hl: Mn.Near(lm), +a6: Gc.Le(64n, a), +ae: Gc.Le(a, e), +le: Gc.Le(e, Nat.add(48n, a)), inn: Inn(b, a, st, lm),
   rm: {Bool.or(Bool.not(Sc.Tight(S.Bytes(lm), Sc.Free(b, S.Bytes(a), S.Bytes(st)), nb)), Sc.Fits(me, S.Bytes(tp), en, nd, al8, nb)) == True{} : Bool},
   eq: {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), en, nd, al8, nb) == q : Bool}) -> Gc.Le(Ss.Start(b, q, e, st, tp), Ss.Lim(b, q, e, tp, lm, np)):
   match b q inn:
@@ -168,3 +167,10 @@ def tight(b: Bool, q: Bool, +me: U32, +a: Nat, +e: Nat, +st: Nat, +lm: Nat, +tp:
       inn
     case True{} False{} al:
       stays.at(me, a, e, lm, S.Bytes(tp), S.Bytes(Ss.At(True{}, tp, e)), en, nd, al8, nb, np, k, hl, a6, al, ae, le, {==}, rm, eq)
+
+# LAW: b: whether the lane is in its nursery; q: whether it takes a new one; a: its free memory before the records, and e after them. rm: Roomy. in: a nursery starts before its limit
+def tight(+b: Bool, +q: Bool, +me: U32, +a: Nat, +e: Nat, +st: Nat, +lm: Nat, +tp: Nat, +en: U32, +nd: U32, +al8: U32, +nb: U32, +np: Nat, +k: Quarter(nb, np), +hl: Mn.Near(lm), +a6: Gc.Le(64n, a), +ae: Gc.Le(a, e), +le: Gc.Le(e, Nat.add(48n, a)), +inn: Inn(b, a, st, lm),
+  +rm: {Bool.or(Bool.not(Sc.Tight(S.Bytes(lm), Sc.Free(b, S.Bytes(a), S.Bytes(st)), nb)), Sc.Fits(me, S.Bytes(tp), en, nd, al8, nb)) == True{} : Bool},
+  +eq: {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), en, nd, al8, nb) == q : Bool}) -> Gc.And(Gc.Le(Ss.Start(b, q, e, st, tp), Ss.Lim(b, q, e, tp, lm, np)), Gc.Le(Ss.Start(b, q, e, st, tp), Ss.Lim(b, q, e, tp, lm, np))):
+  +a1 = {tight.of(b, q, me, a, e, st, lm, tp, en, nd, al8, nb, np, k, hl, a6, ae, le, inn, rm, eq) : Gc.Le(Ss.Start(b, q, e, st, tp), Ss.Lim(b, q, e, tp, lm, np))}
+  (a1, a1)
