@@ -75,19 +75,22 @@ def memory.words(n: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: Mm.Buffers, +e: {Mm
 def size(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32, +e: {Mm.Buffers.at(v, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}) -> {W.Size(v, b) == W.Size(u, b) : Maybe<&2, U32>}:
   Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => W.Size.of(m), Mm.Buffers.at(v, b), Mm.Buffers.at(u, b), e)
 
+def sized(+v: Mm.Buffers, +u: Mm.Buffers, +x: Mm.Buffers, +b: U32, +e: {Mm.Buffers.at(v, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}, h: B.Sized(u, x, b)) -> B.Sized(v, x, b):
+  Hh.sized.back(v, u, x, b, size(v, u, b, e), h)
+
 def memory(+v: Mm.Buffers, +u: Mm.Buffers, +x: Mm.Buffers, +e: {Mm.Buffers.at(v, 1) == Mm.Buffers.at(u, 1) : Maybe<&2, Mm.Buffer>}, +eb: {Me.Read(v, 0, G.Reg.base()) == Me.Read(u, 0, G.Reg.base()) : Maybe<&2, U32>}, h: B.Memory.near(u, x)) -> B.Memory.near(v, x):
   match h:
     case Inl{+f}:
       Inl{Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 1), Mm.Buffers.at(u, 1), Mm.Buffers.at(x, 1), e, f)}
-    case Inr{Tuple{+n, Tuple{+s, +w}}}:
-      Inr{(n, (Equal.trans(Maybe<&2, U32>, W.Size(v, 1), W.Size(u, 1), Some{n}, size(v, u, 1, e), s), memory.words(U32.to_nat(n), v, u, x, e, eb, w)))}
+    case Inr{Tuple{+n, Tuple{+s, Tuple{+z, +w}}}}:
+      Inr{(n, (Equal.trans(Maybe<&2, U32>, W.Size(v, 1), W.Size(u, 1), Some{n}, size(v, u, 1, e), s), (sized(v, u, x, 1, e, z), memory.words(U32.to_nat(n), v, u, x, e, eb, w))))}
 
 def grown(+v: Mm.Buffers, +u: Mm.Buffers, +x: Mm.Buffers, +b: U32, +e: {Mm.Buffers.at(v, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}, h: B.Grown(u, x, b)) -> B.Grown(v, x, b):
   match h:
     case Inl{+f}:
       Inl{Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, b), Mm.Buffers.at(u, b), Mm.Buffers.at(x, b), e, f)}
-    case Inr{Tuple{+n, Tuple{+s, +w}}}:
-      Inr{(n, (Equal.trans(Maybe<&2, U32>, W.Size(v, b), W.Size(u, b), Some{n}, size(v, u, b, e), s), Hh.same.words(U32.to_nat(n), v, u, x, b, e, w)))}
+    case Inr{Tuple{+z, Tuple{+n, Tuple{+s, +w}}}}:
+      Inr{(sized(v, u, x, b, e, z), (n, (Equal.trans(Maybe<&2, U32>, W.Size(v, b), W.Size(u, b), Some{n}, size(v, u, b, e), s), Hh.same.words(U32.to_nat(n), v, u, x, b, e, w))))}
 
 def low.mid(+two: Nat) -> {Nat.is_lt(15n, Nat.sub(Sl.Slice.links(two), 39n)) == True{} : Bool}:
   {==}

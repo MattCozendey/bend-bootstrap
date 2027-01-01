@@ -347,8 +347,8 @@ def Long(+v: Mm.Buffers, +u: Mm.Buffers, +k: U32) -> Data:
 
 def near.pages.of(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +k: U32, +y: U32, +l: Long(v, u, k), +h4: S.Control.is(v, 4, y), +hu: S.Control.is(u, i, y), h: B.Pages.said(v, k)) -> B.Pages.near(v, u, i, k):
   match h:
-    case Tuple{+p, Tuple{+a, +s}}:
-      Inr{(y, (hu, Equal.trans(Maybe<&2, U32>, W.Size(u, k), W.Size(v, k), Some{U32.mul(y, 16384)}, l, (%same.two(Me.Read(v, 0, 4), p, y, a, h4) : {W.Size(v, k) == Some{U32.mul(_, 16384)} : Maybe<&2, U32>}; s))))}
+    case Tuple{+p, Tuple{+a, Tuple{+lt, +s}}}:
+      Inr{(y, (hu, ((%same.two(Me.Read(v, 0, 4), p, y, a, h4) : S.Yes(U32.is_lt(_, 65536)); lt), Equal.trans(Maybe<&2, U32>, W.Size(u, k), W.Size(v, k), Some{U32.mul(y, 16384)}, l, (%same.two(Me.Read(v, 0, 4), p, y, a, h4) : {W.Size(v, k) == Some{U32.mul(_, 16384)} : Maybe<&2, U32>}; s)))))}
 
 # The other buffers
 # -----------------
@@ -497,15 +497,15 @@ def zero.of(+v: Mm.Buffers, +u: Mm.Buffers, h: S.Words.both(1n, v, 0, 0n, u, 0, 
     case Tuple{+e, _}:
       e
 
-def memory.near(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +a: {Mm.Buffers.at(v, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, +c: {Mm.Buffers.at(u, 1) == Mm.Buffers.at(ds, 1) : Maybe<&2, Mm.Buffer>}, +t: Way(cs, ds, v), +h: Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), m: B.Memory(v)) -> B.Memory.near(v, u):
+def memory.near(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +a: {Mm.Buffers.at(v, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, +c: {Mm.Buffers.at(u, 1) == Mm.Buffers.at(ds, 1) : Maybe<&2, Mm.Buffer>}, +t: Way(cs, ds, v), +h: Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +l: Long(v, u, 1), m: B.Memory(v)) -> B.Memory.near(v, u):
   match m:
     case Tuple{+n, Tuple{+s, _}}:
-      Inr{(n, (s, memory.words(U32.to_nat(n), two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a, c, h, t)))}
+      Inr{(n, (s, (Inl{l}, memory.words(U32.to_nat(n), two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a, c, h, t))))}
 
-def arrays.near(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +a: {Mm.Buffers.at(v, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>}, +c: {Mm.Buffers.at(u, 2) == Mm.Buffers.at(ds, 2) : Maybe<&2, Mm.Buffer>}, +h: Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), m: M.Whole(bs, 2)) -> B.Grown(v, u, 2):
+def arrays.near(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +a: {Mm.Buffers.at(v, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>}, +c: {Mm.Buffers.at(u, 2) == Mm.Buffers.at(ds, 2) : Maybe<&2, Mm.Buffer>}, +h: Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +l: Long(v, u, 2), m: M.Whole(bs, 2)) -> B.Grown(v, u, 2):
   match m:
     case Tuple{+n, Tuple{+s, _}}:
-      Inr{(n, (Equal.trans(Maybe<&2, U32>, W.Size(v, 2), W.Size(bs, 2), Some{n}, Bf.size.at(bs, v, 2, a), s), arrays(U32.to_nat(n), two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a, c, h)))}
+      Inr{(Inl{l}, (n, (Equal.trans(Maybe<&2, U32>, W.Size(v, 2), W.Size(bs, 2), Some{n}, Bf.size.at(bs, v, 2, a), s), arrays(U32.to_nat(n), two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a, c, h))))}
 
 def program.near(+v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, +a: {Mm.Buffers.at(v, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}, +c: {Mm.Buffers.at(u, 3) == Mm.Buffers.at(ds, 3) : Maybe<&2, Mm.Buffer>}, +p: {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}) -> {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>}:
   Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 3), Mm.Buffers.at(bs, 3), Mm.Buffers.at(u, 3), a, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 3), Mm.Buffers.at(bs, 3), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 3), Mm.Buffers.at(ds, 3), Mm.Buffers.at(bs, 3), c, p)))
@@ -525,7 +525,7 @@ def near.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32
       (zero.of(v, u, low.view(1n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 0n, low.le(two, 1n, {==}), {==}, h)), (keep.of(keep, v, u, low.view(2n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 3n, low.le(two, 5n, {==}), {==}, h), last.of(v, u, low.view(1n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 5n, low.le(two, 6n, {==}), {==}, h)), ke),
         ((low.view(18n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 16n, low.le(two, 34n, {==}), {==}, h), (low.view(3n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 35n, low.le(two, 38n, {==}), {==}, h), low.view(Nat.sub(o, 39n), two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 39n, rest.le(two), fine.up(Nat.sub(o, 39n)), h))),
           (pages(two, v, u, bs, cs, ds, fs, vw, uw, put, as, sh, l1, l2, sd), (link.view(4n, two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 96n, {==}, {==}, h),
-            (memory.near(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a1, c1, way(cs, ds, v, two, of.cs(two, v, bs, cs, 40n, {==}, fs, {==}, {==}, vw, put), cz, sd), h, mem), (arrays.near(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a2, c2, h, arr), program.near(v, u, bs, ds, a3, c3, program(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, h)))))))))
+            (memory.near(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a1, c1, way(cs, ds, v, two, of.cs(two, v, bs, cs, 40n, {==}, fs, {==}, {==}, vw, put), cz, sd), h, l1, mem), (arrays.near(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, a2, c2, h, l2, arr), program.near(v, u, bs, ds, a3, c3, program(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, h)))))))))
 
 # LEMMA. v, u: what the first lane sees before the start and after it
 def near(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +keep: Bool, +vw: S.View.of(bs, 0n, two, v), +uw: S.View.of(ds, 0n, two, u), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +cz: B.Count.zero(v), +mem: B.Memory(v), +arr: M.Whole(bs, 2), +h: Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds)) -> B.Near(keep, two, v, u):
