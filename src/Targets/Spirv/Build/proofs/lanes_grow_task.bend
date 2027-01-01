@@ -62,6 +62,8 @@ import ./lanes_still_task.bend as Tk
 import ./lanes_solo_break.bend as Sk
 import ./lanes_grow_goes.bend as Go
 import ./lanes_scans.bend as Cn
+import ../../../../Shared/proofs/double.bend as Dd
+import ./lanes_lists.bend as Li
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -277,3 +279,123 @@ def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: L.Entries(), +q: Nc
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+L.Len(es)))
       (x, (o, (m, (ns, (held(l, N.Prog.layout(g), ns, cs, p, m, two, o, r, v, u, fs, s, b1, rl, a1), (L.scan.same(b, r, two, o, v, u, s, a2), (L.stands(x, b, r, two, v, u, s, a3), (a4, ((Q.link(b, r, two, v, u, 17n, 4, s, {==}, {==}, a5), silent.lane(l, r, v, u, two, s, b1)), (Q.link(b, r, two, v, u, 21n, 1, s, {==}, {==}, a6),
         ((Q.link(b, r, two, v, u, 20n, k, s, {==}, {==}, a7), (Q.link(b, r, two, v, u, 44n, k, s, {==}, {==}, a8), Q.link(b, r, two, v, u, 45n, k, s, {==}, {==}, a9))), (L.waits(b, r, two, v, u, own, es, id, s, c1), (L.space.regs(N.Prog.nums(g), p, b, r, two, v, u, s, c2), rests(N.Prog.nums(g), cs, b, r, two, v, u, p, s, c3))))))))))))))
+
+# A parked program
+# ----------------
+#
+# It may ask for pages of the memory, but not for the arrays. So the arrays stay, and the memory grows behind its words.
+
+def arrays.more(+a: U32, +k: U32, +t: Nat, +v: Mm.Buffers, e: {a == 1 : U32}) -> Sc.Buffer.same(Gh.Up(H.Act.more{a, k}, t, v), v, 2):
+  %Equal.sym(U32, a, 1, e) : Sc.Buffer.same(Gh.Up(H.Act.more{_, k}, t, v), v, 2)
+  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Gh.Up(H.Act.more{1, k}, t, v), 2), Mm.Buffers.at(H.Done(v, H.Act.more{1, k}), 2), Mm.Buffers.at(v, 2), Bo.one.up(H.Act.more{1, k}, t, v, 2, {==}),
+    Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(H.Done(v, H.Act.more{1, k}), 2), Mm.Buffers.at(H.Grown(v, 1, k), 2), Mm.Buffers.at(v, 2), H.put.at(H.Grown(v, 1, k), 4, k, 2, {==}), H.grown.other(v, 1, k, 2, {==})))
+
+def one.of(-X: Type, +two: Nat, +v: Mm.Buffers, +a: U32, pa: H.Place(a), +as: S.Link.is(v, two, G.At.asks(), a), no: N.Asks.flat.no(v, two), f: {a == 1 : U32} -> X) -> X:
+  match pa no:
+    case Inl{e} _:
+      f(e)
+    case Inr{+e} Tuple{+b, Tuple{c, n}}:
+      Go.link.two(X, v, two, G.At.asks(), b, 2, n, c, (%e : S.Link.is(v, two, G.At.asks(), _); as))
+
+def same.at(r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, e: {u == Q.To(r, v) : Mm.Buffers}, b: Q.Base(r, two, v), no: N.Asks.flat.no(v, two)) -> Sc.Buffer.same(u, v, 2):
+  match r e b no:
+    case Q.Host{_, +x, +t, Q.Reply.stay{}} +e Tuple{_, Tuple{_, y}} _:
+      %Equal.sym(Mm.Buffers, u, Gh.Up(x, t, v), e) : Sc.Buffer.same(_, v, 2)
+      St.arrays(x, t, two, v, y)
+    case Q.Host{_, H.Act.more{+a, +k}, +t, Q.Reply.said{}} +e Tuple{Tuple{pa, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+as, _}}}}}} no:
+      %Equal.sym(Mm.Buffers, u, Gh.Up(H.Act.more{a, k}, t, v), e) : Sc.Buffer.same(_, v, 2)
+      one.of(Sc.Buffer.same(Gh.Up(H.Act.more{a, k}, t, v), v, 2), two, v, a, pa, as, no, q => arrays.more(a, k, t, v, q))
+    case Q.Host{_, H.Act.more{+a, +k}, +t, Q.Reply.more{}} +e Tuple{_, Tuple{_, Tuple{q, _}}} _:
+      %Equal.sym(Mm.Buffers, u, Gh.Up(H.Act.more{a, k}, t, v), e) : Sc.Buffer.same(_, v, 2)
+      arrays.more(a, k, t, v, q)
+    case Q.Host{_, H.Act.idle{}, _, Q.Reply.said{}} _ Tuple{_, Tuple{_, q}} _:
+      Empty.absurd(Sc.Buffer.same(u, v, 2), q)
+    case Q.Host{_, H.Act.idle{}, _, Q.Reply.more{}} _ Tuple{_, Tuple{_, q}} _:
+      Empty.absurd(Sc.Buffer.same(u, v, 2), q)
+
+# LEMMA
+def arrays.same(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Q.Sim(True{}, r, two, v, u), no: N.Asks.flat.no(v, two)) -> Sc.Buffer.same(u, v, 2):
+  match s:
+    case Tuple{_, Tuple{Tuple{e, b}, _}}:
+      same.at(r, two, v, u, e, b, no)
+
+# the words of the place stay, for the place is in the memory
+def place(+c: Nat, +d: Nat, +i: Nat, +k: Nat, +a: Nat, +n: U32, +v: Mm.Buffers, +u: Mm.Buffers, +h: Hd.Same(n, v, u), +le: Gc.Le(Nat.add(k, a), U32.to_nat(U32.shrn(n, 1n))), +e: {Nat.add(i, Nat.add(c, d)) == Nat.add(Nat.double(a), Nat.double(k)) : Nat}) -> S.Words.both(c, v, 1, i, u, 1, i):
+  Hd.words(c, i, n, v, u, h, K.le.trans(Nat.add(i, c), Nat.add(i, Nat.add(c, d)), U32.to_nat(n), K.le.mono(i, c, Nat.add(c, d), K.le.add(c, d)), (%Equal.sym(Nat, Nat.add(i, Nat.add(c, d)), Nat.add(Nat.double(a), Nat.double(k)), e) : Gc.Le(_, U32.to_nat(n)); Hd.spot.le(a, k, n, le))))
+
+def parked.words(+c: Nat, +o: Mm.Buffers, +f: U32, +j: Nat, +i: Nat, +v: Mm.Buffers, +u: Mm.Buffers, a: S.Words.both(c, o, f, j, v, 1, i), b: S.Words.both(c, v, 1, i, u, 1, i)) -> S.Words.both(c, o, f, j, u, 1, i):
+  match c a b:
+    case 0n _ _:
+      Unit{}
+    case 1n++q Tuple{x, xs} Tuple{y, ys}:
+      (Equal.trans(Mu(), Me.Read(o, f, Gr.U(Nat.add(j, q))), Me.Read(v, 1, Gr.U(Nat.add(i, q))), Me.Read(u, 1, Gr.U(Nat.add(i, q))), x, y), parked.words(q, o, f, j, i, v, u, xs, ys))
+
+# all that the parked lane reads in its place
+def Place(+a: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  +at = {Nat.add(a, two) : Nat}
+  Gc.And(S.Words.both(Nat.double(two), v, 1, Nat.double(a), u, 1, Nat.double(a)), Gc.And(S.Words.both(16n, v, 1, Nat.double(at), u, 1, Nat.double(at)), S.Words.both(16n, v, 1, Nat.add(Nat.double(at), 16n), u, 1, Nat.add(Nat.double(at), 16n))))
+
+def parked.at(g: N.Prog, +a: Nat, x: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +e: L.Memory.same(v, u), q: Place(a, N.Prog.two(g), v, u), h: S.Parked.at(N.Prog.old(g), a, x, o, v)) -> S.Parked.at(N.Prog.old(g), a, x, o, u):
+  match g x q h:
+    case N.Prog{_, _, _, _, +two, _} S.Cpu{+pc, +fp, +alt, _, +acc} Tuple{q1, Tuple{q2, _}} Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, a7}}}}}}:
+      +at = {Nat.add(a, two) : Nat}
+      (parked.words(Nat.double(two), o, 0, Nat.add(128n, Nat.double(two)), Nat.double(a), v, u, a1, q1), (parked.words(16n, o, 0, Nat.add(Sl.Slice.links(two), 64n), Nat.double(at), v, u, a2, q2),
+        (L.note(v, u, at, 36, fp, e, a3), (L.note(v, u, at, 37, alt, e, a4), (L.note(v, u, at, 38, acc, e, a5), (L.note(v, u, at, 39, pc, e, a6), a7))))))
+
+def sum.one(+a: Nat, +two: Nat) -> {Nat.add(Nat.double(a), Nat.add(Nat.double(two), 48n)) == Nat.add(Nat.double(a), Nat.double(Nat.add(24n, two))) : Nat}:
+  Equal.cong(Nat, Nat, z => Nat.add(Nat.double(a), z), Nat.add(Nat.double(two), 48n), Nat.add(48n, Nat.double(two)), K.add.comm(Nat.double(two), 48n))
+
+def sum.two(+a: Nat, +two: Nat) -> {Nat.add(Nat.double(Nat.add(a, two)), 48n) == Nat.add(Nat.double(a), Nat.double(Nat.add(24n, two))) : Nat}:
+  +x = {Nat.add(Nat.double(a), Nat.double(Nat.add(24n, two))) : Nat}
+  %Equal.sym(Nat, Nat.double(Nat.add(a, two)), Nat.add(Nat.double(a), Nat.double(two)), Dd.double.add(a, two)) : {Nat.add(_, 48n) == x : Nat}
+  %Equal.sym(Nat, Nat.add(Nat.add(Nat.double(a), Nat.double(two)), 48n), Nat.add(Nat.double(a), Nat.add(Nat.double(two), 48n)), K.add.assoc(Nat.double(a), Nat.double(two), 48n)) : {_ == x : Nat}
+  sum.one(a, two)
+
+def sum.three(+a: Nat, +two: Nat) -> {Nat.add(Nat.add(Nat.double(Nat.add(a, two)), 16n), 32n) == Nat.add(Nat.double(a), Nat.double(Nat.add(24n, two))) : Nat}:
+  +i = {Nat.double(Nat.add(a, two)) : Nat}
+  Equal.trans(Nat, Nat.add(Nat.add(i, 16n), 32n), Nat.add(i, 48n), Nat.add(Nat.double(a), Nat.double(Nat.add(24n, two))), K.add.assoc(i, 16n, 32n), sum.two(a, two))
+
+def placed(+a: Nat, +two: Nat, +n: U32, +v: Mm.Buffers, +u: Mm.Buffers, +h: Hd.Same(n, v, u), +le: Gc.Le(Nat.add(Nat.add(24n, two), a), U32.to_nat(U32.shrn(n, 1n)))) -> Place(a, two, v, u):
+  +k = {Nat.add(24n, two) : Nat}
+  +i = {Nat.double(Nat.add(a, two)) : Nat}
+  (place(Nat.double(two), 48n, Nat.double(a), k, a, n, v, u, h, le, sum.one(a, two)), (place(16n, 32n, i, k, a, n, v, u, h, le, sum.two(a, two)), place(16n, 16n, Nat.add(i, 16n), k, a, n, v, u, h, le, sum.three(a, two))))
+
+def place.ends(+y: Rt.Layout, +cs: S.Cells, +a: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +g: Q.Grows(v, u, 1), +i: Gc.Spots.has(N.Cells.notes(cs), a, Nat.add(24n, two)), h: Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Mu()}, Hd.Ends(y, cs, n)))) -> Place(a, two, v, u):
+  match h:
+    case Tuple{+n, Tuple{+s, +e}}:
+      +top = {U32.to_nat(U32.shrn(n, 1n)) : Nat}
+      placed(a, two, n, v, u, Hd.same.n(n, v, u, s, Hd.same(v, u, g)), Li.within.has(N.Cells.notes(cs), a, Nat.add(24n, two), 0n, top, K.p2.fst(Ap.Within(N.Cells.notes(cs), 0n, top), Ap.Within(S.Spaces.spans(N.Cells.lanes(cs), y), 0n, top), Hd.ends.rest(y, cs, n, e)), i))
+
+def before(+b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +a: Nat, +s: Q.Sim(b, r, two, v, u), h: N.Pieces.before(v, two, a)) -> N.Pieces.before(u, two, a):
+  match h:
+    case (+p, (+k, (+c, (x, (y, (z, t)))))):
+      (p, (k, (c, (Q.link(b, r, two, v, u, 54n, p, s, {==}, {==}, x), (Q.link(b, r, two, v, u, 55n, k, s, {==}, {==}, y), (Q.link(b, r, two, v, u, 100n, c, s, {==}, {==}, z), t))))))
+
+def asks.flat(+b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +q: Q.Sim(b, r, two, v, u), h: N.Asks.flat.no(v, two)) -> N.Asks.flat.no(u, two):
+  match h:
+    case (+a, (e, n)):
+      (a, (Q.link(b, r, two, v, u, 123n, a, q, {==}, {==}, e), n))
+
+def code(+o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +e2: Sc.Buffer.same(u, v, 2), k: Q.Shared.same(u, v), h: Gc.And(Sc.Buffer.same(o, v, 2), Sc.Buffer.same(o, v, 3))) -> Gc.And(Sc.Buffer.same(o, u, 2), Sc.Buffer.same(o, u, 3)):
+  match k h:
+    case Tuple{_, Tuple{_, +e3}} Tuple{+a, +c}:
+      (L.buffer(o, v, u, 2, e2, a), L.buffer(o, v, u, 3, e3, c))
+
+def last(+a: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: Place(a, two, v, u)) -> S.Words.both(16n, v, 1, Nat.add(Nat.double(Nat.add(a, two)), 16n), u, 1, Nat.add(Nat.double(Nat.add(a, two)), 16n)):
+  match h:
+    case Tuple{_, Tuple{_, x}}:
+      x
+
+# LEMMA
+def parks(+g: N.Prog, +es: L.Entries(), +q: Nc.Beside, +fr: S.Frames(), +id: Nat, +said: List<&2, Nat>, +cs: S.Cells, +p: S.Space, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(True{}, r, N.Prog.two(g), v, u), rl: N.Cells.real(N.Prog.layout(g), v, cs), h: N.Root.parks(g, es, q, fr, id, said, cs, p, v)) -> N.Root.parks(g, es, q, fr, id, said, cs, p, u):
+  match h:
+    case Tuple{+a, Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{+rs, Tuple{+a1, Tuple{Tuple{+a2, +b2}, Tuple{Tuple{+a3, Tuple{+f1, +f2}}, Tuple{+a4, Tuple{Tuple{+a5, Tuple{+a6, Tuple{+a7, Tuple{+a8, Tuple{+d1, Tuple{+d2, +d3}}}}}}, Tuple{+c1, Tuple{Tuple{+c2, +c3}, +c4}}}}}}}}}}}}}:
+      +b = {True{} : Bool}
+      +two = {N.Prog.two(g) : Nat}
+      +e = {Q.memory(b, r, two, v, u, s) : Q.Grows(v, u, 1)}
+      +at = {Nat.add(a, two) : Nat}
+      +k = Gr.U(1n+L.Len(es))
+      +pl = {place.ends(N.Prog.layout(g), cs, a, two, v, u, e, a3, Hd.ends(N.Prog.layout(g), v, cs, rl)) : Place(a, two, v, u)}
+      (a, (x, (o, (m, (ns, (rs, (Q.link(b, r, two, v, u, 119n, S.Bytes(a), s, {==}, {==}, a1), ((Q.link(b, r, two, v, u, 120n, S.Bytes(id), s, {==}, {==}, a2), asks.flat(b, r, two, v, u, s, b2)), ((a3, (before(b, r, two, v, u, a, s, f1), arrays(b, r, two, v, u, s, f2))), (parked.at(g, a, x, o, v, u, e, pl, a4),
+        ((L.note(v, u, at, 32, k, e, a5), (L.note(v, u, at, 33, k, e, a6), (L.note(v, u, at, 34, k, e, a7), (L.note(v, u, at, 35, rs, e, a8), (parked.words(16n, o, 1, Nat.double(S.Space.watch(p, 0n)), Nat.add(Nat.double(at), 16n), v, u, d1, last(a, two, v, u, pl)), (Q.read(v, u, U32.add(Ls.At(Nat.sub(S.Space.watch(p, 0n), 1n)), 1), 0, e, d2), Q.read(v, u, U32.add(Ls.At(S.Space.watch(p, 958n)), 1), 0, e, d3))))))),
+          (c1, ((c2, code(o, v, u, arrays.same(r, two, v, u, s, b2), Q.shared(b, r, two, v, u, s), c3)), c4)))))))))))))
