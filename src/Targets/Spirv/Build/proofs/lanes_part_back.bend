@@ -103,7 +103,7 @@ def jump(+p: Dw.Part, +waits: Bool, +n: Lr.Nums, +rest: List<&2, Cd.Instr>, +at:
   Gc.And(Ps.Turn(p, waits, S.Cpu{pc, fp, alt, 0, acc}, v, S.Cpu{U32.add(at, 1), alt, fp, 0, acc}, v), Ps.Bare.at(S.Cpu{pc, fp, alt, 0, acc}, v)):
   +t = Gr.U(Dw.Part.two(p))
   +i = {Tu.jump.fn.ins(t, at, rest, n, v, pc, kc, fp, pl, b) : Ms.Ins(t, v, pc, fp, 62, 0, at, Any(), 0, Any(), 0)}
-  Po.turn(p, waits, 62, pc, fp, alt, acc, v, False{}, U32.add(at, 1), alt, fp, 0, acc, v, 0, at, Any(), 0, Any(), 0, f, z0, (({==}, {==}), (({==}, {==}), {==})), i,
+  Po.turn(p, waits, 62, pc, fp, alt, acc, v, False{}, U32.add(at, 1), alt, fp, 0, acc, v, 0, at, Any(), 0, Any(), 0, f, z0, (({==}, {==}), (({==}, {==}), ({==}, ({==}, ({==}, {==}))))), i,
     D.none(62, t, pc, fp, alt, 0, acc, 0, at, Any(), 0, Any(), 0, v, False{}, U32.add(at, 1), alt, fp, 0, acc, 0, Any(), 0, alt, v, i, Ch.jump(t, pc, fp, alt, 0, acc, 0, at, Any(), 0, Any(), 0, v), ({==}, {==})),
     ((({==}, {==}), ({==}, {==}))), status(S.Cpu{U32.add(at, 1), alt, fp, 0, acc}, v, z0, k), g)
 

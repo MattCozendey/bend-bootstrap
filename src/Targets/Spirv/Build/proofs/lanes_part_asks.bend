@@ -151,7 +151,7 @@ def host(+p: Dw.Part, +waits: Bool, +n: Lr.Nums, +pc: U32, +fp: U32, +alt: U32, 
   +b1 = {Pa.big.on(v, 3, 0, {==}, h) : Lof.Big(v1)}
   +b2 = {Pa.big.on(v1, 4, 0, {==}, b1) : Lof.Big(v2)}
   +i = {Tu.host.zero.ins(t, Dp.Turn.code(1n), n, v, pc, kc, fp, b) : Ms.Ins(t, v, pc, fp, 70, 0, 1, 0, 0, 0, 0)}
-  Po.turn(p, waits, 70, pc, fp, alt, acc, v, True{}, U32.add(pc, 4), fp, alt, 0, acc, Pa.Ask(v), 0, 1, 0, 0, 0, 0, f, z0, (({==}, {==}), (({==}, {==}), {==})), i,
+  Po.turn(p, waits, 70, pc, fp, alt, acc, v, True{}, U32.add(pc, 4), fp, alt, 0, acc, Pa.Ask(v), 0, 1, 0, 0, 0, 0, f, z0, (({==}, {==}), (({==}, {==}), ({==}, ({==}, ({==}, {==}))))), i,
     D.none(70, t, pc, fp, alt, 0, acc, 0, 1, 0, 0, 0, 0, v, True{}, U32.add(pc, 4), fp, alt, 0, acc, 1, 0, 0, fp, Pa.Ask(v), i,
       Ch.host(t, pc, fp, alt, 0, acc, 0, 1, 0, 0, 0, 0, v, v1, v2, Pa.Ask(v), Lof.wrote(v, 3, 0, h, {==}), Lof.wrote(v1, 4, 0, b1, {==}), Lof.wrote(v2, 0, 1, b2, {==})), ({==}, {==})),
     Pa.mild(v, lo), status(S.Cpu{U32.add(pc, 4), fp, alt, 0, acc}, Pa.Ask(v), a), g)
