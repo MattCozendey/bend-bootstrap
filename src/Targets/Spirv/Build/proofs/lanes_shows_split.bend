@@ -157,11 +157,11 @@ def shows.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, 
     case Tuple{Tuple{+v, k}, more}:
       start(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, vs, bs, bd, a1, a2, a3, ((v, k), more), Lq.vars.of(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), vs, bs, v), shows)
 
-def law.of(h: L.Here, z: Me.St, +bd: Lc.Bound(h), c: Lc.Called(h, z), +a1: {L.Is(G.Due(), L.Here.n(h), z) == False{} : Bool}, +a2: {L.Is(G.Soon(), L.Here.n(h), z) == True{} : Bool}, +a3: {L.Is(G.Bare(), L.Here.n(h), z) == False{} : Bool}, roomy: Roomy.law()) -> Lq.Goes.on(h, z):
+def holds.of(h: L.Here, z: Me.St, +bd: Lc.Bound(h), c: Lc.Called(h, z), +a1: {L.Is(G.Due(), L.Here.n(h), z) == False{} : Bool}, +a2: {L.Is(G.Soon(), L.Here.n(h), z) == True{} : Bool}, +a3: {L.Is(G.Bare(), L.Here.n(h), z) == False{} : Bool}, roomy: Roomy.law()) -> Lq.Goes.on(h, z):
   match h z:
     case L.Here{N.Turn{+g, +x, +s, +r0, +e0, +wd}, +d, +l, +w0, +most, +a, +jj, +b0} Me.St{+vs, +bs}:
       shows.of(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, vs, bs, bd, a1, a2, a3, c, roomy)
 
 # LAW
-def law(roomy: Roomy.law()) -> Lc.Shows.law():
-  h => z => bd => c => on => a1 => a2 => a3 => law.of(h, z, bd, c, a1, a2, a3, roomy)
+def holds(roomy: Roomy.law()) -> Lc.Shows.law():
+  h => z => bd => c => on => a1 => a2 => a3 => holds.of(h, z, bd, c, a1, a2, a3, roomy)
