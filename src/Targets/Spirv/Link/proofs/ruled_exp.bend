@@ -200,57 +200,57 @@ def ref.match.low(+ru: Qr.Rule, r: Cd.Ref, +n: Re.Nums, +ws: List<&2, Lo.Low>, +
   ref.match.keep_below(ru, r, n, m, m2, Fr.Fp(sp, top, bank), top, lo, hi,
     Own.same1.low(ws, m, m2, l), Own.same_regs.low(ws, m, m2, l), Own.keep.low(ws, m, m2, sp, top, bank, l, hr, hsp), rb, rm)
 
-def code.head2(+ru: Qr.Rule, ws: List<&2, U32>, +m: Mm.Buffers, +pc: U32, +e: U32, +fp: U32,
+def code.head2(+ru: Qr.Rule, +two: U32, ws: List<&2, U32>, +m: Mm.Buffers, +pc: U32, +e: U32, +fp: U32,
   hc: De.Code(ws, m, pc), hlen: {List.length(&2, U32, ws) == 4n : Nat}) ->
-  Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, 0, e, pc, fp, m, w0, w1)>>:
+  Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, two, 0, e, pc, fp, m, w0, w1)>>:
   match ws hc hlen:
     case Con{+w0, Con{+w1, Con{+w2, Con{+w3, Nil{}}}}} hc0 _:
-      (w0, (w1, Bl.any.arg(w0, w1, w2, w3, m, e, pc, fp, hc0)))
+      (w0, (w1, Bl.any.arg(two, w0, w1, w2, w3, m, e, pc, fp, hc0)))
     case Nil{} _ hl:
-      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 0n, 4n, hl))
+      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, two, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 0n, 4n, hl))
     case Con{_, Nil{}} _ hl:
-      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 1n, 4n, hl))
+      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, two, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 1n, 4n, hl))
     case Con{_, Con{_, Nil{}}} _ hl:
-      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 2n, 4n, hl))
+      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, two, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 2n, 4n, hl))
     case Con{_, Con{_, Con{_, Nil{}}}} _ hl:
-      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 3n, 4n, hl))
+      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, two, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 3n, 4n, hl))
     case Con{_, Con{_, Con{_, Con{_, Con{_, rest}}}}} _ hl:
-      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 5n+List.length(&2, U32, rest), 4n, hl))
+      K.ff(Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, two, 0, e, pc, fp, m, w0, w1)>>, Equal.cong(Nat, Bool, k => Nat.is_eq(k, 4n), 5n+List.length(&2, U32, rest), 4n, hl))
 
-def ref.to.arg.any(+ru: Qr.Rule, +e: U32, +pc: U32, +fp: Nat, +m: Mm.Buffers, +lo: U32, +hi: U32, +at: U32,
-  h: Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, 0, e, pc, U32.from_nat(fp), m, w0, w1)>>) ->
+def ref.to.arg.any(+ru: Qr.Rule, +two: U32, +e: U32, +pc: U32, +fp: Nat, +m: Mm.Buffers, +lo: U32, +hi: U32, +at: U32,
+  h: Sigma<&2, &2, U32, w0 => Sigma<&2, &2, U32, w1 => O.Arg(O.Mode.const{}, two, 0, e, pc, U32.from_nat(fp), m, w0, w1)>>) ->
   Sigma<&2, &2, O.Mode, mo => Sigma<&2, &2, U32, v1 => Sigma<&2, &2, U32, v2 =>
     K.P2(Own.IsVal(Cd.Ref.any{}, lo, hi, v1, v2),
       K.P2({De.Mode.m(Cd.Ref.mode(Cd.Ref.any{}, at)) == O.Mode.number(mo) : U32},
-        Qo.Arg(mo, Qr.Rule.zo(ru), De.Mode.a(Cd.Ref.mode(Cd.Ref.any{}, at)), e, pc, U32.from_nat(fp), m, v1, v2)))>>>:
+        Qo.Arg(two, mo, Qr.Rule.zo(ru), De.Mode.a(Cd.Ref.mode(Cd.Ref.any{}, at)), e, pc, U32.from_nat(fp), m, v1, v2)))>>>:
   (+w0, h1) = h
   (+w1, ha) = h1
   (O.Mode.const{}, (w0, (w1, (Unit{}, ({==}, (ha, Unit{}))))))
 
-def ref.to.arg(+ru: Qr.Rule, r: Cd.Ref, +at: U32, +e: U32, +pc: U32, +fp: Nat, +kc: U32, +n: Re.Nums, +m: Mm.Buffers,
+def ref.to.arg(+ru: Qr.Rule, +two: U32, r: Cd.Ref, +at: U32, +e: U32, +pc: U32, +fp: Nat, +kc: U32, +n: Re.Nums, +m: Mm.Buffers,
   +lo: U32, +hi: U32, +rest_k: List<&2, U32>, +ins_ws: List<&2, U32>,
   +eqkc: {U32.add(pc, at) == kc : U32},
   +he_cell: Own.CellE(r, e),
   hc: De.Code(ins_ws, m, pc), hlen: {List.length(&2, U32, ins_ws) == 4n : Nat},
   hk: De.Code(De.Link.words(Re.Pool(n, r, Nil{}), n, rest_k), m, kc),
-  rm: RefMatch(ru, r, n, m, fp, lo, hi), ok: Own.RefMay(r, fp)) ->
+  rm: RefMatch(ru, r, n, m, fp, lo, hi), ok: Own.RefMay(two, r, fp)) ->
   Sigma<&2, &2, O.Mode, mo => Sigma<&2, &2, U32, v1 => Sigma<&2, &2, U32, v2 =>
     K.P2(Own.IsVal(r, lo, hi, v1, v2),
       K.P2({De.Mode.m(Cd.Ref.mode(r, at)) == O.Mode.number(mo) : U32},
-        Qo.Arg(mo, Qr.Rule.zo(ru), De.Mode.a(Cd.Ref.mode(r, at)), e, pc, U32.from_nat(fp), m, v1, v2)))>>>:
+        Qo.Arg(two, mo, Qr.Rule.zo(ru), De.Mode.a(Cd.Ref.mode(r, at)), e, pc, U32.from_nat(fp), m, v1, v2)))>>>:
   match r he_cell hk rm ok:
     case Cd.Ref.local{+i} _ _ hh ok0:
-      (O.Mode.local{}, (lo, (hi, (({==}, {==}), ({==}, (((%St.at.place(i, fp) : My.Yes(My.Loads(_)); ok0), (%St.at.place(i, fp) : O.Two(m, 0, _, lo, hi); hh)), Unit{}))))))
+      (O.Mode.local{}, (lo, (hi, (({==}, {==}), ({==}, (((%St.at.place(i, fp) : My.Yes(My.Loads.in(two, _)); ok0), (%St.at.place(i, fp) : O.Two(m, 0, _, lo, hi); hh)), Unit{}))))))
     case Cd.Ref.const{+wl, +wh} _ hk0 Tuple{+el, +eh} _:
       (O.Mode.const{}, (lo, (hi, (({==}, {==}), ({==},
-        ((%Equal.sym(U32, lo, Re.Number(n, wl), el) : O.Arg(O.Mode.const{}, at, e, pc, U32.from_nat(fp), m, _, hi);
-         %Equal.sym(U32, hi, Re.Hi.of(n, wl, wh), eh) : O.Arg(O.Mode.const{}, at, e, pc, U32.from_nat(fp), m, Re.Number(n, wl), _);
-         Bl.const.arg(wl, Re.Hi.word(n, wl, wh), rest_k, n, m, at, e, pc, U32.from_nat(fp), kc, eqkc, hk0)), Unit{}))))))
+        ((%Equal.sym(U32, lo, Re.Number(n, wl), el) : O.Arg(O.Mode.const{}, two, at, e, pc, U32.from_nat(fp), m, _, hi);
+         %Equal.sym(U32, hi, Re.Hi.of(n, wl, wh), eh) : O.Arg(O.Mode.const{}, two, at, e, pc, U32.from_nat(fp), m, Re.Number(n, wl), _);
+         Bl.const.arg(two, wl, Re.Hi.word(n, wl, wh), rest_k, n, m, at, e, pc, U32.from_nat(fp), kc, eqkc, hk0)), Unit{}))))))
     case Cd.Ref.cell{+j, +i} +he0 _ Tuple{+p, Tuple{_, Tuple{hp, Tuple{htwo, pz}}}} ok0:
       +hp2 : F.At(m, 0, O.Left(U32.add(U32.from_nat(fp), U32.from_nat(j)), 1n), p) =
         (%St.at.place(fp, j) : F.At(m, 0, _, p); %K.add.comm(j, fp) : F.At(m, 0, St.At(_), p); hp)
       (O.Mode.cell{p}, (lo, (hi, (({==}, {==}), ({==},
-        (((%St.at.place(fp, j) : My.Yes(My.Reads(_)); %K.add.comm(j, fp) : My.Yes(My.Reads(St.At(_))); ok0),
+        (((%St.at.place(fp, j) : My.Yes(My.Reads.in(two, _)); %K.add.comm(j, fp) : My.Yes(My.Reads.in(two, St.At(_))); ok0),
          (hp2, (%Equal.sym(U32, e, U32.from_nat(i), he0) : O.Two(m, 1, U32.add(O.Right(p, 2n), O.Left(_, 1n)), lo, hi); htwo))), (%Equal.sym(U32, e, U32.from_nat(i), he0) : Mz.Yes(Mo.Pair.ok(Qr.Rule.zo(ru), U32.add(O.Right(p, 2n), O.Left(_, 1n)))); pz)))))))
     case Cd.Ref.reg{+ridx} _ _ Tuple{+k, Tuple{+er, Tuple{+hk8, hh}}} _:
       +ea = {(%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(U32.add(8, _), 0) == U32.from_nat(Nat.add(k, 8n)) : U32};
@@ -258,26 +258,26 @@ def ref.to.arg(+ru: Qr.Rule, r: Cd.Ref, +at: U32, +e: U32, +pc: U32, +fp: Nat, +
         Gr.eq([k], [], Gr.G.a{Gr.G.a{Gr.G.k{8}, Gr.G.n{Li.E.v{0n}}}, Gr.G.k{0}}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.k{8n}}}, {==})) :
         {U32.add(U32.add(8, U32.from_nat(k)), 0) == U32.from_nat(Nat.add(k, 8n)) : U32}}
       (O.Mode.reg{}, (lo, (hi, (({==}, {==}), ({==},
-        (((%Equal.sym(U32, ridx, U32.add(8, U32.from_nat(k)), er) : My.Yes(My.Loads(O.Left(U32.add(_, 0), 1n)));
-          %Equal.sym(U32, U32.add(U32.add(8, U32.from_nat(k)), 0), U32.from_nat(Nat.add(k, 8n)), ea) : My.Yes(My.Loads(O.Left(_, 1n))); Ms.reg.loads(k, hk8)),
+        (((%Equal.sym(U32, ridx, U32.add(8, U32.from_nat(k)), er) : My.Yes(My.Loads.in(two, O.Left(U32.add(_, 0), 1n)));
+          %Equal.sym(U32, U32.add(U32.add(8, U32.from_nat(k)), 0), U32.from_nat(Nat.add(k, 8n)), ea) : My.Yes(My.Loads.in(two, O.Left(_, 1n))); Ms.reg.loads(two, k, hk8)),
          (%Equal.sym(U32, ridx, U32.add(8, U32.from_nat(k)), er) : O.Two(m, 0, O.Left(U32.add(_, 0), 1n), lo, hi);
          %Equal.sym(U32, U32.add(U32.add(8, U32.from_nat(k)), 0), U32.from_nat(Nat.add(k, 8n)), ea) : O.Two(m, 0, O.Left(_, 1n), lo, hi); hh)), Unit{}))))))
     case Cd.Ref.any{} _ _ _ _:
-      ref.to.arg.any(ru, e, pc, fp, m, lo, hi, at, code.head2(ru, ins_ws, m, pc, e, U32.from_nat(fp), hc, hlen))
+      ref.to.arg.any(ru, two, e, pc, fp, m, lo, hi, at, code.head2(ru, two, ins_ws, m, pc, e, U32.from_nat(fp), hc, hlen))
 
-def decode.ins.of(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat,
+def decode.ins.of(+ru: Qr.Rule, +two: U32, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat,
   +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +he: {N.fits(Nms.n20(), U32.to_nat(U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))))) == True{} : Bool},
   hc: De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, U32.sub(kc, pc)), Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc))))), Ma.Op.number(Re.Op.here(n, op, d)), 0, d, Nil{}), n, Nil{}), m, pc),
   rx: Sigma<&2, &2, O.Mode, mo => Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 =>
     K.P2(Own.IsVal(x, xl, xh, x1, x2), K.P2({De.Mode.m(Cd.Ref.mode(x, U32.sub(kc, pc))) == O.Mode.number(mo) : U32},
-      Qo.Arg(mo, Qr.Rule.zo(ru), De.Mode.a(Cd.Ref.mode(x, U32.sub(kc, pc))), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), pc, U32.from_nat(fp), m, x1, x2)))>>>,
+      Qo.Arg(two, mo, Qr.Rule.zo(ru), De.Mode.a(Cd.Ref.mode(x, U32.sub(kc, pc))), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), pc, U32.from_nat(fp), m, x1, x2)))>>>,
   ry: Sigma<&2, &2, O.Mode, mo => Sigma<&2, &2, U32, y1 => Sigma<&2, &2, U32, y2 =>
     K.P2(Own.IsVal(y, yl, yh, y1, y2), K.P2({De.Mode.m(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))) == O.Mode.number(mo) : U32},
-      Qo.Arg(mo, Qr.Rule.zo(ru), De.Mode.a(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), pc, U32.from_nat(fp), m, y1, y2)))>>>) ->
+      Qo.Arg(two, mo, Qr.Rule.zo(ru), De.Mode.a(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), pc, U32.from_nat(fp), m, y1, y2)))>>>) ->
   Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 => Sigma<&2, &2, U32, y1 => Sigma<&2, &2, U32, y2 =>
     K.P2(Own.IsVal(x, xl, xh, x1, x2), K.P2(Own.IsVal(y, yl, yh, y1, y2),
-      Mt.Ins(Qr.Rule.zo(ru), m, pc, U32.from_nat(fp), Ma.Op.number(Re.Op.here(n, op, d)), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), Re.Number(n, d), x1, x2, y1, y2)))>>>>:
+      Mt.Ins(two, Qr.Rule.zo(ru), m, pc, U32.from_nat(fp), Ma.Op.number(Re.Op.here(n, op, d)), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), Re.Number(n, d), x1, x2, y1, y2)))>>>>:
   (+px, rx1) = rx
   (+x1, rx2) = rx1
   (+x2, rx3) = rx2
@@ -292,16 +292,16 @@ def decode.ins.of(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word3
   +mx = Cd.Ref.mode(x, at)
   +my = Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(mx)))
   (x1, (x2, (y1, (y2, (vx, (vy,
-    Deq.instr(ru, m, pc, U32.from_nat(fp), Re.Op.here(n, op, d), mx, my, 0, d, Nil{}, n, px, py, x1, x2, y1, y2, hm, hl, he, hc, hx, hy)))))))
+    Deq.instr(ru, two, m, pc, U32.from_nat(fp), Re.Op.here(n, op, d), mx, my, 0, d, Nil{}, n, px, py, x1, x2, y1, y2, hm, hl, he, hc, hx, hy)))))))
 
-def decode.ins(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +rest: List<&2, Cd.Instr>,
+def decode.ins(+ru: Qr.Rule, +two: U32, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +rest: List<&2, Cd.Instr>,
   +n: Re.Nums, +m: Mm.Buffers, +pc: U32, +kc: U32, +fp: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +hcomp: Own.Compat(x, y),
-  rmx: RefMatch(ru, x, n, m, fp, xl, xh), rmy: RefMatch(ru, y, n, m, fp, yl, yh), okx: Own.RefMay(x, fp), oky: Own.RefMay(y, fp),
+  rmx: RefMatch(ru, x, n, m, fp, xl, xh), rmy: RefMatch(ru, y, n, m, fp, yl, yh), okx: Own.RefMay(two, x, fp), oky: Own.RefMay(two, y, fp),
   hb: Bl.Block(Con{Cd.Instr{op, x, y, 0, d}, rest}, n, m, pc, kc)) ->
   Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 => Sigma<&2, &2, U32, y1 => Sigma<&2, &2, U32, y2 =>
     K.P2(Own.IsVal(x, xl, xh, x1, x2), K.P2(Own.IsVal(y, yl, yh, y1, y2),
-      Mt.Ins(Qr.Rule.zo(ru), m, pc, U32.from_nat(fp), Ma.Op.number(Re.Op.here(n, op, d)), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), Re.Number(n, d), x1, x2, y1, y2)))>>>>:
+      Mt.Ins(two, Qr.Rule.zo(ru), m, pc, U32.from_nat(fp), Ma.Op.number(Re.Op.here(n, op, d)), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), Re.Number(n, d), x1, x2, y1, y2)))>>>>:
   (+hc, hb1) = hb
   (hk, _) = hb1
   +at = U32.sub(kc, pc)
@@ -319,10 +319,10 @@ def decode.ins(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, 
     De.Code(De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), m, U32.add(kc, Cd.Mode.size(mx))), sp_k)
   +hky = K.p2.snd(De.Code(De.Link.words(Re.Pool(n, x, Nil{}), n, De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{})), m, kc),
     De.Code(De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), m, U32.add(kc, Cd.Mode.size(mx))), sp_k)
-  decode.ins.of(ru, op, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, Own.compat.e(x, y, at, a2, hcomp), hc,
-    ref.to.arg(ru, x, at, ee, pc, fp, kc, n, m, xl, xh, De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), ins_ws,
+  decode.ins.of(ru, two, op, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, Own.compat.e(x, y, at, a2, hcomp), hc,
+    ref.to.arg(ru, two, x, at, ee, pc, fp, kc, n, m, xl, xh, De.Link.words(Re.Pool(n, y, Nil{}), n, Nil{}), ins_ws,
       Bl.u32.sub.cancel(pc, kc), Own.compat.ex(x, y, at, a2, hcomp), hc, hlen, hkx, rmx, okx),
-    ref.to.arg(ru, y, a2, ee, pc, fp, U32.add(kc, Cd.Mode.size(mx)), n, m, yl, yh, Nil{}, ins_ws,
+    ref.to.arg(ru, two, y, a2, ee, pc, fp, U32.add(kc, Cd.Mode.size(mx)), n, m, yl, yh, Nil{}, ins_ws,
       Bl.u32.sub.cancel.off(pc, kc, Cd.Mode.size(mx)), Own.compat.ey(x, y, at, a2, hcomp), hc, hlen, hky, rmy, oky))
 
 def wd.ref.match.of(+ru: Qr.Rule, +n: Re.Nums, +w: Nt.Wd, +m: Mm.Buffers, +fp: Nat,
@@ -614,7 +614,7 @@ def give.step.put(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r:
   hb: Bl.Block(Own.Out.xs(Cd.Give(op, x, y, d, r)), n, m, pc, kc),
   dec: Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 => Sigma<&2, &2, U32, y1 => Sigma<&2, &2, U32, y2 =>
     K.P2(Own.IsVal(x, xl, xh, x1, x2), K.P2(Own.IsVal(y, yl, yh, y1, y2),
-      Mt.Ins(Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Ma.Op.number(op), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), Re.Number(n, Cd.Word32.k{U32.from_nat(d)}), x1, x2, y1, y2)))>>>>,
+      Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Ma.Op.number(op), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), Re.Number(n, Cd.Word32.k{U32.from_nat(d)}), x1, x2, y1, y2)))>>>>,
   can: W.Can.two(m2, 0, St.At(Nat.add(d, Fr.Fp(Fr.Depth(cs), top, bank))), rl, rh)) ->
   PutExact(ru, n, top, two, s, vs, cs, bank, rl, rh, d, top, r, Cd.Give(op, x, y, d, r), 2n, c, m, pc, acc, io, most):
   (+hgs, (+hvs_d, (+hd, +hsp))) = bounds
@@ -628,14 +628,14 @@ def give.step.put(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r:
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
   +ee = U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc))))))))
-  +ins = {(%Own.number.k(n, U32.from_nat(d)) : Mt.Ins(Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(op), ee, _, x1, x2, y1, y2); ins0) :
-    Mt.Ins(Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(op), ee, U32.from_nat(d), x1, x2, y1, y2)}
+  +ins = {(%Own.number.k(n, U32.from_nat(d)) : Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(op), ee, _, x1, x2, y1, y2); ins0) :
+    Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(op), ee, U32.from_nat(d), x1, x2, y1, y2)}
   +hp2 = {(%Equal.sym(U32, S.Place(U32.from_nat(fp), U32.from_nat(d)), St.At(Nat.add(d, fp)), Sp.place.comm(fp, d)) :
     {T.Puts(m2, 0, _, rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp) :
     {T.Puts(m2, 0, S.Place(U32.from_nat(fp), U32.from_nat(d)), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}}
   +at3 = Qr.going(ru, Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     (Qo.fine(ru, Ma.Op.number(op), two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, ee, U32.from_nat(d), x1, x2, y1, y2, m2, ins, oo(x1)(x2)(y1)(y2)(vx)(vy)),
-      fturn(ws)(m2)(x1)(x2)(y1)(y2)(lw)(vx)(vy)(two)(pc)(U32.from_nat(fp))(U32.from_nat(Fr.Alt(sp, top, bank)))(U32.from_nat(sp))(acc)(ee)(U32.from_nat(d))(m3)(Qr.ins.plain(Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(op), ee, U32.from_nat(d), x1, x2, y1, y2, ins))(hp2)(Ms.local.puts(m2, top, two, sp, bank, d, Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, hi2), Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2), hsp, hd))))
+      fturn(ws)(m2)(x1)(x2)(y1)(y2)(lw)(vx)(vy)(two)(pc)(U32.from_nat(fp))(U32.from_nat(Fr.Alt(sp, top, bank)))(U32.from_nat(sp))(acc)(ee)(U32.from_nat(d))(m3)(Qr.ins.plain(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(op), ee, U32.from_nat(d), x1, x2, y1, y2, ins))(hp2)(Ms.local.puts(m2, top, two, sp, bank, d, Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, hi2), Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2), hsp, hd))))
   +s3_2 = Bl.same3.put(m2, 0, St.At(Nat.add(d, fp)), rl, rh, m3, hp, {==})
   +s3 = Bf.trans(3, m3, m2, m, s3_2, s3_1)
   +hr2 = Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2)
@@ -695,7 +695,7 @@ def give.step.woke(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r
     (%Equal.trans(List<&2, Cd.Instr>, Own.Out.xs(o), Own.Out.xs(Cd.Put(op, x, y, d, r)), Con{Cd.Instr{op, x, y, 0, Cd.Word32.k{U32.from_nat(d)}}, Own.Out.xs(r)},
       Own.out.xs.uses(Cd.Put(op, x, y, d, r), d), Own.out.xs.ins(r, Cd.Instr{op, x, y, 0, Cd.Word32.k{U32.from_nat(d)}})) : Bl.Block(_, n, m2, pc, kc); hb2)
   +hlt_end = {(%K.add.comm(fp, d) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, d, hsp, hd)) : Li.Le(1n+Nat.add(d, fp), Fr.Frame.end(top))}
-  give.step.put(ru, op, x, y, d, r, n, top, two, s, vs, cs, bank, xl, xh, yl, yh, oo, rl, rh, c, k, m, m2, ws, pc, kc, acc, left, b, ts, io, most, hk, s3_1, s1_1, sr_1, kb_1, lw, (hgs, (hvs_d, (hd, hsp))), hlt_end, fturn, hi2, up, hb, decode.ins(ru, op, x, y, Cd.Word32.k{U32.from_nat(d)}, Own.Out.xs(r), n, m2, pc, kc, fp, xl, xh, yl, yh, hcomp, rmx2, rmy2, Own.ref.may(x, m, top, sp, bank, hr, hsp, rbx), Own.ref.may(y, m, top, sp, bank, hr, hsp, rby), hb2_c), Fr.room.can(m2, top, Nat.add(d, fp), rl, rh, hr2, hlt_end))
+  give.step.put(ru, op, x, y, d, r, n, top, two, s, vs, cs, bank, xl, xh, yl, yh, oo, rl, rh, c, k, m, m2, ws, pc, kc, acc, left, b, ts, io, most, hk, s3_1, s1_1, sr_1, kb_1, lw, (hgs, (hvs_d, (hd, hsp))), hlt_end, fturn, hi2, up, hb, decode.ins(ru, two, op, x, y, Cd.Word32.k{U32.from_nat(d)}, Own.Out.xs(r), n, m2, pc, kc, fp, xl, xh, yl, yh, hcomp, rmx2, rmy2, Own.ref.may(two, x, m, top, sp, bank, Sp.inv.r4(n, top, two, s, vs, cs, bank, m, hi), hr, hsp, rbx), Own.ref.may(two, y, m, top, sp, bank, Sp.inv.r4(n, top, two, s, vs, cs, bank, m, hi), hr, hsp, rby), hb2_c), Fr.room.can(m2, top, Nat.add(d, fp), rl, rh, hr2, hlt_end))
 
 def give.step.exact(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -772,7 +772,7 @@ def go.step.dec(+ru: Qr.Rule, +k_tgt: U32, +r: Cd.Out,
   up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
   dec: Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 => Sigma<&2, &2, U32, y1 => Sigma<&2, &2, U32, y2 =>
     K.P2(Own.IsVal(Cd.Ref.any{}, 0, 0, x1, x2), K.P2(Own.IsVal(Cd.Ref.any{}, 0, 0, y1, y2),
-      Mt.Ins(Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 61, 0, Re.Number(n, Cd.Far(k_tgt, r)), x1, x2, y1, y2)))>>>>) ->
+      Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 61, 0, Re.Number(n, Cd.Far(k_tgt, r)), x1, x2, y1, y2)))>>>>) ->
   JumpRes(ru, n, top, two, s, vs, cs, bank, Own.JumpTarget(pc, Cd.Out.count(Cd.Go(k_tgt, r)), k_tgt), 2n, c, m, acc, io, most):
   (+x1, d1) = dec
   (+x2, d2) = d1
@@ -827,7 +827,7 @@ def go.step.woke(+ru: Qr.Rule, +k_tgt: U32, +r: Cd.Out,
     (%Own.out.xs.ins(r, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(k_tgt, r)}) : Bl.Block(_, n, m2, pc, kc); hb2)
   go.step.dec(ru, k_tgt, r, n, top, two, s, vs, cs, bank, c, k, m, m2, pc, acc, left, b, ts, io, most,
     hk, s3, s1, sr, kb, hi2, up,
-    decode.ins(ru, Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, Cd.Far(k_tgt, r), Own.Out.xs(r), n, m2, pc, kc, fp, 0, 0, 0, 0, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, hb2_c))
+    decode.ins(ru, two, Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, Cd.Far(k_tgt, r), Own.Out.xs(r), n, m2, pc, kc, fp, 0, 0, 0, 0, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, hb2_c))
 
 def go.step(+ru: Qr.Rule, +k_tgt: U32, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -861,7 +861,7 @@ def test.step.dec(+ru: Qr.Rule, +to: Own.TestOp, +x: Cd.Ref, +y: Cd.Ref, +k_tgt:
   up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
   dec: Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 => Sigma<&2, &2, U32, y1 => Sigma<&2, &2, U32, y2 =>
     K.P2(Own.IsVal(x, xl, xh, x1, x2), K.P2(Own.IsVal(y, yl, yh, y1, y2),
-      Mt.Ins(Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Ma.Op.number(Own.TestOp.op(to)), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), Re.Number(n, Cd.Far(k_tgt, r)), x1, x2, y1, y2)))>>>>) ->
+      Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Ma.Op.number(Own.TestOp.op(to)), U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc)))))))), Re.Number(n, Cd.Far(k_tgt, r)), x1, x2, y1, y2)))>>>>) ->
   JumpRes(ru, n, top, two, s, vs, cs, bank, Bool.pick(U32, res, U32.add(pc, 4), Own.JumpTarget(pc, Cd.Out.count(Cd.Test(Own.TestOp.op(to), x, y, k_tgt, r)), k_tgt)), 2n, c, m, acc, io, most):
   (+x1, d1) = dec
   (+x2, d2) = d1
@@ -882,7 +882,7 @@ def test.step.dec(+ru: Qr.Rule, +to: Own.TestOp, +x: Cd.Ref, +y: Cd.Ref, +k_tgt:
   +ee = U32.or(0, U32.or(De.Mode.e(Cd.Ref.mode(x, U32.sub(kc, pc))), De.Mode.e(Cd.Ref.mode(y, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(x, U32.sub(kc, pc))))))))
   +at2 = Qr.going(ru, Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m2, Bool.pick(U32, Own.TestOp.eval(to, x1, x2, y1, y2), U32.add(pc, 4), U32.add(pc, dv)), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m2, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     (Qr.fine.calm(ru, Ma.Op.number(Own.TestOp.op(to)), two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, ee, dv, x1, x2, y1, y2, m2, ins, Qo.test(to)),
-      Own.test.op.turn(to, x1, x2, y1, y2, m2, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, ee, dv, Qr.ins.plain(Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(Own.TestOp.op(to)), ee, dv, x1, x2, y1, y2, ins))))
+      Own.test.op.turn(to, x1, x2, y1, y2, m2, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, ee, dv, Qr.ins.plain(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(Own.TestOp.op(to)), ee, dv, x1, x2, y1, y2, ins))))
   +eev : {Own.TestOp.eval(to, x1, x2, y1, y2) == res : Bool} =
     (%Equal.sym(U32, x1, xl, ex1) : {Own.TestOp.eval(to, _, x2, y1, y2) == res : Bool};
      %Equal.sym(U32, x2, xh, ex2) : {Own.TestOp.eval(to, xl, _, y1, y2) == res : Bool};
@@ -938,7 +938,7 @@ def test.step.woke(+ru: Qr.Rule, +to: Own.TestOp, +x: Cd.Ref, +y: Cd.Ref, +k_tgt
     (%Own.out.xs.ins(r, Cd.Instr{Own.TestOp.op(to), x, y, 0, Cd.Far(k_tgt, r)}) : Bl.Block(_, n, m2, pc, kc); hb2)
   test.step.dec(ru, to, x, y, k_tgt, r, res, n, top, two, s, vs, cs, bank, xl, xh, yl, yh, c, k, m, m2, pc, kc, acc, left, b, ts, io, most,
     hk, s3, s1, sr, kb, heval, nax, nay, hi2, up,
-    decode.ins(ru, Own.TestOp.op(to), x, y, Cd.Far(k_tgt, r), Own.Out.xs(r), n, m2, pc, kc, fp, xl, xh, yl, yh, hcomp, rmx2, rmy2, Own.ref.may(x, m, top, sp, bank, hr, hsp, rbx), Own.ref.may(y, m, top, sp, bank, hr, hsp, rby), hb2_c))
+    decode.ins(ru, two, Own.TestOp.op(to), x, y, Cd.Far(k_tgt, r), Own.Out.xs(r), n, m2, pc, kc, fp, xl, xh, yl, yh, hcomp, rmx2, rmy2, Own.ref.may(two, x, m, top, sp, bank, Sp.inv.r4(n, top, two, s, vs, cs, bank, m, hi), hr, hsp, rbx), Own.ref.may(two, y, m, top, sp, bank, Sp.inv.r4(n, top, two, s, vs, cs, bank, m, hi), hr, hsp, rby), hb2_c))
 
 def test.step(+ru: Qr.Rule, +to: Own.TestOp, +x: Cd.Ref, +y: Cd.Ref, +k_tgt: U32, +r: Cd.Out, +res: Bool,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,

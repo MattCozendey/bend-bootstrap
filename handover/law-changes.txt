@@ -195,6 +195,8 @@ I4 Step.says and Says of lanes_says.bend, what Ways.law and Turns.law give for e
     Why  the walk lemma (lanes_walk_turn.bend) needs it: the slice of a walk has other words 0 to 15 than the slice of the lane. may_loose does not exclude 0, 2 and 4 to 15.
     True, by reading (not proven yet, it is a part of Ways.law): an operand of a linked program is a constant, a local of a frame (before the end of the frames, which is links(two)), or a register from 8 on, the word 16; a return reads the saved calls,
          from 64 on. The register 2 (words 4 and 5) is read by one instruction alone, the one behind a question (Grow.put). That turn runs with an answer that waits.
+         The words are bounded now in may.bend and the files beside it (Reads.in: no word below 16 but 4 and 5 for an answer, none behind the frames), through the operands (O.Arg takes the bound) and the steps of the linked program. LEMMAS pages,
+         arrays, answer and loose of lanes_turn_reads.bend give Reads.own from what such a turn may touch: with no answer for a turn of may_pages and may_arrays, with one for may_answer and may_loose.
 I5 Starts and Begin of lanes_follow.bend, a premise of Follow.law and what it gives: the model starts with 0 in the word 1, the code says the size of the frames.
     old  Begin: the model starts with the control of the lane. Starts: the status is 0 and the lane is like itself.
     new  Begin: the same with 0 in the word 1. Starts: and the code is there (Lo.Big) and its word 4 is two.

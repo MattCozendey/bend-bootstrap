@@ -34,7 +34,7 @@ def change(m,k,p):
         p=p[:j]+', '+pf+p[j:]; i=x.end()
     if (m,k) in TURN:
         x=re.search(r'(?<![\w.])Aw\.going\(',p); a,j=args(p,x.end()-1); t=a[-1]
-        n,pf,rest=TURN[(m,k)]; two,pc,fp,alt,sp,acc,mm=a[2:9]; w=f'Qr.ins.plain(Qr.Rule.zo(ru), {mm}, {pc}, {fp}, {n}, {rest}, ins)'
+        n,pf,rest=TURN[(m,k)]; two,pc,fp,alt,sp,acc,mm=a[2:9]; w=f'Qr.ins.plain({two}, Qr.Rule.zo(ru), {mm}, {pc}, {fp}, {n}, {rest}, ins)'
         fine=f'Qr.fine.calm(ru, {n}, {two}, {pc}, {fp}, {alt}, {sp}, {acc}, {rest}, {mm}, ins, {pf})'
         if pf=='oo': fine=f'Qo.fine(ru, {n}, {two}, {pc}, {fp}, {alt}, {sp}, {acc}, {rest}, {mm}, ins, oo(x1)(x2)(y1)(y2)(vx)(vy))'
         h=p[:j].rindex(t); p=p[:h]+'('+fine+',\n      '+re.sub(r'(?<![\w.])ins(?![\w.])',w,t)+')'+p[h+len(t):]
@@ -47,7 +47,7 @@ def change(m,k,p):
         x=re.compile(r'(?<![\w.])Aw\.going\.first\(').search(p,i)
         if not x: break
         a,j=args(p,x.end()-1); t=a[-1]; y=args(t,t.index('('))[0]; assert t.startswith('An.does_none(')
-        h=p[:j].rindex(t); w=', '.join([y[13],y[2],y[3],y[0]]+y[7:13]); w=f'Qr.answer.plain(Qr.Rule.zo(ru), {w}, {y[25]})'; at_=t.rindex(y[25]) if 0 else re.search(r'(?<![\w.])'+y[25]+r'(?![\w.])',t).start()
+        h=p[:j].rindex(t); w=', '.join([y[13],y[2],y[3],y[0]]+y[7:13]); w=f'Qr.answer.plain(two, Qr.Rule.zo(ru), {w}, {y[25]})'; at_=t.rindex(y[25]) if 0 else re.search(r'(?<![\w.])'+y[25]+r'(?![\w.])',t).start()
         q='(Qr.fine.answer(ru, '+', '.join(y[:14])+f', {y[25]}, ({{==}}, {{==}})), '+t[:at_]+w+t[at_+len(y[25]):]+')'
         p=p[:h]+q+p[h+len(t):]; i=x.end()
         p=re.sub(r'(?m)^  ins: An\.step_Ins',r'  +ins: An.step_Ins',p)
@@ -61,7 +61,7 @@ def change(m,k,p):
             if not x: break
             a,j=args(p,x.end()-1); ins=a[25 if x[2]=='none' else 26]; other='pages' if x[1]=='Pa' else 'arrays'; call=p[x.start():j+1]
             w=', '.join([a[13],a[2],a[3],a[0]]+a[7:13]); ats=[y.start() for y in re.finditer(r'(?<![\w.])'+re.escape(ins)+r'(?![\w.])',call)][0]
-            q='(Qr.fine.'+other+'(ru, '+', '.join(a[:14])+f', {ins}, ({{==}}, {{==}})), '+call[:ats]+f'Qr.{other}.plain(Qr.Rule.zo(ru), {w}, {ins})'+call[ats+len(ins):]+')'
+            q='(Qr.fine.'+other+'(ru, '+', '.join(a[:14])+f', {ins}, ({{==}}, {{==}})), '+call[:ats]+f'Qr.{other}.plain(two, Qr.Rule.zo(ru), {w}, {ins})'+call[ats+len(ins):]+')'
             p=p[:x.start()]+q+p[j+1:]; i=x.start()+len(q)
         p=p.replace('def step.val.scratch.put(+op: U32, ','def step.val.scratch.put(+op: U32, +oo: Qr.Calm(op), ')
         p=re.sub(r'(?<!def )(?<![\w.])step\.val\.scratch\.put\((\d+), ',r'step.val.scratch.put(\1, ({==}, {==}), ',p)
@@ -98,9 +98,9 @@ def Lows(as: List<&2, Nat>) -> List<&2, U32>:
 
 def Forks(nr: Ck.Rule) -> Maybe<&2, List<&2, U32>>:
   match nr:
-    case Ck.Rule{_, _, _, _, Some{as}}:
+    case Ck.Rule{_, _, _, _, Some{as}, _}:
       Some{Lows(as)}
-    case Ck.Rule{_, _, _, _, None{}}:
+    case Ck.Rule{_, _, _, _, None{}, _}:
       None{}
 
 def Host(+nr: Ck.Rule) -> Qr.Rule:
@@ -126,19 +126,19 @@ def among(as: List<&2, Nat>, +h: Nat, e: {Ck.Among(as, h) == True{} : Bool}) -> 
 # a cell that the rule of the run allows is one that the rule for the machine allows
 def cell.host(+nr: Ck.Rule, +t: Nt.Cell, +h: Nat, e: {Ck.Fork.ok(nr, t, h) == True{} : Bool}) -> {Qo.Cell.ok(Host(nr), t, h) == True{} : Bool}:
   match nr t e:
-    case Ck.Rule{_, _, _, _, Some{+as}} Nt.Cell.frame{} o:
+    case Ck.Rule{_, _, _, _, Some{+as}, _} Nt.Cell.frame{} o:
       among(as, h, o)
-    case Ck.Rule{_, _, _, _, None{}} Nt.Cell.frame{} _:
+    case Ck.Rule{_, _, _, _, None{}, _} Nt.Cell.frame{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.ctor{_, _} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.ctor{_, _} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.pair{_} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.pair{_} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.con{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.con{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.fun{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.fun{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.exp{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.exp{} _:
       {==}
 
 # an expression that has a value under the rule has it without the rule
@@ -283,18 +283,18 @@ D_='Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev))'
 ON='Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, I.Env.xs(ev), I.Env.qs(ev)}}'
 HO='Iq.Host(nr)'; MO='I.Env.most(ev)'; MAY='{May.Steps.may(k, '+ST+', '+MO+') == True{} : Bool}'
 def sound(steps,d,e): return '(%Equal.sym(Md.Cfg, '+steps+', '+d+', '+e+') : May.Sound(_); {==})'
-def same(k,c,m,d,e): return f'Kt.sure({HO}, {k}, {c}, {m}, pl, {d}, {{==}}, {e})'
+def same(k,c,m,d,e): return f'Kt.sure({HO}, {k}, {c}, {m}, {d}, {{==}}, {e})'
 POST[('ins_turns','steps')]=swap((MAY+')','K.P2('+MAY+', '+KEPT%('k','I.Env.qs(ev)',MO)+'))'),
  ('pl, '+D_+', {==}, e)','pl, '+D_+', {==}, '+same('k',ST,MO,D_,'e')+')'),
  ('      May.sure.may(k,','      (May.sure.may(k,'),
- (sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+')))',sound('Sl0.Steps(k, '+ST+', '+MO+')',D_,same('k',ST,MO,D_,'e'))+'),\n        Kt.kept('+HO+', k, '+ST+', '+MO+', pl, '+sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+'))))'))
+ (sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+')))',sound('Sl0.Steps(k, '+ST+', '+MO+')',D_,same('k',ST,MO,D_,'e'))+'),\n        Kt.kept('+HO+', k, '+ST+', '+MO+', '+sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+'))))'))
 END='{Md.Step(%s, most) == stop : Md.Cfg}'
 def kept_end(c,k,b): return 'K.P2('+END%c+', '+(KEPT%(k,'I.Env.qs(ev)','most')).replace('Hw.Start(vs, v, b,','Hw.Start(vs, v, '+b+',')+')'
 POST[('ins_turns','Lost')]=swap((END%'Md.Cfg.on{ws, m, b, r}',kept_end('Md.Cfg.on{ws, m, b, r}','k','b0')))
 POST[('ins_turns','trap.walk')]=swap(('pl, c, {==}, on)','pl, c, {==}, '+same('j',ST,MO,'c','on')+')'))
 CO='Md.Cfg.on{ws, w, b2, r}'
 POST[('ins_turns','ends.trap')]=swap((END%CO,kept_end(CO,'j','b')),
- ('May.free(1n, '+CO+', most, pl, stop, {==}, last)','(May.free(1n, '+CO+', most, pl, stop, {==}, '+same('1n',CO,'most','stop','last')+'), Kt.kept('+HO+', j, c0, most, pl, '+sound('Sure.Steps('+HO+', j, c0, most)',CO,'on')+'))'))
+ ('May.free(1n, '+CO+', most, pl, stop, {==}, last)','(May.free(1n, '+CO+', most, pl, stop, {==}, '+same('1n',CO,'most','stop','last')+'), Kt.kept('+HO+', j, c0, most, '+sound('Sure.Steps('+HO+', j, c0, most)',CO,'on')+'))'))
 
 # The end of a dispatch asks as it should (Asks.fine of host/rule.bend): nz says it with no question open. A question to the host has it as the premise gap
 GAP=[('host_step',k) for k in ('host.serve.over','host.serve.woke','host.serve')]
