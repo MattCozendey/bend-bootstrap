@@ -13,6 +13,7 @@ import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/like_flow.bend as Lf
 import ../../Machine/proofs/like_same.bend as Sa
 import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/together_exp.bend as Xt
 import ../../Machine/proofs/together_law.bend as Tl
@@ -401,16 +402,16 @@ def has(y: Sh.Exp, +n: U32, +vs: Vs(), +m: Bu(), +v: U32) -> Has(Last.of(y), Me.
 # -------------------------
 
 def Writes(+two: U32, +i: U32) -> Data:
-  Yes(Ls.Writes(two, i))
+  Yes(Fi.Writes(two, i))
 
-def may.at(ts: Ts(), +two: U32, +t: T.Touch, g: St.In(t, ts), +h: Yes(Ls.Touches.may(two, ts))) -> Yes(Ls.Touch.may(two, t)):
+def may.at(ts: Ts(), +two: U32, +t: T.Touch, g: St.In(t, ts), +h: Yes(Fi.Touches.may(two, ts))) -> Yes(Fi.Touch.may(two, t)):
   match ts g:
     case Nil{} e:
-      Empty.absurd(Yes(Ls.Touch.may(two, t)), e)
+      Empty.absurd(Yes(Fi.Touch.may(two, t)), e)
     case Con{+x, +rest} Inl{e}:
-      K.and.l(Ls.Touch.may(two, t), Ls.Touches.may(two, rest), (%Equal.sym(T.Touch, t, x, e) : Yes(Ls.Touch.may(two, _) && Ls.Touches.may(two, rest)); h))
+      K.and.l(Fi.Touch.may(two, t), Fi.Touches.may(two, rest), (%Equal.sym(T.Touch, t, x, e) : Yes(Fi.Touch.may(two, _) && Fi.Touches.may(two, rest)); h))
     case Con{+x, +rest} Inr{g1}:
-      may.at(rest, two, t, g1, K.and.r(Ls.Touch.may(two, x), Ls.Touches.may(two, rest), h))
+      may.at(rest, two, t, g1, K.and.r(Fi.Touch.may(two, x), Fi.Touches.may(two, rest), h))
 
 def ones.most(b: Bool) -> Yes(Cmp.is_le(Bool.pick(Cmp, b, EQ{}, LT{}))):
   match b:
@@ -665,7 +666,7 @@ def is.at(l: Last, +w: U32, +c: U32, +r: Mu(), +vs: Vs(), +x: U32, +h: Yes(Last.
     case Spot{+w2, +c2} f0:
       (%Q.eq.of(c2, c, K.and.r(U32.is_eq(w2, w), U32.is_eq(c2, c), h)) : {r == Some{U32.add(x, _)} : Mu()}; f0((%Equal.sym(U32, w2, w, Q.eq.of(w2, w, K.and.l(U32.is_eq(w2, w), U32.is_eq(c2, c), h))) : Var(vs, _, x); e)))
 
-def then.may(+d: Sh.Code, +w: U32, +c: U32, +n: U32, +k: U32, +i: U32, +vs: Vs(), +z: Bu(), +x: U32, +ts: Ts(), +two: U32, +t: Yes(Then(w, c, d)), +e: Var(vs, w, x), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Ls.Touches.may(two, ts))) -> Writes(two, U32.add(x, U32.add(c, 1))):
+def then.may(+d: Sh.Code, +w: U32, +c: U32, +n: U32, +k: U32, +i: U32, +vs: Vs(), +z: Bu(), +x: U32, +ts: Ts(), +two: U32, +t: Yes(Then(w, c, d)), +e: Var(vs, w, x), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Fi.Touches.may(two, ts))) -> Writes(two, U32.add(x, U32.add(c, 1))):
   match d:
     case Sh.Code.put{+b, +y, +e1, +d1}:
       +j = U32.add(x, U32.add(c, 1))
@@ -673,7 +674,7 @@ def then.may(+d: Sh.Code, +w: U32, +c: U32, +n: U32, +k: U32, +i: U32, +vs: Vs()
       i1 = K.p2.fst(St.In(T.Touch{True{}, b, j}, ts), Xt.Subs(T.Next(Me.Exp.eval(e1, n, vs, z), x => T.After(Maybe.map(&2, Bu(), Me.St, cs => Me.St{vs, cs}, Me.Write(z, b, j, x)), ws => cs => T.Code.touches(d1, n, k, i, ws, cs))), ts), Xt.subs.next(Me.Exp.eval(y, n, vs, z), +j => Con{T.Touch{True{}, b, j}, T.Next(Me.Exp.eval(e1, n, vs, z), x => T.After(Maybe.map(&2, Bu(), Me.St, cs => Me.St{vs, cs}, Me.Write(z, b, j, x)), ws => cs => T.Code.touches(d1, n, k, i, ws, cs)))}, j, ts,
         Xt.subs.r(T.Exp.touches(e1, n, vs, z), T.Next(Me.Exp.eval(y, n, vs, z), +j => Con{T.Touch{True{}, b, j}, T.Next(Me.Exp.eval(e1, n, vs, z), x => T.After(Maybe.map(&2, Bu(), Me.St, cs => Me.St{vs, cs}, Me.Write(z, b, j, x)), ws => cs => T.Code.touches(d1, n, k, i, ws, cs)))}), ts,
           Xt.subs.r(T.Exp.touches(y, n, vs, z), T.Both(T.Exp.touches(e1, n, vs, z), T.Next(Me.Exp.eval(y, n, vs, z), +j => Con{T.Touch{True{}, b, j}, T.Next(Me.Exp.eval(e1, n, vs, z), x => T.After(Maybe.map(&2, Bu(), Me.St, cs => Me.St{vs, cs}, Me.Write(z, b, j, x)), ws => cs => T.Code.touches(d1, n, k, i, ws, cs)))})), ts, s)), ej))
-      (%Q.eq.of(b, 0, K.and.l(U32.is_eq(b, 0), Last.is(Last.of(y), w, U32.add(c, 1)), t)) : Yes(Bool.not(U32.is_eq(_, 0)) || Ls.Writes(two, j)); may.at(ts, two, T.Touch{True{}, b, j}, i1, my))
+      (%Q.eq.of(b, 0, K.and.l(U32.is_eq(b, 0), Last.is(Last.of(y), w, U32.add(c, 1)), t)) : Yes(Bool.not(U32.is_eq(_, 0)) || Fi.Writes(two, j)); may.at(ts, two, T.Touch{True{}, b, j}, i1, my))
     case Sh.Code.end{}:
       K.ff(Writes(two, U32.add(x, U32.add(c, 1))), t)
     case Sh.Code.set{_, _, _}:
@@ -701,14 +702,14 @@ def before(l: Last, +v: U32, +w: U32, +x: U32, +c: U32, +two: U32, +vs: Vs(), +e
       +e3 = K.some.inj(U32, x2, x, Equal.trans(Mu(), Some{x2}, Me.At(U32, vs, w, 0), Some{x}, Equal.sym(Mu(), Me.At(U32, vs, w, 0), Some{x2}, (%ew : Var(vs, _, x2); e2)), ex))
       (%Equal.sym(U32, v, U32.add(x, c), e) : NotZero(_); (%ec : NotZero(U32.add(x, _)); (%Gr.assoc(x, d, 1) : NotZero(_); second.if(U32.is_eq(U32.add(U32.add(x, d), 1), 0), U32.add(x, d), two, {==}, (%e3 : Writes(two, U32.add(_, d)); m)))))
 
-def computed.not(t: Bool, +l: Last, +v: U32, +w: U32, +x: U32, +c: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +z: Bu(), +ts: Ts(), +et: {Then(w, c, d) == t : Bool}, +e: {v == U32.add(x, c) : U32}, +ex: Var(vs, w, x), h: Yes(t || Was(l, w, c)), a: Last.at(l, vs, two), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Ls.Touches.may(two, ts))) -> NotZero(v):
+def computed.not(t: Bool, +l: Last, +v: U32, +w: U32, +x: U32, +c: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +z: Bu(), +ts: Ts(), +et: {Then(w, c, d) == t : Bool}, +e: {v == U32.add(x, c) : U32}, +ex: Var(vs, w, x), h: Yes(t || Was(l, w, c)), a: Last.at(l, vs, two), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Fi.Touches.may(two, ts))) -> NotZero(v):
   match t:
     case True{}:
       behind(v, x, c, two, e, then.may(d, w, c, n, k, i, vs, z, x, ts, two, et, ex, s, my))
     case False{}:
       before(l, v, w, x, c, two, vs, e, ex, h, a)
 
-def computed.if(b: Bool, +how: How, +three: Bool, +four: Bool, +last: Last, +v: U32, +w: U32, +x: U32, +c: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +x1: U32, +ts: Ts(), +eb: {(Then(w, c, d) || Was(last, w, c)) == b : Bool}, +e: {v == U32.add(x, c) : U32}, +ex: Var(vs, w, x), +h: Wr(m, 0, v, x1, z), +g: Wr(u, 0, v, x1, y), +a: Parts(how, three, four, last, two, vs, m, u), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Ls.Touches.may(two, ts)), wr: Writes(two, v)) ->
+def computed.if(b: Bool, +how: How, +three: Bool, +four: Bool, +last: Last, +v: U32, +w: U32, +x: U32, +c: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +x1: U32, +ts: Ts(), +eb: {(Then(w, c, d) || Was(last, w, c)) == b : Bool}, +e: {v == U32.add(x, c) : U32}, +ex: Var(vs, w, x), +h: Wr(m, 0, v, x1, z), +g: Wr(u, 0, v, x1, y), +a: Parts(how, three, four, last, two, vs, m, u), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Fi.Touches.may(two, ts)), wr: Writes(two, v)) ->
   After(Bool.pick(Maybe<&2, Now>, b, Some{Now{how, three, four, Spot{w, c}}}, None{}), two, vs, z, y):
   match b:
     case True{}:
@@ -716,7 +717,7 @@ def computed.if(b: Bool, +how: How, +three: Bool, +four: Bool, +last: Last, +v: 
     case False{}:
       Unit{}
 
-def computed(l: Last, +how: How, +three: Bool, +four: Bool, +last: Last, +v: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +x1: U32, +ts: Ts(), me: Means(l, vs, v), +h: Wr(m, 0, v, x1, z), +g: Wr(u, 0, v, x1, y), +a: Parts(how, three, four, last, two, vs, m, u), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Ls.Touches.may(two, ts)), wr: Writes(two, v)) ->
+def computed(l: Last, +how: How, +three: Bool, +four: Bool, +last: Last, +v: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +x1: U32, +ts: Ts(), me: Means(l, vs, v), +h: Wr(m, 0, v, x1, z), +g: Wr(u, 0, v, x1, y), +a: Parts(how, three, four, last, two, vs, m, u), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Fi.Touches.may(two, ts)), wr: Writes(two, v)) ->
   After(Spot.put(l, Now{how, three, four, last}, d), two, vs, z, y):
   match l me:
     case No{} _:
@@ -727,7 +728,7 @@ def computed(l: Last, +how: How, +three: Bool, +four: Bool, +last: Last, +v: U32
 # Each write
 # ----------
 
-def zero.put(yy: Sh.Exp, +how: How, +three: Bool, +four: Bool, +last: Last, +e: Sh.Exp, +v: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +x: U32, +ts: Ts(), +ey: Ev(yy, n, vs, m, v), +ev: Ev(e, n, vs, m, x), +h: Wr(m, 0, v, x, z), +g: Wr(u, 0, v, x, y), +a: Parts(how, three, four, last, two, vs, m, u), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Ls.Touches.may(two, ts)), wr: Writes(two, v)) ->
+def zero.put(yy: Sh.Exp, +how: How, +three: Bool, +four: Bool, +last: Last, +e: Sh.Exp, +v: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +x: U32, +ts: Ts(), +ey: Ev(yy, n, vs, m, v), +ev: Ev(e, n, vs, m, x), +h: Wr(m, 0, v, x, z), +g: Wr(u, 0, v, x, y), +a: Parts(how, three, four, last, two, vs, m, u), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Fi.Touches.may(two, ts)), wr: Writes(two, v)) ->
   After(Zero.put(yy, Now{how, three, four, last}, e, d), two, vs, z, y):
   match yy:
     case Sh.Exp.k{+c}:
@@ -746,12 +747,12 @@ def zero.put(yy: Sh.Exp, +how: How, +three: Bool, +four: Bool, +last: Last, +e: 
     case Sh.Exp.lane{}:
       computed(Last.of(Sh.Exp.lane{}), how, three, four, last, v, d, n, k, i, two, vs, m, u, z, y, x, ts, means(Sh.Exp.lane{}, n, vs, m, v, ey), h, g, a, s, my, wr)
 
-def put.if(t: Bool, q: Now, +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +v: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +x: U32, +ts: Ts(), +et: {U32.is_eq(b, 0) == t : Bool}, +ey: Ev(yy, n, vs, m, v), +ev: Ev(e, n, vs, m, x), +h: Wr(m, b, v, x, z), +g: Wr(u, b, v, x, y), +a: Body(q, two, vs, m, u), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Ls.Touches.may(two, ts)), w: St.In(T.Touch{True{}, b, v}, ts)) ->
+def put.if(t: Bool, q: Now, +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +v: U32, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +z: Bu(), +y: Bu(), +x: U32, +ts: Ts(), +et: {U32.is_eq(b, 0) == t : Bool}, +ey: Ev(yy, n, vs, m, v), +ev: Ev(e, n, vs, m, x), +h: Wr(m, b, v, x, z), +g: Wr(u, b, v, x, y), +a: Body(q, two, vs, m, u), s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +my: Yes(Fi.Touches.may(two, ts)), w: St.In(T.Touch{True{}, b, v}, ts)) ->
   After(Put.if(t, q, yy, e, d), two, vs, z, y):
   match t q:
     case True{} Now{+how, +three, +four, +last}:
       zero.put(yy, how, three, four, last, e, v, d, n, k, i, two, vs, m, u, z, y, x, ts, ey, ev, (%Q.eq.of(b, 0, et) : Wr(m, _, v, x, z); h), (%Q.eq.of(b, 0, et) : Wr(u, _, v, x, y); g), a, s, my,
-        (%Q.eq.of(b, 0, et) : Yes(Bool.not(U32.is_eq(_, 0)) || Ls.Writes(two, v)); may.at(ts, two, T.Touch{True{}, b, v}, w, my)))
+        (%Q.eq.of(b, 0, et) : Yes(Bool.not(U32.is_eq(_, 0)) || Fi.Writes(two, v)); may.at(ts, two, T.Touch{True{}, b, v}, w, my)))
     case False{} Now{+how, +three, +four, +last}:
       keep(how, three, four, last, last, two, vs, m, u, z, y, b, v, x, h, g, apart.other(b, v, et), last.at(how, three, four, last, two, vs, m, u, a), a)
 
@@ -795,7 +796,7 @@ def Run.ts(r: Run) -> Ts():
 def Rel(r: Run, +q: Now, +vs: Vs(), +m: Bu(), +u: Bu()) -> Data:
   match r:
     case Run{+f, +two, +ts, +u0, +m0}:
-      K.P2(Dl.Likes(f, m, u), K.P2(K.P2(K.P2(Yes(Dl.Bar(f, ts)), Yes(Ls.Touches.may(two, ts))), Olds(u0, m0, m, u)), Body(q, two, vs, m, u)))
+      K.P2(Dl.Likes(f, m, u), K.P2(K.P2(K.P2(Yes(Dl.Bar(f, ts)), Yes(Fi.Touches.may(two, ts))), Olds(u0, m0, m, u)), Body(q, two, vs, m, u)))
 
 def reads(+r: Run, +q: Now, +vs: Vs(), +b: U32, +i: U32, +y: U32, +m: Bu(), +u: Bu(), a: Rel(r, q, vs, m, u), lo: Yes(Lf.Four(b)), g: St.In(T.Touch{False{}, b, i}, Run.ts(r)), h: Lf.Got(m, b, i, y)) -> Lf.Got(u, b, i, y):
   match r:
@@ -1038,10 +1039,10 @@ def other(+r: Run, +q2: Now, +q: Now, +vs: Vs(), +m: Bu(), +u: Bu(), a: Rel(r, q
       (wo, _) = a4
       (l, (b, (how.two(how2, how, Me.At(U32, vs, Ma.Run(), 0), Me.Read(m, 0, 0), ho), ((if.two(t2, t, Eqs(m, u, 3), f3), if.two(f2, f, Eqs(m, u, 4), f4)), (wo, Unit{})))))
 
-def wrote.rel(+q: Now, +r: Maybe<&2, Now>, +e: {r == Some{q} : Maybe<&2, Now>}, +f: Dl.Free, +two: U32, +ts: Ts(), +u0: Bu(), +m0: Bu(), +vs: Vs(), +z: Bu(), +y: Bu(), l: Dl.Likes(f, z, y), c: K.P2(K.P2(Yes(Dl.Bar(f, ts)), Yes(Ls.Touches.may(two, ts))), Olds(u0, m0, z, y)), h: After(r, two, vs, z, y)) -> Rel(Run{f, two, ts, u0, m0}, q, vs, z, y):
+def wrote.rel(+q: Now, +r: Maybe<&2, Now>, +e: {r == Some{q} : Maybe<&2, Now>}, +f: Dl.Free, +two: U32, +ts: Ts(), +u0: Bu(), +m0: Bu(), +vs: Vs(), +z: Bu(), +y: Bu(), l: Dl.Likes(f, z, y), c: K.P2(K.P2(Yes(Dl.Bar(f, ts)), Yes(Fi.Touches.may(two, ts))), Olds(u0, m0, z, y)), h: After(r, two, vs, z, y)) -> Rel(Run{f, two, ts, u0, m0}, q, vs, z, y):
   (l, (c, (%e : After(_, two, vs, z, y); h)))
 
-def wrote.all(+q: Now, +q2: Now, +f: Dl.Free, +two: U32, +ts: Ts(), +u0: Bu(), +m0: Bu(), +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: Vs(), +v: U32, +x: U32, +m: Bu(), +u: Bu(), +z: Bu(), +fl: {puts(q, b, yy, e, d) == Some{q2} : Maybe<&2, Now>}, +ey: Ev(yy, n, vs, m, v), +ev: Ev(e, n, vs, m, x), +w: St.In(T.Touch{True{}, b, v}, ts), +s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +h: Wr(m, b, v, x, z), +c: Yes(Dl.Bar(f, ts)), +my: Yes(Ls.Touches.may(two, ts)), +ol: Olds(u0, m0, m, u), +a: Body(q, two, vs, m, u), o: Dl.Wrote(f, u, z, b, v, x)) ->
+def wrote.all(+q: Now, +q2: Now, +f: Dl.Free, +two: U32, +ts: Ts(), +u0: Bu(), +m0: Bu(), +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: Vs(), +v: U32, +x: U32, +m: Bu(), +u: Bu(), +z: Bu(), +fl: {puts(q, b, yy, e, d) == Some{q2} : Maybe<&2, Now>}, +ey: Ev(yy, n, vs, m, v), +ev: Ev(e, n, vs, m, x), +w: St.In(T.Touch{True{}, b, v}, ts), +s: Xt.Subs(T.Code.touches(d, n, k, i, vs, z), ts), +h: Wr(m, b, v, x, z), +c: Yes(Dl.Bar(f, ts)), +my: Yes(Fi.Touches.may(two, ts)), +ol: Olds(u0, m0, m, u), +a: Body(q, two, vs, m, u), o: Dl.Wrote(f, u, z, b, v, x)) ->
   Sigma<&2, &2, Bu(), u2 => K.P2({Me.Write(u, b, v, x) == Some{u2} : Maybe<&2, Bu()>}, Rel(Run{f, two, ts, u0, m0}, q2, vs, z, u2))>:
   (+y, o1) = o
   (+g, l) = o1
@@ -1083,6 +1084,6 @@ def turn.out(+f: Dl.Free, +two: U32, +ts: Ts(), +vs: Vs(), +m: Bu(), +u: Bu(), +
   (u2, (e, (l, (t, (ho, (wo, ol))))))
 
 # LEMMA
-def turn(+f: Dl.Free, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +ws: Vs(), +m2: Bu(), +h: {Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m) == Some{Me.St{ws, m2}} : Maybe<&2, Me.St>}, b: Yes(Dl.Bar(f, Dl.Ts.of(vs, m))), t: Yes(Ls.Touches.may(two, Dl.Ts.of(vs, m))), l: Dl.Likes(f, m, u), r: Var(vs, Ma.Run(), 1), +w: {Me.Read(m, 0, 0) == Some{0} : Mu()}) -> Turned(f, vs, m, u, ws, m2):
+def turn(+f: Dl.Free, +two: U32, +vs: Vs(), +m: Bu(), +u: Bu(), +ws: Vs(), +m2: Bu(), +h: {Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m) == Some{Me.St{ws, m2}} : Maybe<&2, Me.St>}, b: Yes(Dl.Bar(f, Dl.Ts.of(vs, m))), t: Yes(Fi.Touches.may(two, Dl.Ts.of(vs, m))), l: Dl.Likes(f, m, u), r: Var(vs, Ma.Run(), 1), +w: {Me.Read(m, 0, 0) == Some{0} : Mu()}) -> Turned(f, vs, m, u, ws, m2):
   +ts = Dl.Ts.of(vs, m)
   turn.out(f, two, ts, vs, m, u, ws, m2, Lf.code(~Run, ~Now, ~Rel, ~Run.ts, ~reads, ~clear, ~puts, ~meet, ~sets, ~one, ~other, ~writes, Run{f, two, ts, u, m}, Ma.Turn(), Begin(), End(), 0, 0, 0, vs, m, u, Me.St{ws, m2}, h, turn.flow(), Dl.turn.low(), Tl.subs.all(ts), (l, (((b, t), (Inr{({==}, {==})}, Inr{({==}, {==})})), ((r, w), ((Unit{}, Unit{}), (Inl{Inl{w}}, Unit{})))))))

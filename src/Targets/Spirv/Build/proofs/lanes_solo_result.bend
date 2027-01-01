@@ -62,7 +62,7 @@ import ./lanes_cap_stays.bend as Cs
 import ./lanes_inside_like.bend as Il
 import ./lanes_walk_more.bend as Wm
 import ./lanes_done_touches.bend as Dt
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/may_memory.bend as Mo
 import ../../Machine/proofs/together.bend as T9
 import ../../Machine/impl.bend as Ma
@@ -188,14 +188,14 @@ def layout.of(g: N.Prog, fx: Ss.Fix, +v: Mm.Buffers, +h: Tu.Prog.has(g, fx, v), 
 
 # the turn from the variables vs, and what it may touch
 def Ran(+vs: B.Vars(), +two: Nat, +r: Ck.Rule, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Hp.Ex(B.Vars(), ws => Gc.And(St.Runs(vs, v, ws, w), Gc.And(S.Yes(Ls.Touches.may(Gr.U(two), St.T0(vs, v))), Mo.Yes(Mo.Touches.may(r, St.T0(vs, v))))))
+  Hp.Ex(B.Vars(), ws => Gc.And(St.Runs(vs, v, ws, w), Gc.And(S.Yes(Fi.Touches.may(Gr.U(two), St.T0(vs, v))), Mo.Yes(Mo.Touches.may(r, St.T0(vs, v))))))
 
 def ran.of(+two: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +r: Ck.Rule, +more: Bool, +last: Bool, rn: B.Runs(vs, two, z, i), m: Lg.Makes(vs, v, y, w), says: Sy.Step.says(T(), False{}, more, last, r, two, z, v, y, w)) -> Ran(vs, two, r, v, w):
   (+fu, (+cz, (+t, _))) = rn
   (+ws, (+run, _)) = m
   (_, (+us, ((+fv, (+cu, +tu)), (+mu, (+mo, _))))) = says
   +e = {Equal.sym(T9.Touches(), St.T0(vs, v), St.T0(us, v), Dt.turn(vs, us, v, Me.St{ws, w}, Wm.agree(vs, us, z, Gr.U(two), Lg.full.to(vs, fu), fv, cz, cu, t, tu), Lg.full.to(vs, fu), fv, run)) : {St.T0(us, v) == St.T0(vs, v) : T9.Touches()}}
-  (ws, (run, ((%e : S.Yes(Ls.Touches.may(Gr.U(two), _)); mu), (%e : Mo.Yes(Mo.Touches.may(r, _)); mo))))
+  (ws, (run, ((%e : S.Yes(Fi.Touches.may(Gr.U(two), _)); Sy.may.first(Gr.U(two), z, St.T0(us, v), mu)), (%e : Mo.Yes(Mo.Touches.may(r, _)); mo))))
 
 def before.of(+y: Rt.Layout, +fx: Ss.Fix, x: S.Space, p: Bl.Where, +cs: S.Cells, +ly: {y == Tn.layout() : Rt.Layout}, wi: Bl.Where.is(0n, y, cs, x, p), li: N.Root.limits([S.Lane{0n, x}], y, fx, None{}), rd: N.Rested(y, None{}, 0n, 0, x)) -> Cs.Before(x, p):
   match x p wi li rd:

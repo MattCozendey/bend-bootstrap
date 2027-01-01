@@ -16,7 +16,7 @@ import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/may_memory.bend as Mo
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_own_view.bend as O
@@ -114,14 +114,14 @@ def goes.of(q: L.Deed, h: Mu.Mute(q)) -> Qu.Goes(q):
 # ------------------------------
 
 def Says(+two: Nat, +last: Bool, +q: Ck.Rule, +ts: T.Touches()) -> Data:
-  Gc.And(Yes(Ls.Touches.may(Gr.U(two), ts)), Gc.And(Mo.Yes(Mo.Touches.may(q, ts)), {Wr.Reads.own(ts, two, last) == True{} : Bool}))
+  Gc.And(Yes(Fi.Touches.may(Gr.U(two), ts)), Gc.And(Mo.Yes(Mo.Touches.may(q, ts)), {Wr.Reads.own(ts, two, last) == True{} : Bool}))
 
 # the walk says it of other variables of the same machine
 def says(+goes: Bool, +last: Bool, +q: Ck.Rule, +two: Nat, +z: S.Cpu, +w: Mm.Buffers, +z1: S.Cpu, +u1: Mm.Buffers, +vs: Vs(), +ws: Vs(), fm: Tr.From(two, vs, z), +run: Gt.Runs(Ma.Turn(), 0, 0, vs, w, ws, u1), h: Lss.Step.says(Tr.Act.turn{}, False{}, goes, last, q, two, z, w, z1, u1)) -> Says(two, last, q, Be.Touched(vs, w)):
   (+fv, (+cv, +tv)) = fm
   (_, (+us, ((+fu, (+cu, +tu)), (+lo, (+ma, +rd))))) = h
   %Equal.sym(T.Touches(), Be.Touched(vs, w), Be.Touched(us, w), Dts.turn(vs, us, w, Me.St{ws, u1}, Wm.agree(vs, us, z, Gr.U(two), fv, fu, cv, cu, tv, tu), fv, fu, run)) : Says(two, last, q, _)
-  (lo, (ma, rd))
+  (Lss.may.first(Gr.U(two), z, Be.Touched(us, w), lo), (ma, rd))
 
 # What the lemmas on the turn want
 # --------------------------------
@@ -139,7 +139,7 @@ def good.of(+l: Nat, +two: Nat, +last: Bool, +q: Ck.Rule, +ns: O.Ps(), +vs: Vs()
   ((fr, fi), _) = h
   ((ma, rd), (fr, fi))
 
-def low.of(+two: Nat, +last: Bool, +q: Ck.Rule, +ts: T.Touches(), a: Says(two, last, q, ts)) -> Yes(Ls.Touches.may(Gr.U(two), ts)):
+def low.of(+two: Nat, +last: Bool, +q: Ck.Rule, +ts: T.Touches(), a: Says(two, last, q, ts)) -> Yes(Fi.Touches.may(Gr.U(two), ts)):
   (b, _) = a
   b
 
@@ -152,7 +152,7 @@ def facts(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(
 
 # what else is known of it, and what is asked of it
 def Asked(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +own: Maybe<&2, S.Own>, +more: Vs(), +ws: Vs(), +u1: Mm.Buffers, +z1: S.Cpu) -> Data:
-  Gc.And(Gc.And(Gc.And(N.Turned(N.Prog.two(g), vs, w, ws, u1), S.Vars.cpu(ws, z1)), Gc.And(S.Placed(z1), N.Rests(g, z1, u1))), Gc.And(Gc.And(S.Control.is(v, 0, 0), S.Control.is(u1, 0, 0)), Gc.And(Gc.And(Ct.Near(s, p), Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))), Did.Lent(l, own, s, p, more, w, u1))))
+  Gc.And(Gc.And(Gc.And(N.Turned(N.Prog.two(g), vs, w, ws, u1), S.Vars.cpu(ws, z1)), Gc.And(S.Placed(z1), N.Rests(g, z1, u1))), Gc.And(Gc.And(S.Control.is(v, 0, 0), S.Control.is(u1, 0, 0)), Gc.And(Gc.And(Ct.Near(s, p), Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))), Did.Lent(l, own, s, p, more, w, u1))))
 
 # the numbers of the lane
 def Mine(+l: Nat, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +n1: U32, +bs: Mm.Buffers, +start: U32, +size: Nat, +wd: U32, +me: U32) -> Data:

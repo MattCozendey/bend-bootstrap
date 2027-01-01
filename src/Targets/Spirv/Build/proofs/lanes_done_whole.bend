@@ -12,7 +12,7 @@ import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/group.bend as Sl
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/host/mark.bend as Mk
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -46,17 +46,17 @@ def same(+m: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +a: {Mk.Link(m, two, 96) == 
   %b : Yes(Mk.Nought(Mk.Link(m, two, 96)) && Mk.Nought(_))
   h
 
-def kept(+two: Nat, +f: Ac.Fits(two), +vs: B.Vars(), +m: Mm.Buffers, +ws: B.Vars(), +m2: Mm.Buffers, +run: Td.Runs(vs, m, ws, m2), +may: Yes(Ls.Touches.may(Gr.U(two), Td.T0(vs, m))), +i: Nat, +l: {Nat.is_lt(i, 128n) == True{} : Bool}) -> {Mk.Link(m, two, Gr.U(i)) == Mk.Link(m2, two, Gr.U(i)) : Mu()}:
+def kept(+two: Nat, +f: Ac.Fits(two), +vs: B.Vars(), +m: Mm.Buffers, +ws: B.Vars(), +m2: Mm.Buffers, +run: Td.Runs(vs, m, ws, m2), +may: Yes(Fi.Touches.may(Gr.U(two), Td.T0(vs, m))), +i: Nat, +l: {Nat.is_lt(i, 128n) == True{} : Bool}) -> {Mk.Link(m, two, Gr.U(i)) == Mk.Link(m2, two, Gr.U(i)) : Mu()}:
   %Gr.nat(Sl.Slice.links(two), i) : {Me.Read(m, 0, _) == Me.Read(m2, 0, _) : Mu()}
   Equal.sym(Mu(), Me.Read(m2, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))), Me.Read(m, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))), Ot.kept(Gr.U(two), vs, m, ws, m2, run, may, Gr.U(Nat.add(Sl.Slice.links(two), i)), Ot.past(two, f, i, l)))
 
-def may.of(+two: Nat, +last: Bool, +m: Mm.Buffers, +vs: B.Vars(), h: Td.Ok(two, last, m, Td.T0(vs, m))) -> Yes(Ls.Touches.may(Gr.U(two), Td.T0(vs, m))):
+def may.of(+two: Nat, +last: Bool, +m: Mm.Buffers, +vs: B.Vars(), h: Td.Ok(two, last, m, Td.T0(vs, m))) -> Yes(Fi.Touches.may(Gr.U(two), Td.T0(vs, m))):
   ((may, _), _) = h
   may
 
 def turn.of(+two: Nat, +i: U32, +more: Bool, +last: Bool, +r: Ck.Rule, +vs: B.Vars(), +d: S.Cpu, +m: Mm.Buffers, +d1: S.Cpu, +m2: Mm.Buffers, +f: Ac.Fits(two), +rn: B.Runs(vs, two, d, i), +says: Sy.Step.says(Tr.Act.turn{}, False{}, more, last, r, two, d, m, d1, m2), +lk: Wy.Looks(Tr.Act.turn{}, two, d, m), mk: Lg.Makes(vs, m, d1, m2), h: Whole(m, two)) -> Whole(m2, two):
   (+ws, (+run, _)) = mk
-  +may = {may.of(two, last, m, vs, Td.ok(two, last, more, r, i, vs, d, m, d1, m2, ws, rn, run, says, lk)) : Yes(Ls.Touches.may(Gr.U(two), Td.T0(vs, m)))}
+  +may = {may.of(two, last, m, vs, Td.ok(two, last, more, r, i, vs, d, m, d1, m2, ws, rn, run, says, lk)) : Yes(Fi.Touches.may(Gr.U(two), Td.T0(vs, m)))}
   same(m, m2, two, kept(two, f, vs, m, ws, m2, run, may, 96n, {==}), kept(two, f, vs, m, ws, m2, run, may, 97n, {==}), h)
 
 # LEMMA

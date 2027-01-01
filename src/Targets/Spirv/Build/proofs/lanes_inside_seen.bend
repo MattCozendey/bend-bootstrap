@@ -17,7 +17,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/turn_same.bend as Ts
 import ../../Machine/proofs/may_memory.bend as Mo
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_holds.bend as H
@@ -42,7 +42,7 @@ def Alike(+vs: Vs(), +us: Vs()) -> Data:
 
 # the turn of the walk from vs to ws
 def Said(+q: Ck.Rule, +two: Nat, +last: Bool, +zh: S.Cpu, +w: Mm.Buffers, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(), +vs: Vs(), +ws: Vs()) -> Data:
-  Gc.And(Gc.And(Tr.From(two, vs, zh), Gc.And(Turn(vs, w, ws, u1), S.Vars.cpu(ws, z1))), Gc.And({gs == N.Turn.half(ws, u1) : N.Halfs()}, Gc.And(Mo.Yes(Mo.Touches.may(q, Be.Touched(vs, w))), Gc.And({Wr.Reads.own(Be.Touched(vs, w), two, last) == True{} : Bool}, {Ls.Touches.may(Gr.U(two), Be.Touched(vs, w)) == True{} : Bool}))))
+  Gc.And(Gc.And(Tr.From(two, vs, zh), Gc.And(Turn(vs, w, ws, u1), S.Vars.cpu(ws, z1))), Gc.And({gs == N.Turn.half(ws, u1) : N.Halfs()}, Gc.And(Mo.Yes(Mo.Touches.may(q, Be.Touched(vs, w))), Gc.And({Wr.Reads.own(Be.Touched(vs, w), two, last) == True{} : Bool}, {Fi.Touches.may(Gr.U(two), Be.Touched(vs, w)) == True{} : Bool}))))
 
 def Saids(+q: Ck.Rule, +two: Nat, +last: Bool, +zh: S.Cpu, +w: Mm.Buffers, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs()) -> Data:
   Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Said(q, two, last, zh, w, z1, u1, gs, vs, ws)))
@@ -55,7 +55,7 @@ def moved(+two: Nat, +z: S.Cpu, +vs: Vs(), +us: Vs(), +v: Mm.Buffers, +ws: Vs(),
     case Tuple{+f1, Tuple{+c1, +t1}} Tuple{+f2, Tuple{+c2, +t2}}:
       Tr.turn.all(vs, us, v, Me.St{ws, u}, Wm.agree(vs, us, z, Gr.U(two), f1, f2, c1, c2, t1, t2), f1, f2, r)
 
-def said.at(+q: Ck.Rule, +two: Nat, +last: Bool, +zh: S.Cpu, +w: Mm.Buffers, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(), +vs: Vs(), +ws2: Vs(), +f: Tr.From(two, vs, zh), +cp: S.Vars.cpu(ws2, z1), +eg: {gs == N.Turn.half(ws2, u1) : N.Halfs()}, +my: Mo.Yes(Mo.Touches.may(q, Be.Touched(vs, w))), +rd: {Wr.Reads.own(Be.Touched(vs, w), two, last) == True{} : Bool}, +lo: {Ls.Touches.may(Gr.U(two), Be.Touched(vs, w)) == True{} : Bool}, h: Ts.Same(Tr.More(), R.Run(Ma.Turn(), 0, 0, vs, w), Me.St{ws2, u1})) ->
+def said.at(+q: Ck.Rule, +two: Nat, +last: Bool, +zh: S.Cpu, +w: Mm.Buffers, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(), +vs: Vs(), +ws2: Vs(), +f: Tr.From(two, vs, zh), +cp: S.Vars.cpu(ws2, z1), +eg: {gs == N.Turn.half(ws2, u1) : N.Halfs()}, +my: Mo.Yes(Mo.Touches.may(q, Be.Touched(vs, w))), +rd: {Wr.Reads.own(Be.Touched(vs, w), two, last) == True{} : Bool}, +lo: {Fi.Touches.may(Gr.U(two), Be.Touched(vs, w)) == True{} : Bool}, h: Ts.Same(Tr.More(), R.Run(Ma.Turn(), 0, 0, vs, w), Me.St{ws2, u1})) ->
   Saids(q, two, last, zh, w, z1, u1, gs):
   (+xs, h1) = h
   (+r, h2) = h1
@@ -66,7 +66,7 @@ def said.at(+q: Ck.Rule, +two: Nat, +last: Bool, +zh: S.Cpu, +w: Mm.Buffers, +z1
 def said(+q: Ck.Rule, +two: Nat, +last: Bool, +more: Bool, +zh: S.Cpu, +w: Mm.Buffers, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(), h: Tr.Step(Tr.Act.turn{}, two, zh, w, z1, u1, gs), k: Sy.Step.says(Tr.Act.turn{}, False{}, more, last, q, two, zh, w, z1, u1)) -> Saids(q, two, last, zh, w, z1, u1, gs):
   match h k:
     case Tuple{+vs2, Tuple{+ws2, Tuple{+f2, Tuple{Tuple{_, +r2}, Tuple{+cp, +eg}}}}} Tuple{_, Tuple{+vs, Tuple{+f, Tuple{+lo, Tuple{+my, +rd}}}}}:
-      said.at(q, two, last, zh, w, z1, u1, gs, vs, ws2, f, cp, eg, my, rd, lo, moved(two, zh, vs2, vs, w, ws2, u1, f2, f, r2))
+      said.at(q, two, last, zh, w, z1, u1, gs, vs, ws2, f, cp, eg, my, rd, Sy.may.first(Gr.U(two), zh, Be.Touched(vs, w), lo), moved(two, zh, vs2, vs, w, ws2, u1, f2, f, r2))
 
 # The turn of the lane
 # --------------------

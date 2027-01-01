@@ -24,7 +24,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/spares.bend as Sp
 import ../../Machine/proofs/step.bend as Ms
 import ../../Machine/proofs/together.bend as T
-import ../../Machine/proofs/may_loose.bend as Lo
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/like_same.bend as Sa
 import ../../Machine/proofs/status_turn.bend as Mst
 import ../../Machine/proofs/status_frame.bend as Msf
@@ -227,17 +227,17 @@ def stat(x: Ou.Spot, +g: N.Prog, +s: Fl.Step, +n: Lr.Nums, +tp: Nat, +two: Nat, 
 # --------
 
 def turns(+q: U32, +two: Nat, +i: U32, +vs: St.Vs(), +z: S.Cpu, +v: Mm.Buffers, +ws: St.Vs(), +y: S.Cpu, +w: Mm.Buffers, +f: Ac.Fits(two), rn: B.Runs(vs, two, z, i), +run: St.Runs(vs, v, ws, w), +cy: S.Vars.cpu(ws, y), pl: S.Placed(z), +z0: S.Control.is(v, 0, 0), sc: N.Scan.none(v, two),
-  +may: S.Yes(Lo.Touches.may(Gr.U(two), T0(vs, v))), +s: S.Control.is(w, 0, q), +h: S.Yes(Sy.Status.of(Some{q}, False{}, Ru.Asks.of(Some{q}, Some{Sy.Cpu.fp(y)}, Me.Read(w, 0, 3), Me.Read(w, 0, 5)))), so: Ca.Status(q)) -> Gc.And(Ca.Turns(two, i, vs, v, ws, y, w, q), Ca.Alone(two, z, vs, v)):
+  +may: S.Yes(Fi.Touches.may(Gr.U(two), T0(vs, v))), +s: S.Control.is(w, 0, q), +h: S.Yes(Sy.Status.of(Some{q}, False{}, Ru.Asks.of(Some{q}, Some{Sy.Cpu.fp(y)}, Me.Read(w, 0, 3), Me.Read(w, 0, 5)))), so: Ca.Status(q)) -> Gc.And(Ca.Turns(two, i, vs, v, ws, y, w, q), Ca.Alone(two, z, vs, v)):
   (+fu, (+cz, (+t, (+hr, +hl)))) = rn
   ((run, ((Lg.full.back(ws, Gt.turn.full(vs, v, ws, w, Lg.full.to(vs, fu), run)), (cy, (Wm.two.turn(vs, v, ws, w, Gr.U(two), t, run), St.counts(vs, v, ws, w, i, q, hr, hl, (%s : Sa.Alt(S.Yes(Mst.Nope(_)), Mst.Stopped(ws)); Mst.stops(Gr.U(two), vs, v, ws, w, z0, may, run)), run, Gt.mid(vs, v, Me.St{ws, w}, run))))),
     (s, (St.words(128n, two, f, vs, v, ws, w, run, may, {==}), (St.placed(y, z, q, False{}, vs, ws, Me.Read(w, 0, 3), Me.Read(w, 0, 5), cz, cy, pl, h, (%s : Sa.Alt(S.Yes(Mst.Nope(_)), {Mst.At(ws, Ma.Fp()) == Mst.At(vs, Ma.Fp()) : Mu()}); Msf.stays(Gr.U(two), vs, v, ws, w, z0, may, run))),
       ((so, St.grows(U32.is_eq(q, 4), q, False{}, Sy.Cpu.fp(y), w, {==}, h)), (St.kept(Gr.U(two), vs, v, ws, w, run, may, 52, {==}), St.kept(Gr.U(two), vs, v, ws, w, run, may, 5, {==})))))))),
     (St.blind(Gr.U(two), vs, v, may), Inr{sc}))
 
-def may.of(+two: Nat, +i: U32, +vs: St.Vs(), +z: S.Cpu, +v: Mm.Buffers, +ws: St.Vs(), +w: Mm.Buffers, rn: B.Runs(vs, two, z, i), +run: St.Runs(vs, v, ws, w), +us: St.Vs(), fr: Tr.From(two, us, z), mu: S.Yes(Lo.Touches.may(Gr.U(two), T0(us, v)))) -> S.Yes(Lo.Touches.may(Gr.U(two), T0(vs, v))):
+def may.of(+two: Nat, +i: U32, +vs: St.Vs(), +z: S.Cpu, +v: Mm.Buffers, +ws: St.Vs(), +w: Mm.Buffers, rn: B.Runs(vs, two, z, i), +run: St.Runs(vs, v, ws, w), +us: St.Vs(), fr: Tr.From(two, us, z), mu: S.Yes(Fi.Touches.may(Gr.U(two), T0(us, v)))) -> S.Yes(Fi.Touches.may(Gr.U(two), T0(vs, v))):
   (+fu, (+cz, (+t, _))) = rn
   (+fv, (+cu, +tu)) = fr
-  %Equal.sym(T.Touches(), T0(vs, v), T0(us, v), Dt.turn(vs, us, v, Me.St{ws, w}, Wm.agree(vs, us, z, Gr.U(two), Lg.full.to(vs, fu), fv, cz, cu, t, tu), Lg.full.to(vs, fu), fv, run)) : S.Yes(Lo.Touches.may(Gr.U(two), _))
+  %Equal.sym(T.Touches(), T0(vs, v), T0(us, v), Dt.turn(vs, us, v, Me.St{ws, w}, Wm.agree(vs, us, z, Gr.U(two), Lg.full.to(vs, fu), fv, cz, cu, t, tu), Lg.full.to(vs, fu), fv, run)) : S.Yes(Fi.Touches.may(Gr.U(two), _))
   mu
 
 def halves.same(n: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +e: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(v, 1) : Mb()}) -> Sy.Halves.same(n, v, w, i):
@@ -264,7 +264,7 @@ def stays(+g: N.Prog, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +y: S.Cpu, +w
   (Kp.told.same(N.Prog.nums(g), N.Prog.marks(g), m, x, v, w, places.same([Se.Bottom()], v, w, e), h), (Equal.sym(Mu(), Me.Read(w, 1, Se.Cap.at(x)), Me.Read(v, 1, Se.Cap.at(x)), Sp.reads(w, v, 1, Se.Cap.at(x), e)), (enters.no(g, y, w, ex), Inr{ex})))
 
 def did.with(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +m: Ca.Words(), +x: S.Space, +z: S.Cpu, +v: Mm.Buffers, +vs: B.Vars(), +i: U32, +f: Ac.Fits(N.Prog.two(g)), pl: S.Placed(z), +z0: S.Control.is(v, 0, 0), +rn: B.Runs(vs, N.Prog.two(g), z, i), sc: N.Scan.none(v, N.Prog.two(g)), +y: S.Cpu, +w: Mm.Buffers, mk: Lg.Makes(vs, v, y, w),
-  +us: St.Vs(), fr: Tr.From(N.Prog.two(g), us, z), mu: S.Yes(Lo.Touches.may(Gr.U(N.Prog.two(g)), T0(us, v))), a: Stat(g, s, y, w), b: Ca.Stays(g, m, x, v, y, w)) -> Re.Did(g, fx, s, m, x, i, vs, z, v):
+  +us: St.Vs(), fr: Tr.From(N.Prog.two(g), us, z), mu: S.Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), T0(us, v))), a: Stat(g, s, y, w), b: Ca.Stays(g, m, x, v, y, w)) -> Re.Did(g, fx, s, m, x, i, vs, z, v):
   (+ws, (+run, +cy)) = mk
   (+q, ((+c, +h), (so, sx))) = a
   (ws, (y, (w, (q, ((turns(q, N.Prog.two(g), i, vs, z, v, ws, y, w, f, rn, run, cy, pl, z0, sc, may.of(N.Prog.two(g), i, vs, z, v, ws, w, rn, run, us, fr, mu), c, h, so), sx), Inl{b})))))
@@ -274,7 +274,7 @@ def did(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +m: Ca.Words(), +x: S.Space, +z: S
   (+y, (+w, ((+us, (+gs, ((fr, mu), +st))), (+a, +e1)))) = h
   +e2 = {Pa.env.stay(Pd.Top(g), N.Prog.two(g), v, w, Pa.stay.turn(N.Prog.two(g), z, v, y, w, gs, st), Bg.step(Tr.Act.turn{}, N.Prog.two(g), z, v, y, w, gs, st, Pa.env.big(Pd.Top(g), N.Prog.two(g), v, en)), en) : Ou.Env(Pd.Top(g), N.Prog.two(g), w)}
   +ro = {Pa.env.room(Pd.Top(g), N.Prog.two(g), w, e2) : Fr.Room(w, Pd.Top(g))}
-  did.with(g, fx, s, m, x, z, v, vs, i, f, pl, z0, rn, sc, y, w, Lg.step(N.Prog.two(g), i, vs, z, v, y, w, gs, rn, st), us, fr, mu, stat(sp, g, s, N.Prog.nums(g), Pd.Top(g), N.Prog.two(g), y, w, Pa.why.next(sp, g, s, wy), ro, a),
+  did.with(g, fx, s, m, x, z, v, vs, i, f, pl, z0, rn, sc, y, w, Lg.step(N.Prog.two(g), i, vs, z, v, y, w, gs, rn, st), us, fr, Fi.loose(T0(us, v), Gr.U(N.Prog.two(g)), mu), stat(sp, g, s, N.Prog.nums(g), Pd.Top(g), N.Prog.two(g), y, w, Pa.why.next(sp, g, s, wy), ro, a),
     stays(g, m, x, v, y, w, e1, Pa.exits(sp, N.Prog.nums(g), Pd.Top(g), N.Prog.two(g), y, w, K.le.trans(3n, 8n, Pd.Top(g), {==}, t8), ro, Pa.env.word(Pd.Top(g), N.Prog.two(g), w, e2), a), told))
 
 def did.spot(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +m: Ca.Words(), +x: S.Space, +z: S.Cpu, +v: Mm.Buffers, +vs: B.Vars(), +i: U32, +f: Ac.Fits(N.Prog.two(g)), pl: S.Placed(z), +z0: S.Control.is(v, 0, 0), +rn: B.Runs(vs, N.Prog.two(g), z, i), sc: N.Scan.none(v, N.Prog.two(g)), told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), v, B.One(m, x)), fa: Facts(g, v), h: Spot(g, s, z, v)) -> Re.Did(g, fx, s, m, x, i, vs, z, v):

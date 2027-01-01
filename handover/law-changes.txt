@@ -1774,3 +1774,10 @@ L5 THE WAY TO THE NEXT CALL (number 57 of the round; proofs only; the program an
     Less than the text of the number  Met had ws, v2 and t2, which lanes_inside_call.bend does not have. Stepped is what both makers have. N.All.real is the half of N.Means that says the words are few
     Who shows it  came.limit (lanes_behind_goes.bend, lanes_behind_own.bend) from Met; closes (lanes_inside_call.bend) from Cas.Made
     For that, MORE IS SAID by Said of lanes_behind_jump.bend, so by Came (lanes_behind_open.bend) and Met: the turn itself, a step of the machine with no fork. Made by `ahead` from Jump, which has it
+R19 Step.says of src/Targets/Spirv/Build/proofs/lanes_says.bend (inner; proofs only; the program and the frozen laws did not change; number 19 of handover/worker/round.txt): LESS IS SAID of a turn at the depth 0.
+    old  a turn touches in control only what Touches.may of ../../Machine/proofs/may_loose.bend allows. It may not write the words 64 and 65.
+    new  this rule; or sp of the machine before the turn is 0, and the turn keeps the rule Touches.may of ../../Machine/proofs/may_first.bend, which is the same without 64 and 65 (def May of lanes_says.bend).
+    Why  A call at the depth 0 saves in the words 64 and 65 where it comes back to. Turn.out calls Rt.alloc and Rt.run at the depth 0, so Takes.law and First.law of lanes_done_parts.bend were false with the old text.
+    Who needs that the words stay  nobody at the depth 0: from the first call of a turn on the depth is 1 or more, and there the rule is the old one. Each user takes the weaker rule now (LEMMA may.first).
+    Gone  lanes_part_start.bend, which said that the old text is false.
+    Judged  the 128 files whose defs reach Step.says or a changed def, over several states of the base: 0 refused. UNFINISHED after the last merge of the base: of the users that it changed, only lanes_behind_goes, lanes_behind_clean, lanes_boots and lanes_behind_jump are judged again there (0 refused). lanes_behind_free has no result (too much memory).

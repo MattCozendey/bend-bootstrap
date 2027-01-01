@@ -33,6 +33,7 @@ import ../../Machine/proofs/areas.bend as Ar
 import ../../Machine/proofs/zones.bend as Zo
 import ../../Machine/proofs/may_memory.bend as Mo
 import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_holds.bend as H
@@ -301,7 +302,7 @@ def first.at(l: Nat, +ts: T.Touches(), +i: U32, h: Ow.Firsts(l, ts), g: Ts.In(T.
 
 # what holds of the touches of the turn
 def Fine(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +p: Bl.Where, +ts: T.Touches()) -> Data:
-  Gc.And(Gc.And(Yes(Mo.Touches.may(Kr.Rule(n9, x, p), ts)), Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts))), Gc.And(Yes(To.All.calm(Ow.Helps(l), ts)), Gc.And(Ow.Firsts(l, ts), Mr.High.all(ts))))
+  Gc.And(Gc.And(Yes(Mo.Touches.may(Kr.Rule(n9, x, p), ts)), Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts))), Gc.And(Yes(To.All.calm(Ow.Helps(l), ts)), Gc.And(Ow.Firsts(l, ts), Mr.High.all(ts))))
 
 # where the lane is
 def Stand(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Ps(), +s: S.Space, +p: Bl.Where) -> Data:
@@ -314,8 +315,8 @@ def high.one(+i: U32, h: Mr.High.one(T.Touch{True{}, 0, i})) -> Gc.Le(16n, U32.t
     case Inr{g}:
       g
 
-def under(+two: Nat, +i: U32, +f: Tr2.Fits(two), +h: Yes(Ls.Touch.may(Gr.U(two), T.Touch{True{}, 0, i}))) -> Gc.Le(1n+U32.to_nat(i), Sl.Slice.links(two)):
-  Tr2.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], i)), Ls.Under(Gr.U(two), i), h))
+def under(+two: Nat, +i: U32, +f: Tr2.Fits(two), +h: Yes(Fi.Touch.may(Gr.U(two), T.Touch{True{}, 0, i}))) -> Gc.Le(1n+U32.to_nat(i), Sl.Slice.links(two)):
+  Tr2.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i)), Ls.Under(Gr.U(two), i), h))
 
 def two.fits(+two: Nat, +ro: Re.Room(two)) -> Tr2.Fits(two):
   Nu.fits.le(Nm.n32(), two, Nat.mul(64n, Sl.Slice.size(two)), Li.lin([two], [], Li.Ex.v{0n}, Li.Ex.mul{64n, Li.Ex.add{Li.Ex.k{256n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}}, {==}, {==}), Rv.fits(two, ro))
@@ -377,7 +378,7 @@ def all.ok(as: St.Stores(), +n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Ce
     case Nil{} _ _:
       Unit{}
     case Con{St.Store{+b, +i, _}, +rest} Tuple{t1, t2} Tuple{+d1, d2}:
-      (store.is(Ow.Helps(l), n9, g, x, l, cs, m, ks, s, p, ts, b, i, few(i, v, b, t1), st, h, d1, {==}, calm.at(ts, Ow.Helps(l), T.Touch{True{}, b, i}, L.fst(Yes(To.All.calm(Ow.Helps(l), ts)), Gc.And(Ow.Firsts(l, ts), Mr.High.all(ts)), L.snd(Gc.And(Yes(Mo.Touches.may(Kr.Rule(n9, x, p), ts)), Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), ts))), Gc.And(Yes(To.All.calm(Ow.Helps(l), ts)), Gc.And(Ow.Firsts(l, ts), Mr.High.all(ts))), h)), d1)),
+      (store.is(Ow.Helps(l), n9, g, x, l, cs, m, ks, s, p, ts, b, i, few(i, v, b, t1), st, h, d1, {==}, calm.at(ts, Ow.Helps(l), T.Touch{True{}, b, i}, L.fst(Yes(To.All.calm(Ow.Helps(l), ts)), Gc.And(Ow.Firsts(l, ts), Mr.High.all(ts)), L.snd(Gc.And(Yes(Mo.Touches.may(Kr.Rule(n9, x, p), ts)), Yes(Fi.Touches.may(Gr.U(N.Prog.two(g)), ts))), Gc.And(Yes(To.All.calm(Ow.Helps(l), ts)), Gc.And(Ow.Firsts(l, ts), Mr.High.all(ts))), h)), d1)),
         all.ok(rest, n9, g, x, l, cs, m, ks, s, p, ts, v, st, h, t2, d2))
 
 # LEMMA. Of the turn from t and v, which touches ts: it writes only what is of the lane

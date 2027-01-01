@@ -7,6 +7,7 @@ import ../../../../Shared/proofs/u32.bend as U3
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/together.bend as T
 import ./lanes_done_like.bend as Dl
 import ./lanes_turn_reads.bend as Re
@@ -388,11 +389,11 @@ def past.if(b: Bool, +links: Nat, +n: Nat, +e: {Nat.is_le(links, n) == b : Bool}
 def not.past(+links: Nat, +n: Nat, h: Yes(Nat.is_le(1n+n, links))) -> Yes(Bool.not(Nat.is_le(links, n))):
   past.if(Nat.is_le(links, n), links, n, {==}, h)
 
-def write.at(a: Bool, +two: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +b: U32, +i: U32, +f: Re.Fits(two), +ea: {U32.is_eq(b, 0) == a : Bool}, m: Yes(Bool.not(a) || Ls.Writes(Gr.U(two), i))) -> Yes(Bool.not(Dl.Is.past(Fr(two, thirty, eight, waits), b, i))):
+def write.at(a: Bool, +two: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +b: U32, +i: U32, +f: Re.Fits(two), +ea: {U32.is_eq(b, 0) == a : Bool}, m: Yes(Bool.not(a) || Fi.Writes(Gr.U(two), i))) -> Yes(Bool.not(Dl.Is.past(Fr(two, thirty, eight, waits), b, i))):
   match a:
     case True{}:
       %Equal.sym(U32, b, 0, U3.u32.eq(b, 0, ea)) : Yes(Bool.not(Dl.Is.past(Fr(two, thirty, eight, waits), _, i)))
-      not.past(Sl.Slice.links(two), U32.to_nat(i), Re.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], i)), Ls.Under(Gr.U(two), i), m)))
+      not.past(Sl.Slice.links(two), U32.to_nat(i), Re.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i)), Ls.Under(Gr.U(two), i), m)))
     case False{}:
       not.of(Dl.Is.past(Fr(two, thirty, eight, waits), b, i), past.no(Fr(two, thirty, eight, waits), b, i, ea))
 
@@ -411,17 +412,17 @@ def alt.r(+free: Bool, +a: Bool, +b: Bool, h: Gc.Alt(No(free), No(a || b))) -> G
       Inr{no.one(b, no.r(a, b, not.of(a || b, e)))}
 
 # LEMMA
-def bar(ts: T.Touches(), +two: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +f: Re.Fits(two), +m: Yes(Ls.Touches.may(Gr.U(two), ts)), +o: Yes(Wr.Reads.own(ts, two, waits)), +t: Gc.Alt(No(thirty), No(Ls.Touches.pages(ts))), +e: Gc.Alt(No(eight), No(Ls.Touches.arrays(ts)))) -> Yes(Dl.Bar(Fr(two, thirty, eight, waits), ts)):
+def bar(ts: T.Touches(), +two: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +f: Re.Fits(two), +m: Yes(Fi.Touches.may(Gr.U(two), ts)), +o: Yes(Wr.Reads.own(ts, two, waits)), +t: Gc.Alt(No(thirty), No(Ls.Touches.pages(ts))), +e: Gc.Alt(No(eight), No(Ls.Touches.arrays(ts)))) -> Yes(Dl.Bar(Fr(two, thirty, eight, waits), ts)):
   match ts:
     case Nil{}:
       {==}
     case Con{T.Touch{False{}, +b, +i}, +rest}:
       +x = {T.Touch{False{}, b, i} : T.Touch}
       K.and.i(Bool.not(Dl.Is.free(Fr(two, thirty, eight, waits), b, i)), Dl.Bar(Fr(two, thirty, eight, waits), rest),
-        read.at(U32.is_eq(b, 0), two, thirty, eight, waits, b, i, {==}, K.and.l(Ls.Touch.may(Gr.U(two), x), Ls.Touches.may(Gr.U(two), rest), m), K.and.l(Wr.Touch.reads(x, two, waits), Wr.Reads.own(rest, two, waits), o), alt.l(thirty, Ls.Touch.pages(x), Ls.Touches.pages(rest), t), alt.l(eight, Ls.Touch.arrays(x), Ls.Touches.arrays(rest), e)),
-        bar(rest, two, thirty, eight, waits, f, K.and.r(Ls.Touch.may(Gr.U(two), x), Ls.Touches.may(Gr.U(two), rest), m), K.and.r(Wr.Touch.reads(x, two, waits), Wr.Reads.own(rest, two, waits), o), alt.r(thirty, Ls.Touch.pages(x), Ls.Touches.pages(rest), t), alt.r(eight, Ls.Touch.arrays(x), Ls.Touches.arrays(rest), e)))
+        read.at(U32.is_eq(b, 0), two, thirty, eight, waits, b, i, {==}, K.and.l(Fi.Touch.may(Gr.U(two), x), Fi.Touches.may(Gr.U(two), rest), m), K.and.l(Wr.Touch.reads(x, two, waits), Wr.Reads.own(rest, two, waits), o), alt.l(thirty, Ls.Touch.pages(x), Ls.Touches.pages(rest), t), alt.l(eight, Ls.Touch.arrays(x), Ls.Touches.arrays(rest), e)),
+        bar(rest, two, thirty, eight, waits, f, K.and.r(Fi.Touch.may(Gr.U(two), x), Fi.Touches.may(Gr.U(two), rest), m), K.and.r(Wr.Touch.reads(x, two, waits), Wr.Reads.own(rest, two, waits), o), alt.r(thirty, Ls.Touch.pages(x), Ls.Touches.pages(rest), t), alt.r(eight, Ls.Touch.arrays(x), Ls.Touches.arrays(rest), e)))
     case Con{T.Touch{True{}, +b, +i}, +rest}:
       +x = {T.Touch{True{}, b, i} : T.Touch}
       K.and.i(Bool.not(Dl.Is.past(Fr(two, thirty, eight, waits), b, i)), Dl.Bar(Fr(two, thirty, eight, waits), rest),
-        write.at(U32.is_eq(b, 0), two, thirty, eight, waits, b, i, f, {==}, K.and.l(Ls.Touch.may(Gr.U(two), x), Ls.Touches.may(Gr.U(two), rest), m)),
-        bar(rest, two, thirty, eight, waits, f, K.and.r(Ls.Touch.may(Gr.U(two), x), Ls.Touches.may(Gr.U(two), rest), m), K.and.r(Wr.Touch.reads(x, two, waits), Wr.Reads.own(rest, two, waits), o), t, e))
+        write.at(U32.is_eq(b, 0), two, thirty, eight, waits, b, i, f, {==}, K.and.l(Fi.Touch.may(Gr.U(two), x), Fi.Touches.may(Gr.U(two), rest), m)),
+        bar(rest, two, thirty, eight, waits, f, K.and.r(Fi.Touch.may(Gr.U(two), x), Fi.Touches.may(Gr.U(two), rest), m), K.and.r(Wr.Touch.reads(x, two, waits), Wr.Reads.own(rest, two, waits), o), t, e))
