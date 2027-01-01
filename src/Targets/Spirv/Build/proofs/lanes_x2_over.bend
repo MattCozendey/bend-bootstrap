@@ -40,6 +40,7 @@ import ./lanes_solo_call.bend as Ca
 import ./lanes_solo_on.bend as Son
 import ./lanes_solo_state.bend as Sst
 import ./lanes_x2.bend as X
+import ./lanes_x2_laws.bend as L
 import ./lanes_x2_zeros.bend as Ze
 
 def MU() -> Data:
@@ -126,6 +127,14 @@ def Ends.early(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs()) -> Type:
 
 def Ends(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs()) -> Type:
   Ends.way(z, s, xs) & Ends.early(z, s, xs)
+
+# only a program that has the input can come to the end of the turn
+def Once(+o: Br.Says, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs()) -> Type:
+  {o == Br.Says.has{} : Br.Says} -> Ends(z, s, xs)
+
+# LAW Ends, for each turn of a session. xs: the responses that the host still has
+def Ends.law() -> Type:
+  @+z: X.Fixed -> @+s: Fl.Step -> @+xs: X.Bs() -> L.Turn.at(z, s, xs) -> Ends(z, s, xs)
 
 def sized(+z: X.Fixed, +v: Mm.Buffers, +cs: Mm.Buffers, h: Sized(z, cs), sh: Fs.Shares(v, cs)) -> Sized(z, v):
   (((+a, (ea, pa)), (+b, (eb, pb))), (+n, (+m, ((en, em), l)))) = h

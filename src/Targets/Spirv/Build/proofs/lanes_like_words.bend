@@ -45,11 +45,11 @@ def New(p: Four, +i: U32) -> Data:
 def Talks(+p: Four) -> Data:
   K.P2(New(p, 0), K.P2(New(p, 3), K.P2(New(p, 4), New(p, 5))))
 
-# the model keeps the others
+# the model keeps the others, or the program never reads them
 def Keep(p: Four, +i: U32) -> Data:
   match p:
     case Four{+m, _, +z, _, _, _, _, _}:
-      Gc.Alt(Yes(Lf.Talk(i)), Is(z, m, i))
+      Gc.Alt(Yes(Lf.Talk(i)), Gc.Alt(Yes(F.Free(i, False{}, False{})), Is(z, m, i)))
 
 def Lane(p: Four, +i: U32) -> Data:
   match p:
@@ -81,13 +81,15 @@ def pick(b: Bool, +p: Four, +i: U32, +e: {U32.is_eq(i, 0) == b : Bool}, h: Yes(L
     case False{}:
       pick.next(U32.is_eq(i, 3), p, i, {==}, (%e : Yes(_ || (U32.is_eq(i, 3) || (U32.is_eq(i, 4) || U32.is_eq(i, 5)))); h), K.p2.fst(New(p, 3), K.P2(New(p, 4), New(p, 5)), K.p2.snd(New(p, 0), K.P2(New(p, 3), K.P2(New(p, 4), New(p, 5))), t)), K.p2.snd(New(p, 3), K.P2(New(p, 4), New(p, 5)), K.p2.snd(New(p, 0), K.P2(New(p, 3), K.P2(New(p, 4), New(p, 5))), t)))
 
-def other(+m: Mm.Buffers, +v: Mm.Buffers, +z: Mm.Buffers, +w: Mm.Buffers, +a: Bool, +b: Bool, +c: Bool, +d: Bool, +i: U32, +n: {Lf.Talk(i) == False{} : Bool}, o: L.Wd(L.Pt{m, v, a, b}, i), x: Gc.Alt(Yes(Lf.Talk(i)), Is(z, m, i)), y: Is(v, w, i)) -> L.Wd(L.Pt{z, w, c, d}, i):
+def other(+m: Mm.Buffers, +v: Mm.Buffers, +z: Mm.Buffers, +w: Mm.Buffers, +a: Bool, +b: Bool, +c: Bool, +d: Bool, +i: U32, +n: {Lf.Talk(i) == False{} : Bool}, o: L.Wd(L.Pt{m, v, a, b}, i), x: Gc.Alt(Yes(Lf.Talk(i)), Gc.Alt(Yes(F.Free(i, False{}, False{})), Is(z, m, i))), y: Is(v, w, i)) -> L.Wd(L.Pt{z, w, c, d}, i):
   match o x:
     case _ Inl{t}:
       K.ft(L.Wd(L.Pt{z, w, c, d}, i), Equal.trans(Bool, True{}, Lf.Talk(i), False{}, Equal.sym(Bool, Lf.Talk(i), True{}, t), n))
-    case Inl{f} Inr{_}:
+    case _ Inr{Inl{f}}:
+      Inl{(%Lf.free.any(i, False{}, False{}, c, d, n) : Yes(_); f)}
+    case Inl{f} Inr{Inr{_}}:
       Inl{(%Lf.free.any(i, a, b, c, d, n) : Yes(_); f)}
-    case Inr{g} Inr{x}:
+    case Inr{g} Inr{Inr{x}}:
       Inr{K.trans3(Mu(), Me.Read(z, 0, i), Me.Read(m, 0, i), Me.Read(v, 0, i), Me.Read(w, 0, i), x, g, y)}
 
 def item(t: Bool, +p: Four, +i: U32, +e: {Lf.Talk(i) == t : Bool}, ts: Talks(p), k: Keep(p, i), o: Old(p, i), y: Lane(p, i)) -> New(p, i):

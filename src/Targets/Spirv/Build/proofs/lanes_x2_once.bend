@@ -212,6 +212,18 @@ def wide.if(b: Bool, +s: U32, +r: U32, +w: U32, +c: U32, +e: {U32.is_eq(w, 0) ==
     case False{}:
       {==}
 
+# and only when it goes on itself
+def same.if(b: Bool, +s: U32, +r: U32, +w: U32, +c: U32, +e: {U32.is_eq(r, 0) == b : Bool}, +h: {Wa.Is.asking(s, r, w, c) == True{} : Bool}) -> {r == 0 : U32}:
+  match b:
+    case True{}:
+      U.u32.eq(r, 0, e)
+    case False{}:
+      +x = {Me.Bit(U32.is_eq(s, 0)) : U32}
+      +y = {U32.and(w, Me.Bit(U32.is_eq(U32.and(c, 7), 0))) : U32}
+      +g = {(%e : {U32.is_ne(U32.and(U32.and(x, Me.Bit(_)), y), 0) == True{} : Bool}; h) : {U32.is_ne(U32.and(U32.and(x, 0), y), 0) == True{} : Bool}}
+      +g1 = {(%zero.right(x) : {U32.is_ne(U32.and(_, y), 0) == True{} : Bool}; g) : {U32.is_ne(U32.and(0, y), 0) == True{} : Bool}}
+      K.ff({r == 0 : U32}, (%Wa.zero.and(y) : {U32.is_ne(_, 0) == True{} : Bool}; g1))
+
 # the word that names the next module: 0, or the 1 that the host said
 def Names(+b: Bool, +w2: Mm.Buffers) -> Data:
   Gc.Alt(Wa.Has(w2, 1, 0), Gc.And(Wa.Has(w2, 1, 1), {b == True{} : Bool}))
@@ -225,17 +237,22 @@ def names(a: Bool, +b: Bool, +w: Mm.Buffers, +w2: Mm.Buffers, +zero: S.Control.i
     case True{} Inr{Tuple{+h, +t}} +e0:
       Inr{Tuple{Equal.trans(MU(), Me.Read(w2, 0, 1), Me.Read(w, 0, 4), Some{1}, e0, h), t}}
 
-def left.if(k: Bool, +b: Bool, +w2: Mm.Buffers, +u: Mm.Buffers, +size: Nat, +ts: T.Touches(), +wd: U32, +hw: Wa.Has(u, G.Wait.wide(), wd), one: {k == True{} : Bool} -> {U32.is_eq(wd, 0) == False{} : Bool}, +nm: Names(b, w2), h: Wa.Ends.if(k, w2, u, size, Con{G.Wait.count(), Wa.Touches.left(ts, Wa.Asks())})) -> X.Word.next(b, w2, u, size):
+def left.asks(+b: Bool, +w2: Mm.Buffers, +u: Mm.Buffers, +size: Nat, +wd: U32, +hw: Wa.Has(u, G.Wait.wide(), wd), +h: Wa.Asked(w2, u, size), one: Gc.And({U32.is_eq(wd, 0) == False{} : Bool}, Wa.Has(w2, 1, 0))) -> X.Word.next(b, w2, u, size):
+  match one:
+    case Tuple{+f, +g}:
+      Inl{Tuple{h, Tuple{Tuple{wd, Tuple{hw, f}}, g}}}
+
+def left.if(k: Bool, +b: Bool, +w2: Mm.Buffers, +u: Mm.Buffers, +size: Nat, +ts: T.Touches(), +wd: U32, +hw: Wa.Has(u, G.Wait.wide(), wd), one: {k == True{} : Bool} -> Gc.And({U32.is_eq(wd, 0) == False{} : Bool}, Wa.Has(w2, 1, 0)), +nm: Names(b, w2), h: Wa.Ends.if(k, w2, u, size, Con{G.Wait.count(), Wa.Touches.left(ts, Wa.Asks())})) -> X.Word.next(b, w2, u, size):
   match k h:
     case True{} h0:
-      Inl{Tuple{h0, Tuple{wd, Tuple{hw, one({==})}}}}
+      left.asks(b, w2, u, size, wd, hw, h0, one({==}))
     case False{} Tuple{l, z}:
       Inr{Tuple{Tuple{Wh.ends.like(w2, u, size, ts, l), z}, nm}}
 
 def left(+b: Bool, +w: Mm.Buffers, +w2: Mm.Buffers, +u: Mm.Buffers, +size: Nat, +ts: T.Touches(), +nm: Names(b, w2), h: Wa.Ends(w, w2, u, size, ts)) -> X.Word.next(b, w2, u, size):
   match h:
-    case (+c, (+s, (+r, (+wd, (_, (_, (_, (_, (+hw, +k))))))))):
-      left.if(Wa.Is.asking(s, r, wd, U32.add(c, 1)), b, w2, u, size, ts, wd, hw, e => wide.if(U32.is_eq(wd, 0), s, r, wd, U32.add(c, 1), {==}, e), nm, k)
+    case (+c, (+s, (+r, (+wd, (_, (_, (_, (+hr, (+hw, +k))))))))):
+      left.if(Wa.Is.asking(s, r, wd, U32.add(c, 1)), b, w2, u, size, ts, wd, hw, +e => Tuple{wide.if(U32.is_eq(wd, 0), s, r, wd, U32.add(c, 1), {==}, e), (%same.if(U32.is_eq(r, 0), s, r, wd, U32.add(c, 1), {==}, e) : Wa.Has(w2, 1, _); hr)}, nm, k)
 
 # what the host writes for the next dispatch is before the end of control
 def ready(+size: Nat, +m: Mm.Buffers, +n: Nat, +rm: Wa.Room(size), +es: {W.Size(Md.Ready(m, n), 0) == Some{Gr.U(size)} : MU()}, z: Ze.Zeros(m)) -> Ze.Zeros(Md.Ready(m, n)):
