@@ -418,4 +418,5 @@ def noted(ys: N.Halfs(), +zs: Noteds(), +c: Nat, +start: Nat, +lim: Nat, +b: Nat
 # LEMMA. c: how many frames the list of the walk has. ys: the forks that the lane noted, and zs: what they are at the call whose frames w has
 def notes(+ys: N.Halfs(), +zs: Noteds(), +c: Nat, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +r: Gc.Regs, +y: S.Lay, +n: Lr.Nums, +ms: Lw.Marks(), +d: Nat, +m: Mem(), +w: Nt.Wd, +v: Mm.Buffers, +t: Mm.Buffers, +q: Nat, +fq: Wa.Fits16(q), +lg: Gc.Le(Nat.add(960n, b), T(q)), +h: Heads(ys, zs, n, ms, d, m, w), +few: Gc.Le(Nat.add(c, Count(zs)), 24n),
   rm: N.Room.now(m, Sp(start, lim, b, old, r, y), c), +re: Real(m, n, ms, v, q), k: N.Notes.kept(ys, c, Sp(start, lim, b, old, r, y), v, t)) -> Done(zs, c, Sp(start, lim, b, old, r, y), n, ms, d, m, w, t, q):
-  noted(ys, zs, c, start, lim, b, old, r, y, n, ms, d, m, w, v, t, q, fq, lg, h, few, rm, re, k)
+  (e, _) = k
+  noted(ys, zs, c, start, lim, b, old, r, y, n, ms, d, m, w, v, t, q, fq, lg, h, few, rm, re, e)

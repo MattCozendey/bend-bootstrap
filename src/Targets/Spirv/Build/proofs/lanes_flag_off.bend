@@ -37,6 +37,7 @@ import ./lanes_flag.bend as Fw
 import ./lanes_flag_deal.bend as Fd
 import ./lanes_flag_tasks.bend as Ft
 import ./lanes_flag_join.bend as Fj
+import ./lanes_flag_others.bend as Fo
 
 def No(b: Bool) -> Data:
   {b == False{} : Bool}
@@ -76,7 +77,7 @@ def buts(+q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +g: N.Prog, +j: Na
       (Ob.cells(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, re, to, tn, Rj.after(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st)),
         (Ft.tasks(None{}, g, q, s, r, e, wd, l, id0, i0, ls, gone, cs, cs2, u, w, st, S.Tasks.rest(ts), sd, hw, hr, h6, Inr{Ob.owned(S.Tasks.rest(ts), l, Ob.help(a, on))}, hv, re, wants(ts, l, id0, no), mb, tsk),
           (Fj.records(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, st, hw, hr, mb, over, re, rr, n1, n2, sa, rc),
-            ((Rj.echo(l, g, q, s, r, e, wd, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, ts, sd, hw, hr, mb, ec), Fj.lanes(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la)),
+            ((Rj.echo(l, g, q, s, r, e, wd, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, ts, sd, hw, hr, mb, re, Fo.works(id0, i0, S.Tasks.owns(ts), h6), ec), Fj.lanes(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la)),
               ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(rd),
                 (Fd.deal.of(g, l, id0, i0, ls, gone, cs, u, w, cs2, ts, q, s, r, e, wd, 1n+l, w0, K.le.refl(1n+l), hw, Fd.behind(g, l, id0, i0, ls, gone, cs, u, w, cs2, ts, pr, h6, st), hr, hv, pr, de),
                   (Ob.reads(j, g, q, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, ck, st, mi, gl, r, hr, ar, p, k, c, rp), (m, Ob.are(j, g, q, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, ck, st, mi, gl, m, p, k, c, tk, pi))))),

@@ -175,16 +175,19 @@ def puts.size(ps: O.Ps(), +c: U32, +m: Mm.Buffers, +u: Mm.Buffers, e: {O.Puts(ps
 
 # The notes of the state are a list of writes
 def Kept(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps()) -> Data:
-  {ps == On.Notes(ys, n, s) : O.Ps()}
+  Gc.And({ps == On.Notes(ys, n, s) : O.Ps()}, Gc.Le(Nat.add(n, List.length(&2, N.Half, ys)), 24n))
 
 def kept.to(+ys: N.Halfs(), +n: Nat, +s: S.Space, +w: Mm.Buffers, +t: Mm.Buffers, h: N.Notes.kept(ys, n, s, w, t)) -> Hp.Ex(O.Ps(), ps => Gc.And(Kept(ys, n, s, ps), {O.Puts(ps, w) == Some{t} : Ms()})):
-  (On.Notes(ys, n, s), ({==}, Equal.trans(Ms(), O.Puts(On.Notes(ys, n, s), w), N.Notes.put(ys, n, s, w), Some{t}, Equal.sym(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), On.notes(ys, n, s, w)), h)))
+  (e, few) = h
+  (On.Notes(ys, n, s), (({==}, few), Equal.trans(Ms(), O.Puts(On.Notes(ys, n, s), w), N.Notes.put(ys, n, s, w), Some{t}, Equal.sym(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), On.notes(ys, n, s, w)), e)))
 
 def kept.back(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps(), +w: Mm.Buffers, +t: Mm.Buffers, k: Kept(ys, n, s, ps), +e: {O.Puts(ps, w) == Some{t} : Ms()}) -> N.Notes.kept(ys, n, s, w, t):
-  Equal.trans(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), Some{t}, On.notes(ys, n, s, w), (%k : {O.Puts(_, w) == Some{t} : Ms()}; e))
+  (+q, few) = k
+  (Equal.trans(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), Some{t}, On.notes(ys, n, s, w), (%q : {O.Puts(_, w) == Some{t} : Ms()}; e)), few)
 
 def frees.of(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps(), +ts: T.Touches(), k: Kept(ys, n, s, ps), h: O.Frees(On.Notes(ys, n, s), ts)) -> O.Frees(ps, ts):
-  %Equal.sym(O.Ps(), ps, On.Notes(ys, n, s), k) : O.Frees(_, ts)
+  (+q, _) = k
+  %Equal.sym(O.Ps(), ps, On.Notes(ys, n, s), q) : O.Frees(_, ts)
   h
 
 # An own word is the same in both

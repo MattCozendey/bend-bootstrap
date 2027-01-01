@@ -53,13 +53,13 @@ import ./lanes_boots_begin.bend as Bg2
 import ./lanes_boots_pass.bend as Bp
 import ./lanes_boots_start.bend as Bs
 import ./lanes_boots_given.bend as Gi
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_boots_opens.bend as Op
 import ./lanes_boots_near.bend as Ne
 import ./lanes_boots_end.bend as En
 import ./lanes_boots_loop.bend as Bl
 import ./lanes_boots_seen.bend as Sn
-import ./lanes_idle_mid.bend as Mi2
+import ./lanes_idle_turned.bend as Mi2
 import ./lanes_solo_turns.bend as Sot
 import ../../../../Compiler/Flow/impl.bend as Fl2
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss2

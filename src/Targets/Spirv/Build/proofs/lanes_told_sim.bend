@@ -113,9 +113,9 @@ def memory(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(two, v, u)) -> {Mm.
     case Tuple{_, Tuple{e, _}}:
       e
 
-def low.of(+two: Nat, +p: Nat, +h: Gc.Le(1n+p, 64n)) -> {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}:
+def low.of(+two: Nat, +p: Nat, +h: Gc.Le(1n+p, 66n)) -> {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}:
   +z = Sl.Slice.links(two)
-  %Equal.sym(Nat, Nat.sub(p, z), 0n, L.low(p, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), K.le.trans(1n+p, 64n, z, h, {==})))) : {Is.link(_) == False{} : Bool}
+  %Equal.sym(Nat, Nat.sub(p, z), 0n, L.low(p, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), K.le.trans(1n+p, 66n, z, h, {==})))) : {Is.link(_) == False{} : Bool}
   {==}
 
 # the first n words, from the word 0 on
@@ -124,7 +124,7 @@ def firsts(n: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u)
     case 0n _:
       Unit{}
     case 1n++p +hn:
-      (same(two, v, u, p, Q.first.lt(two, p, K.le.trans(1n+p, 64n, 128n, hn, {==})), low.of(two, p, hn), s), firsts(p, two, v, u, s, K.le.trans(p, 1n+p, 64n, K.le.succ(p, p, K.le.refl(p)), hn)))
+      (same(two, v, u, p, Q.first.lt(two, p, K.le.trans(1n+p, 64n, 128n, hn, {==})), low.of(two, p, K.le.trans(1n+p, 64n, 66n, hn, {==})), s), firsts(p, two, v, u, s, K.le.trans(p, 1n+p, 64n, K.le.succ(p, p, K.le.refl(p)), hn)))
 
 def status(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u)) -> Q.Status(v, u, 0n):
   Inl{firsts(5n, two, v, u, s, {==})}
@@ -364,12 +364,12 @@ def Many(l: Nat, +two: Nat, +v: Mm.Buffers) -> Data:
       Unit
 
 # then it does not come into the program
-def many.no(+two: Nat, +v: Mm.Buffers, a: S.Link.is(v, two, G.At.mode(), G.Mode.many()), h: Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool}))) -> Empty:
+def many.no(+two: Nat, +v: Mm.Buffers, a: S.Link.is(v, two, G.At.mode(), G.Mode.many()), h: Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat}))) -> Empty:
   match h:
     case Tuple{+m, Tuple{+e, +n}}:
-      K.ft(Empty, (%Equal.sym(U32, G.Mode.many(), m, K.some.inj(U32, G.Mode.many(), m, Equal.trans(Maybe<&2, U32>, Some{G.Mode.many()}, S.Link(v, two, G.At.mode()), Some{m}, Equal.sym(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), Some{G.Mode.many()}, a), e))) : {U32.is_eq(_, G.Mode.many()) == False{} : Bool}; n))
+      K.ff(Empty, Equal.cong(Nat, Bool, z => Nat.is_eq(z, 24n), 0n, 24n, (%Equal.sym(U32, G.Mode.many(), m, K.some.inj(U32, G.Mode.many(), m, Equal.trans(Maybe<&2, U32>, Some{G.Mode.many()}, S.Link(v, two, G.At.mode()), Some{m}, Equal.sym(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), Some{G.Mode.many()}, a), e))) : {Se.Cap.of(_) == 24n : Nat}; n)))
 
-def many.none(l: Nat, +two: Nat, +v: Mm.Buffers, e: {l == 0n : Nat}, mo: Many(l, two, v), h: Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool}))) -> Empty:
+def many.none(l: Nat, +two: Nat, +v: Mm.Buffers, e: {l == 0n : Nat}, mo: Many(l, two, v), h: Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat}))) -> Empty:
   match l e mo:
     case 0n _ a:
       many.no(two, v, a, h)

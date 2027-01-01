@@ -351,7 +351,7 @@ def Zeros(js: List<&2, U32>, +l: Nat) -> Bool:
       Bool.and(Is(U32.add(Start(l), i), 0), Zeros(rest, l))
 
 def Halves() -> List<&2, U32>:
-  [30, 31, 44, 45, 17, 19, 21, 23, 25, 27, 29, 41, 43, 51, 55]
+  [30, 31, 44, 45, 17, 19, 21, 23, 25, 27, 29, 41, 43, 51, 55, 57, 64, 65, 32, 33, 34, 35, 36, 37, 38, 39]
 
 def Reads(js: List<&2, U32>, +l: Nat) -> Data:
   match js:
@@ -374,11 +374,11 @@ def halves(js: List<&2, U32>, +l: Nat, +v: Yes(Slice(l)), +u: Yes(Under(js)), +h
     case Con{+i, +rest}:
       (at(l, i, 0, v, K.and.l(U32.is_lt(i, 512), Under(rest), u), K.and.l(Is(U32.add(Start(l), i), 0), Zeros(rest, l), h)), halves(rest, l, v, K.and.r(U32.is_lt(i, 512), Under(rest), u), K.and.r(Is(U32.add(Start(l), i), 0), Zeros(rest, l), h)))
 
-def blank.of(+l: Nat, h: Reads(Halves(), l)) -> Fc.Blank(Nums(), V(l), Nt.Wd.raw{Nil{}}):
-  (n0, (n1, (g0, (g1, (h0, (h1, (h2, (h3, (h4, (h5, (h6, (h7, (h8, (h9, (ha, _))))))))))))))) = h
-  ((0, (0, (Unit{}, (n0, n1)))), ((0, (0, ((({==}, Unit{}), ({==}, {==})), (g0, g1)))), ((h0, (h1, (h2, (h3, (h4, h5))))), (h6, (h7, (h8, (h9, ha)))))))
+def blank.of(+l: Nat, h: Reads(Halves(), l)) -> Fc.Helper(Nums(), V(l)):
+  (n0, (n1, (g0, (g1, (h0, (h1, (h2, (h3, (h4, (h5, (h6, (h7, (h8, (h9, (ha, (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, (k10, _)))))))))))))))))))))))))) = h
+  (((0, (0, (Unit{}, (n0, n1)))), ((0, (0, ((({==}, Unit{}), ({==}, {==})), (g0, g1)))), ((h0, (h1, (h2, (h3, (h4, h5))))), (h6, (h7, (h8, (h9, ha))))))), (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10)))))))))))
 
-def blank(+l: Nat, +v: Yes(Slice(l)), +h: Yes(Zeros(Halves(), l))) -> Fc.Blank(Nums(), V(l), Nt.Wd.raw{Nil{}}):
+def blank(+l: Nat, +v: Yes(Slice(l)), +h: Yes(Zeros(Halves(), l))) -> Fc.Helper(Nums(), V(l)):
   blank.of(l, halves(Halves(), l, v, {==}, h))
 
 # such a lane, 4 + n, has the epoch 0, the parity 0, and nobody counted that it is away
@@ -469,7 +469,7 @@ def Old.lane(+l: Nat, +v: Mm.Buffers) -> Data:
   Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, 8n, G.At.epoch(), x), Yes(U32.is_lt(x, 1)))), Gc.And(N.Made.before(v, 8n, 1), N.Piece.free(l, Cs(), 1, 2, 3)))
 
 def Lane.kind(+l: Nat) -> Data:
-  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(Bs(), 1n+l, 8n, v), Gc.And(N.Status.right(v), Fc.Blank(Nums(), v, Nt.Wd.raw{Nil{}}))), Gc.Alt(Old.lane(l, v), Gc.And(S.Link.is(v, 8n, G.At.epoch(), 1), N.Lane.has(Turn(), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), v, 1, 2, 3, l)))))
+  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(Bs(), 1n+l, 8n, v), Gc.And(N.Status.right(v), Fc.Helper(Nums(), v))), Gc.Alt(Old.lane(l, v), Gc.And(S.Link.is(v, 8n, G.At.epoch(), 1), N.Lane.has(Turn(), Prog(), 1, 4n, Tasks(), Nil{}, Cs(), Bs(), v, 1, 2, 3, l)))))
 
 # a free lane whose piece is a note. a: that it is one of the notes
 def free(+l: Nat, +v: Yes(Slice(1n+l)), z: Yes(Is(U32.add(Start(1n+l), 0), 0)), e: Yes(Is(U32.add(Start(1n+l), 431), 1)), a: Yes(Is(U32.add(Start(1n+l), 488), 0)), b: Yes(Is(U32.add(Start(1n+l), 401), 0)), b1: Yes(Is(U32.add(Start(1n+l), 428), 0)), b2: Yes(Is(U32.add(Start(1n+l), 429), 0)), c: Yes(Is(U32.add(Start(1n+l), 470), 0)), f: Yes(Is(U32.add(Start(1n+l), 471), 0)), bl: Yes(Zeros(Halves(), 1n+l)),

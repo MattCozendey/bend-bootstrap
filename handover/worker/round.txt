@@ -1,0 +1,55 @@
+THE ROUND: find all gaps now, change the shared text once, then freeze it
+==========================================================================
+
+Why: shared texts changed almost each hour, because each session found its missing facts late. The owner of the project said yes to this plan.
+
+STEP 1. WHOLE LAW FIRST (now, before any other proof)
+  Stop to prove details. For EACH open law of your package write its proof from top to bottom in a file that the solver accepts (0 refused). What you cannot show yet is a named premise (a def ..law() -> Type, taken as an argument). Each premise is one of three kinds:
+    STATE  a clause that a shared text does not say, and that you need
+    OTHER  a law of another package (give its name)
+    MINE   a lemma that you are sure you can prove from what is there
+  For each MINE: read the program and the texts once, and try to break it with an extreme case (list empty, count full, register at its limit, last lane, first lane, no work, no memory, refused pages, second module). If it breaks, it is a STATE gap.
+  For each law of yours that is a premise of others: try to break its text in the same way.
+STEP 2. YOUR LIST
+  Write handover/gaps/<NAME>.txt on your branch (only this file: no one else writes in it), push it, and send the commit id. For each gap:
+    LAW       the law of yours that needs it
+    TEXT      file and def, and the exact new clause in Bend
+    WHY       one line; the counterexample when the old text is false
+    TRUE      why the program keeps it: which place writes the words, and that each other place leaves them
+    MAKERS    which laws have to show it after the change
+  At the end: the premises OTHER and MINE, by name, and how many laws of yours are closed when they hold.
+  If you need nothing, say so in the file.
+STEP 3. ONE CHANGE
+  Main joins the lists, takes out what is there two times, decides, and puts all of it into the base as one change. You repair your own files then.
+STEP 4. FREEZE
+  After that a shared text changes only when somebody shows that it is false, or that a law cannot be proven from it.
+
+SHARED TEXTS: lanes_now, lanes_state, lanes_block, lanes_lane, lanes_lane_call, lanes_stay_ways, lanes_stay_laws, lanes_null_agree, lanes_hops, lanes_hops_more, lanes_ways, lanes_turns, lanes_turns_order, lanes_boots, lanes_solo, lanes_first, lanes_done_parts, lanes_done_told, lanes_behind_goes, lanes_behind_put, lanes_inside_*'s laws that others take, lanes_x2, host/more, host/sure; and every def that two packages use.
+  From now on nobody changes them on their own, but for the list below.
+
+ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends the id; nothing more goes into that commit)
+  1  N.Notes.kept also says: n + (length of ys) <= 24                                        ENTERS
+  2  N.Notes.kept, the zero words of a lane without work (Highs.zero, 64, 65, 32 to 39)      ENTERS
+  3  N.Counted: the word 34 is no more than the pages; Question.now, where the first lane asks for itself: it is equal   COUNTED
+  4  N.Makes says Tells in place of Ends.in; Mt.Goes says Fg.Goes for the first hop          LEAVES
+  5  N.Task.words: word 21 is 0, or Last.given(es)                                           LEAVES
+  6  N.Piece.now: Space.old(s) <= Space.last(s)                                              agent room
+  7  Ag.Root also says From(c0, t, w0, a, bs h0, ds)                                         TOUCH
+  8  B.Near and So.Near also say that control keeps its size                                 agent tail
+  9  B.Idle has Own.is(more, G.Vars(), w); Dp.Jumps: the flags word of a frame jumped to is in the memory   agent ends
+  10 Jump of lanes_hops: a goto to a start with a word or more is goto_one (Around)          agent older
+  11 The guard: clauses that hold for any state stay a law; the clauses on values (sets, ends, counts, frames) go into a run Asked, a premise of Follows.more, with a named open law Asked.law for the real run; Stays.vars without its first case; starts has the start of each function of the program   WALKS (text), agent older (the premise in Ways.hops.law and Ways.law)
+  12 Want.alone: each function of fns is in the program, and Apart                           X2
+  13 Next.call (lanes_block) also says the noted run: Ex r. Lg.run(..) == Lg.Logs(as, r), and Ru.Hop(r, fs) == Ho.tail(..)   ORDER (with lane_law, alone_law, told/, seen_law/)
+  14 Backs without Stays(Phase.code); Ag.Still goes from Ran to Turns                        AWAY
+  15 Turns.law has Fix.lanes(x) and Nm.Fix.fine(x)                                           agent turns
+  16 Ways.order.law asks for the noted run and Ru.Stills(Lg.Helpers(), fs)                   agent turns (done)
+
+  17 Way of lanes_limit: Small(blocks, s, c); with Task.real, Check.real, Ca.Calls and their producers   LIMIT
+  18 Road.at of lanes_boots, status 0 with has: Came(True{}, ..)                             FIVES
+  19 Step.says of a turn: the rule Touches.may; or the depth of d is 0 and the same rule without the words 64 and 65   PARTS
+
+THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
+
+NOT NEEDED. python3 handover/tools/live_laws.py lanes_x2_join,lanes_x2_limit,lanes_x2_given walks from the top law down. These open laws are used by nothing on that way; do not prove them (if you know that one is needed, tell main which def takes it):
+  lanes_behind_slot Aims.law and Runs.law, lanes_below_wrote Wrote.law, lanes_bulk_fn Bulk.fn.law, lanes_quits Quits.law, lanes_saved Saved.law, lanes_solo_enough Enough.law, lanes_touch Touch.law, lanes_boots Done.law, lanes_lane_call Behind.law

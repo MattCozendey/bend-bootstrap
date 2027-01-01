@@ -137,6 +137,10 @@ def blank(+k: Lr.Nums, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w: Nt.Wd, +m:
     case (h1, (h2, (h3, h4))):
       (has(k, w, two, v, u, 15n, 30n, {==}, {==}, m, {==}, {==}, {==}, h1), (has(k, Nt.Wd.num{0n}, two, v, u, 22n, 44n, {==}, {==}, m, {==}, {==}, {==}, h2), (blank.low(two, v, u, m, h3), blank.high(two, v, u, m, h4))))
 
+def helper(+k: Lr.Nums, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Sim(two, v, u), h: Fc.Helper(k, v)) -> Fc.Helper(k, u):
+  (b, (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10))))))))))) = h
+  (blank(k, two, v, u, Nt.Wd.raw{Nil{}}, m, b), (control(two, v, u, 57n, 0, m, {==}, {==}, k0), (control(two, v, u, 64n, 0, m, {==}, {==}, k1), (control(two, v, u, 65n, 0, m, {==}, {==}, k2), (control(two, v, u, 32n, 0, m, {==}, {==}, k3), (control(two, v, u, 33n, 0, m, {==}, {==}, k4), (control(two, v, u, 34n, 0, m, {==}, {==}, k5), (control(two, v, u, 35n, 0, m, {==}, {==}, k6), (control(two, v, u, 36n, 0, m, {==}, {==}, k7), (control(two, v, u, 37n, 0, m, {==}, {==}, k8), (control(two, v, u, 38n, 0, m, {==}, {==}, k9), control(two, v, u, 39n, 0, m, {==}, {==}, k10))))))))))))
+
 def rests(+k: Lr.Nums, ks: S.Cells, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: S.Space, +m: Sim(two, v, u), sh: Sc.Shared.same(u, v), h: N.Room.rests(k, ks, v, x)) -> N.Room.rests(k, ks, u, x):
   match ks sh h:
     case S.Cells{_, _, _, _} Tuple{+i, _} Tuple{a, Tuple{c, Tuple{+p, Tuple{+q, Tuple{d, e}}}}}:

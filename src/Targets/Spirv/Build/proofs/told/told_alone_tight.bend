@@ -4,7 +4,6 @@ import Base
 import ../alone_tight.bend as MeTz
 import ./told_alone_here.bend as HeTz
 import ./told_lanes_block.bend as BlTz
-import ./told_lane_tight.bend as TiTz
 import ../lanes_block.bend as Bl
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Flow/spec.bend as Fs
@@ -21,7 +20,7 @@ def tight.of(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: MeTz.Word
   +side: HeTz.Side(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), out: Ti.Out(ks, w, x, m, new, old, zs)) -> BlTz.Lane.tight(Ss.Fix{y, lq, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, zs):
   (place, (_, (fit, ((end, (eng, least)), (fo, (em, (fl, (room, li)))))))) = side
   (+ys, (stand, (mk, sv))) = out
-  (place, ((ys, (stand, (fit, (end, (eng, (least, (li, (mk, (sv, Unit{}))))))))), (TiTz.far.out(far, g, ks, fo), (em, (fl, room)))))
+  (place, ((ys, (stand, (fit, (end, (eng, (least, (li, (mk, (sv, Unit{}))))))))), (Ti.far.out(far, g, ks, fo), (em, (fl, room)))))
 
 def side.seen(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: MeTz.Words(), +ks: MeTz.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: MeTz.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: MeTz.Spots(), +old: MeTz.Spots(), +zs: Gc.Tree, side: HeTz.Side(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs)) -> Ah.Stand(z => He.Seen(ks, w, x, m, new, old, z), m, zs):
   (_, (seen, _)) = side

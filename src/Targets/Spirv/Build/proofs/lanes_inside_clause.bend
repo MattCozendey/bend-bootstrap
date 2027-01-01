@@ -47,16 +47,12 @@ def Es() -> Data:
 # What the save leaves
 # --------------------
 
-def far(+two: Nat, k: Rl.Links(So.Lk(two))) -> Gc.Le(64n, So.Lk(two)):
-  (_, a) = k
-  a
-
 # a word below the registers that the save does not write
-def low(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +i: Nat, +sz: So.Sized(two, v), +h: Gc.Le(1n+i, 64n), b: {St.Not(Sp.Low(T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc())), 0, Gr.U(i)) == True{} : Bool}) -> {Me.Read(So.Out(two, vs, v), 0, Gr.U(i)) == Me.Read(v, 0, Gr.U(i)) : Mu()}:
+def low(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +i: Nat, +sz: So.Sized(two, v), +h: Gc.Le(1n+i, 66n), b: {St.Not(Sp.Low(T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc())), 0, Gr.U(i)) == True{} : Bool}) -> {Me.Read(So.Out(two, vs, v), 0, Gr.U(i)) == Me.Read(v, 0, Gr.U(i)) : Mu()}:
   +k = So.links.of(two, v, sz)
-  +lo = far(two, k)
+  +lo = {K.le.trans(66n, 128n, So.Lk(two), {==}, K.le.add(128n, Nat.mul(32n, two))) : Gc.Le(66n, So.Lk(two))}
   Equal.trans(Mu(), Me.Read(So.Out(two, vs, v), 0, Gr.U(i)), St.Get(So.Puts(two, vs, v), v, 0, Gr.U(i)), Me.Read(v, 0, Gr.U(i)), St.get(So.Puts(two, vs, v), v, 0, Gr.U(i), So.there(two, vs, v, sz)),
-    Sv.stays(So.Lk(two), T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc()), T.D(vs, G.Ripe()), T.D(vs, G.Ent()), T.D(vs, G.Join()), T.D(vs, G.Spec()), So.Fc.on(two, vs, v), T.D(vs, G.Ready()), Nil{}, v, Gr.U(i), Sv.six.low(So.Lk(two), i, k, K.le.trans(1n+i, 64n, So.Lk(two), h, lo)), b))
+    Sv.stays(So.Lk(two), T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc()), T.D(vs, G.Ripe()), T.D(vs, G.Ent()), T.D(vs, G.Join()), T.D(vs, G.Spec()), So.Fc.on(two, vs, v), T.D(vs, G.Ready()), Nil{}, v, Gr.U(i), Sv.six.low(So.Lk(two), i, k, K.le.trans(1n+i, 66n, So.Lk(two), h, lo)), b))
 
 def six(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +sz: So.Sized(two, v)) -> S.Words.both(6n, v, 0, 0n, So.Out(two, vs, v), 0, 0n):
   (Equal.sym(Mu(), Me.Read(So.Out(two, vs, v), 0, 5), Me.Read(v, 0, 5), low(two, vs, v, 5n, sz, {==}, {==})),
@@ -149,9 +145,9 @@ def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es:
       (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(1n+q, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
         ((held(1n+q, y, ks, cs, s, m, t, w, o, two, se, Unit{}, he), scan(two, t, w, o, se, sc)), wd))))))))))))))))))))
 
-# LEMMA. m: the lane is not in the mode of the many
+# LEMMA. m: in the mode of the lane a collection keeps 24 roots fewer
 def comes(g: N.Prog, +i: N.Far, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +j: Nat, +x: S.Cpu, +u: Mm.Buffers, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +m: U32, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: {i == N.Far.to{j} : N.Far}, h: Ah.Comes.on(g, c, k, cs, s, j, x, u, wm, w),
-  lm: S.Link.is(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), G.At.mode(), m), nm: {U32.is_eq(m, G.Mode.many()) == False{} : Bool}, sl: N.Silent(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g)), ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), wd: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), cs, s)) -> N.Lane.comes.far(Some{i}, g, 0n, None{}, c, Nil{}, cs, s, So.Out(N.Prog.two(g), ws, w)):
+  lm: S.Link.is(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), G.At.mode(), m), nm: {Se.Cap.of(m) == 24n : Nat}, sl: N.Silent(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g)), ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), wd: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), cs, s)) -> N.Lane.comes.far(Some{i}, g, 0n, None{}, c, Nil{}, cs, s, So.Out(N.Prog.two(g), ws, w)):
   match g ei h lm wd:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} ei Tuple{Tuple{mc, Tuple{lo, Tuple{sc, ct}}}, Tuple{sn, wy}} lm wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}

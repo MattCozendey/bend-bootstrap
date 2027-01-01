@@ -58,7 +58,7 @@ def told(+g: N.Prog, +k: Nat, +id: Nat, +b: Bool, +t: U32, +cl: S.Cells, +u: Mm.
 def set(+g: N.Prog, +r: U32, +wd: Nat, +k: Nat, +id: Nat, +b: Bool, +t: U32, +cl: S.Cells, +u: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, +w: Mm.Buffers, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), h: Wrote(g, k, id, b, t, cl, u, bs, ds, w)) -> Gl.Given(g, r, wd, k, id, b, t, cl, u, bs, ds, w):
   match h:
     case Tuple{+hl, Tuple{+ro, Tuple{+tw, Tuple{Tuple{+a, +x}, Tuple{+kp, +hs}}}}}:
-      ((hw, hr), (ro, (tw, (a, (hs, (kp, (ro, (fine(), ({==}, Unit{})))))))))
+      ((hw, hr), (ro, (tw, ((a, x), (hs, (kp, (ro, (fine(), ({==}, Unit{})))))))))
 
 # The cells
 # ---------

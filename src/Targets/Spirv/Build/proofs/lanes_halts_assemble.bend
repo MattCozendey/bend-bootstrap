@@ -6,7 +6,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -123,7 +122,7 @@ def Cells.have(+y: Rt.Layout, +c: Words(), +ks: Spots(), +notes: Spots(), +rest:
 
 # and of the memory m that it sees. bu: the buffers, where the word of the cap is 0
 def Call.have(+y: Rt.Layout, +m: Words(), +c: Words(), +ks: Spots(), +notes: Spots(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +nn: Lr.Nums, +ms: Lw.Marks(), +k: Ss.Call, +ws: Words(), +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +bu: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(N.Stay(Con{Se.Bottom(), List.append(&2, Gc.Spot, ks, notes)}, m, c), Gc.And(Lw.Words(Hr.Zero(m, base), nn, ms, bu, 1, 0n), Gc.And(Mn.Near(start), Gc.Le(start, Nv.Wds.length(Hr.Zero(m, base)))))),
+  Gc.And(Gc.And(N.Stay(Con{Se.Bottom(), List.append(&2, Gc.Spot, ks, notes)}, m, c), Gc.And(Lw.Words(Hr.Zero(m, base), nn, ms, bu, 1, 0n), Gc.And(Mn.Near(start), Om.Reaches(bu, start)))),
     Gc.And(Gc.And(S.Space.at(nn, bu, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)), Gc.And(N.Highs.zero(bu), Gc.And(S.Arrays.at(0n, nn, bu, m, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)), Ah.Flats(m, N.Pages.most())))),
       Gc.And(Gc.And(Ss.T(Ss.Call.is_good(k)), S.Holds.all(m, S.Lay{new, olds}, ks, Ss.Call.trees(k), ws)), Gc.And(N.Noted.fine(xs, k, N.Entries.deep(es, 0n)), Gc.And(N.Room.now(m, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds), N.Task.count(None{}, es, xs)),
         N.Watched.at(S.Watched.entries(es, S.Watched.noted(xs)), m, S.Lay{new, olds}, ks, S.Space.watch(Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds), 0n), N.Call.word(k, ws), List.length(&2, Fl.Frame, S.Call.frames(k))))))))

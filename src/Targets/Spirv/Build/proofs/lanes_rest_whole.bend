@@ -249,13 +249,13 @@ def tasks(+nr: Maybe<&2, N.Far>, ts: Re.Tasks(), +l: Nat, +t: N.Turn, +said: Re.
 # N.Echo.now, of the numbers that it asks for
 def Echo.of(+t: N.Turn, +o: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: Re.Spots(), +ow: Ns(), +op: Ns(), +wa: Ns(), +said: Ns()) -> Data:
   Gc.Alt(S.Link.is(v, two, G.At.echo(), 0), Hp.Ex(Nat, id => Hp.Ex(U32, i => Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n))), Gc.And(S.Link.is(v, two, U32.inc(G.At.echo()), x),
-    Gc.And(Gc.Alt({i == 2 : U32}, {i == 3 : U32}), Gc.And(Gc.Spots.has(notes, id, S.Record.words()), Gc.And(S.Yes(Bool.not(S.Nats.has(ow, id))),
-      Gc.Alt(Gc.And({x == 3 : U32}, Gc.Alt(S.Yes(Bool.not(S.Nats.has(op, id))), N.Taken(t, o, bs, id))),
-        Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(wa, id))))))))))))))
+    Gc.And(Gc.And(Gc.Alt({i == 2 : U32}, {i == 3 : U32}), S.Note.is(bs, id, U32.sub(5, i), x)), Gc.And(Gc.Spots.has(notes, id, S.Record.words()), Gc.And(S.Yes(Bool.not(S.Nats.has(ow, id))),
+      Gc.Alt(Gc.And(Gc.And({x == 3 : U32}, S.Yes(Bool.not(S.Nats.has(said, id)))), Gc.Alt(S.Yes(Bool.not(S.Nats.has(op, id))), N.Taken(t, o, bs, id))),
+        Gc.And({x == 2 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(wa, id)))))))))))))))
 
 # Re.Own.lane, of the same
 def Own.of(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ow: Ns(), +op: Ns(), +wa: Ns(), +busy: Bool, +said: Ns(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
-  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
+  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Helper(N.Prog.nums(g), v))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
     Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), Gc.And(N.Full.right(N.Prog.two(g), v), Gc.And(Echo.of(t, o, N.Prog.two(g), v, bs, N.Cells.notes(cs), ow, op, wa, said),
       Gc.And(Gc.Alt(S.Yes(busy), N.Lane.free(N.Prog.two(g), v, bs, N.Cells.notes(cs), ow, wa, said)), N.Piece.now(g, e, l, cs, bs, v, p, n, c, busy))))))))
 

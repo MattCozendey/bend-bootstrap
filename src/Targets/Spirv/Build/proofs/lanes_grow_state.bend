@@ -365,6 +365,11 @@ def blank(+k: Lr.Nums, +b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.B
     case (h1, (h2, (h3, h4))):
       (L.has(k, w, b, r, two, v, u, 15n, 30n, {==}, {==}, m, {==}, {==}, {==}, h1), (L.has(k, Nt.Wd.num{0n}, b, r, two, v, u, 22n, 44n, {==}, {==}, m, {==}, {==}, {==}, h2), (blank.low(b, r, two, v, u, m, h3), blank.high(b, r, two, v, u, m, h4))))
 
+# z: it is not the first lane, so the host wrote nothing in it
+def helper(+k: Lr.Nums, +b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), +z: Q.Sim(False{}, r, two, v, u), h: Fc.Helper(k, v)) -> Fc.Helper(k, u):
+  (b0, (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10))))))))))) = h
+  (blank(k, b, r, two, v, u, Nt.Wd.raw{Nil{}}, m, b0), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 57), Me.Read(v, 0, 57), Some{0}, Q.same(False{}, r, two, v, u, 57n, Q.first.lt(two, 57n, {==}), {==}, z), k0), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 64), Me.Read(v, 0, 64), Some{0}, Q.same(False{}, r, two, v, u, 64n, Q.first.lt(two, 64n, {==}), {==}, z), k1), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 65), Me.Read(v, 0, 65), Some{0}, Q.same(False{}, r, two, v, u, 65n, Q.first.lt(two, 65n, {==}), {==}, z), k2), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 32), Me.Read(v, 0, 32), Some{0}, Q.same(False{}, r, two, v, u, 32n, Q.first.lt(two, 32n, {==}), {==}, z), k3), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 33), Me.Read(v, 0, 33), Some{0}, Q.same(False{}, r, two, v, u, 33n, Q.first.lt(two, 33n, {==}), {==}, z), k4), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 34), Me.Read(v, 0, 34), Some{0}, Q.same(False{}, r, two, v, u, 34n, Q.first.lt(two, 34n, {==}), {==}, z), k5), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 35), Me.Read(v, 0, 35), Some{0}, Q.same(False{}, r, two, v, u, 35n, Q.first.lt(two, 35n, {==}), {==}, z), k6), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 36), Me.Read(v, 0, 36), Some{0}, Q.same(False{}, r, two, v, u, 36n, Q.first.lt(two, 36n, {==}), {==}, z), k7), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 37), Me.Read(v, 0, 37), Some{0}, Q.same(False{}, r, two, v, u, 37n, Q.first.lt(two, 37n, {==}), {==}, z), k8), (Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 38), Me.Read(v, 0, 38), Some{0}, Q.same(False{}, r, two, v, u, 38n, Q.first.lt(two, 38n, {==}), {==}, z), k9), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 39), Me.Read(v, 0, 39), Some{0}, Q.same(False{}, r, two, v, u, 39n, Q.first.lt(two, 39n, {==}), {==}, z), k10))))))))))))
+
 def room(+k: Lr.Nums, +b: Bool, +r: Q.Host, +two: Nat, +e: U32, +l: Nat, +ks: S.Cells, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), h: N.Room.idle(k, two, e, l, ks, v)) -> N.Room.idle(k, two, e, l, ks, u):
   match h:
     case Inl{Tuple{a, c}}:
@@ -475,12 +480,12 @@ def echo(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat
   match h:
     case Inl{a}:
       Inl{Q.link(b, r, N.Prog.two(g), v, u, 104n, 0, m, {==}, {==}, a)}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Inl{Tuple{a6, Inl{a7}}}}}}}}}}}}:
-      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), (a3, (a4, (a5, Inl{(a6, Inl{a7})}))))))))}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Inl{Tuple{a6, Inr{a7}}}}}}}}}}}}:
-      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), (a3, (a4, (a5, Inl{(a6, Inr{taken(g, q, s, e, w, o, l, r, bs, cs, id, n, hw, ho, a7)})}))))))))}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Inr{a6}}}}}}}}}}:
-      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), (a3, (a4, (a5, Inr{a6}))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, b3}, Tuple{a4, Tuple{a5, Inl{Tuple{a6, Inl{a7}}}}}}}}}}}}:
+      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), ((a3, L.note(bs, cs, id, U32.sub(5, i), x, memory(l, r, N.Prog.two(g), bs, cs, n), b3)), (a4, (a5, Inl{(a6, Inl{a7})}))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, b3}, Tuple{a4, Tuple{a5, Inl{Tuple{a6, Inr{a7}}}}}}}}}}}}:
+      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), ((a3, L.note(bs, cs, id, U32.sub(5, i), x, memory(l, r, N.Prog.two(g), bs, cs, n), b3)), (a4, (a5, Inl{(a6, Inr{taken(g, q, s, e, w, o, l, r, bs, cs, id, n, hw, ho, a7)})}))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, b3}, Tuple{a4, Tuple{a5, Inr{a6}}}}}}}}}}:
+      Inr{(id, (i, (x, (Q.link(b, r, N.Prog.two(g), v, u, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a1), (Q.link(b, r, N.Prog.two(g), v, u, 105n, x, m, {==}, {==}, a2), ((a3, L.note(bs, cs, id, U32.sub(5, i), x, memory(l, r, N.Prog.two(g), bs, cs, n), b3)), (a4, (a5, Inr{a6}))))))))}
 
 # the two words of the entry k
 def entry.first(+b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +k: Nat, +x: U32, +m: Q.Sim(b, r, two, v, u), +hk: Gc.Le(1n+k, 8n), h: S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(k))), x)) -> S.Link.is(u, two, Gr.U(Nat.add(64n, Nat.double(k))), x):
@@ -571,11 +576,11 @@ def knows(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Na
     case Inr{Tuple{a, a1}}:
       Inr{(Q.link(b, r, N.Prog.two(g), v, u, 47n, e, m, {==}, {==}, a), has(g, q, s, e, w, o, l, r, b, v, u, bs, cs, ts, said, ks, p, k, c, i, n, hw, ho, m, a1))}
 
-def lane(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Q.Host, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +ts: Tasks(), +said: Nats(), +ks: S.Cells, +p: U32, +k: U32, +c: U32, +i: Nat, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o), +hi: {Nat.is_lt(1n+i, 64n) == True{} : Bool}, +vv: S.View.of(bs, 1n+i, N.Prog.two(g), v), +x: N.Status.right(v), +bk: Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}),
-  h: Knows(N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, g, e, o, ts, said, ks, bs, v, p, k, c, i), z: Q.Seen(Nat.is_eq(1n+i, l), r, 1n+i, N.Prog.two(g), v, cs)) -> Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(S.View.of(cs, 1n+i, N.Prog.two(g), u), Gc.And(N.Status.right(u), Fc.Blank(N.Prog.nums(g), u, Nt.Wd.raw{Nil{}}))), Knows(N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, g, e, o, ts, said, ks, cs, u, p, k, c, i))):
+def lane(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Q.Host, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +ts: Tasks(), +said: Nats(), +ks: S.Cells, +p: U32, +k: U32, +c: U32, +i: Nat, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o), +hi: {Nat.is_lt(1n+i, 64n) == True{} : Bool}, +vv: S.View.of(bs, 1n+i, N.Prog.two(g), v), +x: N.Status.right(v), +bk: Fc.Helper(N.Prog.nums(g), v),
+  h: Knows(N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, g, e, o, ts, said, ks, bs, v, p, k, c, i), z: Q.Seen(Nat.is_eq(1n+i, l), r, 1n+i, N.Prog.two(g), v, cs)) -> Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(S.View.of(cs, 1n+i, N.Prog.two(g), u), Gc.And(N.Status.right(u), Fc.Helper(N.Prog.nums(g), u))), Knows(N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, g, e, o, ts, said, ks, cs, u, p, k, c, i))):
   match z:
     case (+u, (+vw, +m)):
-      (u, ((vw, (right(v, u, Q.status(False{}, r, N.Prog.two(g), v, u, zero(1n+i, l, r, N.Prog.two(g), bs, cs, v, u, n, m)), x), blank(N.Prog.nums(g), Nat.is_eq(1n+i, l), r, N.Prog.two(g), v, u, Nt.Wd.raw{Nil{}}, m, bk))), knows(g, q, s, e, w, o, l, r, Nat.is_eq(1n+i, l), v, u, bs, cs, ts, said, ks, p, k, c, i, n, hw, ho, m, h)))
+      (u, ((vw, (right(v, u, Q.status(False{}, r, N.Prog.two(g), v, u, zero(1n+i, l, r, N.Prog.two(g), bs, cs, v, u, n, m)), x), helper(N.Prog.nums(g), Nat.is_eq(1n+i, l), r, N.Prog.two(g), v, u, m, zero(1n+i, l, r, N.Prog.two(g), bs, cs, v, u, n, m), bk))), knows(g, q, s, e, w, o, l, r, Nat.is_eq(1n+i, l), v, u, bs, cs, ts, said, ks, p, k, c, i, n, hw, ho, m, h)))
 
 def lanes(j: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Q.Host, +bs: Mm.Buffers, +cs: Mm.Buffers, +ts: Tasks(), +said: Nats(), +ks: S.Cells, +p: U32, +k: U32, +c: U32, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o), +hj: Gc.Le(1n+j, 64n), h: N.Lanes.now(j, N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, g, e, o, ts, said, ks, bs, p, k, c)) ->
   N.Lanes.now(j, N.Turn{g, q, s, Me.Bit(Q.Bank(r)), e, w}, g, e, o, ts, said, ks, cs, p, k, c):

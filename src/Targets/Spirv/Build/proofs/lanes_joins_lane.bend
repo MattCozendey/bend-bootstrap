@@ -26,6 +26,7 @@ import ./lanes_rest_view.bend as V
 import ./lanes_rest_word.bend as Wo
 import ./lanes_fewer.bend as Fw
 import ./lanes_rest_others.bend as Ro
+import ./lanes_echo_half.bend as Eh
 import ./lanes_rest_slots.bend as Sx
 import ./lanes_goes.bend as Go
 import ./lanes_start_saved.bend as Ns2
@@ -60,14 +61,14 @@ def buf(+g: N.Prog, +ps: Spots(), +l: Nat, +cs: S.Cells, +ds: S.Cells, +u: Mm.Bu
   (_, b) = k
   (b, (ro, (Unit{}, Unit{})))
 
-def echo(+g: N.Prog, +ps: Spots(), +l: Nat, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ro: Re.Room(N.Prog.two(g)), +k: Stays(g, l, ps, cs, u, w), +ts: Ts(), +said: Ns(), +notes: Spots(), +two: Nat, +v: Mm.Buffers, +x: Mm.Buffers,
-  +e4: {S.Link(x, two, G.At.echo()) == S.Link(v, two, G.At.echo()) : Maybe<&2, U32>}, +e5: {S.Link(x, two, U32.inc(G.At.echo())) == S.Link(v, two, U32.inc(G.At.echo())) : Maybe<&2, U32>}, h: N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, two, v, u, notes, ts, said)) -> N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, two, x, w, notes, ts, said):
+def echo(+g: N.Prog, +ps: Spots(), +l: Nat, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +ro: Re.Room(N.Prog.two(g)), +k: Stays(g, l, ps, cs, u, w), +ts: Ts(), +said: Ns(), +two: Nat, +v: Mm.Buffers, +x: Mm.Buffers,
+  +e4: {S.Link(x, two, G.At.echo()) == S.Link(v, two, G.At.echo()) : Maybe<&2, U32>}, +e5: {S.Link(x, two, U32.inc(G.At.echo())) == S.Link(v, two, U32.inc(G.At.echo())) : Maybe<&2, U32>}, h: N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, two, v, u, N.Cells.notes(cs), ts, said)) -> N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, two, x, w, N.Cells.notes(cs), ts, said):
   match h:
     case Inl{a}:
       Inl{Equal.trans(Maybe<&2, U32>, S.Link(x, two, G.At.echo()), S.Link(v, two, G.At.echo()), Some{0}, e4, a)}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+y, Tuple{a, Tuple{b, Tuple{c, Tuple{n, Tuple{d, z}}}}}}}}}:
-      Inr{(id, (i, (y, (Equal.trans(Maybe<&2, U32>, S.Link(x, two, G.At.echo()), S.Link(v, two, G.At.echo()), Some{U32.add(S.Bytes(id), U32.shln(i, 2n))}, e4, a), (Equal.trans(Maybe<&2, U32>, S.Link(x, two, U32.inc(G.At.echo())), S.Link(v, two, U32.inc(G.At.echo())), Some{y}, e5, b), (c, (n, (d,
-        Ro.last(g, l, Nil{}, Nil{}, Nil{}, cs, ds, u, w, q, s, r, e, wd, o, ho, hw, hr, id, buf(g, ps, l, cs, ds, u, w, ro, k), ts, {y == 3 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id)))), z)))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+y, Tuple{a, Tuple{b, Tuple{c, Tuple{+n, Tuple{d, z}}}}}}}}}:
+      Inr{(id, (i, (y, (Equal.trans(Maybe<&2, U32>, S.Link(x, two, G.At.echo()), S.Link(v, two, G.At.echo()), Some{U32.add(S.Bytes(id), U32.shln(i, 2n))}, e4, a), (Equal.trans(Maybe<&2, U32>, S.Link(x, two, U32.inc(G.At.echo())), S.Link(v, two, U32.inc(G.At.echo())), Some{y}, e5, b), (Eh.quiet(g, l, Nil{}, cs, u, w, id, i, y, Ro.buf.keeps(g, l, Nil{}, Nil{}, Nil{}, cs, ds, u, w, buf(g, ps, l, cs, ds, u, w, ro, k)), he, n, c), (n, (d,
+        Ro.last(g, l, Nil{}, Nil{}, Nil{}, cs, ds, u, w, q, s, r, e, wd, o, ho, hw, hr, id, buf(g, ps, l, cs, ds, u, w, ro, k), ts, Gc.And({y == 3 : U32}, S.Yes(Bool.not(S.Nats.has(said, id)))), Gc.And({y == 2 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id))))), z)))))))))}
 
 # The first lane
 # --------------
@@ -91,7 +92,7 @@ def not.new(+w: Mm.Buffers, +two: Nat, +m: U32, h: {m == G.Mode.many() : U32}) -
   Inl{{==}}
 
 # LEMMA. ts, us: the tasks before and after
-def root(+g: N.Prog, +ps: Spots(), +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ro: Re.Room(N.Prog.two(g)), +k: Stays(g, 0n, ps, cs, u, w), +a: S.All, +b: S.All, +m: U32, +p: U32, +n: U32, +c: U32, nw: N.New.now(w, N.Prog.two(g), m), +nt: {N.Cells.notes(ds) == N.Cells.notes(cs) : Spots()}, +sa: {N.All.said(a) == N.All.said(b) : List<&2, S.Said>},
+def root(+g: N.Prog, +ps: Spots(), +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +ro: Re.Room(N.Prog.two(g)), +k: Stays(g, 0n, ps, cs, u, w), +a: S.All, +b: S.All, +m: U32, +p: U32, +n: U32, +c: U32, nw: N.New.now(w, N.Prog.two(g), m), +nt: {N.Cells.notes(ds) == N.Cells.notes(cs) : Spots()}, +sa: {N.All.said(a) == N.All.said(b) : List<&2, S.Said>},
   +sm: Fw.Few(N.All.tasks(a), N.All.tasks(b)), +bu: S.Yes(S.Nats.has(S.Tasks.lanes(N.All.tasks(b)), 0n)), h: N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n, N.Prog.two(g), u, u, N.Cells.notes(cs), N.All.tasks(a), S.Said.ids(N.All.said(a))), f: N.Echo.first(1n, u, N.Prog.two(g), r)) ->
   Al.Slot.own(0n, N.Turn{g, q, s, r, e, wd}, g, e, b, ds, w, r, m, p, n, c):
   +two = N.Prog.two(g)
@@ -99,7 +100,7 @@ def root(+g: N.Prog, +ps: Spots(), +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +
   +e4 = {first(g, ps, cs, u, w, G.At.echo(), {==}, {==}, ro, k) : {S.Link(w, two, G.At.echo()) == S.Link(u, two, G.At.echo()) : Maybe<&2, U32>}}
   +e5 = {first(g, ps, cs, u, w, U32.inc(G.At.echo()), {==}, {==}, ro, k) : {S.Link(w, two, U32.inc(G.At.echo())) == S.Link(u, two, U32.inc(G.At.echo())) : Maybe<&2, U32>}}
   (((%Equal.sym(Spots(), N.Cells.notes(ds), N.Cells.notes(cs), nt) : N.Echo.now(t, 1n, two, w, w, _, N.All.tasks(b), S.Said.ids(N.All.said(b))); (%sa : N.Echo.now(t, 1n, two, w, w, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(_));
-    Fw.echo(t, 1n, two, w, w, N.Cells.notes(cs), N.All.tasks(a), N.All.tasks(b), S.Said.ids(N.All.said(a)), sm, echo(g, ps, 0n, cs, ds, u, w, q, s, r, e, wd, 1n, {==}, hw, hr, ro, k, N.All.tasks(a), S.Said.ids(N.All.said(a)), N.Cells.notes(cs), two, u, w, e4, e5, h)))), Inl{bu}), (nw, echo.first(g, u, w, r, e4, f)))
+    Fw.echo(t, 1n, two, w, w, N.Cells.notes(cs), N.All.tasks(a), N.All.tasks(b), S.Said.ids(N.All.said(a)), sm, echo(g, ps, 0n, cs, ds, u, w, q, s, r, e, wd, 1n, {==}, hw, hr, he, ro, k, N.All.tasks(a), S.Said.ids(N.All.said(a)), two, u, w, e4, e5, h)))), Inl{bu}), (nw, echo.first(g, u, w, r, e4, f)))
 
 # Another lane
 # ------------
@@ -148,7 +149,7 @@ def piece(+g: N.Prog, +ps: Spots(), +e: U32, +i: Nat, cs: S.Cells, +mm: List<&2,
       Inl{((Js.links(1n+i, N.Prog.two(g), ps, u, w, v, x, G.At.made(), U32.inc(e), {==}, {==}, vw, a), l), (s2, (Ns2.put.of(ss, 1n+i, s2, K.eq.refl(1n+i)),
         ((%Equal.sym(Spots(), S.Space.spans(N.Prog.layout(g), s2), S.Space.spans(N.Prog.layout(g), s), spans(N.Prog.layout(g), s, s2, kp)) : N.Piece.has(N.Piece.spot(i, p, c), _, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), kept.last(s, s2, kp)) : N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(N.Prog.layout(g), s), _); (%q : N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(N.Prog.layout(g), _), N.Space.last(_)); f))),
           (((%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), olds(s, s2, kept.same(s, s2, kp))) : S.Control.is(x, G.Reg.old(), S.Bytes(_)); (%q : S.Control.is(x, G.Reg.old(), S.Bytes(N.Space.old(_))); Js.zero(1n+i, N.Prog.two(g), ps, u, w, v, x, 42n, (Inr{{==}}, {==}), S.Bytes(N.Space.old(t)), vw, o))),
-            (%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), olds(s, s2, kept.same(s, s2, kp))) : Gc.Le(1n+_, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), kept.last(s, s2, kp)) : Gc.Le(1n+N.Space.old(s), _); (%q : Gc.Le(1n+N.Space.old(_), N.Space.last(_)); o1)))), Inl{b})))))}
+            (%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), olds(s, s2, kept.same(s, s2, kp))) : Gc.Le(_, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), kept.last(s, s2, kp)) : Gc.Le(N.Space.old(s), _); (%q : Gc.Le(N.Space.old(_), N.Space.last(_)); o1)))), Inl{b})))))}
     case S.Cells{+m, +shown, +notes, +ss} Inr{Tuple{_, Tuple{z, _}}}:
       none.not(N.Piece.now(g, e, i, S.Cells{mm, shown, notes, P.Lanes.put(ss, 1n+i, s2)}, w, x, p, k, c, b2), s, S.Spaces.of(ss, 1n+i), sp, z)
 
@@ -167,7 +168,7 @@ def stays.thin(+g: N.Prog, +ps: Spots(), +l: Nat, +cs: S.Cells, +u: Mm.Buffers, 
   a
 
 # LEMMA. x, mm: what the lane sees, and the memory, after the turn
-def lane(+g: N.Prog, +ps: Spots(), +i: Nat, +cs: S.Cells, +mm: List<&2, Nt.Wd>, +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +st: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hl: Gc.Le(2n+i, 64n), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ro: Re.Room(N.Prog.two(g)), +k: Stays(g, 1n+i, ps, cs, u, w), +a: S.All, +b: S.All, +m: U32, +p: U32, +n: U32, +c: U32, +sa: {N.All.said(a) == N.All.said(b) : List<&2, S.Said>},
+def lane(+g: N.Prog, +ps: Spots(), +i: Nat, +cs: S.Cells, +mm: List<&2, Nt.Wd>, +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +st: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hl: Gc.Le(2n+i, 64n), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +ro: Re.Room(N.Prog.two(g)), +k: Stays(g, 1n+i, ps, cs, u, w), +a: S.All, +b: S.All, +m: U32, +p: U32, +n: U32, +c: U32, +sa: {N.All.said(a) == N.All.said(b) : List<&2, S.Said>},
   +sm: Fw.Few(N.All.tasks(a), N.All.tasks(b)), +bu: S.Yes(S.Nats.has(S.Tasks.lanes(N.All.tasks(b)), 1n+i)), +sp: {S.Spaces.of(N.Cells.lanes(cs), 1n+i) == Some{s} : Maybe<&2, S.Space>}, +kp: Kept(s, s2), +x: Mm.Buffers, +y: S.View.of(w, 1n+i, N.Prog.two(g), x), h: Re.Own.lane(N.Turn{g, q, st, r, e, wd}, g, e, 2n+i, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, u, p, n, c, i)) ->
   Al.Slot.own(1n+i, N.Turn{g, q, st, r, e, wd}, g, e, b, Ns2.Now(1n+i, cs, mm, s2), w, r, m, p, n, c):
   match h:
@@ -177,8 +178,8 @@ def lane(+g: N.Prog, +ps: Spots(), +i: Nat, +cs: S.Cells, +mm: List<&2, Nt.Wd>, 
       +two = N.Prog.two(g)
       +t = {N.Turn{g, q, st, r, e, wd} : N.Turn}
       +vw = {((hl, ro), (stays.thin(g, ps, 1n+i, cs, u, w, k), (vo, y))) : Js.Views(1n+i, two, ps, u, w, v, x)}
-      (x, ((y, (Js.status(1n+i, two, ps, u, w, v, x, vw, sr), Js.blank(1n+i, two, ps, u, w, v, x, N.Prog.nums(g), Nt.Wd.raw{Nil{}}, vw, bl))), Inr{(Js.links(1n+i, two, ps, u, w, v, x, G.At.epoch(), e, {==}, {==}, vw, ep), (Js.full(1n+i, two, ps, u, w, v, x, vw, fr),
+      (x, ((y, (Js.status(1n+i, two, ps, u, w, v, x, vw, sr), Js.helper(1n+i, two, ps, u, w, v, x, N.Prog.nums(g), vw, bl))), Inr{(Js.links(1n+i, two, ps, u, w, v, x, G.At.epoch(), e, {==}, {==}, vw, ep), (Js.full(1n+i, two, ps, u, w, v, x, vw, fr),
         ((%Equal.sym(Spots(), N.Cells.notes(Ns2.Now(1n+i, cs, mm, s2)), N.Cells.notes(cs), notes.now(1n+i, cs, mm, s2)) : N.Echo.now(t, 2n+i, two, x, w, _, N.All.tasks(b), S.Said.ids(N.All.said(b))); (%sa : N.Echo.now(t, 2n+i, two, x, w, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(_));
-          Fw.echo(t, 2n+i, two, x, w, N.Cells.notes(cs), N.All.tasks(a), N.All.tasks(b), S.Said.ids(N.All.said(a)), sm, echo(g, ps, 1n+i, cs, Ns2.Now(1n+i, cs, mm, s2), u, w, q, st, r, e, wd, 2n+i, K.le.refl(2n+i), hw, hr, ro, k, N.All.tasks(a), S.Said.ids(N.All.said(a)), N.Cells.notes(cs), two, v, x,
+          Fw.echo(t, 2n+i, two, x, w, N.Cells.notes(cs), N.All.tasks(a), N.All.tasks(b), S.Said.ids(N.All.said(a)), sm, echo(g, ps, 1n+i, cs, Ns2.Now(1n+i, cs, mm, s2), u, w, q, st, r, e, wd, 2n+i, K.le.refl(2n+i), hw, hr, he, ro, k, N.All.tasks(a), S.Said.ids(N.All.said(a)), two, v, x,
             Js.link(1n+i, two, ps, u, w, v, x, G.At.echo(), {==}, {==}, vw), Js.link(1n+i, two, ps, u, w, v, x, U32.inc(G.At.echo()), {==}, {==}, vw), ec)))),
         (Inl{bu}, piece(g, ps, e, i, cs, mm, u, w, v, x, p, n, c, S.Nats.has(S.Tasks.lanes(N.All.tasks(a)), 1n+i), S.Nats.has(S.Tasks.lanes(N.All.tasks(b)), 1n+i), bu, s, s2, sp, kp, vw, pc)))))}))
