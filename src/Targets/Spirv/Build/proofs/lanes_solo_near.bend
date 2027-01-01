@@ -96,7 +96,7 @@ def first(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose
       Inl{call.not(g, x, l, c, z, v, cs, as, zh, vh, hh, bs, r, d, z2, u, hs, know.blocks(last, g, x, l, z, v, as, zh, vh, hh, kn), j, lt, tr, i, nx)}
     case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, Inr{+j}}, +lt}, Tuple{+tr, Tuple{+al, Tuple{Tuple{nx, _}, s}}}}}}}}}}}:
       first.call(r, q, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, d, z2, u, hs, j, lt, tr, al, nx, s, i, kn)
-    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, b}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, Tuple{_, +wy}}, s}}}}}}}}}}}:
+    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, Tuple{_, b}}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, Tuple{_, +wy}}, s}}}}}}}}}}}:
       Inr{Nx.end(w, r, q, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, z2, u, hs, tr, y, al, s, wy, kn, a, b)}
 
 # Cuts of the way

@@ -220,8 +220,8 @@ def aged(+l: Nat, +nn: U32, +vs0: Xs(), +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat,
 
 def runs.of(+n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +us: Xs(), +v: Mm.Buffers, +u1: Mm.Buffers, +c: S.Cells, +s: S.Space, +w: Nt.Wd, +at: U32, +ws: Xs(), +u: Mm.Buffers, +m: List<&2, Nt.Wd>, +xs: Xs(), +y: Mm.Buffers, +m2: List<&2, Nt.Wd>, h: Ep.Facts(n, ms, two, top, id, o, fs, us, v, u1, c, s, w, at, ws, u, m, xs, y, m2)) ->
   Gc.And(Gc.And(J.Sets(us, ws, E.Enter.vars()), Gc.And(J.Sets(Ee.Runs(ws), xs, J.Top.vars()), J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))]))), Gc.And(J.Runs(G.Enter(), us, v, ws, u), Gc.And(E.Works(id, o, fs, ws, u, n, ms, two, S.Cells.with(c, m), s), Gc.And(S.Vars.has(ws, G.Ripe(), 1), Gc.And(S.Vars.has(ws, G.Ready(), 0), S.Link.is(u, two, 17, 1)))))):
-  (_, (_, (_, (_, (_, (_, (a, (b, (d, (_, r)))))))))) = h
-  ((a, (b, d)), r)
+  (_, (_, (_, (_, (_, (_, (a, (b, (d, (_, (e, (f, (g, (j, (k, _))))))))))))))) = h
+  ((a, (b, d)), (e, (f, (g, (j, k)))))
 
 def join(+l: Nat, +nn: U32, +vs0: Xs(), +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +us: Xs(), +v: Mm.Buffers, +bs: Mm.Buffers, +c: S.Cells, +s: S.Space, +u1: Mm.Buffers, +w: Nt.Wd, +at: U32, +b: Bool, +me: U32, +md: U32, +lt: U32, +fl: U32, +p: Nat, +ws: Xs(), +u: Mm.Buffers, +m: List<&2, Nt.Wd>, +xs: Xs(), +y: Mm.Buffers, +m2: List<&2, Nt.Wd>,
   +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), +nz: {U32.is_eq(me, 0) == False{} : Bool}, +hs: {U32.is_ne(Cd.Low8(Ep.Space.start(s)), 0) == True{} : Bool}, +fi: A.Areas.fine(O.Areas(Ln.Halves(two), id)), +ft: A.Areas.fine(Tw.Rs(two, Ar.Watch(s))), +ba: Sc.Based(us, Ln.Start(l, two)), +ru: L.Room(us), +ko: L.Has.all(V.Un(Ep.Old(Ln.Start(l, two), b, me, md, lt, fl), To.Rs(two)), us), +first: {T.Code(X.First(), nn, vs0, bs) == T.Code(G.Enter(), nn, us, bs) : End()},

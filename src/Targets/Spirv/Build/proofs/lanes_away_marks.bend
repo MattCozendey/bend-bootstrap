@@ -43,6 +43,10 @@ def Mu() -> Data:
 def link(+two: Nat, +cs: Mm.Buffers, +ds: Mm.Buffers, +q: U32, +x: U32, +sm: Sw.Small(two), +m: {Fw.Misses(Lw.Marks.places(), Fw.Spot.link{q}) == True{} : Bool}, +w: Wrote(two, cs, ds), h: S.Link.is(cs, two, q, x)) -> S.Link.is(ds, two, q, x):
   Equal.trans(Mu(), S.Link(ds, two, q), S.Link(cs, two, q), Some{x}, Fw.same(Lw.Marks.places(), Fw.Spot.link{q}, two, 0, cs, ds, sm, m, w), h)
 
+# LEMMA. A word of another buffer
+def read(+two: Nat, +cs: Mm.Buffers, +ds: Mm.Buffers, +c: U32, +j: U32, +k: {Fw.No.buffer(Lw.Marks.places(), c) == True{} : Bool}, +w: Wrote(two, cs, ds)) -> {Me.Read(ds, c, j) == Me.Read(cs, c, j) : Mu()}:
+  Equal.sym(Mu(), Me.Read(cs, c, j), Me.Read(ds, c, j), Fk.read.same(cs, ds, c, j, Fw.whole(Lw.Marks.places(), Lw.Symbols(Lw.Rel(two), 0), cs, ds, c, k, w)))
+
 def note(+two: Nat, +cs: Mm.Buffers, +ds: Mm.Buffers, +id: Nat, +q: U32, +x: U32, +w: Wrote(two, cs, ds), h: S.Note.is(cs, id, q, x)) -> S.Note.is(ds, id, q, x):
   Equal.trans(Mu(), Me.Read(ds, 1, U32.add(Ls.At(id), q)), Me.Read(cs, 1, U32.add(Ls.At(id), q)), Some{x},
     Equal.sym(Mu(), Me.Read(cs, 1, U32.add(Ls.At(id), q)), Me.Read(ds, 1, U32.add(Ls.At(id), q)), Fk.read.same(cs, ds, 1, U32.add(Ls.At(id), q), Fw.whole(Lw.Marks.places(), Lw.Symbols(Lw.Rel(two), 0), cs, ds, 1, {==}, w))), h)

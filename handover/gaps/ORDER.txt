@@ -1,15 +1,16 @@
 ORDER (package 17: the forks of one hop are in order; and number 13 of the round)
 
 THE WHOLE LAW: src/Targets/Spirv/Build/proofs/lanes_order_whole.bend, 30 found, 0 refused.
-  LEMMA order(way: Ways.with.law(), forks: Sides.forks.law()) -> Ways.sent.law()
+  LEMMA order(way: Ways.with.law()) -> Ways.sent.law()
   Ways.sent.law is Ways.order.law of lanes_turns_order.bend with GAP 1 in its premise. LEMMA plain: the new text says the old one. LEMMA hops: Ways.hops.law from Ways.with.law alone.
 
 GAP 1, STATE
   LAW     Ways.order.law (lanes_turns_order.bend)
   TEXT    lanes_hops_more.bend, Follows.more: for each list of frames that Native makes on the way, the forks of the same steps of the model are in the order of this list. Exact text: Follows.sent of lanes_order_whole.bend. In the words of Follows.more:
             behind  @+a: Wk.Aim ->                add   @+as0: Maybe<&2, List<&2, Nat>> -> Oo.Asked(as0, a, P.Stop{nf, f, us, I.St.nt(st, ev, oks)}, I.Env.fs(ev)) ->
-            in Runs, for the n of Path(n, ..), add      Oo.Ordered(as0, I.Env.n(ev), Pu.Forks(n, c, I.Env.most(ev)))
-          Oo is lanes_turns_order.bend, Pu is lanes_pushes.bend. lanes_turns_order imports lanes_hops_more, so Half.at, Pushed, Ordered, Framed.last, Framed and Asked must go to a file in front of both. With None nothing is asked and nothing is said.
+            in Runs, for the n of Path(n, ..), add      Oo.Ordered(as0, I.Env.n(ev), Se.Frames(n, c, I.Env.most(ev)))
+          Se is lanes_sent.bend (15 found, 0 refused). It stands in front of lanes_hops_more.bend and has Half.at, Pushed, Ordered, Framed.last, Framed, Asked and Frames; then Oo above is Se too, and lanes_turns_order.bend must take its words from there. With None nothing is asked and nothing is said.
+          NOT Pu.Forks, as this list said before. Pu.Forks reads the flags of the new frame in the memory of the model. The lane may have more pages than the model, so the flags can be there for the lane alone: then the lane pushes a fork and Pu.Forks has none. Frames names each new frame, with flags or without, and reads no buffer.
   WHY     Follows.more chooses the answers of the collector (oks) and the number n, and says nothing of which they are. An order that another proof shows is for its own oks and n, and cannot be joined. It is the same reason as for Fine.law of lanes_hops_law.bend.
           This is a premise that is too weak to use, not a law shown false: I have no counterexample to Ways.order.law.
   TRUE    The program does not change. Only the operation that makes a cell with Cell.frame pushes a fork, in one turn, in the order of Native (order_cells.bend, order_cell_step.bend: the step of each cell with its fork, 0 refused).
@@ -28,9 +29,11 @@ PREMISES
     Ways.with.law       agent `older` (Ways.hops.law): that law with any clause E on the steps of the model, which Follows gives and the way hands on beside F.Par. By reading, lanes_hops_law.bend must only hand E on from Path to Reaches; its Joined has the steps already.
                         With it Ways.hops.law and Ways.order.law have one proof.
   MINE
-    Sides.forks.law     the lane pushes beside the model what the model pushes: hs == Pu.Forks(F.Model.steps(ss), c, most).
-                        Tried to break it with: no side; an answer of the host as the last act; a mark (both push nothing); a cell that is no frame; a frame without flags. None breaks it by reading. Not proven.
+    Sides.forks.law     GONE. By reading it is false for the reason in GAP 1 (not proven false). In its place LEMMA forks of lanes_order_frames.bend, proven: the lane pushes some of Frames, in their order. Pushed of Frames gives Pushed of the forks of the lane.
     the high half       Half.at asks both halves of the pointer, the rule of the machine speaks of the low one. The turn of the new cell writes the high one: made.if of host/rule.bend has it as e1. Part of the proof of GAP 1.
 
-CLOSED when GAP 1, its maker, Ways.with.law and Sides.forks.law hold: 1 law, Ways.order.law.
+TO LOOK AT, for the one who proves Track.law of lanes_hops_law.bend (by reading, no counterexample)
+    Forked(Iq.Forks(q), hs) speaks of the forks of the lane, and the rule in the path of the model only of the frames whose flags the model can read. So the proof needs besides that each new frame lies in the pages of the model.
+
+CLOSED when GAP 1, its maker and Ways.with.law hold: 1 law, Ways.order.law.
 FRAMED as agent `turns` changed it fits what I need. Nothing more there.

@@ -1,7 +1,7 @@
 # The first lane may have more than 8 entries
 # ===========================================
 #
-# A counterexample for Next.may.law of ./lanes_near_law.bend, as its text is now: it says that the first lane, when it works, has at most 8 entries. But 8 is the number of entries that it may offer (Entries of ../../Machine/group.bend); it watches up to
+# Why May of ./lanes_near_law.bend has Ents and not Low of the number of entries (T20 of handover/law-changes.txt). The text with Low said that the first lane, when it works, has at most 8 entries. But 8 is the number of entries that it may offer (Entries of ../../Machine/group.bend); it watches up to
 # 24 frames (Entries.most there, and Few of ./lanes_lane_call.bend). LEMMA more: in the mode none, which offers nothing, a lane with 8 entries notes one fork more, and has 9 behind the turn. LEMMA not.low: then Low is not so.
 #
 # These are the words that the code reads, not a whole state. That the state lets such a lane be is by reading: a task counts its frames up to 24, and no clause says less for the first lane.
