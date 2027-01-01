@@ -295,7 +295,7 @@ def without(+two: Nat, +most: U32, +v: Mm.Buffers, +p1: U32, +n2: U32, +hh: {Md.
   +w4 = {four(v, 0, bv) : S.Control.is(w, 4, 0)}
   +w5 = {five(v, 0, bv) : S.Control.is(w, 5, 0)}
   ((puts(two, v, v, 0, U32.mul(p1, 16384), n2, f, bv, st, nr, s1, s2, Sa.grown(v, w, 1, U32.mul(p1, 16384), s1, grows(v, v, 0, bv, 1, {==}, Inl{{==}})), Inr{(w5, Inr{(w4, (put.at(v, 0, bv, 1, {==}), put.at(v, 0, bv, 2, {==})))})}, (p1, (p1, ((po, has.pages(v, v, 0, bv, 1, {==}, p1, l1, s1)), (Lh.le.of.nat(p1, p1, K.le.refl(U32.to_nat(p1))), Inl{{==}}))))),
-      ((%Equal.sym(Bool, Md.Has.host(most), False{}, hh) : F.Answers(_, most, v, w); (Inr{(w4, w5)}, (off(v, v, 0, bv, nr, 34, ({==}, ({==}, ({==}, ({==}, Unit{}))))), off(v, v, 0, bv, nr, 38, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))), (off(v, v, 0, bv, nr, 1, ({==}, ({==}, ({==}, ({==}, Unit{}))))), w5)),
+      ((%Equal.sym(Bool, Md.Has.host(most), False{}, hh) : F.Answers(_, most, v, w); (Inr{(w4, w5)}, (off(v, v, 0, bv, nr, 34, ({==}, ({==}, ({==}, ({==}, Unit{}))))), (off(v, v, 0, bv, nr, 38, ({==}, ({==}, ({==}, ({==}, Unit{}))))), Equal.cong(MB(), Mu(), a => W.Size.of(a), Mm.Buffers.at(w, 2), Mm.Buffers.at(v, 2), put.at(v, 0, bv, 2, {==}))))))), (off(v, v, 0, bv, nr, 1, ({==}, ({==}, ({==}, ({==}, Unit{}))))), w5)),
     (Inl{hh}, Inl{hh}))
 
 # One for each lane
