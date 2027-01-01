@@ -5,21 +5,15 @@ P = src/Targets/Spirv/Build/proofs. The laws are written whole in lanes_joins_to
 NEW CLAUSES
 -----------
 
-1 WANTED OFFERS ARE NOT DROPPED
+1 WANTED OFFERS ARE NOT DROPPED (30, done)
   LAW     After.law of lanes_ended_law.bend (way `ended`, main). Found at pops, skips, lates, says: their Drop writes this word, and no text says what it means.
-  TEXT    lanes_now.bend, in Others.now.far, beside Records.quiet:
-            def Needed.now(ids: List<&2, Nat>, +bs: Mm.Buffers) -> Data:
-              match ids:
-                case Nil{}:
-                  Unit
-                case Con{+id, rest}:
-                  Gc.And(Gc.And(S.Note.is(bs, id, 9, 0), S.Note.is(bs, id, 10, 0)), Needed.now(rest, bs))
-          and in Others.now.far: Gc.And(Records.quiet(..), Needed.now(S.Tasks.wants(All.tasks(a)), bs)) in place of Records.quiet(..).
+  TEXT    lanes_now.bend: Record.needed(bs, id) says that the words 9 and 10 of the record id are 0. It is a part of Records.quiet, for each id of it. So the shape of Others.now.far stays, and only the lemmas that open Records.quiet change.
   WHY     The old text allows a state where a task waits for the offer id, a lane works for id, and the word 9 (or 10) of its record is 1. That lane takes the way `ended` and its task goes. Then id is an open offer, nobody has it, no value is there,
           and no board shows it to a lane: Opens.now and Echo.now are false behind the pass. The lanes_now text names the words 2, 3, 6, 7, 8 of a record, never 9 and 10. Read in the texts, not run as a state in the solver.
   TRUE    Only Drop of Machine/group.bend writes 1 there, for an entry that Pop, Drops or Back forgets in the same turn: so its id is no longer in Tasks.wants, and All.once says that no other task wants it. A new record gets 0 in both words
           (the line with Rec.put(a, K(9), K(0), Rec.put(a, K(10), K(0)). No other place of Machine/group.bend names the two words.
-  MAKERS  whoever shows Others.now.far. Easy when ids go away or stay (a sublist, and the two words are not written). To show: where a record is made (the two words get 0), and where Drop runs (pops, skips, lates, and the ways of says and adopts that forget entries).
+  MAKERS  a step that runs Drop takes the entries out of the state before the writes: lanes_quits_apart.bend (LEMMA less, apart, buts) and lanes_quits_drop.bend (LEMMA body, off, but). Rest.law and Buts.law then take the tasks without these entries.
+          Quiets of lanes_rest_records.bend asks 0 for a word 9 or 10 that is written in a wanted record. Done for quits, trap and gone. To do in the same way: pops, skips, lates, and the ways of says and adopts that forget entries.
 
 2 A LANE WITH JOIN 1 IS NOT ABOVE ITS LAST ENTRY (31, done)
   LAW     Open.law(skips). The same for beside, gets and the turns of halts with Join 1 (Joined.law of lanes_halts_open.bend).
