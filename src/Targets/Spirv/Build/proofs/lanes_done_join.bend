@@ -58,6 +58,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ./lanes_x2_laws.bend as L
 import ./lanes_done_grow.bend as Gw
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ./lanes_done_word.bend as Wd
 import ./lanes_done_end.bend as En
 
 # The inputs
@@ -78,31 +79,8 @@ def MS() -> Data:
 # ----------
 
 # an answer with an input does not change it
-def five.read(+m: Mm.Buffers, +a: U32, +x: Dp.Bytes(), +w: Mm.Buffers, o: Sigma<&2, &2, Mm.Buffer, b => K.P2({Mm.Buffers.at(Pt.Do(In.Say(x), m), 1) == Some{b} : Maybe<&2, Mm.Buffer>}, K.P2(Yes(Sv.Spirv.has(b, a, U32.from_nat(Dp.Len(x)))), {In.New(Pt.Do(In.Say(x), m), b, a, x) == w : Mm.Buffers}))>) -> {Me.Read(w, 0, 5) == Me.Read(m, 0, 5) : Mu()}:
-  (+b, (_, (_, +e))) = o
-  (%e : {Me.Read(_, 0, 5) == Me.Read(m, 0, 5) : Mu()}; Equal.trans(Mu(), Me.Read(In.New(Pt.Do(In.Say(x), m), b, a, x), 0, 5), Me.Read(Pt.Do(In.Say(x), m), 0, 5), Me.Read(m, 0, 5), In.new.word(Pt.Do(In.Say(x), m), b, a, x, 5), Pt.do.out(In.Say(x), m, 5, {==})))
-
-def Five(+m: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  {Me.Read(w, 0, 5) == Me.Read(m, 0, 5) : Mu()}
-
-def five.short(+m: Mm.Buffers, +a: U32, +n: U32, +x: Dp.Bytes(), +w: Mm.Buffers, +et: {U32.is_lt(n, U32.from_nat(Dp.Len(x))) == True{} : Bool}, +e: {Sv.Spirv.put(m, a, n, x) == Some{w} : MS()}) -> Five(m, w):
-  +y = {Pt.Do(In.Say(x), m) : Mm.Buffers}
-  %K.some.inj(Mm.Buffers, y, w, Equal.trans(MS(), Some{y}, Sv.Spirv.put(m, a, n, x), Some{w}, Equal.sym(MS(), Sv.Spirv.put(m, a, n, x), Some{y}, In.put.short(m, a, n, x, et)), e)) : Five(m, _)
-  Pt.do.out(In.Say(x), m, 5, {==})
-
-def five.long(+m: Mm.Buffers, +a: U32, +n: U32, +x: Dp.Bytes(), +w: Mm.Buffers, +et: {U32.is_lt(n, U32.from_nat(Dp.Len(x))) == False{} : Bool}, +e: {Sv.Spirv.put(m, a, n, x) == Some{w} : MS()}) -> Five(m, w):
-  +y = {Pt.Do(In.Say(x), m) : Mm.Buffers}
-  five.read(m, a, x, w, In.puts.some(Mm.Buffers.at(y, 1), y, a, x, w, {==}, Equal.trans(MS(), In.Puts(Mm.Buffers.at(y, 1), y, a, x), Sv.Spirv.put(m, a, n, x), Some{w}, Equal.sym(MS(), Sv.Spirv.put(m, a, n, x), In.Puts(Mm.Buffers.at(y, 1), y, a, x), In.put.long(m, a, n, x, et)), e)))
-
-def five.put(t: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: Dp.Bytes(), +w: Mm.Buffers, +et: {U32.is_lt(n, U32.from_nat(Dp.Len(x))) == t : Bool}, +e: {Sv.Spirv.put(m, a, n, x) == Some{w} : MS()}) -> Five(m, w):
-  match t:
-    case True{}:
-      five.short(m, a, n, x, w, et, e)
-    case False{}:
-      five.long(m, a, n, x, w, et, e)
-
 def five(+m: Mm.Buffers, +a: U32, +n: U32, +x: Dp.Bytes(), +w: Mm.Buffers, +e: {Sv.Spirv.put(m, a, n, x) == Some{w} : MS()}, h: S.Control.is(B.Served(w), 5, 0)) -> S.Control.is(m, 5, 0):
-  Equal.trans(Mu(), Me.Read(m, 0, 5), Me.Read(B.Served(w), 0, 5), Some{0}, Equal.trans(Mu(), Me.Read(m, 0, 5), Me.Read(w, 0, 5), Me.Read(B.Served(w), 0, 5), Equal.sym(Mu(), Me.Read(w, 0, 5), Me.Read(m, 0, 5), five.put(U32.is_lt(n, U32.from_nat(Dp.Len(x))), m, a, n, x, w, {==}, e)),
+  Equal.trans(Mu(), Me.Read(m, 0, 5), Me.Read(B.Served(w), 0, 5), Some{0}, Equal.trans(Mu(), Me.Read(m, 0, 5), Me.Read(w, 0, 5), Me.Read(B.Served(w), 0, 5), Equal.sym(Mu(), Me.Read(w, 0, 5), Me.Read(m, 0, 5), Wd.put(5, {==}, m, a, n, x, w, e)),
     Equal.sym(Mu(), Me.Read(B.Served(w), 0, 5), Me.Read(w, 0, 5), Pt.do.out(Se.Zero(), w, 5, {==}))), h)
 
 # The length
