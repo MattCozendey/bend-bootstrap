@@ -452,10 +452,10 @@ def free(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buf
 
 def piece(+g: N.Prog, +e: U32, +i: Nat, ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool, +m: Sim(N.Prog.two(g), v, u), h: N.Piece.now(g, e, i, ks, bs, v, p, k, c, busy)) -> N.Piece.now(g, e, i, ks, cs, u, p, k, c, busy):
   match ks h:
-    case S.Cells{+s1, +s2, +s3, +s4} Inl{Tuple{a, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a4, o4}, Inl{a3}}}}}}}:
-      Inl{(link(N.Prog.two(g), v, u, 86n, U32.inc(e), m, {==}, {==}, a), (x, (a1, (a2, ((control(N.Prog.two(g), v, u, 42n, S.Bytes(N.Space.old(x)), m, {==}, {==}, a4), o4), Inl{a3})))))}
-    case S.Cells{+s1, +s2, +s3, +s4} Inl{Tuple{a, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a4, o4}, Inr{a3}}}}}}}:
-      Inl{(link(N.Prog.two(g), v, u, 86n, U32.inc(e), m, {==}, {==}, a), (x, (a1, (a2, ((control(N.Prog.two(g), v, u, 42n, S.Bytes(N.Space.old(x)), m, {==}, {==}, a4), o4), Inr{rests(N.Prog.nums(g), S.Cells{s1, s2, s3, s4}, N.Prog.two(g), v, u, x, m, a3)})))))}
+    case S.Cells{+s1, +s2, +s3, +s4} Inl{Tuple{Tuple{a, l}, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a4, o4}, Inl{a3}}}}}}}:
+      Inl{((link(N.Prog.two(g), v, u, 86n, U32.inc(e), m, {==}, {==}, a), l), (x, (a1, (a2, ((control(N.Prog.two(g), v, u, 42n, S.Bytes(N.Space.old(x)), m, {==}, {==}, a4), o4), Inl{a3})))))}
+    case S.Cells{+s1, +s2, +s3, +s4} Inl{Tuple{Tuple{a, l}, Tuple{+x, Tuple{a1, Tuple{a2, Tuple{Tuple{a4, o4}, Inr{a3}}}}}}}:
+      Inl{((link(N.Prog.two(g), v, u, 86n, U32.inc(e), m, {==}, {==}, a), l), (x, (a1, (a2, ((control(N.Prog.two(g), v, u, 42n, S.Bytes(N.Space.old(x)), m, {==}, {==}, a4), o4), Inr{rests(N.Prog.nums(g), S.Cells{s1, s2, s3, s4}, N.Prog.two(g), v, u, x, m, a3)})))))}
     case S.Cells{_, _, _, _} Inr{Tuple{a, a1}}:
       Inr{(made(N.Prog.two(g), v, u, e, m, a), a1)}
 

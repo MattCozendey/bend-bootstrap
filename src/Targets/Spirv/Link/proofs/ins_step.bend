@@ -7495,7 +7495,7 @@ def flat_zero.of_same_buf2.go(mb1: Maybe<&2, Mm.Buffer>, mb2: Maybe<&2, Mm.Buffe
 
 def flat_zero.of_same_buf2(+m1: Mm.Buffers, +m2: Mm.Buffers, +k: Nat,
   sb2: Bf.SameBuf2(m1, m2), fz1: Ce.FlatZero(m1, k)) -> Ce.FlatZero(m2, k):
-  flat_zero.of_same_buf2.go(Mm.Buffers.at(m1, 2), Mm.Buffers.at(m2, 2), Nat.double(k), sb2, fz1)
+  flat_zero.of_same_buf2.go(Mm.Buffers.at(m1, 2), Mm.Buffers.at(m2, 2), Nat.double(k), Bf.same2.bytes(m1, m2, sb2), fz1)
 
 def out.xs.ex_gw(o: Cd.Out) -> {Ex.Out.xs(o) == Gw.Out.xs(o) : List<&2, Cd.Instr>}:
   match o:

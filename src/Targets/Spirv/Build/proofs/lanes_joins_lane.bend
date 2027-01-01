@@ -143,9 +143,9 @@ def none.not(-X: Type, +s: S.Space, +m: Maybe<&2, S.Space>, a: {m == Some{s} : M
 def piece(+g: N.Prog, +ps: Spots(), +e: U32, +i: Nat, cs: S.Cells, +mm: List<&2, Nt.Wd>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: U32, +k: U32, +c: U32, +b1: Bool, +b2: Bool, +b: S.Yes(b2), +s: S.Space, +s2: S.Space, +sp: {S.Spaces.of(N.Cells.lanes(cs), 1n+i) == Some{s} : Maybe<&2, S.Space>}, +kp: Kept(s, s2), +vw: Js.Views(1n+i, N.Prog.two(g), ps, u, w, v, x), h: N.Piece.now(g, e, i, cs, u, v, p, k, c, b1)) ->
   N.Piece.now(g, e, i, Ns2.Now(1n+i, cs, mm, s2), w, x, p, k, c, b2):
   match cs h:
-    case S.Cells{+m, +shown, +notes, +ss} Inl{Tuple{a, Tuple{+t, Tuple{+d, Tuple{f, Tuple{Tuple{o, o1}, _}}}}}}:
+    case S.Cells{+m, +shown, +notes, +ss} Inl{Tuple{Tuple{a, l}, Tuple{+t, Tuple{+d, Tuple{f, Tuple{Tuple{o, o1}, _}}}}}}:
       +q = {some.eq(s, t, S.Spaces.of(ss, 1n+i), sp, d) : {t == s : S.Space}}
-      Inl{(Js.links(1n+i, N.Prog.two(g), ps, u, w, v, x, G.At.made(), U32.inc(e), {==}, {==}, vw, a), (s2, (Ns2.put.of(ss, 1n+i, s2, K.eq.refl(1n+i)),
+      Inl{((Js.links(1n+i, N.Prog.two(g), ps, u, w, v, x, G.At.made(), U32.inc(e), {==}, {==}, vw, a), l), (s2, (Ns2.put.of(ss, 1n+i, s2, K.eq.refl(1n+i)),
         ((%Equal.sym(Spots(), S.Space.spans(N.Prog.layout(g), s2), S.Space.spans(N.Prog.layout(g), s), spans(N.Prog.layout(g), s, s2, kp)) : N.Piece.has(N.Piece.spot(i, p, c), _, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), kept.last(s, s2, kp)) : N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(N.Prog.layout(g), s), _); (%q : N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(N.Prog.layout(g), _), N.Space.last(_)); f))),
           (((%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), olds(s, s2, kept.same(s, s2, kp))) : S.Control.is(x, G.Reg.old(), S.Bytes(_)); (%q : S.Control.is(x, G.Reg.old(), S.Bytes(N.Space.old(_))); Js.zero(1n+i, N.Prog.two(g), ps, u, w, v, x, 42n, (Inr{{==}}, {==}), S.Bytes(N.Space.old(t)), vw, o))),
             (%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), olds(s, s2, kept.same(s, s2, kp))) : Gc.Le(1n+_, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), kept.last(s, s2, kp)) : Gc.Le(1n+N.Space.old(s), _); (%q : Gc.Le(1n+N.Space.old(_), N.Space.last(_)); o1)))), Inl{b})))))}
