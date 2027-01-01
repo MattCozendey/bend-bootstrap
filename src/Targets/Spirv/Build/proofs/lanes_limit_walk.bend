@@ -78,7 +78,7 @@ def Good(+y: Rt.Layout, +lq: Gc.Lim, x: P.Stop) -> Data:
 
 def Is.tail(r: Nt.Res) -> Bool:
   match r:
-    case Nt.Res.ret{Nt.Wd.flat{Con{Nt.Wd.fun{_}, _}, 1n+_}, _}:
+    case Nt.Res.ret{Nt.Wd.flat{_, 1n+_}, _}:
       True{}
     case _:
       False{}
