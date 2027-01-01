@@ -4,7 +4,7 @@ s=open('src/Compiler/Runtime/proofs/low_seen.bend').read()
 def take(n):
     m=re.search(r'(?m)^def '+re.escape(n)+r'\(',s); return s[m.start():s.index('\n\n',m.start())]+'\n\n' if s.find('\n\n',m.start())>0 else s[m.start():].rstrip()+'\n\n'
 w=lambda t:re.sub(r'(own9: )Low\b',r'\1Wide',t)
-RUNS=[m[1] for m in re.finditer(r'(?m)^def ((?:State|Exp|Mem|Ins|Leg)\.[\w.]+)\(',s)]
+RUNS=[m[1] for m in re.finditer(r'(?m)^def ((?:State|Exp|Mem|Ins|Leg)\.[\w.]+|Go)\(',s)]
 o='''# The runs of a lane that collects, in the whole memory
 # =====================================================
 #

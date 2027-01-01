@@ -1,6 +1,8 @@
 # makes src/Targets/Spirv/Build/proofs/seen/*.bend: the lemmas of the folders Select/proofs/own and Build/proofs/lane, and all that they stand on, for the runs of src/Compiler/Runtime/proofs/own_seen.bend, where a
 # load has no word outside of what the lane sees. Each copied def gets the lane as its first parameter, when it had none.
 # Run it from the root of the repo, after own.py: python3 handover/inside/seen.py
+import sys; sys.dont_write_bytecode=True; sys.path.insert(0,'handover/inside')
+from ck import marks,MARKS
 import re,os,glob,collections,shutil
 OUT='src/Targets/Spirv/Build/proofs/seen/'
 NT='src/Compiler/Native/impl.bend'; OW='src/Compiler/Runtime/proofs/own_heap.bend'; GS='src/Compiler/Runtime/proofs/own_seen.bend'
@@ -56,7 +58,7 @@ exec(open('handover/inside/seen_hand.py').read())
 T={x for x in force if x in seen}; todo=[x for x in prim|stop if x in seen]+sorted(T); assert T==force
 while todo:
     for b in back[todo.pop()]:
-        if b not in T and b[0] not in (NT,OW) and b not in prim and not drop(b): T.add(b); todo.append(b)
+        if b not in T and b[0] not in(NT,OW) and not re.match(r"checked|same_res|bulk_",os.path.basename(b[0])) and b not in prim and not drop(b): T.add(b); todo.append(b)
 def name(p):
     b=os.path.basename(p)[:-5]; d=os.path.basename(os.path.dirname(p))
     return ('' if d=='lane' else d+'_')+b if d in('own','lane','any') else 'plain_'+b
@@ -88,7 +90,10 @@ for f in sorted({p for p,_ in T}):
                 elif m.start()<5: warn.append((name(f),n,'no parameters')); r+='('+add+')'
                 else: warn.append((name(f),n,m[0],'no (')); 
             out.append(t[i:m.start()]+r); i=e
-        t=hand(name(f),n,''.join(out)+t[i:])
+        if name(f)=='plain_gc_steps' and n in('call.step','call.more','if.yes','if.no','fun.code'): continue # no copy uses these
+        t=marks(name(f),n,hand(name(f),n,''.join(out)+t[i:]))
+        for h,g in MARKS.items():
+            if h+'.' in t: used.setdefault(h,g)
         for h in sorted(set(x.split('.')[0] for x in pat.findall(t) if '.' in x)):
             if h in im: used.setdefault(h,im[h])
         used['Ow']=OW; body.append(t)

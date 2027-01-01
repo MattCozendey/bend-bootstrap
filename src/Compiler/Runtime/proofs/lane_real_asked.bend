@@ -63,7 +63,7 @@ def Eng(+y: Rt.Layout, +max: Nat) -> Hp.Eng:
 def Roomy(+y: Rt.Layout, +max: Nat) -> Data:
   Sp.And(Sp.Le(965n, Rt.Layout.start(y)), Sp.And(Sp.Le(1n+Rt.Layout.pages(y), max), Sp.And(Sp.Le(max, U32.to_nat(Sp.Pages.most())), Sp.Le(Sp.Need.words(y, 2n, 1n), Nat.mul(max, Nt.Page.words())))))
 
-def asks(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +wide: Rv.Wide(y), +fs: List<&2, Nt.Fun>, +has: Rc.Program(y, fs)) -> C.Asks(y, Counted(), fs, 1n, 24n, 1n):
+def asks(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +wide: Rv.Wide(y), +fs: List<&2, Nt.Fun>, +has: Rc.Program(y, fs)) -> C.Asks(y, Counted(), fs, 1n, 24n, 1n, Rr.Roots()):
   (fine, (wide, (has, (({==}, ({==}, {==})), ({==}, Nm.lit.le(1, Sp.Ask.most(), {==}))))))
 
 def place(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +max: Nat, roomy: Roomy(y, max)) -> C.Place(y, R.Places.of(y), Counted(), Rc.Shown(), Regs(y), 4n, G.Most(Eng(y, max))):

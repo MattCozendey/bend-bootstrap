@@ -368,7 +368,7 @@ def move.cell(+n: Re.Nums, +q: Nat, +fq: Sm.Pages(q), +vs0: Tv.Vs(), +vs: Tv.Vs(
       %Equal.sym(S.Pass, S.Pass.at(Nt.Mem.get(ws, a), ws, a, top, x1, lo, hi), p, Co.at.old(Nt.Mem.get(ws, a), t0, d0, b, o0, c, ws, a, top, x1, lo, hi, ew, lb, ub, ef)) : Went(n, q, Sh.Code.if{Ma.Eq(Ma.Shr(Ma.V(Gr.CH()), 7), Ma.K(Wo.Kind.fwd())), Old.code(), New.code(), Ma.End()}, vs0, vs, m, fp, rel, lo, hi, base, end, next, x, lw, _)
       went.yes(n, q, vs0, vs, m, fp, rel, lo, hi, base, end, next, x, lw, p, Ma.Eq(Ma.Shr(Ma.V(Gr.CH()), 7), Ma.K(Wo.Kind.fwd())), Old.code(), New.code(), 1, mark.is(vs, m, cl, ch, True{}, Wv.mark(n, Nt.Wd.fwd{c}, cl, ch, True{}, hf, {==}), Tv.get.ch(vs0, vs, next, Cd.Low8(a), Cd.Low8(b), h, 1, two, into, cl, ch, kn)), {==},
         old.of(n, q, vs0, vs, m, fp, rel, lo, hi, base, end, Nt.Wds.set(ws, a, Nt.Wd.ptr{t0, d0, c, o0}), a, b, top, x, x1, lw, next, h, 1, two, into, cl, ch, y, z, kn, la, ae, c0,
-          Tw.low(n, q, fq, ws, m, a, Nt.Wd.ptr{t0, d0, c, o0}, cl, h, good, K.le.trans(1n+a, end, Q.times2(13n, q), ae, room), Ca.ptr.to(n, t0, d0, b, o0, l, h, c, cl, hw, Ca.below(c, end, q, fq, room, lc), Wv.fwd.lo(n, c, cl, ch, hf)),
+          Tw.low(n, q, fq, ws, m, a, Nt.Wd.ptr{t0, d0, c, o0}, cl, h, good, K.le.trans(1n+a, end, Q.times2(13n, q), ae, room), Ca.ptr.to(n, t0, d0, b, o0, l, h, c, cl, hw, Ca.below(c, end, q, fq, room, K.le.trans(1n+c, top, end, lc, te)), Wv.fwd.lo(n, c, cl, ch, hf)),
             K.p2.snd({Me.Read(m, 1, St.At(a)) == Some{l} : Tm.Mu()}, {Me.Read(m, 1, U32.add(St.At(a), 1)) == Some{h} : Tm.Mu()}, ha))))
     case Tuple{_, Inr{(+k, ((+ef, +ez), (_, (+kh, (+kt, +le)))))}}:
       +p = {S.Pass{Nt.Wds.set(Mv.Mem.moved(k, ws, b, top), a, Nt.Wd.ptr{t0, d0, top, o0}), Nat.add(k, top), x1, True{}} : S.Pass}

@@ -12,6 +12,9 @@ import ../../Native/proofs/checked.bend as Ck
 import ../../Native/proofs/checked_same.bend as Cs
 import ./gc_spec.bend as Sp
 import ./gc_mem.bend as M
+import ../../Native/proofs/same_res.bend as Sm
+import ./bulk_mark.bend as Bm
+import ./bulk_kept.bend as Bk
 
 # the word x is v in the memory that r has
 def Kept(+x: Nat, +v: Nt.Wd, r: Nt.Res) -> Data:
@@ -539,6 +542,95 @@ def r.goto(d: Maybe<&2, Nt.Fun>, +n: Nat, +x: Nat, +v: Nt.Wd, -f: Nt.Ins -> Nt.R
 # The runs
 # --------
 
+def le.ne(a: Nat, x: Nat, n: {Nat.is_eq(a, x) == False{} : Bool}, h: Sp.Le(a, x)) -> Sp.Le(1n+a, x):
+  match a x:
+    case 0n 0n:
+      K.ft(Sp.Le(1n, 0n), n)
+    case 0n 1n+(+q):
+      K.le.add(0n, q)
+    case 1n+(+p) 0n:
+      K.ff(Sp.Le(2n+p, 0n), h)
+    case 1n+(+p) 1n+(+q):
+      le.ne(p, q, n, h)
+
+def off.none(+a: Nat, +x: Nat, h: Sp.Alt(Sp.Le(1n+x, a), Sp.Le(1n+a, 1n+x))) -> Bk.Off(x, a, a):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{e}:
+      Inr{e}
+
+def off.next(+z: Nat, +a: Nat, +x: Nat, n: {Nat.is_eq(z, x) == False{} : Bool}, h: Bk.Off(x, a, z)) -> Bk.Off(x, a, 1n+z):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{e}:
+      Inr{le.ne(z, x, n, e)}
+
+# a word that the rule does not let a run store is none of those that it may store
+def off(+o: Ck.Rule, +a: Nat, n: Nat, +x: Nat, +h: {Ck.Puts.ok(o, a, n) == True{} : Bool}, +no: {Ck.Put.ok(o, x) == False{} : Bool}) -> Bk.Off(x, a, Nat.add(n, a)):
+  match n:
+    case 0n:
+      off.none(a, x, M.le.or(1n+x, a))
+    case 1n+(+p):
+      off.next(Nat.add(p, a), a, x, ne(o, Nat.add(p, a), x, K.and.l(Ck.Put.ok(o, Nat.add(p, a)), Ck.Puts.ok(o, a, p), h), no), off(o, a, p, x, K.and.r(Ck.Put.ok(o, Nat.add(p, a)), Ck.Puts.ok(o, a, p), h), no))
+
+def outs(+o: Ck.Rule, ps: List<&2, Sp.Spot>, +x: Nat, +h: {Ck.Spots.ok(o, ps) == True{} : Bool}, +no: {Ck.Put.ok(o, x) == False{} : Bool}) -> Bk.Out(ps, x):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{Sp.Spot{+a, +n}, +r}:
+      (off(o, a, n, x, K.and.l(Ck.Puts.ok(o, a, n), Ck.Spots.ok(o, r), h), no), outs(o, r, x, K.and.r(Ck.Puts.ok(o, a, n), Ck.Spots.ok(o, r), h), no))
+
+def m.pick(b: Bool, +r: Nt.Res, +x: Nat, +v: Nt.Wd, h: Kept(x, v, r)) -> Kept(x, v, Bool.pick(Nt.Res, b, r, Nt.Res.wrong{})):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+def m.meet(b: Bool, +all: Nt.Res, +r: Nt.Res, +x: Nat, +v: Nt.Wd, h: Kept(x, v, r)) -> Kept(x, v, Bool.pick(Nt.Res, b, Nt.Res.more{}, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{}))):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      m.pick(Sm.Same(all, r), r, x, v, h)
+
+def m.go(+all: Nt.Res, +r: Nt.Res, +x: Nat, +u: Nt.Wd, +v: Nt.Wd, g: {u == v : Nt.Wd}, h: Kept(x, u, r)) -> Kept(x, v, Ck.Meet(all, r)):
+  m.meet(Ck.Is.more(all) || Ck.Is.more(r), all, r, x, v, (%g : Kept(x, _, r); h))
+
+def m.run(e: Maybe<&2, Bm.Entry>, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +v: Nt.Wd, k: Bk.Kept(e, x, v), h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, v, Ck.Mark.run(e, True{}, all, go)):
+  match e k:
+    case Some{Bm.Entry{+ws, +s}} g:
+      m.go(all, go(ws)(s), x, Nt.State.get(s, x), v, g, h(ws)(s))
+    case None{} _:
+      Unit{}
+
+def m.no(e: Maybe<&2, Bm.Entry>, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +v: Nt.Wd) -> Kept(x, v, Ck.Mark.run(e, False{}, all, go)):
+  match e:
+    case Some{Bm.Entry{+ws, +s}}:
+      Unit{}
+    case None{}:
+      Unit{}
+
+def m.ok(b: Bool, +o: Ck.Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +no: No(o, x), +e: {Ck.Spots.ok(o, Bm.Fn.writes(f, ws, s)) == b : Bool}, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, Nt.State.get(s, x), Ck.Mark.run(Bm.Fn.entry(f, ws, s), b, all, go)):
+  match b:
+    case True{}:
+      m.run(Bm.Fn.entry(f, ws, s), all, go, x, Nt.State.get(s, x), Bk.kept(f, ws, s, x, outs(o, Bm.Fn.writes(f, ws, s), x, e, K.p2.fst({Ck.Put.ok(o, x) == False{} : Bool}, {Nat.is_eq(Nt.Flat.at(), x) == False{} : Bool}, no))), h)
+    case False{}:
+      m.no(Bm.Fn.entry(f, ws, s), all, go, x, Nt.State.get(s, x))
+
+def call.if(b: Bool, +o: Ck.Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +no: No(o, x), h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, Nt.State.get(s, x), Ck.Call.if(b, o, f, ws, s, all, go)):
+  match b:
+    case True{}:
+      m.ok(Ck.Spots.ok(o, Bm.Fn.writes(f, ws, s)), o, f, ws, s, all, go, x, no, {==}, h)
+    case False{}:
+      h(ws)(s)
+
+# a call, also one that comes to a mark
+def call(+o: Ck.Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +no: No(o, x), h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, Nt.State.get(s, x), Ck.Call.run(o, f, ws, s, all, go)):
+  call.if(Ck.Marked(o, f), o, f, ws, s, all, go, x, no, h)
+
 def no.flat(+o: Ck.Rule, +x: Nat, no: No(o, x)) -> {Nat.is_eq(Nt.Flat.at(), x) == False{} : Bool}:
   (_, n) = no
   n
@@ -589,19 +681,19 @@ def ins(+o: Ck.Rule, n: Nat, c: Nt.Ins, +ls: Ck.Words(), +s: Nt.State, +fs: List
     case 0n Nt.Ins.call{_, _, _}:
       Unit{}
     case 1n+(+p) Nt.Ins.call{+f, +es, +d}:
-      r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Nt.Res.then(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => r.then(Ck.Ins.run(o, p, b, ws, s, fs), x0, Nt.State.get(s, x0), ins(o, p, b, ws, s, fs, x0, no), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => ins(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs, x0, no))))
+      r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Ck.Call.run(o, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs)), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Nt.Res.then(Ck.Call.run(o, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs)), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => r.then(Ck.Call.run(o, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs)), x0, Nt.State.get(s, x0), call(o, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs), x0, no, +ws2 => +s0 => ins(o, p, b, ws2, s0, fs, x0, no)), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => ins(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs, x0, no))))
     case 0n Nt.Ins.fix{+t, +x, +y, +a, _, _, +d}:
       r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), x0, Nt.State.get(s, x0), w => Ck.Ins.run(o, 0n, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.more{}, +w => ins(o, 0n, d, Nt.Wds.snoc(ls, w), s, fs, x0, no), Unit{})
     case 1n+(+p) Nt.Ins.fix{+t, +x, +y, +a, +f, +es, +d}:
-      r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), x0, Nt.State.get(s, x0), w => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), +w => ins(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs, x0, no), r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => r.need(Ck.Ins.run(o, p, b, ws, s, fs), x0, Nt.State.get(s, x0), ins(o, p, b, ws, s, fs, x0, no), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => ins(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs, x0, no)))))
+      r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), x0, Nt.State.get(s, x0), w => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), +w => ins(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs, x0, no), r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Nt.Res.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => r.need(Ck.Ins.run(o, p, b, ws, s, fs), x0, Nt.State.get(s, x0), ins(o, p, b, ws, s, fs, x0, no), w => u => Ck.Ins.run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => ins(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs, x0, no)))))
     case 0n Nt.Ins.jump{_, _}:
       Unit{}
     case 1n+(+p) Nt.Ins.jump{+f, +es}:
-      r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs)), +ws => r.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Ck.Ins.run(o, p, b, ws, s, fs), +b => ins(o, p, b, ws, s, fs, x0, no)))
+      r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, f), List.length(&2, Nt.Wd, ws)), b => Ck.Ins.run(o, p, b, ws, s, fs)), +ws => r.code(Nt.Fun.code(Ck.Plain.find(o, fs, f), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Ck.Ins.run(o, p, b, ws, s, fs), +b => ins(o, p, b, ws, s, fs, x0, no)))
     case 0n Nt.Ins.goto{_, _}:
       Unit{}
     case 1n+(+p) Nt.Ins.goto{+i, +es}:
-      r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.word(Ck.State.exp(o, s, i, ls), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs))), +ws => r.word(Ck.State.exp(o, s, i, ls), x0, Nt.State.get(s, x0), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs)), +x => r.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), x0, Nt.State.get(s, x0), b => Ck.Ins.run(o, p, b, ws, s, fs), +b => ins(o, p, b, ws, s, fs, x0, no))))
+      r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.word(Ck.State.exp(o, s, i, ls), x => Nt.Res.goto(Ck.Plain.named(o, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs))), +ws => r.word(Ck.State.exp(o, s, i, ls), x0, Nt.State.get(s, x0), x => Nt.Res.goto(Ck.Plain.named(o, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(o, p, b, ws, s, fs)), +x => r.goto(Ck.Plain.named(o, fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), x0, Nt.State.get(s, x0), b => Ck.Ins.run(o, p, b, ws, s, fs), +b => ins(o, p, b, ws, s, fs, x0, no))))
     case 0n Nt.Ins.ret{+e}:
       r.word(Ck.State.exp(o, s, e, ls), x0, Nt.State.get(s, x0), w => Nt.Res.ret{w, s}, +w => {==})
     case 1n+(+p) Nt.Ins.ret{+e}:
@@ -657,11 +749,11 @@ def leg(+o: Ck.Rule, n: Nat, c: Nt.Ins, +ls: Ck.Words(), +s: Nt.State, +fs: List
     case 0n Nt.Ins.call{_, _, _}:
       Unit{}
     case 1n+(+p) Nt.Ins.call{+f, +es, +d}:
-      r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Nt.Res.then(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => r.then(Ck.Ins.run(o, p, b, ws, s, fs), x0, Nt.State.get(s, x0), ins(o, p, b, ws, s, fs, x0, no), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => leg(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs, x0, no))))
+      r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Ck.Call.run(o, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs)), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Nt.Res.then(Ck.Call.run(o, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs)), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => r.then(Ck.Call.run(o, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs)), x0, Nt.State.get(s, x0), call(o, Nt.Fn.rt{f}, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(o, p, b, ws2, s0, fs), x0, no, +ws2 => +s0 => ins(o, p, b, ws2, s0, fs, x0, no)), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => leg(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs, x0, no))))
     case 0n Nt.Ins.fix{+t, +x, +y, +a, _, _, +d}:
       r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), x0, Nt.State.get(s, x0), w => Cs.Run(o, 0n, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.more{}, +w => leg(o, 0n, d, Nt.Wds.snoc(ls, w), s, fs, x0, no), Unit{})
     case 1n+(+p) Nt.Ins.fix{+t, +x, +y, +a, +f, +es, +d}:
-      r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), x0, Nt.State.get(s, x0), w => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), +w => leg(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs, x0, no), r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => l.need(Ck.Ins.run(o, p, b, ws, s, fs), x0, Nt.State.get(s, x0), ins(o, p, b, ws, s, fs, x0, no), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => leg(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs, x0, no)))))
+      r.fix(Ck.State.test(o, s, t, x, y, ls), Ck.State.exp(o, s, a, ls), x0, Nt.State.get(s, x0), w => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs), z => Nt.Res.words(Ck.State.exps(o, s, es, ls), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)))), +w => leg(o, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs, x0, no), r.words(Ck.State.exps(o, s, es, ls), x0, Nt.State.get(s, x0), ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs))), +ws => r.code(Nt.Fun.code(Ck.Plain.find(o, fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), x0, Nt.State.get(s, x0), b => Leg.need(Ck.Ins.run(o, p, b, ws, s, fs), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs)), +b => l.need(Ck.Ins.run(o, p, b, ws, s, fs), x0, Nt.State.get(s, x0), ins(o, p, b, ws, s, fs, x0, no), w => u => Cs.Run(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs), +w => +u => leg(o, 1n+p, d, Nt.Wds.snoc(ls, w), u, fs, x0, no)))))
     case 0n Nt.Ins.jump{_, _}:
       Unit{}
     case 1n+(+p) Nt.Ins.jump{+f, +es}:

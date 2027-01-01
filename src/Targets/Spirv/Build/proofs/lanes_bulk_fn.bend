@@ -88,7 +88,7 @@ def After(M: Mids(), +n: Lr.Nums, +top: Nat, +pc: U32, +cs: List<&2, Fr.Saved>, 
 
 # there is a turn
 def Goes(M: Mids(), +top: Nat, +d: S.Cpu) -> Type:
-  @+k: Nat -> @+i: Nat -> @+v: Mm.Buffers -> @+vs: Vs() -> @at: M(k)(i)(v) -> @from: Sc.From(vs, d) -> Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(N.Bulk(Nat.double(top), vs, v, ws, u), Hp.Ex(S.Cpu, d1 => S.Vars.cpu(ws, d1)))))
+  @+k: Nat -> @+i: Nat -> @+v: Mm.Buffers -> @+vs: Vs() -> @at: M(k)(i)(v) -> @from: Sc.From(vs, d) -> Sc.Went(Nat.double(top), vs, v)
 
 # and each turn does so
 def Turns(M: Mids(), +f: Nt.Fn, +us: List<&2, Nt.Wd>, +s: Nt.State, +n: Lr.Nums, +top: Nat, +pc: U32, +cs: List<&2, Fr.Saved>, +bank: Bool, +acc: U32, +most: U32, +pg: Nat, +e: Bm.Entry) -> Type:

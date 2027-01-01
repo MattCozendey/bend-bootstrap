@@ -52,7 +52,7 @@ def Lo(+own9: Low) -> Nat:
   4n+Low.first(own9)
 
 def rule(+own9: Low) -> Ck.Rule:
-  Ck.Rule{Lo(own9), Nil{}, Nil{}, Os.Spans.of(Low.shut(own9)), None{}}
+  Ck.Rule{Lo(own9), Nil{}, Nil{}, Os.Spans.of(Low.shut(own9)), None{}, True{}}
 
 # none of the n words from a on is shut
 def Free(+own9: Low, +a: Nat, +n: Nat) -> Data:
@@ -105,6 +105,10 @@ def Mem.byte(+own9: Low, m: Words(), pages: Nat, p: Nt.Place) -> Maybe<&2, Nt.Wd
 
 def Ins.run(+own9: Low, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Ck.Ins.run(rule(own9), n, c, ls, s, fs)
+
+# a call of f, of the code b, also one that comes to a mark
+def Go(+own9: Low, +p: Nat, +f: Nt.Fn, +b: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Ck.Call.run(rule(own9), f, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(rule(own9), p, b, ws2, s0, fs))
 
 def State.store(+own9: Low, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
   Ck.State.store(rule(own9), s, a, w)

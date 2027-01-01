@@ -241,7 +241,7 @@ def follow.word(+v: Lk.Env, +z: In.Zone, +p: Nat, +s: Nat, +ws: S.Ws(), +y: Nat,
         (%Equal.sym(Nt.Wd, Nt.Mem.get(ws, y), Nt.Wd.ptr{t, d, b, o}, ew) : {S.Pass.at(_, ws, y, 1n+y, x, In.Zone.lo(z), In.Zone.hi(z)) == S.Pass{ws, 1n+y, x, False{}} : S.Pass}; at.past(t, d, b, o, ws, y, 1n+y, x, In.Zone.lo(z), In.Zone.hi(z), out)),
         Sc.follow.out(v, z, 1n+s, y, ws, 1n+y, fv, te, t, d, o, b, ew, ord, fb, out.of(z, b, out)))
     case Inr{(+t, (+d, (+b, (+o, (+ew, Inr{((+l, +h), Inl{(+c, (+ef, +lc))})})))))}:
-      follow.old(v, z, p, s, ws, y, x, fv, low, ord, high, two, xy, te, deep, f, g, t, d, b, o, c, ew, l, h, ef, lc)
+      follow.old(v, z, p, s, ws, y, x, fv, low, ord, high, two, xy, te, deep, f, g, t, d, b, o, c, ew, l, h, ef, K.le.trans(1n+c, 1n+y, Lk.Env.end(v), lc, te))
     case Inr{(+t, (+d, (+b, (+o, (+ew, Inr{((+l, +h), Inr{(+k, ((+ef, +ez), (+some, (+lh, (+lt, +le)))))})})))))}:
       follow.new(v, z, p, s, ws, y, x, fv, low, ord, high, two, xy, te, deep, f, g, next, t, d, b, o, k, ew, l, h, ef, ez, some, lh, lt, le)
 
@@ -387,7 +387,7 @@ def scan.word(+v: Lk.Env, +z: In.Zone, +u: Ps.At, +p: Nat, s: Nat, +ws: S.Ws(), 
     case 1n+(+r) Inr{(+t, (+d, (+b, (+o, (+ew, Inl{(+fb, +out)})))))}:
       scan.out(v, z, u, p, 1n+r, ws, top, fv, low, ord, high, two, lt, te, deep, f, g, kn, t, d, b, o, ew, fb, out)
     case 1n+(+r) Inr{(+t, (+d, (+b, (+o, (+ew, Inr{((+l, +h), Inl{(+c, (+ef, +lc))})})))))}:
-      scan.old(v, z, u, p, r, ws, top, fv, low, ord, high, two, lt, te, deep, f, g, kn, t, d, b, o, c, ew, l, h, ef, lc)
+      scan.old(v, z, u, p, r, ws, top, fv, low, ord, high, two, lt, te, deep, f, g, kn, t, d, b, o, c, ew, l, h, ef, K.le.trans(1n+c, top, Lk.Env.end(v), lc, te))
     case 1n+(+r) Inr{(+t, (+d, (+b, (+o, (+ew, Inr{((+l, +h), Inr{(+k, ((+ef, +ez), (+some, (+lh, (+lo, +le)))))})})))))}:
       scan.new(v, z, u, p, r, ws, top, fv, low, ord, high, two, lt, te, deep, f, g, kn, t, d, b, o, k, ew, l, h, ef, ez, some, lh, lo, le)
 

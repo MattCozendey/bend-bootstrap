@@ -6,12 +6,14 @@ import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/host/sure.bend as Su
+import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/turns.bend as Tu
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -20,13 +22,14 @@ import ./lanes_track.bend as Tr
 # The steps of a lane and those of the host model, side by side
 # =============================================================
 #
-# Follow.law: for each way of a lane (Tr.Track) there are rounds, answers of the host and pages that nobody asked for, so that the guarded steps of ../../Machine/proofs/host/sure.bend go side by side with it (Par), and behind it
+# Follow.law: for each way of a lane (Tr.Track) there are rounds, answers of the host and pages that nobody asked for, so that the guarded steps of ../../Machine/proofs/host/mark.bend go side by side with it (Par), and behind it
 # the lane can go on as the model does. What Link/proofs shows of those steps, for each choice, holds then of the way that the lane really had.
 #
 # The two states are not the same. In the lane, words of control have other numbers that the program does not read, a buffer may be longer, because other lanes asked for more of it, and the memory may have pages of which
 # the program has not looked yet: the model gives them when it looks.
 #
-# A way with marks (Tr.Act.bulk) is no way of this law: cut it there. Each part starts again with a model of its own, from the buffers of the lane.
+# At a mark of Rt.scan or Rt.slide the model does what the lane does: the turn with the cells (Tr.Act.bulk), or a plain one. The mark at the front of a block is a jump for the model, and for the lane too, when it does not go to
+# the early copy of the block (Stays).
 
 # The host
 # --------
@@ -74,7 +77,17 @@ def Host.of(l: Nat) -> U32:
     case 1n+_:
       65536
 
-# as is a way without marks, and what the host puts on it is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next)
+def Cpu.pc(d: S.Cpu) -> U32:
+  match d:
+    case S.Cpu{pc, _, _, _, _}:
+      pc
+
+# A turn with a mark stays at its instruction (Rt.slide and Rt.scan have more to do), or goes on behind it: by 4 words there, and by 8 at the front of a block (Bulk.words and Words.left of ../group.bend). The turn at a front may go to
+# the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane is at a new call, and the way ends before it
+def Stays(+d: S.Cpu, +d1: S.Cpu) -> Data:
+  Gc.Alt({Cpu.pc(d1) == Cpu.pc(d) : U32}, Gc.Alt({Cpu.pc(d1) == U32.add(Cpu.pc(d), 4) : U32}, {Cpu.pc(d1) == U32.add(Cpu.pc(d), 8) : U32}))
+
+# What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next). A turn with a mark stays
 def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
@@ -83,8 +96,8 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm
       Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Answers(Md.Has.host(most), most, v, w)), Hosted(rest, b, most, two, d, w)))
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, most, two, d1, u)))))
-    case Con{Tr.Act.bulk{_, _}, _}:
-      Empty
+    case Con{Tr.Act.bulk{+d1, +u}, rest}:
+      Gc.And(Stays(d, d1), Hosted(rest, False{}, most, two, d1, u))
 
 # Two states that a program does not tell apart
 # ---------------------------------------------
@@ -147,11 +160,15 @@ def Meets(+two: Nat, +most: U32, +waits: Bool, c: Md.Cfg, +d: S.Cpu, +v: Mm.Buff
 # ------------
 
 #   turn   a step of the model that is a turn, and the same turn of the lane
+#   bulk   a step of the model at a mark of Rt.scan or Rt.slide, and the turn with the cells of the lane
+#   front  a turn of the model at the front of a block, and the turn with the mark of the lane, which is the same jump
 #   end    the model ends a dispatch and starts the next one, and the machine asks nothing: the lane does nothing
 #   ask    the model ends a dispatch in which the machine asked for pages, and answers: the host of the lane puts w
 #   rest   the host of the lane puts w although the machine asks nothing: the model does nothing
 type Side is Data:
   Side.turn{}
+  Side.bulk{d: S.Cpu, w: Mm.Buffers}
+  Side.front{d: S.Cpu, w: Mm.Buffers}
   Side.end{}
   Side.ask{w: Mm.Buffers}
   Side.rest{w: Mm.Buffers}
@@ -166,6 +183,10 @@ def Lane.acts(ss: Sides()) -> Tr.Acts():
       Nil{}
     case Con{Side.turn{}, rest}:
       Con{Tr.Act.turn{}, Lane.acts(rest)}
+    case Con{Side.bulk{+d, +w}, rest}:
+      Con{Tr.Act.bulk{d, w}, Lane.acts(rest)}
+    case Con{Side.front{+d, +w}, rest}:
+      Con{Tr.Act.bulk{d, w}, Lane.acts(rest)}
     case Con{Side.end{}, rest}:
       Lane.acts(rest)
     case Con{Side.ask{+w}, rest}:
@@ -196,12 +217,32 @@ def Quiet(ss: Sides()) -> Data:
 def Turn.touches(+vs: Tr.Vs(), +v: Mm.Buffers) -> T.Touches():
   T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)
 
+# the variables and the buffers that a turn of the model has: Full and Turn.sees of ../../Machine/proofs/host/sure.bend
+def Full(+us: Tr.Vs(), +most: U32) -> Tr.Vs():
+  Su.Full(Su.Short(us, most), us)
+
+def Sees(+us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32) -> Mm.Buffers:
+  Su.Turn.sees(Full(us, most), m, r, most)
+
 # The turn of the model c with the variables us, which gives the variables ws and the buffers m2, and the one of the lane from v to d1 and u. The model does it on its buffers with the pages that come before it (Su.Turn.sees). Both
 # turns start with the same variables, touch the same words and give the same variables: so their forks are the same too (N.Turn.half looks at no buffer)
 def Turn.both(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
-  Hp.Ex(Tr.Vs(), us => Hp.Ex(Mm.Buffers, m => Hp.Ex(Nat, b => Hp.Ex(Md.Rest, r => Hp.Ex(Tr.Vs(), ws => Hp.Ex(Mm.Buffers, m2 => Gc.And(Gc.And({c == Md.Cfg.on{us, m, 1n+b, r} : Md.Cfg}, {Su.Step(c, most) == Md.Cfg.on{ws, m2, b, r} : Md.Cfg}),
-    Gc.And(Gc.And(Tr.From(two, us, d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(us, Su.Turn.sees(us, m, r, most), ws, m2), N.Turned(us, v, ws, u)), Gc.And(Alike(two, most, False{}, Su.Turn.sees(us, m, r, most), v),
-      {Turn.touches(us, v) == Turn.touches(us, Su.Turn.sees(us, m, r, most)) : T.Touches()}))))))))))
+  Hp.Ex(Tr.Vs(), us => Hp.Ex(Mm.Buffers, m => Hp.Ex(Nat, b => Hp.Ex(Md.Rest, r => Hp.Ex(Tr.Vs(), ws => Hp.Ex(Mm.Buffers, m2 => Gc.And(Gc.And({c == Md.Cfg.on{us, m, 1n+b, r} : Md.Cfg}, {Mk.Step(c, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r}) : Md.Cfg}),
+    Gc.And(Gc.And(Tr.From(two, Full(us, most), d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(two, Full(us, most), Sees(us, m, r, most), ws, m2), N.Turned(two, Full(us, most), v, ws, u)), Gc.And(Alike(two, most, False{}, Sees(us, m, r, most), v),
+      {Turn.touches(Full(us, most), v) == Turn.touches(Full(us, most), Sees(us, m, r, most)) : T.Touches()}))))))))))
+
+def Bulk.touches(+vs: Tr.Vs(), +v: Mm.Buffers) -> T.Touches():
+  T.Code.touches(G.Group.turn(), 0, 0, 0, vs, v)
+
+# The step of the model at a mark and the turn of the lane with the cells, both from the variables that the model takes there. ys: the own variables behind the turn
+def Bulk.both(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+  Hp.Ex(Tr.Vs(), us => Hp.Ex(Mm.Buffers, m => Hp.Ex(Nat, b => Hp.Ex(Md.Rest, r => Hp.Ex(Tr.Vs(), ws => Hp.Ex(Mm.Buffers, m2 => Gc.And(Gc.And({c == Md.Cfg.on{us, m, b, r} : Md.Cfg}, Gc.And({Mk.Cfg.mark(c) == True{} : Bool}, {Mk.Step(c, most) == Md.Cfg.on{Mk.Regs(us, ws), m2, b, Mk.Taken(r)} : Md.Cfg})),
+    Gc.And(Gc.And(Tr.From(two, us, d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And({Mk.Turn(us, m) == Some{Me.St{ws, m2}} : Maybe<&2, Me.St>}, {Mk.Turn(us, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}), Gc.And(Tr.Step(Tr.Act.bulk{d1, u}, two, d, v, d1, u, Nil{}),
+      {Bulk.touches(List.append(&2, U32, us, Mk.Owns(Mk.Two(us))), v) == Bulk.touches(List.append(&2, U32, us, Mk.Owns(Mk.Two(us))), m) : T.Touches()}))))))))))
+
+# The turn of the model at the front of a block, which is a turn of it as any other one, and the lane does its turn with the mark there: it jumps too, and writes nothing
+def Front.both(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+  Gc.And({Mk.Step(c, most) == Su.Step(c, most) : Md.Cfg}, Gc.And(Tr.Step(Tr.Act.bulk{d1, u}, two, d, v, d1, u, Nil{}), {u == v : Mm.Buffers}))
 
 def Is.over(run: Maybe<&2, U32>) -> Bool:
   match run:
@@ -224,11 +265,15 @@ def Par(ss: Sides(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cf
     case Nil{}:
       Gc.And(Meets(two, most, waits, c, d, v), Gc.And({last == waits : Bool}, Gc.And({c2 == c : Md.Cfg}, Gc.And({d2 == d : S.Cpu}, {w == v : Mm.Buffers}))))
     case Con{Side.turn{}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.And(Turn.both(two, most, c, d, v, d1, u), Par(rest, two, most, False{}, last, Su.Step(c, most), d1, u, c2, d2, w)))))
+      Gc.And(Meets(two, most, waits, c, d, v), Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.And(Turn.both(two, most, c, d, v, d1, u), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))))
+    case Con{Side.bulk{+d1, +u}, rest}:
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Bulk.both(two, most, c, d, v, d1, u), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))
+    case Con{Side.front{+d1, +u}, rest}:
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Front.both(two, most, c, d, v, d1, u), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))
     case Con{Side.end{}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Over(c, 0), Par(rest, two, most, waits, last, Su.Step(c, most), d, v, c2, d2, w)))
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Over(c, 0), Par(rest, two, most, waits, last, Mk.Step(c, most), d, v, c2, d2, w)))
     case Con{Side.ask{+u}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Over(c, 4), S.Control.is(v, 0, 4)), Gc.And(N.Break.puts(v, u, two), Par(rest, two, most, True{}, last, Su.Step(c, most), d, u, c2, d2, w))))
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Over(c, 4), S.Control.is(v, 0, 4)), Gc.And(N.Break.puts(v, u, two), Par(rest, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w))))
     case Con{Side.rest{+u}, rest}:
       Gc.And(Meets(two, most, waits, c, d, v), Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Break.puts(v, u, two), Par(rest, two, most, waits, last, c, d, u, c2, d2, w))))
 
@@ -251,18 +296,18 @@ def Is.end(c: Md.Cfg) -> Bool:
     case _:
       False{}
 
-# The first k steps of the model from a on are the way as of the lane, and behind it the lane goes on with j more of them: with i, or with fewer when the next one ends the run
+# The first k steps of the model from a on are the way as of the lane, and behind it the lane goes on with j more of them: with i, or with fewer when the next one ends the run, or when the machine says a request (3), which is no step of a lane
 def Goes.on(+k: Nat, +i: Nat, +a: Md.Cfg, +two: Nat, +most: U32, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers) -> Data:
-  Hp.Ex(Sides(), ss => Hp.Ex(Bool, last => Gc.And(Gc.And({Lane.acts(ss) == as : Tr.Acts()}, {Model.steps(ss) == k : Nat}), Gc.And(Par(ss, two, most, False{}, last, a, d, v, Su.Steps(k, a, most), d2, w),
-    Hp.Ex(Sides(), bs => Hp.Ex(Nat, j => Hp.Ex(Bool, b => Hp.Ex(S.Cpu, d3 => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And({Model.steps(bs) == j : Nat}, Quiet(bs)), Gc.And(Par(bs, two, most, last, b, Su.Steps(k, a, most), d2, w, Su.Steps(Nat.add(k, j), a, most), d3, u),
-      Gc.And(Hosted(List.append(&2, Tr.Act, as, Lane.acts(bs)), False{}, most, two, d, v), Gc.Alt({j == i : Nat}, Gc.And(Gc.Lt(j, i), {Is.end(Su.Steps(1n+Nat.add(k, j), a, most)) == True{} : Bool}))))))))))))))
+  Hp.Ex(Sides(), ss => Hp.Ex(Bool, last => Gc.And(Gc.And({Lane.acts(ss) == as : Tr.Acts()}, {Model.steps(ss) == k : Nat}), Gc.And(Par(ss, two, most, False{}, last, a, d, v, Mk.Steps(k, a, most), d2, w),
+    Hp.Ex(Sides(), bs => Hp.Ex(Nat, j => Hp.Ex(Bool, b => Hp.Ex(S.Cpu, d3 => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And({Model.steps(bs) == j : Nat}, Quiet(bs)), Gc.And(Par(bs, two, most, last, b, Mk.Steps(k, a, most), d2, w, Mk.Steps(Nat.add(k, j), a, most), d3, u),
+      Gc.And(Hosted(List.append(&2, Tr.Act, as, Lane.acts(bs)), False{}, most, two, d, v), Gc.Alt({j == i : Nat}, Gc.And(Gc.Lt(j, i), Gc.Alt({Is.end(Mk.Steps(1n+Nat.add(k, j), a, most)) == True{} : Bool}, Over(Mk.Steps(Nat.add(k, j), a, most), 3))))))))))))))))
 
 # LAW, open. x: the requests that the program has said, at least one. As long as no step of the model goes bad under a rule q: that is what Link/proofs shows, for each choice of ts, gs and xs. These and k depend on the way of the lane
 # only, and not on i: so the number of steps to the next call may be found for them. The way itself is i = 0. most: Host.of the lane, or any other number but that of a plain host: such a host gives no pages unasked, and a lane
 # that is alone needs no such law
 def Follow.law() -> Type:
   @+two: Nat -> @+most: U32 -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+as: Tr.Acts() -> @+d2: S.Cpu -> @+w: Mm.Buffers -> @+hs: N.Halfs() -> @+x: List<&2, Word(8n)> -> @+qs: Md.Bytes() ->
-    {Md.Plain(most) == False{} : Bool} -> Starts(two, most, v) -> Tr.Track(as, two, d, v, d2, w, hs) -> Hosted(as, False{}, most, two, d, v) ->
+    {U32.to_nat(Gr.U(two)) == two : Nat} -> {Md.Plain(most) == False{} : Bool} -> Starts(two, most, v) -> Tr.Track(as, two, d, v, d2, w, hs) -> Hosted(as, False{}, most, two, d, v) ->
       Sigma<&2, &1, Nat, k => Sigma<&2, &1, Su.Rounds(), ts => Sigma<&2, &1, List<&2, Maybe<&2, Nat>>, gs => Sigma<&2, &1, Md.Bytes(), xs =>
         @+q: Qr.Rule -> @+i: Nat -> {Tu.is_bad(Qr.Steps(q, Nat.add(k, i), From(d, two, v, ts, gs, xs, Con{x, qs}), most)) == False{} : Bool} ->
           Goes.on(k, i, From(d, two, v, ts, gs, xs, Con{x, qs}), two, most, as, d, v, d2, w)>>>>

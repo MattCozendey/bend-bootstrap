@@ -170,7 +170,7 @@ def used(r: Er.Rep, +e: {Made(r) == U32.add(Sa.Rep.epoch(r), 1) : U32}, +n: {U32
 
 def nothing(+r: Er.Rep, +ks: S.Cells, +i: Nat, +p: U32, +c: U32, +n: {S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, +e: {Sa.Rep.pages(r) == 0 : U32}) -> Pg.Right(Sa.Rep.pages(r), ks, i, p, c):
   %Equal.sym(U32, Sa.Rep.pages(r), 0, e) : Pg.Right(_, ks, i, p, c)
-  ({==}, Inl{n})
+  ({==}, (K.le.of_zero(N.Piece.pages(c)), Inl{n}))
 
 def made.is(r: Er.Rep, +v: Mm.Buffers, +two: Nat, h: Sh.Has(v, two, Sh.Rep.sees(r))) -> S.Link.is(v, two, G.At.made(), Made(r)):
   match r h:
@@ -215,12 +215,20 @@ def before.not(+x: U32, +m: U32, +e: U32, +em: {m == x : U32}, h: {U32.is_lt(x, 
 def pages(+g: N.Prog, +e: U32, +i: Nat, +ks: S.Cells, +yb: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool, +r: Er.Rep, +sm: Sw.Small(N.Prog.two(g)), +hi: {U32.is_ne(Rep.me(r), 0) == True{} : Bool}, +me: {Sa.Rep.epoch(r) == e : U32}, +wh: M.Whole(yb, 1), +re: N.Cells.real(N.Prog.layout(g), yb, ks), +vw: S.View.of(yb, 1n+i, N.Prog.two(g), v), +al: V.All(Er.Rep.cells(r), Areas(N.Prog.two(g)), Ln.Start(1n+i, N.Prog.two(g)), yb), +has: Sh.Has(v, N.Prog.two(g), Sh.Rep.sees(r)),
   w: Where(r, i, p, k, c, ks), h: N.Piece.now(g, e, i, ks, yb, v, p, k, c, busy)) -> Pg.Right(Sa.Rep.pages(r), ks, i, p, c):
   match ks h:
-    case S.Cells{+m, +shown, +notes, +ss} Inl{Tuple{a, Tuple{+s, Tuple{+a1, Tuple{Tuple{+a2, a4}, _}}}}}:
+    case S.Cells{+m, +shown, +notes, +ss} Inl{Tuple{Tuple{a, _}, Tuple{+s, Tuple{+a1, Tuple{+a2, Tuple{Tuple{a4, _}, _}}}}}}:
       +ks = {S.Cells{m, shown, notes, ss} : S.Cells}
       +em = {Id.link.one(v, N.Prog.two(g), G.At.made(), Made(r), U32.inc(e), made.is(r, v, N.Prog.two(g), has), a) : {Made(r) == U32.inc(e) : U32}}
       busy.pages(N.Prog.layout(g), r, ks, i, p, k, c, s, Pg.old.near(N.Prog.layout(g), yb, ks, 1n+i, s, wh, re, a1), a1, used(r, (%Equal.sym(U32, Sa.Rep.epoch(r), e, me) : {Made(r) == U32.add(_, 1) : U32}; %Equal.sym(U32, U32.add(e, 1), U32.inc(e), Oi.u32.inc_eq(e)) : {Made(r) == _ : U32}; em), hi), old.is(r, 1n+i, N.Prog.two(g), yb, v, S.Bytes(N.Space.old(s)), sm, vw, al, a4), a2, w)
     case S.Cells{+m, +shown, +notes, +ss} Inr{Tuple{Tuple{+x, Tuple{a, b}}, Tuple{+n, _}}}:
       nothing(r, S.Cells{m, shown, notes, ss}, i, p, c, n, unused(r, (%Equal.sym(U32, Sa.Rep.epoch(r), e, me) : {U32.is_eq(Made(r), U32.add(_, 1)) == False{} : Bool}; before.not(x, Made(r), e, Id.link.one(v, N.Prog.two(g), G.At.made(), Made(r), x, made.is(r, v, N.Prog.two(g), has), a), b))))
+
+# LEMMA. A lane without a place among the pieces has no pages
+def few(+g: N.Prog, +e: U32, +i: Nat, +ks: S.Cells, +yb: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool, +r: Er.Rep, +me: {Sa.Rep.epoch(r) == e : U32}, +has: Sh.Has(v, N.Prog.two(g), Sh.Rep.sees(r)), h: N.Piece.now(g, e, i, ks, yb, v, p, k, c, busy)) -> Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {Sa.Rep.pages(r) == 0 : U32}):
+  match ks h:
+    case S.Cells{_, _, _, _} Inl{Tuple{Tuple{_, l}, _}}:
+      Inl{l}
+    case S.Cells{_, _, _, _} Inr{Tuple{Tuple{+x, Tuple{a, b}}, _}}:
+      Inr{unused(r, (%Equal.sym(U32, Sa.Rep.epoch(r), e, me) : {U32.is_eq(Made(r), U32.add(_, 1)) == False{} : Bool}; before.not(x, Made(r), e, Id.link.one(v, N.Prog.two(g), G.At.made(), Made(r), x, made.is(r, v, N.Prog.two(g), has), a), b)))}
 
 # Whether there is a piece for the lane, when it says that it is free
 # -------------------------------------------------------------------
@@ -277,3 +285,16 @@ def free(+r: Er.Rep, +i: Nat, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +me: {Rep
       free.of(r, i, k, me, (%Equal.sym(U32, U32.and(O.Right(Rep.p(r), 16n), 255), k, e) : Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {U32.is_lt(Gr.U(1n+i), U32.add(_, 1)) == False{} : Bool}); under.if(U32.is_lt(Gr.U(1n+i), U32.add(k, 1)), 1n+i, k, number(i, hi), small(k, hk), {==})))
     case Inr{Tuple{_, +e}}:
       Inr{not.under(r, 1n+i, me, (%Equal.sym(U32, Rep.p(r), 0, e) : {Is.under(1n+i, _) == False{} : Bool}; none.under(U32.is_lt(Gr.U(1n+i), 1), i, number(i, hi), {==})))}
+
+# what its board says of its piece: there is one, or it is not free and has no pages
+def Placed(+r: Er.Rep, +i: Nat, +k: U32) -> Data:
+  Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), Gc.And({Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}, {Sa.Rep.pages(r) == 0 : U32}))
+
+def placed(+r: Er.Rep, +i: Nat, +k: U32, a: Free(r, i, k), b: Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {Sa.Rep.pages(r) == 0 : U32})) -> Placed(r, i, k):
+  match a b:
+    case Inl{x} _:
+      Inl{x}
+    case Inr{_} Inl{y}:
+      Inl{y}
+    case Inr{x} Inr{y}:
+      Inr{(x, y)}

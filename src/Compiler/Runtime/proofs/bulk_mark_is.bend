@@ -136,14 +136,14 @@ def size.to(n: Maybe<&2, Nt.Wd>, +b: Nat, +top: Nat, +hi: Nat, +end: Nat, h: Yes
 
 # the first word of the cell, as in S.Cell
 def First(+f: Nt.Wd, +t: Nt.Cell, +b: Nat, +top: Nat, +hi: Nat, +end: Nat) -> Data:
-  Sp.Alt(Hp.Ex(Nat, c => Sp.And({f == Nt.Wd.fwd{c} : Nt.Wd}, Sp.Le(1n+c, end))),
+  Sp.Alt(Hp.Ex(Nat, c => Sp.And({f == Nt.Wd.fwd{c} : Nt.Wd}, Sp.Le(1n+c, top))),
     Hp.Ex(Nat, k => Sp.And(Sp.And({Nt.Test.run(Nt.Test.fwd{}, f, Nt.Wd.none{}) == Some{False{}} : Mb()}, {Nt.Op.size.of(t, f) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}),
       Sp.And(Sp.Le(1n, k), Sp.And(Sp.Le(Nat.add(k, b), hi), Sp.And(Sp.Le(Nat.add(k, b), top), Sp.Le(Nat.add(k, top), end)))))))
 
 def first.whole(f: Nt.Wd, +t: Nt.Cell, +b: Nat, +top: Nat, +hi: Nat, +end: Nat, +e: {Nt.Test.run(Nt.Test.fwd{}, f, Nt.Wd.none{}) == Some{False{}} : Mb()}, +z: Yes(Bm.Size.ok(Nt.Op.size.of(t, f), b, top, hi, end))) -> Yes(Bm.First.ok(f, t, b, top, hi, end)):
   match f:
     case Nt.Wd.fwd{+c}:
-      K.ft(Yes(Nat.is_lt(c, end)), K.some.inj(Bool, True{}, False{}, e))
+      K.ft(Yes(Nat.is_lt(c, top)), K.some.inj(Bool, True{}, False{}, e))
     case Nt.Wd.ptr{+w0, +w1, +w2, +w3}:
       K.and.i(Bm.Is.no(Nt.Test.run(Nt.Test.fwd{}, Nt.Wd.ptr{w0, w1, w2, w3}, Nt.Wd.none{})), Bm.Size.ok(Nt.Op.size.of(t, Nt.Wd.ptr{w0, w1, w2, w3}), b, top, hi, end), no.of(Nt.Test.run(Nt.Test.fwd{}, Nt.Wd.ptr{w0, w1, w2, w3}, Nt.Wd.none{}), e), z)
     case Nt.Wd.ctor{+w0}:
@@ -188,7 +188,7 @@ def first.of(+f: Nt.Wd, +t: Nt.Cell, +b: Nat, +top: Nat, +hi: Nat, +end: Nat, h:
   match h:
     case Inl{Tuple{+c, Tuple{+e, +l}}}:
       %Equal.sym(Nt.Wd, f, Nt.Wd.fwd{c}, e) : Yes(Bm.First.ok(_, t, b, top, hi, end))
-      K.le.lt(c, end, l)
+      K.le.lt(c, top, l)
     case Inr{Tuple{+k, Tuple{Tuple{+e, +z}, +r}}}:
       first.whole(f, t, b, top, hi, end, e, size.of(Nt.Op.size.of(t, f), b, top, hi, end, (k, (z, r))))
 
@@ -199,7 +199,7 @@ def first.big(+f: Nt.Wd, +t: Nt.Cell, +b: Nat, +top: Nat, +hi: Nat, +end: Nat, +
 def first.to(f: Nt.Wd, +t: Nt.Cell, +b: Nat, +top: Nat, +hi: Nat, +end: Nat, +h: Yes(Bm.First.ok(f, t, b, top, hi, end))) -> First(f, t, b, top, hi, end):
   match f:
     case Nt.Wd.fwd{+c}:
-      Inl{(c, ({==}, K.lt.le(c, end, h)))}
+      Inl{(c, ({==}, K.lt.le(c, top, h)))}
     case Nt.Wd.ptr{+w0, +w1, +w2, +w3}:
       first.big(Nt.Wd.ptr{w0, w1, w2, w3}, t, b, top, hi, end, no.to(Nt.Test.run(Nt.Test.fwd{}, Nt.Wd.ptr{w0, w1, w2, w3}, Nt.Wd.none{}), K.and.l(Bm.Is.no(Nt.Test.run(Nt.Test.fwd{}, Nt.Wd.ptr{w0, w1, w2, w3}, Nt.Wd.none{})), Bm.Size.ok(Nt.Op.size.of(t, Nt.Wd.ptr{w0, w1, w2, w3}), b, top, hi, end), h)),
         size.to(Nt.Op.size.of(t, Nt.Wd.ptr{w0, w1, w2, w3}), b, top, hi, end, K.and.r(Bm.Is.no(Nt.Test.run(Nt.Test.fwd{}, Nt.Wd.ptr{w0, w1, w2, w3}, Nt.Wd.none{})), Bm.Size.ok(Nt.Op.size.of(t, Nt.Wd.ptr{w0, w1, w2, w3}), b, top, hi, end), h)))

@@ -28,6 +28,8 @@ import ./lanes_main.bend as M
 import ./lanes_boards.bend as Bo
 import ./lanes_still_end.bend as E
 import ./lanes_end_helper.bend as He
+import ./lanes_end_lined.bend as Ld
+import ./lanes_still_state.bend as St
 import ./lanes_end_ids.bend as Id
 import ./lanes_end_lanes.bend as La
 import ./lanes_end_lead.bend as Le
@@ -120,8 +122,8 @@ def quiet.fine(+q: Er.Rep, +two: Nat, +r: Bool, +z: Mm.Buffers, +e: U32, +ee: {S
 
 def halts.none(+g: N.Prog, +q0: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, h: N.Halts.at(g, q0, c, ck, v)) -> Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), N.Offers.none(N.Prog.two(g), v)):
   match h:
-    case (a, _):
-      a
+    case (_, (_, (_, (_, (_, (_, (_, (_, (_, ((_, (_, (p, (a, b)))), _)))))))))):
+      (p, Sh.none.of(0n, v, N.Prog.two(g), {==}, a, b))
 
 def halts.fine(+q: Er.Rep, +two: Nat, +v: Mm.Buffers, h: Gc.And(S.Link.is(v, two, G.At.park(), 0), N.Offers.none(two, v)), s: Gc.And(Sh.Has(v, two, Sh.Rep.sees(q)), Sh.Place(0n, v, two, Sh.Rep.sees(q)))) -> Ta.Fine(Sh.Rep.sees(q), Nil{}):
   match h s:
@@ -141,7 +143,7 @@ def whole(+q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +two: Nat, +r: Bool, +yb: Mm
 # the program is back at its checkpoint
 def back(+g: N.Prog, +q0: Ss.Fix, +e: U32, +c: Ss.Call, +q: Er.Rep, +yb: Mm.Buffers, +wo: M.Whole(yb, 1), see: Sh.All.see(0n, N.Prog.two(g), yb, Sh.Rep.sees(q)), h: N.Root.back(g, q0, e, c, yb)) -> Ta.Fine(Sh.Rep.sees(q), Nil{}):
   match h:
-    case (+m, (+x, ((((_, re), _), (_, a)), _))):
+    case (+m, (+x, ((((_, (re, _)), _), (_, a)), _))):
       +ks = {S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]} : S.Cells}
       Sh.runs.at(g, e, 0n, None{}, c, Nil{}, Nil{}, ks, yb, Sh.Rep.sees(q), Id.notes.some(N.Prog.layout(g), yb, ks, wo, re), see, {==}, a)
 
@@ -158,6 +160,40 @@ def epoch.of(+q: Er.Rep, +two: Nat, +yb: Mm.Buffers, +e: U32, +sm: Sw.Small(two)
     case (+v, +vw):
       epoch.at(q, two, yb, e, sm, a, v, vw, see(v)(vw))
 
+# its own board and its entries
+def no.pages(q: Er.Rep, me: {La.Rep.me(q) == 0 : U32}) -> {Sa.Rep.pages(q) == 0 : U32}:
+  match q me:
+    case Er.Rep{+b, +me0, +as, +rp, +k, +sp, +lo, +w, +wk, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4, +p} me:
+      %Equal.sym(U32, me0, 0, me) : {Y.Pages(_, Y.Rec(w, 11n), ep, old, lo) == 0 : U32}
+      {==}
+
+def Nothing(+two: Nat, +yb: Mm.Buffers, +ts: Sh.Tasks()) -> Data:
+  Gc.Alt(S.Yes(S.Nats.has(S.Tasks.lanes(ts), 0n)), Ld.Zero(yb, two))
+
+def resting(+q: Er.Rep, +two: Nat, +yb: Mm.Buffers, +v: Mm.Buffers, +ts: Sh.Tasks(), +sm: Sw.Small(two), +vw: S.View.of(yb, 0n, two, v), h: Nothing(two, yb, ts)) -> Ld.Rests(q, 0n, two, v, ts):
+  match h:
+    case Inl{x}:
+      Inl{x}
+    case Inr{Tuple{a, Tuple{b, c}}}:
+      Inr{Inr{(link.in(yb, two, v, 17n, 0, sm, {==}, vw, a), (link.in(yb, two, v, 44n, 0, sm, {==}, vw, b), link.in(yb, two, v, 45n, 0, sm, {==}, vw, c)))}}
+
+def lined.of(+q: Er.Rep, +two: Nat, +r: Bool, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +ts: Sh.Tasks(), +e: U32, +sm: Sw.Small(two), +eb: {Er.Rep.bank(q) == Bool.not(r) : Bool}, +me: {La.Rep.me(q) == 0 : U32}, +al: Sa.After(q, 0n, two, cs), +mv: On.Moves(0n, two, Bool.not(Bool.not(r)), cs, z), +an: St.Ended(0n, r, two, yb, z), +ee: {Sa.Rep.epoch(q) == e : U32}, see: Sh.All.see(0n, two, yb, Sh.Rep.sees(q)), t: Sh.Tells(Sh.Rep.sees(q), ts, 0n), re: Nothing(two, yb, ts), vs: View(two, yb), sa: Said(q, two, r, z)) -> N.Lined(z, two, Me.Bit(r), e, 0n):
+  match vs sa:
+    case Tuple{+v, +vw} Tuple{_, Tuple{+hq, hd}}:
+      Ld.lined(q, 0n, two, ts, e, False{}, r, yb, cs, z, v, {==}, sm, eb, ee, hq, Inr{no.pages(q, me)}, al, mv, an, vw, K.p2.fst(Sh.Has(v, two, Sh.Rep.sees(q)), Sh.Place(0n, v, two, Sh.Rep.sees(q)), see(v)(vw)), t, resting(q, two, yb, v, ts, sm, vw, re), hd)
+
+def lined(+q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +two: Nat, +r: Bool, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +ts: Sh.Tasks(), +e: U32, +kn: Knows(q, en, jo, rd, two, r, yb, cs, z), +vs: View(two, yb), +an: St.Ended(0n, r, two, yb, z), +ee: {Sa.Rep.epoch(q) == e : U32}, t: Sh.Tells(Sh.Rep.sees(q), ts, 0n), re: Nothing(two, yb, ts), h: Knows(q, en, jo, rd, two, r, yb, cs, z)) -> N.Lined(z, two, Me.Bit(r), e, 0n):
+  match h:
+    case ((+sm, (_, +eb)), ((_, (+me, _)), (+al, +mv))):
+      lined.of(q, two, r, yb, cs, z, ts, e, sm, eb, me, al, mv, an, ee, see(q, en, jo, rd, two, r, yb, cs, z, kn), t, re, vs, said(q, en, jo, rd, two, r, yb, cs, z, kn))
+
+def idle.zero(+g: N.Prog, +ts: Sh.Tasks(), +ks: S.Cells, +yb: Mm.Buffers, h: N.Root.idle(g, ts, ks, yb)) -> Nothing(N.Prog.two(g), yb, ts):
+  match h:
+    case Inl{x}:
+      Inl{x}
+    case Inr{Tuple{x, _}}:
+      Inr{x}
+
 # While the program runs
 # ----------------------
 
@@ -165,8 +201,8 @@ def tells.root(+g: N.Prog, +q: Er.Rep, +ts: Sh.Tasks(), +ks: S.Cells, +yb: Mm.Bu
   match vs h:
     case _ Inl{h}:
       K.ft(Sh.Tells(Sh.Rep.sees(q), ts, 0n), Equal.trans(Bool, True{}, S.Nats.has(S.Tasks.lanes(ts), 0n), False{}, Equal.sym(Bool, S.Nats.has(S.Tasks.lanes(ts), 0n), True{}, h), n))
-    case Tuple{+v, +vw} Inr{Tuple{_, Tuple{+no, _}}}:
-      On.idle.tells(Sh.Rep.sees(q), ts, 0n, v, N.Prog.two(g), n, none.in(yb, N.Prog.two(g), v, sm, vw, no), see(v)(vw))
+    case Tuple{+v, +vw} Inr{Tuple{Tuple{_, Tuple{+a, +b}}, _}}:
+      On.idle.tells(Sh.Rep.sees(q), ts, 0n, v, N.Prog.two(g), n, none.in(yb, N.Prog.two(g), v, sm, vw, Sh.none.of(0n, yb, N.Prog.two(g), {==}, a, b)), see(v)(vw))
 
 def tells.if(b: Bool, +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +q: Er.Rep, +ts: Sh.Tasks(), +said: Le.Ids(), +ks: S.Cells, +yb: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +eb: {S.Nats.has(S.Tasks.lanes(ts), 0n) == b : Bool}, +so: Id.Notes.some(N.Cells.notes(ks)), see: Sh.All.see(0n, N.Prog.two(g), yb, Sh.Rep.sees(q)), vs: View(N.Prog.two(g), yb), ro: Ta.Roots(ts), a: N.Tasks.now(ts, N.Turn{g, q0, s, r0, e, w}, 1n, said, ks, yb), h: N.Root.idle(g, ts, ks, yb)) ->
     Sh.Tells(Sh.Rep.sees(q), ts, 0n):
@@ -207,14 +243,14 @@ def quiet.on(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +
 
 # the parts of Tells.on that speak of the board
 def Tells.board(+g: N.Prog, +r: Bool, +e: U32, +ts: Sh.Tasks(), +z: Mm.Buffers, +m: U32) -> Data:
-  Gc.And(N.Board.now(z, N.Prog.two(g), Me.Bit(r), e, ts, 0n), Gc.Alt(On.Many(m), N.Board.quiet(z, N.Prog.two(g), Me.Bit(r), e, 0n)))
+  Gc.And(N.Board.now(z, N.Prog.two(g), Me.Bit(r), e, ts, 0n), Gc.And(Gc.Alt(On.Many(m), N.Board.quiet(z, N.Prog.two(g), Me.Bit(r), e, 0n)), N.Lined(z, N.Prog.two(g), Me.Bit(r), e, 0n)))
 
 def small(+q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +two: Nat, +r: Bool, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, h: Knows(q, en, jo, rd, two, r, yb, cs, z)) -> Sw.Small(two):
   match h:
     case ((a, _), _):
       a
 
-def on.of(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +ks: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), +ee: {Sa.Rep.epoch(q) == e : U32}, +mo: N.Mode.now(yb, N.Prog.two(g), Me.Bit(r), e, N.All.tasks(a), l, m), +ri: N.Root.idle(g, N.All.tasks(a), ks, yb),
+def on.of(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +ks: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), +an: St.Ended(0n, r, N.Prog.two(g), yb, z), +ee: {Sa.Rep.epoch(q) == e : U32}, +mo: N.Mode.now(yb, N.Prog.two(g), Me.Bit(r), e, N.All.tasks(a), l, m), +ri: N.Root.idle(g, N.All.tasks(a), ks, yb),
   h: On.Parts(N.Turn{g, q0, s, Me.Bit(r), e, w}, g, e, 1n, a, N.All.tasks(a), ks, yb, p, k, c)) -> Tells.board(g, r, e, N.All.tasks(a), z, m):
   match h:
     case (+re, (+ro, (+ta, _))):
@@ -222,14 +258,15 @@ def on.of(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: 
       +ts = {N.All.tasks(a) : Sh.Tasks()}
       +ids = {S.Said.ids(N.All.said(a)) : Le.Ids()}
       +so = {Id.notes.some(N.Prog.layout(g), yb, ks, whole(q, en, jo, rd, two, r, yb, cs, z, kn), re) : Id.Notes.some(N.Cells.notes(ks))}
-      (board(q, en, jo, rd, two, r, yb, cs, z, ts, e, ee, tells.if(S.Nats.has(S.Tasks.lanes(ts), 0n), g, q0, s, Me.Bit(r), e, w, q, ts, ids, ks, yb, small(q, en, jo, rd, two, r, yb, cs, z, kn), {==}, so, see(q, en, jo, rd, two, r, yb, cs, z, kn), vs, ro, ta, ri), kn),
-        quiet.on(g, q0, s, r, e, w, l, q, ts, ids, ks, yb, z, m, ee, said(q, en, jo, rd, two, r, yb, cs, z, kn), so, see(q, en, jo, rd, two, r, yb, cs, z, kn), ro, ta, mo))
+      +tl = {tells.if(S.Nats.has(S.Tasks.lanes(ts), 0n), g, q0, s, Me.Bit(r), e, w, q, ts, ids, ks, yb, small(q, en, jo, rd, two, r, yb, cs, z, kn), {==}, so, see(q, en, jo, rd, two, r, yb, cs, z, kn), vs, ro, ta, ri) : Sh.Tells(Sh.Rep.sees(q), ts, 0n)}
+      (board(q, en, jo, rd, two, r, yb, cs, z, ts, e, ee, tl, kn),
+        (quiet.on(g, q0, s, r, e, w, l, q, ts, ids, ks, yb, z, m, ee, said(q, en, jo, rd, two, r, yb, cs, z, kn), so, see(q, en, jo, rd, two, r, yb, cs, z, kn), ro, ta, mo), lined(q, en, jo, rd, two, r, yb, cs, z, ts, e, kn, vs, an, ee, tl, idle.zero(g, ts, ks, yb, ri), kn)))
 
 # LEMMA
-def on.epoch(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +ks: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), h: L.Body(N.Turn{g, q0, s, Me.Bit(r), e, w}, 0n, a, ks, yb, m, p, k, c)) -> Tells.board(g, r, e, N.All.tasks(a), z, m):
+def on.epoch(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +ks: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), +an: St.Ended(0n, r, N.Prog.two(g), yb, z), h: L.Body(N.Turn{g, q0, s, Me.Bit(r), e, w}, 0n, a, ks, yb, m, p, k, c)) -> Tells.board(g, r, e, N.All.tasks(a), z, m):
   match h:
-    case (ot, (_, ((+mo, _), (_, (((+ep, _), +ri), _))))):
-      on.of(g, q0, s, r, e, w, 0n, q, en, jo, rd, a, yb, cs, z, ks, m, p, k, c, kn, vs, epoch.of(q, N.Prog.two(g), yb, e, small(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z, kn), ep, see(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z, kn), vs), mo, ri, On.parts(g, q0, s, Me.Bit(r), e, w, 1n, a, N.All.tasks(a), ks, yb, p, k, c, ot))
+    case (ot, (_, ((+mo, _), (_, (((+ep, _), (+ri, _)), _))))):
+      on.of(g, q0, s, r, e, w, 0n, q, en, jo, rd, a, yb, cs, z, ks, m, p, k, c, kn, vs, an, epoch.of(q, N.Prog.two(g), yb, e, small(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z, kn), ep, see(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z, kn), vs), mo, ri, On.parts(g, q0, s, Me.Bit(r), e, w, 1n, a, N.All.tasks(a), ks, yb, p, k, c, ot))
 
 # When it begins a new epoch
 # --------------------------
@@ -249,10 +286,12 @@ def off.epoch(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, 
       quiet.fine(q, two, r, z, U32.inc(e), epoch.of(q, two, yb, U32.inc(e), small(q, en, jo, rd, two, r, yb, cs, z, kn), ep, see(q, en, jo, rd, two, r, yb, cs, z, kn), vs), said(q, en, jo, rd, two, r, yb, cs, z, kn), new.fine(g, q0, e, a, q, yb, whole(q, en, jo, rd, two, r, yb, cs, z, kn), see(q, en, jo, rd, two, r, yb, cs, z, kn), Sd.lane(None{}, g, q0, e, a, ks, yb, ne)))
 
 # LEMMA. The epoch is a link of yb here
-def off.back(+g: N.Prog, +q0: Ss.Fix, +r: Bool, +e: U32, +c: Ss.Call, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), +ep: S.Link.is(yb, N.Prog.two(g), G.At.epoch(), e), h: N.Root.back(g, q0, e, c, yb)) -> N.Board.now(z, N.Prog.two(g), Me.Bit(r), e, N.All.tasks(N.Alone(c, None{})), 0n):
+def off.back(+g: N.Prog, +q0: Ss.Fix, +r: Bool, +e: U32, +c: Ss.Call, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), +ep: S.Link.is(yb, N.Prog.two(g), G.At.epoch(), e), +an: St.Ended(0n, r, N.Prog.two(g), yb, z), h: N.Root.back(g, q0, e, c, yb)) -> Gc.And(N.Board.now(z, N.Prog.two(g), Me.Bit(r), e, N.All.tasks(N.Alone(c, None{})), 0n), N.Lined(z, N.Prog.two(g), Me.Bit(r), e, 0n)):
   +two = {N.Prog.two(g) : Nat}
   +ts = {N.All.tasks(N.Alone(c, None{})) : Sh.Tasks()}
-  board(q, en, jo, rd, two, r, yb, cs, z, ts, e, epoch.of(q, two, yb, e, small(q, en, jo, rd, two, r, yb, cs, z, kn), ep, see(q, en, jo, rd, two, r, yb, cs, z, kn), vs), Ta.lead.tells(Sh.Rep.sees(q), ts, 0n, back(g, q0, e, c, q, yb, whole(q, en, jo, rd, two, r, yb, cs, z, kn), see(q, en, jo, rd, two, r, yb, cs, z, kn), h)), kn)
+  +ee = {epoch.of(q, two, yb, e, small(q, en, jo, rd, two, r, yb, cs, z, kn), ep, see(q, en, jo, rd, two, r, yb, cs, z, kn), vs) : {Sa.Rep.epoch(q) == e : U32}}
+  +tl = {Ta.lead.tells(Sh.Rep.sees(q), ts, 0n, back(g, q0, e, c, q, yb, whole(q, en, jo, rd, two, r, yb, cs, z, kn), see(q, en, jo, rd, two, r, yb, cs, z, kn), h)) : Sh.Tells(Sh.Rep.sees(q), ts, 0n)}
+  (board(q, en, jo, rd, two, r, yb, cs, z, ts, e, ee, tl, kn), lined(q, en, jo, rd, two, r, yb, cs, z, ts, e, kn, vs, an, ee, tl, Inl{{==}}, kn))
 
 # LEMMA
 def in.stop(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +w0: Nat, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +kn: Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +vs: View(N.Prog.two(g), yb), h: L.Open.stop(N.Turn{g, q0, s, Me.Bit(r), e, w}, 0n, w0, a, yb)) -> N.Board.quiet(z, N.Prog.two(g), Me.Bit(r), e, 0n):

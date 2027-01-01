@@ -35,14 +35,14 @@ def clear.step(+own9: Gv9.Low, s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +ws: List
       +in = {K.le.trans(1n+x, e, end, lt, hi) : Sp.Le(1n+x, end)}
       D0.fun.run(own9, Rt.Fun.tidy.clear(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
         Inr{(O.some(Bool, Nat.is_eq(x, e), False{}, M.ne.lt(x, e, lt)), (Nt.Wd.num{0n}, (Me0.At(s0, ws, pg, x, Nt.Wd.num{0n}), ({==}, (Ao.store(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf, {==}, in),
-          ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{e}], (Ao.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{1n}), Nt.Wd.adr{1n+x}, Some{[Nt.Wd.adr{e}]}, [Nt.Wd.adr{e}], Ao.plus(x, 1n, 1n+x, {==}, Ft.below(1n+x, end, c, in)), {==}), h)))))))})
+          ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{e}], (Ao.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{1n}), Nt.Wd.adr{1n+x}, Some{[Nt.Wd.adr{e}]}, [Nt.Wd.adr{e}], Ao.plus(x, 1n, 1n+x, {==}, Ft.below(1n+x, end, c, in)), {==}), h)))))))}, {==})
 
 def clear.end(+own9: Gv9.Low, s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Clear.found(fs), +eq: {x == e : Nat}) -> {Clear.run(own9, 1n+q, x, e, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.tidy.clear(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
-        Inl{(O.some(Bool, Nat.is_eq(x, e), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})
+        Inl{(O.some(Bool, Nat.is_eq(x, e), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))}, {==})
 
 def clear.up(+own9: Gv9.Low, +p: Nat, +k: Nat, +x: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.Clear.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +ee: {1n+Nat.add(p, x) == e : Nat}, +hi: Sp.Le(e, Nat.mul(pg, Nt.Page.words())),
   h: Me0.Cleared(p, 1n+x, Nt.Flat.sets(ws, x, Nt.Wd.num{0n}), pg, Me0.At(s, ws, pg, x, Nt.Wd.num{0n}), Clear.run(own9, k, 1n+x, e, Me0.At(s, ws, pg, x, Nt.Wd.num{0n}), fs))) -> Me0.Cleared(1n+p, x, ws, pg, s, Clear.run(own9, 1n+k, x, e, s, fs)):
@@ -74,7 +74,7 @@ def scan.end(+own9: Gv9.Low, s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +e: Nat, +f
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.tidy.scan(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
-        Inl{(O.some(Bool, Nat.is_eq(x, y), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})
+        Inl{(O.some(Bool, Nat.is_eq(x, y), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))}, {==})
 
 def scan.skip(+own9: Gv9.Low, s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +e: Nat, +v: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Me0.Scan.found(fs), +lt: Sp.Le(1n+x, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(1n+x) == True{} : Bool}, +hv: {Nt.Mem.get(Sp.State.mem(s), x) == v : Nt.Wd},
   no: Me0.No.arr(v), h: {Scan.run(own9, j, 1n+x, y, e, s, fs) == o : Nt.Res}, +low9: Sp.Le(Gv9.Lo(own9), x)) -> {Scan.run(own9, 1n+j, x, y, e, s, fs) == o : Nt.Res}:
@@ -82,7 +82,7 @@ def scan.skip(+own9: Gv9.Low, s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +e: Nat, +
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.tidy.scan(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
-        Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah0.load(own9, m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv, low9), Inr{(no, ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (Me0.next.words(x, y, e, fx), h)))})))})
+        Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah0.load(own9, m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv, low9), Inr{(no, ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (Me0.next.words(x, y, e, fx), h)))})))}, {==})
 
 def scan.mark(+own9: Gv9.Low, s: Nt.State, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +a: Nat, +i: Nat, +k: Nat, +ua: Bool, +t: A.Sh, +b: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Me0.Scan.found(fs), +lt: Sp.Le(3n+q, y), +hy: Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())), +fx: {Nt.Nat.fits(3n+q) == True{} : Bool},
   +hv: {Nt.Mem.get(Sp.State.mem(s), 2n+q) == Nt.Wd.arr{a, i, k, ua} : Nt.Wd}, +ft: {Nt.Flat.fits(i, k) == True{} : Bool}, +named: Me0.Named(ws, e, a, t, b), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +hi: Sp.Le(1n+Nat.add(Me0.Group(b), e), Nat.mul(pg, Nt.Page.words())),
@@ -106,7 +106,7 @@ def scan.mark(+own9: Gv9.Low, s: Nt.State, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +
           (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, A.Sh.wd(t, b), hf, O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), L.lin([Me0.Group(b), e, top, a], L.P{L.C{1n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}], (hi, (la, Unit{})), {==}), at),
           (x, (w, (s1, ({==}, (Ao.op.at(Nt.Op.move{}, Some{v}, Me0.First.exp(A.Sh.wd(t, b)), v, Nt.Wd.adr{2n+b}, Some{w}, {==}, Me0.first.exp(t, b, fb), O.fit.yes(w, Nt.Nat.fits8(2n+b) && Nt.Flat.fits(i, k), K.and.i(Nt.Nat.fits8(2n+b), Nt.Flat.fits(i, k), Ft.eight(2n+b, top, c, L.lin([Me0.Group(b), e, top, b], L.P{L.C{3n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.V{1n}}], (hi, (lb, Unit{})), {==})), ft))), (Ah0.store(own9, s0, x, w, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), low9, Gv9.till.free(own9, 2n+q, y, 1n, lt, fr9)),
             (one, (Me0.Turned(s0, ws, pg, x, b, i, k, ua, e), ({==}, (Ao.store(s1, f, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, Me0.Group.exp(Nt.Op.run(Nt.Op.adr{}, A.Sh.wd(t, b), Hd.any()))), z, one, Equal.trans(Nt.Wd, Nt.State.flat(s1), Nt.State.flat(s0), f, Ah.write.flat(s0, q, w), hf), Me0.mark.exp(t, b, e, Ak.fits.less(b, 2n+b, L.le.up(2n, b), fb), fz), hi),
-              ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (Me0.next.words(x, y, e, fx), h)))))))))))))))})))})
+              ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (Me0.next.words(x, y, e, fx), h)))))))))))))))})))}, {==})
 
 def Scan.less(+own9: Gv9.Low, +vs: List<&2, Nt.Wd>, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +n: Nat, +pg: Nat, +pages: Nat, +fs: List<&2, Nt.Fun>) -> Type:
   @+s: Nt.State -> @+ws: List<&2, Nt.Wd> -> {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd} -> Me0.Scans(vs, 2n+q, y, e, ws, s, pages) -> Me0.Scanned(vs, q, y, e, n, ws, pg, s, Scan.run(own9, j, 2n+q, y, e, s, fs))

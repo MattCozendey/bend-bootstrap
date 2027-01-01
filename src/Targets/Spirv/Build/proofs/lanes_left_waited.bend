@@ -143,7 +143,7 @@ def ends(+l: U32, +v0: Xs(), +vs: Xs(), +bs: Mm.Buffers, +links: Nat, +o: Nat, +
 
 # the machine in the variables, as they are in vs
 def Regs(+vs: Xs(), +rest: L.Sets()) -> L.Sets():
-  Con{L.Known{Ma.Pc(), Ns.D(vs, Ma.Pc())}, Con{L.Known{Ma.Fp(), Ns.D(vs, Ma.Fp())}, Con{L.Known{Ma.Alt(), Ns.D(vs, Ma.Alt())}, Con{L.Known{Ma.Sp(), Ns.D(vs, Ma.Sp())}, Con{L.Known{Ma.Acc(), Ns.D(vs, Ma.Acc())}, rest}}}}}
+  Con{L.Known{Ma.Pc(), Ns.D(vs, Ma.Pc())}, Con{L.Known{Ma.Fp(), Ns.D(vs, Ma.Fp())}, Con{L.Known{Ma.Alt(), Ns.D(vs, Ma.Alt())}, Con{L.Known{Ma.Sp(), Ns.D(vs, Ma.Sp())}, Con{L.Known{Ma.Acc(), Ns.D(vs, Ma.Acc())}, Con{L.Known{G.Vars(), Ns.D(vs, G.Vars())}, rest}}}}}}
 
 # what is known of the variables before Work.start goes on: ws. The run ends with ws, with Run 0 and T
 def Ends.at(+n: U32, +vs: Xs(), +bs: Mm.Buffers, +kn: L.Sets(), +fc: U32, +rs: A.Areas(), +ws: Xs()) -> Data:
@@ -155,7 +155,7 @@ def Ends(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers) -> Data:
       Hp.Ex(Xs(), ws => Ends.at(Gr.U(l), vs, bs, Lp.Then(two, l, tn, b, p, m, jo, se, rp, Dl.Results(Gr.U(fc), rd, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, v0, v1, v2, v3, v4, v5, v6, v7), Lr.None.facts(Lw.At(l, two), b, m, Gr.U(l)), Lt.Areas(Y.Halves(two), o)), Gr.U(fc), Lt.Areas(Y.Halves(two), o), ws))
 
 def drop(+vs: Xs(), +kn: L.Sets(), +ws: Xs(), h: L.Has.all(Regs(vs, kn), ws)) -> L.Has.all(kn, ws):
-  (_, (_, (_, (_, (_, g))))) = h
+  (_, (_, (_, (_, (_, (_, g)))))) = h
   g
 
 def rested(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +se: U32, +rp: U32, +rv: U32, +w: U32, +lf: Bool, +y: U32, +t: U32, +o: Nat, +sa: U32, +vz: Xs(), +ws: Xs(), +bs: Mm.Buffers, +e: {T.Code(X.First(), Gr.U(l), vz, bs) == Some{Me.St{ws, bs}} : Out()}, +ne: {U32.is_eq(Gr.U(l), 0) == False{} : Bool}, +q: {(Lt.Here(Gr.U(l), w) && lf) == False{} : Bool}, +fi: A.Areas.fine(Y.Areas(two)), +fa: A.Areas.fine(Lt.Areas(Y.Halves(two), o)), +hw: S.Link.is(bs, two, U32.add(G.At.width(), Me.Bit(b)), w), +h1: L.Yes(Nat.is_le(1n, m)), +h8: L.Yes(Nat.is_le(m, 8n)),
@@ -182,7 +182,7 @@ def after(+two: Nat, +l: Nat, +tn: U32, +b: Bool, +p: U32, +m: Nat, +jo: U32, +s
       (ws, (hk, (hf, ((en, len), Equal.trans(Out(), Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), T.Code(Dt.Rest(), Gr.U(l), vz, bs), Some{Me.St{L.Puts(V.Un(Sets(), rs), ws), bs}}, one, rested(two, l, tn, b, p, m, jo, se, rp, rv, w, lf, y, t, o, sa, vz, ws, bs, e, ne, q, fi, fa, hw, h1, h8, al, re, rw, ht, Lw.drop(two, l, tn, b, p, m, jo, se, rp, rv, fs, rs, ws, ht)))))))
 
 # LEMMA. The pass, whole
-def passes(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers, h: Lw.Found(i, vs, bs), wa: Sm.Waits(i)) -> Ends(i, vs, bs):
+def passes(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers, +hv: Bt.Vars.has(vs, G.Vars(), Ns.D(vs, G.Vars())), h: Lw.Found(i, vs, bs), wa: Sm.Waits(i)) -> Ends(i, vs, bs):
   match i h wa:
     case Lp.W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa} Tuple{Tuple{+en, Tuple{+sl, +ne}}, Tuple{+ha, Tuple{Tuple{+fi, +fa}, Tuple{+tl, Tuple{+bo, Tuple{+hw, Tuple{Tuple{+h1, +h8}, Tuple{+al, +re}}}}}}}} +q:
       +r = Le.room(vs, en)
@@ -194,5 +194,5 @@ def passes(i: Lp.Words, +vs: Xs(), +bs: Mm.Buffers, h: Lw.Found(i, vs, bs), wa: 
       +kn = Regs(vs, kt)
       +one = Equal.trans(Out(), Me.Code.run(Pa.Pass(), Gr.U(l), 0, 0, vs, bs), Me.Code.run(G.Group.slice(G.Group.decide()), Gr.U(l), 0, 0, vs, bs), T.Code(Dt.Rest(), Gr.U(l), vz, bs), Dl.nine(Gr.U(l), vs, bs, r, Lp.nine.has(vs, two, l, tn, b, p, m, jo, se, rd, Gr.U(fc), rp, ha)),
         (%L.selfs(kk, vs, ha) : {Me.Code.run(G.Group.slice(G.Group.decide()), Gr.U(l), 0, 0, _, bs) == T.Code(Dt.Rest(), Gr.U(l), vz, bs) : Out()}; Dl.met(two, l, tn, b, p, m, jo, se, rd, Gr.U(fc), rp, f, bw, w, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, v0, v1, v2, v3, v4, v5, v6, v7, vs, bs, Lp.nz(Gr.U(l), ne), fi, r, tl)))
-      after(two, l, tn, b, p, m, jo, se, rd, fc, rp, f, w, lf, y, t, o, rv, q, vs, bs, sa, one, en, ne, fi, fa, hw, h1, h8, al, re, Lp.quiet(two, l, tn, b, p, m, jo, se, rd, fc, rp, f, rv, vs, bs, bw, e, xs, kn, r, sl, L.looks(kn, us, vs, r, {==}, (Ns.held(vs, Ma.Pc(), r, {==}), (Ns.held(vs, Ma.Fp(), r, {==}), (Ns.held(vs, Ma.Alt(), r, {==}), (Ns.held(vs, Ma.Sp(), r, {==}), (Ns.held(vs, Ma.Acc(), r, {==}),
-        ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))), bo))
+      after(two, l, tn, b, p, m, jo, se, rd, fc, rp, f, w, lf, y, t, o, rv, q, vs, bs, sa, one, en, ne, fi, fa, hw, h1, h8, al, re, Lp.quiet(two, l, tn, b, p, m, jo, se, rd, fc, rp, f, rv, vs, bs, bw, e, xs, kn, r, sl, L.looks(kn, us, vs, r, {==}, (Ns.held(vs, Ma.Pc(), r, {==}), (Ns.held(vs, Ma.Fp(), r, {==}), (Ns.held(vs, Ma.Alt(), r, {==}), (Ns.held(vs, Ma.Sp(), r, {==}), (Ns.held(vs, Ma.Acc(), r, {==}), (hv,
+        ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))), bo))

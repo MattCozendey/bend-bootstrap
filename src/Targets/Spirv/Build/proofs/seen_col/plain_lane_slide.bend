@@ -26,7 +26,7 @@ def slide.end(+own9: Gv9.Low, +q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +h
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Me0.Slide.fun()} : Maybe<&2, Nt.Fun>}, le: Sp.Le(top, i)) ->
   {Sl0.Slide(own9, 1n+q, i, j, m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g)} : Nt.Res}:
   +s = Hp.State.of(m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g)
-  D0.fun.run(own9, Me0.Slide.fun(), q, [Nt.Wd.adr{i}, Nt.Wd.adr{j}], s, fs, Nt.Res.ret{Nt.Wd.num{0n}, s}, found, {==}, Inr{(O.lt.no(i, top, le), (Nt.Wd.num{0n}, ({==}, {==})))})
+  D0.fun.run(own9, Me0.Slide.fun(), q, [Nt.Wd.adr{i}, Nt.Wd.adr{j}], s, fs, Nt.Res.ret{Nt.Wd.num{0n}, s}, found, {==}, Inr{(O.lt.no(i, top, le), (Nt.Wd.num{0n}, ({==}, {==})))}, {==})
 
 def slide.plain(+own9: Gv9.Low, +q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Me0.Slide.fun()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +two: Sp.Le(Gv9.Lo(own9), j),
@@ -35,7 +35,7 @@ def slide.plain(+own9: Gv9.Low, +q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, 
   +r = {Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next} : Sp.Regs}
   +w = Nt.Mem.get(m, i)
   D0.fun.run(own9, Me0.Slide.fun(), q, [Nt.Wd.adr{i}, Nt.Wd.adr{j}], Hp.State.of(m, r, g), fs, Sl0.Slide(own9, q, 1n+i, 1n+j, Nt.Wds.set(m, j, w), r, g, fs), found, {==},
-    Inl{(O.lt.yes(i, top, lt), (w, (O0.load(own9, m, Hp.Eng.pages(g), end, i, 0n, e, li, low9), Inr{(no, Sl0.store.next(own9, q, i, j, w, w, Rt.L(2n), m, r, g, fs, end, e, c, two, li, lj, {==}, fr9))})))})
+    Inl{(O.lt.yes(i, top, lt), (w, (O0.load(own9, m, Hp.Eng.pages(g), end, i, 0n, e, li, low9), Inr{(no, Sl0.store.next(own9, q, i, j, w, w, Rt.L(2n), m, r, g, fs, end, e, c, two, li, lj, {==}, fr9))})))}, {==})
 
 def slide.ptr(+own9: Gv9.Low, +q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +res: Nt.Res,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Me0.Slide.fun()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat},
@@ -44,7 +44,7 @@ def slide.ptr(+own9: Gv9.Low, +q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +h
     Hp.State.of(m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g), fs, res), +low9: Sp.Le(Gv9.Lo(own9), i)) -> {Sl0.Slide(own9, 1n+q, i, j, m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) == res : Nt.Res}:
   D0.fun.run(own9, Me0.Slide.fun(), q, [Nt.Wd.adr{i}, Nt.Wd.adr{j}], Hp.State.of(m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g), fs, res, found, {==},
     Inl{(O.lt.yes(i, top, lt), (Nt.Wd.ptr{t, d, a, o}, (Equal.trans(Maybe<&2, Nt.Wd>, Gv9.Mem.load(own9, m, Hp.Eng.pages(g), Nt.Wd.adr{i}, 0n), Some{Nt.Mem.get(m, i)}, Some{Nt.Wd.ptr{t, d, a, o}}, O0.load(own9, m, Hp.Eng.pages(g), end, i, 0n, e, li, low9),
-      O.some(Nt.Wd, Nt.Mem.get(m, i), Nt.Wd.ptr{t, d, a, o}, w)), Inl{({==}, h)})))})
+      O.some(Nt.Wd, Nt.Mem.get(m, i), Nt.Wd.ptr{t, d, a, o}, w)), Inl{({==}, h)})))}, {==})
 
 def slide.low(+own9: Gv9.Low, +q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Me0.Slide.fun()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +two: Sp.Le(Gv9.Lo(own9), j),

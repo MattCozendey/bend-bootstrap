@@ -51,7 +51,7 @@ def next.blk(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +t: A.Sh, +n: Nat, +
       D0.fun.run(own9, Rt.Fun.tidy.next(), q, [wb], s0, fs, Nt.Res.ret{Nt.Wd.adr{Nat.add(z, b)}, s0}, found, {==},
         (Nt.Wd.num{p}, (Ao.fetch(s0, f, Some{wb}, b, Nt.Wd.num{p}, hf, {==}, in0, i0), (Nt.Wd.num{n}, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{1n}), 1n+b, Nt.Wd.num{n}, hf, Ao.plus(b, 1n, 1n+b, {==}, Ft.below(1n+b, end, c, in0)), in1, i1),
           Inr{(O.less.no(p, 2n, some), (tw, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{2n}), 2n+b, tw, hf, Ao.plus(b, 2n, 2n+b, {==}, Ft.below(2n+b, end, c, in1)), in2, i2),
-            (Nt.Wd.adr{Nat.add(z, b)}, (Ao.op.at(Nt.Op.plus{}, Some{wb}, Ase.Size.exp(er, Some{Nt.Wd.num{n}}), wb, Nt.Wd.num{z}, Some{Nt.Wd.adr{Nat.add(z, b)}}, {==}, Ase.size.exp(er, Some{Nt.Wd.num{n}}, r, n, Ag.sh.size(t, b, fr), {==}, fz), Ao.plus(b, z, Nat.add(z, b), {==}, Ft.below(Nat.add(z, b), end, c, hi))), {==})))))})))))
+            (Nt.Wd.adr{Nat.add(z, b)}, (Ao.op.at(Nt.Op.plus{}, Some{wb}, Ase.Size.exp(er, Some{Nt.Wd.num{n}}), wb, Nt.Wd.num{z}, Some{Nt.Wd.adr{Nat.add(z, b)}}, {==}, Ase.size.exp(er, Some{Nt.Wd.num{n}}, r, n, Ag.sh.size(t, b, fr), {==}, fz), Ao.plus(b, z, Nat.add(z, b), {==}, Ft.below(Nat.add(z, b), end, c, hi))), {==})))))})))), {==})
 
 def next.size(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +v: Nat, +z: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Next.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +i0: A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{v}), +i1: A.Is(Nt.Flat.ws(f), 1n+b, Nt.Wd.num{z}), +small: Sp.Le(1n+v, 2n), +two: Sp.Le(2n, z), +hi: Sp.Le(Nat.add(z, b), A.Flat.end(f))) ->
@@ -65,7 +65,7 @@ def next.size(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +v: Nat, +z: Nat, +
       +in0 = {K.le.trans(1n+b, 2n+b, end, L.le.up(1n, 1n+b), in1) : Sp.Le(1n+b, end)}
       D0.fun.run(own9, Rt.Fun.tidy.next(), q, [wb], s0, fs, Nt.Res.ret{Nt.Wd.adr{Nat.add(z, b)}, s0}, found, {==},
         (Nt.Wd.num{v}, (Ao.fetch(s0, f, Some{wb}, b, Nt.Wd.num{v}, hf, {==}, in0, i0), (Nt.Wd.num{z}, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{1n}), 1n+b, Nt.Wd.num{z}, hf, Ao.plus(b, 1n, 1n+b, {==}, Ft.below(1n+b, end, c, in0)), in1, i1),
-          Inl{(O.less.yes(v, 2n, small), (Nt.Wd.adr{Nat.add(z, b)}, (Ao.plus(b, z, Nat.add(z, b), {==}, Ft.below(Nat.add(z, b), end, c, hi)), {==})))})))))
+          Inl{(O.less.yes(v, 2n, small), (Nt.Wd.adr{Nat.add(z, b)}, (Ao.plus(b, z, Nat.add(z, b), {==}, Ft.below(Nat.add(z, b), end, c, hi)), {==})))})))), {==})
 
 def next.run(+own9: Gv9.Low, +q: Nat, +b: Nat, x: A.Blk, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Next.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), top: Me0.Tops(x, b), h: Al.Block.is(x, b, Nt.Flat.ws(f), A.Flat.end(f))) ->
   {Next.run(own9, 1n+q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Blk.size(x), b)}, s} : Nt.Res}:
@@ -89,7 +89,7 @@ def find.end(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +e: Nat, +n: Nat, +f
       +s1 = Ao.With(s0, g)
       D0.fun.run(own9, Rt.Fun.array.find.gap(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{e}, Nt.Wd.num{n}], s0, fs, o, Me0.find.code(fs, found), {==},
         Inl{(O.some(Bool, Nat.is_eq(b, e), True{}, (%eq : {Nat.is_eq(b, _) == True{} : Bool}; K.eq.refl(b))), (Nt.Wd.num{0n}, (s1, ({==}, (Ao.store(s0, f, Some{Nt.Wd.adr{2n}}, 2n, Nt.Wd.num{0n}, hf, {==}, K.le.trans(3n, 4n, A.Flat.end(f), {==}, in3)),
-          (Nt.Wd.num{0n}, (Me0.Named.s(s0, f, 0n, 0n), ({==}, (Ao.store(s1, g, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{0n}, Ao.flat.with(s0, g), {==}, in3), ([Nt.Wd.num{n}], ({==}, h)))))))))))})
+          (Nt.Wd.num{0n}, (Me0.Named.s(s0, f, 0n, 0n), ({==}, (Ao.store(s1, g, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{0n}, Ao.flat.with(s0, g), {==}, in3), ([Nt.Wd.num{n}], ({==}, h)))))))))))}, {==})
 
 def find.blk(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +b2: Nat, +e: Nat, +n: Nat, +p: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +found: Me0.Find.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +lt: Sp.Le(1n+b, e), +inb: Sp.Le(1n+b, A.Flat.end(f)),
   +i0: A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{p}), +some: Sp.Le(1n, p), +nx: {Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{b2}, s} : Nt.Res}, h: {Find.run(own9, q, b2, e, n, s, fs) == o : Nt.Res}) -> {Find.run(own9, 1n+q, b, e, n, s, fs) == o : Nt.Res}:
@@ -98,7 +98,7 @@ def find.blk(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +b2: Nat, +e: Nat, +
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.array.find.gap(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{e}, Nt.Wd.num{n}], s0, fs, o, Me0.find.code(fs, found), {==},
         Inr{(Me0.not.end(b, e, lt), (Nt.Wd.num{p}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{b}}, b, Nt.Wd.num{p}, hf, {==}, inb, i0), Inr{(O.some(Bool, Nat.is_eq(p, 0n), False{}, M.ne.gt(p, 0n, some)),
-          ([Nt.Wd.adr{b}], (Nt.Wd.adr{b2}, (s0, ({==}, (nx, ([Nt.Wd.adr{b2}, Nt.Wd.adr{e}, Nt.Wd.num{n}], ({==}, h))))))))})))})
+          ([Nt.Wd.adr{b}], (Nt.Wd.adr{b2}, (s0, ({==}, (nx, ([Nt.Wd.adr{b2}, Nt.Wd.adr{e}, Nt.Wd.num{n}], ({==}, h))))))))})))}, {==})
 
 def find.small(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +b2: Nat, +e: Nat, +n: Nat, +g: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +found: Me0.Find.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +lt: Sp.Le(1n+b, e), +inb: Sp.Le(2n+b, A.Flat.end(f)), +fn: {Nt.Nat.fits(2n+n) == True{} : Bool},
   +i0: A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{0n}), +i1: A.Is(Nt.Flat.ws(f), 1n+b, Nt.Wd.num{2n+g}), +small: Sp.Le(1n+g, n), +nx: {Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{b2}, s} : Nt.Res}, h: {Find.run(own9, q, b2, e, n, s, fs) == o : Nt.Res}) -> {Find.run(own9, 1n+q, b, e, n, s, fs) == o : Nt.Res}:
@@ -109,7 +109,7 @@ def find.small(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +b2: Nat, +e: Nat,
       D0.fun.run(own9, Rt.Fun.array.find.gap(), q, [wb, Nt.Wd.adr{e}, Nt.Wd.num{n}], s0, fs, o, Me0.find.code(fs, found), {==},
         Inr{(Me0.not.end(b, e, lt), (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{wb}, b, Nt.Wd.num{0n}, hf, {==}, K.le.trans(1n+b, 2n+b, A.Flat.end(f), L.le.up(1n, 1n+b), inb), i0), Inl{({==},
           (Nt.Wd.num{2n+g}, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{1n}), 1n+b, Nt.Wd.num{2n+g}, hf, Ao.plus(b, 1n, 1n+b, {==}, Ft.below(1n+b, A.Flat.end(f), c, K.le.trans(1n+b, 2n+b, A.Flat.end(f), L.le.up(1n, 1n+b), inb))), inb, i1),
-            Inl{(Me0.gap.lt(2n+g, n, True{}, fn, O.less.yes(2n+g, 2n+n, small)), ([wb], (Nt.Wd.adr{b2}, (s0, ({==}, (nx, ([Nt.Wd.adr{b2}, Nt.Wd.adr{e}, Nt.Wd.num{n}], ({==}, h))))))))})))})))})
+            Inl{(Me0.gap.lt(2n+g, n, True{}, fn, O.less.yes(2n+g, 2n+n, small)), ([wb], (Nt.Wd.adr{b2}, (s0, ({==}, (nx, ([Nt.Wd.adr{b2}, Nt.Wd.adr{e}, Nt.Wd.num{n}], ({==}, h))))))))})))})))}, {==})
 
 def find.here(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +e: Nat, +n: Nat, +g: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Find.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +lt: Sp.Le(1n+b, e), +hi: Sp.Le(2n+Nat.add(g, b), A.Flat.end(f)), +low: Sp.Le(8n, b), +fn: {Nt.Nat.fits(2n+n) == True{} : Bool},
   +i0: A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{0n}), +i1: A.Is(Nt.Flat.ws(f), 1n+b, Nt.Wd.num{2n+g}), +big: Sp.Le(n, g)) -> {Find.run(own9, 1n+q, b, e, n, s, fs) == Nt.Res.ret{Nt.Wd.num{b}, Me0.Named.s(s, f, b, 2n+Nat.add(g, b))} : Nt.Res}:
@@ -130,7 +130,7 @@ def find.here(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +e: Nat, +n: Nat, +
           (Nt.Wd.num{2n+g}, (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{1n}), 1n+b, Nt.Wd.num{2n+g}, hf, Ao.plus(b, 1n, 1n+b, {==}, Ft.below(1n+b, end, c, in0)), inb, i1),
             Inr{(Me0.gap.lt(2n+g, n, False{}, fn, O.less.no(2n+g, 2n+n, big)), (Nt.Wd.num{b}, (s1, (nb, (Ao.store(s0, f, Some{Nt.Wd.adr{2n}}, 2n, Nt.Wd.num{b}, hf, {==}, K.le.trans(3n, 4n, end, {==}, in3)),
               (Nt.Wd.num{y}, (Me0.Named.s(s0, f, b, y), (Ao.op.at(Nt.Op.add{}, Nt.Op.run(Nt.Op.span{}, wb, Nt.Wd.adr{0n}), Some{Nt.Wd.num{2n+g}}, Nt.Wd.num{b}, Nt.Wd.num{2n+g}, Some{Nt.Wd.num{y}}, nb, {==}, Ao.add(b, 2n+g, y, {==}, Ft.below(y, end, c, hi))),
-                (Ao.store(s1, f1, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{y}, Ao.flat.with(s0, f1), {==}, in3), (Nt.Wd.num{b}, (nb, {==})))))))))))})))})))})
+                (Ao.store(s1, f1, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{y}, Ao.flat.with(s0, f1), {==}, in3), (Nt.Wd.num{b}, (nb, {==})))))))))))})))})))}, {==})
 
 def next.at(+own9: Gv9.Low, q: Nat, +b: Nat, +x: A.Blk, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Next.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +some: Sp.Le(1n, q), top: Me0.Tops(x, b), h: Al.Block.is(x, b, Nt.Flat.ws(f), A.Flat.end(f))) ->
   {Next.run(own9, q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Blk.size(x), b)}, s} : Nt.Res}:
@@ -255,7 +255,7 @@ def room.none(+own9: Gv9.Low, s: Nt.State, +q: Nat, +n: Nat, +f: Nt.Wd, +fs: Lis
       D0.fun.run(own9, Rt.Fun.array.room(), q, [Nt.Wd.num{n}], s0, fs, o, Me0.room.code(fs, found), {==},
         (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{0n}, hf, {==}, in3, i3), (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{2n}}, 2n, Nt.Wd.num{0n}, hf, {==}, K.le.trans(3n, 4n, A.Flat.end(f), {==}, in3), i2),
           Inl{(Me0.room.lt(0n, 0n, n, True{}, fn, Equal.trans(Bool, Nt.Nat.fits(2n+Nat.add(n, 0n)), Nt.Nat.fits(2n+n), True{}, Equal.sym(Bool, Nt.Nat.fits(2n+n), Nt.Nat.fits(2n+Nat.add(n, 0n)), e0), fn), O.less.yes(0n, 2n+Nat.add(n, 0n), {==})),
-            Inl{({==}, ([Nt.Wd.num{n}], ({==}, h)))})})))))
+            Inl{({==}, ([Nt.Wd.num{n}], ({==}, h)))})})))), {==})
 
 def room.here(+own9: Gv9.Low, s: Nt.State, +q: Nat, +n: Nat, +b: Nat, +e: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Room.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +in3: Sp.Le(4n, A.Flat.end(f)), +fn: {Nt.Nat.fits(2n+n) == True{} : Bool}, +fx: {Nt.Nat.fits(2n+Nat.add(n, b)) == True{} : Bool},
   +i2: A.Is(Nt.Flat.ws(f), 2n, Nt.Wd.num{b}), +i3: A.Is(Nt.Flat.ws(f), 3n, Nt.Wd.num{e}), +big: Sp.Le(2n+Nat.add(n, b), e)) -> {Room.run(own9, 1n+q, n, s, fs) == Nt.Res.ret{Nt.Wd.num{b}, s} : Nt.Res}:
@@ -264,7 +264,7 @@ def room.here(+own9: Gv9.Low, s: Nt.State, +q: Nat, +n: Nat, +b: Nat, +e: Nat, +
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.array.room(), q, [Nt.Wd.num{n}], s0, fs, Nt.Res.ret{Nt.Wd.num{b}, s0}, Me0.room.code(fs, found), {==},
         (Nt.Wd.num{e}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{e}, hf, {==}, in3, i3), (Nt.Wd.num{b}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{2n}}, 2n, Nt.Wd.num{b}, hf, {==}, K.le.trans(3n, 4n, A.Flat.end(f), {==}, in3), i2),
-          Inr{(Me0.room.lt(e, b, n, False{}, fn, fx, O.less.no(e, 2n+Nat.add(n, b), big)), (Nt.Wd.num{b}, ({==}, {==})))})))))
+          Inr{(Me0.room.lt(e, b, n, False{}, fn, fx, O.less.no(e, 2n+Nat.add(n, b), big)), (Nt.Wd.num{b}, ({==}, {==})))})))), {==})
 
 def args.two(+own9: Gv9.Low, s: Nt.State, +a: Nt.Exp, +b: Nt.Exp, +c: Nt.Exp, +ls: List<&2, Nt.Wd>, +x: Nt.Wd, +y: Nt.Wd, +z: Nt.Wd, ha: {Gv9.State.exp(own9, s, a, ls) == Some{x} : Maybe<&2, Nt.Wd>}, hb: {Gv9.State.exp(own9, s, b, ls) == Some{y} : Maybe<&2, Nt.Wd>}, hc: {Gv9.State.exp(own9, s, c, ls) == Some{z} : Maybe<&2, Nt.Wd>}) ->
   {Gv9.State.exps(own9, s, [a, b, c], ls) == Some{[x, y, z]} : Maybe<&2, List<&2, Nt.Wd>>}:
@@ -299,7 +299,7 @@ def room.look(+own9: Gv9.Low, s: Nt.State, +q: Nat, +n: Nat, +b: Nat, +e: Nat, +
         (Nt.Wd.num{e}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{e}, hf, {==}, K.le.trans(4n, 8n, end, {==}, in8), i3), (Nt.Wd.num{b}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{2n}}, 2n, Nt.Wd.num{b}, hf, {==}, K.le.trans(3n, 8n, end, {==}, in8), i2),
           Inl{(Me0.room.lt(e, b, n, True{}, fn, fx, O.less.yes(e, 2n+Nat.add(n, b), small)),
             Inr{(O.some(Bool, Nat.is_eq(b, 0n), False{}, M.ne.gt(b, 0n, low)), (Nt.Wd.num{v}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{6n}}, 6n, Nt.Wd.num{v}, hf, {==}, K.le.trans(7n, 8n, end, {==}, in8), i6),
-              room.arm(own9, q, n, b, e, v, to, s0, f, fs, o, hf, in8, c, fn, i0, inb, ine, h))))})})))))
+              room.arm(own9, q, n, b, e, v, to, s0, f, fs, o, hf, in8, c, fn, i0, inb, ine, h))))})})))), {==})
 
 def room.go(+own9: Gv9.Low, +q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Room.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +flat: A.Flat.is(f, ds, max), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +fn: {Nt.Nat.fits(2n+n) == True{} : Bool}, +in8: Sp.Le(8n, A.Flat.end(f)), +ask: Sp.Le(n, U32.to_nat(Sp.Ask.most())),
   +i0: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{A.Dir.end(ds)}), +v: Nat, +i6: A.Is(Nt.Flat.ws(f), 6n, Nt.Wd.num{v}), +b: Nat, +g: Nat, +i2: A.Is(Nt.Flat.ws(f), 2n, Nt.Wd.num{b}), +i3: A.Is(Nt.Flat.ws(f), 3n, Nt.Wd.num{2n+Nat.add(g, b)}), +low: Sp.Le(8n, b), +hi: Sp.Le(2n+Nat.add(g, b), A.Flat.end(f)), +lt: Sp.Le(1n+g, n), +r: Nt.Res,
