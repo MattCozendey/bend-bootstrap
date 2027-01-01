@@ -107,9 +107,9 @@ def Mine(+a: Nat, +two: Nat, +li: Bool) -> Zo.Zones():
 # only the zones of control, and that of the link, have words of control
 def rest.no(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +j: U32, +h: No(Zo.Zones.have(Sa.Control(Start(l, N.Prog.two(g)), N.Prog.two(g)), Wo.At0(j))), +h2: No(Zo.Zones.have(One(Start(l, N.Prog.two(g)), N.Prog.two(g), li), Wo.At0(j)))) -> No(Zo.Zones.have(Zones(g, l, cs, li), Wo.At0(j))):
   +two = N.Prog.two(g)
-  +last = {Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
+  +last = {Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
   Wo.app(Sa.Control(Start(l, two), two), List.append(&2, Zo.Zone, One(Start(l, two), two, li), List.append(&2, Zo.Zone, Sa.Arrays(l), last)), Wo.At0(j), h, Wo.app(One(Start(l, two), two, li), List.append(&2, Zo.Zone, Sa.Arrays(l), last), Wo.At0(j), h2,
-    Wo.app(Sa.Arrays(l), last, Wo.At0(j), Wo.arrays.no(l, j), Wo.spots.no(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), j))))
+    Wo.app(Sa.Arrays(l), last, Wo.At0(j), Wo.arrays.no(l, j), Wo.spots.no(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), j))))
 
 def Top(+a: Nat, +two: Nat) -> Nat:
   Nat.add(Nat.add(a, Sl.Slice.links(two)), 104n)
