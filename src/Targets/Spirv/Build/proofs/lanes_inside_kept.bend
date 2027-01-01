@@ -208,10 +208,20 @@ def buffers(+l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +u: Mm.Buffers, se: N
 def high(+w: Mm.Buffers, +z: Mm.Buffers, +i: U32, +e: Sc.Buffer.same(w, z, 1), h: {Me.Read(w, 1, i) == Some{0} : Mu()}) -> {Me.Read(z, 1, i) == Some{0} : Mu()}:
   Equal.trans(Mu(), Me.Read(z, 1, i), Me.Read(w, 1, i), Some{0}, Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, i)), Mm.Buffers.at(z, 1), Mm.Buffers.at(w, 1), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 1), Mm.Buffers.at(z, 1), e)), h)
 
-def quiet(+cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +sp: Ah.Space.is(0n, cs, s), a: Gc.And(Sc.Buffer.same(v, u, 1), Sc.Buffer.same(v, u, 2)), b: Gc.And(Sc.Buffer.same(w, z, 1), Sc.Buffer.same(w, z, 2)), h: Gc.And(Pk.Highs(s, w), Sc.Buffer.same(w, v, 2))) -> Ow.Quiet(cs, u, z):
+def high.same(+w: Mm.Buffers, +z: Mm.Buffers, +i: U32, +e: Sc.Buffer.same(w, z, 1)) -> {Me.Read(z, 1, i) == Me.Read(w, 1, i) : Mu()}:
+  Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), m => Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, i)), Mm.Buffers.at(z, 1), Mm.Buffers.at(w, 1), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 1), Mm.Buffers.at(z, 1), e))
+
+def high.count(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +i: U32, +a: Sc.Buffer.same(v, u, 1), +b: Sc.Buffer.same(w, z, 1), h: Is.Kept.zero(v, w, i)) -> Is.Kept.zero(u, z, i):
+  match h:
+    case Inl{e}:
+      Inl{Equal.trans(Mu(), Me.Read(z, 1, i), Me.Read(w, 1, i), Me.Read(u, 1, i), high.same(w, z, i, b), Equal.trans(Mu(), Me.Read(w, 1, i), Me.Read(v, 1, i), Me.Read(u, 1, i), e, Equal.sym(Mu(), Me.Read(u, 1, i), Me.Read(v, 1, i), high.same(v, u, i, a))))}
+    case Inr{e}:
+      Inr{high(w, z, i, b, e)}
+
+def quiet(+cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +sp: Ah.Space.is(0n, cs, s), a: Gc.And(Sc.Buffer.same(v, u, 1), Sc.Buffer.same(v, u, 2)), b: Gc.And(Sc.Buffer.same(w, z, 1), Sc.Buffer.same(w, z, 2)), h: Gc.And(Is.Counts(s, v, w), Sc.Buffer.same(w, v, 2))) -> Ow.Quiet(cs, u, z):
   match a b h:
-    case Tuple{_, a2} Tuple{+b1, b2} Tuple{Tuple{h1, h2}, e}:
-      (s, (sp, ((high(w, z, U32.add(Ls.At(Nat.sub(S.Space.watch(s, 0n), 1n)), 1), b1, h1), high(w, z, U32.add(Ls.At(S.Space.watch(s, 958n)), 1), b1, h2)),
+    case Tuple{+a1, a2} Tuple{+b1, b2} Tuple{Tuple{h1, h2}, e}:
+      (s, (sp, ((high.count(v, w, u, z, U32.add(Ls.At(Nat.sub(S.Space.watch(s, 0n), 1n)), 1), a1, b1, h1), high.count(v, w, u, z, U32.add(Ls.At(S.Space.watch(s, 958n)), 1), a1, b1, h2)),
         Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(z, 2), Mm.Buffers.at(w, 2), Mm.Buffers.at(u, 2), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 2), Mm.Buffers.at(z, 2), b2), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 2), Mm.Buffers.at(v, 2), Mm.Buffers.at(u, 2), e, a2)))))
 
 # LEMMA

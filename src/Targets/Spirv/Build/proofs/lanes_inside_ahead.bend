@@ -35,7 +35,6 @@ import ./lanes_all.bend as Tl
 import ./lanes_next_call.bend as Nc
 import ./lanes_jumps.bend as J
 import ./lanes_known_on.bend as Ko
-import ./lanes_rest_parks.bend as Pk
 import ./lanes_ground.bend as E
 import ./lanes_quits_saves.bend as Qs
 import ./lanes_inside_law.bend as I
@@ -123,7 +122,7 @@ def Calm(l: Nat, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
 def Aside(l: Nat, own: Maybe<&2, S.Own>, +s: S.Space, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match l own:
     case 0n Some{_}:
-      Gc.And(Pk.Highs(s, w), Sc.Buffer.same(w, v, 2))
+      Gc.And(Is.Counts(s, v, w), Sc.Buffer.same(w, v, 2))
     case _ _:
       Unit
 
