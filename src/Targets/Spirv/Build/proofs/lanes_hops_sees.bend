@@ -187,7 +187,7 @@ def how(w: Isq.How, +n: Re.Nums, +two: U32, +zo: Ck.Rule, +us: List<&2, U32>, +m
     case Isq.How.jump{+f} h0:
       (+o, (+e, (+xl, (+xh, (+yl, (+yh, (k, i))))))) = h0
       (o, (e, (xl, (xh, (yl, (yh, (k, ins(two, zo, us, m, r, most, pc, fp, Ma.Op.number(Re.Op.here(n, o, f)), e, Re.Number(n, f), xl, xh, yl, yh, bg, g, i))))))))
-    case Isq.How.goto{+f} h0:
+    case Isq.How.goto{+f, _} h0:
       (+o, (+e, (+d, (+xl, (+xh, (+yl, (+yh, (k, (s, i))))))))) = h0
       (o, (e, (d, (xl, (xh, (yl, (yh, (k, (s, ins(two, zo, us, m, r, most, pc, fp, o, e, d, xl, xh, yl, yh, bg, g, i))))))))))
 

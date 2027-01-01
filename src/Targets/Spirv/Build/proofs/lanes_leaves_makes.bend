@@ -30,11 +30,10 @@ import ./lanes_went_flow.bend as Wf
 # The call beside comes to the next call, over more blocks than one
 # =================================================================
 #
-# N.Makes of ./lanes_now.bend says that the block behind the call beside ends in a state u with Ends.in(u, c). FACTs over, in.first, in.not: this is false when the lane comes to c by a go-over. Rt.eval of a constructor that is no Data goes over into
-# Rt.eval of its pair (Goes.over), and the state at the end of the block evaluates the constructor, not the pair. The jumps to both are jump_two with no mark, so N.Since (Passes) lets the walk go through the first one.
+# N.Makes of ./lanes_now.bend says that the block behind the call beside ends in a state u that has some call with the frames of c (Tells). FACTs goes.over, in.first, in.not: Ends.in(u, c) says too much when the lane comes to c by a go-over. Rt.eval of a
+# constructor that is no Data goes over into Rt.eval of its pair (Goes.over), and the state at the end of the block evaluates the constructor, not the pair. The jumps to both are jump_two with no mark, so N.Since (Passes) lets the walk go through the first one.
 #
-# Made says less: u ends with some call that has the frames of c. LEMMA made: Makes says so. LEMMA held: this is all that the user of Makes needs (./lanes_jump_held.bend). LEMMA blocks: it goes on over each block (Hop of ./lanes_meets.bend), when c is no
-# call of Rt.call, which has four words: no jump with two words goes there.
+# LEMMAS begins, blocks, last: N.Makes goes on over each block (Hop of ./lanes_meets.bend), when c is not Wide: a call of Rt.call or of a function by its closure. These have three words or more, and no jump with a mark or a frame of two words goes there.
 
 # The counterexample
 # ------------------
@@ -49,7 +48,7 @@ def Tup0() -> Fl.Val:
   Th.Pair.val(Lab(), Fl.Val.con{Fl.Val.exp{Fl.Rt.app(), Fl.Val.nil{}}, Fl.Val.nil{}})
 
 # FACT
-def over(+fs: P.Fs()) -> Th.Goes.over(Ss.Call.eval{Con0(), fs}, Ss.Call.eval{Tup0(), fs}):
+def goes.over(+fs: P.Fs()) -> Th.Goes.over(Ss.Call.eval{Con0(), fs}, Ss.Call.eval{Tup0(), fs}):
   Inr{(Lab(), (Fl.Val.con{Fl.Val.exp{Fl.Rt.app(), Fl.Val.nil{}}, Fl.Val.nil{}}, (fs, ({==}, ({==}, ({==}, {==}))))))}
 
 # FACT
@@ -336,27 +335,6 @@ def fits(+c: Ss.Call, +d: Ss.Call, h: Th.Goes.over(c, d)) -> Fits(T.Call.frames(
     case Inr{Tuple{+k, Tuple{+vs, Tuple{+fs, Tuple{+a, Tuple{+b, _}}}}}}:
       pair.val(c, d, fs, Fl.Val.ctor{k, vs}, Th.Pair.val(k, vs), a, b)
 
-# More blocks
-# -----------
-
-# the block ends with some call that has the frames of c
-def Tells(+u: Fl.State, +c: Ss.Call) -> Data:
-  Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(u) == Some{e} : Maybe<&2, Ss.Call>}, {T.Call.frames(e) == T.Call.frames(c) : P.Fs()}))
-
-def Made(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +c: Ss.Call) -> Data:
-  Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, c), Nc.Beside.frames(r, fs)), Gc.And(N.On(T.Call.frames(c), Nc.Beside.frames(r, fs)),
-    Hp.Ex(Fl.State, u => Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), Tells(u, c)))))
-
-# LEMMA
-def made(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +c: Ss.Call, h: N.Makes(bs, r, fs, c)) -> Made(bs, r, fs, c):
-  (a, (o, (+u, (b, t)))) = h
-  (a, (o, (u, (b, B.in.tail(u, c, t)))))
-
-# LEMMA. As H.makes
-def held(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +d: Ss.Call, k: T.Task.comes(bs, s, own, T.Point.waits{id, o, r, fs}), m: Made(bs, r, fs, d)) -> Of.Held(T.Call.frames(d), own, bs, s):
-  (_, (v, (+u, (+a, +t)))) = m
-  H.held.in(own, bs, s, T.Beside.go(r, fs), Nc.Beside.frames(r, fs), d, H.mid.mine(own, bs, s, r, fs, I.mine.of(own, bs, s, id, o, r, fs, k)), I.go.zero(bs, r, fs), u, a, v, t)
-
 # The frames of a call that is not at the end of a block
 # ------------------------------------------------------
 
@@ -456,18 +434,15 @@ def calls.wide(c: Ss.Call, +w: {Calls(c) == True{} : Bool}) -> {Wide(c) == True{
 # Over each block
 # ---------------
 
-# as Made, and of a wide call only that the lane comes there
+# as N.Makes, and of a wide call only that the lane comes there
 def Behind(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +c: Ss.Call) -> Data:
   Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, c), Nc.Beside.frames(r, fs)), Gc.And(N.On(T.Call.frames(c), Nc.Beside.frames(r, fs)),
-    Gc.Alt({Wide(c) == True{} : Bool}, Hp.Ex(Fl.State, u => Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), Tells(u, c))))))
-
-def begins.of(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +c: Ss.Call, h: Made(bs, r, fs, c)) -> Behind(bs, r, fs, c):
-  (a, (o, k)) = h
-  (a, (o, Inr{k}))
+    Gc.Alt({Wide(c) == True{} : Bool}, Hp.Ex(Fl.State, u => Gc.And(N.Comes.above(bs, T.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), N.Tells(u, c))))))
 
 # LEMMA
 def begins(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +c: Ss.Call, h: N.Makes(bs, r, fs, c)) -> Behind(bs, r, fs, c):
-  begins.of(bs, r, fs, c, made(bs, r, fs, c, h))
+  (a, (o, k)) = h
+  (a, (o, Inr{k}))
 
 def chain(+bs: T.Blocks(), +s: Fl.Step, +m: Fl.Step, +t: Fl.Step, +gs: P.Fs(), a: N.Comes.above(bs, s, m, gs), +z: Ss.Above(0n, bs, m, gs), b: N.Comes.above(bs, m, t, gs)) -> N.Comes.above(bs, s, t, gs):
   (+n, (+q, +x)) = a
@@ -475,11 +450,11 @@ def chain(+bs: T.Blocks(), +s: Fl.Step, +m: Fl.Step, +t: Fl.Step, +gs: P.Fs(), a
   (Nat.add(n, j), (Equal.trans(Fl.Step, Fl.State.run(Nat.add(n, j), bs, s), Fl.State.run(j, bs, Fl.State.run(n, bs, s)), t, Rf.run.add(n, j, bs, s), (%Equal.sym(Fl.Step, Fl.State.run(n, bs, s), m, q) : {Fl.State.run(j, bs, _) == t : Fl.Step}; p)),
     B.chain.above(j, n, bs, s, m, gs, x, q, z, y)))
 
-def tells.over(+u: Fl.State, +d: Ss.Call, +e: Ss.Call, t: Tells(u, d), +q: {T.Call.frames(e) == T.Call.frames(d) : P.Fs()}) -> Tells(u, e):
+def tells.over(+u: Fl.State, +d: Ss.Call, +e: Ss.Call, t: N.Tells(u, d), +q: {T.Call.frames(e) == T.Call.frames(d) : P.Fs()}) -> N.Tells(u, e):
   (+c, (+a, +b)) = t
   (c, (a, Equal.trans(P.Fs(), T.Call.frames(c), T.Call.frames(d), T.Call.frames(e), b, Equal.sym(P.Fs(), T.Call.frames(e), T.Call.frames(d), q))))
 
-def ends.over(-s: Fl.State -> Data, +d: Ss.Call, +e: Ss.Call, k: Gc.Alt({Wide(d) == True{} : Bool}, Hp.Ex(Fl.State, u => Gc.And(s(u), Tells(u, d)))), +g: Th.Goes.over(d, e), f: Fits(T.Call.frames(d), e)) -> Gc.Alt({Wide(e) == True{} : Bool}, Hp.Ex(Fl.State, u => Gc.And(s(u), Tells(u, e)))):
+def ends.over(-s: Fl.State -> Data, +d: Ss.Call, +e: Ss.Call, k: Gc.Alt({Wide(d) == True{} : Bool}, Hp.Ex(Fl.State, u => Gc.And(s(u), N.Tells(u, d)))), +g: Th.Goes.over(d, e), f: Fits(T.Call.frames(d), e)) -> Gc.Alt({Wide(e) == True{} : Bool}, Hp.Ex(Fl.State, u => Gc.And(s(u), N.Tells(u, e)))):
   match k f:
     case Inl{+w} _:
       Inl{wide.over(d, e, w, g)}
@@ -528,9 +503,9 @@ def blocks(k: Nat, +bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +a: Mt.Pose, +b:
       blocks(k, bs, r, fs, d, b, hop(bs, r, fs, Mt.Pose.call(a), Mt.Pose.call(d), m, t, p), l, q)
 
 # LEMMA
-def last(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +c: Ss.Call, m: Behind(bs, r, fs, c), +w: {Wide(c) == False{} : Bool}) -> Made(bs, r, fs, c):
+def last(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +c: Ss.Call, m: Behind(bs, r, fs, c), +w: {Wide(c) == False{} : Bool}) -> N.Makes(bs, r, fs, c):
   match m:
     case Tuple{+a, Tuple{+o, Inr{+k}}}:
       (a, (o, k))
     case Tuple{_, Tuple{_, Inl{+x}}}:
-      K.ft(Made(bs, r, fs, c), Equal.trans(Bool, True{}, Wide(c), False{}, Equal.sym(Bool, Wide(c), True{}, x), w))
+      K.ft(N.Makes(bs, r, fs, c), Equal.trans(Bool, True{}, Wide(c), False{}, Equal.sym(Bool, Wide(c), True{}, x), w))

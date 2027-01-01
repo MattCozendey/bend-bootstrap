@@ -141,12 +141,12 @@ def Calm.mode(+m: U32) -> Data:
 def Looks(+m: U32, +more: Vars()) -> Data:
   Gc.And({m == G.Mode.new() : U32}, Own.is(more, G.Late.var(), 2))
 
-# the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode m
+# the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode m. It knows how many lanes there are: each jump asks for that
 def Idle(+two: Nat, +m: U32, +more: Vars()) -> Data:
   Gc.And(Gc.And(Own.is(more, G.Me(), 0), Gc.And(Own.is(more, G.On(), 1), Gc.And(Own.is(more, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(Own.is(more, G.Mode(), m), Own.is(more, G.Stage(), 0))))),
     Gc.And(Gc.And(Own.is(more, G.Ent(), 0), Gc.And(Own.is(more, G.Fc(), 0), Gc.And(Own.is(more, G.Ripe(), 0), Own.is(more, G.Aged(), 0)))),
       Gc.And(Gc.And(Own.is(more, G.Goes(), 0), Gc.And(Own.is(more, G.Again(), 0), Gc.And(Own.is(more, G.Join(), 0), Gc.And(Gc.Alt(Own.is(more, G.Late.var(), 0), Looks(m, more)), Own.is(more, G.Fail(), 0))))),
-        Gc.And(Gc.And(Own.is(more, G.Aside(), 0), Gc.And(Own.is(more, G.Wish(), 0), Own.is(more, G.Early.var(), 0))), Gc.Alt(Own.is(more, G.Watch(), 0), Own.is(more, G.Watch(), 4294967295))))))
+        Gc.And(Gc.And(Own.is(more, G.Aside(), 0), Gc.And(Own.is(more, G.Wish(), 0), Own.is(more, G.Early.var(), 0))), Gc.And(Gc.Alt(Own.is(more, G.Watch(), 0), Own.is(more, G.Watch(), 4294967295)), Hp.Ex(U32, w => Own.is(more, G.Vars(), w)))))))
 
 def Full(+xs: Vars(), +n: U32) -> Data:
   {List.length(&2, U32, xs) == U32.to_nat(n) : Nat}

@@ -130,7 +130,7 @@ def Pieced(+s: S.Space, +i: Nat, +p: U32, +c: U32) -> Data:
   N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(Tune.layout(), s), N.Space.last(s))
 
 def Has(+v: Mm.Buffers, +two: Nat, +e: U32, +ss: Lanes(), +i: Nat, +p: U32, +c: U32) -> Data:
-  Gc.Alt(Gc.And(S.Link.is(v, two, G.At.made(), U32.inc(e)), Hp.Ex(S.Space, s => Gc.And(Ap.Of(ss, 1n+i, s), Gc.And(Pieced(s, i, p, c), Gc.Le(1n+Ap.Space.old(s), N.Space.last(s)))))),
+  Gc.Alt(Gc.And(S.Link.is(v, two, G.At.made(), U32.inc(e)), Hp.Ex(S.Space, s => Gc.And(Ap.Of(ss, 1n+i, s), Gc.And(Pieced(s, i, p, c), Gc.Le(Ap.Space.old(s), N.Space.last(s)))))),
     Gc.And(Before(v, two, e), {S.Spaces.of(ss, 1n+i) == None{} : Maybe<&2, S.Space>}))
 
 def Due(+ss: Lanes(), +notes: H.Spots(), +i: Nat, +p: U32, +c: U32) -> Data:
@@ -186,7 +186,7 @@ def note.not(-G: Type, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: L
 # The two that are left
 # ---------------------
 
-def room.of(+n: Lr.Nums, +v: Mm.Buffers, +ss: Lanes(), +i: Nat, s: S.Space, +p: U32, +c: U32, +a: Nat, +x: Nat, +of: Ap.Of(ss, 1n+i, s), +ix: N.Space.idle(n, v, s), +cn: Eh.Counts(n, v, s, a, x), +le: Gc.Le(1n+Ap.Space.old(s), N.Space.last(s)), h: Pieced(s, i, p, c)) -> Ec2.Room(n, v, ss, i, p, c, a, x, s):
+def room.of(+n: Lr.Nums, +v: Mm.Buffers, +ss: Lanes(), +i: Nat, s: S.Space, +p: U32, +c: U32, +a: Nat, +x: Nat, +of: Ap.Of(ss, 1n+i, s), +ix: N.Space.idle(n, v, s), +cn: Eh.Counts(n, v, s, a, x), +le: Gc.Le(Ap.Space.old(s), N.Space.last(s)), h: Pieced(s, i, p, c)) -> Ec2.Room(n, v, ss, i, p, c, a, x, s):
   (_, e) = h
   (of, ((ix, cn), (le, e)))
 
@@ -197,7 +197,7 @@ def Goal(+i: Nat, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   Ec2.Goal(i, vs, bs)
 
 # its room is made, and s is the one that rests
-def made(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +e: U32, +vs: Xs(), +vs0: Xs(), +us: Xs(), +p: U32, +k: U32, +c: U32, +id: Nat, +o: S.Offer, +fs: S.Frames(), +at: U32, +b: Bool, +lt: U32, +md: U32, +p0: U32, +c0: U32, +cx: Ec2.Ctx(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e), +rc: Ec2.Rec(n, m, shown, notes, ss, id, o, fs, at), +en: Ew.Enters(i, two, b, p, k, c, lt, md, vs0, bs, id, us), +pa: Ec2.Passes(i, vs, vs0, bs, lt), +pc: Es3.Pieces(i, p, k, c), +hc: Mn.Class(c), +hd: S.Link.is(v, two, G.At.made(), U32.inc(e)), +s: S.Space, +a: Nat, +x: Nat, +of: Ap.Of(ss, 1n+i, s), +ix: N.Space.idle(n, v, s), +cn: Eh.Counts(n, v, s, a, x), +le: Gc.Le(1n+Ap.Space.old(s), N.Space.last(s)),
+def made(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +e: U32, +vs: Xs(), +vs0: Xs(), +us: Xs(), +p: U32, +k: U32, +c: U32, +id: Nat, +o: S.Offer, +fs: S.Frames(), +at: U32, +b: Bool, +lt: U32, +md: U32, +p0: U32, +c0: U32, +cx: Ec2.Ctx(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e), +rc: Ec2.Rec(n, m, shown, notes, ss, id, o, fs, at), +en: Ew.Enters(i, two, b, p, k, c, lt, md, vs0, bs, id, us), +pa: Ec2.Passes(i, vs, vs0, bs, lt), +pc: Es3.Pieces(i, p, k, c), +hc: Mn.Class(c), +hd: S.Link.is(v, two, G.At.made(), U32.inc(e)), +s: S.Space, +a: Nat, +x: Nat, +of: Ap.Of(ss, 1n+i, s), +ix: N.Space.idle(n, v, s), +cn: Eh.Counts(n, v, s, a, x), +le: Gc.Le(Ap.Space.old(s), N.Space.last(s)),
   +h0: Pieced(s, i, p0, c0), sa: Same(ss, i, p, c, p0, c0), du: Due(ss, notes, i, p, c)) -> Goal(i, vs, bs):
   match sa du:
     case Inr{+e0} _:
@@ -231,4 +231,4 @@ def takes(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +q: Nat, 
       none.of(Goal(i, vs, bs), ss, 1n+i, s, no, of)
     case Inr{Tuple{+s, Tuple{+of, Tuple{+ix, Tuple{+a, Tuple{+x, +cn}}}}}} Inl{Tuple{+hd, Tuple{+z, Tuple{+og, Tuple{+hz, +le}}}}}:
       +es = {same.of(ss, 1n+i, z, s, og, of) : {z == s : S.Space}}
-      made(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e, vs, vs0, us, p, k, c, id, o, fs, at, b, lt, md, p0, c0, cx, rc, en, pa, pc, hc, hd, s, a, x, of, ix, cn, (%es : Gc.Le(1n+Ap.Space.old(_), N.Space.last(_)); le), (%es : Pieced(_, i, p0, c0); hz), sa, du)
+      made(i, n, ms, two, top, q, v, bs, m, shown, notes, ss, e, vs, vs0, us, p, k, c, id, o, fs, at, b, lt, md, p0, c0, cx, rc, en, pa, pc, hc, hd, s, a, x, of, ix, cn, (%es : Gc.Le(Ap.Space.old(_), N.Space.last(_)); le), (%es : Pieced(_, i, p0, c0); hz), sa, du)
