@@ -27,7 +27,7 @@ def keeps(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss:
     case Tuple{_, Inl{Tuple{+el, Tuple{+fn, Tuple{_, Tuple{Tuple{_, Tuple{_, +fo}}, +te}}}}}}:
       Rk.nursery(y, m, shown, notes, ss, l, start, lim, base, old, hp, Nt.Wd.adr{fr}, to, tp, full, en, next, new, olds, es, ba, (%el : Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, _, Nt.Wd.adr{fr}, to, tp, full, en, next}, S.Lay{new, olds}}); e), fine, fn, fo, te,
         Pl.after(hp, lim, Rs.All.end(es, hp), Sh.Near(y, lim), (%el : Gc.Le(hp, _); ti), le, Pl.near.of(y, lim, sp)), own)
-    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{+en0, Tuple{Tuple{_, Tuple{_, +fo}}, Tuple{_, +te}}}}}}}}:
+    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{+en0, Tuple{Tuple{_, Tuple{_, +fo}}, Tuple{_, Tuple{+te, _}}}}}}}}}:
       %Equal.sym(H.Spots(), new, Nil{}, en0) : H.Keeps(m, S.Lay{_, olds}, shown, Ra.All.mem(es, hp, ba, m, m), S.Lay{_, olds}, shown)
       Rk.in.room(y, m, shown, notes, ss, l, start, lim, base, old, hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next, olds, es, ba, (%en0 : Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, S.Lay{_, olds}}); e), fine, fo,
         Pl.after(hp, lr, Rs.All.end(es, hp), en, ti, le, K.le.trans(Nat.add(64n, lr), Sh.Near(y, lr), en, Pl.near.of(y, lr, sp), te)))
@@ -43,7 +43,7 @@ def cover(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat
       +near = Pl.after(hp, lim, p, nr, (%el : Gc.Le(hp, _); ti), le, Pl.near.of(y, lim, sp))
       Sh.sub.cover(ls, start, nr, [Sh.Watch(base), Sh.Sub(start, nr), Sh.Sub(old, en)], Ap.within.up(ls, start, p, nr, near, Sh.within.low(ls, start, hp, p, sh, Sh.sub.within(hp, hp, p, K.le.refl(hp), hs))),
         K.le.trans(start, p, nr, K.le.trans(start, hp, p, sh, hs), near), Sh.in.second(Nat.sub(base, S.Watch.words()), S.Watch.words(), start, Nat.sub(nr, start), [Sh.Sub(old, en)]))
-    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, +fo}}, Tuple{_, +te}}}}}}}}:
+    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, +fo}}, Tuple{_, Tuple{+te, _}}}}}}}}}:
       +nr = Sh.Near(y, lim)
       +ls = Rk.Free(hp, p)
       +oh = Ap.aged.le(olds, old, hp, fr, fo)

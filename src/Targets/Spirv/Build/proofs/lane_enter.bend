@@ -125,7 +125,7 @@ def old.end(+y: Rt.Layout, +q: R.Places, r: Gc.Regs, +new: Spots(), +old: Spots(
   match r f:
     case Gc.Regs{+hp, +lim, +from, +to, +top, _, +end, _} Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{+fo, +te}}}}}:
       K.le.trans(Lm.Old(q), top, end, Wr.old.le(from, to, old, Lm.Old(q), top, fo), te)
-    case Gc.Regs{+hp, +lim, +from, +to, _, _, +end, _} Inr{Tuple{_, Tuple{_, Tuple{+ol, Tuple{_, Tuple{_, Tuple{_, +te}}}}}}}:
+    case Gc.Regs{+hp, +lim, +from, +to, _, _, +end, _} Inr{Tuple{_, Tuple{_, Tuple{+ol, Tuple{_, Tuple{_, Tuple{_, Tuple{+te, _}}}}}}}}:
       K.le.trans(Lm.Old(q), lim, end, ol, K.le.trans(lim, Nat.add(Rt.Layout.spare(y), lim), end, L.le.up(Rt.Layout.spare(y), lim), te))
 
 def base.end(+y: Rt.Layout, +q: R.Places, +r: Gc.Regs, +new: Spots(), +old: Spots(), +ks: Spots(), +us: Words(), +w: Nat, +most: Nat, +place: Lc.Place(y, q, Gc.Lim.none{}, ks, us, w, most), +f: Lc.Fits(y, q, r, new, old)) -> Gc.Le(Nat.add(Rl.Watch.back(), w), Gc.Regs.end(r)):

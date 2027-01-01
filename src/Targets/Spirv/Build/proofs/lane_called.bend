@@ -177,7 +177,7 @@ def old.end(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, r: Gc.
   match r h:
     case Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next} Tuple{_, Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, aged}}, +far}}}}}}:
       K.le.trans(old, top, end, Ap.aged.le(olds, old, top, Gc.Wd.place(from), aged), far)
-    case Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, aged}}, Tuple{+near, +far}}}}}}}}:
+    case Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, aged}}, Tuple{+near, Tuple{+far, _}}}}}}}}}:
       K.le.trans(old, hp, end, Ap.aged.le(olds, old, hp, Gc.Wd.place(from), aged), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), l), end, near, far))
 
 def fits(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, r: Gc.Regs, +new: Spots(), +olds: Spots(), h: S.Space.fit(y, S.Space{start, lim, base, old, r, S.Lay{new, olds}})) -> Lc.Fits(y, R.Places{start, lim, old}, r, new, olds):

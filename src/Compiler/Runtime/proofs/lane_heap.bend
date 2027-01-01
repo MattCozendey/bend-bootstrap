@@ -191,7 +191,7 @@ def free(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots(), 
       +oe = {K.le.trans(o, top, end, Wr.old.le(from, to, old, o, top, fo), te) : Sp.Le(o, end)}
       (K.le.trans(4n, st, hp, four, sh), ((%Equal.sym(Nat, lim, Lm.Lim(q), e) : Sp.Le(Nat.add(Rt.Layout.spare(y), _), end); K.le.trans(top1, o, end, be, oe)), (Hp.apart.above(new, st, hp, fn, hp, n, K.le.refl(hp)),
         (Wr.old.below(from, to, old, o, top, fo, hp, n, K.le.trans(Nat.add(n, hp), top1, o, up, be)), far.young(ks, st, top1, o, ens, hp, n, sh, up, far)))))
-    case Sp.Regs{+hp, +lim, +from, +to, _, _, +end, _} Tuple{+four, Tuple{+be, Tuple{_, +far}}} Inr{Tuple{_, Tuple{+sl, Tuple{_, Tuple{en, Tuple{+fo, Tuple{_, +te}}}}}}}:
+    case Sp.Regs{+hp, +lim, +from, +to, _, _, +end, _} Tuple{+four, Tuple{+be, Tuple{_, +far}}} Inr{Tuple{_, Tuple{+sl, Tuple{_, Tuple{en, Tuple{+fo, Tuple{_, Tuple{+te, _}}}}}}}}:
       +st = Lm.Start(q)
       +o = Lm.Old(q)
       +top1 = Nat.add(Rt.Layout.spare(y), Lm.Lim(q))
@@ -402,7 +402,7 @@ def old.end(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots(
   match r fit:
     case Sp.Regs{_, _, +from, +to, +top, _, +end, _} Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{fo, te}}}}}:
       K.le.trans(Nat.add(k, a), top, end, Wr.old.has(from, to, old, Lm.Old(q), top, fo, a, k, some, has), te)
-    case Sp.Regs{+hp, +lim, +from, +to, _, _, +end, _} Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{fo, Tuple{x, te}}}}}}}:
+    case Sp.Regs{+hp, +lim, +from, +to, _, _, +end, _} Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{fo, Tuple{x, Tuple{te, _}}}}}}}}:
       K.le.trans(Nat.add(k, a), hp, end, Wr.old.has(from, to, old, Lm.Old(q), hp, fo, a, k, some, has), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te))
 
 def load.run(+m: Words(), +pages: Nat, +t: Nt.Cell, +d: Bool, +w: Nt.Wd, +a: Nat, +o: Bool, +i: Nat, +k: Nat, +e: {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +lt: Sp.Le(1n+i, k), +le: Sp.Le(Nat.add(k, a), Nat.mul(pages, Nt.Page.words()))) ->

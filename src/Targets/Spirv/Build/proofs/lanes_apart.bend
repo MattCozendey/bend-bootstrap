@@ -178,7 +178,7 @@ def inside(+y: Rt.Layout, s: S.Space, h: S.Space.fit(y, s)) ->
   match s h:
     case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inl{Tuple{_, Tuple{fit, Tuple{+near, Tuple{Tuple{_, Tuple{_, aged}}, +far}}}}}}:
       (within.up(new, start, hp, Nat.add(Rt.Layout.spare(y), lim), near, fit.within(new, start, hp, fit)), within.up(olds, old, top, end, far, aged.within(olds, old, top, Gc.Wd.place(from), aged)))
-    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{+e, Tuple{Tuple{_, Tuple{_, aged}}, Tuple{+near, +far}}}}}}}}:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, +full, +end, +next}, S.Lay{+new, +olds}} Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{+e, Tuple{Tuple{_, Tuple{_, aged}}, Tuple{+near, Tuple{+far, _}}}}}}}}}:
       ((%Equal.sym(H.Spots(), new, Nil{}, e) : Within(_, start, Nat.add(Rt.Layout.spare(y), lim)); Unit{}),
         within.up(olds, old, hp, end, K.le.trans(hp, Nat.add(Rt.Layout.spare(y), l), end, near, far), aged.within(olds, old, hp, Gc.Wd.place(from), aged)))
 
