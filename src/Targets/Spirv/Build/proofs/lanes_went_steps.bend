@@ -94,7 +94,7 @@ def point.stays(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +p: S.Point) -> W.Point.
 def stays(u: S.Task, +bl: S.Blocks(), +had: Ids(), +had1: Ids(), +g: Grown(had, had1)) -> W.Task.went(bl, had, had1, u, u, 0n):
   match u:
     case S.Task{+own, +h, +p, +es}:
-      ({==}, (point.stays(own, bl, p), Inr{({==}, entries.free(es, had, had1, g))}))
+      ({==}, (point.stays(own, bl, p), Inr{({==}, Inl{(K.le.refl(W.Point.passes(p)), entries.free(es, had, had1, g))})}))
 
 # The other tasks
 # ---------------
