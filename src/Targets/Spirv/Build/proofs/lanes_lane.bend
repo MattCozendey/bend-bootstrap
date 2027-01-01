@@ -305,7 +305,7 @@ def Root.new(+g: N.Prog, +q: Ss.Fix, +e: U32, +a: S.All, +bs: Mm.Buffers) -> Dat
 
 # as N.Root.stood, for the first lane that did not write its board yet
 def Root.stood.far(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +e: U32, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, b => Gc.And(N.Others.past(N.Prog.layout(g), b, cs), Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({N.All.halt(a) == N.Alone(c, N.All.check(a)) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.first.far(i, g, q, c, N.All.check(a), b, cs, v))), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop())))),
+  Hp.Ex(Nat, b => Gc.And(N.Others.stood(N.Prog.layout(g), b, cs), Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({N.All.halt(a) == N.Alone(c, N.All.check(a)) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.first.far(i, g, q, c, N.All.check(a), b, cs, v))), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop())))),
     Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == N.Alone(c, None{}) : S.All}, Gc.And({N.All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(N.Root.aside.far(i, g, q, U32.inc(e), c, b, bs), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.off()))))))))
 
 # as N.Mid.off
