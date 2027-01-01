@@ -403,3 +403,136 @@ def host.first(+n: Lr.Nums, +tp: Nat, +two: Nat, +k: U32, +rest: List<&2, Cd.Ins
 def host(+n: Lr.Nums, +tp: Nat, +two: Nat, +k: U32, +rest: List<&2, Cd.Instr>, +q: U32, +pc: U32, +kc: U32, +k2: U32, +acc: U32, +bank: Bool, +v: Mm.Buffers, +ro: Fr.Room(v, tp), +z0: S.Control.is(v, 0, 0),
   +bl: Bl.Block(Con{Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{k}}, rest}, n, v, pc, kc), +bt: Bl.Block(rest, n, v, U32.add(pc, 4), k2)) -> Heard(n, two, rest, k, Here(tp, bank, pc, acc), v):
   host.first(n, tp, two, k, rest, q, pc, kc, k2, acc, bank, v, ro, z0, bl, bt, W.can(v, 0, 3, De.Pack(Ma.Op.number(Ma.Op.host{}), 1, 1, 0), snd(W.In(v, 0, 2), W.In(v, 0, 3), slot.in(v, tp, 1n, ro, {==}))))
+
+# From each spot
+# --------------
+
+def Live(x: Spot) -> Data:
+  match x:
+    case Spot.trap{}:
+      Empty
+    case Spot.end{}:
+      Empty
+    case _:
+      Unit
+
+def jump.six(+p: U32) -> {U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(p, 4), 4), 4), 4), 4), 4) == U32.add(p, 24) : U32}:
+  Gr.eq([], [p], Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{4}}, Gr.G.k{4}}, Gr.G.k{4}}, Gr.G.k{4}}, Gr.G.k{4}}, Gr.G.k{4}}, Gr.G.a{Gr.G.v{0n}, Gr.G.k{24}}, {==})
+
+def jump.four(+p: U32) -> {U32.add(U32.add(U32.add(U32.add(p, 4), 4), 4), 4) == U32.add(p, 16) : U32}:
+  Gr.eq([], [p], Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{4}}, Gr.G.k{4}}, Gr.G.k{4}}, Gr.G.k{4}}, Gr.G.a{Gr.G.v{0n}, Gr.G.k{16}}, {==})
+
+# the code of a spot in the code of the host
+def Code(x: Spot) -> List<&2, Cd.Instr>:
+  match x:
+    case Spot.back{_}:
+      Nil{}
+    case Spot.one{_}:
+      Tu.Turn.tail()
+    case Spot.two{_}:
+      Tu.Turn.xs10()
+    case Spot.none{_}:
+      Tu.Turn.xs11()
+    case Spot.memory{_}:
+      Tu.Turn.xs12()
+    case Spot.more{}:
+      Tu.Turn.xs13()
+    case Spot.six{}:
+      Tu.Turn.xs17()
+    case Spot.five{}:
+      Tu.Turn.xs18()
+    case Spot.trap{}:
+      Tu.Turn.xs18()
+    case Spot.end{}:
+      Nil{}
+
+def Has(x: Spot) -> U32:
+  match x:
+    case Spot.back{q}:
+      Says(q)
+    case Spot.one{q}:
+      Says(q)
+    case Spot.two{q}:
+      Says(q)
+    case Spot.none{q}:
+      Says(q)
+    case Spot.memory{q}:
+      Says(q)
+    case Spot.five{}:
+      1
+    case _:
+      2
+
+# in the code of the host
+def Inside(x: Spot) -> Data:
+  match x:
+    case Spot.back{_}:
+      Empty
+    case Spot.trap{}:
+      Empty
+    case Spot.end{}:
+      Empty
+    case _:
+      Unit
+
+def in.goes(x: Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, +pc: U32, +kc: U32, +acc: U32, +bank: Bool, +v: Mm.Buffers, i: Inside(x), +t5: Gc.Le(5n, tp), +ro: Fr.Room(v, tp), +r4: F.At(v, 3, 4, Gr.U(two)), +bg: Bg.Big(v), +z0: S.Control.is(v, 0, 0), +bl: Bl.Block(Code(x), n, v, pc, kc),
+  +hs: W.Holds(v, 0, Ls.At(Nat.add(Fr.Fp(0n, tp, bank), 2n)), Has(x), 0)) -> Goes(n, tp, two, Next(x), Here(tp, bank, pc, acc), v):
+  match x i bl hs:
+    case Spot.back{+q} i _ _:
+      Empty.absurd(Goes(n, tp, two, Next(Spot.back{q}), Here(tp, bank, pc, acc), v), i)
+    case Spot.one{+q} _ +bl +hs:
+      load(n, tp, two, 0, 3n, Tu.Turn.xs10(), Says(q), pc, kc, U32.add(kc, 4), acc, bank, v, K.le.trans(4n, 5n, tp, {==}, t5), over(tp, bank, 3n, {==}), room.top(v, tp, t5), ro, r4, first(v, bg), z0, bl, Tu.turn.bl.s9to10(n, v, pc, kc, bl), hs)
+    case Spot.two{+q} _ +bl +hs:
+      load(n, tp, two, 4, 4n, Tu.Turn.xs11(), Says(q), pc, kc, U32.add(kc, 4), acc, bank, v, t5, over(tp, bank, 4n, {==}), room.top(v, tp, t5), ro, r4, second(v, bg), z0, bl, Tu.turn.bl.s10to11(n, v, pc, kc, bl), hs)
+    case Spot.none{True{}} _ +bl +hs:
+      test(n, tp, two, True{}, 0, 20, Tu.Turn.xs12(), Tu.Turn.xs12(), 1, pc, kc, U32.add(kc, 2), acc, bank, v, {==}, room.top(v, tp, t5), ro, r4, z0, bl, Tu.turn.bl.s11to12(n, v, pc, kc, bl), hs)
+    case Spot.none{False{}} _ +bl +hs:
+      test(n, tp, two, True{}, 0, 20, Tu.Turn.xs12(), Tu.Turn.xs12(), 2, pc, kc, U32.add(kc, 2), acc, bank, v, {==}, room.top(v, tp, t5), ro, r4, z0, bl, Tu.turn.bl.s11to12(n, v, pc, kc, bl), hs)
+    case Spot.memory{True{}} _ +bl +hs:
+      test(n, tp, two, True{}, 1, 24, Tu.Turn.xs13(), Tu.Turn.xs18(), 1, pc, kc, U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(kc, 2), 2), 0), 0), 0), 0), acc, bank, v, {==}, room.top(v, tp, t5), ro, r4, z0, bl,
+        (%jump.six(pc) : Bl.Block(Tu.Turn.xs18(), n, v, _, U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(kc, 2), 2), 0), 0), 0), 0)); Tu.turn.bl.s12to18(n, v, pc, kc, bl)), hs)
+    case Spot.memory{False{}} _ +bl +hs:
+      test(n, tp, two, True{}, 1, 24, Tu.Turn.xs13(), Tu.Turn.xs13(), 2, pc, kc, U32.add(kc, 2), acc, bank, v, {==}, room.top(v, tp, t5), ro, r4, z0, bl, Tu.turn.bl.s12to13(n, v, pc, kc, bl), hs)
+    case Spot.more{} _ +bl +hs:
+      test(n, tp, two, False{}, 3, 16, Tu.Turn.xs14(), Tu.Turn.xs17(), 2, pc, kc, U32.add(U32.add(U32.add(U32.add(kc, 2), 0), 0), 0), acc, bank, v, {==}, room.top(v, tp, t5), ro, r4, z0, bl,
+        (%jump.four(pc) : Bl.Block(Tu.Turn.xs17(), n, v, _, U32.add(U32.add(U32.add(U32.add(kc, 2), 0), 0), 0)); Tu.turn.bl.s13to17(n, v, pc, kc, bl)), hs)
+    case Spot.six{} _ +bl _:
+      host(n, tp, two, 6, Tu.Turn.xs18(), 2, pc, kc, U32.add(kc, 0), acc, bank, v, ro, z0, bl, Tu.turn.bl.s17to18(n, v, pc, kc, bl))
+    case Spot.five{} _ +bl _:
+      host(n, tp, two, 5, Nil{}, 1, pc, kc, kc, acc, bank, v, ro, z0, bl, Unit{})
+    case Spot.trap{} i _ _:
+      Empty.absurd(Goes(n, tp, two, Next(Spot.trap{}), Here(tp, bank, pc, acc), v), i)
+    case Spot.end{} i _ _:
+      Empty.absurd(Goes(n, tp, two, Next(Spot.end{}), Here(tp, bank, pc, acc), v), i)
+
+def of.in(x: Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, z: S.Cpu, +v: Mm.Buffers, i: Inside(x), +t5: Gc.Le(5n, tp), +ro: Fr.Room(v, tp), +r4: F.At(v, 3, 4, Gr.U(two)), +bg: Bg.Big(v), h: In(n, tp, Code(x), Has(x), z, v)) -> Goes(n, tp, two, Next(x), z, v):
+  match z h:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+bank, Tuple{+kc, Tuple{Tuple{+e1, Tuple{+e2, +e3}}, Tuple{Tuple{+bl, +hs}, +z0}}}}:
+      %Equal.sym(U32, fp, U32.from_nat(Fr.Fp(0n, tp, bank)), e1) : Goes(n, tp, two, Next(x), S.Cpu{pc, _, alt, sp, acc}, v)
+      %Equal.sym(U32, alt, U32.from_nat(Fr.Alt(0n, tp, bank)), e2) : Goes(n, tp, two, Next(x), S.Cpu{pc, U32.from_nat(Fr.Fp(0n, tp, bank)), _, sp, acc}, v)
+      %Equal.sym(U32, sp, 0, e3) : Goes(n, tp, two, Next(x), S.Cpu{pc, U32.from_nat(Fr.Fp(0n, tp, bank)), U32.from_nat(Fr.Alt(0n, tp, bank)), _, acc}, v)
+      in.goes(x, n, tp, two, pc, kc, acc, bank, v, i, t5, ro, r4, bg, z0, bl, hs)
+
+# LEMMA
+def goes(x: Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, l: Live(x), +ew: {U32.from_nat(Nat.double(tp)) == Gr.U(two) : U32}, +t5: Gc.Le(5n, tp), +ro: Fr.Room(v, tp), +r4: F.At(v, 3, 4, Gr.U(two)), +bg: Bg.Big(v), h: At(n, tp, two, x, z, v)) -> Goes(n, tp, two, Next(x), z, v):
+  match x l h:
+    case Spot.back{+q} _ h:
+      ret(n, tp, two, Says(q), z, v, ew, room.top(v, tp, t5), ro, r4, h)
+    case Spot.one{+q} _ h:
+      of.in(Spot.one{q}, n, tp, two, z, v, Unit{}, t5, ro, r4, bg, h)
+    case Spot.two{+q} _ h:
+      of.in(Spot.two{q}, n, tp, two, z, v, Unit{}, t5, ro, r4, bg, h)
+    case Spot.none{+q} _ h:
+      of.in(Spot.none{q}, n, tp, two, z, v, Unit{}, t5, ro, r4, bg, h)
+    case Spot.memory{+q} _ h:
+      of.in(Spot.memory{q}, n, tp, two, z, v, Unit{}, t5, ro, r4, bg, h)
+    case Spot.more{} _ h:
+      of.in(Spot.more{}, n, tp, two, z, v, Unit{}, t5, ro, r4, bg, h)
+    case Spot.six{} _ h:
+      of.in(Spot.six{}, n, tp, two, z, v, Unit{}, t5, ro, r4, bg, h)
+    case Spot.five{} _ h:
+      of.in(Spot.five{}, n, tp, two, z, v, Unit{}, t5, ro, r4, bg, h)
+    case Spot.trap{} l _:
+      Empty.absurd(Goes(n, tp, two, Next(Spot.trap{}), z, v), l)
+    case Spot.end{} l _:
+      Empty.absurd(Goes(n, tp, two, Next(Spot.end{}), z, v), l)
