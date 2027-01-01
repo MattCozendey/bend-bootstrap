@@ -128,7 +128,7 @@ def Step(+w: Sk.Cells(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far)
 def turned(w: Sk.Cells(), +h: L.Here, +u: Mm.Buffers, f: Fine(w, N.Prog.layout(Sk.Prog(h)))) -> Sk.Turned(w, w, h, u):
   match w f:
     case Some{+cs} Tuple{+f, Tuple{+o, +k}}:
-      (Nil{}, (Nil{}, (Dr.cells(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), cs, f, o, k), Inl{{==}})))
+      Sk.moved(h, u, cs, cs, (Nil{}, (Nil{}, (Dr.cells(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), cs, f, o, k), Inl{{==}}))))
     case None{} _:
       Unit{}
 
