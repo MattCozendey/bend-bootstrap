@@ -1,6 +1,7 @@
 # sim_end.bend, for the run that notes the frames that it makes (Compiler/Native/proofs/logged.bend). Made by handover/inside/noted.py
 
 import Base
+import ../wrong_near.bend as Wn
 import ./sim_spec.bend as Ss9Q0
 import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Flow/impl.bend as Fl
@@ -59,8 +60,15 @@ def note.ends(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +i: Ss.Here, +x: Ss.Fix
     case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, (e1, (e2, (e3, (l, g))))))))}}}}:
       Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, (e2, (e3, (l, note.callk(own9, t, gs, i, x, c, p, r, w, f, fs, il, holds, nx, g)))))))))}}}}
 
-def ends.wrong(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Ss9Q0.Ends(own9, top9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
-  Inl{(1n, e)}
+def ends.wrong(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, -r: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Ss9Q0.Ends(own9, top9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
+  Inl{Wn.one(x, s, e)}
+
+def ends.tail(-own9: Ow.Own, -top9: Tp.Top, -gs: Cl.Funs(), -h0: Ss.Here, -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, h: Ss9Q0.Ends.tail(own9, top9, gs, h0, x, b, k, n, t, r)) -> Ss9Q0.Ends(own9, top9, gs, h0, x, b, k, n, t, r):
+  match h:
+    case Inl{g}:
+      Inr{Inr{Inl{g}}}
+    case Inr{g}:
+      Inr{Inr{Inr{Inr{g}}}}
 
 def ends.stuck(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, +t: Nt.State, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.stuck{} : Fl.Step},
   g: {r == Leg.done(Nt.Status.none(), t) : Nt.Res}) -> Ss9Q0.Ends(own9, top9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
@@ -71,8 +79,8 @@ def ends.more(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss
 
 def ends.step(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, -r: Nt.Res, +l: Ph.Inner(s), h: Ss9Q0.Ends(own9, top9, gs, h0, x, b, k, n, Fl.State.step(Ss.Fix.bs(x), s), r)) -> Ss9Q0.Ends(own9, top9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
   match h:
-    case Inl{(+i, e)}:
-      Inl{(1n+i, e)}
+    case Inl{e}:
+      Inl{Wn.step(x, s, l, e)}
     case Inr{Inl{((+i, e), g)}}:
       Inr{Inl{((1n+i, e), g)}}
     case Inr{Inr{Inl{g}}}:

@@ -26,10 +26,14 @@ def Calls.at(+own9: Gv9.Wide, +x: Ss.Fix, +p: Me0.Where, +h: Ss.Here, +zs: Gc.Tr
 def Is.next(+own9: Gv9.Wide, +x: Ss.Fix, +p: Me0.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +d: Ss.Call, +j: Nat, +n: Nat, +o: Ss.Go, +ws: Me0.Words()) -> Data:
   Hp.Ex(Ss.Go, o2 => Hp.Ex(Me0.Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Me0.Kept(p, c, zs, i), Me0.Cells.same(p, h, i, c, ws, d, us, k)), Calls.at(own9, x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
 
+# how many steps the next call leaves: one hop, or that and the two of the collector. As Far of ../lane_law.bend
+def Far(+n: Nat, +j: Nat) -> Data:
+  Gc.Alt({n == 1n+j : Nat}, {n == 3n+j : Nat})
+
 def Ends.call(+own9: Gv9.Wide, +x: Ss.Fix, +p: Me0.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words()) -> Data:
   Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
-    Gc.And(Gc.And(Th.Ends.in(s, d), Be.Keeps(Ss.Fix.bs(x), c)), Gc.And(Rd.Fuel(n, 3n, j), Is.next(own9, x, p, h, zs, c, d, j, n, o, ws)))))))))
+    Gc.And(Gc.And(Th.Ends.in(s, d), Be.Keeps(Ss.Fix.bs(x), c)), Gc.And(Gc.And(Rd.Fuel(n, 3n, j), Far(n, j)), Is.next(own9, x, p, h, zs, c, d, j, n, o, ws)))))))))
 
 def Ends.pass(+own9: Gv9.Wide, +x: Ss.Fix, +p: Me0.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words()) -> Data:
   Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And({Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Th.Goes.over(c, d), Gc.And(Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
-    Gc.And(Rd.Fuel(n, 3n, j), Is.next(own9, x, p, h, zs, c, d, j, n, o, ws)))))))
+    Gc.And(Gc.And(Rd.Fuel(n, 3n, j), Far(n, j)), Is.next(own9, x, p, h, zs, c, d, j, n, o, ws)))))))

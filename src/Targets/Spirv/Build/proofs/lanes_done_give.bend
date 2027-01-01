@@ -239,7 +239,7 @@ def le.of(+p: U32, +y: U32, +q: U32, h: Gw.Enough(p, y, q)) -> Yes(U32.is_le(p, 
       Lh.le.of.nat(p, q, K.le.trans(U32.to_nat(p), Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q), K.le.add(U32.to_nat(p), U32.to_nat(y)), l))
 
 def Host(+two: Nat, +cap: U32, +m: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(N.Break.puts(m, w, two), F.Answers(True{}, cap, m, w))
+  Gc.And(Gc.And(N.Break.puts(m, w, two), N.Served.low(m, w)), F.Answers(True{}, cap, m, w))
 
 # LEMMA
 def memory.host(+two: Nat, +cap: U32, +m: Mm.Buffers, +d: Mm.Buffer, +y: U32, +p: U32, +n2: U32, +q: U32, +gv: {Md.Gives(cap) == True{} : Bool}, +f: {Nm.fits(Nu.n32(), An.Size(two)) == True{} : Bool}, +bm: Lo.Big(m), +st: S.Control.is(m, 0, 4), +v3: S.Control.is(m, 3, 1), +v4: S.Control.is(m, 4, y),
@@ -254,10 +254,11 @@ def memory.host(+two: Nat, +cap: U32, +m: Mm.Buffers, +d: Mm.Buffer, +y: U32, +p
   +pw = {An.has.pages(m, g, q, b, 1, {==}, q, sq, Fr.given.size(d, m, 1, q)) : F.Pages(w, 1, q)}
   +w4 = {An.four(g, q, b) : S.Control.is(w, 4, q)}
   +w5 = {An.five(g, q, b) : S.Control.is(w, 5, 0)}
+  +e1 = {An.off(m, g, q, b, nr, 1, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : F.Word.same(m, w, 1)}
   +e4 = {An.off(m, g, q, b, nr, 34, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : F.Word.same(m, w, 34)}
   +e8 = {An.off(m, g, q, b, nr, 38, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : F.Word.same(m, w, 38)}
   +sm = {size.cong(w, m, 2, at.same(Ps(q), m, 1, q, d, 2, {==}, {==})) : F.Size.same(m, w, 2)}
-  (An.puts(two, m, g, q, U32.mul(p, 16384), n2, f, bm, st, nr, s1, s2, lo, An.more(m, w, 1, y, p, q, Inl{{==}}, v3, v4, pm, pw, w4, w5, en), (p, (q, ((pm, pw), (l, Inr{Inr{Inr{((st, v3), e4)}}}))))),
+  ((An.puts(two, m, g, q, U32.mul(p, 16384), n2, f, bm, st, nr, s1, s2, lo, An.more(m, w, 1, y, p, q, Inl{{==}}, v3, v4, pm, pw, w4, w5, en), (p, (q, ((pm, pw), (l, Inr{Inr{Inr{((st, v3), e4)}}}))))), (e1, w5)),
     (Inr{An.granted(cap, m, w, 1, y, p, q, Inl{{==}}, v3, v4, pm, pw, w4, w5, e4, lq, en)}, (Inr{(sm, e8)}, (p, (q, ((pm, pw), Inr{(Inr{((st, v3), e4)}, (l, lq))}))))))
 
 # LEMMA
@@ -274,11 +275,12 @@ def arrays.host(+two: Nat, +cap: U32, +m: Mm.Buffers, +d: Mm.Buffer, +y: U32, +p
   +pw = {An.has.pages(m, g, q, b, 2, {==}, q, sq, Fr.given.size(d, m, 2, q)) : F.Pages(w, 2, q)}
   +w4 = {An.four(g, q, b) : S.Control.is(w, 4, q)}
   +w5 = {An.five(g, q, b) : S.Control.is(w, 5, 0)}
+  +e1 = {An.off(m, g, q, b, nr, 1, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : F.Word.same(m, w, 1)}
   +e4 = {An.off(m, g, q, b, nr, 34, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : F.Word.same(m, w, 34)}
   +e8 = {An.off(m, g, q, b, nr, 38, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : F.Word.same(m, w, 38)}
   +m1 = {at.same(Ps(q), m, 2, q, d, 1, {==}, {==}) : {Mm.Buffers.at(w, 1) == Mm.Buffers.at(m, 1) : MB()}}
   +pn = {(l1, Equal.trans(Mu(), W.Size(w, 1), W.Size(m, 1), Some{U32.mul(p1, 16384)}, size.cong(w, m, 1, m1), s1)) : F.Pages(w, 1, p1)}
-  (An.puts(two, m, g, q, U32.mul(p1, 16384), U32.mul(p, 16384), f, bm, st, nr, s1, s2, longer.eq(m, w, U32.mul(p1, 16384), s1, Equal.sym(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(m, 1), m1)), An.more(m, w, 2, y, p, q, Inr{{==}}, v3, v4, pm, pw, w4, w5, en), (p1, (p1, ((po, pn), (Lh.le.of.nat(p1, p1, K.le.refl(U32.to_nat(p1))), Inl{{==}}))))),
+  ((An.puts(two, m, g, q, U32.mul(p1, 16384), U32.mul(p, 16384), f, bm, st, nr, s1, s2, longer.eq(m, w, U32.mul(p1, 16384), s1, Equal.sym(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(m, 1), m1)), An.more(m, w, 2, y, p, q, Inr{{==}}, v3, v4, pm, pw, w4, w5, en), (p1, (p1, ((po, pn), (Lh.le.of.nat(p1, p1, K.le.refl(U32.to_nat(p1))), Inl{{==}}))))), (e1, w5)),
     (Inr{An.granted(cap, m, w, 2, y, p, q, Inr{{==}}, v3, v4, pm, pw, w4, w5, e8, lq, en)}, (Inl{(st, v3)}, (p1, (p1, ((po, pn), Inl{({==}, Inl{e4})}))))))
 
 # A free driver gives all that it has

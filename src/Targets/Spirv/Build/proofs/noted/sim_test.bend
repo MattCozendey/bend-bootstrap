@@ -146,7 +146,7 @@ def more.use(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), v: Fl.Val, +x: Ss.Fix
   i1: Sn9Q0.Sim(own9, top9, gs, x, n, c, pt), i2: Sn9Q0.Sim(own9, top9, gs, x, n, d, pt)) -> Ss9Q0.Ends(own9, top9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Fl.Step.more(v, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q0.Pt.run(own9, gs, x, pt, n, Nt.Ins.if{Nt.Test.nil{}, ea, Sl.Exp.any(), Sn.Pt.code(pt, d), Sn.Pt.code(pt, c)})):
   Fv.val.at.f2(11n, 12n, Fl.Step, v, u => Fl.Step.more(u, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), _ => Fl.Step.wrong{},
     u => st => Ss.T(Re.Val.is_good(u, Re.Place.value{})) -> {Nt.State.exp(SpQ.Pt.state(own9, pt), ea, Sp.Pt.ls(pt)) == Some{Sv.Val.word(u, a)} : Maybe<&2, Nt.Wd>} -> Ss9Q0.Ends(own9, top9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, st, Sn9Q0.Pt.run(own9, gs, x, pt, n, Nt.Ins.if{Nt.Test.nil{}, ea, Sl.Exp.any(), Sn.Pt.code(pt, d), Sn.Pt.code(pt, c)})),
-    +_ => _ => _ => Inl{(0n, {==})}, {==},
+    +_ => _ => _ => Inl{Inl{{==}}}, {==},
     _ => w0 => ends.same(own9, top9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Sn.Pt.step(pt, d), Sn9Q0.Pt.run(own9, gs, x, pt, n, Nt.Ins.if{Nt.Test.nil{}, ea, Sl.Exp.any(), Sn.Pt.code(pt, d), Sn.Pt.code(pt, c)}), Sn9Q0.Pt.run(own9, gs, x, pt, n, Sn.Pt.code(pt, d)),
       LtQ0.run.one(own9, n, True{}, Nt.Test.nil{}, ea, Sn.Pt.code(pt, d), Sn.Pt.code(pt, c), Sp.Pt.ls(pt), Sp.Pt.h(pt), gs, Nt.Wd.nil{}, w0, {==}), i2),
     +a1 => +b1 => gd0 => w0 => ends.same(own9, top9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, n, Sn.Pt.step(pt, c), Sn9Q0.Pt.run(own9, gs, x, pt, n, Nt.Ins.if{Nt.Test.nil{}, ea, Sl.Exp.any(), Sn.Pt.code(pt, d), Sn.Pt.code(pt, c)}), Sn9Q0.Pt.run(own9, gs, x, pt, n, Sn.Pt.code(pt, c)),

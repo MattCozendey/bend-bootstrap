@@ -226,7 +226,7 @@ def Takes.goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +e: S.Cpu, +u: M
   Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 1), Hp.Ex(U32, a => Hp.Ex(U32, n => Hp.Ex(Mm.Buffers, w => Gc.And(Gc.And(Gc.And(B.Asked(u, a, n), Past(a, n)), {Sv.Spirv.is_short(x, n) == False{} : Bool}), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, Has(z, f, x, e, B.Served(w)))))))))
 
 def First.goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +e: S.Cpu, +u: Mm.Buffers) -> Type:
-  Either<Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 6), N.Stuck(X.Fixed.g(z), X.Start(f, x)))), (Gc.And(N.Counted(u), B.Regs.there(u)) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), X.Start(f, x), e, u))>
+  Either<Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 6), N.Stuck(X.Fixed.g(z), X.Start(f, x)))), (Gc.And({N.Enters(X.Fixed.g(z), e) == True{} : Bool}, Gc.And(N.Counted(u), B.Regs.there(u))) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), X.Start(f, x), e, u))>
 
 # THE LAWS
 # --------

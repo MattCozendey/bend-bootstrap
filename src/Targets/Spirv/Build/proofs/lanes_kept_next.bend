@@ -1,7 +1,7 @@
 # The next call of a lane, and the run to it keeps the rule
 # =========================================================
 #
-# Block.law of lanes_block.bend and kept of lanes_kept_rule.bend as one law: the next call d, the steps j that are left and the memory k are the same ones in Next.call and in Goes.kept, and an end has Next.end and Ends.kept for the same result. So it is what
+# PROVEN in lanes_kept_next_law.bend. Block.law of lanes_block.bend and kept of lanes_kept_rule.bend as one law: the next call d, the steps j that are left and the memory k are the same ones in Next.call and in Goes.kept, and an end has Next.end and Ends.kept for the same result. So it is what
 # Nexts.near and Quits.near of lanes_turns.bend ask. With b steps or more the run comes to the next call or to an end, so the case of too few steps is not here
 
 import Base
