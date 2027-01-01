@@ -4,7 +4,7 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../Model/impl.bend as Sv
 import ../../Code/impl.bend as Cd
-import ../../Link/impl.bend as Lk
+import ../group.bend as Bg
 import ../../Link/proofs/boot.bend as Bt
 import ../../Link/proofs/boot_line.bend as Ln
 import ../../Link/proofs/grow.bend as Gw
@@ -98,7 +98,7 @@ def All.few(k: Nat) -> Bool:
     case 0n:
       True{}
     case 1n++p:
-      is_few(Lk.Frames.pages(U32.from_nat(p))) && All.few(p)
+      is_few(Bg.Slice.pages(U32.from_nat(p))) && All.few(p)
 
 def few.of(a: Bool, b: Bool, +n: U32, +ea: {U32.is_eq(n, 1) == a : Bool}, +eb: {U32.is_eq(n, 2) == b : Bool}, h: {Bool.or(a, b) == True{} : Bool}) -> Few(n):
   match a b h:
@@ -109,26 +109,26 @@ def few.of(a: Bool, b: Bool, +n: U32, +ea: {U32.is_eq(n, 1) == a : Bool}, +eb: {
     case False{} False{} g:
       K.ff(Few(n), g)
 
-def few.in(b: Bool, +p: Nat, +top: Nat, +e: {Nat.is_eq(top, p) == b : Bool}, +l: {Nat.is_lt(top, 1n+p) == True{} : Bool}, +a: {is_few(Lk.Frames.pages(U32.from_nat(p))) == True{} : Bool}, r: {Nat.is_lt(top, p) == True{} : Bool} -> {is_few(Lk.Frames.pages(U32.from_nat(top))) == True{} : Bool}) ->
-  {is_few(Lk.Frames.pages(U32.from_nat(top))) == True{} : Bool}:
+def few.in(b: Bool, +p: Nat, +top: Nat, +e: {Nat.is_eq(top, p) == b : Bool}, +l: {Nat.is_lt(top, 1n+p) == True{} : Bool}, +a: {is_few(Bg.Slice.pages(U32.from_nat(p))) == True{} : Bool}, r: {Nat.is_lt(top, p) == True{} : Bool} -> {is_few(Bg.Slice.pages(U32.from_nat(top))) == True{} : Bool}) ->
+  {is_few(Bg.Slice.pages(U32.from_nat(top))) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Nat, top, p, K.eq.nat(top, p, e)) : {is_few(Lk.Frames.pages(U32.from_nat(_))) == True{} : Bool}
+      %Equal.sym(Nat, top, p, K.eq.nat(top, p, e)) : {is_few(Bg.Slice.pages(U32.from_nat(_))) == True{} : Bool}
       a
     case False{}:
       r(K.lt.before(top, p, l, e))
 
-def few.at(k: Nat, +top: Nat, +l: {Nat.is_lt(top, k) == True{} : Bool}, +a: {All.few(k) == True{} : Bool}) -> {is_few(Lk.Frames.pages(U32.from_nat(top))) == True{} : Bool}:
+def few.at(k: Nat, +top: Nat, +l: {Nat.is_lt(top, k) == True{} : Bool}, +a: {All.few(k) == True{} : Bool}) -> {is_few(Bg.Slice.pages(U32.from_nat(top))) == True{} : Bool}:
   match k:
     case 0n:
-      K.lt.zero({is_few(Lk.Frames.pages(U32.from_nat(top))) == True{} : Bool}, top, l)
+      K.lt.zero({is_few(Bg.Slice.pages(U32.from_nat(top))) == True{} : Bool}, top, l)
     case 1n++p:
-      few.in(Nat.is_eq(top, p), p, top, {==}, l, K.and.l(is_few(Lk.Frames.pages(U32.from_nat(p))), All.few(p), a), m => few.at(p, top, m, K.and.r(is_few(Lk.Frames.pages(U32.from_nat(p))), All.few(p), a)))
+      few.in(Nat.is_eq(top, p), p, top, {==}, l, K.and.l(is_few(Bg.Slice.pages(U32.from_nat(p))), All.few(p), a), m => few.at(p, top, m, K.and.r(is_few(Bg.Slice.pages(U32.from_nat(p))), All.few(p), a)))
 
 def all.few() -> {All.few(257n) == True{} : Bool}:
   {==}
 
 # FACT: the frames of a function with at most 256 values, as the module of many lanes has it (Bodies.bytes.in of ../group.bend)
-def few(+top: Nat, +l: {Nat.is_lt(top, 257n) == True{} : Bool}) -> Few(Lk.Frames.pages(U32.from_nat(top))):
-  +n = Lk.Frames.pages(U32.from_nat(top))
+def few(+top: Nat, +l: {Nat.is_lt(top, 257n) == True{} : Bool}) -> Few(Bg.Slice.pages(U32.from_nat(top))):
+  +n = Bg.Slice.pages(U32.from_nat(top))
   few.of(U32.is_eq(n, 1), U32.is_eq(n, 2), n, {==}, {==}, few.at(257n, top, l, all.few()))
