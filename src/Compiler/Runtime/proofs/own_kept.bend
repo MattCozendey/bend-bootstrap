@@ -17,7 +17,7 @@ import ./checked_kept.bend as Ck
 import ./lane_regs.bend as R
 import ./lane_room.bend as Lm
 
-def kept.if(+x: Nat, +v: Nt.Wd, +r: Nt.Res, -p: Nt.Res, h: Cs.Sub(r, p), no: {r == Nt.Res.wrong{} : Nt.Res} -> Empty, k: Ck.Kept(x, v, r)) -> Ck.Kept(x, v, p):
+def kept.if(+x: Nat, +v: Nt.Wd, +r: Nt.Res, -p: Nt.Res, h: Cs.Sub(r, p), no: {Cs.Bad(r) == True{} : Bool} -> Empty, k: Ck.Kept(x, v, r)) -> Ck.Kept(x, v, p):
   match h:
     case Inl{e}:
       Empty.absurd(Ck.Kept(x, v, p), no(e))
@@ -26,7 +26,7 @@ def kept.if(+x: Nat, +v: Nt.Wd, +r: Nt.Res, -p: Nt.Res, h: Cs.Sub(r, p), no: {r 
       k
 
 # FACT
-def kept(+o: Ow.Own, +n: Nat, +c: Nt.Ins, +ls: Os.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, no: {Os.Leg.run(o, n, c, ls, s, fs) == Nt.Res.wrong{} : Nt.Res} -> Empty, +x: Nat, +out: {Os.Put.ok(o, x) == False{} : Bool}, +flat: {Nat.is_eq(Nt.Flat.at(), x) == False{} : Bool}) ->
+def kept(+o: Ow.Own, +n: Nat, +c: Nt.Ins, +ls: Os.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, no: {Cs.Bad(Os.Leg.run(o, n, c, ls, s, fs)) == True{} : Bool} -> Empty, +x: Nat, +out: {Os.Put.ok(o, x) == False{} : Bool}, +flat: {Nat.is_eq(Nt.Flat.at(), x) == False{} : Bool}) ->
   Ck.Kept(x, Nt.State.get(s, x), Leg.run(n, c, ls, s, fs)):
   kept.if(x, Nt.State.get(s, x), Os.Leg.run(o, n, c, ls, s, fs), Leg.run(n, c, ls, s, fs), Os.leg.same(o, n, c, ls, s, fs), no, Ck.leg(Os.rule(o), n, c, ls, s, fs, x, (out, flat)))
 

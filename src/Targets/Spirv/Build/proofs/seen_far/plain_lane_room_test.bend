@@ -1,6 +1,8 @@
 # lane_room_test.bend, for runs that touch only words from a place on (Compiler/Runtime/proofs/wide_seen.bend). Made by handover/inside/seen_col.py
 
 import Base
+import ../../../../../Compiler/Native/proofs/checked_passes.bend as Pc
+import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../lane_room_test.bend as Me0
 import ../../../../../Compiler/Runtime/proofs/wide_seen.bend as Gv9
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -46,6 +48,6 @@ def pass.if(+own9: Gv9.Wide, n: Nat, b: Bool, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Ex
       h
 
 def pass.jump(+own9: Gv9.Wide, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +g: P.Stop, +ws: Me0.Words(), +b: Nt.Ins, e: {Gv9.State.exps(own9, s, es, ls) == Some{ws} : Maybe<&2, Me0.Words()>}, +c: {Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)) == Some{b} : Maybe<&2, Nt.Ins>},
-  h: Gv9.Passes(own9, p, b, ws, s, fs, g)) -> Gv9.Passes(own9, 1n+p, Nt.Ins.jump{f, es}, ls, s, fs, g):
-  %Equal.sym(Maybe<&2, Me0.Words()>, Gv9.State.exps(own9, s, es, ls), Some{ws}, e) : P.In.words(_, +vs => P.Enter(p, f, vs, s, fs, g, i => Gv9.Passes(own9, p, i, vs, s, fs, g)))
-  (b, (c, (False{}, h)))
+  h: Gv9.Passes(own9, p, b, ws, s, fs, g), no: {Ck.Is.bulk(f) == False{} : Bool}) -> Gv9.Passes(own9, 1n+p, Nt.Ins.jump{f, es}, ls, s, fs, g):
+  %Equal.sym(Maybe<&2, Me0.Words()>, Gv9.State.exps(own9, s, es, ls), Some{ws}, e) : P.In.words(_, +vs => Pc.Enter(Gv9.rule(own9), p, f, vs, s, fs, g, i => Gv9.Passes(own9, p, i, vs, s, fs, g)))
+  (b, ((%Equal.sym(Bool, Ck.Is.bulk(f), False{}, no) : {Nt.Fun.code(Bool.pick(Maybe<&2, Nt.Fun>, _, None{}, Nt.Fun.find(fs, f)), List.length(&2, Nt.Wd, ws)) == Some{b} : Maybe<&2, Nt.Ins>}; c), (False{}, h)))

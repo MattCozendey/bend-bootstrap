@@ -365,7 +365,7 @@ def backs(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: N
       +old = {lanes.old(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, 1n+w}, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, e, l, l2, 1n+w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c0, 1n+w, ts2, Nil{}, cs2, 0, 0, 0, ({==}, Inr{(x, {==})}), others) : N.Lanes.now(63n, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, U32.inc(e), 1n+w, ts2, Nil{}, cs2, bs, 0, 0, 0)}
       (U32.inc(e), (N.Alone(c, None{}), ((%eq : Meant(g, s, _); goes.back(g, s, a, means)),
         (Inl{(cs2, (G.Mode.off(), (0, (0, (0,
-          ((((fine, ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{goes}, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, Unit{})), (Inl{echo}, old))))),
+          ((((fine, ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{goes}, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{echo}, old))))),
             (((boards.now(w, bs, N.Prog.two(g), r, e, l, ts2, board, known), lines(w, bs, N.Prog.two(g), r, e, banks, line, known)), pages.all(w, bs, N.Prog.two(g), r, e, l, cs2, ({==}, Inr{(x, {==})}), known)), ((Inr{((Unit{}, {==}), (boards.quiet(w, bs, N.Prog.two(g), r, e, l, zero, known), Cm.start(63n, N.Turn{g, q, s, r, U32.inc(e), 1n+w}, g, U32.inc(e), 1n+w, ts2, Nil{}, m, Nil{}, [S.Lane{0n, x}], bs, 0, 0, 0, Inr{(Unit{}, {==})}, old)))}, (goes.on(c, still), (Inl{{==}}, Inl{{==}}))), (check, ((ep, (Inl{{==}}, Inl{echo})), (mode, (Inr{({==}, ({==}, (x, {==})))}, l2))))))),
             (firsts, (banks, Inr{(K.le.of_zero(w), Unit{})}))))))))}, fit.back(N.Stuck(g, s), N.Prog.two(g), a, N.Alone(c, None{}), c, bs, ck, fit)))))
 

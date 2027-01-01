@@ -259,6 +259,38 @@ def flags(xs: Nats(), +ys: Nats(), +lefts: Nats(), +bs: Mm.Buffers, f: Fewer(xs,
     case Con{+x, +rest} Tuple{a, r}:
       (flag.at(ys, lefts, bs, x, n, a), flags(rest, ys, lefts, bs, r, n))
 
+# whether each of these offers has no result yet
+def fresh.if(q: Bool, +id: Nat, +x: Nat, +more: Bool, +t: N.Turn, +o: Nat, +owns: Nats(), +bs: Mm.Buffers, +e: {Nat.is_eq(id, x) == q : Bool}, a: N.Fresh.one(t, o, owns, bs, x), h: Yes(Bool.or(q, more)), next: Yes(more) -> N.Fresh.one(t, o, owns, bs, id)) -> N.Fresh.one(t, o, owns, bs, id):
+  match q:
+    case True{}:
+      %Equal.sym(Nat, id, x, K.eq.nat(id, x, e)) : N.Fresh.one(t, o, owns, bs, _)
+      a
+    case False{}:
+      next(h)
+
+def fresh.at(ys: Nats(), +t: N.Turn, +o: Nat, +owns: Nats(), +bs: Mm.Buffers, +id: Nat, n: N.Fresh.now(ys, t, o, owns, bs), h: Yes(S.Nats.has(ys, id))) -> N.Fresh.one(t, o, owns, bs, id):
+  match ys n:
+    case Nil{} _:
+      K.ff(N.Fresh.one(t, o, owns, bs, id), h)
+    case Con{+y, +rest} Tuple{a, r}:
+      fresh.if(Nat.is_eq(id, y), id, y, S.Nats.has(rest, id), t, o, owns, bs, {==}, a, h, g => fresh.at(rest, t, o, owns, bs, id, r, g))
+
+def fresh.less(t: N.Turn, +o: Nat, +owns: Nats(), +less: Nats(), +bs: Mm.Buffers, +id: Nat, +f: Fewer(less, owns), h: N.Fresh.one(t, o, owns, bs, id)) -> N.Fresh.one(t, o, less, bs, id):
+  match t h:
+    case N.Turn{_, _, _, _, _, _} Inl{a}:
+      Inl{a}
+    case N.Turn{_, _, _, _, _, _} Inr{Inl{Tuple{n, k}}}:
+      Inr{Inl{(none(less, owns, id, f, n), k)}}
+    case N.Turn{_, _, _, _, _, _} Inr{Inr{k}}:
+      Inr{Inr{k}}
+
+def freshes(xs: Nats(), +ys: Nats(), +t: N.Turn, +o: Nat, +owns: Nats(), +less: Nats(), +bs: Mm.Buffers, f: Fewer(xs, ys), +g: Fewer(less, owns), +n: N.Fresh.now(ys, t, o, owns, bs)) -> N.Fresh.now(xs, t, o, less, bs):
+  match xs f:
+    case Nil{} _:
+      Unit{}
+    case Con{+x, +rest} Tuple{a, r}:
+      (fresh.less(t, o, owns, less, bs, x, g, fresh.at(ys, t, o, owns, bs, x, n, a)), freshes(rest, ys, t, o, owns, less, bs, r, g, n))
+
 # What a lane says a second time
 # ------------------------------
 

@@ -200,13 +200,13 @@ def alone(l: Nat, +g: N.Prog, +r: U32, +rs: Re.Recs(), +cs: S.Cells, +s: S.Space
       Inl{{==}}
 
 # what the lane has, from Room.law and from what it wrote
-def Moves(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +a: S.All, +cs: S.Cells, +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+def Moves(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +a: S.All, +cs: S.Cells, +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +t: N.Turn) -> Data:
   Gc.And(Gc.And(Ap.Of(N.Cells.lanes(cs), l, s), Gc.And(Ro2.Ends(l, s, e), Gc.And(Mg.Paged(N.Prog.layout(g), Go.Space.regs(Ro2.Grown(s, e, nx))), Ro2.Holds(u, e)))), Gc.And(Gc.And(Sa.Keeps(Re.Zones(g, l, cs, rs, ls, Nil{}), u, w), Gc.And(Re.Links.fine(ls), Re.Links.miss(ls))),
-    Gc.And(Re.Recs.now(rs, cs, u, w), Gc.And(Al.Recs.right(rs, l, a, u), Gc.And(Re.Echo.over(g, l, ls, u), Gc.And(Re.Back.fine(l, g, rs, Nil{}, cs, u), Re.Memory.fits(u)))))))
+    Gc.And(Re.Recs.now(rs, cs, u, w), Gc.And(Al.Recs.right(rs, l, a, u, t, w), Gc.And(Re.Echo.over(g, l, ls, u), Gc.And(Re.Back.fine(l, g, rs, Nil{}, cs, u), Re.Memory.fits(u)))))))
 
 def rest.of(rest: Al.Rest.law(), +nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +w0: Nat, +mo: U32, +p: U32, +k: U32, +c: U32,
   +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +lay: Gc.Layout.fine(N.Prog.layout(g)), +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(N.Prog.layout(g))), +hk: Rs.Some.call(N.All.check(a)), up: E.Ends.up(u, w),
-  mv: Moves(g, l, rs, ls, a, S.Cells{m, shown, notes, ss}, s, e, nx, u, w), ha: Has(g, q, a, S.Cells{m, shown, notes, ss}, u, mo), body: La.Body.far(nr, N.Turn{g, q, s0, r, e0, wd}, l, a, S.Cells{m, shown, notes, ss}, u, mo, p, k, c), reads: Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, a, S.Cells{m, shown, notes, ss}, u, mo, p, k, c)) ->
+  mv: Moves(g, l, rs, ls, a, S.Cells{m, shown, notes, ss}, s, e, nx, u, w, N.Turn{g, q, s0, r, e0, wd}), ha: Has(g, q, a, S.Cells{m, shown, notes, ss}, u, mo), body: La.Body.far(nr, N.Turn{g, q, s0, r, e0, wd}, l, a, S.Cells{m, shown, notes, ss}, u, mo, p, k, c), reads: Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, a, S.Cells{m, shown, notes, ss}, u, mo, p, k, c)) ->
     Gc.And(Al.Body.but(nr, N.Turn{g, q, s0, r, e0, wd}, l, a, Ro2.Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx), w, mo, p, k, c), Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, a, Ro2.Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx), w, mo, p, k, c)):
   match mv ha:
     case Tuple{Tuple{+of, Tuple{+en, Tuple{+pa, +ho}}}, Tuple{Tuple{+kp, Tuple{+lf, +mi}}, Tuple{+rn, Tuple{rr, Tuple{ov, Tuple{ba, +mf}}}}}} Tuple{+h, Tuple{+re, Tuple{+od, Tuple{+fw, Tuple{_, Tuple{+no, +me}}}}}}:
@@ -223,7 +223,7 @@ def rest.of(rest: Al.Rest.law(), +nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, 
 # LEMMA: all that is not of the lane stays, for the cells behind the turn
 def rest(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, cs: S.Cells, +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +w0: Nat, +mo: U32, +p: U32, +k: U32, +c: U32,
   rule: Al.Rest.law(), +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +lay: Gc.Layout.fine(N.Prog.layout(g)), +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(N.Prog.layout(g))), +hk: Rs.Some.call(N.All.check(a)), up: E.Ends.up(u, w),
-  mv: Moves(g, l, rs, ls, a, cs, s, e, nx, u, w), +body: La.Body.far(nr, N.Turn{g, q, s0, r, e0, wd}, l, a, cs, u, mo, p, k, c), reads: Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, a, cs, u, mo, p, k, c)) ->
+  mv: Moves(g, l, rs, ls, a, cs, s, e, nx, u, w, N.Turn{g, q, s0, r, e0, wd}), +body: La.Body.far(nr, N.Turn{g, q, s0, r, e0, wd}, l, a, cs, u, mo, p, k, c), reads: Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, a, cs, u, mo, p, k, c)) ->
     Gc.And(Al.Body.but(nr, N.Turn{g, q, s0, r, e0, wd}, l, a, Ro2.Now(rs, cs, l, s, e, nx), w, mo, p, k, c), Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, a, Ro2.Now(rs, cs, l, s, e, nx), w, mo, p, k, c)):
   match cs mv body reads:
     case S.Cells{+m, +shown, +notes, +ss} mv +body reads:
