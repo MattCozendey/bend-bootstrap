@@ -67,7 +67,7 @@ import ./lanes_idle_lane.bend as Lo2
 import ./lanes_idle_all.bend as Al
 import ./lanes_idle_after.bend as Af
 import ./lanes_idle_says.bend as Sa
-import ./lanes_idle_mid.bend as Mi
+import ./lanes_idle_turned.bend as Mi
 import ./lanes_boots.bend as Bo2
 import ./lanes_main.bend as M
 import ../../Machine/proofs/together.bend as T2

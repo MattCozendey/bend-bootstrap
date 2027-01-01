@@ -53,16 +53,16 @@ PATCH={
 }
 for n in ('after','ask.col','ask.two','ask.at','ask.if','enter'): PATCH[(A,n)]=[(NONE,PAYS)]
 PATCH[(A,'after')]+=[('(no9)(full.stop','((m2, (r2, (g2, (us, ({==}, no9))))))(full.stop')]
-# The registers have the limit where the last function before the next call starts, and where the last one of the run does: also right behind a collection. Low says it, in Next.call and in Next.end
+# The registers have the limit where the last function before the next call starts, and where the last one of the run does: also right behind a collection. Bounded says it, in Next.call and in Next.end
 B=P+'lanes_block.bend'
-ADD+=[(B,'Next.call','Low','''
-def Low(x: Ss.Fix, h: Ss.Here) -> Data:
+ADD+=[(B,'Next.call','Bounded','''
+def Bounded(x: Ss.Fix, h: Ss.Here) -> Data:
   match x h:
     case Ss.Fix{+y, +lq, _, _, _} Ss.Here{_, +r, _, _, _}:
       Gc.Lim.bounds(y, lq, r)
 '''),
  (L,'next.call','side.low','''
-def side.low(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), h: He.Side(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs)) -> Bl.Low(Ss.Fix{y, lq, max, st, ps}, Ss.Here{m, r, g, new, old}):
+def side.low(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), h: He.Side(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs)) -> Bl.Bounded(Ss.Fix{y, lq, max, st, ps}, Ss.Here{m, r, g, new, old}):
   (_, (_, (_, (_, (_, (_, (_, (_, li)))))))) = h
   limits.low(lq, y, m, r, g, li)
 '''),
@@ -72,7 +72,7 @@ def limits.low(+lq: Gc.Lim, +y: Rt.Layout, +m: Words(), +r: Gc.Regs, g: Hp.Eng, 
     case Hp.Eng{_, _, _} Tuple{_, b}:
       b
 ''')]
-LOW2=', +low: Bl.Low(Ss.Fix{y, lq, max, st, ps}, Ss.Here{m2, r2, g2, new2, old2})'
+LOW2=', +low: Bl.Bounded(Ss.Fix{y, lq, max, st, ps}, Ss.Here{m2, r2, g2, new2, old2})'
 CODE2='+code2: {Nt.Fun.code(Nt.Fun.find(Lf.Funs(y, st, ps), f), List.length(&2, Nt.Wd, ws2)) == Some{C} : Maybe<&2, Nt.Ins>}'
 ATE=['next.call','quit.now','quit.at','came.of','came','stuck.law','memory.out','memory.at']
 WO='without.of(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, f, C, names0, code0, i, m2, r2, g2, new2, old2, p, ws2, c0, cm, code2)'
@@ -85,13 +85,38 @@ for n,cs in {'came.of':['quit.now','next.call'],'came':['came.of'],'stuck.law':[
 for n,cs in {'round.law':['stuck.law','memory.at','came'],'ends.law':['stuck.law','memory.at','came']}.items():
     PATCH[(L,n)]=[(k+HEAD,k+HEAD+', mid.low(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2, mid)') for k in cs]
 ADD+=[(L,'stuck.law','mid.low','''
-def mid.low(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +i: Nat, +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Spots(), +old2: Spots(), +p: Nat, +ws2: Words(), mid: Mid(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2)) -> Bl.Low(Ss.Fix{y, lq, max, st, ps}, Ss.Here{m2, r2, g2, new2, old2}):
+def mid.low(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +i: Nat, +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Spots(), +old2: Spots(), +p: Nat, +ws2: Words(), mid: Mid(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2)) -> Bl.Bounded(Ss.Fix{y, lq, max, st, ps}, Ss.Here{m2, r2, g2, new2, old2}):
   (_, (side, _)) = mid
   side.low(lq, y, max, q, us, ks, w, x, far, m2, r2, g2, new2, old2, Lc.take(i, zs), st, ps, side)
 ''')]
 del MID
 Z0='h: Co.Stopped('
-PATCH[(L,'full.last')]=[(Z0,'+low: Bl.Low(Ss.Fix{y, lq, max, st, ps}, Ss.Here{m, r, g, new, old}), '+Z0),('(Inr{(C, (code0,','((Inr{(C, (code0,'),('(ps1, Inl{one}))))},','(ps1, Inl{one}))))}, low),')]
+PATCH[(L,'full.last')]=[(Z0,'+low: Bl.Bounded(Ss.Fix{y, lq, max, st, ps}, Ss.Here{m, r, g, new, old}), '+Z0),('(Inr{(C, (code0,','((Inr{(C, (code0,'),('(ps1, Inl{one}))))},','(ps1, Inl{one}))))}, low),')]
 PATCH[(L,'start')]+=[('ez2, e), st9)','ez2, e), side.low(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, side), st9)')]
-PATCH[(B,'Next.call')]=[('Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1),','Gc.And(Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1), Low(x, h1)),')]
-PATCH[(B,'Next.end')]=[('Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1),','Gc.And(Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1), Low(x, h1)),')]
+PATCH[(B,'Next.call')]=[('Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1),','Gc.And(Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1), Bounded(x, h1)),')]
+PATCH[(B,'Next.end')]=[('Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1),','Gc.And(Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1), Bounded(x, h1)),')]
+# also where the run goes on in the function that writes the status out
+ADD+=[(B,'Next.end','Quits.low',"""
+def Quits.low(+x: Ss.Fix, +p: Where, +j: Nat, +c: Nt.Ins, +vs: Words(), +h: Ss.Here, +r: Nt.Res) -> Data:
+  Gc.Alt({Ho.run(j, c, vs, Lane.state(p, h), Lane.fs(x)) == Last.is(r) : Nt.Res}, Hp.Ex(Nat, i => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Ins, d => Gc.And(Bounded(x, k),
+    Gc.And({Ho.run(j, c, vs, Lane.state(p, h), Lane.fs(x)) == Ho.tail(i, Nt.Fn.rt{Sl.Rt.output()}, us, Lane.state(p, k)) : Nt.Res}, Gc.And(Code.is(x, Nt.Fn.rt{Sl.Rt.output()}, us, d), {Ho.run(i, d, us, Lane.state(p, k), Lane.fs(x)) == Last.is(r) : Nt.Res}))))))))
+"""),
+ (L,'memory.out','live.low',"""
+def low.at(lq: Gc.Lim, +y: Rt.Layout, r: Gc.Regs, +a: Nat, h: Gc.Lim.bounds(y, lq, r)) -> Gc.Lim.bounds(y, lq, Hp.Regs.at(r, a)):
+  match lq r h:
+    case Gc.Lim.none{} Gc.Regs{_, _, _, _, _, _, _, _} _:
+      Unit{}
+    case Gc.Lim.most{_, _} Gc.Regs{_, _, _, _, _, _, _, _} h:
+      h
+
+def live.low(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +far: Maybe<&2, Nat>, +st: Bls(), +ps: Pts(), +c: Ss.Call, +ws2: Words(), +g2: Hp.Eng, +m2: Words(), +r2: Gc.Regs, +m3: Words(), +r3: Gc.Regs, +e3: Hp.Eng, +new3: Spots(), +old3: Spots(),
+  live: SsQ.Here.live(He.Own(q, us, ks, w, m2, r2, Lg.Most(g2), He.Pages(far, g2), Bl.Len(Bl.Call.below(c)), Bl.Call.under(c, m2, N.Call.word(c, ws2))), Ss.Fix{y, lq, max, st, ps}, Ss.Here{m3, r3, e3, new3, old3}), low: Gc.Lim.bounds(y, lq, r2)) -> Gc.Lim.bounds(y, lq, r3):
+  ((_, ((_, (_, (_, (e, _)))), _)), _) = live
+  %Equal.sym(Gc.Regs, r3, Hp.Regs.at(r2, Gc.Regs.hp(r3)), e) : Gc.Lim.bounds(y, lq, _)
+  low.at(lq, y, r2, Gc.Regs.hp(r3), low)
+""")]
+PATCH[(B,'Next.end')]+=[('Quits.with(','Quits.low(')]
+PATCH[(L,'quit.at')]+=[('+z: Nt.Res, +q0','+low3: Gc.Lim.bounds(y, lq, r3), +z: Nt.Res, +q0'),('new3, old3}, (d, ((%','new3, old3}, (d, (low3, ((%')]
+PATCH[(L,'quit.at')]+=[(': Nt.Res}; run)))))))})',': Nt.Res}; run))))))))})')]
+LV='m2, r2, m3, r3, e3, new3, old3, live)'
+PATCH[(L,'memory.out')]+=[(HEAD+', low, m3, r3, e3, new3, old3,',HEAD+', low, m3, r3, e3, new3, old3, live.low(lq, y, max, q, us, ks, w, far, st, ps, c, ws2, g2, '+LV.replace('live)','live, low)')+',')]

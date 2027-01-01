@@ -8,7 +8,9 @@ import ../../Model/shared/memory.bend as Mm
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lane_twice.bend as Tw
 import ./lanes_aims.bend as Ai
+import ./lanes_hopped.bend as Hd
 import ./lanes_block.bend as Bl
+import ./lane_named.bend as Nd
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 import ./lanes_program.bend as Pr
@@ -237,11 +239,11 @@ def Gives(c: Ss.Call) -> Bool:
     case _:
       False{}
 
-# behind the last turn of the way. At the next call e it is in the call, and when e gives a value to a frame the turn was a jump that is sure (SURE). A jump that is sure aims (./lanes_aims.bend), whatever the call is. With no e it is an end: no start of a function was there
+# behind the last turn of the way. At the next call e it is in the call, and when e gives a value to a frame the turn was a jump that is sure (SURE). A jump that is sure aims (./lanes_aims.bend), whatever the call is. And the turn is one that goes to a function (./lanes_hopped.bend). With no e it is an end: no start of a function was there
 def Clear.last(e: Maybe<&2, Ss.Call>, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   match e:
     case Some{+c}:
-      Gc.And(N.Above(d1), Gc.And(Gc.Alt({Gives(c) == False{} : Bool}, Tr.Jumps(True{}, N.Prog.two(g), d, v)), Ai.Aimed(g, d, v)))
+      Gc.And(N.Above(d1), Gc.And(Gc.Alt({Gives(c) == False{} : Bool}, Tr.Jumps(True{}, N.Prog.two(g), d, v)), Gc.And(Ai.Aimed(g, d, v), Hd.Hopped(d, v))))
     case None{}:
       Alone(g, d, v, d1)
 
@@ -380,5 +382,5 @@ def Given(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffer
 # a way that goes on from it; and when the run ends with nothing, with no memory or in a trap, so for this end. It speaks of the nearest call and of an end before it (Nexts.near, Quits.near; Helper.* for a helper that gives up): what First.law of the state needs. The answers are the same for all of them, since they decide which of them there is. zh, vh, hh: where the lane is now
 def Turns.law() -> Type:
   @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+n: Nat ->
-    @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Marked(q) -> {Sy.Shut(ps, q) == True{} : Bool} -> Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) ->
+    @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Nd.Fix.fine(x) -> Bl.Fix.lanes(x) -> Marked(q) -> {Sy.Shut(ps, q) == True{} : Bool} -> Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) ->
       Sigma<&2, &1, List<&2, Bool>, oks => Helper.calls(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Helper.ends(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Nexts.near(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & Quits.near(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks)))>

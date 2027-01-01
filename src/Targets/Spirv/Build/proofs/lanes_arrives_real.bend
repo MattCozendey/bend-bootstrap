@@ -50,6 +50,13 @@ import ./lanes_all_proof.bend as P
 import ./lanes_all_more.bend as Mo
 import ./lanes_boots.bend as B
 import ./lanes_real_offer.bend as Ro
+import ./lanes_done_fives.bend as Fv5
+import ../../../../Shared/proofs/u32_group.bend as Gr5
+import ../../Shader/proofs/meaning.bend as Me5
+import ../../Machine/proofs/group.bend as Sl5
+import ../../Machine/proofs/writes.bend as W5
+import ../../Machine/proofs/slice.bend as Sc5
+import ../../Machine/proofs/first_view.bend as Fw5
 
 def Nums() -> Lr.Nums:
   Ro.Nums()
@@ -235,7 +242,7 @@ def holds() -> S.Holds.all(Mem(), S.Space.lay(Root()), Nil{}, Ss.Call.trees(Call
   (Inl{({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}}))))}, Unit{})
 
 def call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Call(), Ro.Bottom(), Ro.Cpu(6), Bs(), Cs(), Root()):
-  (False{}, (5, (Args(), (({==}, ({==}, {==})), ({==}, ({==}, (args(), (({==}, holds()), (memory(), (space(), ((({==}, {==}), (at(57, 0, {==}), adr(28n, 1536n, 12288, Rc.low(1536, 1536n, {==}, {==}), {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((at(0, 0, {==}), (at(1, 0, {==}), at(5, 0, {==}))), ((305, (True{}, ({==}, (at(64, 338, {==}), at(65, 68, {==}))))), Unit{}))))))))))))))))
+  (False{}, (5, (Args(), (({==}, ({==}, {==})), ({==}, ({==}, (args(), (({==}, holds()), (memory(), (space(), ((({==}, {==}), (at(57, 0, {==}), adr(28n, 1536n, 12288, Rc.low(1536, 1536n, {==}, {==}), {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((at(0, 0, {==}), at(5, 0, {==})), ((305, (True{}, ({==}, (at(64, 338, {==}), at(65, 68, {==}))))), Unit{}))))))))))))))))
 
 def cells() -> S.Cells.fine(Ro.Layout(), Cs()):
   ((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{}), (({==}, (Unit{}, (Unit{}, Unit{}))), {==}))
@@ -256,6 +263,18 @@ def arrives() -> B.Arrives(Ro.Prog(), Ro.Fix(), Begin(), Ro.Cpu(6), Bs()):
   (Call(), ((0n, {==}), (Unit{}, (({==}, {==}), (at(0, 0, {==}), ((at(480, 0, {==}), at(481, 0, {==})), (Mem(), (Root(), (Ro.Bottom(),
     (call(), ((cells(), (places(), told())), ((order(), (({==}, (0n, ({==}, ({==}, {==})))), (0, (at(433, 0, {==}), ({==}, {==}))))), (((18n, ({==}, ({==}, {==}))), ({==}, Unit{})), (({==}, (Nil{}, (Unit{}, Unit{}))), ({==}, ({==}, {==}))))))))))))))))
 
+# the words of control, when 0 is written into the word 5, which has it already
+def fives(n: Nat, +m: Mm.Buffers, +i5: W5.In(m, 0, 5), +h: S.Control.is(m, 5, 0)) -> Sc5.Words.same(n, Fv5.Put(m, 0), m, Gr5.U(0n)):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      ((%Equal.sym(U32, U32.add(Gr5.U(0n), Gr5.U(p)), Gr5.U(p), Fw5.zero.add(Gr5.U(p))) : {Me5.Read(Fv5.Put(m, 0), 0, Gr5.U(p)) == Me5.Read(m, 0, _) : Maybe<&2, U32>};
+        Equal.sym(Maybe<&2, U32>, Me5.Read(m, 0, Gr5.U(p)), Me5.Read(Fv5.Put(m, 0), 0, Gr5.U(p)), Fv5.same(U32.is_eq(Gr5.U(p), 5), m, 0, Gr5.U(p), {==}, i5, h))), fives(p, m, i5, h))
+
+def five() -> B.Fives(N.Prog.two(Ro.Prog()), Bs(), Bs()):
+  (0, (fives(Sl5.Slice.size(N.Prog.two(Ro.Prog())), Bs(), (512, ({==}, {==})), at(5, 0, {==})), ({==}, ({==}, ({==}, {==})))))
+
 # and it came there with no step since then
 def came() -> B.Came(True{}, Ro.Prog(), Ro.Fix(), Begin(), Ro.Cpu(6), Bs()):
-  (({==}, ((18, (294912, (at(34, 18, {==}), ({==}, ({==}, {==}))))), (8192, (at(40, 8192, {==}), {==})))), (Ro.Cpu(6), (Bs(), (({==}, (Nil{}, (Nil{}, (({==}, Inl{{==}}), ({==}, ({==}, {==})))))), arrives()))))
+  (({==}, ((18, (294912, (at(34, 18, {==}), ({==}, ({==}, {==}))))), (8192, (at(40, 8192, {==}), {==})))), (Ro.Cpu(6), (Bs(), (({==}, (Bs(), (five(), (Nil{}, (Nil{}, (({==}, Inl{{==}}), ({==}, ({==}, {==})))))))), arrives()))))

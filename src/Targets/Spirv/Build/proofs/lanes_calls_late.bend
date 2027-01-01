@@ -2,7 +2,7 @@
 # =======================================================
 #
 # The kind calls says that after Before the lane neither begins to look which forks are there nor took a late value. LEMMA learns: then it has not to look at this jump (J.Jump.learns is no). LEMMA lates: and the first bit of Late.var is 0.
-# All runs here are those of the lane on its slice, from y: after the mark. When a late value may be there, Late must come to its end: this is Runs.law of ./lanes_behind_slot.bend.
+# All runs here are those of the lane on its slice, from y: after the mark. When a late value may be there, Late must come to its end: this is Ends, which Late.law of ./lanes_behind_late.bend gives.
 
 import Base
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -16,7 +16,6 @@ import ../../Machine/proofs/names.bend as Nm
 import ../../Machine/proofs/passes_code.bend as P
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/rows.bend as Ro
-import ../../Machine/proofs/run.bend as R
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/spares.bend as Sa
 import ../../Machine/proofs/words.bend as Wo
@@ -29,14 +28,10 @@ import ./lanes_behind_slot.bend as Sl
 import ./lanes_calls_deed.bend as Cd
 import ./lanes_joins.bend as Jo
 import ./lanes_jumps.bend as J
-import ./lanes_jumps_proof.bend as Jp
-import ./lanes_kind_calls.bend as Kc
 import ./lanes_kinds.bend as Kd
 import ./lanes_lane.bend as L
 import ./lanes_last_jump.bend as Lj
 import ./lanes_learn_before.bend as Lb
-import ./lanes_main.bend as M
-import ./lanes_lane_call.bend as Lc
 import ./lanes_state.bend as S
 import ./lanes_steps.bend as T
 import ./lanes_turn_last.bend as Tl
@@ -498,10 +493,14 @@ def same(+n: U32, +x: Me.St, +l: Tl.Long(x), +go: {L.Is(G.V(G.Goes()), n, Mark(n
   (same.at(ys, a, b, c, d, e, q, k, ly, G.Rel(), x, {==}, {==}, {==}, mark.at(n, x, l, go, G.Rel(), {==}, {==}, {==})), (same.at(ys, a, b, c, d, e, q, k, ly, G.Base(), x, {==}, {==}, {==}, mark.at(n, x, l, go, G.Base(), {==}, {==}, {==})), (same.at(ys, a, b, c, d, e, q, k, ly, G.Fc(), x, {==}, {==}, {==}, mark.at(n, x, l, go, G.Fc(), {==}, {==}, {==})),
     (same.at(ys, a, b, c, d, e, q, k, ly, G.Ready(), x, {==}, {==}, {==}, mark.at(n, x, l, go, G.Ready(), {==}, {==}, {==})), (same.at(ys, a, b, c, d, e, q, k, ly, G.Phase(), x, {==}, {==}, {==}, mark.at(n, x, l, go, G.Phase(), {==}, {==}, {==})), (same.at(ys, a, b, c, d, e, q, k, ly, Ma.Fp(), x, {==}, {==}, {==}, mark.at(n, x, l, go, Ma.Fp(), {==}, {==}, {==})), Unit{}))))))
 
-def comes.in(runs: Sl.Runs.law(), +h: L.Here, +x: Me.St, +l: Tl.Long(x), +go: {L.Is(G.V(G.Goes()), L.Here.n(h), Mark(L.Here.n(h), x)) == True{} : Bool}, rt: M.Right(L.Here.t(h)), bd: Lc.Bound(h), wk: L.Works(h, x), +q: U32, +k: U32, +hq: L.Var(x, G.Late.var(), q), +e: {q == 1 : U32}) -> Hp.Ex(Me.St, z => {Go(G.Late(), L.Here.n(h), W(Mark(L.Here.n(h), x), q, k), C.St.bs(Mark(L.Here.n(h), x))) == Some{z} : End()}):
-  +y = Mark(L.Here.n(h), x)
-  runs(h)(x)(Me.St{W(y, q, k), C.St.bs(y)})(rt)(bd)(wk)(%e : L.Var(x, G.Late.var(), _); hq)(ws.long(C.St.vs(y), Tl.D(y, Ma.XL()), Tl.D(y, Ma.XHi()), Tl.D(y, Ma.YL()), Tl.D(y, Ma.YHi()), Tl.D(y, Ma.PD()), q, k, mark.long(L.Here.n(h), x, l)))(mark.bufs(L.Here.n(h), x, l, go))(same(L.Here.n(h), x, l, go, q, k))
+# a late value may be there (1): then the search for it comes to its end, from each state y of the turn that has the memory of x
+def Ends(+h: L.Here, +x: Me.St) -> Type:
+  @+y: Me.St -> L.Var(x, G.Late.var(), 1) -> Tl.Long(y) -> {C.St.bs(y) == C.St.bs(x) : Mm.Buffers} -> Sl.Same(Sl.Reads(), y, x) -> Hp.Ex(Me.St, z => {L.Does(G.Late(), L.Here.n(h), y) == Some{z} : Maybe<&2, Me.St>})
 
-def comes.to(runs: Sl.Runs.law(), +h: L.Here, +x: Me.St, +l: Tl.Long(x), +go: {L.Is(G.V(G.Goes()), L.Here.n(h), Mark(L.Here.n(h), x)) == True{} : Bool}, rt: M.Right(L.Here.t(h)), bd: Lc.Bound(h), wk: L.Works(h, x), +q: U32, +k: U32, +hq: L.Var(x, G.Late.var(), q)) ->
+def comes.in(+h: L.Here, +x: Me.St, runs: Ends(h, x), +l: Tl.Long(x), +go: {L.Is(G.V(G.Goes()), L.Here.n(h), Mark(L.Here.n(h), x)) == True{} : Bool}, +q: U32, +k: U32, +hq: L.Var(x, G.Late.var(), q), +e: {q == 1 : U32}) -> Hp.Ex(Me.St, z => {Go(G.Late(), L.Here.n(h), W(Mark(L.Here.n(h), x), q, k), C.St.bs(Mark(L.Here.n(h), x))) == Some{z} : End()}):
+  +y = Mark(L.Here.n(h), x)
+  runs(Me.St{W(y, q, k), C.St.bs(y)})(%e : L.Var(x, G.Late.var(), _); hq)(ws.long(C.St.vs(y), Tl.D(y, Ma.XL()), Tl.D(y, Ma.XHi()), Tl.D(y, Ma.YL()), Tl.D(y, Ma.YHi()), Tl.D(y, Ma.PD()), q, k, mark.long(L.Here.n(h), x, l)))(mark.bufs(L.Here.n(h), x, l, go))(same(L.Here.n(h), x, l, go, q, k))
+
+def comes.to(+h: L.Here, +x: Me.St, runs: Ends(h, x), +l: Tl.Long(x), +go: {L.Is(G.V(G.Goes()), L.Here.n(h), Mark(L.Here.n(h), x)) == True{} : Bool}, +q: U32, +k: U32, +hq: L.Var(x, G.Late.var(), q)) ->
   {q == 1 : U32} -> Hp.Ex(Me.St, z => {Go(G.Late(), L.Here.n(h), W(Mark(L.Here.n(h), x), q, k), C.St.bs(Mark(L.Here.n(h), x))) == Some{z} : End()}):
-  e => comes.in(runs, h, x, l, go, rt, bd, wk, q, k, hq, e)
+  e => comes.in(h, x, runs, l, go, q, k, hq, e)

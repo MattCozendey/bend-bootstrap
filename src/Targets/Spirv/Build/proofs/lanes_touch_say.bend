@@ -33,6 +33,7 @@ import ../../Machine/proofs/width_touched.bend as Wi
 import ../../Machine/proofs/board_zoned.bend as Bz
 import ../../Machine/proofs/touch_steps.bend as St
 import ../../Machine/proofs/writes.bend as Wr
+import ../../Machine/proofs/writes_split.bend as Wx
 import ./lanes_touch_first.bend as Fi
 
 def Vs() -> Data:
@@ -312,7 +313,7 @@ def Rl(+two: Nat) -> U32:
 
 # the zones give the word of the record that the lane has to say, when its own words say so
 def Says(+two: Nat, +l: Nat, +b: Bool, +bs: Mm.Buffers, +zs: Zo.Zones()) -> Type:
-  @+w: U32 -> @+j: U32 -> {Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))) == Some{w} : Mu()} -> {Me.Bin.eval(Sh.Bin.shr{}, w, 2) == Some{j} : Mu()} -> Yes(U32.is_ne(w, 0)) -> Yes(U32.is_ne(U32.and(j, 1), Me.Bit(b))) -> Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j}))
+  @+w: U32 -> @+j: U32 -> {Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))) == Some{w} : Mu()} -> {Me.Bin.eval(Sh.Bin.shr{}, w, 2) == Some{j} : Mu()} -> Yes(U32.is_ne(w, 0)) -> Yes(U32.is_ne(U32.and(j, 1), Me.Bit(b))) -> @+i: Wr.In(bs, 1, j) -> Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j}))
 
 # what is known where the lane says it
 def Told(+two: Nat, +l: Nat, +b: Bool, +cs: Mm.Buffers, +j: U32) -> Data:
@@ -381,39 +382,30 @@ def o.one(+two: Nat, +l: Nat, +b: Bool, +w: U32, o: K.P2(Yes(Open.exp(Test(), Ni
     case Tuple{r, _}:
       r
 
-def use(+two: Nat, +l: Nat, +b: Bool, +cs: Mm.Buffers, +j: U32, +zs: Zo.Zones(), h: Told(two, l, b, cs, j), s: Says(two, l, b, cs, zs)) -> Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j})):
+def use(+two: Nat, +l: Nat, +b: Bool, +cs: Mm.Buffers, +j: U32, +zs: Zo.Zones(), h: Told(two, l, b, cs, j), +i: Wr.In(cs, 1, j), s: Says(two, l, b, cs, zs)) -> Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j})):
   match h:
     case Tuple{+w, Tuple{+p, Tuple{+g, Tuple{+e, +f}}}}:
-      s(w)(j)(p)(g)(e)(f)
+      s(w)(j)(p)(g)(e)(f)(i)
 
 def lane.vals(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +us: Vs(), h: St.Vals(Fi.F3(two, l, pb, b), us)) -> K.P2({Me.At(U32, us, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}, St.Vals(Lane(Bs(two, l), Rl(two)), us)):
   match h:
     case Tuple{+bk, Tuple{+a, Tuple{+c, _}}}:
       (bk, (a, (c, Unit{})))
 
-def say.at(+two: Nat, +l: Nat, +b: Bool, +w: U32, +code: Nat, +arr: Nat, +xs: Dd.Places(), +n: U32, +us: Vs(), +cs: Mm.Buffers, +a: St.Here(two, l, b, w, code, arr, xs), +g: Pl.Lane(l, two, us), h: K.P2({Me.At(U32, us, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}, St.Vals(Lane(Bs(two, l), Rl(two)), us)), s: Says(two, l, b, cs, Bz.Zs(two, l, b, w, code, arr, xs))) ->
-  Zo.Inside(St.Of(Fi.Sl(G.Echo()), n, us, cs), Bz.Zs(two, l, b, w, code, arr, xs)):
-  match h:
-    case Tuple{+bk, +hl}:
-      +zs = Bz.Zs(two, l, b, w, code, arr, xs)
-      +t = {Test() : Sh.Exp}
-      +c = {Ma.Put(1, Ma.Shr(Mine(104), 2), Mine(105), Clear()) : Sh.Code}
-      +m = Me.Exp.eval(t, n, us, cs)
-      Wi.both(T.Exp.touches(t, n, us, cs), T.Next(m, +v => T.Both(Bool.pick(T.Touches(), U32.is_ne(v, 0), St.Of(c, n, us, cs), Nil{}), T.After(Bool.pick(St.Mst(), U32.is_ne(v, 0), St.Run(c, n, us, cs), Some{Me.St{us, cs}}), ws => ds => Nil{}))), zs,
-        St.flowed.exp(t, Nil{}, two, l, b, w, code, arr, xs, n, us, cs, a, g, Unit{}, o.one(two, l, b, w, opens(l, two, b, w))),
-        St.next(m, +v => T.Both(Bool.pick(T.Touches(), U32.is_ne(v, 0), St.Of(c, n, us, cs), Nil{}), T.After(Bool.pick(St.Mst(), U32.is_ne(v, 0), St.Run(c, n, us, cs), Some{Me.St{us, cs}}), ws => ds => Nil{})), zs, +v => +p =>
-          when.no(U32.is_ne(v, 0), St.Of(c, n, us, cs), St.Run(c, n, us, cs), Some{Me.St{us, cs}}, zs, +hv =>
-            written(two, l, b, w, code, arr, xs, n, us, cs, a, g, opens(l, two, b, w), +j => +e => use(two, l, b, cs, j, zs, told(two, l, b, n, us, cs, v, j, hl, bk, p, hv, e), s)))))
-
 # The own word behind the new epoch
 # ---------------------------------
 
-def says.same(+two: Nat, +l: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +zs: Zo.Zones(), h: Same(Bs(two, l), Rl(two), Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))), cs), s: Says(two, l, b, bs, zs)) -> Says(two, l, b, cs, zs):
+def in.size(+bs: Mm.Buffers, +cs: Mm.Buffers, +j: U32, +e: {Wr.Size(cs, 1) == Wr.Size(bs, 1) : Mu()}, i: Wr.In(cs, 1, j)) -> Wr.In(bs, 1, j):
+  match i:
+    case Tuple{+n, Tuple{+a, +b}}:
+      (n, (Equal.trans(Mu(), Wr.Size(bs, 1), Wr.Size(cs, 1), Some{n}, Equal.sym(Mu(), Wr.Size(cs, 1), Wr.Size(bs, 1), e), a), b))
+
+def says.same(+two: Nat, +l: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +zs: Zo.Zones(), h: Same(Bs(two, l), Rl(two), Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))), cs), +ez: {Wr.Size(cs, 1) == Wr.Size(bs, 1) : Mu()}, s: Says(two, l, b, bs, zs)) -> Says(two, l, b, cs, zs):
   match h:
     case Inl{+e}:
-      +w => +j => +p => +g => +z => +o => s(w)(j)(Equal.trans(Mu(), Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{w}, Equal.sym(Mu(), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))), e), p))(g)(z)(o)
+      +w => +j => +p => +g => +z => +o => +i => s(w)(j)(Equal.trans(Mu(), Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{w}, Equal.sym(Mu(), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))), e), p))(g)(z)(o)(in.size(bs, cs, j, ez, i))
     case Inr{+e}:
-      +w => +j => +p => +g => +z => +o => K.ff(Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j})), (%Equal.sym(U32, 0, w, K.some.inj(U32, 0, w, Equal.trans(Mu(), Some{0}, Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{w}, Equal.sym(Mu(), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{0}, e), p))) : {U32.is_ne(_, 0) == True{} : Bool}; z))
+      +w => +j => +p => +g => +z => +o => _ => K.ff(Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j})), (%Equal.sym(U32, 0, w, K.some.inj(U32, 0, w, Equal.trans(Mu(), Some{0}, Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{w}, Equal.sym(Mu(), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{0}, e), p))) : {U32.is_ne(_, 0) == True{} : Bool}; z))
 
 # The epoch that the lane knows
 # -----------------------------
@@ -609,7 +601,7 @@ def see.ran(+s: U32, +r: U32, +b: Bool, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +x:
 def seen.says(+two: Nat, +l: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +zs: Zo.Zones(), h: Seen(Bs(two, l), Rl(two), b, bs, cs), s: @+k: Hears(two, l, b, bs) -> Says(two, l, b, bs, zs)) -> Says(two, l, b, cs, zs):
   match h:
     case Inl{+e}:
-      +w => +j => +p => +g => +z => +o => K.ff(Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j})), (%Equal.sym(U32, 0, w, K.some.inj(U32, 0, w, Equal.trans(Mu(), Some{0}, Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{w}, Equal.sym(Mu(), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{0}, e), p))) : {U32.is_ne(_, 0) == True{} : Bool}; z))
+      +w => +j => +p => +g => +z => +o => _ => K.ff(Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j})), (%Equal.sym(U32, 0, w, K.some.inj(U32, 0, w, Equal.trans(Mu(), Some{0}, Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{w}, Equal.sym(Mu(), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{0}, e), p))) : {U32.is_ne(_, 0) == True{} : Bool}; z))
     case Inr{Tuple{+e, +k}}:
       %Equal.sym(Mm.Buffers, cs, bs, e) : Says(two, l, b, _, zs)
       s(Inr{k})
@@ -623,6 +615,35 @@ def went.says(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +n: U32, +bs: Mm.Buffers, 
       +v = lane.vals(two, l, pb, b, ws, hv)
       seen.says(two, l, b, bs, cs, zs, see.ran(Bs(two, l), Rl(two), b, n, ws, bs, Me.St{us, cs}, r, K.p2.snd({Me.At(U32, ws, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}, St.Vals(Lane(Bs(two, l), Rl(two)), ws), v), K.p2.fst({Me.At(U32, ws, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}, St.Vals(Lane(Bs(two, l), Rl(two)), ws), v)), s)
 
+# the run shows that the word is there
+def there.put(+n: U32, +us: Vs(), +cs: Mm.Buffers, +j: U32, +x: Me.St, +e: {Me.Exp.eval(Ma.Shr(Mine(104), 2), n, us, cs) == Some{j} : Mu()}, h: {St.Run(Ma.Put(1, Ma.Shr(Mine(104), 2), Mine(105), Clear()), n, us, cs) == Some{x} : St.Mst()}) -> Wr.In(cs, 1, j):
+  +at = {Ma.Shr(Mine(104), 2) : Sh.Exp}
+  X.given(U32, Me.St, Wr.In(cs, 1, j), Me.Exp.eval(at, n, us, cs), +i => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(Mine(105), n, us, cs), y => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(cs, 1, i, y), ds => St.Run(Clear(), n, us, ds))), x, h, +i => +hi => q =>
+    X.given(U32, Me.St, Wr.In(cs, 1, j), Me.Exp.eval(Mine(105), n, us, cs), y => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(cs, 1, i, y), ds => St.Run(Clear(), n, us, ds)), x, q, +y => _ => q2 =>
+      X.given(Mm.Buffers, Me.St, Wr.In(cs, 1, j), Me.Write(cs, 1, i, y), ds => St.Run(Clear(), n, us, ds), x, q2, +ds => +hw => _ =>
+        (%K.some.inj(U32, i, j, Equal.trans(Mu(), Some{i}, Me.Exp.eval(at, n, us, cs), Some{j}, Equal.sym(Mu(), Me.Exp.eval(at, n, us, cs), Some{i}, hi), e)) : Wr.In(cs, 1, _); Wx.in.write(cs, 1, i, y, ds, hw)))))
+
+def there(+n: U32, +us: Vs(), +cs: Mm.Buffers, +v: U32, +j: U32, +p: {Me.Exp.eval(Test(), n, us, cs) == Some{v} : Mu()}, +hv: Yes(U32.is_ne(v, 0)), +e: {Me.Exp.eval(Ma.Shr(Mine(104), 2), n, us, cs) == Some{j} : Mu()}, r: Hp.Ex(Me.St, m => {St.Run(Fi.Sl(G.Echo()), n, us, cs) == Some{m} : St.Mst()})) -> Wr.In(cs, 1, j):
+  match r:
+    case Tuple{+x, +h}:
+      +c = {Ma.Put(1, Ma.Shr(Mine(104), 2), Mine(105), Clear()) : Sh.Code}
+      X.given(U32, Me.St, Wr.In(cs, 1, j), Me.Exp.eval(Test(), n, us, cs), v => Me.St.then(St.Arm(v, St.Run(c, n, us, cs), Some{Me.St{us, cs}}), ws => ds => Some{Me.St{ws, ds}}), x, h, +t => +ht => q =>
+        there.put(n, us, cs, j, x, e, taken(St.Run(c, n, us, cs), Some{Me.St{us, cs}}, t, x, (%K.some.inj(U32, v, t, Equal.trans(Mu(), Some{v}, Me.Exp.eval(Test(), n, us, cs), Some{t}, Equal.sym(Mu(), Me.Exp.eval(Test(), n, us, cs), Some{v}, p), ht)) : Yes(U32.is_ne(_, 0)); hv), then.same(St.Arm(t, St.Run(c, n, us, cs), Some{Me.St{us, cs}}), x, q))))
+
+def say.at(+two: Nat, +l: Nat, +b: Bool, +w: U32, +code: Nat, +arr: Nat, +xs: Dd.Places(), +n: U32, +us: Vs(), +cs: Mm.Buffers, +a: St.Here(two, l, b, w, code, arr, xs), +g: Pl.Lane(l, two, us), h: K.P2({Me.At(U32, us, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}, St.Vals(Lane(Bs(two, l), Rl(two)), us)), +rn: Hp.Ex(Me.St, m => {St.Run(Fi.Sl(G.Echo()), n, us, cs) == Some{m} : St.Mst()}), s: Says(two, l, b, cs, Bz.Zs(two, l, b, w, code, arr, xs))) ->
+  Zo.Inside(St.Of(Fi.Sl(G.Echo()), n, us, cs), Bz.Zs(two, l, b, w, code, arr, xs)):
+  match h:
+    case Tuple{+bk, +hl}:
+      +zs = Bz.Zs(two, l, b, w, code, arr, xs)
+      +t = {Test() : Sh.Exp}
+      +c = {Ma.Put(1, Ma.Shr(Mine(104), 2), Mine(105), Clear()) : Sh.Code}
+      +m = Me.Exp.eval(t, n, us, cs)
+      Wi.both(T.Exp.touches(t, n, us, cs), T.Next(m, +v => T.Both(Bool.pick(T.Touches(), U32.is_ne(v, 0), St.Of(c, n, us, cs), Nil{}), T.After(Bool.pick(St.Mst(), U32.is_ne(v, 0), St.Run(c, n, us, cs), Some{Me.St{us, cs}}), ws => ds => Nil{}))), zs,
+        St.flowed.exp(t, Nil{}, two, l, b, w, code, arr, xs, n, us, cs, a, g, Unit{}, o.one(two, l, b, w, opens(l, two, b, w))),
+        St.next(m, +v => T.Both(Bool.pick(T.Touches(), U32.is_ne(v, 0), St.Of(c, n, us, cs), Nil{}), T.After(Bool.pick(St.Mst(), U32.is_ne(v, 0), St.Run(c, n, us, cs), Some{Me.St{us, cs}}), ws => ds => Nil{})), zs, +v => +p =>
+          when.no(U32.is_ne(v, 0), St.Of(c, n, us, cs), St.Run(c, n, us, cs), Some{Me.St{us, cs}}, zs, +hv =>
+            written(two, l, b, w, code, arr, xs, n, us, cs, a, g, opens(l, two, b, w), +j => +e => use(two, l, b, cs, j, zs, told(two, l, b, n, us, cs, v, j, hl, bk, p, hv, e), there(n, us, cs, v, j, p, hv, e, rn), s)))))
+
 # LEMMA
 def echo.in(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +w: U32, +code: Nat, +arr: Nat, +xs: Dd.Places(), +n: U32, +bs: Mm.Buffers, +a: St.Here(two, l, b, w, code, arr, xs), s: @+k: Hears(two, l, b, bs) -> Says(two, l, b, bs, Bz.Zs(two, l, b, w, code, arr, xs))) -> Fi.Echoes(two, l, pb, b, n, bs, Bz.Zs(two, l, b, w, code, arr, xs)):
-  +us => +cs => +hv => g => say.at(two, l, b, w, code, arr, xs, n, us, cs, a, Fi.lane.of(two, l, pb, b, us, hv), lane.vals(two, l, pb, b, us, hv), went.says(two, l, pb, b, n, bs, cs, Bz.Zs(two, l, b, w, code, arr, xs), g, s))
+  +us => +cs => +hv => g => +rn => say.at(two, l, b, w, code, arr, xs, n, us, cs, a, Fi.lane.of(two, l, pb, b, us, hv), lane.vals(two, l, pb, b, us, hv), rn, went.says(two, l, pb, b, n, bs, cs, Bz.Zs(two, l, b, w, code, arr, xs), g, s))

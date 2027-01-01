@@ -129,7 +129,7 @@ def Walked(+g: N.Prog, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z
 # LEMMA
 def walk.since(+g: N.Prog, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, h: Walk(g, c, m, x, hs, z, v)) -> Walked(g, c, m, x, hs, z, v):
   (_, (+x0, (+u, (+w, (+j, (+la, (a, k))))))) = h
-  (x0, (u, (w, (j, (la, (a, Si.of.within(j, False{}, la, 0n, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, goes.within(j, False{}, la, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, k))))))))
+  (x0, (u, (w, (j, (la, (a, goes.within(j, False{}, la, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, k)))))))
 
 # the memory of the lane at the call: it has its places in the memory that there is now, and this has the bottom frame
 def Places(g: N.Prog, +m: Words(), +x: S.Space, +v: Mm.Buffers) -> Data:
