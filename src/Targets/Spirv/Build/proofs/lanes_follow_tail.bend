@@ -115,7 +115,7 @@ def turn.of(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>
   (+eq, a9) = a8
   (+s2, i2) = a9
   +g2 = {Fw.good.next(q, p, On(us, m, 1n, ts, h0, q0, x, c, qs), On(us2, m2, 0n, ts, h0, q0, x, c, qs), most, same, eq, h) : Fs.Good(Qr.Steps(q, p, On(us2, m2, 0n, ts, h0, q0, x, c, qs), most))}
-  Pu.turn(gr, False{}, two, most, p, waits, On(us, m, 1n, ts, h0, q0, x, c, qs), d, v, d1, u, gs, Fw.ready.meets(two, most, n, waits, Nil{}, us, m, d, v, 1n, R(ts, h0, q0, x, c, qs), rd), tb, Fw.ready.heeds(two, most, n, waits, Nil{}, us, m, d, v, 1n, R(ts, h0, q0, x, c, qs), rd), tr, fi,
+  Pu.turn(gr, False{}, two, most, p, waits, On(us, m, 1n, ts, h0, q0, x, c, qs), d, v, d1, u, gs, Fw.ready.meets(two, most, n, waits, Nil{}, us, m, d, v, 1n, R(ts, h0, q0, x, c, qs), rd), tb, Fw.ready.heeds(two, most, n, waits, Nil{}, us, m, d, v, 1n, R(ts, h0, q0, x, c, qs), rd, {==}), tr, fi,
     (%Equal.sym(Md.Cfg, Mk.Step(On(us, m, 1n, ts, h0, q0, x, c, qs), most), On(us2, m2, 0n, ts, h0, q0, x, c, qs), eq) : Fw.Tail(False{}, two, most, p, False{}, _, d1, u);
       k(us2)(m2)(d1)(u)(s2)(i2)(Pd.turn(Md.Has.host(most), two, d, v, d1, u, gs, pg, tr))(g2)))
 
@@ -131,7 +131,7 @@ def end.of(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>,
   (+eq, a5) = a4
   (+r2, ca) = a5
   +g2 = {Fw.good.next(q, p, On(us, m, 0n, ts, h0, q0, x, c, qs), On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), most, same, eq, h) : Fs.Good(Qr.Steps(q, p, On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), most))}
-  Pu.end(gr, two, most, p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v, Fw.stopped.meets(two, most, n, Nil{}, us, m, d, v, 0n, R(ts, h0, q0, x, c, qs), st), ov,
+  Pu.end(gr, two, most, p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v, Fw.stopped.meets(two, most, n, Nil{}, us, m, d, v, 0n, R(ts, h0, q0, x, c, qs), st), ov, {==},
     (%Equal.sym(Md.Cfg, Mk.Step(On(us, m, 0n, ts, h0, q0, x, c, qs), most), On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), eq) : Fw.Tail(gr, two, most, p, False{}, _, d, v);
       k(us2)(m2)(r2)(ca)(g2)))
 
