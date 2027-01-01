@@ -78,7 +78,7 @@ def Mb() -> Data:
 
 # v: the slice behind the turn. w: as the lane saves it
 def Final(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Sl.Still(v, w), Gc.And(S.Words.both(Nat.sub(Wt.Links(two), 16n), v, 0, 16n, w, 0, 16n), Gc.And(N.Scan.same(v, w, two), {Mr.Read(w, 0, 0) == Mr.Read(v, 0, 0) : Mu()})))
+  Gc.And(Gc.And(Sl.Same(v, w, 1), Gc.And(Sl.Same(v, w, 2), Sl.Same(v, w, 3))), Gc.And(S.Words.both(Nat.sub(Wt.Links(two), 16n), v, 0, 16n, w, 0, 16n), Gc.And(N.Scan.same(v, w, two), {Mr.Read(w, 0, 0) == Mr.Read(v, 0, 0) : Mu()})))
 
 def moved(n: Nat, +t: Mm.Buffers, +b: U32, +i: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +c: U32, +j: Nat, +e: {Mm.Buffers.at(w, c) == Mm.Buffers.at(v, c) : Mb()}, h: S.Words.both(n, t, b, i, v, c, j)) -> S.Words.both(n, t, b, i, w, c, j):
   match n h:
@@ -126,7 +126,7 @@ def rest(l: Nat, s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +e1
 
 def view(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, f: Final(two, v, w), h: Wt.View(l, y, ks, s, t, v, two)) -> Wt.View(l, y, ks, s, t, w, two):
   match f h:
-    case Tuple{Tuple{Tuple{+e1, Tuple{+e2, +e3}}, _}, Tuple{+co, Tuple{+sc, _}}} Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{d, g}}}}, k}:
+    case Tuple{Tuple{+e1, Tuple{+e2, +e3}}, Tuple{+co, Tuple{+sc, _}}} Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{d, g}}}}, k}:
       ((spots(Con{Se.Bottom(), ks}, t, v, w, e1, a), (spots(S.Space.spans(y, s), t, v, w, e1, b), (rest(l, s, t, v, w, e1, e2, c), (Equal.trans(Mb(), Mm.Buffers.at(t, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(w, 3), d, Equal.sym(Mb(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), e3)),
         then(Nat.sub(Wt.Links(two), 16n), t, 0, 16n, v, w, g, co))))), then(4n, t, 0, Nat.add(Wt.Links(two), 96n), v, w, k, sc))
 
