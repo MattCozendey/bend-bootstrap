@@ -34,17 +34,17 @@ import ../../../../../Compiler/Select/proofs/own/sim_entry.bend as EQ
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Flow/proofs/view.bend as Vf
 
-def Is.said(+own9: Ow.Own, +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +nr: Nt.Res) -> Data:
-  Hp.Ex(Ss.Go, o => Hp.Ex(MeTz.Words(), ws => Hp.Ex(Ss.Here, h => Gc.And(MeTz.Said(nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, Tp.Here.mem(h)),
+def Is.said(+own9: Ow.Own, +h0: Ss.Here, +x: Ss.Fix, +k: Nat, +c: Ss.Call, +p: Nat, +nr: Nt.Res) -> Data:
+  Hp.Ex(Ss.Go, o => Hp.Ex(MeTz.Words(), ws => Hp.Ex(Ss.Here, h => Gc.And(MeTz.Said(own9, h0, k, nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, Tp.Here.mem(h)),
     Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, Ss.T(Ss.Go.suits(o, c))), Gc.And(SsQTz.Here.tight(own9, x, h), Gc.And(SsQ.Here.all(own9, h, Ss.Call.trees(c), ws), Gc.And(Ss.T(SgQ.Call.good(own9, c)), NwQ.Since(own9, x, h0, h)))))))))
 
-def is.top(+own9: Ow.Own, +t: Tp.Top, +gs: MeTz.Funs(), +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +nr: Nt.Res, a: NoTz.Is.callk(own9, t, gs, h0, x, c, p, nr)) -> Is.said(own9, h0, x, c, p, nr):
+def is.top(+own9: Ow.Own, +t: Tp.Top, +k: Nat, +e9: {Tp.Top.len(t) == k : Nat}, +gs: MeTz.Funs(), +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +nr: Nt.Res, a: NoTz.Is.callk(own9, t, gs, h0, x, c, p, nr)) -> Is.said(own9, h0, x, k, c, p, nr):
   (+o, (+ws, (+h, (m, r)))) = a
-  (o, (ws, (h, (MeTz.said.top(t, nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, h, m), r))))
+  (o, (ws, (h, (MeTz.said.top(own9, h0, t, k, e9, nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, h, m), r))))
 
-def is.one(+own9: Ow.Own, +gs: MeTz.Funs(), +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +nr: Nt.Res, a: NoTz.Is.call(own9, gs, h0, x, c, p, nr)) -> Is.said(own9, h0, x, c, p, nr):
+def is.one(+own9: Ow.Own, +gs: MeTz.Funs(), +h0: Ss.Here, +x: Ss.Fix, +l: MeTz.Fms(), +c: Ss.Call, +p: Nat, +nr: Nt.Res, a: NoTz.Is.call(own9, gs, h0, x, l, c, p, nr)) -> Is.said(own9, h0, x, MeTz.Len(l), c, p, nr):
   (+o, (+ws, (+h, (m, r)))) = a
-  (o, (ws, (h, (MeTz.said.one(nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, Tp.Here.mem(h), m), r))))
+  (o, (ws, (h, (MeTz.said.one(own9, h0, l, nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, Tp.Here.mem(h), m), r))))
 
 def out.store(+own9: Ow.Own, x: Ss.Fix, h: Ss.Here, fine: SsQ.Fix.fine(own9, x), live: SsQTz.Here.live(own9, x, h)) -> Hp.Ex(Nt.State, k => {Nt.State.store(SsQ.Here.state(own9, h), 0n, Sm.Slot()) == Some{k} : Maybe<&2, Nt.State>}):
   match x h fine live:

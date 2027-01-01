@@ -35,10 +35,10 @@ def Bounded(x: Ss.Fix, h: Ss.Here) -> Data:
     case Ss.Fix{+y, +lq, _, _, _} Ss.Here{_, +r, _, _, _}:
       Gc.Lim.bounds(y, lq, r)
 
-def Next.call(+x: Ss.Fix, +p: MeTz.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: MeTz.Words(), +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: MeTz.Words(), +k: Ss.Here) -> Data:
-  Hp.Ex(Nt.Fn, f => Hp.Ex(Nt.Fn, f2 => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(MeTz.Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, c => Hp.Ex(List<&2, Nat>, as =>
-    Gc.And(Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}), Gc.And(Gc.And(MeTz.Without(x, p, n, f, ws, h, j1, f1, vs, h1), Bounded(x, h1)), Gc.And(MeTz.Code.is(x, f1, vs, c),
-      Gc.And({Hc.run(La.Frames.only(as), j1, c, vs, MeTz.Lane.state(p, h1), MeTz.Lane.fs(x)) == Ho.tail(j, f2, us, MeTz.Lane.state(p, k)) : Nt.Res}, Gc.And(MeTz.Noted(as, j1, c, vs, MeTz.Lane.state(p, h1), MeTz.Lane.fs(x), Ho.tail(j, f2, us, MeTz.Lane.state(p, k))), La.News(as, d, MeTz.Here.mem(k), N.Call.word(d, us), 0n))))))))))))))
+def Next.call(+x: Ss.Fix, +p: MeTz.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: MeTz.Words(), +c: Ss.Call, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: MeTz.Words(), +k: Ss.Here) -> Data:
+  Hp.Ex(Nt.Fn, f => Hp.Ex(Nt.Fn, f2 => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(MeTz.Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, b => Hp.Ex(List<&2, Nat>, as =>
+    Gc.And(Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}), Gc.And(Gc.And(MeTz.Without(x, p, n, f, ws, h, j1, f1, vs, h1), Bounded(x, h1)), Gc.And(MeTz.Code.is(x, f1, vs, b),
+      Gc.And({Hc.run(La.Frames.only(as), j1, b, vs, MeTz.Lane.state(p, h1), MeTz.Lane.fs(x)) == Ho.tail(j, f2, us, MeTz.Lane.state(p, k)) : Nt.Res}, Gc.And(MeTz.Noted(as, j1, b, vs, MeTz.Lane.state(p, h1), MeTz.Lane.fs(x), Ho.tail(j, f2, us, MeTz.Lane.state(p, k))), La.News(as, d, MeTz.Here.mem(k), N.Call.word(d, us), MeTz.Len(MeTz.Call.below(c))))))))))))))))
 
 def Quits.low(+x: Ss.Fix, +p: MeTz.Where, +j: Nat, +c: Nt.Ins, +vs: MeTz.Words(), +h: Ss.Here, +r: Nt.Res) -> Data:
   Gc.Alt({Ho.run(j, c, vs, MeTz.Lane.state(p, h), MeTz.Lane.fs(x)) == MeTz.Last.is(r) : Nt.Res}, Hp.Ex(Nat, i => Hp.Ex(MeTz.Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nt.Ins, d => Gc.And(Bounded(x, k),
@@ -52,7 +52,7 @@ def Ends.last(+x: Ss.Fix, +p: MeTz.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: 
   Gc.Alt(Next.end(x, p, h, n, o, ws, r), Hp.Ex(Nt.Fn, f => Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Nt.Fun.code(Nt.Fun.find(MeTz.Lane.fs(x), f), List.length(&2, Nt.Wd, ws)) == None{} : Maybe<&2, Nt.Ins>})))
 
 def Is.next(+x: Ss.Fix, +p: MeTz.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +d: Ss.Call, +j: Nat, +n: Nat, +o: Ss.Go, +ws: MeTz.Words()) -> Data:
-  Hp.Ex(Ss.Go, o2 => Hp.Ex(MeTz.Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(MeTz.Kept(p, c, zs, i), Gc.And(MeTz.Cells.same(p, h, i, c, ws, d, us, k), Next.call(x, p, h, n, o, ws, d, j, o2, us, k))), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
+  Hp.Ex(Ss.Go, o2 => Hp.Ex(MeTz.Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(MeTz.Kept(p, c, zs, i), Gc.And(Gc.And(MeTz.Cells.same(p, h, i, c, ws, d, us, k), MeTz.Cells.new(p, i, c, d, us, k)), Next.call(x, p, h, n, o, ws, c, d, j, o2, us, k))), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
 
 def Ends.call(+x: Ss.Fix, +p: MeTz.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: MeTz.Words()) -> Data:
   Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},

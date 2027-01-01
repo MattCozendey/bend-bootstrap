@@ -1,6 +1,7 @@
 # sim_atoms.bend, for the run that notes the frames that it makes (Compiler/Native/proofs/logged.bend). Made by handover/inside/noted.py
 
 import Base
+import ../lane_new.bend as Nw
 import ./own_sim_pt.bend as SpQ0
 import ./sim_end.bend as Sn9Q0
 import ../../../../shared/roles/proofs/closed.bend as Cl
@@ -41,8 +42,7 @@ def cell.frame(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +fine: 
   go: @+w: Nt.Wd -> @+i: Ss.Here -> SsQ.Here.live(own9, x, i) -> SsQ.Here.after(own9, Nv.Wds.length(Con{h0, Con{wk, rest}}), h, i) -> SsQ.Here.holds(own9, i, Gc.Tree.cell{Nt.Cell.frame{}, Nt.Cell.is_data(Nt.Cell.frame{}, Con{h0, Con{wk, rest}}), zs}, w) ->
     Ss9Q0.Ends(own9, Tp.Top{w, 1n+Tp.Top.len(top9)}, gs, i, x, y, k, n, s, Lg.run(n, c, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, i), fs))) -> Ss9Q0.Ends(own9, top9, gs, h, x, y, k, n, s, Lg.run(n, Nt.Ins.cell{Nt.Cell.frame{}, es, c}, ls, SsQ.Here.state(own9, h), fs)):
   match made:
-    case Tuple{+w, Tuple{+i, Tuple{+g, Tuple{live, Tuple{+after, +holds}}}}}:
+    case Tuple{+w, Tuple{+i, Tuple{+g, Tuple{+live, Tuple{+after, +holds}}}}}:
       +r = {Lg.run(n, c, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, i), fs) : Nt.Res}
       St9Q0.ends.same(own9, top9, gs, h, x, y, k, n, s, Lg.run(n, Nt.Ins.cell{Nt.Cell.frame{}, es, c}, ls, SsQ.Here.state(own9, h), fs), Lg.Log(Nt.Cell.frame{}, w, r), Lr0.run.cell(n, Nt.Cell.frame{}, es, c, ls, SsQ.Here.state(own9, h), fs, Con{h0, Con{wk, rest}}, w, SsQ.Here.state(own9, i), exps, g),
-        Sn9Q0.ends.since(own9, top9, gs, h, i, x, y, k, n, s, Lg.Log(Nt.Cell.frame{}, w, r), NwQ.one(own9, x, Nv.Wds.length(Con{h0, Con{wk, rest}}), h, i, after, NwQ.cell(own9, x, fine, h, here, Nt.Cell.frame{}, Con{h0, Con{wk, rest}}, w, i, g)),
-          Sn9Q0.note.ends(own9, top9, gs, i, x, y, k, n, s, r, w, f, ff, il, (%tree : SsQ.Here.holds(own9, i, _, w); holds), Equal.trans(Nt.Wd, N.Frame.next(Tp.Here.mem(i), w), wk, Tp.Top.word(top9), Tp.cell.next(own9, h, i, h0, wk, rest, w, g), ek), go(w)(i)(live)(after)(holds))))
+        Sn9Q0.note.ends(own9, top9, gs, h, i, x, y, k, n, s, r, w, NwQ.one(own9, x, Nv.Wds.length(Con{h0, Con{wk, rest}}), h, i, after, NwQ.cell(own9, x, fine, h, here, Nt.Cell.frame{}, Con{h0, Con{wk, rest}}, w, i, g)), Nw.cell(own9, x, h, i, Nt.Cell.frame{}, Con{h0, Con{wk, rest}}, w, {==}, here, live, g), f, ff, il, (%tree : SsQ.Here.holds(own9, i, _, w); holds), Equal.trans(Nt.Wd, N.Frame.next(Tp.Here.mem(i), w), wk, Tp.Top.word(top9), Tp.cell.next(own9, h, i, h0, wk, rest, w, g), ek), go(w)(i)(live)(after)(holds)))

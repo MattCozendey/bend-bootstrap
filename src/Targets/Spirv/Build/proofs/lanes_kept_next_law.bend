@@ -243,7 +243,7 @@ def near.of(+x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Bl.W
   (m, (f, (f2, ((e1, e2), al))))
 
 # LEMMA: the run to the next call keeps the rule, and comes to no call before it
-def call(+q: Ck.Rule, +a: Lv.Aim, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Bl.Words(), +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: Bl.Words(), +k: Ss.Here, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +fr: Free(a, n, x), s: Start(q, a, x, p, h, n, o, ws), nc: Bl.Next.call(x, p, h, n, o, ws, d, j, o2, us, k)) ->
+def call(+q: Ck.Rule, +a: Lv.Aim, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Bl.Words(), +c: Ss.Call, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: Bl.Words(), +k: Ss.Here, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +fr: Free(a, n, x), s: Start(q, a, x, p, h, n, o, ws), nc: Bl.Next.call(x, p, h, n, o, ws, c, d, j, o2, us, k)) ->
   Gc.And(Kr.Goes.kept(q, x, p, h, n, o, ws, j, o2, us, k), Tu.Near.call(x, p, h, n, o, ws, j, o2, us, k)):
   (+f, (+f2, (+j1, (+f1, (+vs, (+h1, (+c1, (+as, ((+e1, +e2), (+w, (+cd1, (+hr, _)))))))))))) = nc
   +er = {last.hop(as, j1, c1, vs, St(p, h1), Fs(x), j, f2, us, St(p, k), hr) : {Ho.run(j1, c1, vs, St(p, h1), Fs(x)) == Ho.tail(j, f2, us, St(p, k)) : Nt.Res}}
@@ -382,7 +382,7 @@ def view(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: S
 
 def both.call(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +a: Lv.Aim, +fr: Free(a, n, x), st: Start(q, a, x, p, h, n, o, ws), +d: Ss.Call, +j: Nat, i: Bl.Is.next(x, p, h, zs, c, d, j, n, o, ws)) -> Kn.Is.next(q, x, p, h, zs, c, d, j, n, o, ws):
   (+o2, (+us, (+k, (+i9, ((kept, (cells, +nc)), calls))))) = i
-  (o2, (us, (k, (i9, ((kept, (cells, nc)), (calls, call(q, a, x, p, h, n, o, ws, d, j, o2, us, k, fine, lanes, fr, st, nc)))))))
+  (o2, (us, (k, (i9, ((kept, (cells, nc)), (calls, call(q, a, x, p, h, n, o, ws, c, d, j, o2, us, k, fine, lanes, fr, st, nc)))))))
 
 def both.end(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), a: Hp.Ex(P.Stop, g => Gc.And(Free(Lv.Aim.go{g}, n, x), Start(q, Lv.Aim.go{g}, x, p, h, n, o, ws))), l: Bl.Ends.last(x, p, h, n, o, ws, Z(x, p, h, ws, o, n))) -> Kn.Ends.last(q, x, p, h, n, o, ws, Z(x, p, h, ws, o, n)):
   match a l:

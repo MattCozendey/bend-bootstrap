@@ -195,6 +195,31 @@ def Cells.same(p: Where, h: Ss.Here, +i: Nat, +c: Ss.Call, +ws: Words(), +d: Ss.
     case Where{_, _, _, +w, _, _} Ss.Here{+m, _, _, _, _} Ss.Here{+n, _, _, _, _}:
       Same.cells(w, i, c, ws, m, d, us, n)
 
+# the cells of two words are two
+def Apart(w: Nt.Wd, x: Nt.Wd) -> Data:
+  match w x:
+    case Nt.Wd.ptr{_, _, +a, _} Nt.Wd.ptr{_, _, +b, _}:
+      {Nat.is_eq(a, b) == False{} : Bool}
+    case _ _:
+      Unit
+
+# no word of xs points to the cell of w
+def Lacks(xs: Words(), +w: Nt.Wd) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{x, rest}:
+      Gc.And(Apart(w, x), Lacks(rest, w))
+
+# from the call c to the call d, whose frames have the word w2, in the memory n: when d has more frames than waited, its last one is a new one, and it is none of the i watched ones
+def Frames.new(+ws0: Nat, +i: Nat, +c: Ss.Call, +d: Ss.Call, +w2: Nt.Wd, +n: Words()) -> Data:
+  Gc.Alt(Gc.Le(Len(S.Call.frames(d)), Len(Call.below(c))), Lacks(Hp.Mem.words(i, n, 1n+ws0), w2))
+
+def Cells.new(p: Where, +i: Nat, +c: Ss.Call, +d: Ss.Call, +us: Words(), k: Ss.Here) -> Data:
+  match p k:
+    case Where{_, _, _, +w, _, _} Ss.Here{+n, _, _, _, _}:
+      Frames.new(w, i, c, d, N.Call.word(d, us), n)
+
 # The last function on the way
 # ---------------------------
 #
@@ -218,11 +243,11 @@ def Here.mem(k: Ss.Here) -> Words():
 def Noted(+as: List<&2, Nat>, +n: Nat, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +g: Nt.Res) -> Data:
   Hp.Ex(Nt.Res, r => Gc.And({Ng.run(n, c, ws, s, fs) == Ng.Logs(as, r) : Nt.Res}, {Ru.Hop(r, fs) == g : Nt.Res}))
 
-# The run of o with the words ws, which comes to o2 with the words us in the memory k where the call d is, comes there from a function f1 at once. f1 makes frames of d alone, and what is before it makes none
-def Next.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Words(), +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: Words(), +k: Ss.Here) -> Data:
-  Hp.Ex(Nt.Fn, f => Hp.Ex(Nt.Fn, f2 => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, c => Hp.Ex(List<&2, Nat>, as =>
-    Gc.And(Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}), Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1), Gc.And(Code.is(x, f1, vs, c),
-      Gc.And({Hc.run(La.Frames.only(as), j1, c, vs, Lane.state(p, h1), Lane.fs(x)) == Ho.tail(j, f2, us, Lane.state(p, k)) : Nt.Res}, Gc.And(Noted(as, j1, c, vs, Lane.state(p, h1), Lane.fs(x), Ho.tail(j, f2, us, Lane.state(p, k))), La.News(as, d, Here.mem(k), N.Call.word(d, us), 0n))))))))))))))
+# The run of o with the words ws, which comes to o2 with the words us in the memory k where the call d is, comes there from a function f1 at once. f1 makes frames of d alone, above those that waited at the call c where the run begins, and what is before it makes none
+def Next.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Words(), +c: Ss.Call, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: Words(), +k: Ss.Here) -> Data:
+  Hp.Ex(Nt.Fn, f => Hp.Ex(Nt.Fn, f2 => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, b => Hp.Ex(List<&2, Nat>, as =>
+    Gc.And(Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}), Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1), Gc.And(Code.is(x, f1, vs, b),
+      Gc.And({Hc.run(La.Frames.only(as), j1, b, vs, Lane.state(p, h1), Lane.fs(x)) == Ho.tail(j, f2, us, Lane.state(p, k)) : Nt.Res}, Gc.And(Noted(as, j1, b, vs, Lane.state(p, h1), Lane.fs(x), Ho.tail(j, f2, us, Lane.state(p, k))), La.News(as, d, Here.mem(k), N.Call.word(d, us), Len(Call.below(c))))))))))))))))
 
 # the last function of a run that ends with r, as Ho.run says it
 def Last.is(r: Nt.Res) -> Nt.Res:
@@ -247,7 +272,7 @@ def Ends.last(+x: Ss.Fix, +p: Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Words
   Gc.Alt(Next.end(x, p, h, n, o, ws, r), Hp.Ex(Nt.Fn, f => Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Nt.Fun.code(Nt.Fun.find(Lane.fs(x), f), List.length(&2, Nt.Wd, ws)) == None{} : Maybe<&2, Nt.Ins>})))
 
 def Is.next(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +d: Ss.Call, +j: Nat, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:
-  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Kept(p, c, zs, i), Gc.And(Cells.same(p, h, i, c, ws, d, us, k), Next.call(x, p, h, n, o, ws, d, j, o2, us, k))), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
+  Hp.Ex(Ss.Go, o2 => Hp.Ex(Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Kept(p, c, zs, i), Gc.And(Gc.And(Cells.same(p, h, i, c, ws, d, us, k), Cells.new(p, i, c, d, us, k)), Next.call(x, p, h, n, o, ws, c, d, j, o2, us, k))), Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws))))))
 
 # as Rd.Round.next: Flow gets to a state s, whose next step is the call d
 def Ends.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words()) -> Data:

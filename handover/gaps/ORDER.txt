@@ -1,28 +1,29 @@
 ORDER (package 17: the forks of one hop are in order; and number 13 of the round)
 
-THE WHOLE LAW: src/Targets/Spirv/Build/proofs/lanes_order_whole.bend, 30 found, 0 refused.
+THE WHOLE LAW: src/Targets/Spirv/Build/proofs/lanes_order_whole.bend, 20 found, 0 refused.
   LEMMA order(way: Ways.with.law()) -> Ways.sent.law()
-  Ways.sent.law is Ways.order.law of lanes_turns_order.bend with GAP 1 in its premise. LEMMA plain: the new text says the old one. LEMMA hops: Ways.hops.law from Ways.with.law alone.
+  Ways.sent.law is Ways.order.law of lanes_turns_order.bend with GAP 1 in its premise. Its lemmas plain and hops are gone: Follows.any has more premises now. The proof of Ways.order.law comes from lanes_hops_law.bend, by agent `older`.
 
 GAP 1, STATE
   LAW     Ways.order.law (lanes_turns_order.bend)
   TEXT    lanes_hops_more.bend, Follows.more: for each list of frames that Native makes on the way, the forks of the same steps of the model are in the order of this list. Exact text: Follows.sent of lanes_order_whole.bend. In the words of Follows.more:
             behind  @+a: Wk.Aim ->                add   @+as0: Maybe<&2, List<&2, Nat>> -> Oo.Asked(as0, a, P.Stop{nf, f, us, I.St.nt(st, ev, oks)}, I.Env.fs(ev)) ->
             in Runs, for the n of Path(n, ..), add      Oo.Ordered(as0, I.Env.n(ev), Se.Frames(n, c, I.Env.most(ev)))
-          Se is lanes_sent.bend (15 found, 0 refused). It stands in front of lanes_hops_more.bend and has Half.at, Pushed, Ordered, Framed.last, Framed, Asked and Frames; then Oo above is Se too, and lanes_turns_order.bend must take its words from there. With None nothing is asked and nothing is said.
+          Se is lanes_sent.bend (9 found, 0 refused), with the words of lanes_framed.bend. It stands in front of lanes_hops_more.bend and has Half.at, Pushed, Ordered, Framed.last, Framed, Asked and Frames; then Oo above is Se too, and lanes_turns_order.bend must take its words from there. With None nothing is asked and nothing is said.
           NOT Pu.Forks, as this list said before. Pu.Forks reads the flags of the new frame in the memory of the model. The lane may have more pages than the model, so the flags can be there for the lane alone: then the lane pushes a fork and Pu.Forks has none. Frames names each new frame, with flags or without, and reads no buffer.
   WHY     Follows.more chooses the answers of the collector (oks) and the number n, and says nothing of which they are. An order that another proof shows is for its own oks and n, and cannot be joined. It is the same reason as for Fine.law of lanes_hops_law.bend.
           This is a premise that is too weak to use, not a law shown false: I have no counterexample to Ways.order.law.
   TRUE    The program does not change. Only the operation that makes a cell with Cell.frame pushes a fork, in one turn, in the order of Native (order_cells.bend, order_cell_step.bend: the step of each cell with its fork, 0 refused).
   MAKERS  Follows.law alone. One proof must carry More.at, the fair answers of Fine.law and this order, because all three speak of the same oks and n. The users of Follows.any only hand it on.
 
-GAP 2, number 13 of the round, as main has accepted it
-  LAW     the users of the noted run at a call (Next.call)
-  TEXT    lanes_block.bend, Next.call: beside {Hc.run(La.Frames.only(as), ..) == ..} also
-            Hp.Ex(Nt.Res, r => Gc.And({Lg.run(j1, c, vs, Lane.state(p, h1), Lane.fs(x)) == Lg.Logs(as, r) : Nt.Res}, {Ru.Hop(r, Lane.fs(x)) == Ho.tail(j, f2, us, Lane.state(p, k)) : Nt.Res}))
-  WHY     Hc.run says that the frames are among as, not in which order they come.
-  TRUE    next.call of lane_law.bend has the noted run as its premise e, for the code behind the test for room.
-  MAKERS  lane_law.bend, alone_law.bend, told/, seen_law/. Not made yet; I make it next, in a commit of its own.
+GAP 2, number 13 of the round: MADE
+  lanes_block.bend, Next.call also says the noted run (Noted). Makers: lane_law.bend, alone_law.bend, and told/ by told_alone.py.
+
+GAP 3, number 34 of the round: MADE
+  Next.call gets the call c where the run begins, and News counts from Len(Call.below(c)).
+  Is.next of lanes_block.bend and of lanes_kept_next.bend say Cells.new beside Cells.same: Frames.new(w, i, c, d, word of d, memory of k) of INSIDE.txt GAP 5.
+  Makers: noted/ carries that the last new frame is in no cell that the start of the run knew (Nw.Fresh of lane_new.bend), and lane_lacks.bend makes Lacks from it.
+  Open for WALKS and INSIDE: Mt.Cells.moved of lanes_meets.bend does not take Frames.new yet. next.any of lanes_road_law.bend and of lanes_behind_road.bend have it in hand and leave it.
 
 PREMISES
   OTHER
