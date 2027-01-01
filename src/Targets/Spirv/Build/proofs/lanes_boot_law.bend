@@ -18,6 +18,7 @@ import ./lanes_boot_laws.bend as Bw
 import ./lanes_boot_steps.bend as Bs
 import ./lanes_boots.bend as B
 import ./lanes_boots_host.bend as Bh
+import ./lanes_control_zero.bend as Ze
 import ./lanes_done_boot.bend as Db
 import ./lanes_solo.bend as So
 import ./lanes_state.bend as S
@@ -37,7 +38,7 @@ def At(+z: X.Fixed, +p: Nat, +zc: S.Cpu, +u: Mm.Buffers, +q: Nat) -> Type:
 # ---------------------------------------
 
 def Stays() -> Type:
-  Bw.Move.law()
+  Bw.Behind.law() & Bw.Move.law()
 
 def Kits(ds: Bs.Dos()) -> Type:
   match ds:
@@ -67,13 +68,20 @@ def placed(+z: X.Fixed, +p: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, h: Bs.Here(z, 
   ((_, pl), _) = h
   pl
 
-def near(+z: X.Fixed, +pl: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u)) -> Bw.Near(Bs.Two(z), v, u):
+def zeros(+z: X.Fixed, +pl: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, h: Bs.Here(z, pl, zc, v)) -> Ze.Zeros(v):
   (((_, (_, ((_, (ze, _)), _))), _), _) = h
-  ((n, e), g) = nr
-  ((n, g(ze)), e)
+  ze
+
+def cells(+z: X.Fixed, +pl: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, h: Bs.Here(z, pl, zc, v)) -> Ze.Whole(Mm.Buffers.at(v, 1)):
+  (((_, ((_, ((w, _), _)), _)), _), _) = h
+  w
+
+def move(+z: X.Fixed, +pl: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u), st: Stays()) -> Bs.Here(z, pl, zc, u):
+  (b, m) = st
+  m(z)(pl)(zc)(v)(u)(h)(b(Bs.Two(z))(v)(u)(nr)(zeros(z, pl, zc, v, h))(cells(z, pl, zc, v, h)))
 
 def stand.at(+z: X.Fixed, +pl: Bs.Place, +p: Nat, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u), st: Stays(), f: @+u: Mm.Buffers -> Bs.Here(z, pl, zc, u) -> At(z, p, zc, u, U32.to_nat(Bs.Place.status(pl)))) -> At(z, p, zc, u, B.Status(u)):
-  +hu = {st(z)(pl)(zc)(v)(u)(h)(near(z, pl, zc, v, u, h, nr)) : Bs.Here(z, pl, zc, u)}
+  +hu = {move(z, pl, zc, v, u, h, nr, st) : Bs.Here(z, pl, zc, u)}
   %Equal.sym(U32, Sv.Spirv.control(u, 0), Bs.Place.status(pl), Bh.control(u, 0, Bs.Place.status(pl), status(z, pl, zc, u, hu))) : At(z, p, zc, u, U32.to_nat(_))
   f(u)(hu)
 

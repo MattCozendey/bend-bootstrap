@@ -198,7 +198,7 @@ def blank.read(n: Nat, +i: Nat, +v: Mm.Buffers, +b: U32, +l: Gc.Le(1n+i, n), h: 
       blank.pick(Nat.is_eq(i, p), p, i, v, b, {==}, l, x, m => blank.read(p, i, v, b, m, t))
 
 def page.read(+v: Mm.Buffers, +b: U32, +q: U32, +i: Nat, +one: S.Yes(U32.is_le(1, q)), +li: Gc.Le(1n+i, 129n), h: Bs.Blank(v, b), z: Ln.Pages(v, b, q)) -> {Me.Read(v, b, U32.from_nat(i)) == Some{0} : Maybe<&2, U32>}:
-  (+n, (e, r)) = h
+  (_, (+n, (e, r))) = h
   (+sz, +lt) = z
   +en = K.some.inj(U32, U32.mul(q, 16384), n, (%sz : {_ == Some{n} : Maybe<&2, U32>}; e))
   blank.read(U32.to_nat(n), i, v, b, (%en : Gc.Le(1n+i, U32.to_nat(_)); K.le.trans(1n+i, 129n, U32.to_nat(U32.mul(q, 16384)), li, K.le.trans(129n, U32.to_nat(16384), U32.to_nat(U32.mul(q, 16384)), {==}, Q.le.nat(16384, U32.mul(q, 16384), Bt.u32.mul.page.le(1, q, one, lt))))), r)

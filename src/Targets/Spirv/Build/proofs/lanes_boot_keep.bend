@@ -18,6 +18,7 @@ import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/writes.bend as W
 import ./lanes_boot_puts.bend as Pu
 import ./lanes_boot_steps.bend as Bs
+import ./lanes_control_zero.bend as Ze
 import ./lanes_boots_act.bend as A
 import ./lanes_solo.bend as So
 import ./lanes_state.bend as S
@@ -48,8 +49,8 @@ def blank.words(n: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +e: {Mm.Buffers
       ((%read.of(v, w, b, U32.from_nat(p), e) : {_ == Some{0} : Mu()}; x), blank.words(p, v, w, b, e, r))
 
 def blank(+v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +e: {Mm.Buffers.at(v, b) == Mm.Buffers.at(w, b) : MB()}, h: Bs.Blank(v, b)) -> Bs.Blank(w, b):
-  (+n, (z, r)) = h
-  (n, ((%size.of(v, w, b, e) : {_ == Some{n} : Mu()}; z), blank.words(U32.to_nat(n), v, w, b, e, r)))
+  (g, (+n, (z, r))) = h
+  ((%e : Ze.Whole(_); g), (n, ((%size.of(v, w, b, e) : {_ == Some{n} : Mu()}; z), blank.words(U32.to_nat(n), v, w, b, e, r))))
 
 # Common
 # ------

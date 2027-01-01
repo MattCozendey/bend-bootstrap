@@ -67,6 +67,13 @@ PREMISES, MINE (lanes_boot_laws.bend)
   Answer.law   the host gives pages or refuses
   Ends.law     behind the last step: Alone, or Begun with all slices
 
-HOLD NOW: Skip.law, Short.law, and Line.law (from Riches, which lanes_boot_rich.bend and lanes_boot_enough.bend give).
+STATE AT THE STOP
+  HOLD      Skip.law (lanes_boot_entry), Short.law (lanes_boot_short), Line.law from Riches (lanes_boot_line). Riches comes from `rich` of lanes_boot_rich.bend with
+            `enough` of lanes_boot_enough.bend. `enough` was found with 13 GB for the solver; 9 GB are too few, as it rests on the proof of the compiler (eval.flow).
+  IN PLACE  lanes_boot_laws.bend has Behind.law, a named premise: it is GAP 2. It is false until Early.near has the clause; then it is a short proof.
+            Blank of lanes_boot_steps.bend and Near of lanes_boot_laws.bend say already what is behind the end of the arrays.
+  OPEN      Move.law, Answer.law, Ends.law, First.law: no file yet. Kits.law and Boot.law without premises are not put together.
+            Answer: Ln.ask.old and Bt.grown.* for the sizes, Ce.buf.tree.zero.get for the new words. Ends: Ru.known with Nil gives Lb.Fine; then ready.of, lanes_boot_regs,
+            alone_start, lanes_loaded. By reading, Ends needs no other clause of Early.near.
 
 When GAP 2 is in the text and the other four hold, 1 law closes: Boot.law.
