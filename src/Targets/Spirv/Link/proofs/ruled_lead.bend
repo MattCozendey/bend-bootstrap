@@ -336,15 +336,23 @@ def far(+m: Mm.Buffers, +top: Nat, hr: Fr.Room(m, top)) -> {Kq.Far(U32.from_nat(
   (_, h2) = h1
   (+fz, +lz) = h2
   +w = U32.from_nat(Nat.double(top))
-  K.and.i(Kq.Out(w, Link(w, 96n)), Kq.Out(w, Link(w, 97n)), out.link(top, z, 96n, {==}, fz, lz), out.link(top, z, 97n, {==}, fz, lz))
+  K.and.i(Kq.Out(w, Link(w, 96n)) && Kq.Out(w, Link(w, 97n)), Kq.Out(w, Link(w, 98n)) && Kq.Out(w, Link(w, 99n)),
+    K.and.i(Kq.Out(w, Link(w, 96n)), Kq.Out(w, Link(w, 97n)), out.link(top, z, 96n, {==}, fz, lz), out.link(top, z, 97n, {==}, fz, lz)),
+    K.and.i(Kq.Out(w, Link(w, 98n)), Kq.Out(w, Link(w, 99n)), out.link(top, z, 98n, {==}, fz, lz), out.link(top, z, 99n, {==}, fz, lz)))
 
 # no cell is half moved, for the frames that the code says
-def done.of(+two: U32, +m: Mm.Buffers, +top: Nat, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), h: Kq.Done(m)) -> Done(two, m):
+def all.of(+two: U32, +m: Mm.Buffers, +top: Nat, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), h: Kq.Done(m)) -> {(Mk.Whole(m, U32.to_nat(two)) && Kq.Long(two, m)) == True{} : Bool}:
   +w = U32.from_nat(Nat.double(top))
   +rt = K.p2.snd(Fr.Space(m, 0, Fr.Frame.end(top)), F.At(m, 3, 4, w), hr)
   +h1 = {(%Kq.two.is(m, w, rt) : {Kq.Whole.at(_, m) == True{} : Bool}; h) : {Kq.Whole.at(w, m) == True{} : Bool}}
-  %K.some.inj(U32, w, two, Equal.trans(Maybe<&2, U32>, Some{w}, Me.Read(m, 3, 4), Some{two}, Equal.sym(Maybe<&2, U32>, Me.Read(m, 3, 4), Some{w}, rt), r4)) : Done(_, m)
-  (%far(m, top, hr) : {Bool.pick(Bool, _, Mk.Whole(m, U32.to_nat(w)), True{}) == True{} : Bool}; h1)
+  %K.some.inj(U32, w, two, Equal.trans(Maybe<&2, U32>, Some{w}, Me.Read(m, 3, 4), Some{two}, Equal.sym(Maybe<&2, U32>, Me.Read(m, 3, 4), Some{w}, rt), r4)) : {(Mk.Whole(m, U32.to_nat(_)) && Kq.Long(_, m)) == True{} : Bool}
+  (%far(m, top, hr) : {Bool.pick(Bool, _, Mk.Whole(m, U32.to_nat(w)) && Kq.Long(w, m), True{}) == True{} : Bool}; h1)
+
+def done.of(+two: U32, +m: Mm.Buffers, +top: Nat, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), h: Kq.Done(m)) -> Done(two, m):
+  K.and.l(Mk.Whole(m, U32.to_nat(two)), Kq.Long(two, m), all.of(two, m, top, r4, hr, h))
+
+def long.of(+two: U32, +m: Mm.Buffers, +top: Nat, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), h: Kq.Done(m)) -> {Kq.Long(two, m) == True{} : Bool}:
+  K.and.r(Mk.Whole(m, U32.to_nat(two)), Kq.Long(two, m), all.of(two, m, top, r4, hr, h))
 
 def call.drop(+ru: Qr.Rule, +b: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +at: U32, +ar: Nat, +r: Cd.Out,
   +c: Md.Cfg, +m: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, h: CallDone(ru, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most)) -> Isq.CallOut5(ru, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most):

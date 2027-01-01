@@ -27,6 +27,7 @@ import ./lanes_scans.bend as Sc
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_bulk_fn.bend as Bf
+import ./lanes_bulk_scan.bend as Bsc
 import ./lanes_bulk_left.bend as Lf
 import ./lanes_scan_left.bend as Scl
 import ./lanes_slide_left.bend as Sld
@@ -121,7 +122,7 @@ def start.slide(+nr: Ck.Rule, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +
   (+i, (+j, (+eu, (+z, +a)))) = h
   (z, (m, (gs, (Slide{i, j}, (k, ((Unit{}, (%eu : Mr.May(nr, 12n, _, m, gs, pg, max); my)), (a, (one, pv))))))))
 
-def start.of(b: Bool, +nr: Ck.Rule, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +sl: Lst.Slice(top, v), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, us, cs, bank, v, most),
+def start.of(b: Bool, +nr: Ck.Rule, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +sl: Bsc.Held(top, v), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, us, cs, bank, v, most),
   mk: Mt.Marked(v, pc, Bg.Bulk.number(Fun(b))), left: Lf.Left(Fun(b), k, us, Mr.St(m, gs, pg, max, Nil{}), e), my: May(nr, b, us, m, gs, pg, max)) -> Hp.Ex(Nat, z => Way(nr, b, n, top, cs, bank, most, pc, acc, pg, max, e, k, z, v)):
   match b mk left my:
     case True{} mk1 lf1 my1:
@@ -130,7 +131,7 @@ def start.of(b: Bool, +nr: Ck.Rule, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Sav
       start.slide(nr, n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, my1, Ic.state_inv.pg1(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, us, cs, bank, v, most, st), pg.of(n, top, cs, bank, most, m, gs, pg, max, us, v, st), Sld.law.of(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, t1, deep, mk1, none, calm, st, lf1))
 
 # LEMMA
-def start(+nr: Ck.Rule, +b: Bool, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +pg: Nat, +max: Nat, +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +sl: Lst.Slice(top, v), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +mk: Mt.Marked(v, pc, Bg.Bulk.number(Fun(b))), h: Place(nr, b, n, top, cs, bank, most, pg, max, e, k, v)) -> Hp.Ex(Nat, z => Way(nr, b, n, top, cs, bank, most, pc, acc, pg, max, e, k, z, v)):
+def start(+nr: Ck.Rule, +b: Bool, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +pg: Nat, +max: Nat, +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +sl: Bsc.Held(top, v), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +mk: Mt.Marked(v, pc, Bg.Bulk.number(Fun(b))), h: Place(nr, b, n, top, cs, bank, most, pg, max, e, k, v)) -> Hp.Ex(Nat, z => Way(nr, b, n, top, cs, bank, most, pc, acc, pg, max, e, k, z, v)):
   (+us, (+m, (+gs, (+st, (+left, +my))))) = h
   start.of(b, nr, n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, t1, deep, sl, none, calm, st, mk, left, my)
 
