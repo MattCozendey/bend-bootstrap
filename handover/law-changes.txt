@@ -717,6 +717,12 @@ T11 First.goal of lanes_done_parts.bend (the end of the last part, behind Done.l
     new  also: it stands at the first word of a function, at the depth 1 (N.Enters)
     Why  The way ends there. Before of the same law says that no step but the last one comes to such a word, and nothing said that the last one does. Then the way could go on behind its end.
     Who gives it: First.law itself, from the jump of the call into the function table.
+T12 Counted of lanes_done_parts.bend, so the form Way of the four laws behind Done.law (open): MORE IS SAID.
+    new  Jumps: each turn of the way is plain, but the one that comes to the first call of a turn (only in First.law). Plain: the turn is no jump at the depth 1 and no goto (Hop.at of Machine/proofs/host/rule.bend, as Inside of lanes_hops.bend says),
+         or the last word that it gives to the function is no frame.
+    Why  The module of many lanes may take over on the way, in the mode new. The first lane looks for forks at its first jump with a frame at the depth 1 (Learn of Machine/group.bend). There the mode becomes none, and Top writes 24 where 0 was (the word of the cap, X13).
+         A collection that comes later in the same way reads that word (Rt.alloc calls Rt.tidy). Then the real lane is not beside the way any more.
+    True because (read, not proven)  Turn.out runs at the depth 0. Rt.alloc has no jump of its own, and what it calls is deeper. Rt.done and Rt.output give the status as the last word. Rt.run and Rt.input give a list. Only Rt.turn gives the bottom frame, and that jump goes to the first call.
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
@@ -1228,6 +1234,13 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     old  Leads.law: the lane is not at the enter of its own offer, and the head of its turn runs on its view and says a jump that is sure. Free.law had that head as a premise
     new  Leads.law: not at the enter, and the word at pc is a jump (Sprung). Heads.law: when the head runs, the jump is sure. Free.law has Sprung as its premise
     Why  That the head runs on the view needs Free.law (the head must read no free place), so the old cut went round in a circle. With the word alone the walk has its turn there, and from that the whole turn of the lane runs (LEMMAs led and head.of of lanes_behind_lead.bend).
+
+ J53 Lane.gathers.far of src/Targets/Spirv/Build/proofs/lanes_now.bend (the state; with it Gathers.on and Gathers.law of lanes_inside_ahead.bend, proofs only): MORE IS SAID.
+    old  the lane is j steps behind the start of the collection, by any turns (Steps.on)
+    new  the same, and no turn of this way is a sure jump or the return to the function that asked (N.Sure and N.Back are 0 behind it; Gathering, Collects.go). The form is that of Passes (J14)
+    Why  The old text let the way go on behind the return, so the lane could stand in the program, at a real jump, while the state says that a collection works. In the program this cannot be: the turn of the return is of the kind collected, and begins a new walk.
+    Who shows it  the start of a collection: 0 steps. An answer of the host: nothing to show (Break). A turn of the kinds plain and arrays (Gathers.law): arrays is no jump, and plain is no return, since Group.op sets Goes at each goto_one with 1920. That plain
+         is no sure jump there is the fact of the collector (package 2): in it, before its return, no turn is a sure jump. Back alone would do for the reader; with Sure the way fits Turns (lanes_track.bend) at once.
 
 V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend, so Follow.law and Follow.cut.law in the conclusion (the premise Starts has only {x == x} more): THE LAWS SAY MORE.
    old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
