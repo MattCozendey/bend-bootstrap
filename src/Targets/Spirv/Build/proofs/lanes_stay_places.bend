@@ -510,11 +510,11 @@ def code(d: M.Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers, h: M.Fits(d, two, w, bs
     case M.Disp{_, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{r, _}}}}}:
       code.of(Mm.Buffers.at(bs, 3), Gr.U(two), r)
 
-def places.of(+t: N.Turn, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +five: Gc.Le(5n, De.Code(bs)), h: Got(t, w0, a, bs)) ->
-  Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, De.Code(bs)), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), Rel()(t)(w0)(a)(bs)(xs))>:
+def places.of(+t: N.Turn, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +us: Mm.Buffers, +five: Gc.Le(5n, De.Code(bs)), h: Got(t, w0, a, us)) ->
+  Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, De.Code(bs)), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), Rel()(t)(w0)(a)(us)(xs))>:
   (+xs, (f, r)) = h
   (xs, ((five, f), r))
 
 # LAW
 def places() -> De.Places.law(Rel()):
-  +t => +d => +w0 => +a => +bs => +f => +y => +h => places.of(t, w0, a, bs, code(d, M.Turn.two(t), M.Turn.w(t), bs, f), got(t, w0, a, bs, h))
+  +t => +d => +w0 => +a => +bs => +f => +y => +h => places.of(t, w0, a, bs, N.Started(M.Turn.two(t), bs), code(d, M.Turn.two(t), M.Turn.w(t), bs, f), got(t, w0, a, N.Started(M.Turn.two(t), bs), h))

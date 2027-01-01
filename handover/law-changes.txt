@@ -1016,3 +1016,29 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  a call saves its own place, and the return goes on 4 words behind it (Call and the case of the return in ../../Machine/impl.bend). The call of the run is the instruction 8 of Turn.out (Turn.xs8 of ../../Link/proofs/turn.bend), so its
          place is t + 1 + 4 * 8. With + 37 the return would leave out the first load, and give the status to the local 3. The proofs of one lane have + 33 (Saved in turn.bend, line 4040).
     Who gives it: the start of the first lane, which is not proven yet. Who uses it: Past.law of lanes_solo_result.bend.
+
+ X16 The start of a dispatch: Started and Now of src/Targets/Spirv/Build/proofs/lanes_now.bend (proofs only; the program did not change). The old text was FALSE after an answer of the host.
+    old  Between, Within and Mid speak of the buffers bs that the host leaves
+    new  they speak of Started(two, bs): bs, and when the status is 0 and an answer waits, with the answer (the word 4) in the word 34 (the memory: At.asks is 1, or At.asks is 0 and At.short is 2 or the mode is asked) or 38 (the arrays: At.asks is 2).
+         For a lane l: Now(l, two, bs), which is Started for the first lane and bs for the others
+    Why  the first lane writes that word first of all (Owner.start of ../../Machine/group.bend). Before that the word has the old count, so the first lane has words that no walk of the program gives: when the host gave pages that the program did not
+         ask for, no step of the machine makes that state. Found by reading when Works.host.law was proven; ways found the same.
+    Where: Here.now, Before, Came, Since, After and After.open of lanes_lane.bend; At and Gone of lanes_stay_dispatch.bend; Start, Deal.law and Places.law (lanes_stay_one, lanes_stay_deal); Ran and Down of lanes_dispatch_down.bend; Work(True) of lanes_x2.bend;
+         Memory.law and Before of lanes_x2_laws.bend. What a dispatch leaves for the host keeps its text.
+    Who gives it: Works.host.law. Who uses it: Start.law and the way `owner` of the first lane. Tools: lanes_open_now.bend (19 found, 0 refused).
+
+ X17 N.Counted of src/Targets/Spirv/Build/proofs/lanes_now.bend (proofs only; the program did not change): MORE IS SAID.
+    old  the word 34 says no more pages than the memory has
+    new  the word 34 says how many pages the memory has
+    Why  the host may answer with the same number of pages, and then the first lane writes that number. If the word was less before, the count changes and no pages came: no step of the machine does this.
+    Who gives it: Ways.law (Wy.Counted, when no answer waits), and the start of a program. Who uses it: Works.host.law, told.of of lanes_done_told.bend.
+
+ X18 The old way to X1, which nothing used (proofs only): REMOVED, NOT SHOWN FALSE, and no frozen law. X1.law, Open.law, Lane.law, Alone.law and Apart.law of lanes_main.bend with their joins in lanes_main_proof.bend, Stay.law and dispatch of lanes_main_stay.bend,
+    dispatch of lanes_stay_dispatch.bend, open of lanes_open.bend.
+    Why  Works.law of lanes_x2_laws.bend says more (the rank, the sizes, the question), and lanes_dispatch_down.bend proves it from the law of one lane (One.law of lanes_stay_lane.bend). The old laws would all need the change X16 for nothing.
+
+ X19 Goes.law of src/Targets/Spirv/Build/proofs/lanes_home_goes.bend, its premise Rest (proofs only): ONE MORE PREMISE.
+    old  the first lane is quiet, and nothing is said of what it asks the host    new  also At.asks is 0
+    Why  a lane that waits for an answer does not go home in this way: the answer comes first. Who gives it: Silent of lanes_now.bend (Hm.Idle.words).
+
+ X20 The closed pictures lanes_arrives_real, lanes_home_real, lanes_home_goes_real, lanes_real_offer and lanes_sure_real (data, no law): one more word of the slice is given (At.asks is 0), so the run of zeros behind it is shorter: 338 words, not 342.

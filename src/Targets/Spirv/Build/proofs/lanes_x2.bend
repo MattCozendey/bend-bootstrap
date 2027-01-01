@@ -817,9 +817,17 @@ def Heard(said: Bool, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data
       Hp.Ex(Mm.Buffers, u => Hp.Ex(Maybe<&2, Nat>, x => Hp.Ex(Nat, n => Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(N.Between(t, a, Mm.Buffers.settle(u)), Asked(z, Turn.s(t), Mm.Buffers.settle(u))),
         Gc.And(Gc.And(Br.Driver.gives(Fixed.driver(z), x), Given(Sv.Spirv.control(u, 0), u, x, Fixed.most(z), v)), {bs == Mm.Buffers.settle(On.Fresh(v, n)) : Mm.Buffers}))))))
 
+# the buffers as the state has them. Before a dispatch the host may have answered, and the first lane writes the count of the pages first of all (Started of ./lanes_now.bend)
+def Opens.at(said: Bool, +z: Fixed, +bs: Mm.Buffers) -> Mm.Buffers:
+  match said:
+    case True{}:
+      N.Started(Fixed.two(z), bs)
+    case False{}:
+      bs
+
 # all lanes at work: N.State, and the rank of the same a
 def Work(+said: Bool, +z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
-  Sigma<S.All, a => N.Means(t, a) & Gc.And(Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs))), Heard(said, z, t, a, Mm.Buffers.settle(bs)))>
+  Sigma<S.All, a => N.Means(t, a) & Gc.And(Gc.And(N.Between(t, a, Opens.at(said, z, Mm.Buffers.settle(bs))), Ranked(c, z, t, a, Opens.at(said, z, Mm.Buffers.settle(bs)))), Heard(said, z, t, a, Mm.Buffers.settle(bs)))>
 
 def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   match p:

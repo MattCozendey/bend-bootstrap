@@ -86,7 +86,7 @@ def now(moved: Bool, l: Nat, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b
 
 # FACT, for the lane of h. No buffer gets longer or shorter from u to w
 def since(+moved: Bool, +h: La.Here, +k: Nat, +n: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +m: {Bool.and(moved, Nat.is_eq(La.Here.l(h), 0n)) == False{} : Bool}, +o: S.All.once(La.Here.a(h)), +s: Sl.Same(N.Turn.two(La.Here.t(h)), u, w), +sh: Sl.Keeps(N.Turn.two(La.Here.t(h)), u, w, G.At.short()), +sz: Bo.Sizes(u, w), i: La.Since(h, u)) ->
-  Gc.And(Bo.Sizes(La.Here.bs(h), w), La.Went.now(moved, La.Here.t(h), La.Here.l(h), W.Seen(La.Here.two(h), La.Here.a(h), La.Here.bs(h)), W.Left(La.Here.most(h), La.Here.j(h)), La.Here.bs(h), W.Seen(La.Here.two(h), Gv.All.give(k, n, La.Here.a(h)), w), W.Left(La.Here.most(h), La.Here.j(h)), w)):
+  Gc.And(Bo.Sizes(La.Here.bs(h), w), La.Went.now(moved, La.Here.t(h), La.Here.l(h), W.Seen(La.Here.two(h), La.Here.a(h), La.Here.now(h)), W.Left(La.Here.most(h), La.Here.j(h)), La.Here.now(h), W.Seen(La.Here.two(h), Gv.All.give(k, n, La.Here.a(h)), w), W.Left(La.Here.most(h), La.Here.j(h)), w)):
   match h m o s sh i:
     case La.Here{N.Turn{+g, +x, +st, +r0, +e, +w0}, _, +l, _, +most, +a, +j, +bs} +m +o +s +sh Tuple{+z, we}:
       +t = {N.Turn{g, x, st, r0, e, w0} : N.Turn}

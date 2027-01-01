@@ -35,7 +35,7 @@ import ./lanes_saved.bend as Sa
 import ./lanes_saved_places.bend as Pl
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
-import ./lanes_rest_whole.bend as Wh
+import ./lanes_rest_spans.bend as Wh
 import ./lanes_rest_view.bend as Vi
 
 def No(b: Bool) -> Data:
