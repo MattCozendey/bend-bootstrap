@@ -123,10 +123,10 @@ def at.bare(+nr: Ck.Rule, w: Nt.Wd, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +ev: I.
     case Nt.Wd.raw{_}:
       h
 
-def plain.eq(+nr: Ck.Rule, +n: Nat, +b: Bool, +us: Ss.Ws(), +st: I.St, +ev: I.Env, +oks: List<&2, Bool>, +x: Nt.Res, e: {Hq.HopRun(nr, n, Qt.Body(b), us, st, ev, oks) == x : Nt.Res}) ->
+def plain.eq(+nr: Ck.Rule, +n: Nat, +b: Bool, +us: Ss.Ws(), +st: I.St, +ev: I.Env, +oks: List<&2, Bool>, +x: Nt.Res, e: {Hq.TagRun(nr, n, Qt.Body(b), us, st, ev, oks) == x : Nt.Res}) ->
   {Hoc.run(nr, n, Qt.Body(b), us, I.St.nt(st, ev, oks), I.Env.fs(ev)) == Tg.Plain(x) : Nt.Res}:
-  Equal.trans(Nt.Res, Hoc.run(nr, n, Qt.Body(b), us, I.St.nt(st, ev, oks), I.Env.fs(ev)), Tg.Plain(Hq.HopRun(nr, n, Qt.Body(b), us, st, ev, oks)), Tg.Plain(x), Tg.plain(nr, n, Qt.Body(b), us, I.St.nt(st, ev, oks), I.Env.fs(ev)),
-    Equal.cong(Nt.Res, Nt.Res, r => Tg.Plain(r), Hq.HopRun(nr, n, Qt.Body(b), us, st, ev, oks), x, e))
+  Equal.trans(Nt.Res, Hoc.run(nr, n, Qt.Body(b), us, I.St.nt(st, ev, oks), I.Env.fs(ev)), Tg.Plain(Hq.TagRun(nr, n, Qt.Body(b), us, st, ev, oks)), Tg.Plain(x), Tg.plain(nr, n, Qt.Body(b), us, I.St.nt(st, ev, oks), I.Env.fs(ev)),
+    Equal.cong(Nt.Res, Nt.Res, r => Tg.Plain(r), Hq.TagRun(nr, n, Qt.Body(b), us, st, ev, oks), x, e))
 
 # LEMMA
 def ran(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +cl: H.Cal, +k: Nat, +pg: Nat, +e: Bm.Entry, +bound: Nat, +r: Nat, +us: Ss.Ws(), +m: Ss.Ws(), +gs: Ss.Ws(), +mc: I.Mch,
