@@ -1,4 +1,5 @@
 import Base
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Native/calls.bend as Nc
@@ -45,9 +46,13 @@ def Task(+own: Maybe<&2, S.Own>, +k: Nat, +id: Nat, +o: S.Offer, +r: Nc.Beside, 
 def Base(+g: N.Prog, +c: Bool, +e: U32, +k: Nat, +cl: S.Cells, +cs: Mm.Buffers, +tn: U32, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +f: U32, +w: U32, +bw: U32, +xs: Xs(), +j: Nat, +id: Nat) -> Data:
   Gc.And(Ks.Same(bs, cs), Gc.And(Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), Gc.And(Fa.First(N.Prog.two(g), Bool.not(c), cs, p, f, w), Gc.And(Lp.Board(N.Prog.two(g), 1n+k, Bool.not(c), bw, e, xs, vs, bs), Ld.Stands(k, N.Prog.two(g), j, id, cs, v, N.Prog.layout(g), cl)))))
 
+# it offers nothing that it has not given
+def Below(+two: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, x => Hp.Ex(U32, y => Gc.And(Gc.And(S.Link.is(v, two, 44, x), S.Link.is(v, two, 45, y)), Gc.Le(U32.to_nat(y), U32.to_nat(x)))))
+
 # what it has saved of its machine
 def Cpu(+cs: Mm.Buffers, +l: Nat, +two: Nat) -> Data:
-  Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(cs, l, two, v), Hp.Ex(S.Cpu, c => S.Cpu.stands(c, v))))
+  Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(cs, l, two, v), Gc.And(Below(two, v), Hp.Ex(S.Cpu, c => S.Cpu.stands(c, v)))))
 
 # it is about to leave its task
 def Mine(+g: N.Prog, +c: Bool, +e: U32, +k: Nat, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +f: U32, +w: U32, +bw: U32, +xs: Xs(), +j: Nat, +id: Nat, +tn: U32) -> Data:
@@ -98,8 +103,9 @@ def leaves.of(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Boo
 
 def cpu(+g: N.Prog, +b: Bool, +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +own: Maybe<&2, S.Own>, +l: Nat, +id: Nat, +o: S.Offer, +r: Nc.Beside, +fs: S.Frames(), +es: List<&2, S.Entry>, h: N.Task.leaves(g, Me.Bit(b), e, said, cs, bs, S.Task{own, S.Hand.leaves{l}, S.Point.waits{id, o, r, fs}, es})) -> Cpu(bs, l, N.Prog.two(g)):
   match h:
-    case Tuple{_, Tuple{_, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+x, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+st, _}}}}}}}}}}}}}}}:
-      (v, (vw, (x, st)))
+    case Tuple{_, Tuple{_, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+x, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+st, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{+a44, +a45}}, _}}}}}}}}}}}}}}}}}}}:
+      +n = {Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es))) : U32}
+      (v, (vw, ((n, (n, ((a44, a45), K.le.refl(U32.to_nat(n))))), (x, st))))
 
 def leaves(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +w: Nat, +k: Nat, +w0: Nat, +a: S.All, +us: List<&2, S.Task>, +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +m: U32, +dd: U32, +tn: U32, +vs: Xs(), +bs: Mm.Buffers, +ks: Ks.Same(cs, bs), +dc: Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), +wh: M.Whole(cs, 1), +ot: N.Others.now.far(i, N.Turn{g, q, s, Me.Bit(c), e, w}, 1n+k, a, us, cl, cs, p, m, dd), +fi: Sh.Firsts(N.Prog.two(g), Bool.not(c), cs), +bo: Sh.Boards(k, N.Prog.two(g), Bool.not(c), e, vs, bs), +pt: Lh.Part(us, N.All.tasks(a)), h: Lh.Leaving.in(us, g, e, S.Said.ids(N.All.said(a)), cl, cs, 1n+k)) -> Got(i, g, q, s, c, e, w, k, a, us, cl, cs, tn, vs, bs):
   match h:
