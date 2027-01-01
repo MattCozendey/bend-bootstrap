@@ -1594,3 +1594,4 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
     old  the number i of the first lane is any one that N.Far has
     new  for the first lane it is N.Far.on{0n, False{}} (Begun)
     Why  With i = gathers{n, False{}}, n > 0, the lane that gets ready to collect would begin again at gathers{0n, False{}}, and the measure Left would grow. Read from the texts; it is no closed counterexample. Who shows Starts uses Nc.Far.next, which is this number.
+    With 2 and 3, Place.law of lanes_more_roomy.bend (inner, open) says both too: they are in the state before, where its Lc.Place comes from.
