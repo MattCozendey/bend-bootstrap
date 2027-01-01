@@ -15,7 +15,6 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lanes_goes_runs.bend as Gs
 import ./lanes_holds.bend as H
 import ./lanes_rest_held.bend as Heh
-import ./lanes_goes.bend as Hgo
 import ./lanes_joins_parked.bend as Hjd
 import ./lanes_joins_parks.bend as Hjp
 import ./lanes_joins_own.bend as Hjw
@@ -74,7 +73,7 @@ def links(+g: N.Prog, +ls: Links(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers,
 # what the turn did
 def Did(+g: N.Prog, +ls: Links(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +k: H.Mem(), +shown2: H.Spots(), +notes2: H.Spots(), +ss2: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Rst.Step(g, 0n, Nil{}, ls, Nil{}, S.Cells{m, shown, notes, ss}, S.Cells{k, shown2, notes2, ss2}, u, w), Gc.And(Rst.Links.miss(ls), N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}))),
-    Gc.And(Gc.And(Ap.Of(ss, 0n, s), Gc.And(Ap.Of(ss2, 0n, s2), Hgo.Same(s, s2))), Gc.And(Gc.And(Sc.Buffer.same(w, u, 2), Sc.Buffer.same(w, u, 3)), Gc.And(Slv.Small(N.Prog.two(g)), Hp.Ex(Mm.Buffers, x => S.View.of(w, 0n, N.Prog.two(g), x))))))
+    Gc.And(Gc.And(Ap.Of(ss, 0n, s), Gc.And(Ap.Of(ss2, 0n, s2), Hjp.Based(s, s2))), Gc.And(Gc.And(Sc.Buffer.same(w, u, 2), Sc.Buffer.same(w, u, 3)), Gc.And(Slv.Small(N.Prog.two(g)), Hp.Ex(Mm.Buffers, x => S.View.of(w, 0n, N.Prog.two(g), x))))))
 
 def root(+g: N.Prog, +ls: Links(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +k: H.Mem(), +shown2: H.Spots(), +notes2: H.Spots(), +ss2: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +said: Nats(), +id: Nat, +o: S.Offer, +r: Nc0.Beside, +fs: S.Frames(), +es: List<&2, S.Entry>, +v: Mm.Buffers, +vo: S.View.of(u, 0n, N.Prog.two(g), v), hi: Hpk.Highs(s, u) -> Hpk.Highs(s2, w), d: Did(g, ls, m, shown, notes, ss, k, shown2, notes2, ss2, s, s2, u, w), r1: S.Record.at(S.Cells{m, shown, notes, ss}, id, S.Offer.frame(o), fs), r2: S.Records.at(es, S.Cells{m, shown, notes, ss}), +a: N.Root.parks(g, es, r, fs, id, said, S.Cells{m, shown, notes, ss}, s, v)) ->
     N.Task.parks(g, said, S.Cells{k, shown2, notes2, ss2}, w, S.Task{None{}, S.Hand.parks{}, S.Point.waits{id, o, r, fs}, es}):

@@ -15,7 +15,6 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/code.bend as C
 import ../../Shader/proofs/meaning.bend as Me
 import ./lanes_behind_firm.bend as Fm
-import ./lanes_behind_slot.bend as Sl
 import ./lanes_call_mark.bend as Cm
 import ./lanes_calls_deed.bend as Cd
 import ./lanes_calls_late.bend as Cl
@@ -25,8 +24,6 @@ import ./lanes_joins.bend as Jo
 import ./lanes_jumps.bend as J
 import ./lanes_kinds.bend as Kd
 import ./lanes_lane.bend as L
-import ./lanes_lane_call.bend as Lc
-import ./lanes_main.bend as M
 import ./lanes_notes_kind.bend as Nk
 import ./lanes_on_view.bend as V
 import ./lanes_pops_turn.bend as Pt
@@ -151,8 +148,8 @@ def late.var(+vs: Vs(), +w: U32, +q: U32, h: Starts(vs, w, q)) -> S.Vars.has(vs,
   hq
 
 # LEMMA. vs, bs: the lane h before its turn; v: what it sees
-def met(runs: Sl.Runs.law(), +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +v: Mm.Buffers, +start: U32, +size: Nat, +xs: Vs(), +w: U32, +q: U32, +l: Pt.Long(vs), rt: M.Right(L.Here.t(h)), bd: Lc.Bound(h), wk: L.Works(h, Me.St{vs, bs}), +st: Starts(vs, w, q), +s: V.Sees(vs, v, bs, start, size), +head: J.Runs(Ks.Turn.head(), vs, v, xs, v), +jx: J.Sets(vs, xs, Pt.Head.vars()), +d: Fm.Deeds(L.Deed.calls{}, L.Here.n(h), Me.St{vs, bs})) -> Met(xs, v, q):
+def met(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, runs: Cl.Ends(h, Me.St{vs, bs}), +v: Mm.Buffers, +start: U32, +size: Nat, +xs: Vs(), +w: U32, +q: U32, +l: Pt.Long(vs), +st: Starts(vs, w, q), +s: V.Sees(vs, v, bs, start, size), +head: J.Runs(Ks.Turn.head(), vs, v, xs, v), +jx: J.Sets(vs, xs, Pt.Head.vars()), +d: Fm.Deeds(L.Deed.calls{}, L.Here.n(h), Me.St{vs, bs})) -> Met(xs, v, q):
   +n = {L.Here.n(h) : U32}
   +x = {Me.St{vs, bs} : Me.St}
   +c = {Cd.call(n, x, l, d) : Cd.Call(n, Kd.Fetched(n, x))}
-  met.of(n, vs, bs, v, start, size, xs, w, q, l, jx, st, Cl.comes.to(runs, h, x, l, goes.of(n, Kd.Fetched(n, x), c), rt, bd, wk, q, T.D(xs, Ma.Left()), late.var(vs, w, q, st)), c, V.does(L.Fetch.code(), n, vs, v, bs, xs, v, start, size, {==}, s, head))
+  met.of(n, vs, bs, v, start, size, xs, w, q, l, jx, st, Cl.comes.to(h, x, runs, l, goes.of(n, Kd.Fetched(n, x), c), q, T.D(xs, Ma.Left()), late.var(vs, w, q, st)), c, V.does(L.Fetch.code(), n, vs, v, bs, xs, v, start, size, {==}, s, head))

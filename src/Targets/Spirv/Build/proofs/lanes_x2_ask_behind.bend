@@ -243,7 +243,7 @@ def serves(+q: X.Asking, +m: Mm.Buffers, +xs: X.Bs(), +qs: X.Bs(), +most: U32, +
 
 # LEMMA
 def behind(+z: X.Fixed, +b: Bool, +s: Fl.Step, +o: Br.Says, +m: Mm.Buffers, +q: X.Asking, +xs: X.Bs(), +qs: X.Bs(), +m1: Mm.Buffers, +xs1: X.Bs(), +qs1: X.Bs(), +n: Nat, +fz: X.Fixed.fine(z), +fi: Pg.Fine(m, X.Fixed.most(z)), +cq: {Sv.Spirv.control(m, 0) == X.Asking.status(q) : U32}, +e: {X.Served(q, m, xs, qs, X.Fixed.most(z)) == Some{X.Told{m1, xs1, qs1}} : MT()}, h: X.Behind(False{}, b, X.Fixed.g(z), X.Fixed.x(z), s, m)) ->
-  Gc.And(Ask.Fits(z, q, o, s, m), Gc.And({Ask.After(q, o, m, xs) == o : Br.Says}, X.Behind(True{}, b, X.Fixed.g(z), X.Fixed.x(z), s, Md.Ready(m1, n)))):
+  X.Behind(True{}, b, X.Fixed.g(z), X.Fixed.x(z), s, Md.Ready(m1, n)):
   (+a, un) = h
   +g = X.Fixed.g(z)
   +most = X.Fixed.most(z)
@@ -251,5 +251,10 @@ def behind(+z: X.Fixed, +b: Bool, +s: Fl.Step, +o: Br.Says, +m: Mm.Buffers, +q: 
   +hm = {small(z, fz) : S.Yes(U32.is_lt(most, 65536))}
   +p = {plain(g, X.Fixed.x(z), s, m, q, f, cq, a) : Plain(q, Sv.Spirv.control(m, 3))}
   +sv = {serves(q, m, xs, qs, most, m1, xs1, qs1, hm, fi, p, e) : Serves(q, m, most, m1)}
-  (fits(z, q, o, s, m, Sv.Spirv.control(m, 3), p), (after(q, o, m, xs, Sv.Spirv.control(m, 3), p), (goes(g, X.Fixed.x(z), s, o, m, q, xs, qs, most, m1, xs1, qs1, n, f, hm, fi, cq, e, p, a),
-    Tw.unused(b, g, m, Md.Ready(m1, n), sizes(q, m, most, m1, n, sv), tail(N.Prog.two(g), f, q, m, most, m1, n, sv), wide(q, m, most, m1, n, sv), un))))
+  (goes(g, X.Fixed.x(z), s, o, m, q, xs, qs, most, m1, xs1, qs1, n, f, hm, fi, cq, e, p, a),
+    Tw.unused(b, g, m, Md.Ready(m1, n), sizes(q, m, most, m1, n, sv), tail(N.Prog.two(g), f, q, m, most, m1, n, sv), wide(q, m, most, m1, n, sv), un))
+
+# what it asked for, from the state
+def asked(+z: X.Fixed, +b: Bool, +s: Fl.Step, +m: Mm.Buffers, +q: X.Asking, +fz: X.Fixed.fine(z), +cq: {Sv.Spirv.control(m, 0) == X.Asking.status(q) : U32}, h: X.Behind(False{}, b, X.Fixed.g(z), X.Fixed.x(z), s, m)) -> Plain(q, Sv.Spirv.control(m, 3)):
+  (a, _) = h
+  plain(X.Fixed.g(z), X.Fixed.x(z), s, m, q, Wo.fits(z, fz), cq, a)

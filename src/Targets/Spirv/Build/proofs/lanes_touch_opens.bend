@@ -135,11 +135,75 @@ def two.same(+l: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +f30: Wd.Fits
   Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 2), Me.Read(bs, 0, 2), Some{tn}, K.p2.fst({Me.Read(cs, 0, 2) == Me.Read(bs, 0, 2) : Maybe<&2, U32>}, {Wr.Size(cs, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>},
     same(l, bs, cs, two, 2n, f30, lt, K.le.trans(3n, Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), {==}, Wd.slice.most(two)), low.ne(Nat.mul(l, Sl.Slice.size(two)), Nat.mul(32n, two)), p)), ht)
 
-def echo.same(+l: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +f30: Wd.Fits(two), +lt: Li.Le(1n+l, 64n), p: Ck.Put(bs, cs, two, l)) -> {Me.Read(cs, 0, Ts.Spot(Ts.Bs(two, l), Ts.Rl(two))) == Me.Read(bs, 0, Ts.Spot(Ts.Bs(two, l), Ts.Rl(two))) : Maybe<&2, U32>}:
-  +j = Nat.add(Nat.mul(l, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), 104n))
-  %Equal.sym(U32, Ts.Spot(Ts.Bs(two, l), Ts.Rl(two)), Gr.U(j), P.own(l, two, 104n)) : {Me.Read(cs, 0, _) == Me.Read(bs, 0, _) : Maybe<&2, U32>}
+# an own word behind the clock
+def own.same(+l: Nat, +i: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +f30: Wd.Fits(two), +lt: Li.Le(1n+l, 64n), +hi: Li.Le(1n+i, 128n), +ne: {Nat.is_eq(i, 23n) == False{} : Bool}, p: Ck.Put(bs, cs, two, l)) -> {Me.Read(cs, 0, U32.add(Ts.Bs(two, l), U32.add(Ts.Rl(two), Gr.U(i)))) == Me.Read(bs, 0, U32.add(Ts.Bs(two, l), U32.add(Ts.Rl(two), Gr.U(i)))) : Maybe<&2, U32>}:
+  +j = Nat.add(Nat.mul(l, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), i))
+  %Equal.sym(U32, U32.add(Ts.Bs(two, l), U32.add(Ts.Rl(two), Gr.U(i))), Gr.U(j), P.own(l, two, i)) : {Me.Read(cs, 0, _) == Me.Read(bs, 0, _) : Maybe<&2, U32>}
   K.p2.fst({Me.Read(cs, 0, Gr.U(j)) == Me.Read(bs, 0, Gr.U(j)) : Maybe<&2, U32>}, {Wr.Size(cs, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>},
-    same(l, bs, cs, two, j, f30, lt, Ls.inside(l, two, Nat.add(Sl.Slice.links(two), 104n), lt, Wd.links.in(two, 104n, {==})), apart(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.links(two), 104n, 23n, {==}), p))
+    same(l, bs, cs, two, j, f30, lt, Ls.inside(l, two, Nat.add(Sl.Slice.links(two), i), lt, Wd.links.in(two, i, hi)), apart(Nat.mul(l, Sl.Slice.size(two)), Sl.Slice.links(two), i, 23n, ne), p))
+
+# a word of the first lane
+def first.ne(l: Nat, +two: Nat, +i: Nat, +hi: Li.Le(1n+i, 128n), +ne: {Nat.is_eq(i, 23n) == False{} : Bool}) -> {Nat.is_eq(Nat.add(Sl.Slice.links(two), i), Ck.Clock(two, l)) == False{} : Bool}:
+  match l:
+    case 0n:
+      apart(0n, Sl.Slice.links(two), i, 23n, ne)
+    case 1n+(+q):
+      +s = Sl.Slice.size(two)
+      +j = Nat.add(Sl.Slice.links(two), i)
+      +m = Nat.mul(1n+q, s)
+      K.lt.ne(j, Ck.Clock(two, 1n+q), K.le.lt(j, Ck.Clock(two, 1n+q), K.le.trans(1n+j, s, Ck.Clock(two, 1n+q), Wd.links.in(two, i, hi), K.le.trans(s, m, Ck.Clock(two, 1n+q), K.le.add(s, Nat.mul(q, s)), K.le.add(m, Nat.add(Sl.Slice.links(two), 23n))))))
+
+def first.same(+l: Nat, +i: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +f30: Wd.Fits(two), +lt: Li.Le(1n+l, 64n), +hi: Li.Le(1n+i, 128n), +ne: {Nat.is_eq(i, 23n) == False{} : Bool}, p: Ck.Put(bs, cs, two, l)) -> {Me.Read(cs, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))) == Me.Read(bs, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))) : Maybe<&2, U32>}:
+  +j = Nat.add(Sl.Slice.links(two), i)
+  K.p2.fst({Me.Read(cs, 0, Gr.U(j)) == Me.Read(bs, 0, Gr.U(j)) : Maybe<&2, U32>}, {Wr.Size(cs, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>},
+    same(l, bs, cs, two, j, f30, lt, K.le.trans(1n+j, Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), Wd.links.in(two, i, hi), Wd.slice.most(two)), first.ne(l, two, i, hi, ne), p))
+
+def One(b: Bool) -> Nat:
+  Bool.pick(Nat, b, 51n, 50n)
+
+def one.word(b: Bool) -> {U32.add(50, Me.Bit(b)) == Gr.U(One(b)) : U32}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def one.low(b: Bool) -> Li.Le(1n+One(b), 128n):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def one.ne(b: Bool) -> {Nat.is_eq(One(b), 23n) == False{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# where the first lane says the epoch
+def first.at(+two: Nat, +l: Nat, +b: Bool) -> {Ts.First.at(Ts.Bs(two, l), Ts.Rl(two), b) == Gr.U(Nat.add(Sl.Slice.links(two), One(b))) : U32}:
+  +s = Ts.Bs(two, l)
+  +r = Ts.Rl(two)
+  +c = U32.add(50, Me.Bit(b))
+  Equal.trans(U32, U32.add(s, U32.add(r, U32.sub(c, s))), U32.add(r, U32.add(s, U32.sub(c, s))), Gr.U(Nat.add(Sl.Slice.links(two), One(b))), Gr.swap(r, s, U32.sub(c, s)),
+    (%Gr.comm(U32.sub(c, s), s) : {U32.add(r, _) == Gr.U(Nat.add(Sl.Slice.links(two), One(b))) : U32};
+     %Equal.sym(U32, U32.add(U32.sub(c, s), s), c, Gr.back(c, s)) : {U32.add(r, _) == Gr.U(Nat.add(Sl.Slice.links(two), One(b))) : U32};
+     %Equal.sym(U32, c, Gr.U(One(b)), one.word(b)) : {U32.add(r, _) == Gr.U(Nat.add(Sl.Slice.links(two), One(b))) : U32};
+     Equal.sym(U32, Gr.U(Nat.add(Sl.Slice.links(two), One(b))), U32.add(Gr.U(Sl.Slice.links(two)), Gr.U(One(b))), Gr.nat(Sl.Slice.links(two), One(b)))))
+
+def moved(+c: U32, +t: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: {Me.Read(cs, 0, c) == Me.Read(bs, 0, c) : Maybe<&2, U32>}, h: {Me.Read(cs, 0, c) == Some{t} : Maybe<&2, U32>}) -> {Me.Read(bs, 0, c) == Some{t} : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Me.Read(bs, 0, c), Me.Read(cs, 0, c), Some{t}, Equal.sym(Maybe<&2, U32>, Me.Read(cs, 0, c), Me.Read(bs, 0, c), e), h)
+
+def hears(+l: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +f30: Wd.Fits(two), +lt: Li.Le(1n+l, 64n), +p: Ck.Put(bs, cs, two, l), h: Ts.Hears(two, l, b, cs)) -> Ts.Hears(two, l, b, bs):
+  match h:
+    case Inl{z}:
+      Inl{z}
+    case Inr{Tuple{+t, Tuple{+x, +y}}}:
+      Inr{(t, (moved(U32.add(Ts.Bs(two, l), U32.add(Ts.Rl(two), 47)), t, bs, cs, own.same(l, 47n, bs, cs, two, f30, lt, {==}, {==}, p), x),
+        moved(Ts.First.at(Ts.Bs(two, l), Ts.Rl(two), b), t, bs, cs, (%Equal.sym(U32, Ts.First.at(Ts.Bs(two, l), Ts.Rl(two), b), Gr.U(Nat.add(Sl.Slice.links(two), One(b))), first.at(two, l, b)) : {Me.Read(cs, 0, _) == Me.Read(bs, 0, _) : Maybe<&2, U32>};
+          first.same(l, One(b), bs, cs, two, f30, lt, one.low(b), one.ne(b), p)), y)))}
 
 # Which lane it is
 # ----------------
@@ -200,20 +264,29 @@ def start.base(+two: Nat, +l: Nat, +tn: U32, +ws: Vs(), +r: L.Room(ws)) -> St.Ba
   +us = {[L.Known{G.Turns(), tn}, L.Known{G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two)))}, L.Known{G.Me(), Gr.U(l)}] : L.Sets()}
   L.knows(us, ws, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(two))), r, {==}, {==})
 
-def says.same(+two: Nat, +l: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +zs: Zo.Zones(), +e: {Me.Read(cs, 0, Ts.Spot(Ts.Bs(two, l), Ts.Rl(two))) == Me.Read(bs, 0, Ts.Spot(Ts.Bs(two, l), Ts.Rl(two))) : Maybe<&2, U32>}, s: Ts.Says(two, l, b, bs, zs)) -> Ts.Says(two, l, b, cs, zs):
-  Ts.says.same(two, l, b, bs, cs, zs, Inl{e}, s)
+# what the lane has to say, when it knows the epoch
+def Owed(+n: Nat, +two: Nat, +l: Nat, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +bs: Mm.Buffers) -> Type:
+  @+k: Ts.Hears(two, l, b, bs) -> Ts.Says(two, l, b, bs, Zs(n, two, l, b, code, arr, xs))
+
+def put.size(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +l: Nat, p: Ck.Put(bs, cs, two, l)) -> {Wr.Size(cs, 1) == Wr.Size(bs, 1) : Maybe<&2, U32>}:
+  match p:
+    case Tuple{+y, +e}:
+      Wr.size(bs, 0, Gr.U(Ck.Clock(two, l)), y, cs, 1, e)
+
+def owed.same(+n: Nat, +two: Nat, +l: Nat, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +bs: Mm.Buffers, +cs: Mm.Buffers, +f30: Wd.Fits(two), +lt: Li.Le(1n+l, 64n), +p: Ck.Put(bs, cs, two, l), s: Owed(n, two, l, b, code, arr, xs, bs)) -> Owed(n, two, l, b, code, arr, xs, cs):
+  +k => Ts.says.same(two, l, b, bs, cs, Zs(n, two, l, b, code, arr, xs), Inl{own.same(l, 104n, bs, cs, two, f30, lt, {==}, {==}, p)}, put.size(bs, cs, two, l, p), s(hears(l, b, bs, cs, two, f30, lt, p, k)))
 
 def Touches(+n: Nat, +size: U32, +l: Nat, +bs: Mm.Buffers) -> T.Touches():
   T.Code.touches(Pa.Start(), Gr.U(l), 0, 0, Wt.Vars(n, size), bs)
 
-def inner(+n: Nat, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +ws: Vs(), +cs: Mm.Buffers, +x: Me.St, +a: Here(n, two, l, b, code, arr, xs), +hx: Read.back(two, l, b, x), +hw: Li.Le(1n+l, Wt.Wide(n)), +r: L.Room(ws), +hb: Bt.Vars.has(ws, Pr.Peer.parent_bit(), Bn.Highest(l)), s: Ts.Says(two, l, b, cs, Zs(n, two, l, b, code, arr, xs)),
+def inner(+n: Nat, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +ws: Vs(), +cs: Mm.Buffers, +x: Me.St, +a: Here(n, two, l, b, code, arr, xs), +hx: Read.back(two, l, b, x), +hw: Li.Le(1n+l, Wt.Wide(n)), +r: L.Room(ws), +hb: Bt.Vars.has(ws, Pr.Peer.parent_bit(), Bn.Highest(l)), s: Owed(n, two, l, b, code, arr, xs, cs),
   +run: {St.Run(Tf.Sl(G.Group.start()), Gr.U(l), Pe.Starts(two, l, tn, ws), cs) == Some{x} : St.Mst()}) -> Zo.Inside(St.Of(Tf.Sl(G.Group.start()), Gr.U(l), Pe.Starts(two, l, tn, ws), cs), Zs(n, two, l, b, code, arr, xs)):
   +lt = {K.le.trans(1n+l, Wt.Wide(n), 64n, hw, Wi.wide.le(n)) : Li.Le(1n+l, 64n)}
   +hv = St.ran.forth(Own(l), Tf.Sl(G.Group.start()), Gr.U(l), Pe.Starts(two, l, tn, ws), cs, x, run, {==}, start.own(two, l, tn, ws, r, hb))
   Tf.start(two, l, Bn.Highest(l), b, Gr.U(Wt.Wide(n)), code, arr, xs, Gr.U(l), Pe.Starts(two, l, tn, ws), cs, x, a, vals(two, l, b, x, hx, hv), start.base(two, l, tn, ws, r), classed(l, n, hw, lt), Ts.echo.in(two, l, Bn.Highest(l), b, Gr.U(Wt.Wide(n)), code, arr, xs, Gr.U(l), cs, a, s), run)
 
 def from.clock(+n: Nat, +size: U32, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +bs: Mm.Buffers, +x: Me.St, +fn: I.Host(n, size, two, bs), +f30: Wd.Fits(two), +a: Here(n, two, l, b, code, arr, xs), +hx: Read.back(two, l, b, x), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>},
-  s: Ts.Says(two, l, b, bs, Zs(n, two, l, b, code, arr, xs)), +run: {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == Some{x} : St.Mst()},
+  s: Owed(n, two, l, b, code, arr, xs, bs), +run: {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == Some{x} : St.Mst()},
   +ws: Vs(), +cs: Mm.Buffers, +r: L.Room(ws), +hb: Bt.Vars.has(ws, Pr.Peer.parent_bit(), Bn.Highest(l)), +pu: Ck.Put(bs, cs, two, l), +rb: {Me.Code.run(Pe.Began(), Gr.U(l), 0, 0, Wt.Began(n, size), bs) == Some{Me.St{ws, cs}} : Maybe<&2, Me.St>}) -> Zo.Inside(Touches(n, size, l, bs), Zs(n, two, l, b, code, arr, xs)):
   +zs = Zs(n, two, l, b, code, arr, xs)
   +lt = {K.le.trans(1n+l, Wt.Wide(n), 64n, hw, Wi.wide.le(n)) : Li.Le(1n+l, 64n)}
@@ -223,12 +296,12 @@ def from.clock(+n: Nat, +size: U32, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +cod
   +t3 = two.same(l, bs, cs, two, f30, lt, tn, pu, ht)
   +e = {Pe.wide(n, size, two, l, tn, bs, cs, ws, hl, K.le.lt(l, Wt.Wide(n), hw), I.host(n, size, two, bs, fn), rb, s64, g3, t3) : {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == St.Run(Tf.Sl(G.Group.start()), Gr.U(l), Pe.Starts(two, l, tn, ws), cs) : St.Mst()}}
   Og.begin(n, size, two, l, tn, ws, bs, cs, zs, hl, sl, s64, g3, t3, rb,
-    inner(n, two, l, tn, b, code, arr, xs, ws, cs, x, a, hx, hw, r, hb, says.same(two, l, b, bs, cs, zs, echo.same(l, bs, cs, two, f30, lt, pu), s),
+    inner(n, two, l, tn, b, code, arr, xs, ws, cs, x, a, hx, hw, r, hb, owed.same(n, two, l, b, code, arr, xs, bs, cs, f30, lt, pu, s),
       Equal.trans(St.Mst(), St.Run(Tf.Sl(G.Group.start()), Gr.U(l), Pe.Starts(two, l, tn, ws), cs), St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs), Some{x}, Equal.sym(St.Mst(), St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs), St.Run(Tf.Sl(G.Group.start()), Gr.U(l), Pe.Starts(two, l, tn, ws), cs), e), run)),
     fn, sides(n, two, l, b, code, arr, xs, a))
 
 def clocked(+n: Nat, +size: U32, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +bs: Mm.Buffers, +x: Me.St, +fn: I.Host(n, size, two, bs), +f30: Wd.Fits(two), +a: Here(n, two, l, b, code, arr, xs), +hx: Read.back(two, l, b, x), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>},
-  s: Ts.Says(two, l, b, bs, Zs(n, two, l, b, code, arr, xs)), +run: {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == Some{x} : St.Mst()}, +y: U32, +pe: Pe.Peers(Wt.Began(n, size), bs, two, l, Gr.U(Wt.Wide(n)), y),
+  s: Owed(n, two, l, b, code, arr, xs, bs), +run: {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == Some{x} : St.Mst()}, +y: U32, +pe: Pe.Peers(Wt.Began(n, size), bs, two, l, Gr.U(Wt.Wide(n)), y),
   c: Wr.Can(bs, 0, Gr.U(Ck.Clock(two, l)), Pe.found.y(Wt.Began(n, size), bs, two, l, Pe.found(Wt.Began(n, size), bs, two, l, Gr.U(Wt.Wide(n)), y, pe)))) -> Zo.Inside(Touches(n, size, l, bs), Zs(n, two, l, b, code, arr, xs)):
   match c:
     case Tuple{+cs, +w}:
@@ -237,7 +310,7 @@ def clocked(+n: Nat, +size: U32, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +code: 
       from.clock(n, size, two, l, tn, b, code, arr, xs, bs, x, fn, f30, a, hx, hw, hl, ht, s, run, ws, cs, Ro.room(Pe.Began(), Gr.U(l), 0, 0, Wt.Began(n, size), bs, ws, cs, {==}, rb), Pe.found.bit(Wt.Began(n, size), bs, two, l, Pe.found(Wt.Began(n, size), bs, two, l, Gr.U(Wt.Wide(n)), y, pe)), (Pe.found.y(Wt.Began(n, size), bs, two, l, Pe.found(Wt.Began(n, size), bs, two, l, Gr.U(Wt.Wide(n)), y, pe)), w), rb)
 
 def peers(+n: Nat, +size: U32, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +bs: Mm.Buffers, +x: Me.St, +fn: I.Host(n, size, two, bs), +f30: Wd.Fits(two), +a: Here(n, two, l, b, code, arr, xs), +hx: Read.back(two, l, b, x), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>},
-  s: Ts.Says(two, l, b, bs, Zs(n, two, l, b, code, arr, xs)), +run: {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == Some{x} : St.Mst()}, y: Sigma<&2, &2, U32, y => Bt.Slot.is(bs, two, l, 23n, y)>, c: @+y: U32 -> Wr.Can(bs, 0, Gr.U(Ck.Clock(two, l)), y)) -> Zo.Inside(Touches(n, size, l, bs), Zs(n, two, l, b, code, arr, xs)):
+  s: Owed(n, two, l, b, code, arr, xs, bs), +run: {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == Some{x} : St.Mst()}, y: Sigma<&2, &2, U32, y => Bt.Slot.is(bs, two, l, 23n, y)>, c: @+y: U32 -> Wr.Can(bs, 0, Gr.U(Ck.Clock(two, l)), y)) -> Zo.Inside(Touches(n, size, l, bs), Zs(n, two, l, b, code, arr, xs)):
   match y:
     case Tuple{+y, +hy}:
       +pe = {(K.le.lt(l, 64n, K.le.trans(1n+l, Wt.Wide(n), 64n, hw, Wi.wide.le(n))), ({==}, ({==}, (I.host.two(n, size, two, bs, fn), hy)))) : Pe.Peers(Wt.Began(n, size), bs, two, l, Gr.U(Wt.Wide(n)), y)}
@@ -245,7 +318,7 @@ def peers(+n: Nat, +size: U32, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +code: Na
 
 # LAW
 def opens(+n: Nat, +size: U32, +two: Nat, +l: Nat, +tn: U32, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +bs: Mm.Buffers, +x: Me.St, +fn: I.Host(n, size, two, bs), +ft: Rd.Fit(bs, two, size), +a: Here(n, two, l, b, code, arr, xs), +hx: Read.back(two, l, b, x), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>},
-  s: Ts.Says(two, l, b, bs, Zs(n, two, l, b, code, arr, xs)), +run: {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == Some{x} : St.Mst()}) -> Zo.Inside(Touches(n, size, l, bs), Zs(n, two, l, b, code, arr, xs)):
+  s: Owed(n, two, l, b, code, arr, xs, bs), +run: {St.Run(Pa.Start(), Gr.U(l), Wt.Vars(n, size), bs) == Some{x} : St.Mst()}) -> Zo.Inside(Touches(n, size, l, bs), Zs(n, two, l, b, code, arr, xs)):
   +g = Rd.fit.fine(bs, two, size, ft)
   +hc = Ls.inside(l, two, Nat.add(Sl.Slice.links(two), 23n), K.le.trans(1n+l, Wt.Wide(n), 64n, hw, Wi.wide.le(n)), Wd.links.in(two, 23n, {==}))
   peers(n, size, two, l, tn, b, code, arr, xs, bs, x, fn, Rd.fit.fits(bs, two, size, ft), a, hx, hw, hl, ht, s, run, Fi.read(bs, two, size, Ck.Clock(two, l), g, hc), +y => Wr.can(bs, 0, Gr.U(Ck.Clock(two, l)), y, I.there(bs, two, size, Ck.Clock(two, l), g, hc)))
