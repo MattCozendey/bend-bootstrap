@@ -340,7 +340,7 @@ def links(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(True{
 
 # the lane u stands for the walk, which is at g
 def Stands(+two: Nat, +j: Nat, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +u: Mm.Buffers, +g: Mm.Buffers) -> Data:
-  Gc.And(N.Steps.on(j, two, x, o, z, g, nx), Gc.And(Go.Status2(two, nx, g, u), Gc.And(S.View.same(0n, g, u, two), N.Scan.same(g, u, two))))
+  Gc.And(N.Collects.on(j, two, x, o, z, g, nx), Gc.And(Go.Status2(two, nx, g, u), Gc.And(S.View.same(0n, g, u, two), N.Scan.same(g, u, two))))
 
 def left(n: Nat, +b: U32, +i: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +e: Sc.Buffer.same(w, v, b), h: S.Words.both(n, v, b, i, u, b, i)) -> S.Words.both(n, w, b, i, u, b, i):
   match n h:
@@ -374,12 +374,12 @@ def alike(+g: Mm.Buffers, +u: Mm.Buffers, +e: Mm.Buffer, +n: U32, +eu: {Mm.Buffe
 def Went(+two: Nat, +j: Nat, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Hp.Ex(Mm.Buffers, g => Stands(two, j, nx, x, z, o, u, g))
 
-def hop(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +y: Mm.Buffers, st: N.Steps.on(j, two, x, o, z, w, la), ah: Sp.Ahead(two, w, y, la, nx), s: Gc.And(Go.Status2(two, nx, y, u), Gc.And(S.View.same(0n, y, u, two), N.Scan.same(y, u, two)))) -> Went(two, 1n+j, nx, x, z, o, u):
+def hop(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +y: Mm.Buffers, st: N.Collects.on(j, two, x, o, z, w, la), ah: Sp.Ahead(two, w, y, la, nx), s: Gc.And(Go.Status2(two, nx, y, u), Gc.And(S.View.same(0n, y, u, two), N.Scan.same(y, u, two)))) -> Went(two, 1n+j, nx, x, z, o, u):
   match ah:
-    case Tuple{+a, Tuple{+b, _}}:
-      (y, (Go.steps(j, False{}, la, two, S.Cpu.vars(x, Gr.U(two)), o, z, w, y, nx, a, b, st), s))
+    case Tuple{+a, Tuple{+b, +c}}:
+      (y, (Go.collects(j, False{}, la, two, S.Cpu.vars(x, Gr.U(two)), o, z, w, y, nx, a, b, c, st), s))
 
-def went(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +g: Mm.Buffers, +n: U32, st: N.Steps.on(j, two, x, o, z, w, la), +ew: Sc.Buffer.same(w, v, 1), f: Same.long(v, u), lo: N.Longer(v, u, 1), ah: Sp.Ahead(two, w, g, la, nx), s: N.Status.first(two, g, u), un: N.Unread(nx, g, u),
+def went(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +g: Mm.Buffers, +n: U32, st: N.Collects.on(j, two, x, o, z, w, la), +ew: Sc.Buffer.same(w, v, 1), f: Same.long(v, u), lo: N.Longer(v, u, 1), ah: Sp.Ahead(two, w, g, la, nx), s: N.Status.first(two, g, u), un: N.Unread(nx, g, u),
   +zg: {W.Size(g, 1) == Some{n} : Mu()}, +zu: {W.Size(u, 1) == Some{n} : Mu()}, +b2: Sc.Buffer.same(g, u, 2), +b3: Sc.Buffer.same(g, u, 3), k: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), g, 0, 16n, u, 0, 16n), sc: N.Scan.same(g, u, two), d: Of(u, 1)) -> Went(two, 1n+j, nx, x, z, o, u):
   match d:
     case Tuple{+e, +eu}:
@@ -394,13 +394,13 @@ def went(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.
           longer.one(v, u, w, y, ew, e1, lo), ah),
         ((Hs.status(two, g, y, u, h0, s), unread.left(nx, g, y, u, h0, un)), (((e1, (Equal.trans(MB(), Mm.Buffers.at(y, 2), Mm.Buffers.at(g, 2), Mm.Buffers.at(u, 2), e2(g, y, l), b2), Equal.trans(MB(), Mm.Buffers.at(y, 3), Mm.Buffers.at(g, 3), Mm.Buffers.at(u, 3), e3(g, y, l), b3))), Nx.control(Nat.sub(Sl.Slice.links(two), 16n), 16n, y, g, u, h0, k)), Nx.control(4n, Nat.add(Sl.Slice.links(two), 96n), y, g, u, h0, sc))))
 
-def seen(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +g: Mm.Buffers, st: N.Steps.on(j, two, x, o, z, w, la), +ew: Sc.Buffer.same(w, v, 1), f: Same.long(v, u), lo: N.Longer(v, u, 1), ah: Sp.Ahead(two, w, g, la, nx), s: N.Status.first(two, g, u), un: N.Unread(nx, g, u),
+def seen(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +g: Mm.Buffers, st: N.Collects.on(j, two, x, o, z, w, la), +ew: Sc.Buffer.same(w, v, 1), f: Same.long(v, u), lo: N.Longer(v, u, 1), ah: Sp.Ahead(two, w, g, la, nx), s: N.Status.first(two, g, u), un: N.Unread(nx, g, u),
   lv: Se.Lane.view(0n, Empty.layout(), Nil{}, Empty.space(), g, u, two), sc: N.Scan.same(g, u, two)) -> Went(two, 1n+j, nx, x, z, o, u):
   match lv:
     case Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{b2, Tuple{+n, Tuple{zg, Tuple{+zu, _}}}}}, Tuple{b3, k}}}}:
       went(two, j, la, nx, x, z, o, v, u, w, g, n, st, ew, f, lo, ah, s, un, zg, zu, b2, b3, k, sc, there(u, 1, Mm.Buffers.at(u, 1), {==}, (n, zu)))
 
-def out(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, st: N.Steps.on(j, two, x, o, z, w, la), +ew: Sc.Buffer.same(w, v, 1), f: Same.long(v, u), lo: N.Longer(v, u, 1), h: Ot.Out(Nil{}, Empty.layout(), Nil{}, Empty.space(), two, w, u, la, nx)) -> Went(two, 1n+j, nx, x, z, o, u):
+def out(+two: Nat, +j: Nat, +la: Bool, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, st: N.Collects.on(j, two, x, o, z, w, la), +ew: Sc.Buffer.same(w, v, 1), f: Same.long(v, u), lo: N.Longer(v, u, 1), h: Ot.Out(Nil{}, Empty.layout(), Nil{}, Empty.space(), two, w, u, la, nx)) -> Went(two, 1n+j, nx, x, z, o, u):
   match h:
     case Tuple{+g, Tuple{+t, Tuple{ah, Tuple{Tuple{s, un}, Tuple{+e, Tuple{+lv, +sc}}}}}}:
       +eg = {Equal.sym(Mm.Buffers, g, t, K.some.inj(Mm.Buffers, g, t, e)) : {t == g : Mm.Buffers}}
@@ -431,13 +431,13 @@ def moved(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +m: {Mm.Buf
       ((Equal.trans(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(v, 1), Mm.Buffers.at(u, 1), a1, Equal.sym(MB(), Mm.Buffers.at(u, 1), Mm.Buffers.at(v, 1), m)), (Equal.trans(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(v, 2), Mm.Buffers.at(u, 2), a2, f2), Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), a3, f3))),
         Se.words.trans(Nat.sub(Sl.Slice.links(two), 16n), w, v, u, 0, 16n, b, k))
 
-def stood(+r: Q.Host, +two: Nat, +j: Nat, +la: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, a: N.Steps.on(j, two, x, o, z, w, la), b: Go.Status2(two, la, w, u), c: S.View.same(0n, w, v, two), d: N.Scan.same(w, u, two), f: Same.long(v, u), h: St.Still(two, v, u)) -> Went(two, j, la, x, z, o, u):
+def stood(+r: Q.Host, +two: Nat, +j: Nat, +la: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, a: N.Collects.on(j, two, x, o, z, w, la), b: Go.Status2(two, la, w, u), c: S.View.same(0n, w, v, two), d: N.Scan.same(w, u, two), f: Same.long(v, u), h: St.Still(two, v, u)) -> Went(two, j, la, x, z, o, u):
   match h:
     case Tuple{n, Tuple{m, k}}:
       (w, (a, (b, (moved(two, v, w, u, f(flat.size(v, u, n)), m, k, c), d))))
 
 def still(+r: Q.Host, +two: Nat, +j: Nat, +la: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +k: St.Is.stay(r), +s: Q.Sim(True{}, r, two, v, u), q: Gc.And({u == Q.To(r, v) : Mm.Buffers}, Q.Base(r, two, v)), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))),
-  a: N.Steps.on(j, two, x, o, z, w, la), b: Go.Status2(two, la, w, v), c: S.View.same(0n, w, v, two), d: N.Scan.same(w, v, two)) -> Went(two, j, la, x, z, o, u):
+  a: N.Collects.on(j, two, x, o, z, w, la), b: Go.Status2(two, la, w, v), c: S.View.same(0n, w, v, two), d: N.Scan.same(w, v, two)) -> Went(two, j, la, x, z, o, u):
   match q:
     case Tuple{+e, +g}:
       stood(r, two, j, la, x, z, o, v, u, w, a, Go.status(r, two, la, w, v, u, k, s, b), c, L.scan.same(True{}, r, two, w, v, u, s, d), long.of(r, two, v, u, g, e), St.still.to(r, two, v, u, k, fs, e, g, Q.shared(True{}, r, two, v, u, s)))
@@ -453,7 +453,7 @@ def sides(+two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +ew: Sc.Buffer.same(w, v, 1
       view(w, v, two, n, size(1, Some{n}, v, w, Hs.size(1, v, w, ew), a), c)
 
 def going(+r: Q.Host, +two: Nat, +j: Nat, +la: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, k: Go.Is.step(r), +s: Q.Sim(True{}, r, two, v, u), q: Gc.And({u == Q.To(r, v) : Mm.Buffers}, Q.Base(r, two, v)), g: Q.Shared.same(u, v), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))),
-  a: N.Steps.on(j, two, x, o, z, w, la), b: Go.Status2(two, la, w, v), +c: S.View.same(0n, w, v, two), d: N.Scan.same(w, v, two)) -> Went(two, 1n+j, Go.Next(Go.Sort(r), la), x, z, o, u):
+  a: N.Collects.on(j, two, x, o, z, w, la), b: Go.Status2(two, la, w, v), +c: S.View.same(0n, w, v, two), d: N.Scan.same(w, v, two)) -> Went(two, 1n+j, Go.Next(Go.Sort(r), la), x, z, o, u):
   match q g:
     case Tuple{+e, +y} Tuple{Tuple{lo, _}, _}:
       +ew = {K.p2.fst(Sc.Buffer.same(w, v, 1), Gc.And(Sc.Buffer.same(w, v, 2), Sc.Buffer.same(w, v, 3)), K.p2.fst(Sc.Shared.same(w, v), S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), w, 0, 16n, v, 0, 16n), c)) : Sc.Buffer.same(w, v, 1)}

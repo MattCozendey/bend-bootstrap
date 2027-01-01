@@ -25,6 +25,7 @@ import ./lanes_turns.bend as Tu
 import ./lanes_says.bend as Sy
 import ./lanes_track.bend as Tr
 import ./lanes_hosted.bend as Ho
+import ./lanes_aims.bend as Ai
 import ./lanes_meets.bend as Mt
 import ./lanes_road.bend as Rl
 import ./lanes_next_turn.bend as Nx
@@ -178,17 +179,17 @@ def where.back(+l: Nat, +y: Rt.Layout, cs: S.Cells, +m: Bl.Words(), a: S.Space, 
 
 def Jumped(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.Alt(Wrong(x, c), Gc.And(Hp.Ex(Nat, n => Hp.Ex(Mt.Pose, e => Mt.Next(1n+n, g, x, l, c, cs, e, z2, u, hh))),
-    Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), Said(Kr.Rule(n9, x, p), last, g, zh, vh, z2, u)))))
+    Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), Gc.And(Said(Kr.Rule(n9, x, p), last, g, zh, vh, z2, u), Ai.Aimed(g, zh, vh))))))
 
-def jumped.met(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +p: Bl.Where, +w: Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), +y: Said(Kr.Rule(n9, x, p), last, g, zh, vh, z2, u), h: Mt.Meets(g, x, l, c, cs, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
+def jumped.met(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +p: Bl.Where, +w: Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), +y: Said(Kr.Rule(n9, x, p), last, g, zh, vh, z2, u), h: Mt.Meets(g, x, l, c, cs, zh, vh, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{n}:
-      Inr{(n, (p, (w, y)))}
+    case Inr{Tuple{ai, n}}:
+      Inr{(n, (p, (w, (y, ai))))}
 
 def jumped.done(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +n: Nat, +c: Mt.Pose, +d: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +p: Bl.Where, +eb: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +b: Mt.Way(n, N.Prog.blocks(g), c, d), +w: Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p), h: Done(Kr.Rule(n9, x, p), last, g, x, d, zh, vh, z2, u),
-  m: {N.Enters(g, z2) == True{} : Bool} -> Mt.Meets(g, x, l, c, cs, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
+  m: {N.Enters(g, z2) == True{} : Bool} -> Mt.Meets(g, x, l, c, cs, zh, vh, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
   match h:
     case Inl{+o}:
       Inl{wrong.one(g, x, n, c, d, eb, b, o)}
@@ -196,7 +197,7 @@ def jumped.done(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +n: Nat,
       jumped.met(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u, p, w, y, m(k))
 
 def jumped.found(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +eb: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +j: Jump(N.Prog.two(g), zh, vh, z2, u), +k: Sp.Sprung(zh, vh), h: Nx.Found(n9, last, g, x, l, c, cs, zh, vh, hh),
-  m: {N.Enters(g, z2) == True{} : Bool} -> Mt.Meets(g, x, l, c, cs, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
+  m: {N.Enters(g, z2) == True{} : Bool} -> Mt.Meets(g, x, l, c, cs, zh, vh, z2, u, hh)) -> Jumped(n9, last, g, x, l, c, cs, zh, vh, hh, z2, u):
   match h:
     case Inl{w}:
       Inl{w}

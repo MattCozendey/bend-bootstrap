@@ -52,17 +52,29 @@ def With(w: Cells(), +h: L.Here, +i: N.Far, +a: S.All, +u: Mm.Buffers) -> Data:
 # From one to the next
 # --------------------
 
+# each place of ps is in one place of qs
+def Places.in(ps: List<&2, Gc.Spot>, +qs: List<&2, Gc.Spot>) -> Data:
+  match ps:
+    case Nil{}:
+      Unit
+    case Con{Gc.Spot{+a, +n}, rest}:
+      Gc.And(S.In(qs, a, n), Places.in(rest, qs))
+
+# The memory of the first lane may get a new end, but each place that it has behind the step is in one where it could write before it. No other lane gets more than its piece (Gone.right)
+def Grows(+h: L.Here, +cs: S.Cells, +ds: S.Cells) -> Data:
+  Gc.Alt({Nat.is_eq(L.Here.l(h), 0n) == False{} : Bool}, Places.in(Re.Own.spans(N.Cells.lanes(ds), 0n, N.Prog.layout(Prog(h))), Re.Own.all(N.Cells.lanes(cs), 0n, N.Prog.layout(Prog(h)))))
+
 # one step. u: the buffers before
 def Moved(+h: L.Here, +u: Mm.Buffers, +cs: S.Cells, +ds: S.Cells) -> Data:
-  Hp.Ex(Re.Recs(), rs => Hp.Ex(List<&2, Gc.Spot>, gone => Gc.And(Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, gone, cs, ds), Re.Gone.right(L.Here.l(h), Prog(h), gone, cs, u))))
+  Hp.Ex(Re.Recs(), rs => Hp.Ex(List<&2, Gc.Spot>, gone => Gc.And(Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, gone, cs, ds), Gc.And(Re.Gone.right(L.Here.l(h), Prog(h), gone, cs, u), Grows(h, cs, ds)))))
 
 # one step after the other, over the cells ms. Each is of a lane that has its space, so nothing is gone. The memory of the first lane can end later behind a step than before it, and then the next step writes where the lane had no room before the first one
 def Steps(ms: List<&2, S.Cells>, +h: L.Here, +cs: S.Cells, +ds: S.Cells) -> Data:
   match ms:
     case Nil{}:
-      Hp.Ex(Re.Recs(), rs => Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds))
+      Hp.Ex(Re.Recs(), rs => Gc.And(Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds), Grows(h, cs, ds)))
     case Con{+m, rest}:
-      Gc.And(Hp.Ex(Re.Recs(), rs => Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, Nil{}, cs, m)), Steps(rest, h, m, ds))
+      Gc.And(Hp.Ex(Re.Recs(), rs => Gc.And(Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, Nil{}, cs, m), Grows(h, cs, m))), Steps(rest, h, m, ds))
 
 # A turn that ends in a stop, or that the lane makes alone in a stop, has nothing to say
 def Turned(w: Cells(), z: Cells(), +h: L.Here, +u: Mm.Buffers) -> Data:

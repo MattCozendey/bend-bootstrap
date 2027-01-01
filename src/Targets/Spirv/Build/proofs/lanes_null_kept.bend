@@ -60,6 +60,7 @@ import ../../Machine/proofs/spared.bend as Sp
 import ../../Machine/proofs/dispatch_deal.bend as Dd
 import ./lanes_stay_deal.bend as De
 import ./lanes_stay_mine.bend as Mi
+import ./lanes_stay_laws.bend as Ws
 import ./lanes_null_deal.bend as Nd
 import ./lanes_most_turns.bend as Tn
 
@@ -88,7 +89,7 @@ def Save(+n: U32, +p: Me.St, +z: Me.St, +zs: Zo.Zones()) -> Data:
 # LAW, open
 def Land.touch(-Of: So.Rel()) -> Type:
   @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+y: Me.St -> @+u: Me.St -> @+c: Cells() -> @+p: Me.St -> @+z: Me.St -> @+b: S.All -> @+i: N.Far -> Mi.Place(Of, h0, c0, ds, h, w, zs) ->
-    Ch.Began(h, w, y, u, c) -> L.Pass(L.Here.n(h), y, p) -> Wy.Ends(h, u, c, p, z, b, i) -> Save(L.Here.n(h), p, z, zs)
+    Ch.Began(h, w, y, u, c) -> L.Pass(L.Here.n(h), y, p) -> Wy.Ends(h, u, c, p, z, b, i) -> Mi.Same(h, Cd.St.bs(u)) -> Mi.Same(h, Cd.St.bs(z)) -> Save(L.Here.n(h), p, z, zs)
 
 # What stays
 # ----------
@@ -185,27 +186,53 @@ def started(+ts: T.Touches(), +h: L.Here, +x: Me.St, +k: Nat, +y: Me.St, +zs: Zo
     case Tuple{+i, w}:
       Sq.agree.trans(ts, Cd.St.bs(y), Cd.St.bs(x), L.Here.bs(h), within(k, ts, L.Here.n(h), x, y, zs, ys, w, o, z), run(ts, Pa.Start(), L.Here.n(h), M.Vars(L.Here.d(h)), L.Here.bs(h), x, zs, ys, e, i, o, z))
 
-def begins(-Of: So.Rel(), start: Mi.Start.touch(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +ts: T.Touches(), +ys: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +pl: Mi.Place(Of, h0, c0, ds, h, w, D.Zones(L.Here.l(h), ds)), +o: Yes(Zo.Zones.are_apart(D.Zones(L.Here.l(h), ds), ys)), +z: Zo.Inside(ts, ys), g: Ch.Began(h, w, y, u, c)) ->
-  Sa.Agree(ts, Cd.St.bs(y), L.Here.bs(h)):
+# what the lane touches up to where it decides
+def Begun(+h: L.Here, +zs: Zo.Zones(), +y: Me.St) -> Data:
+  Hp.Ex(Me.St, x => Hp.Ex(Nat, k => Gc.And({Me.Code.run(Pa.Start(), L.Here.n(h), 0, 0, M.Vars(L.Here.d(h)), L.Here.bs(h)) == Some{x} : Mst()}, Gc.And(Zo.Inside(T.Code.touches(Pa.Start(), L.Here.n(h), 0, 0, M.Vars(L.Here.d(h)), L.Here.bs(h)), zs), Sl.Within(k, L.Here.n(h), x, y, zs)))))
+
+def begun(-Of: So.Rel(), start: Mi.Start.touch(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), g: Ch.Began(h, w, y, u, c)) -> Begun(h, zs, y):
   match g:
     case Tuple{Tuple{+x, Tuple{+e, Tuple{+k, +ps}}}, Tuple{+de, +mo}}:
-      started(ts, h, x, k, y, D.Zones(L.Here.l(h), ds), ys, e, o, z, start(h0)(c0)(ds)(h)(w)(D.Zones(L.Here.l(h), ds))(x)(k)(y)(u)(c)(pl)(e)(ps)(de)(mo))
+      (x, (k, (e, start(h0)(c0)(ds)(h)(w)(zs)(x)(k)(y)(u)(c)(pl)(e)(ps)(de)(mo))))
 
-def did(-Of: So.Rel(), start: Mi.Start.touch(Of), decide: @+q: L.Way -> Mi.Decide.touch(Of, q), land: Land.touch(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +v: Cells(), +b: S.All, +i: N.Far, +n: Mm.Buffers, +ts: T.Touches(), +j: Nat,
+def begins(+h: L.Here, +ts: T.Touches(), +zs: Zo.Zones(), +ys: Zo.Zones(), +y: Me.St, +o: Yes(Zo.Zones.are_apart(zs, ys)), +z: Zo.Inside(ts, ys), g: Begun(h, zs, y)) -> Sa.Agree(ts, Cd.St.bs(y), L.Here.bs(h)):
+  match g:
+    case Tuple{+x, Tuple{+k, Tuple{+e, t}}}:
+      started(ts, h, x, k, y, zs, ys, e, o, z, t)
+
+# the word of the first lane, up to where it decides and to what it saves there
+def same.kept(-Of: So.Rel(), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +y: Me.St, +u: Me.St, +sv: Mi.Saves(h, y, u), g: Begun(h, zs, y)) -> Mi.Same(h, Cd.St.bs(u)):
+  match g:
+    case Tuple{+x, Tuple{+k, Tuple{+e, Tuple{+t1, +t2}}}}:
+      same(h0)(c0)(ds)(h)(w)(zs)(pl)(3n)(L.Here.bs(h))(Cd.St.bs(u))((Cd.St.bs(x), (Inl{(x, ((e, t1), ({==}, {==})))}, (Cd.St.bs(y), (Inr{Inl{(k, (x, (y, (t2, ({==}, {==})))))}}, (Cd.St.bs(u), (Inr{Inr{(y, (u, (sv, Inl{({==}, {==})})))}}, {==})))))))
+
+# and through its pass
+def same.end(-Of: So.Rel(), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +y: Me.St, +p: Me.St, +z: Me.St, +ps: L.Pass(L.Here.n(h), y, p), +tt: Tt.Touches(L.Here.n(h), y, zs), +sv: Mi.Saves(h, p, z), g: Begun(h, zs, y)) -> Mi.Same(h, Cd.St.bs(z)):
+  match g:
+    case Tuple{+x, Tuple{+k, Tuple{+e, Tuple{+t1, +t2}}}}:
+      same(h0)(c0)(ds)(h)(w)(zs)(pl)(4n)(L.Here.bs(h))(Cd.St.bs(z))((Cd.St.bs(x), (Inl{(x, ((e, t1), ({==}, {==})))}, (Cd.St.bs(y), (Inr{Inl{(k, (x, (y, (t2, ({==}, {==})))))}}, (Cd.St.bs(p), (Inr{Inl{(1n, (y, (p, ((p, ((tt, ps), {==})), ({==}, {==})))))}}, (Cd.St.bs(z), (Inr{Inr{(p, (z, (sv, Inl{({==}, {==})})))}}, {==})))))))))
+
+def did.with(-Of: So.Rel(), sames: Mi.Same.law(Of) & Mi.Same.law(Of), land: Land.touch(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +v: Cells(), +b: S.All, +i: N.Far, +n: Mm.Buffers, +ts: T.Touches(), +j: Nat, +zs: Zo.Zones(), +ez: {zs == D.Zones(L.Here.l(h), ds) : Zo.Zones()},
+  +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +fi: Yes(D.Deals.fine(ds)), +wi: Gc.And(I.Wide(h), Gc.Le(M.Turn.w(L.Here.t(h)), 64n)), +fo: Form(h, ds), +lt: Yes(Nat.is_lt(L.Here.l(h), j)), +o: Yes(Zo.Zones.are_apart(zs, D.Zones(j, ds))), +z: Zo.Inside(ts, D.Zones(j, ds)),
+  +y: Me.St, +u: Me.St, +c: Cells(), +g: Ch.Began(h, w, y, u, c), +p: Me.St, +x: Me.St, +ps: L.Pass(L.Here.n(h), y, p), +en: Wy.Ends(h, u, c, p, x, b, i), +la: Wy.Lands(h, p, x, b, i), +nu: La.Null(v, L.Here.t(h), L.Here.l(h), L.Here.w0(h), i, b, Cd.St.bs(x), n), +bg: Begun(h, zs, y), +tt: Tt.Touches(L.Here.n(h), y, zs)) -> Sa.Agree(ts, n, L.Here.bs(h)):
+  match sames:
+    case Tuple{s1, s2}:
+      +ys = {D.Zones(j, ds) : Zo.Zones()}
+      Sq.agree.trans(ts, n, Cd.St.bs(x), L.Here.bs(h), null(h, v, b, i, Cd.St.bs(x), n, ds, j, ts, lt, fi, wi, z, fo, nu),
+        Sq.agree.trans(ts, Cd.St.bs(x), Cd.St.bs(p), L.Here.bs(h), save(ts, L.Here.n(h), p, x, zs, ys, land(h0)(c0)(ds)(h)(w)(zs)(y)(u)(c)(p)(x)(b)(i)(pl)(g)(ps)(en)(same.kept(Of, s1, h0, c0, ds, h, w, zs, pl, y, u, Ws.saves.kept(h, y, u, c, Ws.decides.of(h, w, y, u, c, g)), bg))(same.end(Of, s2, h0, c0, ds, h, w, zs, pl, y, p, x, ps, tt, Ws.saves.lands(h, p, x, b, i, la), bg)), o, z),
+          Sq.agree.trans(ts, Cd.St.bs(p), Cd.St.bs(y), L.Here.bs(h), pass(ts, L.Here.n(h), y, p, zs, ys, ps, tt, o, z), begins(h, ts, zs, ys, y, o, z, bg))))
+
+def did(-Of: So.Rel(), start: Mi.Start.touch(Of), decide: @+q: L.Way -> Mi.Decide.touch(Of, q), land: Land.touch(Of), sames: Mi.Same.law(Of) & Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +v: Cells(), +b: S.All, +i: N.Far, +n: Mm.Buffers, +ts: T.Touches(), +j: Nat,
   +pl: Mi.Place(Of, h0, c0, ds, h, w, D.Zones(L.Here.l(h), ds)), +fi: Yes(D.Deals.fine(ds)), +wi: Gc.And(I.Wide(h), Gc.Le(M.Turn.w(L.Here.t(h)), 64n)), +fo: Form(h, ds), +lt: Yes(Nat.is_lt(L.Here.l(h), j)), +o: Yes(Zo.Zones.are_apart(D.Zones(L.Here.l(h), ds), D.Zones(j, ds))), +z: Zo.Inside(ts, D.Zones(j, ds)), d: Ch.Did(h, w, v, b, i, n)) ->
   Sa.Agree(ts, n, L.Here.bs(h)):
   match d:
     case Tuple{+y, Tuple{+u, Tuple{+c, Tuple{+g, Tuple{+p, Tuple{+x, Tuple{Tuple{+ps, +ki}, Tuple{Tuple{+mo, +ta}, Tuple{+la, +nu}}}}}}}}}:
       +zs = {D.Zones(L.Here.l(h), ds) : Zo.Zones()}
-      +ys = {D.Zones(j, ds) : Zo.Zones()}
       +en = {(v, ((ki, mo), (ta, la))) : Wy.Ends(h, u, c, p, x, b, i)}
-      Sq.agree.trans(ts, n, Cd.St.bs(x), L.Here.bs(h), null(h, v, b, i, Cd.St.bs(x), n, ds, j, ts, lt, fi, wi, z, fo, nu),
-        Sq.agree.trans(ts, Cd.St.bs(x), Cd.St.bs(p), L.Here.bs(h), save(ts, L.Here.n(h), p, x, zs, ys, land(h0)(c0)(ds)(h)(w)(zs)(y)(u)(c)(p)(x)(b)(i)(pl)(g)(ps)(en), o, z),
-          Sq.agree.trans(ts, Cd.St.bs(p), Cd.St.bs(y), L.Here.bs(h), pass(ts, L.Here.n(h), y, p, zs, ys, ps, decide(L.Way.of(h, y))(h0)(c0)(ds)(h)(w)(zs)(y)(u)(c)(p)(x)(b)(i)(pl)(g)({==})(ps)(en), o, z),
-            begins(Of, start, h0, c0, ds, h, w, ts, ys, y, u, c, pl, o, z, g))))
+      did.with(Of, sames, land, h0, c0, ds, h, w, v, b, i, n, ts, j, zs, {==}, pl, fi, wi, fo, lt, o, z, y, u, c, g, p, x, ps, en, la, nu, begun(Of, start, h0, c0, ds, h, w, zs, y, u, c, pl, g), decide(L.Way.of(h, y))(h0)(c0)(ds)(h)(w)(zs)(y)(u)(c)(p)(x)(b)(i)(pl)(g)({==})(ps)(en))
 
 # LEMMA
-def kept(-R: De.Rel(), start: Mi.Start.touch(De.Of(R)), decide: @+q: L.Way -> Mi.Decide.touch(De.Of(R), q), land: Land.touch(De.Of(R))) -> Ag.Kept.law(De.Of(R)):
+def kept(-R: De.Rel(), start: Mi.Start.touch(De.Of(R)), decide: @+q: L.Way -> Mi.Decide.touch(De.Of(R), q), land: Land.touch(De.Of(R)), sames: Mi.Same.law(De.Of(R)) & Mi.Same.law(De.Of(R))) -> Ag.Kept.law(De.Of(R)):
   +h0 => +c0 => +ds => +h => +w => +v => +b => +i => +n => +ts => +j => +k => d => +lt => +z =>
     +fi = {fine(De.Of(R), h0, c0, ds, h, w, k) : Yes(D.Deals.fine(ds))}
-    did(De.Of(R), start, decide, land, h0, c0, ds, h, w, v, b, i, n, ts, j, ({==}, (k, bounds(De.Of(R), h0, c0, ds, h, w, k))), fi, wide(De.Of(R), h0, c0, ds, h, w, k), form(R, h0, c0, ds, h, w, k), lt, D.two(ds, L.Here.l(h), j, Sq.not.same(L.Here.l(h), j, lt), fi), z, d)
+    did(De.Of(R), start, decide, land, sames, h0, c0, ds, h, w, v, b, i, n, ts, j, ({==}, (k, bounds(De.Of(R), h0, c0, ds, h, w, k))), fi, wide(De.Of(R), h0, c0, ds, h, w, k), form(R, h0, c0, ds, h, w, k), lt, D.two(ds, L.Here.l(h), j, Sq.not.same(L.Here.l(h), j, lt), fi), z, d)
