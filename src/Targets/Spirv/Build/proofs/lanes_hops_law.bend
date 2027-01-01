@@ -218,7 +218,7 @@ def JumpTo(+a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +x: Ho.
 
 def jump.move(+a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, ev: I.Env, +xs: Md.Bytes(), +two: Nat, x: Ho.Spot, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, how: Isq.How, y: Ho.Spot, +c: Nt.Ins, h: JumpTo(a, q, ak, Env(ev, xs), two, x, d, v, d1, u, how, y, c)) -> JumpTo(a, q, ak, ev, two, x, d, v, d1, u, how, y, c):
   match ev x how y:
-    case I.Env{_, _, _, _, _, _, _, _, _} Ho.Spot{_, _, _, I.St{_, _, _}, _} Isq.How.jump{_} Ho.Spot{_, _, _, I.St{_, _, _}, _}:
+    case I.Env{_, _, _, _, _, _, _, _, _} Ho.Spot{_, _, _, I.St{_, _, _}, _} Isq.How.jump{_, _} Ho.Spot{_, _, _, I.St{_, _, _}, _}:
       h
     case I.Env{_, _, _, _, _, _, _, _, _} Ho.Spot{_, _, _, I.St{_, _, _}, _} Isq.How.goto{_, _} Ho.Spot{_, _, _, I.St{_, _, _}, _}:
       h

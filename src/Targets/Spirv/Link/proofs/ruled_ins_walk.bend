@@ -241,7 +241,7 @@ def Where(+nr: Ck.Rule, +w: Nt.Wd, +ev: I.Env, +st: I.St, +m: Mm.Buffers, +gs: L
 
 def word.with(how: Isq.How, +f: Nt.Fn, +some: Bool) -> {Hq.Hop.word(Hq.Hop{Isq.How.with(how, some), f}) == Hq.Hop.word(Hq.Hop{how, f}) : Nt.Wd}:
   match how:
-    case Isq.How.jump{_}:
+    case Isq.How.jump{_, _}:
       {==}
     case Isq.How.goto{_, _}:
       {==}
