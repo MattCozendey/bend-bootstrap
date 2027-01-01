@@ -456,8 +456,22 @@ def Above(d: S.Cpu) -> Data:
     case S.Cpu{_, _, _, sp, _}:
       {U32.is_eq(sp, 0) == False{} : Bool}
 
-def Rests(+g: Prog, +d: S.Cpu) -> Data:
-  Gc.And({Enters(g, d) == False{} : Bool}, Above(d))
+# the number k of an instruction that goes on in its function, and calls none: a load, a test whether two words are the same or whether they are not, and the status for the host
+def Exits.op(+k: U32) -> Data:
+  Gc.Alt({U32.and(k, 127) == Ma.Op.number(Ma.Op.load{}) : U32}, Gc.Alt({U32.and(k, 127) == Ma.Op.number(Ma.Op.eq{}) : U32}, {U32.and(k, 127) == Ma.Op.number(Ma.Op.host{}) : U32}))
+
+# The run of the program gave its result, or the driver has no more memory (Rt.collect returns at the depth 1). The machine is at the depth 0, in the code of Turn.out of ../../Link/impl.bend that says the status to the host
+def Exits(d: S.Cpu, +u: Mm.Buffers) -> Data:
+  match d:
+    case S.Cpu{pc, _, _, sp, _}:
+      Gc.And({sp == 0 : U32}, Hp.Ex(U32, k => Gc.And({Me.Read(u, 3, pc) == Some{k} : Maybe<&2, U32>}, Exits.op(k))))
+
+# behind a turn of the walk the machine is in the call, or on its way to the end of the turn of the host
+def Within.call(+d: S.Cpu, +u: Mm.Buffers) -> Data:
+  Gc.Alt(Above(d), Exits(d, u))
+
+def Rests(+g: Prog, +d: S.Cpu, +u: Mm.Buffers) -> Data:
+  Gc.And({Enters(g, d) == False{} : Bool}, Within.call(d, u))
 
 # not 0 when a helper gives up at this instruction: it writes a word of the arrays, or reads one that it does not have (Alone and Arrays of ../../Machine/group.bend)
 def Gives.out() -> Sh.Exp:
@@ -472,7 +486,7 @@ def Poor(l: Nat, +ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
       {Me.Exp.eval(Gives.out(), 0, ws, u) == Some{0} : Maybe<&2, U32>}
 
 def Inside(+l: Nat, +g: Prog, +vs: List<&2, U32>, +u: Mm.Buffers) -> Data:
-  Gc.And(Poor(l, vs, u), Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(vs, d), Rests(g, d))))
+  Gc.And(Poor(l, vs, u), Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(vs, d), Rests(g, d, u))))
 
 # A turn with a mark goes from the word pc to the word q and stays in its function: it is the mark of Rt.slide or Rt.scan, or the machine goes on where the instruction says (its word 3). The turn at the front of a block may also go
 # to the early copy of the block (Go.early of ../../Machine/group.bend): there the lane is at a new call, and no walk goes over it
@@ -503,7 +517,7 @@ def Back() -> Sh.Exp:
 
 # the turn that left ws and u went to a function, but by no jump that is sure, and back from no collection
 def Passes(+l: Nat, +ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
-  Gc.And(Poor(l, ws, u), Gc.And(Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(ws, d), Above(d))), Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})))
+  Gc.And(Poor(l, ws, u), Gc.And(Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(ws, d), Within.call(d, u))), Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})))
 
 # as Walk.go, once there is a fork no turn comes to a function of the program, and before it none by a jump that is sure: there the next call begins
 def Since.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: Halfs()) -> Data:

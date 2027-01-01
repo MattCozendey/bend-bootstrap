@@ -407,9 +407,9 @@ def calm.more(+a: Tr.Act, +c: Tr.Act, +q: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: 
 def calm.one(+g: N.Prog, +r: Tr.Acts(), +z: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: Tr.On(Con{T(), r}, g, z, v, d2, w, hs)) -> Calmed([T()], g, z, v):
   match h:
     case Inl{Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{s, o}, _}}}}}}:
-      (d1, (u, (Tr.Cat(gs, Nil{}), ((d1, (u, (gs, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inl{Tr.rests.in(g, d1, o)}))))
+      (d1, (u, (Tr.Cat(gs, Nil{}), ((d1, (u, (gs, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inl{Tr.rests.in(g, d1, u, o)}))))
     case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, Inl{o}}, _}}}}:
-      (d1, (u, (Nil{}, ((d1, (u, (Nil{}, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inl{Tr.rests.in(g, d1, o)}))))
+      (d1, (u, (Nil{}, ((d1, (u, (Nil{}, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inl{Tr.rests.in(g, d1, u, o)}))))
     case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, Inr{Tuple{_, Tuple{o, _}}}}, _}}}}:
       (d1, (u, (Nil{}, ((d1, (u, (Nil{}, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inr{o}))))
 
@@ -459,14 +459,14 @@ def free.of(+bs: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +zb: S.Cpu, +
 # No return of a collection
 # -------------------------
 
-def back.turn(-X: Type, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +d1: S.Cpu, +u1: Mm.Buffers, +gs1: N.Halfs(), +s: Tr.Step(T(), N.Prog.two(g), z, v, d, u, gs), +s1: Tr.Step(T(), N.Prog.two(g), z, v, d1, u1, gs1), +en: {N.Enters(g, d) == True{} : Bool}, +b: Tr.Backs(True{}, N.Prog.two(g), z, v), h: Tr.Calm(T(), g, z, v, d1)) -> X:
+def back.turn(-X: Type, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +d1: S.Cpu, +u1: Mm.Buffers, +gs1: N.Halfs(), +s: Tr.Step(T(), N.Prog.two(g), z, v, d, u, gs), +s1: Tr.Step(T(), N.Prog.two(g), z, v, d1, u1, gs1), +en: {N.Enters(g, d) == True{} : Bool}, +b: Tr.Backs(True{}, N.Prog.two(g), z, v), h: Tr.Calm(T(), g, z, v, d1, u1)) -> X:
   match h:
     case Inl{o}:
-      clash(X, g, d1, d, one.cpu(d1, u1, gs1, d, u, gs, Tr.step.one(T(), N.Prog.two(g), z, v, d1, u1, gs1, d, u, gs, s1, s)), en, Tr.rests.in(g, d1, o))
+      clash(X, g, d1, d, one.cpu(d1, u1, gs1, d, u, gs, Tr.step.one(T(), N.Prog.two(g), z, v, d1, u1, gs1, d, u, gs, s1, s)), en, Tr.rests.in(g, d1, u1, o))
     case Inr{Tuple{_, Tuple{_, k}}}:
       Tr.backs.not(X, N.Prog.two(g), z, v, b, k)
 
-def back.at(a: Tr.Act, -X: Type, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u1: Mm.Buffers, +gs1: N.Halfs(), +s1: Tr.Step(a, N.Prog.two(g), z, v, d1, u1, gs1), h: Return.at(a, g, z, v), k: Tr.Calm(a, g, z, v, d1)) -> X:
+def back.at(a: Tr.Act, -X: Type, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u1: Mm.Buffers, +gs1: N.Halfs(), +s1: Tr.Step(a, N.Prog.two(g), z, v, d1, u1, gs1), h: Return.at(a, g, z, v), k: Tr.Calm(a, g, z, v, d1, u1)) -> X:
   match a s1 h k:
     case Tr.Act.turn{} +s1 Tuple{+d, Tuple{+u, Tuple{+gs, Tuple{+s, Tuple{+en, +b}}}}} k:
       back.turn(X, g, z, v, d, u, gs, d1, u1, gs1, s, s1, en, b, k)
@@ -475,7 +475,7 @@ def back.at(a: Tr.Act, -X: Type, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d1: S.C
     case Tr.Act.host{_} _ h _:
       Empty.absurd(X, h)
 
-def out.calm(a: Tr.Act, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, h: Tr.Out(a, g, d1)) -> Tr.Calm(a, g, z, v, d1):
+def out.calm(a: Tr.Act, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Tr.Out(a, g, d1, u)) -> Tr.Calm(a, g, z, v, d1, u):
   match a h:
     case Tr.Act.turn{} h:
       Inl{h}
@@ -504,7 +504,7 @@ def returned.not(as: Tr.Acts(), -X: Type, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers,
     case Nil{} on h:
       returned.last(X, g, z, v, zh, vh, hh, on, b, h)
     case Con{+a, +r} Inl{Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{+s, o}, Tuple{_, i}}}}}}} Inl{k}:
-      back.at(a, X, g, z, v, d1, u, gs, s, k, out.calm(a, g, z, v, d1, o))
+      back.at(a, X, g, z, v, d1, u, gs, s, k, out.calm(a, g, z, v, d1, u, o))
     case Con{+a, +r} Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{+s, o}, i}}}} Inl{k}:
       back.at(a, X, g, z, v, d1, u, Nil{}, s, k, o)
     case Con{+a, +r} Inl{Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{+s, _}, Tuple{_, i}}}}}}} Inr{Tuple{+d2, Tuple{+u2, Tuple{+gs2, Tuple{s2, k}}}}}:
