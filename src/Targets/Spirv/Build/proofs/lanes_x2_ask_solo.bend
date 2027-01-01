@@ -71,7 +71,7 @@ def goes(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: 
   match h:
     case (+x, (+z, (+u, (+w, (+k, (+hs, (+a, ((+hq, +ha), (+h2, ((+h3, ((+o0, +v0), +h7)), (+h5, +h6))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (Fi.zero.at(128n, v, two, 44n, zv, {==}), (0, (Fi.zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
-      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (la, (False{}, ({==}, (Inl{{==}}, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), ({==}, (h5,
+      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (la, (False{}, ({==}, (Inl{{==}}, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (({==}, {==}), (h5,
         (count, (Fi.zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(Fi.zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{})))))))))))))))))))))))))))))
 
 def works(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +bs: Mm.Buffers,

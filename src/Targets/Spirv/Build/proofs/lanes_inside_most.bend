@@ -44,7 +44,7 @@ def alone(+bl: S.Blocks(), +c: Ss.Call, +bs: Mm.Buffers, h: We.Jobs.fell(bl, N.A
       K.ff(Empty, i)
 
 def Last(+two: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
-  We.Lex(We.After(two, a, 1n, bs), We.After(two, a, 1n, bs), We.No())
+  We.Lex(We.After(two, a, 2n, bs), We.After(two, a, 2n, bs), We.No())
 
 def Jobs(+bl: S.Blocks(), +two: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Gc.Alt(We.Jobs.fell(bl, a, We.Lost(a, bs), a, We.Lost(a, bs)), Last(two, a, bs))
