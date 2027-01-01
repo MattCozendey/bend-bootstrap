@@ -535,3 +535,13 @@ W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.b
     Why  Counterexample, by reading: the lane has 17 = 4, its last entry has the phase 5, and the record of this entry has a value. Leave.end writes 17 := 1 and nothing else. No clause of the state allows 17 = 1 with the phase 5: a task that runs has the phases 0, 1, 2 or 4, and a lane without a task has 17 = 0 or 4.
          Before its next turn the lane is thus in no state of lanes_now.bend, and the old law asked for one. In that turn it makes the same jump again, and the entry goes away.
     No dispatch ends between the two: the loop ends when the variable Run is 0, the pass that decides leaves Run 1, and only a turn (Group.turn, when Left is 0) puts 0 there, after its jump. Backs rests on the same fact.
+
+O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
+ O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
+    Why  Counterexample: a checked run that comes to a mark also runs the code from the words of the mark. Let the code store a forbidden word and return from its first words, and go round without end from the words of the mark.
+         Then the checked run has too few steps (it is not wrong), and the run itself ends with the forbidden word changed.
+ O2 wd.run of plain_sim_begin.bend (seen_col, seen_far), goes.hits of plain_lane_enter.bend and pass.jump of plain_lane_room_test.bend (seen_far): ONE MORE PREMISE, that the function has no mark. goes.run has it too, because it calls wd.run.
+    Why  Counterexample: f = rt 11 in a program that has it. Where no mark may be the checked run finds no function and is wrong, and the run of the code is not.
+    Who gives it: head.no of lane_enter.bend. The program has the scan and the slide under their names, their code does not begin with the question for room, and that of a function with a head does. So goes.eq and goes.pass have the same premises as before.
+ O3 Gone, for the same reason; nothing used them: go and fun (seen/own_tree_kit.bend), fn.run (seen/plain_rt_kit.bend), fix.ret, fix.none and fix.more (seen/sim_call.bend), gives and part.runs (seen/own_rt_list.bend), fun.code (plain_gc_steps.bend of seen_col and seen_far).
+    The same names with free. before them say it for a function without a mark.
