@@ -92,7 +92,7 @@ def scan(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +f: A.Fits(two), +h: Qu.Ride
 def solo.of(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +e: Mm.Buffers, +v: Mm.Buffers, +k: U32, +s1: {W.Size(v, 1) == Some{k} : Mu()}, +st: S.Control.is(v, 0, 0), sd: S.Cpu.stands(z, v), room: N.Room.now(m, x, 0n),
   +f: A.Fits(two), +rd: Qu.Rides(two, e, v), h: Ca.Walked(N.Prog{ps, n, y, top, two, ms}, c, m, x, hs, z, e)) -> Fi.Solo(ps, n, y, top, two, ms, c, m, x, v):
   (+x0, (+u, (+a, (+j, (+la, (r, w)))))) = h
-  (x0, (z, (u, (e, (m, (j, (hs, (a, (la, (r, (w, ((sd, ((Ri.high(two, e, v, 0n, 0, {==}, {==}, rd, st), st), Inr{Ri.three(two, e, v, rd)})), ((held(y, B.One(m, x), x, e, v, two, k, s1, f, rd), scan(two, e, v, f, rd)), room)))))))))))))
+  (x0, (z, (u, (e, (m, (j, (hs, (a, (la, (r, (w, ((sd, ((Ri.high(two, e, v, 0n, 0, {==}, {==}, rd, st), st), Inr{(Ri.three(two, e, v, rd), Inl{st})})), ((held(y, B.One(m, x), x, e, v, two, k, s1, f, rd), scan(two, e, v, f, rd)), room)))))))))))))
 
 def solo(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +e: Mm.Buffers, +v: Mm.Buffers, +k: U32, +s1: {W.Size(v, 1) == Some{k} : Mu()}, +st: S.Control.is(v, 0, 0), sd: S.Cpu.stands(z, v), room: N.Room.now(m, x, 0n),
   +f: A.Fits(two), +rd: Qu.Rides(two, e, v), h: Ca.Walk(N.Prog{ps, n, y, top, two, ms}, c, m, x, hs, z, e)) -> Fi.Solo(ps, n, y, top, two, ms, c, m, x, v):
