@@ -129,7 +129,7 @@ def next(+la: Bool, +nx: Bool, +w: Mm.Buffers, +g: Mm.Buffers, +x: Mm.Buffers, +
     case Inl{a}:
       Inl{a}
     case Inr{Tuple{a, Tuple{b, c}}}:
-      Inr{(grown(w, g, x, l, a), (b, unread(la, w, g, x, e, c)))}
+      Inr{(grown(w, g, x, l, a), (b, c))}
 
 # THE SAME BUFFER. The host sets the size of a buffer, and no more. So a buffer that is as long as before is the buffer of before
 # ---------------

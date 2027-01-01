@@ -1,0 +1,30 @@
+THE PACKAGES. P = src/Targets/Spirv/Build/proofs. "main" = the agents of the main session. Order inside a package is the order of work.
+
+1 TOUCH    All touch laws of lanes_stay_mine.bend, for Of := De.Of(De.Rel()) of lanes_stay_deal. First one lemma: from Stand, the memory that the lane l has in the cells of that moment (pieces, frames, records) is in D.Zones(l, ds); it goes over Links, the list of
+           Cells.step and Moved; base: lanes_stay_places. Then End.touch, Start.touch, Back.touch, Resume.touch, Decide.touch (by way q), Turn.touch (by deed q): control by Machine/proofs/flow.bend and flow_text.bend, memory by the lemma.
+           main keeps Kept.law (lanes_null_*) and the join (lanes_stay_*).
+2 LIMIT    The step of the nearest call with counted memory for ANY oks (kind.law of alone_law.bend, made by handover/inside/told.py with ROOTS in told_hand.py; the collector part is there: collect in lane_told.bend). From it Keeps.law (lanes_limit.bend), then
+           Limits.law (lanes_behind_goes.bend), Enough.law (lanes_solo_enough.bend), Memory.law (lanes_x2_laws.bend), Boots.memory.law (lanes_x2_begun.bend). Also the premise count(trees of the call) <= top (Pk.BodiesLocalsLe, Link/proofs/ins_step.bend), which room and joins need: do this small one FIRST.
+3 OWNER    The way `owner` of the seven ways, with Started and Start.law for l = 0 (texts in lanes_stay_ways.bend; parts in lanes_owner_*, lanes_first_*).
+4 IDLE     Start.law for l >= 1, and the way `idle` (parts in lanes_idle_*).
+5 ENTERS   The ways `enters` (the run is there, lanes_enter_*; After.law of lanes_enter_decides.bend is open) and `works`.
+6 AWAY     The way `away` (Runs.law and After.law of lanes_away_law.bend), then Back.at and Resume.at (lanes_stay_ways.bend).
+           For 3 to 6, tools that close a way: lanes_after_at, lanes_decide_counts, lanes_decide_rests, lanes_left_same, lanes_saves_on, lanes_again_on, lanes_again_off, and as examples lanes_left_* and lanes_again_law. main keeps the ways `leaves` and `ended`.
+7 HALTS    Ln.Halts.at with Epoch.stops (lanes_lane_named). Parts: lanes_halt_state, _watch, _heard, _run, _enter_*, _settle, _masked, lanes_grow_halt. The assembly is not begun. Then the kind `halts` in the form Kind.law of lanes_stay_kind.bend.
+8 WANTS    Ln.Wants.at (lanes_lane_named): the runs are in lanes_wants_pass and lanes_wants_blind. Then the kinds `wants`, `says` and `asks` in the form Kind.law.
+9 LEAVES   Kind.law of `leaves` with `parks` (Silent, Room.count, Asks.flat.no), then `returns` with `last`, then `again`; then Room.law (lanes_room) as an invariant. main keeps Shows.at, `fails`, and the blank offer.
+10 WALKS   The laws More that lanes_inside_more.bend names, for every turn of a walk (facts of ONE turn: test each clause for truth first), with two clauses more, only for l = 0: (g) in a lent first lane the high half of the count word is after the turn as before, or 0:
+           Is.Kept.zero(w, u1, U32.add(Lst.At(Nat.sub(S.Space.watch(s,0n),1n)),1)); (h) Sy.Ends(l, w, u1) of lanes_inside_stays. Then Gathers.law and Comes.law of lanes_inside_ahead.bend, then Steady.
+11 INSIDE  Halt.law of the five kinds of lanes_inside_step.bend (plain, arrays, bulk, pushes, inner; with lanes_halt_settle), then Bulk.law and Gave.law of lanes_inside_goes.bend (mostly impossible cases; "the head of the turn runs": tools in lanes_inside_quit and lanes_inside_mute), then
+           Past.law of lanes_place_law.bend (the walk of the kind skips). main keeps Step, Past and Enter of lanes_inside_goes.
+12 WATCHED The clause "behind a fork no later turn touches [w, w+960)": in seen_law/up.bend and seen_law/lane_law.bend the run of the body with Os.rule(Hk.Own(..)) is the run with the wide rule, or the block is wrong (Cm.Sub in Ke.round.up). Carry it to Is.next of
+           seen_law/lanes_block.bend and lanes_kept_rule.bend, then add it in lanes_kept_next_law.bend (you may edit these five files). Then Free.law of lanes_behind_goes.bend, which waits for it. Then: from one turn of Hops (Inside or Jump, lanes_hops.bend) to Turn.back 0, Unsure, or
+           Tr.Jumps(True). Then `Again` of lanes_turns.bend, Native side: the run of c that collects stands at c again, with Lane.tight and the trees take(i, zs).
+13 BEHIND  Trap.law and Halt.law (lanes_behind_goes.bend) for all kinds q at once if it is possible; then Leads.law, Heads.law and Puts.law of `calls`, then of `notes` (a `next` where buffer 1 changes in watch words). main keeps the kinds joins, pops, skips, and Odd.law.
+14 BEHIND2 Leads.law, Heads.law and Puts.law (lanes_behind_goes.bend) of `gets`, `collected`, `lates`, `learns`; then the own open of `beside` and `adopts` (their entries change).
+15 PARTS   The join lemma: Way to P with n1 turns, and from each P a Way to Q with n2 turns, give a Way to Q with n1+n2; then "a call in Turn.out runs to its return" from Ways.law as a premise. Then Asks.law, Said.law, Takes.law, First.law of lanes_done_parts.bend, in new files lanes_part_*.bend.
+           The instructions of Turn.out: Link/proofs/turn.bend. main keeps the engine (lanes_done_*).
+16 X2      Ways.law (lanes_ways.bend) from Ways.hops.law as a premise, new file lanes_ways_law.bend. Then Clear: from Hops(bs, ..) and Wy.Want.alone show Wy.Want.clear (lanes_hops_clear.bend). Then Says.law and Change.law of lanes_x2_ask.bend (lemmas: lanes_x2_talk, lanes_rank `begins`,
+           lanes_solo `switch`, lanes_solo_state). Then the checked runs of Rt.done, Rt.alloc, Rt.run and the count word of Rt.collect (the head of lanes_done_parts.bend says what each needs). main keeps Ways.hops.law and Steps.law.
+
+With main: Works.host.law and the top join (x2), Ways.hops.law, Turns.law, Kept.law, the engine of Done.law, Shows.at, leaves, ended, Step of inside, joins.
