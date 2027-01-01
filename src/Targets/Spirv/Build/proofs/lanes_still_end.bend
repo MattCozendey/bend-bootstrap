@@ -268,18 +268,18 @@ def goes(-p: Data, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Si
     case (+s, (a, b)):
       (s, (Q.control.at(False{}, r, two, v, u, 0n, s, m, {==}, {==}, a), b))
 
-def fit(-p: Data, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +a: S.All, +m: Q.Sim(False{}, r, two, v, u), h: N.Asks.fit(p, a, v)) -> N.Asks.fit(p, a, u):
+def fit(-p: Data, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +a: S.All, +m: Q.Sim(False{}, r, two, v, u), h: N.Asks.fit(p, two, a, v)) -> N.Asks.fit(p, two, a, u):
   match h:
     case Inl{x}:
       Inl{goes(p, r, two, v, u, m, x)}
-    case Inr{x}:
-      Inr{x}
+    case Inr{Tuple{x, Tuple{+y, Tuple{d, e}}}}:
+      Inr{(x, (y, (Q.link.at(False{}, r, two, v, u, 49n, y, m, {==}, {==}, d), e)))}
 
 # the question, and that it fits the program
 def Asked(-p: Data, +two: Nat, +a: S.All, +cs: Mm.Buffers) -> Data:
-  Gc.And(N.Question.now(cs, two), N.Asks.fit(p, a, cs))
+  Gc.And(N.Question.now(cs, two), N.Asks.fit(p, two, a, cs))
 
-def asked(-p: Data, l: Nat, +r: Bool, +two: Nat, +a: S.All, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, two, bs, cs), t: Gc.Alt(Gc.Le(1n, l), Asked(p, two, a, cs)), h: Gc.And(Ln.Either.lane(l, Ln.Question.open(bs, two), N.Question.now(bs, two)), N.Asks.fit(p, a, bs))) -> Asked(p, two, a, cs):
+def asked(-p: Data, l: Nat, +r: Bool, +two: Nat, +a: S.All, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, two, bs, cs), t: Gc.Alt(Gc.Le(1n, l), Asked(p, two, a, cs)), h: Gc.And(Ln.Either.lane(l, Ln.Question.open(bs, two), N.Question.now(bs, two)), N.Asks.fit(p, two, a, bs))) -> Asked(p, two, a, cs):
   match l n t h:
     case 0n _ Inl{x} _:
       K.ff((Asked(p, two, a, cs)), x)

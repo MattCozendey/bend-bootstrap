@@ -333,12 +333,15 @@ J12 N.Lane.goes.far (lanes_now.bend), a lane on its way from a call: MORE IS SAI
          (Arrives, Near, Fits, Code.there, Before read other words), and N.Loaded is false after the dispatch.
     Is it so in the machine? By reading: a turn writes the word 34 only with the answer of the host, which is the number of pages that there are then, and the memory does not get shorter. Done.law must give it at the call.
     Judged with it, 0 refused: lanes_arrives_real 1949 (the state there has it), lanes_solo 2250, _solo_on 2898, _solo_came 2776, _solo_turns 2270, _solo_first 2511.
- J16 N.Goes and N.Asks.fit (lanes_now.bend), what the host is asked for between two calls: MORE IS SAID of the status 6.
-    old  Goes(bs)          the status is 0, 4, 5 or 6                       Asks.fit(a, bs)     = Goes(bs), or the task is at its last call
-    new  Goes(p, bs)       the status is 0, 4, 5, or it is 6 and p          Asks.fit(p, a, bs)  = Goes(p, bs), or the task is at its last call            The states take p = Turn.stuck(t) = Stuck(g, s): Flow comes from s to Step.stuck in some number of steps
+ J16 N.Goes and N.Asks.fit (lanes_now.bend), what the host is asked for between two calls: MORE IS SAID of the status 6, and of the last call.
+    old  Goes(bs)          the status is 0, 4, 5 or 6                       Asks.fit(a, bs)          = Goes(bs), or the task is at its last call (Is.over)
+    new  Goes(p, bs)       the status is 0, 4, 5, or it is 6 and p          Asks.fit(p, two, a, bs)  = Goes(p, bs), or Lasts(two, a, bs): Is.over(a), and the mode is none or new
+         The states take p = Turn.stuck(t) = Stuck(g, s): Flow comes from s to Step.stuck in some number of steps.
     Why  the status 6 says to the host that the program is stuck, and the run ends with no result. The old text allowed 6 at each state, so nobody could say that Flow has no result either. By reading: a program that applies a value that is no function, after an input.
-    Stuck was in lanes_boots.bend, for the turns before the first call; now it is in lanes_now.bend. Who gives it: the turn that writes the status 6 (kind `fails`), open. All other lemmas pass p on.
-    Judged with it, on the base and local/room 15c372a52: lanes_close 3383, _waits_open 4000, _solo 2251, _boots 3750, _x2_serve 8331 found, 0 refused. lanes_end_law 6534, _quits_off 8253, _joins_opens 6403, _inside_open 6151, _first 3298: refused only
+         The mode: with the old text the first lane may stop the lanes at the last call, with the status 6. Then neither the program goes on nor the turn is over (Ends of lanes_over.bend). No machine has it: Done.task says the mode none or new at the last call.
+    La.Ends of lanes_over.bend says N.Goes(Stuck) too, where it had 0, 4, 5 alone. So Over.law of lanes_boots_turn.bend, a premise, is gone: LEMMA ends of lanes_over.bend proves it.
+    Stuck was in lanes_boots.bend, for the turns before the first call; now it is in lanes_now.bend. Who gives it: the turn that writes the status 6 (kind `fails`), open. Lasts: the maker of the state at the last call, from Done.mode. All other lemmas pass both on.
+    Judged with it, on the base and local/room 15c372a52: lanes_over 3148, _close 3386, _waits_open 4001, _solo 2251, _boots 3750, _x2_serve 8331 found, 0 refused. lanes_end_law 6535, _quits_off, _joins_opens, _inside_open, _first: refused only
          where Root.now and Works.now say more since local/room (lanes_still_first, _still_end, _rest_first, _rest_join, _inside_stop, works of _first).
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)

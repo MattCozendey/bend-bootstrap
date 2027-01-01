@@ -174,17 +174,25 @@ def zeroth(l: Nat, +g: N.Prog, +cs: S.Cells, +ps: Re.Spots(), +u: Mm.Buffers, +w
     case 1n++i k:
       word.far(g, i, cs, ps, u, w, 0n, x, {==}, k, h)
 
-def fit(-p: Data, +g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Re.Spots(), +a: S.All, +u: Mm.Buffers, +w: Mm.Buffers, k: Wrote(g, l, cs, ps, u, w), h: N.Asks.fit(p, a, u)) -> N.Asks.fit(p, a, w):
+# the mode
+def moded(l: Nat, +g: N.Prog, +cs: S.Cells, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +x: U32, k: Wrote(g, l, cs, ps, u, w), h: S.Link.is(u, N.Prog.two(g), G.At.mode(), x)) -> S.Link.is(w, N.Prog.two(g), G.At.mode(), x):
+  match l k:
+    case 0n k:
+      link(g, cs, ps, u, w, G.At.mode(), x, {==}, {==}, k, h)
+    case 1n++i k:
+      link.far(g, i, cs, ps, u, w, U32.to_nat(G.At.mode()), x, {==}, k, h)
+
+def fit(-p: Data, +g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Re.Spots(), +a: S.All, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, ps, u, w), h: N.Asks.fit(p, N.Prog.two(g), a, u)) -> N.Asks.fit(p, N.Prog.two(g), a, w):
   match h:
     case Inl{Tuple{+x, Tuple{b, c}}}:
       Inl{(x, (zeroth(l, g, cs, ps, u, w, x, k, b), c))}
-    case Inr{o}:
-      Inr{o}
+    case Inr{Tuple{x, Tuple{+y, Tuple{d, e}}}}:
+      Inr{(x, (y, (moded(l, g, cs, ps, u, w, y, k, d), e)))}
 
 def Rest(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +wd}:
-      Gc.And(Gc.And(L.Either.lane(l, L.Question.open(bs, N.Prog.two(g)), N.Question.now(bs, N.Prog.two(g))), N.Asks.fit(N.Stuck(g, s), a, bs)), Gc.And(L.Either.lane(l, Unit, N.Lane.link(bs, N.Prog.two(g), l, G.At.epoch(), e)), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, wd}, bs))))
+      Gc.And(Gc.And(L.Either.lane(l, L.Question.open(bs, N.Prog.two(g)), N.Question.now(bs, N.Prog.two(g))), N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, bs)), Gc.And(L.Either.lane(l, Unit, N.Lane.link(bs, N.Prog.two(g), l, G.At.epoch(), e)), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, wd}, bs))))
 
 def rest(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +b: S.All, +cs: S.Cells, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, ps, u, w), +z: Zero(l, u, w), h: Rest(N.Turn{g, q, s, r, e, wd}, l, w0, b, u)) -> Rest(N.Turn{g, q, s, r, e, wd}, l, w0, b, w):
   match h:

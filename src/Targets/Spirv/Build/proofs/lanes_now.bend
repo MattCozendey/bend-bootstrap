@@ -1854,11 +1854,15 @@ def Goes(-p: Data, +bs: Mm.Buffers) -> Data:
 def Is.over(+a: S.All) -> Data:
   Hp.Ex(Fl.Val, v => {a == Alone(Ss.Call.done{v}, None{}) : S.All})
 
-def Asks.fit(-p: Data, +a: S.All, +bs: Mm.Buffers) -> Data:
-  Gc.Alt(Goes(p, bs), Is.over(a))
+# the last call, and the mode is none or new, as Done.task says: no lane stops then
+def Lasts(+two: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
+  Gc.And(Is.over(a), Hp.Ex(U32, m => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}))))
+
+def Asks.fit(-p: Data, +two: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
+  Gc.Alt(Goes(p, bs), Lasts(two, a, bs))
 
 def Between.far(+i: Maybe<&2, Far>, +t: Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
-  Gc.And(Between.lanes.far(i, t, a, bs), Gc.And(Loaded(t, bs), Asks.fit(Turn.stuck(t), a, bs)))
+  Gc.And(Between.lanes.far(i, t, a, bs), Gc.And(Loaded(t, bs), Asks.fit(Turn.stuck(t), Turn.two(t), a, bs)))
 
 def Between(+t: Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   Between.far(None{}, t, a, bs)
@@ -2048,7 +2052,7 @@ def Question.now(+bs: Mm.Buffers, +two: Nat) -> Data:
       Gc.And(Gc.Alt({s == 0 : U32}, S.Control.is(bs, 5, 0)), Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0)))))))))))))
 
 def Within.lanes.far(+i: Maybe<&2, Far>, +t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.Alt(Mid.on.far(i, t, o, w0, a, bs), Gc.Alt(Mid.off.far(i, t, o, w0, a, bs), Mid.stop.far(i, t, o, w0, a, bs))), Said.first(o, Gc.And(Question.now(bs, Turn.two(t)), Asks.fit(Turn.stuck(t), a, bs))))
+  Gc.And(Gc.Alt(Mid.on.far(i, t, o, w0, a, bs), Gc.Alt(Mid.off.far(i, t, o, w0, a, bs), Mid.stop.far(i, t, o, w0, a, bs))), Said.first(o, Gc.And(Question.now(bs, Turn.two(t)), Asks.fit(Turn.stuck(t), Turn.two(t), a, bs))))
 
 def Within.lanes(+t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Within.lanes.far(None{}, t, o, w0, a, bs)

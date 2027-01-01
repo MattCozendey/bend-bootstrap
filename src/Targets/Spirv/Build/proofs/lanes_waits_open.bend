@@ -53,7 +53,7 @@ def T(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat) -> N.Tur
 # x: the state before the pass. cs: its memory with the words of the lane that the pass did not write
 def Home(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Gc.Le(2n+k, wd), Gc.Le(w0, 64n)), Gc.And(M.Fits(d, N.Prog.two(g), wd, bs), Gc.And(Sv.Twin(cs, bs), Gc.And(La.Echoed(H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{vs, bs}), Gc.And(N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e),
-    Gc.And(We.Near(most, j), Gc.And(La.Since(H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), cs), Gc.And(N.Loaded(T(g, q, s, c, e, wd), cs), Gc.And(N.Question.now(cs, N.Prog.two(g)), N.Asks.fit(N.Stuck(g, s), a, cs))))))))))
+    Gc.And(We.Near(most, j), Gc.And(La.Since(H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), cs), Gc.And(N.Loaded(T(g, q, s, c, e, wd), cs), Gc.And(N.Question.now(cs, N.Prog.two(g)), N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, cs))))))))))
 
 # The two memories
 # ----------------
@@ -97,12 +97,12 @@ def over(+a: S.All, +k: Nat, +n: Nat, h: N.Is.over(a)) -> N.Is.over(Gv.All.give(
     case Tuple{+v, +e}:
       (v, (%Equal.sym(S.All, a, N.Alone(Ss.Call.done{v}, None{}), e) : {Gv.All.give(1n+k, n, _) == N.Alone(Ss.Call.done{v}, None{}) : S.All}; {==}))
 
-def asks(-p: Data, +a: S.All, +k: Nat, +n: Nat, +w: Mm.Buffers, h: N.Asks.fit(p, a, w)) -> N.Asks.fit(p, Gv.All.give(1n+k, n, a), w):
+def asks(-p: Data, +two: Nat, +a: S.All, +k: Nat, +n: Nat, +w: Mm.Buffers, h: N.Asks.fit(p, two, a, w)) -> N.Asks.fit(p, two, Gv.All.give(1n+k, n, a), w):
   match h:
     case Inl{x}:
       Inl{x}
-    case Inr{x}:
-      Inr{over(a, k, n, x)}
+    case Inr{Tuple{x, m}}:
+      Inr{(over(a, k, n, x), m)}
 
 # The state after it
 # ------------------
@@ -110,11 +110,11 @@ def asks(-p: Data, +a: S.All, +k: Nat, +n: Nat, +w: Mm.Buffers, h: N.Asks.fit(p,
 def Kinds(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +b: S.All, +j: N.Far, +w: Mm.Buffers) -> Data:
   Gc.Alt(La.Open.on.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w), Gc.Alt(La.Open.off.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w), La.Open.stop.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w)))
 
-def far(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +a: S.All, +j: N.Far, +n: Nat, +cs: Mm.Buffers, +w: Mm.Buffers, +h0: Gc.Le(w0, 64n), +ep: N.Lane.link(w, N.Prog.two(g), 1n+k, G.At.epoch(), e), +ld: N.Loaded(T(g, q, s, c, e, wd), cs), +qs: N.Question.now(cs, N.Prog.two(g)), +ak: N.Asks.fit(N.Stuck(g, s), a, cs), r: F.Rest(N.Prog.two(g), cs, w), +st: Kinds(g, q, s, c, e, wd, k, w0, Gv.All.give(1n+k, n, a), j, w)) ->
+def far(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +a: S.All, +j: N.Far, +n: Nat, +cs: Mm.Buffers, +w: Mm.Buffers, +h0: Gc.Le(w0, 64n), +ep: N.Lane.link(w, N.Prog.two(g), 1n+k, G.At.epoch(), e), +ld: N.Loaded(T(g, q, s, c, e, wd), cs), +qs: N.Question.now(cs, N.Prog.two(g)), +ak: N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, cs), r: F.Rest(N.Prog.two(g), cs, w), +st: Kinds(g, q, s, c, e, wd, k, w0, Gv.All.give(1n+k, n, a), j, w)) ->
   La.Open.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, Gv.All.give(1n+k, n, a), w):
   match r:
     case Tuple{+m, Tuple{_, +sh}}:
-      ((st, (Se.question(False{}, N.Prog.two(g), cs, w, m, qs), asks(N.Stuck(g, s), a, k, n, w, Se.fit(N.Stuck(g, s), False{}, N.Prog.two(g), cs, w, a, m, ak)))), (ep, (h0, F.loaded(g, q, s, Me.Bit(c), e, wd, cs, w, m, sh, ld))))
+      ((st, (Se.question(False{}, N.Prog.two(g), cs, w, m, qs), asks(N.Stuck(g, s), N.Prog.two(g), a, k, n, w, Se.fit(N.Stuck(g, s), False{}, N.Prog.two(g), cs, w, a, m, ak)))), (ep, (h0, F.loaded(g, q, s, Me.Bit(c), e, wd, cs, w, m, sh, ld))))
 
 def fits(+d: M.Disp, +two: Nat, +wd: Nat, +cs: Mm.Buffers, +w: Mm.Buffers, r: F.Rest(two, cs, w), h: M.Fits(d, two, wd, cs)) -> M.Fits(d, two, wd, w):
   match r:

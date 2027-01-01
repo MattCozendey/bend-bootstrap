@@ -248,7 +248,7 @@ def question(+ix: Maybe<&2, N.Far>, +t: N.Turn, +w0: Nat, +a: S.All, +yb: Mm.Buf
     case ((_, (x, _)), _):
       x
 
-def fits.host(+ix: Maybe<&2, N.Far>, +t: N.Turn, +w0: Nat, +a: S.All, +yb: Mm.Buffers, h: Lane.Open.far(ix, t, 0n, w0, a, yb)) -> N.Asks.fit(N.Turn.stuck(t), a, yb):
+def fits.host(+ix: Maybe<&2, N.Far>, +t: N.Turn, +w0: Nat, +a: S.All, +yb: Mm.Buffers, h: Lane.Open.far(ix, t, 0n, w0, a, yb)) -> N.Asks.fit(N.Turn.stuck(t), N.Turn.two(t), a, yb):
   match h:
     case ((_, (_, x)), _):
       x
