@@ -1,4 +1,5 @@
 import Base
+import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
@@ -15,8 +16,10 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Shader/proofs/meaning.bend as Me
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ../../../../Shared/proofs/order.bend as Od
 import ./lanes_walk_reads.bend as Wr
 import ../../Machine/proofs/host/rule.bend as Ru
+import ../../Machine/proofs/host/model.bend as Md
 
 # The way of a lane, and what holds at each step of it
 # ====================================================
@@ -57,7 +60,7 @@ def Cpu.pc(d: S.Cpu) -> U32:
     case S.Cpu{pc, _, _, _, _}:
       pc
 
-# What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
+# No turn of a helper is one at which it gives up (Poor). What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
 # than the first one has no host
 def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
@@ -66,7 +69,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
     case Con{Tr.Act.host{+w}, rest}:
       Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w)), Hosted(rest, b, l, two, d, w)))
     case Con{Tr.Act.turn{}, rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, l, two, d1, u)))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Tr.Poor(l, two, d, v)), Hosted(rest, False{}, l, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
       Gc.And(Fo.Stays(v, d, d1), Hosted(rest, False{}, l, two, d1, u))
 
@@ -171,3 +174,71 @@ def Says(as: Tr.Acts(), +old: Nat, +waits: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +
     case Con{+a, +rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), Is.more(rest), waits, q, two, d, v, d1, u),
         Gc.And(Places.same(ps, v, u), Hp.Ex(Bool, b => Gc.And(Waits(a, waits, v, u, b), Says(rest, Nat.sub(old, 1n), b, q, ps, two, d1, u)))))))))
+
+# The host's side
+# ---------------
+
+# LEMMA: what N.Served says of a step of the host gives the answers of Hosted
+def cap(+q: U32, h: {U32.is_lt(q, 65536) == True{} : Bool}) -> {U32.is_le(q, Md.Cap(Gr.U(N.Pages.most()))) == True{} : Bool}:
+  Od.lt.le(q, 65536, h)
+
+def count(+v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +q: U32, o: Gc.Alt({b == 1 : U32}, {b == 2 : U32}), h: Gc.Alt(S.Control.is(w, N.Served.count(b), q), N.Word.stays(v, w, N.Served.count(b)))) -> Gc.Alt(S.Control.is(w, Fo.Count(b), q), Fo.Word.same(v, w, Fo.Count(b))):
+  match o:
+    case Inl{+e}:
+      +f = Equal.sym(U32, b, 1, e)
+      %f : Gc.Alt(S.Control.is(w, Fo.Count(_), q), Fo.Word.same(v, w, Fo.Count(_)))
+      %e : Gc.Alt(S.Control.is(w, N.Served.count(_), q), N.Word.stays(v, w, N.Served.count(_)))
+      h
+    case Inr{+e}:
+      +f = Equal.sym(U32, b, 2, e)
+      %f : Gc.Alt(S.Control.is(w, Fo.Count(_), q), Fo.Word.same(v, w, Fo.Count(_)))
+      %e : Gc.Alt(S.Control.is(w, N.Served.count(_), q), N.Word.stays(v, w, N.Served.count(_)))
+      h
+
+def granted(+v: Mm.Buffers, +w: Mm.Buffers, h: N.Served.pages(v, w)) -> Fo.Granted(Gr.U(N.Pages.most()), v, w):
+  (+b, (+y, (+p, (+q, ((+o, ws), ((a, (+lt, sz)), ((w4, (w5, c)), m))))))) = h
+  (b, (y, (p, (q, ((o, ws), ((a, (lt, sz)), ((w4, (w5, count(v, w, b, q, o, c))), (cap(q, lt), m))))))))
+
+def asked(+v: Mm.Buffers, +w: Mm.Buffers, h: Gc.Alt(S.Control.is(v, 0, 0), N.Served.pages(v, w))) -> Gc.Alt(S.Control.is(v, 0, 0), Fo.Granted(Gr.U(N.Pages.most()), v, w)):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{g}:
+      Inr{granted(v, w, g)}
+
+def memory.of(+v: Mm.Buffers, +w: Mm.Buffers, +p: U32, +q: U32, +lt: {U32.is_lt(q, 65536) == True{} : Bool}, h: Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(N.Word.stays(v, w, 34), S.Control.is(w, 34, q))), Gc.And(S.Yes(U32.is_le(p, q)), Gc.Alt(S.Control.is(w, 34, q), N.Pages.asked(v, w))))) ->
+  Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(Fo.Word.same(v, w, 34), S.Control.is(w, 34, q))), Gc.And(Gc.Alt(S.Control.is(w, 34, q), Gc.And(Fo.Wants(v), Fo.Word.same(v, w, 34))), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(Gr.U(N.Pages.most()))) == True{} : Bool}))):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{Tuple{le, a}}:
+      Inr{(a, (le, cap(q, lt)))}
+
+def memory(+v: Mm.Buffers, +w: Mm.Buffers, h: N.Served.memory(v, w)) -> Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Fo.Pages(v, 1, p), Fo.Pages(w, 1, q)),
+  Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(Fo.Word.same(v, w, 34), S.Control.is(w, 34, q))), Gc.And(Gc.Alt(S.Control.is(w, 34, q), Gc.And(Fo.Wants(v), Fo.Word.same(v, w, 34))), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(Gr.U(N.Pages.most()))) == True{} : Bool})))))):
+  (+p, (+q, ((a, (+lt, sz)), m))) = h
+  (p, (q, ((a, (lt, sz)), memory.of(v, w, p, q, lt, m))))
+
+# LEMMA
+def answers(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: N.Served(l, v, w)) -> Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w):
+  match l h:
+    case 0n Tuple{a, Tuple{b, m}}:
+      (asked(v, w, a), (b, memory(v, w, m)))
+    case 1n+_ h0:
+      h0
+
+# The watched words
+# -----------------
+
+# The watched words from a on hold the trees zs, in the memory of the lane and the shown cells: as S.Watched.at. Lane.tight does not say it, since there a word may hold a tree in any place where the lane does not write
+def Watch.holds(zs: Gc.Tree, +m: Bl.Words(), +y: S.Lay, +shown: Bl.Spots(), +a: Nat) -> Data:
+  match zs:
+    case Gc.Tree.con{x, rest}:
+      Gc.And(S.Holds(m, y, shown, x, Nt.Mem.get(m, a)), Watch.holds(rest, m, y, shown, 1n+a))
+    case _:
+      Unit
+
+def Cells.shown(cs: S.Cells) -> Bl.Spots():
+  match cs:
+    case S.Cells{_, shown, _, _}:
+      shown

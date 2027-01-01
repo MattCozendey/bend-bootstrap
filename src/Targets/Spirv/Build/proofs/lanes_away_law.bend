@@ -93,7 +93,7 @@ def go.turns(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, g: Turns(h, vs, bs), after
 def go.home(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, g: Home(h, vs, bs), after: After(h, vs, bs)) -> La.Decided(h, Me.St{vs, bs}):
   match g:
     case Tuple{+ys, Tuple{+cs, Tuple{Tuple{Tuple{+go, +ru}, Tuple{+a, Tuple{+lt, Tuple{+wa, +sp}}}}, Tuple{+l0, +ch}}}}:
-      (Me.St{ys, cs}, (((1, (ru, {==})), go), Inr{backs(h, ys, cs, a, lt, wa, l0, ch, sp, after(Me.St{ys, cs})(go)(True{})(run.of(11, ys, a)))}))
+      (Me.St{ys, cs}, (((1, (ru, {==})), go), Inr{Inl{backs(h, ys, cs, a, lt, wa, l0, ch, sp, after(Me.St{ys, cs})(go)(True{})(run.of(11, ys, a)))}}))
 
 def now.of(+q: Bool, +h: La.Here, +y: Me.St, s: Now(q, h, y)) -> Ll.Now(q, h, y):
   match s:

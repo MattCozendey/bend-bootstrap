@@ -65,5 +65,5 @@ def start(+bp: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
     St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, cs)), bs)):
   +lk = Sl.Slice.links(two)
   +ds = Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(lk), hp, tp, st, lm, nb, cs)
-  ((scan(es, b, q, g, t, m, b3, b0, two, hp, tp, st, lm, nb, cs, bs, k, ct, t0, tc, h), ((Sv.cpu(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds, bs, k, t1), pl), Sv.sees(two, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds, bs, k, t0, t1))),
+  ((scan(es, b, q, g, t, m, b3, b0, two, hp, tp, st, lm, nb, cs, bs, k, ct, t0, tc, h), ((Sv.cpu(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds, bs, k, t1), pl), Nc.seen(l, two, St.After(ds, bs), St.After(Sv.Writes(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds), bs), Sv.sees(two, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds, bs, k, t0, t1)))),
     (call, ((Gk.more.refl(shown2), Gk.same.refl(Con{Se.Bottom(), shown2}, mm)), (noted, words))))

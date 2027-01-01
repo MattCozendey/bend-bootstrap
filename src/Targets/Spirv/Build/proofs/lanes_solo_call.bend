@@ -49,7 +49,7 @@ def Words() -> Data:
 
 # the machine was at the call c, in the memory m and x, and is at z and v now. hs: the forks since then. la: whether an answer of the host waits for the next turn
 def Walk(+g: N.Prog, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Hp.Ex(S.Cpu, x0 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, j => Hp.Ex(Bool, la => Gc.And(Gc.And(N.Scan.none(u, N.Prog.two(g)), N.Prog.calls(g, 0n, c, w, x0, u, B.One(m, x), x)), N.Since(j, g, x0, u, z, v, la, hs)))))))
+  Hp.Ex(S.Cpu, x0 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, j => Hp.Ex(Bool, la => Gc.And(Gc.And(N.Scan.none(u, N.Prog.two(g)), N.Prog.calls(g, 0n, c, w, x0, u, B.One(m, x), x)), N.Since(j, 0n, g, x0, u, z, v, la, hs)))))))
 
 # the memory of the lane at the call: it has its places in the memory that there is now, and this has the bottom frame
 def Places(g: N.Prog, +m: Words(), +x: S.Space, +v: Mm.Buffers) -> Data:
@@ -75,7 +75,7 @@ def Stands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> D
 
 # The same, and no answer of the host waits: so it is at a call, and behind each turn
 def Walk.read(+g: N.Prog, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Hp.Ex(S.Cpu, x0 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, j => Gc.And(Gc.And(N.Scan.none(u, N.Prog.two(g)), N.Prog.calls(g, 0n, c, w, x0, u, B.One(m, x), x)), N.Since(j, g, x0, u, z, v, False{}, hs))))))
+  Hp.Ex(S.Cpu, x0 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, j => Gc.And(Gc.And(N.Scan.none(u, N.Prog.two(g)), N.Prog.calls(g, 0n, c, w, x0, u, B.One(m, x), x)), N.Since(j, 0n, g, x0, u, z, v, False{}, hs))))))
 
 def Fresh(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Data:
   Gc.And(S.Placed(z), Hp.Ex(Ss.Call, c => Hp.Ex(Words(), m => Hp.Ex(S.Space, x => Hp.Ex(N.Halfs(), hs => Hp.Ex(Mm.Buffers, e => Gc.And(Gc.And(Calls(g, s, c), Gc.And(Space(g, fx, m, x), Gc.And(Places(g, m, x, e), Walk.read(g, c, m, x, hs, z, e)))), Qu.Rides(N.Prog.two(g), e, v))))))))
@@ -95,7 +95,7 @@ def cpu.self(c: S.Cpu, +two: U32) -> S.Vars.cpu(S.Cpu.vars(c, two), c):
 def entered(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, p: S.Placed(z), h: B.Arrives(g, fx, s, z, v)) -> Fresh(g, fx, s, z, v):
   match g p h:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} p Tuple{+c, Tuple{Tuple{+k, comes}, Tuple{held, Tuple{good, Tuple{_, Tuple{scan, Tuple{+m, Tuple{+x, Tuple{+w, Tuple{calls, Tuple{Tuple{fine, places}, Tuple{order, rest}}}}}}}}}}}}:
-      (p, (c, (m, (x, (Nil{}, (v, ((((k, comes), (held, good)), ((fine, (order, rest)), (places, (z, (v, (w, (0n, ((scan, calls), Si.start(N.Prog{bs, n, y, top, two, ms}, z, v, cpu.self(z, Gr.U(two))))))))))), Inl{{==}})))))))
+      (p, (c, (m, (x, (Nil{}, (v, ((((k, comes), (held, good)), ((fine, (order, rest)), (places, (z, (v, (w, (0n, ((scan, calls), Si.start(0n, N.Prog{bs, n, y, top, two, ms}, z, v, cpu.self(z, Gr.U(two))))))))))), Inl{{==}})))))))
 
 # LEMMA
 def enter(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, p: S.Placed(z), h: B.Arrives(g, fx, s, z, v)) -> Stands(g, fx, s, z, v):
@@ -106,11 +106,11 @@ def enter(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, p: S.
 
 # the turn has no fork, and it comes to no function of the program, or it is not sure to come to the next call (Free)
 def Plain(+g: N.Prog, +hs: N.Halfs(), +ws: B.Vars(), +w: Mm.Buffers) -> Data:
-  Gc.And({hs == Nil{} : N.Halfs()}, Gc.And({N.Turn.half(ws, w) == Nil{} : N.Halfs()}, Si.Free(g, ws, w)))
+  Gc.And({hs == Nil{} : N.Halfs()}, Gc.And({N.Turn.half(ws, w) == Nil{} : N.Halfs()}, Si.Free(0n, g, ws, w)))
 
 # the turn went from v to ws, y and w. It stays in the call: the bottom frame is as it was, and once there is a fork the machine comes to no function of the program
 def Stays(+g: N.Prog, +m: Words(), +x: S.Space, +hs: N.Halfs(), +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers) -> Data:
-  Gc.And(Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), Gc.Alt(Plain(g, hs, ws, w), {N.Enters(g, y) == False{} : Bool}))
+  Gc.And(Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y)))
 
 # when the turn asks for pages (4), it is for the memory or for the arrays, and the high half of the answer is 0
 def Pages(+q: U32, +w: Mm.Buffers) -> Data:
@@ -162,33 +162,42 @@ def full.vars(c: S.Cpu, +two: U32) -> Gt.Full(S.Cpu.vars(c, two)):
       {==}
 
 # the same for a turn without a fork
-def free.move(+g: N.Prog, +ws: B.Vars(), +xs: B.Vars(), +w: Mm.Buffers, +e: {Ts.Only(ws, Tk.More()) == Ts.Only(xs, Tk.More()) : B.Vars()}, h: Si.Free(g, ws, w)) -> Si.Free(g, xs, w):
+def free.move(+g: N.Prog, +ws: B.Vars(), +xs: B.Vars(), +w: Mm.Buffers, +e: {Ts.Only(ws, Tk.More()) == Ts.Only(xs, Tk.More()) : B.Vars()}, h: Si.Free(0n, g, ws, w)) -> Si.Free(0n, g, xs, w):
   match h:
-    case Inl{Tuple{+d, Tuple{c, i}}}:
-      Inl{(d, (Tk.cpu.move(ws, xs, d, w, e, c), i))}
-    case Inr{a}:
-      Inr{Ts.value(N.Sure(), Tk.More(), ws, xs, w, 0, {==}, e, a)}
+    case Inl{Tuple{p, Tuple{+d, Tuple{c, i}}}}:
+      Inl{(p, (d, (Tk.cpu.move(ws, xs, d, w, e, c), i)))}
+    case Inr{Tuple{p, Tuple{Tuple{+d, Tuple{c, i}}, Tuple{a, b}}}}:
+      Inr{(p, ((d, (Tk.cpu.move(ws, xs, d, w, e, c), i)), (Ts.value(N.Sure(), Tk.More(), ws, xs, w, 0, {==}, e, a), Ts.value(N.Back(), Tk.More(), ws, xs, w, 0, {==}, e, b))))}
 
-def none.of(+g: N.Prog, +us: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +c: S.Vars.cpu(ws, y), +n: {N.Turn.half(ws, w) == Nil{} : N.Halfs()}, +fr: Si.Free(g, ws, w), h: Ts.Same(Tk.More(), R.Run(Ma.Turn(), 0, 0, us, v), Me.St{ws, w})) ->
-  Hp.Ex(B.Vars(), xs => Gc.And(Wm.Turns.to(us, v, xs, w), Gc.And(S.Vars.cpu(xs, y), Gc.And({N.Turn.half(xs, w) == Nil{} : N.Halfs()}, Si.Free(g, xs, w))))):
+def none.of(+g: N.Prog, +us: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +c: S.Vars.cpu(ws, y), +n: {N.Turn.half(ws, w) == Nil{} : N.Halfs()}, +fr: Si.Free(0n, g, ws, w), h: Ts.Same(Tk.More(), R.Run(Ma.Turn(), 0, 0, us, v), Me.St{ws, w})) ->
+  Hp.Ex(B.Vars(), xs => Gc.And(Wm.Turns.to(us, v, xs, w), Gc.And(S.Vars.cpu(xs, y), Gc.And({N.Turn.half(xs, w) == Nil{} : N.Halfs()}, Si.Free(0n, g, xs, w))))):
   (+xs, h1) = h
   (r, h2) = h1
   (+e, _) = h2
   (xs, (r, (Tk.cpu.move(ws, xs, y, w, e, c), (Equal.trans(N.Halfs(), N.Turn.half(xs, w), N.Turn.half(ws, w), Nil{}, Equal.sym(N.Halfs(), N.Turn.half(ws, w), N.Turn.half(xs, w), Tk.half.same(ws, xs, w, e)), n), free.move(g, ws, xs, w, e, fr)))))
 
-def none(+g: N.Prog, +two: U32, +vs: B.Vars(), +z: S.Cpu, +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, two), +c: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), +n: {N.Turn.half(ws, w) == Nil{} : N.Halfs()}, +fr: Si.Free(g, ws, w)) -> Si.More.none(g, two, z, v, y, w):
+def none(+g: N.Prog, +two: U32, +vs: B.Vars(), +z: S.Cpu, +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, two), +c: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), +n: {N.Turn.half(ws, w) == Nil{} : N.Halfs()}, +fr: Si.Free(0n, g, ws, w)) -> Si.More.none(0n, g, two, z, v, y, w):
   +us => +fu => b => +tu => none.of(g, us, v, ws, y, w, c, n, fr, Tk.turn.all(vs, us, v, Me.St{ws, w}, Wm.agree(vs, us, z, two, fv, fu, a, b, t, tu), fv, fu, e))
 
+def some.of(+ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +us: B.Vars(), +v: Mm.Buffers, h: Hp.Ex(B.Vars(), xs => Gc.And(Wm.Turns.to(us, v, xs, w), Gc.And(S.Vars.cpu(xs, y), {N.Turn.half(xs, w) == gs : N.Halfs()})))) ->
+  Hp.Ex(B.Vars(), xs => Gc.And(Wm.Turns.to(us, v, xs, w), Gc.And(S.Vars.cpu(xs, y), Gc.And({N.Turn.half(xs, w) == gs : N.Halfs()}, N.Poor(0n, xs, w))))):
+  (+xs, (a, (b, c))) = h
+  (xs, (a, (b, (c, Unit{}))))
+
+# the first lane gives up nowhere
+def some(+two: U32, +z: S.Cpu, +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), f: Wm.More(two, z, v, y, w, gs)) -> Si.More.some(0n, two, z, v, y, w, gs):
+  +us => +fu => b => +tu => some.of(ws, y, w, gs, us, v, f(us)(fu)(b)(tu))
+
 # the walk gets one turn longer
-def since(+j: Nat, +la: Bool, +g: N.Prog, +x0: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +vs: B.Vars(), +ws: B.Vars(), +st: S.Control.is(v, 0, 0), h: N.Since(j, g, x0, u, z, v, la, hs), +pl: Wm.May(N.Prog.two(g), z, v),
-  +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, Gr.U(N.Prog.two(g))), +c: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), o: Gc.Alt(Plain(g, hs, ws, w), {N.Enters(g, y) == False{} : Bool})) -> N.Since(1n+j, g, x0, u, y, w, False{}, List.append(&2, N.Half, hs, N.Turn.half(ws, w))):
+def since(+j: Nat, +la: Bool, +g: N.Prog, +x0: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +vs: B.Vars(), +ws: B.Vars(), +st: S.Control.is(v, 0, 0), h: N.Since(j, 0n, g, x0, u, z, v, la, hs), +pl: Wm.May(N.Prog.two(g), z, v),
+  +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, Gr.U(N.Prog.two(g))), +c: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y))) -> N.Since(1n+j, 0n, g, x0, u, y, w, False{}, List.append(&2, N.Half, hs, N.Turn.half(ws, w))):
   match o:
     case Inl{Tuple{+n, Tuple{+b, +fr}}}:
-      %Equal.sym(N.Halfs(), hs, Nil{}, n) : N.Since(1n+j, g, x0, u, y, w, False{}, List.append(&2, N.Half, _, N.Turn.half(ws, w)))
-      %Equal.sym(N.Halfs(), N.Turn.half(ws, w), Nil{}, b) : N.Since(1n+j, g, x0, u, y, w, False{}, List.append(&2, N.Half, Nil{}, _))
-      Si.none.may(j, False{}, la, g, Gr.U(N.Prog.two(g)), S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, y, w, full.vars(x0, Gr.U(N.Prog.two(g))), two.vars(x0, Gr.U(N.Prog.two(g))), st, (%n : N.Since(j, g, x0, u, z, v, la, _); h), pl, none(g, Gr.U(N.Prog.two(g)), vs, z, v, ws, y, w, fv, a, t, c, e, b, fr))
+      %Equal.sym(N.Halfs(), hs, Nil{}, n) : N.Since(1n+j, 0n, g, x0, u, y, w, False{}, List.append(&2, N.Half, _, N.Turn.half(ws, w)))
+      %Equal.sym(N.Halfs(), N.Turn.half(ws, w), Nil{}, b) : N.Since(1n+j, 0n, g, x0, u, y, w, False{}, List.append(&2, N.Half, Nil{}, _))
+      Si.none.may(j, False{}, la, 0n, g, Gr.U(N.Prog.two(g)), S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, y, w, full.vars(x0, Gr.U(N.Prog.two(g))), two.vars(x0, Gr.U(N.Prog.two(g))), st, (%n : N.Since(j, 0n, g, x0, u, z, v, la, _); h), pl, none(g, Gr.U(N.Prog.two(g)), vs, z, v, ws, y, w, fv, a, t, c, e, b, fr))
     case Inr{+en}:
-      Si.more.may(j, False{}, la, g, Gr.U(N.Prog.two(g)), S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, y, w, N.Turn.half(ws, w), full.vars(x0, Gr.U(N.Prog.two(g))), two.vars(x0, Gr.U(N.Prog.two(g))), en, st, h, pl, more(Gr.U(N.Prog.two(g)), vs, z, v, ws, y, w, fv, a, t, c, e))
+      Si.more.may(j, False{}, la, 0n, g, Gr.U(N.Prog.two(g)), S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, y, w, N.Turn.half(ws, w), full.vars(x0, Gr.U(N.Prog.two(g))), two.vars(x0, Gr.U(N.Prog.two(g))), en, st, h, pl, some(Gr.U(N.Prog.two(g)), z, v, ws, y, w, N.Turn.half(ws, w), more(Gr.U(N.Prog.two(g)), vs, z, v, ws, y, w, fv, a, t, c, e)))
 
 def size(+v: Mm.Buffers, +w: Mm.Buffers, +e: {Mz.Sizes(w) == Mz.Sizes(v) : Tr.Tree<U32>}) -> {W.Size(w, 1) == W.Size(v, 1) : Mu()}:
   Equal.trans(Mu(), W.Size(w, 1), Tr.Tree.get(U32, Mz.Sizes(w), 1), W.Size(v, 1), Equal.sym(Mu(), Tr.Tree.get(U32, Mz.Sizes(w), 1), W.Size(w, 1), Mz.size.at(w, 1)),
@@ -230,14 +239,14 @@ def turns(+two: Nat, +i: U32, +vs: B.Vars(), +e: Mm.Buffers, +v: Mm.Buffers, +ws
   (r, (ran, (Ri.low(two, w, v2, 0n, q, {==}, {==}, h2, st), (Ri.links(two, e, v, w, v2, fw, h, h2, b), (pl, (fits.run(w, v2, two, q, h2, pg), wide(two, e, v, w, v2, h, h2, wi)))))))
 
 def stay(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +v2: Mm.Buffers, +vs: B.Vars(), +ws: B.Vars(), h: Stand(g, fx, s, c, m, x, hs, z, v), +st: S.Control.is(v, 0, 0), +ap: Wm.May(N.Prog.two(g), z, v),
-  +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, Gr.U(N.Prog.two(g))), +cp: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), +sz: {W.Size(w, 1) == W.Size(v, 1) : Mu()}, told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Plain(g, hs, ws, w), {N.Enters(g, y) == False{} : Bool}), pl: S.Placed(y),
+  +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, Gr.U(N.Prog.two(g))), +cp: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), +sz: {W.Size(w, 1) == W.Size(v, 1) : Mu()}, told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y)), pl: S.Placed(y),
   rd: Qu.Rides(N.Prog.two(g), w, v2)) -> Fresh(g, fx, s, y, v2):
   (ca, (b, (p, (+x0, (+u, (+k, (+j, (+la, (r, n))))))))) = h
   (pl, (c, (m, (x, (List.append(&2, N.Half, hs, N.Turn.half(ws, w)), (w, ((ca, (b, (places(g, m, x, v, w, sz, p, told), (x0, (u, (k, (1n+j, (r, since(j, la, g, x0, u, hs, z, v, y, w, vs, ws, st, n, ap, fv, a, t, cp, e, o))))))))), rd)))))))
 
 # v: where the walk ends, u: where the lane is
 def stays.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +vs: B.Vars(), +i: U32, +h: Stand(g, fx, s, c, m, x, hs, z, v), +st: S.Control.is(v, 0, 0), rn: B.Runs(vs, N.Prog.two(g), z, i),
-  +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32, +tn: Turns(N.Prog.two(g), i, vs, v, ws, y, w, q), +ap: Wm.May(N.Prog.two(g), z, v), told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Plain(g, hs, ws, w), {N.Enters(g, y) == False{} : Bool}),
+  +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32, +tn: Turns(N.Prog.two(g), i, vs, v, ws, y, w, q), +ap: Wm.May(N.Prog.two(g), z, v), told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y)),
   +v2: Mm.Buffers, +tu: Turns(N.Prog.two(g), i, vs, u, ws, y, v2, q), rd: Qu.Rides(N.Prog.two(g), w, v2)) -> Stepped(g, fx, s, i, vs, u):
   (f, (a, (t2, _))) = rn
   (+e, (+ran, (_, (+b, (+pl, _))))) = tn

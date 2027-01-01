@@ -507,15 +507,15 @@ def add.three(+pc: U32) -> {U32.add(U32.add(U32.add(pc, 1), 1), 1) == U32.add(pc
   Gr.eq([], [pc], Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.k{1}}, Gr.G.a{Gr.G.v{0n}, Gr.G.k{3}}, {==})
 
 # LAW: the four words that Code.Modes.instr writes decode to Step.Ins
-def instr(+m: Mm.Buffers, +pc: U32, +fp: U32, +o: Ma.Op, mx: Cd.Mode, my: Cd.Mode, +e0: U32, +d: Cd.Word32, +r: List<&2, Cd.Word32>,
+def instr(+two: U32, +m: Mm.Buffers, +pc: U32, +fp: U32, +o: Ma.Op, mx: Cd.Mode, my: Cd.Mode, +e0: U32, +d: Cd.Word32, +r: List<&2, Cd.Word32>,
   n: Re.Nums, +p: O.Mode, +q: O.Mode, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +hm: {Mode.m(mx) == O.Mode.number(p) : U32},
   +hl: {Mode.m(my) == O.Mode.number(q) : U32},
   +he: {N.fits(Nms.n20(), U32.to_nat(U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))))) == True{} : Bool},
   hc: Code(Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(o), e0, d, r), n, Nil{}), m, pc),
-  hx: O.Arg(p, Mode.a(mx), U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))), pc, fp, m, xl, xh),
-  hy: O.Arg(q, Mode.a(my), U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))), pc, fp, m, yl, yh)) ->
-  S.Ins(m, pc, fp, Ma.Op.number(o), U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))), Re.Number(n, d), xl, xh, yl, yh):
+  hx: O.Arg(p, two, Mode.a(mx), U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))), pc, fp, m, xl, xh),
+  hy: O.Arg(q, two, Mode.a(my), U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))), pc, fp, m, yl, yh)) ->
+  S.Ins(two, m, pc, fp, Ma.Op.number(o), U32.or(e0, U32.or(Mode.e(mx), Mode.e(my))), Re.Number(n, d), xl, xh, yl, yh):
   match mx my n:
     case Cd.Mode{+mv, +av, +iv, _} Cd.Mode{+lv, +bv, +jv, _} Re.Nums{+ps, +ls, +ms}:
       (h0, hc1) = hc

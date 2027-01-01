@@ -55,7 +55,7 @@ import ./lanes_topped.bend as Td2
 import ./lanes_atop.bend as At
 import ./lanes_now.bend as Nw
 import ./lanes_stack.bend as Sk
-import ./lanes_few.bend as Fw
+import ./lanes_few_forks.bend as Fw
 import ./lanes_learned.bend as Ld
 import ./lanes_learn_top.bend as Lo
 import ./lanes_learn_cut.bend as Cu

@@ -32,7 +32,7 @@ def There(g: N.Prog, +l: Nat, +c: Ss.Call, +cs: S.Cells, +s: S.Space, +j: Nat, +
   match g:
     case N.Prog{+bs, +ns, +y, +top, +two, +ms}:
       Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(N.Halfs(), hs => Hp.Ex(Nt.Wd, k =>
-        Gc.And(N.Call.at(ns, ms, top, 1n+l, c, k, x, u, S.Cells.with(cs, m), s), Gc.And(N.Since(j, N.Prog{bs, ns, y, top, two, ms}, x, u, d, w, last, hs), Gc.And(N.Halves.start(ys, hs), N.Room.now(m, s, n)))))))))
+        Gc.And(N.Call.at(ns, ms, top, 1n+l, c, k, x, u, S.Cells.with(cs, m), s), Gc.And(N.Since(j, 1n+l, N.Prog{bs, ns, y, top, two, ms}, x, u, d, w, last, hs), Gc.And(N.Halves.start(ys, hs), N.Room.now(m, s, n)))))))))
 
 # the operation is none of the arrays
 def Not.arrays(+k: U32) -> Data:

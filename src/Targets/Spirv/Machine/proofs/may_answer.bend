@@ -31,14 +31,21 @@ def End(two: U32) -> U32:
   U32.add(128, U32.mul(two, 32))
 
 def Reads(+i: U32) -> Bool:
-  Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)))
+  Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && (Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))))
+
+# a word of control that a lane has: one before the frames, or in them
+def Under(+two: U32, +i: U32) -> Bool:
+  U32.is_lt(i, 128) || U32.is_lt(i, End(two))
+
+def Reads.in(+two: U32, +i: U32) -> Bool:
+  Reads(i) && Under(two, i)
 
 def Writes(+two: U32, +i: U32) -> Bool:
   Bool.not(Among([1, 46, 47, 48, 49], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
 
 # both words from i on
-def Loads(+i: U32) -> Bool:
-  Reads(i) && Reads(U32.add(i, 1))
+def Loads.in(+two: U32, +i: U32) -> Bool:
+  Reads.in(two, i) && Reads.in(two, U32.add(i, 1))
 
 def Puts(+two: U32, +i: U32) -> Bool:
   Writes(two, i) && Writes(two, U32.add(i, 1))
@@ -46,7 +53,7 @@ def Puts(+two: U32, +i: U32) -> Bool:
 def Touch.may(+two: U32, t: T.Touch) -> Bool:
   match t:
     case T.Touch{False{}, b, +i}:
-      Bool.not(U32.is_eq(b, 0)) || Reads(i)
+      Bool.not(U32.is_eq(b, 0)) || Reads.in(two, i)
     case T.Touch{True{}, b, +i}:
       Bool.not(U32.is_eq(b, 0)) || Writes(two, i)
 
@@ -64,11 +71,21 @@ def Fine(+two: U32, +c: Sh.Code, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Bu
 def Fine.exp(+two: U32, +e: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers) -> Data:
   Yes(Touches.may(two, T.Exp.touches(e, 0, vs, m)))
 
+# what it reads, each turn may read
+def reads.loose(+i: U32, +g: Yes(Reads(i))) -> Yes(Ls.Reads(i)):
+  K.and.i(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), K.and.l(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g), K.and.l(Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g)))
+
+def no.pages(+i: U32, +g: Yes(Reads(i))) -> Yes(Bool.not(U32.is_eq(34, i))):
+  K.and.l(Bool.not(U32.is_eq(34, i)), Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g)))
+
+def no.arrays(+i: U32, +g: Yes(Reads(i))) -> Yes(Bool.not(U32.is_eq(38, i))):
+  K.and.r(Bool.not(U32.is_eq(34, i)), Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), g)))
+
 # What such a turn may touch, each turn may touch (./may_loose.bend)
 def loose.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(Ls.Touch.may(two, t)):
   match t h:
     case T.Touch{False{}, +b, +i} h0:
-      Ls.by(Bool.not(U32.is_eq(b, 0)), Reads(i), Ls.Reads(i), +g => K.and.l(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), g), h0)
+      Ls.by(Bool.not(U32.is_eq(b, 0)), Reads.in(two, i), Ls.Reads.in(two, i), +g => Ls.under(Reads(i), Ls.Reads(i), Under(two, i), +g0 => reads.loose(i, g0), g), h0)
     case T.Touch{True{}, +b, +i} h0:
       h0
 
@@ -86,7 +103,7 @@ def loose(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> Yes(Ls.T
 def none.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> {Ls.Touch.pages(t) == False{} : Bool}:
   match t h:
     case T.Touch{False{}, +b, +i} h0:
-      Ls.no.of(U32.is_eq(b, 0), Reads(i), U32.is_eq(34, i), +g => K.and.l(Bool.not(U32.is_eq(34, i)), Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), g)), h0)
+      Ls.no.of(U32.is_eq(b, 0), Reads.in(two, i), U32.is_eq(34, i), +g0 => no.pages(i, K.and.l(Reads(i), Under(two, i), g0)), h0)
     case T.Touch{True{}, _, _} _:
       {==}
 
@@ -101,7 +118,7 @@ def none(ts: T.Touches(), +two: U32, +h: Yes(Touches.may(two, ts))) -> {Ls.Touch
 def none.arrays.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> {Ls.Touch.arrays(t) == False{} : Bool}:
   match t h:
     case T.Touch{False{}, +b, +i} h0:
-      Ls.no.of(U32.is_eq(b, 0), Reads(i), U32.is_eq(38, i), +g => K.and.r(Bool.not(U32.is_eq(34, i)), Bool.not(U32.is_eq(38, i)), K.and.r(Bool.not(Among([1, 3, 46, 47, 48, 49], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), g)), h0)
+      Ls.no.of(U32.is_eq(b, 0), Reads.in(two, i), U32.is_eq(38, i), +g0 => no.arrays(i, K.and.l(Reads(i), Under(two, i), g0)), h0)
     case T.Touch{True{}, _, _} _:
       {==}
 
@@ -268,7 +285,7 @@ def Word.quiet(w: Bool, +c: U32) -> Bool:
     case True{}:
       Bool.not(Among([1, 46, 47, 48, 49], c)) && U32.is_lt(c, 128)
     case False{}:
-      Reads(c)
+      Reads(c) && U32.is_lt(c, 128)
 
 def Place.quiet(w: Bool, i: Sh.Exp) -> Bool:
   match i:
@@ -308,14 +325,15 @@ def word.quiet(w: Bool, +b: U32, +c: U32, +two: U32, h: Yes(Bool.not(U32.is_eq(b
         K.and.i(Bool.not(Among([1, 46, 47, 48, 49], c)), U32.is_lt(c, 128) || U32.is_lt(c, End(two)), K.and.l(Bool.not(Among([1, 46, 47, 48, 49], c)), U32.is_lt(c, 128), g),
           or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Bool.not(Among([1, 46, 47, 48, 49], c)), U32.is_lt(c, 128), g))))
     case False{}:
-      h
+      or.map(Bool.not(U32.is_eq(b, 0)), Word.quiet(False{}, c), Reads.in(two, c), h, +g =>
+        K.and.i(Reads(c), Under(two, c), K.and.l(Reads(c), U32.is_lt(c, 128), g), or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Reads(c), U32.is_lt(c, 128), g))))
 
 def far(a: Bool, w: Bool, +b: U32, +j: U32, +two: U32, +e: {Bool.not(U32.is_eq(b, 0)) == a : Bool}, h: Yes(a || False{})) -> Yes(Touch.may(two, T.Touch{w, b, j})):
   match a w:
     case True{} True{}:
       or.l(Bool.not(U32.is_eq(b, 0)), Writes(two, j), e)
     case True{} False{}:
-      or.l(Bool.not(U32.is_eq(b, 0)), Reads(j), e)
+      or.l(Bool.not(U32.is_eq(b, 0)), Reads.in(two, j), e)
     case False{} +w0:
       K.ff(Yes(Touch.may(two, T.Touch{w0, b, j})), h)
 

@@ -167,7 +167,7 @@ def two(a: Bool, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +x: U32, +fits: Sc.
     case False{} Tuple{l, _}:
       Wa.like.read(w, m, size, Wa.Asks(), 2, x, fits, l, {==}, e)
     case True{} Tuple{l, _}:
-      Wa.like.read(w, m, size, Con{4, Con{5, Wa.Asks()}}, 2, x, fits, l, {==}, e)
+      Wa.like.read(w, m, size, Con{4, Con{3, Wa.Asks()}}, 2, x, fits, l, {==}, e)
 
 def back(+size: Nat, +bs: Mm.Buffers, +t: Nat, +es: {W.Size(Mm.Buffers.settle(On.Fresh(bs, t)), 0) == Some{Gr.U(size)} : MU()}) -> {W.Size(On.Fresh(bs, t), 0) == Some{Gr.U(size)} : MU()}:
   Equal.trans(MU(), W.Size(On.Fresh(bs, t), 0), W.Size(Mm.Buffers.settle(On.Fresh(bs, t)), 0), Some{Gr.U(size)}, Equal.sym(MU(), W.Size(Mm.Buffers.settle(On.Fresh(bs, t)), 0), W.Size(On.Fresh(bs, t), 0), Fr.settled(On.Fresh(bs, t), 0)), es)

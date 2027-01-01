@@ -325,21 +325,21 @@ def jump_two(+n: Re.Nums, +f: Cd.Word32) -> Plain(Re.Op.here(n, Ma.Op.jump_two{}
   jump_two.same(Re.Op.here(n, Ma.Op.jump_two{}, f), Jm.either(f, n, Ma.Op.jump_two{}, {==}))
 
 # An operand, at words of the memory that the rule allows
-def Arg(o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
-  K.P2(O.Arg(o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
+def Arg(-two: U32, o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
+  K.P2(O.Arg(o, two, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
 
-def Arg.answer(o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
-  K.P2(An.operand_Arg(o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
+def Arg.answer(+two: U32, o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
+  K.P2(An.operand_Arg(two, o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
 
-def Arg.pages(o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
-  K.P2(Pa.operand_Arg(o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
+def Arg.pages(+two: U32, o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
+  K.P2(Pa.operand_Arg(two, o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
 
-def Arg.arrays(o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
-  K.P2(Aa.operand_Arg(o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
+def Arg.arrays(+two: U32, o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
+  K.P2(Aa.operand_Arg(two, o, a, e, pc, fp, m, l, h), Om.Arg.fine(o, zo, e))
 
 # what the operation of a turn does, wherever the turn is
 def Does(+zo: Ck.Rule, +n: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32) -> Type:
-  Sigma<&2, &1, Qu.Is(n), _ => @+two: U32 -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+e: U32 -> @+d: U32 -> @+m: Mm.Buffers -> Rl.Mem(zo, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m)>
+  Sigma<&2, &1, Rl.Is(n), _ => @+two: U32 -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+e: U32 -> @+d: U32 -> @+m: Mm.Buffers -> Rl.Mem(zo, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m)>
 
 # the operation op, on what the operands x and y give
 def Seen(+ru: Rl.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32) -> Type:
@@ -347,26 +347,26 @@ def Seen(+ru: Rl.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +
 
 def seen(+ru: Rl.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +o: Plain(op)) -> Seen(ru, op, x, y, xl, xh, yl, yh):
   +x1 => +x2 => +y1 => +y2 => _ => _ =>
-    (K.p2.fst(Qu.Is(Ma.Op.number(op)), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(Ma.Op.number(op), 127), 0)), o),
-     +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +m => Rl.still(Rl.Rule.zo(ru), Ma.Op.number(op), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, K.p2.snd(Qu.Is(Ma.Op.number(op)), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(Ma.Op.number(op), 127), 0)), o)))
+    (K.p2.fst(Rl.Is(Ma.Op.number(op)), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(Ma.Op.number(op), 127), 0)), o),
+     +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +m => Rl.still(Rl.Rule.zo(ru), Ma.Op.number(op), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, K.p2.snd(Rl.Is(Ma.Op.number(op)), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(Ma.Op.number(op), 127), 0)), o)))
 
-def fine(+ru: Rl.Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2), q: Does(Rl.Rule.zo(ru), n, x1, x2, y1, y2)) -> Rl.Fine(ru, two, pc, fp, alt, sp, acc, m):
+def fine(+ru: Rl.Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2), q: Does(Rl.Rule.zo(ru), n, x1, x2, y1, y2)) -> Rl.Fine(ru, two, pc, fp, alt, sp, acc, m):
   (+o, h) = q
-  Rl.fine.ins(ru, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, o, h(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(m))
+  Rl.fine.ins(ru, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, Rl.free(Rl.Rule.zo(ru), two, m, pc, fp, n, e, d, x1, x2, y1, y2, Mt.ins.got(Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2, i), o), Rl.cell.not(n, o), h(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(m))
 
 # the test Ma.Op.lt and the one that is not
-def less(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
+def less(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins(two, Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
   h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Rl.Turns(ru, two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
-  (Rl.fine.calm(ru, Ts.Test(1, neg), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, below(neg)), Ts.turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, Rl.ins.plain(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i), h, t))
+  (Rl.fine.calm(ru, Ts.Test(1, neg), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, below(neg)), Ts.turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, Rl.ins.plain(two, Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i), h, t))
 
 # the same for a turn that reads how many pages there are
-def less.pages(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins.pages(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
+def less.pages(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins.pages(two, Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
   h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Rl.Turns.pages(ru, two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
-  (Rl.fine.pages(ru, Ts.Test(1, neg), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, below(neg)), Pa.tests_turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, Rl.pages.plain(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i), h, t))
+  (Rl.fine.pages(ru, Ts.Test(1, neg), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, below(neg)), Pa.tests_turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, Rl.pages.plain(two, Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i), h, t))
 
-def less.arrays(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins.arrays(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
+def less.arrays(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins.arrays(two, Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
   h: Ts.Says(1, neg, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, b), +t: Ts.Is(1)) -> Rl.Turns.arrays(ru, two, pc, fp, alt, sp, acc, m, False{}, Ts.Next(neg, b, pc, d), fp, alt, sp, acc, m):
-  (Rl.fine.arrays(ru, Ts.Test(1, neg), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, below(neg)), Aa.tests_turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, Rl.arrays.plain(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i), h, t))
+  (Rl.fine.arrays(ru, Ts.Test(1, neg), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, below(neg)), Aa.tests_turn(1, neg, b, x1, x2, y1, y2, m, two, pc, fp, alt, sp, acc, e, d, Rl.arrays.plain(two, Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2, i), h, t))
 
 # A cell that the rule allows
 # ---------------------------

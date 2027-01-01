@@ -195,36 +195,36 @@ def u32.sub.cancel.off(+pc: U32, +kc: U32, +s: U32) -> {U32.add(pc, U32.add(U32.
   Gr.eq([], [pc, kc, s], Gr.G.a{Gr.G.v{0n}, Gr.G.a{Gr.G.s{Gr.G.v{1n}, Gr.G.v{0n}}, Gr.G.v{2n}}}, Gr.G.a{Gr.G.v{1n}, Gr.G.v{2n}}, {==})
 
 # Ref.any{} reads pc+0 and pc+1 from buffer 3, already guaranteed by the 4-word instruction slice
-def any.arg(+w0: U32, +w1: U32, +w2: U32, +w3: U32, +m: Mm.Buffers, +e: U32, +pc: U32, +fp: U32,
+def any.arg(+two: U32, +w0: U32, +w1: U32, +w2: U32, +w3: U32, +m: Mm.Buffers, +e: U32, +pc: U32, +fp: U32,
   hc: De.Code([w0, w1, w2, w3], m, pc)) ->
-  O.Arg(O.Mode.const{}, 0, e, pc, fp, m, w0, w1):
+  O.Arg(O.Mode.const{}, two, 0, e, pc, fp, m, w0, w1):
   (h0, hc1) = hc
   (h1, _) = hc1
   (%Equal.sym(U32, U32.add(pc, 0), pc, H.u32.add.zero(pc)) : F.At(m, 3, _, w0); h0,
    %Equal.sym(U32, U32.add(U32.add(pc, 0), 1), U32.add(pc, 1), Equal.cong(U32, U32, x => U32.add(x, 1), U32.add(pc, 0), pc, H.u32.add.zero(pc))) : F.At(m, 3, _, w1); h1)
 
 # Ref.const{lo, hi} at offset `at` with `pc + at == kc` reads from buffer 3 at kc and kc+1
-def const.arg(+lo: Cd.Word32, +hi: Cd.Word32, +rest: List<&2, U32>, +n: Re.Nums, +m: Mm.Buffers, +at: U32, +e: U32, +pc: U32, +fp: U32, +kc: U32,
+def const.arg(+two: U32, +lo: Cd.Word32, +hi: Cd.Word32, +rest: List<&2, U32>, +n: Re.Nums, +m: Mm.Buffers, +at: U32, +e: U32, +pc: U32, +fp: U32, +kc: U32,
   +eq: {U32.add(pc, at) == kc : U32},
   hk: De.Code(De.Link.words([lo, hi], n, rest), m, kc)) ->
-  O.Arg(O.Mode.const{}, at, e, pc, fp, m, Re.Number(n, lo), Re.Number(n, hi)):
+  O.Arg(O.Mode.const{}, two, at, e, pc, fp, m, Re.Number(n, lo), Re.Number(n, hi)):
   match n hk:
     case Re.Nums{+ps, +ls, +ms} Tuple{h0, Tuple{h1, _}}:
       (%Equal.sym(U32, U32.add(pc, at), kc, eq) : F.At(m, 3, _, Lk.Word32.number(lo, ps, ls)); h0,
        %Equal.sym(U32, U32.add(pc, at), kc, eq) : F.At(m, 3, U32.add(_, 1), Lk.Word32.number(hi, ps, ls)); h1)
 
 # Local operand from St.Words
-def local.arg.of(+k: Nat, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +w: Nt.Wd, +e: U32, +pc: U32, h: St.Has(n, w, m, 0, Nat.add(k, fp)), ok: My.Yes(My.Loads(St.At(Nat.add(k, fp))))) ->
-  Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.local{}, U32.from_nat(k), e, pc, U32.from_nat(fp), m, l, r))>>:
+def local.arg.of(+two: U32, +k: Nat, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +w: Nt.Wd, +e: U32, +pc: U32, h: St.Has(n, w, m, 0, Nat.add(k, fp)), ok: My.Yes(My.Loads.in(two, St.At(Nat.add(k, fp))))) ->
+  Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.local{}, two, U32.from_nat(k), e, pc, U32.from_nat(fp), m, l, r))>>:
   (+l, h1) = h
   (+r, h2) = h1
   (hr, hholds) = h2
-  (l, (r, (hr, ((%St.at.place(k, fp) : My.Yes(My.Loads(_)); ok), (%St.at.place(k, fp) : O.Two(m, 0, _, l, r); hholds)))))
+  (l, (r, (hr, ((%St.at.place(k, fp) : My.Yes(My.Loads.in(two, _)); ok), (%St.at.place(k, fp) : O.Two(m, 0, _, l, r); hholds)))))
 
-def local.arg(ls: List<&2, Nt.Wd>, +k: Nat, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +w: Nt.Wd, +e: U32, +pc: U32,
-  h: St.Words(ls, n, m, 0, fp), hg: {List.get(&2, Nt.Wd, ls, k) == Some{w} : Maybe<&2, Nt.Wd>}, ok: My.Yes(My.Loads(St.At(Nat.add(k, fp))))) ->
-  Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.local{}, U32.from_nat(k), e, pc, U32.from_nat(fp), m, l, r))>>:
-  local.arg.of(k, n, m, fp, w, e, pc, St.word.get(ls, k, n, m, 0, fp, w, h, hg), ok)
+def local.arg(+two: U32, ls: List<&2, Nt.Wd>, +k: Nat, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +w: Nt.Wd, +e: U32, +pc: U32,
+  h: St.Words(ls, n, m, 0, fp), hg: {List.get(&2, Nt.Wd, ls, k) == Some{w} : Maybe<&2, Nt.Wd>}, ok: My.Yes(My.Loads.in(two, St.At(Nat.add(k, fp))))) ->
+  Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, r => K.P2(Re.Is(n, w, l, r), O.Arg(O.Mode.local{}, two, U32.from_nat(k), e, pc, U32.from_nat(fp), m, l, r))>>:
+  local.arg.of(two, k, n, m, fp, w, e, pc, St.word.get(ls, k, n, m, 0, fp, w, h, hg), ok)
 
 # Register operand from St.Words(gs, ..., 8n)
 

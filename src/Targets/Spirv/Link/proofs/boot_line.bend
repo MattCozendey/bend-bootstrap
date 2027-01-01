@@ -457,7 +457,7 @@ def turn.goes(+s: State, +gs: Grants(), +pc: U32, +kc: U32, +c: Md.Cfg, +n: Re.N
   hbl2 = Bl.block.same3(Lines(Nil{}), n, m, m2, pc, kc, s3, hbl)
   +x1 = De.Pack(Ma.Op.number(Ma.Op.jump{}), 1, 1, 0)
   hturn = D.none(62, two, pc, 64, alt, 0, 4294967295, 0, turn, x1, 0, x1, 0, m2, False{}, U32.add(turn, 1), alt, 64, 0, 4294967295, 0, x1, 0, alt, m2,
-    Bt.jump.turn.ins(turn, [Bt.Stop5Instr()], n, m2, pc, kc, 64, hp, hbl2), Ch.jump(two, pc, 64, alt, 0, 4294967295, 0, turn, x1, 0, x1, 0, m2), ({==}, {==}))
+    Bt.jump.turn.ins(two, turn, [Bt.Stop5Instr()], n, m2, pc, kc, 64, hp, hbl2), Ch.jump(two, pc, 64, alt, 0, 4294967295, 0, turn, x1, 0, x1, 0, m2), ({==}, {==}))
   +hat = Aw.going(Sure.Steps(k1, c, most), left, two, pc, 64, alt, 0, 4294967295, m2, U32.add(turn, 1), alt, 64, 0, 4294967295, m2, b, ts, gs, xs, qs, most, hup, hturn)
   (1n+k1, (m2, (K.le.trans(1n+k1, 2n, 3n, hk1, {==}), (s3, (Bf.same2.low(ws, m, m2, lw), ((calm2, (r52, (r42, (sizes.low(s, ws, m, m2, lw, zs), held.low(State.rs(s), ws, m, m2, lw, rs))))),
     %Equal.sym(Md.Cfg, Sure.Steps(1n+k1, c, most), Sure.Step(Sure.Steps(k1, c, most), most), Sp.steps.succ(k1, c, most)) : Aw.At(_, m2, U32.add(turn, 1), alt, 64, 0, two, 4294967295, gs, xs, qs);

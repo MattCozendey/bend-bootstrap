@@ -1,11 +1,11 @@
 # A call whose walk has a jump that is sure
 # =========================================
 #
-# N.Since asks of each turn before a fork: it does not come to the start of a function of the program or of the runtime (N.Fns), or its jump is not sure (N.Sure). Here both ways are there, in one walk of a state that is written
-# down: the state of ./lanes_real_offer.bend, with other code. The first lane is at the start of A. Its first turn is a jump that is sure, into the collector, which is none of these functions. The second turn goes back to the start of
-# A with its argument, as the end of a collection does (the high half of the word is 1920): that jump is not sure. So the lane is 2 turns behind the start of its call, and is there again.
+# N.Since asks of each turn before a fork: it does not come to the start of a function of the program or of the runtime (N.Fns), or its jump is not sure (N.Sure) and goes back from no collection (N.Back). Here is a state that is
+# written down: the state of ./lanes_real_offer.bend, with other code. The first lane is at the start of A. Its first turn is a jump that is sure, into the collector, which is none of these functions: so the lane is 1 turn behind the
+# start of its call. FACT back: the second turn goes back to the start of A with its argument, as the end of a collection does (the high half of the word is 1920). That jump is not sure, and still no walk goes over it: there a new walk begins.
 #
-# The code is made for this. FACT ends: when the first jump gives its value to the bottom frame, it is sure and comes to a start. No walk goes over it: there the next call begins. FACT goes: N.Lane.goes holds of the first lane with this walk, with the number 2.
+# The code is made for this. FACT ends: when the first jump gives its value to the bottom frame, it is sure and comes to a start. No walk goes over it: there the next call begins. FACT goes: N.Lane.goes holds of the first lane with this walk, with the number 1.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
@@ -37,8 +37,12 @@ def Code(+at: U32) -> Mm.Buffer:
   Mm.Buffer{1024, Jr.Words([Jr.Spot{4, 8}, Jr.Spot{5, 1}, Jr.Spot{6, Goes(1024)}, Jr.Spot{7, 6}, Jr.Spot{8, 8}, Jr.Spot{9, 1}, Jr.Spot{12, at}, Jr.Spot{13, Ro.Hi(Ro.Done())}, Jr.Spot{14, 0}, Jr.Spot{15, 0},
     Jr.Spot{205, 1}, Jr.Spot{305, 1}, Jr.Spot{306, Goes(0)}, Jr.Spot{307, 6}, Jr.Spot{308, 4294967292}, Jr.Spot{309, 1}, Jr.Spot{312, 5}, Jr.Spot{313, 1920}]), Tr.Tree.none{}}
 
+# control says that the lane is behind its first turn
+def Control() -> Mm.Buffer:
+  Mm.Buffer{Ro.Size(), Jr.Words(List.append(&2, Jr.Spot, [Jr.Spot{6, 306}, Jr.Spot{7, 76}, Jr.Spot{8, 72}], Ro.Spots())), Tr.Tree.none{}}
+
 def Bs(+at: U32) -> Mm.Buffers:
-  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 3, Code(at)), 1, Ro.Cells()), 2, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}), 0, Ro.Control())
+  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 3, Code(at)), 1, Ro.Cells()), 2, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}), 0, Control())
 
 def V(+at: U32) -> Mm.Buffers:
   Vw.Of(Bs(at), 0, 512n)
@@ -78,22 +82,22 @@ def first() -> N.Turned(N.Prog.two(Ro.Prog()), W0(), V(305), W1(), V(305)):
 def second() -> N.Turned(N.Prog.two(Ro.Prog()), W1(), V(305), W2(), V(305)):
   (({==}, Inl{(306, (Goes(0), ({==}, ({==}, {==}))))}), {==})
 
-# FACT: the first jump is sure, and comes to no function of the program. The second one comes to one, and is not sure
+# FACT: the first jump is sure, and comes to no function of the program. The second one comes to one, is not sure, and goes back from a collection
 def sure() -> {Me.Exp.eval(N.Sure(), 0, W1(), V(305)) == Some{1} : Maybe<&2, U32>}:
   {==}
 
-def inside() -> N.Inside(Ro.Prog(), W1()):
-  (Mid(), (({==}, ({==}, ({==}, ({==}, {==})))), {==}))
+def inside() -> N.Inside(0n, Ro.Prog(), W1(), V(305)):
+  (Unit{}, (Mid(), (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, {==}))))
 
 def enters() -> {N.Enters(Ro.Prog(), Ro.Cpu(6)) == True{} : Bool}:
   {==}
 
-def free() -> {Me.Exp.eval(N.Sure(), 0, W2(), V(305)) == Some{0} : Maybe<&2, U32>}:
-  {==}
+def back() -> Gc.And({Me.Exp.eval(N.Sure(), 0, W2(), V(305)) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(N.Back(), 0, W2(), V(305)) == Some{1} : Maybe<&2, U32>}):
+  ({==}, {==})
 
 # THE WALK
-def since() -> N.Since(2n, Ro.Prog(), Ro.Cpu(6), V(305), Ro.Cpu(6), V(305), False{}, Nil{}):
-  Inr{Inl{(W1(), (V(305), ((first(), ({==}, Inl{inside()})), Inr{Inl{(W2(), (V(305), ((second(), ({==}, Inr{free()})), ({==}, ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))))))}})))}}
+def since() -> N.Since(1n, 0n, Ro.Prog(), Ro.Cpu(6), V(305), Mid(), V(305), False{}, Nil{}):
+  Inr{Inl{(W1(), (V(305), ((first(), ({==}, Inl{inside()})), ({==}, ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))))))}}
 
 # FACT: a value for the bottom frame
 def Last() -> Vs():
@@ -118,12 +122,12 @@ def call.of(+w: Lw.Words(Ro.Mem(), Ro.Nums(), Ro.Marks(), V(305), 1, 0n)) -> N.C
 def words() -> N.Task.words(None{}, Sn.Call.a(), Ro.Frame(), Ro.Entries(), Nil{}, Nil{}, V(305), 8n, Ro.Cs(), Ro.Root()):
   Ro.root.words()
 
-def saved() -> S.Cpu.saved(Ro.Cpu(6), V(305)):
-  Ro.saved(0n, {==}, 6, {==}, {==}, {==}, {==}, {==})
+def saved() -> S.Cpu.saved(Mid(), V(305)):
+  ({==}, ({==}, ({==}, ({==}, {==}))))
 
-def of(+v: Mm.Buffers, a: N.Call.at(Ro.Nums(), Ro.Marks(), 4n, 0n, Sn.Call.a(), Ro.Frame(), Ro.Cpu(6), v, Ro.Cs(), Ro.Root()), s: N.Since(2n, Ro.Prog(), Ro.Cpu(6), v, Ro.Cpu(6), v, False{}, Nil{}), d: S.Cpu.stands(Ro.Cpu(6), v), d0: S.Control.is(v, 0, 0), e: {Wr.Size(v, 1) == Some{294912} : Maybe<&2, U32>},
-  q: N.Scan.none(v, 8n), w: N.Task.words(None{}, Sn.Call.a(), Ro.Frame(), Ro.Entries(), Nil{}, Nil{}, v, 8n, Ro.Cs(), Ro.Root())) -> N.Lane.goes.far(Some{N.Far.on{2n, False{}}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), v):
-  (Ro.Cpu(6), (Ro.Cpu(6), (v, (v, (Ro.Mem(), (Ro.Shown(), (2n, (Nil{}, (Ro.Frame(), (False{}, ({==}, (((q, Unit{}), a), (s, ((d, ((Inl{d0}, Inl{{==}}), Unit{})), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), (Inl{{==}}, ((Se.held.refl(0n, Ro.Layout(), Ro.Cs(), Ro.Root(), v, 8n, 294912, e), Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(8n), 96n))), w)))))))))))))))))))))
+def of(+v: Mm.Buffers, a: N.Call.at(Ro.Nums(), Ro.Marks(), 4n, 0n, Sn.Call.a(), Ro.Frame(), Ro.Cpu(6), v, Ro.Cs(), Ro.Root()), s: N.Since(1n, 0n, Ro.Prog(), Ro.Cpu(6), v, Mid(), v, False{}, Nil{}), d: S.Cpu.stands(Mid(), v), d0: S.Control.is(v, 0, 0), e: {Wr.Size(v, 1) == Some{294912} : Maybe<&2, U32>},
+  q: N.Scan.none(v, 8n), w: N.Task.words(None{}, Sn.Call.a(), Ro.Frame(), Ro.Entries(), Nil{}, Nil{}, v, 8n, Ro.Cs(), Ro.Root())) -> N.Lane.goes.far(Some{N.Far.on{1n, False{}}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), v):
+  (Ro.Cpu(6), (Mid(), (v, (v, (Ro.Mem(), (Ro.Shown(), (1n, (Nil{}, (Ro.Frame(), (False{}, ({==}, (((q, Unit{}), a), (s, ((d, ((Inl{d0}, Inl{{==}}), Unit{})), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), (Inl{{==}}, ((Se.held.refl(0n, Ro.Layout(), Ro.Cs(), Ro.Root(), v, 8n, 294912, e), Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(8n), 96n))), w)))))))))))))))))))))
 
-def goes() -> N.Lane.goes.far(Some{N.Far.on{2n, False{}}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), V(305)):
+def goes() -> N.Lane.goes.far(Some{N.Far.on{1n, False{}}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), V(305)):
   of(V(305), call.of(memory()), since(), (saved(), {==}), {==}, {==}, ({==}, {==}), words())
