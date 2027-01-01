@@ -2,36 +2,46 @@ HOPS: Bound.law, Far.law, Track.law, Said.law of src/Targets/Spirv/Build/proofs/
 
 DONE
   Bound.law   P/lanes_hops_part_bound.bend, as it stands
-  Far.law     P/lanes_hops_part_far.bend, with the text of GAP 1
-  Track.law   P/lanes_hops_part_track.bend, as it stands, from the premise Made.law of that file (GAP 2)
-  Said.law    at work
+  Far.law     P/lanes_hops_part_far.bend, as it stands (the text of GAP 1 is in the base)
+  Track.law   P/lanes_hops_part_track.bend, as it stands, with no premise (the text of GAP 2 is in host/more.bend, number 46 of the round)
+  Said.law    P/lanes_hops_part_said.bend, as it stands, from the premise Ready.law of that file (GAP 3 and GAP 4)
 
-GAP 1 (files lanes_order_whole.bend and lanes_hops_law.bend)
-  LAW     Far.law
-  TEXT    import ./lanes_hops_ends_jump.bend as Ej   (in both files)
-          Runs.with of lanes_order_whole:  K.P2(Hm.Path(..), K.P2(E(x)(I.Env.n(ev))(n)(c)(I.Env.most(ev)), Ej.Ends(a, ev, nr, n, c)))
-          Far.law: in place of the premise  run(x, b, q, ev, a)  this one:  Ej.Ends(a, ev, q, n, c)
-          reach.met: in place of  +go: Wr.To(..)  the parameter  +en: Ej.Ends(a, Env(ev, xs), q, n, c) ; it gives  far(..)(jo)(en)
-          reach:  (+n, (+le, (+pa, (+ec, +en)))) = r , and en in place of go to reach.met
-  WHY     Path may go on behind its last jump: n jumps to g, and then steps inside the function that come back to its start. End asks only that the model is at the start, with the stop of Native as it was. Then the last act of the lane may be a bulk or an answer of the host, and Far is false of it. The run does not exclude it.
-          The text of this gap that main may have read before (Ej.Front in reach) no longer fits: reach now has a clause E on the whole path, and nothing says that E holds of a front.
-  TRUE    Each path to a stop has a front that ends with its last jump: the run takes a step of Native at each jump (LEMMA less of lanes_hops_less.bend), so there is a jump.
-  MAKERS  whoever makes Runs.with from Hm.Runs in lanes_order_whole (ORDER; the file is broken in the base since Runs has as0). LEMMA runs of lanes_hops_ends_jump.bend gives it from Hm.Runs(k, as0, ..) and the run: a path of k steps or less, its forks Ordered by as0, and Ends. So Hm.Runs and Follows.law stay.
-  JUDGED  with this text in place: lanes_hops_law.bend 79 found, 0 refused; lanes_hops_part_far.bend 13 found, 0 refused.
+GAP 1   DONE: Runs says Ends, and Far.law takes it.
 
-GAP 2 (file src/Targets/Spirv/Machine/proofs/host/more.bend)
-  LAW     Track.law; also the premise Sides.forks.law of ORDER, and each other law that compares the forks of the lane and of the model
-  TEXT    import ../../group.bend as G
-          def Made(+ws: Vs(), +m: Mm.Buffers) -> Bool:
-            Then(Op.is(ws, Ma.Op.new{}) && Is(Me.Exp.eval(G.IsFrame(Ma.V(Ma.RH())), 0, ws, m), 1), Maybe.is_some(&2, U32, Me.Exp.eval(G.Flags(Ma.V(Ma.RL())), 0, ws, m)))
-          Ask.end:  case Some{Me.St{+ws, +m}}: Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)) && Made(ws, m)
-          It stands beside Ask, so it holds also when words is False.
-  WHY     N.Turn.forks reads the flags of the new frame in the memory (G.Flags). The lane reads them in its own memory, and the guard of the host reads them in the memory of the model, which may be shorter (Alike says Longer only). Where the model's one has no such word, the guard says nothing, and the lane may push a fork that the rule does not name.
-  TRUE    the operation new writes nothing: the turns cell in front of it in the same code stored the words of this frame, and a memory never gets shorter.
-  MAKERS  the law of Turn.more (WALKS)
-  JUDGED  with this text in place: it gives Made.law from Path (7 found, 0 refused), and with it the whole of Track.law (51 found, 0 refused).
+GAP 2   DONE: Made in Ask.end of src/Targets/Spirv/Machine/proofs/host/more.bend. LEMMA made of P/lanes_hops_part_track.bend takes it out of a Path.
+  MAKERS  the law of Turn.more (GUARD): the operation new writes nothing. The turns cell in front of it in the same code stored the words of this frame, and a memory never gets shorter.
+
+GAP 3 (file src/Targets/Spirv/Machine/proofs/host/more.bend)
+  LAW     Said.law (the clause Status of a turn)
+  TEXT    import ./rule.bend as Ru
+          Ask.end:  case Some{Me.St{+ws, +m}}: (Ask(..) && Made(ws, m)) && Ru.Asks.fine(ws, m)
+          It stands beside Ask, so it holds also when words is False. It is Turn.fine of P/lanes_hops_says.bend.
+  WHY     Says asks for Status behind each turn: with the status 0 or 4 the frame is not 0, and with 4 the word 3 is 1 or 2. Step.kept says so (Guard of ./rule.bend) only at the next step, when that is the end of a dispatch. When the last turn of a path ends its dispatch, no step behind it is in the path, so nothing says it there.
+  TRUE    a frame starts at the word 8 + g, so it is not 0. Only the turns cell of a question for pages writes the status 4, and it puts 1 or 2 in the word 3 and 0 in the word 5 (by reading).
+  MAKERS  the law of Turn.more (GUARD), beside Made
+
+GAP 4 (file P/lanes_hops_more.bend)
+  LAW     Said.law (the clause Step.cells of a turn with cells)
+  TEXT    the defs Cells of P/lanes_hops_says.bend, and in More.at beside the three cases that are there:
+            def Cells(+us: List<&2, U32>, +m: Mm.Buffers) -> Data:
+              Hp.Ex(U32, pc => Gc.And(S.Vars.has(us, Ma.Pc(), pc), Gc.Alt({Mo.Is(Me.Read(m, 3, pc), 189) == False{} : Bool},
+                Hp.Ex(Nat, g => Gc.And(Gc.And(S.Vars.has(us, Ma.Fp(), Bo.Frame(g)), Bo.Room(g, Mk.Two.of(us))), {Me.Read(m, 3, U32.add(pc, 2)) == Some{0} : Maybe<&2, U32>})))))
+            More.at:  case Md.Cfg.on{+us, +m, +b, +r}: Gc.And(<as it is>, Cells(us, m))
+          Ready.at of P/lanes_hops_says.bend is GAP 3 and GAP 4 together.
+  WHY     More.at says nothing of a step at a mark. Step.cells wants the frame of the lane as Bo.Frame(g) with Room for 8 words, and the third word of the mark 0. Meets says that the lane has the variables of the model, but not what they are.
+  TRUE    the linker gives each bank 8 words or more for each function (Bodies.top), so the frame has the room. LEMMA below of P/lanes_mark_chosen.bend shows such a Room from Li.Le(4n, top). The word behind the number of a mark is always 0 in the code (by reading).
+  MAKERS  Follows.law (WALKS): of each instruction inside a function, and of the start of a function (the mark at the front of a block)
+
+  JUDGED  with the texts of GAP 3 and GAP 4 in place they give Ready.law from Path (7 found, 0 refused). The users of the two texts are not judged again with them.
 
 PREMISES
-  OTHER   none yet
-  MINE    none yet
-  With GAP 1 and GAP 2 three of my four laws are closed.
+  OTHER   none
+  MINE    none
+  All four laws are closed when Ready.law holds, and that is GAP 3 and GAP 4. Without them three are closed: Bound.law, Far.law, Track.law.
+
+STOPPED HERE: what is open
+  Ready.law   premise of Said.law, in P/lanes_hops_part_said.bend: at each step of a Path the machine asks as it should behind a turn, and the frame at a mark has its room. NEXT STEP: put the texts of GAP 3 and GAP 4 in, judge the users of host/more.bend and lanes_hops_more.bend, and take Ready.law out of Path as LEMMA made of P/lanes_hops_part_track.bend does for Made. GUARD and WALKS then have to show the two clauses.
+  Number 46   the clause Made is in Ask.end of host/more.bend. NOT DONE: the same word in src/Targets/Spirv/Link/proofs/asked.bend, where Asked of the run of Native has to promise it, and the entry in handover/law-changes.txt.
+              Judged with Made: the files that import host/more.bend directly. NOT judged: files that use it only through others.
+  Refused     lanes_ways_law.bend (ways), lanes_turns_whole.bend (by.code), and lanes_order_whole.bend does not build. All three are so without Made too (looked at on e670ae50b).
+  To look at  runs, with its helpers, in P/lanes_hops_ends_jump.bend holds again, but Runs says Ends itself now, so perhaps nothing needs it.
