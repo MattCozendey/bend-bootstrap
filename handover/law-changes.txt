@@ -533,9 +533,13 @@ J35 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Mee
     Who gives it: the turn of the first lane that stops the others has both (Check.kept says Shown.real, held.old of lanes_ground_turn.bend says old(y) <= b; without a checkpoint nothing is shown and b is old(y)). Rest keeps it: LEMMA others of lanes_rest_off_stood.bend.
  J37 The first case of Goal of lanes_kept_next.bend and lanes_kept_rule.bend (so Kept.next.law), and so Road.law, First.law, Meets.law, Next.law (Found), He.At and Wrong of lanes_solo_near.bend: MORE IS SAID. Proofs only, nothing in the compiler.
     old  Ss.Ends.wrong of the step of c: a run of c is wrong at some time
-    new  Goal: Wn.Block(x, c) of wrong_near.bend: the step of c is wrong, or Flow comes to a wrong step in the block of c and took no frame below c. The laws over more blocks: Mt.Near(x, c), the lane comes from c by n blocks to a call d with Block(x, d)
+    new  Goal: Wn.Block(x, c) of wrong_near.bend: the step of c is wrong, or Flow comes to a wrong step in the block of c and did not leave this block before, or the block of c calls d (the words of Ends.call) and the step of d is wrong.
+         The laws over more blocks: Mt.Near(x, c), the lane comes from c by n blocks to a call d with Block(x, d). When n is not 0, d gives no value to a frame, or the step of d itself is wrong (Near.last)
+         (The first text of J37 let the wrong step come in a later block above the frames below c. That was true in a good state too, for a helper at the enter of its offer: the frame of the offer calls and gets back before the block ends.)
     Why  the old case is true in a good state of a helper: its run goes on behind the value of its call beside, in the frame of the offer, and there the other value is the hole (opq), on which a match is wrong. So the laws said nothing for a helper,
          and Goes.law and Behind.law could not use them.
+    It can be refuted now: LEMMA none of lanes_next_near.bend, from N.Means at c, V.Right, and the last entry below c (Low). At the enter of an offer Low is false, and there a wrong step can be right: with a blank offer the quiet block may end with the hole
+         evaluated (Next.fine of lanes_quiet.bend), where the machine gives the offer up. So for a helper at the enter of a blank offer Kept.next says nothing, and the turns up to the end of this block need their own law.
     Proven again with the new text: seen/, seen_law/lane_law.bend (open.law), kept_ends.bend, lanes_kept_rule.bend. Mt.near.ends gives the old case back, for a lane with no hole (V.Never).
  J41 Starts of src/Targets/Spirv/Build/proofs/lanes_follow.bend, a premise of Follow.law (proofs only, nothing in frozen/; the program did not change): ONE MORE PART, Paged.
     old  the status is 0, the code is there and its word 4 is two, and the lane is like itself
@@ -903,3 +907,26 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     f) Over(c, 3): the run behind the way may also end because the machine says a request. No step of a lane does that.
     g) Inside the proof: L.Even (the lane has as many pages as the model while it asks for the memory).
     Note to I6: Hosted is now a premise of its own. Who has N.Served for each answer has Hosted, by LEMMA answers of lanes_says.bend or lanes_hosted.bend.
+ W18 N.Exits of src/Targets/Spirv/Build/proofs/lanes_now.bend: the machine is behind the run of the program, on its way to say the status to the host (proofs only; the program did not change). It was FALSE of the last turn.
+    old  the machine is in no call, and the instruction at its place is a load, a test, or one for the host
+    new  that, or it is in no call and the word 0 is 5
+    Why  when there is no more memory, the last instruction of Turn.out says 5 to the host. Behind it there is no instruction of Turn.out: there the next function begins (Rt.done), with the number of its words, 2, which is the number of another
+         operation. So Next.law was false of this turn. No turn starts from the status 5, so nothing else changes.
+    Who gives it: Past.law of lanes_solo_result.bend. Who uses it: the walk of the first lane (N.Rests).
+
+ W19 Next.law and Stepped of src/Targets/Spirv/Build/proofs/lanes_solo_call.bend: MORE IS SAID.
+    old  one turn behind a call leaves a status, and the machine is in the call or at the next one
+    new  the same, and with the status 6 the turn of the program that starts at s is stuck in Flow too (Six)
+    Why  the end of a dispatch has to say it (X.Asked.by of lanes_x2.bend).
+
+ W20 Loaded of src/Targets/Spirv/Build/proofs/lanes_program.bend (the clause of the state for the program in the buffer 3) (proofs only; the program did not change): MORE IS SAID.
+    old  the buffer 3 has the functions of the program
+    new  the same, and the function Turn.out of the linker is there at its place (Turn.in)
+    Why  Turn.out calls the program and says the status to the host. It is no function of the program, so the state did not say where it is, and nothing followed for the turns behind the last return.
+    Who gives it: the link (turn.at of lanes_loaded.bend). Who uses it: Past.law of lanes_solo_result.bend, and the laws of lanes_done_parts.bend.
+
+ W21 Quits of src/Targets/Spirv/Build/proofs/lanes_quits.bend, where the machine is at the end of a run, in Turns.law, beside J42 (proofs only; the program did not change): MORE IS SAID.
+    old  at the end `ret` the machine is before a return with this status, in no call of the runtime, and the word 0 is 0
+    new  the same, and the frame 0 of the slice is as at the call (N.Ground.frame): the words 64 and 65 say where this return goes
+    Why  Next.law has to follow this return into Turn.out, and nothing said where it goes.
+    Who gives it: Turns.law, which shows it at the next call already (N.Call.at). Not proven yet. Who uses it: Past.law of lanes_solo_result.bend.

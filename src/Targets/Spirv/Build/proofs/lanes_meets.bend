@@ -95,9 +95,13 @@ def Blocks(n: Nat, +bs: S.Blocks(), +a: Pose, +b: Pose) -> Data:
     case 1n+k:
       Hp.Ex(Pose, d => Gc.And(Gc.And(Hop(bs, Pose.call(a), Pose.call(d)), Gc.And(Stays(a, d), Gc.Alt({k == 0n : Nat}, {Takes(Pose.call(d)) == False{} : Bool}))), Gc.And({Ss.Call.is_good(Pose.call(d)) == True{} : Bool}, Blocks(k, bs, d, b))))
 
+# the call d after n blocks gives no value to a frame, or its first step is the wrong one: behind a value for a frame a new pass begins
+def Near.last(+n: Nat, +x: Ss.Fix, +d: Pose) -> Data:
+  Gc.Alt({n == 0n : Nat}, Gc.Alt({Takes(Pose.call(d)) == False{} : Bool}, {Ss.Call.step(Ss.Fix.bs(x), Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}))
+
 # the block of a good call is wrong, and the lane comes to it from a by n blocks. Not only "a run of a is wrong": the run of a helper goes on in the frames of the owner, behind the value of its call beside, and there it may be wrong
 def Near(+x: Ss.Fix, +a: Pose) -> Data:
-  Hp.Ex(Nat, n => Hp.Ex(Pose, d => Gc.And(Blocks(n, Ss.Fix.bs(x), a, d), Wn.Block(x, Pose.call(d)))))
+  Hp.Ex(Nat, n => Hp.Ex(Pose, d => Gc.And(Blocks(n, Ss.Fix.bs(x), a, d), Gc.And(Near.last(n, x, d), Wn.Block(x, Pose.call(d))))))
 
 # The next call
 # -------------
@@ -325,14 +329,24 @@ def deep.con(+n: Nat, +bs: S.Blocks(), +c: Pose, +d: Pose, +k: Nat, +t: {Takes(P
     case Tuple{+f, Tuple{+b, Tuple{Inr{+e}, j}}}:
       (f, (blocks.con(n, bs, c, d, f, t, h, b), (Inr{e}, j)))
 
+def near.more(n: Nat, +x: Ss.Fix, +d: Pose, +e: Pose, b: Blocks(n, Ss.Fix.bs(x), d, e), no: {Takes(Pose.call(d)) == False{} : Bool}, t: Near.last(n, x, e)) -> Gc.Alt({Takes(Pose.call(e)) == False{} : Bool}, {Ss.Call.step(Ss.Fix.bs(x), Pose.call(e)) == Fl.Step.wrong{} : Fl.Step}):
+  match n b t:
+    case 0n q _:
+      Inl{(%q : {Takes(Pose.call(_)) == False{} : Bool}; no)}
+    case 1n+(+m) _ Inl{z}:
+      K.ft(Gc.Alt({Takes(Pose.call(e)) == False{} : Bool}, {Ss.Call.step(Ss.Fix.bs(x), Pose.call(e)) == Fl.Step.wrong{} : Fl.Step}), Equal.cong(Nat, Bool, y => Nat.is_eq(y, 0n), 0n, 1n+m, Equal.sym(Nat, 1n+m, 0n, z)))
+    case 1n+_ _ Inr{g}:
+      g
+
 def near.lift(+x: Ss.Fix, +c: Pose, +d: Pose, +no: {Takes(Pose.call(d)) == False{} : Bool}, +h: Blocks(1n, Ss.Fix.bs(x), c, d), w: Near(x, d)) -> Near(x, c):
   match w:
-    case Tuple{+n, Tuple{+e, Tuple{+b, +r}}}:
-      (1n+n, (e, (blocks.con(n, Ss.Fix.bs(x), c, d, e, no, h, b), r)))
+    case Tuple{+n, Tuple{+e, Tuple{+b, Tuple{+t, +r}}}}:
+      (1n+n, (e, (blocks.con(n, Ss.Fix.bs(x), c, d, e, no, h, b), (Inr{near.more(n, x, d, e, b, no, t)}, r))))
 
 # the next call is the wrong one
 def near.one(+x: Ss.Fix, +bs: S.Blocks(), +c: Pose, +d: Pose, +e: {bs == Ss.Fix.bs(x) : S.Blocks()}, +h: Blocks(1n, bs, c, d), +w: {Ss.Call.step(bs, Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}) -> Near(x, c):
-  (1n, (d, ((%e : Blocks(1n, _, c, d); h), Inl{(%e : {Ss.Call.step(_, Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}; w)})))
+  +w2 = {(%e : {Ss.Call.step(_, Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}; w) : {Ss.Call.step(Ss.Fix.bs(x), Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}}
+  (1n, (d, ((%e : Blocks(1n, _, c, d); h), (Inr{Inr{w2}}, Inl{w2}))))
 
 def Way(+n: Nat, +bs: S.Blocks(), +c: Pose, +d: Pose) -> Data:
   Gc.And(Blocks(n, bs, c, d), Gc.Alt({n == 0n : Nat}, {Takes(Pose.call(d)) == False{} : Bool}))
@@ -384,7 +398,7 @@ def ends.way(n: Nat, +x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(n, Ss.Fix.bs(x), 
 # the run of c is wrong: what a lane without a hole in its frames asks (V.Never)
 def near.ends(+x: Ss.Fix, +c: Pose, w: Near(x, c)) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))):
   match w:
-    case Tuple{+n, Tuple{+d, Tuple{+b, +r}}}:
+    case Tuple{+n, Tuple{+d, Tuple{+b, Tuple{_, +r}}}}:
       ends.way(n, x, c, d, b, Wn.block.ends(x, Pose.call(d), r))
 
 def same.blocks(+g: N.Prog, +x: Ss.Fix, +l: Nat, c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, h: Here(g, x, l, c, z, v, cs)) -> {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}:

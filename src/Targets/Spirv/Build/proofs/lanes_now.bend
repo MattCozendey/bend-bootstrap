@@ -475,11 +475,12 @@ def Above(d: S.Cpu) -> Data:
 def Exits.op(+k: U32) -> Data:
   Gc.Alt({U32.and(k, 127) == Ma.Op.number(Ma.Op.load{}) : U32}, Gc.Alt({U32.and(k, 127) == Ma.Op.number(Ma.Op.eq{}) : U32}, {U32.and(k, 127) == Ma.Op.number(Ma.Op.host{}) : U32}))
 
-# The run of the program gave its result, or the driver has no more memory (Rt.collect returns at the depth 1). The machine is at the depth 0, in the code of Turn.out of ../../Link/impl.bend that says the status to the host
+# The run of the program gave its result, or the driver has no more memory (Rt.collect returns at the depth 1). The machine is at the depth 0, in the code of Turn.out of ../../Link/impl.bend that says the status to the host. Behind the last instruction
+# of this code, which said 5, there is no instruction of it: there the next function begins, with the number of its words. No turn starts there
 def Exits(d: S.Cpu, +u: Mm.Buffers) -> Data:
   match d:
     case S.Cpu{pc, _, _, sp, _}:
-      Gc.And({sp == 0 : U32}, Hp.Ex(U32, k => Gc.And({Me.Read(u, 3, pc) == Some{k} : Maybe<&2, U32>}, Exits.op(k))))
+      Gc.And({sp == 0 : U32}, Gc.Alt(S.Control.is(u, 0, 5), Hp.Ex(U32, k => Gc.And({Me.Read(u, 3, pc) == Some{k} : Maybe<&2, U32>}, Exits.op(k)))))
 
 # behind a turn of the walk the machine is in the call, or on its way to the end of the turn of the host
 def Within.call(+d: S.Cpu, +u: Mm.Buffers) -> Data:

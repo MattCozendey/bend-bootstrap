@@ -2,7 +2,7 @@
 # ================================================
 #
 # Stand of ./lanes_solo_call.bend says where the walk of the one lane began, and that it came to no start of a function since then. So the lane stands at its call c (Here of ./lanes_meets.bend), and Road.law of ./lanes_road.bend can be used there:
-# LEMMA step: the next turn goes on as Turned of ./lanes_solo_near.bend says, or the run of c has its end at this place (Past of ./lanes_next_turn.bend). A run that goes wrong is no case: V.Never.
+# LEMMA step: the next turn goes on as Turned of ./lanes_solo_near.bend says, or the run of c has its end at this place (Past of ./lanes_next_turn.bend). Or the program goes wrong (Wrongs).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -30,7 +30,6 @@ import ./lanes_state.bend as S
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
 import ./lanes_block.bend as Bl
-import ./lanes_live.bend as V
 import ./lanes_boots.bend as B
 import ./lanes_boots_act.bend as Ac
 import ./lanes_program.bend as Pr
@@ -159,13 +158,14 @@ def sees(r1: Rl.Road.law(), r2: Rl.Road.law(), +last: Bool, +g: N.Prog, +x: Ss.F
 # The program does not go wrong
 # -----------------------------
 
-def never.at(-G: Type, +x: Ss.Fix, +bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +n: Nat, +i: Nat, +e: {bs == Ss.Fix.bs(x) : S.Blocks()}, nv: V.Never(bs, s), +r: {Fl.State.run(n, bs, s) == Ss.Call.step(bs, c) : Fl.Step}, w: {Fl.State.run(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c)) == Fl.Step.wrong{} : Fl.Step}) -> G:
-  Empty.absurd(G, nv(Nat.add(n, i))(Wf.run.back(n, i, bs, s, Ss.Call.step(bs, c), Fl.Step.wrong{}, r, (%Equal.sym(S.Blocks(), bs, Ss.Fix.bs(x), e) : {Fl.State.run(i, _, Ss.Call.step(_, c)) == Fl.Step.wrong{} : Fl.Step}; w))))
+# the turn that starts at s is one of them. V.Never says that it is not
+def Wrongs(+bs: S.Blocks(), +s: Fl.Step) -> Data:
+  Hp.Ex(Nat, n => {Fl.State.run(n, bs, s) == Fl.Step.wrong{} : Fl.Step})
 
-def never(-G: Type, +x: Ss.Fix, +bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +e: {bs == Ss.Fix.bs(x) : S.Blocks()}, nv: V.Never(bs, s), r: Hp.Ex(Nat, n => {Fl.State.run(n, bs, s) == Ss.Call.step(bs, c) : Fl.Step}), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c))) -> G:
+def wrongs(+x: Ss.Fix, +bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +e: {bs == Ss.Fix.bs(x) : S.Blocks()}, r: Hp.Ex(Nat, n => {Fl.State.run(n, bs, s) == Ss.Call.step(bs, c) : Fl.Step}), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c))) -> Wrongs(bs, s):
   (+n, +r1) = r
   (+i, +w1) = w
-  never.at(G, x, bs, s, c, n, i, e, nv, r1, w1)
+  (Nat.add(n, i), Wf.run.back(n, i, bs, s, Ss.Call.step(bs, c), Fl.Step.wrong{}, r1, (%Equal.sym(S.Blocks(), bs, Ss.Fix.bs(x), e) : {Fl.State.run(i, _, Ss.Call.step(_, c)) == Fl.Step.wrong{} : Fl.Step}; w1)))
 
 # What the premises of Next.law give
 # ----------------------------------
@@ -205,49 +205,64 @@ def Stood(+g: N.Prog, +fx: Ss.Fix, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N
 def Stays(+g: N.Prog, +fx: Ss.Fix, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
   Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x0 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Tr.Acts(), as => Hp.Ex(Bool, la => Stood(g, fx, c, m, x, hs, z, v, k, x0, u, as, la))))))
 
-def stood.here(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +x0: S.Cpu, +u: Mm.Buffers, +e: {N.Prog.blocks(g) == Ss.Fix.bs(R(fx)) : S.Blocks()}, nv: V.Never(N.Prog.blocks(g), s), r: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), h: He.At(g, R(fx), 0n, c, k, m, x, Wt.Trees(Nil{}), x0, u, B.One(m, x))) ->
-  Mt.Here(g, R(fx), 0n, Sb.Pose(c, k, m, x), x0, u, B.One(m, x)):
+def stood.here(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +x0: S.Cpu, +u: Mm.Buffers, +e: {N.Prog.blocks(g) == Ss.Fix.bs(R(fx)) : S.Blocks()}, r: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), h: He.At(g, R(fx), 0n, c, k, m, x, Wt.Trees(Nil{}), x0, u, B.One(m, x))) ->
+  Gc.Alt(Wrongs(N.Prog.blocks(g), s), Mt.Here(g, R(fx), 0n, Sb.Pose(c, k, m, x), x0, u, B.One(m, x))):
   match h:
     case Inl{w}:
-      never(Mt.Here(g, R(fx), 0n, Sb.Pose(c, k, m, x), x0, u, B.One(m, x)), R(fx), N.Prog.blocks(g), s, c, e, nv, r, Mt.near.ends(R(fx), Sb.Pose(c, k, m, x), w))
+      Inl{wrongs(R(fx), N.Prog.blocks(g), s, c, e, r, Mt.near.ends(R(fx), Sb.Pose(c, k, m, x), w))}
     case Inr{h}:
-      h
+      Inr{h}
 
-def stood.way(+g: N.Prog, +fx: Ss.Fix, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +hs: N.Halfs(), +x0: S.Cpu, +u: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +e: {N.Prog.blocks(g) == Ss.Fix.bs(R(fx)) : S.Blocks()}, +st: S.Control.is(v, 0, 0), he: Mt.Here(g, R(fx), 0n, Sb.Pose(c, k, m, x), x0, u, B.One(m, x)), +la: Bool, ab: N.Above(x0), w: Hp.Ex(Tr.Acts(), as => Ab.In(as, False{}, la, g, x0, u, z, v, hs))) -> Stays(g, fx, c, m, x, hs, z, v):
-  (+as, (pl, (+i, (ho, fl)))) = w
-  (k, (x0, (u, (as, (la, (he, ((pl, ab), (i, ((e, st), ((Tr.in.on(as, g, x0, u, z, v, hs, i), ho), fl))))))))))
+def stood.way(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +hs: N.Halfs(), +x0: S.Cpu, +u: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +e: {N.Prog.blocks(g) == Ss.Fix.bs(R(fx)) : S.Blocks()}, +st: S.Control.is(v, 0, 0), h: Gc.Alt(Wrongs(N.Prog.blocks(g), s), Mt.Here(g, R(fx), 0n, Sb.Pose(c, k, m, x), x0, u, B.One(m, x))), +la: Bool, ab: N.Above(x0), w: Hp.Ex(Tr.Acts(), as => Ab.In(as, False{}, la, g, x0, u, z, v, hs))) -> Gc.Alt(Wrongs(N.Prog.blocks(g), s), Stays(g, fx, c, m, x, hs, z, v)):
+  match h w:
+    case Inl{w} _:
+      Inl{w}
+    case Inr{he} Tuple{+as, Tuple{pl, Tuple{+i, Tuple{ho, fl}}}}:
+      Inr{(k, (x0, (u, (as, (la, (he, ((pl, ab), (i, ((e, st), ((Tr.in.on(as, g, x0, u, z, v, hs, i), ho), fl))))))))))}
 
 def Parts(+g: N.Prog, +fx: Ss.Fix, +v: Mm.Buffers) -> Data:
   Gc.And(Tu.Prog.has(g, fx, v), Gc.And({Me.Read(v, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Maybe<&2, U32>}, Gc.And({N.Prog.layout(g) == Tn.layout() : Rt.Layout}, Ss.Fix.fine(fx))))
 
-def stood.with(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +hs: N.Halfs(), +x0: S.Cpu, +u: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +j: Nat, +la: Bool, nv: V.Never(N.Prog.blocks(g), s), fw: Ac.Fits(N.Prog.two(g)), co: B.Code.there(g, fx, v), +st: S.Control.is(v, 0, 0),
-  run: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), suits: S.Call.suits(N.Prog.blocks(g), c), sp: Ca.Space(g, fx, m, x), +cin: N.Calls.in(u, N.Prog.two(g)), +cl: N.Prog.calls(g, 0n, c, k, x0, u, B.One(m, x), x), +go: Ca.Goes(j, g, x0, u, z, v, la, hs), pr: Parts(g, fx, v)) -> Stays(g, fx, c, m, x, hs, z, v):
+def stood.with(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +hs: N.Halfs(), +x0: S.Cpu, +u: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +j: Nat, +la: Bool, fw: Ac.Fits(N.Prog.two(g)), co: B.Code.there(g, fx, v), +st: S.Control.is(v, 0, 0),
+  run: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), suits: S.Call.suits(N.Prog.blocks(g), c), sp: Ca.Space(g, fx, m, x), +cin: N.Calls.in(u, N.Prog.two(g)), +cl: N.Prog.calls(g, 0n, c, k, x0, u, B.One(m, x), x), +go: Ca.Goes(j, g, x0, u, z, v, la, hs), pr: Parts(g, fx, v)) -> Gc.Alt(Wrongs(N.Prog.blocks(g), s), Stays(g, fx, c, m, x, hs, z, v)):
   (+has, (+r4, (_, +fi))) = pr
-  stood.way(g, fx, c, k, m, x, hs, x0, u, z, v, blocks(g, fx, v, has), st,
-    stood.here(g, fx, s, c, k, m, x, x0, u, blocks(g, fx, v, has), nv, run,
+  stood.way(g, fx, s, c, k, m, x, hs, x0, u, z, v, blocks(g, fx, v, has), st,
+    stood.here(g, fx, s, c, k, m, x, x0, u, blocks(g, fx, v, has), run,
       Sb.at(g, fx, c, k, m, x, x0, u, v, co, few.of(fx, Hs.few(g, R(fx), v, Hs.has.fix(g, fx, N.Pages.most(), v, has), Sb.fine.with(fx, N.Pages.most(), fi))), sp, suits, Li.fst(N.Scan.none(u, N.Prog.two(g)), {W.Size(u, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, cin), cl,
         Hs.first(g, fx, v, u, m, x, has, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), Hs.within(j, False{}, la, 0n, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, Ca.goes.within(j, False{}, la, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs, go))), r4, size.fits(N.Prog.two(g), fw), cin, arrays(g, c, k, x0, u, m, x, cl)))),
     la, Ab.call(g, 0n, c, k, x0, u, B.One(m, x), x, cl), Ab.way(j, la, g, x0, u, z, v, hs, go))
 
 # LEMMA
-def stood(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, nv: V.Never(N.Prog.blocks(g), s), fw: Ac.Fits(N.Prog.two(g)), +co: B.Code.there(g, fx, v), +st: S.Control.is(v, 0, 0), h: Ca.Stand(g, fx, s, c, m, x, hs, z, v)) -> Stays(g, fx, c, m, x, hs, z, v):
+def stood(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, fw: Ac.Fits(N.Prog.two(g)), +co: B.Code.there(g, fx, v), +st: S.Control.is(v, 0, 0), h: Ca.Stand(g, fx, s, c, m, x, hs, z, v)) -> Gc.Alt(Wrongs(N.Prog.blocks(g), s), Stays(g, fx, c, m, x, hs, z, v)):
   ((run, (_, (suits, _))), (sp, (_, (_, (+x0, (+u, (+k, (+j, (+la, ((+cin, +cl), +go)))))))))) = h
-  stood.with(g, fx, s, c, k, m, x, hs, x0, u, z, v, j, la, nv, fw, co, st, run, suits, sp, cin, cl, go, prog(g, fx, v, co))
+  stood.with(g, fx, s, c, k, m, x, hs, x0, u, z, v, j, la, fw, co, st, run, suits, sp, cin, cl, go, prog(g, fx, v, co))
 
 # LEMMA: what the next turn does, with the way since the call
 def Steps(+g: N.Prog, +fx: Ss.Fix, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
   Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x0 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Tr.Acts(), as => Hp.Ex(Bool, la => Gc.And(Stood(g, fx, c, m, x, hs, z, v, k, x0, u, as, la), Seen(la, g, R(fx), Sb.Pose(c, k, m, x), B.One(m, x), z, v)))))))
 
-def seen.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +xs: S.Space, +la: Bool, +cs: S.Cells, +z: S.Cpu, +v: Mm.Buffers, +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, nv: V.Never(N.Prog.blocks(g), s), r: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), h: Sees(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v)) -> Seen(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v):
+def seen.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +xs: S.Space, +la: Bool, +cs: S.Cells, +z: S.Cpu, +v: Mm.Buffers, +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, r: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), h: Sees(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v)) -> Gc.Alt(Wrongs(N.Prog.blocks(g), s), Seen(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v)):
   match h:
     case Inl{w}:
-      never(Seen(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v), x, N.Prog.blocks(g), s, c, e, nv, r, Mt.near.ends(x, Sb.Pose(c, k, m, xs), w))
+      Inl{wrongs(x, N.Prog.blocks(g), s, c, e, r, Mt.near.ends(x, Sb.Pose(c, k, m, xs), w))}
     case Inr{h}:
-      h
+      Inr{h}
 
-def step.of(r1: Rl.Road.law(), r2: Rl.Road.law(), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, nv: V.Never(N.Prog.blocks(g), s), run: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), +sc: N.Scan.none(v, N.Prog.two(g)), h: Stays(g, fx, c, m, x, hs, z, v)) -> Steps(g, fx, c, m, x, hs, z, v):
-  (+k, (+x0, (+u, (+as, (+la, (+he, ((+pl, +ab), (+i, ((+e, +st), +ho))))))))) = h
-  (k, (x0, (u, (as, (la, ((he, ((pl, ab), (i, ((e, st), ho)))), seen.of(g, R(fx), s, c, k, m, x, la, B.One(m, x), z, v, e, nv, run, sees(r1, r2, la, g, R(fx), Sb.Pose(c, k, m, x), x0, u, B.One(m, x), as, z, v, hs, sc, i, pl, ab, ((e, st), ho), he))))))))
+def steps(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +k: Nt.Wd, +x0: S.Cpu, +u: Mm.Buffers, +as: Tr.Acts(), +la: Bool, sd: Stood(g, fx, c, m, x, hs, z, v, k, x0, u, as, la), h: Gc.Alt(Wrongs(N.Prog.blocks(g), s), Seen(la, g, R(fx), Sb.Pose(c, k, m, x), B.One(m, x), z, v))) ->
+  Gc.Alt(Wrongs(N.Prog.blocks(g), s), Steps(g, fx, c, m, x, hs, z, v)):
+  match h:
+    case Inl{w}:
+      Inl{w}
+    case Inr{h}:
+      Inr{(k, (x0, (u, (as, (la, (sd, h))))))}
+
+def step.of(r1: Rl.Road.law(), r2: Rl.Road.law(), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, run: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), +sc: N.Scan.none(v, N.Prog.two(g)), h: Gc.Alt(Wrongs(N.Prog.blocks(g), s), Stays(g, fx, c, m, x, hs, z, v))) ->
+  Gc.Alt(Wrongs(N.Prog.blocks(g), s), Steps(g, fx, c, m, x, hs, z, v)):
+  match h:
+    case Inl{w}:
+      Inl{w}
+    case Inr{Tuple{+k, Tuple{+x0, Tuple{+u, Tuple{+as, Tuple{+la, Tuple{+he, Tuple{Tuple{+pl, +ab}, Tuple{+i, Tuple{Tuple{+e, +st}, +ho}}}}}}}}}}:
+      steps(g, fx, s, c, m, x, hs, z, v, k, x0, u, as, la, (he, ((pl, ab), (i, ((e, st), ho)))), seen.of(g, R(fx), s, c, k, m, x, la, B.One(m, x), z, v, e, run, sees(r1, r2, la, g, R(fx), Sb.Pose(c, k, m, x), x0, u, B.One(m, x), as, z, v, hs, sc, i, pl, ab, ((e, st), ho), he)))
 
 def stand.run(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, h: Ca.Stand(g, fx, s, c, m, x, hs, z, v)) -> Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), N.Scan.none(v, N.Prog.two(g))):
   ((r, _), (_, (_, (sc, _)))) = h

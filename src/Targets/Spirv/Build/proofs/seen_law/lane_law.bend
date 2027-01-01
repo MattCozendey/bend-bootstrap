@@ -148,7 +148,7 @@ def came(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks
 def next.law(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks: Me0.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +zs: Gc.Tree, +st: Me0.Bls(), +ps: Me0.Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words(), +z: Nt.Res, +i1: Nat, +s: Fl.State, +d: Ss.Call, +j: Nat, +path: Ss.Path(i1, Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), c), s), +step: {Fl.State.step(Lf.Blocks(st, ps), s) == Ss.Call.step(Lf.Blocks(st, ps), d) : Fl.Step}, +to: Gc.And(Th.Ends.in(s, d), Kf.Keeps(Lf.Blocks(st, ps), c)), +fuel: Rd.Fuel(n, 3n, j), ca: Came(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, d, j, z)) -> Law(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, z):
   match ca:
     case Inl{+e}:
-      Inl{Wn.block(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, c, Wn.keeps(Th.Ends.in(s, d), Lf.Blocks(st, ps), c, to), Wn.on(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, i1, Ss.Call.step(Lf.Blocks(st, ps), c), s, Ss.Call.step(Lf.Blocks(st, ps), d), path, step, e))}
+      Inl{Wn.calls(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, c, i1, s, d, path, step, to, e)}
     case Inr{Inl{Tuple{+e, t}}}:
       Inr{Inl{((Nat.add(i1, 1n), Rf.run.on(i1, 0n, Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), c), s, Fl.Step.stuck{}, Me0.path.run(Lf.Blocks(st, ps), i1, Ss.Call.step(Lf.Blocks(st, ps), c), s, path), Equal.trans(Fl.Step, Fl.State.step(Lf.Blocks(st, ps), s), Ss.Call.step(Lf.Blocks(st, ps), d), Fl.Step.stuck{}, step, e))), Inr{t})}}
     case Inr{Inr{k}}:
