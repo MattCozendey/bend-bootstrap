@@ -4,7 +4,7 @@
 # The join of lanes_lane_proof.bend once more, but each law also says that its passes stay in the zones zs of the lane (Within). So one law of one kind of pass gives the next state and the touches, and the state of the lane, which can be
 # used once, is enough for both. LAW lane: the lane ends with the state behind it, and all that it touched is in zs. This is One.law of ./lanes_stay_one.bend.
 #
-# Mine is what the owner keeps beside the state of ./lanes_lane.bend: which cells of the start the lane knows. The state of now also has the cells that a lane before this one shows in this very dispatch, and this lane must not read them.
+# Mine is a type, as it has the meaning of the lanes once more. It is what the owner keeps beside the state of ./lanes_lane.bend: which cells of the start the lane knows. The state of now also has the cells that a lane before this one shows in this very dispatch, and this lane must not read them.
 # Seen is what is known when the lane begins: the state at the start of the dispatch, with its deal, and that the lanes before stayed in it.
 
 import Base
@@ -37,10 +37,10 @@ def Mst() -> Data:
   Maybe<&2, Me.St>
 
 def Keep() -> Type:
-  L.Here -> Zo.Zones() -> Me.St -> Data
+  L.Here -> Zo.Zones() -> Me.St -> Type
 
 def Known() -> Type:
-  L.Here -> Zo.Zones() -> Data
+  L.Here -> Zo.Zones() -> Type
 
 # The states
 # ----------
