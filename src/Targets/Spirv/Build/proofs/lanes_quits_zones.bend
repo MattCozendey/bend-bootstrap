@@ -21,7 +21,7 @@ import ./lanes_on_view.bend as V
 import ./lanes_jumps.bend as J
 import ./lanes_lane.bend as L
 import ./lanes_saved.bend as Sa
-import ./lanes_fail_writes.bend as Fw
+import ./lanes_quits_wide.bend as Wi
 import ./lanes_quits_keeps.bend as Qk
 import ./lanes_known_on.bend as Ko
 import ./lanes_joins_keeps.bend as Jk
@@ -44,10 +44,10 @@ def Es() -> Data:
 
 # the links that change
 def Links() -> List<&2, U32>:
-  [87, 104, 105, 17]
+  [87, 104, 105, 17, 88]
 
 def fine() -> Re.Links.fine(Links()):
-  (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{}))))
+  (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))
 
 def Zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +w: Mm.Buffers) -> Zo.Zones():
   Re.Zones(g, l, cs, Qr.Recs(id, es, b, w), Links(), Nil{})
@@ -104,12 +104,43 @@ def cells(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +v: M
   marks(es, g, l, cs, rs, b, v, w, [Sy.Note.at(id, b)], h, more(Qr.Marks(es, b, w), Re.Rec{id, U32.add(2, J.Other(b)), 3}, Qr.Marks(es, b, w), self(Qr.Marks(es, b, w))),
     cells.con(g, l, cs, rs, Sy.Note.at(id, b), Nil{}, id, U32.add(2, J.Other(b)), {==}, Inl{({==}, {==})}, Unit{}))
 
-# LEMMA. vs, bs: the lane before the first save, u: behind it; ws, ds: behind the turn, w: behind the second save
-def keeps(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ws: List<&2, U32>, +ds: Mm.Buffers, +v: Mm.Buffers, +us: List<&2, U32>, +y: Mm.Buffers, +w: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +ri: Fd.Records.in(es, b, v),
+# Where the turn writes
+# ---------------------
+
+# the zones of the pass, and the words qs
+def Plus(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +w: Mm.Buffers, +qs: Wi.Ps()) -> Zo.Zones():
+  List.append(&2, Zo.Zone, Zones(g, l, cs, id, es, b, w), Wi.Cells(qs))
+
+def plus.none(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +w: Mm.Buffers) -> {Plus(g, l, cs, id, es, b, w, Nil{}) == Zones(g, l, cs, id, es, b, w) : Zo.Zones()}:
+  K.app.nil(Zo.Zone, Zones(g, l, cs, id, es, b, w))
+
+def all.more(xs: Zo.Zones(), +zs: Zo.Zones(), +ys: Zo.Zones(), h: Jk.All.in(xs, zs)) -> Jk.All.in(xs, List.append(&2, Zo.Zone, zs, ys)):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{+z, +rest} Tuple{a, r}:
+      (Oz.left(zs, ys, z, a), all.more(rest, zs, ys, r))
+
+# LEMMA. vs, bs: the lane before the first save, u: behind it; ws, ds: behind the turn, w: behind the second save. ps: the cells that the turn writes
+def keeps(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +ps: Wi.Ps(), +qs: Wi.Ps(), +vs: List<&2, U32>, +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ws: List<&2, U32>, +ds: Mm.Buffers, +v: Mm.Buffers, +us: List<&2, U32>, +y: Mm.Buffers, +w: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +ri: Fd.Records.in(es, b, v), +ip: Tk.Cells.in(ps, Plus(g, l, cs, id, es, b, w, qs)),
   +r: Le.Room(vs), +s: V.Sees(vs, vb, bs, start(g, l), Sl.Slice.size(N.Prog.two(g))), +h: S.Vars.has(vs, G.Rel(), Fd.Rl(N.Prog.two(g))), +e: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, +c: Jk.Calm(vs, vb),
-  t1: Sa.From(Fw.Words(start(g, l), Fd.Rl(N.Prog.two(g))), bs, ds), t2: Tk.Turn(L.Save.code(), Gr.U(l), ws, v, ds, us, y, w, start(g, l), Sl.Slice.size(N.Prog.two(g))), wr: J.Writes(v, y, Sw.Words(Sw.Calm(N.Prog.two(g)), N.Prog.two(g)), Sw.Notes(es, b, id))) -> Sa.Keeps(Zones(g, l, cs, id, es, b, w), C.St.bs(u), w):
-  +zs = {Zones(g, l, cs, id, es, b, w) : Zo.Zones()}
+  t1: Sa.From(Wi.Words(start(g, l), Fd.Rl(N.Prog.two(g)), ps), bs, ds), t2: Tk.Turn(L.Save.code(), Gr.U(l), ws, v, ds, us, y, w, start(g, l), Sl.Slice.size(N.Prog.two(g))), wr: J.Writes(v, y, Sw.Words(Sw.Calm(N.Prog.two(g)), N.Prog.two(g)), Sw.Notes(es, b, id))) -> Sa.Keeps(Plus(g, l, cs, id, es, b, w, qs), C.St.bs(u), w):
+  +z0 = {Zones(g, l, cs, id, es, b, w) : Zo.Zones()}
+  +ys = {Wi.Cells(qs) : Zo.Zones()}
+  +zs = {Plus(g, l, cs, id, es, b, w, qs) : Zo.Zones()}
   +rs = {Qr.Recs(id, es, b, w) : Re.Recs()}
   +two = N.Prog.two(g)
-  Qk.keeps(Gr.U(l), ws, v, ds, us, y, w, start(g, l), Sl.Slice.size(two), Fd.Rl(two), Sw.Words(Sw.Calm(two), two), Sw.Notes(es, b, id), zs, bs, C.St.bs(u), Oz.on(g, l, cs, rs, Links(), Nil{}), Oz.link.of(g, l, cs, rs, Links(), Nil{}, 87, 87n, {==}, {==}, {==}, hl, ro, Inl{{==}}),
-    control(g, l, cs, rs, hl, ro), cells(g, l, cs, id, es, b, v, w, ri), Jk.one(l, two, zs, vs, bs, u, vb, Jk.saved(l, two, zs, hl, ro, Jk.step(g, l, cs, rs, Links(), Nil{})), r, s, h, e, c), t1, t2, wr)
+  Qk.keeps(Gr.U(l), ws, v, ds, us, y, w, start(g, l), Sl.Slice.size(two), Fd.Rl(two), ps, Sw.Words(Sw.Calm(two), two), Sw.Notes(es, b, id), zs, bs, C.St.bs(u), Wi.on.more(z0, ys, 0, Oz.on(g, l, cs, rs, Links(), Nil{})),
+    (Wi.more(z0, ys, 0, Wi.Link(start(g, l), Fd.Rl(two), G.At.full()), Oz.link.of(g, l, cs, rs, Links(), Nil{}, 87, 87n, {==}, {==}, {==}, hl, ro, Inl{{==}})), (Wi.more(z0, ys, 0, Wi.Link(start(g, l), Fd.Rl(two), G.At.count()), Oz.link.of(g, l, cs, rs, Links(), Nil{}, 88, 88n, {==}, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inl{{==}}}}}})), ip)),
+    Wi.control.more(Sw.Words(Sw.Calm(two), two), z0, ys, start(g, l), control(g, l, cs, rs, hl, ro)), Wi.cells.more(Sw.Notes(es, b, id), z0, ys, cells(g, l, cs, id, es, b, v, w, ri)), Jk.one(l, two, zs, vs, bs, u, vb, Jk.saved(l, two, zs, hl, ro, all.more(Sa.Control(Jk.Start(l, two), two), z0, ys, Jk.step(g, l, cs, rs, Links(), Nil{}))), r, s, h, e, c), t1, t2, wr)
+
+# LEMMA: the lane's own cells are in the zones
+def own(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +w: Mm.Buffers, +ps: Wi.Ps(), +h: Tk.Cells.in(ps, Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))) -> Tk.Cells.in(ps, Plus(g, l, cs, id, es, b, w, Nil{})):
+  +a = Nat.mul(l, Sl.Slice.size(N.Prog.two(g)))
+  +x = {Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
+  +rs = {Qr.Recs(id, es, b, w) : Re.Recs()}
+  +y1 = {List.append(&2, Zo.Zone, Sa.Arrays(l), x) : Zo.Zones()}
+  +y2 = {List.append(&2, Zo.Zone, Re.Rec.zones(rs), y1) : Zo.Zones()}
+  +y3 = {List.append(&2, Zo.Zone, Re.Link.zones(Links(), a, N.Prog.two(g)), y2) : Zo.Zones()}
+  Wi.cells.more(ps, Zones(g, l, cs, id, es, b, w), Nil{},
+    Wi.cells.behind(ps, Sa.Control(a, N.Prog.two(g)), y3, Wi.cells.behind(ps, Re.Link.zones(Links(), a, N.Prog.two(g)), y2, Wi.cells.behind(ps, Re.Rec.zones(rs), y1, Wi.cells.behind(ps, Sa.Arrays(l), x, h)))))

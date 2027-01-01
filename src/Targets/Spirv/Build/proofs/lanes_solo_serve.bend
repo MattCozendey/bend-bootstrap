@@ -94,13 +94,13 @@ def first.word(+w: Mm.Buffers, +u: Mm.Buffers, +i: Nat, h: S.Words.both(1n, w, 0
 
 # LEMMA. n1, n2: how long the memory and the arrays were
 def puts(+as: Bh.Acts(), +z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +f: A.Fits(two), +g5: Fs.Wrote5(z, w), +a: Bh.All(as), +h: S.View.of(cs, 0n, two, Fs.Saves(z, w)), z0: S.Control.is(Bh.Acts.do(as, Fs.Saves(z, w)), 0, 0), op: N.Status.open(w),
-  an: N.Answer.puts(w, Bh.Acts.do(as, Fs.Saves(z, w))), kn: N.Pages.known(w, Bh.Acts.do(as, Fs.Saves(z, w))), +n1: U32, +n2: U32, +s1: {W.Size(w, 1) == Some{n1} : Mu()}, +s2: {W.Size(w, 2) == Some{n2} : Mu()}, g1: An.Grows(w, Bh.Acts.do(as, Fs.Saves(z, w)), 1), g2: An.Grows(w, Bh.Acts.do(as, Fs.Saves(z, w)), 2),
+  an: N.Answer.puts(w, Bh.Acts.do(as, Fs.Saves(z, w))), kn: N.Pages.known(w, Bh.Acts.do(as, Fs.Saves(z, w))), +n1: U32, +n2: U32, +s1: {W.Size(w, 1) == Some{n1} : Mu()}, +s2: {W.Size(w, 2) == Some{n2} : Mu()}, g1: An.Grows(w, Bh.Acts.do(as, Fs.Saves(z, w)), 1), +g2: An.Grows(w, Bh.Acts.do(as, Fs.Saves(z, w)), 2),
   e3: {Mm.Buffers.at(Bh.Acts.do(as, Fs.Saves(z, w)), 3) == Mm.Buffers.at(w, 3) : MB()}) -> N.Break.puts(w, Bh.Acts.do(as, Fs.Saves(z, w)), two):
   +u = Bh.Acts.do(as, Fs.Saves(z, w))
   +q = Sl.Slice.size(two)
   +fq : S.Yes(Nm.fits(Nu.n32(), Nat.add(39n, Nat.sub(q, 39n)))) = (%Equal.sym(Nat, Nat.add(39n, Nat.sub(q, 39n)), q, K.le.sub(39n, q, {==})) : S.Yes(Nm.fits(Nu.n32(), _)); A.size.fits(two, f))
-  (z0, (An.before(22n, w, u, 11n, An.eleven(as, z, w, cs, two, f, g5, a, h), An.words(22n, as, z, w, cs, two, f, 12n, {==}, {==}, g5, a, h)), ((an, kn), (op, (An.words(3n, as, z, w, cs, two, f, 35n, {==}, {==}, g5, a, h), (An.words(Nat.sub(q, 39n), as, z, w, cs, two, f, 39n, {==}, fq, g5, a, h),
-    (Inl{first.word(w, u, 34n, An.words(1n, as, z, w, cs, two, f, 34n, {==}, {==}, g5, a, h))}, (Inl{first.word(w, u, 38n, An.words(1n, as, z, w, cs, two, f, 38n, {==}, {==}, g5, a, h))}, (An.grown(w, u, 1, n1, s1, g1), (An.grown(w, u, 2, n2, s2, g2), e3))))))))))
+  ((z0, (An.before(22n, w, u, 11n, An.eleven(as, z, w, cs, two, f, g5, a, h), An.words(22n, as, z, w, cs, two, f, 12n, {==}, {==}, g5, a, h)), ((an, kn), (op, (An.words(3n, as, z, w, cs, two, f, 35n, {==}, {==}, g5, a, h), (An.words(Nat.sub(q, 39n), as, z, w, cs, two, f, 39n, {==}, fq, g5, a, h),
+    (Inl{first.word(w, u, 34n, An.words(1n, as, z, w, cs, two, f, 34n, {==}, {==}, g5, a, h))}, (Inl{first.word(w, u, 38n, An.words(1n, as, z, w, cs, two, f, 38n, {==}, {==}, g5, a, h))}, (An.grown(w, u, 1, n1, s1, g1), (An.grown(w, u, 2, n2, s2, g2), e3)))))))))), An.grown.stay(w, u, g2))
 
 # What the next dispatch finds
 # ----------------------------
