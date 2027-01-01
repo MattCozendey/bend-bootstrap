@@ -217,8 +217,8 @@ def input.of(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.
   (a, (n, (w, (y, r(True{})(B.Wants(x, n))(B.Inputs(x, n, rest))(z)(B.Served(w))(f)))))
 
 def pages.of(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>, r: Next(p, d, g, fx, s),
-  h: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & Way(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>) ->
-  Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & B.Road(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>:
+  h: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Whole(u, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & Way(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>) ->
+  Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Whole(u, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & B.Road(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>:
   (+a, (+n, (+w, (y, f)))) = h
   (a, (n, (w, (y, r(True{})(o)(xs)(z)(B.Served(w))(f)))))
 

@@ -209,9 +209,9 @@ def pages(+k: Nat, +o: B.Says, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.St
     Inr{Bh.words(Bh.More(a, b, p), g, r, e, w, z, v, cs, 5, 0, Bh.more.all(a, b, p, h0, h3), h, {==}, five)}, (%eu : B.Count.zero(_); c), (%eu : So.Way(k, dr, g, fx, s, True{}, o, xs, z, B.Served(_)); road))))
 
 def asks.pages(+k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +hm: S.Yes(U32.is_lt(most, 65536)), +h: Bh.Side(g, r, e, w, z, v, cs), mem: B.Memory(v), calm: Mute(N.Prog.two(g), v),
-  five: S.Control.is(v, 5, 0), t: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, u => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(v, a, n)), Gc.And({Sv.Spirv.grow(v, a, n, x, most) == Some{u} : Bh.MS()}, B.Count.zero(u))) & So.Way(k, dr, g, fx, s, True{}, o, xs, z, B.Served(u))>>>) ->
+  five: S.Control.is(v, 5, 0), t: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, u => Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Whole(v, a)), B.Asked(v, a, n)), Gc.And({Sv.Spirv.grow(v, a, n, x, most) == Some{u} : Bh.MS()}, B.Count.zero(u))) & So.Way(k, dr, g, fx, s, True{}, o, xs, z, B.Served(u))>>>) ->
   Fed(1n+k, dr, g, fx, s, r, e, w, o, xs, Sv.Spirv.grow(cs, Sv.Spirv.control(cs, 3), Sv.Spirv.control(cs, 4), x, most)):
-  (+a, (+n, (+u, (((+h0, (+h3, h4)), (+eg, c)), road)))) = t
+  (+a, (+n, (+u, ((((+h0, _), (+h3, h4)), (+eg, c)), road)))) = t
   +l3 = {Bh.pick.true(U32.is_lt(a, 3), Bh.Grow(v, a, n, x, most, Mm.Buffers.at(v, a)), u, eg) : S.Yes(U32.is_lt(a, 3))}
   %Equal.sym(U32, Sv.Spirv.control(cs, 3), a, Bh.asked(g, r, e, w, z, v, cs, h, 3, a, h3)) : Fed(1n+k, dr, g, fx, s, r, e, w, o, xs, Sv.Spirv.grow(cs, _, Sv.Spirv.control(cs, 4), x, most))
   %Equal.sym(U32, Sv.Spirv.control(cs, 4), n, Bh.asked(g, r, e, w, z, v, cs, h, 4, n, h4)) : Fed(1n+k, dr, g, fx, s, r, e, w, o, xs, Sv.Spirv.grow(cs, a, _, x, most))
@@ -294,7 +294,7 @@ def go(n: Nat, +k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r:
     case 2n f:
       asks.ask(o, k, dr, g, fx, s, r, e, w, xs, z, v, cs, x, most, h, mem, c, calm, f)
     case 3n f:
-      (Unit{}, asks.pages(k, dr, g, fx, s, r, e, w, o, xs, z, v, cs, x, most, hm, h, mem, calm, five, (%em : Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, u => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(v, a, n)), Gc.And({Sv.Spirv.grow(v, a, n, x, _) == Some{u} : Bh.MS()}, B.Count.zero(u))) & So.Way(k, dr, g, fx, s, True{}, o, xs, z, B.Served(u))>>>; f(x)(gv))))
+      (Unit{}, asks.pages(k, dr, g, fx, s, r, e, w, o, xs, z, v, cs, x, most, hm, h, mem, calm, five, (%em : Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, u => Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Whole(v, a)), B.Asked(v, a, n)), Gc.And({Sv.Spirv.grow(v, a, n, x, _) == Some{u} : Bh.MS()}, B.Count.zero(u))) & So.Way(k, dr, g, fx, s, True{}, o, xs, z, B.Served(u))>>>; f(x)(gv))))
     case 4n f:
       (f, Unit{})
     case 5n f:
