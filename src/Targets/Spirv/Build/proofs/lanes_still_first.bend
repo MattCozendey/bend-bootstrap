@@ -219,7 +219,7 @@ def root.idle(+g: N.Prog, +ts: A.Tasks(), +ks: S.Cells, +b: Bool, +r: Bool, +v: 
     case Inl{a}:
       Inl{a}
     case Inr{Tuple{Tuple{a, Tuple{c, d}}, Tuple{+x, Tuple{a1, a2}}}}:
-      Inr{((Q.link(b, r, N.Prog.two(g), v, u, 17n, 0, m, {==}, {==}, a), (Q.link(b, r, N.Prog.two(g), v, u, 44n, 0, m, {==}, {==}, c), Q.link(b, r, N.Prog.two(g), v, u, 45n, 0, m, {==}, {==}, d))), (x, (a1, A.rests(N.Prog.nums(g), ks, b, r, N.Prog.two(g), v, u, x, m, a2))))}
+      Inr{((Q.link(b, r, N.Prog.two(g), v, u, 17n, 0, m, {==}, {==}, a), (Q.link(b, r, N.Prog.two(g), v, u, 44n, 0, m, {==}, {==}, c), Q.link(b, r, N.Prog.two(g), v, u, 45n, 0, m, {==}, {==}, d))), (x, (a1, T.rests(N.Prog.nums(g), ks, b, r, N.Prog.two(g), v, u, x, m, a2))))}
 
 def ends(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +end: Nat, +m: Q.Sim(b, r, two, v, u), h: N.Check.ends(v, end)) -> N.Check.ends(u, end):
   match h:
