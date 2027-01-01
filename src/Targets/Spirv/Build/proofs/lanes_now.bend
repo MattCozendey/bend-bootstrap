@@ -477,7 +477,7 @@ def Inside(+l: Nat, +g: Prog, +vs: List<&2, U32>, +u: Mm.Buffers) -> Data:
 # A turn with a mark goes from the word pc to the word q and stays in its function: it is the mark of Rt.slide or Rt.scan, or the one with the number 3, and the machine goes on where the instruction says (its word 3). The turn at the front of a block may also go
 # to the early copy of the block (Go.early of ../../Machine/group.bend): there the lane is at a new call, and no walk goes over it
 def Stays(+v: Mm.Buffers, +pc: U32, +q: U32) -> Data:
-  Gc.Alt({Mk.At(v, pc) == True{} : Bool}, Hp.Ex(U32, n => Gc.And(Gc.And({Me.Read(v, 3, U32.add(pc, 1)) == Some{3} : Maybe<&2, U32>}, {Me.Read(v, 3, U32.add(pc, 3)) == Some{n} : Maybe<&2, U32>}), {q == U32.add(pc, n) : U32})))
+  Gc.Alt({Mk.At(v, pc) == True{} : Bool}, Hp.Ex(U32, n => Gc.And(Gc.And(Gc.And({Me.Read(v, 3, pc) == Some{189} : Maybe<&2, U32>}, {Me.Read(v, 3, U32.add(pc, 1)) == Some{3} : Maybe<&2, U32>}), {Me.Read(v, 3, U32.add(pc, 3)) == Some{n} : Maybe<&2, U32>}), {q == U32.add(pc, n) : U32})))
 
 def Bulk.stays(+vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>) -> Data:
   Hp.Ex(U32, pc => Hp.Ex(U32, q => Gc.And(S.Vars.has(vs, Ma.Pc(), pc), Gc.And(S.Vars.has(ws, Ma.Pc(), q), Stays(v, pc, q)))))
