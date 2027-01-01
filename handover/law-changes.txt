@@ -1572,3 +1572,5 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
     6  Half.at, Pushed, Ordered, Framed.last, Framed, Asked moved from lanes_turns_order.bend to lanes_framed.bend, as they were.
     Asked.law  (new, OPEN) lanes_hops_asked.bend: the real run of a lane passes Asked. A helper only up to the start of Rt.output. It has one premise that the state must give: Regs.start, in a helper the registers 2 and 3 have a high half 0, the gaps are 0, and the registers 13 and 20 are the same.
     Judged  more 42, asked 38, lanes_framed 6, lanes_hops_more 21, lanes_turns_order 3, lanes_hops_asked 11, lanes_ways_law 4: 0 refused.
+    Repaired  lanes_hops_step 17, lanes_hops_walk 23, lanes_turns_whole 65, lanes_ways_law 3, and lanes_hops_more 23 with LEMMA plain (Follows.any for a walk that asks for no words, Asks.plain): 0 refused. 30 other users of the guard: 0 refused without a change.
+    Still broken  lanes_order_whole.bend, and it waits for the premise Asked in Ways.hops.law, Ways.order.law and Ways.with.law. lanes_hops_law was judged before its import lanes_order_whole is repaired.
