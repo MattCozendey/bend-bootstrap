@@ -138,7 +138,7 @@ def more.of(+inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, 
       K.ft(Hm.Turn.more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most)), (%e : {_ == False{} : Bool}; nm))
     case Inr{Inl{+e}}:
       K.ft(Hm.Turn.more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most)), (%K.some.inj(U32, 1, 0, Equal.trans(Maybe<&2, U32>, Some{1}, Me.At(U32, us, Ma.Run(), 0), Some{0}, Equal.sym(Maybe<&2, U32>, Me.At(U32, us, Ma.Run(), 0), Some{1}, h1), e)) : {U32.is_eq(_, 0) == False{} : Bool}; one.not()))
-    case Inr{Inr{+t}}:
+    case Inr{Inr{Tuple{+t, _}}}:
       t
 
 # LEMMA: a turn inside a function

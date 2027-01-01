@@ -113,7 +113,7 @@ def hop.by(+q: Ck.Rule, +n: Nat, +c: Nt.Ins, +us: Ws(), +s: Nt.State, +fs: P.Fs(
 # LEMMA: the jump of the lane is that of the run
 def hop(how: Isq.How, +q: Ck.Rule, +ev: I.Env, x: Hs.Spot, y: Hs.Spot, +c: Nt.Ins, cd: Hs.Spot.code(x, c, q, ev), h: Hs.Gone(how, y, ev, Hs.Spot.tags(x, c, q, ev))) -> Gc.And(Code.at(I.Env.fs(ev), Hs.Spot.stop(x, ev), c), Goes(I.Env.fs(ev), Hs.Spot.stop(x, ev), c, Hs.Spot.stop(y, ev))):
   match how x y cd h:
-    case Isq.How.jump{_} Hs.Spot{+n, +f, +us, +st, +oks} Hs.Spot{+p, +g, +vs, +t, +ok2} cd Tuple{_, +e}:
+    case Isq.How.jump{_, _} Hs.Spot{+n, +f, +us, +st, +oks} Hs.Spot{+p, +g, +vs, +t, +ok2} cd Tuple{_, +e}:
       (Hoc.up(q, I.Env.fs(ev), f, List.length(&2, Nt.Wd, us), c, cd), hop.by(q, n, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev), p, g, vs, I.St.nt(t, ev, ok2), Ho.tail(p, g, vs, I.St.nt(t, ev, ok2)), e, {==}))
     case Isq.How.goto{+w, +some} Hs.Spot{+n, +f, +us, +st, +oks} Hs.Spot{+p, +g, +vs, +t, +ok2} cd Tuple{_, +e}:
       (Hoc.up(q, I.Env.fs(ev), f, List.length(&2, Nt.Wd, us), c, cd), hop.by(q, n, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev), p, g, vs, I.St.nt(t, ev, ok2), Tg.gone(p, w, g, vs, I.St.nt(t, ev, ok2)), e, {==}))

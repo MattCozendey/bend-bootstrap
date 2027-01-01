@@ -146,9 +146,9 @@ def Own.is(+more: Vars(), +i: U32, +x: U32) -> Data:
 def Calm.mode(+m: U32) -> Data:
   Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32})
 
-# In the mode new a dispatch begins with 2 in Late.var, when the first lane has registers: then it looks for forks at its next jump with a frame, when it has a turn more
+# In the mode new a dispatch begins with 2 in Late.var, when the first lane has registers: then it looks for forks at its next jump with a frame, when it has a turn more. Top ran right behind it: nothing is ready, and it watches no frame
 def Looks(+m: U32, +more: Vars()) -> Data:
-  Gc.And({m == G.Mode.new() : U32}, Own.is(more, G.Late.var(), 2))
+  Gc.And({m == G.Mode.new() : U32}, Gc.And(Own.is(more, G.Late.var(), 2), Gc.And(Own.is(more, G.Ready(), 0), Gc.And(Own.is(more, G.Phase(), 0), Own.is(more, G.Watch(), 4294967295)))))
 
 # the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode m. It knows how many lanes there are: each jump asks for that
 def Idle(+two: Nat, +m: U32, +more: Vars()) -> Data:

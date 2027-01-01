@@ -38,7 +38,7 @@ def no(+x: U32, +h: {U32.is_lt(U32.sub(x, 62), 3) == True{} : Bool}, e: {x == 18
 def differ(-x: U32, h: {U32.is_eq(x, 189) == False{} : Bool}, e: {x == 189 : U32}) -> Empty:
   K.ft(Empty, (%e : {U32.is_eq(_, 189) == False{} : Bool}; h))
 
-def mark(o: Ma.Op, z: Bool, h: {Isq.How.op(o) == True{} : Bool}, e: {Ma.Op.number(Bg.Op.mark(o, z)) == 189 : U32}) -> Empty:
+def mark(o: Ma.Op, z: Bool, h: {Isq.How.jumps(o) == True{} : Bool}, e: {Ma.Op.number(Bg.Op.mark(o, z)) == 189 : U32}) -> Empty:
   match o z h e:
     case Ma.Op.flo{+p} _ h0 e0:
       no(Ma.Op.number(Ma.Op.flo{p}), h0, e0)
@@ -193,7 +193,7 @@ def mark(o: Ma.Op, z: Bool, h: {Isq.How.op(o) == True{} : Bool}, e: {Ma.Op.numbe
     case Ma.Op.host{} _ h0 e0:
       no(Ma.Op.number(Ma.Op.host{}), h0, e0)
 
-def to(+o: Ma.Op, d: Cd.Word32, +z: Bool, +h: {Isq.How.op(o) == True{} : Bool}, e: {Ma.Op.number(Bg.Op.to(o, d, z)) == 189 : U32}) -> Empty:
+def to(+o: Ma.Op, d: Cd.Word32, +z: Bool, +h: {Isq.How.jumps(o) == True{} : Bool}, e: {Ma.Op.number(Bg.Op.to(o, d, z)) == 189 : U32}) -> Empty:
   match d e:
     case Cd.Word32.fn{Nt.Fn.def{_, _, _}} e0:
       mark(o, z, h, e0)
@@ -217,8 +217,8 @@ def number(+two: U32, +zo: Ck.Rule, +m: Mm.Buffers, +pc: U32, +fp: U32, +n: U32,
 
 def how(w: Isq.How, +n: Lr.Nums, +two: U32, +zo: Ck.Rule, +m: Mm.Buffers, +pc: U32, +fp: U32, +r: {Me.Read(m, 3, pc) == Some{189} : Maybe<&2, U32>}, i: Isq.How.ins(w, n, two, zo, m, pc, fp)) -> Empty:
   match w i:
-    case Isq.How.jump{+f} Tuple{+o, Tuple{+e, Tuple{+xl, Tuple{+xh, Tuple{+yl, Tuple{+yh, Tuple{+ho, +j}}}}}}}:
-      to(o, f, Lr.Marks.on(Lr.Nums.marks(n)), ho, number(two, zo, m, pc, fp, Ma.Op.number(Lr.Op.here(n, o, f)), e, Lr.Number(n, f), xl, xh, yl, yh, r, j))
+    case Isq.How.jump{+f, +some} Tuple{+o, Tuple{+e, Tuple{+xl, Tuple{+xh, Tuple{+yl, Tuple{+yh, Tuple{+ho, +j}}}}}}}:
+      to(o, f, Lr.Marks.on(Lr.Nums.marks(n)), K.and.l(Isq.How.jumps(o), Bool.pick(Bool, some, Bool.not(U32.is_eq(Ma.Op.number(o), 62)), U32.is_eq(Ma.Op.number(o), 62)), ho), number(two, zo, m, pc, fp, Ma.Op.number(Lr.Op.here(n, o, f)), e, Lr.Number(n, f), xl, xh, yl, yh, r, j))
     case Isq.How.goto{_, _} Tuple{+op, Tuple{+e, Tuple{+d, Tuple{+xl, Tuple{+xh, Tuple{+yl, Tuple{+yh, Tuple{Tuple{+ho, _}, Tuple{_, +j}}}}}}}}}:
       goto(op, ho, number(two, zo, m, pc, fp, op, e, d, xl, xh, yl, yh, r, j))
 
