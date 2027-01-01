@@ -257,14 +257,3 @@ def kept_kept(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>,
       h
     case Con{_, _} Nil{}:
       h
-
-def known_kept(ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Ones(), +h: Is(V.Known.all(ks, ps, ones))) -> Is(V.Known.all(ks, ps, V.Ones.kept(ds, bs, old, ones))):
-  match ks:
-    case Nil{}:
-      {==}
-    case Con{+k, +rest}:
-      +a = Bool.or(V.Parts.has(ps, k), O.Ones.has(ones, k))
-      +n = V.Ones.kept(ds, bs, old, ones)
-      K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.has(n, k)), V.Known.all(rest, ps, n),
-        or_kept(V.Parts.has(ps, k), O.Ones.has(ones, k), O.Ones.has(n, k), y => kept_kept(ds, bs, old, ones, k, y), K.and.l(a, V.Known.all(rest, ps, ones), h)),
-        known_kept(rest, ps, ds, bs, old, ones, K.and.r(a, V.Known.all(rest, ps, ones), h)))

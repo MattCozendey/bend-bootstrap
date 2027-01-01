@@ -4,7 +4,6 @@ import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../eval.bend as E
-import ./subst_bits.bend as Bi
 
 # Numbers of 32 bits below a power of two
 # =======================================
@@ -110,9 +109,6 @@ def or_of(a: Bool, b: Bool, -G: Type, h: {Bool.or(a, b) == True{} : Bool}, f: {a
 
 def lt31(+n: Nat, h: {N.fits(30n, n) == True{} : Bool}) -> {U32.is_lt(U.U(n), 2147483648) == True{} : Bool}:
   small_lt(31n, n, 2147483648, {==}, {==}, N.fits.more(30n, 1n, n, h))
-
-def double_lt(+n: Nat, hn: {N.fits(32n, n) == True{} : Bool}, h: {U32.is_lt(U.U(n), 536870912) == True{} : Bool}) -> {N.fits(30n, Nat.double(n)) == True{} : Bool}:
-  Q.fits.double(n, 29n, small(29n, n, 536870912, {==}, hn, h))
 
 def one_fits(+j: Nat, +i: Nat, +a: Nat, +b: Nat, +j2: U32, +i2: U32, ej: {j2 == U32{Bit(j, 32n)} : U32}, ei: {i2 == U32{Bit(i, 32n)} : U32}, ha: {N.fits(32n, a) == True{} : Bool}, hb: {N.fits(32n, b) == True{} : Bool}, +h: {Bool.and(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2)) == True{} : Bool}) -> {N.fits(Nat.add(j, i), Nat.mul(a, b)) == True{} : Bool}:
   U.fits.mul(j, i, a, b, small(j, a, j2, ej, ha, Kt.and.l(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2), h)), small(i, b, i2, ei, hb, Kt.and.r(U32.is_lt(U.U(a), j2), U32.is_lt(U.U(b), i2), h)))

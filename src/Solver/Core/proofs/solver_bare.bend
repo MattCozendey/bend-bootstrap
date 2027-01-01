@@ -39,11 +39,6 @@ def Worked.bare(x: V.Worked) -> V.Worked:
     case V.Worked{n, t}:
       V.Worked{n, bare(t)}
 
-def bare_twice(t: V.Tried) -> {bare(bare(t)) == bare(t) : V.Tried}:
-  match t:
-    case V.Tried{_, _, _, _, _, _, _}:
-      {==}
-
 # What is wanted
 # --------------
 
@@ -156,15 +151,6 @@ def x_bare(t: V.Tried) -> {V.Tried.x(bare(t)) == V.Tried.x(t) : Sh.Shelf}:
 def x_same(+t: V.Tried, +u: V.Tried, e: {bare(t) == bare(u) : V.Tried}) -> {V.Tried.x(t) == V.Tried.x(u) : Sh.Shelf}:
   Equal.trans(Sh.Shelf, V.Tried.x(t), V.Tried.x(bare(t)), V.Tried.x(u), Equal.sym(Sh.Shelf, V.Tried.x(bare(t)), V.Tried.x(t), x_bare(t)),
     Equal.trans(Sh.Shelf, V.Tried.x(bare(t)), V.Tried.x(bare(u)), V.Tried.x(u), Equal.cong(V.Tried, Sh.Shelf, z => V.Tried.x(z), bare(t), bare(u), e), x_bare(u)))
-
-def heard_b(h: V.Heard, -j: V.Job, t: V.Tried) -> {bare(V.Tried.heard(h, j, t)) == bare(V.Tried.heard(h, j, bare(t))) : V.Tried}:
-  match h t:
-    case V.Heard{Nil{}, True{}} V.Tried{_, _, _, _, _, _, _}:
-      {==}
-    case V.Heard{Nil{}, False{}} V.Tried{_, _, _, _, _, _, _}:
-      {==}
-    case V.Heard{Con{_, _}, _} V.Tried{_, _, _, _, _, _, _}:
-      {==}
 
 def wait_b(t: V.Tried, -r: V.Run) -> {bare(V.Tried.wait(t, r)) == bare(V.Tried.wait(bare(t), r)) : V.Tried}:
   match t:

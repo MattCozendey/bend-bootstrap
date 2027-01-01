@@ -1,7 +1,6 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
@@ -11,15 +10,12 @@ import ../ones.bend as On
 import ../rest.bend as Y
 import ../shelf.bend as Sh
 import ../solver.bend as V
-import ../impl.bend as Cr
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./checks_price.bend as Pc
 import ./checks_kept.bend as Kk
 import ./solver_every.bend as E
 import ./store_grow.bend as Gr
-import ./solver_out.bend as O
-import ./solver_part.bend as Pt
 import ./ones_known.bend as Ok
 
 # Each whole run takes a question further
@@ -425,13 +421,6 @@ def settled_idle(t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Tr
         {V.Work.then(Bool.or(V.Wants.any(_), True{}), _, u => V.Wants.of([q], names, True{}, x, ps, os, fs, open, over), i, over, w, x, ps, os, fs, rs, g) == V.Work.idle{Tr(w, x, ps, os, fs, rs, g)} : V.Work}
       {==}
 
-def go_idle(n: Nat, +t: V.Tried, -i: D.Instance, -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: List<&2, D.Question>, -again: Bool, -st: V.Stay) -> {Pair.fst(V.Worked, V.Stay, V.Work.go(n, V.Work.idle{t}, i, names, over, qs, again, st)) == V.Worked{n, t} : V.Worked}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 # The core hears of a run when it is paid
 # ---------------------------------------
 
@@ -726,10 +715,6 @@ def job_ends(j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over
       +js = V.Names.out(V.Part.ks(p), V.Part.s(old))
       few_ends(V.Names.few(js, step, V.Part.ks(p)), js, V.Job{asked, p, old, step, choices, fit}, t, s, ks, open, over, h)
 
-def run_ends(+j: V.Job, +t: V.Tried, +s: Nat, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, hs: {V.Job.serves(j, ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}, le: Le(s, Job.step(j)), ep: {Job.part(j) == V.Names.part(Job.asked(j), V.Tried.x(t)) : V.Part},
-  hk: {Y.Names.in(ks, V.Part.s(V.Names.part(ks, V.Tried.x(t)))) == True{} : Bool}, hst: {Bool.or(Bool.not(V.Job.stays(j)), V.Names.same(V.Job.asked(j), ks)) == True{} : Bool}) -> After<ks, open, over, s, V.Tried.run(j, t)>:
-  job_ends(j, t, s, ks, open, over, Starts{hs, le, ep, hk, hst})
-
 # The work of a page
 # ------------------
 
@@ -816,4 +801,3 @@ def stage_of(-ks: Names(), -open: Names(), -over: Nm.Trie<Bool>, -s: Nat, -t2: V
 
 def By(-P: V.Tried -> Data, e: V.Worked & V.Stay) -> Type:
   @-R: (V.Worked & V.Stay -> Type) -> (@y: V.Worked & V.Stay -> P(Worked.t(Pair.fst(V.Worked, V.Stay, y))) -> R(y)) -> R(e)
-

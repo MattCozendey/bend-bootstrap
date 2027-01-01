@@ -77,10 +77,6 @@ def un3(+x: Bk.Term, +a: Bk.Term, +b: Bk.Term, +c: Bk.Term) -> {Ev.Term.subst(Ev
 # The steps
 # ---------
 
-# the known bodies are these
-def go_is() -> {K.Kt.divgo() == Body() : Bk.Term}:
-  {==}
-
 # the def Nat.divmod.go has the body
 def Has(-ds: R.Ds) -> Data:
   Nu.Has<ds, Gn(), K.Kt.divgo()>
@@ -184,9 +180,6 @@ def C() -> Bk.Term:
 
 def Top() -> Bk.Term:
   Bk.Term.Lam{Bk.Quan.Q2{}, C()}
-
-def dm_is() -> {K.Kt.divmod() == Top() : Bk.Term}:
-  {==}
 
 # the body, with a put in
 def head(-ds: R.Ds, hv: Nu.Has<ds, Vn(), K.Kt.divmod()>, +p: Bk.Quan, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term) -> R.Run(ds, Nu.On(p, q, Bk.Term.Ref{Vn()}, A, B), Bk.Term.App{q, Ev.Term.inst(C(), A), B}):

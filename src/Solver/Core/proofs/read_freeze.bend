@@ -1,47 +1,21 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
-import ../check.bend as Ch
-import ../live.bend as L
-import ../read.bend as R
-import ../known.bend as Kn
-import ../impl.bend as C
 import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./rows_facts.bend as Rf
-import ./store.bend as Sl
-import ./subst.bend as Su
-import ./check.bend as Cl
-import ./live.bend as Ll
 import ./top_nums.bend as T
-import ./top_places.bend as Tp
-import ../../../Theory/proofs/free.bend as Fr
-import ./store_keep.bend as Sk
 
-import ./impl.bend as I
-import ../laws.bend as La
-import ../../spec.bend as D
 
-import ./top_data.bend as Da
-import ./top_over.bend as Ov
 
-import ./known_terms.bend as Kt
 
 import ./read_rel.bend as Rr
 import ./store_mk.bend as Mk
-import ./store_is.bend as Si
-import ./store_bits.bend as B
 import ./store_grow.bend as Gr
 
 # The book is read
@@ -68,11 +42,6 @@ def rows_check(+k: Bool, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: N
       Unit{}
     case Con{e, t} St.Row.Ok{i, +m, +a, +b, +c, next, ee, ei, ea, nz, at, op, bo, nx, r}:
       St.Row.Ok{i, m, a, b, c, next, ee, ei, ea, nz, at, parts_check(k, m, a, b, c, op), bo, num_check(k, all, next, nx), rows_check(k, t, all, rows, M, r)}
-
-def held_check(+k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -M: Nat, h: St.Rows.Held<k, M, w, rows>) -> St.Rows.Held<True{}, M, w, rows>:
-  match h:
-    case St.Rows.Held{+v, e, ok}:
-      St.Rows.Held{v, e, rows_check(k, v, v, rows, M, ok)}
 
 def head_check(-k: Bool, -w: Mg.Rows, -g: U32, -h: S.Head, o: St.HeadOk<k, w, g, h>) -> St.HeadOk<True{}, w, g, h>:
   match o:

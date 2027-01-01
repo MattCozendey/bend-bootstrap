@@ -1,11 +1,8 @@
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Book/impl.bend as Bk
-import ../../../Theory/impl.bend as Th
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
 import ../rest.bend as Y
-import ../shelf.bend as Sh
 import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
@@ -203,13 +200,6 @@ def no_give(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, h: {V.Whys.give_up(why) == 
       {==}
     case Con{V.Why{_, +k, +b}, +rest}:
       give_or(Y.Marks.has(k, s), Sl.Letter.gives_up(Sd.Byte.to_u32(b)), V.Whys.give_up(rest), V.Whys.gave_up(rest, s), h, y => no_give(rest, s, y))
-
-def and_no(a: Bool, +b: Bool, h: {Bool.not(Bool.or(Bool.not(a), b)) == True{} : Bool}) -> Sp.And<{a == True{} : Bool}, {b == False{} : Bool}>:
-  match a:
-    case True{}:
-      Sp.And{{==}, not_true(b, h)}
-    case False{}:
-      K.ff(Sp.And<{False{} == True{} : Bool}, {b == False{} : Bool}>, h)
 
 def none_of(a: Bool, b: Bool, +g: Bool, h: {Bool.not(Bool.or(Bool.or(Bool.not(a), b), g)) == True{} : Bool}) -> Sp.And<{a == True{} : Bool}, Sp.And<{b == False{} : Bool}, {g == False{} : Bool}>>:
   match a b:

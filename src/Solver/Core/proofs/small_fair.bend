@@ -545,13 +545,6 @@ def after_kinds(sealed: Bool, +n: Nat, +ks: Names(), +ds: Defs(), h: Is(Kinds(se
     case False{}:
       {==}
 
-def open_true(real: Real(), +x: Sh.Shelf) -> {V.Real.open(True{}, real, x) == real : Real()}:
-  match real:
-    case Nm.Trie.empty{}:
-      {==}
-    case Nm.Trie.node{i, j, m, lo, hi}:
-      {==}
-
 def group_fair(sealed: Bool, +ks: Names(), +real: Real(), +x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, h: Is(Kinds(sealed, ds, ks))) -> Fairs<sealed, ds, ks, V.Real.open(sealed, real, x)>:
   match sealed:
     case True{}:

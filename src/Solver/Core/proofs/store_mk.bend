@@ -1,10 +1,6 @@
 import Base
-import ../../../Book/impl.bend as Bk
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./array.bend as Ar
@@ -14,11 +10,9 @@ import ./state.bend as St
 import ./store_bits.bend as B
 import ./store_keep.bend as Kp
 import ./store_rows.bend as R
-import ./store_chain.bend as Ch
 import ./rows_bits.bend as Rb
 import ./rows_base.bend as Rs
 
-import ./store_fill.bend as Fi
 
 import ./store_grow.bend as Gr
 import ../../../Shared/proofs/u32.bend as U321
@@ -28,31 +22,6 @@ import ../../../Shared/proofs/u32.bend as U321
 
 # Small facts
 # -----------
-
-type Most<-a: Nat, -b: Nat> is Data:
-  Most{n: Nat, e: {n == a : Nat}, h: {Nat.is_le(n, b) == True{} : Bool}}
-
-def most_more(-a: Nat, +b: Nat, m: Most<a, b>) -> Most<a, 1n+b>:
-  match m:
-    case Most{+n, e, h}:
-      Most{n, e, K.le.succ(n, b, h)}
-
-def most_is(-a: Nat, -b: Nat, m: Most<a, b>) -> {Nat.is_le(a, b) == True{} : Bool}:
-  match m:
-    case Most{n, e, h}:
-      %e : {Nat.is_le(_, b) == True{} : Bool}
-      h
-
-def ext_most(-a: Mg.Rows, -b: Mg.Rows, x: Mg.Ext<a, b>, +b2: Mg.Rows, e: {b2 == b : Mg.Rows}) -> Most<Kp.Len(a), Kp.Len(b2)>:
-  match x:
-    case Mg.Ext.same{eq}:
-      Most{Kp.Len(b2), Equal.cong(Mg.Rows, Nat, z => Kp.Len(z), b2, a, Equal.trans(Mg.Rows, b2, b, a, e, eq)), K.le.refl(Kp.Len(b2))}
-    case Mg.Ext.more{h, +t, p, eq}:
-      %Equal.sym(Mg.Rows, b2, Con{h, t}, Equal.trans(Mg.Rows, b2, b, Con{h, t}, e, eq)) : Most<Kp.Len(a), Kp.Len(_)>
-      most_more(Kp.Len(a), Kp.Len(t), ext_most(a, t, p, t, {==}))
-
-def ext_len(-a: Mg.Rows, +b: Mg.Rows, x: Mg.Ext<a, b>) -> {Nat.is_le(Kp.Len(a), Kp.Len(b)) == True{} : Bool}:
-  most_is(Kp.Len(a), Kp.Len(b), ext_most(a, b, x, b, {==}))
 
 def or_true(b: Bool) -> {Bool.or(b, True{}) == True{} : Bool}:
   match b:
@@ -93,12 +62,6 @@ def pred_le(+l: U32, nz: {U32.is_zero(l) == False{} : Bool}) -> {Nat.is_le(U32.t
   %Equal.sym(Nat, U32.to_nat(l), 1n+U32.to_nat(U32.sub(l, 1)), Gr.pred(l, nz)) : {Nat.is_le(U32.to_nat(U32.sub(l, 1)), _) == True{} : Bool}
   K.le.succ(U32.to_nat(U32.sub(l, 1)), U32.to_nat(U32.sub(l, 1)), K.le.refl(U32.to_nat(U32.sub(l, 1))))
 
-def ro_next(+a: Nat, +l: U32, +z: Nat, nz: {U32.is_zero(l) == False{} : Bool}, h: {Nat.is_le(Nat.add(1n+a, U32.to_nat(l)), z) == True{} : Bool}) -> {Nat.is_le(Nat.add(2n+a, U32.to_nat(U32.sub(l, 1))), z) == True{} : Bool}:
-  +x = U32.to_nat(U32.sub(l, 1))
-  %K.add.succ(1n+a, x) : {Nat.is_le(_, z) == True{} : Bool}
-  %Gr.pred(l, nz) : {Nat.is_le(Nat.add(1n+a, _), z) == True{} : Bool}
-  h
-
 # whether a def is checked
 type Knows<-b: Bool> is Data:
   Knows{x: Bool, e: {x == b : Bool}}
@@ -127,11 +90,6 @@ def mode_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ml: St.Based<c, w, m>) -> {Mode(S
     case St.Based.check{+e, _, _, tm, _, _, _, _, _, _, _}:
       %Equal.sym(Bool, St.Ctx.checks(c), True{}, e) : {Mode(_, St.Mark(m), w) == True{} : Bool}
       tm
-
-def mode_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> {Mode(St.Ctx.checks(c), St.Mark(m), w) == True{} : Bool}:
-  match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
-      mode_of(c, w, m, ml)
 
 # the place n of the row that comes after the rows w, its number with new, and what holds after it
 type Next<-k: Bool, -M: Nat, -w: Mg.Rows, -n: U32, -new: U32, -left: U32, -d: Nat, -m: U32, -a: U32, -b: U32, -c: U32> is Data:

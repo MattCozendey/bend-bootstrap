@@ -1,14 +1,11 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/part_live.bend as Pl
-import ../../../Theory/proofs/part_typed.bend as Pt
-import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Names/proof.bend as Np
 import ../../spec.bend as D
@@ -576,32 +573,6 @@ def known_fact(+ds: Defs(), +i: Nat, x: Sp.Known<ds, i>) -> L.Good<ds, i>:
   match x:
     case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, +hd, +closed, _}:
       La.good_of(ds, i, Sm.part_fact(ds, i, js, kd, (%er : I.Good<D.Defs.keep(ds, js), _>; He.fact(D.Defs.keep(bs, ks), D.Defs.keep(ds, js), hd, Pb.rank(bs, j, ks), part_good(bs, j, ks, kb, closed, f, La.found_fact(bs, j, f))))))
-
-def Got.def(m: Maybe<&2, Bk.Def>, d: Bk.Def) -> Bk.Def:
-  match m:
-    case None{}:
-      d
-    case Some{x}:
-      x
-
-def known_good(+ds: Defs(), +i: Nat, +d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, g: L.Good<ds, i>) -> D.Def.Good(ds, i, d):
-  match g:
-    case L.Good{+d2, at2, good, _}:
-      %Equal.cong(Maybe<&2, Bk.Def>, Bk.Def, z => Got.def(z, d), Some{d2}, Some{d}, Equal.trans(Maybe<&2, Bk.Def>, Some{d2}, List.get(&2, Bk.Def, ds, i), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{d2}, at2), at)) : D.Def.Good(ds, i, _)
-      good
-
-def goods_go(+ds: Defs(), rest: Defs(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Defs()}, xs: Sp.Knowns(ds, i, rest)) -> D.Defs.Good(ds, i, rest):
-  match rest xs:
-    case Nil{} _:
-      Unit{}
-    case Con{Bk.Def{+k, +T, +v, +o}, +r} Sp.And{x, more}:
-      (known_good(ds, i, Bk.Def{k, T, v, o}, Pp.drop_get(ds, i, Bk.Def{k, T, v, o}, r, e), known_fact(ds, i, x)), goods_go(ds, r, 1n+i, Pa.drop_next(ds, i, Bk.Def{k, T, v, o}, r, e), more))
-
-# the defs of a piece are a good book
-def good(+ds: Defs(), -ks: Names(), x: Sp.Piece<ks, ds>) -> D.Defs.Good(ds, 0n, ds):
-  match x:
-    case Sp.Piece{_, all}:
-      goods_go(ds, ds, 0n, Pa.drop_zero(ds), all)
 
 # Pieces
 # ------

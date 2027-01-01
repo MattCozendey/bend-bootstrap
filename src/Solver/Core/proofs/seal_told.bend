@@ -1,14 +1,11 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/sums.bend as U
-import ../../../Shared/proofs/numop.bend as Q
 import ../store.bend as S
-import ../impl.bend as C
 import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
@@ -16,9 +13,6 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./impl.bend as I
-import ./known_terms.bend as Kt
-import ./top_nums.bend as T
-import ./top_places.bend as Tp
 import ./part_cut.bend as Pc
 import ./part_run.bend as Rc
 import ./part_told.bend as Pd
@@ -101,48 +95,12 @@ def defs_sealed(n: Nat, +N: Mg.Names, +no: St.NamesOk<N>, +un: {St.Shut(N) == Fa
 type Plain<-ds: Sb.Defs(), -self: U32> is Data:
   Plain{j: Nat, -n: Mg.Name, -T: Bk.Term, -v: Bk.Term, ps: St.Placed(ds, self, j), at: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}}
 
-# the def x of the table is that one, or has another place
-type Which<-N: Mg.Names, -k: U32, -x: S.Def, -self: U32> is Data:
-  Which.mine{op: {I.Def.open(x) == False{} : Bool}, hk: {Mg.Names.has(N, k) == True{} : Bool}}
-  Which.other{e: {Bool.and(U32.is_eq(I.Def.i(x), self), Bool.not(U32.is_zero(self))) == False{} : Bool}}
-
 def Got.o(m: Maybe<&2, Bk.Def>) -> Bool:
   match m:
     case Some{Bk.Def{_, _, _, o}}:
       o
     case None{}:
       False{}
-
-def which_mine(-N: Mg.Names, s: Pc.Split<N>, -ds: Sb.Defs(), +k: U32, -x: S.Def, -self: U32, -i: U32, -t: U32, -b: U32, -f: U32, e: {x == S.Def{i, t, b, f} : S.Def}, -n: Mg.Name, -T: Bk.Term, -v: Bk.Term, -o: Bool, +j: Nat, hk: {Mg.Names.has(N, k) == True{} : Bool}, es: {i == self : U32},
-  pl: St.Placed(ds, i, j), gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{n, T, v, o}} : Maybe<&2, Bk.Def>}, op: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, a: Plain<ds, self>) -> Which<N, k, x, self>:
-  match a:
-    case Plain{+j2, n2, T2, v2, ps, at}:
-      Which.mine{
-        (%Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : {I.Def.open(_) == False{} : Bool};
-         Equal.trans(Bool, U32.is_eq(U32.and(f, 1), 1), o, False{}, op,
-           Equal.cong(Maybe<&2, Bk.Def>, Bool, z => Got.o(z), Some{Bk.Def{n, T, v, o}}, Some{Bk.Def{n2, T2, v2, False{}}},
-             Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{n, T, v, o}}, List.get(&2, Bk.Def, ds, j), Some{Bk.Def{n2, T2, v2, False{}}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, j), Some{Bk.Def{n, T, v, o}}, gi),
-               (%Rc.one_index(ds, self, j2, j, ps, (%es : St.Placed(ds, _, j); pl)) : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{n2, T2, v2, False{}}} : Maybe<&2, Bk.Def>}; at))))),
-        hk}
-
-def which_if(y: Bool, -N: Mg.Names, s: Pc.Split<N>, -ds: Sb.Defs(), +k: U32, -x: S.Def, +self: U32, +i: U32, -t: U32, -b: U32, -f: U32, +e: {x == S.Def{i, t, b, f} : S.Def}, ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == y : Bool}, -n: Mg.Name, -T: Bk.Term, -v: Bk.Term, -o: Bool, +j: Nat,
-  hk: {Mg.Names.has(N, k) == True{} : Bool}, pl: St.Placed(ds, i, j), gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{n, T, v, o}} : Maybe<&2, Bk.Def>}, op: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, a: Plain<ds, self>) -> Which<N, k, x, self>:
-  match y:
-    case False{}:
-      Which.other{(%Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : {Bool.and(U32.is_eq(I.Def.i(_), self), Bool.not(U32.is_zero(self))) == False{} : Bool}; ey)}
-    case True{}:
-      which_mine(N, s, ds, k, x, self, i, t, b, f, e, n, T, v, o, j, hk, Q.eq.of(i, self, K.and.l(U32.is_eq(i, self), Bool.not(U32.is_zero(self)), ey)), pl, gi, op, a)
-
-def which(-N: Mg.Names, uc: St.Uncut(N), s: Pc.Split<N>, -ds: Sb.Defs(), -w: Mg.Rows, +k: U32, -x: S.Def, +self: U32, q: St.DefOk<N, ds, w, k, x>, a: Plain<ds, self>) -> Which<N, k, x, self>:
-  match q:
-    case St.DefOk.none{e}:
-      Which.other{(%Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : {Bool.and(U32.is_eq(I.Def.i(_), self), Bool.not(U32.is_zero(self))) == False{} : Bool}; I.no_place(self, U32.is_zero(self), {==}))}
-    case St.DefOk.out{kc, _, _}:
-      St.cut_open(Which<N, k, x, self>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
-    case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
-      St.cut_open(Which<N, k, x, self>, St.Shut(N), sh, St.uncut_shut(N, uc))
-    case St.DefOk.some{+i, t, b, f, e, +j, T, v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
-      which_if(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), N, s, ds, k, x, self, i, t, b, f, e, {==}, Mg.Names.get(N, k), T, v, o, j, hk, pl, gi, op, a)
 
 # The state with heads
 # --------------------
@@ -182,4 +140,3 @@ def shut_meant(+x: St.Ctx, +k: U32, -y: S.Def, -self: U32, op: {I.Def.open(y) ==
   match x:
     case St.Ctx{c, +N, +ds, +w0, d}:
       I.Meant.open{cu, no_open(Sn.Shuts(N), y, op)}
-

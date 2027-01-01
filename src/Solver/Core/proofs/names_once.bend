@@ -128,26 +128,6 @@ def has_at(r: Defs(), +b: Nat, +d: Bk.Def, g: {List.get(&2, Bk.Def, r, b) == Som
     case Con{+x, +rest} 1n+b:
       Ns.or.r(Sd.Name.is_eq(L.Def.name(x), L.Def.name(d)), Th.Names.has(Sl.Defs.names(rest), L.Def.name(d)), has_at(rest, b, d, g))
 
-# two defs with one name are one def
-def uniq(ds: Defs(), +a: Nat, +b: Nat, -k: Bytes(), ga: Sp.Def.At<ds, a, k>, gb: Sp.Def.At<ds, b, k>, no: Twice(ds)) -> {a == b : Nat}:
-  match ds a b ga gb:
-    case Nil{} _ _ Sp.Def.At{d, g, _} _:
-      K.none.some(Bk.Def, {a == b : Nat}, d, g)
-    case Con{x, r} 0n 0n _ _:
-      {==}
-    case Con{+x, +r} 0n 1n+b Sp.Def.At{d, g, na} Sp.Def.At{d2, g2, nb}:
-      +n = L.Def.name(x)
-      +hx : {L.Def.name(x) == k : Bytes()} = Equal.trans(Bytes(), L.Def.name(x), L.Def.name(d), k, Equal.sym(Bytes(), L.Def.name(d), L.Def.name(x), name_eq(x, d, g)), na)
-      +hr : {Th.Names.has(Sl.Defs.names(r), n) == True{} : Bool} = (%Equal.sym(Bytes(), L.Def.name(x), k, hx) : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; (%nb : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; has_at(r, b, d2, g2)))
-      Empty.absurd({0n == 1n+b : Nat}, no(n, (%Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), n)) == True{} : Bool}; {==}), twice_here(n, Sl.Defs.names(r), hr)))
-    case Con{+x, +r} 1n+a 0n Sp.Def.At{d2, g2, nb} Sp.Def.At{d, g, na}:
-      +n = L.Def.name(x)
-      +hx : {L.Def.name(x) == k : Bytes()} = Equal.trans(Bytes(), L.Def.name(x), L.Def.name(d), k, Equal.sym(Bytes(), L.Def.name(d), L.Def.name(x), name_eq(x, d, g)), na)
-      +hr : {Th.Names.has(Sl.Defs.names(r), n) == True{} : Bool} = (%Equal.sym(Bytes(), L.Def.name(x), k, hx) : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; (%nb : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; has_at(r, a, d2, g2)))
-      Empty.absurd({1n+a == 0n : Nat}, no(n, (%Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), n)) == True{} : Bool}; {==}), twice_here(n, Sl.Defs.names(r), hr)))
-    case Con{+x, +r} 1n+a 1n+b Sp.Def.At{d, g, na} Sp.Def.At{d2, g2, nb}:
-      Equal.cong(Nat, Nat, m => 1n+m, a, b, uniq(r, a, b, k, Sp.Def.At{d, g, na}, Sp.Def.At{d2, g2, nb}, once_rest(L.Def.name(x), Sl.Defs.names(r), no)))
-
 def fits_once(i: D.Instance, hf: Sp.Fits(i)) -> Is(V.Names.are_once(Sl.Defs.names(Sl.Instance.book(i)), Sp.Names.marked(i))):
   match i:
     case D.Instance{+ds, +open}:
@@ -212,13 +192,3 @@ def once_twice(+ds: Defs(), ho: Once(ds)) -> Twice(ds):
 # THE ONE: a name of a book in which no name is there twice is the name of one def
 def once_count(+ds: Defs(), +k: Bytes(), ho: Once(ds), hk: {Th.Names.has(Sl.Defs.names(ds), k) == True{} : Bool}) -> {Sl.Defs.count(ds, k) == 1n : Nat}:
   twice_count(ds, k, hk, once_twice(ds, ho))
-
-# the def at an index has its name once
-def at_count(+ds: Defs(), +j: Nat, +k: Bytes(), ho: Once(ds), at: Sp.Def.At<ds, j, k>) -> {Sl.Defs.count(ds, k) == 1n : Nat}:
-  match at:
-    case Sp.Def.At{+d, g, nm}:
-      once_count(ds, k, ho, (%nm : {Th.Names.has(Sl.Defs.names(ds), _) == True{} : Bool}; has_at(ds, j, d, g)))
-
-# in an instance that fits, the def at an index of the filled book has its name once
-def fill_count(+i: D.Instance, +world: List<&2, Bk.Term>, +hf: Sp.Fits(i), +j: Nat, +k: Bytes(), at: Sp.Def.At<D.Instance.fill(i, world), j, k>) -> {Sl.Defs.count(D.Instance.fill(i, world), k) == 1n : Nat}:
-  at_count(D.Instance.fill(i, world), j, k, fill_once(i, world, hf), at)

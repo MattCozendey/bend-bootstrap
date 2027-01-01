@@ -1,57 +1,22 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
-import ../check.bend as Ch
-import ../live.bend as L
-import ../read.bend as R
-import ../known.bend as Kn
-import ../impl.bend as C
-import ./array.bend as Ar
-import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./check.bend as Cl
-import ./live.bend as Ll
-import ./top_nums.bend as T
-import ./top_places.bend as Tp
 import ../../../Theory/proofs/free.bend as Fr
-import ./store_keep.bend as Sk
 
-import ./impl.bend as I
-import ../laws.bend as La
-import ../../spec.bend as D
 
-import ./top_data.bend as Da
-import ./top_over.bend as Ov
 
 import ./known_terms.bend as Kt
 
-import ./read_rel.bend as Rr
-import ./read_freeze.bend as Fz
-import ../../../Compiler/Prims/proofs/kit.bend as Pr
-import ./store_mk.bend as Mk
-import ./store_is.bend as Si
-import ./store_bits.bend as B
-import ./store_grow.bend as Gr
-import ./store_two.bend as Tw
 import ./read_named.bend as Rn
-import ../solver_laws.bend as Lw
 import ./part_cut.bend as Pc
-import ../../../Theory/proofs/part_book.bend as Pb
 import ../../../Theory/proofs/part_fill.bend as Pf
-import ./part_run.bend as Rc
-import ../../../Theory/proofs/part_typed.bend as Pt
 
 # The answer of a check, in the part
 # ==================================
@@ -135,25 +100,8 @@ def left_st(m: St.M) -> {Left(St.st(m)) == St.M.left(m) : U32}:
     case St.M{rows, heads, mask, weak, n, g, new, left, w}:
       {==}
 
-def snd(-A: Data, -B: Data, h: Ar.Both<A, B>) -> B:
-  match h:
-    case Ar.Both{_, b}:
-      b
-
 # The same check, in the part
 # ---------------------------
-
-def cut_def(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), +k: U32, -y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>)
-  -> St.DefOk<St.Ctx.N(Cut(x, ks)), St.Ctx.ds(Cut(x, ks)), St.Ctx.w0(Cut(x, ks)), k, y>:
-  match x:
-    case St.Ctx{c, +N, +ds, +w0, d}:
-      Rc.def_cut(N, no, uc, Pc.split(N, no), ds, ks, hw, w0, k, y, o)
-
-def cut_meant(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), +k: U32, -y: S.Def, +self: U32, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>, a: Rc.Asked<St.Ctx.ds(x), ks, self>)
-  -> I.Meant<St.Ctx.N(Cut(x, ks)), k, y, self>:
-  match x:
-    case St.Ctx{c, +N, +ds, +w0, d}:
-      Rc.meant(N, uc, Pc.split(N, no), ds, ks, w0, k, y, self, o, a)
 
 def cut_checks(x: St.Ctx, -ks: Pc.Ks()) -> Su.Checks(Cut(x, ks)):
   match x:
@@ -164,4 +112,3 @@ def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesO
   match ok:
     case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       no
-
