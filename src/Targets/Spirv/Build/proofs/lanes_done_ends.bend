@@ -2,7 +2,7 @@
 # ======================================
 #
 # The turn of a program ended, or the program is at the last jump of its start. Then the first lane comes to the next call, or the run ends, in so many steps (Ends.law of ./lanes_x2_over.bend, Goes.law of ./lanes_done_boot.bend). LEMMA ends, LEMMA goes: both, from
-#   the four laws of the parts (St.Laws of ./lanes_done_stand.bend), Comes.law (./lanes_done_early.bend), Many.law (./lanes_done_solo.bend), and the two here: Starts.law and Steps.law.
+#   the four laws of the parts (St.Laws of ./lanes_done_stand.bend), Comes.law (./lanes_done_early.bend), Many.law (./lanes_done_solo.bend), and the one here: Starts.law.
 # A law is a function and is used once, so the laws of the steps come as copies (Copies).
 
 import Base
@@ -78,6 +78,7 @@ import ./lanes_done_behind.bend as Bd
 import ./lanes_solo_turn.bend as Ot
 
 import ./lanes_done_early.bend as Ea
+import ../../../../Shared/proofs/double.bend as Db
 import ./lanes_done_solo.bend as Sm
 import ./lanes_done_boot.bend as Bo
 import ./lanes_x2_over.bend as Ov
@@ -87,8 +88,8 @@ import ../../Machine/proofs/slice.bend as Sc
 def Mu() -> Data:
   Maybe<&2, U32>
 
-# The two laws of the start
-# -------------------------
+# The start
+# ---------
 
 # what it gives
 def Begins(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +x: S.Cpu, +cs: Mm.Buffers) -> Data:
@@ -99,9 +100,14 @@ def Begins(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +x: S.Cpu, +cs: Mm.Buffers) ->
 def Starts.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+xs: X.Bs() -> @+x: S.Cpu -> @+v: Mm.Buffers -> @+cs: Mm.Buffers -> L.Turn.at(z, s, xs) -> Ca.Over(X.Fixed.g(z), X.Fixed.x(z), s, x, v) -> Ov.Sized(z, v) -> S.View.of(cs, 0n, St.Two(z), v) -> S.Control.is(cs, 5, 0) -> Begins(z, s, xs, x, cs)
 
-# LAW, open: the steps of a dispatch are enough for all turns behind a call, for the answers between them, and for the step that ends the first part
-def Steps.law() -> Type:
-  @+z: X.Fixed -> @+s: Fl.Step -> @+xs: X.Bs() -> @+r: Fl.Val -> Gc.Le(Nat.add(Nat.double(St.Most(St.Seg.said{r}, X.Fixed.x(z))), St.Rest(St.Seg.said{r}, X.Fixed.x(z), xs)), Ov.Steps(z, s, xs, r))
+# the steps of a dispatch are enough for all turns behind a call, for the answers between them, and for the step that ends the first part
+def steps(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +r: Fl.Val) -> Gc.Le(Nat.add(Nat.double(St.Most(St.Seg.said{r}, X.Fixed.x(z))), St.Rest(St.Seg.said{r}, X.Fixed.x(z), xs)), Ov.Steps(z, s, xs, r)):
+  +x = X.Fixed.x(z)
+  +a = Dn.Said.turns(x, r)
+  +b = Nat.add(Dn.Asks.turns(x), Nat.double(Dn.Takes.turns(x, Dn.First(xs))))
+  %Equal.sym(Nat, Nat.double(Nat.add(a, b)), Nat.add(Nat.double(a), Nat.double(b)), Db.double.add(a, b)) : Gc.Le(Nat.add(Nat.double(a), 1n+Nat.double(b)), 1n+_)
+  %Equal.sym(Nat, Nat.add(Nat.double(a), 1n+Nat.double(b)), 1n+Nat.add(Nat.double(a), Nat.double(b)), K.add.succ(Nat.double(a), Nat.double(b))) : Gc.Le(_, 1n+Nat.add(Nat.double(a), Nat.double(b)))
+  K.le.refl(1n+Nat.add(Nat.double(a), Nat.double(b)))
 
 # The copies, for each number of steps
 def Early.copies() -> Type:
@@ -117,28 +123,28 @@ def fine(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), t: L.Turn.at(z, s, xs)) -> X.Fix
   (fi, _) = t
   fi
 
-def stand(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +x: S.Cpu, +cs: Mm.Buffers, +r: Fl.Val, n: Steps.law(), h: Hp.Ex(Mm.Buffers, e => Gc.And(St.Start(St.Seg.said{r}, z, Ov.Then(s, xs, r), Ov.Said(r), xs, x, e), Gc.And(S.Placed(x), Gc.And(Wh.Whole(e, St.Two(z)), Ds.Inv(St.Two(z), Ds.Base(), False{}, False{}, e, cs)))))) ->
+def stand(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +x: S.Cpu, +cs: Mm.Buffers, +r: Fl.Val, h: Hp.Ex(Mm.Buffers, e => Gc.And(St.Start(St.Seg.said{r}, z, Ov.Then(s, xs, r), Ov.Said(r), xs, x, e), Gc.And(S.Placed(x), Gc.And(Wh.Whole(e, St.Two(z)), Ds.Inv(St.Two(z), Ds.Base(), False{}, False{}, e, cs)))))) ->
   St.Stand(St.Seg.said{r}, z, Ov.Then(s, xs, r), Ov.Steps(z, s, xs, r), False{}, Ov.Said(r), xs, x, cs):
   (+e, (+st, (+pl, (+wh, +i)))) = h
-  En.begin(St.Seg.said{r}, z, Ov.Then(s, xs, r), Ov.Steps(z, s, xs, r), False{}, Ov.Said(r), xs, x, e, cs, st, pl, wh, i, n(z)(s)(xs)(r))
+  En.begin(St.Seg.said{r}, z, Ov.Then(s, xs, r), Ov.Steps(z, s, xs, r), False{}, Ov.Said(r), xs, x, e, cs, st, pl, wh, i, steps(z, s, xs, r))
 
 def slice(+z: X.Fixed, +s: Fl.Step, +x: S.Cpu, +v: Mm.Buffers, h: Ca.Over(X.Fixed.g(z), X.Fixed.x(z), s, x, v)) -> Sm.Slice(z, v):
   ((_, (a, _)), _) = h
   a
 
-def way.of(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +x: S.Cpu, +v: Mm.Buffers, +fi: X.Fixed.fine(z), +sl: Sm.Slice(z, v), n: Steps.law(), ws: Way.copies(), h: Begins(z, s, xs, x, v)) -> B.Count.zero(v) & Ov.Ends.to(d => o => s2 => k => So.Way(k, d, X.Fixed.g(z), X.Fixed.x(z), s2, False{}, o, xs, x, v), z, s, xs):
+def way.of(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +x: S.Cpu, +v: Mm.Buffers, +fi: X.Fixed.fine(z), +sl: Sm.Slice(z, v), ws: Way.copies(), h: Begins(z, s, xs, x, v)) -> B.Count.zero(v) & Ov.Ends.to(d => o => s2 => k => So.Way(k, d, X.Fixed.g(z), X.Fixed.x(z), s2, False{}, o, xs, x, v), z, s, xs):
   ((+c, _), (+r, (+to, +b))) = h
-  (c, (r, (to, Sm.way(Ov.Steps(z, s, xs, r), St.Seg.said{r}, z, Ov.Then(s, xs, r), False{}, Ov.Said(r), xs, x, v, v, fi, stand(z, s, xs, x, v, r, n, b), sl, Ke.kept.same(v), ws(Ov.Steps(z, s, xs, r))))))
+  (c, (r, (to, Sm.way(Ov.Steps(z, s, xs, r), St.Seg.said{r}, z, Ov.Then(s, xs, r), False{}, Ov.Said(r), xs, x, v, v, fi, stand(z, s, xs, x, v, r, b), sl, Ke.kept.same(v), ws(Ov.Steps(z, s, xs, r))))))
 
-def early.of(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +x: S.Cpu, +cs: Mm.Buffers, +fi: X.Fixed.fine(z), +wi: S.Control.is(cs, G.Wait.wide(), 0), n: Steps.law(), es: Early.copies(), h: Begins(z, s, xs, x, cs)) -> So.Early.count(cs) & Ov.Ends.to(d => o => s2 => k => So.Early(k, False{}, d, X.Fixed.g(z), X.Fixed.x(z), s2, False{}, o, xs, x, cs), z, s, xs):
+def early.of(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs(), +x: S.Cpu, +cs: Mm.Buffers, +fi: X.Fixed.fine(z), +wi: S.Control.is(cs, G.Wait.wide(), 0), es: Early.copies(), h: Begins(z, s, xs, x, cs)) -> So.Early.count(cs) & Ov.Ends.to(d => o => s2 => k => So.Early(k, False{}, d, X.Fixed.g(z), X.Fixed.x(z), s2, False{}, o, xs, x, cs), z, s, xs):
   ((+c, +ro), (+r, (+to, +b))) = h
-  (Inr{c}, (r, (to, Ea.early(Ov.Steps(z, s, xs, r), False{}, St.Seg.said{r}, z, Ov.Then(s, xs, r), False{}, Ov.Said(r), xs, x, cs, cs, fi, stand(z, s, xs, x, cs, r, n, b), (wi, ro), Ke.kept.same(cs), es(Ov.Steps(z, s, xs, r))))))
+  (Inr{c}, (r, (to, Ea.early(Ov.Steps(z, s, xs, r), False{}, St.Seg.said{r}, z, Ov.Then(s, xs, r), False{}, Ov.Said(r), xs, x, cs, cs, fi, stand(z, s, xs, x, cs, r, b), (wi, ro), Ke.kept.same(cs), es(Ov.Steps(z, s, xs, r))))))
 
 # LEMMA
-def ends(st1: Starts.law(), st2: Starts.law(), n1: Steps.law(), n2: Steps.law(), ws: Way.copies(), es: Early.copies()) -> Ov.Ends.law():
+def ends(st1: Starts.law(), st2: Starts.law(), ws: Way.copies(), es: Early.copies()) -> Ov.Ends.law():
   +z => +s => +xs => +t =>
-    (+x => +v => +ov => +sz => +bl => +f5 => way.of(z, s, xs, x, v, fine(z, s, xs, t), slice(z, s, x, v, ov), n1, ws, st1(z)(s)(xs)(x)(v)(v)(t)(ov)(sz)(Sm.view.self(St.Two(z), v, slice(z, s, x, v, ov)))(f5)),
-      +x => +v => +cs => +ov => +sz => +vw => +wi => +f5 => early.of(z, s, xs, x, cs, fine(z, s, xs, t), wi, n2, es, st2(z)(s)(xs)(x)(v)(cs)(t)(ov)(sz)(vw)(f5)))
+    (+x => +v => +ov => +sz => +bl => +f5 => way.of(z, s, xs, x, v, fine(z, s, xs, t), slice(z, s, x, v, ov), ws, st1(z)(s)(xs)(x)(v)(v)(t)(ov)(sz)(Sm.view.self(St.Two(z), v, slice(z, s, x, v, ov)))(f5)),
+      +x => +v => +cs => +ov => +sz => +vw => +wi => +f5 => early.of(z, s, xs, x, cs, fine(z, s, xs, t), wi, es, st2(z)(s)(xs)(x)(v)(cs)(t)(ov)(sz)(vw)(f5)))
 
 # At the last jump of the start
 # -----------------------------
