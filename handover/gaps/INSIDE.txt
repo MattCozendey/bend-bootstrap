@@ -5,8 +5,8 @@ Whole laws from named premises, 0 refused:
   lanes_halt_laws.bend     Halt.law of each of the five kinds    Next.law(q), Kind.law(q, way) for the four ways runs, bulks, asks, backs
   lanes_inside_cases.bend  Bulk.law, Gave.law of each kind       Mark.law(bulk); Free.law(q)
   lanes_place_lent.bend    Place.law                             Lent.law, which is smaller than Past.law (Past.law gives it)
-For Lent.law itself there is no such file yet: its steps below are read, not judged.
-STATE: 1 to 4 stand in the texts (I1 of handover/law-changes.txt). 4 has the open premise Stuck.law of lanes_next_turn.bend. 5 is open. LEMMA strict of lanes_place_fresh.bend gives its cases but one: exactly one new frame on those that waited. That the old texts are too weak, and TRUE, is read in the code and the texts, not proven.
+  lanes_place_watch.bend   Lent.law                              Turn.law: the words of the frame that gets the value and of the watched one, and that YL and Watch are their low halves (from Nx.Next.law, number 20 and number 34)
+STATE: 1 to 4 stand in the texts (I1 of handover/law-changes.txt). 4 has the open premise Stuck.law of lanes_next_turn.bend. 5 is open and comes with number 34 of the round. It is needed for one case: exactly one new frame on those that waited. That the old texts are too weak, and TRUE, is read in the code and the texts, not proven.
 
 GAP 1  the size of the slice at the start of a stop
 ---------------------------------------------------
