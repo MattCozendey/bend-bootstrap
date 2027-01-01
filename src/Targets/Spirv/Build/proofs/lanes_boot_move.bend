@@ -20,6 +20,8 @@ import ./lanes_boot_steps.bend as Bs
 import ./lanes_boot_marks.bend as Mk
 import ./lanes_boot_runs.bend as Ru
 import ./lanes_hops_good.bend as Hg
+import ./lanes_boots.bend as B
+import ./lanes_done_grow.bend as Dg
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -71,133 +73,188 @@ def Reg.hi(r: Ln.Reg) -> U32:
     case Ln.Reg{_, _, +hi}:
       hi
 
-# a register of the page count: the word of the count follows the pages, its high word stays
-def pages.reg(+v: Mm.Buffers, +u: Mm.Buffers, +j: U32, +q: U32, +lo: U32, +hi: U32, +e: {Ln.Reg{0n, q, 0} == Ln.Reg{0n, lo, hi} : Ln.Reg}, +p: {Me.Read(u, 0, j) == Some{q} : Mu()}, +b: Same(v, u, U32.add(j, 1)), h: W.Holds(v, 0, j, lo, hi)) -> W.Holds(u, 0, j, lo, hi):
-  (_, +h1) = h
-  +el = {Equal.cong(Ln.Reg, U32, r => Reg.lo(r), Ln.Reg{0n, q, 0}, Ln.Reg{0n, lo, hi}, e) : {q == lo : U32}}
-  ((%el : {Me.Read(u, 0, j) == Some{_} : Mu()}; p), Equal.trans(Mu(), Me.Read(u, 0, U32.add(j, 1)), Me.Read(v, 0, U32.add(j, 1)), Some{hi}, Equal.sym(Mu(), Me.Read(v, 0, U32.add(j, 1)), Me.Read(u, 0, U32.add(j, 1)), b), h1))
+# a word of a count of pages: the same, or all the pages, as many as before
+def word.page(+v: Mm.Buffers, +u: Mm.Buffers, +j: U32, +c: U32, +q: U32, +sv: {W.Size(v, c) == Some{U32.mul(q, 16384)} : Mu()}, +lq: {U32.is_lt(q, 65536) == True{} : Bool}, +ss: B.Same.size(v, u, c),
+  +hv: {Me.Read(v, 0, j) == Some{q} : Mu()}, h: Gc.Alt({Me.Read(v, 0, j) == Me.Read(u, 0, j) : Mu()}, B.Pages.all(u, j, c))) -> {Me.Read(u, 0, j) == Some{q} : Mu()}:
+  match h:
+    case Inl{+s}:
+      Equal.trans(Mu(), Me.Read(u, 0, j), Me.Read(v, 0, j), Some{q}, Equal.sym(Mu(), Me.Read(v, 0, j), Me.Read(u, 0, j), s), hv)
+    case Inr{+a}:
+      (+y, (+cy, (+ly, +sy))) = a
+      +e = {K.some.inj(U32, U32.mul(q, 16384), U32.mul(y, 16384), Equal.trans(Mu(), Some{U32.mul(q, 16384)}, W.Size(u, c), Some{U32.mul(y, 16384)}, Equal.trans(Mu(), Some{U32.mul(q, 16384)}, W.Size(v, c), W.Size(u, c), Equal.sym(Mu(), W.Size(v, c), Some{U32.mul(q, 16384)}, sv), Equal.sym(Mu(), W.Size(u, c), W.Size(v, c), ss)), sy)) : {U32.mul(q, 16384) == U32.mul(y, 16384) : U32}}
+      (%Equal.sym(U32, q, y, Dg.same.page(q, y, lq, ly, e)) : {Me.Read(u, 0, j) == Some{_} : Mu()}; cy)
 
-def Args(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +q1: U32, +q2: U32) -> Data:
-  Gc.And(Kept(two, v, u), Gc.And({Me.Read(u, 0, 34) == Some{q1} : Mu()}, {Me.Read(u, 0, 38) == Some{q2} : Mu()}))
+def memory.alt(+v: Mm.Buffers, +u: Mm.Buffers, h: B.Memory.pages(Unit, v, u)) -> Gc.Alt({Me.Read(v, 0, 34) == Me.Read(u, 0, 34) : Mu()}, B.Pages.all(u, 34, 1)):
+  match h:
+    case Inl{+a}:
+      Inr{a}
+    case Inr{+b}:
+      (+s, _) = b
+      Inl{s}
+
+# the words of the counts that the pages say
+def Counts(+v: Mm.Buffers, +u: Mm.Buffers, +q1: U32, +q2: U32) -> Data:
+  Gc.And(Gc.And(Gc.And({W.Size(v, 1) == Some{U32.mul(q1, 16384)} : Mu()}, {U32.is_lt(q1, 65536) == True{} : Bool}), Gc.And(B.Same.size(v, u, 1), B.Memory.pages(Unit, v, u))),
+    Gc.And(Gc.And({W.Size(v, 2) == Some{U32.mul(q2, 16384)} : Mu()}, {U32.is_lt(q2, 65536) == True{} : Bool}), Gc.And(B.Same.size(v, u, 2), B.Pages.near(v, u, 38, 2))))
+
+def count.one(+v: Mm.Buffers, +u: Mm.Buffers, +q1: U32, +q2: U32, cs: Counts(v, u, q1, q2), +hv: {Me.Read(v, 0, 34) == Some{q1} : Mu()}) -> {Me.Read(u, 0, 34) == Some{q1} : Mu()}:
+  ((((+s1, +l1), (+ss1, +mp)), _)) = cs
+  word.page(v, u, 34, 1, q1, s1, l1, ss1, hv, memory.alt(v, u, mp))
+
+def count.two(+v: Mm.Buffers, +u: Mm.Buffers, +q1: U32, +q2: U32, cs: Counts(v, u, q1, q2), +hv: {Me.Read(v, 0, 38) == Some{q2} : Mu()}) -> {Me.Read(u, 0, 38) == Some{q2} : Mu()}:
+  (_, ((+s2, +l2), (+ss2, +pn))) = cs
+  word.page(v, u, 38, 2, q2, s2, l2, ss2, hv, pn)
+
+# a register of the page count: the word of the count follows the pages, its high word stays
+def pages.reg(+v: Mm.Buffers, +u: Mm.Buffers, +j: U32, +q: U32, +lo: U32, +hi: U32, +e: {Ln.Reg{0n, q, 0} == Ln.Reg{0n, lo, hi} : Ln.Reg}, +b: Same(v, u, U32.add(j, 1)), h: W.Holds(v, 0, j, lo, hi),
+  k: Hp.Ex(Unit, _ => {Me.Read(v, 0, j) == Some{q} : Mu()}) -> {Me.Read(u, 0, j) == Some{q} : Mu()}) -> W.Holds(u, 0, j, lo, hi):
+  (+h0, +h1) = h
+  +el = {Equal.cong(Ln.Reg, U32, r => Reg.lo(r), Ln.Reg{0n, q, 0}, Ln.Reg{0n, lo, hi}, e) : {q == lo : U32}}
+  +hv = {(%Equal.sym(U32, q, lo, el) : {Me.Read(v, 0, j) == Some{_} : Mu()}; h0) : {Me.Read(v, 0, j) == Some{q} : Mu()}}
+  ((%el : {Me.Read(u, 0, j) == Some{_} : Mu()}; k((Unit{}, hv))), Equal.trans(Mu(), Me.Read(u, 0, U32.add(j, 1)), Me.Read(v, 0, U32.add(j, 1)), Some{hi}, Equal.sym(Mu(), Me.Read(v, 0, U32.add(j, 1)), Me.Read(u, 0, U32.add(j, 1)), b), h1))
+
 # a register of the start stays
-def reg.one(+lo: U32, +hi: U32, +q1: U32, +q2: U32, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, ar: Args(two, v, u, q1, q2), i: Nat, e: {Ru.Norm.one(i, lo, hi, q1, q2) == Ln.Reg{i, lo, hi} : Ln.Reg}, h: Mk.Says(Bs.Is.loose(i), v, i, lo, hi)) ->
-  Mk.Says(Bs.Is.loose(i), u, i, lo, hi):
-  ((+w16, (+w35, (+w39, +w50))), (+p34, +p38)) = ar
+def reg.one(+lo: U32, +hi: U32, +q1: U32, +q2: U32, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, ks: Kept(two, v, u), +cs: Counts(v, u, q1, q2), i: Nat, e: {Ru.Norm.one(i, lo, hi, q1, q2) == Ln.Reg{i, lo, hi} : Ln.Reg},
+  h: Mk.Says(Bs.Is.loose(i), v, i, lo, hi)) -> Mk.Says(Bs.Is.loose(i), u, i, lo, hi):
+  (+w16, (+w35, (+w39, +w50))) = ks
   match i e h:
-    case 0n +e1 +h1:
+    case 0n e1 h1:
       K.ff(Mk.Says(Bs.Is.loose(0n), u, 0n, lo, hi), Equal.cong(Ln.Reg, Bool, r => Nat.is_eq(Reg.n(r), 0n), Ln.Reg{1n, lo, hi}, Ln.Reg{0n, lo, hi}, e1))
-    case 1n+(+p0) +e1 +h1:
+    case 1n+(+p0) e1 h1:
       match p0 e1 h1:
-        case 0n +e2 +h2:
+        case 0n e2 h2:
           K.ff(Mk.Says(Bs.Is.loose(1n), u, 1n, lo, hi), Equal.cong(Ln.Reg, Bool, r => Nat.is_eq(Reg.n(r), 1n), Ln.Reg{2n, lo, hi}, Ln.Reg{1n, lo, hi}, e2))
-        case 1n+(+p1) +e2 +h2:
+        case 1n+(+p1) e2 h2:
           match p1 e2 h2:
-            case 0n +e3 +h3:
+            case 0n e3 h3:
               K.ff(Mk.Says(Bs.Is.loose(2n), u, 2n, lo, hi), Equal.cong(Ln.Reg, Bool, r => Nat.is_eq(Reg.n(r), 2n), Ln.Reg{3n, lo, hi}, Ln.Reg{2n, lo, hi}, e3))
-            case 1n+(+p2) +e3 +h3:
+            case 1n+(+p2) e3 h3:
               match p2 e3 h3:
-                case 0n +e4 +h4:
+                case 0n e4 h4:
                   K.ff(Mk.Says(Bs.Is.loose(3n), u, 3n, lo, hi), Equal.cong(Ln.Reg, Bool, r => Nat.is_eq(Reg.n(r), 3n), Ln.Reg{4n, lo, hi}, Ln.Reg{3n, lo, hi}, e4))
-                case 1n+(+p3) +e4 +h4:
+                case 1n+(+p3) e4 h4:
                   match p3 e4 h4:
-                    case 0n +e5 +h5:
+                    case 0n e5 h5:
                       K.ff(Mk.Says(Bs.Is.loose(4n), u, 4n, lo, hi), Equal.cong(Ln.Reg, Bool, r => Nat.is_eq(Reg.n(r), 4n), Ln.Reg{5n, lo, hi}, Ln.Reg{4n, lo, hi}, e5))
-                    case 1n+(+p4) +e5 +h5:
+                    case 1n+(+p4) e5 h5:
                       match p4 e5 h5:
-                        case 0n +e6 +h6:
+                        case 0n e6 h6:
                           K.ff(Mk.Says(Bs.Is.loose(5n), u, 5n, lo, hi), Equal.cong(Ln.Reg, Bool, r => Nat.is_eq(Reg.n(r), 5n), Ln.Reg{6n, lo, hi}, Ln.Reg{5n, lo, hi}, e6))
-                        case 1n+(+p5) +e6 +h6:
+                        case 1n+(+p5) e6 h6:
                           match p5 e6 h6:
-                            case 0n +e7 +h7:
+                            case 0n e7 h7:
                               K.ff(Mk.Says(Bs.Is.loose(6n), u, 6n, lo, hi), Equal.cong(Ln.Reg, Bool, r => Nat.is_eq(Reg.n(r), 6n), Ln.Reg{7n, lo, hi}, Ln.Reg{6n, lo, hi}, e7))
-                            case 1n+(+p6) +e7 +h7:
+                            case 1n+(+p6) e7 h7:
                               match p6 e7 h7:
-                                case 0n +e8 +h8:
+                                case 0n e8 h8:
                                   K.ff(Mk.Says(Bs.Is.loose(7n), u, 7n, lo, hi), Equal.cong(Ln.Reg, Bool, r => Nat.is_eq(Reg.n(r), 7n), Ln.Reg{8n, lo, hi}, Ln.Reg{7n, lo, hi}, e8))
-                                case 1n+(+p7) +e8 +h8:
+                                case 1n+(+p7) e8 h8:
                                   match p7 e8 h8:
-                                    case 0n +e9 +h9:
+                                    case 0n e9 h9:
                                       holds(v, u, St.At(8n), lo, hi, both.at(18n, v, u, 16n, 0n, {==}, w16), both.at(18n, v, u, 16n, 1n, {==}, w16), h9)
-                                    case 1n+(+p8) +e9 +h9:
+                                    case 1n+(+p8) e9 h9:
                                       match p8 e9 h9:
-                                        case 0n +e10 +h10:
+                                        case 0n e10 h10:
                                           holds(v, u, St.At(9n), lo, hi, both.at(18n, v, u, 16n, 2n, {==}, w16), both.at(18n, v, u, 16n, 3n, {==}, w16), h10)
-                                        case 1n+(+p9) +e10 +h10:
+                                        case 1n+(+p9) e10 h10:
                                           match p9 e10 h10:
-                                            case 0n +e11 +h11:
+                                            case 0n e11 h11:
                                               holds(v, u, St.At(10n), lo, hi, both.at(18n, v, u, 16n, 4n, {==}, w16), both.at(18n, v, u, 16n, 5n, {==}, w16), h11)
-                                            case 1n+(+p10) +e11 +h11:
+                                            case 1n+(+p10) e11 h11:
                                               match p10 e11 h11:
-                                                case 0n +e12 +h12:
+                                                case 0n e12 h12:
                                                   holds(v, u, St.At(11n), lo, hi, both.at(18n, v, u, 16n, 6n, {==}, w16), both.at(18n, v, u, 16n, 7n, {==}, w16), h12)
-                                                case 1n+(+p11) +e12 +h12:
+                                                case 1n+(+p11) e12 h12:
                                                   match p11 e12 h12:
-                                                    case 0n +e13 +h13:
+                                                    case 0n e13 h13:
                                                       holds(v, u, St.At(12n), lo, hi, both.at(18n, v, u, 16n, 8n, {==}, w16), both.at(18n, v, u, 16n, 9n, {==}, w16), h13)
-                                                    case 1n+(+p12) +e13 +h13:
+                                                    case 1n+(+p12) e13 h13:
                                                       match p12 e13 h13:
-                                                        case 0n +e14 +h14:
+                                                        case 0n e14 h14:
                                                           holds(v, u, St.At(13n), lo, hi, both.at(18n, v, u, 16n, 10n, {==}, w16), both.at(18n, v, u, 16n, 11n, {==}, w16), h14)
-                                                        case 1n+(+p13) +e14 +h14:
+                                                        case 1n+(+p13) e14 h14:
                                                           match p13 e14 h14:
-                                                            case 0n +e15 +h15:
+                                                            case 0n e15 h15:
                                                               holds(v, u, St.At(14n), lo, hi, both.at(18n, v, u, 16n, 12n, {==}, w16), both.at(18n, v, u, 16n, 13n, {==}, w16), h15)
-                                                            case 1n+(+p14) +e15 +h15:
+                                                            case 1n+(+p14) e15 h15:
                                                               match p14 e15 h15:
-                                                                case 0n +e16 +h16:
+                                                                case 0n e16 h16:
                                                                   holds(v, u, St.At(15n), lo, hi, both.at(18n, v, u, 16n, 14n, {==}, w16), both.at(18n, v, u, 16n, 15n, {==}, w16), h16)
-                                                                case 1n+(+p15) +e16 +h16:
+                                                                case 1n+(+p15) e16 h16:
                                                                   match p15 e16 h16:
-                                                                    case 0n +e17 +h17:
+                                                                    case 0n e17 h17:
                                                                       holds(v, u, St.At(16n), lo, hi, both.at(18n, v, u, 16n, 16n, {==}, w16), both.at(18n, v, u, 16n, 17n, {==}, w16), h17)
-                                                                    case 1n+(+p16) +e17 +h17:
+                                                                    case 1n+(+p16) e17 h17:
                                                                       match p16 e17 h17:
-                                                                        case 0n +e18 +h18:
-                                                                          pages.reg(v, u, St.At(17n), q1, lo, hi, Equal.cong(Ln.Reg, Ln.Reg, r => Ln.Reg{0n, Reg.lo(r), Reg.hi(r)}, Ln.Reg{17n, q1, 0}, Ln.Reg{17n, lo, hi}, e18), p34, both.at(3n, v, u, 35n, 0n, {==}, w35), h18)
-                                                                        case 1n+(+p17) +e18 +h18:
+                                                                        case 0n e18 h18:
+                                                                          pages.reg(v, u, St.At(17n), q1, lo, hi, Equal.cong(Ln.Reg, Ln.Reg, r => Ln.Reg{0n, Reg.lo(r), Reg.hi(r)}, Ln.Reg{17n, q1, 0}, Ln.Reg{17n, lo, hi}, e18), both.at(3n, v, u, 35n, 0n, {==}, w35), h18, x => count.one(v, u, q1, q2, cs, K.p2.snd(Unit, {Me.Read(v, 0, 34) == Some{q1} : Mu()}, x)))
+                                                                        case 1n+(+p17) e18 h18:
                                                                           match p17 e18 h18:
-                                                                            case 0n +e19 +h19:
+                                                                            case 0n e19 h19:
                                                                               holds(v, u, St.At(18n), lo, hi, both.at(3n, v, u, 35n, 1n, {==}, w35), both.at(3n, v, u, 35n, 2n, {==}, w35), h19)
-                                                                            case 1n+(+p18) +e19 +h19:
+                                                                            case 1n+(+p18) e19 h19:
                                                                               match p18 e19 h19:
-                                                                                case 0n +e20 +h20:
-                                                                                  pages.reg(v, u, St.At(19n), q2, lo, hi, Equal.cong(Ln.Reg, Ln.Reg, r => Ln.Reg{0n, Reg.lo(r), Reg.hi(r)}, Ln.Reg{19n, q2, 0}, Ln.Reg{19n, lo, hi}, e20), p38, both.at(7n, v, u, 39n, 0n, {==}, w39), h20)
-                                                                                case 1n+(+p19) +e20 +h20:
+                                                                                case 0n e20 h20:
+                                                                                  pages.reg(v, u, St.At(19n), q2, lo, hi, Equal.cong(Ln.Reg, Ln.Reg, r => Ln.Reg{0n, Reg.lo(r), Reg.hi(r)}, Ln.Reg{19n, q2, 0}, Ln.Reg{19n, lo, hi}, e20), both.at(7n, v, u, 39n, 0n, {==}, w39), h20, x => count.two(v, u, q1, q2, cs, K.p2.snd(Unit, {Me.Read(v, 0, 38) == Some{q2} : Mu()}, x)))
+                                                                                case 1n+(+p19) e20 h20:
                                                                                   match p19 e20 h20:
-                                                                                    case 0n +e21 +h21:
+                                                                                    case 0n e21 h21:
                                                                                       holds(v, u, St.At(20n), lo, hi, both.at(7n, v, u, 39n, 1n, {==}, w39), both.at(7n, v, u, 39n, 2n, {==}, w39), h21)
-                                                                                    case 1n+(+p20) +e21 +h21:
+                                                                                    case 1n+(+p20) e21 h21:
                                                                                       match p20 e21 h21:
-                                                                                        case 0n +e22 +h22:
+                                                                                        case 0n e22 h22:
                                                                                           holds(v, u, St.At(21n), lo, hi, both.at(7n, v, u, 39n, 3n, {==}, w39), both.at(7n, v, u, 39n, 4n, {==}, w39), h22)
-                                                                                        case 1n+(+p21) +e22 +h22:
+                                                                                        case 1n+(+p21) e22 h22:
                                                                                           match p21 e22 h22:
-                                                                                            case 0n +e23 +h23:
+                                                                                            case 0n e23 h23:
                                                                                               holds(v, u, St.At(22n), lo, hi, both.at(7n, v, u, 39n, 5n, {==}, w39), both.at(7n, v, u, 39n, 6n, {==}, w39), h23)
-                                                                                            case 1n+(+p22) +e23 +h23:
+                                                                                            case 1n+(+p22) e23 h23:
                                                                                               match p22 e23 h23:
-                                                                                                case 0n +e24 +h24:
+                                                                                                case 0n e24 h24:
                                                                                                   Unit{}
-                                                                                                case 1n+(+p23) +e24 +h24:
+                                                                                                case 1n+(+p23) e24 h24:
                                                                                                   match p23 e24 h24:
-                                                                                                    case 0n +e25 +h25:
+                                                                                                    case 0n e25 h25:
                                                                                                       Unit{}
-                                                                                                    case 1n+(+p24) +e25 +h25:
+                                                                                                    case 1n+(+p24) e25 h25:
                                                                                                       match p24 e25 h25:
-                                                                                                        case 0n +e26 +h26:
+                                                                                                        case 0n e26 h26:
                                                                                                           holds(v, u, St.At(25n), lo, hi, both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 0n, {==}, w50), both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 1n, {==}, w50), h26)
-                                                                                                        case 1n+(+p25) +e26 +h26:
+                                                                                                        case 1n+(+p25) e26 h26:
                                                                                                           match p25 e26 h26:
-                                                                                                            case 0n +e27 +h27:
+                                                                                                            case 0n e27 h27:
                                                                                                               holds(v, u, St.At(26n), lo, hi, both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 2n, {==}, w50), both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 3n, {==}, w50), h27)
-                                                                                                            case 1n+(+p26) +e27 +h27:
+                                                                                                            case 1n+(+p26) e27 h27:
                                                                                                               match p26 e27 h27:
-                                                                                                                case 0n +e28 +h28:
+                                                                                                                case 0n e28 h28:
                                                                                                                   holds(v, u, St.At(27n), lo, hi, both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 4n, {==}, w50), both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 5n, {==}, w50), h28)
-                                                                                                                case 1n+(+p27) +e28 +h28:
+                                                                                                                case 1n+(+p27) e28 h28:
                                                                                                                   match p27 e28 h28:
-                                                                                                                    case 0n +e29 +h29:
+                                                                                                                    case 0n e29 h29:
                                                                                                                       holds(v, u, St.At(28n), lo, hi, both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 6n, {==}, w50), both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 7n, {==}, w50), h29)
-                                                                                                                    case 1n+(+r) +e29 +h29:
+                                                                                                                    case 1n+(+r) e29 _:
                                                                                                                       Empty.absurd(Mk.Says(Bs.Is.loose(29n+r), u, 29n+r, lo, hi), Hg.lt.self(r, (%K.succ.inj(1n+r, r, K.succ.inj(2n+r, 1n+r, K.succ.inj(3n+r, 2n+r, K.succ.inj(4n+r, 3n+r, K.succ.inj(5n+r, 4n+r, K.succ.inj(6n+r, 5n+r, K.succ.inj(7n+r, 6n+r, K.succ.inj(8n+r, 7n+r, K.succ.inj(9n+r, 8n+r, K.succ.inj(10n+r, 9n+r, K.succ.inj(11n+r, 10n+r, K.succ.inj(12n+r, 11n+r, K.succ.inj(13n+r, 12n+r, K.succ.inj(14n+r, 13n+r, K.succ.inj(15n+r, 14n+r, K.succ.inj(16n+r, 15n+r, K.succ.inj(17n+r, 16n+r, K.succ.inj(18n+r, 17n+r, K.succ.inj(19n+r, 18n+r, K.succ.inj(20n+r, 19n+r, K.succ.inj(21n+r, 20n+r, K.succ.inj(22n+r, 21n+r, K.succ.inj(23n+r, 22n+r, K.succ.inj(24n+r, 23n+r, K.succ.inj(25n+r, 24n+r, K.succ.inj(26n+r, 25n+r, K.succ.inj(27n+r, 26n+r, K.succ.inj(28n+r, 27n+r, K.succ.inj(29n+r, 28n+r, Equal.cong(Ln.Reg, Nat, x => Reg.n(x), Ln.Reg{30n+r, lo, hi}, Ln.Reg{29n+r, lo, hi}, e29)))))))))))))))))))))))))))))) : {Nat.is_lt(r, _) == True{} : Bool}; K.lt.next(r))))
 
+def Hd(xs: List<&2, Ln.Reg>) -> Ln.Reg:
+  match xs:
+    case Nil{}:
+      Ln.Reg{0n, 0, 0}
+    case Con{+x, _}:
+      x
+
+def Tl(xs: List<&2, Ln.Reg>) -> List<&2, Ln.Reg>:
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{_, +r}:
+      r
+
+# all the registers stay
+def regs.move(rs: List<&2, Ln.Reg>, +q1: U32, +q2: U32, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +ks: Kept(two, v, u), +cs: Counts(v, u, q1, q2), g: {Ru.Norm(rs, q1, q2) == rs : List<&2, Ln.Reg>}, r: Bs.Regs(rs, v)) -> Bs.Regs(rs, u):
+  match rs g r:
+    case Nil{} _ _:
+      Unit{}
+    case Con{Ln.Reg{+i, +lo, +hi}, +rest} +g0 Tuple{Tuple{+fi, Tuple{+gi, +sy}}, +t}:
+      +hd = {Equal.cong(List<&2, Ln.Reg>, Ln.Reg, x => Hd(x), Con{Ru.Norm.one(i, lo, hi, q1, q2), Ru.Norm(rest, q1, q2)}, Con{Ln.Reg{i, lo, hi}, rest}, g0) : {Ru.Norm.one(i, lo, hi, q1, q2) == Ln.Reg{i, lo, hi} : Ln.Reg}}
+      +tl = {Equal.cong(List<&2, Ln.Reg>, List<&2, Ln.Reg>, x => Tl(x), Con{Ru.Norm.one(i, lo, hi, q1, q2), Ru.Norm(rest, q1, q2)}, Con{Ln.Reg{i, lo, hi}, rest}, g0) : {Ru.Norm(rest, q1, q2) == rest : List<&2, Ln.Reg>}}
+      ((fi, (gi, reg.one(lo, hi, q1, q2, two, v, u, ks, cs, i, hd, sy))), regs.move(rest, q1, q2, two, v, u, ks, cs, tl, t))
