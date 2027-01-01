@@ -58,7 +58,7 @@ def Hi(+w: Nt.Wd) -> U32:
 def Buffers() -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 1, Mm.Buffer{1572864, Jr.Words([Jr.Spot{4, Lo(Nre.Bottom())}, Jr.Spot{5, Hi(Nre.Bottom())}, Jr.Spot{6, Lo(Nt.Wd.none{})}, Jr.Spot{7, Hi(Nt.Wd.none{})}, Jr.Spot{64, At()}, Jr.Spot{65, 18305}, Jr.Spot{66, 16}, Jr.Spot{67, Hi(Nre.Ptr(2n))},
       Jr.Spot{80, 256}, Jr.Spot{81, Hi(Nre.Ptr(32n))}]), Tr.Tree.none{}}), 0,
-    Mm.Buffer{512, Jr.Words([Jr.Spot{16, 8192}, Jr.Spot{18, 2104832}, Jr.Spot{20, 3801088}, Jr.Spot{22, 4325376}, Jr.Spot{24, 3801088}, Jr.Spot{26, 4325376}, Jr.Spot{28, 6291456}, Jr.Spot{40, 8192}, Jr.Spot{42, 3801088}, Jr.Spot{50, 2104832}, Jr.Spot{54, 8192}, Jr.Spot{56, 3801088}, Jr.Spot{480, 0}, Jr.Spot{481, 0}, Jr.Spot{486, 320}]), Tr.Tree.none{}})
+    Mm.Buffer{512, Jr.Words([Jr.Spot{16, 8192}, Jr.Spot{18, 2104832}, Jr.Spot{20, 3801088}, Jr.Spot{22, 4325376}, Jr.Spot{23, 0}, Jr.Spot{24, 3801088}, Jr.Spot{26, 4325376}, Jr.Spot{27, 0}, Jr.Spot{28, 6291456}, Jr.Spot{40, 8192}, Jr.Spot{42, 3801088}, Jr.Spot{50, 2104832}, Jr.Spot{54, 8192}, Jr.Spot{56, 3801088}, Jr.Spot{480, 0}, Jr.Spot{481, 0}, Jr.Spot{486, 320}]), Tr.Tree.none{}})
 
 def Pages() -> Nat:
   96n
