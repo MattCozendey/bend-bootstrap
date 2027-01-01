@@ -78,6 +78,7 @@ import ./lanes_many_step.bend as Sp
 import ./lanes_done_start.bend as Ts
 import ./lanes_solo_serve.bend as Ss2
 import ./lanes_solo_call.bend as Ca
+import ./lanes_done_gnear.bend as Gn
 
 # Where the first lane stands
 # ---------------------------
@@ -131,10 +132,6 @@ def sides(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says
 # OTHER (the same as for the module of one, agent tail), and MINE for the module of many: the way is at the first call, and so is the lane
 def Comes.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+n: Nat -> @+keep: Bool -> @+xs: X.Bs() -> @+zc: S.Cpu -> @+u: Mm.Buffers -> X.Fixed.fine(z) -> Jn.Arrival(z, s, n, keep, xs, zc, u) -> Calls(z, s, zc, u)
-
-# MINE: what the start of a dispatch leaves in this module is what it leaves in the other one
-def Near.law() -> Type:
-  @+z: X.Fixed -> @+keep: Bool -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> X.Fixed.fine(z) -> B.Near(keep, St.Two(z), v, u) -> So.Near(keep, St.Two(z), v, u)
 
 # what the lane has in the variables before a turn
 def Ready(+z: X.Fixed, +zc: S.Cpu, +u: Mm.Buffers, +i: U32, +m: U32, +vs: B.Vars(), +more: B.Vars()) -> Data:
@@ -190,7 +187,7 @@ def Starts.law() -> Type:
 
 # The premises of one step. A law is a function, and is used once
 def Steps() -> Type:
-  (St.Laws() & St.Laws()) & (Near.law() & (Comes.law() & (Plain.law() & (Jump.law() & Mark.law()))))
+  (St.Laws() & St.Laws()) & (Comes.law() & (Plain.law() & (Jump.law() & Mark.law())))
 
 def Copies(k: Nat) -> Type:
   match k:
@@ -357,8 +354,8 @@ def stands(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Say
     +p2 => +keep2 => +o2 => +xs2 => +y => +w => +h2 => Inl{(p2, h2)}, co(z)(s)(1n+k)(keep)(xs)(zc)(u)(fi), turn(p, z, s, k, keep, o, xs, zc, u, fi, pl, ju, ma), page(p, z, s, k, keep, o, xs, zc, v, u, fi, nr)))
 
 def stands.by(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +h: St.Stand(p, z, s, 1n+k, keep, o, xs, zc, v), +nr: B.Near(keep, St.Two(z), v, u), c: Steps()) -> At(On(z, s, k), z, s, xs, zc, u, B.Status(u), o):
-  ((l1, l2), (ne, (co, (pl, (ju, ma))))) = c
-  stands(p, z, s, k, keep, o, xs, zc, v, u, fi, h, ne(z)(keep)(v)(u)(fi)(nr), l1, l2, co, pl, ju, ma)
+  ((l1, l2), (co, (pl, (ju, ma)))) = c
+  stands(p, z, s, k, keep, o, xs, zc, v, u, fi, h, Gn.near(keep, St.Two(z), v, u, nr), l1, l2, co, pl, ju, ma)
 
 # the lane is at the call
 def at.call(+z: X.Fixed, +s: Fl.Step, +k: Nat, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +eo: {o == B.Says.has{} : B.Says}, h: S.Control.is(u, 0, 0) & Calls(z, s, zc, u)) -> At(On(z, s, k), z, s, xs, zc, u, B.Status(u), o):
