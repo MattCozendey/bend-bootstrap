@@ -82,6 +82,7 @@ import ../../Machine/proofs/slice_view.bend as Sv
 import ./lanes_end_rests.bend as Re
 import ./lanes_end_pages.bend as Pg
 import ./lanes_now.bend as N
+import ./lanes_exact_word.bend as Xw
 import ./lanes_bridge.bend as Br
 import ../../Machine/proofs/banks.bend as Bk
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -343,13 +344,13 @@ def link.stay(+two: Nat, +q: Nat, +x: U32, +yb: Mm.Buffers, +z: Mm.Buffers, e: H
 def word.stay(+i: U32, +x: U32, +yb: Mm.Buffers, +y: Mm.Buffers, e: {Me.Read(y, 0, i) == Me.Read(yb, 0, i) : Mu()}, h: S.Control.is(yb, i, x)) -> S.Control.is(y, i, x):
   Equal.trans(Mu(), Me.Read(y, 0, i), Me.Read(yb, 0, i), Some{x}, e, h)
 
-def question.of(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +hz: S.Control.is(yb, 0, 0), +sh: {S.Link(Z(two, yb, z), two, G.At.short()) == S.Link(yb, two, G.At.short()) : Mu()}, o: Lane.Question.open(yb, two), k1: Ho.Stays(two, yb, z, 123n), k2: Ho.Stays(two, yb, z, 49n), h: Pt.Hits(Js(two), yb, Z(two, yb, z))) -> N.Question.now(Z(two, yb, z), two):
+def question.of(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +hz: S.Control.is(yb, 0, 0), +sh: {S.Link(Z(two, yb, z), two, G.At.short()) == S.Link(yb, two, G.At.short()) : Mu()}, o: Lane.Question.open(yb, two), f: @+q: U32 -> S.Control.is(yb, 34, q) -> S.Control.is(Z(two, yb, z), 34, q), +sz: {W.Size(Z(two, yb, z), 1) == W.Size(yb, 1) : Mu()}, k1: Ho.Stays(two, yb, z, 123n), k2: Ho.Stays(two, yb, z, 49n), h: Pt.Hits(Js(two), yb, Z(two, yb, z))) -> N.Question.now(Z(two, yb, z), two):
   match o h:
-    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+hs, Tuple{hx, Tuple{ha, Tuple{hp, hm}}}}, Tuple{wa, _}}}}}}} Tuple{h0, Tuple{h3, _}}:
+    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+hs, Tuple{hx, Tuple{ha, Tuple{hp, hm}}}}, Tuple{Tuple{+n2, wa}, Tuple{_, pg}}}}}}}} Tuple{h0, Tuple{h3, _}}:
       +y = {Z(two, yb, z) : Mm.Buffers}
       +e = {Ho.ctl.one(yb, 0, s, 0, hs, hz) : {s == 0 : U32}}
       (s, (x, (a, (p, (m, ((word.stay(0, s, yb, y, h0, hs), (word.stay(3, x, yb, y, h3, hx), (link.stay(two, 123n, a, yb, z, k1, ha), (Equal.trans(Mu(), S.Link(y, two, G.At.short()), S.Link(yb, two, G.At.short()), Some{p}, sh, hp), link.stay(two, 49n, m, yb, z, k2, hm))))),
-        (Ho.asks.no(s, x, a, p, m, wa), (Inl{e}, Inl{e}))))))))
+        (Ho.asks.no(s, x, a, p, m, (n2, wa)), (Inl{e}, (Inl{e}, Xw.over(yb, y, p, m, n2, f, sz, pg))))))))))
 
 def fit(-p: Data, +two: Nat, +a: S.All, +yb: Mm.Buffers, +z: Mm.Buffers, k2: Ho.Stays(two, yb, z, 49n), h: Pt.Hits(Js(two), yb, Z(two, yb, z)), f: N.Asks.fit(p, two, a, yb)) -> N.Asks.fit(p, two, a, Z(two, yb, z)):
   match h f:
