@@ -106,8 +106,20 @@ def Joined(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: N
   Hp.Ex(F.Sides(), ss => Hp.Ex(Bool, last => Gc.And(Gc.And({F.Lane.acts(ss) == bs : Tr.Acts()}, {F.Model.steps(ss) == n : Nat}), Gc.And(Path(ev, q, ak, a, x, b, n, c),
     Gc.And(Gc.And(Cu.Solid(ss), F.Par(ss, Hq.Two(ev), I.Env.most(ev), False{}, last, c, d, v, Mk.Steps(n, c, I.Env.most(ev)), d2, w)), F.Hosted(bs, False{}, I.Env.most(ev), Hq.Two(ev), d, v))))))
 
+# behind the first n acts, each answer comes to a lane that asks for pages: none comes of itself
+def Late(bs: Tr.Acts(), +n: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match bs:
+    case Nil{}:
+      Unit
+    case Con{Tr.Act.host{+w}, rest}:
+      Gc.And(Bool.pick(Data, Sy.Is.old(n), Unit, S.Control.is(v, 0, 4)), Late(rest, Nat.sub(n, 1n), two, d, w))
+    case Con{Tr.Act.bulk{+d1, +u}, rest}:
+      Late(rest, Nat.sub(n, 1n), two, d1, u)
+    case Con{Tr.Act.turn{}, rest}:
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Late(rest, Nat.sub(n, 1n), two, d1, u)))))
+
 def Met(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +group: Bool, +as: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers) -> Data:
-  Gc.And(Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w), Gc.And(Sy.Along(as, bs), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, Hq.Two(ev), zh, vh)))
+  Gc.And(Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w), Gc.And(Sy.Along(as, bs), Gc.And(Wy.Cells(List.length(&2, Tr.Act, as), bs, group, Hq.Two(ev), zh, vh), Late(bs, List.length(&2, Tr.Act, as), Hq.Two(ev), d, v))))
 
 # LAW, open, MINE: the steps of a path are not bad under the rule of a hop, so the cut says what the lane does. Behind the way, the model does not end, and it has not said a request (3)
 def Meet.law() -> Type:
@@ -139,7 +151,7 @@ def Track.law() -> Type:
 # LAW, open, MINE
 def Said.law() -> Type:
   @+ev: I.Env -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+ps: Bl.Spots() -> @+a: Wk.Aim -> @+x: Ho.Spot -> @+b: Nt.Ins -> @+n: Nat -> @+bs: Tr.Acts() -> @+as: Tr.Acts() -> @+c: Md.Cfg -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+d2: S.Cpu -> @+w: Mm.Buffers ->
-    {Sy.Shut(ps, q) == True{} : Bool} -> Sy.Along(as, bs) -> Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w) -> Hq.Inv(ev, False{}, v, c) -> Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, Hq.Two(ev), d, v)
+    {Sy.Shut(ps, q) == True{} : Bool} -> Sy.Along(as, bs) -> Late(bs, List.length(&2, Tr.Act, as), Hq.Two(ev), d, v) -> Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w) -> Hq.Inv(ev, False{}, v, c) -> Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, Hq.Two(ev), d, v)
 
 # LAW, open: Want.clear is with the session that has Clear, Counted is MINE
 def Gets.law() -> Type:
@@ -403,9 +415,9 @@ def reach.end(-X: Data, -E: Oh.Clause(X), +x: X, +ev: I.Env, +xs: Md.Bytes(), +q
 
 def reach.met(-X: Data, -E: Oh.Clause(X), +x: X, +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +a: Wk.Aim, +want: Wy.Want, +l: Nat, +group: Bool, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +c: Md.Cfg, +n: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c), +le: Gc.Le(n, Itq.Most(nf, Wr.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev))), +sh: {Sy.Shut(ps, q) == True{} : Bool}, +gi: Wy.Want.given(want, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as), +go: Wr.To(q, a, Hr.HopRun(q, nf, b, us, st, ev, oks), I.Env.fs(ev)),
   +ec: E(x)(I.Env.n(ev))(n)(c)(I.Env.most(ev)), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), m: Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, d2 => Hp.Ex(Mm.Buffers, w => Met(Env(ev, xs), q, ak, a, Ho.Spot{nf, f, us, st, oks}, b, n, bs, group, as, c, d, v, zh, vh, d2, w))))) -> Oh.Reaches(X, E, x, want, group, a, ev, q, ak, ps, Hq.Two(ev), Ho.Spot{nf, f, us, st, oks}, nf, d, v, as, zh, vh):
-  (+bs, (+d2, (+w, (+jo, (+al, +ce))))) = m
+  (+bs, (+d2, (+w, (+jo, (+al, (+ce, +la)))))) = m
   reach.end(X, E, x, ev, xs, q, ak, ps, a, want, l, group, nf, f, us, st, oks, b, d, v, as, zh, vh, c, n, bs, d2, w, (al, (bound(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(nf)(bs)(c)(d)(v)(d2)(w)(jo)(le), ce)), far(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(c)(d)(v)(d2)(w)(jo)(go),
-    said(Env(ev, xs))(q)(ak)(ps)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(as)(c)(d)(v)(d2)(w)(sh)(al)(jo)(inv), gets(l)(Env(ev, xs))(q)(ak)(a)(want)(nf)(f)(us)(st)(oks)(b)(n)(bs)(as)(c)(d)(v)(d2)(w)(given.move(want, a, l, ev, xs, f, us, nf, st, oks, as, gi))(al)(jo)(inv),
+    said(Env(ev, xs))(q)(ak)(ps)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(as)(c)(d)(v)(d2)(w)(sh)(al)(la)(jo)(inv), gets(l)(Env(ev, xs))(q)(ak)(a)(want)(nf)(f)(us)(st)(oks)(b)(n)(bs)(as)(c)(d)(v)(d2)(w)(given.move(want, a, l, ev, xs, f, us, nf, st, oks, as, gi))(al)(jo)(inv),
     beside(X, E, x, ev, xs, q, ak, a, Ho.Spot{nf, f, us, st, oks}, b, n, bs, c, d, v, d2, w, ec, jo), track(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(c)(d)(v)(d2)(w)(jo)(inv), walk.of(Env(ev, xs), q, ak, a, nf, f, us, st, oks, b, n, bs, c, d, v, d2, w, ep, hm, hc, inv, falls, jo))
 
 def reach(-X: Data, -E: Oh.Clause(X), +x: X, +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +a: Wk.Aim, +want: Wy.Want, +l: Nat, +group: Bool, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +c: Md.Cfg, +k: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c), +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +gi: Wy.Want.given(want, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as), +go: Wr.To(q, a, Hr.HopRun(q, nf, b, us, st, ev, oks), I.Env.fs(ev)),
