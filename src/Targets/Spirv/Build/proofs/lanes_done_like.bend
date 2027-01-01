@@ -93,8 +93,13 @@ def At(p: Pt, +i: U32) -> Data:
 def Each(+n: Nat, +f: Free, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
   Sa.All(~Pt, ~At, Pt{f, b, m, u}, n)
 
+# the whole buffer b, with the words behind its end
+def Whole(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
+  {Mm.Buffers.at(m, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}
+
+# the arrays and the program have no free word
 def Four(+n: Nat, +f: Free, +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  K.P2(Each(n, f, m, u, 0), K.P2(Each(n, f, m, u, 1), K.P2(Each(n, f, m, u, 2), Each(n, f, m, u, 3))))
+  K.P2(Each(n, f, m, u, 0), K.P2(Each(n, f, m, u, 1), K.P2(Whole(m, u, 2), Whole(m, u, 3))))
 
 def Most(+n: Nat) -> Data:
   {n == U32.to_nat(1073741824) : Nat}
@@ -134,6 +139,20 @@ def bar.at(ts: T.Touches(), +f: Free, +b: U32, +i: U32, g: St.In(T.Touch{False{}
 # Reads
 # -----
 
+def same.refl(x: Mu(), +free: Bool) -> Same(x, x, free):
+  match x:
+    case None{}:
+      Unit{}
+    case Some{_}:
+      Inl{{==}}
+
+def each.whole(n: Nat, +f: Free, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +e: Whole(m, u, b)) -> Each(n, f, m, u, b):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      ((%e : Same(Me.Read(m, b, Gr.U(p)), W.Read.at(_, Gr.U(p)), Is.free(f, b, Gr.U(p))); same.refl(Me.Read(m, b, Gr.U(p)), Is.free(f, b, Gr.U(p)))), each.whole(p, f, m, u, b, e))
+
 def each.of(+n: Nat, +f: Free, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, h: Four(n, f, m, u), lo: Sa.Four.is(b)) -> Each(n, f, m, u, b):
   (a0, (a1, (a2, a3))) = h
   match lo:
@@ -142,9 +161,9 @@ def each.of(+n: Nat, +f: Free, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, h: Four(
     case Inr{Inl{e}}:
       Sa.back(x => Each(n, f, m, u, x), b, 1, e, a1)
     case Inr{Inr{Inl{e}}}:
-      Sa.back(x => Each(n, f, m, u, x), b, 2, e, a2)
+      Sa.back(x => Each(n, f, m, u, x), b, 2, e, each.whole(n, f, m, u, 2, a2))
     case Inr{Inr{Inr{e}}}:
-      Sa.back(x => Each(n, f, m, u, x), b, 3, e, a3)
+      Sa.back(x => Each(n, f, m, u, x), b, 3, e, each.whole(n, f, m, u, 3, a3))
 
 def word.at(+n: Nat, +f: Free, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, +y: U32, +en: Most(n), h: Four(n, f, m, u), lo: Sa.Four.is(b), +g: {Me.Read(m, b, i) == Some{y} : Mu()}) -> Same(Some{y}, Me.Read(u, b, i), Is.free(f, b, i)):
   %g : Same(_, Me.Read(u, b, i), Is.free(f, b, i))
@@ -223,9 +242,42 @@ def put.step(+p: Pt, +q: Pt, +j: U32, c: Both(p, q), a: At(p, j)) -> At(q, j):
 def each.put(+n: Nat, +f: Free, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +i: U32, +x: U32, +k: U32, +h: {Me.Write(m, b, i, x) == Some{z} : Sa.Mb()}, +g: {Me.Write(u, b, i, x) == Some{y} : Sa.Mb()}, a: Each(n, f, m, u, k)) -> Each(n, f, z, y, k):
   Sa.all.map(~Pt, ~At, ~Both, ~put.step, Pt{f, k, m, u}, Pt{f, k, z, y}, n, (b, (i, (x, ((h, g), ({==}, {==}))))), a)
 
+def whole.off(+m: Mm.Buffers, +z: Mm.Buffers, +b: U32, +i: U32, +x: U32, +k: U32, +ec: {U32.is_eq(k, b) == False{} : Bool}, h: W.Changed(m, b, i, x, z)) -> {Mm.Buffers.at(z, k) == Mm.Buffers.at(m, k) : Maybe<&2, Mm.Buffer>}:
+  (+d, h1) = h
+  (_, h2) = h1
+  (_, e) = h2
+  %e : {Mm.Buffers.at(_, k) == Mm.Buffers.at(m, k) : Maybe<&2, Mm.Buffer>}
+  W.with.other(m, b, Mm.Buffer.with_word(d, i, Me.Word.of(x)), k, ec)
+
+def whole.on(+m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +i: U32, +x: U32, +a: Whole(m, u, b), h: W.Changed(m, b, i, x, z), g: W.Changed(u, b, i, x, y)) -> Whole(z, y, b):
+  (+d, h1) = h
+  (+d1, h2) = h1
+  (_, d2) = h2
+  (+e, g1) = g
+  (+e1, g2) = g1
+  (_, e2) = g2
+  +ed = {K.some.inj(Mm.Buffer, e, d, Equal.trans(Maybe<&2, Mm.Buffer>, Some{e}, Mm.Buffers.at(u, b), Some{d}, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, b), Some{e}, e1), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, b), Mm.Buffers.at(m, b), Some{d}, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, b), Mm.Buffers.at(u, b), a), d1))) : {e == d : Mm.Buffer}}
+  %d2 : Whole(_, y, b)
+  %e2 : Whole(W.Written(m, b, i, x, d), _, b)
+  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(W.Written(m, b, i, x, d), b), Some{Mm.Buffer.with_word(d, i, Me.Word.of(x))}, Mm.Buffers.at(W.Written(u, b, i, x, e), b), W.with.same(m, b, Mm.Buffer.with_word(d, i, Me.Word.of(x))),
+    Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(W.Written(u, b, i, x, e), b), Some{Mm.Buffer.with_word(d, i, Me.Word.of(x))}, (%ed : {Mm.Buffers.at(W.Written(u, b, i, x, e), b) == Some{Mm.Buffer.with_word(_, i, Me.Word.of(x))} : Maybe<&2, Mm.Buffer>}; W.with.same(u, b, Mm.Buffer.with_word(e, i, Me.Word.of(x))))))
+
+def whole.if(c: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +i: U32, +x: U32, +k: U32, +ec: {U32.is_eq(k, b) == c : Bool}, h: W.Changed(m, b, i, x, z), g: W.Changed(u, b, i, x, y), +a: Whole(m, u, k)) -> Whole(z, y, k):
+  match c:
+    case False{}:
+      Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(z, k), Mm.Buffers.at(m, k), Mm.Buffers.at(y, k), whole.off(m, z, b, i, x, k, ec, h),
+        Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, k), Mm.Buffers.at(u, k), Mm.Buffers.at(y, k), a, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(y, k), Mm.Buffers.at(u, k), whole.off(u, y, b, i, x, k, ec, g))))
+    case True{}:
+      +kb = {Q.eq.of(k, b, ec) : {k == b : U32}}
+      %Equal.sym(U32, k, b, kb) : Whole(z, y, _)
+      whole.on(m, u, z, y, b, i, x, (%kb : Whole(m, u, _); a), h, g)
+
+def whole.put(+m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +i: U32, +x: U32, +k: U32, +h: {Me.Write(m, b, i, x) == Some{z} : Sa.Mb()}, +g: {Me.Write(u, b, i, x) == Some{y} : Sa.Mb()}, a: Whole(m, u, k)) -> Whole(z, y, k):
+  whole.if(U32.is_eq(k, b), m, u, z, y, b, i, x, k, {==}, W.changed(m, b, i, x, z, h), W.changed(u, b, i, x, y, g), a)
+
 def four.put(+n: Nat, +f: Free, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +i: U32, +x: U32, +h: {Me.Write(m, b, i, x) == Some{z} : Sa.Mb()}, +g: {Me.Write(u, b, i, x) == Some{y} : Sa.Mb()}, a: Four(n, f, m, u)) -> Four(n, f, z, y):
   (a0, (a1, (a2, a3))) = a
-  (each.put(n, f, m, u, z, y, b, i, x, 0, h, g, a0), (each.put(n, f, m, u, z, y, b, i, x, 1, h, g, a1), (each.put(n, f, m, u, z, y, b, i, x, 2, h, g, a2), each.put(n, f, m, u, z, y, b, i, x, 3, h, g, a3))))
+  (each.put(n, f, m, u, z, y, b, i, x, 0, h, g, a0), (each.put(n, f, m, u, z, y, b, i, x, 1, h, g, a1), (whole.put(m, u, z, y, b, i, x, 2, h, g, a2), whole.put(m, u, z, y, b, i, x, 3, h, g, a3))))
 
 def Wrote(+f: Free, +u: Mm.Buffers, +z: Mm.Buffers, +b: U32, +i: U32, +x: U32) -> Data:
   Sigma<&2, &2, Mm.Buffers, y => K.P2({Me.Write(u, b, i, x) == Some{y} : Sa.Mb()}, Likes(f, z, y))>
