@@ -233,11 +233,27 @@ def Inputs(+x: List<&2, Word(8n)>, +n: U32, +xs: Md.Bytes()) -> Md.Bytes():
 def Wants(+x: List<&2, Word(8n)>, +n: U32) -> Says:
   Bool.pick(Says, Sv.Spirv.is_short(x, n), Says.wants{}, Says.has{})
 
+# What L.Works of ./lanes_lane.bend asks of the first lane at the call, and what is not in Idle. When the program has its input, it has had registers for a long time: it asks for the input after it has set them. So Top of
+# ../../Machine/group.bend ran when the dispatch began, and no turn of this kind changes what it gave. Flat.stay: the lane knows that there are arrays, or it wrote none
+def Own.same(+more: Vars(), +ys: Vars(), +i: U32) -> Data:
+  {Me.At(U32, ys, i, Ma.Vars.count()) == Me.At(U32, more, i, Ma.Vars.count()) : Maybe<&2, U32>}
+
+def Flat.stay(+more: Vars(), +v: Mm.Buffers, +ys: Vars(), +u: Mm.Buffers) -> Data:
+  Gc.Alt(Own.is(ys, G.Flat(), 1), Gc.And(Own.same(more, ys, G.Flat()), {Me.Read(u, 2, 0) == Me.Read(v, 2, 0) : Maybe<&2, U32>}))
+
+def Tops.stay(o: Says, +more: Vars(), +v: Mm.Buffers, +ys: Vars(), +u: Mm.Buffers) -> Data:
+  match o:
+    case Says.has{}:
+      Gc.And(Hp.Ex(U32, a => Gc.And(S.Control.is(v, G.Reg.start(), a), {U32.is_eq(a, 0) == False{} : Bool})), Gc.And(Gc.And(Own.same(more, ys, G.Ready()), Gc.And(Own.same(more, ys, G.Allowed()), Own.same(more, ys, G.Phase()))),
+        Gc.And(Gc.And(Own.same(more, ys, G.Piece()), Own.same(more, ys, G.Watch())), Flat.stay(more, v, ys, u))))
+    case _:
+      Unit
+
 # a turn of the first lane, with the variables vs and more: it leaves what it should, and P goes on from there
 def Turned(-P: Later(), +two: Nat, +m: U32, +o: Says, +xs: Md.Bytes(), +i: U32, +vs: Vars(), +more: Vars(), +u: Mm.Buffers) -> Type:
   Sigma<Vars(), ws => Sigma<Vars(), ys => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
     Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(Ran(ws, two, y, i, q), Gc.And(Idle(two, m, ys),
-      Gc.And(S.Control.is(w, 0, q), Gc.And(Links.stay(two, u, w), Gc.And(Asks.open(two, w, q), Gc.And(Count.zero(w), Host.stay(u, w)))))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>>
+      Gc.And(S.Control.is(w, 0, q), Gc.And(Links.stay(two, u, w), Gc.And(Asks.open(two, w, q), Gc.And(Count.zero(w), Gc.And(Host.stay(u, w), Tops.stay(o, more, u, ys, w))))))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>>
 
 # such a walk writes the mode, and none of the other words behind the machine but the four of the collector in bulk
 def Links.look(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
@@ -249,7 +265,7 @@ def Links.look(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def Looked(-P: Later(), +two: Nat, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +i: U32, +vs: Vars(), +more: Vars(), +u: Mm.Buffers) -> Type:
   Sigma<Vars(), ls => Sigma<Mm.Buffers, bs => Sigma<Vars(), ws => Sigma<Vars(), ys => Sigma<Mm.Buffers, w =>
     Gc.And(Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{ls, bs}} : Maybe<&2, Me.St>}, Gc.And(S.Vars.has(ls, Ma.Run(), 1), S.Vars.has(ls, G.Stage(), 12))),
-      Gc.And({Me.Code.run(G.Learn.pass(), 0, 0, 0, ls, bs) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(Runs(ws, two, z, U32.sub(i, 1)), Gc.And(Idle(two, G.Mode.none(), ys), Gc.And(Links.look(two, u, w), Gc.And(Count.zero(w), Host.stay(u, w))))))) &
+      Gc.And({Me.Code.run(G.Learn.pass(), 0, 0, 0, ls, bs) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(Runs(ws, two, z, U32.sub(i, 1)), Gc.And(Idle(two, G.Mode.none(), ys), Gc.And(Links.look(two, u, w), Gc.And(Count.zero(w), Gc.And(Host.stay(u, w), Tops.stay(o, more, u, ys, w)))))))) &
       Turned(P, two, G.Mode.none(), o, xs, U32.sub(i, 1), ws, ys, w)>>>>>
 
 # the next step is a turn: in each dispatch, with each number of turns that is left and in both modes, the first lane does the same
