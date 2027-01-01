@@ -98,7 +98,7 @@ def back(l: Nat, +g: N.Prog, +rs: Re.Recs(), +cs: S.Cells, +u: Mm.Buffers, h: S.
       Inr{Inr{h}}
 
 def miss() -> Re.Links.miss(Qz.Links()):
-  ({==}, ({==}, ({==}, ({==}, Unit{}))))
+  ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))
 
 def ends.low(+g: N.Prog, +j: Nat, +rs: Re.Recs(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +ro: Re.Room(N.Prog.two(g)), +hp: Gc.Le(1n+p, Sl.Slice.size(N.Prog.two(g))), k: Sa.Keeps(Re.Zones(g, 1n+j, cs, rs, Qz.Links(), Nil{}), u, w)) -> {Me.Read(w, 0, Gr.U(p)) == Me.Read(u, 0, Gr.U(p)) : Maybe<&2, U32>}:
   Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(p)), Me.Read(w, 0, Gr.U(p)), Qu.word(g, 1n+j, rs, Qz.Links(), Nil{}, cs, u, w, p, Qz.fine(), ro, {==}, hp, k))

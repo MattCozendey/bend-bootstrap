@@ -43,6 +43,7 @@ import ./lanes_room_task.bend as Rt
 import ./lanes_quits_saves.bend as Qs
 import ./lanes_quits_vars.bend as Qv
 import ./lanes_quits_words.bend as Qw
+import ./lanes_quits_wide.bend as Wi
 import ./lanes_quits_zero.bend as Q0
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
@@ -60,8 +61,8 @@ def Busy(+l: Nat, +two: Nat, +bs: Mm.Buffers) -> Data:
 # The first lane has no parked program behind the save either
 # -----------------------------------------------------------
 
-def back(+two: Nat, +bs: Mm.Buffers, +yb: Mm.Buffers, +i: U32, +x: U32, +hl: Gc.Le(1n, 64n), +ro: Re.Room(two), +sm: Sw.Small(two), +hi: Gc.Le(1n+U32.to_nat(i), 128n), +t: Qw.Yes(Re.Told.has(Qw.Stay(), i)), +f: Sa.From(Qw.Few(Jk.Start(0n, two), two), bs, yb), h: N.Lane.link(yb, two, 0n, i, x)) -> N.Lane.link(bs, two, 0n, i, x):
-  Wo.lane.view(0n, two, i, x, yb, bs, sm, hi, Qw.same(0n, two, yb, bs, i, hl, ro, t, Qw.keeps(0n, two, bs, yb, bs, hl, ro, f, Pl.from.none(Fw.Words(Ko.Start(0n, two), Ko.Rel(two)), bs))), h)
+def back(+two: Nat, +bs: Mm.Buffers, +yb: Mm.Buffers, +i: U32, +x: U32, +hl: Gc.Le(1n, 64n), +ro: Re.Room(two), +sm: Sw.Small(two), +hi: Gc.Le(1n+U32.to_nat(i), 128n), +t: Qw.Yes(Re.Told.has(Qw.Stay(), i)), +f: Sa.From(Qw.Few(Jk.Start(0n, two), two, Nil{}), bs, yb), h: N.Lane.link(yb, two, 0n, i, x)) -> N.Lane.link(bs, two, 0n, i, x):
+  Wo.lane.view(0n, two, i, x, yb, bs, sm, hi, Qw.same(0n, two, Nil{}, yb, bs, i, hl, ro, t, Qw.keeps(0n, two, Nil{}, bs, yb, bs, hl, ro, f, Pl.from.none(Wi.Words(Ko.Start(0n, two), Ko.Rel(two), Nil{}), bs))), h)
 
 def root(+two: Nat, +bs: Mm.Buffers, +sm: Sw.Small(two), h: N.Lane.link(bs, two, 0n, 119, 0)) -> S.Link.is(bs, two, G.At.park(), 0):
   match h:
