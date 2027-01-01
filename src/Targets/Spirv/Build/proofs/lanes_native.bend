@@ -102,7 +102,7 @@ def half(t: Nat, k: Nat, h: Gc.Le(Nat.double(t), Nat.double(k))) -> {Nat.is_lt(t
     case 0n _ _:
       {==}
     case 1n+t2 0n h:
-      K.ft({Nat.is_lt(1n+t2, 1n) == True{} : Bool}, h)
+      K.ff({Nat.is_lt(1n+t2, 1n) == True{} : Bool}, h)
     case 1n+(+t2) 1n+(+k2) h:
       half(t2, k2, h)
 
@@ -152,11 +152,11 @@ def dist(m: X.Made, q: Fs.Prog, h: X.Made.fine(m, q)) -> Ax.Dist(q):
     case X.Made{N.Prog{_, +nn, +y, +top, +two, +ms}, _, _, +code} Fs.Prog{+st, +ps} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ey, m}}}}}}}:
       dist.at(st, ps, y, top, two, nn, ms, code, ey, m)
 
-def of(z: X.Fixed, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), h: X.Fixed.fine(z), +g: X.Grants(X.Run.free(X.Fixed.run(z)), gs)) -> O.Native.at(z, f, ts, gs):
+def fine(z: X.Fixed, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), h: X.Fixed.fine(z), +g: X.Grants(X.Run.free(X.Fixed.run(z)), gs)) -> O.Native.at(z, f, ts, gs):
   match z h g:
     case X.Fixed{R.Run{Fs.Prog{+st, +ps}, +i, +rs, +free}, X.Made{N.Prog{_, +nn, +y, +top, +two, +ms}, _, _, +code}, +pages, _, +lim} Tuple{Tuple{_, Tuple{+t, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ey, m}}}}}}}, Tuple{+lt, s}} +g:
       at(st, ps, y, top, two, nn, ms, code, i, rs, free, pages, lim, f, ts, gs, ey, t, m, lt, s, g)
 
 # LAW: Native.law of ./lanes_x2_one.bend
-def law() -> O.Native.law():
+def native() -> O.Native.law():
   z => f => ts => gs => h => g => fine(z, f, ts, gs, h, g)

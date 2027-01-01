@@ -237,9 +237,9 @@ def up(+t: Nat, +bt: Big(t), +j: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws:
 
 def answered(+a: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +b: Bool, h: Gc.And(N.Break.puts(v, u, two), N.Break.next(a, v, u, b))) -> St.Answered(two, v, u):
   match h:
-    case Tuple{p, Inl{Tuple{o, _}}}:
+    case Tuple{Tuple{p, _}, Inl{Tuple{o, _}}}:
       (p, Inl{o})
-    case Tuple{p, Inr{Tuple{g, _}}}:
+    case Tuple{Tuple{p, _}, Inr{Tuple{g, _}}}:
       (p, Inr{g})
 
 def steps.go(+t: Nat, +bt: Big(t), j: Nat, +a: Bool, +la: Bool, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, h: N.Steps.go(j, a, la, two, vs, v, d, w)) -> Walks(t, j, two, vs, v):

@@ -163,7 +163,7 @@ def walk.of(+g: N.Prog, +c: Sx.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs()
 def host.real(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +t: Small(w), pl: S.Placed(z), +c: Sx.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(),
   h: Gc.And(Ca.Calls(g, s, c), Gc.And(Ca.Space(g, fx, m, x), Gc.And(Ca.Places(g, m, x, e), Ca.Walk.read(g, c, m, x, hs, z, e)))), +nx: Bool, +q: N.Break.next(False{}, e, w, nx), +p: N.Break.puts(e, w, N.Prog.two(g))) -> Ca.Stands(g, fx, s, z, w):
   (a, (b, (o, (+x0, (+u0, (+k, (+j, (r, n)))))))) = h
-  (_, (_, (_, (_, (_, (_, (_, (_, (+l, _))))))))) = p
+  ((_, (_, (_, (_, (_, (_, (_, (_, (+l, _))))))))), _) = p
   (pl, (c, (m, (x, (hs, (w, ((a, (b, (places(g, m, x, e, w, l, t, o), walk.of(g, c, m, x, hs, z, e, w, p, x0, u0, k, j, r, n, nx, q)))), Inl{{==}})))))))
 
 # LEMMA
@@ -234,7 +234,7 @@ def small.step(a: Tk.Act, +ho: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +y: S
       small.turn(vs, v, ws, w, e, t)
     case Tk.Act.bulk{_, _} _:
       K.ff(Small(v), f)
-    case Tk.Act.host{_} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{l, _}}}}}}}}}}:
+    case Tk.Act.host{_} Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{l, _}}}}}}}}}, _}}:
       small.host(v, w, l, t)
 
 # LEMMA: no memory on the way was longer than the last one
