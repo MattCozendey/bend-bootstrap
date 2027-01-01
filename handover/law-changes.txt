@@ -1692,3 +1692,19 @@ the guard of a turn (inner; proofs only; the program and the frozen laws did not
    5 each lane     was of the first lane only: what goes to the word that counts the watched frames. New: the same for the last of these words, 959 behind it
    Asked.law: Regs.start also says for the first lane that the register 2 has a high half 0. Zero.law of lanes_hops_asked_law.bend also says what Count.law says.
    Tried to break them, by reading: a major collection in a stop (13 gets 20), a memory of 65536 pages (Fits rules it out), a saved register 2 that comes back (so Regs.start). The registers 3 and 5 of the first lane may pass 2^29 words, so nothing is asked of them.
+ H3 Three texts of the count and of the state behind a jump (inner; proofs only; the program and the frozen laws did not change; number 26 of handover/worker/round.txt, handover/gaps/HALTS.txt; the main agent said yes).
+   1 First.went of src/Targets/Spirv/Build/proofs/lanes_went.bend: WEAKER
+       old  behind Before: n >= 1, or the place
+       new  behind Before: Ran(n, a, b), or the place. Ran: n >= 1, or the first task has fewer passes
+       Why  a jump of Rt.eval into Rt.eval has n = 0 and fewer passes. A stop behind it makes the place worse, so the old text was false there.
+       Kept  the number of the dispatches falls with the new case too (`forth` of lanes_rank.bend, whose digit Own is passes + 3*steps).
+   2 Wishing of lanes_lane.bend: MORE IS SAID
+       old  the third case: the variable Wish is 2
+       new  and the variable Mode is none
+       Why  with the mode asked a question would be open behind the stop, and with the mode off the count rises.
+       True  Wish 2 is written at two places of Machine/group.bend, both with the mode none. By reading.
+   3 Called.by of lanes_lane_call.bend, Called.at of lanes_lane_named.bend, Then of lanes_behind_after.bend: MORE IS SAID. Called.open is as it was.
+       new  Called.first: for the lane 0, When.runs(b, Goes(..)). Goes: the last step of the turn is more than the place. When.runs: only when the program is at hand, and not parked
+       Why  the count said only that the turn went on, and that can be by the place alone. A stop behind it changes the place, so nothing was left.
+       Why the guard  when the program is parked and the lane 0 works for an offer, the first task does not move, so Goes is false. Nothing is lost: such a lane stops nobody (LEMMA none of lanes_halts_own.bend).
+       Made  `count` of lanes_behind_after.bend, by LEMMA goes of the new lanes_halts_goes.bend. The other maker is the open Last.law(beside) of lanes_beside_open.bend.
