@@ -179,3 +179,30 @@ def same(+h: L.Here, +u0: Mm.Buffers, +cs: S.Cells, e: Dr.Cells(Ki.Prog(h), cs, 
   match e:
     case Tuple{+f, Tuple{_, Tuple{+o, +w}}}:
       moved(h, u0, cs, cs, Nil{}, Dr.cells(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), cs, f, o, w), {==})
+
+# The landings, when what the lane has comes with the state
+# ---------------------------------------------------------
+
+def Worked(+h: L.Here, +wc: Wy.Cells(), +u0: Mm.Buffers, +y: Me.St) -> Type:
+  I.Works(h, y) & Saved(False{}, h, wc, u0, y)
+
+def Homed(+h: L.Here, +wc: Wy.Cells(), +u0: Mm.Buffers, +y: Me.St) -> Type:
+  Wy.Backs(h, y) & Saved(False{}, h, wc, u0, y)
+
+def Resumed(+h: L.Here, +wc: Wy.Cells(), +u0: Mm.Buffers, +y: Me.St) -> Type:
+  Wy.Resumes(h, y) & Left(h, wc, u0, y)
+
+def worked(+h: L.Here, +x: Me.St, +u: Me.St, +wc: Wy.Cells(), +y: Me.St, +p: L.Pass(L.Here.n(h), x, y), w: Worked(h, wc, C.St.bs(u), y)) -> Wy.Decided(h, x, u, wc):
+  match w:
+    case Tuple{+k, s}:
+      works(h, x, u, wc, y, p, k, s)
+
+def homed(+h: L.Here, +x: Me.St, +u: Me.St, +wc: Wy.Cells(), +y: Me.St, +p: L.Pass(L.Here.n(h), x, y), w: Homed(h, wc, C.St.bs(u), y)) -> Wy.Decided(h, x, u, wc):
+  match w:
+    case Tuple{+k, s}:
+      backs(h, x, u, wc, y, p, k, s)
+
+def resumed(+h: L.Here, +x: Me.St, +u: Me.St, +wc: Wy.Cells(), +y: Me.St, +p: L.Pass(L.Here.n(h), x, y), w: Resumed(h, wc, C.St.bs(u), y)) -> Wy.Decided(h, x, u, wc):
+  match w:
+    case Tuple{+k, s}:
+      resumes(h, x, u, wc, y, p, k, s)
