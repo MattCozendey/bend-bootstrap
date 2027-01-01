@@ -42,6 +42,7 @@ import ./lanes_now.bend as N
 import ./lanes_pieces.bend as P
 import ./lanes_sees.bend as Se
 import ./lanes_stands_watch.bend as Sw
+import ./lanes_room.bend as Ro
 import ./lanes_state.bend as S
 import ./lanes_turns.bend as Tu
 import ./lanes_walk_turn.bend as Wt
@@ -101,7 +102,7 @@ def done(+n1: Nat, +bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two:
   +own: Maybe<&2, S.Own>, +es: Es(), +olds: Notes(), +ys: N.Halfs(), +hs: N.Halfs(), +ep: U32, +said: List<&2, Nat>, +ds: Mm.Buffers, +q: Nat, +shown: H.Spots(), +notes: H.Spots(), +m1: H.Mem(),
   ha: Me.Here(N.Prog{bs, n, y, top, two, ms}, x, l, Me.Pose{c, w0, m, s, Sw.Trees(Nx.Frames(own, c, es, olds))}, z0, v0, S.Cells{m, ks, ns, zz}), +h: Me.Next(1n+n1, N.Prog{bs, n, y, top, two, ms}, x, l, Me.Pose{c, w0, m, s, Sw.Trees(Nx.Frames(own, c, es, olds))}, S.Cells{m, ks, ns, zz}, Me.Pose{e, w, m0, s2, zs}, z, u, hs),
   at: N.Watched.at(Nx.Frames(own, c, es, olds), m, S.Space.lay(s), ks, S.Space.watch(s, 0n), w0, Len(S.Call.frames(c))), +lo: Nh.Below(Nx.Frames(own, c, es, olds), Len(Bl.Call.below(c))), +le: Me2.Low(own, es, Bl.Call.below(c)), nf: N.Noted.fine(olds, c, N.Entries.deep(es, S.Own.depth(own))), +fr: {Nx.Frames(own, c, es, olds) == Nx.Frames(own, e, es, olds) : Nw.Lists()}, few: Gc.Le(Nat.add(Nw.Many(Nx.Frames(own, c, es, olds)), No.Halfs.len(ys)), 24n), an: N.Arrays.none(l, u), hv: N.Halves.start(ys, hs), kp: N.Notes.kept(ys, Nw.Many(Nx.Frames(own, c, es, olds)), s, u, t), vw: Wt.View(l, y, ks, s, t, v, two),
-  wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +sq: Dp.Small(q), +pu: Wa.Pages(u, q), +pt: Wa.Pages(t, q), +pv: Wa.Pages(v, q), +sz: {Mr.Read(v, 0, 0) == Mr.Read(t, 0, 0) : Maybe<&2, U32>}, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +od: N.Spaces.order(ss, y), la: Sp.Later(l, s, s2), fi: S.Cells.fine(y, S.Cells{m1, shown, notes, ss}),
+  wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +sq: Dp.Small(q), +pu: Ro.First.has(l, Wa.Pages(u, q)), +pt: Ro.First.has(l, Wa.Pages(t, q)), +pv: Wa.Pages(v, q), +sz: {Mr.Read(v, 0, 0) == Mr.Read(t, 0, 0) : Maybe<&2, U32>}, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +od: N.Spaces.order(ss, y), la: Sp.Later(l, s, s2), fi: S.Cells.fine(y, S.Cells{m1, shown, notes, ss}),
   re: N.Cells.real(y, v, S.Cells{m1, shown, notes, ss}), sm: Hp.Spots.same(Con{Se.Bottom(), ks}, m1, m0), mo: Hp.Spots.more(ks, shown), to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v),
   rc: S.Records.at(es, S.Cells{m1, shown, notes, P.Lanes.put(ss, l, s2)}), sl: Nx.Slice(N.Prog{bs, n, y, top, two, ms}, ep, said, ds, l, own, es, v), st: S.Cpu.stands(z, v), ct: St.Counts(own, es, olds, ys, v, two), jn: St.Joins(own, e, es, olds, ys, On.Deep(olds, N.Entries.deep(es, S.Own.depth(own))), v, two), cp: Se.Cap.now(l, s2, v, two)) ->
   Lc.Start.now(N.Prog{bs, n, y, top, two, ms}, ep, said, S.Cells{m1, shown, notes, P.Lanes.put(ss, l, s2)}, ds, l, own, e, es):
