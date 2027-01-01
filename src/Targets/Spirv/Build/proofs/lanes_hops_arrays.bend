@@ -6,6 +6,7 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Compiler/Native/proofs/passes.bend as P
@@ -33,6 +34,7 @@ import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/more.bend as Mo
 import ./lanes_done_turn.bend as Dt
 import ./lanes_follow.bend as F
 import ./lanes_hops.bend as Ho
@@ -41,6 +43,7 @@ import ./lanes_hops_ends.bend as He
 import ./lanes_hops_flat.bend as Fa
 import ./lanes_hops_jump.bend as Hj
 import ./lanes_hops_law.bend as Hl
+import ./lanes_hops_meet.bend as Hx
 import ./lanes_hops_more.bend as Hm
 import ./lanes_hops_off.bend as Of
 import ./lanes_hops_part_track.bend as Pt
@@ -150,3 +153,212 @@ def up.of(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +xs: Vs(), +e: {R.Run(Ks.Turn.he
 def up.at(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +xl: U32, h: Head(Ma.Op.number(Ma.Op.flat_set{}), xl, v, R.Run(Ks.Turn.head(), 0, 0, S.Cpu.vars(d, Gr.U(two)), v))) -> Tu.Gives.up(two, d, v):
   (+xs, (+e, (+c, +x))) = h
   up.of(two, d, v, xs, e, out(xl, xs, v, c, x))
+
+# Where the model writes the arrays
+# ---------------------------------
+
+# a step at which the lane sets the arrays runs: it is not over
+def sets.over(c: Md.Cfg, +st: U32, se: Hm.Sets(c), o: F.Over(c, st)) -> Empty:
+  match c se o:
+    case Md.Cfg.on{+us, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+r1, _}, _}}}}}}}}}}} Tuple{+io, _}:
+      K.ff(Empty, (%r1 : {F.Is.over(_) == True{} : Bool}; io))
+    case Md.Cfg.end{_} se _:
+      se
+    case Md.Cfg.bad{} se _:
+      se
+
+# the word at a mark is 189
+def mark.code(x: Mu(), y: Mu(), h: {Mk.Is.mark(x, y) == True{} : Bool}) -> {x == Some{189} : Mu()}:
+  match x y:
+    case Some{+a} Some{+k}:
+      Equal.cong(U32, Mu(), z => Some{z}, a, 189, Q.eq.of(a, 189, K.and.l(U32.is_eq(a, 189), U32.is_eq(k, 1) || U32.is_eq(k, 2), h)))
+    case Some{+a} None{}:
+      K.ff({Some{a} == Some{189} : Mu()}, h)
+    case None{} _:
+      K.ff({None{} == Some{189} : Mu()}, h)
+
+# the word 189 is no flat_set
+def not.set(+x: U32, +a: {x == 189 : U32}, k: {U32.and(x, 255) == Ma.Op.number(Ma.Op.flat_set{}) : U32}) -> Empty:
+  K.ff(Empty, Equal.cong(U32, Bool, z => U32.is_eq(z, Ma.Op.number(Ma.Op.flat_set{})), U32.and(189, 255), Ma.Op.number(Ma.Op.flat_set{}), (%a : {U32.and(_, 255) == Ma.Op.number(Ma.Op.flat_set{}) : U32}; k)))
+
+def Fp(d: S.Cpu) -> U32:
+  match d:
+    case S.Cpu{_, +fp, _, _, _}:
+      fp
+
+def FS() -> U32:
+  Ma.Op.number(Ma.Op.flat_set{})
+
+# the lane is at the instruction of the model, with the same registers
+def ins.lane(+t32: U32, +zo: Ck.Rule, +two: Nat, +most: U32, +waits: Bool, +us: Vs(), +m: Mm.Buffers, +v: Mm.Buffers, +pc: U32, +fp: U32, +e: U32, +dd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, d: S.Cpu,
+  fr: Tr.From(two, us, d), +al: F.Alike(two, most, waits, m, v), +tw: S.Vars.has(us, Ma.Two(), t32), +hp: S.Vars.has(us, Ma.Pc(), pc), +hf: S.Vars.has(us, Ma.Fp(), fp), mi: Mt.Ins(t32, zo, m, pc, fp, FS(), e, dd, xl, xh, yl, yh)) ->
+    St.Ins(Gr.U(two), v, F.Cpu.pc(d), Fp(d), FS(), e, dd, xl, xh, yl, yh):
+  match d fr:
+    case S.Cpu{+pc2, +fp2, _, _, _} Tuple{_, Tuple{Tuple{+c1, Tuple{+c2, _}}, +t2}}:
+      (_, (_, (_, (+l1, (_, (+e3, _)))))) = al
+      +li = {ins(t32, zo, two, most, waits, m, v, pc, fp, FS(), e, dd, xl, xh, yl, yh, al, l1, e3, mi) : St.Ins(t32, v, pc, fp, FS(), e, dd, xl, xh, yl, yh)}
+      %Ht.same(us, Ma.Two(), t32, Gr.U(two), tw, t2) : St.Ins(_, v, pc2, fp2, FS(), e, dd, xl, xh, yl, yh)
+      %Ht.same(us, Ma.Pc(), pc, pc2, hp, c1) : St.Ins(t32, v, _, fp2, FS(), e, dd, xl, xh, yl, yh)
+      %Ht.same(us, Ma.Fp(), fp, fp2, hf, c2) : St.Ins(t32, v, pc, _, FS(), e, dd, xl, xh, yl, yh)
+      li
+
+def gives.cpu(+two: Nat, d: S.Cpu, +v: Mm.Buffers, +e: U32, +dd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: St.Ins(Gr.U(two), v, F.Cpu.pc(d), Fp(d), FS(), e, dd, xl, xh, yl, yh)) -> Tu.Gives.up(two, d, v):
+  match d:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc}:
+      up.at(two, S.Cpu{pc, fp, alt, sp, acc}, v, xl, head(FS(), Gr.U(two), pc, fp, e, dd, xl, xh, yl, yh, v, S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two)), i, {==}, {==}, {==}, {==}))
+
+# a helper gives up at the step at which the model sets the arrays
+def gives.up.at(+two: Nat, +most: U32, +waits: Bool, c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, me: F.Meets(two, most, waits, c, d, v), se: Hm.Sets(c)) -> Tu.Gives.up(two, d, v):
+  match c me se:
+    case Md.Cfg.on{+us, +m, _, _} me0 se0:
+      (+fr, +al) = me0
+      (+zo, (+t32, (+pc, (+fp, (+e, (+dd, (+xl, (+xh, (+yl, (+yh, ((_, (+tw, (+hp, +hf))), +mi))))))))))) = se0
+      gives.cpu(two, d, v, e, dd, xl, xh, yl, yh, ins.lane(t32, zo, two, most, waits, us, m, v, pc, fp, e, dd, xl, xh, yl, yh, d, fr, al, tw, hp, hf, mi))
+    case Md.Cfg.end{_} me _:
+      Empty.absurd(Tu.Gives.up(two, d, v), me)
+    case Md.Cfg.bad{} me _:
+      Empty.absurd(Tu.Gives.up(two, d, v), me)
+
+# a turn that stays is at the word 189, and the model sets the arrays at no such word
+def stays.cpu(+two: Nat, +most: U32, +waits: Bool, +us: Vs(), +m: Mm.Buffers, +v: Mm.Buffers, d: S.Cpu, +d1: S.Cpu, +t32: U32, +zo: Ck.Rule, +pc: U32, +fp: U32, +e: U32, +dd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, fr: Tr.From(two, us, d),
+  al: F.Alike(two, most, waits, m, v), +hp: S.Vars.has(us, Ma.Pc(), pc), +mi: Mt.Ins(t32, zo, m, pc, fp, FS(), e, dd, xl, xh, yl, yh), st: F.Stays(v, d, d1)) -> Empty:
+  match d fr al st:
+    case S.Cpu{+pc2, +fp2, +al2, +sp2, +ac2} Tuple{_, Tuple{Tuple{+c1, _}, _}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e3, _}}}}}} st0:
+      +rv = Ap.stays(v, S.Cpu{pc2, fp2, al2, sp2, ac2}, d1, st0)
+      +rp = Equal.trans(Mu(), Me.Read(v, 3, pc), Me.Read(v, 3, pc2), Some{189}, Equal.cong(U32, Mu(), z => Me.Read(v, 3, z), pc, pc2, Ht.same(us, Ma.Pc(), pc, pc2, hp, c1)), rv)
+      +rm = Equal.trans(Mu(), Me.Read(m, 3, pc), Me.Read(v, 3, pc), Some{189}, Equal.sym(Mu(), Me.Read(v, 3, pc), Me.Read(m, 3, pc), Lb.same3.read(m, v, pc, e3)), rp)
+      K.ff(Empty, Equal.cong(U32, Bool, z => U32.is_eq(z, 189), FS(), 189, Ap.number(t32, zo, m, pc, fp, FS(), e, dd, xl, xh, yl, yh, rm, mi)))
+
+def sets.stays(+two: Nat, +most: U32, +waits: Bool, c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, me: F.Meets(two, most, waits, c, d, v), se: Hm.Sets(c), st: F.Stays(v, d, d1)) -> Empty:
+  match c me se:
+    case Md.Cfg.on{+us, +m, _, _} me0 se0:
+      (+fr, +al) = me0
+      (+zo, (+t32, (+pc, (+fp, (+e, (+dd, (+xl, (+xh, (+yl, (+yh, ((_, (_, (+hp, _))), +mi))))))))))) = se0
+      stays.cpu(two, most, waits, us, m, v, d, d1, t32, zo, pc, fp, e, dd, xl, xh, yl, yh, fr, al, hp, mi, st)
+    case Md.Cfg.end{_} me _:
+      me
+    case Md.Cfg.bad{} me _:
+      me
+
+# The walk
+# --------
+
+# a turn of the Par is the turn that Hosted says
+def Rest.par(rest: F.Sides(), +two: Nat, +most: U32, +last: Bool, +c: Md.Cfg, +d1: S.Cpu, +u: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers) -> Data:
+  F.Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)
+
+def par.one(rest: F.Sides(), +two: Nat, +most: U32, +last: Bool, +c: Md.Cfg, +d1: S.Cpu, +u: Mm.Buffers, +ks: N.Halfs(), +e1: S.Cpu, +y: Mm.Buffers, +gs: N.Halfs(), +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, o: Tr.One(d1, u, ks, e1, y, gs), pr: Rest.par(rest, two, most, last, c, d1, u, c2, d2, w)) ->
+  Rest.par(rest, two, most, last, c, e1, y, c2, d2, w):
+  (+o1, (+o2, _)) = o
+  %o1 : Rest.par(rest, two, most, last, c, _, y, c2, d2, w)
+  %o2 : Rest.par(rest, two, most, last, c, d1, _, c2, d2, w)
+  pr
+
+def par.ex(rest: F.Sides(), +two: Nat, +most: U32, +last: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +e1: S.Cpu, +y: Mm.Buffers, +gs: N.Halfs(), +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers,
+  ex: Hp.Ex(N.Halfs(), ks => Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, ks)), st: Tr.Step(Tr.Act.turn{}, two, d, v, e1, y, gs), pr: Rest.par(rest, two, most, last, c, d1, u, c2, d2, w)) -> Rest.par(rest, two, most, last, c, e1, y, c2, d2, w):
+  (+ks, +sk) = ex
+  par.one(rest, two, most, last, c, d1, u, ks, e1, y, gs, c2, d2, w, Tr.step.one(Tr.Act.turn{}, two, d, v, d1, u, ks, e1, y, gs, sk, st), pr)
+
+# Before the n steps of the model one of them sets the arrays: then one turn of the lane is at a flat_set, and gives up there
+def walk(ss: F.Sides(), i: Nat, +two: Nat, +most: U32, +waits: Bool, +hw: Bool, +last: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, p: F.Par(ss, two, most, waits, last, c, d, v, c2, d2, w),
+  lt: Gc.Lt(i, F.Model.steps(ss)), se: Hm.Sets(Mk.Steps(i, c, most)), ho: F.Hosted(F.Lane.acts(ss), hw, most, two, d, v)) -> Fa.Writes(F.Lane.acts(ss), two, d, v):
+  match ss i p lt se ho:
+    case Nil{} +k _ lt0 _ _:
+      K.lt.zero(Fa.Writes(Nil{}, two, d, v), k, lt0)
+    case Con{F.Side.turn{}, +rest} 0n p0 _ se0 ho0:
+      (+me, _) = p0
+      (+e1, (+y, (+gs, (+st, _)))) = ho0
+      (e1, (y, (gs, (st, Inl{({==}, gives.up.at(two, most, waits, c, d, v, me, se0))}))))
+    case Con{F.Side.turn{}, +rest} 1n+j p0 lt0 se0 ho0:
+      (_, (+d1, (+u, (((+tb, _), _), +pr)))) = p0
+      (+e1, (+y, (+gs, (+st, +hr)))) = ho0
+      (e1, (y, (gs, (st, Inr{walk(rest, j, two, most, False{}, False{}, last, Mk.Step(c, most), e1, y, c2, d2, w, par.ex(rest, two, most, last, c, d, v, d1, u, e1, y, gs, c2, d2, w, Hx.turn.step(two, most, c, d, v, d1, u, tb), st, pr), lt0, se0, hr)}))))
+    case Con{F.Side.bulk{+d1, +u}, +rest} 0n p0 _ se0 ho0:
+      (+me, _) = p0
+      (+sy, _) = ho0
+      Empty.absurd(Fa.Writes(Con{Tr.Act.bulk{d1, u}, F.Lane.acts(rest)}, two, d, v), sets.stays(two, most, waits, c, d, v, d1, me, se0, sy))
+    case Con{F.Side.bulk{+d1, +u}, +rest} 1n+j p0 lt0 se0 ho0:
+      (_, ((+bb, _), +pr)) = p0
+      (_, +hr) = ho0
+      (d1, (u, (Nil{}, (Pt.bulk.step(two, most, c, d, v, d1, u, bb), Inr{walk(rest, j, two, most, False{}, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w, pr, lt0, se0, hr)}))))
+    case Con{F.Side.front{+d1, +u}, +rest} 0n p0 _ se0 ho0:
+      (+me, _) = p0
+      (+sy, _) = ho0
+      Empty.absurd(Fa.Writes(Con{Tr.Act.bulk{d1, u}, F.Lane.acts(rest)}, two, d, v), sets.stays(two, most, waits, c, d, v, d1, me, se0, sy))
+    case Con{F.Side.front{+d1, +u}, +rest} 1n+j p0 lt0 se0 ho0:
+      (_, ((+fb, _), +pr)) = p0
+      (_, +hr) = ho0
+      (d1, (u, (Nil{}, (Pt.front.step(two, most, c, d, v, d1, u, fb), Inr{walk(rest, j, two, most, False{}, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w, pr, lt0, se0, hr)}))))
+    case Con{F.Side.end{}, +rest} 0n p0 _ se0 _:
+      (_, ((+ov, _), _)) = p0
+      Empty.absurd(Fa.Writes(F.Lane.acts(rest), two, d, v), sets.over(c, 0, se0, ov))
+    case Con{F.Side.end{}, +rest} 1n+j p0 lt0 se0 ho0:
+      (_, (_, +pr)) = p0
+      walk(rest, j, two, most, waits, hw, last, Mk.Step(c, most), d, v, c2, d2, w, pr, lt0, se0, ho0)
+    case Con{F.Side.ask{+u, +lots}, +rest} 0n p0 _ se0 _:
+      (_, ((+ov, _), _)) = p0
+      Empty.absurd(Fa.Writes(Con{Tr.Act.host{u}, F.Lane.acts(rest)}, two, d, v), sets.over(c, 4, se0, ov))
+    case Con{F.Side.ask{+u, +lots}, +rest} 1n+j p0 lt0 se0 ho0:
+      (_, (_, (((+bp, _), _), +pr))) = p0
+      (+b, (_, +hr)) = ho0
+      (d, (u, (Nil{}, ((({==}, ({==}, {==})), bp), Inr{walk(rest, j, two, most, True{}, b, last, Mk.Step(c, most), d, u, c2, d2, w, pr, lt0, se0, hr)}))))
+    case Con{F.Side.rest{+u}, +rest} +k p0 lt0 se0 ho0:
+      (_, (_, (+bp, +pr))) = p0
+      (+b, (_, +hr)) = ho0
+      (d, (u, (Nil{}, ((({==}, ({==}, {==})), bp), Inr{walk(rest, k, two, most, waits, b, last, c, d, u, c2, d2, w, pr, lt0, se0, hr)}))))
+
+# The law
+# -------
+
+def Walked(+ev: I.Env, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers) -> Type:
+  Hp.Ex(Nat, i => Gc.And(Gc.Lt(i, n), Hm.Sets(Mk.Steps(i, c, I.Env.most(ev))))) -> Fa.Writes(bs, Hq.Two(ev), d, v)
+
+def walk.at(ss: F.Sides(), +ev: I.Env, +last: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, p: F.Par(ss, Hq.Two(ev), I.Env.most(ev), False{}, last, c, d, v, c2, d2, w),
+  ho: F.Hosted(F.Lane.acts(ss), False{}, I.Env.most(ev), Hq.Two(ev), d, v), ix: Hp.Ex(Nat, i => Gc.And(Gc.Lt(i, F.Model.steps(ss)), Hm.Sets(Mk.Steps(i, c, I.Env.most(ev)))))) -> Fa.Writes(F.Lane.acts(ss), Hq.Two(ev), d, v):
+  (+i, (+lt, +se)) = ix
+  walk(ss, i, Hq.Two(ev), I.Env.most(ev), False{}, False{}, last, c, d, v, c2, d2, w, p, lt, se, ho)
+
+def joined.writes(ss: F.Sides(), +ev: I.Env, +last: Bool, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +ea: {F.Lane.acts(ss) == bs : Tr.Acts()}, +en: {F.Model.steps(ss) == n : Nat},
+  p: F.Par(ss, Hq.Two(ev), I.Env.most(ev), False{}, last, c, d, v, Mk.Steps(n, c, I.Env.most(ev)), d2, w), ho: F.Hosted(bs, False{}, I.Env.most(ev), Hq.Two(ev), d, v)) -> Walked(ev, n, bs, c, d, v):
+  %ea : Walked(ev, n, _, c, d, v)
+  %en : Walked(ev, _, F.Lane.acts(ss), c, d, v)
+  +ix => walk.at(ss, ev, last, c, d, v, Mk.Steps(n, c, I.Env.most(ev)), d2, w, p, (%Equal.sym(Tr.Acts(), F.Lane.acts(ss), bs, ea) : F.Hosted(_, False{}, I.Env.most(ev), Hq.Two(ev), d, v); ho), ix)
+
+def joined.walked(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, jo: Hl.Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w)) -> Walked(ev, n, bs, c, d, v):
+  (+ss, (+last, ((+ea, +en), (_, ((_, +p), +ho))))) = jo
+  joined.writes(ss, ev, last, n, bs, c, d, v, d2, w, ea, en, p, ho)
+
+def flat.rest(+ev: I.Env, +x: Ho.Spot, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, wk: Walked(ev, n, bs, c, d, v),
+  ar: Gc.Alt({Nt.Mem.get(m, Nt.Flat.at()) == Nt.Mem.get(I.St.ws(Ho.Spot.st(x)), Nt.Flat.at()) : Nt.Wd}, Hp.Ex(Nat, i => Gc.And(Gc.Lt(i, n), Hm.Sets(Mk.Steps(i, c, I.Env.most(ev))))))) ->
+  Gc.Alt({Nt.Mem.get(m, Nt.Flat.at()) == Nt.Mem.get(I.St.ws(Ho.Spot.st(x)), Nt.Flat.at()) : Nt.Wd}, Fa.Writes(bs, Hq.Two(ev), d, v)):
+  match ar:
+    case Inl{+s}:
+      Inl{s}
+    case Inr{+ix}:
+      Inr{wk(ix)}
+
+def flat.stop(+k: Nat, a: Wk.Aim, +ev: I.Env, +x: Ho.Spot, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers,
+  +fi: {False{} == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, wk: Walked(ev, n, bs, c, d, v), ar: Hm.Arrays(a, ev, Ho.Spot.st(x), n, c)) -> Fa.Flat(1n+k, a, Ho.Spot.st(x), bs, Hq.Two(ev), d, v):
+  match a ar:
+    case Wk.Aim.stop{P.Stop{+s1, +s2, +s3, Nt.State{+m, +m1, +m2, +m3, +m4}}} ar0:
+      match ar0:
+        case Inl{+h}:
+          K.ff(Fa.Flat(1n+k, Wk.Aim.stop{P.Stop{s1, s2, s3, Nt.State{m, m1, m2, m3, m4}}}, Ho.Spot.st(x), bs, Hq.Two(ev), d, v), Equal.trans(Bool, False{}, Lr.Nums.has_host(I.Env.n(ev)), True{}, fi, h))
+        case Inr{+r}:
+          flat.rest(ev, x, n, bs, c, d, v, m, wk, r)
+    case Wk.Aim.last{_, _} _:
+      Unit{}
+    case Wk.Aim.trap{} _:
+      Unit{}
+
+def flat(l: Nat, +a: Wk.Aim, +ev: I.Env, +x: Ho.Spot, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers,
+  fi: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, wk: Walked(ev, n, bs, c, d, v), +ar: Hm.Arrays(a, ev, Ho.Spot.st(x), n, c)) -> Fa.Flat(l, a, Ho.Spot.st(x), bs, Hq.Two(ev), d, v):
+  match l fi:
+    case 0n _:
+      Unit{}
+    case 1n+(+k) fi0:
+      flat.stop(k, a, ev, x, n, bs, c, d, v, fi0, wk, ar)
+
+def flat.law() -> Hl.Flat.law():
+  +l => +ev => +q => +ak => +a => +x => +b => +n => +bs => +c => +d => +v => +d2 => +w => +fi => +jo => +inv => +ar =>
+    flat(l, a, ev, x, n, bs, c, d, v, fi, joined.walked(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w, jo), ar)
