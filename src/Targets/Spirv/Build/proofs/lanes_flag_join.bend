@@ -42,6 +42,7 @@ import ./lanes_flag_deal.bend as Fd
 import ./lanes_flag_tasks.bend as Ft
 import ./lanes_flag_others.bend as Fo
 import ./lanes_rest_told.bend as Wo
+import ./lanes_rest_heard.bend as Hd
 
 def No(b: Bool) -> Data:
   {b == False{} : Bool}
@@ -97,9 +98,9 @@ def body(+nr: Maybe<&2, N.Far>, +g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls: L
 
 def reads(+g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +m: U32, +p: U32, +k: U32, +c: U32, +st: Re.Step(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +mb: Re.Links.boards(ls), +gr: Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)), +ar: Ro.Alone.right(l, g, r, gone, cs, cs2, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), +pi: N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs), +cl: N.Class.now(u, N.Prog.two(g)), +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), rr: Right(id0, i0, l, a), h: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c)) -> Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs2, w, m, p, k, c):
   match rr h:
-    case Tuple{+h6, _} Tuple{Tuple{r1, Tuple{r2, Tuple{_, +rp}}}, Tuple{r3, r4}}:
+    case Tuple{+h6, _} Tuple{Tuple{r1, Tuple{r2, Tuple{rh, +rp}}}, Tuple{r3, r4}}:
       +ts = N.All.tasks(a)
-      ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(r1), (Fd.deal.of(g, l, id0, i0, ls, gone, cs, u, w, cs2, ts, q, s, r, e, wd, 1n+l, w0, K.le.refl(1n+l), hw, Fd.behind(g, l, id0, i0, ls, gone, cs, u, w, cs2, ts, Wo.pre(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, mb), h6, st), hr, ((st, mb), (re, (m, (p, (k, (c, ((pi, cl), rp))))))), Wo.pre(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, mb), r2), (Unit{}, Fi.read()(g)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(mi)(q)(N.All.check(a))(r)(hr)(gr)(ar)(p)(k)(c)(rp)))),
+      ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(r1), (Fd.deal.of(g, l, id0, i0, ls, gone, cs, u, w, cs2, ts, q, s, r, e, wd, 1n+l, w0, K.le.refl(1n+l), hw, Fd.behind(g, l, id0, i0, ls, gone, cs, u, w, cs2, ts, Wo.pre(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, mb), h6, st), hr, ((st, mb), (re, (m, (p, (k, (c, ((pi, cl), rp))))))), Wo.pre(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, mb), r2), (Hd.heard(l, g, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, wd, m, p, k, c, st, mi, rh), Fi.read()(g)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(mi)(q)(N.All.check(a))(r)(hr)(gr)(ar)(p)(k)(c)(rp)))),
         (Rj.said.first(l, N.Firsts(u, N.Prog.two(g), r, e, wd, m, p, k, c), N.Firsts(w, N.Prog.two(g), r, e, wd, m, p, k, c), r3, f => Bo.firsts()(g)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(r)(e)(wd)(m)(p)(k)(c)(hr)(f)), Bo.banks()(g)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(r)(l)(wd)(r4)))
 
 def both(+nr: Maybe<&2, N.Far>, +g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +m: U32, +p: U32, +k: U32, +c: U32, +st: Re.Step(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ba: Re.Back.fine(l, g, Fw.Rs(id0, i0), gone, cs, u), +over: Re.Echo.over(g, l, ls, u), +rr: Right(id0, i0, l, a), +n1: Al.Ids.noted(a, cs), +n2: Al.Ids.noted(a, cs2), +tn: Al.Told.new(g, Fw.Rs(id0, i0), cs, cs2, w),
