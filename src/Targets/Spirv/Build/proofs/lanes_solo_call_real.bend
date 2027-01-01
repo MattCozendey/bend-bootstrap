@@ -4,6 +4,7 @@
 # Next.law of lanes_solo_call.bend, at the call of lanes_arrives_real.bend with no turn behind it: the program begins, no question is open, and five turns are left.
 
 import Base
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -37,8 +38,23 @@ def not(n: Nat) -> {Fl.State.run(n, Sn.Bs(), Re.Begin()) == Fl.Step.wrong{} : Fl
 def never() -> V.Never(Sn.Bs(), Re.Begin()):
   +n => not(n)
 
+def Is.first(-X: Data, -Y: Data, h: Gc.Alt(X, Y)) -> Bool:
+  match h:
+    case Inl{_}:
+      True{}
+    case Inr{_}:
+      False{}
+
+# the call is not the end of the turn
+def first(-X: Data, -Y: Data, h: Gc.Alt(X, Y), f: {Is.first(X, Y, h) == True{} : Bool}) -> X:
+  match h f:
+    case Inl{x} _:
+      x
+    case Inr{_} f:
+      K.ff(X, f)
+
 def stands() -> Ca.Stands.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()):
-  Ca.fresh.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), Ca.entered(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), {==}, Re.arrives()))
+  Ca.fresh.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), first(Ca.Fresh.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Ca.Over.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Ca.entered(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), {==}, Re.arrives()), {==}))
 
 # ALL PREMISES, but that the program is in the buffer 3 (Code.there of lanes_boots.bend): lanes_x2_code.bend has that, for the code of the compiler
 def premises() -> V.Never(N.Prog.blocks(Ro.Prog()), Re.Begin()) & Gc.And(Ca.Stands.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Gc.And(S.Control.is(Re.Bs(), 0, 0), B.Runs(Fs.Vs(Ro.Cpu(6), 8n, 5), N.Prog.two(Ro.Prog()), Ro.Cpu(6), 5))):

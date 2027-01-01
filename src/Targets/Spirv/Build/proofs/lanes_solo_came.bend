@@ -195,10 +195,10 @@ def ran.cpu(+ws: B.Vars(), +two: Nat, +y: S.Cpu, +i: U32, +q: U32, h: B.Ran(ws, 
   c
 
 # a turn from one place gives one state
-def same.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +y2: S.Cpu, +w2: Mm.Buffers, +ks: N.Halfs(), o: Tk.One(y, w, hs, y2, w2, ks), h: Ca.Fresh(g, fx, s, y, w)) -> Ca.Fresh(g, fx, s, y2, w2):
+def same.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +y2: S.Cpu, +w2: Mm.Buffers, +ks: N.Halfs(), o: Tk.One(y, w, hs, y2, w2, ks), h: Ca.Behind(g, fx, s, y, w)) -> Ca.Behind(g, fx, s, y2, w2):
   (+e, (+q, _)) = o
-  %e : Ca.Fresh(g, fx, s, _, w2)
-  %q : Ca.Fresh(g, fx, s, y, _)
+  %e : Ca.Behind(g, fx, s, _, w2)
+  %q : Ca.Behind(g, fx, s, y, _)
   h
 
 # whether the turn is at the note of a fork: that is one for all variables of a machine
@@ -219,13 +219,13 @@ def may.on(+vs: B.Vars(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, f: Tk.From(two, 
     case Inr{h}:
       Inr{h}
 
-def turn.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +st: S.Control.is(v, 0, 0), +um: N.Turn.may(N.Prog.two(g), Fs.Vs(z, N.Prog.two(g), 0), v), a: Tk.Step(Tk.Act.turn{}, N.Prog.two(g), z, v, y2, w2, gs), h: Ca.Stepped(g, fx, s, 0, Fs.Vs(z, N.Prog.two(g), 0), v)) -> Ca.Fresh(g, fx, s, y2, w2):
+def turn.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +st: S.Control.is(v, 0, 0), +um: N.Turn.may(N.Prog.two(g), Fs.Vs(z, N.Prog.two(g), 0), v), a: Tk.Step(Tk.Act.turn{}, N.Prog.two(g), z, v, y2, w2, gs), h: Ca.Stepped(g, fx, s, 0, Fs.Vs(z, N.Prog.two(g), 0), v)) -> Ca.Behind(g, fx, s, y2, w2):
   (+ws, (+y, (+w, (+q, ((+e, (+ran, _)), n))))) = h
   +vs = Fs.Vs(z, N.Prog.two(g), 0)
   same.of(g, fx, s, y, w, N.Turn.half(ws, w), y2, w2, gs, Tk.turn.one(N.Prog.two(g), z, v, y, w, N.Turn.half(ws, w), y2, w2, gs, (vs, (ws, (from(z, N.Prog.two(g), Fs.runs(z, N.Prog.two(g), 0)), (((st, um), e), (ran.cpu(ws, N.Prog.two(g), y, 0, q, ran), {==}))))), a), n)
 
 # LEMMA
-def turn(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), n: Ca.Next.law(), never: V.Never(N.Prog.blocks(g), s), +a: Tk.Step(Tk.Act.turn{}, N.Prog.two(g), z, v, y2, w2, gs), h: Ca.Stands(g, fx, s, z, v)) -> Ca.Fresh(g, fx, s, y2, w2):
+def turn(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), n: Ca.Next.law(), never: V.Never(N.Prog.blocks(g), s), +a: Tk.Step(Tk.Act.turn{}, N.Prog.two(g), z, v, y2, w2, gs), h: Ca.Stands(g, fx, s, z, v)) -> Ca.Behind(g, fx, s, y2, w2):
   (+us, (_, (+f, (((+st, +um), _), _)))) = a
   turn.of(g, fx, s, z, v, y2, w2, gs, st, may.on(us, N.Prog.two(g), z, v, f, from(z, N.Prog.two(g), Fs.runs(z, N.Prog.two(g), 0)), um), a, Ca.step(n, g, fx, s, z, v, Fs.Vs(z, N.Prog.two(g), 0), 0, fw, never, h, st, Fs.runs(z, N.Prog.two(g), 0)))
 
@@ -294,30 +294,44 @@ def at(ho: Bool, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers
     case True{} h:
       h
 
+# behind one step: the turn goes on, or it is over
+def Goes(+ho: Bool, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  Gc.Alt(At(ho, g, fx, s, z, v), Ca.Over(g, fx, s, z, v))
+
+# THE TURN WAS OVER some steps ago (Over), at z1 and v1, and the steps r lead from there to here. Of a turn of the program that is over Next.law says nothing
+def Passed(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Tk.Acts(), r => Hp.Ex(Bool, ho => Hp.Ex(S.Cpu, z1 => Hp.Ex(Mm.Buffers, v1 => Hp.Ex(N.Halfs(), hs => Gc.And(Ca.Over(g, fx, s, z1, v1), Gc.And({B.Acts.fine(r, True{}, ho) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z1, v1, z, v, hs))))))))
+
 def act(a: Tk.Act, ho: Bool, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), n: Ca.Next.law(), never: V.Never(N.Prog.blocks(g), s), +f: {B.Act.fine(a, True{}, ho) == True{} : Bool}, +t: Small(w), +h: Tk.Step(a, N.Prog.two(g), z, v, y, w, gs), nx: Qu.Next(a, N.Prog.two(g), v, w), k: At(ho, g, fx, s, z, v)) ->
-  At(B.Act.hosts(a), g, fx, s, y, w):
+  Goes(B.Act.hosts(a), g, fx, s, y, w):
   match a ho f h nx k:
     case Tk.Act.turn{} +o _ +h _ k:
       turn(g, fx, s, z, v, y, w, gs, fw, n, never, h, at(o, g, fx, s, z, v, k))
     case Tk.Act.bulk{_, _} _ f _ _ _:
-      K.ff(Ca.Fresh(g, fx, s, y, w), f)
+      K.ff(Goes(False{}, g, fx, s, y, w), f)
     case Tk.Act.host{_} True{} f _ _ _:
-      K.ff(Ca.Stands(g, fx, s, y, w), f)
+      K.ff(Goes(True{}, g, fx, s, y, w), f)
     case Tk.Act.host{_} False{} _ Tuple{Tuple{+e, _}, +p} nx k:
-      %Equal.sym(S.Cpu, y, z, e) : Ca.Stands(g, fx, s, _, w)
-      host(g, fx, s, z, v, w, fw, p, nx, t, k)
+      Inl{(%Equal.sym(S.Cpu, y, z, e) : Ca.Stands(g, fx, s, _, w); host(g, fx, s, z, v, w, fw, p, nx, t, k))}
+
+def passed(+r: Tk.Acts(), +ho: Bool, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z1: S.Cpu, +v1: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +hs: N.Halfs(), +f: {B.Acts.fine(r, True{}, ho) == True{} : Bool}, h: Qu.Track(r, N.Prog.two(g), z1, v1, z, v, hs), o: Ca.Over(g, fx, s, z1, v1)) -> Gc.Alt(Ca.Stands(g, fx, s, z, v), Passed(g, fx, s, z, v)):
+  Inr{(r, (ho, (z1, (v1, (hs, (o, (f, h)))))))}
 
 # LEMMA
-def along(r: Tk.Acts(), +ho: Bool, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), uses: Ca.Uses(Len(r), g, s), +f: {B.Acts.fine(r, True{}, ho) == True{} : Bool}, +t: Small(w), h: Qu.Track(r, N.Prog.two(g), z, v, y, w, hs), k: At(ho, g, fx, s, z, v)) -> Ca.Stands(g, fx, s, y, w):
-  match r uses h:
-    case Nil{} _ Tuple{+e, Tuple{+q, _}}:
-      %Equal.sym(S.Cpu, y, z, e) : Ca.Stands(g, fx, s, _, w)
-      %Equal.sym(Mm.Buffers, w, v, q) : Ca.Stands(g, fx, s, z, _)
-      at(ho, g, fx, s, z, v, k)
-    case Con{+a, +rest} Tuple{Tuple{n, never}, more} Tuple{+z1, Tuple{+v1, Tuple{+gs, Tuple{+ks, Tuple{Tuple{+st, nx}, Tuple{_, +tr}}}}}}:
+def along(r: Tk.Acts(), +ho: Bool, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), uses: Ca.Uses(Len(r), g, s), +f: {B.Acts.fine(r, True{}, ho) == True{} : Bool}, +t: Small(w), h: Qu.Track(r, N.Prog.two(g), z, v, y, w, hs), k: Goes(ho, g, fx, s, z, v)) -> Gc.Alt(Ca.Stands(g, fx, s, y, w), Passed(g, fx, s, y, w)):
+  match r uses h k:
+    case Nil{} _ Tuple{+e, Tuple{+q, _}} Inl{k}:
+      %Equal.sym(S.Cpu, y, z, e) : Gc.Alt(Ca.Stands(g, fx, s, _, w), Passed(g, fx, s, _, w))
+      %Equal.sym(Mm.Buffers, w, v, q) : Gc.Alt(Ca.Stands(g, fx, s, z, _), Passed(g, fx, s, z, _))
+      Inl{at(ho, g, fx, s, z, v, k)}
+    case Nil{} _ h Inr{o}:
+      passed(Nil{}, ho, g, fx, s, z, v, y, w, hs, f, h, o)
+    case Con{+a, +rest} Tuple{Tuple{n, never}, more} Tuple{+z1, Tuple{+v1, Tuple{+gs, Tuple{+ks, Tuple{Tuple{+st, nx}, Tuple{_, +tr}}}}}} Inl{k}:
       +f1 = K.and.l(B.Act.fine(a, True{}, ho), B.Acts.fine(rest, True{}, B.Act.hosts(a)), f)
       +f2 = K.and.r(B.Act.fine(a, True{}, ho), B.Acts.fine(rest, True{}, B.Act.hosts(a)), f)
       along(rest, B.Act.hosts(a), g, fx, s, z1, v1, y, w, ks, fw, more, f2, t, tr, act(a, ho, g, fx, s, z, v, z1, v1, gs, fw, n, never, f1, small(rest, B.Act.hosts(a), N.Prog.two(g), z1, v1, y, w, ks, f2, tr, t), st, nx, k))
+    case Con{+a, +rest} _ h Inr{o}:
+      passed(Con{a, rest}, ho, g, fx, s, z, v, y, w, hs, f, h, o)
 
 def joined(+p: Nat, +b: Nat, +g: N.Prog, +s: Fl.Step, u: Ca.Next.law() & V.Never(N.Prog.blocks(g), s), h: Ca.Uses(p, g, s) & Ca.Uses(b, g, s)) -> Ca.Uses(1n+p, g, s) & Ca.Uses(b, g, s):
   (x, y) = h
@@ -330,11 +344,11 @@ def split(a: Nat, +b: Nat, +g: N.Prog, +s: Fl.Step, h: Ca.Uses(Nat.add(a, b), g,
     case 1n++p Tuple{u, more}:
       joined(p, b, g, s, u, split(p, b, g, s, more))
 
-def came.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +n: Nat, +z0: S.Cpu, +v0: Mm.Buffers, +r: Tk.Acts(), +hs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), u: Ca.Uses(Len(r), g, s) & Ca.Uses(n, g, s), co: B.Code.there(g, fx, v), +m: B.Memory(v), pl: S.Placed(z0), +f: {B.Acts.fine(r, True{}, False{}) == True{} : Bool}, +t: Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs), a: B.Arrives(g, fx, s, z0, v0)) -> Ca.Stands(g, fx, s, z, v) & Ca.Uses(n, g, s):
+def came.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +n: Nat, +z0: S.Cpu, +v0: Mm.Buffers, +r: Tk.Acts(), +hs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), u: Ca.Uses(Len(r), g, s) & Ca.Uses(n, g, s), co: B.Code.there(g, fx, v), +m: B.Memory(v), pl: S.Placed(z0), +f: {B.Acts.fine(r, True{}, False{}) == True{} : Bool}, +t: Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs), a: B.Arrives(g, fx, s, z0, v0)) -> Gc.Alt(Ca.Stands(g, fx, s, z, v), Passed(g, fx, s, z, v)) & Ca.Uses(n, g, s):
   (us, more) = u
-  (along(r, False{}, g, fx, s, z0, v0, z, v, hs, fw, us, f, paged(v, m), t, (Ca.there(g, fx, v, v0, code(r, False{}, N.Prog.two(g), z0, v0, z, v, hs, f, t), co), Ca.entered(g, fx, s, z0, v0, pl, a))), more)
+  (along(r, False{}, g, fx, s, z0, v0, z, v, hs, fw, us, f, paged(v, m), t, Ca.enter(g, fx, s, z0, v0, Ca.there(g, fx, v, v0, code(r, False{}, N.Prog.two(g), z0, v0, z, v, hs, f, t), co), pl, a)), more)
 
-# LEMMA. The lane is behind a call, with the state of it. uses: of the law of a turn, one for each step since then, and n that are left
-def came(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +n: Nat, +fw: A.Fits(N.Prog.two(g)), uses: @+k: Nat -> Ca.Uses(k, g, s), co: B.Code.there(g, fx, v), +m: B.Memory(v), h: B.Came(True{}, g, fx, s, z, v)) -> Ca.Stands(g, fx, s, z, v) & Ca.Uses(n, g, s):
+# LEMMA. The lane is behind a call, with the state of it, or its turn was over on the way (Passed). uses: of the law of a turn, one for each step since then, and n that are left
+def came(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +n: Nat, +fw: A.Fits(N.Prog.two(g)), uses: @+k: Nat -> Ca.Uses(k, g, s), co: B.Code.there(g, fx, v), +m: B.Memory(v), h: B.Came(True{}, g, fx, s, z, v)) -> Gc.Alt(Ca.Stands(g, fx, s, z, v), Passed(g, fx, s, z, v)) & Ca.Uses(n, g, s):
   (_, (+z0, (+v0, ((pl, (+r, (+hs, (+f, +t)))), a)))) = h
   came.of(g, fx, s, z, v, n, z0, v0, r, hs, fw, split(Len(r), n, g, s, uses(Nat.add(Len(r), n))), co, m, pl, f, t, a)
