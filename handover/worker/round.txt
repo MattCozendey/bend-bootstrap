@@ -86,6 +86,8 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   55 The guard: low wider, set of the register 17, U behind the count (WORDS.txt)   WORDS makes the text, GUARD proves it
   56 Half.none of lanes_rest says only that i is 2 or 3   IDLE
   57 Limits.law with Start.is, Goes.on, Met and Means as premises   LIMIT
+  58 N.Lane.comes.far: the memory is as long as at the call (gap of COUNTED.txt, Exact.law)   COUNTED, after 47
+  59 Asked.law: or a step of the block is wrong (Wn.Block(x, c))   GUARD; WALKS reads it with M.Right
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
 
