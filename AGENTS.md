@@ -45,7 +45,7 @@ These rules hold for every language.
 - **2.1.4** A file over 1000 lines can be fine. Ask me before you split one.
 - **2.1.5** Our own folder structure should be basically the same `experimental-bend-spec` skill
   states.
-- **2.1.6** While proving Bend, always use preflight.ts and bend-synth (`bun run synth prove <file.bend> <def>`) as the first step of every proof; check defs through `tools/bend-synth/chk.sh FILE [REGEX]` (via WSL on Windows), never `chkdefs` directly, so parallel checks share the machine; and see what is left to prove with `tools/bend-synth/remaining.sh`.
+- **2.1.6** While proving Bend, use our own server, `tools/server.ts`. Build its module first, and do not commit it: `bun tools/compile.ts src/demand.bend bin/demand.wasm`. Then `load ENTRY` once, `edit FILE` after each change of a file, and `check --scope def|file TARGET`. `remaining` says what is left to prove, and `synth LAW` searches for the proof of a law that has none. TODO.md (item 5) says what it cannot do yet.
 - **2.1.7** To judge the book, use our own solver: `FRESH=1 bun tools/verdict.ts WORK` (README 5.4). Use `KERNEL=1` only when there is no accepted book yet, or when our solver does not find a def.
 
 ### 2.2 Documentation

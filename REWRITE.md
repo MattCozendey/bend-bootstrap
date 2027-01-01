@@ -147,7 +147,7 @@ Laws to propose, each for the owner to approve before anyone writes it:
 
 **What stays:** `README.md`, the Solver Contract, `Eval`, the kernel's typing rules (`src/Theory`), the models of WASM and SPIR-V, and the Lean files that tie them to the kernel. They say what "right" means.
 
-**What goes:** `src/Front`, `src/Demand`, `src/Incremental`, `src/Session/Server`, `src/Solver`, `src/Compiler`, `tools/server.ts` and `tools/bend-synth`. Each goes when the new machine does its work and the laws in its place are proven. README 5.1 and 5.4 name some of these files, so the owner changes those lines then. Until then the old compiler builds the new one and checks its answers.
+**What goes:** `src/Front`, `src/Demand`, `src/Incremental`, `src/Session/Server`, `src/Solver`, `src/Compiler` and `tools/server.ts`. Each goes when the new machine does its work and the laws in its place are proven. README 5.1 and 5.4 name some of these files, so the owner changes those lines then. Until then the old compiler builds the new one and checks its answers.
 
 ## 9. Order of the work
 

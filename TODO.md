@@ -24,7 +24,7 @@ server; each later call uses it, and uses what the calls of all other agents mad
 | 1 | **Flat memory in the backend.** Mostly done | the texts and tables of the shared store are flat in a module, with all frozen laws proven again | no |
 | 2 | **The solver and our parser beside the kernel's verdict and `bend -o`.** Both are built, and the tools use them by default (`KERNEL=1`: the kernel, `BEND=1`: `bend -o`) | the open points of section 2 are done | no |
 | 3 | **The front end, for edits.** Mostly done: `compile` parses only `main`'s reach, the kept state re-reads only the edited file, and the server re-checks only the edited cone | an edit of one def works on that def alone | no |
-| 4 | **The solver for the whole workflow:** fast answers after an edit, and a better search | a new tactic plugs in with no change elsewhere; on our own proven bodies, hidden one at a time, the search finds all that `tools/bend-synth` finds, and more, in less time | the law "up to one renaming" (section 3) |
+| 4 | **The solver for the whole workflow:** fast answers after an edit, and a better search | a new tactic plugs in with no change elsewhere; on our own proven bodies, hidden one at a time, the search finds all that `bend-synth` found, and more, in less time (deleted, last in `44b0df7`; of 64 proofs of five demos, with the body removed and 2 s for each, it found 46 and ours 31) | the law "up to one renaming" (section 3) |
 | 5 | **One server program** on the shared store | two clients check and compile two books in one server, and an equal def is checked once | no |
 | 6 | **The `bend3` command** | two shells call it at once, with no server running, and one server starts | what section 5 only proposes |
 | 7 | **Measure the whole workflow**, then fix the worst number | one table: cold, warm, edit, many clients; and its worst number is better than before | no |
@@ -131,12 +131,12 @@ An item with no number in its title enters the queue when the owner says so. A c
 - [ ] **Tell what an edit touches.**
 - [ ] **`dead FILE`** (the owner, 2026-12-28): takes a file and gives its dead defs, which are those that neither `main` nor a law, with its proof, reaches.
 - [ ] **Write the protocol down**, with one host for it. The end state has no TypeScript.
-- [ ] **The server does all that `tools/bend-synth` does,** so that those tools can go. Missing today:
+- [ ] **The server does all that the deleted `bend-synth` tools did.** Missing today:
   - A failed check says where it failed, what type was expected and what type was found. Today it says only `refused inc (V)`.
   - `synth` fills a `?TODO` inside a body, and shows its goal and context. Today it gives an error.
   - `check` shows the results of all other defs when one hole or one law is open. Today it shows only the first error.
   - `remaining` also reports import cycles, files that nothing imports, laws with two proofs, and laws used without an import of their proof.
-  - `diagnose` also reports the binder, match and call errors that `preflight.ts` finds, not only syntax errors.
+  - `diagnose` also reports binder, match and call errors, not only syntax errors.
   - `check` gives a nonzero exit code when a def fails.
   - The server starts with no manual build. Today someone must build `bin/demand.wasm` first.
 - [ ] **Two binaries** (the owner, 2026-12-28): `bin/seed.wasm`, the trusted compiler, and `bin/server.wasm`, the server, for everything else. `bin/front.wasm` goes.
@@ -243,7 +243,7 @@ A median edit takes 2 to 11 ms, and 95 of 100 at most 0.11 s. To measure: `bun s
 
 ### Parked on PR #41's head (41914af5): proven parts are merged, the rest waits on its branch
 
-None of these is in `main`'s reach, so the head has no hole on its critical path (`remaining.sh`: 0 `?TODO` and 0 unfilled laws on the critical path; the one `?TODO` it lists, `src/Front/Parse/grammar.bend:271`, is the text of a parser error, not a hole). Before you resume one, copy its branch, and do not push to the old one.
+None of these is in `main`'s reach, so the head has no hole on its critical path (0 `?TODO` and 0 unfilled laws; the `?TODO` in `src/Front/Parse/grammar.bend:271` is the text of a parser error, not a hole). Before you resume one, copy its branch, and do not push to the old one.
 
 - **Retry runtime for `fast` swaps** (a swap that runs out of memory falls back to the plain program). Runtime v6 is designed on `claude/superopt-compiler` 26a838e: one program whose `main` picks `%f main` or `%p main` by a tag byte, the swapped program only in the first turn, a stash of one input, no parking. The claims R5 (`claude/law-joined-founds` 7e9c324), R7 and R8 (`claude/prove-retry-r4b` 2e3904e3) are proven. Still open: R4/R9 `retry.sound`/`retry.wrong` (`claude/prove-retry-r4a` 751d7bd: `fast.traces`, then the native part) and R6/R10 `retry.complete`/`retry.enough` (`claude/prove-retry-r6` b1b63aa: side conditions, the non-host entry, the turn induction). Do not merge the retry wiring while `Retry/proofs/modules.bend` has holes. orchestrator-3's newer retry work is on its own branches: `claude/orch3-retry-r8` 55b85603 proves R8 (`retry.valid`); `claude/orch3-retry-r4a` 5b9851b6 (WIP) has 2 holes left in `sound.bend`; `claude/orch3-retry-r6` 9e3c86a9 (WIP: `book_comp`, `keep_m4*`, `side_*`) has 2 holes left in `complete.bend`. On all three, the 4 holes of `modules.bend` are R5's stubs, waiting for those claims to be imported.
 - **Collector: bitmap mark-compact** (`claude/law-fresh-snapshot` 4c4aea6). It works and halves main memory (solver 1,658 → 834 MiB), but costs +9–10% CPU. The `Op.bit`/`Op.ones` patch, which should bring that to about +3%, crashes (out-of-bounds `call_indirect` in f0). The approved law `Need.words = 2·l + 2·m + Need.fixed` and the 5 collector laws are not written yet.
@@ -516,7 +516,6 @@ What makes a checker slow, and what helps:
 - **The Lean kernel keeps values only for closed terms.** An evaluation with no variables needs a def with no parameters; inside a def with parameters its work can double at each step.
 - **The Lean kernel sees each instance of a template as a def of its own.** Two defs with the same body, given to one template, give two functions that are never equal there, though Bend finds them equal.
 - **`bend -o` must find an example of each `~` argument by itself.** "no model for f~x" means that it found none. State such a premise as one Bool, and begin a def that is given as a `~` argument with a match, not with a rewrite.
-- **`chk.sh` can say ok too early:** it trusts a law whose fill is not imported, and it does not check the statements of laws. `bun run bendcheck FILE` checks the statements, and `remaining.sh` tells which open laws a law reaches.
 
 ### Changing the backend: what must change with it
 
@@ -614,6 +613,3 @@ and its proofs together.
   head or spine stays stuck: split on the spine first. Template parameters (`~`) come first.
 - A proof with one case for each constructor is best generated by a script from a table of
   the constructors.
-- `bun run synth prove FILE DEF` (asked by `AGENTS.md` 2.1.6 as the first step of a proof)
-  proves small arithmetic and case lemmas and fails on inductions over the large types; the
-  last jobs often skipped it and said so.
