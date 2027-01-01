@@ -1,6 +1,6 @@
 // laws.ts BASE WORK: whether each law of BASE's frozen/laws.txt (BASE: a commit) still means at least what it meant there.
 //
-//   [PROGRAM=solver.wasm] bun tools/laws.ts BASE WORK
+//   [PROGRAM=solver.wasm] [TODAY=folder] bun tools/laws.ts BASE WORK
 //
 // For each law it says one of:
 //   same      the statement is the same, up to the names of its defs (and how many it rests on)
@@ -14,6 +14,7 @@
 // on a program, since its body is checked with all defs transparent.
 //
 // BASE gives the rows, the programs that they hide, and the solver. So no pull request brings its own judge or hides more.
+// TODAY is the tree that is judged, or else the one of this script: CI runs the script of BASE on the tree of the pull request.
 //
 // A statement needs no proof, so only the specs are read, and each open law of them gets a stub: a premise Empty, which fills it,
 // and which is not part of the statement that is compared. This does not say that a law is proven: tools/milestones.ts finds it
@@ -50,6 +51,7 @@ type Statement = { readonly root: string; readonly term: Term };
 
 const SIDES = ["old", "new"] as const;
 const ROWS = "frozen/laws.txt";
+const TODAY = resolve(process.env.TODAY ?? REPO);
 const ENTRY = "laws_entry.bend";
 const STUB = "no_proof";
 const EFFORT: Effort = { fuel: 20_000, passes: 16 };
@@ -82,7 +84,7 @@ const writeTrees = (base: string, folder: string): void => {
   writeFileSync(join(folder, "old.tar"), getGit("archive", base, "src"));
   const { success, stderr } = Bun.spawnSync(["tar", "-xf", "old.tar", "-C", "old"], { cwd: folder });
   if (!success) fail(`tar: ${stderr}`);
-  cpSync(join(REPO, "src"), join(folder, "new/src"), { recursive: true });
+  cpSync(join(TODAY, "src"), join(folder, "new/src"), { recursive: true });
 };
 
 // the files that the file imports, by the names that it gives them
@@ -282,7 +284,7 @@ writeFileSync(join(folder, "solver.wasm"), process.env.PROGRAM === undefined ? g
 const solver = new WebAssembly.Module(readFileSync(join(folder, "solver.wasm")));
 
 const rows = getRows(`${getGit("show", `${base}:${ROWS}`)}`);
-const today = new Map(getRows(readFileSync(join(REPO, ROWS), "utf8")).map((row) => [row.law, row.programs.join()]));
+const today = new Map(getRows(readFileSync(join(TODAY, ROWS), "utf8")).map((row) => [row.law, row.programs.join()]));
 
 const read = await Promise.all(
   SIDES.map(async (side) => {

@@ -81,12 +81,17 @@ jobs:
           fi
 
       # a law of the base's frozen/laws.txt may change when our solver proves that the new one gives the old one. The step
-      # Milestones finds each law of today's frozen/laws.txt in the book
+      # Milestones finds each law of today's frozen/laws.txt in the book. The script is the base's too, so a pull request that edits
+      # it is not judged by its edit; a base from before the script has none, and there the script of today judges
       - name: Laws
         if: ${{ !cancelled() }}
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: bun tools/laws.ts "$BASE" "$RUNNER_TEMP/laws"
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
+          judge="$RUNNER_TEMP/base"
+          [ -f "$judge/tools/laws.ts" ] || judge=$PWD
+          TODAY=$PWD bun "$judge/tools/laws.ts" "$BASE" "$RUNNER_TEMP/laws"
 
       # also when the step Statements or Laws failed: a changed statement asks for the owner's look, and
       # the milestones still show their own result
