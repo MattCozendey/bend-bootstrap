@@ -27,5 +27,7 @@
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false
   },
-  "exclude": ["bend", "node_modules"]
+  // the bend submodule is not our code; tools/bend-synth knows nothing of our source, and its
+  // type errors are not ours to fix
+  "exclude": ["bend", "node_modules", "tools/bend-synth"]
 }
