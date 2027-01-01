@@ -1,13 +1,14 @@
-# The kinds gets, collected and learns are no jump that keeps the entries
-# =======================================================================
+# The kinds gets and collected are no jump that keeps the entries
+# ===============================================================
 #
-# Leads.law, Heads.law and Puts.law of ./lanes_behind_goes.bend do not hold for them. What the kind says of the turn, and the clause of the law that it contradicts:
-#   gets       the lane is before the call beside (Join is not 0): LEMMA gets.low, not Low. Taken is 1 behind Before: LEMMA gets.known, no known function there (Lc.Known.fn), which Pu.Vars asks
+# Leads.law, Heads.law and Puts.law of ./lanes_behind_goes.bend do not hold for the kinds gets and collected. What the kind says of the turn, and the clause of the law that it contradicts:
+#   gets       the lane is before the call beside (Join is not 0): LEMMA gets.low, not Low. Taken is not 0 behind Before: LEMMA gets.known, no known function there (Lc.Known.fn), which Pu.Vars asks
 #   collected  the return takes the word 1920, and gives no value to a frame: LEMMA collected.heads, not Ld.Heads
-#   learns     Stage is 12 behind Before
+# So each of these kinds needs its own Open.law of ./lanes_behind_ground.bend. Only read in the code, not shown here: learns and lates set Taken too (Learn, Deliver), so they have the fault of gets.known.
 
 import Base
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Native/calls.bend as Nc
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -32,6 +33,7 @@ import ./lanes_behind_valued.bend as Va
 import ./lanes_block.bend as Bl
 import ./lanes_holds.bend as H
 import ./lanes_jumps.bend as J
+import ./lanes_jump_fine.bend as F
 import ./lanes_kinds.bend as Kd
 import ./lanes_lane.bend as L
 import ./lanes_lane_call.bend as Lc
@@ -40,8 +42,11 @@ import ./lanes_next_means.bend as Me2
 import ./lanes_next_on.bend as No
 import ./lanes_now.bend as N
 import ./lanes_on_view.bend as V
+import ./lanes_saves_on.bend as So
+import ./lanes_start_saved.bend as Ns
 import ./lanes_state.bend as S
 import ./lanes_steps.bend as T
+import ./lanes_tasks_entries.bend as E
 import ./lanes_turn_last.bend as Tl
 import ./lanes_value_deed.bend as Vd
 
@@ -363,3 +368,158 @@ def known.of(+n: U32, +x: Me.St, +l: Tl.Long(Kd.Fetched(n, x)), h: Jumps(2n, n, 
 # LEMMA. With the kind gets the pass comes to no function that is known behind the operation: Pu.Vars, and so Puts.law, does not hold
 def gets.known(+n: U32, +x: Me.St, +l: Tl.Long(x), +e: {L.Deed.of(n, x) == L.Deed.gets{} : L.Deed}) -> No2(Lc.Known.fn(n, Lc.Behind(n, x))):
   known.of(n, x, Tl.len(L.Fetch.code(), n, x, l), jumps(n, x, L.Deed.gets{}, 2n, {==}, {==}, e))
+
+# Before the call beside
+# ----------------------
+
+def Es() -> Data:
+  List<&2, S.Entry>
+
+def Len(fs: S.Frames()) -> Nat:
+  List.length(&2, Fl.Frame, fs)
+
+# the call gives a value to the frame gs
+def enters.len(c: Ss.Call, +gs: S.Frames(), h: S.Call.enters(c, Some{gs})) -> {Len(gs) == 1n+Len(Bl.Call.below(c)) : Nat}:
+  match c h:
+    case Ss.Call.block{+f, Fl.Way.frame{}, Fl.Val.con{+k, +vs}, +fs} h:
+      Equal.cong(S.Frames(), Nat, ys => Len(ys), gs, Con{Fl.Frame{f, vs}, fs}, h)
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.lab{_}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.rfl{}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.opq{}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.tup{_, _, _}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.ctor{_, _}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.nat{_}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.u32{_}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.word{_, _}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.odd{_}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.fun{_, _}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.exp{_, _}, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.nil{}, _} h:
+      match h:
+    case Ss.Call.done{_} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.run{}, _, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.fun{_}, _, _} h:
+      match h:
+    case Ss.Call.block{_, Fl.Way.exp{}, _, _} h:
+      match h:
+    case Ss.Call.eval{_, _} h:
+      match h:
+    case Ss.Call.apply{_, _, _, _} h:
+      match h:
+    case Ss.Call.call{_, _, _, _, _} h:
+      match h:
+
+# x: the watched frame before those of es, k: how deep it is
+def enters.last(es: Es(), +x: S.Frames(), +k: Nat, +c: Ss.Call, +a: Gc.Le(Len(x), k), h: S.Call.enters(c, N.Frames.last(S.Watched.entries(es, Nil{}), Some{x}))) -> Gc.Le(1n+Len(Bl.Call.below(c)), N.Entries.deep(es, k)):
+  match es h:
+    case Nil{} h:
+      %enters.len(c, x, h) : Gc.Le(_, k)
+      a
+    case Con{+e, +rest} h:
+      enters.last(rest, S.Entry.watch(e), S.Entry.depth(e), c, (%F.watch.len(e) : Gc.Le(Len(S.Entry.watch(e)), _); K.le.refl(Len(S.Entry.watch(e)))), h)
+
+def enters.none(c: Ss.Call, h: S.Call.enters(c, None{})) -> Empty:
+  match c h:
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.con{_, _}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.lab{_}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.rfl{}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.opq{}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.tup{_, _, _}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.ctor{_, _}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.nat{_}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.u32{_}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.word{_, _}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.odd{_}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.fun{_, _}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.exp{_, _}, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.frame{}, Fl.Val.nil{}, _} h:
+      h
+    case Ss.Call.done{_} h:
+      h
+    case Ss.Call.block{_, Fl.Way.run{}, _, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.fun{_}, _, _} h:
+      h
+    case Ss.Call.block{_, Fl.Way.exp{}, _, _} h:
+      h
+    case Ss.Call.eval{_, _} h:
+      h
+    case Ss.Call.apply{_, _, _, _} h:
+      h
+    case Ss.Call.call{_, _, _, _, _} h:
+      h
+
+def enters.entries(es: Es(), +c: Ss.Call, h: S.Call.enters(c, N.Frames.last(S.Watched.entries(es, Nil{}), None{}))) -> Gc.Le(1n+Len(Bl.Call.below(c)), N.Entries.deep(es, 0n)):
+  match es h:
+    case Nil{} h:
+      Empty.absurd(Gc.Le(1n+Len(Bl.Call.below(c)), 0n), enters.none(c, h))
+    case Con{+e, +rest} h:
+      enters.last(rest, S.Entry.watch(e), S.Entry.depth(e), c, (%F.watch.len(e) : Gc.Le(Len(S.Entry.watch(e)), _); K.le.refl(Len(S.Entry.watch(e)))), h)
+
+def enters.own(own: Maybe<&2, S.Own>, b: Bool, +es: Es(), +c: Ss.Call, h: S.Call.enters(c, N.Frames.last(S.Watched.own(own, b, S.Watched.entries(es, Nil{})), None{}))) -> Gc.Le(1n+Len(Bl.Call.below(c)), N.Entries.deep(es, S.Own.depth(own))):
+  match own b h:
+    case None{} _ h:
+      enters.entries(es, c, h)
+    case Some{S.Own{+i, S.Offer{+f, +r}, +fs}} True{} h:
+      enters.last(es, Con{f, fs}, Len(Nc.Beside.frames(r, fs)), c, E.beside.len(r, fs), h)
+    case Some{S.Own{+i, S.Offer{+f, +r}, +fs}} False{} h:
+      enters.last(es, Nc.Beside.frames(r, fs), Len(Nc.Beside.frames(r, fs)), c, K.le.refl(Len(Nc.Beside.frames(r, fs))), h)
+
+def joined(+v: Mm.Buffers, +two: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +z: U32, +a: S.Link.is(v, two, 21, z), +ne: {U32.is_ne(z, 0) == True{} : Bool}, h: N.Join.now(v, two, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, Nil{})))) -> Gc.Le(1n+Len(Bl.Call.below(c)), N.Entries.deep(es, S.Own.depth(own))):
+  match h:
+    case Inl{Tuple{_, Tuple{_, e}}}:
+      enters.own(own, S.Call.is_own(own, c), es, c, e)
+    case Inr{Tuple{+b, _}}:
+      K.ff(Gc.Le(1n+Len(Bl.Call.below(c)), N.Entries.deep(es, S.Own.depth(own))), (%K.some.inj(U32, z, 0, Equal.trans(Maybe<&2, U32>, Some{z}, S.Link(v, two, 21), Some{0}, Equal.sym(Maybe<&2, U32>, S.Link(v, two, 21), Some{z}, a), b)) : {U32.is_ne(_, 0) == True{} : Bool}; ne))
+
+def words.join(+own: Maybe<&2, S.Own>, +c: Ss.Call, +k: Nt.Wd, +es: Es(), +v: Mm.Buffers, +two: Nat, cs: S.Cells, +s: S.Space, +z: U32, +a: S.Link.is(v, two, 21, z), +ne: {U32.is_ne(z, 0) == True{} : Bool}, h: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, two, cs, s)) -> Gc.Le(1n+Len(Bl.Call.below(c)), N.Entries.deep(es, S.Own.depth(own))):
+  match cs h:
+    case S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+jn, _}}}}}:
+      joined(v, two, own, c, es, z, a, ne, jn)
+
+def join.at(+w: Lt.Way, +n: U32, +x: Me.St, +l: Tl.Long(x), +h: Yes(Kd.Joins(n, Kd.Keys(n, Kd.Op(Lt.Op(w), n, x))))) -> {U32.is_ne(Vd.D(x, G.Join()), 0) == True{} : Bool}:
+  +y = Kd.Keys(n, Kd.Op(Lt.Op(w), n, x))
+  +ly = {Vd.len.keys(n, Kd.Op(Lt.Op(w), n, x), Vd.len.op(Lt.Op(w), n, x, l)) : Tl.Long(y)}
+  %stays(w, n, x, G.Join(), {==}, never.join(w)) : {U32.is_ne(_, 0) == True{} : Bool}
+  %Tl.ask.is(G.V(G.Join()), n, y, Vd.D(y, G.Join()), ly, held(y, G.Join(), ly, {==})) : {U32.is_ne(_, 0) == True{} : Bool}
+  h
+
+def join.of(+n: U32, +x: Me.St, +l: Tl.Long(Kd.Fetched(n, x)), h: Jumps(2n, n, Kd.Fetched(n, x))) -> {U32.is_ne(Vd.D(x, G.Join()), 0) == True{} : Bool}:
+  (+w, ((_, +r), _)) = h
+  +y = Kd.Op(Lt.Op(w), n, Kd.Fetched(n, x))
+  %Vd.stay(L.Fetch.code(), n, x, G.Join(), {==}) : {U32.is_ne(_, 0) == True{} : Bool}
+  join.at(w, n, Kd.Fetched(n, x), l, fst(Yes(Kd.Joins(n, Kd.Keys(n, y))), Yes(L.Is(G.V(G.Taken()), n, Kd.Before(n, y))), gets.at(n, Kd.Keys(n, y), Kd.Before(n, y), r)))
+
+# FACT
+def gets.join(+n: U32, +x: Me.St, +l: Tl.Long(x), +e: {L.Deed.of(n, x) == L.Deed.gets{} : L.Deed}) -> {U32.is_ne(Vd.D(x, G.Join()), 0) == True{} : Bool}:
+  join.of(n, x, Tl.len(L.Fetch.code(), n, x, l), jumps(n, x, L.Deed.gets{}, 2n, {==}, {==}, e))
+
+# LEMMA. With the kind gets, and nothing noted, the lane is at the enter of its own offer: Leads.law does not hold
+def gets.low(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +l: Tl.Long(Me.St{vs, bs}), +e: {L.Deed.of(n, Me.St{vs, bs}) == L.Deed.gets{} : L.Deed}, +own: Maybe<&2, S.Own>, +c: Ss.Call, +k: Nt.Wd, +es: Es(), +two: Nat, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +sz: So.Sized(two, v), +w: N.Task.words(own, c, k, es, Nil{}, Nil{}, So.Out(two, vs, v), two, cs, s), +lo: Me2.Low(own, es, Bl.Call.below(c))) -> Empty:
+  +d = N.Entries.deep(es, S.Own.depth(own))
+  E.no.longer(Empty, Len(Bl.Call.below(c)), K.le.trans(1n+Len(Bl.Call.below(c)), d, Len(Bl.Call.below(c)), words.join(own, c, k, es, So.Out(two, vs, v), two, cs, s, T.D(vs, G.Join()), Ns.six.join(two, vs, v, Ns.written(two, vs, v, sz)), gets.join(n, Me.St{vs, bs}, l, e), w), lo))
