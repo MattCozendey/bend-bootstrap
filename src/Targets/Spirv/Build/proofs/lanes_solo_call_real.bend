@@ -37,9 +37,9 @@ def not(n: Nat) -> {Fl.State.run(n, Sn.Bs(), Re.Begin()) == Fl.Step.wrong{} : Fl
 def never() -> V.Never(Sn.Bs(), Re.Begin()):
   +n => not(n)
 
-def stands() -> Ca.Stands(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()):
-  Ca.enter(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), {==}, Re.arrives())
+def stands() -> Ca.Stands.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()):
+  Ca.fresh.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), Ca.entered(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), {==}, Re.arrives()))
 
-# ALL PREMISES
-def premises() -> V.Never(N.Prog.blocks(Ro.Prog()), Re.Begin()) & Gc.And(Ca.Stands(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Gc.And(S.Control.is(Re.Bs(), 0, 0), B.Runs(Fs.Vs(Ro.Cpu(6), 8n, 5), N.Prog.two(Ro.Prog()), Ro.Cpu(6), 5))):
+# ALL PREMISES, but that the program is in the buffer 3 (Code.there of lanes_boots.bend): lanes_x2_code.bend has that, for the code of the compiler
+def premises() -> V.Never(N.Prog.blocks(Ro.Prog()), Re.Begin()) & Gc.And(Ca.Stands.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Gc.And(S.Control.is(Re.Bs(), 0, 0), B.Runs(Fs.Vs(Ro.Cpu(6), 8n, 5), N.Prog.two(Ro.Prog()), Ro.Cpu(6), 5))):
   (never(), (stands(), (Re.at(0, 0, {==}), Fs.runs(Ro.Cpu(6), 8n, 5))))

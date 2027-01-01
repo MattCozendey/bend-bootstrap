@@ -89,7 +89,7 @@ def blank(+g: N.Prog, +cs: Mm.Buffers, +cs2: Mm.Buffers, +fw: A.Fits(N.Prog.two(
 # ------------
 
 # the loop stops right where control has the slices
-def halted(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +j: Nat, +ws: B.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +q: U32, +le: Gc.Le(1n+j, k), +l: {Tn.Loop(m, vs, cs) == Some{Me.St{ws, cs2}} : Mst()}, +cpu: S.Vars.cpu(ws, y), +st: S.Control.is(cs2, 0, q),
+def halted(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +j: Nat, +ws: B.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +q: U32, +le: Gc.Le(1n+j, k), +l: {Tn.Loop(m, vs, cs) == Some{Me.St{ws, cs2}} : Mst()}, +cpu: S.Vars.cpu(ws, y), +st: S.Control.is(cs2, 0, q),
   +e: Es.Same(N.Prog.two(X.Fixed.g(z)), cs, cs2), +kept: B.Kept(Tn.Asked(q), cs2), h: So.Begins(j, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, Tn.Asked(q), o, xs, y, cs2)) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   (((+c, +sl), +mem), f) = h
   +two = N.Prog.two(X.Fixed.g(z))
@@ -99,34 +99,34 @@ def halted(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(),
   +sh = Mo.shared(two, w, cs2, vw)
   +g5 = {Fs.writes(y, w, Fs.big(two, cs2, w, fw, vw)) : Fs.Wrote5(y, w)}
   +sv = Fs.links.saves(two, y, w, fw, g5)
-  Tw.way.of(z, b, k, o, s, xs, m, cs, uses, fw, wd, Inl{Fs.stops.of(j, k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, xs, m, cs, vs, w, ws, y, w, cs2, q, fw, g5, le, a, l, Mo.word(two, w, cs2, 0n, q, vw, {==}, st), Tn.same.refl(two, w), Mo.tail(two, cs, cs2, fw, e),
+  Tw.way.of(z, b, k, o, s, xs, m, cs, uses, co, fw, wd, Inl{Fs.stops.of(j, k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, xs, m, cs, vs, w, ws, y, w, cs2, q, fw, g5, le, a, l, Mo.word(two, w, cs2, 0n, q, vw, {==}, st), Tn.same.refl(two, w), Mo.tail(two, cs, cs2, fw, e),
     Mo.count(two, w, cs2, vw, sh, c), Mo.kept(Tn.Asked(q), two, w, cs2, vw, kept), blank(X.Fixed.g(z), cs, cs2, fw, e, wd, sl), rest(X.Fixed.g(z), cs, wd), Mo.memory(w, cs2, sh, mem), f(w)(vw), Ft.both(Ma.Machine.save(), two, ws, w, cs2, ws, Fs.Saves(y, w), fw, {==}, vw, Fs.save(y, ws, w, cpu, g5), sv), sv)})
 
 # what the rest of the loop gives, from cs2 on, with n passes left. w: the view of cs2
-def after(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +wd: Tw.Wide(N.Prog.two(X.Fixed.g(z)), cs), +ws: B.Vars(), +cs2: Mm.Buffers, +w: Mm.Buffers, +n: Nat, +j: Nat, +lk: Gc.Le(j, k), +l: {Tn.Loop(m, vs, cs) == Tn.Loop(n, ws, cs2) : Mst()}, +t: Fr.Tail(N.Prog.two(X.Fixed.g(z)), cs, cs2), +bw: So.Blank(w, N.Prog.two(X.Fixed.g(z))), +mem: B.Memory(w),
+def after(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +wd: Tw.Wide(N.Prog.two(X.Fixed.g(z)), cs), +ws: B.Vars(), +cs2: Mm.Buffers, +w: Mm.Buffers, +n: Nat, +j: Nat, +lk: Gc.Le(j, k), +l: {Tn.Loop(m, vs, cs) == Tn.Loop(n, ws, cs2) : Mst()}, +t: Fr.Tail(N.Prog.two(X.Fixed.g(z)), cs, cs2), +bw: So.Blank(w, N.Prog.two(X.Fixed.g(z))), +mem: B.Memory(w), +e3: {Mm.Buffers.at(w, 3) == Mm.Buffers.at(cs, 3) : Maybe<&2, Mm.Buffer>},
   h: Tn.After(j, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, o, xs, n, ws, w, cs2)) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   match h:
     case Inl{Tuple{+us, Tuple{+y, Tuple{+w3, Tuple{+cs3, Tuple{+q, Tuple{+i, Tuple{Tuple{+l3, Tuple{Tuple{_, +cpu}, Tuple{+st, Tuple{Tuple{sa, Tuple{+vw, t3}}, Tuple{c, Tuple{kept, le}}}}}}, wy}}}}}}}}:
       +two = N.Prog.two(X.Fixed.g(z))
       +g5 = {Fs.writes(y, w3, Fs.big(two, cs3, w3, fw, vw)) : Fs.Wrote5(y, w3)}
       +sv = Fs.links.saves(two, y, w3, fw, g5)
-      Tw.way.of(z, b, k, o, s, xs, m, cs, uses, fw, wd, Inl{Fs.stops.of(i, k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, xs, m, cs, vs, w, us, y, w3, cs3, q, fw, g5, K.le.trans(1n+i, j, k, le, lk), a, Equal.trans(Mst(), Tn.Loop(m, vs, cs), Tn.Loop(n, ws, cs2), Some{Me.St{us, cs3}}, l, l3), st, sa,
+      Tw.way.of(z, b, k, o, s, xs, m, cs, uses, co, fw, wd, Inl{Fs.stops.of(i, k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, xs, m, cs, vs, w, us, y, w3, cs3, q, fw, g5, K.le.trans(1n+i, j, k, le, lk), a, Equal.trans(Mst(), Tn.Loop(m, vs, cs), Tn.Loop(n, ws, cs2), Some{Me.St{us, cs3}}, l, l3), st, sa,
         Bh.both.trans(Nat.sub(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), Sl.Slice.links(two)), cs, cs2, cs3, Sl.Slice.links(two), t, t3), c, kept, bw, rest(X.Fixed.g(z), cs, wd), mem, wy, Ft.both(Ma.Machine.save(), two, us, w3, cs3, us, Fs.Saves(y, w3), fw, {==}, vw, Fs.save(y, us, w3, cpu, g5), sv), sv)})
     case Inr{Tuple{+us, Tuple{+y, Tuple{+w3, Tuple{+cs3, Tuple{+i, Tuple{+p, Tuple{Tuple{+l3, Tuple{rn, Tuple{Tuple{Tuple{+b1, +b2}, Tuple{+vw, +t3}}, Tuple{c, e}}}}, x}}}}}}}}:
       +two = N.Prog.two(X.Fixed.g(z))
       +t4 = {Bh.both.trans(Nat.sub(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), Sl.Slice.links(two)), cs, cs2, cs3, Sl.Slice.links(two), t, t3) : Fr.Tail(two, cs, cs3)}
-      Tw.way.of(z, b, k, o, s, xs, m, cs, uses, fw, wd, Inr{(us, (y, (w3, (cs3, (i, (p, ((Equal.trans(Mst(), Fs.Works(m, cs), Tn.Loop(m, vs, cs), Tn.Loop(p, us, cs3), Son.works(m, cs, vs, a), Equal.trans(Mst(), Tn.Loop(m, vs, cs), Tn.Loop(n, ws, cs2), Tn.Loop(p, us, cs3), l, l3)),
-        (rn, (((vw, t4), (Fs.blank(two, w, w3, b1, bw), Fr.rest(X.Fixed.g(z), 0, 0, 1n, cs, cs3, t4, (w3, vw), rest(X.Fixed.g(z), cs, wd)))), (Fs.memory(w, w3, b2, mem), (c, e))))), x)))))))})
+      Tw.way.of(z, b, k, o, s, xs, m, cs, uses, co, fw, wd, Inr{(us, (y, (w3, (cs3, (i, (p, ((Equal.trans(Mst(), Fs.Works(m, cs), Tn.Loop(m, vs, cs), Tn.Loop(p, us, cs3), Son.works(m, cs, vs, a), Equal.trans(Mst(), Tn.Loop(m, vs, cs), Tn.Loop(n, ws, cs2), Tn.Loop(p, us, cs3), l, l3)),
+        (rn, (((vw, (t4, Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w3, 3), Mm.Buffers.at(w, 3), Mm.Buffers.at(cs, 3), Tn.like.code(w, w3, b2), e3))), (Fs.blank(two, w, w3, b1, bw), Fr.rest(X.Fixed.g(z), 0, 0, 1n, cs, cs3, t4, (w3, vw), rest(X.Fixed.g(z), cs, wd)))), (Fs.memory(w, w3, Tn.like.sizes(w, w3, b2), mem), (c, e))))), x)))))))})
 
 # a Way from cs2 on
-def begins(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +ws: B.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +i: U32, +n: Nat, +j: Nat, +keep: Bool, +lk: Gc.Le(j, k), +l: {Tn.Loop(m, vs, cs) == Tn.Loop(n, ws, cs2) : Mst()}, +rn: B.Runs(ws, N.Prog.two(X.Fixed.g(z)), y, i), +le: Gc.Le(1n+U32.to_nat(i), n), +e: Es.Same(N.Prog.two(X.Fixed.g(z)), cs, cs2), +st: S.Control.is(cs2, 0, 0),
+def begins(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +ws: B.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +i: U32, +n: Nat, +j: Nat, +keep: Bool, +lk: Gc.Le(j, k), +l: {Tn.Loop(m, vs, cs) == Tn.Loop(n, ws, cs2) : Mst()}, +rn: B.Runs(ws, N.Prog.two(X.Fixed.g(z)), y, i), +le: Gc.Le(1n+U32.to_nat(i), n), +e: Es.Same(N.Prog.two(X.Fixed.g(z)), cs, cs2), +st: S.Control.is(cs2, 0, 0),
   +kept: B.Kept(keep, cs2), +c: B.Count.zero(cs2), +sl: So.Sliced(N.Prog.two(X.Fixed.g(z)), cs2), +mem: B.Memory(cs2), wy: So.Way(j, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, y, Fi.Slice(cs2, 0n, N.Prog.two(X.Fixed.g(z))))) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   +two = N.Prog.two(X.Fixed.g(z))
   +wd = {wide(X.Fixed.g(z), cs, cs2, fw, e, bl, sl) : Tw.Wide(two, cs)}
   +w = Fi.Slice(cs2, 0n, two)
   +vw = {Ze.view(cs2, two, fine(two, cs2, fw, sl)) : S.View.of(cs2, 0n, two, w)}
   +sh = Mo.shared(two, w, cs2, vw)
-  after(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, wd, ws, cs2, w, n, j, lk, l, Mo.tail(two, cs, cs2, fw, e), blank(X.Fixed.g(z), cs, cs2, fw, e, wd, sl), Mo.memory(w, cs2, sh, mem),
+  after(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, co, wd, ws, cs2, w, n, j, lk, l, Mo.tail(two, cs, cs2, fw, e), blank(X.Fixed.g(z), cs, cs2, fw, e, wd, sl), Mo.memory(w, cs2, sh, mem), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), Mm.Buffers.at(cs2, 3), Mm.Buffers.at(cs, 3), Fs.program(two, cs2, w, vw), Tn.like.code(cs, cs2, K.p2.snd(So.Behind.same(two, cs, cs2), Tn.Like(cs, cs2), e))),
     Tn.turns(j, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, o, xs, n, i, ws, y, w, cs2, keep, fw, le, rn, vw, Mo.word(two, w, cs2, 0n, 0, vw, {==}, st), Mo.kept(keep, two, w, cs2, vw, kept), Mo.count(two, w, cs2, vw, sh, c), wy))
 
 # The dispatch ends before the first call, without the slices
@@ -162,17 +162,17 @@ def stays(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), 
   +st2 = {Fs.moved(y, cs2, 0, q, Fs.near(y, cs2, 0, {==}, {==}, {==}, {==}, {==}, g5), st) : S.Control.is(u, 0, q)}
   +wi2 = {Fs.moved(y, cs2, G.Wait.wide(), 0, Fs.far(y, cs2, G.Wait.wide(), {==}, g5), wi) : S.Control.is(u, G.Wait.wide(), 0)}
   +kq = {(%Equal.sym(U32, Sv.Spirv.control(u, 0), q, Bh.control(u, 0, q, st2)) : {Tn.Asked(q) == X.Nonzero(_) : Bool}; {==}) : {Tn.Asked(q) == X.Nonzero(Sv.Spirv.control(u, 0)) : Bool}}
-  +bs = {K.p2.fst(So.Behind.same(two, cs, cs2), {Mz.Sizes(cs2) == Mz.Sizes(cs) : Tr.Tree<U32>}, e) : So.Behind.same(two, cs, cs2)}
+  +bs = {K.p2.fst(So.Behind.same(two, cs, cs2), Tn.Like(cs, cs2), e) : So.Behind.same(two, cs, cs2)}
   (ws, (u, (r, Inl{(1n+p, (le, Inr{(y, (Tn.Asked(q), ((((wi2, bf), (Fs.saved(y, cs2, g5), kq)), (Fs.kept.saves(Tn.Asked(q), y, cs2, g5, kept), (count.saves(y, cs2, g5, c), blanks(X.Fixed.g(z), y, cs, cs2, g5, Tw.sizes(m, cs, ws, u, r), bs, bl)))),
     Inr{((wi2, pl), +u2 => nr => f(u2)(Fs.back(Tn.Asked(q), two, y, cs2, u2, fw, g5, nr)))})))}))})))
 
-def halted.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), j: Nat, +ws: B.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +q: U32, +le: Gc.Le(1n+j, k), +l: {Tn.Loop(m, vs, cs) == Some{Me.St{ws, cs2}} : Mst()}, +cpu: S.Vars.cpu(ws, y), +st: S.Control.is(cs2, 0, q),
+def halted.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), j: Nat, +ws: B.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +q: U32, +le: Gc.Le(1n+j, k), +l: {Tn.Loop(m, vs, cs) == Some{Me.St{ws, cs2}} : Mst()}, +cpu: S.Vars.cpu(ws, y), +st: S.Control.is(cs2, 0, q),
   +e: Es.Same(N.Prog.two(X.Fixed.g(z)), cs, cs2), +c: So.Early.count(cs2), +kept: B.Kept(Tn.Asked(q), cs2), +bf: {b == False{} : Bool}, x: So.Early(j, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, Tn.Asked(q), o, xs, y, cs2)) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   match j le x:
     case 0n _ no:
       Bh.never(Tw.Out(z, b, k, o, s, xs, m, cs), no)
     case 1n++p +le Inl{h}:
-      halted(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, 1n+p, ws, y, cs2, q, le, l, cpu, st, e, kept, h)
+      halted(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, co, 1n+p, ws, y, cs2, q, le, l, cpu, st, e, kept, h)
     case 1n++p +le Inr{Tuple{Tuple{wi, pl}, f}}:
       stays(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, p, ws, y, cs2, q, le, l, cpu, st, e, c, kept, bf, wi, pl, Fs.writes(y, cs2, big(N.Prog.two(X.Fixed.g(z)), X.Fixed.g(z), cs, cs2, Es.size(N.Prog.two(X.Fixed.g(z)), cs, cs2, e), bl)), f)
 
@@ -183,26 +183,26 @@ def comes(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), 
   (+ws, (+u, (e, (+x, +q)))) = h
   (ws, (u, (e, Inr{(has, (Tw.halts(X.Fixed.g(z), X.Fixed.x(z), s, cs, u, x), Inr{(Equal.trans(MU(), Me.Read(u, 0, 52), Me.Read(cs2, 0, 52), Some{0}, q, wi), bf)}))})))
 
-def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +ws: B.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +i: U32, +n: Nat, +l: {Tn.Loop(m, vs, cs) == Tn.Loop(n, ws, cs2) : Mst()}, +rn: B.Runs(ws, N.Prog.two(X.Fixed.g(z)), y, i), +le: Gc.Le(1n+U32.to_nat(i), n), +e: Es.Same(N.Prog.two(X.Fixed.g(z)), cs, cs2), +has: {o == B.Says.has{} : B.Says},
+def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +ws: B.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +i: U32, +n: Nat, +l: {Tn.Loop(m, vs, cs) == Tn.Loop(n, ws, cs2) : Mst()}, +rn: B.Runs(ws, N.Prog.two(X.Fixed.g(z)), y, i), +le: Gc.Le(1n+U32.to_nat(i), n), +e: Es.Same(N.Prog.two(X.Fixed.g(z)), cs, cs2), +has: {o == B.Says.has{} : B.Says},
   +wi: S.Control.is(cs2, G.Wait.wide(), 0), +bf: {b == False{} : Bool}, h: So.Early.came(X.Fixed.g(z), X.Fixed.x(z), s, y, cs2)) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   ((+ro, +mem), f) = h
   +two = N.Prog.two(X.Fixed.g(z))
   +w = Fi.Slice(cs2, 0n, two)
   +vw = {Mo.view(cs2, two, fw, ro) : S.View.of(cs2, 0n, two, w)}
-  comes(z, b, k, o, s, xs, m, cs, cs2, has, wi, bf, Son.arrives.of(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, ws, y, w, cs2, i, n, uses, fw, Equal.trans(Mst(), Fs.Works(m, cs), Tn.Loop(m, vs, cs), Tn.Loop(n, ws, cs2), Son.works(m, cs, vs, a), l), rn, le, vw, Mo.tail(two, cs, cs2, fw, e),
+  comes(z, b, k, o, s, xs, m, cs, cs2, has, wi, bf, Son.arrives.of(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, ws, y, w, cs2, i, n, uses, Ca.there(X.Fixed.g(z), X.Fixed.x(z), cs, w, Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), Mm.Buffers.at(cs2, 3), Mm.Buffers.at(cs, 3), Fs.program(two, cs2, w, vw), Tn.like.code(cs, cs2, K.p2.snd(So.Behind.same(two, cs, cs2), Tn.Like(cs, cs2), e))), co), fw, Equal.trans(Mst(), Fs.Works(m, cs), Tn.Loop(m, vs, cs), Tn.Loop(n, ws, cs2), Son.works(m, cs, vs, a), l), rn, le, vw, Mo.tail(two, cs, cs2, fw, e),
     Mo.memory(w, cs2, Mo.shared(two, w, cs2, vw), mem), f(w)(vw)))
 
 # The loop
 # --------
 
-def goes(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +bf: {b == False{} : Bool}, h: Es.After(k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, o, xs, m, vs, cs)) -> Tw.Out(z, b, k, o, s, xs, m, cs):
+def goes(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, +bl: X.Blanks(X.Fixed.g(z), cs), uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +bf: {b == False{} : Bool}, h: Es.After(k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, o, xs, m, vs, cs)) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   match h:
     case Inl{Tuple{+ws, Tuple{+y, Tuple{+cs2, Tuple{+q, Tuple{+j, Tuple{Tuple{+l, Tuple{+cpu, Tuple{+st, Tuple{+e, Tuple{+c, Tuple{+kept, +le}}}}}}, x}}}}}}}:
-      halted.of(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, j, ws, y, cs2, q, le, l, cpu, st, e, c, kept, bf, x)
+      halted.of(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, co, j, ws, y, cs2, q, le, l, cpu, st, e, c, kept, bf, x)
     case Inr{Inl{Tuple{+ws, Tuple{+y, Tuple{+cs2, Tuple{+i, Tuple{+n, Tuple{+j, Tuple{+keep, Tuple{Tuple{Tuple{+l, Tuple{Tuple{+rn, +le}, Tuple{+e, +st}}}, Tuple{+kept, +lk}}, Tuple{Tuple{Tuple{+c, +sl}, +mem}, f}}}}}}}}}}}:
-      begins(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, ws, y, cs2, i, n, j, keep, lk, l, rn, le, e, st, kept, c, sl, mem, f(Fi.Slice(cs2, 0n, N.Prog.two(X.Fixed.g(z))))(Ze.view(cs2, N.Prog.two(X.Fixed.g(z)), fine(N.Prog.two(X.Fixed.g(z)), cs2, fw, sl))))
+      begins(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, co, ws, y, cs2, i, n, j, keep, lk, l, rn, le, e, st, kept, c, sl, mem, f(Fi.Slice(cs2, 0n, N.Prog.two(X.Fixed.g(z))))(Ze.view(cs2, N.Prog.two(X.Fixed.g(z)), fine(N.Prog.two(X.Fixed.g(z)), cs2, fw, sl))))
     case Inr{Inr{Tuple{+ws, Tuple{+y, Tuple{+cs2, Tuple{+i, Tuple{+n, Tuple{Tuple{Tuple{+l, Tuple{Tuple{+rn, +le}, Tuple{+e, _}}}, Tuple{_, Tuple{+has, Tuple{_, +wi}}}}, x}}}}}}}}:
-      came(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, ws, y, cs2, i, n, l, rn, le, e, has, wi, bf, x)
+      came(z, b, k, o, s, xs, m, cs, vs, fw, a, bl, uses, co, ws, y, cs2, i, n, l, rn, le, e, has, wi, bf, x)
 
 # The start
 # ---------
@@ -223,26 +223,26 @@ def sized(+g: N.Prog, +cs: Mm.Buffers, h: X.Blanks(g, cs)) -> Es.Sized(cs):
   (+n, (s, _)) = h
   (n, s)
 
-def from.way(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), +r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +x: S.Cpu, +keep: Bool, +wk: X.Wakes(True{}, x, N.Prog.two(X.Fixed.g(z)), cs),
+def from.way(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), +r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +x: S.Cpu, +keep: Bool, +wk: X.Wakes(True{}, x, N.Prog.two(X.Fixed.g(z)), cs),
   +st: S.Control.is(cs, 0, 0), +kept: B.Kept(keep, cs), +bl: X.Blanks(X.Fixed.g(z), cs), +c: B.Count.zero(cs), +sl: So.Sliced(N.Prog.two(X.Fixed.g(z)), cs), +mem: B.Memory(cs), h: S.Placed(x) & So.Way(k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, Fi.Slice(cs, 0n, N.Prog.two(X.Fixed.g(z))))) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   (p, wy) = h
   +two = N.Prog.two(X.Fixed.g(z))
-  begins(z, b, k, o, s, xs, m, cs, Fs.Vs(x, two, n), fw, load(x, two, n, cs, wk, p, r2, r4), bl, uses, Fs.Vs(x, two, n), x, cs, n, m, k, keep, K.le.refl(k), {==}, Fs.runs(x, two, n), le, Es.same.refl(two, cs, sized(X.Fixed.g(z), cs, bl)), st, kept, c, sl, mem, wy)
+  begins(z, b, k, o, s, xs, m, cs, Fs.Vs(x, two, n), fw, load(x, two, n, cs, wk, p, r2, r4), bl, uses, co, Fs.Vs(x, two, n), x, cs, n, m, k, keep, K.le.refl(k), {==}, Fs.runs(x, two, n), le, Es.same.refl(two, cs, sized(X.Fixed.g(z), cs, bl)), st, kept, c, sl, mem, wy)
 
-def early.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), +r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +x: S.Cpu, +keep: Bool, +bf: {b == False{} : Bool},
+def early.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), +r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +x: S.Cpu, +keep: Bool, +bf: {b == False{} : Bool},
   +wk: X.Wakes(True{}, x, N.Prog.two(X.Fixed.g(z)), cs), +st: S.Control.is(cs, 0, 0), +kept: B.Kept(keep, cs), +ct: So.Early.count(cs), +bl: X.Blanks(X.Fixed.g(z), cs), h: So.Early(k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, cs)) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   match k h:
     case 0n no:
       Bh.never(Tw.Out(z, b, 0n, o, s, xs, m, cs), no)
     case 1n++p Inl{Tuple{Tuple{Tuple{+c, +sl}, +mem}, f}}:
       +two = N.Prog.two(X.Fixed.g(z))
-      from.way(z, b, 1n+p, o, s, xs, m, cs, n, uses, fw, le, r2, r4, x, keep, wk, st, kept, bl, c, sl, mem, Fs.placed(1n+p, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, Fi.Slice(cs, 0n, two), f(Fi.Slice(cs, 0n, two))(Ze.view(cs, two, fine(two, cs, fw, sl)))))
+      from.way(z, b, 1n+p, o, s, xs, m, cs, n, uses, co, fw, le, r2, r4, x, keep, wk, st, kept, bl, c, sl, mem, Fs.placed(1n+p, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, Fi.Slice(cs, 0n, two), f(Fi.Slice(cs, 0n, two))(Ze.view(cs, two, fine(two, cs, fw, sl)))))
     case 1n++p Inr{Tuple{Tuple{+wi, +pl}, f}}:
       +two = N.Prog.two(X.Fixed.g(z))
-      goes(z, b, 1n+p, o, s, xs, m, cs, Fs.Vs(x, two, n), fw, load(x, two, n, cs, wk, pl, r2, r4), bl, uses, bf, Es.turns(1n+p, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, o, xs, m, n, Fs.Vs(x, two, n), x, cs, keep, le, Fs.runs(x, two, n), st, kept, ct, sized(X.Fixed.g(z), cs, bl), Inr{((wi, pl), f)}))
+      goes(z, b, 1n+p, o, s, xs, m, cs, Fs.Vs(x, two, n), fw, load(x, two, n, cs, wk, pl, r2, r4), bl, uses, co, bf, Es.turns(1n+p, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, o, xs, m, n, Fs.Vs(x, two, n), x, cs, keep, le, Fs.runs(x, two, n), st, kept, ct, sized(X.Fixed.g(z), cs, bl), Inr{((wi, pl), f)}))
 
 # LEMMA. n: the turns after the first one, as the host wrote them
-def early(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), +r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()},
+def early(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), +r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()},
   h: X.Ahead.early(True{}, b, k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, xs, cs)) -> Tw.Out(z, b, k, o, s, xs, m, cs):
   (+x, (+keep, ((((_, bf), (wk, st)), (kept, (ct, bl))), e))) = h
-  early.of(z, b, k, o, s, xs, m, cs, n, uses, fw, le, r2, r4, x, keep, bf, wk, st, kept, ct, bl, e)
+  early.of(z, b, k, o, s, xs, m, cs, n, uses, co, fw, le, r2, r4, x, keep, bf, wk, st, kept, ct, bl, e)
