@@ -53,20 +53,24 @@ def Count(b: U32) -> U32:
     case _:
       38
 
+# the lane asks for pages of the memory
+def Wants(+v: Mm.Buffers) -> Data:
+  Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 1))
+
 # the program asked for y more pages of the buffer b, which has p. Now there are q: p, or at least p + y, and no more than Md.Cap(most). The answer is in the words 4 and 5, and in the word that counts the pages of b
-# (Owner.start of ../../Machine/group.bend)
+# (Owner.start of ../../Machine/group.bend). The first module has no Owner.start: there this word stays, and the program writes it in the next turn (Grow.put of ../../Code/impl.bend)
 def Granted(+most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Hp.Ex(U32, b => Hp.Ex(U32, y => Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Gc.Alt({b == 1 : U32}, {b == 2 : U32}), Gc.And(S.Control.is(v, 3, b), S.Control.is(v, 4, y))),
-    Gc.And(Gc.And(Pages(v, b, p), Pages(w, b, q)), Gc.And(Gc.And(S.Control.is(w, 4, q), Gc.And(S.Control.is(w, 5, 0), S.Control.is(w, Count(b), q))),
+    Gc.And(Gc.And(Pages(v, b, p), Pages(w, b, q)), Gc.And(Gc.And(S.Control.is(w, 4, q), Gc.And(S.Control.is(w, 5, 0), Gc.Alt(S.Control.is(w, Count(b), q), Word.same(v, w, Count(b))))),
       Gc.And({U32.is_le(q, Md.Cap(most)) == True{} : Bool}, Gc.Alt({p == q : U32}, Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q)))))))))))
 
-# What the host puts, beside N.Break.puts. A lane with a host: when the program asked, Granted. The memory may get longer although it did not ask, and then the word 34 has how many pages there are. The arrays get longer only when it
+# What the host puts, beside N.Break.puts. A lane with a host: when the program asked, Granted. The memory may get longer although it did not ask, and then the word 34 has how many pages there are; it stays only when the program asked for the memory. The arrays get longer only when it
 # asked for them. A lane without a host gets the answer 0, and its counts stay
 def Answers(host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match host:
     case True{}:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Granted(most, v, w)), Gc.And(Gc.Alt(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 2)), Gc.And(Size.same(v, w, 2), Word.same(v, w, 38))),
-        Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, 1, p), Pages(w, 1, q)), Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(Word.same(v, w, 34), S.Control.is(w, 34, q))), Gc.And(S.Control.is(w, 34, q), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(most)) == True{} : Bool}))))))))
+        Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, 1, p), Pages(w, 1, q)), Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(Word.same(v, w, 34), S.Control.is(w, 34, q))), Gc.And(Gc.Alt(S.Control.is(w, 34, q), Gc.And(Wants(v), Word.same(v, w, 34))), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(most)) == True{} : Bool}))))))))
     case False{}:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.same(v, w, 34), Word.same(v, w, 38)))
 
@@ -131,10 +135,6 @@ def Words.like(n: Nat, +asked: Bool, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffer
       Unit
     case 1n++p:
       Gc.And(Gc.Alt({Free(Gr.U(p), asked, waits) == True{} : Bool}, Word.same(m, v, Gr.U(p))), Words.like(p, asked, waits, m, v))
-
-# the lane asks for pages of the memory
-def Wants(+v: Mm.Buffers) -> Data:
-  Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 1))
 
 # With a host, the lane has no fewer pages of the memory than the model. Its word 34 is the one of the model, or a number of pages between the two: so a program that finds the number of its pages in the model finds that of the lane
 # after the model gave as many. While the lane asks for more, the word is not said: the answer comes before a turn that reads it. The arrays have as many pages in both, and the word 38 of the lane says how many, or it is the one of the
