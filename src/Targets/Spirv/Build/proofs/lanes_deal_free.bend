@@ -240,7 +240,17 @@ def no.cat(+xs: T.Nats(), +ys: T.Nats(), +i: Nat, +a: No(S.Nats.has(xs, i)), +b:
   %Equal.sym(Bool, S.Nats.has(L.On(xs, ys), i), Bool.or(S.Nats.has(xs, i), S.Nats.has(ys, i)), De.has.on(xs, ys, i)) : {_ == False{} : Bool}
   Fo.no.join(S.Nats.has(xs, i), S.Nats.has(ys, i), a, b)
 
-def free(+ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +xs: List<&2, U32>, +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +l: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +f: @+j: Nat -> S.Yes(S.Nats.has(N.Tasks.open(ts), j)) -> No(S.Nats.has(S.Said.ids(ss), j)) -> {W.Is.lost(bs, j) == False{} : Bool},
+# the state before the dispatch, on a turn that we do not name
+def Was(+ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers) -> Data:
+  Hp.Ex(Maybe<&2, N.Far>, fr => Hp.Ex(N.Prog, g => Hp.Ex(Ss.Fix, q => Hp.Ex(Fl.Step, s => Hp.Ex(U32, r => Hp.Ex(U32, e => Hp.Ex(Nat, w => Hp.Ex(S.Cells, cs => Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
+    Gc.And(Sw.Small(N.Prog.two(g)), Gc.And(M.Whole(bs, 1), N.Body.far(fr, N.Turn{g, q, s, r, e, w}, w, S.All{ts, ss, ck}, cs, bs, m, p, k, c)))))))))))))))
+
+def was.not(+ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, +id: Nat, y: Was(ts, ss, ck, bs), +op: S.Yes(S.Nats.has(N.Tasks.open(ts), id)), +sa: No(S.Nats.has(S.Said.ids(ss), id))) -> {W.Is.lost(bs, id) == False{} : Bool}:
+  match y:
+    case Tuple{+fr, Tuple{+g, Tuple{+q, Tuple{+s, Tuple{+r, Tuple{+e, Tuple{+w, Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{+sm, Tuple{+wh, h}}}}}}}}}}}}}}:
+      not.lost(fr, g, q, s, r, e, w, S.All{ts, ss, ck}, cs, bs, m, p, k, c, sm, wh, h, id, op, sa)
+
+def free(+ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +xs: List<&2, U32>, +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +l: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +y: Was(ts, ss, ck, bs),
   h: T.Fact(T.See{xs, ts, cs, bs, two, b, S.Said.ids(ss)}, l, id, o, fs)) -> W.In(W.Free(S.All{ts, ss, ck}, W.Lost(S.All{ts, ss, ck}, bs)), S.Named{id, o}):
   match h:
     case Tuple{Tuple{+j, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{+own, Tuple{+p, Tuple{+as, Tuple{+more, +i}}}}}}}}}, Tuple{_, Tuple{_, +n}}}:
@@ -249,23 +259,23 @@ def free(+ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +xs: Li
       +no = {K.p2.fst(No(S.Nats.has(S.Tasks.owns(ts), id)), No(S.Nats.has(S.Said.ids(ss), id)), Fo.no.on(S.Tasks.owns(ts), S.Said.ids(ss), id, n)) : No(S.Nats.has(S.Tasks.owns(ts), id))}
       +ns = {K.p2.snd(No(S.Nats.has(S.Tasks.owns(ts), id)), No(S.Nats.has(S.Said.ids(ss), id)), Fo.no.on(S.Tasks.owns(ts), S.Said.ids(ss), id, n)) : No(S.Nats.has(S.Said.ids(ss), id))}
       De.in.tasks(ts, S.Task{own, S.Hand.runs{j}, p, es}, hd, S.Named{id, o}, i, De.in.entries(as, more, id, o, fs, hd, no.cat(S.Tasks.owns(ts), L.On(S.Said.ids(ss), W.Lost(S.All{ts, ss, ck}, bs)), id, no,
-        no.cat(S.Said.ids(ss), W.Lost(S.All{ts, ss, ck}, bs), id, ns, Lo.lost.no(S.Tasks.wants(ts), bs, id, f(id)(open.tasks(ts, own, S.Hand.runs{j}, p, es, id, i, open.entries(as, more, id, o, fs)))(ns))))))
+        no.cat(S.Said.ids(ss), W.Lost(S.All{ts, ss, ck}, bs), id, ns, Lo.lost.no(S.Tasks.wants(ts), bs, id, was.not(ts, ss, ck, bs, id, y, open.tasks(ts, own, S.Hand.runs{j}, p, es, id, i, open.entries(as, more, id, o, fs)), ns))))))
 
-def ins(gs: T.Gots(), +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +xs: List<&2, U32>, +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +lo: Nat, +hi: Nat, +f: @+j: Nat -> S.Yes(S.Nats.has(N.Tasks.open(ts), j)) -> No(S.Nats.has(S.Said.ids(ss), j)) -> {W.Is.lost(bs, j) == False{} : Bool},
+def ins(gs: T.Gots(), +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +xs: List<&2, U32>, +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +lo: Nat, +hi: Nat, +y: Was(ts, ss, ck, bs),
   h: T.Facts(gs, T.See{xs, ts, cs, bs, two, b, S.Said.ids(ss)}, lo, hi)) -> De.Ins(gs, W.Free(S.All{ts, ss, ck}, W.Lost(S.All{ts, ss, ck}, bs))):
   match gs h:
     case Nil{} _:
       Unit{}
     case Con{T.Got{+l, +id, +o, +fs}, +rest} Tuple{_, Tuple{a, k}}:
-      (free(ts, ss, ck, xs, cs, bs, two, b, l, id, o, fs, f, a), ins(rest, ts, ss, ck, xs, cs, bs, two, b, 1n+l, hi, f, k))
+      (free(ts, ss, ck, xs, cs, bs, two, b, l, id, o, fs, y, a), ins(rest, ts, ss, ck, xs, cs, bs, two, b, 1n+l, hi, y, k))
 
 # the first lane takes one only when it had no task
 def lanes.rest(+t: S.Task, +rest: T.Tasks(), h: No(S.Nats.has(S.Tasks.lanes(Con{t, rest}), 0n))) -> No(S.Nats.has(S.Tasks.lanes(rest), 0n)):
   match t h:
     case S.Task{_, S.Hand.runs{+l}, _, _} h:
-      K.p2.snd(No(Nat.is_eq(0n, l)), No(S.Nats.has(S.Tasks.lanes(rest), 0n)), Fo.no.on([l], S.Tasks.lanes(rest), 0n, h))
+      K.p2.snd(No(S.Nats.has([l], 0n)), No(S.Nats.has(S.Tasks.lanes(rest), 0n)), Fo.no.on([l], S.Tasks.lanes(rest), 0n, h))
     case S.Task{_, S.Hand.leaves{+l}, _, _} h:
-      K.p2.snd(No(Nat.is_eq(0n, l)), No(S.Nats.has(S.Tasks.lanes(rest), 0n)), Fo.no.on([l], S.Tasks.lanes(rest), 0n, h))
+      K.p2.snd(No(S.Nats.has([l], 0n)), No(S.Nats.has(S.Tasks.lanes(rest), 0n)), Fo.no.on([l], S.Tasks.lanes(rest), 0n, h))
     case S.Task{_, S.Hand.left{}, _, _} h:
       h
     case S.Task{_, S.Hand.parks{}, _, _} h:
@@ -279,3 +289,14 @@ def idle(gs: T.Gots(), +t: S.Task, +rest: T.Tasks(), +xs: List<&2, U32>, +cs: S.
       Inr{lanes.rest(t, rest, n)}
     case Con{T.Got{1n++l, _, _, _}, +more} Tuple{_, Tuple{_, k}}:
       Inl{De.past(more, T.See{xs, Con{t, rest}, cs, bs, two, b, vs}, 1n+l, hi, k)}
+
+# FACT begun: from the state a0 to the state a of the dispatch is one step, or none
+def begun(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +a0: S.All, +a: S.All, +r: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +n: Nat, +o: S.All.once(a), h: Op.Comes(a0, a, bs, two, b, n),
+  y: @+ts: T.Tasks() -> @+ss: List<&2, S.Said> -> @+ck: Maybe<&2, Ss.Call> -> {a0 == S.All{ts, ss, ck} : S.All} -> Was(ts, ss, ck, bs)) -> Gc.Alt({a == a0 : S.All}, Hp.Ex(Bool, m => W.Moved(m, N.Turn{g, x, s, r0, e, w}, a0, r, bs, a, r, bs))):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{Tuple{+t, Tuple{+rest, Tuple{+ss, Tuple{+ck, Tuple{+gs, Tuple{+xs, Tuple{+cs, Tuple{+ea, Tuple{+eb, +f}}}}}}}}}}:
+      +v = {T.See{xs, Con{t, rest}, cs, bs, two, U32.is_eq(N.Other(b), 1), S.Said.ids(ss)} : T.See}
+      Inr{(%Equal.sym(S.All, a0, S.All{Con{t, rest}, ss, ck}, ea) : Hp.Ex(Bool, m => W.Moved(m, N.Turn{g, x, s, r0, e, w}, _, r, bs, a, r, bs)); (%Equal.sym(S.All, a, S.All{V.With(t, gs, rest), ss, ck}, eb) : Hp.Ex(Bool, m => W.Moved(m, N.Turn{g, x, s, r0, e, w}, S.All{Con{t, rest}, ss, ck}, r, bs, _, r, bs));
+        De.deal(g, x, s, r0, e, w, t, gs, rest, ss, ck, r, bs, (%eb : S.All.once(_); o), ins(gs, Con{t, rest}, ss, ck, xs, cs, bs, two, U32.is_eq(N.Other(b), 1), 0n, n, y(Con{t, rest})(ss)(ck)(ea), f), idle(gs, t, rest, xs, cs, bs, two, U32.is_eq(N.Other(b), 1), S.Said.ids(ss), 0n, n, f), De.takes(gs, v, 0n, n, f))))}
