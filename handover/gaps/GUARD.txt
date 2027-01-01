@@ -33,6 +33,28 @@ QUESTION 2 (not shown false: main decides)
   COST    yes: the path of the brief goes on. Who uses the law has Goal of lanes_kept_next.bend, where this case is the first one, and ends there too.
           no: one more law for the wrong case: a walk over the code of each function of the runtime and of each block, with what its words may be. It is a package of its own.
 
-OTHER   none so far
-MINE    five laws in lanes_hops_asked_law.bend, all open: Sets.law and Zero.law (a helper), Ends.law and Count.law (the first lane), Frames.law (each lane). FACT asked there makes the whole law, with Fits, from them.
+STOPPED (main ended the work; Asked.law is NOT proven, the five laws are open)
+
+ANSWERS of main
+  GAP 1       yes: Fits goes behind Regs.start in Asked.law. NOT DONE: lanes_hops_asked.bend has the old text, which is false. Guard.law of WALKS takes the premise too.
+  QUESTION 2  yes, number 59: the law may end in Wn.Block(x, c). NOT DONE: neither Asked.law nor the five laws have this case.
+  Not done too: compare Fits with the clause of ENTERS, end + (end - old) <= 2^29 words, so that one clause serves both; the words that N.Helper.far has to say (number 41); the parts of the numbers 46 (Made) and 55 (WORDS).
+
+PROVEN (each file judged by our solver, 0 refused, 0 unknown; no law of the five follows from them alone)
+  lanes_hops_asked_shut.bend   124 found. Two rules q0 and q with the same marks: where the run keeps q0, and q0 shuts the words of the part (Bars), the run with q passes Walk. For the parts zero and count only. It replaces the engine that needed More(q0, q), which is false for the rules below
+  lanes_hops_asked_bars.bend   14 found. Tally(s) is the place w of the lane, and Kb.Rule of lanes_kept_behind.bend shuts w and 959 + w
+  lanes_hops_asked_walk.bend   38 found. The parts, and how they join
+  lanes_hops_asked_law.bend    18 found. The whole law from the five
+
+WHAT IS LEFT, from reading, not judged
+  Count  a call with room (Kb.Roomy): Kb.next gives a run that keeps Kb.Rule to the next call jd, and passes of lanes_hops_asked_shut.bend makes it a Walk up to jd. Left: the stop j of the law against jd. Both ways are chains of hops (Tu.Near.call) from one start.
+         j at or before the end of the walk is a shorter Walk; a j behind jd has to be refuted: the function at jd is in N.Fns, and the one before it is that of the call, which is not the collector (Wb.Far in Kr.Goal, Bl.Without).
+         lanes_limit_left.bend: less says that a hop takes one step. Fewer than b steps: Kb.next says nothing there, so a lemma on more steps is needed.
+         a call that collects: open.law of seen_law/again_law.bend, and that Collect.code stores a num at the count.
+  Zero   the two count words as in Count. The word 0 is open: Kr.Rule and Kb.Rule let a lane store it. Only Rt.output does so, and its code ends there. Ways: a rule that shuts 0 through the seen_law files, or a lemma that the run does not depend on the word 0
+  Sets, Ends  block code has no Ins.set; the functions of the runtime need a bound of each register, from Fits
+  Frames      the cells are where the rule allows a store; the last word of a jump needs the trees of the call
+
+OTHER   none
+MINE    the five laws in lanes_hops_asked_law.bend, all open: Sets.law and Zero.law (a helper), Ends.law and Count.law (the first lane), Frames.law (each lane). FACT asked there makes the whole law, with Fits, from them.
 CLOSED  0 of 1. With GAP 1 in the text I know no other counterexample. I read for: the first lane, a helper, Rt.output, a call without words, a collection on the way, arrays.
