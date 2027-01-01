@@ -152,10 +152,10 @@ def choice.no(+b: Bool, +c: Maybe<&2, Nat>, +p: Nat, +z: X.Fixed, +o: Br.Says, +
       Inl{(k, (u, Inl{x}))}
     case Inl{Tuple{+k, Tuple{u, Inr{Tuple{+x, Tuple{+keep, Tuple{+start, Tuple{Tuple{Tuple{Tuple{w, _}, r}, r2}, e}}}}}}}}:
       Inl{(k, (u, Inr{(x, (keep, (start, ((((w, {==}), r), r2), e))))}))}
-    case Inr{Tuple{a, Tuple{x, Inl{y}}}}:
-      Inr{(a, (x, Inl{y}))}
-    case Inr{Tuple{a, Tuple{x, Inr{Tuple{Tuple{w, _}, y}}}}}:
-      Inr{(a, (x, Inr{((w, {==}), y)}))}
+    case Inr{Tuple{a, Tuple{x, Tuple{five, Inl{y}}}}}:
+      Inr{(a, (x, (five, Inl{y})))}
+    case Inr{Tuple{a, Tuple{x, Tuple{five, Inr{Tuple{Tuple{w, _}, y}}}}}}:
+      Inr{(a, (x, (five, Inr{((w, {==}), y)})))}
 
 def choice.any(+b: Bool, +b1: Bool, +c: Maybe<&2, Nat>, +p: Nat, +z: X.Fixed, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Mm.Buffers, +w: X.Wide(m), h: X.Middle(False{}, b, c, p, z, o, s, xs, m)) -> X.Middle(False{}, b1, c, p, z, o, s, xs, m):
   match h:
@@ -163,9 +163,9 @@ def choice.any(+b: Bool, +b1: Bool, +c: Maybe<&2, Nat>, +p: Nat, +z: X.Fixed, +o
       Inl{(k, (u, Inl{x}))}
     case Inl{Tuple{+k, Tuple{u, Inr{Tuple{+x, Tuple{+keep, Tuple{+start, Tuple{Tuple{Tuple{Tuple{n, _}, r}, r2}, e}}}}}}}}:
       narrow(m, X.Middle(False{}, b1, c, p, z, o, s, xs, m), n, w)
-    case Inr{Tuple{a, Tuple{x, Inl{y}}}}:
-      Inr{(a, (x, Inl{y}))}
-    case Inr{Tuple{a, Tuple{x, Inr{Tuple{Tuple{n, _}, y}}}}}:
+    case Inr{Tuple{a, Tuple{x, Tuple{five, Inl{y}}}}}:
+      Inr{(a, (x, (five, Inl{y})))}
+    case Inr{Tuple{a, Tuple{x, Tuple{five, Inr{Tuple{Tuple{n, _}, y}}}}}}:
       narrow(m, X.Middle(False{}, b1, c, p, z, o, s, xs, m), n, w)
 
 # LEMMA: the state is there for the choice after the answer too

@@ -66,12 +66,12 @@ def After(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +vs: B.Vars(), +v: Mm.B
 def lift.past(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +l: Tn.Mst(), +v: Mm.Buffers, +cs: Mm.Buffers, +l1: Tn.Mst(), +v1: Mm.Buffers, +cs1: Mm.Buffers, +e: {l == l1 : Tn.Mst()}, +b: Tn.Same(N.Prog.two(g), v, v1), +wi: Ca.Wide(v, v1), +lk: Tn.Like(cs, cs1), +t: Fr.Tail(N.Prog.two(g), cs, cs1), h: Past(g, fx, s, l1, v1, cs1)) ->
   Past(g, fx, s, l, v, cs):
   (+ws, (+y, (+w, (+cs2, (+n, ((+e1, (rn, (st, ((+a, (+wa, +la)), r)))), o)))))) = h
-  (ws, (y, (w, (cs2, (n, ((Equal.trans(Tn.Mst(), l, l1, Tn.Loop(n, ws, cs2), e, e1), (rn, (st, ((Tn.same.then(N.Prog.two(g), v, v1, w, b, a), (Equal.trans(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(v1, 0, 52), Me.Read(v, 0, 52), wa, wi), Tn.like.then(cs, cs1, cs2, lk, la))), Tn.held.then(N.Prog.two(g), cs, cs1, cs2, w, t, r))))), o))))))
+  (ws, (y, (w, (cs2, (n, ((Equal.trans(Tn.Mst(), l, l1, Tn.Loop(n, ws, cs2), e, e1), (rn, (st, ((Tn.same.then(N.Prog.two(g), v, v1, w, b, a), (Ca.wide.then(v, v1, w, wi, wa), Tn.like.then(cs, cs1, cs2, lk, la))), Tn.held.then(N.Prog.two(g), cs, cs1, cs2, w, t, r))))), o))))))
 
 def lift.on(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +us: B.Vars(), +v1: Mm.Buffers, +cs1: Mm.Buffers, +e: {Tn.Loop(1n+m, vs, cs) == Tn.Loop(m, us, cs1) : Tn.Mst()}, +b: Tn.Same(N.Prog.two(g), v, v1), +wi: Ca.Wide(v, v1), +t: Fr.Tail(N.Prog.two(g), cs, cs1),
   h: Halted(g, fx, s, m, us, v1, cs1)) -> Halted(g, fx, s, 1n+m, vs, v, cs):
   (+ws, (+y, (+w, (+cs2, (+q, ((+l, (+c, (+st, ((+a, +wa), r)))), n)))))) = h
-  (ws, (y, (w, (cs2, (q, ((Equal.trans(Tn.Mst(), Tn.Loop(1n+m, vs, cs), Tn.Loop(m, us, cs1), Some{Me.St{ws, cs2}}, e, l), (c, (st, ((Tn.same.then(N.Prog.two(g), v, v1, w, b, a), Equal.trans(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(v1, 0, 52), Me.Read(v, 0, 52), wa, wi)), Tn.held.then(N.Prog.two(g), cs, cs1, cs2, w, t, r))))), n))))))
+  (ws, (y, (w, (cs2, (q, ((Equal.trans(Tn.Mst(), Tn.Loop(1n+m, vs, cs), Tn.Loop(m, us, cs1), Some{Me.St{ws, cs2}}, e, l), (c, (st, ((Tn.same.then(N.Prog.two(g), v, v1, w, b, a), Ca.wide.then(v, v1, w, wi, wa)), Tn.held.then(N.Prog.two(g), cs, cs1, cs2, w, t, r))))), n))))))
 
 def lift(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +us: B.Vars(), +v1: Mm.Buffers, +cs1: Mm.Buffers, +e: {Tn.Loop(1n+m, vs, cs) == Tn.Loop(m, us, cs1) : Tn.Mst()}, +b: Tn.Same(N.Prog.two(g), v, v1), +wi: Ca.Wide(v, v1), +lk: Tn.Like(cs, cs1), +t: Fr.Tail(N.Prog.two(g), cs, cs1),
   h: After(g, fx, s, m, us, v1, cs1)) -> After(g, fx, s, 1n+m, vs, v, cs):
@@ -142,30 +142,36 @@ def turns(m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), 
 def Halts(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +cs: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, w => Gc.And(Ca.Stands(g, fx, s, z, w), Gc.And(Fs.Wrote5(z, w), Gc.And(S.View.of(u, 0n, N.Prog.two(g), Fs.Saves(z, w)), Gc.And(Fr.Tail(N.Prog.two(g), cs, u), Hp.Ex(U32, q => Gc.And(S.Control.is(w, 0, q), Ca.Pages(q, w)))))))))
 
-def Gives(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers) -> Type:
-  Sigma<B.Vars(), ws => Sigma<Mm.Buffers, u => {Fs.Run(m, cs) == Some{Me.St{ws, u}} : Tn.Mst()} & Halts(g, fx, s, cs, u)>>
-
 # the turn ended in the dispatch, and the lane goes on from there. u0: the buffers some time in the dispatch before that
 def Passes(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +u0: Mm.Buffers) -> Type:
   Sigma<Mm.Buffers, v => Gc.And(S.View.of(u0, 0n, N.Prog.two(g), v), Gc.And(Fr.Tail(N.Prog.two(g), cs, u0), Fs.Shares(v, cs))) & Past(g, fx, s, Fs.Works(m, cs), v, u0)>
 
-# as Gives, and the word Ca.Wide is that of u0, some time in the dispatch
+# the lane is still behind the call at the end of the dispatch, and the words of Ca.Wide are those of u0, some time in it
 def Stood(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +u0: Mm.Buffers) -> Type:
   Sigma<B.Vars(), ws => Sigma<Mm.Buffers, u => {Fs.Run(m, cs) == Some{Me.St{ws, u}} : Tn.Mst()} & Gc.And(Halts(g, fx, s, cs, u), Ca.Wide(u0, u))>>
 
-def stood(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +u0: Mm.Buffers, h: Stood(g, fx, s, m, cs, u0)) -> Gives(g, fx, s, m, cs):
-  (+ws, (+u, (e, (a, _)))) = h
-  (ws, (u, (e, a)))
+# the words of Ca.Wide in the view of the first lane
+def viewed(+two: Nat, +v: Mm.Buffers, +cs: Mm.Buffers, +h: S.View.of(cs, 0n, two, v)) -> Ca.Wide(cs, v):
+  (Ft.inside(v, cs, Sl.Slice.size(two), 52n, K.lt.le.lt(52n, 53n, Sl.Slice.size(two), {==}, {==}), h), Ft.inside(v, cs, Sl.Slice.size(two), 5n, K.lt.le.lt(5n, 6n, Sl.Slice.size(two), {==}, {==}), h))
 
-# a word in the view of the first lane
-def viewed(+two: Nat, +v: Mm.Buffers, +cs: Mm.Buffers, h: S.View.of(cs, 0n, two, v)) -> {Me.Read(v, 0, 52) == Me.Read(cs, 0, 52) : Ca.Mu()}:
-  Ft.inside(v, cs, Sl.Slice.size(two), 52n, K.lt.le.lt(52n, 53n, Sl.Slice.size(two), {==}, {==}), h)
+# the high half of an answer is 0, as it was
+def five(+v: Mm.Buffers, +w: Mm.Buffers, e: Ca.Wide(v, w), h: S.Control.is(v, 5, 0)) -> S.Control.is(w, 5, 0):
+  (_, x) = e
+  Equal.trans(Ca.Mu(), Me.Read(w, 0, 5), Me.Read(v, 0, 5), Some{0}, x, h)
+
+def wide.zero(+v: Mm.Buffers, +w: Mm.Buffers, e: Ca.Wide(v, w), h: S.Control.is(v, 52, 0)) -> S.Control.is(w, 52, 0):
+  (x, _) = e
+  Equal.trans(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(v, 0, 52), Some{0}, x, h)
+
+def five.of(+v: Mm.Buffers, +w: Mm.Buffers, e: Ca.Wide(w, v), h: S.Control.is(v, 5, 0)) -> S.Control.is(w, 5, 0):
+  five(v, w, Ca.wide.back(w, v, e), h)
 
 # v0: the view of u0. w: the view at the end, before the lane saves. u: behind that
 def wide(+two: Nat, +y: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +v0: Mm.Buffers, +u0: Mm.Buffers, +g5: Fs.Wrote5(y, w), a: S.View.of(u0, 0n, two, v0), b: S.View.of(u, 0n, two, Fs.Saves(y, w)), +wi: Ca.Wide(v0, w)) -> Ca.Wide(u0, u):
-  Equal.trans(Ca.Mu(), Me.Read(u, 0, 52), Me.Read(w, 0, 52), Me.Read(u0, 0, 52),
-    Equal.sym(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(u, 0, 52), Equal.trans(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(Fs.Saves(y, w), 0, 52), Me.Read(u, 0, 52), K.p2.fst({Me.Read(w, 0, 52) == Me.Read(Fs.Saves(y, w), 0, 52) : Ca.Mu()}, Unit, Fs.words(1n, y, w, 52n, {==}, {==}, g5)), viewed(two, Fs.Saves(y, w), u, b))),
-    Equal.trans(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(v0, 0, 52), Me.Read(u0, 0, 52), wi, viewed(two, v0, u0, a)))
+  +x = Fs.Saves(y, w)
+  +s1 = {K.p2.fst({Me.Read(w, 0, 52) == Me.Read(x, 0, 52) : Ca.Mu()}, Unit, Fs.words(1n, y, w, 52n, {==}, {==}, g5)) : {Me.Read(w, 0, 52) == Me.Read(x, 0, 52) : Ca.Mu()}}
+  +s2 = {Fs.near(y, w, 5, {==}, {==}, {==}, {==}, {==}, g5) : {Me.Read(w, 0, 5) == Me.Read(x, 0, 5) : Ca.Mu()}}
+  Ca.wide.then(u0, v0, u, viewed(two, v0, u0, a), Ca.wide.then(v0, w, u, wi, Ca.wide.then(w, x, u, (Equal.sym(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(x, 0, 52), s1), Equal.sym(Ca.Mu(), Me.Read(w, 0, 5), Me.Read(x, 0, 5), s2)), Ca.wide.back(u, x, viewed(two, x, u, b)))))
 
 def saves(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +cs2: Mm.Buffers, +q: U32, +g5: Fs.Wrote5(y, w), +b: {Fs.Works(m, cs) == Some{Me.St{ws, cs2}} : Tn.Mst()}, +st: Gc.And(S.Control.is(w, 0, q), Ca.Pages(q, w)), t: Fr.Tail(N.Prog.two(g), cs, cs2), n: Ca.Stands(g, fx, s, y, w),
   +v0: Mm.Buffers, +u0: Mm.Buffers, +v0u: S.View.of(u0, 0n, N.Prog.two(g), v0), +wi: Ca.Wide(v0, w), h: Ft.Both(N.Prog.two(g), Me.Code.run(Ma.Machine.save(), 0, 0, 0, ws, cs2), cs2, ws, Fs.Saves(y, w))) -> Stood(g, fx, s, m, cs, u0):
@@ -213,7 +219,7 @@ def arrives.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +
     case Inl{x}:
       behind(g, fx, s, m, cs, ws, y, v, u, i, n, fw, e, rn, le, vw, t, sh, st, uses(n), x)
     case Inr{o}:
-      Inr{(v, ((vw, (t, sh)), (ws, (y, (v, (u, (n, ((e, (Inl{(i, (rn, le))}, (st, ((Tn.same.refl(N.Prog.two(g), v), ({==}, ({==}, {==}))), Tn.held.refl(N.Prog.two(g), u, v, vw))))), o))))))))}
+      Inr{(v, ((vw, (t, sh)), (ws, (y, (v, (u, (n, ((e, (Inl{(i, (rn, le))}, (st, ((Tn.same.refl(N.Prog.two(g), v), (({==}, {==}), ({==}, {==}))), Tn.held.refl(N.Prog.two(g), u, v, vw))))), o))))))))}
 
 def whole(+v: Mm.Buffers, +cs: Mm.Buffers, sh: Fs.Shares(v, cs), h: Mn.Whole(cs, 2)) -> Mn.Whole(v, 2):
   (_, (_, +s2)) = sh
@@ -238,9 +244,9 @@ def arrives(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws:
   arrives.of(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, st, x)
 
 # LAW. uses: of the law of a turn, for each number of them: the steps since the call and the passes that are left
-def comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w0: Nat, +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, g, fx, s), co: B.Code.there(g, fx, cs), wh: Mn.Whole(cs, 2), +fw: A.Fits(N.Prog.two(g)), h: Fs.Comes(o, g, fx, s, r, w0, m, cs)) -> Sigma<Mm.Buffers, u => Lasts(g, fx, s, m, cs, u)>:
-  (+ws, (+y, (+v, (+u, (+i, (+n, ((+e, ((rn, le), (((+vw, (+t, +sh)), _), (mm, _)))), a))))))) = h
-  (u, arrives(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, comes.home(g, fx, s, y, v, fw, home(g, fx, v, u, cs, vw, co, sh, mm, wh), came.zero(g, fx, s, y, v, a))))
+def comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w0: Nat, +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, g, fx, s), co: B.Code.there(g, fx, cs), wh: Mn.Whole(cs, 2), +fw: A.Fits(N.Prog.two(g)), h: Fs.Comes(o, g, fx, s, r, w0, m, cs)) -> Sigma<Mm.Buffers, u => S.Control.is(u, 5, 0) & Lasts(g, fx, s, m, cs, u)>:
+  (+ws, (+y, (+v, (+u, (+i, (+n, ((+e, ((rn, le), (((+vw, (+t, +sh)), _), (mm, (_, (_, (_, +f5))))))), a))))))) = h
+  (u, (five.of(v, u, viewed(N.Prog.two(g), v, u, vw), f5), arrives(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, comes.home(g, fx, s, y, v, fw, home(g, fx, v, u, cs, vw, co, sh, mm, wh), came.zero(g, fx, s, y, v, a)))))
 
 # A dispatch that begins behind a call
 # ------------------------------------

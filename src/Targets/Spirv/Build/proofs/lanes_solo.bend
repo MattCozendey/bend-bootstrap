@@ -44,12 +44,19 @@ def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 # The way
 # -------
 
-# a turn of the first module. It writes none of the words behind the machine. With a question the high half of the answer is 0: no program of the link writes that register, so it is 0 from the start on or since the last answer
+# the high half of an answer stays: no program of the link writes that register in the first module, so it is 0 from the start on
+def Five(+u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  {Me.Read(w, 0, 5) == Me.Read(u, 0, 5) : Maybe<&2, U32>}
+
+def five(+u: Mm.Buffers, +w: Mm.Buffers, e: Five(u, w), h: S.Control.is(u, 5, 0)) -> S.Control.is(w, 5, 0):
+  Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, 5), Me.Read(u, 0, 5), Some{0}, e, h)
+
+# a turn of the first module. It writes none of the words behind the machine
 def Way.turn(-P: B.Later(), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
   @+i: U32 -> @+vs: B.Vars() -> B.Runs(vs, two, z, i) ->
     Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
       Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}, Gc.And(B.Ran(ws, two, y, i, q),
-        Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), Gc.And(B.Count.zero(w), B.Kept(Bool.not(U32.is_eq(q, 0)), w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
+        Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), Gc.And(B.Count.zero(w), Five(u, w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
 
 # as B.Road.at. P: after an answer or a turn of the first module, R: after a turn of the lanes
 def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
@@ -107,7 +114,7 @@ def Early.turn(-P: B.Later(), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu,
   @+i: U32 -> @+vs: B.Vars() -> B.Runs(vs, two, z, i) ->
     Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
       Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}, Gc.And(B.Ran(ws, two, y, i, q),
-        Gc.And(S.Control.is(w, 0, q), Gc.And(Behind.same(two, u, w), Gc.And(Early.count(w), B.Kept(Bool.not(U32.is_eq(q, 0)), w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
+        Gc.And(S.Control.is(w, 0, q), Gc.And(Behind.same(two, u, w), Gc.And(Early.count(w), Five(u, w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
 
 # control has the slice of the first lane (Slice.pages of ../group.bend asks for it)
 def Roomy(+two: Nat, +v: Mm.Buffers) -> Data:
@@ -176,7 +183,7 @@ def Blank(+v: Mm.Buffers, +two: Nat) -> Data:
 # The first dispatch with many lanes comes next, and the program is k steps before its call. v: the slice of the first lane. r: the bank that the next dispatch reads, w: as if so many lanes had been in the last one. X1 asks for one: then r is 0, as all words are 0
 def Solo(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
   Sigma<Mm.Buffers, v => Sigma<S.Cpu, z => Sigma<Bool, keep => Gc.And(Gc.And(S.View.of(Mm.Buffers.settle(bs), 0n, N.Prog.two(g), v), Gc.And(S.Cpu.saved(z, v), S.Control.is(v, 0, 0))),
-    Gc.And(Gc.And(Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, Mm.Buffers.settle(bs))), Gc.And(B.Kept(keep, v), Gc.And(B.Memory(v), B.Count.zero(v))))) & Way(k, d, g, fx, s, keep, o, xs, z, v)>>>
+    Gc.And(Gc.And(Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, Mm.Buffers.settle(bs))), Gc.And(S.Control.is(v, 5, 0), Gc.And(B.Memory(v), B.Count.zero(v))))) & Way(k, d, g, fx, s, keep, o, xs, z, v)>>>
 
 # A Way is a Road
 # ---------------
@@ -366,5 +373,5 @@ def road(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool
 
 # LEMMA: before the first call the first module leaves Boots, with the epoch 0
 def switch(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +bs: Mm.Buffers, h: Solo(k, d, o, g, q, s, r, w, xs, bs)) -> B.Boots(True{}, k, d, o, N.Turn{g, q, s, r, 0, w}, xs, bs):
-  (+v, (+z, (+keep, (((x, (c, st)), (((y, (a, b)), t), (kept, (m, n)))), way)))) = h
-  ((v, (z, ((x, (c, (y, (m, n)))), ((st, ((0, (a, Inl{{==}})), Inl{(0, (b, {==}))})), (keep, (kept, road(k, d, g, q, s, keep, o, xs, z, v, way))))))), A.rest.to(N.Turn{g, q, s, r, 0, w}, g, r, 0, w, Mm.Buffers.settle(bs), t))
+  (+v, (+z, (+keep, (((x, (c, st)), (((y, (a, b)), t), (five, (m, n)))), way)))) = h
+  ((v, (z, ((x, (c, (y, (m, n)))), ((st, ((0, (a, Inl{{==}})), Inl{(0, (b, {==}))})), (keep, (Inr{five}, road(k, d, g, q, s, keep, o, xs, z, v, way))))))), A.rest.to(N.Turn{g, q, s, r, 0, w}, g, r, 0, w, Mm.Buffers.settle(bs), t))

@@ -41,6 +41,10 @@ import ./ins_step.bend as Is
 def Plain(o: Ma.Op) -> Data:
   Rl.Calm(Ma.Op.number(o))
 
+# the same for a jump to a function
+def Plain.any(o: Ma.Op) -> Data:
+  Rl.Calm.any(Ma.Op.number(o))
+
 def Calc.ok(c: Cd.Calc) -> Data:
   match c:
     case Cd.Calc{o, _, _}:
@@ -279,49 +283,49 @@ def dest.two(d: Is.ArgDest) -> Rl.Calm(Is.ArgDest.code2(d)):
     case Is.ArgDest.next{}:
       ({==}, {==})
 
-def jump.mark(z: Bool) -> Plain(Bg.Op.mark(Ma.Op.jump{}, z)):
+def jump.mark(z: Bool) -> Plain.any(Bg.Op.mark(Ma.Op.jump{}, z)):
   match z:
     case True{}:
       ({==}, {==})
     case False{}:
       ({==}, {==})
 
-def jump.same(+p: Ma.Op, h: Jm.Same(Ma.Op.jump{}, p)) -> Plain(p):
+def jump.same(+p: Ma.Op, h: Jm.Same(Ma.Op.jump{}, p)) -> Plain.any(p):
   (+z, e) = h
-  %Equal.sym(Ma.Op, p, Bg.Op.mark(Ma.Op.jump{}, z), e) : Plain(_)
+  %Equal.sym(Ma.Op, p, Bg.Op.mark(Ma.Op.jump{}, z), e) : Plain.any(_)
   jump.mark(z)
 
-def jump(+n: Re.Nums, +f: Cd.Word32) -> Plain(Re.Op.here(n, Ma.Op.jump{}, f)):
+def jump(+n: Re.Nums, +f: Cd.Word32) -> Plain.any(Re.Op.here(n, Ma.Op.jump{}, f)):
   jump.same(Re.Op.here(n, Ma.Op.jump{}, f), Jm.either(f, n, Ma.Op.jump{}, {==}))
 
-def jump_one.mark(z: Bool) -> Plain(Bg.Op.mark(Ma.Op.jump_one{}, z)):
+def jump_one.mark(z: Bool) -> Plain.any(Bg.Op.mark(Ma.Op.jump_one{}, z)):
   match z:
     case True{}:
       ({==}, {==})
     case False{}:
       ({==}, {==})
 
-def jump_one.same(+p: Ma.Op, h: Jm.Same(Ma.Op.jump_one{}, p)) -> Plain(p):
+def jump_one.same(+p: Ma.Op, h: Jm.Same(Ma.Op.jump_one{}, p)) -> Plain.any(p):
   (+z, e) = h
-  %Equal.sym(Ma.Op, p, Bg.Op.mark(Ma.Op.jump_one{}, z), e) : Plain(_)
+  %Equal.sym(Ma.Op, p, Bg.Op.mark(Ma.Op.jump_one{}, z), e) : Plain.any(_)
   jump_one.mark(z)
 
-def jump_one(+n: Re.Nums, +f: Cd.Word32) -> Plain(Re.Op.here(n, Ma.Op.jump_one{}, f)):
+def jump_one(+n: Re.Nums, +f: Cd.Word32) -> Plain.any(Re.Op.here(n, Ma.Op.jump_one{}, f)):
   jump_one.same(Re.Op.here(n, Ma.Op.jump_one{}, f), Jm.either(f, n, Ma.Op.jump_one{}, {==}))
 
-def jump_two.mark(z: Bool) -> Plain(Bg.Op.mark(Ma.Op.jump_two{}, z)):
+def jump_two.mark(z: Bool) -> Plain.any(Bg.Op.mark(Ma.Op.jump_two{}, z)):
   match z:
     case True{}:
       ({==}, {==})
     case False{}:
       ({==}, {==})
 
-def jump_two.same(+p: Ma.Op, h: Jm.Same(Ma.Op.jump_two{}, p)) -> Plain(p):
+def jump_two.same(+p: Ma.Op, h: Jm.Same(Ma.Op.jump_two{}, p)) -> Plain.any(p):
   (+z, e) = h
-  %Equal.sym(Ma.Op, p, Bg.Op.mark(Ma.Op.jump_two{}, z), e) : Plain(_)
+  %Equal.sym(Ma.Op, p, Bg.Op.mark(Ma.Op.jump_two{}, z), e) : Plain.any(_)
   jump_two.mark(z)
 
-def jump_two(+n: Re.Nums, +f: Cd.Word32) -> Plain(Re.Op.here(n, Ma.Op.jump_two{}, f)):
+def jump_two(+n: Re.Nums, +f: Cd.Word32) -> Plain.any(Re.Op.here(n, Ma.Op.jump_two{}, f)):
   jump_two.same(Re.Op.here(n, Ma.Op.jump_two{}, f), Jm.either(f, n, Ma.Op.jump_two{}, {==}))
 
 # An operand, at words of the memory that the rule allows
@@ -352,7 +356,7 @@ def seen(+ru: Rl.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +
 
 def fine(+ru: Rl.Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2), q: Does(Rl.Rule.zo(ru), n, x1, x2, y1, y2)) -> Rl.Fine(ru, two, pc, fp, alt, sp, acc, m):
   (+o, h) = q
-  Rl.fine.ins(ru, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, Rl.free(Rl.Rule.zo(ru), two, m, pc, fp, n, e, d, x1, x2, y1, y2, Mt.ins.got(two, Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2, i), o), Rl.cell.not(n, o), h(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(m))
+  Rl.fine.ins(ru, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, Rl.free(Rl.Rule.zo(ru), two, m, pc, fp, n, e, d, x1, x2, y1, y2, Mt.ins.got(two, Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2, i), o), Rl.cell.not(n, o), Rl.hops.can(ru, two, pc, fp, alt, sp, acc, m, n, e, d, x1, x2, y1, y2, Mt.ins.got(two, Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2, i), Rl.hop.is(ru, n, sp, o)), h(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(m))
 
 # the test Ma.Op.lt and the one that is not
 def less(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins(two, Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),
