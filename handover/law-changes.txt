@@ -876,3 +876,17 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     Why  Next.law counts the turn that does this return, and a walk goes on only from the word 0. The end comes from the machine after its steps, and there a question of the program may still be open: then the answer of the
          host is one more step of the same way, and the end is behind it.
     Who gives it: Turns.law. Who uses it: the step to the next call (Ca.Next.law).
+
+ J43 Follow.law of src/Targets/Spirv/Build/proofs/lanes_follow.bend: PROVEN (LEMMA follow of lanes_follow_law.bend). What of its text changed until then, beside I5, I6, J30, J40 and J41 (proofs only, nothing in frozen/):
+    a) First and group, the first act behind the way. old: nothing was said of it. new: group = True: at a mark of Rt.scan or Rt.slide it is the turn with the cells. group = False: it has a mark only when a cell is half moved.
+       Why  Ways.law uses Scan.law and Slide.law for a whole loop, so it has to choose which step the model does there.
+    b) Lots: behind the way the host gives as many pages as the program asked for, or the most that it has. old: it could give fewer, so the way behind was one that no real host has.
+    c) N.Stays of lanes_now.bend, a turn with a mark that stays in its function: LESS IS ALLOWED. It is at a mark of the model (Mk.At: the code word is 189 and the number 1 or 2), or it is the jump of a block (189, number 3).
+       Why  old: only the number of the mark was asked. Run: code word 445 = 189 + 256, number 1. The machine of the lane does Slide.bulk there and may write cells. For the model the mark is not there, it does a plain jump and writes nothing.
+    d) Sights in Turn.both: what the model sees in front of a turn is like the lane, but the lane may have another number in the word 34 when the turn does not touch it. old: it was like the lane in the word 34 too.
+       Why  Run: 34 = 1, one page, the program asks [4, _, _, 1, 1]. The host gives a page and writes 4 := 2 and 5 := 0, and 34 stays 1. The next turn asks again and does not read 34. The model writes 34 := 2 with the page that it takes.
+    e) Alike: in the slice only the words of Free may differ (1, 2, 6 to 10, 34, 38 and 46 to 49; 3 and 4 when no question is open and, for 4, no answer waits; 5 when no answer waits), and behind a question the model has 65536 in the count word (Untold): no turn may read it before the program writes it. Pages.like: the lane has as many
+       pages as the model or more, and its count word may be between the two (Wants: while it asks for the memory).
+    f) Over(c, 3): the run behind the way may also end because the machine says a request. No step of a lane does that.
+    g) Inside the proof: L.Even (the lane has as many pages as the model while it asks for the memory).
+    Note to I6: Hosted is now a premise of its own. Who has N.Served for each answer has Hosted, by LEMMA answers of lanes_says.bend or lanes_hosted.bend.
