@@ -11,6 +11,7 @@ import ./together.bend as T
 import ./touched.bend as To
 import ./writes.bend as W
 import ./may_loose.bend as My
+import ./may_wide.bend as Wd
 
 # A word that no touch writes is left as it was
 # =============================================
@@ -199,22 +200,22 @@ def code(c: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Buffe
 def Past(+two: U32, +j: U32) -> Data:
   {(U32.is_lt(j, 128) || U32.is_lt(j, My.End(two))) == False{} : Bool}
 
-def past.word(q: Bool, +i: U32, +two: U32, +j: U32, +e: {U32.is_eq(j, i) == q : Bool}, +p: Past(two, j), h: Yes(My.Writes(two, i))) -> Yes(Bool.not(q)):
+def past.word(q: Bool, +i: U32, +two: U32, +j: U32, +e: {U32.is_eq(j, i) == q : Bool}, +p: Past(two, j), h: Yes(Wd.Writes(two, i))) -> Yes(Bool.not(q)):
   match q:
     case True{}:
       K.ft(Yes(False{}), Equal.trans(Bool, True{}, U32.is_lt(j, 128) || U32.is_lt(j, My.End(two)), False{}, Equal.sym(Bool, U32.is_lt(j, 128) || U32.is_lt(j, My.End(two)), True{},
-        K.and.r(Bool.not(My.Among([1, 46, 47, 48, 49, 2], j)), U32.is_lt(j, 128) || U32.is_lt(j, My.End(two)), (%Equal.sym(U32, j, i, U.u32.eq(j, i, e)) : Yes(My.Writes(two, _)); h))), p))
+        K.and.r(Bool.not(My.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], j)), U32.is_lt(j, 128) || U32.is_lt(j, My.End(two)), (%Equal.sym(U32, j, i, U.u32.eq(j, i, e)) : Yes(Wd.Writes(two, _)); h))), p))
     case False{}:
       {==}
 
-def past.buffer(s: Bool, +c: U32, +i: U32, +two: U32, +j: U32, +e: {U32.is_eq(0, c) == s : Bool}, +p: Past(two, j), h: Yes(My.Touch.may(two, T.Touch{True{}, c, i}))) -> Yes(Bool.not(s && U32.is_eq(j, i))):
+def past.buffer(s: Bool, +c: U32, +i: U32, +two: U32, +j: U32, +e: {U32.is_eq(0, c) == s : Bool}, +p: Past(two, j), h: Yes(Wd.Touch.may(two, T.Touch{True{}, c, i}))) -> Yes(Bool.not(s && U32.is_eq(j, i))):
   match s:
     case True{}:
-      past.word(U32.is_eq(j, i), i, two, j, {==}, p, (%Equal.sym(U32, 0, c, U.u32.eq(0, c, e)) : Yes(My.Touch.may(two, T.Touch{True{}, _, i})); h))
+      past.word(U32.is_eq(j, i), i, two, j, {==}, p, (%Equal.sym(U32, 0, c, U.u32.eq(0, c, e)) : Yes(Wd.Touch.may(two, T.Touch{True{}, _, i})); h))
     case False{}:
       {==}
 
-def past.touch(w: Bool, +c: U32, +i: U32, +two: U32, +j: U32, +p: Past(two, j), h: Yes(My.Touch.may(two, T.Touch{w, c, i}))) -> Yes(Touch.spares(T.Touch{w, c, i}, 0, j)):
+def past.touch(w: Bool, +c: U32, +i: U32, +two: U32, +j: U32, +p: Past(two, j), h: Yes(Wd.Touch.may(two, T.Touch{w, c, i}))) -> Yes(Touch.spares(T.Touch{w, c, i}, 0, j)):
   match w h:
     case True{} h0:
       past.buffer(U32.is_eq(0, c), c, i, two, j, {==}, p, h0)
@@ -222,13 +223,13 @@ def past.touch(w: Bool, +c: U32, +i: U32, +two: U32, +j: U32, +p: Past(two, j), 
       {==}
 
 # LEMMA: what may be touched spares each word after the frames
-def past(ts: T.Touches(), +two: U32, +j: U32, +p: Past(two, j), h: Yes(My.Touches.may(two, ts))) -> Yes(All.spare(ts, 0, j)):
+def past(ts: T.Touches(), +two: U32, +j: U32, +p: Past(two, j), h: Yes(Wd.Touches.may(two, ts))) -> Yes(All.spare(ts, 0, j)):
   match ts h:
     case Nil{} _:
       {==}
     case Con{T.Touch{+w, +c, +i}, +rest} +h0:
-      K.and.i(Touch.spares(T.Touch{w, c, i}, 0, j), All.spare(rest, 0, j), past.touch(w, c, i, two, j, p, K.and.l(My.Touch.may(two, T.Touch{w, c, i}), My.Touches.may(two, rest), h0)),
-        past(rest, two, j, p, K.and.r(My.Touch.may(two, T.Touch{w, c, i}), My.Touches.may(two, rest), h0)))
+      K.and.i(Touch.spares(T.Touch{w, c, i}, 0, j), All.spare(rest, 0, j), past.touch(w, c, i, two, j, p, K.and.l(Wd.Touch.may(two, T.Touch{w, c, i}), Wd.Touches.may(two, rest), h0)),
+        past(rest, two, j, p, K.and.r(Wd.Touch.may(two, T.Touch{w, c, i}), Wd.Touches.may(two, rest), h0)))
 
 # no site of the code writes the buffer b
 def Sites.spare(ss: To.Sites(), +b: U32) -> Bool:
