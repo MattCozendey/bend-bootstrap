@@ -96,3 +96,12 @@ def front(a: Wk.Aim, +n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env, +nf: Nat, 
       (n, (K.le.refl(n), (h, Unit{})))
     case Wk.Aim.trap{}:
       (n, (K.le.refl(n), (h, Unit{})))
+
+def shorter(+k: Nat, +n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +l: Gc.Le(n, k), h: Front(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Front(k, ak, nr, a, ev, nf, f0, b, us, st, oks, c):
+  (+j, (+m, r)) = h
+  (j, (K.le.trans(j, n, k, m, l), r))
+
+# LEMMA: the same of a path of k steps or less
+def runs(+k: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +go: Wr.To(nr, a, Hr.HopRun(nr, nf, b, us, st, ev, oks), I.Env.fs(ev)), h: Hm.Runs(k, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Front(k, ak, nr, a, ev, nf, f0, b, us, st, oks, c):
+  (+n, (+l, p)) = h
+  shorter(k, n, ak, nr, a, ev, nf, f0, b, us, st, oks, c, l, front(a, n, ak, nr, ev, nf, f0, b, us, st, oks, c, go, p))
