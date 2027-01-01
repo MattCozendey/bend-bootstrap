@@ -782,6 +782,16 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
               that the program has not counted yet. An aim at Rt.ensure would say nothing: it is only called, and an aim is a function that comes by a jump.
     Who pays: FACT way of lanes_runs.bend has the premise that the run of Native keeps a rule with marks (Kept, in Made), and with it ends.along, allocs.along and first.along. The checked runs of Rt.done, Rt.alloc and Rt.run give it. OPEN.
 
+ O11 Ways.law of lanes_ways.bend (open). TWO PREMISES MORE, AND A LARGER NUMBER OF TURNS.
+    a) Iq.Runs(fs): the program has Rt.copy (9), Rt.move (10), Rt.scan (11), Rt.slide (12) and Rt.follow (103) with the code of the runtime of a lane. Counterexample without it: a program with another code under the number 11, one that gives back 1. At a mark the lane makes the turns
+       that move cells, and may make single rounds with the code of the callee. A round with this other code leaves the call with 1, and the model of the link says 0.
+       Who gives it: LEMMA runs.of(y, fs, Funs.in(Rl.Runtime.funs(y), fs)) of lanes_ways.bend, from the premise that the way files of the runtime have (linked; lane_real.bend: runtime says that W.Funs(y) is this list). Nobody has to assume it.
+    b) Begins also says that the buffers have whole pages (Paged of lanes_follow.bend, J41), at the start and at each function that the way comes to.
+    c) Most: old  Marks * FnBound(nf, fs)   new  Most.of(Marked.most(fs), nf, fs)
+       The old number has no proof, and its reason was wrong: FnBound counted a marked call as the code of the callee, run with the steps that are left. But the lane may mix turns that move cells with rounds of the plain code, and a plain round calls Rt.move and Rt.copy, whose turns
+       do not depend on the steps that the run of Native has left. Now a marked call has a number of its own, Marked.most: for each round (one word of them) the turns of a plain round or the words still to copy. It depends on the program only.
+    Who pays: Made.lane of lanes_runs.bend has (a) too, and (b) through Begins. So each maker of Made (lane_done_way, lane_alloc_way, lane_run_way) gives both: (a) by LEMMA runs.of.
+
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
     old  e < 4294967294, and after a stop also inc(e) < 4294967294
