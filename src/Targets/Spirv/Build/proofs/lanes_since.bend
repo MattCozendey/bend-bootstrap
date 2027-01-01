@@ -32,7 +32,7 @@ def within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: W.Vars(), +v: 
       h0
     case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+gs, Tuple{Tuple{r, _}, Tuple{e, rest}}}}}}:
       Inl{(ws, (u, (gs, (r, (e, within(k, False{}, la, l, g, ws, u, d, w, gs, rest))))))}
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{b, rest}}}}}:
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{b, _}, rest}}}}}:
       Inr{Inl{(ws, (u, (b, within(k, False{}, la, l, g, ws, u, d, w, hs, rest))))}}
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{Tuple{b, Tuple{e, _}}, rest}}}}}:
       Inr{Inr{(u, (a2, ((b, e), within(k, a2, la, l, g, vs, u, d, w, hs, rest))))}}
@@ -46,7 +46,7 @@ def walk(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: W.Vars(), +v: Mm
       within(1n+k, a, la, l, g, vs, v, d, w, hs, h1)
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{r, Tuple{+e, _}}, rest}}}}}:
       Inl{(ws, (u, (hs, (r, ((%Equal.sym(N.Halfs(), N.Turn.half(ws, u), Nil{}, e) : {hs == List.append(&2, N.Half, _, hs) : N.Halfs()}; {==}), walk(k, False{}, la, l, g, ws, u, d, w, hs, rest))))))}
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{b, rest}}}}}}:
+    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{b, _}, rest}}}}}}:
       Inr{Inl{(ws, (u, (b, walk(k, False{}, la, l, g, ws, u, d, w, hs, rest))))}}
     case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{Tuple{b, Tuple{e, _}}, rest}}}}}}:
       Inr{Inr{(u, (a2, ((b, e), walk(k, a2, la, l, g, vs, u, d, w, hs, rest))))}}
@@ -113,16 +113,16 @@ def none.may(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W
     case 1n+(+k) Inl{Inl{Tuple{+ws, Tuple{+u, Tuple{+gs, Tuple{Tuple{Tuple{y, +r}, i}, Tuple{+e, rest}}}}}}}:
       Inr{Inl{(ws, (u, (((y, r), (nil.l(N.Turn.half(ws, u), gs, e), Inl{i})), none.may(k, False{}, la, l, g, two, ws, u, d, w, d2, w2, Gt.turn.full(vs, v, ws, u, full, r), W.two.turn(vs, v, ws, u, two, t, r), q,
         of.within(k, False{}, la, l, g, ws, u, d, w, Nil{}, (%Equal.sym(N.Halfs(), Nil{}, gs, nil.r(N.Turn.half(ws, u), gs, e)) : N.Within.go(k, False{}, la, l, g, ws, u, d, w, _); rest)), pl, f))))}}
-    case 1n+(+k) Inl{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{+b, rest}}}}}}:
+    case 1n+(+k) Inl{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+b, +sy}, rest}}}}}}:
       +fw = W.full.bulk(Tw(g), vs, v, ws, u, full, b)
-      Inr{Inr{Inl{(ws, (u, (b, none.may(k, False{}, la, l, g, two, ws, u, d, w, d2, w2, fw, W.two.marked(Tw(g), vs, v, ws, u, two, t, fw, b), q, of.within(k, False{}, la, l, g, ws, u, d, w, Nil{}, rest), pl, f))))}}}
+      Inr{Inr{Inl{(ws, (u, ((b, sy), none.may(k, False{}, la, l, g, two, ws, u, d, w, d2, w2, fw, W.two.marked(Tw(g), vs, v, ws, u, two, t, fw, b), q, of.within(k, False{}, la, l, g, ws, u, d, w, Nil{}, rest), pl, f))))}}}
     case 1n+(+k) Inl{Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{b, rest}}}}}}:
       Inr{Inr{Inr{(u, (a2, (b, none.may(k, a2, la, l, g, two, vs, u, d, w, d2, w2, full, t, q, of.within(k, a2, la, l, g, vs, u, d, w, Nil{}, rest), pl, f))))}}}
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{Tuple{y, +r}, e}, rest}}}}}:
       Inr{Inl{(ws, (u, (((y, r), e), none.may(k, False{}, la, l, g, two, ws, u, d, w, d2, w2, Gt.turn.full(vs, v, ws, u, full, r), W.two.turn(vs, v, ws, u, two, t, r), q, rest, pl, f))))}}
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{+b, rest}}}}}}:
+    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+b, +sy}, rest}}}}}}:
       +fw = W.full.bulk(Tw(g), vs, v, ws, u, full, b)
-      Inr{Inr{Inl{(ws, (u, (b, none.may(k, False{}, la, l, g, two, ws, u, d, w, d2, w2, fw, W.two.marked(Tw(g), vs, v, ws, u, two, t, fw, b), q, rest, pl, f))))}}}
+      Inr{Inr{Inl{(ws, (u, ((b, sy), none.may(k, False{}, la, l, g, two, ws, u, d, w, d2, w2, fw, W.two.marked(Tw(g), vs, v, ws, u, two, t, fw, b), q, rest, pl, f))))}}}
     case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{b, rest}}}}}}:
       Inr{Inr{Inr{(u, (a2, (b, none.may(k, a2, la, l, g, two, vs, u, d, w, d2, w2, full, t, q, rest, pl, f))))}}}
 
@@ -147,9 +147,9 @@ def more.within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs
     case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+ps, Tuple{Tuple{Tuple{y, +r}, i}, Tuple{+e, rest}}}}}}:
       Inl{(ws, (u, (List.append(&2, N.Half, ps, gs), (((y, r), i), ((%Equal.sym(N.Halfs(), hs, List.append(&2, N.Half, N.Turn.half(ws, u), ps), e) : {List.append(&2, N.Half, _, gs) == List.append(&2, N.Half, N.Turn.half(ws, u), List.append(&2, N.Half, ps, gs)) : N.Halfs()}; W.app.app(N.Turn.half(ws, u), ps, gs)),
         more.within(k, False{}, la, l, g, two, ws, u, d, w, ps, d2, w2, gs, Gt.turn.full(vs, v, ws, u, full, r), W.two.turn(vs, v, ws, u, two, t, r), o, q, rest, pl, f))))))}
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{+b, rest}}}}}:
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+b, +sy}, rest}}}}}:
       +fw = W.full.bulk(Tw(g), vs, v, ws, u, full, b)
-      Inr{Inl{(ws, (u, (b, more.within(k, False{}, la, l, g, two, ws, u, d, w, hs, d2, w2, gs, fw, W.two.marked(Tw(g), vs, v, ws, u, two, t, fw, b), o, q, rest, pl, f))))}}
+      Inr{Inl{(ws, (u, ((b, sy), more.within(k, False{}, la, l, g, two, ws, u, d, w, hs, d2, w2, gs, fw, W.two.marked(Tw(g), vs, v, ws, u, two, t, fw, b), o, q, rest, pl, f))))}}
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{b, rest}}}}}:
       Inr{Inr{(u, (a2, (b, more.within(k, a2, la, l, g, two, vs, u, d, w, hs, d2, w2, gs, full, t, o, q, rest, pl, f))))}}
 
@@ -163,9 +163,9 @@ def more.may(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W
       Inl{more.within(1n+k, a, la, l, g, two, vs, v, d, w, hs, d2, w2, gs, full, t, o, q, h1, pl, f)}
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{Tuple{y, +r}, e}, rest}}}}}:
       Inr{Inl{(ws, (u, (((y, r), e), more.may(k, False{}, la, l, g, two, ws, u, d, w, hs, d2, w2, gs, Gt.turn.full(vs, v, ws, u, full, r), W.two.turn(vs, v, ws, u, two, t, r), o, q, rest, pl, f))))}}
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{+b, rest}}}}}}:
+    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+b, +sy}, rest}}}}}}:
       +fw = W.full.bulk(Tw(g), vs, v, ws, u, full, b)
-      Inr{Inr{Inl{(ws, (u, (b, more.may(k, False{}, la, l, g, two, ws, u, d, w, hs, d2, w2, gs, fw, W.two.marked(Tw(g), vs, v, ws, u, two, t, fw, b), o, q, rest, pl, f))))}}}
+      Inr{Inr{Inl{(ws, (u, ((b, sy), more.may(k, False{}, la, l, g, two, ws, u, d, w, hs, d2, w2, gs, fw, W.two.marked(Tw(g), vs, v, ws, u, two, t, fw, b), o, q, rest, pl, f))))}}}
     case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{b, rest}}}}}}:
       Inr{Inr{Inr{(u, (a2, (b, more.may(k, a2, la, l, g, two, vs, u, d, w, hs, d2, w2, gs, full, t, o, q, rest, pl, f))))}}}
 
