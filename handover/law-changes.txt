@@ -1246,3 +1246,10 @@ V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend
    old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
    new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
    Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.
+
+ X2 1 Alone.run of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Want.alone in the premise of Ways.law and Ways.hops.law, and Alone.run of lanes_turns.bend, so Near.call and Near.end, which Goes.law and the laws beside it get (proofs only; the program and the frozen laws did not change; the main agent said yes): THE WAY OVER THE COLLECTOR SAYS MORE.
+    old  a function g of fns may come behind f, when f has the number of a collector: f == Rt.collect(len(us) - 2)
+    new  Tw.Asked (lane_twice.bend): f is the collector for the words ws and has the code of it, and us is ws, then one word, then hdr{0, g}. In lanes_ways.bend ws has one word at least
+    Why  Clear asks that the turn to g is the return of the collector. With the number alone it may be another turn, and then both laws are false: handover/worker/x2-alone.txt, three cases
+    Same A premise of Ways.law got stronger. Its user has the new facts: Tw.Twice of lane_twice.bend says them now, and its proof (lane_twice_ask.bend) had them already. That ws is not empty the user shows from the block of g, which has the word of its frame
+    Proofs asked and twice of lane_twice_ask.bend, twice.near of lanes_kept_next_law.bend.
