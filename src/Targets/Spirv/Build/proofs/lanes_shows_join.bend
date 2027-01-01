@@ -51,7 +51,7 @@ def call(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3:
   +et: {two == Nat.double(top) : Nat}, +ej: {Nat.double(Ln.Halves(two)) == Nat.add(64n, j) : Nat}, +el: Gc.Le(Nat.add(64n, j), lk), +j2: Gc.Le(2n, j), +wide: Gc.Le(Gc.Tree.count(Ssp.Call.trees(c)), top), +a4: Gc.Le(4n, a), +f: H.Flat.none(m),
   +keeps: H.Keeps(m, S.Space.lay(s), shown, Ra.All.mem(es, a, ba, m, m), S.Space.lay(s), shown),
   cn: Ca.Count(l, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), St.After(cs, bs)),
-  sp: S.Space.at(n, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), Shw.Space.slack(t9, hp2, lm2, base, tp2, en2, next)), ti: Gc.Le(hp2, lm2),
+  sp: S.Space.at(n, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), Shw.Space.slack(t9, hp2, lm2, base, tp2, en2, next)), ti: Gc.And(Gc.Le(hp2, lm2), Gc.Le(hp2, lm2)),
   sd: Ls.Has(n, Nt.Wd.adr{tp2}, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), 0, 28n),
   ar: S.Arrays.at(l, n, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), a, tp, st, lm, nb, cs), bs), Ra.All.mem(es, a, ba, m, m), Shw.Space.slack(t9, hp2, lm2, base, tp2, en2, next)),
   +h: N.Call.at(n, ms, top, l, c, w, x, St.After(cs, bs), S.Cells{m, shown, notes, ss}, s)) ->

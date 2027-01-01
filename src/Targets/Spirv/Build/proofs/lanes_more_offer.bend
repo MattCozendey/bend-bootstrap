@@ -42,26 +42,21 @@ def calls(+bs: T.Blocks(), f: Fl.Frame, h: R.Frame.calls(bs, f)) -> V.Known(bs, 
       (+t, +e) = h
       (Fl.Block.apply(t), e)
 
-def right.last(+bs: T.Blocks(), +s: Fl.Step, r: V.Right(bs, s)) -> @+f: Fl.Frame -> V.Waited(bs, s, f) -> V.Known(bs, f):
-  (_, (_, (_, k))) = r
-  k
+# the program has the block, or the frame waits there
+def Why(+bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame) -> Data:
+  Gc.Alt(V.Known(bs, f), V.Waited(bs, s, f))
 
-def at(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame, +fs: T.Frames(), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), +c: Bl.Sure(own, bs), +r: R.Own.real(bs, s, own), right: V.Right(bs, s), a: R.At(own, bs, s, f, fs)) -> V.Known(bs, f):
+def at(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame, +fs: T.Frames(), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), +c: Bl.Sure(own, bs), +r: R.Own.real(bs, s, own), a: R.At(own, bs, s, f, fs)) -> Why(bs, s, f):
   match a:
     case Inl{+l}:
-      E.no.longer(V.Known(bs, f), E.Len(fs), K.le.trans(1n+E.Len(fs), T.Own.depth(own), E.Len(fs), l, n))
+      E.no.longer(Why(bs, s, f), E.Len(fs), K.le.trans(1n+E.Len(fs), T.Own.depth(own), E.Len(fs), l, n))
     case Inr{Inl{w}}:
-      calls(bs, f, w)
+      Inl{calls(bs, f, w)}
     case Inr{Inr{w}}:
-      right.last(bs, s, right)(f)(R.real.is(own, bs, s, f, c, r, w))
-
-def known.sure(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +f: Fl.Frame, +fs: T.Frames(), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), +l: P.Over(T.Point.stay(p), Con{f, fs}), c: T.Task.comes(bs, s, own, p) & Bl.Sure(own, bs),
-  r: Gc.And(R.Own.real(bs, s, own), R.Held(R.Point.all(p), own, bs, s)), right: V.Right(bs, s)) -> V.Known(bs, f):
-  (_, +d) = c
-  (+r1, +h) = r
-  at(own, bs, s, f, fs, n, d, r1, right, R.held.first(f, fs, own, bs, s, R.held.down(R.Point.all(p), Con{f, fs}, own, bs, s, E.over.trans(R.Point.all(p), T.Point.stay(p), Con{f, fs}, R.all.over(p), l), h)))
+      Inr{R.real.is(own, bs, s, f, c, r, w)}
 
 # LEMMA
-def known(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +f: Fl.Frame, +fs: T.Frames(), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), +l: P.Over(T.Point.stay(p), Con{f, fs}), c: T.Task.comes(bs, s, own, p),
-  r: Gc.And(R.Own.real(bs, s, own), R.Held(R.Point.all(p), own, bs, s)), right: V.Right(bs, s)) -> V.Known(bs, f):
-  known.sure(own, bs, s, p, f, fs, n, l, Bl.sure(own, bs, s, p, Bl.deep(p, f, fs, T.Own.depth(own), n, l), c), r, right)
+def known(+own: Maybe<&2, T.Own>, +bs: T.Blocks(), +s: Fl.Step, +p: T.Point, +f: Fl.Frame, +fs: T.Frames(), +n: Gc.Le(T.Own.depth(own), E.Len(fs)), +l: P.Over(T.Point.stay(p), Con{f, fs}), +d: Bl.Sure(own, bs),
+  +r: Gc.And(R.Own.real(bs, s, own), R.Held(R.Point.all(p), own, bs, s))) -> Why(bs, s, f):
+  (+r1, +h) = r
+  at(own, bs, s, f, fs, n, d, r1, R.held.first(f, fs, own, bs, s, R.held.down(R.Point.all(p), Con{f, fs}, own, bs, s, E.over.trans(R.Point.all(p), T.Point.stay(p), Con{f, fs}, R.all.over(p), l), h)))

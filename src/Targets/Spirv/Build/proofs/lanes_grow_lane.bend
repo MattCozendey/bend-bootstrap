@@ -297,21 +297,8 @@ def after(+two: Nat) -> Gc.Le(Sl.Slice.links(two), Sl.Slice.size(two)):
   %K.add.comm(Sl.Slice.links(two), 128n) : Gc.Le(Sl.Slice.links(two), _)
   K.le.add(Sl.Slice.links(two), 128n)
 
-def low(a: Nat, b: Nat, h: Gc.Le(a, b)) -> {Nat.sub(a, b) == 0n : Nat}:
-  match a b h:
-    case 0n 0n _:
-      {==}
-    case 0n 1n+_ _:
-      {==}
-    case 1n+a 0n h:
-      K.ff(({Nat.sub(1n+a, 0n) == 0n : Nat}), h)
-    case 1n+a 1n+b h:
-      low(a, b, h)
-
-def low.word(+b: Bool, +r: Q.Host, +links: Nat, +p: Nat, +h: Gc.Le(Nat.add(16n, p), links)) -> {b && Q.Is.loose(links, Nat.add(16n, p)) == False{} : Bool}:
-  Q.loose.no(b, Q.Is.loose(links, Nat.add(16n, p)), (%Equal.sym(Nat, Nat.sub(Nat.add(16n, p), links), 0n, low(Nat.add(16n, p), links, h)) : {Q.Is.link(_) == False{} : Bool}; {==}))
-
-def machine(n: Nat, +b: Bool, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), +hn: Gc.Le(Nat.add(16n, n), Sl.Slice.links(two)), h: S.Words.both(n, t, 0, 16n, v, 0, 16n)) -> S.Words.both(n, t, 0, 16n, u, 0, 16n):
+# a lane that is not the first one
+def machine(n: Nat, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(False{}, r, two, v, u), +hn: Gc.Le(Nat.add(16n, n), Sl.Slice.links(two)), h: S.Words.both(n, t, 0, 16n, v, 0, 16n)) -> S.Words.both(n, t, 0, 16n, u, 0, 16n):
   match n hn h:
     case 0n _ _:
       Unit{}
@@ -320,8 +307,8 @@ def machine(n: Nat, +b: Bool, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buff
       +hi = {K.le.trans(1n+i, Nat.add(16n, 1n+p), Sl.Slice.links(two), K.le.refl(1n+i), hn) : Gc.Le(1n+i, Sl.Slice.links(two))}
       +li = {K.le.trans(i, 1n+i, Sl.Slice.links(two), K.le.succ(i, i, K.le.refl(i)), hi) : Gc.Le(i, Sl.Slice.links(two))}
       (Equal.trans(Maybe<&2, U32>, Me.Read(t, 0, Gr.U(i)), Me.Read(v, 0, Gr.U(i)), Me.Read(u, 0, Gr.U(i)), x, Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(i)), Me.Read(v, 0, Gr.U(i)),
-          Q.same(b, r, two, v, u, i, K.le.lt(i, Sl.Slice.size(two), K.le.trans(1n+i, Sl.Slice.links(two), Sl.Slice.size(two), hi, after(two))), low.word(b, r, Sl.Slice.links(two), p, li), s))),
-        machine(p, b, r, two, t, v, u, s, li, more))
+          Q.same(False{}, r, two, v, u, i, K.le.lt(i, Sl.Slice.size(two), K.le.trans(1n+i, Sl.Slice.links(two), Sl.Slice.size(two), hi, after(two))), {==}, s))),
+        machine(p, r, two, t, v, u, s, li, more))
 
 def bulk(+b: Bool, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +q: Nat, +s: Q.Sim(b, r, two, v, u), +hq: Gc.Le(1n+q, 128n), +nl: {Q.Is.link(q) == False{} : Bool}, h: Q.Same.at(t, v, Nat.add(Sl.Slice.links(two), q))) -> Q.Same.at(t, u, Nat.add(Sl.Slice.links(two), q)):
   +i = Nat.add(Sl.Slice.links(two), q)
