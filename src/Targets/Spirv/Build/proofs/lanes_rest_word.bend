@@ -143,11 +143,17 @@ def not.yes(b: Bool, h: Yes(Bool.not(b))) -> No(b):
     case True{}:
       K.ff(No(True{}), h)
 
+def good.rel(+i: U32, h: Yes(Good(Rel(), i))) -> No(Zo.Zones.have(Rel(), At0(i))):
+  not.yes(Zo.Zones.have(Rel(), At0(i)), K.and.l(Bool.not(Zo.Zones.have(Rel(), At0(i))), Nat.is_le(1n+U32.to_nat(i), 128n), h))
+
+def good.low(+i: U32, h: Yes(Good(Rel(), i))) -> Gc.Le(1n+U32.to_nat(i), 128n):
+  K.and.r(Bool.not(Zo.Zones.have(Rel(), At0(i))), Nat.is_le(1n+U32.to_nat(i), 128n), h)
+
 def told.rel(+i: U32, h: Yes(Re.Told.has(Re.Told.links(), i))) -> No(Zo.Zones.have(Rel(), At0(i))):
-  not.yes(Zo.Zones.have(Rel(), At0(i)), K.and.l(Bool.not(Zo.Zones.have(Rel(), At0(i))), Nat.is_le(1n+U32.to_nat(i), 128n), told.good(i, h)))
+  good.rel(i, told.good(i, h))
 
 def told.low(+i: U32, h: Yes(Re.Told.has(Re.Told.links(), i))) -> Gc.Le(1n+U32.to_nat(i), 128n):
-  K.and.r(Bool.not(Zo.Zones.have(Rel(), At0(i))), Nat.is_le(1n+U32.to_nat(i), 128n), told.good(i, h))
+  good.low(i, told.good(i, h))
 
 # The zones of the lane l
 # -----------------------

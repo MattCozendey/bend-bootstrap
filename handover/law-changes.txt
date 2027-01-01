@@ -484,6 +484,8 @@ X4 (layer x2, lanes_x2.bend) One.like, Held. Before: after a dispatch of the fir
 L. WHAT REST.LAW ASKS (src/Targets/Spirv/Build/proofs/lanes_rest.bend)
  L1 Told.links, the links that a turn under Rest.law must not write: LESS IS ASKED, so the law gets stronger. 88 (count) is out, as 87 (full) already is: no clause of the state names it, only the own lane reads it.
     Why  Behind a collection the turn adds 1 to the link 88 of its own lane. So Links.miss of its links could not hold, and Rest.law could not be used for a lane that fails there (Settles.law of lanes_fails_law).
+ L2 Told.links without 89 (short): LESS IS ASKED, as in L1. No clause of Body.far, Reads, Others or Mode.now names it. Only the question to the host does (Question.open, Question.now), and Rest.law does not conclude that: each owner proves it.
+    Why  Without room the first lane writes 1 in its link 89 (G.Short), so Rest.law could not be used for that turn (Shows.law).
 M. THE LANES THAT HAVE NO WORK, WHEN THE PROGRAM IS ALONE (src/Targets/Spirv/Build/proofs/lanes_now.bend, lanes_rest_all.bend, lanes_rest_boards.bend, lanes_rest_whole.bend)
  M1 N.Mode.now, in each mode but the one with many lanes: MORE IS SAID.
     old  are_one(ts) & has(lanes ts, 0) & Boards.quiet(o, e)

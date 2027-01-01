@@ -111,10 +111,10 @@ def Link.zones(ls: List<&2, U32>, +a: Nat, +two: Nat) -> Zo.Zones():
     case Con{i, rest}:
       Con{Sa.One.word(Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i))), Link.zones(rest, a, two)}
 
-# The words behind the machine that the state names in a clause on epochs, banks, the mode, the pieces, the boards, or the first lane: 47 to 63, 80 to 95, 100, 101 and 106 to 127, but not 86, 87, 88 and 122, which only the clause of
+# The words behind the machine that the state names in a clause on epochs, banks, the mode, the pieces, the boards, or the first lane: 47 to 63, 80 to 95, 100, 101 and 106 to 127, but not 86 to 89 and 122, which only the clause of
 # the lane itself reads
 def Told.links() -> List<&2, U32>:
-  [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 80, 81, 82, 83, 84, 85, 89, 90, 91, 92, 93, 94, 95, 100, 101, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 123, 124, 125, 126, 127]
+  [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 80, 81, 82, 83, 84, 85, 90, 91, 92, 93, 94, 95, 100, 101, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 123, 124, 125, 126, 127]
 
 def Told.has(xs: List<&2, U32>, +i: U32) -> Bool:
   match xs:
