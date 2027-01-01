@@ -48,6 +48,7 @@ import ./lanes_program.bend as Pr
 import ./lanes_road.bend as Rl
 import ./lanes_turns.bend as Tu
 import ./lanes_walk_reads.bend as Wr
+import ./lanes_own_notes.bend as On
 import ./lanes_walk_turn.bend as Wt
 
 def Yes(b: Bool) -> Data:
@@ -205,7 +206,7 @@ def layout(g: N.Prog, x: Ss.Fix, +v: Mm.Buffers, h: Tu.Prog.has(g, x, v)) -> {Fi
 # OPEN, from a clause of Turns.law: the turn leaves the words that the lane has noted since its call
 def Frees.law(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +ys: N.Halfs(), +n: Nat, +s: S.Space) -> Type:
   @+p: Bl.Where -> Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p) -> @+vs: Vs() -> Tr.From(N.Prog.two(g), vs, zh) -> Be.Ran(vs, w) -> Mo.Yes(Mo.Touches.may(Kr.Rule(n9, x, p), Be.Touched(vs, w))) -> {Wr.Reads.own(Be.Touched(vs, w), N.Prog.two(g), last) == True{} : Bool} ->
-    O.Frees(Wt.Notes(ys, n, s, 0), Be.Touched(vs, w))
+    O.Frees(On.Notes(ys, n, s), Be.Touched(vs, w))
 
 def cells(x: Ss.Fix, +n9: Nat, +l: Nat, +y: Rt.Layout, +p: Bl.Where, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +two: Nat, +w: Mm.Buffers, +ts: T.Touches(), +big: Gc.Le(Hs.Word.count(), n9), +e: {Fix.y(x) == y : Rt.Layout}, +wh: Bl.Where.is(l, y, Ht.Thin(l, m, ks, s), s, p), +pc: Os.Piece(l, Ss.Fix.max(x), s), +f: Gc.Le(4n, Os.Where.list(p)),
   +may: Yes(Mo.Touches.may(Kr.Rule(n9, x, p), ts)), +h: Os.Rest(ts, l, w)) -> Wr.Cells.own(ts, l, y, ks, s, two, w):
@@ -217,7 +218,7 @@ def cells(x: Ss.Fix, +n9: Nat, +l: Nat, +y: Rt.Layout, +p: Bl.Where, +m: Os.Word
 # one place, one turn
 def own(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Ss.Call, +k: Nt.Wd, +m2: Os.Words(), +zs: Gc.Tree, +m: Os.Words(), +ks: Os.Spots(), +zh: S.Cpu, +w: Mm.Buffers, +ys: N.Halfs(), +n: Nat, +s: S.Space, +p: Bl.Where, +vs: Vs(), +big: Gc.Le(Hs.Word.count(), n9), +e: {Fix.y(x) == N.Prog.layout(g) : Rt.Layout}, +sp: Sp.Sprung(zh, w),
   +pc: Os.Piece(l, Ss.Fix.max(x), s), +a0: Nat, +f: Gc.Le(4n, a0), +ea: {Nat.add(a0, S.Watch.words()) == Base(s) : Nat}, +wh: Bl.Where.is(l, N.Prog.layout(g), Ht.Thin(l, m, ks, s), s, p), +fm: Tr.From(N.Prog.two(g), vs, zh), +rn: Be.Ran(vs, w), +may: Yes(Mo.Touches.may(Kr.Rule(n9, x, p), Be.Touched(vs, w))), +rd: {Wr.Reads.own(Be.Touched(vs, w), N.Prog.two(g), last) == True{} : Bool},
-  fr: Bl.Where.is(l, N.Prog.layout(g), Ht.Thin(l, m, ks, s), s, p) -> @+us: Vs() -> Tr.From(N.Prog.two(g), us, zh) -> Be.Ran(us, w) -> Mo.Yes(Mo.Touches.may(Kr.Rule(n9, x, p), Be.Touched(us, w))) -> {Wr.Reads.own(Be.Touched(us, w), N.Prog.two(g), last) == True{} : Bool} -> O.Frees(Wt.Notes(ys, n, s, 0), Be.Touched(us, w))) ->
+  fr: Bl.Where.is(l, N.Prog.layout(g), Ht.Thin(l, m, ks, s), s, p) -> @+us: Vs() -> Tr.From(N.Prog.two(g), us, zh) -> Be.Ran(us, w) -> Mo.Yes(Mo.Touches.may(Kr.Rule(n9, x, p), Be.Touched(us, w))) -> {Wr.Reads.own(Be.Touched(us, w), N.Prog.two(g), last) == True{} : Bool} -> O.Frees(On.Notes(ys, n, s), Be.Touched(us, w))) ->
   Wt.Touches.own(Be.Touched(vs, w), l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), last, w):
   +y = {N.Prog.layout(g) : Rt.Layout}
   (Wr.own(Be.Touched(vs, w), l, y, ks, s, N.Prog.two(g), last, w, rd, cells(x, n9, l, y, p, m, ks, s, N.Prog.two(g), w, Be.Touched(vs, w), big, e, wh, pc, four(a0, Os.Where.list(p), Base(s), f, ea, base.of(l, y, Ht.Thin(l, m, ks, s), s, p, wh)), may, jump(l, N.Prog.two(g), zh, w, vs, sp, fm, rn))), fr(wh)(vs)(fm)(rn)(may)(rd))
