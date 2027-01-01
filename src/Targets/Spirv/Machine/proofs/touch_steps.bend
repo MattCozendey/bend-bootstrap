@@ -26,6 +26,7 @@ import ./flow_places.bend as Pl
 import ./zones.bend as Zo
 import ./dispatch_deal.bend as Dd
 import ./width_touched.bend as Wi
+import ./areas_then.bend as Th
 import ./board_zoned.bend as Bz
 
 def Vs() -> Data:
@@ -302,3 +303,88 @@ def Sets(c: Sh.Code) -> Bool:
       Sets(d)
     case _:
       False{}
+
+def left(xs: T.Touches(), +ys: T.Touches(), +zs: Zo.Zones(), h: Zo.Inside(T.Both(xs, ys), zs)) -> Zo.Inside(xs, zs):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{+t, +rest} Tuple{a, b}:
+      (a, left(rest, ys, zs, b))
+
+def right(xs: T.Touches(), +ys: T.Touches(), +zs: Zo.Zones(), h: Zo.Inside(T.Both(xs, ys), zs)) -> Zo.Inside(ys, zs):
+  match xs h:
+    case Nil{} +g:
+      g
+    case Con{+t, +rest} Tuple{_, b}:
+      right(rest, ys, zs, b)
+
+def next.at(+m: Maybe<&2, U32>, -f: U32 -> T.Touches(), +zs: Zo.Zones(), +x: U32, +e: {m == Some{x} : Maybe<&2, U32>}, h: Zo.Inside(T.Next(m, f), zs)) -> Zo.Inside(f(x), zs):
+  %e : Zo.Inside(T.Next(_, f), zs)
+  h
+
+# the touches of the sets, and then those of the other one
+def thens(a: Sh.Code, +d: Sh.Code, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +x: Me.St, +zs: Zo.Zones(), +o: Yes(Sets(a)), r: {Run(Th.Then(a, d), n, vs, bs) == Some{x} : Mst()}, +h: Zo.Inside(Of(a, n, vs, bs), zs),
+  k: @+us: Vs() -> @+p: {Run(a, n, vs, bs) == Some{Me.St{us, bs}} : Mst()} -> @+q: {Run(d, n, us, bs) == Some{x} : Mst()} -> Zo.Inside(Of(d, n, us, bs), zs)) -> Zo.Inside(Of(Th.Then(a, d), n, vs, bs), zs):
+  match a:
+    case Sh.Code.end{}:
+      k(vs)({==})(r)
+    case Sh.Code.set{+u, +e, +c}:
+      +ts = T.Exp.touches(e, n, vs, bs)
+      +m = Me.Exp.eval(e, n, vs, bs)
+      set(u, e, Th.Then(c, d), n, vs, bs, x, zs, r, left(ts, T.Next(m, v => Of(c, n, Me.With(U32, vs, u, 0, v), bs)), zs, h), +v => +p => +q =>
+        thens(c, d, n, Me.With(U32, vs, u, 0, v), bs, x, zs, o, q, next.at(m, v => Of(c, n, Me.With(U32, vs, u, 0, v), bs), zs, v, p, right(ts, T.Next(m, v => Of(c, n, Me.With(U32, vs, u, 0, v), bs)), zs, h)),
+          +us => +p2 => +q2 => k(us)((%Equal.sym(Maybe<&2, U32>, m, Some{v}, p) : {Maybe.bind(&2, U32, Me.St, _, v => Run(c, n, Me.With(U32, vs, u, 0, v), bs)) == Some{Me.St{us, bs}} : Mst()}; p2))(q2)))
+    case Sh.Code.put{+p, +q, +s, +t}:
+      K.ff(Zo.Inside(Of(Th.Then(Sh.Code.put{p, q, s, t}, d), n, vs, bs), zs), o)
+    case Sh.Code.if{+p, +q, +s, +t}:
+      K.ff(Zo.Inside(Of(Th.Then(Sh.Code.if{p, q, s, t}, d), n, vs, bs), zs), o)
+    case Sh.Code.switch{+p, +q, +s}:
+      K.ff(Zo.Inside(Of(Th.Then(Sh.Code.switch{p, q, s}, d), n, vs, bs), zs), o)
+    case Sh.Code.case{+p, +q}:
+      K.ff(Zo.Inside(Of(Th.Then(Sh.Code.case{p, q}, d), n, vs, bs), zs), o)
+
+# The two arms, where each knows its own run
+def arms.ran(+b: Bool, +ta: T.Touches(), +tb: T.Touches(), +ma: Mst(), +mb: Mst(), +d: Sh.Code, +n: U32, +x: Me.St, +zs: Zo.Zones(), +r: {Me.St.then(Bool.pick(Mst(), b, ma, mb), us => cs => Run(d, n, us, cs)) == Some{x} : Mst()},
+  ha: @+e: Yes(b) -> @+us: Vs() -> @+cs: Mm.Buffers -> @+p: {ma == Some{Me.St{us, cs}} : Mst()} -> @+q: {Run(d, n, us, cs) == Some{x} : Mst()} -> Zo.Inside(ta, zs), hb: @+e: {b == False{} : Bool} -> @+us: Vs() -> @+cs: Mm.Buffers -> @+p: {mb == Some{Me.St{us, cs}} : Mst()} -> @+q: {Run(d, n, us, cs) == Some{x} : Mst()} -> Zo.Inside(tb, zs),
+  k: @+us: Vs() -> @+cs: Mm.Buffers -> @+p: {Bool.pick(Mst(), b, ma, mb) == Some{Me.St{us, cs}} : Mst()} -> @+q: {Run(d, n, us, cs) == Some{x} : Mst()} -> Zo.Inside(Of(d, n, us, cs), zs)) -> Zo.Inside(T.Both(Bool.pick(T.Touches(), b, ta, tb), T.After(Bool.pick(Mst(), b, ma, mb), us => cs => Of(d, n, us, cs))), zs):
+  arms(b, ta, tb, ma, mb, d, n, x, zs, r,
+    +e => Cd.ran(Zo.Inside(ta, zs), ma, us => cs => Run(d, n, us, cs), x, (%e : {Me.St.then(Bool.pick(Mst(), _, ma, mb), us => cs => Run(d, n, us, cs)) == Some{x} : Mst()}; r), ha(e)),
+    +e => Cd.ran(Zo.Inside(tb, zs), mb, us => cs => Run(d, n, us, cs), x, (%e : {Me.St.then(Bool.pick(Mst(), _, ma, mb), us => cs => Run(d, n, us, cs)) == Some{x} : Mst()}; r), hb(e)), k)
+
+# What variables have
+# -------------------
+
+def Vals(fs: Fa.Facts(), +ws: Vs()) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{Fa.Fact{+u, +x}, +rest}:
+      K.P2({Me.At(U32, ws, u, 0) == Some{x} : Maybe<&2, U32>}, Vals(rest, ws))
+
+def Names(fs: Fa.Facts()) -> Vs():
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{Fa.Fact{+u, _}, rest}:
+      Con{u, Names(rest)}
+
+def vals.back(fs: Fa.Facts(), +vs: Vs(), +ws: Vs(), k: To.Kept(Names(fs), vs, ws), h: Vals(fs, ws)) -> Vals(fs, vs):
+  match fs k h:
+    case Nil{} _ _:
+      Unit{}
+    case Con{Fa.Fact{+u, +x}, +rest} Tuple{+e, k2} Tuple{+a, h2}:
+      (Equal.trans(Maybe<&2, U32>, Me.At(U32, vs, u, 0), Me.At(U32, ws, u, 0), Some{x}, e, a), vals.back(rest, vs, ws, k2, h2))
+
+def vals.forth(fs: Fa.Facts(), +vs: Vs(), +ws: Vs(), k: To.Kept(Names(fs), vs, ws), h: Vals(fs, vs)) -> Vals(fs, ws):
+  match fs k h:
+    case Nil{} _ _:
+      Unit{}
+    case Con{Fa.Fact{+u, +x}, +rest} Tuple{+e, k2} Tuple{+a, h2}:
+      (Equal.trans(Maybe<&2, U32>, Me.At(U32, ws, u, 0), Me.At(U32, vs, u, 0), Some{x}, Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, u, 0), Me.At(U32, ws, u, 0), e), a), vals.forth(rest, vs, ws, k2, h2))
+
+# a run that does not set them, backwards and forwards
+def ran.back(+fs: Fa.Facts(), +c: Sh.Code, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +x: Me.St, +r: {Run(c, n, vs, bs) == Some{x} : Mst()}, +o: Yes(To.Code.leaves(c, Names(fs))), h: Vals(fs, Cd.St.vs(x))) -> Vals(fs, vs):
+  vals.back(fs, vs, Cd.St.vs(x), To.kept(c, n, 0, 0, Names(fs), vs, vs, bs, x, r, o, To.kept.all(Names(fs), vs)), h)
+
+def ran.forth(+fs: Fa.Facts(), +c: Sh.Code, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +x: Me.St, +r: {Run(c, n, vs, bs) == Some{x} : Mst()}, +o: Yes(To.Code.leaves(c, Names(fs))), h: Vals(fs, vs)) -> Vals(fs, Cd.St.vs(x)):
+  vals.forth(fs, vs, Cd.St.vs(x), To.kept(c, n, 0, 0, Names(fs), vs, vs, bs, x, r, o, To.kept.all(Names(fs), vs)), h)
