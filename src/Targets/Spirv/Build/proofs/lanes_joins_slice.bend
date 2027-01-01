@@ -62,13 +62,13 @@ def Keeps(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers) -
 
 # the words of the zones behind the first one
 def Tail(+a: Nat, +two: Nat) -> Zo.Zones():
-  Con{Zo.Zone{True{}, 0, Nat.add(a, 64n), Nat.sub(Sl.Slice.links(two), 64n)}, Wo.Moved(Wo.Rel(), Nat.add(a, Sl.Slice.links(two)))}
+  Con{Zo.Zone{True{}, 0, Nat.add(a, 66n), Nat.sub(Sl.Slice.links(two), 66n)}, Wo.Moved(Wo.Rel(), Nat.add(a, Sl.Slice.links(two)))}
 
-def top(+a: Nat, +two: Nat) -> Gc.Le(Nat.add(Nat.add(a, 64n), Nat.sub(Sl.Slice.links(two), 64n)), Nat.add(a, Sl.Slice.links(two))):
-  Li.le([a, Nat.mul(32n, two)], Nil{}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{64n}}, Li.E.a{Li.E.k{64n}, Li.E.v{1n}}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{128n}, Li.E.v{1n}}}, Unit{}, {==})
+def top(+a: Nat, +two: Nat) -> Gc.Le(Nat.add(Nat.add(a, 66n), Nat.sub(Sl.Slice.links(two), 66n)), Nat.add(a, Sl.Slice.links(two))):
+  Li.le([a, Nat.mul(32n, two)], Nil{}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{66n}}, Li.E.a{Li.E.k{62n}, Li.E.v{1n}}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{128n}, Li.E.v{1n}}}, Unit{}, {==})
 
-def past(+a: Nat, +two: Nat, +n: Nat) -> Gc.Le(Nat.add(a, 64n), Nat.add(Nat.add(a, Sl.Slice.links(two)), n)):
-  Li.le([a, Nat.mul(32n, two), n], Nil{}, Li.E.a{Li.E.v{0n}, Li.E.k{64n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{128n}, Li.E.v{1n}}}, Li.E.v{2n}}, Unit{}, {==})
+def past(+a: Nat, +two: Nat, +n: Nat) -> Gc.Le(Nat.add(a, 66n), Nat.add(Nat.add(a, Sl.Slice.links(two)), n)):
+  Li.le([a, Nat.mul(32n, two), n], Nil{}, Li.E.a{Li.E.v{0n}, Li.E.k{66n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{128n}, Li.E.v{1n}}}, Li.E.v{2n}}, Unit{}, {==})
 
 def over(+a: Nat, +n: Nat) -> Gc.Le(a, Nat.add(a, n)):
   K.le.add(a, n)
@@ -81,14 +81,14 @@ def in.top(+a: Nat, +two: Nat, +n: Nat, +k: Nat, +h: Gc.Le(Nat.add(n, k), 104n))
   %Equal.sym(Nat, Nat.add(Nat.add(c, n), k), Nat.add(c, Nat.add(n, k)), K.add.assoc(c, n, k)) : Gc.Le(_, Nat.add(c, 104n))
   K.le.mono(c, Nat.add(n, k), 104n, h)
 
-def tail.low(+a: Nat, +two: Nat) -> V.Low(Tail(a, two), Nat.add(a, 64n), Top(a, two)):
+def tail.low(+a: Nat, +two: Nat) -> V.Low(Tail(a, two), Nat.add(a, 66n), Top(a, two)):
   +c = Nat.add(a, Sl.Slice.links(two))
-  (Inr{(K.le.refl(Nat.add(a, 64n)), K.le.trans(Nat.add(Nat.add(a, 64n), Nat.sub(Sl.Slice.links(two), 64n)), c, Top(a, two), top(a, two), K.le.add(c, 104n)))},
+  (Inr{(K.le.refl(Nat.add(a, 66n)), K.le.trans(Nat.add(Nat.add(a, 66n), Nat.sub(Sl.Slice.links(two), 66n)), c, Top(a, two), top(a, two), K.le.add(c, 104n)))},
     (Inr{(past(a, two, 20n), in.top(a, two, 20n, 1n, {==}))}, (Inr{(past(a, two, 21n), in.top(a, two, 21n, 1n, {==}))}, (Inr{(past(a, two, 22n), in.top(a, two, 22n, 1n, {==}))}, (Inr{(past(a, two, 44n), in.top(a, two, 44n, 1n, {==}))}, (Inr{(past(a, two, 45n), in.top(a, two, 45n, 1n, {==}))}, (Inr{(past(a, two, 103n), in.top(a, two, 103n, 1n, {==}))},
       (Inr{(past(a, two, 96n), in.top(a, two, 96n, 4n, {==}))}, Unit{}))))))))
 
 def Low(+p: Nat) -> Data:
-  Gc.And(Gc.Alt(Gc.Le(1n+p, 6n), Gc.Le(11n, p)), Gc.Le(1n+p, 64n))
+  Gc.And(Gc.Alt(Gc.Le(1n+p, 6n), Gc.Le(11n, p)), Gc.Le(1n+p, 66n))
 
 def low.first(+a: Nat, +p: Nat, h: Gc.Alt(Gc.Le(1n+p, 6n), Gc.Le(11n, p))) -> Gc.Alt(Gc.Le(1n+Nat.add(a, p), Nat.add(a, 6n)), Gc.Le(Nat.add(Nat.add(a, 6n), 5n), Nat.add(a, p))):
   match h:
@@ -102,12 +102,12 @@ def low.no(+a: Nat, +two: Nat, +p: Nat, +j: U32, +e: {U32.to_nat(j) == Nat.add(a
   Wo.app([Zo.Zone{True{}, 0, Nat.add(a, 6n), 5n}], Tail(a, two), At0(j),
     V.out([Zo.Zone{True{}, 0, Nat.add(a, 6n), 5n}], j, Nat.add(a, 6n), Nat.add(Nat.add(a, 6n), 5n), (Inr{(K.le.refl(Nat.add(a, 6n)), K.le.refl(Nat.add(Nat.add(a, 6n), 5n)))}, Unit{}),
       (%Equal.sym(Nat, U32.to_nat(j), Nat.add(a, p), e) : Gc.Alt(Gc.Le(1n+_, Nat.add(a, 6n)), Gc.Le(Nat.add(Nat.add(a, 6n), 5n), _)); low.first(a, p, f))),
-    V.out(Tail(a, two), j, Nat.add(a, 64n), Top(a, two), tail.low(a, two), Inl{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(a, p), e) : Gc.Le(1n+_, Nat.add(a, 64n)); (%K.add.succ(a, p) : Gc.Le(_, Nat.add(a, 64n)); K.le.mono(a, 1n+p, 64n, b)))}))
+    V.out(Tail(a, two), j, Nat.add(a, 66n), Top(a, two), tail.low(a, two), Inl{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(a, p), e) : Gc.Le(1n+_, Nat.add(a, 66n)); (%K.add.succ(a, p) : Gc.Le(_, Nat.add(a, 66n)); K.le.mono(a, 1n+p, 66n, b)))}))
 
 def high.no(+a: Nat, +two: Nat, +i: U32, +j: U32, +e: {U32.to_nat(j) == Nat.add(Nat.add(a, Sl.Slice.links(two)), U32.to_nat(i)) : Nat}, +h: No(Zo.Zones.have(Wo.Rel(), At0(i)))) -> No(Zo.Zones.have(Jk.Thin(a, two), At0(j))):
   +c = Nat.add(a, Sl.Slice.links(two))
-  +z = {[Zo.Zone{True{}, 0, Nat.add(a, 6n), 5n}, Zo.Zone{True{}, 0, Nat.add(a, 64n), Nat.sub(Sl.Slice.links(two), 64n)}] : Zo.Zones()}
-  Wo.app(z, Wo.Moved(Wo.Rel(), c), At0(j), V.out(z, j, 0n, c, (Inr{(K.le.of_zero(Nat.add(a, 6n)), K.le.trans(Nat.add(Nat.add(a, 6n), 5n), Nat.add(a, 64n), c, (%Equal.sym(Nat, Nat.add(Nat.add(a, 6n), 5n), Nat.add(a, 11n), K.add.assoc(a, 6n, 5n)) : Gc.Le(_, Nat.add(a, 64n)); K.le.mono(a, 11n, 64n, {==})), (%K.add.zero(c) : Gc.Le(Nat.add(a, 64n), _); past(a, two, 0n))))}, (Inr{(K.le.of_zero(Nat.add(a, 64n)), top(a, two))}, Unit{})),
+  +z = {[Zo.Zone{True{}, 0, Nat.add(a, 6n), 5n}, Zo.Zone{True{}, 0, Nat.add(a, 66n), Nat.sub(Sl.Slice.links(two), 66n)}] : Zo.Zones()}
+  Wo.app(z, Wo.Moved(Wo.Rel(), c), At0(j), V.out(z, j, 0n, c, (Inr{(K.le.of_zero(Nat.add(a, 6n)), K.le.trans(Nat.add(Nat.add(a, 6n), 5n), Nat.add(a, 66n), c, (%Equal.sym(Nat, Nat.add(Nat.add(a, 6n), 5n), Nat.add(a, 11n), K.add.assoc(a, 6n, 5n)) : Gc.Le(_, Nat.add(a, 66n)); K.le.mono(a, 11n, 66n, {==})), (%K.add.zero(c) : Gc.Le(Nat.add(a, 66n), _); past(a, two, 0n))))}, (Inr{(K.le.of_zero(Nat.add(a, 66n)), top(a, two))}, Unit{})),
     Inr{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(c, U32.to_nat(i)), e) : Gc.Le(c, _); K.le.add(c, U32.to_nat(i)))}), Wo.moved(Wo.Rel(), c, i, j, e, h))
 
 # The words that stay
@@ -131,7 +131,7 @@ def room(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v
 
 def small(+two: Nat, +p: Nat, +h: Low(p)) -> Gc.Le(1n+p, Sl.Slice.size(two)):
   (_, b) = h
-  K.le.trans(1n+p, 128n, Sl.Slice.size(two), K.le.trans(1n+p, 64n, 128n, b, {==}), K.le.trans(128n, Sl.Slice.links(two), Sl.Slice.size(two), K.le.add(128n, Nat.mul(32n, two)), K.le.right(128n, Sl.Slice.links(two))))
+  K.le.trans(1n+p, 128n, Sl.Slice.size(two), K.le.trans(1n+p, 66n, 128n, b, {==}), K.le.trans(128n, Sl.Slice.links(two), Sl.Slice.size(two), K.le.add(128n, Nat.mul(32n, two)), K.le.right(128n, Sl.Slice.links(two))))
 
 # LEMMA: a word of the machine
 def low(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: Nat, +hp: Low(p), +h: Views(l, two, ps, u, w, v, x)) -> {Me.Read(x, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
@@ -172,6 +172,10 @@ def blank(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +
   (Cc.has.kept(n, t, v, x, 15n, low(l, two, ps, u, w, v, x, 30n, (Inr{{==}}, {==}), h), low(l, two, ps, u, w, v, x, 31n, (Inr{{==}}, {==}), h), a), (Cc.has.kept(n, Nt.Wd.num{0n}, v, x, 22n, low(l, two, ps, u, w, v, x, 44n, (Inr{{==}}, {==}), h), low(l, two, ps, u, w, v, x, 45n, (Inr{{==}}, {==}), h), b),
     ((zero(l, two, ps, u, w, v, x, 17n, (Inr{{==}}, {==}), 0, h, c1), (zero(l, two, ps, u, w, v, x, 19n, (Inr{{==}}, {==}), 0, h, c2), (zero(l, two, ps, u, w, v, x, 21n, (Inr{{==}}, {==}), 0, h, c3), (zero(l, two, ps, u, w, v, x, 23n, (Inr{{==}}, {==}), 0, h, c4), (zero(l, two, ps, u, w, v, x, 25n, (Inr{{==}}, {==}), 0, h, c5), zero(l, two, ps, u, w, v, x, 27n, (Inr{{==}}, {==}), 0, h, c6)))))),
       (zero(l, two, ps, u, w, v, x, 29n, (Inr{{==}}, {==}), 0, h, d1), (zero(l, two, ps, u, w, v, x, 41n, (Inr{{==}}, {==}), 0, h, d2), (zero(l, two, ps, u, w, v, x, 43n, (Inr{{==}}, {==}), 0, h, d3), (zero(l, two, ps, u, w, v, x, 51n, (Inr{{==}}, {==}), 0, h, d4), zero(l, two, ps, u, w, v, x, 55n, (Inr{{==}}, {==}), 0, h, d5))))))))
+
+def helper(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +n: Lr.Nums, +h: Views(l, two, ps, u, w, v, x), s: Fc.Helper(n, v)) -> Fc.Helper(n, x):
+  (b, (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10))))))))))) = s
+  (blank(l, two, ps, u, w, v, x, n, Nt.Wd.raw{Nil{}}, h, b), (zero(l, two, ps, u, w, v, x, 57n, (Inr{{==}}, {==}), 0, h, k0), (zero(l, two, ps, u, w, v, x, 64n, (Inr{{==}}, {==}), 0, h, k1), (zero(l, two, ps, u, w, v, x, 65n, (Inr{{==}}, {==}), 0, h, k2), (zero(l, two, ps, u, w, v, x, 32n, (Inr{{==}}, {==}), 0, h, k3), (zero(l, two, ps, u, w, v, x, 33n, (Inr{{==}}, {==}), 0, h, k4), (zero(l, two, ps, u, w, v, x, 34n, (Inr{{==}}, {==}), 0, h, k5), (zero(l, two, ps, u, w, v, x, 35n, (Inr{{==}}, {==}), 0, h, k6), (zero(l, two, ps, u, w, v, x, 36n, (Inr{{==}}, {==}), 0, h, k7), (zero(l, two, ps, u, w, v, x, 37n, (Inr{{==}}, {==}), 0, h, k8), (zero(l, two, ps, u, w, v, x, 38n, (Inr{{==}}, {==}), 0, h, k9), zero(l, two, ps, u, w, v, x, 39n, (Inr{{==}}, {==}), 0, h, k10))))))))))))
 
 def made(+l: Nat, +two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +k: U32, +h: Views(l, two, ps, u, w, v, x), s: N.Made.before(v, two, k)) -> N.Made.before(x, two, k):
   (+y, (a, b)) = s

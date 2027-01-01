@@ -37,13 +37,13 @@ def Rows(+stage: U32) -> L.Sets():
 # the pass runs and ends in ys and cs, with turns. The lane is not to learn its entries: it did offer
 def Ran(+h: La.Here, +stage: U32, +vs: Xs(), +bs: Mm.Buffers, +ys: Xs(), +cs: Mm.Buffers) -> Data:
   Gc.And(Gc.And({Me.Code.run(Pa.Pass(), La.Here.n(h), 0, 0, vs, bs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, Bt.Vars.has(vs, Ma.Run(), 1)), Gc.And(L.Has.all(Rows(stage), ys),
-    Gc.And(Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)), Gc.And(La.Wants(La.Here.l(h), La.Here.two(h), Me.St{ys, cs}), Ag.Still(G.Group.slice(La.Phase.code()), La.Here.n(h), ys, cs)))))
+    Gc.And(Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)), La.Wants(La.Here.l(h), La.Here.two(h), Me.St{ys, cs}))))
 
-# the lane works
+# the lane works. Top did run, so Phase is as Phase.code gives it
 def Turns(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers) -> Data:
-  Hp.Ex(Xs(), ys => Hp.Ex(Mm.Buffers, cs => Gc.And(Ran(h, 0, vs, bs, ys, cs), Gc.And({T.Code(G.Top(), La.Here.n(h), ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, L.Room(ys)))))
+  Hp.Ex(Xs(), ys => Hp.Ex(Mm.Buffers, cs => Gc.And(Ran(h, 0, vs, bs, ys, cs), Gc.And({T.Code(G.Top(), La.Here.n(h), ys, cs) == Some{Me.St{ys, cs}} : Maybe<&2, Me.St>}, Gc.And(L.Room(ys), Ag.Still(G.Group.slice(La.Phase.code()), La.Here.n(h), ys, cs))))))
 
-# the lane goes back
+# the lane goes back. Nothing is said of Phase: only Top sets it, and it does not run on this way
 def Home(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   Hp.Ex(Xs(), ys => Hp.Ex(Mm.Buffers, cs => Gc.And(Ran(h, 11, vs, bs, ys, cs), Gc.And({La.Here.l(h) == 0n : Nat}, Bt.Vars.has(ys, G.CH(), 0)))))
 
@@ -79,10 +79,10 @@ def works(+h: La.Here, +ys: Xs(), +cs: Mm.Buffers, +a: L.Has.all(Rows(0), ys), +
       ((st, (ru, ((kn, (lo, (wa, (fa, (go, (ag, (Ll.learns(Me.St{ys, cs}, lt), (ep, (sp, (st1, (so, al))))))))))), (Ll.watches(La.Here.n(h), ys, cs, r, tp), Ll.busy(h, Me.St{ys, cs}, st, be))))), ((kn, lo), more))
 
 def backs(+h: La.Here, +ys: Xs(), +cs: Mm.Buffers, +a: L.Has.all(Rows(11), ys), +lt: Gc.Alt(Bt.Vars.has(ys, G.Late.var(), 0), Bt.Vars.has(ys, G.Late.var(), 1)), +wa: La.Wants(La.Here.l(h), La.Here.two(h), Me.St{ys, cs}),
-    +l0: {La.Here.l(h) == 0n : Nat}, +ch: Bt.Vars.has(ys, G.CH(), 0), +sp: Ag.Still(G.Group.slice(La.Phase.code()), La.Here.n(h), ys, cs), +wc: Wz.Cells(), +u0: Mm.Buffers, s: Now(True{}, h, Me.St{ys, cs}, wc, u0)) -> At.Homed(h, wc, u0, Me.St{ys, cs}):
+    +l0: {La.Here.l(h) == 0n : Nat}, +ch: Bt.Vars.has(ys, G.CH(), 0), +wc: Wz.Cells(), +u0: Mm.Buffers, s: Now(True{}, h, Me.St{ys, cs}, wc, u0)) -> At.Homed(h, wc, u0, Me.St{ys, cs}):
   match a s:
     case Tuple{+st, Tuple{+ru, Tuple{+fa, Tuple{+go, Tuple{+ag, _}}}}} Tuple{Tuple{+st1, +al}, Tuple{Tuple{+ep, Tuple{+so, _}}, Tuple{Tuple{+kn, +lo}, more}}}:
-      ((l0, (st, (ch, (ru, (kn, (lo, (wa, (fa, (go, (ag, (Ll.learns(Me.St{ys, cs}, lt), (ep, (sp, (st1, (so, al))))))))))))))), ((kn, lo), more))
+      ((l0, (st, (ch, (ru, (kn, (lo, (wa, (fa, (go, (ag, (Ll.learns(Me.St{ys, cs}, lt), (ep, (st1, (so, al)))))))))))))), ((kn, lo), more))
 
 def run.of(+stage: U32, +ys: Xs(), a: L.Has.all(Rows(stage), ys)) -> Bt.Vars.has(ys, Ma.Run(), 1):
   (_, (ru, _)) = a
@@ -90,13 +90,13 @@ def run.of(+stage: U32, +ys: Xs(), a: L.Has.all(Rows(stage), ys)) -> Bt.Vars.has
 
 def go.turns(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, +u: Me.St, +wc: Wz.Cells(), g: Turns(h, vs, bs), after: After(h, vs, bs, u, wc)) -> Wz.Decided(h, Me.St{vs, bs}, u, wc):
   match g:
-    case Tuple{+ys, Tuple{+cs, Tuple{Tuple{Tuple{+go, +ru}, Tuple{+a, Tuple{+lt, Tuple{+wa, +sp}}}}, Tuple{+tp, +r}}}}:
+    case Tuple{+ys, Tuple{+cs, Tuple{Tuple{Tuple{+go, +ru}, Tuple{+a, Tuple{+lt, +wa}}}, Tuple{+tp, Tuple{+r, +sp}}}}}:
       At.worked(h, Me.St{vs, bs}, u, wc, Me.St{ys, cs}, ((1, (ru, {==})), go), works(h, ys, cs, a, lt, wa, tp, r, sp, wc, C.St.bs(u), after(Me.St{ys, cs})(go)(True{})(run.of(0, ys, a))))
 
 def go.home(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, +u: Me.St, +wc: Wz.Cells(), g: Home(h, vs, bs), after: After(h, vs, bs, u, wc)) -> Wz.Decided(h, Me.St{vs, bs}, u, wc):
   match g:
-    case Tuple{+ys, Tuple{+cs, Tuple{Tuple{Tuple{+go, +ru}, Tuple{+a, Tuple{+lt, Tuple{+wa, +sp}}}}, Tuple{+l0, +ch}}}}:
-      At.homed(h, Me.St{vs, bs}, u, wc, Me.St{ys, cs}, ((1, (ru, {==})), go), backs(h, ys, cs, a, lt, wa, l0, ch, sp, wc, C.St.bs(u), after(Me.St{ys, cs})(go)(True{})(run.of(11, ys, a))))
+    case Tuple{+ys, Tuple{+cs, Tuple{Tuple{Tuple{+go, +ru}, Tuple{+a, Tuple{+lt, +wa}}}, Tuple{+l0, +ch}}}}:
+      At.homed(h, Me.St{vs, bs}, u, wc, Me.St{ys, cs}, ((1, (ru, {==})), go), backs(h, ys, cs, a, lt, wa, l0, ch, wc, C.St.bs(u), after(Me.St{ys, cs})(go)(True{})(run.of(11, ys, a))))
 
 def now.of(+q: Bool, +h: La.Here, +y: Me.St, +wc: Wz.Cells(), +u: Me.St, s: Now(q, h, y, wc, C.St.bs(u))) -> Ll.Goes.now(q, h, y, wc, C.St.bs(u)):
   match s:
