@@ -86,14 +86,18 @@ def room(+n: Nat, +o: Nat, +d: Nat, +s: Nat, +t: Nat, +et: {t == Nat.add(d, s) :
   %K.add.comm(Nat.add(o, d), n) : Gc.Le(_, 8n)
   K.le.trans(Nat.add(Nat.add(o, d), n), Nat.add(Nat.add(o, d), s), 8n, K.le.mono(Nat.add(o, d), n, s, le), h2)
 
-# f: the word 44
-def Fits(+v: Mm.Buffers, +two: Nat, +n: Nat) -> Data:
-  Hp.Ex(Nat, f => Gc.And(S.Link.is(v, two, 44, Gr.U(f)), Gc.Le(Nat.add(n, f), 8n)))
+def under(+o: Nat, +d: Nat, +s: Nat, +t: Nat, +et: {t == Nat.add(d, s) : Nat}) -> Gc.Le(Nat.add(o, d), Nat.add(t, o)):
+  %K.add.comm(o, t) : Gc.Le(Nat.add(o, d), _)
+  %Equal.sym(Nat, t, Nat.add(d, s), et) : Gc.Le(Nat.add(o, d), Nat.add(o, _))
+  K.le.mono(o, d, Nat.add(d, s), K.le.add(d, s))
+
+# f: the word 44. o: 1 with own work
+def Fits(+v: Mm.Buffers, +two: Nat, +o: Nat, +n: Nat, +es: Es()) -> Data:
+  Hp.Ex(Nat, f => Gc.And(S.Link.is(v, two, 44, Gr.U(f)), Gc.And(Gc.Le(Nat.add(n, f), 8n), Gc.Le(f, Nat.add(Count(es), o)))))
 
 # LEMMA. n: how many it gives
-def fits(+v: Mm.Buffers, +two: Nat, +o: Nat, +n: Nat, +es: Es(), +le: Gc.Le(n, Len(S.Entries.open(es))), h: N.Entries.count(v, two, o, es)) -> Fits(v, two, n):
+def fits(+v: Mm.Buffers, +two: Nat, +o: Nat, +n: Nat, +es: Es(), +le: Gc.Le(n, Len(S.Entries.open(es))), h: N.Entries.count(v, two, o, es)) -> Fits(v, two, o, n, es):
   match h:
     case Tuple{+ds, Tuple{+os, Tuple{+e, Tuple{+op, Tuple{_, Tuple{+h8, Tuple{+l, _}}}}}}}:
-      (Nat.add(o, Count(ds)), (l, room(n, o, Count(ds), Count(os), Count(es),
-        Equal.trans(Nat, Count(es), Count(List.append(&2, S.Entry, ds, os)), Nat.add(Count(ds), Count(os)), Equal.cong(Es(), Nat, z => Count(z), es, List.append(&2, S.Entry, ds, os), e), Qk.long(ds, os)),
-        Ms.few(n, ds, os, op, (%e : Gc.Le(n, Len(S.Entries.open(_))) ; le)), h8)))
+      +et = {Equal.trans(Nat, Count(es), Count(List.append(&2, S.Entry, ds, os)), Nat.add(Count(ds), Count(os)), Equal.cong(Es(), Nat, z => Count(z), es, List.append(&2, S.Entry, ds, os), e), Qk.long(ds, os)) : {Count(es) == Nat.add(Count(ds), Count(os)) : Nat}}
+      (Nat.add(o, Count(ds)), (l, (room(n, o, Count(ds), Count(os), Count(es), et, Ms.few(n, ds, os, op, (%e : Gc.Le(n, Len(S.Entries.open(_))) ; le)), h8), under(o, Count(ds), Count(os), Count(es), et))))
