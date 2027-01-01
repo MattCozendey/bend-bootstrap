@@ -462,7 +462,7 @@ def close(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
   h1: Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Cells.real(N.Prog.layout(g), w, cs), Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, cs))), Gc.And(Gc.And(N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)), N.Spaces.few(N.Cells.lanes(cs))), S.All.once(b))),
   h2: N.Tasks.now.far(nr, N.All.tasks(b), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Said.ids(N.All.said(b)), cs, w), h3: N.Saids.now(N.All.said(b), N.Turn{g, q, s, r, e, wd}, 1n+l, cs, w),
   h4: Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(N.All.tasks(b)), S.Said.ids(N.All.said(b)), w), N.Noted(N.Numbers(b), N.Cells.notes(cs))), Gc.And(N.Opens.now(N.Tasks.open(N.All.tasks(b)), N.Turn{g, q, s, r, e, wd}, 1n+l, List.append(&2, Nat, S.Tasks.owns(N.All.tasks(b)), S.Said.ids(N.All.said(b))), w),
-    N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(b)), N.Tasks.open(N.All.tasks(b))), N.Tasks.lefts(N.All.tasks(b)), w))),
+    Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(b)), N.Tasks.open(N.All.tasks(b))), N.Tasks.lefts(N.All.tasks(b)), w), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(b)), N.Tasks.open(N.All.tasks(b))), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Tasks.owns(N.All.tasks(b)), w)))),
   h5: Gc.And(Gc.And(N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b))), N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, w, p, k, c)), Gc.And(Gc.And(N.Root.idle(g, N.All.tasks(b), cs, w), N.Echo.first(1n, w, N.Prog.two(g), r)), N.New.now(w, N.Prog.two(g), m)))) ->
   Rest.of(nr, g, q, s, r, e, wd, l, cs, w, b, m, p, k, c):
   match h5:
@@ -473,7 +473,7 @@ def others(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
   so: Al.Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, b, cs, w, r, m, p, k, c), ro: Al.Not.first(l, Gc.And(N.Root.idle(g, N.All.tasks(a), cs, w), N.Echo.first(1n, w, N.Prog.two(g), r))), nw: Al.Not.first(l, N.New.now(w, N.Prog.two(g), m)), h: Al.Others.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, N.All.tasks(a), cs, w, p, k, c)) ->
   Rest.of(nr, g, q, s, r, e, wd, l, cs, w, b, m, p, k, c):
   match y h:
-    case Tuple{Tuple{+q1, Tuple{+q2, Tuple{+q3, +q4}}}, Tuple{+q5, Tuple{+q6, _}}} Tuple{Tuple{h1, Tuple{h2, _}}, Tuple{h3, Tuple{h4, Tuple{Tuple{Tuple{h5, hn}, Tuple{h6, h7}}, Tuple{h8, h9}}}}}:
+    case Tuple{Tuple{+q1, Tuple{+q2, Tuple{+q3, +q4}}}, Tuple{+q5, Tuple{+q6, _}}} Tuple{Tuple{h1, Tuple{h2, _}}, Tuple{h3, Tuple{h4, Tuple{Tuple{Tuple{h5, hn}, Tuple{h6, Tuple{h7, hf}}}, Tuple{h8, h9}}}}}:
       +ts = N.All.tasks(a)
       +us = N.All.tasks(b)
       +sa = N.All.said(a)
@@ -486,7 +486,8 @@ def others(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
         (((%q4 : N.Records.quiet(_, S.Said.ids(sb), w); %q6 : N.Records.quiet(S.Tasks.wants(ts), S.Said.ids(_), w); h5),
             (%q2 : N.Noted(List.append(&2, Nat, _, List.append(&2, Nat, S.Tasks.wants(us), S.Said.ids(sb))), N.Cells.notes(cs)); %q4 : N.Noted(List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, _, S.Said.ids(sb))), N.Cells.notes(cs)); %q6 : N.Noted(List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), S.Said.ids(_))), N.Cells.notes(cs)); hn)),
           ((%q3 : N.Opens.now(_, t, 1n+l, List.append(&2, Nat, S.Tasks.owns(us), S.Said.ids(sb)), w); %q2 : N.Opens.now(N.Tasks.open(ts), t, 1n+l, List.append(&2, Nat, _, S.Said.ids(sb)), w); %q6 : N.Opens.now(N.Tasks.open(ts), t, 1n+l, List.append(&2, Nat, S.Tasks.owns(ts), S.Said.ids(_)), w); h6),
-            (%q2 : N.Flags.now(List.append(&2, Nat, _, N.Tasks.open(us)), N.Tasks.lefts(us), w); %q3 : N.Flags.now(List.append(&2, Nat, S.Tasks.owns(ts), _), N.Tasks.lefts(us), w); %q5 : N.Flags.now(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), _, w); h7))),
+            ((%q2 : N.Flags.now(List.append(&2, Nat, _, N.Tasks.open(us)), N.Tasks.lefts(us), w); %q3 : N.Flags.now(List.append(&2, Nat, S.Tasks.owns(ts), _), N.Tasks.lefts(us), w); %q5 : N.Flags.now(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), _, w); h7),
+              (%q2 : N.Fresh.now(List.append(&2, Nat, _, N.Tasks.open(us)), t, 1n+l, _, w); %q3 : N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(ts), _), t, 1n+l, S.Tasks.owns(ts), w); hf)))),
         heads(l, Nat.sub(N.Lanes.most(), 1n), t, g, e, b, cs, w, r, m, p, k, c,
           (%q6 : Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, t, g, e, 1n+l, us, S.Said.ids(_), cs, w, p, k, c); lanes(Nat.sub(N.Lanes.most(), 1n), ts, us, l, (q1, (q2, (q3, q4))), t, g, e, 1n+l, S.Said.ids(sa), cs, w, p, k, c, h9)),
           (%q6 : Al.Not.first(l, N.Echo.now(t, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), us, S.Said.ids(_))); echo.old(l, ts, us, t, N.Prog.two(g), w, N.Cells.notes(cs), S.Said.ids(sa), (q1, (q2, (q3, q4))), h8)),
