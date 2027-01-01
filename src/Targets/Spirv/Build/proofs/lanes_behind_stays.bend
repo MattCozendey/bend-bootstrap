@@ -68,9 +68,9 @@ def Frame(js: Vs(), +two: Nat) -> Data:
     case Nil{}:
       Unit
     case Con{+j, rest}:
-      Gc.And(Hp.Ex(Nat, i => Gc.And({Gu.U(i) == j : U32}, Gc.And(Gc.Le(64n, i), Gc.Le(1n+i, Sl.Slice.links(two))))), Frame(rest, two))
+      Gc.And(Hp.Ex(Nat, i => Gc.And({Gu.U(i) == j : U32}, Gc.And(Gc.Le(66n, i), Gc.Le(1n+i, Sl.Slice.links(two))))), Frame(rest, two))
 
-def thin.at(+l: Nat, +two: Nat, +j: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), h: Hp.Ex(Nat, i => Gc.And({Gu.U(i) == j : U32}, Gc.And(Gc.Le(64n, i), Gc.Le(1n+i, Sl.Slice.links(two)))))) -> Yes(Tt.Writes(Jk.Thin(Jk.Start(l, two), two), 0, U32.add(Ko.Start(l, two), j))):
+def thin.at(+l: Nat, +two: Nat, +j: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), h: Hp.Ex(Nat, i => Gc.And({Gu.U(i) == j : U32}, Gc.And(Gc.Le(66n, i), Gc.Le(1n+i, Sl.Slice.links(two)))))) -> Yes(Tt.Writes(Jk.Thin(Jk.Start(l, two), two), 0, U32.add(Ko.Start(l, two), j))):
   (+i, (+e, (a, b))) = h
   %e : Yes(Tt.Writes(Jk.Thin(Jk.Start(l, two), two), 0, U32.add(Ko.Start(l, two), _)))
   Jk.thin.in(l, two, i, hl, ro, a, b)
@@ -82,11 +82,11 @@ def thin(js: Vs(), +l: Nat, +two: Nat, +ys: Zo.Zones(), +hl: Gc.Le(1n+l, 64n), +
     case Con{+j, +rest} Tuple{a, r}:
       (Qw.more(Jk.Thin(Jk.Start(l, two), two), ys, 0, U32.add(Ko.Start(l, two), j), thin.at(l, two, j, hl, ro, a)), thin(rest, l, two, ys, hl, ro, r))
 
-def low.at(+l: Nat, +two: Nat, +zs: Zo.Zones(), +j: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), z: Jk.Low(l, two, zs), h: Hp.Ex(Nat, i => Gc.And({Gu.U(i) == j : U32}, Gc.And(Gc.Le(64n, i), Gc.Le(1n+i, Sl.Slice.links(two)))))) -> Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), j))):
+def low.at(+l: Nat, +two: Nat, +zs: Zo.Zones(), +j: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), z: Jk.Low(l, two, zs), h: Hp.Ex(Nat, i => Gc.And({Gu.U(i) == j : U32}, Gc.And(Gc.Le(66n, i), Gc.Le(1n+i, Sl.Slice.links(two)))))) -> Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), j))):
   (c, _) = z
   (+i, (+e, (a, b))) = h
   %e : Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), _)))
-  Jk.low(l, two, zs, i, K.le.trans(6n, 64n, i, K.le.add(6n, 58n), a), b, hl, ro, c)
+  Jk.low(l, two, zs, i, K.le.trans(6n, 66n, i, K.le.add(6n, 60n), a), b, hl, ro, c)
 
 def low(js: Vs(), +l: Nat, +two: Nat, +zs: Zo.Zones(), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +z: Jk.Low(l, two, zs), h: Frame(js, two)) -> Tk.Control.in(js, zs, Ko.Start(l, two)):
   match js h:

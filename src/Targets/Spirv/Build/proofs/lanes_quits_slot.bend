@@ -134,7 +134,7 @@ def other.of(+g: N.Prog, +ps: Wi.Ps(), +j: Nat, +rs: Re.Recs(), +m: H.Mem(), +sh
       +ks = {Qh.Ls(ps, kn) : List<&2, U32>}
       +vs = {((hl, ro), (th, (ao, vy))) : Qi.Views(1n+j, two, ks, u, w, vo, y)}
       +rr = {Qo.rests(g, 1n+j, rs, m, shown, notes, ss, s, ks, u, w, vu, y, ws, of, fi, re, r, a, vy, ((hl, ro), (th, (a, vy))), e, nx, ii, co) : N.Room.rests(N.Prog.nums(g), Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 1n+j, s, e, nx), y, Ro2.Grown(s, e, nx))}
-      (y, ((vy, (Qi.status(1n+j, two, ks, u, w, vo, y, vs, sr), Qi.blank(1n+j, two, ks, u, w, vo, y, N.Prog.nums(g), Nt.Wd.raw{Nil{}}, vs, bl))), (Qi.links(1n+j, two, ks, u, w, vo, y, G.At.epoch(), n0, {==}, {==}, {==}, vs, eo),
+      (y, ((vy, (Qi.status(1n+j, two, ks, u, w, vo, y, vs, sr), Qi.helper(1n+j, two, ks, u, w, vo, y, N.Prog.nums(g), vs, bl))), (Qi.links(1n+j, two, ks, u, w, vo, y, G.At.epoch(), n0, {==}, {==}, {==}, vs, eo),
         (Qi.full(1n+j, two, u, vo, ds, v, y, kn, sm, ao, vd, writes(v, y, two, id, es, b, lf), bt, fu), (says(v, y, two, id, es, b, lf),
           piece(g, n0, j, rs, m, shown, notes, ss, s, e, nx, ks, u, w, vo, y, p, k, c, S.Nats.has(S.Tasks.lanes(ts), 1n+j), of, kept(j, s, e, nx, en), vs, rr, pc))))))
     case _ _ Inl{Tuple{Tuple{+x, Tuple{+lx, lt}}, _}}:

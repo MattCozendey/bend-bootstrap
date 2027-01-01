@@ -169,7 +169,7 @@ def based.at(+h0: L.Here, +ds: D.Deals(), +f: M.Fits(L.Here.d(h0), L.Here.two(h0
 
 def based(+h0: L.Here, +c0: Cells(), +ds: D.Deals(), +o: Re.Sole(N.Started(L.Here.two(h0), L.Here.bs(h0)), L.Here.two(h0), L.Turn.e(L.Here.t(h0))), r: Ag.Root(De.Of(Pl.Rel()), h0, c0, ds)) -> Based(L.Here.t(h0), h0, ds):
   match r:
-    case Tuple{Tuple{_, s}, Tuple{Tuple{_, Tuple{+f, _}}, _}}:
+    case Tuple{Tuple{_, s}, Tuple{Tuple{Tuple{_, Tuple{+f, _}}, _}, _}}:
       based.at(h0, ds, f, o, De.of.start(L.Here.t(h0), L.Here.d(h0), L.Here.w0(h0), L.Here.a(h0), L.Here.bs(h0), ds, De.Of(Pl.Rel()), s))
 
 def first(l: Nat, +h0: L.Here, +c0: Cells(), +h: L.Here, +w: Cells(), c: Ch.Chain(l, h0, c0, h, w)) -> Gc.Alt(Gc.Le(1n, l), {L.Here.bs(h) == L.Here.bs(h0) : Mm.Buffers}):

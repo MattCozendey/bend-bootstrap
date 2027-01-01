@@ -403,9 +403,14 @@ def Works(+h: Here, +x: Me.St) -> Type:
 def Over(+h: Here, +x: Me.St) -> Type:
   Stopped(Here.n(h), x) & Saved(True{}, h, x)
 
+# The same of a lane that is on its way back to its place. Only Top sets the variable Phase, and it did not run since the lane came: so Phase.code may still change it. Nobody reads Phase before the next Top
+def Knows.back(+h: Here, +x: Me.St) -> Data:
+  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x),
+    Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))), Gc.And(Stops(Here.l(h), Turn.e(Here.t(h))), Gc.And(Sound(Here.n(h), x), Alone(Here.l(h), Here.two(h), C.St.bs(x))))))))))))
+
 # THE FIRST LANE GOES BACK TO ITS PLACE. It has read no word of it yet, and when it ended here it would be away still
 def Backs(+h: Here, +x: Me.St) -> Type:
-  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Knows(h, x))))) & Saved(False{}, h, x)
+  Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Knows.back(h, x))))) & Saved(False{}, h, x)
 
 # what a helper hears of the record of its last entry: 2, there is a value, or 3, there never will be one
 def Heard.exp() -> Sh.Exp:

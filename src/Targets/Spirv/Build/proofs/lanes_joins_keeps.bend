@@ -87,7 +87,7 @@ def value(+l: Nat, +two: Nat, +zs: Zo.Zones(), +v: Mm.Buffers, +alt: U32, +e: U3
   match lo sl:
     case Tuple{+m, _} Tuple{Tuple{+i, Tuple{+q, Tuple{+a, +b}}}, _}:
       +p1 = {K.le.trans(1n+i, 2n+i, Sl.Slice.links(two), K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), b) : Gc.Le(1n+i, Sl.Slice.links(two))}
-      +h6 = {K.le.trans(6n, 64n, i, {==}, a) : Gc.Le(6n, i)}
+      +h6 = {K.le.trans(6n, 66n, i, {==}, a) : Gc.Le(6n, i)}
       %Equal.sym(U32, Te.Spot(alt, e), Gr.U(i), q) : Tk.Control.in([_, U32.add(_, 1)], zs, Ko.Start(l, two))
       (low(l, two, zs, i, h6, p1, hl, ro, m), ((%Equal.sym(U32, U32.add(Gr.U(i), 1), Gr.U(1n+i), Pt.next(i)) : Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), _))); low(l, two, zs, 1n+i, K.le.trans(6n, i, 1n+i, h6, K.le.succ(i, i, K.le.refl(i))), b, hl, ro, m)), Unit{}))
 
@@ -149,7 +149,7 @@ def step(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, 
 
 def Thin(+a: Nat, +two: Nat) -> Zo.Zones():
   +k = Nat.add(a, Sl.Slice.links(two))
-  [Zo.Zone{True{}, 0, Nat.add(a, 6n), 5n}, Zo.Zone{True{}, 0, Nat.add(a, 64n), Nat.sub(Sl.Slice.links(two), 64n)}, Sa.One.word(Nat.add(k, 20n)), Sa.One.word(Nat.add(k, 21n)), Sa.One.word(Nat.add(k, 22n)), Sa.One.word(Nat.add(k, 44n)), Sa.One.word(Nat.add(k, 45n)), Sa.One.word(Nat.add(k, 103n)), Zo.Zone{True{}, 0, Nat.add(k, 96n), 4n}]
+  [Zo.Zone{True{}, 0, Nat.add(a, 6n), 5n}, Zo.Zone{True{}, 0, Nat.add(a, 66n), Nat.sub(Sl.Slice.links(two), 66n)}, Sa.One.word(Nat.add(k, 20n)), Sa.One.word(Nat.add(k, 21n)), Sa.One.word(Nat.add(k, 22n)), Sa.One.word(Nat.add(k, 44n)), Sa.One.word(Nat.add(k, 45n)), Sa.One.word(Nat.add(k, 103n)), Zo.Zone{True{}, 0, Nat.add(k, 96n), 4n}]
 
 # the word n of the slice, in a zone of q words from its word b on
 def one.at(+l: Nat, +two: Nat, +zs: Zo.Zones(), +n: Nat, +b: Nat, +q: Nat, +h6: Gc.Le(b, n), +hb: Gc.Le(1n+n, Nat.add(b, q)), +h: Gc.Le(1n+n, Sl.Slice.links(two)), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), i: Oz.In(zs, Zo.Zone{True{}, 0, Nat.add(Start(l, two), b), q})) -> Yes(Tt.Writes(zs, 0, U32.add(Ko.Start(l, two), Gr.U(n)))):
@@ -167,8 +167,8 @@ def thin.saved(+l: Nat, +two: Nat, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two)) -> 
   (one.at(l, two, zs, 6n, 6n, 5n, {==}, {==}, early(two, 6n, {==}), hl, ro, Inl{{==}}), (one.at(l, two, zs, 7n, 6n, 5n, {==}, {==}, early(two, 7n, {==}), hl, ro, Inl{{==}}), (one.at(l, two, zs, 8n, 6n, 5n, {==}, {==}, early(two, 8n, {==}), hl, ro, Inl{{==}}), (one.at(l, two, zs, 9n, 6n, 5n, {==}, {==}, early(two, 9n, {==}), hl, ro, Inl{{==}}), (one.at(l, two, zs, 10n, 6n, 5n, {==}, {==}, early(two, 10n, {==}), hl, ro, Inl{{==}}),
     (link(l, two, zs, 45, 45n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}), (link(l, two, zs, 20, 20n, {==}, {==}, hl, ro, Inr{Inr{Inl{{==}}}}), (link(l, two, zs, 21, 21n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inl{{==}}}}}), (link(l, two, zs, 22, 22n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inl{{==}}}}}}), (link(l, two, zs, 44, 44n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}), (link(l, two, zs, G.At.ready(), 103n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}}), Unit{})))))))))))
 
-def thin.in(+l: Nat, +two: Nat, +i: Nat, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +a: Gc.Le(64n, i), +b: Gc.Le(1n+i, Sl.Slice.links(two))) -> Yes(Tt.Writes(Thin(Start(l, two), two), 0, U32.add(Ko.Start(l, two), Gr.U(i)))):
-  one.at(l, two, Thin(Start(l, two), two), i, 64n, Nat.sub(Sl.Slice.links(two), 64n), a, b, b, hl, ro, Inr{Inl{{==}}})
+def thin.in(+l: Nat, +two: Nat, +i: Nat, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +a: Gc.Le(66n, i), +b: Gc.Le(1n+i, Sl.Slice.links(two))) -> Yes(Tt.Writes(Thin(Start(l, two), two), 0, U32.add(Ko.Start(l, two), Gr.U(i)))):
+  one.at(l, two, Thin(Start(l, two), two), i, 66n, Nat.sub(Sl.Slice.links(two), 66n), a, b, b, hl, ro, Inr{Inl{{==}}})
 
 # LEMMA
 def thin.value(+l: Nat, +two: Nat, +v: Mm.Buffers, +alt: U32, +e: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), sl: Pt.Slot(v, two, alt, e)) -> Tk.Control.in([Te.Spot(alt, e), U32.add(Te.Spot(alt, e), 1)], Thin(Start(l, two), two), Ko.Start(l, two)):
@@ -176,4 +176,4 @@ def thin.value(+l: Nat, +two: Nat, +v: Mm.Buffers, +alt: U32, +e: U32, +hl: Gc.L
     case Tuple{Tuple{+i, Tuple{+q, Tuple{+a, +b}}}, _}:
       %Equal.sym(U32, Te.Spot(alt, e), Gr.U(i), q) : Tk.Control.in([_, U32.add(_, 1)], Thin(Start(l, two), two), Ko.Start(l, two))
       (thin.in(l, two, i, hl, ro, a, K.le.trans(1n+i, 2n+i, Sl.Slice.links(two), K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), b)),
-        ((%Equal.sym(U32, U32.add(Gr.U(i), 1), Gr.U(1n+i), Pt.next(i)) : Yes(Tt.Writes(Thin(Start(l, two), two), 0, U32.add(Ko.Start(l, two), _))); thin.in(l, two, 1n+i, hl, ro, K.le.trans(64n, i, 1n+i, a, K.le.succ(i, i, K.le.refl(i))), b)), Unit{}))
+        ((%Equal.sym(U32, U32.add(Gr.U(i), 1), Gr.U(1n+i), Pt.next(i)) : Yes(Tt.Writes(Thin(Start(l, two), two), 0, U32.add(Ko.Start(l, two), _))); thin.in(l, two, 1n+i, hl, ro, K.le.trans(66n, i, 1n+i, a, K.le.succ(i, i, K.le.refl(i))), b)), Unit{}))
