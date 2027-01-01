@@ -70,8 +70,9 @@ def offers.none(ts: Tasks(), +l: Nat, h: {S.Nats.has(S.Tasks.lanes(ts), l) == Fa
 # What follows
 # ------------
 
-def Rest(+k: Nat, +two: Nat, +b: Bool, +e: U32, +vs: Xs(), +bs: Mm.Buffers) -> Data:
-  Gc.And(Is.Bare(vs), Gc.And(Is.Board(k, two, b, e, vs, bs), Bt.Slot.is(bs, two, 1n+k, 17n, 0)))
+# v: what the lane sees in bs
+def Rest(+k: Nat, +two: Nat, +b: Bool, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(Is.Bare(vs), Gc.And(Is.Board(k, two, b, e, vs, bs), Gc.And(Bt.Slot.is(bs, two, 1n+k, 17n, 0), S.Control.is(v, 0, 0))))
 
 def small(+w0: Nat, +h0: Gc.Le(w0, 64n)) -> Gc.Le(U32.to_nat(Gr.U(w0)), w0):
   %Equal.sym(Nat, U32.to_nat(Gr.U(w0)), w0, Nb.number(w0, Nu.fits.le(Nm.n32(), w0, 64n, h0, {==}))) : Gc.Le(_, w0)
@@ -104,7 +105,7 @@ def small.of(+k: Nat, +two: Nat, +tn: U32, +b: Bool, +e: U32, +vs: Xs(), +bs: Mm
 
 # LEMMA
 def stands(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +tn: U32, +a: S.All, +us: Tasks(), +cl: S.Cells, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +p: U32, +n: U32, +d: U32, +hw: Gc.Le(2n+k, wd), +h0: Gc.Le(w0, 64n), +h: Is.Base(k, N.Prog.two(g), tn, Bool.not(c), e, vs, bs, v, ws, ds), +se: Is.Seen(k, N.Prog.two(g), Bool.not(c), e, wd, w0, vs, bs),
-    sz: Gc.And(Sw.Small(N.Prog.two(g)), Gc.Le(1n+k, 63n)), pt: Gc.Alt({us == N.All.tasks(a) : Tasks()}, {us == S.Tasks.rest(N.All.tasks(a)) : Tasks()}), oth: N.Others.now.far(ix, T(g, q, s, c, e, wd), 1n+k, a, us, cl, ds, p, n, d), rd: N.Read.now(T(g, q, s, c, e, wd), 1n+k, w0, N.All.tasks(a), ds)) -> Gc.And(Nn.Both(N.All.tasks(a), k), Rest(k, N.Prog.two(g), Bool.not(c), e, vs, bs)):
+    sz: Gc.And(Sw.Small(N.Prog.two(g)), Gc.Le(1n+k, 63n)), pt: Gc.Alt({us == N.All.tasks(a) : Tasks()}, {us == S.Tasks.rest(N.All.tasks(a)) : Tasks()}), oth: N.Others.now.far(ix, T(g, q, s, c, e, wd), 1n+k, a, us, cl, ds, p, n, d), rd: N.Read.now(T(g, q, s, c, e, wd), 1n+k, w0, N.All.tasks(a), ds)) -> Gc.And(Nn.Both(N.All.tasks(a), k), Rest(k, N.Prog.two(g), Bool.not(c), e, vs, bs, v)):
   match sz oth rd:
     case Tuple{+sm, +l63} Tuple{Tuple{_, Tuple{_, +on}}, Tuple{+ta, Tuple{_, Tuple{_, Tuple{_, +la}}}}} Tuple{_, Tuple{+fi, Tuple{+ts0, Tuple{+bo, +sa}}}}:
       +two = N.Prog.two(g)
@@ -119,14 +120,14 @@ def stands(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool,
       +fr = Is.free(k, two, tn, b, vs, bs, v, ws, ds, T(g, q, s, c, e, wd), g, e, 1n+k, ts, said, cl, p, n, d, {==}, h, no, Rd.lane.at(63n, k, T(g, q, s, c, e, wd), g, e, 1n+k, ts, said, cl, ds, p, n, d, la, l63))
       +n0 = {Equal.trans(List<&2, Nat>, S.Tasks.offers(ts0, 1n+k), S.Tasks.offers(ts, 1n+k), Nil{}, Sh.same.first(Nat.sub(wd, 2n+k), k, wd, ts0, ts, Sh.less(wd, 1n+k, hw), sa), offers.none(ts, 1n+k, no)) : {S.Tasks.offers(ts0, 1n+k) == Nil{} : List<&2, Nat>}}
       +mu = {Is.mutes.lane(Nat.is_lt(1n+k, w0), ds, two, 1n+k, b, e, ts0, w0, sm, {==}, n0, (%Equal.sym(U32, Me.Bit(b), r, Lh.turn(c)) : N.Boards.now(w0, ds, two, _, e, ts0); bo)) : Is.Mutes(ds, two, 1n+k, b, e, w0)}
-      (bt, (Is.bare(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), (Is.board(k, two, tn, b, e, wd, w0, vs, bs, v, ws, ds, h0, h, mu, to), Is.zero(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr))))
+      (bt, (Is.bare(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), (Is.board(k, two, tn, b, e, wd, w0, vs, bs, v, ws, ds, h0, h, mu, to), (Is.zero(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), Is.status(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr)))))
 
 # In a stop
 # ---------
 
 # LEMMA
 def stop(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +tn: U32, +a: S.All, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +h0: Gc.Le(w0, 64n), +h: Is.Base(k, N.Prog.two(g), tn, Bool.not(c), e, vs, bs, v, ws, ds), +se: Is.Seen(k, N.Prog.two(g), Bool.not(c), e, wd, w0, vs, bs),
-    sz: Gc.And(Sw.Small(N.Prog.two(g)), Gc.Le(1n+k, 63n)), st: N.Mid.stop.far(ix, T(g, q, s, c, e, wd), 1n+k, w0, a, ds)) -> Rest(k, N.Prog.two(g), Bool.not(c), e, vs, bs):
+    sz: Gc.And(Sw.Small(N.Prog.two(g)), Gc.Le(1n+k, 63n)), st: N.Mid.stop.far(ix, T(g, q, s, c, e, wd), 1n+k, w0, a, ds)) -> Rest(k, N.Prog.two(g), Bool.not(c), e, vs, bs, v):
   match sz st:
     case Tuple{+sm, +l63} Tuple{Tuple{_, Tuple{+la, _}}, Tuple{Tuple{_, +qt}, _}}:
       +two = N.Prog.two(g)
@@ -135,7 +136,7 @@ def stop(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +
       +ce = {S.Cells{Nil{}, Nil{}, Nil{}, Nil{}} : S.Cells}
       +fr = Is.free(k, two, tn, b, vs, bs, v, ws, ds, T(g, q, s, c, e, wd), g, e, 1n+k, Nil{}, Nil{}, ce, 0, 0, 0, {==}, h, {==}, Rd.lane.at(63n, k, T(g, q, s, c, e, wd), g, e, 1n+k, Nil{}, Nil{}, ce, ds, 0, 0, 0, la, l63))
       +mu = {Is.mutes.quiet(Nat.is_lt(1n+k, w0), ds, two, 1n+k, b, e, w0, sm, {==}, (%Equal.sym(U32, Me.Bit(b), N.Other(Me.Bit(c)), Lh.turn(c)) : N.Boards.quiet(w0, ds, two, _, e); qt)) : Is.Mutes(ds, two, 1n+k, b, e, w0)}
-      (Is.bare(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), (Is.board(k, two, tn, b, e, wd, w0, vs, bs, v, ws, ds, h0, h, mu, to), Is.zero(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr)))
+      (Is.bare(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), (Is.board(k, two, tn, b, e, wd, w0, vs, bs, v, ws, ds, h0, h, mu, to), (Is.zero(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), Is.status(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr))))
 
 # As ./lanes_stay_ways.bend names the states
 # ------------------------------------------
@@ -150,7 +151,7 @@ def Has(wc: Wz.Cells(), +a: S.All, +k: Nat) -> Data:
 
 # LEMMA
 def mid(wc: Wz.Cells(), +j: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +tn: U32, +a: S.All, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +hw: Gc.Le(2n+k, wd), +h0: Gc.Le(w0, 64n), +h: Is.Base(k, N.Prog.two(g), tn, Bool.not(c), e, vs, bs, v, ws, ds), +se: Is.Seen(k, N.Prog.two(g), Bool.not(c), e, wd, w0, vs, bs),
-    m: Wz.Mid.cells(wc, Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, a, ds)) -> Gc.And(Has(wc, a, k), Rest(k, N.Prog.two(g), Bool.not(c), e, vs, bs)):
+    m: Wz.Mid.cells(wc, Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, a, ds)) -> Gc.And(Has(wc, a, k), Rest(k, N.Prog.two(g), Bool.not(c), e, vs, bs, v)):
   match wc m:
     case None{} m:
       (Unit{}, stop(Some{j}, g, q, s, c, e, wd, k, w0, tn, a, vs, bs, v, ws, ds, h0, h, se, small.of(k, N.Prog.two(g), tn, Bool.not(c), e, vs, bs, v, ws, ds, h), m))
