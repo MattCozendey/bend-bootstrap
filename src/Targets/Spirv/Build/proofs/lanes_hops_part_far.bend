@@ -20,17 +20,13 @@ import ./lanes_follow.bend as F
 import ./lanes_follow_cut.bend as Cu
 import ./lanes_hops.bend as Ho
 import ./lanes_hops_apart.bend as Ap
-import ./lanes_hops_ends_jump.bend as Ej
 import ./lanes_hops_law.bend as Hl
+import ./lanes_hops_more.bend as Hm
 import ./lanes_hops_step.bend as Hq
 import ./lanes_hops_walk.bend as Hw
 import ./lanes_state.bend as S
 import ./lanes_track.bend as Tr
 import ./lanes_ways.bend as Wy
-
-def Far.law() -> Type:
-  @+ev: I.Env -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+a: Wk.Aim -> @+x: Ho.Spot -> @+b: Nt.Ins -> @+n: Nat -> @+bs: Tr.Acts() -> @+c: Md.Cfg -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+d2: S.Cpu -> @+w: Mm.Buffers ->
-    Hl.Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w) -> Hm.Ends(a, ev, q, n, c) -> Wy.Far(a, bs)
 
 def zero.not(-G: Type, n: Nat, e: {0n == 1n+n : Nat}) -> G:
   K.ff(G, (%e : {Nat.is_eq(_, 0n) == True{} : Bool}; {==}))
@@ -146,5 +142,5 @@ def aimed(a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +x: Ho.Spot, +b: Nt.
       Unit{}
 
 # LAW
-def far() -> Far.law():
+def far() -> Hl.Far.law():
   +ev => +q => +ak => +a => +x => +b => +n => +bs => +c => +d => +v => +d2 => +w => j => h => aimed(a, ev, q, ak, x, b, n, bs, c, d, v, d2, w, j, h)
