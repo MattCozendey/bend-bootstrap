@@ -79,6 +79,13 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   48 N.Within.go: Keeps(l, Prog.nums(g), v, u) in the arm of a turn and of a turn in bulk; Shows.at asks for M.Right; Case.law with Alt(Low, Blank.at) (ROOM.txt)   agent room
   49 Jumps of lanes_done_parts: Fresh, the flags of a new frame are in the memory with the bit 1 = 0   agent ends
   50 Both of lanes_hops: {Mo.Turn.more(ak, us, v) == True} for the buffers of the lane (gap 1 of WALKS.txt)   agent older
+  51 (DONE, in lanes_near_frames) Banks of Fp and Alt on the way and in a stop   FIVES; proofs: turns (Way.law), INSIDE (Stop.law)
+  52 Free.law takes and gives back Liv.Right and N.Means   WATCHED
+  53 Bl.Where.is: l = 0: base == start(y); l >= 1: start(y) + 960 <= base   agent turns
+  54 Tu.Stands: Known, the lane stands with the shown cells alone   agent turns
+  55 The guard: low wider, set of the register 17, U behind the count (WORDS.txt)   WORDS makes the text, GUARD proves it
+  56 Half.none of lanes_rest says only that i is 2 or 3   IDLE
+  57 Limits.law with Start.is, Goes.on, Met and Means as premises   LIMIT
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
 
