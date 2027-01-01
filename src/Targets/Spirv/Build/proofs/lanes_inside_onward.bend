@@ -18,6 +18,8 @@ import ../../Machine/proofs/turn_same.bend as Ts
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may_loose.bend as Ls
 import ./lanes_state.bend as S
+import ./lanes_keeps.bend as Kp
+import ./lanes_keeps_on.bend as Kpo
 import ./lanes_now.bend as N
 import ./lanes_own_notes.bend as On
 import ./lanes_own_rule.bend as Os
@@ -101,7 +103,7 @@ def since.of(+j: Nat, +last: Bool, +l: Nat, +g: N.Prog, +x0: S.Cpu, +u0: Mm.Buff
 # -------------------------------
 
 def Told(+g: N.Prog, +l: Nat, +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +u0: Mm.Buffers, +m: Os.Words(), +ks: Os.Spots(), +hs: N.Halfs(), +ys: N.Halfs(), +n: Nat, +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +t: Mm.Buffers, +last: Bool, +vs: Vs(), +v: Mm.Buffers) -> Data:
-  Gc.And(N.Since(j, l, g, x0, u0, z, w, last, hs), Gc.And(Gc.And(Ah.Machine(z, vs), Gc.And(Gc.And(N.Status.now(l, N.Prog.two(g), w, v), N.Unread(last, w, v)), N.Arrays.none(l, w))),
+  Gc.And(N.Since(j, l, g, x0, u0, z, w, last, hs), Gc.And(Gc.And(Ah.Machine(z, vs), Gc.And(Gc.And(N.Status.now(l, N.Prog.two(g), w, v), N.Unread(last, w, v)), Gc.And(N.Arrays.none(l, w), Kp.Kept(l, u0, w)))),
     Gc.And(N.Notes.kept(ys, n, s, w, t), Gc.And(Lse.Lane.held(l, N.Prog.layout(g), ks, cs, s, m, t, v, N.Prog.two(g)), N.Scan.same(t, v, N.Prog.two(g))))))
 
 def Opened(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +s: S.Space, at: Ah.At, now: Ah.Now, +vs: Vs(), +v: Mm.Buffers) -> Data:
@@ -132,7 +134,7 @@ def cap(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(),
 
 # what the turn is, and where the machine is then
 def Turn(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +ws: Vs(), +u1: Mm.Buffers, +z1: S.Cpu) -> Data:
-  Gc.And(Gc.And(N.Turned(N.Prog.two(g), vs, w, ws, u1), S.Vars.cpu(ws, z1)), Gc.And(Gc.And(N.Poor(l, ws, u1), N.Rests(g, z1, u1)), Gc.And(Gc.And(S.Control.is(u1, 0, 0), S.Placed(z1)), Gc.And(Ct.Near(s, p), Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))))))
+  Gc.And(Gc.And(N.Turned(N.Prog.two(g), vs, w, ws, u1), S.Vars.cpu(ws, z1)), Gc.And(Gc.And(N.Poor(l, ws, u1), N.Rests(g, z1, u1)), Gc.And(Gc.And(S.Control.is(u1, 0, 0), S.Placed(z1)), Gc.And(Gc.And(Ct.Near(s, p), Kp.Keeps(l, w, u1)), Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))))))
 
 def run.of(+g: N.Prog, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u1: Mm.Buffers, h: N.Turned(N.Prog.two(g), vs, w, ws, u1)) -> Gt.Runs(Ma.Turn(), 0, 0, vs, w, ws, u1):
   (_, a) = h
@@ -149,12 +151,12 @@ def told.to(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Word
   Told(g, l, cs, s, x0, u0, m0, ks, List.append(&2, N.Half, hs, N.Turn.half(us, v3)), ys, n, 1n+j, z1, u1, t3, False{}, us, v3):
   (_, (_, (+fr, _))) = f
   ((_, +al), (((_, +ar), (+kp, (+vw, +sc))), _)) = dn
-  ((+tu, +cz), ((+po, +re), ((+q1, +pl), (+ne, +lo)))) = tn
-  (si, (_, (_, (((+me, +ca), _), _)))) = h
+  ((+tu, +cz), ((+po, +re), ((+q1, +pl), ((+ne, +kk), +lo)))) = tn
+  (si, ((_, (_, (_, +ko))), (_, (((+me, +ca), _), _)))) = h
   +fu = {Gt.turn.full(vs, w, ws, u1, full.of(g, vs, zh, fr), run.of(g, vs, w, ws, u1, tu)) : Gt.Full(ws)}
   +eh = {halves.at(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, more, ws, u1, us, v3, t3, ts, fu, f, hm, dn) : {N.Turn.half(ws, u1) == N.Turn.half(us, v3) : N.Halfs()}}
   (since.of(j, last, l, g, x0, u0, hs, zh, w, vs, ws, u1, z1, N.Turn.half(us, v3), fr, tu, cz, eh, po, re, si),
-    (((Tr.cpu.move(ws, us, z1, u1, al, cz), pl), ((status(l, N.Prog.two(g), u1, v3, q1, q3), Inl{{==}}), ar)), (kp, (((me, cap(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, t3, v3, u1, ts, ne, ca, Did.parts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, ws, u1, us, v3, t3, ts, more, f, hm, dn, q1, lo))), vw), sc))))
+    (((Tr.cpu.move(ws, us, z1, u1, al, cz), pl), ((status(l, N.Prog.two(g), u1, v3, q1, q3), Inl{{==}}), (ar, Kpo.on(l, u0, w, u1, ko, kk)))), (kp, (((me, cap(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, t3, v3, u1, ts, ne, ca, Did.parts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, ws, u1, us, v3, t3, ts, more, f, hm, dn, q1, lo))), vw), sc))))
 
 # LEMMA. After one turn in its call the lane knows the walk that is one turn longer
 def onward(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +m0: Os.Words(), +own: Maybe<&2, S.Own>, +es: Es(), +xs: List<&2, S.Noted>, +x0: S.Cpu, +u0: Mm.Buffers, +hs: N.Halfs(), +j: Nat, +more: Vs(), +ws: Vs(), +u1: Mm.Buffers, +z1: S.Cpu, +us: Vs(), +v3: Mm.Buffers, +t3: Mm.Buffers, +ts: T.Touches(), +en: {n == N.Task.count(own, es, xs) : Nat}, +f: Hx.Facts(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v), +hm: Mr.More(l, N.Prog.two(g), Kr.Rule(n9, x, p), On.Notes(ys, n, s), vs, w, ws, u1), +dn: En.Done(l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), vs, vm, more, w, t, v, ws, u1, us, v3, t3, ts), tn: Turn(n9, g, x, l, cs, m, ks, s, p, ys, n, last, zh, vs, vm, w, t, v, ws, u1, z1), +q3: S.Control.is(v3, 0, 0),

@@ -82,7 +82,7 @@ def Apart(+two: Nat, +q: Ck.Rule, +ns: O.Ps(), +vs: Isy.Vs(), +w: Mm.Buffers, +w
 
 # b), e), f), g) and h)
 def Still(+l: Nat, +two: Nat, +s: S.Space, +vs: Isy.Vs(), +w: Mm.Buffers, +ws: Isy.Vs(), +u: Mm.Buffers) -> Type:
-  Gc.And(Ow.Firsts(l, Be.Touched(vs, w)), Gc.And(Mr.Stays(l, two, w, u), Gc.And(Mr.High(u, Be.Touched(vs, w)), Isy.Count(l, s, w, u)))) & Sy.Ends(l, w, u)
+  Gc.And(Ow.Firsts(l, Be.Touched(vs, w)), Gc.And(Mr.Stays(l, two, w, u), Gc.And(Mr.High(u, Be.Touched(vs, w)), Isy.Left(l, s, w, u)))) & Sy.Ends(l, w, u)
 
 def Notes(+own: Maybe<&2, S.Own>, +es: Isy.Es(), +s: S.Space, at: Ah.At) -> O.Ps():
   match at:

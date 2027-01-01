@@ -24,6 +24,7 @@ import ../../Machine/proofs/turn_same.bend as Ts
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/may_loose.bend as Ls
 import ./lanes_state.bend as S
+import ./lanes_keeps.bend as Kp
 import ./lanes_now.bend as N
 import ./lanes_own_notes.bend as On
 import ./lanes_own_rule.bend as Os
@@ -96,10 +97,14 @@ def Count(l: Nat, +s: S.Space, +w: Mm.Buffers, +u1: Mm.Buffers) -> Data:
     case 1n+_:
       Unit
 
+# what one turn leaves: the count of the first lane, and what says where the room of the lane is
+def Left(+l: Nat, +s: S.Space, +w: Mm.Buffers, +u1: Mm.Buffers) -> Data:
+  Gc.And(Count(l, s, w, u1), Kp.Keeps(l, w, u1))
+
 def More.says(+own: Maybe<&2, S.Own>, +es: Es(), at: Ah.At, +l: Nat, +two: Nat, +q: Ck.Rule, +s: S.Space, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u1: Mm.Buffers) -> Data:
   match at:
     case Ah.At{_, _, _, _, _, +ns, +ms}:
-      Gc.And(Mr.More(l, two, q, On.Notes(ms, N.Task.count(own, es, ns), s), vs, w, ws, u1), Count(l, s, w, u1))
+      Gc.And(Mr.More(l, two, q, On.Notes(ms, N.Task.count(own, es, ns), s), vs, w, ws, u1), Left(l, s, w, u1))
 
 # PREMISE, a fact of each turn of a walk that stays in its call: what ./lanes_inside_more.bend names, the word of the count, and the end of the memory of the first lane
 def More.law(+q: L.Deed) -> Type:
@@ -210,9 +215,9 @@ def placed(+two: Nat, +goes: Bool, +last: Bool, +q: Ck.Rule, +vs: Vs(), +z: S.Cp
 
 def made(+g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m1: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ms: N.Halfs(), +last: Bool, +z: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +own: Maybe<&2, S.Own>, +es: Es(), +ns: List<&2, S.Noted>, +x0: S.Cpu, +u0: Mm.Buffers, +m0: Os.Words(), +hs: N.Halfs(), +j: Nat, +more: Vs(), +bs: Mm.Buffers, +start: U32, +size: Nat, +wd: U32, +me: U32, +ws: Vs(), +u1: Mm.Buffers, +z1: S.Cpu, +goes: Bool, +sd: Gc.And(Sr.Stand(Hs.Word.count(), g, x, l, cs, m1, ks, s, p), Ct.Near(s, p)),
   +sz: {W.Size(v, 0) == W.Size(w, 0) : Maybe<&2, U32>}, +mi: Itn.Mine(l, vm, more, v, Gr.U(l), bs, start, size, wd, me), +fm: Gt.Full(vm), +tm: Wm.Two.is(vm, Gr.U(N.Prog.two(g))), +z0: S.Control.is(v, 0, 0), +q1: S.Control.is(u1, 0, 0), +re: N.Rests(g, z1, u1), +fr: Tr.From(N.Prog.two(g), vs, z), +tu: N.Turned(N.Prog.two(g), vs, w, ws, u1), +cy: S.Vars.cpu(ws, z1), +says: Lss.Step.says(Tr.Act.turn{}, False{}, goes, last, Kr.Rule(Hs.Word.count(), x, p), N.Prog.two(g), z, w, z1, u1),
-  hm: Gc.And(Mr.More(l, N.Prog.two(g), Kr.Rule(Hs.Word.count(), x, p), On.Notes(ms, N.Task.count(own, es, ns), s), vs, w, ws, u1), Count(l, s, w, u1)), ed: Sy.Ends(l, w, u1), +pa: Parked(l, own, more), +on: Ah.Goes.on(g, l, own, es, cs, s, Ah.At{x0, u0, m0, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}, vm, v), stop: Ah.Stops(N.Prog.two(g), x0, u0)) -> Ah.Went(g, l, own, es, cs, s, Ah.At{x0, u0, m0, ks, hs, ns, ms}, j, vm, more, v):
+  hm: Gc.And(Mr.More(l, N.Prog.two(g), Kr.Rule(Hs.Word.count(), x, p), On.Notes(ms, N.Task.count(own, es, ns), s), vs, w, ws, u1), Left(l, s, w, u1)), ed: Sy.Ends(l, w, u1), +pa: Parked(l, own, more), +on: Ah.Goes.on(g, l, own, es, cs, s, Ah.At{x0, u0, m0, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}, vm, v), stop: Ah.Stops(N.Prog.two(g), x0, u0)) -> Ah.Went(g, l, own, es, cs, s, Ah.At{x0, u0, m0, ks, hs, ns, ms}, j, vm, more, v):
   (+st, +ne) = sd
-  (+mr, +co) = hm
+  (+mr, (+co, +kk)) = hm
   +two = N.Prog.two(g)
   +cn = N.Task.count(own, es, ns)
   +ru = Kr.Rule(Hs.Word.count(), x, p)
@@ -223,14 +228,14 @@ def made(+g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m1: Os.Words(), +ks: Os
   +sp = {status(g, l, cs, s, x0, u0, m0, ks, hs, ms, cn, j, z, w, t, last, vm, v, z0, to) : Gc.And(S.Control.is(w, 0, 0), S.Placed(z))}
   Itn.turn(Hs.Word.count(), g, x, l, cs, m1, ks, s, p, ms, cn, last, z, vs, vm, w, t, v, own, es, ns, x0, u0, m0, hs, j, Gr.U(l), more, bs, start, size, wd, me, ws, u1, z1, {==},
     Itn.facts(Hs.Word.count(), g, x, l, cs, m1, ks, s, p, ms, cn, last, z, vs, vm, w, t, v, x0, u0, m0, hs, j, ws, u1, sz, st, sa, mr, fr, fm, tm, to), mr, mi,
-    (((tu, cy), (placed(two, goes, last, ru, vs, z, w, ws, z1, u1, fr, rn, cy, K.p2.fst(S.Control.is(w, 0, 0), S.Placed(z), sp), q1, K.p2.snd(S.Control.is(w, 0, 0), S.Placed(z), sp), lo, says), re)), ((z0, q1), ((ne, lo), lent(l, own, s, p, more, w, u1, ne, co, pa)))), on, stop, ed)
+    (((tu, cy), (placed(two, goes, last, ru, vs, z, w, ws, z1, u1, fr, rn, cy, K.p2.fst(S.Control.is(w, 0, 0), S.Placed(z), sp), q1, K.p2.snd(S.Control.is(w, 0, 0), S.Placed(z), sp), lo, says), re)), ((z0, q1), (((ne, kk), lo), lent(l, own, s, p, more, w, u1, ne, co, pa)))), on, stop, ed)
 
 # The law
 # -------
 
 def went(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: Ist.Ts(), +ys: Ist.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +vm: Vs(), +more: Vs(), +s: S.Space, +k: Nt.Wd, +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +t: Mm.Buffers, +last: Bool, +pg: Nat, +d: Mt.Pose, +p: Bl.Where, +n: Nat, +goes: Bool, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(), +x0: S.Cpu, +u0: Mm.Buffers, +m: Os.Words(), +ks: Os.Spots(), +hs: N.Halfs(), +ns: List<&2, S.Noted>, +ms: N.Halfs(), +vs: Vs(), +ws: Vs(), +la: Lane(h, x, vm, more), +sd: Gc.And(Sr.Stand(Hs.Word.count(), Ist.Prog(I.Tn(h)), Go.Fx(h, pg), L.Here.l(h), cs, Bh.Mem(L.Here.l(h), m), ks, s, p), Ct.Near(s, p)), +sr: Ah.Start.is(Ist.Prog(I.Tn(h)), L.Here.l(h), own, c, es, k, cs, s, Ah.At{x0, u0, m, ks, hs, ns, ms}), +on: Ah.Goes.on(Ist.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, Ah.At{x0, u0, m, ks, hs, ns, ms}, Ah.Now{j, z, w, t, last}, vm, Bg.V0(h, x)),
   +fr: Tr.From(Go.Two(h), vs, z), +tu: N.Turned(Go.Two(h), vs, w, ws, u1), +cy: S.Vars.cpu(ws, z1), +says: Lss.Step.says(Tr.Act.turn{}, False{}, goes, last, Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), Go.Two(h), z, w, z1, u1), si: Gc.And(S.Control.is(u1, 0, 0), N.Rests(Ist.Prog(I.Tn(h)), z1, u1)),
-  hm: Gc.And(Mr.More(L.Here.l(h), Go.Two(h), Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), On.Notes(ms, N.Task.count(own, es, ns), s), vs, w, ws, u1), Count(L.Here.l(h), s, w, u1)) & Sy.Ends(L.Here.l(h), w, u1), +pa: Parked(L.Here.l(h), own, more), stop: Ah.Stops(Go.Two(h), x0, u0)) -> Ah.Went(Ist.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, Ah.At{x0, u0, m, ks, hs, ns, ms}, j, vm, more, Bg.V0(h, x)):
+  hm: Gc.And(Mr.More(L.Here.l(h), Go.Two(h), Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), On.Notes(ms, N.Task.count(own, es, ns), s), vs, w, ws, u1), Left(L.Here.l(h), s, w, u1)) & Sy.Ends(L.Here.l(h), w, u1), +pa: Parked(L.Here.l(h), own, more), stop: Ah.Stops(Go.Two(h), x0, u0)) -> Ah.Went(Ist.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, Ah.At{x0, u0, m, ks, hs, ns, ms}, j, vm, more, Bg.V0(h, x)):
   (+mi, ((+fm, +tm), (+z0, +sv))) = la
   (+q1, +re) = si
   (mr, ed) = hm

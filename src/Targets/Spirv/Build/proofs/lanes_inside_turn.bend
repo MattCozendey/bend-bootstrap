@@ -18,6 +18,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/may_memory.bend as Mo
 import ../../Machine/proofs/may_loose.bend as Ls
 import ./lanes_state.bend as S
+import ./lanes_keeps.bend as Kp
 import ./lanes_now.bend as N
 import ./lanes_own_view.bend as O
 import ./lanes_own_notes.bend as On
@@ -152,7 +153,7 @@ def facts(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(
 
 # what else is known of it, and what is asked of it
 def Asked(+n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, +m: Os.Words(), +ks: Os.Spots(), +s: S.Space, +p: Bl.Where, +ys: N.Halfs(), +n: Nat, +last: Bool, +zh: S.Cpu, +vs: Vs(), +vm: Vs(), +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +own: Maybe<&2, S.Own>, +more: Vs(), +ws: Vs(), +u1: Mm.Buffers, +z1: S.Cpu) -> Data:
-  Gc.And(Gc.And(Gc.And(N.Turned(N.Prog.two(g), vs, w, ws, u1), S.Vars.cpu(ws, z1)), Gc.And(S.Placed(z1), N.Rests(g, z1, u1))), Gc.And(Gc.And(S.Control.is(v, 0, 0), S.Control.is(u1, 0, 0)), Gc.And(Gc.And(Ct.Near(s, p), Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))), Did.Lent(l, own, s, p, more, w, u1))))
+  Gc.And(Gc.And(Gc.And(N.Turned(N.Prog.two(g), vs, w, ws, u1), S.Vars.cpu(ws, z1)), Gc.And(S.Placed(z1), N.Rests(g, z1, u1))), Gc.And(Gc.And(S.Control.is(v, 0, 0), S.Control.is(u1, 0, 0)), Gc.And(Gc.And(Gc.And(Ct.Near(s, p), Kp.Keeps(l, w, u1)), Yes(Ls.Touches.may(Gr.U(N.Prog.two(g)), Be.Touched(vs, w)))), Did.Lent(l, own, s, p, more, w, u1))))
 
 # the numbers of the lane
 def Mine(+l: Nat, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +n1: U32, +bs: Mm.Buffers, +start: U32, +size: Nat, +wd: U32, +me: U32) -> Data:

@@ -57,6 +57,7 @@ import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
 import ./lanes_memory.bend as Em
 import ./lanes_holds.bend as Ho
 import ./lanes_state.bend as S
+import ./lanes_keeps.bend as Kp
 import ./lanes_sole.bend as Ow
 import ./lanes_apart.bend as Ap
 import ./lanes_clean_code.bend as Cc
@@ -902,7 +903,7 @@ def Lane.goes.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, 
   match g:
     case Prog{+bs, +n, +y, +top, +two, +ms}:
       Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Halfs(), hs => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Asked(i, l, Far.on{j, last},
-        Gc.And(Gc.And(Gc.And(Calls.in(u, two), Helper.far(l, y, u, ks, s)), Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(Since(j, l, Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(l, two, w, v), Unread(last, w, v)), Arrays.none(l, w))),
+        Gc.And(Gc.And(Gc.And(Calls.in(u, two), Helper.far(l, y, u, ks, s)), Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(Since(j, l, Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(l, two, w, v), Unread(last, w, v)), Gc.And(Arrays.none(l, w), Kp.Kept(l, u, w)))),
           Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Halfs(), ys => Hp.Ex(Mm.Buffers, t => Gc.And(Noted.fine(xs, c, Entries.deep(es, S.Own.depth(own))), Gc.And(Halves.start(ys, hs), Gc.And(Notes.kept(ys, Task.count(own, es, xs), s, w, t),
             Gc.And(Gc.And(Se.Lane.held(l, y, ks, cs, s, m, t, v, two), Scan.same(t, v, two)), Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), s))))))))))))))))))))))
 

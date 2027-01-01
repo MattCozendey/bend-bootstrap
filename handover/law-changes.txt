@@ -1662,3 +1662,11 @@ the guard of a turn (inner; proofs only; the program and the frozen laws did not
    5 each lane     was of the first lane only: what goes to the word that counts the watched frames. New: the same for the last of these words, 959 behind it
    Asked.law: Regs.start also says for the first lane that the register 2 has a high half 0. Zero.law of lanes_hops_asked_law.bend also says what Count.law says.
    Tried to break them, by reading: a major collection in a stop (13 gets 20), a memory of 65536 pages (Fits rules it out), a saved register 2 that comes back (so Regs.start). The registers 3 and 5 of the first lane may pass 2^29 words, so nothing is asked of them.
+
+the state between two turns (inner; proofs only; the program and the frozen laws did not change; number 48 of handover/worker/round.txt, handover/gaps/ROOM.txt): MORE IS SAID. UNFINISHED: not all users are repaired.
+   N.Lane.goes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend (and the copies in lanes_hush_task, _renew_task, _still_task, _paid_task, Goes.on of lanes_inside_ahead, Told of lanes_inside_onward)
+       old  Arrays.none(l, w)
+       new  Arrays.none(l, w) and Kept(l, u, w) of lanes_keeps.bend: from the start of the call to now the registers that say where the room of the lane is stay, but for the end of the memory of the first lane, which may grow
+   More.says of lanes_inside_stay.bend and Still of lanes_more_whole.bend
+       old  Count
+       new  Left: Count and Keeps of the one turn. Words.law has to show it.
