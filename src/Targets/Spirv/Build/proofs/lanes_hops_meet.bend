@@ -13,6 +13,9 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Shared/proofs/kit.bend as K
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_walk.bend as Wk
+import ../../Link/proofs/ruled_ins.bend as Iq
+import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/host/turns.bend as Tu
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/more.bend as Mo
@@ -348,3 +351,47 @@ def met.goes(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b:
   +ce = {(%back : Wy.Cells(List.length(&2, Tr.Act, as), _, group, two, zh, vh); cells.app(as, F.Lane.acts(bs), group, two, zh, vh, first.cells(bs, group, two, zh, vh, fb))) : Wy.Cells(List.length(&2, Tr.Act, as), cs, group, two, zh, vh)}
   +la = {(%ea : Hl.Late(cs, List.length(&2, Tr.Act, _), two, d, v); late.par(ss, bs, two, most, False{}, b2, c, d, v, Mk.Steps(n, c, most), d3, u, pn, qb)) : Hl.Late(cs, List.length(&2, Tr.Act, as), two, d, v)}
   (cs, (d3, (u, ((List.append(&2, F.Side, ss, bs), (b2, (({==}, stn), (pa, ((so, pn), hs))))), ((F.Lane.acts(bs), Inr{aeq}), (ce, la))))))
+
+# The law
+# -------
+
+# before the n steps the model neither ends nor says a request
+def Lives(+n: Nat, +c: Md.Cfg, +most: U32) -> Type:
+  @+m: Nat -> Gc.Lt(m, n) -> Gc.Alt({F.Is.end(Mk.Steps(1n+m, c, most)) == True{} : Bool}, F.Over(Mk.Steps(m, c, most), 3)) -> Empty
+
+def lt.left(k: Nat, +j: Nat, +b: Nat, h: Gc.Lt(j, b)) -> Gc.Lt(Nat.add(k, j), Nat.add(k, b)):
+  match k:
+    case 0n:
+      h
+    case 1n+(+p):
+      lt.left(p, j, b, h)
+
+def shut.of(+n: Nat, +k: Nat, +i: Nat, +c: Md.Cfg, +most: U32, +en: {n == Nat.add(k, 1n+i) : Nat}, li: Lives(n, c, most)) -> Shut(k, i, c, most):
+  +j => lt => o => li(Nat.add(k, j))((%Equal.sym(Nat, n, Nat.add(k, 1n+i), en) : Gc.Lt(Nat.add(k, j), _); lt.left(k, j, 1n+i, lt)))(o)
+
+def meet.arm(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +group: Bool, +k: Nat, +c: Md.Cfg, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers,
+  +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +pa: Hl.Path(ev, q, ak, a, x, b, n, c), li: Lives(n, c, I.Env.most(ev)),
+  h: Gc.Alt(Cu.Cuts(n, c, Hq.Two(ev), I.Env.most(ev), as, d, v), Hp.Ex(Nat, i => Gc.And({n == Nat.add(k, 1n+i) : Nat}, F.Goes.on(group, k, 1n+i, c, Hq.Two(ev), I.Env.most(ev), as, d, v, zh, vh))))) ->
+    Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, d2 => Hp.Ex(Mm.Buffers, w => Hl.Met(ev, q, ak, a, x, b, n, bs, group, as, c, d, v, zh, vh, d2, w)))):
+  match h:
+    case Inl{+cs}:
+      met.cuts(ev, q, ak, a, x, b, n, group, c, as, d, v, zh, vh, ho, pa, cs)
+    case Inr{Tuple{+i, Tuple{+en, +g}}}:
+      met.goes(ev, q, ak, a, x, b, n, group, k, i, c, as, d, v, zh, vh, pa, en, shut.of(n, k, i, c, I.Env.most(ev), en, li), g)
+
+# OPEN, of the path alone: its n steps are not bad for the rule of a hop, and before them the model neither ends nor says a request
+def Lives.law() -> Type:
+  @+ev: I.Env -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+a: Wk.Aim -> @+x: Ho.Spot -> @+b: Nt.Ins -> @+n: Nat -> @+c: Md.Cfg -> Hl.Path(ev, q, ak, a, x, b, n, c) ->
+    {Tu.is_bad(Qr.Steps(Iq.Hop(q), n, c, I.Env.most(ev))) == False{} : Bool} & Lives(n, c, I.Env.most(ev))
+
+def meet.by(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +group: Bool, +k: Nat, +c: Md.Cfg, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers,
+  +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), cut: Hl.Cut(ev, q, group, k, c, as, d, v, zh, vh), +pa: Hl.Path(ev, q, ak, a, x, b, n, c),
+  lv: {Tu.is_bad(Qr.Steps(Iq.Hop(q), n, c, I.Env.most(ev))) == False{} : Bool} & Lives(n, c, I.Env.most(ev))) ->
+    Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, d2 => Hp.Ex(Mm.Buffers, w => Hl.Met(ev, q, ak, a, x, b, n, bs, group, as, c, d, v, zh, vh, d2, w)))):
+  (+nb, li) = lv
+  meet.arm(ev, q, ak, a, x, b, n, group, k, c, as, d, v, zh, vh, ho, pa, li, cut(n)(nb))
+
+# LAW: Meet.law of ./lanes_hops_law.bend
+def meet(lives: Lives.law()) -> Hl.Meet.law():
+  +ev => +q => +ak => +a => +x => +b => +n => +group => +k => +c => +as => +d => +v => +zh => +vh => +ho => cut => +pa =>
+    meet.by(ev, q, ak, a, x, b, n, group, k, c, as, d, v, zh, vh, ho, cut, pa, lives(ev)(q)(ak)(a)(x)(b)(n)(c)(pa))
