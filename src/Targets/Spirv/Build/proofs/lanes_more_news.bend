@@ -184,7 +184,7 @@ def At.fine(z: At) -> Data:
   match z:
     case At{+n, +y, +st, +ps, +v, +u, +m, +q, +start, +lim, +bb, +old, +hp, +lr, +fr, +to, +tp, +full, +en, +next, +new, +olds, +shown}:
       +s = {S.Space{start, lim, Base(bb), old, Gc.Regs{hp, lr, fr, to, tp, full, en, next}, S.Lay{new, olds}} : S.Space}
-      Gc.And(Gc.And(Fi.Named(st, ps), Gc.And(Wa.Fits16(q), Gc.And(Wa.Pages(v, q), Gc.And(Lw.Words(m, n, Pr.Marks(y, st, ps), v, 1, 0n), Gc.And(Gc.Le(hp, Q.times2(13n, q)), Mo2.Moved(u, v, bb))))))),
+      Gc.And(Gc.And(Fi.Named(st, ps), Gc.And(Wa.Fits16(q), Gc.And(Wa.Pages(v, q), Gc.And(Lw.Words(m, n, Pr.Marks(y, st, ps), v, 1, 0n), Gc.And(Gc.Le(hp, Q.times2(13n, q)), Mo2.Moved(u, v, bb)))))),
         Gc.And(Gc.And(Gc.Le(Base(bb), hp), Gc.And({Rt.Layout.spare(y) == 64n : Nat}, Gc.And(Gc.Le(hp, lr), Gc.Le(Nat.add(Rt.Layout.spare(y), lim), old)))), Gc.And(Ap.Apart(shown, S.Space.spans(y, s)), S.Space.fit(y, s))))
 
 def At.u(z: At) -> Mm.Buffers:
