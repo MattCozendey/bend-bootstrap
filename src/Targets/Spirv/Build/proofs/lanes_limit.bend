@@ -26,6 +26,7 @@ import ./lanes_track.bend as Tr
 import ./lanes_here_state.bend as He
 import ./lanes_goes.bend as Go
 import ./lanes_says.bend as Sy
+import ./lanes_over_run.bend as Ov
 
 # x as the lanes run it: with no limit, and with the most pages that there are
 def Run(+x: Ss.Fix) -> Ss.Fix:
@@ -39,10 +40,10 @@ def At(+g: N.Prog, +x: Ss.Fix, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +s: S.Spa
 def Starts(+g: N.Prog, +c: Ss.Call, +s1: S.Space) -> Data:
   Gc.And({Ss.Call.is_good(c) == True{} : Bool}, N.Rested(N.Prog.layout(g), None{}, 0n, 0, s1))
 
-# THE WAY from the call c to the call d, for the program that starts at s
+# THE WAY from the call c to the call d, for the program that starts at s. Each turn of it is one of this run of the program (Ov.Ups): behind the end of the run the lane may start the next one, with the next input, and the limit does not speak of that one
 def Way(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +s1: S.Space, +d: Ss.Call, +s2: S.Space) -> Data:
   Hp.Ex(Nat, k => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, v => Hp.Ex(Tr.Acts(), as => Hp.Ex(S.Cpu, y => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs =>
-    Gc.And(Gc.And({Fl.State.run(k, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}, Gc.And(Gc.And(Nm.Fix.fine(Run(x)), Starts(g, c, s1)), {Gd.Fix.layout(x) == Tn.layout() : Rt.Layout})), Gc.And(At(g, x, c, z, v, s1), Gc.And(Gc.And(Tr.Track(as, N.Prog.two(g), z, v, y, u, hs), Sy.Hosted(as, False{}, 0n, N.Prog.two(g), z, v)), At(g, x, d, y, u, s2)))))))))))
+    Gc.And(Gc.And({Fl.State.run(k, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}, Gc.And(Gc.And(Nm.Fix.fine(Run(x)), Starts(g, c, s1)), {Gd.Fix.layout(x) == Tn.layout() : Rt.Layout})), Gc.And(At(g, x, c, z, v, s1), Gc.And(Gc.And(Gc.And(Tr.Track(as, N.Prog.two(g), z, v, y, u, hs), Ov.Ups(as, N.Prog.two(g), z, v, y, u)), Sy.Hosted(as, False{}, 0n, N.Prog.two(g), z, v)), At(g, x, d, y, u, s2)))))))))))
 
 # OPEN. A collection on the way finds at most the l words that the program has then, and no block asks for more than m0: so the registers keep the limit. lim.bounds of the heap (../../../../Compiler/Runtime/proofs) says it of a run of Native whose
 # engine refuses nothing. A lane that was refused memory ends with the status 5, or it has room without it
