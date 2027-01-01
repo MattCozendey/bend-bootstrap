@@ -187,7 +187,7 @@ def by.three(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, 
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(3, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
 
 # the turn gets stuck after its input, so it ended without a value
-def stuck.ends(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), wh: X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), h: Br.Stuck(X.Fixed.g(z), s)) -> X.Ended(z, t, n, us, asked, k, j, Fs.Turn.none{}):
+def stuck.ends(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), wh: X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), h: N.Stuck(X.Fixed.g(z), s)) -> X.Ended(z, t, n, us, asked, k, j, Fs.Turn.none{}):
   match wh h:
     case Tuple{+at, Tuple{+es, _}} Tuple{+m, +e}:
       Tuple{at, Tuple{m, (%es : {Fs.Step.turn(Fl.State.run(m, X.Fixed.blocks(z), _)) == Fs.Turn.none{} : Fs.Turn}; (%Equal.sym(Fl.Step, Fl.State.run(m, X.Fixed.blocks(z), s), Fl.Step.stuck{}, e) : {Fs.Step.turn(_) == Fs.Turn.none{} : Fs.Turn}; {==}))}}

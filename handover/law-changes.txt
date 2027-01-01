@@ -285,7 +285,7 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Why  when the call comes, the law gives N.Mid, which has N.Loaded, and nothing said that the code is there. By reading: change one word of a function that this turn never reaches. Each premise stays, no turn reads the word, N.Loaded is
          false after the dispatch. It is the misfit 15 of x2-laws.txt: Boots.law of lanes_x2_laws has it already (Kept, Sized, Coded).
     Who gives it: lanes_x2_code.bend, new, 8465 found, 0 refused. LEMMA there: Fixed.fine and Coded give Code.there. lanes_x2_boots does not change: it uses Boots.law, not Turn.law. The maker of Boots.law from Turn.law uses `there`.
-    N.Counted, the other clause of N.Loaded, is NOT a premise. It comes with the call: J12.
+    N.Counted, the other clause of N.Loaded, is NOT a premise. It comes with the call: J15.
     Judged with it, 0 refused: lanes_boots_turn 6714 (taking of lanes_idle_quiet was refused on the base since 28c1ddf11, repaired), lanes_boots_mids 6187.
  J8 N.Turned (lanes_now), a turn of the machine in a walk: MORE IS ALLOWED.
     old  Turned(vs, v, ws, u)       = (the state is 0 & Unmarked(vs, v)) & Ma.Turn goes from vs, v to ws, u
@@ -333,6 +333,13 @@ J12 N.Lane.goes.far (lanes_now.bend), a lane on its way from a call: MORE IS SAI
          (Arrives, Near, Fits, Code.there, Before read other words), and N.Loaded is false after the dispatch.
     Is it so in the machine? By reading: a turn writes the word 34 only with the answer of the host, which is the number of pages that there are then, and the memory does not get shorter. Done.law must give it at the call.
     Judged with it, 0 refused: lanes_arrives_real 1949 (the state there has it), lanes_solo 2250, _solo_on 2898, _solo_came 2776, _solo_turns 2270, _solo_first 2511.
+ J16 N.Goes and N.Asks.fit (lanes_now.bend), what the host is asked for between two calls: MORE IS SAID of the status 6.
+    old  Goes(bs)          the status is 0, 4, 5 or 6                       Asks.fit(a, bs)     = Goes(bs), or the task is at its last call
+    new  Goes(p, bs)       the status is 0, 4, 5, or it is 6 and p          Asks.fit(p, a, bs)  = Goes(p, bs), or the task is at its last call            The states take p = Turn.stuck(t) = Stuck(g, s): Flow comes from s to Step.stuck in some number of steps
+    Why  the status 6 says to the host that the program is stuck, and the run ends with no result. The old text allowed 6 at each state, so nobody could say that Flow has no result either. By reading: a program that applies a value that is no function, after an input.
+    Stuck was in lanes_boots.bend, for the turns before the first call; now it is in lanes_now.bend. Who gives it: the turn that writes the status 6 (kind `fails`), open. All other lemmas pass p on.
+    Judged with it, on the base and local/room 15c372a52: lanes_close 3383, _waits_open 4000, _solo 2251, _boots 3750, _x2_serve 8331 found, 0 refused. lanes_end_law 6534, _quits_off 8253, _joins_opens 6403, _inside_open 6151, _first 3298: refused only
+         where Root.now and Works.now say more since local/room (lanes_still_first, _still_end, _rest_first, _rest_join, _inside_stop, works of _first).
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
