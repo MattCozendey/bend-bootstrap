@@ -75,8 +75,8 @@ def counts.on(+vs: List<&2, U32>, +m: Mm.Buffers, +most: U32, pl: {Md.Gives(most
 
 def turn.on(+vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +pl: {Md.Gives(most) == False{} : Bool}) -> {Su.Turn.on(vs, m, Su.Turn.sees(vs, m, r, most), b, r, most) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}:
   %Equal.sym(Bool, Su.Looks(vs, m) && Md.Gives(most), False{}, and.no(Su.Looks(vs, m), Md.Gives(most), pl)) :
-    {Su.Turn.if(((Bool.not(_) || (Su.Told(m) && (Pg.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m))) && Su.Turn.dry(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m), most)))) && Su.Turn.counts(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m), most)) && Su.Turn.may(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m), r),
-      Md.Turn(b, vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, r), most), m), r)) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}
+    {Su.Turn.if(((Bool.not(_) || (Su.Told(m) && (Pg.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, Su.Asks(vs, m), r), most), m))) && Su.Turn.dry(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, Su.Asks(vs, m), r), most), m), most)))) && Su.Turn.counts(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, Su.Asks(vs, m), r), most), m), most)) && Su.Turn.may(vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, Su.Asks(vs, m), r), most), m), r),
+      Md.Turn(b, vs, Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, Su.Asks(vs, m), r), most), m), r)) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}
   %Equal.sym(Bool, Su.Turn.counts(vs, m, most), True{}, counts.on(vs, m, most, pl)) : {Su.Turn.if(_ && Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) == Su.Turn.if(Su.Turn.may(vs, m, r), Md.Turn(b, vs, m, r)) : Md.Cfg}
   {==}
 
