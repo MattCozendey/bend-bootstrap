@@ -936,7 +936,7 @@ def fw.fast(+own9: Ow.Own, +q: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +a: Nat, +t: 
 def set.head(+own9: Ow.Own, +q: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +a: Nat, +t: A.Sh, +b: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, found: Me0.Set.found(fs), e: {Gv9.State.exp(own9, s, Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), [w, Nt.Wd.num{i}, v]) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>},
   g: {Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, s, Rt.L(3n), [w, Nt.Wd.num{i}, v, Nt.Wd.adr{a}])) == Some{A.Sh.wd(t, b)} : Maybe<&2, Nt.Wd>}, r: {Gv9.State.exp(own9, s, Rt.Shape.width(Rt.L(4n)), [w, Nt.Wd.num{i}, v, Nt.Wd.adr{a}, A.Sh.wd(t, b)]) == Some{Nt.Wd.num{A.Sh.r(t)}} : Maybe<&2, Nt.Wd>},
   d: D0.Does(own9, Me0.Fw.Body(), q, Me0.Fw.L6(w, i, v, a, t, b), s, fs, o)) -> {Set.run(own9, 1n+q, w, i, v, s, fs) == o : Nt.Res}:
-  D0.fun.run(own9, Rt.Fun.array.set(), q, [w, Nt.Wd.num{i}, v], s, fs, o, Me0.set.fun(fs, found), {==}, (Nt.Wd.adr{a}, (e, (A.Sh.wd(t, b), (g, (Nt.Wd.num{A.Sh.r(t)}, (r, d)))))))
+  D0.fun.run(own9, Rt.Fun.array.set(), q, [w, Nt.Wd.num{i}, v], s, fs, o, Me0.set.fun(fs, found), {==}, (Nt.Wd.adr{a}, (e, (A.Sh.wd(t, b), (g, (Nt.Wd.num{A.Sh.r(t)}, (r, d)))))), {==})
 
 def Heads(+own9: Ow.Own, +s: Nt.State, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +a: Nat, +t: A.Sh, +b: Nat) -> Data:
   Sp.And({Gv9.State.exp(own9, s, Rt.Op1(Nt.Op.adr{}, Rt.L(0n)), [w, Nt.Wd.num{i}, v]) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>},

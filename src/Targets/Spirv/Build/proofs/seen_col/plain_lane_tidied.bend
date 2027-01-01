@@ -134,7 +134,7 @@ def before.all(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim
 def tidied.of(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ds: Me0.Blks(), +ks: Me0.Spots(), +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +u: Nat, +m: Me0.Words(), +rg: Sp.Regs, +g: Hp.Eng, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy()}) == Some{Lt.Tidy.fun()} : Maybe<&2, Nt.Fun>},
   h: Bodied(own9, k, y, q, lq, ds, ks, us, g, xs, a, r, u, m, Lm.St(m, rg, g, us), fs)) -> Tidied(own9, 1n+k, y, q, lq, ds, ks, fs, us, xs, a, r, u, m, rg, g):
   (+res, (does, got)) = h
-  %Equal.sym(Nt.Res, Sp0.Fn.run(own9, 1n+k, Nt.Fn.rt{Rt.Rt.tidy()}, Ti.Words(r, Sp.Tree.count(xs), a, u), Lm.St(m, rg, g, us), fs), res, D0.fun.run(own9, Lt.Tidy.fun(), k, Ti.Words(r, Sp.Tree.count(xs), a, u), Lm.St(m, rg, g, us), fs, res, found, {==}, does)) : Me0.Kept(y, q, lq, Hp.Eng.max(g), ds, ks, us, g, xs, a, m, r, _)
+  %Equal.sym(Nt.Res, Sp0.Fn.run(own9, 1n+k, Nt.Fn.rt{Rt.Rt.tidy()}, Ti.Words(r, Sp.Tree.count(xs), a, u), Lm.St(m, rg, g, us), fs), res, D0.fun.run(own9, Lt.Tidy.fun(), k, Ti.Words(r, Sp.Tree.count(xs), a, u), Lm.St(m, rg, g, us), fs, res, found, {==}, does, {==})) : Me0.Kept(y, q, lq, Hp.Eng.max(g), ds, ks, us, g, xs, a, m, r, _)
   got
 
 def tidy.go(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +lq: Sp.Lim, +fl: Nt.Wd, +ds: Me0.Blks(), +ks: Me0.Spots(), +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +known: G.Known(y, R.Places{start, lim, o}, lq, fs, M.Major.fun(y), us, ks, xs, a), +r: Nat, +m: Me0.Words(), +u: Nat, +b: Nat, +c: Nat, +hp: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(),

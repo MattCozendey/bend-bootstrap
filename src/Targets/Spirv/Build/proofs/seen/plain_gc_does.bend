@@ -120,9 +120,10 @@ def does.ok(+own9: Ow.Own, c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.Stat
         Me0.made.to(Nt.State.flat.grow(s, n), w, t, w => s2 => Gv9.Ins.run(own9, 1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g2, does.ok(own9, d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
 
 def fun.run(+own9: Ow.Own, d: Nt.Fun, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, find: {Nt.Fun.find(fs, Me0.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>},
-  len: {Nat.is_eq(Me0.Fun.takes(d), Nv.Wds.length(ws)) == True{} : Bool}, h: Does(own9, Me0.Fun.body(d), q, ws, s, fs, r)) -> {Sp0.Fn.run(own9, 1n+q, Me0.Fun.name(d), ws, s, fs) == r : Nt.Res}:
+  len: {Nat.is_eq(Me0.Fun.takes(d), Nv.Wds.length(ws)) == True{} : Bool}, h: Does(own9, Me0.Fun.body(d), q, ws, s, fs, r), no: {Ck.Is.bulk(Me0.Fun.name(d)) == False{} : Bool}) -> {Sp0.Fn.run(own9, 1n+q, Me0.Fun.name(d), ws, s, fs) == r : Nt.Res}:
   match d:
     case Nt.Fun{+f, +n, +c}:
+      %Equal.sym(Bool, Ck.Is.bulk(f), False{}, no) : {Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), Nv.Wds.length(ws)), +c => Ck.Call.if(_, Gv9.rule(own9), f, ws, s, Nt.Ins.run(1n+q, c, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(Gv9.rule(own9), 1n+q, c, ws2, s0, fs))) == r : Nt.Res}
       %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : {Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), c => Gv9.Ins.run(own9, 1n+q, c, ws, s, fs)) == r : Nt.Res}
       %Equal.sym(Bool, Nat.is_eq(n, Nv.Wds.length(ws)), True{}, len) : {Nt.Res.code(Nt.Fun.code.if(_, c), c => Gv9.Ins.run(own9, 1n+q, c, ws, s, fs)) == r : Nt.Res}
       does.ok(own9, c, q, ws, s, fs, r, h)

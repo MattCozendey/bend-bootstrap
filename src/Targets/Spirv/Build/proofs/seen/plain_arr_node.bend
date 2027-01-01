@@ -69,7 +69,7 @@ def nodes.up(+own9: Ow.Own, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: N
   (k, h)
 
 def node.head(+own9: Ow.Own, +q: Nat, +x: Nt.Wd, +y: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, found: {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.node()}) == Some{Rt.Fun.node()} : Maybe<&2, Nt.Fun>}, h: D0.Does(own9, D.Fun.body(Rt.Fun.node()), q, [x, y], s, fs, r)) -> {Node.run(own9, 1n+q, x, y, s, fs) == r : Nt.Res}:
-  D0.fun.run(own9, Rt.Fun.node(), q, [x, y], s, fs, r, found, {==}, h)
+  D0.fun.run(own9, Rt.Fun.node(), q, [x, y], s, fs, r, found, {==}, h, {==})
 
 def node.no(+own9: Ow.Own, +q: Nat, +x: Nt.Wd, +y: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, t: T(own9, s, x, y, False{}), h: D0.Does(own9, Rt.Ins.node(2n), q, [x, y], s, fs, r)) -> D0.Does(own9, D.Fun.body(Rt.Fun.node()), q, [x, y], s, fs, r):
   Inr{(t, h)}
@@ -187,5 +187,5 @@ def leaf.run(+own9: Ow.Own, +q: Nat, +a: Nat, +o: Nat, +ou: Bool, +z: Sp.Tree, +
   +r = Ace0.Get.run(own9, q, w, 0n, s, fs)
   %Equal.sym(Sp.Tree, z, A.Els.tree(t, 0n, o, ea), e) : Leafs(own9, s, Leaf.run(own9, 1n+q, w, s, fs), _)
   leaf.of(own9, t, ea, o, s, r, Leaf.run(own9, 1n+q, w, s, fs), Ace.dir.fine(ds, Nt.Flat.ws(f), a, t, ea, Av.flat.dir(f, ds, max, flat), sees),
-    D0.fun.run(own9, Rt.Fun.leaf(), q, [w], s, fs, r, ff, {==}, ([w, Nt.Wd.num{0n}], (leaf.args(own9, s, w), {==}))),
+    D0.fun.run(own9, Rt.Fun.leaf(), q, [w], s, fs, r, ff, {==}, ([w, Nt.Wd.num{0n}], (leaf.args(own9, s, w), {==})), {==}),
     Ace0.get.run(own9, q, a, o, 0n, ou, 0n, ds, t, ea, max, s, fs, fg, As.flat.cap(f, ds, max, hm, flat), flat, sees, le, room, L.lin([A.Flat.end(f), q, Ad2.Most(max)], L.P{L.C{10n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{10n}, L.V{2n}}, L.V{1n}}, L.F{L.V{0n}, L.V{2n}}], (steps, (Ad2.end.most(f, ds, max, flat), Unit{})), {==})))

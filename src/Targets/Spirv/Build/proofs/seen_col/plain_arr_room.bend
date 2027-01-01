@@ -172,7 +172,7 @@ def head.body(+own9: Gv9.Low, +test: Nt.Ins, +page: Nat, +q: Nat, +n: Nat, +s: N
 
 def head.run(+own9: Gv9.Low, +test: Nt.Ins, +page: Nat, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.high()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.array.high()}, 1n, Rt.Room.code(page, test)}} : Maybe<&2, Nt.Fun>},
   len: {Nat.is_eq(1n, List.length(&2, Nt.Wd, ws)) == True{} : Bool}, h: D0.Does(own9, Rt.Room.code(page, test), q, ws, s, fs, r)) -> {Sp0.Fn.run(own9, 1n+q, Nt.Fn.rt{Rt.Rt.array.high()}, ws, s, fs) == r : Nt.Res}:
-  D0.fun.run(own9, Nt.Fun{Nt.Fn.rt{Rt.Rt.array.high()}, 1n, Rt.Room.code(page, test)}, q, ws, s, fs, r, found, len, h)
+  D0.fun.run(own9, Nt.Fun{Nt.Fn.rt{Rt.Rt.array.high()}, 1n, Rt.Room.code(page, test)}, q, ws, s, fs, r, found, len, h, {==})
 
 def head.at(+own9: Gv9.Low, +q: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +found: Me0.High.found(fs), +c: Nat, +d: Nat,
   gc: {Nt.Flat.get(Nt.State.flat(s), Gv9.State.exp(own9, s, Rt.A(0n), [Nt.Wd.num{n}])) == Some{Nt.Wd.num{c}} : Maybe<&2, Nt.Wd>}, ec: {Nt.Exp.if.run(Some{Nat.is_eq(c, 0n)}, Some{Nt.Wd.num{Rt.Block.first()}}, Some{Nt.Wd.num{c}}) == Some{Nt.Wd.num{A.Dir.end(ds)}} : Maybe<&2, Nt.Wd>},
