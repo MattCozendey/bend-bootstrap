@@ -56,9 +56,12 @@ def view.of(+vs: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat,
   (_, (_, a)) = s
   a
 
-# all links are the same
+# all links are the same but for those from 96 to 99, where the machine keeps a copy that is not done
 def Links(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  S.Words.both(128n, v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two))
+  Gc.And(S.Words.both(96n, v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), S.Words.both(28n, v, 0, Nat.add(Sl.Slice.links(two), 100n), w, 0, Nat.add(Sl.Slice.links(two), 100n)))
+
+def Side(+k: Nat) -> Data:
+  Gc.Alt(Gc.Le(1n+k, 96n), Hp.Ex(Nat, j => Gc.And({k == Nat.add(100n, j) : Nat}, Gc.Le(1n+j, 28n))))
 
 def both.if(b: Bool, +r: Nat, +p: Nat, +q: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +e: {Nat.is_eq(p, q) == b : Bool}, l: Gc.Le(1n+p, 1n+q), h: Ko.Reads(w, v, 0, Gr.U(Nat.add(r, q))), next: Gc.Le(1n+p, q) -> Ko.Reads(w, v, 0, Gr.U(Nat.add(r, p)))) -> Ko.Reads(w, v, 0, Gr.U(Nat.add(r, p))):
   match b:
@@ -76,9 +79,16 @@ def both.at(n: Nat, +r: Nat, +p: Nat, +v: Mm.Buffers, +w: Mm.Buffers, l: Gc.Le(1
       both.if(Nat.is_eq(p, q), r, p, q, v, w, {==}, l, Equal.sym(Mu(), Me.Read(v, 0, Gr.U(Nat.add(r, q))), Me.Read(w, 0, Gr.U(Nat.add(r, q))), b), k => both.at(q, r, p, v, w, k, more))
 
 # one of them
-def link(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +le: Gc.Le(1n+k, 128n), h: Links(two, v, w)) -> Ko.Same.link(v, w, two, Gr.U(k)):
-  %Gr.nat(Sl.Slice.links(two), k) : Ko.Reads(w, v, 0, _)
-  both.at(128n, Sl.Slice.links(two), k, v, w, le, h)
+def link(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +k: Nat, o: Side(k), h: Links(two, v, w)) -> Ko.Same.link(v, w, two, Gr.U(k)):
+  match o h:
+    case Inl{+le} Tuple{a, _}:
+      %Gr.nat(Sl.Slice.links(two), k) : Ko.Reads(w, v, 0, _)
+      both.at(96n, Sl.Slice.links(two), k, v, w, le, a)
+    case Inr{Tuple{+j, Tuple{+e, +le}}} Tuple{_, b}:
+      %Gr.nat(Sl.Slice.links(two), k) : Ko.Reads(w, v, 0, _)
+      %Equal.sym(Nat, k, Nat.add(100n, j), e) : Ko.Reads(w, v, 0, Gr.U(Nat.add(Sl.Slice.links(two), _)))
+      %K.add.assoc(Sl.Slice.links(two), 100n, j) : Ko.Reads(w, v, 0, Gr.U(_))
+      both.at(28n, Nat.add(Sl.Slice.links(two), 100n), j, v, w, le, b)
 
 # THE TURN: v and w are what the lane sees before it and after it
 def Turn(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
@@ -99,7 +109,7 @@ def epoch(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buf
   match t h:
     case Tuple{+p, +wt} Tuple{+v1, Tuple{+vo, +k}}:
       +f = {Ko.fits.of(l, two, vs, bs, ws, cs, v, w, p) : Fn.Fits(Ko.Size(two))}
-      (w, (view.of(ws, w, cs, Ko.Start(l, two), Ko.Size(two), after(l, two, vs, bs, ws, cs, v, w, p)), Equal.trans(Mu(), S.Link(w, two, G.At.epoch()), S.Link(v, two, G.At.epoch()), Some{x}, link(two, v, w, 47n, {==}, wt),
+      (w, (view.of(ws, w, cs, Ko.Start(l, two), Ko.Size(two), after(l, two, vs, bs, ws, cs, v, w, p)), Equal.trans(Mu(), S.Link(w, two, G.At.epoch()), S.Link(v, two, G.At.epoch()), Some{x}, link(two, v, w, 47n, Inl{{==}}, wt),
         Equal.trans(Mu(), S.Link(v, two, G.At.epoch()), S.Link(v1, two, G.At.epoch()), Some{x}, view.link(two, v, v1, bs, Ko.Start(l, two), 47n, f, {==}, view.of(vs, v, bs, Ko.Start(l, two), Ko.Size(two), before(l, two, vs, bs, ws, cs, v, w, p)), vo), k))))
 
 # as well the word that says that it works
@@ -107,23 +117,23 @@ def doing(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buf
   match t h:
     case Tuple{+p, +wt} Tuple{+v1, Tuple{+vo, +k}}:
       +f = {Ko.fits.of(l, two, vs, bs, ws, cs, v, w, p) : Fn.Fits(Ko.Size(two))}
-      (w, (view.of(ws, w, cs, Ko.Start(l, two), Ko.Size(two), after(l, two, vs, bs, ws, cs, v, w, p)), Equal.trans(Mu(), S.Link(w, two, 17), S.Link(v, two, 17), Some{x}, link(two, v, w, 17n, {==}, wt),
+      (w, (view.of(ws, w, cs, Ko.Start(l, two), Ko.Size(two), after(l, two, vs, bs, ws, cs, v, w, p)), Equal.trans(Mu(), S.Link(w, two, 17), S.Link(v, two, 17), Some{x}, link(two, v, w, 17n, Inl{{==}}, wt),
         Equal.trans(Mu(), S.Link(v, two, 17), S.Link(v1, two, 17), Some{x}, view.link(two, v, v1, bs, Ko.Start(l, two), 17n, f, {==}, view.of(vs, v, bs, Ko.Start(l, two), Ko.Size(two), before(l, two, vs, bs, ws, cs, v, w, p)), vo), k))))
 
-def own.word(+two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +x: U32, +lt: Gc.Le(1n+k, 128n), t: Turn(0n, two, vs, bs, ws, cs, v, w), h: S.Link.is(bs, two, Gr.U(k), x)) -> S.Link.is(cs, two, Gr.U(k), x):
+def own.word(+two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +k: Nat, +x: U32, +lt: Gc.Le(1n+k, 128n), o: Side(k), t: Turn(0n, two, vs, bs, ws, cs, v, w), h: S.Link.is(bs, two, Gr.U(k), x)) -> S.Link.is(cs, two, Gr.U(k), x):
   match t:
     case Tuple{+p, +wt}:
       +q = {U32.add(Ko.Rel(two), Gr.U(k)) : U32}
-      Equal.trans(Mu(), S.Link(cs, two, Gr.U(k)), S.Link(bs, two, Gr.U(k)), Some{x}, (%Kn.first(q) : Ko.Reads(cs, bs, 0, _); Ko.own(0n, two, vs, bs, ws, cs, v, w, q, Ko.link.lt(two, k, Ko.fits.of(0n, two, vs, bs, ws, cs, v, w, p), lt), link(two, v, w, k, lt, wt), p)), h)
+      Equal.trans(Mu(), S.Link(cs, two, Gr.U(k)), S.Link(bs, two, Gr.U(k)), Some{x}, (%Kn.first(q) : Ko.Reads(cs, bs, 0, _); Ko.own(0n, two, vs, bs, ws, cs, v, w, q, Ko.link.lt(two, k, Ko.fits.of(0n, two, vs, bs, ws, cs, v, w, p), lt), link(two, v, w, k, o, wt), p)), h)
 
 # LEMMA: the lane has work behind the turn too
 def busy(l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +t: Turn(l, two, vs, bs, ws, cs, v, w), h: L.Either.lane(l, Gc.Alt(S.Link.is(bs, two, G.At.park(), 0), S.Link.is(bs, two, 17, 1)), Nw.Lane.link(bs, two, l, 17, 1))) ->
   L.Either.lane(l, Gc.Alt(S.Link.is(cs, two, G.At.park(), 0), S.Link.is(cs, two, 17, 1)), Nw.Lane.link(cs, two, l, 17, 1)):
   match l h:
     case 0n Inl{a}:
-      Inl{own.word(two, vs, bs, ws, cs, v, w, 119n, 0, {==}, t, a)}
+      Inl{own.word(two, vs, bs, ws, cs, v, w, 119n, 0, {==}, Inr{(19n, ({==}, {==}))}, t, a)}
     case 0n Inr{a}:
-      Inr{own.word(two, vs, bs, ws, cs, v, w, 17n, 1, {==}, t, a)}
+      Inr{own.word(two, vs, bs, ws, cs, v, w, 17n, 1, {==}, Inl{{==}}, t, a)}
     case 1n+(+k) a:
       doing(1n+k, two, vs, bs, ws, cs, v, w, 1, t, a)
 
@@ -199,16 +209,17 @@ def phase.eval(+l: Nat, +two: Nat, +c: Nat, +n: U32, +vs: Vs(), +bs: Mm.Buffers,
   Ko.two(Sh.Bin.add{}, G.V(G.Base()), Ma.Add(G.V(G.Rel()), G.Last(1)), n, vs, bs, Ko.Start(l, two), U32.add(Ko.Rel(two), U32.add(63, i)), U32.add(Ko.Start(l, two), U32.add(Ko.Rel(two), U32.add(63, i))), hb,
     Ko.two(Sh.Bin.add{}, G.V(G.Rel()), G.Last(1), n, vs, bs, Ko.Rel(two), U32.add(63, i), U32.add(Ko.Rel(two), U32.add(63, i)), hr, Ko.two(Sh.Bin.add{}, G.K(63), Ma.Shl(G.V(G.Ent()), 1), n, vs, bs, 63, i, U32.add(63, i), {==}, Ko.two(Sh.Bin.shl{}, G.V(G.Ent()), G.K(1), n, vs, bs, Gr.U(c), 1, i, he, {==}, {==}), {==}), {==}), {==})
 
-def phase(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +js: Vs(), +c: Nat, +hc: Gc.Le(c, 24n), +r: Le.Room(vs), +r2: Le.Room(ws), +j: J.Sets(vs, ws, js), +cl: Le.Yes(Ls.Clear(G.Group.slice(L.Phase.code()), js)), +hr: S.Vars.has(vs, G.Rel(), Ko.Rel(two)), +he: S.Vars.has(vs, G.Ent(), Gr.U(c)), t: Turn(l, two, vs, bs, ws, cs, v, w),
+def phase(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +js: Vs(), +c: Nat, +hc: Gc.Le(c, 8n), +r: Le.Room(vs), +r2: Le.Room(ws), +j: J.Sets(vs, ws, js), +cl: Le.Yes(Ls.Clear(G.Group.slice(L.Phase.code()), js)), +hr: S.Vars.has(vs, G.Rel(), Ko.Rel(two)), +he: S.Vars.has(vs, G.Ent(), Gr.U(c)), t: Turn(l, two, vs, bs, ws, cs, v, w),
   k: L.Stays(L.Phase.code(), Gr.U(l), Me.St{vs, bs})) -> L.Stays(L.Phase.code(), Gr.U(l), Me.St{ws, cs}):
   match t:
     case Tuple{+p, +wt}:
       +m = {Nat.add(63n, Nat.double(c)) : Nat}
-      +lm = {Li.le([c], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}, Li.Two{Li.E.v{0n}, Li.E.k{24n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{63n}, Li.E.d{Li.E.v{0n}}}}, Li.E.k{128n}, (hc, (hc, Unit{})), {==}) : Gc.Le(1n+m, 128n)}
+      +lm = {Li.le([c], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}, Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{63n}, Li.E.d{Li.E.v{0n}}}}, Li.E.k{128n}, (hc, (hc, Unit{})), {==}) : Gc.Le(1n+m, 128n)}
+      +lo = {Li.le([c], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}, Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.k{63n}, Li.E.d{Li.E.v{0n}}}}, Li.E.k{96n}, (hc, (hc, Unit{})), {==}) : Gc.Le(1n+m, 96n)}
       +q = {U32.add(Ko.Start(l, two), Phase.at(two, c)) : U32}
-      +rd = {Ko.own(l, two, vs, bs, ws, cs, v, w, Phase.at(two, c), Ko.link.lt(two, m, Ko.fits.of(l, two, vs, bs, ws, cs, v, w, p), lm), link(two, v, w, m, lm, wt), p) : Ko.Reads(cs, bs, 0, q)}
+      +rd = {Ko.own(l, two, vs, bs, ws, cs, v, w, Phase.at(two, c), Ko.link.lt(two, m, Ko.fits.of(l, two, vs, bs, ws, cs, v, w, p), lm), link(two, v, w, m, Inl{lo}, wt), p) : Ko.Reads(cs, bs, 0, q)}
       Ls.stays(G.Group.slice(L.Phase.code()), Gr.U(l), vs, bs, ws, cs, js, r, r2, j, {==}, cl,
-        ((((Unit{}, Unit{}), (Unit{}, Unit{})), (((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))), Ko.asked(Phase.exp(), 0, Gr.U(l), vs, bs, cs, q, phase.eval(l, two, c, Gr.U(l), vs, bs, hc, Ko.based(l, two, vs, bs, ws, cs, v, w, p), hr, he), rd)), Unit{})), Unit{}), k)
+        ((((Unit{}, Unit{}), (Unit{}, Unit{})), (((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))), Ko.asked(Phase.exp(), 0, Gr.U(l), vs, bs, cs, q, phase.eval(l, two, c, Gr.U(l), vs, bs, K.le.trans(c, 8n, 24n, hc, {==}), Ko.based(l, two, vs, bs, ws, cs, v, w, p), hr, he), rd)), Unit{})), Unit{}), k)
 
 # The status, and the echo
 # ------------------------
@@ -227,20 +238,11 @@ def alone(l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buff
   match l t h:
     case 0n Tuple{+p, +wt} a:
       +q = {U32.add(Ko.Rel(two), 104) : U32}
-      Equal.trans(Mu(), S.Link(cs, two, G.At.echo()), S.Link(bs, two, G.At.echo()), Some{0}, (%Kn.first(q) : Ko.Reads(cs, bs, 0, _); Ko.own(0n, two, vs, bs, ws, cs, v, w, q, Ko.link.lt(two, 104n, Ko.fits.of(0n, two, vs, bs, ws, cs, v, w, p), {==}), link(two, v, w, 104n, {==}, wt), p)), a)
+      Equal.trans(Mu(), S.Link(cs, two, G.At.echo()), S.Link(bs, two, G.At.echo()), Some{0}, (%Kn.first(q) : Ko.Reads(cs, bs, 0, _); Ko.own(0n, two, vs, bs, ws, cs, v, w, q, Ko.link.lt(two, 104n, Ko.fits.of(0n, two, vs, bs, ws, cs, v, w, p), {==}), link(two, v, w, 104n, Inr{(4n, ({==}, {==}))}, wt), p)), a)
     case 1n+_ _ _:
       Unit{}
 
 # LEMMA. c: how many entries the lane has. js: what the turn sets
-def ends(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +js: Vs(), +c: Nat, +hc: Gc.Le(c, 24n), +r: Le.Room(vs), +r2: Le.Room(ws), +lw: Tl.Long(Me.St{ws, cs}), +j: J.Sets(vs, ws, js), +cl: Le.Yes(Ls.Clear(G.Group.slice(L.Phase.code()), js)), +nl: {Bt.Numbers.has(js, G.Late.var()) == False{} : Bool}, +nf: {Bt.Numbers.has(js, G.Fail()) == False{} : Bool},
-  +hr: S.Vars.has(vs, G.Rel(), Ko.Rel(L.Here.two(h))), +he: S.Vars.has(vs, G.Ent(), Gr.U(c)), +la: S.Vars.has(vs, G.Late.var(), 0), +st: S.Control.is(w, 0, 0), z: Gc.And(S.Vars.has(ws, G.Goes(), 0), S.Vars.has(ws, G.Again(), 0)), +t: Turn(L.Here.l(h), L.Here.two(h), vs, bs, ws, cs, v, w), k: L.Knows(h, Me.St{vs, bs})) -> Kn.Ends(h, Me.St{ws, cs}):
-  match z k:
-    case Tuple{z1, z2} Tuple{_, Tuple{_, Tuple{_, Tuple{f, Tuple{_, Tuple{_, Tuple{_, Tuple{ep, Tuple{ph, Tuple{so, Tuple{_, al}}}}}}}}}}}:
-      +l = L.Here.l(h)
-      +two = L.Here.two(h)
-      (T.sets.stay(vs, ws, js, G.Fail(), 0, r, nf, j, f), (z1, (z2, (Inl{T.sets.stay(vs, ws, js, G.Late.var(), 0, r, nl, j, la)}, (epoch(l, two, vs, bs, ws, cs, v, w, L.Turn.e(L.Here.t(h)), t, ep), (phase(l, two, vs, bs, ws, cs, v, w, js, c, hc, r, r2, j, cl, hr, he, t, ph), (so,
-        (sound(l, two, vs, bs, ws, cs, v, w, lw, K.p2.fst(Ko.Passed(l, two, vs, bs, ws, cs, v, w), Links(two, v, w), t), st), alone(l, two, vs, bs, ws, cs, v, w, t, al)))))))))
-
 # What the two laws of ./lanes_knows_on.bend ask of the words
 # -----------------------------------------------------------
 
@@ -251,7 +253,7 @@ def Words(+l: Nat, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
 def kept(l: Nat, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Words(l, two, v, w)) -> Ko.Left(l, two, v, w):
   match l h:
     case 0n Tuple{+k, Tuple{a, c}}:
-      (c, (a, (link(two, v, w, 48n, {==}, k), (link(two, v, w, 49n, {==}, k), (link(two, v, w, 119n, {==}, k), link(two, v, w, 100n, {==}, k))))))
+      (c, (a, (link(two, v, w, 48n, Inl{{==}}, k), (link(two, v, w, 49n, Inl{{==}}, k), (link(two, v, w, 119n, Inr{(19n, ({==}, {==}))}, k), link(two, v, w, 100n, Inr{(0n, ({==}, {==}))}, k))))))
     case 1n+_ Tuple{_, Tuple{_, c}}:
       (c, Unit{})
 
@@ -259,4 +261,4 @@ def kept(l: Nat, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Words(l, two, v, 
 def ground(+two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, h: Links(two, v, w), +p: Ko.Passed(0n, two, vs, bs, ws, cs, v, w)) -> {S.Link(cs, two, G.At.ground()) == S.Link(bs, two, G.At.ground()) : Mu()}:
   +q = {U32.add(Ko.Rel(two), 124) : U32}
   %Kn.first(q) : Ko.Reads(cs, bs, 0, _)
-  Ko.own(0n, two, vs, bs, ws, cs, v, w, q, Ko.link.lt(two, 124n, Ko.fits.of(0n, two, vs, bs, ws, cs, v, w, p), {==}), link(two, v, w, 124n, {==}, h), p)
+  Ko.own(0n, two, vs, bs, ws, cs, v, w, q, Ko.link.lt(two, 124n, Ko.fits.of(0n, two, vs, bs, ws, cs, v, w, p), {==}), link(two, v, w, 124n, Inr{(24n, ({==}, {==}))}, h), p)

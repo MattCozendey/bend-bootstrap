@@ -154,7 +154,7 @@ def on(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffer
   L.Stays(L.Phase.code(), Gr.U(l), Me.St{ws, cs}):
   match c:
     case Tuple{+cl, _}:
-      Il.phase(l, two, vs, bs, ws, cs, v, w, js, U32.to_nat(e), K.le.trans(U32.to_nat(e), 8n, 24n, le, {==}), r, r2, j, cl, hr, (%Equal.sym(U32, Gr.U(U32.to_nat(e)), e, Ra.as.nat(e)) : S.Vars.has(vs, G.Ent(), _); he), t, k)
+      Il.phase(l, two, vs, bs, ws, cs, v, w, js, U32.to_nat(e), le, r, r2, j, cl, hr, (%Equal.sym(U32, Gr.U(U32.to_nat(e)), e, Ra.as.nat(e)) : S.Vars.has(vs, G.Ent(), _); he), t, k)
 
 def cases(b: Bool, +l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +js: Vs(), +e: U32, +f: U32, +r: Le.Room(vs), +r2: Le.Room(ws), +j: J.Sets(vs, ws, js), +hr: S.Vars.has(vs, G.Rel(), Ko.Rel(two)), +he: S.Vars.has(vs, G.Ent(), e), +hf: S.Vars.has(vs, G.Fc(), f), +le: Gc.Le(U32.to_nat(f), 8n), +eq: {U32.is_eq(e, f) == b : Bool}, +t: Il.Turn(l, two, vs, bs, ws, cs, v, w), +c: Clean(js), +k: L.Stays(L.Phase.code(), Gr.U(l), Me.St{vs, bs})) ->
   L.Stays(L.Phase.code(), Gr.U(l), Me.St{ws, cs}):
