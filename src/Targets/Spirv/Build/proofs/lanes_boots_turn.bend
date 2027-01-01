@@ -81,12 +81,16 @@ def Deals(+t: N.Turn, +bs: Mm.Buffers) -> D.Deals():
 def First.own(+t: N.Turn, +d: M.Disp, +bs: Mm.Buffers) -> Data:
   Zo.Inside(So.Touched(d, 0n, bs), D.Zones(0n, Deals(t, bs)))
 
+# M.Right is used once: one for the run of the passes, one for what they touch
+def Twice(+k: Nat, +t: N.Turn) -> Type:
+  M.Rights(k, t) & M.Rights(k, t)
+
 def First.after(+t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
   Sigma<&2, &1, Me.St, x => {M.Run(d, 0n, bs) == Some{x} : Maybe<&2, Me.St>} & First.own(t, d, bs) & First.gives(t, w0, k, h, o, xs, T.St.buffers(x)) & Mp.Fits(t, d, T.St.buffers(x))>
 
 # after the call the lane works on, and each pass needs M.Right
 def First.law() -> Type:
-  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: B.Driver -> @+o: B.Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> M.Rights(3n+M.Disp.k(d), t) -> Gc.Le(1n, w0) -> Mp.Fits(t, d, Mm.Buffers.settle(bs)) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> B.Code.of(t, Mm.Buffers.settle(bs)) ->
+  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: B.Driver -> @+o: B.Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> Twice(3n+M.Disp.k(d), t) -> Gc.Le(1n, w0) -> Mp.Fits(t, d, Mm.Buffers.settle(bs)) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> B.Code.of(t, Mm.Buffers.settle(bs)) ->
     B.Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> First.after(t, d, w0, k, h, o, xs, Mm.Buffers.settle(bs))
 
 # the lane 1 + l keeps the state of a dispatch in which the call did not come: idle of ./lanes_idle_law.bend
@@ -258,7 +262,7 @@ def ordered(+d: M.Disp, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, 
 
 # the laws of the parts, as often as they are used
 def Laws(+t: N.Turn, +d: M.Disp) -> Type:
-  (First.law() & M.Rights(3n+M.Disp.k(d), t)) & M.Lane.laws(Nat.sub(M.Turn.w(t), 1n), t, d) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & M.Close.law()
+  (First.law() & Twice(3n+M.Disp.k(d), t)) & M.Lane.laws(Nat.sub(M.Turn.w(t), 1n), t, d) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & M.Close.law()
 
 # after all lanes: the call has not come, or it has
 def After(+t: N.Turn, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +u: Mm.Buffers) -> Type:

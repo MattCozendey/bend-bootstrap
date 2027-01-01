@@ -103,7 +103,7 @@ def task.words(+own: Maybe<&2, S.Own>, +e: Ss.Call, +k: Nt.Wd, +fs: List<&2, S.E
 
 # how the slice v that the lane saves is that of the machine x at e, which is u
 def Saves(+l: Nat, +two: Nat, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(N.Scan.none(u, two), Gc.And(S.Cpu.stands(x, v), Nc.Seen(l, two, u, v)))
+  Gc.And(N.Calls.in(u, two), Gc.And(S.Cpu.stands(x, v), Nc.Seen(l, two, u, v)))
 
 # bs: the buffers when the lane has saved. ep: the epoch, said: the offers with a value
 def Slice(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +fs: List<&2, S.Entry>, +v: Mm.Buffers) -> Data:
