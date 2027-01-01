@@ -26,7 +26,7 @@ import ./lanes_rest_off_but.bend as Bu
 def Off.law() -> Type:
   @+nr: Maybe<&2, N.Far> -> @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+j: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers ->
     @+a: S.All -> @+w0: Nat -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Gc.Le(wd, 64n) -> Gc.Le(w0, 64n) -> S.Yes(U32.is_lt(r, 2)) ->
-      Re.Step(g, 1n+j, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Echo.over(g, 1n+j, ls, u) -> Al.Recs.right(rs, 1n+j, a, u, N.Turn{g, q, s, r, e, wd}, w) -> Al.Ids.noted(a, cs) -> Al.Ids.noted(a, cs2) -> Al.Told.new(g, rs, cs, cs2, w) -> Bu.Grew(j, g, q, gone, cs, cs2) -> Ro.Alone.right(1n+j, g, r, gone, cs, cs2, u) -> Bu.Took(gone, k) -> S.All.once(a) ->
+      Re.Step(g, 1n+j, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Echo.over(g, 1n+j, rs, ls, u, w) -> Al.Recs.right(rs, 1n+j, a, u, N.Turn{g, q, s, r, e, wd}, w) -> Al.Ids.noted(a, cs) -> Al.Ids.noted(a, cs2) -> Al.Told.new(g, rs, cs, cs2, w) -> Bu.Grew(j, g, q, gone, cs, cs2) -> Ro.Alone.right(1n+j, g, r, gone, cs, cs2, u) -> Bu.Took(gone, k) -> S.All.once(a) ->
         Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, u, p, k, c) -> Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs2, w, p, k, c)
 
 # The proof

@@ -84,7 +84,7 @@ def shift(+i: U32, h: Gc.Alt({i == 2 : U32}, {i == 3 : U32})) -> E.Shift(i):
       (11n, ({==}, {==}))
 
 def fresh(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +ids: Re.Nats(), +owns: Re.Nats(), +o: Nat, +id: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls),
-  +rl: N.Cells.real(N.Prog.layout(g), u, cs), +over: Re.Echo.over(g, l, ls, u), +v: Rr.Freshes(rs, ids, N.Turn{g, q, s, r, e, wd}, o, owns, w), +h: S.Yes(S.Nats.has(ids, id)), +hm: Gc.Spots.has(N.Cells.notes(cs), id, 6n), +hn: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +f: E.Far(id),
+  +rl: N.Cells.real(N.Prog.layout(g), u, cs), +over: Re.Echo.over(g, l, rs, ls, u, w), +v: Rr.Freshes(rs, ids, N.Turn{g, q, s, r, e, wd}, o, owns, w), +h: S.Yes(S.Nats.has(ids, id)), +hm: Gc.Spots.has(N.Cells.notes(cs), id, 6n), +hn: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +f: E.Far(id),
   a: N.Fresh.one(N.Turn{g, q, s, r, e, wd}, o, owns, u, id)) -> N.Fresh.one(N.Turn{g, q, s, r, e, wd}, o, owns, w, id):
   match a:
     case Inl{Tuple{a, b}}:
@@ -97,7 +97,7 @@ def fresh(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: N
       Inr{Inr{(i, (x, (p, E.waits(g, l, rs, ls, gone, cs, u, w, e, 0n, id, i, x, f, shift(i, p), fine, room, Qu.sizes(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, k, {==}), k, over, c))))}}
 
 def freshes(js: Re.Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +ids: Re.Nats(), +owns: Re.Nats(), +o: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls),
-  +rl: N.Cells.real(N.Prog.layout(g), u, cs), +over: Re.Echo.over(g, l, ls, u), +v: Rr.Freshes(rs, ids, N.Turn{g, q, s, r, e, wd}, o, owns, w), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +sm: Sd.Small(g, cs), b: F.Subs(js, ids), m: Rr.Noted(js, cs), n: Rr.Noted(js, cs2), h: N.Fresh.now(js, N.Turn{g, q, s, r, e, wd}, o, owns, u)) -> N.Fresh.now(js, N.Turn{g, q, s, r, e, wd}, o, owns, w):
+  +rl: N.Cells.real(N.Prog.layout(g), u, cs), +over: Re.Echo.over(g, l, rs, ls, u, w), +v: Rr.Freshes(rs, ids, N.Turn{g, q, s, r, e, wd}, o, owns, w), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +sm: Sd.Small(g, cs), b: F.Subs(js, ids), m: Rr.Noted(js, cs), n: Rr.Noted(js, cs2), h: N.Fresh.now(js, N.Turn{g, q, s, r, e, wd}, o, owns, u)) -> N.Fresh.now(js, N.Turn{g, q, s, r, e, wd}, o, owns, w):
   match js b m n h:
     case Nil{} _ _ _ _:
       Unit{}
@@ -105,7 +105,7 @@ def freshes(js: Re.Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32
       (fresh(g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, st, ids, owns, o, j, ho, hw, hr, mb, rl, over, v, b1, m1, n1, fine, room, k, Sd.far.small(g, cs, j, m1, sm), a), freshes(rest, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, st, ids, owns, o, ho, hw, hr, mb, rl, over, v, fine, room, k, sm, b, m, n, h))
 
 def told(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +ids: Re.Nats(), +owns: Re.Nats(), +o: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls),
-  +rl: N.Cells.real(N.Prog.layout(g), u, cs), m: Rr.Noted(ids, cs), n: Rr.Noted(ids, cs2), +over: Re.Echo.over(g, l, ls, u), +v: Rr.Freshes(rs, ids, N.Turn{g, q, s, r, e, wd}, o, owns, w), t: Sd.Told(g, l, rs, ls, gone, cs, cs2, u, w), h: N.Fresh.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, u)) -> N.Fresh.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, w):
+  +rl: N.Cells.real(N.Prog.layout(g), u, cs), m: Rr.Noted(ids, cs), n: Rr.Noted(ids, cs2), +over: Re.Echo.over(g, l, rs, ls, u, w), +v: Rr.Freshes(rs, ids, N.Turn{g, q, s, r, e, wd}, o, owns, w), t: Sd.Told(g, l, rs, ls, gone, cs, cs2, u, w), h: N.Fresh.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, u)) -> N.Fresh.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, w):
   match t:
     case Tuple{Tuple{+k, Tuple{+room, Tuple{+fine, _}}}, Tuple{_, Tuple{+f, _}}}:
       freshes(ids, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, st, ids, owns, o, ho, hw, hr, mb, rl, over, v, fine, room, k, f, F.subs.all(ids), m, n, h)

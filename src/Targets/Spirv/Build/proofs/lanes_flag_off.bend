@@ -58,12 +58,12 @@ def wants(ts: Re.Tasks(), +l: Nat, +id: Nat, h: No(S.Nats.has(S.Tasks.wants(Re.T
 
 # what the turn gives
 def Given(+q: Ss.Fix, +g: N.Prog, +j: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +r: U32, +a: S.All, +k: U32) -> Data:
-  Gc.And(Ob.Turn(g, j, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w), Gc.And(Re.Echo.over(g, 1n+j, ls, u), Gc.And(Fj.Right(id0, i0, 1n+j, a), Gc.And(Gc.And(Al.Ids.noted(a, cs), Al.Ids.noted(a, cs2)), Gc.And(Al.Told.new(g, Fw.Rs(id0, i0), cs, cs2, w), Gc.And(Gc.And(Ob.Grew(j, g, q, gone, cs, cs2), Ro.Alone.right(1n+j, g, r, gone, cs, cs2, u)), Gc.And(Ob.Took(gone, k), S.All.once(a))))))))
+  Gc.And(Ob.Turn(g, j, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w), Gc.And(Re.Echo.over(g, 1n+j, Fw.Rs(id0, i0), ls, u, w), Gc.And(Fj.Right(id0, i0, 1n+j, a), Gc.And(Gc.And(Al.Ids.noted(a, cs), Al.Ids.noted(a, cs2)), Gc.And(Al.Told.new(g, Fw.Rs(id0, i0), cs, cs2, w), Gc.And(Gc.And(Ob.Grew(j, g, q, gone, cs, cs2), Ro.Alone.right(1n+j, g, r, gone, cs, cs2, u)), Gc.And(Ob.Took(gone, k), S.All.once(a))))))))
 
 # LEMMA
 def buts(+q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +g: N.Prog, +j: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +w0: Nat, +a: S.All, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), gi: Given(q, g, j, id0, i0, ls, gone, cs, cs2, u, w, r, a, k), h: Ob.Buts(q, s, r, e, wd, g, 1n+j, w0, a, cs, u, p, k, c)) -> Ob.Buts(q, s, r, e, wd, g, 1n+j, w0, a, cs2, w, p, k, c):
   match gi h:
-    case Tuple{Tuple{+st, +mi}, Tuple{+over, Tuple{Tuple{+h6, Tuple{+no, +wh}}, Tuple{Tuple{+n1, +n2}, Tuple{+tn, Tuple{Tuple{Tuple{+ck, +gl}, +ar}, Tuple{+tk, on}}}}}}} Tuple{Tuple{Tuple{_, Tuple{+re, to}}, _}, Tuple{tsk, Tuple{Tuple{sa, rc}, Tuple{Tuple{ec, la}, Tuple{Tuple{rd, Tuple{de, Tuple{+rp, Tuple{+m, +pi}}}}, Tuple{Tuple{Tuple{bk, bq}, ff}, Tuple{Tuple{ep, +rn}, Tuple{ba, lt}}}}}}}}:
+    case Tuple{Tuple{+st, +mi}, Tuple{+over, Tuple{Tuple{+h6, Tuple{+no, +wh}}, Tuple{Tuple{+n1, +n2}, Tuple{+tn, Tuple{Tuple{Tuple{+ck, +gl}, +ar}, Tuple{+tk, on}}}}}}} Tuple{Tuple{Tuple{_, Tuple{+re, to}}, _}, Tuple{tsk, Tuple{Tuple{sa, rc}, Tuple{Tuple{ec, +la}, Tuple{Tuple{rd, Tuple{de, Tuple{+rp, Tuple{+m, +pi}}}}, Tuple{Tuple{Tuple{bk, bq}, ff}, Tuple{Tuple{ep, +rn}, Tuple{ba, lt}}}}}}}}:
       +l = {1n+j : Nat}
       +two = N.Prog.two(g)
       +ts = N.All.tasks(a)
@@ -77,7 +77,7 @@ def buts(+q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +g: N.Prog, +j: Na
       (Ob.cells(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, re, to, tn, Rj.after(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st)),
         (Ft.tasks(None{}, g, q, s, r, e, wd, l, id0, i0, ls, gone, cs, cs2, u, w, st, S.Tasks.rest(ts), sd, hw, hr, h6, Inr{Ob.owned(S.Tasks.rest(ts), l, Ob.help(a, on))}, hv, re, wants(ts, l, id0, no), mb, tsk),
           (Fj.records(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, st, hw, hr, mb, over, re, rr, n1, n2, sa, rc),
-            ((Rj.echo(l, g, q, s, r, e, wd, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, ts, sd, hw, hr, mb, re, Fo.works(id0, i0, S.Tasks.owns(ts), h6), ec), Fj.lanes(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la)),
+            ((Rj.owed(l, g, q, s, r, e, wd, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, ts, sd, p, k, c, hw, hr, mb, over, re, Fo.works(id0, i0, S.Tasks.owns(ts), h6), ec, la), Fj.lanes(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la)),
               ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(rd),
                 (Fd.deal.of(g, l, id0, i0, ls, gone, cs, u, w, cs2, ts, q, s, r, e, wd, 1n+l, w0, K.le.refl(1n+l), hw, Fd.behind(g, l, id0, i0, ls, gone, cs, u, w, cs2, ts, pr, h6, st), hr, hv, pr, de),
                   (Ob.reads(j, g, q, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, ck, st, mi, gl, r, hr, ar, p, k, c, rp), (m, Ob.are(j, g, q, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, ck, st, mi, gl, m, p, k, c, tk, pi))))),

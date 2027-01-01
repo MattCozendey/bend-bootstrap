@@ -55,7 +55,7 @@ def held(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, h: Cells(g, cs, u)) -> Eh.Hel
 
 # what the pass wrote: u before it, w after the save
 def Wrote(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Re.Zones(g, l, cs, Nil{}, ls, Nil{}), u, w), Gc.And(Re.Links.fine(ls), Gc.And(Re.Links.miss(ls), Gc.And(Re.Echo.over(g, l, ls, u), Re.Memory.fits(u))))))
+  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Re.Zones(g, l, cs, Nil{}, ls, Nil{}), u, w), Gc.And(Re.Links.fine(ls), Gc.And(Re.Links.miss(ls), Gc.And(Re.Echo.over(g, l, Nil{}, ls, u, w), Re.Memory.fits(u))))))
 
 def step(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, c: Cells(g, cs, u), k: Wrote(g, l, ls, cs, u, w)) -> Re.Step(g, l, Nil{}, ls, Nil{}, cs, cs, u, w):
   match c k:
@@ -68,7 +68,7 @@ def missed(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers
     case Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}:
       a
 
-def over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, k: Wrote(g, l, ls, cs, u, w)) -> Re.Echo.over(g, l, ls, u):
+def over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, k: Wrote(g, l, ls, cs, u, w)) -> Re.Echo.over(g, l, Nil{}, ls, u, w):
   match k:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}}:
       a

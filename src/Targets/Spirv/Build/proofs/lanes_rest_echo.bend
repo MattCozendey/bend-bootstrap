@@ -260,12 +260,12 @@ def Alone(+ls: List<&2, U32>) -> Data:
   Gc.And(No(Re.Told.has(ls, Gr.U(104n))), Gc.And(No(Re.Told.has(ls, Gr.U(105n))), No(Re.Told.has(ls, Gr.U(47n)))))
 
 # a lane that waits has not written over its echo
-def not.over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +u: Mm.Buffers, +id: Nat, +i: U32, +f: Far(id), +sh: Shift(i), o: Re.Echo.over(g, l, ls, u), b: N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n)))) ->
+def not.over(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +i: U32, +f: Far(id), +sh: Shift(i), o: Re.Echo.over(g, l, rs, ls, u, w), b: N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n)))) ->
   Alone(ls):
   match o:
     case Inl{Tuple{a, Tuple{c, d}}}:
       (a, (c, d))
-    case Inr{z}:
+    case Inr{Tuple{z, _}}:
       +two = N.Prog.two(g)
       +y = U32.add(S.Bytes(id), U32.shln(i, 2n))
       Empty.absurd(Alone(ls), not.zero(id, i, f, sh,
@@ -280,12 +280,12 @@ def three.of(+ls: List<&2, U32>, h: Alone(ls)) -> Three(True{}, ls):
       (Inr{((Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inl{{==}}, Inl{{==}})))))), c)},
         (Inr{((Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, Inr{{==}})))))), a)}, Inr{((Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, (Inr{{==}}, Inr{{==}})))))), b)}))
 
-def three(q: Bool, +g: N.Prog, +l: Nat, +ls: List<&2, U32>, +u: Mm.Buffers, +m: Nat, +id: Nat, +i: U32, +e: {Nat.is_eq(m, l) == q : Bool}, +f: Far(id), +sh: Shift(i), o: Re.Echo.over(g, l, ls, u), b: N.Lane.link(u, N.Prog.two(g), m, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n)))) -> Three(q, ls):
+def three(q: Bool, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +id: Nat, +i: U32, +e: {Nat.is_eq(m, l) == q : Bool}, +f: Far(id), +sh: Shift(i), o: Re.Echo.over(g, l, rs, ls, u, w), b: N.Lane.link(u, N.Prog.two(g), m, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n)))) -> Three(q, ls):
   match q:
     case False{}:
       (Inl{{==}}, (Inl{{==}}, Inl{{==}}))
     case True{}:
-      three.of(ls, not.over(g, l, ls, u, id, i, f, sh, o, (%K.eq.nat(m, l, e) : N.Lane.link(u, N.Prog.two(g), _, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n))); b)))
+      three.of(ls, not.over(g, l, rs, ls, u, w, id, i, f, sh, o, (%K.eq.nat(m, l, e) : N.Lane.link(u, N.Prog.two(g), _, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n))); b)))
 
 def waits.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: Nat, +e: U32, +y: U32, +x: U32, +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +hm: Gc.Le(1n+m, 64n), +ew: {W.Size(u, 0) == W.Size(w, 0) : Mu()},
   +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), t: Three(Nat.is_eq(m, l), ls), h: Gc.And(N.Lane.link(u, N.Prog.two(g), m, G.At.epoch(), e), Gc.And(N.Lane.link(u, N.Prog.two(g), m, G.At.echo(), y), N.Lane.link(u, N.Prog.two(g), m, U32.inc(G.At.echo()), x)))) ->
@@ -297,10 +297,10 @@ def waits.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.
 
 # LEMMA
 def waits(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +e: U32, +o: Nat, +id: Nat, +i: U32, +x: U32, +f: Far(id), +sh: Shift(i), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +ew: {W.Size(u, 0) == W.Size(w, 0) : Mu()}, +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w),
-  over: Re.Echo.over(g, l, ls, u), h: N.Echo.waits(u, N.Prog.two(g), e, o, id, i, x)) -> N.Echo.waits(w, N.Prog.two(g), e, o, id, i, x):
+  over: Re.Echo.over(g, l, rs, ls, u, w), h: N.Echo.waits(u, N.Prog.two(g), e, o, id, i, x)) -> N.Echo.waits(w, N.Prog.two(g), e, o, id, i, x):
   match h:
     case Tuple{+m, Tuple{+a, Tuple{+hm, Tuple{+b, Tuple{+c, +d}}}}}:
-      (m, (a, (hm, waits.of(g, l, rs, ls, gone, cs, u, w, m, e, U32.add(S.Bytes(id), U32.shln(i, 2n)), x, fine, room, hm, ew, k, three(Nat.is_eq(m, l), g, l, ls, u, m, id, i, {==}, f, sh, over, c), (b, (c, d))))))
+      (m, (a, (hm, waits.of(g, l, rs, ls, gone, cs, u, w, m, e, U32.add(S.Bytes(id), U32.shln(i, 2n)), x, fine, room, hm, ew, k, three(Nat.is_eq(m, l), g, l, rs, ls, u, w, m, id, i, {==}, f, sh, over, c), (b, (c, d))))))
 
 # One bit
 # -------

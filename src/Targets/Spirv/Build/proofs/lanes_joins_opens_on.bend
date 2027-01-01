@@ -109,7 +109,7 @@ def body.mode(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U3
 def moves(+g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +l: Nat, +r: U32, +wd: Nat, +w0: Nat, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, bd: Of.Bound(g, r, wd, l, w0, u), jp: Of.Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), ca: Js.Called(l, ck), ba: Re.Back.fine(l, g, Nil{}, Nil{}, S.Cells{m, shown, notes, ss}, u)) -> Js.Moves(g, q, l, Nil{}, ck, m, shown, notes, ss, s, s2, u, w):
   match bd jp:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, mf}}}} Tuple{Tuple{Tuple{_, kp}, of}, Tuple{sh, Tuple{f2, en}}}:
-      ((of, (sh, (ca, f2))), ((kp, (Unit{}, Unit{})), (en, (Of.over(g, l, u), (ba, mf)))))
+      ((of, (sh, (ca, f2))), ((kp, (Unit{}, Unit{})), (en, (Of.over(g, l, u, w), (ba, mf)))))
 
 # In the mode of the first lane alone the words that New.now asks for are still 0
 def News(+g: N.Prog, +l: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Type:

@@ -211,7 +211,7 @@ def shown(+m: Ho.Mem(), +n: Ho.Mem(), +ps: Ho.Spots(), +qs: Ho.Spots(), +z: Gc.T
       Sh.shown(m, n, ps, qs, z, a, same, low, more, e, h)
 
 def comes(+g: N.Prog, +e: U32, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +o: Nat, +id: Nat, +i: U32, ok: Ok(i), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +v: Rr.Values(rs, ids),
-  +over: Re.Echo.over(g, l, ls, u), +h: S.Yes(S.Nats.has(ids, id)), +hm: Gc.Spots.has(N.Cells.notes(cs), id, 6n), +hn: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), +f: E.Far(id), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w),
+  +over: Re.Echo.over(g, l, rs, ls, u, w), +h: S.Yes(S.Nats.has(ids, id)), +hm: Gc.Spots.has(N.Cells.notes(cs), id, 6n), +hn: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), +f: E.Far(id), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w),
   c: N.Word.comes(u, N.Prog.two(g), e, o, id, i, 2)) -> N.Word.comes(w, N.Prog.two(g), e, o, id, i, 2):
   match ok:
     case Tuple{+hi, Tuple{+p, sh}}:
@@ -272,7 +272,7 @@ def now.from(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o
       h
 
 def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +o: Nat, +ok1: Ok(U32.add(2, r)), +ok2: Ok(U32.add(2, N.Other(r))), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +v: Rr.Values(rs, ids),
-  +over: Re.Echo.over(g, l, ls, u), +t: Told(g, l, rs, ls, gone, cs, cs2, u, w), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +f: Small(g, cs), x: S.Said, h: S.Yes(S.Nats.has(ids, Id(x))), m: Gc.Spots.has(N.Cells.notes(cs), Id(x), 6n), n: Gc.Spots.has(N.Cells.notes(cs2), Id(x), 6n),
+  +over: Re.Echo.over(g, l, rs, ls, u, w), +t: Told(g, l, rs, ls, gone, cs, cs2, u, w), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +f: Small(g, cs), x: S.Said, h: S.Yes(S.Nats.has(ids, Id(x))), m: Gc.Spots.has(N.Cells.notes(cs), Id(x), 6n), n: Gc.Spots.has(N.Cells.notes(cs2), Id(x), 6n),
   a: Now(r, e, g, o, cs, u, x)) -> Now(r, e, g, o, cs2, w, x):
   match x h m n a:
     case S.Said{+id, _, +y} +h +hm +hn Tuple{a, Tuple{b, c}}:
@@ -281,7 +281,7 @@ def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Na
         (comes(g, e, l, rs, ls, gone, cs, cs2, u, w, ids, 0n, id, U32.add(2, N.Other(r)), ok2, st, rl, v, over, h, hm, hn, fr, fine, room, k, b), value(g, l, rs, ls, gone, cs, cs2, u, w, ids, id, Rl.Tree.of(y), h, hm, hn, v, t, c)))
 
 def saids(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +o: Nat, +ok1: Ok(U32.add(2, r)), +ok2: Ok(U32.add(2, N.Other(r))), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +v: Rr.Values(rs, ids),
-  +over: Re.Echo.over(g, l, ls, u), +t: Told(g, l, rs, ls, gone, cs, cs2, u, w), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +f: Small(g, cs), b: F.Subs(S.Said.ids(ss), ids), m: Rr.Noted(S.Said.ids(ss), cs), n: Rr.Noted(S.Said.ids(ss), cs2),
+  +over: Re.Echo.over(g, l, rs, ls, u, w), +t: Told(g, l, rs, ls, gone, cs, cs2, u, w), +fine: Re.Links.fine(ls), +room: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +f: Small(g, cs), b: F.Subs(S.Said.ids(ss), ids), m: Rr.Noted(S.Said.ids(ss), cs), n: Rr.Noted(S.Said.ids(ss), cs2),
   h: N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u)) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w):
   match ss b m n h:
     case Nil{} _ _ _ _:
@@ -292,13 +292,13 @@ def saids(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
         saids(rest, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, ids, o, ok1, ok2, st, rl, v, over, t, fine, room, k, f, b, m, n, h))
 
 def all(+ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: Nat, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +v: Rr.Values(rs, S.Said.ids(ss)),
-  +over: Re.Echo.over(g, l, ls, u), m: Rr.Noted(S.Said.ids(ss), cs), n: Rr.Noted(S.Said.ids(ss), cs2), h: N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u), ok1: Ok(U32.add(2, r)), ok2: Ok(U32.add(2, N.Other(r))), +t: Told(g, l, rs, ls, gone, cs, cs2, u, w)) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w):
+  +over: Re.Echo.over(g, l, rs, ls, u, w), m: Rr.Noted(S.Said.ids(ss), cs), n: Rr.Noted(S.Said.ids(ss), cs2), h: N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u), ok1: Ok(U32.add(2, r)), ok2: Ok(U32.add(2, N.Other(r))), +t: Told(g, l, rs, ls, gone, cs, cs2, u, w)) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w):
   match t:
     case Tuple{Tuple{+k, Tuple{+room, Tuple{+fine, +kr}}}, Tuple{+p, Tuple{+f, +mo}}}:
       saids(ss, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, S.Said.ids(ss), o, ok1, ok2, st, rl, v, over, ((k, (room, (fine, kr))), (p, (f, mo))), fine, room, k, f, F.subs.all(S.Said.ids(ss)), m, n, h)
 
 def split(+ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: Nat, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +v: Rr.Values(rs, S.Said.ids(ss)),
-  +over: Re.Echo.over(g, l, ls, u), m: Rr.Noted(S.Said.ids(ss), cs), n: Rr.Noted(S.Said.ids(ss), cs2), h: N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u), ok: Gc.And(Ok(U32.add(2, r)), Ok(U32.add(2, N.Other(r)))), +t: Told(g, l, rs, ls, gone, cs, cs2, u, w)) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w):
+  +over: Re.Echo.over(g, l, rs, ls, u, w), m: Rr.Noted(S.Said.ids(ss), cs), n: Rr.Noted(S.Said.ids(ss), cs2), h: N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u), ok: Gc.And(Ok(U32.add(2, r)), Ok(U32.add(2, N.Other(r)))), +t: Told(g, l, rs, ls, gone, cs, cs2, u, w)) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w):
   match ok:
     case Tuple{a, b}:
       all(ss, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, o, st, rl, v, over, m, n, h, a, b, t)

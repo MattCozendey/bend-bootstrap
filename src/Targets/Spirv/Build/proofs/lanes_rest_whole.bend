@@ -27,6 +27,7 @@ import ./lanes_rest_others.bend as Ot
 import ./lanes_rest_all.bend as Al
 import ./lanes_fresh_code.bend as Fc
 import ../../../../Compiler/Native/impl.bend as Nt
+import ./lanes_sole.bend as Ec
 
 def No(b: Bool) -> Data:
   {b == False{} : Bool}
@@ -333,14 +334,14 @@ def echo.old(l: Nat, +ts: Re.Tasks(), +us: Re.Tasks(), +t: N.Turn, +two: Nat, +b
     case 1n++i s h:
       echo(ts, us, 1n+i, t, 2n+i, two, bs, bs, notes, said, s, h)
 
-def heads(l: Nat, +k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +b: S.All, +cs: S.Cells, +bs: Mm.Buffers, +r: U32, +m: U32, +p: U32, +n: U32, +c: U32, h: Re.Lanes.but(k, l, t, g, e, 1n+l, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, n, c), ec: Al.Not.first(l, N.Echo.now(t, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b)))),
+def heads(l: Nat, +k: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +b: S.All, +cs: S.Cells, +bs: Mm.Buffers, +r: U32, +m: U32, +p: U32, +n: U32, +c: U32, h: Re.Lanes.but(k, l, t, g, e, 1n+l, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, n, c), ec: Al.Not.first(l, N.Echo.now(t, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b)))), sl: Ec.Sole(N.Lanes.most(), bs, N.Prog.two(g), e),
   ro: Al.Not.first(l, Gc.And(N.Root.idle(g, N.All.tasks(b), cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r))), nw: Al.Not.first(l, N.New.now(bs, N.Prog.two(g), m)), so: Al.Slot.own(l, t, g, e, b, cs, bs, r, m, p, n, c)) ->
-  Gc.And(Gc.And(N.Echo.now(t, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b))), N.Lanes.now(k, t, g, e, 1n+l, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, n, c)), Gc.And(Gc.And(N.Root.idle(g, N.All.tasks(b), cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r)), N.New.now(bs, N.Prog.two(g), m))):
+  Gc.And(Gc.And(Gc.And(N.Echo.now(t, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b))), Ec.Sole(N.Lanes.most(), bs, N.Prog.two(g), e)), N.Lanes.now(k, t, g, e, 1n+l, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, n, c)), Gc.And(Gc.And(N.Root.idle(g, N.All.tasks(b), cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r)), N.New.now(bs, N.Prog.two(g), m))):
   match l h ec ro nw so:
     case 0n h _ _ _ Tuple{Tuple{x, y}, Tuple{y2, y3}}:
-      ((x, lanes.zero(k, t, g, e, 1n, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, n, c, h)), ((y, y3), y2))
+      (((x, sl), lanes.zero(k, t, g, e, 1n, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, n, c, h)), ((y, y3), y2))
     case 1n++i h ec ro nw so:
-      ((ec, Ot.fill(k, t, g, e, i, N.All.tasks(b), S.Said.ids(N.All.said(b)), 2n+i, cs, bs, p, n, c, h, so)), (ro, nw))
+      (((ec, sl), Ot.fill(k, t, g, e, i, N.All.tasks(b), S.Said.ids(N.All.said(b)), 2n+i, cs, bs, p, n, c, h, so)), (ro, nw))
 
 # The boards
 # ----------
@@ -464,7 +465,7 @@ def close(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
   h2: N.Tasks.now.far(nr, N.All.tasks(b), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Said.ids(N.All.said(b)), cs, w), h3: N.Saids.now(N.All.said(b), N.Turn{g, q, s, r, e, wd}, 1n+l, cs, w),
   h4: Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(N.All.tasks(b)), S.Said.ids(N.All.said(b)), w), N.Noted(N.Numbers(b), N.Cells.notes(cs))), Gc.And(N.Opens.now(N.Tasks.open(N.All.tasks(b)), N.Turn{g, q, s, r, e, wd}, 1n+l, List.append(&2, Nat, S.Tasks.owns(N.All.tasks(b)), S.Said.ids(N.All.said(b))), w),
     Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(b)), N.Tasks.open(N.All.tasks(b))), N.Tasks.lefts(N.All.tasks(b)), w), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(b)), N.Tasks.open(N.All.tasks(b))), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Tasks.owns(N.All.tasks(b)), w)))),
-  h5: Gc.And(Gc.And(N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b))), N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, w, p, k, c)), Gc.And(Gc.And(N.Root.idle(g, N.All.tasks(b), cs, w), N.Echo.first(1n, w, N.Prog.two(g), r)), N.New.now(w, N.Prog.two(g), m)))) ->
+  h5: Gc.And(Gc.And(Gc.And(N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b))), Ec.Sole(N.Lanes.most(), w, N.Prog.two(g), e)), N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, w, p, k, c)), Gc.And(Gc.And(N.Root.idle(g, N.All.tasks(b), cs, w), N.Echo.first(1n, w, N.Prog.two(g), r)), N.New.now(w, N.Prog.two(g), m)))) ->
   Rest.of(nr, g, q, s, r, e, wd, l, cs, w, b, m, p, k, c):
   match h5:
     case Tuple{Tuple{x, y}, z}:
@@ -474,7 +475,7 @@ def others(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
   so: Al.Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, b, cs, w, r, m, p, k, c), ro: Al.Not.first(l, Gc.And(N.Root.idle(g, N.All.tasks(a), cs, w), N.Echo.first(1n, w, N.Prog.two(g), r))), nw: Al.Not.first(l, N.New.now(w, N.Prog.two(g), m)), h: Al.Others.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, N.All.tasks(a), cs, w, p, k, c)) ->
   Rest.of(nr, g, q, s, r, e, wd, l, cs, w, b, m, p, k, c):
   match y h:
-    case Tuple{Tuple{+q1, Tuple{+q2, Tuple{+q3, +q4}}}, Tuple{+q5, Tuple{+q6, _}}} Tuple{Tuple{h1, Tuple{h2, _}}, Tuple{h3, Tuple{h4, Tuple{Tuple{Tuple{h5, hn}, Tuple{h6, Tuple{h7, hf}}}, Tuple{h8, h9}}}}}:
+    case Tuple{Tuple{+q1, Tuple{+q2, Tuple{+q3, +q4}}}, Tuple{+q5, Tuple{+q6, _}}} Tuple{Tuple{h1, Tuple{h2, _}}, Tuple{h3, Tuple{h4, Tuple{Tuple{Tuple{h5, hn}, Tuple{h6, Tuple{h7, hf}}}, Tuple{Tuple{h8, sl}, h9}}}}}:
       +ts = N.All.tasks(a)
       +us = N.All.tasks(b)
       +sa = N.All.said(a)
@@ -491,7 +492,7 @@ def others(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
               (%q2 : N.Fresh.now(List.append(&2, Nat, _, N.Tasks.open(us)), t, 1n+l, _, w); %q3 : N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(ts), _), t, 1n+l, S.Tasks.owns(ts), w); hf)))),
         heads(l, Nat.sub(N.Lanes.most(), 1n), t, g, e, b, cs, w, r, m, p, k, c,
           (%q6 : Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, t, g, e, 1n+l, us, S.Said.ids(_), cs, w, p, k, c); lanes(Nat.sub(N.Lanes.most(), 1n), ts, us, l, (q1, (q2, (q3, q4))), t, g, e, 1n+l, S.Said.ids(sa), cs, w, p, k, c, h9)),
-          (%q6 : Al.Not.first(l, N.Echo.now(t, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), us, S.Said.ids(_))); echo.old(l, ts, us, t, N.Prog.two(g), w, N.Cells.notes(cs), S.Said.ids(sa), (q1, (q2, (q3, q4))), h8)),
+          (%q6 : Al.Not.first(l, N.Echo.now(t, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), us, S.Said.ids(_))); echo.old(l, ts, us, t, N.Prog.two(g), w, N.Cells.notes(cs), S.Said.ids(sa), (q1, (q2, (q3, q4))), h8)), sl,
           root(ts, us, l, g, cs, w, r, (q1, (q2, (q3, q4))), ro), nw, so))
 
 def join(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +cs: S.Cells, +w: Mm.Buffers, +b: S.All, +m: U32, +p: U32, +k: U32, +c: U32, o: Rest.of(nr, g, q, s, r, e, wd, l, cs, w, b, m, p, k, c),

@@ -123,9 +123,21 @@ def Told.has(xs: List<&2, U32>, +i: U32) -> Bool:
     case Con{x, rest}:
       Bool.or(U32.is_eq(x, i), Told.has(rest, i))
 
+# the half 2 or 3 of the record id is among those that the turn writes
+def Recs.says(rs: Recs(), +id: Nat) -> Data:
+  match rs:
+    case Nil{}:
+      Empty
+    case Con{Rec{+x, +i, _}, rest}:
+      Gc.Alt(Gc.And({x == id : Nat}, Gc.Alt({i == 2 : U32}, {i == 3 : U32})), Recs.says(rest, id))
+
+# what a lane that had nothing to say has to say now: nothing, or the other half of a record of which the turn writes one
+def Echo.new(+g: N.Prog, +l: Nat, +rs: Recs(), +w: Mm.Buffers) -> Data:
+  Gc.Alt(N.Lane.link(w, N.Prog.two(g), l, G.At.echo(), 0), Hp.Ex(Nat, id => Hp.Ex(U32, i => Gc.And(N.Lane.link(w, N.Prog.two(g), l, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n))), Gc.And(Gc.Alt({i == 2 : U32}, {i == 3 : U32}), Recs.says(rs, id))))))
+
 # the lane l keeps what it still has to say (104, 105) and the epoch of it, or had nothing to say before
-def Echo.over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +u: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, Gc.And({Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}, {Told.has(ls, G.At.epoch()) == False{} : Bool})), N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), 0))
+def Echo.over(+g: N.Prog, +l: Nat, +rs: Recs(), +ls: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, Gc.And({Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}, {Told.has(ls, G.At.epoch()) == False{} : Bool})), Gc.And(N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), 0), Echo.new(g, l, rs, w)))
 
 # the lane l with its memory, when it has one
 def Lanes.only(ss: List<&2, S.Lane>, +l: Nat) -> List<&2, S.Lane>:

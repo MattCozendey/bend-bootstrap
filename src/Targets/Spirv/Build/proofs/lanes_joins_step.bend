@@ -164,7 +164,7 @@ def alone(l: Nat, +g: N.Prog, +r: U32, +m: H.Mem(), +shown: H.Spots(), +notes: H
 
 def Moves(+g: N.Prog, +q: Ss.Fix, +l: Nat, +ls: List<&2, U32>, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Ap.Of(ss, l, s), Gc.And(Shift(g, q, l, ck, s, s2), Gc.And(Called(l, ck), S.Cells.fine(N.Prog.layout(g), Now(m, shown, notes, ss, l, s2))))),
-    Gc.And(Gc.And(Sa.Keeps(Re.Zones(g, l, S.Cells{m, shown, notes, ss}, Nil{}, ls, Nil{}), u, w), Gc.And(Re.Links.fine(ls), Re.Links.miss(ls))), Gc.And(Re.Ends.right(l, g, Now(m, shown, notes, ss, l, s2), w), Gc.And(Re.Echo.over(g, l, ls, u), Gc.And(Re.Back.fine(l, g, Nil{}, Nil{}, S.Cells{m, shown, notes, ss}, u), Re.Memory.fits(u))))))
+    Gc.And(Gc.And(Sa.Keeps(Re.Zones(g, l, S.Cells{m, shown, notes, ss}, Nil{}, ls, Nil{}), u, w), Gc.And(Re.Links.fine(ls), Re.Links.miss(ls))), Gc.And(Re.Ends.right(l, g, Now(m, shown, notes, ss, l, s2), w), Gc.And(Re.Echo.over(g, l, Nil{}, ls, u, w), Gc.And(Re.Back.fine(l, g, Nil{}, Nil{}, S.Cells{m, shown, notes, ss}, u), Re.Memory.fits(u))))))
 
 def shift.same(+g: N.Prog, +q: Ss.Fix, +l: Nat, +ck: Maybe<&2, Ss.Call>, +s: S.Space, +s2: S.Space, h: Shift(g, q, l, ck, s, s2)) -> Go.Same(s, s2):
   (a, _) = h

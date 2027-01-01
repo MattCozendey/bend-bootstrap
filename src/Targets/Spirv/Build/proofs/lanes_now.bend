@@ -57,6 +57,7 @@ import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
 import ./lanes_memory.bend as Em
 import ./lanes_holds.bend as Ho
 import ./lanes_state.bend as S
+import ./lanes_sole.bend as Ec
 import ./lanes_apart.bend as Ap
 import ./lanes_clean_code.bend as Cc
 import ./lanes_fresh_code.bend as Fc
@@ -1656,7 +1657,7 @@ def Others.now.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +a: S.All, +us: List<&2
         Gc.And(Gc.And(Gc.And(Records.quiet(S.Tasks.wants(All.tasks(a)), S.Said.ids(All.said(a)), bs), Noted(Numbers(a), Cells.notes(cs))), Gc.And(Opens.now(Tasks.open(All.tasks(a)), Turn{g, q, s, r, e, w}, o, List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), S.Said.ids(All.said(a))), bs),
             Gc.And(Flags.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Tasks.lefts(All.tasks(a)), bs),
               Fresh.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Turn{g, q, s, r, e, w}, o, S.Tasks.owns(All.tasks(a)), bs)))),
-          Gc.And(Echo.now(Turn{g, q, s, r, e, w}, o, Prog.two(g), bs, bs, Cells.notes(cs), All.tasks(a), S.Said.ids(All.said(a))), Lanes.now(Nat.sub(Lanes.most(), 1n), Turn{g, q, s, r, e, w}, g, e, o, All.tasks(a), S.Said.ids(All.said(a)), cs, bs, p, k, c))))))
+          Gc.And(Gc.And(Echo.now(Turn{g, q, s, r, e, w}, o, Prog.two(g), bs, bs, Cells.notes(cs), All.tasks(a), S.Said.ids(All.said(a))), Ec.Sole(Lanes.most(), bs, Prog.two(g), e)), Lanes.now(Nat.sub(Lanes.most(), 1n), Turn{g, q, s, r, e, w}, g, e, o, All.tasks(a), S.Said.ids(All.said(a)), cs, bs, p, k, c))))))
 
 def Others.now(t: Turn, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
   Others.now.far(None{}, t, o, a, us, cs, bs, p, k, c)

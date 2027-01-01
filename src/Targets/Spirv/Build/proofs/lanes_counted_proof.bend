@@ -810,7 +810,7 @@ def others(+ix: Maybe<&2, N.Far>, +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Ma
     +nt: Notes(S.All{ts, ss, ck}, cs, N.Prog.layout(g), bs), +hl: Last(g, r, e, w0, l, S.All{ts, ss, ck}, cs, bs, xs, w, ts0), h: N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, l, S.All{ts, ss, ck}, us, cs, bs, p, k, c)) ->
       N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, 1n+l, Gv.All.give(l, As.Gives(xs, l), S.All{ts, ss, ck}), C.Less(l, us), cs, bs, p, k, c):
   match h:
-    case (((fi, re), (ord, on)), (ta, (sa, (((qi, ed), (+op, (fl, fh))), (ec, la))))):
+    case (((fi, re), (ord, on)), (ta, (sa, (((qi, ed), (+op, (fl, fh))), ((ec, sl), la))))):
       +n = As.Gives(xs, l)
       +a = {S.All{ts, ss, ck} : S.All}
       +vs = S.Said.ids(ss)
@@ -819,7 +819,7 @@ def others(+ix: Maybe<&2, N.Far>, +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Ma
         ((((%Equal.sym(T.Nats(), S.Tasks.wants(vt), S.Tasks.wants(ts), Gv.wants(ts, l, n)) : N.Records.quiet(_, vs, bs); qi), noted(a, l, n, N.Cells.notes(cs), ed)),
           ((%Equal.sym(T.Nats(), S.Tasks.owns(vt), S.Tasks.owns(ts), Gv.owns(ts, l, n)) : N.Opens.now(N.Tasks.open(vt), N.Turn{g, q, s, r, e, w}, 1n+l, L.On(_, vs), bs);
             opens(N.Tasks.open(vt), g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, L.On(S.Tasks.owns(ts), vs), hl, op, subs(N.Tasks.open(vt)))), (flags(ts, l, n, bs, fl), fresh(g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, hl, fh)))),
-          (echo(g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, vs, N.Cells.notes(cs), bs, hl, ec), lanes(Nat.sub(N.Lanes.most(), 1n), g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, vs, p, k, c, hl, la))))))
+          ((echo(g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, vs, N.Cells.notes(cs), bs, hl, ec), sl), lanes(Nat.sub(N.Lanes.most(), 1n), g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, vs, p, k, c, hl, la))))))
 
 def parts(+ix: Maybe<&2, N.Far>, +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +us: T.Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, h: N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, l, S.All{ts, ss, ck}, us, cs, bs, p, k, c)) -> Parts(g, S.All{ts, ss, ck}, cs, bs):
   match h:

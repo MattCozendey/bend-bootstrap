@@ -25,6 +25,7 @@ import ./lanes_rest_whole.bend as Wh
 import ./lanes_rest_join.bend as Rj
 import ./lanes_fewer.bend as Fw
 import ./lanes_fewer_state.bend as Fs
+import ./lanes_sole.bend as Ec
 
 def Far() -> Data:
   Maybe<&2, N.Far>
@@ -291,14 +292,14 @@ def not.snd(l: Nat, -P: Data, -Q: Data, h: Al.Not.first(l, Gc.And(P, Q))) -> Fs.
       b
 
 def join(+nr: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +ds: Es(), +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +w: Mm.Buffers, +p: U32, +k: U32, +c: U32, +y: Wh.Buts(ts, Fake(l, ds, ts), l), nw: Recs(ds, ts, S.Said.ids(ss), N.Turn{g, q, s, r, e, wd}, l, cs, w),
-  ec: Al.Not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), Fake(l, ds, ts), S.Said.ids(ss))), la: Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, Fake(l, ds, ts), S.Said.ids(ss), cs, w, p, k, c),
+  ec: Gc.And(Al.Not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), Fake(l, ds, ts), S.Said.ids(ss))), Ec.Sole(N.Lanes.most(), w, N.Prog.two(g), e)), la: Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, Fake(l, ds, ts), S.Said.ids(ss), cs, w, p, k, c),
   h: Gc.And(Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, S.All{ts, ss, ck}, cs, w, G.Mode.many(), p, k, c), Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, ss, ck}, cs, w, G.Mode.many(), p, k, c))) ->
     Fs.But(nr, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{Fake(l, ds, ts), ss, ck}, cs, w, G.Mode.many(), p, k, c):
-  match h:
-    case Tuple{Tuple{Tuple{Tuple{c1, Tuple{c2, _}}, Tuple{tk, Tuple{sa, Tuple{rc, Tuple{_, _}}}}}, Tuple{Tuple{Tuple{b1, b2}, b3}, Tuple{Tuple{_, Tuple{_, Tuple{_, _}}}, Tuple{me, Tuple{Tuple{Tuple{ep, ro}, +fi}, Tuple{md, pi}}}}}}, Tuple{Tuple{x1, Tuple{x2, x3}}, x4}}:
+  match ec h:
+    case Tuple{ec, sl} Tuple{Tuple{Tuple{Tuple{c1, Tuple{c2, _}}, Tuple{tk, Tuple{sa, Tuple{rc, Tuple{_, _}}}}}, Tuple{Tuple{Tuple{b1, b2}, b3}, Tuple{Tuple{_, Tuple{_, Tuple{_, _}}}, Tuple{me, Tuple{Tuple{Tuple{ep, ro}, +fi}, Tuple{md, pi}}}}}}, Tuple{Tuple{x1, Tuple{x2, x3}}, x4}}:
       +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
       +us = Fake(l, ds, ts)
       ((c1, c2), ((%y : N.Tasks.now.far(nr, _, t, 1n+l, S.Said.ids(ss), cs, w); tk), (records(g, q, s, r, e, wd, l, ds, ts, ss, ck, cs, w, nw, (sa, rc)),
-        ((not.same(l, N.Echo.now(t, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), us, S.Said.ids(ss)), ec), la), (((Wh.boards(l, ts, us, l, K.le.refl(l), y, w, N.Prog.two(g), r, e, b1), b2), b3),
+        (((not.same(l, N.Echo.now(t, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs), us, S.Said.ids(ss)), ec), sl), la), (((Wh.boards(l, ts, us, l, K.le.refl(l), y, w, N.Prog.two(g), r, e, b1), b2), b3),
           (((Unit{}, me), ((((ep, ro)), (Fs.idle.old(ts, us, l, g, cs, w, y, not.fst(l, N.Root.idle(g, ts, cs, w), N.Echo.first(1n, w, N.Prog.two(g), r), fi)), not.snd(l, N.Root.idle(g, ts, cs, w), N.Echo.first(1n, w, N.Prog.two(g), r), fi))), (md, pi))),
             ((Fs.read(g, q, s, r, e, wd, l, w0, ts, us, w, y, x1), (Wh.deal(g, q, s, r, e, wd, l, w0, ts, us, cs, w, y, x2), x3)), x4)))))))

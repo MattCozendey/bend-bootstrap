@@ -18,6 +18,7 @@ import ./lanes_rest.bend as Re
 import ./lanes_rest_cells.bend as Ce
 import ./lanes_rest_records.bend as Rr
 import ./lanes_rest_root.bend as Ro
+import ./lanes_sole.bend as Ec
 
 # this clause is of the first lane: when it has the turn, its owner says it again
 def Not.first(l: Nat, p: Data) -> Data:
@@ -35,7 +36,7 @@ def Others.but(+nr: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +us: Re.Tas
         Gc.And(N.Tasks.now.far(nr, Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, w}, 1n+l, S.Said.ids(N.All.said(a)), cs, bs), Gc.And(N.Saids.now(N.All.said(a), N.Turn{g, q, s, r, e, w}, 1n+l, cs, bs),
           Gc.And(Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(N.All.tasks(a)), S.Said.ids(N.All.said(a)), bs), N.Noted(N.Numbers(a), N.Cells.notes(cs))), Gc.And(N.Opens.now(N.Tasks.open(N.All.tasks(a)), N.Turn{g, q, s, r, e, w}, 1n+l, List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), S.Said.ids(N.All.said(a))), bs),
             Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Tasks.lefts(N.All.tasks(a)), bs), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Turn{g, q, s, r, e, w}, 1n+l, S.Tasks.owns(N.All.tasks(a)), bs)))),
-            Gc.And(Not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, w}, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(a), S.Said.ids(N.All.said(a)))),
+            Gc.And(Gc.And(Not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, w}, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(a), S.Said.ids(N.All.said(a)))), Ec.Sole(N.Lanes.most(), bs, N.Prog.two(g), e)),
               Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, w}, g, e, 1n+l, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, bs, p, k, c))))))
 
 # as L.Body
@@ -74,7 +75,7 @@ def Told.new(+g: N.Prog, +rs: Re.Recs(), +cs: S.Cells, +cs2: S.Cells, +w: Mm.Buf
 def Rest.law() -> Type:
   @+nr: Maybe<&2, N.Far> -> @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers ->
     @+a: S.All -> @+w0: Nat -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Gc.Le(wd, 64n) -> Gc.Le(w0, 64n) -> S.Yes(U32.is_lt(r, 2)) ->
-      Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Back.fine(l, g, rs, gone, cs, u) -> Re.Echo.over(g, l, ls, u) -> Recs.right(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w) -> Ids.noted(a, cs) -> Ids.noted(a, cs2) -> Told.new(g, rs, cs, cs2, w) -> Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)) -> Ro.Alone.right(l, g, r, gone, cs, cs2, u) -> Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)) ->
+      Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Back.fine(l, g, rs, gone, cs, u) -> Re.Echo.over(g, l, rs, ls, u, w) -> Recs.right(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w) -> Ids.noted(a, cs) -> Ids.noted(a, cs2) -> Told.new(g, rs, cs, cs2, w) -> Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)) -> Ro.Alone.right(l, g, r, gone, cs, cs2, u) -> Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)) ->
         L.Body.far(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c) -> Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c) ->
           Gc.And(Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs2, w, m, p, k, c), Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs2, w, m, p, k, c))
 
@@ -82,7 +83,7 @@ def Rest.law() -> Type:
 def Buts.law() -> Type:
   @+nr: Maybe<&2, N.Far> -> @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers ->
     @+a: S.All -> @+w0: Nat -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Gc.Le(wd, 64n) -> Gc.Le(w0, 64n) -> S.Yes(U32.is_lt(r, 2)) ->
-      Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Back.fine(l, g, rs, gone, cs, u) -> Re.Echo.over(g, l, ls, u) -> Recs.right(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w) -> Ids.noted(a, cs) -> Ids.noted(a, cs2) -> Told.new(g, rs, cs, cs2, w) -> Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)) -> Ro.Alone.right(l, g, r, gone, cs, cs2, u) -> Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)) ->
+      Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) -> Re.Links.miss(ls) -> Re.Back.fine(l, g, rs, gone, cs, u) -> Re.Echo.over(g, l, rs, ls, u, w) -> Recs.right(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w) -> Ids.noted(a, cs) -> Ids.noted(a, cs2) -> Told.new(g, rs, cs, cs2, w) -> Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)) -> Ro.Alone.right(l, g, r, gone, cs, cs2, u) -> Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)) ->
         Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c) -> Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c) ->
           Gc.And(Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs2, w, m, p, k, c), Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs2, w, m, p, k, c))
 

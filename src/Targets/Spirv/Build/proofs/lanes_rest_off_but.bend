@@ -214,7 +214,7 @@ def Grew(+j: Nat, +g: N.Prog, +q: Ss.Fix, +gone: Re.Spots(), +cs: S.Cells, +cs2:
 
 # what the turn gives
 def Given(+q: Ss.Fix, +g: N.Prog, +j: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +r: U32, +a: S.All, +k: U32, +t: N.Turn) -> Data:
-  Gc.And(Turn(g, j, rs, ls, gone, cs, cs2, u, w), Gc.And(Re.Echo.over(g, 1n+j, ls, u), Gc.And(Al.Recs.right(rs, 1n+j, a, u, t, w), Gc.And(Gc.And(Al.Ids.noted(a, cs), Al.Ids.noted(a, cs2)), Gc.And(Al.Told.new(g, rs, cs, cs2, w), Gc.And(Gc.And(Grew(j, g, q, gone, cs, cs2), Ro.Alone.right(1n+j, g, r, gone, cs, cs2, u)), Gc.And(Took(gone, k), S.All.once(a))))))))
+  Gc.And(Turn(g, j, rs, ls, gone, cs, cs2, u, w), Gc.And(Re.Echo.over(g, 1n+j, rs, ls, u, w), Gc.And(Al.Recs.right(rs, 1n+j, a, u, t, w), Gc.And(Gc.And(Al.Ids.noted(a, cs), Al.Ids.noted(a, cs2)), Gc.And(Al.Told.new(g, rs, cs, cs2, w), Gc.And(Gc.And(Grew(j, g, q, gone, cs, cs2), Ro.Alone.right(1n+j, g, r, gone, cs, cs2, u)), Gc.And(Took(gone, k), S.All.once(a))))))))
 
 def cells(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +re: N.Cells.real(N.Prog.layout(g), u, cs), to: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, cs), tn: Al.Told.new(g, rs, cs, cs2, w), af: Rj.After(g, cs2)) -> Fs.Cells.but(g, cs2, w):
   match af:
@@ -229,7 +229,7 @@ def own(+rs: Re.Recs(), +l: Nat, +a: S.All, +u: Mm.Buffers, +t: N.Turn, +w: Mm.B
 # LEMMA
 def buts(+q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +g: N.Prog, +j: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +w0: Nat, +a: S.All, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), gi: Given(q, g, j, rs, ls, gone, cs, cs2, u, w, r, a, k, N.Turn{g, q, s, r, e, wd}), h: Buts(q, s, r, e, wd, g, 1n+j, w0, a, cs, u, p, k, c)) -> Buts(q, s, r, e, wd, g, 1n+j, w0, a, cs2, w, p, k, c):
   match gi h:
-    case Tuple{Tuple{+st, +mi}, Tuple{+over, Tuple{+rr, Tuple{Tuple{+n1, +n2}, Tuple{+tn, Tuple{Tuple{Tuple{+ck, +gl}, +ar}, Tuple{+tk, on}}}}}}} Tuple{Tuple{Tuple{_, Tuple{+re, to}}, _}, Tuple{tsk, Tuple{Tuple{sa, rc}, Tuple{Tuple{ec, la}, Tuple{Tuple{rd, Tuple{de, Tuple{+rp, Tuple{+m, +pi}}}}, Tuple{Tuple{Tuple{bk, bq}, ff}, Tuple{Tuple{ep, +rn}, Tuple{ba, lt}}}}}}}}:
+    case Tuple{Tuple{+st, +mi}, Tuple{+over, Tuple{+rr, Tuple{Tuple{+n1, +n2}, Tuple{+tn, Tuple{Tuple{Tuple{+ck, +gl}, +ar}, Tuple{+tk, on}}}}}}} Tuple{Tuple{Tuple{_, Tuple{+re, to}}, _}, Tuple{tsk, Tuple{Tuple{sa, rc}, Tuple{Tuple{ec, +la}, Tuple{Tuple{rd, Tuple{de, Tuple{+rp, Tuple{+m, +pi}}}}, Tuple{Tuple{Tuple{bk, bq}, ff}, Tuple{Tuple{ep, +rn}, Tuple{ba, lt}}}}}}}}:
       +l = {1n+j : Nat}
       +two = N.Prog.two(g)
       +ts = N.All.tasks(a)
@@ -241,7 +241,7 @@ def buts(+q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +g: N.Prog, +j: Na
       (cells(g, l, rs, ls, gone, cs, cs2, u, w, st, re, to, tn, Rj.after(g, l, rs, ls, gone, cs, cs2, u, w, st)),
         (Tw.owned(None{}, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, st, S.Tasks.rest(ts), 1n+l, sd, hw, hr, owned(S.Tasks.rest(ts), l, help(a, on)), mi, (m, (p, (k, (c, (rp, pi))))), re, harmless(rs, l, u, ts, own(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w, rr)), tsk),
           (Rj.records(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, st, hw, hr, mb, over, re, rr, n1, n2, sa, rc),
-            ((Rj.echo(l, g, q, s, r, e, wd, rs, ls, gone, cs, cs2, u, w, st, ts, sd, hw, hr, mb, re, Rj.works(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w, rr), ec), Rj.lanes(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la)),
+            ((Rj.owed(l, g, q, s, r, e, wd, rs, ls, gone, cs, cs2, u, w, st, ts, sd, p, k, c, hw, hr, mb, over, re, Rj.works(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w, rr), ec, la), Rj.lanes(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la)),
               ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(rd),
                 (Du.deal()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hw)(hr)(Rj.harmless.left(rs, S.Tasks.owns(Re.Tasks.but(ts, l)), S.Tasks.wants(Re.Tasks.but(ts, l)), u, own(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w, rr)))(re)(m)(p)(k)(c)(pi)(cl)(rp)(de),
                   (reads(j, g, q, rs, ls, gone, cs, cs2, u, w, ck, st, mi, gl, r, hr, ar, p, k, c, rp), (m, are(j, g, q, rs, ls, gone, cs, cs2, u, w, ck, st, mi, gl, m, p, k, c, tk, pi))))),
