@@ -29,6 +29,7 @@ import ./lanes_boots.bend as Bo
 import ./lanes_went.bend as We
 import ./lanes_most_turns.bend as Tn
 import ./lanes_halt_text.bend as Ht
+import ./lanes_pieces.bend as P
 
 # Runs
 # ----
@@ -264,9 +265,9 @@ def Question.open(+bs: Mm.Buffers, +two: Nat) -> Data:
       Gc.And({s == 4 : U32}, Gc.Alt(Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, {m == G.Mode.asked() : U32})), Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
       Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0))))))))))))
 
-# what the lane l, in its turn, and the first lane know of the pages of the others: the first lane has heard it in this dispatch (Ht.Hears), and counts with it when it stops all. The others need not know
+# what is known of the pages of the others in the turn of the lane l. The first lane has heard it in this dispatch (Ht.Hears), and counts with it when it stops all. The others need not know
 def Heard.now(+l: Nat, +bs: Mm.Buffers, +two: Nat, +w: Nat, +cs: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
-  Gc.And(Either.lane(l, Ht.Hears(bs, two, m, cs, p, k, c), Unit), N.Away.now(bs, two, w, cs))
+  Gc.And(Either.lane(l, Ht.Hears(bs, two, m, cs, p, k, c), Unit), N.Away.now(bs, two, w, P.Lanes.less(N.Cells.lanes(cs), l)))
 
 # as N.Body
 def Body.far(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:

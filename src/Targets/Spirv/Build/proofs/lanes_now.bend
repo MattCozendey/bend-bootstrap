@@ -1675,7 +1675,7 @@ def Works.now.far(+i: Maybe<&2, Far>, t: Turn, +a: S.All, +bs: Mm.Buffers) -> Da
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(S.Cells, cs => Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(Body.far(i, Turn{g, q, s, r, e, w}, w, a, cs, bs, m, p, k, c), Gc.And(Firsts(bs, Prog.two(g), r, e, w, m, p, k, c), Gc.And(Banks.now(bs, Prog.two(g), r, w, w), Away.now(bs, Prog.two(g), w, cs)))))))))
+        Gc.And(Body.far(i, Turn{g, q, s, r, e, w}, w, a, cs, bs, m, p, k, c), Gc.And(Firsts(bs, Prog.two(g), r, e, w, m, p, k, c), Gc.And(Banks.now(bs, Prog.two(g), r, w, w), Away.now(bs, Prog.two(g), w, Cells.lanes(cs))))))))))
 
 def Works.now(t: Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   Works.now.far(None{}, t, a, bs)
@@ -1910,18 +1910,18 @@ def Lanes.below(ss: List<&2, S.Lane>, +w: Nat) -> Data:
     case Con{S.Lane{+l, _}, rest}:
       Gc.And(Gc.Le(1n+l, w), Lanes.below(rest, w))
 
-# each lane with memory was in the last dispatch, of w lanes, and its board says its pages. Or the first lane knows that one was away, and counts all pages of the pieces
-def Away.now(+bs: Mm.Buffers, +two: Nat, +w: Nat, +cs: S.Cells) -> Data:
-  Gc.Alt(S.Link.is(bs, two, G.At.away.now(), 1), Lanes.below(Cells.lanes(cs), w))
+# each lane with memory, of ss, was in the last dispatch, of w lanes, and its board says its pages. Or the first lane knows that one was away, and counts all pages of the pieces
+def Away.now(+bs: Mm.Buffers, +two: Nat, +w: Nat, +ss: List<&2, S.Lane>) -> Data:
+  Gc.Alt(S.Link.is(bs, two, G.At.away.now(), 1), Lanes.below(ss, w))
 
 # all lanes go on
 # the boards that the first lane reads say the pages of now: nobody had a turn since
 def Heard.pages(o: Nat, +w0: Nat, +w: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +cs: S.Cells, +p: U32, +k: U32, +c: U32) -> Data:
   match o:
     case 0n:
-      Gc.And(Boards.pages(Nat.sub(w0, 1n), bs, two, b, e, cs, p, k, c), Away.now(bs, two, w0, cs))
+      Gc.And(Boards.pages(Nat.sub(w0, 1n), bs, two, b, e, cs, p, k, c), Away.now(bs, two, w0, Cells.lanes(cs)))
     case 1n+_:
-      Away.now(bs, two, w, cs)
+      Away.now(bs, two, w, Cells.lanes(cs))
 
 # What the first lane said of the pieces in the last dispatch, from which the other lanes know theirs: it is so still, or there were none, and then only the first lane has memory. This does not ask the mode of now, which may
 # have changed in this dispatch: a lane that goes on then still says the pages of its piece

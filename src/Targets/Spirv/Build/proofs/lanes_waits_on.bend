@@ -82,7 +82,7 @@ def Out() -> Data:
 
 # Mid.on, with its witnesses
 def On(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +a: S.All, +j: N.Far, +cs: Mm.Buffers, +cl: S.Cells, +m: U32, +p: U32, +n: U32, +z: U32) -> Data:
-  Gc.And(N.Body.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, a, cl, cs, m, p, n, z), Gc.And(Gc.And(N.Read.now(O.T(g, q, s, c, e, wd), 1n+k, w0, N.All.tasks(a), cs), Gc.And(N.Deal.now(O.T(g, q, s, c, e, wd), 1n+k, w0, N.All.tasks(a), cl, cs), Gc.And(N.Heard.pages(1n+k, w0, cs, N.Prog.two(g), N.Other(Me.Bit(c)), e, cl, p, n, z), N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(c)), p, n, z, cl)))),
+  Gc.And(N.Body.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, a, cl, cs, m, p, n, z), Gc.And(Gc.And(N.Read.now(O.T(g, q, s, c, e, wd), 1n+k, w0, N.All.tasks(a), cs), Gc.And(N.Deal.now(O.T(g, q, s, c, e, wd), 1n+k, w0, N.All.tasks(a), cl, cs), Gc.And(N.Heard.pages(1n+k, w0, wd, cs, N.Prog.two(g), N.Other(Me.Bit(c)), e, cl, p, n, z), N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(c)), p, n, z, cl)))),
     Gc.And(N.Said.first(1n+k, N.Firsts(cs, N.Prog.two(g), Me.Bit(c), e, wd, m, p, n, z)), N.Banks.now(cs, N.Prog.two(g), Me.Bit(c), 1n+k, wd))))
 
 def Own(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +a: S.All, +j: N.Far, +cl: S.Cells, +w: Mm.Buffers, +n: Nat) -> Data:
