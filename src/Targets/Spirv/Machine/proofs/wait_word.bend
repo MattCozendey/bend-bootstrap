@@ -130,7 +130,7 @@ def From(a: Bool) -> U32:
       1
 
 def Puts() -> Sh.Code:
-  Ma.Put(0, Ma.K(4), Wa.Word0(47), Ma.Put(0, Ma.K(5), Wa.Word0(48), Ma.End()))
+  Ma.Put(0, Ma.K(4), Wa.Word0(47), Ma.Put(0, Ma.K(3), Wa.Word0(48), Ma.End()))
 
 def gave(+w: Mm.Buffers, +vs: List<&2, U32>, +us: List<&2, U32>, +w1: Mm.Buffers, h: {Me.Code.run(Wa.Gave(), 0, 0, 0, vs, w) == Some{Me.St{us, w1}} : Mst()}) -> Is(w1, 1, w, 4):
   X.given(Mm.Buffers, Me.St, Is(w1, 1, w, 4), Me.Write(w, 0, 49, 0), cs => Me.Code.run(Ma.Put(0, Ma.K(1), Wa.Word0(4), Puts()), 0, 0, 0, vs, cs), Me.St{us, w1}, h, +cs => +p => g =>

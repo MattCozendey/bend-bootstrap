@@ -1065,6 +1065,10 @@ def boot.grow.split(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +ws1: List<&2, 
     hb, hk, q2_le, nz, ec, l1, hsz0_5, hsz1_5, hsz2_5, {==}, g5, one5, r5_5, r4_res, hkept, hat_b,
     Equal.cong(U32, U32, o => Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), o, req, most), old, U32.div(szb, 16384), Equal.sym(U32, U32.div(szb, 16384), old, eold)), {==}, {==})
 
+def stale.plain(+b: U32, +c: Md.Cfg, +most: U32, h: {Md.Plain(most) == True{} : Bool}) -> {Sure.Stale(Md.Gives(most), b, c) == c : Md.Cfg}:
+  %Equal.sym(Bool, Md.Gives(most), False{}, Md.plain.not(most, h)) : {Sure.Stale(_, b, c) == c : Md.Cfg}
+  {==}
+
 def boot.grow.served(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +b: U32, +req: U32, +old: U32, +szb: U32, +sz0: U32, +sz1: U32, +sz2: U32, +io: Sp.Streams, +most: U32,
   +hm: {Md.Plain(most) == True{} : Bool},
@@ -1078,7 +1082,8 @@ def boot.grow.served(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, 
   nz: Ov.Yes(U32.is_ne(fp, 0)),
   hsrv: Hs.HostServed(c, m, pc, fp, alt, sp, two, acc, 4, b, req, io, most)) ->
   BootGrow(c, m, pc, fp, alt, sp, two, acc, b, Sv.Spirv.grown(Sv.Spirv.answer(Sp.grants(io)), old, req, most), sz0, sz1, sz2, io, most):
-  (+k, (+m5, (+ws1, (+ts, ((+hk, _), (ec, (+l1, (g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hsrv
+  (+k, (+m5, (+ws1, (+ts, ((+hk, _), (ec0, (+l1, (g5, (one5, (r5_5, (r4_5, hkept))))))))))) = hsrv
+  +ec = {(%stale.plain(b, Md.Serve(4, m5, b, req, Sp.Rest(ts, io), most), most, hm) : {Sure.Steps(k, c, most) == _ : Md.Cfg}; ec0) : {Sure.Steps(k, c, most) == Md.Serve(4, m5, b, req, Sp.Rest(ts, io), most) : Md.Cfg}}
   +hszb5 = Equal.trans(Maybe<&2, U32>, W.Size(m5, b), W.Size(m, b), Some{szb}, Lo.size(ws1, m, m5, b, l1), hszb)
   +hsz0_5 = Equal.trans(Maybe<&2, U32>, W.Size(m5, 0), W.Size(m, 0), Some{sz0}, Lo.size(ws1, m, m5, 0, l1), hsz0)
   +hsz1_5 = Equal.trans(Maybe<&2, U32>, W.Size(m5, 1), W.Size(m, 1), Some{sz1}, Lo.size(ws1, m, m5, 1, l1), hsz1)

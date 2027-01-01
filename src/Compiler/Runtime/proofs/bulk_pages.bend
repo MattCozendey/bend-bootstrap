@@ -494,3 +494,122 @@ def grow(f: Nt.Fn, +ws: S.Ws(), +s: Nt.State, h: {Ck.Is.bulk(f) == True{} : Bool
       size.scan(Nat.is_eq(u, 11n), u, ws, s, {==}, h, p, q, le, l)
     case Nt.Fn.def{+a, +b, +c}:
       K.ff(Grow(Bm.Fn.entry(Nt.Fn.def{a, b, c}, ws, s), Bm.Fn.entry(Nt.Fn.def{a, b, c}, ws, Lp.State.paged(s, q)), Bm.Fn.writes(Nt.Fn.def{a, b, c}, ws, s), Bm.Fn.writes(Nt.Fn.def{a, b, c}, ws, Lp.State.paged(s, q)), p, q), h)
+
+# The one result of two runs
+# --------------------------
+
+def meet.same(r: Nt.Res, -aq: Nt.Res, -rq: Nt.Res, +q: Nat, +p: Nat, h1: Lp.Wide(aq, r, q, p), h2: Lp.Wide(rq, r, q, p)) -> Lp.Wide(Ck.Meet(aq, rq), r, q, p):
+  match r h1 h2:
+    case Nt.Res.ret{+w, +t} Tuple{e1, l} Tuple{e2, _}:
+      %Equal.sym(Nt.Res, aq, Nt.Res.ret{w, Lp.State.paged(t, q)}, e1) : Lp.Wide(Ck.Meet(_, rq), Nt.Res.ret{w, t}, q, p)
+      %Equal.sym(Nt.Res, rq, Nt.Res.ret{w, Lp.State.paged(t, q)}, e2) : Lp.Wide(Ck.Meet(Nt.Res.ret{w, Lp.State.paged(t, q)}, _), Nt.Res.ret{w, t}, q, p)
+      (Equal.cong(Bool, Nt.Res, b => Bool.pick(Nt.Res, b, Nt.Res.ret{w, Lp.State.paged(t, q)}, Nt.Res.wrong{}), Sm.Same(Nt.Res.ret{w, Lp.State.paged(t, q)}, Nt.Res.ret{w, Lp.State.paged(t, q)}), True{}, Sm.same.ret(w, Lp.State.paged(t, q))), l)
+    case Nt.Res.trap{} e1 e2:
+      %Equal.sym(Nt.Res, aq, Nt.Res.trap{}, e1) : {Ck.Meet(_, rq) == Nt.Res.trap{} : Nt.Res}
+      %Equal.sym(Nt.Res, rq, Nt.Res.trap{}, e2) : {Ck.Meet(Nt.Res.trap{}, _) == Nt.Res.trap{} : Nt.Res}
+      {==}
+    case Nt.Res.wrong{} _ _:
+      Unit{}
+    case Nt.Res.more{} e1 e2:
+      %Equal.sym(Nt.Res, aq, Nt.Res.more{}, e1) : {Ck.Meet(_, rq) == Nt.Res.more{} : Nt.Res}
+      {==}
+
+def meet.end(b: Bool, +all: Nt.Res, +r: Nt.Res, -aq: Nt.Res, -rq: Nt.Res, +q: Nat, +p: Nat, e: {Sm.Same(all, r) == b : Bool}, h1: Lp.Wide(aq, all, q, p), h2: Lp.Wide(rq, r, q, p)) -> Lp.Wide(Ck.Meet(aq, rq), Bool.pick(Nt.Res, b, r, Nt.Res.wrong{}), q, p):
+  match b:
+    case True{}:
+      meet.same(r, aq, rq, q, p, (%Sm.same.eq(all, r, e) : Lp.Wide(aq, _, q, p); h1), h2)
+    case False{}:
+      Unit{}
+
+def meet.more(b: Bool, -x: Nt.Res) -> {Bool.pick(Nt.Res, b || True{}, Nt.Res.more{}, x) == Nt.Res.more{} : Nt.Res}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def meet(all: Nt.Res, r: Nt.Res, +aq: Nt.Res, +rq: Nt.Res, +q: Nat, +p: Nat, h1: Lp.Wide(aq, all, q, p), h2: Lp.Wide(rq, r, q, p)) -> Lp.Wide(Ck.Meet(aq, rq), Ck.Meet(all, r), q, p):
+  match all r h1 h2:
+    case Nt.Res.more{} +r0 e _:
+      %Equal.sym(Nt.Res, aq, Nt.Res.more{}, e) : {Ck.Meet(_, rq) == Nt.Res.more{} : Nt.Res}
+      {==}
+    case Nt.Res.ret{+w, +t} Nt.Res.more{} _ e:
+      %Equal.sym(Nt.Res, rq, Nt.Res.more{}, e) : {Ck.Meet(aq, _) == Nt.Res.more{} : Nt.Res}
+      meet.more(Ck.Is.more(aq), Bool.pick(Nt.Res, Sm.Same(aq, Nt.Res.more{}), Nt.Res.more{}, Nt.Res.wrong{}))
+    case Nt.Res.ret{+w, +t} Nt.Res.ret{+v, +u} g1 g2:
+      meet.end(Sm.Same(Nt.Res.ret{w, t}, Nt.Res.ret{v, u}), Nt.Res.ret{w, t}, Nt.Res.ret{v, u}, aq, rq, q, p, {==}, g1, g2)
+    case Nt.Res.ret{+w, +t} Nt.Res.trap{} g1 g2:
+      meet.end(Sm.Same(Nt.Res.ret{w, t}, Nt.Res.trap{}), Nt.Res.ret{w, t}, Nt.Res.trap{}, aq, rq, q, p, {==}, g1, g2)
+    case Nt.Res.ret{+w, +t} Nt.Res.wrong{} g1 g2:
+      meet.end(Sm.Same(Nt.Res.ret{w, t}, Nt.Res.wrong{}), Nt.Res.ret{w, t}, Nt.Res.wrong{}, aq, rq, q, p, {==}, g1, g2)
+    case Nt.Res.trap{} Nt.Res.more{} _ e:
+      %Equal.sym(Nt.Res, rq, Nt.Res.more{}, e) : {Ck.Meet(aq, _) == Nt.Res.more{} : Nt.Res}
+      meet.more(Ck.Is.more(aq), Bool.pick(Nt.Res, Sm.Same(aq, Nt.Res.more{}), Nt.Res.more{}, Nt.Res.wrong{}))
+    case Nt.Res.trap{} Nt.Res.ret{+v, +u} g1 g2:
+      meet.end(Sm.Same(Nt.Res.trap{}, Nt.Res.ret{v, u}), Nt.Res.trap{}, Nt.Res.ret{v, u}, aq, rq, q, p, {==}, g1, g2)
+    case Nt.Res.trap{} Nt.Res.trap{} g1 g2:
+      meet.end(Sm.Same(Nt.Res.trap{}, Nt.Res.trap{}), Nt.Res.trap{}, Nt.Res.trap{}, aq, rq, q, p, {==}, g1, g2)
+    case Nt.Res.trap{} Nt.Res.wrong{} g1 g2:
+      meet.end(Sm.Same(Nt.Res.trap{}, Nt.Res.wrong{}), Nt.Res.trap{}, Nt.Res.wrong{}, aq, rq, q, p, {==}, g1, g2)
+    case Nt.Res.wrong{} Nt.Res.more{} _ e:
+      %Equal.sym(Nt.Res, rq, Nt.Res.more{}, e) : {Ck.Meet(aq, _) == Nt.Res.more{} : Nt.Res}
+      meet.more(Ck.Is.more(aq), Bool.pick(Nt.Res, Sm.Same(aq, Nt.Res.more{}), Nt.Res.more{}, Nt.Res.wrong{}))
+    case Nt.Res.wrong{} Nt.Res.ret{+v, +u} g1 g2:
+      meet.end(Sm.Same(Nt.Res.wrong{}, Nt.Res.ret{v, u}), Nt.Res.wrong{}, Nt.Res.ret{v, u}, aq, rq, q, p, {==}, g1, g2)
+    case Nt.Res.wrong{} Nt.Res.trap{} g1 g2:
+      meet.end(Sm.Same(Nt.Res.wrong{}, Nt.Res.trap{}), Nt.Res.wrong{}, Nt.Res.trap{}, aq, rq, q, p, {==}, g1, g2)
+    case Nt.Res.wrong{} Nt.Res.wrong{} g1 g2:
+      meet.end(Sm.Same(Nt.Res.wrong{}, Nt.Res.wrong{}), Nt.Res.wrong{}, Nt.Res.wrong{}, aq, rq, q, p, {==}, g1, g2)
+
+def mark.ok(b: Bool, -x: Nt.Res, -y: Nt.Res, +q: Nat, +p: Nat, h: Lp.Wide(x, y, q, p)) -> Lp.Wide(Bool.pick(Nt.Res, b, x, Nt.Res.wrong{}), Bool.pick(Nt.Res, b, y, Nt.Res.wrong{}), q, p):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+def mark.run(e: Maybe<&2, Bm.Entry>, -e2: Maybe<&2, Bm.Entry>, +ps: List<&2, Sp.Spot>, -ps2: List<&2, Sp.Spot>, +o: Ck.Rule, +all: Nt.Res, +aq: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, gq: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +p: Nat, +q: Nat, g: Grow(e, e2, ps, ps2, p, q),
+  h1: Lp.Wide(aq, all, q, p), h2: @+ws: List<&2, Nt.Wd> -> @+t: Nt.State -> @+l: Lp.Full(t, p) -> Lp.Wide(gq(ws)(Lp.State.paged(t, q)), go(ws)(t), q, p)) -> Lp.Wide(Ck.Mark.run(e2, Ck.Spots.ok(o, ps2), aq, gq), Ck.Mark.run(e, Ck.Spots.ok(o, ps), all, go), q, p):
+  match e g:
+    case Some{Bm.Entry{+ws, +t}} Tuple{e1, Tuple{e3, +l}}:
+      %Equal.sym(Maybe<&2, Bm.Entry>, e2, Some{Bm.Entry{ws, Lp.State.paged(t, q)}}, e1) : Lp.Wide(Ck.Mark.run(_, Ck.Spots.ok(o, ps2), aq, gq), Ck.Mark.run(Some{Bm.Entry{ws, t}}, Ck.Spots.ok(o, ps), all, go), q, p)
+      %Equal.sym(List<&2, Sp.Spot>, ps2, ps, e3) : Lp.Wide(Ck.Mark.run(Some{Bm.Entry{ws, Lp.State.paged(t, q)}}, Ck.Spots.ok(o, _), aq, gq), Ck.Mark.run(Some{Bm.Entry{ws, t}}, Ck.Spots.ok(o, ps), all, go), q, p)
+      mark.ok(Ck.Spots.ok(o, ps), Ck.Meet(aq, gq(ws)(Lp.State.paged(t, q))), Ck.Meet(all, go(ws)(t)), q, p, meet(all, go(ws)(t), aq, gq(ws)(Lp.State.paged(t, q)), q, p, h1, h2(ws)(t)(l)))
+    case None{} _:
+      Unit{}
+
+def bulk.of(o: Ck.Rule, +f: Nt.Fn, h: {Ck.Marked(o, f) == True{} : Bool}) -> {Ck.Is.bulk(f) == True{} : Bool}:
+  match o:
+    case Ck.Rule{_, _, _, _, _, +m}:
+      K.and.r(m, Ck.Is.bulk(f), h)
+
+def paged.if(b: Bool, +o: Ck.Rule, +f: Nt.Fn, +e: {Ck.Marked(o, f) == b : Bool}, +ws: S.Ws(), +s: Nt.State, +all: Nt.Res, +aq: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, gq: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +l: Lp.Full(s, p),
+  h1: Lp.Wide(aq, all, q, p), h2: @+ws: List<&2, Nt.Wd> -> @+t: Nt.State -> @+l: Lp.Full(t, p) -> Lp.Wide(gq(ws)(Lp.State.paged(t, q)), go(ws)(t), q, p)) -> Lp.Wide(Ck.Call.if(b, o, f, ws, Lp.State.paged(s, q), aq, gq), Ck.Call.if(b, o, f, ws, s, all, go), q, p):
+  match b:
+    case True{}:
+      mark.run(Bm.Fn.entry(f, ws, s), Bm.Fn.entry(f, ws, Lp.State.paged(s, q)), Bm.Fn.writes(f, ws, s), Bm.Fn.writes(f, ws, Lp.State.paged(s, q)), o, all, aq, go, gq, p, q, grow(f, ws, s, bulk.of(o, f, e), p, q, le, l), h1, h2)
+    case False{}:
+      h2(ws)(s)(l)
+
+# LEMMA
+def paged(+o: Ck.Rule, +f: Nt.Fn, +ws: S.Ws(), +s: Nt.State, +all: Nt.Res, +aq: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, gq: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +p: Nat, +q: Nat, +le: Sp.Le(p, q), +l: Lp.Full(s, p),
+  h1: Lp.Wide(aq, all, q, p), h2: @+ws: List<&2, Nt.Wd> -> @+t: Nt.State -> @+l: Lp.Full(t, p) -> Lp.Wide(gq(ws)(Lp.State.paged(t, q)), go(ws)(t), q, p)) -> Lp.Wide(Ck.Call.run(o, f, ws, Lp.State.paged(s, q), aq, gq), Ck.Call.run(o, f, ws, s, all, go), q, p):
+  paged.if(Ck.Marked(o, f), o, f, {==}, ws, s, all, aq, go, gq, p, q, le, l, h1, h2)
+
+# the functions without a mark
+def found.if(b: Bool, -m: Maybe<&2, Nt.Fun>, h: Lp.Found(m)) -> Lp.Found(Bool.pick(Maybe<&2, Nt.Fun>, b, None{}, m)):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      h
+
+def found(+o: Ck.Rule, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, h: Lp.All(fs)) -> Lp.Found(Ck.Plain.find(o, fs, f)):
+  found.if(Ck.Marked(o, f), Nt.Fun.find(fs, f), Lp.find(fs, f, h))
+
+def named(+o: Ck.Rule, +fs: List<&2, Nt.Fun>, m: Maybe<&2, Nt.Fn>, h: Lp.All(fs)) -> Lp.Found(Ck.Plain.named(o, fs, m)):
+  match m:
+    case Some{+g}:
+      found(o, fs, g, h)
+    case None{}:
+      Unit{}

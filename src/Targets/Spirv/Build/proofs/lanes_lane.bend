@@ -379,6 +379,20 @@ def Over(+h: Here, +x: Me.St) -> Type:
 def Backs(+h: Here, +x: Me.St) -> Type:
   Gc.And({Here.l(h) == 0n : Nat}, Gc.And(Var(x, G.Stage(), 11), Gc.And(Var(x, G.CH(), 0), Gc.And(Var(x, Ma.Run(), 1), Knows(h, x))))) & Saved(False{}, h, x)
 
+# what a helper hears of the record of its last entry: 2, there is a value, or 3, there never will be one
+def Heard.exp() -> Sh.Exp:
+  G.Rec(G.M(G.Last(0)), Ma.Add(G.K(2), G.V(G.Bank())))
+
+# the save, with the word 17 as it was before the lane decided
+def Left.code() -> Sh.Code:
+  G.Seq(Save.code(), G.Hold(G.K(17), G.K(4), Ma.End()))
+
+# A HELPER GOES ON WITH THE TASK THAT IT SAID IT LEAVES: what it waited for is there now. It makes the same jump again in its next turn, and that takes the last entry away. Until then the phase of this entry is 5, which no entry of a task
+# that runs has, so the state is the one in which the lane still leaves. No dispatch ends here: the lane has turns, and only a turn takes them away
+def Resumes(+h: Here, +x: Me.St) -> Type:
+  Gc.And(Either.lane(Here.l(h), Empty, N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), 17, 1)), Gc.And(S.Yes(Is(Heard.exp(), Here.n(h), x)), Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Watches(Here.n(h), x)))))) &
+    Sigma<&2, &1, Me.St, y => {Does(Left.code(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & After.open(False{}, h, C.St.bs(y))>
+
 # Before the turns
 # ----------------
 
@@ -500,7 +514,7 @@ def Way.of(+h: Here, +x: Me.St) -> Way:
   Way.pick(Is(G.V(G.Me()), Here.n(h), x), Way.lent(Here.n(h), x), Way.pick(Is(G.V(G.Aside()), Here.n(h), x), Way.away{}, Way.owner{}))
 
 def Decided(+h: Here, +x: Me.St) -> Type:
-  Sigma<&2, &1, Me.St, y => Pass(Here.n(h), x, y) & OneOf(Goal(h, y), Backs(h, y))>
+  Sigma<&2, &1, Me.St, y => Pass(Here.n(h), x, y) & OneOf(Goal(h, y), OneOf(Backs(h, y), Resumes(h, y)))>
 
 # LAW, open. The pass in which the lane decides, for each way
 def Decide.law(+q: Way) -> Type:
@@ -509,6 +523,10 @@ def Decide.law(+q: Way) -> Type:
 # LAW, open. The passes that take the parked place back
 def Back.law() -> Type:
   @+h: Here -> @+x: Me.St -> M.Right(Here.t(h)) -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> Backs(h, x) -> Goes(h, x)
+
+# LAW, open. The turn in which a helper takes what it waited for
+def Resume.law() -> Type:
+  @+h: Here -> @+x: Me.St -> M.Right(Here.t(h)) -> Gc.Le(1n+Here.l(h), M.Turn.w(Here.t(h))) -> Resumes(h, x) -> Goes(h, x)
 
 # A pass with a turn
 # ------------------

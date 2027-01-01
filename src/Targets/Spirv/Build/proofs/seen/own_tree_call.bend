@@ -72,9 +72,9 @@ def some(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +o
   +room = {ShQ.room.after(own9, 0n, h, m, after, 8n, Jb.room.le(h, 8n, Jb.J.room(j), Me9.le.eight(Jb.J.e(j), r, one), JbQ.ok.room(own9, x, j, ok))) : Ss.Here.room(m, 8n)}
   TkQ0.one(own9, p => JbQ.Want(own9, x, j, p), x, 1n+q, False{}, Nt.Test.none{}, Rt.L(5n), Rt.Tree.split(6n), Me9.Next(), ls, m, w, TkQ0.loc(own9, m, 5n, ls, w, {==}), {==},
     Tk.res.same(p => JbQ.Want(own9, x, j, p), TkQ0.Run(own9, x, 1n+q, Me9.Next(), ls, m), TkQ0.Run(own9, x, 1n+q, Me9.Up(), ls, Th.Hop(m)), ThQ0.hop.run(own9, x, fine, m, live, room, 1n+q, Me9.Up(), ls),
-      TkQ0.go(own9, p => JbQ.Want(own9, x, j, p), x, q, Rt.Rt.tree.up(), [Rt.L(5n), Rt.L(4n)], ls, Th.Hop(m), [w, Jb.J.p(j)], RkQ0.exps.two(own9, Th.Hop(m), Rt.L(5n), Rt.L(4n), ls, w, Jb.J.p(j), TkQ0.loc(own9, Th.Hop(m), 5n, ls, w, {==}), TkQ0.loc(own9, Th.Hop(m), 4n, ls, Jb.J.p(j), {==})),
+      TkQ0.free.go(own9, p => JbQ.Want(own9, x, j, p), x, q, Rt.Rt.tree.up(), [Rt.L(5n), Rt.L(4n)], ls, Th.Hop(m), [w, Jb.J.p(j)], RkQ0.exps.two(own9, Th.Hop(m), Rt.L(5n), Rt.L(4n), ls, w, Jb.J.p(j), TkQ0.loc(own9, Th.Hop(m), 5n, ls, w, {==}), TkQ0.loc(own9, Th.Hop(m), 4n, ls, Jb.J.p(j), {==})),
         TdQ0.back(own9, x, fine, j, ok, Th.Hop(m), 8n, ThQ.hop.live(own9, x, fine, m, live, room), RkQ.after.join(own9, 0n, 8n, h, m, Th.Hop(m), after, ThQ.hop.after(own9, m)), Me9.le.room(Jb.J.e(j), r, one), z, fz, w, ThQ.hop.holds(own9, m, Re.Tree.of(z), w, holds), q,
-          Me9.le.len(Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), q, one, (%eq : Jb.Steps(Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), _); JbQ.ok.steps(own9, x, j, ok))), e))))
+          Me9.le.len(Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), q, one, (%eq : Jb.Steps(Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), _); JbQ.ok.steps(own9, x, j, ok))), e), {==})))
 
 def none(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +q: Nat, +eq: {Jb.J.q(j) == q : Nat}, split: SeQ0.Split(own9, x, j), +m: Ss.Here, +live: SsQ.Here.live(own9, x, m), +after: SsQ.Here.after(own9, 0n, Jb.J.h(j), m)) ->
   JbQ.Want(own9, x, j, TkQ0.Run(own9, x, q, Me9.After(), Me9.Ls(j, Nt.Wd.none{}), m)):

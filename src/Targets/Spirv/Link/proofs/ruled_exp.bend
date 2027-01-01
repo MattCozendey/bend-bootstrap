@@ -75,7 +75,7 @@ def WokeCalm5(+ru: Qr.Rule, -c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt
 def idle_s5.of(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +a: U32, +n: U32, +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
-  +m5: Mm.Buffers, e: {Sure.Step(ru, c, most) == Sl0.After(0, Md.Serve(0, m5, a, n, Sp.Rest(ts, io), most), most) : Md.Cfg},
+  +m5: Mm.Buffers, e: {Sure.Step(ru, c, most) == Sl0.After(0, a, Md.Serve(0, m5, a, n, Sp.Rest(ts, io), most), most) : Md.Cfg},
   k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
   WokeCalm5(ru, c, m, pc, fp, alt, sp, two, acc, io, most):
   +t = Sv.Spirv.turn(ts)

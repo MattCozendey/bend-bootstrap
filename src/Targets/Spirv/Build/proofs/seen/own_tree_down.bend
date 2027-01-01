@@ -55,7 +55,7 @@ def leaf.up(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job, +l: Nat, +ls: List<&2, Nt.Wd>
       K.ff(JbQ.Want(own9, x, j, TkQ0.Run(own9, x, 0n, Rt.Go(Rt.Rt.tree.up(), [Rt.L(l), Rt.L(4n)]), Nt.Wds.snoc(ls, w), k)), s)
     case 1n+(+q1) s:
       +l1 = Nt.Wds.snoc(ls, w)
-      TkQ0.go(own9, r => JbQ.Want(own9, x, j, r), x, q1, Rt.Rt.tree.up(), [Rt.L(l), Rt.L(4n)], l1, k, [w, Jb.J.p(j)], RkQ0.exps.two(own9, k, Rt.L(l), Rt.L(4n), l1, w, Jb.J.p(j), TkQ0.loc(own9, k, l, l1, w, g1), TkQ0.loc(own9, k, 4n, l1, Jb.J.p(j), g4)), go(q1)(s))
+      TkQ0.free.go(own9, r => JbQ.Want(own9, x, j, r), x, q1, Rt.Rt.tree.up(), [Rt.L(l), Rt.L(4n)], l1, k, [w, Jb.J.p(j)], RkQ0.exps.two(own9, k, Rt.L(l), Rt.L(4n), l1, w, Jb.J.p(j), TkQ0.loc(own9, k, l, l1, w, g1), TkQ0.loc(own9, k, 4n, l1, Jb.J.p(j), g4)), go(q1)(s), {==})
 
 def leaf.made(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +l: Nat, +ls: List<&2, Nt.Wd>, +g3: {Nt.Wds.get(ls, 3n) == Some{Jb.J.u(j)} : Maybe<&2, Nt.Wd>}, gl: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), l) == Some{w} : Maybe<&2, Nt.Wd>}, g4: @+w: Nt.Wd -> {Nt.Wds.get(Nt.Wds.snoc(ls, w), 4n) == Some{Jb.J.p(j)} : Maybe<&2, Nt.Wd>}, +pos: Gc.Le(1n, Jb.J.e(j)), +e: {Jb.J.write(j) == Some{W.Leaf(Jb.J.y(j))} : Maybe<&2, Fl.Val>},
   made: ShQ0.Made.here(own9, x, Jb.J.h(j), Me9.Leaf.cell(), [Jb.J.u(j)], Re.Val.tree(Me9.Leaf.list(Jb.J.y(j)), True{}))) -> JbQ.Want(own9, x, j, TkQ0.Run(own9, x, Jb.J.q(j), Rt.Tree.leaf(l), ls, Jb.J.h(j))):
@@ -107,8 +107,8 @@ def side.go(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +b: 
       K.ff(JbQ.Want(own9, x, j, TkQ0.Run(own9, x, 0n, Rt.Go(Rt.Rt.tree.down(), Me9.Side.es(b, Me9.Lo(t), ep)), Me9.At2(j, t, z, p), k)), sq)
     case Tuple{+wa, Tuple{+ga, +ha}} 1n+(+q1):
       +s = Me9.Half(j, b, a, c, d, wa, p, e, q1, k)
-      TkQ0.go(own9, r => JbQ.Want(own9, x, j, r), x, q1, Rt.Rt.tree.down(), Me9.Side.es(b, Me9.Lo(t), ep), Me9.At2(j, t, z, p), k, Jb.Args(s), side.exps(own9, b, t, j, z, p, k, eb, ep, wa, ga),
-        Me0.half.gives(own9, x, j, b, a, c, d, wa, p, e, q1, k, SsQ0.Helper.run(own9, x, q1, Rt.Rt.tree.down(), Jb.Args(s), k), ev, ee, e1, eb, after, ih(s)(Me0.half.ok(own9, x, j, ok, b, a, c, fa, fo, d, wa, p, e, q1, k, ee, eq, live, after, ha, hp))({==})))
+      TkQ0.free.go(own9, r => JbQ.Want(own9, x, j, r), x, q1, Rt.Rt.tree.down(), Me9.Side.es(b, Me9.Lo(t), ep), Me9.At2(j, t, z, p), k, Jb.Args(s), side.exps(own9, b, t, j, z, p, k, eb, ep, wa, ga),
+        Me0.half.gives(own9, x, j, b, a, c, d, wa, p, e, q1, k, SsQ0.Helper.run(own9, x, q1, Rt.Rt.tree.down(), Jb.Args(s), k), ev, ee, e1, eb, after, ih(s)(Me0.half.ok(own9, x, j, ok, b, a, c, fa, fo, d, wa, p, e, q1, k, ee, eq, live, after, ha, hp))({==})), {==})
 
 def Later(+own9: Ow.Own, +x: Ss.Fix, +j: Jb.Job, +t: Bool, +z: Nt.Wd, +ep: Nt.Exp, +v: Fl.Val) -> Type:
   @+p: Nt.Wd -> @+k: Ss.Here -> SsQ.Here.live(own9, x, k) -> SsQ.Here.after(own9, 2n, Jb.J.h(j), k) -> TkQ0.Part(own9, k, ep, Me9.At2(j, t, z, p), v)

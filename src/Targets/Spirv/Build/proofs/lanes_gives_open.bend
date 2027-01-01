@@ -64,12 +64,12 @@ def over(+a: S.All, +l: Nat, h: N.Is.over(a)) -> N.Is.over(T.All(l, a)):
     case Tuple{+v, +e}:
       (v, (%Equal.sym(S.All, a, N.Alone(Ss.Call.done{v}, None{}), e) : {T.All(l, _) == N.Alone(Ss.Call.done{v}, None{}) : S.All}; {==}))
 
-def asks(+a: S.All, +l: Nat, +w: Mm.Buffers, h: N.Asks.fit(a, w)) -> N.Asks.fit(T.All(l, a), w):
+def asks(-p: Data, +two: Nat, +a: S.All, +l: Nat, +w: Mm.Buffers, h: N.Asks.fit(p, two, a, w)) -> N.Asks.fit(p, two, T.All(l, a), w):
   match h:
     case Inl{x}:
       Inl{x}
-    case Inr{x}:
-      Inr{over(a, l, x)}
+    case Inr{Tuple{x, m}}:
+      Inr{(over(a, l, x), m)}
 
 # The state after it
 # ------------------
@@ -93,5 +93,5 @@ def opens(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: 
       +t = {O.T(g, q, s, c, e, wd) : N.Turn}
       +a1 = {Gv.All.give(1n+k, n, a) : S.All}
       join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, B(k, n, a), w, T.means(t, a1, 1n+k, Gv.means(t, a, 1n+k, n, m)),
-        ((st, (Ho.question(g, k, rs, ls, cl, cs, w, kp, qs), asks(a1, 1n+k, w, O.asks(a, k, n, w, Ho.asks(a, g, k, rs, ls, cl, cs, w, kp, ak))))), (ep, (h0, Ho.loaded(g, q, s, Me.Bit(c), e, wd, k, rs, ls, cl, cs, w, kp, ld)))),
+        ((st, (Ho.question(g, k, rs, ls, cl, cs, w, kp, qs), asks(N.Stuck(g, s), two, a1, 1n+k, w, O.asks(N.Stuck(g, s), two, a, k, n, w, Ho.asks(N.Stuck(g, s), a, g, k, rs, ls, cl, cs, w, kp, ak))))), (ep, (h0, Ho.loaded(g, q, s, Me.Bit(c), e, wd, k, rs, ls, cl, cs, w, kp, ld)))),
         Ho.fits(d, g, wd, k, rs, ls, cl, cs, w, kp, O.fits.cs(d, two, wd, bs, cs, tw, fi)), nr, went(g, q, s, c, e, wd, k, most, a, j, us, rs, ls, cl, a1, cs, w, kp, give.once(a, 1n+k, n, on), lo, since(g, q, s, c, e, wd, d, k, w0, most, a, j, us, n, cs, on, si)))
