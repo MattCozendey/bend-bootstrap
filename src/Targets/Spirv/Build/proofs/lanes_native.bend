@@ -68,14 +68,14 @@ def pages(r: Ln.Res, +gs: X.Grows(), +most: U32, h: Lo.Said(r, gs, most)) -> Li.
   match r h:
     case Ln.Oom{} h:
       Empty.absurd(Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(most)), h)
-    case Ln.Ended{_, _} (_, l):
+    case Ln.Ended{_, _} Tuple{_, l}:
       Nx.le.nat(Lo.Pages(), most, l)
 
 def left(r: Ln.Res, +gs: X.Grows(), +most: U32, g: Bo.Goes(r), h: Lo.Said(r, gs, most)) -> {Sv.Spirv.grants(gs) == True{} : Bool}:
   match r g h:
     case Ln.Oom{} g _:
       Empty.absurd({Sv.Spirv.grants(gs) == True{} : Bool}, g)
-    case Ln.Ended{_, _} +g (+e, _):
+    case Ln.Ended{_, _} +g Tuple{+e, _}:
       %e : {Sv.Spirv.grants(_) == True{} : Bool}
       g
 
@@ -126,27 +126,37 @@ def room(free: Bool, +ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: X.Bs(), +pages: 
     case False{} _:
       e => K.ft(X.Ample(ds, i, rs, pages), Equal.sym(Bool, False{}, True{}, e))
 
-def go(+st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +bs: Bods(), +ms: Re.Marks(), +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), +coded: Lk2.Coded(bs, True{}, code), +of: Ses.Of(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms)),
+def go(+st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +bs: Bods(), +ms: Re.Marks(), +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), +coded: Lk2.Coded(bs, True{}, code), +os: Ses.Of(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms)),
   +two: Gc.Le(Nat.double(Lk2.Top(bs)), 512n), +lt: {U32.is_lt(Sv.Spirv.most(pages), 65536) == True{} : Bool}, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +q: {Fs.Prog{st, ps} == X.Joined(n, ds, hs) : Fs.Prog},
   am: X.Ample.if(free, ds, i, rs, pages), +g: X.Grants(free, gs), +d: Ax.Dist(Fs.Prog{st, ps})) -> O.Native(Fs.Prog{st, ps}, code, i, rs, free, Sv.Spirv.most(pages), f, ts, gs):
   of.runs(st, ps, bs, ms, code, i, rs, free, Sv.Spirv.most(pages), f, ts, gs,
     open(free, bs, ms, Sv.Spirv.most(pages), gs, two, g, e => O.pages.free(n, ds, hs, hk, ok, (%q : Ax.Dist(_); d), i, rs, pages, room(free, ds, i, rs, pages, am)(e))),
     Ses.runs(Pr.Source(Tune.layout(), st, ps), V.Depths(), bs, True{}, Ld.There(ms), f, ts, gs, i, rs, Sv.Spirv.most(pages), code, {==}, lt,
-      Lc.valid.ok(st, ps, (%Equal.sym(Fs.Prog, Fs.Prog{st, ps}, X.Joined(n, ds, hs), q) : {Fs.Prog.is_ok(_) == True{} : Bool}; Be.ok(~Tune.limits(), R.Prog(n, ds, hs), ok)), d), of, coded))
+      Lc.valid.ok(st, ps, (%Equal.sym(Fs.Prog, Fs.Prog{st, ps}, X.Joined(n, ds, hs), q) : {Fs.Prog.is_ok(_) == True{} : Bool}; Be.ok(~Tune.limits(), R.Prog(n, ds, hs), ok)), d), os, coded))
 
 def at(+st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +y: Rt.Layout, +top: Nat, +two: Nat, +nn: Re.Nums, +ms: Re.Marks(), +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +lim: Gc.Lim, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), +ey: {y == Tune.layout() : Rt.Layout}, +t: Gc.Le(two, 512n),
   m: Ld.Linked(nn, y, top, two, ms, code, Fs.Prog{st, ps}), +lt: {U32.is_lt(Sv.Spirv.most(pages), 65536) == True{} : Bool}, s: X.Source(R.Run{Fs.Prog{st, ps}, i, rs, free}, pages, lim), +g: X.Grants(free, gs)) -> O.Native(Fs.Prog{st, ps}, code, i, rs, free, Sv.Spirv.most(pages), f, ts, gs):
   (+bs, ((+coded, +of0), (_, (+e1, +e2)))) = m
   (+n, (+ds, (+hs, (+hk, (+ok, (+q, (am, _))))))) = s
-  +of = {(%ey : Ses.Of(Pr.Source(_, st, ps), bs, True{}, Ld.There(ms)); of0) : Ses.Of(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms))}
-  go(st, ps, bs, ms, code, i, rs, free, pages, f, ts, gs, coded, of, (%e1 : Gc.Le(Nat.double(_), 512n); %e2 : Gc.Le(_, 512n); t), lt, n, ds, hs, hk, ok, q, am, g,
-    Lc.of.code(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms), code, of, Lk2.code.is(bs, True{}, code, coded)))
+  +os = {(%ey : Ses.Of(Pr.Source(_, st, ps), bs, True{}, Ld.There(ms)); of0) : Ses.Of(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms))}
+  go(st, ps, bs, ms, code, i, rs, free, pages, f, ts, gs, coded, os, (%e1 : Gc.Le(Nat.double(_), 512n); %e2 : Gc.Le(_, 512n); t), lt, n, ds, hs, hk, ok, q, am, g,
+    Lc.names.code(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms), code, os, Lk2.code.is(bs, True{}, code, coded)))
+
+def dist.at(+st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +y: Rt.Layout, +top: Nat, +two: Nat, +nn: Re.Nums, +ms: Re.Marks(), +code: List<&2, U32>, +ey: {y == Tune.layout() : Rt.Layout}, m: Ld.Linked(nn, y, top, two, ms, code, Fs.Prog{st, ps})) -> Ax.Dist(Fs.Prog{st, ps}):
+  (+bs, ((+coded, +of0), _)) = m
+  Lc.names.code(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms), code, (%ey : Ses.Of(Pr.Source(_, st, ps), bs, True{}, Ld.There(ms)); of0), Lk2.code.is(bs, True{}, code, coded))
+
+# LEMMA: the functions of the linked program have names of their own
+def dist(m: X.Made, q: Fs.Prog, h: X.Made.fine(m, q)) -> Ax.Dist(q):
+  match m q h:
+    case X.Made{N.Prog{_, +nn, +y, +top, +two, +ms}, _, _, +code} Fs.Prog{+st, +ps} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ey, m}}}}}}}:
+      dist.at(st, ps, y, top, two, nn, ms, code, ey, m)
 
 def of(z: X.Fixed, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), h: X.Fixed.fine(z), +g: X.Grants(X.Run.free(X.Fixed.run(z)), gs)) -> O.Native.at(z, f, ts, gs):
   match z h g:
-    case X.Fixed{R.Run{Fs.Prog{+st, +ps}, +i, +rs, +free}, X.Made{N.Prog{_, +nn, +y, +top, +two, +ms}, _, _, +code}, +pages, _, +lim} ((_, (+t, (_, (_, (_, (_, (+ey, m))))))), (+lt, s)) +g:
+    case X.Fixed{R.Run{Fs.Prog{+st, +ps}, +i, +rs, +free}, X.Made{N.Prog{_, +nn, +y, +top, +two, +ms}, _, _, +code}, +pages, _, +lim} Tuple{Tuple{_, Tuple{+t, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ey, m}}}}}}}, Tuple{+lt, s}} +g:
       at(st, ps, y, top, two, nn, ms, code, i, rs, free, pages, lim, f, ts, gs, ey, t, m, lt, s, g)
 
 # LAW: Native.law of ./lanes_x2_one.bend
 def law() -> O.Native.law():
-  z => f => ts => gs => h => g => of(z, f, ts, gs, h, g)
+  z => f => ts => gs => h => g => fine(z, f, ts, gs, h, g)

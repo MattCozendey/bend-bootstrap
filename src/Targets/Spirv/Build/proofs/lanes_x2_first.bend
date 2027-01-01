@@ -34,6 +34,8 @@ import ./lanes_four.bend as R
 import ./lanes_loop.bend as Lo
 import ./lanes_x2.bend as X
 import ./lanes_x2_start.bend as Sa
+import ./alone_x2.bend as Ax
+import ./lanes_native.bend as Na
 import ./lanes_x2_one.bend as O
 
 # LAW, lanesorder: k steps of the first lane from the start on are enough for its first call, or the run ends before
@@ -150,13 +152,13 @@ def rests.sure(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool,
         stops.at(t, z, Whole(q, rs, f0), k0, O.Begin(X.Made.code(m), i, rs, ts, gs), stops.by(q, m, i, rs, free, pages, k, lim, f0, ts, gs, c, d, n2(z)(f0)(ts)(gs)(fi)(gr)))}
 
 # nothing is known of the run, and the driver has limits
-def rests.any(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim)), native: Native.laws()) -> Rests(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), None{}):
+def rests.any(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim)), native: Native.laws()) -> Rests(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), None{}):
   match native:
     case Tuple{n1, _}:
       +q = {X.Joined(n, ds, hs) : Fs.Prog}
       +z = {O.Of(q, m, i, rs, False{}, pages, k, lim) : X.Fixed}
       +ts => +gs => +gr => Tuple{+f => O.out.fine(z, f, Whole(q, rs, f), O.Begin(X.Made.code(m), i, rs, ts, gs), O.out.weak(q, m, i, rs, False{}, pages, k, lim, f, Whole(q, rs, f), O.Begin(X.Made.code(m), i, rs, ts, gs),
-        O.out(q, X.Made.code(m), i, rs, False{}, Sv.Spirv.most(pages), Md.shared.not(Sv.Spirv.most(pages), Mp0.most(pages)), f, ts, gs, +oks => _ => O.fair(n, ds, hs, hk, ok, i, rs, False{}, pages, f, oks, _ => {==}), n1(z)(f)(ts)(gs)(fi)(gr)))), Unit{}}
+        O.out(q, X.Made.code(m), i, rs, False{}, Sv.Spirv.most(pages), Md.shared.not(Sv.Spirv.most(pages), Mp0.most(pages)), f, ts, gs, +oks => _ => O.fair(n, ds, hs, hk, ok, d, i, rs, False{}, pages, f, oks, _ => {==}), n1(z)(f)(ts)(gs)(fi)(gr)))), Unit{}}
 
 # One number for all dispatches
 # -----------------------------
@@ -188,14 +190,14 @@ def goal.of(+z: X.Fixed, +t: Maybe<&2, Se3.Session.Trace>, +a: Nat, +k0: Nat, +u
 # ---
 
 # a driver that is free
-def goal.free(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim)), +t: Maybe<&2, Se3.Session.Trace>, +am: X.Ample(ds, i, rs, pages), native: Native.laws(), +k0: Nat, ahead: Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim), k0)) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim), t):
-  goal.of(O.Of(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim), t, Nat.add(Whole(X.Joined(n, ds, hs), rs, Fuel(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, i, rs, pages, am))), k0), k0, under(t, Whole(X.Joined(n, ds, hs), rs, Fuel(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, i, rs, pages, am))), k0), ahead,
-    rests.sure(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim, fi, t, k0, Fuel(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, i, rs, pages, am)), fuel.sure(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, i, rs, pages, am)), fuel.sure(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, i, rs, pages, am)), fuel.sure(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, i, rs, pages, am)), fuel.sure(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, i, rs, pages, am)), native))
+def goal.free(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim)), +t: Maybe<&2, Se3.Session.Trace>, +am: X.Ample(ds, i, rs, pages), native: Native.laws(), +k0: Nat, ahead: Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim), k0)) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim), t):
+  goal.of(O.Of(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim), t, Nat.add(Whole(X.Joined(n, ds, hs), rs, Fuel(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, d, i, rs, pages, am))), k0), k0, under(t, Whole(X.Joined(n, ds, hs), rs, Fuel(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, d, i, rs, pages, am))), k0), ahead,
+    rests.sure(X.Joined(n, ds, hs), m, i, rs, True{}, pages, k, lim, fi, t, k0, Fuel(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, d, i, rs, pages, am)), fuel.sure(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, d, i, rs, pages, am)), fuel.sure(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, d, i, rs, pages, am)), fuel.sure(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, d, i, rs, pages, am)), fuel.sure(X.Joined(n, ds, hs), i, rs, True{}, pages, O.sure.free(n, ds, hs, hk, ok, d, i, rs, pages, am)), native))
 
 # a driver with limits, and a trace
-def goal.limits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim)), +t: Maybe<&2, Se3.Session.Trace>, +tr: Se3.Session.Trace, +p: Nat, +e: {Fs.Flow.run(p, X.Joined(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}, native: Native.laws(), +k0: Nat, ahead: Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), k0)) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), t):
-  goal.of(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), t, Nat.add(Whole(X.Joined(n, ds, hs), rs, Fuel(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, i, rs, pages, tr, p, e))), k0), k0, under(t, Whole(X.Joined(n, ds, hs), rs, Fuel(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, i, rs, pages, tr, p, e))), k0), ahead,
-    rests.sure(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim, fi, t, k0, Fuel(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, i, rs, pages, tr, p, e)), fuel.sure(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, i, rs, pages, tr, p, e)), fuel.sure(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, i, rs, pages, tr, p, e)), fuel.sure(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, i, rs, pages, tr, p, e)), fuel.sure(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, i, rs, pages, tr, p, e)), native))
+def goal.limits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim)), +t: Maybe<&2, Se3.Session.Trace>, +tr: Se3.Session.Trace, +p: Nat, +e: {Fs.Flow.run(p, X.Joined(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}, native: Native.laws(), +k0: Nat, ahead: Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), k0)) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), t):
+  goal.of(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), t, Nat.add(Whole(X.Joined(n, ds, hs), rs, Fuel(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, d, i, rs, pages, tr, p, e))), k0), k0, under(t, Whole(X.Joined(n, ds, hs), rs, Fuel(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, d, i, rs, pages, tr, p, e))), k0), ahead,
+    rests.sure(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim, fi, t, k0, Fuel(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, d, i, rs, pages, tr, p, e)), fuel.sure(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, d, i, rs, pages, tr, p, e)), fuel.sure(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, d, i, rs, pages, tr, p, e)), fuel.sure(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, d, i, rs, pages, tr, p, e)), fuel.sure(X.Joined(n, ds, hs), i, rs, False{}, pages, O.sure.limits(n, ds, hs, hk, ok, d, i, rs, pages, tr, p, e)), native))
 
 # the trace of the blocks that the lanes run
 def trace.of(+z: X.Fixed, +tr: Se3.Session.Trace, +p: Nat, +fi: X.Made.fine(X.Fixed.m(z), X.Run.q(X.Fixed.run(z))), +e: Sa.Traced(z, p, tr)) -> {Fs.Flow.run(p, X.Run.q(X.Fixed.run(z)), X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))) == Nu.Trace.end(tr) : Nt.End}:
@@ -209,24 +211,24 @@ def made(+z: X.Fixed, fi: X.Fixed.fine(z)) -> X.Made.fine(X.Fixed.m(z), X.Run.q(
     case Tuple{+a, _}:
       a
 
-def goal.trace(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim)), t: Maybe<&2, Se3.Session.Trace>, +r: Sa.Ran(t, O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim)), native: Native.laws(), +k0: Nat, ahead: Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), k0)) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), t):
+def goal.trace(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim)), t: Maybe<&2, Se3.Session.Trace>, +r: Sa.Ran(t, O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim)), native: Native.laws(), +k0: Nat, ahead: Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), k0)) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), t):
   match t r:
     case None{} _:
-      goal.of(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), None{}, 0n, k0, Unit{}, ahead, rests.any(n, ds, hs, hk, ok, m, i, rs, pages, k, lim, fi, native))
+      goal.of(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), None{}, 0n, k0, Unit{}, ahead, rests.any(n, ds, hs, hk, ok, d, m, i, rs, pages, k, lim, fi, native))
     case Some{+tr} Tuple{+p, +e}:
-      goal.limits(n, ds, hs, hk, ok, m, i, rs, pages, k, lim, fi, Some{tr}, tr, p, trace.of(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), tr, p, made(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), fi), e), native, k0, ahead)
+      goal.limits(n, ds, hs, hk, ok, d, m, i, rs, pages, k, lim, fi, Some{tr}, tr, p, trace.of(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), tr, p, made(O.Of(X.Joined(n, ds, hs), m, i, rs, False{}, pages, k, lim), fi), e), native, k0, ahead)
 
-def goal(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, free: Bool, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim)), +am: X.Ample.if(free, ds, i, rs, pages), +t: Maybe<&2, Se3.Session.Trace>, +r: Sa.Ran(t, O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim)), native: Native.laws(), +k0: Nat, ahead: Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim), k0)) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim), t):
+def goal(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, free: Bool, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim)), +am: X.Ample.if(free, ds, i, rs, pages), +t: Maybe<&2, Se3.Session.Trace>, +r: Sa.Ran(t, O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim)), native: Native.laws(), +k0: Nat, ahead: Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim), k0)) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim), t):
   match free fi am r ahead:
     case True{} +fi1 +am1 _ ahead1:
-      goal.free(n, ds, hs, hk, ok, m, i, rs, pages, k, lim, fi1, t, am1, native, k0, ahead1)
+      goal.free(n, ds, hs, hk, ok, d, m, i, rs, pages, k, lim, fi1, t, am1, native, k0, ahead1)
     case False{} +fi1 _ +r1 ahead1:
-      goal.trace(n, ds, hs, hk, ok, m, i, rs, pages, k, lim, fi1, t, r1, native, k0, ahead1)
+      goal.trace(n, ds, hs, hk, ok, d, m, i, rs, pages, k, lim, fi1, t, r1, native, k0, ahead1)
 
-def goal.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +free: Bool, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim)), +am: X.Ample.if(free, ds, i, rs, pages), +t: Maybe<&2, Se3.Session.Trace>, +r: Sa.Ran(t, O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim)), native: Native.laws(), h: Sigma<Nat, k0 => Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim), k0)>) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim), t):
+def goal.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +free: Bool, +fi: X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim)), +am: X.Ample.if(free, ds, i, rs, pages), +t: Maybe<&2, Se3.Session.Trace>, +r: Sa.Ran(t, O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim)), native: Native.laws(), h: Sigma<Nat, k0 => Aheads(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim), k0)>) -> Goal(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim), t):
   match h:
     case Tuple{+k0, ahead}:
-      goal(n, ds, hs, hk, ok, m, i, rs, pages, k, lim, free, fi, am, t, r, native, k0, ahead)
+      goal(n, ds, hs, hk, ok, d, m, i, rs, pages, k, lim, free, fi, am, t, r, native, k0, ahead)
 
 def start.of(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +free: Bool, +fi: X.Fixed.fine(O.Of(q, m, i, rs, free, pages, k, lim)), +t: Maybe<&2, Se3.Session.Trace>, +r: Sa.Ran(t, O.Of(q, m, i, rs, free, pages, k, lim)), native: Native.laws(), ahead: Ahead.law(), h: X.Source(R.Run{q, i, rs, free}, pages, lim)) -> Goal(O.Of(q, m, i, rs, free, pages, k, lim), t):
   match h:
@@ -234,7 +236,7 @@ def start.of(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(6
       +fj = {(%eq : X.Fixed.fine(O.Of(_, m, i, rs, free, pages, k, lim)); fi) : X.Fixed.fine(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim))}
       +rj = {(%eq : Sa.Ran(t, O.Of(_, m, i, rs, free, pages, k, lim)); r) : Sa.Ran(t, O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim))}
       %Equal.sym(Fs.Prog, q, X.Joined(n, ds, hs), eq) : Goal(O.Of(_, m, i, rs, free, pages, k, lim), t)
-      goal.at(n, ds, hs, hk, ok, m, i, rs, pages, k, lim, free, fj, am, t, rj, native, ahead(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim))(fj))
+      goal.at(n, ds, hs, hk, ok, (%eq : Ax.Dist(_); Na.dist(m, q, made(O.Of(q, m, i, rs, free, pages, k, lim), fi))), m, i, rs, pages, k, lim, free, fj, am, t, rj, native, ahead(O.Of(X.Joined(n, ds, hs), m, i, rs, free, pages, k, lim))(fj))
 
 def source(+z: X.Fixed, fi: X.Fixed.fine(z)) -> X.Fixed.source(z):
   match fi:
@@ -246,11 +248,9 @@ def start.at(z: X.Fixed, +t: Maybe<&2, Se3.Session.Trace>, +fi: X.Fixed.fine(z),
     case X.Fixed{R.Run{+q, +i, +rs, +free}, +m, +pages, +k, +lim} +fi1 +r1:
       start.of(q, m, i, rs, pages, k, lim, free, fi1, t, r1, native, ahead, source(O.Of(q, m, i, rs, free, pages, k, lim), fi1))
 
-# the laws that it takes
+# the law that it takes
 def Laws() -> Type:
-  Native.laws() & Ahead.law()
+  Ahead.law()
 
-def start(l: Laws()) -> Sa.First.start.law():
-  match l:
-    case Tuple{native, ahead}:
-      +z => +t => +fi => +r => start.at(z, t, fi, r, native, ahead)
+def start(ahead: Laws()) -> Sa.First.start.law():
+  +z => +t => +fi => +r => start.at(z, t, fi, r, (Na.law(), Na.law()), ahead)
