@@ -36,7 +36,7 @@ def Nats() -> Data:
   List<&2, Nat>
 
 def harm.if(q: Bool, +xs: Nats(), +ys: Nats(), +said: Nats(), +u: Mm.Buffers, +id: Nat, +i: U32, +e: {S.Nats.has(xs, id) == q : Bool}, +n: {S.Nats.has(said, id) == False{} : Bool}, +t: Qr.Two(i), f: Fw.Fewer(xs, ys), rq: N.Records.quiet(ys, said, u)) ->
-  Gc.Alt({S.Nats.has(xs, id) == False{} : Bool}, Gc.Alt(Re.Half.unread(i), Re.Half.none(u, id, i, 3))):
+  Gc.Alt({S.Nats.has(xs, id) == False{} : Bool}, Gc.Alt(Re.Half.unread(i), Re.Half.none(i))):
   match q:
     case False{}:
       Inl{e}

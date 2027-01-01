@@ -131,18 +131,18 @@ def off.at(+a: Nat, +i: U32, +j: U32, +e: {i == j : U32}, h: Off(a, a, j)) -> Of
   %Equal.sym(U32, i, j, e) : Off(a, a, _)
   h
 
-def off.harmless(+a: Nat, +i: U32, +x: U32, +u: Mm.Buffers, h: Gc.Alt(Re.Half.unread(i), Re.Half.none(u, a, i, x))) -> Off(a, a, i):
+def off.harmless(+a: Nat, +i: U32, +x: U32, +u: Mm.Buffers, h: Gc.Alt(Re.Half.unread(i), Re.Half.none(i))) -> Off(a, a, i):
   match h:
     case Inl{Inl{e}}:
       off.at(a, i, 9, e, Inl{K.le.right(3n, a)})
     case Inl{Inr{e}}:
       off.at(a, i, 10, e, Inl{K.le.right(4n, a)})
-    case Inr{Tuple{Inl{e}, _}}:
+    case Inr{Inl{e}}:
       off.at(a, i, 2, e, Inl{K.le.refl(a)})
-    case Inr{Tuple{Inr{e}, _}}:
+    case Inr{Inr{e}}:
       off.at(a, i, 3, e, Inl{K.le.refl(a)})
 
-def off.if(b: Bool, +cs: S.Cells, +u: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +id: Nat, +i: U32, +x: U32, +e: {Nat.is_eq(a, id) == b : Bool}, +hi: Gc.Le(1n+U32.to_nat(i), 12n), +iz: S.Yes(S.Nats.has(ids, a)), h: Gc.Alt(No(S.Nats.has(ids, id)), Gc.Alt(Re.Half.unread(i), Re.Half.none(u, id, i, x))),
+def off.if(b: Bool, +cs: S.Cells, +u: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +id: Nat, +i: U32, +x: U32, +e: {Nat.is_eq(a, id) == b : Bool}, +hi: Gc.Le(1n+U32.to_nat(i), 12n), +iz: S.Yes(S.Nats.has(ids, a)), h: Gc.Alt(No(S.Nats.has(ids, id)), Gc.Alt(Re.Half.unread(i), Re.Half.none(i))),
   +are: S.Yes(S.Spots.are_apart(N.Cells.notes(cs))), +g: Gc.Spots.has(N.Cells.notes(cs), a, 6n), +j: Gc.Spots.has(N.Cells.notes(cs), id, 6n)) -> Off(a, id, i):
   match b h:
     case False{} _:
@@ -151,7 +151,7 @@ def off.if(b: Bool, +cs: S.Cells, +u: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +id:
       K.ft(Off(a, id, i), Equal.trans(Bool, True{}, S.Nats.has(ids, a), False{}, Equal.sym(Bool, S.Nats.has(ids, a), True{}, iz), (%Equal.sym(Nat, a, id, K.eq.nat(a, id, e)) : No(S.Nats.has(ids, _)); no)))
     case True{} Inr{q}:
       %K.eq.nat(a, id, e) : Off(a, _, i)
-      off.harmless(a, i, x, u, (%Equal.sym(Nat, a, id, K.eq.nat(a, id, e)) : Gc.Alt(Re.Half.unread(i), Re.Half.none(u, _, i, x)); q))
+      off.harmless(a, i, x, u, (%Equal.sym(Nat, a, id, K.eq.nat(a, id, e)) : Gc.Alt(Re.Half.unread(i), Re.Half.none(i)); q))
 
 def offs(rs: Re.Recs(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +iz: S.Yes(S.Nats.has(ids, a)), h: Re.Recs.harmless(rs, ids, u), r: Re.Recs.now(rs, cs, u, w), +are: S.Yes(S.Spots.are_apart(N.Cells.notes(cs))), +g: Gc.Spots.has(N.Cells.notes(cs), a, 6n)) -> Hp.Spots.apart(Re.Rec.spots(rs), a, 1n):
   match rs h r:

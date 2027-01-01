@@ -261,19 +261,8 @@ def not.two(x: U32, h: Gc.Alt({x == 0 : U32}, {x == 3 : U32})) -> {U32.is_eq(x, 
       %Equal.sym(U32, x, 3, e) : {U32.is_eq(_, 2) == False{} : Bool}
       {==}
 
-def quiet.at(+u: Mm.Buffers, +id: Nat, +i: U32, h: N.Word.quiet(u, id, i)) -> Hp.Ex(U32, y => Gc.And(S.Note.is(u, id, i, y), {U32.is_eq(y, 2) == False{} : Bool})):
-  match h:
-    case (+y, (e, a)):
-      (y, (e, not.two(y, a)))
-
-def half(+u: Mm.Buffers, +id: Nat, +i: U32, h: Gc.Alt({i == 2 : U32}, {i == 3 : U32}), q: N.Record.quiet(u, id)) -> Re.Half.none(u, id, i, 3):
-  match h q:
-    case Inl{+e} Tuple{a, _}:
-      %Equal.sym(U32, i, 2, e) : Re.Half.none(u, id, _, 3)
-      (Inl{{==}}, ({==}, quiet.at(u, id, 2, a)))
-    case Inr{+e} Tuple{_, c}:
-      %Equal.sym(U32, i, 3, e) : Re.Half.none(u, id, _, 3)
-      (Inr{{==}}, ({==}, quiet.at(u, id, 3, c)))
+def half(+u: Mm.Buffers, +id: Nat, +i: U32, h: Gc.Alt({i == 2 : U32}, {i == 3 : U32}), q: N.Record.quiet(u, id)) -> Re.Half.none(i):
+  h
 
 def two.fst(+i: U32, h: Two(i)) -> Gc.Alt({i == 2 : U32}, {i == 3 : U32}):
   match h:
@@ -296,14 +285,14 @@ def no.of(b: Bool, h: Yes(Bool.not(b))) -> {b == False{} : Bool}:
 
 # who else may want the record: only a task that waits for it, and the record was quiet
 def wanted(q: Bool, +ts: Fw.Tasks(), +l: Nat, +said: Nats(), +u: Mm.Buffers, +id: Nat, +i: U32, +e: {S.Nats.has(S.Tasks.wants(Re.Tasks.but(ts, l)), id) == q : Bool}, +n: {S.Nats.has(said, id) == False{} : Bool}, +t: Two(i), rq: N.Records.quiet(S.Tasks.wants(ts), said, u)) ->
-  Gc.Alt({S.Nats.has(S.Tasks.wants(Re.Tasks.but(ts, l)), id) == False{} : Bool}, Re.Half.none(u, id, i, 3)):
+  Gc.Alt({S.Nats.has(S.Tasks.wants(Re.Tasks.but(ts, l)), id) == False{} : Bool}, Re.Half.none(i)):
   match q:
     case False{}:
       Inl{e}
     case True{}:
       Inr{half(u, id, i, two.fst(i, t), quiet.of(id, said, u, n, Fw.quiet.at(S.Tasks.wants(ts), said, u, id, rq, Fw.has(S.Tasks.wants(Re.Tasks.but(ts, l)), S.Tasks.wants(ts), id, K.p2.snd(Fw.Fewer(S.Tasks.owns(Re.Tasks.but(ts, l)), S.Tasks.owns(ts)), Fw.Fewer(S.Tasks.wants(Re.Tasks.but(ts, l)), S.Tasks.wants(ts)), but(ts, l)), e))))}
 
-def neither(+as: Nats(), +bs: Nats(), +id: Nat, +u: Mm.Buffers, +i: U32, +n: {S.Nats.has(as, id) == False{} : Bool}, h: Gc.Alt({S.Nats.has(bs, id) == False{} : Bool}, Re.Half.none(u, id, i, 3))) -> Gc.Alt({S.Nats.has(List.append(&2, Nat, as, bs), id) == False{} : Bool}, Gc.Alt(Re.Half.unread(i), Re.Half.none(u, id, i, 3))):
+def neither(+as: Nats(), +bs: Nats(), +id: Nat, +u: Mm.Buffers, +i: U32, +n: {S.Nats.has(as, id) == False{} : Bool}, h: Gc.Alt({S.Nats.has(bs, id) == False{} : Bool}, Re.Half.none(i))) -> Gc.Alt({S.Nats.has(List.append(&2, Nat, as, bs), id) == False{} : Bool}, Gc.Alt(Re.Half.unread(i), Re.Half.none(i))):
   match h:
     case Inl{+m}:
       Inl{(%Equal.sym(Bool, S.Nats.has(List.append(&2, Nat, as, bs), id), Bool.or(S.Nats.has(as, id), S.Nats.has(bs, id)), Gu.has.app(as, bs, id)) : {_ == False{} : Bool}; %Equal.sym(Bool, S.Nats.has(as, id), False{}, n) : {Bool.or(_, S.Nats.has(bs, id)) == False{} : Bool}; m)}

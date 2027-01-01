@@ -227,7 +227,7 @@ def middle(+p: Nat, +q: Nat, h: Half.read(p), +l: Gc.Le(2n, q), +m: Gc.Le(1n+q, 
     case Inr{Tuple{e, _}}:
       Inr{K.le.trans(1n+q, 6n, p, m, e)}
 
-def harmless(+u: Mm.Buffers, +id: Nat, +i: U32, +x: U32, +p: Nat, +hp: Half.read(p), h: Gc.Alt(Re.Half.unread(i), Re.Half.none(u, id, i, x))) -> Gc.Alt(Gc.Le(1n+p, U32.to_nat(i)), Gc.Le(1n+U32.to_nat(i), p)):
+def harmless(+u: Mm.Buffers, +id: Nat, +i: U32, +x: U32, +p: Nat, +hp: Half.read(p), h: Gc.Alt(Re.Half.unread(i), Re.Half.none(i))) -> Gc.Alt(Gc.Le(1n+p, U32.to_nat(i)), Gc.Le(1n+U32.to_nat(i), p)):
   match h:
     case Inl{Inl{+e}}:
       %Equal.sym(U32, i, 9, e) : Gc.Alt(Gc.Le(1n+p, U32.to_nat(_)), Gc.Le(1n+U32.to_nat(_), p))
@@ -235,10 +235,10 @@ def harmless(+u: Mm.Buffers, +id: Nat, +i: U32, +x: U32, +p: Nat, +hp: Half.read
     case Inl{Inr{+e}}:
       %Equal.sym(U32, i, 10, e) : Gc.Alt(Gc.Le(1n+p, U32.to_nat(_)), Gc.Le(1n+U32.to_nat(_), p))
       high(p, 10n, hp, {==})
-    case Inr{Tuple{Inl{+e}, _}}:
+    case Inr{Inl{+e}}:
       %Equal.sym(U32, i, 2, e) : Gc.Alt(Gc.Le(1n+p, U32.to_nat(_)), Gc.Le(1n+U32.to_nat(_), p))
       middle(p, 2n, hp, {==}, {==})
-    case Inr{Tuple{Inr{+e}, _}}:
+    case Inr{Inr{+e}}:
       %Equal.sym(U32, i, 3, e) : Gc.Alt(Gc.Le(1n+p, U32.to_nat(_)), Gc.Le(1n+U32.to_nat(_), p))
       middle(p, 3n, hp, {==}, {==})
 
@@ -249,7 +249,7 @@ def read.few(+p: Nat, h: Half.read(p)) -> Gc.Le(1n+p, 12n):
     case Inr{Tuple{_, e}}:
       K.le.trans(1n+p, 9n, 12n, e, {==})
 
-def skip.if(b: Bool, +cs: S.Cells, +u: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +id: Nat, +i: U32, +x: U32, +p: Nat, +e: {Nat.is_eq(a, id) == b : Bool}, +hp: Half.read(p), +hi: Gc.Le(1n+U32.to_nat(i), 12n), +iz: S.Yes(S.Nats.has(ids, a)), h: Gc.Alt(No(S.Nats.has(ids, id)), Gc.Alt(Re.Half.unread(i), Re.Half.none(u, id, i, x))),
+def skip.if(b: Bool, +cs: S.Cells, +u: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +id: Nat, +i: U32, +x: U32, +p: Nat, +e: {Nat.is_eq(a, id) == b : Bool}, +hp: Half.read(p), +hi: Gc.Le(1n+U32.to_nat(i), 12n), +iz: S.Yes(S.Nats.has(ids, a)), h: Gc.Alt(No(S.Nats.has(ids, id)), Gc.Alt(Re.Half.unread(i), Re.Half.none(i))),
   +are: S.Yes(S.Spots.are_apart(N.Cells.notes(cs))), +g: Gc.Spots.has(N.Cells.notes(cs), a, 6n), +j: Gc.Spots.has(N.Cells.notes(cs), id, 6n)) ->
   Gc.Alt(Gc.Le(1n+Nat.add(Nat.double(a), p), Nat.add(Nat.double(id), U32.to_nat(i))), Gc.Le(1n+Nat.add(Nat.double(id), U32.to_nat(i)), Nat.add(Nat.double(a), p))):
   match b h:

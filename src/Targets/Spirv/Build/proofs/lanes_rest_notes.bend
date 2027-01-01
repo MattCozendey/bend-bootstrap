@@ -159,7 +159,7 @@ def above(+a: Nat, +c: Nat, +h: Gc.Le(1n, c)) -> Pl.Far(a, 1n, Nat.add(c, a), 1n
   Inl{Li.le([a, c], [Li.Two{Li.E.k{1n}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}, (h, Unit{}), {==})}
 
 # a harmless half is not in the first word
-def late(+u: Mm.Buffers, +id: Nat, +i: U32, +k: U32, h: Gc.Alt(Re.Half.unread(i), Re.Half.none(u, id, i, k))) -> Gc.Le(1n, U32.to_nat(U32.shrn(i, 1n))):
+def late(+u: Mm.Buffers, +id: Nat, +i: U32, +k: U32, h: Gc.Alt(Re.Half.unread(i), Re.Half.none(i))) -> Gc.Le(1n, U32.to_nat(U32.shrn(i, 1n))):
   match h:
     case Inl{Inl{+e}}:
       %Equal.sym(U32, i, 9, e) : Gc.Le(1n, U32.to_nat(U32.shrn(_, 1n)))
@@ -167,14 +167,14 @@ def late(+u: Mm.Buffers, +id: Nat, +i: U32, +k: U32, h: Gc.Alt(Re.Half.unread(i)
     case Inl{Inr{+e}}:
       %Equal.sym(U32, i, 10, e) : Gc.Le(1n, U32.to_nat(U32.shrn(_, 1n)))
       {==}
-    case Inr{Tuple{Inl{+e}, _}}:
+    case Inr{Inl{+e}}:
       %Equal.sym(U32, i, 2, e) : Gc.Le(1n, U32.to_nat(U32.shrn(_, 1n)))
       {==}
-    case Inr{Tuple{Inr{+e}, _}}:
+    case Inr{Inr{+e}}:
       %Equal.sym(U32, i, 3, e) : Gc.Le(1n, U32.to_nat(U32.shrn(_, 1n)))
       {==}
 
-def frame.if(b: Bool, +cs: S.Cells, +u: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +id: Nat, +i: U32, +k: U32, +e: {Nat.is_eq(a, id) == b : Bool}, +hi: Gc.Le(1n+U32.to_nat(i), 12n), +iz: S.Yes(S.Nats.has(ids, a)), h: Gc.Alt(No(S.Nats.has(ids, id)), Gc.Alt(Re.Half.unread(i), Re.Half.none(u, id, i, k))),
+def frame.if(b: Bool, +cs: S.Cells, +u: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +id: Nat, +i: U32, +k: U32, +e: {Nat.is_eq(a, id) == b : Bool}, +hi: Gc.Le(1n+U32.to_nat(i), 12n), +iz: S.Yes(S.Nats.has(ids, a)), h: Gc.Alt(No(S.Nats.has(ids, id)), Gc.Alt(Re.Half.unread(i), Re.Half.none(i))),
   +are: S.Yes(S.Spots.are_apart(N.Cells.notes(cs))), +g: Gc.Spots.has(N.Cells.notes(cs), a, 6n), +j: Gc.Spots.has(N.Cells.notes(cs), id, 6n)) -> Pl.Far(a, 1n, Nat.add(U32.to_nat(U32.shrn(i, 1n)), id), 1n):
   match b h:
     case True{} Inl{no}:
