@@ -1181,6 +1181,14 @@ def Number.wd(x: Number) -> Wd:
     case Number.word{n, w}:
       Wd.word{n, w}
 
+# the word of a number that there may be. It is no Maybe.map: our solver refuses a premise that applies an argument
+def Number.some(x: Maybe<&2, Number>) -> Maybe<&2, Wd>:
+  match x:
+    case Some{r}:
+      Some{Number.wd(r)}
+    case None{}:
+      None{}
+
 def Number.has(x: Maybe<&2, Number>, t: Num) -> Bool:
   match x:
     case Some{x0}:
@@ -1206,10 +1214,6 @@ def Number.second(is_two: Bool, x: Number, y: Maybe<&2, Number>) -> Maybe<&2, Nu
 
 def Rel.maybe(+r: Rel, x: Maybe<&2, Number>, y: Maybe<&2, Number>) -> Maybe<&2, Bool>:
   Maybe.bind(&2, Number, Bool, x, +a => Maybe.bind(&2, Number, Bool, Number.second(Rel.is_two(r), a, y), b => Rel.run(r, a, b)))
-
-def Prim.maybe(+p: Prim, x: Maybe<&2, Number>, y: Maybe<&2, Number>) -> Maybe<&2, Wd>:
-  Maybe.bind(&2, Number, Wd, x, +a => Maybe.bind(&2, Number, Wd, Number.second(Prim.is_two(p), a, y), b =>
-    Maybe.map(&2, Number, Wd, r => Number.wd(r), Prim.run(p, a, b))))
 
 def Test.calc(o: Test, x: Wd, y: Wd) -> Maybe<&2, Bool>:
   match o x y:
@@ -1418,18 +1422,23 @@ def Op.snoc.of(b: Maybe<&2, Bool>, +n: Nat, w: Word(n)) -> Maybe<&2, Wd>:
       None{}
 
 # the number of words of the cell of the kind t whose first word is x
-def Op.size.of(t: Cell, x: Wd) -> Maybe<&2, Wd>:
-  match t x:
-    case Cell.ctor{_, n} _:
+def Hdr.size(x: Wd) -> Maybe<&2, Wd>:
+  match x:
+    case Wd.hdr{n, _}:
       Some{Wd.num{n}}
-    case Cell.pair{_} _:
-      Some{Wd.num{2n}}
-    case Cell.con{} _:
-      Some{Wd.num{2n}}
-    case _ Wd.hdr{n, _}:
-      Some{Wd.num{n}}
-    case _ _:
+    case _:
       None{}
+
+def Op.size.of(t: Cell, x: Wd) -> Maybe<&2, Wd>:
+  match t:
+    case Cell.ctor{_, n}:
+      Some{Wd.num{n}}
+    case Cell.pair{_}:
+      Some{Wd.num{2n}}
+    case Cell.con{}:
+      Some{Wd.num{2n}}
+    case _:
+      Hdr.size(x)
 
 # the U32 u, when ok
 def Op.u32.of(ok: Bool, u: U32) -> Maybe<&2, Wd>:
@@ -1621,10 +1630,10 @@ def Wd.move(w: Wd, a: Nat) -> Maybe<&2, Wd>:
     case _:
       None{}
 
-def Cell.q1(t: Cell) -> Maybe<&2, Cell>:
+def Cell.q1(t: Cell, d: Bool, a: Nat) -> Maybe<&2, Wd>:
   match t:
     case Cell.pair{_}:
-      Some{Cell.pair{Bk.Quan.Q1{}}}
+      Some{Wd.ptr{Cell.pair{Bk.Quan.Q1{}}, d, a, False{}}}
     case _:
       None{}
 
@@ -1638,13 +1647,17 @@ def Arr.half(up: Bool, r: Arr) -> Maybe<&2, Wd>:
     case _ _:
       None{}
 
+# whether o has a second operand
+def Op.is_two(o: Op) -> Bool:
+  Arg.is_word(Op.second(o))
+
 # what o gives for its operands
 def Op.value(o: Op, a: Arg.Of(Op.first(o)), b: Arg.Of(Op.second(o))) -> Maybe<&2, Wd>:
   match o a b:
     case Op.prim{p} a b:
-      Maybe.map(&2, Number, Wd, r => Number.wd(r), Prim.value(p, a, b))
+      Number.some(Prim.value(p, a, b))
     case Op.q1{} Ptr{t, d, a, _} _:
-      Maybe.map(&2, Cell, Wd, u => Wd.ptr{u, d, a, False{}}, Cell.q1(t))
+      Cell.q1(t, d, a)
     case Op.data{} Ptr{t, _, a, u} _:
       Some{Wd.ptr{t, True{}, a, u}}
     case Op.succ{} n _:

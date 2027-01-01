@@ -819,45 +819,6 @@ def Shift.by(ok: Bool, o: Opcode, n: U32, ps: List<&2, Instr>) -> List<&2, Instr
 #
 # In two parts, like a test.
 
-def Op.is_two(o: Nt.Op) -> Bool:
-  match o:
-    case Nt.Op.keep{}:
-      True{}
-    case Nt.Op.own{}:
-      True{}
-    case Nt.Op.prim{p}:
-      Nt.Prim.is_two(p)
-    case Nt.Op.cons{}:
-      True{}
-    case Nt.Op.snoc{}:
-      True{}
-    case Nt.Op.build{}:
-      True{}
-    case Nt.Op.move{}:
-      True{}
-    case Nt.Op.size{}:
-      True{}
-    case Nt.Op.plus{}:
-      True{}
-    case Nt.Op.minus{}:
-      True{}
-    case Nt.Op.at{}:
-      True{}
-    case Nt.Op.span{}:
-      True{}
-    case Nt.Op.add{}:
-      True{}
-    case Nt.Op.sub{}:
-      True{}
-    case Nt.Op.slot{}:
-      True{}
-    case Nt.Op.arr{}:
-      True{}
-    case Nt.Op.mul{}:
-      True{}
-    case _:
-      False{}
-
 # the bit that the Bool on the stack is
 def Put.bit(ps: List<&2, Instr>) -> List<&2, Instr>:
   Is.word(Nt.Wd.ctor{Nt.Name.bool(True{})}, Put.extend(ps))
@@ -1046,7 +1007,7 @@ def Exp.put(e: Nt.Exp, +at: At, ps: List<&2, Instr>) -> List<&2, Instr>:
     case Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shrn{}}, x, Nt.Exp.imm{Nt.Wd.nat{+n}}}:
       Exp.put(x, at, Shift.by(Nat.is_lt(n, 32n), Opcode.shr32{}, U32.from_nat(n), ps))
     case Nt.Exp.op{+o, x, y}:
-      Exp.put(x, at, Op.mid(o, Second.put(Op.is_two(o), qs => Exp.put(y, at, qs), Op.fin(o, At.tmp(at), ps))))
+      Exp.put(x, at, Op.mid(o, Second.put(Nt.Op.is_two(o), qs => Exp.put(y, at, qs), Op.fin(o, At.tmp(at), ps))))
     case Nt.Exp.if{+o, x, y, a, b}:
       Exp.put(x, at, Test.mid(o, At.tmp(at), Second.put(Test.is_two(o), qs => Exp.put(y, at, qs), Test.fin(o, At.tmp(at),
         Put.if(Exp.put(a, at, Nil{}), Exp.put(b, at, Nil{}), ps)))))
