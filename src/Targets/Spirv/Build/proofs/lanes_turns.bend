@@ -6,6 +6,8 @@ import ../../../../Compiler/Runtime/proofs/lane_collect.bend as Lc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ./lane_twice.bend as Tw
+import ./lanes_aims.bend as Ai
 import ./lanes_block.bend as Bl
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
@@ -158,15 +160,15 @@ def Fns.has(fs: List<&2, Nt.Fn>, +f: Nt.Fn) -> Bool:
 def Goal.is(+e: Nt.Res, +n: Nat, +c: Nt.Ins, +ws: Bl.Words(), +s: Nt.State, +x: Ss.Fix) -> Data:
   {Ho.run(n, c, ws, s, Bl.Lane.fs(x)) == e : Nt.Res}
 
-# The function f with the words ws goes on with others, m of them, and then comes to e at once. None of these is one that a call of Flow goes to (N.Fns), or it comes right behind the function that collects: that one goes back
-# to the function that asked for room. Next.call and Next.end allow more: Rt.eval, Rt.apply and Rt.call go over into another call with no frame, and a run through such a call comes to a later one
+# The function f with the words ws goes on with others, m of them, and then comes to e at once. None of these is one that a call of Flow goes to (N.Fns), or it comes right behind the function that collects, which goes back
+# to the function that asked for room (Tw.Asked). Next.call and Next.end allow more: Rt.eval, Rt.apply and Rt.call go over into another call with no frame, and a run through such a call comes to a later one
 def Alone.run(m: Nat, +fns: List<&2, Nt.Fn>, +x: Ss.Fix, +n: Nat, +f: Nt.Fn, +ws: Bl.Words(), +s: Nt.State, +e: Nt.Res) -> Data:
   match m:
     case 0n:
       Hp.Ex(Nt.Ins, c => Gc.And(Code.is(x, f, ws, c), Goal.is(e, n, c, ws, s, x)))
     case 1n+m0:
       Hp.Ex(Nt.Ins, c => Hp.Ex(Nat, j => Hp.Ex(Nt.Fn, g => Hp.Ex(Bl.Words(), us => Hp.Ex(Nt.State, t => Gc.And(Code.is(x, f, ws, c), Gc.And(Goal.is(Ho.tail(j, g, us, t), n, c, ws, s, x),
-        Gc.And(Gc.Alt({Fns.has(fns, g) == False{} : Bool}, {f == Nt.Fn.rt{Sl.Rt.collect(Nat.sub(List.length(&2, Nt.Wd, ws), 2n))} : Nt.Fn}), Alone.run(m0, fns, x, j, g, us, t, e)))))))))
+        Gc.And(Gc.Alt({Fns.has(fns, g) == False{} : Bool}, Hp.Ex(Bl.Words(), vs => Hp.Ex(Nt.Wd, w => Tw.Asked(Bl.Lane.fs(x), f, vs, w, ws, g)))), Alone.run(m0, fns, x, j, g, us, t, e)))))))))
 
 # the run of o with the words ws comes to d in o2 as its NEAREST call
 def Near.call(+x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Bl.Words(), +j: Nat, +o2: Ss.Go, +us: Bl.Words(), +k: Ss.Here) -> Data:
@@ -235,11 +237,11 @@ def Gives(c: Ss.Call) -> Bool:
     case _:
       False{}
 
-# behind the last turn of the way. At the next call e it is in the call, and when e gives a value to a frame the turn was a jump that is sure (SURE). With no e it is an end: no start of a function was there
+# behind the last turn of the way. At the next call e it is in the call, and when e gives a value to a frame the turn was a jump that is sure (SURE). A jump that is sure aims (./lanes_aims.bend), whatever the call is. With no e it is an end: no start of a function was there
 def Clear.last(e: Maybe<&2, Ss.Call>, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   match e:
     case Some{+c}:
-      Gc.And(N.Above(d1), Gc.Alt({Gives(c) == False{} : Bool}, Tr.Jumps(True{}, N.Prog.two(g), d, v)))
+      Gc.And(N.Above(d1), Gc.And(Gc.Alt({Gives(c) == False{} : Bool}, Tr.Jumps(True{}, N.Prog.two(g), d, v)), Ai.Aimed(g, d, v)))
     case None{}:
       Alone(g, d, v, d1)
 

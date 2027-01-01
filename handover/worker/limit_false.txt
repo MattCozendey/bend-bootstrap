@@ -1,0 +1,25 @@
+Keeps.law of lanes_limit.bend is FALSE as written: a counterexample
+====================================================================
+(read from the definitions and counted by hand; no run of the solver refutes the text)
+
+WHY     At(g,x,c,z,v,s) says "for some zs": the trees of the watched frames. Nothing in At, Stands, Lane.tight, Where.is, Call.at or Way
+        ties zs to the words of the call c, so Bo.Limited (l words live in the turn) does not count them. A collection keeps them
+        (Keep of Runtime/proofs/lane_collect.bend), and Rt.major counts them: top' = old + u, full' = old + u + half u + slack, where u is all
+        that it kept. Em.Free asks full' <= Full.most = old + (40+l) + half (40+l) + slack.
+
+STATE   layout of tuning.bend: start 1024, nursery 262144, slack 65536, so old = 263168. Take l = 100, and any m0 >= what a block asks for.
+        Full.most = 263168 + 140 + 70 + 65536 = 328914.
+        s1: the first lane at a call c whose block takes cells; hp = lim (the nursery is full, of garbage); one watched frame, whose tree has the
+        65746 words from old on; top = full = 328914; the end of the memory far behind.
+        Em.Free(x, s1) holds: full <= Full.most, top <= m0 + full, lim <= m0 + full.
+WAY     The turn collects. The cells of the watched frame stay, top is not below full, so Rt.gather goes to Rt.major.
+        u >= 65746, full' >= 263168 + 65746 + 32873 + 65536 = 427323 > 328914.
+        The lane stands at c again (d = c), with the frame still watched. Way holds, and Em.Free(x, s2) does not, for any oks.
+
+THE ONE USER (limit of lanes_solo_result.bend) has zs = nil on both sides: here.limit gives Wt.Trees(Nil{}), spot.limit gives Gc.Tree.nil{}.
+PROPOSED  At without the zs: Tu.Stands(..., e, Gc.Tree.nil{}, ws, o).
+          And Way with Sy.Hosted(as, False{}, 0n, N.Prog.two(g), z, v). This is not shown to be necessary: Turns.law, from which the proof
+          takes its steps, has it as a premise. The user has it too (hosted of lanes_solo_road.bend).
+
+NOT DECIDED  Limits.law of lanes_behind_goes.bend has watched frames while there is no checkpoint. Its Ground ties them to the state, but a
+          collection starts there from up to 64 - x words (Kept.most), and Full.most counts 40. Whether l covers the rest is open.
