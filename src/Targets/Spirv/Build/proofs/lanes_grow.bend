@@ -1,7 +1,7 @@
 # What the host does not touch
 # ===========================
 #
-# Between two dispatches the host writes the words 0, 2 and 4 of control, and may make the memory or the arrays longer (To of ./lanes_host.bend). So the state after a dispatch is the state before the next one. The files
+# Between two dispatches the host writes the words 0, 2 and 4 of control, and may make the memory or the arrays longer (To of ./lanes_host.bend). The first lane starts with the count of the pages (Started of ./lanes_now.bend), the word 34 or 38: this belongs to the step too. So the state after a dispatch is the state before the next one. The files
 # ./lanes_grow_*.bend say so, and they go as those of the end of a lane do (./lanes_still.bend): Near speaks of the buffers before and after, Sim of what one lane sees. A lane that is not the first one sees the same, but the
 # memory may be longer. The first lane has a break in its walk (Reply): its question is answered.
 
@@ -9,6 +9,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as Nu
 import ../../../../Shared/proofs/nums.bend as Nm
+import ../../../../Shared/proofs/u32.bend as Sh
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -92,6 +93,8 @@ def Is.loose(+links: Nat, p: Nat) -> Bool:
       True{}
     case 4n:
       True{}
+    case 5n+(+q):
+      Nat.is_eq(5n+q, 34n) || Nat.is_eq(5n+q, 38n)
     case _:
       False{}
 
@@ -143,10 +146,18 @@ def Base(r: Host, +two: Nat, +v: Mm.Buffers) -> Data:
     case Host{_, +x, _, +k}:
       Gc.And(H.Fine(v, x), Gc.And(Gc.And(H.Whole(v, 1), H.Whole(v, 2)), Facts(k, x, two, v)))
 
+# the count of the pages that the first lane writes first
+def Say(x: H.Act, v: Mm.Buffers) -> Mm.Buffers:
+  match x:
+    case H.Act.idle{}:
+      v
+    case H.Act.more{+a, +k}:
+      Sv.Spirv.with_control(v, N.Served.count(a), k)
+
 def To(r: Host, +v: Mm.Buffers) -> Mm.Buffers:
   match r:
     case Host{_, +x, +t, _}:
-      H.To(v, x, t)
+      Say(x, H.To(v, x, t))
 
 # the first lane: all of it. Another one: its status, and the words of a question
 def Status(b: Bool, +r: Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
@@ -287,10 +298,39 @@ def wider(+v: Mm.Buffers, x: H.Act, +t: Nat, +b: U32, +pb: H.Place(b), f: H.Fine
 def grows(+v: Mm.Buffers, +x: H.Act, +t: Nat, +b: U32, +pb: H.Place(b), +f: H.Fine(v, x), +h: H.Whole(v, b)) -> Grows(v, H.To(v, x, t), b):
   (K.p2.fst(N.Longer(v, H.To(v, x, t), b), H.Whole(H.To(v, x, t), b), H.kept(v, x, t, b, pb, f, h)), wider(v, x, t, b, pb, f, h))
 
+# Say writes one word, of the buffer 0
+def say.at(x: H.Act, +v: Mm.Buffers, +b: U32, +h0: H.No(U32.is_eq(b, 0))) -> {Mm.Buffers.at(Say(x, v), b) == Mm.Buffers.at(v, b) : MB()}:
+  match x:
+    case H.Act.idle{}:
+      {==}
+    case H.Act.more{+a, +k}:
+      H.put.at(v, N.Served.count(a), k, b, h0)
+
+def Free(+j: U32) -> Data:
+  Gc.And(H.No(U32.is_eq(j, 34)), H.No(U32.is_eq(j, 38)))
+
+def say.word.of(a: U32, +v: Mm.Buffers, +k: U32, +j: U32, pa: H.Place(a), h: Free(j)) -> {Me.Read(Sv.Spirv.with_control(v, N.Served.count(a), k), 0, j) == Me.Read(v, 0, j) : Mu()}:
+  match pa h:
+    case Inl{e} Tuple{x, _}:
+      %Equal.sym(U32, a, 1, e) : {Me.Read(Sv.Spirv.with_control(v, N.Served.count(_), k), 0, j) == Me.Read(v, 0, j) : Mu()}
+      H.put.other(v, 34, k, j, x)
+    case Inr{e} Tuple{_, y}:
+      %Equal.sym(U32, a, 2, e) : {Me.Read(Sv.Spirv.with_control(v, N.Served.count(_), k), 0, j) == Me.Read(v, 0, j) : Mu()}
+      H.put.other(v, 38, k, j, y)
+
+def say.word(x: H.Act, +bs: Mm.Buffers, +v: Mm.Buffers, +j: U32, f: H.Fine(bs, x), h: Free(j)) -> {Me.Read(Say(x, v), 0, j) == Me.Read(v, 0, j) : Mu()}:
+  match x f:
+    case H.Act.idle{} _:
+      {==}
+    case H.Act.more{+a, +k} Tuple{+pa, _}:
+      say.word.of(a, v, k, j, pa, h)
+
 def shared.to(r: Host, +two: Nat, +v: Mm.Buffers, h: Base(r, two, v)) -> Shared.same(To(r, v), v):
   match r h:
     case Host{_, +x, +t, _} Tuple{+f, Tuple{Tuple{+a, +c}, _}}:
-      (grows(v, x, t, 1, Inl{{==}}, f, a), (grows(v, x, t, 2, Inr{{==}}, f, c), Equal.trans(MB(), Mm.Buffers.at(H.To(v, x, t), 3), Mm.Buffers.at(H.Done(v, x), 3), Mm.Buffers.at(v, 3), H.to.at(v, x, t, 3, {==}), H.done.code(v, x, f))))
+      +w = {H.To(v, x, t) : Mm.Buffers}
+      (grows.move(v, w, 1, v, Say(x, w), {==}, say.at(x, w, 1, {==}), grows(v, x, t, 1, Inl{{==}}, f, a)), (grows.move(v, w, 2, v, Say(x, w), {==}, say.at(x, w, 2, {==}), grows(v, x, t, 2, Inr{{==}}, f, c)),
+        Equal.trans(MB(), Mm.Buffers.at(Say(x, w), 3), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), say.at(x, w, 3, {==}), Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(H.Done(v, x), 3), Mm.Buffers.at(v, 3), H.to.at(v, x, t, 3, {==}), H.done.code(v, x, f)))))
 
 def shared(+b: Bool, +r: Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(b, r, two, v, u)) -> Shared.same(u, v):
   match s:
@@ -316,30 +356,60 @@ def read(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, e: Grows(v, u, 1), h:
 # The words of control
 # --------------------
 
-def far.word(+r: Host, +two: Nat, +v: Mm.Buffers, +p: Nat, +fp: S.Yes(Nu.fits(Nm.n32(), p)), +lt: S.Yes(Nat.is_lt(4n, p)), h: Base(r, two, v)) -> Same.at(To(r, v), v, p):
-  match r h:
-    case Host{_, +x, +t, _} Tuple{f, _}:
-      H.to.word(v, x, t, Gr.U(p), H.far(p, fp, lt), f)
+def far.word.of(+x: H.Act, +t: Nat, +v: Mm.Buffers, +j: U32, +hj: H.Far(j), +fj: Free(j), +f: H.Fine(v, x)) -> {Me.Read(Say(x, H.To(v, x, t)), 0, j) == Me.Read(v, 0, j) : Mu()}:
+  Equal.trans(Mu(), Me.Read(Say(x, H.To(v, x, t)), 0, j), Me.Read(H.To(v, x, t), 0, j), Me.Read(v, 0, j), say.word(x, v, H.To(v, x, t), j, f, fj), H.to.word(v, x, t, j, hj, f))
 
-def near.word(+r: Host, +two: Nat, +v: Mm.Buffers, +j: U32, +hj: H.Far(j), h: Base(r, two, v)) -> {Me.Read(To(r, v), 0, j) == Me.Read(v, 0, j) : Mu()}:
+def near.word(+r: Host, +two: Nat, +v: Mm.Buffers, +j: U32, +hj: H.Far(j), +fj: Free(j), h: Base(r, two, v)) -> {Me.Read(To(r, v), 0, j) == Me.Read(v, 0, j) : Mu()}:
   match r h:
     case Host{_, +x, +t, _} Tuple{f, _}:
-      H.to.word(v, x, t, j, hj, f)
+      far.word.of(x, t, v, j, hj, fj, f)
+
+# above 38 there is no such word
+def free.far(+p: Nat, +fp: S.Yes(Nu.fits(Nm.n32(), p)), +lt: S.Yes(Nat.is_lt(38n, p))) -> Free(Gr.U(p)):
+  (H.far.one(34n, p, {==}, fp, K.lt.le.lt(34n, 38n, p, {==}, K.lt.weak(38n, p, lt))), H.far.one(38n, p, {==}, fp, lt))
+
+def far.word(+r: Host, +two: Nat, +v: Mm.Buffers, +p: Nat, +fp: S.Yes(Nu.fits(Nm.n32(), p)), +lt: S.Yes(Nat.is_lt(38n, p)), h: Base(r, two, v)) -> Same.at(To(r, v), v, p):
+  near.word(r, two, v, Gr.U(p), H.far(p, fp, K.lt.le.lt(4n, 38n, p, {==}, K.lt.weak(38n, p, lt))), free.far(p, fp, lt), h)
+
+def eq.word(+p: Nat, +c: Nat, +fp: S.Yes(Nu.fits(Nm.n32(), p)), +fc: S.Yes(Nu.fits(Nm.n32(), c)), h: {Nat.is_eq(p, c) == False{} : Bool}) -> H.No(U32.is_eq(Gr.U(p), Gr.U(c))):
+  %Nu.u32.from(p) : H.No(U32.is_eq(_, Gr.U(c)))
+  %Nu.u32.from(c) : H.No(U32.is_eq(U32.from_nat(p), _))
+  Equal.trans(Bool, U32.is_eq(U32.from_nat(p), U32.from_nat(c)), Nat.is_eq(p, c), False{}, Sh.u32.eq.nat(p, c, fp, fc), h)
+
+def or.no(a: Bool, b: Bool, h: {a || b == False{} : Bool}) -> Gc.And({a == False{} : Bool}, {b == False{} : Bool}):
+  match a b h:
+    case False{} False{} _:
+      ({==}, {==})
+    case False{} True{} h:
+      K.ft(Gc.And({False{} == False{} : Bool}, {True{} == False{} : Bool}), h)
+    case True{} _ h:
+      K.ft(Gc.And({True{} == False{} : Bool}, {b == False{} : Bool}), h)
+
+def word.six(+r: Host, +two: Nat, +v: Mm.Buffers, +q: Nat, +fp: S.Yes(Nu.fits(Nm.n32(), 5n+q)), +h: Base(r, two, v), n: Gc.And({Nat.is_eq(5n+q, 34n) == False{} : Bool}, {Nat.is_eq(5n+q, 38n) == False{} : Bool})) -> Same.at(To(r, v), v, 5n+q):
+  (n1, n2) = n
+  near.word(r, two, v, Gr.U(5n+q), H.far(5n+q, fp, {==}), (eq.word(5n+q, 34n, fp, {==}, n1), eq.word(5n+q, 38n, fp, {==}, n2)), h)
+
+def word.five(c: Bool, +r: Host, +two: Nat, +v: Mm.Buffers, +q: Nat, +fp: S.Yes(Nu.fits(Nm.n32(), 5n+q)), +h: Base(r, two, v), e: {Nat.is_eq(5n+q, 34n) || Nat.is_eq(5n+q, 38n) == c : Bool}) -> Gc.Alt(S.Yes(c), Same.at(To(r, v), v, 5n+q)):
+  match c e:
+    case True{} _:
+      Inl{{==}}
+    case False{} e:
+      Inr{word.six(r, two, v, q, fp, h, or.no(Nat.is_eq(5n+q, 34n), Nat.is_eq(5n+q, 38n), e))}
 
 def word.to(p: Nat, +r: Host, +two: Nat, +v: Mm.Buffers, +fp: S.Yes(Nu.fits(Nm.n32(), p)), +h: Base(r, two, v)) -> Word.sim(True{}, Sl.Slice.links(two), v, To(r, v), p):
   match p fp:
     case 0n _:
       Inl{{==}}
     case 1n _:
-      Inr{near.word(r, two, v, 1, ({==}, ({==}, {==})), h)}
+      Inr{near.word(r, two, v, 1, ({==}, ({==}, {==})), ({==}, {==}), h)}
     case 2n _:
       Inl{{==}}
     case 3n _:
-      Inr{near.word(r, two, v, 3, ({==}, ({==}, {==})), h)}
+      Inr{near.word(r, two, v, 3, ({==}, ({==}, {==})), ({==}, {==}), h)}
     case 4n _:
       Inl{{==}}
     case 5n+(+q) +fp:
-      Inr{far.word(r, two, v, 5n+q, fp, {==}, h)}
+      word.five(Nat.is_eq(5n+q, 34n) || Nat.is_eq(5n+q, 38n), r, two, v, q, fp, h, {==})
 
 def words.to(n: Nat, +r: Host, +two: Nat, +v: Mm.Buffers, +fn: S.Yes(Nu.fits(Nm.n32(), n)), +h: Base(r, two, v)) -> Words.sim(n, True{}, Sl.Slice.links(two), v, To(r, v)):
   match n fn:
@@ -367,7 +437,7 @@ def other.word(+r: Host, +two: Nat, +bs: Mm.Buffers, +j: Nat, +p: Nat, +rm: Room
   +in = {K.le.trans(a, 1n+a, Nat.mul(64n, z), K.le.succ(a, a, K.le.refl(a)), Ac.inside(1n+j, p, z, hj, hp)) : Gc.Le(a, Nat.mul(64n, z))}
   +fp = {Nu.fits.le(Nm.n32(), a, Nat.mul(64n, z), in, Nu.fits.more(Nm.n30(), 2n, Nat.mul(64n, z), rm)) : S.Yes(Nu.fits(Nm.n32(), a))}
   +up = {K.le.trans(z, Nat.mul(1n+j, z), a, K.le.add(z, Nat.mul(j, z)), K.le.add(Nat.mul(1n+j, z), p)) : Gc.Le(z, a)}
-  +lt = {K.le.lt(4n, a, K.le.trans(5n, z, a, {==}, up)) : S.Yes(Nat.is_lt(4n, a))}
+  +lt = {K.le.lt(38n, a, K.le.trans(39n, z, a, {==}, up)) : S.Yes(Nat.is_lt(38n, a))}
   %Gr.nat(Nat.mul(1n+j, z), p) : {Me.Read(To(r, bs), 0, _) == Me.Read(bs, 0, _) : Mu()}
   far.word(r, two, bs, a, fp, lt, h)
 
@@ -607,10 +677,17 @@ def done.size(+v: Mm.Buffers, x: H.Act, +n: U32, f: H.Fine(v, x), h: {W.Size(v, 
 def size.zero(+v: Mm.Buffers, +x: H.Act, +t: Nat, +n: U32, f: H.Fine(v, x), s: {W.Size(v, 0) == Some{n} : Mu()}) -> {W.Size(H.To(v, x, t), 0) == Some{n} : Mu()}:
   put.size(Sv.Spirv.with_control(H.Done(v, x), 0, 0), 2, U32.from_nat(t), n, put.size(H.Done(v, x), 0, 0, n, done.size(v, x, n, f, s)))
 
+def say.size(x: H.Act, +v: Mm.Buffers, +n: U32, h: {W.Size(v, 0) == Some{n} : Mu()}) -> {W.Size(Say(x, v), 0) == Some{n} : Mu()}:
+  match x:
+    case H.Act.idle{}:
+      h
+    case H.Act.more{+a, +k}:
+      put.size(v, N.Served.count(a), k, n, h)
+
 def size.to(+r: Host, +two: Nat, +v: Mm.Buffers, +n: U32, h: Base(r, two, v), s: {W.Size(v, 0) == Some{n} : Mu()}) -> {W.Size(To(r, v), 0) == Some{n} : Mu()}:
   match r h:
     case Host{_, +x, +t, _} Tuple{f, _}:
-      size.zero(v, x, t, n, f, s)
+      say.size(x, H.To(v, x, t), n, size.zero(v, x, t, n, f, s))
 
 def facts.has(k: Reply, x: H.Act, +two: Nat, +v: Mm.Buffers, h: Facts(k, x, two, v)) -> H.Has(v, 0):
   match k x h:
@@ -652,10 +729,59 @@ def view.to.of(+x: H.Act, +t: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +
       +hv = {has3(two, v, fs, s) : Has3(v)}
       (slice.words(Sl.Slice.size(two), two, v, bs, x, t, K.le.refl(Sl.Slice.size(two)), fs, w, f, g, hv, has3.move(two, v, bs, w, hv)), (size.zero(v, x, t, Gr.U(Sl.Slice.size(two)), f, s), (to.same(v, bs, x, t, 1, {==}, e1), (to.same(v, bs, x, t, 2, {==}, e2), to.same(v, bs, x, t, 3, {==}, e3)))))
 
+# the word that Say writes is the same one in both
+def put.same.if(q: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +i: U32, +k: U32, +j: U32, +s: {U32.is_eq(j, i) == q : Bool}, hv: H.Has(v, i), hb: H.Has(bs, i), e: {Me.Read(v, 0, j) == Me.Read(bs, 0, j) : Mu()}) -> {Me.Read(Sv.Spirv.with_control(v, i, k), 0, j) == Me.Read(Sv.Spirv.with_control(bs, i, k), 0, j) : Mu()}:
+  match q s:
+    case True{} s:
+      %Equal.sym(U32, j, i, Qn.eq.of(j, i, s)) : {Me.Read(Sv.Spirv.with_control(v, i, k), 0, _) == Me.Read(Sv.Spirv.with_control(bs, i, k), 0, _) : Mu()}
+      some.both(Sv.Spirv.with_control(v, i, k), Sv.Spirv.with_control(bs, i, k), i, k, H.put.there(v, i, k, hv), H.put.there(bs, i, k, hb))
+    case False{} s:
+      Equal.trans(Mu(), Me.Read(Sv.Spirv.with_control(v, i, k), 0, j), Me.Read(v, 0, j), Me.Read(Sv.Spirv.with_control(bs, i, k), 0, j), H.put.other(v, i, k, j, s),
+        Equal.trans(Mu(), Me.Read(v, 0, j), Me.Read(bs, 0, j), Me.Read(Sv.Spirv.with_control(bs, i, k), 0, j), e, Equal.sym(Mu(), Me.Read(Sv.Spirv.with_control(bs, i, k), 0, j), Me.Read(bs, 0, j), H.put.other(bs, i, k, j, s))))
+
+def say.words(n: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +i: U32, +k: U32, +hn: Gc.Le(n, Sl.Slice.size(two)), +w: Sc.Words.same(Sl.Slice.size(two), v, bs, Sw.At(0n, two)), +hv: H.Has(v, i), +hb: H.Has(bs, i)) -> Sc.Words.same(n, Sv.Spirv.with_control(v, i, k), Sv.Spirv.with_control(bs, i, k), Sw.At(0n, two)):
+  match n hn:
+    case 0n _:
+      Unit{}
+    case 1n++p +hn:
+      ((%Equal.sym(U32, U32.add(0, Gr.U(p)), Gr.U(p), Gr.zero.l(Gr.U(p))) : {Me.Read(Sv.Spirv.with_control(v, i, k), 0, Gr.U(p)) == Me.Read(Sv.Spirv.with_control(bs, i, k), 0, _) : Mu()};
+          put.same.if(U32.is_eq(Gr.U(p), i), v, bs, i, k, Gr.U(p), {==}, hv, hb, first.word(bs, two, v, p, hn, w))),
+        say.words(p, two, v, bs, i, k, K.le.trans(p, 1n+p, Sl.Slice.size(two), K.le.succ(p, p, K.le.refl(p)), hn), w, hv, hb))
+
+def say.has(+two: Nat, +v: Mm.Buffers, +a: U32, pa: H.Place(a), +f: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), z: H.Sized(v, 0, Gr.U(Sl.Slice.size(two)))) -> H.Has(v, N.Served.count(a)):
+  match pa:
+    case Inl{e}:
+      %Equal.sym(U32, a, 1, e) : H.Has(v, N.Served.count(_))
+      view.has(two, v, 34n, f, {==}, {==}, z)
+    case Inr{e}:
+      %Equal.sym(U32, a, 2, e) : H.Has(v, N.Served.count(_))
+      view.has(two, v, 38n, f, {==}, {==}, z)
+
+def say.has.move(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +a: U32, pa: H.Place(a), +w: Sc.Words.same(Sl.Slice.size(two), v, bs, Sw.At(0n, two)), h: H.Has(v, N.Served.count(a))) -> H.Has(bs, N.Served.count(a)):
+  match pa h:
+    case Inl{+e} h:
+      %Equal.sym(U32, a, 1, e) : H.Has(bs, N.Served.count(_))
+      has.move(v, bs, 34, first.word(bs, two, v, 34n, {==}, w), has.read(v, 34, (%e : H.Has(v, N.Served.count(_)); h)))
+    case Inr{+e} h:
+      %Equal.sym(U32, a, 2, e) : H.Has(bs, N.Served.count(_))
+      has.move(v, bs, 38, first.word(bs, two, v, 38n, {==}, w), has.read(v, 38, (%e : H.Has(v, N.Served.count(_)); h)))
+
+def say.both(+v: Mm.Buffers, +bs: Mm.Buffers, +i: U32, +k: U32, +b: U32, +h0: H.No(U32.is_eq(b, 0)), +e: {Mm.Buffers.at(v, b) == Mm.Buffers.at(bs, b) : MB()}) -> {Mm.Buffers.at(Sv.Spirv.with_control(v, i, k), b) == Mm.Buffers.at(Sv.Spirv.with_control(bs, i, k), b) : MB()}:
+  Equal.trans(MB(), Mm.Buffers.at(Sv.Spirv.with_control(v, i, k), b), Mm.Buffers.at(v, b), Mm.Buffers.at(Sv.Spirv.with_control(bs, i, k), b), H.put.at(v, i, k, b, h0), Equal.trans(MB(), Mm.Buffers.at(v, b), Mm.Buffers.at(bs, b), Mm.Buffers.at(Sv.Spirv.with_control(bs, i, k), b), e, Equal.sym(MB(), Mm.Buffers.at(Sv.Spirv.with_control(bs, i, k), b), Mm.Buffers.at(bs, b), H.put.at(bs, i, k, b, h0))))
+
+def say.view(x: H.Act, +two: Nat, +cs: Mm.Buffers, +v: Mm.Buffers, +bs: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), f: H.Fine(cs, x), vw: S.View.of(bs, 0n, two, v)) -> S.View.of(Say(x, bs), 0n, two, Say(x, v)):
+  match x f vw:
+    case H.Act.idle{} _ vw:
+      vw
+    case H.Act.more{+a, +k} Tuple{+pa, _} Tuple{+w, Tuple{+s, Tuple{+e1, Tuple{+e2, +e3}}}}:
+      +i = {N.Served.count(a) : U32}
+      +hv = {say.has(two, v, a, pa, fs, H.sized(v, 0, Gr.U(Sl.Slice.size(two)), s)) : H.Has(v, N.Served.count(a))}
+      (say.words(Sl.Slice.size(two), two, v, bs, i, k, K.le.refl(Sl.Slice.size(two)), w, hv, say.has.move(two, v, bs, a, pa, w, hv)), (put.size(v, i, k, Gr.U(Sl.Slice.size(two)), s), (say.both(v, bs, i, k, 1, {==}, e1), (say.both(v, bs, i, k, 2, {==}, e2), say.both(v, bs, i, k, 3, {==}, e3)))))
+
 def view.to(r: Host, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, 0n, two, v), h: Base(r, two, bs), k: Base(r, two, v)) -> S.View.of(To(r, bs), 0n, two, To(r, v)):
   match r h k:
-    case Host{_, +x, +t, _} Tuple{g, _} Tuple{f, _}:
-      view.to.of(x, t, two, v, bs, fs, g, f, vw)
+    case Host{_, +x, +t, _} Tuple{+g, _} Tuple{f, _}:
+      say.view(x, two, bs, H.To(v, x, t), H.To(bs, x, t), fs, g, view.to.of(x, t, two, v, bs, fs, g, f, vw))
 
 def seen.first(+r: Host, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +h: Base(r, two, bs), +vw: S.View.of(bs, 0n, two, v)) -> Seen(True{}, r, 0n, two, v, To(r, bs)):
   +k = {base.move(r, two, bs, v, fs, vw, h) : Base(r, two, v)}
@@ -692,7 +818,7 @@ def slot.at(+r: Host, +two: Nat, +bs: Mm.Buffers, +i: Nat, +q: Nat, +x: U32, +rm
   +hp = {Sl.link.word(two, q, hq) : Gc.Le(1n+p, z)}
   +in = {K.le.trans(a, 1n+a, Nat.mul(64n, z), K.le.succ(a, a, K.le.refl(a)), Ac.inside(i, p, z, hi, hp)) : Gc.Le(a, Nat.mul(64n, z))}
   +fp = {Nu.fits.le(Nm.n32(), a, Nat.mul(64n, z), in, Nu.fits.more(Nm.n30(), 2n, Nat.mul(64n, z), rm)) : S.Yes(Nu.fits(Nm.n32(), a))}
-  +lt = {K.le.lt(4n, a, K.le.trans(5n, p, a, {==}, K.le.right(Nat.mul(i, z), p))) : S.Yes(Nat.is_lt(4n, a))}
+  +lt = {K.le.lt(38n, a, K.le.trans(39n, p, a, {==}, K.le.right(Nat.mul(i, z), p))) : S.Yes(Nat.is_lt(38n, a))}
   Equal.trans(Mu(), Me.Read(To(r, bs), 0, Gr.U(a)), Me.Read(bs, 0, Gr.U(a)), Some{x}, far.word(r, two, bs, a, fp, lt, h), s)
 
 def slot(+l: Nat, +r: Host, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +i: Nat, +q: Nat, +x: U32, n: Near(l, r, two, bs, cs), +hi: {Nat.is_lt(i, 64n) == True{} : Bool}, +hq: Gc.Le(1n+q, 128n), +nl: {Nat.is_eq(i, l) && Is.link(q) == False{} : Bool}, h: Bt.Slot.is(bs, two, i, q, x)) -> Bt.Slot.is(cs, two, i, q, x):
