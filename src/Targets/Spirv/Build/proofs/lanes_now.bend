@@ -477,11 +477,12 @@ def Above(d: S.Cpu) -> Data:
 def Exits.op(+k: U32) -> Data:
   Gc.Alt({U32.and(k, 127) == Ma.Op.number(Ma.Op.load{}) : U32}, Gc.Alt({U32.and(k, 127) == Ma.Op.number(Ma.Op.eq{}) : U32}, {U32.and(k, 127) == Ma.Op.number(Ma.Op.host{}) : U32}))
 
-# The run of the program gave its result, or the driver has no more memory (Rt.collect returns at the depth 1). The machine is at the depth 0, in the code of Turn.out of ../../Link/impl.bend that says the status to the host
+# The run of the program gave its result, or the driver has no more memory (Rt.collect returns at the depth 1). The machine is at the depth 0, in the code of Turn.out of ../../Link/impl.bend that says the status to the host. Behind the last instruction
+# of this code, which said 5, there is no instruction of it: there the next function begins, with the number of its words. No turn starts there
 def Exits(d: S.Cpu, +u: Mm.Buffers) -> Data:
   match d:
     case S.Cpu{pc, _, _, sp, _}:
-      Gc.And({sp == 0 : U32}, Hp.Ex(U32, k => Gc.And({Me.Read(u, 3, pc) == Some{k} : Maybe<&2, U32>}, Exits.op(k))))
+      Gc.And({sp == 0 : U32}, Gc.Alt(S.Control.is(u, 0, 5), Hp.Ex(U32, k => Gc.And({Me.Read(u, 3, pc) == Some{k} : Maybe<&2, U32>}, Exits.op(k)))))
 
 # behind a turn of the walk the machine is in the call, or on its way to the end of the turn of the host
 def Within.call(+d: S.Cpu, +u: Mm.Buffers) -> Data:
@@ -593,11 +594,11 @@ def Call.word(c: Ss.Call, ws: List<&2, Nt.Wd>) -> Nt.Wd:
     case _:
       Words.last(ws, Nt.Wd.none{})
 
-# the frame 0 of a slice: in that of the first lane, where the turn of the program made its call, the place behind this call; a helper has none, and no pages of its own
+# the frame 0 of a slice: in that of the first lane, where the turn of the program made its call, the place of this call (the instruction 8 of Turn.out, behind the word of its arguments); a helper has none, and no pages of its own
 def Ground.frame(l: Nat, +n: Lr.Nums, +top: Nat, +v: Mm.Buffers) -> Data:
   match l:
     case 0n:
-      Hp.Ex(U32, t => Hp.Ex(Bool, bank => Gc.And(Lr.Place.at(n, Lk.Fn.turn(), t), Gc.And(S.Control.is(v, 64, U32.add(t, 37)), S.Control.is(v, 65, Gr.U(Fr.Fp(0n, top, bank)))))))
+      Hp.Ex(U32, t => Hp.Ex(Bool, bank => Gc.And(Lr.Place.at(n, Lk.Fn.turn(), t), Gc.And(S.Control.is(v, 64, U32.add(t, 33)), S.Control.is(v, 65, Gr.U(Fr.Fp(0n, top, bank)))))))
     case 1n+_:
       Gc.And(Gc.And(S.Control.is(v, 64, 0), S.Control.is(v, 65, 0)), Gc.And(Gc.And(S.Control.is(v, 32, 0), S.Control.is(v, 34, 0)), Gc.And(S.Control.is(v, 36, 0), S.Control.is(v, 38, 0))))
 

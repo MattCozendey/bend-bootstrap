@@ -204,7 +204,7 @@ def Programs(+n: Lr.Nums, +top: Nat, +two: Nat, +ms: Lw.Marks()) -> Data:
 
 def program(q: Ss.Fix, +pb: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +ds: Mm.Buffers, h: Pr.Loaded(q, pb, n, y, top, two, ms, ds)) -> Programs(n, top, two, ms):
   match q h:
-    case Ss.Fix{+x, +lim, +max, +st, +ps} Tuple{_, Tuple{Tuple{_, +nm}, Tuple{+tt, Tuple{_, Tuple{_, Tuple{+t8, _}}}}}}:
+    case Ss.Fix{+x, +lim, +max, +st, +ps} Tuple{_, Tuple{Tuple{_, +nm}, Tuple{Tuple{+tt, _}, Tuple{_, Tuple{_, Tuple{+t8, _}}}}}}:
       (nm, (tt, K.le.trans(2n, 8n, top, {==}, t8)))
 
 # When the boards are quiet

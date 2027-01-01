@@ -246,7 +246,7 @@ def Comes(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +y: S.Cpu,
 
 # in the call c still (more), or at the end of the run
 def Rest(+more: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +y: S.Cpu, +w: Mm.Buffers) -> Data:
-  Gc.And({N.Enters(g, y) == False{} : Bool}, Gc.Alt(Gc.And({more == True{} : Bool}, N.Above(y)), Hp.Ex(Maybe<&2, Nt.Res>, r => Gc.And(Rl.Why(l, x, Mt.Pose.call(c), r), Tu.Stops(N.Prog.nums(g), N.Prog.two(g), y, w, r)))))
+  Gc.And({N.Enters(g, y) == False{} : Bool}, Gc.Alt(Gc.And({more == True{} : Bool}, N.Above(y)), Hp.Ex(Maybe<&2, Nt.Res>, r => Gc.And(Rl.Why(l, x, Mt.Pose.call(c), r), Tu.Stops(g, l, y, w, r)))))
 
 def After(+more: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +y: S.Cpu, +w: Mm.Buffers) -> Data:
   Gc.Alt(Again(g, x, l, c, cs, y, w), Gc.Alt(Comes(g, x, l, c, cs, y, w), Rest(more, g, x, l, c, y, w)))
@@ -305,10 +305,10 @@ def through(+bs: Tr.Acts(), +r: Tr.Acts(), +f: Maybe<&2, Mt.Pose>, +q: Ck.Rule, 
     Nx.track.cut(as, Con{T(), r}, N.Prog.two(g), z, v, zh, vh, hh, z2, u2, hs, t, (%j : Tr.Track(_, N.Prog.two(g), z, v, z2, u2, hs); tr)))
 
 # the end of the run is there already
-def past(+r: Nt.Res, +q: Tr.Acts(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Mt.Pose, +z2: S.Cpu, +u: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +o: S.Control.is(vh, 0, 0), +y: Rl.Why(l, x, Mt.Pose.call(d), Some{r}), e: Qt.Quits(N.Prog.nums(g), N.Prog.two(g), z2, u, r), +h: Ov.Ups(q, N.Prog.two(g), z2, u, zh, vh)) -> Nx.Past(g, x, l, d, zh, vh):
+def past(+r: Nt.Res, +q: Tr.Acts(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Mt.Pose, +z2: S.Cpu, +u: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +o: S.Control.is(vh, 0, 0), +y: Rl.Why(l, x, Mt.Pose.call(d), Some{r}), e: Qt.Quits(g, l, z2, u, r), +h: Ov.Ups(q, N.Prog.two(g), z2, u, zh, vh)) -> Nx.Past(g, x, l, d, zh, vh):
   match r y e:
     case Nt.Res.ret{+w, +t} +y +e:
-      (Nt.Res.ret{w, t}, (z2, (u, (q, ((y, e), (h, Nx.ret.on(q, g, z2, u, zh, vh, Ov.of.returns(N.Prog.nums(g), N.Prog.two(g), z2, u, w, e), h)))))))
+      (Nt.Res.ret{w, t}, (z2, (u, (q, ((y, e), (h, Nx.ret.on(q, g, z2, u, zh, vh, Ov.of.returns(g, l, z2, u, w, t, e), h)))))))
     case Nt.Res.trap{} _ +e:
       Nx.trap.on(q, Nx.Past(g, x, l, d, zh, vh), g, z2, u, zh, vh, e, o, h)
     case Nt.Res.wrong{} _ e:
@@ -344,13 +344,13 @@ def second.past(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: M
     case Tuple{Tuple{+e, _}, _} Inr{Tuple{+p, Tuple{_, +j}}}:
       Inl{call.not(g, x, l, c, z, v, cs, as, zh, vh, hh, bs, p, d, z2, u, hs, e, j, lt, tr, i, nx)}
 
-def end.turn(+r: Tr.Acts(), +f: Maybe<&2, Nt.Res>, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +bs: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), e: Tu.Stops(N.Prog.nums(g), N.Prog.two(g), z2, u, f),
+def end.turn(+r: Tr.Acts(), +f: Maybe<&2, Nt.Res>, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +bs: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), e: Tu.Stops(g, l, z2, u, f),
   +al: Tu.Clear(bs, None{}, g, z, v), wy: Rl.Ways(g, x, l, c, z, v, cs, bs), +why: Rl.Why(l, x, Mt.Pose.call(c), f), s: Sy.Says(bs, List.length(&2, Tr.Act, Tr.Join(as, [T()])), False{}, q, Nil{}, N.Prog.two(g), z, v), +i: Tr.In(as, g, z, v, zh, vh, hh), kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), +j: {bs == Tr.Join(as, Con{T(), r}) : Tr.Acts()}) -> Second(q, last, g, x, l, c, cs, zh, vh, y, w):
   match kn:
     case Tuple{Tuple{+eb, _}, Tuple{Tuple{+on, _}, +fl}}:
       second.of(q, last, g, x, l, c, cs, zh, vh, y, w, through(bs, r, None{}, q, last, g, x, l, c, z, v, cs, as, zh, vh, hh, y, w, gs, z2, u, hs, j, st, Tr.on.track(as, g, z, v, zh, vh, hh, on), i, fl, eb, tr, al, s, (f, (why, e)), wy))
 
-def end.past(+f: Nt.Res, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +e: Qt.Quits(N.Prog.nums(g), N.Prog.two(g), z2, u, f),
+def end.past(+f: Nt.Res, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +e: Qt.Quits(g, l, z2, u, f),
   +al: Tu.Clear(bs, None{}, g, z, v), wy: Rl.Ways(g, x, l, c, z, v, cs, bs), +why: Rl.Why(l, x, Mt.Pose.call(c), Some{f}), s: Sy.Says(bs, List.length(&2, Tr.Act, Tr.Join(as, [T()])), False{}, q, Nil{}, N.Prog.two(g), z, v), +i: Tr.In(as, g, z, v, zh, vh, hh), +kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), h: Mt.Snoc(as, bs, r)) -> Second(q, last, g, x, l, c, cs, zh, vh, y, w):
   match kn h:
     case +kn Inl{Tuple{_, +j}}:
@@ -358,7 +358,7 @@ def end.past(+f: Nt.Res, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: N
     case Tuple{Tuple{_, +o}, Tuple{Tuple{+on, _}, _}} Inr{Tuple{+p, Tuple{_, +j}}}:
       Inr{Inr{past(f, p, g, x, l, c, z2, u, zh, vh, o, why, e, Ov.ups.cut(bs, p, N.Prog.two(g), z, v, z2, u, hs, zh, vh, tr, (%j : Ov.Ups(_, N.Prog.two(g), z, v, zh, vh); Ov.ups.on(as, g, z, v, zh, vh, hh, on))))}}
 
-def end(f: Maybe<&2, Nt.Res>, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +e: Tu.Stops(N.Prog.nums(g), N.Prog.two(g), z2, u, f),
+def end(f: Maybe<&2, Nt.Res>, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +e: Tu.Stops(g, 0n, z2, u, f),
   +al: Tu.Clear(bs, None{}, g, z, v), wy: Rl.Ways(g, x, 0n, c, z, v, cs, bs), +why: Rl.Why(0n, x, Mt.Pose.call(c), f), s: Sy.Says(bs, List.length(&2, Tr.Act, Tr.Join(as, [T()])), False{}, q, Nil{}, N.Prog.two(g), z, v), +i: Tr.In(as, g, z, v, zh, vh, hh), +kn: Nx.Know(last, g, x, 0n, z, v, as, zh, vh, hh), a: Gc.Alt({Tr.Join(as, [T()]) == Tr.Join(bs, r) : Tr.Acts()}, {bs == Tr.Join(Tr.Join(as, [T()]), r) : Tr.Acts()})) -> Second(q, last, g, x, 0n, c, cs, zh, vh, y, w):
   match f e why a:
     case None{} _ +why _:

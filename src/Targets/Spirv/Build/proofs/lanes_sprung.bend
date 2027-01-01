@@ -187,9 +187,11 @@ def exit.op(-X: Type, +k: U32, +s: Springs(U32.and(k, 255)), e: N.Exits.op(k)) -
       byte(X, k, 70, s, e, {==})
 
 # not behind the run
-def exit.not(-X: Type, d: S.Cpu, +v: Mm.Buffers, h: Sprung(d, v), r: N.Exits(d, v)) -> X:
+def exit.not(-X: Type, d: S.Cpu, +v: Mm.Buffers, +z: S.Control.is(v, 0, 0), h: Sprung(d, v), r: N.Exits(d, v)) -> X:
   match d h r:
-    case S.Cpu{+pc, _, _, _, _} Tuple{+k, Tuple{+r1, +s}} Tuple{_, Tuple{+k2, Tuple{+r2, +e}}}:
+    case S.Cpu{_, _, _, _, _} _ Tuple{_, Inl{+o}}:
+      Ov.five.not(X, v, 0, {==}, o, z)
+    case S.Cpu{+pc, _, _, _, _} Tuple{+k, Tuple{+r1, +s}} Tuple{_, Inr{Tuple{+k2, Tuple{+r2, +e}}}}:
       exit.op(X, k2, same.word(v, pc, k, k2, r1, r2, s), e)
 
 # no mark

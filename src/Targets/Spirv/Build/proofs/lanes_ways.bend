@@ -67,7 +67,7 @@ def Meets(a: Wk.Aim, +ev: I.Env, +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Data:
     case Wk.Aim.last{+w, Nt.State{+m, +gs, +pg, _, _}}:
       Returns(ev, I.St{m, gs, pg}, w, z, v)
     case Wk.Aim.trap{}:
-      Qt.Quits(I.Env.n(ev), two, z, v, Nt.Res.trap{})
+      S.Control.is(v, 0, 6)
 
 # another function comes in one step or more, and the last one is a turn with no mark
 def Far(a: Wk.Aim, +bs: Tr.Acts()) -> Data:
