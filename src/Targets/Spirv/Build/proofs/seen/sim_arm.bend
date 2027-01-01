@@ -199,14 +199,14 @@ def arm.use(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), v: Fl.Val, +x: Ss.F
     case Fl.Val.word{0n, +w1}: arm.view(own9, gs, ag, Fl.Val.word{0n, w1}, Pg.Program.name.wnil(), x, fine, n, j, r, c, o, d, room, pt, at, big, live, ge, ea, b, eb, a, {==}, good, holds, g, hw, {==}, {==}, ih, i2, i3)
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}}: arm.view(own9, gs, ag, Fl.Val.word{1n+n1, WCon{c1, w1}}, Pg.Program.name.wcon(), x, fine, n, j, r, c, o, d, room, pt, at, big, live, ge, ea, b, eb, a, {==}, good, holds, g, hw, {==}, {==}, ih, i2, i3)
     case Fl.Val.odd{+k1}: arm.odd(own9, gs, k1, x, n, j, r, c, o, d, pt, ea, b, eb, g, i2, i3)
-    case Fl.Val.lab{_}: Inl{(0n, {==})}
-    case Fl.Val.rfl{}: Inl{(0n, {==})}
-    case Fl.Val.opq{}: Inl{(0n, {==})}
-    case Fl.Val.tup{_, _, _}: Inl{(0n, {==})}
-    case Fl.Val.fun{_, _}: Inl{(0n, {==})}
-    case Fl.Val.exp{_, _}: Inl{(0n, {==})}
-    case Fl.Val.nil{}: Inl{(0n, {==})}
-    case Fl.Val.con{_, _}: Inl{(0n, {==})}
+    case Fl.Val.lab{_}: Inl{Inl{{==}}}
+    case Fl.Val.rfl{}: Inl{Inl{{==}}}
+    case Fl.Val.opq{}: Inl{Inl{{==}}}
+    case Fl.Val.tup{_, _, _}: Inl{Inl{{==}}}
+    case Fl.Val.fun{_, _}: Inl{Inl{{==}}}
+    case Fl.Val.exp{_, _}: Inl{Inl{{==}}}
+    case Fl.Val.nil{}: Inl{Inl{{==}}}
+    case Fl.Val.con{_, _}: Inl{Inl{{==}}}
 
 def ends.or3(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -y: Nat, -k: Nat, +n: Nat, -t: Fl.Step, +g: Sl.Gen, +i: Sl.Gen, +l: Sl.Gen, -f: Nt.Ins -> Nt.Ins -> Nt.Ins -> Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>,
   h: Ss9Q0.Ends(own9, gs, h0, x, y, k, n, t, Gv9.Leg.run(own9, n, f(Sn.Gen.code(g), Sn.Gen.code(i), Sn.Gen.code(l)), ls, s, fs))) -> Ss9Q0.Ends(own9, gs, h0, x, y, k, n, t, Gv9.Leg.run(own9, n, Sn.Gen.code(Sl.Gen.or3(g, i, l, f)), ls, s, fs)):

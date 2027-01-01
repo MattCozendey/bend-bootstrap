@@ -1,6 +1,7 @@
 # sim_spec.bend, for runs that load only what the lane sees (Compiler/Runtime/proofs/own_seen.bend). Made by handover/inside/seen.py
 
 import Base
+import ../wrong_near.bend as Wn
 import ../../../../../Compiler/Native/proofs/checked_leg.bend as Clg
 import ../../../../../Compiler/Runtime/proofs/own_seen.bend as Gv9
 import ../../../../shared/roles/proofs/closed.bend as Cl
@@ -34,7 +35,7 @@ def memory.of(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +t: Fl.Step, +r: Nt.R
         Equal.trans(Nt.Res, Clg.Last(Gv9.rule(own9), Gv9.Leg.run(own9, n, c, ls, s, gs), gs), Gv9.Ins.run(own9, n, c, ls, s, gs), Nt.Res.ret{Nt.Status.memory(), s2}, Equal.sym(Nt.Res, Gv9.Ins.run(own9, n, c, ls, s, gs), Clg.Last(Gv9.rule(own9), Gv9.Leg.run(own9, n, c, ls, s, gs), gs), Clg.last(Gv9.rule(own9), n, c, ls, s, gs)), em))), why)
 
 def Ends(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
-  Gc.Alt(Own9.Ends.wrong(x, t), Gc.Alt(Me0.Ends.stuck(gs, x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Ends.memory(own9, gs, x, t, r), Me0.Ends.call(own9, gs, h0, x, k, n, t, r)))))
+  Gc.Alt(Wn.Wrong(x, t), Gc.Alt(Me0.Ends.stuck(gs, x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Ends.memory(own9, gs, x, t, r), Me0.Ends.call(own9, gs, h0, x, k, n, t, r)))))
 
 def Helper.run(+own9: Ow.Own, +gs: Cl.Funs(), x: Own9.Fix, +n: Nat, u: Nat, +ws: List<&2, Nt.Wd>, h: Own9.Here) -> Nt.Res:
   Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, Own9Q.Here.state(own9, h), gs)

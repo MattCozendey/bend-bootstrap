@@ -99,7 +99,7 @@ def open.use(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), v: Fl.Val, +x: Ss.
   Ss9Q0.Ends(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.open(v, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.call{Sl.Rt.head(), [Sp.Pt.exp(pt, b)], Nt.Ins.call{Sl.Rt.tail(), [Sp.Pt.exp(pt, b)], Own9.Open.code(pt, d)}})):
   Fv.val.at.f(12n, Fl.Step, v, u => Fl.Step.open(u, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), _ => Fl.Step.wrong{},
     u => st => {Sp.Pt.val(pt, b) == Some{u} : Maybe<&2, Fl.Val>} -> @+g0: Ss.T(Re.Val.is_good(u, Re.Place.value{})) -> @+ge: {SpQ0.Pt.eval(own9, pt, b) == Some{Sv.Val.word(u, a)} : Maybe<&2, Nt.Wd>} -> @+hl: SsQ.Here.holds(own9, Sp.Pt.h(pt), Re.Tree.of(u), Sv.Val.word(u, a)) -> (Sn9Q0.Continue(own9, gs, x, 1n+p, d, room)) -> Ss9Q0.Ends(own9, gs, Sp.Pt.h(pt), x, Sn.Code.steps(x), 1n, 1n+p, st, Sn9Q0.Pt.run(own9, gs, x, pt, 1n+p, Nt.Ins.call{Sl.Rt.head(), [Sp.Pt.exp(pt, b)], Nt.Ins.call{Sl.Rt.tail(), [Sp.Pt.exp(pt, b)], Own9.Open.code(pt, d)}})),
-    _ => _ => _ => _ => _ => _ => Inl{(0n, {==})}, {==},
+    _ => _ => _ => _ => _ => _ => Inl{Inl{{==}}}, {==},
     a1 => b1 => ev0 => g0 => ge => hl => ih0 =>
       open.head(own9, gs, ag, x, fine, p, b, fits, d, room, pt, at, a1, b1, a, ev0, K.and.l(Fl.Val.is_term(a1), Re.Val.is_good(a1, Re.Place.value{}), K.and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), g0)), ge,
         SaQ.at.live(own9, x, room, pt, at), K.and.r(Fl.Val.is_term(a1), Re.Val.is_good(a1, Re.Place.value{}), K.and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), g0)),

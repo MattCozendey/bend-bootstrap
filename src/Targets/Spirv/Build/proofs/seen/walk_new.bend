@@ -1,6 +1,7 @@
 # walk_new.bend, for runs that load only what the lane sees (Compiler/Runtime/proofs/own_seen.bend). Made by handover/inside/seen.py
 
 import Base
+import ../wrong_near.bend as Wn
 import ../../../../../Compiler/Runtime/proofs/own_seen.bend as Gv9
 import ./own_walk_test.bend as WxQ0
 import ../../../../shared/roles/proofs/closed.bend as Cl
@@ -134,7 +135,7 @@ def new.wrong(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +h: Ss.Here, +fh: Nt.Fn
   match i:
     case Tuple{+j, en}:
       %Equal.sym(Fl.Val, n, Fl.Val.nat{j}, en) : Ss9Q0.Ends(own9, gs, h, x, Sn.Code.steps(x), 1n, n0, Own9.New.at(fh, fl, ty, _, v, fs), Gv9.Leg.run(own9, n0, Sl.New.fast(c, d), [w0, w1, w2, wk], SsQ.Here.state(own9, h), gs))
-      Inl{Wr.new.value(j, Ss.Fix.bs(x), fh, fl, fr, ty, v, fs, nv)}
+      Inl{Wn.new.value(j, x, fh, fl, ty, v, fs, nv)}
 
 def new.novalue(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), b: Bool, +x: Ss.Fix, +h: Ss.Here, +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +ty: Fl.Val, +n: Fl.Val, +v: Fl.Val, +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +wk: Nt.Wd, +fs: List<&2, Fl.Frame>, +c: Nt.Ins, +d: Nt.Ins, +n0: Nat, slow: Ss9Q0.Ends(own9, gs, h, x, Sn.Code.steps(x), 1n, n0, Own9.New.at(fh, fl, ty, n, v, fs), Gv9.Leg.run(own9, n0, c, [w0, w1, w2, wk], SsQ.Here.state(own9, h), gs)), +nv: {Fl.Val.is_term(v) == False{} : Bool}, +tn: Ss.T(Fl.Val.is_term(n)), +eb: {Fl.Val.is_num(Nt.Num.nat{}, n) == b : Bool}, +b1: Sv.Ad, +e1: {w1 == Sv.Val.word(n, b1) : Nt.Wd}) -> Ss9Q0.Ends(own9, gs, h, x, Sn.Code.steps(x), 1n, n0, Own9.New.at(fh, fl, ty, n, v, fs), Gv9.Leg.run(own9, n0, Sl.New.fast(c, d), [w0, w1, w2, wk], SsQ.Here.state(own9, h), gs)):
   match b:
@@ -152,7 +153,7 @@ def new.novalue.at(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, 
 def new.term(+own9: Ow.Own, +gs: Cl.Funs(), +ag: Hv.Fine(gs), b1: Bool, b2: Bool, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, 0n), +fh: Nt.Fn, +fl: Nt.Fn, +fr: Nt.Fn, +find: Wf.Is.at(Ss.Fix.bs(x), fh, Fl.Way.run{}, 3n, Sl.Code.new(fh, fl)), +f1: Wf.Is.at(Ss.Fix.bs(x), fl, Fl.Way.frame{}, 4n, Fl.Code.push{fr, [Sl.Loc(0n)], Fl.Code.jump{fh, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}), +f2: Wf.Is.at(Ss.Fix.bs(x), fr, Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}), +ty: Fl.Val, +n: Fl.Val, +v: Fl.Val, +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +wk: Nt.Wd, +v1: FaQ.Has(own9, h, n, w1), +v2: FaQ.Has(own9, h, v, w2), +fs: List<&2, Fl.Frame>, +gf: Ss.T(SgQ.Frames.good(own9, fs)), +hk: SsQ.Here.holds(own9, h, Re.Frames.tree(fs), wk), +c: Nt.Ins, +d: Nt.Ins, +n0: Nat, slow: Ss9Q0.Ends(own9, gs, h, x, Sn.Code.steps(x), 1n, n0, Own9.New.at(fh, fl, ty, n, v, fs), Gv9.Leg.run(own9, n0, c, [w0, w1, w2, wk], SsQ.Here.state(own9, h), gs)), slow2: @+w: Nt.Wd -> @+k: Ss.Here -> RnQ.Next(own9, x, h, k) -> Ss9Q0.Ends(own9, gs, k, x, Sn.Code.steps(x), 1n, n0, Own9.New.at(fh, fl, ty, n, v, fs), Gv9.Leg.run(own9, n0, d, [w0, w1, w2, wk, w], SsQ.Here.state(own9, k), gs)), fl0: Hp.Ex(List<&2, A.Blk>, ds => NdQ.Flats(own9, x, h, ds)), +t1: {Fl.Val.is_term(n) == b1 : Bool}, +t2: {Fl.Val.is_term(v) == b2 : Bool}) -> Ss9Q0.Ends(own9, gs, h, x, Sn.Code.steps(x), 1n, n0, Own9.New.at(fh, fl, ty, n, v, fs), Gv9.Leg.run(own9, n0, Sl.New.fast(c, d), [w0, w1, w2, wk], SsQ.Here.state(own9, h), gs)):
   match b1 b2 fl0:
     case False{} _ _:
-      Inl{Wr.new.count(n, Ss.Fix.bs(x), fh, fl, fr, ty, v, fs, Wx.number.no(n, t1))}
+      Inl{Wn.new.count(n, x, fh, fl, ty, v, fs, Wx.number.no(n, t1))}
     case True{} False{} _:
       new.novalue.at(own9, gs, ag, x, h, fh, fl, fr, ty, n, v, w0, w1, w2, wk, fs, c, d, n0, slow, t2, t1, FaQ.has.word(own9, h, n, w1, v1))
     case True{} True{} Tuple{+ds, f}:

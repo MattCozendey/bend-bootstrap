@@ -55,7 +55,7 @@ def test.go(+own9: Ow.Own, +gs: Cl.Funs(), t: Maybe<&2, Bool>, +x: Ss.Fix, +n: N
           Own9Q0.test.two(own9, Sp.Pt.h(pt), Nt.Test.rel{r}, ea, eb, Sp.Pt.ls(pt), Sv.Val.word(v, i), Sv.Val.word(w, j), b, h1, h2, Su.test.rel(v, r, w, i, j, b, second, e1))),
         pick.go(own9, gs, b, x, n, c, d, pt, i1, i2))
     case None{} _ _:
-      Inl{(0n, {==})}
+      Inl{Inl{{==}}}
 
 def test.use(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +r: Nt.Rel, +c: Fl.Code, +d: Fl.Code, +pt: Sp.Pt, +ea: Nt.Exp, +eb: Nt.Exp, +v: Fl.Val, +w: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, second: Ss.T(Su.Second.ok(Nt.Rel.is_two(r), w)),
   g1: Gc.And(Ss.T(Re.Val.is_good(v, Re.Place.value{})), StQ0.Has(own9, Sp.Pt.h(pt), Sp.Pt.ls(pt), ea, v, i)), g2: Gc.And(Ss.T(Re.Val.is_good(w, Re.Place.value{})), StQ0.Has(own9, Sp.Pt.h(pt), Sp.Pt.ls(pt), eb, w, j)), i1: Sn9Q0.Sim(own9, gs, x, n, c, pt), i2: Sn9Q0.Sim(own9, gs, x, n, d, pt)) ->
