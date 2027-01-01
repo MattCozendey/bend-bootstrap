@@ -78,10 +78,17 @@ def store(+o: Ck.Rule, +s: Nt.State, +a: Nat, +w: Nt.Wd, +x: Nat, no: No(o, x)) 
   (n, _) = no
   store.pick(Ck.Put.ok(o, a), o, s, a, w, x, {==}, n)
 
+def byte.pick(b: Bool, +o: Ck.Rule, +s: Nt.State, +a: Nat, +w: Nt.Wd, +x: Nat, +no: No(o, x)) -> Kept.state(x, Nt.State.get(s, x), Bool.pick(Maybe<&2, Nt.State>, b && Ck.Put.ok(o, a), Nt.State.store(s, a, w), None{})):
+  match b:
+    case True{}:
+      store(o, s, a, w, x, no)
+    case False{}:
+      Unit{}
+
 def put.of(+o: Ck.Rule, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat, +x: Nat, no: No(o, x)) -> Kept.state(x, Nt.State.get(s, x), Ck.State.put.of(o, w, s, a)):
   match w:
     case Some{+v}:
-      store(o, s, a, v, x, no)
+      byte.pick(Ck.Rule.past0(o, a), o, s, a, v, x, no)
     case None{}:
       Unit{}
 

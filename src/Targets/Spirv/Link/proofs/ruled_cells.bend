@@ -431,7 +431,7 @@ def put.byte.body.fin(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List
   hstep: Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(F.At(m1, 1, Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)), Bool.pick(U32, is_lo, lo, hi0)),
       K.P2({Me.Write(m1, 1, Bool.pick(U32, is_lo, St.At(b), U32.add(St.At(b), 1)), Own.PutByte(Bool.pick(U32, is_lo, lo, hi0), y1, sh)) == Some{m2} : Maybe<&2, Mm.Buffers>},
-        St.Has(n, w_new, m2, 1, b)))>, +hz: {Ck.Put.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
+        St.Has(n, w_new, m2, 1, b)))>, +hz: {Ck.Byte.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     Own.P2T(Bl.Same3(m1, m2), Own.P2T(Own.SameMem(m1, m2), Own.P2T(Sp.Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, m2),
       Spq.Advance(ru, two, pc, Fr.Depth(cs), top, bank, acc, m1, U32.add(pc, 4), acc, m2))))>:
@@ -467,7 +467,7 @@ def put.byte.body.of(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<
   hhas: St.Has(n, Nt.Mem.get(ws, b), m1, 1, b),
   hin: K.P2(W.In(m1, 1, St.At(b)), W.In(m1, 1, U32.add(St.At(b), 1))),
   hdec: K.P2({O.Right(Gr.U(Nat.add(Q.times2(3n, b), j)), 2n) == Bool.pick(U32, Nat.is_lt(j, 4n), St.At(b), U32.add(St.At(b), 1)) : U32},
-             {Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, b), j)), 3n)) == Bool.pick(Nat, Nat.is_lt(j, 4n), Nat.mul(j, 8n), Nat.mul(Nat.sub(j, 4n), 8n)) : Nat}), +hz: {Ck.Put.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
+             {Mw.Bits(O.Left(Gr.U(Nat.add(Q.times2(3n, b), j)), 3n)) == Bool.pick(Nat, Nat.is_lt(j, 4n), Nat.mul(j, 8n), Nat.mul(Nat.sub(j, 4n), 8n)) : Nat}), +hz: {Ck.Byte.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     Own.P2T(Bl.Same3(m1, m2), Own.P2T(Own.SameMem(m1, m2), Own.P2T(Sp.Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, m2),
       Spq.Advance(ru, two, pc, Fr.Depth(cs), top, bank, acc, m1, U32.add(pc, 4), acc, m2))))>:
@@ -493,7 +493,7 @@ def put.byte.body.cnt(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List
   hi1: Sp.Inv(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1), r5_1: Ov.Reads(m1, 0, 5, 0),
   ins: Mt.Ins(two, Qr.Rule.zo(ru), m1, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 56, e_ins, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, Nms.n32(), byte)}, yh),
   hmem: St.Words(ws, n, m1, 1, 0n),
-  hcnt: St.Counts(Re.Nums.has_host(n), m1, 1, Nms.n16(), pg), +hz: {Ck.Put.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
+  hcnt: St.Counts(Re.Nums.has_host(n), m1, 1, Nms.n16(), pg), +hz: {Ck.Byte.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     Own.P2T(Bl.Same3(m1, m2), Own.P2T(Own.SameMem(m1, m2), Own.P2T(Sp.Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, m2),
       Spq.Advance(ru, two, pc, Fr.Depth(cs), top, bank, acc, m1, U32.add(pc, 4), acc, m2))))>:
@@ -520,7 +520,7 @@ def put.byte.body(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2,
   +hws: {N.fits(Nms.n31(), Nv.Wds.length(ws)) == True{} : Bool},
   +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
   hi5: Sp.Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m1),
-  ins: Mt.Ins(two, Qr.Rule.zo(ru), m1, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 56, e_ins, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, Nms.n32(), byte)}, yh), +hz: {Ck.Put.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
+  ins: Mt.Ins(two, Qr.Rule.zo(ru), m1, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 56, e_ins, 0, Gr.U(Nat.add(Q.times2(3n, b), j)), xh, U32{Sd.Word.resize(8n, Nms.n32(), byte)}, yh), +hz: {Ck.Byte.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
   Sigma<&2, &1, Mm.Buffers, m2 =>
     Own.P2T(Bl.Same3(m1, m2), Own.P2T(Own.SameMem(m1, m2), Own.P2T(Sp.Inv5(n, top, two, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, m2),
       Spq.Advance(ru, two, pc, Fr.Depth(cs), top, bank, acc, m1, U32.add(pc, 4), acc, m2))))>:
@@ -543,7 +543,7 @@ def ins.put.byte.of(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&
   fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> Mt.Ins(two, Qr.Rule.zo(ru), m1, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 56, e_ins, 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), xh, U32{Sd.Word.resize(8n, Nms.n32(), byte)}, yh),
   harith: Sigma<&2, &2, Nat, b1 => Sigma<&2, &2, Nat, j1 =>
     K.P2({Nt.Place.of(off, a0) == Nt.Place{b1, j1} : Nt.Place},
-      K.P2({Nat.is_lt(j1, 8n) == True{} : Bool}, {Nat.add(Q.times2(3n, a0), off) == Nat.add(Q.times2(3n, b1), j1) : Nat}))>>, +hz: {Ck.Put.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
+      K.P2({Nat.is_lt(j1, 8n) == True{} : Bool}, {Nat.add(Q.times2(3n, a0), off) == Nat.add(Q.times2(3n, b1), j1) : Nat}))>>, +hz: {Ck.Byte.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
   StepTo(ru, 2n, n, top, two, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), acc, io, most):
   (+b1, (+j1, (ep1, (hj1, eq1)))) = harith
   +ep : {Nt.Place{b1, j1} == Nt.Place{b, j} : Nt.Place} = Equal.trans(Nt.Place, Nt.Place{b1, j1}, Nt.Place.of(off, a0), Nt.Place{b, j}, Equal.sym(Nt.Place, Nt.Place.of(off, a0), Nt.Place{b1, j1}, ep1), epl)
@@ -575,7 +575,7 @@ def ins.put.byte(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, 
   +hput: {Nt.Raw.put(j, Nt.Mem.get(ws, b), byte) == Some{w_new} : Maybe<&2, Nt.Wd>},
   hi5: Sp.Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m),
   hat: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs_h, xs, qs),
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> Mt.Ins(two, Qr.Rule.zo(ru), m1, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 56, e_ins, 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), xh, U32{Sd.Word.resize(8n, Nms.n32(), byte)}, yh), +hz: {Ck.Put.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> Mt.Ins(two, Qr.Rule.zo(ru), m1, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 56, e_ins, 0, U32.add(Cd.Low8(a0), U32.from_nat(off)), xh, U32{Sd.Word.resize(8n, Nms.n32(), byte)}, yh), +hz: {Ck.Byte.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
   StepTo(ru, 2n, n, top, two, Nt.State{Nt.Wds.set(ws, b, w_new), gs, pg, cap, ok}, vs, cs, bank, c, m, U32.add(pc, 4), acc, Sp.Streams{gs_h, xs, qs}, most):
   ins.put.byte.of(ru, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, a0, off, b, j, byte, w_new, e_ins, xh, yh, c, m, pc, acc, Sp.Streams{gs_h, xs, qs}, most,
     (hgs, (hvs, hsp)), htop, epl, hhas, hne1, hws, hput, hi5, hat, fins, Own.place.of.arith(off, a0), hz)
