@@ -69,6 +69,10 @@ def Is.real(k: Nat, +bs: T.Blocks(), +s: Fl.Step, +o: T.Offer) -> Data:
 def Real(+bs: T.Blocks(), +s: Fl.Step, +o: T.Offer) -> Data:
   Hp.Ex(Nat, k => Is.real(k, bs, s, o))
 
+# the frame f waits in the program, or in the call beside of an offer of the program
+def Waited(+bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame) -> Data:
+  Gc.Alt(Waits(bs, s, f), Hp.Ex(T.Offer, u => Hp.Ex(P.Fs(), fs => Gc.And(Real(bs, s, u), Waits.above(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), f)))))
+
 # The program is right, as J.Right, but for its last part: only when the call beside gives a value y, its frame has to take one. A program whose call beside is stuck need not have
 # the block of this frame
 def Right(+bs: T.Blocks(), +s: Fl.Step) -> Type:

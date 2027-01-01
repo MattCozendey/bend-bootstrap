@@ -167,7 +167,7 @@ def went(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says
       +i0 : {U32.is_lt(0, i) == True{} : Bool} = K.and.r(U32.is_eq(q, 0), U32.is_lt(0, i), on)
       lift(p, d, g, fx, s, o, xs, m, vs, u, cs, ws, w, cs1, loop.step(m, vs, cs, ws, cs1, r, e1), same.turn(N.Prog.two(g), vs, u, ws, w, e, b), t,
         go(m)(U32.sub(i, 1))(ws)(y)(w)(cs1)(Asked(q))((%pred(i, i0) : Gc.Le(_, m); le))((f, (cpu, (n, (run, left)))))(v1)((%q0 : S.Control.is(w, 0, _); st))(kept)(c)(way))
-    case Tuple{f, Tuple{cpu, Tuple{_, Inr{Tuple{_, off}}}}}:
+    case Tuple{f, Tuple{cpu, Tuple{_, Inr{off}}}}:
       Inl{(ws, (y, (w, (cs1, (q, (p, ((Equal.trans(Mst(), Loop(1n+m, vs, cs), Loop(m, ws, cs1), Some{Me.St{ws, cs1}}, loop.step(m, vs, cs, ws, cs1, r, e1), loop.stop(m, ws, cs1, off)),
         ((f, cpu), (st, ((same.turn(N.Prog.two(g), vs, u, ws, w, e, b), (v1, t)), (c, (kept, K.le.refl(1n+p))))))), way)))))))}
 

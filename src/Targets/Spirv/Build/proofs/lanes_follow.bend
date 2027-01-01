@@ -333,9 +333,17 @@ def From(+d: S.Cpu, +two: Nat, +m: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, M
 def Begin(+v: Mm.Buffers, +m: Mm.Buffers) -> Data:
   Gc.And({Mm.Buffers.at(m, 0) == Mm.Buffers.at(Sv.Spirv.with_control(v, 1, 0), 0) : Maybe<&2, Mm.Buffer>}, Gc.And({Mm.Buffers.at(m, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, Gc.And(Gc.And(Size.same(v, m, 1), N.Longer(v, m, 1)), Gc.And(Size.same(v, m, 2), N.Longer(v, m, 2)))))
 
+# the memory has whole pages, and so have the arrays where a host may give more of them: a question for pages counts in pages
+def Paged(host: Bool, +v: Mm.Buffers) -> Data:
+  match host:
+    case True{}:
+      Gc.And(Hp.Ex(U32, p => Pages(v, 1, p)), Hp.Ex(U32, p => Pages(v, 2, p)))
+    case False{}:
+      Gc.And(Hp.Ex(U32, p => Pages(v, 1, p)), Hp.Ex(U32, n => {W.Size(v, 2) == Some{n} : Maybe<&2, U32>}))
+
 # where the way starts: the program has asked for nothing, and the code says in its word 4 how large the frames are. Lo.Big: control has more than 127 words
 def Starts(+two: Nat, +most: U32, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Control.is(v, 0, 0), Gc.And(Lo.Big(v), {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>})), Alike(two, most, False{}, v, v))
+  Gc.And(Gc.And(S.Control.is(v, 0, 0), Gc.And(Lo.Big(v), {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>})), Gc.And(Paged(Md.Has.host(most), v), Alike(two, most, False{}, v, v)))
 
 def Is.end(c: Md.Cfg) -> Bool:
   match c:

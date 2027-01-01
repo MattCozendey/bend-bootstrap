@@ -87,8 +87,8 @@ def unread(+last: Bool, +two: Nat, +vs: Vs(), +w: Mm.Buffers, +v: Mm.Buffers, +s
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{b}:
-      Inr{Cl.three(w, So.Out(two, vs, v), v, b, both.back(6n, v, So.Out(two, vs, v), 0, 0n, Cl.six(two, vs, v, sz)))}
+    case Inr{Tuple{b, c}}:
+      Inr{(Cl.three(w, So.Out(two, vs, v), v, b, both.back(6n, v, So.Out(two, vs, v), 0, 0n, Cl.six(two, vs, v, sz))), N.unasked.same(w, So.Out(two, vs, v), v, Cl.zeroth(v, So.Out(two, vs, v), Cl.six(two, vs, v, sz)), c))}
 
 # a word of the save says the variable
 def var(+vs: Vs(), +i: U32, +x: U32, +m: Mu(), +h: S.Vars.has(vs, i, T.D(vs, i)), a: {m == Some{T.D(vs, i)} : Mu()}, b: {m == Some{x} : Mu()}) -> S.Vars.has(vs, i, x):
@@ -182,7 +182,7 @@ def on(+i: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es:
 def reads(+bs: Mm.Buffers, +l: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, a: S.View.of(bs, l, two, v), c: S.View.of(bs, l, two, u)) -> Sk.Reads(v, u):
   match a c:
     case Tuple{+a1, _} Tuple{+c1, _}:
-      Cl.three(v, v, u, ({==}, ({==}, ({==}, Unit{}))), Vw.six(6n, Sl.Slice.size(two), bs, Gr.U(Nat.mul(l, Sl.Slice.size(two))), u, v, K.le.trans(6n, 128n, Nat.add(128n, Sl.Slice.links(two)), {==}, K.le.add(128n, Sl.Slice.links(two))), c1, a1))
+      ((Cl.three(v, v, u, ({==}, ({==}, ({==}, Unit{}))), Vw.six(6n, Sl.Slice.size(two), bs, Gr.U(Nat.mul(l, Sl.Slice.size(two))), u, v, K.le.trans(6n, 128n, Nat.add(128n, Sl.Slice.links(two)), {==}, K.le.add(128n, Sl.Slice.links(two))), c1, a1))), Equal.sym(Mu(), Me.Read(v, 0, 0), Me.Read(u, 0, 0), Cl.zeroth(v, u, Vw.six(6n, Sl.Slice.size(two), bs, Gr.U(Nat.mul(l, Sl.Slice.size(two))), u, v, K.le.trans(6n, 128n, Nat.add(128n, Sl.Slice.links(two)), {==}, K.le.add(128n, Sl.Slice.links(two))), c1, a1))))
 
 def way(+i: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +u: Mm.Buffers, +q: Q.Sim(False{}, False{}, N.Prog.two(g), v, u), +an: Sk.Reads(v, u), h: Cl.Way(i, g, l, own, c, es, cs, s, v)) -> Cl.Way(i, g, l, own, c, es, cs, s, u):
   match h:

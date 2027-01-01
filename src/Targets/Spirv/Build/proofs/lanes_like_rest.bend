@@ -258,7 +258,7 @@ def answer(waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +o4: L.W
       (Inl{{==}}, Inl{{==}})
     case True{} x4 x5 Inl{e}:
       K.ft(K.P2(L.Wd(L.Pt{m, w, False{}, True{}}, 4), L.Wd(L.Pt{m, w, False{}, True{}}, 5)), e)
-    case True{} x4 x5 Inr{Tuple{a, Tuple{b, _}}}:
+    case True{} x4 x5 Inr{Tuple{Tuple{a, Tuple{b, _}}, _}}:
       (Inr{held(False{}, m, v, w, 4, {==}, x4, b)}, Inr{held(False{}, m, v, w, 5, {==}, x5, a)})
 
 def talks(+waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +o0: L.Wd(L.Pt{m, v, False{}, waits}, 0), +z: S.Control.is(v, 0, 0), +y: S.Control.is(w, 0, 0), a: K.P2(L.Wd(L.Pt{m, w, False{}, waits}, 4), L.Wd(L.Pt{m, w, False{}, waits}, 5))) -> Lw.Talks(Lw.Four{m, v, m, w, False{}, waits, False{}, waits}):

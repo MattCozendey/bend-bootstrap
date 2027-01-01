@@ -49,7 +49,7 @@ def at.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +m
   +e: {y2 == y : Rt.Layout}, +eb: {bs == La.Blocks(st, ps) : S.Blocks()}, +ly: {y == Tl.layout() : Rt.Layout}, +few: La.Few(st), +fi: Nm.Fix.fine(Ss.Fix{y2, Gc.Lim.none{}, N.Pages.most(), st, ps}), +sp: Ca.Space(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y2, lm, mx, st, ps}, m, x), +t: S.Call.suits(bs, c), sc: N.Scan.none(u, two),
   +a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 0n, c, k, z, u, B.One(m, x), x), +sl: Fi.Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y2, Gc.Lim.none{}, N.Pages.most(), st, ps}, u, m)) ->
   He.At(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y2, Gc.Lim.none{}, N.Pages.most(), st, ps}, 0n, c, k, m, x, Wt.Trees(Nil{}), z, u, B.One(m, x)):
-  (+fine, ((+or, +rm), (+pg, (+li, re)))) = sp
+  (+fine, ((+or, (+rm, _)), (+pg, (+li, re)))) = sp
   +wd = {Sh.wide(y, ly) : Sh.Wide(y)}
   +ol = {rested.of(y, x, re) : Gc.And({N.Space.old(x) == Rt.Layout.old(y) : Nat}, {Sh.Start(x) == Rt.Layout.start(y) : Nat})}
   +w = {(rm, Unit{}) : No.Watches(None{}, c, k, Nil{}, Nil{}, m, Nil{}, x)}

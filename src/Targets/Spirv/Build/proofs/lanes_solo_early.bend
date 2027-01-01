@@ -116,7 +116,7 @@ def went(+p: Nat, +start: Bool, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.St
       +a = same.turn(N.Prog.two(g), vs, cs, ws, cs1, e, b)
       lift(p, start, d, g, fx, s, o, xs, m, vs, cs, ws, cs1, Tn.loop.step(m, vs, cs, ws, cs1, r, e), a,
         go(m)(U32.sub(i, 1))(ws)(y)(cs1)(Tn.Asked(q))((%Tn.pred(i, i0) : Gc.Le(_, m); le))((f, (cpu, (n, (run, left)))))((%q0 : S.Control.is(cs1, 0, _); st))(kept)(c)(sized.move(N.Prog.two(g), cs, cs1, a, sz))(x))
-    case Tuple{f, Tuple{cpu, Tuple{_, Inr{Tuple{_, off}}}}}:
+    case Tuple{f, Tuple{cpu, Tuple{_, Inr{off}}}}:
       Inl{(ws, (y, (cs1, (q, (p, ((Equal.trans(Mst(), Tn.Loop(1n+m, vs, cs), Tn.Loop(m, ws, cs1), Some{Me.St{ws, cs1}}, Tn.loop.step(m, vs, cs, ws, cs1, r, e), Tn.loop.stop(m, ws, cs1, off)),
         (cpu, (st, (same.turn(N.Prog.two(g), vs, cs, ws, cs1, e, b), (c, (kept, K.le.refl(1n+p))))))), x))))))}
 

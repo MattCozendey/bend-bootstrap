@@ -264,8 +264,8 @@ def room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +b: Bool, 
 
 def told.check(ck: Maybe<&2, Ss.Call>, g: N.Prog, ks: S.Cells, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +e: Nat, +m: Q.Sim(b, r, N.Prog.two(g), v, u), h: N.Check.told(ck, g, ks, v, e)) -> N.Check.told(ck, g, ks, u, e):
   match ck g ks m h:
-    case None{} _ _ _ _:
-      Unit{}
+    case None{} N.Prog{_, _, _, _, _, _} S.Cells{_, _, _, _} _ h0:
+      h0
     case Some{_} N.Prog{_, +n, +y, _, +two, +ms} S.Cells{+k, _, _, _} +m Tuple{+t, Tuple{a, Tuple{c, d}}}:
       (t, (Q.link(b, r, two, v, u, 62n, S.Bytes(t), m, {==}, {==}, a), (c, Co.words1(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), k, Rt.Layout.old(y)), v, u, Q.memory(b, r, two, v, u, m), Lw.Marked(n, ms), Rt.Layout.old(y), d))))
 

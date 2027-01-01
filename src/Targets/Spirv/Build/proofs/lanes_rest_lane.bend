@@ -16,6 +16,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/writes.bend as Wr
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
@@ -124,8 +125,8 @@ def unread(+last: Bool, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{a}:
-      Inr{right(3n, w, v, x, 0, 3n, e, a)}
+    case Inr{Tuple{a, c}}:
+      Inr{(right(3n, w, v, x, 0, 3n, e, a), N.unasked.same(w, v, x, Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Wr.Read.at(m, 0), Mm.Buffers.at(x, 0), Mm.Buffers.at(v, 0), e), c))}
 
 # What the lane does
 # ------------------
