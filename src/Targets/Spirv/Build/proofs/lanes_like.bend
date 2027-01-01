@@ -49,8 +49,12 @@ def Mems(+n: Nat, +hs: Hs(), +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
   Sa.All(~Sa.Late, ~Sa.Mem, Sa.Late{hs, m, v}, n)
 
 # While the lane asks for pages of the memory, it has as many as the model
-def Even(+m: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Sa.Alt(F.Size.same(m, v, 1), {(F.Asked(v) && U32.is_eq(Sv.Spirv.control(v, 3), 1)) == False{} : Bool})
+def Even(host: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  match host:
+    case True{}:
+      Sa.Alt(F.Size.same(m, v, 1), {(F.Asked(v) && U32.is_eq(Sv.Spirv.control(v, 3), 1)) == False{} : Bool})
+    case False{}:
+      Unit
 
 # what no step changes
 def Fixed(+two: Nat, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
@@ -61,7 +65,7 @@ def Mats(+n: Nat, +hs: Hs(), +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
   K.P2(Mems(n, hs, m, v), K.P2({Sa.Words.of(Mm.Buffers.at(m, 2)) == Sa.Words.of(Mm.Buffers.at(v, 2)) : Sa.Ws()}, Sa.Lesses(m, v)))
 
 def Sim(+host: Bool, +two: Nat, +n: Nat, +waits: Bool, +hs: Hs(), +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  K.P2(Words(two, F.Asked(v), waits, m, v), K.P2(K.P2(F.Pages.like(host, m, v), Even(m, v)), K.P2(Mats(n, hs, m, v), Fixed(two, n, m, v))))
+  K.P2(Words(two, F.Asked(v), waits, m, v), K.P2(K.P2(F.Pages.like(host, m, v), Even(host, m, v)), K.P2(Mats(n, hs, m, v), Fixed(two, n, m, v))))
 
 # One word
 # --------

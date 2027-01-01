@@ -227,4 +227,4 @@ def sim(+host: Bool, +two: Nat, +n: Nat, +hs: L.Hs(), +x: U32, +m: Mm.Buffers, +
   (mt, +fx) = h2
   +ew = {Lr.asked.is(w, 0, y) : {F.Asked(w) == False{} : Bool}}
   ((%Equal.sym(Bool, F.Asked(w), False{}, ew) : L.Words(two, _, True{}, z, w); control(two, x, m, v, z, w, k, z0, z4, z5, y, w4, w5, (%as : L.Words(two, _, False{}, m, v); ws), w1, w2, w3)),
-    ((pg, Lr.even.no(z, w, ew)), (mats(two, n, hs, m, z, w, s0, t1, t2, l1, l2, Lr.mats(two, n, hs, m, v, w, Lr.fixed.size(two, n, m, v, fx), Lr.fixed.big(two, n, m, v, fx), mt, w3, g1, g2, st)), Fs.fixed(two, n, m, z, w, a3, s0, e1, Lr.fixed(two, n, m, v, w, b3, fx)))))
+    ((pg, Lr.even.no(host, z, w, ew)), (mats(two, n, hs, m, z, w, s0, t1, t2, l1, l2, Lr.mats(two, n, hs, m, v, w, Lr.fixed.size(two, n, m, v, fx), Lr.fixed.big(two, n, m, v, fx), mt, w3, g1, g2, st)), Fs.fixed(two, n, m, z, w, a3, s0, e1, Lr.fixed(two, n, m, v, w, b3, fx)))))

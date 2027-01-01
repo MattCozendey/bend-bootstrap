@@ -313,12 +313,14 @@ def pages.like(host: Bool, +m: Mm.Buffers, +z: Mm.Buffers, +v: Mm.Buffers, +s1: 
     case False{} Tuple{a, b}:
       (word.to(m, z, v, 34, e4, a), word.to(m, z, v, 38, e8, b))
 
-def even(+m: Mm.Buffers, +z: Mm.Buffers, +v: Mm.Buffers, +s1: F.Size.same(m, z, 1), h: L.Even(m, v)) -> L.Even(z, v):
-  match h:
-    case Inl{a}:
+def even(host: Bool, +m: Mm.Buffers, +z: Mm.Buffers, +v: Mm.Buffers, +s1: F.Size.same(m, z, 1), h: L.Even(host, m, v)) -> L.Even(host, z, v):
+  match host h:
+    case True{} Inl{a}:
       Inl{size.to(m, z, 1, W.Size(v, 1), s1, a)}
-    case Inr{b}:
+    case True{} Inr{b}:
       Inr{b}
+    case False{} _:
+      Unit{}
 
 def less(+m: Mm.Buffers, +z: Mm.Buffers, +v: Mm.Buffers, +b: U32, +s: F.Size.same(m, z, b), h: Sa.Less(m, v, b)) -> Sa.Less(z, v, b):
   (+p, h1) = h
@@ -353,7 +355,7 @@ def sim(+host: Bool, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +ws: List<&2
   +n0 = {Lo.size(ws, m, z, 0, h) : F.Size.same(m, z, 0)}
   +n1 = {Lo.size(ws, m, z, 1, h) : F.Size.same(m, z, 1)}
   +n2 = {Lo.size(ws, m, z, 2, h) : F.Size.same(m, z, 2)}
-  (words(Sl.Slice.size(two), ws, m, z, v, F.Asked(v), waits, h, ok, z0, a), ((pages.like(host, m, z, v, n1, n2, Lo.other(ws, m, z, 0, 34, h, {==}), Lo.other(ws, m, z, 0, 38, h, {==}), b1), even(m, z, v, n1, b2)),
+  (words(Sl.Slice.size(two), ws, m, z, v, F.Asked(v), waits, h, ok, z0, a), ((pages.like(host, m, z, v, n1, n2, Lo.other(ws, m, z, 0, 34, h, {==}), Lo.other(ws, m, z, 0, 38, h, {==}), b1), even(host, m, z, v, n1, b2)),
     (mats(n, hs, m, z, v, lows.at(ws, m, z, 1, h, {==}), lows.at(ws, m, z, 2, h, {==}), n0, n1, n2, c), fixed(two, n, m, z, v, lows.at(ws, m, z, 3, h, {==}), n0, e1, d))))
 
 # no word of ws is the word j

@@ -303,8 +303,12 @@ def fixed.big(+two: Nat, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, h: L.Fixed(two
   (a, _) = h4
   a
 
-def even.no(+m: Mm.Buffers, +w: Mm.Buffers, e: {F.Asked(w) == False{} : Bool}) -> L.Even(m, w):
-  Inr{(%Equal.sym(Bool, F.Asked(w), False{}, e) : {(_ && U32.is_eq(Sv.Spirv.control(w, 3), 1)) == False{} : Bool}; {==})}
+def even.no(host: Bool, +m: Mm.Buffers, +w: Mm.Buffers, e: {F.Asked(w) == False{} : Bool}) -> L.Even(host, m, w):
+  match host:
+    case True{}:
+      Inr{(%Equal.sym(Bool, F.Asked(w), False{}, e) : {(_ && U32.is_eq(Sv.Spirv.control(w, 3), 1)) == False{} : Bool}; {==})}
+    case False{}:
+      Unit{}
 
 # LEMMA. The model makes no step
 def rest(+host: Bool, +most: U32, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), u: N.Unread(waits, v, w), p: N.Break.puts(v, w, two), a: F.Answers(host, most, v, w), h: L.Sim(host, two, n, waits, Con{w, hs}, m, v)) ->
@@ -326,4 +330,4 @@ def rest(+host: Bool, +most: U32, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(),
   (mt, +fx) = h2
   +ew = {asked.is(w, 0, y) : {F.Asked(w) == False{} : Bool}}
   ((%Equal.sym(Bool, F.Asked(w), False{}, ew) : L.Words(two, _, waits, m, w); control(two, waits, m, v, w, z, y, (%asked.is(v, 0, z) : L.Words(two, _, waits, m, v); ws), u, w1, w2, w3)),
-    ((pages.like(host, most, m, v, w, z, pg, a), even.no(m, w, ew)), (mats(two, n, hs, m, v, w, fixed.size(two, n, m, v, fx), fixed.big(two, n, m, v, fx), mt, w3, g1, g2, st), fixed(two, n, m, v, w, b3, fx))))
+    ((pages.like(host, most, m, v, w, z, pg, a), even.no(host, m, w, ew)), (mats(two, n, hs, m, v, w, fixed.size(two, n, m, v, fx), fixed.big(two, n, m, v, fx), mt, w3, g1, g2, st), fixed(two, n, m, v, w, b3, fx))))
