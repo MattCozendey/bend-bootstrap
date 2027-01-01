@@ -573,6 +573,10 @@ W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.b
     Why  Counterexample without it: the lane 1 waits for the id X, which the task of the lane 2 owns, and the word 2 of X is 3 from before. Each old clause holds.
          The lane 1 finds the 3 and gives up: it writes 1 into its flag of X. But N.Flags.now wants 0 in both flags of an id that is owned, so After.law of the way leaves is false there.
     Held Record.flags writes 0 into the words before an offer is shown, also in a used slot. A result is written in the turn in which the task ends, and the other half at the start of the next one. The first task owns nothing.
+ W3 Ca.Next.law (lanes_solo_call.bend), one turn of the first module behind a call, which was open: THREE MORE PREMISES, each of them known where the law is used. Stands has one more clause.
+    new  The frames fit in 32 bits (Ac.Fits), the program is in the buffer 3 (B.Code.there), and the control is placed (S.Placed). Stands and Fresh of lanes_solo_call.bend, and the premises of Behind.law of lanes_call_law.bend, say B.Code.there too.
+    Why  Counterexample: a state right at a call, with an empty buffer 3. Each clause of the old premises holds, for none speaks of the buffer 3. The turn reads no instruction, so it gives no state, and the law asks for one.
+    Held The dispatch before it has the program from X.Coded (lanes_x2_dispatch.bend). A turn and the host write nothing in the buffer 3, so the next dispatch has it too.
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
