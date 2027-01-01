@@ -1,0 +1,38 @@
+GUARD: Asked.law of lanes_hops_asked.bend (package 22)
+
+GAP 1 (the law text is false)
+  LAW     Asked.law
+  TEXT    lanes_hops_asked.bend, Asked.law: one premise more, behind Regs.start(l, Bl.Lane.state(p, h)):
+            Fits(l, x, s)
+          with these defs (now in lanes_hops_asked_case.bend, judged: 9 found, 0 refused, 0 unknown; please move them to lanes_hops_asked.bend):
+            def Slack(x: Ss.Fix) -> Nat:            Rt.Layout.slack of the layout of x
+            def Past(+n: Nat, +slack: Nat) -> Nat:  Nat.add(1024n, Nat.add(slack, Nat.add(Nt.Nat.half(n), n)))
+            def Fits(l: Nat, +x: Ss.Fix, +s: S.Space) -> Data:
+              match l:
+                case 0n:
+                  Gc.Le(Ss.Fix.max(x), N.Pages.all())
+                case 1n+_:
+                  Gc.And(Gc.Le(Ss.Fix.max(x), N.Pages.all()), Gc.Lt(Nat.add(Past(Nat.sub(N.Space.last(s), N.Space.old(s)), Slack(x)), N.Space.last(s)), Q.times2(29n, 1n)))
+  WHY     Asked wants a high half of 0: an address below 2^29 words (Ad.Low). Two cases break it. The step from the word to False is judged (wide and ends of lanes_hops_asked_case.bend); how a run gets to the word is from reading.
+          A  a helper, register 3 (to). Rt.major of a collection of all the old space sets it to top + 2 * u + max(slack, half of the old space): a mark that may lie behind the memory. Take the real slack 65536 and a piece that ends at the page 65535: the mark is
+             2^29 or more, and Set.in is False. Register 5 (full) gets top + half of u + slack, with the same end.
+          B  the first lane, register 6 (end). Lane.tight allows 65536 pages. Then Rt.ensure may set the end to 2^29, and Set.in is False.
+  TRUE    B: Engine.is of lanes_turns.bend says {Hp.Eng.max(e) == N.Pages.all()} for the first lane and Gc.Le for a helper, and Lane.tight says that max(e) is that of x. So Stands gives this part.
+          A: the pages behind the pieces, Spare.pages(c) of lanes_now.bend, in Due.piece and its other uses: spare + k * piece + p <= 65535 pages. Its comment says that to and full stay below 2^32 by this room.
+             The numbers, with the slack 65536 (8 pages) and a piece of 64 >> c pages: what the mark needs behind the piece is 1.5 pieces + 8 pages + 1024 words. That is 104, 56, 32 and 20 pages for c = 0, 1, 2, 3, and 1024 words; the spare pages are 160, 80, 40 and 20.
+             For c = 3 it holds with the last page: 65535 pages and 1024 words are below 2^29. It is tight there: a greater slack or a smaller spare breaks it.
+  MAKERS  nobody writes a word more. Who uses Asked.law shows Fits: from Engine.is, and for a helper from the clause with Spare.pages, Piece.has and Space.last. Today nobody uses Asked.law.
+
+QUESTION 2 (not shown false: main decides)
+  LAW     Asked.law, and so the five laws of lanes_hops_asked_law.bend
+  TEXT    may the law say: Wn.Block(x, c), or the three runs pass Asked? (Wn is wrong_near.bend.) Nothing is changed until main says so.
+  WHY     Kept.next.law, Kr.kept and Kb.kept (lanes_kept_behind.bend) have that first case: when a step of the block of c is wrong in Flow, they say nothing of the run. Asked.law has no such case. So their path does not prove it there.
+  READ    A wrong step gets further than it seems: Code.jumps checks the name of a jump, but nobody checks the name of a frame (Code.push) or of a function (Op.fun), nor how many values they hold. So the run may go into a function of the runtime, with words
+          that are loaded from behind a cell, and no premise says what is there. I read the functions that can be reached so (the words are v, k or f, x, k or f, x, k, nil; k is a frame). Each goes wrong before it stores at a word that came from outside, or does
+          what Asked allows: a pointer is no address for eq, lt, plus and place. So I have no counterexample, and no proof.
+  COST    yes: the path of the brief goes on. Who uses the law has Goal of lanes_kept_next.bend, where this case is the first one, and ends there too.
+          no: one more law for the wrong case: a walk over the code of each function of the runtime and of each block, with what its words may be. It is a package of its own.
+
+OTHER   none so far
+MINE    five laws in lanes_hops_asked_law.bend, all open: Sets.law and Zero.law (a helper), Ends.law and Count.law (the first lane), Frames.law (each lane). FACT asked there makes the whole law, with Fits, from them.
+CLOSED  0 of 1. With GAP 1 in the text I know no other counterexample. I read for: the first lane, a helper, Rt.output, a call without words, a collection on the way, arrays.

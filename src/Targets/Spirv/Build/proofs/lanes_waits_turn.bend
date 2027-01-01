@@ -198,7 +198,7 @@ def holds(+k: Nat, +ts: Tasks(), +m: U32, +w: Mm.Buffers, +two: Nat, +e: U32, h:
 # ------------------------
 
 def wrote(+g: N.Prog, +k: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +l64: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +kp: F.Keep(g, k, cs, u, w), +mf: Re.Memory.fits(u)) -> Dr.Wrote(g, 1n+k, Nil{}, cs, u, w):
-  ((l64, ro), (kp, (Unit{}, (Unit{}, (Inl{({==}, ({==}, {==}))}, mf)))))
+  ((l64, ro), (kp, (Unit{}, (Unit{}, (({==}, ({==}, {==})), mf)))))
 
 def join(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +b: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +wr: Dr.Wrote(g, 1n+k, Nil{}, cs, u, w), +bu: Ro.Buf(g, 1n+k, Nil{}, Nil{}, Nil{}, cs, cs, u, w),
   +mv: Mw.Moved(N.Prog.two(g), 1n+k, u, w), +one: One(g, q, s, r, e, wd, k, b, cs, u, p, n, c), +ow: Al.Tasks.own(ix, N.All.tasks(b), 1n+k, T(g, q, s, r, e, wd), S.Said.ids(N.All.said(b)), cs, w), +out: Dc.Out(ix, g, q, s, r, e, wd, w0, 1n+k, b, cs, u, m, p, n, c), +ca: Calm(m, u, N.Prog.two(g), e, k), +he: Eh.Held(g, u, cs), md: Modes(g, b, cs, u, m, p, n, c)) -> Lc.On.with(ix, T(g, q, s, r, e, wd), 1n+k, w0, b, w, cs):

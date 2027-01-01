@@ -368,7 +368,7 @@ def words.of(w: Nt.Wd, +some: Bool, +x: Nt.Wd, +ys: Bl.Words(), +n: Lr.Nums, +tw
 
 def around.of(how: Isq.How, vs: Bl.Words(), +n: Lr.Nums, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +p: Nat, +g: Nt.Fn, +t: I.St, +oks: List<&2, Bool>, +ev: I.Env, +r: Nt.Res, go: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, r), h: Hj.Goal(how, n, two, d, v, d1, u)) -> Around(how, vs, two, d, v, d1, u):
   match how vs go:
-    case Isq.How.jump{_} _ _:
+    case Isq.How.jump{_, _} _ _:
       Unit{}
     case Isq.How.goto{+w, +some} Con{+x, +ys} Tuple{+es, _}:
       words.of(w, some, x, ys, n, two, d, v, d1, u, es, h)
@@ -385,7 +385,7 @@ def backs.of(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h
 
 def left.back(how: Isq.How, vs: Bl.Words(), +h: Nt.Fn, +xs: Bl.Words(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +ev: I.Env, +g: Nt.Fn, +p: Nat, +t: I.St, +oks: List<&2, Bool>, +r: Nt.Res, go: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, r), k: Go.Left(r, Go.Wish(xs, h)), ar: Around(how, vs, two, d, v, d1, u)) -> Tr.Backs(True{}, two, d, v):
   match how vs go:
-    case Isq.How.jump{_} +vs Tuple{_, +e}:
+    case Isq.How.jump{_, _} +vs Tuple{_, +e}:
       Empty.absurd(Tr.Backs(True{}, two, d, v), (%e : Go.Left(_, Go.Wish(xs, h)); k))
     case Isq.How.goto{+w, +some} Nil{} Tuple{_, +e}:
       Empty.absurd(Tr.Backs(True{}, two, d, v), (%e : Go.Left(_, Go.Wish(xs, h)); k))

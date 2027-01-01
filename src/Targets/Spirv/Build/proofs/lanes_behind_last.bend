@@ -34,6 +34,7 @@ import ./lanes_behind_jump.bend as Ju
 import ./lanes_jump_rest.bend as Jr
 import ./lanes_own_rule.bend as Os
 import ./lanes_next_turn.bend as Nx
+import ./lanes_behind_clean.bend as Cn
 
 def T() -> Tr.Act:
   Tr.Act.turn{}
@@ -41,9 +42,13 @@ def T() -> Tr.Act:
 def Base(a: Mt.Pose) -> Nat:
   Jr.Base(Nx.Pose.space(a))
 
+# the watched words of p are those before b
+def Spot(+p: Bl.Where, +b: Nat) -> Data:
+  Gc.And({Nat.add(Os.Where.list(p), S.Watch.words()) == b : Nat}, Cn.Clean(p))
+
 # hh: the forks since c. b: the end of the watched words
 def Res(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +b: Nat, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs()) -> Data:
-  Gc.Alt({hh == Nil{} : N.Halfs()}, Hp.Ex(Mt.Pose, d => Hp.Ex(S.Cells, cs => Hp.Ex(Bl.Where, p => Gc.And({Nat.add(Os.Where.list(p), S.Watch.words()) == b : Nat}, Nx.There(Kb.Rule(n9, x, p), last, g, x, l, d, cs, zh, vh))))))
+  Gc.Alt({hh == Nil{} : N.Halfs()}, Hp.Ex(Mt.Pose, d => Hp.Ex(S.Cells, cs => Hp.Ex(Bl.Where, p => Gc.And(Spot(p, b), Nx.There(Kb.Rule(n9, x, p), last, g, x, l, d, cs, zh, vh))))))
 
 def Fd(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs()) -> Data:
   Gc.Alt(Mt.Near(x, c), Res(n9, last, g, x, l, Base(c), zh, vh, hh))
@@ -104,7 +109,7 @@ def call.more(+n9: Nat, r: Tr.Acts(), +p: Nat, +q: Ck.Rule, +last: Bool, +g: N.P
     case Con{+a, +r} +j Tuple{Tuple{_, +o}, Tuple{Tuple{+on, _}, +fl}}:
       Inr{pl(Nx.before(a, r, Some{d}, q, last, g, x, l, c, cs, z, v, as, bs, zh, vh, hh, z2, u, hs, j, o, Tr.on.track(as, g, z, v, zh, vh, hh, on), fl, tr, al, s, (hs, Nx.next.fin(as, Con{a, r}, bs, g, x, l, c, cs, d, z, v, zh, vh, hh, z2, u, hs, j, on, nx))))}
 
-def cases(+n9: Nat, +p: Nat, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +le: Gc.Le(1n+Mt.Len(as), 1n+p), f: Loop(n9, p, last, g, x, l, zh, vh, hh), pl: Place(n9, q, last, g, x, l, c, cs, zh, vh, hh), +kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), h: Rl.Road(q, Nil{}, g, x, l, c, z, v, cs, as)) -> Fd(n9, last, g, x, l, c, zh, vh, hh):
+def cases(+n9: Nat, +p: Nat, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +le: Gc.Le(1n+Mt.Len(as), 1n+p), f: Loop(n9, p, last, g, x, l, zh, vh, hh), pl: Place(n9, q, last, g, x, l, c, cs, zh, vh, hh), +kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), sk: Nx.Stuck(q, last, l, g, z, v, as, zh, vh), h: Rl.Road(q, Nil{}, g, x, l, c, z, v, cs, as)) -> Fd(n9, last, g, x, l, c, zh, vh, hh):
   match h:
     case Inl{w}:
       Inl{w}
@@ -112,8 +117,8 @@ def cases(+n9: Nat, +p: Nat, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +
       call.past(n9, p, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, r, d, z2, u, hs, j, le, lt, tr, al, nx, f, kn)
     case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, Inr{+j}}, +lt}, Tuple{+tr, Tuple{+al, Tuple{Tuple{nx, _}, s}}}}}}}}}}}:
       call.more(n9, r, p, q, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, d, z2, u, hs, j, le, lt, tr, al, nx, s, f, pl, kn)
-    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, b}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, Tuple{_, +wy}}, s}}}}}}}}}}}:
-      Inr{pl(Nx.end(w, r, q, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, z2, u, hs, tr, y, al, s, wy, kn, a, b))}
+    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, Tuple{_, b}}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, Tuple{_, +wy}}, s}}}}}}}}}}}:
+      Inr{pl(Nx.end(w, r, q, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, z2, u, hs, tr, y, al, s, wy, kn, a, b, sk))}
 
 # The premises at one call
 # ------------------------
@@ -124,8 +129,14 @@ def Asks.law() -> Type:
     Nm.Fix.fine(x) -> Bl.Fix.lanes(x) -> Bl.Where.fine(p, zs) -> {Ss.Call.is_good(c) == True{} : Bool} -> {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), c), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == True{} : Bool} -> Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) -> Tr.On(as, g, z, v, zh, vh, hh) -> S.Control.is(vh, 0, 0) ->
       Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Gc.Alt({hh == Nil{} : N.Halfs()}, Nx.There(Kb.Rule(n9, x, p), last, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, cs, zh, vh)))
 
+# PREMISE: Stuck.law of ./lanes_next_turn.bend with the rule of ./lanes_kept_behind.bend, for a call that does not collect
+def Stuck.behind.law() -> Type:
+  @+n9: Nat -> @+last: Bool -> @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
+    Nm.Fix.fine(x) -> Bl.Fix.lanes(x) -> Bl.Where.fine(p, zs) -> {Ss.Call.is_good(c) == True{} : Bool} -> {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), c), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == False{} : Bool} -> Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) -> Nx.Flag(as, False{}, last, N.Prog.two(g), z, v) -> S.Control.is(vh, 0, 0) ->
+      Nx.Stuck(Kb.Rule(n9, x, p), last, l, g, z, v, as, zh, vh)
+
 def Laws() -> Type:
-  Tu.Turns.law() & (Br.Done.behind.law() & Asks.law())
+  Tu.Turns.law() & (Br.Done.behind.law() & (Asks.law() & (Stuck.behind.law() & Rw.New.law())))
 
 # a function can be used once, and the way may go through more calls than one
 def All(k: Nat) -> Type:
@@ -138,7 +149,7 @@ def All(k: Nat) -> Type:
 # The walk from there
 # -------------------
 
-def asked(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +a: Mt.Pose, +cs: S.Cells, +p: Bl.Where, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +eb: {Nat.add(Os.Where.list(p), S.Watch.words()) == Base(a) : Nat}, h: Gc.Alt(Mt.Near(x, a), Gc.Alt({hh == Nil{} : N.Halfs()}, Nx.There(Kb.Rule(n9, x, p), last, g, x, l, a, cs, zh, vh)))) -> Fd(n9, last, g, x, l, a, zh, vh, hh):
+def asked(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +a: Mt.Pose, +cs: S.Cells, +p: Bl.Where, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +eb: Spot(p, Base(a)), h: Gc.Alt(Mt.Near(x, a), Gc.Alt({hh == Nil{} : N.Halfs()}, Nx.There(Kb.Rule(n9, x, p), last, g, x, l, a, cs, zh, vh)))) -> Fd(n9, last, g, x, l, a, zh, vh, hh):
   match h:
     case Inl{w}:
       Inl{w}
@@ -147,17 +158,21 @@ def asked(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +a: Mt.Pose, +
     case Inr{Inr{t}}:
       Inr{Inr{(a, (cs, (p, (eb, t))))}}
 
-def place(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +a: Mt.Pose, +cs: S.Cells, +p: Bl.Where, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +eb: {Nat.add(Os.Where.list(p), S.Watch.words()) == Base(a) : Nat}) -> Place(n9, Kb.Rule(n9, x, p), last, g, x, l, a, cs, zh, vh, hh):
+def place(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +a: Mt.Pose, +cs: S.Cells, +p: Bl.Where, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +eb: Spot(p, Base(a))) -> Place(n9, Kb.Rule(n9, x, p), last, g, x, l, a, cs, zh, vh, hh):
   t => Inr{(a, (cs, (p, (eb, t))))}
 
 def at.if(b: Bool, +n9: Nat, +p: Nat, laws: Laws(), +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p0: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +le: Gc.Le(1n+Mt.Len(as), 1n+p), f: Loop(n9, p, last, g, x, l, zh, vh, hh),
-  +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p0, zs), +gd: {Ss.Call.is_good(d) == True{} : Bool}, +gi: Tu.Given(g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh), +kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), +on: Tr.On(as, g, z, v, zh, vh, hh), +st: S.Control.is(vh, 0, 0), +eb: {Nat.add(Os.Where.list(p0), S.Watch.words()) == Jr.Base(s) : Nat},
+  +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p0, zs), +gd: {Ss.Call.is_good(d) == True{} : Bool}, +gi: Tu.Given(g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh), +kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), +on: Tr.On(as, g, z, v, zh, vh, hh), +st: S.Control.is(vh, 0, 0), +fl: Nx.Flag(as, False{}, last, N.Prog.two(g), z, v), +eb: Spot(p0, Jr.Base(s)),
   +q: {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), d), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == b : Bool}) -> Fd(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, zh, vh, hh):
   match b laws q:
-    case True{} Tuple{_, Tuple{_, asks}} q:
+    case True{} Tuple{_, Tuple{_, Tuple{asks, _}}} q:
       asked(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb, asks(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(on)(st))
-    case False{} Tuple{turns, Tuple{done, _}} q:
-      cases(n9, p, Kb.Rule(n9, x, p0), last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as, zh, vh, hh, le, f, place(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb), kn, Br.by.call(turns, done, n9, Nil{}, g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh, fi, la, wf, {==}, gd, q, gi))
+    case False{} Tuple{turns, Tuple{done, Tuple{_, Tuple{stuck, news}}}} +q:
+      cases(n9, p, Kb.Rule(n9, x, p0), last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as, zh, vh, hh, le, f, place(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb), kn, stuck(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(fl)(st), Br.by.call(news, turns, done, n9, Nil{}, g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh, fi, la, wf, {==}, gd, q, gi))
+
+def clean.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, h: Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o)) -> Cn.Clean(p):
+  (+w, (_, (_, (_, (ti, _))))) = h
+  Cn.clean(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs, ti)
 
 def at(+n9: Nat, +p: Nat, laws: Laws(), +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +st: S.Control.is(vh, 0, 0), +le: Gc.Le(1n+Mt.Len(as), 1n+p), f: Loop(n9, p, last, g, x, l, zh, vh, hh), +he: Mt.Here(g, x, l, c, z, v, cs), +on: Ho.On(as, False{}, l, g, z, v, zh, vh, hh), +fl: Nx.Flag(as, False{}, last, N.Prog.two(g), z, v)) -> Fd(n9, last, g, x, l, c, zh, vh, hh):
   match c he:
@@ -168,8 +183,8 @@ def at(+n9: Nat, +p: Nat, laws: Laws(), +last: Bool, +g: N.Prog, +x: Ss.Fix, +l:
       %Equal.sym(Nt.Wd, w, N.Call.word(d, ws), ew) : Fd(n9, last, g, x, l, Mt.Pose{d, _, m, s, zs}, zh, vh, hh)
       %em : Fd(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), _, s, zs}, zh, vh, hh)
       at.if(Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), d), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))), n9, p, laws, last, g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh, le, f, fi, la, wf, gd,
-        ((sd, (fr, hw)), (Tr.on.track(as, g, z, v, zh, vh, hh, to), K.p2.snd(Tr.On(as, g, z, v, zh, vh, hh), Sy.Hosted(as, False{}, l, N.Prog.two(g), z, v), on))), (((bl, Bg.start(l, g, x, d, z, v, cs, s, p0, e, zs, ws, o, sd)), st), (on, fl)), to, st,
-        Jr.base.of(l, N.Prog.layout(g), cs, s, p0, Nx.where.of(g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, sd)), {==})
+        ((sd, (fr, hw)), (Tr.on.track(as, g, z, v, zh, vh, hh, to), K.p2.snd(Tr.On(as, g, z, v, zh, vh, hh), Sy.Hosted(as, False{}, l, N.Prog.two(g), z, v), on))), (((bl, Bg.start(l, g, x, d, z, v, cs, s, p0, e, zs, ws, o, sd)), st), (on, fl)), to, st, fl,
+        (Jr.base.of(l, N.Prog.layout(g), cs, s, p0, Nx.where.of(g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, sd)), clean.of(g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, sd)), {==})
 
 def loop(+n9: Nat, p: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +st: S.Control.is(vh, 0, 0), rs: All(p)) -> Loop(n9, p, last, g, x, l, zh, vh, hh):
   match p rs:

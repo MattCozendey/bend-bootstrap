@@ -57,10 +57,10 @@ def move.size(+two: Nat, +ws: List<&2, Lo.Low>, +v: Mm.Buffers, +w: Mm.Buffers, 
     ((p, (p, (((lt, s1), (lt, Equal.trans(Mu(), W.Size(w, 1), W.Size(v, 1), Some{U32.mul(p, 16384)}, Lo.size(ws, v, w, 1, h), s1))), (Oi.u32.le_refl(p), Equal.trans(Mu(), Me.Read(w, 0, 34), Me.Read(v, 0, 34), Some{p}, Fs.lows.off(ws, v, w, 34, h, o34), c34))))),
       ((Lo.size(ws, v, w, 2, h), Fs.lows.off(ws, v, w, 38, h, o38)), (Fs.lows.off(ws, v, w, 1, h, o1), c5))))
 
-def move.of(+two: Nat, +ws: List<&2, Lo.Low>, +v: Mm.Buffers, +w: Mm.Buffers, b: Dp.Both(v), +o: Pg.One(two, v), +z: S.Control.is(v, 0, 0), +z2: S.Control.is(w, 0, 0), +fw: Wk.Few(ws),
+def move.of(+two: Nat, +ws: List<&2, Lo.Low>, +v: Mm.Buffers, +w: Mm.Buffers, b: Ps.Exact(v), +o: Pg.One(two, v), +z: S.Control.is(v, 0, 0), +z2: S.Control.is(w, 0, 0), +fw: Wk.Few(ws),
   +o1: Fs.Off(ws, 1), +o34: Fs.Off(ws, 34), +o38: Fs.Off(ws, 38), +c5: S.Control.is(w, 5, 0), +h: Lo.Lows(ws, v, w)) -> Pg.Move(two, v, w):
-  ((+p, (+n, (+c, (+s, (+l, +e))))), (+q, (_, (_, +s2)))) = b
-  move.size(two, ws, v, w, p, U32.mul(q, 16384), l, c, (%e : {W.Size(v, 1) == Some{_} : Mu()}; s), s2, o, z, z2, fw, o1, o34, o38, c5, h)
+  ((+p, (+c, (+l, +s))), (+q, (_, (_, +s2)))) = b
+  move.size(two, ws, v, w, p, U32.mul(q, 16384), l, c, s, s2, o, z, z2, fw, o1, o34, o38, c5, h)
 
 # No bytes are asked for
 # ----------------------

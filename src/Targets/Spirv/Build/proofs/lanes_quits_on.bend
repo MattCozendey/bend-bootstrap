@@ -4,6 +4,7 @@
 # What ./lanes_quits_done.bend says of the save, and the state before the pass, make Moves of ./lanes_room_rest.bend: the lane writes the records of its offer and of its entries, the four links of ./lanes_quits_zones.bend and no cell.
 
 import Base
+import ./lanes_say.bend as Sy
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Shared/proofs/numop.bend as Q
@@ -47,6 +48,7 @@ import ./lanes_room.bend as Ro2
 import ./lanes_room_rest.bend as Rr2
 import ./lanes_quits_notes.bend as Qn
 import ./lanes_quits_recs.bend as Qr
+import ./lanes_quits_apart.bend as Qa
 import ./lanes_quits_task.bend as Qt
 import ./lanes_quits_thin.bend as Qh
 import ./lanes_quits_zones.bend as Qz
@@ -143,11 +145,11 @@ def Has(+g: N.Prog, +l: Nat, +zs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(
   Gc.And(Gc.And(N.Cells.real(N.Prog.layout(g), u, cs), M.Whole(u, 1)), Gc.And(Gc.And(Gc.Spots.has(N.Cells.notes(cs), id, S.Record.words()), N.Noted(S.Entries.ids(es), N.Cells.notes(cs))),
     Gc.And(Gc.And(Ls2.Once(Ls2.On(S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss))), {S.Nats.has(S.Said.ids(ss), id) == False{} : Bool}), Gc.And(N.Records.quiet(S.Tasks.wants(Qr.Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss), u), S.Link.is(u, N.Prog.two(g), G.At.mode(), G.Mode.many())))))
 
-def recs(+g: N.Prog, +l: Nat, +zs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +p: S.Point, +es: Es(), +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +b: U32, +u: Mm.Buffers, +w: Mm.Buffers, +hb: Qn.Bank(b), +sz: {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}, +mn: S.Note.is(w, id, U32.add(2, J.Other(b)), 3), +t: N.Turn, +fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, p, es, ys)), w, id), h: Has(g, l, zs, id, o, fs, p, es, ys, ss, cs, u)) ->
-  Gc.And(Re.Recs.now(Qr.Recs(id, es, b, w), cs, u, w), Gc.And(Al.Recs.right(Qr.Recs(id, es, b, w), l, S.All{Qr.Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, u, t, w), Gc.And(Re.Back.fine(l, g, Qr.Recs(id, es, b, w), Nil{}, cs, u), Re.Memory.fits(u)))):
+def recs(+g: N.Prog, +l: Nat, +zs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +p: S.Point, +es: Es(), +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +b: U32, +u: Mm.Buffers, +w: Mm.Buffers, +hb: Qn.Bank(b), +sz: {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}, +mn: S.Note.is(w, id, U32.add(2, J.Other(b)), 3), +t: N.Turn, +fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, p, es, ys)), w, id), h: Has(g, l, zs, id, o, fs, p, es, ys, ss, cs, u), +ap: Qa.Apart(S.Entries.ids(es), S.Tasks.wants(Qr.Bef(zs, id, o, fs, l, p, Nil{}, ys)))) ->
+  Gc.And(Re.Recs.now(Qr.Recs(id, es, b, w), cs, u, w), Gc.And(Al.Recs.right(Qr.Recs(id, es, b, w), l, S.All{Qr.Bef(zs, id, o, fs, l, p, Nil{}, ys), ss, ck}, u, t, w), Gc.And(Re.Back.fine(l, g, Qr.Recs(id, es, b, w), Nil{}, cs, u), Re.Memory.fits(u)))):
   match h:
     case Tuple{Tuple{+re, +wh}, Tuple{Tuple{+a, +n}, Tuple{Tuple{+k, +no}, Tuple{+rq, +mo}}}}:
-      (Qr.now(N.Prog.layout(g), cs, u, w, id, es, b, sz, re, wh, hb, a, n, mn), (Qr.right(zs, id, o, fs, l, p, es, ys, ss, ck, b, w, u, hb, k, no, rq, t, fo), (back(l, g, Qr.Recs(id, es, b, w), cs, u, mo), fits(u, Nl.pages(u, wh)))))
+      (Qr.now(N.Prog.layout(g), cs, u, w, id, es, b, sz, re, wh, hb, a, n, mn), (Qr.rights(zs, id, o, fs, l, p, es, ys, ss, ck, b, w, u, hb, k, no, rq, t, fo, ap), (back(l, g, Qr.Recs(id, es, b, w), cs, u, mo), fits(u, Nl.pages(u, wh)))))
 
 def Fine(+g: N.Prog, +l: Nat, +a: S.All, +cs: S.Cells, +rs: Re.Recs(), +u: Mm.Buffers, +w: Mm.Buffers, +t: N.Turn) -> Data:
   Gc.And(Re.Recs.now(rs, cs, u, w), Gc.And(Al.Recs.right(rs, l, a, u, t, w), Gc.And(Re.Back.fine(l, g, rs, Nil{}, cs, u), Re.Memory.fits(u))))
@@ -157,19 +159,36 @@ def last(+js: List<&2, U32>, +v: Mm.Buffers, +y: Mm.Buffers, +two: Nat, +id: Nat
     case Tuple{_, Tuple{_, mn}}:
       mn
 
+def half.of(+b: U32, h: Qn.Bank(b)) -> Gc.Alt({U32.add(2, b) == 2 : U32}, {U32.add(2, b) == 3 : U32}):
+  match h:
+    case Inl{a}:
+      Inl{(%Equal.sym(U32, b, 0, a) : {U32.add(2, _) == 2 : U32}; {==})}
+    case Inr{a}:
+      Inr{(%Equal.sym(U32, b, 1, a) : {U32.add(2, _) == 3 : U32}; {==})}
+
+def back.word(+js: List<&2, U32>, +v: Mm.Buffers, +y: Mm.Buffers, +two: Nat, +id: Nat, +es: Es(), +b: U32, h: Sw.Left(js, v, y, two, id, es, b)) -> S.Link.is(y, two, G.At.echo(), Sy.Back(id, b)):
+  match h:
+    case Tuple{Tuple{Tuple{a, _}, _}, _}:
+      a
+
+# LEMMA: the lane had nothing to say, and it owes now a half of the record that it worked for
+def owes(+g: N.Prog, +l: Nat, +zs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +p: S.Point, +es: Es(), +ys: Tasks(), +b: U32, +vu: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +y: Mm.Buffers,
+  hb: Qn.Bank(b), vw: S.View.of(u, l, N.Prog.two(g), vu), ec: S.Link.is(vu, N.Prog.two(g), G.At.echo(), 0), vy: S.View.of(w, l, N.Prog.two(g), y), lf: Sw.Left(Sw.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b)) -> Re.Echo.right(g, l, Qz.Links(), S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, p, Nil{}, ys)), u, w):
+  Inr{((vu, (vw, ec)), Inr{(id, (U32.add(2, b), (half.of(b, hb), (Qr.own.it(zs, id, o, fs, l, p, Nil{}, ys), (y, (vy, back.word(Sw.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b, lf)))))))})}
+
 def join(+g: N.Prog, +l: Nat, +a: S.All, +cs: S.Cells, +rs: Re.Recs(), +s: S.Space, +e: Nat, +nx: Nt.Wd, +vu: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers,
-  of: Ap.Of(N.Cells.lanes(cs), l, s), en: Ro2.Ends(l, s, e), pg: Mg.Paged(N.Prog.layout(g), Go.Space.regs(Ro2.Grown(s, e, nx))), ho: Ro2.Holds(vu, e), +vw: S.View.of(u, l, N.Prog.two(g), vu), ec: S.Link.is(vu, N.Prog.two(g), G.At.echo(), 0), k: Sa.Keeps(Re.Zones(g, l, cs, rs, Qz.Links(), Nil{}), u, w), +t: N.Turn, f: Fine(g, l, a, cs, rs, u, w, t)) ->
+  of: Ap.Of(N.Cells.lanes(cs), l, s), en: Ro2.Ends(l, s, e), pg: Mg.Paged(N.Prog.layout(g), Go.Space.regs(Ro2.Grown(s, e, nx))), ho: Ro2.Holds(vu, e), +vw: S.View.of(u, l, N.Prog.two(g), vu), ov: Re.Echo.right(g, l, Qz.Links(), S.Tasks.owns(N.All.tasks(a)), u, w), k: Sa.Keeps(Re.Zones(g, l, cs, rs, Qz.Links(), Nil{}), u, w), +t: N.Turn, f: Fine(g, l, a, cs, rs, u, w, t)) ->
   Rr2.Moves(g, l, rs, Qz.Links(), a, cs, s, e, nx, u, w, t):
   match f:
     case Tuple{rn, Tuple{rr, Tuple{bf, mf}}}:
-      ((of, (en, (pg, holds(vu, u, e, size.view(l, N.Prog.two(g), vu, u, vw), ho)))), ((k, (Qz.fine(), miss())), (rn, (rr, (Inr{(vu, (vw, ec))}, (bf, mf))))))
+      ((of, (en, (pg, holds(vu, u, e, size.view(l, N.Prog.two(g), vu, u, vw), ho)))), ((k, (Qz.fine(), miss())), (rn, (rr, (ov, (bf, mf))))))
 
 # LEMMA. mv: the room of the lane (Room.law of ./lanes_room.bend)
 def moves(+g: N.Prog, +l: Nat, +zs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +p: S.Point, +es: Es(), +ys: Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +b: U32, +s: S.Space, +e: Nat, +nx: Nt.Wd, +vu: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +y: Mm.Buffers,
   +hb: Qn.Bank(b), +of: Ap.Of(N.Cells.lanes(cs), l, s), +en: Ro2.Ends(l, s, e), +pg: Mg.Paged(N.Prog.layout(g), Go.Space.regs(Ro2.Grown(s, e, nx))), +ho: Ro2.Holds(vu, e), +vw: S.View.of(u, l, N.Prog.two(g), vu), +ec: S.Link.is(vu, N.Prog.two(g), G.At.echo(), 0),
-  +k: Sa.Keeps(Qz.Zones(g, l, cs, id, es, b, w), u, w), +vy: S.View.of(w, l, N.Prog.two(g), y), +lf: Sw.Left(Sw.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), +h: Has(g, l, zs, id, o, fs, p, es, ys, ss, cs, u), +t: N.Turn, +fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, p, es, ys)), w, id)) -> Rr2.Moves(g, l, Qr.Recs(id, es, b, w), Qz.Links(), S.All{Qr.Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, cs, s, e, nx, u, w, t):
+  +k: Sa.Keeps(Qz.Zones(g, l, cs, id, es, b, w), u, w), +vy: S.View.of(w, l, N.Prog.two(g), y), +lf: Sw.Left(Sw.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), +h: Has(g, l, zs, id, o, fs, p, es, ys, ss, cs, u), +t: N.Turn, +fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, p, es, ys)), w, id), +ap: Qa.Apart(S.Entries.ids(es), S.Tasks.wants(Qr.Bef(zs, id, o, fs, l, p, Nil{}, ys)))) -> Rr2.Moves(g, l, Qr.Recs(id, es, b, w), Qz.Links(), S.All{Qr.Bef(zs, id, o, fs, l, p, Nil{}, ys), ss, ck}, cs, s, e, nx, u, w, t):
   +two = N.Prog.two(g)
   +rs = {Qr.Recs(id, es, b, w) : Re.Recs()}
   +sz = {Rr.size.keeps(Qz.Zones(g, l, cs, id, es, b, w), u, w, 1, k, {==}) : {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}}
   +mn = said(l, two, y, w, id, U32.add(2, J.Other(b)), 3, vy, last(Sw.Calm(two), v, y, two, id, es, b, lf))
-  join(g, l, S.All{Qr.Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, cs, rs, s, e, nx, vu, u, w, of, en, pg, ho, vw, ec, k, t, recs(g, l, zs, id, o, fs, p, es, ys, ss, ck, cs, b, u, w, hb, sz, mn, t, fo, h))
+  join(g, l, S.All{Qr.Bef(zs, id, o, fs, l, p, Nil{}, ys), ss, ck}, cs, rs, s, e, nx, vu, u, w, of, en, pg, ho, vw, owes(g, l, zs, id, o, fs, p, es, ys, b, vu, u, w, v, y, hb, vw, ec, vy, lf), k, t, recs(g, l, zs, id, o, fs, p, es, ys, ss, ck, cs, b, u, w, hb, sz, mn, t, fo, h, ap))

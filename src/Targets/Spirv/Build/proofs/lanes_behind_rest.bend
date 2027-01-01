@@ -77,7 +77,8 @@ def size(+u: Mm.Buffers, +w: Mm.Buffers, +e: Sc.Buffer.same(u, w, 1)) -> {W.Size
 def zero(l: Nat, +g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), z: Ro.First.has(l, S.Control.is(u, 0, 0)), c: N.Counted(u), +k: Jl.Stays(g, l, Nil{}, cs, u, w)) -> Rs.Zero(l, u, w):
   match l z c k:
     case 0n z c +k:
-      (z, Qh.counted(u, w, Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(w, 0, 34), Jc.pages(0n, g, cs, u, w, ro, k)), size(u, w, one(g, 0n, cs, u, w, k)), c))
+      +e = {Equal.sym(Mu(), Me.Read(u, 0, 34), Me.Read(w, 0, 34), Jc.pages(0n, g, cs, u, w, ro, k)) : {Me.Read(w, 0, 34) == Me.Read(u, 0, 34) : Mu()}}
+      (z, (Qh.counted(u, w, e, size(u, w, one(g, 0n, cs, u, w, k)), c), e))
     case 1n+_ _ _ _:
       Unit{}
 

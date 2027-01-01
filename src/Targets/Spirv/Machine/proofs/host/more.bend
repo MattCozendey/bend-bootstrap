@@ -9,9 +9,9 @@
 #   first    in a helper: it stores nothing in the first word of the memory. The rule of a lane allows this store, since Rt.output makes it
 #   frames   when it makes a frame, or goes to a function with a last word that is a frame, the rule lets it load the flags of this frame
 #   marks    an operation with the mark of a def is at the depth 1
-#   sets     in a helper: it writes no function for the next input, each other register gets a high half that is 0, where the old space starts stays, and so does the count of the gaps
-#   ends     in the first lane: the end of the memory does not fall, and its high half is 0
-#   counts   what it stores in the word that counts the watched frames has a high half that is 0
+#   sets     it does not write where the space of the lane is (20, 25, 27 and 28). In a helper: it writes no function for the next input, each other register gets a high half that is 0. Where the old space starts stays, and so do the count of the gaps, the end of the memory and the counts of the pages (a helper has none of its own, and the host says 0 to it)
+#   ends     in the first lane: the end of the memory does not fall, its high half is 0, and it is the end of whole pages that the memory has. The old space starts where it did, or where the register 28 says. The gaps get 0. The next cell, the end of the nursery, and the two ends of the region that a collection moves get a high half that is 0
+#   counts   what it stores in the word that counts the watched frames, or in the last one of these words, has a high half that is 0
 #   stays    it is in the call still, and at the depth 1 not at the start of a function. Only for a turn inside a function
 #
 # low, host, marks and stays follow from the code and the rule. first, frames, sets, ends and counts are on the words that the turn has, so the run of Native must have the right ones: Asked of ../../../Link/proofs/asked.bend. A walk that needs none of these five asks for no words.
@@ -21,6 +21,7 @@ import ../../../Shader/impl.bend as Sh
 import ../../../Shader/proofs/meaning.bend as Me
 import ../../../Model/shared/memory.bend as Mm
 import ../../impl.bend as Ma
+import ../writes.bend as W
 import ../../../../shared/word.bend as Wo
 import ../run.bend as R
 import ../together.bend as T
@@ -186,20 +187,48 @@ def Marks(+vs: Vs(), +ws: Vs()) -> Bool:
 # The registers
 # -------------
 
-# the register with the number d (8 and more: where it is in control, in words of 64 bits) gets what x and h are
+# 14 is the end of the memory, 16 to 19 have the counts of the pages, 21 is where the old space starts, 22 the gaps
+def Stands(+r: U32) -> Bool:
+  (U32.is_eq(r, 14) || U32.is_lt(U32.sub(r, 16), 4)) || (U32.is_eq(r, 21) || U32.is_eq(r, 22))
+
+# where the nursery starts, the end of its room, where the first nursery starts, and where the old space goes when all of it is collected
+def Fixed(+r: U32) -> Bool:
+  (U32.is_eq(r, 20) || U32.is_eq(r, 25)) || (U32.is_eq(r, 27) || U32.is_eq(r, 28))
+
+# the register with the number d (8 to 28: where it is in control, in words of 64 bits) gets what x and h are
 def Set.one(+u: Mm.Buffers, d: Mu(), +x: Mu(), +h: Mu()) -> Bool:
   match d:
     case Some{+r}:
-      Bool.not(U32.is_eq(r, 15)) && (Is(h, 0) && Then(U32.is_eq(r, 21) || U32.is_eq(r, 22), Same(Me.Read(u, 0, U32.shln(r, 1n)), x)))
+      ((Bool.not(U32.is_eq(r, 15)) && U32.is_lt(r, 29)) && Bool.not(Fixed(r))) && (Is(h, 0) && Then(Stands(r), Same(Me.Read(u, 0, U32.shln(r, 1n)), x)))
     case None{}:
       False{}
 
 def Sets(+ws: Vs(), +u: Mm.Buffers) -> Bool:
   Then(Op.is(ws, Ma.Op.set{}), Set.one(u, Var(ws, Ma.PD()), Var(ws, Ma.XL()), Var(ws, Ma.XHi())))
 
-# the register 6, the end of the memory, is the words 28 and 29
+# x is the end, in bytes, of whole pages in a buffer of n words
+def Paged(n: Mu(), x: Mu()) -> Bool:
+  match n x:
+    case Some{+k} Some{+e}:
+      U32.is_eq(U32.and(e, 65535), 0) && U32.is_le(U32.shrn(e, 2n), k)
+    case _ _:
+      False{}
+
+# the two words from i on in control are x and h
+def Two(+u: Mm.Buffers, +i: U32, +x: Mu(), +h: Mu()) -> Bool:
+  Same(Me.Read(u, 0, i), x) && Same(Me.Read(u, 0, U32.add(i, 1)), h)
+
+# the register with the number d gets what x and h are. 14, the end of the memory, is the words 28 and 29
+def End.one(+u: Mm.Buffers, d: Mu(), +x: Mu(), +h: Mu()) -> Bool:
+  match d:
+    case Some{+r}:
+      Bool.not(Fixed(r)) && ((Then(U32.is_lt(U32.sub(r, 8), 3) || U32.is_eq(r, 12), Is(h, 0)) && Then(U32.is_eq(r, 14), Is(h, 0) && (Up(Me.Read(u, 0, 28), x) && Paged(W.Size(u, 1), x)))) &&
+        (Then(U32.is_eq(r, 21), Two(u, 42, x, h) || Two(u, 56, x, h)) && Then(U32.is_eq(r, 22), Is(x, 0) && Is(h, 0))))
+    case None{}:
+      False{}
+
 def Ends(+ws: Vs(), +u: Mm.Buffers) -> Bool:
-  Then(Op.is(ws, Ma.Op.set{}) && Is(Var(ws, Ma.PD()), 14), Is(Var(ws, Ma.XHi()), 0) && Up(Me.Read(u, 0, 28), Var(ws, Ma.XL())))
+  Then(Op.is(ws, Ma.Op.set{}), End.one(u, Var(ws, Ma.PD()), Var(ws, Ma.XL()), Var(ws, Ma.XHi())))
 
 # The word that counts the watched frames
 # ---------------------------------------
@@ -208,10 +237,14 @@ def Ends(+ws: Vs(), +u: Mm.Buffers) -> Bool:
 def High.at(a: Nat) -> U32:
   U32.add(U32.shln(U32.from_nat(a), 1n), 1)
 
+# the last one of the words that a lane keeps for its watched frames is so many words behind the one that counts them. It says how many words fewer a collection may keep
+def Last() -> Nat:
+  959n
+
 def Counts(c: Maybe<&2, Nat>, +ts: T.Touches(), +ws: Vs()) -> Bool:
   match c:
-    case Some{a}:
-      Then(Stores(ts, High.at(a)), Op.is(ws, Ma.Op.store{}) && Is(Var(ws, Ma.YHi()), 0))
+    case Some{+a}:
+      Then(Stores(ts, High.at(a)) || Stores(ts, High.at(Nat.add(Last(), a))), Op.is(ws, Ma.Op.store{}) && Is(Var(ws, Ma.YHi()), 0))
     case None{}:
       True{}
 

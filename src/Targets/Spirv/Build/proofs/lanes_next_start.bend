@@ -114,10 +114,10 @@ def Counts(+own: Maybe<&2, S.Own>, +es: Es(), +xs: Notes(), +ys: N.Halfs(), +v: 
 
 # what the call e gives its value to, whatever the forks of the way are
 def Joins(+own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es(), +xs: Notes(), +ys: N.Halfs(), +kd: Nat, +v: Mm.Buffers, +two: Nat) -> Type:
-  @+zs: Notes() -> {No.Halfs.len(ys) == No.Count(zs) : Nat} -> N.Noted.fine(zs, e, kd) -> N.Join.now(v, two, e, S.Call.is_own(own, e), Nx.Frames(own, e, es, app(xs, zs)))
+  @+zs: Notes() -> {No.Halfs.len(ys) == No.Count(zs) : Nat} -> N.Noted.fine(zs, e, kd) -> Gc.And(N.Join.now(v, two, e, S.Call.is_own(own, e), Nx.Frames(own, e, es, app(xs, zs))), N.Join.given(v, two, es))
 
 def words(+own: Maybe<&2, S.Own>, +e: Ss.Call, +w: Nt.Wd, +es: Es(), +xs: Notes(), +zs: Notes(), +ys: N.Halfs(), +v: Mm.Buffers, +two: Nat, +k: H.Mem(), +shown: H.Spots(), +s: S.Space, +len: {No.Halfs.len(ys) == No.Count(zs) : Nat}, c: Counts(own, es, xs, ys, v, two),
-  j: N.Join.now(v, two, e, S.Call.is_own(own, e), Nx.Frames(own, e, es, app(xs, zs))), r: N.Room.now(k, s, Nat.add(Nw.Many(Nx.Frames(own, e, es, xs)), No.Count(zs))),
+  j: Gc.And(N.Join.now(v, two, e, S.Call.is_own(own, e), Nx.Frames(own, e, es, app(xs, zs))), N.Join.given(v, two, es)), r: N.Room.now(k, s, Nat.add(Nw.Many(Nx.Frames(own, e, es, xs)), No.Count(zs))),
   +h: N.Watched.at(put(Nx.Frames(own, e, es, xs), S.Watched.noted(zs)), k, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, Nf.Len(S.Call.frames(e)))) -> Nx.Words(own, e, w, es, app(xs, zs), v, two, k, shown, s):
   match c:
     case Tuple{a, Tuple{b, d}}:

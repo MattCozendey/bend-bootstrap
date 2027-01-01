@@ -28,6 +28,8 @@ import ./lanes_boots_act.bend as A
 import ./lanes_boots.bend as B
 import ./lanes_solo_call.bend as Ca
 import ./lanes_call_quiet.bend as Cq
+import ./lanes_sole.bend as Ow
+import ./lanes_sole_start.bend as Oo
 
 def Program(+c: Ss.Call) -> List<&2, S.Task>:
   [S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}]
@@ -104,17 +106,24 @@ def Heard(+g: N.Prog, +b: Bool, +e: U32, +w: Nat, +w0: Nat, +us: Mm.Buffers) -> 
 
 # the words of the first lane that say that no question is open
 def Calm(+two: Nat, +us: Mm.Buffers) -> Data:
-  Gc.And(S.Control.is(us, 0, 0), Gc.And(Hp.Ex(U32, x => S.Control.is(us, 3, x)), Gc.And(S.Link.is(us, two, G.At.asks(), 0), Hp.Ex(U32, p => Gc.And(S.Link.is(us, two, G.At.short(), p), {U32.is_eq(p, 2) == False{} : Bool})))))
+  Gc.And(S.Control.is(us, 0, 0), Gc.And(Hp.Ex(U32, x => S.Control.is(us, 3, x)), Gc.And(S.Link.is(us, two, G.At.asks(), 0), Hp.Ex(U32, p => Gc.And(S.Link.is(us, two, G.At.short(), p), Gc.And({U32.is_eq(p, 2) == False{} : Bool}, Gc.Alt({U32.is_eq(p, 1) == False{} : Bool}, N.Pages.exact(us))))))))
 
 def asks(+two: Nat, +us: Mm.Buffers, h: Calm(two, us)) -> S.Link.is(us, two, G.At.asks(), 0):
   match h:
     case Tuple{_, Tuple{_, Tuple{+a, _}}}:
       a
 
+def pages(+us: Mm.Buffers, +p: U32, +md: U32, +cm: B.Calm.mode(md), h: Gc.Alt({U32.is_eq(p, 1) == False{} : Bool}, N.Pages.exact(us))) -> N.Question.pages.first(us, p, md):
+  match h:
+    case Inl{a}:
+      Inl{(a, (no.asked(md, cm), no.many(md, cm)))}
+    case Inr{e}:
+      Inr{e}
+
 def question(+two: Nat, +us: Mm.Buffers, +md: U32, +cm: B.Calm.mode(md), +lm: S.Link.is(us, two, G.At.mode(), md), h: Calm(two, us)) -> L.Question.open(us, two):
   match h:
-    case Tuple{+st, Tuple{Tuple{+x, +w3}, Tuple{+l0, Tuple{+p, Tuple{+ls, +np}}}}}:
-      (0, (x, (0, (p, (md, ((st, (w3, (l0, (ls, lm)))), ((np, Inl{({==}, ({==}, no.asked(md, cm)))}), Inl{{==}})))))))
+    case Tuple{+st, Tuple{Tuple{+x, +w3}, Tuple{+l0, Tuple{+p, Tuple{+ls, Tuple{+np, x1}}}}}}:
+      (0, (x, (0, (p, (md, ((st, (w3, (l0, (ls, lm)))), ((np, Inl{({==}, ({==}, no.asked(md, cm)))}), (Inl{{==}}, pages(us, p, md, cm, x1)))))))))
 
 # The state
 # ---------
@@ -122,9 +131,19 @@ def question(+two: Nat, +us: Mm.Buffers, +md: U32, +cm: B.Calm.mode(md), +lm: S.
 def Task(+i: Maybe<&2, N.Far>, +g: N.Prog, +e: U32, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers) -> Data:
   N.Task.goes.far(i, g, e, Nil{}, B.One(m, x), us, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}})
 
+# no lane owes a word
+def calm(k: Nat, +n: Lr.Nums, +two: Nat, +e: U32, +bs: Mm.Buffers, +ec: Oo.No(Ow.Owes(bs, two, e, 0n)), h: A.Quiet(k, n, two, e, bs)) -> Oo.Calm(1n+k, bs, two, e):
+  match k h:
+    case 0n _:
+      (ec, Unit{})
+    case 1n++l Tuple{Tuple{+v, Tuple{Tuple{+w, _}, Inl{Tuple{Tuple{+x, Tuple{+a, +b}}, _}}}}, r}:
+      (Oo.older(bs, 1n+l, two, v, e, x, w, a, b), calm(l, n, two, e, bs, ec, r))
+    case 1n++l Tuple{Tuple{+v, Tuple{Tuple{+w, _}, Inr{Tuple{_, Tuple{_, Tuple{+a, _}}}}}}, r}:
+      (Oo.free(bs, 1n+l, two, v, e, w, a), calm(l, n, two, e, bs, ec, r))
+
 def others(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers, +fine: S.Cells.fine(N.Prog.layout(g), B.One(m, x)), +real: Gc.And(N.Cells.real(N.Prog.layout(g), us, B.One(m, x)), Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), us, B.One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], N.Prog.layout(g)),
   +task: Task(i, g, e, c, m, x, us), +echo: S.Link.is(us, N.Prog.two(g), G.At.echo(), 0), +qu: A.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, us)) -> N.Others.now.far(i, N.Turn{g, q, s, r, e, w}, 1n, N.Alone(c, None{}), Program(c), B.One(m, x), us, 0, 0, 0):
-  (((fine, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{task}, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{echo}, lanes(63n, N.Turn{g, q, s, r, e, w}, g, c, m, x, e, us, qu))))))
+  (((fine, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{task}, Unit{}), ((Oo.sole(us, N.Prog.two(g), e, calm(63n, N.Prog.nums(g), N.Prog.two(g), e, us, Oo.first(us, N.Prog.two(g), e, echo), qu)), Unit{}), (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{echo}, lanes(63n, N.Turn{g, q, s, r, e, w}, g, c, m, x, e, us, qu))))))
 
 def memory(g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers, +md: U32, +cl: U32, +nm: {U32.is_eq(md, G.Mode.many()) == False{} : Bool}, +lg: S.Link.is(us, N.Prog.two(g), G.At.ground(), 0), +lh: S.Link.is(us, N.Prog.two(g), G.At.hole(), 0), +ll: S.Link.is(us, N.Prog.two(g), G.At.last(), 0), +lc: S.Link.is(us, N.Prog.two(g), G.At.class(), cl),
   +rest: N.Rested(N.Prog.layout(g), None{}, 0n, 0, x), +pages: N.Spaces.pages([S.Lane{0n, x}], N.Prog.layout(g)), +limits: N.Root.limits([S.Lane{0n, x}], N.Prog.layout(g), q, None{}), sp: N.Spare.kept(N.Prog.layout(g), m, md)) -> N.Memory.now(g, q, B.One(m, x), us, md, None{}):

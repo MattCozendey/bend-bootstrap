@@ -64,11 +64,11 @@ def size(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Bu
 # What the first lane says of itself
 # ----------------------------------
 
-def zero(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +ep: U32, +said: List<&2, Nat>, +u: Mm.Buffers, +w: Mm.Buffers, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, k: Write(g, l, cs, li, u, w), sa: Lc.Start.now(g, ep, said, cs, u, l, own, e, es), lo: N.Counted(u)) -> Rs.Zero(l, u, w):
-  match l k sa:
-    case 0n Tuple{+k, +mv} sa:
-      (St.status(g, ep, said, cs, u, own, e, es, sa), St.counted(N.Prog.two(g), u, w, mv, size(g, 0n, cs, li, u, w, k), lo))
-    case 1n+_ _ _:
+def zero(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +ep: U32, +said: List<&2, Nat>, +u: Mm.Buffers, +w: Mm.Buffers, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, k: Write(g, l, cs, li, u, w), mo: Ms.Many(l, N.Prog.two(g), u), sa: Lc.Start.now(g, ep, said, cs, u, l, own, e, es), lo: N.Counted(u)) -> Rs.Zero(l, N.Prog.two(g), u, w):
+  match l k mo sa:
+    case 0n Tuple{+k, +mv} mo sa:
+      ((St.status(g, ep, said, cs, u, own, e, es, sa), mo), (St.counted(N.Prog.two(g), u, w, mv, size(g, 0n, cs, li, u, w, k), lo), St.pages(N.Prog.two(g), u, w, mv)))
+    case 1n+_ _ _ _:
       Unit{}
 
 def up(l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, mv: Tt.Moved(two, l, u, w)) -> On.Up(l, u, w):
@@ -192,7 +192,7 @@ def join(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: 
   (+p0, +lb) = pl
   +a = {Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck) : S.All}
   +kd = {either(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, k, mv, mo, old(g, q, s, r, e, wd, l, w0, a, u, re), sa, h) : Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs)}
-  +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
+  +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, mo, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
   (close(i, g, q, s, r, e, wd, l, w0, a, w, cs, rr, kd), (cs, (kd, (xs, (ys, (ow, (cl, (es, ({==}, (place(g, cl, y, z, kf, p0), (lb, St.now(g, e, S.Said.ids(sd), cs, u, w, l, ow, cl, es, mv, sa))))))))))))
 
 def join.at(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +kf: {Me.At(U32, C.St.vs(z), G.KF(), 0) == Me.At(U32, C.St.vs(y), G.KF(), 0) : Maybe<&2, U32>},
@@ -202,7 +202,7 @@ def join.at(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w
   (+p0, +lb) = pl
   +a = {Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck) : S.All}
   +kd = {either(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, k, mv, mo, old(g, q, s, r, e, wd, l, w0, a, u, re), sa, h) : Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs)}
-  +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
+  +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, mo, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
   (close(i, g, q, s, r, e, wd, l, w0, a, w, cs, rr, kd), (kd, (xs, (ys, (ow, (cl, (es, ({==}, (place(g, cl, y, z, kf, p0), (lb, St.now(g, e, S.Said.ids(sd), cs, u, w, l, ow, cl, es, mv, sa)))))))))))
 
 # what the lane wrote, for each cells that the state can have

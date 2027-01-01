@@ -6,7 +6,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
-import ../../../../Shared/proofs/list_order.bend as Li
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Model/shared/memory.bend as Mm
@@ -43,11 +42,15 @@ def Stay(+two: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32) -> L.Sets():
   [L.Known{G.Me(), 0}, L.Known{G.Base(), 0}, L.Known{G.Rel(), Gr.U(Sl.Slice.links(two))}, L.Known{Ma.Two(), Gr.U(two)}, L.Known{G.Aside(), p}, L.Known{G.Bank(), Me.Bit(b)}, L.Known{G.Ent(), U32.from_nat(k)}, L.Known{G.Late.var(), lt}, L.Known{G.Flat(), 0}, L.Known{G.Fail(), 0}, L.Known{G.Goes(), 0}, L.Known{G.Again(), 0}, L.Known{G.Early.var(), ea}]
 
 # before Work.start. rv: the results that are there, q: whether it wants a stop, fr: what it may offer, pc: its pages
-def Later(+rv: U32, +q: Bool, +fr: U32, +pc: U32) -> L.Sets():
-  [L.Known{G.Stage(), 0}, L.Known{Ma.Run(), 1}, L.Known{G.Mode(), G.Mode.many()}, L.Known{G.Ready(), rv}, L.Known{G.Wish(), Me.Bit(q)}, L.Known{G.Allowed(), fr}, L.Known{G.Piece(), pc}]
+def Later(+k: Nat, +rv: U32, +q: Bool, +fr: U32, +pc: U32) -> L.Sets():
+  [L.Known{G.Stage(), 0}, L.Known{Ma.Run(), 1}, L.Known{G.Mode(), G.Mode.many()}, L.Known{G.Ready(), rv}, L.Known{G.Wish(), Me.Bit(q)}, L.Known{G.Allowed(), fr}, L.Known{G.Piece(), pc}, L.Known{G.Aged(), U32.from_nat(k)}]
 
 def Ready(+two: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +ws: Xs()) -> Data:
-  Gc.And(L.Room(ws), Gc.And(L.Has.all(Stay(two, b, p, k, lt, ea), ws), L.Has.all(Later(rv, q, fr, pc), ws)))
+  Gc.And(L.Room(ws), Gc.And(L.Has.all(Stay(two, b, p, k, lt, ea), ws), L.Has.all(Later(k, rv, q, fr, pc), ws)))
+
+# the same, when the entries are not as old as Top says: g is what Aged counts
+def Aged(+two: Nat, +b: Bool, +p: U32, +k: Nat, +g: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +ws: Xs()) -> Data:
+  Gc.And(L.Room(ws), Gc.And(L.Has.all(Stay(two, b, p, k, lt, ea), ws), L.Has.all(Later(g, rv, q, fr, pc), ws)))
 
 # Owner.start with the mode many
 # ------------------------------
@@ -114,18 +117,18 @@ def stay(+e: Lo.End, +two: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32, 
     L.keep(Stay(two, b, p, k, lt, ea), Before(k, fr, rv), Mets(), vs, r, {==}, {==}, h, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))),
     ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))
 
-def lists.of(+ws: Xs(), +rv: U32, +q: Bool, +fr: U32, +pc: U32, +e: Lo.End, +a: L.Has.all([L.Known{G.Stage(), 0}, L.Known{G.Ready(), rv}], ws), +m: L.Has.all([L.Known{Ma.Run(), Me.Bit(Ow.End.runs(e))}, L.Known{G.Mode(), Lo.End.mode(e, G.Mode.many())}], ws), +o: L.Has.all(Ow.Others(e, pc, fr, 0), ws), kd: Modes(e, q), sa: Same(e, fr, pc)) -> L.Has.all(Later(rv, q, fr, pc), ws):
+def lists.of(+ws: Xs(), +k: Nat, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +e: Lo.End, +a: L.Has.all([L.Known{G.Stage(), 0}, L.Known{G.Ready(), rv}, L.Known{G.Aged(), U32.from_nat(k)}], ws), +m: L.Has.all([L.Known{Ma.Run(), Me.Bit(Ow.End.runs(e))}, L.Known{G.Mode(), Lo.End.mode(e, G.Mode.many())}], ws), +o: L.Has.all(Ow.Others(e, pc, fr, 0), ws), kd: Modes(e, q), sa: Same(e, fr, pc)) -> L.Has.all(Later(k, rv, q, fr, pc), ws):
   match a m o kd sa:
-    case Tuple{+a0, Tuple{+a1, _}} Tuple{+m0, Tuple{+m1, _}} Tuple{+o0, Tuple{+o1, Tuple{+o2, _}}} Tuple{Tuple{+k0, +k1}, +k2} Tuple{+s0, +s1}:
-      (a0, ((%k0 : Bt.Vars.has(ws, Ma.Run(), Me.Bit(_)); m0), ((%k1 : Bt.Vars.has(ws, G.Mode(), _); m1), (a1, ((%k2 : Bt.Vars.has(ws, G.Wish(), _); o2), ((%s0 : Bt.Vars.has(ws, G.Allowed(), _); o1), ((%s1 : Bt.Vars.has(ws, G.Piece(), _); o0), Unit{})))))))
+    case Tuple{+a0, Tuple{+a1, Tuple{+a2, _}}} Tuple{+m0, Tuple{+m1, _}} Tuple{+o0, Tuple{+o1, Tuple{+o2, _}}} Tuple{Tuple{+k0, +k1}, +k2} Tuple{+s0, +s1}:
+      (a0, ((%k0 : Bt.Vars.has(ws, Ma.Run(), Me.Bit(_)); m0), ((%k1 : Bt.Vars.has(ws, G.Mode(), _); m1), (a1, ((%k2 : Bt.Vars.has(ws, G.Wish(), _); o2), ((%s0 : Bt.Vars.has(ws, G.Allowed(), _); o1), ((%s1 : Bt.Vars.has(ws, G.Piece(), _); o0), (a2, Unit{}))))))))
 
-def lists(+e: Lo.End, +two: Nat, +k: Nat, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +vs: Xs(), +r: L.Room(vs), +en: {Many(e) == True{} : Bool}, +kd: Modes(e, q), h: L.Has.all([L.Known{Ma.Run(), 1}, L.Known{G.Mode(), G.Mode.many()}, L.Known{G.Wish(), 0}, L.Known{G.Piece(), pc}], vs)) -> L.Has.all(Later(rv, q, fr, pc), At(e, two, vs, k, fr, rv)):
+def lists(+e: Lo.End, +two: Nat, +k: Nat, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +vs: Xs(), +r: L.Room(vs), +en: {Many(e) == True{} : Bool}, +kd: Modes(e, q), h: L.Has.all([L.Known{Ma.Run(), 1}, L.Known{G.Mode(), G.Mode.many()}, L.Known{G.Wish(), 0}, L.Known{G.Piece(), pc}], vs)) -> L.Has.all(Later(k, rv, q, fr, pc), At(e, two, vs, k, fr, rv)):
   match h:
     case Tuple{+h0, Tuple{+h1, Tuple{+h2, Tuple{+h3, _}}}}:
       +us = Before(k, fr, rv)
       +r1 = {L.room.puts(us, vs, r) : L.Room(De.Met(vs, U32.from_nat(k), fr, rv))}
       +ms = De.Met(vs, U32.from_nat(k), fr, rv)
-      lists.of(At(e, two, vs, k, fr, rv), rv, q, fr, pc, e, Ow.vars([L.Known{G.Stage(), 0}, L.Known{G.Ready(), rv}], e, two, ms, r1, (L.look(us, vs, G.Stage(), r, {==}), (L.look(us, vs, G.Ready(), r, {==}), Unit{})), ({==}, ({==}, Unit{}))),
+      lists.of(At(e, two, vs, k, fr, rv), k, rv, q, fr, pc, e, Ow.vars([L.Known{G.Stage(), 0}, L.Known{G.Ready(), rv}, L.Known{G.Aged(), U32.from_nat(k)}], e, two, ms, r1, (L.look(us, vs, G.Stage(), r, {==}), (L.look(us, vs, G.Ready(), r, {==}), (L.look(us, vs, G.Aged(), r, {==}), Unit{}))), ({==}, ({==}, ({==}, Unit{})))),
         Ow.runs(e, two, ms, G.Mode.many(), r1, L.knows(us, vs, Ma.Run(), 1, r, {==}, h0), L.knows(us, vs, G.Mode(), G.Mode.many(), r, {==}, h1)),
         Ow.others(e, two, ms, pc, fr, 0, r1, L.knows(us, vs, G.Piece(), pc, r, {==}, h3), L.look(us, vs, G.Allowed(), r, {==}), L.knows(us, vs, G.Wish(), 0, r, {==}, h2)), kd, same(e, fr, pc, en))
 

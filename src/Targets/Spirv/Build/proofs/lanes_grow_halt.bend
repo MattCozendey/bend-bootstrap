@@ -331,12 +331,12 @@ def epoch(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(True{
       (e, (x, (Q.link(True{}, r, two, v, u, 47n, e, s, {==}, {==}, a), (Q.link(True{}, r, two, v, u, 127n, x, s, {==}, {==}, b), (c, (y, (Q.link(True{}, r, two, v, u, 124n, y, s, {==}, {==}, d), n)))))))
 
 def Links(+v: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(S.Link.is(v, two, G.At.park(), 0), Gc.And(S.Link.is(v, two, 44, 0), Gc.And(S.Link.is(v, two, 45, 0), N.Epoch.stops(v, two))))
+  N.Stop.links(v, two)
 
 def links(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(True{}, r, two, v, u), h: Links(v, two)) -> Links(u, two):
   match h:
-    case Tuple{a, Tuple{b, Tuple{c, d}}}:
-      (Q.link(True{}, r, two, v, u, 119n, 0, s, {==}, {==}, a), (Q.link(True{}, r, two, v, u, 44n, 0, s, {==}, {==}, b), (Q.link(True{}, r, two, v, u, 45n, 0, s, {==}, {==}, c), epoch(r, two, v, u, s, d))))
+    case Tuple{a, Tuple{b, Tuple{c, Tuple{Tuple{Tuple{+x, Tuple{x1, x2}}, y}, d}}}}:
+      (Q.link(True{}, r, two, v, u, 119n, 0, s, {==}, {==}, a), (Q.link(True{}, r, two, v, u, 44n, 0, s, {==}, {==}, b), (Q.link(True{}, r, two, v, u, 45n, 0, s, {==}, {==}, c), (((x, (Q.link(True{}, r, two, v, u, 20n, x, s, {==}, {==}, x1), x2)), Q.link(True{}, r, two, v, u, 21n, 0, s, {==}, {==}, y)), epoch(r, two, v, u, s, d)))))
 
 # the lane u stands for the walk, which is at g
 def Stands(+two: Nat, +j: Nat, +nx: Bool, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +u: Mm.Buffers, +g: Mm.Buffers) -> Data:
@@ -490,7 +490,7 @@ def New.at(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.
 def New(+r: Q.Host, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots()) -> Data:
   New.at(g, q, c, ck, u, x, z, Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la), ps)
 
-def new(+r: Q.Host, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots(), +o: Mm.Buffers, a: Gc.And(N.Scan.none(o, N.Prog.two(g)), N.Halted.at(g, q, c, ck, x, o, ps)), d: S.Cpu.stands(z, u), f: Links(u, N.Prog.two(g)), w: Went(N.Prog.two(g), Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la), x, z, o, u)) -> New(r, g, q, c, ck, u, x, z, j, la, ps):
+def new(+r: Q.Host, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots(), +o: Mm.Buffers, a: Gc.And(N.Calls.in(o, N.Prog.two(g)), N.Halted.at(g, q, c, ck, x, o, ps)), d: S.Cpu.stands(z, u), f: Links(u, N.Prog.two(g)), w: Went(N.Prog.two(g), Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la), x, z, o, u)) -> New(r, g, q, c, ck, u, x, z, j, la, ps):
   match w:
     case Tuple{+t, Tuple{b, Tuple{e, Tuple{y, k}}}}:
       (o, (t, (a, (b, ((d, (e, f)), (Inl{y}, k))))))

@@ -82,7 +82,7 @@ def passes(c: Ss.Call, +bs: S.Blocks(), +d: Ss.Call, o: Th.Goes.over(c, d)) -> S
 # LEMMA
 def hop(+bs: S.Blocks(), +c: Ss.Call, +d: Ss.Call, h: Mt.Hop(bs, c, d)) -> S.There(bs, c):
   match h:
-    case Inl{Tuple{+i, Tuple{+u, Tuple{Tuple{Tuple{e, _}, _}, _}}}}:
+    case Inl{Tuple{+i, Tuple{+u, Tuple{Tuple{Tuple{Tuple{e, _}, _}, _}, _}}}}:
       there(c, bs, runs(i, Ss.Call.step(bs, c), bs, u, e))
     case Inr{Tuple{_, o}}:
       passes(c, bs, d, o)

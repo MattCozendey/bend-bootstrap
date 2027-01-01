@@ -91,7 +91,7 @@ def Frames(+own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +xs: Lis
 # k: the word of the frames of e. v: the slice as the lane saves it, ks: the shown cells
 def Words(+own: Maybe<&2, S.Own>, +e: Ss.Call, +k: Nt.Wd, +fs: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +v: Mm.Buffers, +two: Nat, +m: H.Mem(), +ks: H.Spots(), +s: S.Space) -> Data:
   Gc.And(Gc.And(N.Entries.count(v, two, S.Own.count(own), fs), Gc.And(S.Link.is(v, two, 20, Gr.U(N.Task.count(own, fs, xs))), Gc.And(S.Own.at(own, v, two), S.Offers.at(fs, v, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))))),
-    Gc.And(Gc.And(N.Join.now(v, two, e, S.Call.is_own(own, e), Frames(own, e, fs, xs)), N.Room.now(m, s, N.Task.count(own, fs, xs))),
+    Gc.And(Gc.And(Gc.And(N.Join.now(v, two, e, S.Call.is_own(own, e), Frames(own, e, fs, xs)), N.Join.given(v, two, fs)), N.Room.now(m, s, N.Task.count(own, fs, xs))),
       Gc.And(S.Watched.at(Frames(own, e, fs, xs), m, S.Space.lay(s), ks, S.Space.watch(s, 0n)), Nw.Points(Frames(own, e, fs, xs), m, S.Space.watch(s, 0n), k, List.length(&2, Fl.Frame, S.Call.frames(e))))))
 
 def task.words(+own: Maybe<&2, S.Own>, +e: Ss.Call, +k: Nt.Wd, +fs: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +v: Mm.Buffers, +two: Nat, +m: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, h: Words(own, e, k, fs, xs, v, two, m, ks, s)) ->
