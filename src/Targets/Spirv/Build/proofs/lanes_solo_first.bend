@@ -175,12 +175,13 @@ def back(+keep: Bool, +two: Nat, +y: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +f: 
   (e0, (k, ((a1, (a2, (a3, a4))), ((p1, p2), (l4, (g1, (g2, e3))))))) = n
   +v = Saves(y, w)
   +o = Sl.Slice.links(two)
+  +es = {Equal.cong(MB(), Maybe<&2, U32>, m => W.Size.of(m), Mm.Buffers.at(w, 1), Mm.Buffers.at(v, 1), beside(y, w, 1, {==})) : {W.Size(w, 1) == W.Size(v, 1) : Maybe<&2, U32>}}
   +fl : S.Yes(Nm.fits(Nu.n32(), o)) = Nm.fits.le(Nu.n32(), o, Sl.Slice.size(two), A.link.all(two), A.size.fits(two, f))
   (Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Me.Read(u, 0, 0), near(y, w, 0, {==}, {==}, {==}, {==}, {==}, h), e0),
-    (Bh.low.back(keep, w, v, u, Inr{(near(y, w, 4, {==}, {==}, {==}, {==}, {==}, h), (near(y, w, 3, {==}, {==}, {==}, {==}, {==}, h), Unit{}))}, k),
+    (Bh.low.back(keep, w, v, u, es, Inr{(near(y, w, 4, {==}, {==}, {==}, {==}, {==}, h), (near(y, w, 3, {==}, {==}, {==}, {==}, {==}, h), Unit{}))}, k),
       ((Bh.both.trans(18n, w, v, u, 16n, words(18n, y, w, 16n, {==}, {==}, h), a1), (Bh.both.trans(3n, w, v, u, 35n, words(3n, y, w, 35n, {==}, {==}, h), a2), (Bh.both.trans(7n, w, v, u, 39n, words(7n, y, w, 39n, {==}, {==}, h), a3),
           Bh.both.trans(Nat.sub(o, 50n), w, v, u, 50n, words(Nat.sub(o, 50n), y, w, 50n, {==}, (%Equal.sym(Nat, Nat.add(50n, Nat.sub(o, 50n)), o, K.le.sub(50n, o, {==})) : S.Yes(Nm.fits(Nu.n32(), _)); fl), h), a4)))),
-        ((Bh.pages.back.of(w, v, u, 34, 1, far(y, w, 34, {==}, h), p1), Bh.pages.back.of(w, v, u, 38, 2, far(y, w, 38, {==}, h), p2)),
+        ((Bh.count.back(Unit, Unit, w, v, u, far(y, w, 34, {==}, h), es, t => t, p1), Bh.pages.back.of(w, v, u, 38, 2, far(y, w, 38, {==}, h), p2)),
           (Bh.both.trans(4n, w, v, u, Nat.add(o, 96n), words(4n, y, w, Nat.add(o, 96n), {==}, (%Equal.sym(Nat, Nat.add(Nat.add(o, 96n), 4n), Nat.add(o, 100n), K.add.assoc(o, 96n, 4n)) : S.Yes(Nm.fits(Nu.n32(), _)); A.link.fits(100n, two, f, {==})), h), l4),
             (Bh.memory.back(w, v, u, far(y, w, G.Reg.base(), {==}, h), beside(y, w, 1, {==}), g1), (Bh.grown.back(w, v, u, 2, beside(y, w, 2, {==}), g2), Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), beside(y, w, 3, {==}), e3))))))))
 
