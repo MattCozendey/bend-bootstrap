@@ -23,6 +23,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/lane_collect.bend as Lc
 import ../../../../Compiler/Runtime/proofs/lane_code.bend as Lq
 import ../../../../Compiler/Runtime/proofs/gc_went.bend as Gw
+import ./lanes_aims.bend as Ai
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_block.bend as Bl
@@ -144,6 +145,20 @@ def Ended(as: Tr.Acts(), +b: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Data
     case Con{+a, Con{+c, +r}}:
       Hp.Ex(S.Cpu, d => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, z, v, d, u, gs), Ended(Con{c, r}, b, two, d, u)))))
 
+# the last of the steps as aims, when it is a jump that is sure (./lanes_aims.bend)
+def Aimed(as: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  match as:
+    case Nil{}:
+      Empty
+    case Con{+a, Nil{}}:
+      Ai.Aimed(g, z, v)
+    case Con{+a, Con{+c, +r}}:
+      Hp.Ex(S.Cpu, d => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, N.Prog.two(g), z, v, d, u, gs), Aimed(Con{c, r}, g, d, u)))))
+
+# the last of the steps as, to the call d: to give a value to a frame it is a jump that is sure, and such a jump aims
+def Last(+as: Tr.Acts(), +d: Pose, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  Gc.And(Gc.Alt(Ended(as, True{}, N.Prog.two(g), z, v), {Takes(Pose.call(d)) == False{} : Bool}), Aimed(as, g, z, v))
+
 # A collection in the steps as went back to its function. It may have dropped some of the watched frames, so the lane begins a new walk there
 def Return.at(a: Tr.Act, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers) -> Data:
   match a:
@@ -159,10 +174,10 @@ def Returned(as: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers) -> Data:
     case Con{+a, rest}:
       Gc.Alt(Return.at(a, g, z, v), Hp.Ex(S.Cpu, d => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, N.Prog.two(g), z, v, d, u, gs), Returned(rest, g, d, u))))))
 
-# some first steps bs of as came to the next call, by a turn. To give a value to a frame, this was a jump that is sure
+# some first steps bs of as came to the next call, by a turn. To give a value to a frame, this was a jump that is sure, and such a jump aims
 def Arrived(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(Tr.Acts(), r => Hp.Ex(Pose, d => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And({as == Tr.Join(bs, r) : Tr.Acts()}, Gc.And({Tr.Ends.turn(bs) == True{} : Bool},
-    Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), Gc.And({N.Enters(g, z2) == True{} : Bool}, Gc.And(Gc.Alt(Ended(bs, True{}, N.Prog.two(g), z, v), {Takes(Pose.call(d)) == False{} : Bool}), Next(1n, g, x, l, c, cs, d, z2, u, hs))))))))))))
+    Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), Gc.And({N.Enters(g, z2) == True{} : Bool}, Gc.And(Last(bs, d, g, z, v), Next(1n, g, x, l, c, cs, d, z2, u, hs))))))))))))
 
 # PREMISE: a lane at the call c made the steps as of the state, on which the host put what a host puts (On of ./lanes_hosted.bend), and one more turn, by which it comes to the start of a function
 def First.law() -> Type:
@@ -605,7 +620,7 @@ def cases(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.
       Inl{w}
     case Inr{Inl{k}}:
       returned.not(as, Meets(g, x, l, c, cs, z2, u, hh), g, z, v, zh, vh, hh, b, on, k)
-    case Inr{Inr{Tuple{+bs, Tuple{+r, Tuple{+d, Tuple{+zb, Tuple{+ub, Tuple{+hb, Tuple{+j, Tuple{+lt, Tuple{tr, Tuple{+en, Tuple{+tk, nx}}}}}}}}}}}}}:
+    case Inr{Inr{Tuple{+bs, Tuple{+r, Tuple{+d, Tuple{+zb, Tuple{+ub, Tuple{+hb, Tuple{+j, Tuple{+lt, Tuple{tr, Tuple{+en, Tuple{Tuple{+tk, _}, nx}}}}}}}}}}}}}:
       arrived(p, g, x, l, c, z, v, cs, as, bs, r, d, zb, ub, hb, zh, vh, hh, u, z2, same.blocks(g, x, l, c, z, v, cs, he), le, on, ho, st, lt, tr, en, tk, nx, f, snoc(as, bs, r, j))
 
 def loop(p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +st: Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), +en: {N.Enters(g, z2) == True{} : Bool}, +b: Tr.Backs(False{}, N.Prog.two(g), zh, vh), +po: Tr.Poor(l, N.Prog.two(g), zh, vh), fs: Firsts(p)) -> Loop(p, g, x, l, zh, vh, hh, u, z2):

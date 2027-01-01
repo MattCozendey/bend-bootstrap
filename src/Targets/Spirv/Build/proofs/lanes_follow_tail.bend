@@ -115,7 +115,7 @@ def turn.of(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>
   (+eq, a9) = a8
   (+s2, i2) = a9
   +g2 = {Fw.good.next(q, p, On(us, m, 1n, ts, h0, q0, x, c, qs), On(us2, m2, 0n, ts, h0, q0, x, c, qs), most, same, eq, h) : Fs.Good(Qr.Steps(q, p, On(us2, m2, 0n, ts, h0, q0, x, c, qs), most))}
-  Pu.turn(gr, False{}, two, most, p, waits, On(us, m, 1n, ts, h0, q0, x, c, qs), d, v, d1, u, gs, Fw.ready.meets(two, most, n, waits, Nil{}, us, m, d, v, 1n, R(ts, h0, q0, x, c, qs), rd), tb, tr, fi,
+  Pu.turn(gr, False{}, two, most, p, waits, On(us, m, 1n, ts, h0, q0, x, c, qs), d, v, d1, u, gs, Fw.ready.meets(two, most, n, waits, Nil{}, us, m, d, v, 1n, R(ts, h0, q0, x, c, qs), rd), tb, Fw.ready.heeds(two, most, n, waits, Nil{}, us, m, d, v, 1n, R(ts, h0, q0, x, c, qs), rd, {==}), tr, fi,
     (%Equal.sym(Md.Cfg, Mk.Step(On(us, m, 1n, ts, h0, q0, x, c, qs), most), On(us2, m2, 0n, ts, h0, q0, x, c, qs), eq) : Fw.Tail(False{}, two, most, p, False{}, _, d1, u);
       k(us2)(m2)(d1)(u)(s2)(i2)(Pd.turn(Md.Has.host(most), two, d, v, d1, u, gs, pg, tr))(g2)))
 
@@ -131,7 +131,7 @@ def end.of(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>,
   (+eq, a5) = a4
   (+r2, ca) = a5
   +g2 = {Fw.good.next(q, p, On(us, m, 0n, ts, h0, q0, x, c, qs), On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), most, same, eq, h) : Fs.Good(Qr.Steps(q, p, On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), most))}
-  Pu.end(gr, two, most, p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v, Fw.stopped.meets(two, most, n, Nil{}, us, m, d, v, 0n, R(ts, h0, q0, x, c, qs), st), ov,
+  Pu.end(gr, two, most, p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v, Fw.stopped.meets(two, most, n, Nil{}, us, m, d, v, 0n, R(ts, h0, q0, x, c, qs), st), ov, {==},
     (%Equal.sym(Md.Cfg, Mk.Step(On(us, m, 0n, ts, h0, q0, x, c, qs), most), On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), eq) : Fw.Tail(gr, two, most, p, False{}, _, d, v);
       k(us2)(m2)(r2)(ca)(g2)))
 
@@ -141,8 +141,8 @@ def host.of(+most: U32, +h: Bool, +two: Nat, +n: Nat, +d: S.Cpu, +v: Mm.Buffers,
   match h hh gv an nu:
     case False{} +hh +gv Tuple{Inl{z}, _} _:
       Lr.not.four(Fk.Ask.by(Some{0n}, two, most, n, d, v, w), v, z, v0)
-    case False{} +hh +gv Tuple{Inr{Tuple{w4, w5}}, t} _:
-      Fk.ask.none(two, most, n, d, v, w, Some{0n}, gv, hh, v0, bp, w4, w5, t)
+    case False{} +hh +gv Tuple{Inr{Tuple{w4, w5}}, Tuple{t, Tuple{x, _}}} _:
+      Fk.ask.none(two, most, n, d, v, w, Some{0n}, gv, hh, v0, bp, w4, w5, (t, x))
     case True{} +hh +gv _ Inl{e}:
       K.ft(Fk.Ask.by(Some{0n}, two, most, n, d, v, w), Equal.trans(Bool, True{}, Md.Has.host(most), False{}, Equal.sym(Bool, Md.Has.host(most), True{}, hh), e))
     case True{} +hh +gv Tuple{_, t} Inr{Tuple{+b, Tuple{+y, Tuple{+r, Tuple{+k, Tuple{Tuple{f, Tuple{v3, v4}}, Tuple{Tuple{pv, pw}, Tuple{Tuple{w4, w5}, Tuple{gg, _}}}}}}}}}:
@@ -156,9 +156,9 @@ def ask.to(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>,
   (+us2, a3) = a2
   (+m2, a4) = a3
   (+eq, a5) = a4
-  (+r2, pd) = a5
+  (+r2, +pd) = a5
   +g3 = {Fw.good.next(q, p, On(us, m, 0n, ts, h0, q0, x, c, qs), On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), most, same, eq, h) : Fs.Good(Qr.Steps(q, p, On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), most))}
-  Pu.ask(gr, g2, two, most, p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v, w, Fw.stopped.meets(two, most, n, Nil{}, us, m, d, v, 0n, R(ts, h0, q0, x, c, qs), st), ov, v0, bp, an, lo,
+  Pu.ask(gr, g2, two, most, p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v, w, Fw.stopped.meets(two, most, n, Nil{}, us, m, d, v, 0n, R(ts, h0, q0, x, c, qs), st), ov, v0, bp, an, lo, (%Equal.sym(Md.Cfg, Mk.Step(On(us, m, 0n, ts, h0, q0, x, c, qs), most), On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), eq) : F.Fed(most, _, v, w); Fk.fed.of(most, m, v, w, m2, us2, 1n, R(Fe.After(ts), h0, q0, x, c, qs), pd)),
     (%Equal.sym(Md.Cfg, Mk.Step(On(us, m, 0n, ts, h0, q0, x, c, qs), most), On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), eq) : Fw.Tail(g2, two, most, p, True{}, _, d, w);
       k(us2)(m2)(r2)(pd)(g3)))
 

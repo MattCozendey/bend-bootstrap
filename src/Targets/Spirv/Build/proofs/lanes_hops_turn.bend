@@ -1,0 +1,157 @@
+# One turn of the model on a way of the lane
+# ==========================================
+#
+# For ./lanes_hops_walk.bend. The model is at us with m and has turns left, and a run goes on behind the way (Heeds of ./lanes_follow.bend). When its step keeps the rule q, and gives a place with one turn less, then it is no step with the cells, and the
+# turn of the lane is so as Both of ./lanes_hops.bend says (facts). It is a turn inside the function (inside), or the jump of the hop (jump).
+
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/impl.bend as Ma
+import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_memory.bend as Mz
+import ../../Machine/proofs/run.bend as R
+import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/mark.bend as Mk
+import ../../Machine/proofs/host/kept.bend as Kt
+import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/host/sure.bend as Su
+import ../../Link/proofs/ruled_ins.bend as Iq
+import ./lanes_state.bend as S
+import ./lanes_now.bend as N
+import ./lanes_track.bend as Tr
+import ./lanes_follow.bend as F
+import ./lanes_follow_keeps.bend as Kp
+import ./lanes_follow_turn.bend as Fu
+import ./lanes_follow_tail_turn.bend as Tt
+import ./lanes_hops.bend as Ho
+
+def Yes(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def Off(b: Bool) -> Data:
+  {b == False{} : Bool}
+
+def Mu() -> Data:
+  Maybe<&2, U32>
+
+# The step is a turn
+# ------------------
+
+# c, when it goes on, has n turns left
+def Left(+n: Nat, c: Md.Cfg) -> Data:
+  match c:
+    case Md.Cfg.on{_, _, +b, _}:
+      {b == n : Nat}
+    case _:
+      Unit
+
+def left.mark(ok: Bool, e: R.End(), +us: Tr.Vs(), +b: Nat, +r: Md.Rest) -> Left(b, Su.Turn.if(ok, Mk.Ends(e, us, b, r))):
+  match ok e:
+    case False{} _:
+      Unit{}
+    case True{} None{}:
+      Unit{}
+    case True{} Some{Me.St{_, _}}:
+      {==}
+
+def left.no(n: Nat, -G: Type, e: {n == 1n+n : Nat}) -> G:
+  match n:
+    case 0n:
+      K.zero.succ(G, 0n, e)
+    case 1n+(+p):
+      left.no(p, G, K.succ.inj(p, 1n+p, e))
+
+def no.mark.of(s: Bool, +ws: Tr.Vs(), +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, -G: Type, h: Left(1n+b, Su.Shut(s, Md.Cfg.on{ws, m2, b, r}))) -> G:
+  match s:
+    case True{}:
+      left.no(b, G, h)
+    case False{}:
+      left.no(b, G, h)
+
+# a step with the cells takes no turn
+def no.mark(k: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +r2: Md.Rest, e: {Bool.pick(Md.Cfg, k, Mk.Mark(Md.Cfg.on{us, m, 1n+b, r}), Su.Step(Md.Cfg.on{us, m, 1n+b, r}, most)) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r2}) : Md.Cfg}) -> Off(k):
+  match k:
+    case False{}:
+      {==}
+    case True{}:
+      no.mark.of(Su.Short(us, most), ws, m2, b, r2, Off(True{}), (%e : Left(1n+b, _); left.mark(Mk.Calm(Me.Read(m, 0, 0)), Mk.Turn(us, m), us, 1n+b, Mk.Taken(r))))
+
+def one(+us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +h1: S.Vars.has(us, Ma.Run(), 1)) -> {Su.Step(Md.Cfg.on{us, m, b, r}, most) == Su.Turns.on(Su.Short(us, most), F.Full(us, most), m, b, r, most) : Md.Cfg}:
+  %Equal.sym(Mu(), Me.At(U32, us, 0, 0), Some{1}, h1) : {Su.Step.on(_, us, m, b, r, most) == Su.Turns.on(Su.Short(us, most), F.Full(us, most), m, b, r, most) : Md.Cfg}
+  {==}
+
+def On(c: Md.Cfg) -> Data:
+  match c:
+    case Md.Cfg.on{_, _, _, _}:
+      Unit
+    case _:
+      Empty
+
+def shut.on(s: Bool, +ws: Tr.Vs(), +m2: Mm.Buffers, +b: Nat, +r: Md.Rest) -> On(Su.Shut(s, Md.Cfg.on{ws, m2, b, r})):
+  match s:
+    case True{}:
+      Unit{}
+    case False{}:
+      Unit{}
+
+def fits.if(ok: Bool, s: Bool, +c: Md.Cfg, h: On(Su.Shut(s, Su.Turn.if(ok, c)))) -> Yes(ok):
+  match ok s:
+    case True{} _:
+      {==}
+    case False{} True{}:
+      Empty.absurd(Yes(False{}), h)
+    case False{} False{}:
+      Empty.absurd(Yes(False{}), h)
+
+def fits(+us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +r2: Md.Rest, +h1: S.Vars.has(us, Ma.Run(), 1), +e: {Su.Step(Md.Cfg.on{us, m, 1n+b, r}, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r2}) : Md.Cfg}) -> Yes(Fu.Fits(F.Full(us, most), m, F.Sees(us, m, r, most), r, most)):
+  fits.if(Fu.Fits(F.Full(us, most), m, F.Sees(us, m, r, most), r, most), Su.Short(us, most), Md.Turn(1n+b, F.Full(us, most), F.Sees(us, m, r, most), r),
+    (%one(us, m, 1n+b, r, most, h1) : On(_); (%Equal.sym(Md.Cfg, Su.Step(Md.Cfg.on{us, m, 1n+b, r}, most), Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r2}), e) : On(_); shut.on(Su.Short(us, most), ws, m2, b, r2))))
+
+# What the rule says of it
+# ------------------------
+
+# the turn from us0 with the buffers z of the model. waits: an answer of the host waits. v: the lane
+def Facts(+q: Qr.Rule, +waits: Bool, +us0: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Ho.Ruled(Qr.Rule.zo(q), us0, z), Yes(Qr.Hop.may(q, us0, z))), Gc.And(Kp.May(waits, us0, z), Yes(Ls.Touches.may(Su.Turn.two(us0), F.Turn.touches(us0, v)))))
+
+def zones(+q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +d: Md.Cfg, +h1: S.Vars.has(us, Ma.Run(), 1), h: Yes(Qr.Guard(q, Md.Cfg.on{us, m, 1n, r}, d, most))) -> Yes(Mz.Touches.may(Qr.Rule.zo(q), F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)))):
+  +vs = F.Full(us, most)
+  +z = F.Sees(us, m, r, most)
+  K.and.l(Mz.Touches.may(Qr.Rule.zo(q), F.Turn.touches(vs, z)), Qr.Hop.may(q, vs, z), K.and.r(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)), Qr.Mem.may(q, vs, z), K.and.l(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)) && Qr.Mem.may(q, vs, z), Qr.Owns(vs, z), Fu.guard.both(q, us, m, r, most, d, h1, h))))
+
+def facts.at(+q: Qr.Rule, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +r2: Md.Rest, +v: Mm.Buffers, +h1: S.Vars.has(us, Ma.Run(), 1), +nx: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), +er: Off(Su.is.none(Md.Rest.reqs(r))), +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()},
+  +mk: Off(Mk.Cfg.mark(Md.Cfg.on{us, m, 1n+b, r})), +e: {Mk.Step(Md.Cfg.on{us, m, 1n+b, r}, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r2}) : Md.Cfg}, +k: Yes(Kt.Step.kept(q, Md.Cfg.on{us, m, 1n+b, r}, most))) -> Facts(q, waits, F.Full(us, most), F.Sees(us, m, r, most), v):
+  +d = Su.Step(Md.Cfg.on{us, m, 1n+b, r}, most)
+  +vs = F.Full(us, most)
+  +z = F.Sees(us, m, r, most)
+  +es = {(%mk : {Bool.pick(Md.Cfg, _, Mk.Mark(Md.Cfg.on{us, m, 1n+b, r}), d) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r2}) : Md.Cfg}; e) : {d == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r2}) : Md.Cfg}}
+  +g = {(%mk : Yes(Bool.pick(Bool, _, Mk.Mark.may(Qr.Rule.zo(q), Md.Cfg.on{us, m, 1n+b, r}, Mk.Mark(Md.Cfg.on{us, m, 1n+b, r})), Qr.Guard(q, Md.Cfg.on{us, m, 1n+b, r}, d, most))); k) : Yes(Qr.Guard(q, Md.Cfg.on{us, m, 1n, r}, d, most))}
+  (((zones(q, us, m, r, most, d, h1, g), Fu.guard.owns(q, us, m, r, most, d, h1, g)), Fu.guard.hops(q, us, m, r, most, d, h1, g)),
+    (Tt.writes(waits, vs, z, r, er, Fu.full.next(Su.Short(us, most), us, Bool.pick(U32, waits, 0, 1), nx), K.and.r(Su.Turn.fits(vs, m, z, most), Su.Turn.may(vs, z, r), fits(us, m, b, r, most, ws, m2, r2, h1, es)), Fu.guard.counts(q, us, m, r, most, d, h1, g)),
+      (%Equal.sym(T.Touches(), F.Turn.touches(vs, v), F.Turn.touches(vs, z), te) : Yes(Ls.Touches.may(Su.Turn.two(vs), _)); Fu.guard.own(q, us, m, r, most, d, h1, g))))
+
+# LEMMA
+def facts(+q: Qr.Rule, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +r2: Md.Rest, +v: Mm.Buffers, +h1: S.Vars.has(us, Ma.Run(), 1), +nx: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), +er: Off(Su.is.none(Md.Rest.reqs(r))), +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()},
+  +e: {Mk.Step(Md.Cfg.on{us, m, 1n+b, r}, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r2}) : Md.Cfg}, +k: Yes(Kt.Step.kept(q, Md.Cfg.on{us, m, 1n+b, r}, most))) -> Facts(q, waits, F.Full(us, most), F.Sees(us, m, r, most), v):
+  facts.at(q, waits, us, m, b, r, most, ws, m2, r2, v, h1, nx, er, te, no.mark(Mk.Cfg.mark(Md.Cfg.on{us, m, 1n+b, r}), us, m, b, r, most, ws, m2, r2, e), e, k)
+
+# The two kinds of turns
+# ----------------------
+
+def both(+q: Qr.Rule, +nr: Ck.Rule, +ez: {Qr.Rule.zo(q) == nr : Ck.Rule}, +waits: Bool, +two: Nat, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(two, F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(two, F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(two, F.Full(us, most), v, ws, u), +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()},
+  h: Facts(q, waits, F.Full(us, most), F.Sees(us, m, r, most), v)) -> Ho.Both(nr, two, F.Full(us, most), F.Sees(us, m, r, most), ws, d, v, d1, u):
+  ((+ru, _), _) = h
+  (f, (((m2, tz), tv), (te, (%ez : Ho.Ruled(_, F.Full(us, most), F.Sees(us, m, r, most)); ru))))
+
+# LEMMA
+def inside(+nr: Ck.Rule, +waits: Bool, +two: Nat, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(two, F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(two, F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(two, F.Full(us, most), v, ws, u), +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()},
+  +h: Facts(Iq.Host(nr), waits, F.Full(us, most), F.Sees(us, m, r, most), v)) -> Ho.Inside(nr, two, d, v, d1, u):
+  ((_, +hp), _) = h
+  (F.Full(us, most), (F.Sees(us, m, r, most), (ws, (both(Iq.Host(nr), nr, {==}, waits, two, us, m, r, most, ws, m2, d, v, d1, u, f, tz, tv, te, h), hp))))

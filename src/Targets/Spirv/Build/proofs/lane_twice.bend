@@ -12,6 +12,8 @@ import ../../../../Compiler/Native/proofs/leg.bend as Leg
 import ../../../../Compiler/Native/proofs/hop.bend as Ho
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Select/impl.bend as Sl
 import ./lane_ruled.bend as Ru
 import ./lane_mute.bend as Mu
@@ -29,9 +31,14 @@ def Collector(+ws: Words()) -> Nt.Fn:
 def Once(+fs: Funs(), +n: Nat, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Words(), +t: Nt.State) -> Data:
   Gc.And(Gc.And({n == 1n+j : Nat}, {f1 == Collector(ws) : Nt.Fn}), Gc.And(Gc.And({List.length(&2, Nt.Wd, us) == 2n+List.length(&2, Nt.Wd, ws) : Nat}, Gc.Le(List.length(&2, Nt.Wd, ws), Nu.n40())), {Ho.run(n, c, ws, s, fs) == Ho.tail(j, f1, us, t) : Nt.Res}))
 
+# The function f with the words us is the collector for the words ws, with its code, and it was asked by g: behind ws stand how much room g wants, and the word of g. So it goes back to g
+def Asked(+fs: Funs(), +f: Nt.Fn, +ws: Words(), +w: Nt.Wd, +us: Words(), +g: Nt.Fn) -> Data:
+  Gc.And({f == Collector(ws) : Nt.Fn}, Gc.And({us == List.append(&2, Nt.Wd, ws, [w, Nt.Wd.hdr{0n, g}]) : Words()}, Gc.Alt({Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, us)) == Some{Rl.Collect.code(List.length(&2, Nt.Wd, ws))} : Maybe<&2, Nt.Ins>},
+    {Nt.Fun.find(fs, f) == Some{Rt.Fun.collect(List.length(&2, Nt.Wd, ws))} : Maybe<&2, Nt.Fun>})))
+
 # the function f goes to the collector, and this one goes back to f
 def Twice(+fs: Funs(), +n: Nat, +f: Nt.Fn, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Words(), +t: Nt.State) -> Data:
-  Hp.Ex(Words(), vs => Hp.Ex(Nt.Ins, d => Gc.And(Gc.And({n == 2n+j : Nat}, {f == f1 : Nt.Fn}), Gc.And(Once(fs, n, c, ws, s, 1n+j, Collector(ws), vs, s),
+  Hp.Ex(Words(), vs => Hp.Ex(Nt.Ins, d => Gc.And(Gc.And({n == 2n+j : Nat}, Gc.And({f == f1 : Nt.Fn}, Hp.Ex(Nt.Wd, w => Asked(fs, Collector(ws), ws, w, vs, f)))), Gc.And(Once(fs, n, c, ws, s, 1n+j, Collector(ws), vs, s),
     Gc.And({Nt.Fun.code(Nt.Fun.find(fs, Collector(ws)), List.length(&2, Nt.Wd, vs)) == Some{d} : Maybe<&2, Nt.Ins>}, {Ho.run(1n+j, d, vs, s, fs) == Ho.tail(j, f, us, t) : Nt.Res})))))
 
 def Two(+fs: Funs(), +n: Nat, +f: Nt.Fn, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Words(), +t: Nt.State) -> Data:
