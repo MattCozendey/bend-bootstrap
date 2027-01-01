@@ -1,0 +1,29 @@
+Halt.law(plain) of lanes_inside_step.bend is FALSE as written: a counterexample
+==============================================================================
+(read from the definitions; no run of the solver refutes the text)
+
+WHY     Halts.body of lanes_now.bend says the way of the stop by Steps.on. Its step of the host (Steps.go) has Break.puts and Break.next, and not Served(0n, v, u), which Within.go and Since.go have.
+        So the text lets the host answer the FIRST lane as a helper: 0 pages, the same buffers (the last part of Answer.puts). A helper has the count 0, the first lane has not.
+
+STATE   The program is alone at a call c, in a stop, and the collection needs more memory than there is. Buffer 1 has p pages, p >= 1. The way:
+          j turns up to the question of Grow.put(1, ..) (Spirv/Code/impl.bend): the word 0 is 4, the word 3 is 1, the word 4 is y, the word 34 is p.
+          one step of the host: the words 0, 4 and 5 are 0, all else is as it was. It is allowed:
+            Answer.puts   the last part: w4 = 0, w5 = 0, and the buffers 1 and 2 are the same
+            Pages.known   p == q.   Page.puts(34)  the word is as it was.   Break.next  the question was 4, so an answer waits: last = True
+        The lane has these buffers, with the word 34 still p, so N.Counted holds and each other clause is that of a stop where the host gave nothing (there the word 4 is p).
+TURN    The next instruction is Reg.put(17, Ref.reg{2}): Op.set, so the kind is plain. It writes the words 4 and 5 into the words 34 and 35: the word 34 is 0 behind it.
+        N.Counted fails: it asks {size of buffer 1 == 0 * 16384}, and the size is p * 16384 with p >= 1.
+        Halted asks N.Counted of the buffers behind the pass. Goes may take more passes, and asks N.Loaded, so N.Counted too; no pass of this dispatch makes the word right again:
+        only Op.set behind another question and Owner.start write it, and both come after an answer of the host.
+
+THE SAME in Gathers.law (lanes_inside_ahead.bend): Collects.go has no Served in its step of the host.
+
+MORE    Without Served the way is not Sy.Hosted (lanes_says.bend), so Ways.hops.law can not be used on it. And as in J53, Steps.on lets the way go on behind the return of the collection: then the lane is in the
+        program while the state says stop, and nothing bounds its turns (We.Near asks j + 1 <= most). I did not work out a closed case of this.
+
+PROPOSED  (1) Collects.go: in its step of the host Gc.And(Break.next(waits, v, u, b), Served(0n, v, u)), as in Within.go.
+          (2) Halts.body: Collects.on in the place of Steps.on. (And Halts.first.far, Halts.at and whoever else has the way of a stop.)
+        Who shows it: the start of the stop has 0 steps; an answer of the host gives Served for the first lane already (lanes_grow_break.bend, for Within.go); a turn shows Gathering in Halt.law.
+        With both, lanes_hosted.bend goes over to Collects.go word for word, and the turn of the lane is that of Ways.hops.law.
+
+THERE ALREADY  seen_stop/halted.bend, seen_stop/stopped.bend, lanes_halt_ruled.bend: the collection of a stop keeps the marked rule Gv9.rule (Ck.Rule with marks), so Ways.hops.law takes it.
