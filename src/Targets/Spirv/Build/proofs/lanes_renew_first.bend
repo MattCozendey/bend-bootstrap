@@ -156,8 +156,8 @@ def pages(k: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers
 
 def asks(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(False{}, r, two, v, u), h: N.Root.now(v, two)) -> N.Root.now(u, two):
   match h:
-    case ((+x, (a, c)), ((+y, (d, e)), us)):
-      ((x, (Q.link.at(False{}, r, two, v, u, 123n, x, m, {==}, {==}, a), c)), ((y, (Q.link.at(False{}, r, two, v, u, 100n, y, m, {==}, {==}, d), e)), Us.used(two, v, u, +z => z0 => Q.link.at(False{}, r, two, v, u, 49n, z, m, {==}, {==}, z0), +z => z0 => Q.link.at(False{}, r, two, v, u, 80n, z, m, {==}, {==}, z0), +z => z0 => Q.link.at(False{}, r, two, v, u, 84n, z, m, {==}, {==}, z0), us)))
+    case ((+x, (a, c)), ((+y, (d, e)), (ls, us))):
+      ((x, (Q.link.at(False{}, r, two, v, u, 123n, x, m, {==}, {==}, a), c)), ((y, (Q.link.at(False{}, r, two, v, u, 100n, y, m, {==}, {==}, d), e)), (Us.less(two, v, u, +z => z0 => Q.link.at(False{}, r, two, v, u, 57n, z, m, {==}, {==}, z0), ls), Us.used(two, v, u, +z => z0 => Q.link.at(False{}, r, two, v, u, 49n, z, m, {==}, {==}, z0), +z => z0 => Q.link.at(False{}, r, two, v, u, 80n, z, m, {==}, {==}, z0), +z => z0 => Q.link.at(False{}, r, two, v, u, 84n, z, m, {==}, {==}, z0), us))))
 
 def pieces(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +z: U32, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +m: Q.Sim(b, r, two, v, u), h: N.Pieces.are(v, two, z, p, k, c, ks)) -> N.Pieces.are(u, two, z, p, k, c, ks):
   match h:
@@ -256,13 +256,13 @@ def held(+j: Nat, +ps: List<&2, Gc.Spot>, +b: Bool, +r: Bool, +two: Nat, +w: Mm.
 
 # what the walk to the stop says of the lane
 def Halts(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(N.Scan.none(o, N.Prog.two(g)), N.Halted.at(g, q, c, ck, x, o, ps)), Gc.And(N.Collects.on(j, N.Prog.two(g), x, o, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(N.Status.now(0n, N.Prog.two(g), w, v), N.Unread(last, w, v)), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, N.Prog.two(g), 44, 0), Gc.And(S.Link.is(v, N.Prog.two(g), 45, 0), N.Epoch.stops(v, N.Prog.two(g))))))), Gc.And(N.Halted.held(j, ps, w, v, N.Prog.two(g)), N.Scan.same(w, v, N.Prog.two(g))))))
+  Gc.And(Gc.And(N.Calls.in(o, N.Prog.two(g)), N.Halted.at(g, q, c, ck, x, o, ps)), Gc.And(N.Collects.on(j, N.Prog.two(g), x, o, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(N.Status.now(0n, N.Prog.two(g), w, v), N.Unread(last, w, v)), N.Stop.links(v, N.Prog.two(g)))), Gc.And(N.Halted.held(j, ps, w, v, N.Prog.two(g)), N.Scan.same(w, v, N.Prog.two(g))))))
 
 def halts.in(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(False{}, r, N.Prog.two(g), v, u), an: Gc.Alt(T.Reads(v, u), {last == False{} : Bool}), ow: T.Own(0n, N.Prog.two(g), v, u), h: Halts(g, q, c, ck, x, z, o, w, j, last, ps, v)) -> Halts(g, q, c, ck, x, z, o, w, j, last, ps, u):
   match h:
-    case (a1, (a2, ((a3, ((a4, a5), (p0, (n1, (n2, (+ep, (+la, (le, (ll, (lb, (+gd, (lg, ne)))))))))))), (a6, a7)))):
+    case (a1, (a2, ((a3, ((a4, a5), (p0, (n1, (n2, (((+l, (l1, l2)), j1), (+ep, (+la, (le, (ll, (lb, (+gd, (lg, ne))))))))))))), (a6, a7)))):
       +two = {N.Prog.two(g) : Nat}
-      (a1, (a2, ((L.stands(z, False{}, r, two, v, u, m, a3), ((T.status(0n, two, w, v, u, Q.status(False{}, r, two, v, u, m), ow, +x => a => Q.link.at(False{}, r, two, v, u, 123n, x, m, {==}, {==}, a), a4), T.unread(last, w, v, u, an, a5)), (Q.link.at(False{}, r, two, v, u, 119n, 0, m, {==}, {==}, p0), (Q.link.at(False{}, r, two, v, u, 44n, 0, m, {==}, {==}, n1), (Q.link.at(False{}, r, two, v, u, 45n, 0, m, {==}, {==}, n2), (ep, (la, (Q.link.at(False{}, r, two, v, u, U32.to_nat(G.At.epoch()), ep, m, {==}, {==}, le), (Q.link.at(False{}, r, two, v, u, U32.to_nat(G.At.last()), la, m, {==}, {==}, ll), (lb, (gd, (Q.link.at(False{}, r, two, v, u, U32.to_nat(G.At.ground()), gd, m, {==}, {==}, lg), ne)))))))))))),
+      (a1, (a2, ((L.stands(z, False{}, r, two, v, u, m, a3), ((T.status(0n, two, w, v, u, Q.status(False{}, r, two, v, u, m), ow, +x => a => Q.link.at(False{}, r, two, v, u, 123n, x, m, {==}, {==}, a), a4), T.unread(last, w, v, u, an, a5)), (Q.link.at(False{}, r, two, v, u, 119n, 0, m, {==}, {==}, p0), (Q.link.at(False{}, r, two, v, u, 44n, 0, m, {==}, {==}, n1), (Q.link.at(False{}, r, two, v, u, 45n, 0, m, {==}, {==}, n2), (((l, (Q.link.at(False{}, r, two, v, u, 20n, l, m, {==}, {==}, l1), l2)), Q.link.at(False{}, r, two, v, u, 21n, 0, m, {==}, {==}, j1)), (ep, (la, (Q.link.at(False{}, r, two, v, u, U32.to_nat(G.At.epoch()), ep, m, {==}, {==}, le), (Q.link.at(False{}, r, two, v, u, U32.to_nat(G.At.last()), la, m, {==}, {==}, ll), (lb, (gd, (Q.link.at(False{}, r, two, v, u, U32.to_nat(G.At.ground()), gd, m, {==}, {==}, lg), ne))))))))))))),
         (held(j, ps, False{}, r, two, w, v, u, m, a6), L.scan.same(False{}, r, two, w, v, u, m, a7)))))
 
 def halts(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(False{}, r, N.Prog.two(g), v, u), an: T.Answer(ix, 0n, N.Prog.two(g), v, u), h: N.Halts.at.far(ix, g, q, c, ck, v)) -> N.Halts.at.far(ix, g, q, c, ck, u):

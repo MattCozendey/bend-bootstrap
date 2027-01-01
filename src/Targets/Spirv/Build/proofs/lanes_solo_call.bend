@@ -152,7 +152,7 @@ def Live(c: Ss.Call) -> Data:
 
 # the call is one of the turn that starts at s, and this is not over there
 def Calls(+g: N.Prog, +s: Fl.Step, +c: Ss.Call) -> Data:
-  Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), Gc.And(Of.Held(S.Call.frames(c), None{}, N.Prog.blocks(g), s), Gc.And(S.Call.suits(N.Prog.blocks(g), c), Live(c))))
+  Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), Gc.And(Of.Root(c, N.Prog.blocks(g), s), Gc.And(S.Call.suits(N.Prog.blocks(g), c), Live(c))))
 
 def Stand(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
   Gc.And(Calls(g, s, c), Gc.And(Space(g, fx, m, x, v), Gc.And(Places(g, m, x, v), Walk(g, c, m, x, hs, z, v))))
@@ -257,7 +257,7 @@ def home.walk(+g: N.Prog, +fx: Ss.Fix, +e: Mm.Buffers, +v: Mm.Buffers, +rd: Qu.R
 
 # as Arrives of lanes_boots.bend, with its parts named: the machine z is at the call c
 def At(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), Gc.And(Of.Held(S.Call.frames(c), None{}, N.Prog.blocks(g), s), S.Call.suits(N.Prog.blocks(g), c))),
+  Gc.And(Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), Gc.And(Of.Root(c, N.Prog.blocks(g), s), S.Call.suits(N.Prog.blocks(g), c))),
     Gc.And(Gc.And(Space(g, fx, m, x, v), Places(g, m, x, v)), Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Calls.in(v, N.Prog.two(g)), Hp.Ex(Nt.Wd, w => N.Prog.calls(g, 0n, c, w, z, v, B.One(m, x), x))))))
 
 # e: where the machine came to it. The host may have written words since then that no turn reads, as in Stands
@@ -288,7 +288,7 @@ def cpu.self(c: S.Cpu, +two: U32) -> S.Vars.cpu(S.Cpu.vars(c, two), c):
 
 # At a call, or behind one, whether the turn is over there or not: what Stands and Over have in common
 def Called(+g: N.Prog, +s: Fl.Step, +c: Ss.Call) -> Data:
-  Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), Gc.And(Of.Held(S.Call.frames(c), None{}, N.Prog.blocks(g), s), S.Call.suits(N.Prog.blocks(g), c)))
+  Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), Gc.And(Of.Root(c, N.Prog.blocks(g), s), S.Call.suits(N.Prog.blocks(g), c)))
 
 def Stood(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Data:
   Gc.And(S.Placed(z), Hp.Ex(Ss.Call, c => Hp.Ex(Words(), m => Hp.Ex(S.Space, x => Hp.Ex(N.Halfs(), hs => Hp.Ex(Mm.Buffers, e => Gc.And(Gc.And(Called(g, s, c), Gc.And(Space(g, fx, m, x, e), Gc.And(Places(g, m, x, e), Walk(g, c, m, x, hs, z, e)))), Qu.Rides(N.Prog.two(g), e, v))))))))

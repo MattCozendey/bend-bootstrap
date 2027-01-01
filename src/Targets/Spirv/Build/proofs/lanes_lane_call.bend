@@ -130,15 +130,38 @@ def start(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buff
   (re, (+v, (vo, (ek, (ow, (+s, (sp, (+m, (_, (+xs, (+k, (+x, (+u, at))))))))))))) = h
   (re, (v, (vo, (ek, (ow, (s, (sp, (xs, (m, (Se.Cells.shown(cs), (k, (x, (u, at)))))))))))))
 
-# the own task of the lane is at the start of the call e, in the cells cs. u: the buffers with what the lane saves
-def Starts(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +z: Me.St) -> Data:
+# the call e is not the end of the program: no jump goes there, as the turn of the program ends in the same pass
+def Live(e: Ss.Call) -> Data:
+  match e:
+    case Ss.Call.done{_}:
+      Empty
+    case _:
+      Unit
+
+# the first lane has made a turn, so at the start of a call the number of its turns since then is 0, and it collects nothing (Nc.Far.next)
+def Begun(l: Nat, i: Maybe<&2, N.Far>) -> Data:
+  match l i:
+    case 0n Some{+j}:
+      {j == N.Far.on{0n, False{}} : N.Far}
+    case _ _:
+      Unit
+
+def begun(l: Nat, +i: N.Far) -> Begun(l, Some{Nc.Far.next(l, i)}):
+  match l:
+    case 0n:
+      {==}
+    case 1n+_:
+      Unit{}
+
+# the own task of the lane is at the start of the call e, in the cells cs. i: the number of the first lane. u: the buffers with what the lane saves
+def Starts(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +z: Me.St) -> Data:
   match t:
     case N.Turn{+g, _, _, _, +ep, _}:
       Hp.Ex(List<&2, S.Task>, xs => Hp.Ex(List<&2, S.Task>, ys => Hp.Ex(Maybe<&2, S.Own>, own => Hp.Ex(Ss.Call, e => Hp.Ex(List<&2, S.Entry>, es =>
-        Gc.And({N.All.tasks(a) == Al.Tasks.at(xs, Nc.Runs(l, own, e, es), ys) : List<&2, S.Task>}, Gc.And(Place(g, e, z), Start.now(g, ep, S.Said.ids(N.All.said(a)), cs, u, l, own, e, es))))))))
+        Gc.And({N.All.tasks(a) == Al.Tasks.at(xs, Nc.Runs(l, own, e, es), ys) : List<&2, S.Task>}, Gc.And(Place(g, e, z), Gc.And(Gc.And(Live(e), Begun(l, i)), Start.now(g, ep, S.Said.ids(N.All.said(a)), cs, u, l, own, e, es)))))))))
 
 def Opens(+i: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +z: Me.St) -> Data:
-  Gc.And(L.Open.far(i, t, l, w0, a, u), Hp.Ex(S.Cells, cs => Gc.And(Gc.Alt(On.with(i, t, l, w0, a, u, cs), Off.with(i, t, l, w0, a, u, cs)), Starts(t, l, a, cs, u, z))))
+  Gc.And(L.Open.far(i, t, l, w0, a, u), Hp.Ex(S.Cells, cs => Gc.And(Gc.Alt(On.with(i, t, l, w0, a, u, cs), Off.with(i, t, l, w0, a, u, cs)), Starts(i, t, l, a, cs, u, z))))
 
 # the variables of the lane there
 def Lane.vars(+h: L.Here, +z: Me.St) -> Data:
@@ -202,10 +225,18 @@ def Slot(+two: Nat, +z: Me.St) -> Data:
 def Few(+z: Me.St) -> Data:
   Hp.Ex(Nat, e => Gc.And(L.Var(z, G.Ent(), Gr.U(e)), Gc.Le(e, 24n)))
 
+# a first lane that has the program at hand came here by a step of it, or by one pass fewer
+def Called.first(+h: L.Here, +b: S.All, +u: Mm.Buffers) -> Data:
+  L.Either.lane(L.Here.l(h), We.When.runs(b, We.Goes(L.Here.t(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), We.Seen(L.Here.two(h), b, u), u)), Unit)
+
+# what the turn has done up to here
+def Called.moved(+h: L.Here, +b: S.All, +i: N.Far, +u: Mm.Buffers) -> Type:
+  Gw.Grown(L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), b, We.Left(L.Here.most(h), i), u) & Called.first(h, b, u)
+
 # The state behind the operation, when c comes in this pass
 def Called.by(+c: Sh.Code, +h: L.Here, +z: Me.St) -> Type:
   Gc.And(Gc.And(Lane.vars(h, z), L.Busy(h, z)), Gc.And(Looks.by(c, L.Here.n(h), z), Gc.And(Slot(L.Here.two(h), z), Few(z)))) & Sigma<&2, &1, Me.St, y => {L.Does(Quiet.code(), L.Here.n(h), z) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, Me.St, w => {L.Does(L.Save.code(), L.Here.n(h), y) == Some{w} : Maybe<&2, Me.St>} &
-    Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(L.Here.t(h), b) & Gw.Grown(L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), b, We.Left(L.Here.most(h), i), C.St.bs(w)) &
+    Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(L.Here.t(h), b) & Called.moved(h, b, i, C.St.bs(w)) &
       Gc.And(Opens(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, C.St.bs(w), z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), C.St.bs(w)),
       Gc.And(Bo.Sizes(L.Here.bs(h), C.St.bs(w)), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(True{}, L.Here.l(h), i)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), We.Seen(L.Here.two(h), b, C.St.bs(w)), We.Left(L.Here.most(h), i), C.St.bs(w))))))>>>>
 

@@ -80,7 +80,7 @@ def offered(+e: Lo.End, +two: Nat, +k: Nat, +fr: U32, +rv: U32, +f: U32, +vs: Xs
 # --------------
 
 def Both(+two: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32) -> L.Sets():
-  List.append(&2, L.Known, Am.Stay(two, b, p, k, lt, ea), Am.Later(rv, q, fr, pc))
+  List.append(&2, L.Known, Am.Stay(two, b, p, k, lt, ea), Am.Later(k, rv, q, fr, pc))
 
 # what there is when the second part begins. f: the offers that are marked now
 def Second(+ws: Xs(), +cs: Mm.Buffers, +ds: Mm.Buffers, +f: U32, +two: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32) -> Data:
@@ -89,7 +89,7 @@ def Second(+ws: Xs(), +cs: Mm.Buffers, +ds: Mm.Buffers, +f: U32, +two: Nat, +b: 
 def second.of(+ws: Xs(), +cs: Mm.Buffers, +ds: Mm.Buffers, +f: U32, +two: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +en: Le.Enough(ws), h: Af.Ends(0, ws, cs, ds, Both(two, b, p, k, lt, ea, rv, q, fr, pc), f)) -> Second(ws, cs, ds, f, two, b, p, k, lt, ea, rv, q, fr, pc):
   match h:
     case (+us, (+run, (+n, (+hf, +a)))):
-      (us, (run, (hf, ((%Equal.sym(Nat, List.length(&2, U32, us), List.length(&2, U32, ws), n) : {Nat.is_le(U32.to_nat(G.Vars()), _) == True{} : Bool}; en), (Lp.many(ws, us, en, n), cut(Am.Stay(two, b, p, k, lt, ea), Am.Later(rv, q, fr, pc), us, a))))))
+      (us, (run, (hf, ((%Equal.sym(Nat, List.length(&2, U32, us), List.length(&2, U32, ws), n) : {Nat.is_le(U32.to_nat(G.Vars()), _) == True{} : Bool}; en), (Lp.many(ws, us, en, n), cut(Am.Stay(two, b, p, k, lt, ea), Am.Later(k, rv, q, fr, pc), us, a))))))
 
 def knows(+ws: Xs(), +cs: Mm.Buffers, +two: Nat, +b: Bool, +e: U32, +p: U32, +k: Nat, +lt: U32, +ea: U32, +r: L.Room(ws), +se: Bt.Slot.is(cs, two, 0n, 47n, e), h: L.Has.all(Am.Stay(two, b, p, k, lt, ea), ws)) -> Gc.And(Bt.Knows(ws, cs, two, 0n, b, e), Bt.Vars.has(ws, G.Aside(), p)):
   match h:
@@ -104,7 +104,7 @@ def half(+ws: Xs(), +cs: Mm.Buffers, +ds: Mm.Buffers, +xs: Xs(), +f: Nat, +w: U3
       +kn = {knows(ws, cs, two, b, e, p, k, lt, ea, r, se, st) : Gc.And(Bt.Knows(ws, cs, two, 0n, b, e), Bt.Vars.has(ws, G.Aside(), p))}
       second.of(ws, cs, ds, Gr.U(Nat.add(f, As.Gives(xs, 0n))), two, b, p, k, lt, ea, rv, q, fr, pc, en,
         Af.reads(ws, cs, ds, two, 0n, b, e, xs, f, p, w, Both(two, b, p, k, lt, ea, rv, q, fr, pc), gv, ((n64, {==}), ((K.p2.fst(Bt.Knows(ws, cs, two, 0n, b, e), Bt.Vars.has(ws, G.Aside(), p), kn), br), ((hf, K.p2.snd(Bt.Knows(ws, cs, two, 0n, b, e), Bt.Vars.has(ws, G.Aside(), p), kn)), (sh, sw)))),
-          join(Am.Stay(two, b, p, k, lt, ea), Am.Later(rv, q, fr, pc), ws, st, la), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))
+          join(Am.Stay(two, b, p, k, lt, ea), Am.Later(k, rv, q, fr, pc), ws, st, la), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))
 
 # it gives nothing
 def none(+xs: Xs(), +f: Nat, +cs: Mm.Buffers, +two: Nat, +p: U32, +o: {As.Open(Gr.Nth(0n, xs)) == 0n : Nat}, +g: {X.Goes(xs, 0n, p) == False{} : Bool}) -> Af.Gives(xs, 0n, f, cs, two, cs, p):

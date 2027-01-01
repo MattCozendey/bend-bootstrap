@@ -20,6 +20,7 @@ import ../../../../../Compiler/Native/proofs/logged.bend as Lg
 import ../../../../../Compiler/Select/impl.bend as Sl9
 import ../../../../../Compiler/Select/proofs/sim_memory.bend as SmA
 import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../path_ways.bend as Pw
 import ../wrong_near.bend as Wn
 
 def Is.callk(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +c: Own9.Call, +p: Nat, +r: Nt.Res) -> Data:
@@ -55,7 +56,7 @@ def Is.call(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +l: Lis
     Gc.And(Gc.And({Own9.Go.fn(o) == Some{Own9.Call.fn(c)} : Maybe<&2, Nt.Fn>}, Own9.T(Own9.Go.suits(o, c))), Gc.And(Own9QTz.Here.tight(own9, x, h), Gc.And(Own9Q.Here.all(own9, h, Own9.Call.trees(c), ws), Gc.And(Own9.T(SgQ.Call.good(own9, c)), NwQ.Since(own9, x, h0, h)))))))))
 
 def Ends.call(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
-  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Own9.Call, c => Hp.Ex(Nat, p => Gc.And(Own9.Path(i, Own9.Fix.bs(x), t, s),
+  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Own9.Call, c => Hp.Ex(Nat, p => Gc.And(Pw.Inside(i, Own9.Fix.bs(x), t, s),
     Gc.And({Fl.State.step(Own9.Fix.bs(x), s) == Own9.Call.step(Own9.Fix.bs(x), c) : Fl.Step}, Gc.And({Own9.Tail.call(s) == Some{c} : Maybe<&2, Own9.Call>},
       Gc.And(Gc.And(Gc.Lt(p, n), Gc.Le(n, Nat.add(k, p))), Is.callk(own9, top9, gs, h0, x, c, p, r)))))))))
 
@@ -64,3 +65,14 @@ def Ends(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.
 
 def Ends.tail(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
   Gc.Alt(Own9.Ends.more(b, n, r), Ends.call(own9, top9, gs, h0, x, k, n, t, r))
+
+def Ends.call.far(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
+  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Own9.Call, c => Hp.Ex(Nat, p => Gc.And(Own9.Path(i, Own9.Fix.bs(x), t, s),
+    Gc.And({Fl.State.step(Own9.Fix.bs(x), s) == Own9.Call.step(Own9.Fix.bs(x), c) : Fl.Step}, Gc.And({Own9.Tail.call(s) == Some{c} : Maybe<&2, Own9.Call>},
+      Gc.And(Gc.And(Gc.Lt(p, n), Gc.Le(n, Nat.add(k, p))), Is.callk(own9, top9, gs, h0, x, c, p, r)))))))))
+
+def Ends.far(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
+  Gc.Alt(Wn.Wrong(x, t), Gc.Alt(Me0.Ends.stuck(gs, x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Ends.memory(own9, gs, x, t, r), Ends.call.far(own9, top9, gs, h0, x, k, n, t, r)))))
+
+def Ends.tail.far(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
+  Gc.Alt(Own9.Ends.more(b, n, r), Ends.call.far(own9, top9, gs, h0, x, k, n, t, r))

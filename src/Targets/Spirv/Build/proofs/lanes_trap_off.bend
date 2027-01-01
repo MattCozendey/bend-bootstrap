@@ -28,6 +28,7 @@ import ./lanes_quits_goes.bend as Qg
 import ./lanes_quits_host.bend as Qh
 import ./lanes_quits_on.bend as Qon
 import ./lanes_quits_recs.bend as Qr
+import ./lanes_quits_apart.bend as Qap
 import ./lanes_quits_state.bend as Q
 import ./lanes_quits_task.bend as Qt
 import ./lanes_quits_turn.bend as Qu
@@ -94,18 +95,21 @@ def join(off: Ro.Off.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0
       +vy = {Qon.view(l, two, us, v, d2, xv, y, w, tu) : S.View.of(w, l, two, y)}
       +hb = {Qb.bank(r, hr) : Qn.Bank(b)}
       +t0 = {N.Turn{g, q, s0, r, e0, wd} : N.Turn}
-      +mv = {Qo2.moves(g, l, zs, id, o, fs, pt, es, ys, ss, ck, cs, b, u, w, v, y, hb, wh, kp, vy, lf, ha, t0, Qon.still(g, q, s0, r, e0, wd, l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, pt, es, ys)), cs, id, es, b, u, w, vu, v, y, hb, hl, ro, vw, ep, kp, vy, lf)) : Qo2.Moves(g, l, rs, a, cs, u, w, t0)}
-      +lt = {Qo2.stepped(g, j, a, ps, id, es, b, m, shown, notes, sl, s, e, nx, u, w, hl, ro, ws, of, en, Qon.holds(vu, u, e, Qon.size.view(l, two, vu, u, vw), ho), ri, Qu.counts.seen(g, l, s, e, nx, vu, u, vw, had), kp, kb, t0, mv, ha) : Qu.Laid(g, l, rs, m, shown, notes, sl, s, e, nx, u, w)}
+      +on = {Qo2.once.of(g, a, cs, u, ha) : Gc.And(S.All.once(a), N.Noted(N.Numbers(a), notes))}
+      +oa = {Lo.fst(S.All.once(a), N.Noted(N.Numbers(a), notes), on) : S.All.once(a)}
+      +a0 = {S.All{Qr.Bef(zs, id, o, fs, l, pt, Nil{}, ys), ss, ck} : S.All}
+      +oz = {Qap.once(t, xs, id, o, fs, l, pt, es, ys, ss, ck, oa) : S.All.once(a0)}
+      +h0a = {Qo2.zero(g, t, xs, id, o, fs, l, pt, es, ys, ss, ck, cs, u, ha) : Qo2.Has(g, a0, cs, u)}
+      +mv = {Qo2.moves(g, l, zs, id, o, fs, pt, es, ys, ss, ck, cs, b, u, w, v, y, hb, wh, kp, vy, lf, ha, t0, Qon.still(g, q, s0, r, e0, wd, l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, pt, es, ys)), cs, id, es, b, u, w, vu, v, y, hb, hl, ro, vw, ep, kp, vy, lf), Qap.apart.all(zs, id, o, fs, l, pt, es, ys, ss, ck, oa)) : Qo2.Moves(g, l, rs, a0, cs, u, w, t0)}
+      +lt = {Qo2.stepped(g, j, a0, ps, id, es, b, m, shown, notes, sl, s, e, nx, u, w, hl, ro, ws, of, en, Qon.holds(vu, u, e, Qon.size.view(l, two, vu, u, vw), ho), ri, Qu.counts.seen(g, l, s, e, nx, vu, u, vw, had), kp, kb, t0, mv, h0a) : Qu.Laid(g, l, rs, m, shown, notes, sl, s, e, nx, u, w)}
       +lq = {Lo.fst(Qsl.Laid(g, l, rs, m, shown, notes, sl, s, u, w), Re.Step(g, l, rs, Qz.Links(), Nil{}, cs, Ro2.Now(rs, cs, l, s, e, nx), u, w), lt) : Qsl.Laid(g, l, rs, m, shown, notes, sl, s, u, w)}
       +st = {Lo.snd(Qsl.Laid(g, l, rs, m, shown, notes, sl, s, u, w), Re.Step(g, l, rs, Qz.Links(), Nil{}, cs, Ro2.Now(rs, cs, l, s, e, nx), u, w), lt) : Re.Step(g, l, rs, Qz.Links(), Nil{}, cs, Ro2.Now(rs, cs, l, s, e, nx), u, w)}
       +sz = {Rr.size.keeps(Qz.Zones(g, l, cs, id, es, b, w), u, w, 1, kp, {==}) : {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}}
-      +on = {Qo2.once.of(g, a, cs, u, ha) : Gc.And(S.All.once(a), N.Noted(N.Numbers(a), notes))}
-      +oa = {Lo.fst(S.All.once(a), N.Noted(N.Numbers(a), notes), on) : S.All.once(a)}
       +no = {Lo.snd(S.All.once(a), N.Noted(N.Numbers(a), notes), on) : N.Noted(N.Numbers(a), notes)}
       +fr = {Qo2.cells.of(g, a, cs, u, ha) : Gc.And(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs))}
-      (Tm.off(i, t0, g, l, w0, S.All{Q.Aft(t, xs, ys), ss, ck}, rs, Qz.Links(), cs, Ro2.Now(rs, cs, l, s, e, nx), u, w, Tm.quits.off(Some{i}, g, q, s0, r, e0, wd, j, w0, t, xs, ys, id, o, fs, pt, es, ss, ck, Ro2.Now(rs, cs, l, s, e, nx), w, p, k, c, oa, ob, hr, Qr.back(b, w, id, hb, Qon.said(l, two, y, w, id, U32.add(2, J.Other(b)), 3, vy, Qon.last(Sw2.Calm(two), v, y, two, id, es, b, lf))),
+      (Tm.off(i, t0, g, l, w0, S.All{Q.Aft(t, xs, ys), ss, ck}, rs, Qz.Links(), cs, Ro2.Now(rs, cs, l, s, e, nx), u, w, Tm.quits.off(Some{i}, g, q, s0, r, e0, wd, j, w0, t, xs, ys, id, o, fs, pt, Nil{}, ss, ck, Ro2.Now(rs, cs, l, s, e, nx), w, p, k, c, oz, ob, hr, Qr.back(b, w, id, hb, Qon.said(l, two, y, w, id, U32.add(2, J.Other(b)), 3, vy, Qon.last(Sw2.Calm(two), v, y, two, id, es, b, lf))),
           Qsl.other(g, ps, j, rs, m, shown, notes, sl, s, e, nx, N.Turn{g, q, s0, r, e0, wd}, 2n+j, e0, id, es, b, Qr.Bef(zs, id, o, fs, l, pt, es, ys), S.Said.ids(ss), u, ds, w, vu, v, y, p, k, c, en, sm, vw, vd, vy, th, lf, bt, ep, had, lq, la),
-          Qo2.rested(off, i, g, q, s0, r, e0, wd, j, w0, a, rs, m, shown, notes, sl, s, e, nx, u, w, vu, cx, p, k, c, hw, h0, hr, of, en, vw, ec, sz, mv, ha, st, bf)), st, Inl{{==}}),
+          Qo2.rested(off, i, g, q, s0, r, e0, wd, j, w0, a0, rs, m, shown, notes, sl, s, e, nx, u, w, vu, cx, p, k, c, hw, h0, hr, of, en, vw, Qon.owes(g, l, zs, id, o, fs, pt, es, ys, b, vu, u, w, v, y, hb, vw, ec, vy, lf), sz, mv, h0a, st, Qo2.zero.off(Some{i}, g, q, s0, r, e0, wd, j, w0, t, xs, id, o, fs, pt, es, ys, ss, ck, cs, u, p, k, c, oa, bf))), st, Inl{{==}}),
         Qg2.left(g, l, ps, rs, S.Tasks.wants(Gu.Now(t, xs, ys)), m, shown, notes, sl, es, id, b, u, v, y, w, hb, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), Lo.snd(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), wh,
           Qb.noted.wants(Qr.Bef(zs, id, o, fs, l, pt, es, ys), ss, ck, S.Entries.ids(es), notes, Qb.own.wants(zs, id, o, fs, l, pt, es, ys), no), Qb.left.noted(t, xs, id, o, fs, l, pt, es, ys, ss, ck, notes, no), ro,
           Qg2.losts(S.Tasks.wants(Gu.Now(t, xs, ys)), g, l, ps, m, shown, notes, sl, u, ds, v, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr),

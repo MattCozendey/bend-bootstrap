@@ -58,6 +58,8 @@ import ./lanes_link.bend as Ln
 import ./lanes_now.bend as N
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/ks.bend as Ks
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/impl.bend as Ma
 import ./lanes_steps.bend as T
 import ./lanes_flagged.bend as Fg
@@ -122,13 +124,41 @@ def Plain(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
 def Flagged(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v), Fg.Frames(U32.and(T.D(xs, Ma.Code()), 127), xs, v)))))
 
+# The turn of the lane, and what it leaves: P of the number of its operation
+def Left(-P: (U32 -> Tr.Vs() -> Mm.Buffers -> Data), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(Tr.From(two, vs, d), Gc.And(N.Turned(two, vs, v, ws, u), P(T.D(ws, Ma.Code()))(ws)(u))))))
+
+# a turn that makes a frame has the flags of this frame in the memory: Made of ./lanes_flagged.bend
+def Noted(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Left(k => ws => u => Fg.Made(k, ws, u), two, d, v)
+
+# and this frame is no fork
+def Fresh(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Left(k => ws => u => Fg.Plain(k, ws, u), two, d, v)
+
+# the words 4 and 5 of the memory are the two halves of the bottom frame (Bottom.word of ../../Machine/group.bend)
+# The jump to the first call of a turn, and its frame: it is no return of a collection, and the frame that it gives is the bottom one, whose flags say that it is no fork. bo, fl: the two halves of the frame
+def Bottomed(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Hp.Ex(U32, bo => Hp.Ex(U32, fl => Gc.And(Gc.And(Tr.From(two, vs, d), Ju.Runs(Ks.Turn.head(), vs, v, xs, v)),
+    Gc.And(Gc.And({Me.Read(v, 1, 4) == Some{bo} : Maybe<&2, U32>}, {Me.Read(v, 1, 5) == Some{fl} : Maybe<&2, U32>}),
+      Gc.And({Bool.and(Ju.Jump.is_goto(T.D(xs, Ma.Code())), U32.is_eq(T.D(xs, Ma.XHi()), 1920)) == False{} : Bool},
+        Gc.Alt({Ju.Jump.is_frame(Ld.High(xs)) == False{} : Bool}, Gc.And({Ld.Low(xs) == G.Bottom.bytes() : U32}, Gc.And({U32.and(fl, 1) == 0 : U32}, {Bool.and(Ju.Jump.is_goto(T.D(xs, Ma.Code())), U32.is_eq(bo, T.D(xs, Ma.XL()))) == False{} : Bool}))))))))))
+
 # each turn is plain, but the jump to the first call of a turn
-def Jumps(a: Tr.Act, +call: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
+def Jump(a: Tr.Act, +call: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   match a:
     case Tr.Act.turn{}:
-      Gc.And(Flagged(N.Prog.two(g), d, v), Gc.Alt(Plain(N.Prog.two(g), d, v), Gc.And({call == True{} : Bool}, {N.Enters(g, d1) == True{} : Bool})))
+      Gc.And(Gc.And(Flagged(N.Prog.two(g), d, v), Fresh(N.Prog.two(g), d, v)), Gc.Alt(Plain(N.Prog.two(g), d, v), Gc.And({call == True{} : Bool}, Gc.And({N.Enters(g, d1) == True{} : Bool}, Bottomed(N.Prog.two(g), d, v)))))
     case _:
       Unit
+
+# on the way to the first call of a turn the program has its registers, before each step
+def Regs(call: Bool, +v: Mm.Buffers) -> Data:
+  Bool.pick(Data, call, B.Regs.there(v), Unit)
+
+# and the jump of each step
+def Jumps(a: Tr.Act, +call: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
+  Gc.And(Regs(call, v), Jump(a, call, g, d, v, d1))
 
 # as Counted of ./lanes_ways.bend, for both words, and of the jumps
 def Counted(as: Tr.Acts(), +call: Bool, +waits: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -264,7 +294,7 @@ def Takes.goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +e: S.Cpu, +u: M
   Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 1), Hp.Ex(U32, a => Hp.Ex(U32, n => Hp.Ex(Mm.Buffers, w => Gc.And(Gc.And(Gc.And(B.Asked(u, a, n), Past(a, n)), {Sv.Spirv.is_short(x, n) == False{} : Bool}), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, Has(z, f, x, e, B.Served(w)))))))))
 
 def First.goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +e: S.Cpu, +u: Mm.Buffers) -> Type:
-  Either<Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 6), N.Stuck(X.Fixed.g(z), X.Start(f, x)))), (Gc.And({N.Enters(X.Fixed.g(z), e) == True{} : Bool}, Gc.And(N.Counted(u), B.Regs.there(u))) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), X.Start(f, x), e, u))>
+  Either<Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 6), N.Stuck(X.Fixed.g(z), X.Start(f, x)))), (Gc.And({N.Enters(X.Fixed.g(z), e) == True{} : Bool}, Gc.And(N.Counted(u), Gc.And(B.Regs.there(u), B.Short.exact(X.Fixed.two(z), u)))) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), X.Start(f, x), e, u))>
 
 # THE LAWS
 # --------

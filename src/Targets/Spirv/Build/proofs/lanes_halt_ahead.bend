@@ -72,12 +72,12 @@ def Mb() -> Data:
 
 # the links of a stop, in what the lane saves
 def Links(+two: Nat, +o: Mm.Buffers) -> Data:
-  Gc.And(S.Link.is(o, two, G.At.park(), 0), Gc.And(S.Link.is(o, two, 44, 0), Gc.And(S.Link.is(o, two, 45, 0), N.Epoch.stops(o, two))))
+  N.Stop.links(o, two)
 
 # the walk of the stop, on the variables vm of the machine and the slice v
 def On(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +t: Mm.Buffers, +j: Nat, +last: Bool, +ps: Re.Spots(), +vm: Vs(), +v: Mm.Buffers) -> Data:
   +two = N.Prog.two(g)
-  Gc.And(Gc.And(N.Scan.none(u, two), N.Halted.at(g, q, c, ck, x, u, ps)), Gc.And(N.Collects.on(j, two, x, u, z, t, last), Gc.And(Gc.And(Ah.Machine(z, vm), Gc.And(N.Status.now(0n, two, t, v), N.Unread(last, t, v))), Gc.And(S.View.same(0n, t, v, two), N.Scan.same(t, v, two)))))
+  Gc.And(Gc.And(N.Calls.in(u, two), N.Halted.at(g, q, c, ck, x, u, ps)), Gc.And(N.Collects.on(j, two, x, u, z, t, last), Gc.And(Gc.And(Ah.Machine(z, vm), Gc.And(N.Status.now(0n, two, t, v), N.Unread(last, t, v))), Gc.And(S.View.same(0n, t, v, two), N.Scan.same(t, v, two)))))
 
 def buffer(+t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +k: U32, a: Sc.Buffer.same(t, v, k), b: Sc.Buffer.same(v, u, k)) -> Sc.Buffer.same(t, u, k):
   Equal.trans(Mb(), Mm.Buffers.at(t, k), Mm.Buffers.at(v, k), Mm.Buffers.at(u, k), a, b)
@@ -115,11 +115,11 @@ def far(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +k: Nat
     Equal.trans(Mu(), S.Link(w, two, Gr.U(k)), S.Link(v, two, Gr.U(k)), Some{x}, Il.link(two, v, w, k, sd, il), Ns.off(two, vs, v, Gr.U(k), x, Ns.stays(two, vs, v, k, sv, l, Ns.six(Gr.U(k), o, o1, o2, o3, o4, o5)), h)))
 
 def links(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +sv: So.Sized(two, v), +sw: So.Sized(two, w), +ls: Sm.Ls(two, So.Out(two, vs, v), So.Out(two, ws, w)), +il: Il.Links(two, v, w), h: Links(two, So.Out(two, vs, v))) -> Links(two, So.Out(two, ws, w)):
-  (a, (b, (c, (+e, (+x, (d, (f, (y, (+m, (k, n)))))))))) = h
+  (a, (b, (c, (((+l, (l1, l2)), j1), (+e, (+x, (d, (f, (y, (+m, (k, n))))))))))) = h
   +o = {So.Out(two, vs, v) : Mm.Buffers}
   +p = {So.Out(two, ws, w) : Mm.Buffers}
-  (Sm.link(G.At.park(), 0, two, o, p, ls, {==}, a), (Sm.link(44, 0, two, o, p, ls, {==}, b), (Sm.link(45, 0, two, o, p, ls, {==}, c), (e, (x, (Sm.link(G.At.epoch(), e, two, o, p, ls, {==}, d),
-    (far(two, vs, v, ws, w, 127n, x, sv, sw, {==}, {==}, {==}, {==}, {==}, {==}, {==}, Inr{(27n, ({==}, {==}))}, il, f), (y, (m, (far(two, vs, v, ws, w, 124n, m, sv, sw, {==}, {==}, {==}, {==}, {==}, {==}, {==}, Inr{(24n, ({==}, {==}))}, il, k), n))))))))))
+  (Sm.link(G.At.park(), 0, two, o, p, ls, {==}, a), (Sm.link(44, 0, two, o, p, ls, {==}, b), (Sm.link(45, 0, two, o, p, ls, {==}, c), (((l, (Sm.link(20, l, two, o, p, ls, {==}, l1), l2)), Sm.link(21, 0, two, o, p, ls, {==}, j1)), (e, (x, (Sm.link(G.At.epoch(), e, two, o, p, ls, {==}, d),
+    (far(two, vs, v, ws, w, 127n, x, sv, sw, {==}, {==}, {==}, {==}, {==}, {==}, {==}, Inr{(27n, ({==}, {==}))}, il, f), (y, (m, (far(two, vs, v, ws, w, 124n, m, sv, sw, {==}, {==}, {==}, {==}, {==}, {==}, {==}, Inr{(24n, ({==}, {==}))}, il, k), n)))))))))))
 
 # the lane offers no call
 def few(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +sz: So.Sized(two, v), h: Links(two, So.Out(two, vs, v))) -> Gc.Le(U32.to_nat(Ts.D(vs, G.Fc())), 8n):

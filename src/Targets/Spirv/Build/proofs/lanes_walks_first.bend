@@ -1,7 +1,7 @@
 # The first lane comes to the call to which the program went back
 # ===============================================================
 #
-# With no turn left before the call the lane is at its start, so the state is also one in which the lane made no turn from it: ./lanes_walks_renum.bend. Then the turn is one of Goes.law. LEMMA first: First.law of ./lanes_walks_comes.bend, and LEMMA comes: Comes.law of ./lanes_inside_ahead.bend, both for the kinds plain and arrays and from Goes.law there.
+# With no turn left before the call the lane is at its start, so the state is also one in which the lane made no turn from it: ./lanes_walks_renum.bend. Then the turn is one of Goes.law. LEMMA first: First.law of ./lanes_walks_comes.bend, and LEMMA comes: Comes.law of ./lanes_inside_ahead.bend, both for the kinds plain and arrays, from Goes.law there and from Exact.law here.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -118,10 +118,10 @@ def layout(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +u: M
     case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{y, _}}}}}:
       y
 
-def ready(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +a: S.All, +u: Mm.Buffers, +to: Bu.Told(0n, N.Prog.two(g), u), h: I.Old(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), a, I0(), u)) -> Wr.Ready(g, u):
+def ready(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +a: S.All, +u: Mm.Buffers, +to: Bu.Told(0n, N.Prog.two(g), u), +ex: N.Pages.exact(u), h: I.Old(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), a, I0(), u)) -> Wr.Ready(g, u):
   (+qu, _) = to
   ((_, (_, (_, +lo))), _) = h
-  ((qu, K.p2.fst(N.Counted(u), Gc.Le(wd, 64n), Fa.control(g, q, sp, r, e, wd, u, lo))), layout(g, q, sp, r, e, wd, u, lo))
+  ((qu, ex), layout(g, q, sp, r, e, wd, u, lo))
 
 # The turn
 # --------
@@ -203,7 +203,7 @@ def back.of(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d
       turn(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, q0, vs, bs, us, ts, sd, ck, cs, xs, ys, cl, goes, mu, right, me, am, wi, bd, dq, wk, sv, old(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, a, Me.St{vs, bs}, us, hr, ft, sv, wk, rd, ol), to, bo, ft, la, m, p, k, c, y, z, fi, eq,
         Wr.task(g, e, S.Said.ids(sd), cs, C.St.bs(us), Nc.Runs(0n, None{}, cl, Nil{}), rd, cells(g, a, cs, C.St.bs(us), rd, fi), tk))
 
-def at(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +q0: L.Deed, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +ts: St.Ts(), +sd: Op.Said(), +ck: Op.Check(), +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +cl: Ss.Call, goes: Ah.Goes.law(q0), +mu: Mu.Mute(q0), right: M.Right(N.Turn{g, q, sp, r, e, wd}), me: N.Means(N.Turn{g, q, sp, r, e, wd}, S.All{ts, sd, ck}), +bf: Ah.Before(q0, St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), Me.St{vs, bs}, us, S.All{ts, sd, ck}, I0(), cs, xs, ys, None{}, cl, Nil{})) -> Sk.Goes(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), Me.St{vs, bs}, us, S.All{ts, sd, ck}, Some{cs}):
+def at(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +q0: L.Deed, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +ts: St.Ts(), +sd: Op.Said(), +ck: Op.Check(), +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +cl: Ss.Call, goes: Ah.Goes.law(q0), +mu: Mu.Mute(q0), right: M.Right(N.Turn{g, q, sp, r, e, wd}), me: N.Means(N.Turn{g, q, sp, r, e, wd}, S.All{ts, sd, ck}), +ex: N.Pages.exact(C.St.bs(us)), +bf: Ah.Before(q0, St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), Me.St{vs, bs}, us, S.All{ts, sd, ck}, I0(), cs, xs, ys, None{}, cl, Nil{})) -> Sk.Goes(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), Me.St{vs, bs}, us, S.All{ts, sd, ck}, Some{cs}):
   (((+am, +wi), (+bd, +dq)), ((+wk, +sv), ((+ol, +to), ((+op, +eq), +tk)))) = bf
   +a = {S.All{ts, sd, ck} : S.All}
   +x = {Me.St{vs, bs} : Me.St}
@@ -211,21 +211,25 @@ def at(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.D
   +hr = {K.p2.fst({U32.is_lt(r, 2) == True{} : Bool}, Gc.Le(wd, 64n), bo) : {U32.is_lt(r, 2) == True{} : Bool}}
   +ft = {St.fits(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), a, I0(), C.St.bs(us), ol) : M.Fits(d, N.Prog.two(g), wd, C.St.bs(us))}
   +la = {Iv.lane(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), x, us, {==}, hr, ft, sv, wk) : Iv.Lane(0n, N.Prog.two(g), vs, bs, Qs.At(0n, N.Prog.two(g), bs), C.St.bs(us))}
-  +rd = {ready(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, a, C.St.bs(us), to, ol) : Wr.Ready(g, C.St.bs(us))}
+  +rd = {ready(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, a, C.St.bs(us), to, ex, ol) : Wr.Ready(g, C.St.bs(us))}
   back.of(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, q0, vs, bs, us, ts, sd, ck, cs, xs, ys, cl, goes, mu, right, me, am, wi, bd, dq, wk, sv, ol, to, bo, ft, la, rd, hr, eq, tk, open(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, a, x, us, hr, ft, sv, wk, cs, rd, op))
 
-def here(h: L.Here, x: Me.St, a: S.All, +q0: L.Deed, +us: Me.St, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +cl: Ss.Call, goes: Ah.Goes.law(q0), +mu: Mu.Mute(q0), l0: {L.Here.l(h) == 0n : Nat}, right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +bf: Ah.Before(q0, h, x, us, a, I0(), cs, xs, ys, None{}, cl, Nil{})) -> Sk.Goes(h, x, us, a, Some{cs}):
+def here(h: L.Here, x: Me.St, a: S.All, +q0: L.Deed, +us: Me.St, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +cl: Ss.Call, goes: Ah.Goes.law(q0), +mu: Mu.Mute(q0), l0: {L.Here.l(h) == 0n : Nat}, right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +ex: N.Pages.exact(C.St.bs(us)), +bf: Ah.Before(q0, h, x, us, a, I0(), cs, xs, ys, None{}, cl, Nil{})) -> Sk.Goes(h, x, us, a, Some{cs}):
   match h x a l0 right me bf:
     case L.Here{N.Turn{+g, +q, +sp, +r, +e, +wd}, +d, 0n, +w0, +most, +b, +j0, +b0} Me.St{+vs, +bs} S.All{+ts, +sd, +ck} _ right me +bf:
-      at(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, q0, vs, bs, us, ts, sd, ck, cs, xs, ys, cl, goes, mu, right, me, bf)
+      at(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, q0, vs, bs, us, ts, sd, ck, cs, xs, ys, cl, goes, mu, right, me, ex, bf)
     case L.Here{+t, +d, 1n+(+l), +w0, +most, +b, +j0, +b0} +x +a e _ _ _:
       K.zero.succ(Sk.Goes(L.Here{t, d, 1n+l, w0, most, b, j0, b0}, x, us, a, Some{cs}), l, Equal.sym(Nat, 1n+l, 0n, e))
 
+# PREMISE, STATE. The first lane came back, and it is at the call: the word 34 is the number of the pages (handover/gaps/COUNTED.txt)
+def Exact.law(+q: L.Deed) -> Type:
+  @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+c: Ss.Call -> {L.Here.l(h) == 0n : Nat} -> Ah.Before(q, h, x, u, a, I0(), cs, xs, ys, None{}, c, Nil{}) -> N.Pages.exact(C.St.bs(u))
+
 # LEMMA
-def first(+q0: L.Deed, goes: Ah.Goes.law(q0), +mu: Mu.Mute(q0)) -> Wc.First.law(q0):
-  +h => +x => +u => +a => +cs => +xs => +ys => +c => +vm => +more => +s => +k => +y => +t => l0 => right => me => +bf => _ => _ => _ =>
-    Inr{here(h, x, a, q0, u, cs, xs, ys, c, goes, mu, l0, right, me, bf)}
+def first(+q0: L.Deed, exact: Exact.law(q0), goes: Ah.Goes.law(q0), +mu: Mu.Mute(q0)) -> Wc.First.law(q0):
+  +h => +x => +u => +a => +cs => +xs => +ys => +c => +vm => +more => +s => +k => +y => +t => +l0 => right => me => +bf => _ => _ => _ =>
+    Inr{here(h, x, a, q0, u, cs, xs, ys, c, goes, mu, l0, right, me, exact(h)(x)(u)(a)(cs)(xs)(ys)(c)(l0)(bf), bf)}
 
 # LEMMA. Comes.law of ./lanes_inside_ahead.bend for the kinds plain and arrays
-def comes(+q0: L.Deed, goes: Ah.Goes.law(q0), +mu: Mu.Mute(q0)) -> Ah.Comes.law(q0):
-  Wc.comes(q0, first(q0, goes, mu))
+def comes(+q0: L.Deed, exact: Exact.law(q0), goes: Ah.Goes.law(q0), +mu: Mu.Mute(q0)) -> Ah.Comes.law(q0):
+  Wc.comes(q0, first(q0, exact, goes, mu))

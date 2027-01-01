@@ -77,7 +77,7 @@ def Firms(+n: U32, +x: Me.St) -> Data:
   Gc.And(Yes(L.Is(N.Sure(), n, Kd.Fetched(n, x))), Gc.And(L.Var(Kd.Fetched(n, x), Ma.Sp(), 1), Gc.And({T.D(C.St.vs(x), G.Join()) == 0 : U32}, Hp.Ex(Me.St, y => {L.Does(L.Fetch.code(), n, x) == Some{y} : Maybe<&2, Me.St>}))))
 
 def halves(+n: U32, +x: Me.St, h: Yes(Fm.Firm(n, x))) -> Gc.And(Yes(L.Is(N.Sure(), n, Kd.Fetched(n, x))), Yes(Framed(n, Kd.Keys(n, Kd.Fetched(n, x))))):
-  Tl.both(L.Is(N.Sure(), n, Kd.Fetched(n, x)), Framed(n, Kd.Keys(n, Kd.Fetched(n, x))), h)
+  Tl.both(L.Is(N.Sure(), n, Kd.Fetched(n, x)), Framed(n, Kd.Keys(n, Kd.Fetched(n, x))), Fm.framed(n, x, h))
 
 def ran.of(+n: U32, +m: Maybe<&2, Me.St>, h: Kc.Of(L.Deed.ran(n, m))) -> Hp.Ex(Me.St, y => {m == Some{y} : Maybe<&2, Me.St>}):
   match m:

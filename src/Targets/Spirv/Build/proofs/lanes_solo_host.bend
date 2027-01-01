@@ -84,6 +84,9 @@ def near.refl(+keep: Bool, +two: Nat, +v: Mm.Buffers, h: S.Control.is(v, 5, 0)) 
   +o = Sl.Slice.links(two)
   (({==}, {==}), (Inr{(Bh.both(2n, v, 0, 3n), (h, {==}))}, ((Bh.both(18n, v, 0, 16n), (Bh.both(3n, v, 0, 35n), (Bh.both(7n, v, 0, 39n), Bh.both(Nat.sub(o, 50n), v, 0, 50n)))), ((Inr{({==}, Inl{({==}, Unit{})})}, Inl{{==}}), ((Bh.both(4n, v, 0, Nat.add(o, 96n)), {==}), (Inl{{==}}, ({==}, {==})))))))
 
+def early.refl(+two: Nat, +v: Mm.Buffers, h: S.Control.is(v, 5, 0)) -> So.Early.near(two, v, v):
+  ((near.refl(True{}, two, v, h), {==}), z => z)
+
 def whole.rest(+two: Nat) -> Bh.Whole(two, 50n, Nat.sub(Sl.Slice.links(two), 50n)):
   ({==}, (%Equal.sym(Nat, Nat.add(50n, Nat.sub(Sl.Slice.links(two), 50n)), Sl.Slice.links(two), K.le.sub(50n, Sl.Slice.links(two), {==})) : Gc.Le(_, Sl.Slice.size(two)); A.link.all(two)))
 

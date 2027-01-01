@@ -175,7 +175,7 @@ def noted(xs: Nats(), +ys: Nats(), +notes: List<&2, Gc.Spot>, f: Fewer(xs, ys), 
 
 # each wanted number is quiet
 def Quiet.one(+id: Nat, +vs: Nats(), +bs: Mm.Buffers) -> Data:
-  Gc.Alt(S.Yes(S.Nats.has(vs, id)), N.Record.quiet(bs, id))
+  Gc.And(Gc.Alt(S.Yes(S.Nats.has(vs, id)), N.Record.quiet(bs, id)), N.Record.needed(bs, id))
 
 def quiet.if(q: Bool, +id: Nat, +x: Nat, +more: Bool, +vs: Nats(), +bs: Mm.Buffers, +e: {Nat.is_eq(id, x) == q : Bool}, a: Quiet.one(x, vs, bs), h: Yes(Bool.or(q, more)), next: Yes(more) -> Quiet.one(id, vs, bs)) -> Quiet.one(id, vs, bs):
   match q:

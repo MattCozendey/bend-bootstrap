@@ -23,6 +23,7 @@ import ../../../../../Compiler/Select/impl.bend as Sl9
 import ../../../../../Compiler/Select/proofs/sim_memory.bend as SmA
 import ../wrong_near.bend as Wn
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../inside/sim_path.bend as Ip
 import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Own9
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
@@ -90,8 +91,8 @@ def ends.step(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss
       Inr{Inr{Inr{Inl{(g, (Inl{l}, z9))}}}}
     case Inr{Inr{Inr{Inl{(g, (Inr{(+i, (+u, (e, l)))}, z9))}}}}:
       Inr{Inr{Inr{Inl{(g, (Inr{(1n+i, (u, (e, l)))}, z9))}}}}
-    case Inr{Inr{Inr{Inr{(+i, (+u, (+c, (+p, (e, g)))))}}}}:
-      Inr{Inr{Inr{Inr{(1n+i, (u, (c, (p, (Ph.step(Ss.Fix.bs(x), i, s, u, l, e), g)))))}}}}
+    case Inr{Inr{Inr{Inr{(+i, (+u, (+c, (+p, ((e, e5), g)))))}}}}:
+      Inr{Inr{Inr{Inr{(1n+i, (u, (c, (p, ((Ph.step(Ss.Fix.bs(x), i, s, u, l, e), Ip.step(Ss.Fix.bs(x), i, s, u, l, e5)), g)))))}}}}
 
 def ends.go(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -t: Fl.Step, -r: Nt.Res, -q: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == t : Fl.Step}, g: {r == q : Nt.Res},
   h: Ss9Q0Tz.Ends(own9, top9, gs, h0, x, b, k, n, t, q)) -> Ss9Q0Tz.Ends(own9, top9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
@@ -124,3 +125,23 @@ def ends.since(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss
       Inr{Inr{Inr{Inl{g}}}}
     case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, (e1, (e2, (e3, (l, g))))))))}}}}:
       Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, (e2, (e3, (l, callk.since(own9, top9, gs, h, i, x, c, p, r, s, g)))))))))}}}}
+
+def ends.far(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, e: Ss9Q0Tz.Ends(own9, top9, gs, h, x, b, k, n, t, r)) -> Ss9Q0Tz.Ends.far(own9, top9, gs, h, x, b, k, n, t, r):
+  match e:
+    case Inl{g}:
+      Inl{g}
+    case Inr{Inl{g}}:
+      Inr{Inl{g}}
+    case Inr{Inr{Inl{g}}}:
+      Inr{Inr{Inl{g}}}
+    case Inr{Inr{Inr{Inl{g}}}}:
+      Inr{Inr{Inr{Inl{g}}}}
+    case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, ((e1, _), g)))))}}}}:
+      Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, g)))))}}}}
+
+def ends.tail.far(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, e: Ss9Q0Tz.Ends.tail(own9, top9, gs, h, x, b, k, n, t, r)) -> Ss9Q0Tz.Ends.tail.far(own9, top9, gs, h, x, b, k, n, t, r):
+  match e:
+    case Inl{g}:
+      Inl{g}
+    case Inr{(+j, (+u, (+c, (+p, ((e1, _), g)))))}:
+      Inr{(j, (u, (c, (p, (e1, g)))))}
