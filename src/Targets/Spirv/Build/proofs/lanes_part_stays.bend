@@ -46,11 +46,32 @@ def Calm(c: Nt.Ins) -> Bool:
     case Nt.Ins.trap{}:
       True{}
 
-# r does not say that another function comes (tail of ../../../../Compiler/Native/proofs/hop.bend, gone of ../../../../Compiler/Native/proofs/tagged_hop.bend)
+# r does not say that another function comes, and if it is the end, there is one word (tail of ../../../../Compiler/Native/proofs/hop.bend, gone of ../../../../Compiler/Native/proofs/tagged_hop.bend)
+def Nils(ws: P.Wds()) -> Data:
+  match ws:
+    case Nil{}:
+      Unit
+    case Con{_, _}:
+      Empty
+
+def Single(ws: P.Wds()) -> Data:
+  match ws:
+    case Nil{}:
+      Empty
+    case Con{_, rest}:
+      Nils(rest)
+
+def Still.at(n: Nat, +ws: P.Wds()) -> Data:
+  match n:
+    case 0n:
+      Single(ws)
+    case 1n+_:
+      Empty
+
 def Still(r: Nt.Res) -> Data:
   match r:
-    case Nt.Res.ret{Nt.Wd.flat{_, 1n+_}, _}:
-      Empty
+    case Nt.Res.ret{Nt.Wd.flat{+ws, n}, _}:
+      Still.at(n, ws)
     case _:
       Unit
 
