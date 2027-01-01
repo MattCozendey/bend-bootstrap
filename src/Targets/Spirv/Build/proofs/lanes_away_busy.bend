@@ -133,7 +133,7 @@ def vars(+m: Nat, +f: Nat, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32, +vs
 
 # id: the offer of its work
 def Busies(+two: Nat, +r: U32, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +us: Mm.Buffers, +a: S.All, +pk: U32, +cl: U32, +gr: U32, +xs: Xs(), +m: Nat) -> Data:
-  Hp.Ex(Nat, id => Hp.Ex(Nat, f => Hp.Ex(U32, rv => Gc.And(Gc.And({S.Nats.has(S.Tasks.owns(N.All.tasks(a)), id) == True{} : Bool}, Ow.Six(two, us, id)), Halves(two, Ao.Reads(r), pk, cl, m, f, gr, rv, vs, bs, xs, e)))))
+  Hp.Ex(Nat, id => Hp.Ex(Nat, f => Hp.Ex(U32, rv => Gc.And(Gc.And({S.Nats.has(S.Tasks.owns(N.All.tasks(a)), id) == True{} : Bool}, Ow.Six(two, us, id)), Gc.And(Gc.Le(Nat.add(Aq.Gives(xs, 0n), f), 8n), Halves(two, Ao.Reads(r), pk, cl, m, f, gr, rv, vs, bs, xs, e))))))
 
 # what the boards give: how long they are, that the lane gives few, and that it takes none
 def Deals(+xs: Xs(), +pk: U32, +es: Es()) -> Data:
@@ -163,7 +163,7 @@ def busy.on(+two: Nat, +w: Nat, +w0: Nat, +tn: U32, +r: U32, +e: U32, +vs: Xs(),
   match d se:
     case Tuple{Tuple{+l6, +ng}, Tuple{+fw, _}} Tuple{+sn, Tuple{+sq, _}}:
       +rv = {D.Readies(8n, 0n, sn, Gr.U(f), rd) : U32}
-      (id, (f, (rv, ((ow, si), halves(two, Ao.Reads(r), pk, cl, m, f, gr, rv, vs, bs, xs, e, sm, lg, l6, h8, ng, fw, An.went(two, w, w0, tn, r, e, pk, cl, gr, m, f, rd, vs, bs, xs, sn, hw, mi, en, sq, bf))))))
+      (id, (f, (rv, ((ow, si), (h8, halves(two, Ao.Reads(r), pk, cl, m, f, gr, rv, vs, bs, xs, e, sm, lg, l6, h8, ng, fw, An.went(two, w, w0, tn, r, e, pk, cl, gr, m, f, rd, vs, bs, xs, sn, hw, mi, en, sq, bf)))))))
 
 def busy.fits(+two: Nat, +w: Nat, +w0: Nat, +tn: U32, +r: U32, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +us: Mm.Buffers, +v: Mm.Buffers, +a: S.All, +pk: U32, +cl: U32, +gr: U32, +xs: Xs(), +m: Nat, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32, +id: Nat, +es: Es(), +said: List<&2, Nat>, +sm: Sw.Small(two), +lg: Hk.Long(two, bs), +hw: Gc.Le(w, 64n), +gv: Lg.Given(two, w, bs), +mi: Ao.Mine(two, w, tn, Ao.Reads(r), pk, cl, gr, vs, bs), +lo: L.Has.all(Ls.Loads(m, jo, se, rd, fc, rp), vs), +sa: Sv.Same(two, us, U32.from_nat(m), jo, se, rd, fc, rp), +bf: Ak.Before(two, w, w0, r, e, vs, bs, xs),
     +wr: Aw.Wrote(two, bs, us), +ow: {S.Nats.has(S.Tasks.owns(N.All.tasks(a)), id) == True{} : Bool}, +si: Ow.Six(two, us, id), +vw: S.View.of(us, 0n, two, v), +kn: Sn.Knowns(es, us, said), +hs: Mk.Held(es, 1n, us, two, 0n), +d: Deals(xs, pk, es), h: Fo.Fits(v, two, 1n, Aq.Gives(xs, 0n), es)) -> Busies(two, r, e, vs, bs, us, a, pk, cl, gr, xs, m):

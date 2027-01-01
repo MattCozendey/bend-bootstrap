@@ -38,6 +38,7 @@ import ../../Machine/proofs/reads.bend as Re
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/turn_state.bend as St
 import ../../Machine/proofs/turn_walks.bend as Tw
+import ../../Machine/proofs/turn_zones.bend as Tz
 import ../../Machine/proofs/walks_begin.bend as Wb
 import ../../Machine/proofs/zones.bend as Zo
 import ./lanes_boots_laps.bend as Lps
@@ -75,10 +76,18 @@ def Mst() -> Data:
 def Low(+vs: Vs(), +i: U32) -> Data:
   Sigma<&2, &2, U32, x => K.P2(St.Has(vs, i, x), Gc.Le(U32.to_nat(x), 8n))>
 
-def May(+two: Nat, +vs: Vs(), +cs: Mm.Buffers) -> Data:
-  K.P2(Np.Turning(two, vs, cs), K.P2(Low(vs, G.Ent()), Low(vs, G.Fc())))
+# a variable is at most 24
+def Most(+vs: Vs(), +i: U32) -> Data:
+  Sigma<&2, &2, U32, x => K.P2(St.Has(vs, i, x), Gc.Le(U32.to_nat(x), 24n))>
 
-# LAW, open. When the first lane works, it takes a turn: what its instruction touches is in its frames and its slice. It has at most 8 entries, and offers no more
+# A lane watches up to 24 entries and offers up to 8 (Entries.most and Entries of ../../Machine/group.bend). With more than 8 the last one is not offered: it has no phase, and no call beside waits for it
+def Ents(+vs: Vs()) -> Data:
+  K.P2(Most(vs, G.Ent()), Gc.Alt(Low(vs, G.Ent()), Gc.And(St.Has(vs, G.Phase(), 0), St.Has(vs, G.Join(), 0))))
+
+def May(+two: Nat, +vs: Vs(), +cs: Mm.Buffers) -> Data:
+  K.P2(Np.Turning(two, vs, cs), K.P2(Ents(vs), Low(vs, G.Fc())))
+
+# LAW, open. When the first lane works, it takes a turn: what its instruction touches is in its frames and its slice. How many entries it has is in Ents, and it offers at most 8
 def Next.may.law() -> Type:
   @+h: L.Here -> @+x: Me.St -> {L.Here.l(h) == 0n : Nat} -> M.Right(L.Here.t(h)) -> Lp.In(h) -> L.Bounds(h) -> L.Works(h, x) -> L.Works(h, x) & May(L.Here.two(h), C.St.vs(x), C.St.bs(x))
 
@@ -123,6 +132,73 @@ def few(+vs: Vs(), +i: U32, h: Low(vs, i)) -> Ip.At(vs, Nil{}, i, Tw.Few()):
   match h:
     case Tuple{+x, Tuple{+e, +le}}:
       (x, (e, low.at(U32.to_nat(x), x, Equal.sym(U32, Gr.U(U32.to_nat(x)), x, Pc.u.to(x)), le)))
+
+def most.at(n: Nat, +x: U32, +e: {x == Gr.U(n) : U32}, +le: Gc.Le(n, 24n)) -> Kn.Is(Tz.Most(), x, Nil{}):
+  match n:
+    case 0n:
+      Inl{e}
+    case 1n:
+      Inr{Inl{e}}
+    case 2n:
+      Inr{Inr{Inl{e}}}
+    case 3n:
+      Inr{Inr{Inr{Inl{e}}}}
+    case 4n:
+      Inr{Inr{Inr{Inr{Inl{e}}}}}
+    case 5n:
+      Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}
+    case 6n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}
+    case 7n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}
+    case 8n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}
+    case 9n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}
+    case 10n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}
+    case 11n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}
+    case 12n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}
+    case 13n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}
+    case 14n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}
+    case 15n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}
+    case 16n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}
+    case 17n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}}
+    case 18n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}}}
+    case 19n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}}}}
+    case 20n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}}}}}
+    case 21n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}}}}}}
+    case 22n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}}}}}}}
+    case 23n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}}}}}}}}
+    case 24n:
+      Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{e}}}}}}}}}}}}}}}}}}}}}}}}}
+    case 25n+p:
+      K.ff(Kn.Is(Tz.Most(), x, Nil{}), le)
+
+def most(+vs: Vs(), h: Most(vs, G.Ent())) -> Ip.At(vs, Nil{}, G.Ent(), Tz.Most()):
+  match h:
+    case Tuple{+x, Tuple{+e, +le}}:
+      (x, (e, most.at(U32.to_nat(x), x, Equal.sym(U32, Gr.U(U32.to_nat(x)), x, Pc.u.to(x)), le)))
+
+def ents(+vs: Vs(), h: Ents(vs)) -> St.Ents(vs):
+  match h:
+    case Tuple{_, Inl{+l}}:
+      Inl{few(vs, G.Ent(), l)}
+    case Tuple{+m, Inr{Tuple{+p, +j}}}:
+      Inr{(most(vs, m), (p, j))}
 
 # What the lane knows at the start
 # --------------------------------
@@ -226,12 +302,12 @@ def Works.rest(+h: L.Here, +vs: Vs(), +cs: Mm.Buffers) -> Data:
 def Works.data(+h: L.Here, +vs: Vs(), +cs: Mm.Buffers) -> Data:
   Gc.And(L.Var(Me.St{vs, cs}, G.Stage(), 0), Works.rest(h, vs, cs))
 
-def calm.data(+h: L.Here, +vs: Vs(), +cs: Mm.Buffers, +en: Low(vs, G.Ent()), w: Works.data(h, vs, cs)) -> Np.Calm(vs):
+def calm.data(+h: L.Here, +vs: Vs(), +cs: Mm.Buffers, +en: Ents(vs), w: Works.data(h, vs, cs)) -> Np.Calm(vs):
   match w:
     case Tuple{+s0, Tuple{+r1, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{+f0, Tuple{+g0, Tuple{+a0, _}}}}}}, _}}}:
-      (f0, (g0, (a0, (r1, (s0, few(vs, G.Ent(), en))))))
+      (f0, (g0, (a0, (r1, (s0, ents(vs, en))))))
 
-def calm.keep(+h: L.Here, +vs: Vs(), +cs: Mm.Buffers, +en: Low(vs, G.Ent()), w: L.Works(h, Me.St{vs, cs})) -> Np.Calm(vs) & L.Works(h, Me.St{vs, cs}):
+def calm.keep(+h: L.Here, +vs: Vs(), +cs: Mm.Buffers, +en: Ents(vs), w: L.Works(h, Me.St{vs, cs})) -> Np.Calm(vs) & L.Works(h, Me.St{vs, cs}):
   match w:
     case Tuple{+q, sv}:
       (calm.data(h, vs, cs, en, q), (q, sv))

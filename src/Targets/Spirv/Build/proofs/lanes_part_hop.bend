@@ -42,6 +42,7 @@ import ../../../../Shared/proofs/num.bend as Nm
 import ../../../../Shared/proofs/numop.bend as Q
 import ./lanes_hops_kind.bend as Hk
 import ./lanes_done_parts.bend as Dp
+import ./lanes_one.bend as Oe
 import ./lanes_ways.bend as Wy
 import ./lanes_x2.bend as X
 import ../../Link/proofs/ins.bend as I
@@ -150,4 +151,4 @@ def plain(+q: Ck.Rule, +ak: Mo.Asks, +two: Nat, d: S.Cpu, +v: Mm.Buffers, +d1: S
 def calm(+ev: I.Env, +st: I.St, +w: Nt.Wd, +z: S.Cpu, +v: Mm.Buffers, h: Wy.Returns(ev, st, w, z, v)) -> S.Control.is(v, 0, 0):
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{Tuple{_, Tuple{+a, _}}, _}, _}, _}}}}}}}}}:
-      a
+      Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, 0), Me.Read(Wy.One(v), 0, 0), Some{0}, Oe.word.back(v, 0, {==}), a)
