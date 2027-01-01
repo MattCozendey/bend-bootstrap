@@ -216,21 +216,27 @@ def Here(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U3
 # the lane is at the cell x2, which is not before x
 def Near(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +p: Ps.Pass, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers) -> Data:
   Hp.Ex(Nat, x2 => Hp.Ex(Ss.Ws(), ws => Hp.Ex(Nat, t => Hp.Ex(Nat, pg2 => Gc.And(Li.Le(x, x2), Gc.And(Li.Le(pg, pg2), Gc.And(Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws, Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), pg2, max, [Nt.Wd.adr{x2}], cs, bank, v, most),
-    Gc.And(Hp.Ex(Nat, pe => {e == Bm.Scan.done(p, At.words(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), ws, pe, max)) : Bm.Entry}), Lf.Scan.way(k, ws, Lf.Lo(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), Lf.Hi(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), x2, Lf.Tp(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), Lf.Words(pg2), p)))))))))
+    Gc.And(Hp.Ex(Nat, pe => {e == Bm.Scan.done(p, At.words(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), ws, pe, max)) : Bm.Entry}), Lf.Scan.way(k, ws, Lf.Lo(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), Lf.Hi(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), x2, Lf.Tp(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), Lf.Words(pg), p)))))))))
+
+# the same way with more pages
+def way.more(+k: Nat, +m: Ss.Ws(), +lo: Nat, +hi: Nat, +x: Nat, +t: Nat, +pg: Nat, +pg2: Nat, +p: Ps.Pass, +le: Li.Le(pg, pg2), h: Lf.Scan.way(k, m, lo, hi, x, t, Lf.Words(pg), p)) -> Lf.Scan.way(k, m, lo, hi, x, t, Lf.Words(pg2), p):
+  (+a, ((+km, +pt), +w)) = h
+  +wl = {Bp.le.mul(pg, pg2, Nt.Page.words(), le) : Li.Le(Lf.Words(pg), Lf.Words(pg2))}
+  +tl = {K.le.trans(Bm.Pass.top(p), Lf.Words(pg), Lf.Words(pg2), pt, wl) : Li.Le(Bm.Pass.top(p), Lf.Words(pg2))}
+  (a, ((K.le.trans(k, Bm.Many(Lf.Words(pg)), Bm.Many(Lf.Words(pg2)), km, Br.many(Lf.Words(pg), Lf.Words(pg2), wl)), tl), ends.room(k, Pass0(m, t, x), lo, hi, Lf.Words(pg), Lf.Words(pg2), p, tl, w)))
 
 def near.head(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +p: Ps.Pass, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, h: Near(n, top, cs, bank, most, gs, pg, max, x, p, e, k, v)) -> Lf.Head(Nt.Fn.rt{11n}, k, n, top, cs, bank, most, pg, e, v):
   (+x2, (+ws, (+t, (+pg2, (_, (+le, (+st, ((+pe, +ee), +w)))))))) = h
-  ([Nt.Wd.adr{x2}], (ws, (Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), (pg2, (max, (le, (st, (x2, (p, (pe, (({==}, ee), w)))))))))))
+  ([Nt.Wd.adr{x2}], (ws, (Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), (pg2, (max, (le, (st, (x2, (p, (pe, (({==}, ee), way.more(k, ws, Lf.Lo(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), Lf.Hi(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), x2, Lf.Tp(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), pg, pg2, p, le, w))))))))))))
 
 # k and last are 0: the scan is between two rounds
 def near.zero(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +end: Nat, +p: Ps.Pass, +K: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, +ws: Ss.Ws(), +t: Nat, +x2: Nat, +lk: Li.Le(k, K), +bx: Li.Le(x, x2), +xt: Li.Le(x2, t),
   kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), end, p, K, e), h: Bf.State(n, top, [Nt.Wd.adr{x2}], cs, bank, most, pg, Nt.State{ws, Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), pg, max, Nil{}}, v), +w: Rw.Ends(k, Pass0(ws, t, x2), Lf.Lo(gs), Lf.Hi(gs), end, p)) -> Near(n, top, cs, bank, most, gs, pg, max, x, p, e, k, v):
   ((+lo, (+hx, _)), ((+kk, +ee), (+pt, (+pe, +eq)))) = kp
   (+pg2, (+le, +st)) = h
-  +wl = {Bp.le.mul(pg, pg2, Nt.Page.words(), le) : Li.Le(Lf.Words(pg), Lf.Words(pg2))}
-  +tl = {(%Equal.sym(Nat, Bm.Pass.top(p), end, pt) : Li.Le(_, Lf.Words(pg2)); K.le.trans(end, Lf.Words(pg), Lf.Words(pg2), ee, wl)) : Li.Le(Bm.Pass.top(p), Lf.Words(pg2))}
+  +tl = {(%Equal.sym(Nat, Bm.Pass.top(p), end, pt) : Li.Le(_, Lf.Words(pg)); ee) : Li.Le(Bm.Pass.top(p), Lf.Words(pg))}
   (x2, (ws, (t, (pg2, (bx, (le, (st, ((pe, Equal.trans(Bm.Entry, e, Bm.Scan.done(p, At.words(gs, m, pe, max)), Bm.Scan.done(p, At.words(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), ws, pe, max)), eq, done.same(p, gs, m, ws, t, pe, max))),
-    way.at(k, gs, ws, t, x2, Lf.Words(pg2), p, ((lo, (K.le.trans(Lf.Hi(gs), x, x2, hx, bx), xt)), ((K.le.trans(k, K, Bm.Many(Lf.Words(pg2)), lk, K.le.trans(K, Bm.Many(Lf.Words(pg)), Bm.Many(Lf.Words(pg2)), kk, Br.many(Lf.Words(pg), Lf.Words(pg2), wl))), tl), ends.room(k, Pass0(ws, t, x2), Lf.Lo(gs), Lf.Hi(gs), end, Lf.Words(pg2), p, tl, w))))))))))))
+    way.at(k, gs, ws, t, x2, Lf.Words(pg), p, ((lo, (K.le.trans(Lf.Hi(gs), x, x2, hx, bx), xt)), ((K.le.trans(k, K, Bm.Many(Lf.Words(pg)), lk, kk), tl), ends.room(k, Pass0(ws, t, x2), Lf.Lo(gs), Lf.Hi(gs), end, Lf.Words(pg), p, tl, w))))))))))))
 
 def near.at(s: Ts.Kept, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +end: Nat, +p: Ps.Pass, +K: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, +lk: Li.Le(k, K), +kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), end, p, K, e), no: N.Scan.none(v, Nat.double(top)), +ft: {Nm.fits(Nms.n29(), Ts.Kept.left(s)) == True{} : Bool},
   a: Sc.At(n, Nat.double(top), Lf.Lo(gs), Lf.Hi(gs), x, end, p, Bf.Cpu(pc, top, cs, bank, acc), v, s, k), +st: Here(n, top, cs, bank, most, gs, pg, max, s, v)) -> Near(n, top, cs, bank, most, gs, pg, max, x, p, e, k, v):
