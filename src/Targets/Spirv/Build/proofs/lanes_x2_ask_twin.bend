@@ -163,11 +163,14 @@ def views.low(keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +w: Mm.Buf
 def via(+v: Mm.Buffers, +v2: Mm.Buffers, +w: Mm.Buffers, +w2: Mm.Buffers, +b: U32, a: {Mm.Buffers.at(w, b) == Mm.Buffers.at(v, b) : MB()}, h: {Mm.Buffers.at(v, b) == Mm.Buffers.at(v2, b) : MB()}, c: {Mm.Buffers.at(w2, b) == Mm.Buffers.at(v2, b) : MB()}) -> {Mm.Buffers.at(w, b) == Mm.Buffers.at(w2, b) : MB()}:
   Equal.trans(MB(), Mm.Buffers.at(w, b), Mm.Buffers.at(v, b), Mm.Buffers.at(w2, b), a, Equal.trans(MB(), Mm.Buffers.at(v, b), Mm.Buffers.at(v2, b), Mm.Buffers.at(w2, b), h, Equal.sym(MB(), Mm.Buffers.at(w2, b), Mm.Buffers.at(v2, b), c)))
 
-def views.beside(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +w: Mm.Buffers, +w2: Mm.Buffers, a: S.View.of(v, 0n, two, w), b: S.View.of(v2, 0n, two, w2), h: Beside(v, v2)) -> Beside(w, w2):
-  (a1, (a2, a3)) = Mo.shared(two, w, v, a)
-  (b1, (b2, b3)) = Mo.shared(two, w2, v2, b)
+def views.three(+v: Mm.Buffers, +v2: Mm.Buffers, +w: Mm.Buffers, +w2: Mm.Buffers, a: Beside(w, v), b: Beside(w2, v2), h: Beside(v, v2)) -> Beside(w, w2):
+  (a1, (a2, a3)) = a
+  (b1, (b2, b3)) = b
   (h1, (h2, h3)) = h
   (via(v, v2, w, w2, 1, a1, h1, b1), (via(v, v2, w, w2, 2, a2, h2, b2), via(v, v2, w, w2, 3, a3, h3, b3)))
+
+def views.beside(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +w: Mm.Buffers, +w2: Mm.Buffers, a: S.View.of(v, 0n, two, w), b: S.View.of(v2, 0n, two, w2), h: Beside(v, v2)) -> Beside(w, w2):
+  views.three(v, v2, w, w2, Mo.shared(two, w, v, a), Mo.shared(two, w2, v2, b), h)
 
 # LEMMA: the slices are twins too
 def views(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +w: Mm.Buffers, +w2: Mm.Buffers, +a: S.View.of(v, 0n, two, w), +b: S.View.of(v2, 0n, two, w2), h: Twin(keep, two, v, v2)) -> Twin(keep, two, w, w2):
@@ -184,10 +187,19 @@ def roomy(+two: Nat, +v: Mm.Buffers, h: So.Sliced(two, v)) -> So.Roomy(two, v):
   +x = Sl.Slice.size(two)
   (n, (s, K.le.trans(x, Nat.mul(64n, x), U32.to_nat(n), K.le.add(x, Nat.mul(63n, x)), K.le.trans(Nat.mul(64n, x), Nat.add(Nat.mul(64n, x), 64n), U32.to_nat(n), K.le.add(Nat.mul(64n, x), 64n), l))))
 
+def twin.far(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(keep, two, v, v2)) -> Far(two, v, v2):
+  (_, (_, (fr, _))) = tw
+  fr
+
+def twin.beside(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(keep, two, v, v2)) -> Beside(v, v2):
+  (_, (_, (_, bs))) = tw
+  bs
+
 def begins(+k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, +tw: Twin(keep, N.Prog.two(g), v, v2), h: So.Begins(k, dr, g, fx, s, keep, o, xs, z, v)) -> So.Begins(k, dr, g, fx, s, keep, o, xs, z, v2):
   (((c, +sl), m), f) = h
-  (_, (_, (+fr, +bs))) = tw
   +two = N.Prog.two(g)
+  +fr = {twin.far(keep, two, v, v2, tw) : Far(two, v, v2)}
+  +bs = {twin.beside(keep, two, v, v2, tw) : Beside(v, v2)}
   +w = Fi.Slice(v, 0n, two)
   +a = {Mo.view(v, two, fw, roomy(two, v, sl)) : S.View.of(v, 0n, two, w)}
   (((count(two, v, v2, fr, bs, c), sliced(two, v, v2, e, sl)), memory(v, v2, bs, m)), +w2 => +b => way(k, dr, g, fx, s, o, xs, z, w, w2, keep, views(keep, two, v, v2, w, w2, a, b, tw), f(w)(a)))
@@ -199,6 +211,10 @@ def begins.if(start: Bool, +k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: 
     case False{} x:
       x
 
+# the module did not change yet
+def closed(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(keep, two, v, v2), wi: S.Control.is(v, G.Wait.wide(), 0)) -> S.Control.is(v2, G.Wait.wide(), 0):
+  word(two, U32.to_nat(G.Wait.wide()), 0, v, v2, {==}, {==}, twin.far(keep, two, v, v2, tw), wi)
+
 # LEMMA
 def early(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, +tw: Twin(keep, N.Prog.two(g), v, v2), h: So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v)) -> So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v2):
   match k h:
@@ -207,5 +223,4 @@ def early(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.S
     case 1n++p Inl{x}:
       Inl{begins.if(start, 1n+p, dr, g, fx, s, keep, o, xs, z, v, v2, fw, e, tw, x)}
     case 1n++p Inr{Tuple{Tuple{wi, t}, f}}:
-      (_, (_, (+fr, _))) = tw
-      Inr{((word(N.Prog.two(g), U32.to_nat(G.Wait.wide()), 0, v, v2, {==}, {==}, fr, wi), t), +u => n => f(u)(near(keep, N.Prog.two(g), v, v2, u, tw, n)))}
+      Inr{((closed(keep, N.Prog.two(g), v, v2, tw, wi), t), +u => n => f(u)(near(keep, N.Prog.two(g), v, v2, u, tw, n)))}
