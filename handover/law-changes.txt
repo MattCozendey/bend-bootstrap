@@ -700,6 +700,13 @@ X10 (program and proofs, no frozen law text named here)
 T8 Sy.Step.says (lanes_says.bend), what a way says of a turn with cells (Tr.Act.bulk): MORE IS SAID. Before it said nothing of it.
     Why  The real buffers are not those of the way: the end and the start of a dispatch write some words of control and the spare word of the memory. Done.law must show that a turn with cells goes the same way on both, so it must know what such a turn touches.
     What Step.cells: the machine is at the instruction 189 for the work of one of the three functions 1, 2 and 3 (Bo.Code), and its frame is in the slice. From this ./lanes_bulk_touches.bend says what the turn touches. Ways.law has to prove it (open).
+T9 B.Near (lanes_boots.bend) and So.Near (lanes_solo.bend), what the start of a dispatch does to the slice of the first lane: MORE IS SAID, two things.
+    a) The arrays. Before: buffer 2 has all that it had, or it is as long and has the same words. Now: it is the same buffer, as the program (buffer 3) was before.
+       Why  The start of a dispatch writes no array. The old text left open what is behind the last word, and the tracked way needs one buffer and not two that are alike.
+    b) The mode. New: the word of the mode is the same.
+       Why  Since X13 the spare word gets the number for the mode that was there at the end of the dispatch. The old text allowed a u with another mode, many for example. The next dispatch then writes another number in the spare word, and a lane
+            at the same place would find a word that its way does not have. So the two clauses together say: the memory and the arrays at the start of a dispatch are word for word those at the end of the last one, but for new pages.
+    Who gives it: near of lanes_boots_near.bend, near.act and near.back of lanes_boots_host.bend, near.act of lanes_solo_host.bend, back of lanes_solo_first.bend, near of lanes_boots_road.bend. Grown is gone. B.Road, So.Way and So.Early ask less now: they hold for these u only.
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
@@ -842,6 +849,11 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
        The old number has no proof, and its reason was wrong: FnBound counted a marked call as the code of the callee, run with the steps that are left. But the lane may mix turns that move cells with rounds of the plain code, and a plain round calls Rt.move and Rt.copy, whose turns
        do not depend on the steps that the run of Native has left. Now a marked call has a number of its own, Marked.most: for each round (one word of them) the turns of a plain round or the words still to copy. It depends on the program only.
     Who pays: Made.lane of lanes_runs.bend has (a) too, and (b) through Begins. So each maker of Made (lane_done_way, lane_alloc_way, lane_run_way) gives both: (a) by LEMMA runs.of.
+ O12 Lead and Codes of src/Targets/Spirv/Link/proofs/layout.bend (proofs only; the program did not change): MORE IS SAID.
+    old  before the code of Rt.scan and Rt.slide stands an instruction for the collector with a number k that is at most 3
+    new  the same, and k is the number of this function (Bulk.number of Build/group.bend)
+    Why  The turn that makes many steps of the collector at once reads this number. With "at most 3" the mark of Rt.scan could say Rt.slide.
+    Who gives it: LEMMA bulk.code of fronts.bend, from the code of the linker.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.

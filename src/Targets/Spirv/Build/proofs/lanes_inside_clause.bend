@@ -131,10 +131,8 @@ def machine(+z: S.Cpu, +two: Nat, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buff
 # The three ways
 # --------------
 
-def Words(+g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, at: Ah.At, +u: Mm.Buffers) -> Data:
-  match at:
-    case Ah.At{_, _, +m, +ks, _, +xs, +ys}:
-      N.Task.words(own, c, k, es, xs, ys, u, N.Prog.two(g), Se.Cells.seen(cs, m, ks), s)
+def Words(+g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +at: Ah.At, +u: Mm.Buffers) -> Data:
+  Ah.Words(g, own, c, es, k, cs, s, at, u)
 
 # LEMMA. w: the slice after the turn, and ws the variables. The machine is the first ones of them, wm
 def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, at: Ah.At, now: Ah.Now, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: Ah.Count.is(l, i, Ah.Number(now)),

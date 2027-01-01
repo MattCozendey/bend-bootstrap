@@ -340,7 +340,7 @@ def near.kept(keep: Bool, +v: Mm.Buffers, h: B.Kept(keep, v)) -> Gc.Alt({keep ==
 
 def near.refl(+keep: Bool, +two: Nat, +v: Mm.Buffers, sh: B.Short.is(two, v, False{}), h: B.Kept(keep, v)) -> B.Near(keep, two, v, v):
   ({==}, (near.kept(keep, v, h), ((both(18n, v, 0, 16n), (both(3n, v, 0, 35n), both(Nat.sub(Sl.Slice.links(two), 39n), v, 0, 39n))),
-    ((Inr{({==}, Inl{({==}, Inl{sh})})}, Inl{{==}}), (both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n)), (Inl{{==}}, (Inl{{==}}, {==})))))))
+    ((Inr{({==}, Inl{({==}, Inl{sh})})}, Inl{{==}}), ((both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n)), {==}), (Inl{{==}}, ({==}, {==})))))))
 
 def Later(+k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> B.Later():
   keep => o => xs => z => v => B.Road(k, dr, g, fx, s, keep, o, xs, z, v)
@@ -890,13 +890,8 @@ def sized.back(+v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +b: U32, +e: {W.
     case Inr{w}:
       Inr{w}
 
-def grown.back(+v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +b: U32, +e: {Mm.Buffers.at(v, b) == Mm.Buffers.at(v2, b) : MB()}, g: B.Grown(v2, u, b)) -> B.Grown(v, u, b):
-  match g:
-    case Inl{x}:
-      Inl{Equal.trans(MB(), Mm.Buffers.at(v, b), Mm.Buffers.at(v2, b), Mm.Buffers.at(u, b), e, x)}
-    case Inr{Tuple{+z, Tuple{+n, Tuple{s, w}}}}:
-      +es = {Equal.cong(MB(), Maybe<&2, U32>, m => W.Size.of(m), Mm.Buffers.at(v, b), Mm.Buffers.at(v2, b), e) : {W.Size(v, b) == W.Size(v2, b) : Maybe<&2, U32>}}
-      Inr{(Equal.trans(Maybe<&2, U32>, W.Size(u, b), W.Size(v2, b), W.Size(v, b), z, Equal.sym(Maybe<&2, U32>, W.Size(v, b), W.Size(v2, b), es)), (n, (Equal.trans(Maybe<&2, U32>, W.Size(v, b), W.Size(v2, b), Some{n}, es, s), same.words(U32.to_nat(n), v, v2, u, b, e, w))))}
+def arrays.back(+v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +e: {Mm.Buffers.at(v, 2) == Mm.Buffers.at(v2, 2) : MB()}, g: {Mm.Buffers.at(v2, 2) == Mm.Buffers.at(u, 2) : MB()}) -> {Mm.Buffers.at(v, 2) == Mm.Buffers.at(u, 2) : MB()}:
+  Equal.trans(MB(), Mm.Buffers.at(v, 2), Mm.Buffers.at(v2, 2), Mm.Buffers.at(u, 2), e, g)
 
 def whole.regs(+two: Nat) -> Whole(two, 39n, Nat.sub(Sl.Slice.links(two), 39n)):
   ({==}, (%Equal.sym(Nat, Nat.add(39n, Nat.sub(Sl.Slice.links(two), 39n)), Sl.Slice.links(two), K.le.sub(39n, Sl.Slice.links(two), {==})) : Gc.Le(_, Sl.Slice.size(two)); A.link.all(two)))
@@ -955,7 +950,7 @@ def wide.pages(-W: Data, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buff
 # LEMMA: what may come after the longer memory may come before it
 def near.back(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +u: Mm.Buffers, +b: Mm.Buffer, +p: U32, +h: Side(g, r, e, w, z, v, cs), +l: Long(B.Served(v), Acts.do(Wide(b, p), v), b, p), +z1: S.Control.is(B.Served(v), 0, 0), +z2: S.Control.is(Acts.do(Wide(b, p), v), 0, 0), +pg: Up.Paged(U32.mul(p, 16384)), +lp: S.Yes(U32.is_lt(p, 65536)), +c4: S.Control.is(Acts.do(Wide(b, p), v), 4, p), +sh: S.Link.is(v, N.Prog.two(g), G.At.short(), 2),
   n: B.Near(False{}, N.Prog.two(g), Acts.do(Wide(b, p), v), u)) -> B.Near(False{}, N.Prog.two(g), B.Served(v), u):
-  (e0, (_, ((a1, (a2, a3)), ((p1, p2), (l4, (g1, (g2, e3))))))) = n
+  (e0, (_, ((a1, (a2, a3)), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
   +as = Wide(b, p)
   +as2 : Acts() = [Zero()]
   +two = N.Prog.two(g)
@@ -966,8 +961,8 @@ def near.back(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, 
     (Inl{{==}}, ((both.back(18n, as, as2, g, r, e, w, z, v, cs, u, 16n, 18n, x, x2, h, ({==}, {==}), {==}, a1), (both.back(3n, as, as2, g, r, e, w, z, v, cs, u, 35n, 3n, x, x2, h, ({==}, {==}), {==}, a2),
         both.back(Nat.sub(Sl.Slice.links(two), 39n), as, as2, g, r, e, w, z, v, cs, u, 39n, Nat.sub(Sl.Slice.links(two), 39n), x, x2, h, whole.regs(two), K.le.refl(Nat.sub(Sl.Slice.links(two), 39n)), a3))),
       ((wide.pages(B.Told.all(two, B.Served(v)), two, B.Served(v), v2, u, b, p, l, lp, read.two(as, as2, g, r, e, w, z, v, cs, 34, x, x2, h, {==}), c4, links(as, g, r, e, w, z, v, cs, G.At.short(), 2, x, h, {==}, sh), p1), pages.back.of(B.Served(v), v2, u, 38, 2, read.two(as, as2, g, r, e, w, z, v, cs, 38, x, x2, h, {==}), p2)),
-        (both.back(4n, as, as2, g, r, e, w, z, v, cs, u, Nat.add(Sl.Slice.links(two), 96n), 4n, x, x2, h, whole.bulk(two), {==}, l4),
-          (long.back(two, B.Served(v), v2, u, b, p, l, (read.two(as, as2, g, r, e, w, z, v, cs, G.Reg.base(), x, x2, h, {==}), read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), x, x2, h, A.link.far(G.At.mode(), two, side.fits(g, r, e, w, z, v, cs, h), {==}))), pg, g1), (grown.back(B.Served(v), v2, u, 2, wide.other(v, b, p, 2, {==}, {==}), g2), Equal.trans(MB(), Mm.Buffers.at(B.Served(v), 3), Mm.Buffers.at(v2, 3), Mm.Buffers.at(u, 3), wide.other(v, b, p, 3, {==}, {==}), e3))))))))
+        ((both.back(4n, as, as2, g, r, e, w, z, v, cs, u, Nat.add(Sl.Slice.links(two), 96n), 4n, x, x2, h, whole.bulk(two), {==}, l4), Equal.trans(Maybe<&2, U32>, S.Link(B.Served(v), two, G.At.mode()), S.Link(v2, two, G.At.mode()), S.Link(u, two, G.At.mode()), read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), x, x2, h, A.link.far(G.At.mode(), two, side.fits(g, r, e, w, z, v, cs, h), {==})), lm)),
+          (long.back(two, B.Served(v), v2, u, b, p, l, (read.two(as, as2, g, r, e, w, z, v, cs, G.Reg.base(), x, x2, h, {==}), read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), x, x2, h, A.link.far(G.At.mode(), two, side.fits(g, r, e, w, z, v, cs, h), {==}))), pg, g1), (arrays.back(B.Served(v), v2, u, wide.other(v, b, p, 2, {==}, {==}), g2), Equal.trans(MB(), Mm.Buffers.at(B.Served(v), 3), Mm.Buffers.at(v2, 3), Mm.Buffers.at(u, 3), wide.other(v, b, p, 3, {==}, {==}), e3))))))))
 
 # LEMMA: so the Road goes on from the longer memory
 def road.wide(k: Nat, +o: B.Says, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +b: Mm.Buffer, +p: U32, +h: Side(g, r, e, w, z, v, cs), +l: Long(B.Served(v), Acts.do(Wide(b, p), v), b, p), +z1: S.Control.is(B.Served(v), 0, 0),
@@ -1082,7 +1077,7 @@ def low.back(keep: Bool, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +es: {
 # LEMMA: what may come after such an act may come before it
 def near.act(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +u: Mm.Buffers, +keep: Bool, +a: A.Act, +q: Quiet.act(a), +h: Side(g, r, e, w, z, v, cs), low: Low.same(keep, v, A.Act.do(a, v)), n: B.Near(keep, N.Prog.two(g), A.Act.do(a, v), u)) -> B.Near(keep, N.Prog.two(g), v, u):
   (f0, (+f4, f1)) = low
-  (e0, (k, ((a1, (a2, a3)), ((p1, p2), (l4, (g1, (g2, e3))))))) = n
+  (e0, (k, ((a1, (a2, a3)), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
   +as : Acts() = [a]
   +as2 : Acts() = Nil{}
   +two = N.Prog.two(g)
@@ -1094,8 +1089,8 @@ def near.act(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +
     (low.back(keep, v, v2, u, es, f1, k), ((both.back(18n, as, as2, g, r, e, w, z, v, cs, u, 16n, 18n, x, x2, h, ({==}, {==}), {==}, a1), (both.back(3n, as, as2, g, r, e, w, z, v, cs, u, 35n, 3n, x, x2, h, ({==}, {==}), {==}, a2),
         both.back(Nat.sub(Sl.Slice.links(two), 39n), as, as2, g, r, e, w, z, v, cs, u, 39n, Nat.sub(Sl.Slice.links(two), 39n), x, x2, h, whole.regs(two), K.le.refl(Nat.sub(Sl.Slice.links(two), 39n)), a3))),
       ((count.back(B.Told.all(two, v2), B.Told.all(two, v), v, v2, u, read.two(as, as2, g, r, e, w, z, v, cs, 34, x, x2, h, {==}), es, t => told.back(two, v, v2, read.two(as, as2, g, r, e, w, z, v, cs, 34, x, x2, h, {==}), f4, read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.short()), x, x2, h, A.link.far(G.At.short(), two, side.fits(g, r, e, w, z, v, cs, h), {==})), t), p1), pages.back.of(v, v2, u, 38, 2, read.two(as, as2, g, r, e, w, z, v, cs, 38, x, x2, h, {==}), p2)),
-        (both.back(4n, as, as2, g, r, e, w, z, v, cs, u, Nat.add(Sl.Slice.links(two), 96n), 4n, x, x2, h, whole.bulk(two), {==}, l4),
-          (memory.back(two, v, v2, u, (read.two(as, as2, g, r, e, w, z, v, cs, G.Reg.base(), x, x2, h, {==}), read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), x, x2, h, A.link.far(G.At.mode(), two, side.fits(g, r, e, w, z, v, cs, h), {==}))), act.other(a, v, 1, {==}, q), g1), (grown.back(v, v2, u, 2, act.other(a, v, 2, {==}, q), g2), Equal.trans(MB(), Mm.Buffers.at(v, 3), Mm.Buffers.at(v2, 3), Mm.Buffers.at(u, 3), act.other(a, v, 3, {==}, q), e3))))))))
+        ((both.back(4n, as, as2, g, r, e, w, z, v, cs, u, Nat.add(Sl.Slice.links(two), 96n), 4n, x, x2, h, whole.bulk(two), {==}, l4), Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), S.Link(v2, two, G.At.mode()), S.Link(u, two, G.At.mode()), read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), x, x2, h, A.link.far(G.At.mode(), two, side.fits(g, r, e, w, z, v, cs, h), {==})), lm)),
+          (memory.back(two, v, v2, u, (read.two(as, as2, g, r, e, w, z, v, cs, G.Reg.base(), x, x2, h, {==}), read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), x, x2, h, A.link.far(G.At.mode(), two, side.fits(g, r, e, w, z, v, cs, h), {==}))), act.other(a, v, 1, {==}, q), g1), (arrays.back(v, v2, u, act.other(a, v, 2, {==}, q), g2), Equal.trans(MB(), Mm.Buffers.at(v, 3), Mm.Buffers.at(v2, 3), Mm.Buffers.at(u, 3), act.other(a, v, 3, {==}, q), e3))))))))
 
 # LEMMA: so the Road goes on after it
 def road.act(k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +keep: Bool, +a: A.Act, +q: Quiet.act(a), +h: Side(g, r, e, w, z, v, cs), +low: Low.same(keep, v, A.Act.do(a, v)),
