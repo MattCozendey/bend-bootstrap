@@ -235,7 +235,7 @@ def jump.end(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +f: Nt.Fn, +as:
         (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(Sp.Pt.e(pt), as), Some{vs}, ev) : {Maybe.map(&2, Fl.Val, Ss.Call, vs => Ss.Call.block{f, Fl.Way.run{}, vs, Sp.Pt.fs(pt)}, _) == Some{Ss.Call.block{f, Fl.Way.run{}, vs, Sp.Pt.fs(pt)}} : Maybe<&2, Ss.Call>}; {==}),
         SaQ.at.tight(own9, x, room, pt, at), Own9Q.all.then(own9, Sp.Pt.h(pt), vs, ws, good, all, Re.Frames.tree(Sp.Pt.fs(pt)), wk, hk), K.and.i(Re.Val.is_good(vs, Re.Place.held{}), SgQ.Frames.good(own9, Sp.Pt.fs(pt)), good, SaQ.at.top(own9, x, room, pt, at)))
 
-def tail.op(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: So.Has(Ss.Fix.bs(x), s, m, b, f),
+def tail.op(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -y: Nat, -k: Nat, -n: Nat, +s: Fl.State, -m: Maybe<&2, Fl.Val>, -b: Bool, -f: Fl.Val -> Fl.Step, -r: Nt.Res, o: So.Has(Ss.Fix.bs(x), s, m, b, f),
   go: @+v: Fl.Val -> {m == Some{v} : Maybe<&2, Fl.Val>} -> {Fl.State.step(Ss.Fix.bs(x), s) == f(v) : Fl.Step} -> Ss9Q0.Ends(own9, gs, h0, x, y, k, n, Fl.Step.next{s}, r)) -> Ss9Q0.Ends(own9, gs, h0, x, y, k, n, Fl.Step.next{s}, r):
   match o:
     case Inl{e}:

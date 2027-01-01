@@ -1,6 +1,7 @@
 # lane_law.bend, for runs that keep the rule Wd of ../kept_here.bend. Made by handover/inside/kept_law.py
 
 import Base
+import ../wrong_near.bend as Wn
 import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./marks.bend as Mk
 import ../../../../../Compiler/Runtime/proofs/wide_seen.bend as Gv9
@@ -71,7 +72,7 @@ import ../seen/sim_rapply2.bend as Ra9S
 import ../seen/sim_rcall.bend as Rc9S
 
 def Law(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks: Me0.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +zs: Gc.Tree, +st: Me0.Bls(), +ps: Me0.Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words(), +z: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.wrong(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Call.step(Lf.Blocks(st, ps), c)), Gc.Alt(Ss.Ends.stuck(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Call.step(Lf.Blocks(st, ps), c), z), Gc.Alt(Ss.Ends.more(Nat.add(3n, Gc.Steps(max)), n, z), Gc.Alt(Ss.Ends.memory(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Call.step(Lf.Blocks(st, ps), c), z),
+  Gc.Alt(Wn.Block(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, c), Gc.Alt(Ss.Ends.stuck(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Call.step(Lf.Blocks(st, ps), c), z), Gc.Alt(Ss.Ends.more(Nat.add(3n, Gc.Steps(max)), n, z), Gc.Alt(Ss.Ends.memory(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Call.step(Lf.Blocks(st, ps), c), z),
     Gc.Alt(Bl0.Ends.call(Hk.Wd(y, q, w, ks, max, n9), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, zs, c, n, o, ws), Bl0.Ends.pass(Hk.Wd(y, q, w, ks, max, n9), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, zs, c, n, o, ws))))))
 
 def live.pages(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks: Me0.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +zs: Gc.Tree, +st: Me0.Bls(), +ps: Me0.Pts(), +c: Ss.Call, +ws2: Me0.Words(), +g2: Hp.Eng, +m2: Me0.Words(), +r2: Gc.Regs, +m3: Me0.Words(), +r3: Gc.Regs, +e3: Hp.Eng, +new3: Me0.Spots(), +old3: Me0.Spots(), live: SsQ.Here.live(Hk.Own(n9, y, q, us, ks, w, m2, r2, Lg.Most(g2), He.Pages(far, g2), Bl.Len(Bl.Call.below(c)), Bl.Call.under(c, m2, N.Call.word(c, ws2))), Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Here{m3, r3, e3, new3, old3})) -> {Hp.Eng.pages(e3) == He.Pages(far, g2) : Nat}:
@@ -147,7 +148,7 @@ def came(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks
 def next.law(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks: Me0.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +zs: Gc.Tree, +st: Me0.Bls(), +ps: Me0.Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words(), +z: Nt.Res, +i1: Nat, +s: Fl.State, +d: Ss.Call, +j: Nat, +path: Ss.Path(i1, Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), c), s), +step: {Fl.State.step(Lf.Blocks(st, ps), s) == Ss.Call.step(Lf.Blocks(st, ps), d) : Fl.Step}, +to: Gc.And(Th.Ends.in(s, d), Kf.Keeps(Lf.Blocks(st, ps), c)), +fuel: Rd.Fuel(n, 3n, j), ca: Came(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, d, j, z)) -> Law(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, z):
   match ca:
     case Inl{+e}:
-      Inl{(Nat.add(i1, 1n), Rf.run.on(i1, 0n, Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), c), s, Fl.Step.wrong{}, Me0.path.run(Lf.Blocks(st, ps), i1, Ss.Call.step(Lf.Blocks(st, ps), c), s, path), Equal.trans(Fl.Step, Fl.State.step(Lf.Blocks(st, ps), s), Ss.Call.step(Lf.Blocks(st, ps), d), Fl.Step.wrong{}, step, e)))}
+      Inl{Wn.block(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, c, Wn.keeps(Th.Ends.in(s, d), Lf.Blocks(st, ps), c, to), Wn.on(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, i1, Ss.Call.step(Lf.Blocks(st, ps), c), s, Ss.Call.step(Lf.Blocks(st, ps), d), path, step, e))}
     case Inr{Inl{Tuple{+e, t}}}:
       Inr{Inl{((Nat.add(i1, 1n), Rf.run.on(i1, 0n, Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), c), s, Fl.Step.stuck{}, Me0.path.run(Lf.Blocks(st, ps), i1, Ss.Call.step(Lf.Blocks(st, ps), c), s, path), Equal.trans(Fl.Step, Fl.State.step(Lf.Blocks(st, ps), s), Ss.Call.step(Lf.Blocks(st, ps), d), Fl.Step.stuck{}, step, e))), Inr{t})}}
     case Inr{Inr{k}}:
@@ -156,7 +157,7 @@ def next.law(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(),
 def pass.law(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks: Me0.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +zs: Gc.Tree, +st: Me0.Bls(), +ps: Me0.Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words(), +z: Nt.Res, +d: Ss.Call, +j: Nat, +step: {Ss.Call.step(Lf.Blocks(st, ps), c) == Ss.Call.step(Lf.Blocks(st, ps), d) : Fl.Step}, +to: Th.Goes.over(c, d), +rank: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)), +fuel: Rd.Fuel(n, 3n, j), ca: Came(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, d, j, z)) -> Law(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, z):
   match ca:
     case Inl{e}:
-      Inl{(0n, Me0.zero.run(Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), c), Fl.Step.wrong{}, Equal.trans(Fl.Step, Ss.Call.step(Lf.Blocks(st, ps), c), Ss.Call.step(Lf.Blocks(st, ps), d), Fl.Step.wrong{}, step, e), {==}))}
+      Inl{Inl{Equal.trans(Fl.Step, Ss.Call.step(Lf.Blocks(st, ps), c), Ss.Call.step(Lf.Blocks(st, ps), d), Fl.Step.wrong{}, step, e)}}
     case Inr{Inl{Tuple{e, t}}}:
       Inr{Inl{((0n, Me0.zero.run(Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), c), Fl.Step.stuck{}, Equal.trans(Fl.Step, Ss.Call.step(Lf.Blocks(st, ps), c), Ss.Call.step(Lf.Blocks(st, ps), d), Fl.Step.stuck{}, step, e), {==})), Inr{t})}}
     case Inr{Inr{k}}:
@@ -200,7 +201,7 @@ def round.law(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words()
 def ends.law(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks: Me0.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +zs: Gc.Tree, +st: Me0.Bls(), +ps: Me0.Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words(), +f: Nt.Fn, +C: Nt.Ins, +names0: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +code0: {Nt.Fun.code(Nt.Fun.find(Lf.Funs(y, st, ps), f), List.length(&2, Nt.Wd, ws)) == Some{C} : Maybe<&2, Nt.Ins>}, +i: Nat, +m2: Me0.Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Me0.Spots(), +old2: Me0.Spots(), +p: Nat, +ws2: Me0.Words(), +fine: Nm.Fix.fine(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}), +lanes: Bl.Fix.lanes(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}), +gc: Ss.T(Ss.Call.is_good(c)), +z: Nt.Res, +rr: Nt.Res, +ke: Kf.Keeps(Lf.Blocks(st, ps), c), e: Ke.Ends(Gv9.rule(Hk.Wd(y, q, w, ks, max, n9)), Hk.Own(n9, y, q, us, ks, w, m2, r2, Lg.Most(g2), He.Pages(far, g2), Bl.Len(Bl.Call.below(c)), Bl.Call.under(c, m2, N.Call.word(c, ws2))), Lf.Funs(y, st, ps), Ss.Here{m2, r2, Fa.Eng(far, g2), new2, old2}, Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Sn.Code.steps(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}), 1n, p, Ss.Call.step(Lf.Blocks(st, ps), c), rr), +ez: {z == Clg.Last(Gv9.rule(Hk.Wd(y, q, w, ks, max, n9)), rr, Lf.Funs(y, st, ps)) : Nt.Res}, hits: (@+h: P.Stop -> Clg.Hits(Gv9.rule(Hk.Wd(y, q, w, ks, max, n9)), rr, Lf.Funs(y, st, ps), h) -> Gv9.Passes(Hk.Wd(y, q, w, ks, max, n9), n, C, ws, Lm.St(m, r, Fa.Eng(far, g), us), Lf.Funs(y, st, ps), h)), +mid: Me0.Mid(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, i, m2, r2, g2, new2, old2, p, ws2)) -> Law(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, z):
   match e:
     case Inl{h}:
-      Inl{h}
+      Inl{Wn.block(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, c, ke, h)}
     case Inr{Inl{h}}:
       stuck.law(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, z, rr, ez, h)
     case Inr{Inr{Inl{h}}}:
@@ -300,7 +301,7 @@ def block.there(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words
 def block.law(+n9: Nat, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Me0.Words(), +ks: Me0.Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +zs: Gc.Tree, +st: Me0.Bls(), +ps: Me0.Pts(), +n: Nat, +o: Ss.Go, +ws: Me0.Words(), +fine: Nm.Fix.fine(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}), +lanes: Bl.Fix.lanes(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}), +side: He.Side(y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +wf: Bl.Where.fine(Bl.Where{q, us, ks, w, x, far}, zs), +hy: Lw.High(y, 8n), +z: Nt.Res, +ez: {z == Ss0.Go.run(Hk.Wd(y, q, w, ks, max, n9), n, o, ws, Lm.St(m, r, Fa.Eng(far, g), us), Lf.Funs(y, st, ps)) : Nt.Res}, +f: Nt.Fn, +w0: Fl.Way, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +holds: Lo.Holds.all(Re.Block.trees(w0, f, vs, fs), m, new, old, ks, ws), +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +suits: Ss.T(Ss.Go.suits(o, Ss.Call.block{f, w0, vs, fs})), +wsu: Ss.T(Ss.Way.suits(w0, vs)), +gc: Ss.T(Ss.Call.is_good(Ss.Call.block{f, w0, vs, fs})), +gv: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), +gf: Ss.T(Re.Frames.are_good(fs)), i: Fd.View(w0, Fl.Block.find(Lf.Blocks(st, ps), f), vs, fs)) -> Law(n9, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, Ss.Call.block{f, w0, vs, fs}, n, o, ws, z):
   match i:
     case Inl{+e}:
-      Inl{(0n, Me0.zero.run(Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), Ss.Call.block{f, w0, vs, fs}), Fl.Step.wrong{}, e, {==}))}
+      Inl{Inl{e}}
     case Inr{Inl{Tuple{+d, Tuple{+d2, Tuple{+f0, Tuple{+n1, Tuple{+c1, Tuple{+ew, Tuple{+eb, Tuple{+no, +step}}}}}}}}}}:
       Inr{Inl{((0n, Me0.zero.run(Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), Ss.Call.block{f, w0, vs, fs}), Fl.Step.stuck{}, step, {==})), Inr{Equal.trans(Nt.Res, z, Ss0.Go.run(Hk.Wd(y, q, w, ks, max, n9), n, o, ws, Lm.St(m, r, Fa.Eng(far, g), us), Lf.Funs(y, st, ps)), Nt.Res.trap{}, ez,
         Nx0.other(Hk.Wd(y, q, w, ks, max, n9), Lf.Funs(y, st, ps), f, w0, vs, fs, Be.other.named(Lf.Blocks(st, ps), Lf.Funs(y, st, ps), f, +b => +e => Me0.got.of(y, max, st, ps, fine, lanes, f, b, e), w0, d, d2, f0, n1, c1, ew, eb, no, Fd.found(Lf.Blocks(st, ps), f, Fl.Block{f0, Fl.Way.fun{d2}, n1, c1}, Fs.Room.most(), Me0.fine.fit(y, max, st, ps, fine), eb)), o, n, ws, Lm.St(m, r, Fa.Eng(far, g), us), names, suits,
@@ -350,7 +351,7 @@ def kind.law(+n9: Nat, c: Ss.Call, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: 
       call.law(n9, t, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs, st, ps, n, o, ws, fine, lanes, side, wf, hy, z, ez, lb, v, u, fs, holds, names, good)
 
 def Goal(+own9: Gv9.Wide, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Me0.Words(), +o: Ss.Go, +n: Nat, +b: Nat) -> Data:
-  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss0.Go.run(own9, n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))),
+  Gc.Alt(Wn.Block(x, c), Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss0.Go.run(own9, n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))),
     Gc.Alt(Ss.Ends.more(b, n, Ss0.Go.run(own9, n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Gc.Alt(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss0.Go.run(own9, n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))),
       Gc.Alt(Bl0.Ends.call(own9, x, p, h, zs, c, n, o, ws), Bl0.Ends.pass(own9, x, p, h, zs, c, n, o, ws))))))
 

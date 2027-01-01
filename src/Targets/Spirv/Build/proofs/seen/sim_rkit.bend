@@ -1,6 +1,7 @@
 # sim_rkit.bend, for runs that load only what the lane sees (Compiler/Runtime/proofs/own_seen.bend). Made by handover/inside/seen.py
 
 import Base
+import ../wrong_near.bend as Wn
 import ./sim_round.bend as Rd9Q0
 import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Flow/impl.bend as Fl
@@ -40,11 +41,10 @@ def halt(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +c: S
   Inr{Inl{((0n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.stuck{}, e) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.stuck{} : Fl.Step}; {==})), Inl{(s, g)})}}
 
 def wrong(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.wrong{} : Fl.Step}) -> Rd9Q0.Round(own9, gs, h0, x, Sn.Code.steps(x), 1n, n, c, r):
-  Inl{(0n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.wrong{}, e) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step}; {==}))}
+  Inl{Inl{e}}
 
-def wrong.next(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, g: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Rd9Q0.Round(own9, gs, h0, x, Sn.Code.steps(x), 1n, n, c, r):
-  Inl{(1n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.next{s}, e) : {Fl.State.run(1n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step};
-    %Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), Fl.Step.wrong{}, g) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step}; {==}))}
+def wrong.next(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, -r: Nt.Res, +e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, +js: Be.Fms(), ke: {Ss.Step.frames(Fl.Step.next{s}) == List.append(&2, Fl.Frame, js, Be.Call.below(c)) : Be.Fms()}, g: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Rd9Q0.Round(own9, gs, h0, x, Sn.Code.steps(x), 1n, n, c, r):
+  Inl{Wn.block(x, c, Be.keeps.of(Ss.Fix.bs(x), c, s, js, e, ke), (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.next{s}, e) : Wn.Wrong(x, _); Wn.one(x, s, g)))}
 
 def same(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, -q: Nt.Res, g: {r == q : Nt.Res}, h: Rd9Q0.Round(own9, gs, h0, x, Sn.Code.steps(x), 1n, n, c, q)) -> Rd9Q0.Round(own9, gs, h0, x, Sn.Code.steps(x), 1n, n, c, r):
   %Equal.sym(Nt.Res, r, q, g) : Rd9Q0.Round(own9, gs, h0, x, Sn.Code.steps(x), 1n, n, c, _)
