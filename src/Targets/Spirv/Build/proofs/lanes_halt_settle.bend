@@ -470,7 +470,7 @@ def made(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c)), +
       (u, (u, (((((link(two, G.At.follow(), 0, w, u, l, s1), link(two, G.At.copy(), 0, w, u, l, s2)), at(g, q, c, good, ck, x, w, u, ps, l, bu, ha)),
         (({==}, (vr, la)), ((cs, ((status(two, w, u, v, e0, st), Inl{la}), li)), (Inl{vs}, Nx.control(4n, Nat.add(Sl.Slice.links(two), 96n), u, w, v, e0, sc))))), vs))))
 
-def open(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c)), +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +last: Bool, +ps: Spots(), sn: N.Scan.none(u, N.Prog.two(g)), ha: N.Halted.at(g, q, c, ck, x, u, ps), so: N.Steps.on(0n, N.Prog.two(g), x, u, z, w, last),
+def open(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c)), +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +last: Bool, +ps: Spots(), sn: N.Scan.none(u, N.Prog.two(g)), ha: N.Halted.at(g, q, c, ck, x, u, ps), so: N.Collects.on(0n, N.Prog.two(g), x, u, z, w, last),
   cs: S.Cpu.stands(z, v), st: N.Status.first(N.Prog.two(g), w, v), li: Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, N.Prog.two(g), 44, 0), Gc.And(S.Link.is(v, N.Prog.two(g), 45, 0), N.Epoch.stops(v, N.Prog.two(g))))), sc: N.Scan.same(w, v, N.Prog.two(g)),
   ho: Gc.And(Se.Spots.both(ps, w, v), Gc.And({W.Size(v, 1) == W.Size(w, 1) : Mu()}, Gc.And(Sc.Buffer.same(w, v, 2), Gc.And(Sc.Buffer.same(w, v, 3), S.Words.both(Nat.sub(Sl.Slice.links(N.Prog.two(g)), 16n), w, 0, 16n, v, 0, 16n)))))) -> Settled(g, q, c, ck, v, x, z, 0n, last, ps):
   match so ho:
@@ -486,4 +486,4 @@ def settled(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c))
       (u, (w, ((a, (b, (d, (Inl{e}, f)))), e)))
     case Tuple{Tuple{sn, ha}, Tuple{so, Tuple{Tuple{cs, Tuple{Tuple{st, _}, li}}, Tuple{Inr{Tuple{+e, ho}}, sc}}}}:
       %Equal.sym(Nat, j, 0n, e) : Settled(g, q, c, ck, v, x, z, _, last, ps)
-      open(g, q, c, good, ck, v, x, z, u, w, last, ps, sn, ha, (%e : N.Steps.on(_, N.Prog.two(g), x, u, z, w, last); so), cs, st, li, sc, ho)
+      open(g, q, c, good, ck, v, x, z, u, w, last, ps, sn, ha, (%e : N.Collects.on(_, N.Prog.two(g), x, u, z, w, last); so), cs, st, li, sc, ho)

@@ -1,7 +1,7 @@
-# The program stays, when a lane ends
-# ==================================
+# The program stays, when the clock of a lane is written
+# ======================================================
 #
-# N.Loaded of ./lanes_now.bend: the buffer 3 has the program, and the word 34 of control says no more pages than the memory has. The end of a lane writes neither (Near of ./lanes_hush.bend).
+# N.Loaded of ./lanes_now.bend: the buffer 3 has the program, and the word 34 of control says no more pages than the memory has. The start of a lane writes neither (Near of ./lanes_hush.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K

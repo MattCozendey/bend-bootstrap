@@ -31,6 +31,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/code.bend as C
 import ../../Shader/proofs/meaning.bend as Me
+import ./lanes_aims.bend as Ai
 import ./lanes_all.bend as Tl
 import ./lanes_behind_after.bend as Af
 import ./lanes_behind_called.bend as Ta
@@ -99,7 +100,7 @@ def Vs() -> Data:
 # the call e of the pose a2 is the next one. ws, v2: the turn has run, t2: the slice of the walk there
 def Met(+n9: Nat, +g: N.Prog, +q: Ss.Fix, +pg: Nat, +l: Nat, +a: Mt.Pose, +z: S.Cpu, +b: Mm.Buffers, +n: Nat, +s: S.Space, +m: H.Mem(), +ks: H.Spots(), +ys: N.Halfs(), +zh: S.Cpu, +wh: Mm.Buffers, +hs: N.Halfs(), +t: Mm.Buffers, +v: Mm.Buffers, +last: Bool, +ws: Vs(), +v2: Mm.Buffers, +z1: S.Cpu, +u1: Mm.Buffers, +k1: Nat, +a2: Mt.Pose, +t2: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Mt.Here(g, He.With(q, pg), l, a, z, b, Ht.Thin(l, m, ks, s)), Mt.Next(1n+k1, g, He.With(q, pg), l, a, Ht.Thin(l, m, ks, s), a2, z1, u1, hs)),
-    Gc.And(Gc.And(Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(l, N.Prog.layout(g), Ht.Thin(l, m, ks, s), s, p), Ju.Said(Kr.Rule(n9, He.With(q, pg), p), last, g, zh, wh, z1, u1))), S.Vars.cpu(ws, z1)),
+    Gc.And(Gc.And(Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(l, N.Prog.layout(g), Ht.Thin(l, m, ks, s), s, p), Gc.And(Ju.Said(Kr.Rule(n9, He.With(q, pg), p), last, g, zh, wh, z1, u1), Ai.Aimed(g, zh, wh)))), S.Vars.cpu(ws, z1)),
       Gc.And(Gc.And(Wt.Sees(l, N.Prog.layout(g), ks, ys, n, s, N.Prog.two(g), False{}, u1, t2, v2), {Me.Read(v2, 0, 0) == Me.Read(t2, 0, 0) : Maybe<&2, U32>}), Hp.Ex(Vs(), ts => Wt.Same(t, v, Bs.Touched(ts, wh), t2, v2)))))
 
 # The laws
