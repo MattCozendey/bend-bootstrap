@@ -1,0 +1,45 @@
+ROLES ROUTE: many GPU lanes from roles, in place of the lane machine (2027-01-01)
+
+By reading only. Nothing here was built, run or measured.
+
+TODAY (the lane machine)
+  Runtime     Machine/group.bend (1532 lines), Build/group.bend (832), Compiler/Runtime/lanes.bend (260), Machine/peers.bend (84), shared/lanes.bend (89).
+              All lanes of a dispatch share one heap. A lane offers the frame of a fork, a free lane runs the call beside it, inside the same dispatch.
+              The collector keeps the entries right, the first lane parks its place in shown cells, helpers give up (at flat_set, for example), the host answers in the middle of a walk.
+  Proof       Build/proofs/lanes_*: 2171 files, about 490k lines. Not in PR 53. 114 laws that the top law needs have no proof.
+              Most of them are about the things above, which roles do not have.
+
+WHAT IS PROVEN AND COULD BE USED
+  Roles       shared/roles (main offers calls, helpers run them, cuts, joins), proofs in shared/roles/proofs (473 files). In PR 53, checked.
+  SPIR-V role Spirv/proofs/role_right.bend: a right role is a right SPIR-V program (one session). Its links exchange copies (no shared window).
+  Many roles  Pair: a coordinator with main and one helper (top.bend, link.bend), and a pair as a role of another pair (nest.bend, proofs/top_nest.bend).
+              So a tree of N roles is proven. The coordinator runs on the host between steps. A body is a range of memory, so no value passes through it.
+  Batch       Machine/batch.bend: independent sessions of the same code, one slice of each buffer per lane, in one dispatch. A model only: no proof, and no Bend file imports it.
+              The proven one-lane machine uses the layout of lane 0 of this batch shader (Machine/proofs/lanes.bend).
+
+THE ROLES ROUTE
+  Runtime     Lane 0 runs main, the other lanes run helpers, each as a session of the batch with its own slice. Offers and results go through the Pair coordinator
+              between dispatches. The lane machine (group.bend and its build) goes away. A large runtime change.
+  New proofs  1. The batch law: a batch dispatch is k sessions that do not touch each other (each access is moved by the base of its lane). Medium: it is the
+                 one-lane proof, from lane 0 to lane i, plus no race between disjoint slices.
+              2. A lane of a batch as a role instance (instances.bend knows wasm and spirv residents, not lanes of one resident), so that the tree of pairs applies.
+                 Or one flat coordinator for k roles (tests/many.ts has one in TypeScript, not in Bend).
+              3. The host side: copies of ranges between slices of one buffer (low.bend and raw.bend have copies between machines).
+  Size        My guess: some thousands to some tens of thousands of lines, most of them in 1. Far less than 114 open laws, many as large as Good.law.
+
+SPEED AND SCALE (not measured: there is no GPU here)
+  Handoff     Today a free lane takes an offer in the same dispatch. With roles an offer waits for the end of the step of main, and the helper gets it at its next step.
+              Dispatches already end at the turn budget, so no extra dispatch, but each handoff costs about one round.
+  Memory      Today all lanes share one heap. With roles each lane has its own slice: with k lanes each one has 1/k of the memory. With thousands of lanes a slice is
+              small, and a helper gives up on a large call (then the ordinary program runs: right, but slow). Values go back as copies, in time of their size.
+  Fit         Good for tens of lanes with coarse calls. Likely much worse than today for thousands of lanes with small calls, which is the case the lane machine is for.
+              AGENTS.md section 3 asks for speed and scale first. So this route trades both for a proof that is much smaller.
+  Rule        PR 53 allows GPU code up to 10% slower than main. Main has one lane, so the roles route is not slower than main where the roles give up.
+
+A MIDDLE ROUTE (not studied)
+  Keep the lane machine, and prove that it does what a tree of roles does, so that the roles proofs give the value. The hard parts stay (the shared heap, the collector,
+  shown cells, the host in the middle of a walk), so I expect a small saving only.
+
+OPEN QUESTIONS
+  - Is the one-lane SPIR-V law of PR 53 the one the batch law would extend? (proof.bend lists Machine/proofs/lanes.bend for "lane stack layout and bounds" only.)
+  - How fast is today's lane machine on a real GPU against one lane? Without that number the trade cannot be judged.
