@@ -162,7 +162,7 @@ def begun(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, 
 
 def rest.kept.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, +cl: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +sa: U32, +us: Vs(), +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +i: U32, +j: U32, +run: {T.Code(Dt.Rest(), 0, us, cs) == Some{Me.St{ws, ds}} : Mst()}, h: De.Starts(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, sa, us, cs, i, j)) -> C.Kept(cs, ds, i, j):
   match h:
-    case Tuple{+w2, Tuple{+d2, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +kk}}}}}}}}}}}:
+    case Tuple{+w2, Tuple{+d2, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+kk, _}}}}}}}}}}}}:
       %Ie.same.buffers(ws, w2, ds, d2, T.Code(Dt.Rest(), 0, us, cs), run, e) : C.Kept(cs, _, i, j)
       kk
 
