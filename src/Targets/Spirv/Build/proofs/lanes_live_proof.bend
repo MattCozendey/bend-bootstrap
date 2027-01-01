@@ -381,4 +381,15 @@ def waited.known(+bs: P.Bls(), +s: Fl.Step, +f: Fl.Frame, l: @+k: Nat -> V.Live(
 
 # LEMMA: a turn that is Live is right
 def live.right() -> V.Live.right():
-  +bs => +s => a => b => c => d => (a(0n), (+o => +r => w => wrong.not(bs, o, real.of(bs, s, o, r, b), w), +o => +fs => +y => +r => w => takes.of(bs, o, fs, y, real.of(bs, s, o, r, c), w), +f => w => waited.known(bs, s, f, d, w)))
+  +bs => +s => a => b => c => (a(0n), (+o => +r => w => wrong.not(bs, o, real.of(bs, s, o, r, b), w), +o => +fs => +y => +r => w => takes.of(bs, o, fs, y, real.of(bs, s, o, r, c), w)))
+
+def knows.all(fs: P.Fs(), +bs: P.Bls(), +s: Fl.Step, l: V.Lives(List.length(&2, Fl.Frame, fs), bs, s), w: V.Waited.all(bs, s, fs)) -> V.Known.all(bs, fs):
+  match fs l w:
+    case Nil{} _ _:
+      Unit{}
+    case Con{+f, more} Tuple{l, ls} Tuple{+a, +as}:
+      (waited.known(bs, s, f, l, a), knows.all(more, bs, s, ls, as))
+
+# LEMMA: and it has the block of each frame that waits
+def live.knows() -> V.Live.knows():
+  +bs => +s => l => +fs => w => knows.all(fs, bs, s, l(List.length(&2, Fl.Frame, fs)), w)

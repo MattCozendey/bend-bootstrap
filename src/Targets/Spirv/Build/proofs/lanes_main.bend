@@ -114,11 +114,17 @@ def Turn.w(t: N.Turn) -> Nat:
 # The premises
 # ------------
 
-# what is true of a program that is right, from the start of the turn on: it does not go wrong, and it stays in its limit
+# what is true of a program that is right, from the start of the turn on: it does not go wrong, it stays in its limit, and it has the block of each frame that waits
 def Right(t: N.Turn) -> Type:
   match t:
     case N.Turn{+g, +q, +s, _, _, _}:
-      V.Right(N.Prog.blocks(g), s) & Bo.Bound(g, q, s)
+      V.Right(N.Prog.blocks(g), s) & Bo.Bound(g, q, s) & V.Knows(N.Prog.blocks(g), s)
+
+# its last part, which a lane that shows its calls needs by itself
+def Knows(t: N.Turn) -> Type:
+  match t:
+    case N.Turn{+g, _, +s, _, _, _}:
+      V.Knows(N.Prog.blocks(g), s)
 
 # the lane l has its turn after those before it
 def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
