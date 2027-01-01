@@ -59,7 +59,7 @@ import ./lanes_boots_near.bend as Ne
 import ./lanes_boots_end.bend as En
 import ./lanes_boots_loop.bend as Bl
 import ./lanes_boots_seen.bend as Sn
-import ./lanes_idle_mid.bend as Mi2
+import ./lanes_idle_turned.bend as Mi2
 import ./lanes_solo_turns.bend as Sot
 import ../../../../Compiler/Flow/impl.bend as Fl2
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss2

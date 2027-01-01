@@ -358,7 +358,7 @@ def most.few(+w: U32, +le: U32, +ep: U32) -> Gc.Le(U32.to_nat(Pt.Most(w, le, ep)
 
 # what else the first lane needs, in pages
 def Spare(+c: U32) -> Nat:
-  U32.to_nat(U32.shrn(160, U32.to_nat(c)))
+  N.Spare.pages(c)
 
 def Needs(+p: Nat, +n: Nat, +pp: Nat, +c: U32) -> Nat:
   Nat.add(Nat.add(Nat.sub(Nat.double(p), 32n), Spare(c)), Nat.mul(n, pp))
@@ -433,15 +433,14 @@ def spare.room(+c: U32, h: Class(c)) -> Gc.And(Gc.Le(Nat.add(8n, Nursery.pages(c
       %Equal.sym(U32, c, 3, e) : Gc.And(Gc.Le(Nat.add(8n, Nursery.pages(_)), Spare(_)), Gc.Le(Spare(_), 160n))
       ({==}, {==})
 
-# LEMMA: when Pieces.fit says that there is memory, it has the pages up to the end of the next nursery, and 8 more, by which the old space may grow
-def enough(+p: Nat, +k: U32, +pg: U32, +c: U32, +h: Class(c), +lp: Gc.Le(32n, p), +hp: Gc.Le(p, U32.to_nat(65535)), +few: Gc.Le(U32.to_nat(k), 63n), +g: {U32.is_ge(pg, Pt.Need(Gr.U(p), c, k, Pt.Piece.of(c))) == True{} : Bool}) -> Gc.Le(Nat.add(8n, Nat.add(Nursery.pages(c), Next(U32.to_nat(k), N.Piece.pages(c), p))), U32.to_nat(pg)):
+# LEMMA: when Pieces.fit says that there is memory, it has the pages up to the end of the pieces, and the spare ones
+def enough.spare(+p: Nat, +k: U32, +pg: U32, +c: U32, +h: Class(c), +lp: Gc.Le(32n, p), +hp: Gc.Le(p, U32.to_nat(65535)), +few: Gc.Le(U32.to_nat(k), 63n), +g: {U32.is_ge(pg, Pt.Need(Gr.U(p), c, k, Pt.Piece.of(c))) == True{} : Bool}) -> Gc.Le(Nat.add(Spare(c), Next(U32.to_nat(k), N.Piece.pages(c), p)), U32.to_nat(pg)):
   +n = U32.to_nat(k)
   +pp = N.Piece.pages(c)
   +x = Needs(p, n, pp, c)
   +a = Nat.sub(Nat.double(p), 32n)
   +o = Nat.mul(n, pp)
   +sr = spare.room(c, h)
-  +r1 = {L.fst(Gc.Le(Nat.add(8n, Nursery.pages(c)), Spare(c)), Gc.Le(Spare(c), 160n), sr) : Gc.Le(Nat.add(8n, Nursery.pages(c)), Spare(c))}
   +r2 = {L.snd(Gc.Le(Nat.add(8n, Nursery.pages(c)), Spare(c)), Gc.Le(Spare(c), 160n), sr) : Gc.Le(Spare(c), 160n)}
   +tw = Q.twice(p)
   +lq = {K.le.trans(32n, p, Nat.double(p), lp, Ar.le.double(p)) : Gc.Le(32n, Nat.double(p))}
@@ -452,9 +451,15 @@ def enough(+p: Nat, +k: U32, +pg: U32, +c: U32, +h: Class(c), +lp: Gc.Le(32n, p)
       Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, Li.E.v{3n}}, Li.E.a{Li.E.a{Li.E.v{4n}, Li.E.v{4n}}, Li.E.a{Li.E.k{160n}, Li.E.v{5n}}}, ((%sa : Gc.Le(Nat.add(32n, a), _); K.le.refl(Nat.add(32n, a))), (hp, (hp, (r2, (mo, Unit{}))))), {==}) : Gc.Le(x, Nat.add(Nat.add(cc, cc), Nat.add(160n, Nat.mul(63n, 64n))))}
   +fx = {Nu.fits.le(Nm.n32(), x, Nat.add(Nat.add(cc, cc), Nat.add(160n, Nat.mul(63n, 64n))), ub, {==}) : Fits(x)}
   +hx = {(%Pc.to.u(x, fx) : Gc.Le(_, U32.to_nat(pg)); %needs.is(p, k, pp, c, h, lq) : Gc.Le(U32.to_nat(_), U32.to_nat(pg)); %piece.pages(c, h) : Gc.Le(U32.to_nat(Pt.Need(Gr.U(p), c, k, _)), U32.to_nat(pg)); ge.nat(pg, Pt.Need(Gr.U(p), c, k, Pt.Piece.of(c)), g)) : Gc.Le(x, U32.to_nat(pg))}
-  K.le.trans(Nat.add(8n, Nat.add(Nursery.pages(c), Nat.add(o, p))), x, U32.to_nat(pg),
-    Li.le([p, a, Spare(c), o, Nursery.pages(c)], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.a{Li.E.k{32n}, Li.E.v{1n}}}, Li.Two{Li.E.k{32n}, Li.E.v{0n}}, Li.Two{Li.E.a{Li.E.k{8n}, Li.E.v{4n}}, Li.E.v{2n}}],
-      Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{4n}, Li.E.a{Li.E.v{3n}, Li.E.v{0n}}}}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, Li.E.v{3n}}, ((%sa : Gc.Le(_, Nat.add(32n, a)); K.le.refl(Nat.add(32n, a))), (lp, (r1, Unit{}))), {==}), hx)
+  K.le.trans(Nat.add(Spare(c), Nat.add(o, p)), x, U32.to_nat(pg),
+    Li.le([p, a, Spare(c), o], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.a{Li.E.k{32n}, Li.E.v{1n}}}, Li.Two{Li.E.k{32n}, Li.E.v{0n}}],
+      Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{0n}}}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, Li.E.v{3n}}, ((%sa : Gc.Le(_, Nat.add(32n, a)); K.le.refl(Nat.add(32n, a))), (lp, Unit{})), {==}), hx)
+
+# the pages up to the end of the next nursery, and 8 more, by which the old space may grow
+def enough(+p: Nat, +k: U32, +pg: U32, +c: U32, +h: Class(c), +lp: Gc.Le(32n, p), +hp: Gc.Le(p, U32.to_nat(65535)), +few: Gc.Le(U32.to_nat(k), 63n), +g: {U32.is_ge(pg, Pt.Need(Gr.U(p), c, k, Pt.Piece.of(c))) == True{} : Bool}) -> Gc.Le(Nat.add(8n, Nat.add(Nursery.pages(c), Next(U32.to_nat(k), N.Piece.pages(c), p))), U32.to_nat(pg)):
+  +nx = Next(U32.to_nat(k), N.Piece.pages(c), p)
+  K.le.trans(Nat.add(8n, Nat.add(Nursery.pages(c), nx)), Nat.add(Spare(c), nx), U32.to_nat(pg),
+    L.le.both(Nat.add(8n, Nursery.pages(c)), Spare(c), nx, nx, L.fst(Gc.Le(Nat.add(8n, Nursery.pages(c)), Spare(c)), Gc.Le(Spare(c), 160n), spare.room(c, h)), K.le.refl(nx)), enough.spare(p, k, pg, c, h, lp, hp, few, g))
 
 # the old space of one lane has 32 pages before it
 def many.pages(+t: Nat, h: Gc.Le(T(13n, 32n), t)) -> Gc.Le(32n, Pages(t)):

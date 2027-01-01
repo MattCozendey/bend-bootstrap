@@ -74,7 +74,7 @@ def in.top(+a: Nat, +two: Nat, +n: Nat, +h: Gc.Le(Nat.add(n, 1n), 106n)) -> Gc.L
   K.le.mono(c, Nat.add(n, 1n), 106n, h)
 
 def ups.low(+a: Nat, +two: Nat) -> V.Low(Ups(a, two), Nat.add(a, 64n), Top(a, two)):
-  (Inr{(Js.past(a, two, 87n), in.top(a, two, 87n, {==}))}, (Inr{(Js.past(a, two, 104n), in.top(a, two, 104n, {==}))}, (Inr{(Js.past(a, two, 105n), in.top(a, two, 105n, {==}))}, (Inr{(Js.past(a, two, 17n), in.top(a, two, 17n, {==}))}, (Inr{(Js.past(a, two, 88n), in.top(a, two, 88n, {==}))}, Unit{})))))
+  (Inr{(Js.past(a, two, 87n), in.top(a, two, 87n, {==}))}, (Inr{(Js.past(a, two, 104n), in.top(a, two, 104n, {==}))}, (Inr{(Js.past(a, two, 105n), in.top(a, two, 105n, {==}))}, (Inr{(Js.past(a, two, 17n), in.top(a, two, 17n, {==}))}, (Inr{(Js.past(a, two, 88n), in.top(a, two, 88n, {==}))}, (Inr{(Js.past(a, two, 65n), in.top(a, two, 65n, {==}))}, (Inr{(Js.past(a, two, 67n), in.top(a, two, 67n, {==}))}, (Inr{(Js.past(a, two, 69n), in.top(a, two, 69n, {==}))}, (Inr{(Js.past(a, two, 71n), in.top(a, two, 71n, {==}))}, (Inr{(Js.past(a, two, 73n), in.top(a, two, 73n, {==}))}, (Inr{(Js.past(a, two, 75n), in.top(a, two, 75n, {==}))}, (Inr{(Js.past(a, two, 77n), in.top(a, two, 77n, {==}))}, (Inr{(Js.past(a, two, 79n), in.top(a, two, 79n, {==}))}, Unit{})))))))))))))
 
 def ups.no(+a: Nat, +two: Nat, +p: Nat, +j: U32, +e: {U32.to_nat(j) == Nat.add(a, p) : Nat}, h: Js.Low(p)) -> No(Zo.Zones.have(Ups(a, two), Wo.At0(j))):
   (_, +b) = h

@@ -97,7 +97,7 @@ def Fits(+z: X.Fixed, +q: X.Asking, +o: Br.Says, +s: Fl.Step, +m: Mm.Buffers) ->
   Br.Host.fits(U32.to_nat(X.Asking.status(q)), o, X.Fixed.driver(z), X.Fixed.g(z), s, Br.Host.said(m))
 
 def Steps.law() -> Type:
-  @+z: X.Fixed -> @+b: Bool -> @+c: Maybe<&2, Nat> -> @+p: Nat -> @+o: Br.Says -> @+s: Fl.Step -> @+xs: X.Bs() -> @+qs: X.Bs() -> @+m: Mm.Buffers -> @+q: X.Asking -> @+m1: Mm.Buffers -> @+xs1: X.Bs() -> @+qs1: X.Bs() -> X.Fixed.fine(z) -> Pg.Fine(m, X.Fixed.most(z)) ->
+  @+z: X.Fixed -> @+b: Bool -> @+c: Maybe<&2, Nat> -> @+p: Nat -> @+o: Br.Says -> @+s: Fl.Step -> @+xs: X.Bs() -> @+qs: X.Bs() -> @+m: Mm.Buffers -> @+q: X.Asking -> @+m1: Mm.Buffers -> @+xs1: X.Bs() -> @+qs1: X.Bs() -> X.Fixed.fine(z) -> Pg.Fine(m, X.Fixed.most(z)) -> Ze.Zeros(m) ->
     X.Grants(X.Run.free(X.Fixed.run(z)), X.Asking.grows(q, Nil{})) -> {Sv.Spirv.control(m, 0) == X.Asking.status(q) : U32} -> {X.Served(q, m, xs, qs, X.Fixed.most(z)) == Some{X.Told{m1, xs1, qs1}} : Maybe<&2, X.Told>} ->
       X.Middle(False{}, b, c, p, z, o, s, xs, m) -> Fits(z, q, o, s, m) & (@+n: Nat -> X.Middle(True{}, b, c, p, z, After(q, o, m, xs), s, xs1, Md.Ready(m1, n)))
 
@@ -238,16 +238,20 @@ def goes(change: Change.law(), starts: Starts.law(), codes: Codes.law(), says: S
       named(change, starts, module, z, c, After(q, o, m, xs), s, odd, e, w0, left, w, el, few, fi, order, ts, gs1, xs1, qs1, ds1, g1, b1, m1, n1, Con{X.Hop.host{q, m, xs, qs}, hs}, codes(z)(q)(m)(xs)(qs)(m1)(xs1)(qs1)(et)(cd), hop(z, c, n1, hs, xs, qs, m, q, m1, xs1, qs1, g2, es, et, cm),
         says(z)(c)(o)(s)(xs)(qs)(left)(q)(m)(m1)(xs1)(qs1)(sa)(ft)(et), x, nm)
 
-def begun(steps: Steps.law(), change: Change.law(), starts: Starts.law(), codes: Codes.law(), says: Says.law(), module: L.Module.law(), +z: X.Fixed, +c: Maybe<&2, Nat>, +o: Br.Says, +s: Fl.Step, +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +few: Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), X.Lanes.fine(w0)), +fi: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +xs: X.Bs(), +qs: X.Bs(), +b: Bool, +m: Mm.Buffers, +n1: Nat, +hs: X.Hops(), +cd: X.Coded(z, m), +cm: X.Came(False{}, c, n1, hs, z, xs, qs, m), +sa: Says.at(z, c, o, s, xs, qs, left),
+def zeros(+b: Bool, +ds: Mm.Buffers, +m: Mm.Buffers, h: X.One.like(False{}, b, Mm.Buffers.settle(Mm.Buffers.settle(ds)), m)) -> Ze.Zeros(m):
+  ((_, z), _) = h
+  z
+
+def begun(steps: Steps.law(), change: Change.law(), starts: Starts.law(), codes: Codes.law(), says: Says.law(), module: L.Module.law(), +z: X.Fixed, +c: Maybe<&2, Nat>, +o: Br.Says, +s: Fl.Step, +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +few: Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), X.Lanes.fine(w0)), +fi: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +xs: X.Bs(), +qs: X.Bs(), +b: Bool, +m: Mm.Buffers, +zm: Ze.Zeros(m), +n1: Nat, +hs: X.Hops(), +cd: X.Coded(z, m), +cm: X.Came(False{}, c, n1, hs, z, xs, qs, m), +sa: Says.at(z, c, o, s, xs, qs, left),
   x: X.Middle(False{}, b, c, X.Less(X.Way.steps(hs), n1), z, o, s, xs, m), +y: Sv.Spirv.Next, h: Begins(z, b, order, ts, m, xs, qs, y)) -> X.Hosted.any(z, w, y):
   match h:
     case Tuple{+q, Tuple{+ds1, Tuple{+m1, Tuple{+gs1, Tuple{+xs1, Tuple{+qs1, Tuple{+b1, Tuple{+ey, Tuple{Tuple{+es, +et}, Tuple{Tuple{+g1, +g2}, Tuple{+ch, +nm}}}}}}}}}}}:
       +p = X.Less(X.Way.steps(hs), n1)
       %Equal.sym(Sv.Spirv.Next, y, Sv.Spirv.dispatch(X.Fixed.host(z), ds1, order, ts, gs1, xs1, qs1), ey) : X.Hosted.any(z, w, _)
       goes(change, starts, codes, says, module, z, c, o, s, odd, e, w0, left, w, el, few, fi, order, ts, xs, qs, m, n1, hs, cd, cm, sa, q, ds1, m1, gs1, xs1, qs1, b1, es, et, g1, g2, nm,
-        steps(z)(b1)(c)(p)(o)(s)(xs)(qs)(m)(q)(m1)(xs1)(qs1)(fi)(fine.of(z, c, n1, hs, False{}, xs, qs, m, fi, cm))(g2)(es)(et)(choice(b, b1, c, p, z, o, s, xs, m, ch, x)))
+        steps(z)(b1)(c)(p)(o)(s)(xs)(qs)(m)(q)(m1)(xs1)(qs1)(fi)(fine.of(z, c, n1, hs, False{}, xs, qs, m, fi, cm))(zm)(g2)(es)(et)(choice(b, b1, c, p, z, o, s, xs, m, ch, x)))
 
-def answered(steps: Steps.law(), change: Change.law(), starts: Starts.law(), codes: Codes.law(), says: Says.law(), module: L.Module.law(), +z: X.Fixed, +c: Maybe<&2, Nat>, +o: Br.Says, +s: Fl.Step, +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +few: Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), X.Lanes.fine(w0)), +fi: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +xs: X.Bs(), +qs: X.Bs(), +b: Bool, +m: Mm.Buffers, +n1: Nat, +hs: X.Hops(), +cd: X.Coded(z, m), +cm: X.Came(False{}, c, n1, hs, z, xs, qs, m), +sa: Says.at(z, c, o, s, xs, qs, left),
+def answered(steps: Steps.law(), change: Change.law(), starts: Starts.law(), codes: Codes.law(), says: Says.law(), module: L.Module.law(), +z: X.Fixed, +c: Maybe<&2, Nat>, +o: Br.Says, +s: Fl.Step, +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +few: Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), X.Lanes.fine(w0)), +fi: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +xs: X.Bs(), +qs: X.Bs(), +b: Bool, +m: Mm.Buffers, +zm: Ze.Zeros(m), +n1: Nat, +hs: X.Hops(), +cd: X.Coded(z, m), +cm: X.Came(False{}, c, n1, hs, z, xs, qs, m), +sa: Says.at(z, c, o, s, xs, qs, left),
   x: X.Middle(False{}, b, c, X.Less(X.Way.steps(hs), n1), z, o, s, xs, m), +y: Sv.Spirv.Next, +r: Md.Cfg, h: Answered(z, b, order, ts, m, xs, qs, y, r), f: X.One.fine(r, z)) -> X.Hosted.any(z, w, y):
   match h:
     case Inl{+bad}:
@@ -255,7 +259,7 @@ def answered(steps: Steps.law(), change: Change.law(), starts: Starts.law(), cod
     case Inr{Inl{en}}:
       ends(z, w, y, r, en, f)
     case Inr{Inr{be}}:
-      begun(steps, change, starts, codes, says, module, z, c, o, s, odd, e, w0, left, w, el, few, fi, order, ts, xs, qs, b, m, n1, hs, cd, cm, sa, x, y, be)
+      begun(steps, change, starts, codes, says, module, z, c, o, s, odd, e, w0, left, w, el, few, fi, order, ts, xs, qs, b, m, zm, n1, hs, cd, cm, sa, x, y, be)
 
 def first.of(+z: X.Fixed, +c: Maybe<&2, Nat>, +p: Nat, +x: Md.Cfg, h: (@+f: Nat -> X.One.fine(Md.Steps(f, x, X.Fixed.most(z)), z)) & X.One.stops(c, p, x, X.Fixed.most(z)) & (@+f: Nat -> {May.Steps.may(f, x, X.Fixed.most(z)) == True{} : Bool})) -> X.One.fine(x, z):
   match h:
@@ -271,7 +275,7 @@ def host.of(answers: Answers.law(), steps: Steps.law(), says: Says.law(), change
   match h:
     case Tuple{Tuple{+m, Tuple{+b, Tuple{+lk, Tuple{+cd, Tuple{+n1, Tuple{+hs, Tuple{+cm, x}}}}}}}, Tuple{+wh, Tuple{+fi, Tuple{Tuple{+few, _}, +ct}}}}:
       +p = X.Less(X.Way.steps(hs), n1)
-      answered(steps, change, starts, codes, says, module, z, c, o, s, odd, e, w0, left, X.Pos{X.Place.first{o, c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, {==}, few, fi, order, ts, xs, qs, b, m, n1, hs, cd, cm, ((t, (n, (us, (asked, (k, (j, wh)))))), ct), x(0n),
+      answered(steps, change, starts, codes, says, module, z, c, o, s, odd, e, w0, left, X.Pos{X.Place.first{o, c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, {==}, few, fi, order, ts, xs, qs, b, m, zeros(b, ds, m, lk), n1, hs, cd, cm, ((t, (n, (us, (asked, (k, (j, wh)))))), ct), x(0n),
         Serve(z, order, ts, gs, ds, xs, qs), X.One.next(False{}, m, Md.Rest{ts, gs, xs, qs}, X.Fixed.most(z)), answers(z)(b)(order)(ts)(gs)(ds)(m)(xs)(qs)(fi)(gr)(lk), never(z, c, p, xs, qs, m, ts, gs, gr, rests(False{})(c)(n1)(hs)(z)(xs)(qs)(m)(fi)(cm)))
 
 def host(answers: Answers.law(), steps: Steps.law(), says: Says.law(), change: Change.law(), rests: Rests.law(), starts: Starts.law(), codes: Codes.law(), module: L.Module.law()) -> Fi.First.host.law():

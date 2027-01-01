@@ -1,7 +1,7 @@
 # A turn inside a function is no jump
 # ===================================
 #
-# For Jumps of ./lanes_done_parts.bend. LEMMA plain: a turn inside a function, with turns left (Inside of ./lanes_hops_kind.bend), is Plain, or it trapped. LEMMA calm: before the return of the run the word 0 of control is 0, so the turn in front of it did not trap.
+# For Jumps of ./lanes_done_parts.bend. LEMMA plain: a turn inside a function, (Inside of ./lanes_hops.bend), is Plain, or it trapped. LEMMA calm: before the return of the run the word 0 of control is 0, so the turn in front of it did not trap.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -46,6 +46,8 @@ import ./lanes_ways.bend as Wy
 import ./lanes_x2.bend as X
 import ../../Link/proofs/ins.bend as I
 import ../../../../Compiler/Native/impl.bend as Nt
+import ./lanes_hops.bend as Hs
+import ../../Machine/proofs/host/more.bend as Mo
 
 def Vs() -> Data:
   List<&2, U32>
@@ -108,7 +110,7 @@ def depth.at(+v: Mm.Buffers, +pc: U32, +sp: U32, +k: U32, +c: U32, +r: {Me.Read(
   %e : {Qr.Hop.bad(U32.is_eq(sp, 1), _) == False{} : Bool}
   h
 
-def cases(b: Bool, +two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +us: Vs(), +m: Mm.Buffers, +m2: Mm.Buffers, +ws: Vs(), +f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Hk.Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c),
+def cases(b: Bool, +two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +us: Vs(), +m: Mm.Buffers, +m2: Mm.Buffers, +ws: Vs(), +f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Hs.Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c),
   +k: U32, +r: {Me.Read(v, 3, pc) == Some{k} : Mu()}, +e: {c == U32.and(k, 255) : U32}, +h: {(Bool.not(Qr.Hop.bad(U32.is_eq(sp, 1), c)) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}, +g: {Qr.Hop.bad(U32.is_eq(sp, 1), c) == b : Bool}) -> Gc.Alt(Dp.Plain(two, S.Cpu{pc, fp, alt, sp, acc}, v), Tu.Traps(two, S.Cpu{pc, fp, alt, sp, acc}, v)):
   match b:
     case True{}:
@@ -119,7 +121,7 @@ def cases(b: Bool, +two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32
 def some(+a: U32, +b: U32, +x: Mu(), +h: {x == Some{a} : Mu()}, +g: {x == Some{b} : Mu()}) -> {a == b : U32}:
   Equal.cong(Mu(), U32, y => Maybe.default(&2, U32, y, 0), Some{a}, Some{b}, Equal.trans(Mu(), Some{a}, x, Some{b}, Equal.sym(Mu(), x, Some{a}, h), g))
 
-def heads(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +us: Vs(), +m: Mm.Buffers, +m2: Mm.Buffers, +ws: Vs(), +f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Hk.Alive(us), +hp: La.V(us, Ma.Pc(), pc), +hs: La.V(us, Ma.Sp(), sp),
+def heads(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +us: Vs(), +m: Mm.Buffers, +m2: Mm.Buffers, +ws: Vs(), +f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Hs.Alive(us), +hp: La.V(us, Ma.Pc(), pc), +hs: La.V(us, Ma.Sp(), sp),
   +h: {(Bool.not(Qr.Hop.at(Qr.Hop.one(Me.At(U32, us, Ma.Sp(), 0)), m, Me.At(U32, us, Ma.Pc(), 0))) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}, g: Sp.Headed(m, pc, ws), j: Sp.Headed(v, pc, ws)) -> Gc.Alt(Dp.Plain(two, S.Cpu{pc, fp, alt, sp, acc}, v), Tu.Traps(two, S.Cpu{pc, fp, alt, sp, acc}, v)):
   match g j:
     case Tuple{+k, Tuple{+r, +hc}} Tuple{+k2, Tuple{+r2, +hc2}}:
@@ -129,16 +131,16 @@ def heads(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.
 def turned(+us: Vs(), +two: Nat, +pc: U32, +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +full: Gt.Full(us), +hp: La.V(us, Ma.Pc(), pc), +t: N.Turned(two, us, v, ws, u)) -> Sp.Headed(v, pc, ws):
   Sp.turned(us, v, pc, ws, u, Ov.fits.full(us, full), hp, K.p2.snd(Gc.And(S.Control.is(v, 0, 0), N.Turn.may(two, us, v)), {R.Run(Ma.Turn(), 0, 0, us, v) == Some{Me.St{ws, u}} : R.End()}, t))
 
-def plain.of(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +us: Vs(), +m: Mm.Buffers, +m2: Mm.Buffers, +ws: Vs(), f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +g: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Hk.Alive(us),
+def plain.of(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +us: Vs(), +m: Mm.Buffers, +m2: Mm.Buffers, +ws: Vs(), f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +g: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Hs.Alive(us),
   +h: {(Bool.not(Qr.Hop.at(Qr.Hop.one(Me.At(U32, us, Ma.Sp(), 0)), m, Me.At(U32, us, Ma.Pc(), 0))) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}) -> Gc.Alt(Dp.Plain(two, S.Cpu{pc, fp, alt, sp, acc}, v), Tu.Traps(two, S.Cpu{pc, fp, alt, sp, acc}, v)):
   match f:
     case Tuple{+full, Tuple{Tuple{+hp, Tuple{_, Tuple{_, Tuple{+hs, _}}}}, _}}:
       heads(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, g, tm, t, w, al, hp, hs, h, turned(us, two, pc, m, ws, m2, full, hp, tm), turned(us, two, pc, v, ws, u, full, hp, t))
 
 # LEMMA
-def plain(+q: Ck.Rule, +two: Nat, d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Hk.Inside(q, two, d, v, d1, u)) -> Gc.Alt(Dp.Plain(two, d, v), Tu.Traps(two, d, v)):
+def plain(+q: Ck.Rule, +ak: Mo.Asks, +two: Nat, d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Hs.Inside(q, ak, two, d, v, d1, u)) -> Gc.Alt(Dp.Plain(two, d, v), Tu.Traps(two, d, v)):
   match d h:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+us, Tuple{+m, Tuple{+ws, Tuple{Tuple{Tuple{Tuple{+f, +w}, Tuple{Tuple{Tuple{+m2, +tm}, +t}, _}}, +al}, +hm}}}}:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+us, Tuple{+m, Tuple{+ws, Tuple{Tuple{Tuple{+f, +w}, Tuple{Tuple{Tuple{+m2, +tm}, +t}, Tuple{_, Tuple{+al, _}}}}, Tuple{+hm, _}}}}}:
       plain.of(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, f, tm, t, w, al, hm)
 
 # The end of the run
