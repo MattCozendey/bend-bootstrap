@@ -130,7 +130,10 @@ def min.r(a: Nat, b: Nat) -> Gc.Le(Nat.min(a, b), b):
     case 1n+p 1n+q:
       min.r(p, q)
 
-# what the boards take: gv offers of the lane l with the entries es
+# what the boards take: gv offers of the lane l with the entries es. u: what the lane sees
+def In(+two: Nat, +b: Bool, +es: Es(), +gv: Nat, +u: Mm.Buffers) -> Data:
+  Gc.And(Gc.Le(gv, List.length(&2, Nat, S.Entries.open(es))), Wb.Rows(gv, u, two, b))
+
 def Taken(+two: Nat, +l: Nat, +b: Bool, +cs: Mm.Buffers, +es: Es(), +gv: Nat) -> Data:
   Gc.And(Gc.Le(gv, List.length(&2, Nat, S.Entries.open(es))), Hp.Ex(Mm.Buffers, u => Gc.And(S.View.of(cs, l, two, u), Wb.Rows(gv, u, two, b))))
 
@@ -148,7 +151,7 @@ def turn(c: Bool) -> {N.Other(Me.Bit(c)) == Me.Bit(Bool.not(c)) : U32}:
     case False{}:
       {==}
 
-def from.read(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +ts: Ts(), +cs: Mm.Buffers, +es: Es(), +xv: Xs(), +hw: Gc.Le(2n+k, wd), +sm: Sw.Small(N.Prog.two(g)), +u: Mm.Buffers, +uw: S.View.of(cs, 1n+k, N.Prog.two(g), u), +eo: {S.Tasks.offers(ts, 1n+k) == S.Entries.open(es) : Ns()}, +n: Nat, +en: {Nat.sub(wd, 1n+k) == 1n+n : Nat}, xb: Cn.Boards(xv, g, Me.Bit(c), e, wd, w0, cs), h: N.Read.now(N.Turn{g, q, s, Me.Bit(c), e, wd}, 1n+k, w0, ts, cs)) -> Taken(N.Prog.two(g), 1n+k, Bool.not(c), cs, es, As.Gives(xv, 1n+k)):
+def from.read(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +ts: Ts(), +cs: Mm.Buffers, +es: Es(), +xv: Xs(), +hw: Gc.Le(2n+k, wd), +sm: Sw.Small(N.Prog.two(g)), +u: Mm.Buffers, +uw: S.View.of(cs, 1n+k, N.Prog.two(g), u), +eo: {S.Tasks.offers(ts, 1n+k) == S.Entries.open(es) : Ns()}, +n: Nat, +en: {Nat.sub(wd, 1n+k) == 1n+n : Nat}, xb: Cn.Boards(xv, g, Me.Bit(c), e, wd, w0, cs), h: N.Read.now(N.Turn{g, q, s, Me.Bit(c), e, wd}, 1n+k, w0, ts, cs)) -> In(N.Prog.two(g), Bool.not(c), es, As.Gives(xv, 1n+k), u):
   match xb h:
     case Tuple{+sh, +ln} Tuple{+li, Tuple{_, Tuple{+ts0, Tuple{+bo, +of}}}}:
       +two = N.Prog.two(g)
@@ -159,7 +162,7 @@ def from.read(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, 
       +b1 = {(%turn(c) : N.Boards.now(w0, cs, two, _, e, ts0); bo) : N.Boards.now(w0, cs, two, Me.Bit(Bool.not(c)), e, ts0)}
       +le = {(%Equal.sym(Nat, Ls.Len(xv), Nat.min(wd, w0), ln) : Gc.Le(_, w0); min.r(wd, w0)) : Gc.Le(List.length(&2, U32, xv), w0)}
       +eq = {Equal.trans(Ns(), S.Tasks.offers(ts0, l), S.Tasks.offers(ts, l), S.Entries.open(es), Sh.same.first(n, k, wd, ts0, ts, en, of), eo) : {S.Tasks.offers(ts0, l) == S.Entries.open(es) : Ns()}}
-      ((%eq : Gc.Le(As.Gives(xv, 1n+k), List.length(&2, Nat, _)); open(xv, l, w0, cs, two, Bool.not(c), e, ts0, sm, le, b1, s1)), (u, (uw, Wb.rows(xv, l, w0, cs, two, Bool.not(c), e, u, sm, uw, le, s1, l1))))
+      ((%eq : Gc.Le(As.Gives(xv, 1n+k), List.length(&2, Nat, _)); open(xv, l, w0, cs, two, Bool.not(c), e, ts0, sm, le, b1, s1)), Wb.rows(xv, l, w0, cs, two, Bool.not(c), e, u, sm, uw, le, s1, l1))
 
 def room.of(k: Nat, wd: Nat, h: Gc.Le(1n+k, wd)) -> Hp.Ex(Nat, n => {Nat.sub(wd, k) == 1n+n : Nat}):
   match k wd h:
@@ -184,14 +187,23 @@ def wide(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M
     case Tuple{Tuple{+a1, _}, _}:
       a1
 
-def sized(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +b: Bool, +cl: S.Cells, +t: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +cx: Ss.Call, +es: List<&2, S.Entry>, +xv: Xs(), +hw: Gc.Le(2n+k, wd), +mo: Ca.Mode(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl), +sm: Sw.Small(N.Prog.two(g)), +et: {N.All.tasks(a) == Q.Bef(t, xs, Rt.Work(S.Own{id, o, fs}, 1n+k, cx, es), ys) : Ts()}, +xb: Cn.Boards(xv, g, Me.Bit(c), e, wd, w0, cs), +u: Mm.Buffers, +uw: S.View.of(cs, 1n+k, N.Prog.two(g), u), h: Hp.Ex(Nat, n => {Nat.sub(wd, 1n+k) == 1n+n : Nat})) -> Taken(N.Prog.two(g), 1n+k, Bool.not(c), cs, es, As.Gives(xv, 1n+k)):
+def sized(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +b: Bool, +cl: S.Cells, +t: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +cx: Ss.Call, +es: List<&2, S.Entry>, +xv: Xs(), +hw: Gc.Le(2n+k, wd), +mo: Ca.Mode(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl), +sm: Sw.Small(N.Prog.two(g)), +et: {N.All.tasks(a) == Q.Bef(t, xs, Rt.Work(S.Own{id, o, fs}, 1n+k, cx, es), ys) : Ts()}, +xb: Cn.Boards(xv, g, Me.Bit(c), e, wd, w0, cs), +u: Mm.Buffers, +uw: S.View.of(cs, 1n+k, N.Prog.two(g), u), h: Hp.Ex(Nat, n => {Nat.sub(wd, 1n+k) == 1n+n : Nat})) -> In(N.Prog.two(g), Bool.not(c), es, As.Gives(xv, 1n+k), u):
   match h:
     case Tuple{+n, +en}:
       from.read(g, q, s, c, e, wd, k, w0, N.All.tasks(a), cs, es, xv, hw, sm, u, uw, offers(a, k, t, xs, ys, id, o, fs, cx, es, Af.once(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl, mo), et), n, en, xb, reads(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl, mo))
 
 # LEMMA
+def takes.at(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +b: Bool, +cl: S.Cells, +t: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +cx: Ss.Call, +es: List<&2, S.Entry>, +xv: Xs(), ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs), +mo: Ca.Mode(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl), +sm: Sw.Small(N.Prog.two(g)), +et: {N.All.tasks(a) == Q.Bef(t, xs, Rt.Work(S.Own{id, o, fs}, 1n+k, cx, es), ys) : Ts()}, +xb: Cn.Boards(xv, g, Me.Bit(c), e, wd, w0, cs), +u: Mm.Buffers, +uw: S.View.of(cs, 1n+k, N.Prog.two(g), u)) -> In(N.Prog.two(g), Bool.not(c), es, As.Gives(xv, 1n+k), u):
+  +hw = {wide(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl, ho) : Gc.Le(2n+k, wd)}
+  sized(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl, t, xs, ys, id, o, fs, cx, es, xv, hw, mo, sm, et, xb, u, uw, room.of(1n+k, wd, hw))
+
+def out(+two: Nat, +l: Nat, +b: Bool, +cs: Mm.Buffers, +es: Es(), +gv: Nat, +u: Mm.Buffers, +uw: S.View.of(cs, l, two, u), h: In(two, b, es, gv, u)) -> Taken(two, l, b, cs, es, gv):
+  match h:
+    case Tuple{+a, +r}:
+      (a, (u, (uw, r)))
+
+# LEMMA
 def takes(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +b: Bool, +cl: S.Cells, +t: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +cx: Ss.Call, +es: List<&2, S.Entry>, +xv: Xs(), ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs), +mo: Ca.Mode(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl), +sm: Sw.Small(N.Prog.two(g)), +et: {N.All.tasks(a) == Q.Bef(t, xs, Rt.Work(S.Own{id, o, fs}, 1n+k, cx, es), ys) : Ts()}, +xb: Cn.Boards(xv, g, Me.Bit(c), e, wd, w0, cs), wk: If.Works(1n+k, N.Prog.two(g), cs)) -> Taken(N.Prog.two(g), 1n+k, Bool.not(c), cs, es, As.Gives(xv, 1n+k)):
   match wk:
     case Tuple{+u, Tuple{+uw, _}}:
-      +hw = {wide(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl, ho) : Gc.Le(2n+k, wd)}
-      sized(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl, t, xs, ys, id, o, fs, cx, es, xv, hw, mo, sm, et, xb, u, uw, room.of(1n+k, wd, hw))
+      out(N.Prog.two(g), 1n+k, Bool.not(c), cs, es, As.Gives(xv, 1n+k), u, uw, takes.at(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl, t, xs, ys, id, o, fs, cx, es, xv, ho, mo, sm, et, xb, u, uw))

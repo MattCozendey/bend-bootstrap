@@ -38,7 +38,7 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   8  B.Near and So.Near also say that control keeps its size                                 agent tail
   9  B.Idle has Own.is(more, G.Vars(), w); Dp.Jumps: the flags word of a frame jumped to is in the memory   agent ends
   10 Jump of lanes_hops: a goto to a start with a word or more is goto_one (Around)          agent older
-  11 The guard: clauses that hold for any state stay a law; the clauses on values (sets, ends, counts, frames) go into a run Asked, a premise of Follows.more, with a named open law Asked.law for the real run; Stays.vars without its first case; starts has the start of each function of the program   WALKS (text), agent older (the premise in Ways.hops.law and Ways.law)
+  11 (TEXT DONE, 1ace34ba4) The guard: clauses that hold for any state stay a law; the clauses on values (sets, ends, counts, frames) go into a run Asked, a premise of Follows.more, with a named open law Asked.law for the real run; Stays.vars without its first case; starts has the start of each function of the program   WALKS (text), agent older (the premise in Ways.hops.law and Ways.law)
   12 Want.alone: each function of fns is in the program, and Apart                           X2
   13 Next.call (lanes_block) also says the noted run: Ex r. Lg.run(..) == Lg.Logs(as, r), and Ru.Hop(r, fs) == Ho.tail(..)   ORDER (with lane_law, alone_law, told/, seen_law/)
   14 Backs without Stays(Phase.code); Ag.Still goes from Ran to Turns                        AWAY
@@ -66,6 +66,10 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   35 End of lanes_road: a bound on the turns (gap 6 of TURNS.txt)   agent tail, with Done.law of lanes_road_law
   36 Stops of lanes_most_turns by the step of N.Within.go (gap 7 of TURNS.txt)   agent turns
   37 So.Early.near in So.Early (handover/gaps/BOOT.txt); Near and Way stay   BOOT, with lanes_x2_over, lanes_x2_early, lanes_x2_ask_early, lanes_x2_ask_twin, lanes_solo_early
+  38 Far.on{again, n, last} with Roomed, and the new numbers of Left and Top in lanes_went (gap 1 of BEHIND2.txt); Learns with Late.there (gap 2)   BEHIND2
+  39 Jumps with Bottomed, Counted with Regs.there, Looks with Ready, Phase, Watch (gaps 1 to 3 of ENDS.txt)   agent ends; PARTS proves First.law with it
+  40 L.Last: behind the start of the last call, and no answer for pages since then with a free driver (gaps 4 and 5 of ENDS.txt)   X2
+  41 Regs.start of lanes_hops_asked.bend in the state of a helper in a call: the registers 2 and 3 have the high half 0, no gaps, old == slide   ENTERS
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
 
