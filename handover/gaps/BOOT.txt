@@ -77,3 +77,10 @@ STATE AT THE STOP
             alone_start, lanes_loaded. By reading, Ends needs no other clause of Early.near.
 
 When GAP 2 is in the text and the other four hold, 1 law closes: Boot.law.
+
+FOUND 2027-01-01 (after Answer.law, Move.law and Kits.law were proved: lanes_boot_answer, lanes_boot_move, lanes_boot_kits)
+  FALSE     First.law as written. In the first dispatch of all the word 7 of control is 0, so Md.Load sets the variable U (number 23, Ma.U) to 0, and Fp to 64 (Ma.Kept). Fst.Vs(x, two, n) is
+            Re.Woken(n, pc, fp, ...), which has fp (64) in the place 23. So the second arm of X.Wakes(True, ...) cannot hold for Md.Ready(Sv.Spirv.first(code), n), and the first arm (Cpu.saved) needs the word 7 to be 64.
+  TEXT      X.Wakes of lanes_x2.bend, second arm: a list with 0 in the place 23 for the first dispatch, and its users (lanes_x2_early `load`, and what reads Fst.Vs behind it) must show that no turn reads U before it
+            writes it. Or Re.Woken keeps U as the word 7 said.
+  CHANGED   Ru.Know of lanes_boot_runs.bend says Ready (Fit of a question) and Good (the registers are 8 to 28, and 17 and 19 hold the pages). Move.law takes X.Fixed.fine(z).
