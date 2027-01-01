@@ -74,12 +74,12 @@ def lasts.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs
   (+u, x) = h
   lasts(z, b, k, o, s, xs, m, cs, u, sz, fw, wd, has, w, x)
 
-def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Ends(z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs),
+def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs),
   h: {o == Br.Says.has{} : Br.Says} & Fs.Comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   (has, r) = h
-  lasts.of(z, b, k, o, s, xs, m, cs, sz, fw, wd, has, lw, Son.comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs, uses, co, arrays(z, cs, sz), fw, r))
+  lasts.of(z, b, k, o, s, xs, m, cs, sz, fw, wd, has, lw(has), Son.comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs, uses, co, arrays(z, cs, sz), fw, r))
 
-def way.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Ends(z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs),
+def way.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs),
   h: Either<Fs.Ends(k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, xs, m, cs), Fs.Comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs)>) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   match h:
     case Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+e, +t}, Tuple{+j, Tuple{le, x}}}}}}:
@@ -88,7 +88,7 @@ def way.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs()
       came(z, b, k, o, s, xs, m, cs, uses, co, sz, lw, fw, wd, came.has(o, X.Fixed.g(z), X.Fixed.x(z), s, m, cs, c))
 
 # LEMMA. n: the turns after the first one, as the host wrote them
-def way(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Ends(z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
+def way(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
   r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs), h: Sh.Body(k, o, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, 0, 0, 1n, xs, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   way.of(z, b, k, o, s, xs, m, cs, uses, co, sz, lw, fw, wd, Fs.first()(k)(X.Fixed.driver(z))(o)(X.Fixed.g(z))(X.Fixed.x(z))(s)(0)(1n)(xs)(cs)(n)(m)(le)(r2)(r4)(h))
 
@@ -120,7 +120,7 @@ def behind.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.B
       over(z, b, k, o, s, xs, m, cs, fw, has, sz, lw, un, p)
 
 # LEMMA
-def behind(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +sz: Ov.Sized(z, cs), lw: Ov.Ends(z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
+def behind(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
   r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +has: {o == Br.Says.has{} : Br.Says}, h: X.Behind(True{}, b, X.Fixed.g(z), X.Fixed.x(z), s, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   (w, +un) = h
-  behind.of(z, b, k, o, s, xs, m, cs, fw, has, sz, lw, un, Son.starts(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, n, uses, fw, le, r2, r4, w))
+  behind.of(z, b, k, o, s, xs, m, cs, fw, has, sz, lw(has), un, Son.starts(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, n, uses, fw, le, r2, r4, w))
