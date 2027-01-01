@@ -100,9 +100,9 @@ def Parked() -> T.Task:
 def offers(+p: T.Phase, q: {Tk.Phase.is_self(p) == False{} : Bool}) -> T.Task.fine(Bs(), Start(), Task.a(Ent(p))):
   match p:
     case T.Phase.open{}:
-      ((0n, {==}), ({==}, ({==}, ((fine.off(), (Nil{}, {==})), Unit{}))))
+      ((0n, {==}), (({==}, {==}), ({==}, ((fine.off(), (Nil{}, {==})), Unit{}))))
     case T.Phase.given{}:
-      ((0n, {==}), ({==}, ({==}, ((fine.off(), (Nil{}, {==})), Unit{}))))
+      ((0n, {==}), (({==}, {==}), ({==}, ((fine.off(), (Nil{}, {==})), Unit{}))))
     case T.Phase.self{_}:
       K.ft(T.Task.fine(Bs(), Start(), Task.a(Ent(p))), q)
 
