@@ -426,10 +426,32 @@ def ref_holds.of_match(+ru: Qr.Rule, +two: U32, +r: Cd.Ref, +n: Re.Nums, +top: N
   Ctq.RefHolds(ru, two, r, n, w, m, Fr.Fp(sp, top, bank)):
   (lo, (hi, (rw, ref_val.of_match(ru, two, r, n, top, sp, bank, lo, hi, m, r4, hr, hsp, rb, rm, na))))
 
-# how a hop goes: by its number, or by a word
+# how a hop goes: by its number, or by a word. some: the function gets words, and the last of them goes with the goto
 type How is Data:
   How.jump{f: Cd.Word32}
-  How.goto{w: Nt.Wd}
+  How.goto{w: Nt.Wd, some: Bool}
+
+def How.any(ws: List<&2, Nt.Wd>) -> Bool:
+  match ws:
+    case Nil{}:
+      False{}
+    case Con{_, _}:
+      True{}
+
+def How.code(some: Bool) -> U32:
+  match some:
+    case True{}:
+      66
+    case False{}:
+      65
+
+# the same way with other words
+def How.with(how: How, +some: Bool) -> How:
+  match how:
+    case How.jump{f}:
+      How.jump{f}
+    case How.goto{w, _}:
+      How.goto{w, some}
 
 def How.op(o: Ma.Op) -> Bool:
   U32.is_lt(U32.sub(Ma.Op.number(o), 62), 3)
@@ -440,9 +462,9 @@ def How.ins(how: How, +n: Re.Nums, +two: U32, +zo: Ck.Rule, -m: Mm.Buffers, +pc:
     case How.jump{+f}:
       Sigma<&2, &2, Ma.Op, o => Sigma<&2, &2, U32, e => Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
         K.P2({How.op(o) == True{} : Bool}, Mt.Ins(two, zo, m, pc, fp, Ma.Op.number(Re.Op.here(n, o, f)), e, Re.Number(n, f), xl, xh, yl, yh))>>>>>>
-    case How.goto{+w}:
+    case How.goto{+w, +some}:
       Sigma<&2, &2, U32, op => Sigma<&2, &2, U32, e => Sigma<&2, &2, U32, d => Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
-        K.P2({U32.is_lt(U32.sub(op, 65), 2) == True{} : Bool}, K.P2(Re.Is(n, w, xl, xh), Mt.Ins(two, zo, m, pc, fp, op, e, d, xl, xh, yl, yh)))>>>>>>>
+        K.P2(K.P2({U32.is_lt(U32.sub(op, 65), 2) == True{} : Bool}, {op == How.code(some) : U32}), K.P2(Re.Is(n, w, xl, xh), Mt.Ins(two, zo, m, pc, fp, op, e, d, xl, xh, yl, yh)))>>>>>>>
 
 # the place before the last of the k steps: a turn comes, and it is the hop
 def Before(+ru: Qr.Rule, how: How, +n: Re.Nums, +two: U32, +top: Nat, +sp: Nat, +bank: Bool, -c: Md.Cfg, +k: Nat, +acc: U32, -io: Sp.Streams, -most: U32) -> Data:
@@ -1158,7 +1180,7 @@ def goto.step5.exec(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +n: Re.Nums, +top: Nat,
   +up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
   hins: Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh =>
     Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 65, ee, arity, place, gh, yl, yh)>>, +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.goto{wg}, n, top, two, s, acc_vs, cs, bank, place, c, m, acc, io, most):
+  JumpStep5(ru, jb, How.goto{wg, False{}}, n, top, two, s, acc_vs, cs, bank, place, c, m, acc, io, most):
   (+yl, (+yh, +ins)) = hins
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
@@ -1166,7 +1188,7 @@ def goto.step5.exec(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +n: Re.Nums, +top: Nat,
   +at2 = Qr.going(Qr.Rule.with(ru, jb), Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(place, 1), U32.from_nat(alt), U32.from_nat(fp), U32.from_nat(sp), acc, m2, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     Qr.none.hop(Qr.Rule.with(ru, jb), 65, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, arity, place, gh, yl, yh, m2, False{}, U32.add(place, 1), U32.from_nat(alt), U32.from_nat(fp), U32.from_nat(sp), acc, ee, yl, yh, U32.from_nat(alt), m2,
       ins, Ch.goto(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, arity, place, gh, yl, yh, m2, hat2), ({==}, {==}), Qr.hop.let(Qr.Rule.with(ru, jb), 65, U32.from_nat(sp), hq), ({==}, {==})))
-  (1n+k, (m2, ((k, (m2, (pc, (left, (b, (ts, ({==}, (up, (65, (ee, (arity, (place, (gh, (yl, (yh, ({==}, (rwg, ins))))))))))))))))),
+  (1n+k, (m2, ((k, (m2, (pc, (left, (b, (ts, ({==}, (up, (65, (ee, (arity, (place, (gh, (yl, (yh, (({==}, {==}), (rwg, ins))))))))))))))))),
     (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk, (s3, (s125, (Ct.inv.swap(n, top, two, s, vs, acc_vs, cs, bank, m2, hi2, hwords2),
     %Equal.sym(Md.Cfg, Qr.Last(ru, jb, 1n+k, c, most), Sure.Step(Qr.Rule.with(ru, jb), Sure.Steps(ru, k, c, most), most), {==}) :
       Sp.InFrame(_, m2, U32.add(place, 1), sp, top, Bool.not(bank), two, acc, io);
@@ -1189,7 +1211,7 @@ def goto.step5.woke(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +n: Re.Nums, +top: Nat,
   hat: F.At(m, 3, place, arity),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.goto{}, g, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, rest}, n, m, pc, kc),
   wk: Hsq.Woke5(ru, c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, io, most), +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.goto{wg}, n, top, two, s, acc_vs, cs, bank, place, c, m, acc, io, most):
+  JumpStep5(ru, jb, How.goto{wg, False{}}, n, top, two, s, acc_vs, cs, bank, place, c, m, acc, io, most):
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, (calm2, (r5_2, up)))))))))) = wk
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
@@ -1228,7 +1250,7 @@ def goto.step5(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +n: Re.Nums, +top: Nat, +two
   hat: F.At(m, 3, place, arity),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.goto{}, g, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, rest}, n, m, pc, kc),
   at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io), +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.goto{wg}, n, top, two, s, acc_vs, cs, bank, place, c, m, acc, io, most):
+  JumpStep5(ru, jb, How.goto{wg, False{}}, n, top, two, s, acc_vs, cs, bank, place, c, m, acc, io, most):
   (calm, (hr, _)) = hi
   +sp = Fr.Depth(cs)
   +nz = Fr.fp.ne0(m, sp, top, bank, hr, hsp, htop)
@@ -1249,7 +1271,7 @@ def goto_one.step5.put(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +n: Re.Nums, +top: N
   +up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
   +ins: Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), 66, U32.from_nat(Nv.Wds.length(acc_vs)), arity, place, gh, yl, yh),
   can: W.Can.two(m2, 0, St.At(Nat.add(Fr.Alt(Fr.Depth(cs), top, bank), Nv.Wds.length(acc_vs))), yl, yh), +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.goto{wg}, n, top, two, s, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
+  JumpStep5(ru, jb, How.goto{wg, True{}}, n, top, two, s, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (+m3, +hp) = can
   +sp = Fr.Depth(cs)
@@ -1268,7 +1290,7 @@ def goto_one.step5.put(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +n: Re.Nums, +top: N
   +at3 = Qr.going(Qr.Rule.with(ru, jb), Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2, U32.add(place, 1), U32.from_nat(alt), U32.from_nat(fp), U32.from_nat(sp), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     Qr.one.hop(Qr.Rule.with(ru, jb), 66, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), arity, place, gh, yl, yh, m2, False{}, U32.add(place, 1), U32.from_nat(alt), U32.from_nat(fp), U32.from_nat(sp), acc, U32.from_nat(i), yl, yh, U32.from_nat(alt), m2, m3,
       ins, Ch.goto_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), arity, place, gh, yl, yh, m2, hat2), ({==}, {==}), hp_pl, Ms.alt.puts(m2, top, two, sp, bank, i, Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, hi2), hr2, hsp, hacc), Qr.hop.let(Qr.Rule.with(ru, jb), 66, U32.from_nat(sp), hq), ({==}, {==})))
-  (1n+k, (m3, ((k, (m2, (pc, (left, (b, (ts, ({==}, (up, (66, (U32.from_nat(i), (arity, (place, (gh, (yl, (yh, ({==}, (rwg, ins))))))))))))))))),
+  (1n+k, (m3, ((k, (m2, (pc, (left, (b, (ts, ({==}, (up, (66, (U32.from_nat(i), (arity, (place, (gh, (yl, (yh, (({==}, {==}), (rwg, ins))))))))))))))))),
     (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk,
     (Kq.trans(m3, m2, m, Kq.slot(top, m2, Nat.add(alt, i), yl, yh, m3, hp, hr2, Wr.alt.lt.end(sp, top, bank, i, hsp, hacc)), s3),
      (s125_3,
@@ -1295,7 +1317,7 @@ def goto_one.step5.woke(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +n: Re.Nums, +top: 
   hat: F.At(m, 3, place, arity),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.goto_one{}, g, y, U32.from_nat(Nv.Wds.length(acc_vs)), Cd.Word32.k{arity}}, rest}, n, m, pc, kc),
   wk: Hsq.Woke5(ru, c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, io, most), +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.goto{wg}, n, top, two, s, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
+  JumpStep5(ru, jb, How.goto{wg, True{}}, n, top, two, s, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (+yl, (+yh, (rwy, hyv0))) = hy
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, (calm2, (r5_2, up)))))))))) = wk
@@ -1336,7 +1358,7 @@ def goto_one.step5(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +n: Re.Nums, +top: Nat, 
   hat: F.At(m, 3, place, arity),
   hb: Bl.Block(Con{Cd.Instr{Ma.Op.goto_one{}, g, y, U32.from_nat(Nv.Wds.length(acc_vs)), Cd.Word32.k{arity}}, rest}, n, m, pc, kc),
   at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io), +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  JumpStep5(ru, jb, How.goto{wg}, n, top, two, s, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
+  JumpStep5(ru, jb, How.goto{wg, True{}}, n, top, two, s, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (calm, (hr, _)) = hi
   +sp = Fr.Depth(cs)
@@ -2391,10 +2413,10 @@ def goto_mode.nil_fin(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, gm: Own.GotoMode, +g:
   +hex: Own.GotoMode.Extra(gm, arity),
   hb1a: Bl.Block(Con{Cd.Instr{Ma.Op.goto{}, rg, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, Ex.Out.xs(r)}, n, m1, pc1, kc1),
   at1: Sp.InFrame(Sure.Steps(ru, k1, c, most), m1, pc1, Fr.Depth(cs), top, bank, two, acc, io), +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), 3n), n, top, two, ws_m, gs_r, pg, acc_vs, cs, bank, place, c, m, acc, io, most):
+  GotoMode.Out(ru, jb, How.goto{wg, False{}}, gm, Nat.add(Ex.Exp.budget(g), 3n), n, top, two, ws_m, gs_r, pg, acc_vs, cs, bank, place, c, m, acc, io, most):
   match gm hat1 hex:
     case Own.GotoMode.ok{} hat1a _:
-      jump.step5.fin(ru, jb, How.goto{wg}, Ex.Exp.budget(g), Nat.add(Ex.Exp.budget(g), 3n), n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, place, c, k1, m, m1, acc, io, most,
+      jump.step5.fin(ru, jb, How.goto{wg, False{}}, Ex.Exp.budget(g), Nat.add(Ex.Exp.budget(g), 3n), n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, place, c, k1, m, m1, acc, io, most,
         Li.le([Ex.Exp.budget(g)], [], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.k{3n}}, Unit{}, {==}), hk1, s3_1, hsi1,
         goto.step5(ru, jb, wg, n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, rg, place, gh, arity, Ex.Out.xs(r),
           Sure.Steps(ru, k1, c, most), m1, pc1, kc1, acc, io, most, htop, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most, hsi1), hvs, hacc, hsp,
@@ -2424,11 +2446,11 @@ def goto_mode.one_fin(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, gm: Own.GotoMode, +g:
   +hex: Own.GotoMode.Extra(gm, arity),
   hb2a: Bl.Block(Con{Cd.Instr{Ma.Op.goto_one{}, rg, ry, U32.from_nat(Nv.Wds.length(acc_vs)), Cd.Word32.k{arity}}, Ex.Out.xs(r)}, n, m2, pc2, kc2),
   at2: Sp.InFrame(Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), m2, pc2, Fr.Depth(cs), top, bank, two, acc, io), +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
+  GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
   match gm hat2 hex:
     case Own.GotoMode.ok{} hat2a _:
       +sp = Fr.Depth(cs)
-      jump.step5.fin(ru, jb, How.goto{wg}, Nat.add(Ex.Exp.budget(g), Ex.Exp.budget(y)), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, Nat.add(k1, k2), m, m2, acc, io, most,
+      jump.step5.fin(ru, jb, How.goto{wg, True{}}, Nat.add(Ex.Exp.budget(g), Ex.Exp.budget(y)), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, Nat.add(k1, k2), m, m2, acc, io, most,
         Li.le([Ex.Exp.budget(g), Ex.Exp.budget(y)], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.k{2n}}, Li.E.k{3n}}}, Unit{}, {==}),
         Ct.le.add(k1, Ex.Exp.budget(g), k2, Ex.Exp.budget(y), hk1, hk2), s3_12, hsi2,
         goto_one.step5(ru, jb, wg, n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, rg, ry, place, gh, arity, wy, Ex.Out.xs(r),
@@ -2456,7 +2478,7 @@ def goto.put.mode5.nil(+ru: Qr.Rule, +jb: Bool, +gm: Own.GotoMode, +n: Re.Nums, 
   hwords: St.Words(acc_vs, n, m, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hn: Exq.NeedRes(ru, g, False{}, t, Cd.Last(Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0n, Cd.Word32.k{arity}, r),
     n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, wg, Ex.Exp.budget(g), c, m, pc, acc, io, most), +hq: {jb == True{} : Bool}) ->
-  GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), 3n), n, top, two, ws_m, gs_r, pg, acc_vs, cs, bank, place, c, m, acc, io, most):
+  GotoMode.Out(ru, jb, How.goto{wg, False{}}, gm, Nat.add(Ex.Exp.budget(g), 3n), n, top, two, ws_m, gs_r, pg, acc_vs, cs, bank, place, c, m, acc, io, most):
   (+k1, (+m1, (+kc1, (+gl, (+gh, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (+rwg0, (rmg, (rbg, (nag, (_, (_, (+hut, (_, (+hb1, at1)))))))))))))))))))) = hn
   +sp = Fr.Depth(cs)
   +rg = Cd.Exp.ref(g, False{}, t)
@@ -2494,7 +2516,7 @@ def goto.put.mode5.one.step2(+ru: Qr.Rule, +jb: Bool, +wg: Nt.Wd, +gm: Own.GotoM
   hn2: Exq.NeedRes(ru, y, False{}, Cd.Exp.next(g, False{}, t),
     Cd.Last(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, Cd.Exp.next(g, False{}, t)), Nv.Wds.length(acc_vs), Cd.Word32.k{arity}, r),
     n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, wy, Ex.Exp.budget(y), Sure.Steps(ru, k1, c, most), m1, pc1, acc, io, most), +rwg: Re.Is(n, wg, place, gh), +hq: {jb == True{} : Bool}) ->
-  GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
+  GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
   (+k2, (+m2, (+kc2, (+yl, (+yh, (+hk2, (+s3_2, (+sm2, (+sr2, (+kb2, (+hi2, (rwy, (rmy, (rby, (nay, (hlvy, (+huv, (+hvt, (_, (+hb2, at2)))))))))))))))))))) = hn2
   +sp = Fr.Depth(cs)
   +u = Cd.Exp.next(g, False{}, t)
@@ -2538,7 +2560,7 @@ def goto.put.mode5.one.step1(+ru: Qr.Rule, +jb: Bool, +gm: Own.GotoMode, +n: Re.
     Cd.Exp.need(y, False{}, Cd.Exp.next(g, False{}, t),
       Cd.Last(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, Cd.Exp.next(g, False{}, t)), Nv.Wds.length(acc_vs), Cd.Word32.k{arity}, r)),
     n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, wg, Ex.Exp.budget(g), c, m, pc, acc, io, most), +hq: {jb == True{} : Bool}) ->
-  GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
+  GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, Nt.Wds.snoc(acc_vs, wy), cs, bank, place, c, m, acc, io, most):
   (+k1, (+m1, (+kc1, (+gl, (+gh, (+hk1, (+s3_1, (+sm1, (_, (_, (+hi1, (+rwg0, (rmg1, (rbg, (nag, (hlvg, (+htu, (+hut, (+htr1, (hb1, at1)))))))))))))))))))) = hn1
   +sp = Fr.Depth(cs)
   +u = Cd.Exp.next(g, False{}, t)
@@ -2583,7 +2605,7 @@ def goto.put.mode5(+ru: Qr.Rule, +jb: Bool, +gm: Own.GotoMode, es: List<&2, Nt.E
   hwords: St.Words(acc_vs, n, m, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Ex.Out.xs(Cd.Goto.put(es, g, Cd.Word32.k{arity}, Nv.Wds.length(acc_vs), t, r)), n, m, pc, kc),
   at: Sp.InFrame(c, m, pc, Fr.Depth(cs), top, bank, two, acc, io), +hq: {jb == True{} : Bool}) ->
-  GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(es)), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, ws), cs, bank, place, c, m, acc, io, most):
+  GotoMode.Out(ru, jb, How.goto{wg, How.any(ws)}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(es)), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, ws), cs, bank, place, c, m, acc, io, most):
   match es ws htop_o hlen hlim hv hev hiw hb:
     case Nil{} Nil{} hto hle _ _ _ hiw0 hb0:
       +hacc : Li.Le(Nv.Wds.length(acc_vs), top) = (%K.add.zero(Nv.Wds.length(acc_vs)) : Li.Le(_, top); hle)
@@ -2592,7 +2614,7 @@ def goto.put.mode5(+ru: Qr.Rule, +jb: Bool, +gm: Own.GotoMode, es: List<&2, Nt.E
       +hokg = K.p2.fst(Ex.ExpOk(Own.ScrubExp(g), n), Own.InstrWordsOk(Ex.Out.xs(r), n),
         Own.need.ok.one(g, False{}, t, Ma.Op.goto{}, Cd.Ref.any{}, 0, Cd.Word32.k{arity}, r, n, nv, hbool, hvg, hiw0))
       %Equal.sym(List<&2, Nt.Wd>, List.append(&2, Nt.Wd, acc_vs, Nil{}), acc_vs, K.app.nil(Nt.Wd, acc_vs)) :
-        GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), 3n), n, top, two, ws_m, gs_r, pg, _, cs, bank, place, c, m, acc, io, most)
+        GotoMode.Out(ru, jb, How.goto{wg, False{}}, gm, Nat.add(Ex.Exp.budget(g), 3n), n, top, two, ws_m, gs_r, pg, _, cs, bank, place, c, m, acc, io, most)
       goto.put.mode5.nil(ru, jb, gm, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, g, wg, place, arity, t, r, c, m, pc, acc, io, most,
         htop, hvs, hacc, hsp, elo, hat, hex, hsi, hwords,
         exp.need.of_code(ru, g, False{}, t, r1, n, top, two, ws_m, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, wg, c, m, pc, kc, acc, io, most, nv,
@@ -2609,7 +2631,7 @@ def goto.put.mode5(+ru: Qr.Rule, +jb: Bool, +gm: Own.GotoMode, es: List<&2, Nt.E
       +hokg = K.p2.fst(Ex.ExpOk(Own.ScrubExp(g), n), K.P2(Ex.ExpOk(Own.ScrubExp(y), n), Own.InstrWordsOk(Ex.Out.xs(r), n)), sg)
       +hoky = K.p2.fst(Ex.ExpOk(Own.ScrubExp(y), n), Own.InstrWordsOk(Ex.Out.xs(r), n), K.p2.snd(Ex.ExpOk(Own.ScrubExp(g), n), K.P2(Ex.ExpOk(Own.ScrubExp(y), n), Own.InstrWordsOk(Ex.Out.xs(r), n)), sg))
       %Ct.snoc.app(acc_vs, wy) :
-        GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, _, cs, bank, place, c, m, acc, io, most)
+        GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), n, top, two, ws_m, gs_r, pg, _, cs, bank, place, c, m, acc, io, most)
       goto.put.mode5.one.step1(ru, jb, gm, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, g, y, wg, wy, place, arity, t, r, c, m, pc, acc, io, most, nv,
         htop, hvs_t, ht_top, hacc, hlim1, hsp, hbool, hu, hvy, evy, hoky, elo, hat, hex, hsi, hwords,
         exp.need.of_code(ru, g, False{}, t, r1, n, top, two, ws_m, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, wg, c, m, pc, kc, acc, io, most, nv,
@@ -2632,8 +2654,8 @@ def goto.put.mode5(+ru: Qr.Rule, +jb: Bool, +gm: Own.GotoMode, es: List<&2, Nt.E
       +htop2 = K.le.trans(Ex.Out.top(r2), Ex.Out.top(Cd.Args.one(Ma.Op.arg{}, x, i, t, r2)), top, Own.out.top.args_one.ge(Ma.Op.arg{}, x, i, t, r2), hto)
       +hiw2 = K.p2.snd(Ex.ExpOk(Own.ScrubExp(x), n), Own.InstrWordsOk(Ex.Out.xs(r2), n),
         Own.need.ok.one(x, True{}, t, Ma.Op.arg{}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}, r2, n, nv, hbool, hvx, hiw0))
-      %Ct.app.snoc.cons(acc_vs, wx, [wy]) : GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([x, y])), n, top, two, ws_m, gs_r, pg, _, cs, bank, place, c, m, acc, io, most)
-      goto_mode.args(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(x), 2n), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([x, y])),
+      %Ct.app.snoc.cons(acc_vs, wx, [wy]) : GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([x, y])), n, top, two, ws_m, gs_r, pg, _, cs, bank, place, c, m, acc, io, most)
+      goto_mode.args(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(x), 2n), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([y])), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget([x, y])),
         n, top, two, ws_m, gs_r, pg, vs, acc1, List.append(&2, Nt.Wd, acc1, [wy]), cs, bank, place, r2, c, m, acc, io, most,
         Li.le([Ex.Exp.budget(g), Ex.Exp.budget(x), Ct.Exps.budget([y])], [],
           Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.v{2n}}},
@@ -2679,8 +2701,8 @@ def goto.put.mode5(+ru: Qr.Rule, +jb: Bool, +gm: Own.GotoMode, es: List<&2, Nt.E
           List.append(&2, Nt.Wd, acc_vs, Con{wx, Con{wy, Con{wz, wrest}}}),
           Ct.app.snoc.cons(Nt.Wds.snoc(acc_vs, wx), wy, Con{wz, wrest}),
           Ct.app.snoc.cons(acc_vs, wx, Con{wy, Con{wz, wrest}}))
-      %evs : GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{x, Con{y, Con{z, erest}}})), n, top, two, ws_m, gs_r, pg, _, cs, bank, place, c, m, acc, io, most)
-      goto_mode.args(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 2n)), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{z, erest})), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{x, Con{y, Con{z, erest}}})),
+      %evs : GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{x, Con{y, Con{z, erest}}})), n, top, two, ws_m, gs_r, pg, _, cs, bank, place, c, m, acc, io, most)
+      goto_mode.args(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 2n)), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{z, erest})), Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{x, Con{y, Con{z, erest}}})),
         n, top, two, ws_m, gs_r, pg, vs, acc2, List.append(&2, Nt.Wd, acc2, Con{wz, wrest}), cs, bank, place, r2, c, m, acc, io, most,
         Li.le([Ex.Exp.budget(g), Ex.Exp.budget(x), Ex.Exp.budget(y), Ct.Exps.budget(Con{z, erest})], [],
           Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{2n}}}, Li.E.a{Li.E.v{0n}, Li.E.v{3n}}},
@@ -2696,17 +2718,17 @@ def goto.put.mode5(+ru: Qr.Rule, +jb: Bool, +gm: Own.GotoMode, es: List<&2, Nt.E
             hsi1, hwords1,
             (%Equal.sym(Nat, Nv.Wds.length(acc2), 2n+i, elen2) : Bl.Block(Ex.Out.xs(Cd.Goto.put(Con{z, erest}, g, Cd.Word32.k{arity}, _, t, r)), n, m1, pc1, kc1); hb1), at1, hq))
     case Nil{} Con{wa, wb} _ _ _ _ h0 _ _:
-      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Nil{})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, wb}), cs, bank, place, c, m, acc, io, most), h0)
+      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Nil{})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, wb}), cs, bank, place, c, m, acc, io, most), h0)
     case Con{ea, eb} Nil{} _ _ _ _ h0 _ _:
-      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, eb})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Nil{}), cs, bank, place, c, m, acc, io, most), h0)
+      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg, False{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, eb})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Nil{}), cs, bank, place, c, m, acc, io, most), h0)
     case Con{ea, Nil{}} Con{wa, Con{wb, wc}} _ _ _ _ Tuple{_, h0} _ _:
-      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, Nil{}})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, wc}}), cs, bank, place, c, m, acc, io, most), h0)
+      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, Nil{}})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, wc}}), cs, bank, place, c, m, acc, io, most), h0)
     case Con{ea, Con{eb, ec}} Con{wa, Nil{}} _ _ _ _ Tuple{_, h0} _ _:
-      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, Con{eb, ec}})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Nil{}}), cs, bank, place, c, m, acc, io, most), h0)
+      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, Con{eb, ec}})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Nil{}}), cs, bank, place, c, m, acc, io, most), h0)
     case Con{ea, Con{eb, Nil{}}} Con{wa, Con{wb, Con{wc, wd}}} _ _ _ _ Tuple{_, Tuple{_, h0}} _ _:
-      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, Con{eb, Nil{}}})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Con{wc, wd}}}), cs, bank, place, c, m, acc, io, most), h0)
+      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, Con{eb, Nil{}}})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Con{wc, wd}}}), cs, bank, place, c, m, acc, io, most), h0)
     case Con{ea, Con{eb, Con{ec, ed}}} Con{wa, Con{wb, Nil{}}} _ _ _ _ Tuple{_, Tuple{_, h0}} _ _:
-      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, Con{eb, Con{ec, ed}}})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Nil{}}}), cs, bank, place, c, m, acc, io, most), h0)
+      Empty.absurd(GotoMode.Out(ru, jb, How.goto{wg, True{}}, gm, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(Con{ea, Con{eb, Con{ec, ed}}})), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, Con{wa, Con{wb, Nil{}}}), cs, bank, place, c, m, acc, io, most), h0)
 
 def goto.put.ok5(+ru: Qr.Rule, +jb: Bool, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
   +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -2731,7 +2753,7 @@ def goto.put.ok5(+ru: Qr.Rule, +jb: Bool, es: List<&2, Nt.Exp>, ws: List<&2, Nt.
   hwords: St.Words(acc_vs, n, m, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hb: Bl.Block(Ex.Out.xs(Cd.Goto.put(es, g, Cd.Word32.k{arity}, Nv.Wds.length(acc_vs), t, r)), n, m, pc, kc),
   at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, gs, xs, qs), +hq: {jb == True{} : Bool}) ->
-  JumpLast5(ru, jb, How.goto{wg}, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(es)), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, ws), cs, bank, place, c, m, acc, Sp.Streams{gs, xs, qs}, most):
+  JumpLast5(ru, jb, How.goto{wg, How.any(ws)}, Nat.add(Ex.Exp.budget(g), Ct.Exps.budget(es)), n, top, two, ws_m, gs_r, pg, List.append(&2, Nt.Wd, acc_vs, ws), cs, bank, place, c, m, acc, Sp.Streams{gs, xs, qs}, most):
   goto.put.mode5(ru, jb, Own.GotoMode.ok{}, es, ws, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, g, wg, place, arity, t, r, c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, nv,
     htop, hvs_t, ht_top, htop_o, hlen, hlim, hsp, hbool, hu, hvg, hv, evg, hev, elo, hat, Unit{}, hiw, hsi, hwords, hb, at, hq)
 
