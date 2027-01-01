@@ -44,16 +44,17 @@ import ./lanes_hops_more.bend as Hm
 import ../../../../Compiler/Native/proofs/checked_passes.bend as Pc
 import ../../../../Compiler/Native/proofs/logged.bend as Lg
 import ./lanes_last.bend as La
+import ./lane_ruled.bend as Ru
 import ./lanes_hops.bend as Hs
 
 # What Native makes
 # -----------------
 
-# the address of each frame on the way to the stop g, in order. All of them are of the last function before it, the one at g1: the functions before that one make none
+# the address of each frame on the way to the stop g, in order, by the noted run of a function up to its jump r. All of them are of the last function before it, the one at g1: the functions before that one make none
 def Framed.last(+as: List<&2, Nat>, g1: P.Stop, +fs: P.Fs(), g: P.Stop) -> Data:
   match g1 g:
     case P.Stop{+n, +f, +us, +s} P.Stop{+j, +f2, +ws, +t}:
-      Hp.Ex(Nt.Ins, c => Gc.And({Wk.Code(f, us, fs) == Some{c} : Maybe<&2, Nt.Ins>}, {Lg.run(n, c, us, s, fs) == Lg.Logs(as, Ho.tail(j, f2, ws, t)) : Nt.Res}))
+      Hp.Ex(Nt.Ins, c => Gc.And({Wk.Code(f, us, fs) == Some{c} : Maybe<&2, Nt.Ins>}, Hp.Ex(Nt.Res, r => Gc.And({Lg.run(n, c, us, s, fs) == Lg.Logs(as, r) : Nt.Res}, {Ru.Hop(r, fs) == Ho.tail(j, f2, ws, t) : Nt.Res}))))
 
 def Framed(+as: List<&2, Nat>, g0: P.Stop, +fs: P.Fs(), +g: P.Stop) -> Data:
   match g0:
@@ -89,12 +90,13 @@ def Ordered(as: Maybe<&2, List<&2, Nat>>, +n: Lr.Nums, +hs: N.Halfs()) -> Data:
     case Some{+ls}:
       Pushed(ls, n, hs)
 
+# with a list: that Native makes these frames, and that the functions of the runtime that the noted run leaves out make none
 def Asked(as: Maybe<&2, List<&2, Nat>>, a: Wk.Aim, +g0: P.Stop, +fs: P.Fs()) -> Data:
   match as a:
     case None{} _:
       Unit
     case Some{+ls} Wk.Aim.stop{+g}:
-      Framed(ls, g0, fs, g)
+      Gc.And(Ru.Stills(Lg.Helpers(), fs), Framed(ls, g0, fs, g))
     case Some{_} _:
       Empty
 
