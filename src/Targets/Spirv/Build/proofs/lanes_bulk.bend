@@ -1,7 +1,7 @@
 # A turn at an instruction of the collector in bulk, for the state of a lane
 # ==========================================================================
 #
-# For Turn.law(Deed.bulk{}) of ./lanes_lane.bend. LEMMA pass: such a turn on the view of a lane is a pass of the lane on its slice. LEMMA walk: the walk of the plain machine (N.Since.go, which stays in its call) gets this turn as one step N.Bulk,
+# For Turn.law(Deed.bulk{}) of ./lanes_lane.bend. LEMMA pass: such a turn on the view of a lane is a pass of the lane on its slice. LEMMA walk: the walk of the plain machine (N.Within.go, which stays in its call) gets this turn as one step N.Bulk,
 # whatever the variables are with which the walk came there.
 
 import Base
@@ -277,27 +277,12 @@ def within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +us: Vars(), +y: Mm
     case 1n+(+k) Inr{Inr{Tuple{+w, Tuple{+a2, Tuple{b, rest}}}}}:
       Inr{Inr{(w, (a2, (b, within(k, a2, la, l, g, us, w, d, v, hs, d2, u, fu, tu, rest, f))))}}
 
-def since(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +us: Vars(), +y: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +u: Mm.Buffers, +fu: Gt.Full(us), +tu: Wm.Two.is(us, Gr.U(N.Prog.two(g))), h: N.Since.go(j, a, la, l, g, us, y, d, v, hs), f: Step(N.Prog.two(g), d, v, d2, u)) ->
-  N.Since.go(1n+j, a, False{}, l, g, us, y, d2, u, hs):
-  match j h:
-    case 0n h0:
-      Inl{within(0n, a, la, l, g, us, y, d, v, hs, d2, u, fu, tu, h0, f)}
-    case 1n+(+k) Inl{h0}:
-      Inl{within(1n+k, a, la, l, g, us, y, d, v, hs, d2, u, fu, tu, h0, f)}
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+w, Tuple{Tuple{Tuple{o, +r}, e}, rest}}}}}:
-      Inr{Inl{(ws, (w, (((o, r), e), since(k, False{}, la, l, g, ws, w, d, v, hs, d2, u, Gt.turn.full(us, y, ws, w, fu, r), Wm.two.turn(us, y, ws, w, Gr.U(N.Prog.two(g)), tu, r), rest, f))))}}
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+w, Tuple{Tuple{+b, +sy}, rest}}}}}}:
-      +fw = Wm.full.bulk(N.Prog.two(g), us, y, ws, w, fu, b)
-      Inr{Inr{Inl{(ws, (w, ((b, sy), since(k, False{}, la, l, g, ws, w, d, v, hs, d2, u, fw, Wm.two.marked(N.Prog.two(g), us, y, ws, w, Gr.U(N.Prog.two(g)), tu, fw, b), rest, f))))}}}
-    case 1n+(+k) Inr{Inr{Inr{Tuple{+w, Tuple{+a2, Tuple{b, rest}}}}}}:
-      Inr{Inr{Inr{(w, (a2, (b, since(k, a2, la, l, g, us, w, d, v, hs, d2, u, fu, tu, rest, f))))}}}
-
 # LEMMA: from the lane's own variables zs. The walk came from the last call to this turn, and now is one step longer. No half of a note is new, and no answer waits after it
 def walk(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +us: Vars(), +y: Mm.Buffers, +zs: Vars(), +v: Mm.Buffers, +ws: Vars(), +u: Mm.Buffers, +d: S.Cpu, +d2: S.Cpu, +hs: N.Halfs(), +z: Sized(zs), +c: S.Vars.cpu(zs, d), +t: Wm.Two.is(zs, Gr.U(N.Prog.two(g))), +o: Own(N.Prog.two(g), Of.lane(zs)), +h: Here(Pc.of(d), v), +sy: N.Stays(v, Pc.of(d), Pc.of(d2)), +c2: S.Vars.cpu(ws, d2),
-  +run: Gt.Runs(G.Group.turn(), 0, 0, zs, v, ws, u), +fu: Gt.Full(us), +tu: Wm.Two.is(us, Gr.U(N.Prog.two(g))), w: N.Since.go(j, a, la, l, g, us, y, d, v, hs)) -> N.Since.go(1n+j, a, False{}, l, g, us, y, d2, u, hs):
+  +run: Gt.Runs(G.Group.turn(), 0, 0, zs, v, ws, u), +fu: Gt.Full(us), +tu: Wm.Two.is(us, Gr.U(N.Prog.two(g))), w: N.Within.go(j, a, la, l, g, us, y, d, v, hs)) -> N.Within.go(1n+j, a, False{}, l, g, us, y, d2, u, hs):
   +two = N.Prog.two(g)
   +fv = full.front(zs, z)
-  since(j, a, la, l, g, us, y, d, v, hs, d2, u, fu, tu, w, step(two, Of.machine(zs), Of.lane(zs), v, ws, u, d, d2, fv, shape.lane(zs, z), front.cpu(zs, d, fv, c), front.at(zs, Ma.Two(), Gr.U(two), fv, {==}, t), o, h, sy, c2,
+  within(j, a, la, l, g, us, y, d, v, hs, d2, u, fu, tu, w, step(two, Of.machine(zs), Of.lane(zs), v, ws, u, d, d2, fv, shape.lane(zs, z), front.cpu(zs, d, fv, c), front.at(zs, Ma.Two(), Gr.U(two), fv, {==}, t), o, h, sy, c2,
     (%Equal.sym(Vars(), List.append(&2, U32, Of.machine(zs), Of.lane(zs)), zs, join(28n, zs)) : Gt.Runs(G.Group.turn(), 0, 0, _, v, ws, u); run)))
 
 # The pass on the slice
@@ -313,11 +298,11 @@ def pass(+l: U32, +zs: Vars(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +si
 
 # The lane l has the variables zs and the buffers bs, of which it sees v. The walk is at d on the buffers w. After the turn: cs, v2, d2 and w2
 def Turned(+l: Nat, +g: N.Prog, +a: Bool, +j: Nat, +us: Vars(), +y: Mm.Buffers, +hs: N.Halfs(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +zs: Vars(), +bs: Mm.Buffers, +ws: Vars(), +w2: Mm.Buffers, +d2: S.Cpu, +q: U32) -> Data:
-  Hp.Ex(Mm.Buffers, v2 => Gc.And(Gc.And(Sv.Sees(l, N.Prog.two(g), ys, n, s, w2, v2), N.Since.go(1n+j, a, False{}, l, g, us, y, d2, w2, hs)),
+  Hp.Ex(Mm.Buffers, v2 => Gc.And(Gc.And(Sv.Sees(l, N.Prog.two(g), ys, n, s, w2, v2), N.Within.go(1n+j, a, False{}, l, g, us, y, d2, w2, hs)),
     Sc.Ends(Me.Code.run(G.Group.slice(G.Group.pass()), Gr.U(l), 0, 0, zs, bs), Gr.U(Nat.mul(l, Sl.Slice.size(N.Prog.two(g)))), Sl.Slice.size(N.Prog.two(g)), bs, ws, v2, q)))
 
 def turned.of(+l: Nat, +g: N.Prog, +a: Bool, +j: Nat, +us: Vars(), +y: Mm.Buffers, +hs: N.Halfs(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +zs: Vars(), +bs: Mm.Buffers, +v: Mm.Buffers, +ws: Vars(), +w2: Mm.Buffers, +d2: S.Cpu, +q: U32, +fits: Sc.Yes(Nm.fits(Nu.n32(), Sl.Slice.size(N.Prog.two(g)))),
-  +stage: S.Vars.has(zs, G.Stage(), 0), +base: S.Vars.has(zs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))))), +view: S.View.of(bs, l, N.Prog.two(g), v), walk: N.Since.go(1n+j, a, False{}, l, g, us, y, d2, w2, hs), h: Sv.After.sees(l, N.Prog.two(g), ys, n, s, ws, w2, R.Run(G.Group.turn(), 0, 0, zs, v))) -> Turned(l, g, a, j, us, y, hs, ys, n, s, zs, bs, ws, w2, d2, q):
+  +stage: S.Vars.has(zs, G.Stage(), 0), +base: S.Vars.has(zs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))))), +view: S.View.of(bs, l, N.Prog.two(g), v), walk: N.Within.go(1n+j, a, False{}, l, g, us, y, d2, w2, hs), h: Sv.After.sees(l, N.Prog.two(g), ys, n, s, ws, w2, R.Run(G.Group.turn(), 0, 0, zs, v))) -> Turned(l, g, a, j, us, y, hs, ys, n, s, zs, bs, ws, w2, d2, q):
   match h:
     case Tuple{+v2, Tuple{+r, sees}}:
       (v2, ((sees, walk), pass(Gr.U(l), zs, v, bs, Gr.U(Nat.mul(l, Sl.Slice.size(N.Prog.two(g)))), Sl.Slice.size(N.Prog.two(g)), ws, v2, q, fits, stage, base, view, r)))
@@ -325,6 +310,6 @@ def turned.of(+l: Nat, +g: N.Prog, +a: Bool, +j: Nat, +us: Vars(), +y: Mm.Buffer
 # LEMMA: the walk has one turn more, the lane does this turn on its slice, and what it sees fits with the walk as before. run: the turn on the buffers of the walk, from Scan.next, Slide.next and Turn.early
 def turned(+l: Nat, +g: N.Prog, +a: Bool, +la: Bool, +j: Nat, +us: Vars(), +y: Mm.Buffers, +hs: N.Halfs(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +zs: Vars(), +bs: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +ws: Vars(), +w2: Mm.Buffers, +d: S.Cpu, +d2: S.Cpu, +q: U32, +fits: Sc.Yes(Nm.fits(Nu.n32(), Sl.Slice.size(N.Prog.two(g)))),
   +z: Sized(zs), +stage: S.Vars.has(zs, G.Stage(), 0), +base: S.Vars.has(zs, G.Base(), Gr.U(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))))), +t: Wm.Two.is(zs, Gr.U(N.Prog.two(g))), +o: Own(N.Prog.two(g), Of.lane(zs)), +c: S.Vars.cpu(zs, d), +view: S.View.of(bs, l, N.Prog.two(g), v), +sees: Sv.Sees(l, N.Prog.two(g), ys, n, s, w, v),
-  +h: Here(Pc.of(d), w), +sy: N.Stays(w, Pc.of(d), Pc.of(d2)), +run: Gt.Runs(G.Group.turn(), 0, 0, zs, w, ws, w2), +c2: S.Vars.cpu(ws, d2), +fine: Sv.Fine(N.Prog.two(g), ys, n, s, T.Code.touches(G.Group.turn(), 0, 0, 0, zs, w)), +fu: Gt.Full(us), +tu: Wm.Two.is(us, Gr.U(N.Prog.two(g))), q0: N.Since.go(j, a, la, l, g, us, y, d, w, hs)) ->
+  +h: Here(Pc.of(d), w), +sy: N.Stays(w, Pc.of(d), Pc.of(d2)), +run: Gt.Runs(G.Group.turn(), 0, 0, zs, w, ws, w2), +c2: S.Vars.cpu(ws, d2), +fine: Sv.Fine(N.Prog.two(g), ys, n, s, T.Code.touches(G.Group.turn(), 0, 0, 0, zs, w)), +fu: Gt.Full(us), +tu: Wm.Two.is(us, Gr.U(N.Prog.two(g))), q0: N.Within.go(j, a, la, l, g, us, y, d, w, hs)) ->
   Turned(l, g, a, j, us, y, hs, ys, n, s, zs, bs, ws, w2, d2, q):
   turned.of(l, g, a, j, us, y, hs, ys, n, s, zs, bs, v, ws, w2, d2, q, fits, stage, base, view, walk(j, a, la, l, g, us, y, zs, w, ws, w2, d, d2, hs, z, c, t, o, h, sy, c2, run, fu, tu, q0), Sv.turn(l, N.Prog.two(g), ys, n, s, G.Group.turn(), zs, ws, w, v, w2, sees, run, fine))

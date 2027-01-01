@@ -441,7 +441,7 @@ def Walk(+j: Nat, +two: Nat, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffer
 
 # THE WALK STAYS IN ITS CALL
 # Walk says that the machine came from the start of the call c to where the lane is, and not that it is in c still: a walk may go on through the next call. The lane takes each jump to one as a new c. So:
-# once the walk has a fork, it comes to no function of the program. Before the first fork it may: after a collection the function starts again, and Rt.eval goes into itself with no call in Flow between.
+# it comes to no function of the program. The ways to the start of one are a call, the end of a collection, and Rt.eval when it goes into itself: each begins a new walk.
 # This speaks of where the machine is, not of the jumps that the lane machine looks at: a jump on a frame that is no fork is a turn as one lane does it
 
 # those that a call of Flow goes to (Ss.Call.fn): the blocks, and four of the runtime
@@ -544,11 +544,7 @@ def Sure() -> Sh.Exp:
 def Back() -> Sh.Exp:
   Ma.And(G.Op.is(Ma.Op.goto_one{}), Ma.Eq(Ma.XH(), Ma.K(1920)))
 
-# the turn that left ws and u went to a function, but by no jump that is sure, and back from no collection
-def Passes(+l: Nat, +ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
-  Gc.And(Poor(l, ws, u), Gc.And(Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(ws, d), Within.call(d, u))), Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})))
-
-# a turn of a collection that is not at its end: its jump is not sure, and it is not the return to the function (Back). The return begins a new walk, as in Passes
+# a turn of a collection that is not at its end: its jump is not sure, and it is not the return to the function (Back). The return begins a new walk
 def Gathering(+ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
   Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})
 
@@ -564,18 +560,9 @@ def Collects.go(j: Nat, +waits: Bool, +last: Bool, +two: Nat, +vs: List<&2, U32>
 def Collects.on(+j: Nat, +two: Nat, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +last: Bool) -> Data:
   Collects.go(j, False{}, last, two, S.Cpu.vars(c, Gr.U(two)), v, d, w)
 
-# as Walk.go, once there is a fork no turn comes to a function of the program, and before it none by a jump that is sure: there the next call begins
-def Since.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: Halfs()) -> Data:
-  match j:
-    case 0n:
-      Within.go(0n, waits, last, l, g, vs, v, d, w, hs)
-    case 1n+k:
-      Gc.Alt(Within.go(1n+k, waits, last, l, g, vs, v, d, w, hs), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Turned(Prog.two(g), vs, v, ws, u), Gc.And({Turn.half(ws, u) == Nil{} : Halfs()}, Gc.Alt(Inside(l, g, ws, u), Passes(l, ws, u)))), Since.go(k, False{}, last, l, g, ws, u, d, w, hs)))),
-        Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Bulk.stays(vs, v, ws)), Since.go(k, False{}, last, l, g, ws, u, d, w, hs)))), Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Gc.And(Break.next(waits, v, u, b), Served(l, v, u))), Since.go(k, b, last, l, g, vs, u, d, w, hs)))))))
-
-# as Walk.on
+# as Walk.on, and the walk stays in its call: no turn comes to a function of the program, with a fork or without. At such a start the next call begins
 def Since(+j: Nat, +l: Nat, +g: Prog, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +last: Bool, +hs: Halfs()) -> Data:
-  Since.go(j, False{}, last, l, g, S.Cpu.vars(c, Gr.U(Prog.two(g))), v, d, w, hs)
+  Within.go(j, False{}, last, l, g, S.Cpu.vars(c, Gr.U(Prog.two(g))), v, d, w, hs)
 
 # the words of the places ps are in m what they are in k
 def Stay(ps: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>, +k: List<&2, Nt.Wd>) -> Data:

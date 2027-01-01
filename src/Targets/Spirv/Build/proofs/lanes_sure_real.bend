@@ -1,7 +1,7 @@
 # A call whose walk has a jump that is sure
 # =========================================
 #
-# N.Since asks of each turn before a fork: it does not come to the start of a function of the program or of the runtime (N.Fns), or its jump is not sure (N.Sure) and goes back from no collection (N.Back). Here is a state that is
+# N.Since asks of each turn that it does not come to the start of a function of the program or of the runtime (N.Fns). Here is a state that is
 # written down: the state of ./lanes_real_offer.bend, with other code. The first lane is at the start of A. Its first turn is a jump that is sure, into the collector, which is none of these functions: so the lane is 1 turn behind the
 # start of its call. FACT back: the second turn goes back to the start of A with its argument, as the end of a collection does (the high half of the word is 1920). That jump is not sure, and still no walk goes over it: there a new walk begins.
 #
@@ -97,7 +97,7 @@ def back() -> Gc.And({Me.Exp.eval(N.Sure(), 0, W2(), V(305)) == Some{0} : Maybe<
 
 # THE WALK
 def since() -> N.Since(1n, 0n, Ro.Prog(), Ro.Cpu(6), V(305), Mid(), V(305), False{}, Nil{}):
-  Inr{Inl{(W1(), (V(305), ((first(), ({==}, Inl{inside()})), ({==}, ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))))))}}
+  Inl{(W1(), (V(305), (Nil{}, ((first(), inside()), ({==}, ({==}, ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))))))))}
 
 # FACT: a value for the bottom frame
 def Last() -> Vs():

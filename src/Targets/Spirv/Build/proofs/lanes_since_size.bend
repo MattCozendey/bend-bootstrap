@@ -42,19 +42,6 @@ def within(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +v
     case 1n+k Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{+p, _}, r}}}}}:
       trans(v, u, w, puts(v, u, N.Prog.two(g), p), within(k, b, last, l, g, vs, u, d, w, hs, r))
 
-def since.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: N.Since.go(j, waits, last, l, g, vs, v, d, w, hs)) -> Same(v, w):
-  match j h:
-    case 0n h:
-      within(0n, waits, last, l, g, vs, v, d, w, hs, h)
-    case 1n+(+k) Inl{r}:
-      within(1n+k, waits, last, l, g, vs, v, d, w, hs, r)
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+t, _}, r}}}}}:
-      trans(v, u, w, turned(N.Prog.two(g), vs, v, ws, u, t), since.go(k, False{}, last, l, g, ws, u, d, w, hs, r))
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+b, _}, r}}}}}}:
-      trans(v, u, w, Ss.size(N.Prog.two(g), vs, v, ws, u, 0, b), since.go(k, False{}, last, l, g, ws, u, d, w, hs, r))
-    case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{+p, _}, r}}}}}}:
-      trans(v, u, w, puts(v, u, N.Prog.two(g), p), since.go(k, b, last, l, g, vs, u, d, w, hs, r))
-
 # LEMMA
 def since(+j: Nat, +l: Nat, +g: N.Prog, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +last: Bool, +hs: N.Halfs(), h: N.Since(j, l, g, c, v, d, w, last, hs)) -> {W.Size(w, 0) == W.Size(v, 0) : Maybe<&2, U32>}:
-  since.go(j, False{}, last, l, g, S.Cpu.vars(c, Gr.U(N.Prog.two(g))), v, d, w, hs, h)
+  within(j, False{}, last, l, g, S.Cpu.vars(c, Gr.U(N.Prog.two(g))), v, d, w, hs, h)
