@@ -76,10 +76,7 @@ def pure(+x: U32) -> {Ro.Round(0, 158, x) == U32{F32.Float32.convert(Me.Word.of(
 
 def run(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +r: U32, +e: {Ro.Round(0, 158, xl) == r : U32}) ->
   St.Ends(o, m, r, R.Run(Ma.Float.nat(), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(e0 => St.Ends(o, m, r, e0), Ma.FS(), Ma.K(0), Ma.Let(Ma.FE(), Ma.K(158), Ma.Let(Ma.FM(), Ma.X(), Ma.Float.round())), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, 0, {==},
-  R.set(e0 => St.Ends(o, m, r, e0), Ma.FE(), Ma.K(158), Ma.Let(Ma.FM(), Ma.X(), Ma.Float.round()), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, 0, fe, fm), m, 158, {==},
-  R.set(e0 => St.Ends(o, m, r, e0), Ma.FM(), Ma.X(), Ma.Float.round(), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, 0, 158, fm), m, xl, {==},
-  Rr.round(o, m, xl, xh, yl, yh, rl, u, w, 0, 158, xl, r, e))))
+  Rr.round(o, m, xl, xh, yl, yh, rl, u, w, 0, 158, xl, r, e)
 
 # LAW: convert gives Float32.convert
 def convert() -> Lw.Law(F32.Flo.convert{}):

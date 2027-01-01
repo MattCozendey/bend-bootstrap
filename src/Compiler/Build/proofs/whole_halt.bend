@@ -6,6 +6,8 @@
 # quantity (SameSig). So where unbytes reads the whole of its nf, it reads its nf, unchanged.
 
 import Base
+import ../../../Book/Same/proof.bend as Smp
+import ../../../Book/Same/impl.bend as Smi
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
@@ -1106,8 +1108,8 @@ def bytes.two(xm: Maybe<&2, Sw.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_l
       K.ff(Fix(u), hc)
     case Some{Sw.Two{+F, +G}}:
       con_fix(ds, live, bk, sub, u, D, pu, F, G,
-        K.and.l(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Term.is_eq(Sw.Type.form(bk, G), D), hc),
-        (%Equal.sym(Bk.Term, Sw.Type.form(bk, G), D, ST.term.eq(Sw.Type.form(bk, G), D, K.and.r(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Term.is_eq(Sw.Type.form(bk, G), D), hc))) : {Sw.Bytes.is_type(bk, _) == True{} : Bool}; hD),
+        K.and.l(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Smi.Term.same(Sw.Type.form(bk, G), D), hc),
+        (%Equal.sym(Bk.Term, Sw.Type.form(bk, G), D, Smp.term.eq(Sw.Type.form(bk, G), D, K.and.r(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Smi.Term.same(Sw.Type.form(bk, G), D), hc))) : {Sw.Bytes.is_type(bk, _) == True{} : Bool}; hD),
         k, w, rest, ulab, x8, o1, e, ek, hw, hr, SM.pair2(ds, live, bk, sub, D, Pg.Program.name.con(), F, G, ex), rec)
 
 def bytes.of_nil(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +D: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, D>, +hD: {Sw.Bytes.is_type(bk, D) == True{} : Bool}, y: UB<B.Term.whole(By.nf(u)), Nil{}>) -> Fix(u):

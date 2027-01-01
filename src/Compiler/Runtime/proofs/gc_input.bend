@@ -6,6 +6,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
+import ./gc_num.bend as Nm
 import ./gc_heap.bend as Hp
 import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
@@ -92,7 +93,7 @@ def large.none(+y: Rt.Layout, +fine: Sp.Layout.fine(y), q: Sp.Lim, +g: Hp.Eng, +
       {==}
     case Sp.Lim.most{+l, +a0} Tuple{_, need} Tuple{_, ha}:
       K.ff({False{} == True{} : Bool}, large.no(l, a0, Sp.Need.fixed(y), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), Nat.mul(U32.to_nat(Sp.Pages.most()), Nt.Page.words()), Rt.Layout.input(y), b, Nt.Byte.words(b), need,
-        L.le.mul(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most()), Nt.Page.words(), most), fine.input(y, fine), lt, ha, fixed.some(y, fine)))
+        Nm.le.mul(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most()), Nt.Page.words(), most), fine.input(y, fine), lt, ha, fixed.some(y, fine)))
 
 # Rt.alloc refuses it
 def large.run(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.alloc()}) == Some{Rt.Fun.alloc(y)} : Maybe<&2, Nt.Fun>}, +b: Nat, +lt: Sp.Le(1n+Rt.Layout.input(y), b), +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng) ->
