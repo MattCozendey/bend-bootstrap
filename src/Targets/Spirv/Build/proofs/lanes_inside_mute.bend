@@ -454,6 +454,10 @@ def Frames(+k: U32, +us: Vs(), +v: Mm.Buffers) -> Data:
 def Cases(+k: U32, +us: Vs(), +v: Mm.Buffers) -> Data:
   Gt.Runs(G.Group.cases(Ma.Ops.all()), k, 0, us, v, Gave(us), v)
 
+# the operations that give up are those with a number in the middle
+def Between(+k: U32) -> Bool:
+  Bool.not(U32.is_lt(k, 6)) && U32.is_lt(k, 71)
+
 def One(+o: Ma.Op, +us: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers) -> Data:
   Gc.Alt(Gt.Op.quiet(o, us, v, ws, u), Heads(Ma.Op.number(o), us, v))
 
@@ -534,51 +538,51 @@ def go(+ws: Vs(), +u: Mm.Buffers, +x: U32, +n: U32, +us: Vs(), +v: Mm.Buffers, +
   R.bin(Sh.Bin.and{}, Ma.Shr(Ma.V(Ma.Code()), 7), Ma.V(G.On()), ws, u, 0, x, 0, hs, ho, R.some(U32.and(0, x), 0, Wt.zero.and(x)))
 
 # one operation, by its number
-def one.jump_one(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.jump_one{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.jump_one{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.jump_one{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.jump_one{}), us, v) -> Empty) -> One(Ma.Op.jump_one{}, us, v, ws, u):
+def one.jump_one(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.jump_one{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.jump_one{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.jump_one{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.jump_one{}))) -> Cases(Ma.Op.number(Ma.Op.jump_one{}), us, v) -> Empty) -> One(Ma.Op.jump_one{}, us, v, ws, u):
   (f, _) = fr
   Inl{marked(Ma.Op.jump_one{}, Ma.XL(), Ma.XHi(), Ma.K(0), n, us, v, bs, start, size, w, c, {==}, {==}, {==}, f,
     first(L.Is(L.Op.exp(Ma.Op.jump_one{}), n, Me.St{us, bs}), L.Deed.marked(n, L.From(L.Does(G.Group.op(Ma.Op.jump_one{}), n, Me.St{us, bs}), Me.St{us, bs})), R1(n, Me.St{us, bs}), is.op(Ma.Op.jump_one{}, Ma.Op.number(Ma.Op.jump_one{}), True{}, n, us, v, bs, start, size, w, c, a, {==}, {==}), mu))}
 
-def one.jump_two(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.jump_two{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.jump_two{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.jump_two{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.jump_two{}), us, v) -> Empty) -> One(Ma.Op.jump_two{}, us, v, ws, u):
+def one.jump_two(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.jump_two{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.jump_two{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.jump_two{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.jump_two{}))) -> Cases(Ma.Op.number(Ma.Op.jump_two{}), us, v) -> Empty) -> One(Ma.Op.jump_two{}, us, v, ws, u):
   (_, (f, _)) = fr
   Inl{marked(Ma.Op.jump_two{}, Ma.YL(), Ma.YHi(), Ma.K(0), n, us, v, bs, start, size, w, c, {==}, {==}, {==}, f,
     first(L.Is(L.Op.exp(Ma.Op.jump_two{}), n, Me.St{us, bs}), L.Deed.marked(n, L.From(L.Does(G.Group.op(Ma.Op.jump_two{}), n, Me.St{us, bs}), Me.St{us, bs})), R2(n, Me.St{us, bs}), is.op(Ma.Op.jump_two{}, Ma.Op.number(Ma.Op.jump_two{}), True{}, n, us, v, bs, start, size, w, c, a, {==}, {==}),
       to.one(Ma.Op.number(Ma.Op.jump_two{}), n, us, v, bs, start, size, w, c, a, {==}, mu)))}
 
-def one.goto_one(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.goto_one{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.goto_one{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.goto_one{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.goto_one{}), us, v) -> Empty) -> One(Ma.Op.goto_one{}, us, v, ws, u):
+def one.goto_one(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.goto_one{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.goto_one{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.goto_one{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.goto_one{}))) -> Cases(Ma.Op.number(Ma.Op.goto_one{}), us, v) -> Empty) -> One(Ma.Op.goto_one{}, us, v, ws, u):
   (_, (_, f)) = fr
   Inl{marked(Ma.Op.goto_one{}, Ma.YL(), Ma.YHi(), Gt.Goto.also(), n, us, v, bs, start, size, w, c, {==}, {==}, {==}, f,
     first(L.Is(L.Op.exp(Ma.Op.goto_one{}), n, Me.St{us, bs}), L.Deed.marked(n, L.From(L.Does(G.Group.op(Ma.Op.goto_one{}), n, Me.St{us, bs}), Me.St{us, bs})), R3(n, Me.St{us, bs}), is.op(Ma.Op.goto_one{}, Ma.Op.number(Ma.Op.goto_one{}), True{}, n, us, v, bs, start, size, w, c, a, {==}, {==}),
       second(L.Is(L.Op.exp(Ma.Op.jump_two{}), n, Me.St{us, bs}), L.Deed.marked(n, L.From(L.Does(G.Group.op(Ma.Op.jump_two{}), n, Me.St{us, bs}), Me.St{us, bs})), R2(n, Me.St{us, bs}), is.op(Ma.Op.jump_two{}, Ma.Op.number(Ma.Op.goto_one{}), False{}, n, us, v, bs, start, size, w, c, a, {==}, {==}), to.one(Ma.Op.number(Ma.Op.goto_one{}), n, us, v, bs, start, size, w, c, a, {==}, mu))))}
 
-def one.new(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.new{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.new{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.new{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.new{}), us, v) -> Empty) -> One(Ma.Op.new{}, us, v, ws, u):
+def one.new(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.new{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.new{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.new{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.new{}))) -> Cases(Ma.Op.number(Ma.Op.new{}), us, v) -> Empty) -> One(Ma.Op.new{}, us, v, ws, u):
   Inl{new(ws, u, n, us, v, bs, start, size, w, c, a, Lg.leaves(Ma.Ops.all(), Ma.Op.number(Ma.Op.new{}), 0, Ma.YHi(), T.D(us, Ma.YHi()), us, v, ws, u, T.held(us, Ma.YHi(), c.room(us, v, bs, start, size, w, c), {==}), {==}, ca), mu)}
 
-def one.go(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.go{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.go{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.go{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.go{}), us, v) -> Empty) -> One(Ma.Op.go{}, us, v, ws, u):
+def one.go(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.go{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.go{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.go{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.go{}))) -> Cases(Ma.Op.number(Ma.Op.go{}), us, v) -> Empty) -> One(Ma.Op.go{}, us, v, ws, u):
   Inl{go(ws, u, T.D(ws, G.On()), n, us, v, bs, start, size, w, c, a, Lg.leaves(Ma.Ops.all(), Ma.Op.number(Ma.Op.go{}), 0, Ma.Code(), T.D(us, Ma.Code()), us, v, ws, u, T.held(us, Ma.Code(), c.room(us, v, bs, start, size, w, c), {==}), {==}, ca), T.held(ws, G.On(), rw, {==}), mu)}
 
-def one.store(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.store{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.store{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.store{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.store{}), us, v) -> Empty) -> One(Ma.Op.store{}, us, v, ws, u):
-  Inl{none(Gt.Mine.test(), Ma.Op.code(Ma.Op.store{}), Ma.Op.number(Ma.Op.store{}), Ma.Op.number(Ma.Op.store{}), us, v, mine(n, us, v, bs, start, size, w, c), no)}
+def one.store(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.store{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.store{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.store{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.store{}))) -> Cases(Ma.Op.number(Ma.Op.store{}), us, v) -> Empty) -> One(Ma.Op.store{}, us, v, ws, u):
+  Inl{none(Gt.Mine.test(), Ma.Op.code(Ma.Op.store{}), Ma.Op.number(Ma.Op.store{}), Ma.Op.number(Ma.Op.store{}), us, v, mine(n, us, v, bs, start, size, w, c), no({==}))}
 
-def one.put(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.put{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.put{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.put{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.put{}), us, v) -> Empty) -> One(Ma.Op.put{}, us, v, ws, u):
-  Inl{none(Gt.Mine.test(), Ma.Op.code(Ma.Op.put{}), Ma.Op.number(Ma.Op.put{}), Ma.Op.number(Ma.Op.put{}), us, v, mine(n, us, v, bs, start, size, w, c), no)}
+def one.put(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.put{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.put{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.put{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.put{}))) -> Cases(Ma.Op.number(Ma.Op.put{}), us, v) -> Empty) -> One(Ma.Op.put{}, us, v, ws, u):
+  Inl{none(Gt.Mine.test(), Ma.Op.code(Ma.Op.put{}), Ma.Op.number(Ma.Op.put{}), Ma.Op.number(Ma.Op.put{}), us, v, mine(n, us, v, bs, start, size, w, c), no({==}))}
 
-def one.flat_get(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.flat_get{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.flat_get{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.flat_get{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.flat_get{}), us, v) -> Empty) -> One(Ma.Op.flat_get{}, us, v, ws, u):
-  get.to(us, v, ws, u, get.of(Ma.Op.code(Ma.Op.flat_get{}), Ma.Op.number(Ma.Op.flat_get{}), n, us, v, bs, start, size, w, c, worth(Gt.Arrays.test(), n, us, v, bs, start, size, w, c, {==}), no))
+def one.flat_get(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.flat_get{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.flat_get{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.flat_get{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.flat_get{}))) -> Cases(Ma.Op.number(Ma.Op.flat_get{}), us, v) -> Empty) -> One(Ma.Op.flat_get{}, us, v, ws, u):
+  get.to(us, v, ws, u, get.of(Ma.Op.code(Ma.Op.flat_get{}), Ma.Op.number(Ma.Op.flat_get{}), n, us, v, bs, start, size, w, c, worth(Gt.Arrays.test(), n, us, v, bs, start, size, w, c, {==}), no({==})))
 
-def one.flat_set(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.flat_set{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.flat_set{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.flat_set{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.flat_set{}), us, v) -> Empty) -> One(Ma.Op.flat_set{}, us, v, ws, u):
-  Inl{none(G.Lent(), Ma.Let(G.Flat(), Ma.K(1), Ma.Op.code(Ma.Op.flat_set{})), Ma.Op.number(Ma.Op.flat_set{}), Ma.Op.number(Ma.Op.flat_set{}), us, v, worth(G.Lent(), n, us, v, bs, start, size, w, c, {==}), no)}
+def one.flat_set(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.flat_set{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.flat_set{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.flat_set{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.flat_set{}))) -> Cases(Ma.Op.number(Ma.Op.flat_set{}), us, v) -> Empty) -> One(Ma.Op.flat_set{}, us, v, ws, u):
+  Inl{none(G.Lent(), Ma.Let(G.Flat(), Ma.K(1), Ma.Op.code(Ma.Op.flat_set{})), Ma.Op.number(Ma.Op.flat_set{}), Ma.Op.number(Ma.Op.flat_set{}), us, v, worth(G.Lent(), n, us, v, bs, start, size, w, c, {==}), no({==}))}
 
-def one.host(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.host{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.host{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.host{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.host{}), us, v) -> Empty) -> One(Ma.Op.host{}, us, v, ws, u):
+def one.host(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.host{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.host{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.host{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.host{}))) -> Cases(Ma.Op.number(Ma.Op.host{}), us, v) -> Empty) -> One(Ma.Op.host{}, us, v, ws, u):
   says(One(Ma.Op.host{}, us, v, ws, u), L.Is(L.Op.exp(Ma.Op.host{}), n, Me.St{us, bs}), L.Deed.pick(L.Is(Ma.And(Ma.Eq(G.V(G.Me()), G.K(0)), Ma.And(Ma.Eq(G.V(Ma.PD()), G.K(5)), Ma.Ne(G.M(G.K(G.At.ground())), G.K(0)))), n, Me.St{us, bs}), L.Deed.again{}, L.Deed.asks{}), R7(n, Me.St{us, bs}), pick(L.Is(Ma.And(Ma.Eq(G.V(G.Me()), G.K(0)), Ma.And(Ma.Eq(G.V(Ma.PD()), G.K(5)), Ma.Ne(G.M(G.K(G.At.ground())), G.K(0)))), n, Me.St{us, bs}), L.Deed.again{}, L.Deed.asks{}, {==}, {==}),
     to.six(70, n, us, v, bs, start, size, w, c, a, {==}, {==}, {==}, to.four(70, n, us, v, bs, start, size, w, c, a, {==}, to.three(70, n, us, v, bs, start, size, w, c, a, {==}, {==}, {==}, mu))), is.op(Ma.Op.host{}, 70, True{}, n, us, v, bs, start, size, w, c, a, {==}, {==}))
 
-def one.return(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.return{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.return{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.return{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(Ma.Op.return{}), us, v) -> Empty) -> One(Ma.Op.return{}, us, v, ws, u):
+def one.return(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.return{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.return{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.return{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.return{}))) -> Cases(Ma.Op.number(Ma.Op.return{}), us, v) -> Empty) -> One(Ma.Op.return{}, us, v, ws, u):
   +k = Ma.Op.number(Ma.Op.return{})
   says(One(Ma.Op.return{}, us, v, ws, u), L.Is(L.Op.exp(Ma.Op.return{}), n, Me.St{us, bs}), L.Deed.returns{}, L.Deed.plain{}, {==},
     second(L.Is(L.Op.exp(Ma.Op.host{}), n, Me.St{us, bs}), L.Deed.pick(L.Is(Ma.And(Ma.Eq(G.V(G.Me()), G.K(0)), Ma.And(Ma.Eq(G.V(Ma.PD()), G.K(5)), Ma.Ne(G.M(G.K(G.At.ground())), G.K(0)))), n, Me.St{us, bs}), L.Deed.again{}, L.Deed.asks{}), R7(n, Me.St{us, bs}), is.op(Ma.Op.host{}, k, False{}, n, us, v, bs, start, size, w, c, a, {==}, {==}), to.six(k, n, us, v, bs, start, size, w, c, a, {==}, {==}, {==}, to.four(k, n, us, v, bs, start, size, w, c, a, {==}, to.three(k, n, us, v, bs, start, size, w, c, a, {==}, {==}, {==}, mu)))), is.op(Ma.Op.return{}, k, True{}, n, us, v, bs, start, size, w, c, a, {==}, {==}))
 
-def one(o: Ma.Op, +ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(o)), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(o), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(o), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(Ma.Op.number(o), us, v) -> Empty) -> One(o, us, v, ws, u):
+def one(o: Ma.Op, +ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(o)), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(o), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(o), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(o))) -> Cases(Ma.Op.number(o), us, v) -> Empty) -> One(o, us, v, ws, u):
   match o:
     case Ma.Op.jump_one{}:
       one.jump_one(ws, u, n, us, v, bs, start, size, w, c, a, ca, rw, fr, mu, no)
@@ -754,11 +758,118 @@ def ops(os: List<&2, Ma.Op>, +k: U32, +i: U32, +us: Vs(), +v: Mm.Buffers, +ws: V
     case Con{+o, +rest}:
       ops.if(U32.is_eq(i, k), o, rest, k, i, us, v, ws, u, {==}, Q.eq.of(Ma.Op.number(o), i, K.and.l(U32.is_eq(Ma.Op.number(o), i), Placed(rest, U32.inc(i)), ok)), f, g => ops(rest, k, U32.inc(i), us, v, ws, u, K.and.r(U32.is_eq(Ma.Op.number(o), i), Placed(rest, U32.inc(i)), ok), g))
 
-def one.of(+o: Ma.Op, +k: U32, +e: {k == Ma.Op.number(o) : U32}, +ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, k), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(k, us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(k, us, v) -> Empty) ->
+def one.of(+o: Ma.Op, +k: U32, +e: {k == Ma.Op.number(o) : U32}, +ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, k), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(k, us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(k)) -> Cases(k, us, v) -> Empty) ->
   Gc.Alt(Gt.Op.quiet(o, us, v, ws, u), Heads(k, us, v)):
   %Equal.sym(U32, k, Ma.Op.number(o), e) : Gc.Alt(Gt.Op.quiet(o, us, v, ws, u), Heads(_, us, v))
-  one(o, ws, u, n, us, v, bs, start, size, w, c, (%e : R.Is(Num(), us, v, _); a), (%e : Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), _, 0, us, v, ws, u); ca), rw, (%e : Frames(_, us, v); fr), mu, r => no((%Equal.sym(U32, k, Ma.Op.number(o), e) : Cases(_, us, v); r)))
+  one(o, ws, u, n, us, v, bs, start, size, w, c, (%e : R.Is(Num(), us, v, _); a), (%e : Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), _, 0, us, v, ws, u); ca), rw, (%e : Frames(_, us, v); fr), mu, g => r => no((%Equal.sym(U32, k, Ma.Op.number(o), e) : Yes(Between(_)); g))((%Equal.sym(U32, k, Ma.Op.number(o), e) : Cases(_, us, v); r)))
 
 # LEMMA
-def all(+k: U32, +ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, k), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(k, us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Cases(k, us, v) -> Empty) -> Gc.Alt(Gt.Ops.quiet(Ma.Ops.all(), k, 0, us, v, ws, u), Heads(k, us, v)):
+def all(+k: U32, +ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, k), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(k, us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(k)) -> Cases(k, us, v) -> Empty) -> Gc.Alt(Gt.Ops.quiet(Ma.Ops.all(), k, 0, us, v, ws, u), Heads(k, us, v)):
   ops(Ma.Ops.all(), k, 0, us, v, ws, u, {==}, +o => +e => one.of(o, k, e, ws, u, n, us, v, bs, start, size, w, c, a, ca, rw, fr, mu, no))
+
+# The turn
+# --------
+
+# what the lane has of its own: nothing goes on, it is in no stage, and there are w lanes
+def Owns(+more: Vs(), +w: U32) -> Data:
+  Gc.And(Gc.And(Gt.Own(more, G.Goes(), 0), Gt.Own(more, G.Again(), 0)), Gc.And(Gt.Own(more, G.Stage(), 0), Gt.Own(more, G.Vars(), w)))
+
+def quit.turn(+vm: Vs(), +more: Vs(), +v: Mm.Buffers, +k: U32, +xs: Vs(), +y: Mm.Buffers, +ws: Vs(), +full: Gt.Full(vm), +st: Gt.Own(more, G.Stage(), 0), +h: Gt.Runs(Ks.Turn.head(), 0, 0, vm, v, xs, y), +a: R.Is(Num(), Gt.Lane.vars(xs, more), y, k), +ca: Cases(k, Gt.Lane.vars(xs, more), y),
+  +fe: Gt.Runs(Gt.Group.tail(), 0, 0, Gave(Gt.Lane.vars(xs, more)), y, ws, y)) -> Gt.Runs(G.Group.pass(), 0, 0, Gt.Lane.vars(vm, more), v, ws, y):
+  +vs = Gt.Lane.vars(vm, more)
+  +us = Gt.Lane.vars(xs, more)
+  Gt.skip(Ma.V(G.Stage()), Gt.Group.boards(), G.Group.turn(), 0, 0, vs, v, ws, y, Gt.own(vm, more, G.Stage(), 0, full, {==}, st),
+    (%Equal.sym(Sh.Code, G.Group.turn(), Ks.Seq(Ks.Turn.head(), Gt.Group.sw()), Gt.group.split()) : Gt.Runs(_, 0, 0, vs, v, ws, y);
+      K.trans3(R.End(), R.Run(Ks.Seq(Ks.Turn.head(), Gt.Group.sw()), 0, 0, vs, v), R.Run(Gt.Group.sw(), 0, 0, us, y), R.Run(Gt.Group.tail(), 0, 0, Gave(us), y), Some{Me.St{ws, y}},
+        Gt.after(Gt.Group.sw(), vs, v, us, y, Gt.wide.run(Ks.Turn.head(), 0, 0, vm, more, v, xs, y, {==}, full, h)),
+        Gt.chosen(G.Group.cases(Ma.Ops.all()), Gt.Group.tail(), k, us, y, Gave(us), y, a, ca), fe)))
+
+def quit.end(+n: U32, +vs: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +ws: Vs(), +y: Mm.Buffers, +l: Tl.Long(Me.St{vs, bs}), +hf: S.Vars.has(ws, G.Fail(), 1), h: V.Ended(G.Group.pass(), n, vs, bs, ws, y, start, size), mu: Mute(L.Deed.of(n, Me.St{vs, bs}))) -> Empty:
+  (+cs, h1) = h
+  (+e, +se) = h1
+  +x = {Me.St{vs, bs} : Me.St}
+  +z = {Me.St{ws, cs} : Me.St}
+  +lz = {(%V.from(G.Group.pass(), n, x, z, x, e) : Tl.Long(_); Tl.len(G.Group.pass(), n, x, l)) : Tl.Long(Me.St{ws, cs})}
+  +no = no.is(L.Is(G.V(G.Fail()), n, L.From(L.Does(G.Group.pass(), n, x), x)), L.Deed.fails{}, L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x)), {==}, mu)
+  K.ft(Empty, Equal.trans(Bool, True{}, L.Is(G.V(G.Fail()), n, z), False{}, Equal.sym(Bool, L.Is(G.V(G.Fail()), n, z), True{}, V.said(G.V(G.Fail()), n, ws, y, cs, start, size, 1, lz, {==}, se, hf)),
+    (%V.from(G.Group.pass(), n, x, z, x, e) : No(L.Is(G.V(G.Fail()), n, _)); no)))
+
+def quit.of(+n: U32, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +k: U32, +xs: Vs(), +y: Mm.Buffers, +full: Gt.Full(vm), +st: Gt.Own(more, G.Stage(), 0), +se: V.Sees(Gt.Lane.vars(vm, more), v, bs, start, size), +l: Tl.Long(Me.St{Gt.Lane.vars(vm, more), bs}),
+  +h: Gt.Runs(Ks.Turn.head(), 0, 0, vm, v, xs, y), +a: R.Is(Num(), Gt.Lane.vars(xs, more), y, k), fe: Fell(Gt.Lane.vars(xs, more), y), mu: Mute(L.Deed.of(n, Me.St{Gt.Lane.vars(vm, more), bs})), ca: Cases(k, Gt.Lane.vars(xs, more), y)) -> Empty:
+  (+ws, fe1) = fe
+  (+f, +hf) = fe1
+  quit.end(n, Gt.Lane.vars(vm, more), v, bs, start, size, ws, y, l, hf, V.does(G.Group.pass(), n, Gt.Lane.vars(vm, more), v, bs, ws, y, start, size, Gt.pass.local(), se, quit.turn(vm, more, v, k, xs, y, ws, full, st, h, a, ca, f)), mu)
+
+# the kind of the operation alone
+def fetched(+n: U32, +x: Me.St, mu: Mute(L.Deed.of(n, x))) -> Mute(L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x))):
+  +b = L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x))
+  +d = L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x))
+  +m = {mu : Mute(L.Deed.pick(L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)), L.Deed.fails{}, L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x))))}
+  second(b, L.Deed.fails{}, d, no.is(b, L.Deed.fails{}, d, {==}, m), m)
+
+def Mid.frames(m: Gt.Mid) -> Data:
+  match m:
+    case Gt.Mid{+k, +xs, +y, _, _}:
+      Frames(k, xs, y)
+
+def Mid.heads(m: Gt.Mid, +more: Vs()) -> Data:
+  match m:
+    case Gt.Mid{+k, +xs, +y, _, _}:
+      Heads(k, Gt.Lane.vars(xs, more), y)
+
+def worth.wide(b: Bool, +e: Sh.Exp, +us: Vs(), +more: Vs(), +v: Mm.Buffers, h: Gt.Only(b, Worth(e, us, v))) -> Gt.Only(b, Worth(e, Gt.Lane.vars(us, more), v)):
+  match b:
+    case True{}:
+      (+z, a) = h
+      (z, Gt.wide.exp(e, us, more, v, z, a))
+    case False{}:
+      Unit{}
+
+def framed.wide(+il: U32, +ih: U32, +us: Vs(), +more: Vs(), +v: Mm.Buffers, h: Framed(il, ih, us, v)) -> Framed(il, ih, Gt.Lane.vars(us, more), v):
+  (+x, h1) = h
+  (a, b) = h1
+  (x, (Gt.at.app(us, more, ih, 0, x, a), worth.wide(J.Jump.is_frame(x), G.Flags(Ma.V(il)), us, more, v, b)))
+
+def only.wide(b: Bool, +il: U32, +ih: U32, +us: Vs(), +more: Vs(), +v: Mm.Buffers, h: Gt.Only(b, Framed(il, ih, us, v))) -> Gt.Only(b, Framed(il, ih, Gt.Lane.vars(us, more), v)):
+  match b:
+    case True{}:
+      framed.wide(il, ih, us, more, v, h)
+    case False{}:
+      Unit{}
+
+def frames.wide(+k: U32, +us: Vs(), +more: Vs(), +v: Mm.Buffers, h: Frames(k, us, v)) -> Frames(k, Gt.Lane.vars(us, more), v):
+  (a, (b, c)) = h
+  (only.wide(U32.is_eq(k, Ma.Op.number(Ma.Op.jump_one{})), Ma.XL(), Ma.XHi(), us, more, v, a), (only.wide(U32.is_eq(k, Ma.Op.number(Ma.Op.jump_two{})), Ma.YL(), Ma.YHi(), us, more, v, b), only.wide(U32.is_eq(k, Ma.Op.number(Ma.Op.goto_one{})), Ma.YL(), Ma.YHi(), us, more, v, c)))
+
+def mute.at(+n: U32, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +b1: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +k: U32, +xs: Vs(), +y: Mm.Buffers, +ys: Vs(), +z: Mm.Buffers, +se: V.Sees(Gt.Lane.vars(vm, more), v, bs, start, size), +l: Tl.Long(Me.St{Gt.Lane.vars(vm, more), bs}), +full: Gt.Full(vm),
+  +own: Owns(more, w), +h: Gt.Runs(Ks.Turn.head(), 0, 0, vm, v, xs, y), +a: R.Is(Num(), xs, y, k), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, y, ys, z), +fr: Frames(k, xs, y), +mu: Mute(L.Deed.of(n, Me.St{Gt.Lane.vars(vm, more), bs})),
+  +e: {L.Does(L.Fetch.code(), n, Me.St{Gt.Lane.vars(vm, more), bs}) == Some{Me.St{Gt.Lane.vars(xs, more), b1}} : Maybe<&2, Me.St>}, +s1: V.Sees(Gt.Lane.vars(xs, more), y, b1, start, size)) -> Gc.Alt(Gt.Ops.quiet(Ma.Ops.all(), k, 0, Gt.Lane.vars(xs, more), y, Gt.Lane.vars(ys, more), z), Heads(k, Gt.Lane.vars(xs, more), y)):
+  ((+g0, +a0), (+st, +hw)) = own
+  +x = {Me.St{Gt.Lane.vars(vm, more), bs} : Me.St}
+  +us = Gt.Lane.vars(xs, more)
+  +ws = Gt.Lane.vars(ys, more)
+  +f1 = Gt.wide.full(Ks.Turn.head(), 0, 0, vm, v, xs, y, {==}, full, h)
+  +l1 = {(%V.from(L.Fetch.code(), n, x, Me.St{us, b1}, x, e) : Tl.Long(_); Tl.len(L.Fetch.code(), n, x, l)) : Tl.Long(Me.St{Gt.Lane.vars(xs, more), b1})}
+  +r1 = T.room(us, l1)
+  +a1 = Gt.wide.exp(Num(), xs, more, y, k, a)
+  +c1 = {Gt.wide.run(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, more, y, ys, z, {==}, f1, ca) : Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, Gt.Lane.vars(xs, more), y, Gt.Lane.vars(ys, more), z)}
+  +lw = {Equal.trans(Nat, List.length(&2, U32, ws), List.length(&2, U32, us), Nat.add(U32.to_nat(G.Vars()), 2n), (%c1 : T.Same(us, _); T.same(Ma.Ops.cases(Ma.Ops.all()), 0, k, 0, us, y)), l1) : {List.length(&2, U32, Gt.Lane.vars(ys, more)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}}
+  +g1 = Gt.own(xs, more, G.Goes(), 0, f1, {==}, g0)
+  all(k, ws, z, n, us, y, b1, start, size, w, ((s1, l1), (g1, Gt.own(xs, more, G.Vars(), w, f1, {==}, hw))), a1, c1, T.room(ws, lw), frames.wide(k, xs, more, y, fr),
+    (%V.from(L.Fetch.code(), n, x, Me.St{us, b1}, x, e) : Mute(L.Deed.op(n, _)); fetched(n, x, mu)),
+    +b => r => quit.of(n, vm, more, v, bs, start, size, k, xs, y, full, st, se, l, h, a1, fell(us, y, k, r1, g1, Gt.own(xs, more, G.Again(), 0, f1, {==}, a0), many(Gt.Lane.vars(vm, more), v, us, y, T.room(Gt.Lane.vars(vm, more), l), Gt.wide.run(Ks.Turn.head(), 0, 0, vm, more, v, xs, y, {==}, full, h)), a1, K.not.t(U32.is_lt(k, 6), K.and.l(Bool.not(U32.is_lt(k, 6)), U32.is_lt(k, 71), b)), K.and.r(Bool.not(U32.is_lt(k, 6)), U32.is_lt(k, 71), b)), mu, r))
+
+def mute.of(+n: U32, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +k: U32, +xs: Vs(), +y: Mm.Buffers, +ys: Vs(), +z: Mm.Buffers, +se: V.Sees(Gt.Lane.vars(vm, more), v, bs, start, size), +l: Tl.Long(Me.St{Gt.Lane.vars(vm, more), bs}), +full: Gt.Full(vm),
+  +own: Owns(more, w), +h: Gt.Runs(Ks.Turn.head(), 0, 0, vm, v, xs, y), +a: R.Is(Num(), xs, y, k), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), k, 0, xs, y, ys, z), +fr: Frames(k, xs, y), +mu: Mute(L.Deed.of(n, Me.St{Gt.Lane.vars(vm, more), bs})),
+  e: V.Ended(L.Fetch.code(), n, Gt.Lane.vars(vm, more), bs, Gt.Lane.vars(xs, more), y, start, size)) -> Gc.Alt(Gt.Ops.quiet(Ma.Ops.all(), k, 0, Gt.Lane.vars(xs, more), y, Gt.Lane.vars(ys, more), z), Heads(k, Gt.Lane.vars(xs, more), y)):
+  (+b1, e1) = e
+  (+e2, +s1) = e1
+  mute.at(n, vm, more, v, bs, b1, start, size, w, k, xs, y, ys, z, se, l, full, own, h, a, ca, fr, mu, e2, s1)
+
+# LEMMA. m: the turn of the machine; w: how many lanes there are
+def mute(+n: U32, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, m: Gt.Mid, +se: V.Sees(Gt.Lane.vars(vm, more), v, bs, start, size), +l: Tl.Long(Me.St{Gt.Lane.vars(vm, more), bs}), +full: Gt.Full(vm),
+  +own: Owns(more, w), mid: Gt.Mid.is(vm, v, m), +fr: Mid.frames(m), +mu: Mute(L.Deed.of(n, Me.St{Gt.Lane.vars(vm, more), bs}))) -> Gc.Alt(Gt.Mid.quiet(m, more), Mid.heads(m, more)):
+  match m mid:
+    case Gt.Mid{+k, +xs, +y, +ys, +z} Tuple{+h, Tuple{+a, +ca}}:
+      mute.of(n, vm, more, v, bs, start, size, w, k, xs, y, ys, z, se, l, full, own, h, a, ca, fr, mu,
+        V.does(L.Fetch.code(), n, Gt.Lane.vars(vm, more), v, bs, Gt.Lane.vars(xs, more), y, start, size, {==}, se, Gt.wide.run(Ks.Turn.head(), 0, 0, vm, more, v, xs, y, {==}, full, h)))

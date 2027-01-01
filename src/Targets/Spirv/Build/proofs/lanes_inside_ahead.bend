@@ -42,6 +42,7 @@ import ./lanes_inside_slice.bend as Is
 import ./lanes_inside_like.bend as Lk
 import ./lanes_inside_busy.bend as Bu
 import ./lanes_inside_step.bend as St
+import ./lanes_inside_mute.bend as Mu
 import ./lanes_most_turns.bend as Tn
 
 def Vs() -> Data:
@@ -125,9 +126,13 @@ def Aside(l: Nat, own: Maybe<&2, S.Own>, +s: S.Space, +v: Mm.Buffers, +w: Mm.Buf
 def Touch(+g: N.Prog, +l: Nat, +cs: S.Cells, +vs: Vs(), +v: Mm.Buffers) -> Data:
   Lk.Touches.ok(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v), Is.Zones(g, l, cs), Ko.Start(l, N.Prog.two(g)))
 
+# a jump with a frame finds the flags of the frame (Frames of ./lanes_inside_mute.bend)
+def Looks(+vs: Vs(), +v: Mm.Buffers) -> Data:
+  Hp.Ex(Gt.Mid, m => Gc.And(Gt.Mid.is(vs, v, m), Mu.Mid.frames(m)))
+
 # one turn of the machine, from vs and v to ws and w. It writes only what is of the lane, and asks nothing
 def Did(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +cs: S.Cells, +s: S.Space, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(J.Runs(Ma.Turn(), vs, v, ws, w), S.Control.is(w, 0, 0)), Gc.And(Touch(g, l, cs, vs, v), Gc.And(Calm(l, N.Prog.two(g), v, w), Aside(l, own, s, v, w))))
+  Gc.And(Gc.And(J.Runs(Ma.Turn(), vs, v, ws, w), S.Control.is(w, 0, 0)), Gc.And(Touch(g, l, cs, vs, v), Gc.And(Calm(l, N.Prog.two(g), v, w), Gc.And(Aside(l, own, s, v, w), Looks(vs, v)))))
 
 # the first lane keeps the word that says how many pages there are, and its memory does not end before where it ended
 def Rises(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Type:
