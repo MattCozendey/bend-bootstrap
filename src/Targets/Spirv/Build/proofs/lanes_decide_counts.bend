@@ -21,6 +21,7 @@ import ./lanes_counted_proof.bend as Cp
 import ./lanes_rest.bend as Re
 import ./lanes_rest_all.bend as Al
 import ./lanes_rest_others.bend as Ot
+import ./lanes_lane.bend as L
 
 # A lane decides: what is not of the lane, before its pass writes a word
 # =======================================================================
@@ -139,18 +140,18 @@ def Out(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e:
   Gc.And(Al.Body.but(ix, N.Turn{g, q, s, r, e, w}, l, b, cs, bs, m, p, k, c), Al.Reads(N.Turn{g, q, s, r, e, w}, l, w0, b, cs, bs, m, p, k, c))
 
 def join(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +n: Nat, +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32,
-  y: C.Now(ix, g, q, s, r, e, w, 1n+l, w0, Gv.All.give(l, n, S.All{ts, ss, ck}), C.Less(l, ts), cs, bs, p, k, c), h: N.Body.far(ix, N.Turn{g, q, s, r, e, w}, l, S.All{ts, ss, ck}, cs, bs, m, p, k, c), +rp: N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs),
+  y: C.Now(ix, g, q, s, r, e, w, 1n+l, w0, Gv.All.give(l, n, S.All{ts, ss, ck}), C.Less(l, ts), cs, bs, p, k, c), h: N.Body.far(ix, N.Turn{g, q, s, r, e, w}, l, S.All{ts, ss, ck}, cs, bs, m, p, k, c), +rp: Gc.And(L.Heard.now(l, bs, N.Prog.two(g), w, cs, m, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)),
   fi: N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), ba: N.Banks.now(bs, N.Prog.two(g), r, l, w)) -> Out(ix, g, q, s, r, e, w, w0, l, Gv.All.give(l, n, S.All{ts, ss, ck}), cs, bs, m, p, k, c):
   match y h:
     case Tuple{ot, Tuple{rd, dl}} Tuple{_, Tuple{Tuple{Tuple{b1, b2}, b3}, Tuple{Tuple{b4, Tuple{b5, Tuple{b6, b7}}}, Tuple{b8, Tuple{Tuple{b9, id}, more}}}}}:
       +two = {N.Prog.two(g) : Nat}
       ((others(ix, g, q, s, r, e, w, l, n, ts, ss, ck, cs, bs, p, k, c, ot), (((boards(l, bs, two, r, e, ts, l, n, K.le.refl(l), b1), b2), b3), ((Cm.forget(l, bs, two, r, e, Gv.Tasks.give(l, n, ts), l, m, mode(bs, two, r, e, ts, l, n, m, b4)), (Gv.done(ts, l, n, m, b5), (not.first(l, N.New.now(bs, two, m), b6), b7))), (b8, ((b9, idle(l, g, ts, n, r, cs, bs, id)), more))))),
-        ((rd, (dl, (Unit{}, rp))), (fi, ba)))
+        ((rd, (dl, rp)), (fi, ba)))
 
 # LEMMA. From the state after the first l lanes to what is not of the lane l in its turn. xs: the boards that the lane reads
 def begins(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +xs: Ls.Words(),
   sz: Gc.And(Gc.And(Gc.Le(1n+l, w), Gc.Le(w, N.Lanes.most())), Gc.And(S.Yes(U32.is_lt(r, 2)), Gc.And(M.Whole(bs, 1), Sw.Small(N.Prog.two(g))))), qu: C.Quits(bs, N.Prog.two(g), l, r), xb: C.Boards(xs, g, r, e, w, w0, bs), +hb: N.Body.far(ix, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c),
-  rd: N.Read.now(N.Turn{g, q, s, r, e, w}, l, w0, N.All.tasks(a), bs), dl: N.Deal.now(N.Turn{g, q, s, r, e, w}, l, w0, N.All.tasks(a), cs, bs), +rp: N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs), fi: N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), ba: N.Banks.now(bs, N.Prog.two(g), r, l, w)) ->
+  rd: N.Read.now(N.Turn{g, q, s, r, e, w}, l, w0, N.All.tasks(a), bs), dl: N.Deal.now(N.Turn{g, q, s, r, e, w}, l, w0, N.All.tasks(a), cs, bs), +rp: Gc.And(L.Heard.now(l, bs, N.Prog.two(g), w, cs, m, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)), fi: N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), ba: N.Banks.now(bs, N.Prog.two(g), r, l, w)) ->
     Out(ix, g, q, s, r, e, w, w0, l, Gv.All.give(l, As.Gives(xs, l), a), cs, bs, m, p, k, c):
   match a hb rd dl:
     case S.All{+ts, +ss, +ck} Tuple{+ot, +more} rd dl:

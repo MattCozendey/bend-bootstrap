@@ -71,7 +71,7 @@ def Way.at(-P: B.Later(), -R: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, 
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
     case 6n B.Says.has{}:
-      B.Stuck(g, s)
+      N.Stuck(g, s)
     case _ _:
       Empty
 
@@ -109,11 +109,19 @@ def Early.turn(-P: B.Later(), +two: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu,
       Gc.And({Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u) == Some{Me.St{ws, w}} : Maybe<&2, Me.St>}, Gc.And(B.Ran(ws, two, y, i, q),
         Gc.And(S.Control.is(w, 0, q), Gc.And(Behind.same(two, u, w), Gc.And(Early.count(w), B.Kept(Bool.not(U32.is_eq(q, 0)), w)))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>
 
+# control has the slice of the first lane (Slice.pages of ../group.bend asks for it)
+def Roomy(+two: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(v, 0) == Some{n} : Maybe<&2, U32>}, Gc.Le(Sl.Slice.size(two), U32.to_nat(n))))
+
+# the lane is at its first call, or some steps behind it: said of what it sees, its slice
+def Early.came(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +u: Mm.Buffers) -> Type:
+  Gc.And(Roomy(N.Prog.two(g), u), B.Memory(u)) & (@+w: Mm.Buffers -> S.View.of(u, 0n, N.Prog.two(g), w) -> B.Came(True{}, g, fx, s, z, w))
+
 # as Way.at, but only the first module runs
 def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: B.Says) -> Type:
   match q o:
     case 0n B.Says.has{}:
-      Either<B.Came(True{}, g, fx, s, z, u), Early.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>
+      Either<Early.came(g, fx, s, z, u), Early.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>
     case 0n +o0:
       Early.turn(P, N.Prog.two(g), o0, xs, z, u)
     case 1n B.Says.wants{}:
@@ -129,7 +137,7 @@ def Early.at(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, 
     case 6n B.Says.gives{Fs.Turn.none{}}:
       Unit
     case 6n B.Says.has{}:
-      B.Stuck(g, s)
+      N.Stuck(g, s)
     case _ _:
       Empty
 
@@ -139,7 +147,7 @@ def Sliced(+two: Nat, +v: Mm.Buffers) -> Data:
 
 # The program has got the pages for the lanes, so a Way begins: on what the first lane sees of v, its slice
 def Begins(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  Gc.And(B.Count.zero(v), Sliced(N.Prog.two(g), v)) & (@+w: Mm.Buffers -> S.View.of(v, 0n, N.Prog.two(g), w) -> Way(k, d, g, fx, s, keep, o, xs, z, w))
+  Gc.And(Gc.And(B.Count.zero(v), Sliced(N.Prog.two(g), v)), B.Memory(v)) & (@+w: Mm.Buffers -> S.View.of(v, 0n, N.Prog.two(g), w) -> Way(k, d, g, fx, s, keep, o, xs, z, w))
 
 # WITHIN k STEPS a Way begins, or the first module comes to the next first call with the word still 0, or the run ends. v: the buffers as they are, and not a slice of them: control may be shorter than one slice at the start of the program
 def Early(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:

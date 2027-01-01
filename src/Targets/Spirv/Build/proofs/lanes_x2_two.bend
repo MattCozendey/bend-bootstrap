@@ -1,0 +1,114 @@
+# X2: one dispatch of the first module, by the place of the program
+# ================================================================
+#
+# LEMMA way: control has the slices of all lanes, and the program is before its first call (lanes_solo_first.bend). LEMMA behind: it is behind a call (lanes_solo_on.bend). Out: the first lane ends the dispatch, and the program is at fewer steps
+# before its call, or behind it. ./lanes_x2_early.bend is for a control without these slices.
+
+import Base
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../Model/shared/memory.bend as Mm
+import ../../Model/shared/shared/tree.bend as Tr
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/impl.bend as Ma
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/host/model.bend as Md
+import ./lanes_first_rest.bend as Fr
+import ../../Machine/proofs/sizes_kept.bend as Sk
+import ../../Machine/proofs/together_marks.bend as Mz
+import ./lanes_state.bend as S
+import ./lanes_now.bend as N
+import ./lanes_first.bend as Fi
+import ./lanes_boots.bend as Br
+import ./lanes_boots_act.bend as A
+import ./lanes_solo_host.bend as Sh
+import ./lanes_solo_first.bend as Fs
+import ./lanes_solo_call.bend as Ca
+import ./lanes_solo_on.bend as Son
+import ./lanes_solo_state.bend as Sst
+import ./lanes_x2.bend as X
+
+def MU() -> Data:
+  Maybe<&2, U32>
+
+# WHAT A DISPATCH GIVES. cs: before it, with m passes of the loop. u: the buffers for the host
+def Out(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers) -> Type:
+  Sigma<Br.Vars(), ws => Sigma<Mm.Buffers, u => {Fs.Run(m, cs) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>} &
+    Either<(Sigma<Nat, j => Gc.Le(1n+j, k) & X.Ahead(False{}, b, j, z, o, s, xs, u)>), ({o == Br.Says.has{} : Br.Says} & X.Behind(False{}, b, X.Fixed.g(z), X.Fixed.x(z), s, u))>>>
+
+# control has the slices of all lanes, and nothing is behind the machines
+def Wide(+two: Nat, +cs: Mm.Buffers) -> Data:
+  Gc.And(Hp.Ex(U32, n => Fi.Fine(cs, two, n)), Fi.Behind(cs, two))
+
+def size(+u: Mm.Buffers, +w: Mm.Buffers, +e: {Mz.Sizes(w) == Mz.Sizes(u) : Tr.Tree<U32>}) -> {W.Size(w, 0) == W.Size(u, 0) : MU()}:
+  Equal.trans(MU(), W.Size(w, 0), Tr.Tree.get(U32, Mz.Sizes(w), 0), W.Size(u, 0), Equal.sym(MU(), Tr.Tree.get(U32, Mz.Sizes(w), 0), W.Size(w, 0), Mz.size.at(w, 0)),
+    Equal.trans(MU(), Tr.Tree.get(U32, Mz.Sizes(w), 0), Tr.Tree.get(U32, Mz.Sizes(u), 0), W.Size(u, 0), Equal.cong(Tr.Tree<U32>, MU(), t => Tr.Tree.get(U32, t, 0), Mz.Sizes(w), Mz.Sizes(u), e), Mz.size.at(u, 0)))
+
+def sizes(+m: Nat, +cs: Mm.Buffers, +ws: Br.Vars(), +u: Mm.Buffers, +e: {Fs.Run(m, cs) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}) -> {W.Size(u, 0) == W.Size(cs, 0) : MU()}:
+  size(cs, u, Sk.shader(Ma.Machine.shader(), m, 0, cs, Me.St{ws, u}, e))
+
+def wide(+two: Nat, +cs: Mm.Buffers, +u: Mm.Buffers, +e: {W.Size(u, 0) == W.Size(cs, 0) : MU()}, +t: Fr.Tail(two, cs, u), h: Wide(two, cs)) -> Wide(two, u):
+  match h:
+    case Tuple{Tuple{+n, Tuple{s, l}}, b}:
+      ((n, (Equal.trans(MU(), W.Size(u, 0), W.Size(cs, 0), Some{n}, e, s), l)), Sst.blank(two, cs, u, t, b))
+
+# what a dispatch says of itself does not need the buffers before it
+def tail(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +cs: Mm.Buffers, +u: Mm.Buffers, h: Son.Halts(g, q, s, cs, u)) -> Fr.Tail(N.Prog.two(g), cs, u):
+  (_, (_, (_, (_, (_, (t, _)))))) = h
+  t
+
+def halts(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +cs: Mm.Buffers, +u: Mm.Buffers, h: Son.Halts(g, q, s, cs, u)) -> Son.Halts(g, q, s, u, u):
+  (y, (w, (a, (b, (c, (_, r)))))) = h
+  (y, (w, (a, (b, (c, (Son.tail.refl(N.Prog.two(g), u), r))))))
+
+def gives(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +has: {o == Br.Says.has{} : Br.Says}, +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs), h: Son.Gives(X.Fixed.g(z), X.Fixed.x(z), s, m, cs)) -> Out(z, b, k, o, s, xs, m, cs):
+  (+ws, (+u, (+e, +a))) = h
+  +t = {tail(X.Fixed.g(z), X.Fixed.x(z), s, cs, u, a) : Fr.Tail(N.Prog.two(X.Fixed.g(z)), cs, u)}
+  (ws, (u, (e, Inr{(has, (halts(X.Fixed.g(z), X.Fixed.x(z), s, cs, u, a), Inl{wide(N.Prog.two(X.Fixed.g(z)), cs, u, sizes(m, cs, ws, u, e), t, wd)}))})))
+
+def came.has(+o: Br.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, h: Fs.Comes(o, g, q, s, 0, 1n, m, cs)) -> {o == Br.Says.has{} : Br.Says} & Fs.Comes(o, g, q, s, 0, 1n, m, cs):
+  (+ws, (+y, (+v, (+u, (+i, (+n, ((e, (a, (c, (d, (f, (+has, p)))))), x))))))) = h
+  (has, (ws, (y, (v, (u, (i, (n, ((e, (a, (c, (d, (f, (has, p)))))), x))))))))
+
+def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs),
+  h: {o == Br.Says.has{} : Br.Says} & Fs.Comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs)) -> Out(z, b, k, o, s, xs, m, cs):
+  (has, r) = h
+  gives(z, b, k, o, s, xs, m, cs, has, wd, Son.comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs, uses, fw, r))
+
+def way.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs),
+  h: Either<Fs.Ends(k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, xs, m, cs), Fs.Comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs)>) -> Out(z, b, k, o, s, xs, m, cs):
+  match h:
+    case Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+e, +t}, Tuple{+j, Tuple{le, x}}}}}}:
+      (ws, (u, (e, Inl{(j, (le, Inl{(wide(N.Prog.two(X.Fixed.g(z)), cs, u, sizes(m, cs, ws, u, e), t, wd), x)}))})))
+    case Inr{c}:
+      came(z, b, k, o, s, xs, m, cs, uses, fw, wd, came.has(o, X.Fixed.g(z), X.Fixed.x(z), s, m, cs, c))
+
+# LEMMA. n: the turns after the first one, as the host wrote them
+def way(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
+  r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs), h: Sh.Body(k, o, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, 0, 0, 1n, xs, cs)) -> Out(z, b, k, o, s, xs, m, cs):
+  way.of(z, b, k, o, s, xs, m, cs, uses, fw, wd, Fs.first()(k)(X.Fixed.driver(z))(o)(X.Fixed.g(z))(X.Fixed.x(z))(s)(0)(1n)(xs)(cs)(n)(m)(le)(r2)(r4)(h))
+
+# control is as before the dispatch, for the module of many lanes, when u0 is from some time in it, and its word Ca.Wide was the one of cs
+def unused(+b: Bool, +g: N.Prog, +cs: Mm.Buffers, +u: Mm.Buffers, +e: {W.Size(u, 0) == W.Size(cs, 0) : MU()}, +t: Fr.Tail(N.Prog.two(g), cs, u), +wi: Ca.Wide(cs, u), h: X.Unused(b, g, cs)) -> X.Unused(b, g, u):
+  match h:
+    case Inl{w}:
+      Inl{wide(N.Prog.two(g), cs, u, e, t, w)}
+    case Inr{Tuple{z, f}}:
+      Inr{(Equal.trans(MU(), Me.Read(u, 0, 52), Me.Read(cs, 0, 52), Some{0}, wi, z), f)}
+
+def stood(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +has: {o == Br.Says.has{} : Br.Says}, +un: X.Unused(b, X.Fixed.g(z), cs), h: Son.Stood(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, cs)) -> Out(z, b, k, o, s, xs, m, cs):
+  (+ws, (+u, (+e, (+a, +wi)))) = h
+  +t = {tail(X.Fixed.g(z), X.Fixed.x(z), s, cs, u, a) : Fr.Tail(N.Prog.two(X.Fixed.g(z)), cs, u)}
+  (ws, (u, (e, Inr{(has, (halts(X.Fixed.g(z), X.Fixed.x(z), s, cs, u, a), unused(b, X.Fixed.g(z), cs, u, sizes(m, cs, ws, u, e), t, wi, un)))})))
+
+# LEMMA
+def behind(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: Ca.Uses(m, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
+  r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +has: {o == Br.Says.has{} : Br.Says}, h: X.Behind(True{}, b, X.Fixed.g(z), X.Fixed.x(z), s, cs)) -> Out(z, b, k, o, s, xs, m, cs):
+  (w, +un) = h
+  stood(z, b, k, o, s, xs, m, cs, has, un, Son.starts(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, n, uses, fw, le, r2, r4, w))

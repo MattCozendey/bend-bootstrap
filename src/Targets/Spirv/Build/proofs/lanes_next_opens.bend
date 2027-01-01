@@ -36,6 +36,7 @@ import ./lanes_far_any.bend as Fa
 import ./lanes_tasks_entries.bend as E
 import ./lanes_lane.bend as L
 import ./lanes_next_call.bend as Nc
+import ./lanes_helper_far.bend as Hf
 import ./lanes_next_watch.bend as Nw
 import ./lanes_lane_call.bend as Lc
 
@@ -101,8 +102,8 @@ def task.words(+own: Maybe<&2, S.Own>, +e: Ss.Call, +k: Nt.Wd, +fs: List<&2, S.E
         Nw.both(Frames(own, e, fs, xs), m, S.Space.lay(s), ks, S.Space.watch(s, 0n), k, List.length(&2, Fl.Frame, S.Call.frames(e)), w, p)))))))
 
 # how the slice v that the lane saves is that of the machine x at e, which is u
-def Saves(+two: Nat, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(N.Scan.none(u, two), Gc.And(S.Cpu.stands(x, v), Nc.Sees(two, u, v)))
+def Saves(+l: Nat, +two: Nat, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(N.Scan.none(u, two), Gc.And(S.Cpu.stands(x, v), Nc.Seen(l, two, u, v)))
 
 # bs: the buffers when the lane has saved. ep: the epoch, said: the offers with a value
 def Slice(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +fs: List<&2, S.Entry>, +v: Mm.Buffers) -> Data:
@@ -129,7 +130,7 @@ def same.shown(+m1: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lan
 
 # m1: the memory of the state. m: the memory that the lane sees
 def at.start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +xs: List<&2, S.Noted>, cs: S.Cells, +s: S.Space, +m1: H.Mem(), +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers,
-  c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s), st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, m1)) ->
+  c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(l, N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s), st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, m1)) ->
     Nc.At.start(g, l, own, e, fs, xs, Now(l, cs, m1, s), s, m, Shown(Now(l, cs, m1, s)), k, x, u, v):
   match g cs:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} S.Cells{+m0, +ks, +ns, +ss}:
@@ -143,7 +144,7 @@ def stay.mem(+l: Nat, cs: S.Cells, +m1: H.Mem(), +s: S.Space, +m: H.Mem(), h: N.
 
 # LEMMA. c: the machine is at e, as Meets.law gives it (At of ./lanes_meets.bend). m1: the memory of the state
 def start(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +s: S.Space, +m1: H.Mem(), +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers,
-  re: S.Records.at(fs, Now(l, cs, m1, s)), +st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, S.Cells.mem(Now(l, cs, m1, s))), sl: Slice(g, ep, said, bs, l, own, fs, v), c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s)) ->
+  re: S.Records.at(fs, Now(l, cs, m1, s)), +st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, S.Cells.mem(Now(l, cs, m1, s))), sl: Slice(g, ep, said, bs, l, own, fs, v), c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(l, N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s)) ->
     Lc.Start.now(g, ep, said, Now(l, cs, m1, s), bs, l, own, e, fs):
   match sl:
     case Tuple{a, Tuple{b, Tuple{c1, Tuple{d, f}}}}:
@@ -244,7 +245,7 @@ def Others.at(+i: N.Far, +h: L.Here, +t2: S.Task, +a: S.All, +b: S.All, +u: Mm.B
   +t = L.Here.t(h)
   +l = L.Here.l(h)
   +w0 = L.Here.w0(h)
-  @+cs: S.Cells -> @+ds: S.Cells -> Nc.Cells.next(l, N.Prog.layout(Nc.Prog.of(t)), cs, ds) -> N.Task.goes(Nc.Prog.of(t), L.Turn.e(t), S.Said.ids(N.All.said(b)), ds, w, t2) -> L.Open.far(Some{i}, t, l, w0, a, u) -> Open.with(i, t, l, w0, a, u, cs) -> Gc.And(L.Open.far(Some{Nc.Far.next(l, i)}, t, l, w0, b, w), Open.with(Nc.Far.next(l, i), t, l, w0, b, w, ds))
+  @+cs: S.Cells -> @+ds: S.Cells -> Nc.Cells.next(l, N.Prog.layout(Nc.Prog.of(t)), cs, ds) -> (Hf.Held(N.Prog.layout(Nc.Prog.of(t)), w, ds) -> N.Task.goes(Nc.Prog.of(t), L.Turn.e(t), S.Said.ids(N.All.said(b)), ds, w, t2)) -> L.Open.far(Some{i}, t, l, w0, a, u) -> Open.with(i, t, l, w0, a, u, cs) -> Gc.And(L.Open.far(Some{Nc.Far.next(l, i)}, t, l, w0, b, w), Open.with(Nc.Far.next(l, i), t, l, w0, b, w, ds))
 
 def Others.now(+i: N.Far, +h: L.Here, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +u: Mm.Buffers, +w: Mm.Buffers) -> Type:
   @+e: Ss.Call -> @+fs: List<&2, S.Entry> -> Others.at(i, h, Nc.Runs(L.Here.l(h), own, e, fs), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck), u, w)
@@ -279,7 +280,7 @@ def close.with(+i: N.Far, +h: L.Here, +z: Me.St, +w: Mm.Buffers, +xs: List<&2, S
 def close(+i: N.Far, +h: L.Here, +z: Me.St, +u: Mm.Buffers, +w: Mm.Buffers, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +e: Ss.Call, +fs: List<&2, S.Entry>, +cs: S.Cells, ot: Others.at(i, h, Nc.Runs(L.Here.l(h), own, e, fs), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck), u, w), op: L.Open.far(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), o: Open.with(i, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u, cs), k: Starts.at(h, L.Turn.e(L.Here.t(h)), S.Said.ids(ss), cs, own, e, fs, w, z)) -> Lc.Opens(Some{Nc.Far.next(L.Here.l(h), i)}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck), w, z):
   (+ds, (+nx, (+pl, +st))) = k
   +g = Nc.Prog.of(L.Here.t(h))
-  close.with(i, h, z, w, xs, ys, ss, ck, own, e, fs, ds, pl, st, ot(cs)(ds)(nx)(Nc.goes(g, L.Turn.e(L.Here.t(h)), S.Said.ids(ss), ds, w, L.Here.l(h), own, e, fs, Lc.start(g, L.Turn.e(L.Here.t(h)), S.Said.ids(ss), ds, w, L.Here.l(h), own, e, fs, st)))(op)(o))
+  close.with(i, h, z, w, xs, ys, ss, ck, own, e, fs, ds, pl, st, ot(cs)(ds)(nx)(re => Nc.goes(g, L.Turn.e(L.Here.t(h)), S.Said.ids(ss), ds, w, L.Here.l(h), own, e, fs, re, Lc.start(g, L.Turn.e(L.Here.t(h)), S.Said.ids(ss), ds, w, L.Here.l(h), own, e, fs, st)))(op)(o))
 
 def found(+i: N.Far, +h: L.Here, +z: Me.St, +u: Mm.Buffers, +w: Mm.Buffers, +xs: List<&2, S.Task>, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, ot: Others.now(i, h, xs, ys, ss, ck, own, c, es, u, w), op: L.Open.far(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), o: Open.with(i, L.Here.t(h), L.Here.l(h), L.Here.w0(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, c, es), ys, ss, ck), u, cs),
   k: Sigma<&2, &1, Ss.Call, e => Sigma<&2, &1, List<&2, S.Entry>, fs => N.Means(L.Here.t(h), Nc.With(xs, Nc.Runs(L.Here.l(h), own, e, fs), ys, ss, ck)) & Starts.at(h, L.Turn.e(L.Here.t(h)), S.Said.ids(ss), cs, own, e, fs, w, z)>>) -> Behind(i, h, xs, ys, ss, ck, own, w, z):

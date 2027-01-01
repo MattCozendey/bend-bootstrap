@@ -15,6 +15,7 @@ import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/host/sure.bend as Su
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/turns.bend as Tu
+import ../../Machine/proofs/host/low.bend as Lo
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
@@ -52,20 +53,24 @@ def Count(b: U32) -> U32:
     case _:
       38
 
+# the lane asks for pages of the memory
+def Wants(+v: Mm.Buffers) -> Data:
+  Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 1))
+
 # the program asked for y more pages of the buffer b, which has p. Now there are q: p, or at least p + y, and no more than Md.Cap(most). The answer is in the words 4 and 5, and in the word that counts the pages of b
-# (Owner.start of ../../Machine/group.bend)
+# (Owner.start of ../../Machine/group.bend). The first module has no Owner.start: there this word stays, and the program writes it in the next turn (Grow.put of ../../Code/impl.bend)
 def Granted(+most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Hp.Ex(U32, b => Hp.Ex(U32, y => Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Gc.Alt({b == 1 : U32}, {b == 2 : U32}), Gc.And(S.Control.is(v, 3, b), S.Control.is(v, 4, y))),
-    Gc.And(Gc.And(Pages(v, b, p), Pages(w, b, q)), Gc.And(Gc.And(S.Control.is(w, 4, q), Gc.And(S.Control.is(w, 5, 0), S.Control.is(w, Count(b), q))),
+    Gc.And(Gc.And(Pages(v, b, p), Pages(w, b, q)), Gc.And(Gc.And(S.Control.is(w, 4, q), Gc.And(S.Control.is(w, 5, 0), Gc.Alt(S.Control.is(w, Count(b), q), Word.same(v, w, Count(b))))),
       Gc.And({U32.is_le(q, Md.Cap(most)) == True{} : Bool}, Gc.Alt({p == q : U32}, Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q)))))))))))
 
-# What the host puts, beside N.Break.puts. A lane with a host: when the program asked, Granted. The memory may get longer although it did not ask, and then the word 34 has how many pages there are. The arrays get longer only when it
+# What the host puts, beside N.Break.puts. A lane with a host: when the program asked, Granted. The memory may get longer although it did not ask, and then the word 34 has how many pages there are; it stays only when the program asked for the memory. The arrays get longer only when it
 # asked for them. A lane without a host gets the answer 0, and its counts stay
 def Answers(host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match host:
     case True{}:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Granted(most, v, w)), Gc.And(Gc.Alt(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 2)), Gc.And(Size.same(v, w, 2), Word.same(v, w, 38))),
-        Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, 1, p), Pages(w, 1, q)), Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(Word.same(v, w, 34), S.Control.is(w, 34, q))), Gc.And(S.Control.is(w, 34, q), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(most)) == True{} : Bool}))))))))
+        Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(v, 1, p), Pages(w, 1, q)), Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(Word.same(v, w, 34), S.Control.is(w, 34, q))), Gc.And(Gc.Alt(S.Control.is(w, 34, q), Gc.And(Wants(v), Word.same(v, w, 34))), Gc.And({U32.is_le(p, q) == True{} : Bool}, {U32.is_le(q, Md.Cap(most)) == True{} : Bool}))))))))
     case False{}:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.same(v, w, 34), Word.same(v, w, 38)))
 
@@ -82,10 +87,10 @@ def Cpu.pc(d: S.Cpu) -> U32:
     case S.Cpu{pc, _, _, _, _}:
       pc
 
-# A turn with a mark stays at its instruction (Rt.slide and Rt.scan have more to do), or goes on behind it: by 4 words there, and by 8 at the front of a block (Bulk.words and Words.left of ../group.bend). The turn at a front may go to
-# the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane is at a new call, and the way ends before it
-def Stays(+d: S.Cpu, +d1: S.Cpu) -> Data:
-  Gc.Alt({Cpu.pc(d1) == Cpu.pc(d) : U32}, Gc.Alt({Cpu.pc(d1) == U32.add(Cpu.pc(d), 4) : U32}, {Cpu.pc(d1) == U32.add(Cpu.pc(d), 8) : U32}))
+# A turn with a mark of Rt.slide or Rt.scan, or one that goes on where its instruction says (its word 3). The turn at the front of a block may go to the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane
+# is at a new call, and the way ends before it
+def Stays(+v: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu) -> Data:
+  Gc.Alt({Mk.At(v, Cpu.pc(d)) == True{} : Bool}, Hp.Ex(U32, n => Gc.And({Me.Read(v, 3, U32.add(Cpu.pc(d), 3)) == Some{n} : Maybe<&2, U32>}, {Cpu.pc(d1) == U32.add(Cpu.pc(d), n) : U32})))
 
 # What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next). A turn with a mark stays
 def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -97,26 +102,27 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, most, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
-      Gc.And(Stays(d, d1), Hosted(rest, False{}, most, two, d1, u))
+      Gc.And(Stays(v, d, d1), Hosted(rest, False{}, most, two, d1, u))
 
 # Two states that a program does not tell apart
 # ---------------------------------------------
 
-# The words of control that may differ. Those that the program never reads; the word 34, of which Pages.like speaks; and the question and its answer: the word 3 when the program did not just ask, the words 4 and 5 when no answer
-# waits either
+# The words of control that may differ. Those that the program never reads; the words 34 and 38, of which Pages.like speaks; and the question and its answer: the words 3 and 4 when the program did not just ask for pages, the words 4
+# and 5 when no answer waits
 def Free(i: U32, +asked: Bool, +waits: Bool) -> Bool:
   match i:
     case 1: True{}
     case 2: True{}
     case 3: Bool.not(asked)
     case 4: Bool.not(asked || waits)
-    case 5: Bool.not(asked || waits)
+    case 5: Bool.not(waits)
     case 6: True{}
     case 7: True{}
     case 8: True{}
     case 9: True{}
     case 10: True{}
     case 34: True{}
+    case 38: True{}
     case 46: True{}
     case 47: True{}
     case 48: True{}
@@ -130,18 +136,20 @@ def Words.like(n: Nat, +asked: Bool, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffer
     case 1n++p:
       Gc.And(Gc.Alt({Free(Gr.U(p), asked, waits) == True{} : Bool}, Word.same(m, v, Gr.U(p))), Words.like(p, asked, waits, m, v))
 
-# With a host, the lane has no fewer pages of the memory than the model, and its word 34 says how many, or it is the one of the model: so a program that finds the number of its pages in the model finds that of the lane after the
-# model gave as many. The arrays have as many pages in both. Without a host the word 34 is the same
+# With a host, the lane has no fewer pages of the memory than the model. Its word 34 is the one of the model, or a number of pages between the two: so a program that finds the number of its pages in the model finds that of the lane
+# after the model gave as many. While the lane asks for more, the word is not said: the answer comes before a turn that reads it. The arrays have as many pages in both, and the word 38 of the lane says how many, or it is the one of the
+# model. Without a host both words are the same
 def Pages.like(host: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
   match host:
     case True{}:
-      Gc.And(Size.same(m, v, 2), Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And({U32.is_le(p, q) == True{} : Bool}, Gc.And(Gc.And(Pages(m, 1, p), Pages(v, 1, q)), Gc.Alt(S.Control.is(v, 34, q), Gc.And({p == q : U32}, Word.same(m, v, 34))))))))
+      Gc.And(Gc.And(Size.same(m, v, 2), Gc.Alt(Word.same(m, v, 38), Hp.Ex(U32, x => Gc.And(Pages(v, 2, x), S.Control.is(v, 38, x))))), Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And({U32.is_le(p, q) == True{} : Bool}, Gc.And(Gc.And(Pages(m, 1, p), Pages(v, 1, q)),
+        Gc.Alt(Word.same(m, v, 34), Gc.Alt(Wants(v), Hp.Ex(U32, z => Gc.And(S.Control.is(v, 34, z), Gc.And({U32.is_le(p, z) == True{} : Bool}, {U32.is_le(z, q) == True{} : Bool}))))))))))
     case False{}:
-      Word.same(m, v, 34)
+      Gc.And(Word.same(m, v, 34), Word.same(m, v, 38))
 
-# the program just asked for something
+# the program just asked for pages
 def Asked(+v: Mm.Buffers) -> Bool:
-  Bool.not(U32.is_eq(Sv.Spirv.control(v, 0), 0))
+  U32.is_eq(Sv.Spirv.control(v, 0), 4)
 
 # m are buffers of the model and v those of the lane. waits: whether an answer of the host waits
 def Alike(+two: Nat, +most: U32, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
@@ -281,13 +289,17 @@ def Par(ss: Sides(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cf
 # -------
 
 # The model at d in a dispatch with one turn to go, which is not its first one: so it may not read an answer of the host. More dispatches: those of ts, and then others with one turn each. xs: the inputs, which no lane takes; when ts is
-# empty their number is how many pages the memory gets when the program looks (Su.Gift)
-def From(+d: S.Cpu, +two: Nat, +v: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes()) -> Md.Cfg:
-  Md.Cfg.on{S.Vars.put(S.Vars.put(S.Cpu.vars(d, Gr.U(two)), Ma.Run(), 1), Ma.Next(), 1), v, 1n, Md.Rest{ts, gs, xs, qs}}
+# empty they say how many pages the memory gets when the program looks (Su.Goal). m: the buffers of the lane (Begin)
+def From(+d: S.Cpu, +two: Nat, +m: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes()) -> Md.Cfg:
+  Md.Cfg.on{S.Vars.put(S.Vars.put(S.Cpu.vars(d, Gr.U(two)), Ma.Run(), 1), Ma.Next(), 1), m, 1n, Md.Rest{ts, gs, xs, qs}}
 
-# where the way starts: the program has asked for nothing
+# The model starts with the buffers of the lane, as if the program had asked for no other module (the word 1): a dispatch of the model reads that word, and no turn of a lane does. Behind the end of the memory and of the arrays, where no program reads, there is what the lane finds there when they have got longer
+def Begin(+v: Mm.Buffers, +m: Mm.Buffers) -> Data:
+  Gc.And({Mm.Buffers.at(m, 0) == Mm.Buffers.at(Sv.Spirv.with_control(v, 1, 0), 0) : Maybe<&2, Mm.Buffer>}, Gc.And({Mm.Buffers.at(m, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, Gc.And(Gc.And(Size.same(v, m, 1), N.Longer(v, m, 1)), Gc.And(Size.same(v, m, 2), N.Longer(v, m, 2)))))
+
+# where the way starts: the program has asked for nothing, and the code says in its word 4 how large the frames are. Lo.Big: control has more than 127 words
 def Starts(+two: Nat, +most: U32, +v: Mm.Buffers) -> Data:
-  Gc.And(S.Control.is(v, 0, 0), Alike(two, most, False{}, v, v))
+  Gc.And(Gc.And(S.Control.is(v, 0, 0), Gc.And(Lo.Big(v), {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>})), Alike(two, most, False{}, v, v))
 
 def Is.end(c: Md.Cfg) -> Bool:
   match c:
@@ -308,6 +320,6 @@ def Goes.on(+k: Nat, +i: Nat, +a: Md.Cfg, +two: Nat, +most: U32, +as: Tr.Acts(),
 def Follow.law() -> Type:
   @+two: Nat -> @+most: U32 -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+as: Tr.Acts() -> @+d2: S.Cpu -> @+w: Mm.Buffers -> @+hs: N.Halfs() -> @+x: List<&2, Word(8n)> -> @+qs: Md.Bytes() ->
     {U32.to_nat(Gr.U(two)) == two : Nat} -> {Md.Plain(most) == False{} : Bool} -> Starts(two, most, v) -> Tr.Track(as, two, d, v, d2, w, hs) -> Hosted(as, False{}, most, two, d, v) ->
-      Sigma<&2, &1, Nat, k => Sigma<&2, &1, Su.Rounds(), ts => Sigma<&2, &1, List<&2, Maybe<&2, Nat>>, gs => Sigma<&2, &1, Md.Bytes(), xs =>
-        @+q: Qr.Rule -> @+i: Nat -> {Tu.is_bad(Qr.Steps(q, Nat.add(k, i), From(d, two, v, ts, gs, xs, Con{x, qs}), most)) == False{} : Bool} ->
-          Goes.on(k, i, From(d, two, v, ts, gs, xs, Con{x, qs}), two, most, as, d, v, d2, w)>>>>
+      Sigma<&2, &1, Nat, k => Sigma<&2, &1, Su.Rounds(), ts => Sigma<&2, &1, List<&2, Maybe<&2, Nat>>, gs => Sigma<&2, &1, Md.Bytes(), xs => Sigma<&2, &1, Mm.Buffers, m => Begin(v, m) &
+        @+q: Qr.Rule -> @+i: Nat -> {Tu.is_bad(Qr.Steps(q, Nat.add(k, i), From(d, two, m, ts, gs, xs, Con{x, qs}), most)) == False{} : Bool} ->
+          Goes.on(k, i, From(d, two, m, ts, gs, xs, Con{x, qs}), two, most, as, d, v, d2, w)>>>>>

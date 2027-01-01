@@ -146,13 +146,12 @@ def Next(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(),
 
 # the turn goes on. All is said of u, which has no marks
 def next.on(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +u: Mm.Buffers, +same: Same(z, t, n, us, asked, k, j, s, xs, qs), +few: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +flat: Flat(u), +sz: X.Sized(z, u), +ct: S.Control.is(u, 1, 1), +c: Maybe<&2, Nat>, cn: Counted(left, X.Place.works{c}, z, s, xs),
-  st: X.Work(z, X.Turn.of(z, s, X.Bank(odd), e, w0), u, c), +ask: X.Asked(X.Fixed.two(z), X.Run.free(X.Fixed.run(z)), u)) -> Next(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u):
+  st: X.Work(z, X.Turn.of(z, s, X.Bank(odd), e, w0), u, c), +ask: X.Asked(z, s, u)) -> Next(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u):
   match same cn:
     case Tuple{+wh, +fi} Tuple{+l, Tuple{+fw, +co}}:
       +t0 = {X.Turn.of(z, s, X.Bank(odd), e, w0) : N.Turn}
-      +fr = {X.Run.free(X.Fixed.run(z)) : Bool}
       +b = {Equal.sym(Mm.Buffers, Mm.Buffers.settle(u), u, flat) : {u == Mm.Buffers.settle(u) : Mm.Buffers}}
-      Tuple{X.Pos{X.Place.works{c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, l}, Tuple{Tuple{Tuple{st, Tuple{(%b : X.Sized(z, _); sz), (%b : X.Asked(X.Fixed.two(z), fr, _); ask)}},
+      Tuple{X.Pos{X.Place.works{c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, l}, Tuple{Tuple{Tuple{st, Tuple{(%b : X.Sized(z, _); sz), (%b : X.Asked(z, s, _); ask)}},
         Tuple{wh, Tuple{fi, Tuple{Tuple{few, (%b : S.Control.is(_, 1, 1); ct)}, co}}}}, Tuple{fw, Tuple{{==}, {==}}}}}
 
 # the turn is over, with the value v

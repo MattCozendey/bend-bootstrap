@@ -51,6 +51,7 @@ import ./lanes_boot.bend as Lb
 import ./lanes_session.bend as Ses
 import ./lanes_four.bend as R
 import ./lanes_x2.bend as X
+import ./lanes_x2_enough.bend as En
 import ./alone_x2.bend as Ax
 import ./lanes_boot_zero.bend as Lz
 import ./lanes_boot_regs.bend as Lg
@@ -149,7 +150,7 @@ def runs.fine(+z: X.Fixed, +f: Nat, +x: Md.Cfg, h: Runs(z, f, x)) -> X.One.fine(
     case Tuple{+k, Tuple{+le, +e}}:
       before(f, k, le, x, X.Fixed.most(z), z, fine.on(Md.Steps(k, x, X.Fixed.most(z)), z, e))
 
-def stops.stops(+z: X.Fixed, +b: Nat, +x: Md.Cfg, h: Stops(z, b, x)) -> X.One.stops(Some{b}, x, X.Fixed.most(z)):
+def stops.stops(+z: X.Fixed, +b: Nat, +x: Md.Cfg, h: Stops(z, b, x)) -> X.One.stops(Some{b}, b, x, X.Fixed.most(z)):
   match h:
     case Tuple{+k, Tuple{+o, Tuple{+le, Tuple{+e, _}}}}:
       %Equal.sym(Md.Cfg, Md.Steps(b, x, X.Fixed.most(z)), Md.Cfg.end{o}, after(b, k, le, x, X.Fixed.most(z), o, e)) : {X.Cfg.is_end(_) == True{} : Bool}
@@ -300,26 +301,24 @@ def says.more(+e: Nt.End, +tr: Se3.Session.Trace, h: Co.Says(e, tr)) -> {Rf.End.
       {==}
 
 # a driver with limits, when Flow gives a trace
-def sure.limits(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace,
-  +m: Nat, +e: {Fs.Flow.run(m, X.Joined(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}) -> Sigma<Nat, f0 => Sure0(X.Joined(n, ds, hs), i, rs, False{}, pages, f0)>:
+def sure.limits.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace,
+  +m: Nat, +e: {Fs.Flow.run(m, X.Joined(n, ds, hs), i, rs) == Nu.Trace.end(tr) : Nt.End}) -> Sure0(X.Joined(n, ds, hs), i, rs, False{}, pages, Ax.Steps(m, X.Joined(n, ds, hs), i, rs)):
   +f0 = Ax.Steps(m, X.Joined(n, ds, hs), i, rs)
-  Tuple{f0, +oks => _ => Tuple{
+  +oks => _ => Tuple{
     says.more(Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), tr, Ax.limits(m, X.Joined(n, ds, hs), i, rs, Be.ok(~Tune.limits(), R.Prog(n, ds, hs), ok), d, tr, e, U32.to_nat(Sv.Spirv.most(pages)), few(pages), oks)),
-    fair(n, ds, hs, hk, ok, d, i, rs, False{}, pages, f0, oks, _ => {==})}}
+    fair(n, ds, hs, hk, ok, d, i, rs, False{}, pages, f0, oks, _ => {==})}
 
 # a driver that is free, with the memory that the law asks for
-def sure.free.of(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace,
-  h: Ax.Enough(X.Joined(n, ds, hs), i, rs, pages, tr)) -> Sigma<Nat, f0 => Sure0(X.Joined(n, ds, hs), i, rs, True{}, pages, f0)>:
-  match h:
-    case Tuple{+f0, +g}:
-      Tuple{f0, +oks => +al =>
+def sure.free.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace,
+  +f0: Nat, +g: {Low(f0, X.Joined(n, ds, hs), i, rs, Ls.Pages(pages), Nil{}) == Nu.Trace.end(tr) : Nt.End}) -> Sure0(X.Joined(n, ds, hs), i, rs, True{}, pages, f0):
+  +oks => +al =>
         +e = {Equal.trans(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Nu.Trace.end(tr), Ax.all(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks, al),
             (%Equal.sym(Nat, U32.to_nat(Sv.Spirv.most(pages)), Ls.Pages(pages), Dp.most.to_nat(pages)) : {Low(f0, X.Joined(n, ds, hs), i, rs, _, Nil{}) == Nu.Trace.end(tr) : Nt.End}; g))
           : {Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks) == Nu.Trace.end(tr) : Nt.End}}
         Tuple{(%Equal.sym(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Nu.Trace.end(tr), e) : {Rf.End.is_more(_) == False{} : Bool}; trace.more(tr)),
           fair(n, ds, hs, hk, ok, d, i, rs, True{}, pages, f0, oks, m => K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, is_memory(Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks)), False{},
             Equal.cong(Nt.End, Bool, x => is_memory(x), Nt.End.memory{}, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Equal.sym(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Nt.End.memory{}, m)),
-            (%Equal.sym(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Nu.Trace.end(tr), e) : {is_memory(_) == False{} : Bool}; trace.memory(tr)))))}}
+            (%Equal.sym(Nt.End, Low(f0, X.Joined(n, ds, hs), i, rs, U32.to_nat(Sv.Spirv.most(pages)), oks), Nu.Trace.end(tr), e) : {is_memory(_) == False{} : Bool}; trace.memory(tr)))))}
 
 # the memory that the law asks for, as modules.bend has it
 def big.of(+ds: List<&2, Bk.Def>, +p: T.Bytes(), +i: T.Bytes(), +rs: X.Bs(), +ns: List<&2, Nat>, +pages: Word(64n), +rd: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}, big: {Nat.is_le(Sp.Spirv.need(p, i, rs, ns), Sv.Spirv.memory(pages)) == True{} : Bool}) ->
@@ -327,11 +326,17 @@ def big.of(+ds: List<&2, Bk.Def>, +p: T.Bytes(), +i: T.Bytes(), +rs: X.Bs(), +ns
   %rd : {Nat.is_le(Nat.add(Nat.add(Nat.mul(Nms.n64(), Nat.add(Pg.Program.size.of(_), Se3.Session.largest.of(_, ns, i, rs))), Nms.n16777216()), Nat.mul(Nms.n960(), Pg.Program.size.of(_))), Nat.mul(Nms.n65536(), Ls.Pages(pages))) == True{} : Bool}
   big
 
-def sure.free(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), h: X.Ample(ds, i, rs, pages)) -> Sigma<Nat, f0 => Sure0(X.Joined(n, ds, hs), i, rs, True{}, pages, f0)>:
+def ended(+q: Fs.Prog, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +tr: Se3.Session.Trace, h: Ax.Enough(q, i, rs, pages, tr)) -> Hp.Ex(Nat, f0 => En.Ended(True{}, q, i, rs, pages, f0)):
+  match h:
+    case Tuple{+f0, +g}:
+      Tuple{f0, Tuple{tr, g}}
+
+# LEMMA: a driver that is free has the memory for some number of steps
+def free.ends(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +d: Ax.Dist(X.Joined(n, ds, hs)), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), h: X.Ample(ds, i, rs, pages)) -> Hp.Ex(Nat, f0 => En.Ended(True{}, X.Joined(n, ds, hs), i, rs, pages, f0)):
   match h:
     case Tuple{+p, Tuple{+ns, Tuple{+tr, Tuple{+rd, Tuple{+g, +big}}}}}:
       +h2 = {(%rd : {Se3.Session.gives.of(_, ns, i, rs) == Some{tr} : Maybe<&2, Se3.Session.Trace>}; g) : {Se3.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Se3.Session.Trace>}}
-      sure.free.of(n, ds, hs, hk, ok, d, i, rs, pages, tr, Ax.free(n, ds, hs, hk, ok, d, i, rs, ns, tr, pages, h2, Mo.big.drop(Pg.Form.size.defs(ds), Se3.Session.largest.of(Some{ds}, ns, i, rs), Nms.n16777216(), Ls.Pages(pages), big.of(ds, p, i, rs, ns, pages, rd, big))))
+      ended(X.Joined(n, ds, hs), i, rs, pages, tr, Ax.free(n, ds, hs, hk, ok, d, i, rs, ns, tr, pages, h2, Mo.big.drop(Pg.Form.size.defs(ds), Se3.Session.largest.of(Some{ds}, ns, i, rs), Nms.n16777216(), Ls.Pages(pages), big.of(ds, p, i, rs, ns, pages, rd, big))))
 
 # The machine and the run in Native
 # ---------------------------------

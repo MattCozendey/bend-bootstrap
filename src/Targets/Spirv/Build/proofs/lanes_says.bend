@@ -1,4 +1,5 @@
 import Base
+import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
@@ -15,6 +16,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Shader/proofs/meaning.bend as Me
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ./lanes_walk_reads.bend as Wr
 import ../../Machine/proofs/host/rule.bend as Ru
 
 # The way of a lane, and what holds at each step of it
@@ -56,11 +58,6 @@ def Cpu.pc(d: S.Cpu) -> U32:
     case S.Cpu{pc, _, _, _, _}:
       pc
 
-# A turn with a mark stays at its instruction (Rt.slide and Rt.scan have more to do), or goes on behind it: by 4 words there, and by 8 at the front of a block (Bulk.words and Words.left of ../group.bend). The turn at a front may go to
-# the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane is at a new call, and the way ends before it
-def Stays(+d: S.Cpu, +d1: S.Cpu) -> Data:
-  Fo.Stays(d, d1)
-
 # What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
 # than the first one has no host
 def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -72,7 +69,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, l, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
-      Gc.And(Stays(d, d1), Hosted(rest, False{}, l, two, d1, u))
+      Gc.And(Fo.Stays(v, d, d1), Hosted(rest, False{}, l, two, d1, u))
 
 # What holds at each step of the way
 # ----------------------------------
@@ -81,6 +78,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
 #   places      the places ps have the same words in the memory after the step. A word that the memory has not got yet may come with new pages
 #   status      after a turn the machine asks nothing (0), or for pages (4) of the memory or of the flat arrays, and its frame is not 0. A turn that ends the run may leave the status of this end
 #   asked       behind the steps that the lane has made, the host puts something only when the machine asks: with no question open the next step is a turn
+#   reads       a turn reads in control only the words from the registers on up to the links, and the words 4 and 5 when an answer of the host waits (Reads.own of ./lanes_walk_reads.bend)
 #   marks       of a turn with a mark nothing is said here: what it touches ./lanes_scans.bend says
 
 # A memory of this size has no half word k. The number k is no word of 32 bits: past the last one it would name another word
@@ -131,12 +129,12 @@ def Cpu.fp(d: S.Cpu) -> U32:
 def Status(+d: S.Cpu, +u: Mm.Buffers, +more: Bool) -> Data:
   {Status.of(Me.Read(u, 0, 0), more, Ru.Asks.of(Me.Read(u, 0, 0), Some{Cpu.fp(d)}, Me.Read(u, 0, 3), Me.Read(u, 0, 5))) == True{} : Bool}
 
-# old: the lane has made the step already. more: the way goes on behind this one
-def Step.says(a: Tr.Act, +old: Bool, +more: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+# old: the lane has made the step already. more: the way goes on behind this one. waits: whether an answer of the host waits
+def Step.says(a: Tr.Act, +old: Bool, +more: Bool, +waits: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   match a:
     case Tr.Act.turn{}:
       Gc.And(Status(d1, u, more),
-        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({Ls.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)))))))
+        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({Ls.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Gc.And(Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v))), {Wr.Reads.own(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v), two, waits) == True{} : Bool})))))
     case Tr.Act.bulk{_, _}:
       Unit
     case Tr.Act.host{_}:
@@ -156,11 +154,37 @@ def Is.old(n: Nat) -> Bool:
     case 1n+_:
       True{}
 
-# From d and v on, along as. old: how many of its steps the lane has made
-def Says(as: Tr.Acts(), +old: Nat, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+# whether an answer waits behind the step
+def Waits(a: Tr.Act, +waits: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +next: Bool) -> Data:
+  match a:
+    case Tr.Act.turn{}:
+      {next == False{} : Bool}
+    case Tr.Act.bulk{_, _}:
+      {next == False{} : Bool}
+    case Tr.Act.host{_}:
+      N.Break.next(waits, v, u, next)
+
+# From d and v on, along as. old: how many of its steps the lane has made. waits: whether an answer of the host waits at d
+def Says(as: Tr.Acts(), +old: Nat, +waits: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
       Unit
     case Con{+a, +rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), Is.more(rest), q, two, d, v, d1, u),
-        Gc.And(Places.same(ps, v, u), Says(rest, Nat.sub(old, 1n), q, ps, two, d1, u)))))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), Is.more(rest), waits, q, two, d, v, d1, u),
+        Gc.And(Places.same(ps, v, u), Hp.Ex(Bool, b => Gc.And(Waits(a, waits, v, u, b), Says(rest, Nat.sub(old, 1n), b, q, ps, two, d1, u)))))))))
+
+# The watched words
+# -----------------
+
+# The watched words from a on hold the trees zs, in the memory of the lane and the shown cells: as S.Watched.at. Lane.tight does not say it, since there a word may hold a tree in any place where the lane does not write
+def Watch.holds(zs: Gc.Tree, +m: Bl.Words(), +y: S.Lay, +shown: Bl.Spots(), +a: Nat) -> Data:
+  match zs:
+    case Gc.Tree.con{x, rest}:
+      Gc.And(S.Holds(m, y, shown, x, Nt.Mem.get(m, a)), Watch.holds(rest, m, y, shown, 1n+a))
+    case _:
+      Unit
+
+def Cells.shown(cs: S.Cells) -> Bl.Spots():
+  match cs:
+    case S.Cells{_, shown, _, _}:
+      shown

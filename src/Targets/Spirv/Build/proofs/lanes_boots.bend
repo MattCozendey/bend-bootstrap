@@ -183,8 +183,13 @@ def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
       Act.fine(a, plain, host) && Acts.fine(rest, plain, Act.hosts(a))
 
 # r: the steps since then. Where the host writes something on this way, it is a step of a walk, or no turn reads it (Next of ./lanes_unasked.bend)
+#
+# The word 34 says no more pages than there are (N.Counted): the state at the call says nothing of that word, and after the dispatch N.Loaded does. And the program has its registers (Regs.there), as Tops.stay below says of the turns before the call
+def Regs.there(+v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, a => Gc.And(S.Control.is(v, G.Reg.start(), a), {U32.is_eq(a, 0) == False{} : Bool}))
+
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  S.Control.is(v, 0, 0) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------
@@ -244,7 +249,7 @@ def Flat.stay(+more: Vars(), +v: Mm.Buffers, +ys: Vars(), +u: Mm.Buffers) -> Dat
 def Tops.stay(o: Says, +more: Vars(), +v: Mm.Buffers, +ys: Vars(), +u: Mm.Buffers) -> Data:
   match o:
     case Says.has{}:
-      Gc.And(Hp.Ex(U32, a => Gc.And(S.Control.is(v, G.Reg.start(), a), {U32.is_eq(a, 0) == False{} : Bool})), Gc.And(Gc.And(Own.same(more, ys, G.Ready()), Gc.And(Own.same(more, ys, G.Allowed()), Own.same(more, ys, G.Phase()))),
+      Gc.And(Regs.there(v), Gc.And(Gc.And(Own.same(more, ys, G.Ready()), Gc.And(Own.same(more, ys, G.Allowed()), Own.same(more, ys, G.Phase()))),
         Gc.And(Gc.And(Own.same(more, ys, G.Piece()), Own.same(more, ys, G.Watch())), Flat.stay(more, v, ys, u))))
     case _:
       Unit
@@ -294,11 +299,6 @@ def Saying(+u: Mm.Buffers, +x: List<&2, Word(8n)>) -> Data:
 def Status(+u: Mm.Buffers) -> Nat:
   U32.to_nat(Sv.Spirv.control(u, 0))
 
-# The turn that starts at s, with the answer of the host in it, gets stuck: Flow has no rule for it, and no result. A turn may end with a value that is no function, like Do{[], 0}, and ask for an input. When the program has got it, it says that it
-# has no result (6). A program whose types are right never does so (found by rolecall)
-def Stuck(+g: N.Prog, +s: Fl.Step) -> Data:
-  Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Fl.Step.stuck{} : Fl.Step})
-
 # q: the status. It fits what the turn gives. The run may end for want of memory (5), but not with a free driver
 def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, q: Nat, o: Says) -> Type:
   match q o:
@@ -319,7 +319,7 @@ def Road.at(-P: Later(), +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: 
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
     case 6n Says.has{}:
-      Stuck(g, s)
+      N.Stuck(g, s)
     case _ _:
       Empty
 
@@ -338,11 +338,11 @@ def Road(k: Nat, +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, 
 def Memory(+v: Mm.Buffers) -> Data:
   Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Up.Paged(n)))
 
-# The words of the first lane for itself: no work, no entries, no parked place, nothing to say (At.echo, which the start of a dispatch would write into the memory), no checkpoint, one of the two modes, and the epoch e
+# The words of the first lane for itself: no work, no entries, no parked place, nothing to say (At.echo, which the start of a dispatch would write into the memory), no checkpoint, nothing heard of pieces, one of the two modes, and the epoch e
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))))),
     Gc.And(Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), 0), S.Link.is(v, two, G.At.echo(), 0)), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), Calm.mode(m))), Gc.And(S.Link.is(v, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, 4294967294))))),
-      Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), S.Link.is(v, two, G.At.last(), 0))))))
+      Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), Gc.And(S.Link.is(v, two, G.At.last(), 0), Gc.And(S.Link.is(v, two, G.At.used(), 0), S.Link.is(v, two, G.At.away.now(), 0))))))))
 
 # the word 4 says how many pages the buffer b has: the answer of the host
 def Pages.said(+v: Mm.Buffers, +b: U32) -> Data:
@@ -408,7 +408,7 @@ def Pages.most(+v: Mm.Buffers, +most: U32) -> Data:
 def Code.there(g: N.Prog, +q: Ss.Fix, +bs: Mm.Buffers) -> Data:
   match g:
     case N.Prog{+ps, +n, +y, +top, +two, +ms}:
-      Gc.And(Pr.Loaded(q, ps, n, y, top, two, ms, bs), Gc.And(Hp.Ex(U32, tb => N.Back.table(n, tb, bs)), {y == Tn.layout() : Rt.Layout}))
+      Gc.And(Pr.Loaded(q, ps, n, y, top, two, ms, bs), Gc.And(Hp.Ex(U32, tb => N.Back.table(n, tb, bs)), Gc.And({y == Tn.layout() : Rt.Layout}, Ss.Fix.fine(q))))
 
 def Code.of(t: N.Turn, +bs: Mm.Buffers) -> Data:
   match t:
@@ -497,7 +497,7 @@ def Host.fits(q: Nat, o: Says, +d: Driver, +g: N.Prog, +s: Fl.Step, +y: Maybe<&2
     case 6n Says.gives{Fs.Turn.none{}}:
       Unit
     case 6n Says.has{}:
-      Stuck(g, s)
+      N.Stuck(g, s)
     case _ _:
       Empty
 

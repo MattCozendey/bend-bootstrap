@@ -28,6 +28,8 @@ import ./lanes_main.bend as M
 import ./lanes_boots.bend as Bo
 import ./lanes_went.bend as We
 import ./lanes_most_turns.bend as Tn
+import ./lanes_halt_text.bend as Ht
+import ./lanes_pieces.bend as P
 
 # Runs
 # ----
@@ -263,6 +265,10 @@ def Question.open(+bs: Mm.Buffers, +two: Nat) -> Data:
       Gc.And({s == 4 : U32}, Gc.Alt(Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, {m == G.Mode.asked() : U32})), Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
       Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0))))))))))))
 
+# what is known of the pages of the others in the turn of the lane l. The first lane has heard it in this dispatch (Ht.Hears), and counts with it when it stops all. The others need not know
+def Heard.now(+l: Nat, +bs: Mm.Buffers, +two: Nat, +w: Nat, +cs: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
+  Gc.And(Either.lane(l, Ht.Hears(bs, two, m, cs, p, k, c), Unit), N.Away.now(bs, two, w, P.Lanes.less(N.Cells.lanes(cs), l)))
+
 # as N.Body
 def Body.far(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
   match t:
@@ -279,7 +285,7 @@ def Open.on.far(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(S.Cells, cs => Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(Body.far(i, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), Gc.And(N.Heard.pages(1n+l, w0, bs, N.Prog.two(g), N.Other(r), e, cs, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))),
+        Gc.And(Body.far(i, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), Gc.And(Heard.now(l, bs, N.Prog.two(g), w, cs, m, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))),
           Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, w)))))))))
 
 def Open.on(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
@@ -324,7 +330,7 @@ def Open.stop(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
 
 # THE STATE WHEN THE LANE l HAS SAVED ITS WORDS, and has told nobody yet. A lane from 1 on has the epoch that it read, also when the first lane began a new one: so its board says this epoch
 def Open.far(+i: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Alt(Open.on.far(i, t, l, w0, a, bs), Gc.Alt(Open.off.far(i, t, l, w0, a, bs), Open.stop.far(i, t, l, w0, a, bs))), Gc.And(Either.lane(l, Question.open(bs, N.Turn.two(t)), N.Question.now(bs, N.Turn.two(t))), N.Asks.fit(a, bs))),
+  Gc.And(Gc.And(Gc.Alt(Open.on.far(i, t, l, w0, a, bs), Gc.Alt(Open.off.far(i, t, l, w0, a, bs), Open.stop.far(i, t, l, w0, a, bs))), Gc.And(Either.lane(l, Question.open(bs, N.Turn.two(t)), N.Question.now(bs, N.Turn.two(t))), N.Asks.fit(N.Turn.stuck(t), N.Turn.two(t), a, bs))),
     Gc.And(Either.lane(l, Unit, N.Lane.link(bs, N.Turn.two(t), l, G.At.epoch(), Turn.e(t))), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(t, bs))))
 
 def Open(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:

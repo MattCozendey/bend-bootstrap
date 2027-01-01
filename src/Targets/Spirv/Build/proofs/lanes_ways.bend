@@ -72,7 +72,7 @@ def Far(a: Wk.Aim, +bs: Tr.Acts()) -> Data:
 # along the schedule as from z and v, or a longer one, and with Says on the way
 def Reaches(+a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Sy.Along(as, bs), Gc.And(Far(a, bs), Gc.And(Tr.Track(bs, two, z, v, z2, u, hs),
-    Gc.And(Meets(a, ev, two, z2, u), Sy.Says(bs, List.length(&2, Tr.Act, as), q, ps, two, z, v)))))))))
+    Gc.And(Meets(a, ev, two, z2, u), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v)))))))))
 
 # LAW, open. l: the lane; c: the code of f; nf: steps of Native. The lane made the steps as since the start of f. Then Native has some answers oks, the same for all aims: where its run under the rule q goes, there the lane is on the way as, or on one that
 # goes on from it. gs: the answers of the host that the walk had

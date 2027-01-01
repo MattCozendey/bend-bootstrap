@@ -33,6 +33,7 @@ import ./lanes_rest_word.bend as Wo
 import ./lanes_lane.bend as L
 import ./lanes_joins_count.bend as Jc
 import ./lanes_inside_law.bend as I
+import ./lanes_used.bend as Us
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -123,8 +124,8 @@ def lanes(k: Nat, +t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +ps: Re.Spots(), +u
 
 def root(+g: N.Prog, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, ps, u, w), h: N.Root.now(u, N.Prog.two(g))) -> N.Root.now(w, N.Prog.two(g)):
   match h:
-    case Tuple{Tuple{+x, Tuple{a, b}}, Tuple{+c, Tuple{d, e}}}:
-      ((x, (first(g, ps, u, w, G.At.asks(), x, {==}, {==}, k, a), b)), (c, (first(g, ps, u, w, G.At.class(), c, {==}, {==}, k, d), e)))
+    case Tuple{Tuple{+x, Tuple{a, b}}, Tuple{Tuple{+c, Tuple{d, e}}, us}}:
+      ((x, (first(g, ps, u, w, G.At.asks(), x, {==}, {==}, k, a), b)), ((c, (first(g, ps, u, w, G.At.class(), c, {==}, {==}, k, d), e)), Us.used(N.Prog.two(g), u, w, +z => z0 => first(g, ps, u, w, G.At.mode(), z, {==}, {==}, k, z0), +z => z0 => first(g, ps, u, w, G.At.used(), z, {==}, {==}, k, z0), +z => z0 => first(g, ps, u, w, G.At.away.now(), z, {==}, {==}, k, z0), us)))
 
 # what the state says of the machine of the first lane
 def Machine(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +a: S.All, +bs: Mm.Buffers) -> Data:
