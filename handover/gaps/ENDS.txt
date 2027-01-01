@@ -84,6 +84,33 @@ MINE (lanes_done_gtail.bend)
   Starts.law  the place of the first lane behind the last dispatch. Needs gaps 4, 5, 6
   Tried with: no turn left; one turn left; Late.var 2 with and without a turn left; no memory (status 5); refused pages; a turn that ends at its first call; no input left. What broke is in the list above. By reading, not as closed terms.
 
+WHERE THE WORK STOPPED
+  Five premises of lanes_done_gtail.bend are open: Plain.law, Jump.law, Mark.law, Comes.law, Starts.law. (State.law there is gaps 4 and 5, session X2.)
+
+  Plain.law. Turned of lanes_boots.bend has two parts: the run of Group.turn with what it leaves, and Touching (Fm.Touches.may of first_may.bend). Work was done on Touching only. All files here are judged, 0 refused:
+    lanes_done_gzones.bend  890  which words of control each operation writes, when the lane is idle (B.Idle). Mode: none, new, or new with Late.var 2. The bank and Base are not known, as Idle does not say them.
+                                 goto_one needs two facts: XHi is not 1920, and YHi >> 7 is not 12, or YL is G.Bottom.bytes(). They come from Dp.Plain and Bottomed. No other operation needs a fact.
+    lanes_done_greads.bend  860  the same for the words that it reads. `go` only without a mark: with one it reads more, and that is Mark.law.
+    lanes_done_gputs.bend   798  each zone of these tables is a word that Fm.Word.may lets the first lane touch (frame, first, pair.at, quad.at, links, links.look, reg.zero, regs, regs.look, weak)
+    lanes_done_gflat.bend   254  LEMMA flat: a code without a switch runs and touches the same for each number of the case. The read table runs the tail with the operation (0, 0), and Then of turn_state.bend runs it alone.
+  Still to write for Touching:
+    a. The state behind the head: as Stands, vars.at, plain.side and wrong.side of ../../Machine/proofs/turn_state.bend, for Z.Vars of lanes_done_gzones.bend. The symbols are those of turn_state.bend and then
+       U32.shrn(YHi, 7n), YL, XHi, YHi as 19 to 22. Was written as a text of a generator, but never made into a file and never judged.
+    b. Where a value goes (Mu.Gives): a copy of ../../Machine/proofs/turn_gives.bend with this state. The original asks St.Stands, which wants Base == 0 and the bank.
+    c. Each operation: St.done.at with the write table, Rd.code with the read table, then gputs. The return and the goto with a wrong place: as own, lent and goto.by of lanes_turn_touched.bend. An operation that is not special: Bz.loose.
+    d. The whole turn: as touched of lanes_turn_head.bend.
+  The other part, the run: the quiet operations by LAW turn of lane_group.bend; a loud jump (Goes is not 0) by lanes_done_gbefore.bend, lanes_turn_marked.bend, lanes_last_jump.bend, lanes_pops_turn.bend; a question for pages by Gt.asked.no and
+    Gt.turn.by. The facts of Plain, Flagged, Fresh and Bottomed speak of a start of their own (vs2), and must be carried to the start of the lane: lanes_done_like.bend, lanes_done_touches.bend. Nothing of this is written.
+
+  Jump.law. Without the look for forks it is Plain.law with Bottomed for Plain; the tables have that case already (Value.low). With the look (Late.var 2) also the run of G.Learn.pass. Nothing else is written.
+  Mark.law. Start with touches of lanes_mark_may.bend, lanes_scans.bend, lanes_bulk_touches.bend and plain of lanes_solo_go.bend. Nothing is written.
+  Comes.law. all and arrived of lanes_done_comes.bend (judged by agent tail) give it from the parts of an Arrival. Still to write: the step from the Arrival of lanes_many_join.bend to these parts.
+  Starts.law. Waits for gaps 4 and 5 (session X2, lanes_x2_*). Went and Gave of lanes_done_gtail.bend then become the clauses of Last.
+  Many.law of lanes_done_solo.bend (a premise of agent tail for this package): I did not look whether `turn` of lanes_done_gtail.bend gives it.
+
+  Refused, not mine: `turn` of lanes_part_op.bend (seen in lanes_part_asks_law.bend: 9079 found, 1 refused): it does not show Flagged, Regs and Fresh.
+  Not judged after number 49: who takes Ways.quiet.law outside lanes_part_ran, _join, _step, _call, _mutes and lanes_x2_runs.
+
 NOT PROVEN by this list: the premises with the names Bottom.law, There.law, Late.law and State.law are gaps 1, 2, 3 and 4 with 5. They are false on the old texts, and go away with the change.
 
 When OTHER and MINE hold and the gaps are closed, 2 laws close: Tail.law and Done.law.

@@ -1,0 +1,19 @@
+Runs.law of lanes_away_law.bend is FALSE as written, where the first lane is away and has a task that is due
+=============================================================================================================
+(Read from the definitions. It is no closed state.)
+
+STATE   The mode is many, the program is parked, and a task of the state is S.Task.new(id, o, fs, 0n): the first lane takes an offer in this pass. N.Task.due says of its memory: N.Lane.waits, so N.Room.at(0n), so
+        N.Room.idle(.., 0n, ..). Take its left case, N.Made.not: the word 86 is before the epoch, and Fc.Blank: the registers 15 and 22 of the slice are as in a new lane, and high halves are 0.
+        Fc.Blank says nothing of the words 40 and 54, where the room and the watched frames start. Put 0 there.
+OTHERS  Nothing else of the state names these two words for a first lane that is away. N.Root.idle says Room.rests, without Made.not, but only when no task has the lane 0. Here one has it. N.Task.parks has the words of the
+        parked place, not those of the slice. N.Due.piece is Unit for the lane 0 (its comment says that the first lane takes no offer without a memory, and nothing says it in the type).
+RUN     Work.start calls Enter. For the lane 0 Enter does not call Fresh (When(V(Me()), Fresh())), and Clean does not write 40 or 54. Then Root.put(K(0), ..) stores at the word (w54 >> 2) + 0 - 1918 of the buffer 1. That
+        is 2^32 - 1918, behind the buffer, which has at most 2^30 words. Me.Write gives None, so the run gives None: no Turns, no Rest, no Home.
+
+NOT A FAULT OF THE SHADER   The state says too little. Who makes the task has the fact: `room.root` of lanes_reads.bend shows N.Room.at(0n, ..) from N.Root.idle, and it gives the right case always.
+
+PROPOSED  N.Room.idle of lanes_now.bend: the left case only for a lane that is not the first one. It has the number of the lane already.
+          old  Gc.Alt(Made.not(n, v, two, e), ..)
+          new  Gc.Alt(Gc.And(Gc.Le(1n, l), Made.not(n, v, two, e)), ..)
+          It says MORE of the lane 0 and the same of all others. The lemmas that move Room.idle pass one fact more: lanes_{enter_told,grow_state,hush_state,paid_state,renew_state,still_state,rest_idle,reads}.bend.
+MEANWHILE the case is proven from Room.rests of the lane 0, which the new text gives.

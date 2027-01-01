@@ -68,13 +68,13 @@ def loads(+m: H.Mem(), +two: Nat, +b: Nat, +o: Mm.Buffers, +v: Mm.Buffers, +x: M
       (Se.words.trans(Nat.double(n), o, v, x, 1, 0n, a1, Lo.part(0n, n, 0n, b, v, x, {==}, (%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : Gc.Le(_, Nat.add(b, 0n)); %Equal.sym(Nat, Nat.add(b, 0n), b, K.add.zero(b)) : Gc.Le(n, _); le), lo)), (St.thru(o, v, x, 2, a2, e2), (St.thru(o, v, x, 3, a3, e3), La.right(Nat.sub(Sl.Slice.links(two), 16n), o, v, x, 0, 16n, e0, c))))
 
 def Go(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss.Call, +cs: S.Cells, +s: S.Space, +a: S.Cpu, +o: Mm.Buffers, +j: Nat, +q: Nt.Wd, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Cpu.stands(a, v), Gc.And(N.Loads.same(S.Cells.mem(cs), o, v, two), Gc.And(N.Scan.same(o, v, two), Gc.And(S.Control.is(o, 0, 0), Gc.And(Hp.Ex(U32, z => Gc.And(S.Link.is(v, two, G.At.mode(), z), {Se.Cap.of(z) == 24n : Nat})), N.Silent(v, two)))))), Gc.And(Gc.And(N.Calls.in(o, two), N.Loads.way(j, n, ms, top, two, c, q, a, o, cs, s)),
+  Gc.And(Gc.And(S.Cpu.stands(a, v), Gc.And(N.Loads.same(S.Cells.mem(cs), o, v, two), Gc.And(N.Scan.same(o, v, two), Gc.And(S.Control.is(o, 0, 0), Gc.And(Hp.Ex(U32, z => Gc.And(S.Link.is(v, two, G.At.mode(), z), {Se.Cap.of(z) == 24n : Nat})), N.Silent.back(v, two)))))), Gc.And(Gc.And(N.Calls.in(o, two), N.Loads.way(j, n, ms, top, two, c, q, a, o, cs, s)),
     Gc.And(N.Room.keeps(S.Cells.mem(cs), s, 24n), N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, v, two, cs, s))))
 
 def go(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss.Call, +m: H.Mem(), +s: S.Space, +a: S.Cpu, +o: Mm.Buffers, +j: Nat, +q: Nt.Wd, +b: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +le: Gc.Le(List.length(&2, Nt.Wd, m), b), t: Kept(b, v, x), h: Go(n, ms, top, two, c, Only(m, s), s, a, o, j, q, v)) -> Go(n, ms, top, two, c, Only(m, s), s, a, o, j, q, x):
   match t h:
-    case Tuple{+e0, t} Tuple{Tuple{Tuple{s1, pl}, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{Tuple{+z, Tuple{mv, mn}}, sl}}}}}, Tuple{s5, Tuple{rk, tw}}}:
-      (((La.saved(a, v, x, e0, s1), pl), (loads(m, two, b, o, v, x, le, (e0, t), s2), (La.right(4n, o, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, ((z, (La.link(v, x, two, G.At.mode(), z, e0, mv), mn)), La.silent(two, v, x, e0, sl)))))),
+    case Tuple{+e0, t} Tuple{Tuple{Tuple{s1, pl}, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{Tuple{+z, Tuple{mv, mn}}, Tuple{sl, so}}}}}}, Tuple{s5, Tuple{rk, tw}}}:
+      (((La.saved(a, v, x, e0, s1), pl), (loads(m, two, b, o, v, x, le, (e0, t), s2), (La.right(4n, o, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, ((z, (La.link(v, x, two, G.At.mode(), z, e0, mv), mn)), (La.silent(two, v, x, e0, sl), La.link(v, x, two, G.At.echo(), 0, e0, so))))))),
         (s5, (rk, La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, Nil{}, Nil{}, [S.Lane{0n, s}], Nil{}, [S.Lane{0n, s}], s, v, x, e0, tw))))
 
 def comes(+i: Far(), g: N.Prog, +c: Ss.Call, +m: H.Mem(), +s: S.Space, +b: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +le: Gc.Le(List.length(&2, Nt.Wd, m), b), +t: Kept(b, v, x), h: N.Lane.comes.far(i, g, 0n, None{}, c, Nil{}, Only(m, s), s, v)) -> N.Lane.comes.far(i, g, 0n, None{}, c, Nil{}, Only(m, s), s, x):
