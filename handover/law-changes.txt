@@ -1369,3 +1369,10 @@ V10 Ways.order.law of src/Targets/Spirv/Build/proofs/lanes_turns_order.bend (new
    It is  Ways.hops.law with one clause more: for the list as of the frames that Native makes on the way to the stop (Framed, by the run of logged.bend), the forks hs of the way are a part of as in the same order (Pushed)
    Why  Forked of Ways.hops.law says only that each fork is at an address of the rule. Forks.at of lanes_block.bend asks that each is above the one before. A rule is the same for all turns, so no other rule gives it
    Who uses it  the proof of Turns.law, in place of Ways.hops.law
+ B3 N.Since of src/Targets/Spirv/Build/proofs/lanes_now.bend, so N.Lane.goes.far and all that says it (proofs only; the program and the frozen laws did not change; the main agent decided it): THE WALK STAYS IN ITS CALL.
+    old  before its first fork a walk could pass the start of a function by a jump that is not sure (N.Passes)
+    new  Since is Within.go: no turn of the walk comes to the start of a function, with a fork or without. N.Passes and Since.go are gone
+    Why  With Passes a walk goes through calls of closures without end (f applies f), so the turns of a call have no bound and Ends.law of lanes_inside_stay.bend is false (found by the main agent, not checked here).
+         And with Join 1 the walk of Beside could find a frame of a later block: the state did not say that one block ran since the call.
+    Cost The state says more, so who makes it must show more: a lane whose turn passes a start by a jump that is not sure has the state of the next call, after 0 turns (package inside). No proof in the tree made a walk with Passes, so no new premise.
+    Same On and First.law of lanes_track.bend and lanes_meets.bend still allow such a pass; Meets.law and the laws on top of it did not change.
