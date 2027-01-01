@@ -87,9 +87,9 @@ def first(+v: Mm.Buffers, +w: Mm.Buffers, h: N.Served.first(v, w)) -> Fo.Answers
 # LEMMA
 def answers(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: N.Served(l, v, w)) -> Fo.Answers(Sy.Is.first(l), Most(), v, w):
   match l h:
-    case 0n h:
+    case 0n Tuple{_, h}:
       first(v, w, h)
-    case 1n+_ h:
+    case 1n+_ Tuple{_, h}:
       h
 
 # The steps
@@ -113,9 +113,9 @@ def con(a: Tr.Act, +as: Tr.Acts(), +waits: Bool, +b: Bool, +l: Nat, +two: Nat, +
       %Equal.sym(S.Cpu, d3, d1, x) : Gc.And(Fo.Stays(v, d, _), Sy.Hosted(as, False{}, l, two, _, w))
       %Equal.sym(Mm.Buffers, w, u, y) : Gc.And(Fo.Stays(v, d, d1), Sy.Hosted(as, False{}, l, two, d1, _))
       (s, (%e : Sy.Hosted(as, _, l, two, d1, u); h))
-    case Tr.Act.host{+w} Tuple{Tuple{+x, +y}, Tuple{k, s}}:
-      %Equal.sym(Mm.Buffers, w, u, y) : Hp.Ex(Bool, b2 => Gc.And(Gc.And(N.Break.next(waits, v, _, b2), Fo.Answers(Sy.Is.first(l), Most(), v, _)), Sy.Hosted(as, b2, l, two, d, _)))
-      (b, ((k, answers(l, v, u, s)), (%Equal.sym(S.Cpu, d, d1, x) : Sy.Hosted(as, b, l, two, _, u); h)))
+    case Tr.Act.host{+w} Tuple{Tuple{+x, +y}, Tuple{k, +s}}:
+      %Equal.sym(Mm.Buffers, w, u, y) : Hp.Ex(Bool, b2 => Gc.And(Gc.And(N.Break.next(waits, v, _, b2), Gc.And(Fo.Answers(Sy.Is.first(l), Most(), v, _), N.Served.low(v, _))), Sy.Hosted(as, b2, l, two, d, _)))
+      (b, ((k, (answers(l, v, u, s), K.p2.fst(N.Served.low(v, u), N.Served.of(l, v, u), s))), (%Equal.sym(S.Cpu, d, d1, x) : Sy.Hosted(as, b, l, two, _, u); h)))
 
 def In(+as: Tr.Acts(), +a: Bool, +l: Nat, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs()) -> Data:
   Gc.And(Tr.In(as, g, d, v, d2, w, hs), Sy.Hosted(as, a, l, N.Prog.two(g), d, v))
