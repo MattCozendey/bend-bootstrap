@@ -281,3 +281,10 @@ K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.b
     Judged with it: the 33 files that changed and lanes_placed.bend in one book, 10511 found, 0 refused, 0 unknown.
          Leaves of lanes_home.bend (a premise of its laws, what a turn of the program leaves) says Cpu.stands too. Who gives it: placed of lanes_home_frame.bend. After the merge of b7e5b588d the lanes_home files, lanes_loads_proof and lanes_left_outcome
          in one book: 3978 found, 0 refused, 0 unknown.
+ K3 Lane.leaves of lanes_now.bend, a lane that said that it leaves its offer: MORE IS SAID.
+    old  .. & Waits.at & Space.regs(v, s)
+    new  .. & Waits.at & Space.regs(v, s) & Room.rests(cs, v, s)      Room.rests: what N.Piece.now asks of a lane without a task (the registers that Clean reads, and the two words of its watched frames that count are numbers)
+    Why  After.law of the way leaves, the case that the lane gives its offer up: the task is left then, so the lane has no task (busy is False), and Piece.now asks Room.rests of the same registers and the same memory; the pass writes none of them.
+         Counterexample, by reading: the registers of v at which the saved instruction writes old (21) or the end (14) before the call. Lane.leaves speaks of them only behind that turn (Lane.jumps: Call.at of w), so v may have any word there, and the state
+         after the pass does not hold. The memory of now has no clause either: Lane.memory ties m to cs only where cells are shown. The same is needed when another lane ends the offer (Lane.gone has no task).
+    Who gives it: the maker of the state, as for Space.regs: Moved of lanes_room.bend at the last turn before. The turns of others keep it (rests of lanes_rest_room), and so does the save.

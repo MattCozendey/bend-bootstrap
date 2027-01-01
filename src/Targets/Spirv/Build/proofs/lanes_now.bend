@@ -735,12 +735,25 @@ def Space.regs(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space) -> Data:
     case S.Space{+start, _, +base, _, _, _}:
       Gc.And(Ls.Has(n, Nt.Wd.adr{start}, v, 0, 20n), Ls.Has(n, Nt.Wd.adr{base}, v, 0, 27n))
 
-# as S.Lane.leaves. m, ks: as in Lane.goes
+# the places of a lane without a task, and that its registers are addresses: Clean of ../../Machine/group.bend needs no more
+def Space.idle(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space) -> Data:
+  match s:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{_, _, _, _, _, _, +end, +next}, _}:
+      Cc.Idle(n, v, start, lim, base, old, end, next)
+
+# and the two words of its watched frames that count are numbers, in the memory and in the buffer: Top writes their low halves only
+def Room.rests(+n: Lr.Nums, cs: S.Cells, +v: Mm.Buffers, +s: S.Space) -> Data:
+  match cs:
+    case S.Cells{+m, _, _, _}:
+      Gc.And(Space.idle(n, v, s), Gc.And(Hp.Ex(Nat, k => Room.now(m, s, k)),
+        Hp.Ex(Nat, a => Hp.Ex(Nat, x => Gc.And(Ls.Has(n, Nt.Wd.num{a}, v, 1, Nat.sub(S.Space.watch(s, 0n), 1n)), Ls.Has(n, Nt.Wd.num{x}, v, 1, S.Space.watch(s, 958n)))))))
+
+# as S.Lane.leaves. m, ks: as in Lane.goes. The lane may give its offer up, and somebody else may end it: then it has no task any more, and nobody cleans its registers. So they say a space without a task already
 def Lane.leaves(+g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
   +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
   Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Gc.And(Se.Lane.held(l, Prog.layout(g), ks, cs, s, m, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Cpu.stands(x, v), Gc.And(Lane.jumps(g, l, own, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), s),
-    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Space.regs(Prog.nums(g), v, s)))))))))))))
+    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Gc.And(Space.regs(Prog.nums(g), v, s), Room.rests(Prog.nums(g), cs, v, s))))))))))))))
 
 # the memory of the first lane when it comes back to its place: all that it showed stays, and all else is free (Clean of ../../Machine/group.bend)
 def Space.clean(s: S.Space, +end: Nat, +next: Nt.Wd) -> S.Space:
@@ -784,19 +797,6 @@ def Made.before(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
 # and the lane has no memory yet: the high halves of its registers are 0
 def Made.not(+n: Lr.Nums, +v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
   Gc.And(Made.before(v, two, e), Fc.Blank(n, v, Nt.Wd.raw{Nil{}}))
-
-# the places of a lane without a task, and that its registers are addresses: Clean of ../../Machine/group.bend needs no more
-def Space.idle(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space) -> Data:
-  match s:
-    case S.Space{+start, +lim, +base, +old, Gc.Regs{_, _, _, _, _, _, +end, +next}, _}:
-      Cc.Idle(n, v, start, lim, base, old, end, next)
-
-# and the two words of its watched frames that count are numbers, in the memory and in the buffer: Top writes their low halves only
-def Room.rests(+n: Lr.Nums, cs: S.Cells, +v: Mm.Buffers, +s: S.Space) -> Data:
-  match cs:
-    case S.Cells{+m, _, _, _}:
-      Gc.And(Space.idle(n, v, s), Gc.And(Hp.Ex(Nat, k => Room.now(m, s, k)),
-        Hp.Ex(Nat, a => Hp.Ex(Nat, x => Gc.And(Ls.Has(n, Nt.Wd.num{a}, v, 1, Nat.sub(S.Space.watch(s, 0n), 1n)), Ls.Has(n, Nt.Wd.num{x}, v, 1, S.Space.watch(s, 958n)))))))
 
 # the lane has no entry that it may offer: the word 45 is not past the word 44. Who goes away leaves the two as they are
 def Offers.none(+two: Nat, +v: Mm.Buffers) -> Data:
