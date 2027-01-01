@@ -52,6 +52,7 @@ import ./lanes_quits_task.bend as Qt
 import ./lanes_quits_thin.bend as Qh
 import ./lanes_quits_vars.bend as Qv
 import ./lanes_quits_words.bend as Qw
+import ./lanes_quits_wide.bend as Wi
 import ./lanes_quits_zero.bend as Q0
 import ./lanes_quits_zones.bend as Qz
 
@@ -84,44 +85,44 @@ def Bare() -> S.Cells:
   S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}
 
 # what the lane sees behind its save: v the slice before it, y the one behind it
-def Saves(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Tk.Turn(L.Save.code(), Gr.U(l), ys, v, ds, us, y, w, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g))), Gc.And(Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), Gc.And(Gc.And(Sa.Keeps(Qz.Zones(g, l, cs, id, es, b, w), yb, w), Sa.Keeps(Qz.Zones(g, l, Bare(), id, es, b, w), yb, w)), Thin(l, N.Prog.two(g), Sw2.Notes(es, b, id), yb, w))))
+def Saves(+g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Wi.Ps(), +id: Nat, +es: Es(), +b: U32, +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(Tk.Turn(L.Save.code(), Gr.U(l), ys, v, ds, us, y, w, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g))), Gc.And(Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), Gc.And(Gc.And(Sa.Keeps(Qz.Zones(g, l, cs, id, es, b, w), yb, w), Sa.Keeps(Qz.Plus(g, l, Bare(), id, es, b, w, ps), yb, w)), Thin(l, N.Prog.two(g), Qh.Ls(ps, Sw2.Notes(es, b, id)), yb, w))))
 
-def Done(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Hp.Ex(Vs(), us => Hp.Ex(Mm.Buffers, y => Hp.Ex(Mm.Buffers, w => Saves(g, l, cs, id, es, b, yb, ys, ds, v, us, y, w))))
+def Done(+g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Wi.Ps(), +id: Nat, +es: Es(), +b: U32, +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Vs(), us => Hp.Ex(Mm.Buffers, y => Hp.Ex(Mm.Buffers, w => Saves(g, l, cs, ps, id, es, b, yb, ys, ds, v, us, y, w))))
 
-def first.size(+l: Nat, +two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), h: Sa.From(Fw.Words(Ln.Start(l, two), Fd.Rl(two)), bs, ds)) -> {W.Size(ds, 0) == W.Size(bs, 0) : Maybe<&2, U32>}:
+def first.size(+l: Nat, +two: Nat, +ps: Wi.Ps(), +bs: Mm.Buffers, +ds: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), h: Sa.From(Wi.Words(Ln.Start(l, two), Fd.Rl(two), ps), bs, ds)) -> {W.Size(ds, 0) == W.Size(bs, 0) : Maybe<&2, U32>}:
   match h:
-    case Tuple{+ps, Tuple{e, i}}:
-      K.p2.snd({Me.Read(ds, 0, Q0.At(l, two)) == Me.Read(bs, 0, Q0.At(l, two)) : Maybe<&2, U32>}, {W.Size(ds, 0) == W.Size(bs, 0) : Maybe<&2, U32>}, Pl.puts(ps, Fw.Words(Ln.Start(l, two), Fd.Rl(two)), bs, ds, 0, Q0.At(l, two), Q0.apart(l, two, hl, ro), e, i))
+    case Tuple{+qs, Tuple{e, i}}:
+      K.p2.snd({Me.Read(ds, 0, Q0.At(l, two)) == Me.Read(bs, 0, Q0.At(l, two)) : Maybe<&2, U32>}, {W.Size(ds, 0) == W.Size(bs, 0) : Maybe<&2, U32>}, Pl.puts(qs, Wi.Words(Ln.Start(l, two), Fd.Rl(two), ps), bs, ds, 0, Q0.At(l, two), Q0.apart(l, two, ps, hl, ro), e, i))
 
 def writes.of(+js: List<&2, U32>, +v: Mm.Buffers, +y: Mm.Buffers, +two: Nat, +id: Nat, +es: Es(), +b: U32, h: Sw2.Left(js, v, y, two, id, es, b)) -> J.Writes(v, y, Sw2.Words(js, two), Sw2.Notes(es, b, id)):
   match h:
     case Tuple{_, Tuple{a, _}}:
       a
 
-def ran.on(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +vs: Vs(), +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +ri: Fd.Records.in(es, b, v),
+def ran.on(+g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Wi.Ps(), +id: Nat, +es: Es(), +b: U32, +vs: Vs(), +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +ip: Tk.Cells.in(ps, Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))), +ri: Fd.Records.in(es, b, v),
   +r: Le.Room(vs), +s: V.Sees(vs, vb, bs, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g))), +s2: V.Sees(ys, v, ds, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g))), +h: S.Vars.has(vs, G.Rel(), Fd.Rl(N.Prog.two(g))), +e: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, +c: Jk.Calm(vs, vb),
-  +t1: Sa.From(Fw.Words(Ln.Start(l, N.Prog.two(g)), Fd.Rl(N.Prog.two(g))), bs, ds), +run: J.Runs(L.Save.code(), ys, v, us, y), +lf: Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), k: V.Ended(L.Save.code(), Gr.U(l), ys, ds, us, y, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g)))) -> Done(g, l, cs, id, es, b, C.St.bs(u), ys, ds, v):
+  +t1: Sa.From(Wi.Words(Ln.Start(l, N.Prog.two(g)), Fd.Rl(N.Prog.two(g)), ps), bs, ds), +run: J.Runs(L.Save.code(), ys, v, us, y), +lf: Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), k: V.Ended(L.Save.code(), Gr.U(l), ys, ds, us, y, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g)))) -> Done(g, l, cs, ps, id, es, b, C.St.bs(u), ys, ds, v):
   match k:
     case Tuple{+w, Tuple{+d, _}}:
       +two = N.Prog.two(g)
       +t = {(Qk.local(), (s2, (run, d))) : Tk.Turn(L.Save.code(), Gr.U(l), ys, v, ds, us, y, w, Ln.Start(l, two), Sl.Slice.size(two))}
-      (us, (y, (w, (t, (lf, ((Qz.keeps(g, l, cs, id, es, b, vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, ri, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf)), Qz.keeps(g, l, Bare(), id, es, b, vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, ri, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf))), Qh.keeps(l, two, Sw2.Notes(es, b, id), vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf))))))))
+      (us, (y, (w, (t, (lf, (((%Qz.plus.none(g, l, cs, id, es, b, w) : Sa.Keeps(_, C.St.bs(u), w); Qz.keeps(g, l, cs, id, es, b, ps, Nil{}, vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, ri, Qz.own(g, l, cs, id, es, b, w, ps, ip), r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf))), Qz.keeps(g, l, Bare(), id, es, b, ps, ps, vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, ri, Wi.cells.of(ps, Qz.Zones(g, l, Bare(), id, es, b, w)), r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf))), Qh.keeps(l, two, ps, Sw2.Notes(es, b, id), vs, bs, vb, u, ys, ds, v, us, y, w, hl, ro, r, s, h, e, c, t1, t, writes.of(Sw2.Calm(two), v, y, two, id, es, b, lf))))))))
 
 # the save runs on what the lane sees, so it runs
-def ran(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +vs: Vs(), +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +us: Vs(), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +ri: Fd.Records.in(es, b, v),
+def ran(+g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Wi.Ps(), +id: Nat, +es: Es(), +b: U32, +vs: Vs(), +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ys: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +us: Vs(), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +ip: Tk.Cells.in(ps, Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))), +ri: Fd.Records.in(es, b, v),
   +r: Le.Room(vs), +s: V.Sees(vs, vb, bs, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g))), +s2: V.Sees(ys, v, ds, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g))), +h: S.Vars.has(vs, G.Rel(), Fd.Rl(N.Prog.two(g))), +e: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, +c: Jk.Calm(vs, vb),
-  +t1: Sa.From(Fw.Words(Ln.Start(l, N.Prog.two(g)), Fd.Rl(N.Prog.two(g))), bs, ds), h2: Sw2.Ends(Sw2.Calm(N.Prog.two(g)), L.Save.code(), ys, v, us, v, N.Prog.two(g), id, es, b)) -> Done(g, l, cs, id, es, b, C.St.bs(u), ys, ds, v):
+  +t1: Sa.From(Wi.Words(Ln.Start(l, N.Prog.two(g)), Fd.Rl(N.Prog.two(g)), ps), bs, ds), h2: Sw2.Ends(Sw2.Calm(N.Prog.two(g)), L.Save.code(), ys, v, us, v, N.Prog.two(g), id, es, b)) -> Done(g, l, cs, ps, id, es, b, C.St.bs(u), ys, ds, v):
   match h2:
     case Tuple{+y, Tuple{+run, +lf}}:
-      ran.on(g, l, cs, id, es, b, vs, bs, vb, u, ys, ds, v, us, y, hl, ro, ri, r, s, s2, h, e, c, t1, run, lf, V.does(L.Save.code(), Gr.U(l), ys, v, ds, us, y, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g)), Qk.local(), s2, run))
+      ran.on(g, l, cs, ps, id, es, b, vs, bs, vb, u, ys, ds, v, us, y, hl, ro, ip, ri, r, s, s2, h, e, c, t1, run, lf, V.does(L.Save.code(), Gr.U(l), ys, v, ds, us, y, Ln.Start(l, N.Prog.two(g)), Sl.Slice.size(N.Prog.two(g)), Qk.local(), s2, run))
 
 # the words of what the state says, behind the turn
-def words(+l: Nat, +two: Nat, +own: S.Own, +es: Es(), +yb: Mm.Buffers, +ds: Mm.Buffers, +vu: Mm.Buffers, +v: Mm.Buffers, +b: Qw.Both(l, two, yb, ds, vu, v), h: Qt.Finds(two, own, es, vu)) -> Gc.And(S.Own.at(Some{own}, v, two), S.Offers.at(es, v, two, Gr.U(66n))):
+def words(+l: Nat, +two: Nat, +ps: Wi.Ps(), +own: S.Own, +es: Es(), +yb: Mm.Buffers, +ds: Mm.Buffers, +vu: Mm.Buffers, +v: Mm.Buffers, +b: Qw.Both(l, two, ps, yb, ds, vu, v), h: Qt.Finds(two, own, es, vu)) -> Gc.And(S.Own.at(Some{own}, v, two), S.Offers.at(es, v, two, Gr.U(66n))):
   match h:
     case Tuple{Tuple{o, f}, Tuple{+le, _}}:
-      (Qw.own(own, l, two, yb, ds, vu, v, b, o), Qw.offers(es, l, two, 2n, yb, ds, vu, v, Qw.twice(List.length(&2, S.Entry, es), le), b, f))
+      (Qw.own(own, l, two, ps, yb, ds, vu, v, b, o), Qw.offers(es, l, two, ps, 2n, yb, ds, vu, v, Qw.twice(List.length(&2, S.Entry, es), le), b, f))
 
 def few(+two: Nat, +own: S.Own, +es: Es(), +vu: Mm.Buffers, h: Qt.Finds(two, own, es, vu)) -> Gc.Le(1n+List.length(&2, S.Entry, es), 8n):
   match h:
@@ -145,14 +146,14 @@ def sees(+l: Nat, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +v: Mm.Buffers, sm: Sw.
     case Tuple{f, _}:
       (f, (hb, h))
 
-def saves.of(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: Es(), +b: Bool, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +vu: Mm.Buffers, +fc: U32, +ready: U32, +me: U32, +as: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +g0: Et.Longs(N.Prog.two(g), bs), +rm: Le.Room(vs), +rmy: Le.Room(ys), +hf: Ef.Has(vs, G.Fail(), 0),
-  +rn: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +nz: {U32.is_ne(U32.or(me, as), 0) == True{} : Bool}, +t1: Sa.From(Fw.Words(Ln.Start(l, N.Prog.two(g)), Fd.Rl(N.Prog.two(g))), bs, ds), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +lk: Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es)), +has: Qn.Has(At(l, N.Prog.two(g), ds), id, es, Me.Bit(b)),
-  +hb: Ef.Has(vs, G.Base(), Ln.Start(l, N.Prog.two(g))), +hr: Ef.Has(vs, G.Rel(), Fd.Rl(N.Prog.two(g))), +zb: Q0.Zero(l, N.Prog.two(g), bs), kn: Qv.Knows(l, N.Prog.two(g), b, ys, fc, ready, me, as)) -> Done(g, l, cs, id, es, Me.Bit(b), yb, ys, ds, At(l, N.Prog.two(g), ds)):
+def saves.of(+g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Wi.Ps(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: Es(), +b: Bool, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +vu: Mm.Buffers, +fc: U32, +ready: U32, +me: U32, +as: U32, +ip: Tk.Cells.in(ps, Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +g0: Et.Longs(N.Prog.two(g), bs), +rm: Le.Room(vs), +rmy: Le.Room(ys), +hf: Ef.Has(vs, G.Fail(), 0),
+  +rn: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +nz: {U32.is_ne(U32.or(me, as), 0) == True{} : Bool}, +t1: Sa.From(Wi.Words(Ln.Start(l, N.Prog.two(g)), Fd.Rl(N.Prog.two(g)), ps), bs, ds), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +lk: Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es)), +has: Qn.Has(At(l, N.Prog.two(g), ds), id, es, Me.Bit(b)),
+  +hb: Ef.Has(vs, G.Base(), Ln.Start(l, N.Prog.two(g))), +hr: Ef.Has(vs, G.Rel(), Fd.Rl(N.Prog.two(g))), +zb: Q0.Zero(l, N.Prog.two(g), bs), kn: Qv.Knows(l, N.Prog.two(g), b, ys, fc, ready, me, as)) -> Done(g, l, cs, ps, id, es, Me.Bit(b), yb, ys, ds, At(l, N.Prog.two(g), ds)):
   match has kn:
     case Tuple{+ri, +hi} Tuple{+k, +hby}:
       +two = N.Prog.two(g)
       +sm = {Rd.small(two, ro) : Sw.Small(two)}
-      +g1 = {Et.longs.move(two, bs, ds, first.size(l, two, bs, ds, hl, ro, t1), g0) : Et.Longs(two, ds)}
+      +g1 = {Et.longs.move(two, bs, ds, first.size(l, two, ps, bs, ds, hl, ro, t1), g0) : Et.Longs(two, ds)}
       +vb = {At(l, two, bs) : Mm.Buffers}
       +v = {At(l, two, ds) : Mm.Buffers}
       +vwb = {view(l, two, bs, hl, g0, sm) : S.View.of(bs, l, two, vb)}
@@ -160,15 +161,15 @@ def saves.of(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Fr
       +s = {sees(l, two, vs, bs, vb, sm, hb, vwb) : V.Sees(vs, vb, bs, Ln.Start(l, two), Sl.Slice.size(two))}
       +s2 = {sees(l, two, ys, ds, v, sm, hby, vw) : V.Sees(ys, v, ds, Ln.Start(l, two), Sl.Slice.size(two))}
       +c = {(hf, Q0.seen(l, two, bs, vb, zb, vwb)) : Jk.Calm(vs, vb)}
-      +c0 = {Q0.seen(l, two, ds, v, Q0.after(l, two, bs, ds, hl, ro, zb, t1), vw) : S.Control.is(v, 0, 0)}
-      +kp = {Qw.keeps(l, two, bs, yb, ds, hl, ro, Jk.one(l, two, Qw.Few(Jk.Start(l, two), two), vs, bs, Me.St{yv, yb}, vb, Qw.spots(l, two, hl, ro), rm, s, hr, rn, c), t1) : Sa.Keeps(Qw.Few(Jk.Start(l, two), two), yb, ds)}
-      +bo = {((hl, ro), (kp, (vwu, vw))) : Qw.Both(l, two, yb, ds, vu, v)}
-      ran(g, l, cs, id, es, Me.Bit(b), vs, bs, vb, Me.St{yv, yb}, ys, ds, v, Le.Puts(F.Vars(), B.Vars(B.Is.wrong(me, as, 0), ys)), hl, ro, ri, rm, s, s2, hr, rn, c, t1,
-        quits(l, two, id, o, fs, es, Me.Bit(b), ys, ds, v, fc, ready, me, as, nz, sm, rmy, vw, c0, few(two, S.Own{id, o, fs}, es, vu, fi), lk, (ri, hi), k, words(l, two, S.Own{id, o, fs}, es, yb, ds, vu, v, bo, fi)))
+      +c0 = {Q0.seen(l, two, ds, v, Q0.after(l, two, ps, bs, ds, hl, ro, zb, t1), vw) : S.Control.is(v, 0, 0)}
+      +kp = {Qw.keeps(l, two, ps, bs, yb, ds, hl, ro, Jk.one(l, two, Qw.Few(Jk.Start(l, two), two, ps), vs, bs, Me.St{yv, yb}, vb, Qw.spots(l, two, ps, hl, ro), rm, s, hr, rn, c), t1) : Sa.Keeps(Qw.Few(Jk.Start(l, two), two, ps), yb, ds)}
+      +bo = {((hl, ro), (kp, (vwu, vw))) : Qw.Both(l, two, ps, yb, ds, vu, v)}
+      ran(g, l, cs, ps, id, es, Me.Bit(b), vs, bs, vb, Me.St{yv, yb}, ys, ds, v, Le.Puts(F.Vars(), B.Vars(B.Is.wrong(me, as, 0), ys)), hl, ro, ip, ri, rm, s, s2, hr, rn, c, t1,
+        quits(l, two, id, o, fs, es, Me.Bit(b), ys, ds, v, fc, ready, me, as, nz, sm, rmy, vw, c0, few(two, S.Own{id, o, fs}, es, vu, fi), lk, (ri, hi), k, words(l, two, ps, S.Own{id, o, fs}, es, yb, ds, vu, v, bo, fi)))
 
 # LEMMA
-def saves(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: Es(), +b: Bool, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +vu: Mm.Buffers, +fc: U32, +ready: U32, +me: U32, +as: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +g0: Et.Longs(N.Prog.two(g), bs), +rm: Le.Room(vs), +rmy: Le.Room(ys), +hf: Ef.Has(vs, G.Fail(), 0), +so: L.Sound(Gr.U(l), Me.St{vs, bs}), +fx: Ef.Fix(l, N.Prog.two(g), b, wd, vs), +hd: Qv.Hads(vs, fc, ready, me, as),
-  +rn: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +nz: {U32.is_ne(U32.or(me, as), 0) == True{} : Bool}, +f1: Ef.Has(ys, G.Fail(), 1), +st: Fw.Stay(Fw.Kept(), vs, ys), +t1: Sa.From(Fw.Words(Ln.Start(l, N.Prog.two(g)), Fd.Rl(N.Prog.two(g))), bs, ds), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +lk: Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es)), +has: Qn.Has(At(l, N.Prog.two(g), ds), id, es, Me.Bit(b))) -> Done(g, l, cs, id, es, Me.Bit(b), yb, ys, ds, At(l, N.Prog.two(g), ds)):
+def saves(+g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Wi.Ps(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +es: Es(), +b: Bool, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +yb: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +vu: Mm.Buffers, +fc: U32, +ready: U32, +me: U32, +as: U32, +ip: Tk.Cells.in(ps, Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +g0: Et.Longs(N.Prog.two(g), bs), +rm: Le.Room(vs), +rmy: Le.Room(ys), +hf: Ef.Has(vs, G.Fail(), 0), +so: L.Sound(Gr.U(l), Me.St{vs, bs}), +fx: Ef.Fix(l, N.Prog.two(g), b, wd, vs), +hd: Qv.Hads(vs, ys, fc, ready, me, as),
+  +rn: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{yv, yb}} : Maybe<&2, Me.St>}, +nz: {U32.is_ne(U32.or(me, as), 0) == True{} : Bool}, +f1: Ef.Has(ys, G.Fail(), 1), +st: Fw.Stay(Wi.Kept(), vs, ys), +t1: Sa.From(Wi.Words(Ln.Start(l, N.Prog.two(g)), Fd.Rl(N.Prog.two(g)), ps), bs, ds), +fi: Qt.Finds(N.Prog.two(g), S.Own{id, o, fs}, es, vu), +vwu: S.View.of(yb, l, N.Prog.two(g), vu), +lk: Gc.Le(U32.to_nat(fc), 1n+List.length(&2, S.Entry, es)), +has: Qn.Has(At(l, N.Prog.two(g), ds), id, es, Me.Bit(b))) -> Done(g, l, cs, ps, id, es, Me.Bit(b), yb, ys, ds, At(l, N.Prog.two(g), ds)):
   +two = N.Prog.two(g)
   +hb = {Qv.based(l, two, b, wd, vs, fx) : Ef.Has(vs, G.Base(), Ln.Start(l, two))}
-  saves.of(g, l, cs, id, o, fs, es, b, vs, bs, yv, yb, ys, ds, vu, fc, ready, me, as, hl, ro, g0, rm, rmy, hf, rn, nz, t1, fi, vwu, lk, has, hb, Qv.reled(l, two, b, wd, vs, fx), Q0.before(l, two, vs, bs, rm, hb, so, Et.there(l, two, bs, 0n, hl, {==}, g0)), Qv.known(l, two, b, wd, vs, ys, fc, ready, me, as, fx, st, f1, hd))
+  saves.of(g, l, cs, ps, id, o, fs, es, b, vs, bs, yv, yb, ys, ds, vu, fc, ready, me, as, ip, hl, ro, g0, rm, rmy, hf, rn, nz, t1, fi, vwu, lk, has, hb, Qv.reled(l, two, b, wd, vs, fx), Q0.before(l, two, vs, bs, rm, hb, so, Et.there(l, two, bs, 0n, hl, {==}, g0)), Qv.known(l, two, b, wd, vs, ys, fc, ready, me, as, fx, st, f1, hd))

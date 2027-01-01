@@ -20,6 +20,7 @@ import ./lanes_places.bend as Pc
 import ./lanes_jumps.bend as J
 import ./lanes_steps.bend as St
 import ./lanes_fail_writes.bend as Fw
+import ./lanes_quits_wide.bend as Wi
 
 def Vs() -> Data:
   List<&2, U32>
@@ -167,7 +168,7 @@ def stay.at(ks: Vs(), +vs: Vs(), +ws: Vs(), +i: U32, +s: Fw.Stay(ks, vs, ws), +h
 
 # all variables that are not in Kept
 def Rest() -> Vs():
-  [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 50, 51, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 84, 85]
+  [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 84, 85]
 
 def Each(n: Nat, +j: Nat, +js: Vs(), +ks: Vs()) -> Bool:
   match n:
@@ -200,10 +201,10 @@ def all(n: Nat, +j: Nat, +js: Vs(), +ks: Vs(), +vs: Vs(), +ws: Vs(), +rv: Le.Roo
 def Long() -> Nat:
   Nat.add(U32.to_nat(G.Vars()), 2n)
 
-def sets(+vs: Vs(), +ws: Vs(), +rv: Le.Room(vs), +r: Le.Room(ws), +lv: {List.length(&2, U32, vs) == Long() : Nat}, +lw: {List.length(&2, U32, ws) == Long() : Nat}, +s: Fw.Stay(Fw.Kept(), vs, ws)) -> J.Sets(vs, ws, Rest()):
+def sets(+vs: Vs(), +ws: Vs(), +rv: Le.Room(vs), +r: Le.Room(ws), +lv: {List.length(&2, U32, vs) == Long() : Nat}, +lw: {List.length(&2, U32, ws) == Long() : Nat}, +s: Fw.Stay(Wi.Kept(), vs, ws)) -> J.Sets(vs, ws, Rest()):
   +us = {Make(Rest(), ws) : Le.Sets()}
   +lp = {Equal.trans(Nat, List.length(&2, U32, Le.Puts(us, vs)), List.length(&2, U32, vs), Long(), St.puts.len(us, vs), lv) : {List.length(&2, U32, Le.Puts(us, vs)) == Long() : Nat}}
   +pl = {Equal.sym(Nat, List.length(&2, U32, Le.Puts(us, vs)), Long(), lp) : {Long() == List.length(&2, U32, Le.Puts(us, vs)) : Nat}}
-  +h = {all(Long(), 0n, Rest(), Fw.Kept(), vs, ws, rv, r, {==}, {==}, s, {==}) : Sames(Long(), 0n, 0, Le.Puts(us, vs), ws)}
+  +h = {all(Long(), 0n, Rest(), Wi.Kept(), vs, ws, rv, r, {==}, {==}, s, {==}) : Sames(Long(), 0n, 0, Le.Puts(us, vs), ws)}
   +e = {ext(Le.Puts(us, vs), ws, 0n, (%pl : Fn.Fits(Nat.add(_, 0n)); {==}), Equal.trans(Nat, List.length(&2, U32, ws), Long(), List.length(&2, U32, Le.Puts(us, vs)), lw, pl), (%pl : Sames(_, 0n, 0, Le.Puts(us, vs), ws); h)) : {Le.Puts(us, vs) == ws : Vs()}}
   (us, (Equal.sym(Vs(), Le.Puts(us, vs), ws, e), (oks(Rest(), ws, {==}), ofs(Rest(), Rest(), ws, {==}))))
