@@ -65,7 +65,7 @@ import ./lanes_idle_ready.bend as Rd
 import ./lanes_idle_clock.bend as Ck
 import ./lanes_idle_lane.bend as Lo2
 import ./lanes_idle_all.bend as Al
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_idle_says.bend as Sa
 import ./lanes_idle_mid.bend as Mi
 import ./lanes_idle_law.bend as Ig
@@ -96,7 +96,7 @@ import ../../Machine/proofs/banks_run.bend as Bu
 # A lane that has no work comes to its end also when it is alone
 # ==============================================================
 #
-# Quiet.law of ./lanes_boots_turn.bend: each lane but the first one, with the buffers that the host starts the dispatch with. It is the run of ./lanes_idle_after.bend, with the bank that all lanes read then.
+# Quiet.law of ./lanes_boots_turn.bend: each lane but the first one, with the buffers that the host starts the dispatch with. It is the run of ./lanes_idle_past.bend, with the bank that all lanes read then.
 
 def Xs() -> Data:
   List<&2, U32>

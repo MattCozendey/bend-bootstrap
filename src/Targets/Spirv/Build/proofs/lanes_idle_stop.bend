@@ -20,6 +20,7 @@ import ./lanes_rest_others.bend as Ot
 import ./lanes_rest_told.bend as Td
 import ./lanes_rest_view.bend as V
 import ./lanes_lane.bend as La
+import ./lanes_idle_bare.bend as Ib
 import ./lanes_inside_stop.bend as Ih
 import ./lanes_still.bend as Q
 import ./lanes_still_first.bend as Sf
@@ -54,10 +55,10 @@ def says(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +i: Nat, +u: Mm.Bu
     case Inr{Tuple{a, Tuple{b, Tuple{c, Tuple{d, p}}}}}:
       Inr{(Ih.link(v, x, N.Prog.two(g), G.At.epoch(), ep, e, a), (Ot.full(v, x, e, N.Prog.two(g), b), (echo(t, o, o2, N.Prog.two(g), v, x, u, w, e, c), (Ih.free(N.Prog.two(g), v, x, u, w, e, d), Ih.piece(g, ep, i, v, x, u, w, e, p)))))}
 
-def lane.of(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +i: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, st: Gc.And(N.Status.right(v), Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}})), h: Ih.Says(t, g, ep, o, i, u, v), y: Hp.Ex(Mm.Buffers, x => Gc.And(V.New(v, w, x), S.View.of(w, 1n+i, N.Prog.two(g), x)))) -> Re.Own.lane(t, g, ep, o2, Nil{}, Nil{}, None.cells(), w, 0, 0, 0, i):
+def lane.of(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +i: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, st: Gc.And(N.Status.right(v), Fc.Helper(N.Prog.nums(g), v)), h: Ih.Says(t, g, ep, o, i, u, v), y: Hp.Ex(Mm.Buffers, x => Gc.And(V.New(v, w, x), S.View.of(w, 1n+i, N.Prog.two(g), x)))) -> Re.Own.lane(t, g, ep, o2, Nil{}, Nil{}, None.cells(), w, 0, 0, 0, i):
   match st y:
     case Tuple{a, b} Tuple{+x, Tuple{Tuple{+e, _}, z}}:
-      (x, ((z, (Ot.status(v, x, e, a), Ot.blank(v, x, e, N.Prog.nums(g), Nt.Wd.raw{Nil{}}, b))), says(t, g, ep, o, o2, i, u, w, v, x, e, h)))
+      (x, ((z, (Ot.status(v, x, e, a), Ot.helper(v, x, e, N.Prog.nums(g), b))), says(t, g, ep, o, o2, i, u, w, v, x, e, h)))
 
 # the lane itself, when only the count of the lanes that are done is another one
 def same.of(+t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +i: Nat, +u: Mm.Buffers, h: Re.Own.lane(t, g, ep, o, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, i)) -> Re.Own.lane(t, g, ep, o2, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, i):
@@ -90,7 +91,7 @@ def lanes(j: Nat, +t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +k: Nat, 
 def all(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +k: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +l63: Gc.Le(1n+k, 63n), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ro: Re.Room(N.Prog.two(g)), +kp: F.Keep(g, k, None.cells(), u, w), +mv: Mw.Moved(N.Prog.two(g), 1n+k, u, w), +h: N.Lanes.now(63n, N.Turn{g, q, s, r, e, wd}, g, e, 1n+k, Nil{}, Nil{}, None.cells(), u, 0, 0, 0)) -> N.Lanes.now(63n, N.Turn{g, q, s, r, e, wd}, g, e, 2n+k, Nil{}, Nil{}, None.cells(), w, 0, 0, 0):
   +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
   Ot.fill(63n, t, g, e, k, Nil{}, Nil{}, 2n+k, None.cells(), w, 0, 0, 0, lanes(63n, t, g, e, 1n+k, 2n+k, k, u, w, {==}, (ro, kp), h),
-    Mw.slot(g, q, s, r, e, wd, k, None.cells(), u, w, hw, hr, (kp, (ro, (Unit{}, Unit{}))), Nil{}, Nil{}, 0, 0, 0, mv, same.of(t, g, e, 1n+k, 2n+k, k, u, Rd.lane.at(63n, k, t, g, e, 1n+k, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, h, l63))))
+    Ib.slot(g, q, s, r, e, wd, k, u, w, hw, hr, (kp, (ro, (Unit{}, Unit{}))), Nil{}, Nil{}, 0, 0, 0, mv, same.of(t, g, e, 1n+k, 2n+k, k, u, Rd.lane.at(63n, k, t, g, e, 1n+k, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, h, l63))))
 
 # The first lane
 # --------------

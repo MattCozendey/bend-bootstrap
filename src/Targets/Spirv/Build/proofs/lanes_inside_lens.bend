@@ -104,12 +104,12 @@ def lane.at(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +
           (Inl{bu}, piece(g, e, i, cs, u, w, v, x, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+i), bu, vw, rs, pc)))))}
 
 def lane.with(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +k: Wrote(g, 1n+i, cs, u, w), +sd: Is.Steady(1n+i, N.Prog.two(g), u, w), +ts: Re.Tasks(), +said: Nats(), +p: U32, +n: U32, +c: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)),
-  +v: Mm.Buffers, +vo: S.View.of(u, 1n+i, N.Prog.two(g), v), sr: N.Status.right(v), bl: Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}), h: Says(N.Turn{g, q, s, r, e, wd}, g, e, i, ts, said, cs, u, v, p, n, c), y: Hp.Ex(Mm.Buffers, x => S.View.of(w, 1n+i, N.Prog.two(g), x))) ->
+  +v: Mm.Buffers, +vo: S.View.of(u, 1n+i, N.Prog.two(g), v), sr: N.Status.right(v), bl: Fc.Helper(N.Prog.nums(g), v), h: Says(N.Turn{g, q, s, r, e, wd}, g, e, i, ts, said, cs, u, v, p, n, c), y: Hp.Ex(Mm.Buffers, x => S.View.of(w, 1n+i, N.Prog.two(g), x))) ->
     Re.Own.lane(N.Turn{g, q, s, r, e, wd}, g, e, 2n+i, ts, said, cs, w, p, n, c, i):
   (+x, +y1) = y
   +vw = {views(g, 1n+i, cs, u, w, v, x, k, vo, y1) : Is.Views(g, 1n+i, cs, u, w, v, x)}
   +rs = {Is.regs(g, i, cs, u, w, v, x, vw, sd) : Is.Regs(Is.Named(), v, x)}
-  (x, ((y1, (Is.status(g, 1n+i, cs, u, w, v, x, vw, sr), Is.blank(N.Prog.nums(g), Nt.Wd.raw{Nil{}}, v, x, rs, bl))), lane.at(g, i, cs, u, w, q, s, r, e, wd, hw, hr, he, k, ts, said, p, n, c, bu, v, x, vw, rs, h)))
+  (x, ((y1, (Is.status(g, 1n+i, cs, u, w, v, x, vw, sr), Is.helper(N.Prog.nums(g), v, x, rs, bl))), lane.at(g, i, cs, u, w, q, s, r, e, wd, hw, hr, he, k, ts, said, p, n, c, bu, v, x, vw, rs, h)))
 
 # LEMMA
 def lane(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +k: Wrote(g, 1n+i, cs, u, w), +sd: Is.Steady(1n+i, N.Prog.two(g), u, w), +ts: Re.Tasks(), +said: Nats(), +p: U32, +n: U32, +c: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)),
