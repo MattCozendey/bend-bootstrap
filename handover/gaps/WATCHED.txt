@@ -18,6 +18,19 @@ GAP 1, STATE
   MAKERS  Two places use it: begun of lanes_behind_goes.bend and begun of lanes_behind_own.bend. There lead.by loses its arguments ri and me, free(..) gets them as its last two, and the last argument of lead.by has the new type: its first match takes ri and me from it.
           All other files only hand Free.law on.
 
+GAP 3, SHARED TEXT (Whole of lanes_turns.bend), and the last MINE
+  LAW     Whole, in Arrives and Ends of lanes_turns.bend, and in Ways of lanes_road.bend
+  TEXT    Call.asks(x, c, s) = Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), c), r), r the registers of s   (Bh = ./seen_law/behind.bend)
+          Unasked(x, c, s, hq):   None{} -> {Call.asks(x, c, s) == False{}}
+                                  Some{hs} -> Alt({Call.asks(x, c, s) == False{}}, {hs == Nil{}})
+          Whole gets hq before bs. Its left arm: And(And(Le(count(zs), i), Unasked(x, c, s, hq)), Never(bs, two, z, v)).
+          Arrives uses None{}; Ends uses Some{hs}, hs the forks of its way. Ways of lanes_road.bend gets hq too: Call None{}, End Some{hs}.
+  WHY     Too weak to use, I have no counterexample: the left arm says that no collection was on the way, but not that the call did not ask for one. Then nothing says that a call that asks has no fork before it stands there again.
+  TRUE    A call that asks goes to the collector. It comes to a next call only through c again. It can end before that (a helper gives up, or there is no memory): then it noted no fork.
+  MAKERS  Turns.law (lanes_turns_whole.bend): None{} for the next call, Some{hs} for the end. I did not change that file. Cut.law must say it: a way cut before the collection returns is a part of a way with no fork.
+  TRIED   On the text of Turns.law before cf7b2f0ee, in a copy: lanes_turns 51, lanes_road 42, lanes_solo_near 48, lanes_road_law 51, lanes_behind_road 19, lanes_behind_asks 34 found, 0 refused in each. Not tried on the text of today.
+  GIVES   LEMMA asked: Road.law -> Asked.law. With LEMMA asks (lanes_behind_asks.bend, in the branch, 30 found, 0 refused) Asks.law follows, and nothing of it is left for me.
+
 GAP 2 of JOINS.txt (Under in place of Low) fits here
   Low is used in one thing only: Bo.wrong of lanes_behind_open.bend, that the run of c is not wrong. With a Bo.wrong that takes Under, my file changes the type of one argument and nothing else. I do not prove Bo.wrong for Under: it is part of Led.law of JOINS.
 
@@ -30,8 +43,14 @@ PREMISES
   MINE, or PARTS
     Done.behind.law     lanes_behind_road.bend: Done.law for the wide rule Kb.Rule in place of Kr.Rule. If PARTS proves Done.law for any rule that shuts what Kr.Rule shuts, it is the same proof. Else I do it behind theirs.
   MINE
-    Asks.law            lanes_behind_last.bend: the call c asks for more words than there are. So it goes to the collector and stands at c again. Before that there is no fork, and a way that is quiet (Tr.On) does not go past that return: its last turn is the marked return (Turn.back 1).
-                        Tried to break it by reading: a call with no words (there is none: each call has its frame as its last word); still no room behind the collection (the run stops, and it does not come to c a second time); no watched frames; a block that is wrong (the law says Near then); the first lane with a question to the host (Tr.On goes over the steps of the host).
-                        None breaks it. Not proven.
+    Asks.law            holds from Asked.law (lanes_behind_asks.bend). Asked.law holds from Road.law with GAP 3.
 
-CLOSED when GAP 1, OTHER and MINE hold: Free.law, the last law of the package.
+CLOSED when GAP 1, GAP 3, OTHER and MINE hold: Free.law, the last law of the package.
+
+WHERE THE WORK STOPPED
+  The last merge of the base (new Turns.law and Road.law) is not judged for my files. In lanes_behind_last.bend (at.if) the conflict is solved by hand with the side of the base.
+  lanes_road_law.bend after that merge: 51 found, 2 refused of 53, one of them is split; the other I did not read.
+  lanes_behind_free.bend: there is repaired for the new Bulk and Gave, not judged since. Before the repair: 26 found, 1 refused (there), on the older base. The title of commit 8e50d6694 says 27 found; that is wrong.
+  lanes_behind_asks.bend: 30 found, 0 refused, before the last merge.
+  Not judged since older merges: lanes_kept_behind, seen_law/behind, behind_up, behind_law, again_law, seen_far/plain_lane_again.
+  The change of GAP 3 as a patch, on commit 24b6bd982: WATCHED_gap3.patch in this folder.
