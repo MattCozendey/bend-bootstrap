@@ -194,8 +194,8 @@ def fresh(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, h: Fr
 # the program is in w too, when nobody wrote the buffer 3
 def there(g: N.Prog, +fx: Ss.Fix, +v: Mm.Buffers, +w: Mm.Buffers, +e: {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, h: B.Code.there(g, fx, v)) -> B.Code.there(g, fx, w):
   match g h:
-    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{pr, Tuple{tb, r}}:
-      (Ld.program(fx, ps, n, y, top, two, ms, v, w, e, pr), (Ld.table(n, v, w, e, tb), r))
+    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{pr, Tuple{Tuple{tb, r4}, r}}:
+      (Ld.program(fx, ps, n, y, top, two, ms, v, w, e, pr), ((Ld.table(n, v, w, e, tb), Ld.read3(v, w, 4, Gr.U(two), e, r4)), r))
 
 # a turn does not write it
 def kept(+vs: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), +w: Mm.Buffers, e: {Tn.Turn(vs, v) == Some{Me.St{ws, w}} : Tn.Mst()}) -> {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}:

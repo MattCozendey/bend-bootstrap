@@ -427,11 +427,11 @@ def Sizes(+bs: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def Pages.most(+v: Mm.Buffers, +most: U32) -> Data:
   Hp.Ex(U32, n => Hp.Ex(U32, m => Gc.And(Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, {W.Size(v, 2) == Some{m} : Maybe<&2, U32>}), Gc.And(Gc.Le(U32.to_nat(U32.div(n, 16384)), U32.to_nat(most)), Gc.Le(U32.to_nat(U32.div(m, 16384)), U32.to_nat(most))))))
 
-# buffer 3 has the program g with the table that the way back reads, by the layout of the target. As N.Loaded, without the words that the run writes
+# buffer 3 has the program g with the table that the way back reads, by the layout of the target, and how many words two frames have (the word 4, which a dispatch reads). As N.Loaded, without the words that the run writes
 def Code.there(g: N.Prog, +q: Ss.Fix, +bs: Mm.Buffers) -> Data:
   match g:
     case N.Prog{+ps, +n, +y, +top, +two, +ms}:
-      Gc.And(Pr.Loaded(q, ps, n, y, top, two, ms, bs), Gc.And(Hp.Ex(U32, tb => N.Back.table(n, tb, bs)), Gc.And({y == Tn.layout() : Rt.Layout}, Ss.Fix.fine(q))))
+      Gc.And(Pr.Loaded(q, ps, n, y, top, two, ms, bs), Gc.And(Gc.And(Hp.Ex(U32, tb => N.Back.table(n, tb, bs)), {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}), Gc.And({y == Tn.layout() : Rt.Layout}, Ss.Fix.fine(q))))
 
 def Code.of(t: N.Turn, +bs: Mm.Buffers) -> Data:
   match t:
