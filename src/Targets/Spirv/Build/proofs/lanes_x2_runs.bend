@@ -6,7 +6,7 @@
 #   Quiet(y)   both words Two of ./lanes_done_parts.bend are shut: how many frames are watched, and the spare one. Rt.collect stores the first one again, but none of the three calls asks Rt.collect: Rt.done goes through Rt.output, and these call Rt.strict, Rt.byte and Rt.ensure.
 #              Rt.alloc calls Rt.reserve and Rt.tidy. Rt.run goes through Rt.input up to the code of Rt.turn. So no proof has to look at the value of that word
 #
-# LAWS, open: Done.run.law, Alloc.keeps.law and Alloc.enough.law. Run.run.law is that of ./lanes_run_kept.bend. LEMMA alloc: Alloc.law of ./lanes_part_laws.bend from the two in the middle. LEMMA keeps.quiet: the rule has no fork, and shuts both words.
+# LAWS, open: Done.run.law, Alloc.keeps.law and Alloc.enough.law. Run.run.law is the LAW whole of ./lanes_run_law.bend. LEMMA alloc: Alloc.law of ./lanes_part_laws.bend from the two in the middle. LEMMA keeps.quiet: the rule has no fork, and shuts both words.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -159,10 +159,14 @@ def Inputs(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Dp.Bytes(), +xs: X.Bs(), +v: 
   Gc.And(L.Turn.at(z, X.Start(f, x), xs), Gc.And({Sv.Spirv.input.fits(Dp.Len(x)) == True{} : Bool}, Gc.And(Ss.T(Op.Next.is_good(f)), Gc.And(Dp.Room(z, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), l, w, us, m, r, pg, new, old, v),
     Dd.Input.is(Ls.at(l, r, pg), N.Prog.layout(X.Fixed.g(z)), Gc.Lim.none{}, Dp.Max(), Op.Next.tree(f), x, a, Hp.Turned.goes{[Nt.Wd.adr{a}], m, r, Dp.Eng(pg), new, old})))))
 
+# the run of Rt.run keeps Quiet, for the aims that fit
+def Runs(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Dp.Bytes(), +ds: List<&2, Nat>, +us: Words(), +m: Words(), +r: Gc.Regs, +pg: Nat, +a: Nat) -> Type:
+  @+oks: List<&2, Bool> -> @+e: Wk.Aim -> Rn.Fit(e, f) ->
+    Wa.Natural(e, Rw.N(x), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(x)), I.St.nt(I.St{m, Dl.Regs(r, us), pg}, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), oks), I.Env.fs(Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds))) ->
+    Wr.To(Quiet(N.Prog.layout(X.Fixed.g(z))), e, Hr.HopRun(Quiet(N.Prog.layout(X.Fixed.g(z))), Rw.N(x), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(x)), I.St{m, Dl.Regs(r, us), pg}, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), oks), I.Env.fs(Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds)))
+
 # LAW. Kept, but for the aims that Fit of ./lanes_run_turn.bend names: where the run comes to a function, and its end when no function waits. With N(x) steps the block of the function that waits starts with no fuel, and there it may make a frame and be stuck: this end
 # does not keep Quiet, and nobody asks for it, as the machine is at the function before
 def Run.run.law() -> Type:
   @+z: X.Fixed -> @+f: Maybe<&2, Fl.Val> -> @+x: Dp.Bytes() -> @+xs: X.Bs() -> @+v: Mm.Buffers -> @+ds: List<&2, Nat> -> @+l: Ls.Lane() -> @+w: Nat -> @+us: Words() -> @+m: Words() -> @+r: Gc.Regs -> @+pg: Nat -> @+new: Spots() -> @+old: Spots() -> @+a: Nat ->
-    Inputs(z, f, x, xs, v, ds, l, w, us, m, r, pg, new, old, a) -> @+oks: List<&2, Bool> -> @+e: Wk.Aim -> Rn.Fit(e, f) ->
-      Wa.Natural(e, Rw.N(x), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(x)), I.St.nt(I.St{m, Dl.Regs(r, us), pg}, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), oks), I.Env.fs(Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds))) ->
-      Wr.To(Quiet(N.Prog.layout(X.Fixed.g(z))), e, Hr.HopRun(Quiet(N.Prog.layout(X.Fixed.g(z))), Rw.N(x), Tb.Run.code(), Tb.Run.locals(a, Lf.Len(x)), I.St{m, Dl.Regs(r, us), pg}, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), oks), I.Env.fs(Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds)))
+    Inputs(z, f, x, xs, v, ds, l, w, us, m, r, pg, new, old, a) -> Runs(z, f, x, ds, us, m, r, pg, a)
