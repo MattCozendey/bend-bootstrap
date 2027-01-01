@@ -930,3 +930,12 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     new  the same, and the frame 0 of the slice is as at the call (N.Ground.frame): the words 64 and 65 say where this return goes
     Why  Next.law has to follow this return into Turn.out, and nothing said where it goes.
     Who gives it: Turns.law, which shows it at the next call already (N.Call.at). Not proven yet. Who uses it: Past.law of lanes_solo_result.bend.
+
+ J44 Turns.law of src/Targets/Spirv/Build/proofs/lanes_turns.bend (proofs only; the program did not change): INNER LAW MADE SMALLER, NOT SHOWN FALSE. Agreed with the main agent. No frozen law and no text of the state changes.
+    a) old: eight parts, Comes.all, Nexts.all, Ends.all, Quits.all, Helper.calls, Helper.ends, Nexts.near, Quits.near. new: the last four of them.
+       Why  The only user, Road.law (`turned` of lanes_road_law.bend), takes these four. The other four speak of each later call, with the rule that allows everything. Nobody used them, and they do not follow from Ways.law: they need an induction over all later calls.
+    b) old: the parts hold for each rule q that the run of Native keeps. new: for each such rule that has marks (Marked), so that the heap is right at each mark.
+       Why  Ways.law asks it since O10 (counterexample there without it, for Rule.all). The rule of a lane, Kr.Rule, has marks: LEMMA marked of lanes_road_law.bend.
+    c) old: one list of answers oks for all rules q. new: for each q (with its ps, Marked and Shut in front) there are answers oks.
+       Why  Ways.law gives the answers after q is chosen, and nothing proven says that they are the same for two rules. Road.law has one rule only.
+    Who uses it: Road.law keeps its text and is judged with the new one (3862 found, 0 refused).
