@@ -301,3 +301,158 @@ def silent(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +o: Ma.Op, +us:
   (+kc, (+ky, _)) = k
   ((+h0, +wh), (_, +t)) = h
   silent.end(xs, z, ws, u, quiet(Ma.Op.number(o), xs, z, ws, u, which.behind(us, y, xs, z, Ma.Op.number(o), kc, wh), m, t, +x => +e => head.zero(vs, w, us, y, xs, h0, ky, x, e)))
+
+# set and store
+# -------------
+
+def Low(+u: Mm.Buffers, +b: U32, +j: U32, +x: U32) -> Data:
+  Gc.Alt({U32.is_eq(j, U32.add(j, 1)) == True{} : Bool}, {Me.Read(u, b, j) == Some{x} : Mu()})
+
+# the half j and the one behind it have what the variables l and h have
+def Has(+ws: Vs(), +u: Mm.Buffers, +b: U32, +j: U32, +l: U32, +h: U32) -> Data:
+  Sigma<&2, &2, U32, x1 => Sigma<&2, &2, U32, x2 => K.P2(K.P2({Var(ws, l) == Some{x1} : Mu()}, {Var(ws, h) == Some{x2} : Mu()}), K.P2(Low(u, b, j, x1), {Me.Read(u, b, U32.add(j, 1)) == Some{x2} : Mu()}))>>
+
+def low.if(c: Bool, +y: Mm.Buffers, +b: U32, +j: U32, +x1: U32, +x2: U32, +z: Mm.Buffers, +e: {U32.is_eq(j, U32.add(j, 1)) == c : Bool}, f: W.First(y, b, j, x1, x2, z)) -> Low(z, b, j, x1):
+  match c:
+    case True{}:
+      Inl{e}
+    case False{}:
+      Inr{K.p2.fst({Me.Read(z, b, j) == Some{x1} : Mu()}, {Me.Read(z, b, U32.add(j, 1)) == Some{x2} : Mu()}, W.puts.there.of(y, b, j, x1, x2, z, e, f))}
+
+def low.on(+z: Mm.Buffers, +u: Mm.Buffers, +b: U32, +j: U32, +x: U32, +e: {Me.Read(u, b, j) == Me.Read(z, b, j) : Mu()}, h: Low(z, b, j, x)) -> Low(u, b, j, x):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{a}:
+      Inr{Equal.trans(Mu(), Me.Read(u, b, j), Me.Read(z, b, j), Some{x}, e, a)}
+
+def high.of(+y: Mm.Buffers, +b: U32, +j: U32, +x1: U32, +x2: U32, +z: Mm.Buffers, f: W.First(y, b, j, x1, x2, z)) -> {Me.Read(z, b, U32.add(j, 1)) == Some{x2} : Mu()}:
+  (+c, (_, g)) = f
+  W.there(c, b, U32.add(j, 1), x2, z, g)
+
+def has.of(+y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +b: U32, +j: U32, +l: U32, +h: U32, +x1: U32, +x2: U32, +kl: Same(xs, ws, l), +kh: Same(xs, ws, h), +e: {Mm.Buffers.at(u, b) == Mm.Buffers.at(z, b) : Ck.MB()}, +e1: {Var(xs, l) == Some{x1} : Mu()}, +e2: {Var(xs, h) == Some{x2} : Mu()}, +f: W.First(y, b, j, x1, x2, z)) -> Has(ws, u, b, j, l, h):
+  (x1, (x2, (((%kl : {_ == Some{x1} : Mu()}; e1), (%kh : {_ == Some{x2} : Mu()}; e2)), (low.on(z, u, b, j, x1, read.same(z, u, b, j, e), low.if(U32.is_eq(j, U32.add(j, 1)), y, b, j, x1, x2, z, {==}, f)), Equal.trans(Mu(), Me.Read(u, b, U32.add(j, 1)), Me.Read(z, b, U32.add(j, 1)), Some{x2}, read.same(z, u, b, U32.add(j, 1), e), high.of(y, b, j, x1, x2, z, f))))))
+
+# the half where set stores
+def Word.at() -> Sh.Exp:
+  Ma.Shl(Ma.V(Ma.PD()), 1)
+
+def Set.gives(+ws: Vs(), +u: Mm.Buffers) -> Data:
+  Sigma<&2, &2, U32, j => K.P2({Me.Exp.eval(Word.at(), 0, ws, u) == Some{j} : Mu()}, Has(ws, u, 0, j, Ma.XL(), Ma.XHi()))>
+
+def where.on(+us: Vs(), +y: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +j: U32, +e: Same(us, ws, Ma.PD()), h: {Me.Exp.eval(Word.at(), 0, us, y) == Some{j} : Mu()}) -> {Me.Exp.eval(Word.at(), 0, ws, u) == Some{j} : Mu()}:
+  %e : {Maybe.bind(&2, U32, U32, _, x => Maybe.bind(&2, U32, U32, Some{1}, y => Me.Bin.eval(Sh.Bin.shl{}, x, y))) == Some{j} : Mu()}
+  h
+
+def set.halves(+us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +pd: Same(us, xs, Ma.PD()), b: Behind(xs, z, ws, u), h: Halves(us, y, xs, z, 0, Word.at(), Ma.XL(), Ma.XHi())) -> Set.gives(ws, u):
+  ((_, (+k1, (+k2, (+k3, _)))), (+e0, _)) = b
+  (+j, (+x1, (+x2, ((+p, _), ((+e1, +e2), +f))))) = h
+  (j, (where.on(us, y, ws, u, j, Equal.trans(Mu(), Var(us, Ma.PD()), Var(xs, Ma.PD()), Var(ws, Ma.PD()), pd, k1), p), has.of(y, xs, z, ws, u, 0, j, Ma.XL(), Ma.XHi(), x1, x2, k2, k3, e0, e1, e2, f)))
+
+def Set.code() -> Sh.Code:
+  Halves.code(0, Word.at(), Ma.XL(), Ma.XHi())
+
+def set.cut(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +h: Cut(vs, w, ws, u, Ma.Op.set{}, us, y, xs, z), +c: Ran(Set.code(), 0, 0, us, y, xs, z)) -> Set.gives(ws, u):
+  set.halves(us, y, xs, z, ws, u, kept.one(Ma.PD(), us, xs, Tc.kept(Set.code(), 0, 0, 0, [Ma.PD()], us, us, y, Me.St{xs, z}, c, {==}, Tc.kept.all([Ma.PD()], us))),
+    silent(vs, w, ws, u, Ma.Op.set{}, us, y, xs, z, ({==}, {==}), Tc.kept(Set.code(), 0, 0, 0, [Ma.Code(), Ma.Many.var()], us, us, y, Me.St{xs, z}, c, {==}, Tc.kept.all([Ma.Code(), Ma.Many.var()], us)), h),
+    pair(us, y, xs, z, 0, Word.at(), Ma.XL(), Ma.XHi(), c))
+
+def set.run(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, h: Cut(vs, w, ws, u, Ma.Op.set{}, us, y, xs, z)) -> Ran(Set.code(), 0, 0, us, y, xs, z):
+  (_, (c, _)) = h
+  c
+
+def set.of(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Cutting(vs, w, ws, u, Ma.Op.set{})) -> Set.gives(ws, u):
+  (+us, (+y, (+xs, (+z, +c)))) = h
+  set.cut(vs, w, ws, u, us, y, xs, z, c, set.run(vs, w, ws, u, us, y, xs, z, c))
+
+# LEMMA
+def set(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +run: Ran(Ma.Turn(), 0, 0, vs, w, ws, u), +p: Yes(Mo.Op.is(ws, Ma.Op.set{}))) -> Set.gives(ws, u):
+  set.of(vs, w, ws, u, cut(vs, w, ws, u, Ma.Op.set{}, run, p))
+
+def Place() -> Sh.Exp:
+  Ma.Add(Ma.Shr(Ma.X(), 2), Ma.Shl(Ma.V(Ma.PD()), 1))
+
+def Store.code() -> Sh.Code:
+  Halves.code(1, Place(), Ma.YL(), Ma.YHi())
+
+def Store.gives(+ws: Vs(), +u: Mm.Buffers) -> Data:
+  Sigma<&2, &2, U32, j => Sigma<&2, &2, U32, x => K.P2({Var(ws, Ma.U()) == Some{j} : Mu()}, K.P2({Var(ws, Ma.YHi()) == Some{x} : Mu()}, {Me.Read(u, 1, U32.add(j, 1)) == Some{x} : Mu()}))>>
+
+def store.halves(+us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, b: Behind(xs, z, ws, u), h: Halves(us, y, xs, z, 1, Place(), Ma.YL(), Ma.YHi())) -> Store.gives(ws, u):
+  ((+k0, (_, (_, (_, (+k4, _))))), (_, +e1)) = b
+  (+j, (+x1, (+x2, ((_, +p), ((_, +e2), +f))))) = h
+  (j, (x2, ((%k0 : {_ == Some{j} : Mu()}; p), ((%k4 : {_ == Some{x2} : Mu()}; e2), Equal.trans(Mu(), Me.Read(u, 1, U32.add(j, 1)), Me.Read(z, 1, U32.add(j, 1)), Some{x2}, read.same(z, u, 1, U32.add(j, 1), e1), high.of(y, 1, j, x1, x2, z, f))))))
+
+def store.run(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, h: Cut(vs, w, ws, u, Ma.Op.store{}, us, y, xs, z)) -> Ran(Store.code(), 0, 0, us, y, xs, z):
+  (_, (c, _)) = h
+  c
+
+def store.cut(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +h: Cut(vs, w, ws, u, Ma.Op.store{}, us, y, xs, z), +c: Ran(Store.code(), 0, 0, us, y, xs, z)) -> Store.gives(ws, u):
+  store.halves(us, y, xs, z, ws, u,
+    silent(vs, w, ws, u, Ma.Op.store{}, us, y, xs, z, ({==}, {==}), Tc.kept(Store.code(), 0, 0, 0, [Ma.Code(), Ma.Many.var()], us, us, y, Me.St{xs, z}, c, {==}, Tc.kept.all([Ma.Code(), Ma.Many.var()], us)), h),
+    pair(us, y, xs, z, 1, Place(), Ma.YL(), Ma.YHi(), c))
+
+def store.of(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Cutting(vs, w, ws, u, Ma.Op.store{})) -> Store.gives(ws, u):
+  (+us, (+y, (+xs, (+z, +c)))) = h
+  store.cut(vs, w, ws, u, us, y, xs, z, c, store.run(vs, w, ws, u, us, y, xs, z, c))
+
+# LEMMA
+def store(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +run: Ran(Ma.Turn(), 0, 0, vs, w, ws, u), +p: Yes(Mo.Op.is(ws, Ma.Op.store{}))) -> Store.gives(ws, u):
+  store.of(vs, w, ws, u, cut(vs, w, ws, u, Ma.Op.store{}, run, p))
+
+# host: the last store of it is the status, in the word 0
+# -------------------------------------------------------
+
+def Stop.code(+e: Sh.Exp) -> Sh.Code:
+  Ma.Put(0, Ma.K(0), e, Ma.Let(Ma.Run(), Ma.K(0), Ma.End()))
+
+# what Stop leaves: the value is there
+def Told(+e: Sh.Exp, +us: Vs(), +y: Mm.Buffers, +z: Mm.Buffers) -> Data:
+  Sigma<&2, &2, U32, x => K.P2({Me.Exp.eval(e, 0, us, y) == Some{x} : Mu()}, {Me.Read(z, 0, 0) == Some{x} : Mu()})>
+
+def stop.end(+x: U32, +y1: Mm.Buffers, +z: Mm.Buffers, +xs: Vs(), +ws1: Vs(), +e: {Me.Read(y1, 0, 0) == Some{x} : Mu()}, +q: {Me.St{ws1, y1} == Me.St{xs, z} : Me.St}) -> {Me.Read(z, 0, 0) == Some{x} : Mu()}:
+  %Equal.cong(Me.St, Mm.Buffers, s => C.St.bs(s), Me.St{ws1, y1}, Me.St{xs, z}, q) : {Me.Read(_, 0, 0) == Some{x} : Mu()}
+  e
+
+def stop(+e: Sh.Exp, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, r: Ran(Stop.code(e), 0, 0, us, y, xs, z)) -> Told(e, us, y, z):
+  X.given(U32, Me.St, Told(e, us, y, z), Me.Exp.eval(e, 0, us, y), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(y, 0, 0, x), cs => Me.Code.run(Ma.Let(Ma.Run(), Ma.K(0), Ma.End()), 0, 0, 0, us, cs)), Me.St{xs, z}, r, +x => +p => r1 =>
+    X.given(Mm.Buffers, Me.St, Told(e, us, y, z), Me.Write(y, 0, 0, x), cs => Me.Code.run(Ma.Let(Ma.Run(), Ma.K(0), Ma.End()), 0, 0, 0, us, cs), Me.St{xs, z}, r1, +y1 => +w1 => +r2 =>
+      (x, (p, stop.end(x, y1, z, xs, Me.With(U32, us, Ma.Run(), 0, 0), W.there(y, 0, 0, x, y1, w1), K.some.inj(Me.St, Me.St{Me.With(U32, us, Ma.Run(), 0, 0), y1}, Me.St{xs, z}, r2))))))
+
+def Host.code() -> Sh.Code:
+  Ma.Put(0, Ma.K(3), Ma.X(), Ma.Put(0, Ma.K(4), Ma.Y(), Stop.code(Ma.V(Ma.PD()))))
+
+def Say(+us: Vs(), +z: Mm.Buffers) -> Data:
+  {Me.Read(z, 0, 0) == Var(us, Ma.PD()) : Mu()}
+
+def say.told(+us: Vs(), +y: Mm.Buffers, +z: Mm.Buffers, h: Told(Ma.V(Ma.PD()), us, y, z)) -> Say(us, z):
+  (+x, (p, q)) = h
+  Equal.trans(Mu(), Me.Read(z, 0, 0), Some{x}, Var(us, Ma.PD()), q, Equal.sym(Mu(), Var(us, Ma.PD()), Some{x}, p))
+
+def put.skip(+i: U32, +e: Sh.Exp, +d: Sh.Code, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, r: Ran(Ma.Put(0, Ma.K(i), e, d), 0, 0, us, y, xs, z), k: @+y1: Mm.Buffers -> @+r1: Ran(d, 0, 0, us, y1, xs, z) -> Say(us, z)) -> Say(us, z):
+  X.given(U32, Me.St, Say(us, z), Me.Exp.eval(e, 0, us, y), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(y, 0, i, x), cs => Me.Code.run(d, 0, 0, 0, us, cs)), Me.St{xs, z}, r, x => _ => r1 =>
+    X.given(Mm.Buffers, Me.St, Say(us, z), Me.Write(y, 0, i, x), cs => Me.Code.run(d, 0, 0, 0, us, cs), Me.St{xs, z}, r1, +y1 => _ => +r2 => k(y1)(r2)))
+
+def host.say(+us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, r: Ran(Host.code(), 0, 0, us, y, xs, z)) -> Say(us, z):
+  put.skip(3, Ma.X(), Ma.Put(0, Ma.K(4), Ma.Y(), Stop.code(Ma.V(Ma.PD()))), us, y, xs, z, r, +y1 => +r1 =>
+    put.skip(4, Ma.Y(), Stop.code(Ma.V(Ma.PD())), us, y1, xs, z, r1, +y2 => +r2 => say.told(us, y2, z, stop(Ma.V(Ma.PD()), us, y2, xs, z, r2))))
+
+def host.run(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, h: Cut(vs, w, ws, u, Ma.Op.host{}, us, y, xs, z)) -> Ran(Host.code(), 0, 0, us, y, xs, z):
+  (_, (c, _)) = h
+  c
+
+def host.end(+us: Vs(), +xs: Vs(), +z: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +pd: Same(us, xs, Ma.PD()), +s: Say(us, z), b: Behind(xs, z, ws, u)) -> Say(ws, u):
+  ((_, (+k1, _)), (+e0, _)) = b
+  Equal.trans(Mu(), Me.Read(u, 0, 0), Me.Read(z, 0, 0), Var(ws, Ma.PD()), read.same(z, u, 0, 0, e0), K.trans3(Mu(), Me.Read(z, 0, 0), Var(us, Ma.PD()), Var(xs, Ma.PD()), Var(ws, Ma.PD()), s, pd, k1))
+
+def host.cut(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +h: Cut(vs, w, ws, u, Ma.Op.host{}, us, y, xs, z), +c: Ran(Host.code(), 0, 0, us, y, xs, z)) -> Say(ws, u):
+  host.end(us, xs, z, ws, u, kept.one(Ma.PD(), us, xs, Tc.kept(Host.code(), 0, 0, 0, [Ma.PD()], us, us, y, Me.St{xs, z}, c, {==}, Tc.kept.all([Ma.PD()], us))), host.say(us, y, xs, z, c),
+    silent(vs, w, ws, u, Ma.Op.host{}, us, y, xs, z, ({==}, {==}), Tc.kept(Host.code(), 0, 0, 0, [Ma.Code(), Ma.Many.var()], us, us, y, Me.St{xs, z}, c, {==}, Tc.kept.all([Ma.Code(), Ma.Many.var()], us)), h))
+
+def host.of(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Cutting(vs, w, ws, u, Ma.Op.host{})) -> Say(ws, u):
+  (+us, (+y, (+xs, (+z, +c)))) = h
+  host.cut(vs, w, ws, u, us, y, xs, z, c, host.run(vs, w, ws, u, us, y, xs, z, c))
+
+# LEMMA
+def host(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +run: Ran(Ma.Turn(), 0, 0, vs, w, ws, u), +p: Yes(Mo.Op.is(ws, Ma.Op.host{}))) -> Say(ws, u):
+  host.of(vs, w, ws, u, cut(vs, w, ws, u, Ma.Op.host{}, run, p))
