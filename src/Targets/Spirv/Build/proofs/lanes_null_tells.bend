@@ -142,17 +142,18 @@ def stops(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +w0:
       (Root.in.stop(g, q0, s, r, e, Bn.Pow(c), w0, q, en, jo, rd, a, yb, cs, Nz.Z(N.Prog.two(g), yb, z), kn, vw, (x1, (x2, (x3, ((ep, x4), ((em, x5), x6)))))),
         Inr{Nz.firsts(r, N.Prog.two(g), yb, z, e, Bn.Pow(c), G.Mode.stop(), 0, 0, 0, sm, J1.firsts.none(N.Prog.two(g), r, c, yb, cs, w, v, z, e, G.Mode.stop(), G.Mode.stop(), {==}, {==}, ep, em, ho))})
 
-def asks(+g: N.Prog, +s: Fl.Step, +r: Bool, +c: Nat, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +z: Mm.Buffers, +hz: S.Control.is(yb, 0, 0), +hi: Pt.Hits(Nz.Js(N.Prog.two(g)), yb, Nz.Z(N.Prog.two(g), yb, z)), +o: Lane.Question.open(yb, N.Prog.two(g)), +ft: N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, yb), h: J1.Hosts(N.Prog.two(g), r, c, yb, cs, w, v, z)) -> Gc.And(N.Question.now(Nz.Z(N.Prog.two(g), yb, z), N.Prog.two(g)), N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, Nz.Z(N.Prog.two(g), yb, z))):
+def asks(+g: N.Prog, +s: Fl.Step, +r: Bool, +c: Nat, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +z: Mm.Buffers, +an: As.Ended(0n, r, N.Prog.two(g), yb, Nz.Z(N.Prog.two(g), yb, z)), +hz: S.Control.is(yb, 0, 0), +hi: Pt.Hits(Nz.Js(N.Prog.two(g)), yb, Nz.Z(N.Prog.two(g), yb, z)), +o: Lane.Question.open(yb, N.Prog.two(g)), +ft: N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, yb), h: J1.Hosts(N.Prog.two(g), r, c, yb, cs, w, v, z)) -> Gc.And(N.Question.now(Nz.Z(N.Prog.two(g), yb, z), N.Prog.two(g)), N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, Nz.Z(N.Prog.two(g), yb, z))):
   match h:
     case (_, (+k1, (+k2, _))):
-      (Nz.question.of(N.Prog.two(g), yb, z, hz, Nz.short(N.Prog.two(g), yb, z, hi), o, k1, k2, hi), Nz.fit(N.Stuck(g, s), N.Prog.two(g), a, yb, z, k2, hi, ft))
+      +sm = {As.first(0n, r, N.Prog.two(g), yb, Nz.Z(N.Prog.two(g), yb, z), an) : Q.Sim(True{}, r, N.Prog.two(g), yb, Nz.Z(N.Prog.two(g), yb, z))}
+      (Nz.question.of(N.Prog.two(g), yb, z, hz, Nz.short(N.Prog.two(g), yb, z, hi), o, q => b => J1.word(r, N.Prog.two(g), yb, Nz.Z(N.Prog.two(g), yb, z), sm, q, b), J1.size.one(r, N.Prog.two(g), yb, Nz.Z(N.Prog.two(g), yb, z), sm), k1, k2, hi), Nz.fit(N.Stuck(g, s), N.Prog.two(g), a, yb, z, k2, hi, ft))
 
 def tells(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +sm: Nz.Fit(N.Prog.two(g)), +vw: Root.View(N.Prog.two(g), yb), +bk: N.Banks.now(Nz.Z(N.Prog.two(g), yb, z), N.Prog.two(g), Me.Bit(r), 1n, Bn.Pow(c)), +hz: S.Control.is(yb, 0, 0), +hi: Pt.Hits(Nz.Js(N.Prog.two(g)), yb, Nz.Z(N.Prog.two(g), yb, z)), +o: Lane.Question.open(yb, N.Prog.two(g)), +ft: N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, yb),
   +an: As.Ended(0n, r, N.Prog.two(g), yb, Nz.Z(N.Prog.two(g), yb, z)), +kn: Root.Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, Nz.Z(N.Prog.two(g), yb, z)), +ho: J1.Hosts(N.Prog.two(g), r, c, yb, cs, w, v, z)) -> E.Tells(ix, g, q0, s, r, e, Bn.Pow(c), 0n, w0, a, yb, Nz.Z(N.Prog.two(g), yb, z)):
   (+ks => +m => +p => +k => +cl => h => _ => on(g, q0, s, r, e, c, a, yb, z, q, en, jo, rd, cs, w, v, sm, vw, kn, ho, an, ks, m, p, k, cl, J.plain.body(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, a, ks, yb, m, p, k, cl, h)),
     (h => off(g, q0, s, r, e, c, w0, a, yb, z, q, en, jo, rd, cs, w, v, sm, vw, kn, ho, J.plain.off(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb, h)),
       (+d => h => _ => _ => J1.backed(g, q0, r, U32.inc(e), d, q, en, jo, rd, yb, cs, Nz.Z(N.Prog.two(g), yb, z), Nz.small(N.Prog.two(g), sm), kn, vw, an, Pl.back(ix, g, q0, U32.inc(e), d, yb, h)),
-        (h => stops(g, q0, s, r, e, c, w0, a, yb, z, q, en, jo, rd, cs, w, v, sm, vw, kn, ho, J.plain.stop(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb, h)), (bk, Inr{asks(g, s, r, c, a, yb, cs, w, v, z, hz, hi, o, ft, ho)})))))
+        (h => stops(g, q0, s, r, e, c, w0, a, yb, z, q, en, jo, rd, cs, w, v, sm, vw, kn, ho, J.plain.stop(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb, h)), (bk, Inr{asks(g, s, r, c, a, yb, cs, w, v, z, an, hz, hi, o, ft, ho)})))))
 
 # The state after it
 # ------------------

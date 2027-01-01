@@ -20,6 +20,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/zones.bend as Zo
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_exact_word.bend as Xw
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_places.bend as Pl
 import ./lanes_rest.bend as Re
@@ -50,10 +51,10 @@ def Zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool) -> Zo.Zones():
 def Wrote(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Le.Wrote(g, l, cs, li, u, w)
 
-def Zero(l: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+def Zero(l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match l:
     case 0n:
-      Gc.And(S.Control.is(u, 0, 0), N.Counted(w))
+      Gc.And(Gc.And(S.Control.is(u, 0, 0), S.Link.is(u, two, G.At.mode(), G.Mode.many())), Gc.And(N.Counted(w), {Me.Read(w, 0, 34) == Me.Read(u, 0, 34) : Mu()}))
     case 1n+_:
       Unit
 
@@ -93,17 +94,23 @@ def Asked(+s: U32, +x: U32, +a: U32, +m: U32) -> Data:
   Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})),
     Gc.And({s == 4 : U32}, Gc.Alt(Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, {m == G.Mode.asked() : U32})), Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))
 
-def open.at(+g: N.Prog, +w: Mm.Buffers, +s: U32, +x: U32, +a: U32, +m: U32, p: Short(N.Prog.two(g), w), h: Gc.And(Gc.And(S.Control.is(w, 0, s), S.Control.is(w, 3, x)), Gc.And(S.Link.is(w, N.Prog.two(g), G.At.asks(), a), S.Link.is(w, N.Prog.two(g), G.At.mode(), m))), q: Asked(s, x, a, m), z: {s == 0 : U32}) -> L.Question.open(w, N.Prog.two(g)):
+def size.one(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, k: Wrote(g, l, cs, li, u, w)) -> {W.Size(w, 1) == W.Size(u, 1) : Mu()}:
+  (_, (+kp, _)) = k
+  Rr.size.keeps(Zones(g, l, cs, li), u, w, 1, kp, {==})
+
+def open.at(+g: N.Prog, +w: Mm.Buffers, +s: U32, +x: U32, +a: U32, +m: U32, p: Short(N.Prog.two(g), w), h: Gc.And(Gc.And(S.Control.is(w, 0, s), S.Control.is(w, 3, x)), Gc.And(S.Link.is(w, N.Prog.two(g), G.At.asks(), a), S.Link.is(w, N.Prog.two(g), G.At.mode(), m))), q: Asked(s, x, a, m), z: {s == 0 : U32}, pg: N.Pages.exact(w)) -> L.Question.open(w, N.Prog.two(g)):
   match p h:
     case Tuple{+p, Tuple{lp, n}} Tuple{Tuple{c0, c3}, Tuple{la, lm}}:
-      (s, (x, (a, (p, (m, ((c0, (c3, (la, (lp, lm)))), ((n, q), Inl{z})))))))
+      (s, (x, (a, (p, (m, ((c0, (c3, (la, (lp, lm)))), ((n, q), (Inl{z}, Inr{pg}))))))))
 
-def open(+g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, 0n, cs, li, u, w), z: S.Control.is(u, 0, 0), h: L.Question.open(u, N.Prog.two(g))) -> L.Question.open(w, N.Prog.two(g)):
-  match h:
-    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+c0, Tuple{c3, Tuple{la, Tuple{lp, lm}}}}, Tuple{Tuple{q, q2}, _}}}}}}}:
+def open(+g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, 0n, cs, li, u, w), z: Gc.And(S.Control.is(u, 0, 0), S.Link.is(u, N.Prog.two(g), G.At.mode(), G.Mode.many())), +e: {Me.Read(w, 0, 34) == Me.Read(u, 0, 34) : Mu()}, h: L.Question.open(u, N.Prog.two(g))) -> L.Question.open(w, N.Prog.two(g)):
+  match z h:
+    case Tuple{z, +mo} Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+c0, Tuple{c3, Tuple{la, Tuple{lp, +lm}}}}, Tuple{Tuple{q, q2}, Tuple{_, pg}}}}}}}}:
       +two = N.Prog.two(g)
       open.at(g, w, s, x, a, m, short(li, g, cs, u, w, p, k, lp, q), ((raw(g, cs, li, u, w, 0, s, Is.low.no(0n, two, 0n, 0, {==}, {==}), Is.one.low(0n, two, li, 0n, 0, {==}, {==}), k, c0), raw(g, cs, li, u, w, 3, x, Is.low.no(0n, two, 3n, 3, {==}, {==}), Is.one.low(0n, two, li, 3n, 3, {==}, {==}), k, c3)),
-        (link(g, cs, li, u, w, G.At.asks(), a, {==}, Is.free(li, G.At.asks(), {==}, {==}), k, la), link(g, cs, li, u, w, G.At.mode(), m, {==}, Is.free(li, G.At.mode(), {==}, {==}), k, lm))), q2, zero.is(u, s, c0, z))
+        (link(g, cs, li, u, w, G.At.asks(), a, {==}, Is.free(li, G.At.asks(), {==}, {==}), k, la), link(g, cs, li, u, w, G.At.mode(), m, {==}, Is.free(li, G.At.mode(), {==}, {==}), k, lm))), q2, zero.is(u, s, c0, z),
+        Xw.exact(u, w, j => b => Equal.trans(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), Some{j}, e, b), size.one(g, 0n, cs, li, u, w, k),
+          Xw.many(u, p, m, K.some.inj(U32, m, G.Mode.many(), Equal.trans(Mu(), Some{m}, S.Link(u, two, G.At.mode()), Some{G.Mode.many()}, Equal.sym(Mu(), S.Link(u, two, G.At.mode()), Some{m}, lm), mo)), pg)))
 
 # A lane from 1 on
 # ----------------
@@ -115,7 +122,7 @@ def fine(li: Bool) -> Re.Links.fine([Is.Li(li)]):
     case False{}:
       (({==}, {==}), Unit{})
 
-def word.far(+g: N.Prog, +i: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +x: U32, +hp: Gc.Le(1n+p, 64n), k: Wrote(g, 1n+i, cs, li, u, w), h: {Me.Read(u, 0, Gr.U(p)) == Some{x} : Mu()}) -> {Me.Read(w, 0, Gr.U(p)) == Some{x} : Mu()}:
+def word.far(+g: N.Prog, +i: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +x: U32, +hp: Gc.Le(1n+p, 66n), k: Wrote(g, 1n+i, cs, li, u, w), h: {Me.Read(u, 0, Gr.U(p)) == Some{x} : Mu()}) -> {Me.Read(w, 0, Gr.U(p)) == Some{x} : Mu()}:
   ((_, ro), (kp, _)) = k
   Equal.trans(Mu(), Me.Read(w, 0, Gr.U(p)), Me.Read(u, 0, Gr.U(p)), Some{x}, Equal.sym(Mu(), Me.Read(u, 0, Gr.U(p)), Me.Read(w, 0, Gr.U(p)), Qu.word(g, 1n+i, Nil{}, [Is.Li(li)], Nil{}, cs, u, w, p, fine(li), ro, {==}, Is.small(N.Prog.two(g), p, hp), kp)), h)
 
@@ -150,14 +157,14 @@ def why(+g: N.Prog, +i: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buf
 
 def now(+g: N.Prog, +i: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, 1n+i, cs, li, u, w), h: N.Question.now(u, N.Prog.two(g))) -> N.Question.now(w, N.Prog.two(g)):
   match h:
-    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{c0, Tuple{c3, Tuple{la, Tuple{lp, lm}}}}, Tuple{q, Tuple{f, y}}}}}}}}:
+    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{c0, Tuple{c3, Tuple{la, Tuple{lp, lm}}}}, Tuple{q, Tuple{f, Tuple{y, pg}}}}}}}}}:
       (s, (x, (a, (p, (m, ((word.far(g, i, cs, li, u, w, 0n, s, {==}, k, c0), (word.far(g, i, cs, li, u, w, 3n, x, {==}, k, c3), (link.far(g, i, cs, li, u, w, U32.to_nat(G.At.asks()), a, {==}, k, la), (link.far(g, i, cs, li, u, w, U32.to_nat(G.At.short()), p, {==}, k, lp), link.far(g, i, cs, li, u, w, U32.to_nat(G.At.mode()), m, {==}, k, lm))))),
-        (q, (five(g, i, cs, li, u, w, s, k, f), why(g, i, cs, li, u, w, s, m, k, y)))))))))
+        (q, (five(g, i, cs, li, u, w, s, k, f), (why(g, i, cs, li, u, w, s, m, k, y), Xw.move(u, w, 2, p, m, j => b => word.far(g, i, cs, li, u, w, 34n, j, {==}, k, b), size.one(g, 1n+i, cs, li, u, w, k), pg))))))))))
 
-def question(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, li, u, w), z: Zero(l, u, w), h: L.Either.lane(l, L.Question.open(u, N.Prog.two(g)), N.Question.now(u, N.Prog.two(g)))) -> L.Either.lane(l, L.Question.open(w, N.Prog.two(g)), N.Question.now(w, N.Prog.two(g))):
+def question(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, li, u, w), z: Zero(l, N.Prog.two(g), u, w), h: L.Either.lane(l, L.Question.open(u, N.Prog.two(g)), N.Question.now(u, N.Prog.two(g)))) -> L.Either.lane(l, L.Question.open(w, N.Prog.two(g)), N.Question.now(w, N.Prog.two(g))):
   match l k z h:
-    case 0n +k Tuple{z, _} h:
-      open(g, cs, li, u, w, k, z, h)
+    case 0n +k Tuple{z, Tuple{_, +e}} h:
+      open(g, cs, li, u, w, k, z, e, h)
     case 1n++i +k _ h:
       now(g, i, cs, li, u, w, k, h)
 
@@ -174,9 +181,9 @@ def epoch(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Bu
 # The program
 # -----------
 
-def counted(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, li, u, w), +sz: {W.Size(w, 1) == W.Size(u, 1) : Mu()}, z: Zero(l, u, w), h: N.Counted(u)) -> N.Counted(w):
+def counted(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, li, u, w), +sz: {W.Size(w, 1) == W.Size(u, 1) : Mu()}, z: Zero(l, N.Prog.two(g), u, w), h: N.Counted(u)) -> N.Counted(w):
   match l k z h:
-    case 0n _ Tuple{_, z} _:
+    case 0n _ Tuple{_, Tuple{z, _}} _:
       z
     case 1n++i +k _ Tuple{+p, Tuple{+n, Tuple{a, Tuple{b, c}}}}:
       (p, (n, (word.far(g, i, cs, li, u, w, 34n, p, {==}, k, a), (Equal.trans(Mu(), W.Size(w, 1), W.Size(u, 1), Some{n}, sz, b), c))))
@@ -185,7 +192,7 @@ def keep(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Bu
   (_, (a, _)) = k
   a
 
-def loaded(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, li, u, w), +z: Zero(l, u, w), h: N.Loaded(N.Turn{g, q, s, r, e, wd}, u)) -> N.Loaded(N.Turn{g, q, s, r, e, wd}, w):
+def loaded(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, li, u, w), +z: Zero(l, N.Prog.two(g), u, w), h: N.Loaded(N.Turn{g, q, s, r, e, wd}, u)) -> N.Loaded(N.Turn{g, q, s, r, e, wd}, w):
   match g k h:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} +k Tuple{a, Tuple{c, Tuple{d, Tuple{t, o}}}}:
       +g1 = {N.Prog{bs, n, y, top, two, ms} : N.Prog}
@@ -223,7 +230,7 @@ def Rest(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
     case N.Turn{+g, +q, +s, +r, +e, +wd}:
       Gc.And(Gc.And(L.Either.lane(l, L.Question.open(bs, N.Prog.two(g)), N.Question.now(bs, N.Prog.two(g))), N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, bs)), Gc.And(L.Either.lane(l, Unit, N.Lane.link(bs, N.Prog.two(g), l, G.At.epoch(), e)), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, wd}, bs))))
 
-def rest(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +b: S.All, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, li, u, w), +z: Zero(l, u, w), h: Rest(N.Turn{g, q, s, r, e, wd}, l, w0, b, u)) -> Rest(N.Turn{g, q, s, r, e, wd}, l, w0, b, w):
+def rest(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +b: S.All, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(g, l, cs, li, u, w), +z: Zero(l, N.Prog.two(g), u, w), h: Rest(N.Turn{g, q, s, r, e, wd}, l, w0, b, u)) -> Rest(N.Turn{g, q, s, r, e, wd}, l, w0, b, w):
   match h:
     case Tuple{Tuple{a, f}, Tuple{q1, Tuple{c, d}}}:
       ((question(l, g, cs, li, u, w, k, z, a), fit(N.Stuck(g, s), g, l, cs, li, b, u, w, k, f)), (epoch(l, g, cs, li, u, w, e, k, q1), (c, loaded(g, q, s, r, e, wd, l, cs, li, u, w, k, z, d))))

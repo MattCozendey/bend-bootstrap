@@ -37,10 +37,8 @@ def one(+p: U32, +q: U32, +lp: Yes(U32.is_lt(p, 65536)), +lq: Yes(U32.is_lt(q, 6
 
 # LEMMA
 def told.of(+m: Mm.Buffers, +p: U32, +pm: N.Pages.are(m, 1, p), h: N.Counted(m)) -> Ne.Told(m):
-  (+lp, +sz) = pm
-  (+x, (+n, (+ex, (+en, (+lx, +exact))))) = h
-  +e = {one(x, p, lx, lp, W.Size(m, 1), (%exact : {W.Size(m, 1) == Some{_} : Mu()}; en), sz) : {x == p : U32}}
-  (x, (p, (ex, (pm, Lh.le.of.nat(x, p, (%e : Gc.Le(U32.to_nat(x), U32.to_nat(_)); K.le.refl(U32.to_nat(x))))))))
+  (+x, (+n, (ex, (+en, (_, (+q, ((+lq, +eq), le))))))) = h
+  (x, (q, (ex, ((lq, (%eq : {W.Size(m, 1) == Some{_} : Mu()}; en)), le))))
 
 # The memory gets longer, from p pages to q
 # -----------------------------------------

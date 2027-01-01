@@ -85,11 +85,11 @@ def asks(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sz: So.Sized(tw
 def short(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sh: U32, +sz: So.Sized(two, w), +uw: S.View.of(us, 0n, two, So.Out(two, vs, w)), +hs: S.Link.is(w, two, G.At.short(), sh)) -> S.Link.is(us, two, G.At.short(), sh):
   link(two, vs, w, us, 89n, sh, sz, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), uw, hs)
 
-def calm.of(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sh: U32, +sz: So.Sized(two, w), +uw: S.View.of(us, 0n, two, So.Out(two, vs, w)), +h0: S.Control.is(w, 0, 0), +ha: S.Link.is(w, two, G.At.asks(), 0), +hs: S.Link.is(w, two, G.At.short(), sh), +ns: {U32.is_eq(sh, 2) == False{} : Bool}, x: Hp.Ex(U32, x => {Me.Read(w, 0, 3) == Some{x} : Maybe<&2, U32>})) -> Cp.Calm(two, us):
-  (status(two, vs, w, us, sz, uw, h0), (third(two, vs, w, us, sz, uw, x), (asks(two, vs, w, us, sz, uw, ha), (sh, (short(two, vs, w, us, sh, sz, uw, hs), ns)))))
+def calm.of(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sh: U32, +sz: So.Sized(two, w), +uw: S.View.of(us, 0n, two, So.Out(two, vs, w)), +h0: S.Control.is(w, 0, 0), +ha: S.Link.is(w, two, G.At.asks(), 0), +hs: S.Link.is(w, two, G.At.short(), sh), +ns: {U32.is_eq(sh, 2) == False{} : Bool}, +xs: Gc.Alt({U32.is_eq(sh, 1) == False{} : Bool}, N.Pages.exact(us)), x: Hp.Ex(U32, x => {Me.Read(w, 0, 3) == Some{x} : Maybe<&2, U32>})) -> Cp.Calm(two, us):
+  (status(two, vs, w, us, sz, uw, h0), (third(two, vs, w, us, sz, uw, x), (asks(two, vs, w, us, sz, uw, ha), (sh, (short(two, vs, w, us, sh, sz, uw, hs), (ns, xs))))))
 
-def calm(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sh: U32, +sz: So.Sized(two, w), +uw: S.View.of(us, 0n, two, So.Out(two, vs, w)), +h0: S.Control.is(w, 0, 0), +ha: S.Link.is(w, two, G.At.asks(), 0), +hs: S.Link.is(w, two, G.At.short(), sh), +ns: {U32.is_eq(sh, 2) == False{} : Bool}) -> Cp.Calm(two, us):
-  calm.of(two, vs, w, us, sh, sz, uw, h0, ha, hs, ns, Fs.in.read(w, 3, So.low.at(two, w, 3n, sz, {==})))
+def calm(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sh: U32, +sz: So.Sized(two, w), +uw: S.View.of(us, 0n, two, So.Out(two, vs, w)), +h0: S.Control.is(w, 0, 0), +ha: S.Link.is(w, two, G.At.asks(), 0), +hs: S.Link.is(w, two, G.At.short(), sh), +ns: {U32.is_eq(sh, 2) == False{} : Bool}, +xs: Gc.Alt({U32.is_eq(sh, 1) == False{} : Bool}, N.Pages.exact(us))) -> Cp.Calm(two, us):
+  calm.of(two, vs, w, us, sh, sz, uw, h0, ha, hs, ns, xs, Fs.in.read(w, 3, So.low.at(two, w, 3n, sz, {==})))
 
 # The buffers 1, 2 and 3 are the same
 # -----------------------------------
