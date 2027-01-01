@@ -895,6 +895,11 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
          Each old clause held. Then the turn of Grow.put writes the word 34 := the word 4 = q1, and the memory has q2 pages: the word 34 says too few at the next start of a function, where Begins (Stands) and N.Counted ask for the true number.
     It is so: the first lane takes a turn in each dispatch before its end asks the host for the others. unread.more of lanes_grow_bond.bend shows that no answer waits when the lane asks for its own memory.
     Who makes it: next.more of lanes_grow_break.bend, host of lanes_done_grow.bend. Each other user only hands it on. With it nobody needs Wy.Single, which asks that no two answers come one behind the other.
+ O17 Hops of src/Targets/Spirv/Build/proofs/lanes_hops.bend (proofs only; the program did not change): MENDED, in Ways.hops.law.
+    old  the jump of a hop is read with the numbers of the environment ev: I.Env.n(ev)
+    new  with those of the function where the lane is: I.Env.n(I.Env.at(ev, f)), f of the spot
+    Why  the numbers say whether the code is that of a marked def, and so whether the operation of the jump has the mark (Re.Op.here). ev has the marks of one function, and a way goes through others. The counterexample: ev of a def without a mark, and the way
+         jumps out of a def with one: there the word in the code has the mark, and the old text says that it has none.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.

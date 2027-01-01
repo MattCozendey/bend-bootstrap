@@ -83,6 +83,11 @@ def Spot.code(x: Spot, +c: Nt.Ins, +q: Ck.Rule, +ev: I.Env) -> Data:
     case Spot{_, +f, +us, _, _}:
       {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}
 
+def Spot.f(x: Spot) -> Nt.Fn:
+  match x:
+    case Spot{_, +f, _, _, _}:
+      f
+
 def Spot.stop(x: Spot, +ev: I.Env) -> P.Stop:
   match x:
     case Spot{nf, f, us, st, oks}:
@@ -120,7 +125,7 @@ def Hops(as: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Spot
       Hops(rest, a, q, ev, two, x, d1, u)
     case Con{Tr.Act.turn{}, +rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.Alt(Gc.And(Inside(q, two, d, v, d1, u), Hops(rest, a, q, ev, two, x, d1, u)),
-        Hp.Ex(Isq.How, how => Hp.Ex(Spot, y => Hp.Ex(Nt.Ins, c => Gc.And(Gc.And(Spot.code(x, c, q, ev), Gone(how, y, ev, Spot.tags(x, c, q, ev))), Gc.And(Gc.And(Jump(how, q, I.Env.n(ev), two, d, v, d1, u), Spot.begins(y, ev, d1, u)), Hops(rest, a, q, ev, two, y, d1, u)))))))))
+        Hp.Ex(Isq.How, how => Hp.Ex(Spot, y => Hp.Ex(Nt.Ins, c => Gc.And(Gc.And(Spot.code(x, c, q, ev), Gone(how, y, ev, Spot.tags(x, c, q, ev))), Gc.And(Gc.And(Jump(how, q, I.Env.n(I.Env.at(ev, Spot.f(x))), two, d, v, d1, u), Spot.begins(y, ev, d1, u)), Hops(rest, a, q, ev, two, y, d1, u)))))))))
 
 # The law
 # -------
