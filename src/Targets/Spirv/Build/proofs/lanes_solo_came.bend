@@ -21,6 +21,7 @@ import ./lanes_boots_act.bend as A
 import ./lanes_track.bend as Tk
 import ./lanes_unasked.bend as Qu
 import ./lanes_rides.bend as Ri
+import ./lanes_done_fives.bend as Fv
 import ./lanes_solo_call.bend as Ca
 
 # the steps move no machine
@@ -42,8 +43,25 @@ def went(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, co: Ca
     case Inr{+h}:
       Inr{(co, (Ca.over.zero(g, fx, s, z, v, h), h))}
 
+# the word 5 is 0 at a call
+def five(g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, a: B.Arrives(g, fx, s, z, v)) -> S.Control.is(v, 5, 0) & B.Arrives(g, fx, s, z, v):
+  match g z a:
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+c, Tuple{co, Tuple{he, Tuple{su, Tuple{st, Tuple{sc, Tuple{+m, Tuple{+x, Tuple{+w, Tuple{Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{a7, Tuple{a8, Tuple{a9, Tuple{b1, Tuple{b2, Tuple{Tuple{b3, +b5}, b6}}}}}}}}}}}}}}}, rest}}}}}}}}}}:
+      (b5, (c, (co, (he, (su, (st, (sc, (m, (x, (w, ((bank, (at, (ws, (a1, (a2, (a3, (a4, (a5, (a6, (a7, (a8, (a9, (b1, (b2, ((b3, b5), b6))))))))))))))), rest)))))))))))
+
+# the way ends at the lane itself, for in the first module the word 5 stays 0
+def rides(+two: Nat, +v0: Mm.Buffers, +e: Mm.Buffers, +v: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, v0, e), x: B.Fives(two, e, v), a0: S.Control.is(v0, 5, 0), av: S.Control.is(v, 5, 0)) -> Qu.Rides(two, v0, v):
+  Ri.then(two, v0, e, v, f, h, Fv.back(two, e, v, f, x, Ri.low(two, v0, e, 5n, 0, {==}, {==}, h, a0), av))
+
+def came.at(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), co: B.Code.there(g, fx, v), +m: Ca.Sized(N.Prog.two(g), v), +v0: Mm.Buffers, pl: S.Placed(z), +rd: Qu.Rides(N.Prog.two(g), v0, v), a: B.Arrives(g, fx, s, z, v0)) -> Gc.Alt(Ca.Stands(g, fx, s, z, v), Ca.Over(g, fx, s, z, v)):
+  went(g, fx, s, z, v, (co, m), Ca.over.on(g, fx, s, z, v0, v, fw, rd, Ca.entered(g, fx, s, z, v0, pl, Ca.rides.size(N.Prog.two(g), v0, v, rd, K.p2.fst({W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, Gc.And(B.Memory(v), Mn.Whole(v, 2)), m)), a)))
+
+def came.on(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), co: B.Code.there(g, fx, v), +m: Ca.Sized(N.Prog.two(g), v), av: S.Control.is(v, 5, 0), +v0: Mm.Buffers, +e: Mm.Buffers, pl: S.Placed(z), x: B.Fives(N.Prog.two(g), e, v), +rd: Qu.Rides(N.Prog.two(g), v0, e), a: S.Control.is(v0, 5, 0) & B.Arrives(g, fx, s, z, v0)) -> Gc.Alt(Ca.Stands(g, fx, s, z, v), Ca.Over(g, fx, s, z, v)):
+  (a0, r) = a
+  came.at(g, fx, s, z, v, fw, co, m, v0, pl, rides(N.Prog.two(g), v0, e, v, fw, rd, x, a0, av), r)
+
 # LEMMA
-def came(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), co: B.Code.there(g, fx, v), +m: Ca.Sized(N.Prog.two(g), v), h: B.Came(True{}, g, fx, s, z, v)) -> Gc.Alt(Ca.Stands(g, fx, s, z, v), Ca.Over(g, fx, s, z, v)):
-  (_, (+z0, (+v0, ((pl, (+r, (+hs, ((+f, +rd), t)))), a)))) = h
-  %Equal.sym(S.Cpu, z, z0, still(r, False{}, N.Prog.two(g), z0, v0, z, v, hs, f, t)) : Gc.Alt(Ca.Stands(g, fx, s, _, v), Ca.Over(g, fx, s, _, v))
-  went(g, fx, s, z0, v, (co, m), Ca.over.on(g, fx, s, z0, v0, v, fw, rd, Ca.entered(g, fx, s, z0, v0, pl, Ca.rides.size(N.Prog.two(g), v0, v, rd, K.p2.fst({W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, Gc.And(B.Memory(v), Mn.Whole(v, 2)), m)), a)))
+def came(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), co: B.Code.there(g, fx, v), +m: Ca.Sized(N.Prog.two(g), v), av: S.Control.is(v, 5, 0), h: B.Came(True{}, g, fx, s, z, v)) -> Gc.Alt(Ca.Stands(g, fx, s, z, v), Ca.Over(g, fx, s, z, v)):
+  (_, (+z0, (+v0, ((pl, (+e, (x, (+r, (+hs, ((+f, +rd), t)))))), a)))) = h
+  +q = {Equal.sym(S.Cpu, z, z0, still(r, False{}, N.Prog.two(g), z0, v0, z, e, hs, f, t)) : {z0 == z : S.Cpu}}
+  came.on(g, fx, s, z, v, fw, co, m, av, v0, e, (%q : S.Placed(_); pl), x, rd, five(g, fx, s, z, v0, (%q : B.Arrives(g, fx, s, _, v0); a)))

@@ -27,6 +27,7 @@ import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/kept.bend as Kt
 import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/host/more.bend as Mo
 import ../../Machine/proofs/host/sure.bend as Su
 import ../../Link/proofs/frames.bend as Fr
 import ../../Link/proofs/ins.bend as I
@@ -42,7 +43,9 @@ import ./lanes_follow_keeps.bend as Kp
 import ./lanes_follow_turn.bend as Fu
 import ./lanes_follow_tail_turn.bend as Tt
 import ./lanes_follow_swells.bend as Sw
+import ../../Machine/proofs/group_turn.bend as Gt
 import ./lanes_hops.bend as Ho
+import ./lanes_hops_more.bend as Hm
 import ./lanes_hops_sees.bend as Hs
 
 def Yes(b: Bool) -> Data:
@@ -155,19 +158,59 @@ def facts(+q: Qr.Rule, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: 
   +e: {Mk.Step(Md.Cfg.on{us, m, 1n+b, r}, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r2}) : Md.Cfg}, +k: Yes(Kt.Step.kept(q, Md.Cfg.on{us, m, 1n+b, r}, most))) -> Facts(q, waits, F.Full(us, most), F.Sees(us, m, r, most), v):
   facts.at(q, waits, us, m, b, r, most, ws, m2, r2, v, h1, nx, er, te, no.mark(Mk.Cfg.mark(Md.Cfg.on{us, m, 1n+b, r}), us, m, b, r, most, ws, m2, r2, e), e, k)
 
+# Turns left
+# ----------
+
+def is.long(vs: Tr.Vs()) -> Bool:
+  match vs:
+    case Con{_, Con{_, _}}:
+      True{}
+    case _:
+      False{}
+
+def too.short(-G: Type, +vs: Tr.Vs(), h: {is.long(vs) == False{} : Bool}, e: {vs == Gt.First() : Tr.Vs()}) -> G:
+  K.ft(G, (%e : {is.long(_) == False{} : Bool}; h))
+
+def not.zero(+l: U32, e: {U32.is_eq(l, 0) == False{} : Bool}) -> Yes(U32.is_ne(l, 0)):
+  %Equal.sym(Bool, U32.is_eq(l, 0), False{}, e) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+def alive.if(short: Bool, us: Tr.Vs(), h1: S.Vars.has(us, Ma.Run(), 1), e: {U32.is_eq(Su.Var(us, Ma.Left()), 0) == short : Bool}, f: Gt.Full(Su.Full(short, us))) -> Ho.Alive(Su.Full(short, us)):
+  match short us h1 e f:
+    case _ Nil{} h0 _ _:
+      K.none.some(U32, Ho.Alive(Su.Full(short, Nil{})), 1, h0)
+    case True{} Con{+a, Nil{}} _ _ f0:
+      too.short(Ho.Alive([a]), Gt.Shape([a]), {==}, f0)
+    case False{} Con{+a, Nil{}} _ _ f0:
+      too.short(Ho.Alive([a]), Gt.Shape([a]), {==}, f0)
+    case True{} Con{_, Con{_, _}} h0 _ _:
+      (h0, (1, ({==}, {==})))
+    case False{} Con{_, Con{+l, _}} h0 e0 _:
+      (h0, (l, ({==}, not.zero(l, e0))))
+
+def shared(+most: U32, h: {Md.Plain(most) == False{} : Bool}) -> {Md.Shared(most) == True{} : Bool}:
+  %Equal.sym(Bool, Md.Plain(most), False{}, h) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+# LEMMA
+def alive(+us: Tr.Vs(), +most: U32, +two: Nat, +d: S.Cpu, +ep: {Md.Plain(most) == False{} : Bool}, +h1: S.Vars.has(us, Ma.Run(), 1), f: Tr.From(two, F.Full(us, most), d)) -> Ho.Alive(F.Full(us, most)):
+  (+g, _) = f
+  alive.if(Su.Short(us, most), us, h1, (%Equal.sym(Bool, Md.Shared(most), True{}, shared(most, ep)) : {U32.is_eq(Su.Var(us, Ma.Left()), 0) == (_ && U32.is_eq(Su.Var(us, Ma.Left()), 0)) : Bool}; {==}), g)
+
 # The two kinds of turns
 # ----------------------
 
-def both(+q: Qr.Rule, +nr: Ck.Rule, +ez: {Qr.Rule.zo(q) == nr : Ck.Rule}, +waits: Bool, +two: Nat, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(two, F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(two, F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(two, F.Full(us, most), v, ws, u), +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()},
-  h: Facts(q, waits, F.Full(us, most), F.Sees(us, m, r, most), v)) -> Ho.Both(nr, two, F.Full(us, most), F.Sees(us, m, r, most), ws, d, v, d1, u):
+def both(+q: Qr.Rule, +nr: Ck.Rule, +ak: Mo.Asks, +ez: {Qr.Rule.zo(q) == nr : Ck.Rule}, +waits: Bool, +two: Nat, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(two, F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(two, F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(two, F.Full(us, most), v, ws, u), +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()},
+  +al: Ho.Alive(F.Full(us, most)), +mo: Yes(Mo.Turn.more(ak, F.Full(us, most), F.Sees(us, m, r, most))), h: Facts(q, waits, F.Full(us, most), F.Sees(us, m, r, most), v)) -> Ho.Both(nr, ak, two, F.Full(us, most), F.Sees(us, m, r, most), ws, d, v, d1, u):
   ((+ru, _), _) = h
-  (f, (((m2, tz), tv), (te, (%ez : Ho.Ruled(_, F.Full(us, most), F.Sees(us, m, r, most)); ru))))
+  (f, (((m2, tz), tv), ((te, (%ez : Ho.Ruled(_, F.Full(us, most), F.Sees(us, m, r, most)); ru)), (al, mo))))
 
 # LEMMA
-def inside(+nr: Ck.Rule, +waits: Bool, +two: Nat, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(two, F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(two, F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(two, F.Full(us, most), v, ws, u), +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()},
-  +h: Facts(Iq.Host(nr), waits, F.Full(us, most), F.Sees(us, m, r, most), v)) -> Ho.Inside(nr, two, d, v, d1, u):
+def inside(+nr: Ck.Rule, +ak: Mo.Asks, +waits: Bool, +two: Nat, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(two, F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(two, F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(two, F.Full(us, most), v, ws, u), +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()},
+  +al: Ho.Alive(F.Full(us, most)), +mo: Hm.Turn.more(True{}, ak, F.Full(us, most), F.Sees(us, m, r, most)), +h: Facts(Iq.Host(nr), waits, F.Full(us, most), F.Sees(us, m, r, most), v)) -> Ho.Inside(nr, ak, two, d, v, d1, u):
+  (+m1, +st) = mo
   ((_, +hp), _) = h
-  (F.Full(us, most), (F.Sees(us, m, r, most), (ws, (both(Iq.Host(nr), nr, {==}, waits, two, us, m, r, most, ws, m2, d, v, d1, u, f, tz, tv, te, h), hp))))
+  (F.Full(us, most), (F.Sees(us, m, r, most), (ws, (both(Iq.Host(nr), nr, ak, {==}, waits, two, us, m, r, most, ws, m2, d, v, d1, u, f, tz, tv, te, al, m1, h), (hp, st)))))
 
 # The jump of a hop
 # -----------------
@@ -220,7 +263,7 @@ def comes.at(+how: Isq.How, +n: Lr.Nums, +two: Nat, +nr: Ck.Rule, +us: Tr.Vs(), 
       %same(F.Full(us, most), Ma.Fp(), fp, fp2, full.has(Su.Short(us, most), us, False{}, fp, b), c2) : Isq.How.ins(how, n, Gr.U(two), nr, F.Sees(us, m, r, most), pc, _)
       Hs.how(how, n, Gr.U(two), nr, F.Full(us, most), m, r, most, pc, fp, bg, g, i)
 
-def jump(+how: Isq.How, +nr: Ck.Rule, +ev: I.Env, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(Nat.double(I.Env.top(ev)), F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(Nat.double(I.Env.top(ev)), F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(Nat.double(I.Env.top(ev)), F.Full(us, most), v, ws, u),
-  +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()}, +h: Facts(Iq.Hop(nr), waits, F.Full(us, most), F.Sees(us, m, r, most), v), +bg: Lo.Big(m), +g: Hs.Moves(m, F.Sees(us, m, r, most)), i: Itq.Ins.at(how, nr, ev, Md.Cfg.on{us, m, b, r})) -> Ho.Jump(how, nr, I.Env.n(ev), Nat.double(I.Env.top(ev)), d, v, d1, u):
+def jump(+how: Isq.How, +nr: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(Nat.double(I.Env.top(ev)), F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(Nat.double(I.Env.top(ev)), F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(Nat.double(I.Env.top(ev)), F.Full(us, most), v, ws, u),
+  +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()}, +al: Ho.Alive(F.Full(us, most)), +mo: Yes(Mo.Turn.more(ak, F.Full(us, most), F.Sees(us, m, r, most))), +h: Facts(Iq.Hop(nr), waits, F.Full(us, most), F.Sees(us, m, r, most), v), +bg: Lo.Big(m), +g: Hs.Moves(m, F.Sees(us, m, r, most)), i: Itq.Ins.at(how, nr, ev, Md.Cfg.on{us, m, b, r})) -> Ho.Jump(how, nr, ak, I.Env.n(ev), Nat.double(I.Env.top(ev)), d, v, d1, u):
   (f0, _) = f
-  (F.Full(us, most), (F.Sees(us, m, r, most), (ws, (both(Iq.Hop(nr), nr, {==}, waits, Nat.double(I.Env.top(ev)), us, m, r, most, ws, m2, d, v, d1, u, f, tz, tv, te, h), comes.at(how, I.Env.n(ev), Nat.double(I.Env.top(ev)), nr, us, m, r, most, d, bg, g, f0, (%Nm.u32.from(Nat.double(I.Env.top(ev))) : Hp.Ex(U32, fp => Jumps.at(how, I.Env.n(ev), _, nr, fp, Md.Cfg.on{us, m, b, r})); jumps.is(how, nr, ev, Md.Cfg.on{us, m, b, r}, i)))))))
+  (F.Full(us, most), (F.Sees(us, m, r, most), (ws, (both(Iq.Hop(nr), nr, ak, {==}, waits, Nat.double(I.Env.top(ev)), us, m, r, most, ws, m2, d, v, d1, u, f, tz, tv, te, al, mo, h), comes.at(how, I.Env.n(ev), Nat.double(I.Env.top(ev)), nr, us, m, r, most, d, bg, g, f0, (%Nm.u32.from(Nat.double(I.Env.top(ev))) : Hp.Ex(U32, fp => Jumps.at(how, I.Env.n(ev), _, nr, fp, Md.Cfg.on{us, m, b, r})); jumps.is(how, nr, ev, Md.Cfg.on{us, m, b, r}, i)))))))

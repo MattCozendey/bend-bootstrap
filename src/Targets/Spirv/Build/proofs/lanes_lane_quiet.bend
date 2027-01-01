@@ -147,7 +147,7 @@ def frame.many(+n: U32, +two: Nat, +s: Nat, +vs: Vs(), +bs: Mm.Buffers, +i: Nat,
 
 def frame.of(+n: U32, +two: Nat, +s: Nat, +vs: Vs(), +bs: Mm.Buffers, +hb: Tw.Is(vs, G.Base(), Gr.U(s)), h: Lc.Slot(two, Me.St{vs, bs})) -> Pf.Frame(n, two, s, vs, bs):
   match h:
-    case (+a, (+b, (+i, ((+ha, +hb2), (+e, (+lo, (+k, _))))))):
+    case (_, (+a, (+b, (+i, ((+ha, +hb2), (+e, (+lo, (+k, _)))))))):
       +v : {Lv.Eval(Pe.At(), n, vs, bs) == Some{Gr.U(i)} : Maybe<&2, U32>} = Lv.bind(U32, U32, Lv.Eval(Ma.Add(G.V(Ma.To()), G.V(Ma.PD())), n, vs, bs), +x => Me.Bin.eval(Sh.Bin.shl{}, x, 1), U32.add(a, b), Some{Gr.U(i)},
         Lv.bind(U32, U32, Me.At(U32, vs, Ma.To(), 0), +x => Maybe.bind(&2, U32, U32, Me.At(U32, vs, Ma.PD(), 0), y => Some{U32.add(x, y)}), a, Some{U32.add(a, b)}, ha, Lv.bind(U32, U32, Me.At(U32, vs, Ma.PD(), 0), y => Some{U32.add(a, y)}, b, Some{U32.add(a, b)}, hb2, {==})), e)
       (i, (lo, frame.many(n, two, s, vs, bs, i, hb, v, k)))
