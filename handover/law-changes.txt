@@ -533,7 +533,9 @@ J35 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Mee
     Who gives it: the turn of the first lane that stops the others has both (Check.kept says Shown.real, held.old of lanes_ground_turn.bend says old(y) <= b; without a checkpoint nothing is shown and b is old(y)). Rest keeps it: LEMMA others of lanes_rest_off_stood.bend.
  J37 The first case of Goal of lanes_kept_next.bend and lanes_kept_rule.bend (so Kept.next.law), and so Road.law, First.law, Meets.law, Next.law (Found), He.At and Wrong of lanes_solo_near.bend: MORE IS SAID. Proofs only, nothing in the compiler.
     old  Ss.Ends.wrong of the step of c: a run of c is wrong at some time
-    new  Goal: Wn.Block(x, c) of wrong_near.bend: the step of c is wrong, or Flow comes to a wrong step in the block of c and took no frame below c. The laws over more blocks: Mt.Near(x, c), the lane comes from c by n blocks to a call d with Block(x, d)
+    new  Goal: Wn.Block(x, c) of wrong_near.bend: the step of c is wrong, or Flow comes to a wrong step in the block of c and did not leave this block before, or the block of c calls d (the words of Ends.call) and the step of d is wrong.
+         The laws over more blocks: Mt.Near(x, c), the lane comes from c by n blocks to a call d with Block(x, d)
+         (The first text of J37 let the wrong step come in a later block above the frames below c. That was true in a good state too, for a helper at the enter of its offer: the frame of the offer calls and gets back before the block ends.)
     Why  the old case is true in a good state of a helper: its run goes on behind the value of its call beside, in the frame of the offer, and there the other value is the hole (opq), on which a match is wrong. So the laws said nothing for a helper,
          and Goes.law and Behind.law could not use them.
     Proven again with the new text: seen/, seen_law/lane_law.bend (open.law), kept_ends.bend, lanes_kept_rule.bend. Mt.near.ends gives the old case back, for a lane with no hole (V.Never).
