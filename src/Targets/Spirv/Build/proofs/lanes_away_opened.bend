@@ -195,15 +195,15 @@ def aside(+two: Nat, +vs: Xs(), +bs: Mm.Buffers, +pk: U32, +r: L.Room(vs), +o: L
       Fv.linked(G.Aside(), G.At.park(), vs, bs, two, pk, r, o, l, z)
 
 def closed(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +j: N.Far, +vs: Xs(), +bs: Mm.Buffers, +us: Mm.Buffers, +tn: U32, +pk: U32, +gr: U32, +wr: Aw.Wrote(N.Prog.two(g), bs, us), +pa: Ap.Parked(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, us), h: Hp.Ex(U32, cl => Gc.And(Mine(N.Prog.two(g), w, tn, Reads(r), pk, cl, gr, vs, bs), {N.Other(r) == Me.Bit(Reads(r)) : U32}))) ->
-    Hp.Ex(Mm.Buffers, vz => Opened(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, vs, bs, vz)):
+    Opened(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, vs, bs, us):
   match h:
     case (+cl, (+mi, +eb)):
-      (us, (tn, (pk, (cl, (gr, (mi, (eb, (wr, pa))))))))
+      (tn, (pk, (cl, (gr, (mi, (eb, (wr, pa)))))))
 
 def opened.on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +rm: L.Room(vs), +gv: Lg.Given(N.Prog.two(g), w, bs), +way: {La.Way.of(At(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0), Me.St{vs, bs}) == La.Way.away{} : La.Way},
     +st: Bt.Vars.has(vs, G.Stage(), 9), +ru: Bt.Vars.has(vs, Ma.Run(), 1), +ea: La.Stays(La.Fresh.code(), 0, Me.St{vs, bs}), +z: La.Zeros([G.Fail(), G.Goes(), G.Again(), G.Taken(), G.Wish(), G.Flat(), G.Late.var()], Me.St{vs, bs}), +run: {La.Does(La.Kept.code(), 0, Me.St{vs, bs}) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>},
     +wi: N.Within.far(Some{j}, N.Turn{g, q, s, r, e, w}, 0n, w0, a, N.Started(N.Prog.two(g), ds)), g1: Lg.Given(N.Prog.two(g), w, bs), k: Gc.And(Lg.Known(N.Prog.two(g), bs, G.At.park()), Lg.Known(N.Prog.two(g), bs, G.At.ground())), kn: Ho.Knows(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0, vs, bs)) ->
-      Hp.Ex(Mm.Buffers, us => Opened(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, vs, bs, us)):
+      Opened(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, vs, bs, N.Started(N.Prog.two(g), ds)):
   match g1 k kn:
     case Tuple{+sm, Tuple{_, Tuple{+c4, Tuple{Tuple{+tn, +c2}, _}}}} Tuple{Tuple{+pk, +l1}, Tuple{+gr, +l2}} Tuple{+fx, Tuple{+wo, Tuple{_, Tuple{+vw, _}}}}:
       +two = N.Prog.two(g)
@@ -222,4 +222,4 @@ def opened(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +
       +two = N.Prog.two(g)
       +rm = {Ho.room(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0, vs, bs, kn) : L.Room(vs)}
       +gv = {Lg.given(d, two, w, bs, ft) : Lg.Given(two, w, bs)}
-      opened.on(g, q, s, r, e, w, d, w0, most, a, j, b0, vs, bs, ws, ds, rm, gv, way, st, ru, ea, z, run, wi, gv, known(two, w, bs, gv), kn)
+      (N.Started(two, ds), opened.on(g, q, s, r, e, w, d, w0, most, a, j, b0, vs, bs, ws, ds, rm, gv, way, st, ru, ea, z, run, wi, gv, known(two, w, bs, gv), kn))

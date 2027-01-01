@@ -1,0 +1,25 @@
+After.law of lanes_enter_decides.bend (and so Way.at(La.Way.enters{})) is FALSE as written: a counterexample
+==============================================================================================================
+(read from the definitions; no run of the solver refutes the text)
+
+WHY     The state says too little of the slice of a lane that has no work. Lanes.now (lanes_now.bend) says of the slice of each lane from 1 on
+        Status.right (the word 0 is 0) and Fc.Blank (the word 15 of 64 bits, the word 22, and the 32 bit words 17, 19, 21, 23, 25, 27, 29, 41,
+        43, 51, 55). Due.piece, Room.rests and Lane.free add registers and links, and nothing of the words 32 to 39, 57, 64 and 65.
+        When the lane has taken the offer, its link 17 is 1, so the state after asks for a task Hand.runs{1 + i} that goes (Task.goes.far; comes and
+        gathers are for the lane 0 only). Lane.goes.far asks there for Call.at on some buffers u:
+           Highs.zero       the word 57 is 0
+           Ground.frame     the words 64, 65, 32, 34, 36, 38 are 0
+           Arrays.at        Ls.Counts of the pages asks for the words 32 to 39
+        u is made up only below the word 16 and in the buffer 2: Se.Lane.view says that the words from 16 to the links are those of the real slice,
+        and the lane has made no turn yet that could write them.
+
+STATE   The state of lanes_real_offer.bend where the lane 1 has an offer that it did not see yet (Task.due), with one change: the word 57 of the
+        slice of the lane 1 is 7 (or the word 64 is 7). All clauses still hold, as no clause names the word.
+RUN     Enter writes the low halves of its registers (Clean, Fresh, Freeze: 16, 18, 20, 22 to 24, 26 to 28, 40, 42, 54, 56), the two words of the
+        frame 1 and links. The word 57 is still 7 after the pass and after the save. No Call.at holds then, and no other state has the link 17 == 1.
+
+TRUE    in each real run: the slices start as 0, a helper never writes 32 to 39, 64 and 65, and 57 is the high half of an address below 4 GB.
+PROPOSED  One more clause beside Status.right in Lanes.now (and Rd.One of lanes_reads.bend):
+           Gc.And(N.Highs.zero(v), the words 64, 65 and 32 to 39 of v are 0)
+        For a lane that works, Call.at has it at its call; each turn has to keep it up to the place where the lane may be stopped (as
+        lanes_inside_blank.bend does for Fc.Blank).
