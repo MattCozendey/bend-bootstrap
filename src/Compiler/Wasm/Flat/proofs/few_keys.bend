@@ -19,7 +19,6 @@ import ../../../../Book/impl.bend as Bk
 import ../../../Names/proof.bend as Np
 import ../../../Code/impl.bend as Cd
 import ../../../Naive/impl.bend as Nv
-import ../../../Flow/impl.bend as Fl
 import ../../../Face/impl.bend as Fc
 import ../../../Select/impl.bend as Sl
 import ../../../Flat/impl.bend as Fa
@@ -467,8 +466,3 @@ def room24(t: Bk.Term, +r: N.Keys()) -> Room24(t, r):
     case Bk.Term.Mat{+k, +x, +y}:
       +m1 = Long.names(y, r)
       mat.room24(k, Long.names(x, m1), M.Size(x), Cost(m1), M.Size(y), Cost(r), room24(x, m1), room24(y, r))
-
-# FACT: a body has 24 nodes for each of its long names
-def long.cost(+v: Bk.Term) -> {Nat.is_le(3n+Cost(Long.names(v, Nil{})), M.Size(v)) == True{} : Bool}:
-  %K.add.zero(M.Size(v)) : {Nat.is_le(3n+Cost(Long.names(v, Nil{})), _) == True{} : Bool}
-  room24(v, Nil{})

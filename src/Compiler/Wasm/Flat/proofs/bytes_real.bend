@@ -23,9 +23,6 @@ import ./bytes_state.bend as Sa
 import ./bytes_block.bend as Bk
 import ./bytes_code.bend as Co
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # The sum over all blocks
 # -----------------------
 

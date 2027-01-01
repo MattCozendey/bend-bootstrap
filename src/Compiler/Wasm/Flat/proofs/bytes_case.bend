@@ -23,9 +23,6 @@ import ./bytes_step.bend as St
 import ./bytes_flat.bend as Ft
 import ./bytes_two.bend as Tw
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
 

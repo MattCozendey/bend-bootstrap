@@ -20,9 +20,6 @@ import ./bytes_fun.bend as Fu
 import ./bytes_state.bend as Sa
 import ./bytes_block.bend as Bk
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Blocks
 # ------
 

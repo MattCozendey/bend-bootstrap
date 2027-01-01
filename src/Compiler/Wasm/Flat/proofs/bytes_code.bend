@@ -10,7 +10,6 @@ import ../../../Levels/impl.bend as Lv
 import ../../../Code/impl.bend as Cd
 import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
-import ../../../Select/impl.bend as Sl
 import ../../Link/proofs/locals.bend as Lc
 import ../../../Naive/proofs/lin.bend as Li
 import ../../../Flat/impl.bend as Fa
@@ -25,9 +24,6 @@ import ./bytes_ends.bend as Ed
 import ./bytes_hold.bend as Ho
 import ./bytes_args.bend as Ar
 import ./bytes_ways.bend as Wa
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}

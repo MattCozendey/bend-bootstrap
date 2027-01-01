@@ -21,9 +21,6 @@ import ./bytes_fits.bend as Fi
 import ./bytes_flat.bend as Ft
 import ./bytes_case.bend as Ca
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Lt(a: Nat, b: Nat) -> Data:
   {Nat.is_lt(a, b) == True{} : Bool}
 

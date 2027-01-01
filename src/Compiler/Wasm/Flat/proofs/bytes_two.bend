@@ -17,9 +17,6 @@ import ./bytes_ins.bend as In
 import ./bytes_fits.bend as Fi
 import ./bytes_flat.bend as Ft
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Any two codes
 # -------------
 

@@ -23,9 +23,6 @@ def Is() -> Data:
 def Z(xs: Is()) -> Nat:
   Sc.Code.size(xs)
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Where a code is
 # ---------------
 

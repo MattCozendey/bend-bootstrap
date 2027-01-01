@@ -34,14 +34,11 @@ import ../../../Flat/proofs/few_flat.bend as F
 import ../../../Flat/proofs/few_code.bend as C
 import ../../../Flat/proofs/few_select.bend as S
 # the proofs of the laws that are used here
-import ./weight_sides.bend as Q1
-import ./bytes_real.bend as Q2
 import ./weight_spec.bend as prw
 import ./plain.bend as Pla
 import ./spec.bend as prs
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+import ./weight_sides.bend as Q1
+import ./bytes_real.bend as Q2
 
 def Load(bs: List<&2, Fl.Block>) -> Nat:
   prw.Blocks.load(bs)
