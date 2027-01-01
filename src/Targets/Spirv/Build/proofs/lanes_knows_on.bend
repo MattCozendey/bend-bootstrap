@@ -81,10 +81,19 @@ def flat(+x: Me.St, +y: Me.St, +js: Vs(), +r: Le.Room(C.St.vs(x)), +j: J.Sets(C.
     case Inr{Tuple{+f, Tuple{b, c}}}:
       Inr{(f, (var(x, y, js, G.Flat(), f, r, j, n1, b), c))}
 
+def wishing(+x: Me.St, +y: Me.St, +js: Vs(), +r: Le.Room(C.St.vs(x)), +j: J.Sets(C.St.vs(x), C.St.vs(y), js), +n1: {Bt.Numbers.has(js, G.Mode()) == False{} : Bool}, +n2: {Bt.Numbers.has(js, G.Wish()) == False{} : Bool}, h: L.Wishing(x)) -> L.Wishing(y):
+  match h:
+    case Inl{a}:
+      Inl{var(x, y, js, G.Mode(), G.Mode.many(), r, j, n1, a)}
+    case Inr{Inl{a}}:
+      Inr{Inl{var(x, y, js, G.Wish(), 0, r, j, n2, a)}}
+    case Inr{Inr{a}}:
+      Inr{Inr{var(x, y, js, G.Wish(), 2, r, j, n2, a)}}
+
 def wants(l: Nat, +tw: Nat, +x: Me.St, +y: Me.St, +js: Vs(), +r: Le.Room(C.St.vs(x)), +j: J.Sets(C.St.vs(x), C.St.vs(y), js), n: Nos(Wants.vars(), js), e: Asks(l, tw, C.St.bs(x), C.St.bs(y)), h: L.Wants(l, tw, x)) -> L.Wants(l, tw, y):
   match l n e h:
-    case 0n Tuple{+n1, Tuple{+n2, Tuple{+n3, Tuple{+n4, Tuple{+n5, _}}}}} Tuple{e1, e2} Tuple{a, Tuple{b, c}}:
-      (alt.var(x, y, js, G.Allowed(), 0, G.Mode(), G.Mode.many(), r, j, n1, n2, a), (wish(tw, x, y, js, r, j, n3, n4, e1, b), flat(x, y, js, r, j, n5, e2, c)))
+    case 0n Tuple{+n1, Tuple{+n2, Tuple{+n3, Tuple{+n4, Tuple{+n5, _}}}}} Tuple{e1, e2} Tuple{a, Tuple{b, Tuple{c, d}}}:
+      (alt.var(x, y, js, G.Allowed(), 0, G.Mode(), G.Mode.many(), r, j, n1, n2, a), (wish(tw, x, y, js, r, j, n3, n4, e1, b), (flat(x, y, js, r, j, n5, e2, c), wishing(x, y, js, r, j, n2, n3, d))))
     case 1n+_ Tuple{_, Tuple{_, Tuple{+n3, Tuple{_, Tuple{+n5, _}}}}} _ Tuple{a, b}:
       (var(x, y, js, G.Wish(), 0, r, j, n3, a), var(x, y, js, G.Flat(), 0, r, j, n5, b))
 

@@ -470,6 +470,11 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
        Why  N.Regs.ends asks it of each lane at its call, and nothing gave it after a collection that leaves the lane its room.
        Who gives it: the end of a collection (fits.of of lane_back.bend, from Topped: top <= hp); all else does not change top, and the memory only grows.
     Judged: lane_law 11740, lanes_kept_rule 12473, lanes_next_done 4303, lanes_halt_* lanes_shows_* lanes_stands_* lanes_enter_* in one book 6739, alone_law lanes_joins_law lanes_road_law and 10 more in one book 18477 found, 0 refused, 0 unknown.
+ J30 Stops of lanes_turns.bend, so Ends of Turns.law and of Road.law (proofs only, nothing in frozen/; the program did not change): MORE IS SAID of the place where a helper gives up.
+    old  case None{}: Gives.up(two, z, u), the machine is before an instruction of an array at which a helper gives up
+    new  Gc.And(Gives.up(two, z, u), N.Above(z)): and its depth there is not 0
+    Why  A walk has to know that the lane is in its call still, and Clear says it only behind each turn but the last. It is no part of Clear.last(None{}): that is also for the end r of the run, where the return makes the depth 0.
+    Is it true: the instruction is one that the run of Native comes to before its next call or its end, and only the return at the depth 1 makes the depth 0. Open until Turns.law is proven.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
@@ -637,6 +642,12 @@ W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.b
          before the host reads the status. A dispatch can end between these turns with the status 0, and the lane is then in no state. A program that is stuck (status 6) does the same.
     Held First.law (lanes_meets.bend): none of these instructions calls a function, so no walk goes from there to the start of a function (exit.not of lanes_over_run.bend).
 
+W11 Ca.Next.law of lanes_solo_call.bend (open), by the walk behind a call (Walk, Stays) and by Alone.
+    a) The walk of the first module is Goes: N.Within.go in place of N.Since, and no scan is open at its two ends. MORE IS KNOWN for the law, and the state gives it: the first module makes no turn in bulk and comes to no function of the program between two calls. Stays says
+       N.Rests in place of N.Above: LESS IS ASKED (the last turns of a run, as in W10).
+    b) Ri.Blind (lanes_rides.bend): MORE IS SAID of a turn. It touches none of the words 1 and 46 to 49 of control either. They are for the host: it counts in them in the real buffers, and the model has 0 there. True by may_loose (../../Machine/proofs).
+    c) Each turn of the walk says that it is Blind (Unseen), so that the same walk can be made on buffers where the host wrote these words.
+
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
     Why  Counterexample: a checked run that comes to a mark also runs the code from the words of the mark. Let the code store a forbidden word and return from its first words, and go round without end from the words of the mark.
@@ -683,3 +694,12 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     new  the word 1 of the real control is 0, so the module that asks goes on itself.
     Why  Counterexample: status 7, word 3 = 1, word 49 = 1, the words 47 and 48 kept, and word 1 = 5. Wa.Asked leaves the word 1 free, so Held was true of it. The host answers 7 with a dispatch, which takes the module by the word 1, and there is no module 5: the run is bad.
     Who gives it: LEMMA left of lanes_x2_once.bend (same.if). The module asks only when the word of the next module is 0 (Wa.Is.asking).
+
+H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
+ H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
+    old  e < 4294967294, and after a stop also inc(e) < 4294967294
+    new  between two stops e < Epoch.top(mode, checkpoint): 4294967288 with pieces, 4294967289 with a checkpoint and no pieces, 4294967292 without one. In a stop e < 4294967292, and Epoch.stops says the tight bound for each value of At.last, and that the
+         checkpoint is still there.
+    Why  Works.law has to give Epoch.few of the next turn: inc(e2) < 4294967294, where e2 can be inc(e). The old state says only inc(e) < 4294967294, so with e = 4294967292 a stop was allowed in the text and Works.law was false.
+         The machine makes no pieces from 4294967288 on (Pieces.most of group.bend), and after that a turn has at most three more stops.
+    Who gives it: a turn that keeps the mode and the checkpoint passes it on. Halts.law and the turns that change the mode show it, with the lemmas of lanes_epoch_top.bend.

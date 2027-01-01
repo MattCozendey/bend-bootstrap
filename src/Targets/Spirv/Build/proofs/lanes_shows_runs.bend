@@ -70,12 +70,12 @@ def Mu() -> Data:
 # u has the words of v that the end of the pass reads. c: how many entries the lane has
 def Near(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +v: Bs(), +u: Bs(), +bs: Bs()) -> Data:
   Gc.And(Gc.And(Gc.And(Sw.Small(two), Gc.Le(c, 24n)), Gc.And(So.Sized(two, v), So.Sized(two, u))), Gc.And(Gc.And(V.Sees(vs, v, bs, Ko.Start(l, two), Ko.Size(two)), Mo.Has(l, two, c, t, vs, bs)),
-    Gc.And(Gc.Alt({S.Link(u, two, Gr.U(En.Last(c))) == S.Link(v, two, Gr.U(En.Last(c))) : Mu()}, Gc.Le(9n, c)), Gc.And(Sc.Buffer.same(u, bs, 1), {Lv.Eval(Mo.First(), 0, vs, u) == Some{t} : Mu()}))))
+    Gc.And(Gc.Alt({S.Link(u, two, Gr.U(En.Last(c))) == S.Link(v, two, Gr.U(En.Last(c))) : Mu()}, Gc.Le(9n, c)), Gc.And(Sc.Buffer.same(u, bs, 1), Gc.And({Lv.Eval(Mo.First(), 0, vs, u) == Some{t} : Mu()}, {Lv.Eval(Mo.First(), 0, vs, v) == Some{t} : Mu()})))))
 
 # ws, cs: the end
 def Runs(+l: Nat, +two: Nat, +t: U32, +i: Nat, +vs: Vs(), +v: Bs(), +u: Bs(), +ws: Vs(), +cs: Bs()) -> Data:
   Hp.Ex(La.Two, p => Hp.Ex(Ta.Gave, g => Hp.Ex(Vs(), zs => Gc.And(Gc.And(Gc.And(St.There(La.Puts(p, t), v), St.There(Ta.Gives(g, Gr.U(i)), St.After(La.Puts(p, t), v))), Gc.And(St.There(La.Puts(p, t), u), St.There(Ta.Gives(g, Gr.U(i)), St.After(La.Puts(p, t), u)))),
-    Gc.And(Ta.Within(g, i, Ed.Lk(two)), Gc.And(La.Sets(La.Late.vars(), vs, zs), Gc.And(Sc.View(Ed.Last(p, g, t, i, v), cs, Ko.Start(l, two), Ko.Size(two)), Lv.Ran(Lc.Quiet.code(), 0, vs, u, ws, Ed.Last(p, g, t, i, u)))))))))
+    Gc.And(Ta.Within(g, i, Ed.Lk(two)), Gc.And(La.Sets(La.Late.vars(), vs, zs), Gc.And(Sc.View(Ed.Last(p, g, t, i, v), cs, Ko.Start(l, two), Ko.Size(two)), Gc.And(Lv.Ran(Lc.Quiet.code(), 0, vs, u, ws, Ed.Last(p, g, t, i, u)), Lv.Ran(Lc.Quiet.code(), 0, vs, v, ws, Ed.Last(p, g, t, i, v))))))))))
 
 # The last entry is no offer
 # --------------------------
@@ -104,28 +104,29 @@ def alt(+two: Nat, +us: Vs(), +v: Bs(), +u: Bs(), +c: Nat, +f: Nat, +hc: Tw.Is(u
 # -------
 
 def close(+l: Nat, +two: Nat, +t: U32, +i: Nat, +vs: Vs(), +v: Bs(), +u: Bs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +p: La.Two, +g: Ta.Gave, +f32: {Nu.fits(Nm.n32(), Sl.Slice.size(two)) == True{} : Bool}, +sv: So.Sized(two, v), +su: So.Sized(two, u), +b: Sc.Based(us, Ko.Start(l, two)),
-  +w: Sc.View(St.After(La.Puts(p, t), v), ds, Ko.Start(l, two), Ko.Size(two)), +tv: St.There(La.Puts(p, t), v), +tu: St.There(La.Puts(p, t), u), +se: La.Sets(La.Late.vars(), vs, us), +r: Lv.Ran(Pe.Behind(), Gr.U(l), us, ds, ws, cs), +ru: Lv.Ran(G.Top.late(), 0, Mo.Bare(vs), u, us, St.After(La.Puts(p, t), u)), +li: Ta.Within(g, i, Ed.Lk(two)),
+  +w: Sc.View(St.After(La.Puts(p, t), v), ds, Ko.Start(l, two), Ko.Size(two)), +tv: St.There(La.Puts(p, t), v), +tu: St.There(La.Puts(p, t), u), +se: La.Sets(La.Late.vars(), vs, us), +r: Lv.Ran(Pe.Behind(), Gr.U(l), us, ds, ws, cs), +ru: Lv.Ran(G.Top.late(), 0, Mo.Bare(vs), u, us, St.After(La.Puts(p, t), u)), +rv: Lv.Ran(G.Top.late(), 0, Mo.Bare(vs), v, us, St.After(La.Puts(p, t), v)), +li: Ta.Within(g, i, Ed.Lk(two)),
   f1: Ta.Goes(Ta.End.code(), us, ws, g, Gr.U(i)), f2: Ta.Goes(Ta.End.code(), us, ws, g, Gr.U(i))) -> Runs(l, two, t, i, vs, v, u, ws, cs):
   +v1 = {St.After(La.Puts(p, t), v) : Bs()}
   +u1 = {St.After(La.Puts(p, t), u) : Bs()}
   +gv = {Qu.values(g, two, St.After(La.Puts(p, t), v), i, Qu.sized.after(two, La.Puts(p, t), v, tv, sv), li) : St.There(Ta.Gives(g, Gr.U(i)), St.After(La.Puts(p, t), v))}
   +gu = {Qu.values(g, two, St.After(La.Puts(p, t), u), i, Qu.sized.after(two, La.Puts(p, t), u, tu, su), li) : St.There(Ta.Gives(g, Gr.U(i)), St.After(La.Puts(p, t), u))}
-  (p, (g, (us, (((tv, gv), (tu, gu)), (li, (se, (Qu.view.is(Ta.End.code(), Gr.U(l), us, ds, ws, cs, Ed.Last(p, g, t, i, v), Ko.Start(l, two), Ko.Size(two), r, V.does(Ta.End.code(), Gr.U(l), us, v1, ds, ws, Ed.Last(p, g, t, i, v), Ko.Start(l, two), Ko.Size(two), {==}, (f32, (b, w)), f1(v1)(gv))),
-    Ag.seq(Lc.Clear.code(), Lc.Tail.code(), vs, u, Ag.cleared(vs), u, ws, Ed.Last(p, g, t, i, u), {==}, Ag.seq(G.Top.late(), Ta.End.code(), Ag.cleared(vs), u, us, u1, ws, Ed.Last(p, g, t, i, u), ru, f2(u1)(gu))))))))))
+  +fv = {f1(v1)(gv) : Lv.Ran(Ta.End.code(), 0, us, v1, ws, Ed.Last(p, g, t, i, v))}
+  (p, (g, (us, (((tv, gv), (tu, gu)), (li, (se, (Qu.view.is(Ta.End.code(), Gr.U(l), us, ds, ws, cs, Ed.Last(p, g, t, i, v), Ko.Start(l, two), Ko.Size(two), r, V.does(Ta.End.code(), Gr.U(l), us, v1, ds, ws, Ed.Last(p, g, t, i, v), Ko.Start(l, two), Ko.Size(two), {==}, (f32, (b, w)), fv)),
+    (Ag.seq(Lc.Clear.code(), Lc.Tail.code(), vs, u, Ag.cleared(vs), u, ws, Ed.Last(p, g, t, i, u), {==}, Ag.seq(G.Top.late(), Ta.End.code(), Ag.cleared(vs), u, us, u1, ws, Ed.Last(p, g, t, i, u), ru, f2(u1)(gu))), Ag.seq(Lc.Clear.code(), Lc.Tail.code(), vs, v, Ag.cleared(vs), v, ws, Ed.Last(p, g, t, i, v), {==}, Ag.seq(G.Top.late(), Ta.End.code(), Ag.cleared(vs), v, us, v1, ws, Ed.Last(p, g, t, i, v), rv, fv))))))))))
 
 def ends(+l: Nat, +two: Nat, +t: U32, +i: Nat, +vs: Vs(), +v: Bs(), +u: Bs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +p: La.Two, +rm: Le.Room(vs), +sv: So.Sized(two, v), +su: So.Sized(two, u), +sees: V.Sees(vs, v, bs, Ko.Start(l, two), Ko.Size(two)), +tb: St.There(La.Puts(p, t), bs), +ed: {ds == St.After(La.Puts(p, t), bs) : Bs()}, +tu: St.There(La.Puts(p, t), u),
-  +se: La.Sets(La.Late.vars(), vs, us), +r: Lv.Ran(Pe.Behind(), Gr.U(l), us, ds, ws, cs), +ru: Lv.Ran(G.Top.late(), 0, Mo.Bare(vs), u, us, St.After(La.Puts(p, t), u)), h: Ta.Ends(Ta.End.code(), us, ws, Gr.U(i), i, Ed.Lk(two))) -> Runs(l, two, t, i, vs, v, u, ws, cs):
+  +se: La.Sets(La.Late.vars(), vs, us), +r: Lv.Ran(Pe.Behind(), Gr.U(l), us, ds, ws, cs), +ru: Lv.Ran(G.Top.late(), 0, Mo.Bare(vs), u, us, St.After(La.Puts(p, t), u)), +rv: Lv.Ran(G.Top.late(), 0, Mo.Bare(vs), v, us, St.After(La.Puts(p, t), v)), h: Ta.Ends(Ta.End.code(), us, ws, Gr.U(i), i, Ed.Lk(two))) -> Runs(l, two, t, i, vs, v, u, ws, cs):
   match sees h:
     case Tuple{+f32, Tuple{+b, +w}} Tuple{+g, Tuple{+li, Tuple{f1, f2}}}:
       +tv = {Qu.there.both(p, t, v, bs, Qu.one.of(v, bs, Ko.Start(l, two), Ko.Size(two), w), tb) : St.There(La.Puts(p, t), v)}
       +w1 = {(%Equal.sym(Bs(), ds, St.After(La.Puts(p, t), bs), ed) : Sc.View(St.After(La.Puts(p, t), v), _, Ko.Start(l, two), Ko.Size(two)); Qu.after(La.Puts(p, t), v, bs, Ko.Start(l, two), Ko.Size(two), tv, tb, Qu.none(p, t), w)) : Sc.View(St.After(La.Puts(p, t), v), ds, Ko.Start(l, two), Ko.Size(two))}
-      close(l, two, t, i, vs, v, u, bs, us, ds, ws, cs, p, g, f32, sv, su, Qu.stays(La.Late.vars(), vs, us, G.Base(), Ko.Start(l, two), rm, {==}, se, b), w1, tv, tu, se, r, ru, li, f1, f2)
+      close(l, two, t, i, vs, v, u, bs, us, ds, ws, cs, p, g, f32, sv, su, Qu.stays(La.Late.vars(), vs, us, G.Base(), Ko.Start(l, two), rm, {==}, se, b), w1, tv, tu, se, r, ru, rv, li, f1, f2)
 
 def late.join(+l: Nat, +two: Nat, +t: U32, +i: Nat, +vs: Vs(), +v: Bs(), +u: Bs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +rm: Le.Room(vs), +sv: So.Sized(two, v), +su: So.Sized(two, u), +sees: V.Sees(vs, v, bs, Ko.Start(l, two), Ko.Size(two)), +a: Ta.Aim(vs, Gr.U(i), i, Ed.Lk(two)), +r: Lv.Ran(Pe.Behind(), Gr.U(l), us, ds, ws, cs),
-  h: Mo.Late(t, vs, bs, us, ds, u)) -> Runs(l, two, t, i, vs, v, u, ws, cs):
+  h: Mo.Late(t, vs, bs, us, ds, v, u)) -> Runs(l, two, t, i, vs, v, u, ws, cs):
   match h:
-    case (+p, ((+tb, +ed), (+se, (+tu, +ru)))):
-      ends(l, two, t, i, vs, v, u, bs, us, ds, ws, cs, p, rm, sv, su, sees, tb, ed, tu, se, r, ru,
+    case (+p, ((+tb, +ed), (+se, ((+tu, +ru), (_, +rv))))):
+      ends(l, two, t, i, vs, v, u, bs, us, ds, ws, cs, p, rm, sv, su, sees, tb, ed, tu, se, r, ru, rv,
         Ta.tail(Gr.U(l), us, ds, ws, cs, Gr.U(i), i, Ed.Lk(two), Qu.room(La.Late.vars(), vs, us, rm, se), Qu.aim(vs, us, Gr.U(i), i, Ed.Lk(two), rm, se, a), r))
 
 def ent.of(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), h: Mo.Has(l, two, c, t, vs, bs)) -> Tw.Is(vs, G.Ent(), Gr.U(c)):
@@ -141,11 +142,12 @@ def view.of(+l: Nat, +two: Nat, +vs: Vs(), +v: Bs(), +bs: Bs(), h: V.Sees(vs, v,
 def late.of(+l: Nat, +two: Nat, +c: Nat, +f: Nat, +t: U32, +i: Nat, +vs: Vs(), +v: Bs(), +u: Bs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +rm: Le.Room(vs), +a: Ta.Aim(vs, Gr.U(i), i, Ed.Lk(two)), +hf: Tw.Is(ws, G.Fc(), Gr.U(f)), +lf: Gc.Le(f, 8n), +nr: Near(l, two, c, t, vs, v, u, bs),
   +r1: Lv.Ran(Pe.Late(), Gr.U(l), Mo.Bare(vs), bs, us, ds), +r2: Lv.Ran(Pe.Behind(), Gr.U(l), us, ds, ws, cs), h: La.Late(t, vs, bs, us, ds)) -> Runs(l, two, t, i, vs, v, u, ws, cs):
   match nr h:
-    case Tuple{Tuple{Tuple{+sm, +lc}, Tuple{+sv, +su}}, Tuple{Tuple{+sees, +ha}, Tuple{+al, Tuple{+e1, +ef}}}} Tuple{_, +se}:
+    case Tuple{Tuple{Tuple{+sm, +lc}, Tuple{+sv, +su}}, Tuple{Tuple{+sees, +ha}, Tuple{+al, Tuple{+e1, Tuple{+ef, +ev}}}}} Tuple{_, +se}:
       +hc = {ent.of(l, two, c, t, vs, bs, ha) : Tw.Is(vs, G.Ent(), Gr.U(c))}
       +hu = {Qu.stays(La.Late.vars(), vs, us, G.Ent(), Gr.U(c), rm, {==}, se, hc) : Tw.Is(us, G.Ent(), Gr.U(c))}
       +fu = {fc.back(Gr.U(l), us, ds, ws, cs, Gr.U(f), Qu.room(La.Late.vars(), vs, us, rm, se), r2, hf) : Tw.Is(us, G.Fc(), Gr.U(f))}
-      late.join(l, two, t, i, vs, v, u, bs, us, ds, ws, cs, rm, sv, su, sees, a, r2, Mo.late(l, two, c, t, vs, bs, us, ds, v, u, ha, ((sm, lc), (view.of(l, two, vs, v, bs, sees), (alt(two, us, v, u, c, f, hu, fu, lc, lf, al), (e1, ef)))), r1))
+      +e0 = {Qu.one.of(v, bs, Ko.Start(l, two), Ko.Size(two), view.of(l, two, vs, v, bs, sees)) : Sc.Buffer.same(v, bs, 1)}
+      late.join(l, two, t, i, vs, v, u, bs, us, ds, ws, cs, rm, sv, su, sees, a, r2, Mo.late(l, two, c, t, vs, bs, us, ds, v, u, ha, ((sm, lc), (view.of(l, two, vs, v, bs, sees), (alt(two, us, v, u, c, f, hu, fu, lc, lf, al), (e1, ef)))), ((sm, lc), (view.of(l, two, vs, v, bs, sees), (Inl{{==}}, (e0, ev)))), r1))
 
 def first.of(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +v: Bs(), +u: Bs(), +bs: Bs(), h: Near(l, two, c, t, vs, v, u, bs)) -> {Lv.Eval(Tw.First(), Gr.U(l), vs, bs) == Some{t} : Mu()}:
   match h:
