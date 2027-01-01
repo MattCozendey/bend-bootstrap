@@ -71,14 +71,14 @@ def same.of(g: N.Prog, +m: Ca.Words(), +x: S.Space, +e: Mm.Buffers, +w: Mm.Buffe
     case N.Prog{_, +n, +y, _, _, +ms} Tuple{+a, _} Tuple{r, t}:
       (Ca.real(y, B.One(m, x), e, w, Equal.cong(MB(), Mu(), d => W.Size.of(d), Mm.Buffers.at(w, 1), Mm.Buffers.at(e, 1), Equal.sym(MB(), Mm.Buffers.at(e, 1), Mm.Buffers.at(w, 1), a)), r), Se.cells.same(n, ms, e, w, B.One(m, x), a, t))
 
-def walk(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +e: Mm.Buffers, +u: Mm.Buffers, +p: N.Break.puts(e, u, N.Prog.two(g)), +st: S.Control.is(e, 0, 4), h: Ca.Walk(g, c, m, x, hs, z, e)) -> Ca.Walk(g, c, m, x, hs, z, u):
+def walk(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +e: Mm.Buffers, +u: Mm.Buffers, +p: N.Break.puts(e, u, N.Prog.two(g)), +sv: N.Served(0n, e, u), +st: S.Control.is(e, 0, 4), h: Ca.Walk(g, c, m, x, hs, z, e)) -> Ca.Walk(g, c, m, x, hs, z, u):
   (+x0, (+u0, (+k, (+j, (+la, (r, n)))))) = h
-  (x0, (u0, (k, (1n+j, (True{}, (r, Br.walk(j, False{}, la, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u0, z, e, hs, u, True{}, p, Inl{(st, {==})}, n)))))))
+  (x0, (u0, (k, (1n+j, (True{}, (r, Br.walk(j, False{}, la, 0n, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u0, z, e, hs, u, True{}, p, Inl{(st, {==})}, sv, n)))))))
 
 # LEMMA. The question for pages is answered
-def stands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(w, u, N.Prog.two(g)), +st: S.Control.is(w, 0, 4), l: Br.Longer(w, u), +gr: An.Grows(w, u, 1), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
+def stands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(w, u, N.Prog.two(g)), +sv: N.Served(0n, w, u), +st: S.Control.is(w, 0, 4), l: Br.Longer(w, u), +gr: An.Grows(w, u, 1), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
   (pl, (+c, (+m, (+x, (+hs, (+e, ((a, (b, (o, k))), +rd))))))) = h
-  (pl, (c, (m, (x, (hs, (u, ((a, (b, (places(g, m, x, w, u, l, gr, same.of(g, m, x, e, w, Ri.at(N.Prog.two(g), e, w, rd), o)), walk(g, c, m, x, hs, z, e, u, Ri.breaks(N.Prog.two(g), e, w, u, fw, rd, p), Ri.high(N.Prog.two(g), e, w, 0n, 4, {==}, {==}, rd, st), k)))), Inl{{==}})))))))
+  (pl, (c, (m, (x, (hs, (u, ((a, (b, (places(g, m, x, w, u, l, gr, same.of(g, m, x, e, w, Ri.at(N.Prog.two(g), e, w, rd), o)), walk(g, c, m, x, hs, z, e, u, Ri.breaks(N.Prog.two(g), e, w, u, fw, rd, p), Ri.served(N.Prog.two(g), e, w, u, rd, sv), Ri.high(N.Prog.two(g), e, w, 0n, 4, {==}, {==}, rd, st), k)))), Inl{{==}})))))))
 
 # LEMMA. No question was open
 def stands.quiet(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), q: Qu.Rides(N.Prog.two(g), w, u), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
@@ -167,26 +167,55 @@ def pages.of(+w: Mm.Buffers, +b: U32, +d: Mm.Buffer, +e: {Mm.Buffers.at(w, b) ==
   (l, m) = h
   (l, Equal.trans(Mu(), W.Size(w, b), Some{Mm.Buffer.size(d)}, Some{U32.mul(Sv.Spirv.pages(d), 16384)}, Bh.size.at(w, b, d, e), Equal.cong(U32, Mu(), y => Some{y}, Mm.Buffer.size(d), U32.mul(Sv.Spirv.pages(d), 16384), Equal.sym(U32, U32.mul(Sv.Spirv.pages(d), 16384), Mm.Buffer.size(d), m))))
 
+# the arrays are what was asked for, or they stay
+def Arrays.as(+w: Mm.Buffers, +u: Mm.Buffers, +a: U32) -> Data:
+  Gc.Alt({a == 2 : U32}, {Mm.Buffers.at(w, 2) == Mm.Buffers.at(u, 2) : MB()})
+
+def made.count(+w: Mm.Buffers, +u: Mm.Buffers, +a: U32, +r4: {Me.Read(u, 0, 34) == Me.Read(w, 0, 34) : Mu()}, +r8: {Me.Read(u, 0, 38) == Me.Read(w, 0, 38) : Mu()}, t: Gc.Alt({a == 1 : U32}, {a == 2 : U32})) -> N.Word.stays(w, u, N.Served.count(a)):
+  match t:
+    case Inl{+e}:
+      %Equal.sym(U32, a, 1, e) : N.Word.stays(w, u, N.Served.count(_))
+      r4
+    case Inr{+e}:
+      %Equal.sym(U32, a, 2, e) : N.Word.stays(w, u, N.Served.count(_))
+      r8
+
+def made.arrays(+w: Mm.Buffers, +u: Mm.Buffers, +a: U32, +st: S.Control.is(w, 0, 4), +c3: S.Control.is(w, 3, a), +r8: {Me.Read(u, 0, 38) == Me.Read(w, 0, 38) : Mu()}, h: Arrays.as(w, u, a)) ->
+  Gc.Alt(Gc.And(S.Control.is(w, 0, 4), S.Control.is(w, 3, 2)), Gc.And(N.Size.stays(w, u, 2), N.Word.stays(w, u, 38))):
+  match h:
+    case Inl{+e}:
+      Inl{(st, (%e : S.Control.is(w, 3, _); c3))}
+    case Inr{+e}:
+      Inr{(Equal.cong(MB(), Mu(), d => W.Size.of(d), Mm.Buffers.at(u, 2), Mm.Buffers.at(w, 2), Equal.sym(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(u, 2), e)), r8)}
+
+def made(+w: Mm.Buffers, +u: Mm.Buffers, +a: U32, +p: U32, +tw: Gc.Alt({a == 1 : U32}, {a == 2 : U32}), +st: S.Control.is(w, 0, 4), +c3: S.Control.is(w, 3, a), mr: N.Pages.more(w, a, p), +up: N.Pages.are(u, a, p), +w4: S.Control.is(u, 4, p), +w5: S.Control.is(u, 5, 0), +r4: {Me.Read(u, 0, 34) == Me.Read(w, 0, 34) : Mu()}, +r8: {Me.Read(u, 0, 38) == Me.Read(w, 0, 38) : Mu()}, +ar: Arrays.as(w, u, a), +me: N.Served.memory(w, u)) -> N.Served(0n, w, u):
+  (+y, (+p0, (c4, (pa, en)))) = mr
+  (Inr{(a, (y, (p0, (p, ((tw, (c3, c4)), ((pa, up), ((w4, (w5, Inr{made.count(w, u, a, r4, r8, tw)})), en)))))))}, (made.arrays(w, u, a, st, c3, r8, ar), me))
+
 def Pages(+a: U32, +d: Mm.Buffer, +p: U32, +t: U32) -> Bh.Acts():
   [A.Act.buffer{a, Bh.Page(d, p)}, A.Act.word{4, p}, Bh.Zero(), Bh.Turns(t)]
 
 def more.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +t: U32, +f: A.Fits(N.Prog.two(g)), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, N.Prog.two(g), Fs.Saves(z, w)), +a: U32, +tw: Gc.Alt({a == 1 : U32}, {a == 2 : U32}), +d: Mm.Buffer, +p: U32, +al: Bh.All(Pages(a, d, p, t)), +st: S.Control.is(w, 0, 4), +c3: S.Control.is(w, 3, a),
-  +mr: N.Pages.more(w, a, p), +ls: S.Yes(U32.is_lt(p, 65536)), kn: (N.Pages.are(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a, p) -> {Me.Read(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 0, 34) == Me.Read(w, 0, 34) : Mu()} -> N.Pages.known(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t))), +w4: S.Control.is(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 4, p), +sa: {W.Size(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a) == Some{U32.mul(p, 16384)} : Mu()}, +w5: S.Control.is(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 5, 0), +u3: {Mm.Buffers.at(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 3) == Mm.Buffers.at(w, 3) : MB()},
-  +st2: S.Control.is(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 0, 0), +n1: U32, +n2: U32, +s1: {W.Size(w, 1) == Some{n1} : Mu()}, +s2: {W.Size(w, 2) == Some{n2} : Mu()}, +gs: Gc.And(An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 1), An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 2)), n: Ca.Stands(g, fx, s, z, w)) ->
+  +mr: N.Pages.more(w, a, p), +ls: S.Yes(U32.is_lt(p, 65536)), kn: (N.Pages.are(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a, p) -> {Me.Read(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 0, 34) == Me.Read(w, 0, 34) : Mu()} -> Gc.And(N.Pages.known(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t)), N.Served.memory(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t)))), +w4: S.Control.is(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 4, p), +sa: {W.Size(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a) == Some{U32.mul(p, 16384)} : Mu()}, +w5: S.Control.is(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 5, 0), +u3: {Mm.Buffers.at(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 3) == Mm.Buffers.at(w, 3) : MB()},
+  +st2: S.Control.is(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 0, 0), +n1: U32, +n2: U32, +s1: {W.Size(w, 1) == Some{n1} : Mu()}, +s2: {W.Size(w, 2) == Some{n2} : Mu()}, +gs: Gc.And(An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 1), An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 2)), +ar: Arrays.as(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a), n: Ca.Stands(g, fx, s, z, w)) ->
   On.Waits(g, fx, s, Last(Bh.Acts.do(Bh.More(a, d, p), cs), t)):
   (+g1, +g2) = gs
   +two = N.Prog.two(g)
   +v = Fs.Saves(z, w)
   +u = Last(Bh.Acts.do(Bh.More(a, d, p), v), t)
   +as = Pages(a, d, p, t)
-  +q = {puts(as, z, w, cs, two, f, g5, al, h, st2, Inr{st}, Inr{(w5, Inl{(a, (c3, (tw, ((p, (w4, sa)), (p, (w4, (ls, mr)))))))})}, kn((ls, sa))(first.word(w, u, 34n, An.words(1n, as, z, w, cs, two, f, 34n, {==}, {==}, g5, al, h))), n1, n2, s1, s2, g1, g2, u3) : N.Break.puts(w, u, two)}
-  (z, (u, (stands(g, fx, s, z, w, u, f, q, st, An.longer(w, u, n1, s1, g1), g1, n), (saved(z, as, v, cs, two, f, al, h, Fs.saved(z, w, g5)), (An.view(as, v, cs, two, f, al, h), st2)))))
+  +r4 = {first.word(w, u, 34n, An.words(1n, as, z, w, cs, two, f, 34n, {==}, {==}, g5, al, h)) : {Me.Read(u, 0, 34) == Me.Read(w, 0, 34) : Mu()}}
+  +r8 = {first.word(w, u, 38n, An.words(1n, as, z, w, cs, two, f, 38n, {==}, {==}, g5, al, h)) : {Me.Read(u, 0, 38) == Me.Read(w, 0, 38) : Mu()}}
+  +ks = {kn((ls, sa))(r4) : Gc.And(N.Pages.known(w, u), N.Served.memory(w, u))}
+  +sv = {made(w, u, a, p, tw, st, c3, mr, (ls, sa), w4, w5, r4, r8, ar, K.p2.snd(N.Pages.known(w, u), N.Served.memory(w, u), ks)) : N.Served(0n, w, u)}
+  +q = {puts(as, z, w, cs, two, f, g5, al, h, st2, Inr{st}, Inr{(w5, Inl{(a, (c3, (tw, ((p, (w4, sa)), (p, (w4, (ls, mr)))))))})}, K.p2.fst(N.Pages.known(w, u), N.Served.memory(w, u), ks), n1, n2, s1, s2, g1, g2, u3) : N.Break.puts(w, u, two)}
+  (z, (u, (stands(g, fx, s, z, w, u, f, q, sv, st, An.longer(w, u, n1, s1, g1), g1, n), (saved(z, as, v, cs, two, f, al, h, Fs.saved(z, w, g5)), (An.view(as, v, cs, two, f, al, h), st2)))))
 
 # LEMMA. a: 1 for the memory, 2 for the arrays; b: the other one
 def more(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +t: U32, +f: A.Fits(N.Prog.two(g)), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, N.Prog.two(g), Fs.Saves(z, w)), +a: U32, +o: {U32.is_eq(a, 0) == False{} : Bool}, +o1: {U32.is_eq(0, a) == False{} : Bool}, +o3: {U32.is_eq(3, a) == False{} : Bool}, +tw: Gc.Alt({a == 1 : U32}, {a == 2 : U32}),
-  +d: Mm.Buffer, +p: U32, +ed: {Mm.Buffers.at(w, a) == Some{d} : MB()}, +le: Gc.Le(U32.to_nat(Mm.Buffer.size(d)), U32.to_nat(U32.mul(p, 16384))), +hp: Up.Paged(Mm.Buffer.size(d)), +y: U32, +c4: S.Control.is(w, 4, y), +ls: S.Yes(U32.is_lt(p, 65536)), +en: Gn.Enough(Sv.Spirv.pages(d), y, p), kn: (N.Pages.are(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a, p) -> {Me.Read(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 0, 34) == Me.Read(w, 0, 34) : Mu()} -> N.Pages.known(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t))),
+  +d: Mm.Buffer, +p: U32, +ed: {Mm.Buffers.at(w, a) == Some{d} : MB()}, +le: Gc.Le(U32.to_nat(Mm.Buffer.size(d)), U32.to_nat(U32.mul(p, 16384))), +hp: Up.Paged(Mm.Buffer.size(d)), +y: U32, +c4: S.Control.is(w, 4, y), +ls: S.Yes(U32.is_lt(p, 65536)), +en: Gn.Enough(Sv.Spirv.pages(d), y, p), kn: (N.Pages.are(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a, p) -> {Me.Read(Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 0, 34) == Me.Read(w, 0, 34) : Mu()} -> Gc.And(N.Pages.known(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t)), N.Served.memory(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t)))),
   +st: S.Control.is(w, 0, 4), +c5: S.Control.is(w, 5, 0), +c3: S.Control.is(w, 3, a), +n1: U32, +n2: U32, +s1: {W.Size(w, 1) == Some{n1} : Mu()}, +s2: {W.Size(w, 2) == Some{n2} : Mu()},
-  gs: (An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a) -> Gc.And(An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 1), An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 2))), n: Ca.Stands(g, fx, s, z, w)) -> On.Waits(g, fx, s, Last(Bh.Acts.do(Bh.More(a, d, p), cs), t)):
+  gs: (An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a) -> Gc.And(An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 1), An.Grows(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), 2))), +ar: Arrays.as(w, Last(Bh.Acts.do(Bh.More(a, d, p), Fs.Saves(z, w)), t), a), n: Ca.Stands(g, fx, s, z, w)) -> On.Waits(g, fx, s, Last(Bh.Acts.do(Bh.More(a, d, p), cs), t)):
   +two = N.Prog.two(g)
   +v = Fs.Saves(z, w)
   +ev = {Equal.trans(MB(), Mm.Buffers.at(v, a), Mm.Buffers.at(w, a), Some{d}, Equal.sym(MB(), Mm.Buffers.at(w, a), Mm.Buffers.at(v, a), Fs.beside(z, w, a, o)), ed) : {Mm.Buffers.at(v, a) == Some{d} : MB()}}
@@ -206,4 +235,4 @@ def more(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: M
   +w5 = {Equal.trans(Mu(), Me.Read(u, 0, 5), Me.Read(w, 0, 5), Some{0}, Equal.sym(Mu(), Me.Read(w, 0, 5), Me.Read(u, 0, 5), An.five(as, z, w, cs, two, f, g5, al, h)), c5) : S.Control.is(u, 5, 0)}
   +u3 = {Equal.trans(MB(), Mm.Buffers.at(u, 3), Mm.Buffers.at(v2, 3), Mm.Buffers.at(w, 3), last.other(v2, t, 3, {==}), Equal.trans(MB(), Mm.Buffers.at(v2, 3), Mm.Buffers.at(v1, 3), Mm.Buffers.at(w, 3), Bh.other(v1, 4, p, 3, {==}), Equal.trans(MB(), Mm.Buffers.at(v1, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(w, 3), W.with.other(v, a, Bh.Page(d, p), 3, o3),
     Equal.sym(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Fs.beside(z, w, 3, {==}))))) : {Mm.Buffers.at(u, 3) == Mm.Buffers.at(w, 3) : MB()}}
-  more.of(g, fx, s, z, w, cs, t, f, g5, h, a, tw, d, p, al, st, c3, (y, (Sv.Spirv.pages(d), (c4, (pages.of(w, a, d, ed, hp), en)))), ls, kn, w4, sa, w5, u3, st2, n1, n2, s1, s2, gs(Inr{(d, (p, ((ed, ua), le)))}), n)
+  more.of(g, fx, s, z, w, cs, t, f, g5, h, a, tw, d, p, al, st, c3, (y, (Sv.Spirv.pages(d), (c4, (pages.of(w, a, d, ed, hp), en)))), ls, kn, w4, sa, w5, u3, st2, n1, n2, s1, s2, gs(Inr{(d, (p, ((ed, ua), le)))}), ar, n)

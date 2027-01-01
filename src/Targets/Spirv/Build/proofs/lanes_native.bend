@@ -110,7 +110,7 @@ def half(t: Nat, k: Nat, h: Gc.Le(Nat.double(t), Nat.double(k))) -> {Nat.is_lt(t
 def open(free: Bool, +bs: Bods(), +ms: Re.Marks(), +most: U32, +gs: X.Grows(), +two: Gc.Le(Nat.double(Lk2.Top(bs)), 512n), g: X.Grants(free, gs), r: @a: {free == True{} : Bool} -> Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(most))) -> Open(free, Said(bs, ms, most, gs)):
   match free g r:
     case True{} +g r:
-      Bo.steps(True{}, Lk2.Nums(bs, True{}, Ld.There(ms)), most, Lk.Frames.pages(U32.from_nat(Lk2.Top(bs))), Bg.Slices.pages(U32.from_nat(Lk2.Top(bs))), 0, gs, g, r({==}), Bo.few(Lk2.Top(bs), half(Lk2.Top(bs), 256n, two)))
+      Bo.steps(True{}, Lk2.Nums(bs, True{}, Ld.There(ms)), most, Bg.Slice.pages(U32.from_nat(Lk2.Top(bs))), Bg.Slices.pages(U32.from_nat(Lk2.Top(bs))), 0, gs, g, r({==}), Bo.few(Lk2.Top(bs), half(Lk2.Top(bs), 256n, two)))
     case False{} _ _:
       Unit{}
 

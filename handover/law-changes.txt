@@ -201,6 +201,12 @@ I6 Answers and Granted of lanes_follow.bend, what the host puts on a way (Hosted
     new  the program asked for pages: that word is q, or it stays. The memory has more pages than before: the word 34 is q, or the program asked for the memory and the word stays
     Why  the first module has no Owner.start. Behind its question for p + y pages the word 34 is still p, until Grow.put writes it in the next turn (E1, Pages.asked). Run: p = 1, y = 1, q = 2: v has 34 = 1, 0 = 4, 3 = 1, 4 = 1; w has 34 = 1, 4 = 2 and
          2 pages. N.Break.puts holds, the old Answers does not.
+I7 Turns.law (Given, a premise, and Arrives, what it gives, in lanes_turns.bend): ONE MORE PREMISE, AND THE SAME IS SAID AT THE NEXT CALL. Ways.law does not change: it says nothing of trees.
+    old  the watched words hold their trees in places where the lane does not write (Lane.tight): the shown cells, the notes and the spaces of the others
+    new  also Watch.holds: at the call c the watched words hold the trees zs in the shown cells. Arrives says it at the call d for those that the lane still has, Lc.take(i, zs), with the memory and the space of d
+    Why  who leaves a call must know that a watched tree is in the shown cells (Here of lanes_meets.bend). Lane.tight also holds when it lies in a note or in the space of another lane.
+    Def  Watch.holds and Cells.shown are in lanes_says.bend now, out of lanes_meets.bend with the same text.
+    Not proven: as all of Turns.law.
 J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/proofs/lanes_now.bend, lanes_lane.bend, lanes_lane_call.bend, lanes_fewer_state.bend)
  J1 Mid.off, Open.off, Off.with, But.off: MORE IS SAID of the program. Root.new and Halts.at have the same text: at the end of a dispatch and in a stop nothing changes.
     old  ... Root.new.far(i, g, q, r, e, a, bs) ...                        (it does not name the cells cs that the other lanes work on)
@@ -360,6 +366,30 @@ J12 N.Lane.goes.far (lanes_now.bend), a lane on its way from a call: MORE IS SAI
     Judged with it, on the base and local/room 15c372a52: lanes_over 3148, _close 3386, _waits_open 4001, _solo 2251, _boots 3750, _x2_serve 8331 found, 0 refused. lanes_end_law 6535, _quits_off, _joins_opens, _inside_open, _first: refused only
          where Root.now and Works.now say more since local/room (lanes_still_first, _still_end, _rest_first, _rest_join, _inside_stop, works of _first).
 
+J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_turns.bend): MORE IS SAID of a collection on the way.
+    old  nothing of it: Lc.take(i, zs) at the next call may have fewer trees than zs, and nobody knows from which turn on
+    new  Whole: either no turn of the way is a return from a collection (Never; Back is goto_one with 1920 in XH) and i is the count of zs or more; or Again: the way is b1, such a return, and b2 with no other one. Behind the return the lane stands at the
+         SAME call c (Stands, Fresh) with the trees Lc.take(i, zs), in the memory, the space and the words after the collection. It pushed no fork before. The notes and the shown cells are those of c, Watch.holds holds, and the places of the others stay
+    Why  a collection keeps 64 - x - q of the watched frames, x = 24 when the first lane is alone. With more frames it drops the last ones, and the walk N.Since from the old state does not fit any more. So the user starts again at Again.
+    Note i is not a free choice: Lane.tight of the next call finds the number of the watched frames in the memory (Lc.Marks).
+    Not proven: as all of Turns.law. The proof needs of Block.law that the run of Native comes to c again when the count gets less; its text says only the count (Kept).
+
+ J14 (N.Since) N.Since.go (lanes_now.bend), by N.Passes, the walk of a lane from its call: LESS IS ALLOWED. On of lanes_track, Free of lanes_since and Plain of lanes_solo_call (Next.law, open) have the same change.
+    old  before the first fork a turn comes to no function of the program, or its jump is not sure (N.Sure is 0)
+    new  before the first fork a turn comes to no function of the program, or its jump is not sure and it is no return from a collection (N.Back is 0)
+    Why  A collection keeps the first watched frames only, when there are many. So behind the return the lane may watch fewer frames than at the call, and the walk would say that it watches as many.
+    The kind `collected` begins a new walk at the same call. The walk of lanes_sure_real.bend went over such a return: it is now 1 turn long and ends in the collector.
+
+ J17 N.Since.go and N.Within.go: LESS IS ALLOWED for a break. Both have the number l of the lane, and each break says N.Served(l, v, w): what the host puts for this lane.
+    old  Break.puts & Break.next, the same for each lane
+    new  Break.puts & Break.next & Served(l, ..)
+         the first lane: when it asked, it got pages (as many as before, or all that it asked for), and the word 34 or 38 says so or stays as it was; the arrays and the word 38 stay when it did not ask for them; when the memory got longer, the word 34
+         says so, or the program asked for it itself.
+         a helper: the answer is 0, and the words 34 and 38 stay.
+    Why  Turns.law and First.law ask for a walk with the host of the lane (Hosted of lanes_says.bend). Break.puts allows for any lane the answer 0, and the answer with pages. So a walk of the first lane could have the answer of a helper, and a helper could
+         get pages. Nothing in the state said which lane walks.
+    Who gives it: lanes_solo_serve and lanes_solo_goes (a question of the first module), lanes_rides (LEMMA served: the same where the walk ends). Next of lanes_unasked.bend has it for the first lane, so Track there, and B.Came, say more too.
+
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
     old  Cpu.saved(z, v)                      (the words 6 to 10 of the slice are pc, frame, alt, stack, acc)
@@ -435,3 +465,12 @@ P. WHAT A STOP NEEDS OF THE STATE (src/Targets/Spirv/Build/proofs). Halts.law wa
  P3 N.Loaded, and Code.there of lanes_boots: MORE IS SAID. Ss.Fix.fine(q), last clause: the layout is fine, the blocks have the names of their places, and each block is well formed.
     Why  The rest of a block that is no block of a program can need more frames than the collector keeps. Counterexample, by reading: a block with a call that gives more arguments than it has room for.
     Who gives it: Fixed.fine of lanes_x2, by is_ok of the program that the compiler takes (lanes_x2_code). No turn writes the program, so all others pass it on.
+
+X4, more (layer x2) One.like has the cases Word.said, Word.next and Unused: when the host has said "ready", the word 1 is 1 and control is as `Unused` says.
+X5 (layer x2) First. Before: First held Rest.one, all that is left of the turn. Now it holds Way and Fixed.enough, how the module came here, and rest of lanes_x2_rest.bend makes the other from it. Asked has the status 6 too, with Stuck: a program whose turn ends with no result.
+X6 THE PROGRAM CHANGES, a little. Boot.out of Build/group.bend asks for the pages of the whole slice of the first lane (Slice.pages), and no more for those of its frames alone.
+    Why  The state behind a call speaks of the slice of the first lane (S.View.of(.., 0n, two, ..)). Counterexample: a program without forks, or a driver that refuses the pages for all lanes, and a largest function of 253 or 254 values. Control then has one page, 16384 words, and the slice ends at 16448 or 16512.
+    What Only programs with 253 or 254 values in their largest function ask for one more page (64 KB) at the start. All others compile to the same words as before.
+    The module never touched words past its frames, so the old program was right. The text of the state was not.
+X7 So.Begins (lanes_solo.bend) has B.Memory too. So.Early.at: at the first call it says Early.came, which is B.Came of the slice, with Roomy (control has this slice) and B.Memory. Before it said B.Came of all buffers, which have another size than a slice. Came of lanes_solo_early.bend also has that the word Wait.wide is 0.
+X8 Ca.Next.law (lanes_solo_call.bend, open): a turn behind a call leaves the word Wait.wide as it was (Wide). Only Boot.out writes it. Without it Unused of lanes_x2.bend could not go over a dispatch.

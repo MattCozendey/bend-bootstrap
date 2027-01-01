@@ -630,6 +630,10 @@ def Book.bodies(rs: List<&2, Nt.Fun>, ds: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> Lis
 def Slices.pages(+n: U32) -> U32:
   U32.inc(U32.shrn(U32.mul(Gr.Lanes(), U32.add(257, U32.mul(64, n))), 14n))
 
+# the pages of control for the slice of the first lane alone, with frames of n words
+def Slice.pages(+n: U32) -> U32:
+  U32.inc(U32.shrn(U32.add(255, U32.mul(64, n)), 14n))
+
 # as in ../Link/impl.bend, where a program ends that does not get what one lane needs. n: the pages of control for one lane.
 # Then it asks for the slices of the others, goes on with any answer, and keeps for ../Machine/group.bend whether it got them. A program
 # without forks asks for none. The last two instructions of turn are the jump to the program, and the end without memory
@@ -741,7 +745,7 @@ def Bodies.bulk(bs: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
 def Program.code.go(ok: Bool, forks: Bool, +bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
   match ok:
     case True{}:
-      Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Lk.Frames.pages(n), Slices.pages(n), forks), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n),
+      Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Lk.Bodies.code(Con{Collects.body(), Con{Cd.Out.body(Boot.out(Slice.pages(n), Slices.pages(n), forks), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}}, n),
         ws => Lk.Code.fit.in(Code.skip(Code.head(ws)), Lk.Code.limit()))
     case False{}:
       None{}
