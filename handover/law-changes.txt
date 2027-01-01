@@ -1558,3 +1558,10 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
          Frame of lanes_behind_stays.bend: each word that the turn writes in its frames is from 66 on (was: from 64 on).
          By reading both are so: 64 and 65 are the word 0 of the frame 0, which says where its return goes, and no turn gives a value there.
     Also  More.law of lanes_inside_more.bend (open) says more, as Is.Named of lanes_inside_slice.bend and lanes_told_slice.bend have the eleven words too.
+
+L4 THE WORDS OF A CALL (number 17 of the round; proofs only; the program and the frozen laws did not change; the main agent said yes): Way of lanes_limit.bend, so Keeps.law; Task.real and Check.real of lanes_offer_real.bend, so N.All.real and N.Means; Calls and Called of lanes_solo_call.bend; Jump.law of lanes_jump_tasks.bend.
+    old  the run of the program comes to the step of the call c
+    new  also Small(blocks, s, c) of lanes_small.bend: c has no more words than 36 and the words of some state of the run. For the call of a task without an offer of its own (Small.at), the call of a checkpoint, the calls of the solo module, and the call that the way of Keeps.law starts from
+    Why  A step does not name its call. Two calls with one step can have different words, and Limited speaks of the words of the states of the run alone: the collector at c copies the words of c, so the limit of the law does not cover them (handover/worker/limit_false.txt, the fourth counterexample)
+    Jump.law gets one premise more, Jump.words: for the jumps values, gets, alone, again and late the call itself has to be shown small; for the other eleven it is Unit. In the jumps runs, waits and enters a state of the run makes the call, and in the jump passes the call before is small: the proof shows it from that. Its callers today are waits of lanes_leaves_tasks.bend (Unit) and the examples of lanes_jump_shown.bend
+    Who shows it  next, pass and few of lanes_small.bend; the program starts from a call with few words.

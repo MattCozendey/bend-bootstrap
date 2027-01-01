@@ -37,6 +37,8 @@ import ./lanes_all.bend as A
 import ./lanes_far.bend as Fr
 import ./lanes_now.bend as N
 import ./lanes_live.bend as V
+import ./lanes_offer_real.bend as Of
+import ./lanes_small.bend as Sm
 
 def Entries() -> Data:
   List<&2, T.Entry>
@@ -224,6 +226,22 @@ def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
     case Jump.drops{_, _, _, _}:
       Unit
 
+# What a jump asks for the words of its call: where the lanes say nothing of a state that makes the call, or of the value that a frame gets, the call itself has no more words than the run of the program (./lanes_small.bend)
+def Jump.words(k: Jump, +bs: T.Blocks(), +s: Fl.Step) -> Data:
+  match k:
+    case Jump.values{+own, _, +c, +v, _}:
+      Of.Small.at(own, T.Point.call{Ss.Give.call(v, T.Call.frames(c))}, bs, s)
+    case Jump.gets{+own, _, _, _, +r, +fs, _, _, _, +y, _, _}:
+      Of.Small.at(own, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, bs, s)
+    case Jump.alone{_, _, _, _, _, _, +d}:
+      Sm.Small(bs, s, d)
+    case Jump.again{+own, _, _, _, _, _, _, _, +d}:
+      Of.Small.at(own, T.Point.call{d}, bs, s)
+    case Jump.late{_, _, _, _, +r, +fs, _, _, +y, _, _}:
+      Sm.Small(bs, s, Ss.Give.call(y, Nc.Beside.frames(r, fs)))
+    case _:
+      Unit
+
 # What a jump gives
 # -----------------
 
@@ -309,7 +327,7 @@ def Jump.gives(k: Jump, +bs: T.Blocks(), +s: Fl.Step, +xs: A.Tasks(), +ys: A.Tas
 # LAW: AT EACH JUMP THE LANES STILL DO WHAT THE PROGRAM DOES. s: the start of the turn
 def Jump.law() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+k: Jump -> @+xs: A.Tasks() -> @+ys: A.Tasks() -> @+ss: Saids() -> @+ck: Maybe<&2, Ss.Call> ->
-    V.Right(bs, s) -> Means(bs, s, T.All{A.Tasks.at(xs, Jump.task(k), ys), ss, ck}) -> Jump.asks(k, bs, A.Tasks.at(xs, Jump.task(k), ys), ss) -> Jump.gives(k, bs, s, xs, ys, ss, ck)
+    V.Right(bs, s) -> Means(bs, s, T.All{A.Tasks.at(xs, Jump.task(k), ys), ss, ck}) -> Jump.asks(k, bs, A.Tasks.at(xs, Jump.task(k), ys), ss) -> Jump.words(k, bs, s) -> Jump.gives(k, bs, s, xs, ys, ss, ck)
 
 # A stop, the way back and a new checkpoint change all tasks, or none
 # --------------------------------------------------------------------

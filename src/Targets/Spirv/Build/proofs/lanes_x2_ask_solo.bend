@@ -222,7 +222,7 @@ def Begun(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +cs: Mm.Buffers) -> Type:
   Sigma<&2, &1, Ss.Call, c => Sigma<&2, &1, Nat, j => Sigma<&2, &1, Bool, la => At(g, fx, s, cs, c, j, la)>>>
 
 def turned(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +bs: Mm.Buffers,
-  comes: Hp.Ex(Nat, n => {Fl.State.run(n, ps, s) == Ss.Call.step(ps, c) : Fl.Step}), +good: S.Call.suits(ps, c), has: Of.Held(S.Call.frames(c), None{}, ps, s),
+  comes: Hp.Ex(Nat, n => {Fl.State.run(n, ps, s) == Ss.Call.step(ps, c) : Fl.Step}), +good: S.Call.suits(ps, c), has: Of.Root(c, ps, s),
   +room: S.Cells.fine(y, Fi.One(m, x)), +real: Gc.And(N.Cells.real(y, bs, Fi.One(m, x)), Se.Cells.told(n, ms, bs, Fi.One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], y), +pages: N.Spaces.pages([S.Lane{0n, x}], y), +limits: N.Root.limits([S.Lane{0n, x}], y, q, None{}), +rested: N.Rested(y, None{}, 0n, 0, x), +spare: N.Spare.kept(y, m, 0),
   +view: S.View.of(bs, 0n, two, v), +zv: Fi.Zero(128n, v, two), +zbs: Fi.Zero(128n, bs, two), +others: Fi.Silent(63n, bs, two), +loaded: N.Loaded(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, bs), +asks: S.Control.is(bs, 0, 0), runs: Solos(ps, n, y, top, two, ms, c, m, x, v)) ->
   Begun(N.Prog{ps, n, y, top, two, ms}, q, s, bs):
