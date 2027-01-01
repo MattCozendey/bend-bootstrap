@@ -26,7 +26,7 @@ def fits(+us: Re.Tasks(), +l: Nat, h: Gc.And(Ta.In(S.Tasks.owns(Re.Tasks.but(us,
       Wk.but(us, l, List.append(&2, Nat, S.Tasks.owns(Re.Tasks.but(us, l)), S.Tasks.wants(Re.Tasks.but(us, l))), a, b)
 
 def of(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), cs: S.Cells, cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +us: Re.Tasks(), +o: Nat, +said: Re.Nats(), +hw: Gc.Le(wd, 64n), +bk: Wa.Bank(r),
-  +way: Re.Back.fine(l, g, rs, gone, cs, u), +mi: Re.Links.miss(ls), +de: Tk.Dealt(g, N.Other(r), cs, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), +hs: Re.Recs.harmless(rs, List.append(&2, Nat, S.Tasks.owns(Re.Tasks.but(us, l)), S.Tasks.wants(Re.Tasks.but(us, l))), u), a: N.Tasks.now.far(nr, Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, wd}, o, said, cs, u)) ->
+  +way: Gc.Alt(Re.Back.fine(l, g, rs, gone, cs, u), Wk.Owned(Re.Tasks.but(us, l))), +mi: Re.Links.miss(ls), +de: Tk.Dealt(g, N.Other(r), cs, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), +hs: Re.Recs.harmless(rs, List.append(&2, Nat, S.Tasks.owns(Re.Tasks.but(us, l)), S.Tasks.wants(Re.Tasks.but(us, l))), u), a: N.Tasks.now.far(nr, Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, wd}, o, said, cs, u)) ->
   N.Tasks.now.far(nr, Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, wd}, o, said, cs2, w):
   match cs cs2 st way re de a:
     case S.Cells{+m, +shown, +ns, +ss} S.Cells{+k, +shown2, +ns2, +ss2} +st +way +re +de a:
@@ -37,4 +37,10 @@ def of(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: 
 # LAW
 def tasks() -> Tk.Tasks.law():
   +nr => +g => +q => +s => +r => +e => +wd => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +us => +o => +said => ho => +hw => hr => +way => ho2 => +re => +hs => +mi => +de => a =>
-    of(nr, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, st, us, o, said, hw, Ba.bit(r, b => Wa.Bank(b), hr, Inl{{==}}, Inr{{==}}), way, mi, de, re, hs, a)
+    of(nr, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, st, us, o, said, hw, Ba.bit(r, b => Wa.Bank(b), hr, Inl{{==}}, Inr{{==}}), Inl{way}, mi, de, re, hs, a)
+
+# LEMMA: the same when each of these tasks has a record. Then nobody of them is on its way back
+def owned(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +us: Re.Tasks(), +o: Nat, +said: Re.Nats(), +hw: Gc.Le(wd, 64n), hr: S.Yes(U32.is_lt(r, 2)),
+  +ow: Wk.Owned(Re.Tasks.but(us, l)), +mi: Re.Links.miss(ls), +de: Tk.Dealt(g, N.Other(r), cs, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), +hs: Re.Recs.harmless(rs, List.append(&2, Nat, S.Tasks.owns(Re.Tasks.but(us, l)), S.Tasks.wants(Re.Tasks.but(us, l))), u), a: N.Tasks.now.far(nr, Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, wd}, o, said, cs, u)) ->
+  N.Tasks.now.far(nr, Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, wd}, o, said, cs2, w):
+  of(nr, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, st, us, o, said, hw, Ba.bit(r, b => Wa.Bank(b), hr, Inl{{==}}, Inr{{==}}), Inr{ow}, mi, de, re, hs, a)
