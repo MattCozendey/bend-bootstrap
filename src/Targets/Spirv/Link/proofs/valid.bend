@@ -2,18 +2,28 @@
 # =========================
 #
 # As Nt.Program.is_valid, but a code may also use the registers from 12 to 23: those that the runtime of a lane reads (../../../../Compiler/Runtime/lanes.bend). 8 to 11 are the places
-# of the counts of pages, and 15 and 16 those of the words 46 to 49 of control, which no code reads (../../Machine/proofs/may.bend). It may write what it may read: a collection of all of the old space sets 13 and 14. Each program that is valid in Native is valid here (of_native).
+# of the counts of pages, 15 and 16 those of the words 46 to 49 of control, which no code reads (../../Machine/proofs/may.bend), and 18 is the place of Wait.wide of ../../Machine/group.bend. It may write what it may read, but for 12 and 19, where the memory and the watched frames start: only the start of the program sets these. A collection of all of the old space sets 13 and 14. Each program that is valid in Native is valid here (of_native).
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 
-def Reg.is_lane(+i: Nat) -> Bool:
+def Reg.is_near(+i: Nat) -> Bool:
   Bool.or(Nat.is_le(12n, i) && Nat.is_lt(i, 15n), Nat.is_le(17n, i) && Nat.is_lt(i, 24n))
+
+def Reg.is_lane(+i: Nat) -> Bool:
+  Reg.is_near(i) && Bool.not(Nat.is_eq(18n, i))
 
 def Reg.is_valid(+i: Nat) -> Bool:
   Bool.or(Nat.is_lt(i, 8n), Reg.is_lane(i))
+
+# one that a function may write
+def Reg.is_set(+i: Nat) -> Bool:
+  Reg.is_valid(i) && Bool.not(Bool.or(Nat.is_eq(12n, i), Nat.is_eq(19n, i)))
+
+def set.valid(+i: Nat, h: {Reg.is_set(i) == True{} : Bool}) -> {Reg.is_valid(i) == True{} : Bool}:
+  K.and.l(Reg.is_valid(i), Bool.not(Bool.or(Nat.is_eq(12n, i), Nat.is_eq(19n, i))), h)
 
 def Exp.is_valid(e: Nt.Exp, +n: Nat) -> Bool:
   match e:
@@ -68,7 +78,7 @@ def Ins.is_valid(+w: Bool, c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, +ds: List<
     case Nt.Ins.store{a, _, e, c2}:
       Exp.is_valid(a, n) && Exp.is_valid(e, n) && Ins.is_valid(w, c2, n, fs, ds, d)
     case Nt.Ins.set{i, e, c2}:
-      Reg.is_valid(i) && Exp.is_valid(e, n) && Ins.is_valid(w, c2, n, fs, ds, d)
+      Reg.is_set(i) && Exp.is_valid(e, n) && Ins.is_valid(w, c2, n, fs, ds, d)
     case Nt.Ins.put{a, x, e, c2}:
       Exp.is_valid(a, n) && Exp.is_valid(x, n) && Exp.is_valid(e, n) && Ins.is_valid(w, c2, n, fs, ds, d)
     case Nt.Ins.grow{+e, c2}:
@@ -117,7 +127,7 @@ def cases.if(q: Bool, -A: Type, +i: Nat, low: Li.Le(1n+i, 15n) -> A, high: Li.Le
     case True{}:
       low(K.le.trans(1n+i, 8n, 15n, K.lt.le(i, 8n, e), {==}))
     case False{}:
-      cases.lane(Nat.is_le(12n, i) && Nat.is_lt(i, 15n), A, i, low, high, {==}, h)
+      cases.lane(Nat.is_le(12n, i) && Nat.is_lt(i, 15n), A, i, low, high, {==}, K.and.l(Reg.is_near(i), Bool.not(Nat.is_eq(18n, i)), h))
 
 def cases(-A: Type, +i: Nat, h: {Reg.is_valid(i) == True{} : Bool}, low: Li.Le(1n+i, 15n) -> A, high: Li.Le(17n, i) -> Li.Le(1n+i, 24n) -> A) -> A:
   cases.if(Nat.is_lt(i, 8n), A, i, low, high, {==}, h)
@@ -134,17 +144,77 @@ def sides.if(q: Bool, -A: Type, +i: Nat, low: Li.Le(1n+i, 8n) -> A, high: Li.Le(
     case True{}:
       low(K.lt.le(i, 8n, e))
     case False{}:
-      sides.lane(Nat.is_le(12n, i) && Nat.is_lt(i, 15n), A, i, high, {==}, h)
+      sides.lane(Nat.is_le(12n, i) && Nat.is_lt(i, 15n), A, i, high, {==}, K.and.l(Reg.is_near(i), Bool.not(Nat.is_eq(18n, i)), h))
 
 # below the gap, or behind it
 def sides(-A: Type, +i: Nat, h: {Reg.is_valid(i) == True{} : Bool}, low: Li.Le(1n+i, 8n) -> A, high: Li.Le(12n, i) -> Li.Le(1n+i, 24n) -> A) -> A:
   sides.if(Nat.is_lt(i, 8n), A, i, low, high, {==}, h)
+
+def no.wide(q: Bool, h: {Bool.not(q) == True{} : Bool}) -> {q == False{} : Bool}:
+  match q:
+    case True{}:
+      K.ff({True{} == False{} : Bool}, h)
+    case False{}:
+      {==}
+
+def under.wide(i: Nat, h: {Nat.is_lt(i, 8n) == True{} : Bool}) -> {Nat.is_eq(18n, i) == False{} : Bool}:
+  match i:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n+p:
+      K.lt.zero({Nat.is_eq(10n, p) == False{} : Bool}, p, h)
+
+def not.wide.if(q: Bool, +i: Nat, +e: {Nat.is_lt(i, 8n) == q : Bool}, h: {Bool.or(q, Reg.is_lane(i)) == True{} : Bool}) -> {Nat.is_eq(18n, i) == False{} : Bool}:
+  match q:
+    case True{}:
+      under.wide(i, e)
+    case False{}:
+      no.wide(Nat.is_eq(18n, i), K.and.r(Reg.is_near(i), Bool.not(Nat.is_eq(18n, i)), h))
+
+# the register 18 holds the word Wait.wide of ../../Machine/group.bend: no code of a function touches it
+def not.wide(+i: Nat, h: {Reg.is_valid(i) == True{} : Bool}) -> {Nat.is_eq(18n, i) == False{} : Bool}:
+  not.wide.if(Nat.is_lt(i, 8n), i, {==}, h)
 
 def small(+i: Nat, h: {Reg.is_valid(i) == True{} : Bool}) -> Li.Le(1n+i, 24n):
   cases(Li.Le(1n+i, 24n), i, h, l => K.le.trans(1n+i, 15n, 24n, l, {==}), _ => l => l)
 
 # Each program that is valid in Native is valid here
 # --------------------------------------------------
+
+def reg.set(i: Nat, h: {Nat.is_lt(i, 8n) == True{} : Bool}) -> {Reg.is_set(i) == True{} : Bool}:
+  match i:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n:
+      {==}
+    case 8n+p:
+      K.lt.zero({Reg.is_set(8n+p) == True{} : Bool}, p, h)
 
 def reg.of(q: Bool, +i: Nat, h: {q == True{} : Bool}) -> {Bool.or(q, Reg.is_lane(i)) == True{} : Bool}:
   match q:
@@ -194,7 +264,7 @@ def ins(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, 
     case Nt.Ins.store{+a, _, +e, +c2} +h0:
       K.and.i(Exp.is_valid(a, n) && Exp.is_valid(e, n), Ins.is_valid(True{}, c2, n, fs, ds, d), K.and.i(Exp.is_valid(a, n), Exp.is_valid(e, n), exp(a, n, K.and.l(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0))), exp(e, n, K.and.r(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))), ins(c2, n, fs, ds, d, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))
     case Nt.Ins.set{+i, +e, +c2} +h0:
-      K.and.i(Reg.is_valid(i) && Exp.is_valid(e, n), Ins.is_valid(True{}, c2, n, fs, ds, d), K.and.i(Reg.is_valid(i), Exp.is_valid(e, n), reg.of(Nat.is_lt(i, 8n), i, K.and.l(Nat.is_lt(i, 8n), Nt.Exp.is_valid(e, n), K.and.l(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0))), exp(e, n, K.and.r(Nat.is_lt(i, 8n), Nt.Exp.is_valid(e, n), K.and.l(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))), ins(c2, n, fs, ds, d, K.and.r(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))
+      K.and.i(Reg.is_set(i) && Exp.is_valid(e, n), Ins.is_valid(True{}, c2, n, fs, ds, d), K.and.i(Reg.is_set(i), Exp.is_valid(e, n), reg.set(i, K.and.l(Nat.is_lt(i, 8n), Nt.Exp.is_valid(e, n), K.and.l(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0))), exp(e, n, K.and.r(Nat.is_lt(i, 8n), Nt.Exp.is_valid(e, n), K.and.l(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))), ins(c2, n, fs, ds, d, K.and.r(Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))
     case Nt.Ins.put{+a, +x, +e, +c2} +h0:
       K.and.i(Exp.is_valid(a, n) && Exp.is_valid(x, n) && Exp.is_valid(e, n), Ins.is_valid(True{}, c2, n, fs, ds, d), K.and.i(Exp.is_valid(a, n) && Exp.is_valid(x, n), Exp.is_valid(e, n), K.and.i(Exp.is_valid(a, n), Exp.is_valid(x, n), exp(a, n, K.and.l(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(x, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))), exp(x, n, K.and.r(Nt.Exp.is_valid(a, n), Nt.Exp.is_valid(x, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0))))), exp(e, n, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(e, n), K.and.l(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))), ins(c2, n, fs, ds, d, K.and.r(Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n), Nt.Ins.is_valid(c2, n, fs, ds, d), h0)))
     case Nt.Ins.grow{+e, +c2} +h0:

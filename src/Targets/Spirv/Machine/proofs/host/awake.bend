@@ -1,5 +1,6 @@
 import Base
 import ../../../../../Shared/proofs/kit.bend as K
+import ../starts.bend as Be
 import ../../../Model/impl.bend as Sv
 import ../../../Model/shared/memory.bend as Mm
 import ../../../../../Shared/proofs/nat.bend as N
@@ -205,6 +206,18 @@ def going.begins.both(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +al
 
 def going.begins(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +q: {Su.is.none(qs) == True{} : Bool}, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: Tr.step_Turns(two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2)) -> At(Su.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
   K.p2.fst(At(Su.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs), {Su.Step(c, most) == Su.Free(c, most) : Md.Cfg}, going.begins.of(b, c, left, two, pc, fp, alt, sp, acc, m, pc2, fp2, alt2, sp2, acc2, m2, ts, gs, xs, qs, most, q, u, t))
+
+# LAW: for a turn of the start of a program
+def going.start.of(b: Nat, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: Be.step_Turns(two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2)) -> K.P2(At(Su.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs), {Su.Step(c, most) == Su.Free(c, most) : Md.Cfg}):
+  match b u:
+    case 0n Tuple{_, h}:
+      K.ff(K.P2(At(Su.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs), {Su.Step(c, most) == Su.Free(c, most) : Md.Cfg}), h)
+    case 1n++p Tuple{l, h}:
+      +v = Ac.act.start(c, left, two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2, p, Md.Rest{ts, gs, xs, qs}, most, l, t, Unit{})
+      (going.if(U32.is_ne(left, 0), Su.Step(c, most), left, two, pc2, fp2, alt2, sp2, acc2, m2, p, ts, gs, xs, qs, {==}, h, K.p2.fst(Li.Live(Su.Step(c, most), Ac.After(left, two, False{}, pc2, fp2, alt2, sp2, acc2, m2), p, Md.Rest{ts, gs, xs, qs}), {Su.Step(c, most) == Su.Free(c, most) : Md.Cfg}, v)), K.p2.snd(Li.Live(Su.Step(c, most), Ac.After(left, two, False{}, pc2, fp2, alt2, sp2, acc2, m2), p, Md.Rest{ts, gs, xs, qs}), {Su.Step(c, most) == Su.Free(c, most) : Md.Cfg}, v))
+
+def going.start(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: Be.step_Turns(two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2)) -> At(Su.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
+  K.p2.fst(At(Su.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs), {Su.Step(c, most) == Su.Free(c, most) : Md.Cfg}, going.start.of(b, c, left, two, pc, fp, alt, sp, acc, m, pc2, fp2, alt2, sp2, acc2, m2, ts, gs, xs, qs, most, u, t))
 
 # A turn that reads the word 34, when the host gives only what the program asks for
 # ---------------------------------------------------------------------------------

@@ -52,11 +52,11 @@ def Returns(+n: Lr.Nums, +two: Nat, z: S.Cpu, +u: Mm.Buffers, +w: Nt.Wd) -> Data
       Hp.Ex(Gt.Vars(), xs => Hp.Ex(U32, lo => Hp.Ex(U32, hi => Gc.And({sp == 1 : U32}, Gc.And(Gt.Runs(Ks.Turn.head(), 0, 0, S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two)), u, xs, u),
         Gc.And(Mr.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, u, 69), Gc.And(Mr.Is(Ma.X(), xs, u, lo), Gc.And(Mr.Is(Ma.XH(), xs, u, hi), Lr.Is(n, w, lo, hi)))))))))
 
-# where the machine is at the end r
+# where the machine is at the end r. Before a return the lane asks for nothing: the turn that comes next does that return
 def Quits(+n: Lr.Nums, +two: Nat, +z: S.Cpu, +u: Mm.Buffers, r: Nt.Res) -> Data:
   match r:
     case Nt.Res.ret{+w, _}:
-      Returns(n, two, z, u, w)
+      Gc.And(S.Control.is(u, 0, 0), Returns(n, two, z, u, w))
     case Nt.Res.trap{}:
       {Me.Read(u, 0, 0) == Some{6} : Maybe<&2, U32>}
     case _:
