@@ -146,9 +146,9 @@ def Own.is(+more: Vars(), +i: U32, +x: U32) -> Data:
 def Calm.mode(+m: U32) -> Data:
   Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32})
 
-# In the mode new a dispatch begins with 2 in Late.var, when the first lane has registers: then it looks for forks at its next jump with a frame, when it has a turn more
+# In the mode new a dispatch begins with 2 in Late.var, when the first lane has registers: then it looks for forks at its next jump with a frame, when it has a turn more. Top ran right behind it: nothing is ready, and it watches no frame
 def Looks(+m: U32, +more: Vars()) -> Data:
-  Gc.And({m == G.Mode.new() : U32}, Own.is(more, G.Late.var(), 2))
+  Gc.And({m == G.Mode.new() : U32}, Gc.And(Own.is(more, G.Late.var(), 2), Gc.And(Own.is(more, G.Ready(), 0), Gc.And(Own.is(more, G.Phase(), 0), Own.is(more, G.Watch(), 4294967295)))))
 
 # the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode m. It knows how many lanes there are: each jump asks for that
 def Idle(+two: Nat, +m: U32, +more: Vars()) -> Data:
@@ -232,6 +232,10 @@ def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
 def Regs.there(+v: Mm.Buffers) -> Data:
   Hp.Ex(U32, a => Gc.And(S.Control.is(v, G.Reg.start(), a), {U32.is_eq(a, 0) == False{} : Bool}))
 
+# While the word 34 may be old, the first lane has not found that it is short in this turn: At.short is not 1, or the word 34 is the number of pages
+def Short.exact(+two: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, p => Gc.And(S.Link.is(v, two, G.At.short(), p), Gc.Alt({U32.is_eq(p, 1) == False{} : Bool}, N.Pages.exact(v))))
+
 # In the first module no lane wants memory for the others, so behind a call, where the program has asked nothing, the host gives none: no turn reads what it writes there
 def Mute(plain: Bool, +two: Nat, +v0: Mm.Buffers, +v: Mm.Buffers) -> Data:
   match plain:
@@ -247,7 +251,7 @@ def Fives(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers) -> Data:
 
 # the way goes to e
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Mm.Buffers, e => Gc.And(Fives(N.Prog.two(g), e, v), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Mute(plain, N.Prog.two(g), v0, e)), Qu.Track(r, N.Prog.two(g), z0, v0, z, e, hs))))))) & Arrives(g, fx, s, z0, v0)>>
+  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Gc.And(Regs.there(v), Short.exact(N.Prog.two(g), v)))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Mm.Buffers, e => Gc.And(Fives(N.Prog.two(g), e, v), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Mute(plain, N.Prog.two(g), v0, e)), Qu.Track(r, N.Prog.two(g), z0, v0, z, e, hs))))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------
@@ -404,7 +408,7 @@ def Memory(+v: Mm.Buffers) -> Data:
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Link.is(v, two, 17, 0), Gc.And(S.Link.is(v, two, 20, 0), Gc.And(S.Link.is(v, two, 21, 0), Gc.And(S.Link.is(v, two, 44, 0), S.Link.is(v, two, 45, 0))))),
     Gc.And(Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), 0), S.Link.is(v, two, G.At.echo(), 0)), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), Calm.mode(m))), Gc.And(S.Link.is(v, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, N.Epoch.end()))))),
-      Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), Gc.And(S.Link.is(v, two, G.At.last(), 0), Gc.And(S.Link.is(v, two, G.At.used(), 0), S.Link.is(v, two, G.At.away.now(), 0))))))))
+      Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), Gc.And(S.Link.is(v, two, G.At.last(), 0), Gc.And(S.Link.is(v, two, G.At.used(), 0), Gc.And(S.Link.is(v, two, G.At.away.now(), 0), N.Less.now(v, two)))))))))
 
 # the word 4 says how many pages the buffer b has, fewer than 2^16: the answer of the host
 def Pages.said(+v: Mm.Buffers, +b: U32) -> Data:
@@ -478,8 +482,8 @@ def Code.of(t: N.Turn, +bs: Mm.Buffers) -> Data:
 def Turn.law() -> Type:
   @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+k: Nat -> @+h: Driver -> @+o: Says -> @+xs: Md.Bytes() -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+c: Ln.Code -> @+r: Nat -> @+order: List<&2, Nat> ->
     M.Right(t) -> Gc.Le(1n, w0) -> Boots(True{}, k, h, o, M.Turn.last(t, w0), xs, bs) -> M.Few(M.Turn.two(t), Mm.Buffers.settle(bs)) -> Code.of(t, Mm.Buffers.settle(bs)) -> M.Fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs)) -> M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)) ->
-      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>} & N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) &
-        Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, h, o, t, xs, u)>), (Sigma<U32, e => {o == Says.has{} : Says} & La.Ends(M.Turn.next(t, e), u)>)>>
+      Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & Sizes(bs, u) & {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>} & N.Question.words(Mm.Buffers.settle(u), M.Turn.two(t)) &
+        Either<(Sigma<Nat, j => S.Yes(Nat.is_lt(j, k)) & Boots(False{}, j, h, o, t, xs, u)>), (N.Question.now(Mm.Buffers.settle(u), M.Turn.two(t)) & Sigma<U32, e => {o == Says.has{} : Says} & La.Ends(M.Turn.next(t, e), u)>)>>
 
 # What the host does with the status q, as Serve of ../../Machine/proofs/host/model.bend: the buffers for the next dispatch, the end of the run, or what the specs do not define
 type Served.to is Data:

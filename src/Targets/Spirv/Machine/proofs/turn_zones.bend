@@ -5,6 +5,7 @@
 # 2 is where the links are, 5 the size of the program, 8 where the counts start, 9 and 10 the two frames, 11 and 12 where the value goes in them, and 13 and 14 the words of these places.
 
 import Base
+import ../../../../Shared/proofs/kit.bend as K
 import ../../Shader/impl.bend as Sh
 import ../group.bend as G
 import ../impl.bend as Ma
@@ -67,11 +68,26 @@ def Plain.side() -> Kn.Side:
 def Wrong.side() -> Kn.Side:
   Side([Kn.Rule{10, [15], 0, [11], 0, [], 0}], [Kn.Cell{[16], 0, Ik.Sym(15)}])
 
-def Vars(+b: Bool, +code: U32, +x: Kn.Fact) -> List<&2, Kn.Var>:
-  [Kn.Var{G.On(), Fk.Num(1)}, Kn.Var{G.Base(), Fk.Num(0)}, Kn.Var{G.Me(), Fk.Num(0)}, Kn.Var{G.Bank(), Fk.Num(Fk.Bit(b))}, Kn.Var{G.Rel(), Ik.Sym(2)}, Kn.Var{Ma.Two(), Ik.Sym(5)}, Kn.Var{G.Fail(), Fk.Num(0)}, Kn.Var{G.Goes(), Fk.Num(0)}, Kn.Var{G.Again(), Fk.Num(0)}, Kn.Var{Ma.Run(), Fk.Num(1)}, Kn.Var{G.Stage(), Fk.Num(0)}, Kn.Var{G.Ent(), Kn.Fact.one{Nil{}, [0, 1, 2, 3, 4, 5, 6, 7, 8]}}, Kn.Var{Ma.Fp(), Ik.Sym(9)}, Kn.Var{Ma.Alt(), Ik.Sym(10)}, Kn.Var{Ma.To(), Ik.Sym(9)}, Kn.Var{Ma.PD(), Ik.Sym(11)}, Kn.Var{Ma.PE(), Ik.Sym(12)}, Kn.Var{Ma.Many.var(), Fk.Num(0)}, Kn.Var{Ma.Code(), Fk.Num(code)}, Kn.Var{Ma.XL(), x}, Kn.Var{G.Late.var(), No()}, Kn.Var{G.Wish(), No()}, Kn.Var{G.Flat(), No()}, Kn.Var{G.Taken(), No()}, Kn.Var{G.T2(), No()}, Kn.Var{G.U0(), No()}, Kn.Var{G.Watch(), No()}, Kn.Var{G.Fc(), No()}, Kn.Var{G.T(), No()}, Kn.Var{G.J(), No()}, Kn.Var{G.Aside(), No()}, Kn.Var{G.CH(), No()}, Kn.Var{G.CL(), No()}, Kn.Var{G.GL(), No()}, Kn.Var{G.GH(), No()}, Kn.Var{G.KL(), No()}, Kn.Var{G.KH(), No()}, Kn.Var{G.KF(), No()}, Kn.Var{G.Mode(), No()}, Kn.Var{G.Join(), No()}, Kn.Var{G.Ripe(), No()}, Kn.Var{G.Spec(), No()}, Kn.Var{G.Ready(), No()}, Kn.Var{G.Early.var(), No()}, Kn.Var{G.Came(), No()}, Kn.Var{G.Phase(), No()}, Kn.Var{G.Stop(), No()}, Kn.Var{G.Aged(), No()}, Kn.Var{G.Allowed(), No()}, Kn.Var{G.Piece(), No()}, Kn.Var{G.Lo(), No()}, Kn.Var{Ma.U(), No()}, Kn.Var{Ma.W(), No()}, Kn.Var{Ma.Next(), No()}, Kn.Var{Ma.Sp(), No()}, Kn.Var{Ma.Acc(), No()}, Kn.Var{Ma.YL(), No()}, Kn.Var{Ma.XHi(), No()}, Kn.Var{Ma.YHi(), No()}, Kn.Var{Ma.RL(), No()}, Kn.Var{Ma.RH(), No()}, Kn.Var{Ma.Ok(), No()}]
+# how many entries the lane has
+def Few() -> Kn.Fact:
+  Kn.Fact.one{Nil{}, [0, 1, 2, 3, 4, 5, 6, 7, 8]}
 
+def Most() -> Kn.Fact:
+  Kn.Fact.one{Nil{}, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]}
+
+# en: its entries, ph: the phase of the last one, and whether the next jump is the call beside
+def Vars(+b: Bool, +code: U32, +x: Kn.Fact, +en: Kn.Fact, +ph: Kn.Fact) -> List<&2, Kn.Var>:
+  [Kn.Var{G.On(), Fk.Num(1)}, Kn.Var{G.Base(), Fk.Num(0)}, Kn.Var{G.Me(), Fk.Num(0)}, Kn.Var{G.Bank(), Fk.Num(Fk.Bit(b))}, Kn.Var{G.Rel(), Ik.Sym(2)}, Kn.Var{Ma.Two(), Ik.Sym(5)}, Kn.Var{G.Fail(), Fk.Num(0)}, Kn.Var{G.Goes(), Fk.Num(0)}, Kn.Var{G.Again(), Fk.Num(0)}, Kn.Var{Ma.Run(), Fk.Num(1)}, Kn.Var{G.Stage(), Fk.Num(0)}, Kn.Var{G.Ent(), en}, Kn.Var{Ma.Fp(), Ik.Sym(9)}, Kn.Var{Ma.Alt(), Ik.Sym(10)}, Kn.Var{Ma.To(), Ik.Sym(9)}, Kn.Var{Ma.PD(), Ik.Sym(11)}, Kn.Var{Ma.PE(), Ik.Sym(12)}, Kn.Var{Ma.Many.var(), Fk.Num(0)}, Kn.Var{Ma.Code(), Fk.Num(code)}, Kn.Var{Ma.XL(), x}, Kn.Var{G.Late.var(), No()}, Kn.Var{G.Wish(), No()}, Kn.Var{G.Flat(), No()}, Kn.Var{G.Taken(), No()}, Kn.Var{G.T2(), No()}, Kn.Var{G.U0(), No()}, Kn.Var{G.Watch(), No()}, Kn.Var{G.Fc(), No()}, Kn.Var{G.T(), No()}, Kn.Var{G.J(), No()}, Kn.Var{G.Aside(), No()}, Kn.Var{G.CH(), No()}, Kn.Var{G.CL(), No()}, Kn.Var{G.GL(), No()}, Kn.Var{G.GH(), No()}, Kn.Var{G.KL(), No()}, Kn.Var{G.KH(), No()}, Kn.Var{G.KF(), No()}, Kn.Var{G.Mode(), No()}, Kn.Var{G.Join(), ph}, Kn.Var{G.Ripe(), No()}, Kn.Var{G.Spec(), No()}, Kn.Var{G.Ready(), No()}, Kn.Var{G.Early.var(), No()}, Kn.Var{G.Came(), No()}, Kn.Var{G.Phase(), ph}, Kn.Var{G.Stop(), No()}, Kn.Var{G.Aged(), No()}, Kn.Var{G.Allowed(), No()}, Kn.Var{G.Piece(), No()}, Kn.Var{G.Lo(), No()}, Kn.Var{Ma.U(), No()}, Kn.Var{Ma.W(), No()}, Kn.Var{Ma.Next(), No()}, Kn.Var{Ma.Sp(), No()}, Kn.Var{Ma.Acc(), No()}, Kn.Var{Ma.YL(), No()}, Kn.Var{Ma.XHi(), No()}, Kn.Var{Ma.YHi(), No()}, Kn.Var{Ma.RL(), No()}, Kn.Var{Ma.RH(), No()}, Kn.Var{Ma.Ok(), No()}]
+
+# The first lane has at most 8 entries, or it offers none of the last ones: then the last one has no phase, and no call beside waits
 def Env(+b: Bool, +code: U32, +x: Kn.Fact) -> Kn.Env:
-  Kn.Env{Vars(b, code, x), Nil{}}
+  Kn.Env{Vars(b, code, x, Few(), No()), Nil{}}
+
+def Env.more(+b: Bool, +code: U32, +x: Kn.Fact) -> Kn.Env:
+  Kn.Env{Vars(b, code, x, Most(), Fk.Num(0)), Nil{}}
+
+def Envs(+b: Bool, +code: U32, +x: Kn.Fact) -> Kp.Envs():
+  [Env(b, code, x), Env.more(b, code, x)]
 
 def W(+ks: Us(), +lo: U32, +n: U32) -> Km.Zone:
   Km.Zone{True{}, ks, lo, n}
@@ -97,133 +113,137 @@ def Code.of(+m: Bool, +o: Ma.Op) -> U32:
   Bool.pick(U32, m, U32.add(Ma.Op.number(o), 128), Ma.Op.number(o))
 
 # c is the code of the operation with the number n
-def Roads(+c: Sh.Code, +n: U32, +b: Bool, +code: U32, +x: Kn.Fact, +sd: Kn.Side, +zs: Km.Zones()) -> Kp.Ends():
-  Maybe.bind(&2, Kp.Envs(), Kp.Envs(), Kr.Code.roads(c, n, n, [Env(b, code, x)], Fk.Fars(), sd, Keeps(), 0, zs), +qs => Kr.Code.roads(Tail(), 0, 0, qs, Fk.Fars(), sd, Keeps(), 0, zs))
+def Roads(+c: Sh.Code, +n: U32, +p: Kn.Env, +sd: Kn.Side, +zs: Km.Zones()) -> Kp.Ends():
+  Maybe.bind(&2, Kp.Envs(), Kp.Envs(), Kr.Code.roads(c, n, n, [p], Fk.Fars(), sd, Keeps(), 0, zs), +qs => Kr.Code.roads(Tail(), 0, 0, qs, Fk.Fars(), sd, Keeps(), 0, zs))
+
+# each of the two by itself: together the ways of both would be one, which knows less
+def Fairs(+c: Sh.Code, +n: U32, +b: Bool, +code: U32, +x: Kn.Fact, +sd: Kn.Side, +zs: Km.Zones()) -> Data:
+  K.P2(Yes(Maybe.is_some(&2, Kp.Envs(), Roads(c, n, Env(b, code, x), sd, zs))), Yes(Maybe.is_some(&2, Kp.Envs(), Roads(c, n, Env.more(b, code, x), sd, zs))))
 
 def Fair(+o: Ma.Op, +c: Sh.Code, +b: Bool, +m: Bool, +x: Kn.Fact, +sd: Kn.Side, +zs: Km.Zones()) -> Data:
-  Yes(Maybe.is_some(&2, Kp.Envs(), Roads(c, Ma.Op.number(o), b, Code.of(m, o), x, sd, zs)))
+  Fairs(c, Ma.Op.number(o), b, Code.of(m, o), x, sd, zs)
 
 def at.jump_one(b: Bool, m: Bool) -> Fair(Ma.Op.jump_one{}, G.Group.op(Ma.Op.jump_one{}), b, m, No(), Plain.side(), Zones(b, [W([14], 0, 2)])):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.jump_two(b: Bool, m: Bool) -> Fair(Ma.Op.jump_two{}, G.Group.op(Ma.Op.jump_two{}), b, m, No(), Plain.side(), Zones(b, [W([14], 0, 4)])):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.new(b: Bool, m: Bool) -> Fair(Ma.Op.new{}, G.Group.op(Ma.Op.new{}), b, m, No(), Plain.side(), Zones(b, [W([13], 0, 2)])):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.go(b: Bool, m: Bool) -> Fair(Ma.Op.go{}, G.Group.op(Ma.Op.go{}), b, m, No(), Plain.side(), Zones(b, Nil{})):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.store(b: Bool, m: Bool) -> Fair(Ma.Op.store{}, G.Group.op(Ma.Op.store{}), b, m, No(), Plain.side(), Zones(b, Nil{})):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.put(b: Bool, m: Bool) -> Fair(Ma.Op.put{}, G.Group.op(Ma.Op.put{}), b, m, No(), Plain.side(), Zones(b, Nil{})):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.flat_get(b: Bool, m: Bool) -> Fair(Ma.Op.flat_get{}, G.Group.op(Ma.Op.flat_get{}), b, m, No(), Plain.side(), Zones(b, [W([13], 0, 2)])):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.flat_set(b: Bool, m: Bool) -> Fair(Ma.Op.flat_set{}, G.Group.op(Ma.Op.flat_set{}), b, m, No(), Plain.side(), Zones(b, Nil{})):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.host(b: Bool, m: Bool) -> Fair(Ma.Op.host{}, G.Group.op(Ma.Op.host{}), b, m, No(), Plain.side(), Zones(b, Nil{})):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})
 
 def at.goto_one(b: Bool) -> Fair(Ma.Op.goto_one{}, G.Group.op(Ma.Op.goto_one{}), b, False{}, No(), Plain.side(), Zones(b, [W([14], 0, 2)])):
   match b:
     case True{}:
-      {==}
+      ({==}, {==})
     case False{}:
-      {==}
+      ({==}, {==})
 
 def at.wrong(b: Bool) -> Fair(Ma.Op.goto_one{}, G.Group.op(Ma.Op.goto_one{}), b, False{}, Ik.Sym(16), Wrong.side(), Zones(b, Nil{})):
   match b:
     case True{}:
-      {==}
+      ({==}, {==})
     case False{}:
-      {==}
+      ({==}, {==})
 
 
 def at.return(b: Bool, m: Bool) -> Fair(Ma.Op.return{}, Return(), b, m, No(), Side(Nil{}, Nil{}), Zones(b, Nil{})):
   match b m:
     case True{} True{}:
-      {==}
+      ({==}, {==})
     case True{} False{}:
-      {==}
+      ({==}, {==})
     case False{} True{}:
-      {==}
+      ({==}, {==})
     case False{} False{}:
-      {==}
+      ({==}, {==})

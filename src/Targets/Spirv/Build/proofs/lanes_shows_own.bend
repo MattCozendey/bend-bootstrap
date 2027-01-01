@@ -38,6 +38,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ssp
 import ./lanes_holds.bend as H
 import ./lanes_records.bend as Rs
+import ./lanes_shows_given.bend as Gv
 import ./lanes_shows_task.bend as Ta
 import ./lanes_shows_links.bend as Lk
 import ./lanes_shows_entries.bend as En
@@ -147,11 +148,11 @@ def words(+own0: Maybe<&2, S.Own>, +c: Ssp.Call, +w: Nt.Wd, +es: Ta.Entries(), +
   +k: Rl.Links(Sl.Slice.links(two)), +l: Gc.Le(Nat.add(j, Rl.Count(Rl.Ones(xs))), 8n), +le: Gc.Le(Nat.add(S.Own.count(own0), Ta.Len(Ta.Es(es, xs, a))), 8n), +fits: Pc.Fits(Nw.Task.count(own0, es, Ta.All(xs, zs))), +f: Ta.Full(Nat.add(S.Own.count(own0), Ta.Len(Ta.Es(es, xs, a))), zs),
   +t0: St.There(Shc.Shown(b, q, g, t, mb, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, Rs.All(Rl.Ones(xs), Gr.U(Sl.Slice.links(two)), Gr.U(j), a, cs)), bs),
   +t1: St.There(Done(b, q, g, t, mb, b3, b0, Sl.Slice.links(two), hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ent, ent, join, spec, fc, ready, Rs.All(Rl.Ones(xs), Gr.U(Sl.Slice.links(two)), Gr.U(j), a, cs)), bs),
-  +ho: Owns(own0, cs, bs, Sl.Slice.links(two)), +he: Rl.Offers(es, cs, bs, Sl.Slice.links(two), Gr.U(Rl.Rec(S.Own.count(own0)))), +u20: S.Link.is(u, two, 20, ent), +mk: Ta.Marks(S.Own.count(own0), Ta.Es(es, xs, a), fc),
+  +ho: Owns(own0, cs, bs, Sl.Slice.links(two)), +he: Rl.Offers(es, cs, bs, Sl.Slice.links(two), Gr.U(Rl.Rec(S.Own.count(own0)))), +u20: S.Link.is(u, two, 20, ent), +u21: S.Link.is(u, two, 21, join), +mk: Ta.Marks(S.Own.count(own0), Ta.Es(es, xs, a), fc),
   jn: S.Link.is(St.After(Done(b, q, g, t, mb, b3, b0, Sl.Slice.links(two), hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ent, ent, join, spec, fc, ready, Rs.All(Rl.Ones(xs), Gr.U(Sl.Slice.links(two)), Gr.U(j), a, cs)), bs), two, 21, join) ->
     Nw.Join.now(St.After(Done(b, q, g, t, mb, b3, b0, Sl.Slice.links(two), hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ent, ent, join, spec, fc, ready, Rs.All(Rl.Ones(xs), Gr.U(Sl.Slice.links(two)), Gr.U(j), a, cs)), bs), two, c, S.Call.is_own(own0, c), S.Watched.own(own0, S.Call.is_own(own0, c), S.Watched.entries(es, S.Watched.noted(Ta.All(xs, zs))))),
   room: Nw.Room.now(mm, s2, Nw.Task.count(own0, es, Ta.All(xs, zs))), watch: Nw.Watched.at(S.Watched.own(own0, S.Call.is_own(own0, c), S.Watched.entries(es, S.Watched.noted(Ta.All(xs, zs)))), mm, S.Space.lay(s2), shown2, S.Space.watch(s2, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c))),
-  h: Nw.Task.words(own0, c, w, es, Ta.All(xs, zs), Nil{}, u, two, S.Cells{m, shown, notes, ss}, s)) ->
+  +h: Nw.Task.words(own0, c, w, es, Ta.All(xs, zs), Nil{}, u, two, S.Cells{m, shown, notes, ss}, s)) ->
   Nw.Task.words(own0, c, w, Ta.Es(es, xs, a), zs, Nil{}, St.After(Done(b, q, g, t, mb, b3, b0, Sl.Slice.links(two), hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ent, ent, join, spec, fc, ready, Rs.All(Rl.Ones(xs), Gr.U(Sl.Slice.links(two)), Gr.U(j), a, cs)), bs), two, S.Cells{mm, shown2, notes2, ss2}, s2):
   +lk = Sl.Slice.links(two)
   +o = S.Own.count(own0)
@@ -165,4 +166,4 @@ def words(+own0: Maybe<&2, S.Own>, +c: Ssp.Call, +w: Nt.Wd, +es: Ta.Entries(), +
   Ta.words(own0, c, w, es, xs, a, zs, u, v, two, m, mm, shown, shown2, notes, notes2, ss, ss2, s, s2, Equal.trans(Maybe<&2, U32>, S.Link(v, two, 20), Some{ent}, S.Link(u, two, 20), v20, Equal.sym(Maybe<&2, U32>, S.Link(u, two, 20), Some{ent}, u20)), fc, got44(v, Gr.U(lk), ent, ent, join, spec, fc, ready, sx), mk,
     Equal.trans(Maybe<&2, U32>, S.Link(v, two, 45), Some{ent}, S.Link(u, two, 20), v45, Equal.sym(Maybe<&2, U32>, S.Link(u, two, 20), Some{ent}, u20)), le, fits, f,
     own(own0, xs, j, a, b, q, g, t, mb, b3, b0, two, hp, tp, st, lm, nb, pc, fp, alt, sp, acc, ent, ent, join, spec, fc, ready, cs, bs, k, l, (%ej : Gc.Le(o, _); K.le.add(o, Ta.Len(es))), t0, t1, ho),
-    Lk.offers(Ta.Es(es, xs, a), o, 8n, two, c1, bs, v, le, e8, En.entries(es, xs, lk, o, j, a, cs, bs, k, ej, l, he)), jn(got21(v, Gr.U(lk), ent, ent, join, spec, fc, ready, sx)), room, watch, h)
+    Lk.offers(Ta.Es(es, xs, a), o, 8n, two, c1, bs, v, le, e8, En.entries(es, xs, lk, o, j, a, cs, bs, k, ej, l, he)), jn(got21(v, Gr.U(lk), ent, ent, join, spec, fc, ready, sx)), Gv.later(own0, c, w, es, xs, zs, a, u, v, two, S.Cells{m, shown, notes, ss}, s, join, u21, got21(v, Gr.U(lk), ent, ent, join, spec, fc, ready, sx), fits, h), room, watch, h)

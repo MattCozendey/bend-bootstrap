@@ -64,11 +64,11 @@ def size(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Bu
 # What the first lane says of itself
 # ----------------------------------
 
-def zero(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +ep: U32, +said: List<&2, Nat>, +u: Mm.Buffers, +w: Mm.Buffers, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, k: Write(g, l, cs, li, u, w), sa: Lc.Start.now(g, ep, said, cs, u, l, own, e, es), lo: N.Counted(u)) -> Rs.Zero(l, u, w):
-  match l k sa:
-    case 0n Tuple{+k, +mv} sa:
-      (St.status(g, ep, said, cs, u, own, e, es, sa), St.counted(N.Prog.two(g), u, w, mv, size(g, 0n, cs, li, u, w, k), lo))
-    case 1n+_ _ _:
+def zero(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +ep: U32, +said: List<&2, Nat>, +u: Mm.Buffers, +w: Mm.Buffers, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, k: Write(g, l, cs, li, u, w), mo: Ms.Many(l, N.Prog.two(g), u), sa: Lc.Start.now(g, ep, said, cs, u, l, own, e, es), lo: N.Counted(u)) -> Rs.Zero(l, N.Prog.two(g), u, w):
+  match l k mo sa:
+    case 0n Tuple{+k, +mv} mo sa:
+      ((St.status(g, ep, said, cs, u, own, e, es, sa), mo), (St.counted(N.Prog.two(g), u, w, mv, size(g, 0n, cs, li, u, w, k), lo), St.pages(N.Prog.two(g), u, w, mv)))
+    case 1n+_ _ _ _:
       Unit{}
 
 def up(l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, mv: Tt.Moved(two, l, u, w)) -> On.Up(l, u, w):
@@ -186,22 +186,24 @@ def close(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd:
   Jo.far(i, g, q, s, r, e, wd, l, w0, b, w, cs, re, h)
 
 def join(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +kf: {Me.At(U32, C.St.vs(z), G.KF(), 0) == Me.At(U32, C.St.vs(y), G.KF(), 0) : Maybe<&2, U32>},
-  +wr: Write(g, l, cs, li, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u), h: Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs), pl: Lc.Place(g, cl, y), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es)) ->
+  +wr: Write(g, l, cs, li, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u), h: Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs), pl: Gc.And(Lc.Place(g, cl, y), Gc.And(Lc.Live(cl), Lc.Begun(l, Some{i}))), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es)) ->
     Lc.Opens(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), w, z):
   (+k, +mv) = wr
+  (+p0, +lb) = pl
   +a = {Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck) : S.All}
   +kd = {either(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, k, mv, mo, old(g, q, s, r, e, wd, l, w0, a, u, re), sa, h) : Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs)}
-  +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
-  (close(i, g, q, s, r, e, wd, l, w0, a, w, cs, rr, kd), (cs, (kd, (xs, (ys, (ow, (cl, (es, ({==}, (place(g, cl, y, z, kf, pl), St.now(g, e, S.Said.ids(sd), cs, u, w, l, ow, cl, es, mv, sa)))))))))))
+  +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, mo, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
+  (close(i, g, q, s, r, e, wd, l, w0, a, w, cs, rr, kd), (cs, (kd, (xs, (ys, (ow, (cl, (es, ({==}, (place(g, cl, y, z, kf, p0), (lb, St.now(g, e, S.Said.ids(sd), cs, u, w, l, ow, cl, es, mv, sa))))))))))))
 
 def join.at(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +kf: {Me.At(U32, C.St.vs(z), G.KF(), 0) == Me.At(U32, C.St.vs(y), G.KF(), 0) : Maybe<&2, U32>},
-  +wr: Write(g, l, cs, li, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u), h: Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs), pl: Lc.Place(g, cl, y), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es)) ->
+  +wr: Write(g, l, cs, li, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u), h: Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs), pl: Gc.And(Lc.Place(g, cl, y), Gc.And(Lc.Live(cl), Lc.Begun(l, Some{i}))), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es)) ->
     Ln.Opens.at(i, N.Turn{g, q, s, r, e, wd}, l, w0, cs, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), w, z):
   (+k, +mv) = wr
+  (+p0, +lb) = pl
   +a = {Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck) : S.All}
   +kd = {either(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, k, mv, mo, old(g, q, s, r, e, wd, l, w0, a, u, re), sa, h) : Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs)}
-  +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
-  (close(i, g, q, s, r, e, wd, l, w0, a, w, cs, rr, kd), (kd, (xs, (ys, (ow, (cl, (es, ({==}, (place(g, cl, y, z, kf, pl), St.now(g, e, S.Said.ids(sd), cs, u, w, l, ow, cl, es, mv, sa))))))))))
+  +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, mo, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
+  (close(i, g, q, s, r, e, wd, l, w0, a, w, cs, rr, kd), (kd, (xs, (ys, (ow, (cl, (es, ({==}, (place(g, cl, y, z, kf, p0), (lb, St.now(g, e, S.Said.ids(sd), cs, u, w, l, ow, cl, es, mv, sa)))))))))))
 
 # what the lane wrote, for each cells that the state can have
 def Writes(+g: N.Prog, +l: Nat, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers) -> Type:
@@ -221,18 +223,18 @@ def Out.at(+i: N.Far, +t: N.Turn, +l: Nat, +w0: Nat, +cs: S.Cells, +sd: Said(), 
 def opens(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, b: S.All, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +kf: {Me.At(U32, C.St.vs(z), G.KF(), 0) == Me.At(U32, C.St.vs(y), G.KF(), 0) : Maybe<&2, U32>}, wr: Writes(g, l, li, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), h: Lc.Opens(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, b, u, y)) ->
     Lc.Opens(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, b, w, z):
   match b h:
-    case S.All{+ts, +sd, +ck} Tuple{+op, Tuple{+cs, Tuple{+kd, Tuple{+xs, Tuple{+ys, Tuple{+ow, Tuple{+cl, Tuple{+es, Tuple{+eq, Tuple{pl, sa}}}}}}}}}}:
+    case S.All{+ts, +sd, +ck} Tuple{+op, Tuple{+cs, Tuple{+kd, Tuple{+xs, Tuple{+ys, Tuple{+ow, Tuple{+cl, Tuple{+es, Tuple{+eq, Tuple{pl, Tuple{lb, sa}}}}}}}}}}}:
       +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
       +at = {Tl.Tasks.at(xs, Nc.Runs(l, ow, cl, es), ys) : Ts()}
       %Equal.sym(Ts(), ts, at, eq) : Out(i, t, l, w0, sd, ck, w, z, _)
-      join(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, y, z, hw, h0, hr, kf, wr(cs), mo, rest.at(ts, at, eq, i, g, q, s, r, e, wd, l, w0, sd, ck, u, op), (%eq : Either.of(i, t, l, w0, S.All{_, sd, ck}, u, cs); kd), pl, sa)
+      join(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, y, z, hw, h0, hr, kf, wr(cs), mo, rest.at(ts, at, eq, i, g, q, s, r, e, wd, l, w0, sd, ck, u, op), (%eq : Either.of(i, t, l, w0, S.All{_, sd, ck}, u, cs); kd), (pl, lb), sa)
 
 # LEMMA: the same with the cells named
 def opens.at(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, b: S.All, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +kf: {Me.At(U32, C.St.vs(z), G.KF(), 0) == Me.At(U32, C.St.vs(y), G.KF(), 0) : Maybe<&2, U32>}, wr: Writes(g, l, li, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), h: Ln.Opens.at(i, N.Turn{g, q, s, r, e, wd}, l, w0, cs, b, u, y)) ->
     Ln.Opens.at(i, N.Turn{g, q, s, r, e, wd}, l, w0, cs, b, w, z):
   match b h:
-    case S.All{+ts, +sd, +ck} Tuple{+op, Tuple{+kd, Tuple{+xs, Tuple{+ys, Tuple{+ow, Tuple{+cl, Tuple{+es, Tuple{+eq, Tuple{pl, sa}}}}}}}}}:
+    case S.All{+ts, +sd, +ck} Tuple{+op, Tuple{+kd, Tuple{+xs, Tuple{+ys, Tuple{+ow, Tuple{+cl, Tuple{+es, Tuple{+eq, Tuple{pl, Tuple{lb, sa}}}}}}}}}}:
       +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
       +at = {Tl.Tasks.at(xs, Nc.Runs(l, ow, cl, es), ys) : Ts()}
       %Equal.sym(Ts(), ts, at, eq) : Out.at(i, t, l, w0, cs, sd, ck, w, z, _)
-      join.at(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, y, z, hw, h0, hr, kf, wr(cs), mo, rest.at(ts, at, eq, i, g, q, s, r, e, wd, l, w0, sd, ck, u, op), (%eq : Either.of(i, t, l, w0, S.All{_, sd, ck}, u, cs); kd), pl, sa)
+      join.at(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, y, z, hw, h0, hr, kf, wr(cs), mo, rest.at(ts, at, eq, i, g, q, s, r, e, wd, l, w0, sd, ck, u, op), (%eq : Either.of(i, t, l, w0, S.All{_, sd, ck}, u, cs); kd), (pl, lb), sa)

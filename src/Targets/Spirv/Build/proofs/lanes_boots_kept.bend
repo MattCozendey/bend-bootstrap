@@ -323,7 +323,7 @@ def asks.read(+bs: Mm.Buffers, +s: U32, +x: U32, cs: {Sv.Spirv.control(Mm.Buffer
   low(s, Sv.Spirv.control(Mm.Buffers.settle(bs), 3), x, Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(bs), 3), x, cx), h)
 
 # LEMMA: after a dispatch of all lanes the question is such a one
-def question(+bs: Mm.Buffers, +two: Nat, h: N.Question.now(Mm.Buffers.settle(bs), two)) -> Asks(B.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)):
+def question(+bs: Mm.Buffers, +two: Nat, h: N.Question.words(Mm.Buffers.settle(bs), two)) -> Asks(B.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)):
   match h:
     case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+cs, Tuple{+cx, _}}, Tuple{Inl{Tuple{n, _}}, _}}}}}}}:
       asks.read(bs, s, x, H.control(Mm.Buffers.settle(bs), 0, s, cs), H.control(Mm.Buffers.settle(bs), 3, x, cx), Inl{n})

@@ -175,7 +175,7 @@ def Ends.tell(m: Kp.Ends(), +code: U32, +tk: U32, +pk: U32, +many: U32) -> Bool:
       All.tell(qs, code, tk, pk, many)
 
 def Roads(+c: Sh.Code, +n: U32, +b: Bool, +code: U32) -> Kp.Ends():
-  Kr.Code.roads(c, n, n, [Tz.Env(b, code, Kn.Fact.none{})], Fk.Fars(), Tz.Plain.side(), Tz.Keeps(), 0, Tz.Zones(b, Nil{}))
+  Kr.Code.roads(c, n, n, Tz.Envs(b, code, Kn.Fact.none{}), Fk.Fars(), Tz.Plain.side(), Tz.Keeps(), 0, Tz.Zones(b, Nil{}))
 
 def Told(+c: Sh.Code, +n: U32, +b: Bool, +code: U32, +tk: U32, +pk: U32, +many: U32) -> Bool:
   Ends.tell(Roads(c, n, b, code), code, tk, pk, many)
@@ -211,12 +211,12 @@ def after(+qs: Kp.Envs(), +code: U32, +tk: U32, +pk: U32, +many: U32, +us: Vs(),
     case Tuple{+a, _}:
       all.tell(qs, code, tk, pk, many, us, w, ss, q, a)
 
-def ends(m: Kp.Ends(), +c: Sh.Code, +n: U32, +b: Bool, +code: U32, +tk: U32, +pk: U32, +many: U32, +xs: Vs(), +u: Mm.Buffers, +us: Vs(), +w: Mm.Buffers, +ss: Vs(), +e: {Roads(c, n, b, code) == m : Kp.Ends()}, +q: Yes(Ends.tell(m, code, tk, pk, many)), +r: {Me.Code.run(c, 0, n, n, xs, u) == Some{Me.St{us, w}} : End()}, +h: Kn.Env.holds(Tz.Env(b, code, Kn.Fact.none{}), xs, u, ss), +o: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(Tz.Plain.side(), u, ss)) -> At5(us, ss, code, tk, pk, many):
+def ends(m: Kp.Ends(), +c: Sh.Code, +n: U32, +b: Bool, +code: U32, +tk: U32, +pk: U32, +many: U32, +xs: Vs(), +u: Mm.Buffers, +us: Vs(), +w: Mm.Buffers, +ss: Vs(), +e: {Roads(c, n, b, code) == m : Kp.Ends()}, +q: Yes(Ends.tell(m, code, tk, pk, many)), +r: {Me.Code.run(c, 0, n, n, xs, u) == Some{Me.St{us, w}} : End()}, +h: Kp.Any(Tz.Envs(b, code, Kn.Fact.none{}), xs, u, ss), +o: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(Tz.Plain.side(), u, ss)) -> At5(us, ss, code, tk, pk, many):
   match m:
     case None{}:
       K.ff(At5(us, ss, code, tk, pk, many), q)
     case Some{+qs}:
-      after(qs, code, tk, pk, many, us, u, w, ss, q, K.p2.snd(Kc.All(Sq.Of(c, n, n, xs, u), Tz.Zones(b, Nil{}), ss), Kp.After(qs, u, Me.St{us, w}, ss), Kr.code(c, n, n, [Tz.Env(b, code, Kn.Fact.none{})], Fk.Fars(), Tz.Plain.side(), Tz.Keeps(), 0, Tz.Zones(b, Nil{}), xs, u, ss, Me.St{us, w}, qs, r, e, Inl{h}, o, z)))
+      after(qs, code, tk, pk, many, us, u, w, ss, q, K.p2.snd(Kc.All(Sq.Of(c, n, n, xs, u), Tz.Zones(b, Nil{}), ss), Kp.After(qs, u, Me.St{us, w}, ss), Kr.code(c, n, n, Tz.Envs(b, code, Kn.Fact.none{}), Fk.Fars(), Tz.Plain.side(), Tz.Keeps(), 0, Tz.Zones(b, Nil{}), xs, u, ss, Me.St{us, w}, qs, r, e, h, o, z)))
 
 def was.sym(+us: Vs(), +ss: Vs(), +i: U32, +k: U32, +x: U32, +e: {Kn.Sum([k], ss) == U32.add(x, 0) : U32}, h: Ip.At(us, ss, i, Ik.Sym(k))) -> Mu.Var(us, i, x):
   match h:
@@ -238,7 +238,7 @@ def gives(+c: Sh.Code, +n: U32, +b: Bool, +m: Bool, +o: Ma.Op, +two: Nat, +fp: U
     case Tuple{+us, Tuple{+w, Tuple{+s, Tuple{+r1, +nx}}}}:
       +ss = {St.Syms(two, fp, alt, pd, pe, 0, 0) : Vs()}
       last(Gr.U(two), Tz.Code.of(m, o), tk, pk, many, to, d, us, w, s, ss, e1, e2, q, k,
-        ends(Roads(c, n, b, Tz.Code.of(m, o)), c, n, b, Tz.Code.of(m, o), tk, pk, many, xs, u, us, w, ss, {==}, y, r1, (St.vars(b, two, fp, alt, pd, pe, Tz.Code.of(m, o), 0, 0, Kn.Fact.none{}, xs, r, st, Ip.free(xs, ss, Ma.XL(), r, {==})), Unit{}), f, St.plain.side(two, fp, alt, pd, pe, 0, 0, u, g)), nx)
+        ends(Roads(c, n, b, Tz.Code.of(m, o)), c, n, b, Tz.Code.of(m, o), tk, pk, many, xs, u, us, w, ss, {==}, y, r1, St.vars(b, two, fp, alt, pd, pe, Tz.Code.of(m, o), 0, 0, Kn.Fact.none{}, xs, u, r, st, Ip.free(xs, ss, Ma.XL(), r, {==})), f, St.plain.side(two, fp, alt, pd, pe, 0, 0, u, g)), nx)
 
 # Each operation
 # --------------

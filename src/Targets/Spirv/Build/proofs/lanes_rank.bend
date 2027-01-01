@@ -420,13 +420,162 @@ def on.kind(+bl: C.Bs(), +two: Nat, +most: Nat, +n: Nat, +a: S.All, +o: Nat, +t:
     case Inr{x}:
       to.else(bl, two, most, n, a, o, t, r, bs, b, q, u, x, Go.same(bl, a, W.Lost(a, bs), b, W.Lost(b, u), o, t, n, most, i, w))
 
+# A call with fewer passes, and no step of the program
+# ---------------------------------------------------
+
+def Cost(+bl: C.Bs(), +a: S.All, +o: Nat) -> Data:
+  Sigma<&2, &2, S.Point, p => Sigma<&2, &2, Nat, c => K.P2({W.Root(a, p => W.Point.passes(p)) == W.Point.passes(p) : Nat}, {o == C.Costs(p, c) : Nat})>>
+
+def cost(+bl: C.Bs(), a: S.All, +o: Nat, h: Fo.Root.in(N.All.tasks(a), bl, o)) -> Cost(bl, a, o):
+  match a:
+    case S.All{Con{S.Task{None{}, _, +p, _}, _}, _, _}:
+      (+c, (e, _)) = h
+      (p, (c, ({==}, e)))
+    case S.All{Con{S.Task{Some{+w}, +hd, +p, +es}, +ts}, +ss, +ck}:
+      K.ff(Cost(bl, S.All{Con{S.Task{Some{w}, hd, p, es}, ts}, ss, ck}, o), h)
+    case S.All{Nil{}, +ss, +ck}:
+      K.ff(Cost(bl, S.All{Nil{}, ss, ck}, o), h)
+
+def total.up(-a: Nat, -b: Nat, h: Either<&2, &2, C.Down(0n, a, b), T.Le(1n+b, a)>) -> Either<&2, &2, C.Down(0n, 1n+a, 1n+b), T.Le(2n+b, 1n+a)>:
+  match h:
+    case Inl{Inl{Tuple{z, e}}}:
+      Inl{Inl{(z, Equal.cong(Nat, Nat, x => 1n+x, a, b, e))}}
+    case Inl{Inr{l}}:
+      Inl{Inr{l}}
+    case Inr{l}:
+      Inr{l}
+
+def total(a: Nat, b: Nat) -> Either<&2, &2, C.Down(0n, a, b), T.Le(1n+b, a)>:
+  match a b:
+    case 0n 0n:
+      Inl{Inl{({==}, {==})}}
+    case 0n 1n+(+q):
+      Inl{Inr{K.le.of_zero(q)}}
+    case 1n+(+p) 0n:
+      Inr{K.le.of_zero(p)}
+    case 1n+(+p) 1n+(+q):
+      total.up(p, q, total(p, q))
+
+def less.no(n: Nat, h: T.Le(1n+n, n)) -> Empty:
+  match n:
+    case 0n:
+      K.ff(Empty, h)
+    case 1n+(+m):
+      less.no(m, h)
+
+def same.no.if(+p: S.Point, +q: S.Point, +c: Nat, +d: Nat, f: T.Le(1n+W.Point.passes(q), W.Point.passes(p)), e: {C.Costs(q, d) == C.Costs(p, c) : Nat}, h: Either<&2, &2, C.Down(0n, d, c), T.Le(1n+c, d)>) -> Empty:
+  match h:
+    case Inl{m}:
+      less.no(C.Costs(p, c), (%e : T.Le(1n+_, C.Costs(p, c)); C.costs.falls(p, q, 0n, d, c, m, Inr{f})))
+    case Inr{l}:
+      less.no(C.Costs(p, c), (%e : T.Le(1n+C.Costs(p, c), _); C.costs.step(q, p, d, c, l)))
+
+# the passes are 2 or less, and a step is 3: so the number is not the same
+def same.no(+bl: C.Bs(), +a: S.All, +b: S.All, +o: Nat, +d: Nat, f: T.Le(1n+W.Root(b, p => W.Point.passes(p)), W.Root(a, p => W.Point.passes(p))), x: Cost(bl, a, o), y: Cost(bl, b, d), e: {d == o : Nat}) -> Empty:
+  (+p, (+c, (+pa, oa))) = x
+  (+q, (+k, (+pb, ob))) = y
+  same.no.if(p, q, c, k, (%pa : T.Le(1n+W.Point.passes(q), _); (%pb : T.Le(1n+_, W.Root(a, p => W.Point.passes(p))); f)), (%oa : {C.Costs(q, k) == _ : Nat}; (%ob : {_ == o : Nat}; e)), total(k, c))
+
+def ran.goes(+bl: C.Bs(), +a: S.All, +b: S.All, +o: Nat, +d: Nat, +w2: Nat, +w: Nat, +n: Nat, f: T.Le(1n+W.Root(b, p => W.Point.passes(p)), W.Root(a, p => W.Point.passes(p))), x: Cost(bl, a, o), y: Cost(bl, b, d), h: Goes(False{}, n, d, o, w2, w)) -> Goes(False{}, 1n, d, o, w2, w):
+  match h:
+    case Inl{l}:
+      Inl{l}
+    case Inr{Tuple{_, Tuple{e, _}}}:
+      Empty.absurd(Goes(False{}, 1n, d, o, w2, w), same.no(bl, a, b, o, d, f, x, y, e))
+
+def ran.did(+bl: C.Bs(), +a: S.All, +b: S.All, +lb: F.Ids(), +o: Nat, +t: T.Rows(), +n: Nat, +most: Nat, f: T.Le(1n+W.Root(b, p => W.Point.passes(p)), W.Root(a, p => W.Point.passes(p))), x: Fo.Root.in(N.All.tasks(a), bl, o), h: Go.Did(False{}, bl, b, lb, o, t, n, most)) -> Go.Did(False{}, bl, b, lb, o, t, 1n, most):
+  (+d, (+t2, (+i, g))) = h
+  (+ib, _) = i
+  (d, (t2, (i, ran.goes(bl, a, b, o, d, T.Sum(t2), T.Sum(t), n, f, cost(bl, a, o, x), cost(bl, b, d, ib), g))))
+
+# its two cases: fewer passes, or what First.went said before
+def Pulled(+b: Ns(), +b2: Ns(), -A: Data, -B: Data, -D: Data) -> Data:
+  Either<&2, &2, K.P2(A, W.Lex(b, b2, D)), W.Lex(b, b2, B)>
+
+def pull.in(+x: Nat, +y: Nat, +r: Ns(), +q: Ns(), -A: Data, -B: Data, -D: Data, +e: {x == y : Nat}, h: Pulled(r, q, A, B, D)) -> Pulled(Con{x, r}, Con{y, q}, A, B, D):
+  match h:
+    case Inl{Tuple{a, l}}:
+      Inl{(a, Inr{(e, l)})}
+    case Inr{l}:
+      Inr{Inr{(e, l)}}
+
+def pull.con(+x: Nat, +y: Nat, +r: Ns(), +q: Ns(), -A: Data, -B: Data, -D: Data, h: W.Lex(Con{x, r}, Con{y, q}, Gc.Alt(A, B)), ih: W.Lex(r, q, Gc.Alt(A, B)) -> Pulled(r, q, A, B, D)) -> Pulled(Con{x, r}, Con{y, q}, A, B, D):
+  match h:
+    case Inl{l}:
+      Inr{Inl{l}}
+    case Inr{Tuple{+e, l}}:
+      pull.in(x, y, r, q, A, B, D, e, ih(l))
+
+def pull.end(-A: Data, -B: Data, -D: Data, d: D, h: Gc.Alt(A, B)) -> Pulled(Nil{}, Nil{}, A, B, D):
+  match h:
+    case Inl{a}:
+      Inl{(a, d)}
+    case Inr{b}:
+      Inr{b}
+
+def pull(xs: Ns(), ys: Ns(), -A: Data, -B: Data, -D: Data, d: D, h: W.Lex(xs, ys, Gc.Alt(A, B))) -> Pulled(xs, ys, A, B, D):
+  match xs ys:
+    case Nil{} Nil{}:
+      pull.end(A, B, D, d, h)
+    case Con{+x, +r} Con{+y, +q}:
+      pull.con(x, y, r, q, A, B, D, h, g => pull(r, q, A, B, D, d, g))
+    case Nil{} Con{+y, +q}:
+      K.ff(Pulled(Nil{}, Con{y, q}, A, B, D), h)
+    case Con{+x, +r} Nil{}:
+      K.ff(Pulled(Con{x, r}, Nil{}, A, B, D), h)
+
+def on.ran(+bl: C.Bs(), +two: Nat, +most: Nat, +n: Nat, +a: S.All, +o: Nat, +t: T.Rows(), +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, +i: Fo.Inv(bl, a, W.Lost(a, bs), o, t, most), w: Go.Went(bl, a, W.Lost(a, bs), b, W.Lost(b, u), n),
+  f: T.Le(1n+W.Root(b, p => W.Point.passes(p)), W.Root(a, p => W.Point.passes(p))), l: W.Lex(W.Before(two, a, bs), W.Before(two, b, u), Else(1n, W.Place(two, b, u), W.Place(two, a, bs), W.After(two, b, q, u), W.After(two, a, r, bs)))) -> To(True{}, bl, two, most, a, o, t, r, bs, b, q, u):
+  (+ia, _) = i
+  to.else(bl, two, most, 1n, a, o, t, r, bs, b, q, u, l, ran.did(bl, a, b, W.Lost(b, u), o, t, n, most, f, ia, Go.same(bl, a, W.Lost(a, bs), b, W.Lost(b, u), o, t, n, most, i, w)))
+
+def Steps(+bl: C.Bs(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.Le(1n, n), W.Lex(W.Place(two, a, bs), W.Place(two, b, u), Gc.Alt(W.Jobs.fell(bl, a, W.Lost(a, bs), b, W.Lost(b, u)), W.Lex(W.After(two, a, r, bs), W.After(two, b, q, u), W.No()))))
+
+def on.pulled(+bl: C.Bs(), +two: Nat, +most: Nat, +n: Nat, +a: S.All, +o: Nat, +t: T.Rows(), +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, i: Fo.Inv(bl, a, W.Lost(a, bs), o, t, most), w: Go.Went(bl, a, W.Lost(a, bs), b, W.Lost(b, u), n),
+  h: Pulled(W.Before(two, a, bs), W.Before(two, b, u), T.Le(1n+W.Root(b, p => W.Point.passes(p)), W.Root(a, p => W.Point.passes(p))), Steps(bl, two, n, a, r, bs, b, q, u), Else(1n, W.Place(two, b, u), W.Place(two, a, bs), W.After(two, b, q, u), W.After(two, a, r, bs)))) -> To(True{}, bl, two, most, a, o, t, r, bs, b, q, u):
+  match h:
+    case Inl{Tuple{f, l}}:
+      on.ran(bl, two, most, n, a, o, t, r, bs, b, q, u, i, w, f, l)
+    case Inr{f}:
+      on.kind(bl, two, most, n, a, o, t, r, bs, b, q, u, i, w, first.kind(W.Before(two, a, bs), W.Before(two, b, u), n, W.Place(two, b, u), W.Place(two, a, bs), W.After(two, b, q, u), W.After(two, a, r, bs), W.Jobs.fell(bl, a, W.Lost(a, bs), b, W.Lost(b, u)), f))
+
+def swap(-A: Data, -B: Data, -D: Data, h: Gc.Alt(Gc.Alt(A, B), D)) -> Gc.Alt(B, Gc.Alt(A, D)):
+  match h:
+    case Inl{Inl{a}}:
+      Inr{Inl{a}}
+    case Inl{Inr{b}}:
+      Inl{b}
+    case Inr{d}:
+      Inr{Inr{d}}
+
+def under.con(+x: Nat, +y: Nat, +r: Ns(), +q: Ns(), -A: Data, -B: Data, h: W.Lex(Con{x, r}, Con{y, q}, A), ih: W.Lex(r, q, A) -> W.Lex(r, q, B)) -> W.Lex(Con{x, r}, Con{y, q}, B):
+  match h:
+    case Inl{l}:
+      Inl{l}
+    case Inr{Tuple{e, l}}:
+      Inr{(e, ih(l))}
+
+def under(xs: Ns(), ys: Ns(), -A: Data, -B: Data, f: A -> B, h: W.Lex(xs, ys, A)) -> W.Lex(xs, ys, B):
+  match xs ys:
+    case Nil{} Nil{}:
+      f(h)
+    case Con{+x, +r} Con{+y, +q}:
+      under.con(x, y, r, q, A, B, h, g => under(r, q, A, B, f, g))
+    case Nil{} Con{+y, +q}:
+      K.ff(W.Lex(Nil{}, Con{y, q}, B), h)
+    case Con{+x, +r} Nil{}:
+      K.ff(W.Lex(Con{x, r}, Nil{}, B), h)
+
 def Forth(+bl: C.Bs(), +two: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
   Hp.Ex(Nat, n => Gc.And(W.Root.went(N.All.tasks(a), N.All.tasks(b), bl, W.Had(a, W.Lost(a, bs)), W.Had(b, W.Lost(b, u)), n), Gc.And(Gc.And(S.All.once(b), W.Jobs.went(S.Tasks.rest(N.All.tasks(b)), bl, S.Tasks.rest(N.All.tasks(a)), W.Free(a, W.Lost(a, bs)), W.Had(a, W.Lost(a, bs)), W.Had(b, W.Lost(b, u)))),
     W.First.went(bl, two, n, a, r, bs, b, q, u))))
 
 def forth(+bl: C.Bs(), +two: Nat, +most: Nat, +a: S.All, +o: Nat, +t: T.Rows(), +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers, i: Fo.Inv(bl, a, W.Lost(a, bs), o, t, most), h: Forth(bl, two, a, r, bs, b, q, u)) -> To(True{}, bl, two, most, a, o, t, r, bs, b, q, u):
   (+n, (w, (j, f))) = h
-  on.kind(bl, two, most, n, a, o, t, r, bs, b, q, u, i, (w, j), first.kind(W.Before(two, a, bs), W.Before(two, b, u), n, W.Place(two, b, u), W.Place(two, a, bs), W.After(two, b, q, u), W.After(two, a, r, bs), W.Jobs.fell(bl, a, W.Lost(a, bs), b, W.Lost(b, u)), f))
+  on.pulled(bl, two, most, n, a, o, t, r, bs, b, q, u, i, (w, j), pull(W.Before(two, a, bs), W.Before(two, b, u), T.Le(1n+W.Root(b, p => W.Point.passes(p)), W.Root(a, p => W.Point.passes(p))), Steps(bl, two, n, a, r, bs, b, q, u), Else(1n, W.Place(two, b, u), W.Place(two, a, bs), W.After(two, b, q, u), W.After(two, a, r, bs)), Inl{{==}},
+    under(W.Before(two, a, bs), W.Before(two, b, u), Gc.Alt(W.Ran(n, a, b), W.Lex(W.Place(two, a, bs), W.Place(two, b, u), Gc.Alt(W.Jobs.fell(bl, a, W.Lost(a, bs), b, W.Lost(b, u)), W.Lex(W.After(two, a, r, bs), W.After(two, b, q, u), W.No())))), Gc.Alt(T.Le(1n+W.Root(b, p => W.Point.passes(p)), W.Root(a, p => W.Point.passes(p))), Steps(bl, two, n, a, r, bs, b, q, u)),
+      k => swap(Gc.Le(1n, n), Gc.Le(1n+W.Root(b, p => W.Point.passes(p)), W.Root(a, p => W.Point.passes(p))), W.Lex(W.Place(two, a, bs), W.Place(two, b, u), Gc.Alt(W.Jobs.fell(bl, a, W.Lost(a, bs), b, W.Lost(b, u)), W.Lex(W.After(two, a, r, bs), W.After(two, b, q, u), W.No()))), k), f)))
 
 # The way back
 # ------------

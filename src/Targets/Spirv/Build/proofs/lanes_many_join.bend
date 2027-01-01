@@ -237,7 +237,7 @@ def takes.end(-P: B.Later(), -C: Type, -T: (B.Says -> Type), -G: (B.Says -> Type
 # THE PROGRAM IS AT ITS CALL, on the way and in the real lane
 def Arrival(+z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers) -> Type:
   Sigma<Maybe<&2, Fl.Val>, f => Sigma<Dp.Bytes(), x => Sigma<Tr.Acts(), as => Sigma<Bool, last => Sigma<Mm.Buffers, m =>
-    Gc.And(Lk.Closes(St.Seg.first{f, x}, z, s, n, keep, B.Says.has{}, xs, zc, u, as, last, m), Gc.And(S.Control.is(u, 0, 0), Gc.And({N.Enters(X.Fixed.g(z), zc) == True{} : Bool}, Gc.And(N.Counted(m), B.Regs.there(m))))) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, m)>>>>>
+    Gc.And(Lk.Closes(St.Seg.first{f, x}, z, s, n, keep, B.Says.has{}, xs, zc, u, as, last, m), Gc.And(S.Control.is(u, 0, 0), Gc.And({N.Enters(X.Fixed.g(z), zc) == True{} : Bool}, Gc.And(N.Counted(m), Gc.And(B.Regs.there(m), B.Short.exact(X.Fixed.two(z), m)))))) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, m)>>>>>
 
 def puts.of(+two: Nat, +cap: U32, +m: Mm.Buffers, +w: Mm.Buffers, h: Gi.Host(two, cap, m, w)) -> N.Break.puts(m, w, two):
   ((p, _), _) = h
@@ -265,7 +265,7 @@ def arrives.status(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +zc: S.Cpu, +m: Mm.Buffe
       (e, (c, (a, (b, (d, (e, f))))))
 
 def first.to(-P: B.Later(), -C: Type, -T: (B.Says -> Type), -G: (B.Says -> Type), +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +last: Bool, +f: Maybe<&2, Fl.Val>, +x: Dp.Bytes(), +xs: X.Bs(), +zc: S.Cpu, +as: Tr.Acts(), +m: Mm.Buffers, +u: Mm.Buffers, +es: {s == X.Start(f, x) : Fl.Step}, +cl: Lk.Closes(St.Seg.first{f, x}, z, s, n, keep, B.Says.has{}, xs, zc, u, as, last, m), +b: Lk.Beside(z, keep, last, m, u),
-  +en: Gc.And({N.Enters(X.Fixed.g(z), zc) == True{} : Bool}, Gc.And(N.Counted(m), B.Regs.there(m))), h: Arrived(X.Fixed.g(z), X.Fixed.x(z), X.Start(f, x), zc, m), c: Arrival(z, s, n, keep, xs, zc, u) -> C) -> En.To(P, C, T, G, z, s, xs, zc, u, B.Says.has{}):
+  +en: Gc.And({N.Enters(X.Fixed.g(z), zc) == True{} : Bool}, Gc.And(N.Counted(m), Gc.And(B.Regs.there(m), B.Short.exact(X.Fixed.two(z), m)))), h: Arrived(X.Fixed.g(z), X.Fixed.x(z), X.Start(f, x), zc, m), c: Arrival(z, s, n, keep, xs, zc, u) -> C) -> En.To(P, C, T, G, z, s, xs, zc, u, B.Says.has{}):
   (+e, a) = h
   +eu = {status(z, keep, last, m, u, e, b) : S.Control.is(u, 0, 0)}
   En.to.at(P, C, T, G, z, s, xs, zc, u, B.Says.has{}, 0, eu, Inl{c((f, (x, (as, (last, (m, ((cl, (eu, en)), (%Equal.sym(Fl.Step, s, X.Start(f, x), es) : B.Arrives(X.Fixed.g(z), X.Fixed.x(z), _, zc, m); a))))))))})

@@ -1,0 +1,54 @@
+X2: Ways.law, Want.clear, Says.law and Change.law of lanes_x2_ask.bend, Alloc.law of lanes_part_laws.bend, and the checked runs of Rt.done and Rt.run.
+
+THE WHOLE LAWS, all 0 refused:
+  Ways.law      lanes_ways_law.bend, from Ways.hops.law and Follows.law
+  Want.clear    lanes_hops_still.bend, LEMMA clear, from Hops and Want.alone (this is the part Want.clear of Gets.law)
+  Says.law      lanes_x2_ask_says.bend, no premise
+  Change.law    lanes_x2_ask_change.bend, LEMMA change, and lanes_x2_ask_pages.bend, LEMMA waits
+  Alloc.law     lanes_x2_runs.bend, LEMMA alloc
+  Rt.done, Rt.run   lanes_x2_runs.bend, the texts Done.run.law and Run.run.law: they had no text until now
+
+GAP 1 (goes with number 3)
+  LAW     Change.law
+  TEXT    lanes_solo_call.bend, Sized: one clause more, with the new N.Counted of number 3
+          def Sized(+two: Nat, +v: Mm.Buffers) -> Data:
+            Gc.And({W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, Gc.And(N.Counted(v), Gc.And(B.Memory(v), Mn.Whole(v, 2))))
+  WHY     Behind Change.law the second module starts, and N.Loaded asks N.Counted there. On.Waits says nothing of the word 34, so a state with more there than the pages is allowed, and N.Counted is false for it.
+          With the N.Counted of today (equal) the clause is false: the host may have made the memory longer, and the lane has not read it (lanes_x2_ask_stale.bend, LEMMA stale). So it needs number 3.
+  TRUE    The word 34 is 0 at the start of the run. After that only Grow.put writes it, with the number of pages that the host said, and the memory never gets shorter. 0 or an old number is no more than the pages. A dispatch of the first module, its save and its load leave the word.
+  MAKERS  who gives Ca.Sized or Ca.Home: lanes_solo_serve (sized, same.sized), lanes_solo_on (home), lanes_fives (home.of, home), lanes_part_home (home.at, home), lanes_done_stand, lanes_many_stand, lanes_call_behind. In Way of lanes_done_parts.bend Counted says it already.
+          LEMMA waits gives the word at Waits from this clause, so On.Waits stays as it is.
+
+GAP 2 (for number 11; the text of it on claude/lanes-walks, 1ace34ba4, has all but this)
+  LAW     Ways.hops.law and Gets.law of lanes_hops_law.bend, for Want.clear; then Ways.law
+  TEXT    The list of all starts is Hm.Starts(fs, ps) there. Two clauses, each only where the want names functions (Some):
+          a) in Ways.hops.law, Aims.all of lanes_hops.bend, one premise behind Want.given; the same in Gets.law:
+             def Want.lists(w: Wy.Want, +ak: Mo.Asks, +ev: I.Env) -> Data:
+               match w:
+                 case Wy.Want{None{}, _}:
+                   Unit
+                 case Wy.Want{Some{_}, _}:
+                   {Mo.Asks.starts(ak) == Hm.Starts(I.Env.fs(ev), I.Env.ps(ev)) : Vs()}
+          b) in Want.alone of lanes_ways.bend, case Some: Hm.Apart(ev, Hm.Starts(I.Env.fs(ev), I.Env.ps(ev))). lanes_hops_more imports lanes_ways, so Start, Starts, Clear, Laid.at, Laid and Apart have to stand in a file below both.
+  WHY     a) Follows.any holds for any ak, also for one with no starts. Then Hops does not say that a turn inside a function stays away from the other starts, and Want.clear does not follow from it.
+          b) Ways.law names no ak. Its proof takes the full list if Apart is True, and Nil if not (Apart is a Bool). With Nil it has no Want.clear. So the caller that names functions has to say Apart.
+  TRUE    a) the caller takes the list. b) the linker lays the functions one behind the other, so none starts inside another one.
+  MAKERS  alone.call, alone.end and way of lanes_turns_whole.bend: the only callers with Some. Apart comes from the places of the linker.
+  Judged on claude/lanes-walks as a file of its own: Want.lists, the clause b), and a lemma that each function of fs is in Starts(fs, ps) (11 found, 0 refused). Number 11 has no case for Run 0 any more, and this is the other fact that Want.clear needs.
+
+NO GAP
+  Alloc.law, Rt.done, Rt.run. I looked for a clause on the limit of the registers in Room of lanes_done_parts.bend: it is there (Ca.Space, Root.limits, First with no checkpoint).
+  The count word of Rt.collect: the head of lanes_done_parts.bend says that no rule can shut it for Rt.done and Rt.run. But none of the three asks Rt.collect, so one rule shuts both words (Quiet of lanes_x2_runs.bend), and nobody has to look at the value. Read in the code, not proven yet.
+
+PREMISES
+  MINE    Alloc.keeps.law    the run of Rt.alloc keeps Quiet
+          Alloc.enough.law   with a free driver it does not end without memory
+          Done.run.law       both for Rt.done
+          Run.run.law        both for Rt.run, up to the code of Rt.turn
+          Firm.law of lanes_hops_still.bend: falls away with number 11
+          Waits.pages.law and Home.pages.law: fall away with GAP 1
+  Tried to break them with: an input of no bytes; an input larger than Layout.input (Rt.alloc gives none at once; with a free driver the limit leaves room for the input); an answer of no bytes (Rt.output stores in the word 0, not in the two words); an answer that needs more memory (Rt.ensure asks for a leap, then for 16 pages);
+    a refused leap; the nursery in its second half (the bytes go behind the cells, and behind the two words); the first turn, which has no function; the second module, where the same code runs.
+  OTHER   Ways.hops.law (older), Follows.law (WALKS)
+
+CLOSED when all of this holds: Ways.law, Want.clear, Says.law (closed today), Change.law, Alloc.law and the two of Rt.done and Rt.run: 7.

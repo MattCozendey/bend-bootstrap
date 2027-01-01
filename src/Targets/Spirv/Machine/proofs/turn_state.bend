@@ -53,20 +53,38 @@ def Syms(+two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +w: U32, +x: U32) -
   [0, 0, Is.Rel(two), 0, 0, Gr.U(two), 0, 0, Gr.U(Nat.mul(64n, Sl.Slice.size(two))), fp, alt, pd, pe, Mu.Spot(fp, pd), Mu.Spot(alt, pe), w, x, U32.add(fp, fp), U32.add(alt, alt)]
 
 def Few() -> Kn.Fact:
-  Kn.Fact.one{Nil{}, [0, 1, 2, 3, 4, 5, 6, 7, 8]}
+  Tz.Few()
+
+# at most 8, or at most 24 with no phase and no call beside
+def Ents(+xs: Vs()) -> Data:
+  Either<&2, &2, Ip.At(xs, Nil{}, G.Ent(), Few()), K.P2(Ip.At(xs, Nil{}, G.Ent(), Tz.Most()), K.P2(Has(xs, G.Phase(), 0), Has(xs, G.Join(), 0)))>
 
 # what the lane has in its variables behind the head of a turn
 def Stands(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +c: U32, +xs: Vs()) -> Data:
-  K.P2(Has(xs, G.On(), 1), K.P2(Has(xs, G.Base(), 0), K.P2(Has(xs, G.Me(), 0), K.P2(Has(xs, G.Bank(), Fk.Bit(b)), K.P2(Has(xs, G.Rel(), Is.Rel(two)), K.P2(Has(xs, Ma.Two(), Gr.U(two)), K.P2(Has(xs, G.Fail(), 0), K.P2(Has(xs, G.Goes(), 0), K.P2(Has(xs, G.Again(), 0), K.P2(Has(xs, Ma.Run(), 1), K.P2(Has(xs, G.Stage(), 0), K.P2(Ip.At(xs, Nil{}, G.Ent(), Few()), K.P2(Has(xs, Ma.Fp(), fp), K.P2(Has(xs, Ma.Alt(), alt), K.P2(Has(xs, Ma.To(), fp), K.P2(Has(xs, Ma.PD(), pd), K.P2(Has(xs, Ma.PE(), pe), K.P2(Has(xs, Ma.Many.var(), 0), K.P2(Has(xs, Ma.Code(), c), Unit)))))))))))))))))))
+  K.P2(Has(xs, G.On(), 1), K.P2(Has(xs, G.Base(), 0), K.P2(Has(xs, G.Me(), 0), K.P2(Has(xs, G.Bank(), Fk.Bit(b)), K.P2(Has(xs, G.Rel(), Is.Rel(two)), K.P2(Has(xs, Ma.Two(), Gr.U(two)), K.P2(Has(xs, G.Fail(), 0), K.P2(Has(xs, G.Goes(), 0), K.P2(Has(xs, G.Again(), 0), K.P2(Has(xs, Ma.Run(), 1), K.P2(Has(xs, G.Stage(), 0), K.P2(Ents(xs), K.P2(Has(xs, Ma.Fp(), fp), K.P2(Has(xs, Ma.Alt(), alt), K.P2(Has(xs, Ma.To(), fp), K.P2(Has(xs, Ma.PD(), pd), K.P2(Has(xs, Ma.PE(), pe), K.P2(Has(xs, Ma.Many.var(), 0), K.P2(Has(xs, Ma.Code(), c), Unit)))))))))))))))))))
 
-def few(+xs: Vs(), +ss: Vs(), +i: U32, h: Ip.At(xs, Nil{}, i, Few())) -> Ip.At(xs, ss, i, Few()):
-  h
-
-def vars(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +c: U32, +w: U32, +x: U32, +f: Kn.Fact, +xs: Vs(), +r: L.Room(xs), h: Stands(b, two, fp, alt, pd, pe, c, xs), +hx: Ip.At(xs, Syms(two, fp, alt, pd, pe, w, x), Ma.XL(), f)) -> Kn.Vars.hold(Tz.Vars(b, c, f), xs, Syms(two, fp, alt, pd, pe, w, x)):
+def ents(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +c: U32, +xs: Vs(), h: Stands(b, two, fp, alt, pd, pe, c, xs)) -> Ents(xs):
   match h:
-    case Tuple{+h0, Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, Tuple{+h8, Tuple{+h9, Tuple{+h10, Tuple{+h11, Tuple{+h12, Tuple{+h13, Tuple{+h14, Tuple{+h15, Tuple{+h16, Tuple{+h17, Tuple{+h18, _}}}}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e, _}}}}}}}}}}}}:
+      e
+
+def vars.at(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +c: U32, +w: U32, +x: U32, +f: Kn.Fact, +xs: Vs(), +r: L.Room(xs), h: Stands(b, two, fp, alt, pd, pe, c, xs), +hx: Ip.At(xs, Syms(two, fp, alt, pd, pe, w, x), Ma.XL(), f), +en: Kn.Fact, +ph: Kn.Fact, +he: Ip.At(xs, Syms(two, fp, alt, pd, pe, w, x), G.Ent(), en), +hj: Ip.At(xs, Syms(two, fp, alt, pd, pe, w, x), G.Join(), ph), +hp: Ip.At(xs, Syms(two, fp, alt, pd, pe, w, x), G.Phase(), ph)) -> Kn.Vars.hold(Tz.Vars(b, c, f, en, ph), xs, Syms(two, fp, alt, pd, pe, w, x)):
+  match h:
+    case Tuple{+h0, Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, Tuple{+h8, Tuple{+h9, Tuple{+h10, Tuple{_, Tuple{+h12, Tuple{+h13, Tuple{+h14, Tuple{+h15, Tuple{+h16, Tuple{+h17, Tuple{+h18, _}}}}}}}}}}}}}}}}}}}:
       +ss = {Syms(two, fp, alt, pd, pe, w, x) : Vs()}
-      (Ip.num(xs, ss, G.On(), 1, h0), (Ip.num(xs, ss, G.Base(), 0, h1), (Ip.num(xs, ss, G.Me(), 0, h2), (Ip.num(xs, ss, G.Bank(), Fk.Bit(b), h3), (Ip.sym(xs, ss, G.Rel(), 2, Is.Rel(two), h4, {==}), (Ip.sym(xs, ss, Ma.Two(), 5, Gr.U(two), h5, {==}), (Ip.num(xs, ss, G.Fail(), 0, h6), (Ip.num(xs, ss, G.Goes(), 0, h7), (Ip.num(xs, ss, G.Again(), 0, h8), (Ip.num(xs, ss, Ma.Run(), 1, h9), (Ip.num(xs, ss, G.Stage(), 0, h10), (few(xs, ss, G.Ent(), h11), (Ip.sym(xs, ss, Ma.Fp(), 9, fp, h12, {==}), (Ip.sym(xs, ss, Ma.Alt(), 10, alt, h13, {==}), (Ip.sym(xs, ss, Ma.To(), 9, fp, h14, {==}), (Ip.sym(xs, ss, Ma.PD(), 11, pd, h15, {==}), (Ip.sym(xs, ss, Ma.PE(), 12, pe, h16, {==}), (Ip.num(xs, ss, Ma.Many.var(), 0, h17), (Ip.num(xs, ss, Ma.Code(), c, h18), (hx, (Ip.free(xs, ss, G.Late.var(), r, {==}), (Ip.free(xs, ss, G.Wish(), r, {==}), (Ip.free(xs, ss, G.Flat(), r, {==}), (Ip.free(xs, ss, G.Taken(), r, {==}), (Ip.free(xs, ss, G.T2(), r, {==}), (Ip.free(xs, ss, G.U0(), r, {==}), (Ip.free(xs, ss, G.Watch(), r, {==}), (Ip.free(xs, ss, G.Fc(), r, {==}), (Ip.free(xs, ss, G.T(), r, {==}), (Ip.free(xs, ss, G.J(), r, {==}), (Ip.free(xs, ss, G.Aside(), r, {==}), (Ip.free(xs, ss, G.CH(), r, {==}), (Ip.free(xs, ss, G.CL(), r, {==}), (Ip.free(xs, ss, G.GL(), r, {==}), (Ip.free(xs, ss, G.GH(), r, {==}), (Ip.free(xs, ss, G.KL(), r, {==}), (Ip.free(xs, ss, G.KH(), r, {==}), (Ip.free(xs, ss, G.KF(), r, {==}), (Ip.free(xs, ss, G.Mode(), r, {==}), (Ip.free(xs, ss, G.Join(), r, {==}), (Ip.free(xs, ss, G.Ripe(), r, {==}), (Ip.free(xs, ss, G.Spec(), r, {==}), (Ip.free(xs, ss, G.Ready(), r, {==}), (Ip.free(xs, ss, G.Early.var(), r, {==}), (Ip.free(xs, ss, G.Came(), r, {==}), (Ip.free(xs, ss, G.Phase(), r, {==}), (Ip.free(xs, ss, G.Stop(), r, {==}), (Ip.free(xs, ss, G.Aged(), r, {==}), (Ip.free(xs, ss, G.Allowed(), r, {==}), (Ip.free(xs, ss, G.Piece(), r, {==}), (Ip.free(xs, ss, G.Lo(), r, {==}), (Ip.free(xs, ss, Ma.U(), r, {==}), (Ip.free(xs, ss, Ma.W(), r, {==}), (Ip.free(xs, ss, Ma.Next(), r, {==}), (Ip.free(xs, ss, Ma.Sp(), r, {==}), (Ip.free(xs, ss, Ma.Acc(), r, {==}), (Ip.free(xs, ss, Ma.YL(), r, {==}), (Ip.free(xs, ss, Ma.XHi(), r, {==}), (Ip.free(xs, ss, Ma.YHi(), r, {==}), (Ip.free(xs, ss, Ma.RL(), r, {==}), (Ip.free(xs, ss, Ma.RH(), r, {==}), (Ip.free(xs, ss, Ma.Ok(), r, {==}), Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+      (Ip.num(xs, ss, G.On(), 1, h0), (Ip.num(xs, ss, G.Base(), 0, h1), (Ip.num(xs, ss, G.Me(), 0, h2), (Ip.num(xs, ss, G.Bank(), Fk.Bit(b), h3), (Ip.sym(xs, ss, G.Rel(), 2, Is.Rel(two), h4, {==}), (Ip.sym(xs, ss, Ma.Two(), 5, Gr.U(two), h5, {==}), (Ip.num(xs, ss, G.Fail(), 0, h6), (Ip.num(xs, ss, G.Goes(), 0, h7), (Ip.num(xs, ss, G.Again(), 0, h8), (Ip.num(xs, ss, Ma.Run(), 1, h9), (Ip.num(xs, ss, G.Stage(), 0, h10), (he, (Ip.sym(xs, ss, Ma.Fp(), 9, fp, h12, {==}), (Ip.sym(xs, ss, Ma.Alt(), 10, alt, h13, {==}), (Ip.sym(xs, ss, Ma.To(), 9, fp, h14, {==}), (Ip.sym(xs, ss, Ma.PD(), 11, pd, h15, {==}), (Ip.sym(xs, ss, Ma.PE(), 12, pe, h16, {==}), (Ip.num(xs, ss, Ma.Many.var(), 0, h17), (Ip.num(xs, ss, Ma.Code(), c, h18), (hx, (Ip.free(xs, ss, G.Late.var(), r, {==}), (Ip.free(xs, ss, G.Wish(), r, {==}), (Ip.free(xs, ss, G.Flat(), r, {==}), (Ip.free(xs, ss, G.Taken(), r, {==}), (Ip.free(xs, ss, G.T2(), r, {==}), (Ip.free(xs, ss, G.U0(), r, {==}), (Ip.free(xs, ss, G.Watch(), r, {==}), (Ip.free(xs, ss, G.Fc(), r, {==}), (Ip.free(xs, ss, G.T(), r, {==}), (Ip.free(xs, ss, G.J(), r, {==}), (Ip.free(xs, ss, G.Aside(), r, {==}), (Ip.free(xs, ss, G.CH(), r, {==}), (Ip.free(xs, ss, G.CL(), r, {==}), (Ip.free(xs, ss, G.GL(), r, {==}), (Ip.free(xs, ss, G.GH(), r, {==}), (Ip.free(xs, ss, G.KL(), r, {==}), (Ip.free(xs, ss, G.KH(), r, {==}), (Ip.free(xs, ss, G.KF(), r, {==}), (Ip.free(xs, ss, G.Mode(), r, {==}), (hj, (Ip.free(xs, ss, G.Ripe(), r, {==}), (Ip.free(xs, ss, G.Spec(), r, {==}), (Ip.free(xs, ss, G.Ready(), r, {==}), (Ip.free(xs, ss, G.Early.var(), r, {==}), (Ip.free(xs, ss, G.Came(), r, {==}), (hp, (Ip.free(xs, ss, G.Stop(), r, {==}), (Ip.free(xs, ss, G.Aged(), r, {==}), (Ip.free(xs, ss, G.Allowed(), r, {==}), (Ip.free(xs, ss, G.Piece(), r, {==}), (Ip.free(xs, ss, G.Lo(), r, {==}), (Ip.free(xs, ss, Ma.U(), r, {==}), (Ip.free(xs, ss, Ma.W(), r, {==}), (Ip.free(xs, ss, Ma.Next(), r, {==}), (Ip.free(xs, ss, Ma.Sp(), r, {==}), (Ip.free(xs, ss, Ma.Acc(), r, {==}), (Ip.free(xs, ss, Ma.YL(), r, {==}), (Ip.free(xs, ss, Ma.XHi(), r, {==}), (Ip.free(xs, ss, Ma.YHi(), r, {==}), (Ip.free(xs, ss, Ma.RL(), r, {==}), (Ip.free(xs, ss, Ma.RH(), r, {==}), (Ip.free(xs, ss, Ma.Ok(), r, {==}), Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
+def vars.by(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +c: U32, +w: U32, +x: U32, +f: Kn.Fact, +xs: Vs(), +u: Mm.Buffers, +r: L.Room(xs), +h: Stands(b, two, fp, alt, pd, pe, c, xs), +hx: Ip.At(xs, Syms(two, fp, alt, pd, pe, w, x), Ma.XL(), f), e: Ents(xs)) -> Kp.Any(Tz.Envs(b, c, f), xs, u, Syms(two, fp, alt, pd, pe, w, x)):
+  match e:
+    case Inl{+a}:
+      +ss = {Syms(two, fp, alt, pd, pe, w, x) : Vs()}
+      Inl{(vars.at(b, two, fp, alt, pd, pe, c, w, x, f, xs, r, h, hx, Tz.Few(), Tz.No(), a, Ip.free(xs, ss, G.Join(), r, {==}), Ip.free(xs, ss, G.Phase(), r, {==})), Unit{})}
+    case Inr{Tuple{+a, Tuple{+p, +j}}}:
+      +ss = {Syms(two, fp, alt, pd, pe, w, x) : Vs()}
+      Inr{Inl{(vars.at(b, two, fp, alt, pd, pe, c, w, x, f, xs, r, h, hx, Tz.Most(), Fk.Num(0), a, Ip.num(xs, ss, G.Join(), 0, j), Ip.num(xs, ss, G.Phase(), 0, p)), Unit{})}}
+
+def vars(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +c: U32, +w: U32, +x: U32, +f: Kn.Fact, +xs: Vs(), +u: Mm.Buffers, +r: L.Room(xs), +h: Stands(b, two, fp, alt, pd, pe, c, xs), +hx: Ip.At(xs, Syms(two, fp, alt, pd, pe, w, x), Ma.XL(), f)) -> Kp.Any(Tz.Envs(b, c, f), xs, u, Syms(two, fp, alt, pd, pe, w, x)):
+  vars.by(b, two, fp, alt, pd, pe, c, w, x, f, xs, u, r, h, hx, ents(b, two, fp, alt, pd, pe, c, xs, h))
 
 # The rules
 # ---------
@@ -127,17 +145,27 @@ def some.of(-A: Data, -G: Type, m: Maybe<&2, A>, h: Yes(Maybe.is_some(&2, A, m))
 def Then(+c: Sh.Code, +n: U32, +xs: Vs(), +u: Mm.Buffers) -> T.Touches():
   T.Both(Sq.Of(c, n, n, xs, u), T.After(Me.Code.run(c, 0, n, n, xs, u), ws => w => Sq.Of(Tz.Tail(), 0, 0, ws, w)))
 
-def both(+c: Sh.Code, +n: U32, +b: Bool, +code: U32, +f: Kn.Fact, +sd: Kn.Side, +zs: Km.Zones(), +xs: Vs(), +u: Mm.Buffers, +us: Vs(), +w: Mm.Buffers, +s: Me.St, +ss: Vs(), +ps: Kp.Envs(), +qs: Kp.Envs(), +g1: {Kr.Code.roads(c, n, n, [Tz.Env(b, code, f)], Fk.Fars(), sd, Tz.Keeps(), 0, zs) == Some{ps} : Kp.Ends()}, +g2: {Kr.Code.roads(Tz.Tail(), 0, 0, ps, Fk.Fars(), sd, Tz.Keeps(), 0, zs) == Some{qs} : Kp.Ends()},
-  +r1: {Me.Code.run(c, 0, n, n, xs, u) == Some{Me.St{us, w}} : End()}, +r2: {Me.Code.run(Tz.Tail(), 0, 0, 0, us, w) == Some{s} : End()}, +h: Kn.Env.holds(Tz.Env(b, code, f), xs, u, ss), +o: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(sd, u, ss)) -> Kr.Done(Then(c, n, xs, u), qs, u, s, zs, ss):
-  Kr.seq(Sq.Of(c, n, n, xs, u), Me.Code.run(c, 0, n, n, xs, u), ws => v => Sq.Of(Tz.Tail(), 0, 0, ws, v), ps, qs, u, us, w, s, sd, zs, ss, r1, z, Kr.code(c, n, n, [Tz.Env(b, code, f)], Fk.Fars(), sd, Tz.Keeps(), 0, zs, xs, u, ss, Me.St{us, w}, ps, r1, g1, Inl{h}, o, z),
+def both(+c: Sh.Code, +n: U32, +p: Kn.Env, +sd: Kn.Side, +zs: Km.Zones(), +xs: Vs(), +u: Mm.Buffers, +us: Vs(), +w: Mm.Buffers, +s: Me.St, +ss: Vs(), +ps: Kp.Envs(), +qs: Kp.Envs(), +g1: {Kr.Code.roads(c, n, n, [p], Fk.Fars(), sd, Tz.Keeps(), 0, zs) == Some{ps} : Kp.Ends()}, +g2: {Kr.Code.roads(Tz.Tail(), 0, 0, ps, Fk.Fars(), sd, Tz.Keeps(), 0, zs) == Some{qs} : Kp.Ends()},
+  +r1: {Me.Code.run(c, 0, n, n, xs, u) == Some{Me.St{us, w}} : End()}, +r2: {Me.Code.run(Tz.Tail(), 0, 0, 0, us, w) == Some{s} : End()}, +h: Kn.Env.holds(p, xs, u, ss), +o: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(sd, u, ss)) -> Kr.Done(Then(c, n, xs, u), qs, u, s, zs, ss):
+  Kr.seq(Sq.Of(c, n, n, xs, u), Me.Code.run(c, 0, n, n, xs, u), ws => v => Sq.Of(Tz.Tail(), 0, 0, ws, v), ps, qs, u, us, w, s, sd, zs, ss, r1, z, Kr.code(c, n, n, [p], Fk.Fars(), sd, Tz.Keeps(), 0, zs, xs, u, ss, Me.St{us, w}, ps, r1, g1, Inl{h}, o, z),
     +a => +y => Kr.code(Tz.Tail(), 0, 0, ps, Fk.Fars(), sd, Tz.Keeps(), 0, zs, us, w, ss, s, qs, r2, g2, a, o, y))
 
-def done(+c: Sh.Code, +n: U32, +b: Bool, +code: U32, +f: Kn.Fact, +sd: Kn.Side, +zs: Km.Zones(), +xs: Vs(), +u: Mm.Buffers, +s: Me.St, +ss: Vs(), +ok: Yes(Maybe.is_some(&2, Kp.Envs(), Tz.Roads(c, n, b, code, f, sd, zs))),
-  +r: {Me.St.then(Me.Code.run(c, 0, n, n, xs, u), ws => w => Me.Code.run(Tz.Tail(), 0, 0, 0, ws, w)) == Some{s} : End()}, +h: Kn.Env.holds(Tz.Env(b, code, f), xs, u, ss), +o: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(sd, u, ss)) -> Kc.All(Then(c, n, xs, u), zs, ss):
-  some.of(Kp.Envs(), Kc.All(Then(c, n, xs, u), zs, ss), Tz.Roads(c, n, b, code, f, sd, zs), ok,
-    +qs => +g => X.given(Kp.Envs(), Kp.Envs(), Kc.All(Then(c, n, xs, u), zs, ss), Kr.Code.roads(c, n, n, [Tz.Env(b, code, f)], Fk.Fars(), sd, Tz.Keeps(), 0, zs), +ps => Kr.Code.roads(Tz.Tail(), 0, 0, ps, Fk.Fars(), sd, Tz.Keeps(), 0, zs), qs, g,
+def done.at(+c: Sh.Code, +n: U32, +p: Kn.Env, +sd: Kn.Side, +zs: Km.Zones(), +xs: Vs(), +u: Mm.Buffers, +s: Me.St, +ss: Vs(), +ok: Yes(Maybe.is_some(&2, Kp.Envs(), Tz.Roads(c, n, p, sd, zs))),
+  +r: {Me.St.then(Me.Code.run(c, 0, n, n, xs, u), ws => w => Me.Code.run(Tz.Tail(), 0, 0, 0, ws, w)) == Some{s} : End()}, +h: Kn.Env.holds(p, xs, u, ss), +o: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(sd, u, ss)) -> Kc.All(Then(c, n, xs, u), zs, ss):
+  some.of(Kp.Envs(), Kc.All(Then(c, n, xs, u), zs, ss), Tz.Roads(c, n, p, sd, zs), ok,
+    +qs => +g => X.given(Kp.Envs(), Kp.Envs(), Kc.All(Then(c, n, xs, u), zs, ss), Kr.Code.roads(c, n, n, [p], Fk.Fars(), sd, Tz.Keeps(), 0, zs), +ps => Kr.Code.roads(Tz.Tail(), 0, 0, ps, Fk.Fars(), sd, Tz.Keeps(), 0, zs), qs, g,
       +ps => +g1 => +g2 => C.ran(Kc.All(Then(c, n, xs, u), zs, ss), Me.Code.run(c, 0, n, n, xs, u), ws => w => Me.Code.run(Tz.Tail(), 0, 0, 0, ws, w), s, r,
-        +us => +w => +r1 => +r2 => K.p2.fst(Kc.All(Then(c, n, xs, u), zs, ss), Kp.After(qs, u, s, ss), both(c, n, b, code, f, sd, zs, xs, u, us, w, s, ss, ps, qs, g1, g2, r1, r2, h, o, z)))))
+        +us => +w => +r1 => +r2 => K.p2.fst(Kc.All(Then(c, n, xs, u), zs, ss), Kp.After(qs, u, s, ss), both(c, n, p, sd, zs, xs, u, us, w, s, ss, ps, qs, g1, g2, r1, r2, h, o, z)))))
+
+def done(+c: Sh.Code, +n: U32, +b: Bool, +code: U32, +f: Kn.Fact, +sd: Kn.Side, +zs: Km.Zones(), +xs: Vs(), +u: Mm.Buffers, +s: Me.St, +ss: Vs(), +ok: Tz.Fairs(c, n, b, code, f, sd, zs),
+  +r: {Me.St.then(Me.Code.run(c, 0, n, n, xs, u), ws => w => Me.Code.run(Tz.Tail(), 0, 0, 0, ws, w)) == Some{s} : End()}, h: Kp.Any(Tz.Envs(b, code, f), xs, u, ss), +o: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(sd, u, ss)) -> Kc.All(Then(c, n, xs, u), zs, ss):
+  match ok h:
+    case Tuple{+ok, _} Inl{+h}:
+      done.at(c, n, Tz.Env(b, code, f), sd, zs, xs, u, s, ss, ok, r, h, o, z)
+    case Tuple{_, +ok} Inr{Inl{+h}}:
+      done.at(c, n, Tz.Env.more(b, code, f), sd, zs, xs, u, s, ss, ok, r, h, o, z)
+    case _ Inr{Inr{no}}:
+      Empty.absurd(Kc.All(Then(c, n, xs, u), zs, ss), no)
 
 # The code of an operation
 # ------------------------
@@ -193,7 +221,7 @@ def ran(+xs: Vs(), +u: Mm.Buffers, +n: U32, +o: Ma.Op, +s: Me.St, +e: {Me.Exp.ev
   r
 
 # LEMMA
-def special(+n: U32, +o: Ma.Op, +b: Bool, +code: U32, +f: Kn.Fact, +sd: Kn.Side, +zs: Km.Zones(), +xs: Vs(), +u: Mm.Buffers, +s: Me.St, +ss: Vs(), +ok: Yes(Maybe.is_some(&2, Kp.Envs(), Tz.Roads(G.Group.op(o), Ma.Op.number(o), b, code, f, sd, zs))), +e: {Me.Exp.eval(To.Which(), 0, xs, u) == Some{n} : Maybe<&2, U32>}, +q: {To.Found(Ma.Ops.all(), 0, n) == Some{o} : Mo()},
-  +r: {Me.Code.run(Tz.Rest(), 0, 0, 0, xs, u) == Some{s} : End()}, +h: Kn.Env.holds(Tz.Env(b, code, f), xs, u, ss), +o2: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(sd, u, ss)) -> Kc.All(Sq.Of(Tz.Rest(), 0, 0, xs, u), zs, ss):
+def special(+n: U32, +o: Ma.Op, +b: Bool, +code: U32, +f: Kn.Fact, +sd: Kn.Side, +zs: Km.Zones(), +xs: Vs(), +u: Mm.Buffers, +s: Me.St, +ss: Vs(), +ok: Tz.Fairs(G.Group.op(o), Ma.Op.number(o), b, code, f, sd, zs), +e: {Me.Exp.eval(To.Which(), 0, xs, u) == Some{n} : Maybe<&2, U32>}, +q: {To.Found(Ma.Ops.all(), 0, n) == Some{o} : Mo()},
+  +r: {Me.Code.run(Tz.Rest(), 0, 0, 0, xs, u) == Some{s} : End()}, +h: Kp.Any(Tz.Envs(b, code, f), xs, u, ss), +o2: Kn.Fars.hold(Fk.Fars(), ss), +z: Kn.Side.holds(sd, u, ss)) -> Kc.All(Sq.Of(Tz.Rest(), 0, 0, xs, u), zs, ss):
   %Equal.sym(T.Touches(), Sq.Of(Tz.Rest(), 0, 0, xs, u), Then(G.Group.op(o), n, xs, u), turn(xs, u, n, o, e, q)) : Kc.All(_, zs, ss)
-  done(G.Group.op(o), n, b, code, f, sd, zs, xs, u, s, ss, (%To.number(n, o, q) : Yes(Maybe.is_some(&2, Kp.Envs(), Tz.Roads(G.Group.op(o), _, b, code, f, sd, zs))); ok), ran(xs, u, n, o, s, e, q, r), h, o2, z)
+  done(G.Group.op(o), n, b, code, f, sd, zs, xs, u, s, ss, (%To.number(n, o, q) : Tz.Fairs(G.Group.op(o), _, b, code, f, sd, zs); ok), ran(xs, u, n, o, s, e, q, r), h, o2, z)

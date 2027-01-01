@@ -198,12 +198,12 @@ def room.piece(+g: N.Prog, +e: U32, +l: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: M
     case S.Cells{_, _, _, _} Inl{(_, (+s, (eq, (_, (_, Inr{z})))))}:
       Inr{(s, (eq, z))}
     case S.Cells{_, _, _, _} Inr{(m, _)}:
-      Inl{(m, bl)}
+      Inl{(m, K.p2.fst(Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}), Fc.Clear(v), bl))}
 
 def room.one(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +no: {S.Nats.has(S.Tasks.lanes(ts), 1n+l) == False{} : Bool}, h: One(l, t, g, e, o, ts, said, cs, bs, p, n, c)) -> N.Room.at(1n+l, N.Prog.nums(g), N.Prog.two(g), e, cs, bs):
   match h:
     case (+v, ((vw, (_, bl)), Inl{(_, (m, _))})):
-      (v, (vw, Inl{(m, bl)}))
+      (v, (vw, Inl{(m, K.p2.fst(Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}), Fc.Clear(v), bl))}))
     case (+v, ((vw, (_, bl)), Inr{(_, (_, (_, (_, pc))))})):
       (v, (vw, room.piece(g, e, l, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+l), no, bl, pc)))
 
