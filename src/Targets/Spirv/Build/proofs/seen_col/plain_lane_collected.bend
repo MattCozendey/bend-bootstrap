@@ -266,7 +266,7 @@ def Done(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +l
 
 def from.of(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Me0.Spots(), +us: Me0.Words(), +vs: Me0.Words(), +ex: Lm.Aim, +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Me0.Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +ws: Me0.Words(), +given: Given(own9, k, y, q, q2, lq, ks, us, vs, ex, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws), +hp: Nat, +top: Nat, +h: Hp.Eng, +end1: Nat, +up: Me0.Given.up(k, y, q, q2, lq, ks, us, vs, ex, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, hp, top, h, end1), +ro: Me0.Rooted.all(k, y, q, q2, lq, ks, us, vs, ex, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws, top)) ->
   Ba.From(y, q2, lq, ks, w, x, m, Me0.Filled(m, w, x, xs, zs, ws, top), top, g, h, ws, xs, C.Keep(x, xs, zs), new, old):
-  ((+fine, (+wide, ((+lnew, +found), ((+hn, (+hx, +few)), (+asked, +ask))))), (((+placed, (+placed2, +e11)), (+al, ((+four, (+base, (+bo1, +bo2))), ((+ck, +hk), (+ak, +far))))),
+  ((+fine, (+wide, ((+lnew, +found), ((+hn, (+hx, +few)), (+asked, +ask))))), (((+placed, (+placed2, +e11)), (+al, ((+four, (+base, (+bo1, (+bo2, _)))), ((+ck, +hk), (+ak, +far))))),
     ((+pg, (+ok, (+sp, ((+grants, +bounds), (+marks, (+seez, +seex)))))), ((+flat, (+vx, +vz)), +much)))) = given
   (_, (_, (+gr, _))) = up
   (+same, (+mk, (+es, _))) = ro
@@ -287,7 +287,7 @@ def stay.back(+own9: Gv9.Low, ex: Lm.Aim, +y: Rt.Layout, +q: R.Places, +q2: R.Pl
   match ex given sf af s3:
     case Lm.Aim{_, _, False{}} _ _ _ _:
       Unit{}
-    case Lm.Aim{_, +ps, True{}} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+hn, Tuple{+hx, _}}, _}}}}, Tuple{Tuple{_, Tuple{_, Tuple{Tuple{+four, Tuple{_, Tuple{_, +bo2}}}, _}}}, _}} s1 +ap s2:
+    case Lm.Aim{_, +ps, True{}} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+hn, Tuple{+hx, _}}, _}}}}, Tuple{Tuple{_, Tuple{_, Tuple{Tuple{+four, Tuple{_, Tuple{_, Tuple{+bo2, _}}}}, _}}}, _}} s1 +ap s2:
       +n = Sp.Tree.count(xs)
       +j = Sp.Tree.count(C.Keep(x, xs, zs))
       +m4 = Ba.Mem(m3, w, n, j, b)
