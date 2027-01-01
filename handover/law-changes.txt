@@ -495,6 +495,13 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Why  The places of a state (N.Spaces.order) say only that the frames end at or before the nursery. For a first lane that was stopped, the nursery starts behind its old words and the pieces of the helpers are in front of it. A helper may change these words, so the rule must not let the first lane read them.
     Who gives it: the proofs of the collector as before. Kin of low_seen.bend has the start of the nursery as one parameter more.
     Judged: kept_here with low_seen and wide_seen 2086, the 17 files of seen_col and seen_far that change 4604 and 6279, seen_law/lane_law with seen_law/up and lanes_block 13187, lanes_kept_rule with lanes_kept_next, lanes_road_law and lanes_meets 14331 found, 0 refused, 0 unknown.
+ J34 Alone of lanes_turns.bend (each turn of a way but the one to the next call), so Turns.law, Road.law and Next.law: MORE IS SAID. Proofs only, nothing in frozen/; the program did not change.
+    old  the machine behind the turn is at no start of a function of the program, or the turn came back from a collection
+    new  the same, and in the first case Unsure: the turn was no jump that is sure (Tr.Jumps(False)), or the machine behind it is not at the depth 1, or the turn trapped
+       Why  A lane knows of its jump only the instruction: a goto_one, or a jump with the mark. The laws said that a value for a frame comes by such a jump, and not that such a jump comes to the start of a function.
+            So Meets.law could not be used for a jump, as it asks for Enters.
+       Is it true: by reading. Op.mark of Build/group.bend marks only a jump to a function of a def, and N.Fns has these. A goto_one at the depth 1 goes to the function of a frame, or back from a collection. Below the first function of the call,
+            the code of the runtime has jumps of its own. A jump to a code that is not there stops with a 6. Open until Turns.law is proven.
 J35 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Meets.law: MORE IS SAID, in the same way as J31 and J33. Proofs only, nothing in frozen/; the program did not change.
     old  a lane could load the word 0 of its buffer.
     new  it never loads it. It may still store it: a turn with no memory left does that. A store of one byte reads its word first, so it counts as a load: no byte store touches the word 0.
