@@ -285,7 +285,7 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Why  when the call comes, the law gives N.Mid, which has N.Loaded, and nothing said that the code is there. By reading: change one word of a function that this turn never reaches. Each premise stays, no turn reads the word, N.Loaded is
          false after the dispatch. It is the misfit 15 of x2-laws.txt: Boots.law of lanes_x2_laws has it already (Kept, Sized, Coded).
     Who gives it: lanes_x2_code.bend, new, 8465 found, 0 refused. LEMMA there: Fixed.fine and Coded give Code.there. lanes_x2_boots does not change: it uses Boots.law, not Turn.law. The maker of Boots.law from Turn.law uses `there`.
-    N.Counted, the other clause of N.Loaded, is NOT a premise. It is a fact of the turns since the call (Behind.law).
+    N.Counted, the other clause of N.Loaded, is NOT a premise. It comes with the call: J12.
     Judged with it, 0 refused: lanes_boots_turn 6714 (taking of lanes_idle_quiet was refused on the base since 28c1ddf11, repaired), lanes_boots_mids 6187.
  J8 N.Turned (lanes_now), a turn of the machine in a walk: MORE IS ALLOWED.
     old  Turned(vs, v, ws, u)       = (the state is 0 & Unmarked(vs, v)) & Ma.Turn goes from vs, v to ws, u
@@ -325,6 +325,14 @@ J12 N.Lane.goes.far (lanes_now.bend), a lane on its way from a call: MORE IS SAI
          Own.next of lanes_next_call.bend, and Others.at of lanes_next_opens.bend ask for Held (both), and `opens` of lanes_joins_opens.bend asks for Whole. The same clause is in Start.is of lanes_inside_ahead.bend and in lanes_still_task.bend.
     Judged, 0 refused, 0 unknown: lanes_helper_far 334, _next_call 3563, _next_opens 3346, _real_offer 2910, _first 3272, _sure_real 1859, _joins_opens_off 5095, _joins_opens 6327, _stands_piece 2832; all other files that name Lane.goes, in two books: 7744, 6541.
          lanes_x2_first with its imports: 3 refused (stops of lanes_x2_one, go of lanes_native, stops.at of lanes_x2_first), the same 3 on the base without J12.
+ J12 B.Came (lanes_boots), the lane is at a call or behind one: MORE IS SAID of the buffers.
+    old  Came(..) = the state is 0 & (some steps back, the lane was at the call)
+    new  Came(..) = (the state is 0 & Counted(v) & Regs.there(v)) & (some steps back, the lane was at the call)        Counted (lanes_now): the word 34 of control says no more pages than the buffer 1 has.
+         Regs.there: the program has its registers, so the word 40 is not 0. Tops.stay says it of each turn before the call; when the call comes in the first turn of a dispatch, nothing said it.
+    Why  After a dispatch in which the call comes, N.Loaded says Counted, and nothing gave it. By reading: take a state at a call, with no turn behind it, and put 65535 into the word 34. Each premise of Turn.law and First.law stays
+         (Arrives, Near, Fits, Code.there, Before read other words), and N.Loaded is false after the dispatch.
+    Is it so in the machine? By reading: a turn writes the word 34 only with the answer of the host, which is the number of pages that there are then, and the memory does not get shorter. Done.law must give it at the call.
+    Judged with it, 0 refused: lanes_arrives_real 1949 (the state there has it), lanes_solo 2250, _solo_on 2898, _solo_came 2776, _solo_turns 2270, _solo_first 2511.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
