@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Link/proofs/frames.bend as Lf
 import ./lanes_x2_both.bend as Xb
 import ./lanes_follow_hat.bend as Fh
+import ./lanes_solo_grown.bend as Gw
 import ./lanes_control_zero.bend as Ze
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -35,6 +36,10 @@ import ../../Machine/proofs/wait_host.bend as Wh
 import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/group.bend as G
 import ./lanes_boot.bend as Lb
+import ./lanes_solo.bend as So
+import ./lanes_boot_keep.bend as Ke
+import ../../Machine/proofs/host/low.bend as Lo
+import ../../Machine/proofs/group.bend as Sl
 import ./lanes_boot_marks.bend as Mk
 import ../../Link/proofs/state.bend as St
 import ./lanes_boot_steps.bend as Bs
@@ -219,3 +224,99 @@ def blank.grow(+u: Mm.Buffers, +a: U32, +p: U32, +q: U32, +d: Mm.Buffer, +ed: {M
   +wl = {(%Equal.sym(U32, Mm.Buffer.size(d), U32.mul(p, 16384), sdp) : Gc.Le(U32.to_nat(_), U32.to_nat(U32.mul(q, 16384))); Q.le.nat(U32.mul(p, 16384), U32.mul(q, 16384), Fh.pages.le(p, q, lp, lq, le))) : Gc.Le(U32.to_nat(Mm.Buffer.size(d)), U32.to_nat(U32.mul(q, 16384)))}
   ((%Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, a, q, d), a), Some{Bh.Page(d, q)}, An.page.at(d, u, a, q)) : Ze.Whole(_); Xb.whole.wider(d, q, wh, wl)),
     (U32.mul(q, 16384), (Fr.given.size(d, u, a, q), words.grow(U32.to_nat(U32.mul(q, 16384)), u, a, q, d, lo, lq, wh, n0, sd, bw, K.le.refl(U32.to_nat(U32.mul(q, 16384)))))))
+
+# The words of control that may not be there
+# ------------------------------------------
+
+def nought.pick(t: Bool, +w: Word(32n), +e: {w == Word.zero(32n) : Word(32n)}) -> Bs.Nought(Bool.pick(Mu(), t, Some{U32{w}}, None{})):
+  match t:
+    case True{}:
+      (%Equal.sym(Word(32n), w, Word.zero(32n), e) : {U32{_} == 0 : U32}; {==})
+    case False{}:
+      Unit{}
+
+# a word that control did not have is 0 or not there in the grown one
+def none.of(t1: Bool, +t2: Bool, +j: U32, +d: Mm.Buffer, +q: U32, +wh: Ze.Whole(Some{d}), e1: {U32.is_lt(j, 1073741824) == t1 : Bool}, +e2: {U32.is_lt(j, Mm.Buffer.size(d)) == t2 : Bool}, h: {(t1 && t2) == False{} : Bool}) ->
+  Bs.Nought(Bool.pick(Mu(), U32.is_lt(j, 1073741824) && U32.is_lt(j, Mm.Buffer.size(Bh.Page(d, q))), Some{U32{Mm.Buffer.word(Bh.Page(d, q), j)}}, None{})):
+  match t1 e1 h:
+    case False{} e10 _:
+      (%Equal.sym(Bool, U32.is_lt(j, 1073741824), False{}, e10) : Bs.Nought(Bool.pick(Mu(), _ && U32.is_lt(j, Mm.Buffer.size(Bh.Page(d, q))), Some{U32{Mm.Buffer.word(Bh.Page(d, q), j)}}, None{})); Unit{})
+    case True{} _ h0:
+      +e3 = {Equal.trans(Bool, U32.is_lt(j, Mm.Buffer.size(d)), t2, False{}, e2, h0) : {U32.is_lt(j, Mm.Buffer.size(d)) == False{} : Bool}}
+      nought.pick(U32.is_lt(j, 1073741824) && U32.is_lt(j, Mm.Buffer.size(Bh.Page(d, q))), Mm.Buffer.word(Bh.Page(d, q), j),
+        Equal.trans(Word(32n), Mm.Buffer.word(Bh.Page(d, q), j), Mm.Buffer.word(d, j), Word.zero(32n), page.word(d, q, j), Xb.zero(d, j, wh, Gw.le.of(j, Mm.Buffer.size(d), e3))))
+
+def pick.none(b: Bool, +x: U32, h: {Bool.pick(Mu(), b, Some{x}, None{}) == None{} : Mu()}) -> {b == False{} : Bool}:
+  match b h:
+    case True{} h0:
+      K.none.some(U32, {True{} == False{} : Bool}, x, Equal.sym(Mu(), Some{x}, None{}, h0))
+    case False{} _:
+      {==}
+
+def read.none(+u: Mm.Buffers, +q: U32, +d: Mm.Buffer, +ed: {Mm.Buffers.at(u, 0) == Some{d} : MB()}, +j: U32, +wh: Ze.Whole(Some{d}), +h: {Me.Read(u, 0, j) == None{} : Mu()}) -> Bs.Nought(Me.Read(Fr.Given(u, 0, q, d), 0, j)):
+  +hd = {(%ed : {Maybe.bind(&2, Mm.Buffer, U32, _, b => Me.Read.of(b, j)) == None{} : Mu()}; h) : {Me.Read.of(d, j) == None{} : Mu()}}
+  %Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, 0, q, d), 0), Some{Bh.Page(d, q)}, An.page.at(d, u, 0, q)) : Bs.Nought(Maybe.bind(&2, Mm.Buffer, U32, _, b => Me.Read.of(b, j)))
+  none.of(U32.is_lt(j, 1073741824), U32.is_lt(j, Mm.Buffer.size(d)), j, d, q, wh, {==}, {==}, pick.none(Me.Has(d, j), U32{Mm.Buffer.word(d, j)}, hd))
+
+def nought.x(x: Mu(), +u: Mm.Buffers, +q: U32, +d: Mm.Buffer, +ed: {Mm.Buffers.at(u, 0) == Some{d} : MB()}, +lo: N.Longer(u, Fr.Given(u, 0, q, d), 0), +wh: Ze.Whole(Some{d}), +j: U32, e: {Me.Read(u, 0, j) == x : Mu()}, h: Bs.Nought(x)) ->
+  Bs.Nought(Me.Read(Fr.Given(u, 0, q, d), 0, j)):
+  match x e h:
+    case Some{+y} e0 h0:
+      (%Equal.sym(Mu(), Me.Read(Fr.Given(u, 0, q, d), 0, j), Some{y}, kept(u, 0, q, d, lo, 0, j, y, e0)) : Bs.Nought(_); h0)
+    case None{} e0 _:
+      read.none(u, q, d, ed, j, wh, e0)
+
+def nought.grow(+u: Mm.Buffers, +q: U32, +d: Mm.Buffer, +ed: {Mm.Buffers.at(u, 0) == Some{d} : MB()}, +lo: N.Longer(u, Fr.Given(u, 0, q, d), 0), +wh: Ze.Whole(Some{d}), +j: U32, h: Bs.Nought(Me.Read(u, 0, j))) -> Bs.Nought(Me.Read(Fr.Given(u, 0, q, d), 0, j)):
+  nought.x(Me.Read(u, 0, j), u, q, d, ed, lo, wh, j, {==}, h)
+
+# Common behind the grow
+# ----------------------
+
+def G0(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer) -> Mm.Buffers:
+  Fr.Given(u, a, q, d)
+
+def clear.grow(+two: Nat, +u: Mm.Buffers, +q: U32, +d: Mm.Buffer, +ed: {Mm.Buffers.at(u, 0) == Some{d} : MB()}, +lo: N.Longer(u, Fr.Given(u, 0, q, d), 0), +wh: Ze.Whole(Some{d}), cl: Bs.Clear(two, u)) -> Bs.Clear(two, Fr.Given(u, 0, q, d)):
+  (+n1, (+n2, +n3)) = cl
+  (nought.grow(u, q, d, ed, lo, wh, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), n1), (nought.grow(u, q, d, ed, lo, wh, U32.add(Gr.U(Sl.Slice.links(two)), G.At.follow()), n2), nought.grow(u, q, d, ed, lo, wh, U32.add(Gr.U(Sl.Slice.links(two)), G.At.copy()), n3)))
+
+def clear.same(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +e0: {Mm.Buffers.at(w, 0) == Mm.Buffers.at(u, 0) : MB()}, cl: Bs.Clear(two, u)) -> Bs.Clear(two, w):
+  (+n1, (+n2, +n3)) = cl
+  ((%Equal.sym(Mu(), Me.Read(w, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode())), Me.Read(u, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode())), Pt.zero.read(w, u, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), e0)) : Bs.Nought(_); n1),
+    ((%Equal.sym(Mu(), Me.Read(w, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.follow())), Me.Read(u, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.follow())), Pt.zero.read(w, u, U32.add(Gr.U(Sl.Slice.links(two)), G.At.follow()), e0)) : Bs.Nought(_); n2),
+     (%Equal.sym(Mu(), Me.Read(w, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.copy())), Me.Read(u, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.copy())), Pt.zero.read(w, u, U32.add(Gr.U(Sl.Slice.links(two)), G.At.copy()), e0)) : Bs.Nought(_); n3)))
+
+def zeros.same(+u: Mm.Buffers, +w: Mm.Buffers, +e0: {Mm.Buffers.at(w, 0) == Mm.Buffers.at(u, 0) : MB()}, ze: Ze.Zeros(u)) -> Ze.Zeros(w):
+  (%Equal.sym(MB(), Mm.Buffers.at(w, 0), Mm.Buffers.at(u, 0), e0) : Ze.Whole(_); ze)
+
+def big.same(+u: Mm.Buffers, +w: Mm.Buffers, +e0: {Mm.Buffers.at(w, 0) == Mm.Buffers.at(u, 0) : MB()}, bi: Lo.Big(u)) -> Lo.Big(w):
+  (+n, (+e, +l)) = bi
+  (n, (Equal.trans(Mu(), W.Size(w, 0), W.Size(u, 0), Some{n}, Gi.size.cong(w, u, 0, e0), e), l))
+
+# the grown buffer has no word behind its end but 0
+def whole.grow(+u: Mm.Buffers, +a: U32, +p: U32, +q: U32, +d: Mm.Buffer, +ed: {Mm.Buffers.at(u, a) == Some{d} : MB()}, +lp: Yes(U32.is_lt(p, 65536)), +lq: Yes(U32.is_lt(q, 65536)), +le: Yes(U32.is_le(p, q)),
+  +pu: {W.Size(u, a) == Some{U32.mul(p, 16384)} : Mu()}, wh0: Ze.Whole(Mm.Buffers.at(u, a))) -> Ze.Whole(Mm.Buffers.at(Fr.Given(u, a, q, d), a)):
+  +wh = {(%ed : Ze.Whole(_); wh0) : Ze.Whole(Some{d})}
+  +sdp = {An.size.of(u, a, p, d, ed, pu) : {Mm.Buffer.size(d) == U32.mul(p, 16384) : U32}}
+  +wl = {(%Equal.sym(U32, Mm.Buffer.size(d), U32.mul(p, 16384), sdp) : Gc.Le(U32.to_nat(_), U32.to_nat(U32.mul(q, 16384))); Q.le.nat(U32.mul(p, 16384), U32.mul(q, 16384), Fh.pages.le(p, q, lp, lq, le))) : Gc.Le(U32.to_nat(Mm.Buffer.size(d)), U32.to_nat(U32.mul(q, 16384)))}
+  (%Equal.sym(MB(), Mm.Buffers.at(Fr.Given(u, a, q, d), a), Some{Bh.Page(d, q)}, An.page.at(d, u, a, q)) : Ze.Whole(_); Xb.whole.wider(d, q, wh, wl))
+
+def big.grow(+u: Mm.Buffers, +p: U32, +q: U32, +d: Mm.Buffer, +lp: Yes(U32.is_lt(p, 65536)), +lq: Yes(U32.is_lt(q, 65536)), +le: Yes(U32.is_le(p, q)), +pu: {W.Size(u, 0) == Some{U32.mul(p, 16384)} : Mu()}, bi: Lo.Big(u)) -> Lo.Big(Fr.Given(u, 0, q, d)):
+  (+n, (+e, +l)) = bi
+  +en = {K.some.inj(U32, n, U32.mul(p, 16384), Equal.trans(Mu(), Some{n}, W.Size(u, 0), Some{U32.mul(p, 16384)}, Equal.sym(Mu(), W.Size(u, 0), Some{n}, e), pu)) : {n == U32.mul(p, 16384) : U32}}
+  +ln = {(%en : {Nat.is_lt(U32.to_nat(127), U32.to_nat(_)) == True{} : Bool}; Q.lt.nat(127, n, l)) : {Nat.is_lt(U32.to_nat(127), U32.to_nat(U32.mul(p, 16384))) == True{} : Bool}}
+  +lt = {K.lt.le.lt(U32.to_nat(127), U32.to_nat(U32.mul(p, 16384)), U32.to_nat(U32.mul(q, 16384)), ln, Q.le.nat(U32.mul(p, 16384), U32.mul(q, 16384), Fh.pages.le(p, q, lp, lq, le))) : {Nat.is_lt(U32.to_nat(127), U32.to_nat(U32.mul(q, 16384))) == True{} : Bool}}
+  (U32.mul(q, 16384), (Fr.given.size(d, u, 0, q), Equal.trans(Bool, U32.is_lt(127, U32.mul(q, 16384)), Nat.is_lt(U32.to_nat(127), U32.to_nat(U32.mul(q, 16384))), True{}, Na.lt.to(127, U32.mul(q, 16384)), lt)))
+
+def count.given(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +lo: N.Longer(u, Fr.Given(u, a, q, d), a), h: B.Count.zero(u)) -> B.Count.zero(Fr.Given(u, a, q, d)):
+  match h:
+    case Inl{+z}:
+      Inl{kept(u, a, q, d, lo, 0, 40, 0, z)}
+    case Inr{Tuple{+b, Tuple{+r1, Tuple{+x, +r2}}}}:
+      Inr{(kept(u, a, q, d, lo, 0, 54, 8192, b), (kept(u, a, q, d, lo, 1, 128, 0, r1), (x, kept(u, a, q, d, lo, 2, 0, x, r2))))}
+
+def early.kept(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +lo: N.Longer(u, Fr.Given(u, a, q, d), a), h: So.Early.count(u)) -> So.Early.count(Fr.Given(u, a, q, d)):
+  match h:
+    case Inl{+z}:
+      Inl{kept(u, a, q, d, lo, 0, 54, 0, z)}
+    case Inr{+c}:
+      Inr{count.given(u, a, q, d, lo, c)}
