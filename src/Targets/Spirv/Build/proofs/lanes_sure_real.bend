@@ -86,8 +86,8 @@ def second() -> N.Turned(N.Prog.two(Ro.Prog()), W1(), V(305), W2(), V(305)):
 def sure() -> {Me.Exp.eval(N.Sure(), 0, W1(), V(305)) == Some{1} : Maybe<&2, U32>}:
   {==}
 
-def inside() -> N.Inside(Ro.Prog(), W1()):
-  (Mid(), (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, {==})))
+def inside() -> N.Inside(0n, Ro.Prog(), W1(), V(305)):
+  (Unit{}, (Mid(), (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, {==}))))
 
 def enters() -> {N.Enters(Ro.Prog(), Ro.Cpu(6)) == True{} : Bool}:
   {==}

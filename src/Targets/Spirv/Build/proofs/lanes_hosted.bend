@@ -99,7 +99,7 @@ def answers(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: N.Served(l, v, w)) -> Fo.
 def Next(a: Tr.Act, +waits: Bool, +b: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   match a:
     case Tr.Act.turn{}:
-      Gc.And({b == False{} : Bool}, Hp.Ex(N.Halfs(), gs => Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs)))
+      Gc.And({b == False{} : Bool}, Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Tr.Poor(l, two, d, v))))
     case Tr.Act.bulk{+d3, +w}:
       Gc.And({b == False{} : Bool}, Gc.And(Gc.And({d3 == d1 : S.Cpu}, {w == u : Mm.Buffers}), Fo.Stays(v, d, d1)))
     case Tr.Act.host{+w}:
@@ -159,8 +159,8 @@ def within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +d: S.Cp
   match j h:
     case 0n Tuple{e, Tuple{e2, Tuple{c, _}}}:
       (Nil{}, (Tr.zero(g, vs, d, v, d2, w, hs, Tr.from.cpu(N.Prog.two(g), vs, d, f), e, e2, c), Unit{}))
-    case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+gs, Tuple{Tuple{Tuple{+y, +r}, Tuple{+d1, Tuple{+c, o}}}, Tuple{+e, rest}}}}}}:
-      in.con(Tr.Act.turn{}, a, False{}, l, g, d, v, d1, u, N.Turn.half(ws, u), gs, d2, w, hs, (vs, (ws, (f, ((y, r), (c, {==}))))), o, e, ({==}, (N.Turn.half(ws, u), (vs, (ws, (f, ((y, r), (c, {==}))))))), within(k, False{}, la, l, g, ws, d1, u, d2, w, gs, Tr.from.turn(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, r), rest))
+    case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+gs, Tuple{Tuple{Tuple{+y, +r}, Tuple{po, Tuple{+d1, Tuple{+c, o}}}}, Tuple{+e, rest}}}}}}:
+      in.con(Tr.Act.turn{}, a, False{}, l, g, d, v, d1, u, N.Turn.half(ws, u), gs, d2, w, hs, (vs, (ws, (f, ((y, r), (c, {==}))))), o, e, ({==}, (N.Turn.half(ws, u), ((vs, (ws, (f, ((y, r), (c, {==}))))), Tr.poor.of(l, N.Prog.two(g), vs, v, ws, u, d, f, (y, r), po)))), within(k, False{}, la, l, g, ws, d1, u, d2, w, gs, Tr.from.turn(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, r), rest))
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+b, +sy}, rest}}}}}:
       Tr.there(Hp.Ex(Tr.Acts(), as => In(as, a, l, g, d, v, d2, w, hs)), ws, u, Tr.bulk.full(N.Prog.two(g), vs, v, ws, u, d, f, b), +d1 => +c =>
         in.con(Tr.Act.bulk{d1, u}, a, False{}, l, g, d, v, d1, u, Nil{}, hs, d2, w, hs, (({==}, ({==}, {==})), (vs, (ws, (f, (b, c))))), Unit{}, {==}, ({==}, (({==}, {==}), stays(vs, v, ws, d, d1, Tr.from.cpu(N.Prog.two(g), vs, d, f), c, sy))), within(k, False{}, la, l, g, ws, d1, u, d2, w, hs, Tr.from.bulk(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, b), rest)))
@@ -173,9 +173,9 @@ def since.go(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +d: S.
       on.of.in(a, l, g, d, v, d2, w, hs, within(0n, a, la, l, g, vs, d, v, d2, w, hs, f, h))
     case 1n+(+k) Inl{h}:
       on.of.in(a, l, g, d, v, d2, w, hs, within(1n+k, a, la, l, g, vs, d, v, d2, w, hs, f, h))
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{Tuple{+y, +r}, Tuple{+e, q}}, rest}}}}}:
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{Tuple{+y, +r}, Tuple{+e, +q}}, rest}}}}}:
       Tr.there(Hp.Ex(Tr.Acts(), as => On(as, a, l, g, d, v, d2, w, hs)), ws, u, Tr.turn.full(N.Prog.two(g), vs, v, ws, u, d, f, r), +d1 => +c =>
-        on.con(Tr.Act.turn{}, a, False{}, l, g, d, v, d1, u, d2, w, hs, (vs, (ws, (f, ((y, r), (c, Equal.sym(N.Halfs(), N.Turn.half(ws, u), Nil{}, e)))))), Tr.calm.of(g, vs, v, ws, u, d, d1, c, f, (y, r), q), ({==}, (N.Turn.half(ws, u), (vs, (ws, (f, ((y, r), (c, {==}))))))), since.go(k, False{}, la, l, g, ws, d1, u, d2, w, hs, Tr.from.turn(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, r), rest)))
+        on.con(Tr.Act.turn{}, a, False{}, l, g, d, v, d1, u, d2, w, hs, (vs, (ws, (f, ((y, r), (c, Equal.sym(N.Halfs(), N.Turn.half(ws, u), Nil{}, e)))))), Tr.calm.of(l, g, vs, v, ws, u, d, d1, c, f, (y, r), q), ({==}, (N.Turn.half(ws, u), ((vs, (ws, (f, ((y, r), (c, {==}))))), Tr.poor.of(l, N.Prog.two(g), vs, v, ws, u, d, f, (y, r), Tr.poor.free(l, g, ws, u, q))))), since.go(k, False{}, la, l, g, ws, d1, u, d2, w, hs, Tr.from.turn(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, r), rest)))
     case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+b, +sy}, rest}}}}}}:
       Tr.there(Hp.Ex(Tr.Acts(), as => On(as, a, l, g, d, v, d2, w, hs)), ws, u, Tr.bulk.full(N.Prog.two(g), vs, v, ws, u, d, f, b), +d1 => +c =>
         on.con(Tr.Act.bulk{d1, u}, a, False{}, l, g, d, v, d1, u, d2, w, hs, (({==}, ({==}, {==})), (vs, (ws, (f, (b, c))))), Unit{}, ({==}, (({==}, {==}), stays(vs, v, ws, d, d1, Tr.from.cpu(N.Prog.two(g), vs, d, f), c, sy))), since.go(k, False{}, la, l, g, ws, d1, u, d2, w, hs, Tr.from.bulk(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, b), rest)))
@@ -222,9 +222,9 @@ def cut(bs: Tr.Acts(), +r: Tr.Acts(), +wt: Bool, +l: Nat, +two: Nat, +z: S.Cpu, 
   match bs lt tr h:
     case Nil{} lt _ _:
       K.ff(Sy.Hosted(r, False{}, l, two, zb, ub), lt)
-    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{_, Tuple{+a, Tuple{+b, _}}}}}}}} Tuple{+d2, Tuple{+u2, Tuple{+gs2, Tuple{+s2, h}}}}:
+    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{_, Tuple{+a, Tuple{+b, _}}}}}}}} Tuple{+d2, Tuple{+u2, Tuple{+gs2, Tuple{Tuple{+s2, _}, h}}}}:
       at.end(r, l, two, d1, u, zb, ub, a, b, at.one(r, False{}, l, two, d2, u2, gs2, d1, u, gs, Tr.step.one(T(), two, z, v, d2, u2, gs2, d1, u, gs, s2, s), h))
-    case Con{Tr.Act.turn{}, Con{+c, +q}} lt Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{_, t}}}}}} Tuple{+d2, Tuple{+u2, Tuple{+gs2, Tuple{+s2, h}}}}:
+    case Con{Tr.Act.turn{}, Con{+c, +q}} lt Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{_, t}}}}}} Tuple{+d2, Tuple{+u2, Tuple{+gs2, Tuple{Tuple{+s2, _}, h}}}}:
       cut(Con{c, q}, r, False{}, l, two, d1, u, zb, ub, ks, lt, t, at.one(Tr.Join(Con{c, q}, r), False{}, l, two, d2, u2, gs2, d1, u, gs, Tr.step.one(T(), two, z, v, d2, u2, gs2, d1, u, gs, s2, s), h))
     case Con{Tr.Act.bulk{+d3, +y}, +q} lt Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{_, t}}}}}} Tuple{_, h}:
       cut(q, r, False{}, l, two, d1, u, zb, ub, ks, lt, t, step.bulk(d3, y, two, z, v, d1, u, gs, Tr.Join(q, r), l, s, h))
@@ -232,13 +232,13 @@ def cut(bs: Tr.Acts(), +r: Tr.Acts(), +wt: Bool, +l: Nat, +two: Nat, +z: S.Cpu, 
       cut(q, r, b, l, two, d1, u, zb, ub, ks, lt, t, step.host(y, two, z, v, d1, u, gs, Tr.Join(q, r), b, l, s, h))
 
 # LEMMA. One turn more, from zh and vh
-def snoc(as: Tr.Acts(), +wt: Bool, +l: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u2: Mm.Buffers, +gs2: N.Halfs(), tr: Tr.Track(as, two, z, v, zh, vh, hh), +st: Tr.Step(T(), two, zh, vh, z2, u2, gs2), h: Sy.Hosted(as, wt, l, two, z, v)) -> Sy.Hosted(Tr.Join(as, [T()]), wt, l, two, z, v):
+def snoc(as: Tr.Acts(), +wt: Bool, +l: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u2: Mm.Buffers, +gs2: N.Halfs(), tr: Tr.Track(as, two, z, v, zh, vh, hh), +st: Tr.Step(T(), two, zh, vh, z2, u2, gs2), +ps: Tr.Poor(l, two, zh, vh), h: Sy.Hosted(as, wt, l, two, z, v)) -> Sy.Hosted(Tr.Join(as, [T()]), wt, l, two, z, v):
   match as tr h:
     case Nil{} Tuple{+a, Tuple{+b, _}} _:
-      (z2, (u2, (gs2, ((%a : Tr.Step(T(), two, _, v, z2, u2, gs2); (%b : Tr.Step(T(), two, zh, _, z2, u2, gs2); st)), Unit{}))))
-    case Con{Tr.Act.turn{}, +q} Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{_, t}}}}}} Tuple{+d3, Tuple{+u3, Tuple{+gs3, Tuple{+s3, h}}}}:
-      (d1, (u, (gs, (s, snoc(q, False{}, l, two, d1, u, zh, vh, ks, z2, u2, gs2, t, st, at.one(q, False{}, l, two, d3, u3, gs3, d1, u, gs, Tr.step.one(T(), two, z, v, d3, u3, gs3, d1, u, gs, s3, s), h))))))
+      (z2, (u2, (gs2, (((%a : Tr.Step(T(), two, _, v, z2, u2, gs2); (%b : Tr.Step(T(), two, zh, _, z2, u2, gs2); st)), (%a : Tr.Poor(l, two, _, v); (%b : Tr.Poor(l, two, zh, _); ps))), Unit{}))))
+    case Con{Tr.Act.turn{}, +q} Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{_, t}}}}}} Tuple{+d3, Tuple{+u3, Tuple{+gs3, Tuple{Tuple{+s3, po}, h}}}}:
+      (d1, (u, (gs, ((s, po), snoc(q, False{}, l, two, d1, u, zh, vh, ks, z2, u2, gs2, t, st, ps, at.one(q, False{}, l, two, d3, u3, gs3, d1, u, gs, Tr.step.one(T(), two, z, v, d3, u3, gs3, d1, u, gs, s3, s), h))))))
     case Con{Tr.Act.bulk{+d3, +y}, +q} Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{Tuple{+a, Tuple{+b, _}}, _}, Tuple{_, t}}}}}} Tuple{k, h}:
-      (k, snoc(q, False{}, l, two, d3, y, zh, vh, ks, z2, u2, gs2, (%a : Tr.Track(q, two, _, y, zh, vh, ks); (%b : Tr.Track(q, two, d1, _, zh, vh, ks); t)), st, h))
+      (k, snoc(q, False{}, l, two, d3, y, zh, vh, ks, z2, u2, gs2, (%a : Tr.Track(q, two, _, y, zh, vh, ks); (%b : Tr.Track(q, two, d1, _, zh, vh, ks); t)), st, ps, h))
     case Con{Tr.Act.host{+y}, +q} Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{Tuple{+a, Tuple{+b, _}}, _}, Tuple{_, t}}}}}} Tuple{+b2, Tuple{k, h}}:
-      (b2, (k, snoc(q, b2, l, two, z, y, zh, vh, ks, z2, u2, gs2, (%a : Tr.Track(q, two, _, y, zh, vh, ks); (%b : Tr.Track(q, two, d1, _, zh, vh, ks); t)), st, h)))
+      (b2, (k, snoc(q, b2, l, two, z, y, zh, vh, ks, z2, u2, gs2, (%a : Tr.Track(q, two, _, y, zh, vh, ks); (%b : Tr.Track(q, two, d1, _, zh, vh, ks); t)), st, ps, h)))

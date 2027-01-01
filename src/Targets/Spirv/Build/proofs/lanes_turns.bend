@@ -299,13 +299,9 @@ def Clear(as: Tr.Acts(), +e: Maybe<&2, Ss.Call>, +g: N.Prog, +d: S.Cpu, +v: Mm.B
 # A helper that gives up
 # ----------------------
 
-# not 0 when a helper gives up at this instruction: it writes a word of the arrays, or reads one that it does not have (Alone and Arrays of ../../Machine/group.bend)
-def Arrays.out() -> Sh.Exp:
-  Ma.Join(G.Op.is(Ma.Op.flat_set{}), Ma.And(G.Op.is(Ma.Op.flat_get{}), Ma.Join(Ma.Ge(Ma.X(), Ma.K(64)), Ma.Eq(Ma.X(), Ma.K(8)))))
-
-# the machine z is before such an instruction
+# the machine z is before an instruction at which a helper gives up
 def Gives.up(+two: Nat, +z: S.Cpu, +u: Mm.Buffers) -> Data:
-  Hp.Ex(List<&2, U32>, xs => Hp.Ex(U32, y => Gc.And(Gt.Runs(Ks.Turn.head(), 0, 0, S.Cpu.vars(z, Gr.U(two)), u, xs, u), Gc.And(R.Is(Arrays.out(), xs, u, y), {U32.is_ne(y, 0) == True{} : Bool}))))
+  Hp.Ex(List<&2, U32>, xs => Hp.Ex(U32, y => Gc.And(Gt.Runs(Ks.Turn.head(), 0, 0, S.Cpu.vars(z, Gr.U(two)), u, xs, u), Gc.And(R.Is(N.Gives.out(), xs, u, y), {U32.is_ne(y, 0) == True{} : Bool}))))
 
 # where the machine is at an end: the end r of the run, or a helper gives up
 def Stops(+n: Lr.Nums, +two: Nat, +z: S.Cpu, +u: Mm.Buffers, r: Maybe<&2, Nt.Res>) -> Data:
