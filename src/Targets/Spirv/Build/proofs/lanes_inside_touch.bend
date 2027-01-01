@@ -27,13 +27,13 @@ def Vs() -> Data:
 def Place.calm(hp: Bool, w: Bool, +b: U32) -> Bool:
   match hp w:
     case True{} True{}:
-      U32.is_lt(b, 2)
+      U32.is_eq(b, 0) || U32.is_eq(b, 1)
     case True{} False{}:
-      U32.is_lt(b, 2) || U32.is_eq(b, 3)
+      U32.is_eq(b, 0) || (U32.is_eq(b, 1) || U32.is_eq(b, 3))
     case False{} True{}:
-      U32.is_lt(b, 3)
+      U32.is_eq(b, 0) || (U32.is_eq(b, 1) || U32.is_eq(b, 2))
     case False{} False{}:
-      U32.is_lt(b, 4)
+      U32.is_eq(b, 0) || (U32.is_eq(b, 1) || (U32.is_eq(b, 2) || U32.is_eq(b, 3)))
 
 def Touch.calm(+hp: Bool, t: T.Touch) -> Bool:
   match t:
