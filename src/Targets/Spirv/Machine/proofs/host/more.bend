@@ -1,0 +1,230 @@
+# What a turn of a function does, beyond its rule
+# ===============================================
+#
+# ./rule.bend says which words a turn of a function may touch, and where it may go to. A walk of a lane asks more of each turn (../../../Build/proofs/lanes_inside_more.bend). Turn.more is that, of one turn from the variables vs and the buffers u. Each clause is about the words that the turn touches, or about the
+# variables behind it: both are the same for two machines that read the same. Only the register of the old space, and the end of the memory, are compared with what control had.
+#
+#   low      it stores no word of control from 11 to 15. With Owns of ./rule.bend: below the word 16 only the words 0, 3 and 4, which are for the host
+#   host     what it says to the host is a status, and not 0
+#   first    in a helper: it stores nothing in the first word of the memory
+#   frames   when it makes a frame, or goes to a function with a last word that is a frame, the rule lets it load the flags of this frame
+#   marks    an operation with the mark of a def is at the depth 1
+#   sets     in a helper: it writes no function for the next input, each other register gets a high half that is 0, where the old space starts stays, and so does the count of the gaps
+#   ends     the end of the memory does not fall, and its high half is 0
+#   counts   what it stores in the word that counts the watched frames has a high half that is 0
+#   stays    it ends, or it is in the call still, and at the depth 1 not at the start of a function. Only for a turn inside a function
+
+import Base
+import ../../../Shader/impl.bend as Sh
+import ../../../Shader/proofs/meaning.bend as Me
+import ../../../Model/shared/memory.bend as Mm
+import ../../impl.bend as Ma
+import ../../../../shared/word.bend as Wo
+import ../run.bend as R
+import ../together.bend as T
+import ../may_memory.bend as Mz
+import ../../../../../Compiler/Native/proofs/checked.bend as Ck
+
+def Vs() -> Data:
+  List<&2, U32>
+
+def Mu() -> Data:
+  Maybe<&2, U32>
+
+# zo: the words of the memory that the lane may touch. helper: the lane is none that is the first one. count: where the high half of the word is that counts the watched frames, in halves. starts: where the functions of the program start
+type Asks is Data:
+  Asks{zo: Ck.Rule, helper: Bool, count: Mu(), starts: Vs()}
+
+# x is there, and it is n
+def Is(x: Mu(), +n: U32) -> Bool:
+  match x:
+    case Some{+y}:
+      U32.is_eq(y, n)
+    case None{}:
+      False{}
+
+def Same(x: Mu(), y: Mu()) -> Bool:
+  match x y:
+    case Some{+a} Some{+b}:
+      U32.is_eq(a, b)
+    case _ _:
+      False{}
+
+def Up(x: Mu(), y: Mu()) -> Bool:
+  match x y:
+    case Some{+a} Some{+b}:
+      U32.is_le(a, b)
+    case _ _:
+      False{}
+
+def Among(as: Vs(), +x: Mu()) -> Bool:
+  match as:
+    case Nil{}:
+      False{}
+    case Con{a, rest}:
+      Is(x, a) || Among(rest, x)
+
+def Var(+ws: Vs(), +i: U32) -> Mu():
+  Me.At(U32, ws, i, 0)
+
+# when p, then q
+def Then(p: Bool, q: Bool) -> Bool:
+  Bool.not(p) || q
+
+# The operation
+# -------------
+
+# the instruction is o, with the mark of a def or without it
+def Op.same(c: Mu(), +o: Ma.Op) -> Bool:
+  match c:
+    case Some{+n}:
+      U32.is_eq(U32.and(n, 127), Ma.Op.number(o))
+    case None{}:
+      False{}
+
+def Op.is(+ws: Vs(), +o: Ma.Op) -> Bool:
+  Op.same(Var(ws, Ma.Code()), o)
+
+def Marked.of(c: Mu()) -> Bool:
+  match c:
+    case Some{+n}:
+      U32.is_eq(U32.and(n, 128), 128)
+    case None{}:
+      False{}
+
+# The words that it touches
+# -------------------------
+
+def Low.one(t: T.Touch) -> Bool:
+  match t:
+    case T.Touch{True{}, +b, +i}:
+      Bool.not(U32.is_eq(b, 0)) || Bool.not(U32.is_lt(U32.sub(i, 11), 5))
+    case T.Touch{False{}, _, _}:
+      True{}
+
+def Low(ts: T.Touches()) -> Bool:
+  match ts:
+    case Nil{}:
+      True{}
+    case Con{t, rest}:
+      Low.one(t) && Low(rest)
+
+# t stores the half i of the memory
+def Stores.one(t: T.Touch, +i: U32) -> Bool:
+  match t:
+    case T.Touch{True{}, +b, +j}:
+      U32.is_eq(b, 1) && U32.is_eq(j, i)
+    case T.Touch{False{}, _, _}:
+      False{}
+
+def Stores(ts: T.Touches(), +i: U32) -> Bool:
+  match ts:
+    case Nil{}:
+      False{}
+    case Con{t, rest}:
+      Stores.one(t, i) || Stores(rest, i)
+
+def First(+ts: T.Touches()) -> Bool:
+  Bool.not(Stores(ts, 0)) && Bool.not(Stores(ts, 1))
+
+# The host
+# --------
+
+def Host(+ws: Vs()) -> Bool:
+  Then(Op.is(ws, Ma.Op.host{}), Bool.not(Is(Var(ws, Ma.PD()), 0)))
+
+# Frames
+# ------
+
+def High.frame(h: Mu()) -> Bool:
+  match h:
+    case Some{+x}:
+      U32.is_eq(U32.shrn(x, 7n), Wo.Kind.frame())
+    case None{}:
+      False{}
+
+# the rule lets the lane load the flags of the frame at the address l
+def Flags(+zo: Ck.Rule, l: Mu()) -> Bool:
+  match l:
+    case Some{+x}:
+      Mz.Touch.may(zo, T.Touch{False{}, 1, U32.add(U32.shrn(x, 2n), 1)})
+    case None{}:
+      False{}
+
+def Frame(+zo: Ck.Rule, +ws: Vs(), +l: U32, +h: U32) -> Bool:
+  Then(High.frame(Var(ws, h)), Flags(zo, Var(ws, l)))
+
+def Frames(+zo: Ck.Rule, +ws: Vs()) -> Bool:
+  Then(Op.is(ws, Ma.Op.new{}), Frame(zo, ws, Ma.RL(), Ma.RH())) && (Then(Op.is(ws, Ma.Op.jump_one{}), Frame(zo, ws, Ma.XL(), Ma.XHi())) && Then(Op.is(ws, Ma.Op.jump_two{}) || Op.is(ws, Ma.Op.goto_one{}), Frame(zo, ws, Ma.YL(), Ma.YHi())))
+
+# The mark of a def
+# -----------------
+
+def Marks(+vs: Vs(), +ws: Vs()) -> Bool:
+  Then((Op.is(ws, Ma.Op.jump_one{}) || Op.is(ws, Ma.Op.jump_two{})) && Marked.of(Var(ws, Ma.Code())), Is(Var(vs, Ma.Sp()), 1))
+
+# The registers
+# -------------
+
+# the register with the number d (8 and more: where it is in control, in words of 64 bits) gets what x and h are
+def Set.one(+u: Mm.Buffers, d: Mu(), +x: Mu(), +h: Mu()) -> Bool:
+  match d:
+    case Some{+r}:
+      Bool.not(U32.is_eq(r, 15)) && (Is(h, 0) && Then(U32.is_eq(r, 21) || U32.is_eq(r, 22), Same(Me.Read(u, 0, U32.shln(r, 1n)), x)))
+    case None{}:
+      False{}
+
+def Sets(+ws: Vs(), +u: Mm.Buffers) -> Bool:
+  Then(Op.is(ws, Ma.Op.set{}), Set.one(u, Var(ws, Ma.PD()), Var(ws, Ma.XL()), Var(ws, Ma.XHi())))
+
+# the register 6, the end of the memory, is the words 28 and 29
+def Ends(+ws: Vs(), +u: Mm.Buffers) -> Bool:
+  Then(Op.is(ws, Ma.Op.set{}) && Is(Var(ws, Ma.PD()), 14), Is(Var(ws, Ma.XHi()), 0) && Up(Me.Read(u, 0, 28), Var(ws, Ma.XL())))
+
+# The word that counts the watched frames
+# ---------------------------------------
+
+def Counts(c: Mu(), +ts: T.Touches(), +ws: Vs()) -> Bool:
+  match c:
+    case Some{+i}:
+      Then(Stores(ts, i), Op.is(ws, Ma.Op.store{}) && Is(Var(ws, Ma.YHi()), 0))
+    case None{}:
+      True{}
+
+# Together
+# --------
+
+def Ask(a: Asks, +vs: Vs(), +u: Mm.Buffers, +ws: Vs(), +ts: T.Touches()) -> Bool:
+  match a:
+    case Asks{+zo, +helper, +count, _}:
+      (Low(ts) && (Host(ws) && Then(helper, First(ts)))) && ((Frames(zo, ws) && Marks(vs, ws)) && (Then(helper, Sets(ws, u)) && (Ends(ws, u) && Counts(count, ts, ws))))
+
+def Ask.end(e: R.End(), +a: Asks, +vs: Vs(), +u: Mm.Buffers) -> Bool:
+  match e:
+    case Some{Me.St{+ws, _}}:
+      Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u))
+    case None{}:
+      True{}
+
+# OF EACH TURN
+def Turn.more(+a: Asks, +vs: Vs(), +u: Mm.Buffers) -> Bool:
+  Ask.end(R.Run(Ma.Turn(), 0, 0, vs, u), a, vs, u)
+
+def Asks.starts(a: Asks) -> Vs():
+  match a:
+    case Asks{_, _, _, ss}:
+      ss
+
+def Stays.vars(+ss: Vs(), +ws: Vs()) -> Bool:
+  Is(Var(ws, Ma.Run()), 0) || (Bool.not(Is(Var(ws, Ma.Sp()), 0)) && Then(Is(Var(ws, Ma.Sp()), 1), Bool.not(Among(ss, Var(ws, Ma.Pc())))))
+
+def Stays.end(e: R.End(), +ss: Vs()) -> Bool:
+  match e:
+    case Some{Me.St{+ws, _}}:
+      Stays.vars(ss, ws)
+    case None{}:
+      True{}
+
+# OF EACH TURN INSIDE A FUNCTION
+def Turn.stays(+a: Asks, +vs: Vs(), +u: Mm.Buffers) -> Bool:
+  Stays.end(R.Run(Ma.Turn(), 0, 0, vs, u), Asks.starts(a))

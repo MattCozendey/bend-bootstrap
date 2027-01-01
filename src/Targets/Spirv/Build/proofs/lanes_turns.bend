@@ -65,7 +65,7 @@ def Engine.is(l: Nat, p: Bl.Where, +v: Mm.Buffers, +e: Hp.Eng) -> Data:
     case 0n _:
       Gc.And(St.Counts(True{}, v, 1, Nu.n16(), Hp.Eng.pages(e)), {Hp.Eng.max(e) == N.Pages.all() : Nat})
     case 1n+_ Bl.Where{_, _, _, _, _, Some{+n}}:
-      Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 1, q), Gc.Le(n, U32.to_nat(q))))
+      Gc.And(Gc.Le(Hp.Eng.max(e), N.Pages.all()), Hp.Ex(U32, q => Gc.And(Fo.Pages(v, 1, q), Gc.Le(n, U32.to_nat(q)))))
     case 1n+_ Bl.Where{_, _, _, _, _, None{}}:
       Empty
 
