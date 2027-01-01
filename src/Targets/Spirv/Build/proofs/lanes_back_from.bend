@@ -93,7 +93,7 @@ def Parts(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +k = {1n+Bw.Len(es) : Nat}
   Gc.And(Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), S.Bytes(a)), Gc.Spots.has(Nw.Cells.notes(cs), a, Nat.add(24n, two))), Gc.And(S.Parked.at(S.Prog{ps, n, y, top, two}, a, x, u, v), Bp.Four(two, a, k, rs, v))),
     Gc.And(Gc.And(S.Words.both(16n, u, 1, Nat.double(S.Space.watch(s, 0n)), v, 1, Nat.add(Nat.double(Nat.add(a, two)), 16n)), Gc.And({Me.Read(v, 1, U32.add(Ls.At(Nat.sub(S.Space.watch(s, 0n), 1n)), 1)) == Some{0} : Maybe<&2, U32>}, {Me.Read(v, 1, U32.add(Ls.At(S.Space.watch(s, 958n)), 1)) == Some{0} : Maybe<&2, U32>})),
-      Gc.And(Gc.And(Gc.Le(k, 8n), Nw.Waits.at(u, two, None{}, es, id)), Gc.And(Se.Lane.memory(ks, cs, m), Gc.And(Lw.Words(m, n, ms, w, 1, 0n), Nw.Watched.at(Bw.Frames(es, gs), m, S.Space.lay(Nw.Space.clean(s, 0n, Nt.Wd.adr{0n})), ks, S.Space.watch(Nw.Space.clean(s, 0n, Nt.Wd.adr{0n}), 0n), wd, deep))))))
+      Gc.And(Gc.And(Gc.Le(k, 8n), Nw.Waits.at(u, two, None{}, es, id)), Gc.And(Se.Lane.memory(ks, cs, m), Gc.And(Lw.Words(m, n, ms, w, 1, 0n), Nw.Watched.at(Bw.Frames(es, gs), m, S.Space.lay(Nw.Space.clean(s, s, Nt.Wd.adr{0n})), ks, S.Space.watch(Nw.Space.clean(s, s, Nt.Wd.adr{0n}), 0n), wd, deep))))))
 
 def Found(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +es: List<&2, S.Entry>, +gs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   Hp.Ex(Nat, a => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(H.Mem(), m => Hp.Ex(H.Spots(), ks => Hp.Ex(U32, rs => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nt.Wd, wd => Hp.Ex(Nat, deep => Parts(ps, n, y, top, two, ms, es, gs, id, cs, s, v, a, x, u, m, ks, rs, w, wd, deep))))))))))
@@ -108,12 +108,12 @@ def watch.of(+c: Ss.Call, +k: Nt.Wd, +es: List<&2, S.Entry>, +gs: S.Frames(), +m
   (_, x) = h
   x
 
-# the list of the watched frames lies where it lay: it does not hang on the end of the memory
-def watch.end(+c: Ss.Call, +k: Nt.Wd, +es: List<&2, S.Entry>, +gs: S.Frames(), +m: H.Mem(), +ks: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, s: S.Space, +end: Nat, +next: Nt.Wd, h: Nw.Waits.words(None{}, c, k, es, gs, S.Cells{m, ks, notes, ss}, Nw.Space.clean(s, end, next))) ->
-  Nw.Watched.at(Bw.Frames(es, gs), m, S.Space.lay(Nw.Space.clean(s, 0n, Nt.Wd.adr{0n})), ks, S.Space.watch(Nw.Space.clean(s, 0n, Nt.Wd.adr{0n}), 0n), k, List.length(&2, Fl.Frame, S.Call.frames(c))):
-  match s:
-    case S.Space{+start, +lim, +base, +old, _, _}:
-      watch.of(c, k, es, gs, m, ks, notes, ss, Nw.Space.clean(S.Space{start, lim, base, old, Gc.Regs{0n, 0n, Nt.Wd.adr{0n}, Nt.Wd.adr{0n}, 0n, 0n, 0n, Nt.Wd.adr{0n}}, S.Lay{Nil{}, Nil{}}}, end, next), h)
+# the list of the watched frames lies where it lay: it hangs on the base of the memory only
+def watch.end(+c: Ss.Call, +k: Nt.Wd, +es: List<&2, S.Entry>, +gs: S.Frames(), +m: H.Mem(), +ks: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, s: S.Space, p: S.Space, +next: Nt.Wd, h: Nw.Waits.words(None{}, c, k, es, gs, S.Cells{m, ks, notes, ss}, Nw.Space.clean(s, p, next))) ->
+  Nw.Watched.at(Bw.Frames(es, gs), m, S.Space.lay(Nw.Space.clean(s, s, Nt.Wd.adr{0n})), ks, S.Space.watch(Nw.Space.clean(s, s, Nt.Wd.adr{0n}), 0n), k, List.length(&2, Fl.Frame, S.Call.frames(c))):
+  match s p:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{_, _, _, _, _, _, _, _}, _} S.Space{+start2, +lim2, +base2, +old2, Gc.Regs{_, _, _, _, _, _, +end, _}, _}:
+      watch.of(c, k, es, gs, m, ks, notes, ss, Nw.Space.clean(S.Space{start, lim, base, old, Gc.Regs{0n, 0n, Nt.Wd.adr{0n}, Nt.Wd.adr{0n}, 0n, 0n, 0n, Nt.Wd.adr{0n}}, S.Lay{Nil{}, Nil{}}}, S.Space{start2, lim2, base2, old2, Gc.Regs{0n, 0n, Nt.Wd.adr{0n}, Nt.Wd.adr{0n}, 0n, 0n, end, Nt.Wd.adr{0n}}, S.Lay{Nil{}, Nil{}}}, next), h)
 
 # LEMMA parts
 def parts(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +said: List<&2, Nat>, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +v: Mm.Buffers, h: Nw.Root.parks(Nw.Prog{ps, n, y, top, two, ms}, es, r, fs, id, said, S.Cells{m0, shown, notes, ss}, s, v)) ->

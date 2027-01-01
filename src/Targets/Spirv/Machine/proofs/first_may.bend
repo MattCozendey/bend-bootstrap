@@ -22,9 +22,9 @@ import ./zones.bend as Zo
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
-# the links that it may write: the first 50, which are its questions, its mode and its clock, and the words of a scan
+# the links that it may write: the first 50, which are its questions, its mode and its clock, the words of a scan, and the word At.asks of ../group.bend, which says for what it waits
 def Link.free(+d: Nat) -> Bool:
-  Nat.is_lt(d, 50n) || (Nat.is_le(96n, d) && Nat.is_lt(d, 100n))
+  Nat.is_lt(d, 50n) || ((Nat.is_le(96n, d) && Nat.is_lt(d, 100n)) || Nat.is_eq(d, 123n))
 
 def Word.may(w: Bool, +two: Nat, +j: Nat) -> Bool:
   match w:
@@ -84,9 +84,11 @@ def Behind(+b: Bool, +w: U32) -> C.Parts():
   C.And(C.Banks(b, 1n, 1n), C.And(C.Banks(b, 1n, 1n), Con{C.Part{28n, 1n}, C.And(C.Banks(b, 1n, 1n), Con{C.Part{6n, 1n}, C.And(C.Away(6n, 0n, w), Con{C.Part{11n, 1n}, C.And(C.Banks(b, 1n, 1n), C.And(C.Banks(b, 5n, 1n), [C.Part{9n, 1n}]))})})}))
 
 def free(+d: Nat, +b: Bool, +w: U32, h: Yes(Link.free(d))) -> Co.Has(C.Links(0n, b, w), d, 1n):
-  Bo.or.case(Nat.is_lt(d, 50n), Nat.is_le(96n, d) && Nat.is_lt(d, 100n), Co.Has(C.Links(0n, b, w), d, 1n), h,
+  Bo.or.case(Nat.is_lt(d, 50n), (Nat.is_le(96n, d) && Nat.is_lt(d, 100n)) || Nat.is_eq(d, 123n), Co.Has(C.Links(0n, b, w), d, 1n), h,
     e => (%Equal.sym(Bool, Nat.is_lt(d, 50n), True{}, e) : {Bool.pick(Maybe<&2, Nat>, _, Some{1n}, C.Who(Behind(b, w), Nat.sub(d, 50n))) == Some{1n} : Maybe<&2, Nat>}; {==}),
-    +g => free.sum(d, b, w, K.le.sub(96n, d, K.and.l(Nat.is_le(96n, d), Nat.is_lt(d, 100n), g)), K.and.r(Nat.is_le(96n, d), Nat.is_lt(d, 100n), g)))
+    q => Bo.or.case(Nat.is_le(96n, d) && Nat.is_lt(d, 100n), Nat.is_eq(d, 123n), Co.Has(C.Links(0n, b, w), d, 1n), q,
+      +g => free.sum(d, b, w, K.le.sub(96n, d, K.and.l(Nat.is_le(96n, d), Nat.is_lt(d, 100n), g)), K.and.r(Nat.is_le(96n, d), Nat.is_lt(d, 100n), g)),
+      e => (%Equal.sym(Nat, d, 123n, K.eq.nat(d, 123n, e)) : Co.Has(C.Links(0n, b, w), _, 1n); Co.link(0n, b, w, 123n, {==}))))
 
 # no part has another lane
 def Low(ps: C.Parts()) -> Data:
