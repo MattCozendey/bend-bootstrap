@@ -656,7 +656,7 @@ def host.new(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, 
 def host.open(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +w: Mm.Buffers, +s: Ts.Kept, +k: Nat, fit: Fit(two, fp), h: At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, v, s, k), b: N.Break.puts(v, w, two), g: Grown(v, w)) -> At(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, w, s, k):
   (_, (stay, _)) = fit
   (+q, (+room, (_, ((mk, rd), (((cells, (+size, big)), ctl), rest))))) = h
-  (+z, (+low, (_, (_, (_, (+high, (_, (_, (+long, (_, +c3)))))))))) = b
+  ((+z, (+low, (_, (_, (_, (+high, (_, (_, (+long, (_, +c3)))))))))), _) = b
   host.new(n, two, lo, hi, base, end, e, pc, fp, alt, sp, acc, v, w, s, k, z, c3, long, kept.all(Words(two, fp), two, v, w, low, high, stay), mk, rd, cells, big, ctl, rest, room.more(q, end, v, w, room, size, g))
 
 def host() -> Host.law():
@@ -768,11 +768,11 @@ def over.new(+n: Lr.Nums, +two: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32,
 def over.host(+n: Lr.Nums, +two: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +w: Mm.Buffers, fit: Fit(two, fp), h: Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, v), b: N.Break.puts(v, w, two), g: Grown(v, w)) -> Over(n, two, end, e, S.Cpu{pc, fp, alt, sp, acc}, w):
   (_, (stay, _)) = fit
   (+q, (+room, (_, ((cells, (+size, big)), ((h1, h2), (h3, h4)))))) = h
-  (+z, (+low, (_, (_, (_, (+high, (_, (_, (+long, _))))))))) = b
+  ((+z, (+low, (_, (_, (_, (+high, (_, (_, (+long, _))))))))), _) = b
   over.new(n, two, end, e, pc, fp, alt, sp, acc, v, w, z, long, kept.all(Words(two, fp), two, v, w, low, high, stay), cells, big, h1, h2, h3, h4, room.more(q, end, v, w, room, size, g))
 
 def host.code(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +o: U32, b: N.Break.puts(v, w, two)) -> {Me.Read(w, 3, o) == Me.Read(v, 3, o) : Mu()}:
-  (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, c3)))))))))) = b
+  ((_, (_, (_, (_, (_, (_, (_, (_, (_, (_, c3)))))))))), _) = b
   Tm.same.read(v, w, 3, o, c3)
 
 # After an act
@@ -866,15 +866,15 @@ def Has.word(+u: Mm.Buffers, +b: U32, +o: U32, +x: U32) -> Data:
 
 def safe.host(+two: Nat, +fp: U32, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +o: U32, +x: U32, p: N.Break.puts(v, w, two), h: Safe(two, fp, lo, hi, base, end, b, o), +r: Has.word(v, b, o, x)) -> Has.word(w, b, o, x):
   match p h:
-    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inl{+e3}:
+    case Tuple{Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}}, _} Inl{+e3}:
       Equal.trans(Mu(), Me.Read(w, b, o), Me.Read(v, b, o), Some{x}, (%Equal.sym(U32, b, 3, e3) : {Me.Read(w, _, o) == Me.Read(v, _, o) : Mu()}; Tm.same.read(v, w, 3, o, c3)), r)
-    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inl{+e2}}:
+    case Tuple{Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}}, _} Inr{Inl{+e2}}:
       %Equal.sym(U32, b, 2, e2) : Has.word(w, _, o, x)
       longer(2, v, w, l2, o, x, (%e2 : Has.word(v, _, o, x); r))
-    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inr{Inl{Tuple{+e1, _}}}}:
+    case Tuple{Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}}, _} Inr{Inr{Inl{Tuple{+e1, _}}}}:
       %Equal.sym(U32, b, 1, e1) : Has.word(w, _, o, x)
       longer(1, v, w, l1, o, x, (%e1 : Has.word(v, _, o, x); r))
-    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inr{Inr{Tuple{+e0, Tuple{st, _}}}}}:
+    case Tuple{Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}}, _} Inr{Inr{Inr{Tuple{+e0, Tuple{st, _}}}}}:
       Equal.trans(Mu(), Me.Read(w, b, o), Me.Read(v, b, o), Some{x}, (%Equal.sym(U32, b, 0, e0) : {Me.Read(w, _, o) == Me.Read(v, _, o) : Mu()}; kept.of(two, v, w, o, low, high, st)), r)
 
 def safe.second(+n: Lr.Nums, +two: Nat, +lo: Nat, +hi: Nat, +base: Nat, +end: Nat, +e: Ps.Pass, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +s: Ts.Kept, +k: Nat, +d1: S.Cpu, +u: Mm.Buffers, +b: U32, +o: U32, +sf: Safe(two, fp, lo, hi, base, end, b, o), h: After(n, two, lo, hi, base, end, e, S.Cpu{pc, fp, alt, sp, acc}, s, k, d1, u) & Ts.Else(v, u, fp, Rel(two), lo, hi, base, end)) -> {Me.Read(u, b, o) == Me.Read(v, b, o) : Mu()}:

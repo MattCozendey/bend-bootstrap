@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
+import ../../Model/shared/shared/tree.bend as Mt
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
@@ -186,9 +187,9 @@ def answer(+two: Nat, +v: Mm.Buffers, +b: Both, +n1: U32, +n2: U32, +fits: Pc.Fi
   +w = Both.w(b)
   +u = Both.u(b)
   +r = Nat.sub(Sl.Slice.size(two), 39n)
-  (zero(v, b, z, h), (words(23n, 23n, v, b, 5n, {==}, {==}, h), ((Inr{(five(v, b, h), Inr{(nothing(v, b, h), (meet.back(w, u, v, 1, buffers(v, b, 1, {==}, h)), meet.back(w, u, v, 2, buffers(v, b, 2, {==}, h))))})}, known(w, u, v, n1, s1, buffers(v, b, 1, {==}, h))), (Inr{four(v, b, h)}, (words(3n, 3n, v, b, 29n, {==}, {==}, h), (words(r, r, v, b, 33n, fits, refl(r), h),
+  ((zero(v, b, z, h), (words(23n, 23n, v, b, 5n, {==}, {==}, h), ((Inr{(five(v, b, h), Inr{(nothing(v, b, h), (meet.back(w, u, v, 1, buffers(v, b, 1, {==}, h)), meet.back(w, u, v, 2, buffers(v, b, 2, {==}, h))))})}, known(w, u, v, n1, s1, buffers(v, b, 1, {==}, h))), (Inr{four(v, b, h)}, (words(3n, 3n, v, b, 29n, {==}, {==}, h), (words(r, r, v, b, 33n, fits, refl(r), h),
     (Inl{Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h))}, (Inl{Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h))},
-      (longer(w, u, v, 1, U32.mul(n1, 16384), size.of(v, n1, s1), buffers(v, b, 1, {==}, h)), (longer(w, u, v, 2, n2, s2, buffers(v, b, 2, {==}, h)), Equal.sym(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), meet(w, u, v, 3, buffers(v, b, 3, {==}, h)))))))))))))
+      (longer(w, u, v, 1, U32.mul(n1, 16384), size.of(v, n1, s1), buffers(v, b, 1, {==}, h)), (longer(w, u, v, 2, n2, s2, buffers(v, b, 2, {==}, h)), Equal.sym(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), meet(w, u, v, 3, buffers(v, b, 3, {==}, h))))))))))))), Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(u, 2), Mm.Buffers.at(w, 2), meet.back(w, u, v, 2, buffers(v, b, 2, {==}, h))))
 
 # Both ends are at the same place
 # -------------------------------

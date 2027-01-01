@@ -589,7 +589,7 @@ def Kept.host(+two: Nat, +fp: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
 
 def kept.host(+two: Nat, +fp: U32, +v: Mm.Buffers, +w: Mm.Buffers, fit: Fit(two, fp), b: N.Break.puts(v, w, two)) -> Kept.host(two, fp, v, w):
   (_, stay) = fit
-  (z, (+low, (_, (_, (_, (+high, (_, (_, (long, (_, c3)))))))))) = b
+  ((z, (+low, (_, (_, (_, (+high, (_, (_, (long, (_, c3)))))))))), _) = b
   (z, (Sc.kept.all(Words(fp), two, v, w, low, high, stay), (long, c3)))
 
 def host.new(+n: Lr.Nums, +two: Nat, +q: Nat, +g: Goal, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +s: Row, k: Kept.host(two, Sc.Cpu.fp(d), v, w), i: In(n, q, g, Cpu.pc(d), Sc.Cpu.fp(d), v, s), r: Sc.Roomy(w, Goal.top(g))) -> At(n, g, d, w, s):
@@ -733,15 +733,15 @@ def safe.turn(+n: Lr.Nums, +two: Nat, +g: Goal, +d: S.Cpu, +s: Row, +v: Mm.Buffe
 # for the host the words of a slide are those of a scan that copies nothing
 def safe.host(+two: Nat, +fp: U32, +g: Goal, +v: Mm.Buffers, +w: Mm.Buffers, +b: U32, +o: U32, +x: U32, p: N.Break.puts(v, w, two), h: Safe(two, fp, g, b, o), +r: Sc.Has.word(v, b, o, x)) -> Sc.Has.word(w, b, o, x):
   match p h:
-    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inl{+e3}:
+    case Tuple{Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}}, _} Inl{+e3}:
       Equal.trans(Mu(), Me.Read(w, b, o), Me.Read(v, b, o), Some{x}, (%Equal.sym(U32, b, 3, e3) : {Me.Read(w, _, o) == Me.Read(v, _, o) : Mu()}; Tm.same.read(v, w, 3, o, c3)), r)
-    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inl{+e2}}:
+    case Tuple{Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}}, _} Inr{Inl{+e2}}:
       %Equal.sym(U32, b, 2, e2) : Sc.Has.word(w, _, o, x)
       Sc.longer(2, v, w, l2, o, x, (%e2 : Sc.Has.word(v, _, o, x); r))
-    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inr{Inl{Tuple{+e1, _}}}}:
+    case Tuple{Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}}, _} Inr{Inr{Inl{Tuple{+e1, _}}}}:
       %Equal.sym(U32, b, 1, e1) : Sc.Has.word(w, _, o, x)
       Sc.longer(1, v, w, l1, o, x, (%e1 : Sc.Has.word(v, _, o, x); r))
-    case Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}} Inr{Inr{Inr{Tuple{+e0, Tuple{st, _}}}}}:
+    case Tuple{Tuple{_, Tuple{+low, Tuple{_, Tuple{_, Tuple{_, Tuple{+high, Tuple{_, Tuple{_, Tuple{+l1, Tuple{+l2, +c3}}}}}}}}}}, _} Inr{Inr{Inr{Tuple{+e0, Tuple{st, _}}}}}:
       Equal.trans(Mu(), Me.Read(w, b, o), Me.Read(v, b, o), Some{x}, (%Equal.sym(U32, b, 0, e0) : {Me.Read(w, _, o) == Me.Read(v, _, o) : Mu()}; Sc.kept.of(two, v, w, o, low, high, st)), r)
 
 def safe.bulk(+n: Lr.Nums, +two: Nat, +g: Goal, +d: S.Cpu, +v: Mm.Buffers, +z: S.Cpu, +vs: Vs(), +ws: Vs(), +d1: S.Cpu, +u: Mm.Buffers, +b: U32, +o: U32, +sf: Safe(two, Sc.Cpu.fp(d), g, b, o), +fit: Fit(two, Sc.Cpu.fp(d)), +pl: Sc.Plain(v, Cpu.pc(d)), +c: S.Vars.cpu(ws, d1), +t: N.Bulk(two, vs, v, ws, u), st: Stand(n, g, d, z, v), fr: Sc.From(vs, z)) -> {Me.Read(u, b, o) == Me.Read(v, b, o) : Mu()}:

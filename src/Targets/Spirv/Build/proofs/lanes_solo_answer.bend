@@ -16,6 +16,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
+import ../../Model/shared/shared/tree.bend as Mt
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
@@ -111,6 +112,20 @@ def grown(+w: Mm.Buffers, +u: Mm.Buffers, +b: U32, +n: U32, +s: {W.Size(w, b) ==
       (n, (s, Bh.same.words(U32.to_nat(n), w, u, u, b, e, Bh.both(U32.to_nat(n), u, b, 0n))))
     case Inr{Tuple{+d, Tuple{+p, Tuple{Tuple{+e1, +e2}, +le}}}}:
       (Mm.Buffer.size(d), (Bh.size.at(w, b, d, e1), grown.words(U32.to_nat(Mm.Buffer.size(d)), w, u, b, d, p, e1, e2, le, K.le.refl(U32.to_nat(Mm.Buffer.size(d))))))
+
+def page.all(d: Mm.Buffer, +p: U32) -> {N.Buffer.all(Some{Bh.Page(d, p)}) == N.Buffer.all(Some{d}) : Maybe<&2, Mt.Tree<Word(Nu.n32())>>}:
+  match d:
+    case Mm.Buffer{_, _, _}:
+      {==}
+
+def grown.stay(+w: Mm.Buffers, +u: Mm.Buffers, h: Grows(w, u, 2)) -> N.Arrays.stay(w, u):
+  match h:
+    case Inl{+e}:
+      Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nu.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(u, 2), Mm.Buffers.at(w, 2), Equal.sym(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(u, 2), e))
+    case Inr{Tuple{+d, Tuple{+p, Tuple{Tuple{+e1, +e2}, _}}}}:
+      %Equal.sym(MB(), Mm.Buffers.at(u, 2), Some{Bh.Page(d, p)}, e2) : {N.Buffer.all(_) == N.Buffer.all(Mm.Buffers.at(w, 2)) : Maybe<&2, Mt.Tree<Word(Nu.n32())>>}
+      %Equal.sym(MB(), Mm.Buffers.at(w, 2), Some{d}, e1) : {N.Buffer.all(Some{Bh.Page(d, p)}) == N.Buffer.all(_) : Maybe<&2, Mt.Tree<Word(Nu.n32())>>}
+      page.all(d, p)
 
 def half.mono(a: Nat, b: Nat, h: Gc.Le(a, b)) -> Gc.Le(Q.half(a), Q.half(b)):
   match a b:
