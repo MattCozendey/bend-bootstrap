@@ -263,3 +263,158 @@ def tell.two(+m: Mm.Buffers, +v: Mm.Buffers, +b: Lo.Big(m), v0: S.Control.is(v, 
 # LEMMA
 def tell(+m: Mm.Buffers, +v: Mm.Buffers, +b: Lo.Big(m), v0: S.Control.is(v, 0, 0), h: F.Pages.like(True{}, m, v), t: Yes(Su.Told(m))) -> Tell(m, v):
   tell.two(m, v, b, v0, h, told.pages(Mm.Buffers.at(m, 1), m, Sv.Spirv.control(m, 34), Sv.Spirv.control(m, 35), {==}, t))
+
+# The likeness in front of the turn and behind it
+# -----------------------------------------------
+
+def weak.talk(b0: Bool, b3: Bool, b4: Bool, +i: U32, +e0: {U32.is_eq(i, 0) == b0 : Bool}, +e3: {U32.is_eq(i, 3) == b3 : Bool}, +e4: {U32.is_eq(i, 4) == b4 : Bool}, t: Yes(b0 || (b3 || (b4 || U32.is_eq(i, 5)))), h: Yes(F.Free(i, False{}, True{}))) -> Yes(F.Free(i, False{}, False{})):
+  match b0 b3 b4:
+    case True{} _ _:
+      K.ff(Yes(F.Free(i, False{}, False{})), (%Q.eq.of(i, 0, e0) : Yes(F.Free(_, False{}, True{})); h))
+    case False{} True{} _:
+      %Equal.sym(U32, i, 3, Q.eq.of(i, 3, e3)) : Yes(F.Free(_, False{}, False{}))
+      {==}
+    case False{} False{} True{}:
+      %Equal.sym(U32, i, 4, Q.eq.of(i, 4, e4)) : Yes(F.Free(_, False{}, False{}))
+      {==}
+    case False{} False{} False{}:
+      %Equal.sym(U32, i, 5, Q.eq.of(i, 5, t)) : Yes(F.Free(_, False{}, False{}))
+      {==}
+
+def weak.if(t: Bool, +i: U32, +e: {Fr.Talk(i) == t : Bool}, h: Yes(F.Free(i, False{}, True{}))) -> Yes(F.Free(i, False{}, False{})):
+  match t:
+    case True{}:
+      weak.talk(U32.is_eq(i, 0), U32.is_eq(i, 3), U32.is_eq(i, 4), i, {==}, {==}, {==}, e, h)
+    case False{}:
+      (%Fr.free.any(i, False{}, True{}, False{}, False{}, e) : Yes(_); h)
+
+def weak(waits: Bool, +i: U32, h: Yes(F.Free(i, False{}, waits))) -> Yes(F.Free(i, False{}, False{})):
+  match waits:
+    case True{}:
+      weak.if(Fr.Talk(i), i, {==}, h)
+    case False{}:
+      h
+
+def weak.word(+waits: Bool, +i: U32, +z: Mm.Buffers, +y: Mm.Buffers, h: L.Wd(L.Pt{z, y, False{}, waits}, i)) -> L.Wd(L.Pt{z, y, False{}, False{}}, i):
+  match h:
+    case Inl{f}:
+      Inl{weak(waits, i, f)}
+    case Inr{e}:
+      Inr{e}
+
+def weak.words(n: Nat, +waits: Bool, +z: Mm.Buffers, +y: Mm.Buffers, h: Sa.All(~L.Pt, ~L.Wd, L.Pt{z, y, False{}, waits}, n)) -> Sa.All(~L.Pt, ~L.Wd, L.Pt{z, y, False{}, False{}}, n):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      (a, b) = h
+      (weak.word(waits, Gr.U(p), z, y, a), weak.words(p, waits, z, y, b))
+
+# LEMMA
+def alike(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, b: Fn.Near(two, n, waits, hs, z, y), pg: F.Pages.like(Md.Has.host(most), z, y)) -> F.Alike(two, most, False{}, z, y):
+  (ws, b1) = b
+  (mt, b2) = b1
+  (fx, b3) = b2
+  (_, +y0) = b3
+  +e = {Lr.asked.is(y, 0, y0) : {F.Asked(y) == False{} : Bool}}
+  L.alike(two, most, n, False{}, hs, z, y, ((%Equal.sym(Bool, F.Asked(y), False{}, e) : L.Words(two, _, False{}, z, y); weak.words(Sl.Slice.size(two), waits, z, y, ws)), ((pg, Lr.even.no(Md.Has.host(most), z, y, e)), (mt, fx))))
+
+def sim.of(+host: Bool, +two: Nat, +n: Nat, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, p: Fn.Post(two, n, hs, z, y, ws, m2, u), pg: F.Pages.like(host, m2, u), ev: L.Even(host, m2, u)) -> L.Sim(host, two, n, False{}, hs, m2, u):
+  (w, p1) = p
+  (mf, _) = p1
+  (w, ((pg, ev), mf))
+
+def fixed.big(+two: Nat, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, h: L.Fixed(two, n, m, v)) -> Lo.Big(m):
+  Lr.fixed.big(two, n, m, v, h)
+
+def near.parts(+two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, b: Fn.Near(two, n, waits, hs, z, y)) -> K.P2(K.P2(Lo.Big(z), Lo.Big(y)), S.Control.is(y, 0, 0)):
+  (_, b1) = b
+  (mt, b2) = b1
+  (_, mt1) = mt
+  (_, ls) = mt1
+  (l0, _) = ls
+  (fx, b3) = b2
+  (_, y0) = b3
+  +g = fixed.big(two, n, z, y, fx)
+  ((g, Fh.big.lane(z, y, g, l0)), y0)
+
+def post.bigs(+two: Nat, +n: Nat, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, p: Fn.Post(two, n, hs, z, y, ws, m2, u)) -> K.P2(Lo.Big(m2), Lo.Big(u)):
+  (_, p1) = p
+  (mf, _) = p1
+  (mt, fx) = mf
+  (_, mt1) = mt
+  (_, ls) = mt1
+  (l0, _) = ls
+  +g = fixed.big(two, n, m2, u, fx)
+  (g, Fh.big.lane(m2, u, g, l0))
+
+def post.sizes(+two: Nat, +n: Nat, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, p: Fn.Post(two, n, hs, z, y, ws, m2, u)) -> K.P2(Sa.Sizes(z, m2), Sa.Sizes(y, u)):
+  (_, p1) = p
+  (_, p2) = p1
+  (s, _) = p2
+  s
+
+def post.ctl(+two: Nat, +n: Nat, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, p: Fn.Post(two, n, hs, z, y, ws, m2, u)) -> K.P2(Sa.Ctl(V(z, y, m2, u), 34), Sa.Ctl(V(z, y, m2, u), 38)):
+  (_, p1) = p
+  (_, p2) = p1
+  (_, p3) = p2
+  (c, _) = p3
+  c
+
+def post.ask(+two: Nat, +n: Nat, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, p: Fn.Post(two, n, hs, z, y, ws, m2, u)) -> K.P2(Lt.Ask(False{}, ws, m2, u), Sa.Is(m2, u, 0, 0)):
+  (_, p1) = p
+  (_, p2) = p1
+  (_, p3) = p2
+  (_, p4) = p3
+  p4
+
+def back.ask(+ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, b: K.P2(Lo.Big(m2), Lo.Big(u)), a: K.P2(Lt.Ask(False{}, ws, m2, u), Sa.Is(m2, u, 0, 0)), q: Yes(Su.Question(u))) -> Both(ws, m2, u):
+  (_, g) = b
+  (k, z) = a
+  asked.back(ws, m2, u, g, z, k, q)
+
+def there.ask(+ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, b: K.P2(Lo.Big(m2), Lo.Big(u)), a: K.P2(Lt.Ask(False{}, ws, m2, u), Sa.Is(m2, u, 0, 0)), q: Yes(Su.Asks.of(Some{Me.St{ws, m2}}))) -> Both(ws, m2, u):
+  (g, _) = b
+  (k, z) = a
+  asked.there(ws, m2, u, g, z, k, q)
+
+def both.asks(+ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, h: Both(ws, m2, u)) -> Yes(Su.Asks.of(Some{Me.St{ws, m2}})):
+  (a, _) = h
+  a
+
+def both.lane(+ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, h: Both(ws, m2, u)) -> Asked(u):
+  (_, h1) = h
+  (_, a) = h1
+  a
+
+def pages.sizes(+z: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers, +u: Mm.Buffers, v0: S.Control.is(v, 0, 0), s: K.P2(Sa.Sizes(z, m2), Sa.Sizes(v, u)), c: K.P2(Sa.Ctl(V(z, v, m2, u), 34), Sa.Ctl(V(z, v, m2, u), 38)), h: F.Pages.like(True{}, z, v)) -> F.Pages.like(True{}, m2, u):
+  (a, b) = s
+  (c4, c8) = c
+  pages.after(z, v, m2, u, v0, a, b, c4, c8, h)
+
+# What the turn gives
+# -------------------
+
+def Turned(+vs: Tr.Vs(), +v: Mm.Buffers, +ws: Tr.Vs(), +u: Mm.Buffers) -> Data:
+  {R.Run(Ma.Turn(), 0, 0, vs, v) == Some{Me.St{ws, u}} : R.End()}
+
+def Out(+host: Bool, +two: Nat, +most: U32, +n: Nat, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers) -> Data:
+  Sigma<&2, &2, Mm.Buffers, u => K.P2(Turned(us, v, ws, u), K.P2({F.Turn.touches(us, v) == F.Turn.touches(us, z) : T.Touches()}, K.P2(L.Sim(host, two, n, False{}, hs, m2, u), F.Sights(two, most, us, z, v))))>
+
+def even.quiet(q: Bool, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, +e: {Su.Question(u) == q : Bool}, b: K.P2(Lo.Big(m2), Lo.Big(u)), a: K.P2(Lt.Ask(False{}, ws, m2, u), Sa.Is(m2, u, 0, 0)), f: @+c: Yes(Su.Asks.of(Some{Me.St{ws, m2}})) -> Empty) -> L.Even(True{}, m2, u):
+  match q:
+    case False{}:
+      Inr{e}
+    case True{}:
+      Empty.absurd(L.Even(True{}, m2, u), f(both.asks(ws, m2, u, back.ask(ws, m2, u, b, a, e))))
+
+def sights.same(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, b: Fn.Near(two, n, waits, hs, z, v), pg: F.Pages.like(Md.Has.host(most), z, v)) -> F.Sights(two, most, us, z, v):
+  (v, (Inl{{==}}, alike(two, most, n, waits, hs, z, v, b, pg)))
+
+# the turn may ask for pages only when c is a contradiction
+def still(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +eh: {Md.Has.host(most) == True{} : Bool}, +b: Fn.Near(two, n, waits, hs, z, v), +v0: S.Control.is(v, 0, 0), +pg: F.Pages.like(True{}, z, v), c: @+q: Yes(Su.Asks.of(Some{Me.St{ws, m2}})) -> Empty, g: Fn.Goes(two, n, hs, z, v, us, ws, m2)) -> Out(True{}, two, most, n, hs, us, z, v, ws, m2):
+  (+u, g1) = g
+  (r, g2) = g1
+  (t, +p) = g2
+  (u, (r, (t, (sim.of(True{}, two, n, hs, z, v, ws, m2, u, p, pages.sizes(z, v, m2, u, v0, post.sizes(two, n, hs, z, v, ws, m2, u, p), post.ctl(two, n, hs, z, v, ws, m2, u, p), pg), even.quiet(Su.Question(u), ws, m2, u, {==}, post.bigs(two, n, hs, z, v, ws, m2, u, p), post.ask(two, n, hs, z, v, ws, m2, u, p), c)),
+    sights.same(two, most, n, waits, hs, us, z, v, b, (%Equal.sym(Bool, Md.Has.host(most), True{}, eh) : F.Pages.like(_, z, v); pg))))))
