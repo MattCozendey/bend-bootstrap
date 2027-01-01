@@ -130,6 +130,18 @@ def off.far(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r:
     case Con{+t0, +rest} +on h:
       Of.off(Some{i}, g, q, ps, s0, r, e0, wd, j, w0, m, shown, notes, ss, s, s2, u, w, t0, rest, ys, sd, ck, own, c, e, es, bd, jp, on, ow, h)
 
+def real.off(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +w0: Nat, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All,
+  bd: Of.Bound(g, r, wd, l, w0, u), jp: Of.Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), h: Lc.Off.with(Some{i}, N.Turn{g, q, s0, r, e0, wd}, l, w0, a, u, S.Cells{m, shown, notes, ss})) -> N.Cells.real(N.Prog.layout(g), w, Js.Now(m, shown, notes, ss, l, s2)):
+  match h:
+    case Tuple{+p, Tuple{+k, Tuple{+c, Tuple{o, _}}}}:
+      Of.real(g, q, ps, r, wd, l, w0, ck, m, shown, notes, ss, s, s2, u, w, bd, jp, Of.known(None{}, g, q, s0, r, e0, wd, 1n+l, a, S.Tasks.rest(N.All.tasks(a)), S.Cells{m, shown, notes, ss}, u, p, k, c, o))
+
+def real.on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +w0: Nat, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All,
+  bd: Of.Bound(g, r, wd, l, w0, u), jp: Of.Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), h: Lc.On.with(Some{i}, N.Turn{g, q, s0, r, e0, wd}, l, w0, a, u, S.Cells{m, shown, notes, ss})) -> N.Cells.real(N.Prog.layout(g), w, Js.Now(m, shown, notes, ss, l, s2)):
+  match h:
+    case Tuple{+mo, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{Tuple{o, _}, _}}}}}:
+      Of.real(g, q, ps, r, wd, l, w0, ck, m, shown, notes, ss, s, s2, u, w, bd, jp, Of.known(Some{i}, g, q, s0, r, e0, wd, 1n+l, a, N.All.tasks(a), S.Cells{m, shown, notes, ss}, u, p, k, c, o))
+
 def room(+g: N.Prog, +r: U32, +wd: Nat, +l: Nat, +w0: Nat, +u: Mm.Buffers, h: Of.Bound(g, r, wd, l, w0, u)) -> Re.Room(N.Prog.two(g)):
   Of.bound.o(g, r, wd, l, w0, u, h)
 
@@ -146,7 +158,7 @@ def off(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U32
       Empty.absurd(Lc.Off.with(Some{Nc.Far.next(0n, i)}, N.Turn{g, q, s0, r, e0, wd}, 0n, w0, Nc.With(xs, Nc.Runs(0n, own, e, es), ys, sd, ck), w, Js.Now(m, shown, notes, ss, 0n, s2)),
         none(g, q, ps, s0, r, e0, wd, w0, Some{i}, cs, Js.Now(m, shown, notes, ss, 0n, s2), u, w, Nc.With(xs, Nc.Runs(0n, own, c, es), ys, sd, ck), S.Said.ids(sd), own, e, es, room(g, r, wd, 0n, w0, u, bd), stays(g, q, ps, 0n, ck, m, shown, notes, ss, s, s2, u, w, jp), sa, h))
     case 1n++j +bd +jp sa +h:
-      off.far(i, g, q, ps, s0, r, e0, wd, j, w0, m, shown, notes, ss, s, s2, u, w, xs, ys, sd, ck, own, c, e, es, bd, jp, Nc.goes(g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, 1n+j, s2), w, 1n+j, own, e, es, sa), once.off(Some{i}, g, q, s0, r, e0, wd, 1n+j, w0, Nc.With(xs, Nc.Runs(1n+j, own, c, es), ys, sd, ck), u, S.Cells{m, shown, notes, ss}, h), h)
+      off.far(i, g, q, ps, s0, r, e0, wd, j, w0, m, shown, notes, ss, s, s2, u, w, xs, ys, sd, ck, own, c, e, es, bd, jp, Nc.goes(g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, 1n+j, s2), w, 1n+j, own, e, es, real.off(i, g, q, ps, s0, r, e0, wd, 1n+j, w0, ck, m, shown, notes, ss, s, s2, u, w, Nc.With(xs, Nc.Runs(1n+j, own, c, es), ys, sd, ck), bd, jp, h), sa), once.off(Some{i}, g, q, s0, r, e0, wd, 1n+j, w0, Nc.With(xs, Nc.Runs(1n+j, own, c, es), ys, sd, ck), u, S.Cells{m, shown, notes, ss}, h), h)
 
 # The state
 # ---------
@@ -155,8 +167,8 @@ def with(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U3
   +bd: Of.Bound(g, r, wd, l, w0, u), +lay: Gc.Layout.fine(N.Prog.layout(g)), up: E.Ends.up(u, w), +jp: Of.Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), hi: Jp.Highs(l, s, s2, u, w), en: Hp.Ex(Maybe<&2, S.Frames()>, x => S.Call.enters(e, x)), nw: On.News(g, l, u, w), +sa: Nc.Task.start(g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, l, s2), w, l, own, e, es),
   h: Nx.Open.with(i, N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u, S.Cells{m, shown, notes, ss})) -> Nx.Open.with(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, Js.Now(m, shown, notes, ss, l, s2)):
   match h:
-    case Inl{x}:
-      Inl{On.on(i, g, q, ps, s0, r, e0, wd, l, w0, m, shown, notes, ss, s, s2, u, w, xs, ys, sd, ck, own, c, e, es, bd, lay, up, jp, hi, en, nw, Nc.goes.far(i, g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, l, s2), w, l, own, e, es, sa), x)}
+    case Inl{+x}:
+      Inl{On.on(i, g, q, ps, s0, r, e0, wd, l, w0, m, shown, notes, ss, s, s2, u, w, xs, ys, sd, ck, own, c, e, es, bd, lay, up, jp, hi, en, nw, Nc.goes.far(i, g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, l, s2), w, l, own, e, es, real.on(i, g, q, ps, s0, r, e0, wd, l, w0, ck, m, shown, notes, ss, s, s2, u, w, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), bd, jp, x), sa), x)}
     case Inr{+x}:
       Inr{off(i, g, q, ps, s0, r, e0, wd, l, w0, m, shown, notes, ss, s, s2, u, w, xs, ys, sd, ck, own, c, e, es, bd, jp, sa, x)}
 

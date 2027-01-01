@@ -87,6 +87,22 @@ def shift(+g: N.Prog, +q: Ss.Fix, +j: Nat, +ck: Maybe<&2, Ss.Call>, +c0: Ss.Call
     case Tuple{a, Tuple{Inr{Tuple{b, _}}, c}}:
       (a, (Inr{(b, Inl{{==}})}, c))
 
+# what the state says of the cells
+def Known(+g: N.Prog, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+  Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Cells.real(N.Prog.layout(g), bs, cs), Gc.And(N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)), N.Spaces.few(N.Cells.lanes(cs)))))
+
+def known(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: Nat, +a: S.All, +us: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, h: N.Others.now.far(i, N.Turn{g, q, s, r, e, w}, o, a, us, cs, bs, p, k, c)) -> Known(g, cs, bs):
+  match h:
+    case Tuple{Tuple{Tuple{f, Tuple{re, _}}, Tuple{Tuple{od, fw}, _}}, _}:
+      (f, (re, (od, fw)))
+
+# the cells after the jump are in the memory
+def real(+g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +r: U32, +wd: Nat, +l: Nat, +w0: Nat, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers,
+  bd: Bound(g, r, wd, l, w0, u), jp: Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), y: Known(g, S.Cells{m, shown, notes, ss}, u)) -> N.Cells.real(N.Prog.layout(g), w, Js.Now(m, shown, notes, ss, l, s2)):
+  match bd jp y:
+    case Tuple{_, Tuple{_, Tuple{+hl, Tuple{+ro, +mf}}}} Tuple{Tuple{Tuple{_, +kp}, +of}, Tuple{+sh, Tuple{+f2, +en}}} Tuple{+f, Tuple{+re, Tuple{+od, +fw}}}:
+      Rr.real.step(g, l, Nil{}, Nil{}, Nil{}, S.Cells{m, shown, notes, ss}, Js.Now(m, shown, notes, ss, l, s2), u, w, Js.step(g, Nil{}, m, shown, notes, ss, l, s, s2, u, w, hl, ro, of, Js.shift.same(g, q, l, ck, s, s2, sh), kp, Unit{}, en, mf, f, f2, od, fw), re)
+
 def rest.of(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +ck: Maybe<&2, Ss.Call>, +c0: Ss.Call, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +p: U32, +k: U32, +c: U32,
   bd: Bound(g, r, wd, 1n+j, w0, u), jp: Jump(g, q, ps, 1n+j, ck, m, shown, notes, ss, s, s2, u, w), on: S.All.once(a), y: Gc.And(S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), Gc.And(N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}), Gc.And(N.Spaces.order(ss, N.Prog.layout(g)), N.Spaces.few(ss)))), +no: N.Noted(N.Numbers(a), notes),
   h: Fs.But.off(nr, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, a, S.Cells{m, shown, notes, ss}, u, p, k, c)) -> Fs.But.off(nr, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, a, Js.Now(m, shown, notes, ss, 1n+j, s2), w, p, k, c):
