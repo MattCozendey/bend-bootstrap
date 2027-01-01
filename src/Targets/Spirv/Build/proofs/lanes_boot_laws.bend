@@ -44,7 +44,7 @@ def behind() -> Behind.law():
   +two => +v => +u => en => z => w => behind.of(two, v, u, en, z, w)
 
 def Move.law() -> Type:
-  @+z: X.Fixed -> @+p: Bs.Place -> @+zc: S.Cpu -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> Bs.Here(z, p, zc, v) -> Near(Two(z), v, u) -> Bs.Here(z, p, zc, u)
+  @+z: X.Fixed -> X.Fixed.fine(z) -> @+p: Bs.Place -> @+zc: S.Cpu -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> Bs.Here(z, p, zc, v) -> Near(Two(z), v, u) -> Bs.Here(z, p, zc, u)
 
 # A turn
 # ------

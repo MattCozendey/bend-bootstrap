@@ -35,6 +35,11 @@ import ./lanes_boot_laws.bend as Bw
 import ./lanes_boot_line.bend as Li
 import ./lanes_done_turn.bend as Dt
 import ../../Machine/proofs/writes.bend as Wr
+import ./lanes_solo.bend as So
+import ./lanes_x2_one.bend as O
+import ../../Model/impl.bend as Sv
+import ../../Code/impl.bend as Cd
+import ../../Link/proofs/boot.bend as Bt
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -371,3 +376,136 @@ def mem.hi(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +mode0: Bs.Nought(S.Link(v
     case Inr{Tuple{+n, Tuple{+sz, Tuple{_, +mw}}}}:
       mem.in(two, v, u, n, mode0, sz, mw, h, Dt.some.in(v, 1, 128, 0, h))
 
+
+# What Near says, in parts
+# ------------------------
+
+def Parts(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Gc.And(Same(v, u, 0), Same(v, u, 1)), Gc.And(B.Same.size(v, u, 0), Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1))))),
+    Gc.And(Kept(two, v, u), Gc.And(Gc.And(B.Memory.pages(Unit, v, u), B.Pages.near(v, u, 38, 2)), Gc.And(Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)), {S.Link(v, two, G.At.mode()) == S.Link(u, two, G.At.mode()) : Mu()}),
+      Gc.And(B.Memory.near(two, v, u), Gc.And({Mm.Buffers.at(v, 2) == Mm.Buffers.at(u, 2) : Maybe<&2, Mm.Buffer>}, Gc.And({Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>}, Gc.And(Ze.Zeros(u), Ze.Whole(Mm.Buffers.at(u, 1))))))))))
+
+def keep.of(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: Gc.Alt({True{} == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1))))) ->
+  Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1))):
+  match h:
+    case Inl{+e}:
+      K.ft(Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1))), e)
+    case Inr{+x}:
+      x
+
+def parts.keep(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w0: Same(v, u, 0), +w1: Same(v, u, 1), +sz0: B.Same.size(v, u, 0), +ks: Kept(two, v, u), +mp: B.Memory.pages(Unit, v, u), +pn: B.Pages.near(v, u, 38, 2),
+  +w96: S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)), +lm: {S.Link(v, two, G.At.mode()) == S.Link(u, two, G.At.mode()) : Mu()}, +mn: B.Memory.near(two, v, u),
+  +e2: {Mm.Buffers.at(v, 2) == Mm.Buffers.at(u, 2) : Maybe<&2, Mm.Buffer>}, +e3: {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>}, +zu: Ze.Zeros(u), +wh1u: Ze.Whole(Mm.Buffers.at(u, 1)),
+  k: Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1)))) -> Parts(two, v, u):
+  (+w34, (+c5, +ss1)) = k
+  ((((w0, w1), (sz0, (w34, (c5, ss1))))), (ks, ((mp, pn), ((w96, lm), (mn, (e2, (e3, (zu, wh1u))))))))
+
+def parts.of(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, nr: Bw.Near(two, v, u)) -> Parts(two, v, u):
+  ((((+w0, +sz0), (+kp, (+ks, ((+mp, +pn), ((+w96, +lm), (+mn, (+e2, +e3))))))), (+zu, +wh1u)), +w1) = nr
+  parts.keep(two, v, u, w0, w1, sz0, ks, mp, pn, w96, lm, mn, e2, e3, zu, wh1u, keep.of(two, v, u, kp))
+
+# Common
+# ------
+
+def clear.mode(+two: Nat, +v: Mm.Buffers, cl: Bs.Clear(two, v)) -> Bs.Nought(S.Link(v, two, G.At.mode())):
+  (+m, _) = cl
+  m
+
+def count.move(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w39: S.Words.both(7n, v, 0, 39n, u, 0, 39n), +w50: W50(two, v, u), mn: B.Memory.near(two, v, u), +e2: {Mm.Buffers.at(v, 2) == Mm.Buffers.at(u, 2) : Maybe<&2, Mm.Buffer>},
+  +mode0: Bs.Nought(S.Link(v, two, G.At.mode())), cz: B.Count.zero(v)) -> B.Count.zero(u):
+  match cz:
+    case Inl{+c}:
+      Inl{ctl(v, u, 40, 0, both.at(7n, v, u, 39n, 1n, {==}, w39), c)}
+    case Inr{Tuple{+c, Tuple{+r1, Tuple{+x, +r2}}}}:
+      Inr{(ctl(v, u, 54, 8192, both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 4n, {==}, w50), c), (mem.hi(two, v, u, mode0, mn, r1), (x, read.same(v, u, 2, 0, x, e2, r2))))}
+
+def early.move(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w39: S.Words.both(7n, v, 0, 39n, u, 0, 39n), +w50: W50(two, v, u), mn: B.Memory.near(two, v, u), +e2: {Mm.Buffers.at(v, 2) == Mm.Buffers.at(u, 2) : Maybe<&2, Mm.Buffer>},
+  +mode0: Bs.Nought(S.Link(v, two, G.At.mode())), ec: So.Early.count(v)) -> So.Early.count(u):
+  match ec:
+    case Inl{+c}:
+      Inl{ctl(v, u, 54, 0, both.at(Nat.sub(Sl.Slice.links(two), 50n), v, u, 50n, 4n, {==}, w50), c)}
+    case Inr{+cz}:
+      Inr{count.move(two, v, u, w39, w50, mn, e2, mode0, cz)}
+
+def First(+z: X.Fixed) -> Maybe<&2, Mm.Buffer>:
+  Mm.Buffers.at(Sv.Spirv.first(O.Fixed.code(z)), 3)
+
+def common.move(+z: X.Fixed, +q: U32, +v: Mm.Buffers, +u: Mm.Buffers, pt: Parts(Bs.Two(z), v, u), co: Bs.Common(z, q, v)) -> Bs.Common(z, q, u):
+  (((+w0, +w1), (+sz0, (_, (+c5, +ss1)))), ((_, (_, (+w39, +w50))), (_, ((+w96, +lm), (+mn, (+e2, (+e3, (+zu, +wh1u)))))))) = pt
+  ((+c0, (+c1, _)), ((+prog, (+b1, +b2)), ((+cl, (_, +bi)), +ec))) = co
+  ((ctl(v, u, 0, q, w0, c0), (ctl(v, u, 1, 0, w1, c1), c5)),
+    ((Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 3), Mm.Buffers.at(v, 3), First(z), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), e3), prog),
+      (blank.one(Bs.Two(z), v, u, clear.mode(Bs.Two(z), v, cl), wh1u, ss1, mn, b1), Ke.blank(v, u, 2, e2, b2))),
+    ((clear.move(Bs.Two(z), v, u, lm, w96, cl), (zu, big.move(v, u, sz0, bi))), early.move(Bs.Two(z), v, u, w39, w50, mn, e2, clear.mode(Bs.Two(z), v, cl), ec))))
+
+# The places
+# ----------
+
+def pages.mv(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32, +q: U32, +e: B.Same.size(v, u, b), h: Ln.Pages(v, b, q)) -> Ln.Pages(u, b, q):
+  (+s, +l) = h
+  (Equal.trans(Mu(), W.Size(u, b), W.Size(v, b), Some{U32.mul(q, 16384)}, e, s), l)
+
+def means.move(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, pt: Parts(two, v, u), s: Ln.State, g: Ru.Good(s), me: Bs.Means(s, v)) -> Bs.Means(s, u):
+  ((_, (+sz0, (_, (_, +ss1)))), (+ks, ((+mp, +pn), (_, (_, (+e2, _)))))) = pt
+  match s g me:
+    case Ln.State{+q0, +q1, +q2, +an, +rs} +g0 Tuple{Tuple{+z0, Tuple{Tuple{+s1, +l1}, Tuple{+s2, +l2}}}, +rg}:
+      +ss2 = {Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), y => Maybe.map(&2, Mm.Buffer, U32, c => Mm.Buffer.size(c), y), Mm.Buffers.at(u, 2), Mm.Buffers.at(v, 2), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 2), Mm.Buffers.at(u, 2), e2)) : B.Same.size(v, u, 2)}
+      ((pages.mv(v, u, 0, q0, sz0, z0), (pages.mv(v, u, 1, q1, ss1, (s1, l1)), pages.mv(v, u, 2, q2, ss2, (s2, l2)))), regs.move(rs, q1, q2, two, v, u, ks, (((s1, l1), (ss1, mp)), ((s2, l2), (ss2, pn))), g0, rg))
+
+def good.of(ds: Bs.Dos(), +z: X.Fixed, +s: Ln.State, k: Ru.Know(ds, z, s)) -> Ru.Good(s):
+  match ds k:
+    case Nil{} k0:
+      (_, +g) = k0
+      g
+    case Con{_, _} k0:
+      (_, +g) = k0
+      g
+
+def at.mv(+z: X.Fixed, js: List<&2, Cd.Instr>, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +e3: {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>}, h: Bs.At(z, js, zc, v)) -> Bs.At(z, js, zc, u):
+  (+pc, (+kc, (+e, +b))) = h
+  (pc, (kc, (e, Bl.block.same3(js, Bs.Nums(z), v, u, pc, kc, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), e3), b))))
+
+def narrow.mv(ds: Bs.Dos(), +v: Mm.Buffers, +u: Mm.Buffers, +w52: Same(v, u, G.Wait.wide()), h: Bs.Line.narrow(ds, v)) -> Bs.Line.narrow(ds, u):
+  match ds h:
+    case Nil{} _:
+      Unit{}
+    case Con{_, _} h0:
+      ctl(v, u, G.Wait.wide(), 0, w52, h0)
+
+def pt.w34(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, pt: Parts(two, v, u)) -> S.Words.both(2n, v, 0, 3n, u, 0, 3n):
+  (((_, _), (_, (+w34, _))), _) = pt
+  w34
+
+def pt.w50(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, pt: Parts(two, v, u)) -> W50(two, v, u):
+  (_, ((_, (_, (_, +w50))), _)) = pt
+  w50
+
+def pt.e3(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, pt: Parts(two, v, u)) -> {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>}:
+  (_, (_, (_, (_, (_, (_, (+e3, _))))))) = pt
+  e3
+
+def spot.move(+z: X.Fixed, +fine: X.Fixed.fine(z), +r: Ru.Rich(z), +v: Mm.Buffers, +u: Mm.Buffers, +pt: Parts(Bs.Two(z), v, u), +w52: Same(v, u, G.Wait.wide()), +w3: Same(v, u, 3), +w4: Same(v, u, 4),
+  +e3: {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>}, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, p: Bs.Place, +zc: S.Cpu, sp: Bs.Spot(z, p, zc, v)) -> Bs.Spot(z, p, zc, u):
+  match p sp:
+    case Bs.Skip{} Tuple{+ezc, Tuple{+nw, Tuple{+c4, +me}}}:
+      (ezc, (ctl(v, u, G.Wait.wide(), 0, w52, nw), (ctl(v, u, 4, 0, w4, c4), means.move(Bs.Two(z), v, u, pt, Bs.Start(), {==}, me))))
+    case Bs.Line{+ds, +s} Tuple{+at, Tuple{+ln, Tuple{Tuple{+c4, +me}, +re}}}:
+      (at.mv(z, Ln.Lines(ds), zc, v, u, e3, at), (narrow.mv(ds, v, u, w52, ln), ((ctl(v, u, 4, Ln.State.ans(s), w4, c4), means.move(Bs.Two(z), v, u, pt, s, good.of(ds, z, s, Ru.known(z, ds, s, hm, r, re)), me)), re)))
+    case Bs.Asked{+b, +req, +ds, +s} Tuple{+at, Tuple{Tuple{+nw, +more}, Tuple{Tuple{Tuple{+c3, +c4}, +me}, +re}}}:
+      (at.mv(z, Ln.Lines(ds), zc, v, u, e3, at), ((ctl(v, u, G.Wait.wide(), 0, w52, nw), more), (((ctl(v, u, 3, Ln.Buf.number(b), w3, c3), ctl(v, u, 4, req, w4, c4)),
+        means.move(Bs.Two(z), v, u, pt, s, good.of(Con{Ln.Do.ask{b, req}, ds}, z, s, Ru.known(z, Con{Ln.Do.ask{b, req}, ds}, s, hm, r, re)), me)), re)))
+    case Bs.Short{} Tuple{+at, Tuple{+nw, +fr}}:
+      (at.mv(z, [Bt.Stop5Instr()], zc, v, u, e3, at), (ctl(v, u, G.Wait.wide(), 0, w52, nw), fr))
+    case Bs.Out{} Tuple{+nw, +fr}:
+      (ctl(v, u, G.Wait.wide(), 0, w52, nw), fr)
+
+def here.move(+z: X.Fixed, +fine: X.Fixed.fine(z), +r: Ru.Rich(z), +v: Mm.Buffers, +u: Mm.Buffers, +pt: Parts(Bs.Two(z), v, u), +p: Bs.Place, +zc: S.Cpu, h: Bs.Here(z, p, zc, v)) -> Bs.Here(z, p, zc, u):
+  ((+co, +pl), +sp) = h
+  ((common.move(z, Bs.Place.status(p), v, u, pt, co), pl), spot.move(z, fine, r, v, u, pt, both.at(Nat.sub(Sl.Slice.links(Bs.Two(z)), 50n), v, u, 50n, 2n, {==}, pt.w50(Bs.Two(z), v, u, pt)),
+    both.at(2n, v, u, 3n, 0n, {==}, pt.w34(Bs.Two(z), v, u, pt)), both.at(2n, v, u, 3n, 1n, {==}, pt.w34(Bs.Two(z), v, u, pt)), pt.e3(Bs.Two(z), v, u, pt), Li.fine.most(z, fine), p, zc, sp))
+
+# The law
+# -------
+
+def move(rich: Li.Riches()) -> Bw.Move.law():
+  +z => +fine => +p => +zc => +v => +u => h => nr => here.move(z, fine, rich(z)(fine), v, u, parts.of(Bs.Two(z), v, u, nr), p, zc, h)

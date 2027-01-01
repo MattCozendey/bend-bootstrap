@@ -76,18 +76,18 @@ def cells(+z: X.Fixed, +pl: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, h: Bs.Here(z, 
   (((_, ((_, ((w, _), _)), _)), _), _) = h
   w
 
-def move(+z: X.Fixed, +pl: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u), st: Stays()) -> Bs.Here(z, pl, zc, u):
+def move(+z: X.Fixed, +fine: X.Fixed.fine(z), +pl: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u), st: Stays()) -> Bs.Here(z, pl, zc, u):
   (b, m) = st
-  m(z)(pl)(zc)(v)(u)(h)(b(Bs.Two(z))(v)(u)(nr)(zeros(z, pl, zc, v, h))(cells(z, pl, zc, v, h)))
+  m(z)(fine)(pl)(zc)(v)(u)(h)(b(Bs.Two(z))(v)(u)(nr)(zeros(z, pl, zc, v, h))(cells(z, pl, zc, v, h)))
 
-def stand.at(+z: X.Fixed, +pl: Bs.Place, +p: Nat, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u), st: Stays(), f: @+u: Mm.Buffers -> Bs.Here(z, pl, zc, u) -> At(z, p, zc, u, U32.to_nat(Bs.Place.status(pl)))) -> At(z, p, zc, u, B.Status(u)):
-  +hu = {move(z, pl, zc, v, u, h, nr, st) : Bs.Here(z, pl, zc, u)}
+def stand.at(+z: X.Fixed, +fine: X.Fixed.fine(z), +pl: Bs.Place, +p: Nat, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u), st: Stays(), f: @+u: Mm.Buffers -> Bs.Here(z, pl, zc, u) -> At(z, p, zc, u, U32.to_nat(Bs.Place.status(pl)))) -> At(z, p, zc, u, B.Status(u)):
+  +hu = {move(z, fine, pl, zc, v, u, h, nr, st) : Bs.Here(z, pl, zc, u)}
   %Equal.sym(U32, Sv.Spirv.control(u, 0), Bs.Place.status(pl), Bh.control(u, 0, Bs.Place.status(pl), status(z, pl, zc, u, hu))) : At(z, p, zc, u, U32.to_nat(_))
   f(u)(hu)
 
 # the next dispatch finds the place, whatever lies between
-def stand(+z: X.Fixed, +pl: Bs.Place, +p: Nat, +zc: S.Cpu, +v: Mm.Buffers, +keep: Bool, +h: Bs.Here(z, pl, zc, v), +nw: Bs.Narrow(v), st: Stays(), f: @+u: Mm.Buffers -> Bs.Here(z, pl, zc, u) -> At(z, p, zc, u, U32.to_nat(Bs.Place.status(pl)))) -> Early(z, 1n+p, keep, zc, v):
-  Inr{((nw, placed(z, pl, zc, v, h)), +u => nr => stand.at(z, pl, p, zc, v, u, h, nr, st, f))}
+def stand(+z: X.Fixed, +fine: X.Fixed.fine(z), +pl: Bs.Place, +p: Nat, +zc: S.Cpu, +v: Mm.Buffers, +keep: Bool, +h: Bs.Here(z, pl, zc, v), +nw: Bs.Narrow(v), st: Stays(), f: @+u: Mm.Buffers -> Bs.Here(z, pl, zc, u) -> At(z, p, zc, u, U32.to_nat(Bs.Place.status(pl)))) -> Early(z, 1n+p, keep, zc, v):
+  Inr{((nw, placed(z, pl, zc, v, h)), +u => nr => stand.at(z, fine, pl, p, zc, v, u, h, nr, st, f))}
 
 def Goes.on(+z: X.Fixed, +q: Bs.Place, +p: Nat) -> Type:
   @+y: S.Cpu -> @+w: Mm.Buffers -> Bs.Here(z, q, y, w) -> Early(z, p, Bool.not(U32.is_eq(Bs.Place.status(q), 0)), y, w)
@@ -114,15 +114,15 @@ def out.narrow(+z: X.Fixed, +y: S.Cpu, +u: Mm.Buffers, h: Bs.Here(z, Bs.Out{}, y
   (_, (nw, _)) = h
   nw
 
-def out(+z: X.Fixed, +p: Nat, st: Stays()) -> Goes.on(z, Bs.Out{}, 1n+p):
-  +y => +w => +h => stand(z, Bs.Out{}, p, y, w, True{}, h, out.narrow(z, y, w, h), st, u => h2 => out.at(z, y, u, h2))
+def out(+z: X.Fixed, +fine: X.Fixed.fine(z), +p: Nat, st: Stays()) -> Goes.on(z, Bs.Out{}, 1n+p):
+  +y => +w => +h => stand(z, fine, Bs.Out{}, p, y, w, True{}, h, out.narrow(z, y, w, h), st, u => h2 => out.at(z, y, u, h2))
 
 def short.narrow(+z: X.Fixed, +y: S.Cpu, +u: Mm.Buffers, h: Bs.Here(z, Bs.Short{}, y, u)) -> Bs.Narrow(u):
   (_, (_, (nw, _))) = h
   nw
 
 def short(+z: X.Fixed, +p: Nat, +fine: X.Fixed.fine(z), st: Stays(), st2: Stays(), lw: Bw.Short.law()) -> Goes.on(z, Bs.Short{}, 2n+p):
-  +y => +w => +h => stand(z, Bs.Short{}, 1n+p, y, w, False{}, h, short.narrow(z, y, w, h), st, +u => h2 => turn.of(z, Bs.Out{}, 1n+p, y, u, lw(z)(fine)(y)(u)(h2), out(z, p, st2)))
+  +y => +w => +h => stand(z, fine, Bs.Short{}, 1n+p, y, w, False{}, h, short.narrow(z, y, w, h), st, +u => h2 => turn.of(z, Bs.Out{}, 1n+p, y, u, lw(z)(fine)(y)(u)(h2), out(z, fine, p, st2)))
 
 # Behind the last step
 # --------------------
@@ -199,7 +199,7 @@ def answer.of(+z: X.Fixed, +k: Nat, +b: Ln.Buf, +req: U32, +ds: Bs.Dos(), +s: Ln
   (a, (n, (w, (fa, f(Bs.Answered(z, b, req, s, x))(p)(True{})(zc)(B.Served(w))(le)(kept.more(ds, mo))(he)(en)))))
 
 def asked(+z: X.Fixed, +k: Nat, +b: Ln.Buf, +req: U32, +ds: Bs.Dos(), +s: Ln.State, +p: Nat, +fine: X.Fixed.fine(z), +le: Gc.Le(Nat.add(Cost(ds), k), p), st: Stays(), lw: Bw.Answer.law(), f: Rest(z, k, ds), en: End(z, k)) -> Goes.on(z, Bs.Asked{b, req, ds, s}, 1n+p):
-  +y => +w => +h => stand(z, Bs.Asked{b, req, ds, s}, p, y, w, True{}, h, asked.narrow(z, b, req, ds, s, y, w, h), st,
+  +y => +w => +h => stand(z, fine, Bs.Asked{b, req, ds, s}, p, y, w, True{}, h, asked.narrow(z, b, req, ds, s, y, w, h), st,
     +u => +h2 => +x => gi => answer.of(z, k, b, req, ds, s, p, y, u, x, le, asked.more(z, b, req, ds, s, y, u, h2), lw(z)(fine)(b)(req)(ds)(s)(y)(u)(h2)(x)(gi), f, en))
 
 def le.two(+a: Nat, +p: Nat, h: Gc.Le(a, p)) -> Gc.Le(a, 2n+p):
@@ -236,7 +236,7 @@ def line.narrow(+z: X.Fixed, +d: Ln.Do, +ds: Bs.Dos(), +s: Ln.State, +y: S.Cpu, 
 
 def turned.line(+z: X.Fixed, +k: Nat, +d: Ln.Do, +ds: Bs.Dos(), +s: Ln.State, +keep: Bool, +zc: S.Cpu, +v: Mm.Buffers, +h: Bs.Here(z, Bs.Line{Con{d, ds}, s}, zc, v), +fine: X.Fixed.fine(z), kit: (Stays() & Stays()) & (Bw.Line.law() & Bw.Answer.law()), f: Rest(z, k, ds), en: End(z, k), +p: Nat, +le: Gc.Le(Nat.add(Cost(ds), k), p)) -> Early(z, 3n+p, keep, zc, v):
   ((st, st2), (lw, ans)) = kit
-  stand(z, Bs.Line{Con{d, ds}, s}, 2n+p, zc, v, keep, h, line.narrow(z, d, ds, s, zc, v, h), st,
+  stand(z, fine, Bs.Line{Con{d, ds}, s}, 2n+p, zc, v, keep, h, line.narrow(z, d, ds, s, zc, v, h), st,
     +u => h2 => turn.of(z, Bs.Line.next(z, Con{d, ds}, s), 2n+p, zc, u, lw(z)(d)(ds)(s)(fine)(zc)(u)(h2), step(z, k, d, ds, s, p, fine, le, st2, ans, f, en)))
 
 def three(j: Nat, +c: Nat, +z: X.Fixed, +keep: Bool, +zc: S.Cpu, +v: Mm.Buffers, le: Gc.Le(3n+c, j), f: @+p: Nat -> Gc.Le(c, p) -> Early(z, 3n+p, keep, zc, v)) -> Early(z, j, keep, zc, v):
@@ -276,7 +276,7 @@ def five(+z: X.Fixed, +p: Bs.Place, +y: S.Cpu, +u: Mm.Buffers, h: Bs.Here(z, p, 
   c
 
 def skip(+z: X.Fixed, +k: Nat, +zc: S.Cpu, +v: Mm.Buffers, +fine: X.Fixed.fine(z), +h: Bs.Here(z, Bs.Skip{}, zc, v), st: Stays(), lw: Bw.Skip.law(), ks: Kits(Bs.Steps(z)), en: End(z, k)) -> Early(z, 1n+Nat.add(Cost(Bs.Steps(z)), k), False{}, zc, v):
-  stand(z, Bs.Skip{}, Nat.add(Cost(Bs.Steps(z)), k), zc, v, False{}, h, skip.narrow(z, zc, v, h), st,
+  stand(z, fine, Bs.Skip{}, Nat.add(Cost(Bs.Steps(z)), k), zc, v, False{}, h, skip.narrow(z, zc, v, h), st,
     +u => h2 => turn.of(z, Bs.Line{Bs.Steps(z), Bs.Start()}, Nat.add(Cost(Bs.Steps(z)), k), zc, u, lw(z)(fine)(zc)(u)(h2),
       line(z, k, Bs.Steps(z), Bs.Start(), Nat.add(Cost(Bs.Steps(z)), k), K.le.refl(Nat.add(Cost(Bs.Steps(z)), k)), go(Bs.Steps(z), z, k, fine, ks), en)))
 
