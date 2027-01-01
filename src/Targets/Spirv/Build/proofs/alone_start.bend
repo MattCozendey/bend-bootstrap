@@ -12,6 +12,9 @@ import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/run_open.bend as Op
+import ../../../../Compiler/Select/proofs/own/last.bend as Ls
+import ../../../../Compiler/Select/proofs/own/own_done_spec.bend as DsN
 import ./alone_spec.bend as As
 import ./alone_ends.bend as Ae
 import ./alone_last.bend as La
@@ -84,9 +87,13 @@ def side(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +oks: L
   Aop.Side(y, q, max, R.Places.of(y), Us(y), w, m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{}):
   Aop.side.in(y, q, max, R.Places.of(y), Us(y), w, m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{}, 0n, place(y, fine, q, w, un, 0n), mk, fits(y, fine), {==}, (few, most), K.le.refl(Rt.Layout.pages(y)), {==}, fl, lim.start(y, fine), fit)
 
+def none.next(+y: Rt.Layout, +max: Nat, +oks: List<&2, Bool>, +w: Nat, +low: Gc.Le(Nu.n24(), w), +at: Gc.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(R.Places.of(y))), +m: Words()) ->
+  DsN.Here.next(Ls.deep(Ae.Lane(R.Places.of(y), w, m, Eng(y, max, oks), low, at)), Ss.Here{m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{}}, Op.Next.tree(None{})):
+  Inl{(({==}, {==}), Unit{})}
+
 def start.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +oks: List<&2, Bool>, +w: Nat, +low: Gc.Le(Nu.n24(), w), +at: Gc.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(R.Places.of(y))), +un: Under(y, w), +m: Words(), +mk: Lq.Marks(m, w, 0n, 0n), +sd: Aop.Side(y, q, max, R.Places.of(y), Us(y), w, m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{})) ->
   Ai.Ready(As.Lone{Ss.Fix{y, q, max, st, ps}, R.Places.of(y), Us(y), w}, Ss.Here{m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{}}, None{}):
-  ((m, (Eng(y, max, oks), (low, (at, ((place(y, fine, q, w, un, Lg.Most(Eng(y, max, oks))), mk), (La.live(q, y, max, R.Places.of(y), Us(y), Nil{}, w, 0n, m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{}, Gc.Tree.nil{}, low, at, Unit{}, sd), Inl{({==}, {==})})))))), {==})
+  ((m, (Eng(y, max, oks), (low, (at, ((place(y, fine, q, w, un, Lg.Most(Eng(y, max, oks))), mk), (La.live(q, y, max, R.Places.of(y), Us(y), Nil{}, w, 0n, m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{}, Gc.Tree.nil{}, low, at, Unit{}, sd), none.next(y, max, oks, w, low, at, m))))))), {==})
 
 # FACT start: the lane at the first turn waits for it
 def start(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +oks: List<&2, Bool>, +w: Nat, +un: Under(y, w), +m: Words(), +mk: Lq.Marks(m, w, 0n, 0n), +fl: Ah.Flats(m, max), +few: Gc.Le(Rt.Layout.pages(y), max), +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +grants: Gc.Lim.grants(y, q, max, oks)) ->
