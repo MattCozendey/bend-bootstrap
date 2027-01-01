@@ -140,8 +140,13 @@ def At(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Spa
 def Over.walk(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Data:
   Gc.And(S.Placed(z), Hp.Ex(Fl.Val, r => Hp.Ex(Words(), m => Hp.Ex(S.Space, x => Hp.Ex(Mm.Buffers, e => Gc.And(At(g, fx, s, Ss.Call.done{r}, m, x, z, e), Qu.Rides(N.Prog.two(g), e, v)))))))
 
+# the turn that came there left the status 0
 def Over(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.And(B.Code.there(g, fx, v), Over.walk(g, fx, s, z, v))
+  Gc.And(B.Code.there(g, fx, v), Gc.And(S.Control.is(v, 0, 0), Over.walk(g, fx, s, z, v)))
+
+def over.zero(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, h: Over.walk(g, fx, s, z, v)) -> S.Control.is(v, 0, 0):
+  (_, (_, (_, (_, (+e, ((_, (_, (st, _))), +rd)))))) = h
+  Ri.low(N.Prog.two(g), e, v, 0n, 0, {==}, {==}, rd, st)
 
 # LEMMA: that is Arrives. So with the c of Over.walk the machine is at the end of the turn, where the road says it
 def at.arrives(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +z: S.Cpu, +v: Mm.Buffers, h: At(g, fx, s, c, m, x, z, v)) -> B.Arrives(g, fx, s, z, v):
@@ -192,8 +197,8 @@ def behind(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, co: 
   match h:
     case Inl{h}:
       Inl{(co, h)}
-    case Inr{h}:
-      Inr{(co, h)}
+    case Inr{+h}:
+      Inr{(co, (over.zero(g, fx, s, z, v, h), h))}
 
 # LEMMA
 def enter(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, co: B.Code.there(g, fx, v), p: S.Placed(z), h: B.Arrives(g, fx, s, z, v)) -> Behind(g, fx, s, z, v):
