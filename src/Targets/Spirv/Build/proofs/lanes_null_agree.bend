@@ -59,7 +59,7 @@ def Cells() -> Data:
   Maybe<&2, S.Cells>
 
 def Root(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals()) -> Data:
-  Gc.And(Gc.And({L.Here.l(h0) == 0n : Nat}, So.Start(L.Here.t(h0), L.Here.d(h0), L.Here.w0(h0), L.Here.a(h0), L.Here.bs(h0), ds, Of)), Ch.Stands(c0, h0))
+  Gc.And(Gc.And({L.Here.l(h0) == 0n : Nat}, So.Start(L.Here.t(h0), L.Here.d(h0), L.Here.w0(h0), L.Here.a(h0), L.Here.bs(h0), ds, Of)), Gc.And(Ch.Stands(c0, h0), L.Bounds(h0)))
 
 def Knows(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells()) -> Data:
   Gc.And(Gc.And(Root(Of, h0, c0, ds), Ch.Chain(L.Here.l(h), h0, c0, h, w)), Gc.And(Ch.Stands(w, h), I.Wide(h)))
