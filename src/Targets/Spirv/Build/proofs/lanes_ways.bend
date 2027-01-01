@@ -47,7 +47,7 @@ def Begins(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +z: S.Cpu, +v: Mm.
 def Returns(+ev: I.Env, +st: I.St, +w: Nt.Wd, +z: S.Cpu, +v: Mm.Buffers) -> Data:
   Hp.Ex(Bool, bank => Hp.Ex(U32, pc => Hp.Ex(Nt.Fn, f => Hp.Ex(Bl.Words(), us => Hp.Ex(U32, kc => Hp.Ex(Cd.Ref, re => Hp.Ex(List<&2, Cd.Instr>, xs =>
     Gc.And({z == S.Cpu{pc, Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu}, Gc.And(H.SI(I.Env.at(ev, f), H.Low(), bank, us, st, v),
-      Gc.And(Lb.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(I.Env.at(ev, f)), v, pc, kc), Ct.RefHolds(re, I.Env.n(I.Env.at(ev, f)), w, v, Fr.Fp(1n, I.Env.top(ev), bank))))))))))))
+      Gc.And(Lb.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(I.Env.at(ev, f)), v, pc, kc), Ct.RefHolds(I.Env.two(ev), re, I.Env.n(I.Env.at(ev, f)), w, v, Fr.Fp(1n, I.Env.top(ev), bank))))))))))))
 
 # the lane is where Native goes. two: the width of a frame
 def Meets(a: Wk.Aim, +ev: I.Env, +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Data:

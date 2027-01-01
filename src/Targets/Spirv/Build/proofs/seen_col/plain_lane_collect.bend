@@ -40,7 +40,7 @@ def Collected(+own9: Gv9.Low, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Me0
     (@+p: Nat -> Sp.Runs(p, Hp.Eng.max(g), Collect(own9, 1n+p, Sp.Tree.count(xs), ws, a, f, m, r, g, us, fs), End.res(own9, e, us, p, f, fs)))>>
 
 def Collects(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Me0.Spots(), +us: Me0.Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>) -> Type:
-  @+m: Me0.Words() -> @+r: Sp.Regs -> @+g: Hp.Eng -> @+new: Me0.Spots() -> @+old: Me0.Spots() -> @+ws: Me0.Words() -> @+asks: Me0.Asks(y, lq, fs, Sp.Tree.count(xs), x, a) -> @+place: Place(own9, y, q, lq, ks, us, w, G.Most(g)) ->
+  @+m: Me0.Words() -> @+r: Sp.Regs -> @+g: Hp.Eng -> @+new: Me0.Spots() -> @+old: Me0.Spots() -> @+ws: Me0.Words() -> @+asks: Me0.Asks(y, lq, fs, Sp.Tree.count(xs), x, a, zs) -> @+place: Place(own9, y, q, lq, ks, us, w, G.Most(g)) ->
     @+space: Me0.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs) -> @+within: Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))) -> @+arrays: Me0.Arrays(m, g, xs, zs, ds) ->
       @+much: Sp.Le(8n+Nat.double(Nat.double(G.Most(g))), k) -> @+steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))) ->
         Collected(own9, y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds)

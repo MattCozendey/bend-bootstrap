@@ -142,8 +142,8 @@ def view(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +o
 def step(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), f: Tk.Fine(Jb.J.v(j)), +e: Nat, +ee: {Jb.J.e(j) == e : Nat}, ih: DnQ0.Below(own9, e, x)) -> JbQ0.Go(own9, x, j):
   match f:
     case Tuple{+term, +good}:
-      TkQ0.fun(own9, r => JbQ.Want(own9, x, j, r), x, Jb.J.q(j), Rt.Rt.tree.down(), 5n, Me9.Code(), Jb.Args(j), Jb.J.h(j), Tk.down.found(x), {==},
-        view(own9, x, fine, j, ok, term, good, e, ee, ih, TvQ.view(own9, x, Jb.J.h(j), JbQ.ok.live(own9, x, j, ok), Jb.J.v(j), term, good, Jb.J.w(j), JbQ.ok.v(own9, x, j, ok))))
+      TkQ0.free.fun(own9, r => JbQ.Want(own9, x, j, r), x, Jb.J.q(j), Rt.Rt.tree.down(), 5n, Me9.Code(), Jb.Args(j), Jb.J.h(j), Tk.down.found(x), {==},
+        view(own9, x, fine, j, ok, term, good, e, ee, ih, TvQ.view(own9, x, Jb.J.h(j), JbQ.ok.live(own9, x, j, ok), Jb.J.v(j), term, good, Jb.J.w(j), JbQ.ok.v(own9, x, j, ok))), {==})
 
 def walk(+own9: Ow.Own, e: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +j: Jb.Job, +ok: JbQ.Ok(own9, x, j), +ee: {Jb.J.e(j) == e : Nat}) -> JbQ0.Go(own9, x, j):
   match e:

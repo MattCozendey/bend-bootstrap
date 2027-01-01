@@ -27,7 +27,7 @@ import ./group_turn.bend as Gt
 #
 # Wait.shader of ../group.bend is the machine of ../impl.bend, which asks at the end of each eighth dispatch whether the other module is ready. m: the
 # buffers of the machine, and w those of Wait.shader. Both make the same dispatches, and the words of control where they differ are none that the
-# program reads, and it writes none of them but the word 3, its request. Which words a run touches, together.bend says.
+# program reads or writes. Which words a run touches, together.bend says.
 
 # Words that may differ
 # ---------------------
@@ -49,10 +49,10 @@ def Words.less(hs: Words(), +q: U32) -> Words():
     case Con{+h, +rest}:
       Bool.pick(Words(), U32.is_eq(h, q), Words.less(rest, q), Con{h, Words.less(rest, q)})
 
-# the words of the question: which module comes next; what the program asks for; how many dispatches there were; the two words that are kept, and
+# the words of the question: which module comes next; how many dispatches there were; the two words that are kept, and
 # whether it asked
 def Asks() -> Words():
-  [1, 3, 46, 47, 48, 49]
+  [1, 46, 47, 48, 49]
 
 # those that only the question may write
 def Asks.own() -> Words():
@@ -120,18 +120,18 @@ def Has(+w: Mm.Buffers, +i: U32, +x: U32) -> Data:
 def Keeps(+w: Mm.Buffers, +i: U32, +m: Mm.Buffers, +j: U32) -> Data:
   {Me.Read(w, 0, i) == Me.Read(m, 0, j) : Maybe<&2, U32>}
 
-# before a dispatch. a: whether the last one asked. Then the host has put its answer in the word 4, and the words 4 and 5 are kept
+# before a dispatch. a: whether the last one asked. Then the host has put its answer in the word 4, and the words 4 and 3 are kept
 def Start(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, a: Bool) -> Data:
   match a:
     case False{}:
       K.P2(Like(w, m, size, Asks()), Has(w, G.Wait.asked(), 0))
     case True{}:
-      K.P2(Like(w, m, size, Con{4, Con{5, Asks()}}), K.P2(Has(w, G.Wait.asked(), 1), K.P2(Keeps(w, G.Wait.kept(), m, 4), Keeps(w, U32.inc(G.Wait.kept()), m, 5))))
+      K.P2(Like(w, m, size, Con{4, Con{3, Asks()}}), K.P2(Has(w, G.Wait.asked(), 1), K.P2(Keeps(w, G.Wait.kept(), m, 4), Keeps(w, U32.inc(G.Wait.kept()), m, 3))))
 
 # after a dispatch that asked, before the host: the machine has the status 0, so it goes on; and this one asks for the module 1
 def Asked(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat) -> Data:
-  K.P2(Like(w, m, size, Con{0, Asks()}), K.P2(Has(m, 0, 0), K.P2(Has(w, 0, 7), K.P2(Has(w, 3, 1),
-    K.P2(Has(w, G.Wait.asked(), 1), K.P2(Keeps(w, G.Wait.kept(), m, 4), Keeps(w, U32.inc(G.Wait.kept()), m, 5)))))))
+  K.P2(Like(w, m, size, Con{0, Con{3, Asks()}}), K.P2(Has(m, 0, 0), K.P2(Has(w, 0, 7), K.P2(Has(w, 3, 1),
+    K.P2(Has(w, G.Wait.asked(), 1), K.P2(Keeps(w, G.Wait.kept(), m, 4), Keeps(w, U32.inc(G.Wait.kept()), m, 3)))))))
 
 # whether it asks: s is the status, r the next module, wide whether control has a slice for each lane, and c how many dispatches there were
 def Is.asking(s: U32, r: U32, wide: U32, c: U32) -> Bool:
@@ -923,14 +923,14 @@ def Begun(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words()) -> Data:
   Sigma<&2, &2, Mm.Buffers, w1 => K.P2(Gt.Runs(G.Wait.start(), 0, 0, vs, w, vs, w1), K.P2(Like(w1, m, size, Asks()), K.P2(Has(w1, 49, 0), Keeps(w1, 46, w, 46))))>
 
 def Gave() -> Sh.Code:
-  Ma.Put(0, Ma.K(49), Ma.K(0), Ma.Put(0, Ma.K(1), Word0(4), Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(5), Word0(48), Ma.End()))))
+  Ma.Put(0, Ma.K(49), Ma.K(0), Ma.Put(0, Ma.K(1), Word0(4), Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(3), Word0(48), Ma.End()))))
 
-def begun.five(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +a5: U32, +c: U32, +w3: Mm.Buffers, +k48: Has(w3, 48, a5), +k49: Has(w3, 49, 0), +k46: Has(w3, 46, c), a: Alone(w3, m, size, [1, 49, 1, 3, 46, 47, 48, 49], 5, a5)) ->
-  Sigma<&2, &2, Mm.Buffers, w1 => K.P2(Gt.Runs(Ma.Put(0, Ma.K(5), Word0(48), Ma.End()), 0, 0, vs, w3, vs, w1), K.P2(Like(w1, m, size, Asks()), K.P2(Has(w1, 49, 0), Has(w1, 46, c))))>:
+def begun.five(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +a5: U32, +c: U32, +w3: Mm.Buffers, +k48: Has(w3, 48, a5), +k49: Has(w3, 49, 0), +k46: Has(w3, 46, c), a: Alone(w3, m, size, [1, 49, 1, 46, 47, 48, 49], 3, a5)) ->
+  Sigma<&2, &2, Mm.Buffers, w1 => K.P2(Gt.Runs(Ma.Put(0, Ma.K(3), Word0(48), Ma.End()), 0, 0, vs, w3, vs, w1), K.P2(Like(w1, m, size, Asks()), K.P2(Has(w1, 49, 0), Has(w1, 46, c))))>:
   (+w4, a1) = a
   (+g, l) = a1
-  (w4, (then.put(5, Word0(48), Ma.End(), vs, w3, a5, w4, vs, w4, word0(48, vs, w3, a5, k48), g, {==}),
-    (like.in(w4, m, size, Asks(), 49, {==}, like.in(w4, m, size, Con{49, Asks()}, 1, {==}, l)), (still(w3, 5, a5, w4, 49, 0, g, {==}, k49), still(w3, 5, a5, w4, 46, c, g, {==}, k46)))))
+  (w4, (then.put(3, Word0(48), Ma.End(), vs, w3, a5, w4, vs, w4, word0(48, vs, w3, a5, k48), g, {==}),
+    (like.in(w4, m, size, Asks(), 49, {==}, like.in(w4, m, size, Con{49, Asks()}, 1, {==}, l)), (still(w3, 3, a5, w4, 49, 0, g, {==}, k49), still(w3, 3, a5, w4, 46, c, g, {==}, k46)))))
 
 def Tail(+d: Sh.Code, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +c: U32) -> Data:
   Sigma<&2, &2, Mm.Buffers, w1 => K.P2(Gt.Runs(d, 0, 0, vs, w, vs, w1), K.P2(Like(w1, m, size, Asks()), K.P2(Has(w1, 49, 0), Has(w1, 46, c))))>
@@ -940,28 +940,28 @@ def tail.put(+i: U32, +e: Sh.Exp, +d: Sh.Code, +w: Mm.Buffers, +m: Mm.Buffers, +
   (r, t2) = t1
   (w2, (then.put(i, e, d, vs, w, x, w1, vs, w2, h, g, r), t2))
 
-def begun.four(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +w2: Mm.Buffers, +r: Room(size), +m5: Has(m, 5, a5), +k47: Has(w2, 47, a4), +k48: Has(w2, 48, a5), +k49: Has(w2, 49, 0), +k46: Has(w2, 46, c), a: Alone(w2, m, size, [1, 49, 5, 1, 3, 46, 47, 48, 49], 4, a4)) ->
-  Tail(Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(5), Word0(48), Ma.End())), w2, m, size, vs, c):
+def begun.four(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +w2: Mm.Buffers, +r: Room(size), +m5: Has(m, 3, a5), +k47: Has(w2, 47, a4), +k48: Has(w2, 48, a5), +k49: Has(w2, 49, 0), +k46: Has(w2, 46, c), a: Alone(w2, m, size, [1, 49, 3, 1, 46, 47, 48, 49], 4, a4)) ->
+  Tail(Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(3), Word0(48), Ma.End())), w2, m, size, vs, c):
   (+w3, a1) = a
   (+g, +l) = a1
-  tail.put(4, Word0(47), Ma.Put(0, Ma.K(5), Word0(48), Ma.End()), w2, m, size, vs, c, a4, w3, word0(47, vs, w2, a4, k47), g,
-    begun.five(w2, m, size, vs, a5, c, w3, still(w2, 4, a4, w3, 48, a5, g, {==}, k48), still(w2, 4, a4, w3, 49, 0, g, {==}, k49), still(w2, 4, a4, w3, 46, c, g, {==}, k46), heal(w3, m, size, [1, 49, 5, 1, 3, 46, 47, 48, 49], 5n, a5, r, l, m5, {==}, {==}, {==})))
+  tail.put(4, Word0(47), Ma.Put(0, Ma.K(3), Word0(48), Ma.End()), w2, m, size, vs, c, a4, w3, word0(47, vs, w2, a4, k47), g,
+    begun.five(w2, m, size, vs, a5, c, w3, still(w2, 4, a4, w3, 48, a5, g, {==}, k48), still(w2, 4, a4, w3, 49, 0, g, {==}, k49), still(w2, 4, a4, w3, 46, c, g, {==}, k46), heal(w3, m, size, [1, 49, 3, 1, 46, 47, 48, 49], 3n, a5, r, l, m5, {==}, {==}, {==})))
 
-def begun.one(+m: Mm.Buffers, +size: Nat, +vs: Words(), +y: U32, +a4: U32, +a5: U32, +c: U32, +w1: Mm.Buffers, +r: Room(size), +m4: Has(m, 4, a4), +m5: Has(m, 5, a5), +k4: Has(w1, 4, y), +k47: Has(w1, 47, a4), +k48: Has(w1, 48, a5), +k49: Has(w1, 49, 0), +k46: Has(w1, 46, c), a: Alone(w1, m, size, [1, 49, 4, 5, 1, 3, 46, 47, 48, 49], 1, y)) ->
-  Tail(Ma.Put(0, Ma.K(1), Word0(4), Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(5), Word0(48), Ma.End()))), w1, m, size, vs, c):
+def begun.one(+m: Mm.Buffers, +size: Nat, +vs: Words(), +y: U32, +a4: U32, +a5: U32, +c: U32, +w1: Mm.Buffers, +r: Room(size), +m4: Has(m, 4, a4), +m5: Has(m, 3, a5), +k4: Has(w1, 4, y), +k47: Has(w1, 47, a4), +k48: Has(w1, 48, a5), +k49: Has(w1, 49, 0), +k46: Has(w1, 46, c), a: Alone(w1, m, size, [1, 49, 4, 3, 1, 46, 47, 48, 49], 1, y)) ->
+  Tail(Ma.Put(0, Ma.K(1), Word0(4), Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(3), Word0(48), Ma.End()))), w1, m, size, vs, c):
   (+w2, a1) = a
   (+g, +l) = a1
-  tail.put(1, Word0(4), Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(5), Word0(48), Ma.End())), w1, m, size, vs, c, y, w2, word0(4, vs, w1, y, k4), g,
+  tail.put(1, Word0(4), Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(3), Word0(48), Ma.End())), w1, m, size, vs, c, y, w2, word0(4, vs, w1, y, k4), g,
     begun.four(m, size, vs, a4, a5, c, w2, r, m5, still(w1, 1, y, w2, 47, a4, g, {==}, k47), still(w1, 1, y, w2, 48, a5, g, {==}, k48), still(w1, 1, y, w2, 49, 0, g, {==}, k49), still(w1, 1, y, w2, 46, c, g, {==}, k46),
-      heal(w2, m, size, [1, 49, 4, 5, 1, 3, 46, 47, 48, 49], 4n, a4, r, l, m4, {==}, {==}, {==})))
+      heal(w2, m, size, [1, 49, 4, 3, 1, 46, 47, 48, 49], 4n, a4, r, l, m4, {==}, {==}, {==})))
 
-def begun.none(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +y: U32, +a4: U32, +a5: U32, +c: U32, +r: Room(size), +m4: Has(m, 4, a4), +m5: Has(m, 5, a5), +k4: Has(w, 4, y), +k47: Has(w, 47, a4), +k48: Has(w, 48, a5), +k46: Has(w, 46, c), a: Alone(w, m, size, [49, 4, 5, 1, 3, 46, 47, 48, 49], 49, 0)) ->
+def begun.none(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +y: U32, +a4: U32, +a5: U32, +c: U32, +r: Room(size), +m4: Has(m, 4, a4), +m5: Has(m, 3, a5), +k4: Has(w, 4, y), +k47: Has(w, 47, a4), +k48: Has(w, 48, a5), +k46: Has(w, 46, c), a: Alone(w, m, size, [49, 4, 3, 1, 46, 47, 48, 49], 49, 0)) ->
   Tail(Gave(), w, m, size, vs, c):
   (+w1, a1) = a
   (+g, +l) = a1
-  tail.put(49, Ma.K(0), Ma.Put(0, Ma.K(1), Word0(4), Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(5), Word0(48), Ma.End()))), w, m, size, vs, c, 0, w1, {==}, g,
+  tail.put(49, Ma.K(0), Ma.Put(0, Ma.K(1), Word0(4), Ma.Put(0, Ma.K(4), Word0(47), Ma.Put(0, Ma.K(3), Word0(48), Ma.End()))), w, m, size, vs, c, 0, w1, {==}, g,
     begun.one(m, size, vs, y, a4, a5, c, w1, r, m4, m5, still(w, 49, 0, w1, 4, y, g, {==}, k4), still(w, 49, 0, w1, 47, a4, g, {==}, k47), still(w, 49, 0, w1, 48, a5, g, {==}, k48), W.there(w, 0, 49, 0, w1, g), still(w, 49, 0, w1, 46, c, g, {==}, k46),
-      alone(w1, m, size, [49, 4, 5, 1, 3, 46, 47, 48, 49], 1n, y, r, l, {==}, {==}, {==})))
+      alone(w1, m, size, [49, 4, 3, 1, 46, 47, 48, 49], 1n, y, r, l, {==}, {==}, {==})))
 
 def begun.gave(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +c: U32, +k49: Has(w, 49, 1), +k46: Has(w, 46, c), t: Tail(Gave(), w, m, size, vs, c)) -> Begun(w, m, size, vs):
   (+w1, t1) = t
@@ -970,14 +970,14 @@ def begun.gave(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +c: U32
   (z, h) = t3
   (w1, (Gt.take(Word0(49), Gave(), 0, 0, vs, w, 1, vs, w1, word0(49, vs, w, 1, k49), {==}, r), (l, (z, Equal.trans(MU(), Me.Read(w1, 0, 46), Some{c}, Me.Read(w, 0, 46), h, Equal.sym(MU(), Me.Read(w, 0, 46), Some{c}, k46))))))
 
-def begun.asked(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +r: Room(size), +l: Like(w, m, size, Con{4, Con{5, Asks()}}), +k49: Has(w, 49, 1), k47: Keeps(w, 47, m, 4), k48: Keeps(w, 48, m, 5),
-  y: Sigma<&2, &2, U32, x => Has(w, 4, x)>, a4: Sigma<&2, &2, U32, x => Has(m, 4, x)>, a5: Sigma<&2, &2, U32, x => Has(m, 5, x)>, c: Sigma<&2, &2, U32, x => Has(w, 46, x)>) -> Begun(w, m, size, vs):
+def begun.asked(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +r: Room(size), +l: Like(w, m, size, Con{4, Con{3, Asks()}}), +k49: Has(w, 49, 1), k47: Keeps(w, 47, m, 4), k48: Keeps(w, 48, m, 3),
+  y: Sigma<&2, &2, U32, x => Has(w, 4, x)>, a4: Sigma<&2, &2, U32, x => Has(m, 4, x)>, a5: Sigma<&2, &2, U32, x => Has(m, 3, x)>, c: Sigma<&2, &2, U32, x => Has(w, 46, x)>) -> Begun(w, m, size, vs):
   (+y0, +ky) = y
   (+x4, +k4) = a4
   (+x5, +k5) = a5
   (+c0, +kc) = c
-  begun.gave(w, m, size, vs, c0, k49, kc, begun.none(w, m, size, vs, y0, x4, x5, c0, r, k4, k5, ky, Equal.trans(MU(), Me.Read(w, 0, 47), Me.Read(m, 0, 4), Some{x4}, k47, k4), Equal.trans(MU(), Me.Read(w, 0, 48), Me.Read(m, 0, 5), Some{x5}, k48, k5), kc,
-    alone(w, m, size, Con{4, Con{5, Asks()}}, 49n, 0, r, l, {==}, {==}, {==})))
+  begun.gave(w, m, size, vs, c0, k49, kc, begun.none(w, m, size, vs, y0, x4, x5, c0, r, k4, k5, ky, Equal.trans(MU(), Me.Read(w, 0, 47), Me.Read(m, 0, 4), Some{x4}, k47, k4), Equal.trans(MU(), Me.Read(w, 0, 48), Me.Read(m, 0, 3), Some{x5}, k48, k5), kc,
+    alone(w, m, size, Con{4, Con{3, Asks()}}, 49n, 0, r, l, {==}, {==}, {==})))
 
 def begun(a: Bool, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +r: Room(size), s: Start(w, m, size, a)) -> Begun(w, m, size, vs):
   match a:
@@ -988,9 +988,9 @@ def begun(a: Bool, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +r:
       (+l, s1) = s
       (k49, s2) = s1
       (k47, k48) = s2
-      +sw = size.of(w, m, size, Con{4, Con{5, Asks()}}, l)
-      +sm = size.m(w, m, size, Con{4, Con{5, Asks()}}, l)
-      begun.asked(w, m, size, vs, r, l, k49, k47, k48, there(w, 4, room.in(w, 4n, size, r, sw, {==}, {==}, {==})), there(m, 4, room.in(m, 4n, size, r, sm, {==}, {==}, {==})), there(m, 5, room.in(m, 5n, size, r, sm, {==}, {==}, {==})), there(w, 46, room.in(w, 46n, size, r, sw, {==}, {==}, {==})))
+      +sw = size.of(w, m, size, Con{4, Con{3, Asks()}}, l)
+      +sm = size.m(w, m, size, Con{4, Con{3, Asks()}}, l)
+      begun.asked(w, m, size, vs, r, l, k49, k47, k48, there(w, 4, room.in(w, 4n, size, r, sw, {==}, {==}, {==})), there(m, 4, room.in(m, 4n, size, r, sm, {==}, {==}, {==})), there(m, 3, room.in(m, 3n, size, r, sm, {==}, {==}, {==})), there(w, 46, room.in(w, 46n, size, r, sw, {==}, {==}, {==})))
 
 # After the machine
 # -----------------
@@ -1031,11 +1031,11 @@ def test(+vs: Words(), +w: Mm.Buffers, +s: U32, +r: U32, +wide: U32, +c: U32, a:
       R.bin(Sh.Bin.eq{}, Ma.And(Word0(46), Ma.K(7)), Ma.K(0), vs, w, U32.and(c, 7), 0, z, R.bin(Sh.Bin.and{}, Word0(46), Ma.K(7), vs, w, c, 7, U32.and(c, 7), word0(46, vs, w, c, e), {==}, {==}), {==}, {==}), {==}), {==})
 
 def Asking() -> Sh.Code:
-  Ma.Put(0, Ma.K(47), Word0(4), Ma.Put(0, Ma.K(48), Word0(5), Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End())))))
+  Ma.Put(0, Ma.K(47), Word0(4), Ma.Put(0, Ma.K(48), Word0(3), Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End())))))
 
 # what the question leaves: a4 and a5 are the words that are kept, c the count and r the next module
 def Quest(+d: Sh.Code, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32) -> Data:
-  Sigma<&2, &2, Mm.Buffers, w1 => K.P2(Gt.Runs(d, 0, 0, vs, w, vs, w1), K.P2(Like(w1, m, size, Con{0, Asks()}), K.P2(K.P2(Has(w1, 0, 7), Has(w1, 3, 1)), K.P2(K.P2(Has(w1, 49, 1), K.P2(Has(w1, 47, a4), Has(w1, 48, a5))), K.P2(Has(w1, 46, c), Has(w1, 1, r))))))>
+  Sigma<&2, &2, Mm.Buffers, w1 => K.P2(Gt.Runs(d, 0, 0, vs, w, vs, w1), K.P2(Like(w1, m, size, Con{0, Con{3, Asks()}}), K.P2(K.P2(Has(w1, 0, 7), Has(w1, 3, 1)), K.P2(K.P2(Has(w1, 49, 1), K.P2(Has(w1, 47, a4), Has(w1, 48, a5))), K.P2(Has(w1, 46, c), Has(w1, 1, r))))))>
 
 def quest.put(+i: U32, +e: Sh.Exp, +d: Sh.Code, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32, +x: U32, +w1: Mm.Buffers, h: R.Is(e, vs, w, x), g: {Me.Write(w, 0, i, x) == Some{w1} : Maybe<&2, Mm.Buffers>}, t: Quest(d, w1, m, size, vs, a4, a5, c, r)) ->
   Quest(Ma.Put(0, Ma.K(i), e, d), w, m, size, vs, a4, a5, c, r):
@@ -1043,7 +1043,7 @@ def quest.put(+i: U32, +e: Sh.Exp, +d: Sh.Code, +w: Mm.Buffers, +m: Mm.Buffers, 
   (q, t2) = t1
   (w2, (then.put(i, e, d, vs, w, x, w1, vs, w2, h, g, q), t2))
 
-def quest.status(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32, +w: Mm.Buffers, +k3: Has(w, 3, 1), +k49: Has(w, 49, 1), +k47: Has(w, 47, a4), +k48: Has(w, 48, a5), +k46: Has(w, 46, c), +k1: Has(w, 1, r), a: Alone(w, m, size, Con{0, Asks()}, 0, 7)) -> Quest(Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End()), w, m, size, vs, a4, a5, c, r):
+def quest.status(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32, +w: Mm.Buffers, +k3: Has(w, 3, 1), +k49: Has(w, 49, 1), +k47: Has(w, 47, a4), +k48: Has(w, 48, a5), +k46: Has(w, 46, c), +k1: Has(w, 1, r), a: Alone(w, m, size, Con{0, Con{3, Asks()}}, 0, 7)) -> Quest(Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End()), w, m, size, vs, a4, a5, c, r):
   (+w1, a1) = a
   (+g, l) = a1
   (w1, (then.put(0, Ma.K(7), Ma.End(), vs, w, 7, w1, vs, w1, {==}, g, {==}), (l, ((W.there(w, 0, 0, 7, w1, g), still(w, 0, 7, w1, 3, 1, g, {==}, k3)), ((still(w, 0, 7, w1, 49, 1, g, {==}, k49), (still(w, 0, 7, w1, 47, a4, g, {==}, k47), still(w, 0, 7, w1, 48, a5, g, {==}, k48))), (still(w, 0, 7, w1, 46, c, g, {==}, k46), still(w, 0, 7, w1, 1, r, g, {==}, k1)))))))
@@ -1053,7 +1053,7 @@ def quest.module(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +
   (+g, l) = a1
   quest.put(3, Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End()), w, m, size, vs, a4, a5, c, r, 1, w1, {==}, g,
     quest.status(m, size, vs, a4, a5, c, r, w1, W.there(w, 0, 3, 1, w1, g), still(w, 3, 1, w1, 49, 1, g, {==}, k49), still(w, 3, 1, w1, 47, a4, g, {==}, k47), still(w, 3, 1, w1, 48, a5, g, {==}, k48), still(w, 3, 1, w1, 46, c, g, {==}, k46), still(w, 3, 1, w1, 1, r, g, {==}, k1),
-      alone(w1, m, size, Asks(), 0n, 7, ro, like.in(w1, m, size, Asks(), 3, {==}, l), {==}, {==}, {==})))
+      alone(w1, m, size, Con{3, Asks()}, 0n, 7, ro, l, {==}, {==}, {==})))
 
 def quest.asked(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32, +w: Mm.Buffers, +ro: Room(size), +k47: Has(w, 47, a4), +k48: Has(w, 48, a5), +k46: Has(w, 46, c), +k1: Has(w, 1, r), a: Alone(w, m, size, Con{49, Asks()}, 49, 1)) ->
   Quest(Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End()))), w, m, size, vs, a4, a5, c, r):
@@ -1063,19 +1063,19 @@ def quest.asked(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c
     quest.module(m, size, vs, a4, a5, c, r, w1, ro, W.there(w, 0, 49, 1, w1, g), still(w, 49, 1, w1, 47, a4, g, {==}, k47), still(w, 49, 1, w1, 48, a5, g, {==}, k48), still(w, 49, 1, w1, 46, c, g, {==}, k46), still(w, 49, 1, w1, 1, r, g, {==}, k1),
       alone(w1, m, size, Asks(), 3n, 1, ro, like.in(w1, m, size, Asks(), 49, {==}, l), {==}, {==}, {==})))
 
-def quest.kept(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32, +w: Mm.Buffers, +ro: Room(size), +k5: Has(w, 5, a5), +k47: Has(w, 47, a4), +k46: Has(w, 46, c), +k1: Has(w, 1, r), a: Alone(w, m, size, Con{48, Asks()}, 48, a5)) ->
-  Quest(Ma.Put(0, Ma.K(48), Word0(5), Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End())))), w, m, size, vs, a4, a5, c, r):
+def quest.kept(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32, +w: Mm.Buffers, +ro: Room(size), +k5: Has(w, 3, a5), +k47: Has(w, 47, a4), +k46: Has(w, 46, c), +k1: Has(w, 1, r), a: Alone(w, m, size, Con{48, Asks()}, 48, a5)) ->
+  Quest(Ma.Put(0, Ma.K(48), Word0(3), Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End())))), w, m, size, vs, a4, a5, c, r):
   (+w1, a1) = a
   (+g, l) = a1
-  quest.put(48, Word0(5), Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End()))), w, m, size, vs, a4, a5, c, r, a5, w1, word0(5, vs, w, a5, k5), g,
+  quest.put(48, Word0(3), Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End()))), w, m, size, vs, a4, a5, c, r, a5, w1, word0(3, vs, w, a5, k5), g,
     quest.asked(m, size, vs, a4, a5, c, r, w1, ro, still(w, 48, a5, w1, 47, a4, g, {==}, k47), W.there(w, 0, 48, a5, w1, g), still(w, 48, a5, w1, 46, c, g, {==}, k46), still(w, 48, a5, w1, 1, r, g, {==}, k1),
       alone(w1, m, size, Asks(), 49n, 1, ro, like.in(w1, m, size, Asks(), 48, {==}, l), {==}, {==}, {==})))
 
-def quest(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32, +w: Mm.Buffers, +ro: Room(size), +k4: Has(w, 4, a4), +k5: Has(w, 5, a5), +k46: Has(w, 46, c), +k1: Has(w, 1, r), a: Alone(w, m, size, Con{47, Asks()}, 47, a4)) -> Quest(Asking(), w, m, size, vs, a4, a5, c, r):
+def quest(+m: Mm.Buffers, +size: Nat, +vs: Words(), +a4: U32, +a5: U32, +c: U32, +r: U32, +w: Mm.Buffers, +ro: Room(size), +k4: Has(w, 4, a4), +k5: Has(w, 3, a5), +k46: Has(w, 46, c), +k1: Has(w, 1, r), a: Alone(w, m, size, Con{47, Asks()}, 47, a4)) -> Quest(Asking(), w, m, size, vs, a4, a5, c, r):
   (+w1, a1) = a
   (+g, l) = a1
-  quest.put(47, Word0(4), Ma.Put(0, Ma.K(48), Word0(5), Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End())))), w, m, size, vs, a4, a5, c, r, a4, w1, word0(4, vs, w, a4, k4), g,
-    quest.kept(m, size, vs, a4, a5, c, r, w1, ro, still(w, 47, a4, w1, 5, a5, g, {==}, k5), W.there(w, 0, 47, a4, w1, g), still(w, 47, a4, w1, 46, c, g, {==}, k46), still(w, 47, a4, w1, 1, r, g, {==}, k1),
+  quest.put(47, Word0(4), Ma.Put(0, Ma.K(48), Word0(3), Ma.Put(0, Ma.K(49), Ma.K(1), Ma.Put(0, Ma.K(3), Ma.K(1), Ma.Put(0, Ma.K(0), Ma.K(7), Ma.End())))), w, m, size, vs, a4, a5, c, r, a4, w1, word0(4, vs, w, a4, k4), g,
+    quest.kept(m, size, vs, a4, a5, c, r, w1, ro, still(w, 47, a4, w1, 3, a5, g, {==}, k5), W.there(w, 0, 47, a4, w1, g), still(w, 47, a4, w1, 46, c, g, {==}, k46), still(w, 47, a4, w1, 1, r, g, {==}, k1),
       alone(w1, m, size, Asks(), 48n, a5, ro, like.in(w1, m, size, Asks(), 47, {==}, l), {==}, {==}, {==})))
 
 # w1 is w when Wait.end has run. c: the count before
@@ -1089,7 +1089,7 @@ def ended.put(+w: Mm.Buffers, +vs: Words(), +c: U32, +w1: Mm.Buffers, +w2: Mm.Bu
   then.put(46, Counted(), G.When(Test(), Asking()), vs, w, U32.add(c, 1), w1, vs, w2, R.bin(Sh.Bin.add{}, Word0(46), Ma.K(1), vs, w, c, 1, U32.add(c, 1), word0(46, vs, w, c, k), {==}, {==}), g, r)
 
 def ended.yes(+w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +ts: T.Touches(), +c: U32, +s: U32, +r: U32, +wide: U32, +a4: U32, +a5: U32, +w1: Mm.Buffers, +g: {Me.Write(w, 0, 46, U32.add(c, 1)) == Some{w1} : Maybe<&2, Mm.Buffers>},
-  +k0: Has(w0, 46, c), +kc: Has(w, 46, c), +m0: Has(m, 0, s), +mw: Has(m, 52, wide), +m4: Has(m, 4, a4), +m5: Has(m, 5, a5), +t: R.Is(Test(), vs, w1, Test.of(s, r, wide, U32.add(c, 1))), +e: {Is.asking(s, r, wide, U32.add(c, 1)) == True{} : Bool}, q: Quest(Asking(), w1, m, size, vs, a4, a5, U32.add(c, 1), r)) ->
+  +k0: Has(w0, 46, c), +kc: Has(w, 46, c), +m0: Has(m, 0, s), +mw: Has(m, 52, wide), +m4: Has(m, 4, a4), +m5: Has(m, 3, a5), +t: R.Is(Test(), vs, w1, Test.of(s, r, wide, U32.add(c, 1))), +e: {Is.asking(s, r, wide, U32.add(c, 1)) == True{} : Bool}, q: Quest(Asking(), w1, m, size, vs, a4, a5, U32.add(c, 1), r)) ->
   Ended(w0, w, m, size, vs, ts):
   (+w2, q1) = q
   (run, q2) = q1
@@ -1103,11 +1103,11 @@ def ended.yes(+w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: 
   +zero = Q.eq.of(s, 0, asks.status(U32.is_eq(s, 0), r, U32.and(wide, Me.Bit(U32.is_eq(U32.and(U32.add(c, 1), 7), 0))), e))
   (w2, (ended.put(w, vs, c, w1, w2, kc, g, Gt.take(Test(), Asking(), 0, 0, vs, w1, Test.of(s, r, wide, U32.add(c, 1)), vs, w2, t, e, run)), (c, (s, (r, (wide, (k0, (h46, (m0, (h1, (mw,
     (%Equal.sym(Bool, Is.asking(s, r, wide, U32.add(c, 1)), True{}, e) : Ends.if(_, w2, m, size, Con{46, Touches.left(ts, Asks())});
-      (l, ((%zero : Has(m, 0, _); m0), (h0, (h3, (h49, (Equal.trans(MU(), Me.Read(w2, 0, 47), Some{a4}, Me.Read(m, 0, 4), h47, Equal.sym(MU(), Me.Read(m, 0, 4), Some{a4}, m4)), Equal.trans(MU(), Me.Read(w2, 0, 48), Some{a5}, Me.Read(m, 0, 5), h48, Equal.sym(MU(), Me.Read(m, 0, 5), Some{a5}, m5))))))))))))))))))))
+      (l, ((%zero : Has(m, 0, _); m0), (h0, (h3, (h49, (Equal.trans(MU(), Me.Read(w2, 0, 47), Some{a4}, Me.Read(m, 0, 4), h47, Equal.sym(MU(), Me.Read(m, 0, 4), Some{a4}, m4)), Equal.trans(MU(), Me.Read(w2, 0, 48), Some{a5}, Me.Read(m, 0, 3), h48, Equal.sym(MU(), Me.Read(m, 0, 3), Some{a5}, m5))))))))))))))))))))
 
 def ended.if(b: Bool, +w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +ts: T.Touches(), +c: U32, +s: U32, +r: U32, +wide: U32, +a4: U32, +a5: U32, +w1: Mm.Buffers, +ro: Room(size), +g: {Me.Write(w, 0, 46, U32.add(c, 1)) == Some{w1} : Maybe<&2, Mm.Buffers>},
-  +k0: Has(w0, 46, c), +kc: Has(w, 46, c), +m0: Has(m, 0, s), +mw: Has(m, 52, wide), +m4: Has(m, 4, a4), +m5: Has(m, 5, a5), +t: R.Is(Test(), vs, w1, Test.of(s, r, wide, U32.add(c, 1))), +e: {Is.asking(s, r, wide, U32.add(c, 1)) == b : Bool},
-  +l: Like(w1, m, size, Con{46, Touches.left(ts, Asks())}), +l2: Like(w1, m, size, Asks()), +h1: Has(w1, 1, r), +h4: Has(w1, 4, a4), +h5: Has(w1, 5, a5), +h49: Has(w1, 49, 0)) -> Ended(w0, w, m, size, vs, ts):
+  +k0: Has(w0, 46, c), +kc: Has(w, 46, c), +m0: Has(m, 0, s), +mw: Has(m, 52, wide), +m4: Has(m, 4, a4), +m5: Has(m, 3, a5), +t: R.Is(Test(), vs, w1, Test.of(s, r, wide, U32.add(c, 1))), +e: {Is.asking(s, r, wide, U32.add(c, 1)) == b : Bool},
+  +l: Like(w1, m, size, Con{46, Touches.left(ts, Asks())}), +l2: Like(w1, m, size, Asks()), +h1: Has(w1, 1, r), +h4: Has(w1, 4, a4), +h5: Has(w1, 3, a5), +h49: Has(w1, 49, 0)) -> Ended(w0, w, m, size, vs, ts):
   match b:
     case True{}:
       ended.yes(w0, w, m, size, vs, ts, c, s, r, wide, a4, a5, w1, g, k0, kc, m0, mw, m4, m5, t, e, quest(m, size, vs, a4, a5, U32.add(c, 1), r, w1, ro, h4, h5, W.there(w, 0, 46, U32.add(c, 1), w1, g), h1, alone(w1, m, size, Asks(), 47n, a4, ro, l2, {==}, {==}, {==})))
@@ -1119,17 +1119,17 @@ def shared(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +ts: T.Touches(), +i: U32
   (f, _) = r
   like.read(w, m, size, Touches.left(ts, Asks()), i, x, N.fits.more(Nu.n30(), 2n, size, f), l, left.not(ts, Asks(), i, o), h)
 
-def ended.go(+w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +ts: T.Touches(), +c: U32, +s: U32, +r: U32, +wide: U32, +a4: U32, +a5: U32, +ro: Room(size), +l: Like(w, m, size, Touches.left(ts, Asks())), +k49: Has(w, 49, 0), +k0: Has(w0, 46, c), +kc: Has(w, 46, c), +ks: Has(m, 0, s), +kr: Has(w, 1, r), +kd: Has(m, 52, wide), +k4: Has(m, 4, a4), +k5: Has(m, 5, a5), g: W.Can(w, 0, 46, U32.add(c, 1))) -> Ended(w0, w, m, size, vs, ts):
+def ended.go(+w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +ts: T.Touches(), +c: U32, +s: U32, +r: U32, +wide: U32, +a4: U32, +a5: U32, +ro: Room(size), +l: Like(w, m, size, Touches.left(ts, Asks())), +k49: Has(w, 49, 0), +k0: Has(w0, 46, c), +kc: Has(w, 46, c), +ks: Has(m, 0, s), +kr: Has(w, 1, r), +kd: Has(m, 52, wide), +k4: Has(m, 4, a4), +k5: Has(m, 3, a5), g: W.Can(w, 0, 46, U32.add(c, 1))) -> Ended(w0, w, m, size, vs, ts):
   (+w1, +g1) = g
   +n = U32.add(c, 1)
   +h1 = still(w, 46, n, w1, 1, r, g1, {==}, kr)
   ended.if(Is.asking(s, r, wide, n), w0, w, m, size, vs, ts, c, s, r, wide, a4, a5, w1, ro, g1, k0, kc, ks, kd, k4, k5,
     test(vs, w1, s, r, wide, n, still(w, 46, n, w1, 0, s, g1, {==}, shared(w, m, size, ts, 0, s, ro, l, {==}, ks)), h1, still(w, 46, n, w1, 52, wide, g1, {==}, shared(w, m, size, ts, 52, wide, ro, l, {==}, kd)), W.there(w, 0, 46, n, w1, g1)), {==},
     alone.at(w, m, size, Touches.left(ts, Asks()), 46, n, w1, g1, l), like.in(w1, m, size, Asks(), 46, {==}, alone.at(w, m, size, Asks(), 46, n, w1, g1, like.left(w, m, size, ts, Asks(), l))),
-    h1, still(w, 46, n, w1, 4, a4, g1, {==}, shared(w, m, size, ts, 4, a4, ro, l, {==}, k4)), still(w, 46, n, w1, 5, a5, g1, {==}, shared(w, m, size, ts, 5, a5, ro, l, {==}, k5)), still(w, 46, n, w1, 49, 0, g1, {==}, k49))
+    h1, still(w, 46, n, w1, 4, a4, g1, {==}, shared(w, m, size, ts, 4, a4, ro, l, {==}, k4)), still(w, 46, n, w1, 3, a5, g1, {==}, shared(w, m, size, ts, 3, a5, ro, l, {==}, k5)), still(w, 46, n, w1, 49, 0, g1, {==}, k49))
 
 def ended.of(+w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Words(), +ts: T.Touches(), +ro: Room(size), +l: Like(w, m, size, Touches.left(ts, Asks())), +k49: Has(w, 49, 0), k46: Keeps(w, 46, w0, 46), c: Sigma<&2, &2, U32, x => Has(w, 46, x)>,
-  s: Sigma<&2, &2, U32, x => Has(m, 0, x)>, r: Sigma<&2, &2, U32, x => Has(w, 1, x)>, wide: Sigma<&2, &2, U32, x => Has(m, 52, x)>, a4: Sigma<&2, &2, U32, x => Has(m, 4, x)>, a5: Sigma<&2, &2, U32, x => Has(m, 5, x)>, w1: @+x: U32 -> W.Can(w, 0, 46, x)) -> Ended(w0, w, m, size, vs, ts):
+  s: Sigma<&2, &2, U32, x => Has(m, 0, x)>, r: Sigma<&2, &2, U32, x => Has(w, 1, x)>, wide: Sigma<&2, &2, U32, x => Has(m, 52, x)>, a4: Sigma<&2, &2, U32, x => Has(m, 4, x)>, a5: Sigma<&2, &2, U32, x => Has(m, 3, x)>, w1: @+x: U32 -> W.Can(w, 0, 46, x)) -> Ended(w0, w, m, size, vs, ts):
   (+c0, +kc) = c
   (+s0, +ks) = s
   (+r0, +kr) = r
@@ -1142,7 +1142,7 @@ def ended(+w0: Mm.Buffers, +w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +vs: Word
   +sw = size.of(w, m, size, Touches.left(ts, Asks()), l)
   +sm = size.m(w, m, size, Touches.left(ts, Asks()), l)
   ended.of(w0, w, m, size, vs, ts, ro, l, k49, k46, there(w, 46, room.in(w, 46n, size, ro, sw, {==}, {==}, {==})), there(m, 0, room.in(m, 0n, size, ro, sm, {==}, {==}, {==})), there(w, 1, room.in(w, 1n, size, ro, sw, {==}, {==}, {==})), there(m, 52, room.in(m, 52n, size, ro, sm, {==}, {==}, {==})),
-    there(m, 4, room.in(m, 4n, size, ro, sm, {==}, {==}, {==})), there(m, 5, room.in(m, 5n, size, ro, sm, {==}, {==}, {==})), x => W.can(w, 0, 46, x, room.in(w, 46n, size, ro, sw, {==}, {==}, {==})))
+    there(m, 4, room.in(m, 4n, size, ro, sm, {==}, {==}, {==})), there(m, 3, room.in(m, 3n, size, ro, sm, {==}, {==}, {==})), x => W.can(w, 0, 46, x, room.in(w, 46n, size, ro, sw, {==}, {==}, {==})))
 
 # The whole shader
 # ----------------

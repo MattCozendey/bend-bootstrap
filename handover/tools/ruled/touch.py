@@ -16,13 +16,14 @@ def touches(m,k):
         if (q==STEP and r=='Ins') or (q==OPERAND and r=='Arg') or (q in ANSWERS and r=='step_Ins'): return True
         if w in CKF and m in('exp','exp_wits','ins_step') and (m,k) in CK: return True
     return False
+TW=r'((?:[\w.]+(?:\(ev\))?|U32\.from_nat\(Nat\.double\((?:[\w.]+(?:\(ev\))?)\)\)|ArgDest\.two\(d, top\))), ' # the bound of the frames, which comes before the rule
 def touch_text(m,k,p):
     'the names in the def m, k'
     if (m,k) in KEEP or m in INS: return p
     for a,q in AL[m].items():
-        if q==STEP: p=re.sub(r'(?<![\w.])'+a+r'\.Ins\(','Mt.Ins('+ZO+', ',p)
-        if q in ANSWERS: p=re.sub(r'(?<![\w.])'+a+r'\.step_Ins\(','Mt.Ins.'+ANSWERS[q]+'('+ZO+', ',p); p=re.sub(r'(?<![\w.])'+a+r'\.operand_Arg\(([a-z]\w*), ',r'Qo.Arg.'+ANSWERS[q]+r'(\1, '+ZO+', ',p)
-        if q==OPERAND: p=re.sub(r'(?<![\w.])'+a+r'\.Arg\(('+(r'O\.Mode\.\w+\{\}|' if m in('control','decode') else '')+r'[a-z]\w*), ',r'Qo.Arg(\1, '+ZO+', ',p)
+        if q==STEP: p=re.sub(r'(?<![\w.])'+a+r'\.Ins\('+TW,r'Mt.Ins(\1, '+ZO+', ',p)
+        if q in ANSWERS: p=re.sub(r'(?<![\w.])'+a+r'\.step_Ins\('+TW,r'Mt.Ins.'+ANSWERS[q]+r'(\1, '+ZO+', ',p); p=re.sub(r'(?<![\w.])'+a+r'\.operand_Arg\((\w+), ([a-z]\w*), ',r'Qo.Arg.'+ANSWERS[q]+r'(\1, \2, '+ZO+', ',p)
+        if q==OPERAND: p=re.sub(r'(?<![\w.])'+a+r'\.Arg\(('+(r'O\.Mode\.\w+\{\}|' if m in('control','decode') else '')+r'[a-z]\w*), (\w+), ',r'Qo.Arg(\2, \1, '+ZO+', ',p)
     if (m,k) in CK:
         for w in CKF: p=re.sub(r'(?<![\w.])'+re.escape(w)+r'\(',w.replace('Nt.','Ck.')+'('+ZO+', ',p)
     return p
@@ -70,7 +71,7 @@ put('control','ref.val.arg',('Tuple{hp, hh}}}}} _:','Tuple{hp, Tuple{hh, pz}}}}}
  ('(O.Mode.local{}, ({==}, (','(O.Mode.local{}, ({==}, (('),('(O.Mode.cell{p}, ({==}, (','(O.Mode.cell{p}, ({==}, (('),('(O.Mode.reg{}, ({==}, (','(O.Mode.reg{}, ({==}, (('),
  ('O.Two(m, 1, '+AEE+', lo, hi); hh)))))','O.Two(m, 1, '+AEE+', lo, hi); hh))), (%Equal.sym(U32, ee, U32.from_nat(k), ee_k) : '+PAIR%AEE+'; pz))))'),
  ('O.Two(m, 0, O.Left(_, 1n), lo, hi); hh))))\n    case Cd.Ref.any','O.Two(m, 0, O.Left(_, 1n), lo, hi); hh)), Unit{})))\n    case Cd.Ref.any'))
-put('control','ref.const.arg.of',('Bl.const.arg(wl, Re.Hi.word(n, wl, wh), Nil{}, n, m, at, ee, pc, U32.from_nat(fp), kc, eq, hk2)','(Bl.const.arg(wl, Re.Hi.word(n, wl, wh), Nil{}, n, m, at, ee, pc, U32.from_nat(fp), kc, eq, hk2), Unit{})'))
+put('control','ref.const.arg.of',('Bl.const.arg(two, wl, Re.Hi.word(n, wl, wh), Nil{}, n, m, at, ee, pc, U32.from_nat(fp), kc, eq, hk2)','(Bl.const.arg(two, wl, Re.Hi.word(n, wl, wh), Nil{}, n, m, at, ee, pc, U32.from_nat(fp), kc, eq, hk2), Unit{})'))
 put('control','any.arg.of',('(w0, (av,\n        (','(w0, (av,\n        (('),('F.At(m, 3, _, av); h1))))','F.At(m, 3, _, av); h1)), Unit{})))'))
 put('control','block.ins.xy.e0.go',('Tuple{hp0, hh0}}}}} hc0','Tuple{hp0, Tuple{hh0, pz}}}}}} hc0'),('(hp0, hh0))))), hk0)','(hp0, (hh0, pz)))))), hk0)'))
 # exp.bend
@@ -142,7 +143,7 @@ stores('cell.body.of','Tz.cell.mem('+FR+'i, lo, hi, yl, yh, m1, '+HP+', '+has('b
 stores('cell_two.body.of2','Tz.cell_two.mem('+FR+'i, l1, h1, l2, h2w, m1, '+HP+', eaddr2, '+has('b','hb1',AD)+', '+has('1n+b','hb2',AD)+', hz)')
 # the turn that makes a cell
 p=R['cells'][1]['new.body.put']; x=p.index('(Qr.fine.made('); a,j=args(p,x+len('(Qr.fine.made')); y=p.index('D.one(49, '); b,z=args(p,y+5)
-pl='Qr.ins.plain('+ZO+', '+', '.join([b[13],b[2],b[3],'49']+b[7:13])+', ins)'; made=re.sub(r'(?<![\w.])ins(?![\w.])',pl,p[x+1:j+1]); one=re.sub(r'(?<![\w.])ins(?![\w.])',pl,p[y:z+1])
+pl='Qr.ins.plain(two, '+ZO+', '+', '.join([b[13],b[2],b[3],'49']+b[7:13])+', ins)'; made=re.sub(r'(?<![\w.])ins(?![\w.])',pl,p[x+1:j+1]); one=re.sub(r'(?<![\w.])ins(?![\w.])',pl,p[y:z+1])
 R['cells'][1]['new.body.put']=p[:x]+'(Tz.new.fine(ru, '+', '.join(b[1:14])+', ins, '+made+'), '+one+p[z+1:]
 for k in ('refval.local.of','refval.reg.of','refval.const.of','refval.same_at'): modes('ins_step',k,3)
 plain_modes('ins_step')
