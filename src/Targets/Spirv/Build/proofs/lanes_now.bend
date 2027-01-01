@@ -927,11 +927,15 @@ def Silent.lane(l: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
 def Asks.flat.no(+v: Mm.Buffers, +two: Nat) -> Data:
   Hp.Ex(U32, a => Gc.And(S.Link.is(v, two, G.At.asks(), a), {U32.is_eq(a, 2) == False{} : Bool}))
 
-# as S.Lane.leaves. m, ks: as in Lane.goes. The lane may give its offer up, and somebody else may end it: then it has no task any more, and nobody cleans its registers. So they say a space without a task already
+# Top of ../../Machine/group.bend has written how many entries the lane has: this is the count k in the room of its watched frames
+def Room.count(+n: Lr.Nums, +k: Nat, +u: Mm.Buffers, +s: S.Space) -> Data:
+  Ls.Has(n, Nt.Wd.num{k}, u, 1, Nat.sub(S.Space.watch(s, 0n), 1n))
+
+# as S.Lane.leaves. m, ks: as in Lane.goes. When the lane has turns again, Top writes the count once more: it is there already. The lane may give its offer up, and somebody else may end it: then it has no task any more, and nobody cleans its registers. So they say a space without a task already
 def Lane.leaves(+g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
   +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
-  Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Gc.And(Se.Lane.held(l, Prog.layout(g), ks, cs, s, m, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Cpu.stands(x, v), Gc.And(Lane.jumps(g, l, own, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), s),
+  Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Gc.And(Se.Lane.held(l, Prog.layout(g), ks, cs, s, m, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Cpu.stands(x, v), Gc.And(Gc.And(Lane.jumps(g, l, own, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), s), Room.count(Prog.nums(g), Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)), u, s)),
     Gc.And(Gc.And(S.Link.is(v, two, 17, 4), Silent.lane(l, v, two)), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Gc.And(Space.regs(Prog.nums(g), v, s), Room.rests(Prog.nums(g), cs, v, s))))))))))))))
 
 # the memory of the first lane when it comes back to its place: all that it showed stays, and all else is free (Clean of ../../Machine/group.bend)
