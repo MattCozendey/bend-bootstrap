@@ -58,6 +58,8 @@ import ./lanes_link.bend as Ln
 import ./lanes_now.bend as N
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/ks.bend as Ks
+import ../../Machine/impl.bend as Ma
+import ./lanes_steps.bend as T
 import ./lanes_jumps.bend as Ju
 import ./lanes_learn_deed.bend as Ld
 import ./lanes_says.bend as Sy
@@ -109,10 +111,11 @@ def Cpu.sp(d: S.Cpu) -> U32:
       sp
 
 # The module of many lanes may take over on the way. Then the first lane looks for forks at its first jump with a frame at the depth 1 (Learn of ../../Machine/group.bend), and the word of the cap changes there. A collection that comes later would read it.
-# Plain: the turn from d and v is no such jump. It is no jump at the depth 1 and no goto, as Inside of ./lanes_hops.bend says; or the last word that it gives to the function is no frame
+# Plain: the turn from d and v is no such jump. It is no jump at the depth 1 and no goto, as Inside of ./lanes_hops.bend says; or the last word that it gives to the function is no frame, and it is not the return of a collection, for which the first lane counts (Collected)
 def Plain(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   Gc.Alt({Qr.Hop.at(Qr.Hop.one(Some{Cpu.sp(d)}), v, Some{Sy.Cpu.pc(d)}) == False{} : Bool},
-    Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v), {Ju.Jump.is_frame(Ld.High(xs)) == False{} : Bool})))))
+    Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v),
+      Gc.And({Ju.Jump.is_frame(Ld.High(xs)) == False{} : Bool}, {Bool.and(Ju.Jump.is_goto(T.D(xs, Ma.Code())), U32.is_eq(T.D(xs, Ma.XHi()), 1920)) == False{} : Bool}))))))
 
 # each turn is plain, but the jump to the first call of a turn
 def Jumps(a: Tr.Act, +call: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:

@@ -26,6 +26,7 @@ import ./lanes_decide_rests.bend as Dr
 import ./lanes_inside_slice.bend as Is
 import ./lanes_inside_lens.bend as Le
 import ./lanes_inside_on.bend as On
+import ./lanes_echo_half.bend as Eh
 
 def Saids() -> Data:
   List<&2, S.Said>
@@ -41,6 +42,11 @@ def Still.law() -> Type:
 # what the state says of the cells
 def Has(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers) -> Data:
   Gc.And(Dr.Cells(g, cs, u), Gc.And(S.All.once(a), N.Noted(N.Numbers(a), N.Cells.notes(cs))))
+
+def held.of(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, h: Has(g, a, cs, u)) -> Eh.Held(g, u, cs):
+  match h:
+    case Tuple{c, _}:
+      Dr.held(g, cs, u, c)
 
 def has(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +cs: S.Cells, h: Lc.Off.with(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, u, cs)) -> Has(g, a, cs, u):
   match h:
@@ -61,7 +67,7 @@ def join(rule: Still.law(), +i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl
   match f h:
     case Tuple{+wr, Tuple{+sy, +bu}} Tuple{+p, Tuple{+k, Tuple{+c, Tuple{b, la}}}}:
       +a = {S.All{Con{t0, ts}, sd, ck} : S.All}
-      Jo.close(i, g, q, s, r, e, wd, j, w0, t0, ts, ts, sd, ck, cs, w, p, k, c, less(t0, ts, sd, ck, j, on), ow, Le.lane(g, j, cs, u, w, q, s, r, e, wd, hw, hr, wr, sy, Con{t0, ts}, S.Said.ids(sd), p, k, c, bu, la), rest(rule, i, g, q, s, r, e, wd, j, a, cs, u, w, w0, p, k, c, hw, h0, hr, wr, ha, b))
+      Jo.close(i, g, q, s, r, e, wd, j, w0, t0, ts, ts, sd, ck, cs, w, p, k, c, less(t0, ts, sd, ck, j, on), ow, Le.lane(g, j, cs, u, w, q, s, r, e, wd, hw, hr, held.of(g, S.All{Con{t0, ts}, sd, ck}, cs, u, ha), wr, sy, Con{t0, ts}, S.Said.ids(sd), p, k, c, bu, la), rest(rule, i, g, q, s, r, e, wd, j, a, cs, u, w, w0, p, k, c, hw, h0, hr, wr, ha, b))
 
 def once(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, h: Has(g, a, cs, u)) -> S.All.once(a):
   (_, (o, _)) = h
