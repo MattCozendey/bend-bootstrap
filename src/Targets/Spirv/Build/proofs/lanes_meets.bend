@@ -166,7 +166,7 @@ def Meets(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +cs: S.Cells, +zh: S.Cpu, +
 # LAW. zh, vh, hh: where the lane is by the state, j steps after c, and the forks that it pushed since. One more turn comes to the start of a function
 def Meets.law() -> Type:
   @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Pose -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+j: Nat -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+last: Bool -> @+hh: N.Halfs() ->
-    @+u: Mm.Buffers -> @+z2: S.Cpu -> Here(g, x, l, c, z, v, cs) -> N.Since(j, g, z, v, zh, vh, last, hh) -> Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}) -> {N.Enters(g, z2) == True{} : Bool} -> Meets(g, x, l, c, cs, zh, vh, z2, u, hh)
+    @+u: Mm.Buffers -> @+z2: S.Cpu -> Here(g, x, l, c, z, v, cs) -> N.Since(j, l, g, z, v, zh, vh, last, hh) -> Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}) -> {N.Enters(g, z2) == True{} : Bool} -> Meets(g, x, l, c, cs, zh, vh, z2, u, hh)
 
 # Lists
 # -----
@@ -495,7 +495,7 @@ def meets.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffer
 
 # LAW Meets.law, from First.law as often as it is needed
 def meets(f: @+k: Nat -> Firsts(k)) -> Meets.law():
-  +g => +x => +l => +c => +z => +v => +cs => +j => +zh => +vh => +la => +hh => +u => +z2 => he => h => st => en => meets.of(g, x, l, c, z, v, cs, zh, vh, hh, u, z2, he, Tr.of.since(j, g, z, v, zh, vh, la, hh, h), st, en, f)
+  +g => +x => +l => +c => +z => +v => +cs => +j => +zh => +vh => +la => +hh => +u => +z2 => he => h => st => en => meets.of(g, x, l, c, z, v, cs, zh, vh, hh, u, z2, he, Tr.of.since(j, l, g, z, v, zh, vh, la, hh, h), st, en, f)
 
 # For a jump that is sure
 # -----------------------

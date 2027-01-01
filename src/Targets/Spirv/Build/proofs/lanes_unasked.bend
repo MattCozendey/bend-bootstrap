@@ -40,7 +40,7 @@ def Rides(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers) -> Data:
 def Next(a: Tr.Act, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match a:
     case Tr.Act.host{_}:
-      Gc.Alt(Hp.Ex(Bool, b => N.Break.next(False{}, v, w, b)), Rides(two, v, w))
+      Gc.Alt(Gc.And(Hp.Ex(Bool, b => N.Break.next(False{}, v, w, b)), N.Served(0n, v, w)), Rides(two, v, w))
     case _:
       Unit
 
