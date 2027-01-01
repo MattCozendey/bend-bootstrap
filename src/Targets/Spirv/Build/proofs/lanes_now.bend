@@ -437,8 +437,17 @@ def Enters(g: Prog, d: S.Cpu) -> Bool:
     case Prog{bs, n, _, _, _, _} S.Cpu{pc, _, _, sp, _}:
       U32.is_eq(sp, 1) && Starts.nums(n, Fns(bs), pc)
 
+# The machine is in the call still, and not behind the return of it: the return at the depth 1 goes to the depth 0
+def Above(d: S.Cpu) -> Data:
+  match d:
+    case S.Cpu{_, _, _, sp, _}:
+      {U32.is_eq(sp, 0) == False{} : Bool}
+
+def Rests(+g: Prog, +d: S.Cpu) -> Data:
+  Gc.And({Enters(g, d) == False{} : Bool}, Above(d))
+
 def Inside(+g: Prog, +vs: List<&2, U32>) -> Data:
-  Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(vs, d), {Enters(g, d) == False{} : Bool}))
+  Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(vs, d), Rests(g, d)))
 
 # A turn with a mark goes from the word pc to the word q and stays in its function: it is the mark of Rt.slide or Rt.scan, or the machine goes on where the instruction says (its word 3). The turn at the front of a block may also go
 # to the early copy of the block (Go.early of ../../Machine/group.bend): there the lane is at a new call, and no walk goes over it
@@ -469,7 +478,7 @@ def Back() -> Sh.Exp:
 
 # the turn that left ws and u went to a function, but by no jump that is sure, and back from no collection
 def Passes(+ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
-  Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})
+  Gc.And(Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(ws, d), Above(d))), Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>}))
 
 # as Walk.go, once there is a fork no turn comes to a function of the program, and before it none by a jump that is sure: there the next call begins
 def Since.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: Halfs()) -> Data:
