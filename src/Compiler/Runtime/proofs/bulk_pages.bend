@@ -27,16 +27,16 @@ def Grow(e: Maybe<&2, Bm.Entry>, +e2: Maybe<&2, Bm.Entry>, +ps: List<&2, Sp.Spot
       Unit
 
 def le.mul(p: Nat, q: Nat, +w: Nat, le: Sp.Le(p, q)) -> Sp.Le(Nat.mul(p, w), Nat.mul(q, w)):
-  match p q:
-    case 0n _:
-      {==}
-    case 1n+(+p0) 1n+(+q0):
-      K.le.mono(w, Nat.mul(p0, w), Nat.mul(q0, w), le.mul(p0, q0, w, le))
-    case 1n+(+p0) 0n:
-      K.ff(Sp.Le(Nat.mul(1n+p0, w), 0n), le)
+  match p q le:
+    case 0n +q0 _:
+      K.le.of_zero(Nat.mul(q0, w))
+    case 1n+(+p0) 1n+(+q0) +h:
+      K.le.mono(w, Nat.mul(p0, w), Nat.mul(q0, w), le.mul(p0, q0, w, h))
+    case 1n+(+p0) 0n h:
+      K.ff(Sp.Le(Nat.mul(1n+p0, w), 0n), h)
 
 # more steps
-def more.0(k: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +z: {S.Pass.more(s) == False{} : Bool}) -> Sp.And({S.Pass.steps(k, s, lo, hi) == s : S.Pass}, {Bm.Steps.ok(k, s, lo, hi, end) == True{} : Bool}):
+def more.no(k: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +z: {S.Pass.more(s) == False{} : Bool}) -> Sp.And({S.Pass.steps(k, s, lo, hi) == s : S.Pass}, {Bm.Steps.ok(k, s, lo, hi, end) == True{} : Bool}):
   match k:
     case 0n:
       ({==}, Bi.not.of(S.Pass.more(s), z))
@@ -53,28 +53,32 @@ def more.if(b: Bool, +n: Nat, +k: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat
     {Bool.pick(Bool, b, Bm.Pass.ok(s, lo, hi, end) && Bm.Steps.ok(Nat.add(n, k), S.Pass.step(s, lo, hi), lo, hi, end), True{}) == True{} : Bool}):
   match b:
     case True{}:
-      (+a, +c) = ih(K.and.r(Bm.Pass.ok(s, lo, hi, end), Bm.Steps.ok(n, S.Pass.step(s, lo, hi), lo, hi, end), h))
-      (a, K.and.i(Bm.Pass.ok(s, lo, hi, end), Bm.Steps.ok(Nat.add(n, k), S.Pass.step(s, lo, hi), lo, hi, end), K.and.l(Bm.Pass.ok(s, lo, hi, end), Bm.Steps.ok(n, S.Pass.step(s, lo, hi), lo, hi, end), h), c))
+      +ac = ih(K.and.r(Bm.Pass.ok(s, lo, hi, end), Bm.Steps.ok(n, S.Pass.step(s, lo, hi), lo, hi, end), h))
+      (K.p2.fst({S.Pass.steps(Nat.add(n, k), S.Pass.step(s, lo, hi), lo, hi) == S.Pass.steps(n, S.Pass.step(s, lo, hi), lo, hi) : S.Pass}, {Bm.Steps.ok(Nat.add(n, k), S.Pass.step(s, lo, hi), lo, hi, end) == True{} : Bool}, ac), K.and.i(Bm.Pass.ok(s, lo, hi, end), Bm.Steps.ok(Nat.add(n, k), S.Pass.step(s, lo, hi), lo, hi, end), K.and.l(Bm.Pass.ok(s, lo, hi, end), Bm.Steps.ok(n, S.Pass.step(s, lo, hi), lo, hi, end), h), K.p2.snd({S.Pass.steps(Nat.add(n, k), S.Pass.step(s, lo, hi), lo, hi) == S.Pass.steps(n, S.Pass.step(s, lo, hi), lo, hi) : S.Pass}, {Bm.Steps.ok(Nat.add(n, k), S.Pass.step(s, lo, hi), lo, hi, end) == True{} : Bool}, ac)))
     case False{}:
       ({==}, {==})
 
 def more(n: Nat, +k: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +h: {Bm.Steps.ok(n, s, lo, hi, end) == True{} : Bool}) -> More(n, k, s, lo, hi, end):
   match n:
     case 0n:
-      more.0(k, s, lo, hi, end, Bi.not.to(S.Pass.more(s), h))
+      more.no(k, s, lo, hi, end, Bi.not.to(S.Pass.more(s), h))
     case 1n+(+m):
       more.if(S.Pass.more(s), m, k, s, lo, hi, end, {==}, h, g => more(m, k, S.Pass.step(s, lo, hi), lo, hi, end, g))
 
 # the scan that passes the test in the memory up to end passes it up to cap, and comes to the same words
-def steps.up(+s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +cap: Nat, +te: Sp.Le(Bm.Pass.top(s), end), +ec: Sp.Le(end, cap), +h: {Bm.Steps.ok(Bm.Many(end), s, lo, hi, end) == True{} : Bool}) ->
+def steps.up.of(+s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +cap: Nat, +te: Sp.Le(Bm.Pass.top(s), end), +ec: Sp.Le(end, cap), +h: {Bm.Steps.ok(Bm.Many(end), s, lo, hi, end) == True{} : Bool}, c: Bi.Ends(Bm.Many(end), s, lo, hi, end)) ->
   Sp.And({S.Pass.steps(Bm.Many(cap), s, lo, hi) == S.Pass.steps(Bm.Many(end), s, lo, hi) : S.Pass}, {Bm.Steps.ok(Bm.Many(cap), s, lo, hi, cap) == True{} : Bool}):
+  (+z, +f) = c
   +n = Bm.Many(end)
-  (+z, +f) = Bi.steps.to(n, s, lo, hi, end, h)
   +f2 = Bk.steps.cap(n, s, lo, hi, end, cap, f, K.le.trans(Bm.Pass.top(S.Pass.steps(n, s, lo, hi)), end, cap, Bk.steps.low(n, s, lo, hi, end, te, f), ec))
   +nn = K.le.trans(n, Nat.add(end, cap), Bm.Many(cap), K.le.mono(end, end, cap, ec), Sc.add.le(end, cap, cap, ec))
   +j = Nat.sub(Bm.Many(cap), n)
   %K.le.sub(n, Bm.Many(cap), nn) : Sp.And({S.Pass.steps(_, s, lo, hi) == S.Pass.steps(Bm.Many(end), s, lo, hi) : S.Pass}, {Bm.Steps.ok(_, s, lo, hi, cap) == True{} : Bool})
   more(n, j, s, lo, hi, cap, Bi.steps.of(n, s, lo, hi, cap, f2, z))
+
+def steps.up(+s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +cap: Nat, +te: Sp.Le(Bm.Pass.top(s), end), +ec: Sp.Le(end, cap), +h: {Bm.Steps.ok(Bm.Many(end), s, lo, hi, end) == True{} : Bool}) ->
+  Sp.And({S.Pass.steps(Bm.Many(cap), s, lo, hi) == S.Pass.steps(Bm.Many(end), s, lo, hi) : S.Pass}, {Bm.Steps.ok(Bm.Many(cap), s, lo, hi, cap) == True{} : Bool}):
+  steps.up.of(s, lo, hi, end, cap, te, ec, h, Bi.steps.to(Bm.Many(end), s, lo, hi, end, h))
 
 def done.grow(e: S.Pass, +m: S.Ws(), +gs: S.Ws(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +ps: List<&2, Sp.Spot>, +p: Nat, +q: Nat, +l1: {pg == p : Nat}, +l2: {max == p : Nat}) ->
   Grow(Some{Bm.Scan.done(e, Nt.State{m, gs, pg, max, oks})}, Some{Bm.Scan.done(e, Nt.State{m, gs, q, max, oks})}, ps, ps, p, q):
@@ -98,7 +102,9 @@ def scan.grow.if(b: Bool, +m: S.Ws(), +gs: S.Ws(), +pg: Nat, +max: Nat, +oks: Li
       +c1 = Bm.Steps.ok(Bm.Many(end), s, lo, hi, end)
       +r = K.and.r(a1, b1 && (Nat.is_le(top, end) && c1), e)
       +te = K.and.l(Nat.is_le(top, end), c1, K.and.r(b1, Nat.is_le(top, end) && c1, r))
-      (+es, +ok) = steps.up(s, lo, hi, end, cap, te, ec, K.and.r(Nat.is_le(top, end), c1, K.and.r(b1, Nat.is_le(top, end) && c1, r)))
+      +eo = steps.up(s, lo, hi, end, cap, te, ec, K.and.r(Nat.is_le(top, end), c1, K.and.r(b1, Nat.is_le(top, end) && c1, r)))
+      +es = K.p2.fst({S.Pass.steps(Bm.Many(cap), s, lo, hi) == S.Pass.steps(Bm.Many(end), s, lo, hi) : S.Pass}, {Bm.Steps.ok(Bm.Many(cap), s, lo, hi, cap) == True{} : Bool}, eo)
+      +ok = K.p2.snd({S.Pass.steps(Bm.Many(cap), s, lo, hi) == S.Pass.steps(Bm.Many(end), s, lo, hi) : S.Pass}, {Bm.Steps.ok(Bm.Many(cap), s, lo, hi, cap) == True{} : Bool}, eo)
       +c2 = Bm.Steps.ok(Bm.Many(cap), s, lo, hi, cap)
       +e2 = {K.and.i(a1, b1 && (Nat.is_le(top, cap) && c2), K.and.l(a1, b1 && (Nat.is_le(top, end) && c1), e), K.and.i(b1, Nat.is_le(top, cap) && c2, K.and.l(b1, Nat.is_le(top, end) && c1, r), K.and.i(Nat.is_le(top, cap), c2, K.le.trans(top, end, cap, te, ec), ok))) : {Bm.Scan.right(m, lo, hi, x, top, cap) == True{} : Bool}}
       %Equal.sym(Bool, Bm.Scan.right(m, lo, hi, x, top, cap), True{}, e2) : Grow(Some{Bm.Scan.done(S.Pass.steps(Bm.Many(end), s, lo, hi), Nt.State{m, gs, pg, max, oks})}, Bool.pick(Maybe<&2, Bm.Entry>, _, Some{Bm.Scan.done(S.Pass.steps(Bm.Many(cap), s, lo, hi), Nt.State{m, gs, q, max, oks})}, None{}), [Sp.Spot{lo, Nat.sub(hi, lo)}, Sp.Spot{x, Nat.sub(Bm.Pass.top(S.Pass.steps(Bm.Many(end), s, lo, hi)), x)}], [Sp.Spot{lo, Nat.sub(hi, lo)}, Sp.Spot{x, Nat.sub(Bm.Pass.top(S.Pass.steps(Bm.Many(cap), s, lo, hi)), x)}], p, q)
