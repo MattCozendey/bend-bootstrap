@@ -1841,7 +1841,7 @@ def Rows(n: Nat, +i: Nat, +f: Nat, +v: Mm.Buffers, +two: Nat, +b: Bool) -> Data:
     case 0n:
       Unit
     case 1n+p:
-      Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(Nat.add(i, f)))), x), Gc.And(S.Link.is(v, two, Gr.U(Bt.Place(b, 1n+i)), x), {U32.is_eq(x, 0) == False{} : Bool}))), Rows(p, 1n+i, f, v, two, b))
+      Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(Nat.add(i, f)))), x), Gc.And(S.Link.is(v, two, Gr.U(Bt.Place(b, 1n+i)), x), Gc.And({U32.is_eq(x, 0) == False{} : Bool}, Gc.Le(1n+Nat.add(i, f), Offers.most()))))), Rows(p, 1n+i, f, v, two, b))
 
 # the first lane says no pages
 def First.pages(l: Nat, +w: U32) -> Data:
