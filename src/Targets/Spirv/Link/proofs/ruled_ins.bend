@@ -960,13 +960,13 @@ def call.plain(+nr: Ck.Rule, +p: Nat, +u: Nat, +b: Nt.Ins, +xs: List<&2, Nt.Wd>,
 def MarkOut(+nr: Ck.Rule, +bound: Nat, +p: Nat, +ev: Own.Env, +cl: Own.Cal, +u: Nat, +body: Nt.Ins, +ws: List<&2, Nt.Wd>, +st: Own.St, +mc: Own.Mch) -> Type:
   +sp0 = Own.Cal.sp(cl)
   Either<&2, &1, {CallRun(nr, p, u, body, ws, st, ev, Nil{}) == Nt.Res.wrong{} : Nt.Res}, Either<&2, &1, {CallRun(nr, p, u, body, ws, st, ev, Nil{}) == Nt.Res.more{} : Nt.Res},
-    Sigma<&2, &1, Nt.Wd, w_out => Sigma<&2, &1, List<&2, Nt.Wd>, ws2 => Sigma<&2, &1, List<&2, Nt.Wd>, gs_r2 => Sigma<&2, &1, Nat, pg2 => Sigma<&2, &1, Nat, k => Sigma<&2, &1, Mm.Buffers, m2 =>
+    Sigma<&2, &1, Nt.Wd, w_out => Sigma<&2, &1, List<&2, Nt.Wd>, ws2 => Sigma<&2, &1, List<&2, Nt.Wd>, gs_r2 => Sigma<&2, &1, Nat, pg2 => Sigma<&2, &1, Nat, k => Sigma<&2, &1, Mm.Buffers, m2 => Sigma<&2, &1, List<&2, Maybe<&2, Nat>>, gs2 =>
       Ce.P2T(
-        K.P2(L.Le(k, bound), K.P2(Kq.Same3(Own.Mch.m(mc), m2),
+        K.P2(K.P2(L.Le(k, bound), Gw.GrantsKept(Own.Mch.gs(mc), gs2)), K.P2(Kq.Same3(Own.Mch.m(mc), m2),
           K.P2(Ss.StateInv(Own.Env.n(ev), Own.Env.top(ev), Own.Env.two(ev), ws2, gs_r2, pg2, Md.Max(Own.Env.most(ev)), Nt.Wds.snoc(Own.Cal.vs(cl), w_out), Own.Cal.cs(cl), Own.Cal.bank(cl), m2, Own.Env.most(ev)),
             Aw.At(Sure.Steps(Host(nr), k, Own.Mch.cfg(mc), Own.Env.most(ev)), m2, U32.add(Own.Cal.pc(cl), 4),
-              U32.from_nat(Fr.Fp(sp0, Own.Env.top(ev), Own.Cal.bank(cl))), U32.from_nat(Fr.Alt(sp0, Own.Env.top(ev), Own.Cal.bank(cl))), U32.from_nat(sp0), Own.Env.two(ev), 4294967295, Own.Mch.gs(mc), Own.Env.xs(ev), Own.Env.qs(ev))))),
-        @+oks: List<&2, Bool> -> {CallRun(nr, p, u, body, ws, st, ev, oks) == Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, Md.Max(Own.Env.most(ev)), oks}} : Nt.Res})>>>>>>>>
+              U32.from_nat(Fr.Fp(sp0, Own.Env.top(ev), Own.Cal.bank(cl))), U32.from_nat(Fr.Alt(sp0, Own.Env.top(ev), Own.Cal.bank(cl))), U32.from_nat(sp0), Own.Env.two(ev), 4294967295, gs2, Own.Env.xs(ev), Own.Env.qs(ev))))),
+        @+oks: List<&2, Bool> -> {CallRun(nr, p, u, body, ws, st, ev, oks) == Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, Md.Max(Own.Env.most(ev)), oks}} : Nt.Res})>>>>>>>>>
 
 def GoMark(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: Own.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: Own.St, +mc: Own.Mch, +u: Nat) -> Type:
   {Ly.Fn.is_bulk(Nt.Fn.rt{u}) == True{} : Bool} -> @+ws_args: List<&2, Nt.Wd> -> @+body_f: Nt.Ins -> @+at_f: U32 -> @+to_f: U32 -> @+pc_c: U32 -> @+k1: Nat -> @+m1: Mm.Buffers -> @+kc_f: U32 -> @+f0: Nt.Fn -> @+ar: Nat ->
@@ -1971,19 +1971,19 @@ def back.call(+nr: Ck.Rule, +hp: Nat, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +
       (Nil{}, Inr{Inl{(Is.open_all_true.nil(Own.Env.most(ev), Own.Mch.gs(mc)),
         Equal.trans(Nt.Res, InsRun(nr, 1n+p, Nt.Ins.call{u, es, d_ins}, vs, st, ev, Nil{}), Nt.Res.then(CallRun(nr, p, u, body_f, ws_args, st, ev, Nil{}), w => s2 => Ck.Ins.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Own.Env.fs(ev))), Nt.Res.more{}, erun(Nil{}),
           Equal.cong(Nt.Res, Nt.Res, z => Nt.Res.then(z, w => s2 => Ck.Ins.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Own.Env.fs(ev))), CallRun(nr, p, u, body_f, ws_args, st, ev, Nil{}), Nt.Res.more{}, e)))}})
-    case Inr{Inr{Tuple{+w_out, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k2, Tuple{+m2, Tuple{Tuple{+hk2, Tuple{+s3_2, Tuple{hsi2, at2}}}, er}}}}}}}}}:
+    case Inr{Inr{Tuple{+w_out, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k2, Tuple{+m2, Tuple{+gs2, Tuple{Tuple{Tuple{+hk2, +kg}, Tuple{+s3_2, Tuple{hsi2, at2}}}, er}}}}}}}}}}:
       +st2 : Own.St = Own.St{ws2, gs_r2, pg2}
       +k12 = Nat.add(k1, k2)
       +bd = InsBound(hp, 1n+p, d_ins, Own.Env.fs(ev))
-      sub_d = go_d(w_out)(st2)(k1)(k2)(m2)(pc_c)(kc_a)(Own.Mch.gs(mc))(Kq.then(Own.Mch.m(mc), m1, m2, s3_2, s3_1))(
+      sub_d = go_d(w_out)(st2)(k1)(k2)(m2)(pc_c)(kc_a)(gs2)(Kq.then(Own.Mch.m(mc), m1, m2, s3_2, s3_1))(
         Own.post.snoc(ev, d_ins, r, vs, w_out, m2, U32.add(pc_c, 4), kc_a, hvs1, ht, hiw, Kq.block(Ex.Out.xs(Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), Own.Env.n(ev), m1, m2, U32.add(pc_c, 4), kc_a, s3_2, hb)))(hsi2)(at2)
-      sub_d2 : ExecOut(nr, bd, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Mch.step0(nr, mc, ev, k12, m2)) =
+      sub_d2 : ExecOut(nr, bd, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Mch.step(nr, mc, ev, k12, m2, gs2)) =
         (%Equal.sym(Md.Cfg, Sure.Steps(Host(nr), k12, Own.Mch.cfg(mc), Own.Env.most(ev)), Sure.Steps(Host(nr), k2, Sure.Steps(Host(nr), k1, Own.Mch.cfg(mc), Own.Env.most(ev)), Own.Env.most(ev)), Hsq.steps.add(Host(nr), k1, k2, Own.Mch.cfg(mc), Own.Env.most(ev))) :
-          ExecOut(nr, bd, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Own.Mch{_, m2, Own.Mch.gs(mc)}); sub_d)
-      out.lift(nr, Nat.add(Ct.Exps.budget(es), CalBound(hp, p, Own.Env.fs(ev))), bd, InsBound(hp, 1n+p, Nt.Ins.call{u, es, d_ins}, Own.Env.fs(ev)), 1n+p, 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, d_ins, vs, Nt.Wds.snoc(vs, w_out), st, st2, mc, k12, m2,
+          ExecOut(nr, bd, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Own.Mch{_, m2, gs2}); sub_d)
+      out.lift_ex(nr, Nat.add(Ct.Exps.budget(es), CalBound(hp, p, Own.Env.fs(ev))), bd, InsBound(hp, 1n+p, Nt.Ins.call{u, es, d_ins}, Own.Env.fs(ev)), 1n+p, 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, d_ins, vs, Nt.Wds.snoc(vs, w_out), st, st2, mc, k12, m2, gs2, Nil{},
         Li.le([Ct.Exps.budget(es), CalBound(hp, p, Own.Env.fs(ev)), bd], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{2n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Unit{}, {==}),
         Ct.le.add(k1, Ct.Exps.budget(es), k2, CalBound(hp, p, Own.Env.fs(ev)), hk1, hk2), Kq.then(Own.Mch.m(mc), m1, m2, s3_2, s3_1),
-        K.le.right(k12, 1n+p),
+        K.le.right(k12, 1n+p), kg, Is.open_all_true.nil(Own.Env.most(ev), Own.Mch.gs(mc)),
         +oks => Equal.trans(Nt.Res, InsRun(nr, 1n+p, Nt.Ins.call{u, es, d_ins}, vs, st, ev, oks), Nt.Res.then(CallRun(nr, p, u, body_f, ws_args, st, ev, oks), w => s2 => Ck.Ins.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Own.Env.fs(ev))), InsRun(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w_out), st2, ev, oks), erun(oks),
           Equal.cong(Nt.Res, Nt.Res, z => Nt.Res.then(z, w => s2 => Ck.Ins.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, Own.Env.fs(ev))), CallRun(nr, p, u, body_f, ws_args, st, ev, oks), Nt.Res.ret{w_out, Own.St.nt(st2, ev, oks)}, er(oks))),
         sub_d2)
