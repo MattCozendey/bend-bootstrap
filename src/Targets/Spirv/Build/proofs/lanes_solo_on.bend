@@ -41,18 +41,39 @@ def Halted(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +vs: B.Vars(), +v: Mm.
   Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<Mm.Buffers, cs2 => Sigma<U32, q => Gc.And({Tn.Loop(m, vs, cs) == Some{Me.St{ws, cs2}} : Tn.Mst()}, Gc.And(S.Vars.cpu(ws, y),
     Gc.And(Gc.And(S.Control.is(w, 0, q), Ca.Pages(q, w)), Gc.And(Gc.And(Tn.Same(N.Prog.two(g), v, w), Ca.Wide(v, w)), Tn.Held(N.Prog.two(g), cs, cs2, w))))) & Ca.Stands(g, fx, s, y, w)>>>>>
 
-def lift(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +us: B.Vars(), +v1: Mm.Buffers, +cs1: Mm.Buffers, +e: {Tn.Loop(1n+m, vs, cs) == Tn.Loop(m, us, cs1) : Tn.Mst()}, +b: Tn.Same(N.Prog.two(g), v, v1), +wi: Ca.Wide(v, v1), +t: Fr.Tail(N.Prog.two(g), cs, cs1),
+# the turn ended in this dispatch, at the last call: the machine is there, with n passes of the loop left, and the loop l goes on, or its turns are over (Ran). The same words stay as in Halted
+def Past(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +l: Tn.Mst(), +v: Mm.Buffers, +cs: Mm.Buffers) -> Type:
+  Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<Mm.Buffers, cs2 => Sigma<U32, i => Sigma<Nat, n => Gc.And({l == Tn.Loop(n, ws, cs2) : Tn.Mst()}, Gc.And(Gc.And(B.Ran(ws, N.Prog.two(g), y, i, 0), Gc.Le(U32.to_nat(i), n)),
+    Gc.And(S.Control.is(w, 0, 0), Gc.And(Gc.And(Tn.Same(N.Prog.two(g), v, w), Ca.Wide(v, w)), Tn.Held(N.Prog.two(g), cs, cs2, w))))) & Ca.Over(g, fx, s, y, w)>>>>>>
+
+def After(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers) -> Type:
+  Either<Halted(g, fx, s, m, vs, v, cs), Past(g, fx, s, Tn.Loop(m, vs, cs), v, cs)>
+
+def lift.past(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +l: Tn.Mst(), +v: Mm.Buffers, +cs: Mm.Buffers, +l1: Tn.Mst(), +v1: Mm.Buffers, +cs1: Mm.Buffers, +e: {l == l1 : Tn.Mst()}, +b: Tn.Same(N.Prog.two(g), v, v1), +wi: Ca.Wide(v, v1), +t: Fr.Tail(N.Prog.two(g), cs, cs1), h: Past(g, fx, s, l1, v1, cs1)) ->
+  Past(g, fx, s, l, v, cs):
+  (+ws, (+y, (+w, (+cs2, (+i, (+n, ((+e1, (rn, (st, ((+a, +wa), r)))), o))))))) = h
+  (ws, (y, (w, (cs2, (i, (n, ((Equal.trans(Tn.Mst(), l, l1, Tn.Loop(n, ws, cs2), e, e1), (rn, (st, ((Tn.same.then(N.Prog.two(g), v, v1, w, b, a), Equal.trans(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(v1, 0, 52), Me.Read(v, 0, 52), wa, wi)), Tn.held.then(N.Prog.two(g), cs, cs1, cs2, w, t, r))))), o)))))))
+
+def lift.on(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +us: B.Vars(), +v1: Mm.Buffers, +cs1: Mm.Buffers, +e: {Tn.Loop(1n+m, vs, cs) == Tn.Loop(m, us, cs1) : Tn.Mst()}, +b: Tn.Same(N.Prog.two(g), v, v1), +wi: Ca.Wide(v, v1), +t: Fr.Tail(N.Prog.two(g), cs, cs1),
   h: Halted(g, fx, s, m, us, v1, cs1)) -> Halted(g, fx, s, 1n+m, vs, v, cs):
   (+ws, (+y, (+w, (+cs2, (+q, ((+l, (+c, (+st, ((+a, +wa), r)))), n)))))) = h
   (ws, (y, (w, (cs2, (q, ((Equal.trans(Tn.Mst(), Tn.Loop(1n+m, vs, cs), Tn.Loop(m, us, cs1), Some{Me.St{ws, cs2}}, e, l), (c, (st, ((Tn.same.then(N.Prog.two(g), v, v1, w, b, a), Equal.trans(Ca.Mu(), Me.Read(w, 0, 52), Me.Read(v1, 0, 52), Me.Read(v, 0, 52), wa, wi)), Tn.held.then(N.Prog.two(g), cs, cs1, cs2, w, t, r))))), n))))))
 
+def lift(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +us: B.Vars(), +v1: Mm.Buffers, +cs1: Mm.Buffers, +e: {Tn.Loop(1n+m, vs, cs) == Tn.Loop(m, us, cs1) : Tn.Mst()}, +b: Tn.Same(N.Prog.two(g), v, v1), +wi: Ca.Wide(v, v1), +t: Fr.Tail(N.Prog.two(g), cs, cs1),
+  h: After(g, fx, s, m, us, v1, cs1)) -> After(g, fx, s, 1n+m, vs, v, cs):
+  match h:
+    case Inl{h}:
+      Inl{lift.on(g, fx, s, m, vs, v, cs, us, v1, cs1, e, b, wi, t, h)}
+    case Inr{h}:
+      Inr{lift.past(g, fx, s, Tn.Loop(1n+m, vs, cs), v, cs, Tn.Loop(m, us, cs1), v1, cs1, e, b, wi, t, h)}
+
 def Rest(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step) -> Type:
   @+i: U32 -> @+vs: B.Vars() -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: Mm.Buffers -> Gc.Le(1n+U32.to_nat(i), m) -> B.Runs(vs, N.Prog.two(g), z, i) -> S.View.of(cs, 0n, N.Prog.two(g), v) -> S.Control.is(v, 0, 0) -> Ca.Stands(g, fx, s, z, v) ->
-    Halted(g, fx, s, m, vs, v, cs)
+    After(g, fx, s, m, vs, v, cs)
 
-def went(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +le: Gc.Le(U32.to_nat(i), m), +r: S.Vars.has(vs, Ma.Run(), 1), +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +cs1: Mm.Buffers, +q: U32, +e: {Tn.Turn(vs, v) == Some{Me.St{ws, w}} : Tn.Mst()},
+def went.on(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +le: Gc.Le(U32.to_nat(i), m), +r: S.Vars.has(vs, Ma.Run(), 1), +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +cs1: Mm.Buffers, +q: U32, +e: {Tn.Turn(vs, v) == Some{Me.St{ws, w}} : Tn.Mst()},
   +e1: {Tn.Turn(vs, cs) == Some{Me.St{ws, cs1}} : Tn.Mst()}, +v1: S.View.of(cs1, 0n, N.Prog.two(g), w), +t: Fr.Tail(N.Prog.two(g), cs, cs1), ran: B.Ran(ws, N.Prog.two(g), y, i, q), +st: S.Control.is(w, 0, q),
-  +b: S.Words.both(128n, v, 0, Sl.Slice.links(N.Prog.two(g)), w, 0, Sl.Slice.links(N.Prog.two(g))), pg: Ca.Pages(q, w), +wi: Ca.Wide(v, w), n: Ca.Stands(g, fx, s, y, w), go: Rest(m, g, fx, s)) -> Halted(g, fx, s, 1n+m, vs, v, cs):
+  +b: S.Words.both(128n, v, 0, Sl.Slice.links(N.Prog.two(g)), w, 0, Sl.Slice.links(N.Prog.two(g))), pg: Ca.Pages(q, w), +wi: Ca.Wide(v, w), n: Ca.Stands(g, fx, s, y, w), go: Rest(m, g, fx, s)) -> After(g, fx, s, 1n+m, vs, v, cs):
   match ran:
     case Tuple{f, Tuple{cpu, Tuple{two, Inl{Tuple{+on, Tuple{run, left}}}}}}:
       +q0 : {q == 0 : U32} = Q.eq.of(q, 0, K.and.l(U32.is_eq(q, 0), U32.is_lt(0, i), on))
@@ -60,24 +81,42 @@ def went(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), 
       lift(g, fx, s, m, vs, v, cs, ws, w, cs1, Tn.loop.step(m, vs, cs, ws, cs1, r, e1), Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b), wi, t,
         go(U32.sub(i, 1))(ws)(y)(w)(cs1)((%Tn.pred(i, i0) : Gc.Le(_, m); le))((f, (cpu, (two, (run, left)))))(v1)((%q0 : S.Control.is(w, 0, _); st))(n))
     case Tuple{f, Tuple{cpu, Tuple{_, Inr{Tuple{_, off}}}}}:
-      (ws, (y, (w, (cs1, (q, ((Equal.trans(Tn.Mst(), Tn.Loop(1n+m, vs, cs), Tn.Loop(m, ws, cs1), Some{Me.St{ws, cs1}}, Tn.loop.step(m, vs, cs, ws, cs1, r, e1), Tn.loop.stop(m, ws, cs1, off)),
-        (cpu, ((st, pg), ((Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b), wi), (v1, t))))), n))))))
+      Inl{(ws, (y, (w, (cs1, (q, ((Equal.trans(Tn.Mst(), Tn.Loop(1n+m, vs, cs), Tn.Loop(m, ws, cs1), Some{Me.St{ws, cs1}}, Tn.loop.step(m, vs, cs, ws, cs1, r, e1), Tn.loop.stop(m, ws, cs1, off)),
+        (cpu, ((st, pg), ((Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b), wi), (v1, t))))), n)))))}
+
+# what is at the last call has the status 0
+def zero(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +w: Mm.Buffers, h: Ca.Over(g, fx, s, y, w)) -> S.Control.is(w, 0, 0):
+  (_, (_, (_, (_, (_, (+e, ((_, (_, (z, _))), rd))))))) = h
+  Equal.trans(Ca.Mu(), Me.Read(w, 0, 0), Me.Read(e, 0, 0), Some{0}, Equal.sym(Ca.Mu(), Me.Read(e, 0, 0), Me.Read(w, 0, 0), Ri.read(N.Prog.two(g), e, w, 0n, K.lt.le.lt(0n, 39n, Sl.Slice.size(N.Prog.two(g)), {==}, {==}), {==}, rd)), z)
+
+def one(-a: Maybe<&2, U32>, -p: U32, -q: U32, e: {a == Some{p} : Maybe<&2, U32>}, f: {a == Some{q} : Maybe<&2, U32>}) -> {p == q : U32}:
+  K.some.inj(U32, p, q, (%e : {_ == Some{q} : Maybe<&2, U32>}; f))
+
+def went(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +le: Gc.Le(U32.to_nat(i), m), +r: S.Vars.has(vs, Ma.Run(), 1), +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +cs1: Mm.Buffers, +q: U32, +e: {Tn.Turn(vs, v) == Some{Me.St{ws, w}} : Tn.Mst()},
+  +e1: {Tn.Turn(vs, cs) == Some{Me.St{ws, cs1}} : Tn.Mst()}, +v1: S.View.of(cs1, 0n, N.Prog.two(g), w), +t: Fr.Tail(N.Prog.two(g), cs, cs1), +ran: B.Ran(ws, N.Prog.two(g), y, i, q), +st: S.Control.is(w, 0, q),
+  +b: S.Words.both(128n, v, 0, Sl.Slice.links(N.Prog.two(g)), w, 0, Sl.Slice.links(N.Prog.two(g))), pg: Ca.Pages(q, w), +wi: Ca.Wide(v, w), n: Ca.Behind(g, fx, s, y, w), go: Rest(m, g, fx, s)) -> After(g, fx, s, 1n+m, vs, v, cs):
+  match n:
+    case Inl{n}:
+      went.on(m, g, fx, s, i, vs, v, cs, le, r, ws, y, w, cs1, q, e, e1, v1, t, ran, st, b, pg, wi, Ca.fresh(g, fx, s, y, w, n), go)
+    case Inr{+o}:
+      +z0 = {zero(g, fx, s, y, w, o) : S.Control.is(w, 0, 0)}
+      Inr{(ws, (y, (w, (cs1, (i, (m, ((Tn.loop.step(m, vs, cs, ws, cs1, r, e1), (((%one(Me.Read(w, 0, 0), q, 0, st, z0) : B.Ran(ws, N.Prog.two(g), y, i, _); ran), le), (z0, ((Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b), wi), (v1, t))))), o)))))))}
 
 def turn.on(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +le: Gc.Le(U32.to_nat(i), m), +r: S.Vars.has(vs, Ma.Run(), 1), +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32, +e: {Tn.Turn(vs, v) == Some{Me.St{ws, w}} : Tn.Mst()},
-  ran: B.Ran(ws, N.Prog.two(g), y, i, q), +st: S.Control.is(w, 0, q), +b: S.Words.both(128n, v, 0, Sl.Slice.links(N.Prog.two(g)), w, 0, Sl.Slice.links(N.Prog.two(g))), pg: Ca.Pages(q, w), +wi: Ca.Wide(v, w), n: Ca.Stands(g, fx, s, y, w), go: Rest(m, g, fx, s), h: Ft.Both(N.Prog.two(g), Tn.Turn(vs, cs), cs, ws, w)) -> Halted(g, fx, s, 1n+m, vs, v, cs):
+  ran: B.Ran(ws, N.Prog.two(g), y, i, q), +st: S.Control.is(w, 0, q), +b: S.Words.both(128n, v, 0, Sl.Slice.links(N.Prog.two(g)), w, 0, Sl.Slice.links(N.Prog.two(g))), pg: Ca.Pages(q, w), +wi: Ca.Wide(v, w), n: Ca.Behind(g, fx, s, y, w), go: Rest(m, g, fx, s), h: Ft.Both(N.Prog.two(g), Tn.Turn(vs, cs), cs, ws, w)) -> After(g, fx, s, 1n+m, vs, v, cs):
   (+cs1, (+e1, (+v1, +t))) = h
   went(m, g, fx, s, i, vs, v, cs, le, r, ws, y, w, cs1, q, e, e1, v1, t, ran, st, b, pg, wi, n, go)
 
-def turn(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(U32.to_nat(i), m), +r: S.Vars.has(vs, Ma.Run(), 1), +view: S.View.of(cs, 0n, N.Prog.two(g), v), go: Rest(m, g, fx, s), h: Ca.Stepped(g, fx, s, i, vs, v)) -> Halted(g, fx, s, 1n+m, vs, v, cs):
+def turn(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(U32.to_nat(i), m), +r: S.Vars.has(vs, Ma.Run(), 1), +view: S.View.of(cs, 0n, N.Prog.two(g), v), go: Rest(m, g, fx, s), h: Ca.Stepped(g, fx, s, i, vs, v)) -> After(g, fx, s, 1n+m, vs, v, cs):
   (+ws, (+y, (+w, (+q, ((+e, (ran, (+st, (+b, (_, (pg, +wi)))))), n))))) = h
-  turn.on(m, g, fx, s, i, vs, v, cs, le, r, ws, y, w, q, e, ran, st, b, pg, wi, Ca.fresh(g, fx, s, y, w, n), go, Ft.both(Ma.Turn(), N.Prog.two(g), vs, v, cs, ws, w, fw, Sc.turn.local(), view, e, b))
+  turn.on(m, g, fx, s, i, vs, v, cs, le, r, ws, y, w, q, e, ran, st, b, pg, wi, n, go, Ft.both(Ma.Turn(), N.Prog.two(g), vs, v, cs, ws, w, fw, Sc.turn.local(), view, e, b))
 
 # LEMMA. m: the most passes that are left
 def turns(m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, uses: Ca.Uses(m, g, s), +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), +view: S.View.of(cs, 0n, N.Prog.two(g), v), +st: S.Control.is(v, 0, 0), n: Ca.Stands(g, fx, s, z, v)) ->
-  Halted(g, fx, s, m, vs, v, cs):
+  After(g, fx, s, m, vs, v, cs):
   match m uses:
     case 0n _:
-      K.ff(Halted(g, fx, s, 0n, vs, v, cs), le)
+      K.ff(After(g, fx, s, 0n, vs, v, cs), le)
     case 1n++p Tuple{Tuple{nx, never}, more}:
       turn(p, g, fx, s, i, vs, v, cs, fw, le, Tn.runs.on(vs, N.Prog.two(g), z, i, runs), view, +i2 => +us => +y => +w => +ds => +l2 => +r2 => +v2 => +s2 => n2 => turns(p, g, fx, s, i2, us, y, w, ds, more, fw, l2, r2, v2, s2, n2),
         Ca.step(nx, g, fx, s, z, v, vs, i, fw, never, n, st, runs))
