@@ -92,12 +92,12 @@ def question(+g: N.Prog, +k: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cel
     (lin2(U32.to_nat(G.At.asks()), g, k, rs, ls, cs, u, w, {==}, h), (lin2(U32.to_nat(G.At.short()), g, k, rs, ls, cs, u, w, {==}, h), lin2(U32.to_nat(G.At.mode()), g, k, rs, ls, cs, u, w, {==}, h)))), raw2(5n, g, k, rs, ls, cs, u, w, {==}, h), lin2(20n, g, k, rs, ls, cs, u, w, {==}, h), q)
 
 # LEMMA
-def asks(+a: S.All, +g: N.Prog, +k: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +h: Kp(g, k, rs, ls, cs, u, w), q: N.Asks.fit(a, u)) -> N.Asks.fit(a, w):
+def asks(-p: Data, +a: S.All, +g: N.Prog, +k: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +h: Kp(g, k, rs, ls, cs, u, w), q: N.Asks.fit(p, N.Prog.two(g), a, u)) -> N.Asks.fit(p, N.Prog.two(g), a, w):
   match q:
     case Inl{x}:
-      Inl{Qh.goes(u, w, raw2(0n, g, k, rs, ls, cs, u, w, {==}, h), x)}
-    case Inr{x}:
-      Inr{x}
+      Inl{Qh.goes(p, u, w, raw2(0n, g, k, rs, ls, cs, u, w, {==}, h), x)}
+    case Inr{Tuple{+x, Tuple{+m, Tuple{+lm, +y}}}}:
+      Inr{(x, (m, (Equal.trans(Mu(), S.Link(w, N.Prog.two(g), G.At.mode()), S.Link(u, N.Prog.two(g), G.At.mode()), Some{m}, lin2(U32.to_nat(G.At.mode()), g, k, rs, ls, cs, u, w, {==}, h), lm), y)))}
 
 # LEMMA
 def loaded(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +k: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +h: Kp(g, k, rs, ls, cs, u, w), x: N.Loaded(N.Turn{g, q, s, r, e, wd}, u)) -> N.Loaded(N.Turn{g, q, s, r, e, wd}, w):

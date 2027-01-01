@@ -109,7 +109,7 @@ def grows(+g: N.Prog, +q: Ss.Fix, +k: Nat, +id: Nat, +b: Bool, +cl: S.Cells, +u:
 def out(+ix: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +a: S.All, +id: Nat, +b: Bool, +t: U32, +cl: S.Cells, +u: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, +w: Mm.Buffers, +p: U32, +n: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +wr: Wrote(g, k, id, b, t, cl, u, bs, ds, w), +rr: Fj.Right(id, Gp.Later(b), 1n+k, a), +no: Al.Ids.noted(a, cl), +hs: St.Has(g, cl, u, id, b, t),
   +o: Dc.Out(ix, g, q, s, r, e, wd, w0, 1n+k, a, cl, u, G.Mode.many(), p, n, c), h: Dc.Out(ix, g, q, s, r, e, wd, w0, 1n+k, a, cl, u, G.Mode.many(), p, n, c)) -> Fs.But(ix, N.Turn{g, q, s, r, e, wd}, 1n+k, w0, a, St.Told(id, b, cl), w, G.Mode.many(), p, n, c):
   match hs h:
-    case Tuple{Tuple{_, +re}, Tuple{_, Tuple{_, Tuple{+ns, _}}}} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{+me, Tuple{Tuple{Tuple{_, Tuple{_, +cs}}, _}, Tuple{+lm, Tuple{+pa, _}}}}}}}, _}:
+    case Tuple{Tuple{_, +re}, Tuple{_, Tuple{_, Tuple{+ns, _}}}} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{+me, Tuple{Tuple{Tuple{_, Tuple{_, Tuple{+cs, _}}}, _}, Tuple{+lm, Tuple{+pa, _}}}}}}}, _}:
       +cl2 = St.Told(id, b, cl)
       Rg.but(ix, g, q, s, r, e, wd, 1n+k, w0, a, cl2, w, G.Mode.many(), p, n, c,
         Fj.both(ix, g, 1n+k, id, Gp.Later(b), [17], Nil{}, cl, cl2, u, w, q, s, r, e, wd, w0, a, G.Mode.many(), p, n, c, step(g, k, id, b, t, cl, u, bs, ds, w, wr), ({==}, Unit{}), hw, h0, hr, Inr{Inr{lm}}, Inl{({==}, ({==}, {==}))}, rr, no, ids(a, id, b, cl, no), told(g, k, id, b, t, cl, u, bs, ds, w, wr),
