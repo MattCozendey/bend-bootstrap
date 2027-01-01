@@ -39,6 +39,7 @@ import ../../../../Compiler/Native/proofs/checked_grows.bend as Cg
 import ../../../../Compiler/Native/proofs/passes.bend as P
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/turn_memory.bend as Mt
 import ../../Machine/proofs/host/turns.bend as Tu
 import ./lanes_follow.bend as F
 import ./lanes_framed.bend as Fd
@@ -82,9 +83,38 @@ def Path(n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +
         Sigma<&2, &2, Nat, p => Sigma<&2, &2, Isq.How, how => Sigma<&2, &2, Nt.Fn, g => Sigma<&2, &2, List<&2, Nt.Wd>, vs => Sigma<&2, &2, I.St, t => Sigma<&2, &2, List<&2, Bool>, oks2 => Sigma<&2, &2, Nt.Ins, b2 =>
           K.P2(K.P2(Itq.Jumps(nr, ev, nf, f0, b, us, st, oks, c, p, how, g, vs, t, oks2, b2), More.at(False{}, ak, c, I.Env.most(ev))), Path(m, ak, nr, a, ev, p, g, b2, vs, t, oks2, Mk.Step(c, I.Env.most(ev))))>>>>>>>>
 
+# the last of the n steps from c is a jump of Native
+def Jumped(+ev: I.Env, +nr: Ck.Rule, +n: Nat, +c: Md.Cfg) -> Data:
+  Hp.Ex(Nat, p => Hp.Ex(Isq.How, how => Hp.Ex(Nt.Fn, f => Gc.And({n == 1n+p : Nat}, Itq.Ins.at(how, nr, I.Env.at(ev, f), Mk.Steps(p, c, I.Env.most(ev)))))))
+
+# the way to a stop ends with the jump to it, and not in the function that begins there
+def Ends(a: Wk.Aim, +ev: I.Env, +nr: Ck.Rule, +n: Nat, +c: Md.Cfg) -> Data:
+  match a:
+    case Wk.Aim.stop{_}:
+      Jumped(ev, nr, n, c)
+    case _:
+      Unit
+
+# the lane takes a turn at c, and its instruction writes a word of the arrays
+def Sets(c: Md.Cfg) -> Data:
+  match c:
+    case Md.Cfg.on{+us, +m, _, _}:
+      Hp.Ex(Ck.Rule, zo => Hp.Ex(U32, two => Hp.Ex(U32, pc => Hp.Ex(U32, fp => Hp.Ex(U32, e => Hp.Ex(U32, d => Hp.Ex(U32, xl => Hp.Ex(U32, xh => Hp.Ex(U32, yl => Hp.Ex(U32, yh =>
+        Gc.And(Gc.And(S.Vars.has(us, Ma.Run(), 1), Gc.And(S.Vars.has(us, Ma.Two(), two), Gc.And(S.Vars.has(us, Ma.Pc(), pc), S.Vars.has(us, Ma.Fp(), fp)))), Mt.Ins(two, zo, m, pc, fp, Ma.Op.number(Ma.Op.flat_set{}), e, d, xl, xh, yl, yh))))))))))))
+    case _:
+      Empty
+
+# without a host: the arrays at the stop are those of the start, or one of the n steps writes in them. The host gives no pages there, so no other instruction changes their cell
+def Arrays(a: Wk.Aim, +ev: I.Env, +st: I.St, +n: Nat, +c: Md.Cfg) -> Data:
+  match a:
+    case Wk.Aim.stop{P.Stop{_, _, _, Nt.State{+m, _, _, _, _}}}:
+      Gc.Alt({Lr.Nums.has_host(I.Env.n(ev)) == True{} : Bool}, Gc.Alt({Nt.Mem.get(m, Nt.Flat.at()) == Nt.Mem.get(I.St.ws(st), Nt.Flat.at()) : Nt.Wd}, Hp.Ex(Nat, i => Gc.And(Gc.Lt(i, n), Sets(Mk.Steps(i, c, I.Env.most(ev)))))))
+    case _:
+      Unit
+
 # The steps to the aim. as0: the frames that Native makes on the way, or nothing: what these steps push are some of them in this order
 def Runs(+k: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg) -> Data:
-  Sigma<&2, &2, Nat, n => K.P2(Li.Le(n, k), K.P2(Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Fd.Ordered(as0, I.Env.n(ev), Pu.Forks(n, c, I.Env.most(ev)))))>
+  Sigma<&2, &2, Nat, n => K.P2(Li.Le(n, k), K.P2(Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Gc.And(Fd.Ordered(as0, I.Env.n(ev), Pu.Forks(n, c, I.Env.most(ev))), Gc.And(Ends(a, ev, nr, n, c), Arrays(a, ev, st, n, c)))))>
 
 # The answers
 # -----------
@@ -182,7 +212,17 @@ def laid.none(bs: List<&2, Cd.Body>, +ps: Pl.Places) -> {Laid(bs, ps, Nil{}) == 
     case Con{Cd.Body{+f, _, _, +ws}, +rest}:
       both(Laid.at(Pl.Places.get(ps, Lk.Fn.key(f), 5), List.length(&2, Cd.Word32, ws), Nil{}), Laid(rest, ps, Nil{}), laid.one(Pl.Places.get(ps, Lk.Fn.key(f), 5), List.length(&2, Cd.Word32, ws)), laid.none(rest, ps))
 
-# LAW, open: the steps do what ak asks. q is also the rule that says which flags the lane may load. A walk takes Starts of its program for ss
+# LAW, open: the steps do what ak asks. A helper has no host. q is also the rule that says which flags the lane may load. A walk takes Starts of its program for ss
 def Follows.law() -> Type:
-  @+ev: I.Env -> @+q: Ck.Rule -> @+helper: Bool -> @+count: Maybe<&2, Nat> -> @+ss: Mo.Vs() -> @+words: Bool -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> Apart(ev, ss) ->
+  @+ev: I.Env -> @+q: Ck.Rule -> @+helper: Bool -> @+count: Maybe<&2, Nat> -> @+ss: Mo.Vs() -> @+words: Bool -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> Apart(ev, ss) -> {Mo.Then(helper, Bool.not(Md.Has.host(I.Env.most(ev)))) == True{} : Bool} ->
     Follows.any(Mo.Asks{q, helper, count, ss, words}, q, ev)
+
+# A walk that needs nothing of the words
+# --------------------------------------
+
+def Asks.plain(+q: Ck.Rule) -> Mo.Asks:
+  Mo.Asks{q, False{}, None{}, Nil{}, False{}}
+
+# LEMMA
+def plain(more: Follows.law(), +ev: I.Env, +q: Ck.Rule, +h: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +m: Wy.Marked(q), +r: Iq.Runs(I.Env.fs(ev))) -> Follows.any(Asks.plain(q), q, ev):
+  more(ev)(q)(False{})(None{})(Nil{})(False{})(h)(m)(r)(laid.none(Ly.Source.here(I.Env.n(ev), I.Env.c(ev)), I.Env.ps(ev)))({==})

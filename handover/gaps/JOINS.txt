@@ -1,6 +1,6 @@
 JOINS: the kinds joins, pops, skips, and Odd.law of them (1 January)
 ====================================================================
-P = src/Targets/Spirv/Build/proofs. The laws are written whole in lanes_joins_top.bend, lanes_behind_own.bend (Ends.law), lanes_behind_fewer.bend and lanes_behind_less.bend (Less.law); lanes_behind_under.bend (Under) is written, and not judged yet.
+P = src/Targets/Spirv/Build/proofs. The laws are written whole in lanes_joins_top.bend, lanes_behind_own.bend (Ends.law), lanes_behind_fewer.bend and lanes_behind_less.bend (Less.law); lanes_behind_under.bend (Under).
 
 NEW CLAUSES
 -----------
@@ -21,18 +21,13 @@ NEW CLAUSES
           (the line with Rec.put(a, K(9), K(0), Rec.put(a, K(10), K(0)). No other place of Machine/group.bend names the two words.
   MAKERS  whoever shows Others.now.far. Easy when ids go away or stay (a sublist, and the two words are not written). To show: where a record is made (the two words get 0), and where Drop runs (pops, skips, lates, and the ways of says and adopts that forget entries).
 
-2 A LANE WITH JOIN 1 IS NOT ABOVE ITS LAST ENTRY
+2 A LANE WITH JOIN 1 IS NOT ABOVE ITS LAST ENTRY (31, done)
   LAW     Open.law(skips). The same for beside, gets and the turns of halts with Join 1 (Joined.law of lanes_halts_open.bend).
-  TEXT    lanes_behind_goes.bend: Lead, Leads.law and Free.law say Me2.Low(own, es, Bl.Call.below(c)). In its place Under(own, es, c):
-            def Last.enters(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +c: Ss.Call) -> Data:
-              Hp.Ex(List<&2, S.Entry>, fs => Hp.Ex(S.Entry, f => Gc.And({es == List.append(&2, S.Entry, fs, [f]) : List<&2, S.Entry>}, Gc.And(S.Call.enters(c, Some{S.Entry.watch(f)}), Me2.Low(own, fs, Bl.Call.below(c))))))
-            def Under(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +c: Ss.Call) -> Data:
-              Gc.Alt(Me2.Low(own, es, Bl.Call.below(c)), Last.enters(own, es, c))
-          LEMMA led of lanes_behind_lead.bend and LEMMA goes of lanes_behind_walk.bend take Under too.
-  WHY     With Join 1 the lane enters the frame of its last entry (N.Join.now), so the entry is one frame deeper than what is below the call: Low is false, and Leads.law(skips) with it. Free.law says nothing for these turns.
-  TRUE    No change of the state or the program. Low serves only to refute a wrong block (LEMMA none of lanes_next_near.bend); without the last entry the same meaning holds of the task.
-  NOT IN  A helper at the enter of its OWN offer (es is Nil, S.Call.is_own(own, c)) is in neither case: there a wrong step can be right. The kinds beside and halts have such turns, the three kinds here do not (the phase is 3, and Back gives up).
-  MAKERS  joins, pops, calls, notes: Inl of what they have (4 uses). Free.law: WATCHED. skips: here.
+  TEXT    lanes_behind_goes.bend: Leads.law and Free.law say Un.Under(own, c, es) in place of Me2.Low(own, es, Bl.Call.below(c)). Under (lanes_behind_under.bend): Low, or Entering of lanes_leaves_open.bend: the lane enters the frame of its last
+          entry, which is a given offer, and the entries before it are below this frame. LEMMA led and LEMMA goes of the walk take Under too. Go.above makes the result of Leads.law from Low.
+  WHY     With Join 1 the lane enters the frame of its last entry (N.Join.now), so the entry is one frame deeper than what is below the call: Low is false, and Leads.law(skips) with it. Free.law said nothing for these turns.
+  TRUE    No change of the state or the program. Low serves only to refute a wrong block, and LEAVES has the same for Entering (lanes_leaves_near.bend, LEMMA none). The last entry is given by number 5.
+  MAKERS  Free.law: WATCHED. skips: here. beside: BEHIND2.
 
 TAKEN FROM THE LIST OF THE ROUND
 --------------------------------
@@ -57,6 +52,6 @@ PREMISES MINE
   joins  Puts.law: the run, the words of the slice and the variables behind it are shown (lanes_puts_*.bend). Left: the entries (ns and ys are Nil, the count is that of the offers), Named, Joins, Alone, and the join of the parts.
          Gathers.law: a turn in the middle of a walk is no such jump.
   pops   Less.law of lanes_behind_less.bend with the entries without the last one. Odd.law.
-  skips  Led.law and Went.law (the two lemmas with Under), Leads.law with Under, Heads.law, Rest.law (the turns whose jump is not Firm), Ends.law (Back forgets the entry, then it is as joins, pops, a plain call, or says), Odd.law.
+  skips  Leads.law with Under, Heads.law, Rest.law (the turns whose jump is not Firm), Ends.law (Back forgets the entry, then it is as joins, pops, a plain call, or says), Odd.law.
 
 CLOSED WHEN THESE HOLD: 3, Turn.law of joins, pops and skips.

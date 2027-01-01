@@ -26,6 +26,7 @@ import ./lanes_boots.bend as B
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as Bh
 import ./lanes_solo.bend as So
+import ./lanes_control_zero.bend as Ze
 import ./lanes_x2_early_moves.bend as Mo
 
 def MU() -> Data:
@@ -215,12 +216,28 @@ def begins.if(start: Bool, +k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: 
 def closed(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(keep, two, v, v2), wi: S.Control.is(v, G.Wait.wide(), 0)) -> S.Control.is(v2, G.Wait.wide(), 0):
   word(two, U32.to_nat(G.Wait.wide()), 0, v, v2, {==}, {==}, twin.far(keep, two, v, v2, tw), wi)
 
-# LEMMA
-def early(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, +tw: Twin(keep, N.Prog.two(g), v, v2), h: So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v)) -> So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v2):
+# as Twin, with what only the start asks for
+def Early.twin(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers) -> Type:
+  Gc.And(Twin(True{}, two, v, v2), {Me.Read(v, 0, 1) == Me.Read(v2, 0, 1) : MU()}) & (Ze.Zeros(v) -> Ze.Zeros(v2))
+
+def twin.keep(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(True{}, two, v, v2)) -> Twin(keep, two, v, v2):
+  (a, (k, r)) = tw
+  (a, (So.low.keep(keep, S.Words.both(2n, v, 0, 3n, v2, 0, 3n), k), r))
+
+def early.near(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +e: B.Same.size(v, v2, 0), +tw: Twin(True{}, two, v, v2), +e1: {Me.Read(v, 0, 1) == Me.Read(v2, 0, 1) : MU()}, zs: Ze.Zeros(v) -> Ze.Zeros(v2), n: So.Early.near(two, v2, u)) -> So.Early.near(two, v, u):
+  ((a, b), g) = n
+  ((near(True{}, two, v, v2, u, e, tw, a), Equal.trans(MU(), Me.Read(v, 0, 1), Me.Read(v2, 0, 1), Me.Read(u, 0, 1), e1, b)), z => g(zs(z)))
+
+def early.of(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, +tw: Twin(True{}, N.Prog.two(g), v, v2), +e1: {Me.Read(v, 0, 1) == Me.Read(v2, 0, 1) : MU()}, zs: Ze.Zeros(v) -> Ze.Zeros(v2), h: So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v)) -> So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v2):
   match k h:
     case 0n x:
       x
     case 1n++p Inl{x}:
-      Inl{begins.if(start, 1n+p, dr, g, fx, s, keep, o, xs, z, v, v2, fw, e, tw, x)}
+      Inl{begins.if(start, 1n+p, dr, g, fx, s, keep, o, xs, z, v, v2, fw, e, twin.keep(keep, N.Prog.two(g), v, v2, tw), x)}
     case 1n++p Inr{Tuple{Tuple{wi, t}, f}}:
-      Inr{((closed(keep, N.Prog.two(g), v, v2, tw, wi), t), +u => n => f(u)(near(keep, N.Prog.two(g), v, v2, u, e, tw, n)))}
+      Inr{((closed(True{}, N.Prog.two(g), v, v2, tw, wi), t), +u => n => f(u)(early.near(N.Prog.two(g), v, v2, u, e, tw, e1, zs, n)))}
+
+# LEMMA
+def early(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, t0: Early.twin(N.Prog.two(g), v, v2), h: So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v)) -> So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v2):
+  ((+tw, +e1), zs) = t0
+  early.of(k, start, dr, g, fx, s, keep, o, xs, z, v, v2, fw, e, tw, e1, zs, h)

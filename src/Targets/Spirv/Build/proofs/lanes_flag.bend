@@ -180,7 +180,7 @@ def quiets(+ids: Re.Nats(), +id: Nat, +i: U32, h: Six(i)) -> Rr.Quiets(Rs(id, i)
   match h:
     case Inl{+e}:
       %Equal.sym(U32, i, 6, e) : Rr.Quiets(Rs(id, _), ids)
-      (Inr{Inl{({==}, {==})}}, Unit{})
+      (Inr{Inl{(({==}, {==}), ({==}, {==}))}}, Unit{})
     case Inr{+e}:
       %Equal.sym(U32, i, 7, e) : Rr.Quiets(Rs(id, _), ids)
-      (Inr{Inl{({==}, {==})}}, Unit{})
+      (Inr{Inl{(({==}, {==}), ({==}, {==}))}}, Unit{})

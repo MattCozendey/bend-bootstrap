@@ -57,7 +57,7 @@ def join.of(+v: Mm.Buffers, +two: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es:
 # LEMMA
 def low(+own: Maybe<&2, S.Own>, +c: Ss.Call, +k: Nt.Wd, +es: Es(), +xs: List<&2, S.Noted>, +ys: N.Halfs(), +v: Mm.Buffers, +two: Nat, cs: S.Cells, +s: S.Space, +z: S.Link.is(v, two, 21, 0), +f: N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), h: N.Task.words(own, c, k, es, xs, ys, v, two, cs, s)) -> Me2.Low(own, es, Bl.Call.below(c)):
   match cs h:
-    case S.Cells{+m, +shown, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+jn, Tuple{_, +wt}}}}}}:
+    case S.Cells{+m, +shown, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+jn, _}, Tuple{_, +wt}}}}}}:
       join.of(v, two, own, c, es, xs, k, m, s, shown, z, Pa.up.of(xs, c, N.Entries.deep(es, S.Own.depth(own)), f), wt, jn)
 
 # The variable Join
