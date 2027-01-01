@@ -380,6 +380,9 @@ def meet.arm(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b:
       met.goes(ev, q, ak, a, x, b, n, group, k, i, c, as, d, v, zh, vh, pa, en, shut.of(n, k, i, c, I.Env.most(ev), en, li), g)
 
 # OPEN, of the path alone: its n steps are not bad for the rule of a hop, and before them the model neither ends nor says a request
+# STATE OF IT: not bad: each step keeps the rule of the host (Inl, then Host implies Hop) or of a hop (Inr, Jumps has it), and Turn.if of a kept step is the step of the model. No end: an end stays an end
+# (Su.Step), and End of ruled_ins_turns.bend needs a model that is on. A request (3) at the step m > 0: Host of more.bend (at least 4) says it of the turn before it, if that turn ends the dispatch.
+# At m = 0 the path says nothing of c: the text needs Hq.Inv of the caller (reach of ./lanes_hops_law.bend has it), so Meet.law is to take it too
 def Lives.law() -> Type:
   @+ev: I.Env -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+a: Wk.Aim -> @+x: Ho.Spot -> @+b: Nt.Ins -> @+n: Nat -> @+c: Md.Cfg -> Hl.Path(ev, q, ak, a, x, b, n, c) ->
     {Tu.is_bad(Qr.Steps(Iq.Hop(q), n, c, I.Env.most(ev))) == False{} : Bool} & Lives(n, c, I.Env.most(ev))
