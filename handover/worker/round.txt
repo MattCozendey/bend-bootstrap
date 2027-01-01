@@ -54,6 +54,10 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   23 The five texts of handover/gaps/INSIDE.txt (Halts.body, Halted.at, Nx.Bulk, Nx.Gave, Mt Cells.moved)   INSIDE
   24 With 3: Question.open also for the mode many; Question.words from Turn.law always, the full Question.now when the call came; B.Came: At.short is not 1, or the word 34 is exact   COUNTED
   25 Follows.more: the answers (oks) are a named def and no Ex, so that others can say more of the same answers: they are fair when the host gives what it can; the forks come in order (Ordered)   WALKS
+  26 G1, G2, G3 of handover/gaps/HALTS.txt (First.went, Called.open and Called.by, Wishing)   HALTS
+  27 May: Ent is 24 at most, and (8 at most, or the phase and Join are both 0); GAP 2 of handover/gaps/FIVES.txt   FIVES
+  28 GAP 1 and GAP 3 of handover/gaps/OLDER.txt, in the text of number 11 and 25   WALKS
+  29 GAP 4 of handover/gaps/OLDER.txt (Count.true in Wy.Counted), after 28   agent tail
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
 
