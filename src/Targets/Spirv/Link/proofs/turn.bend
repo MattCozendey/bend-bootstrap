@@ -1960,7 +1960,7 @@ def turn.move.ans.cps(-R: Type, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State,
               {T.Puts(m2, 0, _, U32.from_nat(len), 0) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp)
           hturn = An.does_one(6, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, 0, U32.from_nat(len), 0, w0, 2, m2,
             False{}, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, 0, U32.from_nat(len), 0, U32.from_nat(fp), m2, m3,
-            hins, An.values_move(U32.from_nat(len), 0, w0, 2, m2)(two)(pc)(U32.from_nat(fp))(U32.from_nat(alt))(0)(acc)(0)(0), ({==}, {==}), hp_pl, Ms.inv.puts(n, top, two, s, Nil{}, Nil{}, bank, m2, 0n, hinv2, {==}, h1_top))
+            hins, An.values_move(U32.from_nat(len), 0, w0, 2, m2)(two)(pc)(U32.from_nat(fp))(U32.from_nat(alt))(0)(acc)(0)(0), ({==}, {==}), hp_pl, Ms.puts.answer(two, S.Place(U32.from_nat(fp), 0), Ms.inv.puts(n, top, two, s, Nil{}, Nil{}, bank, m2, 0n, hinv2, {==}, h1_top)))
           +hat3 = Aw.going.first(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
             U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(alt), 0, acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
           +hre : Re.Is(n, Nt.Wd.num{len}, U32.from_nat(len), 0) =

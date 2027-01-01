@@ -30,6 +30,7 @@ import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/sure.bend as Sure
 import ../../Machine/proofs/may.bend as My
+import ../../Machine/proofs/may_answer.bend as Am
 import ../../Machine/proofs/answers.bend as An
 import ../../Machine/proofs/pages.bend as Pa
 import ../../Machine/proofs/arrays.bend as Aa
@@ -957,7 +958,7 @@ def gb.p.puts(+two: U32, fl: Bool) -> My.Yes(My.Puts(two, St.At(Gb.pn(fl)))):
     case True{}:
       {==}
 
-def gb.q.puts(+two: U32, fl: Bool) -> My.Yes(My.Puts(two, St.At(Gb.qn(fl)))):
+def gb.q.puts(+two: U32, fl: Bool) -> My.Yes(Am.Puts(two, St.At(Gb.qn(fl)))):
   match fl:
     case False{}:
       {==}
@@ -976,7 +977,7 @@ def gb.ch.set(fl: Bool, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc
 
 def gb.ch.setq(fl: Bool, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32,
   +v1: U32, +v2: U32, +y1: U32, +y2: U32, +m1: Mm.Buffers, +m2: Mm.Buffers,
-  hp: W.Put(m1, 0, St.At(Gb.qn(fl)), v1, v2, m2), pl: My.Yes(My.Puts(two, St.At(Gb.qn(fl))))) ->
+  hp: W.Put(m1, 0, St.At(Gb.qn(fl)), v1, v2, m2), pl: My.Yes(Am.Puts(two, St.At(Gb.qn(fl))))) ->
   An.step_Does(58, two, pc, fp, alt, sp, acc, 0, Gb.q(fl), v1, v2, y1, y2, m1, False{}, U32.add(pc, 4), fp, alt, sp, acc, Gb.q(fl), v1, v2, fp, 0, m2):
   match fl hp pl:
     case False{} hp0 pl0:
