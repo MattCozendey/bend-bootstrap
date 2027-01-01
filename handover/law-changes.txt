@@ -1247,8 +1247,33 @@ V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend
    new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
    Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.
 
+W1 Works.host.law (lanes_x2_laws.bend), inner law: it takes the bank as a Bool (X.Bank(odd)) and no longer any word, and it gets one premise more, X.Lanes.fine(w): a dispatch has 1 to 64 lanes. Its only user (lanes_x2_host.bend) has both. Without them the state between two dispatches says nothing of the bank that the lanes read. Proven in lanes_x2_act.bend (60 found, 0 refused).
+W2 N.Rows (lanes_now.bend) says one thing more: the numbers of its offers are less than the most offers (Gc.Le(1n+Nat.add(i, f), Offers.most())). The walk over the rows needs it.
+V6 F.Heeds, F.Fed and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend, so Follow.law and Follow.cut.law in the conclusion: THE LAWS SAY MORE.
+   old  Heeds: the word Next. Fed, at the arrays: the lane asked for the buffer 2. A side with a step of the model says nothing of the pages before and behind it, and a side end nothing of waits
+   new  Heeds: also Run is 1, and the model has a request behind it. Fed, at the arrays: also the word 38 of the model is Untold. Each side with a step of the model says also Swells: with a host the memory has p pages before the step and q behind it, and p <= q. A side end says also that no answer waits
+   Why  The walk (Ways.hops.law) needs that a turn of the model is no end of a dispatch, and that the numbers of pages never fall. LEMMA swells of lanes_follow_swells.bend shows the last one for each step of the model.
+J54 Leads.law(q), Heads.law(q), Trap.law(q) and Puts.law(q) of src/Targets/Spirv/Build/proofs/lanes_behind_goes.bend, and Odd.law(q) of lanes_behind_law.bend (inner, open laws; proofs only): ONE PREMISE MORE, AND A NEW LAW FOR THE REST.
+    old  each says it of every turn of the kind q
+    new  of every turn of the kind q whose jump is Firm (lanes_behind_firm.bend): N.Sure is not 0 on the instruction that the lane fetched, and the second word of its key is that of a frame.
+         New: Rest.law(q) of lanes_behind_law.bend, the same goal (Goes) for the turns of the kind q that are not Firm. The LEMMA open takes both, so Open.law(q) is as strong as before
+    Why  calls and notes have jumps of the runtime too, and these are not sure (lanes_unsure_kinds.bend, closed facts on the kind and on N.Sure; that a full state has such a turn is only read). So Heads.law did not fit these kinds.
+         The frame: the kind calls does not say that Join is 0 when a jump goes on with no frame, so Leads.law did not follow there. A sure jump with no frame is now a case of Rest.law(calls), and is to be shown impossible there.
+    Who shows it  pops and joins have no such turn: Rest.law is shown (lanes_firm_gives.bend). skips, calls and notes are open.
  B2 Kinds gets, collected, lates and learns of src/Targets/Spirv/Build/proofs/lanes_behind_law.bend (inner, open laws; proofs only): THEY GO ANOTHER WAY. No law text changed.
     old  Turn.law of the four kinds from Leads.law, Heads.law and Puts.law of lanes_behind_goes.bend
     new  each has its own Open.law(q) of lanes_behind_ground.bend, as beside and adopts
     Why  gets: the lane is at the enter of its own offer (against Leads.law), and the pass took a value, so no known function is entered (against Puts.law). collected: its jump is never sure (against Heads.law). Shown in lanes_behind_cases.bend.
          lates with an entry and learns: the same fault of Puts.law, read from the code, not shown.
+ L1 Keeps.law of src/Targets/Spirv/Build/proofs/lanes_limit.bend (At and Way; inner, open law, proofs only): THE OLD TEXT WAS FALSE.
+    old  At: the lane stands at the call, with any watched frames (some zs). Way: the steps of the lane (Track)
+    new  At: it watches no frame (Gc.Tree.nil{}). Way: also what a host may put on it (Sy.Hosted)
+    Why  Nothing tied zs to the call, so the limit did not count these words, and a collection keeps them. With l = 100, a watched frame of 65746 words and a full old space, Reg.full is 427323 or more behind the collection, and the limit allows 328914 (counted by hand, handover/worker/limit_false.txt).
+         Hosted is not shown to be necessary: Turns.law asks for it, which gives the steps.
+    Who shows it  the one user, limit of lanes_solo_result.bend: it has nil at both calls, and Hosted from Know of lanes_next_turn.bend (68 found, 0 refused).
+ X2 1 Alone.run of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Want.alone in the premise of Ways.law and Ways.hops.law, and Alone.run of lanes_turns.bend, so Near.call and Near.end, which Goes.law and the laws beside it get (proofs only; the program and the frozen laws did not change; the main agent said yes): THE WAY OVER THE COLLECTOR SAYS MORE.
+    old  a function g of fns may come behind f, when f has the number of a collector: f == Rt.collect(len(us) - 2)
+    new  Tw.Asked (lane_twice.bend): f is the collector for the words ws and has the code of it, and us is ws, then one word, then hdr{0, g}. In lanes_ways.bend ws has one word at least
+    Why  Clear asks that the turn to g is the return of the collector. With the number alone it may be another turn, and then both laws are false: handover/worker/x2-alone.txt, three cases
+    Same A premise of Ways.law got stronger. Its user has the new facts: Tw.Twice of lane_twice.bend says them now, and its proof (lane_twice_ask.bend) had them already. That ws is not empty the user shows from the block of g, which has the word of its frame
+    Proofs asked and twice of lane_twice_ask.bend, twice.near of lanes_kept_next_law.bend.
