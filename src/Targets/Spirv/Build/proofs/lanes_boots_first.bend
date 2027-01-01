@@ -193,7 +193,7 @@ def Sizes(+bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
 # WHERE THE FIRST TURN BEGINS. v, u: what the first lane sees before the dispatch and here. p: how many passes are left
 def Opened(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers) -> Data:
   Sigma<&2, &2, Bool, q => Sigma<&2, &2, U32, tn => Sigma<&2, &2, Vs(), xs => Sigma<&2, &2, Vs(), more => Sigma<&2, &2, Mm.Buffers, u => Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, Nat, p =>
-    K.P2({M.Run(M.Disp{n, size, kk}, 0n, bs) == Bs.Finish(p, Bl.All(xs, more), ds) : Mst()}, K.P2(Gc.Le(Bl.Need(two, De.Md(q), tn), p), K.P2(Bl.At(two, tn, De.Md(q), xs, more, S.Cpu{pc, kp, ax, sp, ac}, u, ds, keep),
+    K.P2({M.Run(M.Disp{n, size, kk}, 0n, bs) == Bs.Finish(p, Bl.All(xs, more), ds) : Mst()}, K.P2(K.P2(Gc.Le(Bl.Need(two, De.Md(q), tn), p), {1n+p == kk : Nat}), K.P2(Bl.At(two, tn, De.Md(q), xs, more, S.Cpu{pc, kp, ax, sp, ac}, u, ds, keep),
       K.P2(B.Near(keep, two, v, u), K.P2(Ne.Links(two, v, u), K.P2(Af.Slices.kept(64n, 0n, two, bs, ds), K.P2(Lane.vars(Bl.All(xs, more), n, b, tn), K.P2(Heard(two, u), K.P2(Sizes(bs, ds), K.P2(K.P2(L.Room(Bl.All(xs, more)), Br.Long(n, size, Bl.All(xs, more))), K.P2({Me.Read(bs, 0, 2) == Me.Read(ds, 0, 2) : Maybe<&2, U32>}, Gc.Alt(S.Control.is(u, G.Reg.start(), 0), Sn.Seen(two, Bl.All(xs, more), u, ds)))))))))))))>>>>>>>
 
 def need.way(q: Bool, +two: Nat, +tn: U32, +p: Nat, +a: Gc.Le(2n+Bl.Left(two, tn), p)) -> Gc.Le(Bl.Need(two, De.Md(q), tn), p):
@@ -316,7 +316,7 @@ def by.vars(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat
       +put = Ne.sees.put(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)
       +wy = Ne.way(cs, ds, v, two, Ne.of.cs(two, v, bs, cs, 40n, {==}, fs, {==}, {==}, vw, put), cz, sd)
       +hd = heard(two, u, cs, ds, uw, sd)
-      (q, (tn, (xs, (more, (u, (ds, (p, (run.of(n, size, kk, p, bs, vs, cs, ws, Bl.All(xs, more), ds, ek, e, run, g), (need.of(q, tn, two, kk, p, ek, hp),
+      (q, (tn, (xs, (more, (u, (ds, (p, (run.of(n, size, kk, p, bs, vs, cs, ws, Bl.All(xs, more), ds, ek, e, run, g), ((need.of(q, tn, two, kk, p, ek, hp), ek),
         (((ru, (id, (mode.calm(q), lnk(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 49n, De.Md(q), {==}, Ne.still.link(two, 49n, {==}, {==}, {==}), hs, hm)))),
           (((%ctl(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 0n, low.in(two, 0n, {==}), low(two, 0n, {==}, {==}, {==}), hs) : {_ == Some{0} : Maybe<&2, U32>}; st0), K.p2.fst(S.Link.is(u, two, G.At.asks(), 0), Sigma<&2, &2, U32, s2 => K.P2(S.Link.is(u, two, G.At.short(), s2), {U32.is_eq(s2, 2) == False{} : Bool})>, hd)),
             ((uw, ba), (count.of(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, hs, wy, Op.shared(two, bs, v, vw), Op.shared(two, ds, u, uw), cz), kept.of(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, keep, vw, uw, hs, ke))))),
