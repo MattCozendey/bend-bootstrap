@@ -1340,6 +1340,13 @@ V8 Engine.is of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Given of Tur
     Why  Road.turn answers with a turn of the group (Turned). With a checkpoint (ground is not 0) the group does not stop at a question of the program: Asked of Machine/group.bend goes back to the checkpoint when the status is 5. Then no such turn exists, so no Road could be shown for a program that asks.
     Counterexample  By reading, no closed term: control 0 and asks are 0, ground is not 0, and the next turn of the program is a host instruction with the status 5.
     Who shows it  Root.quiet has the word as 0, and no turn of the first module writes it (Links.stay): Still and ground of lanes_boots_loop.bend carry it. lanes_boots_first.bend and lanes_call_law.bend are adapted.
+
+ Q10 Link.free of src/Targets/Spirv/Machine/proofs/first_may.bend (the links that the first lane may touch while the others have no work; proofs only): ONE LINK MORE IS ALLOWED.
+    old  0 to 49 and 96 to 99
+    new  also 123, which is G.At.asks()
+    Why  A turn that asks for pages writes this word (Asked of Machine/group.bend). B.Turned of lanes_boots.bend asks for the word behind such a turn (Asks.open) and for Touching, which did not allow the write. So no Turned with the status 4 existed, and Done.law was false for each program that asks for memory.
+    Counterexample  By reading, no closed term.
+    Who shows it  The word is in the part of the deal that the first lane has alone (C.Links): `free` of the same file shows it as before. No user of Link.free reads the list.
 V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law and Road.law in the conclusion, and Arrived of lanes_meets.bend, so First.law there (J54, asked by joins): THE LAWS SAY MORE.
    old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
    new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
