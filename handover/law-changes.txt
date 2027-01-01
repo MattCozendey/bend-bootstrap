@@ -883,6 +883,11 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     Why  Ways.law, Ways.hops.law and Turns.law were false without it. Counterexample: the way is one host step in front of the first turn, with status 0; the memory gets one page longer, and the words 1 and 5
          of the new control are 7. Break.puts, Break.next and the old Served hold. No turn writes the word 1, so at the end of the way it is still 7, and the state behind it (Quiet: the words 0, 1 and 5 are 0) is false.
     Who proves it: the answer of the host (lanes_solo_serve.bend), the ghost (lanes_grow_break.bend), a helper that asks (lanes_asks_walk.bend), the same seen from a slice (lanes_rides.bend). No premise is new.
+ O15 src/Targets/Spirv/Link/proofs/ruled_ins_turns.bend (lemmas, proofs only; the program did not change): OTHER TEXT, in place of Way, Comes, Returns, Lost and `follows` of O13.
+    old  the steps of the way, and where the last one ends
+    new  Path: what each step of Machine/proofs/host/mark.bend is, inside the function of this hop or the jump to the next one, and that it keeps the rule; then where the way ends (End). `follows`: at most (1 + nf) * Hop.most of them, for all aims with the same answers
+    Why  Ways.hops.law says it of each turn of the lane, which goes beside these steps one by one.
+    Who uses it: nobody but the proof of Ways.hops.law.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
