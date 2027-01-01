@@ -109,3 +109,8 @@ def free.code(+own9: Gv9.Low, d: Nt.Fun, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.S
       %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : {Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), c => Gv9.Ins.run(own9, q, c, ws, s, fs)) == Gv9.Ins.run(own9, q, c, ws, s, fs) : Nt.Res}
       %Equal.sym(Bool, Nat.is_eq(n, Nv.Wds.length(ws)), True{}, len) : {Nt.Res.code(Nt.Fun.code.if(_, c), c => Gv9.Ins.run(own9, q, c, ws, s, fs)) == Gv9.Ins.run(own9, q, c, ws, s, fs) : Nt.Res}
       {==}
+
+# the run at a function without a mark is the run where no mark may be
+def free.at(+own9: Gv9.Low, +n: Nat, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, no: {Ck.Is.bulk(f) == False{} : Bool}) -> {Sp0.Fn.run(own9, n, f, ws, s, fs) == Sp0.Fn.at(own9, n, f, ws, s, fs) : Nt.Res}:
+  %Equal.sym(Bool, Ck.Marked(Gv9.rule(own9), f), False{}, At.unmarked(Gv9.rule(own9), f, no)) : {Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), +c => Ck.Call.if(_, Gv9.rule(own9), f, ws, s, Nt.Ins.run(n, c, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(Gv9.rule(own9), n, c, ws2, s0, fs))) == Nt.Res.code(Nt.Fun.code(Bool.pick(Maybe<&2, Nt.Fun>, _, None{}, Nt.Fun.find(fs, f)), List.length(&2, Nt.Wd, ws)), c => Gv9.Ins.run(own9, n, c, ws, s, fs)) : Nt.Res}
+  {==}
