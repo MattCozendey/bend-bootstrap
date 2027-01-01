@@ -1630,4 +1630,4 @@ I1 Four texts of the state between two turns and of the walk (inner; proofs only
        True  the steps of the host write the answer in control, numbers of pages and sizes of buffers, and not the code or the slice. By reading, not run.
        PREMISE Stuck.law of lanes_next_turn.bend, OPEN: `next` takes it beside Road.law. Next.law is the same but for There.
        PREMISE Stuck.behind.law of lanes_behind_last.bend, OPEN: the same with the rule of lanes_kept_behind.bend, for a call that does not collect. The first lane needs neither: it gives up nowhere (`no.stuck` of lanes_solo_road.bend).
-   Not changed  number 5 of the list (Cells.moved of lanes_meets.bend) is not needed: a word that holds frames is at another place than each frame below it. LEMMA strict of lanes_place_fresh.bend.
+   Not in yet  number 5 of the list (Cells.moved of lanes_meets.bend). It is needed for one case: exactly one new frame on the frames that waited, with the function and the values of the watched one. LEMMA strict of lanes_place_fresh.bend gives the other cases. It comes behind number 34 of the round, which makes Frames.new where the run of Native is proven.
