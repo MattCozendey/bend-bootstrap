@@ -1,3 +1,5 @@
+REPAIRED (handover/law-changes.txt, X2 1). The text below speaks of the old Alone.run; x2_alone_case.bend with Native's half was checked against it and stands in commit 4a20434.
+
 COUNTEREXAMPLE: Ways.law (lanes_ways.bend) and Ways.hops.law (lanes_hops.bend) are false as written, when the user asks for Want.clear (fns = Some).
 
 Where   Alone.run, the second way out: {f == Rt.collect(len(us) - 2)}. It lets any function g of fns come behind a function with this NUMBER. But Clear.turn asks there for Tr.Backs(True{}): the turn was goto_one and the high half of its word was 1920.

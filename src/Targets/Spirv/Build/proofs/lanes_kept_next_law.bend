@@ -136,12 +136,12 @@ def once.back(+q: Ck.Rule, +a: Lv.Aim, +x: Ss.Fix, +n: Nat, +c: Nt.Ins, +ws: Bl.
 
 def twice.on(+q: Ck.Rule, +a: Lv.Aim, +x: Ss.Fix, +n: Nat, +f: Nt.Fn, +c: Nt.Ins, +ws: Bl.Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Bl.Words(), +t: Nt.State, +c1: Nt.Ins, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +l: Lv.Live(q, a, n, c, ws, s, Fs(x)), w: Tw.Twice(Fs(x), n, f, c, ws, s, j, f1, us, t), +cd: Bl.Code.is(x, f1, us, c1), +fr: Free(a, n, x)) ->
   Lv.Live(q, a, j, c1, us, t, Fs(x)):
-  (+vs, (+d, ((+en, +ef), (w1, (+ed, +er))))) = w
+  (+vs, (+d, ((+en, (+ef, _)), (w1, (+ed, +er))))) = w
   goes(q, a, x, n, j, f1, us, t, c1, Lv.on(q, a, 1n+j, d, vs, s, Fs(x), j, f1, us, t, once.on(q, a, x, n, c, ws, s, 1n+j, Tw.Collector(ws), vs, s, d, fine, lanes, l, w1, ed, fr), (%ef : {Ho.run(1n+j, d, vs, s, Fs(x)) == Ho.tail(j, _, us, t) : Nt.Res}; er)), cd, h => miss.two(Empty, x, n, j, f1, en, h), fr)
 
 def twice.back(+q: Ck.Rule, +a: Lv.Aim, +x: Ss.Fix, +n: Nat, +f: Nt.Fn, +c: Nt.Ins, +ws: Bl.Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Bl.Words(), +t: Nt.State, +c1: Nt.Ins, +g: P.Stop, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +l: Lv.Live(q, a, n, c, ws, s, Fs(x)), w: Tw.Twice(Fs(x), n, f, c, ws, s, j, f1, us, t), +cd: Bl.Code.is(x, f1, us, c1), +fr: Free(a, n, x), k: Pc.Passes(q, j, c1, us, t, Fs(x), g)) ->
   Pc.Passes(q, n, c, ws, s, Fs(x), g):
-  (+vs, (+d, ((_, +ef), (+w1, (+ed, +er))))) = w
+  (+vs, (+d, ((_, (+ef, _)), (+w1, (+ed, +er))))) = w
   +l1 = {once.on(q, a, x, n, c, ws, s, 1n+j, Tw.Collector(ws), vs, s, d, fine, lanes, l, w1, ed, fr) : Lv.Live(q, a, 1n+j, d, vs, s, Fs(x))}
   +er1 = {(%ef : {Ho.run(1n+j, d, vs, s, Fs(x)) == Ho.tail(j, _, us, t) : Nt.Res}; er) : {Ho.run(1n+j, d, vs, s, Fs(x)) == Ho.tail(j, f1, us, t) : Nt.Res}}
   once.back(q, a, x, n, c, ws, s, 1n+j, Tw.Collector(ws), vs, s, d, g, l, w1, ed, Lv.back(q, a, 1n+j, d, vs, s, Fs(x), j, f1, us, t, g, l1, er1, enters(q, a, x, j, f1, us, t, c1, g, Lv.on(q, a, 1n+j, d, vs, s, Fs(x), j, f1, us, t, l1, er1), cd, k)))
@@ -188,24 +188,9 @@ def once.near(+x: Ss.Fix, +n: Nat, +f: Nt.Fn, +c: Nt.Ins, +ws: Bl.Words(), +s: N
   ((_, +ef), ((_, +few), +er)) = w
   (c, (j, (f1, (us, (t, (cd, (er, (Inl{(%Equal.sym(Nt.Fn, f1, Tw.Collector(ws), ef) : {Has(x, _) == False{} : Bool}; On.collector(x, List.length(&2, Nt.Wd, ws), fine, lanes, few))}, al))))))))
 
-def sub.zero(n: Nat) -> {Nat.sub(n, 0n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def back.name(+ws: Bl.Words(), +vs: Bl.Words(), e: {List.length(&2, Nt.Wd, vs) == 2n+List.length(&2, Nt.Wd, ws) : Nat}) -> {Tw.Collector(ws) == Nt.Fn.rt{Sl.Rt.collect(Nat.sub(List.length(&2, Nt.Wd, vs), 2n))} : Nt.Fn}:
-  %Equal.sym(Nat, List.length(&2, Nt.Wd, vs), 2n+List.length(&2, Nt.Wd, ws), e) : {Tw.Collector(ws) == Nt.Fn.rt{Sl.Rt.collect(Nat.sub(_, 2n))} : Nt.Fn}
-  Equal.cong(Nat, Nt.Fn, k => Nt.Fn.rt{Sl.Rt.collect(k)}, List.length(&2, Nt.Wd, ws), Nat.sub(2n+List.length(&2, Nt.Wd, ws), 2n), Equal.sym(Nat, Nat.sub(List.length(&2, Nt.Wd, ws), 0n), List.length(&2, Nt.Wd, ws), sub.zero(List.length(&2, Nt.Wd, ws))))
-
-def once.long(+fs: Tw.Funs(), +n: Nat, +c: Nt.Ins, +ws: Bl.Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Bl.Words(), +t: Nt.State, w: Tw.Once(fs, n, c, ws, s, j, f1, us, t)) -> {List.length(&2, Nt.Wd, us) == 2n+List.length(&2, Nt.Wd, ws) : Nat}:
-  (_, ((e, _), _)) = w
-  e
-
 def twice.near(+x: Ss.Fix, +n: Nat, +f: Nt.Fn, +c: Nt.Ins, +ws: Bl.Words(), +s: Nt.State, +j: Nat, +f1: Nt.Fn, +us: Bl.Words(), +t: Nt.State, +m: Nat, +e: Nt.Res, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +cd: Bl.Code.is(x, f, ws, c), w: Tw.Twice(Fs(x), n, f, c, ws, s, j, f1, us, t), al: Alone(m, x, j, f1, us, t, e)) -> Alone(2n+m, x, n, f, ws, s, e):
-  (+vs, (+d, ((_, +ef), (+w1, (+ed, +er))))) = w
-  once.near(x, n, f, c, ws, s, 1n+j, Tw.Collector(ws), vs, s, 1n+m, e, fine, lanes, cd, w1, (d, (j, (f1, (us, (t, (ed, ((%ef : {Ho.run(1n+j, d, vs, s, Fs(x)) == Ho.tail(j, _, us, t) : Nt.Res}; er), (Inr{back.name(ws, vs, once.long(Fs(x), n, c, ws, s, 1n+j, Tw.Collector(ws), vs, s, w1))}, al)))))))))
+  (+vs, (+d, ((_, (+ef, +as)), (+w1, (+ed, +er))))) = w
+  once.near(x, n, f, c, ws, s, 1n+j, Tw.Collector(ws), vs, s, 1n+m, e, fine, lanes, cd, w1, (d, (j, (f1, (us, (t, (ed, ((%ef : {Ho.run(1n+j, d, vs, s, Fs(x)) == Ho.tail(j, _, us, t) : Nt.Res}; er), (Inr{(ws, (%ef : Hp.Ex(Nt.Wd, w => Tw.Asked(Fs(x), Tw.Collector(ws), ws, w, vs, _)); as))}, al)))))))))
 
 # LEMMA
 def without.near(+x: Ss.Fix, +p: Bl.Where, +n: Nat, +f: Nt.Fn, +ws: Bl.Words(), +h: Ss.Here, +j: Nat, +f1: Nt.Fn, +us: Bl.Words(), +k: Ss.Here, +m: Nat, +e: Nt.Res, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), w: Bl.Without(x, p, n, f, ws, h, j, f1, us, k), al: Alone(m, x, j, f1, us, St(p, k), e)) -> Hp.Ex(Nat, m2 => Alone(m2, x, n, f, ws, St(p, h), e)):
