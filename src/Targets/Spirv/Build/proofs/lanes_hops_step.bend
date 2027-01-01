@@ -135,11 +135,11 @@ def one.not() -> {U32.is_eq(1, 0) == False{} : Bool}:
 
 def more.of(+inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +nm: Ht.Off(Mk.Cfg.mark(Md.Cfg.on{us, m, 1n+b, r})), +h1: S.Vars.has(us, Ma.Run(), 1), h: Hm.More.at(inside, ak, Md.Cfg.on{us, m, 1n+b, r}, most)) -> Hm.Turn.more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most)):
   match h:
-    case Inl{+e}:
+    case Tuple{Inl{+e}, _}:
       K.ft(Hm.Turn.more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most)), (%e : {_ == False{} : Bool}; nm))
-    case Inr{Inl{+e}}:
+    case Tuple{Inr{Inl{+e}}, _}:
       K.ft(Hm.Turn.more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most)), (%K.some.inj(U32, 1, 0, Equal.trans(Maybe<&2, U32>, Some{1}, Me.At(U32, us, Ma.Run(), 0), Some{0}, Equal.sym(Maybe<&2, U32>, Me.At(U32, us, Ma.Run(), 0), Some{1}, h1), e)) : {U32.is_eq(_, 0) == False{} : Bool}; one.not()))
-    case Inr{Inr{Tuple{+t, _}}}:
+    case Tuple{Inr{Inr{Tuple{+t, _}}}, _}:
       t
 
 def more.fst(inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +z: Mm.Buffers, h: Hm.Turn.more(inside, ak, us, z)) -> Ht.Yes(Mo.Turn.more(ak, us, z)):

@@ -4,6 +4,12 @@
 # The walk is along the sides of both machines, with ./lanes_hops_says.bend at each step. An answer on the way comes to a lane that asks (Late), or the lane has made it already.
 
 import Base
+import ./lanes_hops_more.bend as Hm
+import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/run.bend as R
+import ../../Machine/impl.bend as Ma
+import ../../Shader/proofs/meaning.bend as Me
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -37,6 +43,44 @@ def Yes(b: Bool) -> Data:
 # LAW, open, STATE: no text says it. With Ready.at of ./lanes_hops_says.bend in More.at of ./lanes_hops_more.bend it is a part of each step of the path
 def Ready.law() -> Type:
   @+n: Nat -> @+ev: I.Env -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+a: Wk.Aim -> @+x: Ho.Spot -> @+b: Nt.Ins -> @+c: Md.Cfg -> Hl.Path(ev, q, ak, a, x, b, n, c) -> Ss.All.ready(n, c, I.Env.most(ev))
+
+# LAW: Ready.law. Ask.end of ../../Machine/proofs/host/more.bend says Asks.fine behind each turn, and More.at of ./lanes_hops_more.bend says Cells at each step
+def ready.end(e: R.End(), +a: Mo.Asks, +vs: Tr.Vs(), +u: Mm.Buffers, h: {Mo.Ask.end(e, a, vs, u) == True{} : Bool}) -> {Ss.Fine.end(e) == True{} : Bool}:
+  match e:
+    case None{}:
+      {==}
+    case Some{Me.St{+ws, +m}}:
+      K.and.r(Mo.Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)) && Mo.Made(ws, m), Qr.Asks.fine(ws, m), h)
+
+def ready.at(+inside: Bool, +ak: Mo.Asks, c: Md.Cfg, +most: U32, h: Hm.More.at(inside, ak, c, most)) -> Ss.Ready.at(c, most):
+  match c h:
+    case Md.Cfg.on{_, _, _, _} Tuple{Inl{a}, +ce}:
+      (Inl{a}, ce)
+    case Md.Cfg.on{_, _, _, _} Tuple{Inr{Inl{a}}, +ce}:
+      (Inr{Inl{a}}, ce)
+    case Md.Cfg.on{+us, +m, +b, +r} Tuple{Inr{Inr{a}}, +ce}:
+      (Inr{Inr{ready.end(R.Run(Ma.Turn(), 0, 0, F.Full(us, most), F.Sees(us, m, r, most)), ak, F.Full(us, most), F.Sees(us, m, r, most), Pt.more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most), Pt.does(inside, ak, F.Full(us, most), F.Sees(us, m, r, most), most, a)))}}, ce)
+    case Md.Cfg.bad{} _:
+      Unit{}
+    case Md.Cfg.end{_} _:
+      Unit{}
+
+def ready.path(n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, h: Hm.Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Ss.All.ready(n, c, I.Env.most(ev)):
+  match n h:
+    case 0n _:
+      Unit{}
+    case 1n+(+m) Inl{Tuple{Tuple{_, +mo}, +h1}}:
+      (ready.at(True{}, ak, c, I.Env.most(ev), mo), ready.path(m, ak, nr, a, ev, nf, f0, b, us, st, oks, Mk.Step(c, I.Env.most(ev)), h1))
+    case 1n+(+m) Inr{Tuple{+p, Tuple{_, Tuple{+g, Tuple{+vs, Tuple{+t, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{_, +mo}, +h1}}}}}}}}}:
+      (ready.at(False{}, ak, c, I.Env.most(ev), mo), ready.path(m, ak, nr, a, ev, p, g, b2, vs, t, oks2, Mk.Step(c, I.Env.most(ev)), h1))
+
+def ready.spot(+n: Nat, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, x: Ho.Spot, +b: Nt.Ins, +c: Md.Cfg, h: Hl.Path(ev, q, ak, a, x, b, n, c)) -> Ss.All.ready(n, c, I.Env.most(ev)):
+  match x:
+    case Ho.Spot{+nf, +f, +us, +st, +oks}:
+      ready.path(n, ak, q, a, ev, nf, f, b, us, st, oks, c, h)
+
+def ready() -> Ready.law():
+  +n => +ev => +q => +ak => +a => +x => +b => +c => h => ready.spot(n, ev, q, ak, a, x, b, c, h)
 
 # What comes next
 # ---------------

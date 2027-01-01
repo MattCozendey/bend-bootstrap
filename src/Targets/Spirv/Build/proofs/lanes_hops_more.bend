@@ -45,6 +45,7 @@ import ./lanes_follow.bend as F
 import ./lanes_framed.bend as Fd
 import ./lanes_sent.bend as Se
 import ./lanes_state.bend as S
+import ./lanes_bulk_touches.bend as Bo
 import ./lanes_ways.bend as Wy
 
 # The steps
@@ -63,10 +64,15 @@ def Turn.does(inside: Bool, +ak: Mo.Asks, +us: List<&2, U32>, +m: Mm.Buffers, +m
   Gc.And(Turn.more(inside, ak, us, m), Gc.Alt({Md.Gives(most) == False{} : Bool}, {Mo.Turn.tells(us, m) == True{} : Bool}))
 
 # the step from c is one of the operation with a mark, or the end of a dispatch, or such a turn
+# at a mark the frame is one of the slice with the eight words that a turn with cells uses, and the third word of the mark is 0 (gap 4 of handover/gaps/HOPS.txt)
+def Cells(+us: List<&2, U32>, +m: Mm.Buffers) -> Data:
+  Hp.Ex(U32, pc => Gc.And(S.Vars.has(us, Ma.Pc(), pc), Gc.Alt({Mo.Is(Me.Read(m, 3, pc), 189) == False{} : Bool},
+    Hp.Ex(Nat, g => Gc.And(Gc.And(S.Vars.has(us, Ma.Fp(), Bo.Frame(g)), Bo.Room(g, Mk.Two.of(us))), {Me.Read(m, 3, U32.add(pc, 2)) == Some{0} : Maybe<&2, U32>})))))
+
 def More.at(+inside: Bool, +ak: Mo.Asks, +c: Md.Cfg, +most: U32) -> Data:
   match c:
     case Md.Cfg.on{+us, +m, +b, +r}:
-      Gc.Alt({Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == True{} : Bool}, Gc.Alt({Me.At(U32, us, Ma.Run(), 0) == Some{0} : Maybe<&2, U32>}, Turn.does(inside, ak, Su.Full(Su.Short(us, most), us), Su.Turn.sees(Su.Full(Su.Short(us, most), us), m, r, most), most)))
+      Gc.And(Gc.Alt({Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == True{} : Bool}, Gc.Alt({Me.At(U32, us, Ma.Run(), 0) == Some{0} : Maybe<&2, U32>}, Turn.does(inside, ak, Su.Full(Su.Short(us, most), us), Su.Turn.sees(Su.Full(Su.Short(us, most), us), m, r, most), most))), Cells(us, m))
     case _:
       Unit
 

@@ -312,7 +312,7 @@ def ends(e: R.End(), +a: Mo.Asks, +vs: Tr.Vs(), +u: Mm.Buffers, h: {Mo.Ask.end(e
     case None{}:
       {==}
     case Some{Me.St{+ws, +m}}:
-      K.and.r(Mo.Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)), Mo.Made(ws, m), h)
+      K.and.r(Mo.Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)), Mo.Made(ws, m), K.and.l(Mo.Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)) && Mo.Made(ws, m), Qr.Asks.fine(ws, m), h))
 
 def more(inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +m: Mm.Buffers, h: Hm.Turn.more(inside, ak, us, m)) -> {Mo.Turn.more(ak, us, m) == True{} : Bool}:
   match inside h:
@@ -327,11 +327,11 @@ def does(inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +m: Mm.Buffers, +most: U32, h
 
 def at(+inside: Bool, +ak: Mo.Asks, c: Md.Cfg, +most: U32, h: Hm.More.at(inside, ak, c, most)) -> Made.at(c, most):
   match c h:
-    case Md.Cfg.on{_, _, _, _} Inl{a}:
+    case Md.Cfg.on{_, _, _, _} Tuple{Inl{a}, _}:
       Inl{a}
-    case Md.Cfg.on{_, _, _, _} Inr{Inl{a}}:
+    case Md.Cfg.on{_, _, _, _} Tuple{Inr{Inl{a}}, _}:
       Inr{Inl{a}}
-    case Md.Cfg.on{+us, +m, +b, +r} Inr{Inr{a}}:
+    case Md.Cfg.on{+us, +m, +b, +r} Tuple{Inr{Inr{a}}, _}:
       Inr{Inr{ends(R.Run(Ma.Turn(), 0, 0, F.Full(us, most), F.Sees(us, m, r, most)), ak, F.Full(us, most), F.Sees(us, m, r, most), more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most), does(inside, ak, F.Full(us, most), F.Sees(us, m, r, most), most, a)))}}
     case Md.Cfg.bad{} _:
       Unit{}

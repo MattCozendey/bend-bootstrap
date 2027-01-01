@@ -28,6 +28,7 @@ import ../run.bend as R
 import ../together.bend as T
 import ../may_memory.bend as Mz
 import ../../../../../Compiler/Native/proofs/checked.bend as Ck
+import ./rule.bend as Ru
 
 def Vs() -> Data:
   List<&2, U32>
@@ -264,7 +265,7 @@ def Made(+ws: Vs(), +m: Mm.Buffers) -> Bool:
 def Ask.end(e: R.End(), +a: Asks, +vs: Vs(), +u: Mm.Buffers) -> Bool:
   match e:
     case Some{Me.St{+ws, +m}}:
-      Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)) && Made(ws, m)
+      (Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)) && Made(ws, m)) && Ru.Asks.fine(ws, m)
     case None{}:
       True{}
 
