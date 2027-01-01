@@ -33,3 +33,13 @@ MINE    lanes_owner_law.bend: Runs.law (from LEMMA goes of lanes_owner_goes.bend
                               Kept.law.
         lanes_owner_at.bend:  Runs.law (from LEMMA at of lanes_owner_opens.bend), After.law.
 CLOSED  then: 2 laws, Start.law for l = 0 and Way.at(Way.owner{}).
+
+WHERE IT STOPPED (the work ended here, nothing below is closed: the two laws are open)
+  STEP 1  the first lane writes the half that it owes, before all other lanes (o = 0). Done: lanes_owed_rival (12 found, 0 refused), lanes_owed_others (26, 0), lanes_owed_opens (5, 0).
+          lanes_owed_due: 12 found, 1 refused (waits.at, so takers and deal.of stand on a def that is refused). Most likely its case for the lane 1 + i, not looked at yet.
+          Open: the lines and the boards at o = 0 (lanes_rest_lines LEMMA lines: the line 0 as a turn of the lane 1, the others as one of the lane 0), then the join of all clauses as in lanes_flag_join.
+  STEP 2  the clock: lanes_paid_mid LEMMA mid. lanes_paid_first.asks is repaired for the base (from lanes_hush_first), not judged again.
+  THEN    Started, Since, Moved, Kept, Runs: nothing written but the whole laws. After these the way owner.
+  NUMBER 47  its users on the newest base: 40 of 61 and 45 of 61 files were reached (the last of each list may be cut off), two refusals: lanes_home_aside.walk (repaired, 7 found, 0 refused), lanes_paid_first.asks (see above). The rest is not judged on this base.
+          lanes_jump_shown.again is found on this base. lanes_inside_called, lanes_inside_call: not loaded by the older base either; not checked again. lanes_behind_law: not checked again.
+          lanes_real_offer (calm, sole, others) is repaired, never judged to the end. lanes_stay_all: not judged.

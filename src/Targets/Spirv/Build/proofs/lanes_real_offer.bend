@@ -43,6 +43,8 @@ import ./lanes_words.bend as Lw
 import ./lanes_sees.bend as Se
 import ./lanes_told_words.bend as Tb
 import ./lanes_now.bend as N
+import ./lanes_sole.bend as Ow
+import ./lanes_sole_start.bend as Oz
 import ./lanes_main.bend as M
 import ./lanes_real.bend as R
 import ./lanes_real_code.bend as Rc
@@ -961,9 +963,22 @@ def olds.s60() -> Yes(Olds(60n)):
 def olds() -> Yes(Olds(60n)):
   olds.s60()
 
+# nobody owes a word: the lanes 0 to 3 have the echo 0, the others an older epoch
+def calm(n: Nat, +h: Yes(Olds(n))) -> Oz.Calm(4n+n, Bs(), 8n, 1):
+  match n:
+    case 0n:
+      (Oz.free(Bs(), 3n, 8n, V(3n), 1, view(3n, {==}), at(3n, 488, 0, {==}, {==}, {==})), (Oz.free(Bs(), 2n, 8n, V(2n), 1, view(2n, {==}), at(2n, 488, 0, {==}, {==}, {==})), (Oz.free(Bs(), 1n, 8n, V(1n), 1, view(1n, {==}), at(1n, 488, 0, {==}, {==}, {==})), (Oz.free(Bs(), 0n, 8n, V(0n), 1, view(0n, {==}), at(0n, 488, 0, {==}, {==}, {==})), Unit{}))))
+    case 1n++p:
+      +o = K.and.l(Old(4n+p), Olds(p), h)
+      +v = old.slice(4n+p, o)
+      (Oz.older(Bs(), 4n+p, 8n, V(4n+p), 1, 0, view(4n+p, v), at(4n+p, 431, 0, v, {==}, K.p2.fst(Yes(Old.a(4n+p)), K.P2(Yes(Old.b(4n+p)), Yes(Old.c(4n+p))), old.words(4n+p, o))), {==}), calm(p, K.and.r(Old(4n+p), Olds(p), h)))
+
+def sole() -> Ow.Sole(Bs(), 8n, 1):
+  Oz.sole(Bs(), 8n, 1, calm(60n, olds()))
+
 # the first lane, and what the lanes from 1 on have
 def others() -> N.Others.now(Turn(), 4n, All(), Tasks(), Cs(), Bs(), 1, 2, 3):
-  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, ((((Inr{((0, ({==}, Inl{{==}})), (0, ({==}, Inl{{==}})))}, Unit{}), (Inl{({==}, {==})}, (Inl{({==}, {==})}, Unit{}))), (Unit{}, ((Inr{({==}, {==})}, Unit{}), (Inl{({==}, {==})}, Unit{})))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
+  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), ((sole(), Unit{}), ((((Inr{((0, ({==}, Inl{{==}})), (0, ({==}, Inl{{==}})))}, Unit{}), (Inl{({==}, {==})}, (Inl{({==}, {==})}, Unit{}))), (Unit{}, ((Inr{({==}, {==})}, Unit{}), (Inl{({==}, {==})}, Unit{})))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
 
 def board.word(+l: Nat, +x: S.Board, +v: Yes(Slice(l)), e: Yes(Is(U32.add(Start(l), 493), S.Board.word(x, 1)))) -> N.Lane.link(Bs(), 8n, l, 109, S.Board.word(x, 1)):
   (V(l), (view(l, v), at(l, 493, S.Board.word(x, 1), v, {==}, e)))
