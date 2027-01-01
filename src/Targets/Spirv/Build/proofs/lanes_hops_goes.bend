@@ -15,6 +15,7 @@ import ../../../../Compiler/Native/proofs/tagged_hop.bend as Tg
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ./lane_twice.bend as Tw
 
 # the local k, which is the word x
 type Out is Data:
@@ -502,3 +503,75 @@ def goes(+m: Outs(), +nr: Ck.Rule, n: Nat, c: Nt.Ins, +ls: P.Wds(), +s: Nt.State
       on.word(m, 1n+p, Ck.State.exp(nr, s, e, ls), w => Own.done(w, s), +w => (Unit{}, Unit{}))
     case 1n+_ Nt.Ins.trap{} +by:
       (Unit{}, Unit{})
+
+# The collector
+# -------------
+
+def saves(n: Nat, +a: Nt.Exp, +i: Nat, +c: Nt.Ins, +m: Outs(), h: By(c, m)) -> By(Rt.Ins.save(n, a, i, c), m):
+  match n:
+    case 0n:
+      h
+    case 1n+p:
+      saves(p, a, 1n+i, c, m, h)
+
+def behind(-B: Data, b: B) -> Gc.And(Unit, B):
+  (Unit{}, b)
+
+def Ins.of(d: Nt.Fun) -> Nt.Ins:
+  match d:
+    case Nt.Fun{_, _, e}:
+      e
+
+# the collector of n + 1 words goes back by the local behind them and the wish
+def collector(+p: Nat, +x: Nt.Wd) -> By(Rl.Collect.code(1n+p), Some{Out{2n+p, x}}):
+  +m = {Some{Out{2n+p, x}} : Outs()}
+  +n = {1n+p : Nat}
+  +q = Rt.L(6n+n)
+  behind(By(Rt.Ins.save(n, Rt.L(4n+n), 0n, Nt.Ins.call{Rt.Rt.copy(), [Rt.L(2n+n), Rt.Plus(Rt.L(4n+n), Rt.N(n)), Rt.L(3n+n)], Nt.Ins.call{Rt.Rt.tidy(), [Rt.L(4n+n), Rt.Add(Rt.N(n), Rt.L(3n+n)), Rt.L(n), Rt.Reg(Nt.Reg.full())], Rt.If1(Nt.Test.none{}, q, Rt.Ret(Nt.Status.memory()), Nt.Ins.call{Rt.Rt.copy(), [Rt.Plus(q, Rt.N(n)), Rt.L(2n+n), Rt.L(3n+n)], Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, q, 0n)}})}}), m), saves(n, Rt.L(4n+n), 0n, Nt.Ins.call{Rt.Rt.copy(), [Rt.L(2n+n), Rt.Plus(Rt.L(4n+n), Rt.N(n)), Rt.L(3n+n)],
+      Nt.Ins.call{Rt.Rt.tidy(), [Rt.L(4n+n), Rt.Add(Rt.N(n), Rt.L(3n+n)), Rt.L(n), Rt.Reg(Nt.Reg.full())], Rt.If1(Nt.Test.none{}, q, Rt.Ret(Nt.Status.memory()),
+        Nt.Ins.call{Rt.Rt.copy(), [Rt.Plus(q, Rt.N(n)), Rt.L(2n+n), Rt.L(3n+n)], Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, q, 0n)}})}}, m, (Unit{}, ({==}, Unit{}))))
+
+def collector.run(+p: Nat, +x: Nt.Wd) -> By(Ins.of(Rt.Fun.collect(1n+p)), Some{Out{2n+p, x}}):
+  +m = {Some{Out{2n+p, x}} : Outs()}
+  +n = {1n+p : Nat}
+  behind(By(Rt.Ins.save(n, Rt.L(2n+n), 0n, Nt.Ins.call{Rt.Rt.tidy(), [Rt.L(2n+n), Rt.N(n), Rt.L(n), Rt.Reg(Nt.Reg.full())], Rt.If1(Nt.Test.none{}, Rt.L(3n+n), Rt.Ret(Nt.Status.memory()), Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, Rt.L(3n+n), 0n)})}), m), saves(n, Rt.L(2n+n), 0n, Nt.Ins.call{Rt.Rt.tidy(), [Rt.L(2n+n), Rt.N(n), Rt.L(n), Rt.Reg(Nt.Reg.full())], Rt.If1(Nt.Test.none{}, Rt.L(3n+n), Rt.Ret(Nt.Status.memory()),
+      Nt.Ins.goto{Rt.L(1n+n), Rt.Exp.loads(n, Rt.L(3n+n), 0n)})}, m, (Unit{}, ({==}, Unit{}))))
+
+def code.if(b: Bool, +x: Nt.Ins, +c: Nt.Ins, e: {Nt.Fun.code.if(b, x) == Some{c} : Maybe<&2, Nt.Ins>}) -> {x == c : Nt.Ins}:
+  match b:
+    case True{}:
+      K.some.inj(Nt.Ins, x, c, e)
+    case False{}:
+      K.none.some(Nt.Ins, {x == c : Nt.Ins}, c, e)
+
+def code.eq(d: Nt.Fun, +n: Nat, +c: Nt.Ins, e: {Nt.Fun.code(Some{d}, n) == Some{c} : Maybe<&2, Nt.Ins>}) -> {Ins.of(d) == c : Nt.Ins}:
+  match d:
+    case Nt.Fun{_, +k, +x}:
+      code.if(Nat.is_eq(k, n), x, c, e)
+
+def get.behind(ws: P.Wds(), +w: Nt.Wd, +x: Nt.Wd) -> {Nt.Wds.get(List.append(&2, Nt.Wd, ws, [w, x]), 1n+List.length(&2, Nt.Wd, ws)) == Some{x} : Maybe<&2, Nt.Wd>}:
+  match ws:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      get.behind(rest, w, x)
+
+def Wish(+vs: P.Wds(), +g: Nt.Fn) -> Outs():
+  Some{Out{2n+List.length(&2, Nt.Wd, vs), Nt.Wd.hdr{0n, g}}}
+
+def code.of(+vs: P.Wds(), +d: Maybe<&2, Nt.Fun>, +n: Nat, +x: Nt.Wd, +c: Nt.Ins, +e: {Nt.Fun.code(d, n) == Some{c} : Maybe<&2, Nt.Ins>},
+  h: Gc.Alt({Nt.Fun.code(d, n) == Some{Rl.Collect.code(1n+List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Ins>}, {d == Some{Rt.Fun.collect(1n+List.length(&2, Nt.Wd, vs))} : Maybe<&2, Nt.Fun>})) -> By(c, Some{Out{2n+List.length(&2, Nt.Wd, vs), x}}):
+  match h:
+    case Inl{+a}:
+      %K.some.inj(Nt.Ins, Rl.Collect.code(1n+List.length(&2, Nt.Wd, vs)), c, Equal.trans(Maybe<&2, Nt.Ins>, Some{Rl.Collect.code(1n+List.length(&2, Nt.Wd, vs))}, Nt.Fun.code(d, n), Some{c}, Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code(d, n), Some{Rl.Collect.code(1n+List.length(&2, Nt.Wd, vs))}, a), e)) : By(_, Some{Out{2n+List.length(&2, Nt.Wd, vs), x}})
+      collector(List.length(&2, Nt.Wd, vs), x)
+    case Inr{+a}:
+      %code.eq(Rt.Fun.collect(1n+List.length(&2, Nt.Wd, vs)), n, c, (%a : {Nt.Fun.code(_, n) == Some{c} : Maybe<&2, Nt.Ins>}; e)) : By(_, Some{Out{2n+List.length(&2, Nt.Wd, vs), x}})
+      collector.run(List.length(&2, Nt.Wd, vs), x)
+
+# LEMMA
+def collects(+nr: Ck.Rule, +p: Nat, +s: Nt.State, +fs: P.Fs(), +f: Nt.Fn, +v: Nt.Wd, +vs: P.Wds(), +w: Nt.Wd, +us: P.Wds(), +g: Nt.Fn, +c: Nt.Ins, h: Tw.Asked(fs, f, Con{v, vs}, w, us, g), +e: {Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, us)) == Some{c} : Maybe<&2, Nt.Ins>}) -> Left(Tg.run(nr, p, c, us, s, fs), Wish(vs, g)):
+  (_, (+eu, +cd)) = h
+  +m = Wish(vs, g)
+  K.p2.snd(Low(Tg.run(nr, p, c, us, s, fs), p), Left(Tg.run(nr, p, c, us, s, fs), m), goes(m, nr, p, c, us, s, fs, code.of(vs, Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, us), Nt.Wd.hdr{0n, g}, c, e, cd),
+    (%Equal.sym(P.Wds(), us, List.append(&2, Nt.Wd, Con{v, vs}, [w, Nt.Wd.hdr{0n, g}]), eu) : At(m, _); get.behind(Con{v, vs}, w, Nt.Wd.hdr{0n, g}))))
