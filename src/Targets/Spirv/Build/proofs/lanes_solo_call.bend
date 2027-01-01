@@ -162,8 +162,8 @@ def free.move(+g: N.Prog, +ws: B.Vars(), +xs: B.Vars(), +w: Mm.Buffers, +e: {Ts.
   match h:
     case Inl{Tuple{+d, Tuple{c, i}}}:
       Inl{(d, (Tk.cpu.move(ws, xs, d, w, e, c), i))}
-    case Inr{a}:
-      Inr{Ts.value(N.Sure(), Tk.More(), ws, xs, w, 0, {==}, e, a)}
+    case Inr{Tuple{a, b}}:
+      Inr{(Ts.value(N.Sure(), Tk.More(), ws, xs, w, 0, {==}, e, a), Ts.value(N.Back(), Tk.More(), ws, xs, w, 0, {==}, e, b))}
 
 def none.of(+g: N.Prog, +us: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +c: S.Vars.cpu(ws, y), +n: {N.Turn.half(ws, w) == Nil{} : N.Halfs()}, +fr: Si.Free(g, ws, w), h: Ts.Same(Tk.More(), R.Run(Ma.Turn(), 0, 0, us, v), Me.St{ws, w})) ->
   Hp.Ex(B.Vars(), xs => Gc.And(Wm.Turns.to(us, v, xs, w), Gc.And(S.Vars.cpu(xs, y), Gc.And({N.Turn.half(xs, w) == Nil{} : N.Halfs()}, Si.Free(g, xs, w))))):

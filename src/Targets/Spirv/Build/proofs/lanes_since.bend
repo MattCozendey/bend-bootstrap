@@ -91,7 +91,7 @@ def Tw(+g: N.Prog) -> Nat:
 
 # a turn without a fork: it comes to no function of the program, or it is not sure to come to the next call
 def Free(+g: N.Prog, +ws: W.Vars(), +u: Mm.Buffers) -> Data:
-  Gc.Alt(N.Inside(g, ws), {Me.Exp.eval(N.Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>})
+  Gc.Alt(N.Inside(g, ws), N.Passes(ws, u))
 
 # as More of lanes_walk_more.bend, for a turn without a fork
 def More.none(+g: N.Prog, +two: U32, +d: S.Cpu, +w: Mm.Buffers, +d2: S.Cpu, +w2: Mm.Buffers) -> Type:
