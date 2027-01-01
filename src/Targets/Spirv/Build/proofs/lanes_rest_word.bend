@@ -220,12 +220,12 @@ def arrays.no(l: Nat, +j: U32) -> No(Zo.Zones.have(Sa.Arrays(l), At0(j))):
 def same(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: Links(), +gone: Re.Spots(), +i: U32, +j: U32, +t: Yes(Re.Told.has(Re.Told.links(), i)), +m: Re.Links.miss(ls), +e: {U32.to_nat(j) == Nat.add(Nat.add(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), Sl.Slice.links(N.Prog.two(g))), U32.to_nat(i)) : Nat}) -> No(Tt.Writes(Re.Zones(g, l, cs, rs, ls, gone), 0, j)):
   +two = N.Prog.two(g)
   +a = Nat.mul(l, Sl.Slice.size(two))
-  +last = Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))
+  +last = Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)))
   +z5 = List.append(&2, Zo.Zone, Sa.Spots(gone), last)
   +z4 = List.append(&2, Zo.Zone, Sa.Arrays(l), z5)
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z4)
   app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), z3), At0(j), control.same(a, two, i, j, e, t), app(Re.Link.zones(ls, a, two), z3, At0(j), links.same(ls, a, two, i, j, e, t, m), app(Re.Rec.zones(rs), z4, At0(j), recs.no(rs, j),
-    app(Sa.Arrays(l), z5, At0(j), arrays.no(l, j), app(Sa.Spots(gone), last, At0(j), spots.no(gone, j), spots.no(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), j))))))
+    app(Sa.Arrays(l), z5, At0(j), arrays.no(l, j), app(Sa.Spots(gone), last, At0(j), spots.no(gone, j), spots.no(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), j))))))
 
 # A word of any lane
 # ------------------
