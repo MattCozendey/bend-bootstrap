@@ -1424,8 +1424,10 @@ V10 Ways.order.law of src/Targets/Spirv/Build/proofs/lanes_turns_order.bend (new
  X2 5 Jump of src/Targets/Spirv/Build/proofs/lanes_hops.bend, so Ways.hops.law (inner, open): THE TEXT SAYS TOO LITTLE for Want.clear. It is not shown false.
     What is missing  for a goto How.ins says only that the operation is goto or goto_one. Tr.Backs(True) needs goto_one, and only the compiler knows it: Goto.put of Code/impl.bend makes goto just for no words.
     A way out  Jump says also Around of lanes_hops_clear.bend: a goto by the word hdr{0, g} with one word or more has Turn.back 1. LEMMA jump of lanes_hops_jump.bend gives it when the operation is goto_one, and the walk must carry that from the code.
-    Also  the two facts behind a turn inside (the guard) are needed where the word Run is 0 too: it is also 0 when the turns of a dispatch are used up, and the way goes on in the next one. They hold there: each turn that halts goes on by 4 words
-         (Tested of Machine/impl.bend), so it is at no start. Only the return at the depth 1 has sp 0, and no way goes over it.
+    Also  Mo.Turn.stays of Machine/proofs/host/more.bend, which Inside has now, says too little for Want.clear in two places.
+         1. Stays.vars lets all be when Run is 0 behind the turn. Run is 0 behind a turn that asks the host or traps, and the way goes on behind a question. By reading, the two facts hold there too: such a turn goes on by 4 words (Tested of Machine/impl.bend)
+            and keeps sp. So the first case of Stays.vars can go.
+         2. starts is any list (Follows.law gives some ak). Clear needs that it has the start of each function of the program, else stays says nothing.
 J57 Root.parks of src/Targets/Spirv/Build/proofs/lanes_now.bend, the parked place of the first lane (the state between passes; the program and the frozen laws did not change; the main agent said yes): LESS IS SAID of three numbers more than in E1.
     old  Hp.Ex(Nat, end => Hp.Ex(Nt.Wd, next => Lane.jumps(.., Space.clean(s, end, next))))
     new  Hp.Ex(S.Space, p => Hp.Ex(Nt.Wd, next => Lane.jumps(.., Space.clean(s, p, next))))
