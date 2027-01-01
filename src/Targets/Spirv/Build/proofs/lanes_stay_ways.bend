@@ -118,11 +118,15 @@ def Grown(+y: Rt.Layout, cs: S.Cells, cs2: S.Cells) -> Data:
       Gc.And(Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), S.Cells.fine(y, S.Cells{m2, shown2, notes2, ss2})), Gc.And({P.Lanes.less(ss, 0n) == P.Lanes.less(ss2, 0n) : List<&2, S.Lane>},
         Gc.And(Gc.And(Re.Notes.step(notes, notes2, Re.Own.all(ss, 0n, y)), Re.All.had(notes, notes2)), S.Wrote(m, m2, Re.Own.all(ss, 0n, y)))))
 
+# one change, in which the lane may take its piece
+def Once(+h: L.Here, +u: Mm.Buffers, +cs: S.Cells, +ds: S.Cells) -> Data:
+  Hp.Ex(List<&2, Gc.Spot>, gone => Gc.And(Re.Cells.step(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), Nil{}, gone, cs, ds), Re.Gone.right(L.Here.l(h), Ki.Prog(h), gone, cs, u)))
+
 # u: the buffers before. Only the first lane ends a stop
 def Moved(w: Cells(), z: Cells(), +h: L.Here, +u: Mm.Buffers) -> Data:
   match w z:
     case Some{+cs} Some{+ds}:
-      Gc.And(Gc.Alt(Ki.Turned(Some{cs}, Some{ds}, h, u), Gc.And({L.Here.l(h) == 0n : Nat}, Grown(N.Prog.layout(Ki.Prog(h)), cs, ds))), {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>})
+      Gc.And(Gc.Alt(Once(h, u, cs, ds), Gc.And({L.Here.l(h) == 0n : Nat}, Grown(N.Prog.layout(Ki.Prog(h)), cs, ds))), {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>})
     case None{} None{}:
       Unit
     case None{} Some{_}:
