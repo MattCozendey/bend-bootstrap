@@ -216,3 +216,13 @@ def laid.none(bs: List<&2, Cd.Body>, +ps: Pl.Places) -> {Laid(bs, ps, Nil{}) == 
 def Follows.law() -> Type:
   @+ev: I.Env -> @+q: Ck.Rule -> @+helper: Bool -> @+count: Maybe<&2, Nat> -> @+ss: Mo.Vs() -> @+words: Bool -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> Apart(ev, ss) ->
     Follows.any(Mo.Asks{q, helper, count, ss, words}, q, ev)
+
+# A walk that needs nothing of the words
+# --------------------------------------
+
+def Asks.plain(+q: Ck.Rule) -> Mo.Asks:
+  Mo.Asks{q, False{}, None{}, Nil{}, False{}}
+
+# LEMMA
+def plain(more: Follows.law(), +ev: I.Env, +q: Ck.Rule, +h: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +m: Wy.Marked(q), +r: Iq.Runs(I.Env.fs(ev))) -> Follows.any(Asks.plain(q), q, ev):
+  more(ev)(q)(False{})(None{})(Nil{})(False{})(h)(m)(r)(laid.none(Ly.Source.here(I.Env.n(ev), I.Env.c(ev)), I.Env.ps(ev)))

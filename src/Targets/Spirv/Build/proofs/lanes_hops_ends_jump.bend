@@ -91,10 +91,6 @@ def front(a: Wk.Aim, +n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env, +nf: Nat, 
     case Wk.Aim.trap{}:
       (n, (K.le.refl(n), (h, Unit{})))
 
-def shorter(+k: Nat, +n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +l: Gc.Le(n, k), h: Front(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Front(k, ak, nr, a, ev, nf, f0, b, us, st, oks, c):
-  (+j, (+m, r)) = h
-  (j, (K.le.trans(j, n, k, m, l), r))
-
 # The forks of a front
 # --------------------
 
