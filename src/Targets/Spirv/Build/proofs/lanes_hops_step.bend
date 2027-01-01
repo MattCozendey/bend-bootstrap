@@ -1,0 +1,98 @@
+# What a walk keeps, side by side
+# ===============================
+#
+# For Ways.hops.law of ./lanes_hops.bend. Inv: what goes along with a walk of the model and the lane, besides what Par of ./lanes_follow.bend says. Each side of a Par keeps it (LEMMAS turn.in, turn.jump, bulk, front, end, ask, rest).
+
+import Base
+import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/num.bend as Nm
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../Link/proofs/frames.bend as Fr
+import ../../Link/proofs/ins.bend as I
+import ../../Link/proofs/lane_floor.bend as Fl
+import ../../Link/proofs/lane_start.bend as Ln
+import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/ruled_ins.bend as Iq
+import ../../Link/proofs/ruled_ins_step.bend as Isq
+import ../../Link/proofs/ruled_ins_turns.bend as Itq
+import ../../Machine/impl.bend as Ma
+import ../../Machine/proofs/host/awake.bend as Aw
+import ../../Machine/proofs/host/kept.bend as Kt
+import ../../Machine/proofs/host/live.bend as Li
+import ../../Machine/proofs/host/low.bend as Lo
+import ../../Machine/proofs/host/mark.bend as Mk
+import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/host/sure.bend as Su
+import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_memory.bend as Mz
+import ../../Machine/proofs/run.bend as R
+import ../../Machine/proofs/tail.bend as Kn
+import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/writes.bend as W
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
+import ./lanes_follow.bend as F
+import ./lanes_follow_keeps.bend as Kp
+import ./lanes_follow_swells.bend as Sw
+import ./lanes_follow_tail_turn.bend as Tt
+import ./lanes_follow_turn.bend as Fu
+import ./lanes_hops.bend as Ho
+import ./lanes_hops_arrive.bend as Ha
+import ./lanes_hops_begin.bend as Hb
+import ./lanes_hops_kept.bend as Hk
+import ./lanes_hops_sees.bend as Hs
+import ./lanes_now.bend as N
+import ./lanes_state.bend as S
+import ./lanes_track.bend as Tr
+import ./lanes_ways.bend as Wy
+import ../../Link/proofs/lane_floor.bend as Flo
+import ./lanes_hops_fine.bend as Fi
+import ./lanes_hops_keep.bend as He
+import ./lanes_hops_turn.bend as Ht
+
+def Two(+ev: I.Env) -> Nat:
+  Nat.double(I.Env.top(ev))
+
+def Inv(+ev: I.Env, +waits: Bool, +v: Mm.Buffers, +c: Md.Cfg) -> Data:
+  Gc.And(Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v), Gc.And(Ha.Knows.at(Md.Has.host(I.Env.most(ev)), waits, v, c), Fi.Sound(c)))
+
+def big(+top: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +most: U32, +waits: Bool, al: F.Alike(Nat.double(top), most, waits, m, v), s: Ln.Slice(top, v)) -> Lo.Big(m):
+  (em, _) = al
+  (_, sf) = s
+  Flo.big(m, top, em, sf)
+
+# A turn
+# ------
+
+# what there is before the turn from c to c1. X: what the rule says of it
+def Bundle(+ev: I.Env, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +c: Md.Cfg, +c1: Md.Cfg) -> Data:
+  Gc.And(Gc.And(F.Meets(Two(ev), I.Env.most(ev), waits, c, d, v), F.Meets(Two(ev), I.Env.most(ev), False{}, c1, d1, u)), Gc.And(Gc.And(F.Heeds(waits, c), F.Swells(I.Env.most(ev), c, c1)), Gc.And(Ha.Knows.at(Md.Has.host(I.Env.most(ev)), waits, v, c), Fi.Sound(c))))
+
+def Both(+ev: I.Env, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Tr.From(Two(ev), F.Full(us, I.Env.most(ev)), d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(Two(ev), F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)), ws, m2), N.Turned(Two(ev), F.Full(us, I.Env.most(ev)), v, ws, u)),
+    Gc.And(F.Sights(Two(ev), I.Env.most(ev), F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)), v), {F.Turn.touches(F.Full(us, I.Env.most(ev)), v) == F.Turn.touches(F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev))) : T.Touches()})))
+
+def after(+ev: I.Env, +waits: Bool, +q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +bo: Both(ev, us, m, r, ws, m2, d, v, d1, u), +bg: Lo.Big(m), +cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v),
+  +kn: Hk.Knows(Md.Has.host(I.Env.most(ev)), waits, m, v), +g: Gc.Alt({Md.Has.host(I.Env.most(ev)) == False{} : Bool}, Hk.Grows(m, m2)), +al: F.Alike(Two(ev), I.Env.most(ev), False{}, m2, u), h: Ht.Facts(q, waits, F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)), v)) ->
+  Gc.And(Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), u), Hk.Knows(Md.Has.host(I.Env.most(ev)), False{}, m2, u)):
+  ((+f, +cp), ((_, +tv), (_, +te))) = bo
+  (_, (+may, +lo)) = h
+  (He.clean.turn(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), F.Full(us, I.Env.most(ev)), d, v, ws, d1, u, f, cp, tv, Su.Turn.two(F.Full(us, I.Env.most(ev))), lo, cl),
+    He.turn(Md.Has.host(I.Env.most(ev)), waits, Two(ev), us, m, r, I.Env.most(ev), v, ws, u, m2, bg, tv, te, may, g, Ha.like.of(Two(ev), I.Env.most(ev), False{}, m2, u, al), kn))
+
+def inv.on(+ev: I.Env, +u: Mm.Buffers, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +s: Fi.Sound(Md.Cfg.on{us, m, b, r}), h: Gc.And(Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), u), Hk.Knows(Md.Has.host(I.Env.most(ev)), False{}, m, u))) -> Inv(ev, False{}, u, Md.Cfg.on{us, m, b, r}):
+  (+cl, +kn) = h
+  (cl, (kn, s))
+
+def turn.at(+ev: I.Env, +waits: Bool, +q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +bo: Both(ev, us, m, r, ws, m2, d, v, d1, u), +cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v),
+  h: Bundle(ev, waits, d, v, d1, u, Md.Cfg.on{us, m, 1n+b, r}, Md.Cfg.on{Fu.Last(Su.Short(us, I.Env.most(ev)), ws), m2, b, r}), +s: Fi.Sound(Md.Cfg.on{Fu.Last(Su.Short(us, I.Env.most(ev)), ws), m2, b, r}),
+  +e: {Mk.Step(Md.Cfg.on{us, m, 1n+b, r}, I.Env.most(ev)) == Su.Shut(Su.Short(us, I.Env.most(ev)), Md.Cfg.on{ws, m2, b, r}) : Md.Cfg}, +k: Ht.Yes(Kt.Step.kept(q, Md.Cfg.on{us, m, 1n+b, r}, I.Env.most(ev)))) ->
+  Gc.And(Ht.Facts(q, waits, F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)), v), Inv(ev, False{}, u, Md.Cfg.on{Fu.Last(Su.Short(us, I.Env.most(ev)), ws), m2, b, r})):
+  (_, (_, (_, +te))) = bo
+  (((_, +al), (_, +al1)), (((+nx, (+h1, +er)), +g), (+kn, _))) = h
+  +fa = {Ht.facts(q, waits, us, m, b, r, I.Env.most(ev), ws, m2, r, v, h1, nx, er, te, e, k) : Ht.Facts(q, waits, F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)), v)}
+  (fa, inv.on(ev, u, Fu.Last(Su.Short(us, I.Env.most(ev)), ws), m2, b, r, s, after(ev, waits, q, us, m, r, ws, m2, d, v, d1, u, bo, big(I.Env.top(ev), m, v, I.Env.most(ev), waits, al, Ha.slice.of(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v, cl)), cl, kn, g, al1, fa)))
