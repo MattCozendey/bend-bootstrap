@@ -23,7 +23,7 @@ import ./lanes_turns.bend as Tu
 
 # as Bl.Is.next, and the run to d keeps the rule and comes to no call before d (Tu.Near.call)
 def Is.next(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +d: Ss.Call, +j: Nat, +n: Nat, +o: Ss.Go, +ws: Bl.Words()) -> Data:
-  Hp.Ex(Ss.Go, o2 => Hp.Ex(Bl.Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Bl.Kept(p, c, zs, i), Gc.And(Bl.Cells.same(p, h, i, c, ws, d, us, k), Bl.Next.call(x, p, h, n, o, ws, d, j, o2, us, k))),
+  Hp.Ex(Ss.Go, o2 => Hp.Ex(Bl.Words(), us => Hp.Ex(Ss.Here, k => Hp.Ex(Nat, i => Gc.And(Gc.And(Bl.Kept(p, c, zs, i), Gc.And(Gc.And(Bl.Cells.same(p, h, i, c, ws, d, us, k), Bl.Cells.new(p, i, c, d, us, k)), Bl.Next.call(x, p, h, n, o, ws, c, d, j, o2, us, k))),
     Gc.And(Bl.Calls.at(x, p, h, zs, d, j, o2, us, k, i, n, o, ws), Gc.And(Kr.Goes.kept(q, x, p, h, n, o, ws, j, o2, us, k), Tu.Near.call(x, p, h, n, o, ws, j, o2, us, k))))))))
 
 # as Bl.Ends.last, and the run to the end keeps the rule and comes to no call before

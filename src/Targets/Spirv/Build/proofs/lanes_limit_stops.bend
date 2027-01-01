@@ -249,8 +249,8 @@ def named(+f: Nt.Fn, +g: Nt.Fn, +o: Ss.Go, +a: {Ss.Go.fn(o) == Some{f} : Maybe<&
   K.some.inj(Nt.Fn, f, g, Equal.trans(Maybe<&2, Nt.Fn>, Some{f}, Ss.Go.fn(o), Some{g}, Equal.sym(Maybe<&2, Nt.Fn>, Ss.Go.fn(o), Some{f}, a), b))
 
 # LEMMA
-def next(+x: Ss.Fix, +gs: Fs(), +m: Mr.More(Bl.Lane.fs(x), gs), +fine: Nm.Fix.fine(Bare(x)), +lanes: Bl.Fix.lanes(Bare(x)), +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Ws(), +f: Nt.Fn, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +f2: Nt.Fn, +us: Ws(), +k: Ss.Here, +con: {Is.con(ws) == True{} : Bool}, +b0: To.Bounded(x, h), +b2: To.Bounded(x, k),
-  +nf: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +nf2: {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}, nc: To.Next.call(x, p, h, n, o, ws, d, j, o2, us, k)) -> Found(x, Wk.Aim.stop{At(j, f2, us, p, k)}, gs, At(n, f, ws, p, h)):
+def next(+x: Ss.Fix, +gs: Fs(), +m: Mr.More(Bl.Lane.fs(x), gs), +fine: Nm.Fix.fine(Bare(x)), +lanes: Bl.Fix.lanes(Bare(x)), +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Ws(), +f: Nt.Fn, +c: Ss.Call, +d: Ss.Call, +j: Nat, +o2: Ss.Go, +f2: Nt.Fn, +us: Ws(), +k: Ss.Here, +con: {Is.con(ws) == True{} : Bool}, +b0: To.Bounded(x, h), +b2: To.Bounded(x, k),
+  +nf: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +nf2: {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}, nc: To.Next.call(x, p, h, n, o, ws, c, d, j, o2, us, k)) -> Found(x, Wk.Aim.stop{At(j, f2, us, p, k)}, gs, At(n, f, ws, p, h)):
   (+g, (+g2, (+j1, (+f1, (+vs, (+h1, (+c1, (+as, ((+e1, +e2), ((w, +b1), (+cd1, (+hr, _)))))))))))) = nc
   +er = {Kl.last.hop(as, j1, c1, vs, Bl.Lane.state(p, h1), Bl.Lane.fs(x), j, g2, us, Bl.Lane.state(p, k), hr) : {Ho.run(j1, c1, vs, Bl.Lane.state(p, h1), Bl.Lane.fs(x)) == Ho.tail(j, g2, us, Bl.Lane.state(p, k)) : Nt.Res}}
   %named(g, f, o, e1, nf) : Found(x, Wk.Aim.stop{At(j, f2, us, p, k)}, gs, At(n, _, ws, p, h))

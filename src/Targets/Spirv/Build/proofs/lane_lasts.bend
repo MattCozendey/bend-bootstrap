@@ -43,6 +43,7 @@ import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 import ./lanes_last.bend as La
 import ./lane_tops.bend as Tp
+import ./lane_new.bend as Nw
 import ./lane_ruled.bend as Ru
 import ./lane_mute.bend as Mu
 import ./lane_comes.bend as Co
@@ -59,12 +60,23 @@ def Adrs() -> Data:
 # The frames of the next call
 # ---------------------------
 
-def Said(+nr: Nt.Res, +g: Nt.Res, +c: Ss.Call, +ws: Words(), +m: Words()) -> Data:
-  Hp.Ex(Adrs(), as => Gc.And({nr == Lg.Logs(as, g) : Nt.Res}, La.News(as, c, m, N.Call.word(c, ws), 0n)))
+# The run with the result nr made some frames of the call c, above the k ones that waited, and then the jump g. Its last frame, if it made one, is in no cell that h0 knows
+def Said(+own9: Ow.Own, +h0: Ss.Here, +k: Nat, +nr: Nt.Res, +g: Nt.Res, +c: Ss.Call, +ws: Words(), +m: Words()) -> Data:
+  Hp.Ex(Adrs(), as => Gc.And({nr == Lg.Logs(as, g) : Nt.Res}, Gc.And(Gc.Alt(Gc.Le(Tp.Len(S.Call.frames(c)), k), Nw.Fresh(own9, h0, N.Call.word(c, ws))), La.News(as, c, m, N.Call.word(c, ws), k))))
 
-def said.top(+t: Tp.Top, +nr: Nt.Res, +g: Nt.Res, +c: Ss.Call, +ws: Words(), +h: Ss.Here, a: No.Made(t, nr, g, c, ws, h)) -> Said(nr, g, c, ws, Tp.Here.mem(h)):
-  (+as, (e, tr)) = a
-  (as, (e, Tp.news(as, c, Tp.Here.mem(h), N.Call.word(c, ws), Tp.Top.word(t), Tp.Top.len(t), 0n, K.le.of_zero(Tp.Top.len(t)), tr)))
+def top.new(as: Adrs(), +own9: Ow.Own, +h0: Ss.Here, +m: Words(), +v: Nt.Wd, +w: Nt.Wd, +l: Nat, +n: Nat, f: Nw.New(own9, h0, as, v), tr: Tp.Track(as, m, v, w, l, n)) -> Gc.Alt(Gc.Le(l, n), Nw.Fresh(own9, h0, v)):
+  match as f tr:
+    case Nil{} _ Tuple{_, e}:
+      Inl{(%e : Gc.Le(l, _); K.le.refl(l))}
+    case Con{+a, +rest} Inl{z} _:
+      Nw.con.none(Gc.Alt(Gc.Le(l, n), Nw.Fresh(own9, h0, v)), a, rest, z)
+    case Con{_, _} Inr{g} _:
+      Inr{g}
+
+def said.top(+own9: Ow.Own, +h0: Ss.Here, +t: Tp.Top, +k: Nat, +e9: {Tp.Top.len(t) == k : Nat}, +nr: Nt.Res, +g: Nt.Res, +c: Ss.Call, +ws: Words(), +h: Ss.Here, a: No.Made(own9, h0, t, nr, g, c, ws, h)) -> Said(own9, h0, k, nr, g, c, ws, Tp.Here.mem(h)):
+  (+as, ((e, f), +tr)) = a
+  %e9 : Said(own9, h0, _, nr, g, c, ws, Tp.Here.mem(h))
+  (as, (e, (top.new(as, own9, h0, Tp.Here.mem(h), N.Call.word(c, ws), Tp.Top.word(t), Tp.Len(S.Call.frames(c)), Tp.Top.len(t), f, tr), Tp.news(as, c, Tp.Here.mem(h), N.Call.word(c, ws), Tp.Top.word(t), Tp.Top.len(t), Tp.Top.len(t), K.le.refl(Tp.Top.len(t)), tr))))
 
 def Fms() -> Data:
   List<&2, Fl.Frame>
@@ -79,29 +91,29 @@ def sub.self(n: Nat) -> {Nat.sub(n, n) == 0n : Nat}:
     case 1n+(+p):
       sub.self(p)
 
-def one.news(+c: Ss.Call, +m: Words(), +v: Nt.Wd, +f: Fl.Frame, +fs: Fms(), +e: {S.Call.frames(c) == Con{f, fs} : Fms()}) -> La.News([Ck.Adr(v, 0n)], c, m, v, 0n):
-  (f, (fs, ((Nil{}, e), (K.le.of_zero(Len(fs)), ((%Equal.sym(Fms(), S.Call.frames(c), Con{f, fs}, e) : {Ck.Adr(N.Frame.down(Nat.sub(Len(_), 1n+Len(fs)), m, v), 0n) == Ck.Adr(v, 0n) : Nat};
+def one.news(+c: Ss.Call, +m: Words(), +v: Nt.Wd, +f: Fl.Frame, +fs: Fms(), +e: {S.Call.frames(c) == Con{f, fs} : Fms()}) -> La.News([Ck.Adr(v, 0n)], c, m, v, Len(fs)):
+  (f, (fs, ((Nil{}, e), (K.le.refl(Len(fs)), ((%Equal.sym(Fms(), S.Call.frames(c), Con{f, fs}, e) : {Ck.Adr(N.Frame.down(Nat.sub(Len(_), 1n+Len(fs)), m, v), 0n) == Ck.Adr(v, 0n) : Nat};
     %Equal.sym(Nat, Nat.sub(Len(fs), Len(fs)), 0n, sub.self(Len(fs))) : {Ck.Adr(N.Frame.down(_, m, v), 0n) == Ck.Adr(v, 0n) : Nat}; {==}), Unit{})))))
 
-def said.one(+nr: Nt.Res, +g: Nt.Res, +c: Ss.Call, +ws: Words(), +m: Words(), a: No.Made.one(nr, g, c, ws)) -> Said(nr, g, c, ws, m):
+def said.one(+own9: Ow.Own, +h0: Ss.Here, +l: Fms(), +nr: Nt.Res, +g: Nt.Res, +c: Ss.Call, +ws: Words(), +m: Words(), a: No.Made.one(own9, h0, l, nr, g, c, ws)) -> Said(own9, h0, Len(l), nr, g, c, ws, m):
   match a:
-    case Inl{e}:
-      (Nil{}, (e, Unit{}))
-    case Inr{Tuple{+w, Tuple{+e, Tuple{+q, Tuple{+f, Tuple{+fs, +i}}}}}}:
-      ([Ck.Adr(N.Call.word(c, ws), 0n)], ((%Equal.sym(Nt.Wd, N.Call.word(c, ws), w, q) : {nr == Lg.Logs([Ck.Adr(_, 0n)], g) : Nt.Res}; e), one.news(c, m, N.Call.word(c, ws), f, fs, i)))
+    case Inl{Tuple{e, le}}:
+      (Nil{}, (e, (Inl{le}, Unit{})))
+    case Inr{Tuple{+w, Tuple{+e, Tuple{+n, Tuple{+q, Tuple{+f, +i}}}}}}:
+      ([Ck.Adr(N.Call.word(c, ws), 0n)], ((%Equal.sym(Nt.Wd, N.Call.word(c, ws), w, q) : {nr == Lg.Logs([Ck.Adr(_, 0n)], g) : Nt.Res}; e), (Inr{(%Equal.sym(Nt.Wd, N.Call.word(c, ws), w, q) : Nw.Fresh(own9, h0, _); n)}, one.news(c, m, N.Call.word(c, ws), f, l, i))))
 
 # Is.call and Is.callk of ./noted, with Said
-def Is.said(+own9: Ow.Own, +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +nr: Nt.Res) -> Data:
-  Hp.Ex(Ss.Go, o => Hp.Ex(Words(), ws => Hp.Ex(Ss.Here, h => Gc.And(Said(nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, Tp.Here.mem(h)),
+def Is.said(+own9: Ow.Own, +h0: Ss.Here, +x: Ss.Fix, +k: Nat, +c: Ss.Call, +p: Nat, +nr: Nt.Res) -> Data:
+  Hp.Ex(Ss.Go, o => Hp.Ex(Words(), ws => Hp.Ex(Ss.Here, h => Gc.And(Said(own9, h0, k, nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, Tp.Here.mem(h)),
     Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, Ss.T(Ss.Go.suits(o, c))), Gc.And(SsQ.Here.tight(own9, x, h), Gc.And(SsQ.Here.all(own9, h, Ss.Call.trees(c), ws), Gc.And(Ss.T(SgQ.Call.good(own9, c)), NwQ.Since(own9, x, h0, h)))))))))
 
-def is.top(+own9: Ow.Own, +t: Tp.Top, +gs: Funs(), +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +nr: Nt.Res, a: No.Is.callk(own9, t, gs, h0, x, c, p, nr)) -> Is.said(own9, h0, x, c, p, nr):
+def is.top(+own9: Ow.Own, +t: Tp.Top, +k: Nat, +e9: {Tp.Top.len(t) == k : Nat}, +gs: Funs(), +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +nr: Nt.Res, a: No.Is.callk(own9, t, gs, h0, x, c, p, nr)) -> Is.said(own9, h0, x, k, c, p, nr):
   (+o, (+ws, (+h, (m, r)))) = a
-  (o, (ws, (h, (said.top(t, nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, h, m), r))))
+  (o, (ws, (h, (said.top(own9, h0, t, k, e9, nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, h, m), r))))
 
-def is.one(+own9: Ow.Own, +gs: Funs(), +h0: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +nr: Nt.Res, a: No.Is.call(own9, gs, h0, x, c, p, nr)) -> Is.said(own9, h0, x, c, p, nr):
+def is.one(+own9: Ow.Own, +gs: Funs(), +h0: Ss.Here, +x: Ss.Fix, +l: Fms(), +c: Ss.Call, +p: Nat, +nr: Nt.Res, a: No.Is.call(own9, gs, h0, x, l, c, p, nr)) -> Is.said(own9, h0, x, Len(l), c, p, nr):
   (+o, (+ws, (+h, (m, r)))) = a
-  (o, (ws, (h, (said.one(nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, Tp.Here.mem(h), m), r))))
+  (o, (ws, (h, (said.one(own9, h0, l, nr, Ss9Q.Go.leg(p, o, ws, SsQ.Here.state(own9, h)), c, ws, Tp.Here.mem(h), m), r))))
 
 # The run that may make only these frames
 # ---------------------------------------

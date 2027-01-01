@@ -22,6 +22,7 @@ import ../../../../../Compiler/Native/proofs/logged.bend as Lg
 import ../noted/proofs_leg_run.bend as Lr0
 import ../../../../../Compiler/Native/proofs/view.bend as Nv
 import ../lane/since.bend as NwQ
+import ./told_lane_new.bend as NwTz
 import ../lanes_now.bend as N
 
 def bind.point(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +pt: Sp.Pt, +at: SpQ0Tz.At(own9, top9, x, pt, Nat.add(a, room)), +v: Fl.Val, +i: Ss.Here, live: SsQTz.Here.live(own9, x, i), after: SsQ.Here.after(own9, a, Sp.Pt.h(pt), i), +w: Nt.Wd,
@@ -43,8 +44,7 @@ def cell.frame(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +fine: 
   go: @+w: Nt.Wd -> @+i: Ss.Here -> SsQTz.Here.live(own9, x, i) -> SsQ.Here.after(own9, Nv.Wds.length(Con{h0, Con{wk, rest}}), h, i) -> SsQ.Here.holds(own9, i, Gc.Tree.cell{Nt.Cell.frame{}, Nt.Cell.is_data(Nt.Cell.frame{}, Con{h0, Con{wk, rest}}), zs}, w) ->
     Ss9Q0Tz.Ends(own9, Tp.Top{w, 1n+Tp.Top.len(top9)}, gs, i, x, y, k, n, s, Lg.run(n, c, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, i), fs))) -> Ss9Q0Tz.Ends(own9, top9, gs, h, x, y, k, n, s, Lg.run(n, Nt.Ins.cell{Nt.Cell.frame{}, es, c}, ls, SsQ.Here.state(own9, h), fs)):
   match made:
-    case Tuple{+w, Tuple{+i, Tuple{+g, Tuple{live, Tuple{+after, +holds}}}}}:
+    case Tuple{+w, Tuple{+i, Tuple{+g, Tuple{+live, Tuple{+after, +holds}}}}}:
       +r = {Lg.run(n, c, Nt.Wds.snoc(ls, w), SsQ.Here.state(own9, i), fs) : Nt.Res}
       St9Q0Tz.ends.same(own9, top9, gs, h, x, y, k, n, s, Lg.run(n, Nt.Ins.cell{Nt.Cell.frame{}, es, c}, ls, SsQ.Here.state(own9, h), fs), Lg.Log(Nt.Cell.frame{}, w, r), Lr0.run.cell(n, Nt.Cell.frame{}, es, c, ls, SsQ.Here.state(own9, h), fs, Con{h0, Con{wk, rest}}, w, SsQ.Here.state(own9, i), exps, g),
-        Sn9Q0Tz.ends.since(own9, top9, gs, h, i, x, y, k, n, s, Lg.Log(Nt.Cell.frame{}, w, r), NwQ.one(own9, x, Nv.Wds.length(Con{h0, Con{wk, rest}}), h, i, after, NwQTz.cell(own9, x, fine, h, here, Nt.Cell.frame{}, Con{h0, Con{wk, rest}}, w, i, g)),
-          Sn9Q0Tz.note.ends(own9, top9, gs, i, x, y, k, n, s, r, w, f, ff, il, (%tree : SsQ.Here.holds(own9, i, _, w); holds), Equal.trans(Nt.Wd, N.Frame.next(Tp.Here.mem(i), w), wk, Tp.Top.word(top9), Tp.cell.next(own9, h, i, h0, wk, rest, w, g), ek), go(w)(i)(live)(after)(holds))))
+        Sn9Q0Tz.note.ends(own9, top9, gs, h, i, x, y, k, n, s, r, w, NwQ.one(own9, x, Nv.Wds.length(Con{h0, Con{wk, rest}}), h, i, after, NwQTz.cell(own9, x, fine, h, here, Nt.Cell.frame{}, Con{h0, Con{wk, rest}}, w, i, g)), NwTz.cell(own9, x, h, i, Nt.Cell.frame{}, Con{h0, Con{wk, rest}}, w, {==}, here, live, g), f, ff, il, (%tree : SsQ.Here.holds(own9, i, _, w); holds), Equal.trans(Nt.Wd, N.Frame.next(Tp.Here.mem(i), w), wk, Tp.Top.word(top9), Tp.cell.next(own9, h, i, h0, wk, rest, w, g), ek), go(w)(i)(live)(after)(holds)))

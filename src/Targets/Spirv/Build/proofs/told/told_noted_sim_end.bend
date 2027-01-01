@@ -2,49 +2,52 @@
 
 import Base
 import ./told_noted_sim_spec.bend as Ss9Q0Tz
+import ../noted/sim_end.bend as MeTz
 import ../../../../shared/roles/proofs/closed.bend as Cl
+import ../lane/sim_spec.bend as Ln9
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../lane/since.bend as NwQ
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ../lane_tops.bend as Tp
 import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Native/proofs/logged.bend as Lg
-import ../lane/sim_spec.bend as Ln9
 import ../lanes_now.bend as N
+import ../lane_new.bend as Nw
 import ../../../../../Compiler/Select/proofs/rel.bend as Re
-import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
+import ../lanes_state.bend as S
 import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 import ../../../../../Compiler/Select/impl.bend as Sl9
 import ../../../../../Compiler/Select/proofs/sim_memory.bend as SmA
 import ../wrong_near.bend as Wn
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../inside/sim_path.bend as Ip
 import ../../../../../Compiler/Select/proofs/sim_path.bend as Ph
-import ../noted/sim_end.bend as MeTz
 import ../../../../../Compiler/Select/proofs/sim_end.bend as Own9
 import ../../../../../Compiler/Select/proofs/sim_pt.bend as Sp
 import ./told_noted_own_sim_pt.bend as SpQ0Tz
 
-def callk.since(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), g: Ss9Q0Tz.Is.callk(own9, t, gs, i, x, c, p, r)) -> Ss9Q0Tz.Is.callk(own9, t, gs, h, x, c, p, r):
+def callk.since(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +r: Nt.Res, +s: NwQ.Since(own9, x, h, i), g: Ss9Q0Tz.Is.callk(own9, t, gs, i, x, c, p, r)) -> Ss9Q0Tz.Is.callk(own9, t, gs, h, x, c, p, r):
   match g:
     case Tuple{+o, Tuple{+ws, Tuple{+j, Tuple{e, Tuple{f, Tuple{q, Tuple{a, Tuple{good, s2}}}}}}}}:
-      (o, (ws, (j, (e, (f, (q, (a, (good, NwQ.join(own9, x, h, i, j, s, s2)))))))))
+      (o, (ws, (j, (MeTz.made.since(own9, h, i, x, t, r, Ln9.Go.leg(p, o, ws, SsQ.Here.state(own9, j)), c, ws, j, s, e), (f, (q, (a, (good, NwQ.join(own9, x, h, i, j, s, s2)))))))))
 
-def note.callk(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +i: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +r: Nt.Res, +w: Nt.Wd, +f: Fl.Frame, +fs: List<&2, Fl.Frame>, il: Tp.Is.lane(own9), holds: SsQ.Here.holds(own9, i, Re.Frames.tree(Con{f, fs}), w), nx: {N.Frame.next(Tp.Here.mem(i), w) == Tp.Top.word(t) : Nt.Wd},
-  g: Ss9Q0Tz.Is.callk(own9, Tp.Top{w, 1n+Tp.Top.len(t)}, gs, i, x, c, p, r)) -> Ss9Q0Tz.Is.callk(own9, t, gs, i, x, c, p, Lg.Log(Nt.Cell.frame{}, w, r)):
+def note.callk(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, +r: Nt.Res, +w: Nt.Wd, +s0: NwQ.Since(own9, x, h, i), fr: Nw.Fresh(own9, h, w), +f: Fl.Frame, +fs: List<&2, Fl.Frame>, il: Tp.Is.lane(own9), holds: SsQ.Here.holds(own9, i, Re.Frames.tree(Con{f, fs}), w), nx: {N.Frame.next(Tp.Here.mem(i), w) == Tp.Top.word(t) : Nt.Wd},
+  g: Ss9Q0Tz.Is.callk(own9, Tp.Top{w, 1n+Tp.Top.len(t)}, gs, i, x, c, p, r)) -> Ss9Q0Tz.Is.callk(own9, t, gs, h, x, c, p, Lg.Log(Nt.Cell.frame{}, w, r)):
   match g:
-    case Tuple{+o, Tuple{+ws, Tuple{+j, Tuple{Tuple{+as, Tuple{e, tr}}, Tuple{nm, Tuple{q, Tuple{a, Tuple{good, Tuple{+b, +after}}}}}}}}}:
-      (o, (ws, (j, ((Con{Ck.Adr(w, 0n), as}, (Equal.cong(Nt.Res, Nt.Res, z => Lg.Note(z, Ck.Adr(w, 0n)), r, Lg.Logs(as, Ln9.Go.leg(p, o, ws, SsQ.Here.state(own9, j))), e), (w, ({==}, (Equal.trans(Nt.Wd, N.Frame.next(Tp.Here.mem(j), w), N.Frame.next(Tp.Here.mem(i), w), Tp.Top.word(t), Tp.next.stays(own9, il, b, i, j, after, f, fs, w, holds), nx), tr))))),
-        (nm, (q, (a, (good, (b, after)))))))))
+    case Tuple{+o, Tuple{+ws, Tuple{+j, Tuple{Tuple{+as, Tuple{Tuple{e, nw}, +tr}}, Tuple{nm, Tuple{q, Tuple{a, Tuple{good, Tuple{+b, +after}}}}}}}}}:
+      (o, (ws, (j, ((Con{Ck.Adr(w, 0n), as}, ((Equal.cong(Nt.Res, Nt.Res, z => Lg.Note(z, Ck.Adr(w, 0n)), r, Lg.Logs(as, Ln9.Go.leg(p, o, ws, SsQ.Here.state(own9, j))), e), MeTz.note.new(own9, h, i, x, t, w, 1n+Tp.Top.len(t), Tp.Here.mem(j), Tp.Len(S.Call.frames(c)), N.Call.word(c, ws), as, s0, fr, nw, tr)), (w, ({==}, (Equal.trans(Nt.Wd, N.Frame.next(Tp.Here.mem(j), w), N.Frame.next(Tp.Here.mem(i), w), Tp.Top.word(t), Tp.next.stays(own9, il, b, i, j, after, f, fs, w, holds), nx), tr))))),
+        (nm, (q, (a, (good, NwQ.join(own9, x, h, i, j, s0, (b, after))))))))))
 
 def note.memory(+own9: Ow.Own, +gs: Cl.Funs(), -x: Ss.Fix, -t: Fl.Step, +r: Nt.Res, +w: Nt.Wd, g: Ss9Q0Tz.Ends.memory(own9, gs, x, t, r)) -> Ss9Q0Tz.Ends.memory(own9, gs, x, t, Lg.Log(Nt.Cell.frame{}, w, r)):
   match g:
     case Tuple{Tuple{+s, e}, Tuple{why, Tuple{+q9, Tuple{+h9, Tuple{e9, l9}}}}}:
       ((s, (%Equal.sym(Nt.Res, Lg.Strip(Lg.Note(r, Ck.Adr(w, 0n))), Lg.Strip(r), Lg.strip.note(r, Ck.Adr(w, 0n))) : {Leg.Last(_, gs) == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}; e)), (why, (q9, (h9, (Equal.trans(Nt.Res, Lg.Strip(Lg.Note(r, Ck.Adr(w, 0n))), Lg.Strip(r), Leg.jump(q9, Nt.Fn.rt{Sl9.Rt.output()}, SmA.Args(), SsQ.Here.state(own9, h9)), Lg.strip.note(r, Ck.Adr(w, 0n)), e9), l9)))))
 
-def note.ends(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.Step, +r: Nt.Res, +w: Nt.Wd, +f: Fl.Frame, +fs: List<&2, Fl.Frame>, il: Tp.Is.lane(own9), holds: SsQ.Here.holds(own9, i, Re.Frames.tree(Con{f, fs}), w), nx: {N.Frame.next(Tp.Here.mem(i), w) == Tp.Top.word(t) : Nt.Wd},
-  e: Ss9Q0Tz.Ends(own9, Tp.Top{w, 1n+Tp.Top.len(t)}, gs, i, x, b, k, n, s, r)) -> Ss9Q0Tz.Ends(own9, t, gs, i, x, b, k, n, s, Lg.Log(Nt.Cell.frame{}, w, r)):
+def note.ends(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.Step, +r: Nt.Res, +w: Nt.Wd, +s0: NwQ.Since(own9, x, h, i), fr: Nw.Fresh(own9, h, w), +f: Fl.Frame, +fs: List<&2, Fl.Frame>, il: Tp.Is.lane(own9), holds: SsQ.Here.holds(own9, i, Re.Frames.tree(Con{f, fs}), w), nx: {N.Frame.next(Tp.Here.mem(i), w) == Tp.Top.word(t) : Nt.Wd},
+  e: Ss9Q0Tz.Ends(own9, Tp.Top{w, 1n+Tp.Top.len(t)}, gs, i, x, b, k, n, s, r)) -> Ss9Q0Tz.Ends(own9, t, gs, h, x, b, k, n, s, Lg.Log(Nt.Cell.frame{}, w, r)):
   match e:
     case Inl{g}:
       Inl{g}
@@ -57,7 +60,7 @@ def note.ends(+own9: Ow.Own, +t: Tp.Top, +gs: Cl.Funs(), +i: Ss.Here, +x: Ss.Fix
     case Inr{Inr{Inr{Inl{g}}}}:
       Inr{Inr{Inr{Inl{note.memory(own9, gs, x, s, r, w, g)}}}}
     case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, (e1, (e2, (e3, (l, g))))))))}}}}:
-      Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, (e2, (e3, (l, note.callk(own9, t, gs, i, x, c, p, r, w, f, fs, il, holds, nx, g)))))))))}}}}
+      Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, (e2, (e3, (l, note.callk(own9, t, gs, h, i, x, c, p, r, w, s0, fr, f, fs, il, holds, nx, g)))))))))}}}}
 
 def ends.wrong(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, -r: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Ss9Q0Tz.Ends(own9, top9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
   Inl{Wn.one(x, s, e)}
@@ -88,8 +91,8 @@ def ends.step(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss
       Inr{Inr{Inr{Inl{(g, (Inl{l}, z9))}}}}
     case Inr{Inr{Inr{Inl{(g, (Inr{(+i, (+u, (e, l)))}, z9))}}}}:
       Inr{Inr{Inr{Inl{(g, (Inr{(1n+i, (u, (e, l)))}, z9))}}}}
-    case Inr{Inr{Inr{Inr{(+i, (+u, (+c, (+p, (e, g)))))}}}}:
-      Inr{Inr{Inr{Inr{(1n+i, (u, (c, (p, (Ph.step(Ss.Fix.bs(x), i, s, u, l, e), g)))))}}}}
+    case Inr{Inr{Inr{Inr{(+i, (+u, (+c, (+p, ((e, e5), g)))))}}}}:
+      Inr{Inr{Inr{Inr{(1n+i, (u, (c, (p, ((Ph.step(Ss.Fix.bs(x), i, s, u, l, e), Ip.step(Ss.Fix.bs(x), i, s, u, l, e5)), g)))))}}}}
 
 def ends.go(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, +l: Ph.Inner(s), -t: Fl.Step, -r: Nt.Res, -q: Nt.Res, e: {Fl.State.step(Ss.Fix.bs(x), s) == t : Fl.Step}, g: {r == q : Nt.Res},
   h: Ss9Q0Tz.Ends(own9, top9, gs, h0, x, b, k, n, t, q)) -> Ss9Q0Tz.Ends(own9, top9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
@@ -105,12 +108,12 @@ def Pt.goal(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, d
 def Continue(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, n: Nat, d: Fl.Code, room: Nat) -> Type:
   @+q: Sp.Pt -> SpQ0Tz.At(own9, top9, x, q, room) -> Sim(own9, top9, gs, x, n, d, q)
 
-def call.since(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +c: Ss.Call, +p: Nat, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), g: Ss9Q0Tz.Is.call(own9, gs, i, x, c, p, r)) -> Ss9Q0Tz.Is.call(own9, gs, h, x, c, p, r):
+def call.since(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +l: List<&2, Fl.Frame>, +c: Ss.Call, +p: Nat, +r: Nt.Res, +s: NwQ.Since(own9, x, h, i), g: Ss9Q0Tz.Is.call(own9, gs, i, x, l, c, p, r)) -> Ss9Q0Tz.Is.call(own9, gs, h, x, l, c, p, r):
   match g:
     case Tuple{+o, Tuple{+ws, Tuple{+j, Tuple{e, Tuple{f, Tuple{t, Tuple{a, Tuple{good, s2}}}}}}}}:
-      (o, (ws, (j, (e, (f, (t, (a, (good, NwQ.join(own9, x, h, i, j, s, s2)))))))))
+      (o, (ws, (j, (MeTz.one.since(own9, h, i, x, l, r, Ln9.Go.leg(p, o, ws, SsQ.Here.state(own9, j)), c, ws, s, e), (f, (t, (a, (good, NwQ.join(own9, x, h, i, j, s, s2)))))))))
 
-def ends.since(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), e: Ss9Q0Tz.Ends(own9, top9, gs, i, x, b, k, n, t, r)) -> Ss9Q0Tz.Ends(own9, top9, gs, h, x, b, k, n, t, r):
+def ends.since(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, +r: Nt.Res, s: NwQ.Since(own9, x, h, i), e: Ss9Q0Tz.Ends(own9, top9, gs, i, x, b, k, n, t, r)) -> Ss9Q0Tz.Ends(own9, top9, gs, h, x, b, k, n, t, r):
   match e:
     case Inl{g}:
       Inl{g}
@@ -122,3 +125,23 @@ def ends.since(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss
       Inr{Inr{Inr{Inl{g}}}}
     case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, (e1, (e2, (e3, (l, g))))))))}}}}:
       Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, (e2, (e3, (l, callk.since(own9, top9, gs, h, i, x, c, p, r, s, g)))))))))}}}}
+
+def ends.far(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, e: Ss9Q0Tz.Ends(own9, top9, gs, h, x, b, k, n, t, r)) -> Ss9Q0Tz.Ends.far(own9, top9, gs, h, x, b, k, n, t, r):
+  match e:
+    case Inl{g}:
+      Inl{g}
+    case Inr{Inl{g}}:
+      Inr{Inl{g}}
+    case Inr{Inr{Inl{g}}}:
+      Inr{Inr{Inl{g}}}
+    case Inr{Inr{Inr{Inl{g}}}}:
+      Inr{Inr{Inr{Inl{g}}}}
+    case Inr{Inr{Inr{Inr{(+j, (+u, (+c, (+p, ((e1, _), g)))))}}}}:
+      Inr{Inr{Inr{Inr{(j, (u, (c, (p, (e1, g)))))}}}}
+
+def ends.tail.far(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, e: Ss9Q0Tz.Ends.tail(own9, top9, gs, h, x, b, k, n, t, r)) -> Ss9Q0Tz.Ends.tail.far(own9, top9, gs, h, x, b, k, n, t, r):
+  match e:
+    case Inl{g}:
+      Inl{g}
+    case Inr{(+j, (+u, (+c, (+p, ((e1, _), g)))))}:
+      Inr{(j, (u, (c, (p, (e1, g)))))}

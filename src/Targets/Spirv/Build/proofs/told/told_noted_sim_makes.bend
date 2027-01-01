@@ -8,6 +8,9 @@ import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Flow/impl.bend as Fl
+import ../lanes_state.bend as S
+import ../lane_tops.bend as Tp
 import ./told_own_sim_spec.bend as SsQTz
 import ../../../../../Compiler/Native/proofs/logged.bend as Lg
 import ../noted/proofs_leg_run.bend as Lr0
@@ -15,7 +18,6 @@ import ../lane/since.bend as NwQ
 import ../../../../../Compiler/Select/proofs/own/frames_good.bend as SgQ
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./told_own_sim_tail.bend as TlQTz
-import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../../Compiler/Select/proofs/own/sim_call.bend as ScQ
@@ -25,7 +27,7 @@ import ../../../../../Compiler/Select/proofs/sim_val.bend as Sv
 import ../../../../../Compiler/Select/proofs/sim_tail.bend as Tl
 import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../lane/sim_spec.bend as Ln9
-import ../lanes_state.bend as S
+import ../lane_new.bend as Nw
 import ../lanes_now.bend as N
 import ../noted/leg_test.bend as LtQ0
 import ../../../../../Compiler/Select/proofs/own/sim_tail.bend as TlQ
@@ -35,7 +37,17 @@ import ../../../../../Compiler/Native/proofs/leg.bend as Leg
 import ../noted/sim_makes.bend as MeTz
 
 def Makes(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res) -> Data:
-  Gc.Alt(Gc.And({n == 0n : Nat}, {r == Nt.Res.more{} : Nt.Res}), Hp.Ex(Nat, p => Gc.And({n == 1n+p : Nat}, Ss9Q0Tz.Is.call(own9, gs, h0, x, c, p, r))))
+  Gc.Alt(Gc.And({n == 0n : Nat}, {r == Nt.Res.more{} : Nt.Res}), Hp.Ex(Nat, p => Gc.And({n == 1n+p : Nat}, Ss9Q0Tz.Is.plain(own9, gs, h0, x, c, p, r))))
+
+def Turns(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +l: List<&2, Fl.Frame>, +c: Ss.Call, +r: Nt.Res) -> Data:
+  Gc.Alt(Gc.And({n == 0n : Nat}, {r == Nt.Res.more{} : Nt.Res}), Hp.Ex(Nat, p => Gc.And({n == 1n+p : Nat}, Ss9Q0Tz.Is.call(own9, gs, h0, x, l, c, p, r))))
+
+def turns(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +n: Nat, +l: List<&2, Fl.Frame>, +c: Ss.Call, +r: Nt.Res, le: Gc.Le(Tp.Len(S.Call.frames(c)), Tp.Len(l)), m: Makes(own9, gs, h0, x, n, c, r)) -> Turns(own9, gs, h0, x, n, l, c, r):
+  match m:
+    case Inl{e}:
+      Inl{e}
+    case Inr{Tuple{+p, Tuple{np, Tuple{+o, Tuple{+ws, Tuple{+j, Tuple{e, z}}}}}}}:
+      Inr{(p, (np, (o, (ws, (j, (Inl{(e, le)}, z))))))}
 
 def same(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -n: Nat, -c: Ss.Call, -r: Nt.Res, -q: Nt.Res, g: {r == q : Nt.Res}, h: Makes(own9, gs, h0, x, n, c, q)) -> Makes(own9, gs, h0, x, n, c, r):
   %Equal.sym(Nt.Res, r, q, g) : Makes(own9, gs, h0, x, n, c, _)
@@ -46,14 +58,14 @@ def goto(+own9: Ow.Own, +gs: Cl.Funs(), n: Nat, +x: Ss.Fix, +c: Ss.Call, +es: Li
     case 0n:
       Inl{({==}, {==})}
     case 1n+(+p):
-      Inr{(p, ({==}, (Ss.Go.goto{w}, (ws, (h, (Inl{Lr0.run.goto(p, i, es, ls, SsQ.Here.state(own9, h), gs, ws, w, exps, exp)}, ((fn, {==}), (live, (all, (good, NwQ.refl(own9, x, h)))))))))))}
+      Inr{(p, ({==}, (Ss.Go.goto{w}, (ws, (h, (Lr0.run.goto(p, i, es, ls, SsQ.Here.state(own9, h), gs, ws, w, exps, exp), ((fn, {==}), (live, (all, (good, NwQ.refl(own9, x, h)))))))))))}
 
 def jump(+own9: Ow.Own, +gs: Cl.Funs(), n: Nat, +x: Ss.Fix, +c: Ss.Call, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, exps: {Nt.State.exps(SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, suits: Ss.T(Ss.Go.suits(Ss.Go.jump{Ss.Call.fn(c)}, c)), live: SsQTz.Here.tight(own9, x, h), all: SsQ.Here.all(own9, h, Ss.Call.trees(c), ws), good: Ss.T(SgQ.Call.good(own9, c))) -> Makes(own9, gs, h, x, n, c, Lg.run(n, Nt.Ins.jump{Ss.Call.fn(c), es}, ls, SsQ.Here.state(own9, h), gs)):
   match n:
     case 0n:
       Inl{({==}, {==})}
     case 1n+(+p):
-      Inr{(p, ({==}, (Ss.Go.jump{Ss.Call.fn(c)}, (ws, (h, (Inl{Lr0.run.jump(p, Ss.Call.fn(c), es, ls, SsQ.Here.state(own9, h), gs, ws, exps)}, (({==}, suits), (live, (all, (good, NwQ.refl(own9, x, h)))))))))))}
+      Inr{(p, ({==}, (Ss.Go.jump{Ss.Call.fn(c)}, (ws, (h, (Lr0.run.jump(p, Ss.Call.fn(c), es, ls, SsQ.Here.state(own9, h), gs, ws, exps), (({==}, suits), (live, (all, (good, NwQ.refl(own9, x, h)))))))))))}
 
 def give(+own9: Ow.Own, +gs: Cl.Funs(), fs: List<&2, Fl.Frame>, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +v: Fl.Val, +ea: Nt.Exp, +k: Nt.Exp, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: SsQTz.Here.tight(own9, x, h), +i: Sv.Ad, +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{Sv.Val.word(v, i)} : Maybe<&2, Nt.Wd>}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), Sv.Val.word(v, i)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +gf: Ss.T(SgQ.Frames.good(own9, fs)), term: Ss.T(Tl.Give.term(v, fs)), +wk: Nt.Wd, +gk: {Nt.State.exp(SsQ.Here.state(own9, h), k, ls) == Some{wk} : Maybe<&2, Nt.Wd>}, +hk: SsQ.Here.holds(own9, h, Re.Frames.tree(fs), wk)) -> Makes(own9, gs, h, x, n, Ss.Give.call(v, fs), Lg.run(n, Sl.Ins.give(ea, k), ls, SsQ.Here.state(own9, h), gs)):
   match fs:
@@ -83,12 +95,12 @@ def same.at(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -n: Nat, -v
   %Equal.sym(Nt.Res, r, q, g) : Makes.at(own9, gs, h0, x, n, v, c, _)
   h
 
-def note.makes(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Call, +r: Nt.Res, +f: Fl.Frame, +fs: List<&2, Fl.Frame>, ef: {S.Call.frames(c) == Con{f, fs} : List<&2, Fl.Frame>}, m: Makes.at(own9, gs, h, x, n, w, c, r)) -> Makes(own9, gs, h, x, n, c, Lg.Log(Nt.Cell.frame{}, w, r)):
+def note.makes(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Call, +r: Nt.Res, +f: Fl.Frame, +fs: List<&2, Fl.Frame>, ef: {S.Call.frames(c) == Con{f, fs} : List<&2, Fl.Frame>}, s0: NwQ.Since(own9, x, h, i), fr: Nw.Fresh(own9, h, w), m: Makes.at(own9, gs, i, x, n, w, c, r)) -> Turns(own9, gs, h, x, n, fs, c, Lg.Log(Nt.Cell.frame{}, w, r)):
   match m:
     case Inl{Tuple{z, q}}:
       Inl{(z, (%Equal.sym(Nt.Res, r, Nt.Res.more{}, q) : {Lg.Log(Nt.Cell.frame{}, w, _) == Nt.Res.more{} : Nt.Res}; {==}))}
     case Inr{Tuple{+p, Tuple{np, Tuple{+o, Tuple{+ws, Tuple{+j, Tuple{Tuple{e, ew}, Tuple{nm, Tuple{q, Tuple{a, Tuple{good, s}}}}}}}}}}}:
-      Inr{(p, (np, (o, (ws, (j, (Inr{(w, (Equal.cong(Nt.Res, Nt.Res, z => Lg.Note(z, Ck.Adr(w, 0n)), r, Ln9.Go.leg(p, o, ws, SsQ.Here.state(own9, j)), e), (ew, (f, (fs, ef)))))}, (nm, (q, (a, (good, s))))))))))}
+      Inr{(p, (np, (o, (ws, (j, (Inr{(w, (Equal.cong(Nt.Res, Nt.Res, z => Lg.Note(z, Ck.Adr(w, 0n)), r, Ln9.Go.leg(p, o, ws, SsQ.Here.state(own9, j)), e), (fr, (ew, (f, ef)))))}, (nm, (q, (a, (good, NwQ.join(own9, x, h, i, j, s0, s)))))))))))}
 
 def goto.at(+own9: Ow.Own, +gs: Cl.Funs(), n: Nat, +x: Ss.Fix, +c: Ss.Call, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, exps: {Nt.State.exps(SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, +i: Nt.Exp, +w: Nt.Wd, exp: {Nt.State.exp(SsQ.Here.state(own9, h), i, ls) == Some{w} : Maybe<&2, Nt.Wd>}, fn: {Nt.Wd.fn(w) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, live: SsQTz.Here.tight(own9, x, h), all: SsQ.Here.all(own9, h, Ss.Call.trees(c), ws), good: Ss.T(SgQ.Call.good(own9, c))) -> Makes.at(own9, gs, h, x, n, N.Call.word(c, ws), c, Lg.run(n, Nt.Ins.goto{i, es}, ls, SsQ.Here.state(own9, h), gs)):
   match n:
