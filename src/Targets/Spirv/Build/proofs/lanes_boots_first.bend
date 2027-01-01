@@ -191,20 +191,25 @@ def Sizes(+bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
 # WHERE THE FIRST TURN BEGINS. v, u: what the first lane sees before the dispatch and here. p: how many passes are left
 def Opened(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers) -> Data:
   Sigma<&2, &2, Bool, q => Sigma<&2, &2, U32, tn => Sigma<&2, &2, Vs(), xs => Sigma<&2, &2, Vs(), more => Sigma<&2, &2, Mm.Buffers, u => Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, Nat, p =>
-    K.P2({M.Run(M.Disp{n, size, kk}, 0n, bs) == Bs.Finish(p, Bl.All(xs, more), ds) : Mst()}, K.P2(Gc.Le(Bl.Need(De.Md(q), tn), p), K.P2(Bl.At(two, tn, De.Md(q), xs, more, S.Cpu{pc, kp, ax, sp, ac}, u, ds, keep),
+    K.P2({M.Run(M.Disp{n, size, kk}, 0n, bs) == Bs.Finish(p, Bl.All(xs, more), ds) : Mst()}, K.P2(Gc.Le(Bl.Need(two, De.Md(q), tn), p), K.P2(Bl.At(two, tn, De.Md(q), xs, more, S.Cpu{pc, kp, ax, sp, ac}, u, ds, keep),
       K.P2(B.Near(keep, two, v, u), K.P2(Ne.Links(two, v, u), K.P2(Af.Slices.kept(64n, 0n, two, bs, ds), K.P2(Lane.vars(Bl.All(xs, more), n, b, tn), K.P2(Heard(two, u), K.P2(Sizes(bs, ds), K.P2(L.Room(Bl.All(xs, more)), K.P2({Me.Read(bs, 0, 2) == Me.Read(ds, 0, 2) : Maybe<&2, U32>}, Gc.Alt(S.Control.is(u, G.Reg.start(), 0), Sn.Seen(two, Bl.All(xs, more), u, ds)))))))))))))>>>>>>>
 
-def need.way(q: Bool, +tn: U32, +p: Nat, +a: Gc.Le(2n+U32.to_nat(tn), p)) -> Gc.Le(Bl.Need(De.Md(q), tn), p):
+def need.way(q: Bool, +two: Nat, +tn: U32, +p: Nat, +a: Gc.Le(2n+Bl.Left(two, tn), p)) -> Gc.Le(Bl.Need(two, De.Md(q), tn), p):
   match q:
     case True{}:
       a
     case False{}:
-      K.le.trans(1n+U32.to_nat(tn), 2n+U32.to_nat(tn), p, K.le.succ(U32.to_nat(tn), U32.to_nat(tn), K.le.refl(U32.to_nat(tn))), a)
+      K.le.trans(1n+Bl.Left(two, tn), 2n+Bl.Left(two, tn), p, K.le.succ(Bl.Left(two, tn), Bl.Left(two, tn), K.le.refl(Bl.Left(two, tn))), a)
 
-def need.of(+q: Bool, +tn: U32, +two: Nat, +kk: Nat, +p: Nat, +ek: {1n+p == kk : Nat}, +hp: Gc.Le(M.Passes(tn, two), kk)) -> Gc.Le(Bl.Need(De.Md(q), tn), p):
+def pass.most(+two: Nat, +t: Nat) -> Gc.Le(3n+Nat.add(t, Nat.add(4n, two)), Nat.add(t, Nat.add(16n, Nat.double(two)))):
+  %Equal.sym(Nat, Nat.double(two), Nat.add(two, two), No.twice(two)) : Gc.Le(3n+Nat.add(t, Nat.add(4n, two)), Nat.add(t, Nat.add(16n, _)))
+  Li.lin([t, two], [], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}}, {==}, {==})
+
+def need.of(+q: Bool, +tn: U32, +two: Nat, +kk: Nat, +p: Nat, +ek: {1n+p == kk : Nat}, +hp: Gc.Le(M.Passes(tn, two), kk)) -> Gc.Le(Bl.Need(two, De.Md(q), tn), p):
   +t = U32.to_nat(tn)
-  +a = {(%Equal.sym(Nat, 1n+p, kk, ek) : Gc.Le(3n+t, _); K.le.trans(3n+t, M.Passes(tn, two), kk, Li.lin([t, Nat.double(two)], [], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}}, {==}, {==}), hp)) : Gc.Le(3n+t, 1n+p)}
-  need.way(q, tn, p, a)
+  +l = pass.most(two, t)
+  +a = {(%Equal.sym(Nat, 1n+p, kk, ek) : Gc.Le(3n+Bl.Left(two, tn), _); K.le.trans(3n+Bl.Left(two, tn), M.Passes(tn, two), kk, l, hp)) : Gc.Le(3n+Bl.Left(two, tn), 1n+p)}
+  need.way(q, two, tn, p, a)
 
 def size.first(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +h: Ne.Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds)) -> C.Kept(bs, ds, 0, 0):
   Ne.seen(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, 0, 0, Br.kept(bs, cs, two, 0n, Ne.sees.fits(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, h), {==}, {==}, Ne.sees.put(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, h)), Inl{(0n, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))}, Inr{Inl{(0n, ({==}, ({==}, ({==}, {==}))))}}, h)
