@@ -56,6 +56,16 @@ def Counted(+two: Nat, +v: Mm.Buffers) -> Data:
 def Counts.law() -> Type:
   @+i: N.Far -> @+g: N.Prog -> @+q: Ss.Fix -> @+c: Ss.Call -> @+ck: Maybe<&2, Ss.Call> -> @+v: Mm.Buffers -> N.Halts.at.far(Some{i}, g, q, c, ck, v) -> Counted(N.Prog.two(g), v)
 
+# the state has it: the fourth word of Stop.links
+def counts.of(i: N.Far, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, h: N.Halts.at.far(Some{i}, g, q, c, ck, v)) -> Counted(N.Prog.two(g), v):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+b, _}}}}}}, _}}}}}}}}}}}:
+      b
+
+# LAW: Counts.law
+def counts() -> Counts.law():
+  +i => +g => +q => +c => +ck => +v => h => counts.of(i, g, q, c, ck, v, h)
+
 # LAW, open
 def Takes.law() -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+fp: U32 -> @+alt: U32 -> @+pc: U32 -> {L.Here.l(h) == 0n : Nat} -> Ts.Has(C.St.vs(x), Ma.Fp(), fp) -> Ts.Has(C.St.vs(x), Ma.Alt(), alt) -> Ts.Has(C.St.vs(x), Ma.Pc(), pc) ->
