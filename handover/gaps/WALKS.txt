@@ -44,3 +44,20 @@ Tried to break Gathers.law: the turn behind must leave the word 0 of the arrays 
 Tried to break the others: a helper whose Native asks for pages (the host answers 0, so the registers 16 to 19 get what they have); a helper that ends in Rt.output (asked only up to its start); the last return and the trap (the way stops in front of them).
 
 CLOSED  when all of this holds: More.law, More.call.law and Gathers.law for the kinds that are walks.
+
+STATE AT THE STOP
+=================
+
+Follows.law from one hop: src/Targets/Spirv/Build/proofs/lanes_follows_law.bend. UNFINISHED.
+- Judged and held: lanes_follows_given.bend (37 found), lanes_asked_next.bend (32 found), lanes_follows_hops.bend (11 found). All 0 refused.
+- lanes_follows_law.bend does not hold as a whole file: the kernel says "an application past its head's known type". Without its last two defs (answers, follows) it has 77 found, 0 refused. So `answers` or `follows` has the fault. `answers` is the first one; its fair part alone (fr with Gv.given) was judged apart and holds. What is left to look at is the rest of `answers`: the result type with Hm.Answers, and `go`.
+- Hop.law in that file is OPEN. It is a new text that nobody else has read: read it against Follows.law before you prove it. Not proven anywhere: that no step of a hop ends a dispatch with the status 3 (Quiet in Facts). That comes from reading only.
+- LEMMA follows takes Hop.law as copies (@+n -> Copies(n, Hop.law())), since a function premise can be used only once. A def of Hop.law gives the copies.
+- Parts of Hop.law to give away: one for each instruction of Native, as in hop.ins of ruled_ins_hop.bend. Decided for these, and not started: one field more in Qr.Rule (none, or the Asks of more.bend; with none all reads as today), edited in place in rule.bend, rule_mark.bend, order.bend and ruled_*.bend. Carry Turn.more as a whole through the rule, since others add clauses to it.
+- Asked for and not answered: can the same field carry two clauses more in Hm.Runs for Ways.quiet.law? (a) No step writes the word 38 or asks the host for pages of buffer 2, when the program is Quiet. (b) No step writes the words 64, 65 and 128 up to 128+2*two of control, when the rule says so.
+- Guard.law: Asked.law gets Fits(l, x, s) as a premise and says "a step of the block is wrong (Wn.Block), or the runs pass Asked". M.Right of the program closes the first case.
+- The base has moved on since the last merge here (guard text), and nothing here was judged on the new one.
+
+Still open in package 10: Follows.law, Guard.law, Ga.Next.law, Ga.Kind.law (4 ways). Words.law and Blank.law are package 23.
+
+Wide judging for J58 + J59 is not done: about 40 of 186 files, no true refusal seen. No verdict, since memory ran out: lane_done_way, lanes_behind_law, lanes_home_goes_real, lanes_home_real. lanes_hush_task and lanes_renew_task were refused on the old base already.
