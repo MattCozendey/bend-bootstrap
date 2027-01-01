@@ -60,7 +60,7 @@ def Known(+y: Rt.Layout, +top: Nat, +two: Nat, +x: Ss.Fix, +l: Nat, +c: Ss.Call,
 
 def layout(x: Ss.Fix, +bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +v: Mm.Buffers, h: Tu.Prog.has(N.Prog{bs, n, y, top, two, ms}, x, v)) -> Gc.And({Gr.Fix.layout(x) == y : Rt.Layout}, {two == Nat.double(top) : Nat}):
   match x h:
-    case Ss.Fix{+y0, +lim, +max, +st, +ps} Tuple{Tuple{a, _}, Tuple{_, Tuple{b, _}}}:
+    case Ss.Fix{+y0, +lim, +max, +st, +ps} Tuple{Tuple{a, _}, Tuple{_, Tuple{Tuple{b, _}, _}}}:
       (a, b)
 
 def known.of(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +x: Ss.Fix, +l: Nat, +c: Ss.Call, +m: H.Mem(), +s: S.Space, +zs: Gc.Tree, +v: Mm.Buffers, +cs: S.Cells, +p: Bl.Where, +g: Hp.Eng, gd: {Ss.Call.is_good(c) == True{} : Bool}, +wi: Bl.Where.is(l, y, cs, s, p), +ti: Bl.Lane.tight(x, p, Bl.Space.here(s, m, g), zs), en: Tu.Engine.is(l, p, v, g), e: Gc.And({Gr.Fix.layout(x) == y : Rt.Layout}, {two == Nat.double(top) : Nat})) -> Known(y, top, two, x, l, c, s, v):

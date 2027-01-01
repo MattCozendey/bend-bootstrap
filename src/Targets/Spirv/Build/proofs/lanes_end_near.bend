@@ -164,9 +164,24 @@ def all(k: Nat, +l: Nat, +b: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +
     case 1n++i:
       (one(i, l, b, two, yb, z, hk, h), all(i, l, b, two, yb, z, K.le.trans(i, 1n+i, 64n, K.le.succ(i, i, K.le.refl(i)), hk), h))
 
+# the word At.short is none of xs
+def short.same(+l: Nat, +xs: Ew.Nats(), +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +z: {Q.Has(xs, 89n) == False{} : Bool}, +h: Ew.But(l, xs, two, bs, cs)) -> {S.Link(cs, two, G.At.short()) == S.Link(bs, two, G.At.short()) : Maybe<&2, U32>}:
+  +k = Sl.Slice.links(two)
+  +p = {Nat.add(k, 89n) : Nat}
+  +e = {Equal.trans(U32, U32.add(Sw.At(0n, two), Gr.U(p)), Gr.U(p), U32.add(Gr.U(k), 89), Gr.zero.l(Gr.U(p)), Gr.nat(k, 89n)) : {U32.add(Sw.At(0n, two), Gr.U(p)) == U32.add(Gr.U(k), 89) : U32}}
+  %e : {Me.Read(cs, 0, _) == Me.Read(bs, 0, _) : Maybe<&2, U32>}
+  Ew.same(0n, l, xs, two, bs, cs, p, {==}, K.le.lt(p, Sl.Slice.size(two), Sl.link.word(two, 89n, {==})), Q.loose.no(Nat.is_eq(0n, l), Q.Has(xs, Nat.sub(p, k)), (%Equal.sym(Nat, Nat.sub(p, k), 89n, K.sub.add(k, 89n)) : {Q.Has(xs, _) == False{} : Bool}; z)), h)
+
+def two.short(b: Bool) -> {Q.Has(Two(b), 89n) == False{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
 # LEMMA. The words that a lane from 1 on leaves
 def other(+l: Nat, +b: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), +e: {W.Size(z, 0) == W.Size(yb, 0) : Maybe<&2, U32>}, +sh: Sc.Shared.same(z, yb), +h: Ew.But(l, Two(b), two, yb, z)) -> As.Ended(l, Bool.not(b), two, yb, z):
-  (sm, (e, (sh, all(64n, l, b, two, yb, z, {==}, h))))
+  (sm, (e, (sh, (all(64n, l, b, two, yb, z, {==}, h), Inl{short.same(l, Two(b), two, yb, z, two.short(b), h)}))))
 
 # The first lane
 # --------------
@@ -261,6 +276,31 @@ def first.all(k: Nat, +w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +
     case 1n++i:
       (first.one(i, w, v, two, b, c, vs, yb, cs, z, hk, h, s), first.all(i, w, v, two, b, c, vs, yb, cs, z, K.le.trans(i, 1n+i, 64n, K.le.succ(i, i, K.le.refl(i)), hk), h, s))
 
+# the wish: with it, and with the status 0, the lane asks
+def wish.if(ask: Bool, +q: U32, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, one: {ask == True{} : Bool} -> {q == 1 : U32}, a: S.Link.is(bs, two, G.At.short(), q), h: S.Link.is(cs, two, G.At.short(), Bool.pick(U32, ask, 2, q))) -> Q.Wish(two, bs, cs):
+  match ask:
+    case True{}:
+      Inr{(%one({==}) : S.Link.is(bs, two, G.At.short(), _); a)}
+    case False{}:
+      Inl{Equal.trans(Maybe<&2, U32>, S.Link(cs, two, G.At.short()), Some{q}, S.Link(bs, two, G.At.short()), h, Equal.sym(Maybe<&2, U32>, S.Link(bs, two, G.At.short()), Some{q}, a))}
+
+def wish.host(w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, al: C.All(Fw.Cells(w), 0, Fw.Links(two), bs), h: Fw.Ended(w, v, two, b, c, bs, cs, 2, 0)) -> Q.Wish(two, bs, cs):
+  match w v al h:
+    case Fw.Words{+st, +a3, +a4, +of, +tu, +a14, +a15, +e, +e0, +e1, +f0, +f1, +w0, +w1, +p0, +p1, +fr, +pg, +k, +ls, +cl, +q, +y0, +y1, +y2, +y3, +y4, +y5} Fw.Vals{+m2, +tn, +lf, +ag, +en} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{l89, _}}}}}}}}}}}}}}}}}}}}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{h89, _}}}}}:
+      wish.if(U32.is_eq(q, 1) && U32.is_eq(st, 0), q, two, bs, cs, ee => No.eq.of(q, 1, K.and.l(U32.is_eq(q, 1), U32.is_eq(st, 0), ee)), Ob.link(bs, two, G.At.short(), q, l89), h89)
+
+def wish.join(+two: Nat, +as: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +a: {S.Link(bs, two, G.At.short()) == S.Link(as, two, G.At.short()) : Maybe<&2, U32>}, h: Q.Wish(two, bs, cs)) -> Q.Wish(two, as, cs):
+  match h:
+    case Inl{e}:
+      Inl{Equal.trans(Maybe<&2, U32>, S.Link(cs, two, G.At.short()), S.Link(bs, two, G.At.short()), S.Link(as, two, G.At.short()), e, a)}
+    case Inr{o}:
+      Inr{Equal.trans(Maybe<&2, U32>, S.Link(as, two, G.At.short()), S.Link(bs, two, G.At.short()), Some{1}, Equal.sym(Maybe<&2, U32>, S.Link(bs, two, G.At.short()), S.Link(as, two, G.At.short()), a), o)}
+
+def wish.first(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +vs: List<&2, U32>, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +h: Ew.But(0n, Two(b), two, yb, cs), s: Steps(w, v, two, b, c, vs, cs, z)) -> Q.Wish(two, yb, z):
+  match s:
+    case (_, (_, (_, (_, (al, (_, (_, en))))))):
+      wish.join(two, yb, cs, z, short.same(0n, Two(b), two, yb, cs, two.short(b), h), wish.host(w, v, two, b, c, cs, z, al, en))
+
 # LEMMA. The words that the first lane leaves
 def first(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +vs: List<&2, U32>, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), +e: {W.Size(z, 0) == W.Size(yb, 0) : Maybe<&2, U32>}, +sh: Sc.Shared.same(z, yb), +h: Ew.But(0n, Two(b), two, yb, cs), +s: Steps(w, v, two, b, c, vs, cs, z)) -> As.Ended(0n, Bool.not(b), two, yb, z):
-  (sm, (e, (sh, first.all(64n, w, v, two, b, c, vs, yb, cs, z, {==}, h, s))))
+  (sm, (e, (sh, (first.all(64n, w, v, two, b, c, vs, yb, cs, z, {==}, h, s), wish.first(w, v, two, b, c, vs, yb, cs, z, h, s)))))

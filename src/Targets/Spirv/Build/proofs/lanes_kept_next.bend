@@ -2,7 +2,7 @@
 # =========================================================
 #
 # Block.law of lanes_block.bend and kept of lanes_kept_rule.bend as one law: the next call d, the steps j that are left and the memory k are the same ones in Next.call and in Goes.kept, and an end has Next.end and Ends.kept for the same result. So it is what
-# Nexts.all and Quits.all of lanes_turns.bend ask. With b steps or more the run comes to the next call or to an end, so the case of too few steps is not here
+# Nexts.near and Quits.near of lanes_turns.bend ask. With b steps or more the run comes to the next call or to an end, so the case of too few steps is not here
 
 import Base
 import ./wrong_near.bend as Wn

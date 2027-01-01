@@ -76,24 +76,24 @@ def Facts0(flat: Bool, +s: U32, +two: Nat) -> V.Facts():
 def Went(+flat: Bool, +o: H.Olds, +vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +two: Nat, +s: U32, +n: U32, +tb: U32, +k: U32, +z: U32, +i: U32, +j: U32) -> Data:
   Hp.Ex(Mm.Buffers, cs => Gc.And({T.Code(G.Back.go(), n, vs, bs) == Some{Me.St{L.Puts(V.Un(H.Sets.go(flat, two, z, H.Olds.fn(o)), H.Areas(links, two)), vs), cs}} : Maybe<&2, Me.St>}, Gc.And(V.All(H.Words.back(o), Y.Areas(links, two), s, cs), Gc.And(C.Kept(bs, cs, i, j), H.Clean(flat, bs, cs)))))
 
-def went.no(+la: U32, +pk: U32, +so: U32, +wk: U32, +ep: U32, +md: U32, +gd: U32, +ho: U32, +ec: U32, +us: U32, +fu: U32, +aw: U32, +b0: U32, +b1: U32, +b2: U32, +b3: U32, +b4: U32, +b5: U32, +st: U32, +sa: U32, +li: U32, +r16: U32, +r18: U32, +sl: U32, +ol: U32, +ga: U32, +r20: U32, +r22: U32, +r23: U32, +r24: U32, +r26: U32, +r27: U32, +f0: U32, +f1: U32, +f2: U32, +f3: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +two: Nat, +s: U32, +n: U32, +z: U32, +i: U32, +j: U32,
-  x: R.Ends(T.Code(G.Back.go(), n, vs, bs), Y.Back(two, z, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), vs, Y.Facts(s, two), bs, Y.Areas(links, two), s, i, j)) -> Hp.Ex(Mm.Buffers, cs => Gc.And({T.Code(G.Back.go(), n, vs, bs) == Some{Me.St{L.Puts(V.Un(H.Sets.go(False{}, two, z, b1), H.Areas(links, two)), vs), cs}} : Maybe<&2, Me.St>}, Gc.And(V.All(H.Words.back(H.Olds{la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3}), Y.Areas(links, two), s, cs), Gc.And(C.Kept(bs, cs, i, j), H.Clean(False{}, bs, cs))))):
+def went.no(+qs: U32, +la: U32, +pk: U32, +so: U32, +wk: U32, +ep: U32, +md: U32, +gd: U32, +ho: U32, +ec: U32, +us: U32, +fu: U32, +aw: U32, +b0: U32, +b1: U32, +b2: U32, +b3: U32, +b4: U32, +b5: U32, +st: U32, +sa: U32, +li: U32, +r16: U32, +r18: U32, +sl: U32, +ol: U32, +ga: U32, +r20: U32, +r22: U32, +r23: U32, +r24: U32, +r26: U32, +r27: U32, +f0: U32, +f1: U32, +f2: U32, +f3: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +two: Nat, +s: U32, +n: U32, +z: U32, +i: U32, +j: U32,
+  x: R.Ends(T.Code(G.Back.go(), n, vs, bs), Y.Back(two, z, qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), vs, Y.Facts(s, two), bs, Y.Areas(links, two), s, i, j)) -> Hp.Ex(Mm.Buffers, cs => Gc.And({T.Code(G.Back.go(), n, vs, bs) == Some{Me.St{L.Puts(V.Un(H.Sets.go(False{}, two, z, b1), H.Areas(links, two)), vs), cs}} : Maybe<&2, Me.St>}, Gc.And(V.All(H.Words.back(H.Olds{qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3}), Y.Areas(links, two), s, cs), Gc.And(C.Kept(bs, cs, i, j), H.Clean(False{}, bs, cs))))):
   match x:
     case (+cs, (run, ((_, (_, (_, al))), (_, kp)))):
       (cs, (run, (al, (kp, Unit{}))))
 
-def went.yes(+la: U32, +pk: U32, +so: U32, +wk: U32, +ep: U32, +md: U32, +gd: U32, +ho: U32, +ec: U32, +us: U32, +fu: U32, +aw: U32, +b0: U32, +b1: U32, +b2: U32, +b3: U32, +b4: U32, +b5: U32, +st: U32, +sa: U32, +li: U32, +r16: U32, +r18: U32, +sl: U32, +ol: U32, +ga: U32, +r20: U32, +r22: U32, +r23: U32, +r24: U32, +r26: U32, +r27: U32, +f0: U32, +f1: U32, +f2: U32, +f3: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +two: Nat, +s: U32, +n: U32, +z: U32, +i: U32, +j: U32,
-  x: F.Ends(T.Code(G.Back.go(), n, vs, bs), F.Back(two, z, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), vs, F.Facts(s, two), bs, Y.Areas(links, two), s, i, j)) -> Hp.Ex(Mm.Buffers, cs => Gc.And({T.Code(G.Back.go(), n, vs, bs) == Some{Me.St{L.Puts(V.Un(H.Sets.go(True{}, two, z, b1), H.Areas(links, two)), vs), cs}} : Maybe<&2, Me.St>}, Gc.And(V.All(H.Words.back(H.Olds{la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3}), Y.Areas(links, two), s, cs), Gc.And(C.Kept(bs, cs, i, j), H.Clean(True{}, bs, cs))))):
+def went.yes(+qs: U32, +la: U32, +pk: U32, +so: U32, +wk: U32, +ep: U32, +md: U32, +gd: U32, +ho: U32, +ec: U32, +us: U32, +fu: U32, +aw: U32, +b0: U32, +b1: U32, +b2: U32, +b3: U32, +b4: U32, +b5: U32, +st: U32, +sa: U32, +li: U32, +r16: U32, +r18: U32, +sl: U32, +ol: U32, +ga: U32, +r20: U32, +r22: U32, +r23: U32, +r24: U32, +r26: U32, +r27: U32, +f0: U32, +f1: U32, +f2: U32, +f3: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +two: Nat, +s: U32, +n: U32, +z: U32, +i: U32, +j: U32,
+  x: F.Ends(T.Code(G.Back.go(), n, vs, bs), F.Back(two, z, qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), vs, F.Facts(s, two), bs, Y.Areas(links, two), s, i, j)) -> Hp.Ex(Mm.Buffers, cs => Gc.And({T.Code(G.Back.go(), n, vs, bs) == Some{Me.St{L.Puts(V.Un(H.Sets.go(True{}, two, z, b1), H.Areas(links, two)), vs), cs}} : Maybe<&2, Me.St>}, Gc.And(V.All(H.Words.back(H.Olds{qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3}), Y.Areas(links, two), s, cs), Gc.And(C.Kept(bs, cs, i, j), H.Clean(True{}, bs, cs))))):
   match x:
     case (+cs, (run, ((_, (_, (_, al))), (_, (kp, cl))))):
       (cs, (run, (al, (kp, cl))))
 
 def went(+flat: Bool, +o: H.Olds, +vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +two: Nat, +s: U32, +n: U32, +tb: U32, +k: U32, +z: U32, +i: U32, +j: U32, +pl: H.Place(bs, H.Olds.fn(o), tb, k, z), +fi: A.Areas.fine(H.Areas(links, two)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Facts0(flat, s, two), Y.Areas(links, two)), vs), +al: V.All(H.Words(o), Y.Areas(links, two), s, bs), ij: Gc.And(H.Arrays(flat, bs, i, j), R.Miss(H.Words(o), Y.Areas(links, two), s, i, j))) -> Went(flat, o, vs, bs, links, two, s, n, tb, k, z, i, j):
   match flat o pl ij:
-    case False{} H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3} Tuple{+c1, Tuple{+c2, +c3}} Tuple{_, +mi}:
-      went.no(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3, vs, bs, links, two, s, n, z, i, j, Ba.backs()(vs)(bs)(links)(two)(s)(n)(tb)(k)(z)(la)(pk)(so)(wk)(ep)(md)(gd)(ho)(ec)(us)(fu)(aw)(b0)(b1)(b2)(b3)(b4)(b5)(st)(sa)(li)(r16)(r18)(sl)(ol)(ga)(r20)(r22)(r23)(r24)(r26)(r27)(f0)(f1)(f2)(f3)(i)(j)(c1)(c2)(c3)(fine3(links, two, fi))(r)(ha)(al)(mi))
-    case True{} H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3} Tuple{+c1, Tuple{+c2, +c3}} Tuple{Tuple{+az, Tuple{+sz, Tuple{+lz, +nz}}}, +mi}:
-      went.yes(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3, vs, bs, links, two, s, n, z, i, j, Bf.backs()(vs)(bs)(links)(two)(s)(n)(tb)(k)(z)(la)(pk)(so)(wk)(ep)(md)(gd)(ho)(ec)(us)(fu)(aw)(b0)(b1)(b2)(b3)(b4)(b5)(st)(sa)(li)(r16)(r18)(sl)(ol)(ga)(r20)(r22)(r23)(r24)(r26)(r27)(f0)(f1)(f2)(f3)(i)(j)(az)(c1)(c2)(c3)(sz)(lz)(nz)(fine3(links, two, fi))(r)(ha)(al)(mi))
+    case False{} H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3} Tuple{+c1, Tuple{+c2, +c3}} Tuple{_, +mi}:
+      went.no(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3, vs, bs, links, two, s, n, z, i, j, Ba.backs()(vs)(bs)(links)(two)(s)(n)(tb)(k)(z)(qs)(la)(pk)(so)(wk)(ep)(md)(gd)(ho)(ec)(us)(fu)(aw)(b0)(b1)(b2)(b3)(b4)(b5)(st)(sa)(li)(r16)(r18)(sl)(ol)(ga)(r20)(r22)(r23)(r24)(r26)(r27)(f0)(f1)(f2)(f3)(i)(j)(c1)(c2)(c3)(fine3(links, two, fi))(r)(ha)(al)(mi))
+    case True{} H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3} Tuple{+c1, Tuple{+c2, +c3}} Tuple{Tuple{+az, Tuple{+sz, Tuple{+lz, +nz}}}, +mi}:
+      went.yes(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3, vs, bs, links, two, s, n, z, i, j, Bf.backs()(vs)(bs)(links)(two)(s)(n)(tb)(k)(z)(qs)(la)(pk)(so)(wk)(ep)(md)(gd)(ho)(ec)(us)(fu)(aw)(b0)(b1)(b2)(b3)(b4)(b5)(st)(sa)(li)(r16)(r18)(sl)(ol)(ga)(r20)(r22)(r23)(r24)(r26)(r27)(f0)(f1)(f2)(f3)(i)(j)(az)(c1)(c2)(c3)(sz)(lz)(nz)(fine3(links, two, fi))(r)(ha)(al)(mi))
 
 def went.kept(+flat: Bool, +o: H.Olds, +vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +two: Nat, +s: U32, +n: U32, +tb: U32, +k: U32, +z: U32, +cs: Mm.Buffers, +i: U32, +j: U32, +run: {T.Code(G.Back.go(), n, vs, bs) == Some{Me.St{L.Puts(V.Un(H.Sets.go(flat, two, z, H.Olds.fn(o)), H.Areas(links, two)), vs), cs}} : Maybe<&2, Me.St>}, w: Went(flat, o, vs, bs, links, two, s, n, tb, k, z, i, j)) -> C.Kept(bs, cs, i, j):
   match w:
@@ -120,98 +120,98 @@ def held(+bs: Mm.Buffers, +cs: Mm.Buffers, +r: Nat, +q: U32, +x: U32, +rs: A.Are
 # the own words are apart from those of Back.go
 def miss.three(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +b: U32, +a: U32, h: R.Miss(H.Words(o), H.Areas(links, two), s, b, a)) -> R.Miss(H.Words(o), Y.Areas(links, two), s, b, a):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       h
 
 def miss.back(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +b: U32, +a: U32, h: R.Miss(H.Words(o), H.Areas(links, two), s, b, a)) -> R.Miss(H.Words.back(o), H.Areas(links, two), s, b, a):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       h
 
 def all.four(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +bs: Mm.Buffers, h: V.All(H.Words.back(o), Y.Areas(links, two), s, bs)) -> V.All(H.Words.back(o), H.Areas(links, two), s, bs):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       h
 
 def all.three(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +bs: Mm.Buffers, h: V.All(H.Words(o), H.Areas(links, two), s, bs)) -> V.All(H.Words(o), Y.Areas(links, two), s, bs):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       h
 
 def miss0(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 0n), A.Addr(H.Areas(links, two), s, 0n, 0)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 0, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 0, fi, {==}, {==})
 
 def miss1(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 0n), A.Addr(H.Areas(links, two), s, 0n, G.Reg.base())):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, G.Reg.base(), fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, G.Reg.base(), fi, {==}, {==})
 
 def miss2(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 0n), A.Addr(H.Areas(links, two), s, 0n, 6)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 6, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 6, fi, {==}, {==})
 
 def miss3(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 0n), A.Addr(H.Areas(links, two), s, 0n, 7)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 7, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 7, fi, {==}, {==})
 
 def miss4(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 0n), A.Addr(H.Areas(links, two), s, 0n, 8)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 8, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 8, fi, {==}, {==})
 
 def miss5(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 0n), A.Addr(H.Areas(links, two), s, 0n, 9)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 9, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 9, fi, {==}, {==})
 
 def miss6(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 0n), A.Addr(H.Areas(links, two), s, 0n, 10)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 10, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 0n, 10, fi, {==}, {==})
 
 def miss7(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 1n), A.Addr(H.Areas(links, two), s, 1n, 20)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 20, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 20, fi, {==}, {==})
 
 def miss8(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 1n), A.Addr(H.Areas(links, two), s, 1n, 21)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 21, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 21, fi, {==}, {==})
 
 def miss9(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 1n), A.Addr(H.Areas(links, two), s, 1n, 22)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 22, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 22, fi, {==}, {==})
 
 def miss10(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 1n), A.Addr(H.Areas(links, two), s, 1n, 44)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 44, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 44, fi, {==}, {==})
 
 def miss11(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 1n), A.Addr(H.Areas(links, two), s, 1n, 45)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 45, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, 45, fi, {==}, {==})
 
 def miss12(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 1n), A.Addr(H.Areas(links, two), s, 1n, G.At.ready())):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, G.At.ready(), fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 1n, G.At.ready(), fi, {==}, {==})
 
 def miss13(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 3n), A.Addr(H.Areas(links, two), s, 3n, 0)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 3n, 0, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 3n, 0, fi, {==}, {==})
 
 def miss14(o: H.Olds, +links: Nat, +two: Nat, +s: U32, +fi: A.Areas.fine(H.Areas(links, two))) -> R.Miss(H.Words(o), Y.Areas(links, two), s, A.Buf(H.Areas(links, two), 3n), A.Addr(H.Areas(links, two), s, 3n, 1918)):
   match o:
-    case H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      missed(Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 3n, 1918, fi, {==}, {==})
+    case H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      missed(Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3), H.Areas(links, two), s, 3n, 1918, fi, {==}, {==})
 
 # the own words, after Back.go
 def own.on(+flat: Bool, +o: H.Olds, +vs: List<&2, U32>, +bs: Mm.Buffers, +links: Nat, +two: Nat, +s: U32, +n: U32, +tb: U32, +k: U32, +z: U32, +cs: Mm.Buffers, v: H.Saves, +i: U32, +j: U32, +pl: H.Place(bs, H.Olds.fn(o), tb, k, z), +fi: A.Areas.fine(H.Areas(links, two)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Facts0(flat, s, two), Y.Areas(links, two)), vs), +al: V.All(H.Words(o), Y.Areas(links, two), s, bs), +run: {T.Code(G.Back.go(), n, vs, bs) == Some{Me.St{L.Puts(V.Un(H.Sets.go(flat, two, z, H.Olds.fn(o)), H.Areas(links, two)), vs), cs}} : Maybe<&2, Me.St>}, +ar: H.Arrays(flat, bs, i, j), +ab: V.All(H.Words.back(o), H.Areas(links, two), s, cs), h: V.All(H.All(v, H.Words(o)), H.Areas(links, two), s, bs)) -> V.All(H.All(v, H.Words.back(o)), H.Areas(links, two), s, cs):
@@ -240,20 +240,20 @@ def parts() -> {H.Rest.code() == T.Then(First.code(), Count.code()) : Sh.Code}:
 
 def first.go(flat: Bool, v: H.Saves, o: H.Olds, +links: Nat, +two: Nat, +s: U32, +z: U32, +le: U32) -> {R.Go(First.code(), H.Sets.go(flat, two, z, H.Olds.fn(o)), H.Facts(flat, s, two, le), H.All(v, H.Words.back(o)), H.Areas(links, two)) == Some{R.State{H.Sets.top(z, H.Sets.go(flat, two, z, H.Olds.fn(o))), H.All(H.Saves.top(v), H.Words.back(o))}} : Maybe<&2, R.State>}:
   match flat v o:
-    case True{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case True{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       {==}
-    case False{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case False{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       {==}
 
 def save.go(flat: Bool, b: Bool, v: H.Saves, o: H.Olds, +links: Nat, +two: Nat, +s: U32, +z: U32, +le: U32) -> {R.Go(La.Save.code(), H.Sets.left(b, le, H.Sets.top(z, H.Sets.go(flat, two, z, H.Olds.fn(o)))), H.Facts(flat, s, two, le), H.All(H.Saves.top(v), H.Words.back(o)), H.Areas(links, two)) == Some{R.State{H.Sets.left(b, le, H.Sets.top(z, H.Sets.go(flat, two, z, H.Olds.fn(o)))), H.All(H.Saves.end(two, z), H.Words.back(o))}} : Maybe<&2, R.State>}:
   match flat b v o:
-    case True{} True{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case True{} True{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       {==}
-    case True{} False{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case True{} False{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       {==}
-    case False{} True{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case False{} True{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       {==}
-    case False{} False{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+    case False{} False{} H.Saves{+p6, +p7, +p8, +p9, +pa, +l20, +l21, +l22, +l44, +l45, +lr, +w0, +w1} H.Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
       {==}
 
 def ok.go(flat: Bool, +o: H.Olds, +links: Nat, +two: Nat, +z: U32) -> L.Yes(L.Sets.ok(V.Un(H.Sets.go(flat, two, z, H.Olds.fn(o)), H.Areas(links, two)))):

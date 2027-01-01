@@ -151,12 +151,12 @@ def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es:
 
 # LEMMA. m: the lane is not in the mode of the many
 def comes(g: N.Prog, +i: N.Far, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +j: Nat, +x: S.Cpu, +u: Mm.Buffers, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +m: U32, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: {i == N.Far.to{j} : N.Far}, h: Ah.Comes.on(g, c, k, cs, s, j, x, u, wm, w),
-  lm: S.Link.is(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), G.At.mode(), m), nm: {U32.is_eq(m, G.Mode.many()) == False{} : Bool}, ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), wd: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), cs, s)) -> N.Lane.comes.far(Some{i}, g, 0n, None{}, c, Nil{}, cs, s, So.Out(N.Prog.two(g), ws, w)):
+  lm: S.Link.is(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), G.At.mode(), m), nm: {U32.is_eq(m, G.Mode.many()) == False{} : Bool}, sl: N.Silent(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g)), ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), wd: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), cs, s)) -> N.Lane.comes.far(Some{i}, g, 0n, None{}, c, Nil{}, cs, s, So.Out(N.Prog.two(g), ws, w)):
   match g ei h lm wd:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} ei Tuple{Tuple{mc, Tuple{lo, Tuple{sc, ct}}}, Tuple{sn, wy}} lm wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
-      (({==}, ({==}, {==})), (x, (u, (j, (k, (ei, ((machine(x, two, ws, wm, more, w, sz, e, mc), (loads(S.Cells.mem(cs), two, u, w, o, se, lo), (scan(two, u, w, o, se, sc), (ct, (m, (lm, nm)))))), ((sn, wy), (ro, wd)))))))))
+      (({==}, ({==}, {==})), (x, (u, (j, (k, (ei, ((machine(x, two, ws, wm, more, w, sz, e, mc), (loads(S.Cells.mem(cs), two, u, w, o, se, lo), (scan(two, u, w, o, se, sc), (ct, ((m, (lm, nm)), sl))))), ((sn, wy), (ro, wd)))))))))
 
 # LEMMA
 def gathers(g: N.Prog, +i: N.Far, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +x: S.Cpu, +u: Mm.Buffers, +m: Ah.Wds(), +ks: Ah.Spots(), +xs: Ah.Notes(), +j: Nat, +z: S.Cpu, +v: Mm.Buffers, +last: Bool, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: {i == N.Far.gathers{j, last} : N.Far},

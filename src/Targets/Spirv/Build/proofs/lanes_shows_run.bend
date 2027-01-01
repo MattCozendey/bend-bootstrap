@@ -158,7 +158,7 @@ def h16.of(+cs: St.Stores(), +bs: Mm.Buffers, +a: U32, +x: U32, +tp: U32, +en: U
 
 # LAW: the turn that shows, from the words that the lane has before it
 def shows(+e0: Rs.One, +e1: Rs.One, +e2: Rs.One, +e3: Rs.One, +e4: Rs.One, +e5: Rs.One, +e6: Rs.One, +e7: Rs.One, +b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +me: U32, +lk: Nat, +cl: U32, +nd: U32, +sh: U32, +z: U32,
-  +a: Nat, +a0: Nat, +x: U32, +tp: U32, +en: U32, +ud: U32, +al: U32, +st: U32, +lm: U32, +ba: U32, +ri: U32, +ent: U32, +sz: Nat, +big: Rs.Big(bs, sz), +f30: {N.fits(Nu.n30(), sz) == True{} : Bool}, +le: Gc.Le(a0, a), +f: Kn.Fine(Kn.At{n, us, vs, cs, bs}), +pl: Sc.Places(bs, Gr.U(lk)), +fa: Sc.Far(Gr.U(lk)), +lks: Rl.Links(lk),
+  +a: Nat, +a0: Nat, +x: U32, +tp: U32, +en: U32, +ud: U32, +al: U32, +st: U32, +lm: U32, +ba: U32, +ri: U32, +ent: U32, +sz: Nat, +big: Rs.Big(bs, sz), +f30: {N.fits(Nu.n30(), sz) == True{} : Bool}, +le: Gc.Le(a0, a), +l3: Gc.Le(Rs.All.end(Eight(e0, e1, e2, e3, e4, e5, e6, e7), a), Nat.add(48n, a0)), +f: Kn.Fine(Kn.At{n, us, vs, cs, bs}), +pl: Sc.Places(bs, Gr.U(lk)), +fa: Sc.Far(Gr.U(lk)), +lks: Rl.Links(lk),
   +hl: Sc.Links(Kn.At{n, us, vs, cs, bs}, me, Gr.U(lk), cl, nd, sh), +hz: Sc.Sized(cl, z), +e1r: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.Ripe()), ri), +e2r: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.Ent()), ent), +h54: Sc.Now(cs, bs, 54, ba), +hr: Sc.Regs(cs, bs, S.Bytes(a), x, tp, en, ud, al, st, lm),
   +sl: Rs.Slots(Eight(e0, e1, e2, e3, e4, e5, e6, e7), 0, Gr.U(lk), bs, a, sz), fo: Rs.Found(Eight(e0, e1, e2, e3, e4, e5, e6, e7), 0, ri, ent, ba, cs, bs, a0),
   an: Sc.Answers(b, q, g, t, m, b3, b0, me, nd, sh, S.Bytes(Rs.All.end(Eight(e0, e1, e2, e3, e4, e5, e6, e7), a)), x, tp, en, al, st, lm, Sc.Bytes(me, z))) ->
@@ -176,7 +176,7 @@ def shows(+e0: Rs.One, +e1: Rs.One, +e2: Rs.One, +e3: Rs.One, +e4: Rs.One, +e5: 
   +i16 = place16(bs, rel, pl)
   +t1 = there(es, rel, 0, a, cs, bs, sz, big, f30, i16, sl, th)
   +ok1 = ok(es, ba, 0, us, okv)
-  Kn.seq(G.Each(~(i => G.Record(i)), G.Entries(), 0), G.Seq(G.Show(), Last.code()), n, vs, bs, us, cs, us1, cs1, end, Rs.all(es, n, us, vs, cs, bs, rel, 0, ri, ent, ba, a, a0, sz, big, f30, i16, le, (rm, (okv, th)), rel.of(n, us, vs, cs, bs, me, rel, cl, nd, sh, hl), e1r, e2r, h16.of(cs, bs, S.Bytes(a), x, tp, en, ud, al, st, lm, hr), h54, sl, fo),
+  Kn.seq(G.Each(~(i => G.Record(i)), G.Entries(), 0), G.Seq(G.Show(), Last.code()), n, vs, bs, us, cs, us1, cs1, end, Rs.all(es, n, us, vs, cs, bs, rel, 0, ri, ent, ba, a, a0, sz, big, f30, i16, le, l3, (rm, (okv, th)), rel.of(n, us, vs, cs, bs, me, rel, cl, nd, sh, hl), e1r, e2r, h16.of(cs, bs, S.Bytes(a), x, tp, en, ud, al, st, lm, hr), h54, sl, fo),
     Kn.seq(G.Show(), Last.code(), n, vs, bs, us1, cs1, us2, cs2, end,
       Sc.show(b, q, g, t, m, b3, b0, n, us1, vs, cs1, bs, me, rel, cl, nd, sh, z, p, x, tp, en, ud, al, st, lm, (rm, (ok1, t1)), pl, fa, links(es, n, us, vs, cs, bs, ba, me, lk, a, cl, nd, sh, lks, {==}, hl), hz, regs(es, rel, 0, a, cs, bs, sz, x, tp, en, ud, al, st, lm, sl, hr), an),
       last(n, us2, vs, cs2, bs, ent, (rm, (shown.ok(b, q, p, tp, nb, us1, ok1), Ss.shown.there(b, q, g, t, m, b3, b0, rel, p, tp, st, lm, nb, cs1, bs, pl, t1))), ripe(b, q, n, us1, vs, cs1, cs2, bs, p, tp, nb, ent, var(es, n, us, vs, cs, cs1, bs, ba, 0, G.Ent(), ent, {==}, e2r)))))

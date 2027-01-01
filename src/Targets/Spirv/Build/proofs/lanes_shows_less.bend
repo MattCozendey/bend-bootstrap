@@ -77,6 +77,8 @@ def Ms() -> Data:
 import ./lanes_shows_short.bend as Ss2
 import ./lanes_told_slice.bend as Is
 import ./lanes_shows_late.bend as La
+import ./lanes_shows_many.bend as My
+import ./lanes_save_sees.bend as Sv
 import ./lanes_shows_tail.bend as Ta
 
 # Nothing comes
@@ -132,22 +134,41 @@ def bound(+n: U32, +vs: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +r: Lv.Ran(Pe.End
       Inr{(f, (Equal.trans(Mu(), Me.At(U32, vs, G.Fc(), 0), Me.At(U32, ws, G.Fc(), 0), Some{Gr.U(f)}, Equal.sym(Mu(), Me.At(U32, ws, G.Fc(), 0), Me.At(U32, vs, G.Fc(), 0), q), e), le))}
 
 # the link short of the first lane, before the write
-def was.at(+two: Nat, +x: U32, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), +sm: Sw.Small(two), +lo: Gc.Le(64n, i), h: Fin(0n, two, vs, v, i, t, ws, us), +e: S.Link.is(v, two, G.At.short(), x)) -> S.Link.is(us, two, G.At.short(), x):
+def was.at(+two: Nat, +j: Nat, +hj: Gc.Le(1n+j, 128n), +li: {Nat.is_lt(U32.to_nat(Gr.U(j)), 128n) == True{} : Bool}, +ot: Sv.Other(Gr.U(j)), +x: U32, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), +sm: Sw.Small(two), +lo: Gc.Le(64n, i), h: Fin(0n, two, vs, v, i, t, ws, us), +e: S.Link.is(v, two, Gr.U(j), x)) -> S.Link.is(us, two, Gr.U(j), x):
   match sm h:
     case Tuple{_, +f30} Tuple{+p, Tuple{+g, Tuple{Tuple{+tp, Tuple{+wi, +tg}}, Tuple{Tuple{Tuple{_, +sl}, _}, +wo}}}}:
       +y = {So.Out(two, ws, Ed.Last(p, g, t, i, v)) : Bs()}
-      Equal.trans(Mu(), S.Link(us, two, 89), S.Link(y, two, 89), Some{x}, Equal.sym(Mu(), S.Link(y, two, 89), S.Link(us, two, 89), Gs.seen(y, us, two, 89, {==}, wo)),
-        Equal.trans(Mu(), S.Link(y, two, 89), S.Link(v, two, 89), Some{x}, Ed.link.of(two, ws, t, i, p, g, v, 89n, {==}, Wd.other(89n, Inr{{==}}), lo, sl, tp, tg, wi, f30), e))
+      Equal.trans(Mu(), S.Link(us, two, Gr.U(j)), S.Link(y, two, Gr.U(j)), Some{x}, Equal.sym(Mu(), S.Link(y, two, Gr.U(j)), S.Link(us, two, Gr.U(j)), Gs.seen(y, us, two, Gr.U(j), li, wo)),
+        Equal.trans(Mu(), S.Link(y, two, Gr.U(j)), S.Link(v, two, Gr.U(j)), Some{x}, Ed.link.of(two, ws, t, i, p, g, v, j, hj, ot, lo, sl, tp, tg, wi, f30), e))
 
 def was(l: Nat, li: Bool, +two: Nat, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), +sm: Sw.Small(two), +sz: So.Sized(two, v), +lo: Gc.Le(64n, i), h: Fin(l, two, vs, v, i, t, ws, us), e: Ak.Zero(li, two, v)) -> Jn.Was(l, li, two, us):
   match l li h e:
     case 0n True{} h e:
-      was.at(two, 0, vs, v, i, t, ws, us, sm, lo, h, e)
+      was.at(two, 89n, {==}, {==}, Wd.other(89n, Inr{{==}}), 0, vs, v, i, t, ws, us, sm, lo, h, e)
     case 0n False{} h _:
-      (Pw.Val(Me.Read(v, 0, U32.add(Ko.Rel(two), 89))), was.at(two, Pw.Val(Me.Read(v, 0, U32.add(Ko.Rel(two), 89))), vs, v, i, t, ws, us, sm, lo, h, Pw.read.some(v, 0, U32.add(Ko.Rel(two), 89), So.link.at(two, v, 89n, sz, {==}))))
+      (Pw.Val(Me.Read(v, 0, U32.add(Ko.Rel(two), 89))), was.at(two, 89n, {==}, {==}, Wd.other(89n, Inr{{==}}), Pw.Val(Me.Read(v, 0, U32.add(Ko.Rel(two), 89))), vs, v, i, t, ws, us, sm, lo, h, Pw.read.some(v, 0, U32.add(Ko.Rel(two), 89), So.link.at(two, v, 89n, sz, {==}))))
     case 1n+_ True{} _ _:
       Unit{}
     case 1n+_ False{} _ _:
+      Unit{}
+
+def view(+vs: Vs(), +v: Bs(), +bs: Bs(), +start: U32, +size: Nat, se: V.Sees(vs, v, bs, start, size)) -> Sc.View(v, bs, start, size):
+  match se:
+    case Tuple{_, Tuple{_, w}}:
+      w
+
+def words(+h: L.Here, +z: Me.St, va: Lc.Lane.vars(h, z)) -> Gc.And(L.Stays(L.Words.code(L.Here.l(h)), L.Here.n(h), z), L.Wants(L.Here.l(h), L.Here.two(h), z)):
+  match va:
+    case Tuple{Tuple{Tuple{_, Tuple{wo, _}}, _}, Tuple{wn, _}}:
+      (wo, wn)
+
+# the lane asks for a turn soon, so the first lane has the mode many
+def many(l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +v: Bs(), +bs: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), +sm: Sw.Small(two), +lo: Gc.Le(64n, i), +rm: Lt.Room(vs), se: V.Sees(vs, v, bs, Ko.Start(l, two), Ko.Size(two)), pl: En.Placed(l, two, b, vs), h: Fin(l, two, vs, v, i, t, ws, us), ww: Gc.And(L.Stays(L.Words.code(l), Gr.U(l), Me.St{vs, bs}), L.Wants(l, two, Me.St{vs, bs})), ak: Ak.Asks(Gr.U(l), vs, bs)) -> R.Many(l, two, us):
+  match l se pl h ww ak:
+    case 0n se pl h Tuple{wo, wn} ak:
+      +m = My.many(two, b, vs, bs, rm, pl, wo, wn, ak)
+      was.at(two, 49n, {==}, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), G.Mode.many(), vs, v, i, t, ws, us, sm, lo, h, Equal.trans(Mu(), S.Link(v, two, 49), S.Link(bs, two, 49), Some{G.Mode.many()}, Gs.seen(v, bs, two, 49, {==}, view(vs, v, bs, Ko.Start(0n, two), Ko.Size(two), se)), m))
+    case 1n+_ _ _ _ _ _:
       Unit{}
 
 def memory(+n: U32, +vs: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +xs: Vs(), +us: Bs(), +r: Lv.Ran(Pe.End(), n, vs, bs, ws, cs), +rs: {L.Does(L.Save.code(), n, Me.St{ws, cs}) == Some{Me.St{xs, us}} : Ms()}, +m: Re.Memory.fits(us)) -> Re.Memory.fits(bs):
@@ -180,8 +201,8 @@ def arm(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +d: M
     case Tuple{Tuple{+se, Tuple{+sz, +sm}}, _} Inl{+z}:
       +two = N.Prog.two(g)
       quiet(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), vs, bs, bd, Sq.still(Gr.U(l), vs, v, bs, Ko.Start(l, two), Ko.Size(two), se, ak, z), (((va, bu), (lk, (sl, (c, (he, lc))))), (Me.St{ws, cs}, (rq, (Me.St{xs, us}, (rs, op))))))
-    case Tuple{Tuple{+se, Tuple{+sz, +sm}}, Tuple{_, Tuple{Tuple{+lo, _}, _}}} Inr{Tuple{+li, Tuple{+rd, +zr}}}:
+    case Tuple{Tuple{+se, Tuple{+sz, +sm}}, Tuple{Tuple{+rm, +pl}, Tuple{Tuple{+lo, _}, _}}} Inr{Tuple{+li, Tuple{+rd, +zr}}}:
       +two = N.Prog.two(g)
       +r = run(l, two, b, vs, bs, ws, cs, e)
-      Ss2.told(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, li, b, c, i, t, vs, v, bs, ws, us, bd, low(l, two, b, vs, bs, ws, cs, e), he, lc, ht, va, bu, lk, sl, bound(Gr.U(l), vs, bs, ws, cs, r, Lq.looks.again(Lc.After.code(), Gr.U(l), vs, bs, lk), fw), ro, mu, memory(Gr.U(l), vs, bs, ws, cs, xs, us, r, rs, mu), fi, was(l, li, two, vs, v, i, t, ws, us, sm, sz, lo, en, zr),
+      Ss2.told(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, li, b, c, i, t, vs, v, bs, ws, us, bd, low(l, two, b, vs, bs, ws, cs, e), he, lc, ht, va, bu, lk, sl, bound(Gr.U(l), vs, bs, ws, cs, r, Lq.looks.again(Lc.After.code(), Gr.U(l), vs, bs, lk), fw), ro, mu, memory(Gr.U(l), vs, bs, ws, cs, xs, us, r, rs, mu), fi, was(l, li, two, vs, v, i, t, ws, us, sm, sz, lo, en, zr), many(l, two, b, vs, v, bs, i, t, ws, us, sm, lo, rm, se, pl, en, words(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}, va), ak),
         Pi.pair(Lc.Due.code(), l, two, b, Ak.Num(li), c, i, t, vs, v, bs, ws, cs, xs, us, Wt.tells(li), {==}, {==}, fw, e, fail(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}, va), he, lc, rq, rs, rd, ht), op)

@@ -57,15 +57,16 @@ def halted(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Mayb
 # On the way back
 # ---------------
 
-def walk.seen(+ix: Maybe<&2, N.Far>, +g: N.Prog, +e: U32, +c: Ss.Call, +ks: S.Cells, +s: S.Space, +i: Bool, +r: Bool, +v: Mm.Buffers, +cs: Mm.Buffers, a1: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), a2: S.Link.is(v, N.Prog.two(g), 17, S.Doing(0n, None{})), a3: N.Own.place(None{}, v, N.Prog.two(g)), a4: N.Ready.of(v, N.Prog.two(g), None{}, Nil{}, Nil{}), a5: N.Lane.comes.far(ix, g, 0n, None{}, c, Nil{}, ks, s, v), z: Q.Seen(i, r, 0n, N.Prog.two(g), v, cs)) -> N.Root.walk.far(ix, g, e, c, ks, s, cs):
+def walk.seen(+ix: Maybe<&2, N.Far>, +g: N.Prog, +e: U32, +c: Ss.Call, +ks: S.Cells, +s: S.Space, +l: Nat, +r: Bool, +bs: Mm.Buffers, +v: Mm.Buffers, +cs: Mm.Buffers, +vw: S.View.of(bs, 0n, N.Prog.two(g), v), +n: A.Ended(l, r, N.Prog.two(g), bs, cs), a1: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), a2: S.Link.is(v, N.Prog.two(g), 17, S.Doing(0n, None{})), a3: N.Own.place(None{}, v, N.Prog.two(g)), a4: N.Ready.of(v, N.Prog.two(g), None{}, Nil{}, Nil{}), a5: N.Lane.comes.far(ix, g, 0n, None{}, c, Nil{}, ks, s, v), z: Q.Seen(Nat.is_eq(0n, l), r, 0n, N.Prog.two(g), v, cs)) -> N.Root.walk.far(ix, g, e, c, ks, s, cs):
   match z:
     case (+u, (+uw, +m)):
-      (u, (uw, (Q.link(i, r, N.Prog.two(g), v, u, 47n, e, m, {==}, {==}, a1), ((Q.link(i, r, N.Prog.two(g), v, u, 17n, S.Doing(0n, None{}), m, {==}, {==}, a2), (L.place(None{}, i, r, N.Prog.two(g), v, u, m, a3), L.ready(i, r, N.Prog.two(g), v, u, None{}, Nil{}, Nil{}, m, a4))), T.comes(g, ix, 0n, None{}, c, Nil{}, ks, s, i, r, v, u, m, a5)))))
+      +i = Nat.is_eq(0n, l)
+      (u, (uw, (Q.link(i, r, N.Prog.two(g), v, u, 47n, e, m, {==}, {==}, a1), ((Q.link(i, r, N.Prog.two(g), v, u, 17n, S.Doing(0n, None{}), m, {==}, {==}, a2), (L.place(None{}, i, r, N.Prog.two(g), v, u, m, a3), L.ready(i, r, N.Prog.two(g), v, u, None{}, Nil{}, Nil{}, m, a4))), T.comes(g, ix, 0n, None{}, c, Nil{}, ks, s, i, r, v, u, m, Q.wish.view(0n, l, r, N.Prog.two(g), bs, cs, v, u, vw, uw, A.near(l, r, N.Prog.two(g), bs, cs, n)), a5)))))
 
 def walk(+ix: Maybe<&2, N.Far>, +g: N.Prog, +e: U32, +c: Ss.Call, +ks: S.Cells, +s: S.Space, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), h: N.Root.walk.far(ix, g, e, c, ks, s, bs)) -> N.Root.walk.far(ix, g, e, c, ks, s, cs):
   match h:
     case (+v, (+vw, (a1, ((a2, (a3, a4)), a5)))):
-      walk.seen(ix, g, e, c, ks, s, Nat.is_eq(0n, l), r, v, cs, a1, a2, a3, a4, a5, A.seen(l, r, N.Prog.two(g), bs, cs, n, 0n, v, {==}, vw))
+      walk.seen(ix, g, e, c, ks, s, l, r, bs, v, cs, vw, n, a1, a2, a3, a4, a5, A.seen(l, r, N.Prog.two(g), bs, cs, n, 0n, v, {==}, vw))
 
 def aside(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +e: U32, +c: Ss.Call, +b: Nat, +l: Nat, +r: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), h: N.Root.aside.far(ix, g, q, e, c, b, bs)) -> N.Root.aside.far(ix, g, q, e, c, b, cs):
   match h:
