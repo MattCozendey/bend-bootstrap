@@ -1,4 +1,5 @@
 import Base
+import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
@@ -171,3 +172,19 @@ def Says(as: Tr.Acts(), +old: Nat, +waits: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +
     case Con{+a, +rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), Is.more(rest), waits, q, two, d, v, d1, u),
         Gc.And(Places.same(ps, v, u), Hp.Ex(Bool, b => Gc.And(Waits(a, waits, v, u, b), Says(rest, Nat.sub(old, 1n), b, q, ps, two, d1, u)))))))))
+
+# The watched words
+# -----------------
+
+# The watched words from a on hold the trees zs, in the memory of the lane and the shown cells: as S.Watched.at. Lane.tight does not say it, since there a word may hold a tree in any place where the lane does not write
+def Watch.holds(zs: Gc.Tree, +m: Bl.Words(), +y: S.Lay, +shown: Bl.Spots(), +a: Nat) -> Data:
+  match zs:
+    case Gc.Tree.con{x, rest}:
+      Gc.And(S.Holds(m, y, shown, x, Nt.Mem.get(m, a)), Watch.holds(rest, m, y, shown, 1n+a))
+    case _:
+      Unit
+
+def Cells.shown(cs: S.Cells) -> Bl.Spots():
+  match cs:
+    case S.Cells{_, shown, _, _}:
+      shown

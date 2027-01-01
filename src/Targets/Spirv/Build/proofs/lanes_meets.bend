@@ -25,6 +25,7 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_block.bend as Bl
 import ./lanes_turns.bend as Tu
+import ./lanes_says.bend as Sy
 import ./lanes_track.bend as Tr
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
@@ -96,24 +97,11 @@ def Blocks(n: Nat, +bs: S.Blocks(), +a: Pose, +b: Pose) -> Data:
 # The next call
 # -------------
 
-# The watched words from a on hold the trees zs, in the memory of the lane and the shown cells: as S.Watched.at. Lane.tight does not say it, since there a word may hold a tree in any place where the lane does not write
-def Watch.holds(zs: Gc.Tree, +m: Bl.Words(), +y: S.Lay, +shown: Bl.Spots(), +a: Nat) -> Data:
-  match zs:
-    case Gc.Tree.con{x, rest}:
-      Gc.And(S.Holds(m, y, shown, x, Nt.Mem.get(m, a)), Watch.holds(rest, m, y, shown, 1n+a))
-    case _:
-      Unit
-
-def Cells.shown(cs: S.Cells) -> Bl.Spots():
-  match cs:
-    case S.Cells{_, shown, _, _}:
-      shown
-
 # as Tu.Stands, for some place, some words and some engine: the lane is at the call of a, with the machine z and the slice v
 def Here(+g: N.Prog, +x: Ss.Fix, +l: Nat, a: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells) -> Data:
   match a:
     case Pose{+c, +w, +m, +s, +zs}:
-      Gc.And({S.Cells.mem(cs) == m : Bl.Words()}, Gc.And(Watch.holds(zs, S.Cells.mem(cs), S.Space.lay(s), Cells.shown(cs), S.Space.watch(s, 0n)), Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Hp.Ex(Bl.Where, p => Hp.Ex(Hp.Eng, e => Hp.Ex(Bl.Words(), ws => Hp.Ex(Ss.Go, o => Gc.And({w == N.Call.word(c, ws) : Nt.Wd}, Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o)))))))))
+      Gc.And({S.Cells.mem(cs) == m : Bl.Words()}, Gc.And(Sy.Watch.holds(zs, S.Cells.mem(cs), S.Space.lay(s), Sy.Cells.shown(cs), S.Space.watch(s, 0n)), Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Hp.Ex(Bl.Where, p => Hp.Ex(Hp.Eng, e => Hp.Ex(Bl.Words(), ws => Hp.Ex(Ss.Go, o => Gc.And({w == N.Call.word(c, ws) : Nt.Wd}, Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o)))))))))
 
 # The lane is at the call of a: the machine z and the slice u. The memory of a is that of now. hs: the forks that it pushed since the call before, which all wait at this one. The places of others are as they were in cs
 def At(+g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, a: Pose, +z: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs()) -> Data:

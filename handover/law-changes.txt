@@ -201,6 +201,12 @@ I6 Answers and Granted of lanes_follow.bend, what the host puts on a way (Hosted
     new  the program asked for pages: that word is q, or it stays. The memory has more pages than before: the word 34 is q, or the program asked for the memory and the word stays
     Why  the first module has no Owner.start. Behind its question for p + y pages the word 34 is still p, until Grow.put writes it in the next turn (E1, Pages.asked). Run: p = 1, y = 1, q = 2: v has 34 = 1, 0 = 4, 3 = 1, 4 = 1; w has 34 = 1, 4 = 2 and
          2 pages. N.Break.puts holds, the old Answers does not.
+I7 Turns.law (Given, a premise, and Arrives, what it gives, in lanes_turns.bend): ONE MORE PREMISE, AND THE SAME IS SAID AT THE NEXT CALL. Ways.law does not change: it says nothing of trees.
+    old  the watched words hold their trees in places where the lane does not write (Lane.tight): the shown cells, the notes and the spaces of the others
+    new  also Watch.holds: at the call c the watched words hold the trees zs in the shown cells. Arrives says it at the call d for those that the lane still has, Lc.take(i, zs), with the memory and the space of d
+    Why  who leaves a call must know that a watched tree is in the shown cells (Here of lanes_meets.bend). Lane.tight also holds when it lies in a note or in the space of another lane.
+    Def  Watch.holds and Cells.shown are in lanes_says.bend now, out of lanes_meets.bend with the same text.
+    Not proven: as all of Turns.law.
 J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/proofs/lanes_now.bend, lanes_lane.bend, lanes_lane_call.bend, lanes_fewer_state.bend)
  J1 Mid.off, Open.off, Off.with, But.off: MORE IS SAID of the program. Root.new and Halts.at have the same text: at the end of a dispatch and in a stop nothing changes.
     old  ... Root.new.far(i, g, q, r, e, a, bs) ...                        (it does not name the cells cs that the other lanes work on)
