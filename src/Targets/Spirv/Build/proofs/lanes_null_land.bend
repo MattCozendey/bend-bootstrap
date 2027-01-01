@@ -375,6 +375,12 @@ def sound.of(+h: Lane.Here, +y: Me.St, k: Lane.Knows(h, y)) -> Lane.Sound(Lane.H
     case (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (a, _))))))))))):
       a
 
+# the same of a lane on its way back
+def sound.back(+h: Lane.Here, +y: Me.St, k: Lane.Knows.back(h, y)) -> Lane.Sound(Lane.Here.n(h), y):
+  match k:
+    case (_, (_, (_, (_, (_, (_, (_, (_, (_, (a, _)))))))))):
+      a
+
 def both.of(+h: Lane.Here, +y: Me.St, k: Lane.Knows(h, y)) -> Gc.And(Lane.Known(h, y), Lane.Stays(Lane.Lo.code(Lane.Here.l(h)), Lane.Here.n(h), y)):
   match k:
     case (a, (b, _)):
@@ -403,7 +409,7 @@ def lands.lies(+v: Cn.Cells(), +h: Lane.Here, +y: Me.St, +z: Me.St, +b: S.All, +
     case Inr{Inl{Tuple{_, +n}}}:
       new.lies(v, h, y, z, b, i, True{}, wi, first.fresh(Lane.Here.l(h), i, Cd.St.vs(y), Cd.St.bs(y), El.fresh(Lane.Here.l(h), i, walked.of(h, y, z, b, i, n))), n)
     case Inr{Inr{Inl{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, kn}}}}, n}}}}:
-      new.lies(v, h, y, z, b, i, False{}, wi, first.sound(Lane.Here.l(h), i, Cd.St.vs(y), Cd.St.bs(y), sound.of(h, y, kn)), n)
+      new.lies(v, h, y, z, b, i, False{}, wi, first.sound(Lane.Here.l(h), i, Cd.St.vs(y), Cd.St.bs(y), sound.back(h, y, kn)), n)
     case Inr{Inr{Inr{Tuple{Tuple{o, Tuple{_, Tuple{_, Tuple{_, Tuple{kn, _}}}}}, n}}}}:
       left.lies(v, h, y, z, b, i, wi, helper.only(Lane.Here.l(h), N.Lane.link(Cd.St.bs(y), Lane.Here.two(h), Lane.Here.l(h), 17, 1), o), both.of(h, y, kn), n)
 
