@@ -723,6 +723,14 @@ T12 Counted of lanes_done_parts.bend, so the form Way of the four laws behind Do
     Why  The module of many lanes may take over on the way, in the mode new. The first lane looks for forks at its first jump with a frame at the depth 1 (Learn of Machine/group.bend). There the mode becomes none, and Top writes 24 where 0 was (the word of the cap, X13).
          A collection that comes later in the same way reads that word (Rt.alloc calls Rt.tidy). Then the real lane is not beside the way any more.
     True because (read, not proven)  Turn.out runs at the depth 0. Rt.alloc has no jump of its own, and what it calls is deeper. Rt.done and Rt.output give the status as the last word. Rt.run and Rt.input give a list. Only Rt.turn gives the bottom frame, and that jump goes to the first call.
+T14 N.Calm (lanes_now.bend), the clause of a lane at a call (N.Call.at, so N.Prog.calls, B.Arrives and the state of the lanes) and of a lane that loads a call (N.Loads.keep): LESS IS SAID.
+    old  the words 0, 1 and 5 of control are 0
+    new  the words 0 and 5 are 0. The word 1 may be any
+    Why  In the module of many lanes the word 1 is 1 (Kept of lanes_x2_laws.bend), no turn writes it (not.one of Machine/proofs/like_turn.bend), and N.Served says that no host step of the way does. Two counterexamples, both by reading:
+         B.Road, so Done.law: B.Came(v) has a way from a place with Calm to v, so the word 1 of v is 0, and the road of the second module came to no call.
+         N.Status.first, so N.Works.now and Works.law: the first lane asks for pages for its program among many lanes. Its words 0 to 4 are those of the walk, which began with Calm, so 1 == 0.
+    Who needs the word 1: only the step of the model. slice of lanes_link.bend takes "the word 1 is 0" as a premise of its own now. A way that begins in the module of many lanes begins with 0 put into that word, as M of lanes_follow_start.bend does.
+    Repaired: lanes_link (slice and first), lanes_next_moved (its Control now says that the word 1 is the same on both sides), lanes_next_joined, lanes_shows_call, lanes_loads_turns, lanes_home_keep, and the closed states lanes_arrives_real, lanes_home_real, lanes_real_offer, lanes_sure_real.
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
@@ -1277,6 +1285,11 @@ J54 Leads.law(q), Heads.law(q), Trap.law(q) and Puts.law(q) of src/Targets/Spirv
     Why  The limit counts from the old space of the layout (Gc.Full.most), a collection counts from that of the lane. With an old space that starts 1000 words later, a collection that keeps u words sets full to 1000 words more than the limit counts for u: for u near l this is over Full.most (handover/worker/limit_false.txt).
          The good values are not shown to be necessary: the run of Native asks for them (Called of lane_collect.bend and Turns with the trees of the call).
     Who shows it  limit of lanes_solo_result.bend: N.Rested is in Space of lanes_solo_call.bend, the good values are in Here of lanes_meets.bend (7 and 69 found, 0 refused).
+L3 Keeps.law again (Way of src/Targets/Spirv/Build/proofs/lanes_limit.bend; inner, open law, proofs only): THE TEXT OF L2 WAS STILL FALSE.
+    old  the steps of the lane from c to d (Tr.Track)
+    new  the same, and each turn of them is one of this run of the program (Ov.Ups of lanes_over_run.bend: behind a turn the machine is in its call, or on its way to the end of the run)
+    Why  The run may end on the way, the host gives the next input, and the lane comes to a call of the next run. Limited speaks of the run from s only, and the next one may have more words alive: with l = 100 and 1000 words in the next run full is 330204 behind a collection, and the limit allows 328914 (handover/worker/limit_false.txt).
+    Who shows it  limit of lanes_solo_result.bend: its way is that of Know (Tr.In) and one turn more, to the call d (7 and 77 found, 0 refused).
 X2 1 Alone.run of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Want.alone in the premise of Ways.law and Ways.hops.law, and Alone.run of lanes_turns.bend, so Near.call and Near.end, which Goes.law and the laws beside it get (proofs only; the program and the frozen laws did not change; the main agent said yes): THE WAY OVER THE COLLECTOR SAYS MORE.
     old  a function g of fns may come behind f, when f has the number of a collector: f == Rt.collect(len(us) - 2)
     new  Tw.Asked (lane_twice.bend): f is the collector for the words ws and has the code of it, and us is ws, then one word, then hdr{0, g}. In lanes_ways.bend ws has one word at least
@@ -1342,3 +1355,9 @@ J57 Jumped of src/Targets/Spirv/Build/proofs/lanes_behind_jump.bend, Came of lan
     new  Aims alone: its values lie in these words
     Why  The turn is a sure jump there, so the first case is empty. Puts.law does not see the turn of the walk and could not rule it out
     Who shows it  LEMMA sure of lanes_behind_aims.bend, in jumped.met
+ J54 M.Answered of src/Targets/Spirv/Build/proofs/lanes_main.bend, a clause of M.Ready (a premise of Start.law and of the laws of a dispatch; proofs only; the program and the frozen laws did not change; the main agent said yes): THE PREMISE SAYS MORE.
+    old  the first lane waits for no memory (the mode is not asked, and At.short is not 2), or the host has said the pages of the memory (N.Pages.said)
+    new  the same, and in the second case too it waits for one thing only: the mode is not asked, or At.short is not 2
+    Why  The old text let both be there together. Then Owner.start refuses the pieces, asks again for a word of its own, and takes its own question in the word 4 for the answer of the host: it writes a wrong count of the pages, so N.Counted is false behind it.
+         Way.at(Way.owner{}) was false with it. The counterexample is lanes_owner_short.bend (the old text is Was there; with the new one these words are no state). That no other clause of the state names At.short there is by reading.
+    Who shows it  the host: lanes_host.answered.of, from N.Question.now, which always said this (Cases). The readers lanes_asks.due and lanes_starts.due only skip it.

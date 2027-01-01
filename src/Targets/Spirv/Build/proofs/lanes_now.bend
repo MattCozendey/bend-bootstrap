@@ -637,9 +637,9 @@ def Bare(l: Nat, +m: List<&2, Nt.Wd>) -> Data:
     case 1n+_:
       Ho.Flat.none(m)
 
-# no question is open, and no answer is left. In a slice the word 5 may have another value then, that is for the host (Owner.end of ../../Machine/group.bend): no turn reads it, so the walk may start without it
+# no question is open, and no answer is left. In a slice the word 5 may have another value then, that is for the host (Owner.end of ../../Machine/group.bend): no turn reads it, so the walk may start without it. The word 1 may be any: in the module of many lanes it is 1, and no turn writes it
 def Calm(+v: Mm.Buffers) -> Data:
-  Gc.And(S.Control.is(v, 0, 0), Gc.And(S.Control.is(v, 1, 0), S.Control.is(v, 5, 0)))
+  Gc.And(S.Control.is(v, 0, 0), S.Control.is(v, 5, 0))
 
 # as S.Call.at, with the marks of the headers in the memory. w: the word of the frames
 # the most pages that a memory may have

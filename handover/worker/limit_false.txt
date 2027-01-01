@@ -31,3 +31,10 @@ STATE   l = 100, Full.most = 328914. s1 has old = 264168 (1000 later), lim = 262
         and the memory reaches far behind. Em.Free(x, s1) holds. The call c has one tree of 99 words that starts at old.
 WAY     The turn collects. u >= 99, so full' = 264168 + 99 + 49 + 65536 = 329852 > 328914. The lane stands at c again: Em.Free(x, s2) does not hold.
 MEND    Way asks N.Rested(layout, None, 0, 0, s1). It is law change L2 of handover/law-changes.txt.
+
+THIRD COUNTEREXAMPLE, after L2: the next run of the program
+WHY     Way let the lane make any steps. Bo.Limited says how many words live in the run from s. Behind the end of that run (Rt.output, the return at the depth 1, the code of Turn.out) the host may give the next
+        input, and the lane runs the program again, in the same memory and with the same Fix.
+STATE   l = 100, Full.most = 328914. The run from s holds 100 words at most. c is one of its calls. The next run makes a list of 1000 words and collects; d is its next call.
+WAY     c, the end of the run, the answer of the host, the next run, the collection, d. full = 263168 + 1000 + 500 + 65536 = 330204 > 328914.
+MEND    Way asks Ov.Ups of the steps. It is law change L3 of handover/law-changes.txt.
