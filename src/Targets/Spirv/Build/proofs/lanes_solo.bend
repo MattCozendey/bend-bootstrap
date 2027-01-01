@@ -30,6 +30,7 @@ import ./lanes_boots.bend as B
 import ./lanes_track.bend as Tk
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as Bh
+import ./lanes_control_zero.bend as Ze
 
 # Between two steps
 # -----------------
@@ -164,13 +165,33 @@ def Begins.if(start: Bool, +k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: F
     case False{}:
       Empty
 
+# Between two dispatches before the lanes begin. Only the first module runs then, and it does not ask in Wait.end: so the answer and the word 1 stay, and nothing comes behind the end of control
+def Early.near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Type:
+  Gc.And(Near(True{}, two, v, u), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>}) & (Ze.Zeros(v) -> Ze.Zeros(u))
+
+# with the status 0 less stays: near.keep says it of any keep
+def low.keep(+keep: Bool, -C: Data, h: Gc.Alt({True{} == False{} : Bool}, C)) -> Gc.Alt({keep == False{} : Bool}, C):
+  match h:
+    case Inl{e}:
+      K.ft(Gc.Alt({keep == False{} : Bool}, C), e)
+    case Inr{x}:
+      Inr{x}
+
+def near.keep(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, n: Near(True{}, two, v, u)) -> Near(keep, two, v, u):
+  (a, (k, r)) = n
+  (a, (low.keep(keep, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1))), k), r))
+
+def early.near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, n: Early.near(two, v, u)) -> Near(keep, two, v, u):
+  ((a, _), _) = n
+  near.keep(keep, two, v, u, a)
+
 # WITHIN k STEPS a Way begins, or the first module comes to the next first call with the word still 0, or the run ends. v: the buffers as they are, and not a slice of them: control may be shorter than one slice at the start of the program
 def Early(k: Nat, +start: Bool, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      Either<Begins.if(start, 1n+p, d, g, fx, s, keep, o, xs, z, v), (Gc.And(S.Control.is(v, G.Wait.wide(), 0), S.Placed(z)) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
+      Either<Begins.if(start, 1n+p, d, g, fx, s, keep, o, xs, z, v), (Gc.And(S.Control.is(v, G.Wait.wide(), 0), S.Placed(z)) & (@+u: Mm.Buffers -> Early.near(N.Prog.two(g), v, u) ->
         Early.at(keep2 => o2 => ys => y => w => Early(p, start, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o)))>
 
 # The start of the lanes

@@ -61,7 +61,7 @@ def plain.zones(+o: Ma.Op, +w: P.More, +b: Bool, +k: Nat, +m: Bool, +two: Nat, +
   +ok: Tz.Fair(o, G.Group.op(o), b, m, Kn.Fact.none{}, Tz.Plain.side(), Tz.Zones(b, P.More.zones(w))), +h: P.More.may(w, two, fp, alt, pd, pe)) -> P.Puts(Sq.Of(Tz.Rest(), 0, 0, xs, u), two, b, k):
   +ss = {St.Syms(two, fp, alt, pd, pe, 0, 0) : Vs()}
   P.zones(Sq.Of(Tz.Rest(), 0, 0, xs, u), w, two, b, k, fp, alt, pd, pe, 0, 0, nu, h, St.special(Ma.Op.number(o), o, b, Tz.Code.of(m, o), Kn.Fact.none{}, Tz.Plain.side(), Tz.Zones(b, P.More.zones(w)), xs, u, s, ss, ok, e, q, run,
-    (St.vars(b, two, fp, alt, pd, pe, Tz.Code.of(m, o), 0, 0, Kn.Fact.none{}, xs, r, st, Ip.free(xs, ss, Ma.XL(), r, {==})), Unit{}), fars(two, fp, alt, pd, pe, k, 0, 0, nu), St.plain.side(two, fp, alt, pd, pe, 0, 0, u, g)))
+    St.vars(b, two, fp, alt, pd, pe, Tz.Code.of(m, o), 0, 0, Kn.Fact.none{}, xs, u, r, st, Ip.free(xs, ss, Ma.XL(), r, {==})), fars(two, fp, alt, pd, pe, k, 0, 0, nu), St.plain.side(two, fp, alt, pd, pe, 0, 0, u, g)))
 
 def of.jump_one(+b: Bool, +k: Nat, +m: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +xs: Vs(), +u: Mm.Buffers, +s: Me.St, +nu: P.Numbers(two, k, fp, alt), +r: L.Room(xs), +g: {Me.Read(u, 3, 4) == Some{Gr.U(two)} : Mu()}, +t: Me.St, +st: St.Stands(b, two, fp, alt, pd, pe, Tz.Code.of(m, Ma.Op.jump_one{}), xs), +e: {Me.Exp.eval(To.Which(), 0, xs, u) == Some{Ma.Op.number(Ma.Op.jump_one{})} : Mu()}, +run: {Me.Code.run(Tz.Rest(), 0, 0, 0, xs, u) == Some{s} : End()}, h: Mr.Next(Ks.Turn.sw(), Gr.U(two), xs, u, t)) -> P.Puts(Sq.Of(Tz.Rest(), 0, 0, xs, u), two, b, k):
   plain.zones(Ma.Op.jump_one{}, P.More.there{}, b, k, m, two, fp, alt, pd, pe, xs, u, s, nu, r, g, st, e, {==}, run, Tz.at.jump_one(b, m), Gi.jump_one(b, m, two, fp, alt, pd, pe, xs, u, t, r, st, g, fars(two, fp, alt, pd, pe, k, 0, 0, nu), e, h))
@@ -96,7 +96,7 @@ def of.host(+b: Bool, +k: Nat, +m: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U3
 def wrong(+b: Bool, +k: Nat, +m: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32, +xs: Vs(), +u: Mm.Buffers, +s: Me.St, +nu: P.Numbers(two, k, fp, alt), +r: L.Room(xs), +g: {Me.Read(u, 3, 4) == Some{Gr.U(two)} : Mu()}, +st: St.Stands(b, two, fp, alt, pd, pe, 66, xs), +e: {Me.Exp.eval(To.Which(), 0, xs, u) == Some{66} : Mu()}, +run: {Me.Code.run(Tz.Rest(), 0, 0, 0, xs, u) == Some{s} : End()}, +x: U32, +w: U32, +hx: {Me.At(U32, xs, Ma.XL(), 0) == Some{x} : Mu()}, +hw: {Me.Read(u, 3, x) == Some{w} : Mu()}, +n: {U32.is_eq(w, pd) == False{} : Bool}) -> P.Puts(Sq.Of(Tz.Rest(), 0, 0, xs, u), two, b, k):
   +ss = {St.Syms(two, fp, alt, pd, pe, w, x) : Vs()}
   P.zones(Sq.Of(Tz.Rest(), 0, 0, xs, u), P.More.none{}, two, b, k, fp, alt, pd, pe, w, x, nu, Unit{}, St.special(66, Ma.Op.goto_one{}, b, 66, Ik.Sym(16), Tz.Wrong.side(), Tz.Zones(b, Nil{}), xs, u, s, ss, Tz.at.wrong(b), e, {==}, run,
-    (St.vars(b, two, fp, alt, pd, pe, 66, w, x, Ik.Sym(16), xs, r, st, Ip.sym(xs, ss, Ma.XL(), 16, x, hx, {==})), Unit{}), fars(two, fp, alt, pd, pe, k, w, x, nu), St.wrong.side(two, fp, alt, pd, pe, w, x, u, g, hw, n)))
+    St.vars(b, two, fp, alt, pd, pe, 66, w, x, Ik.Sym(16), xs, u, r, st, Ip.sym(xs, ss, Ma.XL(), 16, x, hx, {==})), fars(two, fp, alt, pd, pe, k, w, x, nu), St.wrong.side(two, fp, alt, pd, pe, w, x, u, g, hw, n)))
 
 def test.is(+xs: Vs(), +u: Mm.Buffers, +x: U32, +w: U32, +pd: U32, +hx: {Me.At(U32, xs, Ma.XL(), 0) == Some{x} : Mu()}, +hw: {Me.Read(u, 3, x) == Some{w} : Mu()}, +hd: {Me.At(U32, xs, Ma.PD(), 0) == Some{pd} : Mu()}) -> {Me.Exp.eval(Gi.Test(), 0, xs, u) == Some{Me.Bit(U32.is_eq(w, pd))} : Mu()}:
   %Equal.sym(Mu(), Me.At(U32, xs, Ma.XL(), 0), Some{x}, hx) : {Maybe.bind(&2, U32, U32, Maybe.bind(&2, U32, U32, _, j => Me.Read(u, 3, j)), +x => Maybe.bind(&2, U32, U32, Me.At(U32, xs, Ma.PD(), 0), y => Me.Bin.eval(Sh.Bin.eq{}, x, y))) == Some{Me.Bit(U32.is_eq(w, pd))} : Mu()}
@@ -209,7 +209,7 @@ def lent(+b: Bool, +k: Nat, +m: Bool, +two: Nat, +fp: U32, +alt: U32, +pd: U32, 
   %Equal.sym(T.Touches(), St.Then(G.Return(Base.code()), Rn(), xs, u), St.Then(Tz.Return(), Rn(), xs, u), then.same(Base.code(), Ma.End(), Gives(), Rn(), xs, u, a1, a2)) : P.Puts(_, two, b, k)
   P.zones(St.Then(Tz.Return(), Rn(), xs, u), P.More.none{}, two, b, k, fp, alt, pd, pe, 0, 0, nu, Unit{}, St.done(Tz.Return(), Rn(), b, Tz.Code.of(m, Ma.Op.return{}), Kn.Fact.none{}, Tz.Side(Nil{}, Nil{}), Tz.Zones(b, Nil{}), xs, u, s, ss, Tz.at.return(b, m),
     (%run.same(Base.code(), Ma.End(), Gives(), Rn(), xs, u, a1, a2) : {Me.St.then(_, ws => w => Me.Code.run(Tz.Tail(), 0, 0, 0, ws, w)) == Some{s} : End()}; St.ran(xs, u, Rn(), Ma.Op.return{}, s, e, {==}, run)),
-    (St.vars(b, two, fp, alt, pd, pe, Tz.Code.of(m, Ma.Op.return{}), 0, 0, Kn.Fact.none{}, xs, r, st, Ip.free(xs, ss, Ma.XL(), r, {==})), Unit{}), fars(two, fp, alt, pd, pe, k, 0, 0, nu), St.none.side(two, fp, alt, pd, pe, 0, 0, u, g)))
+    St.vars(b, two, fp, alt, pd, pe, Tz.Code.of(m, Ma.Op.return{}), 0, 0, Kn.Fact.none{}, xs, u, r, st, Ip.free(xs, ss, Ma.XL(), r, {==})), fars(two, fp, alt, pd, pe, k, 0, 0, nu), St.none.side(two, fp, alt, pd, pe, 0, 0, u, g)))
 
 def nothing(m: End(), +two: Nat, +b: Bool, +k: Nat) -> P.Puts(T.After(m, ws => v => Nil{}), two, b, k):
   match m:

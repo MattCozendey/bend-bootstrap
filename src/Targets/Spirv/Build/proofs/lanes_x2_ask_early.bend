@@ -102,6 +102,10 @@ def zero.twin(+keep: Bool, +two: Nat, +f: A.Fits(two), +u: Mm.Buffers, +z: S.Con
 def turns.twin(+keep: Bool, +two: Nat, +f: A.Fits(two), +u: Mm.Buffers, +x: U32, +h: W.In(u, 0, 2)) -> Tw.Twin(keep, two, u, Sv.Spirv.with_control(u, 2, x)):
   (back(u, 2, x, 0, h, {==}), (Inr{(back(u, 2, x, 4, h, {==}), (back(u, 2, x, 3, h, {==}), Unit{}))}, (far(two, f, u, 2, x, {==}, h), beside(u, 2, x))))
 
+# the word 1 stays, and nothing comes behind the end of control
+def early.twin(+two: Nat, +u: Mm.Buffers, +i: U32, +x: U32, +h: W.In(u, 0, i), +n: {U32.is_eq(1, i) == False{} : Bool}, tw: Tw.Twin(True{}, two, u, Sv.Spirv.with_control(u, i, x))) -> Tw.Early.twin(two, u, Sv.Spirv.with_control(u, i, x)):
+  ((tw, back(u, i, x, 1, h, n)), z => Ze.write(u, 0, i, x, Sv.Spirv.with_control(u, i, x), Wh.puts(u, i, x, h), z))
+
 # The program goes on from the answer
 # -----------------------------------
 
@@ -121,7 +125,7 @@ def Out(y: MT(), +k: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +o: Br.Says, +
 
 # the program asked for nothing
 def none(+k: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +m: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +st: S.Control.is(m, 0, 0), +i: W.In(m, 0, 0), +c: So.Early.count(m), e: Early(k, start, z, s, keep, o, xs, x, m)) -> On(k, start, z, s, o, x, xs, m):
-  (c, (k, (K.le.refl(k), (keep, Tw.early(k, start, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, m, Br.Served(m), fw, Hf.size(m, 0, 0), zero.twin(keep, N.Prog.two(X.Fixed.g(z)), fw, m, st, i), e)))))
+  (c, (k, (K.le.refl(k), (keep, Tw.early(k, start, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, m, Br.Served(m), fw, Hf.size(m, 0, 0), early.twin(N.Prog.two(X.Fixed.g(z)), m, 0, 0, i, {==}, zero.twin(True{}, N.Prog.two(X.Fixed.g(z)), fw, m, st, i)), e)))))
 
 def step(+p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +u: Mm.Buffers, +c: So.Early.count(u), e: Early(p, start, z, s, keep, o, xs, x, Br.Served(u))) -> On(1n+p, start, z, s, o, x, xs, u):
   (c, (p, (K.le.right(1n, p), (keep, e))))
@@ -234,12 +238,12 @@ def at.pages(+y: Maybe<&2, Nat>, +o: Br.Says, +p: Nat, +start: Bool, +z: X.Fixed
 
 # one step of Early, without the slices
 def Deed(+p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +m: Mm.Buffers) -> Type:
-  Gc.And(S.Control.is(m, G.Wait.wide(), 0), S.Placed(x)) & (@+u: Mm.Buffers -> So.Near(keep, N.Prog.two(X.Fixed.g(z)), m, u) -> So.Early.at(Later(p, start, z, s), X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, xs, x, u, Br.Status(u), o))
+  Gc.And(S.Control.is(m, G.Wait.wide(), 0), S.Placed(x)) & (@+u: Mm.Buffers -> So.Early.near(N.Prog.two(X.Fixed.g(z)), m, u) -> So.Early.at(Later(p, start, z, s), X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, xs, x, u, Br.Status(u), o))
 
 def deed(+p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +m: Mm.Buffers, +q: X.Asking, +cq: {Sv.Spirv.control(m, 0) == X.Asking.status(q) : U32}, +five: S.Control.is(m, 5, 0), h: Deed(p, start, z, s, keep, o, xs, x, m)) -> At(p, start, z, s, o, x, m, xs, q):
   (_, f) = h
   %cq : So.Early.at(Later(p, start, z, s), X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, xs, x, m, U32.to_nat(_), o)
-  f(m)(Sh.near.refl(keep, N.Prog.two(X.Fixed.g(z)), m, five))
+  f(m)(Sh.early.refl(N.Prog.two(X.Fixed.g(z)), m, five))
 
 # LEMMA: what the host does, and the program behind it
 def does(q: X.Asking, +o: Br.Says, +p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +x: S.Cpu, +m: Mm.Buffers, +xs: X.Bs(), +qs: X.Bs(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +hm: S.Yes(U32.is_lt(X.Fixed.most(z), 65536)), +i: W.In(m, 0, 0), +st: S.Control.is(m, 0, Sv.Spirv.control(m, 0)), +c: So.Early.count(m), +five: S.Control.is(m, 5, 0),
@@ -322,7 +326,7 @@ def count(+two: Nat, +u: Mm.Buffers, +t: Nat, +f: A.Fits(two), +fi: Pg.First(u),
 def turns(+j: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +u: Mm.Buffers, +t: Nat, +f: A.Fits(N.Prog.two(X.Fixed.g(z))), +fi: Pg.First(u), h: Early(j, start, z, s, keep, o, xs, x, Br.Served(u))) -> Early(j, start, z, s, keep, o, xs, x, Md.Ready(u, t)):
   +w = Sv.Spirv.with_control(u, 0, 0)
   +f1 = {Pg.first.at(u, w, Hf.size(u, 0, 0), fi) : Pg.First(w)}
-  Tw.early(j, start, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, w, Md.Ready(u, t), f, Hf.size(w, 2, U32.from_nat(t)), turns.twin(keep, N.Prog.two(X.Fixed.g(z)), f, w, U32.from_nat(t), in.at(w, 2, {==}, f1)), h)
+  Tw.early(j, start, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, w, Md.Ready(u, t), f, Hf.size(w, 2, U32.from_nat(t)), early.twin(N.Prog.two(X.Fixed.g(z)), w, 2, U32.from_nat(t), in.at(w, 2, {==}, f1), {==}, turns.twin(True{}, N.Prog.two(X.Fixed.g(z)), f, w, U32.from_nat(t), in.at(w, 2, {==}, f1))), h)
 
 # the state behind the answer
 def Next(+k: Nat, +z: X.Fixed, +b: Bool, +o: Br.Says, +s: Fl.Step, +xs1: X.Bs(), +m1: Mm.Buffers) -> Type:
