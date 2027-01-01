@@ -1,0 +1,34 @@
+GAPS OF WALKS (package 10): More.law, More.call.law, Follows.law; Gathers.law and Steady are not in this list yet
+=================================================================================================================
+
+Whole laws from named premises, 0 refused:
+  lanes_more_whole.bend    More.law (lanes_inside_stay) and More.call.law (lanes_inside_hop_ran), for each kind q    Guard.law, Blank.law, Free.law, Words.law
+  lanes_ways_law.bend      Ways.law    Ways.hops.law, Follows.law
+
+GAP 1  the guard on the buffers of the lane (for `older`)
+--------------------------------------------------------
+LAW     More.law, More.call.law (premise Guard.law)
+TEXT    lanes_hops.bend, Both: one clause more, {Mo.Turn.more(ak, us, v) == True{} : Bool}, beside the one for m
+WHY     m is the buffers of the model, v those of the lane. Three clauses of Turn.more compare with what control had: sets, in a helper (the registers 16 to 19, 21, 22), and ends (the word 28). Both says only that the touches and the variables are the same, so these words of v may be others.
+TRUE    The state of the two runs (Hq.Inv) has the same words of control. The words 34 and 38 can differ only where there is a host, so in the first lane only, and there no clause compares them. By reading.
+MAKERS  LEMMA both of lanes_hops_turn.bend, and its callers in lanes_hops_step and lanes_hops_walk. All others only hand Both on.
+
+GAP 2  the registers of a helper when a call begins (STATE)
+-----------------------------------------------------------
+LAW     Asked.law (premise Regs.start), so Guard.law
+TEXT    not written. What is needed at each call of a lane l >= 1: the registers 2 and 3 have a high half 0; the gaps (14) are the number 0; the registers 13 and 20 are the same. And Blank.law: the words of Highs (lanes_more_whole.bend) are 0
+WHY     A collection saves 2 and 3 and gives them back, so a wrong high half would come back too. Is.Named asks that these words stay as they are.
+TRUE    Out of a stop the gaps are 0 and a collection of all the old space leaves it where it starts. Fc.Helper (read by lanes_inside_slice.helper) has the zeros of the words for a helper.
+        NOT LOOKED UP: whether the state of today gives 13 == 20 for a lane that showed its frames (Show moves the old space).
+MAKERS  to look up. Perhaps there is no change: then Blank.law and Regs.start are only proofs.
+
+PREMISES
+--------
+OTHER   Ways.hops.law with the premise Asked (older); Free.law (package 12: no noted word is touched, and no flags of one are loaded); Kept.next.law (proven); Asked.law (free: a new session can take it)
+MINE    Follows.law          Turn.more of each step, the fair answers, the forks in order
+        Guard.law            from Ways.hops.law, Follows.law, Asked.law, Kept.next.law, GAP 1, GAP 2, and that the turn of the lane is the next one of the way
+        Blank.law            GAP 2
+        Words.law            one turn alone. By reading. The words 64 and 65 need that the turn does not leave the call (Deep): a return at the depth 1 writes there
+Tried to break them: a helper whose Native asks for pages (the host answers 0, so the registers 16 to 19 get what they have); a helper that ends in Rt.output (asked only up to its start); the last return and the trap (the way stops in front of them).
+
+CLOSED  when all of this holds: More.law and More.call.law for the kinds that are walks.
