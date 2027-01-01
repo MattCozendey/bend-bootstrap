@@ -35,6 +35,14 @@ def Near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def Behind.law() -> Type:
   @+two: Nat -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> So.Early.near(two, v, u) -> Ze.Zeros(v) -> Ze.Whole(Mm.Buffers.at(v, 1)) -> Near(two, v, u)
 
+def behind.of(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, en: So.Early.near(two, v, u), +z: Ze.Zeros(v), +w: Ze.Whole(Mm.Buffers.at(v, 1))) -> Near(two, v, u):
+  (Tuple{+ne, +e1}, (f, g)) = en
+  ((ne, (f(z), g(w))), e1)
+
+# LAW: Behind.law
+def behind() -> Behind.law():
+  +two => +v => +u => en => z => w => behind.of(two, v, u, en, z, w)
+
 def Move.law() -> Type:
   @+z: X.Fixed -> @+p: Bs.Place -> @+zc: S.Cpu -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> Bs.Here(z, p, zc, v) -> Near(Two(z), v, u) -> Bs.Here(z, p, zc, u)
 

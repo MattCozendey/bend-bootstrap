@@ -190,9 +190,24 @@ def zeros.saves(+y: S.Cpu, +w: Mm.Buffers, h: Fs.Wrote5(y, w), z: Cz.Zeros(w)) -
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{Tuple{+m1, Tuple{+m2, Tuple{+m3, Tuple{+m4, Tuple{w1, Tuple{w2, Tuple{w3, Tuple{w4, w5}}}}}}}}, _}:
       Cz.write(m4, 0, 10, acc, Fs.Saves(S.Cpu{pc, fp, alt, sp, acc}, w), w5, Cz.write(m3, 0, 9, sp, m4, w4, Cz.write(m2, 0, 8, alt, m3, w3, Cz.write(m1, 0, 7, fp, m2, w2, Cz.write(w, 0, 6, pc, m1, w1, z)))))
 
+# a write of control leaves the memory
+def whole.of(+m: Mm.Buffers, +i: U32, +x: U32, +m2: Mm.Buffers, c: W.Changed(m, 0, i, x, m2), z: Cz.Whole(Mm.Buffers.at(m, 1))) -> Cz.Whole(Mm.Buffers.at(m2, 1)):
+  (+d, (_, (_, e))) = c
+  %e : Cz.Whole(Mm.Buffers.at(_, 1))
+  %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(W.Written(m, 0, i, x, d), 1), Mm.Buffers.at(m, 1), W.with.other(m, 0, Mm.Buffer.with_word(d, i, Me.Word.of(x)), 1, {==})) : Cz.Whole(_)
+  z
+
+def whole.at(+m: Mm.Buffers, +i: U32, +x: U32, +m2: Mm.Buffers, h: {Me.Write(m, 0, i, x) == Some{m2} : Maybe<&2, Mm.Buffers>}, z: Cz.Whole(Mm.Buffers.at(m, 1))) -> Cz.Whole(Mm.Buffers.at(m2, 1)):
+  whole.of(m, i, x, m2, W.changed(m, 0, i, x, m2, h), z)
+
+def whole.saves(+y: S.Cpu, +w: Mm.Buffers, h: Fs.Wrote5(y, w), z: Cz.Whole(Mm.Buffers.at(w, 1))) -> Cz.Whole(Mm.Buffers.at(Fs.Saves(y, w), 1)):
+  match y h:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{Tuple{+m1, Tuple{+m2, Tuple{+m3, Tuple{+m4, Tuple{w1, Tuple{w2, Tuple{w3, Tuple{w4, w5}}}}}}}}, _}:
+      whole.at(m4, 10, acc, Fs.Saves(S.Cpu{pc, fp, alt, sp, acc}, w), w5, whole.at(m3, 9, sp, m4, w4, whole.at(m2, 8, alt, m3, w3, whole.at(m1, 7, fp, m2, w2, whole.at(w, 6, pc, m1, w1, z)))))
+
 def early.back(+two: Nat, +y: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +f: A.Fits(two), +h: Fs.Wrote5(y, w), n: So.Early.near(two, Fs.Saves(y, w), u)) -> So.Early.near(two, w, u):
-  ((a, e), g) = n
-  ((Fs.back(True{}, two, y, w, u, f, h, a), Equal.trans(MU(), Me.Read(w, 0, 1), Me.Read(Fs.Saves(y, w), 0, 1), Me.Read(u, 0, 1), Fs.near(y, w, 1, {==}, {==}, {==}, {==}, {==}, h), e)), z => g(zeros.saves(y, w, h, z)))
+  ((a, e), (g, gw)) = n
+  ((Fs.back(True{}, two, y, w, u, f, h, a), Equal.trans(MU(), Me.Read(w, 0, 1), Me.Read(Fs.Saves(y, w), 0, 1), Me.Read(u, 0, 1), Fs.near(y, w, 1, {==}, {==}, {==}, {==}, {==}, h), e)), (z => g(zeros.saves(y, w, h, z)), z1 => gw(whole.saves(y, w, h, z1))))
 
 # LEMMA. bl: of the words behind the machine, when the lane has saved
 def stays(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +start: Bool, +p: Nat, +ws: Br.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +q: U32, +le: Gc.Le(2n+p, k), +r: {Fs.Run(m, cs) == Some{Me.St{ws, Fs.Saves(y, cs2)}} : Mst()}, +st: S.Control.is(cs2, 0, q),

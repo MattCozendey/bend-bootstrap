@@ -224,9 +224,15 @@ def twin.keep(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(
   (a, (k, r)) = tw
   (a, (So.low.keep(keep, S.Words.both(2n, v, 0, 3n, v2, 0, 3n), k), r))
 
+# the twin has the memory of v
+def whole.twin(+keep: Bool, +two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, tw: Twin(keep, two, v, v2), h: Ze.Whole(Mm.Buffers.at(v, 1))) -> Ze.Whole(Mm.Buffers.at(v2, 1)):
+  (_, (_, (_, (b1, _)))) = tw
+  %b1 : Ze.Whole(_)
+  h
+
 def early.near(+two: Nat, +v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +e: B.Same.size(v, v2, 0), +tw: Twin(True{}, two, v, v2), +e1: {Me.Read(v, 0, 1) == Me.Read(v2, 0, 1) : MU()}, zs: Ze.Zeros(v) -> Ze.Zeros(v2), n: So.Early.near(two, v2, u)) -> So.Early.near(two, v, u):
-  ((a, b), g) = n
-  ((near(True{}, two, v, v2, u, e, tw, a), Equal.trans(MU(), Me.Read(v, 0, 1), Me.Read(v2, 0, 1), Me.Read(u, 0, 1), e1, b)), z => g(zs(z)))
+  ((a, b), (g, gw)) = n
+  ((near(True{}, two, v, v2, u, e, tw, a), Equal.trans(MU(), Me.Read(v, 0, 1), Me.Read(v2, 0, 1), Me.Read(u, 0, 1), e1, b)), (z => g(zs(z)), w => gw(whole.twin(True{}, two, v, v2, tw, w))))
 
 def early.of(k: Nat, +start: Bool, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +v2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: {W.Size(v2, 0) == W.Size(v, 0) : MU()}, +tw: Twin(True{}, N.Prog.two(g), v, v2), +e1: {Me.Read(v, 0, 1) == Me.Read(v2, 0, 1) : MU()}, zs: Ze.Zeros(v) -> Ze.Zeros(v2), h: So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v)) -> So.Early(k, start, dr, g, fx, s, keep, o, xs, z, v2):
   match k h:

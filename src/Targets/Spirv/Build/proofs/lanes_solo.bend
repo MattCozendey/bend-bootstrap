@@ -165,9 +165,9 @@ def Begins.if(start: Bool, +k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: F
     case False{}:
       Empty
 
-# Between two dispatches before the lanes begin. Only the first module runs then, and it does not ask in Wait.end: so the answer and the word 1 stay, and nothing comes behind the end of control
+# Between two dispatches before the lanes begin. Only the first module runs then, and it does not ask in Wait.end: so the answer and the word 1 stay, and nothing comes behind the end of control or of the memory
 def Early.near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Type:
-  Gc.And(Near(True{}, two, v, u), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>}) & (Ze.Zeros(v) -> Ze.Zeros(u))
+  Gc.And(Near(True{}, two, v, u), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>}) & ((Ze.Zeros(v) -> Ze.Zeros(u)) & (Ze.Whole(Mm.Buffers.at(v, 1)) -> Ze.Whole(Mm.Buffers.at(u, 1))))
 
 # with the status 0 less stays: near.keep says it of any keep
 def low.keep(+keep: Bool, -C: Data, h: Gc.Alt({True{} == False{} : Bool}, C)) -> Gc.Alt({keep == False{} : Bool}, C):
