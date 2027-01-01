@@ -209,8 +209,9 @@ def Before.call(g: N.Prog, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: 
     case N.Prog{_, +n, _, +top, +two, +ms}:
       Gc.And(N.Scan.none(u, two), Gc.And(N.Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), N.Gathers.at(n, top, c, x0, x, u)))
 
+# a collection leaves the word of the arrays 0
 def Gathered(+g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots(), +j: Nat, +vs: Vs(), +v: Mm.Buffers) -> Type:
-  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Gc.And(Did(g, 0n, None{}, cs, s, vs, v, ws, w), Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, t => Gathers.on(g, cs, s, x, u, m, ks, 1n+j, z, t, False{}, ws, w)))) & Stops(N.Prog.two(g), x, u)>>
+  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Gc.And(Did(g, 0n, None{}, cs, s, vs, v, ws, w), Gc.And({Me.Read(w, 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, t => Gathers.on(g, cs, s, x, u, m, ks, 1n+j, z, t, False{}, ws, w))))) & Stops(N.Prog.two(g), x, u)>>
 
 # PREMISE
 def Gathers.law(+q: L.Deed) -> Type:
