@@ -77,13 +77,21 @@ def Stays(a: Pose, b: Pose) -> Data:
     case Pose{+c, +w, +m, +s, +zs} Pose{+d, +w2, +n, +s2, +ys}:
       Gc.And(Tu.Space.like(s, s2), Hp.Ex(Nat, i => Gc.And(Kept(c, zs, i), Gc.And({ys == Lc.take(i, zs) : Gc.Tree}, Cells.moved(Space.list(s), i, c, w, m, d, w2, n)))))
 
-# from the call of a to that of b by n blocks, each of which ends with a good call
+# the call gives a value to a frame
+def Takes(c: Ss.Call) -> Bool:
+  match c:
+    case Ss.Call.block{_, Fl.Way.frame{}, _, _}:
+      True{}
+    case _:
+      False{}
+
+# from the call of a to that of b by n blocks, each of which ends with a good call. Those on the way give no value to a frame: the lane would have seen it
 def Blocks(n: Nat, +bs: S.Blocks(), +a: Pose, +b: Pose) -> Data:
   match n:
     case 0n:
       {a == b : Pose}
     case 1n+k:
-      Hp.Ex(Pose, d => Gc.And(Gc.And(Hop(bs, Pose.call(a), Pose.call(d)), Stays(a, d)), Gc.And({Ss.Call.is_good(Pose.call(d)) == True{} : Bool}, Blocks(k, bs, d, b))))
+      Hp.Ex(Pose, d => Gc.And(Gc.And(Hop(bs, Pose.call(a), Pose.call(d)), Gc.And(Stays(a, d), Gc.Alt({k == 0n : Nat}, {Takes(Pose.call(d)) == False{} : Bool}))), Gc.And({Ss.Call.is_good(Pose.call(d)) == True{} : Bool}, Blocks(k, bs, d, b))))
 
 # The next call
 # -------------
@@ -116,10 +124,20 @@ def Stops(+g: N.Prog, +l: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.
 def Later(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
   Gc.Alt(Comes(g, x, l, c, z, v, cs, as), Stops(g, l, z, v, cs, as))
 
-# some first steps bs of as came to the next call, by a turn
+# the last of the steps as is a turn by a jump that is sure (b), or not
+def Ended(as: Tr.Acts(), +b: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  match as:
+    case Nil{}:
+      Empty
+    case Con{+a, Nil{}}:
+      Tr.Jumps(b, two, z, v)
+    case Con{+a, Con{+c, +r}}:
+      Hp.Ex(S.Cpu, d => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, z, v, d, u, gs), Ended(Con{c, r}, b, two, d, u)))))
+
+# some first steps bs of as came to the next call, by a turn. To give a value to a frame, this was a jump that is sure
 def Arrived(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(Tr.Acts(), r => Hp.Ex(Pose, d => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And({as == Tr.Join(bs, r) : Tr.Acts()}, Gc.And({Tr.Ends.turn(bs) == True{} : Bool},
-    Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), Gc.And({N.Enters(g, z2) == True{} : Bool}, Next(1n, g, x, l, c, cs, d, z2, u, hs)))))))))))
+    Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), Gc.And({N.Enters(g, z2) == True{} : Bool}, Gc.And(Gc.Alt(Ended(bs, True{}, N.Prog.two(g), z, v), {Takes(Pose.call(d)) == False{} : Bool}), Next(1n, g, x, l, c, cs, d, z2, u, hs))))))))))))
 
 # PREMISE: a lane at the call c made the steps as, and one more turn, by which it comes to the start of a function. Where that is no new call, the lane has no fork, and the turn was no jump that is sure
 def First.law() -> Type:
@@ -280,10 +298,10 @@ def with.with(cs: S.Cells, +m: Bl.Words(), +m2: Bl.Words()) -> {S.Cells.with(S.C
     case S.Cells{_, _, _, _}:
       {==}
 
-def blocks.con(+n: Nat, +bs: S.Blocks(), +c: Pose, +d: Pose, +e: Pose, h: Blocks(1n, bs, c, d), k: Blocks(n, bs, d, e)) -> Blocks(1n+n, bs, c, e):
+def blocks.con(+n: Nat, +bs: S.Blocks(), +c: Pose, +d: Pose, +e: Pose, +t: {Takes(Pose.call(d)) == False{} : Bool}, h: Blocks(1n, bs, c, d), k: Blocks(n, bs, d, e)) -> Blocks(1n+n, bs, c, e):
   match h:
-    case Tuple{+f, Tuple{a, Tuple{b, +q}}}:
-      (f, (a, (b, (%Equal.sym(Pose, f, d, q) : Blocks(n, bs, _, e); k))))
+    case Tuple{+f, Tuple{Tuple{a, Tuple{s, _}}, Tuple{b, +q}}}:
+      (f, ((a, (s, Inr{(%Equal.sym(Pose, f, d, q) : {Takes(Pose.call(_)) == False{} : Bool}; t)})), (b, (%Equal.sym(Pose, f, d, q) : Blocks(n, bs, _, e); k))))
 
 def wrong.lift(+x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(1n, Ss.Fix.bs(x), c, d), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(d)))) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))):
   match h w:
@@ -300,14 +318,14 @@ def same.blocks(+g: N.Prog, +x: Ss.Fix, +l: Nat, c: Pose, +z: S.Cpu, +v: Mm.Buff
     case Pose{_, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{e, _}}}}}}}}}:
       e
 
-def lift(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +cs: S.Cells, +d: Pose, +m: Bl.Words(), +zh: S.Cpu, +vh: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, +hh: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +b: Blocks(1n, N.Prog.blocks(g), c, d), +st: N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), h: Meets(g, x, l, d, S.Cells.with(cs, m), zh, vh, z2, u, hh)) -> Meets(g, x, l, c, cs, zh, vh, z2, u, hh):
+def lift(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +cs: S.Cells, +d: Pose, +m: Bl.Words(), +zh: S.Cpu, +vh: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, +hh: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +no: {Takes(Pose.call(d)) == False{} : Bool}, +b: Blocks(1n, N.Prog.blocks(g), c, d), +st: N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), h: Meets(g, x, l, d, S.Cells.with(cs, m), zh, vh, z2, u, hh)) -> Meets(g, x, l, c, cs, zh, vh, z2, u, hh):
   match h:
     case Inl{w}:
       Inl{wrong.lift(x, c, d, (%e : Blocks(1n, _, c, d); b), w)}
     case Inr{Inl{Tuple{+n, Tuple{+f, Tuple{k, a}}}}}:
-      Inr{Inl{(1n+n, (f, (blocks.con(1n+n, N.Prog.blocks(g), c, d, f, b, k), at.lift(g, x, l, cs, m, f, z2, u, hh, st, a))))}}
+      Inr{Inl{(1n+n, (f, (blocks.con(1n+n, N.Prog.blocks(g), c, d, f, no, b, k), at.lift(g, x, l, cs, m, f, z2, u, hh, st, a))))}}
     case Inr{Inr{Tuple{q, Tuple{+n, Tuple{+f, Tuple{+z1, Tuple{+v1, Tuple{+as, Tuple{k, Tuple{a, Tuple{t, la}}}}}}}}}}}:
-      Inr{Inr{(q, (1n+n, (f, (z1, (v1, (as, (blocks.con(n, N.Prog.blocks(g), c, d, f, b, k), (at.lift(g, x, l, cs, m, f, z1, v1, Nil{}, st, a), (t, (%with.with(cs, m, Pose.mem(f)) : Later(g, x, l, f, z1, v1, _, as); la))))))))))}}
+      Inr{Inr{(q, (1n+n, (f, (z1, (v1, (as, (blocks.con(n, N.Prog.blocks(g), c, d, f, no, b, k), (at.lift(g, x, l, cs, m, f, z1, v1, Nil{}, st, a), (t, (%with.with(cs, m, Pose.mem(f)) : Later(g, x, l, f, z1, v1, _, as); la))))))))))}}
 
 # The walk
 # --------
@@ -353,28 +371,110 @@ def cut(+bs: Tr.Acts(), +q: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +z
 def Loop(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu) -> Type:
   @+c: Pose -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+as: Tr.Acts() -> Gc.Le(1n+Len(as), p) -> Here(g, x, l, c, z, v, cs) -> Tr.On(as, g, z, v, zh, vh, hh) -> Meets(g, x, l, c, cs, zh, vh, z2, u, hh)
 
-def onward(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +cs: S.Cells, +d: Pose, +zb: S.Cpu, +ub: Mm.Buffers, +hb: N.Halfs(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +q: Tr.Acts(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, le: Gc.Le(1n+Len(q), p), on: Rest(q, g, zb, ub, zh, vh, hh), nx: Next(1n, g, x, l, c, cs, d, zb, ub, hb),
+# One turn more or not
+# --------------------
+
+def ended.at(+as: Tr.Acts(), +two: Nat, +d: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +d2: S.Cpu, +u2: Mm.Buffers, +gs2: N.Halfs(), o: Tr.One(d, u, gs, d2, u2, gs2), h: Ended(as, True{}, two, d, u)) -> Ended(as, True{}, two, d2, u2):
+  match o:
+    case Tuple{+a, Tuple{+b, _}}:
+      %a : Ended(as, True{}, two, _, u2)
+      %b : Ended(as, True{}, two, d, _)
+      h
+
+def ended.not(as: Tr.Acts(), -X: Type, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, h: Ended(as, True{}, two, z, v), k: Ended(as, False{}, two, z, v)) -> X:
+  match as h k:
+    case Nil{} h _:
+      Empty.absurd(X, h)
+    case Con{+a, Nil{}} h k:
+      Tr.jumps.not(X, two, z, v, h, k)
+    case Con{+a, Con{+c, +r}} Tuple{+d, Tuple{+u, Tuple{+gs, Tuple{s, h}}}} Tuple{+d2, Tuple{+u2, Tuple{+gs2, Tuple{s2, k}}}}:
+      ended.not(Con{c, r}, X, two, d2, u2, ended.at(Con{c, r}, two, d, u, gs, d2, u2, gs2, Tr.step.one(a, two, z, v, d, u, gs, d2, u2, gs2, s, s2), h), k)
+
+# where the steps bs of a way end
+def Calmed(+bs: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(S.Cpu, d => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), ps => Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, d, u, ps), Gc.Alt({N.Enters(g, d) == False{} : Bool}, Ended(bs, False{}, N.Prog.two(g), z, v))))))
+
+def calm.more(+a: Tr.Act, +c: Tr.Act, +q: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(), +s: Tr.Step(a, N.Prog.two(g), z, v, d1, u1, gs), h: Calmed(Con{c, q}, g, d1, u1)) -> Calmed(Con{a, Con{c, q}}, g, z, v):
+  match h:
+    case Tuple{+d, Tuple{+u, Tuple{+ps, Tuple{t, Inl{o}}}}}:
+      (d, (u, (Tr.Cat(gs, ps), ((d1, (u1, (gs, (ps, (s, ({==}, t)))))), Inl{o}))))
+    case Tuple{+d, Tuple{+u, Tuple{+ps, Tuple{t, Inr{o}}}}}:
+      (d, (u, (Tr.Cat(gs, ps), ((d1, (u1, (gs, (ps, (s, ({==}, t)))))), Inr{(d1, (u1, (gs, (s, o))))}))))
+
+def calm.one(+g: N.Prog, +r: Tr.Acts(), +z: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: Tr.On(Con{T(), r}, g, z, v, d2, w, hs)) -> Calmed([T()], g, z, v):
+  match h:
+    case Inl{Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{s, o}, _}}}}}}:
+      (d1, (u, (Tr.Cat(gs, Nil{}), ((d1, (u, (gs, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inl{o}))))
+    case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, Inl{o}}, _}}}}:
+      (d1, (u, (Nil{}, ((d1, (u, (Nil{}, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inl{o}))))
+    case Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{s, Inr{o}}, _}}}}:
+      (d1, (u, (Nil{}, ((d1, (u, (Nil{}, (Nil{}, (s, ({==}, ({==}, ({==}, {==})))))))), Inr{o}))))
+
+def ends.rest(a: Tr.Act, +c: Tr.Act, +q: Tr.Acts(), e: {Tr.Ends.turn(Con{a, Con{c, q}}) == True{} : Bool}) -> {Tr.Ends.turn(Con{c, q}) == True{} : Bool}:
+  match a e:
+    case Tr.Act.turn{} e:
+      e
+    case Tr.Act.bulk{_, _} e:
+      e
+    case Tr.Act.host{_} e:
+      e
+
+# LEMMA
+def calmed(bs: Tr.Acts(), +r: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), e: {Tr.Ends.turn(bs) == True{} : Bool}, h: Tr.On(Tr.Join(bs, r), g, z, v, d2, w, hs)) -> Calmed(bs, g, z, v):
+  match bs e h:
+    case Nil{} e _:
+      K.ff(Calmed(Nil{}, g, z, v), e)
+    case Con{Tr.Act.turn{}, Nil{}} _ h:
+      calm.one(g, r, z, v, d2, w, hs, h)
+    case Con{Tr.Act.bulk{+x, +y}, Nil{}} e _:
+      K.ff(Calmed([Tr.Act.bulk{x, y}], g, z, v), e)
+    case Con{Tr.Act.host{+x}, Nil{}} e _:
+      K.ff(Calmed([Tr.Act.host{x}], g, z, v), e)
+    case Con{+a, Con{+c, +q}} e Inl{Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{+s, _}, Tuple{_, i}}}}}}}:
+      calm.more(a, c, q, g, z, v, d1, u, gs, s, calmed(Con{c, q}, r, g, d1, u, d2, w, ks, ends.rest(a, c, q, e), Tr.in.on(Tr.Join(Con{c, q}, r), g, d1, u, d2, w, ks, i)))
+    case Con{+a, Con{+c, +q}} e Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{+s, _}, o}}}}:
+      calm.more(a, c, q, g, z, v, d1, u, Nil{}, s, calmed(Con{c, q}, r, g, d1, u, d2, w, hs, ends.rest(a, c, q, e), o))
+
+def one.cpu(+d: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w: Mm.Buffers, +ks: N.Halfs(), h: Tr.One(d, u, hs, d2, w, ks)) -> {d == d2 : S.Cpu}:
+  match h:
+    case Tuple{a, _}:
+      a
+
+def clash(-X: Type, +g: N.Prog, +d: S.Cpu, +zb: S.Cpu, +a: {d == zb : S.Cpu}, +en: {N.Enters(g, zb) == True{} : Bool}, +o: {N.Enters(g, d) == False{} : Bool}) -> X:
+  K.ft(X, Equal.trans(Bool, True{}, N.Enters(g, zb), False{}, Equal.sym(Bool, N.Enters(g, zb), True{}, en), (%a : {N.Enters(g, _) == False{} : Bool}; o)))
+
+# the call at which the way goes on got no value for a frame
+def free.of(+bs: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +zb: S.Cpu, +ub: Mm.Buffers, +hb: N.Halfs(), +t: Bool, +tr: Tr.Track(bs, N.Prog.two(g), z, v, zb, ub, hb), +en: {N.Enters(g, zb) == True{} : Bool}, h: Gc.Alt(Ended(bs, True{}, N.Prog.two(g), z, v), {t == False{} : Bool}), c: Calmed(bs, g, z, v)) -> {t == False{} : Bool}:
+  match h c:
+    case Inr{e} _:
+      e
+    case Inl{y} Tuple{+d, Tuple{+u, Tuple{+ps, Tuple{_, Inr{k}}}}}:
+      ended.not(bs, {t == False{} : Bool}, N.Prog.two(g), z, v, y, k)
+    case Inl{_} Tuple{+d, Tuple{+u, Tuple{+ps, Tuple{q, Inl{o}}}}}:
+      clash({t == False{} : Bool}, g, d, zb, one.cpu(d, u, ps, zb, ub, hb, Tr.same(bs, N.Prog.two(g), z, v, d, u, ps, zb, ub, hb, q, tr)), en, o)
+
+def onward(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +cs: S.Cells, +d: Pose, +zb: S.Cpu, +ub: Mm.Buffers, +hb: N.Halfs(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +q: Tr.Acts(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, le: Gc.Le(1n+Len(q), p), on: Rest(q, g, zb, ub, zh, vh, hh), +no: {Takes(Pose.call(d)) == False{} : Bool}, nx: Next(1n, g, x, l, c, cs, d, zb, ub, hb),
   f: Loop(p, g, x, l, zh, vh, hh, u, z2)) -> Meets(g, x, l, c, cs, zh, vh, z2, u, hh):
-  match d nx:
-    case Pose{+d0, +w, +m, +s, +zs} Tuple{+b, Tuple{_, Tuple{+st, he}}}:
-      lift(g, x, l, c, cs, Pose{d0, w, m, s, zs}, m, zh, vh, z2, u, hh, e, b, st, f(Pose{d0, w, m, s, zs})(zb)(ub)(S.Cells.with(cs, m))(q)(le)(he)(on))
+  match d no nx:
+    case Pose{+d0, +w, +m, +s, +zs} no Tuple{+b, Tuple{_, Tuple{+st, he}}}:
+      lift(g, x, l, c, cs, Pose{d0, w, m, s, zs}, m, zh, vh, z2, u, hh, e, no, b, st, f(Pose{d0, w, m, s, zs})(zb)(ub)(S.Cells.with(cs, m))(q)(le)(he)(on))
 
 def arrived(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +bs: Tr.Acts(), +r: Tr.Acts(), +d: Pose, +zb: S.Cpu, +ub: Mm.Buffers, +hb: N.Halfs(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()},
-  +le: Gc.Le(1n+Len(as), 1n+p), +on: Tr.On(as, g, z, v, zh, vh, hh), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), +lt: {Tr.Ends.turn(bs) == True{} : Bool}, tr: Tr.Track(bs, N.Prog.two(g), z, v, zb, ub, hb), +en: {N.Enters(g, zb) == True{} : Bool}, nx: Next(1n, g, x, l, c, cs, d, zb, ub, hb), f: Loop(p, g, x, l, zh, vh, hh, u, z2), h: Snoc(as, bs, r)) ->
+  +le: Gc.Le(1n+Len(as), 1n+p), +on: Tr.On(as, g, z, v, zh, vh, hh), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), +lt: {Tr.Ends.turn(bs) == True{} : Bool}, +tr: Tr.Track(bs, N.Prog.two(g), z, v, zb, ub, hb), +en: {N.Enters(g, zb) == True{} : Bool}, +tk: Gc.Alt(Ended(bs, True{}, N.Prog.two(g), z, v), {Takes(Pose.call(d)) == False{} : Bool}), nx: Next(1n, g, x, l, c, cs, d, zb, ub, hb), f: Loop(p, g, x, l, zh, vh, hh, u, z2), h: Snoc(as, bs, r)) ->
   Meets(g, x, l, c, cs, zh, vh, z2, u, hh):
   match h:
     case Inl{Tuple{_, +j}}:
       whole(g, x, l, c, cs, d, zb, ub, hb, zh, vh, z2, u, hh, Tr.same(bs, N.Prog.two(g), z, v, zb, ub, hb, z2, u, hh, tr, (%Equal.sym(Tr.Acts(), bs, Tr.Join(as, [T()]), j) : Tr.Track(_, N.Prog.two(g), z, v, z2, u, hh); track.snoc(as, N.Prog.two(g), z, v, zh, vh, hh, z2, u, Tr.on.track(as, g, z, v, zh, vh, hh, on), st))), nx)
     case Inr{Tuple{+q, Tuple{_, +j}}}:
-      onward(p, g, x, l, c, cs, d, zb, ub, hb, zh, vh, hh, u, z2, q, e, shorter(bs, q, p, lt, (%j : Gc.Le(1n+Len(_), 1n+p); le)), cut(bs, q, g, z, v, zb, ub, hb, zh, vh, hh, en, tr, Tr.cut(bs, q, g, z, v, zh, vh, hh, lt, (%j : Tr.On(_, g, z, v, zh, vh, hh); on))), nx, f)
+      onward(p, g, x, l, c, cs, d, zb, ub, hb, zh, vh, hh, u, z2, q, e, shorter(bs, q, p, lt, (%j : Gc.Le(1n+Len(_), 1n+p); le)), cut(bs, q, g, z, v, zb, ub, hb, zh, vh, hh, en, tr, Tr.cut(bs, q, g, z, v, zh, vh, hh, lt, (%j : Tr.On(_, g, z, v, zh, vh, hh); on))), free.of(bs, g, z, v, zb, ub, hb, Takes(Pose.call(d)), tr, en, tk, calmed(bs, q, g, z, v, zh, vh, hh, lt, (%j : Tr.On(_, g, z, v, zh, vh, hh); on))), nx, f)
 
 def cases(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +le: Gc.Le(1n+Len(as), 1n+p), +he: Here(g, x, l, c, z, v, cs), +on: Tr.On(as, g, z, v, zh, vh, hh), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}),
   f: Loop(p, g, x, l, zh, vh, hh, u, z2), h: Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))), Gc.Alt(Arrived(g, x, l, c, z, v, cs, Tr.Join(as, [T()])), Gc.And(Gc.And({hh == Nil{} : N.Halfs()}, Tr.Jumps(False{}, N.Prog.two(g), zh, vh)), Later(g, x, l, c, z, v, cs, Tr.Join(as, [T()])))))) -> Meets(g, x, l, c, cs, zh, vh, z2, u, hh):
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{Inl{Tuple{+bs, Tuple{+r, Tuple{+d, Tuple{+zb, Tuple{+ub, Tuple{+hb, Tuple{+j, Tuple{+lt, Tuple{tr, Tuple{+en, nx}}}}}}}}}}}}:
-      arrived(p, g, x, l, c, z, v, cs, as, bs, r, d, zb, ub, hb, zh, vh, hh, u, z2, same.blocks(g, x, l, c, z, v, cs, he), le, on, st, lt, tr, en, nx, f, snoc(as, bs, r, j))
+    case Inr{Inl{Tuple{+bs, Tuple{+r, Tuple{+d, Tuple{+zb, Tuple{+ub, Tuple{+hb, Tuple{+j, Tuple{+lt, Tuple{tr, Tuple{+en, Tuple{+tk, nx}}}}}}}}}}}}}:
+      arrived(p, g, x, l, c, z, v, cs, as, bs, r, d, zb, ub, hb, zh, vh, hh, u, z2, same.blocks(g, x, l, c, z, v, cs, he), le, on, st, lt, tr, en, tk, nx, f, snoc(as, bs, r, j))
     case Inr{Inr{Tuple{Tuple{+e, ju}, la}}}:
       Inr{Inr{((e, ju), (0n, (c, (z, (v, (Tr.Join(as, [T()]), ({==}, (at.here(g, x, l, c, z, v, cs, he), ((%e : Tr.Track(Tr.Join(as, [T()]), N.Prog.two(g), z, v, z2, u, _); track.snoc(as, N.Prog.two(g), z, v, zh, vh, hh, z2, u, Tr.on.track(as, g, z, v, zh, vh, hh, on), st)),
         (%here.mem(g, x, l, c, z, v, cs, he) : Later(g, x, l, c, z, v, S.Cells.with(cs, _), Tr.Join(as, [T()])); (%Equal.sym(S.Cells, S.Cells.with(cs, S.Cells.mem(cs)), cs, with.mem(cs)) : Later(g, x, l, c, z, v, _, Tr.Join(as, [T()])); la)))))))))))}}
