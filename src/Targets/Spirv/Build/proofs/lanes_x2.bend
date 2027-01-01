@@ -583,7 +583,7 @@ def Slices(+two: Nat, +m: Mm.Buffers) -> Data:
 
 # control has the slices of all lanes, and the words behind the machine of each are 0; or the driver refused the slices, and the program stays in the first module (so not b). Control has its first page then
 def Unused(+b: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
-  Gc.Alt(Slices(N.Prog.two(g), m), Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Blanks(False{}, g, m)))
+  Gc.And(S.Control.is(m, 5, 0), Gc.Alt(Slices(N.Prog.two(g), m), Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Blanks(False{}, g, m))))
 
 # the first lane goes on with the registers x. It finds them in control; or it is the first dispatch of all, where the word of the frame is 0 and the machine has its own first values (Machine.resume of ../../Machine/impl.bend): then the start of the dispatch gives x
 def Wakes(said: Bool, +x: S.Cpu, +two: Nat, +m: Mm.Buffers) -> Data:
@@ -603,7 +603,7 @@ def Ahead.way(said: Bool, +k: Nat, +d: Br.Driver, +o: Br.Says, +g: N.Prog, +q: S
 
 # control is as the program of one lane has it, and has no slices for all lanes yet
 def Ahead.early(+said: Bool, +b: Bool, +k: Nat, +d: Br.Driver, +o: Br.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
-  Sigma<S.Cpu, x => Sigma<Bool, keep => Sigma<Bool, start => Gc.And(Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Gc.And(Wakes(said, x, N.Prog.two(g), m), Kept.by(said, keep, m))), Gc.And(Br.Kept(keep, m), Gc.And(So.Early.count(m), Blanks(start, g, m)))) & So.Early(k, start, d, g, q, s, keep, o, xs, x, m)>>>
+  Sigma<S.Cpu, x => Sigma<Bool, keep => Sigma<Bool, start => Gc.And(Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Gc.And(Wakes(said, x, N.Prog.two(g), m), Kept.by(said, keep, m))), Gc.And(S.Control.is(m, 5, 0), Gc.And(So.Early.count(m), Blanks(start, g, m)))) & So.Early(k, start, d, g, q, s, keep, o, xs, x, m)>>>
 
 # before the first call of the turn at s: the first lane is on a Way, or control has no slices for all lanes yet. Then the module does not change, and the host may never give them; when it does, a Way begins
 def Ahead(+said: Bool, +b: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:

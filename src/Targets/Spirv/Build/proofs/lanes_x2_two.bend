@@ -48,10 +48,10 @@ def halts(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +cs: Mm.Buffers, +u: Mm.Buffers, 
   (y, (w, (a, (b, (c, (_, r)))))) = h
   (y, (w, (a, (b, (c, (Son.tail.refl(N.Prog.two(g), u), r))))))
 
-def gives(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +has: {o == Br.Says.has{} : Br.Says}, +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs), h: Son.Gives(X.Fixed.g(z), X.Fixed.x(z), s, m, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
-  (+ws, (+u, (+e, +a))) = h
+def gives(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +has: {o == Br.Says.has{} : Br.Says}, +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs), +u0: Mm.Buffers, +five: S.Control.is(u0, 5, 0), h: Son.Stood(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u0)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
+  (+ws, (+u, (+e, (+a, +wi)))) = h
   +t = {tail(X.Fixed.g(z), X.Fixed.x(z), s, cs, u, a) : Fr.Tail(N.Prog.two(X.Fixed.g(z)), cs, u)}
-  (ws, (u, (e, Inr{Inl{(has, (halts(X.Fixed.g(z), X.Fixed.x(z), s, cs, u, a), Inl{Ov.wide(N.Prog.two(X.Fixed.g(z)), cs, u, Ov.sizes(m, cs, ws, u, e), t, wd)}))}})))
+  (ws, (u, (e, Inr{Inl{(has, (halts(X.Fixed.g(z), X.Fixed.x(z), s, cs, u, a), (Son.five(u0, u, wi, five), Inl{Ov.wide(N.Prog.two(X.Fixed.g(z)), cs, u, Ov.sizes(m, cs, ws, u, e), t, wd)})))}})))
 
 def came.has(+o: Br.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, h: Fs.Comes(o, g, q, s, 0, 1n, m, cs)) -> {o == Br.Says.has{} : Br.Says} & Fs.Comes(o, g, q, s, 0, 1n, m, cs):
   (+ws, (+y, (+v, (+u, (+i, (+n, ((e, (a, (c, (d, (f, (+has, p)))))), x))))))) = h
@@ -62,17 +62,17 @@ def arrays(+z: X.Fixed, +cs: Mm.Buffers, h: Ov.Sized(z, cs)) -> Mn.Whole(cs, 2):
   a
 
 # the call is open at the end of the dispatch, or the turn ended
-def lasts(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +u: Mm.Buffers, +sz: Ov.Sized(z, cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs), +has: {o == Br.Says.has{} : Br.Says}, lw: Ov.Ends.way(z, s, xs), h: Son.Lasts(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
+def lasts(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +u: Mm.Buffers, +sz: Ov.Sized(z, cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs), +has: {o == Br.Says.has{} : Br.Says}, lw: Ov.Ends.way(z, s, xs), +five: S.Control.is(u, 5, 0), h: Son.Lasts(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   match h:
     case Inl{x}:
-      gives(z, b, k, o, s, xs, m, cs, has, wd, Son.stood(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u, x))
+      gives(z, b, k, o, s, xs, m, cs, has, wd, u, five, x)
     case Inr{p}:
-      Ov.past.way(z, b, k, o, s, xs, m, cs, u, fw, has, wd, sz, lw, p)
+      Ov.past.way(z, b, k, o, s, xs, m, cs, u, fw, has, wd, five, sz, lw, p)
 
-def lasts.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +sz: Ov.Sized(z, cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs), +has: {o == Br.Says.has{} : Br.Says}, lw: Ov.Ends(z, s, xs), h: Sigma<Mm.Buffers, u => Son.Lasts(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u)>) -> Ov.Out(z, b, k, o, s, xs, m, cs):
+def lasts.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +sz: Ov.Sized(z, cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs), +has: {o == Br.Says.has{} : Br.Says}, lw: Ov.Ends(z, s, xs), h: Sigma<Mm.Buffers, u => S.Control.is(u, 5, 0) & Son.Lasts(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u)>) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   (w, _) = lw
-  (+u, x) = h
-  lasts(z, b, k, o, s, xs, m, cs, u, sz, fw, wd, has, w, x)
+  (+u, (+five, x)) = h
+  lasts(z, b, k, o, s, xs, m, cs, u, sz, fw, wd, has, w, five, x)
 
 def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), X.Fixed.x(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs),
   h: {o == Br.Says.has{} : Br.Says} & Fs.Comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
@@ -95,10 +95,10 @@ def way(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +
 # control is as before the dispatch, for the module of many lanes, when u0 is from some time in it, and its word Ca.Wide was the one of cs
 def unused(+b: Bool, +g: N.Prog, +cs: Mm.Buffers, +u: Mm.Buffers, +e: {W.Size(u, 0) == W.Size(cs, 0) : MU()}, +t: Fr.Tail(N.Prog.two(g), cs, u), +wi: Ca.Wide(cs, u), h: X.Unused(b, g, cs)) -> X.Unused(b, g, u):
   match h:
-    case Inl{w}:
-      Inl{Ov.wide(N.Prog.two(g), cs, u, e, t, w)}
-    case Inr{Tuple{Tuple{z, f}, bl}}:
-      Inr{((Equal.trans(MU(), Me.Read(u, 0, 52), Me.Read(cs, 0, 52), Some{0}, wi, z), f), Ov.blanks(g, False{}, cs, u, e, bl))}
+    case Tuple{five, Inl{w}}:
+      (Son.five(cs, u, wi, five), Inl{Ov.wide(N.Prog.two(g), cs, u, e, t, w)})
+    case Tuple{five, Inr{Tuple{Tuple{z, f}, bl}}}:
+      (Son.five(cs, u, wi, five), Inr{((Son.wide.zero(cs, u, wi, z), f), Ov.blanks(g, False{}, cs, u, e, bl))})
 
 def stood(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +has: {o == Br.Says.has{} : Br.Says}, +un: X.Unused(b, X.Fixed.g(z), cs), h: Son.Stood(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   (+ws, (+u, (+e, (+a, +wi)))) = h
@@ -107,10 +107,10 @@ def stood(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(),
 
 def over(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +has: {o == Br.Says.has{} : Br.Says}, +sz: Ov.Sized(z, cs), lw: Ov.Ends(z, s, xs), un: X.Unused(b, X.Fixed.g(z), cs), h: Son.Passes(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   match lw un:
-    case Tuple{w, _} Inl{wd}:
-      Ov.past.way(z, b, k, o, s, xs, m, cs, cs, fw, has, wd, sz, w, h)
-    case Tuple{_, e} Inr{Tuple{Tuple{wi, f}, bl}}:
-      Ov.past.early(z, b, k, o, s, xs, m, cs, cs, fw, has, False{}, bl, f, wi, {==}, sz, e, h)
+    case Tuple{w, _} Tuple{five, Inl{wd}}:
+      Ov.past.way(z, b, k, o, s, xs, m, cs, cs, fw, has, wd, five, sz, w, h)
+    case Tuple{_, e} Tuple{five, Inr{Tuple{Tuple{wi, f}, bl}}}:
+      Ov.past.early(z, b, k, o, s, xs, m, cs, cs, fw, has, False{}, bl, f, wi, five, {==}, sz, e, h)
 
 def behind.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +has: {o == Br.Says.has{} : Br.Says}, +sz: Ov.Sized(z, cs), lw: Ov.Ends(z, s, xs), +un: X.Unused(b, X.Fixed.g(z), cs), h: Son.Lasts(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
   match h:

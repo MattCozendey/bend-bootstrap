@@ -211,9 +211,5 @@ def memory(+v: Mm.Buffers, +bs: Mm.Buffers, q: Sc.Shared.same(v, bs), m: B.Memor
   (+q1, _) = q
   Bh.memory.size(v, bs, Equal.cong(MB(), MU(), m => W.Size.of(m), Mm.Buffers.at(v, 1), Mm.Buffers.at(bs, 1), q1), m)
 
-def kept(+keep: Bool, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +h: S.View.of(bs, 0n, two, v), k: B.Kept(keep, bs)) -> B.Kept(keep, v):
-  match k:
-    case Inl{e}:
-      Inl{e}
-    case Inr{z}:
-      Inr{word(two, v, bs, 5n, 0, h, {==}, z)}
+def five(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +h: S.View.of(bs, 0n, two, v), z: S.Control.is(bs, 5, 0)) -> S.Control.is(v, 5, 0):
+  word(two, v, bs, 5n, 0, h, {==}, z)

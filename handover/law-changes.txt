@@ -1048,6 +1048,18 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  a lane that waits for an answer does not go home in this way: the answer comes first. Who gives it: Silent of lanes_now.bend (Hm.Idle.words).
 
  X20 The closed pictures lanes_arrives_real, lanes_home_real, lanes_home_goes_real, lanes_real_offer and lanes_sure_real (data, no law): one more word of the slice is given (At.asks is 0), so the run of zeros behind it is shorter: 338 words, not 342.
+ X21 The word 5 of control, the high half of an answer of the host, in the first module (proofs only; the program and frozen/ did not change). THE OLD TEXT WAS FALSE.
+    So.Way.turn and So.Early.turn (lanes_solo.bend), a turn of the first module
+      old  behind a turn with a question the word 5 is 0
+      new  each turn leaves the word 5 as it was (So.Five)
+    The machine: So.Solo, X.Ahead.early and X.Behind (lanes_x2.bend), the states of the dispatch in lanes_solo_turns, _early, _first, _host and _on
+      old  the word 5 is 0 behind a question, and nothing is said when the status is 0 or the lane is behind a call
+      new  the word 5 is 0, at each status, before and behind a call
+    Ca.Turns (lanes_solo_call.bend), one turn behind a call: old  it leaves the word 52    new  and the word 5 (Ca.Wide)
+    Ends.law (lanes_x2_over.bend): one more premise in Ends.way and Ends.early: the word 5 is 0 where the turn ended.
+    Why  Counterexample: v has the status 0, and u is v with 7 in the word 5. So.Near(False, v, u) holds, as it says nothing of the word 5 without a question. No turn writes that word (W23), so behind a turn from u that asks it is 7, and not 0. So.Near can not say it:
+         B.Near gives So.Near, and in the module of many lanes Owner.end writes the word.
+    Who gives it: the start of the program (control is 0), W23 for a turn, and the host, which writes the words 0, 2 and 4 only.
  J45 S.Arrays.at of src/Targets/Spirv/Build/proofs/lanes_state.bend, the arrays of a HELPER at its call, in the state (proofs only; the program and the frozen laws did not change). The state said too little.
     old  the first 17 words of its buffer 2 are 0
     new  also (Arrays.bare): all words of its buffer 2 are 0, and it shows the words of the flat array of its memory; its buffers 1 and 2 have whole pages, fewer than 65536; the words 32..39 of its control are 0.
