@@ -31,6 +31,7 @@ import ./lanes_inside_law.bend as I
 import ./lanes_boots.bend as Bo
 import ./lanes_went.bend as We
 import ./lanes_sees.bend as Se
+import ./lanes_pieces.bend as P
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/passes.bend as Pa
 import ../../Machine/impl.bend as Ma
@@ -110,11 +111,18 @@ def any(+i: Maybe<&2, N.Far>, +t: N.Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.
 # From one to the next
 # --------------------
 
+# The first lane gets the answer of the host: its memory grows, and the new pages may be the pieces for the others. They are behind the end that its space had (Whole of ./lanes_rest.bend)
+def Grown(+y: Rt.Layout, cs: S.Cells, cs2: S.Cells) -> Data:
+  match cs cs2:
+    case S.Cells{+m, +shown, +notes, +ss} S.Cells{+m2, +shown2, +notes2, +ss2}:
+      Gc.And(Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), S.Cells.fine(y, S.Cells{m2, shown2, notes2, ss2})), Gc.And({P.Lanes.less(ss, 0n) == P.Lanes.less(ss2, 0n) : List<&2, S.Lane>},
+        Gc.And(Gc.And(Re.Notes.step(notes, notes2, Re.Own.all(ss, 0n, y)), Re.All.had(notes, notes2)), S.Wrote(m, m2, Re.Own.all(ss, 0n, y)))))
+
 # u: the buffers before. Only the first lane ends a stop
 def Moved(w: Cells(), z: Cells(), +h: L.Here, +u: Mm.Buffers) -> Data:
   match w z:
     case Some{+cs} Some{+ds}:
-      Gc.And(Ki.Turned(Some{cs}, Some{ds}, h, u), {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>})
+      Gc.And(Gc.Alt(Ki.Turned(Some{cs}, Some{ds}, h, u), Gc.And({L.Here.l(h) == 0n : Nat}, Grown(N.Prog.layout(Ki.Prog(h)), cs, ds))), {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>})
     case None{} None{}:
       Unit
     case None{} Some{_}:
