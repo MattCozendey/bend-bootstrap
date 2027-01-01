@@ -246,11 +246,32 @@ def Own.depth(own: Maybe<&2, Own>) -> Nat:
     case Some{Own{_, o, fs}}:
       List.length(&2, Fl.Frame, Nc.Beside.frames(Offer.beside(o), fs))
 
+# Flow stops at s with no value
+def Is.stuck(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.stuck{}:
+      True{}
+    case _:
+      False{}
+
+# THERE: the function of the call c takes as many words as c has. Flow is stuck where a function gets its argument in the other way (Fl.Way.fun), and its code in Native takes another number of words: the jump stops with a 6, so no lane is at such a call.
+# A call of the runtime has always its function
+def There(+bs: Blocks(), c: Ss.Call) -> Data:
+  match c:
+    case Ss.Call.block{+f, +w, +vs, +fs}:
+      {Is.stuck(Ss.Call.step(bs, Ss.Call.block{f, w, vs, fs})) == False{} : Bool}
+    case _:
+      Unit
+
+# a lane can be at the call c: its values and its frames are good, and its function is there
+def Call.suits(+bs: Blocks(), +c: Ss.Call) -> Data:
+  Gc.And({Ss.Call.is_good(c) == True{} : Bool}, There(bs, c))
+
 # The frames of a task that waits are good: it goes on with them, and others get offers of them
 def Point.suits(+bs: Blocks(), p: Point, h: Hand) -> Type:
   match p h:
     case Point.call{+c} Hand.runs{_}:
-      {Ss.Call.is_good(c) == True{} : Bool}
+      Call.suits(bs, c)
     case Point.waits{_, _, _, _} Hand.runs{_}:
       Empty
     case Point.waits{_, +o, +r, +fs} _:
@@ -452,7 +473,7 @@ def Check.comes(+bs: Blocks(), +s: Fl.Step, ck: Maybe<&2, Ss.Call>) -> Type:
     case None{}:
       Unit
     case Some{+c}:
-      Comes(bs, s, Ss.Call.step(bs, c)) & {Ss.Call.is_good(c) == True{} : Bool}
+      Comes(bs, s, Ss.Call.step(bs, c)) & Call.suits(bs, c)
 
 # WHAT ALL LANES STAND FOR: the program started at s
 def All.fine(+bs: Blocks(), +s: Fl.Step, +a: All) -> Type:

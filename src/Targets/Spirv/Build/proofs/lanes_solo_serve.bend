@@ -39,6 +39,8 @@ import ./lanes_solo_call.bend as Ca
 import ./lanes_solo_break.bend as Br
 import ./lanes_solo_answer.bend as An
 import ./lanes_solo_on.bend as On
+import ./lanes_main.bend as Mn
+import ../../Model/proofs/pages.bend as Pg
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -83,15 +85,40 @@ def quiet.walk(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, 
   (pl, (+c, (+m, (+x, (+hs, (+e, (a, rd))))))) = h
   (pl, (c, (m, (x, (hs, (e, (a, Ri.then(N.Prog.two(g), e, w, u, fw, rd, q))))))))
 
+def whole(+v: Mm.Buffers, +b: U32, +p: U32, h: N.Pages.are(v, b, p)) -> Mn.Whole(v, b):
+  (l, s) = h
+  (U32.mul(p, 16384), (s, Pg.paged(p, l)))
+
+# the arrays are as long as before, or they have the pages that the program asked for
+def whole.arrays(+w: Mm.Buffers, +u: Mm.Buffers, +st: S.Control.is(w, 0, 4), m: Mn.Whole(w, 2), b: Gc.Alt(Gc.And(S.Control.is(w, 0, 4), S.Control.is(w, 3, 2)), Gc.And(N.Size.stays(w, u, 2), N.Word.stays(w, u, 38))), a: Gc.Alt(S.Control.is(w, 0, 0), N.Served.pages(w, u))) -> Mn.Whole(u, 2):
+  match b a:
+    case Inr{Tuple{e, _}} _:
+      Ca.whole.as(w, u, 2, e, m)
+    case Inl{_} Inl{z}:
+      K.ff(Mn.Whole(u, 2), (%K.some.inj(U32, 4, 0, (%st : {_ == Some{0} : Mu()}; z)) : {U32.is_eq(4, _) == True{} : Bool}; {==}))
+    case Inl{Tuple{_, c}} Inr{Tuple{+b, Tuple{+y, Tuple{+p, Tuple{+q, Tuple{Tuple{_, Tuple{+c3, _}}, Tuple{Tuple{_, e}, _}}}}}}}:
+      whole(u, 2, q, (%K.some.inj(U32, b, 2, (%c3 : {_ == Some{2} : Mu()}; c)) : N.Pages.are(u, _, q); e))
+
+# the buffers behind an answer
+def sized(+two: Nat, +w: Mm.Buffers, +u: Mm.Buffers, +st: S.Control.is(w, 0, 4), +z: {W.Size(u, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, sv: N.Served(0n, w, u), h: Ca.Sized(two, w)) -> Ca.Sized(two, u):
+  (a, (b, (_, (+q, ((_, e), _))))) = sv
+  (_, (_, m)) = h
+  (z, (whole(u, 1, q, e), whole.arrays(w, u, st, m, b, a)))
+
+def same.sized(+two: Nat, +w: Mm.Buffers, +u: Mm.Buffers, +z: {W.Size(u, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, q: Sc.Shared.same(w, u), h: Ca.Sized(two, w)) -> Ca.Sized(two, u):
+  (+a, (+b, _)) = q
+  (_, (m1, m2)) = h
+  (z, (Ca.whole.as(w, u, 1, Ca.buffer.size(u, w, 1, Equal.sym(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(u, 1), a)), m1), Ca.whole.as(w, u, 2, Ca.buffer.size(u, w, 2, Equal.sym(MB(), Mm.Buffers.at(w, 2), Mm.Buffers.at(u, 2), b)), m2)))
+
 # LEMMA. The question for pages is answered
-def stands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(w, u, N.Prog.two(g)), +sv: N.Served(0n, w, u), +st: S.Control.is(w, 0, 4), l: Br.Longer(w, u), +gr: An.Grows(w, u, 1), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
-  (co, x) = h
-  (Ca.there(g, fx, w, u, Ca.host.code(N.Prog.two(g), w, u, p), co), stands.walk(g, fx, s, z, w, u, fw, p, sv, st, l, gr, x))
+def stands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(w, u, N.Prog.two(g)), +sv: N.Served(0n, w, u), +st: S.Control.is(w, 0, 4), +z0: {W.Size(u, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Mu()}, l: Br.Longer(w, u), +gr: An.Grows(w, u, 1), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
+  ((co, sz), x) = h
+  ((Ca.there(g, fx, w, u, Ca.host.code(N.Prog.two(g), w, u, p), co), sized(N.Prog.two(g), w, u, st, z0, sv, sz)), stands.walk(g, fx, s, z, w, u, fw, p, sv, st, l, gr, x))
 
 # LEMMA. No question was open
-def stands.quiet(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +q: Qu.Rides(N.Prog.two(g), w, u), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
-  (co, x) = h
-  (Ca.there(g, fx, w, u, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), Ca.third.of(w, u, Ri.at(N.Prog.two(g), w, u, q))), co), quiet.walk(g, fx, s, z, w, u, fw, q, x))
+def stands.quiet(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +q: Qu.Rides(N.Prog.two(g), w, u), +z0: {W.Size(u, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Mu()}, h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
+  ((co, sz), x) = h
+  ((Ca.there(g, fx, w, u, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), Ca.third.of(w, u, Ri.at(N.Prog.two(g), w, u, q))), co), same.sized(N.Prog.two(g), w, u, z0, Ri.at(N.Prog.two(g), w, u, q), sz)), quiet.walk(g, fx, s, z, w, u, fw, q, x))
 
 # It is a break
 # -------------
@@ -165,7 +192,7 @@ def none(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: M
   +a = {({==}, ({==}, Unit{})) : Bh.All(End(t))}
   +r = room(v, cs, two, f, h)
   +st2 = {last.zero(v, t, r) : S.Control.is(u, 0, 0)}
-  (z, (u, (stands.quiet(g, fx, s, z, w, u, f, Ri.quiet(two, z, w, cs, t, f, g5, h, st), n), (saved(z, End(t), v, cs, two, f, a, h, Fs.saved(z, w, g5)), (An.view(End(t), v, cs, two, f, a, h), st2)))))
+  (z, (u, (stands.quiet(g, fx, s, z, w, u, f, Ri.quiet(two, z, w, cs, t, f, g5, h, st), Ri.sized(two, Bh.Acts.do(End(t), cs), u, An.view(End(t), v, cs, two, f, a, h)), n), (saved(z, End(t), v, cs, two, f, a, h, Fs.saved(z, w, g5)), (An.view(End(t), v, cs, two, f, a, h), st2)))))
 
 # More pages
 # ----------
@@ -217,7 +244,7 @@ def more.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs
   +ks = {kn((ls, sa))(r4) : Gc.And(N.Pages.known(w, u), N.Served.memory(w, u))}
   +sv = {made(w, u, a, p, tw, st, c3, mr, (ls, sa), w4, w5, r4, r8, ar, K.p2.snd(N.Pages.known(w, u), N.Served.memory(w, u), ks)) : N.Served(0n, w, u)}
   +q = {puts(as, z, w, cs, two, f, g5, al, h, st2, Inr{st}, Inr{(w5, Inl{(a, (c3, (tw, ((p, (w4, sa)), (p, (w4, (ls, mr)))))))})}, K.p2.fst(N.Pages.known(w, u), N.Served.memory(w, u), ks), n1, n2, s1, s2, g1, g2, u3) : N.Break.puts(w, u, two)}
-  (z, (u, (stands(g, fx, s, z, w, u, f, q, sv, st, An.longer(w, u, n1, s1, g1), g1, n), (saved(z, as, v, cs, two, f, al, h, Fs.saved(z, w, g5)), (An.view(as, v, cs, two, f, al, h), st2)))))
+  (z, (u, (stands(g, fx, s, z, w, u, f, q, sv, st, Ri.sized(two, Bh.Acts.do(as, cs), u, An.view(as, v, cs, two, f, al, h)), An.longer(w, u, n1, s1, g1), g1, n), (saved(z, as, v, cs, two, f, al, h, Fs.saved(z, w, g5)), (An.view(as, v, cs, two, f, al, h), st2)))))
 
 # LEMMA. a: 1 for the memory, 2 for the arrays; b: the other one
 def more(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +cs: Mm.Buffers, +t: U32, +f: A.Fits(N.Prog.two(g)), +g5: Fs.Wrote5(z, w), +h: S.View.of(cs, 0n, N.Prog.two(g), Fs.Saves(z, w)), +a: U32, +o: {U32.is_eq(a, 0) == False{} : Bool}, +o1: {U32.is_eq(0, a) == False{} : Bool}, +o3: {U32.is_eq(3, a) == False{} : Bool}, +tw: Gc.Alt({a == 1 : U32}, {a == 2 : U32}),

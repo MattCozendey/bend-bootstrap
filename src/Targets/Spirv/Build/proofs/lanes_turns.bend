@@ -116,26 +116,9 @@ def Stands(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffe
   Hp.Ex(Nt.Wd, w => Gc.And({N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, Gc.And(Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Words.at(g, z, v, ws)), Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, s, p), Gc.And(Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs),
     Gc.And(Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws), Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Prog.has(g, x, v), Gc.And(Engine.is(l, p, v, e), Fits(l, g, p, v, S.Cells.mem(cs)))))))))))
 
-# Flow stops at s with no value
-def Is.stuck(s: Fl.Step) -> Bool:
-  match s:
-    case Fl.Step.stuck{}:
-      True{}
-    case _:
-      False{}
-
-# THERE: the function of the call c takes as many words as c has. Flow is stuck where a function gets its argument in the other way (Fl.Way.fun), and its code in Native takes another number of words: the jump stops with a 6, so no lane is at such a call.
-# A call of the runtime has always its function
-def There(+bs: S.Blocks(), c: Ss.Call) -> Data:
-  match c:
-    case Ss.Call.block{+f, +w, +vs, +fs}:
-      {Is.stuck(Ss.Call.step(bs, Ss.Call.block{f, w, vs, fs})) == False{} : Bool}
-    case _:
-      Unit
-
 # c is no function with a mark, it is there, and no scan is open: as Fresh of ./lanes_ways.bend, for the function of a call
 def Fresh(+g: N.Prog, +c: Ss.Call, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And({Ly.Fn.is_bulk(Ss.Call.fn(c)) == False{} : Bool}, There(N.Prog.blocks(g), c)), N.Scan.none(v, N.Prog.two(g)))
+  Gc.And(Gc.And({Ly.Fn.is_bulk(Ss.Call.fn(c)) == False{} : Bool}, S.There(N.Prog.blocks(g), c)), N.Scan.none(v, N.Prog.two(g)))
 
 # The next call, in Native
 # ------------------------

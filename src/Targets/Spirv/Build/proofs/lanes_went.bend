@@ -174,12 +174,13 @@ def Call.passes(c: Ss.Call) -> Nat:
     case _:
       0n
 
+# A task that waits goes on with its call beside, with no step of Flow: so it has as many as any call
 def Point.passes(p: S.Point) -> Nat:
   match p:
     case S.Point.call{c}:
       Call.passes(c)
     case _:
-      0n
+      2n
 
 # for the call of the first lane, in the program or in a job
 def Passes(ts: Tasks()) -> Nat:
@@ -328,9 +329,13 @@ def Task.new(+bl: S.Blocks(), u: S.Task) -> Data:
     case S.Task{+own, _, +p, +es}:
       Gc.And(Point.begun(own, p), Gc.And(Gc.Le(List.length(&2, S.Entry, es), 8n), Entries.open(es, bl, p, Own.frames(own))))
 
-# The task t became u by n steps of Flow. With no step it has no new offer
+# no step of Flow: the call has as many goes left at most, and no new offer, or it has fewer, and then the offers may be new. Rt.eval and Rt.apply go over into the call of a function with no step, and that call makes its offers in the same pass
+def Task.over(+bl: S.Blocks(), +had: Nats(), +had1: Nats(), +t: S.Task, +u: S.Task) -> Data:
+  Gc.Alt(Gc.And(Gc.Le(Point.passes(Task.point(u)), Point.passes(Task.point(t))), All.in(Task.free(u, had1), Task.free(t, had))), Gc.And(Gc.Le(1n+Point.passes(Task.point(u)), Point.passes(Task.point(t))), Task.new(bl, u)))
+
+# The task t became u by n steps of Flow
 def Task.went(+bl: S.Blocks(), +had: Nats(), +had1: Nats(), +t: S.Task, +u: S.Task, +n: Nat) -> Data:
-  Gc.And({Task.own(t) == Task.own(u) : Maybe<&2, S.Own>}, Gc.And(Point.went(Task.own(t), bl, Task.point(t), Task.point(u), n), Gc.Alt(Gc.And(Gc.Le(1n, n), Task.new(bl, u)), Gc.And({n == 0n : Nat}, All.in(Task.free(u, had1), Task.free(t, had))))))
+  Gc.And({Task.own(t) == Task.own(u) : Maybe<&2, S.Own>}, Gc.And(Point.went(Task.own(t), bl, Task.point(t), Task.point(u), n), Gc.Alt(Gc.And(Gc.Le(1n, n), Task.new(bl, u)), Gc.And({n == 0n : Nat}, Task.over(bl, had, had1, t, u)))))
 
 # the work for an offer of xs, from its start on
 def Task.fresh(+xs: Names(), +t: S.Task) -> Data:
