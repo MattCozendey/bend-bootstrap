@@ -28,6 +28,7 @@ import ./lanes_room_state.bend as Rs
 import ./lanes_told_slice.bend as Is
 import ./lanes_told_lens.bend as Le
 import ./lanes_told_on.bend as On
+import ./lanes_echo_half.bend as Eh
 
 def Saids() -> Data:
   List<&2, S.Said>
@@ -42,6 +43,11 @@ def grew(+j: Nat, +g: N.Prog, +q: Ss.Fix, +cs: S.Cells) -> Bu.Grew(j, g, q, Nil{
 def Has(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers) -> Data:
   Gc.And(Dr.Cells(g, cs, u), Gc.And(S.All.once(a), N.Noted(N.Numbers(a), N.Cells.notes(cs))))
 
+def held.of(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, h: Has(g, a, cs, u)) -> Eh.Held(g, u, cs):
+  match h:
+    case Tuple{c, _}:
+      Dr.held(g, cs, u, c)
+
 def has(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +cs: S.Cells, h: Lc.Off.with(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, u, cs)) -> Has(g, a, cs, u):
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{Tuple{f, Tuple{re, _}}, Tuple{Tuple{o, w}, on}}, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{_, n}, _}, _}}}}, _}}}}:
@@ -52,7 +58,7 @@ def rest(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
   h: Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, u, p, k, c)) -> Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, w, p, k, c):
   (ce, (on, no)) = f
   +ids = {Rm.ids(a, cs, no) : Al.Ids.noted(a, cs)}
-  Ro.off()(nr)(g)(q)(s)(r)(e)(wd)(j)(Nil{})([Is.Li(li)])(Nil{})(cs)(cs)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(Dr.step(g, 1n+j, [Is.Li(li)], cs, u, w, ce, On.dr(g, 1n+j, cs, li, u, w, wr)))(On.miss(li))(On.over(li, g, 1n+j, u))((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(grew(j, g, q, cs))(Inl{{==}})(Inl{{==}})(on)(h)
+  Ro.off()(nr)(g)(q)(s)(r)(e)(wd)(j)(Nil{})([Is.Li(li)])(Nil{})(cs)(cs)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(Dr.step(g, 1n+j, [Is.Li(li)], cs, u, w, ce, On.dr(g, 1n+j, cs, li, u, w, wr)))(On.miss(li))(On.over(li, g, 1n+j, u))((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(grew(j, g, q, cs))(Inl{{==}})(Inl{{==}})(on)(h)
 
 def Asks(+g: N.Prog, +j: Nat, +ts: Re.Tasks(), +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Le.Wrote(g, 1n+j, cs, li, u, w), Gc.And(Is.Steady(1n+j, N.Prog.two(g), u, w), S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+j))))
@@ -62,7 +68,7 @@ def join(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e:
   match f h:
     case Tuple{+wr, Tuple{+sy, +bu}} Tuple{+p, Tuple{+k, Tuple{+c, Tuple{b, la}}}}:
       +a = {S.All{Con{t0, ts}, sd, ck} : S.All}
-      Jo.close(i, g, q, s, r, e, wd, j, w0, t0, ts, ts, sd, ck, cs, w, p, k, c, less(t0, ts, sd, ck, j, on), ow, Le.lane(g, j, cs, li, u, w, q, s, r, e, wd, hw, hr, wr, sy, Con{t0, ts}, S.Said.ids(sd), p, k, c, bu, la), rest(i, g, q, s, r, e, wd, j, a, cs, li, u, w, w0, p, k, c, hw, h0, hr, wr, ha, b))
+      Jo.close(i, g, q, s, r, e, wd, j, w0, t0, ts, ts, sd, ck, cs, w, p, k, c, less(t0, ts, sd, ck, j, on), ow, Le.lane(g, j, cs, li, u, w, q, s, r, e, wd, hw, hr, held.of(g, S.All{Con{t0, ts}, sd, ck}, cs, u, ha), wr, sy, Con{t0, ts}, S.Said.ids(sd), p, k, c, bu, la), rest(i, g, q, s, r, e, wd, j, a, cs, li, u, w, w0, p, k, c, hw, h0, hr, wr, ha, b))
 
 def once(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, h: Has(g, a, cs, u)) -> S.All.once(a):
   (_, (o, _)) = h

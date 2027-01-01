@@ -29,6 +29,9 @@ import ./lanes_reads.bend as Lr
 import ./lanes_ready_save.bend as Sv
 import ./lanes_rest.bend as Re
 import ./lanes_rest_others.bend as Ro
+import ./lanes_echo_half.bend as Eh
+import ./lanes_saved.bend as Sa
+import ./lanes_rest_records.bend as Rr
 import ./lanes_state.bend as S
 import ./lanes_turned.bend as T
 import ./lanes_turned_state.bend as Ts
@@ -117,18 +120,36 @@ def free(+id: Nat, +b: Bool, +k: Nat, cl: S.Cells, +p: U32, +n: U32, +c: U32, h:
     case S.Cells{_, _, _, _}:
       h
 
-def echo(+g: N.Prog, +l: Nat, +id0: Nat, +b: Bool, +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +kp: Ro.Buf(g, l, Gt.Rc(id0, b), [17], Nil{}, cs, cs2, u, w), +ts: Re.Tasks(), +said: Re.Nats(), +ns: Re.Spots(), +v: Mm.Buffers, +x: Mm.Buffers, +m: Gs.Sim(N.Prog.two(g), v, x),
-  h: N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, N.Prog.two(g), v, u, ns, ts, said)) -> N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, N.Prog.two(g), x, w, ns, ts, said):
+def works(b: Bool, +id0: Nat, +owns: Re.Nats()) -> Rr.Works(Gt.Rc(id0, b), owns):
+  match b:
+    case False{}:
+      (Inr{({==}, {==})}, Unit{})
+    case True{}:
+      (Inr{({==}, {==})}, Unit{})
+
+def half(+g: N.Prog, +l: Nat, +id0: Nat, +b: Bool, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +i: U32, +y: U32, +owns: Re.Nats(), +k: Sa.Keeps(Re.Zones(g, l, cs, Gt.Rc(id0, b), [17], Nil{}), u, w), he: Eh.Held(g, u, cs), +nw: Re.Recs.now(Gt.Rc(id0, b), cs, u, w), +n: Gc.Spots.has(N.Cells.notes(cs), id, 6n), +d: S.Yes(Bool.not(S.Nats.has(owns, id))), h: Gc.And(Eh.Two(i), S.Note.is(u, id, U32.sub(5, i), y))) ->
+  Gc.And(Eh.Two(i), S.Note.is(w, id, U32.sub(5, i), y)):
+  match he:
+    case Tuple{+rl, +fi}:
+      Eh.calm(g, l, Gt.Rc(id0, b), [17], cs, u, w, owns, id, i, y, k, rl, fi, nw, works(b, id0, owns), n, d, h)
+
+def held(+g: N.Prog, +cl: S.Cells, +u: Mm.Buffers, +id: Nat, +b: Bool, +t: U32, h: St.Has(g, cl, u, id, b, t)) -> Eh.Held(g, u, cl):
+  match h:
+    case Tuple{Tuple{f, a}, _}:
+      (a, f)
+
+def echo(+g: N.Prog, +l: Nat, +id0: Nat, +b: Bool, +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +nw: Re.Recs.now(Gt.Rc(id0, b), cs, u, w), +kp: Ro.Buf(g, l, Gt.Rc(id0, b), [17], Nil{}, cs, cs2, u, w), +ts: Re.Tasks(), +said: Re.Nats(), +v: Mm.Buffers, +x: Mm.Buffers, +m: Gs.Sim(N.Prog.two(g), v, x),
+  h: N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, N.Prog.two(g), v, u, N.Cells.notes(cs), ts, said)) -> N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, N.Prog.two(g), x, w, N.Cells.notes(cs), ts, said):
   match h:
     case Inl{a}:
       Inl{Gs.link(N.Prog.two(g), v, x, 104n, 0, m, {==}, {==}, a)}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+y, Tuple{a, Tuple{a0, Tuple{c, Tuple{n, Tuple{d, z}}}}}}}}}:
-      Inr{(id, (i, (y, (Gs.link(N.Prog.two(g), v, x, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a), (Gs.link(N.Prog.two(g), v, x, 105n, y, m, {==}, {==}, a0), (c, (n, (d,
-        Ro.last(g, l, Gt.Rc(id0, b), [17], Nil{}, cs, cs2, u, w, q, s, r, e, wd, o, ho, hw, hr, id, kp, ts, {y == 3 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id)))), z)))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+y, Tuple{a, Tuple{a0, Tuple{c, Tuple{+n, Tuple{+d, z}}}}}}}}}:
+      Inr{(id, (i, (y, (Gs.link(N.Prog.two(g), v, x, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), m, {==}, {==}, a), (Gs.link(N.Prog.two(g), v, x, 105n, y, m, {==}, {==}, a0), (half(g, l, id0, b, cs, u, w, id, i, y, S.Tasks.owns(ts), Ro.buf.keeps(g, l, Gt.Rc(id0, b), [17], Nil{}, cs, cs2, u, w, kp), he, nw, n, d, c), (n, (d,
+        Ro.last(g, l, Gt.Rc(id0, b), [17], Nil{}, cs, cs2, u, w, q, s, r, e, wd, o, ho, hw, hr, id, kp, ts, Gc.And({y == 3 : U32}, S.Yes(Bool.not(S.Nats.has(said, id)))), Gc.And({y == 2 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id))))), z)))))))))}
 
 # what the other parts give
 def Given(+g: N.Prog, +r: U32, +wd: Nat, +k: Nat, +id: Nat, +b: Bool, +t: U32, +cl: S.Cells, +u: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(wd, 64n), S.Yes(U32.is_lt(r, 2))), Gc.And(Re.Room(N.Prog.two(g)), Gc.And(Sv.Twin(u, bs), Gc.And(Gt.First(id, b, bs, ds), Gc.And(St.Has(g, cl, u, id, b, t), Ro.Buf(g, 1n+k, Gt.Rc(id, b), [17], Nil{}, cl, St.Told(id, b, cl), u, w))))))
+  Gc.And(Gc.And(Gc.Le(wd, 64n), S.Yes(U32.is_lt(r, 2))), Gc.And(Re.Room(N.Prog.two(g)), Gc.And(Sv.Twin(u, bs), Gc.And(Gc.And(Gt.First(id, b, bs, ds), St.Rest(ds, w)), Gc.And(St.Has(g, cl, u, id, b, t), Ro.Buf(g, 1n+k, Gt.Rc(id, b), [17], Nil{}, cl, St.Told(id, b, cl), u, w))))))
 
 def knows(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +k: Nat, +id: Nat, +b: Bool, +t: U32, +cl: S.Cells, +u: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, +w: Mm.Buffers, +ts: Re.Tasks(), +said: Re.Nats(), +p: U32, +n: U32, +c: U32, +v: Mm.Buffers, +v1: Mm.Buffers, +a: Mm.Buffers, +x: Mm.Buffers, se: Given(g, r, wd, k, id, b, t, cl, u, bs, ds, w), +va: S.View.of(u, 1n+k, N.Prog.two(g), a), +vv: S.View.of(u, 1n+k, N.Prog.two(g), v), +wr: Wrote(N.Prog.two(g), 1n+k, id, b, u, ds, v, v1), +m: Gs.Sim(N.Prog.two(g), v1, x), +ma: Gs.Sim(N.Prog.two(g), a, x), +sh: Sc.Shared.same(x, v1),
   +ze: Gc.And(S.Link.is(x, N.Prog.two(g), 17, 0), Gc.And(S.Link.is(x, N.Prog.two(g), 44, 0), S.Link.is(x, N.Prog.two(g), 45, 0))), +rd: Ready(g, k, cl, v, S.Nats.has(S.Tasks.lanes(ts), 1n+k)),
@@ -137,11 +158,11 @@ def knows(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +k: N
   match se h:
     case _ Inl{Tuple{Tuple{+y, Tuple{a0, a1}}, Tuple{a2, a3}}}:
       Inl{((y, (Gs.link(N.Prog.two(g), a, x, 47n, y, ma, {==}, {==}, a0), a1)), (Gs.made(N.Prog.two(g), a, x, e, ma, a2), free(id, b, k, cl, p, n, c, a3)))}
-    case Tuple{Tuple{+hw, +hr}, Tuple{+ro, Tuple{+tw, Tuple{+fi, Tuple{+hs, +bu}}}}} Inr{Tuple{a0, Tuple{a1, Tuple{a2, Tuple{_, a4}}}}}:
+    case Tuple{Tuple{+hw, +hr}, Tuple{+ro, Tuple{+tw, Tuple{Tuple{+fi, +re}, Tuple{+hs, +bu}}}}} Inr{Tuple{a0, Tuple{a1, Tuple{a2, Tuple{_, a4}}}}}:
       +two = N.Prog.two(g)
       +t0 = {N.Turn{g, q, s, r, e, wd} : N.Turn}
       +l = {1n+k : Nat}
-      Inr{(Gs.link(two, a, x, 47n, e, ma, {==}, {==}, a0), (Gs.full(two, a, x, ma, a1), ((%notes(id, b, cl) : N.Echo.now(t0, 2n+k, two, x, w, _, T.Tasks(l, ts), said); Fw.echo(t0, 2n+k, two, x, w, N.Cells.notes(cl), ts, T.Tasks(l, ts), said, Ts.few(ts, l), echo(g, l, id, b, cl, St.Told(id, b, cl), u, w, q, s, r, e, wd, 2n+k, K.le.refl(2n+k), hw, hr, bu, ts, said, N.Cells.notes(cl), a, x, ma, a2))),
+      Inr{(Gs.link(two, a, x, 47n, e, ma, {==}, {==}, a0), (Gs.full(two, a, x, ma, a1), ((%notes(id, b, cl) : N.Echo.now(t0, 2n+k, two, x, w, _, T.Tasks(l, ts), said); Fw.echo(t0, 2n+k, two, x, w, N.Cells.notes(cl), ts, T.Tasks(l, ts), said, Ts.few(ts, l), echo(g, l, id, b, cl, St.Told(id, b, cl), u, w, q, s, r, e, wd, 2n+k, K.le.refl(2n+k), hw, hr, held(g, cl, u, id, b, t, hs), St.recs(g, id, b, t, cl, u, bs, ds, w, fi, re, hs), bu, ts, said, a, x, ma, a2))),
         (Inr{Inl{ze}}, piece(g, e, k, id, b, t, cl, u, bs, ds, w, a, v, v1, x, p, n, c, S.Nats.has(S.Tasks.lanes(ts), l), S.Nats.has(S.Tasks.lanes(T.Tasks(l, ts)), l), ro, tw, fi, va, vv, hs, wr, m, ma, sh, rd, a4)))))}
 
 # LEMMA

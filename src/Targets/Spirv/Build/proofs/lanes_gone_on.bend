@@ -60,6 +60,7 @@ import ./lanes_saves_writes.bend as Sw2
 import ./lanes_state.bend as S
 import ./lanes_turn_keeps.bend as Tk
 import ./lanes_went.bend as We
+import ./lanes_jumps.bend as J
 
 def Tasks() -> Data:
   List<&2, S.Task>
@@ -152,7 +153,7 @@ def join(rest: Al.Buts.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +
       +so = {Qsl.other(g, ps, j, rs, m, shown, notes, sl, s, e, nx, t0, 2n+j, e0, id, es, b, Qr.Bef(zs, id, o, fs, 1n+j, pt, es, ys), S.Said.ids(ss), u, ds, w, vu, v, y, p, k, c, en, sm, vw, vd, vy, th, lf, bt, ep, had, ld, ln) : Q.Slot(1n+j, g, e0, b, id, Ro2.Now(rs, cs, 1n+j, s, e, nx), w, p, k, c)}
       +fb = {Gi.but(Some{i}, g, q, s0, r, e0, wd, 1n+j, w0, a, Ro2.Now(rs, cs, 1n+j, s, e, nx), w, G.Mode.many(), p, k, c, rest.of(rest, Some{i}, g, q, s0, r, e0, wd, 1n+j, rs, Qz.Links(), m, shown, notes, sl, s, e, nx, u, w, a, w0, G.Mode.many(), p, k, c, hw, h0, hr, hl, ro, ly, ws, Lo.fst(Rs.Some.call(ck), {We.At.is(two, u, G.At.ground(), 0) == False{} : Bool}, gr), Qon.ends(1n+j, g, rs, Qh.Ls(ps, Sw2.Notes(es, b, id)), cs, u, w, ro, kp, th), mv, ha, body, reads)) :
         Fs.But(Some{i}, t0, 1n+j, w0, a, Ro2.Now(rs, cs, 1n+j, s, e, nx), w, G.Mode.many(), p, k, c)}
-      (Q.quits.with(Some{Qb.Nxt(1n+j, i)}, g, q, s0, r, e0, wd, 1n+j, w0, t, xs, ys, id, o, fs, pt, es, ss, ck, Ro2.Now(rs, cs, 1n+j, s, e, nx), w, p, k, c, oa, ob, dm, hr, Unit{}, so, Qb.nxt(i, t0, 1n+j, w0, a, Ro2.Now(rs, cs, 1n+j, s, e, nx), w, G.Mode.many(), p, k, c, fb)),
+      (Q.quits.with(Some{Qb.Nxt(1n+j, i)}, g, q, s0, r, e0, wd, 1n+j, w0, t, xs, ys, id, o, fs, pt, es, ss, ck, Ro2.Now(rs, cs, 1n+j, s, e, nx), w, p, k, c, oa, ob, dm, hr, Unit{}, Qr.back(b, w, id, hb, Qon.said(1n+j, two, y, w, id, U32.add(2, J.Other(b)), 3, vy, Qon.last(Sw2.Calm(two), v, y, two, id, es, b, lf))), so, Qb.nxt(i, t0, 1n+j, w0, a, Ro2.Now(rs, cs, 1n+j, s, e, nx), w, G.Mode.many(), p, k, c, fb)),
         (Qg.left(g, 1n+j, ps, rs, S.Tasks.wants(Gu.Now(t, xs, ys)), m, shown, notes, sl, es, id, b, u, v, y, w, hb, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), Lo.snd(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), wh,
           Qb.noted.wants(Qr.Bef(zs, id, o, fs, 1n+j, pt, es, ys), ss, ck, S.Entries.ids(es), notes, Qb.own.wants(zs, id, o, fs, 1n+j, pt, es, ys), no), Qb.left.noted(t, xs, id, o, fs, 1n+j, pt, es, ys, ss, ck, notes, no), ro,
           Qg.losts(S.Tasks.wants(Gu.Now(t, xs, ys)), g, 1n+j, ps, m, shown, notes, sl, u, ds, v, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr),
