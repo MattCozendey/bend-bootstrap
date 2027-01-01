@@ -125,28 +125,39 @@ def to.one(+gs: Ss.Ws(), +m: Ss.Ws(), +i: Nat, +j: Nat, +pg: Nat, h: Sll.Heap(gs
   (_, (_, ((+a, _), _))) = h
   a
 
-def head.row(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +c: Nat, +i2: Nat, +j2: Nat, +ws: Ss.Ws(), +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), o: Sd.Ord(Sll.Gl(gs, m, i, j), Sd.Row{c, i2, j2, ws}), h: Bf.State(n, top, Two(i2, j2), cs, bank, most, pg, Nt.State{ws, gs, pg, max, Nil{}}, v)) -> Lf.Head(Nt.Fn.rt{12n}, c, n, top, cs, bank, most, pg, En(Long(gs, i), gs, m, pe, max, i, j), v):
+# the lane is at the place j2, which is not before j
+def Near(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +j: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Nat, i2 => Hp.Ex(Nat, j2 => Hp.Ex(Ss.Ws(), ws => Hp.Ex(Nat, pg2 => Gc.And(Gc.And(Li.Le(j, j2), Li.Le(j2, Lf.Tp(gs))), Gc.And(Li.Le(pg, pg2), Gc.And(Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs, pg2, max, Two(i2, j2), cs, bank, v, most), Lf.Slide.left(k, Two(i2, j2), Scl.At.words(gs, ws, pg2, max), e))))))))
+
+def near.head(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +j: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, h: Near(n, top, cs, bank, most, gs, pg, max, j, e, k, v)) -> Lf.Head(Nt.Fn.rt{12n}, k, n, top, cs, bank, most, pg, e, v):
+  (+i2, (+j2, (+ws, (+pg2, (_, (+le, (+st, +w))))))) = h
+  (Two(i2, j2), (ws, (gs, (pg2, (max, (le, (st, w)))))))
+
+def near.row(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +c: Nat, +i2: Nat, +j2: Nat, +ws: Ss.Ws(), +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), o: Sd.Ord(Sll.Gl(gs, m, i, j), Sd.Row{c, i2, j2, ws}), h: Bf.State(n, top, Two(i2, j2), cs, bank, most, pg, Nt.State{ws, gs, pg, max, Nil{}}, v)) -> Near(n, top, cs, bank, most, gs, pg, max, j, En(Long(gs, i), gs, m, pe, max, i, j), c, v):
   ((+ot, +ol), ((+lj, +ji), ((+ox, (+xt, +tt)), (+as, +od)))) = o
   (+pg2, (+le, +st)) = h
   +wl = {Bp.le.mul(pg, pg2, Nt.Page.words(), le) : Li.Le(Lf.Words(pg), Lf.Words(pg2))}
   +te = {K.le.trans(Lf.Tp(gs), Lf.Words(pg), Lf.Words(pg2), Sll.heap.end(gs, m, i, j, pg, hp), wl) : Li.Le(Lf.Tp(gs), Lf.Words(pg2))}
   +j2n = {K.le.trans(2n, j, j2, K.p2.fst(Li.Le(2n, j), Li.Le(j, i), Sll.heap.two(gs, m, i, j, pg, hp)), lj) : Li.Le(2n, j2)}
-  (Two(i2, j2), (ws, (gs, (pg2, (max, (le, (st, (i2, (j2, (pe, (({==},
+  (i2, (j2, (ws, (pg2, ((lj, K.le.trans(j2, i2, Lf.Tp(gs), ji, (%ot : Li.Le(i2, _); K.le.right(c, i2)))), (le, (st, (i2, (j2, (pe, (({==},
     end.same(gs, m, ws, pe, max, Long(gs, i), i, j, c, i2, j2, Equal.trans(Nat, Nat.add(Long(gs, i), i), Lf.Tp(gs), Nat.add(c, i2), Gst.gap(i, Lf.Tp(gs), Sll.heap.top(gs, m, i, j, pg, hp)), Equal.sym(Nat, Nat.add(c, i2), Lf.Tp(gs), ot)), Equal.sym(Nat, Nat.add(c, j2), Nat.add(Long(gs, i), j), ol),
       Equal.trans(Ss.Ws(), Bm.Down(Long(gs, i), Nat.sub(i, j), Lf.Hi(gs), Lf.Tp(gs), m, i, j), Sls.Down(Long(gs, i), Nat.sub(i, j), Lf.Hi(gs), Lf.Tp(gs), m, i, j), Bm.Down(c, Nat.sub(i2, j2), Lf.Hi(gs), Lf.Tp(gs), ws, i2, j2), Sll.down.same(Long(gs, i), Nat.sub(i, j), Lf.Hi(gs), Lf.Tp(gs), m, i, j),
         Equal.sym(Ss.Ws(), Bm.Down(c, Nat.sub(i2, j2), Lf.Hi(gs), Lf.Tp(gs), ws, i2, j2), Sls.Down(Long(gs, i), Nat.sub(i, j), Lf.Hi(gs), Lf.Tp(gs), m, i, j), Equal.trans(Ss.Ws(), Bm.Down(c, Nat.sub(i2, j2), Lf.Hi(gs), Lf.Tp(gs), ws, i2, j2), Sls.Down(c, Nat.sub(i2, j2), Lf.Hi(gs), Lf.Tp(gs), ws, i2, j2), Sls.Down(Long(gs, i), Nat.sub(i, j), Lf.Hi(gs), Lf.Tp(gs), m, i, j), Sll.down.same(c, Nat.sub(i2, j2), Lf.Hi(gs), Lf.Tp(gs), ws, i2, j2),
           (%Equal.sym(Nat, Nat.sub(i2, j2), Nat.sub(i, j), ox) : {Sls.Down(c, _, Lf.Hi(gs), Lf.Tp(gs), ws, i2, j2) == Sls.Down(Long(gs, i), Nat.sub(i, j), Lf.Hi(gs), Lf.Tp(gs), m, i, j) : Ss.Ws()}; od)))))),
     (((j2n, ji), (ot, te)), ((to.one(gs, m, i, j, pg, hp), ((%Equal.sym(Nat, Nat.sub(i2, j2), Nat.sub(i, j), ox) : Li.Le(_, Lf.Hi(gs)); xt), tt)), as)))))))))))))
 
-def head.at(s: Sd.Row, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), a: Sd.At(n, Sll.Gl(gs, m, i, j), Bf.Cpu(pc, top, cs, bank, acc), v, s), +st: Bf.State(n, top, Two(Sd.Row.i(s), Sd.Row.j(s)), cs, bank, most, pg, Nt.State{Sd.Row.ws(s), gs, pg, max, Nil{}}, v)) -> Lf.Head(Nt.Fn.rt{12n}, Sd.Row.c(s), n, top, cs, bank, most, pg, En(Long(gs, i), gs, m, pe, max, i, j), v):
+def near.at(s: Sd.Row, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), a: Sd.At(n, Sll.Gl(gs, m, i, j), Bf.Cpu(pc, top, cs, bank, acc), v, s), +st: Bf.State(n, top, Two(Sd.Row.i(s), Sd.Row.j(s)), cs, bank, most, pg, Nt.State{Sd.Row.ws(s), gs, pg, max, Nil{}}, v)) -> Near(n, top, cs, bank, most, gs, pg, max, j, En(Long(gs, i), gs, m, pe, max, i, j), Sd.Row.c(s), v):
   match s a:
     case Sd.Row{+c, +i2, +j2, +ws} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +o}}}}}}:
-      head.row(n, top, cs, bank, most, m, gs, pg, max, i, j, pe, c, i2, j2, ws, v, hp, o, st)
+      near.row(n, top, cs, bank, most, m, gs, pg, max, i, j, pe, c, i2, j2, ws, v, hp, o, st)
+
+def near(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +K: Nat, +k: Nat, +z: Nat, +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), h: Mid(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, K, k, z, v)) -> Near(n, top, cs, bank, most, gs, pg, max, j, En(Long(gs, i), gs, m, pe, max, i, j), k, v):
+  ((_, (_, (+s, (+ek, (+a, +st))))), _) = h
+  %ek : Near(n, top, cs, bank, most, gs, pg, max, j, En(Long(gs, i), gs, m, pe, max, i, j), _, v)
+  near.at(s, n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, v, hp, a, st)
 
 def heads(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +K: Nat, +k: Nat, +z: Nat, +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), h: Mid(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, K, k, z, v)) -> Lf.Head(Nt.Fn.rt{12n}, k, n, top, cs, bank, most, pg, En(Long(gs, i), gs, m, pe, max, i, j), v):
-  ((_, (_, (+s, (+ek, (+a, +st))))), _) = h
-  %ek : Lf.Head(Nt.Fn.rt{12n}, _, n, top, cs, bank, most, pg, En(Long(gs, i), gs, m, pe, max, i, j), v)
-  head.at(s, n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, v, hp, a, st)
+  near.head(n, top, cs, bank, most, gs, pg, max, j, En(Long(gs, i), gs, m, pe, max, i, j), k, v, near(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, pe, K, k, z, v, hp, h))
 
 def goes(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +fc: Sll.Facts(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j), +K: Nat, +k: Nat, +z: Nat, +v: Mm.Buffers, +vs: Sc.Vs(), +fr: Sc.From(vs, Bf.Cpu(pc, top, cs, bank, acc)), h: Mid(n, top, cs, bank, most, pc, acc, m, gs, pg, max, i, j, K, k, z, v)) -> Sc.Went(Nat.double(top), vs, v):
   (+a, _) = h
