@@ -70,7 +70,7 @@ def did(+y: Rt.Layout, +l: Nat, +rs: Re.Recs(), +gone: Re.Spots(), cs: S.Cells, 
 def mem(+y: Rt.Layout, +l: Nat, +rs: Re.Recs(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +n: Nat, d: Did(y, l, rs, gone, cs, cs2, u, w), h: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, y), a, n), +g: Hp.Spots.apart(N.Cells.notes(cs), a, n)) -> {Hp.Mem.words(n, S.Cells.mem(cs2), a) == Hp.Mem.words(n, S.Cells.mem(cs), a) : List<&2, Nt.Wd>}:
   match d:
     case Tuple{_, Tuple{+gn, Tuple{+r, Tuple{wr, _}}}}:
-      Pl.mem(y, l, N.Cells.lanes(cs), rs, gone, cs, u, w, S.Cells.mem(cs), S.Cells.mem(cs2), a, n, r, Cl.clear(y, l, cs, rs, gone, u, w, a, n, h, g, gn, r), wr)
+      Pl.wrote.mem(y, l, N.Cells.lanes(cs), rs, gone, cs, u, w, S.Cells.mem(cs), S.Cells.mem(cs2), a, n, r, h, Cl.had.apart(gone, N.Cells.notes(cs), a, n, gn, g), Cl.recs.far(rs, cs, u, w, a, n, r, g), wr)
 
 def sames(ps: Re.Spots(), +y: Rt.Layout, +l: Nat, +rs: Re.Recs(), +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +d: Did(y, l, rs, gone, cs, cs2, u, w), h: Ap.Apart(ps, Re.Own.spans(N.Cells.lanes(cs), l, y)), m: Ap.Apart(ps, N.Cells.notes(cs))) -> Hp.Spots.same(ps, S.Cells.mem(cs), S.Cells.mem(cs2)):
   match ps h m:

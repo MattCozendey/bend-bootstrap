@@ -28,6 +28,7 @@ import ./lanes_joins_keeps.bend as Jk
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_own_zones.bend as Oz
 import ./lanes_turn_keeps.bend as Tk
 import ./lanes_failed.bend as Fd
@@ -137,10 +138,13 @@ def keeps(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +ps: 
 # LEMMA: the lane's own cells are in the zones
 def own(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +w: Mm.Buffers, +ps: Wi.Ps(), +h: Tk.Cells.in(ps, Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))) -> Tk.Cells.in(ps, Plus(g, l, cs, id, es, b, w, Nil{})):
   +a = Nat.mul(l, Sl.Slice.size(N.Prog.two(g)))
-  +x = {Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
+  +x0 = {Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
+  +wh = {Wh.Of(N.Cells.lanes(cs), l) : List<&2, Gc.Spot>}
+  +x = {Sa.Spots(List.append(&2, Gc.Spot, wh, Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))) : Zo.Zones()}
+  +hx = {(%Equal.sym(Zo.Zones(), Sa.Spots(List.append(&2, Gc.Spot, wh, Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))), List.append(&2, Zo.Zone, Sa.Spots(wh), x0), Wh.spots(wh, Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))) : Tk.Cells.in(ps, _); Wi.cells.behind(ps, Sa.Spots(wh), x0, h)) : Tk.Cells.in(ps, x)}
   +rs = {Qr.Recs(id, es, b, w) : Re.Recs()}
   +y1 = {List.append(&2, Zo.Zone, Sa.Arrays(l), x) : Zo.Zones()}
   +y2 = {List.append(&2, Zo.Zone, Re.Rec.zones(rs), y1) : Zo.Zones()}
   +y3 = {List.append(&2, Zo.Zone, Re.Link.zones(Links(), a, N.Prog.two(g)), y2) : Zo.Zones()}
   Wi.cells.more(ps, Zones(g, l, cs, id, es, b, w), Nil{},
-    Wi.cells.behind(ps, Sa.Control(a, N.Prog.two(g)), y3, Wi.cells.behind(ps, Re.Link.zones(Links(), a, N.Prog.two(g)), y2, Wi.cells.behind(ps, Re.Rec.zones(rs), y1, Wi.cells.behind(ps, Sa.Arrays(l), x, h)))))
+    Wi.cells.behind(ps, Sa.Control(a, N.Prog.two(g)), y3, Wi.cells.behind(ps, Re.Link.zones(Links(), a, N.Prog.two(g)), y2, Wi.cells.behind(ps, Re.Rec.zones(rs), y1, Wi.cells.behind(ps, Sa.Arrays(l), x, hx)))))

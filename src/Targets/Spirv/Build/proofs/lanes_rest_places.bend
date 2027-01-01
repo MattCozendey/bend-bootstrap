@@ -35,7 +35,7 @@ import ./lanes_saved.bend as Sa
 import ./lanes_saved_places.bend as Pl
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
-import ./lanes_rest_spans.bend as Wh
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_view.bend as Vi
 
 def No(b: Bool) -> Data:
@@ -123,11 +123,16 @@ def wrote.words(+m: H.Mem(), +k: H.Mem(), +ls: Re.Spots(), +a: Nat, +n: Nat, h: 
       Ap.puts.same(vs, m, ls, a, n, h, g)
 
 # LEMMA
+def wrote.mem(+y: Rt.Layout, +l: Nat, +ss: List<&2, S.Lane>, +rs: Re.Recs(), +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +a: Nat, +n: Nat, r: Re.Recs.now(rs, cs, u, w), x: Hp.Spots.apart(Re.Own.spans(ss, l, y), a, n), z: Hp.Spots.apart(gone, a, n), c: Recs.clear(rs, a, n), wr: S.Wrote(m, k, Wrote.at(y, l, ss, rs, gone))) ->
+  {Hp.Mem.words(n, k, a) == Hp.Mem.words(n, m, a) : H.Mem()}:
+  wrote.words(m, k, Wrote.at(y, l, ss, rs, gone), a, n, P.apart.join(Re.Own.spans(ss, l, y), List.append(&2, Gc.Spot, gone, Re.Rec.spots(rs)), a, n, x, P.apart.join(gone, Re.Rec.spots(rs), a, n, z, recs.apart(rs, cs, u, w, a, n, r, c))), wr)
+
+# LEMMA
 def mem(+y: Rt.Layout, +l: Nat, +ss: List<&2, S.Lane>, +rs: Re.Recs(), +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +a: Nat, +n: Nat, r: Re.Recs.now(rs, cs, u, w), h: Clear(y, l, ss, rs, gone, a, n), wr: S.Wrote(m, k, Wrote.at(y, l, ss, rs, gone))) ->
   {Hp.Mem.words(n, k, a) == Hp.Mem.words(n, m, a) : H.Mem()}:
   match h:
     case Tuple{x, Tuple{z, c}}:
-      wrote.words(m, k, Wrote.at(y, l, ss, rs, gone), a, n, P.apart.join(Re.Own.spans(ss, l, y), List.append(&2, Gc.Spot, gone, Re.Rec.spots(rs)), a, n, Wh.spans(ss, l, y, a, n, x), P.apart.join(gone, Re.Rec.spots(rs), a, n, z, recs.apart(rs, cs, u, w, a, n, r, c))), wr)
+      wrote.mem(y, l, ss, rs, gone, cs, u, w, m, k, a, n, r, Wh.spans(ss, l, y, a, n, x), z, c, wr)
 
 # The buffer
 # ----------

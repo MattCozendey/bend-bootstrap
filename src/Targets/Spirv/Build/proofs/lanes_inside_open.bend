@@ -7,6 +7,7 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -19,6 +20,7 @@ import ./lanes_lane.bend as L
 import ./lanes_all.bend as Tl
 import ./lanes_next_call.bend as Nc
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Ahe
 import ./lanes_rest_all.bend as Al
 import ./lanes_room_rest.bend as Rm
 import ./lanes_fewer_state.bend as Fs
@@ -141,14 +143,18 @@ def rest(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
   (wr, (_, (_, (co, _)))) = mv
   Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, Nil{}, u, w, wrote(g, l, cs, u, w, wr), zero(l, u, w, z, co), re)
 
+def above(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, h: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, u)) -> Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))):
+  (_, (_, (_, lo))) = h
+  Ahe.loaded(g, q, s, r, e, wd, u, lo)
+
 # LEMMA on
 def on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +ts: Ts(), +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)),
-  +eq: {ts == Tl.Tasks.at(xs, Nc.Runs(l, ow, cl, es), ys) : Ts()}, +mv: Move(Some{I.Next(l, i)}, l, ow, cl, es, g, e, S.Said.ids(sd), cs, u, w), up: On.Up(l, u, w), z: Quiet(l, u), re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, u), +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, S.All{ts, sd, ck}, cs, u, m, p, k, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, cs, u, m, p, k, c)) ->
+  +eq: {ts == Tl.Tasks.at(xs, Nc.Runs(l, ow, cl, es), ys) : Ts()}, +mv: Move(Some{I.Next(l, i)}, l, ow, cl, es, g, e, S.Said.ids(sd), cs, u, w), up: On.Up(l, u, w), z: Quiet(l, u), +re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, u), +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, S.All{ts, sd, ck}, cs, u, m, p, k, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, cs, u, m, p, k, c)) ->
     L.Open.far(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, w):
   +a = {S.All{ts, sd, ck} : S.All}
   +j = {Some{I.Next(l, i)} : Maybe<&2, N.Far>}
   +pa = {parts(Some{i}, g, q, s, r, e, wd, l, a, cs, u, m, p, k, c, body) : Parts(N.Turn{g, q, s, r, e, wd}, l, ts, S.Said.ids(sd), Some{i}, cs, u, m)}
-  close(I.Next(l, i), g, q, s, r, e, wd, l, w0, a, w, rest(j, g, q, s, r, e, wd, l, w0, a, S.Said.ids(sd), ow, cl, es, cs, u, w, mv, z, re), Inl{On.on(i, g, q, s, r, e, wd, l, a, cs, u, w, w0, m, p, k, c, hw, h0, hr, facts(j, Some{i}, g, q, s, r, e, wd, l, ts, xs, ys, sd, ck, ow, cl, es, cs, u, w, m, eq, mv, pa), up,
+  close(I.Next(l, i), g, q, s, r, e, wd, l, w0, a, w, rest(j, g, q, s, r, e, wd, l, w0, a, S.Said.ids(sd), ow, cl, es, cs, u, w, mv, z, re), Inl{On.on(i, g, q, s, r, e, wd, l, a, cs, u, w, w0, m, p, k, c, hw, h0, hr, facts(j, Some{i}, g, q, s, r, e, wd, l, ts, xs, ys, sd, ck, ow, cl, es, cs, u, w, m, eq, mv, pa), up, above(g, q, s, r, e, wd, l, w0, a, u, re),
     tells(Some{i}, j, g, q, s, r, e, wd, l, ts, xs, ys, sd, ck, ow, cl, es, cs, u, w, m, eq, mv)(Rm.has(Some{i}, g, q, s, r, e, wd, l, a, cs, u, m, p, k, c, body))(tasks(Some{i}, g, q, s, r, e, wd, l, ts, S.Said.ids(sd), cs, u, m, pa)), body, rd)})
 
 # Off

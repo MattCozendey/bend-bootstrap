@@ -41,6 +41,7 @@ import ./lanes_now.bend as N
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_view.bend as Vi
 import ./lanes_rest_places.bend as Pl
 import ./lanes_rest_clear.bend as Cl
@@ -109,9 +110,9 @@ def head.of(+t: S.Space, +y: Rt.Layout, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls
 # LEMMA. Those of another lane are as they were
 def watched(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +t: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(ss, i, t), h: No2.World(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1)) -> Watched(m, k, v, x, As2.Watch(t)):
   match h:
-    case Tuple{+kn, Tuple{Tuple{Tuple{_, +na}, Tuple{_, Tuple{+are, Tuple{Tuple{_, +z4}, Tuple{_, Tuple{_, fa}}}}}}, _}}:
+    case Tuple{+kn, Tuple{Tuple{Tuple{_, +na}, Tuple{_, Tuple{+are, Tuple{Tuple{Tuple{_, +z4}, +he}, Tuple{_, Tuple{_, fa}}}}}}, _}}:
       +y = N.Prog.layout(g)
-      head.of(t, y, g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, kn, Sn.clears(S.Space.spans(y, t), g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, kn, Cl.other(ss, y, l, i, t, ne, ei, are), Ap.apart.sym(ns, S.Space.spans(y, t), Ap.spans.of(ss, y, i, t, ns, ei, na))), Sn.spans.fit(ss, y, i, t, ei, fa), Ap.spans.of(ss, y, i, t, [Gc.Spot{0n, 4n}], ei, (z4, Unit{})), v, x, ev, ex)
+      head.of(t, y, g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, kn, Sn.clears(S.Space.spans(y, t), g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, kn, Wh.joins(S.Space.spans(y, t), ss, l, y, Cl.other(ss, y, l, i, t, ne, ei, are), Wh.other(y, S.Cells{m, shown, ns, ss}, l, i, t, ne, ei, he)), Ap.apart.sym(ns, S.Space.spans(y, t), Ap.spans.of(ss, y, i, t, ns, ei, na))), Sn.spans.fit(ss, y, i, t, ei, fa), Ap.spans.of(ss, y, i, t, [Gc.Spot{0n, 4n}], ei, (z4, Unit{})), v, x, ev, ex)
 
 # its word q
 def get(+m: H.Mem(), +k: H.Mem(), +v: Mm.Buffers, +x: Mm.Buffers, +a: Nat, +q: Nat, +j: Nat, +e: {j == Nat.add(q, a) : Nat}, +lt: Gc.Le(1n+q, 960n), h: Watched(m, k, v, x, a)) -> {Nt.Mem.get(k, j) == Nt.Mem.get(m, j) : Nt.Wd}:

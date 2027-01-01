@@ -79,7 +79,7 @@ def Start(+g: N.Prog, +l: Nat) -> Nat:
   Nat.mul(l, Sl.Slice.size(N.Prog.two(g)))
 
 def Tail(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +gone: Re.Spots()) -> Zo.Zones():
-  List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))))
+  List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))))))
 
 def control(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +z: Zo.Zone, i: In(Sa.Control(Start(g, l), N.Prog.two(g)), z)) -> In(Re.Zones(g, l, cs, rs, ls, gone), z):
   left(Sa.Control(Start(g, l), N.Prog.two(g)), List.append(&2, Zo.Zone, Re.Link.zones(ls, Start(g, l), N.Prog.two(g)), Tail(g, l, cs, rs, gone)), z, i)
@@ -90,7 +90,7 @@ def links(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>,
 
 def recs(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +z: Zo.Zone, i: In(Re.Rec.zones(rs), z)) -> In(Re.Zones(g, l, cs, rs, ls, gone), z):
   +ts = Tail(g, l, cs, rs, gone)
-  +us = List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))))
+  +us = List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)))))
   right(Sa.Control(Start(g, l), N.Prog.two(g)), List.append(&2, Zo.Zone, Re.Link.zones(ls, Start(g, l), N.Prog.two(g)), ts), z, right(Re.Link.zones(ls, Start(g, l), N.Prog.two(g)), ts, z, left(Re.Rec.zones(rs), us, z, i)))
 
 # One word
