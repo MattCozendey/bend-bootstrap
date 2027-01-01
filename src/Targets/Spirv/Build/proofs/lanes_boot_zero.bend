@@ -5,11 +5,13 @@
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Shared/proofs/kit.bend as K
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Link/proofs/rel.bend as Re
 import ../../Link/proofs/buffers.bend as Bf
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../tuning.bend as Tune
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Tr
 import ../../Shader/proofs/meaning.bend as Me
@@ -138,3 +140,25 @@ def inv(+n: Re.Nums, +top: Nat, +two: U32, +gs: List<&2, Nt.Wd>, +p: Nat, +max: 
   (+q, (le, (lt, (sz, hold)))) = c1
   (calm, (room, ((a, (words(bs, n, m, U32.mul(U32.from_nat(q), 16384), (cl, sz), page(q, K.le.trans(1n, p, q, one, le), lt), 0n, len), (c1,
     (%Equal.sym(Nt.Wd, Nt.Mem.get(words.of(bs), Nt.Flat.at()), Nt.Wd.raw{Nil{}}, flat) : St.Arrays(_, n, m); u)))), rest)))
+
+# The words of the first lane, as the tuning places them
+# ------------------------------------------------------
+
+def blanks(n: Nat, rest: List<&2, Bool>) -> List<&2, Bool>:
+  match n:
+    case 0n:
+      rest
+    case 1n+n0:
+      Con{False{}, blanks(n0, rest)}
+
+# 0 at the word 64 and at the last word before the start, both of which the first lane reads
+def Bits() -> List<&2, Bool>:
+  blanks(64n, Con{True{}, blanks(Nat.sub(Nms.n960(), 2n), Con{True{}, Nil{}})})
+
+def Mem() -> List<&2, Nt.Wd>:
+  words.of(Bits())
+
+# LEMMA start: the machine at the first turn stands for the state with the memory Mem
+def start(+n: Re.Nums, +top: Nat, +two: U32, +gs: List<&2, Nt.Wd>, +max: Nat, +oks: List<&2, Bool>, +m: Mm.Buffers, +cl: {Bf.BufWords(m, 1) == Some{Tr.Tree.none{}} : Maybe<&2, Tr.Tree<Word(32n)>>},
+  h: Sp.Inv(n, top, two, Nt.State{Nil{}, gs, Rt.Start.pages(~Tune.layout()), max, oks}, Nil{}, Nil{}, True{}, m)) -> Sp.Inv(n, top, two, Nt.State{Mem(), gs, Rt.Start.pages(~Tune.layout()), max, oks}, Nil{}, Nil{}, True{}, m):
+  inv(n, top, two, gs, Rt.Start.pages(~Tune.layout()), max, oks, m, Bits(), {==}, {==}, {==}, cl, h)
