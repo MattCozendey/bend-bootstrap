@@ -483,13 +483,13 @@ def ready.status(+two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md
   (h3, _) = h2
   K.p2.fst(S.Control.is(v, 0, 0), S.Vars.has(us, Ma.Run(), 1), h3)
 
-def ready.rest(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +e: Env(two, most, n), +gw: N.Break.grown(v, u), +un: N.Unread(waits, v, u), +bp: N.Break.puts(v, u, two), +an: F.Answers(Md.Has.host(most), most, v, u), l: Rest.law(), f: Way.ready(gr, as, two, most, n, x, qs, waits, d, u, d2, w)) -> Way.ready(gr, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):
+def ready.rest(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +e: Env(two, most, n), +gw: N.Break.grown(v, u), +wf: {waits == False{} : Bool}, +bp: N.Break.puts(v, u, two), +an: F.Answers(Md.Has.host(most), most, v, u), l: Rest.law(), f: Way.ready(gr, as, two, most, n, x, qs, waits, d, u, d2, w)) -> Way.ready(gr, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):
   (+k, f1) = f
   (+ts, f2) = f1
   (+gs, f3) = f2
   (+xs, h) = f3
   (k, (ts, (gs, (xs, +q => +i => +us => +m => +rdy => +ok => push.rest(gr, k, i, On(us, m, 1n, ts, gs, xs, Con{x, qs}), two, most, waits, as, d, v, u, d2, w, ready.meets(two, most, n, waits, Con{u, Hosts(as)}, us, m, d, v, 1n, Md.Rest{ts, gs, xs, Con{x, qs}}, rdy),
-    ready.status(two, most, n, x, qs, waits, Con{u, Hosts(as)}, us, m, d, v, d2, w, rdy), bp, Inr{(gw, ({==}, un))}, an, h(q)(i)(us)(m)(l(two)(most)(n)(waits)(Hosts(as))(us)(m)(d)(v)(u)(e)(gw)(un)(bp)(an)(rdy))(ok))))))
+    ready.status(two, most, n, x, qs, waits, Con{u, Hosts(as)}, us, m, d, v, d2, w, rdy), bp, Inr{(gw, (wf, wf))}, an, h(q)(i)(us)(m)(l(two)(most)(n)(waits)(Hosts(as))(us)(m)(d)(v)(u)(e)(gw)(Inl{wf})(bp)(an)(rdy))(ok))))))
 
 # No act
 # ------
@@ -621,8 +621,8 @@ def way.host(+gr: Bool, +st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Na
   match nx:
     case Inl{Tuple{+cl, +q}}:
       way.ask(gr, st, as, two, most, n, x, qs, waits, d, v, d2, w, u, e, cl, bp, an, ak, (%q : Way.ready(gr, as, two, most, n, x, qs, _, d, u, d2, w); f))
-    case Inr{Tuple{+gw, Tuple{+q, +un}}}:
-      way.both(gr, st, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w, e, grown.status(v, u, gw), en, ready.rest(gr, two, most, n, x, qs, as, Wt(st, waits), d, v, d2, w, u, e, gw, un, bp, an, rs, (%q : Way.ready(gr, as, two, most, n, x, qs, _, d, u, d2, w); f)))
+    case Inr{Tuple{+gw, Tuple{+q0, +q1}}}:
+      way.both(gr, st, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w, e, grown.status(v, u, gw), en, ready.rest(gr, two, most, n, x, qs, as, Wt(st, waits), d, v, d2, w, u, e, gw, q0, bp, an, rs, (%N.next.same(Wt(st, waits), b, q0, q1) : Way.ready(gr, as, two, most, n, x, qs, _, d, u, d2, w); f)))
 
 def way.puts(+gr: Bool, +st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +b: Bool, +e: Env(two, most, n), +bp: N.Break.puts(v, u, two), +an: F.Answers(Md.Has.host(most), most, v, u), nx: N.Break.next(Wt(st, waits), v, u, b), p: Pack(), f: Way.ready(gr, as, two, most, n, x, qs, b, d, u, d2, w)) ->
   Way(gr, st, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):

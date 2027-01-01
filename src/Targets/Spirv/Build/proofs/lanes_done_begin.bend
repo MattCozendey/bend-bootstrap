@@ -52,7 +52,7 @@ def Front(+two: Nat, +m: Mm.Buffers, +p: U32, +n: U32) -> Data:
 
 # the host gave the way w the pages that the real memory has
 def More(+two: Nat, +b: U32, +m: Mm.Buffers, +u: Mm.Buffers, +y: U32, +d: Mm.Buffer) -> Data:
-  Gc.And(Ne.Bond(two, b, False{}, False{}, Gw.Way(m, y, d), u), Gc.And(Gi.Host(two, Most(), m, Gw.Way(m, y, d)), N.Break.next(False{}, m, Gw.Way(m, y, d), False{})))
+  Gc.And({U32.is_lt(y, 65536) == True{} : Bool}, Gc.And(Ne.Bond(two, b, False{}, False{}, Gw.Way(m, y, d), u), Gc.And(Gi.Host(two, Most(), m, Gw.Way(m, y, d)), N.Break.next(False{}, m, Gw.Way(m, y, d), False{}))))
 
 def Begun(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Gc.Alt(Ne.Bond(two, b, keep, last, m, u), Gc.And(Gc.And({keep == False{} : Bool}, {last == False{} : Bool}), Hp.Ex(U32, y => Hp.Ex(Mm.Buffer, d => More(two, b, m, u, y, d)))))
@@ -113,7 +113,7 @@ def grown.to(+two: Nat, +b: U32, +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers,
   (+x, +ed) = d
   (+ly, _) = pu
   (+lo, (+w2, +w3)) = bu
-  (y, (x, (Gw.bond(two, b, m, u, y, x, Ac.link.fits(100n, two, f, {==}), ed, pu, ey, al, near, w2, w3, ow), served(two, m, Gw.Way(m, y, x), Gw.host(two, Top(), m, y, x, p, n2, {==}, Ac.size.fits(two, f), bm, st, pm, s2, ly, lt, longer.end(m, u, Gw.Way(m, y, x), Gw.same.one(m, u, y, x, ed, pu), lo))))))
+  (y, (x, (ly, (Gw.bond(two, b, m, u, y, x, Ac.link.fits(100n, two, f, {==}), ed, pu, ey, al, near, w2, w3, ow), served(two, m, Gw.Way(m, y, x), Gw.host(two, Top(), m, y, x, p, n2, {==}, Ac.size.fits(two, f), bm, st, pm, s2, ly, lt, longer.end(m, u, Gw.Way(m, y, x), Gw.same.one(m, u, y, x, ed, pu), lo)))))))
 
 # what holds of the way and u, as far as the memory is not asked
 def grown(+two: Nat, +b: U32, +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +n2: U32, +f: Ac.Fits(two), +bm: Lo.Big(m), +st: S.Control.is(m, 0, 0), +s2: {W.Size(m, 2) == Some{n2} : Mu()}, +bv: Ne.Buffers(v, u), h: Ne.Bond(two, b, False{}, False{}, m, v), +n: So.Near(False{}, two, v, u), +nr: B.Pages.near(m, u, 38, 2), g: Gw.Grown(v, u)) -> Hp.Ex(U32, y => Hp.Ex(Mm.Buffer, d => More(two, b, m, u, y, d))):

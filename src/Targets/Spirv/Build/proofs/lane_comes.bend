@@ -20,6 +20,7 @@ import ./lanes_last.bend as La
 import ./lane_ruled.bend as Ru
 import ./lane_mute.bend as Mu
 import ./lane_quiets.bend as Qu
+import ./lane_twice.bend as Tw
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -102,7 +103,7 @@ def collects(+n: Nat, +n0: Nat, +ls: Words(), +s: Nt.State, +fs: Funs(), all: Ru
 
 # the run of the code c with n steps from the state s comes to a function that ends it with r, and no frame is made before
 def Stopped(+fs: Funs(), +n: Nat, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +u: Nt.State) -> Data:
-  Hp.Ex(Nat, j => Hp.Ex(Nt.Fn, f => Hp.Ex(Words(), vs => Hp.Ex(Nt.Ins, d => Gc.And(Pc.Passes(La.Frames.only(Nil{}), n, c, ws, s, fs, P.Stop{j, f, vs, s}), Gc.And({Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, vs)) == Some{d} : Maybe<&2, Nt.Ins>},
+  Hp.Ex(Nat, j => Hp.Ex(Nt.Fn, f => Hp.Ex(Words(), vs => Hp.Ex(Nt.Ins, d => Gc.And(Gc.And(Pc.Passes(La.Frames.only(Nil{}), n, c, ws, s, fs, P.Stop{j, f, vs, s}), Tw.Once(fs, n, c, ws, s, j, f, vs, s)), Gc.And({Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, vs)) == Some{d} : Maybe<&2, Nt.Ins>},
     {Ho.run(j, d, vs, s, fs) == Ho.done(Nt.Status.memory(), u) : Nt.Res}))))))
 
 # a run that ends at once is the same without a rule

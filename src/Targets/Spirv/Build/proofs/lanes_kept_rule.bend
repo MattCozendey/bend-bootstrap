@@ -55,11 +55,11 @@ def Ends.last(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: S
 
 def Ends.call(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Bl.Words()) -> Data:
   Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
-    Gc.And(Gc.And(Th.Ends.in(s, d), Be.Keeps(Ss.Fix.bs(x), c)), Gc.And(Rd.Fuel(n, 3n, j), Is.next(q, x, p, h, zs, c, d, j, n, o, ws)))))))))
+    Gc.And(Gc.And(Th.Ends.in(s, d), Be.Keeps(Ss.Fix.bs(x), c)), Gc.And(Gc.And(Rd.Fuel(n, 3n, j), Wb.Far(n, j)), Is.next(q, x, p, h, zs, c, d, j, n, o, ws)))))))))
 
 def Ends.pass(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Bl.Words()) -> Data:
   Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And({Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Th.Goes.over(c, d), Gc.And(Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
-    Gc.And(Rd.Fuel(n, 3n, j), Is.next(q, x, p, h, zs, c, d, j, n, o, ws)))))))
+    Gc.And(Gc.And(Rd.Fuel(n, 3n, j), Wb.Far(n, j)), Is.next(q, x, p, h, zs, c, d, j, n, o, ws)))))))
 
 # z: the run. With fewer than b steps nothing is said of it: where the run that keeps the rule has too few, it may have gone through a mark twice, and z has enough
 def Goal(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +b: Nat, +z: Nt.Res) -> Data:
