@@ -46,7 +46,7 @@ def Mu() -> Data:
 
 # the words 30, 31, 44, 45: the registers for the arrays. 42: where the old space starts. The others: high halves
 def Named() -> List<&2, Nat>:
-  [17n, 19n, 21n, 23n, 25n, 27n, 29n, 30n, 31n, 41n, 42n, 43n, 44n, 45n, 51n, 55n]
+  [17n, 19n, 21n, 23n, 25n, 27n, 29n, 30n, 31n, 41n, 42n, 43n, 44n, 45n, 51n, 55n, 57n, 64n, 65n, 32n, 33n, 34n, 35n, 36n, 37n, 38n, 39n]
 
 def Sames(ps: List<&2, Nat>, +l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match ps:
@@ -92,7 +92,7 @@ def Top(+a: Nat, +two: Nat) -> Nat:
   Nat.add(Nat.add(a, Sl.Slice.links(two)), 104n)
 
 def past(+a: Nat, +two: Nat, +n: Nat) -> Gc.Le(Nat.add(a, 6n), Nat.add(Nat.add(a, Sl.Slice.links(two)), n)):
-  K.le.trans(Nat.add(a, 6n), Nat.add(a, 64n), Nat.add(Nat.add(a, Sl.Slice.links(two)), n), K.le.mono(a, 6n, 64n, {==}), Js.past(a, two, n))
+  K.le.trans(Nat.add(a, 6n), Nat.add(a, 66n), Nat.add(Nat.add(a, Sl.Slice.links(two)), n), K.le.mono(a, 6n, 66n, {==}), Js.past(a, two, n))
 
 def control.low(+a: Nat, +two: Nat) -> V.Low(Sa.Control(a, two), Nat.add(a, 6n), Top(a, two)):
   +c = Nat.add(a, Sl.Slice.links(two))
@@ -130,13 +130,13 @@ def kept(+g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: 
   (_, (k, _)) = h
   V.same.read(u, w, 0, j, Pl.keeps(Zones(g, l, cs), u, w, 0, j, rest.no(g, l, cs, j, n), k, {==}))
 
-def small(+two: Nat, +p: Nat, +h: Gc.Le(1n+p, 64n)) -> Gc.Le(1n+p, Sl.Slice.size(two)):
-  K.le.trans(1n+p, 128n, Sl.Slice.size(two), K.le.trans(1n+p, 64n, 128n, h, {==}), K.le.trans(128n, Sl.Slice.links(two), Sl.Slice.size(two), K.le.add(128n, Nat.mul(32n, two)), K.le.right(128n, Sl.Slice.links(two))))
+def small(+two: Nat, +p: Nat, +h: Gc.Le(1n+p, 66n)) -> Gc.Le(1n+p, Sl.Slice.size(two)):
+  K.le.trans(1n+p, 128n, Sl.Slice.size(two), K.le.trans(1n+p, 66n, 128n, h, {==}), K.le.trans(128n, Sl.Slice.links(two), Sl.Slice.size(two), K.le.add(128n, Nat.mul(32n, two)), K.le.right(128n, Sl.Slice.links(two))))
 
 # LEMMA: a word of the host
 def low(+g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 6n), +h: Views(g, l, cs, u, w, v, x)) -> {Me.Read(x, 0, Gr.U(p)) == Me.Read(v, 0, Gr.U(p)) : Mu()}:
   +two = N.Prog.two(g)
-  +hs = {small(two, p, K.le.trans(1n+p, 6n, 64n, hp, {==})) : Gc.Le(1n+p, Sl.Slice.size(two))}
+  +hs = {small(two, p, K.le.trans(1n+p, 6n, 66n, hp, {==})) : Gc.Le(1n+p, Sl.Slice.size(two))}
   +j = {U32.add(Ko.Start(l, two), Gr.U(p)) : U32}
   view.same(g, l, cs, u, w, v, x, p, hs, kept(g, l, cs, u, w, v, x, j, low.no(Start(l, two), two, p, j, place(g, l, cs, u, w, v, x, p, hs, h), hp), h), h)
 
@@ -180,7 +180,7 @@ def Lows(ps: List<&2, Nat>) -> Data:
     case Nil{}:
       Unit
     case Con{+p, rest}:
-      Gc.And(Gc.Le(1n+p, 64n), Lows(rest))
+      Gc.And(Gc.Le(1n+p, 66n), Lows(rest))
 
 def regs.of(ps: List<&2, Nat>, +g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, q: Lows(ps), +h: Views(g, l, cs, u, w, v, x), s: Sames(ps, l, N.Prog.two(g), u, w)) -> Regs(ps, v, x):
   match ps q s:
@@ -190,7 +190,7 @@ def regs.of(ps: List<&2, Nat>, +g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers
       (view.same(g, l, cs, u, w, v, x, p, small(N.Prog.two(g), p, a), e, h), regs.of(rest, g, l, cs, u, w, v, x, q, h, s))
 
 def regs(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Views(g, 1n+i, cs, u, w, v, x), s: Steady(1n+i, N.Prog.two(g), u, w)) -> Regs(Named(), v, x):
-  regs.of(Named(), g, 1n+i, cs, u, w, v, x, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))), h, s)
+  regs.of(Named(), g, 1n+i, cs, u, w, v, x, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))), h, s)
 
 def one(+v: Mm.Buffers, +x: Mm.Buffers, +p: U32, +y: U32, e: {Me.Read(x, 0, p) == Me.Read(v, 0, p) : Mu()}, h: Cc.Read(v, p, y)) -> Cc.Read(x, p, y):
   Equal.trans(Mu(), Me.Read(x, 0, p), Me.Read(v, 0, p), Some{y}, e, h)
@@ -201,6 +201,15 @@ def blank(+n: Lr.Nums, +t: Nt.Wd, +v: Mm.Buffers, +x: Mm.Buffers, r: Regs(Named(
   (a, (b, ((c1, (c2, (c3, (c4, (c5, c6))))), (d1, (d2, (d3, (d4, d5))))))) = s
   (Cc.has.kept(n, t, v, x, 15n, r30, r31, a), (Cc.has.kept(n, Nt.Wd.num{0n}, v, x, 22n, r44, r45, b), ((one(v, x, 17, 0, r17, c1), (one(v, x, 19, 0, r19, c2), (one(v, x, 21, 0, r21, c3), (one(v, x, 23, 0, r23, c4), (one(v, x, 25, 0, r25, c5), one(v, x, 27, 0, r27, c6)))))),
     (one(v, x, 29, 0, r29, d1), (one(v, x, 41, 0, r41, d2), (one(v, x, 43, 0, r43, d3), (one(v, x, 51, 0, r51, d4), one(v, x, 55, 0, r55, d5))))))))
+
+def clear(+v: Mm.Buffers, +x: Mm.Buffers, r: Regs(Named(), v, x), s: Fc.Clear(v)) -> Fc.Clear(x):
+  (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (r57, (r64, (r65, (r32, (r33, (r34, (r35, (r36, (r37, (r38, (r39, _))))))))))))))))))))))))))) = r
+  (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10)))))))))) = s
+  (one(v, x, 57, 0, r57, k0), (one(v, x, 64, 0, r64, k1), (one(v, x, 65, 0, r65, k2), (one(v, x, 32, 0, r32, k3), (one(v, x, 33, 0, r33, k4), (one(v, x, 34, 0, r34, k5), (one(v, x, 35, 0, r35, k6), (one(v, x, 36, 0, r36, k7), (one(v, x, 37, 0, r37, k8), (one(v, x, 38, 0, r38, k9), one(v, x, 39, 0, r39, k10)))))))))))
+
+def helper(+n: Lr.Nums, +v: Mm.Buffers, +x: Mm.Buffers, +r: Regs(Named(), v, x), s: Fc.Helper(n, v)) -> Fc.Helper(n, x):
+  (b, (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10))))))))))) = s
+  (blank(n, Nt.Wd.raw{Nil{}}, v, x, r, b), clear(v, x, r, ((k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10)))))))))))))
 
 def old(+v: Mm.Buffers, +x: Mm.Buffers, +y: U32, r: Regs(Named(), v, x), h: Cc.Read(v, 42, y)) -> Cc.Read(x, 42, y):
   (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (r42, _))))))))))) = r

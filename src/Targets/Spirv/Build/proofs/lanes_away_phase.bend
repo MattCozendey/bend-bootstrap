@@ -1,7 +1,7 @@
 # The way home leaves the phase of the last entry
 # ===============================================
 #
-# Why Backs of ./lanes_stay_ways.bend can not say Stays(Phase.code): handover/away/phase_false.txt. Before the first lane goes home it does not call Top, so the variable Phase is the one from before the pass, and Ent and Fc too.
+# Why Backs of ./lanes_stay_ways.bend does not say Stays(Phase.code): handover/away/phase_false.txt. Before the first lane goes home it does not call Top, so the variable Phase is the one from before the pass, and Ent and Fc too.
 
 import Base
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc

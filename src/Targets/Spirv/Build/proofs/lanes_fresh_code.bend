@@ -136,6 +136,14 @@ def Blank(+n: Lr.Nums, +bs: Mm.Buffers, +next: Nt.Wd) -> Data:
   K.P2(Ls.Has(n, next, bs, 0, 15n), K.P2(Ls.Has(n, Nt.Wd.num{0n}, bs, 0, 22n), K.P2(K.P2(Cc.Read(bs, 17, 0), K.P2(Cc.Read(bs, 19, 0), K.P2(Cc.Read(bs, 21, 0), K.P2(Cc.Read(bs, 23, 0), K.P2(Cc.Read(bs, 25, 0), Cc.Read(bs, 27, 0)))))),
     K.P2(Cc.Read(bs, 29, 0), K.P2(Cc.Read(bs, 41, 0), K.P2(Cc.Read(bs, 43, 0), K.P2(Cc.Read(bs, 51, 0), Cc.Read(bs, 55, 0))))))))
 
+# the words that a lane without the program never writes are 0: the return word of the frame 0 of its machine (64, 65), the high half of the word 56, and the registers for the pages of the host (32 to 39)
+def Clear(+bs: Mm.Buffers) -> Data:
+  K.P2(Cc.Read(bs, 57, 0), K.P2(Cc.Read(bs, 64, 0), K.P2(Cc.Read(bs, 65, 0), K.P2(Cc.Read(bs, 32, 0), K.P2(Cc.Read(bs, 33, 0), K.P2(Cc.Read(bs, 34, 0), K.P2(Cc.Read(bs, 35, 0), K.P2(Cc.Read(bs, 36, 0), K.P2(Cc.Read(bs, 37, 0), K.P2(Cc.Read(bs, 38, 0), Cc.Read(bs, 39, 0)))))))))))
+
+# the slice of a helper, in any state between two turns
+def Helper(+n: Lr.Nums, +bs: Mm.Buffers) -> Data:
+  K.P2(Blank(n, bs, Nt.Wd.raw{Nil{}}), Clear(bs))
+
 # the numbers of the machine are those of the layout: s words before the first nursery, o up to the old space, q up to the end of the room, j in a piece
 def Sizes(+s: Nat, +o: Nat, +q: Nat, +j: Nat, +pc: U32) -> Data:
   K.P2({Cd.Low8(s) == G.Start.bytes() : U32}, K.P2({Cd.Low8(o) == G.Helper.old() : U32}, K.P2({Cd.Low8(q) == U32.sub(G.Helper.old(), 512) : U32}, {Cd.Low8(j) == O.Left(pc, 16n) : U32})))

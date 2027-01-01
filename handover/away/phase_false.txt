@@ -17,3 +17,4 @@ PROPOSED  (1) Backs of lanes_stay_ways.bend and of lanes_lane.bend: Knows withou
           (2) lanes_away_law.bend: Ag.Still(Phase.code) goes from Ran to Turns, the lane that works.
           Back.at gets a weaker premise by it. By reading, its proof does not need the clause: see the last step of Park.pass.
         Works, Over and Resumes have the same text as now.
+DONE      as proposed: handover/law-changes.txt, Q10.

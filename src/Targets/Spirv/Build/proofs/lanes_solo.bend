@@ -36,7 +36,7 @@ import ./lanes_boots_host.bend as Bh
 
 # As B.Near, but the words 46 to 49 may change: Wait.shader counts its dispatches there and keeps the words 4 and 5 while it asks, and no program reads them
 def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1)))),
+  Gc.And(Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, B.Same.size(v, u, 0)), Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1)))),
     Gc.And(Gc.And(S.Words.both(18n, v, 0, 16n, u, 0, 16n), Gc.And(S.Words.both(3n, v, 0, 35n, u, 0, 35n), Gc.And(S.Words.both(7n, v, 0, 39n, u, 0, 39n), S.Words.both(Nat.sub(Sl.Slice.links(two), 50n), v, 0, 50n, u, 0, 50n)))),
       Gc.And(Gc.And(B.Memory.pages(Unit, v, u), B.Pages.near(v, u, 38, 2)), Gc.And(Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)), {S.Link(v, two, G.At.mode()) == S.Link(u, two, G.At.mode()) : Maybe<&2, U32>}),
         Gc.And(B.Memory.near(two, v, u), Gc.And({Mm.Buffers.at(v, 2) == Mm.Buffers.at(u, 2) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
@@ -245,30 +245,10 @@ def by.input(xs: Md.Bytes(), +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s:
     case Con{+x, +rest} f:
       e => input.of(p, d, g, fx, s, z, u, x, rest, r, f(e))
 
-def act.loose(a: Tk.Act, +h: Bool, e: {B.Act.fine(a, True{}, h) == True{} : Bool}) -> {B.Act.fine(a, False{}, h) == True{} : Bool}:
-  match a e:
-    case Tk.Act.turn{} _:
-      {==}
-    case Tk.Act.bulk{_, _} _:
-      {==}
-    case Tk.Act.host{_} e:
-      e
-
-def acts.loose(as: Tk.Acts(), +h: Bool, +e: {B.Acts.fine(as, True{}, h) == True{} : Bool}) -> {B.Acts.fine(as, False{}, h) == True{} : Bool}:
-  match as:
-    case Nil{}:
-      {==}
-    case Con{+a, +rest}:
-      K.and.i(B.Act.fine(a, False{}, h), B.Acts.fine(rest, False{}, B.Act.hosts(a)), act.loose(a, h, K.and.l(B.Act.fine(a, True{}, h), B.Acts.fine(rest, True{}, B.Act.hosts(a)), e)), acts.loose(rest, B.Act.hosts(a), K.and.r(B.Act.fine(a, True{}, h), B.Acts.fine(rest, True{}, B.Act.hosts(a)), e)))
-
-def came.loose(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, h: B.Came(True{}, g, fx, s, z, v)) -> B.Came(False{}, g, fx, s, z, v):
-  (st, (+z0, (+v0, ((pl, (+w, (+d, (+r, (+hs, ((+e, _), t)))))), a)))) = h
-  (st, (z0, (v0, ((pl, (w, (d, (r, (hs, ((acts.loose(r, False{}, e), Unit{}), t)))))), a))))
-
 def by.start(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, fx, s, xs, z, u, 0n, B.Says.has{})) -> To(p, d, g, fx, s, xs, z, u, 0n, B.Says.has{}):
   match h:
     case Inl{a}:
-      Inl{came.loose(g, fx, s, z, u, a)}
+      Inl{a}
     case Inr{Tuple{_, t}}:
       Inr{t}
 
