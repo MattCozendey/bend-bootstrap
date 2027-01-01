@@ -52,11 +52,22 @@ def Mu() -> Data:
 def Ground(+m: Mm.Buffers) -> Data:
   Gc.And(Lo.Big(m), Gc.And(Hp.Ex(U32, p => N.Pages.are(m, 1, p)), Gc.And(Hp.Ex(U32, p => N.Pages.are(m, 2, p)), Gc.And(W.In(m, 2, 0), {Me.Read(m, 1, 128) == Some{0} : Mu()}))))
 
+def ground.big(+m: Mm.Buffers, h: Ground(m)) -> Lo.Big(m):
+  (b, _) = h
+  b
+
+# the way asks for pages of the memory or of the arrays
+def Question(+m: Mm.Buffers) -> Data:
+  Hp.Ex(U32, a => Gc.And(S.Control.is(m, 3, a), Gc.Alt({a == 1 : U32}, {a == 2 : U32})))
+
+def Grows(+q: U32, +m: Mm.Buffers) -> Data:
+  Gc.Alt({U32.is_eq(q, 4) == False{} : Bool}, Question(m))
+
 # the status and the counts. keep, last: as in Bond
 def Stage(keep: Bool, last: Bool, +m: Mm.Buffers) -> Data:
   match keep last:
     case True{} False{}:
-      Dp.Both(m)
+      Gc.And(Dp.Both(m), Hp.Ex(U32, q => Gc.And(S.Control.is(m, 0, q), Grows(q, m))))
     case True{} True{}:
       S.Control.is(m, 0, 0)
     case False{} True{}:
@@ -65,7 +76,7 @@ def Stage(keep: Bool, last: Bool, +m: Mm.Buffers) -> Data:
       Gc.And(Dp.Both(m), S.Control.is(m, 0, 0))
 
 def Inv(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Ground(m), Stage(keep, last, m)), Gc.And(S.Control.is(u, 5, 0), Ne.Bond(two, b, keep, last, m, u)))
+  Gc.And(Gc.And(Ground(m), Stage(keep, last, m)), Ne.Bond(two, b, keep, last, m, u))
 
 # The two words of the start
 # --------------------------
@@ -159,11 +170,21 @@ def status.same(+two: Nat, +keep: Bool, +last: Bool, +b: U32, +m: Mm.Buffers, +u
 # what a turn gives on both sides. q: the status that it leaves
 def Turned(+two: Nat, +i: U32, +q: U32, +vs: B.Vars(), +d1: S.Cpu, +u: Mm.Buffers, +m2: Mm.Buffers) -> Data:
   Sigma<&2, &2, B.Vars(), ws => Sigma<&2, &2, Mm.Buffers, u2 => K.P2(K.P2(Runs(vs, u, ws, u2), Yes(Ls.Touches.may(Gr.U(two), Td.T0(vs, u)))), K.P2(K.P2(B.Ran(ws, two, d1, i, q), S.Placed(d1)),
-    K.P2(K.P2(Ground(m2), K.P2(Dp.Both(m2), S.Control.is(m2, 0, q))), K.P2(K.P2(S.Control.is(u2, 5, 0), S.Control.is(u2, 0, q)), K.P2(B.Count.zero(u2), Ne.Bond(two, Base(), Du.Keep(q), False{}, m2, u2))))))>>
+    K.P2(K.P2(Ground(m2), K.P2(K.P2(Dp.Both(m2), Grows(q, m2)), S.Control.is(m2, 0, q))), K.P2(K.P2(So.Five(u, u2), S.Control.is(u2, 0, q)), K.P2(B.Count.zero(u2), Ne.Bond(two, Base(), Du.Keep(q), False{}, m2, u2))))))>>
 
-def turned.of(+two: Nat, +i: U32, +q: U32, +vs: B.Vars(), +d1: S.Cpu, +u: Mm.Buffers, +m2: Mm.Buffers, +g: Ground(m2), +c: Dp.Both(m2), +e: S.Control.is(m2, 0, q), +five: S.Control.is(u, 5, 0), h: Td.Out(two, Base(), i, q, vs, d1, u, m2)) -> Turned(two, i, q, vs, d1, u, m2):
+def grows.of(+q: U32, +m: Mm.Buffers, h: Gc.Alt({U32.is_eq(q, 4) == False{} : Bool}, Gc.And(S.Control.is(m, 5, 0), Question(m)))) -> Grows(q, m):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{Tuple{_, x}}:
+      Inr{x}
+
+def grows(+q: U32, +more: Bool, +d1: S.Cpu, +m2: Mm.Buffers, +e: S.Control.is(m2, 0, q), h: Sy.Status(d1, m2, more)) -> Grows(q, m2):
+  grows.of(q, m2, Ot.grows(U32.is_eq(q, 4), q, more, Sy.Cpu.fp(d1), m2, {==}, (%e : Yes(Sy.Status.of(_, more, Ru.Asks.of(_, Some{Sy.Cpu.fp(d1)}, Me.Read(m2, 0, 3), Me.Read(m2, 0, 5)))); h)))
+
+def turned.of(+two: Nat, +i: U32, +q: U32, +vs: B.Vars(), +d1: S.Cpu, +u: Mm.Buffers, +m2: Mm.Buffers, +g: Ground(m2), +c: Dp.Both(m2), +e: S.Control.is(m2, 0, q), +gr: Grows(q, m2), h: Td.Out(two, Base(), i, q, vs, d1, u, m2)) -> Turned(two, i, q, vs, d1, u, m2):
   (+ws, (+u2, (+run, (+may, (+rn, (+pl, +bd)))))) = h
-  (ws, (u2, ((run, may), ((rn, pl), ((g, (c, e)), ((Equal.trans(Mu(), Me.Read(u2, 0, 5), Me.Read(u, 0, 5), Some{0}, Ot.kept(Gr.U(two), vs, u, ws, u2, run, may, 5, {==}), five), status.same(two, Du.Keep(q), False{}, Base(), m2, u2, q, e, bd)),
+  (ws, (u2, ((run, may), ((rn, pl), ((g, ((c, gr), e)), ((Ot.kept(Gr.U(two), vs, u, ws, u2, run, may, 5, {==}), status.same(two, Du.Keep(q), False{}, Base(), m2, u2, q, e, bd)),
     (zero.of(two, Du.Keep(q), False{}, m2, u2, g, bd), bd)))))))
 
 def makes.sizes(+vs: B.Vars(), +m: Mm.Buffers, +d1: S.Cpu, +m2: Mm.Buffers, h: Lg.Makes(vs, m, d1, m2)) -> Du.Sizes(m, m2):
@@ -175,13 +196,13 @@ def turn.zero(+two: Nat, +d: S.Cpu, +m: Mm.Buffers, +d1: S.Cpu, +m2: Mm.Buffers,
   z
 
 def turned.at(+two: Nat, +keep: Bool, +last: Bool, +more: Bool, +r: Ck.Rule, +i: U32, +vs: B.Vars(), +d: S.Cpu, +m: Mm.Buffers, +d1: S.Cpu, +m2: Mm.Buffers, +gs: N.Halfs(), +u: Mm.Buffers, qe: Sigma<&2, &2, U32, q => S.Control.is(m2, 0, q)>, +f: Ac.Fits(two), +rn: B.Runs(vs, two, d, i), +pl: S.Placed(d),
-  +st: Tr.Step(Tr.Act.turn{}, two, d, m, d1, m2, gs), +says: Sy.Step.says(Tr.Act.turn{}, False{}, more, last, r, two, d, m, d1, m2), +pt: Sy.Places.same(Dp.Two(Tun.layout()), m, m2), +lk: Wy.Looks(Tr.Act.turn{}, two, d, m), +c: Dp.Both(m2), +g: Ground(m), +five: S.Control.is(u, 5, 0), +h: Ne.Bond(two, Base(), keep, last, m, u)) -> Hp.Ex(U32, q => Turned(two, i, q, vs, d1, u, m2)):
+  +st: Tr.Step(Tr.Act.turn{}, two, d, m, d1, m2, gs), +says: Sy.Step.says(Tr.Act.turn{}, False{}, more, last, r, two, d, m, d1, m2), +pt: Sy.Places.same(Dp.Two(Tun.layout()), m, m2), +lk: Wy.Looks(Tr.Act.turn{}, two, d, m), +c: Dp.Both(m2), +g: Ground(m), +h: Ne.Bond(two, Base(), keep, last, m, u)) -> Hp.Ex(U32, q => Turned(two, i, q, vs, d1, u, m2)):
   (+q, +e) = qe
-  (q, turned.of(two, i, q, vs, d1, u, m2, ground.turn(m, m2, makes.sizes(vs, m, d1, m2, Lg.step(two, i, vs, d, m, d1, m2, gs, rn, st)), pt, g), c, e, five,
+  (q, turned.of(two, i, q, vs, d1, u, m2, ground.turn(m, m2, makes.sizes(vs, m, d1, m2, Lg.step(two, i, vs, d, m, d1, m2, gs, rn, st)), pt, g), c, e, grows(q, more, d1, m2, e, Td.says.status(more, last, r, two, d, m, d1, m2, says)),
     Td.step(two, Base(), keep, last, more, r, i, q, vs, d, m, d1, m2, gs, u, f, rn, pl, turn.zero(two, d, m, d1, m2, gs, st), st, says, lk, e, spares(two, keep, last, m, u, m2, pt, h), h)))
 
 # LEMMA
 def turned(+two: Nat, +keep: Bool, +last: Bool, +more: Bool, +r: Ck.Rule, +i: U32, +vs: B.Vars(), +d: S.Cpu, +m: Mm.Buffers, +d1: S.Cpu, +m2: Mm.Buffers, +gs: N.Halfs(), +u: Mm.Buffers, +f: Ac.Fits(two), +rn: B.Runs(vs, two, d, i), +pl: S.Placed(d),
   +st: Tr.Step(Tr.Act.turn{}, two, d, m, d1, m2, gs), +says: Sy.Step.says(Tr.Act.turn{}, False{}, more, last, r, two, d, m, d1, m2), +pt: Sy.Places.same(Dp.Two(Tun.layout()), m, m2), +lk: Wy.Looks(Tr.Act.turn{}, two, d, m), +c: Dp.Both(m2), h: Inv(two, Base(), keep, last, m, u)) -> Hp.Ex(U32, q => Turned(two, i, q, vs, d1, u, m2)):
-  ((+g, _), (+five, +bd)) = h
-  turned.at(two, keep, last, more, r, i, vs, d, m, d1, m2, gs, u, status.some(Me.Read(m2, 0, 0), more, Ru.Asks.of(Me.Read(m2, 0, 0), Some{Sy.Cpu.fp(d1)}, Me.Read(m2, 0, 3), Me.Read(m2, 0, 5)), Me.Read(m2, 0, 0), {==}, Td.says.status(more, last, r, two, d, m, d1, m2, says)), f, rn, pl, st, says, pt, lk, c, g, five, bd)
+  ((+g, _), +bd) = h
+  turned.at(two, keep, last, more, r, i, vs, d, m, d1, m2, gs, u, status.some(Me.Read(m2, 0, 0), more, Ru.Asks.of(Me.Read(m2, 0, 0), Some{Sy.Cpu.fp(d1)}, Me.Read(m2, 0, 3), Me.Read(m2, 0, 5)), Me.Read(m2, 0, 0), {==}, Td.says.status(more, last, r, two, d, m, d1, m2, says)), f, rn, pl, st, says, pt, lk, c, g, bd)
