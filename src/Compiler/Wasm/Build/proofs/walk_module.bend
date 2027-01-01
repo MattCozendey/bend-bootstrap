@@ -9,11 +9,9 @@ import ../../shared/bytes.bend as By
 import ../../../../Shared/proofs/kit.bend as Kt
 import ../../../../Shared/proofs/num.bend as Nw
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../shared/proofs/leb.bend as L
 import ../../shared/proofs/func.bend as F
 import ../../shared/proofs/sections.bend as Sc
 import ../../shared/proofs/module.bend as M
-import ../../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Module/impl.bend as Md
 import ../../Module/proof.bend as Mp
@@ -25,12 +23,6 @@ import ./walk_codes.bend as Cd
 import ./walk_read.bend as Rd
 import ./walk_zip.bend as Zp
 import ./walk_secs.bend as Se
-
-def Bs() -> Data:
-  List<&2, Word(8n)>
-
-def Fs() -> Data:
-  Maybe<&2, List<&2, Sp.Function>>
 
 # The reader
 # ----------

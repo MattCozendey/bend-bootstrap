@@ -18,7 +18,6 @@ import ../../../Flow/impl.bend as Fl
 import ../../../Face/impl.bend as Fc
 import ../../../Select/impl.bend as Sl
 import ../../Object/impl.bend as Ob
-import ../../../Flat/proofs/plain.bend as Pl
 import ../../../Flat/proofs/whole_plain.bend as Wp
 import ../../../Drive/proofs/call_defs.bend as Cf
 import ../../../Drive/proofs/prog_land.bend as A
@@ -28,9 +27,6 @@ import ../../../Build/proofs/whole.bend as Bw
 import ./walk_homes.bend as H
 import ./walk_ends.bend as E
 import ../impl.bend as Bui
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Qs() -> Data:
   List<&2, H.Item>

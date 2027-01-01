@@ -18,7 +18,6 @@ import ../../../Names/impl.bend as Nm
 import ../../../Naive/impl.bend as Nv
 import ../../../Naive/proofs/lin.bend as Li
 import ../../../Native/impl.bend as Nt
-import ../../Emit/impl.bend as Em
 import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_num.bend as Gn
 import ../../../Select/impl.bend as Sl
@@ -42,9 +41,7 @@ import ../../../Build/program.bend as Bp
 import ./status_code.bend as Sc
 import ./status_most.bend as Sm
 import ./status_objs.bend as So
-import ./status_sums.bend as Su
 import ./status.bend as Ss
-import ./walk_homes.bend as H
 import ./walk_step.bend as S
 import ./walk_ends.bend as E
 import ./walk_ok.bend as O
@@ -82,9 +79,7 @@ import ../../Flat/proofs/start.bend as Fst
 import ../../Flat/proofs/weight_def.bend as Wd
 import ../impl.bend as Bui
 import ../program.bend as Bup
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+import ./status_sums.bend as Su
 
 # A program
 # ---------

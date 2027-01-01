@@ -5,36 +5,26 @@
 # have fewer than 2^16 bytes. The start of a program depends on the kind of main only.
 
 import Base
-import ../../../../Book/impl.bend as Bk
-import ../../../../Program/impl.bend as Pg
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
-import ../../../../Shared/proofs/sums.bend as U
 import ../../shared/proofs/access.bend as Ax
 import ../../../Names/impl.bend as Nm
 import ../../../Naive/impl.bend as Nv
-import ../../../Naive/proofs/lin.bend as Li
-import ../../../Native/impl.bend as Nt
 import ../../../Face/impl.bend as Fc
 import ../../../Flat/impl.bend as Fa
 import ../../Flat/proofs/start.bend as Fs
 import ../../Emit/impl.bend as Em
 import ../../../Runtime/impl.bend as Rt
 import ../../../Select/impl.bend as Sl
-import ../../../Select/proofs/source.bend as Se
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/object.bend as Oj
-import ../../../Build/impl.bend as Bd
 import ./status_code.bend as Sc
 import ./status_most.bend as Sm
 import ./status_objs.bend as So
 import ./status_fits.bend as Sf
 import ./status.bend as St
 import ./walk_sound.bend as Ws
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # Any runtime
 # -----------

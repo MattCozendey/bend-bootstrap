@@ -18,7 +18,6 @@ import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nb
 import ../../Link/proofs/object.bend as Oj
 import ../../Link/proofs/num_func.bend as F
-import ../../Link/proofs/num_reg.bend as G
 import ../../Link/proofs/num_edit.bend as E
 import ../../Link/proofs/num_state.bend as St
 import ../../Link/proofs/num_hash.bend as Hs
@@ -39,11 +38,8 @@ import ./plain_size.bend as Sz
 import ./plain_labs.bend as Lb
 import ./plain_names.bend as Na
 import ./plain_items.bend as It
-import ./plain_rt.bend as Rt
 import ../../../../Shared/proofs/double.bend as Dou
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+import ./plain_rt.bend as Rt
 
 # Numbers
 # -------

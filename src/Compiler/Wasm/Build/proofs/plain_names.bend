@@ -25,9 +25,6 @@ import ./status_most.bend as Sm
 import ./plain_sum.bend as Ps
 import ./plain_size.bend as Sz
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Digits
 # ------
 

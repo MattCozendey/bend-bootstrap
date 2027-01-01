@@ -7,7 +7,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../Naive/proofs/lin.bend as Li
-import ../../../Names/impl.bend as Nm
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nb
@@ -19,9 +18,6 @@ import ../../Link/proofs/num_first.bend as Fi
 import ./status_code.bend as Sc
 import ./status_labs.bend as Sb
 import ../../../../Shared/proofs/order.bend as Ord
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Len(ks: La.Names()) -> Nat:
   List.length(&2, La.Name(), ks)

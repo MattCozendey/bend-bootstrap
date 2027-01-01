@@ -13,15 +13,12 @@ import ../../../Names/impl.bend as Nm
 import ../../../Naive/impl.bend as Nv
 import ../../../Naive/proofs/lin.bend as Li
 import ../../../Native/impl.bend as Nt
-import ../../../Face/impl.bend as Fc
-import ../../../Flat/impl.bend as Fa
 import ../../../Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
 import ../../Object/impl.bend as Ob
 import ../../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/few.bend as Fe
 import ../../../Flat/proofs/plain_each.bend as Pe
-import ../../../Flat/proofs/few_sums.bend as Fs
 import ../../Flat/proofs/few_object.bend as Fo
 import ../../../Flat/proofs/weight_term.bend as Te
 import ../../Flat/proofs/weight_def.bend as Wd
@@ -36,9 +33,6 @@ import ./status_objs.bend as So
 import ./plain_walk.bend as Wa
 import ../../Flat/proofs/plain.bend as Pla
 import ../../Flat/proofs/whole_plain.bend as Who
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # Measures
 # --------
@@ -174,4 +168,3 @@ def long.all(ds: List<&2, Bk.Def>, +all: List<&2, Bk.Def>) -> {Nat.is_le(Wa.Defs
       {==}
     case Con{Bk.Def{+k, +T, +v, _}, +rest}:
       Li.lin([Wa.Three(~Long, all, Cf.core(k, v)), Len(k), Pg.Form.size.term(v), Wa.Defs(~Long, all, rest), Pg.Form.size.defs(rest), Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.add{Li.Ex.mul{72n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{2n}}}, Li.Ex.k{3n}}}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.mul{2n, Li.Ex.v{4n}}}, Li.Hy{2n, Li.Ex.k{3n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{4n}}}}, {==}, (long(all, k, v), (long.all(rest, all), (Te.size.three(T), {==}))))
-

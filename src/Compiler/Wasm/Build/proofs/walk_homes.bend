@@ -9,7 +9,6 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../Names/impl.bend as Nm
 import ../../../Names/proof.bend as Np
 import ../../../Native/impl.bend as Nt
-import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../../Build/proofs/kit.bend as K
 import ../impl.bend as Bui
@@ -37,13 +36,6 @@ def Pick(b: Bool, A: Data, B: Data) -> Data:
 # A or B
 def Alt(-A: Data, -B: Data) -> Data:
   Sigma<&2, &2, Bool, b => Pick(b, A, B)>
-
-def or.none(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> K.P2({a == False{} : Bool}, {b == False{} : Bool}):
-  match a:
-    case True{}:
-      K.ft(K.P2({True{} == False{} : Bool}, {b == False{} : Bool}), h)
-    case False{}:
-      ({==}, h)
 
 # The same home
 # -------------
@@ -110,11 +102,6 @@ def Item.home(i: Item) -> Nt.Home:
   match i:
     case Item{s, k, _}:
       Nt.Home.def{s, k}
-
-def Item.seen(i: Item) -> Bui.Seen:
-  match i:
-    case Item{_, _, v}:
-      v
 
 def Items.homes(qs: List<&2, Item>) -> List<&2, Nt.Home>:
   match qs:

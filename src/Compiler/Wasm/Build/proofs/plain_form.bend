@@ -18,9 +18,6 @@ import ../../Link/proofs/num_whole.bend as W
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # Powers of two
 # -------------
 
@@ -37,12 +34,6 @@ def eight.up(+x: Nat) -> {Nat.is_le(Nat.mul(8n, x), Q.times2(3n, x)) == True{} :
   +b = Nat.double(a)
   +c = Nat.double(b)
   Li.lin([x, a, b, c], [Li.Hy{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{2n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (two.up(x), (two.up(a), (two.up(b), {==}))))
-
-def eight.down(+x: Nat) -> {Nat.is_le(Q.times2(3n, x), Nat.mul(8n, x)) == True{} : Bool}:
-  +a = Nat.double(x)
-  +b = Nat.double(a)
-  +c = Nat.double(b)
-  Li.lin([a, x, b, c], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}, Li.Hy{2n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}], Li.Ex.v{3n}, Li.Ex.mul{8n, Li.Ex.v{1n}}, {==}, (two.down(x), (two.down(a), (two.down(b), {==}))))
 
 def sixteen.up(+x: Nat) -> {Nat.is_le(Nat.mul(16n, x), Q.times2(4n, x)) == True{} : Bool}:
   +a = Q.times2(3n, x)

@@ -25,11 +25,6 @@ import ../../../../Shared/proofs/bools.bend as Boo
 # Objects
 # -------
 
-def Book.kn(b: Bd.Book) -> Bd.Known:
-  match b:
-    case Bd.Book{_, kn}:
-      kn
-
 # the object that the book b has for the home h
 def Obj(b: Bd.Book, h: Nt.Home) -> Maybe<&2, Ob.Obj>:
   match b:
