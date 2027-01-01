@@ -55,6 +55,17 @@ def Known() -> Type:
 # The states
 # ----------
 
+# The program is right. The fact is a function, and a turn uses it twice: for what the lane does, and for what it touches
+def Right(+t: N.Turn) -> Type:
+  M.Right(t) & M.Right(t)
+
+def Rights(k: Nat, +t: N.Turn) -> Type:
+  match k:
+    case 0n:
+      Unit
+    case 1n+p:
+      Right(t) & Rights(p, t)
+
 # j passes from x to y, and each one stays in zs
 def Within(j: Nat, +n: U32, +x: Me.St, +y: Me.St, +zs: Zo.Zones()) -> Data:
   match j:
@@ -86,20 +97,20 @@ def Resumes(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St) -> Type:
 
 # LAW, open: a pass with a turn, of the kind q
 def Turn.law(-Mine: Mine(), +q: L.Deed) -> Type:
-  @+h: L.Here -> @+zs: Zo.Zones() -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Lj.In(h) -> {L.Deed.of(L.Here.n(h), x) == q : L.Deed} -> Works(h, zs, Mine, x) -> Goes(h, zs, Mine, x)
+  @+h: L.Here -> @+zs: Zo.Zones() -> @+x: Me.St -> Right(L.Here.t(h)) -> Lj.In(h) -> {L.Deed.of(L.Here.n(h), x) == q : L.Deed} -> Works(h, zs, Mine, x) -> Goes(h, zs, Mine, x)
 
 # LAW, open: the pass in which the lane decides, for the way q. Asks is as Mine, for a lane that has read the boards only
 def Decide.law(-Mine: Mine(), -Asks: Keep(), +q: L.Way) -> Type:
-  @+h: L.Here -> @+zs: Zo.Zones() -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Lj.In(h) -> {L.Way.of(h, x) == q : L.Way} -> L.Decides(h, x) & Asks(h)(zs)(x) ->
+  @+h: L.Here -> @+zs: Zo.Zones() -> @+x: Me.St -> Right(L.Here.t(h)) -> Lj.In(h) -> {L.Way.of(h, x) == q : L.Way} -> L.Decides(h, x) & Asks(h)(zs)(x) ->
     Sigma<&2, &1, Me.St, y => Within(1n, L.Here.n(h), x, y, zs) & Either<&1, &1, Goal(h, zs, Mine, y), Either<&1, &1, Backs(h, zs, Mine, y), Resumes(h, zs, Mine, y)>>>
 
 # LAW, open: the passes that take the parked place back
 def Back.law(-Mine: Mine()) -> Type:
-  @+h: L.Here -> @+zs: Zo.Zones() -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Lj.In(h) -> Backs(h, zs, Mine, x) -> Goes(h, zs, Mine, x)
+  @+h: L.Here -> @+zs: Zo.Zones() -> @+x: Me.St -> Right(L.Here.t(h)) -> Lj.In(h) -> Backs(h, zs, Mine, x) -> Goes(h, zs, Mine, x)
 
 # LAW, open: the turn in which a helper takes what it waited for
 def Resume.law(-Mine: Mine()) -> Type:
-  @+h: L.Here -> @+zs: Zo.Zones() -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Lj.In(h) -> Resumes(h, zs, Mine, x) -> Goes(h, zs, Mine, x)
+  @+h: L.Here -> @+zs: Zo.Zones() -> @+x: Me.St -> Right(L.Here.t(h)) -> Lj.In(h) -> Resumes(h, zs, Mine, x) -> Goes(h, zs, Mine, x)
 
 def Started(+h: L.Here, +zs: Zo.Zones(), -Asks: Keep()) -> Type:
   Sigma<&2, &1, Me.St, x => Gc.And(Lj.Began(h, x), Zo.Inside(T.Code.touches(Pa.Start(), L.Here.n(h), 0, 0, M.Vars(L.Here.d(h)), L.Here.bs(h)), zs)) & Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Within(j, L.Here.n(h), x, y, zs) & (L.Decides(h, y) & Asks(h)(zs)(y))>>>
@@ -138,14 +149,14 @@ def Out(+k: Nat, +h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St) -> Type:
 def Next(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St) -> Type:
   Either<&1, &1, Over(h, zs, Mine, x), Goes(h, zs, Mine, x)>
 
-def next.at(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, turn: @+q: L.Deed -> Turn.law(Mine, q), right: M.Right(L.Here.t(h)), +i: Lj.In(h), g: Goal(h, zs, Mine, x)) -> Next(h, zs, Mine, x):
+def next.at(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, turn: @+q: L.Deed -> Turn.law(Mine, q), right: Right(L.Here.t(h)), +i: Lj.In(h), g: Goal(h, zs, Mine, x)) -> Next(h, zs, Mine, x):
   match g:
     case Inl{w}:
       Inr{turn(L.Deed.of(L.Here.n(h), x))(h)(zs)(x)(right)(i)({==})(w)}
     case Inr{o}:
       Inl{o}
 
-def next(j: Nat, +h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, +y: Me.St, +ps: Within(j, L.Here.n(h), x, y, zs), turn: @+q: L.Deed -> Turn.law(Mine, q), right: M.Right(L.Here.t(h)), +i: Lj.In(h), g: Goal(h, zs, Mine, y)) -> Next(h, zs, Mine, x):
+def next(j: Nat, +h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, +y: Me.St, +ps: Within(j, L.Here.n(h), x, y, zs), turn: @+q: L.Deed -> Turn.law(Mine, q), right: Right(L.Here.t(h)), +i: Lj.In(h), g: Goal(h, zs, Mine, y)) -> Next(h, zs, Mine, x):
   match j ps:
     case 0n +e:
       next.at(h, zs, Mine, x, turn, right, i, (%Equal.sym(Me.St, x, y, e) : Goal(h, zs, Mine, _); g))
@@ -163,7 +174,7 @@ def over(+k: Nat, +h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, o: Over
   ((+s, r), m) = o
   Inl{(x, (((Lj.loop.ends(k, L.Here.n(h), x, s), s), (0n, {==})), (r, m)))}
 
-def walk(k: Nat, +h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, turns: Turns(k, Mine), rights: L.Rights(k, L.Here.t(h)), +i: Lj.In(h), o: Next(h, zs, Mine, x)) -> Out(k, h, zs, Mine, x):
+def walk(k: Nat, +h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, turns: Turns(k, Mine), rights: Rights(k, L.Here.t(h)), +i: Lj.In(h), o: Next(h, zs, Mine, x)) -> Out(k, h, zs, Mine, x):
   match k turns rights o:
     case 0n _ _ Inl{a}:
       over(0n, h, zs, Mine, x, a)
@@ -256,7 +267,7 @@ def went(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +j: Nat, +x: Me.St, +y: Me.
   (+i, (+z, (+qs, goal))) = g
   (Nat.add(j, 1n+i), (z, (append(j, 1n+i, L.Here.n(h), zs, x, y, z, ps, qs), goal)))
 
-def decided(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +j: Nat, +x: Me.St, +y: Me.St, +ps: Within(j, L.Here.n(h), x, y, zs), back: Back.law(Mine), resume: Resume.law(Mine), right: M.Right(L.Here.t(h)), +i: Lj.In(h),
+def decided(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +j: Nat, +x: Me.St, +y: Me.St, +ps: Within(j, L.Here.n(h), x, y, zs), back: Back.law(Mine), resume: Resume.law(Mine), right: Right(L.Here.t(h)), +i: Lj.In(h),
   g: Sigma<&2, &1, Me.St, z => Within(1n, L.Here.n(h), y, z, zs) & Either<&1, &1, Goal(h, zs, Mine, z), Either<&1, &1, Backs(h, zs, Mine, z), Resumes(h, zs, Mine, z)>>>) -> Then(h, zs, Mine, x):
   match g:
     case Tuple{+z, Tuple{+p, Inl{goal}}}:
@@ -266,11 +277,11 @@ def decided(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +j: Nat, +x: Me.St, +y: 
     case Tuple{+z, Tuple{+p, Inr{Inr{b}}}}:
       went(h, zs, Mine, Nat.add(j, 1n), x, z, append(j, 1n, L.Here.n(h), zs, x, y, z, ps, p), resume(h)(zs)(z)(right)(i)(b))
 
-def begins(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, turn: @+q: L.Deed -> Turn.law(Mine, q), right: M.Right(L.Here.t(h)), +i: Lj.In(h), g: Then(h, zs, Mine, x)) -> Next(h, zs, Mine, x):
+def begins(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), +x: Me.St, turn: @+q: L.Deed -> Turn.law(Mine, q), right: Right(L.Here.t(h)), +i: Lj.In(h), g: Then(h, zs, Mine, x)) -> Next(h, zs, Mine, x):
   (+j, (+y, (+ps, goal))) = g
   next(j, h, zs, Mine, x, y, ps, turn, right, i, goal)
 
-def from.start(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), -Asks: Keep(), end: End.law(Mine), decide: @+q: L.Way -> Decide.law(Mine, Asks, q), back: Back.law(Mine), resume: Resume.law(Mine), turns: Turns(1n+M.Disp.k(L.Here.d(h)), Mine), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: Lj.In(h), +f: Lj.Fits(h), o: Started(h, zs, Asks)) ->
+def from.start(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), -Asks: Keep(), end: End.law(Mine), decide: @+q: L.Way -> Decide.law(Mine, Asks, q), back: Back.law(Mine), resume: Resume.law(Mine), turns: Turns(1n+M.Disp.k(L.Here.d(h)), Mine), rights: Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: Lj.In(h), +f: Lj.Fits(h), o: Started(h, zs, Asks)) ->
   Whole(h, zs):
   match turns rights o:
     case Tuple{one, laws} Tuple{r1, Tuple{r2, Tuple{r3, rights}}} Tuple{+x, Tuple{Tuple{+e, a}, Tuple{+j, Tuple{+y, Tuple{+ps, g}}}}}:
@@ -279,9 +290,9 @@ def from.start(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), -Asks: Keep(), end: E
 
 # LAW. One lane: it ends with the state behind it, and all that it touched is in zs
 def One.law(-Seen: Known()) -> Type:
-  @+h: L.Here -> @+zs: Zo.Zones() -> L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)) -> Lj.In(h) -> Lj.Fits(h) -> M.Ready(L.Here.l(h), L.Here.two(h), L.Here.bs(h)) -> Seen(h)(zs) -> L.Before(h, L.Here.bs(h)) -> Whole(h, zs)
+  @+h: L.Here -> @+zs: Zo.Zones() -> Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)) -> Lj.In(h) -> Lj.Fits(h) -> M.Ready(L.Here.l(h), L.Here.two(h), L.Here.bs(h)) -> Seen(h)(zs) -> L.Before(h, L.Here.bs(h)) -> Whole(h, zs)
 
-def lane.at(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), -Asks: Keep(), -Seen: Known(), laws: Laws(M.Disp.k(L.Here.d(h)), Mine, Asks, Seen), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: Lj.In(h), +f: Lj.Fits(h), +y: M.Ready(L.Here.l(h), L.Here.two(h), L.Here.bs(h)), seen: Seen(h)(zs), mid: L.Before(h, L.Here.bs(h))) -> Whole(h, zs):
+def lane.at(+h: L.Here, +zs: Zo.Zones(), -Mine: Mine(), -Asks: Keep(), -Seen: Known(), laws: Laws(M.Disp.k(L.Here.d(h)), Mine, Asks, Seen), rights: Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: Lj.In(h), +f: Lj.Fits(h), +y: M.Ready(L.Here.l(h), L.Here.two(h), L.Here.bs(h)), seen: Seen(h)(zs), mid: L.Before(h, L.Here.bs(h))) -> Whole(h, zs):
   (start, (end, (decide, (back, (resume, turns))))) = laws
   from.start(h, zs, Mine, Asks, end, decide, back, resume, turns, rights, i, f, start(h)(zs)(i)(f)(y)(seen)(mid))
 

@@ -87,7 +87,7 @@ def Mine(-Of: So.Rel()) -> Sl.Mine():
   +p => +h => +zs => +x => Kept(p, Of, h, zs, x)
 
 def Asked(-Of: So.Rel(), +h: L.Here, +zs: Zo.Zones(), +y: Me.St) -> Data:
-  Hp.Ex(L.Here, h0 => Hp.Ex(Cells(), c0 => Hp.Ex(D.Deals(), ds => Hp.Ex(Cells(), w => Hp.Ex(Me.St, u => Hp.Ex(Cells(), c => Gc.And(Mi.Place(Of, h0, c0, ds, h, w, zs), Ch.Began(h, w, y, u, c))))))))
+  Hp.Ex(L.Here, h0 => Hp.Ex(Cells(), c0 => Hp.Ex(D.Deals(), ds => Hp.Ex(Cells(), w => Hp.Ex(Me.St, u => Hp.Ex(Cells(), c => Gc.And(Gc.And(Mi.Place(Of, h0, c0, ds, h, w, zs), Mi.Same(h, Cd.St.bs(y))), Ch.Began(h, w, y, u, c))))))))
 
 def Asks(-Of: So.Rel()) -> Sl.Keep():
   +h => +zs => +y => Asked(Of, h, zs, y)
@@ -101,15 +101,63 @@ def Seen(-Of: So.Rel()) -> Sl.Known():
 # One pass more
 # -------------
 
-def links.more(+e: Bool, +h: L.Here, +w: Cells(), +c: Cells(), +a: S.All, +u: Mm.Buffers, +d: Cells(), +b: S.All, +v: Mm.Buffers, p: Mi.Past(True{}, h, w, c, a, u), +l: Mi.Link(e, h, c, a, u, d, b)) -> Mi.Past(e, h, w, d, b, v):
+# the word of ./lanes_stay_mine.bend that only the first lane writes
+def same.by(l: Nat, +a: Maybe<&2, U32>, +b: Maybe<&2, U32>, +c: Maybe<&2, U32>, h: L.Either.lane(l, Unit, {b == a : Maybe<&2, U32>}), g: L.Either.lane(l, Unit, {c == b : Maybe<&2, U32>})) -> L.Either.lane(l, Unit, {c == a : Maybe<&2, U32>}):
+  match l h g:
+    case 0n _ _:
+      Unit{}
+    case 1n+_ h g:
+      Equal.trans(Maybe<&2, U32>, c, b, a, g, h)
+
+def same.trans(+h: L.Here, +u: Mm.Buffers, +v: Mm.Buffers, a: Mi.Same(h, u), b: Mi.Same.as(h, u, v)) -> Mi.Same(h, v):
+  same.by(L.Here.l(h), Mi.Spare(h, L.Here.bs(h)), Mi.Spare(h, u), Mi.Spare(h, v), a, b)
+
+def saves.new(+m: Bool, +h: L.Here, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, n: I.New(m, h, y, z, b, i)) -> Mi.Saves(h, y, z):
+  match n:
+    case Tuple{Tuple{kn, _}, Tuple{sv, Tuple{_, Tuple{fi, _}}}}:
+      (kn, Inr{Inl{(sv, fi)}})
+
+def saves.left(+h: L.Here, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, r: Wy.Resumes(h, y), n: Wy.Left(h, y, z, b, i)) -> Mi.Saves(h, y, z):
+  match r n:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{kn, _}, _}}}}} Tuple{sv, Tuple{_, Tuple{fi, _}}}:
+      (kn, Inr{Inr{(sv, fi)}})
+
+def saves.kept(+h: L.Here, +y: Me.St, +u: Me.St, +c: Cells(), d: Wy.Decides(c, h, y, u)) -> Mi.Saves(h, y, u):
+  match d:
+    case Tuple{Tuple{_, Tuple{kn, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{fi, _}}}}}}}, Tuple{ke, _}}:
+      (kn, Inl{(ke, fi)})
+
+def saves.lands(+h: L.Here, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, e: Wy.Lands(h, y, z, b, i)) -> Mi.Saves(h, y, z):
+  match e:
+    case Inl{Tuple{_, n}}:
+      saves.new(False{}, h, y, z, b, i, n)
+    case Inr{Inl{Tuple{_, n}}}:
+      saves.new(True{}, h, y, z, b, i, n)
+    case Inr{Inr{Inl{Tuple{_, n}}}}:
+      saves.new(False{}, h, y, z, b, i, n)
+    case Inr{Inr{Inr{Tuple{r, n}}}}:
+      saves.left(h, y, z, b, i, r, n)
+
+# from x, where the lane has saved u, to y, where it saves z
+def same.turn(-Of: So.Rel(), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +x: Me.St, +u: Me.St, +j: Nat, +y: Me.St, +z: Me.St, su: Mi.Same(h, Cd.St.bs(u)), sx: Mi.Saves(h, x, u), ps: Sl.Within(j, L.Here.n(h), x, y, zs), sy: Mi.Saves(h, y, z)) -> Mi.Same(h, Cd.St.bs(z)):
+  same.trans(h, Cd.St.bs(u), Cd.St.bs(z), su, same(h0)(c0)(ds)(h)(w)(zs)(pl)(3n)(Cd.St.bs(u))(Cd.St.bs(z))((Cd.St.bs(x), (Inr{Inr{(x, (u, (sx, Inr{({==}, {==})})))}}, (Cd.St.bs(y), (Inr{Inl{(j, (x, (y, (ps, ({==}, {==})))))}}, (Cd.St.bs(z), (Inr{Inr{(y, (z, (sy, Inl{({==}, {==})})))}}, {==}))))))))
+
+def on(k: Nat, +h: L.Here, +c: Cells(), +a: S.All, +u: Mm.Buffers, +i: N.Far, sm: Mi.Same(h, u), wi: Ki.With(c, h, i, a, u)) -> Mi.On(k, h, c, a, u):
+  match k:
+    case 0n:
+      sm
+    case 1n+_:
+      (sm, (i, wi))
+
+def links.more(+e: Bool, +h: L.Here, +w: Cells(), +c: Cells(), +a: S.All, +u: Mm.Buffers, +d: Cells(), +b: S.All, +v: Mm.Buffers, +i: N.Far, +sm: Mi.Same(h, u), +wi: Ki.With(c, h, i, a, u), p: Mi.Past(True{}, h, w, c, a, u), +l: Mi.Link(e, h, c, a, u, d, b)) -> Mi.Past(e, h, w, d, b, v):
   match p:
     case Tuple{+y, Tuple{+z, Tuple{+c1, Tuple{+bg, Tuple{+k, +ls}}}}}:
-      (y, (z, (c1, (bg, (1n+k, (c, (a, (u, (ls, l)))))))))
+      (y, (z, (c1, (bg, (1n+k, (c, (a, (u, ((ls, on(k, h, c, a, u, i, sm, wi)), l)))))))))
 
-def stand.more(+e: Bool, -Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), +z: Me.St, +v: Cells(), +b: S.All, +k: N.Far, +wi: Ki.With(v, h, k, b, Cd.St.bs(z)), +l: Mi.Link(e, h, c, a, Cd.St.bs(u), v, b)) -> Mi.Stand(e, Of, h0, c0, ds, h, w, zs, z, v, b, k):
+def stand.more(+e: Bool, -Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), +z: Me.St, +v: Cells(), +b: S.All, +k: N.Far, +wi: Ki.With(v, h, k, b, Cd.St.bs(z)), +sz: Mi.Same(h, Cd.St.bs(z)), +l: Mi.Link(e, h, c, a, Cd.St.bs(u), v, b)) -> Mi.Stand(e, Of, h0, c0, ds, h, w, zs, z, v, b, k):
   match s:
-    case Tuple{pl, Tuple{_, p}}:
-      (pl, (wi, links.more(e, h, w, c, a, Cd.St.bs(u), v, b, Cd.St.bs(z), p, l)))
+    case Tuple{pl, Tuple{Tuple{wu, su}, p}}:
+      (pl, ((wi, sz), links.more(e, h, w, c, a, Cd.St.bs(u), v, b, Cd.St.bs(z), i, su, wu, p, l)))
 
 def works.goal(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +z: Me.St, +v: Cells(), +b: S.All, +k: N.Far, me: N.Means(L.Here.t(h), b) & N.Means(L.Here.t(h), b), +wk: I.Works(h, y), +n: I.New(False{}, h, y, z, b, k), +s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, z, v, b, k)) -> Sl.Goal(h, zs, Mine(Of), y):
   match me:
@@ -121,25 +169,65 @@ def over.goal(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.He
     case Tuple{m1, m2}:
       Inr{((st, I.saved(True{}, h, y, z, b, k, m1, n)), (b, (m2, (h0, (c0, (ds, (w, (z, (v, (k, (s, (st, n))))))))))))}
 
-def goal(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, +s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), +y: Me.St, +z: Me.St, +b: S.All, +k: N.Far, me: N.Means(L.Here.t(h), b) & N.Means(L.Here.t(h), b), e: Ki.Ends(h, c, a, u, y, z, b, k)) -> Sl.Goal(h, zs, Mine(Of), y):
-  match e:
-    case Tuple{+v, Tuple{Tuple{+wi, +tu}, Inl{Tuple{Tuple{+wk, +n}, +ta}}}}:
-      works.goal(Of, h0, c0, ds, h, w, zs, y, z, v, b, k, me, wk, n, stand.more(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s, z, v, b, k, wi, Inr{(tu, ta)}))
-    case Tuple{+v, Tuple{Tuple{+wi, +tu}, Inr{Tuple{+st, +n}}}}:
-      over.goal(Of, h0, c0, ds, h, w, zs, y, z, v, b, k, me, st, n, stand.more(False{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s, z, v, b, k, wi, Inr{(tu, Unit{})}))
+# where some passes end, with the change as one link
+def Ends(+h: L.Here, +c: Cells(), +a: S.All, +u: Me.St, +y: Me.St, +z: Me.St, +b: S.All, +k: N.Far) -> Data:
+  Hp.Ex(Cells(), v => Gc.And(Ki.With(v, h, k, b, Cd.St.bs(z)), Gc.Alt(Gc.And(Gc.And(I.Works(h, y), I.New(False{}, h, y, z, b, k)), Mi.Link(True{}, h, c, a, Cd.St.bs(u), v, b)), Gc.And(Gc.And(L.Stopped(L.Here.n(h), y), I.New(True{}, h, y, z, b, k)), Mi.Link(False{}, h, c, a, Cd.St.bs(u), v, b)))))
 
-def goes(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, +s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), g: Ki.Goes(h, x, u, a, c),
+def ends.turn(+h: L.Here, +c: Cells(), +a: S.All, +u: Me.St, +y: Me.St, +z: Me.St, +b: S.All, +k: N.Far, e: Ki.Ends(h, c, a, u, y, z, b, k)) -> Ends(h, c, a, u, y, z, b, k):
+  match e:
+    case Tuple{+v, Tuple{Tuple{wi, tu}, Inl{Tuple{wn, ta}}}}:
+      (v, (wi, Inl{(wn, Inr{(tu, ta)})}))
+    case Tuple{+v, Tuple{Tuple{wi, tu}, Inr{sn}}}:
+      (v, (wi, Inr{(sn, Inr{(tu, Unit{})})}))
+
+def ends.went(+h: L.Here, +c: Cells(), +a: S.All, +u: Me.St, +y: Me.St, +z: Me.St, +b: S.All, +k: N.Far, e: Wy.Went.ends(h, c, a, u, y, z, b, k)) -> Ends(h, c, a, u, y, z, b, k):
+  match e:
+    case Tuple{+v, Tuple{Tuple{wi, mv}, Inl{Tuple{wn, ta}}}}:
+      (v, (wi, Inl{(wn, Inl{(mv, ta)})}))
+    case Tuple{+v, Tuple{Tuple{wi, mv}, Inr{sn}}}:
+      (v, (wi, Inr{(sn, Inl{(mv, Unit{})})}))
+
+def ends.saves(+h: L.Here, +c: Cells(), +a: S.All, +u: Me.St, +y: Me.St, +z: Me.St, +b: S.All, +k: N.Far, e: Ends(h, c, a, u, y, z, b, k)) -> Mi.Saves(h, y, z):
+  match e:
+    case Tuple{_, Tuple{_, Inl{Tuple{Tuple{_, n}, _}}}}:
+      saves.new(False{}, h, y, z, b, k, n)
+    case Tuple{_, Tuple{_, Inr{Tuple{Tuple{_, n}, _}}}}:
+      saves.new(True{}, h, y, z, b, k, n)
+
+def goal(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, +s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), +y: Me.St, +z: Me.St, +b: S.All, +k: N.Far, me: N.Means(L.Here.t(h), b) & N.Means(L.Here.t(h), b), +sz: Mi.Same(h, Cd.St.bs(z)), e: Ends(h, c, a, u, y, z, b, k)) -> Sl.Goal(h, zs, Mine(Of), y):
+  match e:
+    case Tuple{+v, Tuple{+wi, Inl{Tuple{Tuple{+wk, +n}, +l}}}}:
+      works.goal(Of, h0, c0, ds, h, w, zs, y, z, v, b, k, me, wk, n, stand.more(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s, z, v, b, k, wi, sz, l))
+    case Tuple{+v, Tuple{+wi, Inr{Tuple{Tuple{+st, +n}, +l}}}}:
+      over.goal(Of, h0, c0, ds, h, w, zs, y, z, v, b, k, me, st, n, stand.more(False{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s, z, v, b, k, wi, sz, l))
+
+def same.stand(-Of: So.Rel(), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), +j: Nat, +y: Me.St, +z: Me.St, sx: Mi.Saves(h, x, u), ps: Sl.Within(j, L.Here.n(h), x, y, zs), sy: Mi.Saves(h, y, z)) -> Mi.Same(h, Cd.St.bs(z)):
+  match s:
+    case Tuple{pl, Tuple{Tuple{_, su}, _}}:
+      same.turn(Of, same, h0, c0, ds, h, w, zs, pl, x, u, j, y, z, su, sx, ps, sy)
+
+def goes.on(-Of: So.Rel(), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, +s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), +sx: Mi.Saves(h, x, u), +j: Nat, +y: Me.St, +z: Me.St, +b: S.All, +k: N.Far, me: N.Means(L.Here.t(h), b), +e: Ends(h, c, a, u, y, z, b, k), +ps: Sl.Within(1n+j, L.Here.n(h), x, y, zs)) -> Sl.Goes(h, zs, Mine(Of), x):
+  (j, (y, (ps, goal(Of, h0, c0, ds, h, w, zs, u, c, a, i, s, y, z, b, k, Mt.means(L.Here.t(h), b, me), same.stand(Of, same, h0, c0, ds, h, w, zs, x, u, c, a, i, s, 1n+j, y, z, sx, ps, ends.saves(h, c, a, u, y, z, b, k, e)), e))))
+
+def goes(-Of: So.Rel(), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, +s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), +sx: Mi.Saves(h, x, u), g: Ki.Goes(h, x, u, a, c),
   tt: @+j: Nat -> @+y: Me.St -> @+z: Me.St -> @+b: S.All -> @+k: N.Far -> L.Turns(1n+j, L.Here.n(h), x, y) -> Ki.Ends(h, c, a, u, y, z, b, k) -> Sl.Within(1n+j, L.Here.n(h), x, y, zs)) -> Sl.Goes(h, zs, Mine(Of), x):
   match g:
     case Tuple{+j, Tuple{+y, Tuple{+z, Tuple{+b, Tuple{+k, Tuple{me, Tuple{+ps, +e}}}}}}}:
-      (j, (y, (tt(j)(y)(z)(b)(k)(ps)(e), goal(Of, h0, c0, ds, h, w, zs, u, c, a, i, s, y, z, b, k, Mt.means(L.Here.t(h), b, me), e))))
+      goes.on(Of, same, h0, c0, ds, h, w, zs, x, u, c, a, i, s, sx, j, y, z, b, k, me, ends.turn(h, c, a, u, y, z, b, k, e), tt(j)(y)(z)(b)(k)(ps)(e))
+
+# the lane takes a task up again
+def takes(-Of: So.Rel(), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, +s: Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), +sx: Mi.Saves(h, x, u), g: Wy.Went(h, x, u, a, c),
+  tt: @+j: Nat -> @+y: Me.St -> @+z: Me.St -> @+b: S.All -> @+k: N.Far -> L.Turns(1n+j, L.Here.n(h), x, y) -> Wy.Went.ends(h, c, a, u, y, z, b, k) -> Sl.Within(1n+j, L.Here.n(h), x, y, zs)) -> Sl.Goes(h, zs, Mine(Of), x):
+  match g:
+    case Tuple{+j, Tuple{+y, Tuple{+z, Tuple{+b, Tuple{+k, Tuple{me, Tuple{+ps, +e}}}}}}}:
+      goes.on(Of, same, h0, c0, ds, h, w, zs, x, u, c, a, i, s, sx, j, y, z, b, k, me, ends.went(h, c, a, u, y, z, b, k, e), tt(j)(y)(z)(b)(k)(ps)(e))
 
 # The turns
 # ---------
 
 def bounds.of(+e: Bool, -Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far, s: Mi.Stand(e, Of, h0, c0, ds, h, w, zs, u, c, a, i)) -> Gc.And(L.Bounds(h), Ki.With(c, h, i, a, Cd.St.bs(u))):
   match s:
-    case Tuple{Tuple{_, Tuple{_, bo}}, Tuple{wi, _}}:
+    case Tuple{Tuple{_, Tuple{_, bo}}, Tuple{Tuple{wi, _}, _}}:
       (bo, wi)
 
 def with.of(+h: L.Here, +c: Cells(), +a: S.All, +i: N.Far, +u: Me.St, b: Gc.And(L.Bounds(h), Ki.With(c, h, i, a, Cd.St.bs(u)))) -> Ki.With(c, h, i, a, Cd.St.bs(u)):
@@ -157,38 +245,43 @@ def turn.rule(+q: L.Deed, rule: Ki.Kind.law(q), +h: L.Here, +x: Me.St, +u: Me.St
     case Tuple{bo, wi} Tuple{sv, old}:
       rule(h)(x)(u)(a)(i)(c)(right)(me)(le)(bo)(d)(wk)(sv)(old)(wi)
 
-def turn.at(-Of: So.Rel(), +q: L.Deed, rule: Ki.Kind.law(q), touch: Mi.Turn.touch(Of, q), +h: L.Here, +zs: Zo.Zones(), +x: Me.St, right: M.Right(L.Here.t(h)), +le: Lj.In(h), +d: {L.Deed.of(L.Here.n(h), x) == q : L.Deed}, k: L.Works(h, x) & Kept(Sl.Part.works{}, Of, h, zs, x)) -> Sl.Goes(h, zs, Mine(Of), x):
+def turn.with(-Of: So.Rel(), +q: L.Deed, rule: Ki.Kind.law(q), touch: Mi.Turn.touch(Of, q), same: Mi.Same.law(Of), +h: L.Here, +zs: Zo.Zones(), +x: Me.St, right: Sl.Right(L.Here.t(h)), +le: Lj.In(h), +d: {L.Deed.of(L.Here.n(h), x) == q : L.Deed}, +a: S.All, mean: N.Means(L.Here.t(h), a) & N.Means(L.Here.t(h), a), k: Held(Sl.Part.works{}, Of, h, zs, x, a)) -> Sl.Goes(h, zs, Mine(Of), x):
+  match right mean k:
+    case Tuple{r1, r2} Tuple{m1, m2} Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, Tuple{+u, Tuple{+c, Tuple{+i, Tuple{+s, Tuple{+wk, +n}}}}}}}}}:
+      goes(Of, same, h0, c0, ds, h, w, zs, x, u, c, a, i, s, saves.new(False{}, h, x, u, a, i, n), turn.rule(q, rule, h, x, u, c, a, i, r1, m1, le, bounds.of(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s), d, wk, old.of(h, x, u, a, i, n)),
+        touch(h0)(c0)(ds)(h)(w)(zs)(x)(u)(c)(a)(i)(r2)(m2)(s)((d, (wk, n))))
+
+def turn.at(-Of: So.Rel(), +q: L.Deed, rule: Ki.Kind.law(q), touch: Mi.Turn.touch(Of, q), same: Mi.Same.law(Of), +h: L.Here, +zs: Zo.Zones(), +x: Me.St, right: Sl.Right(L.Here.t(h)), +le: Lj.In(h), +d: {L.Deed.of(L.Here.n(h), x) == q : L.Deed}, k: L.Works(h, x) & Kept(Sl.Part.works{}, Of, h, zs, x)) -> Sl.Goes(h, zs, Mine(Of), x):
   match k:
-    case Tuple{_, Tuple{+a, Tuple{me, Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, Tuple{+u, Tuple{+c, Tuple{+i, Tuple{+s, Tuple{+wk, +n}}}}}}}}}}}}:
-      goes(Of, h0, c0, ds, h, w, zs, x, u, c, a, i, s, turn.rule(q, rule, h, x, u, c, a, i, right, me, le, bounds.of(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s), d, wk, old.of(h, x, u, a, i, n)),
-        touch(h0)(c0)(ds)(h)(w)(zs)(x)(u)(c)(a)(i)(s)((d, (wk, n))))
+    case Tuple{_, Tuple{+a, Tuple{me, +k}}}:
+      turn.with(Of, q, rule, touch, same, h, zs, x, right, le, d, a, Mt.means(L.Here.t(h), a, me), k)
 
 # LEMMA
-def turn(-Of: So.Rel(), +q: L.Deed, rule: Ki.Kind.law(q), touch: Mi.Turn.touch(Of, q)) -> Sl.Turn.law(Mine(Of), q):
-  +h => +zs => +x => right => +le => +d => k => turn.at(Of, q, rule, touch, h, zs, x, right, le, d, k)
+def turn(-Of: So.Rel(), +q: L.Deed, rule: Ki.Kind.law(q), touch: Mi.Turn.touch(Of, q), same: Mi.Same.law(Of)) -> Sl.Turn.law(Mine(Of), q):
+  +h => +zs => +x => right => +le => +d => k => turn.at(Of, q, rule, touch, same, h, zs, x, right, le, d, k)
 
 # Back, and on
 # ------------
 
-def back.at(-Of: So.Rel(), rule: Wy.Back.at(), touch: Mi.Back.touch(Of), +h: L.Here, +zs: Zo.Zones(), +x: Me.St, right: M.Right(L.Here.t(h)), +le: Lj.In(h), k: L.Backs(h, x) & Kept(Sl.Part.backs{}, Of, h, zs, x)) -> Sl.Goes(h, zs, Mine(Of), x):
-  match k:
-    case Tuple{_, Tuple{+a, Tuple{me, Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, Tuple{+u, Tuple{+c, Tuple{+i, Tuple{+s, Tuple{+bk, +n}}}}}}}}}}}}:
-      goes(Of, h0, c0, ds, h, w, zs, x, u, c, a, i, s, rule(h)(x)(u)(a)(i)(c)(right)(me)(le)(bk)(n)(with.of(h, c, a, i, u, bounds.of(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s))),
+def back.at(-Of: So.Rel(), rule: Wy.Back.at(), touch: Mi.Back.touch(Of), same: Mi.Same.law(Of), +h: L.Here, +zs: Zo.Zones(), +x: Me.St, right: Sl.Right(L.Here.t(h)), +le: Lj.In(h), k: L.Backs(h, x) & Kept(Sl.Part.backs{}, Of, h, zs, x)) -> Sl.Goes(h, zs, Mine(Of), x):
+  match right k:
+    case Tuple{r1, _} Tuple{_, Tuple{+a, Tuple{me, Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, Tuple{+u, Tuple{+c, Tuple{+i, Tuple{+s, Tuple{+bk, +n}}}}}}}}}}}}:
+      takes(Of, same, h0, c0, ds, h, w, zs, x, u, c, a, i, s, saves.new(False{}, h, x, u, a, i, n), rule(h)(x)(u)(a)(i)(c)(r1)(me)(le)(bk)(n)(with.of(h, c, a, i, u, bounds.of(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s))),
         touch(h0)(c0)(ds)(h)(w)(zs)(x)(u)(c)(a)(i)(s)((bk, n)))
 
 # LEMMA
-def back(-Of: So.Rel(), rule: Wy.Back.at(), touch: Mi.Back.touch(Of)) -> Sl.Back.law(Mine(Of)):
-  +h => +zs => +x => right => +le => k => back.at(Of, rule, touch, h, zs, x, right, le, k)
+def back(-Of: So.Rel(), rule: Wy.Back.at(), touch: Mi.Back.touch(Of), same: Mi.Same.law(Of)) -> Sl.Back.law(Mine(Of)):
+  +h => +zs => +x => right => +le => k => back.at(Of, rule, touch, same, h, zs, x, right, le, k)
 
-def resume.at(-Of: So.Rel(), rule: Wy.Resume.at(), touch: Mi.Resume.touch(Of), +h: L.Here, +zs: Zo.Zones(), +x: Me.St, right: M.Right(L.Here.t(h)), +le: Lj.In(h), k: L.Resumes(h, x) & Kept(Sl.Part.resumes{}, Of, h, zs, x)) -> Sl.Goes(h, zs, Mine(Of), x):
-  match k:
-    case Tuple{_, Tuple{+a, Tuple{me, Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, Tuple{+u, Tuple{+c, Tuple{+i, Tuple{+s, Tuple{+bk, +n}}}}}}}}}}}}:
-      goes(Of, h0, c0, ds, h, w, zs, x, u, c, a, i, s, rule(h)(x)(u)(a)(i)(c)(right)(me)(le)(bk)(n)(with.of(h, c, a, i, u, bounds.of(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s))),
+def resume.at(-Of: So.Rel(), rule: Wy.Resume.at(), touch: Mi.Resume.touch(Of), same: Mi.Same.law(Of), +h: L.Here, +zs: Zo.Zones(), +x: Me.St, right: Sl.Right(L.Here.t(h)), +le: Lj.In(h), k: L.Resumes(h, x) & Kept(Sl.Part.resumes{}, Of, h, zs, x)) -> Sl.Goes(h, zs, Mine(Of), x):
+  match right k:
+    case Tuple{r1, _} Tuple{_, Tuple{+a, Tuple{me, Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, Tuple{+u, Tuple{+c, Tuple{+i, Tuple{+s, Tuple{+bk, +n}}}}}}}}}}}}:
+      takes(Of, same, h0, c0, ds, h, w, zs, x, u, c, a, i, s, saves.left(h, x, u, a, i, bk, n), rule(h)(x)(u)(a)(i)(c)(r1)(me)(le)(bk)(n)(with.of(h, c, a, i, u, bounds.of(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i, s))),
         touch(h0)(c0)(ds)(h)(w)(zs)(x)(u)(c)(a)(i)(s)((bk, n)))
 
 # LEMMA
-def resume(-Of: So.Rel(), rule: Wy.Resume.at(), touch: Mi.Resume.touch(Of)) -> Sl.Resume.law(Mine(Of)):
-  +h => +zs => +x => right => +le => k => resume.at(Of, rule, touch, h, zs, x, right, le, k)
+def resume(-Of: So.Rel(), rule: Wy.Resume.at(), touch: Mi.Resume.touch(Of), same: Mi.Same.law(Of)) -> Sl.Resume.law(Mine(Of)):
+  +h => +zs => +x => right => +le => k => resume.at(Of, rule, touch, same, h, zs, x, right, le, k)
 
 # The start
 # ---------
@@ -203,25 +296,25 @@ def stands.of(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.He
     case Tuple{_, Tuple{Tuple{_, Tuple{s, _}}, _}}:
       s
 
-def start.in(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +j: Nat, +y: Me.St, +u: Me.St, +c: Cells(), +p: Mi.Place(Of, h0, c0, ds, h, w, zs), +r: Lj.Began(h, x), +ps: L.Passes(j, L.Here.n(h), x, y), +d: Wy.Decides(c, h, y, u), +mv: Wy.Moved(w, c, h, N.Now(L.Here.l(h), L.Here.two(h), L.Here.bs(h))), me: N.Means(L.Here.t(h), L.Here.a(h)),
+def start.in(-Of: So.Rel(), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +j: Nat, +y: Me.St, +u: Me.St, +c: Cells(), +p: Mi.Place(Of, h0, c0, ds, h, w, zs), +r: Lj.Began(h, x), +ps: L.Passes(j, L.Here.n(h), x, y), +d: Wy.Decides(c, h, y, u), +mv: Wy.Moved(w, c, h, N.Now(L.Here.l(h), L.Here.two(h), L.Here.bs(h))), me: N.Means(L.Here.t(h), L.Here.a(h)),
   t: Gc.And(Zo.Inside(T.Code.touches(Pa.Start(), L.Here.n(h), 0, 0, M.Vars(L.Here.d(h)), L.Here.bs(h)), zs), Sl.Within(j, L.Here.n(h), x, y, zs))) -> Sl.Started(h, zs, Asks(Of)):
   match t:
-    case Tuple{t1, t2}:
-      (x, ((r, t1), (j, (y, (t2, (Wy.decides(c, h, y, u, me, d), (h0, (c0, (ds, (w, (u, (c, (p, ((x, (r, (j, ps))), (d, mv)))))))))))))))
+    case Tuple{+t1, +t2}:
+      (x, ((r, t1), (j, (y, (t2, (Wy.decides(c, h, y, u, me, d), (h0, (c0, (ds, (w, (u, (c, ((p, same(h0)(c0)(ds)(h)(w)(zs)(p)(2n)(L.Here.bs(h))(Cd.St.bs(y))((Cd.St.bs(x), (Inl{(x, ((r, t1), ({==}, {==})))}, (Cd.St.bs(y), (Inr{Inl{(j, (x, (y, (t2, ({==}, {==})))))}}, {==})))))), ((x, (r, (j, ps))), (d, mv)))))))))))))))
 
-def start.of(-Of: So.Rel(), touch: Mi.Start.touch(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +p: Mi.Place(Of, h0, c0, ds, h, w, zs), me: N.Means(L.Here.t(h), L.Here.a(h)), g: Wy.Started(h, w)) -> Sl.Started(h, zs, Asks(Of)):
+def start.of(-Of: So.Rel(), touch: Mi.Start.touch(Of), same: Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +p: Mi.Place(Of, h0, c0, ds, h, w, zs), me: N.Means(L.Here.t(h), L.Here.a(h)), g: Wy.Started(h, w)) -> Sl.Started(h, zs, Asks(Of)):
   match g:
     case Tuple{+x, Tuple{+r, Tuple{+j, Tuple{+y, Tuple{+u, Tuple{+c, Tuple{+ps, Tuple{+d, +mv}}}}}}}}:
-      start.in(Of, h0, c0, ds, h, w, zs, x, j, y, u, c, p, r, ps, d, mv, me, touch(h0)(c0)(ds)(h)(w)(zs)(x)(j)(y)(u)(c)(p)(r)(ps)(d)(mv))
+      start.in(Of, same, h0, c0, ds, h, w, zs, x, j, y, u, c, p, r, ps, d, mv, me, touch(h0)(c0)(ds)(h)(w)(zs)(x)(j)(y)(u)(c)(p)(r)(ps)(d)(mv))
 
-def start.at(-Of: So.Rel(), rule: Wy.Start.law(), touch: Mi.Start.touch(Of), +h: L.Here, +zs: Zo.Zones(), +le: Lj.In(h), k: Saw(Of, h, zs), b: L.Before(h, L.Here.bs(h))) -> Sl.Started(h, zs, Asks(Of)):
+def start.at(-Of: So.Rel(), rule: Wy.Start.law(), touch: Mi.Start.touch(Of), same: Mi.Same.law(Of), +h: L.Here, +zs: Zo.Zones(), +le: Lj.In(h), k: Saw(Of, h, zs), b: L.Before(h, L.Here.bs(h))) -> Sl.Started(h, zs, Asks(Of)):
   match k b:
     case Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, +p}}}} Tuple{me, _}:
-      start.of(Of, touch, h0, c0, ds, h, w, zs, p, me, began.ready(h, w, rule, le, stands.of(Of, h0, c0, ds, h, w, zs, p)))
+      start.of(Of, touch, same, h0, c0, ds, h, w, zs, p, me, began.ready(h, w, rule, le, stands.of(Of, h0, c0, ds, h, w, zs, p)))
 
 # LEMMA
-def start(-Of: So.Rel(), rule: Wy.Start.law(), touch: Mi.Start.touch(Of)) -> Sl.Start.law(Asks(Of), Seen(Of)):
-  +h => +zs => +le => f => y => k => b => start.at(Of, rule, touch, h, zs, le, k, b)
+def start(-Of: So.Rel(), rule: Wy.Start.law(), touch: Mi.Start.touch(Of), same: Mi.Same.law(Of)) -> Sl.Start.law(Asks(Of), Seen(Of)):
+  +h => +zs => +le => f => y => k => b => start.at(Of, rule, touch, same, h, zs, le, k, b)
 
 # The lane decides
 # ----------------
@@ -240,26 +333,45 @@ def landed(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here,
     case Tuple{m1, m2} Inr{Inr{Inr{Tuple{+bk, +n}}}}:
       Inr{Inr{(Wy.resumes(h, y, z, b, k, m1, bk, n), (b, (m2, (h0, (c0, (ds, (w, (z, (v, (k, (s(True{}), (bk, n))))))))))))}}
 
-def decided(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +bg: Ch.Began(h, w, y, u, c), g: Wy.Decided(h, y, u, c),
-  tt: @+p: Me.St -> @+z: Me.St -> @+b: S.All -> @+i: N.Far -> L.Pass(L.Here.n(h), y, p) -> Wy.Ends(h, u, c, p, z, b, i) -> Tt.Touches(L.Here.n(h), y, zs)) -> Sigma<&2, &1, Me.St, p => Sl.Within(1n, L.Here.n(h), y, p, zs) & Landed(Of, h, zs, p)>:
-  match g:
-    case Tuple{+p, Tuple{+z, Tuple{+b, Tuple{+i, Tuple{me, Tuple{+ps, Tuple{+v, Tuple{Tuple{+wi, +mv}, Tuple{+ta, +ld}}}}}}}}}:
-      (p, ((p, ((tt(p)(z)(b)(i)(ps)((v, ((wi, mv), (ta, ld)))), ps), {==})),
-        landed(Of, h0, c0, ds, h, w, zs, p, z, v, b, i, Mt.means(L.Here.t(h), b, me), +e => (pl, (wi, (y, (u, (c, (bg, (1n, (c, (L.Here.a(h), (Cd.St.bs(u), (({==}, ({==}, {==})), Inl{(mv, ta)}))))))))))), ld)))
+def tasks.of(e: Bool, +c: Cells(), +l: Nat, +a: S.All, +b: S.All, h: Wy.Tasked(c, l, N.All.tasks(a), N.All.tasks(b))) -> Mi.Pass.tasks(e, c, l, a, b):
+  match e:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+def decided.at(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +bg: Ch.Began(h, w, y, u, c), +p: Me.St, +z: Me.St, +b: S.All, +i: N.Far, me: N.Means(L.Here.t(h), b), +v: Cells(), +wi: Ki.With(v, h, i, b, Cd.St.bs(z)),
+  +mv: Wy.Moved(c, v, h, Cd.St.bs(u)), +ta: Wy.Tasked(c, L.Here.l(h), N.All.tasks(L.Here.a(h)), N.All.tasks(b)), +ld: Wy.Lands(h, p, z, b, i), +ps: L.Pass(L.Here.n(h), y, p), +tt: Tt.Touches(L.Here.n(h), y, zs), +su: Mi.Same(h, Cd.St.bs(u)), +sz: Mi.Same(h, Cd.St.bs(z))) -> Sigma<&2, &1, Me.St, p => Sl.Within(1n, L.Here.n(h), y, p, zs) & Landed(Of, h, zs, p)>:
+  (p, ((p, ((tt, ps), {==})),
+    landed(Of, h0, c0, ds, h, w, zs, p, z, v, b, i, Mt.means(L.Here.t(h), b, me), +e => (pl, ((wi, sz), (y, (u, (c, (bg, (1n, (c, (L.Here.a(h), (Cd.St.bs(u), ((({==}, ({==}, {==})), su), Inl{(mv, tasks.of(e, c, L.Here.l(h), L.Here.a(h), b, ta))}))))))))))), ld)))
 
 def decides.of(+h: L.Here, +w: Cells(), +y: Me.St, +u: Me.St, +c: Cells(), b: Ch.Began(h, w, y, u, c)) -> Wy.Decides(c, h, y, u):
   match b:
     case Tuple{_, Tuple{d, _}}:
       d
 
-def decide.at(-Of: So.Rel(), +q: L.Way, rule: Wy.Way.at(q), touch: Mi.Decide.touch(Of, q), +h: L.Here, +zs: Zo.Zones(), +y: Me.St, right: M.Right(L.Here.t(h)), +le: Lj.In(h), +e: {L.Way.of(h, y) == q : L.Way}, k: L.Decides(h, y) & Asked(Of, h, zs, y)) -> Sigma<&2, &1, Me.St, p => Sl.Within(1n, L.Here.n(h), y, p, zs) & Landed(Of, h, zs, p)>:
-  match k:
-    case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{me, _}}}}, Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, Tuple{+u, Tuple{+c, Tuple{+pl, +bg}}}}}}}}:
-      decided(Of, h0, c0, ds, h, w, zs, y, u, c, pl, bg, rule(h)(y)(u)(c)(right)(le)(e)(me)(decides.of(h, w, y, u, c, bg)), +p => +z => +b => +i => ps => en => touch(h0)(c0)(ds)(h)(w)(zs)(y)(u)(c)(p)(z)(b)(i)(pl)(bg)(e)(ps)(en))
+def decided.with(-Of: So.Rel(), sames: Mi.Same.law(Of) & Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +sy: Mi.Same(h, Cd.St.bs(y)), +bg: Ch.Began(h, w, y, u, c), +p: Me.St, +z: Me.St, +b: S.All, +i: N.Far, me: N.Means(L.Here.t(h), b), +v: Cells(), +wi: Ki.With(v, h, i, b, Cd.St.bs(z)),
+  +mv: Wy.Moved(c, v, h, Cd.St.bs(u)), +ta: Wy.Tasked(c, L.Here.l(h), N.All.tasks(L.Here.a(h)), N.All.tasks(b)), +ld: Wy.Lands(h, p, z, b, i), +ps: L.Pass(L.Here.n(h), y, p), +tt: Tt.Touches(L.Here.n(h), y, zs)) -> Sigma<&2, &1, Me.St, p => Sl.Within(1n, L.Here.n(h), y, p, zs) & Landed(Of, h, zs, p)>:
+  match sames:
+    case Tuple{s1, s2}:
+      decided.at(Of, h0, c0, ds, h, w, zs, y, u, c, pl, bg, p, z, b, i, me, v, wi, mv, ta, ld, ps, tt,
+        same.trans(h, Cd.St.bs(y), Cd.St.bs(u), sy, s1(h0)(c0)(ds)(h)(w)(zs)(pl)(1n)(Cd.St.bs(y))(Cd.St.bs(u))((Cd.St.bs(u), (Inr{Inr{(y, (u, (saves.kept(h, y, u, c, decides.of(h, w, y, u, c, bg)), Inl{({==}, {==})})))}}, {==})))),
+        same.trans(h, Cd.St.bs(y), Cd.St.bs(z), sy, s2(h0)(c0)(ds)(h)(w)(zs)(pl)(2n)(Cd.St.bs(y))(Cd.St.bs(z))((Cd.St.bs(p), (Inr{Inl{(1n, (y, (p, ((p, ((tt, ps), {==})), ({==}, {==})))))}}, (Cd.St.bs(z), (Inr{Inr{(p, (z, (saves.lands(h, p, z, b, i, ld), Inl{({==}, {==})})))}}, {==})))))))
+
+def decided(-Of: So.Rel(), sames: Mi.Same.law(Of) & Mi.Same.law(Of), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +y: Me.St, +u: Me.St, +c: Cells(), +pl: Mi.Place(Of, h0, c0, ds, h, w, zs), +sy: Mi.Same(h, Cd.St.bs(y)), +bg: Ch.Began(h, w, y, u, c), g: Wy.Decided(h, y, u, c),
+  tt: @+p: Me.St -> @+z: Me.St -> @+b: S.All -> @+i: N.Far -> L.Pass(L.Here.n(h), y, p) -> Wy.Ends(h, u, c, p, z, b, i) -> Tt.Touches(L.Here.n(h), y, zs)) -> Sigma<&2, &1, Me.St, p => Sl.Within(1n, L.Here.n(h), y, p, zs) & Landed(Of, h, zs, p)>:
+  match g:
+    case Tuple{+p, Tuple{+z, Tuple{+b, Tuple{+i, Tuple{me, Tuple{+ps, Tuple{+v, Tuple{Tuple{+wi, +mv}, Tuple{+ta, +ld}}}}}}}}}:
+      decided.with(Of, sames, h0, c0, ds, h, w, zs, y, u, c, pl, sy, bg, p, z, b, i, me, v, wi, mv, ta, ld, ps, tt(p)(z)(b)(i)(ps)((v, ((wi, mv), (ta, ld)))))
+
+def decide.at(-Of: So.Rel(), +q: L.Way, rule: Wy.Way.at(q), touch: Mi.Decide.touch(Of, q), sames: Mi.Same.law(Of) & Mi.Same.law(Of), +h: L.Here, +zs: Zo.Zones(), +y: Me.St, right: Sl.Right(L.Here.t(h)), +le: Lj.In(h), +e: {L.Way.of(h, y) == q : L.Way}, k: L.Decides(h, y) & Asked(Of, h, zs, y)) -> Sigma<&2, &1, Me.St, p => Sl.Within(1n, L.Here.n(h), y, p, zs) & Landed(Of, h, zs, p)>:
+  match right k:
+    case Tuple{r1, _} Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{me, _}}}}, Tuple{+h0, Tuple{+c0, Tuple{+ds, Tuple{+w, Tuple{+u, Tuple{+c, Tuple{Tuple{+pl, +sy}, +bg}}}}}}}}:
+      decided(Of, sames, h0, c0, ds, h, w, zs, y, u, c, pl, sy, bg, rule(h)(y)(u)(c)(r1)(le)(e)(me)(decides.of(h, w, y, u, c, bg)), +p => +z => +b => +i => ps => en => touch(h0)(c0)(ds)(h)(w)(zs)(y)(u)(c)(p)(z)(b)(i)(pl)(bg)(e)(ps)(en))
 
 # LEMMA
-def decide(-Of: So.Rel(), +q: L.Way, rule: Wy.Way.at(q), touch: Mi.Decide.touch(Of, q)) -> Sl.Decide.law(Mine(Of), Asks(Of), q):
-  +h => +zs => +y => right => +le => +e => k => decide.at(Of, q, rule, touch, h, zs, y, right, le, e, k)
+def decide(-Of: So.Rel(), +q: L.Way, rule: Wy.Way.at(q), touch: Mi.Decide.touch(Of, q), sames: Mi.Same.law(Of) & Mi.Same.law(Of)) -> Sl.Decide.law(Mine(Of), Asks(Of), q):
+  +h => +zs => +y => right => +le => +e => k => decide.at(Of, q, rule, touch, sames, h, zs, y, right, le, e, k)
 
 # The end
 # -------
@@ -282,15 +394,15 @@ def Turn.tools(k: Nat, -Of: So.Rel()) -> Type:
     case 0n:
       Unit
     case 1n+p:
-      (@+q: L.Deed -> Ki.Kind.law(q) & Mi.Turn.touch(Of, q)) & Turn.tools(p, Of)
+      (@+q: L.Deed -> Ki.Kind.law(q) & Mi.Turn.touch(Of, q) & Mi.Same.law(Of)) & Turn.tools(p, Of)
 
 def Tools(k: Nat, -Of: So.Rel()) -> Type:
-  (Wy.Start.law() & Mi.Start.touch(Of)) & (L.End.law() & Mi.End.touch(Of)) & (@+q: L.Way -> Wy.Way.at(q) & Mi.Decide.touch(Of, q)) & (Wy.Back.at() & Mi.Back.touch(Of)) & (Wy.Resume.at() & Mi.Resume.touch(Of)) & Turn.tools(1n+k, Of)
+  (Wy.Start.law() & Mi.Start.touch(Of) & Mi.Same.law(Of)) & (L.End.law() & Mi.End.touch(Of)) & (@+q: L.Way -> Wy.Way.at(q) & Mi.Decide.touch(Of, q) & (Mi.Same.law(Of) & Mi.Same.law(Of))) & (Wy.Back.at() & Mi.Back.touch(Of) & Mi.Same.law(Of)) & (Wy.Resume.at() & Mi.Resume.touch(Of) & Mi.Same.law(Of)) & Turn.tools(1n+k, Of)
 
-def turn.both(-Of: So.Rel(), +q: L.Deed, t: Ki.Kind.law(q) & Mi.Turn.touch(Of, q)) -> Sl.Turn.law(Mine(Of), q):
+def turn.both(-Of: So.Rel(), +q: L.Deed, t: Ki.Kind.law(q) & Mi.Turn.touch(Of, q) & Mi.Same.law(Of)) -> Sl.Turn.law(Mine(Of), q):
   match t:
-    case Tuple{a, b}:
-      turn(Of, q, a, b)
+    case Tuple{a, Tuple{b, c}}:
+      turn(Of, q, a, b, c)
 
 def turns(k: Nat, -Of: So.Rel(), t: Turn.tools(k, Of)) -> Sl.Turns(k, Mine(Of)):
   match k t:
@@ -299,13 +411,13 @@ def turns(k: Nat, -Of: So.Rel(), t: Turn.tools(k, Of)) -> Sl.Turns(k, Mine(Of)):
     case 1n++p Tuple{one, more}:
       (+q => turn.both(Of, q, one(q)), turns(p, Of, more))
 
-def decide.both(-Of: So.Rel(), +q: L.Way, t: Wy.Way.at(q) & Mi.Decide.touch(Of, q)) -> Sl.Decide.law(Mine(Of), Asks(Of), q):
+def decide.both(-Of: So.Rel(), +q: L.Way, t: Wy.Way.at(q) & Mi.Decide.touch(Of, q) & (Mi.Same.law(Of) & Mi.Same.law(Of))) -> Sl.Decide.law(Mine(Of), Asks(Of), q):
   match t:
-    case Tuple{a, b}:
-      decide(Of, q, a, b)
+    case Tuple{a, Tuple{b, c}}:
+      decide(Of, q, a, b, c)
 
 # LEMMA
 def laws(+k: Nat, -Of: So.Rel(), t: Tools(k, Of)) -> Sl.Laws(k, Mine(Of), Asks(Of), Seen(Of)):
   match t:
-    case Tuple{Tuple{s1, s2}, Tuple{Tuple{e1, e2}, Tuple{d, Tuple{Tuple{b1, b2}, Tuple{Tuple{r1, r2}, ts}}}}}:
-      (start(Of, s1, s2), (end(Of, e1, e2), (+q => decide.both(Of, q, d(q)), (back(Of, b1, b2), (resume(Of, r1, r2), turns(1n+k, Of, ts))))))
+    case Tuple{Tuple{s1, Tuple{s2, s3}}, Tuple{Tuple{e1, e2}, Tuple{d, Tuple{Tuple{b1, Tuple{b2, b3}}, Tuple{Tuple{r1, Tuple{r2, r3}}, ts}}}}}:
+      (start(Of, s1, s2, s3), (end(Of, e1, e2), (+q => decide.both(Of, q, d(q)), (back(Of, b1, b2, b3), (resume(Of, r1, r2, r3), turns(1n+k, Of, ts))))))
