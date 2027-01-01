@@ -119,7 +119,7 @@ def says(as: Tr.Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +last: Bool, +d: S
     case Con{+a, +rest} Tuple{+d1, Tuple{+u, Tuple{+b, Tuple{Tuple{Tuple{s, _}, Tuple{Tuple{x, z}, Tuple{w, _}}}, r}}}}:
       (d1, (u, (Nil{}, (s, (x, (z, (b, (w, says(rest, Nat.sub(old, 1n), p, b, last, d1, u, e, y, r)))))))))
 
-def counted(as: Tr.Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, h: Pj.Ran(as, old, p, waits, last, d, v, e, y)) -> Dp.Counted(as, waits, Dw.Part.two(p), d, v):
+def counted(as: Tr.Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, h: Pj.Ran(as, old, p, waits, last, d, v, e, y)) -> Dp.Counted(as, Dw.call.of(p), waits, Dw.Part.prog(p), d, v):
   match as h:
     case Nil{} _:
       Unit{}

@@ -45,7 +45,7 @@ def Came(as: Tr.Acts(), +p: Dw.Part, +waits: Bool, +last: Bool, +d: S.Cpu, +v: M
 
 def Told(+a: Tr.Act, +old: Bool, +more: Bool, +p: Dw.Part, +waits: Bool, +b: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Tr.Step(a, Dw.Part.two(p), d, v, d1, u, Nil{}), Dw.Gate(p, d)), Gc.And(Gc.And(Sy.Step.says(a, old, more, waits, Ck.Rule.all(), Dw.Part.two(p), d, v, d1, u), Sy.Places.same(Places(p), v, u)),
-    Gc.And(Sy.Waits(a, waits, v, u, b), Gc.And(Wy.Looks(a, Dw.Part.two(p), d, v), Bool.pick(Data, b, Unit, Dp.Both(u))))))
+    Gc.And(Sy.Waits(a, waits, v, u, b), Gc.And(Gc.And(Wy.Looks(a, Dw.Part.two(p), d, v), Dp.Jumps(a, Dw.call.of(p), Dw.Part.prog(p), d, v, d1)), Bool.pick(Data, b, Unit, Dp.Both(u))))))
 
 def Ran(as: Tr.Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers) -> Data:
   match as:
