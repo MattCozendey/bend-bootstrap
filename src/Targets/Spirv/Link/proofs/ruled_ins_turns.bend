@@ -46,7 +46,7 @@ def Returns(+nr: Ck.Rule, +k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: O
   Sigma<&2, &2, Mm.Buffers, m => Sigma<&2, &2, Bool, up => Sigma<&2, &2, U32, left => Sigma<&2, &2, Lv.Other, o => Sigma<&2, &2, Bool, bank => Sigma<&2, &2, U32, pc => Sigma<&2, &2, Nt.Fn, f => Sigma<&2, &2, List<&2, Nt.Wd>, us => Sigma<&2, &2, U32, kc => Sigma<&2, &2, Cd.Ref, re => Sigma<&2, &2, List<&2, Cd.Instr>, xs =>
     K.P2(Way(nr, k, vs, v, b, ts, gs, ev, Lv.Vars(T.Kept{Bool.pick(U32, up, 1, 0), left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, m}, o), m),
       K.P2(Bl.Same3(v, m), K.P2(H.SI(I.Env.at(ev, f), H.Low(), bank, us, st, m), K.P2(Bl.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(I.Env.at(ev, f)), m, pc, kc),
-        Ctq.RefHolds(Iq.Host(nr), re, I.Env.n(I.Env.at(ev, f)), w, m, Fr.Fp(1n, I.Env.top(ev), bank))))))>>>>>>>>>>>
+        Ctq.RefHolds(Iq.Host(nr), I.Env.two(ev), re, I.Env.n(I.Env.at(ev, f)), w, m, Fr.Fp(1n, I.Env.top(ev), bank))))))>>>>>>>>>>>
 
 def Lost(+nr: Ck.Rule, +k: Nat, +vs: Hw.Vs(), +v: Mm.Buffers, +b0: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), +ev: I.Env, +ws: Hw.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest) -> Data:
   +most = I.Env.most(ev)

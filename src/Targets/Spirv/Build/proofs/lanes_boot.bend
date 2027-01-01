@@ -427,7 +427,7 @@ def entry.of(+x: U32, +y: U32, +tl: List<&2, U32>, +two: U32, +rounds: List<&2, 
       Lv.Live(Md.On(_, 1n+t, Ov.Later(rounds, grows, ins, Nil{})), T.Kept{1, U32.from_nat(t), 0, 64, alt, 0, two, 4294967295, m}, 1n+t, Ov.Later(rounds, grows, ins, Nil{}));
      (Lv.Other{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {==}))
   +up : Aw.Up(Md.Start(code, rounds, grows, ins), m, U32.from_nat(t), 0, 64, alt, 0, two, 4294967295, 1n+t, Ov.Later(rounds, grows, ins, Nil{})) = (live, Na.bits.le(t))
-  +i0 : S.Ins(m, 0, 64, 61, 0, 89, x, y, 1341, 5) = (1341, (5, (0, (O.Mode.const{}, (O.Mode.const{}, ((h0, (h1, (h2, h3))), (({==}, ({==}, ({==}, {==}))), ((h5, h6), (h0, h1)))))))))
+  +i0 : S.Ins(two, m, 0, 64, 61, 0, 89, x, y, 1341, 5) = (1341, (5, (0, (O.Mode.const{}, (O.Mode.const{}, ((h0, (h1, (h2, h3))), (({==}, ({==}, ({==}, {==}))), ((h5, h6), (h0, h1)))))))))
   hturn = D.none(61, two, 0, 64, alt, 0, 4294967295, 0, 89, x, y, 1341, 5, m, False{}, 89, 64, alt, 0, 4294967295, 89, x, y, 64, m, i0, Ch.go(two, 0, 64, alt, 0, 4294967295, 0, 89, x, y, 1341, 5, m), ({==}, {==}))
   +hat = Aw.going(Md.Start(code, rounds, grows, ins), U32.from_nat(t), two, 0, 64, alt, 0, 4294967295, m, 89, 64, alt, 0, 4294967295, m, 1n+t, Sv.Spirv.rest(Sv.Spirv.Round, rounds), grows, ins, Nil{}, most, up, hturn)
   (m, (Bl.same3.low(Ov.Given(t), m0, m, lr), (Bf.same2.low(Ov.Given(t), m0, m, lr), ((calm, (r5, (r4, (((Lo.size(Ov.Given(t), m0, m, 0, lr), {==}), ((Lo.size(Ov.Given(t), m0, m, 1, lr), {==}), (Lo.size(Ov.Given(t), m0, m, 2, lr), {==}))), (({==}, ({==}, (r52, r53))), (({==}, ({==}, (r44, r45))), (({==}, ({==}, (r46, r47))), (({==}, ({==}, (r48, r49))), Unit{})))))))), ((h5, (h6, h7)), hat)))))

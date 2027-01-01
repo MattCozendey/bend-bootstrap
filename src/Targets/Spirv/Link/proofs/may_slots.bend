@@ -331,7 +331,7 @@ def alt.puts(+m: Mm.Buffers, +top: Nat, +two: U32, +sp: Nat, bank: Bool, +d: Nat
       local.puts(m, top, two, sp, False{}, d, r4, hr, hsp, hd)
 
 def reg.loads.low(+k: Nat, +hk: Li.Le(1n+k, 8n)) -> My.Yes(Free(St.At(Nat.add(k, 8n)))):
-  loads.first(Nat.add(k, 8n), Li.le([k], [], Li.E.k{6n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Unit{}, {==}),
+  loads.first(Nat.add(k, 8n), Li.le([k], [], Li.E.k{8n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Unit{}, {==}),
     Li.le([k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.k{8n}}}, Li.E.k{17n}, (hk, Unit{}), {==}))
 
 def reg.loads.next(+k: Nat, +hl: Li.Le(12n, k), +hk: Li.Le(1n+k, 15n)) -> My.Yes(Free(St.At(Nat.add(k, 8n)))):

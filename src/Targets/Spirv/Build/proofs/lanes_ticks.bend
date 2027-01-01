@@ -351,7 +351,7 @@ def stop(+two: Nat, +x: S.Cpu, +v: Mm.Buffers) -> Way(0n, two, x, v, x, v):
 def Plain(+v: Mm.Buffers, +pc: U32) -> Data:
   Hp.Ex(U32, k => Gc.And({Me.Read(v, 3, pc) == Some{k} : Maybe<&2, U32>}, {U32.is_eq(U32.and(k, 255), 189) == False{} : Bool}))
 
-def plain(+n: U32, +v: Mm.Buffers, +pc: U32, +ne: {U32.is_eq(n, 189) == False{} : Bool}, -fp: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, h: St.Ins(v, pc, fp, n, e, d, xl, xh, yl, yh)) -> Plain(v, pc):
+def plain(+two: U32, +n: U32, +v: Mm.Buffers, +pc: U32, +ne: {U32.is_eq(n, 189) == False{} : Bool}, -fp: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, h: St.Ins(two, v, pc, fp, n, e, d, xl, xh, yl, yh)) -> Plain(v, pc):
   match h:
     case Tuple{+c, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{r, _}, Tuple{Tuple{+o, _}, _}}}}}}}:
       (c, (r, (%Equal.sym(U32, U32.and(c, 255), n, o) : {U32.is_eq(_, 189) == False{} : Bool}; ne)))
