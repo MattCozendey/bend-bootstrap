@@ -95,7 +95,7 @@ def piece(+g: N.Prog, +n0: U32, +j: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.
       Inl{((Qi.links(1n+j, N.Prog.two(g), ks, u, w, v, y, G.At.made(), U32.inc(n0), {==}, {==}, {==}, vw, a), lk), (s2, (Ns2.put.of(ss, 1n+j, s2, K.eq.refl(1n+j)),
         ((%Equal.sym(H.Spots(), S.Space.spans(y0, s2), S.Space.spans(y0, s), Jl.spans(y0, s, s2, kp)) : N.Piece.has(N.Piece.spot(j, p, c), _, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), Jl.kept.last(s, s2, kp)) : N.Piece.has(N.Piece.spot(j, p, c), S.Space.spans(y0, s), _); (%q : N.Piece.has(N.Piece.spot(j, p, c), S.Space.spans(y0, _), N.Space.last(_)); f))),
           (((%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), Jl.olds(s, s2, Jl.kept.same(s, s2, kp))) : S.Control.is(y, G.Reg.old(), S.Bytes(_)); (%q : S.Control.is(y, G.Reg.old(), S.Bytes(N.Space.old(_))); Qi.zero(1n+j, N.Prog.two(g), ks, u, w, v, y, 42n, (Inr{{==}}, {==}), S.Bytes(N.Space.old(t)), vw, o))),
-            (%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), Jl.olds(s, s2, Jl.kept.same(s, s2, kp))) : Gc.Le(1n+_, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), Jl.kept.last(s, s2, kp)) : Gc.Le(1n+N.Space.old(s), _); (%q : Gc.Le(1n+N.Space.old(_), N.Space.last(_)); o1)))), Inr{ro})))))}
+            (%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), Jl.olds(s, s2, Jl.kept.same(s, s2, kp))) : Gc.Le(_, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), Jl.kept.last(s, s2, kp)) : Gc.Le(N.Space.old(s), _); (%q : Gc.Le(N.Space.old(_), N.Space.last(_)); o1)))), Inr{ro})))))}
     case Inr{Tuple{_, Tuple{z, _}}}:
       Jl.none.not(N.Piece.now(g, n0, j, Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 1n+j, s, e, nx), w, y, p, k, c, False{}), s, S.Spaces.of(ss, 1n+j), sp, z)
 

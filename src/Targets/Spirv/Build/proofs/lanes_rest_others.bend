@@ -371,7 +371,7 @@ def room(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
 
 # N.Piece.now, of the notes and the lanes
 def Now(+g: N.Prog, +e: U32, +i: Nat, +cs: S.Cells, +v: Mm.Buffers, +p: U32, +n: U32, +c: U32, +busy: Bool) -> Data:
-  Gc.Alt(Gc.And(Gc.And(S.Link.is(v, N.Prog.two(g), G.At.made(), U32.inc(e)), Gc.Le(1n+i, U32.to_nat(n))), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == Some{s} : Maybe<&2, S.Space>}, Gc.And(N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(N.Prog.layout(g), s), N.Space.last(s)), Gc.And(Gc.And(S.Control.is(v, G.Reg.old(), S.Bytes(N.Space.old(s))), Gc.Le(1n+N.Space.old(s), N.Space.last(s))), Gc.Alt(S.Yes(busy), N.Room.rests(N.Prog.nums(g), cs, v, s))))))),
+  Gc.Alt(Gc.And(Gc.And(S.Link.is(v, N.Prog.two(g), G.At.made(), U32.inc(e)), Gc.Le(1n+i, U32.to_nat(n))), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), 1n+i) == Some{s} : Maybe<&2, S.Space>}, Gc.And(N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(N.Prog.layout(g), s), N.Space.last(s)), Gc.And(Gc.And(S.Control.is(v, G.Reg.old(), S.Bytes(N.Space.old(s))), Gc.Le(N.Space.old(s), N.Space.last(s))), Gc.Alt(S.Yes(busy), N.Room.rests(N.Prog.nums(g), cs, v, s))))))),
     Gc.And(N.Made.before(v, N.Prog.two(g), e), Bo.Free(i, cs, p, n, c)))
 
 def now.in(cs: S.Cells, +g: N.Prog, +e: U32, +i: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +p: U32, +n: U32, +c: U32, +busy: Bool, h: N.Piece.now(g, e, i, cs, u, v, p, n, c, busy)) -> Now(g, e, i, cs, v, p, n, c, busy):
