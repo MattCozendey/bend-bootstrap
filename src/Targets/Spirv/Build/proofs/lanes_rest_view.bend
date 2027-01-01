@@ -218,22 +218,22 @@ def low.zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U
   +two = N.Prog.two(g)
   +a = Nat.mul(l, Sl.Slice.size(two))
   +hi = Hi(a, two)
-  +own = Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))
+  +own = Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)))
   +z1 = List.append(&2, Zo.Zone, Sa.Spots(gone), own)
   +z2 = List.append(&2, Zo.Zone, Sa.Arrays(l), z1)
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z2)
   low.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), z3), a, hi, low.control(a, two), low.app(Re.Link.zones(ls, a, two), z3, a, hi, low.links(ls, a, two, h), low.app(Re.Rec.zones(rs), z2, a, hi, low.recs(rs, a, hi),
-    low.app(Sa.Arrays(l), z1, a, hi, low.arrays(l, a, hi), low.app(Sa.Spots(gone), own, a, hi, low.spots(gone, a, hi), low.spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, hi))))))
+    low.app(Sa.Arrays(l), z1, a, hi, low.arrays(l, a, hi), low.app(Sa.Spots(gone), own, a, hi, low.spots(gone, a, hi), low.spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, hi))))))
 
 def free.zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +b: U32, +e0: No(U32.is_eq(b, 0)), +e1: No(U32.is_eq(b, 1)), f: Free(Sa.Arrays(l), b)) -> Free(Re.Zones(g, l, cs, rs, ls, gone), b):
   +two = N.Prog.two(g)
   +a = Nat.mul(l, Sl.Slice.size(two))
-  +own = Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))
+  +own = Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)))
   +z1 = List.append(&2, Zo.Zone, Sa.Spots(gone), own)
   +z2 = List.append(&2, Zo.Zone, Sa.Arrays(l), z1)
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z2)
   free.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), z3), b, (e0, (e0, (e0, (e0, (e0, (e0, (e0, (e0, Unit{})))))))), free.app(Re.Link.zones(ls, a, two), z3, b, free.links(ls, a, two, b, e0), free.app(Re.Rec.zones(rs), z2, b, free.recs(rs, b, e1),
-    free.app(Sa.Arrays(l), z1, b, f, free.app(Sa.Spots(gone), own, b, free.spots(gone, b, e1), free.spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), b, e1))))))
+    free.app(Sa.Arrays(l), z1, b, f, free.app(Sa.Spots(gone), own, b, free.spots(gone, b, e1), free.spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), b, e1))))))
 
 def free.arrays(l: Nat) -> Free(Sa.Arrays(l), 3):
   match l:
