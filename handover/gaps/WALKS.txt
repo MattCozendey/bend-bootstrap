@@ -53,7 +53,10 @@ Follows.law from one hop: src/Targets/Spirv/Build/proofs/lanes_follows_law.bend.
 - lanes_follows_law.bend does not hold as a whole file: the kernel says "an application past its head's known type". Without its last two defs (answers, follows) it has 77 found, 0 refused. So `answers` or `follows` has the fault. `answers` is the first one; its fair part alone (fr with Gv.given) was judged apart and holds. What is left to look at is the rest of `answers`: the result type with Hm.Answers, and `go`.
 - Hop.law in that file is OPEN. It is a new text that nobody else has read: read it against Follows.law before you prove it. Not proven anywhere: that no step of a hop ends a dispatch with the status 3 (Quiet in Facts). That comes from reading only.
 - LEMMA follows takes Hop.law as copies (@+n -> Copies(n, Hop.law())), since a function premise can be used only once. A def of Hop.law gives the copies.
-- Parts of Hop.law to give away: one for each instruction of Native, as in hop.ins of ruled_ins_hop.bend. Open question for these: one field more in Qr.Rule (edits proven shared files, needs a yes, and the owner is to be asked about a review sweep), or generated copies.
+- Parts of Hop.law to give away: one for each instruction of Native, as in hop.ins of ruled_ins_hop.bend. Decided for these, and not started: one field more in Qr.Rule (none, or the Asks of more.bend; with none all reads as today), edited in place in rule.bend, rule_mark.bend, order.bend and ruled_*.bend. Carry Turn.more as a whole through the rule, since others add clauses to it.
+- Asked for and not answered: can the same field carry two clauses more in Hm.Runs for Ways.quiet.law? (a) No step writes the word 38 or asks the host for pages of buffer 2, when the program is Quiet. (b) No step writes the words 64, 65 and 128 up to 128+2*two of control, when the rule says so.
+- Guard.law: Asked.law gets Fits(l, x, s) as a premise and says "a step of the block is wrong (Wn.Block), or the runs pass Asked". M.Right of the program closes the first case.
+- The base has moved on since the last merge here (guard text), and nothing here was judged on the new one.
 
 Still open in package 10: Follows.law, Guard.law, Ga.Next.law, Ga.Kind.law (4 ways). Words.law and Blank.law are package 23.
 
