@@ -103,3 +103,25 @@ WHY     The old text says nothing of a block that makes no frame. Counterexample
 TRUE    The collector copies two live cells to two places. By reading, not run.
 MAKERS  ORDER with number 34, in New.law of lanes_road_law.bend (New.at gets c, its words and the memory before). For a block with a new frame nothing changes. For a block without one: a collection keeps two roots at two places apart. I find no such law
         in Compiler/Runtime/proofs (gc_went.bend says where a cell goes, and not that two cells go to two places).
+
+
+GAP 7  a lane that quits marks the records of its own entries, and Record.needed says 0 there (half mended)
+-----------------------------------------------------------------------------------------------------------
+CAUSE   N.Record.needed (number 30) holds between two turns. Within the save it does not hold for the lane's own entries: the words 9 and 10 get a mark. So Recs.right with the task and its entries is false.
+MEND    No shared text changes. The state goes over the save with the bare task: the same offer and hand, and no entries.
+HOLDS   lanes_quits_recs.bend (49 found, 0 refused): `right` now gives Recs.right for the bare task, and asks that the wanted numbers are there once (+wo). lanes_quits_carry.bend (10 found, 0 refused): `carried` and `off`.
+        lanes_quits_bare.bend: 22 found, 1 refused (few.ids), repaired, and no refusal came in the run of that part. lanes_quits_strip.bend: 4 found, 1 refused (idle), repaired in the same way. Neither whole file ran again.
+OPEN    The users still speak of the task with its entries, so they are REFUSED now:
+          lanes_quits_on.bend   Has gets the clause "wanted once"; recs, Fine and moves give Moves for the bare task (owes: owns by Qe.owns.same)
+          lanes_quits_base.bend, lanes_gone_on.bend   has: give that clause (Qc.wanted of lanes_quits_carry.bend)
+          lanes_quits_after.bend   told: one more part in the pattern of Has
+          lanes_quits_turn.bend, lanes_trap_turn.bend, lanes_gone_on.bend   join: fb by `carried`, then quits with es = Nil and the bare once; laid with the bare task and `has`
+          lanes_quits_off.bend, lanes_trap_off.bend   moves and join: `rested` with the bare task, its But.off by `off`, and a Has for the bare task
+
+OPEN WORK OF INSIDE WHEN THE ROUND STOPPED
+------------------------------------------
+  lanes_place_way.bend   new, for GAP 6, with the proposed text as a def of its own (Kept). 7 found, 2 refused: meet.not and waits
+  Turn.law of lanes_place_watch.bend   not begun. Lent.law holds from it. Number 20 and the answer on GAP 6 are missing
+  Stop.law of lanes_near_frames.bend (Fp and Alt are the two banks of one depth)   not looked at
+  Kind.law for bulks, asks, backs, runs, bulks for the kind bulk, Mark.law(bulk), Next.law(q)   open
+  The judge of the 101 users of the changed texts (23 and 42) was stopped after 49 files. Not 0 refused: lanes_paid_first (asks, repaired and asked again alone), lanes_close (backs, refused in the base too), lanes_behind_free (no result). 52 files were not judged

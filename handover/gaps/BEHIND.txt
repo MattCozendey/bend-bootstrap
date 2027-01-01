@@ -3,7 +3,7 @@ GAPS OF BEHIND (package 13): Trap.law and Halt.law of calls, notes, joins, pops,
 P = src/Targets/Spirv/Build/proofs. Go = lanes_behind_goes.bend.
 
 WRITTEN WHOLE, from named premises, 0 refused:
-  lanes_calls_puts.bend    Go.Puts.law(calls)         Late, Bounds, Named, Told
+  lanes_calls_puts.bend    Go.Puts.law(calls)         Late, Named, Told
   lanes_puts_whole.bend    Go.Puts.law(q), each q     Runs.law(q), Named.law(q), Told.law(q). This is how Puts.law(notes) stands now
   lanes_behind_trap.bend   Go.Trap.law(q), each q     Ro2.Room.law, Site.law(q), Alone.law(q)
   lanes_halt_laws.bend     St.Halt.law(q), each q     Next.law(q), Kind.law(q, way) for four ways (by INSIDE; I give the ways of my five kinds)
@@ -11,23 +11,17 @@ WRITTEN WHOLE, from named premises, 0 refused:
 Leads.law and Heads.law of calls and notes are proven. Rest.law of joins and pops too.
 The clauses below were accepted by our solver as defs in a scratch file (not kept). That the old texts are too weak, and TRUE, is read in the code and the texts, not proven.
 
-GAP 1  THE LANE IS ONE OF THE DISPATCH
-  LAW     Go.Puts.law(calls), through Late.law of lanes_behind_late.bend, which has the premise Lc.Bound(h). The same for the other kinds that use Late.law in Puts.law.
-  TEXT    lanes_behind_goes.bend, Puts.law: behind Bg.Ground(..) one more premise
-            Lc.Bound(St.H(N.Turn{N.Prog{bl, nu, y, top, two, mk}, q, s0, r, e0, wd}, d, l, w0, most, a0, j0, b0))
-  WHY     Puts.law speaks of each h with Ground, and Ground does not say 1 + l <= wd. So it cannot ask Late.law.
-  TRUE    LEMMA begun of lanes_behind_goes.bend has it (bd), as Trap.law does, and passes it on.
-  MAKERS  begun only. The proofs of Puts.law take one argument more.
+GAPS 1, 2 AND 4 ARE DONE (number 43). Go.Puts.law of lanes_behind_goes.bend has three premises more, behind Met(..):
+            Lc.Bound(St.H(N.Turn{N.Prog{bl, nu, y, top, two, mk}, q, s0, r, e0, wd}, d, l, w0, most, a0, j0, b0))      gap 1
+            Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top)                                                                gap 2
+            Ne.Nest(own, c, es)                                                                                         gap 4
+  GAP 1  THE LANE IS ONE OF THE DISPATCH. begun of lanes_behind_goes.bend had it, and passes it on.
+  GAP 2  THE WORDS OF THE NEXT CALL FIT A FRAME. No law Few.law is needed: LEMMA near and LEMMA at of lanes_behind_few.bend (LIMIT) say that the words fit or the next step is wrong, and walked of lanes_behind_goes.bend refutes the wrong step with Right.
+  GAP 4  THE ORDER OF THE ENTRIES. WHY: Pu.Named asks that each watched frame waits below the call c. Word 21 says it of the last one only. That the others are below the last one is the order of the entries (Nest of lanes_jump_fine.bend), which no premise of Puts.law said.
+         TRUE: it is a part of Means (Entries.fine). LEMMA nests of lanes_behind_nest.bend takes it out and keeps Means.
+  Ends.law of lanes_behind_own.bend (JOINS) has gap 1 and can get gap 2 in the same way, if it is needed there.
 
-GAP 2  THE WORDS OF THE NEXT CALL FIT A FRAME
-  LAW     Go.Puts.law, all kinds (Bn.Frames in Pu.Named)
-  TEXT    lanes_behind_goes.bend, Puts.law: one more premise
-            Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top)
-  WHY     LEMMA turn of lanes_wide.bend gives this, or that the next step of the call is wrong. Puts.law has no Never, so it cannot refute the second case.
-  TRUE    begun has Right, so it has Never: a wrong step is refuted there.
-  MAKERS  LIMIT, beside Limits.law: it has Never, Bound, Here and Next, so the same premises give it. A law of its own (Few.law) with the premises of Limits.law and this goal; begun gives it to Puts.law.
-
-GAP 3  THE END OF THE MEMORY DOES NOT GO BACK
+GAP 3 (DONE, number 44)  THE END OF THE MEMORY DOES NOT GO BACK
   LAW     Go.Puts.law, all kinds: Sp.Later(l, s, s2) in Bn.Frames (for the first lane, N.Space.last(s) <= N.Space.last(s2))
   TEXT    lanes_turns.bend, Space.like, one clause more; r and r2 are the registers, which the old text drops:
             case S.Space{+start, +lim, +base, +old, +r, _} S.Space{+start2, +lim2, +base2, +old2, +r2, _}:
@@ -58,9 +52,19 @@ PREMISES OTHER
   Taken from the list of the round: 20 (Watch is the low half of the last watched frame; without it Named of calls is open when the own frame gets its value), and 31 (Under).
 
 PREMISES MINE
-  calls   Named.law, Told.law                             (Bounds.law goes away with gap 1)
+  calls   Named.law, Told.law
   notes   Runs.law, Named.law, Told.law of lanes_puts_whole.bend. Runs.law is the largest: the jump enters a function, so the lemmas on the return of calls do not serve
   calls and notes   the premises of LEMMA rest: Enter, Sites, Bulk, Past, Gave, Away
   all five kinds   Site.law(q), Alone.law(q); Kind.law(q, runs | bulks | asks | backs)
 
 HOW MANY CLOSE: 14 laws are open (5 Trap, 5 Halt, 2 Puts, 2 Rest). All 14 stand whole now and close when the premises above hold.
+
+STATE AT THE STOP (UNFINISHED)
+  JUDGED, 0 refused, after number 43: lanes_behind_goes 57, lanes_behind_nest 9, lanes_behind_chained 13, lanes_calls_vars 23, lanes_calls_puts 19, lanes_puts_whole 7, lanes_behind_law 11, lanes_named_parts 10.
+  NOT JUDGED after number 43 and after the change of Firm (the check was stopped): lanes_behind_trap, lanes_firm_leads, lanes_behind_leads, lanes_halts_kind, lanes_halts_open, lanes_joins_top, lanes_behind_less, lanes_behind_own, lanes_behind_free, lanes_inside_call,
+    lanes_behind_cases, lanes_behind_count, lanes_behind_after, lanes_gives_open, lanes_beside_open, lanes_passes_open, lanes_rest_firm.
+  Named.law of calls: LEMMA named of lanes_named_parts.bend gives it from the words of the task. OPEN: the file that joins it to Named.law of lanes_calls_puts.bend (the Join variable is 0: lanes_calls_turn.bend; Later: like.far of lanes_behind_jump.bend; There: Fresh of Here in Met), and two facts of the next call e:
+    Live(e) and is_own(own, e) == False. WHY: the mark of a sure goto says that YL is not Watch and not the bottom. They need that YL is the low half of the word of the frame that gets the value (Turn.law of lanes_place_watch.bend, INSIDE) and that Watch is the low half of the last watched one (number 20).
+  Then, in this order: Told.law of calls; Runs.law, Named.law, Told.law of notes; the premises of Rest.law of calls and notes; Site.law, Alone.law, Kind.law for Halt.law and Trap.law.
+  REPORTED REFUSED by the check machine of the main session, on a base of before number 43, and not judged by me after that: lanes_calls_slot (slot, after.of), lanes_calls_written (frame.of, frame), lanes_enter_begins. They compile here or are not looked at; judge them first. The likely cause: Pt.Slot and Frame speak from word 66 on now (was 64).
+  The two other files of that report, lanes_calls_puts and lanes_calls_vars, had no book; they are repaired and judged (19 and 23 found, 0 refused).
