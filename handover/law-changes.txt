@@ -251,3 +251,16 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Other twins of the texts that 8ea9217cb changed: none. Pieces.are, Boards.pages, Heard.pages, Memory.now, Halts.at are used in lanes_lane as N.* and are not written out again; Asks.fit was J4. lanes_still_end gives each part of
     N.Within.far from L.Open.far, and it holds.
     Judged with it, 0 refused: lanes_lane 3535, lanes_still_end 3740, lanes_end_host 668 (repaired in the next commit), lanes_own_state 3300, lanes_saved 3465. No other file takes it apart.
+ J6 N.Piece.now (lanes_now), the lane 1 + l and its piece, first case (it has memory of this epoch): MORE IS SAID.
+    old  made == e + 1 & Ex s. ..
+    new  (made == e + 1 & 1 + l <= k) & Ex s. ..            k: the number of pieces, as Pieces.are and the board of the first lane have it
+    Why  N.Board.pages (c273c14a3) says of a board with pages that its lane is one of the k that have a piece. State: mode many, k = 1, the lane 2 with a space in the piece Piece.spot(1, p, c), made = e + 1, and it offers pages. The old text
+         allows it, and then the end of the lane 2 makes N.Board.pages false.
+    The first lane: Piece.now is said of the lanes from 1 on only (Lanes.now), so the clause is never about the lane 0. With k = 0 (Pieces.are with another mode than many) Alone.first says that no other lane has a space, so no lane is in the
+         first case. No limit on l or on the mode is needed.
+    A new epoch: k is written only while the program is alone (Pieces.want, Pieces.start, mode new). A lane with memory of the epoch before has made <= the epoch before + 1, so it is in the second case (Made.before) and has no space. In "off"
+         the others still have the old epoch with the old p, k, c (Old.pieces).
+    Who makes it: the turn in which a lane takes its first offer: it has 1 + l <= k from Due.piece. All others keep it.
+    Judged with it, 0 refused: lanes_now 3155, _close 3339, _joins_lane 1306, _ready_slice 2163 (its `comes` was refused on the base since E4), _rests_slice 892, _still_state 2373, _rest_others 1705, _enter_told 1441, _real_offer 2894 (changed);
+    lanes_open 3853, _reads 956, _boots_act 1126, _counted_proof 2504, _quits_state 2372, _rest_whole 2145, _fewer 822, _halt_pieces 418, _make_real 2747, _first 3256, _still_end 3740, _own_state 3300, _joins_on 2216, _joins_off 4571,
+    _rest_all 2157, _stay_places 3285, _enter_runs 7084, _room_state 2010 (not changed).
