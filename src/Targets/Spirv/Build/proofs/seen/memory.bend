@@ -66,7 +66,7 @@ def jump(+own9: Ow.Own, +gs: Cl.Funs(), +p: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.He
             RkQ0.exp.imm(own9, h, nil, ls),
             RkQ0.exps.con(own9, h, Nt.Exp.imm{Nt.Wd.adr{0n}}, [Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}], ls, Nt.Wd.adr{0n}, [Nt.Wd.num{0n}, Nt.Status.memory()], RkQ0.exp.imm(own9, h, Nt.Wd.adr{0n}, ls),
               RkQ0.exps.two(own9, h, Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}, ls, Nt.Wd.num{0n}, Nt.Status.memory(), RkQ0.exp.imm(own9, h, Nt.Wd.num{0n}, ls), RkQ0.exp.imm(own9, h, Nt.Status.memory(), ls))))),
-        Equal.trans(Nt.Res, r1, r2, r5, Rk0.fn.run(own9, p, Nt.Fn.rt{Rt.Rt.output()}, 4n, Rt.Ctor(Rt.L(0n), Hv.Read(c, d)), Sm.Args(), SsQ.Here.state(own9, h), gs, e, {==}),
+        Equal.trans(Nt.Res, r1, r2, r5, Rk0.free.run(own9, p, Nt.Fn.rt{Rt.Rt.output()}, 4n, Rt.Ctor(Rt.L(0n), Hv.Read(c, d)), Sm.Args(), SsQ.Here.state(own9, h), gs, e, {==}, {==}),
           Equal.trans(Nt.Res, r2, r3, r5,
             Sr0.run.fix.has(own9, p, Nt.Test.is_ctor{}, Rt.L(0n), Sl.Exp.any(), Rt.L(0n), Rt.Rt.strict(), [Rt.L(0n)], Hv.Read(c, d), Sm.Args(), SsQ.Here.state(own9, h), gs, nil,
               RkQ0.test.one(own9, h, Nt.Test.is_ctor{}, Rt.L(0n), Sm.Args(), nil, True{}, RkQ0.exp.loc(own9, h, 0n, Sm.Args(), nil, {==}), {==}), RkQ0.exp.loc(own9, h, 0n, Sm.Args(), nil, {==})),

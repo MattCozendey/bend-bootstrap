@@ -67,7 +67,7 @@ def of.run(+own9: Ow.Own, ps: List<&2, Bk.Quan>, +n: Nat, +a: Fl.Val, +b: Fl.Val
 
 def SsQ0.min(own9, x, fine, h, live, a, b, one, two, v, w, ha, hb, n):
   +e = Equal.trans(Nt.Res, SsQ0.Helper.run(own9, x, n, Sl.Rt.min(), [v, w], h), Gv9.Ins.run(own9, n, Rt.Min.of(Rt.Quans()), [v, w], SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Nt.Res.ret{Me9.Meet.word(Me9.Find(a, Rt.Quans()), Me9.Find(b, Rt.Quans())), SsQ.Here.state(own9, h)},
-    Rk0.fn.run(own9, n, Nt.Fn.rt{Sl.Rt.min()}, 2n, Rt.Min.of(Rt.Quans()), [v, w], SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.min.found(x), {==}),
+    Rk0.free.run(own9, n, Nt.Fn.rt{Sl.Rt.min()}, 2n, Rt.Min.of(Rt.Quans()), [v, w], SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.min.found(x), {==}, {==}),
     of.run(own9, Rt.Quans(), n, a, b, v, w, h, Ss.Fix.fs(x), Me9.tested(Rt.Quans(), a, v, one, SvQ.tree.word(own9, Re.Tree.of(a), h, v, Sp.tree.value(a), ha)), Me9.tested(Rt.Quans(), b, w, two, SvQ.tree.word(own9, Re.Tree.of(b), h, w, Sp.tree.value(b), hb))))
   %Equal.sym(Maybe<&2, Fl.Val>, Ss.Min.val(Fl.Step.min(a, b, Nil{}, Nil{})), Me9.Meet.val(Me9.Find(a, Rt.Quans()), Me9.Find(b, Rt.Quans())), Me9.flow.min(a, b)) : SsQ.Gives.maybe(own9, x, 0n, h, _, SsQ0.Helper.run(own9, x, n, Sl.Rt.min(), [v, w], h))
   %Equal.sym(Nt.Res, SsQ0.Helper.run(own9, x, n, Sl.Rt.min(), [v, w], h), Nt.Res.ret{Me9.Meet.word(Me9.Find(a, Rt.Quans()), Me9.Find(b, Rt.Quans())), SsQ.Here.state(own9, h)}, e) : SsQ.Gives.maybe(own9, x, 0n, h, Me9.Meet.val(Me9.Find(a, Rt.Quans()), Me9.Find(b, Rt.Quans())), _)

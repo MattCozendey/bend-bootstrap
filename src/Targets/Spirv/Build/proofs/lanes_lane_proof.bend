@@ -259,12 +259,14 @@ def went(+h: L.Here, +j: Nat, +x: Me.St, +y: Me.St, +ps: L.Passes(j, L.Here.n(h)
       (Nat.add(j, 1n+i), (z, (append(j, 1n+i, L.Here.n(h), x, y, z, ps, qs), goal)))
 
 # the lane decided, and takes its place back when it is to
-def decided(+h: L.Here, +j: Nat, +x: Me.St, +y: Me.St, +ps: L.Passes(j, L.Here.n(h), x, y), back: L.Back.law(), right: M.Right(L.Here.t(h)), +i: In(h), g: L.Decided(h, y)) -> Then(h, x):
+def decided(+h: L.Here, +j: Nat, +x: Me.St, +y: Me.St, +ps: L.Passes(j, L.Here.n(h), x, y), back: L.Back.law(), resume: L.Resume.law(), right: M.Right(L.Here.t(h)), +i: In(h), g: L.Decided(h, y)) -> Then(h, x):
   match g:
     case Tuple{+z, Tuple{+p, Inl{goal}}}:
       (Nat.add(j, 1n), (z, (append(j, 1n, L.Here.n(h), x, y, z, ps, (z, (p, {==}))), goal)))
-    case Tuple{+z, Tuple{+p, Inr{b}}}:
+    case Tuple{+z, Tuple{+p, Inr{Inl{b}}}}:
       went(h, Nat.add(j, 1n), x, z, append(j, 1n, L.Here.n(h), x, y, z, ps, (z, (p, {==}))), back(h)(z)(right)(i)(b))
+    case Tuple{+z, Tuple{+p, Inr{Inr{b}}}}:
+      went(h, Nat.add(j, 1n), x, z, append(j, 1n, L.Here.n(h), x, y, z, ps, (z, (p, {==}))), resume(h)(z)(right)(i)(b))
 
 def begins(+h: L.Here, +x: Me.St, laws: L.Turn.laws(), right: M.Right(L.Here.t(h)), +i: In(h), +bo: L.Bounds(h), g: Then(h, x)) -> Next(h, x):
   match g:
@@ -273,7 +275,7 @@ def begins(+h: L.Here, +x: Me.St, laws: L.Turn.laws(), right: M.Right(L.Here.t(h
 
 # the laws that a lane needs, for a loop of k passes
 def Laws(k: Nat) -> Type:
-  L.Start.law() & L.End.law() & L.Decide.laws() & L.Back.law() & L.Turn.copies(1n+k)
+  L.Start.law() & L.End.law() & L.Decide.laws() & L.Back.law() & L.Resume.law() & L.Turn.copies(1n+k)
 
 def decides(+h: L.Here, +y: Me.St, laws: L.Decide.laws(), right: M.Right(L.Here.t(h)), +i: In(h), g: L.Decides(h, y)) -> L.Decided(h, y):
   way(L.Way.of(h, y), laws)(h)(y)(right)(i)({==})(g)
@@ -281,17 +283,17 @@ def decides(+h: L.Here, +y: Me.St, laws: L.Decide.laws(), right: M.Right(L.Here.
 def Fits(+h: L.Here) -> Data:
   M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), L.Here.bs(h))
 
-def from.start(+h: L.Here, end: L.End.law(), decide: L.Decide.laws(), back: L.Back.law(), turns: L.Turn.copies(1n+M.Disp.k(L.Here.d(h))), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: In(h), +bo: L.Bounds(h), +f: Fits(h),
+def from.start(+h: L.Here, end: L.End.law(), decide: L.Decide.laws(), back: L.Back.law(), resume: L.Resume.law(), turns: L.Turn.copies(1n+M.Disp.k(L.Here.d(h))), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: In(h), +bo: L.Bounds(h), +f: Fits(h),
   o: Sigma<&2, &1, Me.St, x => Began(h, x) & Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => L.Passes(j, L.Here.n(h), x, y) & L.Decides(h, y)>>>) -> Whole(h):
   match turns rights o:
     case Tuple{one, laws} Tuple{r1, Tuple{r2, Tuple{r3, rights}}} Tuple{+x, Tuple{+e, Tuple{+j, Tuple{+y, Tuple{+ps, g}}}}}:
       after(h, x, end, i, e, ended(M.Disp.k(L.Here.d(h)), h, x, +g => fits.ends(L.Here.t(h), L.Here.d(h), L.Here.l(h), L.Here.bs(h), x, f, e, g),
-        walk(M.Disp.k(L.Here.d(h)), h, x, laws, rights, i, bo, begins(h, x, one, r3, i, bo, decided(h, j, x, y, ps, back, r2, i, decides(h, y, decide, r1, i, g))))))
+        walk(M.Disp.k(L.Here.d(h)), h, x, laws, rights, i, bo, begins(h, x, one, r3, i, bo, decided(h, j, x, y, ps, back, resume, r2, i, decides(h, y, decide, r1, i, g))))))
 
 def lane.at(+h: L.Here, laws: Laws(M.Disp.k(L.Here.d(h))), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +i: In(h), +bo: L.Bounds(h), +f: Fits(h), +y: M.Ready(L.Here.l(h), L.Here.two(h), L.Here.bs(h)), mid: L.Before(h, L.Here.bs(h))) -> Whole(h):
   match laws:
-    case (start, (end, (decide, (back, turns)))):
-      from.start(h, end, decide, back, turns, rights, i, bo, f, start(h)(i)(f)(y)(mid))
+    case (start, (end, (decide, (back, (resume, turns))))):
+      from.start(h, end, decide, back, resume, turns, rights, i, bo, f, start(h)(i)(f)(y)(mid))
 
 # THE JOIN
 def lane(laws: @+k: Nat -> Laws(k)) -> L.Lane.law():

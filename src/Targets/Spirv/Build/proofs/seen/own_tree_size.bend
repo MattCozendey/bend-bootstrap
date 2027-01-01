@@ -44,9 +44,9 @@ def next.go(+own9: Ow.Own, +p: Nat, n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +a
     case 0n _:
       Inl{({==}, {==})}
     case 1n+(+q) Tuple{+y, Tuple{g, holds}}:
-      TkQ0.go(own9, r => Me0.Said(own9, 1n+p, m, Fl.Depth.node(True{}, Fl.Val.depth(a)), h, 1n+q, r), x, q, Sl.Rt.tree.size(), Me9.Half.es(), Me9.Args(w, m), h, Me9.Args(y, 1n+m),
+      TkQ0.free.go(own9, r => Me0.Said(own9, 1n+p, m, Fl.Depth.node(True{}, Fl.Val.depth(a)), h, 1n+q, r), x, q, Sl.Rt.tree.size(), Me9.Half.es(), Me9.Args(w, m), h, Me9.Args(y, 1n+m),
         RkQ0.exps.two(own9, h, Sl.Exp.half(0n, True{}), Rt.Op.u32(Nt.Prim.u32_shl{}, Rt.L(1n), Rt.L(1n)), Me9.Args(w, m), y, Tn.Wn(W.Size(1n+m)), g, TkQ0.shl(own9, h, Rt.L(1n), Me9.Args(w, m), W.Size(m), TkQ0.loc(own9, h, 1n, Me9.Args(w, m), Tn.Wn(W.Size(m)), {==}))),
-        Me0.later(own9, p, m, Fl.Val.depth(a), h, q, SsQ0.Helper.run(own9, x, q, Sl.Rt.tree.size(), Me9.Args(y, 1n+m), h), ih(a)(y)(q)(fa)(holds)))
+        Me0.later(own9, p, m, Fl.Val.depth(a), h, q, SsQ0.Helper.run(own9, x, q, Sl.Rt.tree.size(), Me9.Args(y, 1n+m), h), ih(a)(y)(q)(fa)(holds)), {==})
 
 def next(+own9: Ow.Own, e: Nat, +n: Nat, +x: Ss.Fix, +h: Ss.Here, +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +a: Fl.Val, +w: Nt.Wd, fa: Tk.Fine(a), i: TkQ0.Part(own9, h, Sl.Exp.half(0n, True{}), Me9.Args(w, m), a), ih: Before(own9, e, x, h, m)) -> Me0.Said(own9, e, m, Fl.Depth.node(True{}, Fl.Val.depth(a)), h, n, TkQ0.Run(own9, x, n, Me9.Next.code(), Me9.Args(w, m), h)):
   match e:
@@ -161,7 +161,7 @@ def view(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, 
 def step(+own9: Ow.Own, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, f: Tk.Fine(v), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), ih: Before(own9, e, x, h, m)) -> Says(own9, x, h, e, m, v, w, n):
   match f:
     case Tuple{+term, +good}:
-      TkQ0.fun(own9, r => Me0.Said(own9, e, m, Fl.Val.depth(v), h, n, r), x, n, Sl.Rt.tree.size(), 2n, Me9.Code(), Me9.Args(w, m), h, Tk.size.found(x), {==}, view(own9, e, n, x, fine, h, live, m, em, v, term, good, w, holds, TvQ.view(own9, x, h, live, v, term, good, w, holds), ih))
+      TkQ0.free.fun(own9, r => Me0.Said(own9, e, m, Fl.Val.depth(v), h, n, r), x, n, Sl.Rt.tree.size(), 2n, Me9.Code(), Me9.Args(w, m), h, Tk.size.found(x), {==}, view(own9, e, n, x, fine, h, live, m, em, v, term, good, w, holds, TvQ.view(own9, x, h, live, v, term, good, w, holds), ih), {==})
 
 def walk(+own9: Ow.Own, e: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +m: Nat, +em: {Nat.add(e, m) == Nu.n31() : Nat}, +v: Fl.Val, +w: Nt.Wd, +n: Nat, f: Tk.Fine(v), +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w)) -> Says(own9, x, h, e, m, v, w, n):
   match e:

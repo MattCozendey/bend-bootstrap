@@ -65,7 +65,7 @@ def chain.test(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +j: Nat, +i: Nat, +b: Bool, +
   {Chain(own9, x, n, j, i, w, t, c) == Gv9.Ins.run(own9, n, Sr.Pick(b, Me9.Chain.last(), Me9.Chain.next()), [Nt.Wd.adr{j}, Nt.Wd.num{i}, w, t], SsQ.Here.state(own9, c), Ss.Fix.fs(x)) : Nt.Res}:
   +ls = {[Nt.Wd.adr{j}, Nt.Wd.num{i}, w, t] : List<&2, Nt.Wd>}
   Equal.trans(Nt.Res, Chain(own9, x, n, j, i, w, t, c), Gv9.Ins.run(own9, n, Me9.Chain.code(), ls, SsQ.Here.state(own9, c), Ss.Fix.fs(x)), Gv9.Ins.run(own9, n, Sr.Pick(b, Me9.Chain.last(), Me9.Chain.next()), ls, SsQ.Here.state(own9, c), Ss.Fix.fs(x)),
-    Rk0.fn.run(own9, n, Nt.Fn.rt{Rt.Rt.chain()}, 4n, Me9.Chain.code(), ls, SsQ.Here.state(own9, c), Ss.Fix.fs(x), Me9.chain.found(x), {==}),
+    Rk0.free.run(own9, n, Nt.Fn.rt{Rt.Rt.chain()}, 4n, Me9.Chain.code(), ls, SsQ.Here.state(own9, c), Ss.Fix.fs(x), Me9.chain.found(x), {==}, {==}),
     Sr0.run.if(own9, n, b, Nt.Test.eq{}, Rt.L(1n), Rt.N(0n), Me9.Chain.last(), Me9.Chain.next(), ls, SsQ.Here.state(own9, c), Ss.Fix.fs(x),
       RkQ0.test.two(own9, c, Nt.Test.eq{}, Rt.L(1n), Rt.N(0n), ls, Nt.Wd.num{i}, Nt.Wd.num{0n}, Some{b}, RkQ0.exp.loc(own9, c, 1n, ls, Nt.Wd.num{i}, {==}), RkQ0.exp.imm(own9, c, Nt.Wd.num{0n}, ls), Equal.cong(Bool, Maybe<&2, Bool>, o => Some{o}, Nat.is_eq(i, 0n), b, e))))
 
@@ -211,7 +211,7 @@ def Split(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +w: Nt.Wd, +h: Ss.Here) -> Nt.Res:
   SsQ0.Helper.run(own9, x, n, Sl.Rt.split(), [w], h)
 
 def split.start(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +w: Nt.Wd, +h: Ss.Here) -> {Split(own9, x, n, w, h) == Gv9.Ins.run(own9, n, Me9.Split.code(), [w], SsQ.Here.state(own9, h), Ss.Fix.fs(x)) : Nt.Res}:
-  Rk0.fn.run(own9, n, Nt.Fn.rt{Sl.Rt.split()}, 1n, Me9.Split.code(), [w], SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.split.found(x), {==})
+  Rk0.free.run(own9, n, Nt.Fn.rt{Sl.Rt.split()}, 1n, Me9.Split.code(), [w], SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.split.found(x), {==}, {==})
 
 def if.run(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +b: Bool, +o: Nt.Test, +i: Nt.Ins, +j: Nt.Ins, +w: Nt.Wd, +h: Ss.Here, t: {Nt.Test.run(o, w, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) ->
   {Gv9.Ins.run(own9, n, Rt.If1(o, Rt.L(0n), i, j), [w], SsQ.Here.state(own9, h), Ss.Fix.fs(x)) == Gv9.Ins.run(own9, n, Sr.Pick(b, i, j), [w], SsQ.Here.state(own9, h), Ss.Fix.fs(x)) : Nt.Res}:
