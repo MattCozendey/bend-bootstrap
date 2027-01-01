@@ -11,10 +11,12 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as Nm
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/divide.bend as Dv
+import ../../../../Shared/proofs/double.bend as Db
+import ../../../../Shared/proofs/u32.bend as U3
+import ./lanes_next_view.bend as Nv
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Link/proofs/boot.bend as Bt
-import ../../Link/proofs/boot_line.bend as Bl
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
@@ -146,3 +148,143 @@ def given.if(b: Bool, +two: Nat, +m: Mm.Buffers, +d: Mm.Buffer, +most: U32, +p: 
       %Equal.sym(Bool, Md.Gives(most), True{}, eg) : Hatted(two, m, Su.Paged(m, d, Sv.Spirv.grown(Some{k}, p, 0, Bool.pick(U32, _, 65535, most))), q)
       %Equal.sym(U32, Sv.Spirv.grown(Some{k}, p, 0, 65535), q, Fg.some(k, p, 0, q, 65535, K.le.sub(U32.to_nat(p), U32.to_nat(q), Q.le.nat(p, q, l)), Lh.le.of.nat(q, 65535, Lc.most(q, lq)))) : Hatted(two, m, Su.Paged(m, d, _), q)
       paged(two, m, d, q, lq, bg, e, f)
+
+# The same machine with other pages
+# ---------------------------------
+
+def pages.nat(+a: U32, +l: Yes(U32.is_lt(a, 65536))) -> {U32.to_nat(U32.mul(a, 16384)) == Nat.double(Q.times2(13n, U32.to_nat(a))) : Nat}:
+  (%U3.back(a) : {U32.to_nat(U32.mul(_, 16384)) == Nat.double(Q.times2(13n, U32.to_nat(a))) : Nat}; Nv.size(U32.to_nat(a), Bt.u32.lt_most.fits16(a, l)))
+
+# LEMMA
+def pages.le(+a: U32, +b: U32, +la: Yes(U32.is_lt(a, 65536)), +lb: Yes(U32.is_lt(b, 65536)), +l: Yes(U32.is_le(a, b))) -> Yes(U32.is_le(U32.mul(a, 16384), U32.mul(b, 16384))):
+  Lh.le.of.nat(U32.mul(a, 16384), U32.mul(b, 16384), (%Equal.sym(Nat, U32.to_nat(U32.mul(a, 16384)), Nat.double(Q.times2(13n, U32.to_nat(a))), pages.nat(a, la)) : Gc.Le(_, U32.to_nat(U32.mul(b, 16384)));
+    (%Equal.sym(Nat, U32.to_nat(U32.mul(b, 16384)), Nat.double(Q.times2(13n, U32.to_nat(b))), pages.nat(b, lb)) : Gc.Le(Nat.double(Q.times2(13n, U32.to_nat(a))), _); K.double.le(Q.times2(13n, U32.to_nat(a)), Q.times2(13n, U32.to_nat(b)), Db.times2.le(13n, U32.to_nat(a), U32.to_nat(b), Q.le.nat(a, b, l))))))
+
+def less(+z: Mm.Buffers, +y: Mm.Buffers, +a: U32, +b: U32, +l: Yes(U32.is_le(a, b)), ha: F.Pages(z, 1, a), hb: F.Pages(y, 1, b)) -> Sa.Less(z, y, 1):
+  (la, ea) = ha
+  (lb, eb) = hb
+  (U32.mul(a, 16384), (ea, Inr{(U32.mul(b, 16384), (eb, Inl{pages.le(a, b, la, lb, l)}))}))
+
+def thirty(+i: U32, +waits: Bool, e: Yes(U32.is_eq(i, 34))) -> Yes(F.Free(i, False{}, waits)):
+  %Equal.sym(U32, i, 34, Q.eq.of(i, 34, e)) : Yes(F.Free(_, False{}, waits))
+  {==}
+
+def word.hat(+m: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +waits: Bool, +i: U32, a: Wo(Pr{m, z}, i), o: L.Wd(L.Pt{m, y, False{}, waits}, i)) -> L.Wd(L.Pt{z, y, False{}, waits}, i):
+  match a o:
+    case Inl{e} _:
+      Inl{thirty(i, waits, e)}
+    case Inr{_} Inl{f}:
+      Inl{f}
+    case Inr{s} Inr{g}:
+      Inr{Equal.trans(Mu(), Me.Read(z, 0, i), Me.Read(m, 0, i), Me.Read(y, 0, i), s, g)}
+
+def words.hat(n: Nat, +m: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +waits: Bool, a: Sa.All(~Pr, ~Wo, Pr{m, z}, n), o: Sa.All(~L.Pt, ~L.Wd, L.Pt{m, y, False{}, waits}, n)) -> Sa.All(~L.Pt, ~L.Wd, L.Pt{z, y, False{}, waits}, n):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      (a0, a1) = a
+      (o0, o1) = o
+      (word.hat(m, z, y, waits, Gr.U(p), a0, o0), words.hat(p, m, z, y, waits, a1, o1))
+
+def wo.not(+m: Mm.Buffers, +z: Mm.Buffers, +i: U32, +n: {U32.is_eq(i, 34) == False{} : Bool}, h: Wo(Pr{m, z}, i)) -> Sa.Is(z, m, 0, i):
+  match h:
+    case Inl{e}:
+      K.ft(Sa.Is(z, m, 0, i), Equal.trans(Bool, True{}, U32.is_eq(i, 34), False{}, Equal.sym(Bool, U32.is_eq(i, 34), True{}, e), n))
+    case Inr{s}:
+      s
+
+# LEMMA
+def near(+two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +m: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +q: U32, +r: U32, +l: Yes(U32.is_le(q, r)), py: F.Pages(y, 1, r), h: Hatted(two, m, z, q), b: Fn.Near(two, n, waits, hs, m, y)) -> Fn.Near(two, n, waits, hs, z, y):
+  (+a, h1) = h
+  (_, h2) = h1
+  (pz, h3) = h2
+  (+s0, h4) = h3
+  (+e2, h5) = h4
+  (+e3, t1) = h5
+  (w, b1) = b
+  (mt, b2) = b1
+  (ms, mt1) = mt
+  (w2, ls) = mt1
+  (l0, ls1) = ls
+  (_, l2) = ls1
+  (fx, b3) = b2
+  (f0, fx1) = fx
+  (f3, fx2) = fx1
+  (f1, fx3) = fx2
+  (f4, fx4) = fx3
+  (bg, en) = fx4
+  (z0, y0) = b3
+  (words.hat(Sl.Slice.size(two), m, z, y, waits, a, w),
+    ((Fv.mems(n, hs, m, z, y, t1, ms), (Equal.trans(Sa.Ws(), Sa.Words.of(Mm.Buffers.at(z, 2)), Sa.Words.of(Mm.Buffers.at(m, 2)), Sa.Words.of(Mm.Buffers.at(y, 2)), Equal.cong(Mbu(), Sa.Ws(), x => Sa.Words.of(x), Mm.Buffers.at(z, 2), Mm.Buffers.at(m, 2), e2), w2),
+      (Fn.less.move(m, y, z, y, 0, s0, {==}, l0), (less(z, y, q, r, l, pz, py), Fn.less.move(m, y, z, y, 2, Equal.cong(Mbu(), Mu(), x => W.Size.of(x), Mm.Buffers.at(z, 2), Mm.Buffers.at(m, 2), e2), {==}, l2))))),
+    ((Equal.trans(Mu(), W.Size(z, 0), W.Size(m, 0), Some{Gr.U(Sl.Slice.size(two))}, s0, f0), (Equal.trans(Mbu(), Mm.Buffers.at(z, 3), Mm.Buffers.at(m, 3), Mm.Buffers.at(y, 3), e3, f3),
+      (Equal.trans(Mu(), Me.Read(z, 0, 1), Me.Read(m, 0, 1), Some{0}, wo.not(m, z, 1, {==}, Sa.all.at(~Pr, ~Wo, Pr{m, z}, Sl.Slice.size(two), 1, a, {==})), f1),
+        (Equal.trans(Mu(), Me.Read(z, 3, 4), Me.Read(m, 3, 4), Some{Gr.U(two)}, Equal.cong(Mbu(), Mu(), x => W.Read.at(x, 4), Mm.Buffers.at(z, 3), Mm.Buffers.at(m, 3), e3), f4), (Lo.big.move(m, z, bg, s0), en))))),
+      (Equal.trans(Mu(), Me.Read(z, 0, 0), Me.Read(m, 0, 0), Some{0}, wo.not(m, z, 0, {==}, Sa.all.at(~Pr, ~Wo, Pr{m, z}, Sl.Slice.size(two), 0, a, {==})), z0), y0))))
+
+# The lane with another number of pages
+# -------------------------------------
+
+def long.big(+p: U32, +lp: Yes(U32.is_lt(127, p)), +y: Mm.Buffers, h: Sa.Alt({p == 0 : U32}, Sa.Long(y, 0, p))) -> Lo.Big(y):
+  match h:
+    case Inl{e}:
+      K.ff(Lo.Big(y), (%e : Yes(U32.is_lt(127, _)); lp))
+    case Inr{Tuple{+q, Tuple{eq, Inl{le}}}}:
+      (q, (eq, Q.lt.le.trans(127, p, q, lp, le)))
+    case Inr{Tuple{+q, Tuple{eq, Inr{le}}}}:
+      (q, (eq, Q.lt.le.trans(127, 1073741824, q, {==}, le)))
+
+# LEMMA
+def big.lane(+m: Mm.Buffers, +y: Mm.Buffers, b: Lo.Big(m), l: Sa.Less(m, y, 0)) -> Lo.Big(y):
+  (+k, b1) = b
+  (ek, +lk) = b1
+  (+p, l1) = l
+  (ep, lp) = l1
+  long.big(p, (%K.some.inj(U32, k, p, Equal.trans(Mu(), Some{k}, W.Size(m, 0), Some{p}, Equal.sym(Mu(), W.Size(m, 0), Some{k}, ek), ep)) : Yes(U32.is_lt(127, _)); lk), y, lp)
+
+def With(+y: Mm.Buffers, +q: U32) -> Mm.Buffers:
+  Sv.Spirv.with_control(y, 34, q)
+
+def word.put(b: Bool, +z: Mm.Buffers, +y: Mm.Buffers, +q: U32, +waits: Bool, +i: U32, +e: {U32.is_eq(i, 34) == b : Bool}, +w: Fv.Wrote(y, 34, q, With(y, q)), o: L.Wd(L.Pt{z, y, False{}, waits}, i)) -> L.Wd(L.Pt{z, With(y, q), False{}, waits}, i):
+  match b o:
+    case True{} _:
+      Inl{thirty(i, waits, e)}
+    case False{} Inl{f}:
+      Inl{f}
+    case False{} Inr{g}:
+      Inr{Equal.trans(Mu(), Me.Read(z, 0, i), Me.Read(y, 0, i), Me.Read(With(y, q), 0, i), g, Equal.sym(Mu(), Me.Read(With(y, q), 0, i), Me.Read(y, 0, i), W.other(y, 0, 34, q, With(y, q), 0, i, w, Fv.apart(34, i, e))))}
+
+def words.put(n: Nat, +z: Mm.Buffers, +y: Mm.Buffers, +q: U32, +waits: Bool, +w: Fv.Wrote(y, 34, q, With(y, q)), o: Sa.All(~L.Pt, ~L.Wd, L.Pt{z, y, False{}, waits}, n)) -> Sa.All(~L.Pt, ~L.Wd, L.Pt{z, With(y, q), False{}, waits}, n):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      (o0, o1) = o
+      (word.put(U32.is_eq(Gr.U(p), 34), z, y, q, waits, Gr.U(p), {==}, w, o0), words.put(p, z, y, q, waits, w, o1))
+
+def mems.put(n: Nat, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, +v: Mm.Buffers, +e: {Mm.Buffers.at(v, 1) == Mm.Buffers.at(y, 1) : Mbu()}, o: L.Mems(n, hs, z, y)) -> L.Mems(n, hs, z, v):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      (o0, o1) = o
+      ((%Equal.sym(Mu(), Me.Read(v, 1, Gr.U(p)), Me.Read(y, 1, Gr.U(p)), Equal.cong(Mbu(), Mu(), x => W.Read.at(x, Gr.U(p)), Mm.Buffers.at(v, 1), Mm.Buffers.at(y, 1), e)) : Sa.Opt(Sa.Else(_, Sa.Fst(hs, Gr.U(p))), Sa.Raw(z, 1, Gr.U(p))); o0), mems.put(p, hs, z, y, v, e, o1))
+
+# LEMMA
+def put(+two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +z: Mm.Buffers, +y: Mm.Buffers, +q: U32, +w: Fv.Wrote(y, 34, q, With(y, q)), b: Fn.Near(two, n, waits, hs, z, y)) -> Fn.Near(two, n, waits, hs, z, With(y, q)):
+  (ws, b1) = b
+  (mt, b2) = b1
+  (ms, mt1) = mt
+  (w2, ls) = mt1
+  (l0, ls1) = ls
+  (l1, l2) = ls1
+  (fx, b3) = b2
+  (f0, fx1) = fx
+  (f3, fx2) = fx1
+  (z0, y0) = b3
+  +v = With(y, q)
+  (words.put(Sl.Slice.size(two), z, y, q, waits, w, ws),
+    ((mems.put(n, hs, z, y, v, Sa.at.stays(y, 0, 34, q, v, 1, w, {==}), ms), (Equal.trans(Sa.Ws(), Sa.Words.of(Mm.Buffers.at(z, 2)), Sa.Words.of(Mm.Buffers.at(y, 2)), Sa.Words.of(Mm.Buffers.at(v, 2)), w2, Equal.cong(Mbu(), Sa.Ws(), x => Sa.Words.of(x), Mm.Buffers.at(y, 2), Mm.Buffers.at(v, 2), Equal.sym(Mbu(), Mm.Buffers.at(v, 2), Mm.Buffers.at(y, 2), Sa.at.stays(y, 0, 34, q, v, 2, w, {==})))),
+      (Fn.less.move(z, y, z, v, 0, {==}, W.size(y, 0, 34, q, v, 0, w), l0), (Fn.less.move(z, y, z, v, 1, {==}, W.size(y, 0, 34, q, v, 1, w), l1), Fn.less.move(z, y, z, v, 2, {==}, W.size(y, 0, 34, q, v, 2, w), l2))))),
+    ((f0, (Equal.trans(Mbu(), Mm.Buffers.at(z, 3), Mm.Buffers.at(y, 3), Mm.Buffers.at(v, 3), f3, Equal.sym(Mbu(), Mm.Buffers.at(v, 3), Mm.Buffers.at(y, 3), Sa.at.stays(y, 0, 34, q, v, 3, w, {==}))), fx2)), (z0, Equal.trans(Mu(), Me.Read(v, 0, 0), Me.Read(y, 0, 0), Some{0}, W.other(y, 0, 34, q, v, 0, 0, w, {==}), y0)))))
