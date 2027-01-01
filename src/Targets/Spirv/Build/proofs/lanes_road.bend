@@ -3,7 +3,7 @@
 #
 # Block.law of ./lanes_block.bend says where the run of Native goes from a call, and Turns.law of ./lanes_turns.bend that the machine goes there too. Road.law says both of the lane at once. LEMMA first: First.law of ./lanes_meets.bend
 # follows. When a lane comes to the start of a function, this is the next call: between two calls a lane comes to the start of its own function alone, and only back from a collection (Alone). Behind the end of a run no turn comes
-# to the start of a function (./lanes_over.bend).
+# to the start of a function (./lanes_over_run.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -27,7 +27,7 @@ import ./lanes_hosted.bend as Ho
 import ./lanes_quits.bend as Qt
 import ./lanes_call_enters.bend as Ce
 import ./lanes_meets.bend as Mt
-import ./lanes_over.bend as Ov
+import ./lanes_over_run.bend as Ov
 
 def T() -> Tr.Act:
   Tr.Act.turn{}
