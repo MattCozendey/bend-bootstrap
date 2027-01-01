@@ -37,7 +37,7 @@ import ./lanes_boots.bend as B
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as Bh
 import ./lanes_solo_turns.bend as St
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_boots_pass.bend as Bp
 import ./lanes_boots_seen.bend as Sn
 import ./lanes_boots_laps.bend as Lp
@@ -302,7 +302,7 @@ def Halted(+rm: Lp.Room, +k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.
 # or the lane is at the call, and the loop goes on from there
 def Came(+rm: Lp.Room, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +m: Nat, +vs: Vs(), +u: Mm.Buffers, +cs: Mm.Buffers) -> Type:
   Sigma<Vs(), ws => Sigma<Vs(), ys => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<Mm.Buffers, ds => Sigma<U32, i => Sigma<U32, md => Sigma<Nat, n => Gc.And(Gc.And({Bp.Loop(m, vs, cs) == Bp.Loop(n, All(ws, ys), ds) : Mst()}, Lp.Near(Lp.Zs(N.Prog.two(g), rm), m, vs, cs, n, All(ws, ys), ds)), Gc.And(Gc.And(Gc.Le(1n+Left(N.Prog.two(g), i), n), Gc.Le(n, m)),
-    Gc.And(Held(N.Prog.two(g), vs, cs, u, All(ws, ys), ds, w), Gc.And(At(N.Prog.two(g), i, md, ws, ys, y, w, ds, False{}), Gc.And({o == B.Says.has{} : B.Says}, Sn.Seeing(o, N.Prog.two(g), All(ws, ys), w, ds)))))) & B.Came(False{}, g, fx, s, y, w)>>>>>>>>
+    Gc.And(Held(N.Prog.two(g), vs, cs, u, All(ws, ys), ds, w), Gc.And(At(N.Prog.two(g), i, md, ws, ys, y, w, ds, False{}), Gc.And({o == B.Says.has{} : B.Says}, Sn.Seeing(o, N.Prog.two(g), All(ws, ys), w, ds)))))) & B.Came(True{}, g, fx, s, y, w)>>>>>>>>
 
 def After(+rm: Lp.Room, +k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +m: Nat, +vs: Vs(), +u: Mm.Buffers, +cs: Mm.Buffers) -> Type:
   Either<Halted(rm, k, d, g, fx, s, o, xs, m, vs, u, cs), Came(rm, g, fx, s, o, m, vs, u, cs)>

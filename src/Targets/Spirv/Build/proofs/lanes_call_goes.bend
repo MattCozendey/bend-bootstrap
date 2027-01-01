@@ -38,6 +38,8 @@ import ./lanes_unasked.bend as Qu
 import ./lanes_rides.bend as Ri
 import ./lanes_solo_call.bend as Ca
 import ./lanes_solo_state.bend as Ss2
+import ./lanes_fives.bend as Fi
+import ./lanes_call_behind.bend as Bd
 
 def Vs() -> Data:
   List<&2, U32>
@@ -98,9 +100,6 @@ def blank(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +sz: So.Sized(two, w), h: Idle(v
 def Goes(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Bool, la => N.Lane.goes.far(Some{N.Far.on{j, la}}, g, 0n, None{}, c, Nil{}, B.One(m, x), x, v)))
 
-def three(+two: Nat, +vs: Vs(), +e: Mm.Buffers, +w: Mm.Buffers, +sz: So.Sized(two, w), h: S.Words.both(3n, e, 0, 3n, w, 0, 3n)) -> S.Words.both(3n, e, 0, 3n, So.Out(two, vs, w), 0, 3n):
-  Se.words.trans(3n, e, w, So.Out(two, vs, w), 0, 3n, h, (low(two, vs, w, 5n, sz, {==}, {==}), (low(two, vs, w, 4n, sz, {==}, {==}), (low(two, vs, w, 3n, sz, {==}, {==}), Unit{}))))
-
 def moved(+y: Rt.Layout, +m: Ca.Words(), +x: S.Space, +e: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +two: Nat, s: Nx.Sees(two, w, v), md: Se.Mode.goes(0n, w, v, two), +h: Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e, w, two)) -> Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e, v, two):
   match s:
     case Tuple{Tuple{+a, Tuple{+b, +c}}, Tuple{+d, _}}:
@@ -111,23 +110,24 @@ def scanned(+e: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +two: Nat, s: Nx.See
     case Tuple{_, Tuple{_, Tuple{+d, _}}}:
       Se.words.trans(4n, e, w, v, 0, Nat.add(Sl.Slice.links(two), 96n), h, d)
 
-# e: the buffers of the walk, w: what the lane sees before the save. k: how many words the memory has
-def goes.of(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(w, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
-  +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), +nc: Se.Cap.now(0n, x, w, N.Prog.two(g)), h: Ca.Walked(g, c, m, x, hs, z, e)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
+# e0: the buffers of the walk, e: where the way ends, w: what the lane sees before the save, which may have another word 5. k: how many words the memory has
+def goes.of(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e0: Mm.Buffers, +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(e, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
+  +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e0, e), +fv: B.Fives(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), +nc: Se.Cap.now(0n, x, e, N.Prog.two(g)), h: Bd.Walked(g, c, m, x, hs, z, e0)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
   match g b nc h:
-    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+l20, Tuple{+l21, Tuple{+l44, Tuple{+l45, +l103}}}} +nc Tuple{+x0, Tuple{+u, Tuple{+a, Tuple{+j, Tuple{+la, Tuple{Tuple{+r, +r2}, +wk}}}}}}:
+    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+l20, Tuple{+l21, Tuple{+l44, Tuple{+l45, +l103}}}} +nc Tuple{+x0, Tuple{+u, Tuple{+a, Tuple{+j, Tuple{Tuple{+r, +r2}, +wk}}}}}:
       +v = So.Out(two, vs, w)
+      +ze = {Equal.trans(Mu(), Me.Read(e, 0, 0), Me.Read(w, 0, 0), Some{0}, Fi.read(two, e, w, 0n, f, {==}, {==}, fv), st) : S.Control.is(e, 0, 0)}
       +sees = {Sa.sees(two, vs, w, sz) : Nx.Sees(two, w, So.Out(two, vs, w))}
       +count = {(Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (l44, (0, (l45, Inl{{==}}))))))))) : N.Entries.count(So.Out(two, vs, w), two, 0n, Nil{})}
-      +lane = {moved(y, m, x, e, w, v, two, sees, Sa.mode(0n, two, vs, w, sz), Ss2.held(y, B.One(m, x), x, e, w, two, k, s1, f, rd, nc)) : Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e, So.Out(two, vs, w), two)}
-      +scan = {scanned(e, w, v, two, sees, Ss2.scan(two, e, w, f, rd)) : N.Scan.same(e, So.Out(two, vs, w), two)}
+      +lane = {moved(y, m, x, e0, w, v, two, sees, Sa.mode(0n, two, vs, w, sz), moved(y, m, x, e0, e, w, two, Fi.sees(two, e, w, f, fv), Fi.mode(two, e, w, f, fv), Ss2.held(y, B.One(m, x), x, e0, e, two, k, s1, f, rd, nc))) : Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e0, So.Out(two, vs, w), two)}
+      +scan = {scanned(e0, w, v, two, sees, scanned(e0, e, w, two, Fi.sees(two, e, w, f, fv), Ss2.scan(two, e0, e, f, rd))) : N.Scan.same(e0, So.Out(two, vs, w), two)}
       +zero = {Equal.trans(Mu(), Me.Read(So.Out(two, vs, w), 0, 0), Me.Read(w, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(w, 0, 0), Me.Read(So.Out(two, vs, w), 0, 0), low(two, vs, w, 0n, sz, {==}, {==})), st) : S.Control.is(So.Out(two, vs, w), 0, 0)}
-      (j, (la, (x0, (z, (u, (e, (m, (Nil{}, (j, (hs, (a, (la, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{(Ri.high(two, e, w, 0n, 0, {==}, {==}, rd, st), Inl{zero})}, Inr{(three(two, vs, e, w, sz, Ri.three(two, e, w, rd)), Inl{zero})}), Unit{})),
-        (Nil{}, (Nil{}, (e, (Unit{}, ((hs, {==}), (({==}, {==}), ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, ({==}, Np.spares(c)))}, (room, Unit{})))))))))))))))))))))))))))))
+      (j, (False{}, (x0, (z, (u, (e0, (m, (Nil{}, (j, (hs, (a, (False{}, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{(Ri.high(two, e0, e, 0n, 0, {==}, {==}, rd, ze), Inl{zero})}, Inl{{==}}), Unit{})),
+        (Nil{}, (Nil{}, (e0, (Unit{}, ((hs, {==}), (({==}, {==}), ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, ({==}, Np.spares(c)))}, (room, Unit{})))))))))))))))))))))))))))))
 
-def goes(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(w, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
-  +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), +nc: Se.Cap.now(0n, x, w, N.Prog.two(g)), h: Ca.Walk(g, c, m, x, hs, z, e)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
-  goes.of(g, c, m, x, hs, z, vs, e, w, k, s1, st, cp, pz, room, f, rd, sz, b, nc, Ca.walk.since(g, c, m, x, hs, z, e, h))
+def goes(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e0: Mm.Buffers, +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(e, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
+  +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e0, e), +fv: B.Fives(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), +nc: Se.Cap.now(0n, x, e, N.Prog.two(g)), h: Ca.Walk.read(g, c, m, x, hs, z, e0)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
+  goes.of(g, c, m, x, hs, z, vs, e0, e, w, k, s1, st, cp, pz, room, f, rd, fv, sz, b, nc, Bd.since(g, c, m, x, hs, z, e0, h))
 
 # The task
 # --------
