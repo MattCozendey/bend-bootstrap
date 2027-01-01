@@ -38,3 +38,10 @@ PREMISES
   OTHER   none
   MINE    none
   All four laws are closed when Ready.law holds, and that is GAP 3 and GAP 4. Without them three are closed: Bound.law, Far.law, Track.law.
+
+STOPPED HERE: what is open
+  Ready.law   premise of Said.law, in P/lanes_hops_part_said.bend: at each step of a Path the machine asks as it should behind a turn, and the frame at a mark has its room. NEXT STEP: put the texts of GAP 3 and GAP 4 in, judge the users of host/more.bend and lanes_hops_more.bend, and take Ready.law out of Path as LEMMA made of P/lanes_hops_part_track.bend does for Made. GUARD and WALKS then have to show the two clauses.
+  Number 46   the clause Made is in Ask.end of host/more.bend. NOT DONE: the same word in src/Targets/Spirv/Link/proofs/asked.bend, where Asked of the run of Native has to promise it, and the entry in handover/law-changes.txt.
+              Judged with Made: the files that import host/more.bend directly. NOT judged: files that use it only through others.
+  Refused     lanes_ways_law.bend (ways), lanes_turns_whole.bend (by.code), and lanes_order_whole.bend does not build. All three are so without Made too (looked at on e670ae50b).
+  To look at  runs, with its helpers, in P/lanes_hops_ends_jump.bend holds again, but Runs says Ends itself now, so perhaps nothing needs it.
