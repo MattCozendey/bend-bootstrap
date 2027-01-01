@@ -589,6 +589,14 @@ W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.b
     Why  Counterexample to the old text: at Call.done the machine asks the host, and behind the input it comes to the first call of the NEXT turn. That is not in the call, and it is no call of the turn that starts at s, so neither result of the law holds.
     new  Pages says that the status of the turn is 0, 4, 5 or 6 (Status).
     Why  First.host.law has to know it behind a call, and no clause said it. The statuses 1, 2 and 3 come only from Rt.done and the start of a program.
+ W5 Ca.Next.law (lanes_solo_call.bend, open): ONE MORE PREMISE. Ca.Home(g, fx, v) stands where B.Code.there(g, fx, v) stood: besides, control is the slice of the lane, and the memory and the arrays have whole pages, fewer than 2^16 (Ca.Sized).
+         Stands, Fresh and Over say the same of the place where the lane is. Behind.law of lanes_call_law.bend has Home too, in place of Code.there and B.Memory.
+    Why  Counterexample: a state right at a call, with a memory or arrays of a length that is no whole number of pages. The machine asks for more pages by the word that counts them, and the host adds whole pages to what there is, so Native's run and the machine do not
+         have the same words at the end. The law of the road (Buffers.fit of lanes_turns.bend) asks for these lengths.
+    Held The host gives whole pages (Up.Paged), and a turn changes no length. lanes_solo_serve.bend shows it behind an answer.
+ W6 B.Came (lanes_boots.bend) for the first module (plain): MORE IS SAID of the way to the call. Before: some turns may come between the call and the place where the lane is. Now: none, only one answer of the host, and no turn reads what it wrote (Mute). For the lanes the text means the same.
+    Why  Each step of a way of the first module is one turn, and the way ends at the call itself. With turns between them the last call of the turn of the program could be passed, and no law says what comes behind it.
+         The host gives memory that nobody asked for only when the lanes want it (Break.grown), and the first module has no lanes.
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.

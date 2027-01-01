@@ -157,11 +157,11 @@ def Arrives(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> T
           Gc.And(N.Spaces.pages([S.Lane{0n, x}], y), Gc.And(N.Root.limits([S.Lane{0n, x}], y, fx, None{}), N.Rested(y, None{}, 0n, 0, x))))))))))>
 
 # The link does not say that the machine is at the call for the first time: for each schedule there is some way to a call, and that of another schedule may end before the place where the lane is by now (rolecall). So the road says that the
-# lane was at a call some steps ago, or none. Two answers of the host do not follow each other: what is written between two turns is one. plain: no turn moves more than one word of the memory, as in the first module
+# lane was at a call some steps ago, or none. Two answers of the host do not follow each other: what is written between two turns is one. plain: the first module. There each step of a way is one turn, and the way ends at the call itself, so only an answer of the host may come between
 def Act.fine(a: Tr.Act, plain: Bool, host: Bool) -> Bool:
   match a:
     case Tr.Act.turn{}:
-      True{}
+      Bool.not(plain)
     case Tr.Act.bulk{_, _}:
       Bool.not(plain)
     case Tr.Act.host{_}:
@@ -188,8 +188,16 @@ def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
 def Regs.there(+v: Mm.Buffers) -> Data:
   Hp.Ex(U32, a => Gc.And(S.Control.is(v, G.Reg.start(), a), {U32.is_eq(a, 0) == False{} : Bool}))
 
+# In the first module no lane wants memory for the others, so behind a call, where the program has asked nothing, the host gives none: no turn reads what it writes there
+def Mute(plain: Bool, +two: Nat, +v0: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  match plain:
+    case True{}:
+      Qu.Rides(two, v0, v)
+    case False{}:
+      Unit
+
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Mute(plain, N.Prog.two(g), v0, v)), Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------
