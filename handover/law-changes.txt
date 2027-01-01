@@ -475,6 +475,14 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     new  Gc.And(Gives.up(two, z, u), N.Above(z)): and its depth there is not 0
     Why  A walk has to know that the lane is in its call still, and Clear says it only behind each turn but the last. It is no part of Clear.last(None{}): that is also for the end r of the run, where the return makes the depth 0.
     Is it true: the instruction is one that the run of Native comes to before its next call or its end, and only the return at the depth 1 makes the depth 0. Open until Turns.law is proven.
+ J31 Kr.Rule of lanes_kept_rule.bend (Wd of kept_here.bend, the rule of a lane from a call to the next one), so Road.law, Next.law and Meets.law: MORE IS SAID. Proofs only, nothing in frozen/; the program did not change.
+    old  a lane loads and stores no word below its first one and no word behind its piece, and stores in no shown cell. The words between its nursery (with its spare words) and its old space were allowed for both.
+    new  these words are not loaded and not stored either. In the run of the collector (low_seen.bend, wide_seen.bend) a place that is shut is no longer loaded; a shown cell may be loaded as before, by a block and not by the collector.
+    Why  The first lane has other things in this span, and the heap of its own words (Ts of kept_here.bend) did not name it. So Cells.own for a turn of its walk did not follow: another lane may change these words, and the rule said that the lane may read them.
+         By the text of the collector: its gaps register is 0 and its slide register is the old space for a lane in an epoch (Place of lane_collect.bend, words 6 and 12), so it works in the nursery and from the old space on.
+    Who gives it: the proofs of the collector, seen_col and seen_far. Given of plain_lane_collected.bend says also that the old space does not move down; collect.of has the same places before and after.
+    Judged: low_seen 1070, wide_seen 1209, seen_col/plain_lane_enter 5740, seen_far/plain_lane_enter 6031, kept_here 1046, seen_law/lane_law 12347, seen_law/lanes_block 1663, lanes_kept_rule 12495, lanes_kept_next 1780, lanes_road_law 3828, lanes_next_turn 3513,
+         lanes_meets 3323, lanes_here_state 3269, lanes_since_flag 1279 found, 0 refused, 0 unknown.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
