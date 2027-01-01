@@ -724,6 +724,9 @@ W11 Ca.Next.law of lanes_solo_call.bend (open), by the walk behind a call (Walk,
     Moved Limited, Lives and Ends from lanes_solo_enough.bend, and Leaves from lanes_x2_reserve.bend, to lanes_bound.bend, with the same text.
  W13 Keeps.law of lanes_limit.bend: NEW, open. The registers of the first lane have the limit again at the next call (no checkpoint). One law for the module of one lane and for that of many.
     Why  Nothing said it. Next.law of the first module needs it, and so does each way of lanes_lane.bend by which the first lane comes to a call.
+ W14 Code.there of lanes_boots.bend (in the premises of Boots.law, of Ca.Next.law and of Behind.law): ONE MORE FACT of the program in buffer 3: its word 4 is two, the words of two frames (Me.Read(bs, 3, 4) == Some{Gr.U(two)}).
+    Why  Given of lanes_turns.bend (Buffers.fit) asks for it at each call, and nothing said it for the module of one lane. In the module of many M.Fits said it.
+    Who gives it: lanes_x2_code.bend proves it for each linked program (made of lanes_x2_word.bend). No new open premise.
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
