@@ -1120,6 +1120,17 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  Stay.law needs what the lane showed, noted and got in its turn (handover/join/touches.txt), and L.Goes hides the cells.
     LEMMA steps of lanes_inside_step.bend gives now Kind.law of lanes_stay_kind.bend (it was Step.law of lanes_inside_law.bend, which is gone with its lemmas): in Ran and Halted the cells and the tasks stay, so it gives both clauses itself. The LEMMAs on, off and stop of lanes_inside_open.bend name the cells behind the turn.
 
+ V1 New open law Ways.hops.law of src/Targets/Spirv/Build/proofs/lanes_hops.bend, beside Ways.law (proofs only; the program, the frozen laws and the text of Ways.law did not change). It has the premises of Ways.law, and no other.
+    What it says more, of the same way:
+    1. Hops: each turn is inside a function of Native (Inside: no goto at any depth and no jump at the depth 1, or the machine stops there), or it is the jump to the next function (Jump, with the instruction), and behind it that function begins with the words that
+       Native has there. A hop is one step of Native, and the turns are counted by no number: a marked call takes many turns.
+    2. Ruled: each turn touches only what its rule q and Owns let it. Forked: each fork is at an address that the rule names.
+    Why  Turns.law must say of the turns which jumps are sure, which one comes back from a collection, and which words stay. Ways.law says only where the way ends. Ways.law follows from it: leave out the two clauses.
+    Who proves it: the proof of Ways.law, with the ruled steps (ruled_ins_step.bend, ruled_ins_walk.bend). Who uses it: Turns.law.
+
+ V2 New law Follow.cut.law of src/Targets/Spirv/Build/proofs/lanes_follow_cut.bend, PROVEN in lanes_follow_cut_law.bend (4603 found, 0 refused). Follow.law stays as it is.
+    What it says: with the same k, ts, gs, xs and m for each number j of steps of the model that is good: the j steps are a front of the way of the lane (Cuts), or the whole way and 1+i more steps behind it (Goes.on).
+    Why  Ways.law takes a way that may be longer than the run of Native to the aim. Follow.law asks that the model is good to the end of the way.
  J49 Turned of src/Targets/Spirv/Build/proofs/lanes_stay_kind.bend, how the cells behind a turn belong to those before it (proofs only; the program and the frozen laws did not change): LESS IS ASKED.
     old  one Cells.step from the cells before to the cells behind, with Gone.right
     new  that (Moved), or a list of cells with one Cells.step to each next one (Steps), and nothing gone in each of them

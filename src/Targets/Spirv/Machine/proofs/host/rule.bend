@@ -77,10 +77,18 @@ def Rule.hops(q: Rule) -> Bool:
 def Hop.op(+n: U32) -> Bool:
   U32.is_lt(U32.sub(U32.and(n, 127), Ma.Op.number(Ma.Op.jump{})), 5)
 
-def Hop.word(x: Maybe<&2, U32>) -> Bool:
+# it goes there by a word: goto or goto_one
+def Hop.goto(+n: U32) -> Bool:
+  U32.is_lt(U32.sub(n, Ma.Op.number(Ma.Op.goto{})), 2)
+
+# one: at the depth 1. No function that is called has a goto
+def Hop.bad(one: Bool, +n: U32) -> Bool:
+  Hop.op(n) && (one || Hop.goto(n))
+
+def Hop.word(+one: Bool, x: Maybe<&2, U32>) -> Bool:
   match x:
     case Some{+c}:
-      Hop.op(U32.and(c, 255))
+      Hop.bad(one, U32.and(c, 255))
     case None{}:
       False{}
 
@@ -91,10 +99,10 @@ def Hop.one(x: Maybe<&2, U32>) -> Bool:
     case None{}:
       False{}
 
-def Hop.at(+u: Mm.Buffers, x: Maybe<&2, U32>) -> Bool:
+def Hop.at(+one: Bool, +u: Mm.Buffers, x: Maybe<&2, U32>) -> Bool:
   match x:
     case Some{+pc}:
-      Hop.word(Me.Read(u, 3, pc))
+      Hop.word(one, Me.Read(u, 3, pc))
     case None{}:
       False{}
 
@@ -109,13 +117,13 @@ def Hop.zero(k: Maybe<&2, T.Kept>) -> Bool:
 def Hop.halts(e: R.End()) -> Bool:
   Hop.zero(T.Seen(e))
 
-# the turn from the variables vs goes to no function, or it is deep, or the machine ends there, or the rule lets it
+# the turn from the variables vs goes to no function, or it is deep and no goto, or the machine ends there, or the rule lets it
 def Hop.may(q: Rule, +vs: List<&2, U32>, +u: Mm.Buffers) -> Bool:
-  Rule.hops(q) || (Bool.not(Hop.one(Me.At(U32, vs, Ma.Sp(), 0))) || (Bool.not(Hop.at(u, Me.At(U32, vs, Ma.Pc(), 0))) || Hop.halts(R.Run(Ma.Turn(), 0, 0, vs, u))))
+  Rule.hops(q) || (Bool.not(Hop.at(Hop.one(Me.At(U32, vs, Ma.Sp(), 0)), u, Me.At(U32, vs, Ma.Pc(), 0))) || Hop.halts(R.Run(Ma.Turn(), 0, 0, vs, u)))
 
 # the same of the operation n at the depth sp
 def Hop.can(q: Rule, +n: U32, +sp: U32) -> Bool:
-  Rule.hops(q) || (Bool.not(U32.is_eq(sp, 1)) || Bool.not(Hop.op(n)))
+  Rule.hops(q) || Bool.not(Hop.bad(U32.is_eq(sp, 1), n))
 
 # whether the turn pushed a fork: Turn.forks of ../../../Build/proofs/lanes_now.bend
 def Forks() -> Sh.Exp:
@@ -561,42 +569,62 @@ def right.in(a: Bool, +b: Bool, h: {b == True{} : Bool}) -> {(a || b) == True{} 
     case False{}:
       h
 
+def bad.not(a: Bool, +b: Bool, h: {Bool.not(a) == True{} : Bool}) -> {Bool.not(a && b) == True{} : Bool}:
+  match a:
+    case True{}:
+      K.ff({Bool.not(True{} && b) == True{} : Bool}, h)
+    case False{}:
+      {==}
+
 def hop.not(+q: Rule, +n: U32, +sp: U32, h: {Bool.not(Hop.op(n)) == True{} : Bool}) -> {Hop.can(q, n, sp) == True{} : Bool}:
-  right.in(Rule.hops(q), Bool.not(U32.is_eq(sp, 1)) || Bool.not(Hop.op(n)), right.in(Bool.not(U32.is_eq(sp, 1)), Bool.not(Hop.op(n)), h))
+  right.in(Rule.hops(q), Bool.not(Hop.bad(U32.is_eq(sp, 1), n)), bad.not(Hop.op(n), U32.is_eq(sp, 1) || Hop.goto(n), h))
 
 def hop.is(+q: Rule, +n: U32, +sp: U32, h: Is(n)) -> {Hop.can(q, n, sp) == True{} : Bool}:
   hop.not(q, n, sp, K.and.r(Is.ins(n), Bool.not(Hop.op(n)), h))
 
-def hop.of(a: Bool, b: Bool, +c: Bool, h: {(a || b) == True{} : Bool}) -> {(a || (b || c)) == True{} : Bool}:
+def hop.of(a: Bool, one: Bool, op: Bool, go: Bool, h: {(a || Bool.not(one)) == True{} : Bool}, g: {Bool.not(go) == True{} : Bool}) -> {(a || Bool.not(op && (one || go))) == True{} : Bool}:
+  match a one op go:
+    case True{} _ _ _:
+      {==}
+    case False{} True{} _ _:
+      K.ff({(False{} || Bool.not(op && (True{} || go))) == True{} : Bool}, h)
+    case False{} False{} False{} _:
+      {==}
+    case False{} False{} True{} False{}:
+      {==}
+    case False{} False{} True{} True{}:
+      K.ff({(False{} || Bool.not(True{} && (False{} || True{}))) == True{} : Bool}, g)
+
+# LEMMA: a jump to a function by its name, where the rule lets it or it is deep
+def hop.in(+q: Rule, +n: U32, +sp: U32, h: {(Rule.hops(q) || Bool.not(U32.is_eq(sp, 1))) == True{} : Bool}, g: {Bool.not(Hop.goto(n)) == True{} : Bool}) -> {Hop.can(q, n, sp) == True{} : Bool}:
+  hop.of(Rule.hops(q), U32.is_eq(sp, 1), Hop.op(n), Hop.goto(n), h, g)
+
+def left.in(a: Bool, +b: Bool, h: {a == True{} : Bool}) -> {(a || b) == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      K.ff({(False{} || b) == True{} : Bool}, h)
+
+# LEMMA: any jump, where the rule lets it
+def hop.let(+q: Rule, +n: U32, +sp: U32, h: {Rule.hops(q) == True{} : Bool}) -> {Hop.can(q, n, sp) == True{} : Bool}:
+  left.in(Rule.hops(q), Bool.not(Hop.bad(U32.is_eq(sp, 1), n)), h)
+
+def hop.more(a: Bool, b: Bool, +z: Bool, h: {(a || b) == True{} : Bool}) -> {(a || (b || z)) == True{} : Bool}:
   match a b:
     case True{} _:
       {==}
     case False{} True{}:
       {==}
     case False{} False{}:
-      K.ff({(False{} || (False{} || c)) == True{} : Bool}, h)
-
-# LEMMA: a jump to a function, where the rule lets it or it is deep
-def hop.in(+q: Rule, +n: U32, +sp: U32, h: {(Rule.hops(q) || Bool.not(U32.is_eq(sp, 1))) == True{} : Bool}) -> {Hop.can(q, n, sp) == True{} : Bool}:
-  hop.of(Rule.hops(q), Bool.not(U32.is_eq(sp, 1)), Bool.not(Hop.op(n)), h)
-
-def hop.more(a: Bool, b: Bool, c: Bool, +z: Bool, h: {(a || (b || c)) == True{} : Bool}) -> {(a || (b || (c || z))) == True{} : Bool}:
-  match a b c:
-    case True{} _ _:
-      {==}
-    case False{} True{} _:
-      {==}
-    case False{} False{} True{}:
-      {==}
-    case False{} False{} False{}:
       K.ff({z == True{} : Bool}, h)
 
 def hop.word(+q: Rule, +m: Mm.Buffers, +pc: U32, +fp: U32, +sp: U32, +n: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: Mt.Ins.got(Rule.zo(q), m, pc, fp, n, e, d, xl, xh, yl, yh), +z: Bool, h: {Hop.can(q, n, sp) == True{} : Bool}) ->
-  {(Rule.hops(q) || (Bool.not(U32.is_eq(sp, 1)) || (Bool.not(Hop.word(Me.Read(m, 3, pc))) || z))) == True{} : Bool}:
+  {(Rule.hops(q) || (Bool.not(Hop.word(U32.is_eq(sp, 1), Me.Read(m, 3, pc))) || z)) == True{} : Bool}:
   (+c, (_, (_, (_, (_, ((+ec, _), ((+en, _), _))))))) = i
-  %Equal.sym(Maybe<&2, U32>, Me.Read(m, 3, pc), Some{c}, ec) : {(Rule.hops(q) || (Bool.not(U32.is_eq(sp, 1)) || (Bool.not(Hop.word(_)) || z))) == True{} : Bool}
-  %Equal.sym(U32, U32.and(c, 255), n, en) : {(Rule.hops(q) || (Bool.not(U32.is_eq(sp, 1)) || (Bool.not(Hop.op(_)) || z))) == True{} : Bool}
-  hop.more(Rule.hops(q), Bool.not(U32.is_eq(sp, 1)), Bool.not(Hop.op(n)), z, h)
+  %Equal.sym(Maybe<&2, U32>, Me.Read(m, 3, pc), Some{c}, ec) : {(Rule.hops(q) || (Bool.not(Hop.word(U32.is_eq(sp, 1), _)) || z)) == True{} : Bool}
+  %Equal.sym(U32, U32.and(c, 255), n, en) : {(Rule.hops(q) || (Bool.not(Hop.bad(U32.is_eq(sp, 1), _)) || z)) == True{} : Bool}
+  hop.more(Rule.hops(q), Bool.not(Hop.bad(U32.is_eq(sp, 1), n)), z, h)
 
 # whatever the other variables are
 def Hops(+q: Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers) -> Type:
@@ -622,10 +650,9 @@ def halts.at(+e: R.End(), +left: U32, +l2: U32, +pc2: U32, +fp2: U32, +alt2: U32
 def hops.ends(+q: Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, t: S.Turns(two, pc, fp, alt, sp, acc, m, True{}, pc2, fp2, alt2, sp2, acc2, m2)) -> Hops(q, two, pc, fp, alt, sp, acc, m):
   +run => +left => +next => +code => +pe => +pa => +pb => +pd => +xl => +xh => +yl => +yh => +rl => +rh => +many => +to => +ok => +u => +w => +fs => +fe => +fm =>
     +e = {R.Run(Ma.Turn(), 0, 0, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m) : R.End()}
-    +a = Bool.not(U32.is_eq(sp, 1))
-    +b = Bool.not(Hop.word(Me.Read(m, 3, pc)))
-    right.in(Rule.hops(q), a || (b || Hop.halts(e)), right.in(a, b || Hop.halts(e), right.in(b, Hop.halts(e),
-      halts.at(e, left, T.Go.left(left), pc2, fp2, alt2, sp2, two, acc2, m2, K.p2.fst(T.Is(e, T.Kept{T.Go.run(left, 0), T.Go.left(left), pc2, fp2, alt2, sp2, two, acc2, m2}), My.Fine(two, Ma.Turn(), 0, 0, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m), t(run)(left)(next)(code)(pe)(pa)(pb)(pd)(xl)(xh)(yl)(yh)(rl)(rh)(many)(to)(ok)(u)(w)(fs)(fe)(fm))))))
+    +b = Bool.not(Hop.word(U32.is_eq(sp, 1), Me.Read(m, 3, pc)))
+    right.in(Rule.hops(q), b || Hop.halts(e), right.in(b, Hop.halts(e),
+      halts.at(e, left, T.Go.left(left), pc2, fp2, alt2, sp2, two, acc2, m2, K.p2.fst(T.Is(e, T.Kept{T.Go.run(left, 0), T.Go.left(left), pc2, fp2, alt2, sp2, two, acc2, m2}), My.Fine(two, Ma.Turn(), 0, 0, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m), t(run)(left)(next)(code)(pe)(pa)(pb)(pd)(xl)(xh)(yl)(yh)(rl)(rh)(many)(to)(ok)(u)(w)(fs)(fe)(fm)))))
 
 def cell.any(+n: U32, h: Is.any(n)) -> Qu.Is(n):
   K.and.l(Bool.not(U32.is_eq(n, Ma.Op.number(Ma.Op.new{}))), Bool.not(U32.is_eq(n, 189)), h)
@@ -680,8 +707,8 @@ def fine.calm(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: 
   fine.calm.any(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, hops.can(q, two, pc, fp, alt, sp, acc, m, n, e1, d1, x1, x2, y1, y2, Mt.ins.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), hop.is(q, n, sp, o1)), (is.any(n, o1), o2))
 
 # a jump to a function, where the rule lets it or it is deep
-def fine.hop(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), h: {(Rule.hops(q) || Bool.not(U32.is_eq(sp, 1))) == True{} : Bool}, o: Calm.any(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
-  fine.calm.any(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, hops.can(q, two, pc, fp, alt, sp, acc, m, n, e1, d1, x1, x2, y1, y2, Mt.ins.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), hop.in(q, n, sp, h)), o)
+def fine.hop(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), h: {Hop.can(q, n, sp) == True{} : Bool}, o: Calm.any(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
+  fine.calm.any(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, hops.can(q, two, pc, fp, alt, sp, acc, m, n, e1, d1, x1, x2, y1, y2, Mt.ins.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), h), o)
 
 # the same for a mark that is a jump for the model
 def fine.front(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), +fr: Free(two, m, pc), +hp: {Bool.not(Hop.op(n)) == True{} : Bool}, o: K.P2(Qu.Is(n), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(n, 127), 0)))) -> Fine(q, two, pc, fp, alt, sp, acc, m):
@@ -1077,7 +1104,7 @@ def none(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32,
   (fine.calm(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, o), D.none(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h))
 
 # a jump to a function
-def none.hop(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 0, m2), +h: S.Plain(n), +hp: {(Rule.hops(ru) || Bool.not(U32.is_eq(sp, 1))) == True{} : Bool}, o: Calm.any(n)) ->
+def none.hop(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 0, m2), +h: S.Plain(n), +hp: {Hop.can(ru, n, sp) == True{} : Bool}, o: Calm.any(n)) ->
   Turns(ru, two, pc, fp, alt, sp, acc, m, stop, next2, fp2, alt2, sp2, acc2, m2):
   (fine.hop(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, hp, o), D.none(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h))
 
@@ -1101,7 +1128,7 @@ def one(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, 
   (fine.calm(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, o), D.one(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, m3, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h, hw, pl))
 
 # a jump to a function, with a value
-def one.hop(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +m3: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 1, m2), +h: S.Plain(n), +hw: {T.Puts(m2, 0, S.Place(to, d2), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}, +pl: My.Yes(My.Puts(two, S.Place(to, d2))), +hp: {(Rule.hops(ru) || Bool.not(U32.is_eq(sp, 1))) == True{} : Bool}, o: Calm.any(n)) ->
+def one.hop(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +m3: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 1, m2), +h: S.Plain(n), +hw: {T.Puts(m2, 0, S.Place(to, d2), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}, +pl: My.Yes(My.Puts(two, S.Place(to, d2))), +hp: {Hop.can(ru, n, sp) == True{} : Bool}, o: Calm.any(n)) ->
   Turns(ru, two, pc, fp, alt, sp, acc, m, stop, next2, fp2, alt2, sp2, acc2, m3):
   (fine.hop(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, hp, o), D.one(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, m3, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h, hw, pl))
 
