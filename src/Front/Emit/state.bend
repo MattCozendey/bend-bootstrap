@@ -1,5 +1,4 @@
 import Base
-import ../../Shared/shared.bend as Sd
 import ../Term/impl.bend as T
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
@@ -618,7 +617,6 @@ def C.fill(xs: T.Term, t: T.Term) -> C(T.Term):
 def B.f() -> U32: 4294967280
 def B.g() -> U32: 4294967281
 def B.x() -> U32: 4294967282
-def B.y() -> U32: 4294967283
 def B.t() -> U32: 4294967284
 
 def Em.empty() -> Em:
