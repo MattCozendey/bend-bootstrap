@@ -1352,3 +1352,7 @@ V9 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law a
    old  the turn to the next call is in the call, is sure when the call gives a value to a frame, and aims
    new  also Hopped of lanes_hopped.bend: the word under the machine is a jump or a goto (62 to 66)
    Who shows it  Turns.law (open), from Jump of lanes_hops.bend. Road.law passes it on (proven)
+V10 Ways.order.law of src/Targets/Spirv/Build/proofs/lanes_turns_order.bend (new, inner, OPEN; proofs only). Ways.hops.law keeps its text.
+   It is  Ways.hops.law with one clause more: for the list as of the frames that Native makes on the way to the stop (Framed, by the run of logged.bend), the forks hs of the way are a part of as in the same order (Pushed)
+   Why  Forked of Ways.hops.law says only that each fork is at an address of the rule. Forks.at of lanes_block.bend asks that each is above the one before. A rule is the same for all turns, so no other rule gives it
+   Who uses it  the proof of Turns.law, in place of Ways.hops.law
