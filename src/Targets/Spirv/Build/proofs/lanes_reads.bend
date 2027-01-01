@@ -216,7 +216,7 @@ def room.root(+g: N.Prog, +e: U32, +ts: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.
 
 def class.same(+bs: Mm.Buffers, +two: Nat, +c: U32, +l: S.Link.is(bs, two, G.At.class(), c), h: N.Root.now(bs, two)) -> Gc.Le(U32.to_nat(c), 3n):
   match h:
-    case (_, (+x, (a, b))):
+    case (_, ((+x, (a, b)), _)):
       +e = {K.some.inj(U32, x, c, Equal.trans(Maybe<&2, U32>, Some{x}, S.Link(bs, two, G.At.class()), Some{c}, Equal.sym(Maybe<&2, U32>, S.Link(bs, two, G.At.class()), Some{x}, a), l)) : {x == c : U32}}
       K.lt.le(U32.to_nat(c), 4n, (%Na.lt.to(c, 4) : S.Yes(_); (%e : S.Yes(U32.is_lt(_, 4)); b)))
 

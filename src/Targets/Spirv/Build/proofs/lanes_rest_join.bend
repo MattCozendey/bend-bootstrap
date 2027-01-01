@@ -30,6 +30,7 @@ import ./lanes_calm.bend as Cm
 import ./lanes_rest_due.bend as Du
 import ./lanes_rest_lines.bend as Li
 import ./lanes_rest_first.bend as Fi
+import ./lanes_rest_heard.bend as Hd
 import ./lanes_rest_memory.bend as Mo
 import ./lanes_rest_others.bend as Ot
 import ./lanes_rest_real.bend as Rl
@@ -127,7 +128,7 @@ def pred(l: Nat) -> Gc.Alt({Nat.sub(l, 1n) == 0n : Nat}, Gc.Le(1n+Nat.sub(l, 1n)
 
 def class(+u: Mm.Buffers, +two: Nat, h: N.Root.now(u, two)) -> N.Class.now(u, two):
   match h:
-    case Tuple{_, c}:
+    case Tuple{_, Tuple{c, _}}:
       c
 
 # the spaces and the places after the turn
@@ -264,15 +265,15 @@ def said.first(l: Nat, -P: Data, -R: Data, h: N.Said.first(l, P), f: P -> R) -> 
 # LEMMA
 def reads(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +m: U32, +p: U32, +k: U32, +c: U32, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +mb: Re.Links.boards(ls), +gr: Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)), +ar: Ro.Alone.right(l, g, r, gone, cs, cs2, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), +pi: N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs), +cl: N.Class.now(u, N.Prog.two(g)), +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), rr: Al.Recs.right(rs, l, a, u), h: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c)) -> Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs2, w, m, p, k, c):
   match rr h:
-    case Tuple{ha, _} Tuple{Tuple{r1, Tuple{r2, Tuple{_, +rp}}}, Tuple{r3, r4}}:
+    case Tuple{ha, _} Tuple{Tuple{r1, Tuple{r2, Tuple{rh, +rp}}}, Tuple{r3, r4}}:
       +ts = N.All.tasks(a)
-      ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(r1), (Du.deal()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hw)(hr)(harmless.left(rs, S.Tasks.owns(Re.Tasks.but(ts, l)), S.Tasks.wants(Re.Tasks.but(ts, l)), u, ha))(re)(m)(p)(k)(c)(pi)(cl)(rp)(r2), (Unit{}, Fi.read()(g)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mi)(q)(N.All.check(a))(r)(hr)(gr)(ar)(p)(k)(c)(rp)))),
+      ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(r1), (Du.deal()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hw)(hr)(harmless.left(rs, S.Tasks.owns(Re.Tasks.but(ts, l)), S.Tasks.wants(Re.Tasks.but(ts, l)), u, ha))(re)(m)(p)(k)(c)(pi)(cl)(rp)(r2), (Hd.heard(l, g, rs, ls, gone, cs, cs2, u, w, wd, m, p, k, c, st, mi, rh), Fi.read()(g)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mi)(q)(N.All.check(a))(r)(hr)(gr)(ar)(p)(k)(c)(rp)))),
         (said.first(l, N.Firsts(u, N.Prog.two(g), r, e, wd, m, p, k, c), N.Firsts(w, N.Prog.two(g), r, e, wd, m, p, k, c), r3, f => Bo.firsts()(g)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(r)(e)(wd)(m)(p)(k)(c)(hr)(f)), Bo.banks()(g)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(r)(l)(wd)(r4)))
 
 def mode.in(+nr: Maybe<&2, N.Far>, +g: N.Prog, +l: Nat, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c)) ->
   Gc.And(N.Cells.real(N.Prog.layout(g), u, cs), Gc.And(N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs), N.Class.now(u, N.Prog.two(g)))):
   match h:
-    case Tuple{Tuple{Tuple{Tuple{_, Tuple{re, _}}, _}, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{_, Tuple{_, cl}}, _}, Tuple{_, Tuple{pi, _}}}}}}}:
+    case Tuple{Tuple{Tuple{Tuple{_, Tuple{re, _}}, _}, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{_, Tuple{_, Tuple{cl, _}}}, _}, Tuple{_, Tuple{pi, _}}}}}}}:
       (re, (pi, cl))
 
 def read.in(+g: N.Prog, +l: Nat, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, m, p, k, c)) -> N.Read.pieces(u, N.Prog.two(g), N.Other(r), p, k, c, cs):

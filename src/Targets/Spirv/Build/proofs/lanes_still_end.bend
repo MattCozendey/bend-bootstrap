@@ -25,6 +25,8 @@ import ./lanes_still_loaded.bend as Lo
 import ./lanes_still_lines.bend as Li
 import ./lanes_still_off.bend as Of
 import ./lanes_still_stood.bend as St
+import ./lanes_pieces.bend as P
+import ./lanes_used.bend as Us
 
 def Turn(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat) -> N.Turn:
   N.Turn{g, q, s, Me.Bit(r), e, w}
@@ -144,18 +146,19 @@ def on.body(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool
           (Q.link(b, r, two, bs, cs, 49n, m, i, {==}, {==}, z1), (F.pieces(b, r, two, bs, cs, m, p, k, c, ks, i, z2), z3))))))), firsts(l, r, two, bs, cs, e, w, m, p, k, c, n, t4, x3))
 
 def on.join(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +ks: S.Cells, +cs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Gc.And(N.Body.far(ix, Turn(g, q, s, r, e, w), 1n+l, a, ks, cs, m, p, k, c), N.Said.first(1n+l, N.Firsts(cs, N.Prog.two(g), Me.Bit(r), e, w, m, p, k, c))),
-  x1: N.Read.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), cs), x2: N.Deal.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), ks, cs), xp: N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(r)), p, k, c, ks), bank: N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w)) -> N.Mid.on.far(ix, Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
+  x1: N.Read.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), cs), x2: N.Deal.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), ks, cs), xp: N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(r)), p, k, c, ks), bank: N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w), aw: N.Away.now(cs, N.Prog.two(g), w, N.Cells.lanes(ks))) -> N.Mid.on.far(ix, Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
   match h:
     case (b, f):
-      (ks, (m, (p, (k, (c, (b, ((x1, (x2, (Unit{}, xp))), (f, bank))))))))
+      (ks, (m, (p, (k, (c, (b, ((x1, (x2, (aw, xp))), (f, bank))))))))
 
 # ALL LANES GO ON
 def on(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: A.Ended(l, r, N.Prog.two(g), bs, cs), +an: A.Answer(ix, l, N.Prog.two(g), bs, cs), +hl: Gc.Le(1n+l, w), +hw: Gc.Le(w, 64n), +h0: Gc.Le(w0, 64n), +bank: N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w),
   tells: @+ks: S.Cells -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Ln.Body.far(ix, Turn(g, q, s, r, e, w), l, a, ks, bs, m, p, k, c) -> N.Read.pieces(bs, N.Prog.two(g), N.Other(Me.Bit(r)), p, k, c, ks) -> Tells.on(g, r, e, w, l, N.All.tasks(a), ks, cs, m, p, k, c), h: Ln.Open.on.far(ix, Turn(g, q, s, r, e, w), l, w0, a, bs)) -> N.Mid.on.far(ix, Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
   match h:
-    case (+ks, (+m, (+p, (+k, (+c, (+body, ((x1, (x2, (_, +xp))), (x3, _)))))))):
+    case (+ks, (+m, (+p, (+k, (+c, (+body, ((x1, (x2, ((_, aw), +xp))), (x3, _)))))))):
       on.join(ix, g, q, s, r, e, w, l, w0, a, ks, cs, m, p, k, c, on.body(ix, g, q, s, r, e, w, l, a, ks, bs, cs, m, p, k, c, n, an, hl, hw, tells(ks)(m)(p)(k)(c)(body)(xp), body, x3),
-        read(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), bs, cs, n, h0, K.le.refl(1n+l), x1), A.deal(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), ks, bs, cs, n, hw, x2), pieces.read(l, r, N.Prog.two(g), bs, cs, p, k, c, ks, n, xp), bank)
+        read(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), bs, cs, n, h0, K.le.refl(1n+l), x1), A.deal(g, q, s, e, w, 1n+l, l, r, w0, N.All.tasks(a), ks, bs, cs, n, hw, x2), pieces.read(l, r, N.Prog.two(g), bs, cs, p, k, c, ks, n, xp), bank,
+        Us.away.all(N.Prog.two(g), w, cs, N.Cells.lanes(ks), l, hl, Us.away.same(N.Prog.two(g), w, bs, cs, P.Lanes.less(N.Cells.lanes(ks), l), P.Lanes.less(N.Cells.lanes(ks), l), {==}, +z => z0 => Q.link(Nat.is_eq(0n, l), r, N.Prog.two(g), bs, cs, 84n, z, A.first(l, r, N.Prog.two(g), bs, cs, n), {==}, {==}, z0), aw)))
 
 # THE FIRST LANE STOPPED THE OTHERS
 # ---------------------------------

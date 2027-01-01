@@ -108,7 +108,7 @@ def fine(+y: Rl.Layout, +e: {y == Tn.layout() : Rl.Layout}) -> Gc.And(Gc.Layout.
 
 def loads(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +u: Mm.Buffers, h: N.Loaded(N.Turn{g, q, s, r, e, wd}, u)) -> Gc.And(Gc.Le(wd, 64n), Qa.Loads(g)):
   match g h:
-    case N.Prog{_, _, +y, _, _, _} Tuple{a, Tuple{_, Tuple{_, Tuple{_, +x}}}}:
+    case N.Prog{_, _, +y, _, _, _} Tuple{a, Tuple{_, Tuple{_, Tuple{_, Tuple{+x, _}}}}}:
       (a, fine(y, x))
 
 # The two banks
