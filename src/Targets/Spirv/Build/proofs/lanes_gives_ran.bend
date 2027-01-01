@@ -31,6 +31,7 @@ import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/writes.bend as W
 import ../../Link/proofs/state.bend as Ls
+import ./lanes_after_at.bend as At
 import ./lanes_gives_found.bend as Gf
 import ./lanes_gives_now.bend as Gn
 import ./lanes_gives_pass.bend as Gp
@@ -62,6 +63,7 @@ import ./lanes_saved.bend as Sa
 import ./lanes_saves_on.bend as So
 import ./lanes_sees.bend as Se
 import ./lanes_state.bend as S
+import ./lanes_stay_ways.bend as Wz
 import ./lanes_steps.bend as T
 import ./lanes_takes_on.bend as Tk
 import ./lanes_waits_done.bend as Wd
@@ -84,8 +86,8 @@ def Given(+g: N.Prog, +k: Nat, +cl: S.Cells, +cs: Mm.Buffers, +bs: Mm.Buffers, +
     Gc.And(Gv.Freed(N.Prog.two(g), 1n+k, v1, w), Sa.Keeps(Re.Zones(g, 1n+k, cl, Gt.Rc(id, b), [17], Nil{}), cs, w))))))
 
 # the same as of ./lanes_waits_done.bend, but the pass writes
-def Done(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers) -> Type:
-  Sigma<&2, &1, Xs(), zs => Sigma<&2, &1, Mm.Buffers, c2 => Gc.And({Me.Code.run(Pa.Pass(), La.Here.n(h), 0, 0, vs, bs) == Some{Me.St{zs, c2}} : Out()}, Bt.Vars.has(zs, Ma.Run(), 0)) & Ll.Now(False{}, h, Me.St{zs, c2})>>
+def Done(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, +wc: Wz.Cells(), +u0: Mm.Buffers) -> Type:
+  Sigma<&2, &1, Xs(), zs => Sigma<&2, &1, Mm.Buffers, c2 => Gc.And({Me.Code.run(Pa.Pass(), La.Here.n(h), 0, 0, vs, bs) == Some{Me.St{zs, c2}} : Out()}, Bt.Vars.has(zs, Ma.Run(), 0)) & Ll.Now(False{}, h, Me.St{zs, c2}, wc, u0)>>
 
 # The word of the record
 # ----------------------
@@ -178,13 +180,13 @@ def saved(+g: N.Prog, +k: Nat, +cl: S.Cells, +cs: Mm.Buffers, +bs: Mm.Buffers, +
 # -------
 
 def Kept(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +cl: S.Cells, +cs: Mm.Buffers, +bs: Mm.Buffers, +id: Nat, +v: Mm.Buffers) -> Type:
-  @+w: Mm.Buffers -> Given(g, k, cl, cs, bs, id, Bool.not(c), v, w) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w)
+  @+w: Mm.Buffers -> Given(g, k, cl, cs, bs, id, Bool.not(c), v, w) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w)
 
 def closes(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +tn: U32, +p: U32, +rv: U32, +v: Mm.Buffers, +v1: Mm.Buffers, +v2: Mm.Buffers, +id: Nat, +ds: Mm.Buffers, +c2: Mm.Buffers, +zs: Xs(), +z: S.Cpu, +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +hl: Gc.Le(2n+k, 64n), +tw: Sv.Twin(cs, bs), +ep: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +kn: La.Known(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{vs, bs}),
   +ks: Ks.Same(bs, cs), +dc: Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), +hp: S.Link.is(cs, N.Prog.two(g), U32.add(G.At.pieces(), Me.Bit(Bool.not(c))), p), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +sv: S.Cpu.saved(z, v), +rg: Rr.Two.regs(z, vs), +fi: Gt.First(id, Bool.not(c), bs, ds), +th: Gt.Then(N.Prog.two(g), 1n+k, ds, c2),
   +vd: S.View.of(ds, 1n+k, N.Prog.two(g), v1), +w1: {Me.Write(v, 1, U32.add(Ls.At(id), Gp.Later(Bool.not(c))), 1) == Some{v1} : Maybe<&2, Mm.Buffers>}, +vc: S.View.of(c2, 1n+k, N.Prog.two(g), v2), +w2: {Me.Write(v1, 0, Gt.Lk17(N.Prog.two(g)), 0) == Some{v2} : Maybe<&2, Mm.Buffers>},
   +go: {Me.Code.run(Pa.Pass(), Gr.U(1n+k), 0, 0, vs, bs) == Some{Me.St{zs, c2}} : Out()}, +en: Le.Enough(vs), +r0: Bt.Vars.has(zs, Ma.Run(), 0), +ln: {List.length(&2, U32, zs) == List.length(&2, U32, vs) : Nat}, +fn: Fin(k, N.Prog.two(g), tn, Bool.not(c), p, rv, v, vs, zs), op: Kept(g, q, s, c, e, wd, d, k, w0, most, a, j, us, cl, cs, bs, id, v), ru: Ws.Runs(N.Prog.two(g), 1n+k, zs, c2)) ->
-    Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs):
+    Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs, Some{cl}, cs):
   match ru:
     case Tuple{+y, +e2}:
       +two = N.Prog.two(g)
@@ -193,12 +195,12 @@ def closes(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d:
       +r = {Lp.many(vs, zs, en, ln) : L.Room(zs)}
       +rn = {rests(k, two, tn, b, p, rv, v, vs, zs, r, fn) : Gc.And(Sv.Rests(two, 1n+k, zs), Gv.None(zs))}
       +rd = {Ws.reads(z, two, 1n+k, cs, bs, v, kc, vw, sv) : Rr.Reads(z, bs, Ko.Start(1n+k, two))}
-      (zs, (c2, ((go, r0), Gn.join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, id, ds, c2, v2, tn, p, v, zs, r, ln, ks, hp, ep, vw, s0, hl, ro, fi, th, vc, dc, kn, placed(k, two, tn, b, p, rv, v, vs, zs, fn),
+      (zs, (c2, ((go, r0), Gn.join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, ds, c2, v2, tn, p, v, zs, r, ln, ks, hp, ep, vw, s0, hl, ro, fi, th, vc, dc, kn, placed(k, two, tn, b, p, rv, v, vs, zs, fn),
         (y, (e2, op(C.St.bs(y), saved(g, k, cl, cs, bs, id, b, v, v1, v2, ds, c2, zs, y, hl, ro, tw, fi, th, vd, w1, vc, w2, ctl(two, id, b, v, v1, v2, 0n, 0, ro, w1, w2, {==}, {==}, s0), vals(z, k, two, tn, b, p, rv, id, cs, bs, v, v1, v2, vs, zs, ro, sm, kc, vw, w1, w2, rd, rg, fn), K.p2.snd(Sv.Rests(two, 1n+k, zs), Gv.None(zs), rn), K.p2.fst(Sv.Rests(two, 1n+k, zs), Gv.None(zs), rn), e2))))))))
 
 def views(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +tn: U32, +p: U32, +rv: U32, +v: Mm.Buffers, +id: Nat, +ds: Mm.Buffers, +c2: Mm.Buffers, +zs: Xs(), +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +hl: Gc.Le(2n+k, 64n), +tw: Sv.Twin(cs, bs), +ep: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +kn: La.Known(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{vs, bs}), +rs: Ag.Still(G.Group.slice(Ma.Machine.resume(G.V(G.Turns()))), Gr.U(1n+k), vs, bs),
   +ks: Ks.Same(bs, cs), +dc: Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), +hp: S.Link.is(cs, N.Prog.two(g), U32.add(G.At.pieces(), Me.Bit(Bool.not(c))), p), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +fi: Gt.First(id, Bool.not(c), bs, ds), +th: Gt.Then(N.Prog.two(g), 1n+k, ds, c2),
-  +go: {Me.Code.run(Pa.Pass(), Gr.U(1n+k), 0, 0, vs, bs) == Some{Me.St{zs, c2}} : Out()}, +en: Le.Enough(vs), +r0: Bt.Vars.has(zs, Ma.Run(), 0), +ln: {List.length(&2, U32, zs) == List.length(&2, U32, vs) : Nat}, +fn: Fin(k, N.Prog.two(g), tn, Bool.not(c), p, rv, v, vs, zs), op: Kept(g, q, s, c, e, wd, d, k, w0, most, a, j, us, cl, cs, bs, id, v), cp: Hp.Ex(S.Cpu, z => S.Cpu.saved(z, v)), h: Hp.Ex(Mm.Buffers, v1 => Hp.Ex(Mm.Buffers, v2 => Gt.Views(N.Prog.two(g), 1n+k, id, Bool.not(c), v, v1, v2, ds, c2)))) -> Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs):
+  +go: {Me.Code.run(Pa.Pass(), Gr.U(1n+k), 0, 0, vs, bs) == Some{Me.St{zs, c2}} : Out()}, +en: Le.Enough(vs), +r0: Bt.Vars.has(zs, Ma.Run(), 0), +ln: {List.length(&2, U32, zs) == List.length(&2, U32, vs) : Nat}, +fn: Fin(k, N.Prog.two(g), tn, Bool.not(c), p, rv, v, vs, zs), op: Kept(g, q, s, c, e, wd, d, k, w0, most, a, j, us, cl, cs, bs, id, v), cp: Hp.Ex(S.Cpu, z => S.Cpu.saved(z, v)), h: Hp.Ex(Mm.Buffers, v1 => Hp.Ex(Mm.Buffers, v2 => Gt.Views(N.Prog.two(g), 1n+k, id, Bool.not(c), v, v1, v2, ds, c2)))) -> Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs, Some{cl}, cs):
   match cp h:
     case Tuple{+z, +sv} Tuple{+v1, Tuple{+v2, Tuple{Tuple{+vd, +w1}, Tuple{+vc, +w2}}}}:
       +two = N.Prog.two(g)
@@ -210,7 +212,7 @@ def views(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: 
 
 def mid(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +tn: U32, +p: U32, +rv: U32, +v: Mm.Buffers, +id: Nat, +t: U32, +c2: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +hl: Gc.Le(2n+k, 64n), +tw: Sv.Twin(cs, bs), +ep: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +kn: La.Known(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{vs, bs}), +rs: Ag.Still(G.Group.slice(Ma.Machine.resume(G.V(G.Turns()))), Gr.U(1n+k), vs, bs),
   +ks: Ks.Same(bs, cs), +dc: Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), +hp: S.Link.is(cs, N.Prog.two(g), U32.add(G.At.pieces(), Me.Bit(Bool.not(c))), p), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +nt: S.Note.is(cs, id, Gp.Later(Bool.not(c)), t), +lk: S.Link.is(v, N.Prog.two(g), 17, 4), op: Kept(g, q, s, c, e, wd, d, k, w0, most, a, j, us, cl, cs, bs, id, v),
-  m: Gt.Mid(N.Prog.two(g), 1n+k, id, Bool.not(c), bs, c2), h: Wv.Rested.at(1n+k, N.Prog.two(g), tn, Bool.not(c), p, Tk.Val(v, N.Prog.two(g), 22), rv, vs, bs, c2)) -> Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs):
+  m: Gt.Mid(N.Prog.two(g), 1n+k, id, Bool.not(c), bs, c2), h: Wv.Rested.at(1n+k, N.Prog.two(g), tn, Bool.not(c), p, Tk.Val(v, N.Prog.two(g), 22), rv, vs, bs, c2)) -> Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs, Some{cl}, cs):
   match m h:
     case Tuple{+ds, Tuple{+fi, +th}} Tuple{+zs, Tuple{+go, Tuple{Tuple{+en, Tuple{+r0, +ln}}, +fn}}}:
       +two = N.Prog.two(g)
@@ -220,21 +222,21 @@ def mid(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.
 
 def found(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +tn: U32, +p: U32, +v: Mm.Buffers, +id: Nat, +t: U32, +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +hl: Gc.Le(2n+k, 64n), +tw: Sv.Twin(cs, bs), +ep: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +kn: La.Known(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{vs, bs}), +rs: Ag.Still(G.Group.slice(Ma.Machine.resume(G.V(G.Turns()))), Gr.U(1n+k), vs, bs),
   +ks: Ks.Same(bs, cs), +dc: Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), +hp: S.Link.is(cs, N.Prog.two(g), U32.add(G.At.pieces(), Me.Bit(Bool.not(c))), p), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +nt: S.Note.is(cs, id, Gp.Later(Bool.not(c)), t), +lk: S.Link.is(v, N.Prog.two(g), 17, 4), op: Kept(g, q, s, c, e, wd, d, k, w0, most, a, j, us, cl, cs, bs, id, v),
-  h: Gf.Rested(k, N.Prog.two(g), tn, Bool.not(c), p, id, v, vs, bs)) -> Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs):
+  h: Gf.Rested(k, N.Prog.two(g), tn, Bool.not(c), p, id, v, vs, bs)) -> Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs, Some{cl}, cs):
   match h:
     case Tuple{+rv, Tuple{+c2, Tuple{+m, +at}}}:
       mid(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, tn, p, rv, v, id, t, c2, ro, sm, hl, tw, ep, kn, rs, ks, dc, hp, vw, s0, nt, lk, op, Gt.mid(N.Prog.two(g), 1n+k, id, Bool.not(c), bs, c2, m), at)
 
 # LEMMA
 def done(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +tn: U32, +v: Mm.Buffers, +p: U32, +f: U32, +w: U32, +bw: U32, +xs: Xs(), +i: Nat, +id: Nat, +sa: U32, +lf: Bool, +t: U32, +y: U32, +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +hl: Gc.Le(2n+k, 64n), +tw: Sv.Twin(cs, bs), +ep: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +kn: La.Known(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{vs, bs}), +rs: Ag.Still(G.Group.slice(Ma.Machine.resume(G.V(G.Turns()))), Gr.U(1n+k), vs, bs),
-  +s0: S.Control.is(v, 0, 0), ba: Lj.Base(g, c, e, k, cl, cs, tn, vs, bs, v, p, f, w, bw, xs, i, id), +hs: {Me.Read(v, 0, G.Reg.start()) == Some{sa} : Mu()}, +rc: Lx.Record(cs, id, Bool.not(c), y, lf, t), +hq: {(Et.Here(Gr.U(1n+k), w) && lf) == True{} : Bool}, op: Kept(g, q, s, c, e, wd, d, k, w0, most, a, j, us, cl, cs, bs, id, v)) -> Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs):
+  +s0: S.Control.is(v, 0, 0), ba: Lj.Base(g, c, e, k, cl, cs, tn, vs, bs, v, p, f, w, bw, xs, i, id), +hs: {Me.Read(v, 0, G.Reg.start()) == Some{sa} : Mu()}, +rc: Lx.Record(cs, id, Bool.not(c), y, lf, t), +hq: {(Et.Here(Gr.U(1n+k), w) && lf) == True{} : Bool}, op: Kept(g, q, s, c, e, wd, d, k, w0, most, a, j, us, cl, cs, bs, id, v)) -> Done(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs, Some{cl}, cs):
   match ba:
     case Tuple{+ks, Tuple{+dc, Tuple{Tuple{+hp, +ff}, Tuple{+bo, Tuple{+vw, Tuple{Tuple{Tuple{+h8, +lk}, +le}, +st}}}}}}:
       found(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, tn, p, v, id, t, ro, sm, hl, tw, ep, kn, rs, ks, dc, hp, vw, s0, later(Bool.not(c), cs, id, y, lf, t, rc), lk, op,
         Gf.rested(k, N.Prog.two(g), tn, Bool.not(c), p, f, w, i, id, bw, e, xs, sa, lf, t, y, vs, bs, cs, v, N.Prog.layout(g), cl, ks, dc, (hp, ff), bo, hs, (vw, (((h8, lk), le), st)), rc, Wd.vars(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), vs, bs, kn), hq))
 
 # LEMMA
-def run(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, d: Done(h, vs, bs), +y: Me.St, +e: {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Out()}, +q: Bool, +v: La.Var(y, Ma.Run(), Me.Bit(q))) -> Ll.Now(q, h, y):
+def run(+h: La.Here, +wc: Wz.Cells(), +u0: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, d: Done(h, vs, bs, wc, u0), +y: Me.St, +e: {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Out()}, +q: Bool, +v: La.Var(y, Ma.Run(), Me.Bit(q))) -> Ll.Now(q, h, y, wc, u0):
   match d:
     case Tuple{+zs, Tuple{+c2, Tuple{Tuple{+go, +r0}, w}}}:
-      Gn.ended(h, La.Here.n(h), vs, bs, zs, c2, y, q, go, r0, e, v, w)
+      Gn.ended(h, wc, u0, La.Here.n(h), vs, bs, zs, c2, y, q, go, r0, e, v, w)

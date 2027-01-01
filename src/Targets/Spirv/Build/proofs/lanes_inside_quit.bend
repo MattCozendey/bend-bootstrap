@@ -77,7 +77,7 @@ def quit.end(+n: U32, +vs: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +
   +x = {Me.St{vs, bs} : Me.St}
   +z = {Me.St{ws, cs} : Me.St}
   +lz = {(%V.from(G.Group.pass(), n, x, z, x, e) : Tl.Long(_); Tl.len(G.Group.pass(), n, x, l)) : Tl.Long(Me.St{ws, cs})}
-  +no = sure(L.Is(G.V(G.Fail()), n, L.From(L.Does(G.Group.pass(), n, x), x)), L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x)), mu)
+  +no = sure(L.Is(G.V(G.Fail()), n, L.From(L.Does(G.Group.pass(), n, x), x)), L.Deed.ran(n, L.Does(L.Fetch.code(), n, x)), mu)
   K.ft(Empty, Equal.trans(Bool, True{}, L.Is(G.V(G.Fail()), n, z), False{}, Equal.sym(Bool, L.Is(G.V(G.Fail()), n, z), True{}, V.said(G.V(G.Fail()), n, ws, y, cs, start, size, 1, lz, {==}, se, hf)),
     (%V.from(G.Group.pass(), n, x, z, x, e) : No(L.Is(G.V(G.Fail()), n, _)); no)))
 

@@ -11,6 +11,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../Machine/group.bend as G
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ./lanes_after_at.bend as At
 import ./lanes_boots.bend as Bo
 import ./lanes_give.bend as Gv
 import ./lanes_gives_host.bend as Ho
@@ -22,6 +23,7 @@ import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 import ./lanes_rests_went.bend as Wn
 import ./lanes_state.bend as S
+import ./lanes_stay_ways.bend as Wy
 import ./lanes_turned.bend as T
 import ./lanes_waits_open.bend as O
 import ./lanes_went.bend as We
@@ -79,19 +81,19 @@ def give.once(a: S.All, +k: Nat, +n: Nat, h: S.All.once(a)) -> S.All.once(Gv.All
     case S.All{+ts, +ss, +ck} h:
       Gv.once(ts, ss, ck, k, n, h)
 
-def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +b: S.All, +w: Mm.Buffers, m: N.Means(O.T(g, q, s, c, e, wd), b), fa: La.Open.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, b, w), fi: M.Fits(d, N.Prog.two(g), wd, w), nr: We.Near(most, j), l: Left(g, q, s, c, e, wd, k, most, a, j, us, b, w)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
+def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +b: S.All, +w: Mm.Buffers, +cl: S.Cells, +cs: Mm.Buffers, +c2: At.Cells(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, b, j, w), m: N.Means(O.T(g, q, s, c, e, wd), b), fa: La.Open.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, b, w), fi: M.Fits(d, N.Prog.two(g), wd, w), nr: We.Near(most, j), l: Left(g, q, s, c, e, wd, k, most, a, j, us, b, w)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w):
   match l:
     case Tuple{sz, we}:
-      (b, (j, (m, (fa, (fi, (sz, ((nr, Unit{}), we)))))))
+      (b, (j, (m, ((fa, (fi, (sz, ((nr, Unit{}), we)))), c2))))
 
 # LEMMA. n: how many of its offers are given. rs, ls: what it wrote
 def opens(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +rs: Re.Recs(), +ls: List<&2, U32>, +cl: S.Cells, +n: Nat, +w: Mm.Buffers, +kp: Ho.Kp(g, k, rs, ls, cl, cs, w), +on: S.All.once(a), +lo: Gw.Losts(S.Tasks.wants(N.All.tasks(Gv.All.give(1n+k, n, a))), cs, w),
-  +ep: N.Lane.link(w, N.Prog.two(g), 1n+k, G.At.epoch(), e), +st: O.Kinds(g, q, s, c, e, wd, k, w0, B(k, n, a), j, w), m: N.Means(O.T(g, q, s, c, e, wd), a), h: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
+  +ep: N.Lane.link(w, N.Prog.two(g), 1n+k, G.At.epoch(), e), +ds: S.Cells, +st: O.Kinds(g, q, s, c, e, wd, k, w0, B(k, n, a), j, w, ds), +mc: Wy.Moved(Some{cl}, Some{ds}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), cs), m: N.Means(O.T(g, q, s, c, e, wd), a), h: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w):
   match h:
     case Tuple{Tuple{_, +h0}, Tuple{+fi, Tuple{+tw, Tuple{_, Tuple{_, Tuple{+nr, Tuple{+si, Tuple{+ld, Tuple{+qs, +ak}}}}}}}}}:
       +two = N.Prog.two(g)
       +t = {O.T(g, q, s, c, e, wd) : N.Turn}
       +a1 = {Gv.All.give(1n+k, n, a) : S.All}
-      join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, B(k, n, a), w, T.means(t, a1, 1n+k, Gv.means(t, a, 1n+k, n, m)),
-        ((st, (Ho.question(g, k, rs, ls, cl, cs, w, kp, qs), asks(N.Stuck(g, s), two, a1, 1n+k, w, O.asks(N.Stuck(g, s), two, a, k, n, w, Ho.asks(N.Stuck(g, s), a, g, k, rs, ls, cl, cs, w, kp, ak))))), (ep, (h0, Ho.loaded(g, q, s, Me.Bit(c), e, wd, k, rs, ls, cl, cs, w, kp, ld)))),
+      join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, B(k, n, a), w, cl, cs, (Some{ds}, ((st, mc), At.leaves(a, cl, 1n+k, n))), T.means(t, a1, 1n+k, Gv.means(t, a, 1n+k, n, m)),
+        ((O.kinds(g, q, s, c, e, wd, k, w0, B(k, n, a), j, w, ds, st), (Ho.question(g, k, rs, ls, cl, cs, w, kp, qs), asks(N.Stuck(g, s), two, a1, 1n+k, w, O.asks(N.Stuck(g, s), two, a, k, n, w, Ho.asks(N.Stuck(g, s), a, g, k, rs, ls, cl, cs, w, kp, ak))))), (ep, (h0, Ho.loaded(g, q, s, Me.Bit(c), e, wd, k, rs, ls, cl, cs, w, kp, ld)))),
         Ho.fits(d, g, wd, k, rs, ls, cl, cs, w, kp, O.fits.cs(d, two, wd, bs, cs, tw, fi)), nr, went(g, q, s, c, e, wd, k, most, a, j, us, rs, ls, cl, a1, cs, w, kp, give.once(a, 1n+k, n, on), lo, since(g, q, s, c, e, wd, d, k, w0, most, a, j, us, n, cs, on, si)))

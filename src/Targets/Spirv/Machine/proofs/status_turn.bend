@@ -585,7 +585,7 @@ def or.no(a: Bool, +b: Bool, h: Yes(Bool.not(a || b))) -> {a == False{} : Bool}:
 
 # no turn writes the word 1
 def not.one(+v: U32, +two: U32, h: Yes(Ls.Touch.may(two, T.Touch{True{}, 0, v}))) -> {U32.is_eq(1, v) == False{} : Bool}:
-  or.no(U32.is_eq(1, v), Ls.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], v), K.and.l(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], v)), U32.is_lt(v, 128) || U32.is_lt(v, Ls.End(two)), h))
+  or.no(U32.is_eq(1, v), Ls.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], v), K.and.l(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], v)), U32.is_lt(v, 128) || U32.is_lt(v, Ls.End(two)), h))
 
 def not.zero(c: Bool, +v: U32, e: {U32.is_eq(0, v) == c : Bool}, h: {U32.is_eq(1, U32.add(v, 1)) == False{} : Bool}) -> {c == False{} : Bool}:
   match c:

@@ -23,21 +23,32 @@ import ./lanes_main_proof.bend as Mp
 import ./lanes_main_stay.bend as St
 import ./lanes_stay_one.bend as So
 import ./lanes_lane.bend as L
+import ./lanes_lane_proof.bend as Lj
+import ./lanes_inside_law.bend as I
+import ./lanes_means_two.bend as Mt
+import ./lanes_stay_ways.bend as Wy
+import ./lanes_null_chain.bend as Ch
+import ./lanes_null_agree.bend as Ag
+import ./lanes_stay_laws.bend as Ws
 import ./lanes_stay_lane.bend as Sl
 
 def Mst() -> Data:
   Maybe<&2, Me.St>
 
-# What a lane knows when it begins: the state at the start of the dispatch, its deal ds, and that the lanes before it stayed in it. zs: what the deal gives this lane
-def Seen(-Of: So.Rel()) -> Sl.Known():
-  h => +zs => Hp.Ex(S.All, a => Hp.Ex(Mm.Buffers, bs => Hp.Ex(D.Deals(), ds => Gc.And({zs == D.Zones(L.Here.l(h), ds) : Zo.Zones()}, Gc.And(So.Start(L.Here.t(h), L.Here.d(h), L.Here.w0(h), a, bs, ds, Of), So.Past(L.Here.l(h), L.Here.d(h), ds, bs, L.Here.bs(h)))))))
+# The laws that one lane needs: that it stays in its zones, in a state in which no lane before it had a turn (One.law of ./lanes_stay_lane.bend), that it gives the state behind it from the real one (Lane.law of ./lanes_lane.bend),
+# and those that give the next state without turns
+def One(-Of: So.Rel()) -> Type:
+  Sl.One.law(Ws.Seen(Of)) & L.Lane.law() & Wy.Start.law() & (@+q: L.Way -> Wy.Way.at(q)) & (@+l: Nat -> Ag.Kepts(l, Of))
+
+def Rights(+t: N.Turn, +d: M.Disp) -> Type:
+  L.Rights(3n+M.Disp.k(d), t) & L.Rights(4n+M.Disp.k(d), t)
 
 def Ones(n: Nat, +t: N.Turn, +d: M.Disp, -Of: So.Rel()) -> Type:
   match n:
     case 0n:
       Unit
     case 1n+p:
-      (Sl.One.law(Seen(Of)) & L.Rights(3n+M.Disp.k(d), t)) & Ones(p, t, d, Of)
+      (One(Of) & Rights(t, d)) & Ones(p, t, d, Of)
 
 # The lanes that take part
 # ------------------------
@@ -74,6 +85,69 @@ def gone.more(+p: Nat, +l: Nat, +q: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +most
   (+v, ((+r, s), (+b, (+n, (z, m2))))) = h
   (v, ((Tl.bind.some(M.Run(d, l, u), x, y => Mp.Runs(Nat.add(p, q), 1n+l, d, T.St.buffers(y)), Some{v}, e, r), So.stays.more(Nat.add(p, q), l, d, ds, u, x, e, i, s)), (b, (n, (z, We.after(Nat.is_eq(l, 0n), First(p, 1n+l), t, We.Seen(M.Turn.two(t), a, now(t, l, u)), We.Left(most, j), now(t, l, u), We.Seen(M.Turn.two(t), c, T.St.buffers(x)), We.Left(most, k), T.St.buffers(x), We.Seen(M.Turn.two(t), b, now(t, M.Turn.w(t), v)), We.Left(most, n), now(t, M.Turn.w(t), v), m, m2))))))
 
+# The state beside, in which no lane had a turn
+# ---------------------------------------------
+
+def Stood(-Of: So.Rel(), +h: L.Here, +ds: D.Deals(), +bs: Mm.Buffers) -> Data:
+  Hp.Ex(L.Here, h0 => Hp.Ex(Maybe<&2, S.Cells>, c0 => Hp.Ex(Maybe<&2, S.Cells>, w => Gc.And(Gc.And({L.Here.bs(h0) == bs : Mm.Buffers}, L.Bounds(h)), Gc.And(Gc.And(Ag.Root(Of, h0, c0, ds), Ch.Chain(L.Here.l(h), h0, c0, h, w)), Ch.Stands(w, h))))))
+
+def Beside(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers) -> Type:
+  Sigma<&2, &1, S.All, a => Sigma<&2, &1, N.Far, j => Sigma<&2, &1, Mm.Buffers, v => N.Means(t, a) & Stood(Of, here(t, d, l, w0, most, a, j, v), ds, bs)>>>
+
+def first.cells(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +ds: D.Deals(), +bs: Mm.Buffers, +s: So.Start(t, d, w0, a, bs, ds, Of), +f: Mp.Fits(t, d, bs), +y: M.Answered(M.Turn.two(t), bs), +ne: We.Near(most, j), +bo: L.Bounds(here(t, d, 0n, w0, most, a, j, bs)), m: Wy.Mid.any(Some{j}, t, 0n, w0, a, now(t, 0n, bs))) -> Stood(Of, here(t, d, 0n, w0, most, a, j, bs), ds, bs):
+  match m:
+    case Tuple{+w, +mi}:
+      +h = {here(t, d, 0n, w0, most, a, j, bs) : L.Here}
+      +st = {((mi, ne), (f, Inr{y})) : Ch.Stands(w, h)}
+      (h, (w, (w, (({==}, bo), (((({==}, s), st), ({==}, {==})), st)))))
+
+def beside.first(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +ds: D.Deals(), +bs: Mm.Buffers, +s: So.Start(t, d, w0, a, bs, ds, Of), +y: M.Answered(M.Turn.two(t), bs), +bo: L.Bounds(here(t, d, 0n, w0, most, a, j, bs)), h: At(t, d, 0n, w0, most, a, j, bs)) -> Beside(Of, t, d, 0n, w0, most, ds, bs):
+  match h:
+    case Tuple{me, Tuple{+w, Tuple{+f, +ne}}}:
+      (a, (j, (bs, (me, first.cells(Of, t, d, w0, most, a, j, ds, bs, s, f, y, ne, bo, Wy.any(Some{j}, t, 0n, w0, a, now(t, 0n, bs), w))))))
+
+def ran(+h: L.Here, +zs: Zo.Zones(), w: Sl.Whole(h, zs)) -> Ag.Ran(h, zs):
+  match w:
+    case Tuple{Tuple{+x, Tuple{+e, _}}, +i}:
+      ((x, e), i)
+
+def before(+h: L.Here, +w: Maybe<&2, S.Cells>, me: N.Means(L.Here.t(h), L.Here.a(h)), b: Wy.Before(w, h)) -> L.Before(h, L.Here.bs(h)):
+  match b:
+    case Tuple{mi, ne}:
+      (me, (Wy.within(w, Some{L.Here.j(h)}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), L.Here.a(h), N.Now(L.Here.l(h), L.Here.two(h), L.Here.bs(h)), mi), ne))
+
+def null.ran(+h: L.Here, +zs: Zo.Zones(), -Of: So.Rel(), one: Sl.One.law(Ws.Seen(Of)), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +le: I.Wide(h), +w: Maybe<&2, S.Cells>, +sw: Ws.Saw(Of, h, zs), me: N.Means(L.Here.t(h), L.Here.a(h)), s: Ch.Stands(w, h)) -> Ag.Ran(h, zs):
+  match s:
+    case Tuple{b, Tuple{+f, +y}}:
+      ran(h, zs, one(h)(zs)(rights)(le)(f)(y)(sw)(before(h, w, me, b)))
+
+def beside.next(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +v: Mm.Buffers, +ds: D.Deals(), +bs: Mm.Buffers, +h0: L.Here, +c0: Maybe<&2, S.Cells>, +w: Maybe<&2, S.Cells>, +e: {L.Here.bs(h0) == bs : Mm.Buffers}, +bo: L.Bounds(here(t, d, l, w0, most, a, j, v)), +r: Ag.Root(Of, h0, c0, ds), +c: Ch.Chain(l, h0, c0, here(t, d, l, w0, most, a, j, v), w), +st: Ch.Stands(w, here(t, d, l, w0, most, a, j, v)), +le: Gc.Le(1n+l, M.Turn.w(t)),
+  g: Ch.Step(here(t, d, l, w0, most, a, j, v), w)) -> Beside(Of, t, d, 1n+l, w0, most, ds, bs):
+  match g:
+    case Tuple{+u, Tuple{+b, Tuple{+i, Tuple{+n, Tuple{me, Tuple{+did, +st2}}}}}}:
+      (b, (i, (n, (me, (h0, (c0, (u, ((e, bo), ((r, Ch.more(h0, c0, here(t, d, l, w0, most, a, j, v), w, u, b, i, n, st, le, did, c)), st2)))))))))
+
+# the touches of the lane l in the real buffers u, and the next state beside
+def Both(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers) -> Type:
+  Zo.Inside(So.Touched(d, l, u), D.Zones(l, ds)) & Beside(Of, t, d, 1n+l, w0, most, ds, bs)
+
+def both.of(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +v: Mm.Buffers, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers, one: Sl.One.law(Ws.Seen(Of)), start: Wy.Start.law(), way: @+q: L.Way -> Wy.Way.at(q), kept: Ag.Kepts(l, Of), rights: L.Rights(3n+M.Disp.k(d), t), right: M.Right(t), +le: Gc.Le(1n+l, M.Turn.w(t)), +past: So.Past(l, d, ds, bs, u),
+  me: N.Means(t, a) & N.Means(t, a), k: Stood(Of, here(t, d, l, w0, most, a, j, v), ds, bs)) -> Both(Of, t, d, l, w0, most, ds, bs, u):
+  match me k:
+    case Tuple{m1, m2} Tuple{+h0, Tuple{+c0, Tuple{+w, Tuple{Tuple{+e, +bo}, Tuple{Tuple{+r, +c}, +st}}}}}:
+      +h = {here(t, d, l, w0, most, a, j, v) : L.Here}
+      +kn = {((r, c), (st, le)) : Ag.Knows(Of, h0, c0, ds, h, w)}
+      (Ag.real(Of, h0, c0, ds, h, w, kn, kept, u, (%Equal.sym(Mm.Buffers, L.Here.bs(h0), bs, e) : So.Past(l, d, ds, _, u); past), null.ran(h, D.Zones(l, ds), Of, one, rights, le, w, (h0, (c0, (ds, (w, ({==}, (kn, bo)))))), m1, st)),
+        beside.next(Of, t, d, l, w0, most, a, j, v, ds, bs, h0, c0, w, e, bo, r, c, st, le, Ch.step(h, w, start, way, right, le, m2, st)))
+
+def both(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers, one: Sl.One.law(Ws.Seen(Of)), start: Wy.Start.law(), way: @+q: L.Way -> Wy.Way.at(q), kept: Ag.Kepts(l, Of), rights: L.Rights(3n+M.Disp.k(d), t), right: M.Right(t), +le: Gc.Le(1n+l, M.Turn.w(t)), +past: So.Past(l, d, ds, bs, u), b: Beside(Of, t, d, l, w0, most, ds, bs)) -> Both(Of, t, d, l, w0, most, ds, bs, u):
+  match b:
+    case Tuple{+a, Tuple{+j, Tuple{+v, Tuple{me, +k}}}}:
+      both.of(Of, t, d, l, w0, most, a, j, v, ds, bs, u, one, start, way, kept, rights, right, le, past, Mt.means(t, a, me), k)
+
+# The walk
+# --------
+
 def Go(+p: Nat, +l: Nat, +q: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers) -> Type:
   @+c: S.All -> @+k: N.Far -> @+v: Mm.Buffers -> So.Past(1n+l, d, ds, bs, v) -> At(t, d, 1n+l, w0, most, c, k, v) -> Gone(p, 1n+l, q, t, d, w0, most, ds, c, k, v)
 
@@ -86,16 +160,43 @@ def lane(+p: Nat, +l: Nat, +q: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat
   ((+x, (+e, r)), +i) = h
   lane.of(p, l, q, t, d, w0, most, ds, bs, a, j, u, past, x, e, i, (%Sq.buffers.of(x) : L.After(here(t, d, l, w0, most, a, j, u), _); r), go)
 
+# the rest of the dispatch, when the lane l has ended
+def Rest(+p: Nat, +l: Nat, +q: Nat, -Of: So.Rel(), +t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers) -> Type:
+  Beside(Of, t, d, 1n+l, w0, most, ds, bs) -> Go(p, l, q, t, d, w0, most, ds, bs)
+
+def one.more(+p: Nat, +l: Nat, +q: Nat, -Of: So.Rel(), +t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +a: S.All, +j: N.Far, +u: Mm.Buffers, +past: So.Past(l, d, ds, bs, u), w: Lj.Whole(here(t, d, l, w0, most, a, j, u)), b: Both(Of, t, d, l, w0, most, ds, bs, u), rest: Rest(p, l, q, Of, t, d, w0, most, ds, bs)) -> Gone(1n+p, l, q, t, d, w0, most, ds, a, j, u):
+  match b:
+    case Tuple{+i, next}:
+      lane(p, l, q, t, d, w0, most, ds, bs, a, j, u, past, (w, i), rest(next))
+
+def one.lane(+p: Nat, +l: Nat, +q: Nat, -Of: So.Rel(), +t: N.Turn, +d: M.Disp, o: One(Of), rights: Rights(t, d), +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +a: S.All, +j: N.Far, +u: Mm.Buffers, +le: Gc.Le(1n+l, M.Turn.w(t)), +bo: L.Bounds(here(t, d, l, w0, most, a, j, u)), +y: M.Ready(l, M.Turn.two(t), u), +past: So.Past(l, d, ds, bs, u), b: Beside(Of, t, d, l, w0, most, ds, bs), h: At(t, d, l, w0, most, a, j, u), rest: Rest(p, l, q, Of, t, d, w0, most, ds, bs)) -> Gone(1n+p, l, q, t, d, w0, most, ds, a, j, u):
+  match o rights h:
+    case Tuple{one, Tuple{real, Tuple{start, Tuple{way, kept}}}} Tuple{r1, Tuple{right, r2}} Tuple{means, Tuple{+w, Tuple{+f, +si}}}:
+      one.more(p, l, q, Of, t, d, w0, most, ds, bs, a, j, u, past, real(here(t, d, l, w0, most, a, j, u))(r1)(le)(bo)(f)(y)((means, (w, si))), both(Of, t, d, l, w0, most, ds, bs, u, one, start, way, kept(l), r2, right, le, past, b), rest)
+
 # LEMMA: p lanes from l on have their turn, then q lanes take no part
 def walk(p: Nat, +q: Nat, -Of: So.Rel(), +t: N.Turn, +d: M.Disp, ones: Ones(p, t, d, Of), rests: M.Rest.laws(q), rests2: M.Rest.laws(q), outs: So.Outs(q, Of), +l: Nat, +w0: Nat, +most: Nat, +a0: S.All, +ds: D.Deals(), +bs: Mm.Buffers, +a: S.All, +j: N.Far, +u: Mm.Buffers, +e: {Nat.add(p, l) == M.Turn.w(t) : Nat},
-  +n: {Nat.add(q, M.Turn.w(t)) == M.Disp.n(d) : Nat}, +s: So.Start(t, d, w0, a0, bs, ds, Of), +past: So.Past(l, d, ds, bs, u), +y: M.Ready(l, M.Turn.two(t), u), h: At(t, d, l, w0, most, a, j, u)) -> Gone(p, l, q, t, d, w0, most, ds, a, j, u):
+  +n: {Nat.add(q, M.Turn.w(t)) == M.Disp.n(d) : Nat}, +s: So.Start(t, d, w0, a0, bs, ds, Of), +past: So.Past(l, d, ds, bs, u), +y: M.Ready(l, M.Turn.two(t), u), +bo: L.Bounds(here(t, d, 0n, w0, most, a0, j, bs)), b: Beside(Of, t, d, l, w0, most, ds, bs), h: At(t, d, l, w0, most, a, j, u)) -> Gone(p, l, q, t, d, w0, most, ds, a, j, u):
   match p ones h:
     case 0n _ Tuple{means, Tuple{+w, Tuple{+f, +si}}}:
       %Equal.sym(Nat, l, M.Turn.w(t), e) : Gone(0n, _, q, t, d, w0, most, ds, a, j, u)
       (u, ((Mp.rest(q, rests, t, d, M.Turn.w(t), u, K.le.refl(M.Turn.w(t)), n, f), So.out(q, rests2, Of, outs, t, d, M.Turn.w(t), w0, a0, bs, u, ds, K.le.refl(M.Turn.w(t)), n, s, f)), (a, (j, ((means, ((%e : N.Within.far(Some{j}, t, _, w0, a, now(t, _, u)); w), (f, si))), (Nil{}, ({==}, ({==}, ({==}, {==})))))))))
-    case 1n++p1 Tuple{Tuple{one, right}, more} Tuple{means, Tuple{+w, Tuple{+f, +si}}}:
-      lane(p1, l, q, t, d, w0, most, ds, bs, a, j, u, past, one(here(t, d, l, w0, most, a, j, u))(D.Zones(l, ds))(right)(Mp.next.le(p1, l, M.Turn.w(t), e))(f)(y)((a0, (bs, (ds, ({==}, (s, past))))))((means, (w, si))),
-        c => k => v => pv => z => walk(p1, q, Of, t, d, more, rests, rests2, outs, 1n+l, w0, most, a0, ds, bs, c, k, v, Mp.next.sum(p1, l, M.Turn.w(t), e), n, s, pv, Inl{K.le.both(0n, l, K.le.of_zero(l))}, z))
+    case 1n++p1 Tuple{Tuple{one, rights}, more} h:
+      one.lane(p1, l, q, Of, t, d, one, rights, w0, most, ds, bs, a, j, u, Mp.next.le(p1, l, M.Turn.w(t), e), bo, y, past, b, h,
+        b2 => c => k => v => pv => z => walk(p1, q, Of, t, d, more, rests, rests2, outs, 1n+l, w0, most, a0, ds, bs, c, k, v, Mp.next.sum(p1, l, M.Turn.w(t), e), n, s, pv, Inl{K.le.both(0n, l, K.le.of_zero(l))}, bo, b2, z))
+
+def begins(+q: Nat, -Of: So.Rel(), +t: N.Turn, +d: M.Disp, ones: Ones(M.Turn.w(t), t, d, Of), rests: M.Rest.laws(q), rests2: M.Rest.laws(q), outs: So.Outs(q, Of), +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +a: S.All, +j: N.Far, +e: {Nat.add(M.Turn.w(t), 0n) == M.Turn.w(t) : Nat}, +n: {Nat.add(q, M.Turn.w(t)) == M.Disp.n(d) : Nat}, +s: So.Start(t, d, w0, a, bs, ds, Of), +y: M.Answered(M.Turn.two(t), bs), +bo: L.Bounds(here(t, d, 0n, w0, most, a, j, bs)),
+  m: N.Means(t, a) & N.Means(t, a), +k: Gc.And(N.Within.far(Some{j}, t, 0n, w0, a, now(t, 0n, bs)), Gc.And(Mp.Fits(t, d, bs), We.Near(most, j)))) -> Gone(M.Turn.w(t), 0n, q, t, d, w0, most, ds, a, j, bs):
+  match m:
+    case Tuple{m1, m2}:
+      walk(M.Turn.w(t), q, Of, t, d, ones, rests, rests2, outs, 0n, w0, most, a, ds, bs, a, j, bs, e, n, s, {==}, Inr{y}, bo, beside.first(Of, t, d, w0, most, a, j, ds, bs, s, y, bo, (m1, k)), (m2, k))
+
+# LEMMA: the walk from the start
+def walks(+q: Nat, -Of: So.Rel(), +t: N.Turn, +d: M.Disp, ones: Ones(M.Turn.w(t), t, d, Of), rests: M.Rest.laws(q), rests2: M.Rest.laws(q), outs: So.Outs(q, Of), +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +a: S.All, +j: N.Far, +e: {Nat.add(M.Turn.w(t), 0n) == M.Turn.w(t) : Nat}, +n: {Nat.add(q, M.Turn.w(t)) == M.Disp.n(d) : Nat}, +s: So.Start(t, d, w0, a, bs, ds, Of), +y: M.Answered(M.Turn.two(t), bs), +bo: L.Bounds(here(t, d, 0n, w0, most, a, j, bs)), h: At(t, d, 0n, w0, most, a, j, bs)) ->
+  Gone(M.Turn.w(t), 0n, q, t, d, w0, most, ds, a, j, bs):
+  match h:
+    case Tuple{me, +k}:
+      begins(q, Of, t, d, ones, rests, rests2, outs, w0, most, ds, bs, a, j, e, n, s, y, bo, Mt.means(t, a, me), k)
 
 # The dispatch
 # ------------
