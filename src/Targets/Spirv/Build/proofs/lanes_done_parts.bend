@@ -56,6 +56,10 @@ import ./lanes_done_steps.bend as Dn
 import ./lanes_follow.bend as Fo
 import ./lanes_link.bend as Ln
 import ./lanes_now.bend as N
+import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/ks.bend as Ks
+import ./lanes_jumps.bend as Ju
+import ./lanes_learn_deed.bend as Ld
 import ./lanes_says.bend as Sy
 import ./lanes_solo_call.bend as Ca
 import ./lanes_state.bend as S
@@ -99,13 +103,32 @@ def Before(as: Tr.Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers) -> Data:
 def Both(+v: Mm.Buffers) -> Data:
   Gc.And(N.Counted(v), Wy.Count.true(v, 38, 2))
 
-# as Counted of ./lanes_ways.bend, for both words
-def Counted(as: Tr.Acts(), +waits: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+def Cpu.sp(d: S.Cpu) -> U32:
+  match d:
+    case S.Cpu{_, _, _, sp, _}:
+      sp
+
+# The module of many lanes may take over on the way. Then the first lane looks for forks at its first jump with a frame at the depth 1 (Learn of ../../Machine/group.bend), and the word of the cap changes there. A collection that comes later would read it.
+# Plain: the turn from d and v is no such jump. It is no jump at the depth 1 and no goto, as Inside of ./lanes_hops.bend says; or the last word that it gives to the function is no frame
+def Plain(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Gc.Alt({Qr.Hop.at(Qr.Hop.one(Some{Cpu.sp(d)}), v, Some{Sy.Cpu.pc(d)}) == False{} : Bool},
+    Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v), {Ju.Jump.is_frame(Ld.High(xs)) == False{} : Bool})))))
+
+# each turn is plain, but the jump to the first call of a turn
+def Jumps(a: Tr.Act, +call: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
+  match a:
+    case Tr.Act.turn{}:
+      Gc.Alt(Plain(N.Prog.two(g), d, v), Gc.And({call == True{} : Bool}, {N.Enters(g, d1) == True{} : Bool}))
+    case _:
+      Unit
+
+# as Counted of ./lanes_ways.bend, for both words, and of the jumps
+def Counted(as: Tr.Acts(), +call: Bool, +waits: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
       Unit
     case Con{+a, +rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Hp.Ex(Bool, b => Gc.And(Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Sy.Waits(a, waits, v, u, b)), Gc.And(Wy.Looks(a, two, d, v), Gc.And(Bool.pick(Data, b, Unit, Both(u)), Counted(rest, b, two, d1, u))))))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Hp.Ex(Bool, b => Gc.And(Gc.And(Tr.Step(a, N.Prog.two(g), d, v, d1, u, gs), Sy.Waits(a, waits, v, u, b)), Gc.And(Gc.And(Wy.Looks(a, N.Prog.two(g), d, v), Jumps(a, call, g, d, v, d1)), Gc.And(Bool.pick(Data, b, Unit, Both(u)), Counted(rest, call, b, g, d1, u))))))))
 
 # The two words of the memory that the start of a dispatch writes: how many frames the lane watches, which is 0, and the spare word. Each question for pages needs them too (Count.zero of ./lanes_boots.bend)
 def Two(+y: Rt.Layout) -> List<&2, Gc.Spot>:
@@ -118,7 +141,7 @@ def Way(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +waits: Bool, +z: X.Fixe
   +two = {N.Prog.two(g) : Nat}
   @+group: Bool -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Tr.Track(as, two, d, v, zh, vh, hh) -> Sy.Hosted(as, waits, 0n, two, d, v) -> Wy.Single(as) -> Bool.pick(Data, Free(z), Wy.Gives(as, X.Fixed.most(z), two, d, v), Unit) ->
     Sigma<Tr.Acts(), bs => Sigma<S.Cpu, e => Sigma<Mm.Buffers, u => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), n), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, two, zh, vh))), Gc.And(Tr.Track(bs, two, d, v, e, u, Nil{}), Gc.And(Bool.pick(Data, call, Before(bs, g, d, v), Unit),
-      Gc.And(Counted(bs, waits, two, d, v), Hp.Ex(Ck.Rule, q => Sy.Says(bs, List.length(&2, Tr.Act, as), waits, q, Two(N.Prog.layout(g)), two, d, v)))))) & P(e)(u)>>>
+      Gc.And(Counted(bs, call, waits, g, d, v), Hp.Ex(Ck.Rule, q => Sy.Says(bs, List.length(&2, Tr.Act, as), waits, q, Two(N.Prog.layout(g)), two, d, v)))))) & P(e)(u)>>>
 
 # The places between the parts
 # ----------------------------
