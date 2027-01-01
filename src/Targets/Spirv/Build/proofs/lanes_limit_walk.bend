@@ -294,6 +294,11 @@ def lands(al: Alive.law(), +ks: List<&2, P.Stop>, +rest: Tr.Acts(), +a: Wk.Aim, 
       went(ks, a, ev, y, lq, z, d1, u, be, next(ks, a, I.Env.fs(ev), y, lq, Hs.Spot.stop(x, ev), Hs.Spot.stop(z, ev), c, K.p2.fst(Code.at(I.Env.fs(ev), Hs.Spot.stop(x, ev), c), Goes(I.Env.fs(ev), Hs.Spot.stop(x, ev), c, Hs.Spot.stop(z, ev)), k),
         K.p2.snd(Code.at(I.Env.fs(ev), Hs.Spot.stop(x, ev), c), Goes(I.Env.fs(ev), Hs.Spot.stop(x, ev), c, Hs.Spot.stop(z, ev)), k), floor(rest, a, q, ev, two, z, d1, u, h), w))
 
+def moves(+ks: List<&2, P.Stop>, +rest: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Hs.Spot, +z: Hs.Spot, +y: Rt.Layout, +lq: Gc.Lim, +c: Nt.Ins, +d1: S.Cpu, +u: Mm.Buffers, +k: Gc.And(Code.at(I.Env.fs(ev), Hs.Spot.stop(x, ev), c), Goes(I.Env.fs(ev), Hs.Spot.stop(x, ev), c, Hs.Spot.stop(z, ev))), h: Hs.Hops(rest, a, q, ev, two, z, d1, u),
+  w: Way(ks, a, I.Env.fs(ev), y, lq, Hs.Spot.stop(x, ev))) -> Next(ks, a, I.Env.fs(ev), y, lq, Hs.Spot.stop(z, ev)):
+  next(ks, a, I.Env.fs(ev), y, lq, Hs.Spot.stop(x, ev), Hs.Spot.stop(z, ev), c, K.p2.fst(Code.at(I.Env.fs(ev), Hs.Spot.stop(x, ev), c), Goes(I.Env.fs(ev), Hs.Spot.stop(x, ev), c, Hs.Spot.stop(z, ev)), k),
+    K.p2.snd(Code.at(I.Env.fs(ev), Hs.Spot.stop(x, ev), c), Goes(I.Env.fs(ev), Hs.Spot.stop(x, ev), c, Hs.Spot.stop(z, ev)), k), floor(rest, a, q, ev, two, z, d1, u, h), w)
+
 # the way goes on behind the acts
 def More(r: Tr.Acts(), all: Bool) -> Bool:
   match r all:
@@ -344,36 +349,90 @@ def arrived.to(+y: Rt.Layout, +lq: Gc.Lim, +ev: I.Env, +d: S.Cpu, +u: Mm.Buffers
   %Equal.sym(Mm.Buffers, vh, u, b) : Arrived(y, lq, ev, d, _)
   h
 
-def host.one(+a: Tr.Act, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +x: {d1 == e : S.Cpu}, +z: {u == y : Mm.Buffers}) -> Tr.One(d1, u, gs, e, y, gs):
-  (x, (z, {==}))
-
 def known(+d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, h: Gc.And({d1 == e : S.Cpu}, Gc.And({u == y : Mm.Buffers}, {gs == Nil{} : N.Halfs()}))) -> Tr.One(d1, u, gs, e, y, Nil{}):
   h
 
-def Is.nil(as: Tr.Acts()) -> Bool:
-  match as:
-    case Nil{}:
-      True{}
-    case Con{_, _}:
-      False{}
+# the end of the track, with its forks out of sight
+def Trk(+r: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
+  Hp.Ex(N.Halfs(), hh => Tr.Track(r, two, d, v, zh, vh, hh))
 
-def nil.is(-G: Tr.Acts() -> Type, as: Tr.Acts(), +e: {Is.nil(as) == True{} : Bool}, h: G(Nil{})) -> G(as):
-  match as e h:
-    case Nil{} _ h:
-      h
-    case Con{+a, +r} e _:
-      K.ff(G(Con{a, r}), e)
+# a step that is known
+def Kn(a: Tr.Act, +d: S.Cpu, +e: S.Cpu, +y: Mm.Buffers) -> Data:
+  match a:
+    case Tr.Act.turn{}:
+      Empty
+    case Tr.Act.host{+w}:
+      Gc.And({e == d : S.Cpu}, {y == w : Mm.Buffers})
+    case Tr.Act.bulk{+d3, +w}:
+      Gc.And({e == d3 : S.Cpu}, {y == w : Mm.Buffers})
 
-def bool.or(b: Bool) -> Gc.Alt({b == True{} : Bool}, {b == False{} : Bool}):
-  match b:
-    case True{}:
-      Inl{{==}}
-    case False{}:
-      Inr{{==}}
+def kn.step(a: Tr.Act, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, k: Kn(a, d, e, y), s: Tr.Step(a, two, d, v, d1, u, gs)) -> Tr.One(d1, u, gs, e, y, Nil{}):
+  match a k s:
+    case Tr.Act.turn{} k _:
+      Empty.absurd(Tr.One(d1, u, gs, e, y, Nil{}), k)
+    case Tr.Act.host{+w} Tuple{+a1, +b1} Tuple{Tuple{+a2, Tuple{+b2, c}}, _}:
+      (Equal.trans(S.Cpu, d1, d, e, a2, Equal.sym(S.Cpu, e, d, a1)), (Equal.trans(Mm.Buffers, u, w, y, b2, Equal.sym(Mm.Buffers, y, w, b1)), c))
+    case Tr.Act.bulk{+d3, +w} Tuple{+a1, +b1} Tuple{Tuple{+a2, Tuple{+b2, c}}, _}:
+      (Equal.trans(S.Cpu, d1, d3, e, a2, Equal.sym(S.Cpu, e, d3, a1)), (Equal.trans(Mm.Buffers, u, w, y, b2, Equal.sym(Mm.Buffers, y, w, b1)), c))
 
-def ends.rest(rest: Tr.Acts(), +no: {Is.nil(rest) == False{} : Bool}, h: {Tr.Ends.turn(Con{Tr.Act.turn{}, rest}) == True{} : Bool}) -> {Tr.Ends.turn(rest) == True{} : Bool}:
-  match rest no h:
-    case Nil{} no _:
-      K.ft({Tr.Ends.turn(Nil{}) == True{} : Bool}, no)
-    case Con{_, _} _ h:
-      h
+def trk.kn(+a: Tr.Act, +rest: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, k: Kn(a, d, e, y), t: Trk(Con{a, rest}, two, d, v, zh, vh)) -> Trk(rest, two, e, y, zh, vh):
+  (_, (+d1, (+u, (+gs, (+ks, (s, (_, t))))))) = t
+  (ks, track.to(rest, two, zh, vh, ks, d1, u, gs, e, y, Nil{}, kn.step(a, two, d, v, d1, u, gs, e, y, k, s), t))
+
+def clear.kn(+a: Tr.Act, +rest: Tr.Acts(), +all: Bool, +n: Lr.Nums, +fns: List<&2, Nt.Fn>, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, k: Kn(a, d, e, y), t: Wy.Clear(Con{a, rest}, all, n, fns, two, d, v)) -> Wy.Clear(rest, all, n, fns, two, e, y):
+  (+d1, (+u, (+gs, (s, (_, t))))) = t
+  clear.to(rest, all, n, fns, two, d1, u, gs, e, y, Nil{}, kn.step(a, two, d, v, d1, u, gs, e, y, k, s), t)
+
+def trk.turn(+rest: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, k: Hp.Ex(N.Halfs(), gs => Tr.Step(Tr.Act.turn{}, two, d, v, e, y, gs)), t: Trk(Con{Tr.Act.turn{}, rest}, two, d, v, zh, vh)) -> Trk(rest, two, e, y, zh, vh):
+  (+g2, k) = k
+  (_, (+d1, (+u, (+gs, (+ks, (s, (_, t))))))) = t
+  (ks, track.to(rest, two, zh, vh, ks, d1, u, gs, e, y, g2, Tr.step.one(Tr.Act.turn{}, two, d, v, d1, u, gs, e, y, g2, s, k), t))
+
+def clear.turn.on(+rest: Tr.Acts(), +all: Bool, +n: Lr.Nums, +fns: List<&2, Nt.Fn>, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, k: Hp.Ex(N.Halfs(), gs => Tr.Step(Tr.Act.turn{}, two, d, v, e, y, gs)), t: Wy.Clear(Con{Tr.Act.turn{}, rest}, all, n, fns, two, d, v)) ->
+  Gc.And(Wy.Clear.at(Tr.Act.turn{}, rest, all, n, fns, two, d, v, e), Wy.Clear(rest, all, n, fns, two, e, y)):
+  (+g2, k) = k
+  (+d1, (+u, (+gs, (s, (c, t))))) = t
+  +o = Tr.step.one(Tr.Act.turn{}, two, d, v, d1, u, gs, e, y, g2, s, k)
+  (at.to(rest, all, n, fns, two, d, v, d1, u, gs, e, y, g2, o, c), clear.to(rest, all, n, fns, two, d1, u, gs, e, y, g2, o, t))
+
+def clear.fst(+r: Tr.Acts(), +all: Bool, +n: Lr.Nums, +fns: List<&2, Nt.Fn>, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, h: Gc.And(Wy.Clear.at(Tr.Act.turn{}, r, all, n, fns, two, d, v, e), Wy.Clear(r, all, n, fns, two, e, y))) -> Wy.Clear.at(Tr.Act.turn{}, r, all, n, fns, two, d, v, e):
+  (a, _) = h
+  a
+
+def clear.snd(+r: Tr.Acts(), +all: Bool, +n: Lr.Nums, +fns: List<&2, Nt.Fn>, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, h: Gc.And(Wy.Clear.at(Tr.Act.turn{}, r, all, n, fns, two, d, v, e), Wy.Clear(r, all, n, fns, two, e, y))) -> Wy.Clear(r, all, n, fns, two, e, y):
+  (_, a) = h
+  a
+
+# the turn is the last one of the way
+def final(al: Alive.law(), +ks: List<&2, P.Stop>, +r: Tr.Acts(), +all: Bool, +fns: List<&2, Nt.Fn>, +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Hs.Spot, +y: Rt.Layout, +lq: Gc.Lim, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers,
+  +cm: S.Control.is(vh, 0, 0), +en: {Wy.Enters(I.Env.n(ev), fns, zh) == True{} : Bool}, +m: {More(r, all) == True{} : Bool}, +h: Turn(r, a, q, ev, two, x, d, v, d1, u), t: Trk(Nil{}, two, d1, u, zh, vh), cl: Wy.Clear.at(Tr.Act.turn{}, r, all, I.Env.n(ev), fns, two, d, v, d1), w: Way(ks, a, I.Env.fs(ev), y, lq, Hs.Spot.stop(x, ev))) -> Arrived(y, lq, ev, zh, vh):
+  (_, (+ed, (+eu, _))) = t
+  arrived.to(y, lq, ev, d1, u, zh, vh, ed, eu, lands(al, ks, r, a, q, ev, two, x, y, lq, d, v, d1, u, (%eu : S.Control.is(_, 0, 0); cm), back.of(I.Env.n(ev), fns, two, d, v, d1, (%ed : {Wy.Enters(I.Env.n(ev), fns, _) == True{} : Bool}; en), clear.turn(r, all, I.Env.n(ev), fns, two, d, v, d1, m, cl)),
+    turn.step(r, a, q, ev, two, x, d, v, d1, u, h), w, h))
+
+# LEMMA
+def walk(as: Tr.Acts(), al: Alive.law(), ks: List<&2, P.Stop>, +r: Tr.Acts(), +all: Bool, +fns: List<&2, Nt.Fn>, +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Hs.Spot, +y: Rt.Layout, +lq: Gc.Lim, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers,
+  +cm: S.Control.is(vh, 0, 0), +en: {Wy.Enters(I.Env.n(ev), fns, zh) == True{} : Bool}, +m: {More(r, all) == True{} : Bool}, +lt: {Tr.Ends.turn(as) == True{} : Bool}, +h: Hs.Hops(Tr.Join(as, r), a, q, ev, two, x, d, v), t: Trk(as, two, d, v, zh, vh), cl: Wy.Clear(Tr.Join(as, r), all, I.Env.n(ev), fns, two, d, v), w: Way(ks, a, I.Env.fs(ev), y, lq, Hs.Spot.stop(x, ev))) -> Arrived(y, lq, ev, zh, vh):
+  match as ks lt h w:
+    case Nil{} _ lt _ _:
+      K.ff(Arrived(y, lq, ev, zh, vh), lt)
+    case Con{Tr.Act.host{+w0}, +rest} +ks lt h w:
+      walk(rest, al, ks, r, all, fns, a, q, ev, two, x, y, lq, d, w0, zh, vh, cm, en, m, lt, h, trk.kn(Tr.Act.host{w0}, rest, two, d, v, zh, vh, d, w0, ({==}, {==}), t), clear.kn(Tr.Act.host{w0}, Tr.Join(rest, r), all, I.Env.n(ev), fns, two, d, v, d, w0, ({==}, {==}), cl), w)
+    case Con{Tr.Act.bulk{+d1, +u}, +rest} +ks lt h w:
+      walk(rest, al, ks, r, all, fns, a, q, ev, two, x, y, lq, d1, u, zh, vh, cm, en, m, lt, h, trk.kn(Tr.Act.bulk{d1, u}, rest, two, d, v, zh, vh, d1, u, ({==}, {==}), t), clear.kn(Tr.Act.bulk{d1, u}, Tr.Join(rest, r), all, I.Env.n(ev), fns, two, d, v, d1, u, ({==}, {==}), cl), w)
+    case Con{Tr.Act.turn{}, Nil{}} +ks _ Tuple{+d1, Tuple{+u, +h}} w:
+      +s = turn.step(r, a, q, ev, two, x, d, v, d1, u, h)
+      final(al, ks, r, all, fns, a, q, ev, two, x, y, lq, d, v, d1, u, zh, vh, cm, en, m, h, trk.turn(Nil{}, two, d, v, zh, vh, d1, u, s, t), clear.fst(r, all, I.Env.n(ev), fns, two, d, v, d1, u, clear.turn.on(r, all, I.Env.n(ev), fns, two, d, v, d1, u, s, cl)), w)
+    case Con{Tr.Act.turn{}, Con{+b, +r2}} +ks lt Tuple{+d1, Tuple{+u, Inl{Tuple{+i, +h}}}} w:
+      +s = inside.step(q, two, d, v, d1, u, i)
+      +rr = {Tr.Join(Con{b, r2}, r) : Tr.Acts()}
+      walk(Con{b, r2}, al, ks, r, all, fns, a, q, ev, two, x, y, lq, d1, u, zh, vh, cm, en, m, lt, h, trk.turn(Con{b, r2}, two, d, v, zh, vh, d1, u, s, t), clear.snd(rr, all, I.Env.n(ev), fns, two, d, v, d1, u, clear.turn.on(rr, all, I.Env.n(ev), fns, two, d, v, d1, u, s, cl)), w)
+    case Con{Tr.Act.turn{}, Con{+b, +r2}} Nil{} _ Tuple{+d1, Tuple{+u, Inr{Tuple{+how, Tuple{+z, Tuple{+c, Tuple{Tuple{+cd, +g}, Tuple{_, +h}}}}}}}} w:
+      +k = hop(how, q, ev, x, z, c, cd, g)
+      Empty.absurd(Arrived(y, lq, ev, zh, vh), moves(Nil{}, Tr.Join(Con{b, r2}, r), a, q, ev, two, x, z, y, lq, c, d1, u, k, h, w))
+    case Con{Tr.Act.turn{}, Con{+b, +r2}} Con{+k0, +ks2} lt Tuple{+d1, Tuple{+u, Inr{Tuple{+how, Tuple{+z, Tuple{+c, Tuple{Tuple{+cd, +g}, Tuple{Tuple{+j, _}, +h}}}}}}}} w:
+      +k = hop(how, q, ev, x, z, c, cd, g)
+      +s = jump.step(how, q, I.Env.n(I.Env.at(ev, Hs.Spot.f(x))), two, d, v, d1, u, j)
+      +rr = {Tr.Join(Con{b, r2}, r) : Tr.Acts()}
+      walk(Con{b, r2}, al, ks2, r, all, fns, a, q, ev, two, z, y, lq, d1, u, zh, vh, cm, en, m, lt, h, trk.turn(Con{b, r2}, two, d, v, zh, vh, d1, u, s, t), clear.snd(rr, all, I.Env.n(ev), fns, two, d, v, d1, u, clear.turn.on(rr, all, I.Env.n(ev), fns, two, d, v, d1, u, s, cl)),
+        K.p2.snd(Good(y, lq, Hs.Spot.stop(z, ev)), Way(ks2, a, I.Env.fs(ev), y, lq, Hs.Spot.stop(z, ev)), moves(Con{k0, ks2}, rr, a, q, ev, two, x, z, y, lq, c, d1, u, k, h, w)))
