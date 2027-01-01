@@ -75,15 +75,15 @@ def On(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: 
   Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), ep), Gc.And(Gc.And(S.Link.is(v, N.Prog.two(g), 17, S.Doing(l, own)), Gc.And(N.Own.place(own, v, N.Prog.two(g)), N.Ready.of(v, N.Prog.two(g), own, es, said))),
     Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Hp.Ex(H.Mem(), m => Gc.And(N.Stay(Se.Open(cs), m, S.Cells.mem(cs)), Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, u, v)))))))))))
 
-def sees.of(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, e1: Sc.Buffer.same(t, v, 1), e2: Sc.Buffer.same(t, v, 2), e3: Sc.Buffer.same(t, v, 3), w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), b: N.Scan.same(t, u, two), k: Sc.Shared.same(u, v)) -> Nc.Sees(two, t, u):
+def sees.of(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, e1: Sc.Buffer.same(t, v, 1), e2: Sc.Buffer.same(t, v, 2), e3: Sc.Buffer.same(t, v, 3), w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), b: N.Scan.same(t, u, two), z: {Me.Read(u, 0, 0) == Me.Read(t, 0, 0) : Maybe<&2, U32>}, k: Sc.Shared.same(u, v)) -> Nc.Sees(two, t, u):
   match k:
     case (k1, (k2, k3)):
-      ((Sn.buffer(t, v, u, 1, k1, e1), (Sn.buffer(t, v, u, 2, k2, e2), Sn.buffer(t, v, u, 3, k3, e3))), (w, b))
+      ((Sn.buffer(t, v, u, 1, k1, e1), (Sn.buffer(t, v, u, 2, k2, e2), Sn.buffer(t, v, u, 3, k3, e3))), (w, (b, z)))
 
 def sees(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(False{}, False{}, two, v, u), h: Nc.Sees(two, t, v)) -> Nc.Sees(two, t, u):
   match h:
-    case ((e1, (e2, e3)), (w, b)):
-      sees.of(two, t, v, u, e1, e2, e3, Sn.machine(Nat.sub(Sl.Slice.links(two), 16n), False{}, False{}, two, t, v, u, s, Sn.rest(two), w), Sn.scan.same(False{}, False{}, two, t, v, u, s, b), Q.shared(False{}, False{}, two, v, u, s))
+    case ((e1, (e2, e3)), (w, (b, z))):
+      sees.of(two, t, v, u, e1, e2, e3, Sn.machine(Nat.sub(Sl.Slice.links(two), 16n), False{}, False{}, two, t, v, u, s, Sn.rest(two), w), Sn.scan.same(False{}, False{}, two, t, v, u, s, b), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Me.Read(t, 0, 0), Q.same(False{}, False{}, two, v, u, 0n, Q.first.lt(two, 0n, {==}), {==}, s), z), Q.shared(False{}, False{}, two, v, u, s))
 
 def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +z: Q.Sim(False{}, False{}, N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, v)) ->
   Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, u):

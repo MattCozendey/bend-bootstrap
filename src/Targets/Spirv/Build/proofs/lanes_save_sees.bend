@@ -197,12 +197,17 @@ def scan(+two: Nat, +p: Nat, +u: Mm.Buffers, +v: Mm.Buffers, h: Sw.Same(v, u, U3
   %Equal.sym(U32, Gr.U(Nat.add(lk, q)), U32.add(Gr.U(lk), Gr.U(q)), Gr.nat(lk, q)) : {Me.Read(u, 0, _) == Me.Read(v, 0, _) : Maybe<&2, U32>}
   Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, U32.add(Gr.U(lk), Gr.U(q))), Me.Read(u, 0, U32.add(Gr.U(lk), Gr.U(q))), h)
 
+# the status is no word of the save
+def status(+lk: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +ripe: U32, +ent: U32, +join: U32, +spec: U32, +fc: U32, +ready: U32, +cs: St.Stores(), +bs: Mm.Buffers, +k: Rl.Links(lk), +t0: St.There(cs, bs), +t1: St.There(Writes(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs)) -> Sw.Same(St.After(Writes(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs), St.After(cs, bs), 0):
+  (_, +lo) = k
+  Sw.read(Writes(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), cs, bs, 0, t0, t1, stays(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 0, six.low(lk, 0n, k, K.le.trans(1n, 64n, lk, {==}, lo)), {==}))
+
 # LAW: what the lane sees, with the four words that are for a scan
 def sees(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +ripe: U32, +ent: U32, +join: U32, +spec: U32, +fc: U32, +ready: U32, +cs: St.Stores(), +bs: Mm.Buffers, +k: Rl.Links(Sl.Slice.links(two)), +t0: St.There(cs, bs),
   +t1: St.There(Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs)) ->
   Gc.And(Gc.And(Sc.Buffer.same(St.After(cs, bs), St.After(Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs), 1), Gc.And(Sc.Buffer.same(St.After(cs, bs), St.After(Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs), 2),
     Sc.Buffer.same(St.After(cs, bs), St.After(Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs), 3))), Gc.And(S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), St.After(cs, bs), 0, 16n, St.After(Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs), 0, 16n),
-      Nw.Scan.same(St.After(cs, bs), St.After(Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs), two))):
+      Gc.And(Nw.Scan.same(St.After(cs, bs), St.After(Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs), two), {Me.Read(St.After(Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs), bs), 0, 0) == Me.Read(St.After(cs, bs), 0, 0) : Maybe<&2, U32>}))):
   (_, +lo) = k
   +lk = Sl.Slice.links(two)
   +c1 = Kn.Over(Sp.Low(pc, fp, alt, sp, acc), cs)
@@ -216,5 +221,5 @@ def sees(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +ripe: U
     (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 2), Mm.Buffers.at(m, 2), Mm.Buffers.at(v, 2), buffer(Sp.Low(pc, fp, alt, sp, acc), cs, bs, 2, {==}, tm, {==}), buffer(ups, c1, bs, 2, {==}, t1, {==})),
       Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 3), Mm.Buffers.at(m, 3), Mm.Buffers.at(v, 3), buffer(Sp.Low(pc, fp, alt, sp, acc), cs, bs, 3, {==}, tm, {==}), buffer(ups, c1, bs, 3, {==}, t1, {==})))),
     (words(Nat.sub(lk, 16n), lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, k, le, t0, t1),
-      (scan(two, 3n, u, v, link(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 99n, k, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), t0, t1)), (scan(two, 2n, u, v, link(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 98n, k, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), t0, t1)),
-        (scan(two, 1n, u, v, link(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 97n, k, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), t0, t1)), (scan(two, 0n, u, v, link(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 96n, k, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), t0, t1)), Unit{}))))))
+      ((scan(two, 3n, u, v, link(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 99n, k, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), t0, t1)), (scan(two, 2n, u, v, link(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 98n, k, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), t0, t1)),
+        (scan(two, 1n, u, v, link(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 97n, k, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), t0, t1)), (scan(two, 0n, u, v, link(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, 96n, k, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), t0, t1)), Unit{})))), status(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, cs, bs, k, t0, t1))))

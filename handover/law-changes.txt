@@ -466,6 +466,21 @@ P. WHAT A STOP NEEDS OF THE STATE (src/Targets/Spirv/Build/proofs). Halts.law wa
     Why  The rest of a block that is no block of a program can need more frames than the collector keeps. Counterexample, by reading: a block with a call that gives more arguments than it has room for.
     Who gives it: Fixed.fine of lanes_x2, by is_ok of the program that the compiler takes (lanes_x2_code). No turn writes the program, so all others pass it on.
 
+T. THE LAST CALL OF A TURN (src/Targets/Spirv/Build/proofs). Done.law was false as stated, and the state said too little of the status.
+ T1 N.Status.now(l, two, w, v), what the status of the lane l is when its walk is at w and its slice is v: MORE IS SAID of the first lane. For a helper the text is as before (Status.last), as Status.right says already that its status is 0.
+    old  the walk asks for nothing (the word 0 of w is 0), or the words 0 to 4 of w and v are the same
+    new  Status.first: the walk asks for nothing, and v has the status 0, or it has 4 with At.asks 0, the first lane's own question. Or the words 0 to 4 are the same, and the status is not 4, or At.asks is 1 or 2, the buffer that the program asks for.
+    Why  Counterexample 1: in a valid state at a call, where the walk has the status 0, put 7 in the word 0 of v. Each clause of the state stays true, and the host ends the run.
+         Counterexample 2: the program asks for pages (4). Put 0 in At.asks and 2 in At.short. N.Question.now takes it for the first lane's own question, so the host's answer would say nothing of the program's question.
+    T.Answer and A.Answer (what the end of a lane leaves) say T.Own too: the status stays, or it was 4, or At.asks was 0. Nc.Sees (what a save leaves) has the word 0 too. Fi.Solo says that both words are 0.
+    Who gives it: the law of a turn (Turns.law, Lane.law) for a turn that asks, and the answer of the host. What moves a slice has it from LEMMA status.same and LEMMA status of lanes_still_task.bend, a walk of no turns from status of lanes_next_call.bend.
+ T2 L.Done.law (lanes_x2_laws.bend), from the last call of a turn to Boots: THE PREMISES SAY MORE, and the conclusion is the same. L.Over says N.Loaded and N.Question.now, so Works.law and Boots.law (open) give more. La.Last of lanes_over.bend keeps N.Loaded.
+    old  L.Legal, N.Means, N.Works.now, Br.Pages.most
+    new  L.Turn.at, N.Means, L.Last = N.Works.now & N.Loaded & N.Question.now & L.Kept          Turn.at: as Legal, and the host has the responses xs, those of this law, behind the turn
+    Why  Nothing said that the program is in buffer 3: put there a jump to itself, and no road goes on. Nor that the word 34 is right, that w <= 64, or that the buffers have whole pages: the word 34 := 65535 makes Br.Came false.
+         With a free driver, xs was any list: one input of 2^32 - 1 bytes needs more than 65535 pages, and a free driver has no end with the status 5. T1 was the other reason.
+    Br.Done.law of lanes_boots.bend is false in the same ways, but for the free driver. Only `last` of lanes_boots_last.bend takes it, and nothing takes that, so both are out of the chain and are as they were.
+
 X4, more (layer x2) One.like has the cases Word.said, Word.next and Unused: when the host has said "ready", the word 1 is 1 and control is as `Unused` says.
 X5 (layer x2) First. Before: First held Rest.one, all that is left of the turn. Now it holds Way and Fixed.enough, how the module came here, and rest of lanes_x2_rest.bend makes the other from it. Asked has the status 6 too, with Stuck: a program whose turn ends with no result.
 X6 THE PROGRAM CHANGES, a little. Boot.out of Build/group.bend asks for the pages of the whole slice of the first lane (Slice.pages), and no more for those of its frames alone.
