@@ -200,7 +200,7 @@ def Turn.touches(+vs: Tr.Vs(), +v: Mm.Buffers) -> T.Touches():
 # turns start with the same variables, touch the same words and give the same variables: so their forks are the same too (N.Turn.half looks at no buffer)
 def Turn.both(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Vs(), us => Hp.Ex(Mm.Buffers, m => Hp.Ex(Nat, b => Hp.Ex(Md.Rest, r => Hp.Ex(Tr.Vs(), ws => Hp.Ex(Mm.Buffers, m2 => Gc.And(Gc.And({c == Md.Cfg.on{us, m, 1n+b, r} : Md.Cfg}, {Su.Step(c, most) == Md.Cfg.on{ws, m2, b, r} : Md.Cfg}),
-    Gc.And(Gc.And(Tr.From(two, us, d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(us, Su.Turn.sees(us, m, r, most), ws, m2), N.Turned(us, v, ws, u)), Gc.And(Alike(two, most, False{}, Su.Turn.sees(us, m, r, most), v),
+    Gc.And(Gc.And(Tr.From(two, us, d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(two, us, Su.Turn.sees(us, m, r, most), ws, m2), N.Turned(two, us, v, ws, u)), Gc.And(Alike(two, most, False{}, Su.Turn.sees(us, m, r, most), v),
       {Turn.touches(us, v) == Turn.touches(us, Su.Turn.sees(us, m, r, most)) : T.Touches()}))))))))))
 
 def Is.over(run: Maybe<&2, U32>) -> Bool:

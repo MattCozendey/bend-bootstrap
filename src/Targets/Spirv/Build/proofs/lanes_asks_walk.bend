@@ -251,11 +251,11 @@ def asked.a3(+v: Mm.Buffers, +x: U32, +y: U32, +i0: W.In(v, 0, 0), +i4: W.In(v, 
 # the lane goes from vs and v to ls and u in one pass; the machine goes from there to ws and w, and asks; the host answers with u; and both are at the next instruction nx
 def Steps(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +c: S.Cpu) -> Data:
   Hp.Ex(Gt.Vars(), ls => Hp.Ex(Mm.Buffers, u => Hp.Ex(Gt.Vars(), ws => Hp.Ex(Mm.Buffers, w => Hp.Ex(U32, nx =>
-    Gc.And(Gc.And(Gt.Runs(G.Group.pass(), 0, 0, Gt.Lane.vars(vs, more), v, Gt.Lane.vars(ls, more), u), S.Vars.cpu(ls, Then(c, nx))), Gc.And(Gc.And(N.Turned(vs, v, ws, w), S.Vars.cpu(ws, Then(c, nx))), N.Break.puts(w, u, two))))))))
+    Gc.And(Gc.And(Gt.Runs(G.Group.pass(), 0, 0, Gt.Lane.vars(vs, more), v, Gt.Lane.vars(ls, more), u), S.Vars.cpu(ls, Then(c, nx))), Gc.And(Gc.And(N.Turned(two, vs, v, ws, w), S.Vars.cpu(ws, Then(c, nx))), N.Break.puts(w, u, two))))))))
 
 def steps.of(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +nx: U32, +le: U32, +x: U32, +y: U32, +a3: Mm.Buffers, +a4: Mm.Buffers, +w: Mm.Buffers, +u5: Mm.Buffers, +u: Mm.Buffers, +full: Gt.Full(vs), +cp: S.Vars.cpu(vs, c),
   +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
-  +n: R.Is(Ma.V(Ma.Next()), xs, v, nx), +e: R.Is(Ma.V(Ma.Left()), xs, v, le), +hx: R.Is(Ma.X(), xs, v, x), +hy: R.Is(Ma.Y(), xs, v, y), +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +mk: N.Unmarked(vs, v), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()},
+  +n: R.Is(Ma.V(Ma.Next()), xs, v, nx), +e: R.Is(Ma.V(Ma.Left()), xs, v, le), +hx: R.Is(Ma.X(), xs, v, x), +hy: R.Is(Ma.Y(), xs, v, y), +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +mk: N.Turn.may(two, vs, v), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()},
   +q: Both.is(v, Both{x, y, a3, a4, w, u5, u})) -> Steps(two, vs, more, v, c):
   ((+w3, (+w4, +w0)), (+z4, +z5)) = q
   (At.Last(xs, nx, le), (u, (At.Last(At.Stopped(xs), nx, le), (w, (nx, ((At.lane(vs, more, v, xs, u5, u, l, nx, le, full, goes, again, stage, me, nz, h, a, d, n, e, z4, z5), lane.at(vs, v, xs, nx, le, c, h, cp)),
@@ -269,7 +269,7 @@ def some.at(+xs: Gt.Vars(), +i: U32, +full: Gt.Full(xs), +h: {Gt.Has(Gt.First(),
 
 def steps.all(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +full: Gt.Full(vs), +cp: S.Vars.cpu(vs, c),
   +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
-  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +mk: N.Unmarked(vs, v), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +x: U32, +y: U32, +hx: R.Is(Ma.X(), xs, v, x), +hy: R.Is(Ma.Y(), xs, v, y), n: Some.at(xs, Ma.Next()), e: Some.at(xs, Ma.Left()), q: Asked(v, x, y)) -> Steps(two, vs, more, v, c):
+  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +mk: N.Turn.may(two, vs, v), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +x: U32, +y: U32, +hx: R.Is(Ma.X(), xs, v, x), +hy: R.Is(Ma.Y(), xs, v, y), n: Some.at(xs, Ma.Next()), e: Some.at(xs, Ma.Left()), q: Asked(v, x, y)) -> Steps(two, vs, more, v, c):
   (+nx, +n0) = n
   (+le, +e0) = e
   (+a3, (+a4, (+w, (+u5, (+u, +b))))) = q
@@ -277,7 +277,7 @@ def steps.all(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: 
 
 def steps.xy(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +full: Gt.Full(vs), +fx: Gt.Full(xs), +cp: S.Vars.cpu(vs, c),
   +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
-  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +mk: N.Unmarked(vs, v), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +i0: W.In(v, 0, 0), +i3: W.In(v, 0, 3), +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5), x: Some.at(xs, Ma.XL()), y: Some.at(xs, Ma.YL())) -> Steps(two, vs, more, v, c):
+  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +mk: N.Turn.may(two, vs, v), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +i0: W.In(v, 0, 0), +i3: W.In(v, 0, 3), +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5), x: Some.at(xs, Ma.XL()), y: Some.at(xs, Ma.YL())) -> Steps(two, vs, more, v, c):
   (+x0, +hx) = x
   (+y0, +hy) = y
   steps.all(two, vs, more, v, xs, c, l, n1, n2, full, cp, goes, again, stage, me, nz, h, a, d, fits, z, mk, s1, s2, x0, y0, hx, hy, some.at(xs, Ma.Next(), fx, {==}), some.at(xs, Ma.Left(), fx, {==}), asked.a3(v, x0, y0, i0, i4, i5, W.can(v, 0, 3, x0, i3)))
@@ -285,6 +285,6 @@ def steps.xy(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: G
 # LEMMA. The lane l > 0 is at c on its slice v, with the variables vs and more; after the head of the turn it has xs; the operation is `host` with the status 4. n1: how many pages the memory has, n2: the length of the arrays. mk: the instruction is not the one of a finished function
 def steps(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +full: Gt.Full(vs), +cp: S.Vars.cpu(vs, c),
   +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
-  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +mk: N.Unmarked(vs, v), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +i0: W.In(v, 0, 0), +i3: W.In(v, 0, 3), +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5)) -> Steps(two, vs, more, v, c):
+  +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +mk: N.Turn.may(two, vs, v), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +i0: W.In(v, 0, 0), +i3: W.In(v, 0, 3), +i4: W.In(v, 0, 4), +i5: W.In(v, 0, 5)) -> Steps(two, vs, more, v, c):
   +fx = Gt.wide.full(Ks.Turn.head(), 0, 0, vs, v, xs, v, {==}, full, h)
   steps.xy(two, vs, more, v, xs, c, l, n1, n2, full, fx, cp, goes, again, stage, me, nz, h, a, d, fits, z, mk, s1, s2, i0, i3, i4, i5, some.at(xs, Ma.XL(), fx, {==}), some.at(xs, Ma.YL(), fx, {==}))

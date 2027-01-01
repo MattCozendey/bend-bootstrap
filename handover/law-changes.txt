@@ -264,6 +264,15 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Judged with it, 0 refused: lanes_now 3155, _close 3339, _joins_lane 1306, _ready_slice 2163 (its `comes` was refused on the base since E4), _rests_slice 892, _still_state 2373, _rest_others 1705, _enter_told 1441, _real_offer 2894 (changed);
     lanes_open 3853, _reads 956, _boots_act 1126, _counted_proof 2504, _quits_state 2372, _rest_whole 2145, _fewer 822, _halt_pieces 418, _make_real 2747, _first 3256, _still_end 3740, _own_state 3300, _joins_on 2216, _joins_off 4571,
     _rest_all 2157, _stay_places 3285, _enter_runs 7084, _room_state 2010 (not changed).
+ J8 N.Turned (lanes_now), a turn of the machine in a walk: MORE IS ALLOWED.
+    old  Turned(vs, v, ws, u)       = (the state is 0 & Unmarked(vs, v)) & Ma.Turn goes from vs, v to ws, u
+    new  Turned(two, vs, v, ws, u)  = (the state is 0 & Turn.may(two, vs, v)) & Ma.Turn goes from vs, v to ws, u            Turn.may: Unmarked(vs, v), or Scan.none(v, two) (the words 96 and 97 of the lane are 0: no cell is half moved)
+    Why  The first module (Wait of ../../Machine/group.bend) runs Ma.Turn at each instruction, also at one with the code 189: the start of a function that has a form for many lanes, Rt.scan and Rt.slide. The old text has no such turn, so
+         Next.law of lanes_solo_call was false: lanes_solo_marked broken, 1819 found, 0 refused. Unmarked (b193247c8) stays as a text; the makers give it (Inl).
+    The machine does not change. Steps, Walk, Within and Since have `two` and give it. New lemmas beside the old ones: more.may of lanes_walk_more, none.may and more.may of lanes_since: a turn more where Plain holds or no cell is half moved.
+    The bound of the turns (lanes_ticks, lanes_most_turns) is the same: it counts states, and not what a turn does.
+    Judged with it: the 47 files of this folder that speak of Turned, Steps, Walk, Within, Since or Track, in one book: 13566 found, 0 refused, 0 unknown. Not in it: lanes_end_law (We.Since is not defined, also without this change);
+         lanes_runs and the three lane_*_way files (in work).
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
