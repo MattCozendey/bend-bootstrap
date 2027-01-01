@@ -475,6 +475,12 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     new  Gc.And(Gives.up(two, z, u), N.Above(z)): and its depth there is not 0
     Why  A walk has to know that the lane is in its call still, and Clear says it only behind each turn but the last. It is no part of Clear.last(None{}): that is also for the end r of the run, where the return makes the depth 0.
     Is it true: the instruction is one that the run of Native comes to before its next call or its end, and only the return at the depth 1 makes the depth 0. Open until Turns.law is proven.
+ J32 The state at the call where a lane began (Lane.goes.far, Lane.comes.far, Lane.gathers.far of lanes_now.bend; with it Solo of lanes_first.bend, Walk of lanes_solo_call.bend, At.start of lanes_next_call.bend): MORE IS SAID.
+    old  no scan is open there
+    new  no scan is open there, and control has the size of one slice (Calls.in of lanes_now.bend)
+       Why  Stands of the walk asks for the size of control at the call. The state had it only for the buffers of now, and the host's answers in between do not say that they leave the size.
+       Who gives it: each maker has the view of the slice at the call (Qr.size of lanes_quits_run.bend), or Buffers.fit; the stores of a turn leave all sizes (after.size of stores.bend).
+    J30 needs no text: that the program has few blocks for its start is LEMMA few of lanes_here_slice.bend, from Loaded and few of lanes_few.bend.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.

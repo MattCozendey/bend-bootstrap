@@ -10,6 +10,10 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Sx
 import ../../Model/shared/memory.bend as Mm
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/writes.bend as W
+import ./lanes_main.bend as Mn
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
@@ -42,4 +46,4 @@ def went(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, co: Ca
 def came(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), co: B.Code.there(g, fx, v), +m: Ca.Sized(N.Prog.two(g), v), h: B.Came(True{}, g, fx, s, z, v)) -> Gc.Alt(Ca.Stands(g, fx, s, z, v), Ca.Over(g, fx, s, z, v)):
   (_, (+z0, (+v0, ((pl, (+r, (+hs, ((+f, +rd), t)))), a)))) = h
   %Equal.sym(S.Cpu, z, z0, still(r, False{}, N.Prog.two(g), z0, v0, z, v, hs, f, t)) : Gc.Alt(Ca.Stands(g, fx, s, _, v), Ca.Over(g, fx, s, _, v))
-  went(g, fx, s, z0, v, (co, m), Ca.over.on(g, fx, s, z0, v0, v, fw, rd, Ca.entered(g, fx, s, z0, v0, pl, a)))
+  went(g, fx, s, z0, v, (co, m), Ca.over.on(g, fx, s, z0, v0, v, fw, rd, Ca.entered(g, fx, s, z0, v0, pl, Ca.rides.size(N.Prog.two(g), v0, v, rd, K.p2.fst({W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, Gc.And(B.Memory(v), Mn.Whole(v, 2)), m)), a)))

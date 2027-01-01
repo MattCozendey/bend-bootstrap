@@ -126,8 +126,8 @@ def saved() -> S.Cpu.saved(Mid(), V(305)):
   ({==}, ({==}, ({==}, ({==}, {==}))))
 
 def of(+v: Mm.Buffers, a: N.Call.at(Ro.Nums(), Ro.Marks(), 4n, 0n, Sn.Call.a(), Ro.Frame(), Ro.Cpu(6), v, Ro.Cs(), Ro.Root()), s: N.Since(1n, 0n, Ro.Prog(), Ro.Cpu(6), v, Mid(), v, False{}, Nil{}), d: S.Cpu.stands(Mid(), v), d0: S.Control.is(v, 0, 0), e: {Wr.Size(v, 1) == Some{294912} : Maybe<&2, U32>},
-  q: N.Scan.none(v, 8n), w: N.Task.words(None{}, Sn.Call.a(), Ro.Frame(), Ro.Entries(), Nil{}, Nil{}, v, 8n, Ro.Cs(), Ro.Root())) -> N.Lane.goes.far(Some{N.Far.on{1n, False{}}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), v):
+  q: N.Calls.in(v, 8n), w: N.Task.words(None{}, Sn.Call.a(), Ro.Frame(), Ro.Entries(), Nil{}, Nil{}, v, 8n, Ro.Cs(), Ro.Root())) -> N.Lane.goes.far(Some{N.Far.on{1n, False{}}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), v):
   (Ro.Cpu(6), (Mid(), (v, (v, (Ro.Mem(), (Ro.Shown(), (1n, (Nil{}, (Ro.Frame(), (False{}, ({==}, (((q, Unit{}), a), (s, ((d, ((Inl{d0}, Inl{{==}}), Unit{})), (Nil{}, (Nil{}, (v, (Unit{}, ((Nil{}, {==}), (Inl{{==}}, ((Se.held.refl(0n, Ro.Layout(), Ro.Cs(), Ro.Root(), v, 8n, 294912, e), Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(8n), 96n))), w)))))))))))))))))))))
 
 def goes() -> N.Lane.goes.far(Some{N.Far.on{1n, False{}}}, Ro.Prog(), 0n, None{}, Sn.Call.a(), Ro.Entries(), Ro.Cs(), Ro.Root(), V(305)):
-  of(V(305), call.of(memory()), since(), (saved(), {==}), {==}, {==}, ({==}, {==}), words())
+  of(V(305), call.of(memory()), since(), (saved(), {==}), {==}, {==}, (({==}, {==}), {==}), words())
