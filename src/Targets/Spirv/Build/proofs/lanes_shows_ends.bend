@@ -160,7 +160,7 @@ def first(+l: Nat, +two: Nat, +vs: Vs(), +bs: Bs(), +hb: Tw.Is(vs, G.Base(), Gr.
 
 def aim(+two: Nat, +vs: Vs(), +bs: Bs(), h: Lc.Slot(two, Me.St{vs, bs})) -> Hp.Ex(Nat, i => Gc.And(Gc.Le(64n, i), Ta.Aim(vs, Gr.U(i), i, Lk(two)))):
   match h:
-    case (+a, (+b, (+i, ((ha, hb), (e, (lo, (k, _))))))):
+    case (_, (+a, (+b, (+i, ((ha, hb), (e, (lo, (k, _)))))))):
       (i, (lo, (a, (b, ((ha, hb), (e, k))))))
 
 def Both(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Bs(), +ws: Vs(), +us: Bs()) -> Type:

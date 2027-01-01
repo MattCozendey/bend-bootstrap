@@ -326,9 +326,9 @@ def Looked(-P: Later(), +two: Nat, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +i: U32
       Gc.And(Gc.And({Me.Code.run(G.Learn.pass(), 0, 0, 0, ls, bs) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Touching(two, G.Learn.pass(), ls, bs)), Gc.And(Runs(ws, two, z, U32.sub(i, 1)), Gc.And(Idle(two, G.Mode.none(), ys), Gc.And(Links.look(two, u, w), Gc.And(Count.zero(w), Gc.And(Host.stay(u, w), Tops.stay(o, more, u, ys, w)))))))) &
       Turned(P, two, G.Mode.none(), o, xs, U32.sub(i, 1), ws, ys, w)>>>>>
 
-# the next step is a turn: in each dispatch, with each number of turns that is left and in both modes, the first lane does the same
+# the next step is a turn: in each dispatch, with each number of turns that is left and in both modes, the first lane does the same. It waits for no answer, and it has no checkpoint: with one it goes back there (Asked of ../../Machine/group.bend) in place of the end 5
 def Road.turn(-P: Later(), +two: Nat, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
-  @+i: U32 -> @+m: U32 -> @+vs: Vars() -> @+more: Vars() -> Calm.mode(m) -> Runs(vs, two, z, i) -> Idle(two, m, more) -> S.Link.is(u, two, G.At.asks(), 0) ->
+  @+i: U32 -> @+m: U32 -> @+vs: Vars() -> @+more: Vars() -> Calm.mode(m) -> Runs(vs, two, z, i) -> Idle(two, m, more) -> Gc.And(S.Link.is(u, two, G.At.asks(), 0), S.Link.is(u, two, G.At.ground(), 0)) ->
     Either<Turned(P, two, m, o, xs, i, vs, more, u), (Gc.And(S.Yes(U32.is_lt(0, i)), Looks(m, more)) & Looked(P, two, o, xs, z, i, vs, more, u))>
 
 # the next step is the host's answer with the input
