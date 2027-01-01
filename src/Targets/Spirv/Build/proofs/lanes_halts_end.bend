@@ -12,6 +12,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Link/proofs/rel.bend as Lr
 import ../../Model/shared/memory.bend as Mm
+import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/stores.bend as St
 import ./lanes_state.bend as S
@@ -127,3 +128,77 @@ def near(+two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0:
   Cl.trans(two, c1, c2, v, Tw.near(q, vs, two, Gr.U(0n), m, pc, wi, Cp.Out(cap, bw), c1, bs, c2, sm, o1, o2,
     Cl.trans(two, Cp.Out(cap, bw), bw, bs, Cl.sym(two, bw, Cp.Out(cap, bw), Cl.cap(two, cap, bw, ca)), Cl.trans(two, bw, v0, bs, Cl.sym(two, v0, bw, passed(two, v0, bs, bw, w0, p, g0, t, i0, pa)), Cl.sym(two, bs, v0, seen(two, v0, bs, bw, w0, p, g0, t, i0, pa))))),
     Cl.view(two, v, c2, sv, vw))
+
+# The words of the memory
+# -----------------------
+
+def At(+v: Bs(), +k: U32) -> Mb():
+  Mm.Buffers.at(v, k)
+
+def then.at(+a: Bs(), +b: Bs(), +c: Bs(), +k: U32, +x: Sc.Buffer.same(a, b, k), +y: Sc.Buffer.same(b, c, k)) -> Sc.Buffer.same(a, c, k):
+  Equal.trans(Mb(), At(a, k), At(b, k), At(c, k), x, y)
+
+def back.at(+a: Bs(), +b: Bs(), +k: U32, +x: Sc.Buffer.same(a, b, k)) -> Sc.Buffer.same(b, a, k):
+  Equal.sym(Mb(), At(a, k), At(b, k), x)
+
+def shared.one(+a: Bs(), +b: Bs(), h: Sc.Shared.same(a, b)) -> Sc.Buffer.same(a, b, 1):
+  (x, _) = h
+  x
+
+def v.sized(+two: Nat, +f: U32, +ia: Nat, +b: Nat, +c: U32, +g: Ta.Gave, +i: Nat, +v: Bs(), h: Writes(two, f, ia, b, c, g, i, v)) -> So.Sized(two, v):
+  ((a, _), _) = h
+  a
+
+def save.one(+two: Nat, +ws: Vs(), +v: Bs(), +sz: So.Sized(two, v)) -> Sc.Buffer.same(So.Out(two, ws, v), v, 1):
+  shared.one(So.Out(two, ws, v), v, Rs.shared(two, v, So.Out(two, ws, v), Ns.sees(two, ws, v, sz)))
+
+# LEMMA: the memory behind the pass without a stop
+def passed.one(+two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0: Ta.Gave, +t: U32, +i0: Nat, h: Sa.Passed(two, v0, bs, bw, w0, p, g0, t, i0)) -> Sc.Buffer.same(bw, St.After(La.Puts(p, t), v0), 1):
+  ((_, (_, (_, +s1))), ((+sz, _), (+tp, (+tg, _)))) = h
+  +m1 = St.After(La.Puts(p, t), v0)
+  +m2 = Ed.Last(p, g0, t, i0, v0)
+  +z2 = {Sq.sized.after(two, Ta.Gives(g0, Gr.U(i0)), m1, tg, Sq.sized.after(two, La.Puts(p, t), v0, tp, sz)) : So.Sized(two, m2)}
+  then.at(bw, So.Out(two, w0, m2), m1, 1, back.at(So.Out(two, w0, m2), bw, 1, shared.one(So.Out(two, w0, m2), bw, s1)), then.at(So.Out(two, w0, m2), m2, m1, 1, save.one(two, w0, m2, z2), Kb.after.same(Ta.Gives(g0, Gr.U(i0)), m1, 1, tg, Cl.frame.low(g0, Gr.U(i0), 1, {==}))))
+
+def bs.one(+two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0: Ta.Gave, +t: U32, +i0: Nat, h: Sa.Passed(two, v0, bs, bw, w0, p, g0, t, i0)) -> Sc.Buffer.same(v0, bs, 1):
+  (((_, (_, +s1)), _), _) = h
+  shared.one(v0, bs, s1)
+
+# LEMMA: and where Top writes
+def start.one(+two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0: Ta.Gave, +t: U32, +i0: Nat, +cap: Nat, +b: Nat, +q: Hr.Vals, +vs: Vs(), +m: U32, +pc: U32, +wi: U32, +c1: Bs(), +c2: Bs(), +v: Bs(), +f: U32, +ia: Nat, +t1: St.There(Ta.Gives(Call(f), Gr.U(ia)), v), h: Runs(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v)) -> Sc.Buffer.same(V1(f, ia, v), v0, 1):
+  ((_, +pa), (_, (_, (_, ((_, (+d2, _)), (_, (_, +s2))))))) = h
+  then.at(V1(f, ia, v), v, v0, 1, Kb.after.same(Ta.Gives(Call(f), Gr.U(ia)), v, 1, t1, Cl.frame.low(Call(f), Gr.U(ia), 1, {==})),
+    then.at(v, c2, v0, 1, shared.one(v, c2, s2), then.at(c2, bs, v0, 1, Hx.others(q, vs, bs, two, Gr.U(0n), 0, m, pc, wi, c2, 1, d2, {==}), back.at(v0, bs, 1, bs.one(two, v0, bs, bw, w0, p, g0, t, i0, pa)))))
+
+def zeros.there(+cap: Nat, +b: Nat, +bw: Bs(), +e: {cap == Td2.Late(b) : Nat}, h: Cp.Can(cap, bw)) -> St.There(Hp.Zs(b), bw):
+  (%e : Cp.Can(_, bw); h)
+
+def cap.zeros(+cap: Nat, +b: Nat, +bw: Bs(), +e: {cap == Td2.Late(b) : Nat}) -> {Cp.Out(cap, bw) == St.After(Hp.Zs(b), bw) : Bs()}:
+  %Equal.sym(Nat, cap, Td2.Late(b), e) : {Cp.Out(_, bw) == St.After(Hp.Zs(b), bw) : Bs()}
+  {==}
+
+def puts.there(+two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0: Ta.Gave, +t: U32, +i0: Nat, h: Sa.Passed(two, v0, bs, bw, w0, p, g0, t, i0)) -> St.There(La.Puts(p, t), v0):
+  (_, (_, (x, _))) = h
+  x
+
+# LEMMA. h1, h2: what the state says of the two words
+def words(+ms: List<&2, Nt.Wd>, +n: Lr.Nums, +mk: Lw.Marks(), +two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0: Ta.Gave, +t: U32, +i0: Nat, +cap: Nat, +b: Nat, +q: Hr.Vals, +vs: Vs(), +m: U32, +pc: U32, +wi: U32, +c1: Bs(), +c2: Bs(), +v: Bs(), +f: U32, +ia: Nat, +c: U32, +g: Ta.Gave, +i: Nat, +ws: Vs(), +h: Runs(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v), wr: Writes(two, f, ia, b, c, g, i, v), +h1: {Me.Read(bw, 1, U32.add(Hp.Lim(b), 1)) == Some{0} : Mu()}, +h2: {Me.Read(bw, 1, Hp.Num(b)) == Some{c} : Mu()},
+  lw: Lw.Words(ms, n, mk, Cp.Out(cap, bw), 1, 0n)) -> Lw.Words(ms, n, mk, So.Out(two, ws, V3(f, ia, b, c, g, i, v)), 1, 0n):
+  ((_, +pa), ((+e, +ec), (+ca, _))) = h
+  ((+sz, _), ((_, _), (+t1, (+t2, +t3)))) = wr
+  +tp = {puts.there(two, v0, bs, bw, w0, p, g0, t, i0, pa) : St.There(La.Puts(p, t), v0)}
+  +l = Nat.double(List.length(&2, Nt.Wd, ms))
+  +v1 = V1(f, ia, v)
+  +v2 = V2(f, ia, b, c, v)
+  +v3 = V3(f, ia, b, c, g, i, v)
+  +s3 = {Sq.sized.after(two, Ta.Gives(g, Gr.U(i)), v2, t3, Sq.sized.after(two, Hp.Cs(b, c), v1, t2, Sq.sized.after(two, Ta.Gives(Call(f), Gr.U(ia)), v, t1, sz))) : So.Sized(two, v3)}
+  Ws.told(ms, n, mk, Cp.Out(cap, bw), So.Out(two, ws, v3),
+    Bn.moved(l, Cp.Out(cap, bw), 1, 0n, v2, So.Out(two, ws, v3), 1, 0n, then.at(So.Out(two, ws, v3), v3, v2, 1, save.one(two, ws, v3, s3), Kb.after.same(Ta.Gives(g, Gr.U(i)), v2, 1, t3, Cl.frame.low(g, Gr.U(i), 1, {==}))),
+      (%Equal.sym(Bs(), Cp.Out(cap, bw), St.After(Hp.Zs(b), bw), cap.zeros(cap, b, bw, ec)) : S.Words.both(l, _, 1, 0n, v2, 1, 0n);
+        Hp.words(l, b, c, p, t, v0, bw, v1, e, tp, passed.one(two, v0, bs, bw, w0, p, g0, t, i0, pa), start.one(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, t1, h), zeros.there(cap, b, bw, ec, ca), t2, h1, h2))), lw)
+
+# LEMMA
+def memory(g: N.Prog, +fx: Ss.Fix, +k: Ss.Call, +d: Ss.Call, +zs: List<&2, Nt.Wd>, +ms: List<&2, Nt.Wd>, +ps: Ne.Spots(), +two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0: Ta.Gave, +t: U32, +i0: Nat, +cap: Nat, +b: Nat, +q: Hr.Vals, +vs: Vs(), +m: U32, +pc: U32, +wi: U32, +c1: Bs(), +c2: Bs(), +v: Bs(), +e2: {N.Prog.two(g) == two : Nat}, +f: U32, +ia: Nat, +c: U32, +gg: Ta.Gave, +i: Nat, +ws: Vs(), +h: Runs(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v), +wr: Writes(two, f, ia, b, c, gg, i, v), me: N.Halted.memory(g, fx, k, Some{d}, zs, ms, c1, ps)) ->
+  N.Halted.memory(g, fx, k, Some{d}, zs, ms, So.Out(two, ws, V3(f, ia, b, c, gg, i, v)), ps):
+  +u = So.Out(two, ws, V3(f, ia, b, c, gg, i, v))
+  Ne.memory(g, fx, k, d, zs, ms, c1, u, ps, (%Equal.sym(Nat, N.Prog.two(g), two, e2) : Ne.Near(c1, u, _); Cl.trans(two, c1, v, u, near(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, v.sized(two, f, ia, b, c, gg, i, v, wr), h), wrote(two, f, ia, b, c, gg, i, ws, v, wr))), me)
