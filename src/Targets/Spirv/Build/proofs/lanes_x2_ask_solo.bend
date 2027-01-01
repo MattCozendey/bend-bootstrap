@@ -71,7 +71,7 @@ def goes(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: 
   match h:
     case (+x, (+z, (+u, (+w, (+k, (+hs, (+a, ((+hq, +ha), (+h2, ((+h3, ((+o0, +v0), +h7)), (+h5, +h6))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (Fi.zero.at(128n, v, two, 44n, zv, {==}), (0, (Fi.zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
-      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (la, ({==}, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), ({==}, (h5,
+      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (la, ({==}, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (({==}, {==}), (h5,
         (count, (Fi.zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(Fi.zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{})))))))))))))))))))))))))))
 
 def works(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +bs: Mm.Buffers,
@@ -83,7 +83,7 @@ def works(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top:
       (x, ({==}, Inl{goes(j, la, ps, n, y, top, two, ms, c, m, x, v, zv, runs)})))))))}
   +rest : N.Lanes.now(63n, N.Turn{g, q, s, 0, 0, 1n}, g, 0, 1n, Fi.Program(c), Nil{}, Fi.One(m, x), bs, 0, 0, 0) = Fi.lanes(63n, g, q, s, c, m, x, bs, others)
   +inside : N.Others.now.far(Some{N.Far.on{j, la}}, N.Turn{g, q, s, 0, 0, 1n}, 1n, N.Alone(c, None{}), Fi.Program(c), Fi.One(m, x), bs, 0, 0, 0) =
-    (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{Fi.zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
+    (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), ((Fi.sole(bs, two, zbs, others), Unit{}), (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{Fi.zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
   +root : N.Root.now(bs, two) = ((0, (Fi.zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (Fi.zero.at(128n, bs, two, 100n, zbs, {==}), {==})), Us.used.none(two, bs, 0, Fi.zero.at(128n, bs, two, 49n, zbs, {==}), Fi.zero.at(128n, bs, two, 80n, zbs, {==}), Fi.zero.at(128n, bs, two, 84n, zbs, {==}))))
   +board : N.Board.now(bs, two, 0, 0, Fi.Program(c), 0n) = (v, (view, (0, (Fi.zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, (S.Board{False{}, Nil{}, False{}, 0}, ({==}, (((({==}, (Nil{}, {==})), Inl{{==}}), {==}), Unit{}))))}))))
   +quiet : N.Board.quiet(bs, two, 0, 0, 0n) = (v, (view, (0, (Fi.zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, {==})}))))

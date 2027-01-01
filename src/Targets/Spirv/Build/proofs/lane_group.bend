@@ -42,8 +42,8 @@ def own(+m: Gt.Mid, +more: Vs(), +i: U32, +x: U32, +n: {U32.is_eq(G.Flat(), i) =
 
 def looks(+m: Gt.Mid, +k: U32, +more: Vs(), h: B.Looks(k, more)) -> B.Looks(k, Gt.Mid.more(m, more)):
   match h:
-    case Tuple{e, o}:
-      (e, own(m, more, G.Late.var(), 2, {==}, o))
+    case Tuple{e, Tuple{o, Tuple{r, Tuple{p, w}}}}:
+      (e, (own(m, more, G.Late.var(), 2, {==}, o), (own(m, more, G.Ready(), 0, {==}, r), (own(m, more, G.Phase(), 0, {==}, p), own(m, more, G.Watch(), 4294967295, {==}, w)))))
 
 def late(+m: Gt.Mid, +k: U32, +more: Vs(), h: Gc.Alt(B.Own.is(more, G.Late.var(), 0), B.Looks(k, more))) -> Gc.Alt(B.Own.is(Gt.Mid.more(m, more), G.Late.var(), 0), B.Looks(k, Gt.Mid.more(m, more))):
   match h:

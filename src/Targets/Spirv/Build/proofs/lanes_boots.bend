@@ -76,6 +76,15 @@ def Pages.near(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +b: U32) -> Data:
 def Same.size(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
   {W.Size(u, b) == W.Size(v, b) : Maybe<&2, U32>}
 
+def size.back(+v: Mm.Buffers, +v2: Mm.Buffers, +u: Mm.Buffers, +b: U32, e: Same.size(v, v2, b), n: Same.size(v2, u, b)) -> Same.size(v, u, b):
+  Equal.trans(Maybe<&2, U32>, W.Size(u, b), W.Size(v2, b), W.Size(v, b), n, e)
+
+# two slices of the first lane are as long as each other
+def size.views(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, x: S.View.of(bs, 0n, two, v), y: S.View.of(ds, 0n, two, u)) -> Same.size(v, u, 0):
+  (_, (a, _)) = x
+  (_, (b, _)) = y
+  Equal.trans(Maybe<&2, U32>, W.Size(u, 0), Some{Gr.U(Sl.Slice.size(two))}, W.Size(v, 0), b, Equal.sym(Maybe<&2, U32>, W.Size(v, 0), Some{Gr.U(Sl.Slice.size(two))}, a))
+
 # the word 34 of v says more pages than the memory can have, p at most. No lane is at such a place (N.Counted of ./lanes_now.bend)
 def Over(+v: Mm.Buffers) -> Data:
   Hp.Ex(U32, x => Hp.Ex(U32, p => Hp.Ex(U32, n => Gc.And(Gc.And(S.Control.is(v, 34, x), S.Yes(U32.is_lt(p, x))), Gc.And(S.Yes(U32.is_lt(p, 65536)), Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Gc.Le(U32.to_nat(n), U32.to_nat(U32.mul(p, 16384)))))))))
@@ -112,11 +121,11 @@ def Memory.words(n: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def Memory.near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Gc.Alt({Mm.Buffers.at(v, 1) == Mm.Buffers.at(u, 1) : Maybe<&2, Mm.Buffer>}, Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Gc.And(Sized(v, u, 1), Memory.words(U32.to_nat(n), two, v, u)))))
 
-# From the end of a turn to the start of the next one, in the slice of the first lane: v at the end, u at the start. The same are the status, the mode, the registers, the frames, the program, the arrays, the four
+# From the end of a turn to the start of the next one, in the slice of the first lane: v at the end, u at the start. The same are the size of control, the status, the mode, the registers, the frames, the program, the arrays, the four
 # words of the collector in bulk, and all that the memory had, but for one word (Spare.is). The words 34 and 38 are the pages that both have. keep: a question of the program is open, or its answer is not read yet. Then the words of
 # the question or of the answer stay too, and the high half of the answer is 0: Owner.end of ../../Machine/group.bend writes these words else
 def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), Same.size(v, u, 1)))),
+  Gc.And(Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, Same.size(v, u, 0)), Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), Same.size(v, u, 1)))),
     Gc.And(Gc.And(S.Words.both(18n, v, 0, 16n, u, 0, 16n), Gc.And(S.Words.both(3n, v, 0, 35n, u, 0, 35n), S.Words.both(Nat.sub(Sl.Slice.links(two), 39n), v, 0, 39n, u, 0, 39n))),
       Gc.And(Gc.And(Memory.pages(Told.all(two, v), v, u), Pages.near(v, u, 38, 2)), Gc.And(Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)), {S.Link(v, two, G.At.mode()) == S.Link(u, two, G.At.mode()) : Maybe<&2, U32>}),
         Gc.And(Memory.near(two, v, u), Gc.And({Mm.Buffers.at(v, 2) == Mm.Buffers.at(u, 2) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
@@ -137,9 +146,9 @@ def Own.is(+more: Vars(), +i: U32, +x: U32) -> Data:
 def Calm.mode(+m: U32) -> Data:
   Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32})
 
-# In the mode new a dispatch begins with 2 in Late.var, when the first lane has registers: then it looks for forks at its next jump with a frame, when it has a turn more
+# In the mode new a dispatch begins with 2 in Late.var, when the first lane has registers: then it looks for forks at its next jump with a frame, when it has a turn more. Top ran right behind it: nothing is ready, and it watches no frame
 def Looks(+m: U32, +more: Vars()) -> Data:
-  Gc.And({m == G.Mode.new() : U32}, Own.is(more, G.Late.var(), 2))
+  Gc.And({m == G.Mode.new() : U32}, Gc.And(Own.is(more, G.Late.var(), 2), Gc.And(Own.is(more, G.Ready(), 0), Gc.And(Own.is(more, G.Phase(), 0), Own.is(more, G.Watch(), 4294967295)))))
 
 # the own variables of the first lane between two of these turns: no entry, no frame that it waits for, no work of its own, and the mode m. It knows how many lanes there are: each jump asks for that
 def Idle(+two: Nat, +m: U32, +more: Vars()) -> Data:

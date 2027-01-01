@@ -28,7 +28,7 @@ import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_owners.bend as O
 import ./lanes_open.bend as Op
-import ./lanes_given.bend as V
+import ./lanes_gives.bend as V
 import ./lanes_first_back.bend as Fb
 import ./lanes_fewer.bend as Fw
 import ./lanes_left_which.bend as Lw

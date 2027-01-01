@@ -26,13 +26,17 @@ def Values(rs: Re.Recs(), +ids: Re.Nats()) -> Data:
     case Con{Re.Rec{id, +i, +x}, rest}:
       Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.And(Gc.And({U32.is_eq(i, 4) == False{} : Bool}, {U32.is_eq(i, 5) == False{} : Bool}), Gc.Alt(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), {x == 2 : U32}))), Values(rest, ids))
 
-# each is 0 or 3 when it is the half 2 or 3 of one of ids
+# a half that a record without a value does not ask for
+def Plain(+i: U32) -> Data:
+  Gc.And(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), Gc.And({U32.is_eq(i, 9) == False{} : Bool}, {U32.is_eq(i, 10) == False{} : Bool}))
+
+# each is 0 or 3 when it is the half 2 or 3 of one of ids, and 0 when it is the half 9 or 10
 def Quiets(rs: Re.Recs(), +ids: Re.Nats()) -> Data:
   match rs:
     case Nil{}:
       Unit
     case Con{Re.Rec{id, +i, +x}, rest}:
-      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), Gc.Alt({x == 0 : U32}, {x == 3 : U32}))), Quiets(rest, ids))
+      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Plain(i), Gc.Alt({x == 0 : U32}, Gc.And({x == 3 : U32}, Gc.And({U32.is_eq(i, 9) == False{} : Bool}, {U32.is_eq(i, 10) == False{} : Bool}))))), Quiets(rest, ids))
 
 # each half 2 or 3 is of an offer that somebody works for: who works for it says what comes of it, and nobody else does
 def Works(rs: Re.Recs(), +owns: Re.Nats()) -> Data:
@@ -77,7 +81,7 @@ def Noted(ids: Re.Nats(), +cs: S.Cells) -> Data:
 # LAW: saids.law of ./lanes_rest_saids.bend. The values
 def Saids.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ss: List<&2, S.Said> -> @+o: Nat -> Gc.Le(1n+l, o) -> S.Yes(U32.is_lt(r, 2)) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(S.Said.ids(ss), cs) -> Noted(S.Said.ids(ss), cs2) -> Values(rs, S.Said.ids(ss)) -> Re.Echo.over(g, l, ls, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w)
+    @+ss: List<&2, S.Said> -> @+o: Nat -> Gc.Le(1n+l, o) -> S.Yes(U32.is_lt(r, 2)) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(S.Said.ids(ss), cs) -> Noted(S.Said.ids(ss), cs2) -> Values(rs, S.Said.ids(ss)) -> Re.Echo.over(g, l, ls, u) -> N.Saids.each(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u) -> N.Saids.each(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w)
 
 # LAW: quiet.law of ./lanes_rest_flags.bend. The records without a value
 def Quiet.law() -> Type:

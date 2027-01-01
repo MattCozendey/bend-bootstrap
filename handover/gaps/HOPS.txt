@@ -1,0 +1,37 @@
+HOPS: Bound.law, Far.law, Track.law, Said.law of src/Targets/Spirv/Build/proofs/lanes_hops_law.bend (P = that folder).
+
+DONE
+  Bound.law   P/lanes_hops_part_bound.bend, as it stands
+  Far.law     P/lanes_hops_part_far.bend, with the text of GAP 1
+  Track.law   P/lanes_hops_part_track.bend, as it stands, from the premise Made.law of that file (GAP 2)
+  Said.law    at work
+
+GAP 1 (files lanes_order_whole.bend and lanes_hops_law.bend)
+  LAW     Far.law
+  TEXT    import ./lanes_hops_ends_jump.bend as Ej   (in both files)
+          Runs.with of lanes_order_whole:  K.P2(Hm.Path(..), K.P2(E(x)(I.Env.n(ev))(n)(c)(I.Env.most(ev)), Ej.Ends(a, ev, nr, n, c)))
+          Far.law: in place of the premise  run(x, b, q, ev, a)  this one:  Ej.Ends(a, ev, q, n, c)
+          reach.met: in place of  +go: Wr.To(..)  the parameter  +en: Ej.Ends(a, Env(ev, xs), q, n, c) ; it gives  far(..)(jo)(en)
+          reach:  (+n, (+le, (+pa, (+ec, +en)))) = r , and en in place of go to reach.met
+  WHY     Path may go on behind its last jump: n jumps to g, and then steps inside the function that come back to its start. End asks only that the model is at the start, with the stop of Native as it was. Then the last act of the lane may be a bulk or an answer of the host, and Far is false of it. The run does not exclude it.
+          The text of this gap that main may have read before (Ej.Front in reach) no longer fits: reach now has a clause E on the whole path, and nothing says that E holds of a front.
+  TRUE    Each path to a stop has a front that ends with its last jump: the run takes a step of Native at each jump (LEMMA less of lanes_hops_less.bend), so there is a jump.
+  MAKERS  whoever makes Runs.with from Hm.Runs in lanes_order_whole (ORDER; the file is broken in the base since Runs has as0). LEMMA runs of lanes_hops_ends_jump.bend gives it from Hm.Runs(k, as0, ..) and the run: a path of k steps or less, its forks Ordered by as0, and Ends. So Hm.Runs and Follows.law stay.
+  JUDGED  with this text in place: lanes_hops_law.bend 79 found, 0 refused; lanes_hops_part_far.bend 13 found, 0 refused.
+
+GAP 2 (file src/Targets/Spirv/Machine/proofs/host/more.bend)
+  LAW     Track.law; also the premise Sides.forks.law of ORDER, and each other law that compares the forks of the lane and of the model
+  TEXT    import ../../group.bend as G
+          def Made(+ws: Vs(), +m: Mm.Buffers) -> Bool:
+            Then(Op.is(ws, Ma.Op.new{}) && Is(Me.Exp.eval(G.IsFrame(Ma.V(Ma.RH())), 0, ws, m), 1), Maybe.is_some(&2, U32, Me.Exp.eval(G.Flags(Ma.V(Ma.RL())), 0, ws, m)))
+          Ask.end:  case Some{Me.St{+ws, +m}}: Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)) && Made(ws, m)
+          It stands beside Ask, so it holds also when words is False.
+  WHY     N.Turn.forks reads the flags of the new frame in the memory (G.Flags). The lane reads them in its own memory, and the guard of the host reads them in the memory of the model, which may be shorter (Alike says Longer only). Where the model's one has no such word, the guard says nothing, and the lane may push a fork that the rule does not name.
+  TRUE    the operation new writes nothing: the turns cell in front of it in the same code stored the words of this frame, and a memory never gets shorter.
+  MAKERS  the law of Turn.more (WALKS)
+  JUDGED  with this text in place: it gives Made.law from Path (7 found, 0 refused), and with it the whole of Track.law (51 found, 0 refused).
+
+PREMISES
+  OTHER   none yet
+  MINE    none yet
+  With GAP 1 and GAP 2 three of my four laws are closed.

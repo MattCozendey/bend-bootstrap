@@ -32,6 +32,7 @@ import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../Link/proofs/ruled_ins_walk.bend as Wr
 import ../../Link/proofs/lane_start.bend as Ls
+import ../../Model/impl.bend as Sv
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lane_twice.bend as Tw
@@ -40,6 +41,8 @@ import ./lanes_quits.bend as Qt
 import ./lanes_track.bend as Tr
 import ./lanes_follow.bend as Fo
 import ./lanes_says.bend as Sy
+import ./alone_wider.bend as Aw
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 
 # The way of a lane from the first instruction of a function
 # ==========================================================
@@ -51,15 +54,19 @@ import ./lanes_says.bend as Sy
 def Fresh(+f: Nt.Fn, +two: Nat, +v: Mm.Buffers) -> Data:
   Gc.And({Ly.Fn.is_bulk(f) == False{} : Bool}, N.Scan.none(v, two))
 
+# the buffers with 0 in the word 1 of control. The model makes a step only when it is 0, and the module of many lanes has another number there, which it reads only from the host. So what Native knows of the lane is said of these buffers (Begin of ./lanes_follow.bend starts the model with them)
+def One(+v: Mm.Buffers) -> Mm.Buffers:
+  Sv.Spirv.with_control(v, 1, 0)
+
 # the machine z with the slice v is before the first instruction of f, with the words us and the memory st. Its buffers have whole pages (Starts of ./lanes_follow.bend)
 def Begins(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.And(Ls.Stands(ev, st, v), Gc.And(Fresh(f, Nat.double(I.Env.top(ev)), v), Gc.And(Gc.And(I.Env.pe(ev, v), Fo.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v)), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
+  Gc.And(Ls.Stands(ev, st, One(v)), Gc.And(Fresh(f, Nat.double(I.Env.top(ev)), v), Gc.And(Gc.And(I.Env.pe(ev, v), Fo.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v)), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
     {z == S.Cpu{U32.inc(at_f), Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu})))))))
 
 # it is before the return of the word w, in some function
 def Returns(+ev: I.Env, +st: I.St, +w: Nt.Wd, +z: S.Cpu, +v: Mm.Buffers) -> Data:
   Hp.Ex(Bool, bank => Hp.Ex(U32, pc => Hp.Ex(Nt.Fn, f => Hp.Ex(Bl.Words(), us => Hp.Ex(U32, kc => Hp.Ex(Cd.Ref, re => Hp.Ex(List<&2, Cd.Instr>, xs =>
-    Gc.And({z == S.Cpu{pc, Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu}, Gc.And(H.SI(I.Env.at(ev, f), H.Low(), bank, us, st, v),
+    Gc.And({z == S.Cpu{pc, Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu}, Gc.And(H.SI(I.Env.at(ev, f), H.Low(), bank, us, st, One(v)),
       Gc.And(Lb.Block(Con{Cd.Instr{Ma.Op.return{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{0}}, xs}, I.Env.n(I.Env.at(ev, f)), v, pc, kc), Ct.RefHolds(I.Env.two(ev), re, I.Env.n(I.Env.at(ev, f)), w, v, Fr.Fp(1n, I.Env.top(ev), bank))))))))))))
 
 # the lane is where Native goes. two: the width of a frame
@@ -110,6 +117,16 @@ def Most.of(+h: Nat, +nf: Nat, +fs: P.Fs()) -> Nat:
 
 def Most(+nf: Nat, +ev: I.Env) -> Nat:
   Most.of(Marked.most(I.Env.fs(ev)), nf, I.Env.fs(ev))
+
+# all functions of the linked program
+def New(x: Ss.Fix) -> P.Fs():
+  match x:
+    case Ss.Fix{+y, _, _, +st, +ps}:
+      Aw.All(y, st, ps)
+
+# the most turns of a run of Native of n steps
+def Bound(+x: Ss.Fix, +n: Nat) -> Nat:
+  Most.of(Marked.most(New(x)), n, New(x))
 
 # The first mark
 # --------------

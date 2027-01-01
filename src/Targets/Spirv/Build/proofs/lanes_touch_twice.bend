@@ -1,7 +1,7 @@
-# The state lets two lanes owe the same word
-# ==========================================
+# The old state let two lanes owe the same word
+# =============================================
 #
-# A counterexample for Start.touch of ./lanes_stay_mine.bend, as the state is now. The offer 1000 has a value, and both halves of its record say 2. The lanes 1 and 2 both still owe the half 2 of this record. N.Echo.now lets each of them through (owes), and no clause
+# A counterexample for Start.touch of ./lanes_stay_mine.bend, as the state was before the clause Sole of ./lanes_sole.bend. The offer 1000 has a value, and both halves of its record say 2. The lanes 1 and 2 both still owe the half 2 of this record. N.Echo.now lets each of them through (owes), and no other clause
 # compares two lanes. Both write the word 2002 in the first code of a dispatch (writes). A deal gives a word to one lane, so the lane 1 is out of its zones (both, by the places of ./lanes_stay_places.bend), and no other deal can help. These are the words that the code reads, not
 # a whole state. That no other clause of the state looks at two lanes that owe is by reading.
 #

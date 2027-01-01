@@ -1,0 +1,52 @@
+BOOT: the gaps of Boot.law (lanes_done_boot.bend)
+=================================================
+
+The whole law is in Build/proofs/lanes_boot_law.bend (`boot`), from the named premises of lanes_boot_laws.bend. The places of the start are in
+lanes_boot_steps.bend. Our solver: 28, 13 and 49 found, 0 refused.
+
+GAP 1 (STATE)
+  LAW     Boot.law, from Near.law of lanes_boot_laws.bend
+  TEXT    lanes_solo.bend, def Early. In place of `Near(keep, N.Prog.two(g), v, u)` it takes `Early.near(N.Prog.two(g), v, u)`, with this new def
+          before it (import ./lanes_control_zero.bend as Ze; that file does not import lanes_solo):
+
+            # before the lanes begin, only the first module runs, and it does not ask in Wait.end: so the answer and the word 1 stay, and control has nothing behind its end
+            def Early.near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+              Gc.And(Near(True{}, two, v, u), Gc.And(Gc.And(B.Same.size(v, u, 0), Ze.Zeros(u)), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>}))
+
+          Near and Way stay as they are. B.Same.size(v, u, 0) is the number 8 of round.txt: when Near says it, it goes out here.
+  WHY     The old text is too weak for the program, in four points:
+          a) Words 3 and 4. Boot.out reads the answer (word 4) in `said 17` and `said 19`, two turns after the host gave it. Then the status is 0,
+             so keep is False, and Near lets the words 3 to 5 change. Counterexample: v before the turn of `said 17` with word 4 = 3, u the same but
+             word 4 = 9. Near(False, two, v, u) holds. The turn writes 9 pages into the register 17, and the memory has 3. Begun is false then.
+          b) Word 1. Rests asks for 0 there (Quiet). Near does not name the word, so u may have 1.
+          c) The size of control. Ready and Roomy need it at the end, and the answer of the host adds to it.
+          d) Behind the end of control. Control starts with 16384 words, and a slice has 256 + 32 * two. With two > 504 (Made.fine lets it be 512)
+             the slice ends behind them, and the program asks for a second page. Near says nothing of words that Read does not show. u may have a 1
+             in such a word, and it is in the mode of the lane once the page is there.
+  TRUE    With the word 52 = 0, Wait.end (group.bend) writes the word 46 alone, and never the words 0, 1, 3, 4, 47, 48, 49. Wait.start writes 1, 3
+          and 4 only when the word 49 is 1: it is 0 from the start on. Machine.save writes 6 to 10, the host writes 0 and 2. The word 5 is 0 already
+          in Ahead.early. Nobody gives pages between two dispatches with the status 0. Zeros holds from the first buffers on through each dispatch
+          (first, run of lanes_control_zero.bend).
+  MAKERS  Who uses an Early has to show more:
+            lanes_x2_over.bend `stays`, lanes_x2_early.bend (from Fs.back), lanes_x2_ask_early.bend, lanes_x2_ask_twin.bend (Tw.near, Tw.early).
+            That the word 49 is 0 is in lanes_x2.bend already (Wa.Has(bs, G.Wait.asked(), 0)).
+          Who proves an Early gets more, and needs one lemma Early.near -> Near(keep): lanes_solo_early.bend, and the users of Alone.goes.
+            Near(True) -> Near(keep) is easy: Near uses keep only in the first choice of its Alt.
+
+NOT A GAP (looked at, and it holds)
+  The words 46 to 49 may change: they are the registers 23 and 24, which are St.Blank in the list of the start, so they may have any value.
+  The spare word of the memory: in the mode new its number is 0 (Cap.of), and the memory is 0 there.
+
+PREMISES, OTHER
+  none
+
+PREMISES, MINE (lanes_boot_laws.bend)
+  First.law    the first buffers are at the first place
+  Move.law     a place stays from v to u when Near of lanes_boot_laws.bend (the new clause) holds
+  Skip.law     the first turn
+  Line.law     one turn for each step of the line
+  Short.law    the turn to the end without memory
+  Answer.law   the host gives pages or refuses
+  Ends.law     behind the last step: Alone, or Begun with all slices
+
+When GAP 1 is in the text and these seven hold, 1 law closes: Boot.law.

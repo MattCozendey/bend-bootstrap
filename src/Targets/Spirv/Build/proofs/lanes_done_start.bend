@@ -111,7 +111,7 @@ def words.count(+two: Nat, +v: Mm.Buffers, h: N.Entries.count(v, two, 0n, Nil{})
 
 def words.rest(+two: Nat, +v: Mm.Buffers, +c: Fl.Val, +k: Nt.Wd, +xs: List<&2, S.Noted>, +ys: N.Halfs(), cs: S.Cells, +s: S.Space, +h17: S.Link.is(v, two, 17, 0), +hp: S.Link.is(v, two, G.At.park(), 0), h: N.Task.words(None{}, Ss.Call.done{c}, k, Nil{}, xs, ys, v, two, cs, s)) -> Rests(two, v):
   match cs h:
-    case S.Cells{+m, +shown, _, _} Tuple{+a, Tuple{_, Tuple{_, Tuple{_, Tuple{+j, _}}}}}:
+    case S.Cells{+m, +shown, _, _} Tuple{+a, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+j, _}, _}}}}}:
       (h17, (words.join(two, v, c, S.Watched.own(None{}, False{}, S.Watched.entries(Nil{}, S.Watched.noted(xs))), j), (words.count(two, v, a), hp)))
 
 # of each of the three places where the lane may be

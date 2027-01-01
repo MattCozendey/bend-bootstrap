@@ -140,7 +140,7 @@ def topped(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(
 
 def joined(+own: Maybe<&2, S.Own>, +c: Ssp.Call, +kw: Nt.Wd, +es: List<&2, S.Entry>, +nt: List<&2, S.Noted>, +w: Bs(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, h: N.Task.words(own, c, kw, es, nt, Nil{}, w, two, S.Cells{m, shown, notes, ss}, s)) ->
   Gc.And(N.Entries.count(w, two, S.Own.count(own), es), Gc.And(S.Own.at(own, w, two), Gc.And(S.Offers.at(es, w, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own))))), N.Join.now(w, two, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(nt))))))):
-  (+a, (_, (+b, (+c1, (+d, _))))) = h
+  (+a, (_, (+b, (+c1, ((+d, _), _))))) = h
   (a, (b, (c1, d)))
 
 def Words(+l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +us: Bs(), +i: Nat, +t: U32, +p: La.Two, +gg: Tax.Gave, +bp: S.Blocks(), +y: Rt.Layout, +n: Lr.Nums, +ms: Lw.Marks(), +st: Fq.Bs(), +ps: Fq.Pts(), +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m: H.Mem(), +u: Bs(), +q: Nat, +top: Nat, +start: Nat, +lim: Nat, +bb: Nat, +old: Nat, +hp: Nat, +lr: Nat, +fr: Nat, +to: Nt.Wd, +tp: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +new: H.Spots(), +olds: H.Spots(), +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>, +xs: Rl.News(), +zs: List<&2, S.Noted>, +ps2: Rs.Ones(), +qs: Rs.Ones(), +sets: Lt.Sets(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +kw: Nt.Wd, +ep: U32, +said: List<&2, Nat>, +bs2: Bs()) -> Data:
