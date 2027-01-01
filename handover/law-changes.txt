@@ -1253,3 +1253,10 @@ V6 F.Heeds, F.Fed and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend,
    old  Heeds: the word Next. Fed, at the arrays: the lane asked for the buffer 2. A side with a step of the model says nothing of the pages before and behind it, and a side end nothing of waits
    new  Heeds: also Run is 1, and the model has a request behind it. Fed, at the arrays: also the word 38 of the model is Untold. Each side with a step of the model says also Swells: with a host the memory has p pages before the step and q behind it, and p <= q. A side end says also that no answer waits
    Why  The walk (Ways.hops.law) needs that a turn of the model is no end of a dispatch, and that the numbers of pages never fall. LEMMA swells of lanes_follow_swells.bend shows the last one for each step of the model.
+J54 Leads.law(q), Heads.law(q), Trap.law(q) and Puts.law(q) of src/Targets/Spirv/Build/proofs/lanes_behind_goes.bend, and Odd.law(q) of lanes_behind_law.bend (inner, open laws; proofs only): ONE PREMISE MORE, AND A NEW LAW FOR THE REST.
+    old  each says it of every turn of the kind q
+    new  of every turn of the kind q whose jump is Firm (lanes_behind_firm.bend): N.Sure is not 0 on the instruction that the lane fetched, and the second word of its key is that of a frame.
+         New: Rest.law(q) of lanes_behind_law.bend, the same goal (Goes) for the turns of the kind q that are not Firm. The LEMMA open takes both, so Open.law(q) is as strong as before
+    Why  calls and notes have jumps of the runtime too, and these are not sure (lanes_unsure_kinds.bend, closed facts on the kind and on N.Sure; that a full state has such a turn is only read). So Heads.law did not fit these kinds.
+         The frame: the kind calls does not say that Join is 0 when a jump goes on with no frame, so Leads.law did not follow there. A sure jump with no frame is now a case of Rest.law(calls), and is to be shown impossible there.
+    Who shows it  pops and joins have no such turn: Rest.law is shown (lanes_firm_gives.bend). skips, calls and notes are open.
