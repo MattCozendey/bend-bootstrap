@@ -134,10 +134,10 @@ def Left(+h: L.Here, +i: Nw.Far) -> Nat:
   We.Left(L.Here.most(h), i)
 
 def Went(+h: L.Here, +b: S.All, +j: Nw.Far, +w: Mm.Buffers) -> Data:
-  We.Went(Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.bs(h)), Left(h, L.Here.j(h)), L.Here.bs(h), Seen(h, b, w), Left(h, j), w)
+  We.Went(Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.now(h)), Left(h, L.Here.j(h)), L.Here.now(h), Seen(h, b, w), Left(h, j), w)
 
 def Went.now(moved: Bool, +h: L.Here, +b: S.All, +j: Nw.Far, +w: Mm.Buffers) -> Data:
-  L.Went.now(moved, Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.bs(h)), Left(h, L.Here.j(h)), L.Here.bs(h), Seen(h, b, w), Left(h, j), w)
+  L.Went.now(moved, Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.now(h)), Left(h, L.Here.j(h)), L.Here.now(h), Seen(h, b, w), Left(h, j), w)
 
 # from a, i and u to b and w, at a new call
 def Stepped(+h: L.Here, +a: S.All, +i: Nw.Far, +u: Mm.Buffers, +b: S.All, +w: Mm.Buffers) -> Data:
@@ -184,7 +184,7 @@ def Began(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cel
 
 # the plain machine is at the start of the call e, k is the word of its frames. The cells are then those of now: the memory m, and the space s, whose registers moved when the call made cells
 def Comes(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cells, +ws0: List<&2, U32>, +v0: Mm.Buffers, +ns: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +s: S.Space, +e: Ss.Call) -> Data:
-  Gc.And(Gc.And(Nw.Scan.none(v0, L.Here.two(h)), Gc.And(Nw.Room.now(m, s, Nw.Task.count(own, es, ns)), S.Cells.fine(Nw.Prog.layout(Book(h)), Ns.Now(L.Here.l(h), cs, m, s)))),
+  Gc.And(Gc.And(Gc.And(Nw.Scan.none(v0, L.Here.two(h)), Se.Cap.now(L.Here.l(h), s, v0, L.Here.two(h))), Gc.And(Nw.Room.now(m, s, Nw.Task.count(own, es, ns)), S.Cells.fine(Nw.Prog.layout(Book(h)), Ns.Now(L.Here.l(h), cs, m, s)))),
     Gc.And(Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, z => Gc.And(S.Vars.cpu(ws0, z), Gc.And(Nw.Prog.calls(Book(h), L.Here.l(h), e, k, z, v0, S.Cells.with(cs, m), s),
     Nw.Watched.at(S.Watched.own(own, S.Call.is_own(own, e), S.Watched.entries(es, S.Watched.noted(ns))), m, S.Space.lay(s), Se.Cells.shown(cs), S.Space.watch(s, 0n), k, List.length(&2, Fl.Frame, S.Call.frames(e))))))),
     Gc.And(Nw.Stay(Se.Open(cs), m, S.Cells.mem(cs)), Gc.And(Nw.Noted.fine(ns, e, Nw.Entries.deep(es, S.Own.depth(own))), S.Call.enters(e, Nw.Frames.last(S.Watched.own(own, S.Call.is_own(own, e), S.Watched.entries(es, S.Watched.noted(ns))), None{}))))))
@@ -310,7 +310,7 @@ def fresh(+h: L.Here, +y: Me.St, +u: Me.St, +z: Me.St, +a: S.All, +b: S.All, +i:
   t: Stepped(h, a, i, C.St.bs(u), b, C.St.bs(z))) -> New(h, y, z, b, Next(h, i)):
   match k f old t:
     case Tuple{kn, wa} Tuple{fi, sz} Tuple{_, Tuple{_, Tuple{s0, Tuple{_, we}}}} Tuple{sn, st}:
-      (kn, (wa, (sv, (op, (fi, (Nx.sizes(L.Here.bs(h), C.St.bs(u), C.St.bs(z), s0, sz), (sn, Nx.went(False{}, L.Here.l(h), Tn(h), Seen(h, L.Here.a(h), L.Here.bs(h)), Left(h, L.Here.j(h)), L.Here.bs(h), Seen(h, a, C.St.bs(u)), Left(h, i), C.St.bs(u), Seen(h, b, C.St.bs(z)), Left(h, Next(h, i)), C.St.bs(z), we, st))))))))
+      (kn, (wa, (sv, (op, (fi, (Nx.sizes(L.Here.bs(h), C.St.bs(u), C.St.bs(z), s0, sz), (sn, Nx.went(False{}, L.Here.l(h), Tn(h), Seen(h, L.Here.a(h), L.Here.now(h)), Left(h, L.Here.j(h)), L.Here.now(h), Seen(h, a, C.St.bs(u)), Left(h, i), C.St.bs(u), Seen(h, b, C.St.bs(z)), Left(h, Next(h, i)), C.St.bs(z), we, st))))))))
 
 # the pass, and what is known of it. y: after it
 def Passed(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cells, +vs: List<&2, U32>, +bs: Mm.Buffers, +v: Mm.Buffers, +ws0: List<&2, U32>, +v0: Mm.Buffers, +ns: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +s: S.Space) -> Data:

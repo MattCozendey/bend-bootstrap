@@ -40,6 +40,7 @@ import ./lanes_saved.bend as Sa
 import ./lanes_saved_places.bend as Pl
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_cells.bend as Ce
 import ./lanes_rest_real.bend as R
 import ./lanes_rest_view.bend as V
@@ -307,10 +308,10 @@ def recs.free(rs: Re.Recs(), +a: Nat, +p: Nat, +j: U32, +n: U32, +k: Gc.Le(1n+p,
 
 # LEMMA. The halves of a word that is in none of the places are as before
 def half.same(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +n: U32, +a: Nat, +p: Nat, +keep: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +k: Gc.Le(1n+p, 2n), +e: Gc.Le(1n+a, Words(n)), +ri: Recs.in(rs, Words(n)),
-  +h1: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, 1n), +h2: Hp.Spots.apart(gone, a, 1n), +h3: Hp.Spots.apart(Re.Rec.spots(rs), a, 1n)) -> Sp.Same(u, w, 1, Gr.U(Nat.add(Nat.double(a), p))):
+  +h1: Hp.Spots.apart(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, 1n), +h2: Hp.Spots.apart(gone, a, 1n), +h3: Hp.Spots.apart(Re.Rec.spots(rs), a, 1n)) -> Sp.Same(u, w, 1, Gr.U(Nat.add(Nat.double(a), p))):
   +two = N.Prog.two(g)
   +at = Nat.mul(l, Sl.Slice.size(two))
-  +own = Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))
+  +own = Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))
   +j = Gr.U(Nat.add(Nat.double(a), p))
   +t = {T.Touch{True{}, 1, j} : T.Touch}
   +ej = Fn.to(Nat.add(Nat.double(a), p), fits.end(Nat.add(Nat.double(a), p), n, in.end(a, p, Words(n), U32.to_nat(n), e, k, words.low(n))))
@@ -366,19 +367,19 @@ def Known(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(
     Gc.And(Gc.And({W.Size(w, 1) == Some{n} : Mu()}, Most(n)), Gc.And(Recs.in(rs, Words(n)), Se.Spots.told(Re.Rec.spots(rs), N.Prog.nums(g), N.Prog.marks(g), m2, w))))
 
 def word.if(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +m2: Mem(), +u: Mm.Buffers, +w: Mm.Buffers, +n: U32, +a: Nat, +keep: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +wr: S.Wrote(S.Cells.mem(cs), m2, app(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), app(gone, Re.Rec.spots(rs)))),
-  +sz: {W.Size(w, 1) == Some{n} : Mu()}, +mo: Most(n), +ri: Recs.in(rs, Words(n)), +e: Gc.Le(1n+a, Words(n)), +h1: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, 1n), +h2: Hp.Spots.apart(gone, a, 1n),
+  +sz: {W.Size(w, 1) == Some{n} : Mu()}, +mo: Most(n), +ri: Recs.in(rs, Words(n)), +e: Gc.Le(1n+a, Words(n)), +h1: Hp.Spots.apart(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, 1n), +h2: Hp.Spots.apart(gone, a, 1n),
   t: Told.at(N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs), u, a), d: Gc.Alt(Told.at(N.Prog.nums(g), N.Prog.marks(g), m2, w, a), Hp.Spots.apart(Re.Rec.spots(rs), a, 1n))) -> Told.at(N.Prog.nums(g), N.Prog.marks(g), m2, w, a):
   match d:
     case Inl{x}:
       x
     case Inr{+h3}:
       +own = Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))
-      told.kept(Nt.Wds.get(S.Cells.mem(cs), a), Nt.Wds.get(m2, a), N.Prog.nums(g), N.Prog.marks(g), u, w, a, wrote.kept(S.Cells.mem(cs), m2, app(own, app(gone, Re.Rec.spots(rs))), a, apart.join(own, app(gone, Re.Rec.spots(rs)), a, 1n, h1, apart.join(gone, Re.Rec.spots(rs), a, 1n, h2, h3)), wr),
+      told.kept(Nt.Wds.get(S.Cells.mem(cs), a), Nt.Wds.get(m2, a), N.Prog.nums(g), N.Prog.marks(g), u, w, a, wrote.kept(S.Cells.mem(cs), m2, app(own, app(gone, Re.Rec.spots(rs))), a, apart.join(own, app(gone, Re.Rec.spots(rs)), a, 1n, Wh.spans(N.Cells.lanes(cs), l, N.Prog.layout(g), a, 1n, h1), apart.join(gone, Re.Rec.spots(rs), a, 1n, h2, h3)), wr),
         (%none.u(a) : Sp.Same(u, w, 1, _); half.same(g, l, rs, ls, gone, cs, u, w, n, a, 0n, keep, {==}, e, ri, h1, h2, h3)), (%one.u(a) : Sp.Same(u, w, 1, _); half.same(g, l, rs, ls, gone, cs, u, w, n, a, 1n, keep, {==}, e, ri, h1, h2, h3)),
         raw(N.Prog.nums(g), N.Prog.marks(g), w, n, a, sz, mo, e), t)
 
 def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +m2: Mem(), +u: Mm.Buffers, +w: Mm.Buffers, +n: U32, +a: Nat, k: Known(g, l, rs, ls, gone, cs, m2, u, w, n), +e: Gc.Le(1n+a, Words(n)),
-  +h1: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, 1n), +h2: Hp.Spots.apart(gone, a, 1n), t: Told.at(N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs), u, a)) -> Told.at(N.Prog.nums(g), N.Prog.marks(g), m2, w, a):
+  +h1: Hp.Spots.apart(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, 1n), +h2: Hp.Spots.apart(gone, a, 1n), t: Told.at(N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs), u, a)) -> Told.at(N.Prog.nums(g), N.Prog.marks(g), m2, w, a):
   match k:
     case Tuple{Tuple{+keep, +wr}, Tuple{Tuple{+sz, +mo}, Tuple{+ri, tr}}}:
       word.if(g, l, rs, ls, gone, cs, m2, u, w, n, a, keep, wr, sz, mo, ri, e, h1, h2, t, dec(rs, N.Prog.nums(g), N.Prog.marks(g), m2, w, a, tr))
@@ -394,12 +395,12 @@ def next.le(+a: Nat) -> Gc.Le(a, 1n+a):
   K.le.succ(a, a, K.le.refl(a))
 
 def words(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +m2: Mem(), +u: Mm.Buffers, +w: Mm.Buffers, +n: U32, +a: Nat, +kn: Known(g, l, rs, ls, gone, cs, m2, u, w, n), +e: Gc.Le(Nat.add(k, a), Words(n)),
-  +h1: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, k), +h2: Hp.Spots.apart(gone, a, k), t: Se.Words.told(k, N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs), u, a)) -> Se.Words.told(k, N.Prog.nums(g), N.Prog.marks(g), m2, w, a):
+  +h1: Hp.Spots.apart(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, k), +h2: Hp.Spots.apart(gone, a, k), t: Se.Words.told(k, N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs), u, a)) -> Se.Words.told(k, N.Prog.nums(g), N.Prog.marks(g), m2, w, a):
   match k e h1 h2 t:
     case 0n _ _ _ _:
       Unit{}
     case 1n++p +e +h1 +h2 Tuple{x, r}:
-      +own = Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))
+      +own = Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))
       +hi = Nat.add(1n+p, a)
       +o = {K.le.right(p, a) : Gc.Le(1n+a, hi)}
       (word(g, l, rs, ls, gone, cs, m2, u, w, n, a, kn, K.le.trans(1n+a, hi, Words(n), o, e), Ap.one.within(a, hi, 1n+p, a, 1n, own, K.le.refl(a), o, K.le.refl(hi), h1), Ap.one.within(a, hi, 1n+p, a, 1n, gone, K.le.refl(a), o, K.le.refl(hi), h2), x),
@@ -407,7 +408,7 @@ def words(k: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone
           Ap.one.within(a, hi, 1n+p, 1n+a, p, gone, next.le(a), next.sum(p, a), K.le.refl(hi), h2), r))
 
 def spots(ps: Spots(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +m2: Mem(), +u: Mm.Buffers, +w: Mm.Buffers, +n: U32, +kn: Known(g, l, rs, ls, gone, cs, m2, u, w, n), i: Ap.Within(ps, 0n, Words(n)),
-  h1: Ap.Apart(ps, Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))), h2: Ap.Apart(ps, gone), t: Se.Spots.told(ps, N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs), u)) -> Se.Spots.told(ps, N.Prog.nums(g), N.Prog.marks(g), m2, w):
+  h1: Ap.Apart(ps, Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))), h2: Ap.Apart(ps, gone), t: Se.Spots.told(ps, N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs), u)) -> Se.Spots.told(ps, N.Prog.nums(g), N.Prog.marks(g), m2, w):
   match ps i h1 h2 t:
     case Nil{} _ _ _ _:
       Unit{}
@@ -571,9 +572,9 @@ def four(ps: Spots(), h: Hp.Spots.apart(ps, 0n, 4n)) -> Ap.Apart([Gc.Spot{0n, 4n
   (h, Unit{})
 
 def Apart.all(+shown: Spots(), +notes: Spots(), +own: Spots()) -> Data:
-  Gc.And(Gc.And(Ap.Apart(shown, own), Ap.Apart(notes, own)), Gc.And(Ap.Apart(shown, notes), Gc.And(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(own, 0n, 4n))))
+  Gc.And(Gc.And(Ap.Apart(shown, own), Ap.Apart(notes, own)), Gc.And(Ap.Apart(shown, notes), Gc.And(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(own, 2n, 2n))))
 
-def apart.all(+y: Rt.Layout, +m: Mem(), +shown: Spots(), +notes: Spots(), +ss: List<&2, S.Lane>, +l: Nat, +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Apart.all(shown, notes, Re.Own.spans(ss, l, y)):
+def apart.all(+y: Rt.Layout, +m: Mem(), +shown: Spots(), +notes: Spots(), +ss: List<&2, S.Lane>, +l: Nat, +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +he: Wh.Held(y, S.Cells{m, shown, notes, ss})) -> Apart.all(shown, notes, Re.Own.all(ss, l, y)):
   +all = S.Spaces.spans(ss, y)
   +own = Re.Own.spans(ss, l, y)
   +r = Ap.are.app(shown, app(notes, all), Ap.places.are(y, m, shown, notes, ss, fine))
@@ -582,27 +583,27 @@ def apart.all(+y: Rt.Layout, +m: Mem(), +shown: Spots(), +notes: Spots(), +ss: L
   +lo = Ap.places.low(y, m, shown, notes, ss, fine)
   +c = Ap.apart.app(notes, all, 0n, 4n, snd.of(Hp.Spots.apart(shown, 0n, 4n), Hp.Spots.apart(app(notes, all), 0n, 4n), Ap.apart.app(shown, app(notes, all), 0n, 4n, lo)))
   +d = only.apart(ss, [Gc.Spot{0n, 4n}], y, l, four(all, snd.of(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(all, 0n, 4n), c)))
-  ((only.apart(ss, shown, y, l, snd.of(Ap.Apart(shown, notes), Ap.Apart(shown, all), a)), only.apart(ss, notes, y, l, b)), (fst.of(Ap.Apart(shown, notes), Ap.Apart(shown, all), a), (fst.of(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(all, 0n, 4n), c), fst.of(Hp.Spots.apart(own, 0n, 4n), Unit, d))))
+  ((Wh.joins(shown, ss, l, y, only.apart(ss, shown, y, l, snd.of(Ap.Apart(shown, notes), Ap.Apart(shown, all), a)), Wh.shown(y, S.Cells{m, shown, notes, ss}, l, he)), Wh.joins(notes, ss, l, y, only.apart(ss, notes, y, l, b), Wh.notes(y, S.Cells{m, shown, notes, ss}, l, he))), (fst.of(Ap.Apart(shown, notes), Ap.Apart(shown, all), a), (fst.of(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(all, 0n, 4n), c), Wh.join(ss, l, y, 2n, 2n, Ap.one.within(0n, 4n, 4n, 2n, 2n, own, {==}, {==}, {==}, fst.of(Hp.Spots.apart(own, 0n, 4n), Unit, d)), Wh.low(y, S.Cells{m, shown, notes, ss}, l, 2n, 2n, {==}, he, Inr{{==}})))))
 
 def told.parts(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +m: Mem(), +shown: Spots(), +notes: Spots(), +ss: List<&2, S.Lane>, +m2: Mem(), +js: Spots(), +ns: Spots(), +ks: Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +n: U32,
-  +kn: Known(g, l, rs, ls, gone, S.Cells{m, shown, notes, ss}, m2, u, w, n), +lo: Gc.Le(4n, Words(n)), +i1: Ap.Within(shown, 0n, Words(n)), +i2: Ap.Within(notes, 0n, Words(n)), a: Apart.all(shown, notes, Re.Own.spans(ss, l, N.Prog.layout(g))), +had: Re.All.had(ks, notes), +hg: Re.All.had(gone, notes), +ag: Ap.Apart(gone, ks),
+  +kn: Known(g, l, rs, ls, gone, S.Cells{m, shown, notes, ss}, m2, u, w, n), +lo: Gc.Le(4n, Words(n)), +i1: Ap.Within(shown, 0n, Words(n)), +i2: Ap.Within(notes, 0n, Words(n)), a: Apart.all(shown, notes, Re.Own.all(ss, l, N.Prog.layout(g))), +had: Re.All.had(ks, notes), +hg: Re.All.had(gone, notes), +ag: Ap.Apart(gone, ks),
   +tj: Se.Spots.told(app(js, ns), N.Prog.nums(g), N.Prog.marks(g), m2, w), t: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, S.Cells{m, shown, notes, ss})) -> Se.Spots.told(Con{Se.Bottom(), app(app(js, shown), app(ns, ks))}, N.Prog.nums(g), N.Prog.marks(g), m2, w):
   match a t:
     case Tuple{Tuple{+a1, +a2}, Tuple{+a3, Tuple{+a4, +a5}}} Tuple{+t0, +t1}:
       +nn = N.Prog.nums(g)
       +ms = N.Prog.marks(g)
-      +own = Re.Own.spans(ss, l, N.Prog.layout(g))
+      +own = Re.Own.all(ss, l, N.Prog.layout(g))
       +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
       +g0 = fst.of(Hp.Spots.apart(gone, 0n, 4n), Unit, Ap.apart.sym(gone, [Gc.Spot{0n, 4n}], had.apart(gone, notes, [Gc.Spot{0n, 4n}], Ap.apart.sym([Gc.Spot{0n, 4n}], notes, four(notes, a4)), hg)))
       +gs = Ap.apart.sym(gone, shown, had.apart(gone, notes, shown, Ap.apart.sym(shown, notes, a3), hg))
-      +b = spots(Low(), g, l, rs, ls, gone, cs, m2, u, w, n, kn, (({==}, lo), Unit{}), low.apart(own, a5), low.apart(gone, g0), (t0, Unit{}))
+      +b = spots(Low(), g, l, rs, ls, gone, cs, m2, u, w, n, kn, (({==}, lo), Unit{}), (a5, Unit{}), low.apart(gone, g0), (t0, Unit{}))
       +c = spots(shown, g, l, rs, ls, gone, cs, m2, u, w, n, kn, i1, a1, gs, told.left(shown, notes, nn, ms, m, u, t1))
       +d = spots(ks, g, l, rs, ls, gone, cs, m2, u, w, n, kn, had.within(ks, notes, Words(n), i2, had), had.apart(ks, notes, own, a2, had), Ap.apart.sym(gone, ks, ag), had.told(ks, notes, nn, ms, m, u, told.right(shown, notes, nn, ms, m, u, t1), had))
       (fst.of(Se.Words.told(2n, nn, ms, m2, w, 2n), Unit, b), told.app(app(js, shown), app(ns, ks), nn, ms, m2, w, told.app(js, shown, nn, ms, m2, w, told.left(js, ns, nn, ms, m2, w, tj), c), told.app(ns, ks, nn, ms, m2, w, told.right(js, ns, nn, ms, m2, w, tj), d)))
 
 def told.size(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +m: Mem(), +shown: Spots(), +notes: Spots(), +ss: List<&2, S.Lane>, +m2: Mem(), +js: Spots(), +ns: Spots(), +ks: Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +n: U32, +mo: Most(n),
   +keep: Sa.Keeps(Re.Zones(g, l, S.Cells{m, shown, notes, ss}, rs, ls, gone), u, w), +wr: S.Wrote(m, m2, app(Re.Own.spans(ss, l, N.Prog.layout(g)), app(gone, Re.Rec.spots(rs)))), +sz: {W.Size(w, 1) == Some{n} : Mu()}, +i: Ap.Within(app(shown, app(notes, S.Spaces.spans(ss, N.Prog.layout(g)))), 0n, Words(n)),
-  +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +rn: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), +had: Re.All.had(ks, notes), +hg: Re.All.had(gone, notes), +ag: Ap.Apart(gone, ks), +tf: Se.Spots.told(app(app(js, ns), Re.Rec.spots(rs)), N.Prog.nums(g), N.Prog.marks(g), m2, w),
+  +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +he: Wh.Held(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +rn: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), +had: Re.All.had(ks, notes), +hg: Re.All.had(gone, notes), +ag: Ap.Apart(gone, ks), +tf: Se.Spots.told(app(app(js, ns), Re.Rec.spots(rs)), N.Prog.nums(g), N.Prog.marks(g), m2, w),
   t: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, S.Cells{m, shown, notes, ss})) -> Se.Spots.told(Con{Se.Bottom(), app(app(js, shown), app(ns, ks))}, N.Prog.nums(g), N.Prog.marks(g), m2, w):
   +y = N.Prog.layout(g)
   +nn = N.Prog.nums(g)
@@ -612,26 +613,26 @@ def told.size(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Sp
   +i3 = R.within.split(shown, app(notes, all), 0n, Words(n), i)
   +i2 = within.left(notes, all, 0n, Words(n), i3)
   +kn = {((keep, wr), ((sz, mo), (recs.in(rs, S.Cells{m, shown, notes, ss}, u, w, Words(n), i2, rn), told.right(app(js, ns), Re.Rec.spots(rs), nn, ms, m2, w, tf)))) : Known(g, l, rs, ls, gone, S.Cells{m, shown, notes, ss}, m2, u, w, n)}
-  told.parts(g, l, rs, ls, gone, m, shown, notes, ss, m2, js, ns, ks, u, w, n, kn, low.in(ss, y, shown, notes, Words(n), R.fine.last(y, m, shown, notes, ss, fine), R.within.split(notes, all, 0n, Words(n), i3)), i1, i2, apart.all(y, m, shown, notes, ss, l, fine), had, hg, ag,
+  told.parts(g, l, rs, ls, gone, m, shown, notes, ss, m2, js, ns, ks, u, w, n, kn, low.in(ss, y, shown, notes, Words(n), R.fine.last(y, m, shown, notes, ss, fine), R.within.split(notes, all, 0n, Words(n), i3)), i1, i2, apart.all(y, m, shown, notes, ss, l, fine, he), had, hg, ag,
     told.left(app(js, ns), Re.Rec.spots(rs), nn, ms, m2, w, tf), t)
 
 def told.ex(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +m: Mem(), +shown: Spots(), +notes: Spots(), +ss: List<&2, S.Lane>, +m2: Mem(), +js: Spots(), +ns: Spots(), +ks: Spots(), +u: Mm.Buffers, +w: Mm.Buffers, z: Re.Memory.fits(w), r: R.Real.at(N.Prog.layout(g), u, shown, notes, ss),
   +keep: Sa.Keeps(Re.Zones(g, l, S.Cells{m, shown, notes, ss}, rs, ls, gone), u, w), +wr: S.Wrote(m, m2, app(Re.Own.spans(ss, l, N.Prog.layout(g)), app(gone, Re.Rec.spots(rs)))),
-  +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +rn: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), +had: Re.All.had(ks, notes), +hg: Re.All.had(gone, notes), +ag: Ap.Apart(gone, ks), +tf: Se.Spots.told(app(app(js, ns), Re.Rec.spots(rs)), N.Prog.nums(g), N.Prog.marks(g), m2, w),
+  +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +he: Wh.Held(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +rn: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), +had: Re.All.had(ks, notes), +hg: Re.All.had(gone, notes), +ag: Ap.Apart(gone, ks), +tf: Se.Spots.told(app(app(js, ns), Re.Rec.spots(rs)), N.Prog.nums(g), N.Prog.marks(g), m2, w),
   t: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, S.Cells{m, shown, notes, ss})) -> Se.Spots.told(Con{Se.Bottom(), app(app(js, shown), app(ns, ks))}, N.Prog.nums(g), N.Prog.marks(g), m2, w):
   match z r:
     case Tuple{+n, Tuple{+sz, +mo}} Tuple{+k, Tuple{+sk, +i}}:
       +e = K.some.inj(U32, k, n, K.trans3(Mu(), Some{k}, W.Size(u, 1), W.Size(w, 1), Some{n}, Equal.sym(Mu(), W.Size(u, 1), Some{k}, sk), Equal.sym(Mu(), W.Size(w, 1), W.Size(u, 1), R.size.keeps(Re.Zones(g, l, S.Cells{m, shown, notes, ss}, rs, ls, gone), u, w, 1, keep, {==})), sz))
-      told.size(g, l, rs, ls, gone, m, shown, notes, ss, m2, js, ns, ks, u, w, n, mo, keep, wr, sz, (%e : Ap.Within(app(shown, app(notes, S.Spaces.spans(ss, N.Prog.layout(g)))), 0n, Words(_)); i), fine, rn, had, hg, ag, tf, t)
+      told.size(g, l, rs, ls, gone, m, shown, notes, ss, m2, js, ns, ks, u, w, n, mo, keep, wr, sz, (%e : Ap.Within(app(shown, app(notes, S.Spaces.spans(ss, N.Prog.layout(g)))), 0n, Words(_)); i), fine, he, rn, had, hg, ag, tf, t)
 
 def told.cells(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), cs: S.Cells, cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, keep: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), st: Re.Cells.step(N.Prog.layout(g), l, rs, gone, cs, cs2), rn: Re.Recs.now(rs, cs, u, w), +z: Re.Memory.fits(w),
   +js: Spots(), +ns: Spots(), +ks: Spots(), e: {Se.Cells.shown(cs2) == app(js, Se.Cells.shown(cs)) : Spots()}, e2: {N.Cells.notes(cs2) == app(ns, ks) : Spots()}, had: Re.All.had(ks, N.Cells.notes(cs)), r: N.Cells.real(N.Prog.layout(g), u, cs), tf: Se.Spots.told(app(app(js, ns), Re.Rec.spots(rs)), N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs2), w),
   t: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, cs)) -> Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, cs2):
   match cs cs2 keep st rn e e2 had r tf t:
-    case S.Cells{+m, +shown, +notes, +ss} S.Cells{+m2, +shown2, +notes2, +ss2} +keep Tuple{Tuple{+f1, _}, Tuple{_, Tuple{Tuple{_, Tuple{+hg, +ag}}, Tuple{_, +wr}}}} +rn +e +e2 +had Tuple{_, r} +tf t:
+    case S.Cells{+m, +shown, +notes, +ss} S.Cells{+m2, +shown2, +notes2, +ss2} +keep Tuple{Tuple{+f1, _}, Tuple{_, Tuple{Tuple{_, Tuple{+hg, +ag}}, Tuple{_, +wr}}}} +rn +e +e2 +had +re +tf t:
       %Equal.sym(Spots(), shown2, app(js, shown), e) : Se.Spots.told(Con{Se.Bottom(), app(_, notes2)}, N.Prog.nums(g), N.Prog.marks(g), m2, w)
       %Equal.sym(Spots(), notes2, app(ns, ks), e2) : Se.Spots.told(Con{Se.Bottom(), app(app(js, shown), _)}, N.Prog.nums(g), N.Prog.marks(g), m2, w)
-      told.ex(g, l, rs, ls, gone, m, shown, notes, ss, m2, js, ns, ks, u, w, z, r, keep, wr, f1, rn, had, hg, snd.of(Ap.Apart(gone, ns), Ap.Apart(gone, ks), Ap.apart.right(gone, ns, ks, (%e2 : Ap.Apart(gone, _); ag))), tf, t)
+      told.ex(g, l, rs, ls, gone, m, shown, notes, ss, m2, js, ns, ks, u, w, z, snd.of(N.Places.real(app(shown, app(notes, S.Spaces.spans(ss, N.Prog.layout(g))))), R.Real.at(N.Prog.layout(g), u, shown, notes, ss), re), keep, wr, f1, Wh.held(N.Prog.layout(g), S.Cells{m, shown, notes, ss}, u, f1, re), rn, had, hg, snd.of(Ap.Apart(gone, ns), Ap.Apart(gone, ks), Ap.apart.right(gone, ns, ks, (%e2 : Ap.Apart(gone, _); ag))), tf, t)
 
 def told.step(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +js: Spots(), +ns: Spots(), +ks: Spots(), e: {Se.Cells.shown(cs2) == app(js, Se.Cells.shown(cs)) : Spots()}, e2: {N.Cells.notes(cs2) == app(ns, ks) : Spots()},
   h: Re.All.had(ks, N.Cells.notes(cs)), r: N.Cells.real(N.Prog.layout(g), u, cs), tf: Se.Spots.told(Ce.Fresh(rs, app(js, ns)), N.Prog.nums(g), N.Prog.marks(g), S.Cells.mem(cs2), w), t: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, cs)) -> Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, cs2):

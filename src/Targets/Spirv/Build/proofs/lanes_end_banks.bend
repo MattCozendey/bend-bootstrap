@@ -128,7 +128,7 @@ def slot.of(+p: Nat, +l: Nat, +r: Bool, +two: Nat, +i: Nat, +bs: Mm.Buffers, +cs
 # a word of another lane stays
 def slot.other(+p: Nat, +l: Nat, +r: Bool, +two: Nat, +i: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +hp: {Nat.is_lt(p, 64n) == True{} : Bool}, +hi: Gc.Le(1n+i, 128n), +ne: {Nat.is_eq(p, l) == False{} : Bool}, n: As.Ended(l, r, two, bs, cs)) -> {Bt.Slot(cs, two, p, i) == Bt.Slot(bs, two, p, i) : Maybe<&2, U32>}:
   match n:
-    case (_, (_, (_, +w))):
+    case (_, (_, (_, (+w, _)))):
       +q = {Nat.add(Sl.Slice.links(two), i) : Nat}
       +j = {U32.add(Sw.At(p, two), Gr.U(q)) : U32}
       slot.of(p, l, r, two, i, bs, cs, hi, ne, Q.all(64n, p, l, r, two, bs, cs, hp, w))

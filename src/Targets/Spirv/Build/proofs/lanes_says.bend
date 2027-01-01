@@ -9,6 +9,7 @@ import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 import ./lanes_track.bend as Tr
 import ./lanes_follow.bend as Fo
+import ./lanes_bulk_touches.bend as Bo
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may_memory.bend as Mo
@@ -131,6 +132,10 @@ def Cpu.fp(d: S.Cpu) -> U32:
 def Status(+d: S.Cpu, +u: Mm.Buffers, +more: Bool) -> Data:
   {Status.of(Me.Read(u, 0, 0), more, Ru.Asks.of(Me.Read(u, 0, 0), Some{Cpu.fp(d)}, Me.Read(u, 0, 3), Me.Read(u, 0, 5))) == True{} : Bool}
 
+# a turn with cells, at the machine d: g says where its frame is, which fits in the slice, and k which function it does the work of. So ./lanes_bulk_touches.bend says what it touches
+def Step.cells(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Nat, g => Hp.Ex(U32, k => Gc.And({Cpu.fp(d) == Bo.Frame(g) : U32}, Gc.And(Bo.Room(g, two), Gc.And(Bo.Code(v, Cpu.pc(d), k), Gc.Alt({k == 1 : U32}, Gc.Alt({k == 2 : U32}, {k == 3 : U32})))))))
+
 # old: the lane has made the step already. more: the way goes on behind this one. waits: whether an answer of the host waits
 def Step.says(a: Tr.Act, +old: Bool, +more: Bool, +waits: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   match a:
@@ -138,7 +143,7 @@ def Step.says(a: Tr.Act, +old: Bool, +more: Bool, +waits: Bool, +q: Ck.Rule, +tw
       Gc.And(Status(d1, u, more),
         Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({Ls.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Gc.And(Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v))), {Wr.Reads.own(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v), two, waits) == True{} : Bool})))))
     case Tr.Act.bulk{_, _}:
-      Unit
+      Step.cells(two, d, v)
     case Tr.Act.host{_}:
       Bool.pick(Data, old, Unit, Asks(v))
 

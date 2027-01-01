@@ -44,6 +44,7 @@ import ./lanes_now.bend as N
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_view.bend as Vi
 import ./lanes_rest_places.bend as Pl
 import ./lanes_rest_clear.bend as Cl
@@ -111,22 +112,22 @@ def quiet.free(+g: N.Prog, +l: Nat, +ls: List<&2, U32>) -> Vi.Free(List.append(&
 def Still(+m: H.Mem(), +shown: H.Spots(), +k: H.Mem(), +shown2: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And({k == m : H.Mem()}, Gc.And({shown2 == shown : H.Spots()}, Sc.Buffer.same(w, u, 1)))
 
-def still.of(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +rs: Re.Recs(), +gone: Re.Spots(), +os: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +k: H.Mem(), +shown2: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +e1: {rs == Nil{} : Re.Recs()}, +e2: {gone == Nil{} : Re.Spots()}, +e3: {os == Nil{} : Re.Spots()},
+def still.of(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +rs: Re.Recs(), +gone: Re.Spots(), +os: Re.Spots(), +qs: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +k: H.Mem(), +shown2: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +e1: {rs == Nil{} : Re.Recs()}, +e2: {gone == Nil{} : Re.Spots()}, +e3: {os == Nil{} : Re.Spots()}, +e4: {qs == Nil{} : Re.Spots()},
   a: S.Wrote(m, k, List.append(&2, Gc.Spot, os, List.append(&2, Gc.Spot, gone, Re.Rec.spots(rs)))), b: Hp.Ex(Re.Spots(), js => Gc.And({shown2 == List.append(&2, Gc.Spot, js, shown) : Re.Spots()}, Re.Shown.new(js, List.append(&2, Gc.Spot, Re.Places.rest(os), gone)))),
-  c: Sa.Keeps(List.append(&2, Zo.Zone, Sa.Control(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g)), List.append(&2, Zo.Zone, Re.Link.zones(ls, Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g)), List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(os)))))), u, w)) -> Still(m, shown, k, shown2, u, w):
+  c: Sa.Keeps(List.append(&2, Zo.Zone, Sa.Control(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g)), List.append(&2, Zo.Zone, Re.Link.zones(ls, Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g)), List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(qs)))))), u, w)) -> Still(m, shown, k, shown2, u, w):
   +two = N.Prog.two(g)
   +s = Nat.mul(l, Sl.Slice.size(two))
   (wrote.none(m, k, (%e1 : S.Wrote(m, k, List.append(&2, Gc.Spot, Nil{}, List.append(&2, Gc.Spot, Nil{}, Re.Rec.spots(_)))); %e2 : S.Wrote(m, k, List.append(&2, Gc.Spot, Nil{}, List.append(&2, Gc.Spot, _, Re.Rec.spots(rs)))); %e3 : S.Wrote(m, k, List.append(&2, Gc.Spot, _, List.append(&2, Gc.Spot, gone, Re.Rec.spots(rs)))); a)),
     (shown.none(shown, shown2, (%e2 : Hp.Ex(Re.Spots(), js => Gc.And({shown2 == List.append(&2, Gc.Spot, js, shown) : Re.Spots()}, Re.Shown.new(js, List.append(&2, Gc.Spot, Nil{}, _)))); %e3 : Hp.Ex(Re.Spots(), js => Gc.And({shown2 == List.append(&2, Gc.Spot, js, shown) : Re.Spots()}, Re.Shown.new(js, List.append(&2, Gc.Spot, Re.Places.rest(_), gone)))); b)),
       Vi.whole(List.append(&2, Zo.Zone, Sa.Control(s, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, s, two), List.append(&2, Zo.Zone, Sa.Arrays(l), Nil{}))), u, w, 1, quiet.free(g, l, ls),
         (%e1 : Sa.Keeps(List.append(&2, Zo.Zone, Sa.Control(s, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, s, two), List.append(&2, Zo.Zone, Re.Rec.zones(_), List.append(&2, Zo.Zone, Sa.Arrays(l), Nil{})))), u, w);
-          %e3 : Sa.Keeps(List.append(&2, Zo.Zone, Sa.Control(s, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, s, two), List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), Sa.Spots(_))))), u, w);
-            %e2 : Sa.Keeps(List.append(&2, Zo.Zone, Sa.Control(s, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, s, two), List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(_), Sa.Spots(os)))))), u, w); c), {==})))
+          %e4 : Sa.Keeps(List.append(&2, Zo.Zone, Sa.Control(s, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, s, two), List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), Sa.Spots(_))))), u, w);
+            %e2 : Sa.Keeps(List.append(&2, Zo.Zone, Sa.Control(s, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, s, two), List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(_), Sa.Spots(qs)))))), u, w); c), {==})))
 
 def still(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), q: Gc.And({rs == Nil{} : Re.Recs()}, Gc.And({gone == Nil{} : Re.Spots()}, {Re.Own.spans(ss, l, N.Prog.layout(g)) == Nil{} : Re.Spots()}))) -> Still(m, shown, k, shown2, u, w):
   match h q:
     case Tuple{Tuple{Tuple{kp, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, wr}}}}}}, _}, Tuple{_, Tuple{_, js}}} Tuple{+e1, Tuple{+e2, +e3}}:
-      still.of(g, l, ls, rs, gone, Re.Own.spans(ss, l, N.Prog.layout(g)), m, shown, k, shown2, u, w, e1, e2, e3, wr, js, kp)
+      still.of(g, l, ls, rs, gone, Re.Own.spans(ss, l, N.Prog.layout(g)), Re.Own.all(ss, l, N.Prog.layout(g)), m, shown, k, shown2, u, w, e1, e2, e3, Wh.nil(l, Re.Lanes.only(ss, l), N.Prog.layout(g), e3), wr, js, kp)
 
 def back.same(+m: H.Mem(), +two: Nat, +b: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e0: La.Ctl(v, x), h: N.Loads.same(m, b, v, two), +e1: Sc.Buffer.same(x, v, 1), +e2: Sc.Buffer.same(x, v, 2), +e3: Sc.Buffer.same(x, v, 3)) -> N.Loads.same(m, b, x, two):
   match h:
@@ -148,18 +149,18 @@ def way.cells(j: Nat, +n: Lr.Nums, +mk: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss
 def comes.of(nr: Maybe<&2, N.Far>, g: N.Prog, i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +t: S.Space, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +v: Mm.Buffers, +x: Mm.Buffers, +em: {k == m : H.Mem()}, +ed: {shown2 == shown : H.Spots()}, +e0: La.Ctl(v, x),
   +e1: Sc.Buffer.same(x, v, 1), +e2: Sc.Buffer.same(x, v, 2), +e3: Sc.Buffer.same(x, v, 3), h: N.Lane.comes.far(nr, g, i, own, c, es, S.Cells{m, shown, ns, ss}, t, v)) -> N.Lane.comes.far(nr, g, i, own, c, es, S.Cells{k, shown2, ns2, ss2}, t, x):
   match nr g i h:
-    case None{} N.Prog{_, +n, _, +top, +two, +mk} +i Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}:
-      (b0, (a, (b, (j, (q, ((La.stands(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
+    case None{} N.Prog{_, +n, _, +top, +two, +mk} +i Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{Tuple{+md, Tuple{mv, mn}}, sl}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}:
+      (b0, (a, (b, (j, (q, ((La.stands(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, ((md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)), La.silent(two, v, x, e0, sl)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
         ((%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk),
           (%Equal.sym(H.Mem(), k, m, em) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{m, _, ns2, ss2}, t);
             La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw))))))))))
-    case Some{_} N.Prog{_, +n, _, +top, +two, +mk} 0n Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{e9, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}}:
-      (b0, (a, (b, (j, (q, (e9, ((La.stands(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
+    case Some{_} N.Prog{_, +n, _, +top, +two, +mk} 0n Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{e9, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{Tuple{+md, Tuple{mv, mn}}, sl}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}}:
+      (b0, (a, (b, (j, (q, (e9, ((La.stands(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, ((md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)), La.silent(two, v, x, e0, sl)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
         ((%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk),
           (%Equal.sym(H.Mem(), k, m, em) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{m, _, ns2, ss2}, t);
             La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw)))))))))))
-    case Some{_} N.Prog{_, +n, _, +top, +two, +mk} 1n+(+i) Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+md, Tuple{mv, mn}}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}:
-      (b0, (a, (b, (j, (q, ((La.stands(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
+    case Some{_} N.Prog{_, +n, _, +top, +two, +mk} 1n+(+i) Tuple{b0, Tuple{+a, Tuple{+b, Tuple{+j, Tuple{+q, Tuple{Tuple{s1, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{Tuple{+md, Tuple{mv, mn}}, sl}}}}}, Tuple{Tuple{s5, wy}, Tuple{rk, tw}}}}}}}}:
+      (b0, (a, (b, (j, (q, ((La.stands(a, v, x, e0, s1), ((%Equal.sym(H.Mem(), k, m, em) : N.Loads.same(_, b, x, two); back.same(m, two, b, v, x, e0, s2, e1, e2, e3)), (La.right(4n, b, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, ((md, (La.link(v, x, two, G.At.mode(), md, e0, mv), mn)), La.silent(two, v, x, e0, sl)))))), ((s5, way.cells(j, n, mk, top, two, c, q, a, b, t, m, shown, ns, ss, k, shown2, ns2, ss2, em, ed, wy)),
         ((%Equal.sym(H.Mem(), k, m, em) : N.Room.keeps(_, t, 24n); rk),
           (%Equal.sym(H.Mem(), k, m, em) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{_, shown2, ns2, ss2}, t); %Equal.sym(H.Spots(), shown2, shown, ed) : N.Task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, x, two, S.Cells{m, _, ns2, ss2}, t);
             La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, shown, ns, ss, ns2, ss2, t, v, x, e0, tw))))))))))
@@ -211,7 +212,7 @@ def zero.of(+nr: Maybe<&2, N.Far>, +g: N.Prog, +i: Nat, +own: Maybe<&2, S.Own>, 
 
 def few.of.plain(g: N.Prog, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +t: S.Space, +v: Mm.Buffers, h: N.Lane.comes(g, i, own, c, es, cs, t, v)) -> Mode.few(N.Prog.two(g), v):
   match g h:
-    case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, m}}}}, _}}}}}}:
+    case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{m, _}}}}}, _}}}}}}:
       m
 
 def few.of(+nr: Maybe<&2, N.Far>, +g: N.Prog, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +t: S.Space, +v: Mm.Buffers, h: N.Lane.comes.far(nr, g, i, own, c, es, cs, t, v)) -> Mode.few(N.Prog.two(g), v):

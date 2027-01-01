@@ -47,7 +47,7 @@ def Mask(+n: Nat) -> U32:
 
 # the first lane keeps 24 words at the end of its own space when no helper has cells of it
 def Keeps(+me: U32, +md: U32) -> U32:
-  Me.Pick(U32.or(me, U32.or(Me.Bit(U32.is_eq(md, G.Mode.many())), Me.Bit(U32.is_eq(md, G.Mode.stop())))), 0, 24)
+  Me.Pick(U32.or(me, U32.or(Me.Bit(U32.is_eq(md, G.Mode.many())), U32.or(Me.Bit(U32.is_eq(md, G.Mode.stop())), Me.Bit(U32.is_eq(md, G.Mode.new()))))), 0, 24)
 
 # what is said of the entries, cut
 def Cut(+n: Nat, +ag: U32, +fc: U32, +rp: U32, +sp: U32, +rd: U32) -> V.Facts():

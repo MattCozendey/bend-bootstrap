@@ -24,6 +24,9 @@ import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/note_code.bend as Nc
 import ../../Machine/proofs/writes.bend as W
+import ../../../../Shared/proofs/nums.bend as Nb
+import ../../../../Shared/proofs/num.bend as Nb2
+import ../../../../Shared/proofs/amount.bend as Am
 import ./lanes_apart.bend as Ap
 import ./lanes_block.bend as Bl
 import ./lanes_gather.bend as Ga
@@ -78,13 +81,8 @@ def ones.notes(ys: N.Halfs(), +n: Nat, +s: S.Space) -> Ones(On.Notes(ys, n, s)):
       ones.app(On.Halves(Con{h, rest}, S.Space.watch(s, n)), [On.Cell(Nat.sub(S.Space.watch(s, 0n), 1n), 0, Gr.U(Nat.add(n, 1n+List.length(&2, N.Half, rest))))], ones.halves(Con{h, rest}, S.Space.watch(s, n)), ({==}, Unit{}))
 
 def ones.kept(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps(), k: Wt.Kept(ys, n, s, ps)) -> Ones(ps):
-  match k:
-    case Inl{+e}:
-      %Equal.sym(O.Ps(), ps, On.Notes(ys, n, s), e) : Ones(_)
-      ones.notes(ys, n, s)
-    case Inr{Tuple{+x, Tuple{_, +e}}}:
-      %Equal.sym(O.Ps(), ps, Wt.Notes(ys, n, s, x), e) : Ones(_)
-      ones.app(On.Notes(ys, n, s), [On.Cell(S.Space.watch(s, 958n), 0, x)], ones.notes(ys, n, s), ({==}, Unit{}))
+  %Equal.sym(O.Ps(), ps, On.Notes(ys, n, s), k) : Ones(_)
+  ones.notes(ys, n, s)
 
 def mid(m: O.Ms(), +rest: O.Ps(), +z: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, +c: U32, +e: {Me.Write(z, 1, i, x) == m : O.Ms()}, h: {Maybe.bind(&2, Mm.Buffers, Mm.Buffers, m, k => O.Puts(rest, k)) == Some{u} : O.Ms()}, +o: {U32.is_eq(c, 1) == False{} : Bool},
   next: @+k: Mm.Buffers -> {O.Puts(rest, k) == Some{u} : O.Ms()} -> Sc.Buffer.same(u, k, c)) -> Sc.Buffer.same(u, z, c):
@@ -194,13 +192,18 @@ def zeros(n: Nat, +b: U32, +u: Mm.Buffers, +r: Mm.Buffers, +e: Sc.Buffer.same(r,
     case 1n+(+p) Tuple{a, z}:
       (Equal.trans(Mu(), Me.Read(r, b, Gr.U(p)), Me.Read(u, b, Gr.U(p)), Some{0}, O.buffer.read(r, u, b, Gr.U(p), e), a), zeros(p, b, u, r, e, z))
 
-# what the first lane alone has
-def firsts(l: Nat, s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +r: Mm.Buffers, +e1: Sc.Buffer.same(r, v, 1), +e2: Sc.Buffer.same(r, t, 2), +e3: Sc.Buffer.same(t, u, 2), +z: {W.Size(t, 1) == W.Size(u, 1) : Mu()}, h: Se.Rest.both(l, s, t, v), a: N.Arrays.none(l, u)) -> Mo.Firsts(l, u, r):
-  match l s h a:
-    case 0n S.Space{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{+x, Tuple{+st, Tuple{+sv, _}}}}} _:
+# fewer pages than 65536
+def few(+q: Nat, +f: Wa.Fits16(q)) -> {Nat.is_lt(q, Nb.n65536()) == True{} : Bool}:
+  %Nb2.fits.eq(Nb.n16(), q, f) : {Nat.is_lt(_, Nb.n65536()) == True{} : Bool}
+  Am.to.lt(Nb.n16(), Nb2.from(Nb.n16(), q))
+
+# the arrays and the size of the memory
+def firsts(l: Nat, s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +r: Mm.Buffers, +e1: Sc.Buffer.same(r, v, 1), +e2: Sc.Buffer.same(r, t, 2), +e3: Sc.Buffer.same(t, u, 2), +z: {W.Size(t, 1) == W.Size(u, 1) : Mu()}, +q: Nat, +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q), h: Se.Rest.both(l, s, t, v)) -> Mo.Firsts(l, u, r):
+  match l s h:
+    case 0n S.Space{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{+x, Tuple{+st, Tuple{+sv, _}}}}}:
       (both.same(2, r, t, u, e2, e3), (%Equal.sym(Mb(), Mm.Buffers.at(r, 1), Mm.Buffers.at(v, 1), e1) : {W.Size.of(_) == W.Size(u, 1) : Mu()}; K.trans3(Mu(), W.Size(v, 1), Some{x}, W.Size(t, 1), W.Size(u, 1), sv, Equal.sym(Mu(), W.Size(t, 1), Some{x}, st), z)))
-    case 1n+_ S.Space{_, _, _, _, _, _} _ a:
-      zeros(17n, 2, u, r, both.same(2, r, t, u, e2, e3), a)
+    case 1n+_ S.Space{_, _, _, _, _, _} _:
+      (both.same(2, r, t, u, e2, e3), (q, (few(q, fq), (%Equal.sym(Mb(), Mm.Buffers.at(r, 1), Mm.Buffers.at(v, 1), e1) : {W.Size.of(_) == Some{U32.mul(U32.from_nat(q), 16384)} : Mu()}; pq))))
 
 # what r is to the walk and to the slice
 def Stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +r: Mm.Buffers) -> Data:
@@ -212,7 +215,7 @@ def stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Spa
     case Tuple{+e1, Tuple{+e0, Tuple{+e2, +e3}}} Tuple{Tuple{+s0, +s2}, +z} Tuple{Tuple{_, Tuple{sp, Tuple{+re, Tuple{+b3, +w}}}}, sc}:
       +ur = {both.same(0, r, t, u, e0, Equal.sym(Mb(), Mm.Buffers.at(u, 0), Mm.Buffers.at(t, 0), s0)) : Sc.Buffer.same(r, u, 0)}
       +ru = {Equal.sym(Mb(), Mm.Buffers.at(r, 0), Mm.Buffers.at(u, 0), ur) : Sc.Buffer.same(u, r, 0)}
-      ((((((cm, calm(u, r, ur, cm)), reads(Mo.Long(two), 16n, 0, u, r, ru)), firsts(l, s, u, t, v, r, e1, e2, s2, z, re, a))),
+      ((((((cm, calm(u, r, ur, cm)), reads(Mo.Long(two), 16n, 0, u, r, ru)), firsts(l, s, u, t, v, r, e1, e2, s2, z, q, fq, pq, re))),
         (Se.spots.moved(S.Space.spans(y, s), t, v, r, Equal.sym(Mb(), Mm.Buffers.at(r, 1), Mm.Buffers.at(v, 1), e1), sp), (fq, (%Equal.sym(Mb(), Mm.Buffers.at(r, 1), Mm.Buffers.at(v, 1), e1) : {W.Size.of(_) == Some{U32.mul(U32.from_nat(q), 16384)} : Mu()}; pq)))),
         (scans(u, r, two, ur, sn), ((e1, (arrays(l, s, t, r, v, e2, re), both.same(3, r, t, v, e3, b3))), (left(Mo.Long(two), 0, 16n, 16n, t, r, v, e0, w), (left(4n, 0, Nat.add(Sl.Slice.links(two), 96n), Nat.add(Sl.Slice.links(two), 96n), t, r, v, e0, sc), Equal.trans(Mu(), Me.Read(v, 0, 0), Me.Read(t, 0, 0), Me.Read(r, 0, 0), sz, Equal.sym(Mu(), Me.Read(r, 0, 0), Me.Read(t, 0, 0), O.buffer.read(r, t, 0, 0, e0))))))))
 

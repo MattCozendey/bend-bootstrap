@@ -105,7 +105,7 @@ def place.at(+n: U32, +vs: Vals(), +v: Mm.Buffers, +b: Nat, +k: U32, +fb: Pc.Fit
 
 # how many words the collector may keep
 def Keeps() -> Sh.Exp:
-  G.Pick(Ma.Join(G.V(G.Me()), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), Ma.Eq(G.V(G.Mode()), G.K(G.Mode.stop())))), G.K(0), G.K(24))
+  G.Pick(Ma.Join(G.V(G.Me()), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.stop())), Ma.Eq(G.V(G.Mode()), G.K(G.Mode.new()))))), G.K(0), G.K(24))
 
 def Seven() -> Sh.Code:
   P.Rest(2n, G.Top())

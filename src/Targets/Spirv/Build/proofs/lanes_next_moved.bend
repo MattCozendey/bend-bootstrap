@@ -33,6 +33,8 @@ import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
 import ./lanes_shows_call.bend as Ca
 import ./lanes_shows_pages.bend as Pg
+import ../../../../Shared/proofs/nums.bend as Nb
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ./lanes_shows_top.bend as Tp
 import ./lanes_shows_words.bend as Sw
 import ./lanes_state.bend as S
@@ -113,13 +115,13 @@ def counts(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +p: Nat, +o: Control(two, 
     ((Equal.trans(Mu(), Me.Read(v, 0, 32), Me.Read(u, 0, 32), Some{U32.from_nat(p)}, at(two, 16n, u, v, {==}, o), c1), Equal.trans(Mu(), Me.Read(v, 0, 33), Me.Read(u, 0, 33), Some{0}, at(two, 17n, u, v, {==}, o), c2)),
       (Equal.trans(Mu(), Me.Read(v, 0, 34), Me.Read(u, 0, 34), Some{U32.from_nat(q)}, at(two, 18n, u, v, {==}, o), c3), Equal.trans(Mu(), Me.Read(v, 0, 35), Me.Read(u, 0, 35), Some{0}, at(two, 19n, u, v, {==}, o), c4)))))))
 
-# what the first lane alone has: the buffer of the arrays, and the size of the memory
+# the buffer of the arrays, and the size of the memory. That of a helper may have got longer: the host gives pages for all lanes
 def Firsts(l: Nat, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
   match l:
     case 0n:
       Gc.And(Sc.Buffer.same(v, u, 2), {W.Size(v, 1) == W.Size(u, 1) : Mu()})
     case 1n+_:
-      S.Words.zero(17n, v, 2)
+      Gc.And(Sc.Buffer.same(v, u, 2), Hp.Ex(Nat, q => Gc.And({Nat.is_lt(q, Nb.n65536()) == True{} : Bool}, Pg.Size(v, q))))
 
 def arrays(l: Nat, +two: Nat, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), s: S.Space, +o: Control(two, u, v), f: Firsts(l, u, v), +e: {Nt.Mem.get(k, Nt.Flat.at()) == Ga.Arr(Nt.Mem.get(m, Nt.Flat.at())) : Nt.Wd}, h: S.Arrays.at(l, n, u, m, s)) -> S.Arrays.at(l, n, v, k, s):
   match l s f h:
@@ -127,8 +129,10 @@ def arrays(l: Nat, +two: Nat, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H
       +w = Nt.Mem.get(m, Nt.Flat.at())
       (((%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Ga.Arr(w), e) : Ls.Arrays(_, n, v); Pg.arrays(w, n, v, u, e2, at(two, 20n, u, v, {==}, o), at(two, 21n, u, v, {==}, o), at(two, 22n, u, v, {==}, o), at(two, 23n, u, v, {==}, o), ar)),
         (%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Ga.Arr(w), e) : S.Arrays.zero(v, _); Pg.zero(v, u, m, m, {==}, e2, az))), (p, (en, counts(two, u, v, p, o, z, c))))
-    case 1n+_ S.Space{_, _, _, _, _, _} z _:
-      z
+    case 1n+_ S.Space{_, _, _, _, _, _} Tuple{+e2, z} Tuple{a, b}:
+      +w = Nt.Mem.get(m, Nt.Flat.at())
+      (Pg.zeros(17n, v, u, e2, a), (%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Ga.Arr(w), e) : S.Arrays.bare(n, v, _);
+        Pg.bare(w, n, v, u, e2, (at(two, 16n, u, v, {==}, o), at(two, 17n, u, v, {==}, o)), (at(two, 18n, u, v, {==}, o), at(two, 19n, u, v, {==}, o)), (at(two, 20n, u, v, {==}, o), at(two, 21n, u, v, {==}, o)), (at(two, 22n, u, v, {==}, o), at(two, 23n, u, v, {==}, o)), z, b)))
 
 def bare(l: Nat, +m: H.Mem(), +k: H.Mem(), +e: {Nt.Mem.get(k, Nt.Flat.at()) == Ga.Arr(Nt.Mem.get(m, Nt.Flat.at())) : Nt.Wd}, h: N.Bare(l, m)) -> N.Bare(l, k):
   match l:

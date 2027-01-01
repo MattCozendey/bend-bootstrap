@@ -214,16 +214,16 @@ def shared(+u: Mm.Buffers, +two: Nat, +v: Mm.Buffers, h: S.View.of(u, 0n, two, v
       s
 
 # the sizes of the memory
-def size(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +kn: Sn.Known(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +pa: Sn.Parts(g, S.Cells{m, shown, ns, ss})) -> {W.Size(w, 1) == W.Size(u, 1) : Mu()}:
-  Hd.size(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, kn, Sn.low(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, 0n, 1n, {==}, kn, pa))
+def size(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +nz: No(Nat.is_eq(0n, l)), +kn: Sn.Known(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +pa: Sn.Parts(g, S.Cells{m, shown, ns, ss})) -> {W.Size(w, 1) == W.Size(u, 1) : Mu()}:
+  Hd.size(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, kn, Sn.low(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, 0n, 1n, {==}, Inl{nz}, kn, pa))
 
 def both(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, +ps: H.Spots(), +v: Mm.Buffers, +x: Mm.Buffers, +sv: Sc.Shared.same(v, u), new: Vi.New(v, w, x), cv: P.Cover(ps, N.Root.places(N.Prog.layout(g), b, S.Cells{m, shown, ns, ss})), t: Turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b)) -> Both(ps, v, x):
   match new t:
-    case Tuple{+e0, +sx} Tuple{_, Tuple{Tuple{+ne, _}, Tuple{Tuple{+kn, +pa}, +un}}}:
+    case Tuple{+e0, +sx} Tuple{_, Tuple{Tuple{+ne, +nz}, Tuple{Tuple{+kn, +pa}, +un}}}:
       +e1 = Hd.one(v, u, sv)
       +e2 = Hd.one(x, w, sx)
       (Sn.moves(ps, u, w, v, x, e1, e2, Lo.cover(ps, N.Root.places(N.Prog.layout(g), b, S.Cells{m, shown, ns, ss}), u, w, cv, Lo.places(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, kn, pa, un))),
-        (K.trans3(Mu(), W.Size(x, 1), W.Size(w, 1), W.Size(u, 1), W.Size(v, 1), size.same(w, x, e2), size(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, kn, pa), Equal.sym(Mu(), W.Size(v, 1), W.Size(u, 1), size.same(u, v, e1))),
+        (K.trans3(Mu(), W.Size(x, 1), W.Size(w, 1), W.Size(u, 1), W.Size(v, 1), size.same(w, x, e2), size(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, nz, kn, pa), Equal.sym(Mu(), W.Size(v, 1), W.Size(u, 1), size.same(u, v, e1))),
           (Hd.arrays(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, v, x, ne, kn, sv, sx), (Hd.program(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, v, x, kn, sv, sx), e0))))
 
 def of.same(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, t: Turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b)) -> Gc.And({S.Spaces.of(ss2, 0n) == S.Spaces.of(ss, 0n) : Maybe<&2, S.Space>}, Shown.more(shown, shown2)):

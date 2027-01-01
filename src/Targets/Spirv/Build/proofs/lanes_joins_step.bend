@@ -32,6 +32,7 @@ import ./lanes_enter_step.bend as Es
 import ./lanes_first_step.bend as Fz
 import ./lanes_saved.bend as Sa
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Ahe
 import ./lanes_rest_all.bend as Al
 import ./lanes_rest_root.bend as Ro
 import ./lanes_rest_real.bend as Rr
@@ -131,15 +132,15 @@ def grows.lane(l: Nat, +g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +
         ((%Equal.sym(H.Spots(), Re.Own.spans(P.Lanes.put(ss, 1n+j, s2), 1n+j, y), os, oe) : P.Cover(Re.Places.rest(_), List.append(&2, Gc.Spot, Re.Places.rest(os), Nil{})); Rs.cover.app(Re.Places.rest(os), Nil{})), Unit{})))
 
 # as moved of ./lanes_rest_memory.bend, for the first lane and without a checkpoint too
-def moved(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: Lanes(), +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, Nil{}, ls, Nil{}, S.Cells{m, shown, ns, ss}, cs2, u, w), +mi: Re.Links.miss(ls), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, ns, ss}), up: E.Ends.up(u, w), +q: Ss.Fix, +mo: U32, ck: Maybe<&2, Ss.Call>,
+def moved(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: Lanes(), +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, Nil{}, ls, Nil{}, S.Cells{m, shown, ns, ss}, cs2, u, w), +mi: Re.Links.miss(ls), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, ns, ss}), up: E.Ends.up(u, w), +lo: Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))), +q: Ss.Fix, +mo: U32, ck: Maybe<&2, Ss.Call>,
   h: N.Check.now(g, q, S.Cells{m, shown, ns, ss}, u, mo, ck)) -> N.Check.now(g, q, S.Cells{m, shown, ns, ss}, w, mo, ck):
   match ck h:
     case None{} Tuple{+b, Tuple{+a, Tuple{k, Tuple{Tuple{+n, Tuple{hl, hh}}, Tuple{la, Tuple{rs1, Tuple{_, to}}}}}}}:
       +cs = {S.Cells{m, shown, ns, ss} : S.Cells}
       (b, (Tu.none.at(g, q, cs, cs, u, w, b, Rm.same(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.ground(), 0, {==}, Rm.none.link(g, q, cs, u, b, a)), a), (k, ((n, (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.hole(), S.Bytes(n), {==}, hl), hh)),
-        (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (Rm.rests.link(ss, g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, mo, None{}, b, rs1), (Unit{}, Tu.spares.told(g, m, shown, ns, ss, m, shown, ns, ss, u, w, b, Tu.spares.refl(None{}, N.Prog.layout(g), m), to))))))))
+        (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (Rm.rests.link(ss, g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, mo, None{}, b, rs1), (Unit{}, Tu.spares.told(g, m, shown, ns, ss, m, shown, ns, ss, u, w, mo, b, Tu.spares.refl(None{}, N.Prog.layout(g), m), to))))))))
     case Some{+c} h:
-      Rs.moved(g, l, Nil{}, ls, m, shown, ns, ss, cs2, u, w, st, mi, re, up, q, mo, c, h)
+      Rs.moved(g, l, Nil{}, ls, m, shown, ns, ss, cs2, u, w, st, mi, re, up, lo, q, mo, c, h)
 
 def check(l: Nat, +g: N.Prog, +q: Ss.Fix, +ls: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +lay: Gc.Layout.fine(N.Prog.layout(g)), +of: Ap.Of(ss, l, s), sh: Shift(g, q, l, ck, s, s2), +h: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}),
   +st: Re.Step(g, l, Nil{}, ls, Nil{}, S.Cells{m, shown, notes, ss}, Now(m, shown, notes, ss, l, s2), u, w), +mi: Re.Links.miss(ls), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}), up: E.Ends.up(u, w), +now: N.Memory.now(g, q, S.Cells{m, shown, notes, ss}, u, mo, ck)) -> Ro.Check.right(l, g, q, Now(m, shown, notes, ss, l, s2), w, mo, ck):
@@ -147,7 +148,7 @@ def check(l: Nat, +g: N.Prog, +q: Ss.Fix, +ls: List<&2, U32>, +m: H.Mem(), +show
     case 0n +of sh +st:
       +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
       +c2 = {Now(m, shown, notes, ss, 0n, s2) : S.Cells}
-      Rs.check.of(g, q, c2, w, mo, ck, memory(g, q, m, shown, notes, ss, 0n, s, s2, w, mo, ck, lay, of, sh, h, (moved(g, 0n, ls, m, shown, notes, ss, c2, u, w, st, mi, re, up, q, mo, ck, Rs.check.of(g, q, cs, u, mo, ck, now)), Rs.pages.of(g, q, cs, u, mo, ck, now))))
+      Rs.check.of(g, q, c2, w, mo, ck, memory(g, q, m, shown, notes, ss, 0n, s, s2, w, mo, ck, lay, of, sh, h, (moved(g, 0n, ls, m, shown, notes, ss, c2, u, w, st, mi, re, up, Ahe.above(N.Prog.layout(g), lay), q, mo, ck, Rs.check.of(g, q, cs, u, mo, ck, now)), Rs.pages.of(g, q, cs, u, mo, ck, now))))
     case 1n+_ _ _ _:
       Unit{}
 

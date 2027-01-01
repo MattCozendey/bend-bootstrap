@@ -44,6 +44,7 @@ import ./lanes_pieces.bend as P
 import ./lanes_sees.bend as Se
 import ./lanes_stands_watch.bend as Sw
 import ./lanes_state.bend as S
+import ./lanes_room.bend as Ro
 import ./lanes_turns.bend as Tu
 import ./lanes_walk_turn.bend as Wt
 import ./lanes_watch.bend as Wa
@@ -60,7 +61,7 @@ def Known(+y: Rt.Layout, +top: Nat, +two: Nat, +x: Ss.Fix, +l: Nat, +c: Ss.Call,
 
 def layout(x: Ss.Fix, +bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +v: Mm.Buffers, h: Tu.Prog.has(N.Prog{bs, n, y, top, two, ms}, x, v)) -> Gc.And({Gr.Fix.layout(x) == y : Rt.Layout}, {two == Nat.double(top) : Nat}):
   match x h:
-    case Ss.Fix{+y0, +lim, +max, +st, +ps} Tuple{Tuple{a, _}, Tuple{_, Tuple{b, _}}}:
+    case Ss.Fix{+y0, +lim, +max, +st, +ps} Tuple{Tuple{a, _}, Tuple{_, Tuple{Tuple{b, _}, _}}}:
       (a, b)
 
 def known.of(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +x: Ss.Fix, +l: Nat, +c: Ss.Call, +m: H.Mem(), +s: S.Space, +zs: Gc.Tree, +v: Mm.Buffers, +cs: S.Cells, +p: Bl.Where, +g: Hp.Eng, gd: {Ss.Call.is_good(c) == True{} : Bool}, +wi: Bl.Where.is(l, y, cs, s, p), +ti: Bl.Lane.tight(x, p, Bl.Space.here(s, m, g), zs), en: Tu.Engine.is(l, p, v, g), e: Gc.And({Gr.Fix.layout(x) == y : Rt.Layout}, {two == Nat.double(top) : Nat})) -> Known(y, top, two, x, l, c, s, v):
@@ -95,12 +96,12 @@ def sizes(+v: Mm.Buffers, +p: Nat, +q: Nat, +fp: Wa.Fits16(p), +fq: Wa.Fits16(q)
 def Both(+l: Nat, +s: S.Space, +s2: S.Space, +q: Nat) -> Data:
   Gc.And(Vw.Ends(l, N.Space.last(s), N.Space.last(s2), q), Ce.Ends(s, s2, Nm.T(q)))
 
-def ends(l: Nat, +y: Rt.Layout, +x: Ss.Fix, +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +q: Nat, +fq: Wa.Fits16(q), pg: Wa.Pages(u, q), a: Sp.Facts(y, x, l, s), b: Sp.Facts(y, x, l, s2), h: Hp.Ex(Nat, q0 => Rm.Paged(l, s2, u, q0))) -> Both(l, s, s2, q):
-  match l h:
-    case 0n Tuple{+q0, Tuple{+sm, Tuple{p0, t}}}:
+def ends(l: Nat, +y: Rt.Layout, +x: Ss.Fix, +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +q: Nat, +fq: Wa.Fits16(q), pg: Ro.First.has(l, Wa.Pages(u, q)), a: Sp.Facts(y, x, l, s), b: Sp.Facts(y, x, l, s2), h: Hp.Ex(Nat, q0 => Rm.Paged(l, s2, u, q0))) -> Both(l, s, s2, q):
+  match l pg h:
+    case 0n pg Tuple{+q0, Tuple{+sm, Tuple{p0, t}}}:
       +le = {(%sizes(u, q0, q, Dp.small.fits(q0, sm), fq, p0, pg) : Gc.Le(N.Space.last(s2), _); t) : Gc.Le(N.Space.last(s2), Nm.T(q))}
       (le, Inl{le})
-    case 1n+(+j) _:
+    case 1n+(+j) _ _:
       +e = {Sp.last(y, x, j, s, s2, a, b) : {N.Space.last(s2) == N.Space.last(s) : Nat}}
       (e, Inr{e})
 
@@ -135,7 +136,7 @@ def points(+xs: Nw.Lists(), +c: Ss.Call, +w: Nt.Wd, +m: H.Mem(), +s: S.Space, +k
 def close(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +x: Ss.Fix, +l: Nat, +m: H.Mem(), +s: S.Space, +ks: H.Spots(), +ns: H.Spots(), +zz: List<&2, S.Lane>, +ss: List<&2, S.Lane>, +e: Ss.Call, +w: Nt.Wd, +m0: H.Mem(), +s2: S.Space, +zs: Gc.Tree, +z: S.Cpu, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers,
   +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +kd: Nat, +q: Nat, +shown: H.Spots(), +notes: H.Spots(), +m1: H.Mem(), +l2: Gc.Le(S.Watch.words(), Wy.Base(s2)), +et: {two == Nat.double(top) : Nat}, +ge: {Ss.Call.is_good(e) == True{} : Bool}, +k: Tu.Space.like(s, s2), +fa: Sp.Facts(y, x, l, s), +fb: Sp.Facts(y, x, l, s2),
   en: Both(l, s, s2, q), dn: Hp.Ex(Nat, q0 => Wk.Done(N.Prog{bs, n, y, top, two, ms}, l, S.Cells{m, ks, ns, zz}, Me.Pose{e, w, m0, s2, zs}, z, u, t, xs, ys, hs, kd, q0)), +few: Gc.Le(Nat.add(Nw.Many(xs), No.Halfs.len(ys)), 24n), vw: Wt.View(l, y, ks, s, t, v, two),
-  wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +sq: Dp.Small(q), +pt: Wa.Pages(t, q), +pv: Wa.Pages(v, q), +sz: {Mr.Read(v, 0, 0) == Mr.Read(t, 0, 0) : Maybe<&2, U32>}, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +od: N.Spaces.order(ss, y), la: Sp.Later(l, s, s2), fi: S.Cells.fine(y, S.Cells{m1, shown, notes, ss}),
+  wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +sq: Dp.Small(q), +pt: Ro.First.has(l, Wa.Pages(t, q)), +pv: Wa.Pages(v, q), +sz: {Mr.Read(v, 0, 0) == Mr.Read(t, 0, 0) : Maybe<&2, U32>}, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +od: N.Spaces.order(ss, y), la: Sp.Later(l, s, s2), fi: S.Cells.fine(y, S.Cells{m1, shown, notes, ss}),
   re: N.Cells.real(y, v, S.Cells{m1, shown, notes, ss}), sm: Hp.Spots.same(Con{Se.Bottom(), ks}, m1, m0), mo: Hp.Spots.more(ks, shown), to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v)) ->
   Jo.Next(n, ms, top, two, l, e, w, z, s2, shown, notes, ss, m1, v, xs, ys, kd):
   match en dn:
@@ -147,7 +148,7 @@ def at.both(+n1: Nat, +bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +t
   +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +kd: Nat, +q: Nat, +shown: H.Spots(), +notes: H.Spots(), +m1: H.Mem(), ka: Known(y, top, two, x, l, c, s, v0), kb: Gc.And(Wy.Liked(Me.Pose{c, w0, m, s, Sw.Trees(xs)}, Me.Pose{e, w, m0, s2, zs}), Known(y, top, two, x, l, e, s2, u)),
   h: Me.Next(1n+n1, N.Prog{bs, n, y, top, two, ms}, x, l, Me.Pose{c, w0, m, s, Sw.Trees(xs)}, S.Cells{m, ks, ns, zz}, Me.Pose{e, w, m0, s2, zs}, z, u, hs),
   at: N.Watched.at(xs, m, S.Space.lay(s), ks, S.Space.watch(s, 0n), w0, Len(S.Call.frames(c))), lo: Nh.Below(xs, Len(Bl.Call.below(c))), le: Gc.Le(kd, Len(Bl.Call.below(c))), +few: Gc.Le(Nat.add(Nw.Many(xs), No.Halfs.len(ys)), 24n), an: N.Arrays.none(l, u), hv: N.Halves.start(ys, hs), kp: N.Notes.kept(ys, Nw.Many(xs), s, u, t), vw: Wt.View(l, y, ks, s, t, v, two),
-  wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +sq: Dp.Small(q), +pu: Wa.Pages(u, q), +pt: Wa.Pages(t, q), +pv: Wa.Pages(v, q), +sz: {Mr.Read(v, 0, 0) == Mr.Read(t, 0, 0) : Maybe<&2, U32>}, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +od: N.Spaces.order(ss, y), la: Sp.Later(l, s, s2), fi: S.Cells.fine(y, S.Cells{m1, shown, notes, ss}),
+  wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +sq: Dp.Small(q), +pu: Ro.First.has(l, Wa.Pages(u, q)), +pt: Ro.First.has(l, Wa.Pages(t, q)), +pv: Wa.Pages(v, q), +sz: {Mr.Read(v, 0, 0) == Mr.Read(t, 0, 0) : Maybe<&2, U32>}, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +od: N.Spaces.order(ss, y), la: Sp.Later(l, s, s2), fi: S.Cells.fine(y, S.Cells{m1, shown, notes, ss}),
   re: N.Cells.real(y, v, S.Cells{m1, shown, notes, ss}), sm: Hp.Spots.same(Con{Se.Bottom(), ks}, m1, m0), mo: Hp.Spots.more(ks, shown), to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v)) ->
   Jo.Next(n, ms, top, two, l, e, w, z, s2, shown, notes, ss, m1, v, xs, ys, kd):
   match ka kb:
@@ -157,12 +158,12 @@ def at.both(+n1: Nat, +bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +t
           ({==}, (gc, points(xs, c, w0, m, s, ks, Wy.listed(s, l1), at))), lo, le, h),
         few, vw, wide, sq, pt, pv, sz, ws, of, od, la, fi, re, sm, mo, to)
 
-# LEMMA. xs, kd: the frames that the task watches, and how many frames the last one has
+# LEMMA. xs, kd: the frames that the task watches, and how many frames the last one has. Only the first lane needs the pages of u and t
 def next(+n1: Nat, +bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +x: Ss.Fix, +l: Nat, +c: Ss.Call, +w0: Nt.Wd, +m: H.Mem(), +s: S.Space, +ks: H.Spots(), +ns: H.Spots(), +zz: List<&2, S.Lane>, +ss: List<&2, S.Lane>, +e: Ss.Call, +w: Nt.Wd, +m0: H.Mem(), +s2: S.Space, +zs: Gc.Tree, +z0: S.Cpu, +v0: Mm.Buffers, +z: S.Cpu, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers,
   +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +kd: Nat, +q: Nat, +shown: H.Spots(), +notes: H.Spots(), +m1: H.Mem(),
   ha: Me.Here(N.Prog{bs, n, y, top, two, ms}, x, l, Me.Pose{c, w0, m, s, Sw.Trees(xs)}, z0, v0, S.Cells{m, ks, ns, zz}), +h: Me.Next(1n+n1, N.Prog{bs, n, y, top, two, ms}, x, l, Me.Pose{c, w0, m, s, Sw.Trees(xs)}, S.Cells{m, ks, ns, zz}, Me.Pose{e, w, m0, s2, zs}, z, u, hs),
   at: N.Watched.at(xs, m, S.Space.lay(s), ks, S.Space.watch(s, 0n), w0, Len(S.Call.frames(c))), lo: Nh.Below(xs, Len(Bl.Call.below(c))), le: Gc.Le(kd, Len(Bl.Call.below(c))), +few: Gc.Le(Nat.add(Nw.Many(xs), No.Halfs.len(ys)), 24n), an: N.Arrays.none(l, u), hv: N.Halves.start(ys, hs), kp: N.Notes.kept(ys, Nw.Many(xs), s, u, t), vw: Wt.View(l, y, ks, s, t, v, two),
-  wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +sq: Dp.Small(q), +pu: Wa.Pages(u, q), +pt: Wa.Pages(t, q), +pv: Wa.Pages(v, q), +sz: {Mr.Read(v, 0, 0) == Mr.Read(t, 0, 0) : Maybe<&2, U32>}, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +od: N.Spaces.order(ss, y), la: Sp.Later(l, s, s2), fi: S.Cells.fine(y, S.Cells{m1, shown, notes, ss}),
+  wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +sq: Dp.Small(q), +pu: Ro.First.has(l, Wa.Pages(u, q)), +pt: Ro.First.has(l, Wa.Pages(t, q)), +pv: Wa.Pages(v, q), +sz: {Mr.Read(v, 0, 0) == Mr.Read(t, 0, 0) : Maybe<&2, U32>}, +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(y)), +of: Ap.Of(ss, l, s), +od: N.Spaces.order(ss, y), la: Sp.Later(l, s, s2), fi: S.Cells.fine(y, S.Cells{m1, shown, notes, ss}),
   re: N.Cells.real(y, v, S.Cells{m1, shown, notes, ss}), sm: Hp.Spots.same(Con{Se.Bottom(), ks}, m1, m0), mo: Hp.Spots.more(ks, shown), to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v)) ->
   Jo.Next(n, ms, top, two, l, e, w, z, s2, shown, notes, ss, m1, v, xs, ys, kd):
   at.both(n1, bs, n, y, top, two, ms, x, l, c, w0, m, s, ks, ns, zz, ss, e, w, m0, s2, zs, z, u, t, v, v0, xs, ys, hs, kd, q, shown, notes, m1, known(bs, n, y, top, two, ms, x, l, c, w0, m, s, Sw.Trees(xs), z0, v0, ks, ns, zz, ha), behind(bs, n, y, top, two, ms, x, l, n1, Me.Pose{c, w0, m, s, Sw.Trees(xs)}, m, ks, ns, zz, e, w, m0, s2, zs, z, u, hs, h), h,

@@ -22,14 +22,18 @@ def Xs() -> Data:
 
 # THE STATE RIGHT AFTER THE PASS. Open. q: the lane has turns
 def After.law() -> Type:
-  @+h: La.Here -> @+x: Me.St -> M.Right(La.Here.t(h)) -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.enters{} : La.Way} -> La.Decides(h, x) -> @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Ll.Now(q, h, y)
+  @+h: La.Here -> @+x: Me.St -> M.Right(La.Here.t(h)) -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.enters{} : La.Way} -> La.Decides(h, x) -> @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Ll.Goes.now(q, h, y)
 
-def pick(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, r: Gc.Alt(Ll.Good(La.Here.n(h), vs, bs), Ll.Rest(La.Here.n(h), vs, bs)), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Ll.Now(q, h, y)) -> La.Decided(h, Me.St{vs, bs}):
+def saved(+h: La.Here, +y: Me.St, s: Ll.Goes.now(False{}, h, y)) -> La.Saved(True{}, h, y):
+  (_, a) = s
+  a
+
+def pick(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, r: Gc.Alt(Ll.Good(La.Here.n(h), vs, bs), Ll.Rest(La.Here.n(h), vs, bs)), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> @+q: Bool -> La.Var(y, Ma.Run(), Me.Bit(q)) -> Ll.Goes.now(q, h, y)) -> La.Decided(h, Me.St{vs, bs}):
   match r:
     case Inl{+g}:
-      Ll.go.works(h, vs, bs, g, after)
+      Ll.go.on(h, vs, bs, g, after)
     case Inr{+g}:
-      Ll.go.rests(h, vs, bs, g, after)
+      Ll.go.rests(h, vs, bs, g, y => e0 => v => saved(h, y, after(y)(e0)(False{})(v)))
 
 def go(place: Rn.Place.law(), after: After.law(), +h: La.Here, x: Me.St, right: M.Right(La.Here.t(h)), +le: Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))), +e: {La.Way.of(h, x) == La.Way.enters{} : La.Way}, b: Rn.Seen(h, x) & La.Decides(h, x)) -> La.Decided(h, x):
   match x e b:

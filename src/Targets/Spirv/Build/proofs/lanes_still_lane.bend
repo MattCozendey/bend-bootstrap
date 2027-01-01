@@ -363,13 +363,28 @@ def loads.same(+m: List<&2, Nt.Wd>, +b: Bool, +r: Bool, +two: Nat, +t: Mm.Buffer
 
 # ./lanes_sees.bend
 def held.of(+l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, k: Sc.Shared.same(u, v),
-  w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), h: Se.Lane.held(l, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, p, m, t, u, two):
+  w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), md: Se.Mode.goes(l, v, u, two), h: Se.Lane.held(l, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, p, m, t, u, two):
   match k:
     case Tuple{e1, Tuple{e2, e3}}:
-      Se.held.moved(l, y, ks, cs, p, m, t, v, u, two, back(v, u, 1, e1), back(v, u, 2, e2), back(v, u, 3, e3), w, h)
+      Se.held.moved(l, y, ks, cs, p, m, t, v, u, two, back(v, u, 1, e1), back(v, u, 2, e2), back(v, u, 3, e3), w, md, h)
+
+def mode(l: Nat, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u)) -> Se.Mode.goes(l, v, u, two):
+  match l:
+    case 0n:
+      +m => h => Q.link(b, r, two, v, u, 49n, m, s, {==}, {==}, h)
+    case 1n+_:
+      Unit{}
+
+def cap.of(+l: Nat, +two: Nat, +p: S.Space, +v: Mm.Buffers, +u: Mm.Buffers, e: Sc.Shared.same(u, v), md: Se.Mode.goes(l, v, u, two), h: Se.Cap.now(l, p, v, two)) -> Se.Cap.now(l, p, u, two):
+  match e:
+    case Tuple{+e1, _}:
+      Se.cap.same(l, p, v, u, two, back(v, u, 1, e1), md, h)
+
+def cap(+l: Nat, +b: Bool, +r: Bool, +two: Nat, +p: S.Space, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: Se.Cap.now(l, p, v, two)) -> Se.Cap.now(l, p, u, two):
+  cap.of(l, two, p, v, u, Q.shared(b, r, two, v, u, s), mode(l, b, r, two, v, u, s), h)
 
 def held(+l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +b: Bool, +r: Bool, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: Se.Lane.held(l, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, p, m, t, u, two):
-  held.of(l, y, ks, cs, p, m, two, t, v, u, Q.shared(b, r, two, v, u, s), w => machine(Nat.sub(Sl.Slice.links(two), 16n), b, r, two, t, v, u, s, rest(two), w), h)
+  held.of(l, y, ks, cs, p, m, two, t, v, u, Q.shared(b, r, two, v, u, s), w => machine(Nat.sub(Sl.Slice.links(two), 16n), b, r, two, t, v, u, s, rest(two), w), mode(l, b, r, two, v, u, s), h)
 
 def reg.word(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +j: U32, +p: Nat, +x: U32, +e: {j == Gr.U(p) : U32}, +s: Q.Sim(b, r, two, v, u), +hp: Gc.Le(1n+p, 128n), +nl: {Q.Is.loose(r, Sl.Slice.links(two), p) == False{} : Bool}, h: S.Control.is(v, j, x)) -> S.Control.is(u, j, x):
   %Equal.sym(U32, j, Gr.U(p), e) : S.Control.is(u, _, x)

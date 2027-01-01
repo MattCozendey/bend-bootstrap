@@ -12,6 +12,7 @@ import ../../impl.bend as Ma
 import ../run.bend as R
 import ../together.bend as T
 import ../may_loose.bend as My
+import ../may_wide.bend as Wd
 import ../touched.bend as To
 import ../wait.bend as Wa
 import ../group_turn.bend as Gt
@@ -124,19 +125,19 @@ def not.under(a: Bool, +b: Bool, +c: Bool, h: Yes(Bool.not(a || (b || c)))) -> Y
       not.or(b, c, h)
 
 # a turn does not read the word 3 either
-def zero.may(k: Bool, +i: U32, +two: U32, h: Yes(My.Touch.may(two, T.Touch{k, 0, i}))) -> Yes(Wa.Touch.is_fine(T.Touch{k, 0, i}, Wa.Asks())):
+def zero.may(k: Bool, +i: U32, +two: U32, h: Yes(Wd.Touch.may(two, T.Touch{k, 0, i}))) -> Yes(Wa.Touch.is_fine(T.Touch{k, 0, i}, Wa.Asks())):
   match k h:
     case True{} h0:
-      (%among(Wa.Asks.own(), i) : Yes(Bool.not(_)); My.drop.two([1, 46, 47, 48, 49], i, K.and.l(Bool.not(My.Among([1, 46, 47, 48, 49, 2], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), h0)))
+      (%among(Wa.Asks.own(), i) : Yes(Bool.not(_)); Wd.shorter([1, 46, 47, 48, 49], [2, 6, 7, 8, 9, 10], i, K.and.l(Bool.not(My.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), h0)))
     case False{} h0:
-      (%among(Wa.Asks(), i) : Yes(Bool.not(_)); not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), K.and.l(My.Reads(i), My.Under(two, i), h0))))
+      (%among(Wa.Asks(), i) : Yes(Bool.not(_)); not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i)), K.and.l(My.Reads(i), My.Under(two, i), h0))))
 
-def touch.may(z: Bool, k: Bool, +w: Word(Nu.n32()), +i: U32, +two: U32, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, +h: Yes(My.Touch.may(two, T.Touch{k, U32{w}, i}))) -> Yes(Wa.Touch.is_fine(T.Touch{k, U32{w}, i}, Wa.Asks())):
+def touch.may(z: Bool, k: Bool, +w: Word(Nu.n32()), +i: U32, +two: U32, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, +h: Yes(Wd.Touch.may(two, T.Touch{k, U32{w}, i}))) -> Yes(Wa.Touch.is_fine(T.Touch{k, U32{w}, i}, Wa.Asks())):
   match z:
     case True{}:
       +o = Sr.zero.is(Nu.n32(), w, e)
       %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), o) : Yes(Wa.Touch.is_fine(T.Touch{k, U32{_}, i}, Wa.Asks()))
-      zero.may(k, i, two, (%o : Yes(My.Touch.may(two, T.Touch{k, U32{_}, i})); h))
+      zero.may(k, i, two, (%o : Yes(Wd.Touch.may(two, T.Touch{k, U32{_}, i})); h))
     case False{}:
       other(k, w, i, Wa.Asks(), e)
 
@@ -166,13 +167,13 @@ def Free(ts: T.Touches()) -> Bool:
     case Con{t, rest}:
       Wa.Touch.is_fine(t, Wa.Asks()) && Free(rest)
 
-def free.may(ts: T.Touches(), +two: U32, h: Yes(My.Touches.may(two, ts))) -> Yes(Free(ts)):
+def free.may(ts: T.Touches(), +two: U32, h: Yes(Wd.Touches.may(two, ts))) -> Yes(Free(ts)):
   match ts h:
     case Nil{} _:
       {==}
     case Con{T.Touch{+k, U32{+w}, +i}, +rest} +h0:
-      K.and.i(Wa.Touch.is_fine(T.Touch{k, U32{w}, i}, Wa.Asks()), Free(rest), touch.may(Sr.Zero(Nu.n32(), w), k, w, i, two, {==}, K.and.l(My.Touch.may(two, T.Touch{k, U32{w}, i}), My.Touches.may(two, rest), h0)),
-        free.may(rest, two, K.and.r(My.Touch.may(two, T.Touch{k, U32{w}, i}), My.Touches.may(two, rest), h0)))
+      K.and.i(Wa.Touch.is_fine(T.Touch{k, U32{w}, i}, Wa.Asks()), Free(rest), touch.may(Sr.Zero(Nu.n32(), w), k, w, i, two, {==}, K.and.l(Wd.Touch.may(two, T.Touch{k, U32{w}, i}), Wd.Touches.may(two, rest), h0)),
+        free.may(rest, two, K.and.r(Wd.Touch.may(two, T.Touch{k, U32{w}, i}), Wd.Touches.may(two, rest), h0)))
 
 def free.both(xs: T.Touches(), +ys: T.Touches(), h: Yes(Free(xs)), g: Yes(Free(ys))) -> Yes(Free(T.Both(xs, ys))):
   match xs h:

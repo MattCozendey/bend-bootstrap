@@ -89,7 +89,7 @@ def near.kept(keep: Bool, +v: Mm.Buffers, h: B.Kept(keep, v)) -> Gc.Alt({keep ==
 
 def near.refl(+keep: Bool, +two: Nat, +v: Mm.Buffers, h: B.Kept(keep, v)) -> So.Near(keep, two, v, v):
   +o = Sl.Slice.links(two)
-  ({==}, (Bh.near.kept(keep, v, h), ((Bh.both(18n, v, 0, 16n), (Bh.both(3n, v, 0, 35n), (Bh.both(7n, v, 0, 39n), Bh.both(Nat.sub(o, 50n), v, 0, 50n)))), ((Inr{({==}, Inl{({==}, Unit{})})}, Inl{{==}}), (Bh.both(4n, v, 0, Nat.add(o, 96n)), (Inl{{==}}, (Inl{{==}}, {==})))))))
+  ({==}, (Bh.near.kept(keep, v, h), ((Bh.both(18n, v, 0, 16n), (Bh.both(3n, v, 0, 35n), (Bh.both(7n, v, 0, 39n), Bh.both(Nat.sub(o, 50n), v, 0, 50n)))), ((Inr{({==}, Inl{({==}, Unit{})})}, Inl{{==}}), ((Bh.both(4n, v, 0, Nat.add(o, 96n)), {==}), (Inl{{==}}, ({==}, {==})))))))
 
 def whole.rest(+two: Nat) -> Bh.Whole(two, 50n, Nat.sub(Sl.Slice.links(two), 50n)):
   ({==}, (%Equal.sym(Nat, Nat.add(50n, Nat.sub(Sl.Slice.links(two), 50n)), Sl.Slice.links(two), K.le.sub(50n, Sl.Slice.links(two), {==})) : Gc.Le(_, Sl.Slice.size(two)); A.link.all(two)))
@@ -97,7 +97,7 @@ def whole.rest(+two: Nat) -> Bh.Whole(two, 50n, Nat.sub(Sl.Slice.links(two), 50n
 # LEMMA: what may come after such an act may come before it
 def near.act(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +u: Mm.Buffers, +keep: Bool, +a: A.Act, +q: Bh.Quiet.act(a), +h: Bh.Side(g, r, e, w, z, v, cs), low: Bh.Low.same(keep, v, A.Act.do(a, v)), n: So.Near(keep, N.Prog.two(g), A.Act.do(a, v), u)) -> So.Near(keep, N.Prog.two(g), v, u):
   (f0, (_, f1)) = low
-  (e0, (k, ((a1, (a2, (a3, a4))), ((p1, p2), (l4, (g1, (g2, e3))))))) = n
+  (e0, (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
   +as : Bh.Acts() = [a]
   +as2 : Bh.Acts() = Nil{}
   +two = N.Prog.two(g)
@@ -109,8 +109,8 @@ def near.act(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +
     (Bh.low.back(keep, v, v2, u, es, f1, k), ((Bh.both.back(18n, as, as2, g, r, e, w, z, v, cs, u, 16n, 18n, x, x2, h, ({==}, {==}), {==}, a1), (Bh.both.back(3n, as, as2, g, r, e, w, z, v, cs, u, 35n, 3n, x, x2, h, ({==}, {==}), {==}, a2),
         (Bh.both.back(7n, as, as2, g, r, e, w, z, v, cs, u, 39n, 7n, x, x2, h, ({==}, {==}), {==}, a3), Bh.both.back(Nat.sub(Sl.Slice.links(two), 50n), as, as2, g, r, e, w, z, v, cs, u, 50n, Nat.sub(Sl.Slice.links(two), 50n), x, x2, h, whole.rest(two), K.le.refl(Nat.sub(Sl.Slice.links(two), 50n)), a4)))),
       ((Bh.count.back(Unit, Unit, v, v2, u, Bh.read.two(as, as2, g, r, e, w, z, v, cs, 34, x, x2, h, {==}), es, t => t, p1), Bh.pages.back.of(v, v2, u, 38, 2, Bh.read.two(as, as2, g, r, e, w, z, v, cs, 38, x, x2, h, {==}), p2)),
-        (Bh.both.back(4n, as, as2, g, r, e, w, z, v, cs, u, Nat.add(Sl.Slice.links(two), 96n), 4n, x, x2, h, Bh.whole.bulk(two), {==}, l4),
-          (Bh.memory.back(v, v2, u, Bh.read.two(as, as2, g, r, e, w, z, v, cs, G.Reg.base(), x, x2, h, {==}), Bh.act.other(a, v, 1, {==}, q), g1), (Bh.grown.back(v, v2, u, 2, Bh.act.other(a, v, 2, {==}, q), g2), Equal.trans(Bh.MB(), Mm.Buffers.at(v, 3), Mm.Buffers.at(v2, 3), Mm.Buffers.at(u, 3), Bh.act.other(a, v, 3, {==}, q), e3))))))))
+        ((Bh.both.back(4n, as, as2, g, r, e, w, z, v, cs, u, Nat.add(Sl.Slice.links(two), 96n), 4n, x, x2, h, Bh.whole.bulk(two), {==}, l4), Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), S.Link(v2, two, G.At.mode()), S.Link(u, two, G.At.mode()), Bh.read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), x, x2, h, A.link.far(G.At.mode(), two, Bh.side.fits(g, r, e, w, z, v, cs, h), {==})), lm)),
+          (Bh.memory.back(two, v, v2, u, (Bh.read.two(as, as2, g, r, e, w, z, v, cs, G.Reg.base(), x, x2, h, {==}), Bh.read.two(as, as2, g, r, e, w, z, v, cs, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), x, x2, h, A.link.far(G.At.mode(), two, Bh.side.fits(g, r, e, w, z, v, cs, h), {==}))), Bh.act.other(a, v, 1, {==}, q), g1), (Bh.arrays.back(v, v2, u, Bh.act.other(a, v, 2, {==}, q), g2), Equal.trans(Bh.MB(), Mm.Buffers.at(v, 3), Mm.Buffers.at(v2, 3), Mm.Buffers.at(u, 3), Bh.act.other(a, v, 3, {==}, q), e3))))))))
 
 def way.act(k: Nat, +dr: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +keep: Bool, +a: A.Act, +q: Bh.Quiet.act(a), +h: Bh.Side(g, r, e, w, z, v, cs), +low: Bh.Low.same(keep, v, A.Act.do(a, v)),
   way: So.Way(k, dr, g, fx, s, keep, o, xs, z, v)) -> So.Way(k, dr, g, fx, s, keep, o, xs, z, A.Act.do(a, v)):

@@ -134,13 +134,13 @@ def says(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +d: Ss.Call, +k: Nt.Wd, z: S.C
       (c0, (St.told(n, ms, v, m, Nil{}, Nil{}, [S.Lane{0n, x}], wo), h))
 
 def close(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +s: Fl.Step, +d: Ss.Call, +w: Nt.Wd, +m2: Words(), +x2: S.Space, +z: S.Cpu, +v: Mm.Buffers, called: Ca.Called(N.Prog{bs, n, y, top, two, ms}, s, d),
-  sy: Says(n, ms, top, d, w, z, v, m2, x2), sp: Spaced(y, fx, m2, x2, v), ci: N.Calls.in(v, two)) -> Ca.At(N.Prog{bs, n, y, top, two, ms}, fx, s, d, m2, x2, z, v):
+  sy: Says(n, ms, top, d, w, z, v, m2, x2), sp: Spaced(y, fx, m2, x2, v), sq: B.Spare.at(y, two, m2, x2, v), ci: N.Calls.in(v, two)) -> Ca.At(N.Prog{bs, n, y, top, two, ms}, fx, s, d, m2, x2, z, v):
   (c0, (to, ca)) = sy
-  (spc, re) = sp
-  (called, ((spc, (re, to)), (c0, (ci, (w, ca)))))
+  ((fine, ((order, room), rest)), re) = sp
+  (called, (((fine, ((order, (room, sq)), rest)), (re, to)), (c0, (ci, (w, ca)))))
 
 def gets(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +fn: Ss.Fix, +m: Words(), +x: S.Space, +d: Ss.Call, +m2: Words(), +x2: S.Space, +v: Mm.Buffers, +cs: S.Cells, +p: Bl.Where, +e: Hp.Eng,
-  sp: Ca.Space(N.Prog{bs, n, y, top, two, ms}, fx, m, x), +k: Tu.Space.like(x, x2), wi: Bl.Where.is(0n, y, cs, x2, p), ti: Bl.Lane.tight(fn, p, Bl.Space.here(x2, m2, e), Gc.Tree.nil{}), kn: Ov.Known(y, top, two, fn, 0n, d, x2, v), fi: Em.First(fx, None{}, Go.Space.regs(x2))) -> Gc.And(Home(y, x2), Gets(y, fx, m2, x2, v)):
+  +v0: Mm.Buffers, sp: Ca.Space(N.Prog{bs, n, y, top, two, ms}, fx, m, x, v0), +k: Tu.Space.like(x, x2), wi: Bl.Where.is(0n, y, cs, x2, p), ti: Bl.Lane.tight(fn, p, Bl.Space.here(x2, m2, e), Gc.Tree.nil{}), kn: Ov.Known(y, top, two, fn, 0n, d, x2, v), fi: Em.First(fx, None{}, Go.Space.regs(x2))) -> Gc.And(Home(y, x2), Gets(y, fx, m2, x2, v)):
   (((ft, _), _), (_, (_, (li, rs)))) = sp
   (_, (+fa, (_, pg))) = kn
   (home(y, fx, x, x2, k, rs, li), (Sp.fit(y, fn, 0n, x, x2, k, ft, fa), (Rm.room(fn, p, x2, 0n, y, cs, m2, e, Gc.Tree.nil{}, wi, ti, {==}), (facts.pages(y, fn, x2, fa), (fi, pg)))))
@@ -151,13 +151,13 @@ def spaced.of(+y: Rt.Layout, +ly: {y == L() : Rt.Layout}, +fx: Ss.Fix, +m: Words
 
 # LEMMA. c: the call before, in the space x and the memory m. ss: the cells that the road speaks of have the space of the call before
 def at.of(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +fn: Ss.Fix, +s: Fl.Step, +m: Words(), +x: S.Space, +d: Ss.Call, +m2: Words(), +x2: S.Space, +z: S.Cpu, +v: Mm.Buffers, +ss: List<&2, S.Lane>, +p: Bl.Where, +e: Hp.Eng, +ws: Bl.Words(), +o: Ss.Go,
-  +ly: {y == L() : Rt.Layout}, sp: Ca.Space(N.Prog{bs, n, y, top, two, ms}, fx, m, x), +k: Tu.Space.like(x, x2), st: Tu.Stands(N.Prog{bs, n, y, top, two, ms}, fn, 0n, d, z, v, S.Cells{m2, Nil{}, Nil{}, ss}, x2, p, e, Gc.Tree.nil{}, ws, o), fr: Tu.Fresh(N.Prog{bs, n, y, top, two, ms}, d, v), +gd: {Ss.Call.is_good(d) == True{} : Bool},
-  run: Hp.Ex(Nat, j => {Fl.State.run(j, bs, s) == Ss.Call.step(bs, d) : Fl.Step}), held: Of.Held(S.Call.frames(d), None{}, bs, s), size: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(two))} : Maybe<&2, U32>}, fi: Em.First(fx, None{}, Go.Space.regs(x2))) -> Ca.At(N.Prog{bs, n, y, top, two, ms}, fx, s, d, m2, x2, z, v):
+  +ly: {y == L() : Rt.Layout}, +v0: Mm.Buffers, sp: Ca.Space(N.Prog{bs, n, y, top, two, ms}, fx, m, x, v0), +k: Tu.Space.like(x, x2), st: Tu.Stands(N.Prog{bs, n, y, top, two, ms}, fn, 0n, d, z, v, S.Cells{m2, Nil{}, Nil{}, ss}, x2, p, e, Gc.Tree.nil{}, ws, o), fr: Tu.Fresh(N.Prog{bs, n, y, top, two, ms}, d, v), +gd: {Ss.Call.is_good(d) == True{} : Bool},
+  run: Hp.Ex(Nat, j => {Fl.State.run(j, bs, s) == Ss.Call.step(bs, d) : Fl.Step}), held: Of.Held(S.Call.frames(d), None{}, bs, s), size: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(two))} : Maybe<&2, U32>}, fi: Em.First(fx, None{}, Go.Space.regs(x2)), sq: B.Spare.at(y, two, m2, x2, v)) -> Ca.At(N.Prog{bs, n, y, top, two, ms}, fx, s, d, m2, x2, z, v):
   (+w, (_, ((calls, _), (+wi, (+ti, (_, (_, (has, (en, _))))))))) = st
   ((_, there), sc) = fr
   close(bs, n, y, top, two, ms, fx, s, d, w, m2, x2, z, v, (run, (held, (gd, there))), says(n, ms, top, d, w, z, v, m2, x2, ss, calls),
-    spaced.of(y, ly, fx, m2, x2, v, gets(bs, n, y, top, two, ms, fx, fn, m, x, d, m2, x2, v, S.Cells{m2, Nil{}, Nil{}, ss}, p, e, sp, k, wi, ti,
-      Ov.known.of(bs, n, y, top, two, ms, fn, 0n, d, m2, x2, Gc.Tree.nil{}, v, S.Cells{m2, Nil{}, Nil{}, ss}, p, e, gd, wi, ti, en, Ov.layout(fn, bs, n, y, top, two, ms, v, has)), fi)), (sc, size))
+    spaced.of(y, ly, fx, m2, x2, v, gets(bs, n, y, top, two, ms, fx, fn, m, x, d, m2, x2, v, S.Cells{m2, Nil{}, Nil{}, ss}, p, e, v0, sp, k, wi, ti,
+      Ov.known.of(bs, n, y, top, two, ms, fn, 0n, d, m2, x2, Gc.Tree.nil{}, v, S.Cells{m2, Nil{}, Nil{}, ss}, p, e, gd, wi, ti, en, Ov.layout(fn, bs, n, y, top, two, ms, v, has)), fi)), sq, (sc, size))
 
 # What Flow did
 # -------------
@@ -218,15 +218,15 @@ def call.suits(+g: N.Prog, +s: Fl.Step, +c: Ss.Call, h: Ca.Called(g, s, c)) -> G
   (a, (b, (c0, _))) = h
   (a, (b, c0))
 
-def at.stands(+g: N.Prog, +fx: Ss.Fix, +fn: Ss.Fix, +s: Fl.Step, +m: Words(), +x: S.Space, +d: Ss.Call, +m2: Words(), +x2: S.Space, +z: S.Cpu, +v: Mm.Buffers, +ss: List<&2, S.Lane>, +p: Bl.Where, +e: Hp.Eng, +ws: Bl.Words(), +o: Ss.Go, +ly: {N.Prog.layout(g) == L() : Rt.Layout}, sp: Ca.Space(g, fx, m, x), +k: Tu.Space.like(x, x2),
+def at.stands(+g: N.Prog, +fx: Ss.Fix, +fn: Ss.Fix, +s: Fl.Step, +m: Words(), +x: S.Space, +d: Ss.Call, +m2: Words(), +x2: S.Space, +z: S.Cpu, +v: Mm.Buffers, +ss: List<&2, S.Lane>, +p: Bl.Where, +e: Hp.Eng, +ws: Bl.Words(), +o: Ss.Go, +ly: {N.Prog.layout(g) == L() : Rt.Layout}, +v0: Mm.Buffers, sp: Ca.Space(g, fx, m, x, v0), +k: Tu.Space.like(x, x2),
   st: Tu.Stands(g, fn, 0n, d, z, v, S.Cells{m2, Nil{}, Nil{}, ss}, x2, p, e, Gc.Tree.nil{}, ws, o), fr: Tu.Fresh(g, d, v), c: Gc.And(Hp.Ex(Nat, j => {Fl.State.run(j, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), d) : Fl.Step}), Gc.And(Of.Held(S.Call.frames(d), None{}, N.Prog.blocks(g), s), {Ss.Call.is_good(d) == True{} : Bool})),
-  size: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, fi: Em.First(fx, None{}, Go.Space.regs(x2))) -> Ca.At(g, fx, s, d, m2, x2, z, v):
-  match g ly sp st fr c size:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} +ly sp st fr Tuple{run, Tuple{held, +gd}} size:
-      at.of(bs, n, y, top, two, ms, fx, fn, s, m, x, d, m2, x2, z, v, ss, p, e, ws, o, ly, sp, k, st, fr, gd, run, held, size, fi)
+  size: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, fi: Em.First(fx, None{}, Go.Space.regs(x2)), sq: B.Spare.at(N.Prog.layout(g), N.Prog.two(g), m2, x2, v)) -> Ca.At(g, fx, s, d, m2, x2, z, v):
+  match g ly sp st fr c size sq:
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} +ly sp st fr Tuple{run, Tuple{held, +gd}} size sq:
+      at.of(bs, n, y, top, two, ms, fx, fn, s, m, x, d, m2, x2, z, v, ss, p, e, ws, o, ly, v0, sp, k, st, fr, gd, run, held, size, fi, sq)
 
 # LEMMA at: the lane stands at a call of the run, in the places of the call before
-def at(+g: N.Prog, +fx: Ss.Fix, +fn: Ss.Fix, +s: Fl.Step, +m: Words(), +x: S.Space, +d: Ss.Call, +m2: Words(), +x2: S.Space, +z: S.Cpu, +v: Mm.Buffers, +ss: List<&2, S.Lane>, +p: Bl.Where, +e: Hp.Eng, +ws: Bl.Words(), +o: Ss.Go, +ly: {N.Prog.layout(g) == L() : Rt.Layout}, sp: Ca.Space(g, fx, m, x), +k: Tu.Space.like(x, x2),
+def at(+g: N.Prog, +fx: Ss.Fix, +fn: Ss.Fix, +s: Fl.Step, +m: Words(), +x: S.Space, +d: Ss.Call, +m2: Words(), +x2: S.Space, +z: S.Cpu, +v: Mm.Buffers, +ss: List<&2, S.Lane>, +p: Bl.Where, +e: Hp.Eng, +ws: Bl.Words(), +o: Ss.Go, +ly: {N.Prog.layout(g) == L() : Rt.Layout}, +v0: Mm.Buffers, sp: Ca.Space(g, fx, m, x, v0), +k: Tu.Space.like(x, x2),
   st: Tu.Stands(g, fn, 0n, d, z, v, S.Cells{m2, Nil{}, Nil{}, ss}, x2, p, e, Gc.Tree.nil{}, ws, o), fr: Tu.Fresh(g, d, v), c: Ca.Called(g, s, d),
-  size: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, fi: Em.First(fx, None{}, Go.Space.regs(x2))) -> Ca.At(g, fx, s, d, m2, x2, z, v):
-  at.stands(g, fx, fn, s, m, x, d, m2, x2, z, v, ss, p, e, ws, o, ly, sp, k, st, fr, call.suits(g, s, d, c), size, fi)
+  size: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, fi: Em.First(fx, None{}, Go.Space.regs(x2)), sq: B.Spare.at(N.Prog.layout(g), N.Prog.two(g), m2, x2, v)) -> Ca.At(g, fx, s, d, m2, x2, z, v):
+  at.stands(g, fx, fn, s, m, x, d, m2, x2, z, v, ss, p, e, ws, o, ly, v0, sp, k, st, fr, call.suits(g, s, d, c), size, fi, sq)

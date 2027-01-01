@@ -674,11 +674,12 @@ def Space.fit(+y: Rt.Layout, s: Space) -> Data:
         Gc.And({Nat.is_eq(l, lim) == False{} : Bool}, Gc.And(Gc.Le(start, Nat.add(Rt.Layout.spare(y), lim)), Gc.And(Gc.Le(old, l), Gc.And({new == Nil{} : List<&2, Gc.Spot>}, Gc.And(Gc.Regs.aged(from, to, olds, old, hp),
           Gc.And(Gc.Le(hp, Nat.add(Rt.Layout.spare(y), l)), Gc.And(Gc.Le(Nat.add(Rt.Layout.spare(y), l), end), Gc.Le(top, end))))))))))
 
-# at a call there are no words past the room: only a function takes some of the spare ones
+# at a call there are no words past the room: only a function takes some of the spare ones. The nursery starts before its limit, also while the lane has a room in its old space: so a lane that shows
+# and finds no place for a new nursery has the old one
 def Space.is_tight(s: Space) -> Data:
   match s:
-    case Space{_, _, _, _, Gc.Regs{hp, l, _, _, _, _, _, _}, _}:
-      Gc.Le(hp, l)
+    case Space{start, lim, _, _, Gc.Regs{hp, l, _, _, _, _, _, _}, _}:
+      Gc.And(Gc.Le(hp, l), Gc.Le(start, lim))
 
 def Watch.words() -> Nat:
   960n
@@ -1015,6 +1016,11 @@ def Space.lay(s: Space) -> Lay:
 def Arrays.zero(+v: Mm.Buffers, +w: Nt.Wd) -> Data:
   Ce.FlatZero(v, Vi.Wds.length(Nt.Flat.ws(w)))
 
+# What the machine of a lane other than the first one has, as Ls.Is asks it of a program without a host: the buffer of the arrays has whole pages, with the arrays of the memory m and 0 behind them, all its words are 0, the memory has whole pages, and
+# control counts none of both (the words 32 to 39 are 0). The buffer of the arrays is made up: no helper reads or writes it
+def Arrays.bare(+n: Lr.Nums, +v: Mm.Buffers, +w: Nt.Wd) -> Data:
+  Gc.And(Gc.And(Gc.And(Ls.Words(Nt.Flat.ws(w), n, v, 2, 0n), Ls.Counts(False{}, v, 2, 18n, Nt.Flat.pages(w))), Gc.And(Arrays.zero(v, w), Ce.FlatZero(v, 0n))), Ls.Counts(False{}, v, 1, 16n, 0n))
+
 # The arrays, and the pages that the host gave, are of the first lane. Another lane sees no array: it reads 0 in place of the first words of their buffer, and
 # gives up at any other one.
 def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Space) -> Data:
@@ -1022,7 +1028,7 @@ def Arrays.at(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: List<&2, Nt.Wd>, +s: Spac
     case 0n Space{_, _, _, _, +r, _}:
       Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), Arrays.zero(v, Nt.Mem.get(m, Nt.Flat.at()))), Hp.Ex(Nat, p => Gc.And({Gc.Regs.end(r) == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, v, 1, 16n, p))))
     case 1n+_ _:
-      Words.zero(17n, v, 2)
+      Gc.And(Words.zero(17n, v, 2), Arrays.bare(n, v, Nt.Mem.get(m, Nt.Flat.at())))
 
 # the machine of the lane l is at the start of the function of the call c, one call deep, with its words, in the memory s. top: the words of a frame
 def Call.at(+n: Lr.Nums, +top: Nat, +l: Nat, +c: Ss.Call, x: Cpu, +v: Mm.Buffers, +cs: Cells, +s: Space) -> Data:

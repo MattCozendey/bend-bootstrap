@@ -31,6 +31,7 @@ import ./lanes_open.bend as Op
 import ./lanes_deal_free.bend as De
 import ./lanes_close.bend as Cl
 import ./lanes_turn_leads.bend as Tl
+import ./lanes_open_now.bend as Ls
 
 # The offers get their lanes
 # --------------------------
@@ -78,12 +79,16 @@ def Parts(+t: N.Turn, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +u: Mm
 def After(+t: N.Turn, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +u: Mm.Buffers) -> Type:
   Sigma<&2, &1, U32, e2 => Sigma<&2, &1, S.All, a1 => Sigma<&2, &1, N.Far, i => N.Means(t, a1) & Parts(t, most, a0, j, bs, u, e2, i, a1)>>>
 
+# the buffers as the state has them at the start: Started of ./lanes_now.bend
+def from(+t: N.Turn, +bs: Mm.Buffers) -> Mm.Buffers:
+  N.Started(M.Turn.two(t), bs)
+
 def Down(+t: N.Turn, +d: M.Disp, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>) -> Type:
-  Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & (Gc.And(St.Module(u, Mm.Buffers.settle(bs)), St.Ended(d, Mm.Buffers.settle(bs), u)) & After(t, most, a0, j, Mm.Buffers.settle(bs), u))>
+  Sigma<Mm.Buffers, u => Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & (Gc.And(St.Module(u, Mm.Buffers.settle(bs)), St.Ended(d, Mm.Buffers.settle(bs), u)) & After(t, most, a0, j, from(t, Mm.Buffers.settle(bs)), u))>
 
 # the lanes one after the other, for the deal ds
 def Ran(+t: N.Turn, +d: M.Disp, +most: Nat, +ds: D.Deals(), +a0: S.All, +j: N.Far, +bs: Mm.Buffers) -> Type:
-  Sigma<&2, &1, Mm.Buffers, v => Gc.And({Mp.Runs(M.Disp.n(d), 0n, d, bs) == Some{v} : Maybe<&2, Mm.Buffers>}, St.Stays(M.Disp.n(d), 0n, d, ds, bs)) & After(t, most, a0, j, bs, v)>
+  Sigma<&2, &1, Mm.Buffers, v => Gc.And({Mp.Runs(M.Disp.n(d), 0n, d, bs) == Some{v} : Maybe<&2, Mm.Buffers>}, St.Stays(M.Disp.n(d), 0n, d, ds, bs)) & After(t, most, a0, j, from(t, bs), v)>
 
 def ran.close(+t: N.Turn, +most: Nat, +a0: S.All, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +v: Mm.Buffers, +b: S.All, +i: N.Far, +ne: W.Near(most, i), +gr: Cl.Grounded(M.Turn.two(t), N.All.check(a), bs), +fr: Free(t, a0, W.Left(most, j), bs, a), +mv: Sd.Moved(True{}, t, most, a, j, bs, b, i, v),
   h: Sigma<U32, e => Sigma<S.All, a1 => N.Means(t, a1) & Gc.And(N.Between.far(Some{i}, M.Turn.next(t, e), a1, v), Cl.Rose(M.Turn.two(t), b, a1, e, v))>> & N.Question.now(v, M.Turn.two(t))) -> After(t, most, a0, j, bs, v):
@@ -91,20 +96,23 @@ def ran.close(+t: N.Turn, +most: Nat, +a0: S.All, +a: S.All, +j: N.Far, +bs: Mm.
     case Tuple{Tuple{+e2, Tuple{+a1, Tuple{m, Tuple{+bt, +ro}}}}, +qn}:
       (e2, (a1, (i, (m, ((bt, (ne, qn)), (a, (b, ((gr, fr), (mv, ro)))))))))
 
-def ran.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +ds: D.Deals(), +a0: S.All, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +e: {Nat.add(M.Turn.w(t), Nat.sub(M.Disp.n(d), M.Turn.w(t))) == M.Disp.n(d) : Nat}, +w1: Gc.Le(1n, M.Turn.w(t)), +gr: Cl.Grounded(M.Turn.two(t), N.All.check(a), bs), +fr: Free(t, a0, W.Left(most, j), bs, a),
+def ran.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +ds: D.Deals(), +a0: S.All, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +e: {Nat.add(M.Turn.w(t), Nat.sub(M.Disp.n(d), M.Turn.w(t))) == M.Disp.n(d) : Nat}, +w1: Gc.Le(1n, M.Turn.w(t)), +gr: Cl.Grounded(M.Turn.two(t), N.All.check(a), from(t, bs)), +fr: Free(t, a0, W.Left(most, j), from(t, bs), a),
   h: Sd.Gone(M.Turn.w(t), 0n, Nat.sub(M.Disp.n(d), M.Turn.w(t)), t, d, w0, most, ds, a, j, bs)) -> Ran(t, d, most, ds, a0, j, bs):
   match h:
-    case Tuple{+v, Tuple{Tuple{+r, +s}, Tuple{+b, Tuple{+i, Tuple{Tuple{means, Tuple{+wi, Tuple{_, +ne}}}, +m}}}}}:
-      +mv = {(%Sd.first.on(M.Turn.w(t), w1) : Sd.Moved(_, t, most, a, j, bs, b, i, v); m) : Sd.Moved(True{}, t, most, a, j, bs, b, i, v)}
-      (v, (((%e : {Mp.Runs(_, 0n, d, bs) == Some{v} : Maybe<&2, Mm.Buffers>}; r), (%e : St.Stays(_, 0n, d, ds, bs); s)), ran.close(t, most, a0, a, j, bs, v, b, i, ne, gr, fr, mv, Cl.closes.rose(Some{i}, t, w0, b, v, w1, means, wi))))
+    case Tuple{+v, Tuple{Tuple{+r, +s}, Tuple{+b, Tuple{+i, Tuple{Tuple{means, Tuple{+wn, Tuple{_, +ne}}}, +mn}}}}}:
+      +lt = {Ls.later(M.Turn.w(t), M.Turn.two(t), v, w1) : {N.Now(M.Turn.w(t), M.Turn.two(t), v) == v : Mm.Buffers}}
+      +wi = {(%lt : N.Within.far(Some{i}, t, M.Turn.w(t), w0, b, _); wn) : N.Within.far(Some{i}, t, M.Turn.w(t), w0, b, v)}
+      +m = {(%lt : Sd.Moved(Sd.First(M.Turn.w(t), 0n), t, most, a, j, from(t, bs), b, i, _); mn) : Sd.Moved(Sd.First(M.Turn.w(t), 0n), t, most, a, j, from(t, bs), b, i, v)}
+      +mv = {(%Sd.first.on(M.Turn.w(t), w1) : Sd.Moved(_, t, most, a, j, from(t, bs), b, i, v); m) : Sd.Moved(True{}, t, most, a, j, from(t, bs), b, i, v)}
+      (v, (((%e : {Mp.Runs(_, 0n, d, bs) == Some{v} : Maybe<&2, Mm.Buffers>}; r), (%e : St.Stays(_, 0n, d, ds, bs); s)), ran.close(t, most, a0, a, j, from(t, bs), v, b, i, ne, gr, fr, mv, Cl.closes.rose(Some{i}, t, w0, b, v, w1, means, wi))))
 
 # in any order of their steps
 def ordered.to(+t: N.Turn, +d: M.Disp, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, g: Mp.Goal(G.Group.shader(), M.Vars(d), M.Disp.k(d), c, r, M.Disp.n(d), ls, Mm.Buffers.settle(bs), order), +v: Mm.Buffers, +k: {Mp.Runs(M.Disp.n(d), 0n, d, Mm.Buffers.settle(bs)) == Some{v} : Maybe<&2, Mm.Buffers>},
-  +one: St.Module(v, Mm.Buffers.settle(bs)), h: After(t, most, a0, j, Mm.Buffers.settle(bs), v)) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
+  +one: St.Module(v, Mm.Buffers.settle(bs)), h: After(t, most, a0, j, from(t, Mm.Buffers.settle(bs)), v)) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
   match g:
     case Tuple{+u, Tuple{+cl, Tuple{+e, done}}}:
       +q = {Mp.one.end(v, u, Mp.Runs(M.Disp.n(d), 0n, d, Mm.Buffers.settle(bs)), k, e) : {v == u : Mm.Buffers}}
-      (u, (done, (((%q : St.Module(_, Mm.Buffers.settle(bs)); one), (cl, e)), (%q : After(t, most, a0, j, Mm.Buffers.settle(bs), _); h))))
+      (u, (done, (((%q : St.Module(_, Mm.Buffers.settle(bs)); one), (cl, e)), (%q : After(t, most, a0, j, from(t, Mm.Buffers.settle(bs)), _); h))))
 
 def ordered(+t: N.Turn, +d: M.Disp, +most: Nat, +ds: D.Deals(), +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), +fine: So.Yes(D.Deals.fine(ds)), +no: Sq.Nobody(M.Disp.n(d), 0n, ds, 0, 1), h: Ran(t, d, most, ds, a0, j, Mm.Buffers.settle(bs))) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
   match h:
@@ -128,7 +136,7 @@ def Tools(+t: N.Turn, +d: M.Disp, -Of: So.Rel()) -> Type:
   Sd.Ones(M.Turn.w(t), t, d, Of) & (M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & So.Outs(Nat.sub(M.Disp.n(d), M.Turn.w(t)), Of))
 
 def Knows(+t: N.Turn, +d: M.Disp, +most: Nat, +a0: S.All, +a: S.All, +j: N.Far, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Mp.Fits(t, d, bs), M.Answered(M.Turn.two(t), bs)), Gc.And(Cl.Grounded(M.Turn.two(t), N.All.check(a), bs), Free(t, a0, W.Left(most, j), bs, a)))
+  Gc.And(Gc.And(Mp.Fits(t, d, bs), M.Answered(M.Turn.two(t), bs)), Gc.And(Cl.Grounded(M.Turn.two(t), N.All.check(a), from(t, bs)), Free(t, a0, W.Left(most, j), from(t, bs), a)))
 
 def Dealt(+t: N.Turn, +d: M.Disp, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.Buffers) -> Type:
   Sigma<&2, &1, D.Deals(), ds => Gc.And(So.Yes(D.Deals.fine(ds)), Sq.Nobody(M.Disp.n(d), 0n, ds, 0, 1)) & Ran(t, d, most, ds, a0, j, bs)>
@@ -150,12 +158,12 @@ def dealt.to(+t: N.Turn, +d: M.Disp, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.
       ordered(t, d, most, ds, a0, j, bs, ls, c, r, order, m, fine, no, x)
 
 def begun(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Sd.Laws(t, d, Of), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)), +y: M.Answered(M.Turn.two(t), Mm.Buffers.settle(bs)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), +ne: W.Near(most, j),
-  h: Starts(t, w0, most, a0, j, Mm.Buffers.settle(bs))) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
+  h: Starts(t, w0, most, a0, j, from(t, Mm.Buffers.settle(bs)))) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
   match laws h:
     case Tuple{ones, Tuple{Tuple{rests, Tuple{rests2, outs}}, Tuple{deal, _}}} Tuple{+a, Tuple{means, Tuple{+wi, Tuple{+gr, +fr}}}}:
-      dealt.to(t, d, most, a0, j, bs, ls, c, r, order, m, dealt(t, d, w0, most, Of, a0, a, j, Mm.Buffers.settle(bs), Tuple{ones, Tuple{rests, Tuple{rests2, outs}}}, Tuple{Tuple{f, y}, Tuple{gr, fr}}, Tuple{means, Tuple{wi, Tuple{f, ne}}}, deal(t)(d)(w0)(a)(Mm.Buffers.settle(bs))(f)(y)(Fp.within(Some{j}, t, 0n, w0, a, Mm.Buffers.settle(bs), wi))))
+      dealt.to(t, d, most, a0, j, bs, ls, c, r, order, m, dealt(t, d, w0, most, Of, a0, a, j, Mm.Buffers.settle(bs), Tuple{ones, Tuple{rests, Tuple{rests2, outs}}}, Tuple{Tuple{f, y}, Tuple{gr, fr}}, Tuple{means, Tuple{wi, Tuple{f, ne}}}, deal(t)(d)(w0)(a)(Mm.Buffers.settle(bs))(f)(y)(Fp.within(Some{j}, t, 0n, w0, a, from(t, Mm.Buffers.settle(bs)), wi))))
 
 # LEMMA
 def down(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Sd.Laws(t, d, Of), +o: Gc.Le(1n, w0), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)), +wh: M.Whole(Mm.Buffers.settle(bs), 1), +y: M.Answered(M.Turn.two(t), Mm.Buffers.settle(bs)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)),
-  +ne: W.Near(most, j), means: N.Means(t, a0), +h: N.Between.far(Some{j}, M.Turn.last(t, w0), a0, Mm.Buffers.settle(bs))) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
-  begun(t, d, w0, most, Of, a0, j, bs, ls, c, r, order, laws, f, y, m, ne, starts(t, d, w0, most, a0, j, Mm.Buffers.settle(bs), o, f, wh, means, h))
+  +ne: W.Near(most, j), means: N.Means(t, a0), +h: N.Between.far(Some{j}, M.Turn.last(t, w0), a0, from(t, Mm.Buffers.settle(bs)))) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
+  begun(t, d, w0, most, Of, a0, j, bs, ls, c, r, order, laws, f, y, m, ne, starts(t, d, w0, most, a0, j, from(t, Mm.Buffers.settle(bs)), o, Ls.fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), Ls.whole(M.Turn.two(t), Mm.Buffers.settle(bs), 1, wh), means, h))

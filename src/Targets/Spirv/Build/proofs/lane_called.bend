@@ -313,7 +313,7 @@ def marks(+m: Words(), +w: Nat, +n: Nat, +x: Nat, a: {Nt.Mem.get(m, Nat.sub(Nat.
 
 def regs.room(r: Gc.Regs, +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +new: Spots(), +olds: Spots(), h: S.Space.is_tight(S.Space{start, lim, Nat.add(960n, w), old, r, S.Lay{new, olds}})) -> Gc.Regs.room(r, 0n):
   match r h:
-    case Gc.Regs{_, _, _, _, _, _, _, _} t:
+    case Gc.Regs{_, _, _, _, _, _, _, _} Tuple{t, _}:
       t
 
 def cells.fit(+y: Rt.Layout, +m: Words(), +shown: Spots(), +notes: Spots(), s: S.Space, +rest: List<&2, S.Lane>, fine: S.Cells.fine(y, S.Cells{m, shown, notes, Lanes(s, rest)})) -> Gc.And(S.Space.fit(y, s), S.Spots.below(Others(y, shown, notes, rest), Ap.Space.old(s))):

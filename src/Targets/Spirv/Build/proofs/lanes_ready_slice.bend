@@ -299,8 +299,15 @@ def view.same(+l: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers
 def loads.same(+m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u), h: N.Loads.same(m, t, v, two)) -> N.Loads.same(m, t, u, two):
   L.loads.of(m, two, t, v, u, shared(two, v, u, s), y => machine(Nat.sub(Sl.Slice.links(two), 16n), two, t, v, u, s, L.rest(two), y), h)
 
+def mode(l: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u)) -> Se.Mode.goes(l, v, u, two):
+  match l:
+    case 0n:
+      +m => h => link(two, v, u, 49n, m, s, {==}, {==}, h)
+    case 1n+_:
+      Unit{}
+
 def held(+l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u), h: Se.Lane.held(l, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, p, m, t, u, two):
-  L.held.of(l, y, ks, cs, p, m, two, t, v, u, shared(two, v, u, s), w => machine(Nat.sub(Sl.Slice.links(two), 16n), two, t, v, u, s, L.rest(two), w), h)
+  L.held.of(l, y, ks, cs, p, m, two, t, v, u, shared(two, v, u, s), w => machine(Nat.sub(Sl.Slice.links(two), 16n), two, t, v, u, s, L.rest(two), w), mode(l, two, v, u, s), h)
 
 def reg.word(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +j: U32, +p: Nat, +x: U32, +e: {j == Gr.U(p) : U32}, +s: Sim(two, v, u), +hp: Gc.Le(1n+p, 128n), +nl: {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}, h: S.Control.is(v, j, x)) -> S.Control.is(u, j, x):
   %Equal.sym(U32, j, Gr.U(p), e) : S.Control.is(u, _, x)
@@ -347,10 +354,23 @@ def mode.not(+two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +q: Sim(two, v, d), h: H
     case (+m, (a, e)):
       (m, (link(two, v, d, 49n, m, q, {==}, {==}, a), e))
 
+# nothing is asked and nothing is wished
+def silent(+two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +q: Sim(two, v, d), h: N.Silent(v, two)) -> N.Silent(d, two):
+  match h:
+    case ((+m, (a, e)), (s, k)):
+      ((m, (link(two, v, d, 49n, m, q, {==}, {==}, a), e)), (link(two, v, d, 89n, 0, q, {==}, {==}, s), link(two, v, d, 123n, 0, q, {==}, {==}, k)))
+
+def silent.lane(l: Nat, +two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +q: Sim(two, v, d), h: N.Silent.lane(l, v, two)) -> N.Silent.lane(l, d, two):
+  match l h:
+    case 0n h:
+      silent(two, v, d, q, h)
+    case 1n+_ _:
+      Unit{}
+
 def comes.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +j: Nat, +k: Nt.Wd, +v: Mm.Buffers, +d: Mm.Buffers, +q: Sim(two, v, d), h: T.Comes(bs, n, y, top, two, ms, l, own, c, es, cs, s, x, u, j, k, v)) -> T.Comes(bs, n, y, top, two, ms, l, own, c, es, cs, s, x, u, j, k, d):
   match h:
-    case ((a1, (a2, (a3, (a4, a5)))), (a6, (a7, a8))):
-      ((stands(x, two, v, d, q, a1), (loads.same(S.Cells.mem(cs), two, u, v, d, q, a2), (scan.same(two, u, v, d, q, a3), (a4, mode.not(two, v, d, q, a5))))), (a6, (a7, task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, two, v, d, cs, s, q, a8))))
+    case ((a1, (a2, (a3, (a4, (a5, a9))))), (a6, (a7, a8))):
+      ((stands(x, two, v, d, q, a1), (loads.same(S.Cells.mem(cs), two, u, v, d, q, a2), (scan.same(two, u, v, d, q, a3), (a4, (mode.not(two, v, d, q, a5), silent(two, v, d, q, a9)))))), (a6, (a7, task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, two, v, d, cs, s, q, a8))))
 
 def gathers.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: List<&2, Gc.Spot>, +j: Nat, +k: Nt.Wd, +last: Bool, +v: Mm.Buffers, +d: Mm.Buffers, +q: Sim(two, v, d), an: Gc.Alt(T.Reads(v, d), {last == False{} : Bool}), ow: T.Own(0n, two, v, d), h: T.Gathers(bs, n, y, top, two, ms, l, own, c, es, cs, s, x0, x, z, u, w, m, ks, j, k, last, v)) -> T.Gathers(bs, n, y, top, two, ms, l, own, c, es, cs, s, x0, x, z, u, w, m, ks, j, k, last, d):
   match h:
@@ -389,10 +409,10 @@ def rests(+k: Lr.Nums, ks: S.Cells, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +
 
 def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: L.Entries(), +q: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(N.Prog.two(g), v, u), h: N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, v)) -> N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, u):
   match h:
-    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, Tuple{c2, c3}}}}}}}}}}}}}:
+    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{Tuple{a5, b1}, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, Tuple{c2, c3}}}}}}}}}}}}}:
       +two = {N.Prog.two(g) : Nat}
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+L.Len(es)))
-      (x, (o, (m, (ns, (held(l, N.Prog.layout(g), ns, cs, p, m, two, o, v, u, s, a1), (scan.same(two, o, v, u, s, a2), (stands(x, two, v, u, s, a3), (a4, (link(two, v, u, 17n, 4, s, {==}, {==}, a5), (link(two, v, u, 21n, 1, s, {==}, {==}, a6),
+      (x, (o, (m, (ns, (held(l, N.Prog.layout(g), ns, cs, p, m, two, o, v, u, s, a1), (scan.same(two, o, v, u, s, a2), (stands(x, two, v, u, s, a3), (a4, ((link(two, v, u, 17n, 4, s, {==}, {==}, a5), silent.lane(l, two, v, u, s, b1)), (link(two, v, u, 21n, 1, s, {==}, {==}, a6),
         ((link(two, v, u, 20n, k, s, {==}, {==}, a7), (link(two, v, u, 44n, k, s, {==}, {==}, a8), link(two, v, u, 45n, k, s, {==}, {==}, a9))), (waits(two, v, u, own, es, id, s, c1), (space.regs(N.Prog.nums(g), p, two, v, u, s, c2), rests(N.Prog.nums(g), cs, two, v, u, p, s, c3))))))))))))))
 
 # the words of the memory that a clause reads

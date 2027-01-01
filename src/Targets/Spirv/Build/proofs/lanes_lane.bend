@@ -88,6 +88,10 @@ def Here.n(h: Here) -> U32:
 def Here.two(h: Here) -> Nat:
   M.Turn.two(Here.t(h))
 
+# the buffers at the start of the lane, as the state has them
+def Here.now(+h: Here) -> Mm.Buffers:
+  N.Now(Here.l(h), Here.two(h), Here.bs(h))
+
 def Run(c: Sh.Code, +n: U32, +x: Me.St) -> Maybe<&2, Me.St>:
   Me.Code.run(c, n, 0, 0, C.St.vs(x), C.St.bs(x))
 
@@ -155,7 +159,7 @@ def End() -> Sh.Code:
 # THE STATE AFTER THE LANE, in the buffers u: what the lanes do now, how far the first one is, and what this one did. No buffer gets longer or shorter
 def After(+h: Here, +u: Mm.Buffers) -> Type:
   Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(Here.t(h), b) & Gc.And(N.Within.far(Some{i}, Here.t(h), 1n+Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
-    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(We.Near(Here.most(h), i), We.Went(Here.t(h), Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.bs(h)), We.Left(Here.most(h), Here.j(h)), Here.bs(h), We.Seen(Here.two(h), b, u), We.Left(Here.most(h), i), u)))))>>
+    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(We.Near(Here.most(h), i), We.Went(Here.t(h), Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.now(h)), We.Left(Here.most(h), Here.j(h)), Here.now(h), We.Seen(Here.two(h), b, u), We.Left(Here.most(h), i), u)))))>>
 
 # WHEN THE LANE ENDS HERE, this is the state after it
 def Rests(+h: Here, +x: Me.St) -> Type:
@@ -381,7 +385,7 @@ def Walked(moved: Bool, l: Nat, i: N.Far) -> Data:
 # as After
 def After.open(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
   Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(Here.t(h), b) & Gc.And(Open.far(Some{i}, Here.t(h), Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
-    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(Gc.And(We.Near(Here.most(h), i), Walked(moved, Here.l(h), i)), Went.now(moved, Here.t(h), Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.bs(h)), We.Left(Here.most(h), Here.j(h)), Here.bs(h), We.Seen(Here.two(h), b, u), We.Left(Here.most(h), i), u)))))>>
+    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(Gc.And(We.Near(Here.most(h), i), Walked(moved, Here.l(h), i)), Went.now(moved, Here.t(h), Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.now(h)), We.Left(Here.most(h), Here.j(h)), Here.now(h), We.Seen(Here.two(h), b, u), We.Left(Here.most(h), i), u)))))>>
 
 # WHAT AN OWNER SHOWS OF x: the lane has its constant variables, and when it saves its words here, the state is Open
 def Saved(moved: Bool, +h: Here, +x: Me.St) -> Type:
@@ -447,15 +451,15 @@ def Echoed(+h: Here, +x: Me.St) -> Data:
 
 # the state after the lanes before this one, in the buffers u
 def Before(+h: Here, +u: Mm.Buffers) -> Type:
-  N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within.far(Some{Here.j(h)}, Here.t(h), Here.l(h), Here.w0(h), Here.a(h), u), We.Near(Here.most(h), Here.j(h)))
+  N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within.far(Some{Here.j(h)}, Here.t(h), Here.l(h), Here.w0(h), Here.a(h), N.Now(Here.l(h), Here.two(h), u)), We.Near(Here.most(h), Here.j(h)))
 
 # from the start of the lane to the buffers u nothing moved that counts, and no buffer got longer or shorter: the lane wrote its clock, its epoch, what it still had to say, and the entries that a stop took. No lane made progress, also not the first one
 def Since(+h: Here, +u: Mm.Buffers) -> Data:
-  Gc.And(Bo.Sizes(Here.bs(h), u), We.Went(Here.t(h), 1n+Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.bs(h)), We.Left(Here.most(h), Here.j(h)), Here.bs(h), We.Seen(Here.two(h), Here.a(h), u), We.Left(Here.most(h), Here.j(h)), u))
+  Gc.And(Bo.Sizes(Here.bs(h), u), We.Went(Here.t(h), 1n+Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.now(h)), We.Left(Here.most(h), Here.j(h)), Here.now(h), We.Seen(Here.two(h), Here.a(h), N.Now(Here.l(h), Here.two(h), u)), We.Left(Here.most(h), Here.j(h)), N.Now(Here.l(h), Here.two(h), u)))
 
 # as Before, in the buffers u that the lane has written since
 def Came(+h: Here, +u: Mm.Buffers) -> Type:
-  N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within.far(Some{Here.j(h)}, Here.t(h), Here.l(h), Here.w0(h), Here.a(h), u), Gc.And(We.Near(Here.most(h), Here.j(h)), Since(h, u)))
+  N.Means(Here.t(h), Here.a(h)) & Gc.And(N.Within.far(Some{Here.j(h)}, Here.t(h), Here.l(h), Here.w0(h), Here.a(h), N.Now(Here.l(h), Here.two(h), u)), Gc.And(We.Near(Here.most(h), Here.j(h)), Since(h, u)))
 
 # the machine is as it was saved, with all turns to go, and nothing happened yet: Group.start set these variables, and to read the boards leaves them
 def Fresh.code() -> Sh.Code:

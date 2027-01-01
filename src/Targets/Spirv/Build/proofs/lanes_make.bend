@@ -56,7 +56,7 @@ def Space.base(s: S.Space) -> Nat:
 def Alone.now(+g: N.Prog, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +b: Nat, +c: U32, +le: U32, +ep: U32, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:
   +y = N.Prog.layout(g)
   Gc.And(Gc.And(S.Cells.fine(y, cs), Gc.And(N.Spaces.order([S.Lane{0n, s}], y), N.Cells.real(y, bs, cs))), Gc.And(Gc.And(S.Space.at(N.Prog.nums(g), bs, s), Gc.And(N.Space.idle(N.Prog.nums(g), bs, s), S.Arrays.at(0n, N.Prog.nums(g), bs, S.Cells.mem(cs), s))),
-    Gc.And(Gc.And(N.Check.at(g, q, cs, bs, ck, b), Gc.And(N.Check.kept(y, ck, b, G.Mode.off(), cs), Gc.And(N.Rested(y, ck, b, c, s), N.Check.told(ck, g, cs, bs, b)))),
+    Gc.And(Gc.And(N.Check.at(g, q, cs, bs, ck, b), Gc.And(N.Check.kept(y, ck, b, G.Mode.off(), cs), Gc.And(N.Rested(y, ck, b, c, s), N.Check.told(ck, g, cs, bs, G.Mode.off(), b)))),
       Gc.And(Gc.And(Whole(ck, y, cs, s), Gc.And(N.Spaces.pages([S.Lane{0n, s}], y), {Space.base(s) == Rt.Layout.start(y) : Nat})),
         Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.class(), c), S.Yes(U32.is_lt(c, 4))), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.less(), le), S.Link.is(bs, N.Prog.two(g), G.At.epoch(), ep)), S.Link.is(bs, N.Prog.two(g), G.At.last(), 0)))))))
 

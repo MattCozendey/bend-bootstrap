@@ -77,7 +77,7 @@ def Arrays(flat: Bool, +nn: Lr.Nums, +max: Nat, +f: Nt.Wd, +bs: Mm.Buffers) -> D
 def Rest(+flat: Bool, +nn: Lr.Nums, +max: Nat, +y: Rt.Layout, +tp: Nat, +two: Nat, +b: Nat, +e: Nat, +p: Nat, +next: Nt.Wd, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
   Gc.And(Zeros(Highs(), bs), Gc.And(Gc.And(Gc.And({e == Nat.mul(p, N.Page.words()) : Nat}, Gc.Le(b, e)), Gc.And(Gc.Le(Rt.Layout.pages(y), p), Gc.Le(p, N.Pages.most()))), Gc.And(Gc.And(Ls.Has(nn, Nt.Wd.adr{e}, bs, 0, 14n), Ls.Counts(True{}, bs, 1, 16n, p)),
     Gc.And(Ls.Has(nn, next, bs, 0, 15n), Gc.And(Arrays(flat, nn, max, f, bs), Gc.And(Gc.And({Me.Read(bs, 1, 129) == Some{0} : Maybe<&2, U32>}, {Me.Read(bs, 1, 2047) == Some{0} : Maybe<&2, U32>}),
-      Gc.And(N.Scan.none(bs, two), Gc.And(N.Class.now(bs, two), Gc.And(Fr.Room(bs, tp), N.Ground.frame(0n, nn, tp, bs))))))))))
+      Gc.And(Gc.And(N.Scan.none(bs, two), S.Link.is(bs, two, G.At.asks(), 0)), Gc.And(N.Class.now(bs, two), Gc.And(Fr.Room(bs, tp), N.Ground.frame(0n, nn, tp, bs))))))))))
 
 # what the module has for the call: at the place fw of its function the number ar of its words, and at z the function that loads them
 def Loader(+nn: Lr.Nums, +tp: Nat, +fw: U32, +ar: U32, +k: Nat, +z: U32, +kc: U32, +bs: Mm.Buffers) -> Data:

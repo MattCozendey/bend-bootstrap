@@ -35,6 +35,7 @@ import ./lanes_saved.bend as Sa
 import ./lanes_saved_places.bend as Pl
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_view.bend as Vi
 
 def No(b: Bool) -> Data:
@@ -52,7 +53,7 @@ def Recs.clear(rs: Re.Recs(), +a: Nat, +n: Nat) -> Data:
       Gc.And(Far(a, n, id, 6n), Recs.clear(rest, a, n))
 
 def Clear(+y: Rt.Layout, +l: Nat, +ss: List<&2, S.Lane>, +rs: Re.Recs(), +gone: Re.Spots(), +a: Nat, +n: Nat) -> Data:
-  Gc.And(Hp.Spots.apart(Re.Own.spans(ss, l, y), a, n), Gc.And(Hp.Spots.apart(gone, a, n), Recs.clear(rs, a, n)))
+  Gc.And(Hp.Spots.apart(Re.Own.all(ss, l, y), a, n), Gc.And(Hp.Spots.apart(gone, a, n), Recs.clear(rs, a, n)))
 
 # Halves
 # ------
@@ -122,11 +123,16 @@ def wrote.words(+m: H.Mem(), +k: H.Mem(), +ls: Re.Spots(), +a: Nat, +n: Nat, h: 
       Ap.puts.same(vs, m, ls, a, n, h, g)
 
 # LEMMA
+def wrote.mem(+y: Rt.Layout, +l: Nat, +ss: List<&2, S.Lane>, +rs: Re.Recs(), +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +a: Nat, +n: Nat, r: Re.Recs.now(rs, cs, u, w), x: Hp.Spots.apart(Re.Own.spans(ss, l, y), a, n), z: Hp.Spots.apart(gone, a, n), c: Recs.clear(rs, a, n), wr: S.Wrote(m, k, Wrote.at(y, l, ss, rs, gone))) ->
+  {Hp.Mem.words(n, k, a) == Hp.Mem.words(n, m, a) : H.Mem()}:
+  wrote.words(m, k, Wrote.at(y, l, ss, rs, gone), a, n, P.apart.join(Re.Own.spans(ss, l, y), List.append(&2, Gc.Spot, gone, Re.Rec.spots(rs)), a, n, x, P.apart.join(gone, Re.Rec.spots(rs), a, n, z, recs.apart(rs, cs, u, w, a, n, r, c))), wr)
+
+# LEMMA
 def mem(+y: Rt.Layout, +l: Nat, +ss: List<&2, S.Lane>, +rs: Re.Recs(), +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +a: Nat, +n: Nat, r: Re.Recs.now(rs, cs, u, w), h: Clear(y, l, ss, rs, gone, a, n), wr: S.Wrote(m, k, Wrote.at(y, l, ss, rs, gone))) ->
   {Hp.Mem.words(n, k, a) == Hp.Mem.words(n, m, a) : H.Mem()}:
   match h:
     case Tuple{x, Tuple{z, c}}:
-      wrote.words(m, k, Wrote.at(y, l, ss, rs, gone), a, n, P.apart.join(Re.Own.spans(ss, l, y), List.append(&2, Gc.Spot, gone, Re.Rec.spots(rs)), a, n, x, P.apart.join(gone, Re.Rec.spots(rs), a, n, z, recs.apart(rs, cs, u, w, a, n, r, c))), wr)
+      wrote.mem(y, l, ss, rs, gone, cs, u, w, m, k, a, n, r, Wh.spans(ss, l, y, a, n, x), z, c, wr)
 
 # The buffer
 # ----------
@@ -200,13 +206,13 @@ def recs.miss(rs: Re.Recs(), +j: U32, f: Recs.fit(rs), h: Skip(rs, U32.to_nat(j)
 
 # LEMMA. The half p of a place that is apart from the spans and from what the lane takes, when no record has its new half there
 def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +n: Nat, +p: Nat, +f: Pc.Fits(Nat.add(Nat.double(a), p)), +k: Gc.Le(1n+p, Nat.double(n)), +rf: Recs.fit(rs),
-  own: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, n), tk: Hp.Spots.apart(gone, a, n), sk: Skip(rs, Nat.add(Nat.double(a), p)), h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> Sp.Same(u, w, 1, Gr.U(Nat.add(Nat.double(a), p))):
+  own: Hp.Spots.apart(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, n), tk: Hp.Spots.apart(gone, a, n), sk: Skip(rs, Nat.add(Nat.double(a), p)), h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> Sp.Same(u, w, 1, Gr.U(Nat.add(Nat.double(a), p))):
   +j = Gr.U(Nat.add(Nat.double(a), p))
   +e = Pc.to.u(Nat.add(Nat.double(a), p), f)
   +t = {T.Touch{True{}, 1, j} : T.Touch}
   +two = N.Prog.two(g)
   +s = Nat.mul(l, Sl.Slice.size(two))
-  +os = Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))
+  +os = Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))
   +z1 = List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(os))
   +z2 = List.append(&2, Zo.Zone, Sa.Arrays(l), z1)
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z2)
@@ -216,7 +222,7 @@ def word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
         Me2.free.arrays(l, z1, j, have.app(Sa.Spots(gone), Sa.Spots(os), t, Me2.free.spots(gone, a, n, p, j, e, k, tk), Me2.free.spots(os, a, n, p, j, e, k, own)))))), h, {==})
 
 def words(q: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +n: Nat, +f: Pc.Fits(Nat.add(Nat.double(a), Nat.double(n))), +k: Gc.Le(q, Nat.double(n)), +rf: Recs.fit(rs), +r: Re.Recs.now(rs, cs, u, w),
-  +own: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, n), +tk: Hp.Spots.apart(gone, a, n), +c: Recs.clear(rs, a, n), +h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> S.Words.both(q, u, 1, Nat.double(a), w, 1, Nat.double(a)):
+  +own: Hp.Spots.apart(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), a, n), +tk: Hp.Spots.apart(gone, a, n), +c: Recs.clear(rs, a, n), +h: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w)) -> S.Words.both(q, u, 1, Nat.double(a), w, 1, Nat.double(a)):
   match q:
     case 0n:
       Unit{}

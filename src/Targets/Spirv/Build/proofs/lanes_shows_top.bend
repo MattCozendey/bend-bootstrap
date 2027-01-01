@@ -71,8 +71,8 @@ def arrays(l: Nat, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k:
     case 0n S.Space{_, _, _, _, +r, _} Tuple{Tuple{ar, az}, Tuple{+p, Tuple{en, c}}}:
       (((%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), ef) : Ls.Arrays(_, n, u);
         Pg.arrays(Nt.Mem.get(m, Nt.Flat.at()), n, u, v, e2, Wa.read0(v, u, e, 36), Wa.read0(v, u, e, 37), Wa.read0(v, u, e, 38), Wa.read0(v, u, e, 39), ar)), Pg.zero(u, v, m, k, ef, e2, az)), (p, (en, counts(u, v, p, e, z, c))))
-    case 1n+_ S.Space{_, _, _, _, _, _} _:
-      Pg.zeros(17n, u, v, e2, h)
+    case 1n+(+i) S.Space{+a, +b, +c, +d, +r, +y} h:
+      Pg.helper(i, n, u, v, m, k, S.Space{a, b, c, d, r, y}, S.Space{a, b, c, d, r, y}, ef, e2, (Wa.read0(v, u, e, 32), Wa.read0(v, u, e, 33)), (Wa.read0(v, u, e, 34), Wa.read0(v, u, e, 35)), (Wa.read0(v, u, e, 36), Wa.read0(v, u, e, 37)), (Wa.read0(v, u, e, 38), Wa.read0(v, u, e, 39)), z, h)
 
 # What the lane holds
 # -------------------

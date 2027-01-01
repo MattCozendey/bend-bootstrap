@@ -82,7 +82,7 @@ def Stays(+two: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +i: U32) -> Data:
   {S.Link(x, two, i) == S.Link(v, two, i) : Mu()}
 
 def Links(+two: Nat, +v: Mm.Buffers, +x: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Stays(two, v, x, G.At.park()), Stays(two, v, x, G.At.wait())), Gc.And(Stays(two, v, x, G.At.base()), Gc.And(Stays(two, v, x, G.At.many()), Stays(two, v, x, G.At.class()))))
+  Gc.And(Gc.And(Stays(two, v, x, G.At.park()), Gc.And(Stays(two, v, x, G.At.wait()), Stays(two, v, x, G.At.asks()))), Gc.And(Stays(two, v, x, G.At.base()), Gc.And(Stays(two, v, x, G.At.many()), Stays(two, v, x, G.At.class()))))
 
 def link(+two: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +i: U32, +y: U32, +e: Stays(two, v, x, i), +a: S.Link.is(v, two, i, y)) -> S.Link.is(x, two, i, y):
   Equal.trans(Mu(), S.Link(x, two, i), S.Link(v, two, i), Some{y}, e, a)
@@ -109,11 +109,11 @@ def watch(t: S.Space, t2: S.Space, +i: Nat, h: Go.Same(t, t2)) -> {S.Space.watch
 def view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +said: Re.Nats(), +id: Nat, +r: Nc.Beside, +fs: S.Frames(), +es: Es(), +t: S.Space, +t2: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +wo: No2.World(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1), +ab: Sc.Buffer.same(v, x, 2), +pg: Sc.Buffer.same(v, x, 3), +lk: Links(N.Prog.two(g), v, x), +sa: Go.Same(t, t2), +hi: Pk.Highs(t2, x),
   a: N.Root.parks(g, es, r, fs, id, said, S.Cells{m, shown, ns, ss}, t, v)) -> N.Root.parks(g, es, r, fs, id, said, S.Cells{k, shown2, ns2, ss2}, t2, x):
   match lk a:
-    case Tuple{Tuple{+k1, +k2}, +k3} Tuple{+q, Tuple{+c, Tuple{+z, Tuple{+o, Tuple{+ks, Tuple{+rs2, Tuple{l1, Tuple{l2, Tuple{Tuple{+j, Tuple{pb, ar}}, Tuple{pk, Tuple{Tuple{n1, Tuple{n2, Tuple{n3, Tuple{n4, Tuple{+bw, hg}}}}}, Tuple{few, Tuple{Tuple{me, Tuple{s2, s3}}, Tuple{+en, Tuple{+nx, +ju}}}}}}}}}}}}}}}:
+    case Tuple{Tuple{+k1, Tuple{+k2, +k4}}, +k3} Tuple{+q, Tuple{+c, Tuple{+z, Tuple{+o, Tuple{+ks, Tuple{+rs2, Tuple{l1, Tuple{Tuple{l2, Tuple{+ak, Tuple{al, an}}}, Tuple{Tuple{+j, Tuple{pb, ar}}, Tuple{pk, Tuple{Tuple{n1, Tuple{n2, Tuple{n3, Tuple{n4, Tuple{+bw, hg}}}}}, Tuple{few, Tuple{Tuple{me, Tuple{s2, s3}}, Tuple{+en, Tuple{+nx, +ju}}}}}}}}}}}}}}}:
       +two = N.Prog.two(g)
       +sm = Pk.same(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, v, x, q, ev, ex, wo, j)
       +wb = Hd.snd(Gc.Spots.has(ns2, q, Nat.add(24n, two)), Pk.Same(two, v, x, q), sm)
-      (q, (c, (z, (o, (ks, (rs2, (link(two, v, x, G.At.park(), S.Bytes(q), k1, l1), (link(two, v, x, G.At.wait(), S.Bytes(id), k2, l2), ((Hd.fst(Gc.Spots.has(ns2, q, Nat.add(24n, two)), Pk.Same(two, v, x, q), sm), (before(two, v, x, q, k3, pb), Id.as.was(v, x, 2, 0, 0, Equal.sym(Mu(), Me.Read(x, 2, 0), Me.Read(v, 2, 0), Vi.at.read(v, x, 2, 0, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 2), Mm.Buffers.at(x, 2), ab))), ar))), (Pk.parked(N.Prog.old(g), q, c, z, v, x, Pk.old.two(g, v, x, q, wb), pk),
+      (q, (c, (z, (o, (ks, (rs2, (link(two, v, x, G.At.park(), S.Bytes(q), k1, l1), ((link(two, v, x, G.At.wait(), S.Bytes(id), k2, l2), (ak, (link(two, v, x, G.At.asks(), ak, k4, al), an))), ((Hd.fst(Gc.Spots.has(ns2, q, Nat.add(24n, two)), Pk.Same(two, v, x, q), sm), (before(two, v, x, q, k3, pb), Id.as.was(v, x, 2, 0, 0, Equal.sym(Mu(), Me.Read(x, 2, 0), Me.Read(v, 2, 0), Vi.at.read(v, x, 2, 0, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 2), Mm.Buffers.at(x, 2), ab))), ar))), (Pk.parked(N.Prog.old(g), q, c, z, v, x, Pk.old.two(g, v, x, q, wb), pk),
         ((Pk.behind(two, v, x, q, 32, Gr.U(1n+List.length(&2, S.Entry, es)), {==}, wb, n1), (Pk.behind(two, v, x, q, 33, Gr.U(1n+List.length(&2, S.Entry, es)), {==}, wb, n2), (Pk.behind(two, v, x, q, 34, Gr.U(1n+List.length(&2, S.Entry, es)), {==}, wb, n3), (Pk.behind(two, v, x, q, 35, rs2, {==}, wb, n4),
           ((%Equal.sym(Nat, S.Space.watch(t2, 0n), S.Space.watch(t, 0n), watch(t, t2, 0n, sa)) : S.Words.both(16n, z, 1, Nat.double(_), x, 1, Nat.add(Nat.double(Nat.add(q, two)), 16n)); Pk.seen(two, z, Nat.double(S.Space.watch(t, 0n)), v, x, q, wb, bw)), hi))))),
           (few, ((Pk.memory(ks, m, shown, ns, ss, k, shown2, ns2, ss2, o, Wa.around(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, wo), me), (Se.buffer(z, v, x, 2, s2, ab), Se.buffer(z, v, x, 3, s3, pg))),

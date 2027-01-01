@@ -15,6 +15,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/writes.bend as W
@@ -29,6 +30,7 @@ import ./lanes_now.bend as N
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_view.bend as Vi
 import ./lanes_rest_places.bend as Pl
 import ./lanes_rest_clear.bend as Cl
@@ -64,18 +66,18 @@ def low.app(ps: H.Spots(), +qs: H.Spots(), h: Hp.Spots.apart(Ap.app(ps, qs), 0n,
       low.app(rest, qs, r)
 
 def parts.fit(+g: N.Prog, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, a: Gc.And(Gc.And(S.Yes(S.Spots.are_apart(notes)), Ap.Apart(notes, S.Spaces.spans(ss, N.Prog.layout(g)))), Gc.And(Gc.And(Ap.Apart(shown, notes), Ap.Apart(shown, S.Spaces.spans(ss, N.Prog.layout(g)))), S.Yes(S.Spots.are_apart(S.Spaces.spans(ss, N.Prog.layout(g)))))),
-  b: Gc.And(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(S.Spaces.spans(ss, N.Prog.layout(g)), 0n, 4n)), c: Gc.And(Me2.Fit(shown), Me2.Fit(List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, N.Prog.layout(g)))))) -> Sn.Parts(g, S.Cells{m, shown, notes, ss}):
+  b: Gc.And(Gc.And(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(S.Spaces.spans(ss, N.Prog.layout(g)), 0n, 4n)), Wh.Held(N.Prog.layout(g), S.Cells{m, shown, notes, ss})), c: Gc.And(Me2.Fit(shown), Me2.Fit(List.append(&2, Gc.Spot, notes, S.Spaces.spans(ss, N.Prog.layout(g)))))) -> Sn.Parts(g, S.Cells{m, shown, notes, ss}):
   match a c:
     case Tuple{x, Tuple{z, q}} Tuple{f, r}:
       (x, (z, (q, (b, (f, Sn.fit.app(notes, S.Spaces.spans(ss, N.Prog.layout(g)), r))))))
 
-def parts(+g: N.Prog, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +u: Mm.Buffers, +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), h: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss})) -> Sn.Parts(g, S.Cells{m, shown, notes, ss}):
+def parts(+g: N.Prog, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +u: Mm.Buffers, +fine: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), +h: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss})) -> Sn.Parts(g, S.Cells{m, shown, notes, ss}):
   match h:
     case Tuple{_, Tuple{+z, Tuple{_, wi}}}:
       +y = N.Prog.layout(g)
       +all = S.Spaces.spans(ss, y)
       +ap = low.app(shown, List.append(&2, Gc.Spot, notes, all), Ap.places.low(y, m, shown, notes, ss, fine))
-      parts.fit(g, m, shown, notes, ss, Sn.parts.are(shown, notes, all, Ap.places.are(y, m, shown, notes, ss, fine)), Ap.apart.app(notes, all, 0n, 4n, ap), Sn.fit.app(shown, List.append(&2, Gc.Spot, notes, all), Cl.fits(List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, all)), z, wi)))
+      parts.fit(g, m, shown, notes, ss, Sn.parts.are(shown, notes, all, Ap.places.are(y, m, shown, notes, ss, fine)), (Ap.apart.app(notes, all, 0n, 4n, ap), Wh.held(y, S.Cells{m, shown, notes, ss}, u, fine, h)), Sn.fit.app(shown, List.append(&2, Gc.Spot, notes, all), Cl.fits(List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, all)), z, wi)))
 
 def notes.fit(+g: N.Prog, +cs: S.Cells, p: Sn.Parts(g, cs)) -> Me2.Fit(N.Cells.notes(cs)):
   match p:
@@ -133,10 +135,10 @@ def behind(+y: Rt.Layout, +shown: H.Spots(), +notes: H.Spots(), ss: List<&2, S.L
       %of.first(k, s, t, rest, last.first(y, shown, notes, rest, k, s, h), ei) : Behind(y, notes, Con{S.Lane{k, s}, rest}, l, N.Space.old(_), n)
       behind.of(y, notes, rest, k, s, l, n, ne, shown, h)
 
-def past.clear(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +old: Nat, +n: Nat, +k: Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w), h: Behind(N.Prog.layout(g), N.Cells.notes(cs), N.Cells.lanes(cs), l, old, n)) -> Sn.Clear(g, l, rs, gone, cs, old, n):
+def past.clear(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +old: Nat, +n: Nat, +nz: No(Nat.is_eq(0n, l)), +k: Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w), h: Behind(N.Prog.layout(g), N.Cells.notes(cs), N.Cells.lanes(cs), l, old, n)) -> Sn.Clear(g, l, rs, gone, cs, old, n):
   match h:
     case Tuple{x, z}:
-      Sn.clear(g, l, rs, ls, gone, cs, cs2, u, w, old, n, k, x, z)
+      Sn.clear(g, l, rs, ls, gone, cs, cs2, u, w, old, n, k, Wh.join(N.Cells.lanes(cs), l, N.Prog.layout(g), old, n, x, Wh.none(l, N.Cells.lanes(cs), old, n, nz)), z)
 
 # d + p is below n when p is below what is left of n after d
 def past.sum(+p: Nat, n: Nat, d: Nat, h: Gc.Le(1n+p, Nat.sub(n, d))) -> Gc.Le(Nat.add(d, p), n):
@@ -156,7 +158,7 @@ def past.half(+p: Nat, +n: Nat, +old: Nat, +h: Gc.Le(1n+p, Nat.sub(n, Nat.double
 
 # the words up to the half z
 def past(q: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +old: Nat, +z: U32, +hq: Gc.Le(q, Nat.sub(U32.to_nat(z), Nat.double(old))), +kp: Sa.Keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w), +r: Re.Recs.now(rs, cs, u, w), +rf: Pl.Recs.fit(rs),
-  +own: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), old, U32.to_nat(z)), +tk: Hp.Spots.apart(gone, old, U32.to_nat(z)), +c: Pl.Recs.clear(rs, old, U32.to_nat(z))) -> S.Words.both(q, u, 1, Nat.double(old), w, 1, Nat.double(old)):
+  +own: Hp.Spots.apart(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), old, U32.to_nat(z)), +tk: Hp.Spots.apart(gone, old, U32.to_nat(z)), +c: Pl.Recs.clear(rs, old, U32.to_nat(z))) -> S.Words.both(q, u, 1, Nat.double(old), w, 1, Nat.double(old)):
   match q:
     case 0n:
       Unit{}
@@ -237,9 +239,9 @@ def rest(i: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone:
   match i h:
     case 0n Tuple{+sz, +la}:
       +old = N.Space.old(t)
-      first.of(N.Prog.layout(g), t, u, w, v, x, z, one(v, u, sv), one(x, w, sx), arrays(g, l, rs, ls, gone, cs, cs2, u, w, v, x, ne, k, sv, sx), sz, size(g, l, rs, ls, gone, cs, cs2, u, w, k, Sn.low(g, l, rs, ls, gone, cs, cs2, u, w, 0n, 1n, {==}, k, p)),
-        Sn.both(g, l, rs, ls, gone, cs, cs2, u, w, 0n, 2n, {==}, k, Sn.low(g, l, rs, ls, gone, cs, cs2, u, w, 0n, 2n, {==}, k, p)),
-        past.all(g, l, rs, ls, gone, cs, cs2, u, w, old, z, k, past.clear(g, l, rs, ls, gone, cs, cs2, u, w, old, U32.to_nat(z), k, behind(N.Prog.layout(g), Se.Cells.shown(cs), N.Cells.notes(cs), N.Cells.lanes(cs), l, t, U32.to_nat(z), zero(l, ne), ei, la))))
+      first.of(N.Prog.layout(g), t, u, w, v, x, z, one(v, u, sv), one(x, w, sx), arrays(g, l, rs, ls, gone, cs, cs2, u, w, v, x, ne, k, sv, sx), sz, size(g, l, rs, ls, gone, cs, cs2, u, w, k, Sn.low(g, l, rs, ls, gone, cs, cs2, u, w, 0n, 1n, {==}, Inl{zero(l, ne)}, k, p)),
+        Sn.both(g, l, rs, ls, gone, cs, cs2, u, w, 0n, 2n, {==}, k, Sn.low(g, l, rs, ls, gone, cs, cs2, u, w, 0n, 2n, {==}, Inl{zero(l, ne)}, k, p)),
+        past.all(g, l, rs, ls, gone, cs, cs2, u, w, old, z, k, past.clear(g, l, rs, ls, gone, cs, cs2, u, w, old, U32.to_nat(z), zero(l, ne), k, behind(N.Prog.layout(g), Se.Cells.shown(cs), N.Cells.notes(cs), N.Cells.lanes(cs), l, t, U32.to_nat(z), zero(l, ne), ei, la))))
     case 1n+_ _:
       Unit{}
 
@@ -253,8 +255,16 @@ def view(+i: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone
         (Sn.moves(S.Space.spans(y, t), u, w, v, x, one(v, u, sv), one(x, w, sx), Sn.spans(g, l, rs, ls, gone, cs, cs2, u, w, i, t, ne, ei, k, p)), (rest(i, g, l, rs, ls, gone, cs, cs2, u, w, v, x, t, z, ne, ei, k, p, h, sv, sx),
           (program(g, l, rs, ls, gone, cs, cs2, u, w, v, x, k, sv, sx), Sn.alike(Nat.sub(Sl.Slice.links(N.Prog.two(g)), 16n), v, x, 0, 16n, e0)))))
 
+# its control is the same, and so is the mode in it
+def mode(i: Nat, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +x: Mm.Buffers, new: Vi.New(v, w, x)) -> Se.Mode.goes(i, v, x, two):
+  match i new:
+    case 0n Tuple{+e, _}:
+      +m => h => Equal.trans(Maybe<&2, U32>, S.Link(x, two, G.At.mode()), S.Link(v, two, G.At.mode()), Some{m}, Vi.at.read(v, x, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), e), h)
+    case 1n+_ _:
+      Unit{}
+
 # LEMMA. So it holds what it held: Se.held.keeps
 def held(+i: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +t: S.Space, +z: U32, +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(N.Cells.lanes(cs), i, t), +k: Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w), +p: Sn.Parts(g, cs),
   +h: Memory(g, cs, u, z), +sv: Sc.Shared.same(v, u), +new: Vi.New(v, w, x), +more: Hp.Spots.more(Se.Cells.shown(cs), Se.Cells.shown(cs2)), +ks: H.Spots(), +m: H.Mem(), +b: Mm.Buffers, a: Se.Lane.held(i, N.Prog.layout(g), ks, cs, t, m, b, v, N.Prog.two(g))) -> Se.Lane.held(i, N.Prog.layout(g), ks, cs2, t, m, b, x, N.Prog.two(g)):
   Se.held.keeps(i, N.Prog.layout(g), ks, cs, cs2, t, m, b, v, x, N.Prog.two(g), a, more, fst(Hp.Spots.same(Con{Se.Bottom(), Se.Cells.shown(cs)}, S.Cells.mem(cs), S.Cells.mem(cs2)), Se.Spots.both(Con{Se.Bottom(), Se.Cells.shown(cs)}, u, w), Sn.seen(g, l, rs, ls, gone, cs, cs2, u, w, k, p)),
-    view(i, g, l, rs, ls, gone, cs, cs2, u, w, v, x, t, z, ne, ei, k, p, h, sv, new))
+    view(i, g, l, rs, ls, gone, cs, cs2, u, w, v, x, t, z, ne, ei, k, p, h, sv, new), mode(i, N.Prog.two(g), v, w, x, new))

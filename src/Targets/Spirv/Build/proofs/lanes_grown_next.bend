@@ -159,9 +159,9 @@ def hands(xs: W.Tasks(), +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es()
 # One step
 # --------
 
-# by steps of Flow, or the call c goes over into e
+# by steps of Flow, or the call c goes over into e, maybe by more calls
 def How(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat) -> Data:
-  Gc.Alt(Gc.And(Gc.Le(1n, n), {W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}), Gc.And({n == 0n : Nat}, Th.Goes.over(c, e)))
+  Gc.Alt(Gc.And(Gc.Le(1n, n), {W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}), Gc.And({n == 0n : Nat}, Gc.Le(1n+W.Call.passes(e), W.Call.passes(c))))
 
 # the task went on, and has the offers ds too. v: the words before, z: those after
 def Did(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +fs: Es(), +n: Nat) -> Data:
@@ -172,14 +172,14 @@ def task(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.C
     case Tuple{Inl{Tuple{a, _}}, Tuple{p, t}}:
       ({==}, (p, Inl{(a, t)}))
     case Tuple{Inr{Tuple{z, o}}, Tuple{p, t}}:
-      ({==}, (p, Inr{(z, Inr{(Nx.over(c, e, o), t)})}))
+      ({==}, (p, Inr{(z, Inr{(o, t)})}))
 
 def less(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat, h: How(bl, c, e, n)) -> Nx.Less(n, c, e):
   match h:
     case Inl{Tuple{a, _}}:
       Inl{a}
     case Inr{Tuple{_, o}}:
-      Inr{Nx.over(c, e, o)}
+      Inr{o}
 
 def not.done(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat, h: How(bl, c, e, n)) -> Gc.Alt({n == 0n : Nat}, {W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}):
   match h:
@@ -188,12 +188,25 @@ def not.done(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat, h: How(bl, c, e
     case Inr{Tuple{z, _}}:
       Inl{z}
 
+def live.over(c: Ss.Call, +k: Nat, h: Gc.Le(1n+k, W.Call.passes(c))) -> {W.Point.live(S.Point.call{c}) == 1n : Nat}:
+  match c:
+    case Ss.Call.done{+v}:
+      K.ff({W.Point.live(S.Point.call{Ss.Call.done{v}}) == 1n : Nat}, h)
+    case Ss.Call.block{_, _, _, _}:
+      {==}
+    case Ss.Call.eval{_, _}:
+      {==}
+    case Ss.Call.apply{_, _, _, _}:
+      {==}
+    case Ss.Call.call{_, _, _, _, _}:
+      {==}
+
 def live(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat, h: How(bl, c, e, n)) -> {W.Point.live(S.Point.call{c}) == 1n : Nat}:
   match h:
     case Inl{Tuple{_, d}}:
       Nx.begun(c, bl, d)
     case Inr{Tuple{_, o}}:
-      Nx.begun.over(c, e, o)
+      live.over(c, W.Call.passes(e), o)
 
 # The words
 # ---------
