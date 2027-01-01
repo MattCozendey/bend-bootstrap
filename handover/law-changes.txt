@@ -343,6 +343,8 @@ X1 (layer x2, lanes_x2.bend) Ahead. Before: Early of lanes_solo.bend held of the
    ends where one slice ends. Now: Ahead is either a Way on the slice (Body and Asked of lanes_solo_host.bend, and the words behind the machines are 0), or Early on the buffers as they are.
 X2 (layer x2, lanes_x2.bend) Rest.one, First, Under. Before: one number c was both the turns to the end and the bound of the steps before the call, but a dispatch of j turns takes j off the first and only 1 off the second, so Under failed
    after it. Now: p turns and k steps, with p + k <= c. Rest.one also says that no turn of the first module writes a word of control that is not its own (proven in lanes_may.bend).
+X3 (layer x2, lanes_x2.bend) First, before a dispatch. Before: the place of the program (Middle) was said of the buffers m as the last answer left them. Now: of the buffers that the first lane finds, for each number of turns
+   (Opened: the host has cleared the status and said how many turns come). Ahead.law says it in the same way. Not weaker: it is what the next dispatch reads.
 L. WHAT REST.LAW ASKS (src/Targets/Spirv/Build/proofs/lanes_rest.bend)
  L1 Told.links, the links that a turn under Rest.law must not write: LESS IS ASKED, so the law gets stronger. 88 (count) is out, as 87 (full) already is: no clause of the state names it, only the own lane reads it.
     Why  Behind a collection the turn adds 1 to the link 88 of its own lane. So Links.miss of its links could not hold, and Rest.law could not be used for a lane that fails there (Settles.law of lanes_fails_law).

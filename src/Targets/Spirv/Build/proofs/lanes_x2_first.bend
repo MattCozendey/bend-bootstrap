@@ -41,7 +41,7 @@ import ./lanes_x2_one.bend as O
 
 # LAW, lanesorder: k steps of the first lane from the start on are enough for its first call, or the run ends before
 def Ahead.law() -> Type:
-  @+z: X.Fixed -> X.Fixed.fine(z) -> Sigma<Nat, k => X.Ahead(True{}, k, z, Br.Says.wants{}, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Sv.Spirv.first(O.Fixed.code(z)))>
+  @+z: X.Fixed -> X.Fixed.fine(z) -> Sigma<Nat, k => @+n: Nat -> X.Ahead(True{}, k, z, Br.Says.wants{}, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Md.Ready(Sv.Spirv.first(O.Fixed.code(z)), n))>
 
 # The first buffers
 # -----------------
@@ -177,10 +177,10 @@ def Goal(+z: X.Fixed, +t: Maybe<&2, Se3.Session.Trace>) -> Type:
   Sigma<Maybe<&2, Nat>, c => Sa.Count(t, c) & (@+n: Nat -> Sa.First.at(z, c, n))>
 
 def Aheads(+z: X.Fixed, +k0: Nat) -> Type:
-  X.Ahead(True{}, k0, z, Br.Says.wants{}, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Sv.Spirv.first(O.Fixed.code(z)))
+  @+n: Nat -> X.Ahead(True{}, k0, z, Br.Says.wants{}, X.Start(None{}, X.Run.i(X.Fixed.run(z))), Con{X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z))}, Md.Ready(Sv.Spirv.first(O.Fixed.code(z)), n))
 
 def goal.of(+z: X.Fixed, +t: Maybe<&2, Se3.Session.Trace>, +a: Nat, +p: Nat, +k0: Nat, +u: X.Under(Counted(t, a), p, k0), ahead: Aheads(z, k0), rests: Rests(z, Counted(t, a), p)) -> Goal(z, t):
-  Tuple{Counted(t, a), Tuple{counts(t, a), +n => Tuple{Tuple{Sv.Spirv.first(O.Fixed.code(z)), Tuple{like(O.Fixed.code(z), n), Tuple{{==}, Tuple{p, Tuple{rests, Inl{Tuple{k0, Tuple{u, ahead}}}}}}}}, module(O.Fixed.code(z), n)}}}
+  Tuple{Counted(t, a), Tuple{counts(t, a), +n => Tuple{Tuple{Sv.Spirv.first(O.Fixed.code(z)), Tuple{like(O.Fixed.code(z), n), Tuple{{==}, Tuple{p, Tuple{rests, +t2 => Inl{Tuple{k0, Tuple{u, ahead(t2)}}}}}}}}, module(O.Fixed.code(z), n)}}}
 
 # LAW
 # ---

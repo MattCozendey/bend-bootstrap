@@ -445,9 +445,17 @@ def Middle(+said: Bool, +c: Maybe<&2, Nat>, +p: Nat, +z: Fixed, +o: Br.Says, +s:
 def Coded(+z: Fixed, +bs: Mm.Buffers) -> Data:
   {Mm.Buffers.at(bs, 3) == Mm.Buffers.at(Sv.Spirv.first(Made.code(Fixed.m(z))), 3) : Maybe<&2, Mm.Buffer>}
 
+# m as the first lane finds it: for the next dispatch the host clears the status, and writes how many turns come: n, less 1
+def Opened(said: Bool, +m: Mm.Buffers, +n: Nat) -> Mm.Buffers:
+  match said:
+    case True{}:
+      Md.Ready(m, n)
+    case False{}:
+      m
+
 # THE STATE OF THE FIRST MODULE between two dispatches. said: the host has answered. c: after p turns of c the whole rest is done, if it stays here
 def First(+said: Bool, +c: Maybe<&2, Nat>, +o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +qs: Bs(), +bs: Mm.Buffers) -> Type:
-  Sigma<Mm.Buffers, m => One.like(said, Mm.Buffers.settle(bs), m) & Coded(z, m) & Sigma<Nat, p => Rest.one(said, c, p, z, xs, qs, m) & Middle(said, c, p, z, o, s, xs, m)>>
+  Sigma<Mm.Buffers, m => One.like(said, Mm.Buffers.settle(bs), m) & Coded(z, m) & Sigma<Nat, p => Rest.one(said, c, p, z, xs, qs, m) & (@+n: Nat -> Middle(said, c, p, z, o, s, xs, Opened(said, m, n)))>>
 
 # What a number of dispatches may depend on: the program, the most pages of a buffer, and how many words the code has. One number has to do for all drivers of a size, so nothing of their choices is here, and not how many lanes they start
 type Size is Data:
