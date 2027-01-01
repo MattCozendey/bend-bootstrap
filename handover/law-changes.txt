@@ -1366,6 +1366,20 @@ V8 Engine.is of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Given of Tur
     Why  Road.turn answers with a turn of the group (Turned). With a checkpoint (ground is not 0) the group does not stop at a question of the program: Asked of Machine/group.bend goes back to the checkpoint when the status is 5. Then no such turn exists, so no Road could be shown for a program that asks.
     Counterexample  By reading, no closed term: control 0 and asks are 0, ground is not 0, and the next turn of the program is a host instruction with the status 5.
     Who shows it  Root.quiet has the word as 0, and no turn of the first module writes it (Links.stay): Still and ground of lanes_boots_loop.bend carry it. lanes_boots_first.bend and lanes_call_law.bend are adapted.
+
+ Q10 Link.free of src/Targets/Spirv/Machine/proofs/first_may.bend (the links that the first lane may touch while the others have no work; proofs only): ONE LINK MORE IS ALLOWED.
+    old  0 to 49 and 96 to 99
+    new  also 123, which is G.At.asks()
+    Why  A turn that asks for pages writes this word (Asked of Machine/group.bend). B.Turned of lanes_boots.bend asks for the word behind such a turn (Asks.open) and for Touching, which did not allow the write. So no Turned with the status 4 existed, and Done.law was false for each program that asks for memory.
+    Counterexample  By reading, no closed term.
+    Who shows it  The word is in the part of the deal that the first lane has alone (C.Links): `free` of the same file shows it as before. No user of Link.free reads the list.
+
+ T16 Plain of src/Targets/Spirv/Build/proofs/lanes_done_parts.bend (inner; a part of what the four open part laws give): MORE IS SAID.
+    old  the second side: the last word that the turn gives to the function is no frame
+    new  also: the instruction is no goto with two values (66) whose first high word is 1920
+    Why  Such a goto at the depth 1 is the return of a collection. In the module of many lanes Before of Machine/group.bend then runs Collected, which counts for the next slices and writes a word. The turn is not the plain one of the machine.
+    Counterexample  By reading, no closed term. No file made the second side yet.
+    Who shows it  The four part laws (open).
 V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law and Road.law in the conclusion, and Arrived of lanes_meets.bend, so First.law there (J54, asked by joins): THE LAWS SAY MORE.
    old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
    new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
@@ -1438,3 +1452,17 @@ J57 Root.parks of src/Targets/Spirv/Build/proofs/lanes_now.bend, the parked plac
     Who shows it  the maker of the state takes its own space for p. Each turn of the lane keeps it when the base stays (Based of lanes_joins_parks.bend).
     Judged  lanes_back_from 4057, _joins_parks 1995, _joins_parked 2828, _joins_opens_on 5192, _rest_parks 2483, _quits_parks 2408, _inside_own 2820, _more_parks 2892, _grow_task 2831, _grow_state 3198, _still_task 2072, _still_state 2474, _told_sim 2224, _told_tasks 2385,
             _back_clean 1552, _back_state 1217, _away_look 2623, _waiting 898: 0 refused. lanes_hush_task (2070) and lanes_renew_task (2071) are refused in leaves and gathers, which do not name this text.
+ J55 N.Echo.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, a clause of the state between two turns (proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+    old  what a lane still has to say is x, in the half i of the record id: x is 3 and nobody has id open (or it is taken), or id has a value or nobody wants it, and then x may be anything
+    new  x is 3, id has no value, and nobody has it open (or it is taken); or x is 2, and id has a value or nobody wants it. And the other half of the record (5 - i) says x already
+    Why  The old text let a lane owe a 3 for an offer that has its value. Then Echo of the next dispatch writes 3 over this value, and N.Said.now is false behind it: Start.law was false for l = 0, and for l >= 1 too. The counterexample is lanes_owner_echo.bend (the old text is Was there).
+         The other half is there because without it the word that a lane owes can be one of a record that says 0 in both halves (N.Lane.gone), and the echo writes over that.
+    Who shows it  the lane that gives its work back writes the other half first (lanes_quits_recs.back); for all other lanes it stays (lanes_echo_half.stay, calm, quiet).
+    Also  Recs.right of lanes_rest_all.bend (a premise of Rest.law, Rest.but.law and Off.law, what a turn must give of the records that it writes) asks one more thing: a half 2 or 3 that the turn writes is of an offer that somebody works for (Rr.Works of lanes_rest_records.bend). lanes_quits_recs.right shows it, and lanes_flag_others.works for the halves 6 and 7.
+         La.Lanes.law, La.Buts.law and La.Echo.law of lanes_rest_lanes.bend ask the same, and La.Echo.law that the cells are in the memory. Free.law of lanes_given_up.bend asks that the other half is 3. All their users are repaired.
+J57 N.Lane.comes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, so the states Lane.comes, Root.walk.far and Task.goes.far, and with them Comes of lanes_inside_before.bend (the state; proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+   old  the first lane on its way back to a call is not in the mode many
+   new  it is in a mode in which a collection keeps 24 roots fewer (Se.Cap.of of the mode is 24): not many, not stop, not new
+   Why  At the call (Far.to{0n}) the turn is the first of the program, and a lane that made no turn from its call has Cap.now: the word of the kept roots is the one of its mode. With a checkpoint nothing in the state said that the mode is not stop.
+   Who shows it  Back.go of src/Targets/Spirv/Machine/group.bend writes the mode off when the way back begins (by reading), and every def that gives this state from another one carries the mode as before.
+   Who uses it  LEMMA first of lanes_walks_first.bend (First.law, so Comes.law, for the kinds plain and arrays)
