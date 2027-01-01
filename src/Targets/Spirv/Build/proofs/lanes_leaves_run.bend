@@ -101,10 +101,19 @@ def room.of(+two: Nat, +zs: Vals(), +ds: Mm.Buffers, h: Lw.Here(two, zs, ds)) ->
 def unzero(+xs: Vals(), +ws: Vals(), +k: U32, +x: U32, +n: {U32.is_eq(G.Base(), k) == False{} : Bool}, +e: {ws == Z.Z(xs) : Vals()}, h: S.Vars.has(ws, k, x)) -> S.Vars.has(xs, k, x):
   Equal.trans(Maybe<&2, U32>, Me.At(U32, xs, k, 0), Me.At(U32, Z.Z(xs), k, 0), Some{x}, Equal.sym(Maybe<&2, U32>, Me.At(U32, Z.Z(xs), k, 0), Me.At(U32, xs, k, 0), Le.with.other(xs, G.Base(), k, 0, 0, n)), (%e : S.Vars.has(_, k, x); h))
 
+# what Co.Done says of the variables
+def Seen(+vs: Vals(), +two: Nat, +id: Nat, +a: Nat, +ba: Nat, +ws: Ones(), +pc: U32, +cs: Mm.Buffers, +zs: Vals(), +ds: Mm.Buffers, +xs: Vals()) -> Data:
+  Gc.And({Lw.Fin(pc, zs) == Z.Z(xs) : Vals()}, Gc.And({Me.Code.run(G.Show(), 0, 0, 0, Up.Vars(Z.Z(vs), two, id, a, ba, ws), cs) == Some{Me.St{zs, ds}} : End()}, Gc.And(Lw.Here(two, Up.Vars(Z.Z(vs), two, id, a, ba, ws), cs), Lw.Here(two, zs, ds))))
+
+def seen(+vs: Vals(), +v: Mm.Buffers, +two: Nat, +b: Bool, +id: Nat, +a: Nat, +ba: Nat, +x: U32, +gl: U32, +gh: U32, +ph: U32, +fl: U32, +fh: U32, +e: U32, +ws: Ones(), +pc: U32, +a0: U32, +cs: Mm.Buffers, +zs: Vals(), +ds: Mm.Buffers, +xs: Vals(), d: Co.Done(vs, v, two, b, id, a, ba, x, gl, gh, ph, fl, fh, e, ws, pc, a0, cs, zs, ds, xs)) -> Seen(vs, two, id, a, ba, ws, pc, cs, zs, ds, xs) & Co.Done(vs, v, two, b, id, a, ba, x, gl, gh, ph, fl, fh, e, ws, pc, a0, cs, zs, ds, xs):
+  match d:
+    case Tuple{+r, Tuple{Tuple{+ez, +z}, Tuple{+es, Tuple{Tuple{+h1, +h2}, more}}}}:
+      ((ez, (es, (h1, h2))), (r, ((ez, z), (es, ((h1, h2), more)))))
+
 # LEMMA
-def stays(+vs: Vals(), +v: Mm.Buffers, +two: Nat, +b: Bool, +id: Nat, +a: Nat, +ba: Nat, +x: U32, +gl: U32, +gh: U32, +ph: U32, +fl: U32, +fh: U32, +e: U32, +ws: Ones(), +pc: U32, +a0: U32, +cs: Mm.Buffers, +zs: Vals(), +ds: Mm.Buffers, +xs: Vals(), +k: U32, +y: U32, f: Free(k), +h: S.Vars.has(vs, k, y), d: Co.Done(vs, v, two, b, id, a, ba, x, gl, gh, ph, fl, fh, e, ws, pc, a0, cs, zs, ds, xs)) -> S.Vars.has(xs, k, y):
+def stays(+vs: Vals(), +two: Nat, +id: Nat, +a: Nat, +ba: Nat, +ws: Ones(), +pc: U32, +cs: Mm.Buffers, +zs: Vals(), +ds: Mm.Buffers, +xs: Vals(), +k: U32, +y: U32, f: Free(k), +h: S.Vars.has(vs, k, y), d: Seen(vs, two, id, a, ba, ws, pc, cs, zs, ds, xs)) -> S.Vars.has(xs, k, y):
   ((+nm, +nb), (+ca, +nl)) = f
-  (_, ((+ez, _), (+es, ((+h1, +h2), _)))) = d
+  (+ez, (+es, (+h1, +h2))) = d
   +ps = {Up.Vars(Z.Z(vs), two, id, a, ba, ws) : Vals()}
   +hp = {Co.vars.keep(Z.Z(vs), two, id, a, ba, ws, k, y, nm, Co.zero.keep(vs, k, y, nb, h)) : S.Vars.has(ps, k, y)}
   +hz = {shown(zs, ds, ps, cs, two, k, y, hp, es, Su.calm(G.Show(), 0, Lw.E0(), 0n, two, Su.Free{}, [k], ps, cs, h1, Unit{}, ca)) : S.Vars.has(zs, k, y)}
@@ -114,8 +123,8 @@ def Ends(+xs: Vals(), +pc: U32) -> Data:
   Gc.And(Gc.And(S.Vars.has(xs, Ma.Run(), 0), S.Vars.has(xs, G.Taken(), 1)), Gc.And(S.Vars.has(xs, Ma.Many.var(), 0), Gc.And(S.Vars.has(xs, Ma.Next(), pc), S.Vars.has(xs, G.Join(), 1))))
 
 # LEMMA
-def at.end(+vs: Vals(), +v: Mm.Buffers, +two: Nat, +b: Bool, +id: Nat, +a: Nat, +ba: Nat, +x: U32, +gl: U32, +gh: U32, +ph: U32, +fl: U32, +fh: U32, +e: U32, +ws: Ones(), +pc: U32, +a0: U32, +cs: Mm.Buffers, +zs: Vals(), +ds: Mm.Buffers, +xs: Vals(), d: Co.Done(vs, v, two, b, id, a, ba, x, gl, gh, ph, fl, fh, e, ws, pc, a0, cs, zs, ds, xs)) -> Ends(xs, pc):
-  (_, ((+ez, _), (_, ((_, +h2), _)))) = d
+def at.end(+vs: Vals(), +two: Nat, +id: Nat, +a: Nat, +ba: Nat, +ws: Ones(), +pc: U32, +cs: Mm.Buffers, +zs: Vals(), +ds: Mm.Buffers, +xs: Vals(), d: Seen(vs, two, id, a, ba, ws, pc, cs, zs, ds, xs)) -> Ends(xs, pc):
+  (+ez, (_, (_, +h2))) = d
   +r = {room.of(two, zs, ds, h2) : Le.Room(zs)}
   +us = {Lw.Fins(pc) : Le.Sets()}
   +fs = {Lw.Fin(pc, zs) : Vals()}
