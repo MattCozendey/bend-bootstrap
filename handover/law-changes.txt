@@ -1376,3 +1376,10 @@ V10 Ways.order.law of src/Targets/Spirv/Build/proofs/lanes_turns_order.bend (new
          And with Join 1 the walk of Beside could find a frame of a later block: the state did not say that one block ran since the call.
     Cost The state says more, so who makes it must show more: a lane whose turn passes a start by a jump that is not sure has the state of the next call, after 0 turns (package inside). No proof in the tree made a walk with Passes, so no new premise.
     Same On and First.law of lanes_track.bend and lanes_meets.bend still allow such a pass; Meets.law and the laws on top of it did not change.
+
+ H2 Slot of src/Targets/Spirv/Build/proofs/lanes_lane_call.bend, so Called.vars (lanes_lane_named.bend), Called.by, and Vars of lanes_behind_put.bend (inner; proofs only; the main agent said yes): ONE FACT MORE. HALTS.AT WAS FALSE WITHOUT IT.
+    old  the state behind the operation says nothing of the operation
+    new  Untested: the operation is no test, so its number (the word Code without the high bit) is not 0 to 5
+    Why  Behind a test the end of the pass writes Next again. So a stop loses the place of its collection, and no form of Over is left (handover/worker/halts_at_false.txt; the step of the machine is judged, the state is read from the definitions).
+    So   Halts.at, Wants.at, Shows.at, Halts.law, Wants.law and Shows.law get one premise more. Behind.law and Puts.law(q), both open, give one fact more.
+    Who shows it  the turn is one of the three jumps: LEMMA untested of lanes_behind_slot.bend, from Springs (lanes_sprung.bend) and the word Code behind the operation. LEMMA slot there takes it as a premise. Shows.at (proven) does not use it.
