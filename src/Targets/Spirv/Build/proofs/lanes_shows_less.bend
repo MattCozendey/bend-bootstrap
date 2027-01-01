@@ -86,6 +86,16 @@ def quiet(+h: L.Here, +vs: Vs(), +bs: Bs(), +bd: Lc.Bound(h), +st: Tw.Stays(G.Gr
   +e = Ss2.due.does(L.Here.n(h), vs, bs, bs, st)
   Lq.quiet.join(h, Me.St{vs, bs}, e, Lq.tail.go(Lc.After.code(), h, vs, bs, bd, q, e))
 
+# What the lane saves, without the function that the end of the pass is
+def Fin(+l: Nat, +two: Nat, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs()) -> Data:
+  Hp.Ex(La.Two, p => Hp.Ex(Ta.Gave, g => Gc.And(Gc.And(St.There(La.Puts(p, t), v), Gc.And(Ta.Within(g, i, Ed.Lk(two)), St.There(Ta.Gives(g, Gr.U(i)), St.After(La.Puts(p, t), v)))),
+    Gc.And(So.Quiet(two, ws, Ed.Last(p, g, t, i, v), 0), S.View.of(us, l, two, So.Out(two, ws, Ed.Last(p, g, t, i, v)))))))
+
+def fin(+l: Nat, +two: Nat, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), h: Ed.Ends(l, two, vs, v, i, t, ws, us)) -> Fin(l, two, vs, v, i, t, ws, us):
+  match h:
+    case Tuple{+p, Tuple{+g, Tuple{+xs, Tuple{Tuple{a, Tuple{_, k}}, _}}}}:
+      (p, (g, (a, k)))
+
 # Small facts
 # -----------
 
@@ -108,9 +118,9 @@ def fine(+i: Maybe<&2, N.Far>, +g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e
   fine.of(g, x, s, r0, e0, wd, w0, Lq.open.facts(i, N.Turn{g, x, s, r0, e0, wd}, l, w0, a, bs, h), width(i, N.Turn{g, x, s, r0, e0, wd}, l, w0, a, bs, h))
 
 # the offers are 8 at the most
-def few(+j: Maybe<&2, N.Far>, +q: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +z: Me.St, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), h: Ed.Ends(l, N.Turn.two(q), vs, v, i, t, ws, us), o: Lc.Opens(j, q, l, w0, a, us, z)) -> Cu.Few(ws):
+def few(+j: Maybe<&2, N.Far>, +q: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +z: Me.St, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), h: Fin(l, N.Turn.two(q), vs, v, i, t, ws, us), o: Lc.Opens(j, q, l, w0, a, us, z)) -> Cu.Few(ws):
   match h:
-    case Tuple{+p, Tuple{+g, Tuple{+xs, Tuple{Tuple{_, Tuple{_, Tuple{Tuple{Tuple{+rw, +sz}, _}, +wo}}}, _}}}}:
+    case Tuple{+p, Tuple{+g, Tuple{_, Tuple{Tuple{Tuple{+rw, +sz}, _}, +wo}}}}:
       Cu.few(j, q, l, w0, a, us, z, ws, Ed.Last(p, g, t, i, v), rw, sz, wo, o)
 
 def bound(+n: U32, +vs: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +r: Lv.Ran(Pe.End(), n, vs, bs, ws, cs), k: Gc.Alt(Tw.Is(vs, G.Again(), 1), Tw.Is(vs, G.Again(), 0)), f: Cu.Few(ws)) -> Lo.Bound(vs):
@@ -122,14 +132,14 @@ def bound(+n: U32, +vs: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +r: Lv.Ran(Pe.End
       Inr{(f, (Equal.trans(Mu(), Me.At(U32, vs, G.Fc(), 0), Me.At(U32, ws, G.Fc(), 0), Some{Gr.U(f)}, Equal.sym(Mu(), Me.At(U32, ws, G.Fc(), 0), Me.At(U32, vs, G.Fc(), 0), q), e), le))}
 
 # the link short of the first lane, before the write
-def was.at(+two: Nat, +x: U32, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), +sm: Sw.Small(two), +lo: Gc.Le(64n, i), h: Ed.Ends(0n, two, vs, v, i, t, ws, us), +e: S.Link.is(v, two, G.At.short(), x)) -> S.Link.is(us, two, G.At.short(), x):
+def was.at(+two: Nat, +x: U32, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), +sm: Sw.Small(two), +lo: Gc.Le(64n, i), h: Fin(0n, two, vs, v, i, t, ws, us), +e: S.Link.is(v, two, G.At.short(), x)) -> S.Link.is(us, two, G.At.short(), x):
   match sm h:
-    case Tuple{_, +f30} Tuple{+p, Tuple{+g, Tuple{+xs, Tuple{Tuple{Tuple{+tp, Tuple{+wi, +tg}}, Tuple{_, Tuple{Tuple{Tuple{_, +sl}, _}, +wo}}}, _}}}}:
+    case Tuple{_, +f30} Tuple{+p, Tuple{+g, Tuple{Tuple{+tp, Tuple{+wi, +tg}}, Tuple{Tuple{Tuple{_, +sl}, _}, +wo}}}}:
       +y = {So.Out(two, ws, Ed.Last(p, g, t, i, v)) : Bs()}
       Equal.trans(Mu(), S.Link(us, two, 89), S.Link(y, two, 89), Some{x}, Equal.sym(Mu(), S.Link(y, two, 89), S.Link(us, two, 89), Gs.seen(y, us, two, 89, {==}, wo)),
         Equal.trans(Mu(), S.Link(y, two, 89), S.Link(v, two, 89), Some{x}, Ed.link.of(two, ws, t, i, p, g, v, 89n, {==}, Wd.other(89n, Inr{{==}}), lo, sl, tp, tg, wi, f30), e))
 
-def was(l: Nat, li: Bool, +two: Nat, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), +sm: Sw.Small(two), +sz: So.Sized(two, v), +lo: Gc.Le(64n, i), h: Ed.Ends(l, two, vs, v, i, t, ws, us), e: Ak.Zero(li, two, v)) -> Jn.Was(l, li, two, us):
+def was(l: Nat, li: Bool, +two: Nat, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs(), +sm: Sw.Small(two), +sz: So.Sized(two, v), +lo: Gc.Le(64n, i), h: Fin(l, two, vs, v, i, t, ws, us), e: Ak.Zero(li, two, v)) -> Jn.Was(l, li, two, us):
   match l li h e:
     case 0n True{} h e:
       was.at(two, 0, vs, v, i, t, ws, us, sm, lo, h, e)
@@ -163,7 +173,7 @@ def fail(+h: L.Here, +z: Me.St, v: Lc.Lane.vars(h, z)) -> L.Var(z, G.Fail(), 0):
 # Without room
 # ------------
 
-def arm(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +jj: N.Far, +b0: Bs(), +b: Nat, +c: Nat, +i: Nat, +t: U32, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +xs: Vs(), +us: Bs(), +bd: Lc.Bound(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0)), +e: En.Ended(l, N.Prog.two(g), b, vs, bs, ws, cs), +ht: Ed.Here(l, N.Prog.two(g), b, vs, bs, v, i, t), en: Ed.Ends(l, N.Prog.two(g), vs, v, i, t, ws, us),
+def arm(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +jj: N.Far, +b0: Bs(), +b: Nat, +c: Nat, +i: Nat, +t: U32, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +xs: Vs(), +us: Bs(), +bd: Lc.Bound(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0)), +e: En.Ended(l, N.Prog.two(g), b, vs, bs, ws, cs), +ht: Ed.Here(l, N.Prog.two(g), b, vs, bs, v, i, t), +en: Fin(l, N.Prog.two(g), vs, v, i, t, ws, us),
   +va: Lc.Lane.vars(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}), +bu: L.Busy(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}), +lk: Lc.Looks.by(Lc.After.code(), Gr.U(l), Me.St{vs, bs}), +sl: Lc.Slot(N.Prog.two(g), Me.St{vs, bs}), +he: Tw.Is(vs, G.Ent(), Gr.U(c)), +lc: Gc.Le(c, 24n), +fw: Cu.Few(ws), +fi: Jn.Fine(N.Turn{g, x, s, r0, e0, wd}, w0), +ro: Re.Room(N.Prog.two(g)), +mu: Re.Memory.fits(us),
   +rq: {L.Does(Lc.Quiet.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Ms()}, +rs: {L.Does(L.Save.code(), Gr.U(l), Me.St{ws, cs}) == Some{Me.St{xs, us}} : Ms()}, op: Jn.Open(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), us, Me.St{vs, bs}), +ak: Ak.Asks(Gr.U(l), vs, bs), w: Sq.Does(N.Prog.two(g), vs, v)) -> Lq.Goes.on(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}):
   match ht w:
