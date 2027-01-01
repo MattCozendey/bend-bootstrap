@@ -84,10 +84,19 @@ def now(moved: Bool, l: Nat, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b
     case True{} 1n+_:
       h
 
-# FACT, for the lane of h. No buffer gets longer or shorter from u to w
-def since(+moved: Bool, +h: La.Here, +k: Nat, +n: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +m: {Bool.and(moved, Nat.is_eq(La.Here.l(h), 0n)) == False{} : Bool}, +o: S.All.once(La.Here.a(h)), +s: Sl.Same(N.Turn.two(La.Here.t(h)), u, w), +sh: Sl.Keeps(N.Turn.two(La.Here.t(h)), u, w, G.At.short()), +sz: Bo.Sizes(u, w), i: La.Since(h, u)) ->
+def pick(q: Bool) -> {Bool.and(q, False{}) == False{} : Bool}:
+  match q:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+# FACT, for the lane of h, a helper. No buffer gets longer or shorter from u to w
+def since(+moved: Bool, +h: La.Here, +k: Nat, +n: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +m: {Nat.is_eq(La.Here.l(h), 0n) == False{} : Bool}, +o: S.All.once(La.Here.a(h)), +s: Sl.Same(N.Turn.two(La.Here.t(h)), u, w), +sh: Sl.Keeps(N.Turn.two(La.Here.t(h)), u, w, G.At.short()), +sz: Bo.Sizes(u, w), i: La.Since(h, u)) ->
   Gc.And(Bo.Sizes(La.Here.bs(h), w), La.Went.now(moved, La.Here.t(h), La.Here.l(h), W.Seen(La.Here.two(h), La.Here.a(h), La.Here.now(h)), W.Left(La.Here.most(h), La.Here.j(h)), La.Here.now(h), W.Seen(La.Here.two(h), Gv.All.give(k, n, La.Here.a(h)), w), W.Left(La.Here.most(h), La.Here.j(h)), w)):
   match h m o s sh i:
-    case La.Here{N.Turn{+g, +x, +st, +r0, +e, +w0}, _, +l, _, +most, +a, +j, +bs} +m +o +s +sh Tuple{+z, we}:
+    case La.Here{+t, _, 0n, _, +most, +a, +j, +bs} m _ _ _ _:
+      K.ft(Gc.And(Bo.Sizes(bs, w), La.Went.now(moved, t, 0n, W.Seen(N.Turn.two(t), a, N.Now(0n, N.Turn.two(t), bs)), W.Left(most, j), N.Now(0n, N.Turn.two(t), bs), W.Seen(N.Turn.two(t), Gv.All.give(k, n, a), w), W.Left(most, j), w)), m)
+    case La.Here{N.Turn{+g, +x, +st, +r0, +e, +w0}, _, 1n+(+l), _, +most, +a, +j, +bs} _ +o +s +sh Tuple{+z, we}:
       +t = {N.Turn{g, x, st, r0, e, w0} : N.Turn}
-      (Nx.sizes(bs, u, w, z, sz), now(moved, l, t, W.Seen(N.Prog.two(g), a, bs), W.Left(most, j), bs, W.Seen(N.Prog.two(g), Gv.All.give(k, n, a), w), W.Left(most, j), w, m, went(t, l, W.Seen(N.Prog.two(g), a, bs), W.Left(most, j), bs, a, k, n, u, w, o, s, sh, we)))
+      (Nx.sizes(bs, u, w, z, sz), now(moved, 1n+l, t, W.Seen(N.Prog.two(g), a, bs), W.Left(most, j), bs, W.Seen(N.Prog.two(g), Gv.All.give(k, n, a), w), W.Left(most, j), w, pick(moved), went(t, 1n+l, W.Seen(N.Prog.two(g), a, bs), W.Left(most, j), bs, a, k, n, u, w, o, s, sh, we)))

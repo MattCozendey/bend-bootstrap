@@ -196,10 +196,15 @@ def cpu(c: S.Cpu, +k: Nat, +two: Nat, +tn: U32, +b: Bool, +p: U32, +j: Nat, +rv:
       (fv, (word(two, 1n+k, 10n, Ma.Acc(), acc, u, bs, v, vs, zs, {==}, ks, vw, g10, r5, a10), (word(two, 1n+k, 9n, Ma.Sp(), sp, u, bs, v, vs, zs, {==}, ks, vw, g9, r4, a9), (word(two, 1n+k, 8n, Ma.Alt(), alt, u, bs, v, vs, zs, {==}, ks, vw, g8, r3, a8),
         (word(two, 1n+k, 7n, Ma.Fp(), fp, u, bs, v, vs, zs, {==}, ks, vw, g7, r2, a7), word(two, 1n+k, 6n, Ma.Pc(), pc, u, bs, v, vs, zs, {==}, ks, vw, g6, r1, a6))))))
 
+def most(+two: Nat, +zs: Xs(), +v: Mm.Buffers, h: Five(two, zs, v)) -> Gc.And(S.Link.is(v, two, 44, T.D(zs, G.Fc())), Gc.And(S.Link.is(v, two, 21, T.D(zs, G.Join())), Gc.And(S.Link.is(v, two, 20, T.D(zs, G.Ent())), S.Link.is(v, two, 45, T.D(zs, G.Ripe()))))):
+  match h:
+    case Tuple{+a, Tuple{_, +b}}:
+      (a, b)
+
 def cpu.low(c: S.Cpu, +k: Nat, +two: Nat, +tn: U32, +b: Bool, +p: U32, +j: Nat, +rv: U32, +u: Mm.Buffers, +bs: Mm.Buffers, +v: Mm.Buffers, +vs: Xs(), +zs: Xs(), +ks: Ks.Same(u, bs), +vw: S.View.of(u, 1n+k, two, v), +fv: Five(two, zs, v), +rd: Rr.Reads(c, bs, Ko.Start(1n+k, two)), +rg: Rr.Two.regs(c, vs), h: Fin(k, two, tn, b, p, j, rv, v, vs, zs)) -> Ss.Vals(two, zs, v):
   match c rd rg h:
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+a6, Tuple{_, Tuple{_, Tuple{+a9, _}}}} Tuple{+g6, +g9} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+r1, Tuple{_, Tuple{_, Tuple{+r4, _}}}}}}}}}}}}}}}}}}}}}}:
-      (fv, (word(two, 1n+k, 9n, Ma.Sp(), sp, u, bs, v, vs, zs, {==}, ks, vw, g9, r4, a9), word(two, 1n+k, 6n, Ma.Pc(), pc, u, bs, v, vs, zs, {==}, ks, vw, g6, r1, a6)))
+      (most(two, zs, v, fv), (word(two, 1n+k, 9n, Ma.Sp(), sp, u, bs, v, vs, zs, {==}, ks, vw, g9, r4, a9), word(two, 1n+k, 6n, Ma.Pc(), pc, u, bs, v, vs, zs, {==}, ks, vw, g6, r1, a6)))
 
 # LEMMA. u: the memory of the state; v: what the lane sees there
 def mine(+c: S.Cpu, +g: N.Prog, +k: Nat, +cl: S.Cells, +tn: U32, +b: Bool, +p: U32, +j: Nat, +rv: U32, +u: Mm.Buffers, +bs: Mm.Buffers, +v: Mm.Buffers, +vs: Xs(), +zs: Xs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +tw: Sv.Twin(u, bs), +ks: Ks.Same(u, bs), +vw: S.View.of(u, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +a20: S.Link.is(v, N.Prog.two(g), 20, Gr.U(1n+j)), +a44: S.Link.is(v, N.Prog.two(g), 44, Gr.U(1n+j)), +be: Lw.Below(N.Prog.two(g), v), +r: L.Room(zs),

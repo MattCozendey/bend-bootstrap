@@ -38,8 +38,7 @@ import ./lanes_lane.bend as La
 import ./lanes_now.bend as N
 import ./lanes_on_view.bend as V
 import ./lanes_ready_save.bend as Sv
-import ./lanes_ready_sim.bend as Rs
-import ./lanes_ready_slice.bend as R
+import ./lanes_rests_save.bend as Ss
 import ./lanes_rest.bend as Re
 import ./lanes_rests_first.bend as F
 import ./lanes_rests_slice.bend as Ws
@@ -124,11 +123,11 @@ def link(+two: Nat, +x: U32, +v: Bs(), +q: Nat, +y: U32, +ro: Re.Room(two), +i: 
   Equal.trans(Mu(), Me.Read(With(two, x, v), 0, Gr.U(Nat.add(z, q))), Me.Read(v, 0, Gr.U(Nat.add(z, q))), Some{y}, same.if(False{}, two, x, v, Gr.U(Nat.add(z, q)), i, not17(two, Nat.add(z, q), ro, Sl.link.word(two, q, hq), (%Equal.sym(Nat, Nat.sub(Nat.add(z, q), z), q, K.sub.add(z, q)) : Not(Nat.is_eq(_, 17n)); h0))),
     (%Equal.sym(U32, Gr.U(Nat.add(z, q)), U32.add(Gr.U(z), Gr.U(q)), j) : {Me.Read(v, 0, _) == Some{y} : Mu()}; h))
 
-def vals(+two: Nat, +zs: Xs(), +x: U32, +v: Bs(), +ro: Re.Room(two), +i: At17(two, v), h: Sv.Vals(two, zs, v)) -> Sv.Vals(two, zs, With(two, x, v)):
+def vals(+two: Nat, +zs: Xs(), +x: U32, +v: Bs(), +ro: Re.Room(two), +i: At17(two, v), h: Ss.Vals(two, zs, v)) -> Ss.Vals(two, zs, With(two, x, v)):
   match h:
-    case Tuple{Tuple{+a, Tuple{+b, Tuple{+c, Tuple{+d, +e}}}}, Tuple{+f, Tuple{+g, Tuple{+j, Tuple{+k, +m}}}}}:
-      ((link(two, x, v, 44n, T.D(zs, G.Fc()), ro, i, {==}, {==}, a), (link(two, x, v, 22n, T.D(zs, G.Spec()), ro, i, {==}, {==}, b), (link(two, x, v, 21n, T.D(zs, G.Join()), ro, i, {==}, {==}, c), (link(two, x, v, 20n, T.D(zs, G.Ent()), ro, i, {==}, {==}, d), link(two, x, v, 45n, T.D(zs, G.Ripe()), ro, i, {==}, {==}, e))))),
-        (ctl(two, x, v, 10n, T.D(zs, Ma.Acc()), ro, i, {==}, {==}, f), (ctl(two, x, v, 9n, T.D(zs, Ma.Sp()), ro, i, {==}, {==}, g), (ctl(two, x, v, 8n, T.D(zs, Ma.Alt()), ro, i, {==}, {==}, j), (ctl(two, x, v, 7n, T.D(zs, Ma.Fp()), ro, i, {==}, {==}, k), ctl(two, x, v, 6n, T.D(zs, Ma.Pc()), ro, i, {==}, {==}, m))))))
+    case Tuple{Tuple{+a, Tuple{+c, Tuple{+d, +e}}}, Tuple{+g, +m}}:
+      ((link(two, x, v, 44n, T.D(zs, G.Fc()), ro, i, {==}, {==}, a), (link(two, x, v, 21n, T.D(zs, G.Join()), ro, i, {==}, {==}, c), (link(two, x, v, 20n, T.D(zs, G.Ent()), ro, i, {==}, {==}, d), link(two, x, v, 45n, T.D(zs, G.Ripe()), ro, i, {==}, {==}, e)))),
+        (ctl(two, x, v, 9n, T.D(zs, Ma.Sp()), ro, i, {==}, {==}, g), ctl(two, x, v, 6n, T.D(zs, Ma.Pc()), ro, i, {==}, {==}, m)))
 
 def in17(+two: Nat, +v: Bs(), +s: So.Sized(two, v)) -> At17(two, v):
   So.link.at(two, v, 17n, s, {==})
@@ -203,7 +202,7 @@ def real(+two: Nat, +l: Nat, +n: U32, +zs: Xs(), +w1: Bs(), +w: Bs(), +hb: Sc.Ba
 # The words of the end
 # --------------------
 
-def out.word(z: Bool, +two: Nat, +v: Bs(), +o: Bs(), +p: Nat, +i: At17(two, v), +i2: At17(two, o), +l4: S.Link.is(v, two, 17, 4), +e: {U32.is_eq(Gt.Lk17(two), Gr.U(p)) == z : Bool}, h: R.One.sim(Sl.Slice.links(two), With(two, 1, v), o, p)) -> R.One.sim(Sl.Slice.links(two), v, With(two, 4, o), p):
+def out.word(z: Bool, +two: Nat, +v: Bs(), +o: Bs(), +p: Nat, +i: At17(two, v), +i2: At17(two, o), +l4: S.Link.is(v, two, 17, 4), +e: {U32.is_eq(Gt.Lk17(two), Gr.U(p)) == z : Bool}, h: Ws.One.sim(Sl.Slice.links(two), With(two, 1, v), o, p)) -> Ws.One.sim(Sl.Slice.links(two), v, With(two, 4, o), p):
   match z h:
     case True{} _:
       Inr{Equal.trans(Mu(), Me.Read(With(two, 4, o), 0, Gr.U(p)), Some{4}, Me.Read(v, 0, Gr.U(p)), same.if(True{}, two, 4, o, Gr.U(p), i2, e), Equal.sym(Mu(), Me.Read(v, 0, Gr.U(p)), Some{4}, (%No.eq.of(Gt.Lk17(two), Gr.U(p), e) : {Me.Read(v, 0, _) == Some{4} : Mu()}; l4)))}
@@ -212,14 +211,14 @@ def out.word(z: Bool, +two: Nat, +v: Bs(), +o: Bs(), +p: Nat, +i: At17(two, v), 
     case False{} Inr{+a}:
       Inr{Equal.trans(Mu(), Me.Read(With(two, 4, o), 0, Gr.U(p)), Me.Read(o, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), same.if(False{}, two, 4, o, Gr.U(p), i2, e), Equal.trans(Mu(), Me.Read(o, 0, Gr.U(p)), Me.Read(With(two, 1, v), 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), a, same.if(False{}, two, 1, v, Gr.U(p), i, e)))}
 
-def out.words(n: Nat, +two: Nat, +v: Bs(), +o: Bs(), +i: At17(two, v), +i2: At17(two, o), +l4: S.Link.is(v, two, 17, 4), h: R.Words(n, Sl.Slice.links(two), With(two, 1, v), o)) -> R.Words(n, Sl.Slice.links(two), v, With(two, 4, o)):
+def out.words(n: Nat, +two: Nat, +v: Bs(), +o: Bs(), +i: At17(two, v), +i2: At17(two, o), +l4: S.Link.is(v, two, 17, 4), h: Ws.Words(n, Sl.Slice.links(two), With(two, 1, v), o)) -> Ws.Words(n, Sl.Slice.links(two), v, With(two, 4, o)):
   match n h:
     case 0n _:
       Unit{}
     case 1n++p Tuple{a, rest}:
       (out.word(U32.is_eq(Gt.Lk17(two), Gr.U(p)), two, v, o, p, i, i2, l4, {==}, a), out.words(p, two, v, o, i, i2, l4, rest))
 
-def sim(+two: Nat, +v: Bs(), +o: Bs(), +i: At17(two, v), +i2: At17(two, o), +l4: S.Link.is(v, two, 17, 4), h: R.Sim(two, With(two, 1, v), o)) -> R.Sim(two, v, With(two, 4, o)):
+def sim(+two: Nat, +v: Bs(), +o: Bs(), +i: At17(two, v), +i2: At17(two, o), +l4: S.Link.is(v, two, 17, 4), h: Ws.Sim(two, With(two, 1, v), o)) -> Ws.Sim(two, v, With(two, 4, o)):
   match h:
     case Tuple{+w, +s}:
       (out.words(Sl.Slice.size(two), two, v, o, i, i2, l4, w), Sv.shared.then(With(two, 4, o), o, v, shared(two, 4, o, i2), Sv.shared.then(o, With(two, 1, v), v, s, shared(two, 1, v, i))))
@@ -275,7 +274,7 @@ def shared.of(+two: Nat, +l: Nat, +u: Bs(), +v: Bs(), h: S.View.of(u, l, two, v)
     case Tuple{_, Tuple{_, +a}}:
       a
 
-def end(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: Bs(), +o: Bs(), +w1: Bs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +vu: S.View.of(u, 1n+k, N.Prog.two(g), v), +l4: S.Link.is(v, N.Prog.two(g), 17, 4), +pa: Passed(N.Prog.two(g), 1n+k, u, c1), +i: At17(N.Prog.two(g), v), +i2: At17(N.Prog.two(g), o), +hb: Sc.Based(zs, Ko.Start(1n+k, N.Prog.two(g))), +hr: S.Vars.has(zs, G.Rel(), Ko.Rel(N.Prog.two(g))), +sm: R.Sim(N.Prog.two(g), With(N.Prog.two(g), 1, v), o),
+def end(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: Bs(), +o: Bs(), +w1: Bs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +vu: S.View.of(u, 1n+k, N.Prog.two(g), v), +l4: S.Link.is(v, N.Prog.two(g), 17, 4), +pa: Passed(N.Prog.two(g), 1n+k, u, c1), +i: At17(N.Prog.two(g), v), +i2: At17(N.Prog.two(g), o), +hb: Sc.Based(zs, Ko.Start(1n+k, N.Prog.two(g))), +hr: S.Vars.has(zs, G.Rel(), Ko.Rel(N.Prog.two(g))), +sm: Ws.Sim(N.Prog.two(g), With(N.Prog.two(g), 1, v), o),
   +f: Sa.From(Re.Zones(g, 1n+k, cl, Nil{}, Nil{}, Nil{}), c1, w1), +e1: {La.Does(La.Save.code(), Gr.U(1n+k), Me.St{zs, c1}) == Some{Me.St{zs, w1}} : Ms()}, h: V.Ended(Four(), Gr.U(1n+k), zs, w1, zs, With(N.Prog.two(g), 4, o), Ko.Start(1n+k, N.Prog.two(g)), Ko.Size(N.Prog.two(g)))) -> Saves(g, k, cl, zs, u, c1):
   match h:
     case Tuple{+w, Tuple{+e2, +se}}:
@@ -283,18 +282,18 @@ def end(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: B
       +l = {1n+k : Nat}
       +x = With(two, 4, o)
       +vx = {seen(two, l, zs, x, w, se) : S.View.of(w, l, two, x)}
-      +s4 = {sim(two, v, o, i, i2, l4, sm) : R.Sim(two, v, x)}
+      +s4 = {sim(two, v, o, i, i2, l4, sm) : Ws.Sim(two, v, x)}
       +e = {Pa.does.seq(La.Save.code(), Four(), Gr.U(l), zs, c1, zs, w1, zs, w, e1, e2) : {La.Does(La.Left.code(), Gr.U(l), Me.St{zs, c1}) == Some{Me.St{zs, w}} : Ms()}}
       +j = {Gr.nat(Sl.Slice.links(two), 17n) : {Gr.U(Nat.add(Sl.Slice.links(two), 17n)) == Gt.Lk17(two) : U32}}
       +u4 = {(%j : {Me.Read(u, 0, U32.add(Ko.Start(l, two), _)) == Some{4} : Mu()}; Equal.trans(Mu(), Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(Nat.add(Sl.Slice.links(two), 17n)))), Me.Read(v, 0, Gr.U(Nat.add(Sl.Slice.links(two), 17n))), Some{4},
         Equal.sym(Mu(), Me.Read(v, 0, Gr.U(Nat.add(Sl.Slice.links(two), 17n))), Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(Nat.add(Sl.Slice.links(two), 17n)))), Kb.in.view(v, u, l, two, Nat.add(Sl.Slice.links(two), 17n), K.le.lt(Nat.add(Sl.Slice.links(two), 17n), Sl.Slice.size(two), Sl.link.word(two, 17n, {==})), vu)),
           (%Equal.sym(U32, Gr.U(Nat.add(Sl.Slice.links(two), 17n)), Gt.Lk17(two), j) : {Me.Read(v, 0, _) == Some{4} : Mu()}; l4))) : {Me.Read(u, 0, L17(two, l)) == Some{4} : Mu()}}
       +zn = Re.Zones(g, l, cl, Nil{}, Nil{}, Nil{})
-      (Me.St{zs, w}, (e, ((v, (x, ((vu, vx), Ws.wide(two, v, x, s4)))), (u, (w, (like(zn, two, l, u, c1, w1, w, {==}, f, u4, real(two, l, Gr.U(l), zs, w1, w, hb, hr, e2), Pu.sizes(G.Group.slice(La.Left.code()), 0, Gr.U(l), 0, zs, c1, zs, w, e),
-        Sv.shared.then(u, v, w, back(v, u, shared.of(two, l, u, v, vu)), Sv.shared.then(v, x, w, back(x, v, K.p2.snd(R.Words(Sl.Slice.size(two), Sl.Slice.links(two), v, x), Sc.Shared.same(x, v), s4)), shared.of(two, l, w, x, vx))), pa), (Pl.from.none(zn, u), Pl.from.none(zn, w))))))))
+      (Me.St{zs, w}, (e, ((v, (x, ((vu, vx), s4))), (u, (w, (like(zn, two, l, u, c1, w1, w, {==}, f, u4, real(two, l, Gr.U(l), zs, w1, w, hb, hr, e2), Pu.sizes(G.Group.slice(La.Left.code()), 0, Gr.U(l), 0, zs, c1, zs, w, e),
+        Sv.shared.then(u, v, w, back(v, u, shared.of(two, l, u, v, vu)), Sv.shared.then(v, x, w, back(x, v, K.p2.snd(Ws.Words(Sl.Slice.size(two), Sl.Slice.links(two), v, x), Sc.Shared.same(x, v), s4)), shared.of(two, l, w, x, vx))), pa), (Pl.from.none(zn, u), Pl.from.none(zn, w))))))))
 
 def saved(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: Bs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +vu: S.View.of(u, 1n+k, N.Prog.two(g), v), +l4: S.Link.is(v, N.Prog.two(g), 17, 4), +pa: Passed(N.Prog.two(g), 1n+k, u, c1), +i: At17(N.Prog.two(g), v), +f: {Nm.fits(Nu.n30(), Ko.Size(N.Prog.two(g))) == True{} : Bool}, +s1: S.Control.is(With(N.Prog.two(g), 1, v), 0, 0), +se: V.Sees(zs, With(N.Prog.two(g), 1, v), c1, Ko.Start(1n+k, N.Prog.two(g)), Ko.Size(N.Prog.two(g))),
-  +sm: R.Sim(N.Prog.two(g), With(N.Prog.two(g), 1, v), So.Out(N.Prog.two(g), zs, With(N.Prog.two(g), 1, v))), +hb: Sc.Based(zs, Ko.Start(1n+k, N.Prog.two(g))), +hr: S.Vars.has(zs, G.Rel(), Ko.Rel(N.Prog.two(g))), +rs: Sv.Rests(N.Prog.two(g), 1n+k, zs), h: V.Ended(La.Save.code(), Gr.U(1n+k), zs, c1, zs, So.Out(N.Prog.two(g), zs, With(N.Prog.two(g), 1, v)), Ko.Start(1n+k, N.Prog.two(g)), Ko.Size(N.Prog.two(g)))) -> Saves(g, k, cl, zs, u, c1):
+  +sm: Ws.Sim(N.Prog.two(g), With(N.Prog.two(g), 1, v), So.Out(N.Prog.two(g), zs, With(N.Prog.two(g), 1, v))), +hb: Sc.Based(zs, Ko.Start(1n+k, N.Prog.two(g))), +hr: S.Vars.has(zs, G.Rel(), Ko.Rel(N.Prog.two(g))), +rs: Sv.Rests(N.Prog.two(g), 1n+k, zs), h: V.Ended(La.Save.code(), Gr.U(1n+k), zs, c1, zs, So.Out(N.Prog.two(g), zs, With(N.Prog.two(g), 1, v)), Ko.Start(1n+k, N.Prog.two(g)), Ko.Size(N.Prog.two(g)))) -> Saves(g, k, cl, zs, u, c1):
   match h:
     case Tuple{+w1, Tuple{+e1, +so}}:
       +two = N.Prog.two(g)
@@ -305,7 +304,7 @@ def saved(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v:
       end(g, k, cl, zs, u, c1, v, o, w1, hl, ro, vu, l4, pa, i, i2, hb, hr, sm, Sv.from(two, l, Re.Zones(g, l, cl, Nil{}, Nil{}, Nil{}), zs, c1, Me.St{zs, w1}, v1, hl, ro, Jk.step(g, l, cl, Nil{}, Nil{}, Nil{}), se, s1, rs, e1), e1,
         V.does(Four(), Gr.U(l), zs, o, w1, zs, With(two, 4, o), Ko.Start(l, two), Ko.Size(two), {==}, so, four(two, zs, o, hr, i2)))
 
-def starts(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: Bs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +vu: S.View.of(u, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +l4: S.Link.is(v, N.Prog.two(g), 17, 4), +hv: Sv.Vals(N.Prog.two(g), zs, v), +rs: Sv.Rests(N.Prog.two(g), 1n+k, zs), h: Sv.Rests(N.Prog.two(g), 1n+k, zs), +pa: Passed(N.Prog.two(g), 1n+k, u, c1)) -> Saves(g, k, cl, zs, u, c1):
+def starts(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: Bs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +vu: S.View.of(u, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +l4: S.Link.is(v, N.Prog.two(g), 17, 4), +hv: Ss.Vals(N.Prog.two(g), zs, v), +rs: Sv.Rests(N.Prog.two(g), 1n+k, zs), h: Sv.Rests(N.Prog.two(g), 1n+k, zs), +pa: Passed(N.Prog.two(g), 1n+k, u, c1)) -> Saves(g, k, cl, zs, u, c1):
   match h:
     case Tuple{+r, Tuple{Tuple{+fa, +rl}, Tuple{+ba, +no}}}:
       +two = N.Prog.two(g)
@@ -318,9 +317,9 @@ def starts(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v
       +z1 = {Sv.sized(two, l, c1, v1, f, v2) : So.Sized(two, v1)}
       +s1 = {ctl(two, 1, v, 0n, 0, ro, i, {==}, {==}, s0) : S.Control.is(v1, 0, 0)}
       +se = {Sv.sees(two, l, zs, c1, v1, f, ba, v2) : V.Sees(zs, v1, c1, Ko.Start(l, two), Ko.Size(two))}
-      saved(g, k, cl, zs, u, c1, v, hl, ro, vu, l4, pa, i, f, s1, se, Rs.sim(two, zs, v1, z1, Sv.stands(two, zs, v1, no, vals(two, zs, 1, v, ro, i, hv))), ba, rl, rs,
+      saved(g, k, cl, zs, u, c1, v, hl, ro, vu, l4, pa, i, f, s1, se, Ss.sim(two, zs, v1, z1, Ss.stands(two, zs, v1, no, vals(two, zs, 1, v, ro, i, hv))), ba, rl, rs,
         (%vars.same(two, zs, v1, no) : V.Ended(La.Save.code(), Gr.U(l), zs, c1, _, So.Out(two, zs, v1), Ko.Start(l, two), Ko.Size(two)); So.saves(two, Gr.U(l), zs, v1, c1, Ko.Start(l, two), 0, ((r, z1), ((fa, rl), (s1, {==}))), se)))
 
 # LEMMA
-def saves(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: Bs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +vu: S.View.of(u, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +l4: S.Link.is(v, N.Prog.two(g), 17, 4), +hv: Sv.Vals(N.Prog.two(g), zs, v), +rs: Sv.Rests(N.Prog.two(g), 1n+k, zs), +pa: Passed(N.Prog.two(g), 1n+k, u, c1)) -> Saves(g, k, cl, zs, u, c1):
+def saves(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: Bs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +vu: S.View.of(u, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0), +l4: S.Link.is(v, N.Prog.two(g), 17, 4), +hv: Ss.Vals(N.Prog.two(g), zs, v), +rs: Sv.Rests(N.Prog.two(g), 1n+k, zs), +pa: Passed(N.Prog.two(g), 1n+k, u, c1)) -> Saves(g, k, cl, zs, u, c1):
   starts(g, k, cl, zs, u, c1, v, hl, ro, vu, s0, l4, hv, rs, rs, pa)
