@@ -1,19 +1,10 @@
-WAYS: the way `ended` (Way.at(La.Way.ended{}) of lanes_stay_ways.bend). The way `leaves` is closed: lanes_left_top.bend, no premise.
+WAYS: the ways `leaves` and `ended` (Way.at of lanes_stay_ways.bend).
 
-STATE: no gap. This package needs no new clause in a shared text.
+  leaves  closed, no premise: lanes_left_top.bend.
+  ended   closed from Room.law: lanes_ended_top.bend, LEMMA ended(room) -> Way.at(La.Way.ended{}), 0 refused.
+          Reads.law, Took.law, Ends.law and Facts.law of lanes_ended_case.bend are proven: lanes_ended_reads, lanes_ended_took, lanes_ended_ends, lanes_ended_now.
 
-THE WHOLE LAW: lanes_ended_opens.bend, LEMMA ended(reads, took, ends, facts) -> Way.at(La.Way.ended{}), 0 refused. The state is opened in both modes, the task is found, and the state behind the save is closed
-(lanes_ended_after.bend: what the pass marks as given are offers of its own task only). The premises are in lanes_ended_case.bend:
-
-MINE
-  Reads.law   what the lane reads is what the state says, and so the pass runs: it marks the offers that the boards say, and then the link 17 is 5.
-  Took.law    the save behind this pass writes what the save of a lane that fails writes, for the entries as they are marked.
-  Ends.law    the state behind the save, without the task, in both modes (as lanes_gone_many, lanes_gone_off).
-  Facts.law   what the lane knows behind the pass (as lanes_gone_now).
-  Tried to break them with: no entries (fc 1, nothing given); 8 entries (fc + given is at most 1 + the number of entries, because only open ones are given); a board without the bits 29 (then the boards say 0 given, as the pass does);
-  the last lane (64 words of the boards); a lane that did not read the boards; the first lane (it has not this way); the first lane in the next epoch (mode off); no task at all (the word 17 is 1, so there is a task at a call).
+MINE: nothing is open. This package needs no new clause in a shared text.
 
 OTHER
-  Room.law    lanes_room.bend, for Ends.law: the room of a lane in a call. The laws of `fails` need it too.
-
-When these hold, 1 law closes: Way.at(ended).
+  Room.law    lanes_room.bend: the room of a lane in a call (only Ends.law reads it). The laws of `fails` need it too.

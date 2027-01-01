@@ -36,6 +36,8 @@ import ../../Link/proofs/state.bend as Ls
 import ./lanes_fresh_code.bend as Fc
 import ./lanes_links.bend as Ln
 import ./lanes_clean_code.bend as Cc
+import ./lanes_sole_law.bend as Ol
+import ./lanes_sole_words.bend as Os
 
 def Nats() -> Data:
   List<&2, Nat>
@@ -604,12 +606,34 @@ def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat
     case S.Cells{_, _, _, _} S.Said{+id, _, _} Tuple{a1, Tuple{a2, a3}}:
       (word(l, r, N.Prog.two(g), bs, cs, e, o, id, U32.add(2, Me.Bit(r)), 2, n, a1), (word(l, r, N.Prog.two(g), bs, cs, e, 0n, id, U32.add(2, N.Other(Me.Bit(r))), 2, n, a2), a3))
 
-def saids(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Ended(l, r, N.Prog.two(g), bs, cs), h: N.Saids.now(ss, N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, bs)) -> N.Saids.now(ss, N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, cs):
+# no lane says anything else of what it owes
+def slot.same(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +i: Nat, +q: Nat, n: Q.Near(l, r, two, bs, cs), +hi: {Nat.is_lt(i, 64n) == True{} : Bool}, +hq: Gc.Le(1n+q, 128n), +nl: {Nat.is_eq(i, l) && Q.Is.link(r, q) == False{} : Bool}) -> {Bt.Slot(cs, two, i, q) == Bt.Slot(bs, two, i, q) : Maybe<&2, U32>}:
+  match n:
+    case (_, (_, (w, _))):
+      +p = {Nat.add(Sl.Slice.links(two), q) : Nat}
+      +e = {Gr.nat(Nat.mul(i, Sl.Slice.size(two)), p) : {Gr.U(Nat.add(Nat.mul(i, Sl.Slice.size(two)), p)) == U32.add(Sw.At(i, two), Gr.U(p)) : U32}}
+      %Equal.sym(U32, Gr.U(Nat.add(Nat.mul(i, Sl.Slice.size(two)), p)), U32.add(Sw.At(i, two), Gr.U(p)), e) : {Me.Read(cs, 0, _) == Me.Read(bs, 0, _) : Maybe<&2, U32>}
+      Q.one.word(i, l, r, two, bs, cs, p, K.le.lt(p, Sl.Slice.size(two), Sl.link.word(two, q, hq)), Q.link.loose(Nat.is_eq(i, l), r, two, q, nl), Q.all(64n, i, l, r, two, bs, cs, hi, w))
+
+def alike(n: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +h: Q.Near(l, r, two, bs, cs), +le: Gc.Le(n, 64n)) -> Ol.Alike(n, bs, cs, two):
+  match n le:
+    case 0n _:
+      Unit{}
+    case 1n++(+m) +le:
+      (Os.like(bs, cs, two, m, slot.same(l, r, two, bs, cs, m, 47n, h, K.le.lt(m, 64n, le), {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 47n), {==})), slot.same(l, r, two, bs, cs, m, 104n, h, K.le.lt(m, 64n, le), {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 104n), {==}))),
+        alike(m, l, r, two, bs, cs, h, K.le.trans(m, 1n+m, 64n, K.le.succ(m, m, K.le.refl(m)), le)))
+
+def saids.each(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Ended(l, r, N.Prog.two(g), bs, cs), h: N.Saids.each(ss, N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, bs)) -> N.Saids.each(ss, N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, cs):
   match ss h:
     case Nil{} _:
       Unit{}
     case Con{x, rest} Tuple{a, more}:
-      (said(g, q, s, e, w, o, l, r, ks, bs, cs, x, n, a), saids(rest, g, q, s, e, w, o, l, r, ks, bs, cs, n, more))
+      (said(g, q, s, e, w, o, l, r, ks, bs, cs, x, n, a), saids.each(rest, g, q, s, e, w, o, l, r, ks, bs, cs, n, more))
+
+def saids(+ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Ended(l, r, N.Prog.two(g), bs, cs), h: N.Saids.now(ss, N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, bs)) -> N.Saids.now(ss, N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, cs):
+  match h:
+    case (a, b):
+      (Ol.same(bs, cs, N.Prog.two(g), e, alike(64n, l, r, N.Prog.two(g), bs, cs, near(l, r, N.Prog.two(g), bs, cs, n), {==}), a), saids.each(ss, g, q, s, e, w, o, l, r, ks, bs, cs, n, b))
 
 # The tasks
 # ---------

@@ -53,12 +53,42 @@ def Calm(+x: U32) -> Data:
 def Zero(+x: U32) -> Data:
   {x == 0 : U32}
 
+# a write of Quiets, for the halves 2 and 3, and for the halves 9 and 10
+def low(+ids: Re.Nats(), +k: Nat, +j: U32, +x: U32, a: Gc.Alt(No(S.Nats.has(ids, k)), Gc.Alt(Rr.Plain(j), Gc.Alt({x == 0 : U32}, Gc.And({x == 3 : U32}, Gc.And(No(U32.is_eq(j, 9)), No(U32.is_eq(j, 10)))))))) -> Right(ids, 2, 3, k, j, z => Calm(z), x):
+  match a:
+    case Inl{n}:
+      Inl{n}
+    case Inr{Inl{Tuple{n, _}}}:
+      Inr{Inl{n}}
+    case Inr{Inr{Inl{e}}}:
+      Inr{Inr{Inl{e}}}
+    case Inr{Inr{Inr{Tuple{e, _}}}}:
+      Inr{Inr{Inr{e}}}
+
+def high(+ids: Re.Nats(), +k: Nat, +j: U32, +x: U32, a: Gc.Alt(No(S.Nats.has(ids, k)), Gc.Alt(Rr.Plain(j), Gc.Alt({x == 0 : U32}, Gc.And({x == 3 : U32}, Gc.And(No(U32.is_eq(j, 9)), No(U32.is_eq(j, 10)))))))) -> Right(ids, 9, 10, k, j, z => Zero(z), x):
+  match a:
+    case Inl{n}:
+      Inl{n}
+    case Inr{Inl{Tuple{_, n}}}:
+      Inr{Inl{n}}
+    case Inr{Inr{Inl{e}}}:
+      Inr{Inr{e}}
+    case Inr{Inr{Inr{Tuple{_, n}}}}:
+      Inr{Inl{n}}
+
+def needed(rs: Re.Recs(), +ids: Re.Nats(), +id: Nat, +i: U32, +h: S.Yes(S.Nats.has(ids, id)), +p: Either.half(9, 10, i), r: Rr.Quiets(rs, ids)) -> H.Goods(rs, id, i, x => Zero(x)):
+  match rs r:
+    case Nil{} _:
+      Unit{}
+    case Con{Re.Rec{+k, +j, +x}, +rest} Tuple{a, r}:
+      (one(ids, 9, 10, id, i, k, j, z => Zero(z), x, h, p, high(ids, k, j, x, a)), needed(rest, ids, id, i, h, p, r))
+
 def calm(rs: Re.Recs(), +ids: Re.Nats(), +id: Nat, +i: U32, +h: S.Yes(S.Nats.has(ids, id)), +p: Either.half(2, 3, i), r: Rr.Quiets(rs, ids)) -> H.Goods(rs, id, i, x => Calm(x)):
   match rs r:
     case Nil{} _:
       Unit{}
     case Con{Re.Rec{+k, +j, +x}, +rest} Tuple{a, r}:
-      (one(ids, 2, 3, id, i, k, j, z => Calm(z), x, h, p, a), calm(rest, ids, id, i, h, p, r))
+      (one(ids, 2, 3, id, i, k, j, z => Calm(z), x, h, p, low(ids, k, j, x, a)), calm(rest, ids, id, i, h, p, r))
 
 def zero(rs: Re.Recs(), +ids: Re.Nats(), +id: Nat, +i: U32, +h: S.Yes(S.Nats.has(ids, id)), +p: Either.half(6, 7, i), r: Rr.Zeros(rs, ids)) -> H.Goods(rs, id, i, x => Zero(x)):
   match rs r:
@@ -118,11 +148,11 @@ def quiets(js: Re.Nats(), +ids: Re.Nats(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), 
   match js s m n h:
     case Nil{} _ _ _ _:
       Unit{}
-    case Con{+j, +rest} Tuple{_, s} Tuple{_, m} Tuple{_, n} Tuple{Inl{a}, h}:
-      (Inl{a}, quiets(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, s, m, n, h))
-    case Con{+j, +rest} Tuple{+i, s} Tuple{+hm, m} Tuple{+hn, n} Tuple{Inr{Tuple{a, b}}, h}:
-      (Inr{(word.quiet(u, w, j, 2, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 2, x => Calm(x), {==}, rl, hm, hn, calm(rs, ids, j, 2, i, Inl{{==}}, r), st), a),
-        word.quiet(u, w, j, 3, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 3, x => Calm(x), {==}, rl, hm, hn, calm(rs, ids, j, 3, i, Inr{{==}}, r), st), b))}, quiets(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, s, m, n, h))
+    case Con{+j, +rest} Tuple{+i, s} Tuple{+hm, m} Tuple{+hn, n} Tuple{Tuple{Inl{a}, Tuple{n9, n10}}, h}:
+      ((Inl{a}, (word.zero(u, w, j, 9, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 9, x => Zero(x), {==}, rl, hm, hn, needed(rs, ids, j, 9, i, Inl{{==}}, r), st), n9), word.zero(u, w, j, 10, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 10, x => Zero(x), {==}, rl, hm, hn, needed(rs, ids, j, 10, i, Inr{{==}}, r), st), n10))), quiets(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, s, m, n, h))
+    case Con{+j, +rest} Tuple{+i, s} Tuple{+hm, m} Tuple{+hn, n} Tuple{Tuple{Inr{Tuple{a, b}}, Tuple{n9, n10}}, h}:
+      ((Inr{(word.quiet(u, w, j, 2, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 2, x => Calm(x), {==}, rl, hm, hn, calm(rs, ids, j, 2, i, Inl{{==}}, r), st), a),
+        word.quiet(u, w, j, 3, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 3, x => Calm(x), {==}, rl, hm, hn, calm(rs, ids, j, 3, i, Inr{{==}}, r), st), b))}, (word.zero(u, w, j, 9, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 9, x => Zero(x), {==}, rl, hm, hn, needed(rs, ids, j, 9, i, Inl{{==}}, r), st), n9), word.zero(u, w, j, 10, H.half(g, l, rs, ls, gone, cs, cs2, u, w, j, 10, x => Zero(x), {==}, rl, hm, hn, needed(rs, ids, j, 10, i, Inr{{==}}, r), st), n10))), quiets(rest, ids, g, l, rs, ls, gone, cs, cs2, u, w, vs, st, rl, r, s, m, n, h))
 
 def flags(js: Re.Nats(), +ids: Re.Nats(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +lefts: Re.Nats(), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +rl: N.Cells.real(N.Prog.layout(g), u, cs), +r: Rr.Zeros(rs, ids), s: Subs(js, ids), m: Rr.Noted(js, cs), n: Rr.Noted(js, cs2), h: N.Flags.now(js, lefts, u)) -> N.Flags.now(js, lefts, w):
   match js s m n h:

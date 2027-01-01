@@ -253,7 +253,7 @@ def More(+bl: S.Blocks(), +two: Nat, +a: S.All, +r: Nat, +v: Mm.Buffers, +b: S.A
   Gc.Alt(W.Jobs.fell(bl, a, W.Lost(a, v), b, W.Lost(b, z)), W.Lex(W.After(two, a, r, v), W.After(two, b, q, z), W.No()))
 
 def Moves(+bl: S.Blocks(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +v: Mm.Buffers, +b: S.All, +q: Nat, +z: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.Le(1n, n), W.Lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z)))
+  Gc.Alt(W.Ran(n, a, b), W.Lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z)))
 
 def idle.after(+two: Nat, +b: S.All, +q: Nat, +v: Mm.Buffers, +z: Mm.Buffers, e: Gw.Num(two, v, z, G.At.idle())) -> {W.After(two, b, q, v) == W.After(two, b, q, z) : W.Nats()}:
   Equal.cong(Nat, W.Nats(), x => Sl.After(b, q, x), W.At(two, v, G.At.idle()), W.At(two, z, G.At.idle()), e)
@@ -262,7 +262,7 @@ def main.moves(+bl: S.Blocks(), +two: Nat, +n: Nat, +c: Ss.Call, +e: Ss.Call, +e
   ep: {W.Place(two, Nx.Main(e, es, ys, ss, ck), v) == W.Place(two, Nx.Main(e, es, ys, ss, ck), z) : W.Nats()}, ei: Gw.Num(two, v, z, G.At.idle())) -> Moves(bl, two, n, Nx.Main(c, es, ys, ss, ck), r, v, Nx.Main(e, Add(es, ds), ys, ss, ck), q, z):
   match h:
     case Inl{l}:
-      Inl{l}
+      Inl{Inl{l}}
     case Inr{p}:
       +a = {Nx.Main(c, es, ys, ss, ck) : S.All}
       +b = {Nx.Main(e, Add(es, ds), ys, ss, ck) : S.All}
@@ -346,7 +346,7 @@ def first(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +w: Nat, +n: 
       +oe = {(%lanes.same(Con{t, xs}, 0n, own, e, es, Add(es, ds), ys) : S.Yes(S.Nats.once(_)); ob) : Nx.Lanes(Con{t, xs}, own, e, es, ys)}
       +oa = {(%Nx.lanes.same(Con{t, xs}, 0n, own, c, e, es, ys) : S.Yes(S.Nats.once(_)); oe) : Nx.Lanes(Con{t, xs}, own, c, es, ys)}
       St.forth(g, x, s, r0, e0, w, 0n, a, r, v, b, q, z, St.root.stays(N.All.tasks(a), N.All.tasks(b), bl, hs, hs1, {==}, gr), o, St.changed(xs, ta, tb, ys, n, bl, W.Free(a, W.Lost(a, v)), hs, hs1, tw, gr),
-        Sl.lex(W.Before(two, a, v), W.Before(two, b, z), Gc.Alt(Gc.Le(1n, 0n), W.Lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z))), same.before(t, xs, 0n, own, c, e, es, Add(es, ds), ys, ss, ck, two, v, z, eb),
+        Sl.lex(W.Before(two, a, v), W.Before(two, b, z), Gc.Alt(W.Ran(0n, a, b), W.Lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z))), same.before(t, xs, 0n, own, c, e, es, Add(es, ds), ys, ss, ck, two, v, z, eb),
           Inr{Sl.lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z), same.place(t, xs, 0n, own, c, e, es, Add(es, ds), ys, ss, ck, two, v, z, ep),
             job.more(bl, two, n, t, xs, own, c, e, es, Add(es, ds), ys, ss, ck, r, q, v, z, tw, oa, ob, less(bl, c, e, n, K.p2.fst(How(bl, c, e, n), Gc.And(W.Point.went(own, bl, S.Point.call{c}, S.Point.call{e}, n), W.Task.new(bl, tb)), h)), ei))}))
 
