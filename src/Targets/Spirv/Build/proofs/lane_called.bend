@@ -27,6 +27,9 @@ import ../../../../Compiler/Runtime/proofs/lane_code.bend as Lq
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Link/proofs/state.bend as St
 import ./lanes_state.bend as S
+import ./lanes_make_numbers.bend as Mn
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/nums.bend as Nm
 import ./lanes_now.bend as N
 import ./lanes_apart.bend as Ap
 import ./lanes_block.bend as Bl
@@ -329,16 +332,34 @@ def first.past(+y: Rt.Layout, +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +r: Gc
   (a, _) = h
   (%K.sub.add(960n, w) : Gc.Le(32n, _); a)
 
+# a count of pages that a buffer has
+def q.most(+q: Nat, +h: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}) -> Gc.Le(q, N.Pages.all()):
+  (%Equal.sym(Nat, 1n+U32.to_nat(65535), Mn.T(16n, 1n), Mn.most()) : Gc.Le(1n+q, _); K.lt.le(q, Mn.T(16n, 1n), h))
+
+def mul.inj(a: Nat, b: Nat, +k: Nat, +pos: Gc.Le(1n, k), e: {Nat.mul(a, k) == Nat.mul(b, k) : Nat}) -> {a == b : Nat}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+(+q):
+      K.ff({0n == 1n+q : Nat}, K.le.trans(1n, k, 0n, pos, (%Equal.sym(Nat, 0n, Nat.add(k, Nat.mul(q, k)), e) : Gc.Le(k, _); (%K.add.comm(Nat.mul(q, k), k) : Gc.Le(k, _); K.le.right(Nat.mul(q, k), k)))))
+    case 1n+(+p) 0n:
+      K.ff({1n+p == 0n : Nat}, K.le.trans(1n, k, 0n, pos, (%e : Gc.Le(k, _); (%K.add.comm(Nat.mul(p, k), k) : Gc.Le(k, _); K.le.right(Nat.mul(p, k), k)))))
+    case 1n+(+p) 1n+(+q):
+      Equal.cong(Nat, Nat, x => 1n+x, p, q, mul.inj(p, q, k, pos, Li.cancel(k, Nat.mul(p, k), Nat.mul(q, k),
+        (%K.add.comm(k, Nat.mul(p, k)) : {_ == Nat.add(Nat.mul(q, k), k) : Nat}; %K.add.comm(k, Nat.mul(q, k)) : {Nat.add(k, Nat.mul(p, k)) == _ : Nat}; e))))
+
 # LEMMA called
-def called(+y: Rt.Layout, +max: Nat, +em: {max == N.Pages.most() : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +r: Gc.Regs, +new: Spots(), +olds: Spots(), +m: Words(), +shown: Spots(), +notes: Spots(), +rest: List<&2, S.Lane>, +oks: List<&2, Bool>, +zs: Gc.Tree, +n: Nat,
+def called(+y: Rt.Layout, +max: Nat, +em: {max == N.Pages.all() : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +r: Gc.Regs, +new: Spots(), +olds: Spots(), +m: Words(), +shown: Spots(), +notes: Spots(), +rest: List<&2, S.Lane>, +oks: List<&2, Bool>, +zs: Gc.Tree, +n: Nat,
   +past: Past(All(y, shown, notes, Home(start, lim, w, old, r, new, olds), rest), 32n), +more: Gc.Le(1n+Rt.Layout.start(y), old),
   +fine: S.Cells.fine(y, S.Cells{m, shown, notes, Lanes(Home(start, lim, w, old, r, new, olds), rest)}), order: N.Spaces.order(Lanes(Home(start, lim, w, old, r, new, olds), rest), y), pages: N.Spaces.pages(Lanes(Home(start, lim, w, old, r, new, olds), rest), y),
-  +flat: Ah.Flats(m, N.Pages.most()), +tight: S.Space.is_tight(Home(start, lim, w, old, r, new, olds)), room: N.Room.now(m, Home(start, lim, w, old, r, new, olds), n), seen: Watched(m, new, olds, Bl.Some.words(Others(y, shown, notes, rest)), w, n, zs)) ->
+  +small: Hp.Ex(Nat, q => Gc.And({Gc.Regs.end(r) == Nat.mul(q, Nt.Page.words()) : Nat}, Gc.Le(q, N.Pages.all()))), +flat: Ah.Flats(m, N.Pages.all()), +tight: S.Space.is_tight(Home(start, lim, w, old, r, new, olds)), room: N.Room.now(m, Home(start, lim, w, old, r, new, olds), n), seen: Watched(m, new, olds, Bl.Some.words(Others(y, shown, notes, rest)), w, n, zs)) ->
   Called(y, max, st, ps, start, lim, w, old, r, new, olds, m, shown, notes, rest, oks, zs):
   ((+bs, +so), _) = order
-  ((+pg, (+end, (+f1, +f2))), _) = pages
+  ((+pg, (+end, (+f1, _))), _) = pages
+  (+q9, (+eq9, +l9)) = small
   (+ra, (+x, (+rb, (+few, _)))) = room
   (+ys, (+ec, (+sd, +se))) = seen
+  +f2 = {(%mul.inj(q9, pg, Nt.Page.words(), {==}, Equal.trans(Nat, Nat.mul(q9, Nt.Page.words()), Gc.Regs.end(r), Nat.mul(pg, Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r), Nat.mul(q9, Nt.Page.words()), eq9), end)) : Gc.Le(_, N.Pages.all()); l9) : Gc.Le(pg, N.Pages.all())}
   +s = Home(start, lim, w, old, r, new, olds)
   +ps9 = Others(y, shown, notes, rest)
   +pp = {others.past(y, shown, notes, s, rest, past) : Gc.And(Past(ps9, 32n), Past(S.Space.spans(y, s), 32n))}
@@ -346,7 +367,7 @@ def called(+y: Rt.Layout, +max: Nat, +em: {max == N.Pages.most() : Nat}, +st: Li
   +fit = {cells.fit(y, m, shown, notes, s, rest, fine) : Gc.And(S.Space.fit(y, s), S.Spots.below(ps9, old))}
   +be = {L.snd(S.Space.fit(y, s), S.Spots.below(ps9, old), fit) : S.Spots.below(ps9, old)}
   +ap = {near.of(y, start, lim, w, old, r, new, olds, ps9, others.apart(y, shown, notes, s, rest, Ap.places.are(y, m, shown, notes, Lanes(s, rest), fine))) : Gc.And(Hp.Spots.apart(ps9, w, 960n), Hp.Spots.apart(ps9, start, Nat.sub(Nat.add(Rt.Layout.spare(y), lim), start)))}
-  +fl = {(%Equal.sym(Nat, max, N.Pages.most(), em) : Ah.Flats(m, _); flat) : Ah.Flats(m, max)}
+  +fl = {(%Equal.sym(Nat, max, N.Pages.all(), em) : Ah.Flats(m, _); flat) : Ah.Flats(m, max)}
   +pw = {first.past(y, start, lim, w, old, r, new, olds, L.snd(Past(ps9, 32n), Past(S.Space.spans(y, s), 32n), pp)) : Gc.Le(32n, w)}
   (pg, (x, (few, tight.of(y, max, st, ps, start, lim, w, old, r, new, olds, m, shown, notes, rest, x, pg, oks, zs, L.fst(S.Space.fit(y, s), S.Spots.below(ps9, old), fit), place(y, start, lim, w, old, 0n, shown, notes, rest, Nat.mul(max, Nt.Page.words()), pw, bs, so, more, pa, be, ap), pa, be, end, f1,
-    (%Equal.sym(Nat, max, N.Pages.most(), em) : Gc.Le(pg, _); f2), (%Equal.sym(Nat, max, N.Pages.most(), em) : Gc.Le(_, U32.to_nat(Gc.Pages.most())); K.le.refl(N.Pages.most())), fl, regs.room(r, start, lim, w, old, new, olds, tight), (ys, (sd, (marks(m, w, Gc.Tree.count(ys), x, (%Equal.sym(Nat, Gc.Tree.count(ys), n, ec) : {Nt.Mem.get(m, Nat.sub(Nat.add(1n+w, 0n), 1n)) == Nt.Wd.num{_} : Nt.Wd}; ra), rb), se)))))))
+    (%Equal.sym(Nat, max, N.Pages.all(), em) : Gc.Le(pg, _); f2), (%Equal.sym(Nat, max, N.Pages.all(), em) : Gc.Le(_, U32.to_nat(Gc.Pages.most())); {==}), fl, regs.room(r, start, lim, w, old, new, olds, tight), (ys, (sd, (marks(m, w, Gc.Tree.count(ys), x, (%Equal.sym(Nat, Gc.Tree.count(ys), n, ec) : {Nt.Mem.get(m, Nat.sub(Nat.add(1n+w, 0n), 1n)) == Nt.Wd.num{_} : Nt.Wd}; ra), rb), se)))))))

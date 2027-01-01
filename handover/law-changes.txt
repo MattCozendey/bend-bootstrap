@@ -1053,6 +1053,12 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
  J46 New LEMMA collect of src/Compiler/Runtime/proofs/lane_told.bend (nothing changed, the old lemmas stay). A collection of a lane with counted memory (Lim.most{l, m0}) and ANY answers of the engine: it ends and the registers are in Lim.bounds again, or there is
     no memory and then the last question (Layout.grow pages) had (pages + asked) * Page.words <= Need.words(y, l, m0). collect.asks of lane_asked.bend says it only for an engine with no answers (oks == Nil), which refuses nothing below its most pages.
     The folder src/Compiler/Runtime/proofs/told has the copies, made by handover/inside/told.py.
+
+ J47 The most pages of the first lane, in Tu.Engine.is and Tu.Arrays.fit of src/Targets/Spirv/Build/proofs/lanes_turns.bend, and in the Fix of the walk (With of lanes_here_state.bend, Run of lanes_limit.bend, R of lanes_solo_road.bend). Inner texts; the program, the frozen laws and N.Call.at did not change.
+    old  65536 (N.Pages.most())
+    new  65535 (N.Pages.all() of lanes_now.bend)
+    Why  Ways.law runs Native with Md.Max(most) = 65535 for the first lane (Md.Cap of Unasked): a buffer has fewer than 65536 pages, as its size in bytes is a U32. With 65536 the text asked for an engine that is not the one of the program.
+         Nothing is lost: what the state says (Counts of S.Arrays.at) gives the smaller number (LEMMA q.most of lane_called.bend, few.ends of lanes_stands_first.bend).
  F7 Zones of src/Targets/Spirv/Build/proofs/lanes_rest.bend, where the first lane may write in the buffer 1 (proofs only; the program did not change): IT MAY WRITE MORE. It was too narrow for the first lane.
     old  the zones in the memory are the spans of the lane as they are at its call (Own.spans), what it takes, and the records
     new  the first lane has two places more (Whole): the word 0, and all words from its old space on. Own.all is both together. The other lanes have what they had.
