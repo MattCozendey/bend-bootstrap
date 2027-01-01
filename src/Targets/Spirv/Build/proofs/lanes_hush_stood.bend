@@ -1,7 +1,7 @@
-# The end of a lane: the first lane is out of the way
-# ===================================================
+# The start of a lane: the first lane is out of the way
+# =====================================================
 #
-# What N.Root.stood says of the program stays when a lane ends: for a lane behind the first one, and for the first one itself, which writes its board then.
+# What N.Root.stood says of the program stays when the clock of a lane is written: for a lane behind the first one, and for the first one itself, which writes its board then.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K

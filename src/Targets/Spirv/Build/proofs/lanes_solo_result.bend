@@ -45,6 +45,9 @@ import ./lanes_kept_rule.bend as Kr
 import ./lanes_road.bend as Rl
 import ./lanes_next_turn.bend as Nx
 import ./lanes_limit.bend as Lm
+import ./lanes_over_run.bend as Ov
+import ../../Link/proofs/rel.bend as Lr
+import ./lanes_words.bend as Lw
 import ./lanes_stands_watch.bend as Wt
 import ./lanes_solo_begin.bend as Sb
 import ./lanes_solo_near.bend as Ne
@@ -234,6 +237,11 @@ def space.limits(g: N.Prog, +fx: Ss.Fix, +m: Words(), +x: S.Space, +v: Mm.Buffer
     case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{b, _}}}}:
       b
 
+def space.rested(g: N.Prog, +fx: Ss.Fix, +m: Words(), +x: S.Space, +v: Mm.Buffers, h: Ca.Space(g, fx, m, x, v)) -> N.Rested(N.Prog.layout(g), None{}, 0n, 0, x):
+  match g h:
+    case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, c}}}}:
+      c
+
 def first.of(+y: Rt.Layout, +fx: Ss.Fix, x: S.Space, h: N.Root.limits([S.Lane{0n, x}], y, fx, None{})) -> Em.First(fx, None{}, Go.Space.regs(x)):
   match x h:
     case S.Space{_, _, _, _, _, _} Tuple{_, a}:
@@ -275,21 +283,63 @@ def spot.limit(+g: N.Prog, +fx: Ss.Fix, +x: S.Space, +d: Ss.Call, +m2: Words(), 
   (S.Cells{m2, Nil{}, Nil{}, [S.Lane{0n, x}]}, (p, (e, (us, (o, (fr, st))))))
 
 # the call before
-def here.limit(+g: N.Prog, +fx: Ss.Fix, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +z: S.Cpu, +v: Mm.Buffers, h: Mt.Here(g, Rd.R(fx), 0n, Sb.Pose(c, k, m, x), z, v, B.One(m, x))) -> Gc.And(Nm.Fix.fine(Rd.R(fx)), Lm.At(g, fx, c, z, v, x)):
-  (_, (_, (((fi, _), (fr, _)), (+p, (+e, (+us, (+o, (_, sd)))))))) = h
-  (fi, (B.One(m, x), (p, (e, (us, (o, (fr, sd)))))))
+def here.limit(+g: N.Prog, +fx: Ss.Fix, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +z: S.Cpu, +v: Mm.Buffers, h: Mt.Here(g, Rd.R(fx), 0n, Sb.Pose(c, k, m, x), z, v, B.One(m, x))) -> Gc.And(Gc.And(Nm.Fix.fine(Rd.R(fx)), {Ss.Call.is_good(c) == True{} : Bool}), Lm.At(g, fx, c, z, v, x)):
+  (_, (_, (((fi, _), (fr, gd)), (+p, (+e, (+us, (+o, (_, sd)))))))) = h
+  ((fi, gd), (B.One(m, x), (p, (e, (us, (o, (fr, sd)))))))
+
+# the way, but for its last turn, is in the run of the program
+def Lasts(+as: Tr.Acts(), +two: Nat, +x0: S.Cpu, +u: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers) -> Data:
+  Hp.Ex(Tr.Acts(), a0 => Hp.Ex(S.Cpu, zh => Hp.Ex(Mm.Buffers, vh => Hp.Ex(N.Halfs(), gs => Gc.And({as == Tr.Join(a0, [T()]) : Tr.Acts()}, Gc.And(Ov.Ups(a0, two, x0, u, zh, vh), Tr.Step(T(), two, zh, vh, y, w, gs)))))))
+
+def Cpu.sp(z: S.Cpu) -> U32:
+  match z:
+    case S.Cpu{_, _, _, +sp, _}:
+      sp
 
 # the way, and what the host put on it
 def Went(+as: Tr.Acts(), +two: Nat, +x0: S.Cpu, +u: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers) -> Data:
-  Gc.And(Hp.Ex(N.Halfs(), ks => Tr.Track(as, two, x0, u, y, w, ks)), Sy.Hosted(as, False{}, 0n, two, x0, u))
+  Gc.And(Gc.And(Hp.Ex(N.Halfs(), ks => Tr.Track(as, two, x0, u, y, w, ks)), Lasts(as, two, x0, u, y, w)), Sy.Hosted(as, False{}, 0n, two, x0, u))
+
+# behind its last turn the lane is at a call, so this turn too is one of the run
+def above.at(z: S.Cpu, +e: {Cpu.sp(z) == 1 : U32}) -> N.Above(z):
+  match z e:
+    case S.Cpu{_, _, _, +sp, _} +e:
+      %Equal.sym(U32, sp, 1, e) : {U32.is_eq(_, 0) == False{} : Bool}
+      {==}
+
+def call.sp(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, +w: Nt.Wd, z: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space, h: N.Call.at(n, ms, top, l, c, w, z, v, cs, s)) -> {Cpu.sp(z) == 1 : U32}:
+  match z cs h:
+    case S.Cpu{_, _, _, _, _} S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{e, _}, _}}}}:
+      e
+
+def prog.sp(g: N.Prog, +l: Nat, +c: Ss.Call, +w: Nt.Wd, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, h: N.Prog.calls(g, l, c, w, z, v, cs, s)) -> {Cpu.sp(z) == 1 : U32}:
+  match g h:
+    case N.Prog{_, +n, _, +top, _, +ms} h:
+      call.sp(n, ms, top, l, c, w, z, v, cs, s, h)
+
+def at.above(+g: N.Prog, +fx: Ss.Fix, +d: Ss.Call, +y: S.Cpu, +w: Mm.Buffers, +s2: S.Space, h: Lm.At(g, fx, d, y, w, s2)) -> N.Above(y):
+  (+cs, (+p, (+e, (+us, (+o, (_, (+k, (_, ((a, _), _))))))))) = h
+  above.at(y, prog.sp(g, 0n, d, k, y, w, cs, s2, a))
+
+def ups.add(as: Tr.Acts(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +ab: N.Above(y), +st: Tr.Step(T(), two, zh, vh, y, w, gs), h: Ov.Ups(as, two, z, v, zh, vh)) -> Ov.Ups(Tr.Join(as, [T()]), two, z, v, y, w):
+  match as h:
+    case Nil{} Tuple{+a, +b}:
+      (y, (w, (gs, ((%a : Tr.Step(T(), two, _, v, y, w, gs); (%b : Tr.Step(T(), two, zh, _, y, w, gs); st)), (Inl{ab}, ({==}, {==}))))))
+    case Con{+a, +rest} Tuple{+d1, Tuple{+u, Tuple{+ks, Tuple{s, Tuple{o, h}}}}}:
+      (d1, (u, (ks, (s, (o, ups.add(rest, two, d1, u, zh, vh, y, w, gs, ab, st, h))))))
+
+def lasts(+as: Tr.Acts(), +two: Nat, +x0: S.Cpu, +u: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +ab: N.Above(y), h: Lasts(as, two, x0, u, y, w)) -> Ov.Ups(as, two, x0, u, y, w):
+  (+a0, (+zh, (+vh, (+gs, (e, (o, st)))))) = h
+  %Equal.sym(Tr.Acts(), as, Tr.Join(a0, [T()]), e) : Ov.Ups(_, two, x0, u, y, w)
+  ups.add(a0, two, x0, u, zh, vh, y, w, gs, ab, st, o)
 
 # the registers keep the limit on the way
 def limit(kl: Lm.Keeps.law(), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +x0: S.Cpu, +u: Mm.Buffers, +as: Tr.Acts(), +d: Ss.Call, +m2: Words(), +s2: S.Space, +y: S.Cpu, +w: Mm.Buffers, nv: V.Never(N.Prog.blocks(g), s), bd: Bo.Bound(g, fx, s), +ey: {Gd.Fix.layout(fx) == Tn.layout() : Rt.Layout}, run: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}),
-  a: Gc.And(Nm.Fix.fine(Rd.R(fx)), Lm.At(g, fx, c, x0, u, x)), tr: Went(as, N.Prog.two(g), x0, u, y, w), b: Lm.At(g, fx, d, y, w, s2), +f: Em.First(fx, None{}, Go.Space.regs(x))) -> Em.First(fx, None{}, Go.Space.regs(s2)):
+  a: Gc.And(Gc.And(Nm.Fix.fine(Rd.R(fx)), {Ss.Call.is_good(c) == True{} : Bool}), Lm.At(g, fx, c, x0, u, x)), +pl: N.Rested(N.Prog.layout(g), None{}, 0n, 0, x), tr: Went(as, N.Prog.two(g), x0, u, y, w), +b: Lm.At(g, fx, d, y, w, s2), +f: Em.First(fx, None{}, Go.Space.regs(x))) -> Em.First(fx, None{}, Go.Space.regs(s2)):
   (+n, +r) = run
-  (+fi, +a1) = a
-  ((+ks, +t), +ho) = tr
-  Lm.keeps(kl, g, fx, s, c, x, d, s2, nv, bd, (n, (x0, (u, (as, (y, (w, (ks, ((r, (fi, ey)), (a1, ((t, ho), b)))))))))), f)
+  ((+fi, +gd), +a1) = a
+  (((+ks, +t), +la), +ho) = tr
+  Lm.keeps(kl, g, fx, s, c, x, d, s2, nv, bd, (n, (x0, (u, (as, (y, (w, (ks, ((r, ((fi, (gd, pl)), ey)), (a1, (((t, lasts(as, N.Prog.two(g), x0, u, y, w, at.above(g, fx, d, y, w, s2, b), la)), ho), b)))))))))), f)
 
 # LEMMA: behind the turn the lane is at the call d
 def lands(kl: Lm.Keeps.law(), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +x0: S.Cpu, +u: Mm.Buffers, +as: Tr.Acts(), +d: Ss.Call, +m2: Words(), +s2: S.Space, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, nv: V.Never(N.Prog.blocks(g), s), bd: Bo.Bound(g, fx, s), run: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), pr: Rd.Parts(g, fx, v), +sp: Ca.Space(g, fx, m, x, w),
@@ -297,7 +347,7 @@ def lands(kl: Lm.Keeps.law(), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call,
   (+has, (_, (+ly, _))) = pr
   (+p, (+e, (+us, (+o, (+st, +fr))))) = h
   Nw.at(g, fx, Rd.R(fx), s, m, x, d, m2, s2, y, w, [S.Lane{0n, x}], p, e, us, o, ly, w, sp, li, st, fr, cd, size,
-    limit(kl, g, fx, s, c, k, m, x, x0, u, as, d, m2, s2, y, w, nv, bd, layout.of(g, fx, v, has, ly), run, here.limit(g, fx, c, k, m, x, x0, u, he), tr, spot.limit(g, fx, x, d, m2, s2, y, w, h), first.of(N.Prog.layout(g), fx, x, space.limits(g, fx, m, x, w, sp))), spare.at(N.Prog.layout(g), N.Prog.two(g), m, x, m2, s2, w, sy, cap.like(x, s2, li), space.spare(g, fx, m, x, w, sp)))
+    limit(kl, g, fx, s, c, k, m, x, x0, u, as, d, m2, s2, y, w, nv, bd, layout.of(g, fx, v, has, ly), run, here.limit(g, fx, c, k, m, x, x0, u, he), space.rested(g, fx, m, x, w, sp), tr, spot.limit(g, fx, x, d, m2, s2, y, w, h), first.of(N.Prog.layout(g), fx, x, space.limits(g, fx, m, x, w, sp))), spare.at(N.Prog.layout(g), N.Prog.two(g), m, x, m2, s2, w, sy, cap.like(x, s2, li), space.spare(g, fx, m, x, w, sp)))
 
 # At a place, in one shape: the call d is one of the run
 def Lands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +m: Words(), +x: S.Space, +y: S.Cpu, +w: Mm.Buffers) -> Data:
@@ -444,7 +494,7 @@ def steps(kl: Lm.Keeps.law(), pa: Past.law(), +g: N.Prog, +fx: Ss.Fix, +s: Fl.St
     case Inr{Tuple{+k, Tuple{+x0, Tuple{+u, Tuple{+as, Tuple{+la, Tuple{_, Inl{p}}}}}}}}:
       pa(g)(fx)(s)(c)(k)(m)(x)(hs)(z)(v)(vs)(i)(nv)(fw)(ho)(pl)(sd)(z0)(rn)(p)
     case Inr{Tuple{+k, Tuple{+x0, Tuple{+u, Tuple{+as, Tuple{+la, Tuple{Tuple{+he, Tuple{_, Tuple{+inn, +kn}}}, Inr{Tuple{+p, Tuple{+y, Tuple{+w, Tuple{+gs, Tuple{Tuple{Tuple{+st, +ab}, +wi}, Tuple{+more, Tuple{+says, a}}}}}}}}}}}}}}}:
-      after(kl, g, fx, s, c, k, m, x, hs, x0, u, as, i, vs, z, v, y, w, p, more, la, gs, nv, bd, fw, ho, pl, sd, z0, rn, same.of(g, fx, la, x0, u, as, z, v, hs, kn), he, ab, wi, (Rd.track.snoc(as, N.Prog.two(g), x0, u, z, v, hs, y, w, gs, Tr.in.track(as, g, x0, u, z, v, hs, inn), st),
+      after(kl, g, fx, s, c, k, m, x, hs, x0, u, as, i, vs, z, v, y, w, p, more, la, gs, nv, bd, fw, ho, pl, sd, z0, rn, same.of(g, fx, la, x0, u, as, z, v, hs, kn), he, ab, wi, ((Rd.track.snoc(as, N.Prog.two(g), x0, u, z, v, hs, y, w, gs, Tr.in.track(as, g, x0, u, z, v, hs, inn), st), (as, (z, (v, (gs, ({==}, (Ov.ups.in(as, g, x0, u, z, v, hs, inn), st))))))),
         Hg.snoc(as, False{}, 0n, N.Prog.two(g), x0, u, z, v, hs, y, w, gs, Tr.in.track(as, g, x0, u, z, v, hs, inn), st, Unit{}, Rd.hosted(la, g, Rd.R(fx), x0, u, as, z, v, hs, kn))), st, says, a)
 
 # LAW. r1, r2: Road.law of ./lanes_road.bend, which ./lanes_road_law.bend proves from Turns.law

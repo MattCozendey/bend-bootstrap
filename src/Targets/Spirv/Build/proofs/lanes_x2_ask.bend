@@ -114,10 +114,11 @@ def Says.law() -> Type:
 # The module of many lanes comes next
 # -----------------------------------
 
+# ds: what the last dispatch of this hop leaves. The next one finds On.Fresh, and a place of the first lane asks for just these buffers (X.Heard)
 def Change.law() -> Type:
-  @+z: X.Fixed -> @+c: Maybe<&2, Nat> -> @+p: Nat -> @+o: Br.Says -> @+s: Fl.Step -> @+xs: X.Bs() -> @+qs: X.Bs() -> @+left: Maybe<&2, Nat> -> @+bs: Mm.Buffers -> @+m: Mm.Buffers -> X.Fixed.fine(z) -> Says.at(z, c, o, s, xs, qs, left) -> X.Coded(z, m) -> Pg.Fine(m, X.Fixed.most(z)) ->
-    Alike(Mm.Buffers.settle(bs), m) -> X.Middle(True{}, True{}, c, p, z, o, s, xs, m) ->
-      Sigma<X.Pos, v => Gc.And({X.Pos.left(v) == left : Maybe<&2, Nat>}, Gc.And({X.Pos.xs(v) == xs : X.Bs()}, Gc.And({X.Pos.qs(v) == qs : X.Bs()}, L.Kept(z, Mm.Buffers.settle(bs))))) & X.Held(True{}, z, v, bs)>
+  @+z: X.Fixed -> @+c: Maybe<&2, Nat> -> @+p: Nat -> @+o: Br.Says -> @+s: Fl.Step -> @+xs: X.Bs() -> @+qs: X.Bs() -> @+left: Maybe<&2, Nat> -> @+ds: Mm.Buffers -> @+n: Nat -> @+m: Mm.Buffers -> X.Fixed.fine(z) -> Says.at(z, c, o, s, xs, qs, left) -> X.Coded(z, m) -> Pg.Fine(m, X.Fixed.most(z)) ->
+    Alike(Mm.Buffers.settle(On.Fresh(ds, n)), m) -> X.Middle(True{}, True{}, c, p, z, o, s, xs, m) ->
+      Sigma<X.Pos, v => Gc.And({X.Pos.left(v) == left : Maybe<&2, Nat>}, Gc.And({X.Pos.xs(v) == xs : X.Bs()}, Gc.And({X.Pos.qs(v) == qs : X.Bs()}, L.Kept(z, Mm.Buffers.settle(On.Fresh(ds, n)))))) & X.Held(True{}, z, v, On.Fresh(ds, n))>
 
 # The machine alone
 # -----------------
@@ -227,7 +228,7 @@ def named(change: Change.law(), starts: Starts.law(), module: L.Module.law(), +z
       stays(z, c, o, s, odd, e, w0, left, w, el, few, fi, order, ts, gs, xs, qs, ds, gr, b, m, n1, hs, cd, cm, sa, one, lk, starts(z)(order)(ts)(gs)(xs)(qs)(ds)(fi)(b)(m)(lk)(one), x)
     case Inr{Tuple{+eb, al}}:
       +t = Sv.Spirv.turn(ts)
-      changed(module, z, left, w, el, fi, order, ts, gs, xs, qs, ds, gr, change(z)(c)(X.Less(X.Way.steps(hs), n1))(o)(s)(xs)(qs)(left)(On.Fresh(ds, t))(Md.Ready(m, t))(fi)(sa)(Wo.coded(z, m, t, cd))(Pg.ready(m, t, X.Fixed.most(z), fine.of(z, c, n1, hs, True{}, xs, qs, m, fi, cm)))(al)((%eb : X.Middle(True{}, _, c, X.Less(X.Way.steps(hs), n1), z, o, s, xs, Md.Ready(m, t)); x(t))))
+      changed(module, z, left, w, el, fi, order, ts, gs, xs, qs, ds, gr, change(z)(c)(X.Less(X.Way.steps(hs), n1))(o)(s)(xs)(qs)(left)(ds)(t)(Md.Ready(m, t))(fi)(sa)(Wo.coded(z, m, t, cd))(Pg.ready(m, t, X.Fixed.most(z), fine.of(z, c, n1, hs, True{}, xs, qs, m, fi, cm)))(al)((%eb : X.Middle(True{}, _, c, X.Less(X.Way.steps(hs), n1), z, o, s, xs, Md.Ready(m, t)); x(t))))
 
 def goes(change: Change.law(), starts: Starts.law(), codes: Codes.law(), says: Says.law(), module: L.Module.law(), +z: X.Fixed, +c: Maybe<&2, Nat>, +o: Br.Says, +s: Fl.Step, +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +few: Gc.And(S.Yes(U32.is_lt(U32.inc(e), 4294967294)), X.Lanes.fine(w0)), +fi: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +xs: X.Bs(), +qs: X.Bs(), +m: Mm.Buffers, +n1: Nat, +hs: X.Hops(), +cd: X.Coded(z, m), +cm: X.Came(False{}, c, n1, hs, z, xs, qs, m), +sa: Says.at(z, c, o, s, xs, qs, left),
   +q: X.Asking, +ds1: Mm.Buffers, +m1: Mm.Buffers, +gs1: X.Grows(), +xs1: X.Bs(), +qs1: X.Bs(), +b1: Bool, +es: {Sv.Spirv.control(m, 0) == X.Asking.status(q) : U32}, +et: {X.Served(q, m, xs, qs, X.Fixed.most(z)) == Some{X.Told{m1, xs1, qs1}} : Maybe<&2, X.Told>}, +g1: X.Grants(X.Run.free(X.Fixed.run(z)), gs1), +g2: X.Grants(X.Run.free(X.Fixed.run(z)), X.Asking.grows(q, Nil{})), nm: Names(b1, ds1, ts, m1),
