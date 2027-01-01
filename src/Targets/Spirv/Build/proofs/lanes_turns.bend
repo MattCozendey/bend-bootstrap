@@ -116,9 +116,26 @@ def Stands(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffe
   Hp.Ex(Nt.Wd, w => Gc.And({N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, Gc.And(Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Words.at(g, z, v, ws)), Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, s, p), Gc.And(Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs),
     Gc.And(Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws), Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Prog.has(g, x, v), Gc.And(Engine.is(l, p, v, e), Fits(l, g, p, v, S.Cells.mem(cs)))))))))))
 
-# c is no function with a mark, and no scan is open: as Fresh of ./lanes_ways.bend, for the function of a call
+# Flow stops at s with no value
+def Is.stuck(s: Fl.Step) -> Bool:
+  match s:
+    case Fl.Step.stuck{}:
+      True{}
+    case _:
+      False{}
+
+# THERE: the function of the call c takes as many words as c has. Flow is stuck where a function gets its argument in the other way (Fl.Way.fun), and its code in Native takes another number of words: the jump stops with a 6, so no lane is at such a call.
+# A call of the runtime has always its function
+def There(+bs: S.Blocks(), c: Ss.Call) -> Data:
+  match c:
+    case Ss.Call.block{+f, +w, +vs, +fs}:
+      {Is.stuck(Ss.Call.step(bs, Ss.Call.block{f, w, vs, fs})) == False{} : Bool}
+    case _:
+      Unit
+
+# c is no function with a mark, it is there, and no scan is open: as Fresh of ./lanes_ways.bend, for the function of a call
 def Fresh(+g: N.Prog, +c: Ss.Call, +v: Mm.Buffers) -> Data:
-  Gc.And({Ly.Fn.is_bulk(Ss.Call.fn(c)) == False{} : Bool}, N.Scan.none(v, N.Prog.two(g)))
+  Gc.And(Gc.And({Ly.Fn.is_bulk(Ss.Call.fn(c)) == False{} : Bool}, There(N.Prog.blocks(g), c)), N.Scan.none(v, N.Prog.two(g)))
 
 # The next call, in Native
 # ------------------------
@@ -402,29 +419,15 @@ def Quits.near(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.B
   @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+r: Nt.Res -> {r == Ss.Go.run(n, o, ws, Bl.Lane.state(p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks))), Bl.Lane.fs(x)) : Nt.Res} -> Next.end(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) ->
     Near.end(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) -> Ends.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) -> {Sy.Shut(ps, q) == True{} : Bool} -> Qt.Is.end(r, l) -> Qt.End.arrays(l, S.Cells.mem(cs), r) -> Ends(True{}, True{}, q, ps, g, x, l, c, z, v, cs, s, p, zs, o, as, Some{r})
 
-# the run has made an array at its end r
-def Made(+m: Bl.Words(), r: Nt.Res) -> Type:
-  match r:
-    case Nt.Res.ret{_, Nt.State{+k, _, _, _, _}}:
-      {Nt.Mem.get(k, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd} -> Empty
-    case _:
-      Empty
-
-# A HELPER that comes neither to the next call nor to an end of Quits.all: the nearest call d, or the end r, has an array that the run made. Then the machine comes to where a helper gives up
+# A HELPER: on the way to the nearest call d, or to the end r, it may come to an instruction of an array first, and there it gives up. Which of the two it is, the code on the way says: nothing is asked of the arrays in k or in r
 def Helper.calls(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>) -> Type:
   @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+d: Ss.Call -> @+j: Nat -> @+o2: Ss.Go -> @+vs: Bl.Words() -> @+k: Ss.Here -> @+i: Nat -> Gc.Lt(0n, l) -> Gc.Lt(j, n) -> Bl.Calls.at(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), zs, d, j, o2, vs, k, i, n, o, ws) ->
     Next.call(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, d, j, o2, vs, k) -> Near.call(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, j, o2, vs, k) ->
-    Goes.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, j, o2, vs, k) -> {Sy.Shut(ps, q) == True{} : Bool} -> (Bl.Same.arrays(l, Bl.Space.here(s, S.Cells.mem(cs), e), k) -> Empty) -> Ends(True{}, True{}, q, ps, g, x, l, c, z, v, cs, s, p, zs, o, as, None{})
+    Goes.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, j, o2, vs, k) -> {Sy.Shut(ps, q) == True{} : Bool} -> Gc.Alt(Arrives(True{}, True{}, q, ps, g, x, l, z, v, cs, s, p, zs, i, c, o, as, d, vs, k), Ends(True{}, True{}, q, ps, g, x, l, c, z, v, cs, s, p, zs, o, as, None{}))
 
 def Helper.ends(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>) -> Type:
   @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+r: Nt.Res -> Gc.Lt(0n, l) -> {r == Ss.Go.run(n, o, ws, Bl.Lane.state(p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks))), Bl.Lane.fs(x)) : Nt.Res} -> Next.end(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) ->
-    Near.end(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) -> Ends.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) -> {Sy.Shut(ps, q) == True{} : Bool} -> Made(S.Cells.mem(cs), r) -> Ends(True{}, True{}, q, ps, g, x, l, c, z, v, cs, s, p, zs, o, as, None{})
-
-# A TRAP of a helper: the machine says 6, or the helper gave up before, at an array
-def Helper.traps(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>) -> Type:
-  @+q: Ck.Rule -> @+ps: Bl.Spots() -> Gc.Lt(0n, l) -> {Nt.Res.trap{} == Ss.Go.run(n, o, ws, Bl.Lane.state(p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks))), Bl.Lane.fs(x)) : Nt.Res} -> Next.end(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, Nt.Res.trap{}) ->
-    Near.end(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, Nt.Res.trap{}) -> Ends.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, Nt.Res.trap{}) -> {Sy.Shut(ps, q) == True{} : Bool} ->
-    Gc.Alt(Ends(True{}, True{}, q, ps, g, x, l, c, z, v, cs, s, p, zs, o, as, Some{Nt.Res.trap{}}), Ends(True{}, True{}, q, ps, g, x, l, c, z, v, cs, s, p, zs, o, as, None{}))
+    Near.end(x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) -> Ends.kept(q, x, p, Bl.Space.here(s, S.Cells.mem(cs), Eng.with(e, oks)), n, o, ws, r) -> {Sy.Shut(ps, q) == True{} : Bool} -> Qt.Is.end(r, 0n) -> Gc.Alt(Ends(True{}, True{}, q, ps, g, x, l, c, z, v, cs, s, p, zs, o, as, Some{r}), Ends(True{}, True{}, q, ps, g, x, l, c, z, v, cs, s, p, zs, o, as, None{}))
 
 # ALL PREMISES of the law, as one thing
 def Given(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs()) -> Data:
@@ -435,4 +438,4 @@ def Given(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffer
 def Turns.law() -> Type:
   @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+n: Nat ->
     @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) ->
-      Sigma<&2, &1, List<&2, Bool>, oks => Comes.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Nexts.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Ends.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Quits.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Helper.calls(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Helper.traps(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Nexts.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks))))))))>
+      Sigma<&2, &1, List<&2, Bool>, oks => Comes.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Nexts.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Ends.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Quits.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Helper.calls(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Nexts.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks)))))))>
