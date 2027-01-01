@@ -1347,6 +1347,13 @@ V8 Engine.is of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Given of Tur
     Why  A turn that asks for pages writes this word (Asked of Machine/group.bend). B.Turned of lanes_boots.bend asks for the word behind such a turn (Asks.open) and for Touching, which did not allow the write. So no Turned with the status 4 existed, and Done.law was false for each program that asks for memory.
     Counterexample  By reading, no closed term.
     Who shows it  The word is in the part of the deal that the first lane has alone (C.Links): `free` of the same file shows it as before. No user of Link.free reads the list.
+
+ T16 Plain of src/Targets/Spirv/Build/proofs/lanes_done_parts.bend (inner; a part of what the four open part laws give): MORE IS SAID.
+    old  the second side: the last word that the turn gives to the function is no frame
+    new  also: the instruction is no goto with two values (66) whose first high word is 1920
+    Why  Such a goto at the depth 1 is the return of a collection. In the module of many lanes Before of Machine/group.bend then runs Collected, which counts for the next slices and writes a word. The turn is not the plain one of the machine.
+    Counterexample  By reading, no closed term. No file made the second side yet.
+    Who shows it  The four part laws (open).
 V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law and Road.law in the conclusion, and Arrived of lanes_meets.bend, so First.law there (J54, asked by joins): THE LAWS SAY MORE.
    old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
    new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
