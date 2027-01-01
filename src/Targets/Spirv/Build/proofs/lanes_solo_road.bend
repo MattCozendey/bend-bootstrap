@@ -204,7 +204,7 @@ def stood.here(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m:
   Mt.Here(g, R(fx), 0n, Sb.Pose(c, k, m, x), x0, u, B.One(m, x)):
   match h:
     case Inl{w}:
-      never(Mt.Here(g, R(fx), 0n, Sb.Pose(c, k, m, x), x0, u, B.One(m, x)), R(fx), N.Prog.blocks(g), s, c, e, nv, r, w)
+      never(Mt.Here(g, R(fx), 0n, Sb.Pose(c, k, m, x), x0, u, B.One(m, x)), R(fx), N.Prog.blocks(g), s, c, e, nv, r, Mt.near.ends(R(fx), Sb.Pose(c, k, m, x), w))
     case Inr{h}:
       h
 
@@ -236,7 +236,7 @@ def Steps(+g: N.Prog, +fx: Ss.Fix, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N
 def seen.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +xs: S.Space, +la: Bool, +cs: S.Cells, +z: S.Cpu, +v: Mm.Buffers, +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, nv: V.Never(N.Prog.blocks(g), s), r: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), h: Sees(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v)) -> Seen(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v):
   match h:
     case Inl{w}:
-      never(Seen(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v), x, N.Prog.blocks(g), s, c, e, nv, r, w)
+      never(Seen(la, g, x, Sb.Pose(c, k, m, xs), cs, z, v), x, N.Prog.blocks(g), s, c, e, nv, r, Mt.near.ends(x, Sb.Pose(c, k, m, xs), w))
     case Inr{h}:
       h
 
