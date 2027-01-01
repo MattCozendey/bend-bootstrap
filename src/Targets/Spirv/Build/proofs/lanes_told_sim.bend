@@ -113,9 +113,9 @@ def memory(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(two, v, u)) -> {Mm.
     case Tuple{_, Tuple{e, _}}:
       e
 
-def low.of(+two: Nat, +p: Nat, +h: Gc.Le(1n+p, 64n)) -> {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}:
+def low.of(+two: Nat, +p: Nat, +h: Gc.Le(1n+p, 66n)) -> {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}:
   +z = Sl.Slice.links(two)
-  %Equal.sym(Nat, Nat.sub(p, z), 0n, L.low(p, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), K.le.trans(1n+p, 64n, z, h, {==})))) : {Is.link(_) == False{} : Bool}
+  %Equal.sym(Nat, Nat.sub(p, z), 0n, L.low(p, z, K.le.trans(p, 1n+p, z, K.le.succ(p, p, K.le.refl(p)), K.le.trans(1n+p, 66n, z, h, {==})))) : {Is.link(_) == False{} : Bool}
   {==}
 
 # the first n words, from the word 0 on
@@ -124,7 +124,7 @@ def firsts(n: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u)
     case 0n _:
       Unit{}
     case 1n++p +hn:
-      (same(two, v, u, p, Q.first.lt(two, p, K.le.trans(1n+p, 64n, 128n, hn, {==})), low.of(two, p, hn), s), firsts(p, two, v, u, s, K.le.trans(p, 1n+p, 64n, K.le.succ(p, p, K.le.refl(p)), hn)))
+      (same(two, v, u, p, Q.first.lt(two, p, K.le.trans(1n+p, 64n, 128n, hn, {==})), low.of(two, p, K.le.trans(1n+p, 64n, 66n, hn, {==})), s), firsts(p, two, v, u, s, K.le.trans(p, 1n+p, 64n, K.le.succ(p, p, K.le.refl(p)), hn)))
 
 def status(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u)) -> Q.Status(v, u, 0n):
   Inl{firsts(5n, two, v, u, s, {==})}
@@ -246,12 +246,19 @@ def join.now(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +c: Ss.Call, +own: Bool,
     case Inr{Tuple{x, y}}:
       Inr{(link(two, v, u, 21n, 0, s, {==}, {==}, x), y)}
 
+def given(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +es: List<&2, S.Entry>, +s: Sim(two, v, u), h: N.Join.given(v, two, es)) -> N.Join.given(u, two, es):
+  match h:
+    case Inl{x}:
+      Inl{link(two, v, u, 21n, 0, s, {==}, {==}, x)}
+    case Inr{y}:
+      Inr{y}
+
 def task.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: L.Entries(), +xs: List<&2, S.Noted>, +ys: N.Halfs(), +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, cs: S.Cells, +p: S.Space, +s: Sim(two, v, u), h: N.Task.words(own, c, w, es, xs, ys, v, two, cs, p)) -> N.Task.words(own, c, w, es, xs, ys, u, two, cs, p):
   match cs h:
-    case S.Cells{+m, +shown, _, _} Tuple{+x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{x5, x6}}}}}:
+    case S.Cells{+m, +shown, _, _} Tuple{+x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{Tuple{x5, y5}, x6}}}}}:
       (entries.count(two, v, u, S.Own.count(own), es, s, x1), (link(two, v, u, 20n, Gr.U(Nat.add(N.Task.count(own, es, xs), List.length(&2, N.Half, ys))), s, {==}, {==}, x2), (own.at(own, two, v, u, s, x3),
         (offers.at(es, S.Own.count(own), two, v, u, s, L.entries.count.eight(v, two, S.Own.count(own), es, x1), x4),
-          (join.now(two, v, u, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), s, x5), x6)))))
+          ((join.now(two, v, u, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), s, x5), given(two, v, u, es, s, y5)), x6)))))
 
 def place(own: Maybe<&2, S.Own>, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u), h: N.Own.place(own, v, two)) -> N.Own.place(own, u, two):
   match own h:

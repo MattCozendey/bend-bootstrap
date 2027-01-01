@@ -255,7 +255,7 @@ def Echo.of(+t: N.Turn, +o: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +no
 
 # Re.Own.lane, of the same
 def Own.of(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ow: Ns(), +op: Ns(), +wa: Ns(), +busy: Bool, +said: Ns(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
-  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
+  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Helper(N.Prog.nums(g), v))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
     Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), Gc.And(N.Full.right(N.Prog.two(g), v), Gc.And(Echo.of(t, o, N.Prog.two(g), v, bs, N.Cells.notes(cs), ow, op, wa, said),
       Gc.And(Gc.Alt(S.Yes(busy), N.Lane.free(N.Prog.two(g), v, bs, N.Cells.notes(cs), ow, wa, said)), N.Piece.now(g, e, l, cs, bs, v, p, n, c, busy))))))))
 

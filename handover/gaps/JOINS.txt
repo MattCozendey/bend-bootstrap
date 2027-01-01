@@ -1,0 +1,57 @@
+JOINS: the kinds joins, pops, skips, and Odd.law of them (1 January)
+====================================================================
+P = src/Targets/Spirv/Build/proofs. The laws are written whole in lanes_joins_top.bend, lanes_behind_own.bend (Ends.law), lanes_behind_fewer.bend and lanes_behind_less.bend (Less.law); lanes_behind_under.bend (Under).
+
+NEW CLAUSES
+-----------
+
+1 WANTED OFFERS ARE NOT DROPPED
+  LAW     After.law of lanes_ended_law.bend (way `ended`, main). Found at pops, skips, lates, says: their Drop writes this word, and no text says what it means.
+  TEXT    lanes_now.bend, in Others.now.far, beside Records.quiet:
+            def Needed.now(ids: List<&2, Nat>, +bs: Mm.Buffers) -> Data:
+              match ids:
+                case Nil{}:
+                  Unit
+                case Con{+id, rest}:
+                  Gc.And(Gc.And(S.Note.is(bs, id, 9, 0), S.Note.is(bs, id, 10, 0)), Needed.now(rest, bs))
+          and in Others.now.far: Gc.And(Records.quiet(..), Needed.now(S.Tasks.wants(All.tasks(a)), bs)) in place of Records.quiet(..).
+  WHY     The old text allows a state where a task waits for the offer id, a lane works for id, and the word 9 (or 10) of its record is 1. That lane takes the way `ended` and its task goes. Then id is an open offer, nobody has it, no value is there,
+          and no board shows it to a lane: Opens.now and Echo.now are false behind the pass. The lanes_now text names the words 2, 3, 6, 7, 8 of a record, never 9 and 10. Read in the texts, not run as a state in the solver.
+  TRUE    Only Drop of Machine/group.bend writes 1 there, for an entry that Pop, Drops or Back forgets in the same turn: so its id is no longer in Tasks.wants, and All.once says that no other task wants it. A new record gets 0 in both words
+          (the line with Rec.put(a, K(9), K(0), Rec.put(a, K(10), K(0)). No other place of Machine/group.bend names the two words.
+  MAKERS  whoever shows Others.now.far. Easy when ids go away or stay (a sublist, and the two words are not written). To show: where a record is made (the two words get 0), and where Drop runs (pops, skips, lates, and the ways of says and adopts that forget entries).
+
+2 A LANE WITH JOIN 1 IS NOT ABOVE ITS LAST ENTRY (31, done)
+  LAW     Open.law(skips). The same for beside, gets and the turns of halts with Join 1 (Joined.law of lanes_halts_open.bend).
+  TEXT    lanes_behind_goes.bend: Leads.law and Free.law say Un.Under(own, c, es) in place of Me2.Low(own, es, Bl.Call.below(c)). Under (lanes_behind_under.bend): Low, or Entering of lanes_leaves_open.bend: the lane enters the frame of its last
+          entry, which is a given offer, and the entries before it are below this frame. LEMMA led and LEMMA goes of the walk take Under too. Go.above makes the result of Leads.law from Low.
+  WHY     With Join 1 the lane enters the frame of its last entry (N.Join.now), so the entry is one frame deeper than what is below the call: Low is false, and Leads.law(skips) with it. Free.law said nothing for these turns.
+  TRUE    No change of the state or the program. Low serves only to refute a wrong block, and LEAVES has the same for Entering (lanes_leaves_near.bend, LEMMA none). The last entry is given by number 5.
+  MAKERS  Free.law: WATCHED. skips: here. beside: BEHIND2.
+
+TAKEN FROM THE LIST OF THE ROUND
+--------------------------------
+  20  Watch is the low half of the last watched frame: needed for joins, pops, skips (KL == Watch has to say which frame gets the value). With no entry Watch is 0xffffffff, and no frame has this word.
+  5   word 21 is 0, or Last.given(es): a turn of joins keeps it: it sets Join with the phase 1, and then the last entry is an offer with the number 1, that is given. pops ends with Join 0. skips ends with Join 0, or as joins does.
+  1   n + (length of ys) <= 24: no turn of the three kinds notes a frame, so it stays.
+
+CHECKED, AND NO GAP
+-------------------
+  A helper that has still to enter an offer which its maker forgets in the same dispatch: Task.due has its task before the first lane begins, so the entry may go.
+  Opens.now, Records.quiet, Flags.now, Fresh.now and Ready.now: the turn only takes ids away.
+  Tasked of lanes_stay_kind.bend allows fewer entries (LEMMA tasked of lanes_behind_fewer.bend). No kind of the three takes a piece (gone is Nil): the records stay in the notes.
+  S.Call.is_own(own, e) is False behind joins and pops: the frames of the own offer's call beside are one more than those of the offer, and each entry is above them.
+
+PREMISES OTHER
+--------------
+  Next.law, Meets.law (inside, turns)   Free.law (WATCHED)   Trap.law and Halt.law of the three kinds (BEHIND)   Limits.law, and count(trees of the call) <= top (LIMIT)   Halts.at, Wants.at, Shows.at (HALTS, WANTS, room)
+  Late.law of lanes_behind_late.bend (BEHIND)   for skips where the value is the own work's: the parts of says and adopts
+
+PREMISES MINE
+-------------
+  joins  Puts.law: the run, the words of the slice and the variables behind it are shown (lanes_puts_*.bend). Left: the entries (ns and ys are Nil, the count is that of the offers), Named, Joins, Alone, and the join of the parts.
+         Gathers.law: a turn in the middle of a walk is no such jump.
+  pops   Less.law of lanes_behind_less.bend with the entries without the last one. Odd.law.
+  skips  Leads.law with Under, Heads.law, Rest.law (the turns whose jump is not Firm), Ends.law (Back forgets the entry, then it is as joins, pops, a plain call, or says), Odd.law.
+
+CLOSED WHEN THESE HOLD: 3, Turn.law of joins, pops and skips.

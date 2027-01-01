@@ -57,6 +57,7 @@ import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
 import ./lanes_memory.bend as Em
 import ./lanes_holds.bend as Ho
 import ./lanes_state.bend as S
+import ./lanes_sole.bend as Ow
 import ./lanes_apart.bend as Ap
 import ./lanes_clean_code.bend as Cc
 import ./lanes_fresh_code.bend as Fc
@@ -158,23 +159,33 @@ def Said.now(t: Turn, +o: Nat, cs: S.Cells, +bs: Mm.Buffers, x: S.Said) -> Data:
     case Turn{+g, _, _, +r, +e, _} S.Cells{+m, +shown, _, _} S.Said{+id, _, +y}:
       Gc.And(Word.comes(bs, Prog.two(g), e, o, id, U32.add(2, r), 2), Gc.And(Word.comes(bs, Prog.two(g), e, 0n, id, U32.add(2, Other(r)), 2), S.Holds.shown(m, shown, Re.Tree.of(y), Nat.add(2n, id))))
 
-def Saids.now(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+def Saids.each(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   match ss:
     case Nil{}:
       Unit
     case Con{x, rest}:
-      Gc.And(Said.now(t, o, cs, bs, x), Saids.now(rest, t, o, cs, bs))
+      Gc.And(Said.now(t, o, cs, bs, x), Saids.each(rest, t, o, cs, bs))
+
+# the values, and no two lanes owe a half of the same record (./lanes_sole.bend)
+def Saids.now(+ss: List<&2, S.Said>, t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+  match t:
+    case Turn{+g, +q, +s, +r, +e, +w}:
+      Gc.And(Ow.Sole(bs, Prog.two(g), e), Saids.each(ss, Turn{g, q, s, r, e, w}, o, cs, bs))
 
 def Record.quiet(+bs: Mm.Buffers, +id: Nat) -> Data:
   Gc.And(Word.quiet(bs, id, 2), Word.quiet(bs, id, 3))
 
-# each number of ids has a value among those of vs, or its record says that it has none
+# the words 9 and 10 say that nobody needs the value (Drop of ../../Machine/group.bend)
+def Record.needed(+bs: Mm.Buffers, +id: Nat) -> Data:
+  Gc.And(S.Note.is(bs, id, 9, 0), S.Note.is(bs, id, 10, 0))
+
+# each number of ids has a value among those of vs, or its record says that it has none. Somebody needs the value
 def Records.quiet(ids: List<&2, Nat>, +vs: List<&2, Nat>, +bs: Mm.Buffers) -> Data:
   match ids:
     case Nil{}:
       Unit
     case Con{+id, rest}:
-      Gc.And(Gc.Alt(S.Yes(S.Nats.has(vs, id)), Record.quiet(bs, id)), Records.quiet(rest, vs, bs))
+      Gc.And(Gc.And(Gc.Alt(S.Yes(S.Nats.has(vs, id)), Record.quiet(bs, id)), Record.needed(bs, id)), Records.quiet(rest, vs, bs))
 
 # Turns, and what the host says between two of them
 # -------------------------------------------------
@@ -735,7 +746,7 @@ def Notes.put(ys: Halfs(), +n: Nat, +s: S.Space, u: Mm.Buffers) -> Maybe<&2, Mm.
 
 # The last word of the list is none of them: the start of each dispatch writes what is there already (Cap.now of ./lanes_sees.bend)
 def Notes.kept(+ys: Halfs(), +n: Nat, +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers) -> Data:
-  {Notes.put(ys, n, s, u) == Some{t} : Maybe<&2, Mm.Buffers>}
+  Gc.And({Notes.put(ys, n, s, u) == Some{t} : Maybe<&2, Mm.Buffers>}, Gc.Le(Nat.add(n, List.length(&2, Half, ys)), 24n))
 
 # how many frames the lane watched at the call: the one of its own work, the offers, and those that it noted
 def Task.count(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>) -> Nat:
@@ -795,6 +806,28 @@ def Room.now(+m: List<&2, Nt.Wd>, +s: S.Space, +n: Nat) -> Data:
 def Room.keeps(+m: List<&2, Nt.Wd>, +s: S.Space, +x: Nat) -> Data:
   {Nt.Mem.get(m, S.Space.watch(s, 958n)) == Nt.Wd.num{x} : Nt.Wd}
 
+# the phase of the last entry
+def Entry.phase(e: S.Entry) -> S.Phase:
+  match e:
+    case S.Entry{_, _, p, _}:
+      p
+    case S.Entry.closed{_, _}:
+      S.Phase.open{}
+
+def Entries.phase(es: List<&2, S.Entry>, d: S.Phase) -> S.Phase:
+  match es:
+    case Nil{}:
+      d
+    case Con{e, rest}:
+      Entries.phase(rest, Entry.phase(e))
+
+def Last.given(+es: List<&2, S.Entry>) -> Data:
+  {Entries.phase(es, S.Phase.given{}) == S.Phase.given{} : S.Phase}
+
+# The next jump is the call beside only for the own work of the lane, or for an offer that another lane has. For an offer whose call beside the lane runs itself (the phase self), a value that comes to the frame does not set the word 21
+def Join.given(+v: Mm.Buffers, +two: Nat, +es: List<&2, S.Entry>) -> Data:
+  Gc.Alt(S.Link.is(v, two, 21, 0), Last.given(es))
+
 # as S.Task.words: what the task watches, and the words of its slice. ys: what it noted since the call. The count in the list is that at the call
 def Task.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +ys: Halfs(), +v: Mm.Buffers, +two: Nat, cs: S.Cells, +s: S.Space) -> Data:
   match cs:
@@ -802,7 +835,7 @@ def Task.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: List<&2, S.E
       +n = Task.count(own, es, xs)
       +fs = S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs)))
       Gc.And(Entries.count(v, two, S.Own.count(own), es), Gc.And(S.Link.is(v, two, 20, Gr.U(Nat.add(n, List.length(&2, Half, ys)))), Gc.And(S.Own.at(own, v, two), Gc.And(S.Offers.at(es, v, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own))))),
-        Gc.And(Join.now(v, two, c, S.Call.is_own(own, c), fs), Gc.And(Room.now(m, s, n), Watched.at(fs, m, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c)))))))))
+        Gc.And(Gc.And(Join.now(v, two, c, S.Call.is_own(own, c), fs), Join.given(v, two, es)), Gc.And(Room.now(m, s, n), Watched.at(fs, m, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c)))))))))
 
 # A task that waits: it gave all its offers, and the last frame that it watches is the one below the call beside, which c, the start of this call, has
 def Waits.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: List<&2, S.Entry>, +gs: S.Frames(), cs: S.Cells, +s: S.Space) -> Data:
@@ -1457,7 +1490,7 @@ def Lanes.now(k: Nat, +t: Turn, +g: Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task
     case 0n:
       Unit
     case 1n++l:
-      Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, Prog.two(g), v), Gc.And(Status.right(v), Fc.Blank(Prog.nums(g), v, Nt.Wd.raw{Nil{}}))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(Made.before(v, Prog.two(g), e), Piece.free(l, cs, p, n, c))),
+      Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, Prog.two(g), v), Gc.And(Status.right(v), Fc.Helper(Prog.nums(g), v))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(Made.before(v, Prog.two(g), e), Piece.free(l, cs, p, n, c))),
         Gc.And(S.Link.is(v, Prog.two(g), G.At.epoch(), e), Lane.has(t, g, e, o, ts, said, cs, bs, v, p, n, c, l))))), Lanes.now(l, t, g, e, o, ts, said, cs, bs, p, n, c))
 
 # The boards
@@ -2002,12 +2035,13 @@ def Halted.memory(g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +ws
 # the machine is at the collection for the function of the call c, as Collect of ../../Machine/group.bend leaves it: behind the words of the call is the function, as a place of the runtime
 def Halted.at(g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, x: S.Cpu, +v: Mm.Buffers, +ps: List<&2, Gc.Spot>) -> Data:
   match g x:
-    case Prog{+bs, +n, +y, +top, +two, +ms} S.Cpu{+pc, +fp, +alt, +sp, _}:
+    case Prog{+bs, +n, +y, +top, +two, +ms} S.Cpu{+pc, +fp, +alt, +sp, +acc}:
       Hp.Ex(Bool, bank => Hp.Ex(U32, at => Hp.Ex(U32, tb => Hp.Ex(U32, i => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(List<&2, Nt.Wd>, m =>
         Gc.And(Gc.And({sp == 1 : U32}, Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, {alt == Gr.U(Fr.Alt(1n, top, bank)) : U32})),
+          Gc.And(Gc.And({acc == 4294967295 : U32}, Calm(v)),
           Gc.And(Lr.Place.at(n, Ss.Call.fn(c), at), Gc.And(Gc.And({Me.Read(v, 3, 1) == Some{tb} : Maybe<&2, U32>}, Gc.And({Me.Read(v, 3, U32.add(tb, Gr.U(1n+List.length(&2, Nt.Wd, ws)))) == Some{i} : Maybe<&2, U32>}, {pc == U32.inc(i) : U32})),
             Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(W.Holds(v, 0, Ls.At(Nat.add(Fr.Fp(1n, top, bank), List.length(&2, Nt.Wd, ws))), 0, 0), Gc.And(W.Holds(v, 0, Ls.At(Nat.add(Fr.Fp(1n, top, bank), 1n+List.length(&2, Nt.Wd, ws))), at, 1920),
-              Gc.And(Lw.Words(m, n, ms, v, 1, 0n), Halted.memory(Prog{bs, n, y, top, two, ms}, q, c, ck, ws, m, v, ps))))))))))))))
+              Gc.And(Lw.Words(m, n, ms, v, 1, 0n), Halted.memory(Prog{bs, n, y, top, two, ms}, q, c, ck, ws, m, v, ps)))))))))))))))
 
 # In the dispatch in which the first lane starts the stop, the other lanes go on and write cells of their own. The first lane takes no turn of the stop then: so only the places ps are as they were. From its first turn on
 # nobody else writes, and the walk has the whole memory
@@ -2017,7 +2051,7 @@ def Halted.held(+j: Nat, +ps: List<&2, Gc.Spot>, +w: Mm.Buffers, +v: Mm.Buffers,
 
 # the first lane in a stop of the program at the call c, on its slice v
 def Halts.body(+g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>) -> Data:
-  Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Collects.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), Gc.And(S.Link.is(v, Prog.two(g), 45, 0), Epoch.stops(v, Prog.two(g))))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
+  Gc.And(Gc.And(Calls.in(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Collects.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), Gc.And(S.Link.is(v, Prog.two(g), 45, 0), Epoch.stops(v, Prog.two(g))))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
 
 def Halts.at.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{j, last}, Halts.body(g, q, c, ck, v, x, z, u, w, j, last, ps)))))))))

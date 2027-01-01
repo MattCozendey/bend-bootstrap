@@ -28,6 +28,7 @@ import ./lanes_away_words.bend as Aw
 import ./lanes_left_given.bend as Lg
 import ./lanes_main.bend as M
 import ./lanes_now.bend as N
+import ./lanes_room_rest.bend as Rr2
 import ./lanes_state.bend as S
 
 def Xs() -> Data:
@@ -70,28 +71,42 @@ def idle.at(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
 # which of the two
 # ----------------
 
+# what the state says of the cells
+def Cells.has(+g: N.Prog, +q: Ss.Fix, +a: S.All, +cs: S.Cells, +us: Mm.Buffers) -> Data:
+  Hp.Ex(U32, m => Rr2.Has(g, q, a, cs, us, m))
+
+def cells.has(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +cs: S.Cells, +us: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: N.Body.far(i, N.Turn{g, q, s, r, e, w}, 0n, a, cs, us, m, p, k, c)) -> Cells.has(g, q, a, cs, us):
+  match h:
+    case Tuple{Tuple{Tuple{Tuple{+f, Tuple{+re, _}}, Tuple{Tuple{+o, +wi}, +on}}, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{_, +n}, _}, _}}}}, Tuple{_, Tuple{_, Tuple{+me, _}}}}:
+      (m, (f, (re, (o, (wi, (on, (n, me)))))))
+
 # it has a task
 def Works(+i: Maybe<&2, N.Far>, t: N.Turn, +a: S.All, +us: Mm.Buffers) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
-      Hp.Ex(S.Cells, cs => At.Busy(N.All.tasks(a), i, N.Turn{g, q, s, r, e, w}, S.Said.ids(N.All.said(a)), cs, us))
+      Hp.Ex(S.Cells, cs => Gc.And(Cells.has(g, q, a, cs, us), At.Busy(N.All.tasks(a), i, N.Turn{g, q, s, r, e, w}, S.Said.ids(N.All.said(a)), cs, us)))
 
-def which.to(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +us: Mm.Buffers, +cs: S.Cells, h: Gc.Alt(At.Idle(N.All.tasks(a), N.Prog.two(g), us), At.Busy(N.All.tasks(a), i, N.Turn{g, q, s, r, e, w}, S.Said.ids(N.All.said(a)), cs, us))) -> Gc.Alt(At.Idle(N.All.tasks(a), N.Prog.two(g), us), Works(i, N.Turn{g, q, s, r, e, w}, a, us)):
+def which.to(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +us: Mm.Buffers, +cs: S.Cells, +ha: Cells.has(g, q, a, cs, us), h: Gc.Alt(At.Idle(N.All.tasks(a), N.Prog.two(g), us), At.Busy(N.All.tasks(a), i, N.Turn{g, q, s, r, e, w}, S.Said.ids(N.All.said(a)), cs, us))) -> Gc.Alt(At.Idle(N.All.tasks(a), N.Prog.two(g), us), Works(i, N.Turn{g, q, s, r, e, w}, a, us)):
   match h:
     case Inl{x}:
       Inl{x}
     case Inr{x}:
-      Inr{(cs, x)}
+      Inr{(cs, (ha, x))}
 
-def which.at(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +cs: S.Cells, +p: U32, +k: U32, +c: U32, no: Ap.Place(us, N.Prog.two(g)), ri: N.Root.idle(g, N.All.tasks(a), cs, us), h: N.Others.now.far(i, N.Turn{g, q, s, r, e, w}, 0n, a, N.All.tasks(a), cs, us, p, k, c)) -> Gc.Alt(At.Idle(N.All.tasks(a), N.Prog.two(g), us), Works(i, N.Turn{g, q, s, r, e, w}, a, us)):
+def which.at(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +cs: S.Cells, +p: U32, +k: U32, +c: U32, +ha: Cells.has(g, q, a, cs, us), no: Ap.Place(us, N.Prog.two(g)), ri: N.Root.idle(g, N.All.tasks(a), cs, us), h: N.Others.now.far(i, N.Turn{g, q, s, r, e, w}, 0n, a, N.All.tasks(a), cs, us, p, k, c)) -> Gc.Alt(At.Idle(N.All.tasks(a), N.Prog.two(g), us), Works(i, N.Turn{g, q, s, r, e, w}, a, us)):
   match h:
     case Tuple{_, Tuple{+tn, _}}:
-      which.to(i, g, q, s, r, e, w, a, us, cs, At.which(i, g, q, s, r, e, w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, us, sm, no, ri, tn))
+      which.to(i, g, q, s, r, e, w, a, us, cs, ha, At.which(i, g, q, s, r, e, w, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, us, sm, no, ri, tn))
+
+def which.body(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +cs: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, +ha: Cells.has(g, q, a, cs, us), no: Ap.Place(us, N.Prog.two(g)), h: N.Body.far(i, N.Turn{g, q, s, r, e, w}, 0n, a, cs, us, m, p, k, c)) -> Gc.Alt(At.Idle(N.All.tasks(a), N.Prog.two(g), us), Works(i, N.Turn{g, q, s, r, e, w}, a, us)):
+  match h:
+    case Tuple{+ot, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{+ri, _}}, _}}}}}:
+      which.at(i, g, q, s, r, e, w, w0, a, us, sm, cs, p, k, c, ha, no, ri, ot)
 
 def which(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), no: Ap.Place(us, N.Prog.two(g)), h: Ap.Parked(i, N.Turn{g, q, s, r, e, w}, w0, a, us)) -> Gc.Alt(At.Idle(N.All.tasks(a), N.Prog.two(g), us), Works(i, N.Turn{g, q, s, r, e, w}, a, us)):
   match h:
-    case Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{_, Tuple{Tuple{+ot, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{+ri, _}}, _}}}}}, _}}}}}}}:
-      which.at(i, g, q, s, r, e, w, w0, a, us, sm, cs, p, k, c, no, ri, ot)
+    case Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{_, Tuple{+bo, _}}}}}}}:
+      which.body(i, g, q, s, r, e, w, w0, a, us, sm, cs, m, p, k, c, cells.has(i, g, q, s, r, e, w, a, cs, us, m, p, k, c, bo), no, bo)
 
 # A LANE WITH A TASK: all that it has
 def Task(+t: N.Turn, +w0: Nat, +a: S.All, +j: N.Far, +vs: Xs(), +bs: Mm.Buffers) -> Data:

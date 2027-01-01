@@ -143,7 +143,7 @@ def Slot(l: Nat, +g: N.Prog, +e: U32, +b: U32, +id: Nat, +cs: S.Cells, +bs: Mm.B
     case 0n:
       Gc.And(Says(bs, N.Prog.two(g), id, b), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), 0n) == Some{s} : Maybe<&2, S.Space>}, N.Room.rests(N.Prog.nums(g), cs, bs, s))))
     case 1n++j:
-      Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+j, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}))), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e),
+      Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+j, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Helper(N.Prog.nums(g), v))), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e),
         Gc.And(N.Full.right(N.Prog.two(g), v), Gc.And(Says(v, N.Prog.two(g), id, b), N.Piece.now(g, e, j, cs, bs, v, p, k, c, False{}))))))
 
 def echo(+x: N.Turn, +n: Nat, +zs: Tasks(), +ys: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: List<&2, S.Entry>, +vs: Nats(), +bs: Mm.Buffers, +u: Mm.Buffers, +two: Nat, +notes: Re.Spots(), +b: U32, +k: Ls.Once(Ls.On(S.Tasks.owns(Al.Tasks.at(zs, Work(id, o, fs, l, p, es), ys)), vs)),

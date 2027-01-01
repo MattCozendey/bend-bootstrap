@@ -53,12 +53,12 @@ def place(+two: Nat, +i: U32, +hi: Gc.Le(1n+U32.to_nat(i), 128n), +ro: Re.Room(t
   %Equal.sym(U32, U32.add(Gr.U(Sl.Slice.links(two)), i), Gr.U(q), Wo.link.nat(two, i)) : {U32.to_nat(_) == q : Nat}
   (%Gr.zero.l(Gr.U(q)) : {U32.to_nat(_) == q : Nat}; V.here(0n, two, q, V.places.fit(0n, two, q, {==}, hq, V.fits(two, ro))))
 
-def two.end(+two: Nat) -> Gc.Le(Nat.add(64n, Nat.sub(Sl.Slice.links(two), 64n)), Sl.Slice.links(two)):
-  Li.le([Nat.mul(32n, two)], Nil{}, Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.k{64n}, Li.E.v{0n}}}, Li.E.a{Li.E.k{128n}, Li.E.v{0n}}, Unit{}, {==})
+def two.end(+two: Nat) -> Gc.Le(Nat.add(66n, Nat.sub(Sl.Slice.links(two), 66n)), Sl.Slice.links(two)):
+  Li.le([Nat.mul(32n, two)], Nil{}, Li.E.a{Li.E.k{66n}, Li.E.a{Li.E.k{62n}, Li.E.v{0n}}}, Li.E.a{Li.E.k{128n}, Li.E.v{0n}}, Unit{}, {==})
 
 def thin.no(+two: Nat, +i: U32, +j: U32, +e: {U32.to_nat(j) == Nat.add(Sl.Slice.links(two), U32.to_nat(i)) : Nat}, +h: S.Yes(Wo.Good(Wo.Rel(), i))) -> No(Tt.Writes(Jk.Thin(0n, two), 0, j)):
   +c = Sl.Slice.links(two)
-  +z = {[Zo.Zone{True{}, 0, 6n, 5n}, Zo.Zone{True{}, 0, 64n, Nat.sub(Sl.Slice.links(two), 64n)}] : Zo.Zones()}
+  +z = {[Zo.Zone{True{}, 0, 6n, 5n}, Zo.Zone{True{}, 0, 66n, Nat.sub(Sl.Slice.links(two), 66n)}] : Zo.Zones()}
   Wo.app(z, Wo.Moved(Wo.Rel(), c), Wo.At0(j), V.out(z, j, 0n, c, (Inr{({==}, K.le.trans(11n, 128n, c, {==}, K.le.add(128n, Nat.mul(32n, two))))}, (Inr{({==}, two.end(two))}, Unit{})), Inr{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(c, U32.to_nat(i)), e) : Gc.Le(c, _); K.le.add(c, U32.to_nat(i)))}), Wo.moved(Wo.Rel(), c, i, j, e, Wo.good.rel(i, h)))
 
 # LEMMA

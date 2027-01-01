@@ -28,6 +28,7 @@ import ../../Link/proofs/ruled_ins.bend as Iq
 import ../../Link/proofs/contracts.bend as Ic
 import ../../tuning.bend as Tn
 import ../../Machine/proofs/group.bend as Sc
+import ./lanes_one_holds.bend as Oh
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_block.bend as Bl
@@ -150,7 +151,7 @@ def ready(+c: Ss.Call, +ds: List<&2, Nat>, +top: Nat, +n: Lr.Nums, +ms: Lw.Marks
 def joined(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Lr.Nums, +ms: Lr.Marks(), +v: Mm.Buffers, +st: I.St, +f: Nt.Fn, +ws: Bl.Words(), +z: S.Cpu, fr: Wy.Fresh(f, Nat.double(top), v), pg: Fo.Paged(True{}, Nat.double(top), v), h: Ln.Ready(c, ds, top, n, ms, Nil{}, Md.Unasked(), v, st, f, ws, z)) ->
   Wy.Begins(Ln.Env.of(c, ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), Ln.Marks(ms), Nil{}, Md.Unasked()), st, f, ws, z, v):
   (a, (b, r)) = h
-  (a, (fr, ((b, pg), r)))
+  (Oh.stands(Ln.Env.of(c, ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), Ln.Marks(ms), Nil{}, Md.Unasked()), st, v, a), (fr, ((b, pg), r)))
 
 # LEMMA
 def begins(g: N.Prog, x: Ss.Fix, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +ws: Bl.Words(), +ds: List<&2, Nat>, +wd: Nt.Wd, +hs: Tu.Prog.has(g, x, v), +pe: I.Env.pe(Env(g, x, ds), v), h: N.Prog.calls(g, 0n, c, wd, z, v, cs, s), wb: Tu.Words.at(g, z, v, ws), eg: Tu.Engine.is(0n, p, v, e), ft: Tu.Fits(0n, g, p, v, S.Cells.mem(cs)), +one: Gc.Le(1n, Hp.Eng.pages(e)), fr: Tu.Fresh(g, c, v)) ->

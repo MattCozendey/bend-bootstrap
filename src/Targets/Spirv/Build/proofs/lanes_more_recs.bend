@@ -136,8 +136,8 @@ def quiets(ids: Ids(), +said: Ids(), +w: Mm.Buffers, h: Mze.Zeros(ids, w)) -> N.
   match ids h:
     case Nil{} _:
       Unit{}
-    case Con{+id, +rest} Tuple{Tuple{Tuple{a, b}, _}, r}:
-      (Inr{((0, (a, Inl{{==}})), (0, (b, Inl{{==}})))}, quiets(rest, said, w, r))
+    case Con{+id, +rest} Tuple{Tuple{Tuple{Tuple{a, b}, n}, _}, r}:
+      ((Inr{((0, (a, Inl{{==}})), (0, (b, Inl{{==}})))}, n), quiets(rest, said, w, r))
 
 def opens(ids: Ids(), +t: N.Turn, +o: Nat, +owns: Ids(), +notes: H.Spots(), +w: Mm.Buffers, +f: Fw.Fewer(owns, Mo.Starts(notes)), h: Mo.Old(ids, notes)) -> N.Opens.now(ids, t, o, owns, w):
   match ids h:
@@ -157,7 +157,7 @@ def fresh(ids: Ids(), +g: N.Prog, +q: Ssp.Fix, +s: Fl.Step, +r0: U32, +e0: U32, 
   match ids h:
     case Nil{} _:
       Unit{}
-    case Con{+id, +rest} Tuple{Tuple{b, _}, r}:
+    case Con{+id, +rest} Tuple{Tuple{Tuple{b, _}, _}, r}:
       (Inl{b}, fresh(rest, g, q, s, r0, e0, wd, o, owns, w, r))
 
 def left(ids: Ids(), +ps: H.Spots(), +notes: H.Spots(), h: N.Noted(ids, ps)) -> N.Noted(ids, Ap.app(ps, notes)):

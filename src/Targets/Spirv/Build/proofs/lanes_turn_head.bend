@@ -209,7 +209,7 @@ def size(c: Sh.Code, +k: U32, +i: U32, +vs: Vs(), +v: Mm.Buffers, +s: Me.St, +ru
 
 # how the lane stands before the turn
 def Begins(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +vs: Vs()) -> Data:
-  K.P2(St.Has(vs, G.On(), 1), K.P2(St.Has(vs, G.Base(), 0), K.P2(St.Has(vs, G.Me(), 0), K.P2(St.Has(vs, G.Bank(), Fk.Bit(b)), K.P2(St.Has(vs, G.Rel(), Is.Rel(two)), K.P2(St.Has(vs, Ma.Two(), Gr.U(two)), K.P2(St.Has(vs, G.Fail(), 0), K.P2(St.Has(vs, G.Goes(), 0), K.P2(St.Has(vs, G.Again(), 0), K.P2(St.Has(vs, Ma.Run(), 1), K.P2(St.Has(vs, G.Stage(), 0), K.P2(Ip.At(vs, Nil{}, G.Ent(), St.Few()), K.P2(St.Has(vs, Ma.Fp(), fp), K.P2(St.Has(vs, Ma.Alt(), alt), Unit))))))))))))))
+  K.P2(St.Has(vs, G.On(), 1), K.P2(St.Has(vs, G.Base(), 0), K.P2(St.Has(vs, G.Me(), 0), K.P2(St.Has(vs, G.Bank(), Fk.Bit(b)), K.P2(St.Has(vs, G.Rel(), Is.Rel(two)), K.P2(St.Has(vs, Ma.Two(), Gr.U(two)), K.P2(St.Has(vs, G.Fail(), 0), K.P2(St.Has(vs, G.Goes(), 0), K.P2(St.Has(vs, G.Again(), 0), K.P2(St.Has(vs, Ma.Run(), 1), K.P2(St.Has(vs, G.Stage(), 0), K.P2(St.Ents(vs), K.P2(St.Has(vs, Ma.Fp(), fp), K.P2(St.Has(vs, Ma.Alt(), alt), Unit))))))))))))))
 
 def kept(+i: U32, +x: U32, +vs: Vs(), +v: Mm.Buffers, +xs: Vs(), +u: Mm.Buffers, +hd: {Me.Code.run(Ks.Turn.head(), 0, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()}, +ok: Yes(Ts.Code.keeps(Ks.Turn.head(), i)), +h: St.Has(vs, i, x)) -> St.Has(xs, i, x):
   Equal.trans(Mu(), Me.At(U32, xs, i, 0), Me.At(U32, vs, i, 0), Some{x}, Ts.stays(Ks.Turn.head(), 0, 0, i, vs, v, Me.St{xs, u}, ok, hd), h)
@@ -217,9 +217,18 @@ def kept(+i: U32, +x: U32, +vs: Vs(), +v: Mm.Buffers, +xs: Vs(), +u: Mm.Buffers,
 def Fact.at(+m: Mu(), +f: Kn.Fact) -> Data:
   Sigma<&2, &2, U32, +x => K.P2({m == Some{x} : Mu()}, Kn.Is(f, x, Nil{}))>
 
-def ent(+vs: Vs(), +xs: Vs(), +q: {Me.At(U32, xs, G.Ent(), 0) == Me.At(U32, vs, G.Ent(), 0) : Mu()}, h: Ip.At(vs, Nil{}, G.Ent(), St.Few())) -> Ip.At(xs, Nil{}, G.Ent(), St.Few()):
-  %Equal.sym(Mu(), Me.At(U32, xs, G.Ent(), 0), Me.At(U32, vs, G.Ent(), 0), q) : Fact.at(_, St.Few())
+def ent(+vs: Vs(), +xs: Vs(), +f: Kn.Fact, +q: {Me.At(U32, xs, G.Ent(), 0) == Me.At(U32, vs, G.Ent(), 0) : Mu()}, h: Ip.At(vs, Nil{}, G.Ent(), f)) -> Ip.At(xs, Nil{}, G.Ent(), f):
+  %Equal.sym(Mu(), Me.At(U32, xs, G.Ent(), 0), Me.At(U32, vs, G.Ent(), 0), q) : Fact.at(_, f)
   h
+
+def ents(+vs: Vs(), +v: Mm.Buffers, +xs: Vs(), +u: Mm.Buffers, +hd: {Me.Code.run(Ks.Turn.head(), 0, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()}, h: St.Ents(vs)) -> St.Ents(xs):
+  match h:
+    case Inl{+a}:
+      +q = {Ts.stays(Ks.Turn.head(), 0, 0, G.Ent(), vs, v, Me.St{xs, u}, {==}, hd) : {Me.At(U32, xs, G.Ent(), 0) == Me.At(U32, vs, G.Ent(), 0) : Mu()}}
+      Inl{ent(vs, xs, St.Few(), q, a)}
+    case Inr{Tuple{+a, Tuple{+p, +j}}}:
+      +q = {Ts.stays(Ks.Turn.head(), 0, 0, G.Ent(), vs, v, Me.St{xs, u}, {==}, hd) : {Me.At(U32, xs, G.Ent(), 0) == Me.At(U32, vs, G.Ent(), 0) : Mu()}}
+      Inr{(ent(vs, xs, Tz.Most(), q, a), (kept(G.Phase(), 0, vs, v, xs, u, hd, {==}, p), kept(G.Join(), 0, vs, v, xs, u, hd, {==}, j)))}
 
 # the code c without its first n assignments runs to s
 def From(+c: Sh.Code, +v: Mm.Buffers, +s: Me.St) -> Data:
@@ -269,7 +278,7 @@ def After(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +c: U32, +xs: Vs()) -> Data:
 def stands(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +vs: Vs(), +v: Mm.Buffers, +xs: Vs(), +u: Mm.Buffers, +hd: {Me.Code.run(Ks.Turn.head(), 0, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()}, +pd: U32, +pe: U32, +c: U32, h: Begins(b, two, fp, alt, vs), +to: St.Has(xs, Ma.To(), fp), +hpd: St.Has(xs, Ma.PD(), pd), +hpe: St.Has(xs, Ma.PE(), pe), +hm: St.Has(xs, Ma.Many.var(), 0), +hc: St.Has(xs, Ma.Code(), c)) -> St.Stands(b, two, fp, alt, pd, pe, c, xs):
   match h:
     case Tuple{+h0, Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, Tuple{+h8, Tuple{+h9, Tuple{+h10, Tuple{+h11, Tuple{+h12, Tuple{+h13, _}}}}}}}}}}}}}}:
-      (kept(G.On(), 1, vs, v, xs, u, hd, {==}, h0), (kept(G.Base(), 0, vs, v, xs, u, hd, {==}, h1), (kept(G.Me(), 0, vs, v, xs, u, hd, {==}, h2), (kept(G.Bank(), Fk.Bit(b), vs, v, xs, u, hd, {==}, h3), (kept(G.Rel(), Is.Rel(two), vs, v, xs, u, hd, {==}, h4), (kept(Ma.Two(), Gr.U(two), vs, v, xs, u, hd, {==}, h5), (kept(G.Fail(), 0, vs, v, xs, u, hd, {==}, h6), (kept(G.Goes(), 0, vs, v, xs, u, hd, {==}, h7), (kept(G.Again(), 0, vs, v, xs, u, hd, {==}, h8), (kept(Ma.Run(), 1, vs, v, xs, u, hd, {==}, h9), (kept(G.Stage(), 0, vs, v, xs, u, hd, {==}, h10), (ent(vs, xs, Ts.stays(Ks.Turn.head(), 0, 0, G.Ent(), vs, v, Me.St{xs, u}, {==}, hd), h11), (kept(Ma.Fp(), fp, vs, v, xs, u, hd, {==}, h12), (kept(Ma.Alt(), alt, vs, v, xs, u, hd, {==}, h13), (to, (hpd, (hpe, (hm, (hc, Unit{})))))))))))))))))))
+      (kept(G.On(), 1, vs, v, xs, u, hd, {==}, h0), (kept(G.Base(), 0, vs, v, xs, u, hd, {==}, h1), (kept(G.Me(), 0, vs, v, xs, u, hd, {==}, h2), (kept(G.Bank(), Fk.Bit(b), vs, v, xs, u, hd, {==}, h3), (kept(G.Rel(), Is.Rel(two), vs, v, xs, u, hd, {==}, h4), (kept(Ma.Two(), Gr.U(two), vs, v, xs, u, hd, {==}, h5), (kept(G.Fail(), 0, vs, v, xs, u, hd, {==}, h6), (kept(G.Goes(), 0, vs, v, xs, u, hd, {==}, h7), (kept(G.Again(), 0, vs, v, xs, u, hd, {==}, h8), (kept(Ma.Run(), 1, vs, v, xs, u, hd, {==}, h9), (kept(G.Stage(), 0, vs, v, xs, u, hd, {==}, h10), (ents(vs, v, xs, u, hd, h11), (kept(Ma.Fp(), fp, vs, v, xs, u, hd, {==}, h12), (kept(Ma.Alt(), alt, vs, v, xs, u, hd, {==}, h13), (to, (hpd, (hpe, (hm, (hc, Unit{})))))))))))))))))))
 
 def has.fp(+b: Bool, +two: Nat, +fp: U32, +alt: U32, +vs: Vs(), h: Begins(b, two, fp, alt, vs)) -> St.Has(vs, Ma.Fp(), fp):
   match h:

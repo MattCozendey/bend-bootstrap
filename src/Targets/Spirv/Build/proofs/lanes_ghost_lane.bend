@@ -20,6 +20,7 @@ import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 import ./lanes_rest_all.bend as Al
 import ./lanes_rest_others.bend as Ot
+import ./lanes_rest_records.bend as Rr
 import ./lanes_rest_tasks.bend as Tk
 import ./lanes_rest_tasks_law.bend as Tl
 import ./lanes_rest_waits.bend as Wa
@@ -75,6 +76,19 @@ def facts(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +i
     case Tuple{_, Tuple{+ce, _}}:
       ce
 
+def two(+i: U32, h: Re.Half.unread(i)) -> Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}):
+  match h:
+    case Inl{+e}:
+      %Equal.sym(U32, i, 9, e) : Gc.And({U32.is_eq(_, 2) == False{} : Bool}, {U32.is_eq(_, 3) == False{} : Bool})
+      ({==}, {==})
+    case Inr{+e}:
+      %Equal.sym(U32, i, 10, e) : Gc.And({U32.is_eq(_, 2) == False{} : Bool}, {U32.is_eq(_, 3) == False{} : Bool})
+      ({==}, {==})
+
+# nobody has to work for it
+def works(+id: Nat, +i: U32, +y: U32, +owns: Re.Nats(), h: Re.Half.unread(i)) -> Rr.Works(Recs(id, i, y), owns):
+  (Inr{two(i, h)}, Unit{})
+
 # The lane
 # --------
 
@@ -92,7 +106,7 @@ def one(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat
 def lane(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ts: Re.Tasks(), +said: Re.Nats(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +i: U32, +y: U32, +m: U32, +p: U32, +n: U32, +c: U32, +k: Nat, +l64: Gc.Le(2n+k, 64n), +ho: Gc.Le(1n, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +gh: Ghost(g, cs, u, w, id, i, y), +mp: Ot.Many(g, cs, u, m, p, n, c),
   h: Lane(g, q, s, r, e, wd, o, ts, said, cs, u, p, n, c, k)) -> Lane(g, q, s, r, e, wd, o, ts, said, cs, w, p, n, c, k):
   one(g, q, s, r, e, wd, o, ts, said, cs, w, p, n, c, k, Ot.lane.if(False{}, g, 0n, Recs(id, i, y), Nil{}, Nil{}, cs, cs, u, w, q, s, r, e, wd, o, ts, said, m, p, n, c, k, {==}, l64,
-    (Ot.pre(g, 0n, Recs(id, i, y), Nil{}, Nil{}, cs, cs, u, w, Ot.Ids(ts, said), step(g, cs, u, w, id, i, y, gh), real(g, cs, u, facts(g, cs, u, w, id, i, y, gh)), (Inr{unread(g, cs, u, w, id, i, y, gh)}, Unit{}), Unit{}), (mp, (ho, (hw, hr)))), h))
+    (Ot.pre(g, 0n, Recs(id, i, y), Nil{}, Nil{}, cs, cs, u, w, Ot.Ids(ts, said), step(g, cs, u, w, id, i, y, gh), real(g, cs, u, facts(g, cs, u, w, id, i, y, gh)), (Inr{unread(g, cs, u, w, id, i, y, gh)}, Unit{}), Unit{}), (mp, (ho, (hw, (hr, (step(g, cs, u, w, id, i, y, gh), (real(g, cs, u, facts(g, cs, u, w, id, i, y, gh)), works(id, i, y, S.Tasks.owns(ts), unread(g, cs, u, w, id, i, y, gh))))))))), h))
 
 # Its task
 # --------

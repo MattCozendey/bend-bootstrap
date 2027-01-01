@@ -127,6 +127,22 @@ def Told.has(xs: List<&2, U32>, +i: U32) -> Bool:
 def Echo.over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +u: Mm.Buffers) -> Data:
   Gc.Alt(Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, Gc.And({Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}, {Told.has(ls, G.At.epoch()) == False{} : Bool})), N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), 0))
 
+# So is the word that it has to say behind the turn: it is that of before; or it had none, and has none, or a half of a record whose offer it worked for. owns: the offers that somebody works for
+def Echo.right(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +owns: Nats(), +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, Gc.And({Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}, {Told.has(ls, G.At.epoch()) == False{} : Bool})),
+    Gc.And(N.Lane.link(u, N.Prog.two(g), l, G.At.echo(), 0), Gc.Alt(N.Lane.link(w, N.Prog.two(g), l, G.At.echo(), 0), Hp.Ex(Nat, id => Hp.Ex(U32, i => Gc.And(Gc.Alt({i == 2 : U32}, {i == 3 : U32}), Gc.And(S.Yes(S.Nats.has(owns, id)), N.Lane.link(w, N.Prog.two(g), l, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n))))))))))
+
+def right.over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +owns: Nats(), +u: Mm.Buffers, +w: Mm.Buffers, h: Echo.right(g, l, ls, owns, u, w)) -> Echo.over(g, l, ls, u):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{Tuple{a, _}}:
+      Inr{a}
+
+# the turn writes none of them
+def Echo.still(+ls: List<&2, U32>) -> Data:
+  Gc.And({Told.has(ls, G.At.echo()) == False{} : Bool}, Gc.And({Told.has(ls, U32.inc(G.At.echo())) == False{} : Bool}, {Told.has(ls, G.At.epoch()) == False{} : Bool}))
+
 # the lane l with its memory, when it has one
 def Lanes.only(ss: List<&2, S.Lane>, +l: Nat) -> List<&2, S.Lane>:
   match ss:
@@ -302,7 +318,7 @@ def Tasks.but(ts: Tasks(), +l: Nat) -> Tasks():
 
 # the clause of N.Lanes.now on the lane 1 + l
 def Own.lane(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Tasks(), +said: Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +l: Nat) -> Data:
-  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
+  Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Fc.Helper(N.Prog.nums(g), v))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
     Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), N.Lane.has(t, g, e, o, ts, said, cs, bs, v, p, n, c, l)))))
 
 # N.Lanes.now without that on the lane l
