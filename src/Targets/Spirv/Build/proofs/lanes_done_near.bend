@@ -336,7 +336,7 @@ def alls.trans(ps: Ck.Spans(), +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a
 
 # LEMMA: what the start of a dispatch leaves of control
 def near.alls(+keep: Bool, +waits: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, hv: Halves(waits, keep, v), n: So.Near(keep, two, v, u)) -> Alls(Kept(two, waits), v, u):
-  (e0, (c, ((w16, (w35, (w39, w50))), (_, ((w96, _), _))))) = n
+  ((e0, _), (c, ((w16, (w35, (w39, w50))), (_, ((w96, _), _))))) = n
   waiting(waits, keep, Kept(two, False{}), v, u, hv, c, (one(v, u, 0, e0), (w16, (w35, (w39, (w50, (w96, Unit{})))))))
 
 def near.buffers(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +b: U32, +eb: S.Control.is(v, G.Reg.base(), b), +cp: Capped(two, b, v), z: Hp.Ex(U32, n => {W.Size(v, 1) == Some{n} : Mu()}), n: So.Near(keep, two, v, u)) -> Buffers(v, u):

@@ -92,16 +92,20 @@ def span.ask(+two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +h: Ne.Near(two, w, v)) 
 def word(+two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +p: Nat, +lt: Ne.Yes(Nat.is_lt(p, Sl.Slice.size(two))), +o: Ne.No(Wa.Words.has(Wa.Asks(), Gr.U(p))), h: Ne.Near(two, w, v)) -> {Me.Read(v, 0, Gr.U(p)) == Me.Read(w, 0, Gr.U(p)) : Mu()}:
   Equal.sym(Mu(), Me.Read(w, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), Ne.near.at(two, w, v, p, lt, o, h))
 
+def near.size(+two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, h: Ne.Near(two, w, v)) -> B.Same.size(v, w, 0):
+  (_, (e, (e2, _))) = h
+  Equal.trans(Mu(), W.Size(w, 0), Some{Gr.U(Sl.Slice.size(two))}, W.Size(v, 0), e, Equal.sym(Mu(), W.Size(v, 0), Some{Gr.U(Sl.Slice.size(two))}, e2))
+
 def near.of(+keep: Bool, +two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +f: A.Fits(two), +h: Ne.Near(two, w, v), sh: Sc.Shared.same(w, v), n: So.Near(keep, two, w, u)) -> So.Near(keep, two, v, u):
   (c1, (c2, c3)) = sh
-  (e0, (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
+  ((e0, sz), (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
   +b1 = {Equal.sym(MB(), Mm.Buffers.at(w, 1), Mm.Buffers.at(v, 1), c1) : {Mm.Buffers.at(v, 1) == Mm.Buffers.at(w, 1) : MB()}}
   +es = {Equal.cong(MB(), Mu(), m => W.Size.of(m), Mm.Buffers.at(v, 1), Mm.Buffers.at(w, 1), b1) : {W.Size(v, 1) == W.Size(w, 1) : Mu()}}
   +z = Sl.Slice.size(two)
   +o = Sl.Slice.links(two)
   +f2 = {A.size.fits(two, f) : S.Yes(Nm.fits(Nu.n32(), z))}
   +md = {Bh.mode.same(two, v, w, As.near.both(1n, two, w, v, Nat.add(o, 49n), {==}, (%Equal.sym(Nat, Nat.add(Nat.add(o, 49n), 1n), Nat.add(o, 50n), K.add.assoc(o, 49n, 1n)) : Gc.Le(_, z); A.link.in(50n, two, {==})), f2, h)) : {S.Link(v, two, G.At.mode()) == S.Link(w, two, G.At.mode()) : Mu()}}
-  (Equal.trans(Mu(), Me.Read(v, 0, 0), Me.Read(w, 0, 0), Me.Read(u, 0, 0), word(two, w, v, 0n, {==}, {==}, h), e0),
+  ((Equal.trans(Mu(), Me.Read(v, 0, 0), Me.Read(w, 0, 0), Me.Read(u, 0, 0), word(two, w, v, 0n, {==}, {==}, h), e0), B.size.back(v, w, u, 0, near.size(two, w, v, h), sz)),
     (Bh.low.back(keep, v, w, u, es, Inr{span.ask(two, w, v, h)}, k),
       ((Bh.both.trans(18n, v, w, u, 16n, span.low(two, w, v, h), a1), (Bh.both.trans(3n, v, w, u, 35n, span.mid(two, w, v, h), a2), (Bh.both.trans(7n, v, w, u, 39n, span.high(two, w, v, h), a3),
           Bh.both.trans(Nat.sub(o, 50n), v, w, u, 50n, As.near.both(Nat.sub(o, 50n), two, w, v, 50n, {==}, (%Equal.sym(Nat, Nat.add(50n, Nat.sub(o, 50n)), o, K.le.sub(50n, o, {==})) : Gc.Le(_, z); A.link.all(two)), f2, h), a4)))),
