@@ -13,6 +13,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slot_view.bend as Sw
+import ./lanes_trap_save.bend as Tv
 import ./lanes_state.bend as S
 import ./lanes_holds.bend as H
 import ./lanes_now.bend as N
@@ -110,8 +111,8 @@ def join(rest: Al.Rest.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +
             Tk.same.one(v, ds, Tk.shared.at(v, ds, Ln.Start(l, two), Sl.Slice.size(two), vd)), Qb.left.noted(t, xs, id, o, fs, l, pt, es, ys, ss, ck, notes, no)), Tk.same.one(y, w, Tk.shared.at(y, w, Ln.Start(l, two), Sl.Slice.size(two), vy)), lf, kp, th), gr))
 
 def open.many(rest: Al.Rest.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +pt: S.Point, +es: Es(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd,
-  +vu: Mm.Buffers, +u: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +xv: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +p: U32, +k: U32, +c: U32, +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}),
-  +ri: Qc.Right(l, ps, sl), ev: Qu.Env(g, l, r, wd, w0, u), go: Qu.Goes(g, l, sl, s, e, nx, vu, u, e0), tk: Qu.Took(g, l, S.Cells{m, shown, notes, sl}, ps, id, es, N.Other(r), u, us, ds, v, xv, y, w),
+  +vu: Mm.Buffers, +u: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +d2: Mm.Buffers, +v: Mm.Buffers, +xv: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +p: U32, +k: U32, +c: U32, +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}),
+  +ri: Qc.Right(l, ps, sl), ev: Qu.Env(g, l, r, wd, w0, u), go: Qu.Goes(g, l, sl, s, e, nx, vu, u, e0), tk: Tv.Took(g, l, S.Cells{m, shown, notes, sl}, ps, id, es, N.Other(r), u, us, ds, d2, v, xv, y, w),
   +body: L.Body.far(Some{i}, N.Turn{g, q, s0, r, e0, wd}, l, S.All{Qr.Bef(Con{t, xs}, id, o, fs, l, pt, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u, G.Mode.many(), p, k, c), +reads: Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, S.All{Qr.Bef(Con{t, xs}, id, o, fs, l, pt, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u, G.Mode.many(), p, k, c)) ->
     Gives(i, N.Turn{g, q, s0, r, e0, wd}, g, l, w0, t, xs, ys, id, ss, ck, u, w, S.Cells{m, shown, notes, sl}):
   match ev go tk:
@@ -120,7 +121,7 @@ def open.many(rest: Al.Rest.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.F
       +b = N.Other(r)
       +zs = {Con{t, xs} : Tasks()}
       +cs = {S.Cells{m, shown, notes, sl} : S.Cells}
-      +vy = {Qon.view(l, two, us, v, ds, xv, y, w, tu) : S.View.of(w, l, two, y)}
+      +vy = {Qon.view(l, two, us, v, d2, xv, y, w, tu) : S.View.of(w, l, two, y)}
       +fa = {Qb.facts(Some{i}, g, q, s0, r, e0, wd, l, Qr.Bef(zs, id, o, fs, l, pt, es, ys), ss, ck, cs, u, G.Mode.many(), p, k, c, body) : Qb.Facts(Some{i}, g, q, s0, r, e0, wd, l, Qr.Bef(zs, id, o, fs, l, pt, es, ys), ss, ck, cs, u, G.Mode.many(), p, k, c)}
       +t0 = {N.Turn{g, q, s0, r, e0, wd} : N.Turn}
       +mv = {Qon.moves(g, l, zs, id, o, fs, pt, es, ys, ss, ck, cs, b, s, e, nx, vu, u, w, v, y, Qb.bank(r, hr), of, en, pg, ho, vw, ec, kp, vy, lf, Qb.has(Some{i}, g, q, s0, r, e0, wd, l, zs, id, o, fs, pt, es, ys, ss, ck, cs, u, p, k, c, wh, fa), t0, Qon.still(g, q, s0, r, e0, wd, l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, pt, es, ys)), cs, id, es, b, u, w, vu, v, y, Qb.bank(r, hr), hl, ro, vw, ep, kp, vy, lf)) : Rr2.Moves(g, l, Qr.Recs(id, es, b, w), Qz.Links(), S.All{Qr.Bef(zs, id, o, fs, l, pt, es, ys), ss, ck}, cs, s, e, nx, u, w, t0)}
@@ -129,11 +130,11 @@ def open.many(rest: Al.Rest.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.F
 
 # LEMMA
 def open(rest: Al.Rest.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +pt: S.Point, +es: Es(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd,
-  +vu: Mm.Buffers, +u: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +xv: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +mo: U32, +p: U32, +k: U32, +c: U32, +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}),
-  +ri: Qc.Right(l, ps, sl), +ev: Qu.Env(g, l, r, wd, w0, u), +go: Qu.Goes(g, l, sl, s, e, nx, vu, u, e0), +tk: Qu.Took(g, l, S.Cells{m, shown, notes, sl}, ps, id, es, N.Other(r), u, us, ds, v, xv, y, w),
+  +vu: Mm.Buffers, +u: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +d2: Mm.Buffers, +v: Mm.Buffers, +xv: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +mo: U32, +p: U32, +k: U32, +c: U32, +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}),
+  +ri: Qc.Right(l, ps, sl), +ev: Qu.Env(g, l, r, wd, w0, u), +go: Qu.Goes(g, l, sl, s, e, nx, vu, u, e0), +tk: Tv.Took(g, l, S.Cells{m, shown, notes, sl}, ps, id, es, N.Other(r), u, us, ds, d2, v, xv, y, w),
   +body: L.Body.far(Some{i}, N.Turn{g, q, s0, r, e0, wd}, l, S.All{Qr.Bef(Con{t, xs}, id, o, fs, l, pt, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u, mo, p, k, c), +reads: Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, S.All{Qr.Bef(Con{t, xs}, id, o, fs, l, pt, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u, mo, p, k, c)) ->
     Gives(i, N.Turn{g, q, s0, r, e0, wd}, g, l, w0, t, xs, ys, id, ss, ck, u, w, S.Cells{m, shown, notes, sl}):
   +j = {Qb.mode.of(Some{i}, g, q, s0, r, e0, wd, l, t, xs, Q.Work(id, o, fs, l, pt, es), ys, ss, ck, S.Cells{m, shown, notes, sl}, u, mo, p, k, c, body) : {mo == G.Mode.many() : U32}}
-  open.many(rest, ps, i, g, q, s0, r, e0, wd, l, w0, t, xs, ys, id, o, fs, pt, es, ss, ck, m, shown, notes, sl, s, e, nx, vu, u, us, ds, v, xv, y, w, p, k, c, ob, ri, ev, go, tk,
+  open.many(rest, ps, i, g, q, s0, r, e0, wd, l, w0, t, xs, ys, id, o, fs, pt, es, ss, ck, m, shown, notes, sl, s, e, nx, vu, u, us, ds, d2, v, xv, y, w, p, k, c, ob, ri, ev, go, tk,
     (%j : L.Body.far(Some{i}, N.Turn{g, q, s0, r, e0, wd}, l, S.All{Qr.Bef(Con{t, xs}, id, o, fs, l, pt, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u, _, p, k, c); body),
     (%j : Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, S.All{Qr.Bef(Con{t, xs}, id, o, fs, l, pt, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u, _, p, k, c); reads))
