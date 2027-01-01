@@ -331,10 +331,14 @@ def unasked.same(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +e: {Me.Read(u,
 def Break.grown(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(S.Control.is(v, 0, 0), Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages.are(v, 1, p), Pages.are(w, 1, q)), S.Yes(U32.is_lt(p, q))))))
 
-# The program reads an answer in the first turn after it, and until then the answer stays: waits says whether there is one, next whether there is one after this break. A break with neither a question nor more memory changes nothing
+# The program reads an answer in the first turn after it, and until then the answer stays: waits says whether there is one, next whether there is one after this break. While an answer waits no other memory comes: the first lane takes a turn before it asks the host for the others (unread.more of ./lanes_grow_bond.bend). A break with neither a question nor more memory changes nothing
 # that a turn reads, so it is no step of a walk: else a walk could be of any length and stay where it is
 def Break.next(+waits: Bool, +v: Mm.Buffers, +w: Mm.Buffers, +next: Bool) -> Data:
-  Gc.Alt(Gc.And(S.Control.is(v, 0, 4), {next == True{} : Bool}), Gc.And(Break.grown(v, w), Gc.And({next == waits : Bool}, Unread(waits, v, w))))
+  Gc.Alt(Gc.And(S.Control.is(v, 0, 4), {next == True{} : Bool}), Gc.And(Break.grown(v, w), Gc.And({waits == False{} : Bool}, {next == False{} : Bool})))
+
+# the flag behind such a break is that in front of it
+def next.same(+waits: Bool, +next: Bool, +a: {waits == False{} : Bool}, +b: {next == False{} : Bool}) -> {next == waits : Bool}:
+  Equal.trans(Bool, next, False{}, waits, b, Equal.sym(Bool, waits, False{}, a))
 
 # An instruction that only goes on, with a mark: the lane machine does the work of Rt.slide or Rt.scan there, more than one word in a turn
 def Marked(+vs: List<&2, U32>, +v: Mm.Buffers) -> Data:
