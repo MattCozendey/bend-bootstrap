@@ -60,3 +60,11 @@ def Gones(n: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32, +ls: List<&2, Nat>) -> Li
 # no two such lanes waited for the same offer
 def Gone.sole(+bs: Mm.Buffers, +two: Nat, +e: U32, +ls: List<&2, Nat>) -> Data:
   S.Yes(S.Nats.once(Gones(U32.to_nat(G.Lanes()), bs, two, e, ls)))
+
+# both
+def Soles(+bs: Mm.Buffers, +two: Nat, +e: U32, +ls: List<&2, Nat>) -> Data:
+  Gc.And(Sole(bs, two, e), Gone.sole(bs, two, e, ls))
+
+# what a lane has to say when it may have lost its task
+def Gone.left(+bs: Mm.Buffers, +two: Nat, +e: U32, +ls: List<&2, Nat>, +l: Nat) -> Data:
+  Gc.Alt({Gone.is(bs, two, e, ls, l) == False{} : Bool}, Gone.sole(bs, two, e, ls))

@@ -32,3 +32,31 @@ MINE        First.parts (Back, Resume), Turn.parts(q) for each deed, Walk.parts,
             In each *.parts: what a pass touches in the memory, and what in the other buffers. The second goes by the open places of flow.bend. The first goes by LAW shown.
             Broken once each by reading: no work, no piece, last lane, first lane, stop, a full count of entries, a task taken over, a lane that gives up. Three gaps came out, and no case after them. Same.law: no gap.
 CLOSED      then: all seven laws of package 1. Only Decide.touch(leaves) needs GAP 3.
+
+STOPPED IN THE MIDDLE OF GAP 3 (Gone.sole)
+==========================================
+The last state that is whole is 6ff53e12a. The commit after it is UNFINISHED and was not judged: the state changed its text, and its users do not follow yet.
+
+Done, judged (32 found, 0 refused): lanes_sole_gone.bend (thin, step, busy, idle, older) on the clause Gone.sole of lanes_sole.bend.
+
+Changed, not judged:
+- lanes_sole.bend: Soles (Sole and Gone.sole), Gone.left (the lane is not gone, or Gone.sole holds).
+- lanes_now.bend: N.Saids.now has a new parameter after ss, the lanes that have a task. It says Soles now.
+- lanes_rest_all.bend, lanes_fewer_state.bend: the texts without the lane l give Con{l, lanes of a}. Slot.own of a lane from 1 on has Gone.left beside Re.Own.lane.
+
+To do:
+- lanes_sole_gone.bend: a lemma that adds a lane to the list (from the whole state to the texts without l), by thin with u = w.
+- lanes_rest_whole.bend (close, others, heads) and lanes_fewer_state.bend (fewer.with, fewer.off.with, heads), lanes_joins_on.bend (close, fewer): from Con{l, lanes of a} to the lanes of b. Buts gives the other lanes (Wh.busy), Gone.left gives l; for the lane 0 N.Root.idle gives word 17 = 0.
+- The step of the rest from u to w (lanes_sole_rest.state, lanes_rest_join, lanes_flag_join, lanes_rest_off_but, lanes_flag_off): the other lanes keep the words Words() of lanes_sole_gone.bend; l is in the list.
+- saids of counted_proof, open, still_state, grow_state, hush_state, paid_state, renew_state: a parameter for the list, and Gone.sole by thin. In renew_state the lane that renews has word 17 = 0.
+- First states and calls: lanes_first, lanes_call_open, lanes_close, lanes_paid_half, lanes_sole_places, lanes_touch_twice use Sole from the state.
+- Makers of Slot.own give Gone.left: decide_rests, inside_on, joins_lane, joins_lens, joins_less, joins_off, joins_on, more_on, more_off, more_slot, quits_state, room_gives, told_on, trap_named, turned_state. Most have that l is busy.
+- A step where l takes the task of a lane that left (no maker yet): the offer of that lane was in wants, and those of the gone lanes are not.
+
+OPEN LAWS OF PACKAGE 1
+======================
+- Sole.law of lanes_touch_start.bend: to follow from `to` of lanes_sole_places.bend. Not tried.
+- Premises of lanes_touch_whole.bend that are not proven: Turn.parts for each deed, First.parts (Back, Resume), Walk.parts, Decide.parts, End.parts. Mi.Same.law is not proven.
+- lanes_touch_heard.bend is UNFINISHED: the loop is missing.
+- Needed for these: no lane from 1 on has a turn in a stop (no.stop of lanes_inside_step.bend); new shown places are in the own room (Re.Cells.step); a dispatch that begins in a stop.
+- After the last merges of the base only lanes_touch_shown.bend, lanes_touch_whole.bend and lanes_sole_gone.bend were judged.
