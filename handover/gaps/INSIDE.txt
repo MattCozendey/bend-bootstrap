@@ -89,7 +89,7 @@ MINE    Next.law(q)              from the two above with lanes_halt_ruled and GA
         Lent.law                 as above, with GAP 5
 CLOSED  15 of 16 when these hold: Halt.law, Bulk.law and Gave.law of the five kinds. Past.law: its use in Place.law closes by Lent.law.
 
-GAP 8  a move of the cells keeps the frame of the lane apart from a watched one (number 5 once more)
+GAP 6  a move of the cells keeps the frame of the lane apart from a watched one (number 5 once more)
 ---------------------------------------------------------------------------------------------------
 LAW     Lent.law of lanes_fails_kind.bend, by Turn.law of lanes_place_watch.bend
 TEXT    lanes_meets.bend, Frames.new. Old: a next call with no more frames than waited at c, or its word is at none of the watched places.
