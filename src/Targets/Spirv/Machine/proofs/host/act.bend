@@ -103,7 +103,7 @@ def asks.on(stop: Bool, more: Bool, q: Bool, c: Bool, l: {(c && Bool.not(more)) 
 
 # there is one more turn, or the host gives only what the program asks for
 def Long(+left: U32, +most: U32) -> Data:
-  {(Md.Gives(most) && U32.is_eq(left, 0)) == False{} : Bool}
+  {(Md.Shared(most) && U32.is_eq(left, 0)) == False{} : Bool}
 
 def long.more(a: Bool, +c: Bool, h: {(c && a) == False{} : Bool}) -> {(c && Bool.not(Bool.not(a))) == False{} : Bool}:
   match a:
@@ -112,11 +112,26 @@ def long.more(a: Bool, +c: Bool, h: {(c && a) == False{} : Bool}) -> {(c && Bool
     case False{}:
       h
 
+def and.cut(a: Bool, h: {(a && True{}) == False{} : Bool}) -> {a == False{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
+def long.gives(a: Bool, +most: U32, h: {(Md.Shared(most) && a) == False{} : Bool}) -> {(Md.Gives(most) && a) == False{} : Bool}:
+  match a:
+    case True{}:
+      %Equal.sym(Bool, Md.Gives(most), False{}, Md.gives.not(most, and.cut(Md.Shared(most), h))) : {(_ && True{}) == False{} : Bool}
+      {==}
+    case False{}:
+      K.and.f(Md.Gives(most))
+
 def asks.vars(o: Li.Other, +left: U32, +two: U32, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +most: U32, l: Long(left, most), s: Silent(stop, m2, most)) ->
   {(Su.Asks.of(Some{Me.St{Li.Vars(After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), o), m2}}) && Md.Gives(most)) == False{} : Bool}:
   match o:
     case Li.Other{+next, +code, +pe, +pa, +pb, +pd, +xl, +xh, +yl, +yh, +rl, +rh, +many, +to, +ok, +u, +w, +fs, +fe, +fm}:
-      asks.on(stop, U32.is_ne(left, 0), Su.Question(m2), Md.Gives(most), long.more(U32.is_eq(left, 0), Md.Gives(most), l), s)
+      asks.on(stop, U32.is_ne(left, 0), Su.Question(m2), Md.Gives(most), long.more(U32.is_eq(left, 0), Md.Gives(most), long.gives(U32.is_eq(left, 0), most, l)), s)
 
 def asks.not(+left: U32, +two: U32, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +most: U32, +e: R.End(), l: Long(left, most), s: Silent(stop, m2, most), h: Li.Whole(e, After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2))) -> {(Su.Asks.of(e) && Md.Gives(most)) == False{} : Bool}:
   (+o, e1) = h
@@ -198,7 +213,7 @@ def step.short(+o: Li.Other, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32,
   (stops(Su.Turn.on(vs, m, Su.Turn.sees(vs, m, r, most), 1n+b, r, most), two, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, l), Equal.cong(Md.Cfg, Md.Cfg, c => Su.Stop(c), Su.Turn.on(vs, m, Su.Turn.sees(vs, m, r, most), 1n+b, r, most), Md.Turn(1n+b, vs, m, r), e))
 
 def step.if(short: Bool, +next: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +e: {(Md.Gives(most) && U32.is_eq(left, 0)) == short : Bool},
+  +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +e: {(Md.Shared(most) && U32.is_eq(left, 0)) == short : Bool},
   h: Goes(Li.Other{next, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm}, left, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most)) ->
   K.P2(Li.Live(Su.Turns.on(short, Su.Full(short, [1, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm]), m, 1n+b, r, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r),
     {Su.Turns.on(short, Su.Full(short, [1, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm]), m, 1n+b, r, most) == Su.Shut(short, Md.Turn(1n+b, Su.Full(short, [1, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm]), m, r)) : Md.Cfg}):
@@ -206,16 +221,16 @@ def step.if(short: Bool, +next: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +
     case False{}:
       h(left)(e)
     case True{}:
-      %Equal.sym(U32, left, 0, left.zero(left, Md.Gives(most), e)) :
+      %Equal.sym(U32, left, 0, left.zero(left, Md.Shared(most), e)) :
         K.P2(Li.Live(Su.Turns.on(True{}, Su.Full(True{}, [1, _, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm]), m, 1n+b, r, most), After(_, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r),
           {Su.Turns.on(True{}, Su.Full(True{}, [1, _, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm]), m, 1n+b, r, most) == Su.Shut(True{}, Md.Turn(1n+b, Su.Full(True{}, [1, _, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm]), m, r)) : Md.Cfg})
-      step.short(Li.Other{next, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm}, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most, h(1)(and.no(Md.Gives(most), False{}, {==})))
+      step.short(Li.Other{next, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm}, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most, h(1)(and.no(Md.Shared(most), False{}, {==})))
 
 def step.of(o: Li.Other, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, h: Goes(o, left, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most)) ->
   K.P2(Li.Live(Su.Step(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r), Same(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, most)):
   match o:
     case Li.Other{+next, +code, +pe, +pa, +pb, +pd, +xl, +xh, +yl, +yh, +rl, +rh, +many, +to, +ok, +u, +w, +fs, +fe, +fm}:
-      step.if(Md.Gives(most) && U32.is_eq(left, 0), next, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm, left, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most, {==}, h)
+      step.if(Md.Shared(most) && U32.is_eq(left, 0), next, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm, left, two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, most, {==}, h)
 
 def Pages.may(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
   Pg.Touches.may(Su.Turn.two(vs), Su.Turn.touches(vs, m))
@@ -333,7 +348,7 @@ def More(+m: Mm.Buffers, +u: Mm.Buffers, +most: U32) -> Data:
 # the step from c on is a turn from the buffers u on, or it goes bad
 def Seen(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +u: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32) -> Data:
   Sigma<&2, &2, Li.Other, o => Sigma<&2, &2, Bool, ok => K.P2({c == Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, b, r} : Md.Cfg},
-    {Su.Step(c, most) == Su.Shut(Md.Gives(most) && U32.is_eq(left, 0), Su.Turn.if(ok, Md.Turn(b, Su.Full(Md.Gives(most) && U32.is_eq(left, 0), Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o)), u, r))) : Md.Cfg})>>
+    {Su.Step(c, most) == Su.Shut(Md.Shared(most) && U32.is_eq(left, 0), Su.Turn.if(ok, Md.Turn(b, Su.Full(Md.Shared(most) && U32.is_eq(left, 0), Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o)), u, r))) : Md.Cfg})>>
 
 def more.if(b: Bool, +m: Mm.Buffers, +g: Nat, +most: U32) -> More(m, Bool.pick(Mm.Buffers, b, Su.Given(m, g, most), m), most):
   match b:
@@ -400,10 +415,10 @@ def dry.of(stop: Bool, +next: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd
     case False{} _:
       Unit{}
 
-def long.pick(short: Bool, +left: U32, +most: U32, e: {(Md.Gives(most) && U32.is_eq(left, 0)) == short : Bool}) -> Long(Bool.pick(U32, short, 1, left), most):
+def long.pick(short: Bool, +left: U32, +most: U32, e: {(Md.Shared(most) && U32.is_eq(left, 0)) == short : Bool}) -> Long(Bool.pick(U32, short, 1, left), most):
   match short e:
     case True{} _:
-      and.no(Md.Gives(most), False{}, {==})
+      and.no(Md.Shared(most), False{}, {==})
     case False{} e0:
       e0
 
@@ -412,15 +427,15 @@ def Looks.at(+o: Li.Other, +left: U32, +l: U32, +short: Bool, +two: U32, +pc: U3
   Sigma<&2, &1, Mm.Buffers, u => More(m, u, most) & Hp.Ex(Bool, ok => {Su.Turns.on(short, Li.Vars(T.Kept{1, l, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r, most) == Su.Shut(short, Su.Turn.if(ok, Md.Turn(1n+b, Li.Vars(T.Kept{1, l, pc, fp, alt, sp, two, acc, m}, o), u, r))) : Md.Cfg}) &
     (@+stop: Bool -> @+pc2: U32 -> @+fp2: U32 -> @+alt2: U32 -> @+sp2: U32 -> @+acc2: U32 -> @+m2: Mm.Buffers -> Pa.step_Turns(two, pc, fp, alt, sp, acc, u, stop, pc2, fp2, alt2, sp2, acc2, m2) -> Dry(two, pc, fp, alt, sp, acc, u, stop, pc2, fp2, alt2, sp2, acc2, m2) -> Li.Live(Su.Turns.on(short, Li.Vars(T.Kept{1, l, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r))>
 
-def shut.live(short: Bool, +c: Md.Cfg, +left: U32, +two: U32, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +e: {(Md.Gives(most) && U32.is_eq(left, 0)) == short : Bool}, h: Li.Live(c, After(Bool.pick(U32, short, 1, left), two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r)) -> Li.Live(Su.Shut(short, c), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r):
+def shut.live(short: Bool, +c: Md.Cfg, +left: U32, +two: U32, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +e: {(Md.Shared(most) && U32.is_eq(left, 0)) == short : Bool}, h: Li.Live(c, After(Bool.pick(U32, short, 1, left), two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r)) -> Li.Live(Su.Shut(short, c), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r):
   match short:
     case False{}:
       h
     case True{}:
-      %Equal.sym(U32, left, 0, left.zero(left, Md.Gives(most), e)) : Li.Live(Su.Stop(c), After(_, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r)
+      %Equal.sym(U32, left, 0, left.zero(left, Md.Shared(most), e)) : Li.Live(Su.Stop(c), After(_, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r)
       stops(c, two, stop, pc2, fp2, alt2, sp2, acc2, m2, b, r, h)
 
-def looks.at(o: Li.Other, +left: U32, +short: Bool, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +e: {(Md.Gives(most) && U32.is_eq(left, 0)) == short : Bool}, +k: {Su.Told(m) == True{} : Bool}) -> Looks.at(o, left, Bool.pick(U32, short, 1, left), short, two, pc, fp, alt, sp, acc, m, b, r, most):
+def looks.at(o: Li.Other, +left: U32, +short: Bool, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +e: {(Md.Shared(most) && U32.is_eq(left, 0)) == short : Bool}, +k: {Su.Told(m) == True{} : Bool}) -> Looks.at(o, left, Bool.pick(U32, short, 1, left), short, two, pc, fp, alt, sp, acc, m, b, r, most):
   match o:
     case Li.Other{+next, +code, +pe, +pa, +pb, +pd, +xl, +xh, +yl, +yh, +rl, +rh, +many, +to, +ok, +u, +w, +fs, +fe, +fm}:
       +l = Bool.pick(U32, short, 1, left)
@@ -444,14 +459,14 @@ def full.vars(o: Li.Other, short: Bool, +left: U32, +two: U32, +pc: U32, +fp: U3
       {==}
 
 def step.vars(o: Li.Other, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32) ->
-  {Su.Step(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, b, r}, most) == Su.Turns.on(Md.Gives(most) && U32.is_eq(left, 0), Su.Full(Md.Gives(most) && U32.is_eq(left, 0), Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o)), m, b, r, most) : Md.Cfg}:
+  {Su.Step(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, b, r}, most) == Su.Turns.on(Md.Shared(most) && U32.is_eq(left, 0), Su.Full(Md.Shared(most) && U32.is_eq(left, 0), Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o)), m, b, r, most) : Md.Cfg}:
   match o:
     case Li.Other{+next, +code, +pe, +pa, +pb, +pd, +xl, +xh, +yl, +yh, +rl, +rh, +many, +to, +ok, +u, +w, +fs, +fe, +fm}:
       {==}
 
-def looks.up(+o: Li.Other, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, h: Looks.at(o, left, Bool.pick(U32, Md.Gives(most) && U32.is_eq(left, 0), 1, left), Md.Gives(most) && U32.is_eq(left, 0), two, pc, fp, alt, sp, acc, m, b, r, most)) -> Found(o, left, two, pc, fp, alt, sp, acc, m, b, r, most):
+def looks.up(+o: Li.Other, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, h: Looks.at(o, left, Bool.pick(U32, Md.Shared(most) && U32.is_eq(left, 0), 1, left), Md.Shared(most) && U32.is_eq(left, 0), two, pc, fp, alt, sp, acc, m, b, r, most)) -> Found(o, left, two, pc, fp, alt, sp, acc, m, b, r, most):
   (+u, (a, ((+ok, +e), f))) = h
-  +s = {Md.Gives(most) && U32.is_eq(left, 0) : Bool}
+  +s = {Md.Shared(most) && U32.is_eq(left, 0) : Bool}
   +l = Bool.pick(U32, s, 1, left)
   +c : Md.Cfg = Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}
   +q = {Equal.trans(Md.Cfg, Su.Step(c, most), Su.Turns.on(s, Su.Full(s, Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o)), m, 1n+b, r, most), Su.Turns.on(s, Li.Vars(T.Kept{1, l, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r, most), step.vars(o, left, two, pc, fp, alt, sp, acc, m, 1n+b, r, most),
@@ -463,7 +478,7 @@ def looks.up(+o: Li.Other, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32,
       f(stop)(pc2)(fp2)(alt2)(sp2)(acc2)(m2)(t)(dr))))
 
 def act.looks.of(+o: Li.Other, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +k: {Su.Told(m) == True{} : Bool}) -> Found(o, left, two, pc, fp, alt, sp, acc, m, b, r, most):
-  looks.up(o, left, two, pc, fp, alt, sp, acc, m, b, r, most, looks.at(o, left, Md.Gives(most) && U32.is_eq(left, 0), two, pc, fp, alt, sp, acc, m, b, r, most, {==}, k))
+  looks.up(o, left, two, pc, fp, alt, sp, acc, m, b, r, most, looks.at(o, left, Md.Shared(most) && U32.is_eq(left, 0), two, pc, fp, alt, sp, acc, m, b, r, most, {==}, k))
 
 # LAW: such a turn finds the pages that there were, or more of them
 def act.looks(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, l: Li.Live(c, T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, 1n+b, r), k: {Su.Told(m) == True{} : Bool}) ->
