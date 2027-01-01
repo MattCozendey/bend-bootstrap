@@ -48,11 +48,38 @@ ACCEPTED, number 51 of the round, the text is made: GAP 4, where the two frames 
 PREMISES
   OTHER   Rows of lanes_stay_all.bend, the open laws of one lane: lanes_call_rows.bend (2 found, 0 refused) makes L.Turn.copies and Call.law from it
   OPEN    Nl.May.copies, from Next.may.law with its new text
-  MINE    Next.may.law whole: LEMMA next of lanes_near_may.bend, from three premises
-            Takes.law (lanes_near_takes.bend, 18 found, 0 refused)   the turn of the first lane on its way: it runs on the slice, both frames are in their places, and the instruction does what a step of the machine does
-            Takes.law (lanes_near_stop.bend, 16 found, 0 refused)    the same for the first lane in a stop
-            Counts.law (lanes_near_stop.bend)                        the two clauses of GAP 3, until number 42 of the round has them in Halts.body
-          Proven: the cases of the state (lanes_near_open.bend, 19 found, 0 refused) and the entries on the way (lanes_near_ents.bend, 24 found, 0 refused) and in a stop
+  MINE    Next.may.law whole: LEMMA next of lanes_near_may.bend, from three premises: Takes.law of lanes_near_takes.bend (the way), Takes.law of lanes_near_stop.bend (a stop), Counts.law of lanes_near_stop.bend
+          Proven: the cases of the state (lanes_near_open.bend) and the entries on the way (lanes_near_ents.bend) and in a stop
+
+STOPPED HERE, Next.may.law is OPEN. The numbers are from our own solver, before the last merge of the base; no file was judged again after it.
+  The chain for Takes.law of the way, each file 0 refused, 0 unknown:
+    lanes_near_site (17)      walk: from Nx.Next.law, the place of the walk as data (Where: Walk, Comes, Gathers). It was first named lanes_near_walk.bend, which was the name of another file
+    lanes_near_places (19)    placed: Banks in each case of Where
+    lanes_near_turning (14)   takes: Takes.law from Nx.Next.law, Pc.Laws and one Act.law for each kind of L.Deed
+    lanes_near_wide (13)      the touches of a code do not see the variables of the lane behind its own
+    lanes_near_mute (10)      act: the turn of the group from the turn of the machine on the slice, for a kind that changes no mark
+    lanes_near_plain (9)      mute: Act.law for the kinds plain and arrays from Did.law
+    stores_both_touch (13)    same: a code touches the same words on two memories that agree where it reads (Machine/proofs)
+    lanes_near_goes (17)      goes: Goes of lanes_near_mute for the first lane, from the turn of the walk
+  OPEN, others
+    Nx.Next.law (lanes_next_turn)      the walk goes on from each place                                       turns
+    Way.law (lanes_near_frames)        Banks on the way                                                       turns
+    Past.law (lanes_near_places)       Banks where the turn is behind the run of the call (Past)               turns
+    Deep.law (lanes_near_places)       Banks where the last entry of the lane is not below its call            the entries
+    Gathers.law (lanes_near_places)    Banks where the lane is in a collection                                 the collector
+    Stop.law (lanes_near_frames)       Banks in the collection of a stop                                       INSIDE
+    Counts.law (lanes_near_stop)       goes away with number 42 of the round
+  OPEN, mine
+    Did.law(q) (lanes_near_plain)      q plain or arrays: the turn ends on the slice, touches what it may, and the word at Pc is no goto_one with the mark (194)
+      next   Case Step of Behind (lanes_near_site): LEMMA goes of lanes_near_goes has it from Facts, Qu.Lane, Qu.Goes, More and May.
+               Facts: `facts` of lanes_inside_turn. Made and the site: `found.at` of lanes_inside_case. May: Says of lanes_inside_turn.
+               More: More.law of lanes_inside_stay and More.call.law of lanes_inside_hop_ran. LEMMAS stays and calls of lanes_more_whole make them from Guard.law, Blank.law, Free.law and Words.law.
+               Both ask for Go.Told and Low(own, es, Bl.Call.below(c)), which Where does not carry. `begun` and `noted` of lanes_near_site have the pieces, so Where can carry them too.
+             The word is not 194: a premise Word.law of the shape of Way.law is missing, for `turns`.
+             Bulk is no case of these kinds (Ki.at.mark of the kinds), and Gave is only for a helper. Past, Deep, Comes and Gathers each need their own turn.
+    Act.law(q) (lanes_near_turning)    the turn of the group on the slice, for the other kinds of L.Deed. Take them as OTHER, with the name of the law: lanes_pops_turn, lanes_last_turn and lanes_learn_turn speak of such runs. The list kind by kind is not made.
+    Takes.law (lanes_near_stop)        the same turn in a stop. Split it like the way: the frames from `halted` and Stop.law, then the run
+  THE DEPTH (for Way.law)   I know no clause of the state that holds the number 7. It is only in Depths of Compiler/Select/proofs/valid.bend, a bound for each function; lanes_valid.bend, lanes_backs.bend and lanes_compiled.bend use it (found by name, not read). That a called function has 7 at most is by reading.
 
 CLOSED with gap 1: 2 laws. Behind.law (no premise), and Call.law but for the premises OTHER.
 Closed without it: the closed state lanes_arrives_real.bend.
