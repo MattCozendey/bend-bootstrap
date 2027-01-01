@@ -100,7 +100,7 @@ def Alone(+two: Nat, +o: Mm.Buffers, +o2: Mm.Buffers) -> Data:
 
 # the lane behind the operation, at the call e
 def Vars(+h: L.Here, +e: Ss.Call, +z: Me.St) -> Data:
-  Gc.And(Gc.And(Gc.And(Lc.Lane.vars(h, z), L.Busy(h, z)), Gc.And(Lc.Looks.by(Lc.After.code(), L.Here.n(h), z), Gc.And(Lc.Slot(L.Here.two(h), z), Lc.Few(z)))), Lc.Place(St.Prog(I.Tn(h)), e, z))
+  Gc.And(Gc.And(Gc.And(Lc.Lane.vars(h, z), L.Busy(h, z)), Gc.And(Lc.Looks.by(Lc.After.code(), L.Here.n(h), z), Gc.And(Lc.Slot(L.Here.two(h), z), Lc.Few(z)))), Gc.And(Lc.Place(St.Prog(I.Tn(h)), e, z), {Lc.Known.fn(L.Here.n(h), z) == True{} : Bool}))
 
 # News
 # ----
