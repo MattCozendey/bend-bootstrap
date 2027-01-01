@@ -1282,3 +1282,10 @@ V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law a
    old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
    new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
    Who shows it  Turns.law (open). Road.law and First.law of lanes_meets.bend pass it on (proven)
+
+ H2 Slot of src/Targets/Spirv/Build/proofs/lanes_lane_call.bend, so Called.vars (lanes_lane_named.bend), Called.by, and Vars of lanes_behind_put.bend (inner; proofs only; the main agent said yes): ONE FACT MORE. HALTS.AT WAS FALSE WITHOUT IT.
+    old  the state behind the operation says nothing of the operation
+    new  Untested: the operation is no test, so its number (the word Code without the high bit) is not 0 to 5
+    Why  Behind a test the end of the pass writes Next again. So a stop loses the place of its collection, and no form of Over is left (handover/worker/halts_at_false.txt; the step of the machine is judged, the state is read from the definitions).
+    So   Halts.at, Wants.at, Shows.at, Halts.law, Wants.law and Shows.law get one premise more. Behind.law and Puts.law(q), both open, give one fact more.
+    Who shows it  the turn is one of the three jumps: LEMMA untested of lanes_behind_slot.bend, from Springs (lanes_sprung.bend) and the word Code behind the operation. LEMMA slot there takes it as a premise. Shows.at (proven) does not use it.
