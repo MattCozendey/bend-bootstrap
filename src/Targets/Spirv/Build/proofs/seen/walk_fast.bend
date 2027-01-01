@@ -1,6 +1,7 @@
 # walk_fast.bend, for runs that load only what the lane sees (Compiler/Runtime/proofs/own_seen.bend). Made by handover/inside/seen.py
 
 import Base
+import ../wrong_near.bend as Wn
 import ./sim_spec.bend as Ss9Q0
 import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Flow/impl.bend as Fl
@@ -19,8 +20,8 @@ import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 def ends.back(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +j: Nat, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +t: Fl.Step, +d: Fl.Code, +w: Fl.Val, +js: List<&2, Fl.Frame>, -r: Nt.Res, +e: {Fl.State.run(j, Ss.Fix.bs(x), t) == Fl.Step.next{Fl.State{d, w, js}} : Fl.Step}, +up: Ss.Above(j, Ss.Fix.bs(x), t, Ss.Step.frames(t)),
   h: Ss9Q0.Ends(own9, gs, h0, x, b, k, n, Fl.Step.next{Fl.State{d, w, js}}, r)) -> Ss9Q0.Ends(own9, gs, h0, x, b, k, n, t, r):
   match h:
-    case Inl{(+i, f)}:
-      Inl{(Nat.add(j, i), Own9.run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, js}}, Fl.Step.wrong{}, e, f))}
+    case Inl{f}:
+      Inl{Wn.back(j, x, t, d, w, js, e, up, f)}
     case Inr{Inl{((+i, f), g)}}:
       Inr{Inl{((Nat.add(j, i), Own9.run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, js}}, Fl.Step.stuck{}, e, f)), g)}}
     case Inr{Inr{Inl{g}}}:

@@ -5,6 +5,7 @@
 # that allows more.
 
 import Base
+import ./wrong_near.bend as Wn
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -193,7 +194,7 @@ def memory.more(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +gs: Cl.Funs()
       ((s, ret.sub(Clg.Last(o1, r, gs), Clg.Last(o2, r, gs), Nt.Status.memory(), s, e, last(o1, o2, mo, r, gs))), w)
 
 def Ends(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.wrong(x, t), Gc.Alt(Ss9Q.Ends.stuck(gs, x, t, r), Gc.Alt(Ss.Ends.more(b, n, r), Gc.Alt(Ends.memory(nr, gs, x, t, r), Ss9Q.Ends.call(o, gs, h0, x, k, n, t, r)))))
+  Gc.Alt(Wn.Wrong(x, t), Gc.Alt(Ss9Q.Ends.stuck(gs, x, t, r), Gc.Alt(Ss.Ends.more(b, n, r), Gc.Alt(Ends.memory(nr, gs, x, t, r), Ss9Q.Ends.call(o, gs, h0, x, k, n, t, r)))))
 
 # with a rule that allows more
 def ends.more(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, h: Ends(o1, o, gs, h0, x, b, k, n, t, r)) -> Ends(o2, o, gs, h0, x, b, k, n, t, r):
@@ -210,20 +211,20 @@ def ends.more(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs:
       Inr{Inr{Inr{Inr{g}}}}
 
 # a run that is wrong ends in no other way
-def ends.wrong(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, h: Ends(nr, o, gs, h0, x, b, k, n, t, Nt.Res.wrong{})) -> Ss.Ends.wrong(x, t):
+def ends.wrong(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, h: Ends(nr, o, gs, h0, x, b, k, n, t, Nt.Res.wrong{})) -> Wn.Wrong(x, t):
   match h:
     case Inl{g}:
       g
     case Inr{Inl{Tuple{_, Inl{Tuple{+s, e}}}}}:
-      no(Ss.Ends.wrong(x, t), Leg.done(Nt.Status.none(), s), {==}, e)
+      no(Wn.Wrong(x, t), Leg.done(Nt.Status.none(), s), {==}, e)
     case Inr{Inl{Tuple{_, Inr{e}}}}:
-      no(Ss.Ends.wrong(x, t), Nt.Res.trap{}, {==}, e)
+      no(Wn.Wrong(x, t), Nt.Res.trap{}, {==}, e)
     case Inr{Inr{Inl{Tuple{e, _}}}}:
-      no(Ss.Ends.wrong(x, t), Nt.Res.more{}, {==}, e)
+      no(Wn.Wrong(x, t), Nt.Res.more{}, {==}, e)
     case Inr{Inr{Inr{Inl{Tuple{Tuple{+s, e}, _}}}}}:
-      no(Ss.Ends.wrong(x, t), Nt.Res.ret{Nt.Status.memory(), s}, {==}, e)
+      no(Wn.Wrong(x, t), Nt.Res.ret{Nt.Status.memory(), s}, {==}, e)
     case Inr{Inr{Inr{Inr{Tuple{+i, Tuple{+s, Tuple{+c, Tuple{+p, Tuple{_, Tuple{_, Tuple{_, Tuple{_, g}}}}}}}}}}}}:
-      call.no(o, gs, h0, x, c, p, Ss.Ends.wrong(x, t), g)
+      call.no(o, gs, h0, x, c, p, Wn.Wrong(x, t), g)
 
 # FACT: from the run up to its first jump with the rule o1 to that with o2
 def ends.up(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r1: Nt.Res, +r2: Nt.Res, s: Cm.Sub(r1, r2), +h: Ends(o1, o, gs, h0, x, b, k, n, t, r1)) -> Ends(o2, o, gs, h0, x, b, k, n, t, r2):
@@ -235,7 +236,7 @@ def ends.up(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs: C
       ends.more(o1, o2, mo, o, gs, h0, x, b, k, n, t, r1, h)
 
 def Round(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, +r: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss9Q.Ends.stuck(gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Ss.Ends.more(b, n, r),
+  Gc.Alt(Wn.Block(x, c), Gc.Alt(Ss9Q.Ends.stuck(gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Ss.Ends.more(b, n, r),
     Gc.Alt(Ends.memory(nr, gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Gc.And(Be.Keeps(Ss.Fix.bs(x), c), Rd9Q.Round.next(o, gs, h0, x, k, n, Ss.Call.step(Ss.Fix.bs(x), c), r)), Rd9Q.Round.pass(o, gs, h0, x, k, n, c, r))))))
 
 # with a rule that allows more
@@ -253,22 +254,22 @@ def round.more(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs
       Inr{Inr{Inr{Inr{g}}}}
 
 # a run that is wrong ends in no other way
-def round.wrong(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, h: Round(nr, o, gs, h0, x, b, k, n, c, Nt.Res.wrong{})) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)):
+def round.wrong(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, h: Round(nr, o, gs, h0, x, b, k, n, c, Nt.Res.wrong{})) -> Wn.Block(x, c):
   match h:
     case Inl{g}:
       g
     case Inr{Inl{Tuple{_, Inl{Tuple{+s, e}}}}}:
-      no(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Leg.done(Nt.Status.none(), s), {==}, e)
+      no(Wn.Block(x, c), Leg.done(Nt.Status.none(), s), {==}, e)
     case Inr{Inl{Tuple{_, Inr{e}}}}:
-      no(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Nt.Res.trap{}, {==}, e)
+      no(Wn.Block(x, c), Nt.Res.trap{}, {==}, e)
     case Inr{Inr{Inl{Tuple{e, _}}}}:
-      no(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Nt.Res.more{}, {==}, e)
+      no(Wn.Block(x, c), Nt.Res.more{}, {==}, e)
     case Inr{Inr{Inr{Inl{Tuple{Tuple{+s, e}, _}}}}}:
-      no(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Nt.Res.ret{Nt.Status.memory(), s}, {==}, e)
+      no(Wn.Block(x, c), Nt.Res.ret{Nt.Status.memory(), s}, {==}, e)
     case Inr{Inr{Inr{Inr{Inl{Tuple{_, Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, g}}}}}}}}}}}}}}}:
-      call.no(o, gs, h0, x, d, p, Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), g)
+      call.no(o, gs, h0, x, d, p, Wn.Block(x, c), g)
     case Inr{Inr{Inr{Inr{Inr{Tuple{+d, Tuple{+p, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, g}}}}}}}}}}}}:
-      call.no(o, gs, h0, x, d, p, Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), g)
+      call.no(o, gs, h0, x, d, p, Wn.Block(x, c), g)
 
 # FACT: from the run up to its first jump with the rule o1 to that with o2
 def round.up(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, +r1: Nt.Res, +r2: Nt.Res, s: Cm.Sub(r1, r2), +h: Round(o1, o, gs, h0, x, b, k, n, c, r1)) -> Round(o2, o, gs, h0, x, b, k, n, c, r2):

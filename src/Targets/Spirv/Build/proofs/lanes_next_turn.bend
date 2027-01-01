@@ -98,7 +98,7 @@ def Last(+last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells
   Hp.Ex(Nat, n => Hp.Ex(Mt.Pose, d => Gc.And(Gc.And(Mt.Blocks(n, N.Prog.blocks(g), c, d), Gc.Alt({n == 0n : Nat}, {Mt.Takes(Mt.Pose.call(d)) == False{} : Bool})), Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), Mt.Pose.mem(d), S.Cells.mem(cs)), From(last, g, x, l, d, S.Cells.with(cs, Mt.Pose.mem(d)), zh, vh, hh)))))
 
 def Found(+last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs()) -> Data:
-  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Mt.Pose.call(c))), Last(last, g, x, l, c, cs, zh, vh, hh))
+  Gc.Alt(Mt.Near(x, c), Last(last, g, x, l, c, cs, zh, vh, hh))
 
 # LEMMA, its text
 def Next.law() -> Type:
@@ -369,7 +369,7 @@ def last.con(+last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, cs: S.Ce
 def found.con(+last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +m: Bl.Words(), +d: Mt.Pose, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +no: {Mt.Takes(Mt.Pose.call(d)) == False{} : Bool}, +b: Mt.Blocks(1n, N.Prog.blocks(g), c, d), st: N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), h: Found(last, g, x, l, d, S.Cells.with(cs, m), zh, vh, hh)) -> Found(last, g, x, l, c, cs, zh, vh, hh):
   match h:
     case Inl{w}:
-      Inl{Mt.wrong.lift(x, c, d, (%e : Mt.Blocks(1n, _, c, d); b), w)}
+      Inl{Mt.near.lift(x, c, d, no, (%e : Mt.Blocks(1n, _, c, d); b), w)}
     case Inr{k}:
       Inr{last.con(last, g, x, l, c, cs, m, d, zh, vh, hh, no, b, st, k)}
 
@@ -391,7 +391,7 @@ def came.at(+p: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, 
       onto(p, last, g, x, l, c, cs, d, zb, ub, hb, zh, vh, hh, q, e, Mt.shorter(bs, q, p, lt, le), (Mt.cut(bs, q, g, z, v, zb, ub, hb, zh, vh, hh, en, tr, Tr.cut(bs, q, g, z, v, zh, vh, hh, lt, on)), Ho.cut(bs, q, False{}, l, N.Prog.two(g), z, v, zb, ub, hb, lt, tr, ho)), flag.cut(bs, q, False{}, last, N.Prog.two(g), z, v, zb, ub, hb, lt, tr, fl),
         Mt.free.of(bs, g, z, v, zb, ub, hb, Mt.Takes(Mt.Pose.call(d)), tr, en, Rl.ended(bs, Mt.Pose.call(d), Rl.good.of(g, x, l, c, cs, d, zb, ub, hb, nx), g, z, v, lt, al), Mt.calmed(bs, q, g, z, v, zh, vh, hh, lt, on)), nx, f)
     case Inr{+w}:
-      Inl{Mt.wrong.lift(x, c, d, (%e : Mt.Blocks(1n, _, c, d); K.p2.fst(Mt.Blocks(1n, N.Prog.blocks(g), c, d), Hp.Ex(Nat, k => Gc.And(Mt.Deep(1n, N.Prog.blocks(g), c, k), Mt.At(g, x, l, cs, d, zb, ub, hb, k))), nx)), Rl.wrong.at(x, N.Prog.blocks(g), Mt.Pose.call(d), e, w))}
+      Inl{Mt.near.one(x, N.Prog.blocks(g), c, d, e, K.p2.fst(Mt.Blocks(1n, N.Prog.blocks(g), c, d), Hp.Ex(Nat, k => Gc.And(Mt.Deep(1n, N.Prog.blocks(g), c, k), Mt.At(g, x, l, cs, d, zb, ub, hb, k))), nx), w)}
 
 def came(+p: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +bs: Tr.Acts(), +q: Tr.Acts(), +d: Mt.Pose, +zb: S.Cpu, +ub: Mm.Buffers, +hb: N.Halfs(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +le: Gc.Le(1n+Mt.Len(Tr.Join(bs, q)), 1n+p), +on: Tr.On(Tr.Join(bs, q), g, z, v, zh, vh, hh), +ho: Sy.Hosted(Tr.Join(bs, q), False{}, l, N.Prog.two(g), z, v),
   +fl: Flag(Tr.Join(bs, q), False{}, last, N.Prog.two(g), z, v), +lt: {Tr.Ends.turn(bs) == True{} : Bool}, +tr: Tr.Track(bs, N.Prog.two(g), z, v, zb, ub, hb), +al: Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), f: Loop(p, last, g, x, l, zh, vh, hh), h: Gc.Alt(Mt.Next(1n, g, x, l, c, cs, d, zb, ub, hb), Mt.Returned(bs, g, z, v))) -> Found(last, g, x, l, c, cs, zh, vh, hh):
