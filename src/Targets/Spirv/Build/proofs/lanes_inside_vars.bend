@@ -1,12 +1,14 @@
 # The variables of a lane, when only those of the machine changed
 # ===============================================================
 #
-# A lane has the 28 variables of the machine first. LEMMA sets: when these change, and the rest stays, the change is one of J.Sets of ./lanes_jumps.bend, which the laws of ./lanes_knows_on.bend ask for.
+# A lane has the 28 variables of the machine first. LEMMA sets: when these change but for the size of a half, and the rest stays, the change is one of J.Sets of ./lanes_jumps.bend, which the laws of ./lanes_knows_on.bend ask for.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/lets.bend as Le
 import ./lanes_jumps.bend as J
@@ -91,15 +93,24 @@ def long(vs: Vs(), h: {List.length(&2, U32, vs) == 28n : Nat}) -> Long(vs):
 # ----------
 
 def Names() -> Vs():
-  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
+  [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
 
-def sets.of(+vm: Vs(), +wm: Vs(), +more: Vs(), h: Long(vm), g: Long(wm)) -> J.Sets(Gt.Lane.vars(vm, more), Gt.Lane.vars(wm, more), Names()):
+def Mu() -> Data:
+  Maybe<&2, U32>
+
+# the variable of the size of a half, which the machine never sets
+def Seven(+vs: Vs()) -> Mu():
+  Me.At(U32, vs, Ma.Two(), 0)
+
+def sets.of(+vm: Vs(), +wm: Vs(), +more: Vs(), +s: {Seven(vm) == Seven(wm) : Mu()}, h: Long(vm), g: Long(wm)) -> J.Sets(Gt.Lane.vars(vm, more), Gt.Lane.vars(wm, more), Names()):
   match h g:
     case Tuple{+a0, Tuple{+a1, Tuple{+a2, Tuple{+a3, Tuple{+a4, Tuple{+a5, Tuple{+a6, Tuple{+a7, Tuple{+a8, Tuple{+a9, Tuple{+a10, Tuple{+a11, Tuple{+a12, Tuple{+a13, Tuple{+a14, Tuple{+a15, Tuple{+a16, Tuple{+a17, Tuple{+a18, Tuple{+a19, Tuple{+a20, Tuple{+a21, Tuple{+a22, Tuple{+a23, Tuple{+a24, Tuple{+a25, Tuple{+a26, Tuple{+a27, +ea}}}}}}}}}}}}}}}}}}}}}}}}}}}} Tuple{+b0, Tuple{+b1, Tuple{+b2, Tuple{+b3, Tuple{+b4, Tuple{+b5, Tuple{+b6, Tuple{+b7, Tuple{+b8, Tuple{+b9, Tuple{+b10, Tuple{+b11, Tuple{+b12, Tuple{+b13, Tuple{+b14, Tuple{+b15, Tuple{+b16, Tuple{+b17, Tuple{+b18, Tuple{+b19, Tuple{+b20, Tuple{+b21, Tuple{+b22, Tuple{+b23, Tuple{+b24, Tuple{+b25, Tuple{+b26, Tuple{+b27, +eb}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+      +e = {K.some.inj(U32, a7, b7, Equal.trans(Mu(), Some{a7}, Seven(vm), Some{b7}, Equal.sym(Mu(), Seven(vm), Some{a7}, Equal.cong(Vs(), Mu(), x => Seven(x), vm, Con{a0, Con{a1, Con{a2, Con{a3, Con{a4, Con{a5, Con{a6, Con{a7, Con{a8, Con{a9, Con{a10, Con{a11, Con{a12, Con{a13, Con{a14, Con{a15, Con{a16, Con{a17, Con{a18, Con{a19, Con{a20, Con{a21, Con{a22, Con{a23, Con{a24, Con{a25, Con{a26, Con{a27, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, ea)), Equal.trans(Mu(), Seven(vm), Seven(wm), Some{b7}, s, Equal.cong(Vs(), Mu(), x => Seven(x), wm, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, Con{b8, Con{b9, Con{b10, Con{b11, Con{b12, Con{b13, Con{b14, Con{b15, Con{b16, Con{b17, Con{b18, Con{b19, Con{b20, Con{b21, Con{b22, Con{b23, Con{b24, Con{b25, Con{b26, Con{b27, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, eb)))) : {a7 == b7 : U32}}
       %Equal.sym(Vs(), vm, Con{a0, Con{a1, Con{a2, Con{a3, Con{a4, Con{a5, Con{a6, Con{a7, Con{a8, Con{a9, Con{a10, Con{a11, Con{a12, Con{a13, Con{a14, Con{a15, Con{a16, Con{a17, Con{a18, Con{a19, Con{a20, Con{a21, Con{a22, Con{a23, Con{a24, Con{a25, Con{a26, Con{a27, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, ea) : J.Sets(Gt.Lane.vars(_, more), Gt.Lane.vars(wm, more), Names())
       %Equal.sym(Vs(), wm, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{b7, Con{b8, Con{b9, Con{b10, Con{b11, Con{b12, Con{b13, Con{b14, Con{b15, Con{b16, Con{b17, Con{b18, Con{b19, Con{b20, Con{b21, Con{b22, Con{b23, Con{b24, Con{b25, Con{b26, Con{b27, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, eb) : J.Sets(Gt.Lane.vars(Con{a0, Con{a1, Con{a2, Con{a3, Con{a4, Con{a5, Con{a6, Con{a7, Con{a8, Con{a9, Con{a10, Con{a11, Con{a12, Con{a13, Con{a14, Con{a15, Con{a16, Con{a17, Con{a18, Con{a19, Con{a20, Con{a21, Con{a22, Con{a23, Con{a24, Con{a25, Con{a26, Con{a27, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, more), Gt.Lane.vars(_, more), Names())
-      (Con{Le.Known{0, b0}, Con{Le.Known{1, b1}, Con{Le.Known{2, b2}, Con{Le.Known{3, b3}, Con{Le.Known{4, b4}, Con{Le.Known{5, b5}, Con{Le.Known{6, b6}, Con{Le.Known{7, b7}, Con{Le.Known{8, b8}, Con{Le.Known{9, b9}, Con{Le.Known{10, b10}, Con{Le.Known{11, b11}, Con{Le.Known{12, b12}, Con{Le.Known{13, b13}, Con{Le.Known{14, b14}, Con{Le.Known{15, b15}, Con{Le.Known{16, b16}, Con{Le.Known{17, b17}, Con{Le.Known{18, b18}, Con{Le.Known{19, b19}, Con{Le.Known{20, b20}, Con{Le.Known{21, b21}, Con{Le.Known{22, b22}, Con{Le.Known{23, b23}, Con{Le.Known{24, b24}, Con{Le.Known{25, b25}, Con{Le.Known{26, b26}, Con{Le.Known{27, b27}, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, ({==}, ({==}, {==})))
+      %e : J.Sets(Gt.Lane.vars(Con{a0, Con{a1, Con{a2, Con{a3, Con{a4, Con{a5, Con{a6, Con{a7, Con{a8, Con{a9, Con{a10, Con{a11, Con{a12, Con{a13, Con{a14, Con{a15, Con{a16, Con{a17, Con{a18, Con{a19, Con{a20, Con{a21, Con{a22, Con{a23, Con{a24, Con{a25, Con{a26, Con{a27, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, more), Gt.Lane.vars(Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{b6, Con{_, Con{b8, Con{b9, Con{b10, Con{b11, Con{b12, Con{b13, Con{b14, Con{b15, Con{b16, Con{b17, Con{b18, Con{b19, Con{b20, Con{b21, Con{b22, Con{b23, Con{b24, Con{b25, Con{b26, Con{b27, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, more), Names())
+      (Con{Le.Known{0, b0}, Con{Le.Known{1, b1}, Con{Le.Known{2, b2}, Con{Le.Known{3, b3}, Con{Le.Known{4, b4}, Con{Le.Known{5, b5}, Con{Le.Known{6, b6}, Con{Le.Known{8, b8}, Con{Le.Known{9, b9}, Con{Le.Known{10, b10}, Con{Le.Known{11, b11}, Con{Le.Known{12, b12}, Con{Le.Known{13, b13}, Con{Le.Known{14, b14}, Con{Le.Known{15, b15}, Con{Le.Known{16, b16}, Con{Le.Known{17, b17}, Con{Le.Known{18, b18}, Con{Le.Known{19, b19}, Con{Le.Known{20, b20}, Con{Le.Known{21, b21}, Con{Le.Known{22, b22}, Con{Le.Known{23, b23}, Con{Le.Known{24, b24}, Con{Le.Known{25, b25}, Con{Le.Known{26, b26}, Con{Le.Known{27, b27}, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}, ({==}, ({==}, {==})))
 
 # LEMMA
-def sets(+vm: Vs(), +wm: Vs(), +more: Vs(), h: Gt.Full(vm), g: Gt.Full(wm)) -> J.Sets(Gt.Lane.vars(vm, more), Gt.Lane.vars(wm, more), Names()):
-  sets.of(vm, wm, more, long(vm, Lg.full.back(vm, h)), long(wm, Lg.full.back(wm, g)))
+def sets(+vm: Vs(), +wm: Vs(), +more: Vs(), +s: {Seven(vm) == Seven(wm) : Mu()}, h: Gt.Full(vm), g: Gt.Full(wm)) -> J.Sets(Gt.Lane.vars(vm, more), Gt.Lane.vars(wm, more), Names()):
+  sets.of(vm, wm, more, s, long(vm, Lg.full.back(vm, h)), long(wm, Lg.full.back(wm, g)))
