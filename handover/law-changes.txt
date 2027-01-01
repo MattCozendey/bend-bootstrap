@@ -1460,3 +1460,10 @@ J57 N.Lane.comes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, so the st
    Why  At the call (Far.to{0n}) the turn is the first of the program, and a lane that made no turn from its call has Cap.now: the word of the kept roots is the one of its mode. With a checkpoint nothing in the state said that the mode is not stop.
    Who shows it  Back.go of src/Targets/Spirv/Machine/group.bend writes the mode off when the way back begins (by reading), and every def that gives this state from another one carries the mode as before.
    Who uses it  LEMMA first of lanes_walks_first.bend (First.law, so Comes.law, for the kinds plain and arrays)
+R1 N.Piece.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, and the same text in lanes_rest_others.bend (the state between passes; proofs only; the program and the frozen laws did not change; number 6 of handover/worker/round.txt): LESS IS SAID.
+   old  1 + Space.old(s) <= Space.last(s): a piece has a word behind the old space of its lane
+   new  Space.old(s) <= Space.last(s)
+   Why  A lane that shows its cells moves its old space up to the end of what it shows (Freeze of src/Targets/Spirv/Machine/group.bend). A helper in its last nursery, with 32769 words left in the old space before a small collection: that one asks only that top + n + used is no more than the end, so the old
+        space may end where the memory of the lane ends, and 1 + old is more than the last word (by reading, not run).
+   Who used it  only `per` of lanes_behind_off.bend, for the number of pages of the piece: it has the strict fact now from the watched frames, which are 960 words before the nursery (LEMMA above). All others use it as old <= last.
+   Judged  the 106 files that name Piece.now, Own.lane or Lanes.now, or use a file that changed: 0 refused
