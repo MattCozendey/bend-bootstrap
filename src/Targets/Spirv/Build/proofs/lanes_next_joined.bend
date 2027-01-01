@@ -176,9 +176,9 @@ def both.same(+b: U32, +a: Mm.Buffers, +m: Mm.Buffers, +z: Mm.Buffers, e: Sc.Buf
 def link(+u: Mm.Buffers, +r: Mm.Buffers, +two: Nat, +i: U32, +x: U32, +e: Sc.Buffer.same(r, u, 0), h: S.Link.is(u, two, i, x)) -> S.Link.is(r, two, i, x):
   Equal.trans(Mu(), S.Link(r, two, i), S.Link(u, two, i), Some{x}, O.buffer.read(r, u, 0, U32.add(Gr.U(Sl.Slice.links(two)), i), e), h)
 
-def scans(+u: Mm.Buffers, +r: Mm.Buffers, +two: Nat, +e: Sc.Buffer.same(r, u, 0), h: N.Scan.none(u, two)) -> N.Scan.none(r, two):
-  (a, b) = h
-  (link(u, r, two, G.At.follow(), 0, e, a), link(u, r, two, G.At.copy(), 0, e, b))
+def scans(+u: Mm.Buffers, +r: Mm.Buffers, +two: Nat, +e: Sc.Buffer.same(r, u, 0), h: N.Calls.in(u, two)) -> N.Calls.in(r, two):
+  ((a, b), z) = h
+  ((link(u, r, two, G.At.follow(), 0, e, a), link(u, r, two, G.At.copy(), 0, e, b)), Equal.trans(Mu(), W.Size(r, 0), W.Size(u, 0), Some{Gr.U(Sl.Slice.size(two))}, Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), d => W.Size.of(d), Mm.Buffers.at(r, 0), Mm.Buffers.at(u, 0), e), z))
 
 def arrays(l: Nat, s: S.Space, +t: Mm.Buffers, +r: Mm.Buffers, +v: Mm.Buffers, +e: Sc.Buffer.same(r, t, 2), h: Se.Rest.both(l, s, t, v)) -> Sq.Arrays.same(l, r, v):
   match l s h:
@@ -204,10 +204,10 @@ def firsts(l: Nat, s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +
 
 # what r is to the walk and to the slice
 def Stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +r: Mm.Buffers) -> Data:
-  Gc.And(Mo.Two(l, two, q, y, s, u, t, r), Gc.And(N.Scan.none(r, two), Sq.Seen(l, two, r, v)))
+  Gc.And(Mo.Two(l, two, q, y, s, u, t, r), Gc.And(N.Calls.in(r, two), Sq.Seen(l, two, r, v)))
 
 # LEMMA
-def stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +r: Mm.Buffers, +mx: Mixed(t, v, r), +si: Silent(u, t), vw: Wt.View(l, y, ks, s, t, v, two), +cm: N.Calm(u), sn: N.Scan.none(u, two), a: N.Arrays.none(l, u), +sz: {Me.Read(v, 0, 0) == Me.Read(t, 0, 0) : Maybe<&2, U32>}, +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q)) -> Stands(l, two, q, y, s, u, t, v, r):
+def stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +r: Mm.Buffers, +mx: Mixed(t, v, r), +si: Silent(u, t), vw: Wt.View(l, y, ks, s, t, v, two), +cm: N.Calm(u), sn: N.Calls.in(u, two), a: N.Arrays.none(l, u), +sz: {Me.Read(v, 0, 0) == Me.Read(t, 0, 0) : Maybe<&2, U32>}, +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q)) -> Stands(l, two, q, y, s, u, t, v, r):
   match mx si vw:
     case Tuple{+e1, Tuple{+e0, Tuple{+e2, +e3}}} Tuple{Tuple{+s0, +s2}, +z} Tuple{Tuple{_, Tuple{sp, Tuple{+re, Tuple{+b3, +w}}}}, sc}:
       +ur = {both.same(0, r, t, u, e0, Equal.sym(Mb(), Mm.Buffers.at(u, 0), Mm.Buffers.at(t, 0), s0)) : Sc.Buffer.same(r, u, 0)}
@@ -260,7 +260,7 @@ def lie(+q: Nat, +y: Rt.Layout, +s: S.Space, +ks: H.Spots(), +shown: H.Spots(), 
 
 # WHAT THE LANE HAS. r: the buffers of its machine, zs: what it noted since the call before, k: its memory
 def Has(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +s: S.Space, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m1: H.Mem(), +v: Mm.Buffers, +xs: Nw.Lists(), +ys: N.Halfs(), +kd: Nat, +r: Mm.Buffers, +zs: No.Noteds(), +k: H.Mem()) -> Data:
-  Gc.And(Gc.And(Gc.And(N.Scan.none(r, two), Sq.Seen(l, two, r, v)), Gc.And(N.Call.at(n, ms, top, l, e, w, x, r, S.Cells{k, shown, notes, ss}, s), N.Stay(Nm.Open(shown, notes), k, m1))),
+  Gc.And(Gc.And(Gc.And(N.Calls.in(r, two), Sq.Seen(l, two, r, v)), Gc.And(N.Call.at(n, ms, top, l, e, w, x, r, S.Cells{k, shown, notes, ss}, s), N.Stay(Nm.Open(shown, notes), k, m1))),
     Gc.And(Gc.And(N.Noted.fine(zs, e, kd), {No.Halfs.len(ys) == No.Count(zs) : Nat}), Gc.And(N.Room.now(k, s, Nat.add(Nw.Many(xs), No.Count(zs))), N.Watched.at(List.append(&2, S.Frames(), xs, S.Watched.noted(zs)), k, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, Nf.Len(S.Call.frames(e))))))
 
 def Next(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +s: S.Space, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m1: H.Mem(), +v: Mm.Buffers, +xs: Nw.Lists(), +ys: N.Halfs(), +kd: Nat) -> Data:
@@ -294,7 +294,7 @@ def done(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.Cal
 
 # the walk at its call, and the notes of the lane
 def Walk(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +q0: Nat, +s: S.Space, +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +m0: H.Mem(), +u: Mm.Buffers, +t: Mm.Buffers, +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +kd: Nat) -> Data:
-  Gc.And(Gc.And(N.Call.at(n, ms, top, l, e, w, x, u, S.Cells{m0, ks, ns, ss}, s), Gc.And(N.Scan.none(u, two), N.Arrays.none(l, u))), Gc.And(Gc.And(Bl.Forks.at(hs, n, e, m0, w, kd), N.Halves.start(ys, hs)),
+  Gc.And(Gc.And(N.Call.at(n, ms, top, l, e, w, x, u, S.Cells{m0, ks, ns, ss}, s), Gc.And(N.Calls.in(u, two), N.Arrays.none(l, u))), Gc.And(Gc.And(Bl.Forks.at(hs, n, e, m0, w, kd), N.Halves.start(ys, hs)),
     Gc.And(Gc.And(N.Watched.at(xs, m0, S.Space.lay(s), ks, S.Space.watch(s, 0n), w, Nf.Len(S.Call.frames(e))), N.Room.now(m0, s, Nw.Many(xs))), Gc.And(N.Notes.kept(ys, Nw.Many(xs), s, u, t), Gc.And(Wa.Fits16(q0), Wa.Pages(u, q0))))))
 
 def forked(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +q0: Nat, +q: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +rs: Gc.Regs, +ly: S.Lay, +ks: H.Spots(), +shown: H.Spots(), +notes: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +m1: H.Mem(), +m0: H.Mem(),
@@ -310,7 +310,7 @@ def forked(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.C
 
 def at.call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +q0: Nat, +q: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +rs: Gc.Regs, +ly: S.Lay, +ks: H.Spots(), +shown: H.Spots(), +notes: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +m1: H.Mem(), +m0: H.Mem(),
   +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +kd: Nat, +et: {two == Nat.double(top) : Nat}, +wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +good: Ss.T(Ss.Call.is_good(e)), +few: Gc.Le(Nat.add(Nw.Many(xs), No.Halfs.len(ys)), 24n), +lg: Gc.Le(Nat.add(960n, b), T(q0)),
-  +ca: N.Call.at(n, ms, top, l, e, w, x, u, S.Cells{m0, ks, ns, ss}, Sp(start, lim, b, old, rs, ly)), sn: N.Scan.none(u, two), an: N.Arrays.none(l, u), +fk: Bl.Forks.at(hs, n, e, m0, w, kd), hs0: N.Halves.start(ys, hs), +wa: N.Watched.at(xs, m0, ly, ks, S.Space.watch(Sp(start, lim, b, old, rs, ly), 0n), w, Nf.Len(S.Call.frames(e))), +rm: N.Room.now(m0, Sp(start, lim, b, old, rs, ly), Nw.Many(xs)),
+  +ca: N.Call.at(n, ms, top, l, e, w, x, u, S.Cells{m0, ks, ns, ss}, Sp(start, lim, b, old, rs, ly)), sn: N.Calls.in(u, two), an: N.Arrays.none(l, u), +fk: Bl.Forks.at(hs, n, e, m0, w, kd), hs0: N.Halves.start(ys, hs), +wa: N.Watched.at(xs, m0, ly, ks, S.Space.watch(Sp(start, lim, b, old, rs, ly), 0n), w, Nf.Len(S.Call.frames(e))), +rm: N.Room.now(m0, Sp(start, lim, b, old, rs, ly), Nw.Many(xs)),
   +kp: N.Notes.kept(ys, Nw.Many(xs), Sp(start, lim, b, old, rs, ly), u, t), +fq0: Wa.Fits16(q0), +pg0: Wa.Pages(u, q0), +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q), +sz: {Me.Read(v, 0, 0) == Me.Read(t, 0, 0) : Maybe<&2, U32>}, vw: Wt.View(l, y, ks, Sp(start, lim, b, old, rs, ly), t, v, two), +ce: Cells(q, y, Sp(start, lim, b, old, rs, ly), ks, shown, notes, m1, m0), +to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v),
   rx: Hp.Ex(Mm.Buffers, r => Mixed(t, v, r)), tc: Gc.And(Gc.And(Lw.Words(m0, n, ms, u, 1, 0n), Gc.And(N.Calm(u), Ah.Flats(m0, N.Pages.most()))), Hp.Ex(H.Mem(), ws => Gc.And({w == N.Call.word(e, ws) : Nt.Wd}, S.Holds.all(m0, ly, ks, Ss.Call.trees(e), ws))))) ->
     Next(n, ms, top, two, l, e, w, x, Sp(start, lim, b, old, rs, ly), shown, notes, ss2, m1, v, xs, ys, kd):

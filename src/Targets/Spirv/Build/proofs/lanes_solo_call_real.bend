@@ -54,7 +54,7 @@ def first(-X: Data, -Y: Data, h: Gc.Alt(X, Y), f: {Is.first(X, Y, h) == True{} :
       K.ff(X, f)
 
 def stands() -> Ca.Stands.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()):
-  Ca.fresh.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), first(Ca.Fresh.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Ca.Over.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Ca.entered(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), {==}, Re.arrives()), {==}))
+  Ca.fresh.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), first(Ca.Fresh.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Ca.Over.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Ca.entered(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs(), {==}, {==}, Re.arrives()), {==}))
 
 # ALL PREMISES, but that the program is in the buffer 3 (Code.there of lanes_boots.bend): lanes_x2_code.bend has that, for the code of the compiler
 def premises() -> V.Never(N.Prog.blocks(Ro.Prog()), Re.Begin()) & Gc.And(Ca.Stands.walk(Ro.Prog(), Ro.Fix(), Re.Begin(), Ro.Cpu(6), Re.Bs()), Gc.And(S.Control.is(Re.Bs(), 0, 0), B.Runs(Fs.Vs(Ro.Cpu(6), 8n, 5), N.Prog.two(Ro.Prog()), Ro.Cpu(6), 5))):

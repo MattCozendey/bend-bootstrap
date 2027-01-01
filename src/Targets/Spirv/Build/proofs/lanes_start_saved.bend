@@ -41,6 +41,7 @@ import ./lanes_shows_words.bend as Sw
 import ./lanes_save_plain.bend as Sp
 import ./lanes_steps_known.bend as Kn
 import ./lanes_save_sees.bend as Sv
+import ../../Machine/proofs/writes.bend as W
 import ./lanes_known_on.bend as Ko
 import ./lanes_lane.bend as L
 import ./lanes_on_view.bend as V
@@ -310,13 +311,17 @@ def Turned(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +
   Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), Nw.Scan.none(w, two))), Gc.And(Gc.And(Links(two, w, ep, l, own, es, said, T.D(ws, G.Ready())), Stands(own, e, es, xs, cs, m, s, k)),
     Gc.And(Gc.And(Counts(own, es, xs, two, ws, w), Tracked(own, es, xs, ws, w, two)), Gc.And(S.Records.at(es, Now(l, cs, m, s)), Nw.Join.now(Out(two, ws, w), two, e, S.Call.is_own(own, e), Frames(own, e, es, xs))))))
 
+def size.in(+two: Nat, +v: Mm.Buffers, s: So.Sized(two, v)) -> {W.Size(v, 0) == Some{Gr.U(Ko.Size(two))} : Maybe<&2, U32>}:
+  (_, a) = s
+  a
+
 def at.start(g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), a: Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), b: Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), d: Nw.Scan.none(w, Nw.Prog.two(g)), +t: Stands(own, e, es, xs, cs, m, s, k),
   c: Counts(own, es, xs, Nw.Prog.two(g), ws, w), r: Tracked(own, es, xs, ws, w, Nw.Prog.two(g)), j: Nw.Join.now(Out(Nw.Prog.two(g), ws, w), Nw.Prog.two(g), e, S.Call.is_own(own, e), Frames(own, e, es, xs))) -> Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, Out(Nw.Prog.two(g), ws, w)):
   match g:
     case Nw.Prog{_, +n, _, +top, +two, +ms}:
       %Equal.sym(S.Cells, Se.Cells.seen(Now(l, cs, m, s), m, Se.Cells.shown(cs)), Now(l, cs, m, s), seen(l, cs, m, s)) :
-        Gc.And(Gc.And(Nw.Scan.none(w, two), Gc.And(S.Cpu.stands(z, Out(two, ws, w)), Nx.Seen(l, two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
-      ((d, (machine.on(z, two, ws, w, sz, b), Nx.seen(l, two, w, Out(two, ws, w), sees(two, ws, w, sz)))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), (memory(l, cs, m, s), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
+        Gc.And(Gc.And(Nw.Calls.in(w, two), Gc.And(S.Cpu.stands(z, Out(two, ws, w)), Nx.Seen(l, two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
+      (((d, K.p2.snd({N.fits(Nu.n30(), Ko.Size(two)) == True{} : Bool}, {W.Size(w, 0) == Some{Gr.U(Ko.Size(two))} : Maybe<&2, U32>}, sz)), (machine.on(z, two, ws, w, sz, b), Nx.seen(l, two, w, Out(two, ws, w), sees(two, ws, w, sz)))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), (memory(l, cs, m, s), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
 
 def at.now(+g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +w: Mm.Buffers, +v: Mm.Buffers, h: Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, v)) ->
   Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, S.Cells.mem(Now(l, cs, m, s)), Se.Cells.shown(Now(l, cs, m, s)), k, z, w, v):
