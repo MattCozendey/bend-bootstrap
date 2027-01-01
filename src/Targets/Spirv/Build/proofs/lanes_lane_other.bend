@@ -103,7 +103,7 @@ def loaded(f: Bool, +l: Nat, +vs: Xs(), +ds: Mm.Buffers, +tn: U32, +two: Nat, +b
     case True{} Tuple{a1, (a2, (a3, (a4, (a5, (a6, _)))))}:
       (a6, (a2, (a1, (a5, (a4, a3)))))
 
-def Here(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +nw: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers) -> La.Here:
+def Here(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +nw: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers) -> La.Here:
   La.Here{N.Turn{g, q, sp, r, e, nw}, d, l, w0, most, a, j, bs}
 
 def Decides(+h: La.Here, +f: Bool, +vs: Xs(), +ds: Mm.Buffers) -> Data:
@@ -114,7 +114,7 @@ def after(+p: U32, +nw: Nat, +vs: Xs(), h: L.Has.all(Last(p, nw), vs)) -> L.Has.
     case (_, (_, (_, a))):
       a
 
-def decides(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +nw: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +two: Nat, +tn: U32, +f: Bool, +w: Kn.Words, +b: U32, +p: U32, +vs: Xs(), +ds: Mm.Buffers, +sl: Se.Small(1n+k),
+def decides(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +nw: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +two: Nat, +tn: U32, +f: Bool, +w: Kn.Words, +b: U32, +p: U32, +vs: Xs(), +ds: Mm.Buffers, +sl: Se.Small(1n+k),
     +c2: {Me.Read(ds, 0, 2) == Some{tn} : Maybe<&2, U32>}, +c4: {Me.Read(ds, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +fi: A.Areas.fine(Y.Areas(two)), +rm: L.Room(vs), +al: V.All(Kn.Cells(w), Y.Areas(two), At(1n+k, two), ds), +eb: {b == N.Other(r) : U32}, +ln: {List.length(&2, U32, vs) == List.length(&2, U32, M.Vars(d)) : Nat},
     +hp: {V.Num(Ln.Told(G.At.pieces()), Gr.U(1n+k), vs, ds) == Some{p} : Maybe<&2, U32>}, +h: L.Has.all(Knows(1n+k, two, tn, f, w, b, p, nw), vs)) -> Decides(Here(g, q, sp, r, e, nw, d, 1n+k, w0, most, a, j, bs), f, vs, ds):
   +l = {1n+k : Nat}
@@ -180,7 +180,7 @@ def Class.is(+l: Nat, +two: Nat, +ck: U32, +cs: Mm.Buffers) -> Data:
 
 # STATEMENT. b: the bank that the lane reads. u: how many lanes the last dispatch had. xs: the boards. e: the epoch. The lane is 1 + k
 def Law() -> Type:
-  @+g: N.Prog -> @+q: Ss.Fix -> @+sp: Fl.Step -> @+r: U32 -> @+e: U32 -> @+kk: Nat -> @+k: Nat -> @+w0: Nat -> @+most: Nat -> @+a: S.All -> @+j: Nat -> @+n: Nat -> @+size: U32 -> @+two: Nat -> @+x: U32 -> @+tn: U32 -> @+ck: U32 -> @+f: Bool -> @+p: U32 -> @+bw: U32 -> @+w: Kn.Words -> @+b: Bool -> @+u: Nat -> @+xs: Xs() ->
+  @+g: N.Prog -> @+q: Ss.Fix -> @+sp: Fl.Step -> @+r: U32 -> @+e: U32 -> @+kk: Nat -> @+k: Nat -> @+w0: Nat -> @+most: Nat -> @+a: S.All -> @+j: N.Far -> @+n: Nat -> @+size: U32 -> @+two: Nat -> @+x: U32 -> @+tn: U32 -> @+ck: U32 -> @+f: Bool -> @+p: U32 -> @+bw: U32 -> @+w: Kn.Words -> @+b: Bool -> @+u: Nat -> @+xs: Xs() ->
     @+bs: Mm.Buffers -> @+cs: Mm.Buffers -> @+es: Mm.Buffers -> @+ds: Mm.Buffers -> A.Areas.fine(Y.Areas(two)) -> Gc.Le(2n+k, 64n) -> Gc.Le(2n+k, n) -> {Nat.is_lt(1n+k, W.Wide(n)) == True{} : Bool} -> Gc.Le(W.Wide(n), 64n) -> Gc.Le(u, 64n) -> {U32.xor(Fs.Bank(w), ck) == Me.Bit(b) : U32} -> {Me.Bit(b) == N.Other(r) : U32} ->
       Bt.Slot.is(bs, two, 1n+k, 23n, x) -> {Bt.Hold.go(bs, two, 1n+k, 23n, Op.Clock(W.Wide(n), 1n+k, x)) == Some{cs} : Maybe<&2, Mm.Buffers>} -> Reads(1n+k, two, tn, w, cs) -> Class.is(1n+k, two, ck, cs) ->
         {Run(G.Group.slice(G.Epoch.see()), 1n+k, Banked(n, size, 1n+k, two, x, tn, ck, w), cs) == Some{Me.St{L.Puts(Heard(f, two, e), Banked(n, size, 1n+k, two, x, tn, ck, w)), es}} : Maybe<&2, Me.St>} ->
@@ -322,7 +322,7 @@ def run(+n: Nat, +size: U32, +l: Nat, +two: Nat, +x: U32, +tn: U32, +ck: U32, +f
             Equal.trans(Maybe<&2, Me.St>, Run(cr, l, v3, es), Run(cq, l, v4, es), end, reads(n, size, l, two, x, tn, ck, f, e, p, bw, w, b, es, sl, fi, hb, hp, ho, few.at(n, size, l, two, x, tn, ck, f, e, p, w)),
               L.seq(Fs.Echo.code(), Lo.Code(), Gr.U(l), v4, es, v4, ds, ec)))))
 
-def ends(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +kk: Nat, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: Nat, +n: Nat, +size: U32, +two: Nat, +tn: U32, +f: Bool, +p: U32, +bw: U32, +w: Kn.Words, +b: Bool, +vs: Xs(), +bs: Mm.Buffers, +ds: Mm.Buffers, +xs: Xs(), +sl: Se.Small(1n+k), +fi: A.Areas.fine(Y.Areas(two)), +hr: {Me.Bit(b) == N.Other(r) : U32},
+def ends(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +kk: Nat, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +n: Nat, +size: U32, +two: Nat, +tn: U32, +f: Bool, +p: U32, +bw: U32, +w: Kn.Words, +b: Bool, +vs: Xs(), +bs: Mm.Buffers, +ds: Mm.Buffers, +xs: Xs(), +sl: Se.Small(1n+k), +fi: A.Areas.fine(Y.Areas(two)), +hr: {Me.Bit(b) == N.Other(r) : U32},
     +rn: {Run(Pa.Start(), 1n+k, W.Vars(n, size), bs) == Run(Lo.Code(), 1n+k, vs, ds) : Maybe<&2, Me.St>}, +ln: {List.length(&2, U32, vs) == List.length(&2, U32, W.Vars(n, size)) : Nat}, +hp: S.Link.is(ds, two, U32.add(G.At.pieces(), Me.Bit(b)), p), +rd: Reads(1n+k, two, tn, w, ds), o: Lo.Ends(Sees(bw), 1n+k, vs, ds, xs, Knows(1n+k, two, tn, f, w, Me.Bit(b), p, W.Wide(n)))) ->
       Ends(Here(g, q, sp, r, e, W.Wide(n), M.Disp{n, size, kk}, 1n+k, w0, most, a, j, bs), 1n+k, f, n, size, bw, vs, bs, ds, xs):
   match rd o:
