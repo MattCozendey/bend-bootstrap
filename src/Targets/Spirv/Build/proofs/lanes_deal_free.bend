@@ -291,12 +291,22 @@ def idle(gs: T.Gots(), +t: S.Task, +rest: T.Tasks(), +xs: List<&2, U32>, +cs: S.
       Inl{De.past(more, T.See{xs, Con{t, rest}, cs, bs, two, b, vs}, 1n+l, hi, k)}
 
 # FACT begun: from the state a0 to the state a of the dispatch is one step, or none
-def begun(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +a0: S.All, +a: S.All, +r: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +n: Nat, +o: S.All.once(a), h: Op.Comes(a0, a, bs, two, b, n),
+def begun(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +a0: S.All, +a: S.All, +r: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +n: Nat, h: Op.Comes(a0, a, bs, two, b, n),
   y: @+ts: T.Tasks() -> @+ss: List<&2, S.Said> -> @+ck: Maybe<&2, Ss.Call> -> {a0 == S.All{ts, ss, ck} : S.All} -> Was(ts, ss, ck, bs)) -> Gc.Alt({a == a0 : S.All}, Hp.Ex(Bool, m => W.Moved(m, N.Turn{g, x, s, r0, e, w}, a0, r, bs, a, r, bs))):
   match h:
     case Inl{e}:
       Inl{e}
-    case Inr{Tuple{+t, Tuple{+rest, Tuple{+ss, Tuple{+ck, Tuple{+gs, Tuple{+xs, Tuple{+cs, Tuple{+ea, Tuple{+eb, +f}}}}}}}}}}:
+    case Inr{Tuple{+t, Tuple{+rest, Tuple{+ss, Tuple{+ck, Tuple{+gs, Tuple{+xs, Tuple{+cs, Tuple{+ea, Tuple{+eb, Tuple{+o, +f}}}}}}}}}}}:
       +v = {T.See{xs, Con{t, rest}, cs, bs, two, U32.is_eq(N.Other(b), 1), S.Said.ids(ss)} : T.See}
       Inr{(%Equal.sym(S.All, a0, S.All{Con{t, rest}, ss, ck}, ea) : Hp.Ex(Bool, m => W.Moved(m, N.Turn{g, x, s, r0, e, w}, _, r, bs, a, r, bs)); (%Equal.sym(S.All, a, S.All{V.With(t, gs, rest), ss, ck}, eb) : Hp.Ex(Bool, m => W.Moved(m, N.Turn{g, x, s, r0, e, w}, S.All{Con{t, rest}, ss, ck}, r, bs, _, r, bs));
-        De.deal(g, x, s, r0, e, w, t, gs, rest, ss, ck, r, bs, (%eb : S.All.once(_); o), ins(gs, Con{t, rest}, ss, ck, xs, cs, bs, two, U32.is_eq(N.Other(b), 1), 0n, n, y(Con{t, rest})(ss)(ck)(ea), f), idle(gs, t, rest, xs, cs, bs, two, U32.is_eq(N.Other(b), 1), S.Said.ids(ss), 0n, n, f), De.takes(gs, v, 0n, n, f))))}
+        De.deal(g, x, s, r0, e, w, t, gs, rest, ss, ck, r, bs, o, ins(gs, Con{t, rest}, ss, ck, xs, cs, bs, two, U32.is_eq(N.Other(b), 1), 0n, n, y(Con{t, rest})(ss)(ck)(ea), f), idle(gs, t, rest, xs, cs, bs, two, U32.is_eq(N.Other(b), 1), S.Said.ids(ss), 0n, n, f), De.takes(gs, v, 0n, n, f))))}
+
+def checks(+a0: S.All, +a: S.All, +bs: Mm.Buffers, +two: Nat, +b: U32, +n: Nat, h: Op.Comes(a0, a, bs, two, b, n)) -> {N.All.check(a0) == N.All.check(a) : Maybe<&2, Ss.Call>}:
+  match h:
+    case Inl{+e}:
+      %Equal.sym(S.All, a, a0, e) : {N.All.check(a0) == N.All.check(_) : Maybe<&2, Ss.Call>}
+      {==}
+    case Inr{Tuple{+t, Tuple{+rest, Tuple{+ss, Tuple{+ck, Tuple{+gs, Tuple{_, Tuple{_, Tuple{+ea, Tuple{+eb, _}}}}}}}}}}:
+      %Equal.sym(S.All, a0, S.All{Con{t, rest}, ss, ck}, ea) : {N.All.check(_) == N.All.check(a) : Maybe<&2, Ss.Call>}
+      %Equal.sym(S.All, a, S.All{V.With(t, gs, rest), ss, ck}, eb) : {ck == N.All.check(_) : Maybe<&2, Ss.Call>}
+      {==}

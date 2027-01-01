@@ -716,7 +716,7 @@ def once.of(+a: S.All, +bs: S.Blocks(), +s: Fl.Step, h: S.All.fine(bs, s, a)) ->
 # the state a at the start of the dispatch: it is the one before, a0, or that one where lanes have taken offers of it (gs)
 def Comes(+a0: S.All, +a: S.All, +bs: Mm.Buffers, +two: Nat, +r: U32, +w: Nat) -> Data:
   Gc.Alt({a == a0 : S.All}, Hp.Ex(S.Task, t => Hp.Ex(T.Tasks(), rest => Hp.Ex(List<&2, S.Said>, ss => Hp.Ex(Maybe<&2, Ss.Call>, ck => Hp.Ex(T.Gots(), gs => Hp.Ex(List<&2, U32>, xs => Hp.Ex(S.Cells, cs =>
-    Gc.And({a0 == S.All{Con{t, rest}, ss, ck} : S.All}, Gc.And({a == S.All{V.With(t, gs, rest), ss, ck} : S.All}, T.Facts(gs, T.See{xs, Con{t, rest}, cs, bs, two, U32.is_eq(N.Other(r), 1), S.Said.ids(ss)}, 0n, w)))))))))))
+    Gc.And({a0 == S.All{Con{t, rest}, ss, ck} : S.All}, Gc.And({a == S.All{V.With(t, gs, rest), ss, ck} : S.All}, Gc.And(S.All.once(S.All{V.With(t, gs, rest), ss, ck}), T.Facts(gs, T.See{xs, Con{t, rest}, cs, bs, two, U32.is_eq(N.Other(r), 1), S.Said.ids(ss)}, 0n, w))))))))))))
 
 def Opened(+fr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +bs: Mm.Buffers, +a0: S.All) -> Type:
   Sigma<S.All, a => (S.All.fine(N.Prog.blocks(g), s, a) & N.All.real(a, N.Prog.blocks(g), s)) & Gc.And(N.Within.lanes.far(fr, N.Turn{g, q, s, r, e, w}, 0n, w0, a, bs), Comes(a0, a, bs, N.Prog.two(g), r, w))>
@@ -823,7 +823,7 @@ def works.dealt(+fr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: 
   h: Gc.And(N.Body.far(fr, N.Turn{g, q, s, N.Other(r), e, w0}, w0, S.All{Con{t, rest}, ss, ck}, cs, bs, m, p, k, c), Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, m, p, k, c), Gc.And(N.Banks.now(bs, N.Prog.two(g), N.Other(r), w0, w0), N.Away.now(bs, N.Prog.two(g), w0, N.Cells.lanes(cs))))),
   a: (S.All.fine(N.Prog.blocks(g), s, S.All{V.With(t, gs, rest), ss, ck}) & S.All.once(S.All{V.With(t, gs, rest), ss, ck})) & N.All.real(S.All{V.With(t, gs, rest), ss, ck}, N.Prog.blocks(g), s)) -> Opened(fr, g, q, s, r, e, w, w0, bs, S.All{Con{t, rest}, ss, ck}):
   ((x, +once), y) = a
-  (S.All{V.With(t, gs, rest), ss, ck}, ((x, y), ((Inl{works.end(fr, g, q, s, r, e, w, w0, o, h2, t, rest, ss, ck, gs, xs, bs, cs, m, p, k, c, rd, len, f, dn, once, h)}, Inl{{==}}), Inr{(t, (rest, (ss, (ck, (gs, (xs, (cs, ({==}, ({==}, f)))))))))})))
+  (S.All{V.With(t, gs, rest), ss, ck}, ((x, y), ((Inl{works.end(fr, g, q, s, r, e, w, w0, o, h2, t, rest, ss, ck, gs, xs, bs, cs, m, p, k, c, rd, len, f, dn, once, h)}, Inl{{==}}), Inr{(t, (rest, (ss, (ck, (gs, (xs, (cs, ({==}, ({==}, (once, f))))))))))})))
 
 def once.means(+a: S.All, +bs: S.Blocks(), +s: Fl.Step, h: S.All.fine(bs, s, a) & N.All.real(a, bs, s)) -> (S.All.fine(bs, s, a) & S.All.once(a)) & N.All.real(a, bs, s):
   (x, y) = h
