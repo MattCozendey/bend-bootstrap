@@ -46,7 +46,7 @@ def At.start(+nr: Ck.Rule, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +ev: I.Env, +st: I.S
 
 # the step from c is the jump how to g with the words vs. Before it nf steps of Native are left in f0, and p behind it
 def Jumps(+nr: Ck.Rule, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +p: Nat, +how: Isq.How, +g: Nt.Fn, +vs: List<&2, Nt.Wd>, +t: I.St, +oks2: List<&2, Bool>, +b2: Nt.Ins) -> Data:
-  K.P2(K.P2({nf == 1n+p : Nat}, K.P2({Hq.TagRun(nr, nf, b, us, st, ev, oks) == Wkq.Tail(how, p, g, vs, I.St.nt(t, ev, oks2)) : Nt.Res}, Hq.Fits(how, g))),
+  K.P2(K.P2({nf == 1n+p : Nat}, K.P2({Hq.TagRun(nr, nf, b, us, st, ev, oks) == Wkq.Tail(how, p, g, vs, I.St.nt(t, ev, oks2)) : Nt.Res}, Hq.Fits(how, g, vs))),
     K.P2(K.P2(Ins.at(how, nr, I.Env.at(ev, f0), c), {Kt.Step.kept(Iq.Hop(nr), c, I.Env.most(ev)) == True{} : Bool}), K.P2(At.start(nr, g, vs, ev, t, Mk.Step(c, I.Env.most(ev))), {Wkq.Code(nr, g, vs, I.Env.fs(ev)) == Some{b2} : Maybe<&2, Nt.Ins>})))
 
 def St.of(s: Nt.State) -> I.St:
@@ -123,8 +123,8 @@ def both(+q: Sure.Rule, +k: Nat, +c: Md.Cfg, +most: U32, h: May.Sound(Sure.Steps
   Kt.both(k, q, c, most, h)
 
 # a hop of 1 + k0 steps: k0 inside, and the jump
-def Hop(+nr: Ck.Rule, +ev: I.Env, +f0: Nt.Fn, +how: Isq.How, +g: Nt.Fn, +c: Md.Cfg, +k: Nat) -> Data:
-  Sigma<&2, &2, Nat, k0 => K.P2(K.P2({k == 1n+k0 : Nat}, {Kt.Steps.kept(Iq.Host(nr), k0, c, I.Env.most(ev)) == True{} : Bool}), K.P2(K.P2(Hq.Fits(how, g), Ins.at(how, nr, I.Env.at(ev, f0), Mk.Steps(k0, c, I.Env.most(ev)))),
+def Hop(+nr: Ck.Rule, +ev: I.Env, +f0: Nt.Fn, +how: Isq.How, +g: Nt.Fn, +vs: List<&2, Nt.Wd>, +c: Md.Cfg, +k: Nat) -> Data:
+  Sigma<&2, &2, Nat, k0 => K.P2(K.P2({k == 1n+k0 : Nat}, {Kt.Steps.kept(Iq.Host(nr), k0, c, I.Env.most(ev)) == True{} : Bool}), K.P2(K.P2(Hq.Fits(how, g, vs), Ins.at(how, nr, I.Env.at(ev, f0), Mk.Steps(k0, c, I.Env.most(ev)))),
     K.P2({Kt.Step.kept(Iq.Hop(nr), Mk.Steps(k0, c, I.Env.most(ev)), I.Env.most(ev)) == True{} : Bool}, {Sure.Last(Iq.Host(nr), True{}, k, c, I.Env.most(ev)) == Mk.Step(Mk.Steps(k0, c, I.Env.most(ev)), I.Env.most(ev)) : Md.Cfg})))>
 
 def hop.one(+nr: Ck.Rule, +s: Md.Cfg, +most: U32, h: K.P2({Sure.Step(Iq.Hop(nr), s, most) == Mk.Step(s, most) : Md.Cfg}, {(Kt.Step.kept(Iq.Hop(nr), s, most) && True{}) == True{} : Bool})) ->
@@ -137,7 +137,7 @@ def hop.step(+nr: Ck.Rule, +c: Md.Cfg, +k0: Nat, +most: U32, +d: Md.Cfg, +e: {Su
   %e : K.P2({Kt.Step.kept(Iq.Hop(nr), _, most) == True{} : Bool}, {Sure.Last(Iq.Host(nr), True{}, 1n+k0, c, most) == Mk.Step(_, most) : Md.Cfg})
   hop.one(nr, Sure.Steps(Iq.Host(nr), k0, c, most), most, Kt.both(1n, Iq.Hop(nr), Sure.Steps(Iq.Host(nr), k0, c, most), most, h))
 
-def hop.of(+nr: Ck.Rule, +ev: I.Env, +f0: Nt.Fn, +how: Isq.How, +g: Nt.Fn, +c: Md.Cfg, +k: Nat, j: Hq.Jumped(nr, how, g, I.Env.at(ev, f0), H.Low(), c, k), h: May.Sound(Sure.Last(Iq.Host(nr), True{}, k, c, I.Env.most(ev)))) -> Hop(nr, ev, f0, how, g, c, k):
+def hop.of(+nr: Ck.Rule, +ev: I.Env, +f0: Nt.Fn, +how: Isq.How, +g: Nt.Fn, +vs: List<&2, Nt.Wd>, +c: Md.Cfg, +k: Nat, j: Hq.Jumped(nr, how, g, vs, I.Env.at(ev, f0), H.Low(), c, k), h: May.Sound(Sure.Last(Iq.Host(nr), True{}, k, c, I.Env.most(ev)))) -> Hop(nr, ev, f0, how, g, vs, c, k):
   (+ft, (+bank, (+gs, (+k0, (+m1, (+pc1, (+left, (+b, (+ts, (+e, (+up, +i))))))))))) = j
   +most = I.Env.most(ev)
   +s = Sure.Steps(Iq.Host(nr), k0, c, most)
@@ -249,7 +249,7 @@ def next(+nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +p: Nat, +g: Nt.Fn, +b2: Nt.Ins, 
 
 def hop(+nr: Ck.Rule, +bd: Nat, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +k: Nat, +p: Nat, +how: Isq.How, +g: Nt.Fn, +vs: List<&2, Nt.Wd>, +t: I.St, +oks2: List<&2, Bool>, +b2: Nt.Ins,
   +en: {nf == 1n+p : Nat}, +hk: Li.Le(k, bd), +er: {Hq.TagRun(nr, nf, b, us, st, ev, oks) == Wkq.Tail(how, p, g, vs, I.St.nt(t, ev, oks2)) : Nt.Res}, +ec: {Wkq.Code(nr, g, vs, I.Env.fs(ev)) == Some{b2} : Maybe<&2, Nt.Ins>}, +co: At.start(nr, g, vs, ev, t, Sure.Last(Iq.Host(nr), True{}, k, c, I.Env.most(ev))),
-  j: Hop(nr, ev, f0, how, g, c, k), +h: Runs(Most(p, Wkq.Hop.most(I.Env.fs(ev), p), I.Env.fs(ev)), nr, a, ev, p, g, b2, vs, t, oks2, Sure.Last(Iq.Host(nr), True{}, k, c, I.Env.most(ev)))) -> Runs(Most(nf, bd, I.Env.fs(ev)), nr, a, ev, nf, f0, b, us, st, oks, c):
+  j: Hop(nr, ev, f0, how, g, vs, c, k), +h: Runs(Most(p, Wkq.Hop.most(I.Env.fs(ev), p), I.Env.fs(ev)), nr, a, ev, p, g, b2, vs, t, oks2, Sure.Last(Iq.Host(nr), True{}, k, c, I.Env.most(ev)))) -> Runs(Most(nf, bd, I.Env.fs(ev)), nr, a, ev, nf, f0, b, us, st, oks, c):
   (+k0, ((+ek, +kp), ((+ft, +i), (+hs, +ed)))) = j
   rest(nr, bd, a, ev, nf, f0, b, us, st, oks, c, Sure.Last(Iq.Host(nr), True{}, k, c, I.Env.most(ev)), k, k0, p, how, g, vs, t, oks2, b2, en, ek, hk, kp, ed, ((en, (er, ft)), ((i, hs), ((%ed : At.start(nr, g, vs, ev, t, _); co), ec))), h)
 
@@ -266,7 +266,7 @@ def steps(n: Nat, +nr: Ck.Rule, +bd: Nat, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us:
       +c = I.Mch.cfg(mc)
       +d = Sure.Last(Iq.Host(nr), True{}, k, c, most)
       +f2 = {Wkq.fit.on(nr, ev, I.Mch.m(mc), m2, s3, fit) : Wkq.Fit(nr, ev, m2)}
-      hop(nr, bd, a, ev, nf, f0, b, us, st, oks, c, k, p, how, g, vs, t, oks2, b2, en, hk, er, ec, (m2, (gs2, (f2, co))), hop.of(nr, ev, f0, how, g, c, k, ju, sound.comes(g, vs, ev, t, m2, gs2, d, co)),
+      hop(nr, bd, a, ev, nf, f0, b, us, st, oks, c, k, p, how, g, vs, t, oks2, b2, en, hk, er, ec, (m2, (gs2, (f2, co))), hop.of(nr, ev, f0, how, g, vs, c, k, ju, sound.comes(g, vs, ev, t, m2, gs2, d, co)),
         next(nr, a, ev, p, g, b2, vs, t, oks2, d, (m2, (gs2, (f2, co))), Wkq.Way(m, nr, Wkq.Hop.most(I.Env.fs(ev), p), p, g, b2, vs, t, oks2, a, ev, Wkq.Hop.mch(nr, mc, ev, k, m2, gs2)), x, w => steps(m, nr, Wkq.Hop.most(I.Env.fs(ev), p), p, g, b2, vs, t, oks2, a, ev, Wkq.Hop.mch(nr, mc, ev, k, m2, gs2), f2, w)))
 
 def Follows(+nr: Ck.Rule, +nf: Nat, +ev: I.Env, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch) -> Type:
