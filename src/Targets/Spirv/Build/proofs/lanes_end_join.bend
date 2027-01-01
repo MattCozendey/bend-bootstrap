@@ -195,7 +195,7 @@ def knows.reads(+i: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffer
 
 # what the end of the lane leaves, as the join uses it
 def Leaves(+l: Nat, +two: Nat, +r: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, +yb: Mm.Buffers, +z: Mm.Buffers) -> Data:
-  Gc.And(Hp.Ex(Vs(), xv => {Lane.Run(Lane.End(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{xv, z}} : Maybe<&2, Me.St>}), Gc.And(As.Ended(l, r, two, yb, z), X.Took(yb, z, two, l, w)))
+  Gc.And(Hp.Ex(Vs(), xv => {Lane.Run(Lane.End(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{xv, z}} : Maybe<&2, Me.St>}), Gc.And(As.Ended(l, r, two, yb, z), Gc.And(X.Took(yb, z, two, l, w), Re.Answers(l, two, yb, z))))
 
 def Helped(+i: Nat, +two: Nat, +r: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, +yb: Mm.Buffers, +z: Mm.Buffers) -> Data:
   Gc.And(Leaves(1n+i, two, r, w, vs, bs, yb, z), Hp.Ex(Er.Rep, q => Hp.Ex(U32, en => Hp.Ex(U32, jo => Hp.Ex(U32, rd => Hp.Ex(Mm.Buffers, cs => He.Knows(q, en, jo, rd, i, two, r, yb, cs, z)))))))
