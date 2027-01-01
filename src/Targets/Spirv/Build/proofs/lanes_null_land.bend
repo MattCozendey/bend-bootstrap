@@ -114,6 +114,7 @@ import ./lanes_null_put.bend as Np
 import ./lanes_null_status.bend as Ns
 import ./lanes_inside_law.bend as I
 import ./lanes_stay_kind.bend as Ki
+import ../../Shader/proofs/code.bend as Cd
 
 def Vs() -> Data:
   List<&2, U32>
@@ -248,3 +249,130 @@ def left(+cl: Cn.Cells(), +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U3
 
 def runs(+n: U32, +vs: Vs(), +bs: Mm.Buffers, +y: Me.St, h: {T.Code(Lane.Left.code(), n, vs, bs) == Some{y} : Maybe<&2, Me.St>}) -> Ef.Two.runs(T.Code(Lane.Save.code(), n, vs, bs), Np.Hold(), n, y):
   Ef.goes(T.Code(Lane.Save.code(), n, vs, bs), Np.Hold(), n, y, Equal.trans(Maybe<&2, Me.St>, T.Goes(T.Code(Lane.Save.code(), n, vs, bs), Np.Hold(), n), T.Code(Lane.Left.code(), n, vs, bs), Some{y}, Equal.sym(Maybe<&2, Me.St>, T.Code(Lane.Left.code(), n, vs, bs), T.Goes(T.Code(Lane.Save.code(), n, vs, bs), Np.Hold(), n), Ef.seq(Lane.Save.code(), Np.Hold(), n, vs, bs)), h))
+
+# For each bank and each number of lanes
+# --------------------------------------
+
+def Known.at(+d: M.Disp, +l: Nat, +r: U32, +w: Nat, +vs: Vs(), +bs: Mm.Buffers) -> Data:
+  Gc.And(Gc.And({Me.Code.run(Lane.Fixed.code(), Gr.U(l), 0, 0, vs, bs) == Some{Me.St{vs, bs}} : Maybe<&2, Me.St>}, Gc.And(Fm.Stays(Lane.Words.code(l), Gr.U(l), vs, bs), Gc.And(Ef.Has(vs, G.Bank(), N.Other(r)), Gc.And(Ef.Has(vs, G.Vars(), Gr.U(w)), {List.length(&2, U32, vs) == List.length(&2, U32, M.Vars(d)) : Nat})))), Fm.Stays(Lane.Lo.code(l), Gr.U(l), vs, bs))
+
+def Ran(+l: Nat, +i: N.Far, +vs: Vs(), +bs: Mm.Buffers, +zv: Vs(), +zb: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And({T.Code(Lane.Save.code(), Gr.U(l), vs, bs) == Some{Me.St{zv, zb}} : Maybe<&2, Me.St>}, First(l, i, vs, bs)), Gc.And({T.Code(Lane.Left.code(), Gr.U(l), vs, bs) == Some{Me.St{zv, zb}} : Maybe<&2, Me.St>}, Lane.Either.lane(l, Empty, Unit)))
+
+def Lies(+cl: Cn.Cells(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +i: N.Far, +b: S.All, +vs: Vs(), +bs: Mm.Buffers, +zv: Vs(), +zb: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(M.Fits(d, N.Turn.two(t), M.Turn.w(t), zb), Gc.And(Lane.Open.far(Some{i}, t, l, w0, b, zb), Cn.With(cl, Some{i}, t, l, w0, b, zb))), Gc.And(Known.at(d, l, Lane.Turn.r(t), M.Turn.w(t), vs, bs), Ran(l, i, vs, bs, zv, zb)))
+
+# THE STATE AFTER A LANE THAT ENDS THERE. yb: where it landed
+def Null(+cl: Cn.Cells(), +t: N.Turn, +l: Nat, +w0: Nat, +i: N.Far, +b: S.All, +yb: Mm.Buffers, +z: Mm.Buffers) -> Data:
+  Hp.Ex(Bool, r => Gc.And({Me.Bit(r) == Lane.Turn.r(t) : U32}, Nl.Done(cl, Some{i}, t, l, w0, b, r, yb, z)))
+
+def Goal(+cl: Cn.Cells(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +i: N.Far, +b: S.All, +vs: Vs(), +bs: Mm.Buffers, +zv: Vs(), +zb: Mm.Buffers) -> Type:
+  Lies(cl, t, d, l, w0, i, b, vs, bs, zv, zb) -> Hp.Ex(Mm.Buffers, z => Null(cl, t, l, w0, i, b, zb, z))
+
+def pack(+cl: Cn.Cells(), +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +l: Nat, +w0: Nat, +i: N.Far, +b: S.All, +yb: Mm.Buffers, h: Hp.Ex(Mm.Buffers, z => Nl.Done(cl, Some{i}, Ht(g, q0, s, r, e, c), l, w0, b, r, yb, z))) -> Hp.Ex(Mm.Buffers, z => Null(cl, Ht(g, q0, s, r, e, c), l, w0, i, b, yb, z)):
+  match h:
+    case (+z, x):
+      (z, (r, ({==}, x)))
+
+def core.ran(l: Nat, +cl: Cn.Cells(), +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +d: M.Disp, +w0: Nat, +i: N.Far, +b: S.All, +vs: Vs(), +bs: Mm.Buffers, +zv: Vs(), +zb: Mm.Buffers, +hc: Gc.Le(c, 6n), +hl: Gc.Le(1n+l, Bn.Pow(c)), +ft: M.Fits(d, N.Prog.two(g), Bn.Pow(c), zb), +op: Lane.Open.far(Some{i}, Ht(g, q0, s, r, e, c), l, w0, b, zb), +wi: Cn.With(cl, Some{i}, Ht(g, q0, s, r, e, c), l, w0, b, zb), +kn: Known(d, l, r, Bn.Pow(c), vs, bs), rn: Ran(l, i, vs, bs, zv, zb)) ->
+  Hp.Ex(Mm.Buffers, z => Null(cl, Ht(g, q0, s, r, e, c), l, w0, i, b, zb, z)):
+  match l rn:
+    case +l Inl{Tuple{+rn, fh}}:
+      +two = {N.Prog.two(g) : Nat}
+      pack(cl, g, q0, s, r, e, c, l, w0, i, b, zb, saved(l, cl, g, q0, s, r, e, c, w0, i, b, vs, bs, zv, zb, hc, hl, Et.longs(d, two, Bn.Pow(c), zb, ft), El.whole(d, two, Bn.Pow(c), zb, ft), rn, op, wi, fh, El.vars.of(d, l, two, r, Bn.Pow(c), vs, bs, zv, zb, K.le.trans(1n+l, Bn.Pow(c), 64n, hl, El.pow.low(c, hc)), rn, ft, kn)))
+    case 0n Inr{Tuple{_, no}}:
+      Empty.absurd(Hp.Ex(Mm.Buffers, z => Null(cl, Ht(g, q0, s, r, e, c), 0n, w0, i, b, zb, z)), no)
+    case 1n++k Inr{Tuple{rn, _}}:
+      pack(cl, g, q0, s, r, e, c, 1n+k, w0, i, b, zb, left(cl, g, q0, s, r, e, c, d, k, w0, i, b, vs, bs, zv, zb, hc, hl, ft, op, wi, kn, runs(Gr.U(1n+k), vs, bs, Me.St{zv, zb}, rn)))
+
+def core(+cl: Cn.Cells(), +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +i: N.Far, +b: S.All, +vs: Vs(), +bs: Mm.Buffers, +zv: Vs(), +zb: Mm.Buffers, +hc: Gc.Le(c, 6n), +hl: Gc.Le(1n+l, Bn.Pow(c)), h: Lies(cl, Ht(g, q0, s, r, e, c), d, l, w0, i, b, vs, bs, zv, zb)) -> Hp.Ex(Mm.Buffers, z => Null(cl, Ht(g, q0, s, r, e, c), l, w0, i, b, zb, z)):
+  match h:
+    case ((+ft, (+op, +wi)), (+kn, rn)):
+      core.ran(l, cl, g, q0, s, r, e, c, d, w0, i, b, vs, bs, zv, zb, hc, hl, ft, op, wi, kn, rn)
+
+def with.bank(+cl: Cn.Cells(), +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +c: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +i: N.Far, +b: S.All, +vs: Vs(), +bs: Mm.Buffers, +zv: Vs(), +zb: Mm.Buffers, +hc: Gc.Le(c, 6n), +hl: Gc.Le(1n+l, Bn.Pow(c)), +hr: {U32.is_lt(r, 2) == True{} : Bool}) -> Goal(cl, N.Turn{g, q0, s, r, e, Bn.Pow(c)}, d, l, w0, i, b, vs, bs, zv, zb):
+  %Br.bit.of(r, hr) : Goal(cl, N.Turn{g, q0, s, _, e, Bn.Pow(c)}, d, l, w0, i, b, vs, bs, zv, zb)
+  h => core(cl, g, q0, s, U32.is_eq(r, 1), e, c, d, l, w0, i, b, vs, bs, zv, zb, hc, hl, h)
+
+def with.width(+cl: Cn.Cells(), +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +i: N.Far, +b: S.All, +vs: Vs(), +bs: Mm.Buffers, +zv: Vs(), +zb: Mm.Buffers, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +hl: Gc.Le(1n+l, w), h: Ba.Pow2(w)) -> Goal(cl, N.Turn{g, q0, s, r, e, w}, d, l, w0, i, b, vs, bs, zv, zb):
+  match h:
+    case (+c, (+hc, +ew)):
+      %ew : Goal(cl, N.Turn{g, q0, s, r, e, _}, d, l, w0, i, b, vs, bs, zv, zb)
+      with.bank(cl, g, q0, s, r, e, c, d, l, w0, i, b, vs, bs, zv, zb, hc, (%Equal.sym(Nat, Bn.Pow(c), w, ew) : Gc.Le(1n+l, _); hl), hr)
+
+def lies(+cl: Cn.Cells(), t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +i: N.Far, +b: S.All, +vs: Vs(), +bs: Mm.Buffers, +zv: Vs(), +zb: Mm.Buffers, +hl: Gc.Le(1n+l, M.Turn.w(t)), +h: Lies(cl, t, d, l, w0, i, b, vs, bs, zv, zb)) -> Hp.Ex(Mm.Buffers, z => Null(cl, t, l, w0, i, b, zb, z)):
+  match t h:
+    case N.Turn{+g, +q0, +s, +r, +e, +w} Tuple{Tuple{+ft, Tuple{+op, +wi}}, +more}:
+      with.width(cl, g, q0, s, r, e, w, d, l, w0, i, b, vs, bs, zv, zb, El.bank.low(zb, N.Prog.two(g), r, l, w, J.banks.open(Some{i}, g, q0, s, r, e, w, l, w0, b, zb, op)), hl, El.wide(d, N.Prog.two(g), w, zb, ft))(((ft, (op, wi)), more))
+
+# The landings
+# ------------
+
+def with.cells(w: Cn.Cells(), +h: Lane.Here, +i: N.Far, +b: S.All, +u: Mm.Buffers, k: Ki.With(w, h, i, b, u)) -> Cn.With(w, Some{i}, Lane.Here.t(h), Lane.Here.l(h), Lane.Here.w0(h), b, u):
+  match w:
+    case Some{_}:
+      k
+    case None{}:
+      k
+
+def first.sound(l: Nat, +i: N.Far, +vs: Vs(), +bs: Mm.Buffers, k: Lane.Sound(Gr.U(l), Me.St{vs, bs})) -> First(l, i, vs, bs):
+  match l k:
+    case 0n k:
+      Inl{k}
+    case 1n+_ _:
+      Unit{}
+
+def first.fresh(l: Nat, +i: N.Far, +vs: Vs(), +bs: Mm.Buffers, k: El.First(Some{i}, l)) -> First(l, i, vs, bs):
+  match l k:
+    case 0n k:
+      Inr{k}
+    case 1n+_ _:
+      Unit{}
+
+def helper.only(l: Nat, -x: Data, k: Lane.Either.lane(l, Empty, x)) -> Lane.Either.lane(l, Empty, Unit):
+  match l k:
+    case 0n k:
+      k
+    case 1n+_ _:
+      Unit{}
+
+def sound.of(+h: Lane.Here, +y: Me.St, k: Lane.Knows(h, y)) -> Lane.Sound(Lane.Here.n(h), y):
+  match k:
+    case (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (a, _))))))))))):
+      a
+
+def both.of(+h: Lane.Here, +y: Me.St, k: Lane.Knows(h, y)) -> Gc.And(Lane.Known(h, y), Lane.Stays(Lane.Lo.code(Lane.Here.l(h)), Lane.Here.n(h), y)):
+  match k:
+    case (a, (b, _)):
+      (a, b)
+
+# what the save gives
+def new.lies(+v: Cn.Cells(), h: Lane.Here, y: Me.St, z: Me.St, +b: S.All, +i: N.Far, +moved: Bool, wi: Ki.With(v, h, i, b, Cd.St.bs(z)), +fh: First(Lane.Here.l(h), i, Cd.St.vs(y), Cd.St.bs(y)), n: I.New(moved, h, y, z, b, i)) -> Lies(v, Lane.Here.t(h), Lane.Here.d(h), Lane.Here.l(h), Lane.Here.w0(h), i, b, Cd.St.vs(y), Cd.St.bs(y), Cd.St.vs(z), Cd.St.bs(z)):
+  match h y z wi n:
+    case Lane.Here{N.Turn{+g, +q0, +s0, +r, +e, +w}, +d, +l, +w0, +most, +a, +j, +b0} Me.St{+vs, +bs} Me.St{+zv, +zb} wi Tuple{+kn, Tuple{+rn, Tuple{+op, Tuple{+ft, _}}}}:
+      ((ft, (op, with.cells(v, Lane.Here{N.Turn{g, q0, s0, r, e, w}, d, l, w0, most, a, j, b0}, i, b, zb, wi))), (kn, Inl{(rn, fh)}))
+
+def walked.of(+h: Lane.Here, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, n: I.New(True{}, h, y, z, b, i)) -> Lane.Walked(True{}, Lane.Here.l(h), i):
+  match n:
+    case (_, (_, (_, (_, (_, ((_, a), _)))))):
+      a
+
+def left.lies(+v: Cn.Cells(), h: Lane.Here, y: Me.St, z: Me.St, +b: S.All, +i: N.Far, wi: Ki.With(v, h, i, b, Cd.St.bs(z)), +only: Lane.Either.lane(Lane.Here.l(h), Empty, Unit), kn: Gc.And(Lane.Known(h, y), Lane.Stays(Lane.Lo.code(Lane.Here.l(h)), Lane.Here.n(h), y)), n: Wy.Left(h, y, z, b, i)) -> Lies(v, Lane.Here.t(h), Lane.Here.d(h), Lane.Here.l(h), Lane.Here.w0(h), i, b, Cd.St.vs(y), Cd.St.bs(y), Cd.St.vs(z), Cd.St.bs(z)):
+  match h y z wi kn n:
+    case Lane.Here{N.Turn{+g, +q0, +s0, +r, +e, +w}, +d, +l, +w0, +most, +a, +j, +b0} Me.St{+vs, +bs} Me.St{+zv, +zb} wi kn Tuple{+rn, Tuple{+op, Tuple{+ft, _}}}:
+      ((ft, (op, with.cells(v, Lane.Here{N.Turn{g, q0, s0, r, e, w}, d, l, w0, most, a, j, b0}, i, b, zb, wi))), (kn, Inr{(rn, only)}))
+
+def lands.lies(+v: Cn.Cells(), +h: Lane.Here, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, +wi: Ki.With(v, h, i, b, Cd.St.bs(z)), n: Wy.Lands(h, y, z, b, i)) -> Lies(v, Lane.Here.t(h), Lane.Here.d(h), Lane.Here.l(h), Lane.Here.w0(h), i, b, Cd.St.vs(y), Cd.St.bs(y), Cd.St.vs(z), Cd.St.bs(z)):
+  match n:
+    case Inl{Tuple{Tuple{_, Tuple{_, Tuple{kn, _}}}, n}}:
+      new.lies(v, h, y, z, b, i, False{}, wi, first.sound(Lane.Here.l(h), i, Cd.St.vs(y), Cd.St.bs(y), sound.of(h, y, kn)), n)
+    case Inr{Inl{Tuple{_, +n}}}:
+      new.lies(v, h, y, z, b, i, True{}, wi, first.fresh(Lane.Here.l(h), i, Cd.St.vs(y), Cd.St.bs(y), El.fresh(Lane.Here.l(h), i, walked.of(h, y, z, b, i, n))), n)
+    case Inr{Inr{Inl{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, kn}}}}, n}}}}:
+      new.lies(v, h, y, z, b, i, False{}, wi, first.sound(Lane.Here.l(h), i, Cd.St.vs(y), Cd.St.bs(y), sound.of(h, y, kn)), n)
+    case Inr{Inr{Inr{Tuple{Tuple{o, Tuple{_, Tuple{_, Tuple{_, Tuple{kn, _}}}}}, n}}}}:
+      left.lies(v, h, y, z, b, i, wi, helper.only(Lane.Here.l(h), N.Lane.link(Cd.St.bs(y), Lane.Here.two(h), Lane.Here.l(h), 17, 1), o), both.of(h, y, kn), n)
+
+# LEMMA
+def land(+v: Cn.Cells(), +h: Lane.Here, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, +hl: Gc.Le(1n+Lane.Here.l(h), M.Turn.w(Lane.Here.t(h))), +wi: Ki.With(v, h, i, b, Cd.St.bs(z)), n: Wy.Lands(h, y, z, b, i)) -> Hp.Ex(Mm.Buffers, u => Null(v, Lane.Here.t(h), Lane.Here.l(h), Lane.Here.w0(h), i, b, Cd.St.bs(z), u)):
+  lies(v, Lane.Here.t(h), Lane.Here.d(h), Lane.Here.l(h), Lane.Here.w0(h), i, b, Cd.St.vs(y), Cd.St.bs(y), Cd.St.vs(z), Cd.St.bs(z), hl, lands.lies(v, h, y, z, b, i, wi, n))
