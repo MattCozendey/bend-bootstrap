@@ -382,18 +382,18 @@ def page(+e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +b: U32, r: {M
     case Inr{a}:
       Inr{a}
 
-def breaks.of(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v), p: N.Break.puts(v, w, two), q: Sc.Shared.same(e, v)) -> N.Break.puts(e, w, two):
-  ((z0, (b, ((an, (+x, (+y, ((a1, a2), (ls, kn))))), (op, (m, (n, (p1, (p2, (l1, (l2, c3)))))))))), ta) = p
+def breaks.of(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v), +se: {W.Size(e, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, +sv: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, p: N.Break.puts(v, w, two), q: Sc.Shared.same(e, v)) -> N.Break.puts(e, w, two):
+  ((z0, (b, ((an, (+x, (+y, ((a1, a2), (ls, kn))))), (op, (m, (n, (p1, (p2, (l1, (l2, c3)))))))))), (ta, ts)) = p
   (+q1, (+q2, +q3)) = q
   +fs = A.size.fits(two, f)
   +d = Nat.sub(Sl.Slice.size(two), 39n)
   ((z0, (Bh.both.trans(23n, e, v, w, 11n, both(23n, two, e, v, 11n, fs, {==}, {==}, h), b), ((answers(two, e, v, w, h, q1, q2, an), (x, (y, ((are(e, v, 1, x, q1, a1), a2), (ls, known(two, e, v, w, x, y, h, kn)))))), (open(two, e, v, h, op),
     (Bh.both.trans(3n, e, v, w, 35n, both(3n, two, e, v, 35n, fs, {==}, {==}, h), m), (Bh.both.trans(d, e, v, w, 39n, both(d, two, e, v, 39n, fs, {==}, (%Equal.sym(Nat, Nat.add(39n, d), Sl.Slice.size(two), K.le.sub(39n, Sl.Slice.size(two), {==})) : Gc.Le(_, Sl.Slice.size(two)); K.le.refl(Sl.Slice.size(two))), h), n),
-      (page(e, v, w, 34, 1, read(two, e, v, 34n, {==}, {==}, h), p1), (page(e, v, w, 38, 2, read(two, e, v, 38n, {==}, {==}, h), p2), (longer(e, v, w, 1, q1, l1), (longer(e, v, w, 2, q2, l2), Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(e, 3), c3, Equal.sym(MB(), Mm.Buffers.at(e, 3), Mm.Buffers.at(v, 3), q3)))))))))))), (%Equal.sym(MB(), Mm.Buffers.at(e, 2), Mm.Buffers.at(v, 2), q2) : {N.Buffer.all(Mm.Buffers.at(w, 2)) == N.Buffer.all(_) : Maybe<&2, Mt.Tree<Word(Nu.n32())>>}; ta))
+      (page(e, v, w, 34, 1, read(two, e, v, 34n, {==}, {==}, h), p1), (page(e, v, w, 38, 2, read(two, e, v, 38n, {==}, {==}, h), p2), (longer(e, v, w, 1, q1, l1), (longer(e, v, w, 2, q2, l2), Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(e, 3), c3, Equal.sym(MB(), Mm.Buffers.at(e, 3), Mm.Buffers.at(v, 3), q3)))))))))))), ((%Equal.sym(MB(), Mm.Buffers.at(e, 2), Mm.Buffers.at(v, 2), q2) : {N.Buffer.all(Mm.Buffers.at(w, 2)) == N.Buffer.all(_) : Maybe<&2, Mt.Tree<Word(Nu.n32())>>}; ta), Equal.trans(Mu(), W.Size(w, 0), W.Size(v, 0), W.Size(e, 0), ts, Equal.trans(Mu(), W.Size(v, 0), Some{Gr.U(Sl.Slice.size(two))}, W.Size(e, 0), sv, Equal.sym(Mu(), W.Size(e, 0), Some{Gr.U(Sl.Slice.size(two))}, se)))))
 
 # LEMMA
-def breaks(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v), p: N.Break.puts(v, w, two)) -> N.Break.puts(e, w, two):
-  breaks.of(two, e, v, w, f, h, p, at(two, e, v, h))
+def breaks(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(two), +h: Qu.Rides(two, e, v), +se: {W.Size(e, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, +sv: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, p: N.Break.puts(v, w, two)) -> N.Break.puts(e, w, two):
+  breaks.of(two, e, v, w, f, h, se, sv, p, at(two, e, v, h))
 
 def one.of(+e: Mm.Buffers, +v: Mm.Buffers, h: Sc.Shared.same(e, v)) -> At(e, v, 1):
   (a, _) = h

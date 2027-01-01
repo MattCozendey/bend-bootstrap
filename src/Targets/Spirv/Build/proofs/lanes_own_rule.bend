@@ -24,6 +24,7 @@ import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Compiler/Runtime/proofs/lane_regs.bend as R
 import ../../../../Compiler/Runtime/proofs/own_seen.bend as Os
 import ../../../../Compiler/Runtime/proofs/wide_seen.bend as Gv9
+import ../../../../Compiler/Runtime/proofs/low_seen.bend as Lw9
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/areas.bend as Ar
@@ -175,12 +176,12 @@ def up(+b: Nat, +a: Nat) -> Gc.Le(b, Nat.add(Nat.sub(b, a), a)):
 def Places(+w: Nat, +start: Nat, +room: Nat, +old: Nat, +x: Nat) -> Data:
   Gc.Alt(Gc.And(Gc.Le(w, x), Gc.Le(1n+x, Nat.add(960n, w))), Gc.Alt(Gc.And(Gc.Le(start, x), Gc.Le(1n+x, room)), Gc.Le(old, x)))
 
-def places(+w: Nat, +start: Nat, +room: Nat, +old: Nat, +x: Nat, +lo: Gc.Le(w, x), f: Gc.Alt(Gc.Le(1n+x, Nat.add(960n, w)), Gc.Le(Nat.add(Nat.sub(start, Nat.add(960n, w)), Nat.add(960n, w)), x)), g: Gc.Alt(Gc.Le(1n+x, room), Gc.Le(Nat.add(Nat.sub(old, room), room), x))) -> Places(w, start, room, old, x):
+def places(+w: Nat, +start: Nat, +room: Nat, +old: Nat, +x: Nat, +lo: Gc.Le(w, x), f: Gc.Alt(Gc.Le(1n+x, Nat.add(959n, w)), Gc.Le(Nat.add(Nat.sub(start, Nat.add(959n, w)), Nat.add(959n, w)), x)), g: Gc.Alt(Gc.Le(1n+x, room), Gc.Le(Nat.add(Nat.sub(old, room), room), x))) -> Places(w, start, room, old, x):
   match f g:
     case Inl{h} _:
-      Inl{(lo, h)}
+      Inl{(lo, K.le.trans(1n+x, Nat.add(959n, w), Nat.add(960n, w), h, K.le.right(1n, Nat.add(959n, w))))}
     case Inr{h} Inl{k}:
-      Inr{Inl{(K.le.trans(start, Nat.add(Nat.sub(start, Nat.add(960n, w)), Nat.add(960n, w)), x, up(start, Nat.add(960n, w)), h), k)}}
+      Inr{Inl{(K.le.trans(start, Nat.add(Nat.sub(start, Nat.add(959n, w)), Nat.add(959n, w)), x, up(start, Nat.add(959n, w)), h), k)}}
     case Inr{h} Inr{k}:
       Inr{Inr{K.le.trans(old, Nat.add(Nat.sub(old, room), room), x, up(old, room), k)}}
 
@@ -217,13 +218,13 @@ def found(+n9: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +old: Nat, +w: Nat, +
   +r2 = Ck.In(Con{Ck.Span{hi, 1n+n9}, Os.Spans.of(ps)}, x)
   +h1 = {out(1n, 3n+Nat.sub(w, 4n), x, r2, h) : Gc.And(Gc.Alt(Gc.Le(1n+x, 1n), Gc.Le(Nat.add(3n+Nat.sub(w, 4n), 1n), x)), No(r2))}
   +h2 = {out(hi, 1n+n9, x, Os.In(ps, x), L.snd(Gc.Alt(Gc.Le(1n+x, 1n), Gc.Le(Nat.add(3n+Nat.sub(w, 4n), 1n), x)), No(r2), h1)) : Gc.And(Gc.Alt(Gc.Le(1n+x, hi), Gc.Le(Nat.add(1n+n9, hi), x)), No(Os.In(ps, x)))}
-  +h3 = {gap.out(Nat.sub(start, Nat.add(960n, w)), Nat.add(960n, w), Hk.Shut(y, R.Places{start, lim, old}, kk), x, L.snd(Gc.Alt(Gc.Le(1n+x, hi), Gc.Le(Nat.add(1n+n9, hi), x)), No(Os.In(ps, x)), h2)) :
-    Gc.And(Gc.Alt(Gc.Le(1n+x, Nat.add(960n, w)), Gc.Le(Nat.add(Nat.sub(start, Nat.add(960n, w)), Nat.add(960n, w)), x)), No(Os.In(Hk.Shut(y, R.Places{start, lim, old}, kk), x)))}
-  +h4 = {gap.out(Nat.sub(old, room), room, kk, x, L.snd(Gc.Alt(Gc.Le(1n+x, Nat.add(960n, w)), Gc.Le(Nat.add(Nat.sub(start, Nat.add(960n, w)), Nat.add(960n, w)), x)), No(Os.In(Hk.Shut(y, R.Places{start, lim, old}, kk), x)), h3)) :
+  +h3 = {gap.out(Nat.sub(start, Nat.add(959n, w)), Nat.add(959n, w), Hk.Shut(y, R.Places{start, lim, old}, kk), x, L.snd(Gc.Alt(Gc.Le(1n+x, hi), Gc.Le(Nat.add(1n+n9, hi), x)), No(Os.In(ps, x)), h2)) :
+    Gc.And(Gc.Alt(Gc.Le(1n+x, Nat.add(959n, w)), Gc.Le(Nat.add(Nat.sub(start, Nat.add(959n, w)), Nat.add(959n, w)), x)), No(Os.In(Hk.Shut(y, R.Places{start, lim, old}, kk), x)))}
+  +h4 = {gap.out(Nat.sub(old, room), room, kk, x, L.snd(Gc.Alt(Gc.Le(1n+x, Nat.add(959n, w)), Gc.Le(Nat.add(Nat.sub(start, Nat.add(959n, w)), Nat.add(959n, w)), x)), No(Os.In(Hk.Shut(y, R.Places{start, lim, old}, kk), x)), h3)) :
     Gc.And(Gc.Alt(Gc.Le(1n+x, room), Gc.Le(Nat.add(Nat.sub(old, room), room), x)), No(Os.In(kk, x)))}
   (end.le(n9, hi, x, big, L.fst(Gc.Alt(Gc.Le(1n+x, hi), Gc.Le(Nat.add(1n+n9, hi), x)), No(Os.In(ps, x)), h2)),
     places(w, start, room, old, x, first.le(w, x, four, one, L.fst(Gc.Alt(Gc.Le(1n+x, 1n), Gc.Le(Nat.add(3n+Nat.sub(w, 4n), 1n), x)), No(r2), h1)),
-      L.fst(Gc.Alt(Gc.Le(1n+x, Nat.add(960n, w)), Gc.Le(Nat.add(Nat.sub(start, Nat.add(960n, w)), Nat.add(960n, w)), x)), No(Os.In(Hk.Shut(y, R.Places{start, lim, old}, kk), x)), h3),
+      L.fst(Gc.Alt(Gc.Le(1n+x, Nat.add(959n, w)), Gc.Le(Nat.add(Nat.sub(start, Nat.add(959n, w)), Nat.add(959n, w)), x)), No(Os.In(Hk.Shut(y, R.Places{start, lim, old}, kk), x)), h3),
       L.fst(Gc.Alt(Gc.Le(1n+x, room), Gc.Le(Nat.add(Nat.sub(old, room), room), x)), No(Os.In(kk, x)), h4)))
 
 # What the rule does not say
@@ -312,11 +313,15 @@ def last(l: Nat, +y: Rt.Layout, +ks: Spots(), +start: Nat, +lim: Nat, +base: Nat
       +d = Nat.add(Nat.sub(end, old), old)
       Inl{Inr{Inr{Inr{Inl{among(Nat.sub(end, old), old, i, lo, K.le.trans(1n+Mo.Word.of(i), Nat.mul(max, Nt.Page.words()), d, hi, K.le.trans(Nat.mul(max, Nt.Page.words()), end, d, pe, up(end, old))))}}}}}
 
+# a word of the watched frames, which begin at p
+def watched(+l: Nat, +y: Rt.Layout, +ks: Spots(), +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +r: Gc.Regs, +ly: S.Lay, +p: Nat, +w: Mm.Buffers, +i: U32, +eb: {Nat.add(p, S.Watch.words()) == base : Nat}, +lo: Gc.Le(p, Mo.Word.of(i)), +hi: Gc.Le(1n+Mo.Word.of(i), Nat.add(960n, p))) -> Mine(l, y, ks, S.Space{start, lim, base, old, r, ly}, w, i):
+  Inl{Inr{Inl{(%Equal.sym(Nat, Nat.sub(base, S.Watch.words()), p, base.sub(p, base, eb)) : Wt.Among(Nat.double(S.Watch.words()), Nat.double(_), i); among(S.Watch.words(), p, i, lo, hi))}}}
+
 def mine(+l: Nat, +y: Rt.Layout, +ks: Spots(), +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +r: Gc.Regs, +ly: S.Lay, +max: Nat, +p: Nat, +w: Mm.Buffers, +i: U32, +eb: {Nat.add(p, S.Watch.words()) == base : Nat}, pc: Piece(l, max, S.Space{start, lim, base, old, r, ly}), sz: Inner(l, w, i), h: Found(y, R.Places{start, lim, old}, p, max, Mo.Word.of(i))) ->
   Mine(l, y, ks, S.Space{start, lim, base, old, r, ly}, w, i):
   match h:
     case Tuple{_, Inl{Tuple{+lo, +up0}}}:
-      Inl{Inr{Inl{(%Equal.sym(Nat, Nat.sub(base, S.Watch.words()), p, base.sub(p, base, eb)) : Wt.Among(Nat.double(S.Watch.words()), Nat.double(_), i); among(S.Watch.words(), p, i, lo, up0))}}}
+      watched(l, y, ks, start, lim, base, old, r, ly, p, w, i, eb, lo, up0)
     case Tuple{_, Inr{Inl{Tuple{+lo, +h1}}}}:
       +room = Nat.add(Rt.Layout.spare(y), lim)
       Inl{Inr{Inr{Inl{among(Nat.sub(room, start), start, i, lo, K.le.trans(1n+Mo.Word.of(i), room, Nat.add(Nat.sub(room, start), start), h1, up(room, start)))}}}}
@@ -333,9 +338,13 @@ def not.no(b: Bool, h: Yes(Bool.not(b))) -> No(b):
     case False{} _:
       {==}
 
+# the last word of the watched frames
+def Capped(+own9: Gv9.Wide, +x: Nat) -> Data:
+  Gc.And(Gc.Le(Lw9.Low.cap(Gv9.low(own9)), x), Gc.Le(x, Lw9.Low.cap(Gv9.low(own9))))
+
 # what the rule says of the word x: the lane sees it all the same, or it is not shut
 def Said(+l: Nat, +own9: Gv9.Wide, +kk: Spots(), +x: Nat) -> Data:
-  Gc.Alt(Yes(Os.In(Os.Shown(kk), x)), Gc.And(Gc.Alt(Gc.Le(1n, x), {l == 0n : Nat}), No(Ck.In(Gv9.Off(own9), x))))
+  Gc.Alt(Gc.Alt(Yes(Os.In(Os.Shown(kk), x)), Capped(own9, x)), Gc.And(Gc.Alt(Gc.Le(1n, x), {l == 0n : Nat}), No(Ck.In(Gv9.Off(own9), x))))
 
 def zero.or(l: Nat, wr: Bool, +i: U32, h: Gc.Alt({l == 0n : Nat}, Stores(wr, i)), g: {wr == True{} : Bool}) -> Gc.Alt(Gc.Le(1n, Mo.Word.of(i)), {l == 0n : Nat}):
   match wr h g:
@@ -346,10 +355,17 @@ def zero.or(l: Nat, wr: Bool, +i: U32, h: Gc.Alt({l == 0n : Nat}, Stores(wr, i))
     case False{} Inr{_} g:
       K.ff(Gc.Alt(Gc.Le(1n, Mo.Word.of(i)), {l == 0n : Nat}), g)
 
-def said.load(+l: Nat, +y: Rt.Layout, +q: R.Places, +w: Nat, +kk: Spots(), +max: Nat, +n9: Nat, +x: Nat, h: Gc.Alt(Yes(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && Bool.not(Ck.In(Gv9.Off(Hk.Wd(y, q, w, kk, max, n9)), x)))), Yes(Ck.In(Os.Spans.of(Os.Shown(kk)), x)))) -> Said(l, Hk.Wd(y, q, w, kk, max, n9), kk, x):
+def said.seen(+l: Nat, +y: Rt.Layout, +q: R.Places, +w: Nat, +kk: Spots(), +max: Nat, +n9: Nat, +x: Nat, h: Gc.Alt(Yes(Nat.is_le(Nat.add(959n, w), x) && Nat.is_lt(x, Nat.add(960n, w))), Yes(Ck.In(Os.Spans.of(Os.Shown(kk)), x)))) -> Said(l, Hk.Wd(y, q, w, kk, max, n9), kk, x):
+  match h:
+    case Inl{+e}:
+      Inl{Inr{(K.and.l(Nat.is_le(Nat.add(959n, w), x), Nat.is_lt(x, Nat.add(960n, w)), e), K.lt.le(x, Nat.add(960n, w), K.and.r(Nat.is_le(Nat.add(959n, w), x), Nat.is_lt(x, Nat.add(960n, w)), e)))}}
+    case Inr{e}:
+      Inl{Inl{e}}
+
+def said.load(+l: Nat, +y: Rt.Layout, +q: R.Places, +w: Nat, +kk: Spots(), +max: Nat, +n9: Nat, +x: Nat, h: Gc.Alt(Yes(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && Bool.not(Ck.In(Gv9.Off(Hk.Wd(y, q, w, kk, max, n9)), x)))), Yes(Ck.In(Con{Ck.Span{Nat.add(959n, w), 1n}, Os.Spans.of(Os.Shown(kk))}, x)))) -> Said(l, Hk.Wd(y, q, w, kk, max, n9), kk, x):
   match h:
     case Inr{e}:
-      Inl{e}
+      said.seen(l, y, q, w, kk, max, n9, x, or.of(Nat.is_le(Nat.add(959n, w), x) && Nat.is_lt(x, Nat.add(960n, w)), Ck.In(Os.Spans.of(Os.Shown(kk)), x), e))
     case Inl{+e}:
       +b = Bool.not(Ck.In(Gv9.Off(Hk.Wd(y, q, w, kk, max, n9)), x))
       +f = {K.and.r(Nat.is_le(0n, x), Nat.is_le(1n, x) && b, e) : Yes(Nat.is_le(1n, x) && b)}
@@ -359,7 +375,7 @@ def said(wr: Bool, +l: Nat, +y: Rt.Layout, +q: R.Places, +w: Nat, +kk: Spots(), 
   match wr st h:
     case False{} _ h:
       +x = Mo.Word.of(i)
-      said.load(l, y, q, w, kk, max, n9, x, or.of(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && Bool.not(Ck.In(Gv9.Off(Hk.Wd(y, q, w, kk, max, n9)), x))), Ck.In(Os.Spans.of(Os.Shown(kk)), x), h))
+      said.load(l, y, q, w, kk, max, n9, x, or.of(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && Bool.not(Ck.In(Gv9.Off(Hk.Wd(y, q, w, kk, max, n9)), x))), Ck.In(Con{Ck.Span{Nat.add(959n, w), 1n}, Os.Spans.of(Os.Shown(kk))}, x), h))
     case True{} st +h:
       +x = Mo.Word.of(i)
       +b = Ck.In(Gv9.Off(Hk.Wd(y, q, w, kk, max, n9)), x)
@@ -430,7 +446,9 @@ def shown(+l: Nat, +y: Rt.Layout, +m: Words(), +ks: Spots(), +s: S.Space, +i: U3
 def own.said(+l: Nat, +y: Rt.Layout, +m: Words(), +ks: Spots(), +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +r: Gc.Regs, +ly: S.Lay, +max: Nat, +n9: Nat, +p: Nat, +w: Mm.Buffers, +i: U32, +big: Gc.Le(Hs.Word.count(), n9), +four: Gc.Le(4n, p), +eb: {Nat.add(p, S.Watch.words()) == base : Nat}, pc: Piece(l, max, S.Space{start, lim, base, old, r, ly}), sz: Inner(l, w, i),
   h: Said(l, Hk.Wd(y, R.Places{start, lim, old}, p, Bl.Some.words(N.Lane.apart(l, y, Ht.Thin(l, m, ks, S.Space{start, lim, base, old, r, ly}))), max, n9), Bl.Some.words(N.Lane.apart(l, y, Ht.Thin(l, m, ks, S.Space{start, lim, base, old, r, ly}))), Mo.Word.of(i))) -> Mine(l, y, ks, S.Space{start, lim, base, old, r, ly}, w, i):
   match h:
-    case Inl{e}:
+    case Inl{Inr{Tuple{+lo, +hi}}}:
+      watched(l, y, ks, start, lim, base, old, r, ly, p, w, i, eb, K.le.trans(p, Nat.add(959n, p), Mo.Word.of(i), K.le.right(959n, p), lo), hi)
+    case Inl{Inl{e}}:
       Inl{Inl{shown(l, y, m, ks, S.Space{start, lim, base, old, r, ly}, i, spot(Os.Shown(Bl.Some.words(N.Lane.apart(l, y, Ht.Thin(l, m, ks, S.Space{start, lim, base, old, r, ly})))), i, e))}}
     case Inr{Tuple{o, +no}}:
       own.case(l, y, ks, Bl.Some.words(N.Lane.apart(l, y, Ht.Thin(l, m, ks, S.Space{start, lim, base, old, r, ly}))), start, lim, base, old, r, ly, max, n9, p, w, i, big, four, eb, pc, sz, no, one.or(l, Mo.Word.of(i), o, M.le.or(1n, Mo.Word.of(i))))

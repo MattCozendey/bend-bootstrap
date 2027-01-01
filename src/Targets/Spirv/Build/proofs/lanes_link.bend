@@ -137,7 +137,7 @@ def Fix.source(x: Ss.Fix) -> Rp.Source:
 def known(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lr.Marks(), x: Ss.Fix, +v: Mm.Buffers, h: Tu.Prog.has(N.Prog{bs, n, y, top, two, ms}, x, v)) ->
   Gc.And({two == Nat.double(top) : Nat}, Gc.And({n == Lr.Nums{Lw.Nums.ps(n), Lw.Nums.ls(n), ms} : Lr.Nums}, Known(Fix.source(x), top, Lw.Nums.ps(n), Lw.Nums.ls(n), ms, v))):
   match x h:
-    case Ss.Fix{+a, +b, +c, +d, +e} Tuple{Tuple{+f, _}, Tuple{Tuple{_, k}, Tuple{t, +w}}}:
+    case Ss.Fix{+a, +b, +c, +d, +e} Tuple{Tuple{+f, _}, Tuple{Tuple{_, k}, Tuple{Tuple{t, _}, +w}}}:
       %Equal.sym(Rt.Layout, a, y, f) : Gc.And({two == Nat.double(top) : Nat}, Gc.And({n == Lr.Nums{Lw.Nums.ps(n), Lw.Nums.ls(n), ms} : Lr.Nums}, Known(Pr.Source(_, d, e), top, Lw.Nums.ps(n), Lw.Nums.ls(n), ms, v)))
       (t, (k, w))
 

@@ -33,7 +33,7 @@ def live(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.H
 # LEMMA
 def right(~limits: Cfg.Limits, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +home: Pr.Homes.are_ok(~limits, n, ds, hs), +ok: Je.Ok(Pr.Book.prog(~limits, n, ds, hs)), +i: Tg.Bytes(), +rs: Tk.Bs(), +t: Nat, +m: Nat, +us: Tk.Bs(), +asked: Tk.Bs(), +k: Maybe<&2, Fl.Val>, +j: Tg.Bytes(),
   +at: At(~limits, n, ds, hs, i, rs, t, m, us, asked, k, j)) -> V.Right(Js.New(~limits, Pr.Book.prog(~limits, n, ds, hs)), Fl.Step.next{Fs.Turn.start(k, j)}):
-  Lp.live.right()(Js.New(~limits, Pr.Book.prog(~limits, n, ds, hs)))(Fl.Step.next{Fs.Turn.start(k, j)})(+d => live(~limits, n, ds, hs, home, ok, i, rs, t, m, us, asked, k, j, at, d))(+d => live(~limits, n, ds, hs, home, ok, i, rs, t, m, us, asked, k, j, at, d))(+d => live(~limits, n, ds, hs, home, ok, i, rs, t, m, us, asked, k, j, at, d))
+  Lp.live.right()(Js.New(~limits, Pr.Book.prog(~limits, n, ds, hs)))(Fl.Step.next{Fs.Turn.start(k, j)})(+d => live(~limits, n, ds, hs, home, ok, i, rs, t, m, us, asked, k, j, at, d))(+d => live(~limits, n, ds, hs, home, ok, i, rs, t, m, us, asked, k, j, at, d))(+d => live(~limits, n, ds, hs, home, ok, i, rs, t, m, us, asked, k, j, at, d))(+d => live(~limits, n, ds, hs, home, ok, i, rs, t, m, us, asked, k, j, at, d))
 
 # with the limits of the target, so that the solver sees it
 def spirv.right(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +home: Pr.Homes.are_ok(~Tus.limits(), n, ds, hs), +ok: Je.Ok(Pr.Book.prog(~Tus.limits(), n, ds, hs)), +i: Tg.Bytes(), +rs: Tk.Bs(), +t: Nat, +m: Nat, +us: Tk.Bs(), +asked: Tk.Bs(), +k: Maybe<&2, Fl.Val>, +j: Tg.Bytes(),

@@ -14,6 +14,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/slice.bend as Sc
@@ -111,8 +112,12 @@ def Slices.sim(k: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Bu
       Gc.And(One.sim(i, l, r, two, bs, cs), Slices.sim(i, l, r, two, bs, cs))
 
 # the lane l ended: from bs to cs
+# the first lane is short of memory (At.short): the word stays, or it was 1, and the lane asks now
+def Wish(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  Gc.Alt({S.Link(cs, two, G.At.short()) == S.Link(bs, two, G.At.short()) : Maybe<&2, U32>}, S.Link.is(bs, two, G.At.short(), 1))
+
 def Near(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
-  Gc.And({W.Size(cs, 0) == W.Size(bs, 0) : Maybe<&2, U32>}, Gc.And(Sc.Shared.same(cs, bs), Slices.sim(64n, l, r, two, bs, cs)))
+  Gc.And({W.Size(cs, 0) == W.Size(bs, 0) : Maybe<&2, U32>}, Gc.And(Sc.Shared.same(cs, bs), Gc.And(Slices.sim(64n, l, r, two, bs, cs), Wish(two, bs, cs))))
 
 # One word
 # --------
@@ -280,7 +285,7 @@ def seen.of(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffe
 # EACH LANE SEES THE SAME, but for the words that may change
 def seen(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +hi: {Nat.is_lt(i, 64n) == True{} : Bool}, +sm: Sw.Small(two), n: Near(l, r, two, bs, cs), +vw: S.View.of(bs, i, two, v)) -> Seen(Nat.is_eq(i, l), r, i, two, v, cs):
   match n:
-    case (+e, (+sh, +w)):
+    case (+e, (+sh, (+w, _))):
       seen.of(l, r, i, two, v, bs, cs, all(64n, i, l, r, two, bs, cs, hi, w), sh, vw, Sw.view.move(i, two, v, bs, cs, sm, vw, e))
 
 def stays.of(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +a: Sc.Words.same(Sl.Slice.size(two), v, bs, Sw.At(1n+i, two)), +c: Sc.Words.same(Sl.Slice.size(two), u, cs, Sw.At(1n+i, two)), h: One.sim(1n+i, l, r, two, bs, cs)) -> S.Words.both(5n, u, 0, 0n, v, 0, 0n):
@@ -291,7 +296,7 @@ def stays.of(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffe
 # another lane than the first one: its status and the words of a question stay
 def stays(+l: Nat, +r: Bool, +i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +hi: {Nat.is_lt(1n+i, 64n) == True{} : Bool}, n: Near(l, r, two, bs, cs), a: S.View.of(bs, 1n+i, two, v), c: S.View.of(cs, 1n+i, two, u)) -> S.Words.both(5n, u, 0, 0n, v, 0, 0n):
   match n a c:
-    case Tuple{_, Tuple{_, +w}} Tuple{+a, _} Tuple{+c, _}:
+    case Tuple{_, Tuple{_, Tuple{+w, _}}} Tuple{+a, _} Tuple{+c, _}:
       stays.of(l, r, i, two, v, u, bs, cs, a, c, all(64n, 1n+i, l, r, two, bs, cs, hi, w))
 
 # the first lane sees its slice also without a view
@@ -311,7 +316,7 @@ def first.of(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +sh
 
 def first(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, n: Near(l, r, two, bs, cs)) -> Sim(Nat.is_eq(0n, l), r, two, bs, cs):
   match n:
-    case (_, (+sh, +w)):
+    case (_, (+sh, (+w, _))):
       first.of(l, r, two, bs, cs, sh, all(64n, 0n, l, r, two, bs, cs, {==}, w))
 
 # A word of the slice of the lane i, without a view
@@ -351,9 +356,66 @@ def one.word(+i: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buf
 # A link of the lane i stays, as board_text.bend of the machine says it
 def slot(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +i: Nat, +q: Nat, +x: U32, n: Near(l, r, two, bs, cs), +hi: {Nat.is_lt(i, 64n) == True{} : Bool}, +hq: Gc.Le(1n+q, 128n), +nl: {Nat.is_eq(i, l) && Is.link(r, q) == False{} : Bool}, h: Bt.Slot.is(bs, two, i, q, x)) -> Bt.Slot.is(cs, two, i, q, x):
   match n:
-    case (_, (_, w)):
+    case (_, (_, (w, _))):
       +p = {Nat.add(Sl.Slice.links(two), q) : Nat}
       +e = {Gr.nat(Nat.mul(i, Sl.Slice.size(two)), p) : {Gr.U(Nat.add(Nat.mul(i, Sl.Slice.size(two)), p)) == U32.add(Sw.At(i, two), Gr.U(p)) : U32}}
       %Equal.sym(U32, Gr.U(Nat.add(Nat.mul(i, Sl.Slice.size(two)), p)), U32.add(Sw.At(i, two), Gr.U(p)), e) : {Me.Read(cs, 0, _) == Some{x} : Maybe<&2, U32>}
       Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, U32.add(Sw.At(i, two), Gr.U(p))), Me.Read(bs, 0, U32.add(Sw.At(i, two), Gr.U(p))), Some{x},
         one.word(i, l, r, two, bs, cs, p, K.le.lt(p, Sl.Slice.size(two), Sl.link.word(two, q, hq)), link.loose(Nat.is_eq(i, l), r, two, q, nl), all(64n, i, l, r, two, bs, cs, hi, w)), (%e : {Me.Read(bs, 0, _) == Some{x} : Maybe<&2, U32>}; h))
+
+# The wish of the first lane for memory
+# -------------------------------------
+
+def not.both(+two: Nat, +bs: Mm.Buffers, -A: Data, a: S.Link.is(bs, two, G.At.short(), 0), b: S.Link.is(bs, two, G.At.short(), 1)) -> A:
+  K.ft(A, Equal.sym(Bool, False{}, True{}, Equal.cong(Maybe<&2, U32>, Bool, m => U32.is_eq(Maybe.default(&2, U32, m, 1), 1), Some{0}, Some{1}, Equal.trans(Maybe<&2, U32>, Some{0}, S.Link(bs, two, G.At.short()), Some{1}, Equal.sym(Maybe<&2, U32>, S.Link(bs, two, G.At.short()), Some{0}, a), b))))
+
+# LEMMA. A lane without the wish has none later
+def quiet.short(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +a: S.Link.is(bs, two, G.At.short(), 0), h: Wish(two, bs, cs)) -> S.Link.is(cs, two, G.At.short(), 0):
+  match h:
+    case Inl{e}:
+      Equal.trans(Maybe<&2, U32>, S.Link(cs, two, G.At.short()), S.Link(bs, two, G.At.short()), Some{0}, e, a)
+    case Inr{b}:
+      not.both(two, bs, S.Link.is(cs, two, G.At.short(), 0), a, b)
+
+def short.of(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +a: S.Link.is(bs, two, G.At.short(), 0), n: Near(l, r, two, bs, cs)) -> S.Link.is(cs, two, G.At.short(), 0):
+  match n:
+    case (_, (_, (_, w))):
+      quiet.short(two, bs, cs, a, w)
+
+# the wish as the lane i sees it: only the first lane has one
+def Wish.lane(i: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  match i:
+    case 0n:
+      Wish(two, v, u)
+    case 1n+_:
+      Unit
+
+def wish.word(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +vw: Sc.Words.same(Sl.Slice.size(two), v, bs, Sw.At(0n, two))) -> {S.Link(v, two, G.At.short()) == S.Link(bs, two, G.At.short()) : Maybe<&2, U32>}:
+  +p = {Nat.add(Sl.Slice.links(two), 89n) : Nat}
+  %Gr.nat(Sl.Slice.links(two), 89n) : {Me.Read(v, 0, _) == Me.Read(bs, 0, _) : Maybe<&2, U32>}
+  %Gr.zero.l(Gr.U(p)) : {Me.Read(v, 0, Gr.U(p)) == Me.Read(bs, 0, _) : Maybe<&2, U32>}
+  Sc.words.at(Sl.Slice.size(two), v, bs, Sw.At(0n, two), p, K.le.lt(p, Sl.Slice.size(two), Sl.link.word(two, 89n, {==})), vw)
+
+def wish.both(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, +a: {S.Link(v, two, G.At.short()) == S.Link(bs, two, G.At.short()) : Maybe<&2, U32>}, +c: {S.Link(u, two, G.At.short()) == S.Link(cs, two, G.At.short()) : Maybe<&2, U32>}, h: Wish(two, bs, cs)) -> Wish(two, v, u):
+  match h:
+    case Inl{e}:
+      Inl{Equal.trans(Maybe<&2, U32>, S.Link(u, two, G.At.short()), S.Link(cs, two, G.At.short()), S.Link(v, two, G.At.short()), c, Equal.trans(Maybe<&2, U32>, S.Link(cs, two, G.At.short()), S.Link(bs, two, G.At.short()), S.Link(v, two, G.At.short()), e, Equal.sym(Maybe<&2, U32>, S.Link(v, two, G.At.short()), S.Link(bs, two, G.At.short()), a)))}
+    case Inr{o}:
+      Inr{Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.short()), S.Link(bs, two, G.At.short()), Some{1}, a, o)}
+
+# LEMMA. The wish as a lane sees it
+def wish.view(i: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: S.View.of(bs, i, two, v), c: S.View.of(cs, i, two, u), n: Near(l, r, two, bs, cs)) -> Wish.lane(i, two, v, u):
+  match i a c n:
+    case 0n Tuple{a, _} Tuple{c, _} Tuple{_, Tuple{_, Tuple{_, w}}}:
+      wish.both(two, v, u, bs, cs, wish.word(two, v, bs, a), wish.word(two, u, cs, c), w)
+    case 1n+_ _ _ _:
+      Unit{}
+
+# LEMMA. Where the slice is the same
+def wish.same(i: Nat, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, q: Sim(False{}, r, two, v, u)) -> Wish.lane(i, two, v, u):
+  match i:
+    case 0n:
+      +p = {Nat.add(Sl.Slice.links(two), 89n) : Nat}
+      Inl{(%Gr.nat(Sl.Slice.links(two), 89n) : {Me.Read(u, 0, _) == Me.Read(v, 0, _) : Maybe<&2, U32>}; same(False{}, r, two, v, u, p, K.le.lt(p, Sl.Slice.size(two), Sl.link.word(two, 89n, {==})), {==}, q))}
+    case 1n+_:
+      Unit{}

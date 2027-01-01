@@ -73,7 +73,7 @@ def arrays(+nn: Lr.Nums, +m: H.Mem(), s: S.Space, +v: Mm.Buffers, +q: Nat, +l: U
 def ground(+v: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +v2: Mm.Buffers, +nn: Lr.Nums, +tp: Nat, +p: W.Put(v, 0, Ls.At(q), l, h, v2), +fq: {Nu.fits(Nms.n31(), q) == True{} : Bool}, +q6: Gc.Le(64n, q), h0: N.Ground.frame(0n, nn, tp, v)) -> N.Ground.frame(0n, nn, tp, v2):
   match h0:
     case (+t, (+bank, (pl, (a, b)))):
-      (t, (bank, (pl, (low(v, q, l, h, v2, 32n, U32.add(t, 37), p, fq, Nu.fits.le(Nms.n31(), 32n, q, K.le.trans(32n, 64n, q, {==}, q6), fq), K.lt.ne(32n, q, K.le.lt(32n, q, K.le.trans(33n, 64n, q, {==}, q6))), a), high(v, q, l, h, v2, 32n, Gr.U(Fr.Fp(0n, tp, bank)), p, fq, Nu.fits.le(Nms.n31(), 32n, q, K.le.trans(32n, 64n, q, {==}, q6), fq), K.lt.ne(32n, q, K.le.lt(32n, q, K.le.trans(33n, 64n, q, {==}, q6))), b)))))
+      (t, (bank, (pl, (low(v, q, l, h, v2, 32n, U32.add(t, 33), p, fq, Nu.fits.le(Nms.n31(), 32n, q, K.le.trans(32n, 64n, q, {==}, q6), fq), K.lt.ne(32n, q, K.le.lt(32n, q, K.le.trans(33n, 64n, q, {==}, q6))), a), high(v, q, l, h, v2, 32n, Gr.U(Fr.Fp(0n, tp, bank)), p, fq, Nu.fits.le(Nms.n31(), 32n, q, K.le.trans(32n, 64n, q, {==}, q6), fq), K.lt.ne(32n, q, K.le.lt(32n, q, K.le.trans(33n, 64n, q, {==}, q6))), b)))))
 
 def code(+v: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +v2: Mm.Buffers, +i: U32, +x: U32, +p: W.Put(v, 0, Ls.At(q), l, h, v2), h0: Fe.At(v, 3, i, x)) -> Fe.At(v2, 3, i, x):
   Equal.trans(Maybe<&2, U32>, Me.Read(v2, 3, i), Me.Read(v, 3, i), Some{x}, Bl.same3.read(v, v2, i, Bl.same3.put(v, 0, Ls.At(q), l, h, v2, p, {==})), h0)

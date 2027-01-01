@@ -164,10 +164,17 @@ def enter.some(k: Nat, m: Maybe<&2, Fl.Block>, +bs: Bls(), +vs: Fl.Val, +hs: Nc.
     case 1n+_ None{}:
       K.none.some(Nc.Beside, Block.is(None{}), b, h)
 
-def fine.block(+pb: Bls(), o: S.Offer, h: Ts.Fine(pb, o)) -> Block.is(Fl.Block.find(pb, E.Offer.fn(o))):
+def comes.block(+pb: Bls(), o: S.Offer, h: Ts.Fine(pb, o)) -> Block.is(Fl.Block.find(pb, E.Offer.fn(o))):
   match o h:
     case S.Offer{Fl.Frame{+g, +vs}, +b} Tuple{+k, e}:
       enter.some(k, Fl.Block.find(pb, g), pb, Fl.Val.con{Fl.Val.opq{}, vs}, [0n], b, e)
+
+def fine.block(+pb: Bls(), o: S.Offer, h: S.Offer.fine(pb, o)) -> Block.is(Fl.Block.find(pb, E.Offer.fn(o))):
+  match o h:
+    case S.Offer{Fl.Frame{+g, +vs}, +b} Inl{h0}:
+      comes.block(pb, S.Offer{Fl.Frame{g, vs}, b}, Ts.fine.of(pb, S.Offer{Fl.Frame{g, vs}, b}, h0))
+    case S.Offer{Fl.Frame{+g, +vs}, +b} Inr{Tuple{_, Tuple{+a, Tuple{e, _}}}}:
+      (a, e)
 
 # the marks play no part in it
 def Names(+n: Lr.Nums, +ms: Lw.Marks()) -> Lr.Nums:

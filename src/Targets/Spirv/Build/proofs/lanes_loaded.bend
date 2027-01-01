@@ -44,6 +44,8 @@ import ./lanes_bodies.bend as Lb
 import ./lanes_homes.bend as Lh
 import ./lanes_marks_host.bend as Ho
 import ./lanes_words.bend as Lw
+import ../../Link/impl.bend as Li
+import ../../Link/proofs/turn.bend as Tu
 import ./lanes_walked.bend as Lk
 import ./lanes_source.bend as Ls
 import ./lanes_front.bend as Lf
@@ -156,6 +158,18 @@ def env(+c: Rp.Source, +os: List<&2, Nat>, +bs: Bs(), +ms: Re.Marks(), +code: Li
   +e: Lk2.Coded(bs, True{}, code)) -> Ic.ProgEnv(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), ms, Sv.Spirv.first(code)):
   env.at(c, os, bs, ms, code, valid, o, Lk2.code.is(bs, True{}, code, e))
 
+# LEMMA: and the function Turn.out
+def turn.to(+bs: Bs(), +ms: Re.Marks(), +m: Mm.Buffers, +v: Mm.Buffers, +s3: Bl.Same3(m, v), h: K.P2(De.Code(De.Link.words(Ly.Body.ws(Lk2.Turn()), Lk2.Nums(bs, True{}, ms), Nil{}), m, Lk2.TurnAt(bs, True{})), Re.Place.at(Lk2.Nums(bs, True{}, ms), Li.Fn.turn(), Lk2.TurnAt(bs, True{})))) ->
+  Pr.Turn.in(Lk2.Nums(bs, True{}, ms), v):
+  (x, p) = h
+  +at = Lk2.TurnAt(bs, True{})
+  (at, (p, Bl.block.same3(Tu.Out.xs(Li.Turn.out()), Lk2.Nums(bs, True{}, ms), m, v, U32.add(at, 1), U32.add(U32.add(at, 1), 76), s3, Se.turn.block(Lk2.Nums(bs, True{}, ms), m, at, x))))
+
+def turn.at(+c: Rp.Source, +bs: Bs(), +m0: Re.Marks(), +ms: Re.Marks(), +code: List<&2, U32>, +v: Mm.Buffers, +s3: Bl.Same3(Sv.Spirv.first(code), v), +o: Se.Of(c, bs, True{}, m0), x: Lk2.Fits(bs, True{}, code)) -> Pr.Turn.in(Lk2.Nums(bs, True{}, ms), v):
+  ((_, +fits), (+e, (+d, _))) = x
+  +nn = Lk2.Nums(bs, True{}, m0)
+  turn.to(bs, ms, Sv.Spirv.first(code), v, s3, Se.turn.placed(bs, True{}, ms, Sv.Spirv.first(code), Fr.lens(Ly.Source.here(nn, c), bs, nn, o, Fr.source.full(c, nn)), d, (%e : De.Code(_, Sv.Spirv.first(code), 0); Dp.first.code(code, fits))))
+
 def host(+y: Rt.Layout, +st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +ms: Re.Marks(), e: {ms == Pr.Marks(y, st, ps) : Re.Marks()}) -> {Re.Marks.has_host(There(ms)) == True{} : Bool}:
   %Equal.sym(Re.Marks(), ms, Pr.Marks(y, st, ps), e) : {Re.Marks.has_host(There(_)) == True{} : Bool}
   Ho.homes(Pr.Homes(ps, y, st))
@@ -166,7 +180,7 @@ def loaded.of(+bs: Bs(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: 
   ((+e, +o), ((+en, +em), (+et, +ew))) = h
   +c = Pr.Source(y, st, ps)
   %Equal.sym(Re.Nums, n, Lk2.Nums(bs, True{}, ms), en) : Pr.Loaded(Ss.Fix{y, lim, max, st, ps}, Fs.Prog.blocks(Fs.Prog{st, ps}), _, y, top, two, ms, v)
-  (({==}, {==}), ((em, {==}), (ew, (os, (%Equal.sym(Nat, top, Lk2.Top(bs), et) : Ic.ProgEnv(c, os, _, Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), There(ms), v);
+  (({==}, {==}), ((em, {==}), ((ew, turn.at(c, bs, There(ms), ms, code, v, s3, o, Lk2.code.is(bs, True{}, code, e))), (os, (%Equal.sym(Nat, top, Lk2.Top(bs), et) : Ic.ProgEnv(c, os, _, Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), There(ms), v);
     Sn.prog_env.same3(c, os, Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), There(ms), Sv.Spirv.first(code), v, s3, env(c, os, bs, There(ms), code, Mr.valid.host(Se.Prog(c), os, There(ms), host(y, st, ps, ms, em), valid), o, e)))))))
 
 # LAW: buffers whose buffer 3 is that of the start have the program, if its source is valid

@@ -18,6 +18,8 @@ import ../../Machine/proofs/slice.bend as Sc
 import ../../Code/impl.bend as Cd
 import ../../Link/proofs/rel.bend as Re
 import ../../Link/proofs/block.bend as Bl
+import ../../Link/proofs/turn.bend as Tu
+import ../../Link/impl.bend as Lk
 import ../../Link/proofs/layout.bend as Ly
 import ../../../../Compiler/Native/impl.bend as Nt
 import ./lanes_state.bend as S
@@ -42,11 +44,15 @@ def bodies(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, 
 def read3(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, s: Bl.Same3(v, u), h: {Me.Read(v, 3, i) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(u, 3, i) == Some{x} : Maybe<&2, U32>}:
   Equal.trans(Maybe<&2, U32>, Me.Read(u, 3, i), Me.Read(v, 3, i), Some{x}, Bl.same3.read(v, u, i, s), h)
 
+def turn(+n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +s: Bl.Same3(m, m2), h: Pr.Turn.in(n, m)) -> Pr.Turn.in(n, m2):
+  (+at, (p, b)) = h
+  (at, (p, Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), n, m, m2, U32.add(at, 1), U32.add(U32.add(at, 1), 76), s, b)))
+
 def program(q: Ss.Fix, +blocks: Pr.Blocks(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +m: Mm.Buffers, +m2: Mm.Buffers, +s: Bl.Same3(m, m2), h: Pr.Loaded(q, blocks, n, y, top, two, ms, m)) -> Pr.Loaded(q, blocks, n, y, top, two, ms, m2):
   match q h:
-    case Ss.Fix{_, _, _, +st, +ps} Tuple{a, Tuple{c, Tuple{d, Tuple{+ds, Tuple{e1, Tuple{e2, Tuple{e3, Tuple{e4, Tuple{e5, Tuple{e6, Tuple{e7, e8}}}}}}}}}}}:
+    case Ss.Fix{_, _, _, +st, +ps} Tuple{a, Tuple{c, Tuple{Tuple{d, t}, Tuple{+ds, Tuple{e1, Tuple{e2, Tuple{e3, Tuple{e4, Tuple{e5, Tuple{e6, Tuple{e7, e8}}}}}}}}}}}:
       +k = {Re.Nums{Lw.Nums.ps(n), Lw.Nums.ls(n), Con{Re.Mark.at{Nt.Fn.rt{0n}}, ms}} : Re.Nums}
-      (a, (c, (d, (ds, (e1, (e2, (e3, (e4, (e5, (e6, (e7, bodies(Ly.Source.here(k, Pr.Source(y, st, ps)), k, m, m2, s, e8))))))))))))
+      (a, (c, ((d, turn(n, m, m2, s, t)), (ds, (e1, (e2, (e3, (e4, (e5, (e6, (e7, bodies(Ly.Source.here(k, Pr.Source(y, st, ps)), k, m, m2, s, e8))))))))))))
 
 # the table that the way back reads
 def places(k: Nat, +i: Nat, +nn: Re.Nums, +tb: U32, +v: Mm.Buffers, +u: Mm.Buffers, +s: Bl.Same3(v, u), h: N.Back.places(k, i, nn, tb, v)) -> N.Back.places(k, i, nn, tb, u):

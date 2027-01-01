@@ -52,6 +52,12 @@ def Wide.seen(o: Wide) -> Ck.Spans():
     case Wide{_, s, _, _}:
       s
 
+# what a load sees in any case: seen9, and the word cap9 of low_seen.bend
+def Wide.looks(o: Wide) -> Ck.Spans():
+  match o:
+    case Wide{l, s, _, _}:
+      Con{Ck.Span{Lw.Low.cap(l), 1n}, s}
+
 def Wide.pg(o: Wide) -> Nat:
   match o:
     case Wide{_, _, p, _}:
@@ -74,15 +80,19 @@ def Off(+own9: Wide) -> Ck.Spans():
   Con{Ck.Span{1n, 3n+Lw.Low.first(low(own9))}, Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Os.Spans.of(Lw.Low.shut(low(own9)))}}
 
 def rule(+own9: Wide) -> Ck.Rule:
-  Ck.Rule{0n, Wide.seen(own9), Off(own9), Nil{}, None{}, True{}}
+  Ck.Rule{0n, Wide.looks(own9), Off(own9), Nil{}, None{}, True{}}
 
 # the n words from a on are in the piece, and none is shut
 def Free(+own9: Wide, +a: Nat, +n: Nat) -> Data:
   Sp.And(Lw.Free(low(own9), a, n), Sp.Le(Nat.add(n, a), Hi(own9)))
 
+# the watched frames from w on, as in low_seen.bend, in the piece
+def Watched(+own9: Wide, +w: Nat) -> Data:
+  Sp.And(Lw.Watched(low(own9), w), Sp.Le(Nat.add(Rl.Watch.back(), w), Hi(own9)))
+
 # the lane: what is shut is some of the places ks or between its watched frames, its nursery and its old space (Kin of low_seen.bend), and its piece has the most pages of g
 def Side(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +sn: Nat, +e: Nat, +o: Nat) -> Data:
-  Sp.And(Lw.Kin(Lw.Low.shut(low(own9)), ks, c, sn, e, o), {Wide.pg(own9) == Hp.Eng.max(g) : Nat})
+  Sp.And(Lw.Side(low(own9), ks, c, sn, e, o), {Wide.pg(own9) == Hp.Eng.max(g) : Nat})
 
 def State.next(+s: Nt.State) -> Nat:
   Ck.State.next(s)
@@ -173,7 +183,7 @@ def past(+own9: Wide, +x: Nat, +l: Sp.Le(Lo(own9), x), nk: Free(own9, x, 1n)) ->
 
 def may(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
   +a = Bool.not(Ck.In(Off(own9), x))
-  Cm.or.left(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && a), Ck.In(Wide.seen(own9), x), Lw.and.two(Nat.is_le(0n, x), Nat.is_le(1n, x) && a, K.le.of_zero(x), Lw.and.two(Nat.is_le(1n, x), a, K.le.trans(1n, Lo(own9), x, K.le.of_zero(3n+Lw.Low.first(low(own9))), h), Lw.not.of(Ck.In(Off(own9), x), past(own9, x, h, nk)))))
+  Cm.or.left(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && a), Ck.In(Wide.looks(own9), x), Lw.and.two(Nat.is_le(0n, x), Nat.is_le(1n, x) && a, K.le.of_zero(x), Lw.and.two(Nat.is_le(1n, x), a, K.le.trans(1n, Lo(own9), x, K.le.of_zero(3n+Lw.Low.first(low(own9))), h), Lw.not.of(Ck.In(Off(own9), x), past(own9, x, h, nk)))))
 
 def put.of(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n), +f: Lw.Free(low(own9), x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
   +a = Ck.In(Off(own9), x)
@@ -195,7 +205,7 @@ def four(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> Sp.Le(4n, x):
 # The lane
 # --------
 
-def side.low(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, h: Side(own9, ks, g, c, sn, e, o)) -> Lw.Kin(Lw.Low.shut(low(own9)), ks, c, sn, e, o):
+def side.low(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, h: Side(own9, ks, g, c, sn, e, o)) -> Lw.Side(low(own9), ks, c, sn, e, o):
   (s, _) = h
   s
 
@@ -214,6 +224,23 @@ def side.end(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +end: Nat, +ok: Ne
 
 def lane.count(+own9: Wide, +ks: List<&2, Sp.Spot>, +w: Nat, +g: Hp.Eng, +sn: Nat, +e: Nat, +o: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Side(own9, ks, g, Nat.add(Rl.Watch.back(), w), sn, e, o), +hb: Sp.Le(Nat.add(Rl.Watch.back(), w), Hi(own9))) -> Free(own9, w, 1n):
   (Lw.lane.count(low(own9), ks, w, sn, e, o, ak, side.low(own9, ks, g, Nat.add(Rl.Watch.back(), w), sn, e, o, sk9)), K.le.trans(1n+w, Nat.add(Rl.Watch.back(), w), Hi(own9), L.le.right(1n, Rl.Watch.back(), w, {==}), hb))
+
+def watched.first(+own9: Wide, +w: Nat, h: Watched(own9, w)) -> Free(own9, w, 1n):
+  (a, +b) = h
+  (Lw.watched.first(low(own9), w, a), K.le.trans(1n+w, Nat.add(Rl.Watch.back(), w), Hi(own9), L.le.right(1n, Rl.Watch.back(), w, {==}), b))
+
+def seen.looks(own9: Wide, +x: Nat, +h: {Ck.In(Lw.Low.seen(low(own9)), x) == True{} : Bool}) -> {Ck.In(Wide.looks(own9), x) == True{} : Bool}:
+  match own9 h:
+    case Wide{+l, +s, _, _} +h:
+      +a = {Nat.is_le(Lw.Low.cap(l), x) && Nat.is_lt(x, 1n+Lw.Low.cap(l)) : Bool}
+      Cm.or.left(a, Ck.In(s, x), Equal.trans(Bool, a, Bool.or(a, False{}), True{}, Equal.sym(Bool, Bool.or(a, False{}), a, K.or.f(a)), h))
+
+def watched.cap(+own9: Wide, +w: Nat, h: Watched(own9, w)) -> {Ck.In(Wide.looks(own9), Nat.add(959n, w)) == True{} : Bool}:
+  (a, _) = h
+  seen.looks(own9, Nat.add(959n, w), Lw.watched.cap(low(own9), w, a))
+
+def seen(+own9: Wide, +x: Nat, +h: {Ck.In(Wide.looks(own9), x) == True{} : Bool}) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
+  Cm.or.right(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && Bool.not(Ck.In(Off(own9), x))), Ck.In(Wide.looks(own9), x), h)
 
 # LEMMAS: a load and a store there are those of ../../Native/impl.bend
 def load.of(+own9: Wide, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat, +r: Maybe<&2, Nt.Wd>, +h: Sp.Le(Lo(own9), Ck.Adr(w, i)), +nk: Free(own9, Ck.Adr(w, i), 1n), e: {Nt.Mem.load(m, pages, w, i) == r : Maybe<&2, Nt.Wd>}) -> {Mem.load(own9, m, pages, w, i) == r : Maybe<&2, Nt.Wd>}:
@@ -236,8 +263,13 @@ def locs.run(+own9: Wide, +o: Ow.Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp
 # From the piece to the memory
 # ----------------------------
 
-def more(+own9: Wide) -> Cm.More(Ch.High(Lo(own9), Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), rule(own9)):
-  (K.le.of_zero(Lo(own9)), (Unit{}, ((Inl{(%Equal.sym(Nat, Nat.add(3n+Lw.Low.first(low(own9)), 1n), 4n+Lw.Low.first(low(own9)), K.add.comm(3n+Lw.Low.first(low(own9)), 1n)) : Sp.Le(_, Lo(own9)); K.le.refl(Lo(own9)))}, (Inr{Inl{(K.le.refl(Hi(own9)), K.le.refl(Nat.add(Wide.n9(own9), Hi(own9))))}}, Cm.cover.of(Os.Spans.of(Lw.Low.shut(low(own9))), Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Os.Spans.of(Lw.Low.shut(low(own9)))}, Lo(own9), Cm.within.more(Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), Ck.Span{Hi(own9), Wide.n9(own9)}, Cm.within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))))))), (Unit{}, ({==}, {==})))))
+def more.seen(own9: Wide) -> Cm.Within(Lw.Low.seen(low(own9)), Wide.looks(own9)):
+  match own9:
+    case Wide{+l, _, _, _}:
+      (Inl{({==}, {==})}, Unit{})
+
+def more(+own9: Wide) -> Cm.More(Ch.High(Lo(own9), Lw.Low.seen(low(own9)), Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), rule(own9)):
+  (K.le.of_zero(Lo(own9)), (more.seen(own9), ((Inl{(%Equal.sym(Nat, Nat.add(3n+Lw.Low.first(low(own9)), 1n), 4n+Lw.Low.first(low(own9)), K.add.comm(3n+Lw.Low.first(low(own9)), 1n)) : Sp.Le(_, Lo(own9)); K.le.refl(Lo(own9)))}, (Inr{Inl{(K.le.refl(Hi(own9)), K.le.refl(Nat.add(Wide.n9(own9), Hi(own9))))}}, Cm.cover.of(Os.Spans.of(Lw.Low.shut(low(own9))), Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Os.Spans.of(Lw.Low.shut(low(own9)))}, Lo(own9), Cm.within.more(Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), Ck.Span{Hi(own9), Wide.n9(own9)}, Cm.within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))))))), (Unit{}, ({==}, {==})))))
 
 def ret.sub(+a: Nt.Res, +b: Nt.Res, +w: Nt.Wd, +t: Nt.State, +e: {a == Nt.Res.ret{w, t} : Nt.Res}, h: Cm.Sub(a, b)) -> {b == Nt.Res.ret{w, t} : Nt.Res}:
   match h:
@@ -259,6 +291,6 @@ def lift(+own9: Wide, +n: Nat, d: Maybe<&2, Nt.Ins>, +ls: Words(), +s: Nt.State,
       e
     case Some{+c}:
       +a = Lw.Ins.run(low(own9), n, c, ls, s, fs)
-      +b = Ck.Ins.run(Ch.High(Lo(own9), Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), n, c, ls, s, fs)
-      +h = L.fst({a == b : Nt.Res}, Ch.Fitted(Wide.pg(own9), a), Ch.ins(Lo(own9), Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9), n, c, ls, s, fs, fit))
-      ret.sub(b, Ins.run(own9, n, c, ls, s, fs), w, t, Equal.trans(Nt.Res, b, a, Nt.Res.ret{w, t}, Equal.sym(Nt.Res, a, b, h), e), Cm.ins(Ch.High(Lo(own9), Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), rule(own9), more(own9), n, c, ls, s, fs))
+      +b = Ck.Ins.run(Ch.High(Lo(own9), Lw.Low.seen(low(own9)), Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), n, c, ls, s, fs)
+      +h = L.fst({a == b : Nt.Res}, Ch.Fitted(Wide.pg(own9), a), Ch.ins(Lo(own9), Lw.Low.seen(low(own9)), Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9), n, c, ls, s, fs, fit))
+      ret.sub(b, Ins.run(own9, n, c, ls, s, fs), w, t, Equal.trans(Nt.Res, b, a, Nt.Res.ret{w, t}, Equal.sym(Nt.Res, a, b, h), e), Cm.ins(Ch.High(Lo(own9), Lw.Low.seen(low(own9)), Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), rule(own9), more(own9), n, c, ls, s, fs))
