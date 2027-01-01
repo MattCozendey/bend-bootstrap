@@ -16,6 +16,8 @@ KINDS = [(M + 'may_answer.bend', M + 'answers.bend', BASE + 'Link/proofs/decode_
          (M + 'may_start.bend', M + 'starts.bend', None, 'is of the start of a program', 'may write the words 52 and 53 of control')]
 ROOTS = [(M + 'does.bend', 'none'), (M + 'does.bend', 'one'), (M + 'tests.bend', 'turn'), (M + 'values.bend', 'move'), (M + 'changes.bend', 'set'), (M + 'changes.bend', 'host'),
          (M + 'step.bend', 'Turns'), (DECODE, 'instr')]
+# and for the turns of a start alone: the call at the depth 0
+START = [(M + 'changes.bend', 'call_one')]
 ORDER = ['operand', 'operand_may', 'step', 'given', 'op_may', 'does', 'tests', 'values', 'changes', 'decode']
 # they do not need the rule; only a short name in them looks like it
 FREE = {('operand', 'Right'), ('operand', 'Left'), ('step', 'Place')} | {('decode', n) for n in
@@ -63,6 +65,10 @@ def take(k):
 for r in ROOTS:
     assert r in defs, r
     take(r)
+common = set(took)
+for r in START:
+    assert r in defs, r
+    take(r)
 took = {k for k in took if (short(k[0]), k[1]) not in FREE}
 place = {k: [m[1] for m in re.finditer(r'^def ([\w.]+)', text_of[k[0]], re.M)].index(k[1]) for k in took}
 took_list = sorted(took, key=lambda k: (ORDER.index(short(k[0])), place[k]))
@@ -83,7 +89,7 @@ def make(rule, main, decode, out, title):
 
     parts = []
     for k in took_list:
-        if target(k) != out:
+        if target(k) != out or not (k in common or main == M + 'starts.bend'):
             continue
         f = k[0]
 
