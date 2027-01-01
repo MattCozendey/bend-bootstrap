@@ -115,20 +115,7 @@ def Head(+n: U32, +xl: U32, +m: Mm.Buffers, e: R.End()) -> Data:
 
 def head.row(+n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +run: U32, +left: U32, +next: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, i: St.Ins(two, m, pc, fp, n, e1, d1, x1, x2, y1, y2)) ->
   Head(n, x1, m, R.Run(Ks.Turn.head(), 0, 0, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m)):
-  (+c, i1) = i
-  (+a, i2) = i1
-  (+b, i3) = i2
-  (+p, i4) = i3
-  (+q, i5) = i4
-  (i6, i7) = i5
-  (+h0, i8) = i6
-  (+h1, i9) = i8
-  (+h2, +h3) = i9
-  (j0, j1) = i7
-  (+k0, j2) = j0
-  (+k1, j3) = j2
-  (k2, k3) = j3
-  (g0, g1) = j1
+  (+c, (+a, (+b, (+p, (+q, ((+h0, (+h1, (+h2, +h3))), ((+k0, (+k1, (k2, k3))), (g0, g1)))))))) = i
   Fe.fetch(e0 => Head(n, x1, m, e0), Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 8), Ma.PA(), Ma.XL(), Ma.XHi(), Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 10), Ma.PB(), Ma.YL(), Ma.YHi(), Hj.ends())), 0, 0, m, run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm, c, a, b, d1, e1, h0, h1, h2, h3, R.some(O.Right(c, 12n), e1, k1),
     O.x(e0 => Head(n, x1, m, e0), p, Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 10), Ma.PB(), Ma.YL(), Ma.YHi(), Hj.ends()), 0, 0, m, run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, c, e1, a, b, d1, xl, xh, yl, yh, rl, rh, 0, fp, ok, u, w, fs, fe, fm, x1, x2, k2, g0, +u3 => +w3 =>
       O.y(e0 => Head(n, x1, m, e0), q, Hj.ends(), 0, 0, m, run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, c, e1, a, b, d1, x1, x2, yl, yh, rl, rh, 0, fp, ok, u3, w3, fs, fe, fm, y1, y2, k3, g1, +u4 => +w4 =>
@@ -156,7 +143,10 @@ def out(+xl: U32, +xs: Vs(), +v: Mm.Buffers, +c: S.Vars.has(xs, Ma.Code(), Ma.Op
       R.bin(Sh.Bin.or{}, Ma.Ge(Ma.X(), Ma.K(64)), Ma.Eq(Ma.X(), Ma.K(8)), xs, v, y, z, U32.or(y, z), R.bin(Sh.Bin.ge{}, Ma.X(), Ma.K(64), xs, v, xl, 64, y, x, {==}, {==}), R.bin(Sh.Bin.eq{}, Ma.X(), Ma.K(8), xs, v, xl, 8, z, x, {==}, {==}), {==}),
       Equal.cong(U32, Mu(), a => Some{a}, U32.and(0, U32.or(y, z)), 0, Wa.zero.and(U32.or(y, z)))), {==}), {==}))
 
+def up.of(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +xs: Vs(), +e: {R.Run(Ks.Turn.head(), 0, 0, S.Cpu.vars(d, Gr.U(two)), v) == Some{Me.St{xs, v}} : R.End()}, g: Hp.Ex(U32, y => Gc.And(R.Is(N.Gives.out(), xs, v, y), {U32.is_ne(y, 0) == True{} : Bool}))) -> Tu.Gives.up(two, d, v):
+  (+y, +o) = g
+  (xs, (y, (e, o)))
+
 def up.at(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +xl: U32, h: Head(Ma.Op.number(Ma.Op.flat_set{}), xl, v, R.Run(Ks.Turn.head(), 0, 0, S.Cpu.vars(d, Gr.U(two)), v))) -> Tu.Gives.up(two, d, v):
   (+xs, (+e, (+c, +x))) = h
-  (+y, +g) = out(xl, xs, v, c, x)
-  (xs, (y, (e, g)))
+  up.of(two, d, v, xs, e, out(xl, xs, v, c, x))
