@@ -168,7 +168,7 @@ def low(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: 
 def banks(+h: La.Here, +x: Me.St, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +et: {La.Here.t(h) == N.Turn{g, q, s, r, e, w} : N.Turn}, k: Ll.Seen(h, x)) -> S.Yes(U32.is_lt(r, 2)):
   match k:
     case Tuple{_, Tuple{+y, Tuple{_, Tuple{+wi, _}}}}:
-      low(Some{La.Here.j(h)}, g, q, s, r, e, w, La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y), (%et : N.Within.far(Some{La.Here.j(h)}, _, La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)); wi))
+      low(Some{La.Here.j(h)}, g, q, s, r, e, w, La.Here.l(h), La.Here.w0(h), La.Here.a(h), N.Now(La.Here.l(h), La.Here.two(h), C.St.bs(y)), (%et : N.Within.far(Some{La.Here.j(h)}, _, La.Here.l(h), La.Here.w0(h), La.Here.a(h), N.Now(La.Here.l(h), La.Here.two(h), C.St.bs(y))); wi))
 
 def go(h: La.Here, x: Me.St, +le: Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))), +k: Given(h, x)) -> Hp.Ex(Ll.Reads, r => Ll.Reads.right(r, La.Here.l(h), C.St.vs(x), C.St.bs(x))):
   match h x le k:
