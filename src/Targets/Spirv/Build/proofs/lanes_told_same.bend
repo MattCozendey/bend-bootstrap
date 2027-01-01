@@ -84,7 +84,7 @@ def moved(+two: Nat, +l: Nat, +u: Mm.Buffers, +w: Mm.Buffers, h: Tt.Moved(two, l
 # ---------
 
 # a word of control of the first lane
-def raw(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 64n), +k: Ws(g, l, cs, li, u, w)) -> {Me.Read(u, 0, Gr.U(p)) == Me.Read(w, 0, Gr.U(p)) : Mu()}:
+def raw(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 66n), +k: Ws(g, l, cs, li, u, w)) -> {Me.Read(u, 0, Gr.U(p)) == Me.Read(w, 0, Gr.U(p)) : Mu()}:
   match l k:
     case 0n Tuple{_, m}:
       Equal.sym(Mu(), Me.Read(w, 0, Gr.U(p)), Me.Read(u, 0, Gr.U(p)), Sr.first(N.Prog.two(g), u, w, p, K.le.trans(1n+p, 64n, 66n, hp, {==}), m))

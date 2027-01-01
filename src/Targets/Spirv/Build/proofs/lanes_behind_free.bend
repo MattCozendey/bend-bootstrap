@@ -102,7 +102,7 @@ def there(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Mt.Pose, +
   match h:
     case Inl{Inl{Tuple{+more, Tuple{+z1, Tuple{+u1, Tuple{+gs, Tuple{+st, Tuple{+y, +a}}}}}}}}:
       step(n9, last, g, x, p, zh, w, ys, n, s, more, z1, u1, c, e, few, sp, y)
-    case Inl{Inr{Tuple{+d3, Tuple{+y, Tuple{+z1, Tuple{+u1, Tuple{+gs, st}}}}}}}:
+    case Inl{Inr{Tuple{+d3, Tuple{+y, Tuple{+z1, Tuple{+u1, Tuple{+gs, Tuple{st, _}}}}}}}}:
       Sp.bulk.not(Apart(N.Prog.two(g), zh, w, ys, n, s), N.Prog.two(g), zh, w, z1, u1, gs, d3, y, sp, st)
     case Inr{Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Inl{r}}}}}}}}}:
       Sp.ret.not(Apart(N.Prog.two(g), zh, w, ys, n, s), zh, w, sp, r)

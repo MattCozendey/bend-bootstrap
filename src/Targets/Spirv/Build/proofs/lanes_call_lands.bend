@@ -26,6 +26,7 @@ import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/banks_text.bend as Bn
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_exact_word.bend as Xw
 import ./lanes_sees.bend as Se
 import ./lanes_lane.bend as L
 import ./lanes_idle_past.bend as Af
@@ -118,10 +119,17 @@ def state.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +
 def arrives(+g: N.Prog, +fx: Ss.Fix, +m: Ca.Words(), +x: S.Space, +w: Mm.Buffers, +us: Mm.Buffers, +md: U32, +e: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(us, 1) : Mb()}, +a: S.Link.is(w, N.Prog.two(g), 49, md), +b: S.Link.is(us, N.Prog.two(g), 49, md), h: Ca.Space(g, fx, m, x, w)) -> Ca.Space(g, fx, m, x, us):
   Ca.space.to(g, fx, m, x, w, us, Se.cap.read(w, us, x, e), +o => +c => (%K.some.inj(U32, md, o, (%a : {_ == Some{o} : Maybe<&2, U32>}; c)) : S.Link.is(us, N.Prog.two(g), 49, _); b), h)
 
+def exact(+two: Nat, +zs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sh: U32, +sz: So.Sized(two, w), +uw: S.View.of(us, 0n, two, So.Out(two, zs, w)), +e: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(us, 1) : Mb()}, h: Gc.Alt({U32.is_eq(sh, 1) == False{} : Bool}, N.Pages.exact(w))) -> Gc.Alt({U32.is_eq(sh, 1) == False{} : Bool}, N.Pages.exact(us)):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{x}:
+      Inr{Xw.exact(w, us, p => hp => Cs.control(two, zs, w, us, 34n, p, Cg.low(two, zs, w, 34n, sz, {==}, {==}), {==}, uw, hp), Equal.cong(Mb(), Maybe<&2, U32>, b => W.Size.of(b), Mm.Buffers.at(us, 1), Mm.Buffers.at(w, 1), Equal.sym(Mb(), Mm.Buffers.at(w, 1), Mm.Buffers.at(us, 1), e)), x)}
+
 # LEMMA. e0: the buffers of the walk, ew: where the way ends
 def opened(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +y: S.Cpu, +e0: Mm.Buffers, +ew: Mm.Buffers, +bs: Mm.Buffers, +zs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +md: U32, +sh: U32, +k1: U32, +d1: Mm.Buffer, +d2: Mm.Buffer, +d3: Mm.Buffer,
   +p64: Gc.Le(Bn.Pow(k), N.Lanes.most()), +f30: Ac.Fits(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +sz: So.Sized(N.Prog.two(g), w), +uw: S.View.of(us, 0n, N.Prog.two(g), So.Out(N.Prog.two(g), zs, w)), +sl: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, us), +th: Md.Three(us, d1, d2, d3),
-  +ca: Hl.Carried(Kp.Links(), N.Prog.two(g), bs, us), +idle: Cg.Idle(zs), +cp: S.Vars.cpu(zs, y), +pz: S.Placed(y), +st: S.Control.is(w, 0, 0), +as: S.Link.is(w, N.Prog.two(g), G.At.asks(), 0), +hsh: S.Link.is(w, N.Prog.two(g), G.At.short(), sh), +nsh: {U32.is_eq(sh, 2) == False{} : Bool},
+  +ca: Hl.Carried(Kp.Links(), N.Prog.two(g), bs, us), +idle: Cg.Idle(zs), +cp: S.Vars.cpu(zs, y), +pz: S.Placed(y), +st: S.Control.is(w, 0, 0), +as: S.Link.is(w, N.Prog.two(g), G.At.asks(), 0), +hsh: S.Link.is(w, N.Prog.two(g), G.At.short(), sh), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +xsh: Gc.Alt({U32.is_eq(sh, 1) == False{} : Bool}, N.Pages.exact(w)),
   +cm: B.Calm.mode(md), +hm: S.Link.is(w, N.Prog.two(g), 49, md), be: Mi.Before(g, b, e, w0, k, bs), +co: B.Code.there(g, fx, bs), +same: Lb.Same3(bs, us), +cn: N.Counted(w), +s1: {W.Size(w, 1) == Some{k1} : Maybe<&2, U32>}, +sp: Ca.Space(g, fx, m, x, e0), +pl: Ca.Places(g, m, x, e0), +wk: Ca.Walk.read(g, c, m, x, hs, y, e0), +rd: Qu.Rides(N.Prog.two(g), e0, ew), +fv: B.Fives(N.Prog.two(g), ew, w)) ->
   State(g, fx, s, b, e, k, w0, c, us):
   match be:
@@ -140,4 +148,4 @@ def opened(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0
         Cg.task(g, e, c, m, x, So.Out(N.Prog.two(g), zs, w), us, uw, root(N.Prog.two(g), e, So.Out(N.Prog.two(g), zs, w), us, uw, rq2), blank, go),
         Md.lanes(63n, N.Prog.nums(g), bs, us, d1, d2, d3, tw, e, {==}, sl, th, qu), rq2,
         (Kp.firsts(b, tw, bs, us, e, w0, ca, fi), (Md.boards(w0, bs, us, d1, d2, d3, tw, Me.Bit(b), e, w64, sl, th, bd, bqs), Kp.banks(tw, Me.Bit(Bool.not(b)), 0n, Bn.Pow(k), bs, us, d1, d2, d3, sl, th, ca, bk))),
-        Cs.calm(tw, zs, w, us, sh, sz, uw, st, as, hsh, nsh), w64, loaded(g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k), bs, us, same, p64, counted(tw, zs, w, us, sz, uw, e1, cn), co))
+        Cs.calm(tw, zs, w, us, sh, sz, uw, st, as, hsh, nsh, exact(tw, zs, w, us, sh, sz, uw, e1, xsh)), w64, loaded(g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k), bs, us, same, p64, counted(tw, zs, w, us, sz, uw, e1, cn), co))

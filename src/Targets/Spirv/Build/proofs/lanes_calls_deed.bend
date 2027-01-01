@@ -153,7 +153,7 @@ def jumps(+n: U32, +x: Me.St, +l: Tl.Long(x), +f: {Kc.Framed(n, Kd.Keys(n, x)) =
 def frames(+n: U32, +x: Me.St, h: {Fm.Firm(n, x) == True{} : Bool}) -> {Kc.Framed(n, Kd.Keys(n, Kd.Fetched(n, x))) == True{} : Bool}:
   +a = L.Is(Nw.Sure(), n, Kd.Fetched(n, x))
   +b = Kc.Framed(n, Kd.Keys(n, Kd.Fetched(n, x)))
-  K.p2.snd({a == True{} : Bool}, {b == True{} : Bool}, Vd.both(a, b, h))
+  K.p2.snd({a == True{} : Bool}, {b == True{} : Bool}, Vd.both(a, b, Fm.framed(n, x, h)))
 
 def turn(+n: U32, +x: Me.St, +l: Tl.Long(x), +f: {Fm.Firm(n, x) == True{} : Bool}, h: Kc.Is.calls(n, x)) -> Call(n, Kd.Fetched(n, x)):
   match h:

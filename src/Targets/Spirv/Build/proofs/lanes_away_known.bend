@@ -98,7 +98,7 @@ def asks.of(+two: Nat, +bs: Mm.Buffers, +us: Mm.Buffers, +sm: Sw.Small(two), +wr
 def asks(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +wr: Aw.Wrote(N.Prog.two(g), bs, us), h: Ap.Parked(i, N.Turn{g, q, s, r, e, w}, w0, a, us)) -> N.Asks.now(bs, N.Prog.two(g)):
   match h:
     case (+cs, (+m, (+p, (+k, (+c, (hd, ((_, (_, (_, (_, ((((_, rt), _), (lm, _))))))), (_, bk)))))))):
-      asks.of(N.Prog.two(g), bs, us, sm, wr, K.p2.fst(N.Asks.now(us, N.Prog.two(g)), Gc.And(N.Class.now(us, N.Prog.two(g)), N.Used.now(us, N.Prog.two(g))), rt))
+      asks.of(N.Prog.two(g), bs, us, sm, wr, K.p2.fst(N.Asks.now(us, N.Prog.two(g)), Gc.And(N.Class.now(us, N.Prog.two(g)), Gc.And(N.Less.now(us, N.Prog.two(g)), N.Used.now(us, N.Prog.two(g)))), rt))
 
 # STATEMENT
 # ---------

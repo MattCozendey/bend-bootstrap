@@ -29,6 +29,12 @@ def used(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, k49: Goes(two, bs, cs, G.A
     case Tuple{+m, Tuple{+u, Tuple{+a, Tuple{Tuple{+hm, Tuple{+hu, +ha}}, +o}}}}:
       (m, (u, (a, ((k49(m)(hm), (k80(u)(hu), k84(a)(ha))), o))))
 
+# LEMMA. With the link At.less
+def less(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, k57: Goes(two, bs, cs, G.At.less()), h: N.Less.now(bs, two)) -> N.Less.now(cs, two):
+  match h:
+    case Tuple{+n, Tuple{+l, +le}}:
+      (n, (k57(n)(l), le))
+
 # it begins with both 0
 def used.none(+two: Nat, +bs: Mm.Buffers, +m: U32, +hm: S.Link.is(bs, two, G.At.mode(), m), +hu: S.Link.is(bs, two, G.At.used(), 0), +ha: S.Link.is(bs, two, G.At.away.now(), 0)) -> N.Used.now(bs, two):
   (m, (0, (0, ((hm, (hu, ha)), Inr{({==}, {==})}))))
