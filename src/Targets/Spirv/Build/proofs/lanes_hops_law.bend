@@ -148,30 +148,32 @@ def Gets.law() -> Type:
 # The answers
 # -----------
 
-# the program said a request for pages at c, and behind it the host has given them, when there is room below most
-def Fills.at(+most: U32, c: Md.Cfg, c1: Md.Cfg) -> Type:
+# c asks for y pages of the buffer b, where p are, and behind the answer q are there. They are all given, or there is no room below room for y more than q. It is q, and not p: the host of the first lane may have given pages that the program does not know of
+def Gave.at(+room: U32, c: Md.Cfg, c1: Md.Cfg) -> Type:
   match c c1:
     case Md.Cfg.on{+us, +m, +b, +r} Md.Cfg.on{_, +m1, _, _}:
-      F.Over(Md.Cfg.on{us, m, b, r}, 4) -> Wy.Fills(most, m, m1)
+      F.Over(Md.Cfg.on{us, m, b, r}, 4) -> Hp.Ex(U32, a => Hp.Ex(U32, y => Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(S.Control.is(m, 3, a), S.Control.is(m, 4, y)), Gc.And(Gc.And(F.Pages(m, a, p), F.Pages(m1, a, q)),
+        Gc.Alt(Gc.Lt(U32.to_nat(room), Nat.add(U32.to_nat(q), U32.to_nat(y))), Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q)))))))))
     case _ _:
       Unit
 
-def Good(+q: Ck.Rule, +most: U32, +cap: U32, +c: Md.Cfg) -> Type:
-  @+j: Nat -> {Tu.is_bad(Qr.Steps(Iq.Hop(q), 1n+j, c, cap)) == False{} : Bool} -> Fills.at(most, Mk.Steps(j, c, cap), Mk.Steps(1n+j, c, cap))
+# so it is at each step from c that is not bad, up to the first request (3)
+def Gave(+q: Ck.Rule, +room: U32, +most: U32, +c: Md.Cfg) -> Type:
+  @+j: Nat -> {Tu.is_bad(Qr.Steps(Iq.Hop(q), 1n+j, c, most)) == False{} : Bool} -> @none: (@+i: Nat -> Gc.Le(i, j) -> F.Over(Mk.Steps(i, c, most), 3) -> Empty) -> Gave.at(room, Mk.Steps(j, c, most), Mk.Steps(1n+j, c, most))
 
 def Follows.fair(+ak: Mo.Asks, +q: Ck.Rule, +ev: I.Env) -> Type:
   @+nf: Nat -> @+f: Nt.Fn -> @+us: List<&2, Nt.Wd> -> @+b: Nt.Ins -> @+st: I.St -> @+mc: I.Mch -> Wr.Fit(q, ev, I.Mch.m(mc)) -> {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>} -> H.Comes(f, us, ev, H.Low(), st, I.Mch.m(mc), I.Mch.gs(mc), I.Mch.cfg(mc)) ->
-    Sigma<&2, &1, List<&2, Bool>, oks => (@+most: U32 -> {U32.is_lt(most, 65536) == True{} : Bool} -> Good(q, most, I.Env.most(ev), I.Mch.cfg(mc)) -> Cg.Fair(q, U32.to_nat(most), nf, b, us, I.St.nt(st, ev, oks), I.Env.fs(ev))) &
+    Sigma<&2, &1, List<&2, Bool>, oks => (@+most: U32 -> {U32.is_lt(most, 65536) == True{} : Bool} -> Gave(q, most, I.Env.most(ev), I.Mch.cfg(mc)) -> Cg.Fair(q, U32.to_nat(most), nf, b, us, I.St.nt(st, ev, oks), I.Env.fs(ev))) &
       (@+a: Wk.Aim -> Wr.To(q, a, Tg.Plain(Hr.TagRun(q, nf, b, us, st, ev, oks)), I.Env.fs(ev)) -> Hm.Runs(Itq.Most(nf, Wr.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), ak, q, a, ev, nf, f, b, us, st, oks, I.Mch.cfg(mc)))>
 
 # LAW, open, STATE: Follows.more must say it itself, for its answers are not free (None of Md.Says says nothing of them where the host gives)
 def Fine.law() -> Type:
   @+ak: Mo.Asks -> @+q: Ck.Rule -> @+ev: I.Env -> Hm.Follows.any(ak, q, ev) -> @+xs: Md.Bytes() -> Follows.fair(ak, q, Env(ev, xs))
 
-# LAW, open, STATE: each answer on the way gives what it can, so each answer of the model does. Gives must say also that the program knew the number of the pages when it asked: the model has the pages that it knows of
+# LAW, open, MINE: each answer on the way gives what it can, so each answer of the model does. Behind the way Quiet says it (lots)
 def Good.law() -> Type:
   @+ev: I.Env -> @+q: Ck.Rule -> @+most: U32 -> @+group: Bool -> @+k: Nat -> @+c: Md.Cfg -> @+as: Tr.Acts() -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+zh: S.Cpu -> @+vh: Mm.Buffers ->
-    {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == True{} : Bool} -> {U32.is_lt(most, 65536) == True{} : Bool} -> Hq.Inv(ev, False{}, v, c) -> F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v) -> Cut(ev, q, group, k, c, as, d, v, zh, vh) -> Wy.Gives(as, most, Hq.Two(ev), d, v) -> Good(q, most, I.Env.most(ev), c)
+    {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == True{} : Bool} -> {U32.is_lt(most, 65536) == True{} : Bool} -> Hq.Inv(ev, False{}, v, c) -> F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v) -> Cut(ev, q, group, k, c, as, d, v, zh, vh) -> Wy.Gives(as, most, Hq.Two(ev), d, v) -> Gave(q, most, I.Env.most(ev), c)
 
 # From the environment of the model to that of the lane
 # -----------------------------------------------------
@@ -412,7 +414,7 @@ def hosts(+l: Nat, +most: U32, +hf: {Sy.Is.first(l) == Md.Has.host(most) : Bool}
   h
 
 def whole(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +xs: Md.Bytes(), +c: Md.Cfg, +k: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +hf: {Sy.Is.first(l) == Md.Has.host(I.Env.most(ev)) : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c),
-  meet: Meet.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), good: Good.law(), cut: Cut(ev, q, group, k, c, as, d, v, zh, vh), cut2: Cut(ev, q, group, k, c, as, d, v, zh, vh), t: Sigma<&2, &1, List<&2, Bool>, oks => (@+most: U32 -> {U32.is_lt(most, 65536) == True{} : Bool} -> Good(q, most, I.Env.most(ev), c) -> Cg.Fair(q, U32.to_nat(most), nf, b, us, I.St.nt(st, Env(ev, xs), oks), I.Env.fs(ev))) &
+  meet: Meet.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), good: Good.law(), cut: Cut(ev, q, group, k, c, as, d, v, zh, vh), cut2: Cut(ev, q, group, k, c, as, d, v, zh, vh), t: Sigma<&2, &1, List<&2, Bool>, oks => (@+most: U32 -> {U32.is_lt(most, 65536) == True{} : Bool} -> Gave(q, most, I.Env.most(ev), c) -> Cg.Fair(q, U32.to_nat(most), nf, b, us, I.St.nt(st, Env(ev, xs), oks), I.Env.fs(ev))) &
       (@+a: Wk.Aim -> Wr.To(q, a, Tg.Plain(Hr.TagRun(q, nf, b, us, st, Env(ev, xs), oks)), I.Env.fs(ev)) -> Hm.Runs(Itq.Most(nf, Wr.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), ak, q, a, Env(ev, xs), nf, f, b, us, st, oks, c))>) -> Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, b, d, v, nf, q, as, oks) & Ho.Aims.all(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, oks)>:
   (+oks, (fair, all)) = t
   (oks, (+most => hl => +lt => gi => fair(most)(lt)(good(ev)(q)(most)(group)(k)(c)(as)(d)(v)(zh)(vh)(ep)(hosts(l, I.Env.most(ev), hf, hl))(lt)(inv)(ho)(cut2)(gi)),

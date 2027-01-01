@@ -44,50 +44,21 @@ def Mu() -> Data:
 # The places of the functions
 # ---------------------------
 
-# both are at one place
-def Meet(+a: Mu(), b: Mu()) -> Bool:
-  match b:
-    case Some{+at}:
-      N.Place.is(a, U32.inc(at))
-    case None{}:
-      False{}
-
-# each of fns is g, or it is at another place
-def Off.at(fns: Fns(), +ps: Pl.Places, +g: Nt.Fn) -> Bool:
-  match fns:
-    case Nil{}:
-      True{}
-    case Con{+f, rest}:
-      (Nt.Fn.is_eq(f, g) || Bool.not(Meet(Pl.Places.get(ps, Lk.Fn.key(f), 5), Pl.Places.get(ps, Lk.Fn.key(g), 5)))) && Off.at(rest, ps, g)
-
-def Off(n: Lr.Nums, +fns: Fns(), +g: Nt.Fn) -> Bool:
-  match n:
-    case Lr.Nums{+ps, _, _}:
-      Off.at(fns, ps, g)
-
-# no function of the program is at the place of another one that is in fns
-def Apart(fs: List<&2, Nt.Fun>, +n: Lr.Nums, +fns: Fns()) -> Bool:
-  match fs:
-    case Nil{}:
-      True{}
-    case Con{Nt.Fun{+g, _, _}, rest}:
-      Off(n, fns, g) && Apart(rest, n, fns)
-
-def off.if(hit: Bool, +d: Nt.Fun, +rest: List<&2, Nt.Fun>, +g: Nt.Fn, +f: Nt.Fn, +n: Lr.Nums, +fns: Fns(), +eh: {Nt.Fn.is_eq(g, f) == hit : Bool}, +h: {Off(n, fns, g) == True{} : Bool}, r: {Maybe.is_some(&2, Nt.Fun, Nt.Fun.find(rest, f)) == True{} : Bool} -> {Off(n, fns, f) == True{} : Bool},
-  e: {Maybe.is_some(&2, Nt.Fun, Nt.Fun.find.if(hit, d, _ => Nt.Fun.find(rest, f))) == True{} : Bool}) -> {Off(n, fns, f) == True{} : Bool}:
+def off.if(hit: Bool, +d: Nt.Fun, +rest: List<&2, Nt.Fun>, +g: Nt.Fn, +f: Nt.Fn, +n: Lr.Nums, +fns: Fns(), +eh: {Nt.Fn.is_eq(g, f) == hit : Bool}, +h: {Wy.Off(n, fns, g) == True{} : Bool}, r: {Maybe.is_some(&2, Nt.Fun, Nt.Fun.find(rest, f)) == True{} : Bool} -> {Wy.Off(n, fns, f) == True{} : Bool},
+  e: {Maybe.is_some(&2, Nt.Fun, Nt.Fun.find.if(hit, d, _ => Nt.Fun.find(rest, f))) == True{} : Bool}) -> {Wy.Off(n, fns, f) == True{} : Bool}:
   match hit:
     case True{}:
-      %Sm.fn.eq(g, f, eh) : {Off(n, fns, _) == True{} : Bool}
+      %Sm.fn.eq(g, f, eh) : {Wy.Off(n, fns, _) == True{} : Bool}
       h
     case False{}:
       r(e)
 
-def off.of(fs: List<&2, Nt.Fun>, +n: Lr.Nums, +fns: Fns(), +f: Nt.Fn, +h: {Apart(fs, n, fns) == True{} : Bool}, e: {Maybe.is_some(&2, Nt.Fun, Nt.Fun.find(fs, f)) == True{} : Bool}) -> {Off(n, fns, f) == True{} : Bool}:
+def off.of(fs: List<&2, Nt.Fun>, +n: Lr.Nums, +fns: Fns(), +f: Nt.Fn, +h: {Wy.Apart(fs, n, fns) == True{} : Bool}, e: {Maybe.is_some(&2, Nt.Fun, Nt.Fun.find(fs, f)) == True{} : Bool}) -> {Wy.Off(n, fns, f) == True{} : Bool}:
   match fs:
     case Nil{}:
-      K.ff({Off(n, fns, f) == True{} : Bool}, e)
+      K.ff({Wy.Off(n, fns, f) == True{} : Bool}, e)
     case Con{Nt.Fun{+g, +m, +c}, +rest}:
-      off.if(Nt.Fn.is_eq(g, f), Nt.Fun{g, m, c}, rest, g, f, n, fns, {==}, K.and.l(Off(n, fns, g), Apart(rest, n, fns), h), e2 => off.of(rest, n, fns, f, K.and.r(Off(n, fns, g), Apart(rest, n, fns), h), e2), e)
+      off.if(Nt.Fn.is_eq(g, f), Nt.Fun{g, m, c}, rest, g, f, n, fns, {==}, K.and.l(Wy.Off(n, fns, g), Wy.Apart(rest, n, fns), h), e2 => off.of(rest, n, fns, f, K.and.r(Wy.Off(n, fns, g), Wy.Apart(rest, n, fns), h), e2), e)
 
 def some.code(d: Maybe<&2, Nt.Fun>, +n: Nat, +c: Nt.Ins, e: {Nt.Fun.code(d, n) == Some{c} : Maybe<&2, Nt.Ins>}) -> {Maybe.is_some(&2, Nt.Fun, d) == True{} : Bool}:
   match d:
@@ -116,17 +87,17 @@ def starts.step(+b: Bool, +p: Bool, +q: Bool, +r: Bool, h: Gc.And({b == False{} 
   (e1, (e2, e3)) = h
   or.no(b, r, e1, k(e2)(e3))
 
-def starts.no(fns: Fns(), +ps: Pl.Places, +g: Nt.Fn, +at: U32, +e: {Pl.Places.get(ps, Lk.Fn.key(g), 5) == Some{at} : Mu()}, +h: {Off.at(fns, ps, g) == True{} : Bool}, +o: {Wy.Fns.has(fns, g) == False{} : Bool}) -> {N.Starts.at(fns, ps, U32.inc(at)) == False{} : Bool}:
+def starts.no(fns: Fns(), +ps: Pl.Places, +g: Nt.Fn, +at: U32, +e: {Pl.Places.get(ps, Lk.Fn.key(g), 5) == Some{at} : Mu()}, +h: {Wy.Off.at(fns, ps, g) == True{} : Bool}, +o: {Wy.Fns.has(fns, g) == False{} : Bool}) -> {N.Starts.at(fns, ps, U32.inc(at)) == False{} : Bool}:
   match fns:
     case Nil{}:
       {==}
     case Con{+f, +rest}:
-      starts.step(N.Place.is(Pl.Places.get(ps, Lk.Fn.key(f), 5), U32.inc(at)), Off.at(rest, ps, g), Wy.Fns.has(rest, g), N.Starts.at(rest, ps, U32.inc(at)),
-        step.no(Nt.Fn.is_eq(f, g), N.Place.is(Pl.Places.get(ps, Lk.Fn.key(f), 5), U32.inc(at)), Off.at(rest, ps, g), Wy.Fns.has(rest, g), (%e : {((Nt.Fn.is_eq(f, g) || Bool.not(Meet(Pl.Places.get(ps, Lk.Fn.key(f), 5), _))) && Off.at(rest, ps, g)) == True{} : Bool}; h), o),
+      starts.step(N.Place.is(Pl.Places.get(ps, Lk.Fn.key(f), 5), U32.inc(at)), Wy.Off.at(rest, ps, g), Wy.Fns.has(rest, g), N.Starts.at(rest, ps, U32.inc(at)),
+        step.no(Nt.Fn.is_eq(f, g), N.Place.is(Pl.Places.get(ps, Lk.Fn.key(f), 5), U32.inc(at)), Wy.Off.at(rest, ps, g), Wy.Fns.has(rest, g), (%e : {((Nt.Fn.is_eq(f, g) || Bool.not(Wy.Meet(Pl.Places.get(ps, Lk.Fn.key(f), 5), _))) && Wy.Off.at(rest, ps, g)) == True{} : Bool}; h), o),
         h2 => o2 => starts.no(rest, ps, g, at, e, h2, o2))
 
 # LEMMA
-def enters.no(n: Lr.Nums, +fns: Fns(), +g: Nt.Fn, +at: U32, +e: Lr.Place.at(n, g, at), +h: {Off(n, fns, g) == True{} : Bool}, +o: {Wy.Fns.has(fns, g) == False{} : Bool}) -> {N.Starts.nums(n, fns, U32.inc(at)) == False{} : Bool}:
+def enters.no(n: Lr.Nums, +fns: Fns(), +g: Nt.Fn, +at: U32, +e: Lr.Place.at(n, g, at), +h: {Wy.Off(n, fns, g) == True{} : Bool}, +o: {Wy.Fns.has(fns, g) == False{} : Bool}) -> {N.Starts.nums(n, fns, U32.inc(at)) == False{} : Bool}:
   match n:
     case Lr.Nums{+ps, _, _}:
       starts.no(fns, ps, g, at, e, h, o)
@@ -139,8 +110,8 @@ def plain.of(how: Isq.How, +g: Nt.Fn, +p: Nat, +vs: Bl.Words(), +t: I.St, +oks: 
   match how:
     case Isq.How.jump{+f}:
       Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Ho.tail(p, g, vs, I.St.nt(t, ev, oks)), K.p2.snd({f == Cd.Word32.fn{g} : Cd.Word32}, {r == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}, h))
-    case Isq.How.goto{+x}:
-      Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)), h)
+    case Isq.How.goto{+x, +some}:
+      Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)), K.p2.snd({some == Isq.How.any(vs) : Bool}, {r == Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}, h))
 
 # LEMMA
 def run.of(+how: Isq.How, +q: Ck.Rule, +ev: I.Env, +nf: Nat, +c: Nt.Ins, +us: Bl.Words(), +s: Nt.State, +g: Nt.Fn, +p: Nat, +vs: Bl.Words(), +t: I.St, +oks: List<&2, Bool>, +h: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, Tg.run(q, nf, c, us, s, I.Env.fs(ev)))) ->
@@ -191,7 +162,7 @@ def low.of(how: Isq.How, +g: Nt.Fn, +p: Nat, +vs: Bl.Words(), +t: I.St, +oks: Li
   match how h:
     case Isq.How.jump{_} Tuple{_, +e}:
       (%e : Go.Low(_, n); k)
-    case Isq.How.goto{_} +e:
+    case Isq.How.goto{_, _} Tuple{_, +e}:
       (%e : Go.Low(_, n); k)
 
 # LEMMA: the next function has fewer steps
