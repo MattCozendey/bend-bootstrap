@@ -183,8 +183,10 @@ def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
       Act.fine(a, plain, host) && Acts.fine(rest, plain, Act.hosts(a))
 
 # r: the steps since then. Where the host writes something on this way, it is a step of a walk, or no turn reads it (Next of ./lanes_unasked.bend)
+#
+# The word 34 says no more pages than there are (N.Counted). The state at the call says nothing of that word, and after the dispatch N.Loaded does
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  S.Control.is(v, 0, 0) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+  Gc.And(S.Control.is(v, 0, 0), N.Counted(v)) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------
