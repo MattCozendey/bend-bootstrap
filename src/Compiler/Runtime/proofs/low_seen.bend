@@ -202,7 +202,7 @@ def outside(+own9: Low, +x: Nat, +nk: Free(own9, x, 1n)) -> {Bool.not(Ck.In(Os.S
 # a free word from there on may be loaded, and stored
 def may(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
   +a = Bool.not(Ck.In(Os.Spans.of(Low.shut(own9)), x))
-  or.one(Nat.is_le(Lo(own9), x) && a, and.two(Nat.is_le(Lo(own9), x), a, h, outside(own9, x, nk)))
+  or.one(Nat.is_le(Lo(own9), x) && (Nat.is_le(1n, x) && a), and.two(Nat.is_le(Lo(own9), x), Nat.is_le(1n, x) && a, h, and.two(Nat.is_le(1n, x), a, K.le.trans(1n, Lo(own9), x, K.le.of_zero(3n+Low.first(own9)), h), outside(own9, x, nk))))
 
 def put(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
   +a = Bool.not(Ck.In(Os.Spans.of(Low.shut(own9)), x))

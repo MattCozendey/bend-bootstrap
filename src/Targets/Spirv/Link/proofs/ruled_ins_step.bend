@@ -3723,7 +3723,7 @@ def step.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: 
     Cd.Exp.need(x, Cd.Exp.ok2(a, True{}, Nv.Wds.length(vs)), Cd.Exp.next(a, True{}, Nv.Wds.length(vs)),
       Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, Nv.Wds.length(vs)), Cd.Exp.ref(x, Cd.Exp.ok2(a, True{}, Nv.Wds.length(vs)), Cd.Exp.next(a, True{}, Nv.Wds.length(vs))),
         Nv.Wds.length(vs), Cd.Exp.need(e, True{}, 1n+Nv.Wds.length(vs), Cd.Put(Ma.Op.put{}, Cd.Ref.local{Nv.Wds.length(vs)}, Cd.Exp.ref(e, True{}, 1n+Nv.Wds.length(vs)), 0n, r)))))), n, m, pc, kc),
-  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs), +hz: {Ck.Put.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
+  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs), +hz: {Ck.Byte.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
   K.P2(Own.InstrWordsOk(Ex.Out.xs(r), n),
     Step5(ru, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), n, top, Nt.Wds.set(ws, b, w_new), gs_r, pg, vs, cs, bank, r, c, m, acc, Sp.Streams{gs, xs, qs}, most)):
   +e5 : Own.Env5 = Own.Env5{n, top, xs, qs, most}

@@ -61,7 +61,7 @@ def Most(x: Ss.Fix, h: Ss.Here) -> Nat:
 
 def free.load(+own9: Ow.Own, +y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +lv: Ow.Live(own9, y, q, max, r, g, new, old), +m: List<&2, Nt.Wd>, +b: Nat, +v: Nt.Wd,
   +past: Gc.Le(Gc.Regs.hp(r), b), +up: Gc.Le(1n+b, Hp.Regs.most(y, r)), +e: {Nt.Mem.get(m, b) == v : Nt.Wd}) -> {Bool.pick(Maybe<&2, Nt.Wd>, Gv9.Ok(own9, b), Nt.Mem.load.if(Nt.Mem.has(b, Hp.Eng.pages(g)), m, b), None{}) == Some{v} : Maybe<&2, Nt.Wd>}:
-  %Equal.sym(Bool, Gv9.Ok(own9, b), True{}, Gv9.put.load(own9, b, Gv9.word(own9, y, layout, q, max, r, g, new, old, lv, b, past, up))) : {Bool.pick(Maybe<&2, Nt.Wd>, _, Nt.Mem.load.if(Nt.Mem.has(b, Hp.Eng.pages(g)), m, b), None{}) == Some{v} : Maybe<&2, Nt.Wd>}
+  %Equal.sym(Bool, Gv9.Ok(own9, b), True{}, Gv9.put.load(own9, b, Gv9.past.hp(own9, y, q, max, r, g, new, old, lv, b, past), Gv9.word(own9, y, layout, q, max, r, g, new, old, lv, b, past, up))) : {Bool.pick(Maybe<&2, Nt.Wd>, _, Nt.Mem.load.if(Nt.Mem.has(b, Hp.Eng.pages(g)), m, b), None{}) == Some{v} : Maybe<&2, Nt.Wd>}
   +end = L.snd(Gc.Le(4n, Ow.Top(g)), Gc.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(own9, y, layout, q, max, r, g, new, old, lv))
   Me9.load.yes(m, Hp.Eng.pages(g), b, v, (%Equal.sym(Nat, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), Ow.Top(g), Ow.pages(g)) : Gc.Le(1n+b, _); K.le.trans(1n+b, Hp.Regs.most(y, r), Ow.Top(g), up, end)), e)
 
