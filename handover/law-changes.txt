@@ -1682,3 +1682,13 @@ I1 Four texts of the state between two turns and of the walk (inner; proofs only
     Why  With i = gathers{n, False{}}, n > 0, the lane that gets ready to collect would begin again at gathers{0n, False{}}, and the measure Left would grow. Read from the texts; it is no closed counterexample. Who shows Starts uses Nc.Far.next, which is this number.
     With 2 and 3, Place.law of lanes_more_roomy.bend (inner, open) says both too: they are in the state before, where its Lc.Place comes from.
    Not in yet  number 5 of the list (Cells.moved of lanes_meets.bend). It is needed for one case: exactly one new frame on the frames that waited, with the function and the values of the watched one. LEMMA same.len of lanes_place_one.bend gives the other cases: one cell holds one number of frames. It comes behind number 34 of the round, which makes Frames.new where the run of Native is proven.
+
+T53 Turns.law of src/Targets/Spirv/Build/proofs/lanes_turns.bend, with what it names (inner, OPEN; proofs only; numbers 32 to 36, 44, 53 and 54 of the round; the main agent said yes). Road.law keeps its text and is judged from the new one.
+    1. Turns.law: INNER LAW MADE SMALLER IN ONE PLACE, NOT SHOWN FALSE, AND LARGER IN OTHERS.
+    old  four parts (Nexts.near, Quits.near, Helper.calls, Helper.ends); the next call for the lane with all that it may read; Calm, Memory.is and Scan.none at an end
+    new  one function on Ask. It asks more: Where.fine, Call.goes, Call.is_good, the cells of the other lanes are shut, and the run with the shown cells alone. It says no Calm, no Memory.is and no Scan.none. It says more: a bound on the turns of each way, and what the turn that gives up touches (Tells)
+    Why  the machine shows only the shown cells at a call, and the rule must shut the cells of the other lanes, else it allows a write there. Road.law, its only user, reads nothing of what went away
+    2. Space.like (lanes_turns.bend): MORE IS SAID. The end of the memory of the lane does not go down (44). Without it the cells of the lane need not be in its memory at the next call.
+    3. Where.is (lanes_block.bend): MORE IS SAID. base == start(y) for the first lane, 960 + start(y) <= base for another one (53). Without it a push may write the word start(y) - 1, which is shut, in a state that is not reached.
+    4. Stands (lanes_turns.bend): MORE IS SAID. The lane stands there with the shown cells alone too (Known, 54).
+    The makers of 2, 3 and 4 in the other files are NOT repaired yet: handover/gaps/TURNS.txt, STATE AT THE STOP.
