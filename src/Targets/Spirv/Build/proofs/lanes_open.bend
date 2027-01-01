@@ -86,13 +86,19 @@ def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Na
     case S.Cells{+m, +shown, _, _} S.Said{+id, _, +y} Tuple{a, Tuple{b, c}}:
       ((%two : N.Word.comes(bs, N.Prog.two(g), e, 0n, id, U32.add(2, _), 2); b), (waits.all(bs, N.Prog.two(g), e, w0, id, U32.add(2, N.Other(r)), 2, a), c))
 
-def saids(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +two: {N.Other(N.Other(r)) == r : U32}, +cs: S.Cells, +bs: Mm.Buffers, h: N.Saids.now(ss, N.Turn{g, q, s, N.Other(r), e, w0}, w0, cs, bs)) ->
-  N.Saids.now(ss, N.Turn{g, q, s, r, e, w}, 0n, cs, bs):
+def saids.each(ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +two: {N.Other(N.Other(r)) == r : U32}, +cs: S.Cells, +bs: Mm.Buffers, h: N.Saids.each(ss, N.Turn{g, q, s, N.Other(r), e, w0}, w0, cs, bs)) ->
+  N.Saids.each(ss, N.Turn{g, q, s, r, e, w}, 0n, cs, bs):
   match ss h:
     case Nil{} _:
       Unit{}
     case Con{x, rest} Tuple{a, b}:
-      (said(g, q, s, r, e, w, w0, two, cs, bs, x, a), saids(rest, g, q, s, r, e, w, w0, two, cs, bs, b))
+      (said(g, q, s, r, e, w, w0, two, cs, bs, x, a), saids.each(rest, g, q, s, r, e, w, w0, two, cs, bs, b))
+
+def saids(+ss: List<&2, S.Said>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +two: {N.Other(N.Other(r)) == r : U32}, +cs: S.Cells, +bs: Mm.Buffers, h: N.Saids.now(ss, N.Turn{g, q, s, N.Other(r), e, w0}, w0, cs, bs)) ->
+  N.Saids.now(ss, N.Turn{g, q, s, r, e, w}, 0n, cs, bs):
+  match h:
+    case (a, b):
+      (a, saids.each(ss, g, q, s, r, e, w, w0, two, cs, bs, b))
 
 # Tasks
 # -----
