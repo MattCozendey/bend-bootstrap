@@ -5,7 +5,7 @@
 # variables behind it: both are the same for two machines that read the same. Only the register of the old space, and the end of the memory, are compared with what control had.
 #
 #   low      it stores no word of control from 11 to 15. With Owns of ./rule.bend: below the word 16 only the words 0, 3 and 4, which are for the host
-#   host     what it says to the host is a status, and not 0
+#   host     what it says to the host is 4 or more: 4 asks for pages, 6 is a trap. The status 1, 2 and 3 are in the code of the start and of the turn only
 #   first    in a helper: it stores nothing in the first word of the memory. The rule of a lane allows this store, since Rt.output makes it
 #   frames   when it makes a frame, or goes to a function with a last word that is a frame, the rule lets it load the flags of this frame
 #   marks    an operation with the mark of a def is at the depth 1
@@ -67,6 +67,14 @@ def Up(x: Mu(), y: Mu()) -> Bool:
     case Some{+a} Some{+b}:
       U32.is_le(a, b)
     case _ _:
+      False{}
+
+# x is there, and it is n or more
+def Least(x: Mu(), +n: U32) -> Bool:
+  match x:
+    case Some{+y}:
+      U32.is_le(n, y)
+    case None{}:
       False{}
 
 def Among(as: Vs(), +x: Mu()) -> Bool:
@@ -143,7 +151,7 @@ def First(+ts: T.Touches()) -> Bool:
 # --------
 
 def Host(+ws: Vs()) -> Bool:
-  Then(Op.is(ws, Ma.Op.host{}), Bool.not(Is(Var(ws, Ma.PD()), 0)))
+  Then(Op.is(ws, Ma.Op.host{}), Least(Var(ws, Ma.PD()), 4))
 
 # Frames
 # ------
@@ -244,3 +252,36 @@ def Stays.end(e: R.End(), +ss: Vs()) -> Bool:
 # OF EACH TURN INSIDE A FUNCTION
 def Turn.stays(+a: Asks, +vs: Vs(), +u: Mm.Buffers) -> Bool:
   Stays.end(R.Run(Ma.Turn(), 0, 0, vs, u), Asks.starts(a))
+
+# The turn behind an answer
+# -------------------------
+
+# t stores the word i of control
+def Puts.one(t: T.Touch, +i: U32) -> Bool:
+  match t:
+    case T.Touch{True{}, +b, +j}:
+      U32.is_eq(b, 0) && U32.is_eq(j, i)
+    case T.Touch{False{}, _, _}:
+      False{}
+
+def Puts(ts: T.Touches(), +i: U32) -> Bool:
+  match ts:
+    case Nil{}:
+      False{}
+    case Con{t, rest}:
+      Puts.one(t, i) || Puts(rest, i)
+
+# the word i has the number of the pages. 65536 is there behind an answer (Stale of ./sure.bend), and then the turn puts there what the host said, the word 4. Else it leaves the word
+def Tells.one(+ws: Vs(), +ts: T.Touches(), +u: Mm.Buffers, +i: U32) -> Bool:
+  Bool.pick(Bool, Is(Me.Read(u, 0, i), 65536), Op.is(ws, Ma.Op.set{}) && (Is(Var(ws, Ma.PD()), U32.shrn(i, 1n)) && Same(Var(ws, Ma.XL()), Me.Read(u, 0, 4))), Bool.not(Puts(ts, i)))
+
+def Tells.end(e: R.End(), +vs: Vs(), +u: Mm.Buffers) -> Bool:
+  match e:
+    case Some{Me.St{+ws, _}}:
+      Tells.one(ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u), u, 34) && Tells.one(ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u), u, 38)
+    case None{}:
+      True{}
+
+# only for the host of many lanes (Gives of ./model.bend): no other one leaves 65536 there
+def Turn.tells(+vs: Vs(), +u: Mm.Buffers) -> Bool:
+  Tells.end(R.Run(Ma.Turn(), 0, 0, vs, u), vs, u)

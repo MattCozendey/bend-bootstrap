@@ -1562,3 +1562,13 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
          Frame of lanes_behind_stays.bend: each word that the turn writes in its frames is from 66 on (was: from 64 on).
          By reading both are so: 64 and 65 are the word 0 of the frame 0, which says where its return goes, and no turn gives a value there.
     Also  More.law of lanes_inside_more.bend (open) says more, as Is.Named of lanes_inside_slice.bend and lanes_told_slice.bend have the eleven words too.
+ J60 THE GUARD: Turn.more of src/Targets/Spirv/Machine/proofs/host/more.bend, Follows.more and Follows.law of src/Targets/Spirv/Build/proofs/lanes_hops_more.bend (inner, OPEN; proofs only; the program and the frozen laws did not change; numbers 11, 25 and 28 of handover/worker/round.txt, accepted by the main agent).
+    1  The clauses first, frames, sets, ends, counts are on the words that a turn has. Follows.more asks for them only where the run of Native passes Asked (new: src/Targets/Spirv/Link/proofs/asked.bend), one premise more behind To. With Asks.words = False they are not asked, and Asked holds at once: so Ways.law keeps its text.
+       first went there too, against the plan: the rule of a lane (Kr.Rule) allows a store in the word 0, since Rt.output makes it. So it does not follow from the rule.
+    2  Asks: count is the address of the word (not the half), and words is new. ends is asked of the first lane only. Stays.vars has no case for Run 0 any more.
+    3  Follows.law gives no ak by an Ex: it holds for each ak with q as the rule for frames, each list ss of starts with Apart(ev, ss) (no function starts inside the code of a function). Starts(fs, ps) is the list of all starts. With Nil, Apart is laid.none.
+    4  Answers: all that is said of the answers oks stands in Follows.more. New are Gave -> Cg.Fair (GAP 2 of OLDER) and, for each list as0 with Asked of lanes_framed.bend, Ordered of what the steps of the model push (GAP 1 of ORDER).
+    5  Host: the status is 4 or more (GAP 1 of OLDER). Turn.tells (GAP 3 of OLDER), in More.at.
+    6  Half.at, Pushed, Ordered, Framed.last, Framed, Asked moved from lanes_turns_order.bend to lanes_framed.bend, as they were.
+    Asked.law  (new, OPEN) lanes_hops_asked.bend: the real run of a lane passes Asked. A helper only up to the start of Rt.output. It has one premise that the state must give: Regs.start, in a helper the registers 2 and 3 have a high half 0, the gaps are 0, and the registers 13 and 20 are the same.
+    Judged  more 42, asked 38, lanes_framed 6, lanes_hops_more 21, lanes_turns_order 3, lanes_hops_asked 11, lanes_ways_law 4: 0 refused.

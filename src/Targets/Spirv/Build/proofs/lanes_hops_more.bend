@@ -35,6 +35,15 @@ import ../../Link/proofs/layout.bend as Ly
 import ../../Link/impl.bend as Lk
 import ../../../shared/place.bend as Pl
 import ../../Code/impl.bend as Cd
+import ../../../../Compiler/Native/proofs/checked_grows.bend as Cg
+import ../../../../Compiler/Native/proofs/passes.bend as P
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/host/turns.bend as Tu
+import ./lanes_follow.bend as F
+import ./lanes_framed.bend as Fd
+import ./lanes_pushes.bend as Pu
+import ./lanes_state.bend as S
 import ./lanes_ways.bend as Wy
 
 # The steps
@@ -48,11 +57,15 @@ def Turn.more(inside: Bool, +ak: Mo.Asks, +us: List<&2, U32>, +m: Mm.Buffers) ->
     case False{}:
       {Mo.Turn.more(ak, us, m) == True{} : Bool}
 
+# and behind an answer of the host of many lanes it puts the number of the pages away, as no other turn does
+def Turn.does(inside: Bool, +ak: Mo.Asks, +us: List<&2, U32>, +m: Mm.Buffers, +most: U32) -> Data:
+  Gc.And(Turn.more(inside, ak, us, m), Gc.Alt({Md.Gives(most) == False{} : Bool}, {Mo.Turn.tells(us, m) == True{} : Bool}))
+
 # the step from c is one of the operation with a mark, or the end of a dispatch, or such a turn
 def More.at(+inside: Bool, +ak: Mo.Asks, +c: Md.Cfg, +most: U32) -> Data:
   match c:
     case Md.Cfg.on{+us, +m, +b, +r}:
-      Gc.Alt({Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == True{} : Bool}, Gc.Alt({Me.At(U32, us, Ma.Run(), 0) == Some{0} : Maybe<&2, U32>}, Turn.more(inside, ak, Su.Full(Su.Short(us, most), us), Su.Turn.sees(Su.Full(Su.Short(us, most), us), m, r, most))))
+      Gc.Alt({Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == True{} : Bool}, Gc.Alt({Me.At(U32, us, Ma.Run(), 0) == Some{0} : Maybe<&2, U32>}, Turn.does(inside, ak, Su.Full(Su.Short(us, most), us), Su.Turn.sees(Su.Full(Su.Short(us, most), us), m, r, most), most)))
     case _:
       Unit
 
@@ -69,14 +82,36 @@ def Path(n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +
         Sigma<&2, &2, Nat, p => Sigma<&2, &2, Isq.How, how => Sigma<&2, &2, Nt.Fn, g => Sigma<&2, &2, List<&2, Nt.Wd>, vs => Sigma<&2, &2, I.St, t => Sigma<&2, &2, List<&2, Bool>, oks2 => Sigma<&2, &2, Nt.Ins, b2 =>
           K.P2(K.P2(Itq.Jumps(nr, ev, nf, f0, b, us, st, oks, c, p, how, g, vs, t, oks2, b2), More.at(False{}, ak, c, I.Env.most(ev))), Path(m, ak, nr, a, ev, p, g, b2, vs, t, oks2, Mk.Step(c, I.Env.most(ev))))>>>>>>>>
 
-def Runs(+k: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg) -> Data:
-  Sigma<&2, &2, Nat, n => K.P2(Li.Le(n, k), Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c))>
+# The steps to the aim. as0: the frames that Native makes on the way, or nothing: what these steps push are some of them in this order
+def Runs(+k: Nat, +as0: Maybe<&2, List<&2, Nat>>, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg) -> Data:
+  Sigma<&2, &2, Nat, n => K.P2(Li.Le(n, k), K.P2(Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Fd.Ordered(as0, I.Env.n(ev), Pu.Forks(n, c, I.Env.most(ev)))))>
 
-# OPEN, a premise of Ways.hops.law: the steps of `follows` do what ak asks
+# The answers
+# -----------
+
+# c asks for y pages of the buffer b, where p are, and behind the answer q are there. They are all given, or there is no room below room for y more than q. It is q, and not p: the host of the first lane may have given pages that the program does not know of
+def Gave.at(+room: U32, c: Md.Cfg, c1: Md.Cfg) -> Type:
+  match c c1:
+    case Md.Cfg.on{+us, +m, +b, +r} Md.Cfg.on{_, +m1, _, _}:
+      F.Over(Md.Cfg.on{us, m, b, r}, 4) -> Hp.Ex(U32, a => Hp.Ex(U32, y => Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(S.Control.is(m, 3, a), S.Control.is(m, 4, y)), Gc.And(Gc.And(F.Pages(m, a, p), F.Pages(m1, a, q)),
+        Gc.Alt(Gc.Lt(U32.to_nat(room), Nat.add(U32.to_nat(q), U32.to_nat(y))), Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q)))))))))
+    case _ _:
+      Unit
+
+# so it is at each step from c that is not bad, up to the first request (3)
+def Gave(+nr: Ck.Rule, +room: U32, +most: U32, +c: Md.Cfg) -> Type:
+  @+j: Nat -> {Tu.is_bad(Qr.Steps(Iq.Hop(nr), 1n+j, c, most)) == False{} : Bool} -> @none: (@+i: Nat -> Gc.Le(i, j) -> F.Over(Mk.Steps(i, c, most), 3) -> Empty) -> Gave.at(room, Mk.Steps(j, c, most), Mk.Steps(1n+j, c, most))
+
+# What the answers oks of Native are: those of the host where it says them, and fair when the host gives what it can. And the steps to each aim
+def Answers(+ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env, +nf: Nat, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +b: Nt.Ins, +st: I.St, +mc: I.Mch, +oks: List<&2, Bool>) -> Type:
+  Ce.P2T(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), I.Mch.gs(mc), oks), (@+room: U32 -> {U32.is_lt(room, 65536) == True{} : Bool} -> Gave(nr, room, I.Env.most(ev), I.Mch.cfg(mc)) -> Cg.Fair(nr, U32.to_nat(room), nf, b, us, I.St.nt(st, ev, oks), I.Env.fs(ev))) &
+    (@+a: Wk.Aim -> @+as0: Maybe<&2, List<&2, Nat>> -> Fd.Asked(as0, a, P.Stop{nf, f, us, I.St.nt(st, ev, oks)}, I.Env.fs(ev)) -> Wkq.To(nr, a, Tg.Plain(Hq.TagRun(nr, nf, b, us, st, ev, oks)), I.Env.fs(ev)) -> Ad.Asked(ak, nr, Ad.Aim.left(a), nf, b, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) ->
+      Runs(Itq.Most(nf, Wkq.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), as0, ak, nr, a, ev, nf, f, b, us, st, oks, I.Mch.cfg(mc))))
+
+# OPEN, a premise of Ways.hops.law: the steps of `follows` do what ak asks. All that is said of the answers stands here, since they are chosen here
 def Follows.more(+ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env) -> Type:
   @+nf: Nat -> @+f: Nt.Fn -> @+us: List<&2, Nt.Wd> -> @+b: Nt.Ins -> @+st: I.St -> @+mc: I.Mch -> Wkq.Fit(nr, ev, I.Mch.m(mc)) -> {Wkq.Code(nr, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>} -> H.Comes(f, us, ev, H.Low(), st, I.Mch.m(mc), I.Mch.gs(mc), I.Mch.cfg(mc)) ->
-    Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), I.Mch.gs(mc), oks), @+a: Wk.Aim -> Wkq.To(nr, a, Tg.Plain(Hq.TagRun(nr, nf, b, us, st, ev, oks)), I.Env.fs(ev)) ->
-      Ad.Asked(ak, nr, Ad.Aim.left(a), nf, b, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) -> Runs(Itq.Most(nf, Wkq.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), ak, nr, a, ev, nf, f, b, us, st, oks, I.Mch.cfg(mc)))>
+    Sigma<&2, &1, List<&2, Bool>, oks => Answers(ak, nr, ev, nf, f, us, b, st, mc, oks)>
 
 # the same with other inputs and requests
 def Env.streams(+ev: I.Env, +xs: Md.Bytes(), +qs: Md.Bytes()) -> I.Env:
