@@ -1647,9 +1647,13 @@ def Away.now(+bs: Mm.Buffers, +two: Nat, +w: Nat, +ss: List<&2, S.Lane>) -> Data
 def Used.now(+bs: Mm.Buffers, +two: Nat) -> Data:
   Hp.Ex(U32, m => Hp.Ex(U32, u => Hp.Ex(U32, a => Gc.And(Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.used(), u), S.Link.is(bs, two, G.At.away.now(), a))), Gc.Alt({m == G.Mode.many() : U32}, Gc.And({u == 0 : U32}, {a == 0 : U32}))))))
 
+# HOW OFTEN THE HOST REFUSED, AS A SHIFT: each answer without room for the smallest pieces halves their number, and the most of all lanes is 63. Pieces.most of ../../Machine/group.bend shifts 63 by it, and a shift counts only the low 5 bits of its number
+def Less.now(+bs: Mm.Buffers, +two: Nat) -> Data:
+  Hp.Ex(U32, n => Gc.And(S.Link.is(bs, two, G.At.less(), n), Gc.Le(U32.to_nat(n), 6n)))
+
 # what else the first lane has at all times
 def Root.now(+bs: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(Asks.now(bs, two), Gc.And(Class.now(bs, two), Used.now(bs, two)))
+  Gc.And(Asks.now(bs, two), Gc.And(Class.now(bs, two), Gc.And(Less.now(bs, two), Used.now(bs, two))))
 
 def Spot.start(a: Gc.Spot) -> Nat:
   match a:
