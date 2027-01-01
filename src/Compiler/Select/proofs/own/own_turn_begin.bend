@@ -61,28 +61,28 @@ def start.step(+own9: Dp9.Deep(), +p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(
 
 def start.ready(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fl: Nt.Wd, +fe: Bf.Since(Dp9.own(own9), m, fl), +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +live: Ow.Live(Dp9.own(own9), y, q, max, r, g, new, old),
   hz: Ow.Holds(Dp9.own(own9), z, m, new, old, Gc.Regs.next(r)), words: By.words(i, m, a), room: Gc.Regs.room(r, Nat.add(By.len(i), By.len(i))), low: Gc.Le(Nat.add(Nt.Byte.words(By.len(i)), a), Gc.Regs.hp(r)), four: Gc.Le(Nat.add(2n, Rt.Bottom.frame()), a), free: Ss.T(Ts.Tree.is_free(z))) ->
-  TiN.Ready(own9, y, q, max, fl, z, i, a, By.len(i), Nil{}, Nt.Wd.ctor{Pg.Program.name.nil()}, Ss.Here{Me9.Bottom.put(m), r, g, new, old}):
+  TiN.Ready(own9, y, q, max, fl, Hp.Eng.oks(g), z, i, a, By.len(i), Nil{}, Nt.Wd.ctor{Pg.Program.name.nil()}, Ss.Here{Me9.Bottom.put(m), r, g, new, old}):
   +wb = Nt.Byte.words(By.len(i))
   +m2 = Me9.Bottom.put(m)
   +stay = Fm.apart(own9, y, fine, q, max, r, g, new, old, live, m)
-  ((live, Bf.since.bottom(own9, m, fl, Me9.bottom.flat(m), fe)), (Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz), (Fm.bottom(own9, m, new, old), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==},
+  ((live, (Bf.since.bottom(own9, m, fl, Me9.bottom.flat(m), fe), {==})), (Fm.stays(Dp9.own(own9), z, new, old, m, m2, stay, Me9.bottom.flat(m), free, Gc.Regs.next(r), hz), (Fm.bottom(own9, m, new, old), (Ow.leaf.holds(Dp9.own(own9), Nt.Wd.ctor{Pg.Program.name.nil()}, m2, new, old, {==}), ({==},
     (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(i), M.put.high(Me9.Bottom.words(), wb, m, Rt.Bottom.frame(), a, four), words), (room, low)))))))
 
-def loop.all(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Bf.Has(fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, ready: TiN.Ready(own9, y, q, max, fl, z, i, a, By.len(i), Nil{}, w, h)) ->
-  TiN.Goes(own9, y, q, max, fl, z, i, fs, 1n+By.len(i), p => Ti.Input.run(p, a, By.len(i), w, SsQ.Here.state(Dp9.own(own9), h), fs)):
+def loop.all(+own9: Dp9.Deep(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Bf.Has(fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +ak: List<&2, Bool>, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, ready: TiN.Ready(own9, y, q, max, fl, ak, z, i, a, By.len(i), Nil{}, w, h)) ->
+  TiN.Goes(own9, y, q, max, fl, ak, z, i, fs, 1n+By.len(i), p => Ti.Input.run(p, a, By.len(i), w, SsQ.Here.state(Dp9.own(own9), h), fs)):
   +rs = By.Back(i, Nil{})
   +e = By.back.twice(i)
   +l = Equal.trans(Nat, By.len(rs), Nat.add(By.len(i), 0n), By.len(i), By.back.len(i, Nil{}), K.add.zero(By.len(i)))
-  +r0 = {(%Equal.sym(Nat, By.len(rs), By.len(i), l) : TiN.Ready(own9, y, q, max, fl, z, i, a, _, Nil{}, w, h); ready) : TiN.Ready(own9, y, q, max, fl, z, i, a, By.len(rs), Nil{}, w, h)}
-  +r1 = {(%Equal.sym(List<&2, Word(8n)>, By.Back(rs, Nil{}), i, e) : TiN.Ready(own9, y, q, max, fl, z, _, a, By.len(rs), Nil{}, w, h); r0) : TiN.Ready(own9, y, q, max, fl, z, By.Back(rs, Nil{}), a, By.len(rs), Nil{}, w, h)}
-  %l : TiN.Goes(own9, y, q, max, fl, z, i, fs, 1n+_, p => Ti.Input.run(p, a, _, w, SsQ.Here.state(Dp9.own(own9), h), fs))
-  %e : TiN.Goes(own9, y, q, max, fl, z, _, fs, 1n+By.len(rs), p => Ti.Input.run(p, a, By.len(rs), w, SsQ.Here.state(Dp9.own(own9), h), fs))
-  TiN.loop(own9, rs, y, fine, fs, linked, q, max, fl, z, a, Nil{}, w, h, r1)
+  +r0 = {(%Equal.sym(Nat, By.len(rs), By.len(i), l) : TiN.Ready(own9, y, q, max, fl, ak, z, i, a, _, Nil{}, w, h); ready) : TiN.Ready(own9, y, q, max, fl, ak, z, i, a, By.len(rs), Nil{}, w, h)}
+  +r1 = {(%Equal.sym(List<&2, Word(8n)>, By.Back(rs, Nil{}), i, e) : TiN.Ready(own9, y, q, max, fl, ak, z, _, a, By.len(rs), Nil{}, w, h); r0) : TiN.Ready(own9, y, q, max, fl, ak, z, By.Back(rs, Nil{}), a, By.len(rs), Nil{}, w, h)}
+  %l : TiN.Goes(own9, y, q, max, fl, ak, z, i, fs, 1n+_, p => Ti.Input.run(p, a, _, w, SsQ.Here.state(Dp9.own(own9), h), fs))
+  %e : TiN.Goes(own9, y, q, max, fl, ak, z, _, fs, 1n+By.len(rs), p => Ti.Input.run(p, a, By.len(rs), w, SsQ.Here.state(Dp9.own(own9), h), fs))
+  TiN.loop(own9, rs, y, fine, fs, linked, q, max, fl, ak, z, a, Nil{}, w, h, r1)
 
 def TsN.begins(own9, y, fine, fs, linked, q, max, m, r, g, new, old, z, i, a, ws, fl, fe, input, free):
   (+live, (hz, (_, (words, (room, (low, (_, four))))))) = input
   +n = By.len(i)
   +nil = {Nt.Wd.ctor{Pg.Program.name.nil()} : Nt.Wd}
-  TiN.goes.step(own9, y, q, max, fl, z, i, fs, 1n+n, p => Ts.Turn.run(p, a, n, Ow.state(Dp9.own(own9), m, r, g), fs), p => Ti.Input.run(p, a, n, nil, Ow.state(Dp9.own(own9), Me9.Bottom.put(m), r, g), fs), +p => start.step(own9, p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
+  TiN.goes.step(own9, y, q, max, fl, Hp.Eng.oks(g), z, i, fs, 1n+n, p => Ts.Turn.run(p, a, n, Ow.state(Dp9.own(own9), m, r, g), fs), p => Ti.Input.run(p, a, n, nil, Ow.state(Dp9.own(own9), Me9.Bottom.put(m), r, g), fs), +p => start.step(own9, p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
     +p => start.step(own9, p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n), start.goes(own9, 0n, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
-    loop.all(own9, y, fine, fs, linked, q, max, fl, z, i, a, nil, Ss.Here{Me9.Bottom.put(m), r, g, new, old}, start.ready(own9, y, fine, q, max, m, r, g, new, old, fl, fe, z, i, a, live, hz, words, room, low, four, free)))
+    loop.all(own9, y, fine, fs, linked, q, max, fl, Hp.Eng.oks(g), z, i, a, nil, Ss.Here{Me9.Bottom.put(m), r, g, new, old}, start.ready(own9, y, fine, q, max, m, r, g, new, old, fl, fe, z, i, a, live, hz, words, room, low, four, free)))

@@ -28,6 +28,7 @@ import ../../../Runtime/proofs/gc_ensure.bend as En
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Runtime/proofs/gc_reach.bend as Rh
 import ../../../Runtime/proofs/gc_collect.bend as Gl
+import ../../../Runtime/proofs/gc_grow.bend as Go
 import ../../../Runtime/proofs/gc_keep.bend as Kp
 import ../../../Runtime/proofs/gc_mem.bend as M
 import ../../../Runtime/proofs/gc_sim.bend as Sm
@@ -118,9 +119,9 @@ def deep(+l: Lane()) -> Dp.Deep():
 # The heap
 # --------
 
-# the memory ends where its pages do, it stays before ens, and the engine is one of lq
+# the memory ends where its pages do, it stays before ens and has the first pages, and the engine and the registers are of lq
 def Ending(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng) -> Data:
-  Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Sp.Le(Nat.mul(max, Nt.Page.words()), ens(l)), Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)))))
+  Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Sp.Le(Nat.mul(max, Nt.Page.words()), ens(l)), Sp.And(Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), Sp.And(Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Sp.Lim.bounds(y, lq, r))))))
 
 def Live(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>) -> Data:
   Sp.And(Ow.Live(at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old), Ending(l, y, lq, max, r, g))
@@ -354,7 +355,15 @@ def within(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: H
   e
 
 def granted(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)):
-  (_, (_, (_, (_, e)))) = live
+  (_, (_, (_, (_, (e, _))))) = live
+  e
+
+def firsts(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)):
+  (_, (_, (_, (_, (_, (e, _)))))) = live
+  e
+
+def bounds(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Lim.bounds(y, lq, r):
+  (_, (_, (_, (_, (_, (_, e)))))) = live
   e
 
 def eng.most(g: Hp.Eng, e: En.Engine(g)) -> Sp.And(Sp.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most()))):
@@ -441,7 +450,7 @@ def ended.live(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +
     (((lane.apart(l, y, lq, max, r, g, new, old, live), ((%Equal.sym(Nat, Sp.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), e2) : Sp.Le(_, ens(l)); K.le.trans(Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), Nat.mul(max, Nt.Page.words()), ens(l), end.top(y, lq, max, h, mx, en), wi)),
         (%Equal.sym(Nat, Sp.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), e2) : Sp.Le(_, Ow.Top(h)); K.le.refl(Ow.Top(h))))),
       (shown.up(l, g, h, grown.pages(g, h, gr), lane.shown(l, y, lq, max, r, g, new, old, live)), (Ow.reach.of(h, en), (ended.at(r, end), mx)))), (lane.other(l, y, lq, max, r, g, new, old, live), {==}))),
-    (e2, (en, (wi, Gl.grants.later(y, lq, g, h, gr, granted(l, y, lq, max, r, g, new, old, live))))))
+    (e2, (en, (wi, (Gl.grants.later(y, lq, g, h, gr, granted(l, y, lq, max, r, g, new, old, live)), (K.le.trans(Rt.Layout.pages(y), Hp.Eng.pages(g), Hp.Eng.pages(h), firsts(l, y, lq, max, r, g, new, old, live), grown.pages(g, h, gr)), Go.bounds.ended(y, lq, r, end, up, bounds(l, y, lq, max, r, g, new, old, live))))))))
 
 # LEMMA: the memory reaches past the bottom frame
 def end.low(+l: Lane(), +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(4n, Sp.Regs.end(r)):

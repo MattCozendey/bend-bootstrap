@@ -201,7 +201,7 @@ def has(+i: Nat, +two: Nat, +nn: U32, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers
   match h:
     case Inl{Tuple{+b, Tuple{+no, _}}}:
       Inr{(Lk.before(1n+i, two, nn, vs, bs, v, ws, ds, u, (sa, vu), e, b), no)}
-    case Inr{Inl{Tuple{+l, Tuple{+s, Tuple{+of, Tuple{+hs, Tuple{Tuple{_, +le}, _}}}}}}}:
+    case Inr{Inl{Tuple{Tuple{+l, _}, Tuple{+s, Tuple{+of, Tuple{+hs, Tuple{Tuple{_, +le}, _}}}}}}}:
       Inl{(Lk.link(1n+i, two, nn, vs, bs, v, ws, ds, u, (sa, vu), 86n, G.At.made(), U32.inc(e), {==}, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), l), (s, (of, (pieced(y, s, i, p0, c0, ey, hs), old.one(s, le)))))}
     case Inr{Inr{Tuple{+b, Tuple{+no, _}}}}:
       Inr{(Lk.before(1n+i, two, nn, vs, bs, v, ws, ds, u, (sa, vu), e, b), no)}

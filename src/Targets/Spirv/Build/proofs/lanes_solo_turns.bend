@@ -65,7 +65,7 @@ def Halted(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Sa
 # or the lane is at a call, or behind one, and the loop goes on from there with i turns after the next one
 def Came(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +m: Nat, +vs: B.Vars(), +u: Mm.Buffers, +cs: Mm.Buffers) -> Type:
   Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<Mm.Buffers, cs2 => Sigma<U32, i => Sigma<Nat, n => Gc.And({Loop(m, vs, cs) == Loop(n, ws, cs2) : Mst()}, Gc.And(Gc.And(B.Runs(ws, N.Prog.two(g), y, i), Gc.Le(1n+U32.to_nat(i), n)),
-    Gc.And(Gc.And(Same(N.Prog.two(g), u, w), Held(N.Prog.two(g), cs, cs2, w)), Gc.And(B.Count.zero(w), Gc.And({o == B.Says.has{} : B.Says}, B.Placed(y)))))) & B.Came(True{}, g, fx, s, y, w)>>>>>>
+    Gc.And(Gc.And(Same(N.Prog.two(g), u, w), Held(N.Prog.two(g), cs, cs2, w)), Gc.And(B.Count.zero(w), Gc.And({o == B.Says.has{} : B.Says}, S.Placed(y)))))) & B.Came(True{}, g, fx, s, y, w)>>>>>>
 
 def After(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +m: Nat, +vs: B.Vars(), +u: Mm.Buffers, +cs: Mm.Buffers) -> Type:
   Either<Halted(k, d, g, fx, s, o, xs, m, vs, u, cs), Came(g, fx, s, o, m, vs, u, cs)>
@@ -174,7 +174,7 @@ def turn(m: Nat, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o
     case 1n++n:
       turn.of(p, d, g, fx, s, o, xs, n, i, vs, u, cs, fw, view, le, runs.on(vs, N.Prog.two(g), z, i, runs), go, t(i)(vs)(runs))
 
-def at(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +m: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +u: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +view: S.View.of(cs, 0n, N.Prog.two(g), u), +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), c: B.Count.zero(u), pl: B.Placed(z),
+def at(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +m: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +u: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +view: S.View.of(cs, 0n, N.Prog.two(g), u), +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), c: B.Count.zero(u), pl: S.Placed(z),
   go: Rest(p, d, g, fx, s, o, xs), h: So.At(p, d, g, fx, s, xs, z, u, 0n, o)) -> After(1n+p, d, g, fx, s, o, xs, m, vs, u, cs):
   match o pl go h:
     case B.Says.has{} pl _ Inl{a}:

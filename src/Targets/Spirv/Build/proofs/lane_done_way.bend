@@ -136,7 +136,7 @@ def goal.of(+T: Begin, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +v
   match h:
     case Inl{Tuple{_, lt}}:
       Se.no.both(Ended(T, l, Lr.Bare(Gc.Lim.none{}, y, max), us, v), n, Ds.Done.steps(max, v), K.lt.le(n, Ds.Done.steps(max, v), lt), enough)
-    case Inr{Inl{Tuple{+s, +a}}}:
+    case Inr{Inl{Tuple{Tuple{+s, +a}, _}}}:
       Inl{(R.State.wide(s, us), go(Nt.Status.memory())(R.State.wide(s, us))((%a : {r0 == R.Res.wide(_, us) : Nt.Res}; e)))}
     case Inr{Inr{t}}:
       Inr{turn.of(Fs.Val.turn(v), T, l, Lr.Bare(Gc.Lim.none{}, y, max), us, r0, r, e, go, t)}

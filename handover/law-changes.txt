@@ -229,3 +229,55 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     lanes_own_state 3297, lanes_own_law 4497, lanes_decide_rests 4687, lanes_went 1032, lanes_home_goes_proof 3280.
     lanes_end_root, _few, _joins: 6, 6, 10 refused, the same as without it.
     Repaired on the way: lanes of lanes_first was refused on the base since Status.right (lanes_first 3256 now).
+ J4 L.Open.far (lanes_lane), the state when a lane has saved its words: MORE IS SAID of the question.
+    old  Either.lane(l, Question.open(bs, two), Question.now(bs, two))
+    new  Either.lane(l, Question.open(bs, two), Question.now(bs, two)) & N.Asks.fit(a, bs)
+         Asks.fit(a, bs): the status word is 0, 4, 5 or 6, or the program is over (a == Alone(done{v}, None)).
+    Why  N.Within.far says it of every lane but the first (Said.first), and the end of a lane had to give it from a text that did not have it. It stands for EVERY lane l, not behind Said.first(l, ..): the end of the first lane makes
+         Within.far(1), and that one needs it.
+    Is it so in the machine? A lane from 1 on writes neither the status word nor the last task: it stays from Within. The first lane writes 1, 2 or 3 only behind its last call, in the state Alone(done{v}, None). Else it leaves 0, or 5 or 6
+         on a stop. At its end it changes 0 to 4 at most (lanes_end_host, fit). No maker was found that makes it false.
+    Who makes it IS OPEN, in the named premises that end in Open.far or After.open: Others (lanes_next_opens, lanes_next_call), Step.law and Opened (lanes_inside_law, lanes_joins_law), Opens (lanes_lane_call), and the premises of
+         lanes_fails_law and lanes_turn_fails. The files of lanes_quits, lanes_rest, lanes_room and lanes_decide_rests make Open.on or Open.off alone, and these did not change.
+    Judged with it, 0 refused, no maker had to be repaired: lanes_lane 3535, _lane_call 3504, _lane_proof 4159, _lane_quiet 4382, _inside_law 3990, _joins_law 5797, _joins_keeps 1781, _next_call 3523, _next_opens 3308, _own_state 3300,
+    _own_law 4500, _owner_saved 2085, _quits_thin 1414, _saved 3465, _saves_on 1172, _stay_lane 4191, _turn_fails 3581, _fails_law 4019, _first_saves 1147, _left_board 1288, _left_law 5202, _ended_law 4979, _enter_runs 7084.
+    Not judged with it: lanes_still_end and the files lanes_end_* (they are in work), lanes_main_proof.
+ J5 L.Question.open (lanes_lane), the question before the end of the first lane: MORE IS SAID.
+    old  s == 4 & (x == a & a < 3) & ..
+    new  s == 4 & (x == a & (a == 1 | a == 2)) & ..         as N.Question.now
+    Why  8ea9217cb changed N.Question.now and not this twin. State: s = 4, x = 0, a = 0, At.short 1, mode off. The old text allows it, the end of the first lane leaves these words, and N.Question.now is false behind it.
+    Is it so in the machine? A run asks for pages of the memory (1) or of the arrays (2) alone; only the start asks for control (0).
+    Who makes it IS OPEN: the turn of the first lane (After.open).
+    Other twins of the texts that 8ea9217cb changed: none. Pieces.are, Boards.pages, Heard.pages, Memory.now, Halts.at are used in lanes_lane as N.* and are not written out again; Asks.fit was J4. lanes_still_end gives each part of
+    N.Within.far from L.Open.far, and it holds.
+    Judged with it, 0 refused: lanes_lane 3535, lanes_still_end 3740, lanes_end_host 668 (repaired in the next commit), lanes_own_state 3300, lanes_saved 3465. No other file takes it apart.
+ J6 N.Piece.now (lanes_now), the lane 1 + l and its piece, first case (it has memory of this epoch): MORE IS SAID.
+    old  made == e + 1 & Ex s. ..
+    new  (made == e + 1 & 1 + l <= k) & Ex s. ..            k: the number of pieces, as Pieces.are and the board of the first lane have it
+    Why  N.Board.pages (c273c14a3) says of a board with pages that its lane is one of the k that have a piece. State: mode many, k = 1, the lane 2 with a space in the piece Piece.spot(1, p, c), made = e + 1, and it offers pages. The old text
+         allows it, and then the end of the lane 2 makes N.Board.pages false.
+    The first lane: Piece.now is said of the lanes from 1 on only (Lanes.now), so the clause is never about the lane 0. With k = 0 (Pieces.are with another mode than many) Alone.first says that no other lane has a space, so no lane is in the
+         first case. No limit on l or on the mode is needed.
+    A new epoch: k is written only while the program is alone (Pieces.want, Pieces.start, mode new). A lane with memory of the epoch before has made <= the epoch before + 1, so it is in the second case (Made.before) and has no space. In "off"
+         the others still have the old epoch with the old p, k, c (Old.pieces).
+    Who makes it: the turn in which a lane takes its first offer: it has 1 + l <= k from Due.piece. All others keep it.
+    Judged with it, 0 refused: lanes_now 3155, _close 3339, _joins_lane 1306, _ready_slice 2163 (its `comes` was refused on the base since E4), _rests_slice 892, _still_state 2373, _rest_others 1705, _enter_told 1441, _real_offer 2894 (changed);
+    lanes_open 3853, _reads 956, _boots_act 1126, _counted_proof 2504, _quits_state 2372, _rest_whole 2145, _fewer 822, _halt_pieces 418, _make_real 2747, _first 3256, _still_end 3740, _own_state 3300, _joins_on 2216, _joins_off 4571,
+    _rest_all 2157, _stay_places 3285, _enter_runs 7084, _room_state 2010 (not changed).
+
+K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
+ K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
+    old  Cpu.saved(z, v)                      (the words 6 to 10 of the slice are pc, frame, alt, stack, acc)
+    new  Cpu.stands(z, v) = Gc.And(Cpu.saved(z, v), Placed(z))                      Placed(z): the frame of z is not 0
+         Placed was in lanes_boots.bend, for the module that boots, and is in lanes_state.bend now. Cpu.saved is as before. A lane without work does not say it: its word 7 may be 0.
+    Why  Machine.resume of src/Targets/Spirv/Machine/impl.bend takes 0 in the word 7 for "never ran": then it puts 64 for the frame, 64 + two / 2 for alt, and 4294967295 for acc, and Machine.save writes these back.
+         Counterexample, by reading: Lane.leaves with x = Cpu{pc, 0, alt, 2, 4294967295}, at pc a Return of a local, two = 16. Return takes the frame of the caller from the stack, so the machine is at the call after one turn, and all clauses
+         hold with u = v. The lane begins a dispatch, leaves nothing yet (the outcome waits) and saves: the word 7 is 64. From there Return reads the local of another frame, so the call gets another argument, and After.law of the way
+         leaves is false. No machine has such a state: a frame is 64 or more.
+    Who gives it: lanes_placed.bend, new, 2112 found, 0 refused. LEMMA call: at a call (Call.at) of a program that is loaded the frame is not 0. It is 64 + 2 * top, or 64 + 3 * top, and ProgEnv says 8 <= top and top < 2^24: so it is a word, and not 0.
+         The program that boots says Placed already (Stands of lanes_solo_call.bend). No maker is left that cannot give it.
+ K2 The premises that go with it. At.start of lanes_next_call.bend and Saves of lanes_next_opens.bend say Cpu.stands: K1 at a new call. After.law of lanes_joins_law.bend asks for N.Loaded(t, u) too: from it comes the frame of the new call. joins has it from
+         Open.far, and gives it. After.law stays proven (lanes_joins_after.bend). Comes.law, open, has the same text.
+    Judged with it: the 33 files that changed and lanes_placed.bend in one book, 10511 found, 0 refused, 0 unknown.
+         Leaves of lanes_home.bend (a premise of its laws, what a turn of the program leaves) says Cpu.stands too. Who gives it: placed of lanes_home_frame.bend. After the merge of b7e5b588d the lanes_home files, lanes_loads_proof and lanes_left_outcome
+         in one book: 3978 found, 0 refused, 0 unknown.
