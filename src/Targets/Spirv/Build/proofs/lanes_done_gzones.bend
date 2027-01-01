@@ -21,9 +21,6 @@ def Us() -> Data:
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
-def Nums(vs: List<&2, Kn.Var>) -> List<&2, Kn.Var>:
-  vs
-
 def No() -> Kn.Fact:
   Kn.Fact.none{}
 
