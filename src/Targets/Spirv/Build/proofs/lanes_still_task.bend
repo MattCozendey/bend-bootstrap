@@ -127,7 +127,7 @@ def asked.done(i: Maybe<&2, N.Far>, l: Nat, +f: N.Far, -R: Data, -X: Data, -Y: D
       Empty.absurd(Y, r)
 
 def Goes(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: List<&2, Gc.Spot>, +j: Nat, +hs: N.Halfs(), +k: Nt.Wd, +last: Bool, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(N.Since(j, N.Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(N.Status.now(w, v), N.Unread(last, w, v)), N.Arrays.none(l, w))),
+  Gc.And(Gc.And(Gc.And(N.Scan.none(u, two), N.Helper.far(l, y, u, ks, s)), N.Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(N.Since(j, N.Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(N.Status.now(w, v), N.Unread(last, w, v)), N.Arrays.none(l, w))),
           Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(N.Halfs(), ys => Hp.Ex(Mm.Buffers, t => Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), Gc.And(N.Halves.start(ys, hs), Gc.And(N.Notes.kept(ys, N.Task.count(own, es, xs), s, w, t),
             Gc.And(Gc.And(Se.Lane.held(l, y, ks, cs, s, m, t, v, two), N.Scan.same(t, v, two)), N.Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), s)))))))))))
 

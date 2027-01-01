@@ -149,7 +149,7 @@ def runs.fine(+z: X.Fixed, +f: Nat, +x: Md.Cfg, h: Runs(z, f, x)) -> X.One.fine(
     case Tuple{+k, Tuple{+le, +e}}:
       before(f, k, le, x, X.Fixed.most(z), z, fine.on(Md.Steps(k, x, X.Fixed.most(z)), z, e))
 
-def stops.stops(+z: X.Fixed, +b: Nat, +x: Md.Cfg, h: Stops(z, b, x)) -> X.One.stops(Some{b}, x, X.Fixed.most(z)):
+def stops.stops(+z: X.Fixed, +b: Nat, +x: Md.Cfg, h: Stops(z, b, x)) -> X.One.stops(Some{b}, b, x, X.Fixed.most(z)):
   match h:
     case Tuple{+k, Tuple{+o, Tuple{+le, Tuple{+e, _}}}}:
       %Equal.sym(Md.Cfg, Md.Steps(b, x, X.Fixed.most(z)), Md.Cfg.end{o}, after(b, k, le, x, X.Fixed.most(z), o, e)) : {X.Cfg.is_end(_) == True{} : Bool}
