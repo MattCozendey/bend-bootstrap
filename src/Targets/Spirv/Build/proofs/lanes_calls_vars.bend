@@ -1,6 +1,6 @@
 # The lane behind the operation of a sure call
 # ============================================
-# LEMMA vars: Vars of ./lanes_behind_put.bend, for the pass of LEMMA ran (./lanes_calls_ran.bend). b4: the buffers there, which read as before the pass (./lanes_behind_alike.bend). c: the entries and the noted frames.
+# LEMMA vars: Vars of ./lanes_behind_put.bend, for the pass of LEMMA ran (./lanes_calls_ran.bend). b4: the buffers there, which read as before the pass (./lanes_calls_alike.bend). c: the entries and the noted frames.
 
 import Base
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -18,7 +18,7 @@ import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
-import ./lanes_behind_alike.bend as Bk2
+import ./lanes_calls_alike.bend as Bk2
 import ./lanes_behind_keeps.bend as Bk
 import ./lanes_behind_leads.bend as Ld2
 import ./lanes_behind_pass.bend as Bp

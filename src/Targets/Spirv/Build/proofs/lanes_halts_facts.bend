@@ -47,13 +47,13 @@ def ground(+two: Nat, +n: U32, +z: Me.St, +lg: Tl.Long(z), +due: {L.Is(G.Due(), 
     case Tuple{_, Tuple{Inr{g}, _}}:
       g
 
-# LEMMA: with pieces, or the wish for the last stop
-def mode(+two: Nat, +n: U32, +z: Me.St, +lg: Tl.Long(z), +due: {L.Is(G.Due(), n, z) == True{} : Bool}, h: L.Wants(0n, two, z)) -> Gc.Alt(L.Var(z, G.Mode(), G.Mode.many()), L.Var(z, G.Wish(), 2)):
+# LEMMA: with pieces, or the wish for the last stop, in the mode none
+def mode(+two: Nat, +n: U32, +z: Me.St, +lg: Tl.Long(z), +due: {L.Is(G.Due(), n, z) == True{} : Bool}, h: L.Wants(0n, two, z)) -> Gc.Alt(L.Var(z, G.Mode(), G.Mode.many()), Gc.And(L.Var(z, G.Wish(), 2), L.Var(z, G.Mode(), G.Mode.none()))):
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Inl{m}}}}:
       Inl{m}
     case Tuple{_, Tuple{_, Tuple{_, Inr{Inl{w}}}}}:
-      Empty.absurd(Gc.Alt(L.Var(z, G.Mode(), G.Mode.many()), L.Var(z, G.Wish(), 2)), wish.not(n, z, lg, due, w))
+      Empty.absurd(Gc.Alt(L.Var(z, G.Mode(), G.Mode.many()), Gc.And(L.Var(z, G.Wish(), 2), L.Var(z, G.Mode(), G.Mode.none()))), wish.not(n, z, lg, due, w))
     case Tuple{_, Tuple{_, Tuple{_, Inr{Inr{w}}}}}:
       Inr{w}
 

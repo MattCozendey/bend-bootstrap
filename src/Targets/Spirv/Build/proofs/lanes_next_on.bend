@@ -19,6 +19,7 @@ import ./lanes_far.bend as Fr
 import ./lanes_jump_pass.bend as Jp
 import ./lanes_next_way.bend as Nw
 import ./lanes_meets.bend as Me
+import ./path_ways.bend as Pw
 
 def Noteds() -> Data:
   List<&2, S.Noted>
@@ -152,7 +153,7 @@ def part(c: Ss.Call, +g: P.Fs(), o: P.Over(S.Call.frames(c), g), l: Gc.Le(Len(g)
 def hop(+bs: S.Blocks(), +c: Ss.Call, +d: Ss.Call, +g: P.Fs(), h: Me.Hop(bs, c, d), o: P.Over(Bl.Call.below(c), g)) -> P.Over(S.Call.frames(d), g):
   match h:
     case Inl{Tuple{+i, Tuple{+u, Tuple{go, k}}}}:
-      E.over.trans(S.Call.frames(d), Bl.Call.below(c), g, Fr.far.frames(bs, i, u, Ss.Call.step(bs, c), d, Bl.Call.below(c), go, keeps.over(bs, c, k)), o)
+      E.over.trans(S.Call.frames(d), Bl.Call.below(c), g, Fr.far.frames(bs, i, u, Ss.Call.step(bs, c), d, Bl.Call.below(c), Me.goes.plain(Pw.Call.away(c), bs, i, u, Ss.Call.step(bs, c), d, go), keeps.over(bs, c, k)), o)
     case Inr{Tuple{_, t}}:
       E.over.trans(S.Call.frames(d), S.Call.frames(c), g, fits.over(S.Call.frames(c), d, Jp.fits(c, d, t)), E.over.trans(S.Call.frames(c), Bl.Call.below(c), g, below.over(c), o))
 

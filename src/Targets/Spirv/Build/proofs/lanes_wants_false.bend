@@ -1,7 +1,7 @@
-# Where the law Wants.at of ./lanes_lane_named.bend is false
-# ==========================================================
+# Where the law Wants.at of ./lanes_lane_named.bend was false
+# ===========================================================
 #
-# The first lane asks the host for memory: its mode goes from none to asked, and nothing else of these words changes. Two states that Called.at lets in have no state behind this:
+# The first lane asks the host for memory: its mode goes from none to asked, and nothing else of these words changes. Two states that Called.at let in have no state behind this. It lets them in no longer: see Less.now of ./lanes_now.bend, and Live of ./lanes_lane_call.bend:
 #
 #   less   the word At.less is 33. A shift by it is a shift by 1, so the lane asks. But Asked.now wants at most 5 there
 #   done   the lane is at its last call, and the variable Aged is 1. So Soon and Bare hold, and the lane asks. But Done.mode lets in only the modes none and new there

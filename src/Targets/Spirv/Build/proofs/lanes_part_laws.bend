@@ -20,6 +20,7 @@ import ../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../Compiler/Select/proofs/own/last.bend as La
 import ../../../../Compiler/Select/proofs/run_open.bend as Op
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../Link/proofs/asked.bend as Ad
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_walk.bend as Wk
 import ../../Link/proofs/rel.bend as Lr
@@ -119,11 +120,11 @@ def Quiet.given(w: Quiet, +a: Wk.Aim, +ev: I.Env, +f: Nt.Fn, +us: Words(), +nf: 
     case Quiet.some{+ts, +ns}:
       Gc.And(Gc.And(Milds(ts, True{}, ns, I.Env.fs(ev)), Milds(ns, False{}, ns, I.Env.fs(ev))), Gc.And(Hp.Ex(Nat, m => Within(m, ts, I.Env.fs(ev), nf, f, us, s, Wy.Aim.goal(a))), Wy.Count.true(v, 38, 2)))
 
-# a turn that jumps to a frame has the flags of this frame in the memory
+# a turn that jumps to a frame, or makes one, has the flags of this frame in the memory
 def Flags(a: Tr.Act, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match a:
     case Tr.Act.turn{}:
-      Dp.Flagged(two, d, v)
+      Gc.And(Dp.Flagged(two, d, v), Dp.Noted(two, d, v))
     case _:
       Unit
 
@@ -178,14 +179,14 @@ def Reaches(+o: Quiet, +w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck
     Gc.And(Gc.And(Wy.Meets(a, ev, two, z2, u), Gc.And(Hs.Hops(bs, a, q, ak, ev, two, x, z, v), Hs.Forked(Iq.Forks(q), hs))), Gc.And(Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v), Gc.And(Wy.Want.gets(w, a, ev, two, z, v, bs), Quiet.gets(o, a, two, z, v, bs)))))))))))
 
 def Aims.all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>) -> Type:
-  @+a: Wk.Aim -> @+w: Wy.Want -> @+o: Quiet -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Quiet.given(o, a, ev, f, us, nf, I.St.nt(st, ev, oks), v) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) ->
+  @+a: Wk.Aim -> @+w: Wy.Want -> @+o: Quiet -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Quiet.given(o, a, ev, f, us, nf, I.St.nt(st, ev, oks), v) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ad.Asked(ak, q, Ad.Aim.left(a), nf, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) ->
     Reaches(o, w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Hs.Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh)
 
 # LAW, open. It asks the same as Ways.hops.law
 def Ways.quiet.law() -> Type:
   @+l: Nat -> @+group: Bool -> @+ev: I.Env -> @+st: I.St -> @+f: Nt.Fn -> @+us: Words() -> @+c: Nt.Ins -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+nf: Nat -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+ps: Bl.Spots() -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
     {I.Env.xs(ev) == Nil{} : Md.Bytes()} -> {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>} ->
-      Wy.Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} -> Hm.Follows.any(ak, q, ev) ->
+      Wy.Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} -> Hm.Follows.any(ak, q, ev) -> {Hs.Alone(ak, Md.Has.host(I.Env.most(ev))) == True{} : Bool} ->
         Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)>
 
 # The checked run of Rt.alloc

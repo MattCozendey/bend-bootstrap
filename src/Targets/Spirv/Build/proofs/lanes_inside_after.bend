@@ -96,8 +96,8 @@ def count.now(next: Ah.Now, la: Ah.Later(1n, next)) -> Ah.Count.is(0n, N.Far.on{
       {==}
 
 def many(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +ls: Sm.Ls(two, v, u), h: Bf.Many.not(two, v)) -> Bf.Many.not(two, u):
-  ((+m, (a, b)), ((+k, (c, d)), (s, n))) = h
-  ((m, (Sm.link(G.At.mode(), m, two, v, u, ls, {==}, a), b)), ((k, (Sm.link(G.At.mode(), k, two, v, u, ls, {==}, c), d)), (Sm.link(G.At.short(), 0, two, v, u, ls, {==}, s), Sm.link(G.At.asks(), 0, two, v, u, ls, {==}, n))))
+  ((+m, (a, b)), (((+k, (c, d)), (s, n)), r)) = h
+  ((m, (Sm.link(G.At.mode(), m, two, v, u, ls, {==}, a), b)), (((k, (Sm.link(G.At.mode(), k, two, v, u, ls, {==}, c), d)), (Sm.link(G.At.short(), 0, two, v, u, ls, {==}, s), Sm.link(G.At.asks(), 0, two, v, u, ls, {==}, n))), Sm.link(G.At.echo(), 0, two, v, u, ls, {==}, r)))
 
 def comes.of(+g: N.Prog, +p: Nat, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +y: S.Cpu, +t: Mm.Buffers, +ws: Vs(), +own2: Vs(), +w: Mm.Buffers, +sz: So.Sized(N.Prog.two(g), w), +h: Ah.Comes.on(g, c, k, cs, s, p, y, t, ws, w), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), +wd: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, So.Out(N.Prog.two(g), Gt.Lane.vars(ws, own2), w), N.Prog.two(g), cs, s),
   mn: Bf.Many.not(N.Prog.two(g), So.Out(N.Prog.two(g), Gt.Lane.vars(ws, own2), w))) -> Cl.Way(N.Far.to{p}, g, 0n, None{}, c, Nil{}, cs, s, So.Out(N.Prog.two(g), Gt.Lane.vars(ws, own2), w)):

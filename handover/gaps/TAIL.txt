@@ -14,7 +14,29 @@ GAP 1 (goes with the numbers 3, 24 and 29, for COUNTED and for me)
 
 PREMISES
 OTHER   Said.law, Takes.law, First.law (package 15; Asks.law is proven). Many.law of lanes_done_solo.bend (agent ends: the same step in the module of many lanes). Boot.law (BOOT).
-MINE    Comes.law (lanes_done_early.bend): the place of a call on the way is B.Came for the real lane. Starts.law (lanes_done_ends.bend): the walk of the last call ends, and the first part starts there.
+MINE    None open: Comes.law is LEMMA comes of lanes_done_comes.bend, and Starts.law is LEMMA starts of lanes_done_starts.bend.
         Tried to break them by reading: no input; an answer of 0 pages; the last turn of a part; a slice alone in control, and a slice among others; a spare word left from the turn before; no steps left (T13 came from that).
+
+THE LAST CALL OF A TURN: Done.law (lanes_road_law.bend) and Done.behind.law (lanes_behind_road.bend)
+WHOLE, 0 refused (5141 found): lanes_done_rule.bend. ONE law, Done.any.law: for each rule q with marks that the run of Rt.done keeps (Runs). LEMMA any proves it; LEMMAs done and behind give the two old laws, whose texts stay.
+        "Each rule that shuts what Kr.Rule shuts" is too much: a rule that shuts everything makes the run wrong, and then there is no end. So the law asks Runs of the rule.
+OTHER   Ways.order.law (ORDER), Hm.Follows.law (HOPS). Laid.law (the linker) and Apart.law (X2): as those of lanes_turns_whole.bend, but the call is done. Nothing of done is in them, so one text without Rd.Call.goes(c) is enough for both.
+MINE    Native.law: the run of Rt.done and Rt.output returns in 3 + Steps steps and keeps both rules (Kr.Rule, Kb.Rule), and it comes to no function that a call of Flow goes to.
+        Clear.law, Never.law, Quit.law: what each turn is, no collection, and the machine at the return.
+TRUE    By reading. Steps: Done.steps of done_spec.bend (the size of the value) is too much for 3 + Steps, as a byte with no cell has a size too. But the loop takes one step for each cell of the list, and the cells are in the memory. Nobody has this bound yet; it is a part of Native.law.
+CLASH   lanes_done_rule.bend does NOT compile on this base. It was judged (5141 found, 0 refused) at the commit 700e6974c, with the old lanes_turns_whole.bend. The new one has no Tw.way, Tw.alone.end, Tw.to.end and Tw.no.code any more.
+        NEXT: take these four defs, and those that they use (way.at, to.last, to.aim, same.code, named, wrong.last), from lanes_turns_whole.bend at 700e6974c into a file of this package, for the Steps that the new file has; or use the defs that do the same now. I have not compared the old Steps, Walks, Starts.all and End.aim with the new ones. Then judge it again.
+NOTE    Hm.Follows.law has one premise more (Mo.Then), so its use needs one more argument ({==}) behind laid(..). lanes_done_rule.bend has it; the new lanes_turns_whole.bend has no such use.
+
+NATIVE.LAW, UNFINISHED: src/Targets/Spirv/Build/proofs/seen_done/*.bend (26 files, 222 defs): the lemmas on Rt.done and Rt.output of Select/proofs/own (own_done_*, last_*, own_strict*, own_byte, own_ctor_open) for the runs that keep the rule of own_seen.bend.
+        Made by python3 handover/inside/seen_done.py from the root of the repo; changes by hand go in HAND of seen_done_hand.py (still empty). Judged before the last merge, in one book with own_own_done_loop.bend first (it has the proof of the law `output`): 4439 found, 8 refused, 0 unknown.
+        REFUSED, and the cause not read yet: store (own_last); put.state (own_own_done_put); load, load.ptr (plain_gc_ops); bytes.all (plain_done_bytes); fill.at, pair.first, pair.second (own_own_strict_fields).
+  NEXT  1 Mend the 8.
+        2 The steps: put the length of the list in place of Ds.Val.size, and 2 + max (few of last_grow.bend) in place of Gc.Steps for Rt.ensure. Then show that the length is no more than the words of the memory: the cells of the list have different addresses. So Goal never says `more` with 3 + Steps.
+        3 From the lane of last.bend to both rules: Cm.ins of checked_more.bend, with narrow of seen_law/behind_up.bend (Kb.Rule) and more of kept_here.bend (Kr.Rule) as the models. ts of Ls.Lane must have the watched words, the words behind the piece and the gap, as Ts of kept_here.bend.
+        4 Near.end: Rt.done goes to Rt.output, and this one to itself; neither of N.Fns but for the first. And Ends.kept from 3.
+CLEAR.LAW, NEVER.LAW, QUIT.LAW: not begun. Clear: by reading it is true, as the jumps of the runtime have no mark of a def, so N.Sure is 0 for them. Never: no turn is a goto_one with 1920, as the run comes to no collector. Quit: Returns and the word 0 come from Wy.Meets in Steps; Ground.frame needs that the run keeps the frame 0.
+
+NOT JUDGED after the last merge (bf3aaced4): all files of this package. lanes_solo_real.bend: `olds` came to the own limit of the solver before (unknown, not refused).
 
 CLOSED when these hold: Ends.law, Goes.law, and Ahead.law with Boot.law (3).

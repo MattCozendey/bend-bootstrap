@@ -33,6 +33,8 @@ import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/sim_round.bend as Rd
 import ../../Model/shared/memory.bend as Mm
 import ../../Link/proofs/rel.bend as Lr
+import ../../../../Compiler/Native/proofs/logged.bend as Ng
+import ./lane_ruled.bend as Ru
 import ./lane_named.bend as Nm
 import ./lanes_apart.bend as Ap
 import ./lanes_state.bend as S
@@ -212,11 +214,15 @@ def Here.mem(k: Ss.Here) -> Words():
     case Ss.Here{m, _, _, _, _}:
       m
 
+# the run of the code c with n steps makes the frames as, in this order, and goes on with the jump g
+def Noted(+as: List<&2, Nat>, +n: Nat, +c: Nt.Ins, +ws: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +g: Nt.Res) -> Data:
+  Hp.Ex(Nt.Res, r => Gc.And({Ng.run(n, c, ws, s, fs) == Ng.Logs(as, r) : Nt.Res}, {Ru.Hop(r, fs) == g : Nt.Res}))
+
 # The run of o with the words ws, which comes to o2 with the words us in the memory k where the call d is, comes there from a function f1 at once. f1 makes frames of d alone, and what is before it makes none
 def Next.call(+x: Ss.Fix, +p: Where, +h: Ss.Here, +n: Nat, +o: Ss.Go, +ws: Words(), +d: Ss.Call, +j: Nat, +o2: Ss.Go, +us: Words(), +k: Ss.Here) -> Data:
   Hp.Ex(Nt.Fn, f => Hp.Ex(Nt.Fn, f2 => Hp.Ex(Nat, j1 => Hp.Ex(Nt.Fn, f1 => Hp.Ex(Words(), vs => Hp.Ex(Ss.Here, h1 => Hp.Ex(Nt.Ins, c => Hp.Ex(List<&2, Nat>, as =>
     Gc.And(Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Ss.Go.fn(o2) == Some{f2} : Maybe<&2, Nt.Fn>}), Gc.And(Without(x, p, n, f, ws, h, j1, f1, vs, h1), Gc.And(Code.is(x, f1, vs, c),
-      Gc.And({Hc.run(La.Frames.only(as), j1, c, vs, Lane.state(p, h1), Lane.fs(x)) == Ho.tail(j, f2, us, Lane.state(p, k)) : Nt.Res}, La.News(as, d, Here.mem(k), N.Call.word(d, us), 0n)))))))))))))
+      Gc.And({Hc.run(La.Frames.only(as), j1, c, vs, Lane.state(p, h1), Lane.fs(x)) == Ho.tail(j, f2, us, Lane.state(p, k)) : Nt.Res}, Gc.And(Noted(as, j1, c, vs, Lane.state(p, h1), Lane.fs(x), Ho.tail(j, f2, us, Lane.state(p, k))), La.News(as, d, Here.mem(k), N.Call.word(d, us), 0n))))))))))))))
 
 # the last function of a run that ends with r, as Ho.run says it
 def Last.is(r: Nt.Res) -> Nt.Res:
@@ -325,7 +331,7 @@ def Where.is(+l: Nat, +y: Rt.Layout, +cs: S.Cells, s: S.Space, p: Where) -> Data
   match s p:
     case S.Space{+start, +lim, +base, +old, _, _} Where{+q, _, +ks, +w, +x, +far}:
       Gc.And({q == R.Places{start, lim, old} : R.Places}, Gc.And({ks == Some.words(N.Lane.apart(l, y, cs)) : Spots()}, Gc.And({Nat.add(w, S.Watch.words()) == base : Nat}, Gc.And(Gc.Le(x, 24n),
-        Gc.Alt(Gc.And({l == 0n : Nat}, {far == None{} : Maybe<&2, Nat>}), Gc.And(Gc.Le(1n, l), Hp.Ex(Nat, n => {far == Some{n} : Maybe<&2, Nat>})))))))
+        Gc.Alt(Gc.And({l == 0n : Nat}, Gc.And({far == None{} : Maybe<&2, Nat>}, {base == Rt.Layout.start(y) : Nat})), Gc.And(Gc.Le(1n, l), Gc.And(Hp.Ex(Nat, n => {far == Some{n} : Maybe<&2, Nat>}), Gc.Le(Nat.add(960n, Rt.Layout.start(y)), base))))))))
 
 # the function has made no array. In the module a lane other than the first one gives up in place of that: this is no part of the law
 def Same.arrays(+l: Nat, h: Ss.Here, k: Ss.Here) -> Data:

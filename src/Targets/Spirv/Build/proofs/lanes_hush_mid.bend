@@ -17,6 +17,8 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/banks.bend as Bk
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_exact_word.bend as Xw
+import ../../Machine/proofs/writes.bend as W
 import ./lanes_hush.bend as Q
 import ./lanes_hush_state.bend as A
 import ./lanes_hush_first.bend as F
@@ -199,11 +201,15 @@ def question.end(+r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: U32, +
     case Inr{Inr{Inr{Tuple{a, c}}}}:
       Inr{Inr{Inr{(a, Q.link.at(False{}, r, two, v, u, 20n, 0, m, {==}, {==}, c))}}}
 
+def size.one(+r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, m: Q.Sim(False{}, r, two, v, u)) -> {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}:
+  (_, (_, (+e, _))) = m
+  Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, b => W.Size.of(b), Mm.Buffers.at(u, 1), Mm.Buffers.at(v, 1), e)
+
 def question(+r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(False{}, r, two, v, u), h: N.Question.now(v, two)) -> N.Question.now(u, two):
   match h:
-    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+z, Tuple{Tuple{b1, Tuple{b2, Tuple{b3, Tuple{b4, b5}}}}, Tuple{c1, Tuple{c2, c3}}}}}}}}:
+    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+z, Tuple{Tuple{b1, Tuple{b2, Tuple{b3, Tuple{b4, b5}}}}, Tuple{c1, Tuple{c2, Tuple{c3, c4}}}}}}}}}:
       (s, (x, (a, (p, (z, ((Q.control.at(False{}, r, two, v, u, 0n, s, m, {==}, {==}, b1), (Q.control.at(False{}, r, two, v, u, 3n, x, m, {==}, {==}, b2), (Q.link.at(False{}, r, two, v, u, 123n, a, m, {==}, {==}, b3), (Q.link.at(False{}, r, two, v, u, 89n, p, m, {==}, {==}, b4), Q.link.at(False{}, r, two, v, u, 49n, z, m, {==}, {==}, b5))))),
-        (c1, (question.high(r, two, v, u, s, m, c2), question.end(r, two, v, u, s, z, m, c3)))))))))
+        (c1, (question.high(r, two, v, u, s, m, c2), (question.end(r, two, v, u, s, z, m, c3), Xw.move(v, u, 2, p, z, w => b => Q.control.at(False{}, r, two, v, u, 34n, w, m, {==}, {==}, b), size.one(r, two, v, u, m), c4))))))))))
 
 def goes(-p: Data, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(False{}, r, two, v, u), h: N.Goes(p, v)) -> N.Goes(p, u):
   match h:

@@ -17,6 +17,7 @@ import ./lanes_far.bend as Fr
 import ./lanes_jump_proof.bend as Jo
 import ./lanes_jump_tasks.bend as J
 import ./lanes_meets.bend as Me
+import ./path_ways.bend as Pw
 import ./lanes_next_on.bend as No
 import ./lanes_next_way.bend as Nw
 import ./lanes_now.bend as N
@@ -42,7 +43,8 @@ def Gone(+bs: P.Bls(), +gs: P.Fs(), +c: Ss.Call, +d: Ss.Call, +n: Nat) -> Data:
 
 def one(+bs: P.Bls(), +gs: P.Fs(), +c: Ss.Call, +d: Ss.Call, h: Me.Hop(bs, c, d), +o: P.Over(Bl.Call.below(c), gs)) -> Hp.Ex(Nat, n => Gone(bs, gs, c, d, n)):
   match h:
-    case Inl{Tuple{+i, Tuple{+u, Tuple{+go, +k}}}}:
+    case Inl{Tuple{+i, Tuple{+u, Tuple{+g0, +k}}}}:
+      +go = Me.goes.plain(Pw.Call.away(c), bs, i, u, Ss.Call.step(bs, c), d, g0)
       +s = Ss.Call.step(bs, c)
       (1n+i, Inl{((K.le.of_zero(i), Wf.far.done(bs, i, u, s, d, go)), (Wf.far.run(bs, i, u, s, d, go),
         (%Equal.sym(Nat, Nat.sub(i, 0n), i, B.sub.zero(i)) : Ss.Above(_, bs, s, gs); B.path.down(s, i, bs, u, gs, Wf.far.path(bs, i, u, s, d, go), Fa.far.zero(bs, i, u, s, d, gs, go, E.over.trans(Ss.Step.frames(s), Bl.Call.below(c), gs, No.keeps.over(bs, c, k), o))))))})

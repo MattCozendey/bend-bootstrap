@@ -6,7 +6,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
-import ../../../../Shared/proofs/list_order.bend as Li
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Model/shared/memory.bend as Mm
@@ -48,6 +47,10 @@ def Later(+k: Nat, +rv: U32, +q: Bool, +fr: U32, +pc: U32) -> L.Sets():
 
 def Ready(+two: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +ws: Xs()) -> Data:
   Gc.And(L.Room(ws), Gc.And(L.Has.all(Stay(two, b, p, k, lt, ea), ws), L.Has.all(Later(k, rv, q, fr, pc), ws)))
+
+# the same, when the entries are not as old as Top says: g is what Aged counts
+def Aged(+two: Nat, +b: Bool, +p: U32, +k: Nat, +g: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +ws: Xs()) -> Data:
+  Gc.And(L.Room(ws), Gc.And(L.Has.all(Stay(two, b, p, k, lt, ea), ws), L.Has.all(Later(g, rv, q, fr, pc), ws)))
 
 # Owner.start with the mode many
 # ------------------------------

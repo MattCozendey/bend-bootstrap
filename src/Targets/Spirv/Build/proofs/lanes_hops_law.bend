@@ -86,7 +86,7 @@ def From(+ev: I.Env, +d: S.Cpu, +m: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, 
 # LAW, open, MINE
 def Start.law() -> Type:
   @+ev: I.Env -> @+st: I.St -> @+f: Nt.Fn -> @+us: Bl.Words() -> @+c: Nt.Ins -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+q: Ck.Rule -> @+m: Mm.Buffers -> @+ts: Su.Rounds() -> @+gs: List<&2, Maybe<&2, Nat>> -> @+xs: Md.Bytes() ->
-    {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>} -> Wy.Begins(ev, st, f, us, d, v) -> F.Begin(v, m) ->
+    {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>} -> Wy.Begins(ev, st, f, us, d, v) -> F.Begin(v, m) -> F.Meets(Hq.Two(ev), I.Env.most(ev), False{}, From(ev, d, m, ts, gs, xs), d, v) ->
       Gc.And(Gc.And(Wr.Fit(q, Env(ev, xs), m), {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}), Gc.And(H.Comes(f, us, Env(ev, xs), H.Low(), st, m, gs, From(ev, d, m, ts, gs, xs)), Hq.Inv(ev, False{}, v, From(ev, d, m, ts, gs, xs))))
 
 # LAW, open, MINE: the way may begin
@@ -195,7 +195,7 @@ def Aims(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(
 def Ways.beside.law() -> Type:
   @+l: Nat -> @+group: Bool -> @+ev: I.Env -> @+st: I.St -> @+f: Nt.Fn -> @+us: Bl.Words() -> @+c: Nt.Ins -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+nf: Nat -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+ps: Bl.Spots() -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
     {I.Env.xs(ev) == Nil{} : Md.Bytes()} -> {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>} ->
-      Wy.Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} -> Hm.Follows.any(ak, q, ev) ->
+      Wy.Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} -> Hm.Follows.any(ak, q, ev) -> {Ho.Alone(ak, Md.Has.host(I.Env.most(ev))) == True{} : Bool} ->
         Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Aims(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)>
 
 # LAW, open, MINE: a helper at the next call has the arrays of the start, or a turn that writes in them gives up
@@ -393,6 +393,43 @@ def cut.fn.of(+ev: I.Env, +group: Bool, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffer
 def cut.fn(+ev: I.Env, +group: Bool, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +h: Asked(ev, as, d, v, d2, w, hs), +q: Ck.Rule) -> Cut(ev, q, group, cut.k(ev, group, as, d, v, d2, w, hs, h), cut.c(ev, group, as, d, v, d2, w, hs, h), as, d, v, d2, w):
   cut.fn.of(ev, group, as, d, v, d2, w, hs, h, q, cut5(ev, group, as, d, v, d2, w, hs, h))
 
+# Before the first step the model and the lane meet
+# ------------------------------------------------
+
+def par.meets(ss: F.Sides(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, h: F.Par(ss, two, most, waits, last, c, d, v, c2, d2, w)) -> F.Meets(two, most, waits, c, d, v):
+  match ss h:
+    case Nil{} Tuple{a, _}:
+      a
+    case Con{F.Side.turn{}, _} Tuple{a, _}:
+      a
+    case Con{F.Side.bulk{_, _}, _} Tuple{a, _}:
+      a
+    case Con{F.Side.front{_, _}, _} Tuple{a, _}:
+      a
+    case Con{F.Side.end{}, _} Tuple{a, _}:
+      a
+    case Con{F.Side.ask{_, _}, _} Tuple{a, _}:
+      a
+    case Con{F.Side.rest{_}, _} Tuple{a, _}:
+      a
+
+def zero.not(k: Nat, +i: Nat, h: {0n == Nat.add(k, 1n+i) : Nat}) -> Empty:
+  match k h:
+    case 0n e:
+      K.ff(Empty, (%e : {Nat.is_eq(_, 0n) == True{} : Bool}; {==}))
+    case 1n+p e:
+      K.ff(Empty, (%e : {Nat.is_eq(_, 0n) == True{} : Bool}; {==}))
+
+def first.meets(+ev: I.Env, +q: Ck.Rule, +group: Bool, +k: Nat, +c: Md.Cfg, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, h: Gc.Alt(Cu.Cuts(0n, c, Hq.Two(ev), I.Env.most(ev), as, d, v), Hp.Ex(Nat, i => Gc.And({0n == Nat.add(k, 1n+i) : Nat}, F.Goes.on(group, k, 1n+i, c, Hq.Two(ev), I.Env.most(ev), as, d, v, d2, w))))) -> F.Meets(Hq.Two(ev), I.Env.most(ev), False{}, c, d, v):
+  match h:
+    case Inl{Tuple{+ss, Tuple{+as2, Tuple{+last, Tuple{+d1, Tuple{+u, Tuple{_, Tuple{_, +p}}}}}}}}:
+      par.meets(ss, Hq.Two(ev), I.Env.most(ev), False{}, last, c, d, v, Mk.Steps(0n, c, I.Env.most(ev)), d1, u, p)
+    case Inr{Tuple{+i, Tuple{+e, _}}}:
+      Empty.absurd(F.Meets(Hq.Two(ev), I.Env.most(ev), False{}, c, d, v), zero.not(k, i, e))
+
+def cut.meets(+ev: I.Env, +group: Bool, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +h: Asked(ev, as, d, v, d2, w, hs), +q: Ck.Rule) -> F.Meets(Hq.Two(ev), I.Env.most(ev), False{}, cut.c(ev, group, as, d, v, d2, w, hs, h), d, v):
+  first.meets(ev, q, group, cut.k(ev, group, as, d, v, d2, w, hs, h), cut.c(ev, group, as, d, v, d2, w, hs, h), as, d, v, d2, w, cut.fn(ev, group, as, d, v, d2, w, hs, h, q)(0n)({==}))
+
 # What an aim gets
 # ----------------
 
@@ -410,10 +447,10 @@ def gets.move(want: Wy.Want, +a: Wk.Aim, ev: I.Env, +xs: Md.Bytes(), +two: Nat, 
     case Wy.Want{Some{_}, _} I.Env{_, _, _, _, _, _, _, _, _}:
       h
 
-def walk.of(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(ev, False{}, v, c), falls: Hw.Falls.law(), j: Joined(ev, q, ak, a, Ho.Spot{nf, f, us, st, oks}, b, n, bs, c, d, v, d2, w)) -> Hw.Goal(bs, a, q, ak, ev, Ho.Spot{nf, f, us, st, oks}, d, v, d2, w):
+def walk.of(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +ao: {Ho.Alone(ak, Md.Has.host(I.Env.most(ev))) == True{} : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(ev, False{}, v, c), falls: Hw.Falls.law(), j: Joined(ev, q, ak, a, Ho.Spot{nf, f, us, st, oks}, b, n, bs, c, d, v, d2, w)) -> Hw.Goal(bs, a, q, ak, ev, Ho.Spot{nf, f, us, st, oks}, d, v, d2, w):
   (+ss, (+last, ((+e1, +e2), (+pa, ((_, +par), +ho))))) = j
   %e1 : Hw.Goal(_, a, q, ak, ev, Ho.Spot{nf, f, us, st, oks}, d, v, d2, w)
-  Hw.walk(ss, a, ev, q, ak, ep, hm, falls, last, Mk.Steps(n, c, I.Env.most(ev)), d2, w, False{}, nf, f, b, us, st, oks, c, d, v, hc,
+  Hw.walk(ss, a, ev, q, ak, ep, hm, falls, ao, last, Mk.Steps(n, c, I.Env.most(ev)), d2, w, False{}, nf, f, b, us, st, oks, c, d, v, hc,
     (%Equal.sym(Nat, F.Model.steps(ss), n, e2) : Hm.Path(_, ak, q, a, ev, nf, f, b, us, st, oks, c); pa), par, (%Equal.sym(Tr.Acts(), F.Lane.acts(ss), bs, e1) : F.Hosted(_, False{}, I.Env.most(ev), Hq.Two(ev), d, v); ho), inv)
 
 # the steps of the model beside the way, with what E says of them
@@ -428,18 +465,18 @@ def reach.end(+x: Lists(), +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Ask
   (+hp, +me) = g
   (bs, (d2, (w, (hs, (al, (far, (tk, ((meets.move(a, ev, xs, Hq.Two(ev), d2, w, me), (hops.move(bs, a, q, ak, ev, xs, Hq.Two(ev), Ho.Spot{nf, f, us, st, oks}, d, v, hp), (fo, be))), ((sa, fl), gets.move(want, a, ev, xs, Hq.Two(ev), d, v, bs, ge))))))))))
 
-def reach.met(+x: Lists(), +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +a: Wk.Aim, +want: Wy.Want, +l: Nat, +group: Bool, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +c: Md.Cfg, +n: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c), +le: Gc.Le(n, Itq.Most(nf, Wr.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev))), +sh: {Sy.Shut(ps, q) == True{} : Bool}, +gi: Wy.Want.given(want, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as), +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool},
+def reach.met(+x: Lists(), +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +a: Wk.Aim, +want: Wy.Want, +l: Nat, +group: Bool, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +c: Md.Cfg, +n: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +ao: {Ho.Alone(ak, Md.Has.host(I.Env.most(ev))) == True{} : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c), +le: Gc.Le(n, Itq.Most(nf, Wr.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev))), +sh: {Sy.Shut(ps, q) == True{} : Bool}, +gi: Wy.Want.given(want, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as), +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool},
   +ec: Tells(x, q, a, Env(ev, xs), st, n, c), flat: Flat.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), m: Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, d2 => Hp.Ex(Mm.Buffers, w => Met(Env(ev, xs), q, ak, a, Ho.Spot{nf, f, us, st, oks}, b, n, bs, group, as, c, d, v, zh, vh, d2, w))))) -> Reaches(l, x, want, group, a, ev, q, ak, ps, Hq.Two(ev), Ho.Spot{nf, f, us, st, oks}, nf, d, v, as, zh, vh):
   (+or, (+en, +ar)) = ec
   (+bs, (+d2, (+w, (+jo, (+al, (+ce, +la)))))) = m
   reach.end(x, ev, xs, q, ak, ps, a, want, l, group, nf, f, us, st, oks, b, d, v, as, zh, vh, c, n, bs, d2, w, (al, (bound(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(nf)(bs)(c)(d)(v)(d2)(w)(jo)(le), ce)), far(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(c)(d)(v)(d2)(w)(jo)(en),
     said(Env(ev, xs))(q)(ak)(ps)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(as)(c)(d)(v)(d2)(w)(sh)(al)(la)(jo)(inv), flat(l)(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(c)(d)(v)(d2)(w)(hl)(jo)(inv)(ar), gets(l)(Env(ev, xs))(q)(ak)(a)(want)(nf)(f)(us)(st)(oks)(b)(n)(bs)(as)(c)(d)(v)(d2)(w)(given.move(want, a, l, ev, xs, f, us, nf, st, oks, as, gi))(al)(jo)(inv),
-    beside(x, ev, xs, q, ak, a, Ho.Spot{nf, f, us, st, oks}, b, n, bs, c, d, v, d2, w, or, jo), track(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(c)(d)(v)(d2)(w)(jo)(inv), walk.of(Env(ev, xs), q, ak, a, nf, f, us, st, oks, b, n, bs, c, d, v, d2, w, ep, hm, hc, inv, falls, jo))
+    beside(x, ev, xs, q, ak, a, Ho.Spot{nf, f, us, st, oks}, b, n, bs, c, d, v, d2, w, or, jo), track(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(bs)(c)(d)(v)(d2)(w)(jo)(inv), walk.of(Env(ev, xs), q, ak, a, nf, f, us, st, oks, b, n, bs, c, d, v, d2, w, ep, hm, ao, hc, inv, falls, jo))
 
-def reach(+x: Lists(), +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +a: Wk.Aim, +want: Wy.Want, +l: Nat, +group: Bool, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +c: Md.Cfg, +k: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c), +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +gi: Wy.Want.given(want, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as), +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool},
+def reach(+x: Lists(), +ev: I.Env, +xs: Md.Bytes(), +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +a: Wk.Aim, +want: Wy.Want, +l: Nat, +group: Bool, +nf: Nat, +f: Nt.Fn, +us: Bl.Words(), +st: I.St, +oks: List<&2, Bool>, +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +c: Md.Cfg, +k: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +ao: {Ho.Alone(ak, Md.Has.host(I.Env.most(ev))) == True{} : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c), +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +gi: Wy.Want.given(want, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as), +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool},
   meet: Meet.law(), flat: Flat.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), cut: Cut(ev, q, group, k, c, as, d, v, zh, vh), r: Hm.Runs(Itq.Most(nf, Wr.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), x, ak, q, a, Env(ev, xs), nf, f, b, us, st, oks, c)) -> Reaches(l, x, want, group, a, ev, q, ak, ps, Hq.Two(ev), Ho.Spot{nf, f, us, st, oks}, nf, d, v, as, zh, vh):
   (+n, (+le, (+pa, +ec))) = r
-  reach.met(x, ev, xs, q, ak, ps, a, want, l, group, nf, f, us, st, oks, b, d, v, as, zh, vh, c, n, ep, hm, hc, inv, le, sh, gi, hl, ec, flat, bound, far, track, said, gets, falls, meet(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(group)(k)(c)(as)(d)(v)(zh)(vh)(ho)(cut)(pa))
+  reach.met(x, ev, xs, q, ak, ps, a, want, l, group, nf, f, us, st, oks, b, d, v, as, zh, vh, c, n, ep, hm, ao, hc, inv, le, sh, gi, hl, ec, flat, bound, far, track, said, gets, falls, meet(Env(ev, xs))(q)(ak)(a)(Ho.Spot{nf, f, us, st, oks})(b)(n)(group)(k)(c)(as)(d)(v)(zh)(vh)(ho)(cut)(pa))
 
 # The whole
 # ---------
@@ -448,16 +485,16 @@ def hosts(+l: Nat, +most: U32, +hf: {Sy.Is.first(l) == Md.Has.host(most) : Bool}
   %hf : {_ == True{} : Bool}
   h
 
-def whole(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +xs: Md.Bytes(), +mm: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, +c: Md.Cfg, +k: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +hf: {Sy.Is.first(l) == Md.Has.host(I.Env.most(ev)) : Bool}, +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c),
+def whole(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +xs: Md.Bytes(), +mm: Mm.Buffers, +gs: List<&2, Maybe<&2, Nat>>, +c: Md.Cfg, +k: Nat, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +ao: {Ho.Alone(ak, Md.Has.host(I.Env.most(ev))) == True{} : Bool}, +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +hf: {Sy.Is.first(l) == Md.Has.host(I.Env.most(ev)) : Bool}, +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +hc: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +inv: Hq.Inv(Env(ev, xs), False{}, v, c),
   meet: Meet.law(), flat: Flat.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), good: Good.law(), cut: Cut(ev, q, group, k, c, as, d, v, zh, vh), cut2: Cut(ev, q, group, k, c, as, d, v, zh, vh), t: Sigma<&2, &1, List<&2, Bool>, oks => Hm.Answers(ak, q, Env(ev, xs), nf, f, us, b, st, I.Mch{c, mm, gs}, oks)>) -> Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, b, d, v, nf, q, as, oks) & Aims(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, oks)>:
   (+oks, (_, (fair, all))) = t
   (oks, (+most => hl => +lt => gi => fair(most)(lt)(good(ev)(q)(most)(group)(k)(c)(as)(d)(v)(zh)(vh)(ep)(hosts(l, I.Env.most(ev), hf, hl))(lt)(inv)(ho)(cut2)(gi)),
-    +a => +w => +x => gx => +gi => +go => hk => reach(x, ev, xs, q, ak, ps, a, w, l, group, nf, f, us, st, oks, b, d, v, as, zh, vh, c, k, ep, hm, hc, inv, sh, ho, gi, hl, meet, flat, bound, far, track, said, gets, falls, cut, all(a)(x)(gx)(Wr.bare(q, a, nf, b, us, st, ev, oks, go))(hk))))
+    +a => +w => +x => gx => +gi => +go => hk => reach(x, ev, xs, q, ak, ps, a, w, l, group, nf, f, us, st, oks, b, d, v, as, zh, vh, c, k, ep, hm, ao, hc, inv, sh, ho, gi, hl, meet, flat, bound, far, track, said, gets, falls, cut, all(a)(x)(gx)(Wr.bare(q, a, nf, b, us, st, ev, oks, go))(hk))))
 
 def begun(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +h: Asked(ev, as, d, v, zh, vh, hh), +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +hf: {Sy.Is.first(l) == Md.Has.host(I.Env.most(ev)) : Bool}, +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool},
-  meet: Meet.law(), flat: Flat.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), good: Good.law(), fo: Hm.Follows.any(ak, q, ev), s: Gc.And(Gc.And(Wr.Fit(q, Env(ev, cut.xs(ev, group, as, d, v, zh, vh, hh, h)), cut.m(ev, group, as, d, v, zh, vh, hh, h)), {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}), Gc.And(H.Comes(f, us, Env(ev, cut.xs(ev, group, as, d, v, zh, vh, hh, h)), H.Low(), st, cut.m(ev, group, as, d, v, zh, vh, hh, h), cut.gs(ev, group, as, d, v, zh, vh, hh, h), cut.c(ev, group, as, d, v, zh, vh, hh, h)), Hq.Inv(Env(ev, cut.xs(ev, group, as, d, v, zh, vh, hh, h)), False{}, v, cut.c(ev, group, as, d, v, zh, vh, hh, h))))) -> Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, b, d, v, nf, q, as, oks) & Aims(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, oks)>:
+  meet: Meet.law(), flat: Flat.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), good: Good.law(), fo: Hm.Follows.any(ak, q, ev), +ao: {Ho.Alone(ak, Md.Has.host(I.Env.most(ev))) == True{} : Bool}, s: Gc.And(Gc.And(Wr.Fit(q, Env(ev, cut.xs(ev, group, as, d, v, zh, vh, hh, h)), cut.m(ev, group, as, d, v, zh, vh, hh, h)), {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}), Gc.And(H.Comes(f, us, Env(ev, cut.xs(ev, group, as, d, v, zh, vh, hh, h)), H.Low(), st, cut.m(ev, group, as, d, v, zh, vh, hh, h), cut.gs(ev, group, as, d, v, zh, vh, hh, h), cut.c(ev, group, as, d, v, zh, vh, hh, h)), Hq.Inv(Env(ev, cut.xs(ev, group, as, d, v, zh, vh, hh, h)), False{}, v, cut.c(ev, group, as, d, v, zh, vh, hh, h))))) -> Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, b, d, v, nf, q, as, oks) & Aims(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, oks)>:
   ((+fit, +hc), (+co, +inv)) = s
-  whole(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, cut.xs(ev, group, as, d, v, zh, vh, hh, h), cut.m(ev, group, as, d, v, zh, vh, hh, h), cut.gs(ev, group, as, d, v, zh, vh, hh, h), cut.c(ev, group, as, d, v, zh, vh, hh, h), cut.k(ev, group, as, d, v, zh, vh, hh, h), ep, hm, sh, ho, hf, hl, hc, inv, meet, flat, bound, far, track, said, gets, falls, good, cut.fn(ev, group, as, d, v, zh, vh, hh, h, q), cut.fn(ev, group, as, d, v, zh, vh, hh, h, q),
+  whole(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, cut.xs(ev, group, as, d, v, zh, vh, hh, h), cut.m(ev, group, as, d, v, zh, vh, hh, h), cut.gs(ev, group, as, d, v, zh, vh, hh, h), cut.c(ev, group, as, d, v, zh, vh, hh, h), cut.k(ev, group, as, d, v, zh, vh, hh, h), ep, hm, ao, sh, ho, hf, hl, hc, inv, meet, flat, bound, far, track, said, gets, falls, good, cut.fn(ev, group, as, d, v, zh, vh, hh, h, q), cut.fn(ev, group, as, d, v, zh, vh, hh, h, q),
     fo(cut.xs(ev, group, as, d, v, zh, vh, hh, h))(Reqs())(nf)(f)(us)(b)(st)(I.Mch{cut.c(ev, group, as, d, v, zh, vh, hh, h), cut.m(ev, group, as, d, v, zh, vh, hh, h), cut.gs(ev, group, as, d, v, zh, vh, hh, h)})(fit)(hc)(co))
 
 def first.host(+l: Nat, +most: U32, +n: Lr.Nums, +hm: {Md.Has.host(most) == Lr.Nums.has_host(n) : Bool}, +hl: {Sy.Is.first(l) == Lr.Nums.has_host(n) : Bool}) -> {Sy.Is.first(l) == Md.Has.host(most) : Bool}:
@@ -467,18 +504,18 @@ def first.host(+l: Nat, +most: U32, +n: Lr.Nums, +hm: {Md.Has.host(most) == Lr.N
 def ready(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +tr: Tr.Track(as, Hq.Two(ev), d, v, zh, vh, hh), +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), r: Gc.And({U32.to_nat(Gr.U(Hq.Two(ev))) == Hq.Two(ev) : Nat}, F.Starts(Hq.Two(ev), I.Env.most(ev), v))) -> Asked(ev, as, d, v, zh, vh, hh):
   (r, (ep, (tr, ho)))
 
-def go(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +h: Asked(ev, as, d, v, zh, vh, hh), +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +hf: {Sy.Is.first(l) == Md.Has.host(I.Env.most(ev)) : Bool}, +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +ma: Wy.Marked(q), +ru: Iq.Runs(I.Env.fs(ev)), +wc: {Wk.Code(f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +be: Wy.Begins(ev, st, f, us, d, v), fo: Hm.Follows.any(ak, q, ev),
+def go(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +b: Nt.Ins, +d: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +h: Asked(ev, as, d, v, zh, vh, hh), +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +sh: {Sy.Shut(ps, q) == True{} : Bool}, +ho: F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v), +hf: {Sy.Is.first(l) == Md.Has.host(I.Env.most(ev)) : Bool}, +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +ma: Wy.Marked(q), +ru: Iq.Runs(I.Env.fs(ev)), +wc: {Wk.Code(f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>}, +be: Wy.Begins(ev, st, f, us, d, v), fo: Hm.Follows.any(ak, q, ev), +ao: {Ho.Alone(ak, Md.Has.host(I.Env.most(ev))) == True{} : Bool},
   start: Start.law(), meet: Meet.law(), flat: Flat.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), good: Good.law()) -> Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, b, d, v, nf, q, as, oks) & Aims(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, oks)>:
-  begun(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, hh, h, ep, hm, sh, ho, hf, hl, meet, flat, bound, far, track, said, gets, falls, good, fo,
-    start(ev)(st)(f)(us)(b)(d)(v)(q)(cut.m(ev, group, as, d, v, zh, vh, hh, h))(cut.ts(ev, group, as, d, v, zh, vh, hh, h))(cut.gs(ev, group, as, d, v, zh, vh, hh, h))(cut.xs(ev, group, as, d, v, zh, vh, hh, h))(ep)(hm)(ma)(ru)(wc)(be)(cut.begin(ev, group, as, d, v, zh, vh, hh, h)))
+  begun(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, hh, h, ep, hm, sh, ho, hf, hl, meet, flat, bound, far, track, said, gets, falls, good, fo, ao,
+    start(ev)(st)(f)(us)(b)(d)(v)(q)(cut.m(ev, group, as, d, v, zh, vh, hh, h))(cut.ts(ev, group, as, d, v, zh, vh, hh, h))(cut.gs(ev, group, as, d, v, zh, vh, hh, h))(cut.xs(ev, group, as, d, v, zh, vh, hh, h))(ep)(hm)(ma)(ru)(wc)(be)(cut.begin(ev, group, as, d, v, zh, vh, hh, h))(cut.meets(ev, group, as, d, v, zh, vh, hh, h, q)))
 
 def host.of(+l: Nat, +ev: I.Env, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +hl: {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, hs: Sy.Hosted(as, False{}, l, Hq.Two(ev), d, v)) -> F.Hosted(as, False{}, I.Env.most(ev), Hq.Two(ev), d, v):
   hosted.of(as, False{}, l, I.Env.most(ev), Hq.Two(ev), d, v, ep, first.host(l, I.Env.most(ev), I.Env.n(ev), hm, hl), hs)
 
 # LAW Ways.beside.law, from its parts
 def beside.law(start: Start.law(), begins: Ready.law(), meet: Meet.law(), flat: Flat.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), good: Good.law()) -> Ways.beside.law():
-  +l => +group => +ev => +st => +f => +us => +b => +d => +v => +nf => +q => +ak => +ps => +as => +zh => +vh => +hh => _ => +ep => +hm => +hl => +ma => +ru => +wc => +be => +tr => +hs => +sh => fo =>
-    go(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, hh, ready(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, hh, ep, tr, host.of(l, ev, as, d, v, ep, hm, hl, hs), begins(ev)(st)(f)(us)(d)(v)(be)), ep, hm, sh, host.of(l, ev, as, d, v, ep, hm, hl, hs), first.host(l, I.Env.most(ev), I.Env.n(ev), hm, hl), hl, ma, ru, wc, be, fo,
+  +l => +group => +ev => +st => +f => +us => +b => +d => +v => +nf => +q => +ak => +ps => +as => +zh => +vh => +hh => _ => +ep => +hm => +hl => +ma => +ru => +wc => +be => +tr => +hs => +sh => fo => +ao =>
+    go(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, hh, ready(l, group, ev, st, f, us, b, d, v, nf, q, ak, ps, as, zh, vh, hh, ep, tr, host.of(l, ev, as, d, v, ep, hm, hl, hs), begins(ev)(st)(f)(us)(d)(v)(be)), ep, hm, sh, host.of(l, ev, as, d, v, ep, hm, hl, hs), first.host(l, I.Env.most(ev), I.Env.n(ev), hm, hl), hl, ma, ru, wc, be, fo, ao,
       start, meet, flat, bound, far, track, said, gets, falls, good)
 
 # without the order
@@ -492,8 +529,8 @@ def some(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(
 
 # LEMMA
 def of(way: Ways.beside.law()) -> Ho.Ways.hops.law():
-  +l => +group => +ev => +st => +f => +us => +c => +z => +v => +nf => +q => +ak => +ps => +as => +zh => +vh => +hh => p1 => p2 => p3 => p4 => p5 => p6 => p7 => p8 => p9 => p10 => p11 => p12 =>
-    some(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, way(l)(group)(ev)(st)(f)(us)(c)(z)(v)(nf)(q)(ak)(ps)(as)(zh)(vh)(hh)(p1)(p2)(p3)(p4)(p5)(p6)(p7)(p8)(p9)(p10)(p11)(p12))
+  +l => +group => +ev => +st => +f => +us => +c => +z => +v => +nf => +q => +ak => +ps => +as => +zh => +vh => +hh => p1 => p2 => p3 => p4 => p5 => p6 => p7 => p8 => p9 => p10 => p11 => p12 => p13 =>
+    some(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, way(l)(group)(ev)(st)(f)(us)(c)(z)(v)(nf)(q)(ak)(ps)(as)(zh)(vh)(hh)(p1)(p2)(p3)(p4)(p5)(p6)(p7)(p8)(p9)(p10)(p11)(p12)(p13))
 
 # LAW Ways.hops.law
 def hops(start: Start.law(), begins: Ready.law(), meet: Meet.law(), flat: Flat.law(), bound: Bound.law(), far: Far.law(), track: Track.law(), said: Said.law(), gets: Gets.law(), falls: Hw.Falls.law(), good: Good.law()) -> Ho.Ways.hops.law():

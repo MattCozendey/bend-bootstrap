@@ -1,0 +1,35 @@
+OWNER (package 3): Start.law of lanes_stay_ways.bend for l = 0, and the way `owner`
+
+Both laws are whole, from named premises: lanes_owner_law.bend (7 found, 0 refused), lanes_owner_at.bend (6 found, 0 refused).
+
+GAP 1 (STATE)
+  LAW     Way.at(Way.owner{}), in After.law of lanes_owner_at.bend. By reading also Way.at(Way.away{}) in the mode many: its end has to show Question.open too
+  TEXT    lanes_now.bend, Root.now (and Root.quiet of lanes_boots.bend, as with Less.now): one clause more. Question.pages.first and Pages.exact have to move up.
+            # the word 34 is exact where the first lane asks for its own memory, or may find in its turn that it is short
+            def Exact.now(+bs: Mm.Buffers, +two: Nat) -> Data:
+              Hp.Ex(U32, m => Hp.Ex(U32, p => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), p), Question.pages.first(bs, p, m)))))
+          This text was not written in the state yet, and not judged.
+  WHY     Since number 24, Question.open asks in the mode many for the exact word 34. Before the turn of the first lane (o = 0) no clause says it: Said.first leaves Question.now out, N.Counted says only "no more than the pages",
+          and Answered of lanes_main.bend says it only in the mode asked or with At.short 2. Extreme case: the mode is many, At.short is 0, nothing was asked, the word 34 is 1 and the memory has 2 pages. The clauses that I read let it through; the pass leaves the word 34, and Question.open is false.
+          That the program comes to such a state is not shown, and by reading it does not.
+  TRUE    by reading. The mode many comes from Pieces.start only, behind a collection of the first lane; the word 34 is exact there (Exact.law of lanes_walks_first.bend). In the mode many the memory grows only by an answer of the host, and Started
+          of lanes_now.bend writes this answer at the word 34. Short writes 1 only in the mode many or behind a growth by this lane. A stop writes 0 at At.short.
+  MAKERS  the turns of the first lane (Turn.law and the kinds of TAIL, INSIDE, HALTS: as Question.pages.first now); the host between two dispatches (lanes_grow_*); all that carry Root.now: the word 34, the size of the memory, and the links mode and short stay (LEMMA first of lanes_exact_word.bend).
+  ELSE    when Root.now is too dear: the same clause beside New.now and Asked.now in Body.far of lanes_now.bend (only the states with cells). Then the change from a stop to the mode none has to show it.
+
+GAP 2 (STATE)
+  LAW     Start.law for l = 0 in a stop (Mid.stop, no cells), in State.law and Runs.law of lanes_owner_law.bend
+  TEXT    lanes_now.bend, Stop.links: one clause more, S.Link.is(v, two, G.At.echo(), 0)
+  WHY     no clause on a stop speaks of the word 104 of the first lane. When it is not 0 and its half is the one of this bank, Echo writes the word 105 into the memory in the middle of the collection, at any address. Then the walk of the stop is not the walk of this memory, and the state is false.
+          Extreme case, by reading: 104 is the address of a half in the cells of the collection.
+  TRUE    Halt calls Forget, which writes At.echo 0, as it writes Join 0 (number 42, the same place). No turn of the collector and no answer of the host writes this word; the first lane says no value in a stop.
+  MAKERS  the start of a stop (HALTS, lanes_halt_settle and lanes_halt_enter_*), a turn of the collector (lanes_halt_ahead), the host (lanes_grow_halt), and the carriers of a stop (lanes_hush_first, lanes_paid_first, lanes_renew_first, lanes_still_first).
+
+DONE ALREADY for this package: number 21 (Sole), number 47 (the word 104 is 0 on the way back).
+
+OTHER   nothing.
+MINE    lanes_owner_law.bend: Runs.law (from LEMMA goes of lanes_owner_goes.bend; the facts for it from the state are open),
+                              State.law (the half of the record: lanes_said_*.bend, the tasks are done, the join is open; the clock: lanes_paid_mid.bend is done; then Started, Since, Moved),
+                              Kept.law.
+        lanes_owner_at.bend:  Runs.law (from LEMMA at of lanes_owner_opens.bend), After.law.
+CLOSED  then: 2 laws, Start.law for l = 0 and Way.at(Way.owner{}).

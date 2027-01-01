@@ -23,6 +23,16 @@ GAP 1 (the law text is false)
              For c = 3 it holds with the last page: 65535 pages and 1024 words are below 2^29. It is tight there: a greater slack or a smaller spare breaks it.
   MAKERS  nobody writes a word more. Who uses Asked.law shows Fits: from Engine.is, and for a helper from the clause with Spare.pages, Piece.has and Space.last. Today nobody uses Asked.law.
 
+QUESTION 2 (not shown false: main decides)
+  LAW     Asked.law, and so the five laws of lanes_hops_asked_law.bend
+  TEXT    may the law say: Wn.Block(x, c), or the three runs pass Asked? (Wn is wrong_near.bend.) Nothing is changed until main says so.
+  WHY     Kept.next.law, Kr.kept and Kb.kept (lanes_kept_behind.bend) have that first case: when a step of the block of c is wrong in Flow, they say nothing of the run. Asked.law has no such case. So their path does not prove it there.
+  READ    A wrong step gets further than it seems: Code.jumps checks the name of a jump, but nobody checks the name of a frame (Code.push) or of a function (Op.fun), nor how many values they hold. So the run may go into a function of the runtime, with words
+          that are loaded from behind a cell, and no premise says what is there. I read the functions that can be reached so (the words are v, k or f, x, k or f, x, k, nil; k is a frame). Each goes wrong before it stores at a word that came from outside, or does
+          what Asked allows: a pointer is no address for eq, lt, plus and place. So I have no counterexample, and no proof.
+  COST    yes: the path of the brief goes on. Who uses the law has Goal of lanes_kept_next.bend, where this case is the first one, and ends there too.
+          no: one more law for the wrong case: a walk over the code of each function of the runtime and of each block, with what its words may be. It is a package of its own.
+
 OTHER   none so far
-MINE    the parts of the law, in lanes_hops_asked_law.bend (step 2, not written yet)
+MINE    five laws in lanes_hops_asked_law.bend, all open: Sets.law and Zero.law (a helper), Ends.law and Count.law (the first lane), Frames.law (each lane). FACT asked there makes the whole law, with Fits, from them.
 CLOSED  0 of 1. With GAP 1 in the text I know no other counterexample. I read for: the first lane, a helper, Rt.output, a call without words, a collection on the way, arrays.
