@@ -1618,3 +1618,23 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
     Judged  the 16 files whose defs reach a changed one: lanes_enter 19, _law 52, _pass 30, _ready 38, _outcome 11, _join 50, _whole 24, _begins_real 5, _had 25, _piece 18, _state 23, lanes_enters_words 10, _all 6, _piece 10, _seen 8, _table 4: 0 refused.
     Repaired  lanes_hops_step 17, lanes_hops_walk 23, lanes_turns_whole 65, lanes_ways_law 3, and lanes_hops_more 23 with LEMMA plain (Follows.any for a walk that asks for no words, Asks.plain): 0 refused. 30 other users of the guard: 0 refused without a change.
     Still broken  lanes_order_whole.bend, and it waits for the premise Asked in Ways.hops.law, Ways.order.law and Ways.with.law. lanes_hops_law was judged before its import lanes_order_whole is repaired.
+I1 Four texts of the state between two turns and of the walk (inner; proofs only; the program and the frozen laws did not change; number 23 of handover/worker/round.txt, handover/gaps/INSIDE.txt): MORE IS SAID.
+   1 N.Halts.body of src/Targets/Spirv/Build/proofs/lanes_now.bend (and the copies of it in lanes_halt_ahead, _hush_first, _renew_first, _still_first, lanes_grow_halt)
+       old  Scan.none(u, two): no scan is under way when the stop begins
+       new  Calls.in(u, two): Scan.none, and the slice u has the size of a slice
+       Why  Halt.law needs the size to read a word of u on the lane.
+   2 N.Halted.at of lanes_now.bend
+       old  nothing of the accumulator and of the words 0 and 5 of control
+       new  acc is 4294967295, and N.Calm(v): the words 0 and 5 are 0
+       Why  The collection that Native runs starts so. `new` sets acc, and neither Halt nor Collect writes these three. The word 1 is not in the text: it is 1 in the module of many lanes.
+   3 Bulk of lanes_next_turn.bend
+       old  the turn is a turn with a mark
+       new  and Sy.Step.cells holds there: its frame has a number, and it stands at one of the operations 1, 2 and 3. Bulk.law reads the kind of the turn from it. Shown in `onward`, with no new premise.
+   4 Gave of lanes_next_turn.bend, now with q and last of There
+       old  the helper gave up at z2 and u, before the steps of the host
+       new  and Gave.head: behind these steps the head of its turn still gives up, touches only what the rule q allows, and reads only what is its own
+       Why  the walk showed nothing of such a turn, so Gave.law could not carry the head to the lane.
+       True  the steps of the host write the answer in control, numbers of pages and sizes of buffers, and not the code or the slice. By reading, not run.
+       PREMISE Stuck.law of lanes_next_turn.bend, OPEN: `next` takes it beside Road.law. Next.law is the same but for There.
+       PREMISE Stuck.behind.law of lanes_behind_last.bend, OPEN: the same with the rule of lanes_kept_behind.bend, for a call that does not collect. The first lane needs neither: it gives up nowhere (`no.stuck` of lanes_solo_road.bend).
+   Not changed  number 5 of the list (Cells.moved of lanes_meets.bend) is not needed: a word that holds frames is at another place than each frame below it. LEMMA strict of lanes_place_fresh.bend.
