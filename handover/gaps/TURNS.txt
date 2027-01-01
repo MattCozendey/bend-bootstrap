@@ -1,0 +1,74 @@
+GAPS OF TURNS: Turns.law (lanes_turns.bend), the text of Ways.order.law (lanes_turns_order.bend), and Ends.law of lanes_inside_stay.bend (the end of each walk)
+=================================================================================================================================================
+
+THE WHOLE LAW: lanes_turns_whole.bend, LEMMA turns(follows, order, frames, land, forks, clear, cend, whole, wend, quit, cut, flat, apart) -> Turns.new.law(), 4710 found, 0 refused. The texts of gaps 2 and 5 stand there as defs, so they are well said.
+For Ends.law there is no such file yet (lanes_ends_whole.bend comes next): its gaps 6 and 7 are read, not judged.
+TRUE and WHY below are by reading, if nothing else is said. I ran no concrete program.
+
+GAP 1  the word 1 at the start of a way: CLOSED (number 32)
+TEXT    One(v) = Sv.Spirv.with_control(v, 1, 0) of lanes_ways.bend. Begins: Ls.Stands(ev, st, One(v)). Returns, so Meets for the aim last: H.SI(.., One(v)). The other clauses keep v.
+HELP    lanes_one.bend (at, word, size, zero, longer, likes) and lanes_one_holds.bend (stands). Clean of lanes_hops_begin.bend does not say the word 1 any more.
+LEFT    Start.law of lanes_hops_law.bend, by older.
+
+GAP 2  the text of Turns.law
+LAW     Turns.law. This text is mine and its only user is lanes_road_law.bend. Road.law keeps its text. It is not shown false.
+TEXT    lanes_turns.bend: Turns.new.law and what it names in lanes_turns_whole.bend. What is other than now:
+          asks more  Bl.Where.fine(p, zs); Ss.T(Rd.Call.goes(c)); Ss.Call.is_good(c) == True; Sy.Shut(N.Lane.others(..), q) == True; Calls.at also for the lane with the shown cells alone.
+          says less  Arrives and Ends: no Calm, no Memory.is and no Scan.none at an end.
+          says more  Stops(None): what the turn that gives up touches (Ahead: Sy.Step.says of it), as INSIDE asked; and Gc.Le(Wy.Turns(bs), Bound(x, n)) for each way (for GAP 7).
+          form       one function on Ask in place of four parts.
+WHY     N.Stay in Arrives needs the rule to shut the cells of the other lanes: else q allows a write there. Road.law reads nothing of what goes away.
+TRUE    turned and by.call of lanes_road_law.bend have most of what is asked as premises now; the others from Kr.Rule I have not judged.
+MAKERS  me.
+
+GAP 3  the frames of the nearest call
+LAW     Turns.law (premise Frames.law), by Bl.Next.call
+TEXT    lanes_block.bend, Next.call: (a) the noted run, as in GAP 2 of ORDER.txt. My Framed has the same form, so no more is needed there.
+        (b) La.News(as, d, Here.mem(k), N.Call.word(d, us), Bl.Len(Bl.Call.below(c)))   in place of   .., 0n).   So Next.call gets one argument more, the call c at which the run begins.
+        (c) for number 23 (Mt.Cells.moved): Frames.new(w, i, c, d, N.Call.word(d, us), Here.mem(k)) of INSIDE.txt GAP 5, beside Same.cells in what Kept.next.law and Block.law give.
+WHY     (b) Bl.Forks.at says that each fork of the way is above the frames that waited at c. News from 0n allows a frame below c.
+        (c) moved of lanes_road_law.bend makes Mt.Cells.moved from Bl.Cells.same, and that says nothing of a new frame.
+TRUE    (b) Keeps(blocks, c) in open.law of lane_law.bend: the frames that waited stay below.   (c) as in INSIDE.txt: the address is the free pointer.
+MAKERS  ORDER, in the same commit as its GAP 2: lane_law, alone_law, told/, seen_law/. For (c) also what hands Same.cells on.
+
+GAP 4  a jump with a word
+LAW     Ways.hops.law
+TEXT    lanes_hops.bend and ruled_ins_step.bend, How: jump like goto after number 10: How.jump{f, some} with {some == How.any(vs)}; with a word or more it is jump_one or jump_two (63, 64), and 62 only with none.
+WHY     Hopped of lanes_hopped.bend has only 63, 64 and 66. The old text allows a jump 62 with a word to the start of a call, and then Clear of Turns.law does not follow.
+TRUE    each call has its frame as its last word, and Jump.put of Select makes 62 only for no words.
+MAKERS  older, as O21 did it for goto.
+
+GAP 5  the arrays of a helper
+LAW     Ways.hops.law and Ways.order.law
+TEXT    in Reaches, beside Sy.Says:  Flat(l, a, st, bs, two, z, v)  of lanes_turns_whole.bend: for l > 0 and the aim stop, the cell Nt.Flat.at() of the memory at the goal is that of the start, or a turn of bs stands at Gives.up (Writes).
+WHY     Arrives says that a helper still has the arrays of c (Bl.Same.arrays). Native lets a helper set a word of an array, and the machine gives up there. Ways.hops.law gives the goal of Native and says of no turn that it was such a one.
+TRUE    only flat_set and a flat_grow that was granted change this cell. For flat_set Gives.out is not 0. A helper gets no pages (Served.of(1n+l): the word 4 is 0), so flat_grow answers no and the cell stays.
+MAKERS  older, one hop at a time (the ruled steps); ORDER hands it on. Ways.with.law of lanes_order_whole.bend may carry it as its clause E.
+
+GAP 6  the turns from the call done
+LAW     Ends.law of lanes_inside_stay.bend, by Done.law of lanes_road_law.bend
+TEXT    lanes_road.bend, End:  Gc.And(Tu.Behind(r, as, bs), Gc.Le(Wy.Turns(bs), Bound(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))))))   in place of   Tu.Behind(r, as, bs).   Bound moves from lanes_turns_whole.bend to lanes_ways.bend.
+WHY     the walks from the call done must end too. End gives a way bs for each as, and nothing says that one number is above all of them.
+TRUE    if the way of Done.law comes from Ways.law: Reaches has Turns(bs) <= Most(nf, ev). I have not read the proof of Done.law.
+MAKERS  the package of Done.law (also lanes_behind_road.bend). For the other calls my Ends has the clause.
+
+GAP 7  the step of a walk that ends
+LAW     Ends.law of lanes_inside_stay.bend (Start.stops)
+TEXT    lanes_most_turns.bend, Stops: the step of N.Within.go in place of St.Step, so Stops takes waits, l and g, and the key of a state has one word more, for waits.
+WHY     main has accepted it (Since without Passes). With St.Step a walk goes on through the calls behind c, and f that calls f has no end.
+TRUE    a walk in c has at most Bound(x, n) turns. Between two turns there is at most one answer to a question, and each other answer gives more pages (Break.grown), which are fewer than 65536.
+        Kept.next.law can also give Mt.Near, and then there is no way. near.at of lanes_inside_goes.bend shows that a lane in the state is not Near, from Right, Means and Low, and Told has these.
+MAKERS  me, with its users (lanes_inside_*, lanes_halt_*, lanes_call_law, lanes_lane, lanes_most_*, lanes_null_kept).
+
+NUMBER 23, what I show in Nx.Next.law
+  Nx.Bulk with Sy.Step.cells   needs nothing new: Says of the way has it for each bulk step.
+  Nx.Gave at zh and vh         by reading it is true behind the steps of the host: a step there is Break.grown, where the word 0 is 0 before and after; the code and the slice stay but for the words 1 to 5, 34 and 38, and the head reads none of these. I prove it (Host.law, MINE); not proven yet.
+  Mt.Cells.moved               GAP 3 (c).
+  Frees of the turn that gives up, asked before: follows from Touches.may(q, ..) in Ahead when q shuts the noted words, so with q = Behind.
+
+PREMISES
+OTHER   Hm.Follows.law (WALKS).  Apart.law: Known and Apart of number 12 (X2).  Ot.Ways.order.law (ORDER, older).  Whole.next.law and Whole.end.law: for Native again_law.bend (WATCHED), the way of the machine is mine.
+MINE    Frames.law (from GAP 3, with lanes_wider_noted.bend), Land.law, Forks.law, Clear.next.law, Clear.end.law, Quit.law, Cut.law, Flat.law (from GAP 5), Host.law.
+        Tried to break them by reading: no words, no frames, nothing watched; an empty schedule; the first lane (Cut and Flat ask for l > 0); a helper whose first turn gives up (the way is empty then, and Ends allows it); the second module (that is GAP 1).
+
+CLOSED when GAPS 1 to 5, OTHER and MINE hold: Turns.law, and with Done.law also Road.law. With 6 and 7: Ends.law.

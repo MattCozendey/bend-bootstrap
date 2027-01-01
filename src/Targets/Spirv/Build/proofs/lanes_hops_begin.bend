@@ -52,6 +52,7 @@ import ./lanes_scans.bend as Sc
 import ./lanes_follow.bend as F
 import ./lanes_follow_far.bend as Ff
 import ./lanes_like.bend as L
+import ./lanes_one.bend as Oe
 import ./lanes_like_host.bend as Lh
 import ./lanes_done_grow.bend as Dg
 import ./lanes_ways.bend as Wy
@@ -305,9 +306,9 @@ def no.bulk.of(d: Maybe<&2, Nt.Fun>, +ev: I.Env, +q: Ck.Rule, +f: Nt.Fn, +us: Ws
 # The start
 # ---------
 
-# What the way keeps of the lane: control is one slice, the words 1 and 5 are 0, and its buffers have whole pages
+# What the way keeps of the lane: control is one slice, the word 5 is 0, and its buffers have whole pages
 def Clean(+host: Bool, +top: Nat, +v: Mm.Buffers) -> Data:
-  Gc.And(Ln.Slice(top, v), Gc.And(Gc.And(S.Control.is(v, 1, 0), S.Control.is(v, 5, 0)), Gc.And(F.Paged(host, Nat.double(top), v), Hp.Ex(U32, q => F.Pages(v, 2, q)))))
+  Gc.And(Ln.Slice(top, v), Gc.And(S.Control.is(v, 5, 0), Gc.And(F.Paged(host, Nat.double(top), v), Hp.Ex(U32, q => F.Pages(v, 2, q)))))
 
 def paged.one(host: Bool, +v: Mm.Buffers, h: F.Paged.at(host, v)) -> Hp.Ex(U32, p => F.Pages(v, 1, p)):
   match host h:
@@ -392,12 +393,41 @@ def stands.in(+ev: I.Env, +st: I.St, +v: Mm.Buffers, +a: Bool, +ww: Bool, +m: Mm
   (_, ((+r0, (_, (_, +r4))), ho)) = h
   (sv, ((read(Nat.double(I.Env.top(ev)), a, ww, m, v, c, 0, 0, {==}, r0), (v1, (v5, code.read(m, v, 4, I.Env.two(ev), e3, r4)))), state.of(ev, st, v, a, ww, m, ep, c, l1, l2, e2, p1, p2, t1, t2, ho)))
 
-def begins.of(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Ws(), +q: Ck.Rule, +c: Nt.Ins, +bank: Bool, +at_f: U32, +m: Mm.Buffers, +v: Mm.Buffers, +a: Bool, +ww: Bool, +z: S.Cpu, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +fit: Wr.Fit(q, ev, m), +ec: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, +pl: Lr.Place.at(I.Env.n(ev), f, at_f), +sv: Ln.Slice(I.Env.top(ev), v), +sf: Yes(Nm.fits(Nu.n30(), Sl.Slice.size(Nat.double(I.Env.top(ev))))), +v1: S.Control.is(v, 1, 0), +v5: S.Control.is(v, 5, 0), +pa: F.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v), +p1: Hp.Ex(U32, x => F.Pages(v, 1, x)), +p2: Hp.Ex(U32, x => F.Pages(v, 2, x)),
+# so it is for the buffers with 0 in the word 1
+def ctl.one(+two: Nat, +a: Bool, +ww: Bool, +m: Mm.Buffers, +v: Mm.Buffers, c: Ctl(two, a, ww, m, v)) -> Ctl(two, a, ww, m, Wy.One(v)):
+  (ws, (em, +sv)) = c
+  (Oe.likes(Sl.Slice.size(two), a, ww, m, v, ws), (em, Equal.trans(Mu(), W.Size(Wy.One(v), 0), W.Size(v, 0), Some{Gr.U(Sl.Slice.size(two))}, Oe.size(v), sv)))
+
+def pages.one(+v: Mm.Buffers, +b: U32, +p: U32, +o: {U32.is_eq(b, 0) == False{} : Bool}, h: F.Pages(v, b, p)) -> F.Pages(Wy.One(v), b, p):
+  (l, e) = h
+  (l, Equal.trans(Mu(), W.Size(Wy.One(v), b), W.Size(v, b), Some{U32.mul(p, 16384)}, Oe.size.other(v, b, o), e))
+
+def some.one(+v: Mm.Buffers, +b: U32, +o: {U32.is_eq(b, 0) == False{} : Bool}, h: Hp.Ex(U32, q => F.Pages(v, b, q))) -> Hp.Ex(U32, q => F.Pages(Wy.One(v), b, q)):
+  (+q, g) = h
+  (q, pages.one(v, b, q, o, g))
+
+def told.one(host: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +i: U32, +b: U32, +o: {U32.is_eq(b, 0) == False{} : Bool}, +w: {U32.is_eq(i, 1) == False{} : Bool}, h: Told(host, m, v, i, b)) -> Told(host, m, Wy.One(v), i, b):
+  match host h:
+    case True{} Tuple{+p, Tuple{r, g}}:
+      (p, (Equal.trans(Mu(), Me.Read(Wy.One(v), 0, i), Me.Read(v, 0, i), Some{p}, Oe.word(v, i, w), r), pages.one(v, b, p, o, g)))
+    case False{} Tuple{p, r}:
+      (some.one(v, b, o, p), Equal.trans(Mu(), Me.Read(Wy.One(v), 0, i), Me.Read(v, 0, i), Me.Read(m, 0, i), Oe.word(v, i, w), r))
+
+# LEMMA
+def stands.one(+ev: I.Env, +st: I.St, +v: Mm.Buffers, +a: Bool, +ww: Bool, +m: Mm.Buffers, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +c: Ctl(Nat.double(I.Env.top(ev)), a, ww, m, v), +l1: N.Longer(m, v, 1), +l2: N.Longer(m, v, 2), +e3: {Mm.Buffers.at(v, 3) == Mm.Buffers.at(m, 3) : Maybe<&2, Mm.Buffer>}, +e2: {Sa.Words.of(Mm.Buffers.at(m, 2)) == Sa.Words.of(Mm.Buffers.at(v, 2)) : Sa.Ws()}, +p1: Hp.Ex(U32, q => F.Pages(v, 1, q)), +p2: Hp.Ex(U32, q => F.Pages(v, 2, q)),
+  +t1: Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 34, 1), +t2: Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 38, 2), +sv: Ln.Slice(I.Env.top(ev), v), +v5: S.Control.is(v, 5, 0), h: Ln.Stands(ev, st, m)) -> Ln.Stands(ev, st, Wy.One(v)):
+  +x = Wy.One(v)
+  stands.in(ev, st, x, a, ww, m, ep, ctl.one(Nat.double(I.Env.top(ev)), a, ww, m, v, c), Oe.longer(m, v, 1, {==}, l1), Oe.longer(m, v, 2, {==}, l2),
+    Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(x, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(m, 3), Oe.at(v, 3, {==}), e3), (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(x, 2), Mm.Buffers.at(v, 2), Oe.at(v, 2, {==})) : {Sa.Words.of(Mm.Buffers.at(m, 2)) == Sa.Words.of(_) : Sa.Ws()}; e2),
+    some.one(v, 1, {==}, p1), some.one(v, 2, {==}, p2), told.one(Lr.Nums.has_host(I.Env.n(ev)), m, v, 34, 1, {==}, {==}, t1), told.one(Lr.Nums.has_host(I.Env.n(ev)), m, v, 38, 2, {==}, {==}, t2),
+    Oe.slice(I.Env.top(ev), v, sv), Oe.zero(I.Env.top(ev), v, sv), Equal.trans(Mu(), Me.Read(x, 0, 5), Me.Read(v, 0, 5), Some{0}, Oe.word(v, 5, {==}), v5), h)
+
+def begins.of(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Ws(), +q: Ck.Rule, +c: Nt.Ins, +bank: Bool, +at_f: U32, +m: Mm.Buffers, +v: Mm.Buffers, +a: Bool, +ww: Bool, +z: S.Cpu, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +fit: Wr.Fit(q, ev, m), +ec: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, +pl: Lr.Place.at(I.Env.n(ev), f, at_f), +sv: Ln.Slice(I.Env.top(ev), v), +sf: Yes(Nm.fits(Nu.n30(), Sl.Slice.size(Nat.double(I.Env.top(ev))))), +v5: S.Control.is(v, 5, 0), +pa: F.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v), +p1: Hp.Ex(U32, x => F.Pages(v, 1, x)), +p2: Hp.Ex(U32, x => F.Pages(v, 2, x)),
   +cc: Ctl(Nat.double(I.Env.top(ev)), a, ww, m, v), +bg: Lo.Big(m), +em: {W.Size(m, 0) == Some{Gr.U(Sl.Slice.size(Nat.double(I.Env.top(ev))))} : Mu()}, +l1: N.Longer(m, v, 1), +l2: N.Longer(m, v, 2), +e3: {Mm.Buffers.at(v, 3) == Mm.Buffers.at(m, 3) : Maybe<&2, Mm.Buffer>}, +e2: {Sa.Words.of(Mm.Buffers.at(m, 2)) == Sa.Words.of(Mm.Buffers.at(v, 2)) : Sa.Ws()}, +t1: Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 34, 1), +t2: Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 38, 2),
   +ez: {z == S.Cpu{U32.inc(at_f), Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu}, +no: N.Scan.none(m, Nat.double(I.Env.top(ev))), h: K.P2(Ln.Stands(ev, st, m), Ls.Words(us, I.Env.n(ev), m, 0, Fr.Fp(1n, I.Env.top(ev), bank)))) -> Wy.Begins(ev, st, f, us, z, v):
   (hs, hw) = h
   +pe = {Wr.fit.pe(q, ev, m, fit) : I.Env.pe(ev, m)}
-  (stands.in(ev, st, v, a, ww, m, ep, cc, l1, l2, e3, e2, p1, p2, t1, t2, sv, v1, v5, hs),
+  (stands.one(ev, st, v, a, ww, m, ep, cc, l1, l2, e3, e2, p1, p2, t1, t2, sv, v5, hs),
     ((no.bulk.of(Ck.Plain.find(q, I.Env.fs(ev), f), ev, q, f, us, c, Wr.fit.ask(q, ev, m, fit), {==}, ec), none.move(Nat.double(I.Env.top(ev)), a, ww, m, v, cc, Fp.big.size(m, Gr.U(Sl.Slice.size(Nat.double(I.Env.top(ev)))), bg, em), no)),
       ((env.move(ev, m, v, e3, pe), pa), (bank, (at_f, (frame.in(ev, us, bank, m, v, a, ww, cc, sf, args(ev, q, f, us, m, c, pe, ec), hw), (pl, ez)))))))
 
@@ -405,6 +435,6 @@ def begins.of(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Ws(), +q: Ck.Rule, +c: Nt.I
 def begins(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Ws(), +q: Ck.Rule, +c: Nt.Ins, +bank: Bool, +at_f: U32, +m: Mm.Buffers, +v: Mm.Buffers, +waits: Bool, +z: S.Cpu, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +si: H.SI(ev, H.Low(), bank, us, st, m), +fit: Wr.Fit(q, ev, m), +ec: {Wr.Code(q, f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, +pl: Lr.Place.at(I.Env.n(ev), f, at_f),
   cl: Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v), al: F.Alike(Nat.double(I.Env.top(ev)), I.Env.most(ev), waits, m, v), +t1: Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 34, 1), +t2: Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 38, 2),
   +ez: {z == S.Cpu{U32.inc(at_f), Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu}) -> Wy.Begins(ev, st, f, us, z, v):
-  ((+sv, +sf), ((+v1, +v5), (+pa, +p2))) = cl
+  ((+sv, +sf), (+v5, (+pa, +p2))) = cl
   (+em, (+ws, (_, (+l1, (+l2, (+e3, +e2)))))) = al
-  begins.of(ev, st, f, us, q, c, bank, at_f, m, v, F.Asked(v), waits, z, ep, fit, ec, pl, (sv, sf), sf, v1, v5, pa, paged.any(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v, pa), p2, (L.of.like(Sl.Slice.size(Nat.double(I.Env.top(ev))), F.Asked(v), waits, m, v, ws), (em, sv)), Fl.big(m, I.Env.top(ev), em, sf), em, l1, l2, e3, e2, t1, t2, ez, none.start(ev, st, us, bank, m, Wr.fit.done(q, ev, m, fit), si), Ln.stays(ev, st, m, bank, us, (em, sf), si))
+  begins.of(ev, st, f, us, q, c, bank, at_f, m, v, F.Asked(v), waits, z, ep, fit, ec, pl, (sv, sf), sf, v5, pa, paged.any(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v, pa), p2, (L.of.like(Sl.Slice.size(Nat.double(I.Env.top(ev))), F.Asked(v), waits, m, v, ws), (em, sv)), Fl.big(m, I.Env.top(ev), em, sf), em, l1, l2, e3, e2, t1, t2, ez, none.start(ev, st, us, bank, m, Wr.fit.done(q, ev, m, fit), si), Ln.stays(ev, st, m, bank, us, (em, sf), si))

@@ -1,6 +1,6 @@
 # No late value is there before a turn that comes back to a join
 # --------------------------------------------------------------
-# Before a jump to a known function, Late looks for a late value: with one the turn is of the kind lates. So at a turn of the kind joins Late.var is 0. Runs.law of ./lanes_behind_slot.bend says that Late runs.
+# Before a jump to a known function, Late looks for a late value: with one the turn is of the kind lates. So at a turn of the kind joins Late.var is 0. Late.law of ./lanes_behind_late.bend says that Late runs.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -18,12 +18,12 @@ import ../../Machine/proofs/names.bend as Nm
 import ./lanes_behind_empty.bend as Em
 import ./lanes_behind_low.bend as Lo
 import ./lanes_behind_slot.bend as Bs
+import ./lanes_calls_late.bend as Cl
 import ./lanes_joins.bend as Jo
+import ./lanes_inside_law.bend as I
 import ./lanes_jumps.bend as J
 import ./lanes_kinds.bend as Kd
 import ./lanes_lane.bend as L
-import ./lanes_lane_call.bend as Lc
-import ./lanes_main.bend as M
 import ./lanes_no_puts.bend as Np
 import ./lanes_on_view.bend as V
 import ./lanes_puts_late.bend as Pl
@@ -254,7 +254,7 @@ def eta(y: Me.St) -> {Me.St{C.St.vs(y), C.St.bs(y)} == y : Me.St}:
     case Me.St{_, _}:
       {==}
 
-def learned(-X: Type, run: Bs.Runs.law(), +h: L.Here, +x: Me.St, +lx: Tl.Long(x), right: M.Right(L.Here.t(h)), +bd: Lc.Bound(h), wk: L.Works(h, x), +fl: L.Var(x, G.Fail(), 0), +e: {L.Deed.of(L.Here.n(h), x) == L.Deed.joins{} : L.Deed}, +la: L.Var(x, G.Late.var(), 1), dv: Vd.Deeds(5n, L.Here.n(h), x)) -> X:
+def learned(-X: Type, +h: L.Here, +x: Me.St, run: Cl.Ends(h, x), +lx: Tl.Long(x), +fl: L.Var(x, G.Fail(), 0), +e: {L.Deed.of(L.Here.n(h), x) == L.Deed.joins{} : L.Deed}, +la: L.Var(x, G.Late.var(), 1), dv: Vd.Deeds(5n, L.Here.n(h), x)) -> X:
   match dv:
     case Tuple{_, Tuple{Tuple{+hc, +f}, Tuple{+ph, Tuple{+go, Tuple{+sa, Tuple{_, Tuple{_, Tuple{_, +q}}}}}}}}:
       +n = L.Here.n(h)
@@ -275,7 +275,7 @@ def learned(-X: Type, run: Bs.Runs.law(), +h: L.Here, +x: Me.St, +lx: Tl.Long(x)
         (%Q.eq.of(Vd.D(x1, G.Phase()), 1, ph) : L.Var(y, G.Phase(), _); got(n, x1, G.Phase(), l1, {==}, {==})),
         (%Q.eq.of(Vd.D(y, Ma.Sp()), 1, Vd.is.eq(Ma.Sp(), 1, n, y, ly, {==}, True{}, sa)) : L.Var(y, Ma.Sp(), _); Tl.has(y, Ma.Sp(), ly, {==})),
         (%hc : L.Var(y, Ma.Code(), _); got(n, x1, Ma.Code(), l1, {==}, {==})), f, (%Equal.sym(Me.St, Me.St{C.St.vs(y), C.St.bs(y)}, y, eta(y)) : {Kd.Late(n, Kd.Keys(n, _), Kd.Before(n, _)) == False{} : Bool}; q),
-        run(h)(x)(Me.St{ds, C.St.bs(y)})(right)(bd)(wk)(la)(ld)(by)(reads(n, x, Vd.D(x1, Ma.XL()), Vd.D(x1, Ma.YL()), Vd.D(x1, Ma.YHi()), C.St.bs(y), T.room(C.St.vs(y), ly), Equal.trans(Mu(), Me.At(U32, C.St.vs(y), Ma.Fp(), 0), Me.At(U32, C.St.vs(x1), Ma.Fp(), 0), Me.At(U32, C.St.vs(x), Ma.Fp(), 0), K.p2.fst({Me.At(U32, C.St.vs(y), Ma.Fp(), 0) == Me.At(U32, C.St.vs(x1), Ma.Fp(), 0) : Mu()}, {C.St.bs(y) == C.St.bs(x1) : Mm.Buffers}, sd), Tl.keeps(L.Fetch.code(), n, x, Ma.Fp(), {==})))))
+        run(Me.St{ds, C.St.bs(y)})(la)(ld)(by)(reads(n, x, Vd.D(x1, Ma.XL()), Vd.D(x1, Ma.YL()), Vd.D(x1, Ma.YHi()), C.St.bs(y), T.room(C.St.vs(y), ly), Equal.trans(Mu(), Me.At(U32, C.St.vs(y), Ma.Fp(), 0), Me.At(U32, C.St.vs(x1), Ma.Fp(), 0), Me.At(U32, C.St.vs(x), Ma.Fp(), 0), K.p2.fst({Me.At(U32, C.St.vs(y), Ma.Fp(), 0) == Me.At(U32, C.St.vs(x1), Ma.Fp(), 0) : Mu()}, {C.St.bs(y) == C.St.bs(x1) : Mm.Buffers}, sd), Tl.keeps(L.Fetch.code(), n, x, Ma.Fp(), {==})))))
 
 # the phase of a join is not 0
 def phase.not(-X: Type, +n: U32, +x: Me.St, +lx: Tl.Long(x), +e: {Vd.D(x, G.Phase()) == 0 : U32}, dv: Vd.Deeds(5n, n, x)) -> X:
@@ -283,17 +283,17 @@ def phase.not(-X: Type, +n: U32, +x: Me.St, +lx: Tl.Long(x), +e: {Vd.D(x, G.Phas
     case Tuple{_, Tuple{_, Tuple{+ph, _}}}:
       K.ff(X, (%e : {U32.is_eq(_, 1) == True{} : Bool}; (%Vd.stay(L.Fetch.code(), n, x, G.Phase(), {==}) : {U32.is_eq(_, 1) == True{} : Bool}; ph)))
 
-def cases(run: Bs.Runs.law(), +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +lx: Tl.Long(Me.St{vs, bs}), right: M.Right(L.Here.t(h)), +bd: Lc.Bound(h), wk: L.Works(h, Me.St{vs, bs}), +fl: S.Vars.has(vs, G.Fail(), 0), +e: {L.Deed.of(L.Here.n(h), Me.St{vs, bs}) == L.Deed.joins{} : L.Deed}, +ph: L.Stays(L.Phase.code(), L.Here.n(h), Me.St{vs, bs}), le: L.Learns(Me.St{vs, bs})) -> S.Vars.has(vs, G.Late.var(), 0):
+def cases(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, run: Cl.Ends(h, Me.St{vs, bs}), +lx: Tl.Long(Me.St{vs, bs}), +fl: S.Vars.has(vs, G.Fail(), 0), +e: {L.Deed.of(L.Here.n(h), Me.St{vs, bs}) == L.Deed.joins{} : L.Deed}, +ph: L.Stays(L.Phase.code(), L.Here.n(h), Me.St{vs, bs}), le: L.Learns(Me.St{vs, bs})) -> S.Vars.has(vs, G.Late.var(), 0):
   match le:
     case Inl{+a}:
       a
     case Inr{Inl{+a}}:
-      learned(S.Vars.has(vs, G.Late.var(), 0), run, h, Me.St{vs, bs}, lx, right, bd, wk, fl, e, a, Vd.joins(L.Here.n(h), Me.St{vs, bs}, lx, e))
+      learned(S.Vars.has(vs, G.Late.var(), 0), h, Me.St{vs, bs}, run, lx, fl, e, a, Vd.joins(L.Here.n(h), Me.St{vs, bs}, lx, e))
     case Inr{Inr{Tuple{_, Tuple{_, Tuple{+en, _}}}}}:
       phase.not(S.Vars.has(vs, G.Late.var(), 0), L.Here.n(h), Me.St{vs, bs}, lx, Em.phase(L.Here.n(h), vs, bs, lx, Ns.known(vs, G.Ent(), 0, en), ph), Vd.joins(L.Here.n(h), Me.St{vs, bs}, lx, e))
 
 # LEMMA
-def joins(run: Bs.Runs.law(), +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +lx: Tl.Long(Me.St{vs, bs}), right: M.Right(L.Here.t(h)), +bd: Lc.Bound(h), wk: L.Works(h, Me.St{vs, bs}), +e: {L.Deed.of(L.Here.n(h), Me.St{vs, bs}) == L.Deed.joins{} : L.Deed}) -> S.Vars.has(vs, G.Late.var(), 0):
+def joins(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, run: Cl.Ends(h, Me.St{vs, bs}), +lx: Tl.Long(Me.St{vs, bs}), wk: I.Works(h, Me.St{vs, bs}), +e: {L.Deed.of(L.Here.n(h), Me.St{vs, bs}) == L.Deed.joins{} : L.Deed}) -> S.Vars.has(vs, G.Late.var(), 0):
   match wk:
-    case Tuple{Tuple{+a1, Tuple{+a2, Tuple{Tuple{+k1, Tuple{+k2, Tuple{+k3, Tuple{+fl, Tuple{+k5, Tuple{+k6, Tuple{+le, Tuple{+k8, Tuple{+ph, +k9}}}}}}}}}, +a4}}}, sv}:
-      cases(run, h, vs, bs, lx, right, bd, ((a1, (a2, ((k1, (k2, (k3, (fl, (k5, (k6, (le, (k8, (ph, k9))))))))), a4))), sv), fl, e, ph, le)
+    case Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{+fl, Tuple{_, Tuple{_, Tuple{+le, Tuple{_, Tuple{+ph, _}}}}}}}}}, _}}}:
+      cases(h, vs, bs, run, lx, fl, e, ph, le)

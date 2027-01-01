@@ -169,7 +169,7 @@ def still.of(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +l: Nat, +xs: List<&2
 
 # its registers
 def Blank(+g: N.Prog, +v: Mm.Buffers) -> Data:
-  Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}})
+  Fc.Helper(N.Prog.nums(g), v)
 
 def One(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32) -> Data:
   Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(S.View.of(bs, 1n+l, N.Prog.two(g), v), Gc.And(N.Status.right(v), Blank(g, v))), Gc.Alt(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), x), S.Yes(U32.is_lt(x, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(l, cs, p, n, c))),
@@ -198,12 +198,12 @@ def room.piece(+g: N.Prog, +e: U32, +l: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: M
     case S.Cells{_, _, _, _} Inl{(_, (+s, (eq, (_, (_, Inr{z})))))}:
       Inr{(s, (eq, z))}
     case S.Cells{_, _, _, _} Inr{(m, _)}:
-      Inl{(m, bl)}
+      Inl{(m, K.p2.fst(Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}), Fc.Clear(v), bl))}
 
 def room.one(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: List<&2, S.Task>, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +no: {S.Nats.has(S.Tasks.lanes(ts), 1n+l) == False{} : Bool}, h: One(l, t, g, e, o, ts, said, cs, bs, p, n, c)) -> N.Room.at(1n+l, N.Prog.nums(g), N.Prog.two(g), e, cs, bs):
   match h:
     case (+v, ((vw, (_, bl)), Inl{(_, (m, _))})):
-      (v, (vw, Inl{(m, bl)}))
+      (v, (vw, Inl{(m, K.p2.fst(Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}), Fc.Clear(v), bl))}))
     case (+v, ((vw, (_, bl)), Inr{(_, (_, (_, (_, pc))))})):
       (v, (vw, room.piece(g, e, l, cs, bs, v, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+l), no, bl, pc)))
 

@@ -67,7 +67,7 @@ def given.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +x: May
 def pages.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: B.Road.pages(P, d, o, xs, z, u)) -> B.Road.pages(Q, d, o, xs, z, u):
   +x => gives => given.on(P, Q, c, d, x, o, xs, z, u, h(x)(gives))
 
-def first.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: Either<B.Came(False{}, g, fx, s, z, u), B.Road.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>) -> Either<B.Came(False{}, g, fx, s, z, u), B.Road.turn(Q, N.Prog.two(g), B.Says.has{}, xs, z, u)>:
+def first.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: Either<B.Came(True{}, g, fx, s, z, u), B.Road.turn(P, N.Prog.two(g), B.Says.has{}, xs, z, u)>) -> Either<B.Came(True{}, g, fx, s, z, u), B.Road.turn(Q, N.Prog.two(g), B.Says.has{}, xs, z, u)>:
   match h:
     case Inl{a}:
       Inl{a}

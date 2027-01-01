@@ -23,6 +23,7 @@ import ./lanes_stay_laws.bend as Ws
 import ./lanes_stay_mine.bend as Mi
 import ./lanes_stay_one.bend as So
 import ./lanes_stay_places.bend as Pl
+import ./lanes_stay_cells.bend as Cc
 import ./lanes_stay_ways.bend as Wy
 import ./lanes_x2.bend as X
 import ./lanes_x2_down.bend as Dn
@@ -265,4 +266,4 @@ def turns(g: Gen()) -> Dn.Turns.law(Of()):
   +z => +s => +r => +e => +w => +d => +l =>
     (ones(M.Turn.w(X.Turn.of(z, s, r, e, w)), z, s, r, e, w, d, l, g(M.Turn.w(X.Turn.of(z, s, r, e, w)))),
       ((Xt.rests(Nat.sub(M.Disp.n(d), M.Turn.w(X.Turn.of(z, s, r, e, w)))), (Xt.rests(Nat.sub(M.Disp.n(d), M.Turn.w(X.Turn.of(z, s, r, e, w)))), outs(Nat.sub(M.Disp.n(d), M.Turn.w(X.Turn.of(z, s, r, e, w)))))),
-        (De.deal(Pl.Rel(), Pl.places()), Cl.close())))
+        (Cc.deal(), Cl.close())))

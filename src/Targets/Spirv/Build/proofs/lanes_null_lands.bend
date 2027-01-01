@@ -160,6 +160,12 @@ def fail.of(+h: L.Here, +y: Me.St, k: L.Knows(h, y)) -> Gc.And(L.Var(y, G.Fail()
     case Tuple{_, Tuple{_, Tuple{_, Tuple{f, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}}}}}}}}:
       (f, a)
 
+# the same of a lane on its way back
+def fail.back(+h: L.Here, +y: Me.St, k: L.Knows.back(h, y)) -> Gc.And(L.Var(y, G.Fail(), 0), L.Sound(L.Here.n(h), y)):
+  match k:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{f, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}}}}}}}:
+      (f, a)
+
 # The end begins as the code that saves the lane
 # ----------------------------------------------
 
@@ -251,7 +257,7 @@ def saves(+h: L.Here, p: Me.St, z: Me.St, +v: Cells(), +b: S.All, +i: N.Far, +zs
       +l = {L.Here.l(h) : Nat}
       +t = {L.Here.t(h) : N.Turn}
       +es = {Cu.Dealt(De.Cuts(t, code, arr, xs)) : D.Deals()}
-      Inl{(saves.of(False{}, h, p, z, b, i, n0), zones.of(G.Group.slice(L.Save.code()), n, p, zs, l, ds, es, ez, ed, worked(t, l, pv, pb, code, arr, xs, K.le.lt(l, 64n, lo), has(L.Save.code(), v, L.Here.t(h), L.Here.d(h), L.Here.l(h), L.Here.w0(h), i, b, pv, pb, zv, zb, {==}, lo, saves.of(False{}, h, p, z, b, i, n0), li), fail.of(h, p, kn))))}
+      Inl{(saves.of(False{}, h, p, z, b, i, n0), zones.of(G.Group.slice(L.Save.code()), n, p, zs, l, ds, es, ez, ed, worked(t, l, pv, pb, code, arr, xs, K.le.lt(l, 64n, lo), has(L.Save.code(), v, L.Here.t(h), L.Here.d(h), L.Here.l(h), L.Here.w0(h), i, b, pv, pb, zv, zb, {==}, lo, saves.of(False{}, h, p, z, b, i, n0), li), fail.back(h, p, kn))))}
     case Me.St{+pv, +pb} Me.St{+zv, +zb} Tuple{+lo, +lt} +li Inr{Inr{Inr{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+kn, _}}}}}, Tuple{+sv, _}}}}}:
       +p = {Me.St{pv, pb} : Me.St}
       +z = {Me.St{zv, zb} : Me.St}

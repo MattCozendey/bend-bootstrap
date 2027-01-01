@@ -112,17 +112,17 @@ def operand(+ru: Qr.Rule, +t32: U32, +r: Cd.Ref, +n: Lr.Nums, +w: Nt.Wd, +two: N
 # ---------
 
 def stands(+ev: I.Env, +st: I.St, +us: Hb.Ws(), +bank: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +a: Bool, +ww: Bool, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +c: Hb.Ctl(Nat.double(I.Env.top(ev)), a, ww, m, v), +l1: N.Longer(m, v, 1), +l2: N.Longer(m, v, 2), +e3: {Mm.Buffers.at(v, 3) == Mm.Buffers.at(m, 3) : Maybe<&2, Mm.Buffer>}, +e2: {Sa.Words.of(Mm.Buffers.at(m, 2)) == Sa.Words.of(Mm.Buffers.at(v, 2)) : Sa.Ws()},
-  cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v), t: Gc.And(Hb.Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 34, 1), Hb.Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 38, 2)), h: K.P2(Ln.Stands(ev, st, m), Ls.Words(us, I.Env.n(ev), m, 0, Fr.Fp(1n, I.Env.top(ev), bank)))) -> H.SI(ev, H.Low(), bank, Nil{}, st, v):
-  (+sv, ((v1, v5), (pa, p2))) = cl
+  cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v), t: Gc.And(Hb.Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 34, 1), Hb.Told(Lr.Nums.has_host(I.Env.n(ev)), m, v, 38, 2)), h: K.P2(Ln.Stands(ev, st, m), Ls.Words(us, I.Env.n(ev), m, 0, Fr.Fp(1n, I.Env.top(ev), bank)))) -> H.SI(ev, H.Low(), bank, Nil{}, st, Wy.One(v)):
+  (+sv, (v5, (pa, p2))) = cl
   (t1, t2) = t
   (hs, _) = h
-  Ln.state(ev, st, v, bank, Nil{}, Hb.stands.in(ev, st, v, a, ww, m, ep, c, l1, l2, e3, e2, Hb.paged.any(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v, pa), p2, t1, t2, sv, v1, v5, hs), Unit{})
+  Ln.state(ev, st, Wy.One(v), bank, Nil{}, Hb.stands.one(ev, st, v, a, ww, m, ep, c, l1, l2, e3, e2, Hb.paged.any(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v, pa), p2, t1, t2, sv, v5, hs), Unit{})
 
 def size.of(+top: Nat, +v: Mm.Buffers, s: Ln.Slice(top, v)) -> K.P2({W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(Nat.double(top)))} : Maybe<&2, U32>}, {Nm.fits(Nu.n30(), Sl.Slice.size(Nat.double(top))) == True{} : Bool}):
   s
 
 def state(+ev: I.Env, +st: I.St, +us: Hb.Ws(), +bank: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +waits: Bool, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +sv: {W.Size(v, 0) == Some{Gr.U(Sl.Slice.size(Nat.double(I.Env.top(ev))))} : Maybe<&2, U32>}, +sf: {Nm.fits(Nu.n30(), Sl.Slice.size(Nat.double(I.Env.top(ev)))) == True{} : Bool}, +cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v),
-  +al: F.Alike(Nat.double(I.Env.top(ev)), I.Env.most(ev), waits, m, v), +kn: Hk.Knows(Md.Has.host(I.Env.most(ev)), waits, m, v), +si: H.SI(ev, H.Low(), bank, us, st, m)) -> H.SI(ev, H.Low(), bank, Nil{}, st, v):
+  +al: F.Alike(Nat.double(I.Env.top(ev)), I.Env.most(ev), waits, m, v), +kn: Hk.Knows(Md.Has.host(I.Env.most(ev)), waits, m, v), +si: H.SI(ev, H.Low(), bank, us, st, m)) -> H.SI(ev, H.Low(), bank, Nil{}, st, Wy.One(v)):
   (+em, (+ws, (_, (+l1, (+l2, (+e3, +e2)))))) = al
   stands(ev, st, us, bank, m, v, F.Asked(v), waits, ep, (L.of.like(Sl.Slice.size(Nat.double(I.Env.top(ev))), F.Asked(v), waits, m, v, ws), (em, sv)), l1, l2, e3, e2, cl, Ha.told(ev, st, us, bank, m, v, waits, hm, cl, al, kn, si), Ln.stays(ev, st, m, bank, us, (em, sf), si))
 

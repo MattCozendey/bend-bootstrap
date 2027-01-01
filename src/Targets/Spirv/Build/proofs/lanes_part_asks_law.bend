@@ -1,13 +1,16 @@
 # LAW Asks.law
 # ============
 #
-# Of ./lanes_done_parts.bend: the way up to the question for an input. At the start of Turn.out the next turn is that question. Behind the question 3 there is a jump to that start before it.
+# Of ./lanes_done_parts.bend: the way up to the question for an input. At the start of Turn.out the next turn is that question. Behind the question 3, and at the end of the start of a program, there is a jump to that start before it.
 
 import Base
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Model/shared/memory.bend as Mm
+import ../../Code/impl.bend as Cd
+import ../../Link/impl.bend as Lk
+import ../../Link/proofs/turn.bend as Tn
 import ./lanes_done_parts.bend as Dp
 import ./lanes_done_steps.bend as Dn
 import ./lanes_done_way.bend as Dw
@@ -52,10 +55,10 @@ def here(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +i: Nat, +d: S.Cpu, +v: Mm.Buffers,
 # ------------
 
 def start(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, 0n, d, v)) -> Pj.Legs(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, 1n, d, v):
-  Ps.one(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, d, v, zero.of(N.Prog.two(X.Fixed.g(z)), v, Pq.rests.still(z, f, 0n, d, v, r)), +w => h => Ag.goes(z, f, d, w, here(z, f, 0n, d, v, w, r, h)))
+  Ps.one(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, d, v, zero.of(N.Prog.two(X.Fixed.g(z)), v, Pq.rests.still(z, f, 0n, d, v, r)), Unit{}, +w => h => Ag.goes(z, f, d, w, here(z, f, 0n, d, v, w, r, h)))
 
-# Behind the question 3
-# ---------------------
+# Before a jump to the start
+# --------------------------
 
 def Started(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +b: Bool, +e: S.Cpu, +u: Mm.Buffers) -> Type:
   Gc.And({b == False{} : Bool}, Dp.Rests(z, f, 0n, e, u))
@@ -64,20 +67,20 @@ def jumped.of(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +b:
   (+e, ((t, ba), r)) = h
   (e, (v, ((t, (b, ba)), ({==}, r))))
 
-def jumped(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, Dp.Again(), d, v)) -> Ps.Goes(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v):
-  +s = {Pq.rests.still(z, f, Dp.Again(), d, v, r) : Pq.Still(N.Prog.two(X.Fixed.g(z)), v)}
-  jumped.of(z, f, d, v, both.of(N.Prog.two(X.Fixed.g(z)), v, s), Pk.back(Parts(z), False{}, z, f, d, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, s), Unit{}, r))
+def jumped(+i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Pk.Back(), rest} : List<&2, Cd.Instr>}, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, i, d, v)) -> Ps.Goes(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v):
+  +s = {Pq.rests.still(z, f, i, d, v, r) : Pq.Still(N.Prog.two(X.Fixed.g(z)), v)}
+  jumped.of(z, f, d, v, both.of(N.Prog.two(X.Fixed.g(z)), v, s), Pk.back(Parts(z), False{}, i, rest, ei, z, f, d, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, s), Unit{}, r))
 
-def jump(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, Dp.Again(), d, v)) -> Pj.Legs(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, 1n, d, v):
-  Ps.one(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v, zero.of(N.Prog.two(X.Fixed.g(z)), v, Pq.rests.still(z, f, Dp.Again(), d, v, r)), +w => h => jumped(z, f, d, w, here(z, f, Dp.Again(), d, v, w, r, h)))
+def jump(+i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Pk.Back(), rest} : List<&2, Cd.Instr>}, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, i, d, v)) -> Pj.Legs(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, 1n, d, v):
+  Ps.one(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v, zero.of(N.Prog.two(X.Fixed.g(z)), v, Pq.rests.still(z, f, i, d, v, r)), Unit{}, +w => h => jumped(i, rest, ei, z, f, d, w, here(z, f, i, d, v, w, r, h)))
 
 def start.b(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +b: Bool, +d: S.Cpu, +v: Mm.Buffers, h: Started(z, f, b, d, v)) -> Pj.Legs(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), b, 1n, d, v):
   (e, +r) = h
   %Equal.sym(Bool, b, False{}, e) : Pj.Legs(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), _, 1n, d, v)
   start(z, f, d, v, r)
 
-def again(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, Dp.Again(), d, v)) -> Pj.Legs(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, 2n, d, v):
-  Pj.join(+y => +e => +u => Started(z, f, y, e, u), +y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, 1n, 1n, d, v, jump(z, f, d, v, r), +b => +e => +u => x => start.b(z, f, b, e, u, x))
+def again(+i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Pk.Back(), rest} : List<&2, Cd.Instr>}, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, i, d, v)) -> Pj.Legs(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, 2n, d, v):
+  Pj.join(+y => +e => +u => Started(z, f, y, e, u), +y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, 1n, 1n, d, v, jump(i, rest, ei, z, f, d, v, r), +b => +e => +u => x => start.b(z, f, b, e, u, x))
 
 # more turns are allowed
 def wide(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +n: Nat, +m: Nat, +d: S.Cpu, +v: Mm.Buffers, h: Pj.Legs(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, n, d, v)) -> Pj.Legs(+y => +e => +u => Ag.Goal(z, f, y, e, u), Parts(z), False{}, Nat.add(n, m), d, v):
@@ -87,8 +90,10 @@ def turns.at(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, h: D
   match h:
     case Inl{+r}:
       wide(z, f, 1n, Nat.sub(Dn.Asks.turns(X.Fixed.x(z)), 1n), d, v, start(z, f, d, v, r))
-    case Inr{+r}:
-      wide(z, f, 2n, Nat.sub(Dn.Asks.turns(X.Fixed.x(z)), 2n), d, v, again(z, f, d, v, r))
+    case Inr{Inl{+r}}:
+      wide(z, f, 2n, Nat.sub(Dn.Asks.turns(X.Fixed.x(z)), 2n), d, v, again(Dp.Again(), Dp.Turn.code(16n), {==}, z, f, d, v, r))
+    case Inr{Inr{+r}}:
+      wide(z, f, 2n, Nat.sub(Dn.Asks.turns(X.Fixed.x(z)), 2n), d, v, again(Dp.Enter(), Tn.Out.xs(Lk.Stop(5, Lk.End())), {==}, z, f, d, v, r))
 
 # LAW
 def asks.law() -> Dp.Asks.law():

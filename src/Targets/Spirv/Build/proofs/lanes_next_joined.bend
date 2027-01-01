@@ -81,7 +81,8 @@ def ones.notes(ys: N.Halfs(), +n: Nat, +s: S.Space) -> Ones(On.Notes(ys, n, s)):
       ones.app(On.Halves(Con{h, rest}, S.Space.watch(s, n)), [On.Cell(Nat.sub(S.Space.watch(s, 0n), 1n), 0, Gr.U(Nat.add(n, 1n+List.length(&2, N.Half, rest))))], ones.halves(Con{h, rest}, S.Space.watch(s, n)), ({==}, Unit{}))
 
 def ones.kept(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps(), k: Wt.Kept(ys, n, s, ps)) -> Ones(ps):
-  %Equal.sym(O.Ps(), ps, On.Notes(ys, n, s), k) : Ones(_)
+  (+q, _) = k
+  %Equal.sym(O.Ps(), ps, On.Notes(ys, n, s), q) : Ones(_)
   ones.notes(ys, n, s)
 
 def mid(m: O.Ms(), +rest: O.Ps(), +z: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, +c: U32, +e: {Me.Write(z, 1, i, x) == m : O.Ms()}, h: {Maybe.bind(&2, Mm.Buffers, Mm.Buffers, m, k => O.Puts(rest, k)) == Some{u} : O.Ms()}, +o: {U32.is_eq(c, 1) == False{} : Bool},

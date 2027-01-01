@@ -122,7 +122,7 @@ def pass(+k: Nat, +two: Nat, +tn: U32, +b: Bool, +e: U32, +p: U32, +f: U32, +bw:
 
 # LEMMA
 def ran(+k: Nat, +two: Nat, +tn: U32, +b: Bool, +e: U32, +w: Nat, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +gv: Gv.Given(two, w, bs), +st: Bt.Vars.has(vs, G.Stage(), 9), +ru: Bt.Vars.has(vs, Ma.Run(), 1), +hv: Bt.Vars.has(vs, G.Vars(), T.D(vs, G.Vars())), +z: L.Has.all(Ls.Zeros(), vs), +wo: Ag.Still(G.Group.slice(La.Words.code(1n+k)), Gr.U(1n+k), vs, bs),
-    +ne: {U32.is_eq(Gr.U(1n+k), 0) == False{} : Bool}, pp: Gv.Known(two, bs, U32.add(G.At.pieces(), Me.Bit(b))), pf: Gv.Known(two, bs, U32.add(G.At.free.said(), Me.Bit(b))), vq: K.P2(Sw.Small(two), S.View.of(bs, 1n+k, two, v)), rg: Fa.First.word(v), h: Is.Base(k, two, tn, b, e, vs, bs, v, ws, ds), m: Mi.Rest(k, two, b, e, vs, bs)) -> Ran(k, two, tn, b, vs, bs):
+    +ne: {U32.is_eq(Gr.U(1n+k), 0) == False{} : Bool}, pp: Gv.Known(two, bs, U32.add(G.At.pieces(), Me.Bit(b))), pf: Gv.Known(two, bs, U32.add(G.At.free.said(), Me.Bit(b))), vq: K.P2(Sw.Small(two), S.View.of(bs, 1n+k, two, v)), rg: Fa.First.word(v), h: Is.Base(k, two, tn, b, e, vs, bs, v, ws, ds), m: Mi.Rest(k, two, b, e, vs, bs, v)) -> Ran(k, two, tn, b, vs, bs):
   match pp pf vq rg h m:
-    case Tuple{+p, +hp} Tuple{+f, +hf} Tuple{+sm, +vw} Tuple{+sa, +re} Tuple{Tuple{Tuple{+en, +sl}, _}, Tuple{_, Tuple{Tuple{+wh, +bk}, _}}} Tuple{+ba, Tuple{Tuple{+bw, Tuple{+xs, +bo}}, +s0}}:
+    case Tuple{+p, +hp} Tuple{+f, +hf} Tuple{+sm, +vw} Tuple{+sa, +re} Tuple{Tuple{Tuple{+en, +sl}, _}, Tuple{_, Tuple{Tuple{+wh, +bk}, _}}} Tuple{+ba, Tuple{Tuple{+bw, Tuple{+xs, +bo}}, Tuple{+s0, _}}}:
       pass(k, two, tn, b, e, p, f, bw, xs, sa, vs, bs, v, en, sl, sm, ne, vw, hp, hf, wh, bk, st, ru, hv, z, wo, ba, bo, s0, re)

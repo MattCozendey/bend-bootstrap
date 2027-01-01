@@ -1,0 +1,100 @@
+OLDER: the walk (Ways.hops.law of lanes_hops.bend, with Ways.law behind it), the counts of Wy.Counted, Steps.law of lanes_x2_ask.bend.
+
+THE WHOLE LAW: lanes_hops_law.bend, LEMMA hops(start, begins, meet, bound, far, track, said, gets, falls, good, fine) -> Ways.hops.law(), 0 refused.
+The texts below are judged as one file on the texts of today (names as there: Mo more.bend, Hm lanes_hops_more.bend, F lanes_follow.bend, S lanes_state.bend): 0 refused.
+
+GAP 1 (for WALKS, with number 11)
+  LAW     Meet.law and Good.law of lanes_hops_law.bend
+  TEXT    more.bend, Host: in place of Bool.not(Is(Var(ws, Ma.PD()), 0))
+          def Least(x: Mo.Mu(), +n: U32) -> Bool:
+            match x:
+              case Some{+y}:
+                U32.is_le(n, y)
+              case None{}:
+                False{}
+
+          def Host(+ws: Mo.Vs()) -> Bool:
+            Mo.Then(Mo.Op.is(ws, Ma.Op.host{}), Least(Mo.Var(ws, Ma.PD()), 4))
+  WHY     The cut of the way (Goes.on of lanes_follow_cut.bend, third arm) says nothing behind a request (the status 3). Host of today allows the status 3 in a function. The counterexample: the lane is at its last act, the model says a request, and goes on to the aim; no step of the lane is known there.
+  TRUE    A function says to the host: 4 (Grow.put), 6 (trap). The status 1, 2, 3 are in the code of the start and of the turn (Link/impl.bend: Fn.boot, Fn.turn), and no marked function is one of these.
+  MAKERS  the law of Turn.more (WALKS). Nobody else makes it.
+
+GAP 2 (for WALKS, this is number 25: Fine.law goes away)
+  LAW     Fine.law of lanes_hops_law.bend, for Fair.all in Ways.hops.law
+  TEXT    lanes_hops_more.bend, Follows.more: one clause more on oks
+          def Gave.at(+room: U32, c: Md.Cfg, c1: Md.Cfg) -> Type:
+            match c c1:
+              case Md.Cfg.on{+us, +m, +b, +r} Md.Cfg.on{_, +m1, _, _}:
+                F.Over(Md.Cfg.on{us, m, b, r}, 4) -> Hp.Ex(U32, a => Hp.Ex(U32, y => Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(S.Control.is(m, 3, a), S.Control.is(m, 4, y)), Gc.And(Gc.And(F.Pages(m, a, p), F.Pages(m1, a, q)),
+                  Gc.Alt(Gc.Lt(U32.to_nat(room), Nat.add(U32.to_nat(q), U32.to_nat(y))), Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q)))))))))
+              case _ _:
+                Unit
+
+          def Gave(+nr: Ck.Rule, +room: U32, +most: U32, +c: Md.Cfg) -> Type:
+            @+j: Nat -> {Tu.is_bad(Qr.Steps(Iq.Hop(nr), 1n+j, c, most)) == False{} : Bool} -> @none: (@+i: Nat -> Gc.Le(i, j) -> F.Over(Mk.Steps(i, c, most), 3) -> Empty) -> Gave.at(room, Mk.Steps(j, c, most), Mk.Steps(1n+j, c, most))
+
+          def Follows.more(+ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env) -> Type:
+            @+nf: Nat -> @+f: Nt.Fn -> @+us: List<&2, Nt.Wd> -> @+b: Nt.Ins -> @+st: I.St -> @+mc: I.Mch -> Wkq.Fit(nr, ev, I.Mch.m(mc)) -> {Wkq.Code(nr, f, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>} -> H.Comes(f, us, ev, H.Low(), st, I.Mch.m(mc), I.Mch.gs(mc), I.Mch.cfg(mc)) ->
+              Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), I.Mch.gs(mc), oks), (@+room: U32 -> {U32.is_lt(room, 65536) == True{} : Bool} -> Gave(nr, room, I.Env.most(ev), I.Mch.cfg(mc)) -> Cg.Fair(nr, U32.to_nat(room), nf, b, us, I.St.nt(st, ev, oks), I.Env.fs(ev))) &
+                (@+a: Wk.Aim -> Wkq.To(nr, a, Tg.Plain(Hq.TagRun(nr, nf, b, us, st, ev, oks)), I.Env.fs(ev)) ->
+                  Hm.Runs(Itq.Most(nf, Wkq.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev)), ak, nr, a, ev, nf, f, b, us, st, oks, I.Mch.cfg(mc))))>
+  WHY     oks is any list, and where the host gives unasked Says is None, so OpenAllTrue is Unit there: a list with a no, where the host has given all, is allowed today. Then Cg.Fair does not hold.
+          The clause has q (the pages behind the answer) and not p in the first case: the lane can have more pages than the model knows of. Fills of the lane says room < p2 + y with p <= p2 <= q, and not room < p + y.
+  TRUE    Grow.put asks y = l - reg q, and l = reg p + k, so y <= k. A no comes when q < l. With p + y <= q it is no no. With room < q + y it is room < reg p + 2k, and this is No.fair of checked_grows.bend (two times k).
+          `none` holds on the way by GAP 1. Behind a step that is bad for the rule the run of Ck.Ins.run gives nothing, and Fair asks nothing there.
+  MAKERS  Follows.law, in the packages of Link that make oks (grow and flat_grow). Good.law (mine) gives its premise Gave from Wy.Gives on the way, and from Quiet (lots) behind it.
+
+GAP 3 (for WALKS)
+  LAW     Gets.law of lanes_hops_law.bend, its part Wy.Counted: N.Counted, and Count.true for 38 that tail asks for
+  TEXT    more.bend, new:
+          def Puts.one(t: T.Touch, +i: U32) -> Bool:
+            match t:
+              case T.Touch{True{}, +b, +j}:
+                U32.is_eq(b, 0) && U32.is_eq(j, i)
+              case T.Touch{False{}, _, _}:
+                False{}
+
+          def Puts(ts: T.Touches(), +i: U32) -> Bool:
+            match ts:
+              case Nil{}:
+                False{}
+              case Con{t, rest}:
+                Puts.one(t, i) || Puts(rest, i)
+
+          def Tells.one(+ws: Mo.Vs(), +ts: T.Touches(), +u: Mm.Buffers, +i: U32) -> Bool:
+            Bool.pick(Bool, Mo.Is(Me.Read(u, 0, i), 65536), Mo.Op.is(ws, Ma.Op.set{}) && (Mo.Is(Mo.Var(ws, Ma.PD()), U32.shrn(i, 1n)) && Mo.Same(Mo.Var(ws, Ma.XL()), Me.Read(u, 0, 4))), Bool.not(Puts(ts, i)))
+
+          def Tells.end(e: R.End(), +vs: Mo.Vs(), +u: Mm.Buffers) -> Bool:
+            match e:
+              case Some{Me.St{+ws, _}}:
+                Tells.one(ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u), u, 34) && Tells.one(ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u), u, 38)
+              case None{}:
+                True{}
+
+          def Turn.tells(+vs: Mo.Vs(), +u: Mm.Buffers) -> Bool:
+            Tells.end(R.Run(Ma.Turn(), 0, 0, vs, u), vs, u)
+          lanes_hops_more.bend, in More.at the turn says that too (most is there):
+          def Turn.more(inside: Bool, +ak: Mo.Asks, +us: List<&2, U32>, +m: Mm.Buffers, +most: U32) -> Data:
+            Gc.And(Hm.Turn.more(inside, ak, us, m), Gc.Alt({Md.Gives(most) == False{} : Bool}, {Turn.tells(us, m) == True{} : Bool}))
+  WHY     Nothing says that the turn behind an answer puts the number in the word 34 (38). Without it that turn can be any other one that does not look, and the lane has the old number at a place where no answer waits: N.Counted(u) is false there.
+          And nothing says that another turn leaves the word alone.
+  TRUE    Grow.put: Host.put(pages), then Reg.put(q, Ref.reg{2}), q = 17 for the memory and 19 for the arrays. Nothing else in a function puts the registers 17 and 19. In the model the word is 65536 behind an answer and at no other place (Stale of sure.bend), only with the host of many lanes (Gives), so the clause is only for it.
+  MAKERS  the law of Turn.more (WALKS).
+
+GAP 4 (for tail, after GAP 3)
+  LAW     Gets.law
+  TEXT    lanes_ways.bend, Counted: Gc.And(N.Counted(u), Count.true(u, 38, 2)) in place of N.Counted(u) (Count.true stands above it in this file). Want.given: Single(as) can go, and with it Single (O16: no two answers come one behind the other)
+  WHY     tail needs the word 38 at the same places.
+  TRUE    as GAP 3.
+  MAKERS  Gets.law only.
+
+NUMBER 11, my part: when Asked is there I put it in Ways.hops.law, in Ways.law and in Ways.with.law as one premise more; the proofs only hand it on.
+
+PREMISES of `hops`
+  MINE    Start.law, Ready.law, Meet.law (with GAP 1), Good.law (with GAP 1), Falls.law, Gets.law for Counted (with GAP 3, 4)
+  OTHER   Bound.law, Far.law, Track.law, Said.law (21 HOPS); Gets.law for Want.clear (the session with Clear); Follows.law or Asked.law (WALKS)
+  Tried to break them: no steps (bs is empty; then Cells is Unit, and Far holds because the run to a stop has a hop); the way of the lane ends in the middle of an answer (inside Gives, or by lots behind it); a lane with no host (Good.law asks for a host; Fair.all is only of the first lane);
+    an answer with less than was asked; memory that comes unasked (GAP 2, q and not p).
+  To look at in Far.law: Path may have steps that are no hop behind its last hop, and End only says that the machine is at a start. An `end` gives no act, so it is well. A mark (bulk) whose place is the start of a function would break it. If it does, the clause to add is in Path: behind a hop to the aim stop there is no step.
+
+CLOSED when all of this holds: Ways.hops.law and Ways.law (2), and Ways.order.law with the two laws of ORDER (Sides.forks.law, and the forks in Follows).

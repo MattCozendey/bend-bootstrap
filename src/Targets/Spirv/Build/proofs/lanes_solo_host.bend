@@ -82,7 +82,10 @@ def mute.acts(+as: Bh.Acts(), +g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, 
 
 def near.refl(+keep: Bool, +two: Nat, +v: Mm.Buffers, h: S.Control.is(v, 5, 0)) -> So.Near(keep, two, v, v):
   +o = Sl.Slice.links(two)
-  ({==}, (Inr{(Bh.both(2n, v, 0, 3n), (h, {==}))}, ((Bh.both(18n, v, 0, 16n), (Bh.both(3n, v, 0, 35n), (Bh.both(7n, v, 0, 39n), Bh.both(Nat.sub(o, 50n), v, 0, 50n)))), ((Inr{({==}, Inl{({==}, Unit{})})}, Inl{{==}}), ((Bh.both(4n, v, 0, Nat.add(o, 96n)), {==}), (Inl{{==}}, ({==}, {==})))))))
+  (({==}, {==}), (Inr{(Bh.both(2n, v, 0, 3n), (h, {==}))}, ((Bh.both(18n, v, 0, 16n), (Bh.both(3n, v, 0, 35n), (Bh.both(7n, v, 0, 39n), Bh.both(Nat.sub(o, 50n), v, 0, 50n)))), ((Inr{({==}, Inl{({==}, Unit{})})}, Inl{{==}}), ((Bh.both(4n, v, 0, Nat.add(o, 96n)), {==}), (Inl{{==}}, ({==}, {==})))))))
+
+def early.refl(+two: Nat, +v: Mm.Buffers, h: S.Control.is(v, 5, 0)) -> So.Early.near(two, v, v):
+  ((near.refl(True{}, two, v, h), {==}), z => z)
 
 def whole.rest(+two: Nat) -> Bh.Whole(two, 50n, Nat.sub(Sl.Slice.links(two), 50n)):
   ({==}, (%Equal.sym(Nat, Nat.add(50n, Nat.sub(Sl.Slice.links(two), 50n)), Sl.Slice.links(two), K.le.sub(50n, Sl.Slice.links(two), {==})) : Gc.Le(_, Sl.Slice.size(two)); A.link.all(two)))
@@ -90,7 +93,7 @@ def whole.rest(+two: Nat) -> Bh.Whole(two, 50n, Nat.sub(Sl.Slice.links(two), 50n
 # LEMMA: what may come after such an act may come before it
 def near.act(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, +u: Mm.Buffers, +keep: Bool, +a: A.Act, +q: Bh.Quiet.act(a), +h: Bh.Side(g, r, e, w, z, v, cs), low: Bh.Low.same(keep, v, A.Act.do(a, v)), n: So.Near(keep, N.Prog.two(g), A.Act.do(a, v), u)) -> So.Near(keep, N.Prog.two(g), v, u):
   (f0, (_, f1)) = low
-  (e0, (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
+  ((e0, sz), (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
   +as : Bh.Acts() = [a]
   +as2 : Bh.Acts() = Nil{}
   +two = N.Prog.two(g)
@@ -98,7 +101,7 @@ def near.act(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +
   +x2 : Bh.All(as2) = Unit{}
   +v2 = A.Act.do(a, v)
   +es = {Equal.cong(Bh.MB(), Maybe<&2, U32>, m => W.Size.of(m), Mm.Buffers.at(v, 1), Mm.Buffers.at(v2, 1), Bh.act.other(a, v, 1, {==}, q)) : {W.Size(v, 1) == W.Size(v2, 1) : Maybe<&2, U32>}}
-  (Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, 0), Me.Read(v2, 0, 0), Me.Read(u, 0, 0), f0, e0),
+  ((Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, 0), Me.Read(v2, 0, 0), Me.Read(u, 0, 0), f0, e0), B.size.back(v, v2, u, 0, Bh.acts.size(as2, as, g, r, e, w, z, v, cs, x2, x, h), sz)),
     (Bh.low.back(keep, v, v2, u, es, f1, k), ((Bh.both.back(18n, as, as2, g, r, e, w, z, v, cs, u, 16n, 18n, x, x2, h, ({==}, {==}), {==}, a1), (Bh.both.back(3n, as, as2, g, r, e, w, z, v, cs, u, 35n, 3n, x, x2, h, ({==}, {==}), {==}, a2),
         (Bh.both.back(7n, as, as2, g, r, e, w, z, v, cs, u, 39n, 7n, x, x2, h, ({==}, {==}), {==}, a3), Bh.both.back(Nat.sub(Sl.Slice.links(two), 50n), as, as2, g, r, e, w, z, v, cs, u, 50n, Nat.sub(Sl.Slice.links(two), 50n), x, x2, h, whole.rest(two), K.le.refl(Nat.sub(Sl.Slice.links(two), 50n)), a4)))),
       ((Bh.count.back(Unit, Unit, v, v2, u, Bh.read.two(as, as2, g, r, e, w, z, v, cs, 34, x, x2, h, {==}), es, t => t, p1), Bh.pages.back.of(v, v2, u, 38, 2, Bh.read.two(as, as2, g, r, e, w, z, v, cs, 38, x, x2, h, {==}), p2)),

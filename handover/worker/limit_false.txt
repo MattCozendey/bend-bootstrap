@@ -38,3 +38,12 @@ WHY     Way let the lane make any steps. Bo.Limited says how many words live in 
 STATE   l = 100, Full.most = 328914. The run from s holds 100 words at most. c is one of its calls. The next run makes a list of 1000 words and collects; d is its next call.
 WAY     c, the end of the run, the answer of the host, the next run, the collection, d. full = 263168 + 1000 + 500 + 65536 = 330204 > 328914.
 MEND    Way asks Ov.Ups of the steps. It is law change L3 of handover/law-changes.txt.
+
+FOURTH COUNTEREXAMPLE, after L3: the words of the call c itself
+WHY     Way says of c only that the run from s comes to the step of c (Ss.Call.step). Flow counts the words of a state at the end of a block, and a step says nothing of a value that the block of c does not look at. So Bo.Limited does not
+        bound the words that c holds, and a collection at c keeps them all.
+STATE   l = 100, Full.most = 328914. The run from s has no words at all. c is a call of a block that drops its value, and this value is a list of 1000 words. Em.Free(x, s1) holds, and the nursery is full.
+WAY     The turn collects, before the block drops the list. full = 263168 + 1000 + 500 + 65536 = 330204 > 328914. d is the next call.
+PROVEN  drops, lives.none, many of src/Targets/Spirv/Build/proofs/lanes_limit_real.bend: one block, one run with the limit 0, and calls of it with more than 100 words.
+MEND    Way asks Small(blocks, s, c) of lanes_limit_real.bend: c has no more words than the states of the run, but for 36 (and 17 for each rank). Each call of a run has this: LEMMA next has it from Th.Ends.in(u, d), which N.Makes names; LEMMA pass
+        from Goes.over; LEMMA few for a first call. LEMMA load: with Bo.Lives the call is in the limit. The users of Way must have it: Ca.Calls of lanes_solo_call.bend, so Task.real and Check.real of lanes_offer_real.bend, beside Held.
