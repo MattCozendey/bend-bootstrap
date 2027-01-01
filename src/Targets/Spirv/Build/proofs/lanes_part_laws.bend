@@ -3,7 +3,7 @@
 #
 # TWO LAWS, open. They are premises of the laws of ./lanes_done_parts.bend that go through a call of Rt.alloc.
 #
-#   Ways.quiet.law   Ways.hops.law of ./lanes_hops.bend with one clause more: a run through functions of which none asks for more pages of the flat arrays (Quiet) keeps the count of these pages, the word 38, true at each step. Ways.hops.law says it of the word 34 (Wy.Want.counts).
+#   Ways.quiet.law   Ways.hops.law of ./lanes_hops.bend with two clauses more. A turn inside a function begins with turns left (Hops): so it is no jump. And a run through functions of which none asks for more pages of the flat arrays (Quiet) keeps the count of these pages, the word 38, true at each step. Ways.hops.law says it of the word 34 (Wy.Want.counts).
 #                    In general it is false: behind an answer that made the arrays longer the program writes the word 38 some turns later (Grow.put of ../../Code/impl.bend), and in the first module nobody else does.
 #   Alloc.law        Rt.alloc for an input, between two turns of the program: its run keeps a rule that lets no fork be made and shuts the two words Two of ./lanes_done_parts.bend; and with a free driver it gets its memory
 
@@ -29,11 +29,13 @@ import ../../Link/proofs/ruled_ins_walk.bend as Wr
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
+import ../../Link/proofs/ruled_ins_step.bend as Isq
 import ./lane_done_way.bend as Dl
 import ./lanes_block.bend as Bl
 import ./lanes_done_parts.bend as Dp
 import ./lanes_done_steps.bend as Dn
 import ./lanes_hops.bend as Hs
+import ./lanes_hops_kind.bend as Hk
 import ./lanes_now.bend as N
 import ./lanes_runs.bend as Kn
 import ./lanes_says.bend as Sy
@@ -135,9 +137,22 @@ def Quiet.gets(w: Quiet, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +bs: Tr.Acts()) -
 # The way with this clause
 # ------------------------
 
+# Hops of ./lanes_hops.bend, but a turn inside a function begins with turns left (Inside of ./lanes_hops_kind.bend). Without that it may be a jump
+def Hops(as: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Hs.Spot, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match as:
+    case Nil{}:
+      Hs.Over(a, x, q, ev)
+    case Con{Tr.Act.host{+w}, rest}:
+      Hops(rest, a, q, ev, two, x, d, w)
+    case Con{Tr.Act.bulk{+d1, +u}, rest}:
+      Hops(rest, a, q, ev, two, x, d1, u)
+    case Con{Tr.Act.turn{}, +rest}:
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.Alt(Gc.And(Hk.Inside(q, two, d, v, d1, u), Hops(rest, a, q, ev, two, x, d1, u)),
+        Hp.Ex(Isq.How, how => Hp.Ex(Hs.Spot, y => Hp.Ex(Nt.Ins, c => Gc.And(Gc.And(Hs.Spot.code(x, c, q, ev), Hs.Gone(how, y, ev, Hs.Spot.tags(x, c, q, ev))), Gc.And(Gc.And(Hs.Jump(how, q, I.Env.n(I.Env.at(ev, Hs.Spot.f(x))), two, d, v, d1, u), Hs.Spot.begins(y, ev, d1, u)), Hops(rest, a, q, ev, two, y, d1, u)))))))))
+
 def Reaches(+o: Quiet, +w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +x: Hs.Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), Wy.Most(nf, ev)), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, two, zh, vh))), Gc.And(Wy.Far(a, bs), Gc.And(Tr.Track(bs, two, z, v, z2, u, hs),
-    Gc.And(Gc.And(Wy.Meets(a, ev, two, z2, u), Gc.And(Hs.Hops(bs, a, q, ev, two, x, z, v), Hs.Forked(Iq.Forks(q), hs))), Gc.And(Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v), Gc.And(Wy.Want.gets(w, a, ev, two, z, v, bs), Quiet.gets(o, two, z, v, bs)))))))))))
+    Gc.And(Gc.And(Wy.Meets(a, ev, two, z2, u), Gc.And(Hops(bs, a, q, ev, two, x, z, v), Hs.Forked(Iq.Forks(q), hs))), Gc.And(Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v), Gc.And(Wy.Want.gets(w, a, ev, two, z, v, bs), Quiet.gets(o, two, z, v, bs)))))))))))
 
 def Aims.all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>) -> Type:
   @+a: Wk.Aim -> @+w: Wy.Want -> @+o: Quiet -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Quiet.given(o, a, ev, f, us, nf, I.St.nt(st, ev, oks), v) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) ->
