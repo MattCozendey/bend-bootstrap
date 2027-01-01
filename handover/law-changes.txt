@@ -410,6 +410,15 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Why  The state behind a jump asks N.Noted.fine: each noted frame is above the last frame that the lane watches already. With 0n a fork could be one of the watched frames, so the next state does not follow. Found by reading: the law was too weak for its use, not false.
     Who gives it: Turns.law (open), and First.law (open) passes it on. Meets.law stays proven from First.law: where a way was cut the lane has no fork.
     Judged: lanes_meets 3272, lanes_turns 3040, lanes_next_way 985, lanes_joins_law 5921 found, 0 refused, 0 unknown.
+ J23 N.Inside and N.Passes of lanes_now.bend, and so N.Since, N.Walk.in and Out, Calm of lanes_track.bend: MORE IS SAID. Behind each turn of the walk of the state Sp is not 0 (N.Above).
+    Why  The return at the depth 1 goes to the depth 0, and a machine there reads a word that nobody wrote. The old text let a walk go on behind this return and come to the start of a function by chance. So First.law was false: that start is no next call. Found by reading.
+    Who gives it: a turn that stays in the call (F1), a turn that comes to the next call (Sp is 1 there), and the first module (Stays of lanes_solo_call.bend says N.Rests).
+ J24 First.law, Meets and Here of lanes_meets.bend.
+    a) First.law and Meets lose the alternative Later (the lane goes on in its call). First.law was false with it: a helper that traps, or that makes an array, comes to no next call and to no end of Quits. No proof used it: a turn that comes to the start of a function goes to the next call, or comes back
+       from a collection. That a walk ends is a premise of its own (Tn.Stops).
+    b) Here says also what Block.law and Turns.law ask of a call: Fix.fine, Fix.lanes, Where.fine, Fresh, is_good (Ready). These were missing premises of First.law. At and Next say it of the next call, so the walk over more calls passes it on.
+    c) First.law takes On of lanes_hosted.bend (the walk as the state says it) in place of Track and Hosted: without Above (J23) it would be false.
+    Meets.law stays proven from First.law: lanes_meets, _joins_law, _next_opens, _next_way, _stands_piece in one book 7026 found, 0 refused, 0 unknown.
  J25 Turns.law (lanes_turns.bend): MORE IS SAID of the way to the nearest next call, and of a helper that comes to none. Nexts.near, Quits.near, Helper.calls, Helper.ends, Helper.traps are new; Arrives and Ends take one more Bool, near.
     a) Clear: behind each turn of the way the machine is at no start of a function of N.Fns, or the turn came back from a collection (Alone); and its Sp is not 0 (Above). Not said of the last turn of a way to a call: there the next call is, and Above holds. At an end Alone holds for the last turn too, and Above is not said of it.
     b) Clear.last: when the next call gives a value to a frame, the last turn is a jump that is sure (Tr.Jumps(True)).
@@ -421,6 +430,13 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     e) A helper (l >= 1): when the nearest call, or the end, has an array that the run made, the machine comes to Gives.up: it is before flat_set, or before flat_get of a word that a helper does not have (the tests of Alone and Arrays of group.bend). At a trap it is at word 0 of control == 6, or it gave up before.
        The same Calm, Clear, Whole and Says are said of this way. Before, the law said nothing of these three.
     Judged: lanes_turns 3064, lanes_meets with _next_way, _turns_real and _kept_next 3867 found, 0 refused, 0 unknown. Turns.law is open.
+ J26 N.Inside and N.Passes of lanes_now.bend (so N.Since), Hosted of lanes_says.bend, First.law and Meets.law of lanes_meets.bend, Ends of lanes_turns.bend: A HELPER THAT GIVES UP MAKES NO TURN.
+    a) N.Since and Hosted say of each turn of a helper (l >= 1) that its instruction is none at which it gives up (N.Poor, N.Gives.out: the tests of Alone and Arrays of group.bend). Of the first lane nothing is said.
+    b) First.law and Meets.law ask the same of the one turn more (Tr.Poor). A jump gives it from its instruction.
+    c) Ends of Turns.law says for an end with no r (the helper gives up): the schedule as ends before that place, or there but for what the host puts (Behind).
+       Why  A turn of the walk is a turn of the plain machine, and that one writes the arrays. So the old walk of a helper could go on through flat_set, where the lane machine stops, and come to the next call with an array. There no Next of First.law holds: Same.arrays is false. Found by reading.
+       Who gives it: a), F1 from the kind of the turn, and the first module for l = 0 (nothing to show). c), Turns.law (open) from a).
+    Judged: lanes_since, lanes_track, lanes_hosted, lanes_meets, lanes_sure_real, lanes_solo_call, lanes_turns found, 0 refused; lanes_road (First.law from Road.law) 3379 found, 0 refused, 0 unknown.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
