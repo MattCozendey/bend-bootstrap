@@ -35,7 +35,7 @@ import ./lanes_more_on.bend as Mn
 def Turned(t: N.Turn, +j: Nat, +ls: List<&2, U32>, +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +wd}:
-      Gc.And(Gc.And(Re.Step(g, 1n+j, Nil{}, ls, Nil{}, cs, cs2, u, w), Re.Links.miss(ls)), Gc.And(Gc.And(Re.Echo.over(g, 1n+j, ls, u), Al.Told.new(g, Nil{}, cs, cs2, w)),
+      Gc.And(Gc.And(Re.Step(g, 1n+j, Nil{}, ls, Nil{}, cs, cs2, u, w), Re.Links.miss(ls)), Gc.And(Gc.And(Re.Echo.right(g, 1n+j, ls, S.Tasks.owns(N.All.tasks(a)), u, w), Al.Told.new(g, Nil{}, cs, cs2, w)),
         Gc.And(Gc.And(Al.Ids.noted(a, cs), Al.Ids.noted(a, cs2)), Gc.And(Bu.Grew(j, g, q, Nil{}, cs, cs2), Ro.Alone.right(1n+j, g, r, Nil{}, cs, cs2, u)))))
 
 # what the state says of the cells, and of the other lanes
@@ -79,7 +79,7 @@ def turn(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
   (x1, x2) = x
   +ts = {Con{t0, Mt.At(xs, 1n+j, ow, cl, es, ys)} : Re.Tasks()}
   +a = {S.All{Con{t0, Mt.At(xs, 1n+j, ow, cl, es, ys)}, ss, ck} : S.All}
-  join(nr, g, q, s, r, e, wd, j, w0, t0, xs, ys, ow, cl, es, ds, ss, ck, ls, cs, cs2, u, w, p, k, c, nw, own, slot, on, others(g, q, s, r, e, wd, j, ls, ds, ts, S.Said.ids(ss), cs, cs2, u, w, p, k, c, hw, hr, st, mi, over, od, x1, x2),
+  join(nr, g, q, s, r, e, wd, j, w0, t0, xs, ys, ow, cl, es, ds, ss, ck, ls, cs, cs2, u, w, p, k, c, nw, own, slot, on, others(g, q, s, r, e, wd, j, ls, ds, ts, S.Said.ids(ss), cs, cs2, u, w, p, k, c, hw, hr, st, mi, Re.right.over(g, 1n+j, ls, S.Tasks.owns(ts), u, w, over), od, x1, x2),
     Of.off()(nr)(g)(q)(s)(r)(e)(wd)(j)(Nil{})(ls)(Nil{})(cs)(cs2)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(st)(mi)(over)((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(n1)(n2)(tn)(gr)(ar)(Inl{{==}})(o0)(h))
 
 # LEMMA
