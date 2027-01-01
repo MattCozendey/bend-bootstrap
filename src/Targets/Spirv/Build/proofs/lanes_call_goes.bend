@@ -33,6 +33,7 @@ import ./lanes_start_saved.bend as Sa
 import ./lanes_next_call.bend as Nx
 import ./lanes_boots_act.bend as A
 import ./lanes_boots.bend as B
+import ./lanes_spares.bend as Np
 import ./lanes_unasked.bend as Qu
 import ./lanes_rides.bend as Ri
 import ./lanes_solo_call.bend as Ca
@@ -121,7 +122,7 @@ def goes(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z
       +lane = {moved(y, m, x, e, w, v, two, sees, Ss2.held(y, B.One(m, x), x, e, w, two, k, s1, f, rd)) : Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e, So.Out(two, vs, w), two)}
       +scan = {scanned(e, w, v, two, sees, Ss2.scan(two, e, w, f, rd)) : N.Scan.same(e, So.Out(two, vs, w), two)}
       (j, (la, (x0, (z, (u, (e, (m, (Nil{}, (j, (hs, (a, (la, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{Ri.high(two, e, w, 0n, 0, {==}, {==}, rd, st)}, Inr{three(two, vs, e, w, sz, Ri.three(two, e, w, rd))}), Unit{})),
-        (Nil{}, (Nil{}, (e, (Unit{}, ((hs, {==}), (Inl{{==}}, ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, {==})}, (room, Unit{})))))))))))))))))))))))))))))
+        (Nil{}, (Nil{}, (e, (Unit{}, ((hs, {==}), (Inl{{==}}, ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, ({==}, Np.spares(c)))}, (room, Unit{})))))))))))))))))))))))))))))
 
 # The task
 # --------

@@ -157,20 +157,20 @@ def places(g: N.Prog, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +w: Mm.Buffer
       (Br.real(y, B.One(m, x), v, w, longer(v, w, l, t), r), told(n, ms, m, x, v, w, l, e))
 
 def walk.of(+g: N.Prog, +c: Sx.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +p: N.Break.puts(v, w, N.Prog.two(g)), +x0: S.Cpu, +u0: Mm.Buffers, +k: Nt.Wd, +j: Nat,
-  r: Gc.And(N.Scan.none(u0, N.Prog.two(g)), N.Prog.calls(g, 0n, c, k, x0, u0, B.One(m, x), x)), n: N.Since(j, g, x0, u0, z, v, False{}, hs), +nx: Bool, +q: N.Break.next(False{}, v, w, nx)) -> Ca.Walk(g, c, m, x, hs, z, w):
-  (x0, (u0, (k, (1n+j, (nx, (r, Br.walk(j, False{}, False{}, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u0, z, v, hs, w, nx, p, q, n)))))))
+  r: Gc.And(N.Scan.none(u0, N.Prog.two(g)), N.Prog.calls(g, 0n, c, k, x0, u0, B.One(m, x), x)), n: N.Since(j, 0n, g, x0, u0, z, v, False{}, hs), +nx: Bool, +q: N.Break.next(False{}, v, w, nx), +sv: N.Served(0n, v, w)) -> Ca.Walk(g, c, m, x, hs, z, w):
+  (x0, (u0, (k, (1n+j, (nx, (r, Br.walk(j, False{}, False{}, 0n, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u0, z, v, hs, w, nx, p, q, sv, n)))))))
 
 def host.real(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +t: Small(w), pl: S.Placed(z), +c: Sx.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(),
-  h: Gc.And(Ca.Calls(g, s, c), Gc.And(Ca.Space(g, fx, m, x), Gc.And(Ca.Places(g, m, x, e), Ca.Walk.read(g, c, m, x, hs, z, e)))), +nx: Bool, +q: N.Break.next(False{}, e, w, nx), +p: N.Break.puts(e, w, N.Prog.two(g))) -> Ca.Stands(g, fx, s, z, w):
+  h: Gc.And(Ca.Calls(g, s, c), Gc.And(Ca.Space(g, fx, m, x), Gc.And(Ca.Places(g, m, x, e), Ca.Walk.read(g, c, m, x, hs, z, e)))), +nx: Bool, +q: N.Break.next(False{}, e, w, nx), +sv: N.Served(0n, e, w), +p: N.Break.puts(e, w, N.Prog.two(g))) -> Ca.Stands(g, fx, s, z, w):
   (a, (b, (o, (+x0, (+u0, (+k, (+j, (r, n)))))))) = h
   ((_, (_, (_, (_, (_, (_, (_, (_, (+l, _))))))))), _) = p
-  (pl, (c, (m, (x, (hs, (w, ((a, (b, (places(g, m, x, e, w, l, t, o), walk.of(g, c, m, x, hs, z, e, w, p, x0, u0, k, j, r, n, nx, q)))), Inl{{==}})))))))
+  (pl, (c, (m, (x, (hs, (w, ((a, (b, (places(g, m, x, e, w, l, t, o), walk.of(g, c, m, x, hs, z, e, w, p, x0, u0, k, j, r, n, nx, q, sv)))), Inl{{==}})))))))
 
 # LEMMA
-def host(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(v, w, N.Prog.two(g)), q: Gc.Alt(Hp.Ex(Bool, b => N.Break.next(False{}, v, w, b)), Qu.Rides(N.Prog.two(g), v, w)), +t: Small(w), h: Ca.Fresh(g, fx, s, z, v)) -> Ca.Stands(g, fx, s, z, w):
+def host(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(v, w, N.Prog.two(g)), q: Gc.Alt(Gc.And(Hp.Ex(Bool, b => N.Break.next(False{}, v, w, b)), N.Served(0n, v, w)), Qu.Rides(N.Prog.two(g), v, w)), +t: Small(w), h: Ca.Fresh(g, fx, s, z, v)) -> Ca.Stands(g, fx, s, z, w):
   match q h:
-    case Inl{Tuple{+nx, +n}} Tuple{pl, Tuple{+c, Tuple{+m, Tuple{+x, Tuple{+hs, Tuple{+e, Tuple{a, +rd}}}}}}}:
-      host.real(g, fx, s, z, e, v, w, fw, t, pl, c, m, x, hs, a, nx, Ri.next(N.Prog.two(g), e, v, w, False{}, nx, rd, n), Ri.breaks(N.Prog.two(g), e, v, w, fw, rd, p))
+    case Inl{Tuple{Tuple{+nx, +n}, +sv}} Tuple{pl, Tuple{+c, Tuple{+m, Tuple{+x, Tuple{+hs, Tuple{+e, Tuple{a, +rd}}}}}}}:
+      host.real(g, fx, s, z, e, v, w, fw, t, pl, c, m, x, hs, a, nx, Ri.next(N.Prog.two(g), e, v, w, False{}, nx, rd, n), Ri.served(N.Prog.two(g), e, v, w, rd, sv), Ri.breaks(N.Prog.two(g), e, v, w, fw, rd, p))
     case Inr{rw} Tuple{pl, Tuple{+c, Tuple{+m, Tuple{+x, Tuple{+hs, Tuple{+e, Tuple{Tuple{a, Tuple{b, Tuple{o, Tuple{+x0, Tuple{+u0, Tuple{+k, Tuple{+j, n}}}}}}}, rd}}}}}}}:
       (pl, (c, (m, (x, (hs, (e, ((a, (b, (o, (x0, (u0, (k, (j, (False{}, n)))))))), Ri.then(N.Prog.two(g), e, v, w, fw, rd, rw))))))))
 

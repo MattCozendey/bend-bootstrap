@@ -90,21 +90,42 @@ def Cases.after(n: Nat, +c: Md.Cfg) -> Sr.Cases(n, _ => {c == c : Md.Cfg}):
     case 0n: {==}
     case 1n+p: (r => {==}, Cases.after(p, c))
 
-def after.if(z: Bool, +w: Word(Nu.n32()), +c: Md.Cfg, +most: U32, e: {Sr.Zero(Nu.n32(), w) == z : Bool}, i: {Su.Idle(Md.Shared(most), c) == c : Md.Cfg}) -> {Su.After(U32{w}, c, most) == c : Md.Cfg}:
+# four, or a greater number with these low bits
+def after.four(z: Bool, +r: Word(Nu.n29()), +c: Md.Cfg, +most: U32, +e: {Sr.Zero(Nu.n29(), r) == z : Bool}, g: {Su.Stale(Md.Gives(most), c) == c : Md.Cfg}) -> {Su.After(U32{WCon{False{}, WCon{False{}, WCon{True{}, r}}}}, c, most) == c : Md.Cfg}:
   match z:
     case True{}:
-      %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : {Su.After(U32{_}, c, most) == c : Md.Cfg}
+      %Equal.sym(Word(Nu.n29()), r, Word.zero(Nu.n29()), Sr.zero.is(Nu.n29(), r, e)) : {Su.After(U32{WCon{False{}, WCon{False{}, WCon{True{}, _}}}}, c, most) == c : Md.Cfg}
+      g
+    case False{}:
+      Sr.lowest(Nu.n29(), x => {Su.After(U32{WCon{False{}, WCon{False{}, WCon{True{}, x}}}}, c, most) == c : Md.Cfg}, r, e, Cases.after(Nu.n29(), c))
+
+# nothing, or a greater number with these low bits
+def after.eight(z: Bool, +r: Word(Nu.n29()), +c: Md.Cfg, +most: U32, +e: {Sr.Zero(Nu.n29(), r) == z : Bool}, i: {Su.Idle(Md.Shared(most), c) == c : Md.Cfg}) -> {Su.After(U32{WCon{False{}, WCon{False{}, WCon{False{}, r}}}}, c, most) == c : Md.Cfg}:
+  match z:
+    case True{}:
+      %Equal.sym(Word(Nu.n29()), r, Word.zero(Nu.n29()), Sr.zero.is(Nu.n29(), r, e)) : {Su.After(U32{WCon{False{}, WCon{False{}, WCon{False{}, _}}}}, c, most) == c : Md.Cfg}
       i
     case False{}:
-      Sr.lowest(Nu.n32(), x => {Su.After(U32{x}, c, most) == c : Md.Cfg}, w, e, Cases.after(Nu.n32(), c))
+      Sr.lowest(Nu.n29(), x => {Su.After(U32{WCon{False{}, WCon{False{}, WCon{False{}, x}}}}, c, most) == c : Md.Cfg}, r, e, Cases.after(Nu.n29(), c))
 
-def after.word(s: U32, +c: Md.Cfg, +most: U32, i: {Su.Idle(Md.Shared(most), c) == c : Md.Cfg}) -> {Su.After(s, c, most) == c : Md.Cfg}:
+def after.word(s: U32, +c: Md.Cfg, +most: U32, i: {Su.Idle(Md.Shared(most), c) == c : Md.Cfg}, g: {Su.Stale(Md.Gives(most), c) == c : Md.Cfg}) -> {Su.After(s, c, most) == c : Md.Cfg}:
   match s:
-    case U32{+w}:
-      after.if(Sr.Zero(Nu.n32(), w), w, c, most, {==}, i)
+    case U32{WCon{True{}, _}}:
+      {==}
+    case U32{WCon{False{}, WCon{True{}, _}}}:
+      {==}
+    case U32{WCon{False{}, WCon{False{}, WCon{True{}, +r}}}}:
+      after.four(Sr.Zero(Nu.n29(), r), r, c, most, {==}, g)
+    case U32{WCon{False{}, WCon{False{}, WCon{False{}, +r}}}}:
+      after.eight(Sr.Zero(Nu.n29(), r), r, c, most, {==}, i)
+
+# LEMMA: a host that gives nothing unasked
+def stale.not(+c: Md.Cfg, +most: U32, h: {Md.Gives(most) == False{} : Bool}) -> {Su.Stale(Md.Gives(most), c) == c : Md.Cfg}:
+  %Equal.sym(Bool, Md.Gives(most), False{}, h) : {Su.Stale(_, c) == c : Md.Cfg}
+  {==}
 
 def after.on(s: U32, +c: Md.Cfg, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}) -> {Su.After(s, c, most) == c : Md.Cfg}:
-  after.word(s, c, most, (%Equal.sym(Bool, Md.Shared(most), False{}, pl) : {Su.Idle(_, c) == c : Md.Cfg}; {==}))
+  after.word(s, c, most, (%Equal.sym(Bool, Md.Shared(most), False{}, pl) : {Su.Idle(_, c) == c : Md.Cfg}; {==}), stale.not(c, most, Md.gives.not(most, pl)))
 
 def over.on(s: Maybe<&2, Me.St>, +r: Md.Rest, +most: U32, +pl: {Md.Shared(most) == False{} : Bool}) -> {Su.Over(s, r, most) == Md.Over(s, r, most) : Md.Cfg}:
   match s:
