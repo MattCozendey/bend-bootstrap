@@ -88,7 +88,7 @@ def dead.no(+p: St.Seg, +z: X.Fixed, +m: Mm.Buffers, +zc: S.Cpu, st: S.Control.i
   Cl.shut(m, 6, st, {==}, {==}, {==}, s)
 
 def near.zero(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: U32, +e: S.Control.is(v, 0, x), n: So.Near(keep, two, v, u)) -> S.Control.is(u, 0, x):
-  (+w, _) = n
+  ((+w, _), _) = n
   Equal.trans(Mu(), Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{x}, Equal.sym(Mu(), Me.Read(v, 0, 0), Me.Read(u, 0, 0), w), e)
 
 def dead.six(+keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, d: St.Dead(keep, last, m, u)) -> S.Control.is(m, 0, 6):

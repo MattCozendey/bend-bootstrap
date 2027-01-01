@@ -15,7 +15,9 @@ import ../../Machine/proofs/may_loose.bend as Lo
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Code/impl.bend as Cd
+import ../../Link/impl.bend as Lk
 import ../../Link/proofs/rel.bend as Lr
+import ../../../shared/place.bend as Pl
 import ../../Link/proofs/state.bend as St
 import ../../Link/proofs/frames.bend as Fr
 import ../../Link/proofs/block.bend as Lb
@@ -259,12 +261,50 @@ type Want is Data:
 def Want.none() -> Want:
   Want{None{}, False{}}
 
+# both are at one place
+def Meet(+a: Maybe<&2, U32>, b: Maybe<&2, U32>) -> Bool:
+  match b:
+    case Some{+at}:
+      N.Place.is(a, U32.inc(at))
+    case None{}:
+      False{}
+
+# each of fns is g, or it is at another place
+def Off.at(fns: List<&2, Nt.Fn>, +ps: Pl.Places, +g: Nt.Fn) -> Bool:
+  match fns:
+    case Nil{}:
+      True{}
+    case Con{+f, rest}:
+      (Nt.Fn.is_eq(f, g) || Bool.not(Meet(Pl.Places.get(ps, Lk.Fn.key(f), 5), Pl.Places.get(ps, Lk.Fn.key(g), 5)))) && Off.at(rest, ps, g)
+
+def Off(n: Lr.Nums, +fns: List<&2, Nt.Fn>, +g: Nt.Fn) -> Bool:
+  match n:
+    case Lr.Nums{+ps, _, _}:
+      Off.at(fns, ps, g)
+
+# no function of the program is at the place of another one that is in fns
+def Apart(fs: List<&2, Nt.Fun>, +n: Lr.Nums, +fns: List<&2, Nt.Fn>) -> Bool:
+  match fs:
+    case Nil{}:
+      True{}
+    case Con{Nt.Fun{+g, _, _}, rest}:
+      Off(n, fns, g) && Apart(rest, n, fns)
+
+# the program has each of fns
+def Known(fns: List<&2, Nt.Fn>, +fs: P.Fs()) -> Bool:
+  match fns:
+    case Nil{}:
+      True{}
+    case Con{+f, rest}:
+      Maybe.is_some(&2, Nt.Fun, Nt.Fun.find(fs, f)) && Known(rest, fs)
+
+# The run of Native comes to none of fns. The machine knows a function by its place, so each of fns is one of the program, and no other function has its place
 def Want.alone(m: Maybe<&2, List<&2, Nt.Fn>>, +a: Wk.Aim, +ev: I.Env, +f: Nt.Fn, +us: Bl.Words(), +nf: Nat, +s: Nt.State) -> Data:
   match m:
     case None{}:
       Unit
     case Some{+fns}:
-      Hp.Ex(Nat, i => Alone.run(i, fns, I.Env.fs(ev), nf, f, us, s, Aim.goal(a)))
+      Gc.And(Hp.Ex(Nat, i => Alone.run(i, fns, I.Env.fs(ev), nf, f, us, s, Aim.goal(a))), Gc.And({Known(fns, I.Env.fs(ev)) == True{} : Bool}, {Apart(I.Env.fs(ev), I.Env.n(ev), fns) == True{} : Bool}))
 
 # what it has to show. s: the state at the start
 def Want.given(w: Want, +a: Wk.Aim, +l: Nat, +ev: I.Env, +f: Nt.Fn, +us: Bl.Words(), +nf: Nat, +s: Nt.State, +as: Tr.Acts()) -> Data:

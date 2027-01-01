@@ -45,6 +45,6 @@ def Asks.turns(+x: Ss.Fix) -> Nat:
 def Takes.turns(+x: Ss.Fix, +n: Nat) -> Nat:
   Turns(x, Nat.add(n, Gc.Steps(Max())))
 
-# The host answers at most one time behind each turn, and there are four parts of the way: those above, the last one two times
+# The host answers at most one time behind each turn, and there are four parts of the way: those above, the last one two times. One step more: that in which the first lane does not go on
 def Done.steps(+x: Ss.Fix, +d: B.Driver, +v: Fl.Val, +xs: Md.Bytes()) -> Nat:
-  Nat.double(Nat.add(Said.turns(x, v), Nat.add(Asks.turns(x), Nat.double(Takes.turns(x, First(xs))))))
+  1n+Nat.double(Nat.add(Said.turns(x, v), Nat.add(Asks.turns(x), Nat.double(Takes.turns(x, First(xs))))))

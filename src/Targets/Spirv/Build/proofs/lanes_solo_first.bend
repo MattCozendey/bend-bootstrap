@@ -29,6 +29,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/slice_view.bend as Sw
 import ../../Machine/proofs/together_marks.bend as Mz
+import ../../Machine/proofs/host/fresh.bend as Hf
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/rest.bend as Re
 import ../../Machine/proofs/host/low.bend as Lw
@@ -170,14 +171,24 @@ def words(n: Nat, +y: S.Cpu, +w: Mm.Buffers, +i: Nat, +hi: Gc.Le(12n, i), +f: S.
       +fp : S.Yes(Nm.fits(Nu.n32(), Nat.add(i, p))) = Nm.fits.le(Nu.n32(), Nat.add(i, p), Nat.add(i, 1n+p), Ft.less(i, p, Nat.add(i, 1n+p), K.le.refl(Nat.add(i, 1n+p))), f)
       (far(y, w, Gr.U(Nat.add(i, p)), Ft.no.lt(Nat.add(i, p), 12n, fp, {==}, K.le.trans(12n, i, Nat.add(i, p), hi, K.le.add(i, p))), h), words(p, y, w, i, hi, fp, h))
 
+def saves.size(y: S.Cpu, +w: Mm.Buffers) -> B.Same.size(w, Saves(y, w), 0):
+  match y:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc}:
+      +m1 = Sv.Spirv.with_control(w, 6, pc)
+      +m2 = Sv.Spirv.with_control(m1, 7, fp)
+      +m3 = Sv.Spirv.with_control(m2, 8, alt)
+      +m4 = Sv.Spirv.with_control(m3, 9, sp)
+      +m5 = Sv.Spirv.with_control(m4, 10, acc)
+      B.size.back(w, m1, m5, 0, Hf.size(w, 6, pc), B.size.back(m1, m2, m5, 0, Hf.size(m1, 7, fp), B.size.back(m2, m3, m5, 0, Hf.size(m2, 8, alt), B.size.back(m3, m4, m5, 0, Hf.size(m3, 9, sp), Hf.size(m4, 10, acc)))))
+
 # LEMMA: what may come after it may come before it
 def back(+keep: Bool, +two: Nat, +y: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +f: A.Fits(two), +h: Wrote5(y, w), n: So.Near(keep, two, Saves(y, w), u)) -> So.Near(keep, two, w, u):
-  (e0, (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
+  ((e0, sz), (k, ((a1, (a2, (a3, a4))), ((p1, p2), ((l4, lm), (g1, (g2, e3))))))) = n
   +v = Saves(y, w)
   +o = Sl.Slice.links(two)
   +es = {Equal.cong(MB(), Maybe<&2, U32>, m => W.Size.of(m), Mm.Buffers.at(w, 1), Mm.Buffers.at(v, 1), beside(y, w, 1, {==})) : {W.Size(w, 1) == W.Size(v, 1) : Maybe<&2, U32>}}
   +fl : S.Yes(Nm.fits(Nu.n32(), o)) = Nm.fits.le(Nu.n32(), o, Sl.Slice.size(two), A.link.all(two), A.size.fits(two, f))
-  (Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Me.Read(u, 0, 0), near(y, w, 0, {==}, {==}, {==}, {==}, {==}, h), e0),
+  ((Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Me.Read(u, 0, 0), near(y, w, 0, {==}, {==}, {==}, {==}, {==}, h), e0), B.size.back(w, v, u, 0, saves.size(y, w), sz)),
     (Bh.low.back(keep, w, v, u, es, Inr{(near(y, w, 4, {==}, {==}, {==}, {==}, {==}, h), (near(y, w, 3, {==}, {==}, {==}, {==}, {==}, h), Unit{}))}, k),
       ((Bh.both.trans(18n, w, v, u, 16n, words(18n, y, w, 16n, {==}, {==}, h), a1), (Bh.both.trans(3n, w, v, u, 35n, words(3n, y, w, 35n, {==}, {==}, h), a2), (Bh.both.trans(7n, w, v, u, 39n, words(7n, y, w, 39n, {==}, {==}, h), a3),
           Bh.both.trans(Nat.sub(o, 50n), w, v, u, 50n, words(Nat.sub(o, 50n), y, w, 50n, {==}, (%Equal.sym(Nat, Nat.add(50n, Nat.sub(o, 50n)), o, K.le.sub(50n, o, {==})) : S.Yes(Nm.fits(Nu.n32(), _)); fl), h), a4)))),

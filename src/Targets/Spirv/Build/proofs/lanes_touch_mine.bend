@@ -1,7 +1,7 @@
 # The memory of a lane is in its zones
 # ====================================
 #
-# LEMMA keeps: the lanes before the lane l keep its space (S.Space), from the chain. LEMMA mine: the words of this space are in the zones of the lane l, for a deal that is made from the cells of the start (From of ./lanes_touch_cells.bend).
+# LEMMA keeps: the lanes before the lane l keep its space (S.Space), from the chain. LEMMA mine: the words of this space are in the zones of the lane l, for a deal that is made from the cells of the start (From of ./lanes_stay_cells.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -27,7 +27,7 @@ import ./lanes_stay_kind.bend as Ki
 import ./lanes_stay_places.bend as Pl
 import ./lanes_stay_ways.bend as Wy
 import ./lanes_null_chain.bend as Ch
-import ./lanes_touch_cells.bend as Ce
+import ./lanes_stay_cells.bend as Ce
 import ./lanes_touch_own.bend as Ow
 
 def Yes(b: Bool) -> Data:

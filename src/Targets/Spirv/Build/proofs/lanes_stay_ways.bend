@@ -243,7 +243,7 @@ def start(rule: Start.law()) -> L.Start.law():
 
 # the lane goes back to its place, and has read no word of it
 def Backs(+h: L.Here, +y: Me.St) -> Data:
-  Gc.And({L.Here.l(h) == 0n : Nat}, Gc.And(L.Var(y, G.Stage(), 11), Gc.And(L.Var(y, G.CH(), 0), Gc.And(L.Var(y, Ma.Run(), 1), L.Knows(h, y)))))
+  Gc.And({L.Here.l(h) == 0n : Nat}, Gc.And(L.Var(y, G.Stage(), 11), Gc.And(L.Var(y, G.CH(), 0), Gc.And(L.Var(y, Ma.Run(), 1), L.Knows.back(h, y)))))
 
 def Resumes(+h: L.Here, +y: Me.St) -> Data:
   Gc.And(L.Either.lane(L.Here.l(h), Empty, N.Lane.link(C.St.bs(y), L.Here.two(h), L.Here.l(h), 17, 1)), Gc.And(S.Yes(L.Is(L.Heard.exp(), L.Here.n(h), y)), Gc.And(L.Var(y, G.Stage(), 0), Gc.And(L.Var(y, Ma.Run(), 1), Gc.And(L.Knows(h, y), L.Watches(L.Here.n(h), y))))))

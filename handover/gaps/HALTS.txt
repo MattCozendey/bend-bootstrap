@@ -1,0 +1,48 @@
+HALTS (package 7). The texts of the clauses are in lanes_halts_gap.bend, and our solver has read them (8 found, 0 refused).
+
+THE WHOLE LAW
+  Ln.Halts.at()                  lanes_halts_law.bend, LEMMA law.of, from Runs, Lanes, Links, Asks, Went (26 found, 0 refused)
+  Sk.Kind.law(L.Deed.halts{})    lanes_halts_open.bend, LEMMA kind, from Halts.at and the premises below
+
+STATE
+
+GAP 1
+  LAW     Went.law of lanes_halts_law.bend
+  TEXT    lanes_went.bend, First.went: in place of Gc.Le(1n, n)
+            Gc.Alt(Gc.Le(1n, n), Gc.Le(1n+Root(b, p => Point.passes(p)), Root(a, p => Point.passes(p))))
+  WHY     A stop makes the first digit of Place bigger (none 2, many 1 or new 3, to stop 4 or 5), so a digit before it must fall. Counterexample (by reading, no FACT is proven): Rt.eval goes over into Rt.eval (n is 0, fewer passes), and the same jump is Due. Before is equal, n is 0, Place is bigger, and the passes are only in After.
+  TRUE    The program does not change. The number of lanes_rank.bend falls with this arm: its digit Own is passes + 3*steps, and C.Falls has both arms.
+  MAKERS  None has more to show: the clause is weaker. Who reads it has one more case: first.kind and own.kind of lanes_rank.bend, lanes_went_steps.bend (near line 211), lanes_lost.bend (first.went), lanes_inside_most.bend (its FACT stuck).
+
+GAP 2
+  LAW     Went.law of lanes_halts_law.bend
+  TEXT    lanes_lane_named.bend, Called.open, and the same in lanes_lane_call.bend, Called.by: one more clause
+            L.Either.lane(L.Here.l(h), Goes(L.Here.t(h), We.Seen(two, a, now), We.Left(most, j), now, We.Seen(two, b, C.St.bs(w)), C.St.bs(w)), Unit)
+          with Goes, Above and Ran of lanes_halts_gap.bend, moved to lanes_went.bend: the last step of the turn falls in Before, or has n >= 1, or has fewer passes.
+  WHY     Called has Went to the words w only. Went may hold there by Place, by Jobs.fell or by After, and the stop behind it writes the mode, so that is lost. Called.grown does not help: it speaks of words with the same mode.
+  TRUE    The program does not change. A call that comes to After.code comes by a jump of the program: a step of the flow, or Rt.eval into Rt.eval. Learn, Late, Back to a waiting place and the collector set Taken, Fail or Goes 0, and come to no After. This is by reading of Jumps and Before, not proven.
+  MAKERS  Each def that gives Called.at or Called.by: lanes_grown_next.bend (next has n >= 1 or fewer passes as a premise already), lanes_behind_fewer, lanes_behind_ends, lanes_beside_open, lanes_entries_ends, lanes_shows_split. For a call beside that the lane runs itself the makers must show n >= 1 or fewer than 2 passes: I did not check that.
+
+GAP 3
+  LAW     Asks.law, and Went.law (the part Off of Before)
+  TEXT    lanes_lane.bend, Wishing, the last arm: in place of Var(x, G.Wish(), 2)
+            Gc.And(Var(x, G.Wish(), 2), Var(x, G.Mode(), G.Mode.none()))
+  WHY     The old text allows Wish 2 with the mode asked or off. With asked, Question.open is false behind the stop, as the question is still there. With off, the part Off of Before gets bigger.
+  TRUE    Wish 2 is written at two places. The jump to Bottom: mode off is made none just before, ground is not 0, and a question ends the dispatch. Collected behind a stop: the mode is made none there. The stop itself makes Wish 0. Pieces.want writes the mode asked only when the stop is not due, and with Wish 2 and Aside 0 it is due.
+  MAKERS  lanes_first_knows, lanes_knows_on, lanes_lane_quiet, lanes_taken_quiet. Reader: lanes_halts_facts.
+
+Looked at, no gap: the links that a stop writes (47, 49, 80, 81, 84, 104, 125, 127) are not apart from Told.links(), so lanes_rest_join does not serve. But the tasks of the other lanes ask only for Links.boards (lanes_rest_due.bend), so this is a lemma of mine.
+
+MINE
+  For Halts.at, all in lanes_halts_law.bend:
+    Runs.law     the run of the stop, its save, and the place of the first lane behind it. Parts that hold: lanes_halts_called, _begin, _cap, _assemble, _near, _real.
+    Lanes.law    the other lanes are as they were
+    Links.law    the epoch is one more, and used and away are 0
+  For the kind: Puts.law(halts), Odd.law(halts), Rest.law(halts), Joined.law, St.Halt.law(halts) when last is 2.
+  Tried by reading: no entries; the epoch at its limit (lanes_halts_facts, LEMMA epoch); no memory (the stop asks for none); the last lane and a helper (only the first lane is due: LEMMA first); ground 0 and not 0; last 0, 1 and 2. None breaks Runs, Lanes or Links.
+  NOT tried yet: Puts, Odd, Rest, Joined and Halt.law with such cases, and the module of two.
+
+OTHER
+  Go.Free.law (WATCHED), Go.Limits.law (LIMIT), Go.Trap.law(halts) (BEHIND), Ln.Wants.at, Ln.Shows.at (room). Next.law and Meets.law are in the base.
+
+When gaps 1 to 3 are in, and MINE and OTHER hold, 2 laws close: Ln.Halts.at and Kind.law(halts).

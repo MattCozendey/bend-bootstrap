@@ -74,7 +74,7 @@ def no.gone(how: Isq.How, y: Hs.Spot, +ev: I.Env, +r: Nt.Res, h: Hs.Gone(how, y,
   match how y h:
     case Isq.How.jump{+f} Hs.Spot{+p, +g, +vs, +t, +oks} Tuple{_, +e}:
       (%e : Py.Still(_); s)
-    case Isq.How.goto{+x} Hs.Spot{+p, +g, +vs, +t, +oks} +e:
+    case Isq.How.goto{+x, +some} Hs.Spot{+p, +g, +vs, +t, +oks} Tuple{_, +e}:
       (%e : Py.Still(_); s)
 
 def no.jump(+x: Hs.Spot, +q: Ck.Rule, +ev: I.Env, +how: Isq.How, +y: Hs.Spot, +c: Nt.Ins, z: Quiet(x, ev), +k: Hs.Spot.code(x, c, q, ev), g: Hs.Gone(how, y, ev, Hs.Spot.tags(x, c, q, ev))) -> Empty:
@@ -124,9 +124,9 @@ def counts.to(+a: Tr.Act, +rest: Acts(), +waits: Bool, +two: Nat, +d: S.Cpu, +v:
   (+d2, (+w, (+js, (+b, ((s, g), k))))) = h
   Dw.at(d0 => u0 => CountsTo(a, rest, waits, two, d, v, d0, u0), d2, w, js, d1, u, gs, Tr.step.one(a, two, d, v, d2, w, js, d1, u, gs, s, t), (b, (g, k)))
 
-def arrays.to(+a: Tr.Act, +rest: Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), t: Tr.Step(a, two, d, v, d1, u, gs), h: Pl.Arrays(Con{a, rest}, two, d, v)) -> Gc.And(Wy.Count.true(u, 38, 2), Pl.Arrays(rest, two, d1, u)):
+def arrays.to(+a: Tr.Act, +rest: Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), t: Tr.Step(a, two, d, v, d1, u, gs), h: Pl.Arrays(Con{a, rest}, two, d, v)) -> Gc.And(Gc.And(Wy.Count.true(u, 38, 2), Pl.Flags(a, two, d, v)), Pl.Arrays(rest, two, d1, u)):
   (+d2, (+w, (+js, (s, k)))) = h
-  Dw.at(d0 => u0 => Gc.And(Wy.Count.true(u0, 38, 2), Pl.Arrays(rest, two, d0, u0)), d2, w, js, d1, u, gs, Tr.step.one(a, two, d, v, d2, w, js, d1, u, gs, s, t), k)
+  Dw.at(d0 => u0 => Gc.And(Gc.And(Wy.Count.true(u0, 38, 2), Pl.Flags(a, two, d, v)), Pl.Arrays(rest, two, d0, u0)), d2, w, js, d1, u, gs, Tr.step.one(a, two, d, v, d2, w, js, d1, u, gs, s, t), k)
 
 # One step
 # --------
@@ -149,16 +149,16 @@ def traps.to(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +
   (+d2, (+w, (+js, (s, k)))) = h
   Dw.at(d0 => u0 => {Me.Read(u0, 0, 0) == Some{6} : Mu()}, d2, w, js, d1, u, gs, Tr.step.one(Tr.Act.turn{}, two, d, v, d2, w, js, d1, u, gs, s, t), k)
 
-def jumps(a: Tr.Act, +rest: Acts(), +old: Bool, +waits: Bool, +q: Ck.Rule, +p: Dw.Part, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), +t: Tr.Step(a, Dw.Part.two(p), d, v, d1, u, gs), z: S.Control.is(y, 0, 0), k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks), s: Sy.Step.says(a, old, Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), n: Nops(a, Dw.Part.two(p), d, v)) ->
+def jumps(a: Tr.Act, +rest: Acts(), +old: Bool, +waits: Bool, +q: Ck.Rule, +p: Dw.Part, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), +t: Tr.Step(a, Dw.Part.two(p), d, v, d1, u, gs), z: S.Control.is(y, 0, 0), k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks), s: Sy.Step.says(a, old, Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), fl: Pl.Flags(a, Dw.Part.two(p), d, v), n: Nops(a, Dw.Part.two(p), d, v)) ->
   Dp.Jumps(a, Dw.call.of(p), Dw.Part.prog(p), d, v, d1):
-  match a t s n:
-    case Tr.Act.host{_} _ _ _:
+  match a t s fl n:
+    case Tr.Act.host{_} _ _ _ _:
       Unit{}
-    case Tr.Act.bulk{_, _} _ _ _:
+    case Tr.Act.bulk{_, _} _ _ _ _:
       Unit{}
-    case Tr.Act.turn{} _ _ Inl{h}:
-      Inl{h}
-    case Tr.Act.turn{} +t0 +s0 Inr{h}:
+    case Tr.Act.turn{} _ _ fl0 Inl{h}:
+      (fl0, Inl{h})
+    case Tr.Act.turn{} +t0 +s0 _ Inr{h}:
       Empty.absurd(Dp.Jumps(Tr.Act.turn{}, Dw.call.of(p), Dw.Part.prog(p), d, v, d1), six(rest, old, waits, q, Dw.Part.two(p), d, v, d1, u, e, y, ks, traps.to(Dw.Part.two(p), d, v, d1, u, gs, t0, h), z, k, s0))
 
 def says.all(a: Tr.Act, +old: Bool, +more: Bool, +waits: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Sy.Step.says(a, old, more, waits, q, two, d, v, d1, u)) -> Sy.Step.says(a, old, more, waits, Ck.Rule.all(), two, d, v, d1, u):
@@ -217,16 +217,17 @@ def counted(+a: Tr.Act, +rest: Acts(), +waits: Bool, +two: Nat, +d: S.Cpu, +v: M
   k
 
 def told(+a: Tr.Act, +rest: Acts(), +old: Nat, +waits: Bool, +b: Bool, +q: Ck.Rule, +p: Dw.Part, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), +f: {Dw.call.of(p) == False{} : Bool}, +t: Tr.Step(a, Dw.Part.two(p), d, v, d1, u, gs), +n: {gs == Nil{} : N.Halfs()}, z: S.Control.is(y, 0, 0), k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks),
-  +s: Sy.Step.says(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), g: Sy.Places.same(Pj.Places(p), v, u), w: Sy.Waits(a, waits, v, u, b), l: Wy.Looks(a, Dw.Part.two(p), d, v), c: Bool.pick(Data, b, Unit, N.Counted(u)), m: Wy.Count.true(u, 38, 2), o: Nops(a, Dw.Part.two(p), d, v)) ->
+  +s: Sy.Step.says(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), g: Sy.Places.same(Pj.Places(p), v, u), w: Sy.Waits(a, waits, v, u, b), l: Wy.Looks(a, Dw.Part.two(p), d, v), c: Bool.pick(Data, b, Unit, N.Counted(u)), m: Wy.Count.true(u, 38, 2), fl: Pl.Flags(a, Dw.Part.two(p), d, v), o: Nops(a, Dw.Part.two(p), d, v)) ->
   Pj.Told(a, Sy.Is.old(old), Sy.Is.more(rest), p, waits, b, d, v, d1, u):
-  (((%n : Tr.Step(a, Dw.Part.two(p), d, v, d1, u, _); t), gate(p, d, f)), ((says.all(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u, s), g), (w, ((l, jumps(a, rest, Sy.Is.old(old), waits, q, p, d, v, d1, u, gs, e, y, ks, t, z, k, s, o)), both(b, u, c, m)))))
+  (((%n : Tr.Step(a, Dw.Part.two(p), d, v, d1, u, _); t), gate(p, d, f)), ((says.all(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u, s), g), (w, ((l, jumps(a, rest, Sy.Is.old(old), waits, q, p, d, v, d1, u, gs, e, y, ks, t, z, k, s, fl, o)), both(b, u, c, m)))))
 
 def last(+a0: Tr.Act, +rest: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +b: Bool, +q: Ck.Rule, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), -H: Data, +f: {Dw.call.of(p) == False{} : Bool}, +z: S.Control.is(y, 0, 0), +t: Tr.Step(a0, Dw.Part.two(p), d, v, d1, u, gs), +k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks), +n: {gs == Nil{} : N.Halfs()},
   o: Nops(a0, Dw.Part.two(p), d, v), h: H, s1: Sy.Step.says(a0, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), g: Sy.Places.same(Pj.Places(p), v, u), w: Sy.Waits(a0, waits, v, u, b), s2: Sy.Says(rest, Nat.sub(old, 1n), b, q, Pj.Places(p), Dw.Part.two(p), d1, u),
-  c: Gc.And(Wy.Looks(a0, Dw.Part.two(p), d, v), Gc.And(Bool.pick(Data, b, Unit, N.Counted(u)), Wy.Counted(rest, b, Dw.Part.two(p), d1, u))), m1: Wy.Count.true(u, 38, 2), m2: Pl.Arrays(rest, Dw.Part.two(p), d1, u),
+  c: Gc.And(Wy.Looks(a0, Dw.Part.two(p), d, v), Gc.And(Bool.pick(Data, b, Unit, N.Counted(u)), Wy.Counted(rest, b, Dw.Part.two(p), d1, u))), m1: Gc.And(Wy.Count.true(u, 38, 2), Pl.Flags(a0, Dw.Part.two(p), d, v)), m2: Pl.Arrays(rest, Dw.Part.two(p), d1, u),
   ih: H -> Sy.Says(rest, Nat.sub(old, 1n), b, q, Pj.Places(p), Dw.Part.two(p), d1, u) -> Wy.Counted(rest, b, Dw.Part.two(p), d1, u) -> Pl.Arrays(rest, Dw.Part.two(p), d1, u) -> Goes(rest, Nat.sub(old, 1n), p, b, d1, u, e, y)) -> Goes(Con{a0, rest}, old, p, waits, d, v, e, y):
   (l, (c1, c2)) = c
-  con(a0, rest, old, p, waits, b, d, v, d1, u, e, y, told(a0, rest, old, waits, b, q, p, d, v, d1, u, gs, e, y, ks, f, t, n, z, k, s1, g, w, l, c1, m1, o), ih(h, s2, c2, m2))
+  (m0, fl) = m1
+  con(a0, rest, old, p, waits, b, d, v, d1, u, e, y, told(a0, rest, old, waits, b, q, p, d, v, d1, u, gs, e, y, ks, f, t, n, z, k, s1, g, w, l, c1, m0, fl, o), ih(h, s2, c2, m2))
 
 def fst.none(+gs: N.Halfs(), +ks: N.Halfs(), h: Gc.And({gs == Nil{} : N.Halfs()}, {ks == Nil{} : N.Halfs()})) -> {gs == Nil{} : N.Halfs()}:
   (a, _) = h
@@ -237,7 +238,7 @@ def snd.none(+gs: N.Halfs(), +ks: N.Halfs(), h: Gc.And({gs == Nil{} : N.Halfs()}
   a
 
 def step(+a0: Tr.Act, +rest: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +q: Ck.Rule, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), -H: Data, +f: {Dw.call.of(p) == False{} : Bool}, +z: S.Control.is(y, 0, 0), +t: Tr.Step(a0, Dw.Part.two(p), d, v, d1, u, gs), +k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks),
-  +n: {gs == Nil{} : N.Halfs()}, h: Gc.And(Nops(a0, Dw.Part.two(p), d, v), H), s: SaysTo(a0, rest, old, waits, q, Pj.Places(p), Dw.Part.two(p), d, v, d1, u), +c: CountsTo(a0, rest, waits, Dw.Part.two(p), d, v, d1, u), m: Gc.And(Wy.Count.true(u, 38, 2), Pl.Arrays(rest, Dw.Part.two(p), d1, u)),
+  +n: {gs == Nil{} : N.Halfs()}, h: Gc.And(Nops(a0, Dw.Part.two(p), d, v), H), s: SaysTo(a0, rest, old, waits, q, Pj.Places(p), Dw.Part.two(p), d, v, d1, u), +c: CountsTo(a0, rest, waits, Dw.Part.two(p), d, v, d1, u), m: Gc.And(Gc.And(Wy.Count.true(u, 38, 2), Pl.Flags(a0, Dw.Part.two(p), d, v)), Pl.Arrays(rest, Dw.Part.two(p), d1, u)),
   ih: @+b: Bool -> H -> Sy.Says(rest, Nat.sub(old, 1n), b, q, Pj.Places(p), Dw.Part.two(p), d1, u) -> Wy.Counted(rest, b, Dw.Part.two(p), d1, u) -> Pl.Arrays(rest, Dw.Part.two(p), d1, u) -> Goes(rest, Nat.sub(old, 1n), p, b, d1, u, e, y)) -> Goes(Con{a0, rest}, old, p, waits, d, v, e, y):
   (o, h1) = h
   (+s1, (g, (+b, (+w, s2)))) = s
