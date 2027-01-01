@@ -64,9 +64,9 @@ def with(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +i: N.Far, +cs: S.Cells, +u: 
 # the own task fits
 def fits.of(+bs: S.Blocks(), +own: Maybe<&2, S.Own>, +l: Nat, +e: Ss.Call, +es: Es(), +bg: {S.Call.is_own(own, e) == False{} : Bool}, +h8: Gc.Le(List.length(&2, S.Entry, es), 8n), h: Bt.Told(bs, own, e, es)) -> Gw.Task.fits(bs, Wn.Runs(l, own, e, es)):
   match h:
-    case Tuple{_, Inl{+k}}:
+    case Tuple{_, Tuple{Inl{+k}, _}}:
       Empty.absurd(Gw.Task.fits(bs, Wn.Runs(l, own, e, es)), K.ft(Empty, Equal.trans(Bool, True{}, S.Call.is_own(own, e), False{}, Equal.sym(Bool, S.Call.is_own(own, e), True{}, k), bg)))
-    case Tuple{_, Inr{+k}}:
+    case Tuple{_, Tuple{Inr{+k}, _}}:
       (h8, k)
 
 def count(+g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a0: S.All, +j0: N.Far, +b0: Mm.Buffers, +i: N.Far, +u: Mm.Buffers, +w: Mm.Buffers, +xs: St.Ts(), +ys: St.Ts(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es(), +z: Me.St,
