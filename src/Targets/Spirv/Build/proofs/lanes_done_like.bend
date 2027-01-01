@@ -35,9 +35,9 @@ def Vs() -> Data:
 # The free words
 # --------------
 
-# links: where the words behind the machine begin. thirty, eight: whether the words 34 and 38, which count the pages, are free. waits: whether an answer of the host waits, and so the words 4 and 5 are not. spare: the word of the memory
+# links: where the words behind the machine begin. thirty, eight: whether the words 34 and 38, which count the pages, are free. waits: whether an answer of the host waits, and so the words 4 and 5 are not.
 type Free is Data:
-  Free{links: Nat, thirty: Bool, eight: Bool, waits: Bool, spare: U32}
+  Free{links: Nat, thirty: Bool, eight: Bool, waits: Bool}
 
 def When(b: Bool, +a: Nat, +n: Nat, rest: Ck.Spans()) -> Ck.Spans():
   match b:
@@ -56,16 +56,15 @@ def Control.free(+i: U32, +links: Nat, +thirty: Bool, +eight: Bool, +waits: Bool
 
 def Is.free(f: Free, b: U32, +i: U32) -> Bool:
   match f:
-    case Free{+links, +thirty, +eight, +waits, +spare}:
+    case Free{+links, +thirty, +eight, +waits}:
       match b:
         case 0: Control.free(i, links, thirty, eight, waits)
-        case 1: U32.is_eq(i, spare)
         case _: False{}
 
 # behind the machine, where no turn writes. u may have no such word
 def Is.past(f: Free, b: U32, +i: U32) -> Bool:
   match f:
-    case Free{+links, _, _, _, _}:
+    case Free{+links, _, _, _}:
       match b:
         case 0: Nat.is_le(links, U32.to_nat(i))
         case _: False{}
