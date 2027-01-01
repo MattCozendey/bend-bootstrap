@@ -461,7 +461,8 @@ def back.parts(+c: Ss.Call, +x: Nat, +off: Bool, +ra: Ns(), +rb: Ns(), +ll: Long
 
 def back.inv(+bl: C.Bs(), +s: Fl.Step, +most: Nat, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +ls: F.Ids(), +k: Nat, e: {Fl.State.run(k, bl, s) == Ss.Call.step(bl, c) : Fl.Step}, h: Fo.Any(bl, Fl.State.run(k, bl, s), most)) -> Sigma<&2, &2, Nat, d => Fo.Inv(bl, One(c, ck), ls, d, Nil{}, most)>:
   (+d, (l, x)) = h
-  (d, ((%e : L.Left(bl, Nil{}, _, d); x), (Unit{}, (Unit{}, (%Equal.sym(Nat, Nat.add(T.Weight(d), 0n), T.Weight(d), K.add.zero(T.Weight(d))) : T.Le(_, T.Weight(most)); T.weight.le(d, most, l))))))
+  +w = C.Costs(S.Point.call{c}, d)
+  (w, ((d, ({==}, (%e : L.Left(bl, Nil{}, _, d); x))), (Unit{}, (Unit{}, (%Equal.sym(Nat, Nat.add(T.Weight(w), 0n), T.Weight(w), K.add.zero(T.Weight(w))) : T.Le(_, T.Weight(C.Limit(most))); T.weight.le(w, C.Limit(most), C.costs.limit(S.Point.call{c}, d, most, l)))))))
 
 def any.weak(+bl: C.Bs(), +s: Fl.Step, +a: Nat, +b: Nat, l: T.Le(a, b), h: Fo.Any(bl, s, a)) -> Fo.Any(bl, s, b):
   (+d, (m, x)) = h
@@ -557,21 +558,21 @@ def chain(ks: List<&2, Bool>, +t: N.Turn, +most: Nat, +a: S.All, +o: Nat, +ta: T
 def Rest() -> Nat:
   Nat.add(Nat.mul(N.Pages.most(), 16384n), Nat.add(N.Pages.most(), 300n))
 
-# more than each part. most: the steps of the program. turns: those of a call
+# more than each part. most: the steps of the program, and Limit of it is more than its cost. turns: those of a call
 def Top(+most: Nat, +turns: Nat) -> Nat:
-  Nat.add(T.Weight(most), Nat.add(turns, Rest()))
+  Nat.add(T.Weight(C.Limit(most)), Nat.add(turns, Rest()))
 
 def Base(+most: Nat, +turns: Nat) -> Nat:
   1n+Top(most, turns)
 
-def by.weight(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, T.Weight(most))) -> T.Le(x, Top(most, turns)):
-  K.le.trans(x, T.Weight(most), Top(most, turns), h, K.le.add(T.Weight(most), Nat.add(turns, Rest())))
+def by.weight(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, T.Weight(C.Limit(most)))) -> T.Le(x, Top(most, turns)):
+  K.le.trans(x, T.Weight(C.Limit(most)), Top(most, turns), h, K.le.add(T.Weight(C.Limit(most)), Nat.add(turns, Rest())))
 
 def by.turns(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, turns)) -> T.Le(x, Top(most, turns)):
-  K.le.trans(x, turns, Top(most, turns), h, K.le.trans(turns, Nat.add(turns, Rest()), Top(most, turns), K.le.add(turns, Rest()), L.le.right(T.Weight(most), Nat.add(turns, Rest()))))
+  K.le.trans(x, turns, Top(most, turns), h, K.le.trans(turns, Nat.add(turns, Rest()), Top(most, turns), K.le.add(turns, Rest()), L.le.right(T.Weight(C.Limit(most)), Nat.add(turns, Rest()))))
 
 def by.rest(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, Rest())) -> T.Le(x, Top(most, turns)):
-  K.le.trans(x, Rest(), Top(most, turns), h, K.le.trans(Rest(), Nat.add(turns, Rest()), Top(most, turns), L.le.right(turns, Rest()), L.le.right(T.Weight(most), Nat.add(turns, Rest()))))
+  K.le.trans(x, Rest(), Top(most, turns), h, K.le.trans(Rest(), Nat.add(turns, Rest()), Top(most, turns), L.le.right(turns, Rest()), L.le.right(T.Weight(C.Limit(most)), Nat.add(turns, Rest()))))
 
 def by.room(+x: Nat, +most: Nat, +turns: Nat, h: T.Le(x, Nat.mul(N.Pages.most(), 16384n))) -> T.Le(x, Top(most, turns)):
   by.rest(x, most, turns, K.le.trans(x, Nat.mul(N.Pages.most(), 16384n), Rest(), h, K.le.add(Nat.mul(N.Pages.most(), 16384n), Nat.add(N.Pages.most(), 300n))))
@@ -703,7 +704,7 @@ def passes.few(ts: W.Tasks()) -> T.Le(W.Passes(ts), 300n):
 def sub.few(+k: Nat, +x: Nat, h: T.Le(k, 300n)) -> T.Le(Nat.sub(k, x), 300n):
   K.le.trans(Nat.sub(k, x), k, 300n, K.sub.le(k, x), h)
 
-# a call weighs more than its steps
+# a number weighs more than itself
 def weight.self(d: Nat) -> T.Le(d, T.Weight(d)):
   match d:
     case 0n:
@@ -712,14 +713,14 @@ def weight.self(d: Nat) -> T.Le(d, T.Weight(d)):
       B.le.add2(1n, p, T.Weight(p), Nat.add(T.Weight(p), T.Eight(T.Weight(p))), T.weight.one(p), K.le.trans(p, T.Weight(p), Nat.add(T.Weight(p), T.Eight(T.Weight(p))), weight.self(p), K.le.add(T.Weight(p), T.Eight(T.Weight(p)))))
 
 # FACT: each part of a state is below the base
-def each(+two: Nat, +a: S.All, +d: Nat, +w: Nat, +r: Nat, +bs: Mm.Buffers, +most: Nat, +turns: Nat, +un: T.Le(Nat.add(T.Weight(d), w), T.Weight(most)), lr: T.Le(r, turns)) -> Each(Parts(two, a, d, w, r, bs), Base(most, turns)):
+def each(+two: Nat, +a: S.All, +d: Nat, +w: Nat, +r: Nat, +bs: Mm.Buffers, +most: Nat, +turns: Nat, +un: T.Le(Nat.add(T.Weight(d), w), T.Weight(C.Limit(most))), lr: T.Le(r, turns)) -> Each(Parts(two, a, d, w, r, bs), Base(most, turns)):
   +P = Nat.mul(N.Pages.most(), 16384n)
   (by.few(W.Again(a, W.At.is(two, bs, G.At.mode(), G.Mode.off())), most, turns, again.few(a, W.At.is(two, bs, G.At.mode(), G.Mode.off()))), (by.few(W.Root(a, p => W.Point.live(p)), most, turns, root.few(a, p => W.Point.live(p), +p => live.few(p))), (by.few(Bool.pick(Nat, W.At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n), most, turns, pick.few(W.At.is(two, bs, G.At.mode(), G.Mode.off()), 0n, 1n, 300n, {==}, {==})),
     (by.room(W.Room(bs, 1), most, turns, K.sub.le(P, U32.to_nat(Maybe.default(&2, U32, Wr.Size(bs, 1), 0)))), (by.room(W.Room(bs, 2), most, turns, K.sub.le(P, U32.to_nat(Maybe.default(&2, U32, Wr.Size(bs, 2), 0)))), (by.pages(Nat.sub(N.Pages.most(), W.Pages(bs)), most, turns, K.sub.le(N.Pages.most(), W.Pages(bs))),
     (by.few(Nat.sub(3n, W.At(two, bs, G.At.class())), most, turns, sub.few(3n, W.At(two, bs, G.At.class()), {==})), (by.few(Nat.sub(6n, W.At(two, bs, G.At.less())), most, turns, sub.few(6n, W.At(two, bs, G.At.less()), {==})),
-    (by.weight(d, most, turns, K.le.trans(d, T.Weight(d), T.Weight(most), weight.self(d), K.le.trans(T.Weight(d), Nat.add(T.Weight(d), w), T.Weight(most), K.le.add(T.Weight(d), w), un))),
+    (by.weight(d, most, turns, K.le.trans(d, T.Weight(d), T.Weight(C.Limit(most)), weight.self(d), K.le.trans(T.Weight(d), Nat.add(T.Weight(d), w), T.Weight(C.Limit(most)), K.le.add(T.Weight(d), w), un))),
     (by.few(W.Mode(W.At.is(two, bs, G.At.last(), 2), W.At(two, bs, G.At.mode())), most, turns, mode.few(W.At.is(two, bs, G.At.last(), 2), W.At(two, bs, G.At.mode()))), (by.few(Nat.sub(3n, W.At(two, bs, G.At.short())), most, turns, sub.few(3n, W.At(two, bs, G.At.short()), {==})),
-    (by.few(W.Root(a, p => W.Point.parked(p)), most, turns, root.few(a, p => W.Point.parked(p), +p => parked.few(p))), (by.weight(w, most, turns, K.le.trans(w, Nat.add(T.Weight(d), w), T.Weight(most), L.le.right(T.Weight(d), w), un)),
+    (by.few(W.Root(a, p => W.Point.parked(p)), most, turns, root.few(a, p => W.Point.parked(p), +p => parked.few(p))), (by.weight(w, most, turns, K.le.trans(w, Nat.add(T.Weight(d), w), T.Weight(C.Limit(most)), L.le.right(T.Weight(d), w), un)),
     (by.few(W.Hand.of(a, W.At(two, bs, G.At.idle())), most, turns, hand.few(a, W.At(two, bs, G.At.idle()))), (by.few(W.Passes(N.All.tasks(a)), most, turns, passes.few(N.All.tasks(a))), (by.turns(r, most, turns, lr), Unit{}))))))))))))))))
 
 # The number
@@ -771,7 +772,7 @@ def number.le(m: Bool, +xs: Ns(), +ys: Ns(), +b: Nat, h: Below(m, xs, ys), e: Ea
     case False{}:
       none.or(False{}, D.Num(xs, b, 0n), D.Num(ys, b, 0n), same.or(xs, ys, b, 0n, h, e))
 
-def under.of(+bl: C.Bs(), +b: S.All, +ls: F.Ids(), +d: Nat, +t2: T.Rows(), +most: Nat, h: Fo.Inv(bl, b, ls, d, t2, most)) -> T.Le(Nat.add(T.Weight(d), T.Sum(t2)), T.Weight(most)):
+def under.of(+bl: C.Bs(), +b: S.All, +ls: F.Ids(), +d: Nat, +t2: T.Rows(), +most: Nat, h: Fo.Inv(bl, b, ls, d, t2, most)) -> T.Le(Nat.add(T.Weight(d), T.Sum(t2)), T.Weight(C.Limit(most))):
   (_, (_, (_, u))) = h
   u
 

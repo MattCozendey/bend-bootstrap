@@ -584,6 +584,20 @@ O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). 
  O3 Gone, for the same reason; nothing used them: go and fun (seen/own_tree_kit.bend), fn.run (seen/plain_rt_kit.bend), fix.ret, fix.none and fix.more (seen/sim_call.bend), gives and part.runs (seen/own_rt_list.bend), fun.code (plain_gc_steps.bend of seen_col and seen_far).
     The same names with free. before them say it for a function without a mark.
 
+ O4 Gone from seen_col, for the same reason: the lemmas that went through the scan and the slide step by step (plain_gc_pass, plain_gc_slide, plain_gc_scan, plain_gc_look; slide.end to slide.step of plain_lane_slide.bend), and plain_gc_move, plain_gc_done and plain_gc_fresh, which only those files used.
+    Why  Counterexample: each step is a jump of the function to itself. Where no mark may be the checked run finds no such function and is wrong, so after one step it is not the run from the next word.
+    Now  One proof for the whole call: mark.run of plain_gc_all.bend (the scan) and slide.run of plain_lane_slide.bend, with fun.mark of mark_call.bend. scan.all has the text that it had.
+ O5 slide.run and slide.lane of seen_col/plain_lane_slide.bend: TWO PREMISES ARE OTHERS. Before: the n words from j on are not shut. Now: all the words from j to the end of the old space are not shut, and the word to is not 0.
+    Why  Counterexample: j = 10, i = 20, top = 25, and the word 16 is shut. The plain run writes 10 to 14, and the mark asks for all places from 10 to 24 (Rt.writes of bulk_mark.bend), so the checked run is wrong. And Slide.right asks for 1 <= to.
+    Who gives it: slid of plain_lane_whole.bend, from the same facts as before.
+ O6 seen_col/plain_lane_regs.bend: run, same.wide and same have the text that they had. The lemmas between them speak of the run at a call (Go) and of Plain.find at a jump. mark_wide.bend (new): what a mark does is the same with more registers.
+ O7 Task.went of src/Targets/Spirv/Build/proofs/lanes_went.bend, the step of one task by n steps of Flow (proofs only, nothing in frozen/). Before: new offers only with n >= 1, and with n = 0 no new offer.
+    Now  n >= 1 as before. With n = 0 (Task.over) one of two: no new offer, and Point.passes does not grow; or new offers, and Point.passes is less by 1 or more. Point.passes of a task that waits is 2, the most of any call, and was 0.
+    Why  Counterexample: a call Rt.eval goes over into Rt.apply, or Rt.apply into a function, with no step of Flow (Goes.over of sim_then.bend). The lane then makes the offers of that call in the same pass, so they are new with n = 0.
+         Why 2 for a task that waits: it goes on with its call beside with n = 0, and that call may be one of Rt.eval. A task comes to wait only with n >= 1.
+    Rank The cost of a job and of the program is 3 * steps + passes, and was the steps (Costs of lanes_costs.bend). It falls with each step and with each go. An offer starts at the enter of a frame, where no go is left, so it costs at most 3 * steps of its task.
+         Cap of lanes_rank.bend has Limit(b) = 2 + 3 * b in place of b. The names and the arguments of Rank, Cap, Top, Left and Went are as before, and so are the texts of went, begins, turned and answered.
+
 G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Build/proofs). The program did not change.
  G1 Called.by of lanes_lane_call.bend, the state behind the operation of a jump: MORE IS SAID, and with it Behind.law (open, of the owners of the jumps) has to give more. Halts.law, Wants.law and Shows.law take more, and give the same.
     old  Went from the start of the turn to the state that the lane would save if nothing more came in this pass
@@ -592,5 +606,4 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     Why  Counterexample to Shows.law with the old text, by reading: Show runs in the pass of the jump and makes new offers. W.Task.went allows new offers only in the step in which the task itself went on. But that step is inside of the old
          Went, and ends at the state without them; a step from there to the state with them has n = 0. So L.Goal was false for each lane that offers a call.
     Who gives it: LEMMA next of lanes_grown_next.bend, from the steps of the task (Stepped), with the premises of `next` of lanes_went_next.bend. LEMMA behind puts it behind what the lane did before, and LEMMA gone is for the way back to a checkpoint.
- G2 is TEXT 1, of W.Task.went (lanes_went.bend): a call that goes over into another one has n = 0 (Goes.over), and may have new offers too. Counterexample: a lane starts its dispatch at Rt.eval with a call that it noted before. Its first jump
-    goes over to Rt.apply, Soon holds as few turns are left, and Show offers the noted call. That text and its rank are written by who owns them.
+ G2 The other half is O7, Task.went: a call that goes over into another one (Goes.over) has n = 0, and may have new offers too. `next` takes both: a step of Flow or more, or a call that goes over.

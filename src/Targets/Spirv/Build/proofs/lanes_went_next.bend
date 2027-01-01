@@ -79,14 +79,6 @@ def grown(+xs: W.Tasks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.C
   %had(xs, l, own, c, e, es, ys, ss, ck, v) : St.Grown(hs, _)
   Sl.grown.all(hs)
 
-# the task went from c to e
-def task(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +n: Nat, +hs: W.Nats(), +hs1: W.Nats(), +g: St.Grown(hs, hs1), h: Steps(bl, l, own, c, e, es, n)) -> W.Task.went(bl, hs, hs1, Runs(l, own, c, es), Runs(l, own, e, es), n):
-  match h:
-    case Tuple{p, Inl{Tuple{a, Tuple{_, t}}}}:
-      ({==}, (p, Inl{(a, t)}))
-    case Tuple{p, Inr{Tuple{z, _}}}:
-      ({==}, (p, Inr{(z, St.entries.free(es, hs, hs1, g))}))
-
 # A call that goes over
 # ---------------------
 
@@ -331,6 +323,14 @@ def over(+c: Ss.Call, +d: Ss.Call, h: Th.Goes.over(c, d)) -> Gc.Le(1n+W.Call.pas
       %Equal.sym(Ss.Call, c, Ss.Call.eval{Fl.Val.ctor{k, vs}, fs}, ec) : Gc.Le(1n+W.Call.passes(d), W.Call.passes(_))
       %Equal.sym(Ss.Call, d, Ss.Call.eval{Th.Pair.val(k, vs), fs}, ed) : Gc.Le(1n+W.Call.passes(_), 2n)
       {==}
+
+# the task went from c to e
+def task(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +n: Nat, +hs: W.Nats(), +hs1: W.Nats(), +g: St.Grown(hs, hs1), h: Steps(bl, l, own, c, e, es, n)) -> W.Task.went(bl, hs, hs1, Runs(l, own, c, es), Runs(l, own, e, es), n):
+  match h:
+    case Tuple{p, Inl{Tuple{a, Tuple{_, t}}}}:
+      ({==}, (p, Inl{(a, t)}))
+    case Tuple{p, Inr{Tuple{z, o}}}:
+      ({==}, (p, Inr{(z, Inl{(K.le.trans(W.Call.passes(e), 1n+W.Call.passes(e), W.Call.passes(c), K.le.right(1n, W.Call.passes(e)), over(c, e, o)), St.entries.free(es, hs, hs1, g))})}))
 
 # The parts before
 # ----------------

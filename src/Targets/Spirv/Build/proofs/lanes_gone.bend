@@ -144,7 +144,7 @@ def drop.of(+bs: C.Bs(), +h: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +rs: W
   (r, (j, (f, un))) = i
   (a, b) = n
   (r, (jobs.drop(rs, bs, t, u, id, j, k, a), (F.named.keep(W.Free(S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}, l0), bs, t, Con{id, Nil{}}, u, f, k, frees.one(W.Free(S.All{Con{S.Task{None{}, h, p, es}, rs}, ss, ck}, l0), id, b)),
-    K.le.trans(Nat.add(T.Weight(d), T.Sum(u)), Nat.add(T.Weight(d), T.Sum(t)), T.Weight(most), K.le.mono(T.Weight(d), T.Sum(u), T.Sum(t), l), un))))
+    K.le.trans(Nat.add(T.Weight(d), T.Sum(u)), Nat.add(T.Weight(d), T.Sum(t)), T.Weight(C.Limit(most)), K.le.mono(T.Weight(d), T.Sum(u), T.Sum(t), l), un))))
 
 def drop(b: S.All, +lb: F.Ids(), +bs: C.Bs(), +d: Nat, +t: T.Rows(), +u: T.Rows(), +most: Nat, +id: Nat, i: Fo.Inv(bs, b, lb, d, t, most), k: T.Keep(t, Con{id, Nil{}}, u), l: T.Le(T.Sum(u), T.Sum(t)), n: T.No(W.Jobs.ids(b, lb), id)) -> Fo.Inv(bs, b, lb, d, u, most):
   match b:

@@ -108,4 +108,4 @@ def halt(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w: Nat, +l: Na
   +two = N.Prog.two(g)
   +a = Busy(c, es, rest, ss, ck)
   +b = Busy(c, Nil{}, Nil{}, Nil{}, ck)
-  W.one(False{}, N.Turn{g, x, s, r0, e, w}, a, r, bs, b, r, bs, ((Inl{{==}}, ({==}, ({==}, Inr{({==}, Unit{})}))), ((({==}, (Unit{}, ({==}, ({==}, {==})))), Unit{}), ({==}, (before(two, c, es, rest, ss, ck, bs), ({==}, after(two, c, es, rest, ss, ck, r, bs, lanes(c, es, rest, ss, ck, o))))))))
+  W.one(False{}, N.Turn{g, x, s, r0, e, w}, a, r, bs, b, r, bs, ((Inl{{==}}, ({==}, ({==}, Inr{({==}, Inl{(K.le.refl(W.Call.passes(c)), Unit{})})}))), ((({==}, (Unit{}, ({==}, ({==}, {==})))), Unit{}), ({==}, (before(two, c, es, rest, ss, ck, bs), ({==}, after(two, c, es, rest, ss, ck, r, bs, lanes(c, es, rest, ss, ck, o))))))))

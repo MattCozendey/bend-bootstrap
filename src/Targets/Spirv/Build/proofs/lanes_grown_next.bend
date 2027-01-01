@@ -1,7 +1,7 @@
 # What a lane did, when its next call begins and it may show its calls there
 # ==========================================================================
 #
-# LEMMA next: as `next` of ./lanes_went_next.bend, for any more offers (Grown of ./lanes_grown.bend), when the task did one step of Flow or more. LEMMA behind: the same behind something else that the lane did before in this turn. LEMMA gone: on
+# LEMMA next: as `next` of ./lanes_went_next.bend, for any more offers (Grown of ./lanes_grown.bend). LEMMA behind: the same behind something else that the lane did before in this turn. LEMMA gone: on
 # the way back to a checkpoint the tasks of the others count no more, so new offers change nothing.
 
 import Base
@@ -9,6 +9,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ./lanes_state.bend as S
@@ -158,24 +159,41 @@ def hands(xs: W.Tasks(), +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es()
 # One step
 # --------
 
-# the task went on by flow, and has the offers ds too. v: the words before, z: those after
+# by steps of Flow, or the call c goes over into e
+def How(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat) -> Data:
+  Gc.Alt(Gc.And(Gc.Le(1n, n), {W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}), Gc.And({n == 0n : Nat}, Th.Goes.over(c, e)))
+
+# the task went on, and has the offers ds too. v: the words before, z: those after
 def Did(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +fs: Es(), +n: Nat) -> Data:
-  Gc.And(Gc.Le(1n, n), Gc.And({W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}, Gc.And(W.Point.went(own, bl, S.Point.call{c}, S.Point.call{e}, n), W.Task.new(bl, Nx.Runs(l, own, e, fs)))))
+  Gc.And(How(bl, c, e, n), Gc.And(W.Point.went(own, bl, S.Point.call{c}, S.Point.call{e}, n), W.Task.new(bl, Nx.Runs(l, own, e, fs))))
 
 def task(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +fs: Es(), +n: Nat, +hs: W.Nats(), +hs1: W.Nats(), h: Did(bl, l, own, c, e, fs, n)) -> W.Task.went(bl, hs, hs1, Nx.Runs(l, own, c, es), Nx.Runs(l, own, e, fs), n):
   match h:
-    case Tuple{a, Tuple{_, Tuple{p, t}}}:
+    case Tuple{Inl{Tuple{a, _}}, Tuple{p, t}}:
       ({==}, (p, Inl{(a, t)}))
+    case Tuple{Inr{Tuple{z, o}}, Tuple{p, t}}:
+      ({==}, (p, Inr{(z, Inr{(Nx.over(c, e, o), t)})}))
 
-def pos(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +fs: Es(), +n: Nat, h: Did(bl, l, own, c, e, fs, n)) -> Gc.Le(1n, n):
+def less(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat, h: How(bl, c, e, n)) -> Nx.Less(n, c, e):
   match h:
-    case Tuple{a, _}:
-      a
+    case Inl{Tuple{a, _}}:
+      Inl{a}
+    case Inr{Tuple{_, o}}:
+      Inr{Nx.over(c, e, o)}
 
-def lives(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +fs: Es(), +n: Nat, h: Did(bl, l, own, c, e, fs, n)) -> {W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}:
+def not.done(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat, h: How(bl, c, e, n)) -> Gc.Alt({n == 0n : Nat}, {W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}):
   match h:
-    case Tuple{_, Tuple{d, _}}:
-      d
+    case Inl{Tuple{_, d}}:
+      Inr{d}
+    case Inr{Tuple{z, _}}:
+      Inl{z}
+
+def live(+bl: S.Blocks(), +c: Ss.Call, +e: Ss.Call, +n: Nat, h: How(bl, c, e, n)) -> {W.Point.live(S.Point.call{c}) == 1n : Nat}:
+  match h:
+    case Inl{Tuple{_, d}}:
+      Nx.begun(c, bl, d)
+    case Inr{Tuple{_, o}}:
+      Nx.begun.over(c, e, o)
 
 # The words
 # ---------
@@ -224,11 +242,24 @@ def More(+bl: S.Blocks(), +two: Nat, +a: S.All, +r: Nat, +v: Mm.Buffers, +b: S.A
 def Moves(+bl: S.Blocks(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +v: Mm.Buffers, +b: S.All, +q: Nat, +z: Mm.Buffers) -> Data:
   Gc.Alt(Gc.Le(1n, n), W.Lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z)))
 
+def idle.after(+two: Nat, +b: S.All, +q: Nat, +v: Mm.Buffers, +z: Mm.Buffers, e: Gw.Num(two, v, z, G.At.idle())) -> {W.After(two, b, q, v) == W.After(two, b, q, z) : W.Nats()}:
+  Equal.cong(Nat, W.Nats(), x => Sl.After(b, q, x), W.At(two, v, G.At.idle()), W.At(two, z, G.At.idle()), e)
+
+def main.moves(+bl: S.Blocks(), +two: Nat, +n: Nat, +c: Ss.Call, +e: Ss.Call, +es: Es(), +ds: Es(), +ys: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +r: Nat, +q: Nat, +v: Mm.Buffers, +z: Mm.Buffers, h: Nx.Less(n, c, e),
+  ep: {W.Place(two, Nx.Main(e, es, ys, ss, ck), v) == W.Place(two, Nx.Main(e, es, ys, ss, ck), z) : W.Nats()}, ei: Gw.Num(two, v, z, G.At.idle())) -> Moves(bl, two, n, Nx.Main(c, es, ys, ss, ck), r, v, Nx.Main(e, Add(es, ds), ys, ss, ck), q, z):
+  match h:
+    case Inl{l}:
+      Inl{l}
+    case Inr{p}:
+      +a = {Nx.Main(c, es, ys, ss, ck) : S.All}
+      +b = {Nx.Main(e, Add(es, ds), ys, ss, ck) : S.All}
+      Inr{Sl.lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z), ep, Inr{(%idle.after(two, b, q, v, z, ei) : W.Lex(W.After(two, a, r, v), _, W.No()); Inr{({==}, Inl{p})})})}
+
 def main(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +w: Nat, +n: Nat, +c: Ss.Call, +e: Ss.Call, +es: Es(), +ds: Es(), +ys: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +r: Nat, +q: Nat, +v: Mm.Buffers, +z: Mm.Buffers, o: S.All.once(Nx.All(Nil{}, Nx.Runs(0n, None{}, e, Add(es, ds)), ys, ss, ck)),
   +h: Did(N.Prog.blocks(g), 0n, None{}, c, e, Add(es, ds), n), k: Words(N.Prog.two(g), Nx.All(Nil{}, Nx.Runs(0n, None{}, e, es), ys, ss, ck), v, z)) ->
   W.Went(N.Turn{g, x, s, r0, e0, w}, 0n, Nx.All(Nil{}, Nx.Runs(0n, None{}, c, es), ys, ss, ck), r, v, Nx.All(Nil{}, Nx.Runs(0n, None{}, e, Add(es, ds)), ys, ss, ck), q, z):
   match k:
-    case Tuple{Tuple{eb, _}, Tuple{_, lo}}:
+    case Tuple{Tuple{eb, ep}, Tuple{ei, lo}}:
       +a = {Nx.All(Nil{}, Nx.Runs(0n, None{}, c, es), ys, ss, ck) : S.All}
       +m = {Nx.All(Nil{}, Nx.Runs(0n, None{}, e, es), ys, ss, ck) : S.All}
       +b = {Nx.All(Nil{}, Nx.Runs(0n, None{}, e, Add(es, ds)), ys, ss, ck) : S.All}
@@ -237,12 +268,12 @@ def main(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +w: Nat, +n: N
       +hs = {W.Had(a, W.Lost(a, v)) : W.Nats()}
       +hs1 = {W.Had(b, W.Lost(b, z)) : W.Nats()}
       +gr = {trans(hs, W.Had(m, W.Lost(m, v)), hs1, Nx.grown(Nil{}, 0n, None{}, c, e, es, ys, ss, ck, v), had(Nil{}, 0n, None{}, e, es, ds, ys, ss, ck, v, z, lo)) : St.Grown(hs, hs1)}
-      +d = {lives(bl, 0n, None{}, c, e, Add(es, ds), n, h) : {W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}}
-      St.forth(g, x, s, r0, e0, w, n, a, r, v, b, q, z, (Inr{d}, task(bl, 0n, None{}, c, e, es, Add(es, ds), n, hs, hs1, h)), o,
+      +how = {K.p2.fst(How(bl, c, e, n), Gc.And(W.Point.went(None{}, bl, S.Point.call{c}, S.Point.call{e}, n), W.Task.new(bl, Nx.Runs(0n, None{}, e, Add(es, ds)))), h) : How(bl, c, e, n)}
+      St.forth(g, x, s, r0, e0, w, n, a, r, v, b, q, z, (not.done(bl, c, e, n, how), task(bl, 0n, None{}, c, e, es, Add(es, ds), n, hs, hs1, h)), o,
         St.stay(ys, bl, ys, W.Free(a, W.Lost(a, v)), hs, hs1, St.among.all(ys), gr),
         (%before(Nil{}, two, 0n, None{}, e, es, Add(es, ds), ys, ss, ck, z) : W.Lex(W.Before(two, a, v), _, Moves(bl, two, n, a, r, v, b, q, z));
           (%eb : W.Lex(W.Before(two, a, v), _, Moves(bl, two, n, a, r, v, b, q, z));
-            Nx.before(bl, two, 0n, None{}, c, e, es, ys, ss, ck, v, Nx.begun(c, bl, d), Moves(bl, two, n, a, r, v, b, q, z), Inl{pos(bl, 0n, None{}, c, e, Add(es, ds), n, h)}))))
+            Nx.before(bl, two, 0n, None{}, c, e, es, ys, ss, ck, v, live(bl, c, e, n, how), Moves(bl, two, n, a, r, v, b, q, z), main.moves(bl, two, n, c, e, es, ds, ys, ss, ck, r, q, v, z, less(bl, c, e, n, how), ep, ei)))))
 
 def same.before(+t: S.Task, +xs: W.Tasks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +fs: Es(), +ys: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +two: Nat, +v: Mm.Buffers, +z: Mm.Buffers,
   eb: {W.Before(two, Nx.Job(t, xs, l, own, e, es, ys, ss, ck), v) == W.Before(two, Nx.Job(t, xs, l, own, e, es, ys, ss, ck), z) : W.Nats()}) -> {W.Before(two, Nx.Job(t, xs, l, own, c, es, ys, ss, ck), v) == W.Before(two, Nx.Job(t, xs, l, own, e, fs, ys, ss, ck), z) : W.Nats()}:
@@ -258,11 +289,35 @@ def same.place(+t: S.Task, +xs: W.Tasks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: 
   Equal.trans(W.Nats(), W.Place(two, a, v), W.Place(two, m, v), W.Place(two, Nx.Job(t, xs, l, own, e, fs, ys, ss, ck), z), Nx.job.place(t, Nx.At(xs, Nx.Runs(l, own, c, es), ys), Nx.At(xs, Nx.Runs(l, own, e, es), ys), ss, ck, two, v),
     Equal.trans(W.Nats(), W.Place(two, m, v), W.Place(two, m, z), W.Place(two, Nx.Job(t, xs, l, own, e, fs, ys, ss, ck), z), eb, place(Con{t, xs}, two, l, own, e, es, fs, ys, ss, ck, z)))
 
+# the job of the first lane did a step, or its call has fewer goes left
+def job.more(+bl: S.Blocks(), +two: Nat, +n: Nat, +t: S.Task, +xs: W.Tasks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +fs: Es(), +ys: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +r: Nat, +q: Nat, +v: Mm.Buffers, +z: Mm.Buffers,
+  w: W.Task.went(bl, W.Had(Nx.Job(t, xs, 0n, own, c, es, ys, ss, ck), W.Lost(Nx.Job(t, xs, 0n, own, c, es, ys, ss, ck), v)), W.Had(Nx.Job(t, xs, 0n, own, e, fs, ys, ss, ck), W.Lost(Nx.Job(t, xs, 0n, own, e, fs, ys, ss, ck), z)), Nx.Runs(0n, own, c, es), Nx.Runs(0n, own, e, fs), n),
+  +oa: Nx.Lanes(Con{t, xs}, own, c, es, ys), +ob: Nx.Lanes(Con{t, xs}, own, e, fs, ys), h: Nx.Less(n, c, e), ei: Gw.Num(two, v, z, G.At.idle())) -> More(bl, two, Nx.Job(t, xs, 0n, own, c, es, ys, ss, ck), r, v, Nx.Job(t, xs, 0n, own, e, fs, ys, ss, ck), q, z):
+  match h:
+    case Inl{l}:
+      Inl{Inr{(Nx.Runs(0n, own, c, es), (Nx.Runs(0n, own, e, fs), (n, (l, ((Inl{St.task.right(xs, Con{Nx.Runs(0n, own, c, es), ys}, Nx.Runs(0n, own, c, es), Inl{{==}})}, St.task.right(xs, Con{Nx.Runs(0n, own, e, fs), ys}, Nx.Runs(0n, own, e, fs), Inl{{==}})), w)))))}}
+    case Inr{p}:
+      +i = {W.At(two, v, G.At.idle()) : Nat}
+      +ta = {Nx.At(xs, Nx.Runs(0n, own, c, es), ys) : W.Tasks()}
+      +tb = {Nx.At(xs, Nx.Runs(0n, own, e, fs), ys) : W.Tasks()}
+      Inr{(%idle.after(two, Nx.Job(t, xs, 0n, own, e, fs, ys, ss, ck), q, v, z, ei) : W.Lex(W.After(two, Nx.Job(t, xs, 0n, own, c, es, ys, ss, ck), r, v), _, W.No());
+        Nx.job.after(W.Hands(ta, i), W.Hands(tb, i), W.Passes(Con{t, ta}), W.Passes(Con{t, tb}), c, e, r, q, p,
+        Nx.two.of({W.Hands(ta, i) == W.Hand.number(S.Hand.runs{0n}, W.Point.is_new(S.Point.call{c})) : Nat}, {W.Passes(ta) == W.Call.passes(c) : Nat}, {W.Hands(Con{t, ta}, i) == W.Hand.number(S.Hand.runs{0n}, W.Point.is_new(S.Point.call{c})) : Nat}, {W.Passes(Con{t, ta}) == W.Call.passes(c) : Nat}, Nx.both(xs, own, c, es, ys, i, Nx.lanes.rest(t, ta, oa)), Nx.both(Con{t, xs}, own, c, es, ys, i, oa)),
+        Nx.two.of({W.Hands(tb, i) == W.Hand.number(S.Hand.runs{0n}, W.Point.is_new(S.Point.call{e})) : Nat}, {W.Passes(tb) == W.Call.passes(e) : Nat}, {W.Hands(Con{t, tb}, i) == W.Hand.number(S.Hand.runs{0n}, W.Point.is_new(S.Point.call{e})) : Nat}, {W.Passes(Con{t, tb}) == W.Call.passes(e) : Nat}, Nx.both(xs, own, e, fs, ys, i, Nx.lanes.rest(t, tb, ob)), Nx.both(Con{t, xs}, own, e, fs, ys, i, ob))))}
+
+# the lanes do not change with the offers
+def lanes.same(xs: W.Tasks(), +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es(), +fs: Es(), +ys: W.Tasks()) -> {S.Tasks.lanes(Nx.At(xs, Nx.Runs(l, own, e, fs), ys)) == S.Tasks.lanes(Nx.At(xs, Nx.Runs(l, own, e, es), ys)) : W.Nats()}:
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{S.Task{_, +h, _, _}, +rest}:
+      Equal.cong(W.Nats(), W.Nats(), z => List.append(&2, Nat, S.Hand.lane(h), z), S.Tasks.lanes(Nx.At(rest, Nx.Runs(l, own, e, fs), ys)), S.Tasks.lanes(Nx.At(rest, Nx.Runs(l, own, e, es), ys)), lanes.same(rest, l, own, e, es, fs, ys))
+
 def first(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +w: Nat, +n: Nat, +t: S.Task, +xs: W.Tasks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +ds: Es(), +ys: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +r: Nat, +q: Nat, +v: Mm.Buffers, +z: Mm.Buffers,
-  o: S.All.once(Nx.Job(t, xs, 0n, own, e, Add(es, ds), ys, ss, ck)), +h: Did(N.Prog.blocks(g), 0n, own, c, e, Add(es, ds), n), k: Words(N.Prog.two(g), Nx.Job(t, xs, 0n, own, e, es, ys, ss, ck), v, z)) ->
+  +o: S.All.once(Nx.Job(t, xs, 0n, own, e, Add(es, ds), ys, ss, ck)), +h: Did(N.Prog.blocks(g), 0n, own, c, e, Add(es, ds), n), k: Words(N.Prog.two(g), Nx.Job(t, xs, 0n, own, e, es, ys, ss, ck), v, z)) ->
   W.Went(N.Turn{g, x, s, r0, e0, w}, 0n, Nx.Job(t, xs, 0n, own, c, es, ys, ss, ck), r, v, Nx.Job(t, xs, 0n, own, e, Add(es, ds), ys, ss, ck), q, z):
   match k:
-    case Tuple{Tuple{eb, ep}, Tuple{_, lo}}:
+    case Tuple{Tuple{eb, ep}, Tuple{ei, lo}}:
       +a = {Nx.Job(t, xs, 0n, own, c, es, ys, ss, ck) : S.All}
       +m = {Nx.Job(t, xs, 0n, own, e, es, ys, ss, ck) : S.All}
       +b = {Nx.Job(t, xs, 0n, own, e, Add(es, ds), ys, ss, ck) : S.All}
@@ -274,10 +329,13 @@ def first(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +w: Nat, +n: 
       +tb = {Nx.Runs(0n, own, e, Add(es, ds)) : S.Task}
       +gr = {trans(hs, W.Had(m, W.Lost(m, v)), hs1, Nx.grown(Con{t, xs}, 0n, own, c, e, es, ys, ss, ck, v), had(Con{t, xs}, 0n, own, e, es, ds, ys, ss, ck, v, z, lo)) : St.Grown(hs, hs1)}
       +tw = {task(bl, 0n, own, c, e, es, Add(es, ds), n, hs, hs1, h) : W.Task.went(bl, hs, hs1, ta, tb, n)}
+      +ob = {Nx.lanes.of(b, o) : Nx.Lanes(Con{t, xs}, own, e, Add(es, ds), ys)}
+      +oe = {(%lanes.same(Con{t, xs}, 0n, own, e, es, Add(es, ds), ys) : S.Yes(S.Nats.once(_)); ob) : Nx.Lanes(Con{t, xs}, own, e, es, ys)}
+      +oa = {(%Nx.lanes.same(Con{t, xs}, 0n, own, c, e, es, ys) : S.Yes(S.Nats.once(_)); oe) : Nx.Lanes(Con{t, xs}, own, c, es, ys)}
       St.forth(g, x, s, r0, e0, w, 0n, a, r, v, b, q, z, St.root.stays(N.All.tasks(a), N.All.tasks(b), bl, hs, hs1, {==}, gr), o, St.changed(xs, ta, tb, ys, n, bl, W.Free(a, W.Lost(a, v)), hs, hs1, tw, gr),
         Sl.lex(W.Before(two, a, v), W.Before(two, b, z), Gc.Alt(Gc.Le(1n, 0n), W.Lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z))), same.before(t, xs, 0n, own, c, e, es, Add(es, ds), ys, ss, ck, two, v, z, eb),
           Inr{Sl.lex(W.Place(two, a, v), W.Place(two, b, z), More(bl, two, a, r, v, b, q, z), same.place(t, xs, 0n, own, c, e, es, Add(es, ds), ys, ss, ck, two, v, z, ep),
-            Inl{Inr{(ta, (tb, (n, (pos(bl, 0n, own, c, e, Add(es, ds), n, h), ((Inl{St.task.right(xs, Con{ta, ys}, ta, Inl{{==}})}, St.task.right(xs, Con{tb, ys}, tb, Inl{{==}})), tw)))))}})}))
+            job.more(bl, two, n, t, xs, own, c, e, es, Add(es, ds), ys, ss, ck, r, q, v, z, tw, oa, ob, less(bl, c, e, n, K.p2.fst(How(bl, c, e, n), Gc.And(W.Point.went(own, bl, S.Point.call{c}, S.Point.call{e}, n), W.Task.new(bl, tb)), h)), ei))}))
 
 def after(+t: S.Task, +xs: W.Tasks(), +m: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +fs: Es(), +ys: W.Tasks(), +r: Nat, +i: Nat, +j: Nat, ei: {i == j : Nat}) ->
   {[W.Hands(Nx.At(xs, Nx.Runs(1n+m, own, c, es), ys), i), W.Passes(Con{t, Nx.At(xs, Nx.Runs(1n+m, own, c, es), ys)}), r] == [W.Hands(Nx.At(xs, Nx.Runs(1n+m, own, e, fs), ys), j), W.Passes(Con{t, Nx.At(xs, Nx.Runs(1n+m, own, e, fs), ys)}), r] : W.Nats()}:
@@ -431,14 +489,14 @@ def ground(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: Sl.Same(two, v, u)) -> 
 # WHAT THE LANE DID, WITH MORE OFFERS
 # -----------------------------------
 
-# the task did a step of Flow, and is at the call e
+# the task went on, and is at the call e
 def Stepped(+bl: S.Blocks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +n: Nat) -> Data:
-  Gc.And(Gc.Le(1n, n), Gc.And({W.Step.is_done(Ss.Call.step(bl, c)) == False{} : Bool}, Gc.And(W.Point.went(own, bl, S.Point.call{c}, S.Point.call{e}, n), W.Point.begun(own, S.Point.call{e}))))
+  Gc.And(How(bl, c, e, n), Gc.And(W.Point.went(own, bl, S.Point.call{c}, S.Point.call{e}, n), W.Point.begun(own, S.Point.call{e})))
 
 def stepped(+bl: S.Blocks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +fs: Es(), +n: Nat, h: Stepped(bl, own, c, e, n), k: Gw.Task.fits(bl, Nx.Runs(l, own, e, fs))) -> Did(bl, l, own, c, e, fs, n):
   match h k:
-    case Tuple{a, Tuple{d, Tuple{p, b}}} Tuple{m, o}:
-      (a, (d, (p, (b, (m, o)))))
+    case Tuple{d, Tuple{p, b}} Tuple{m, o}:
+      (d, (p, (b, (m, o))))
 
 # the turn left all that counts (Same of ./lanes_went_still.bend) from v to u
 def words(+two: Nat, +b: S.All, +v: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +m: Sl.Same(two, v, u), sh: Sl.Keeps(two, v, u, G.At.short()), k: Gw.Kept(two, b, u, z)) -> Words(two, b, v, z):
