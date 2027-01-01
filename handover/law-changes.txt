@@ -867,6 +867,30 @@ R. THE PASSES BETWEEN TWO STATES OF A LANE (src/Targets/Spirv/Build/proofs, proo
     LEMMA turns of lanes_lane_proof.bend: these passes are passes (L.Passes).
 X11 lanes_x2.bend, X.Work: before a dispatch (said = True) the state also says how it came (X.Heard): the buffers that the last dispatch left, with the same S.All, and the answer of the host to them. Why: with a free driver a dispatch must not end with the status 5. The walk of the first lane keeps the answers of the host, and nothing said that a "no" of a free driver means more than the most pages. L.Answer is now X.Given, L.Turn.s is X.Turn.s.
 X12 lanes_x2_laws.bend, Memory.law (new): with a free driver no dispatch ends with the status 5. Works.law needs it: X.Asked.by lets the status 5 stand only for a driver that is not free, and nothing below said so. It was a part of Works.law before, without a name. Works.law follows from it and Turns.law of lanes_x2_down.bend (the laws of the lanes).
+X13 THE PROGRAM CHANGES, one word (Top in src/Targets/Spirv/Machine/group.bend), and the state of the lanes with it (src/Targets/Spirv/Build/proofs). Nothing in frozen/.
+    The word   The last word of the room of the watched frames (w+958, the cap) says how many fewer than 64 roots a collection of the lane keeps. Top writes it at the start of each dispatch.
+    Program    old  0 in the modes many and stop, and for a helper; else 24
+               new  0 in the mode new too.
+    Why        The state must know this word at each place of a walk, as Collect.code loads it in a turn of its own. The old text allowed two numbers in the mode new: the one that the call left, and 24 from the next dispatch on. Counterexample to
+               Turn.law of plain (and to Goes.law of lanes_inside_ahead.bend): a collection is under way when a dispatch ends, and the next dispatch changes the word; the walk from the call loads the one, and the lane loads the other.
+    Cost       None: in the mode new the lane watches no frame (the links 20, 21, 44 and 45 are 0, N.New.now). The cap bounds the watched frames only, so a collection there keeps the same roots with 0 and with 24.
+               The mode leaves new only in Learn.end, which is at a jump with a frame that is no jump of a collection.
+    State  a) Se.Cap.of, Cap.at, Cap.now of lanes_sees.bend (new): the word in the buffers of now is the number of the mode of now, and 0 for a helper. MORE IS SAID by: Se.Lane.held, and with it N.Lane.goes; L.At.start; Comes of lanes_joins_law.bend (at v0);
+              the laws of lanes_next_*.bend (the premise cp) and lanes_shows_*.bend (the premise cm).
+           b) N.Notes.kept: LESS IS ALLOWED. Its second side is gone (any number up to 24 in this word). By a) a dispatch writes what is there.
+           c) N.Spare.kept and N.Check.told take the mode: without a checkpoint the word in the memory is 0 in the mode new, and 24 in the modes none, off and asked. Before: always 24, which is false in the mode new now. With it the first image
+              (word 0, mode new) needs no premise of its own.
+           d) B.Arrives and Ca.Space (lanes_boots.bend, lanes_solo_call.bend) say B.Spare.at in place of N.Spare.kept: the mode, c) for the memory, and the word in the buffers. Ca.Space speaks of the buffers of the call.
+           e) B.Memory.words, B.Memory.near (so B.Near and So.Near): the one word that the start of a dispatch may change gets the number of the mode, and not 24. Rod.Step says that the word of the mode stays.
+           f) Bs.Watched: the word that the first pass leaves is the number of its mode.
+           g) Ca.Stays, so Ca.Next.law (open): MORE IS ASKED. A turn that stays in the call leaves the word of the cap as it was. Who gives it: the turns of the first module, where only Watch.most loads it, and no turn stores it. OPEN.
+              `at` of lanes_solo_next.bend takes B.Spare.at for the buffers behind the turn (sq).
+           h) THE RULE OF A LANE (Gv9.rule of src/Compiler/Runtime/proofs/wide_seen.bend, with Wd of src/Targets/Spirv/Build/proofs/kept_here.bend): MORE IS SAID of each run from a call to the next one, so of Kr.Rule too.
+              old  a run may load and store each word of the watched frames
+              new  it may load each, and store each but the last one (w+959 in the numbers of the collector, the word of the cap)
+              Who gives it: the collector as it was; only its keep.exp (seen_col/plain_lane_code.bend, seen_far/plain_lane_code.bend) reads this word. Ck.Rule itself is as before: the word is in its seen words, and in its shut ones.
+              LEMMA stays of lanes_cap_stays.bend: so a turn of such a walk leaves the word as it was. That is the fact that g) asks.
+    Ro.Kept of lanes_real_offer.bend is 0 now (mode many), and so are the images of lanes_arrives_real.bend (mode new). lanes_home_real.bend has 24 (mode off).
 X14 N.Unread of lanes_now.bend (proofs only; part of the state, nothing in frozen/): MORE IS SAID.
     new  when an answer of the host waits for the program, no other question is there (N.Unasked): the status is 0, or that of the walk
     Why  The first lane also asks for pages of its own, after its turns (Owner.end). Its request writes the words 3 and 4. Were an answer waiting there that no turn has read, the host would put the answer to this request in its place, and the walk of the program would show an answer that its question cannot have. So Works.host.law (X2) did not follow from the state. The program never does it: each dispatch of a lane that works has one turn at least, and that turn reads the answer. Ended.Answer already had this premise (no answer waits, or the words stay); now these words have the status with them.

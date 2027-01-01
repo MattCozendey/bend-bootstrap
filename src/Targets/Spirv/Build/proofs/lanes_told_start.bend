@@ -137,8 +137,8 @@ def sees(+l: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s:
 def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +z: R.Sim(N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, v)) ->
   Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, u):
   match g h:
-    case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, se}}, Tuple{call, Tuple{me, Tuple{nf, w}}}}:
-      ((sn, (R.stands(x, two, v, u, z, c), sees(l, two, t, v, u, z, se))), (call, (me, (nf, R.task.words(own, e, k, es, xs, Nil{}, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, z, w)))))
+    case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, se}}, Tuple{call, Tuple{Tuple{me, cp}, Tuple{nf, w}}}}:
+      ((sn, (R.stands(x, two, v, u, z, c), sees(l, two, t, v, u, z, se))), (call, ((me, R.cap(l, two, s, v, u, z, cp)), (nf, R.task.words(own, e, k, es, xs, Nil{}, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, z, w)))))
 
 # LEMMA
 def on(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +v: Mm.Buffers, +u: Mm.Buffers, +z: R.Sim(N.Prog.two(g), v, u), h: Vi.On(g, ep, said, cs, l, own, e, es, v)) -> Vi.On(g, ep, said, cs, l, own, e, es, u):

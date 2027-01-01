@@ -41,7 +41,7 @@ def Place(+k: U32) -> Sh.Exp:
   Ma.Sub(First(), G.K(k))
 
 def Keeps() -> Sh.Exp:
-  G.Pick(Ma.Join(G.V(G.Me()), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), Ma.Eq(G.V(G.Mode()), G.K(G.Mode.stop())))), G.K(0), G.K(24))
+  G.Pick(Ma.Join(G.V(G.Me()), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.stop())), Ma.Eq(G.V(G.Mode()), G.K(G.Mode.new()))))), G.K(0), G.K(24))
 
 def Clip(+i: U32) -> Sh.Exp:
   G.Pick(Ma.Lt(G.V(G.Ent()), G.V(i)), G.V(G.Ent()), G.V(i))
