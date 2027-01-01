@@ -1159,3 +1159,16 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
          the old text holds.
     Why  The program is right: the lane takes its last entry away in its next turn, and for that it needs the bit. So the mend is in the code that only the proofs have. Nobody may say anything of the real word 103 from this state; only the lane reads it.
     LEMMA cuts of lanes_back_cut.bend: the save runs to such an end.
+ X22 A CHANGE OF THE PROGRAM: Arrays of src/Targets/Spirv/Machine/group.bend, what a lent lane reads of the first 64 words of the buffer 2 (the main agent said yes to it). No frozen law changed.
+    old  each lent lane (a helper, and the first lane away from its place) gets 0 for a word below 64, but for the word 2
+    new  only a helper (Me is not 0) gets 0. The first lane away from its place reads the real word of its program
+    Why  The turn of the first lane away from its place has to be the turn of the one lane that Turn.law compares it with, and that lane reads the real words. The state says only that the word 0 is 0. Counterexample: the word 4 of the buffer 2 is 5 and the word 0
+         is 0. Rt.tidy reads 5 in the walk and 0 in the lane, so the two differ in a variable. Goes.law for the kind arrays is false with the old text.
+    Same A lent lane still gives up at the word 2, at each word from 64 on, and at each flat_set, so nobody writes the buffer 2 while lanes work. The code of a lane that is not lent is word for word as it was.
+    Cost one test more, and only for a lent lane at such a read. The module of the lanes is a little longer: its ids end at 21351 (they ended at 21303; group_valid.bend, group_sound.bend).
+    Proofs Heads, Arrays.real and heads.none of group_turn.bend; Header, Helper and get of lanes_inside_mute.bend; Seen and Blank of lanes_inside_ahead.bend (inner, open texts: a turn reads made-up zeros only for a helper); blank of lanes_inside_turned.bend.
+    The machine shader is in the compiler, so all of bin/ has to be made again (handover/binaries.txt).
+
+ F9 The counts of the lane shader, src/Targets/Spirv/Machine/proofs/took_cut.bend and took_real.bend (closed numbers, inner; not from X22: they were refused on 7ec10b280 too, after an earlier change of the program).
+    Each of the four pieces has 4 steps more: bd.top 120 (116), bd.decide 2527 (2523), bd.walk 445 (441), bd.ready 1095 (1091). So a turn has at most 5886 (5882), and the weights Real are 812, 2548, 5895, 1095 (812, 2544, 5891, 1091).
+    What rests on them did not change its text: the bound 81921 of group_long.bend still holds.

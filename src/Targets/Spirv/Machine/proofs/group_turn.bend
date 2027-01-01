@@ -78,8 +78,16 @@ def Goto.also() -> Sh.Exp:
 def Mine.test() -> Sh.Exp:
   Ma.And(Ma.Ne(Ma.V(G.Me()), Ma.K(0)), Ma.Ge(Ma.Sub(Ma.X(), Ma.V(G.Lo())), Ma.Shl(Ma.V(G.Piece()), 16)))
 
+# what a lane that is lent does for one of these words: 0 for a helper
+def Heads(+c: Sh.Code) -> Sh.Code:
+  Sh.Code.if{Ma.V(G.Me()), Ma.Both(Ma.K(0), Ma.K(0)), c, Ma.End()}
+
 def Arrays.test() -> Sh.Exp:
   Ma.And(Ma.Ne(G.Lent(), Ma.K(0)), Ma.And(Ma.Lt(Ma.X(), Ma.K(64)), Ma.Ne(Ma.X(), Ma.K(8))))
+
+# the lane is the first one, away from its place: it reads the words of the arrays that are there
+def Arrays.real(+us: Vars(), +v: Mm.Buffers) -> Data:
+  Sigma<&2, &2, U32, z => K.P2(K.P2(R.Is(Arrays.test(), us, v, z), {U32.is_ne(z, 0) == True{} : Bool}), Zero(Ma.V(G.Me()), us, v))>
 
 # whether the first lane has a checkpoint
 def Ground.test() -> Sh.Exp:
@@ -122,7 +130,7 @@ def Op.quiet(o: Ma.Op, +us: Vars(), +v: Mm.Buffers, +ws: Vars(), +u: Mm.Buffers)
     case Ma.Op.put{}:
       Zero(Mine.test(), us, v)
     case Ma.Op.flat_get{}:
-      K.P2(Zero(Arrays.test(), us, v), Zero(G.Lent(), us, v))
+      Either<&2, &2, K.P2(Zero(Arrays.test(), us, v), Zero(G.Lent(), us, v)), Arrays.real(us, v)>
     case Ma.Op.flat_set{}:
       Zero(G.Lent(), us, v)
     case Ma.Op.host{}:
@@ -592,8 +600,12 @@ def op(o: Ma.Op, +k: U32, +i: U32, +vs: Vars(), +more: Vars(), +v: Mm.Buffers, +
       wide.run(Ma.Op.code(Ma.Op.load{}), k, i, vs, more, v, ws, u, {==}, full, run)
     case Ma.Op.byte{} z:
       wide.run(Ma.Op.code(Ma.Op.byte{}), k, i, vs, more, v, ws, u, {==}, full, run)
-    case Ma.Op.flat_get{} Tuple{z1, z2}:
-      skip(Arrays.test(), Ma.Both(Ma.K(0), Ma.K(0)), G.Alone(Ma.Op.code(Ma.Op.flat_get{})), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z1, skip(G.Lent(), G.GiveUp(), Ma.Op.code(Ma.Op.flat_get{}), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z2, wide.run(Ma.Op.code(Ma.Op.flat_get{}), k, i, vs, more, v, ws, u, {==}, full, run)))
+    case Ma.Op.flat_get{} Inl{Tuple{z1, z2}}:
+      skip(Arrays.test(), Heads(Ma.Op.code(Ma.Op.flat_get{})), G.Alone(Ma.Op.code(Ma.Op.flat_get{})), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z1, skip(G.Lent(), G.GiveUp(), Ma.Op.code(Ma.Op.flat_get{}), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, z2, wide.run(Ma.Op.code(Ma.Op.flat_get{}), k, i, vs, more, v, ws, u, {==}, full, run)))
+    case Ma.Op.flat_get{} Inr{Tuple{+z, Tuple{Tuple{+a, +n}, m}}}:
+      R.if.yes(q => {q == Some{Me.St{Lane.vars(ws, more), u}} : R.End()}, Arrays.test(), Heads(Ma.Op.code(Ma.Op.flat_get{})), G.Alone(Ma.Op.code(Ma.Op.flat_get{})), Ma.End(), k, i, Lane.vars(vs, more), v, z, a, n,
+        R.then(q => {q == Some{Me.St{Lane.vars(ws, more), u}} : R.End()}, R.Run(Heads(Ma.Op.code(Ma.Op.flat_get{})), k, i, Lane.vars(vs, more), v), Ma.End(), k, i, Lane.vars(ws, more), u,
+          skip(Ma.V(G.Me()), Ma.Both(Ma.K(0), Ma.K(0)), Ma.Op.code(Ma.Op.flat_get{}), k, i, Lane.vars(vs, more), v, Lane.vars(ws, more), u, m, wide.run(Ma.Op.code(Ma.Op.flat_get{}), k, i, vs, more, v, ws, u, {==}, full, run)), {==}))
     case Ma.Op.left{} z:
       wide.run(Ma.Op.code(Ma.Op.left{}), k, i, vs, more, v, ws, u, {==}, full, run)
     case Ma.Op.right{} z:
@@ -1074,14 +1086,16 @@ def mid(+vs: Vars(), +v: Mm.Buffers, +s: Me.St, run: {R.Run(Ma.Turn(), 0, 0, vs,
 #
 # This is the one operation where the two machines differ, and `turn` does not speak of it. The first 8 words of 64 bits of the arrays say where they are
 # (Compiler/Runtime/impl.bend, Arrays and Dead arrays), and each of them is 0 as long as there is no array. For a helper, flat_get gives 0 for these, and
-# reads nothing, whatever the first lane has there. So a helper goes on as the machine does with arrays that nobody used: heads.zero.
+# reads nothing, whatever the first lane has there. The first lane reads them itself, also away from its place (Arrays.real). So a helper goes on as the machine does with arrays that nobody used: heads.zero.
 
 # the variables us after two words that are 0
 def Heads.none(us: Vars()) -> Vars():
   Me.With(U32, Me.With(U32, Me.With(U32, us, Ma.RL(), 0, 0), Ma.RH(), 0, 0), Ma.Many.var(), 0, 1)
 
-def heads.none(+k: U32, +i: U32, +us: Vars(), +v: Mm.Buffers, +x: U32, h: R.Is(Arrays.test(), us, v, x), n: {U32.is_ne(x, 0) == True{} : Bool}) -> Runs(G.Group.op(Ma.Op.flat_get{}), k, i, us, v, Heads.none(us), v):
-  R.if.yes(q => {q == Some{Me.St{Heads.none(us), v}} : R.End()}, Arrays.test(), Ma.Both(Ma.K(0), Ma.K(0)), G.Alone(Ma.Op.code(Ma.Op.flat_get{})), Ma.End(), k, i, us, v, x, h, n, {==})
+def heads.none(+k: U32, +i: U32, +us: Vars(), +v: Mm.Buffers, +x: U32, h: R.Is(Arrays.test(), us, v, x), n: {U32.is_ne(x, 0) == True{} : Bool}, +m: U32, hm: R.Is(Ma.V(G.Me()), us, v, m), nm: {U32.is_ne(m, 0) == True{} : Bool}) -> Runs(G.Group.op(Ma.Op.flat_get{}), k, i, us, v, Heads.none(us), v):
+  R.if.yes(q => {q == Some{Me.St{Heads.none(us), v}} : R.End()}, Arrays.test(), Heads(Ma.Op.code(Ma.Op.flat_get{})), G.Alone(Ma.Op.code(Ma.Op.flat_get{})), Ma.End(), k, i, us, v, x, h, n,
+    R.then(q => {q == Some{Me.St{Heads.none(us), v}} : R.End()}, R.Run(Heads(Ma.Op.code(Ma.Op.flat_get{})), k, i, us, v), Ma.End(), k, i, Heads.none(us), v,
+      R.if.yes(q => {q == Some{Me.St{Heads.none(us), v}} : R.End()}, Ma.V(G.Me()), Ma.Both(Ma.K(0), Ma.K(0)), Ma.Op.code(Ma.Op.flat_get{}), Ma.End(), k, i, us, v, m, hm, nm, {==}), {==}))
 
 # the machine where both words are 0. at: the number of the first one, which it keeps in U for this turn only
 def heads.zero(+k: U32, +i: U32, +us: Vars(), +v: Mm.Buffers, +at: U32, a: R.Is(Ma.Shr(Ma.X(), 2), us, v, at), +j: R.Is(Ma.V(Ma.U()), Me.With(U32, us, Ma.U(), 0, at), v, at), l: {Me.Read(v, 2, at) == Some{0} : Maybe<&2, U32>}, h: {Me.Read(v, 2, U32.add(at, 1)) == Some{0} : Maybe<&2, U32>}) ->

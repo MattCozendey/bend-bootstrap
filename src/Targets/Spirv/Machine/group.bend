@@ -1097,10 +1097,10 @@ def Mine(c: Sh.Code) -> Sh.Code:
 def Alone(c: Sh.Code) -> Sh.Code:
   Sh.Code.if{Lent(), GiveUp(), c, Ma.End()}
 
-# the words of the arrays that a collection reads are 0 for a lane that does the work of an offer, which has no arrays. No collection reads the word 1, the size of
-# their memory: that comes before a request for more of it, and the lane gives up there. Else the first lane, away from its place, would count pages that its program never gets
+# the words of the arrays that a collection reads are 0 for a helper, which has no arrays. The first lane, away from its place, reads the words of its own program, and writes none. No collection reads the word 1, the size of
+# their memory: that comes before a request for more of it, and a lane that does the work of an offer gives up there. Else the first lane would count pages that its program never gets
 def Arrays(+c: Sh.Code) -> Sh.Code:
-  Sh.Code.if{Ma.And(Ma.Ne(Lent(), K(0)), Ma.And(Ma.Lt(Ma.X(), K(64)), Ma.Ne(Ma.X(), K(8)))), Ma.Both(K(0), K(0)), Alone(c), Ma.End()}
+  Sh.Code.if{Ma.And(Ma.Ne(Lent(), K(0)), Ma.And(Ma.Lt(Ma.X(), K(64)), Ma.Ne(Ma.X(), K(8)))), Sh.Code.if{V(Me()), Ma.Both(K(0), K(0)), c, Ma.End()}, Alone(c), Ma.End()}
 
 # a helper gets no more pages than it has. The first lane goes back to its checkpoint in place of an end without memory
 def Asked(+c: Sh.Code) -> Sh.Code:
