@@ -157,7 +157,7 @@ def Arrived(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers
 # PREMISE: a lane at the call c made the steps as of the state, on which the host put what a host puts (On of ./lanes_hosted.bend), and one more turn, by which it comes to the start of a function
 def First.law() -> Type:
   @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Pose -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> @+z2: S.Cpu -> @+u: Mm.Buffers ->
-    Here(g, x, l, c, z, v, cs) -> Ho.On(as, False{}, l, g, z, v, zh, vh, hh) -> Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}) -> {N.Enters(g, z2) == True{} : Bool} ->
+    Here(g, x, l, c, z, v, cs) -> Ho.On(as, False{}, l, g, z, v, zh, vh, hh) -> Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}) -> Tr.Poor(l, N.Prog.two(g), zh, vh) -> {N.Enters(g, z2) == True{} : Bool} ->
       Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))), Gc.Alt(Returned(Tr.Join(as, [Tr.Act.turn{}]), g, z, v), Arrived(g, x, l, c, z, v, cs, Tr.Join(as, [Tr.Act.turn{}]))))
 
 # a function can be used once, and the walk may go through more calls than one
@@ -175,7 +175,7 @@ def Meets(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +cs: S.Cells, +z2: S.Cpu, +
 # LAW. zh, vh, hh: where the lane is by the state, j steps after c, and the forks that it pushed since. One more turn comes to the start of a function
 def Meets.law() -> Type:
   @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Pose -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+j: Nat -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+last: Bool -> @+hh: N.Halfs() ->
-    @+u: Mm.Buffers -> @+z2: S.Cpu -> Here(g, x, l, c, z, v, cs) -> N.Since(j, l, g, z, v, zh, vh, last, hh) -> Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}) -> {N.Enters(g, z2) == True{} : Bool} -> Tr.Backs(False{}, N.Prog.two(g), zh, vh) -> Meets(g, x, l, c, cs, z2, u, hh)
+    @+u: Mm.Buffers -> @+z2: S.Cpu -> Here(g, x, l, c, z, v, cs) -> N.Since(j, l, g, z, v, zh, vh, last, hh) -> Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}) -> {N.Enters(g, z2) == True{} : Bool} -> Tr.Backs(False{}, N.Prog.two(g), zh, vh) -> Tr.Poor(l, N.Prog.two(g), zh, vh) -> Meets(g, x, l, c, cs, z2, u, hh)
 
 # Lists
 # -----
@@ -536,7 +536,7 @@ def cases(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.
     case Inr{Inr{Tuple{+bs, Tuple{+r, Tuple{+d, Tuple{+zb, Tuple{+ub, Tuple{+hb, Tuple{+j, Tuple{+lt, Tuple{tr, Tuple{+en, Tuple{+tk, nx}}}}}}}}}}}}}:
       arrived(p, g, x, l, c, z, v, cs, as, bs, r, d, zb, ub, hb, zh, vh, hh, u, z2, same.blocks(g, x, l, c, z, v, cs, he), le, on, ho, st, lt, tr, en, tk, nx, f, snoc(as, bs, r, j))
 
-def loop(p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +st: Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), +en: {N.Enters(g, z2) == True{} : Bool}, +b: Tr.Backs(False{}, N.Prog.two(g), zh, vh), fs: Firsts(p)) -> Loop(p, g, x, l, zh, vh, hh, u, z2):
+def loop(p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +st: Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), +en: {N.Enters(g, z2) == True{} : Bool}, +b: Tr.Backs(False{}, N.Prog.two(g), zh, vh), +po: Tr.Poor(l, N.Prog.two(g), zh, vh), fs: Firsts(p)) -> Loop(p, g, x, l, zh, vh, hh, u, z2):
   match p fs:
     case 0n _:
       +c => +z => +v => +cs => +as => le => he => on => K.ff(Meets(g, x, l, c, cs, z2, u, hh), le)
@@ -544,15 +544,15 @@ def loop(p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +zh: S.Cpu, +vh: Mm.Buffers, +
       +c => +z => +v => +cs => +as => +le => +he => +on =>
         (+on1 = {K.p2.fst(Tr.On(as, g, z, v, zh, vh, hh), Sy.Hosted(as, False{}, l, N.Prog.two(g), z, v), on) : Tr.On(as, g, z, v, zh, vh, hh)};
           +ho = {K.p2.snd(Tr.On(as, g, z, v, zh, vh, hh), Sy.Hosted(as, False{}, l, N.Prog.two(g), z, v), on) : Sy.Hosted(as, False{}, l, N.Prog.two(g), z, v)};
-          cases(q, g, x, l, c, z, v, cs, as, zh, vh, hh, u, z2, le, he, on1, ho, st, b, loop(q, g, x, l, zh, vh, hh, u, z2, st, en, b, more),
-            f(g)(x)(l)(c)(z)(v)(cs)(as)(zh)(vh)(hh)(z2)(u)(he)(on)(st)(en)))
+          cases(q, g, x, l, c, z, v, cs, as, zh, vh, hh, u, z2, le, he, on1, ho, st, b, loop(q, g, x, l, zh, vh, hh, u, z2, st, en, b, po, more),
+            f(g)(x)(l)(c)(z)(v)(cs)(as)(zh)(vh)(hh)(z2)(u)(he)(on)(st)(po)(en)))
 
-def meets.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, he: Here(g, x, l, c, z, v, cs), h: Hp.Ex(Tr.Acts(), as => Ho.On(as, False{}, l, g, z, v, zh, vh, hh)), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), +en: {N.Enters(g, z2) == True{} : Bool}, +b: Tr.Backs(False{}, N.Prog.two(g), zh, vh), f: @+k: Nat -> Firsts(k)) ->
+def meets.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, he: Here(g, x, l, c, z, v, cs), h: Hp.Ex(Tr.Acts(), as => Ho.On(as, False{}, l, g, z, v, zh, vh, hh)), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), +en: {N.Enters(g, z2) == True{} : Bool}, +b: Tr.Backs(False{}, N.Prog.two(g), zh, vh), +po: Tr.Poor(l, N.Prog.two(g), zh, vh), f: @+k: Nat -> Firsts(k)) ->
   Meets(g, x, l, c, cs, z2, u, hh):
   match h:
     case Tuple{+as, on}:
-      loop(1n+Len(as), g, x, l, zh, vh, hh, u, z2, st, en, b, f(1n+Len(as)))(c)(z)(v)(cs)(as)(K.le.refl(1n+Len(as)))(he)(on)
+      loop(1n+Len(as), g, x, l, zh, vh, hh, u, z2, st, en, b, po, f(1n+Len(as)))(c)(z)(v)(cs)(as)(K.le.refl(1n+Len(as)))(he)(on)
 
 # LAW Meets.law, from First.law as often as it is needed
 def meets(f: @+k: Nat -> Firsts(k)) -> Meets.law():
-  +g => +x => +l => +c => +z => +v => +cs => +j => +zh => +vh => +la => +hh => +u => +z2 => he => h => st => en => b => meets.of(g, x, l, c, z, v, cs, zh, vh, hh, u, z2, he, Ho.of.since(j, l, g, z, v, zh, vh, la, hh, h), st, en, b, f)
+  +g => +x => +l => +c => +z => +v => +cs => +j => +zh => +vh => +la => +hh => +u => +z2 => he => h => st => en => b => po => meets.of(g, x, l, c, z, v, cs, zh, vh, hh, u, z2, he, Ho.of.since(j, l, g, z, v, zh, vh, la, hh, h), st, en, b, po, f)
