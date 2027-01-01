@@ -60,3 +60,8 @@ With main: Works.host.law and the top join (x2), Ways.hops.law, Turns.law, Kept.
     Track.law   Ruled of each turn says that the address of a fork is one that the rule names
     Said.law    what each step says and touches
   `older` keeps Start, Ready, Meet, Falls and the text; X2 has Want.clear for Gets.law; WALKS has the guard (lanes_hops_more.bend). First read each of your four statements and try to break it with an extreme case (path of no step, a hop with no word, an answer as the last act, Nil). If one is false, tell main and propose the right text; do not edit lanes_hops_law.bend yourself.
+
+22 GUARD (Asked.law of lanes_hops_asked.bend)
+  A law of Native alone: no machine is in it. The run of a lane, from a call to the next one or to its end, passes Asked of Link/proofs/asked.bend (what the turns of a lane ask of the values: no marks, no large stores, the ends, the counts). The premises are those of Kept.next.law of lanes_kept_next.bend, which is proven: its run goes the same way, so walk the same path and say one thing more at each step.
+  Step 1: read the text and try to break it (first lane, helper, Rt.output, a call without words, a collection on the way). A false clause goes to main with the right text. Step 2: the law whole from named premises, one for each part of Mo.Asks (q, helper, count, starts, ends), in lanes_hops_asked_law.bend; push that, so that a second session can take parts. Step 3: prove the parts.
+  WALKS owns the text and proves Follows.law (lanes_hops_more.bend). ENTERS puts Regs.start into the state.
