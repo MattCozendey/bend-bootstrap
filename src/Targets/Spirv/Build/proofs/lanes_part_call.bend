@@ -30,6 +30,7 @@ import ./lanes_hops_more.bend as Hm
 import ./lanes_now.bend as N
 import ./lanes_part_calm.bend as Cm
 import ./lanes_part_came.bend as Pn
+import ./lanes_part_home.bend as Pz
 import ./lanes_part_hop.bend as Pp
 import ./lanes_part_join.bend as Pj
 import ./lanes_part_laws.bend as Pl
@@ -98,8 +99,12 @@ def state.of(s: Nt.State) -> I.St:
     case Nt.State{+m, +gs, +pg, _, _}:
       I.St{m, gs, pg}
 
-def Back(+z: X.Fixed, +k: Call, +ev: I.Env, +y: Bool, +e: S.Cpu, +u: Mm.Buffers) -> Data:
-  Hp.Ex(List<&2, Bool>, oks => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Gc.And({Call.res(k, ev, oks) == Nt.Res.ret{w, t} : Nt.Res}, Gc.And(Given(z, w), Gc.And(Wy.Returns(ev, state.of(t), w, e, u), {y == False{} : Bool}))))))
+# what the run leaves, from v to u: no scan, the program, control as long, the two counts, and the frames of the depth 0
+def Left(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.And(N.Scan.none(u, two), Gc.And(Pz.Stay(v, u), Gc.And(Dp.Both(u), Pl.Under(two, v, u))))
+
+def Back(+z: X.Fixed, +k: Call, +ev: I.Env, +v: Mm.Buffers, +y: Bool, +e: S.Cpu, +u: Mm.Buffers) -> Data:
+  Hp.Ex(List<&2, Bool>, oks => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Gc.And({Call.res(k, ev, oks) == Nt.Res.ret{w, t} : Nt.Res}, Gc.And(Given(z, w), Gc.And(Wy.Returns(ev, state.of(t), w, e, u), Gc.And({y == False{} : Bool}, Left(N.Prog.two(X.Fixed.g(z)), v, u))))))))
 
 # the program of z, for Ways.law
 def Facts(+ev: I.Env) -> Data:
@@ -192,30 +197,31 @@ def forks(+q: Ck.Rule, +hs: N.Halfs(), +e: {Iq.Forks(q) == Some{Nil{}} : Maybe<&
   Pf.none(hs, (%e : Hs.Forked(_, hs); h))
 
 def over.at(-G: (Bool -> S.Cpu -> Mm.Buffers -> Type), +p: Dw.Part, +n: Nat, +group: Bool, +as: Tr.Acts(), +bs: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +e: S.Cpu, +u: Mm.Buffers, +b: Bool, w: Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), n), Wy.Cells(Dw.len(as), bs, group, Dw.Part.two(p), zh, vh))),
-  +f: {b == False{} : Bool}, g: {b == False{} : Bool} -> G(b)(e)(u), r: Pj.Ran(bs, Dw.len(as), p, False{}, b, d, v, e, u)) -> Pj.Gone(G, p, False{}, n, group, as, d, v, zh, vh):
-  (bs, (e, (u, (b, ((w, r), g(f))))))
+  +f: {b == False{} : Bool}, g: Gc.And({b == False{} : Bool}, Left(Dw.Part.two(p), v, u)) -> G(b)(e)(u), +bo: Dp.Both(v), +sc: N.Scan.none(u, Dw.Part.two(p)), ud: Pl.Unders(bs, Dw.Part.two(p), d, v), +r: Pj.Ran(bs, Dw.len(as), p, False{}, b, d, v, e, u)) -> Pj.Gone(G, p, False{}, n, group, as, d, v, zh, vh):
+  (bs, (e, (u, (b, ((w, r), g((f, (sc, (Pz.stays(bs, Dw.len(as), p, False{}, b, d, v, e, u, r), (Pz.both(bs, Dw.len(as), p, b, d, v, e, u, r, f, bo), Pf.under(bs, Dw.len(as), p, False{}, b, d, v, e, u, r, ud)))))))))))
 
 def over(-G: (Bool -> S.Cpu -> Mm.Buffers -> Type), +p: Dw.Part, +n: Nat, +group: Bool, +as: Tr.Acts(), +bs: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +e: S.Cpu, +u: Mm.Buffers, w: Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), n), Wy.Cells(Dw.len(as), bs, group, Dw.Part.two(p), zh, vh))),
-  +k: Pl.Heard(bs, False{}, Dw.Part.two(p), d, v), g: @+b: Bool -> {b == False{} : Bool} -> G(b)(e)(u), h: Pf.Goes(bs, Dw.len(as), p, False{}, d, v, e, u)) -> Pj.Gone(G, p, False{}, n, group, as, d, v, zh, vh):
+  +k: Pl.Heard(bs, False{}, Dw.Part.two(p), d, v), g: @+b: Bool -> Gc.And({b == False{} : Bool}, Left(Dw.Part.two(p), v, u)) -> G(b)(e)(u), +bo: Dp.Both(v), ud: Pl.Unders(bs, Dw.Part.two(p), d, v), h: Pf.Goes(bs, Dw.len(as), p, False{}, d, v, e, u)) -> Pj.Gone(G, p, False{}, n, group, as, d, v, zh, vh):
   match h:
     case Tuple{+b, +r}:
-      over.at(G, p, n, group, as, bs, d, v, zh, vh, e, u, b, w, Pf.heard(bs, Dw.len(as), p, False{}, b, d, v, e, u, r, k), g(b), r)
+      +hd = {Pf.heard(bs, Dw.len(as), p, False{}, b, d, v, e, u, r, k) : Gc.And({b == False{} : Bool}, N.Scan.none(u, Dw.Part.two(p)))}
+      over.at(G, p, n, group, as, bs, d, v, zh, vh, e, u, b, w, K.p2.fst({b == False{} : Bool}, N.Scan.none(u, Dw.Part.two(p)), hd), g(b), bo, K.p2.snd({b == False{} : Bool}, N.Scan.none(u, Dw.Part.two(p)), hd), ud, r)
 
-def Goal(+z: X.Fixed, +k: Call, +ev: I.Env) -> Bool -> S.Cpu -> Mm.Buffers -> Type:
-  +y => +e => +u => Back(z, k, ev, y, e, u)
+def Goal(+z: X.Fixed, +k: Call, +ev: I.Env, +v: Mm.Buffers) -> Bool -> S.Cpu -> Mm.Buffers -> Type:
+  +y => +e => +u => Back(z, k, ev, v, y, e, u)
 
 def env(+z: X.Fixed, +ds: List<&2, Nat>) -> I.Env:
   Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds)
 
 # the way of the law, for the word w
 def came(+z: X.Fixed, +ds: List<&2, Nat>, +ns: List<&2, Nt.Fn>, +q: Ck.Rule, +ak: Mo.Asks, +f: Nt.Fn, +us: Wds(), +c: Nt.Ins, +st: I.St, +nf: Nat, +d: S.Cpu, +v: Mm.Buffers, +oks: List<&2, Bool>, +w: Nt.Wd, +t: Nt.State, +group: Bool, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +mu: Mutes(Call{f, us, c, st, nf}, ns, env(z, ds)), +ks: {Iq.Forks(q) == Some{Nil{}} : Maybe<&2, List<&2, U32>>},
-  b: Gc.And({Call.res(Call{f, us, c, st, nf}, env(z, ds), oks) == Nt.Res.ret{w, t} : Nt.Res}, Given(z, w)),
-  r: Pl.Reaches(Pl.Quiet.some{[f], ns}, Wy.Want{None{}, True{}}, group, Wk.Aim.last{w, t}, env(z, ds), q, ak, Pj.Places(Part(z)), Dw.Part.two(Part(z)), Hs.Spot{nf, f, us, st, oks}, nf, d, v, as, zh, vh)) -> Pj.Gone(Goal(z, Call{f, us, c, st, nf}, env(z, ds)), Part(z), False{}, Wy.Most(nf, env(z, ds)), group, as, d, v, zh, vh):
+  +bo: Dp.Both(v), b: Gc.And({Call.res(Call{f, us, c, st, nf}, env(z, ds), oks) == Nt.Res.ret{w, t} : Nt.Res}, Given(z, w)),
+  r: Pl.Reaches(Pl.Quiet.some{[f], ns}, Wy.Want{None{}, True{}}, group, Wk.Aim.last{w, t}, env(z, ds), q, ak, Pj.Places(Part(z)), Dw.Part.two(Part(z)), Hs.Spot{nf, f, us, st, oks}, nf, d, v, as, zh, vh)) -> Pj.Gone(Goal(z, Call{f, us, c, st, nf}, env(z, ds), v), Part(z), False{}, Wy.Most(nf, env(z, ds)), group, as, d, v, zh, vh):
   match mu b r:
-    case Tuple{+co, Tuple{+ca, _}} Tuple{+e, +gi} Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{wh, Tuple{_, Tuple{tr, Tuple{Tuple{me, Tuple{ho, fo}}, Tuple{sa, Tuple{Tuple{_, cn}, Tuple{ar, hd}}}}}}}}}}}:
+    case Tuple{+co, Tuple{+ca, _}} Tuple{+e, +gi} Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{wh, Tuple{_, Tuple{tr, Tuple{Tuple{me, Tuple{ho, fo}}, Tuple{sa, Tuple{Tuple{_, cn}, Tuple{ar, Tuple{ud, hd}}}}}}}}}}}}:
       +ev = env(z, ds)
       +rt = {meets(w, t, ev, Dw.Part.two(Part(z)), z2, u, me) : Wy.Returns(ev, state.of(t), w, z2, u)}
-      over(Goal(z, Call{f, us, c, st, nf}, ev), Part(z), Wy.Most(nf, ev), group, as, bs, d, v, zh, vh, z2, u, wh, hd, +b => +y => (oks, (w, (t, (e, (gi, (rt, y)))))),
+      over(Goal(z, Call{f, us, c, st, nf}, ev, v), Part(z), Wy.Most(nf, ev), group, as, bs, d, v, zh, vh, z2, u, wh, hd, +b => +y => (oks, (w, (t, (e, (gi, (rt, y)))))), bo, ud,
         Pf.ran(bs, Dw.len(as), Part(z), False{}, q, ak, Wk.Aim.last{w, t}, ev, Hs.Spot{nf, f, us, st, oks}, d, v, z2, u, hs, {==}, (c, (co, ca)), Pp.calm(ev, state.of(t), w, z2, u, rt), forks(q, hs, ks, fo), tr, ho, sa, cn, ar))
 
 def keeps.forks(+q: Ck.Rule, +y: Rt.Layout, h: Pl.Keeps(q, y)) -> {Iq.Forks(q) == Some{Nil{}} : Maybe<&2, List<&2, U32>>}:
@@ -240,26 +246,26 @@ def quiet(+ev: I.Env, +ns: List<&2, Nt.Fn>, +f: Nt.Fn, +us: Wds(), +c: Nt.Ins, +
       (mi, ((0n, (has(f), (c, (co, Pu.gives(nf, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev), w, t, ca, e))))), cn))
 
 def word.at(+z: X.Fixed, +ds: List<&2, Nat>, +ns: List<&2, Nt.Fn>, +q: Ck.Rule, +ak: Mo.Asks, +f: Nt.Fn, +us: Wds(), +c: Nt.Ins, +st: I.St, +nf: Nat, +d: S.Cpu, +v: Mm.Buffers, +last: Bool, +group: Bool, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>, +kn: Cm.Known(X.Fixed.g(z), X.Fixed.x(z), ds), +mo: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +ca: Pj.Came(as, Part(z), False{}, last, d, v, zh, vh), +sg: Wy.Single(as),
-  +mu: Mutes(Call{f, us, c, st, nf}, ns, env(z, ds)), +ks: {Iq.Forks(q) == Some{Nil{}} : Maybe<&2, List<&2, U32>>}, +cn: Wy.Count.true(v, 38, 2), fa: Wy.Fair.all(0n, env(z, ds), st, us, c, d, v, nf, q, as, oks), ai: Pl.Aims.all(0n, group, env(z, ds), st, f, us, c, d, v, nf, q, ak, Pj.Places(Part(z)), as, zh, vh, oks),
+  +mu: Mutes(Call{f, us, c, st, nf}, ns, env(z, ds)), +ks: {Iq.Forks(q) == Some{Nil{}} : Maybe<&2, List<&2, U32>>}, +bo: Dp.Both(v), fa: Wy.Fair.all(0n, env(z, ds), st, us, c, d, v, nf, q, as, oks), ai: Pl.Aims.all(0n, group, env(z, ds), st, f, us, c, d, v, nf, q, ak, Pj.Places(Part(z)), as, zh, vh, oks),
   kp: @+a: Wk.Aim -> Wa.Natural(a, nf, c, us, I.St.nt(st, env(z, ds), oks), I.Env.fs(env(z, ds))) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, env(z, ds), oks), I.Env.fs(env(z, ds))), en: Pl.Enough(z, q, nf, env(z, ds), st, us, c),
-  x: Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => {Nt.Ins.run(nf, c, us, I.St.nt(st, env(z, ds), oks), I.Env.fs(env(z, ds))) == Nt.Res.ret{w, t} : Nt.Res}))) -> Pj.Gone(Goal(z, Call{f, us, c, st, nf}, env(z, ds)), Part(z), False{}, Wy.Most(nf, env(z, ds)), group, as, d, v, zh, vh):
+  x: Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => {Nt.Ins.run(nf, c, us, I.St.nt(st, env(z, ds), oks), I.Env.fs(env(z, ds))) == Nt.Res.ret{w, t} : Nt.Res}))) -> Pj.Gone(Goal(z, Call{f, us, c, st, nf}, env(z, ds), v), Part(z), False{}, Wy.Most(nf, env(z, ds)), group, as, d, v, zh, vh):
   match x:
     case Tuple{+w, Tuple{+t, +e}}:
-      came(z, ds, ns, q, ak, f, us, c, st, nf, d, v, oks, w, t, group, as, zh, vh, mu, ks, (e, given(Dp.Free(z), Is.none(w), z, w, {==}, {==}, no.none(z, ds, q, us, c, st, nf, d, v, as, last, zh, vh, oks, w, t, kn, mo, ca, fa, en, e))),
+      came(z, ds, ns, q, ak, f, us, c, st, nf, d, v, oks, w, t, group, as, zh, vh, mu, ks, bo, (e, given(Dp.Free(z), Is.none(w), z, w, {==}, {==}, no.none(z, ds, q, us, c, st, nf, d, v, as, last, zh, vh, oks, w, t, kn, mo, ca, fa, en, e))),
         (%Equal.sym(Nat, N.Prog.two(X.Fixed.g(z)), Nat.double(I.Env.top(env(z, ds))), K.p2.snd(Gc.And({Lr.Nums.has_host(I.Env.n(env(z, ds))) == True{} : Bool}, {I.Env.most(env(z, ds)) == Md.Unasked() : U32}), {N.Prog.two(X.Fixed.g(z)) == Nat.double(I.Env.top(env(z, ds))) : Nat}, kn)) :
           Pl.Reaches(Pl.Quiet.some{[f], ns}, Wy.Want{None{}, True{}}, group, Wk.Aim.last{w, t}, env(z, ds), q, ak, Pj.Places(Part(z)), _, Hs.Spot{nf, f, us, st, oks}, nf, d, v, as, zh, vh);
-          ai(Wk.Aim.last{w, t})(Wy.Want{None{}, True{}})(Pl.Quiet.some{[f], ns})((Unit{}, ({==}, sg)))(quiet(env(z, ds), ns, f, us, c, st, nf, v, oks, w, t, mu, cn, e))(kp(Wk.Aim.last{w, t})(e))))
+          ai(Wk.Aim.last{w, t})(Wy.Want{None{}, True{}})(Pl.Quiet.some{[f], ns})((Unit{}, ({==}, sg)))(quiet(env(z, ds), ns, f, us, c, st, nf, v, oks, w, t, mu, K.p2.snd(N.Counted(v), Wy.Count.true(v, 38, 2), bo), e))(kp(Wk.Aim.last{w, t})(e))))
 
 # each answer gives a word
 def Words(+k: Call, +ev: I.Env) -> Type:
   @+oks: List<&2, Bool> -> Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => {Call.res(k, ev, oks) == Nt.Res.ret{w, t} : Nt.Res}))
 
 def law.at(+z: X.Fixed, +ds: List<&2, Nat>, +ns: List<&2, Nt.Fn>, +q: Ck.Rule, +ak: Mo.Asks, +f: Nt.Fn, +us: Wds(), +c: Nt.Ins, +st: I.St, +nf: Nat, +d: S.Cpu, +v: Mm.Buffers, +last: Bool, +group: Bool, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +kn: Cm.Known(X.Fixed.g(z), X.Fixed.x(z), ds), +mo: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +ca: Pj.Came(as, Part(z), False{}, last, d, v, zh, vh), +sg: Wy.Single(as),
-  +mu: Mutes(Call{f, us, c, st, nf}, ns, env(z, ds)), +ks: {Iq.Forks(q) == Some{Nil{}} : Maybe<&2, List<&2, U32>>}, +cn: Wy.Count.true(v, 38, 2), kp: Call.kept(Call{f, us, c, st, nf}, z, q, env(z, ds)), ws: Words(Call{f, us, c, st, nf}, env(z, ds)),
-  h: Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(0n, env(z, ds), st, us, c, d, v, nf, q, as, oks) & Pl.Aims.all(0n, group, env(z, ds), st, f, us, c, d, v, nf, q, ak, Pj.Places(Part(z)), as, zh, vh, oks)>) -> Pj.Gone(Goal(z, Call{f, us, c, st, nf}, env(z, ds)), Part(z), False{}, Wy.Most(nf, env(z, ds)), group, as, d, v, zh, vh):
+  +mu: Mutes(Call{f, us, c, st, nf}, ns, env(z, ds)), +ks: {Iq.Forks(q) == Some{Nil{}} : Maybe<&2, List<&2, U32>>}, +bo: Dp.Both(v), kp: Call.kept(Call{f, us, c, st, nf}, z, q, env(z, ds)), ws: Words(Call{f, us, c, st, nf}, env(z, ds)),
+  h: Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(0n, env(z, ds), st, us, c, d, v, nf, q, as, oks) & Pl.Aims.all(0n, group, env(z, ds), st, f, us, c, d, v, nf, q, ak, Pj.Places(Part(z)), as, zh, vh, oks)>) -> Pj.Gone(Goal(z, Call{f, us, c, st, nf}, env(z, ds), v), Part(z), False{}, Wy.Most(nf, env(z, ds)), group, as, d, v, zh, vh):
   match kp h:
     case Tuple{ke, en} Tuple{+oks, Tuple{fa, ai}}:
-      word.at(z, ds, ns, q, ak, f, us, c, st, nf, d, v, last, group, as, zh, vh, oks, kn, mo, ca, sg, mu, ks, cn, fa, ai, ke(oks), en, ws(oks))
+      word.at(z, ds, ns, q, ak, f, us, c, st, nf, d, v, last, group, as, zh, vh, oks, kn, mo, ca, sg, mu, ks, bo, fa, ai, ke(oks), en, ws(oks))
 
 # the law along the schedule
 def along(all: Pl.Ways.quiet.law(), +z: X.Fixed, +ds: List<&2, Nat>, +ns: List<&2, Nt.Fn>, +q: Ck.Rule, +ak: Mo.Asks, +f: Nt.Fn, +us: Wds(), +c: Nt.Ins, +st: I.St, +nf: Nat, +d: S.Cpu, +v: Mm.Buffers, +group: Bool, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +kn: Cm.Known(X.Fixed.g(z), X.Fixed.x(z), ds), +rs: Iq.Runs(I.Env.fs(env(z, ds))), +ho: Sy.Hosted(as, False{}, 0n, N.Prog.two(X.Fixed.g(z)), d, v), mu: Mutes(Call{f, us, c, st, nf}, ns, env(z, ds)),
@@ -271,7 +277,7 @@ def along(all: Pl.Ways.quiet.law(), +z: X.Fixed, +ds: List<&2, Nat>, +ns: List<&
 
 # LEMMA
 def runs(all: Pl.Ways.quiet.law(), +z: X.Fixed, +ds: List<&2, Nat>, +ns: List<&2, Nt.Fn>, +q: Ck.Rule, +ak: Mo.Asks, +f: Nt.Fn, +us: Wds(), +c: Nt.Ins, +st: I.St, +nf: Nat, +d: S.Cpu, +v: Mm.Buffers, +kn: Cm.Known(X.Fixed.g(z), X.Fixed.x(z), ds), +mo: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +rs: Iq.Runs(I.Env.fs(env(z, ds))), +mu: Mutes(Call{f, us, c, st, nf}, ns, env(z, ds)), +kq: Pl.Keeps(q, N.Prog.layout(X.Fixed.g(z))),
-  +be: Wy.Begins(env(z, ds), st, f, us, d, v), +cn: Wy.Count.true(v, 38, 2), kp: Call.kept(Call{f, us, c, st, nf}, z, q, env(z, ds)), ws: Words(Call{f, us, c, st, nf}, env(z, ds)), fo: Hm.Follows.any(ak, q, env(z, ds))) -> Pj.Legs(Goal(z, Call{f, us, c, st, nf}, env(z, ds)), Part(z), False{}, Wy.Most(nf, env(z, ds)), d, v):
+  +be: Wy.Begins(env(z, ds), st, f, us, d, v), +bo: Dp.Both(v), kp: Call.kept(Call{f, us, c, st, nf}, z, q, env(z, ds)), ws: Words(Call{f, us, c, st, nf}, env(z, ds)), fo: Hm.Follows.any(ak, q, env(z, ds))) -> Pj.Legs(Goal(z, Call{f, us, c, st, nf}, env(z, ds), v), Part(z), False{}, Wy.Most(nf, env(z, ds)), d, v):
   +group => +as => +last => +zh => +vh => +ca => +sg =>
-    law.at(z, ds, ns, q, ak, f, us, c, st, nf, d, v, last, group, as, zh, vh, kn, mo, ca, sg, mu, keeps.forks(q, N.Prog.layout(X.Fixed.g(z)), kq), cn, kp, ws,
+    law.at(z, ds, ns, q, ak, f, us, c, st, nf, d, v, last, group, as, zh, vh, kn, mo, ca, sg, mu, keeps.forks(q, N.Prog.layout(X.Fixed.g(z)), kq), bo, kp, ws,
       along(all, z, ds, ns, q, ak, f, us, c, st, nf, d, v, group, as, zh, vh, kn, rs, Pn.hosted(as, Part(z), False{}, last, d, v, zh, vh, ca), mu, kq, be, facts(X.Fixed.g(z), X.Fixed.x(z), ds, kn), fo, Pn.track(as, Part(z), False{}, last, d, v, zh, vh, ca)))
