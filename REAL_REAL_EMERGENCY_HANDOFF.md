@@ -2,7 +2,7 @@
 
 **`feature/refactor-2` does not merge until everything in this file is done. No part is optional, and no part moves to a later PR.**
 
-**STATUS (2026-12-31, 21:15 UTC): IN WORK, not ready to merge.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
+**STATUS (2027-01-01, 11:50 UTC): IN WORK, not ready to merge. 166 laws of the lanes have no proof.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
 
 `AGENTS.md` and `README.md` rule over this file. Where this file and `HANDOFF.md`, `HANDOFF2.md`, `REWRITE.md` or `TODO.md` disagree about this merge, this file rules.
 
@@ -14,37 +14,61 @@ Words used here:
 
 ## 0. State and how to go on
 
-**State of 2026-12-31, 21:20 UTC.** The main session updates this section with every push.
+**State of 2027-01-01, 11:50 UTC.** The owner stopped the work with many agents. All agents and sessions were told to stop and to commit their work.
 
 ### In one minute
 
-- **The goal:** one PR, number 53, from `claude/pensive-turing-ksfraf` into `main`. It must have the shared code of WASM and SPIR-V, the pair WASM + GPU, and the many lanes of the GPU, all proven.
-- **In the PR and checked:** everything but the lanes. Our solver finds 178,399 of 178,399 definitions.
-- **Not in the PR:** the lanes. Their code is finished and runs. Their proof is not finished: the last theorem, `right`, is proven from a list of laws, and some of those laws are open (table below).
-- **The work left, in order:** 1) prove the open laws on the common version `wip/lanesbase`; 2) join all branches into one book and let our solver find every definition; 3) the last steps (kernel, Lean, binaries, gates, refreeze, clean-up, review), which nobody has started.
-- **CI is red and that is expected** until the last steps. Do not repair CI before.
+- **The goal:** one PR, number 53, from `claude/pensive-turing-ksfraf` into `main`: the shared code of WASM and SPIR-V, the pair WASM + GPU, and the many lanes of the GPU, all proven.
+- **In the PR and checked:** everything but the lanes. Our solver finds 178,399 of 178,399 definitions there.
+- **Not in the PR:** the lanes. Their code is finished and runs. Their proof is on the branch `claude/lucid-cori-bykx9j`.
+- **The count:** 469 laws of the lanes are written down. 229 are proven. 63 are proven from laws that are still open. 177 have no proof, and 11 of these are not needed. So **166 are left**, and the list below has each one.
+- **The work left, in order:** 1) the open laws; 2) build the whole book and let our solver find every definition; 3) the last steps (Lean, final binaries, refreeze, the owner's GPU run).
+- CI is red, and that is expected until the last steps.
 
 ### Go on here
 
-1. Read `AGENTS.md`, then this section. Then on the branch `wip/orchestrator`, folder `handover/orchestrator/`: `how.txt` (commands), `base.txt` (what is in the common version, and which lemmas are there for everybody), the end of `final-report-notes.txt` (the last decisions).
-2. **If the sessions still exist** (Claude app, tag `pr-52`): the limit stopped them. The 5-hour limit comes back at about 00:10 UTC, the weekly one on 2027-01-01 at 19:00 UTC. Then send each one: "go on with `handover/STATE.txt`". The main one is "MAIN CHAT". Whoever is done gets closed; about 20 are enough.
-3. **If they are gone:** start one session for each row of the table of open laws, with the branch of that row. Its first task: read `handover/STATE.txt` on that branch (goal, done, open, next three steps, traps, commands). `cloud-brief.txt` in the notes is the brief that each one got.
-4. Work first on what the first complete kind of turn needs (`joins`), then on `Turns.law`. These two decide when the PR is done.
-5. Only a version in which our solver finds every definition goes to `claude/pensive-turing-ksfraf` and to `merge/main-line`. Every push there updates this section.
+1. Read `AGENTS.md`, then this section. The branch is `claude/lucid-cori-bykx9j`.
+2. Counts: `python3 handover/tools/open_laws.py x`. It reads only the texts, so a law counts as proven when a lemma for it exists, not because the solver accepted that lemma. Broken names: `python3 handover/tools/names.py`. Circles of imports: `python3 handover/tools/cycles.py`. Each takes seconds.
+3. What a group found out, its missing clauses and its next steps: `handover/gaps/NAME.txt`. What each number (such as "number 48") means: `handover/worker/round.txt`. Changed law texts: `handover/law-changes.txt`. Proof rules and commands: `handover/worker/brief.txt`.
+4. **First mend the shared texts** (next list). Then prove. Much work was lost because texts changed below finished proofs.
+
+### Mend these first
+
+| What | Where | State |
+|---|---|---|
+| Number 38 (`again` in `Far.on`, `Roomed`) | `origin/claude/lanes-behind2`, `e7e3985e1` | Done there, but not joined: conflicts in 7 files |
+| Number 43 (premises of `Go.Puts.law`) | `origin/claude/lanes-behind`, `70d95db0f` | Done there, but not joined: conflicts in `lanes_behind_goes` and `lanes_calls_vars` |
+| The last work of PARTS and LEAVES | `origin/claude/lanes-parts`, `origin/claude/lanes-leaves` | Not joined: conflicts in 5 files `lanes_part_*`, and in `alone_law` |
+| One clause on offers (number 45, GAP 3) | `origin/claude/lanes-touch`, `0782b01ff` | Begun. Its texts are not in the branch: the users of `N.Saids.now` do not follow yet |
+| Number 34 (the order of new frames) | joined | `moved`, `next.any` and `split` of `lanes_road_law` are refused |
+| Number 48 (the walk keeps its room) | `6491616b9` | Half done. In the history, its texts are not in the branch. The files that start a walk are not repaired |
+| Number 20 (which word is the last watched one) | `3ed3e6471` | Half done. In the history, its texts are not in the branch. `goal` of `lanes_lane_quiet` is refused |
+| The proof part of `Turns.law` | `lanes_turns_whole.bend` | The last commit lost 290 lines. They are in `4fd33e9d3`, for an older text. `lanes_done_rule` needs four of its definitions |
+| Number 57 (premises of `Limits.law`) | joined | Not judged in `lanes_behind_goes`, `lanes_behind_own`, `lanes_inside_call` and their users |
+| Numbers 44, 53, 54 (where the machine stands) | joined | About 25 users are not repaired: list in `TURNS.txt`, "STATE AT THE STOP" |
+| `lanes_behind_last` | joined | Does not build: it still asks for `Rw.New.law`, which is gone |
+| `Runs.law` of `lanes_away_law` is false as written | `handover/away/due_false.txt` | In `N.Room.idle` the first case may be for helpers only |
+| `Boot.law` is false as written | `BOOT.txt`, GAP 2 | One more clause in `So.Early.near`: what was 0 in buffer 1 stays 0 |
+| A new frame is at no watched place, also when a block makes none | `INSIDE.txt`, GAP 6 | Not decided. Needs: a collection keeps two roots apart |
+| The exact page count, and a stop owes no word | `OWNER.txt`, GAP 1 and 2 | Not decided. Two new clauses of the state |
+| Two clauses on the steps of a path | `HOPS.txt`, GAP 3 and 4 | Tried in a copy, not put in |
+| A run that never asks for pages of buffer 2 | `OLDER.txt`, GAP 1 | Accepted, not put in |
+| `Asked.law`: premise `Fits`, and the case "a step is wrong" | `GUARD.txt` | Accepted, not put in |
+| Files that do not build | | `lanes_done_rule`, `lanes_behind_last`; `lanes_calls_puts` is repaired on `claude/lanes-behind` |
+| Refused when last judged | | `lanes_calls_slot` (`slot`, `after.of`), `lanes_calls_written` (`frame.of`, `frame`), `lanes_enter_begins` (`new`), `lanes_paid_lane` (`task.words`), `lanes_part_op` (`turn`), `lanes_owed_due` (`waits.at`), `lanes_wants_wrote` (`keeps`, `ws.of`) |
+
+The counterexamples here were found by reading. No solver has judged them.
 
 ### Where everything is, all on GitHub
 
 | What | Where |
 |---|---|
-| The checked version, which is PR 53 (51 and 52 are closed) | `claude/pensive-turing-ksfraf`; `merge/main-line` is kept equal |
-| **The common version of the lanes:** the finished rules and the final GPU code | `wip/lanesbase`, now `5e49954b7` |
-| Each open track, with its `handover/STATE.txt`. **Look at its first line:** a merge can bring in the file of another track. The right ones are collected in the notes, folder `states/` | `wip/<track>` |
-| All tracks joined, not accepted | `wip/codec` (last round `9d713624b`, before the common version; the next round is on it) |
-| The link that everybody uses | `wip/workroom` `f3f7823c6`. It builds whole; it is not judged as a whole yet. Do not take `6f51692f7` of `wip/linkgo` alone: that does not build |
-| Notes, decisions, changed laws, tools | `wip/orchestrator`, folder `handover/orchestrator/` |
-| Cures that make proofs cheap for the kernel, for the end | `wip/engine` `a32210af2` and `wip/kernel2` |
-| The random runs of the lanes, with a reader that checks the rules after each step | `wip/random`, folder `handover/random/` |
-| Old, not needed | `merge/<track>`, `checks/*`, `handover/2026-12-30` |
+| The checked version, which is PR 53 | `claude/pensive-turing-ksfraf` |
+| **The lanes, all joined** | `claude/lucid-cori-bykx9j`. The joined state was not judged as a whole |
+| The last work of each session | `claude/lanes-*`. All are joined but the branches `lanes-behind`, `lanes-behind2`, `lanes-parts` and `lanes-leaves`, and the last commit of `lanes-touch`. Look with `git branch -r --no-merged` |
+| The final GPU code and its random runs | `wip/stop`, `wip/random` |
+| Cures that make proofs cheap for Lean, for the end | `wip/engine` `a32210af2` and `wip/kernel2` |
+| Older tracks and notes | `wip/*`, `wip/orchestrator` |
 
 ### What the owner said
 
@@ -59,25 +83,14 @@ Words used here:
 - Do not look for a slower WASM now: the gate at the end answers it (at most 2% for each program).
 - Not in this PR: reuse of cells in place. A prototype of the "one owner" mark made `kmeans` 32% slower.
 - Status reports: the whole task, in a table, in plain words, with a percentage.
+- **Since 2027-01-01:** the GPU code may be up to 10% slower than `main` (this replaces the 2%). Lean comes only after our solver accepts everything. Then the owner runs the GPU tests. No review sweep for this PR: it can merge when all proofs check. No work with many agents.
 
-### What is in the PR now
+### What changed in programs, to tell the owner at the end
 
-The solver that finds 178,399 of 178,399 on `b3e4bea1` is a newer build of ours (`solver/new.wasm` in the notes), not yet the accepted `bin/solver.wasm`. After `b3e4bea1` came only this file.
-
-CI is red because `frozen/laws.txt` has the old names, the binaries in `bin/` are old, and some proofs are too heavy for the kernel. The run on `f7c03ea2` was stopped with 106,124 of 178,377 done and 233 failed; 170 of these are in files that `b3e4bea1` cured.
-
-### Where the parts stand (estimates)
-
-| Part | Done |
-|---|---|
-| Checked version in the PR | 178,399 of 178,399 with the newer solver |
-| Pair WASM + GPU | 99%; its speed on real hardware is not known |
-| GPU code of the lanes | 98%; final code `dd27accc4` on `wip/stop`: 1,253 runs with little memory and 31 of 31 tests, 0 bad. Its product gate gives only the 9 FAIL lines that were known before (no wrong value). Its whole book is found, 111,271 of 111,271. **Its times against `main` do not meet the limit of 2%:** `keep` +4.2%, `share` +3.8%, `bitonic` +3.6% (2.3 to 3 ms of 60 to 70 ms, on a software GPU); the long programs do. The compiler with one lane is within 0.4%. The limit stays. `stop` tries one cure on `wip/stop-slices`; the owner decides with the numbers |
-| Rules of the lanes (what is true between two steps) | finished, but for one last change that `lanescells` writes now (`L.Watches`) |
-| A turn does not disturb the other lanes | 90%: the parts and `Tasks.law` are proven on the common version; the join (`lanes_rest_join.bend`) is in repair |
-| Kinds of turns | 72%, **none complete** |
-| Whole run of the lanes, and the link | 80% |
-| Last steps | not started; the owner's PC is needed for the gates |
+- X10: `Wait.start` and `Wait.end` keep the control words 4 and 3.
+- X6: `Slice.pages(n)`. Only programs whose largest function has 253 or 254 values ask for one more page.
+- X13: `Top` writes 0 also in the mode `new`. X15: `Back.go` and `Leave` write 0 to `At.short`.
+- X22: the arrays of `Machine/group.bend`. W25: `Left.code`; check if this one is in the program or only in a proof.
 
 ### The proof of the lanes, in plain words
 
@@ -85,69 +98,241 @@ CI is red because `frozen/laws.txt` has the old names, the binaries in `bin/` ar
 - The **state** (`N.*` in `lanes_now.bend`, `lanes_state.bend`) is what is true between two steps: the "rules". `L.Knows` is what one lane knows during its turns.
 - A **kind** is what happened at the end of a turn: a call goes on, a fork joins, a lane takes work, a lane fails, and so on. `Turn.law` must be proven once for each kind: after the turn the state is true again.
 - `Turns.law` says that the words that a lane computes are the ones of the source program.
-- `right` (`wip/link3`) puts all together: on many lanes a program gives the value that it gives on one.
+- The top law (`lanes_x2_join.bend`) puts all together: on many lanes a program gives the value that it gives on one.
 - A **named premise** is something that a proof uses and that another file must still prove.
 - **Files** without a folder below are in `src/Targets/Spirv/Build/proofs/`.
 
-### What happens at this moment
+### The 166 open laws
 
-1. **The common version is out** since 21:00 UTC. Each track merges it once, repairs its files and goes on. Its STATE file says how far it is.
-2. **It does not build as one book yet.** `lanes_rest_join.bend` needs `deal` of `lanes_rest_boards.bend`, which `rest-root` is proving. After it, build again with the front end that names the definition, and repair the next one. The single files are judged as small books and most hold; what does not is listed under OPEN in the STATE files of `simrole` and of the owners.
-3. **Still to put on it:** one last change of the rules by `lanescells` (`L.Watches` must hold for a lane that is not in a collection; two clauses for `leaves`), `Rest.law` and `Fill.law` (`rest-root`, `lanesproof`), then the finished files of each track.
-4. Then `codec` joins the common version, the one link and the finished tracks, builds the whole, and judges it IN PARTS of at most 70,000 definitions: more does not fit in the 4 GB of one session of the solver.
+`*` marks the 101 laws that the top law uses already. The others belong to lemmas that are not joined to it yet, so this mark does not say that a law can be left out. "Found" and "refused" are counts of our solver, mostly from before the last joins. A name in capitals such as `TURNS.txt` is a file in `handover/gaps/`.
 
-### Proven once for every kind of turn: use it, do not prove it again
+#### A. The way from one call to the next: what the lane does is what the program does (36)
 
-| What | Where |
-|---|---|
-| The end of a turn that is in a call again (`quiet`, `tail`, `turn`): the kind shows only `Behind` | `lanes_lane_quiet.bend`, `wip/lanesmajor` `18d88da2c` |
-| The turn on the memory of the lane is the turn of the plain machine (`turn`) | `lanes_turn_fit.bend`, `wip/simsteps` `a41a8ed62` |
-| The turn touched only what is its own (`keeps`); the save too (`saved`) | `lanes_turn_keeps.bend`, `lanes_save_keeps.bend`, `lanes_save_quiet.bend`, `wip/rest-root` `8ef6276af` |
-| The other lanes stay as they are (`Rest.law`), and the state is whole again (`Fill.law`) | `lanes_rest_join.bend` on `wip/lanesproof` (`Tasks.law` is proven on the common version), `lanes_rest_whole.bend` on `wip/rest-root`; the join is in repair |
-| Sizes after a turn (`sizes`) | `lanes_sizes_on.bend`, `wip/simflow` |
-| From the state to the next call (`Opens.law`) | `lanes_next_opens.bend`, in the common version |
-| No lane touches the memory of another: from the lists of what the turn reads and writes | `lanes_stay_words.bend`, `wip/lanesorder` |
-| What a program does between two calls (`Block.law`) | `lane_law.bend`, 11,642, `wip/lanesflow` `0f5f6b38b` |
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 1 | `Turns.law` * | `lanes_turns` | The turns of a lane come to the same next call, or the same end, as the source program. | Proof exists from the 11 laws below it, but the last commit of `lanes_turns_whole.bend` lost it (290 lines). Take it from `4fd33e9d3` and fit it to the new text. |
+| 2 | `Frames.law` | `lanes_turns_whole` | The frames that wait on the way to the next call are the lane's own, in order. | Take it from `Next.call`. |
+| 3 | `Land.law` | `lanes_turns_whole` | Where the machine stands when it is at the next call. | From `Begins`. |
+| 4 | `Forks.law` | `lanes_turns_whole` | The forks made on the way wait at the next call, in the order of the frames. | After `Frames.law`. |
+| 5 | `Clear.next.law` | `lanes_turns_whole` | What each turn on the way to a next call is (sure jump, hop, or neither). | From `Ways.hops.law` and `Ways.order.law`. |
+| 6 | `Clear.end.law` | `lanes_turns_whole` | The same for a way that ends. | With `Clear.next.law`. |
+| 7 | `Whole.next.law` | `lanes_turns_whole` | There is one collection on the way to a next call, or none. | `again_law.bend` and `lane_law.bend`. |
+| 8 | `Whole.end.law` | `lanes_turns_whole` | The same for a way that ends. | With `Whole.next.law`. |
+| 9 | `Quit.law` | `lanes_turns_whole` | Where the machine stands at an end. | From `Ways.order.law`. |
+| 10 | `Cut.law` | `lanes_turns_whole` | A helper that gives up on the way comes to no call. | Such a turn contradicts `Poor` of `Hosted`. |
+| 11 | `Apart.law` | `lanes_turns_whole` | Each function of the program is in the module, and no other one has its place. | The linker's facts. |
+| 12 | `Laid.law` | `lanes_turns_whole` | No function starts inside the code of another one. | The linker's facts. |
+| 13 | `Hop.law` * | `lanes_follows_law` | One hop of a lane does what the run of the program asks. `Follows.law`, the biggest single law, comes from it. | The last two definitions of `lanes_follows_law.bend` do not hold yet; 77 others do. `WALKS.txt`. |
+| 14 | `Meet.law` * | `lanes_hops_law` | The way goes on until the model has made its steps, and the lane meets it there. | Shut the bad cases of `Cuts` and `Goes.on` with the path. |
+| 15 | `Flat.law` * | `lanes_hops_law` | A helper at the next call still has its arrays as at the start, or it gave up when it wrote one. | Begun in `lanes_hops_arrays.bend`, not judged. |
+| 16 | `Gets.law` * | `lanes_hops_law` | The lane's count of its pages is true where no answer waits. | From `Turn.tells` of each turn. |
+| 17 | `Good.law` * | `lanes_hops_law` | At each request the host gave as many pages as the model needs. | Go along `Par`. |
+| 18 | `Ready.law` * | `lanes_hops_part_said` | At each step of a path the frame is not 0, and a frame at a mark has room for 8 words. | Needs the two clauses GAP 3 and 4 of `HOPS.txt`. Both were tried in a copy: 7 found, 0 refused. |
+| 19 | `Ways.quiet.law` | `lanes_part_laws` | As `Ways.hops.law`, for a run that never asks for pages of the flat arrays. | Two clauses are missing in `Hm.Runs` (accepted, not written). See `OLDER.txt`. |
+| 20 | `Asked.law` | `lanes_hops_asked` | The real run of a lane keeps to what its rule allows (`Asked`). | Proven from the five laws below; its text needs the premise `Fits` and the case "a step is wrong" (both accepted). |
+| 21 | `Sets.law` | `lanes_hops_asked_law` | For a helper: what may go into each register. | The engine `lanes_hops_asked_shut.bend` holds (100 found). |
+| 22 | `Zero.law` | `lanes_hops_asked_law` | For a helper: nothing is stored in the word 0. | The same engine. |
+| 23 | `Ends.law` | `lanes_hops_asked_law` | For the first lane: what the end of the memory is. | The same engine. |
+| 24 | `Count.law` | `lanes_hops_asked_law` | For the first lane: what goes into the count of the watched frames. | The same engine. |
+| 25 | `Frames.law` | `lanes_hops_asked_law` | For each lane: where the frames are. | The same engine. |
+| 26 | `Guard.law` * | `lanes_more_whole` | A turn that stays in its call is a turn of the way, with its guard. | After `Follows.law` and `Asked.law`. |
+| 27 | `Words.law` * | `lanes_more_whole` | One turn stores only plain, lawful words. | Number 55 (wider guard). Parts hold in `lanes_words_turn.bend`. See `WORDS.txt`. |
+| 28 | `Stays.law` | `lanes_more_words` | A helper's turn leaves certain control words as they are. | The same. |
+| 29 | `High.law` | `lanes_more_words` | The control words before the word 16 keep their upper halves. | The same. |
+| 30 | `Count.law` | `lanes_more_words` | The upper half of the count of the watched frames is right. | The same. |
+| 31 | `Ends.law` | `lanes_more_words` | The end of the memory and the number of pages are right. | The same. |
+| 32 | `Blank.law` * | `lanes_more_whole` | In a helper the upper halves of the named control words are 0, and so are its page counts. | See `GUARD.txt`. |
+| 33 | `Free.law` * | `lanes_more_whole` | The turn touches no free place of the collector. | As `Frees.law` in group D. |
+| 34 | `Way.law` * | `lanes_near_frames` | The next call is the last call on the way, and the two frame banks are those of one depth, 12 at most. | `Road.law` must carry the depth. |
+| 35 | `Stuck.law` * | `lanes_next_turn` | A helper's turn that gives up keeps its rule. | Read it from `Tells`. |
+| 36 | `Same.law` * | `lanes_stay_mine` | The turn of the lane and the turn of the plain machine are the same. | `WATCHED.txt`. |
 
-### The open laws: this is the work
+#### B. Limits and counts (6)
 
-| Law | What is left | Branch |
-|---|---|---|
-| `Turn.law` for `joins`, **the first to finish** | **three** laws of `lanes_joins_law.bend`. Lens, the state is whole again: `rest-root`, after `Rest.law`. Comes, there is a next call: `simsteps` and `simflow`. Count, how many turns are left: proven for any kind that keeps the entries (`lanes_went_next.bend`); it takes `Steps` (the program went on), which Comes must give. Proven: Own (`lanes_own_law.bend`, `wip/simrow`), After (`lanes_joins_after.bend`, `wip/simflow`), Knows, Sizes | `simflow` |
-| `Turn.law` for `leaves`, `enters`, `ended`, `away` | `Reads` or `Runs` (what the turn reads or runs), and `After` (the state behind it), for each. `enters`: `Runs` is proven, only `After` is left. `leaves`: `Reads` is proven, only `After` is left, with two small premises on the registers and on the notes (`lanescells`). `After` of `ended` needs THE ROOM, see below | `lanesboard`, `simspirv`, `engine`, `lanesslice` |
-| `Turn.law` for `fails` | from three laws in `lanes_fails_law.bend`: Quits (`engine`; needs THE ROOM), Place and Settles (`packet`) | `packet` |
-| `Turn.law` for the others | shows: `spirv`. notes: `simoutput`. pops and skips: `simflow`, after `joins`. pushes: not begun, `simflow` or `simoutput`. last: `simsteps`. again: `built`. back, park: `lanesheap`. The way of the first lane when it decides: `packet2`. Stops and collections (`Halts.law`): `lanesmajor` | as named |
-| **THE ROOM**: a lane that fails in the middle of a call still has room in its registers and its two counts (`N.Room.rests`) | **nobody has it.** It is an invariant of the walk `N.Since`. Give it to `lanescells` | none |
-| From the state of a lane to `Here` and `Lane.tight`, the premises of `Turns.law`. Every kind needs it | first lane: next is `lanes_stands_first.bend`; then the other lanes | `lanescells` |
-| `First.law`, `Meets.law` (the next call of a lane), `Behind.law` for `last` | from `Turns.law` and `Block.law`: next is `lanes_firsts.bend` | `simsteps` |
-| **`Turns.law`, the biggest risk** | 1) the text of `Follow.law` (`c2a4b7816`), for which the steps in `host/sure.bend` must get stricter: `linkgo`. 2) `Ways.law` from it: `turnsend`. 3) long copies that a step cuts in the middle: `lanes_scans.bend` is proven, next on the state of the link: `workroom`. `Turns.law` must also say what `simsteps` needs: no sure jump before the next call, the way ends with a turn, and a lane beside the first whose block makes an array | `turnsend`, `linkgo`, `workroom` |
-| `End.law` (the end of a step) | the rules were false for the first lane; repaired in the common version (`N.Far.on` names `last`). Now 16 files go over to the new rules, and `Still` (`lanes_went_still.bend`) is put in | `simrow` |
-| `Goes`, `Ends`, `Touch` (a block that keeps a rule) | next are `checked_pass.bend` and `lanes_kept.bend`, then the same on the new `Block.law` | `simwasm` |
-| `Stay.law` (no lane touches the memory of another) | is a matter of one lane now; `Out` is proven, `Deal` and `One` are open; each kind must give the list of the words that it touches | `lanesorder` |
-| `Boots.law` (the start) | the end of the first stretch, the first call, `Apart`, `Word`, `Over` | `simfacts` |
-| `Done.law`, `Ahead.law` (the program ends) | proven from `Ways.law`; open: the code `Turn.out` around the three functions with the questions 1, 2, 3 to the host, and the count of the steps | `rolecall` |
-| `right` (the last theorem) | proven from the laws above, 41,507. In repair: the limit of the memory (`x.max`) must be free for each lane (65,536 pages for the first one, the end of its piece for each other) | `link3` |
-| Finished, only to be joined | valid code (`wip/rolemsg` `ef389a414`), `Module.law` (`wip/lanesslice` `7973938b6`) | `codec` |
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 37 | `Limits.law` * | `lanes_behind_goes` | The registers stay in their limit on the way to the next call. | Number 57: the premises of its text are to be mended first. `LIMIT.txt`. |
+| 38 | `Leg.law` * | `lanes_limit_whole` | One leg of that way, from one call to the next one. | Then the whole limit follows by induction (proven). |
+| 39 | `Exact.law` * | `lanes_walks_first` | When the first lane is back at the call, its page count is exact. | Number 58: `Lane.comes.far` says that the memory has the same length. Not written. |
+| 40 | `Home.pages.law` * | `lanes_x2_ask_pages` | The home knows the number of pages when it asks the host. | A clause for `Sized` of `lanes_solo_call.bend`. |
+| 41 | `Memory.law` * | `lanes_x2_laws` | With a free driver no step ends for want of memory. | `X2.txt`. |
+| 42 | `Boots.memory.law` * | `lanes_x2_begun` | The same for the step in which the first call comes. | After `Memory.law` and number 38. |
 
-**No own STATE file when this was written** (asked for twice; look at the head of the branch first): `link3`, `linkgo`, `simfacts` have an older `handover/state-<track>.txt`. `packet` and `spirv` have none: read the table above and the commit messages of the branch (`git log origin/wip/<track>`). The `STATE.txt` on `wip/spirv` is the one of `simrole`; it came with a merge.
+#### C. A jump to the next call: what the lane leaves for it (33)
+
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 43 | `Free.law` * | `lanes_behind_goes` | The turn touches no free place of the collector. Used in 28 places. | From `Frees.law` in group D. |
+| 44 | `Less.law` * | `lanes_behind_less` | For `pops`: the lane is at the next call with one entry less, and the state holds. | Split by what the last frame is. |
+| 45 | `Gathers.law` * | `lanes_behind_empty` | For the same kinds: the turns that go through the collector alone. | As `odd` of this file. Nobody had it. |
+| 46 | `Late.law` * | `lanes_behind_late` | The search for a late value comes to its end. | `BEHIND.txt`. |
+| 47 | `Stuck.behind.law` | `lanes_behind_last` | As `Stuck.law`, for a call that does not collect. | After `Stuck.law`. |
+| 48 | `Asked.law` | `lanes_behind_asks` | The same turn passes `Asked`, for the jump with a question. | After `Asked.law` in group A. |
+| 49 | `Alone.law` * | `lanes_behind_trap` | The program itself is not stuck, so the lane of its own task has no trapped jump. | From `M.Right`. |
+| 50 | `Site.law` * | `lanes_behind_trap` | A lane with an offer stands at the stop of its pass. | For each kind. |
+| 51 | `Bounds.law` * | `lanes_calls_puts` | The lane is one of those that run. | `lanes_behind_goes.bend` has the fact; hand it through. |
+| 52 | `Named.law` * | `lanes_calls_puts` | The next call fits the lane that walked to it. | `BEHIND.txt`. |
+| 53 | `Told.law` * | `lanes_calls_puts` | What the lane saves behind the pass says that it waits for no entry. | `BEHIND.txt`. |
+| 54 | `Runs.law` * | `lanes_puts_whole` | The pass runs to its end, with the words of the next call there. | Pieces for `joins` are proven. |
+| 55 | `Named.law` * | `lanes_puts_whole` | The next call fits the lane, and what it watches is below. | Open for each kind. |
+| 56 | `Told.law` * | `lanes_puts_whole` | The entries that the lane saves are those of the next call. | Open for each kind. |
+| 57 | `Head.law` * | `lanes_gives_open` | For a jump that takes a value from another lane: what the code does. | One proof for each kind. |
+| 58 | `Last.law` * | `lanes_gives_open` | The same kinds: what the lane saves, and what the tasks say then. | One proof for each kind. |
+| 59 | `Away.law` * | `lanes_gives_open` | The same kinds come only when the lane is on the way of a call. | Short. |
+| 60 | `Head.law` * | `lanes_beside_open` | For a lane that runs the offered call itself: what the code does. | `FIVES.txt`. |
+| 61 | `Last.law` * | `lanes_beside_open` | The same kind: what the lane saves, and what the tasks say then. | `FIVES.txt`. |
+| 62 | `Walk.law` * | `lanes_passes_open` | For turns that end a call on their own way (collected, learns, adopts): what the code does over all passes. | `FIVES.txt`. |
+| 63 | `Last.law` * | `lanes_passes_open` | The same kinds: what the lane saves, and what the tasks say then. | `FIVES.txt`. |
+| 64 | `Case.law` * | `lanes_rest_firm` | For a marked jump that is not firm: the four cases behind the walk, joined. | From the six laws below. |
+| 65 | `Enter.law` * | `lanes_rest_firm` | Case: the lane is at the start of its own offer. | As `Enter.law` in group D. |
+| 66 | `Site.law` * | `lanes_rest_firm` | Case: the lane makes a turn. | For each kind of place. |
+| 67 | `Bulk.law` * | `lanes_rest_firm` | Case: a turn in bulk. | Show that it cannot be. |
+| 68 | `Past.law` * | `lanes_rest_firm` | Case: the program has ended. | As `Past.law` in group D. |
+| 69 | `Gave.law` * | `lanes_rest_firm` | Case: a helper gives up. | `BEHIND.txt`. |
+| 70 | `Away.law` * | `lanes_rest_firm` | The lane is on the way to a call, or in a collection. | From the state. |
+| 71 | `Comes.law` * | `lanes_joins_law` | For `joins`: the state goes on with the next call. | The join `lanes_joins_top.bend` may make these three needless; check first. |
+| 72 | `Count.law` * | `lanes_joins_law` | For `joins`: the first lane's count of turns is right. | The same. |
+| 73 | `Lens.law` * | `lanes_joins_law` | For `joins`: the state is whole again. | The same. |
+| 74 | `Ends.law` * | `lanes_leaves_chain` | For a lane that leaves or parks its task: what is behind the pass at the next call. | `LEAVES.txt` or the head of the file. |
+| 75 | `Fill.law` | `lanes_rest_all` | With the lane's own two clauses, the state of all lanes is whole again. | Nobody had it. `lanes_rest_whole.bend` uses it. |
+
+#### D. A turn that stays inside its call (19)
+
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 76 | `Runs.law` | `lanes_inside_top` | For the five plain kinds: the pass makes the turn. | The join of the laws below. |
+| 77 | `Halts.law` | `lanes_inside_top` | The same kinds: what a stop behind the turn leaves. | After group E. |
+| 78 | `Mark.law` * | `lanes_inside_cases` | The bulk kind makes its turn with a mark. | Show that it cannot be here. |
+| 79 | `Free.law` * | `lanes_inside_cases` | Where a helper gave up, it loads no word that it had noted. | `INSIDE.txt`. |
+| 80 | `Case.law` * | `lanes_inside_goes` | The cases of one turn more, joined. | After the next two. |
+| 81 | `Enter.law` * | `lanes_inside_goes` | At the start of the lane's own offer, its last entry is not below the call. | `owned` of `lanes_enter_runs.bend`. |
+| 82 | `Past.law` * | `lanes_inside_goes` | The turns of the first lane behind the end of the program. | `past` of `lanes_solo_past_law.bend`. |
+| 83 | `Ground.law` * | `lanes_inside_call` | The state before the turn, in the form that the next call needs. | Write it out. |
+| 84 | `Left.law` * | `lanes_inside_call` | What the pass leaves. | From `lanes_inside_hop_ran` and `lanes_inside_hop_pass`. |
+| 85 | `Reach.law` * | `lanes_inside_call` | The walk with this turn is one hop to the next call. | Needs numbers 1 (in) and `Mt.First.law`. |
+| 86 | `Spares.law` * | `lanes_inside_call` | The next call takes no frame that the lane watches. | After number 20, which is half done in `3ed3e6471`. |
+| 87 | `Ends.law` * | `lanes_inside_stay` | Each walk of a lane comes to an end. | Numbers 36 and 48, then `lanes_ends_whole.bend`. |
+| 88 | `More.back.law` * | `lanes_inside_back` | The facts of one turn (`More.law`), for a return to a frame. | After `Guard.law` and `Words.law`. |
+| 89 | `Six.law` * | `lanes_inside_trap` | A turn that stops with status 6 writes the 6 and no more, in the lane too. | Part C holds (1,561 found); parts A and B are open. |
+| 90 | `Stuck.law` * | `lanes_inside_trap` | After such a stop in the program's own lane, the program is stuck. | `means` of `lanes_stuck.bend`. |
+| 91 | `Rest.law` | `lanes_inside_owned` | The touches of a turn in the call are the lane's own. | `INSIDE.txt`. |
+| 92 | `Frees.law` * | `lanes_jump_rest` | The turn leaves the words that the lane noted since its call. | From a clause of `Turns.law`. |
+| 93 | `Past.law` * | `lanes_place_law` | A lane on the way to an offered call makes no return to the frame that it watches. | `INSIDE.txt`. |
+| 94 | `Turn.law` * | `lanes_place_watch` | When the turn gives a value to a frame, the lane's last watched word is known. | Needs numbers 20 and 34, and GAP 6 of `INSIDE.txt`. |
+
+#### E. Stops, collections and giving up (17)
+
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 95 | `Runs.law` | `lanes_halts_law` | A lane that calls a stop: the pass, and where the first lane stands behind it. | `HALTS.txt`. |
+| 96 | `Lanes.law` | `lanes_halts_law` | The other lanes are as they were. | `HALTS.txt`. |
+| 97 | `Links.law` | `lanes_halts_law` | What the first lane tells the others is in place. | The frames behind a stop are in the last commits. |
+| 98 | `Asks.law` | `lanes_halts_law` | No question to the host is open at a stop. | Needs a clause of the state. |
+| 99 | `Joined.law` * | `lanes_halts_open` | A stop that is due just before an offered call. | `HALTS.txt`. |
+| 100 | `Kind.law` * | `lanes_halt_laws` | For each kind of turn in a stop: which pass makes it. | One proof for each kind. |
+| 101 | `Next.law` * | `lanes_halt_laws` | In a stop the collection goes on, and its walks end. | From `Ways.hops.law`. |
+| 102 | `Kind.law` * | `lanes_gathers_whole` | As `Kind.law` of a stop, for a collection in the middle of a call. | The same work as `lanes_halt_laws`. |
+| 103 | `Next.law` * | `lanes_gathers_whole` | In such a collection the next turn is known, and its walks end. | The same. |
+| 104 | `Stop.law` | `lanes_near_frames` | Where the lane is in the collection of a stopped call. | From the collector's own laws. |
+| 105 | `Deep.law` * | `lanes_near_places` | The lane is on the way from its call, and its last entry is not below it. | From the entries. |
+| 106 | `Gathers.law` * | `lanes_near_places` | As `Stop.law`, for the collection before a call. | With `Stop.law`. |
+| 107 | `Past.law` * | `lanes_near_places` | The last call has ended, and the machine is at the return. | From `Turns.law`. |
+| 108 | `Counts.law` * | `lanes_near_stop` | A lane in a stop has at most 24 entries, and no offered call comes next. | Number 42 is in the state now: read it out. |
+| 109 | `Takes.law` * | `lanes_near_stop` | The turn of a lane in a stop. | As `lanes_near_takes.bend`. |
+| 110 | `Did.law` * | `lanes_near_plain` | The turn of a plain kind does one step of the machine on the lane's slice, and touches only what is its own. | The last work of FIVES, not judged. The other kinds still owe the same (`Act.law`). |
+| 111 | `Gives.law` * | `lanes_fails_kind` | A lane that gives up puts its words back, and the state holds again. | The chain `lanes_quits_*`. |
+
+#### F. The room: what a lane has when it shows calls to the others (12)
+
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 112 | `Begin.law` * | `lanes_room_walk` | At the start of a call the registers are those of the lane's own space. | Take `goes.far` apart. |
+| 113 | `Step.law` * | `lanes_room_walk` | One step leaves the room as it is. | By the cases of `Keeps`. |
+| 114 | `Walk.law` * | `lanes_room_walk` | So do all steps. | Falls away when `goes.far` says it (number 48, in `6491616b9`, not joined). |
+| 115 | `Done.law` * | `lanes_room_walk` | From there to what the next pass needs. | From `Memory.now` or `Paged`. |
+| 116 | `Front.law` | `lanes_more_roomy` | At a call, the lane's memory, frames and words are known. The largest of this group. | `lanes_behind_facts.bend`. |
+| 117 | `Vars.law` | `lanes_more_roomy` | The variables of a lane that shows calls. | `lanes_told_vars`, `lanes_told_looks`. |
+| 118 | `Far.law` | `lanes_more_roomy` | The lanes behind this one have their state. | `Open.far`. |
+| 119 | `Slots.law` | `lanes_more_roomy` | The same with the cells, in both modes. | `lanes_more_on`, `lanes_more_off`. |
+| 120 | `Place.law` | `lanes_more_roomy` | The jump still goes to the call, and the buffers have their sizes. | 41 found with the new text; hand the facts through. |
+| 121 | `Went.law` | `lanes_more_roomy` | The offers that the lane makes count as one step. | `lanes_grown_next.bend`. |
+| 122 | `Means.law` | `lanes_more_roomy` | The new offers are calls that the task would make itself. | `Pj.offers`. |
+| 123 | `Kept.law` | `lanes_more_roomy` | The first lane keeps its places, and only its own task has more offers. | `Skd.Grows`, `Skd.Tasked`. |
+
+#### G. The kinds that decide at the start of a pass (14)
+
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 124 | `Runs.law` | `lanes_away_law` | The first lane is away: how the pass runs. | **False as written** (`handover/away/due_false.txt`): `Room.idle` must let the first case only for a helper. 10 of 11 cases hold. |
+| 125 | `After.law` | `lanes_away_law` | The same way: the state right after the pass. | After `Runs.law`. |
+| 126 | `Reads.law` | `lanes_ended_law` | The task has ended: what the lane reads. | `lanes_ended_top.bend` proves this kind already (11,508 found): these two may be needless. |
+| 127 | `After.law` | `lanes_ended_law` | The same way: the state right after the pass. | The same. |
+| 128 | `Ends.law` | `lanes_enters_case` | The lane takes an offer: the pass ends with the offer taken, or dropped. | From the two runs in `lanes_enters_piece.bend`. |
+| 129 | `Board.law` | `lanes_enters_case` | The state of all lanes behind a taken offer, in both modes. | New in the last commit of ENTERS. |
+| 130 | `Rest.law` | `lanes_enters_case` | The words of the step behind a taken offer. | The same. |
+| 131 | `Gone.law` | `lanes_enters_case` | The state behind a dropped offer, without its task. | As `lanes_ended_case.bend`. |
+| 132 | `Runs.law` | `lanes_owner_at` | The first lane gives a value to its owner: how the pass runs. | Whole from 5 named parts. Needs GAP 1 and 2 of `OWNER.txt`. |
+| 133 | `After.law` | `lanes_owner_at` | The same way: the state right after the pass. | The same. |
+| 134 | `Runs.law` | `lanes_owner_law` | The first lane starts its step: how it runs to the place where it decides. | The same. |
+| 135 | `State.law` | `lanes_owner_law` | The state behind its writes is the same one. | The same. |
+| 136 | `Kept.law` | `lanes_owner_law` | The words that it keeps are those that it read. | The same. |
+| 137 | `Sole.law` | `lanes_touch_start` | Before the first lane, no two lanes owe the same offer. | Number 45, GAP 3: a clause of the state. |
+
+#### H. The end of a turn of the program, and the next input (19)
+
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 138 | `Native.law` * | `lanes_done_rule` | The code that puts out the value returns, and keeps the rule of the lane. | 8 defs are refused; nobody has the bound of its steps. |
+| 139 | `Clear.law` * | `lanes_done_rule` | No turn of this way starts a function of the program or is a sure jump. | Not begun. |
+| 140 | `Never.law` * | `lanes_done_rule` | No turn of this way returns from a collection. | Not begun. |
+| 141 | `Quit.law` * | `lanes_done_rule` | At the return, the returned word, the word 0 and the frame are right. | Most from `Wy.Meets`. |
+| 142 | `Apart.law` * | `lanes_done_rule` | As `Apart.law` in group A. | One proof serves both. |
+| 143 | `Laid.law` * | `lanes_done_rule` | As `Laid.law` in group A. | One proof serves both. |
+| 144 | `Many.law` * | `lanes_done_solo` | The turn of the first lane in the many-lane module, and all behind it. | Nobody had it. |
+| 145 | `Plain.law` * | `lanes_done_gtail` | One step at the end of a program turn: a plain turn. | 4 files of its touches hold; the run itself is not written. |
+| 146 | `Jump.law` * | `lanes_done_gtail` | One step: the jump to the first call. | After `Plain.law`. |
+| 147 | `Mark.law` * | `lanes_done_gtail` | One step: the turn in bulk. | Not begun. |
+| 148 | `Comes.law` * | `lanes_done_gtail` | The arrival at the last call. | `lanes_done_comes.bend` proves the same (31,977 found); a bridge is missing. |
+| 149 | `Starts.law` * | `lanes_done_gtail` | Where the first lane stands on the way of the answer. | Number 40, with `State.law`. |
+| 150 | `State.law` * | `lanes_done_gtail` | Two facts on the last state of a run. | Number 40: two clauses of `L.Last`. |
+| 151 | `Said.law` * | `lanes_done_parts` | The turn ended with a value, and the host still has inputs. | After number 19 and `None.law`. |
+| 152 | `Takes.law` * | `lanes_done_parts` | The next turn is that of the next input. | After number 19 and the two runs of group I. |
+| 153 | `Blank.law` * | `lanes_first_part_law` | A lane told "no bytes" still gets room for its answer. | With `Takes.law`. |
+| 154 | `Calls.law` * | `lanes_first_part_law` | A lane with its answer is at the start of `Rt.run` after 2 turns. | **Text to mend first:** place 8, not 9. |
+| 155 | `Runs.law` * | `lanes_first_part_law` | That run ends at the first call, or returns "none". | From `Run.run.law`. |
+| 156 | `None.law` * | `lanes_first_part_law` | Behind "none" the lane stops with status 6. | Widen `Ps.Bare.at`, then seven turns. |
+
+#### I. The start of a program, and the runs of the runtime (10)
+
+| # | Law | File | What it says | State, next step |
+|---|---|---|---|---|
+| 157 | `Kits.law` | `lanes_boot_law` | The facts on the module that all steps of the start use. | `BOOT.txt`. |
+| 158 | `First.law` | `lanes_boot_laws` | The first buffers, in the round of the first step. | `BOOT.txt`. |
+| 159 | `Move.law` | `lanes_boot_laws` | The place of the first lane stays between two steps. | `BOOT.txt`. |
+| 160 | `Answer.law` | `lanes_boot_laws` | The host gives pages or refuses, and the start goes on with that. | `BOOT.txt`. |
+| 161 | `Behind.law` | `lanes_boot_laws` | What the last step of the start leaves behind it. | New in the last commit of BOOT: `BOOT.txt`. |
+| 162 | `Ends.law` | `lanes_boot_laws` | Behind the last step the heap is there and each lane has its slice, or the answer is no. | `BOOT.txt`. |
+| 163 | `Alloc.keeps.law` | `lanes_x2_runs` | The run of `Rt.alloc` keeps the rule of the lane. | `X2.txt`. |
+| 164 | `Alloc.enough.law` | `lanes_x2_runs` | The registers stay in the limit there. | `X2.txt`. |
+| 165 | `Run.run.law` | `lanes_x2_runs` | The run of `Rt.run` keeps its rule up to the first call. | `X2.txt`. |
+| 166 | `Done.run.law` | `lanes_x2_runs` | The run of `Rt.done` keeps its rule. | As `Native.law` in group H. |
+
+**Not in this list, because no text exists yet:** `Eyes.law` (group D: the last watched word stays the last one when a turn goes to a next call), `Back.at` and `Resume.at` (group G: a lane that goes back, or goes on after a stop), and the start of a step for a helper (`Start.law` for a lane other than the first, `IDLE.txt`).
+
+**Not needed (11), to be deleted:** `Aims.law` and `Runs.law` of `lanes_behind_slot`, `Wrote.law`, `Bulk.fn.law`, `Quits.law`, `Saved.law`, `Enough.law`, `Touch.law`, `Done.law` of `lanes_boots`, `Behind.law` of `lanes_lane_call`, `Firm.law` of `lanes_hops_still`.
 
 ### How to check
 
-- **One file:** `bun tools/bend-synth/preflight.ts FILE.bend`, then `bun tools/check.ts FILE.bend`. Never the old quick checker.
-- **A whole book:** `UNCHECKED=1 bun tools/compile.ts src/main.bend OUT.bendtt`, then the solver as `how.txt` says. The book of the PR: about 5 minutes, two threads, 12 GB. The joined book: about 6 to 10 minutes to build, then in parts (`tools/split.ts` in the notes).
-- **When a build says "the kernel cannot say this program":** build with the front end that names the definition (`front_diag.patch`, see `how.txt`), and run `tools/refs.ts` and `tools/missing.ts` first: they find names that are not there in seconds.
-- The accepted `bin/solver.wasm` has its turn once, at the end, in parts of 1 to 2 hours.
+- **One file:** `bun tools/bend-synth/preflight.ts FILE.bend`, then `bun run solvercheck FILE.bend`.
+- **A whole book:** `UNCHECKED=1 bun tools/compile.ts src/main.bend OUT.bendtt`, then the solver, in parts of at most 70,000 definitions. `src/main.bend` must first import all new `lanes_*` files.
+- "The kernel cannot say this program: an application past its head's known type" means that two files do not fit together. Run `names.py` first.
 
 ### Traps
 
-- **"Passed" can be empty.** Files that `src/main.bend` does not reach are not checked. Compare the number of definitions, and read "0 of 0" as a failure.
-- **A proven law can say nothing**, when its premises never hold together. Show all premises of each big law on one written-out real state. This was true for `Turns.law` and for `N.Check.ends`.
-- One name, two files: two tracks wrote a file with the same name several times today. Look the name up on all branches first.
-- "an application past its head's known type" in a build means that two files from different heads do not fit.
-- Never take alone: `62fe628cc` and `9c90794d5` (`packet`), `facbc8c6a` (`lanesheap`), `2e3c0a5c8` (`rolemsg`). Each has a repair behind it.
-- A checkout in a worktree replaces the link `bend` by an empty folder: make the link again.
-- A proof argument with `~` whose type names a function at `~limits` or `~layout` is refused by our solver.
-- For the kernel: no `{==}` on numbers above about 10,000 or on a run of the decoder or linker. Prove it once, in a definition without parameters.
+- **"Passed" can be empty.** Files that `src/main.bend` does not reach are not checked. Compare the number of definitions.
+- **A proven law can say nothing**, when its premises never hold together. Show all premises of each big law on one written-out real state.
+- Before you make a new file, look if its name is free. Files were written over several times.
+- After an edit by a script, look at the number of lines: the proof of `Turns.law` was lost that way.
 - Only the owner's PC has the closed programs of `src/Compiler/bench/real.ts`. Nobody else runs or reads them.
 - The repo is public: no secrets, names, e-mails or local paths in commits.
 
