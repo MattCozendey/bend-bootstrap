@@ -16,8 +16,10 @@
 // BASE gives the rows, the programs that they hide, and the solver. So no pull request brings its own judge or hides more.
 //
 // A statement needs no proof, so only the specs are read, and each open law of them gets a stub: a premise Empty, which fills it,
-// and which is not part of the statement that is compared. This does not say that a law is proven: src/Joining/scripts/BendLaws.lean
-// finds it in the book of src/main.bend, and the verdict judges that.
+// and which is not part of the statement that is compared. This does not say that a law is proven: tools/milestones.ts finds it
+// in the book of src/main.bend, and the verdict judges that.
+//
+// A row of frozen/laws.txt is a def that proves a law, and the programs that the law is about, with commas between them.
 
 // imports
 

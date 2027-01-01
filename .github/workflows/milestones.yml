@@ -81,7 +81,7 @@ jobs:
           fi
 
       # a law of the base's frozen/laws.txt may change when our solver proves that the new one gives the old one. The step
-      # Milestones finds each law in the book, with the fingerprint of today's frozen/laws.txt
+      # Milestones finds each law of today's frozen/laws.txt in the book
       - name: Laws
         if: ${{ !cancelled() }}
         env:
