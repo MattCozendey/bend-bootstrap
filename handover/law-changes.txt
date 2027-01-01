@@ -900,6 +900,11 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
          Each old clause held. Then the turn of Grow.put writes the word 34 := the word 4 = q1, and the memory has q2 pages: the word 34 says too few at the next start of a function, where Begins (Stands) and N.Counted ask for the true number.
     It is so: the first lane takes a turn in each dispatch before its end asks the host for the others. unread.more of lanes_grow_bond.bend shows that no answer waits when the lane asks for its own memory.
     Who makes it: next.more of lanes_grow_break.bend, host of lanes_done_grow.bend. Each other user only hands it on. With it nobody needs Wy.Single, which asks that no two answers come one behind the other.
+ O17 Hops of src/Targets/Spirv/Build/proofs/lanes_hops.bend (proofs only; the program did not change): MENDED, in Ways.hops.law.
+    old  the jump of a hop is read with the numbers of the environment ev: I.Env.n(ev)
+    new  with those of the function where the lane is: I.Env.n(I.Env.at(ev, f)), f of the spot
+    Why  the numbers say whether the code is that of a marked def, and so whether the operation of the jump has the mark (Re.Op.here). ev has the marks of one function, and a way goes through others. The counterexample: ev of a def without a mark, and the way
+         jumps out of a def with one: there the word in the code has the mark, and the old text says that it has none.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
@@ -1218,3 +1223,8 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     old  Leads.law: the lane is not at the enter of its own offer, and the head of its turn runs on its view and says a jump that is sure. Free.law had that head as a premise
     new  Leads.law: not at the enter, and the word at pc is a jump (Sprung). Heads.law: when the head runs, the jump is sure. Free.law has Sprung as its premise
     Why  That the head runs on the view needs Free.law (the head must read no free place), so the old cut went round in a circle. With the word alone the walk has its turn there, and from that the whole turn of the lane runs (LEMMAs led and head.of of lanes_behind_lead.bend).
+
+V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend, so Follow.law and Follow.cut.law in the conclusion (the premise Starts has only {x == x} more): THE LAWS SAY MORE.
+   old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
+   new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
+   Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.
