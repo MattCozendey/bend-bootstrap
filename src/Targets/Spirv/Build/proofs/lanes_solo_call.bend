@@ -214,6 +214,21 @@ def cpu.self(c: S.Cpu, +two: U32) -> S.Vars.cpu(S.Cpu.vars(c, two), c):
     case S.Cpu{_, _, _, _, _}:
       ({==}, ({==}, ({==}, ({==}, {==}))))
 
+# At a call, or behind one, whether the turn is over there or not: what Stands and Over have in common
+def Called(+g: N.Prog, +s: Fl.Step, +c: Ss.Call) -> Data:
+  Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), Gc.And(Of.Held(S.Call.frames(c), None{}, N.Prog.blocks(g), s), S.Call.suits(N.Prog.blocks(g), c)))
+
+def Stood(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  Gc.And(S.Placed(z), Hp.Ex(Ss.Call, c => Hp.Ex(Words(), m => Hp.Ex(S.Space, x => Hp.Ex(N.Halfs(), hs => Hp.Ex(Mm.Buffers, e => Gc.And(Gc.And(Called(g, s, c), Gc.And(Space(g, fx, m, x), Gc.And(Places(g, m, x, e), Walk(g, c, m, x, hs, z, e)))), Qu.Rides(N.Prog.two(g), e, v))))))))
+
+# LEMMA
+def stood(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, h: Gc.Alt(Stands(g, fx, s, z, v), Over(g, fx, s, z, v))) -> Stood(g, fx, s, z, v):
+  match h:
+    case Inl{Tuple{_, Tuple{p, Tuple{+c, Tuple{+m, Tuple{+x, Tuple{+hs, Tuple{+e, Tuple{Tuple{Tuple{a, Tuple{b, Tuple{d, _}}}, r}, rd}}}}}}}}}:
+      (p, (c, (m, (x, (hs, (e, (((a, (b, d)), r), rd)))))))
+    case Inr{Tuple{_, Tuple{_, Tuple{p, Tuple{+r, Tuple{+m, Tuple{+x, Tuple{+e, Tuple{Tuple{a, Tuple{Tuple{sp, pl}, Tuple{_, Tuple{scan, Tuple{+w, calls}}}}}, rd}}}}}}}}}:
+      (p, (Ss.Call.done{r}, (m, (x, (Nil{}, (e, ((a, (sp, (pl, (z, (e, (w, (0n, (False{}, ((scan, calls), Si.start(0n, g, z, e, cpu.self(z, Gr.U(N.Prog.two(g))))))))))))), rd)))))))
+
 # the turn is over at c, or not
 def over(c: Ss.Call) -> Gc.Alt(Hp.Ex(Fl.Val, r => {c == Ss.Call.done{r} : Ss.Call}), Live(c)):
   match c:
