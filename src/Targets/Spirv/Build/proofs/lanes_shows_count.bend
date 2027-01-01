@@ -63,15 +63,15 @@ def start.count(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: M
   (_, (+v, (+vo, (_, (_, (+s, (_, (+m, (_, (+xs, (+k, (+x, (+u, a))))))))))))) = h
   seen(N.Prog.two(g), l, bs, v, w, vo, wo, at.count(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, u, v, a))
 
-def starts.count(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +z: Me.St, +w: Mm.Buffers, +wo: S.View.of(u, l, N.Turn.two(t), w), h: Lc.Starts(t, l, a, cs, u, z)) -> Count(N.Turn.two(t), w):
+def starts.count(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +z: Me.St, +w: Mm.Buffers, +wo: S.View.of(u, l, N.Turn.two(t), w), h: Lc.Starts(i, t, l, a, cs, u, z)) -> Count(N.Turn.two(t), w):
   match t h:
-    case N.Turn{+g, _, _, _, +ep, _} Tuple{+xs, Tuple{+ys, Tuple{+own, Tuple{+e, Tuple{+es, Tuple{_, Tuple{_, st}}}}}}}:
+    case N.Turn{+g, _, _, _, +ep, _} Tuple{+xs, Tuple{+ys, Tuple{+own, Tuple{+e, Tuple{+es, Tuple{_, Tuple{_, Tuple{_, st}}}}}}}}:
       start.count(g, ep, S.Said.ids(N.All.said(a)), cs, u, l, own, e, es, w, wo, st)
 
 def opens.count(+i: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +z: Me.St, +w: Mm.Buffers, +wo: S.View.of(u, l, N.Turn.two(t), w), h: Lc.Opens(i, t, l, w0, a, u, z)) -> Count(N.Turn.two(t), w):
   match h:
     case (_, (+cs, (_, st))):
-      starts.count(t, l, a, cs, u, z, w, wo, st)
+      starts.count(i, t, l, a, cs, u, z, w, wo, st)
 
 # The variable
 # ------------

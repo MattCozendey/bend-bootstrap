@@ -17,6 +17,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/rule.bend as Qr
 import ./lanes_boots_host.bend as Bh
+import ./lanes_like_host.bend as Lh
 import ./lanes_block.bend as Bl
 import ./lanes_done_parts.bend as Dp
 import ./lanes_done_way.bend as Dw
@@ -54,19 +55,26 @@ def both.of(+v: Mm.Buffers, +u: Mm.Buffers, m: Mild(v, u), b: Dp.Both(v)) -> Dp.
       ((p, (n, (Equal.trans(Mu(), Me.Read(u, 0, 34), Me.Read(v, 0, 34), Some{p}, a, r), (Equal.trans(Mu(), W.Size(u, 1), W.Size(v, 1), Some{n}, Equal.cong(Mb(), Mu(), d => W.Size.of(d), Mm.Buffers.at(u, 1), Mm.Buffers.at(v, 1), e1), s), x)))),
         (q, (Equal.trans(Mu(), Me.Read(u, 0, 38), Me.Read(v, 0, 38), Some{q}, c, t), (l, Equal.trans(Mu(), W.Size(u, 2), W.Size(v, 2), Some{U32.mul(q, 16384)}, Equal.cong(Mb(), Mu(), d => W.Size.of(d), Mm.Buffers.at(u, 2), Mm.Buffers.at(v, 2), e2), z)))))
 
-def first.true(+v: Mm.Buffers, c: N.Counted(v)) -> Wy.Count.true(v, 34, 1):
-  match c:
-    case Tuple{+p, Tuple{+n, Tuple{r, Tuple{s, Tuple{l, +e}}}}}:
-      (p, (r, (l, (%e : {W.Size(v, 1) == Some{_} : Mu()}; s))))
+# The lane stands between two instructions, so the two words are the numbers of the pages (Arrays.at of ./lanes_state.bend). That is more than Dp.Both says
+def Exact(+v: Mm.Buffers) -> Data:
+  Gc.And(Wy.Count.true(v, 34, 1), Wy.Count.true(v, 38, 2))
+
+def first(+v: Mm.Buffers, c: Wy.Count.true(v, 34, 1)) -> N.Counted(v):
+  (+p, (+r, (+l, +s))) = c
+  (p, (U32.mul(p, 16384), (r, (s, (l, (p, ((l, {==}), Lh.le.of.nat(p, p, K.le.refl(U32.to_nat(p))))))))))
+
+def exact(+v: Mm.Buffers, h: Exact(v)) -> Dp.Both(v):
+  (a, b) = h
+  (first(v, a), b)
 
 # THE TURN. wait: no step follows it, as the host is asked; else the lane goes on
 def Turn(+p: Dw.Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.And(Pt.Sure(Dw.Part.two(p), waits, d, v, d1, u), Gc.And(Gc.And(Mild(v, u), Sy.Status(d1, u, False{})), Gc.And(Dw.Gate(p, d), Gc.And(Dp.Jumps(Tr.Act.turn{}, Dw.call.of(p), Dw.Part.prog(p), d, v, d1), {Mk.At(v, Sy.Cpu.pc(d)) == False{} : Bool}))))
 
-def told(+p: Dw.Part, +old: Bool, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Turn(p, waits, d, v, d1, u), +b: Dp.Both(v)) -> Pj.Told(Tr.Act.turn{}, old, False{}, p, waits, False{}, d, v, d1, u):
+def told(+p: Dw.Part, +old: Bool, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Turn(p, waits, d, v, d1, u), +b: Exact(v)) -> Pj.Told(Tr.Act.turn{}, old, False{}, p, waits, False{}, d, v, d1, u):
   match h b:
     case Tuple{Tuple{s, Tuple{Tuple{+vs, Tuple{+f, Tuple{l, Tuple{m, r}}}}, _}}, Tuple{Tuple{Tuple{Tuple{+e1, +e2}, +k2}, t}, Tuple{g, Tuple{j, _}}}} Tuple{+b1, +b2}:
-      ((s, g), (((t, (vs, (f, (l, (m, r))))), Sp.places.same(Pj.Places(p), v, u, e1)), ({==}, (((vs, (f, (Inr{first.true(v, b1)}, Inr{b2}))), j), both.of(v, u, ((e1, e2), k2), (b1, b2))))))
+      ((s, g), (((t, (vs, (f, (l, (m, r))))), Sp.places.same(Pj.Places(p), v, u, e1)), ({==}, (((vs, (f, (Inr{b1}, Inr{b2}))), j), both.of(v, u, ((e1, e2), k2), (first(v, b1), b2))))))
 
 # The host puts more memory
 # -------------------------
@@ -104,9 +112,9 @@ def longer(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, h: N.Break.puts(v, w, two)
     case Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{l, _}}}}}}}}}, _}:
       l
 
-def hosted(+p: Dw.Part, +more: Bool, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +g: Grow(Dw.Part.two(p), v, w), +no: {waits == False{} : Bool}, +ga: Dw.Gate(p, d), +b: Dp.Both(w)) -> Pj.Told(Tr.Act.host{w}, True{}, more, p, waits, False{}, d, v, d, w):
+def hosted(+p: Dw.Part, +more: Bool, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +g: Grow(Dw.Part.two(p), v, w), +no: {waits == False{} : Bool}, +ga: Dw.Gate(p, d), +b: Dp.Both(w), +rg: Dp.Regs(Dw.call.of(p), v)) -> Pj.Told(Tr.Act.host{w}, True{}, more, p, waits, False{}, d, v, d, w):
   ((+q, +gr), _) = g
-  (((({==}, ({==}, {==})), q), ga), ((Unit{}, places(Pj.Places(p), v, w, longer(v, w, Dw.Part.two(p), q))), (Inr{(gr, (no, {==}))}, ((Unit{}, Unit{}), b))))
+  (((({==}, ({==}, {==})), q), ga), ((Unit{}, places(Pj.Places(p), v, w, longer(v, w, Dw.Part.two(p), q))), (Inr{(gr, (no, {==}))}, ((Unit{}, (rg, Unit{})), b))))
 
 # No turn with a mark starts at d
 # -------------------------------
@@ -132,7 +140,7 @@ def no.bulk(-G: Type, +two: Nat, d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Bu
 # --------------------
 
 def Goes(-P: Goal(), +p: Dw.Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers) -> Type:
-  Sigma<S.Cpu, d1 => Sigma<Mm.Buffers, u => Gc.And(Turn(p, waits, d, v, d1, u), Gc.And(Dp.Both(v), Bare.at(d, v))) & P(False{})(d1)(u)>>
+  Sigma<S.Cpu, d1 => Sigma<Mm.Buffers, u => Gc.And(Turn(p, waits, d, v, d1, u), Gc.And(Exact(v), Bare.at(d, v))) & P(False{})(d1)(u)>>
 
 def cells.nil(n: Nat, +group: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Wy.Cells(n, Nil{}, group, two, z, v):
   match n:
@@ -153,7 +161,7 @@ def turn.mark(+p: Dw.Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, 
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, +m}}}}:
       m
 
-def ran.one(+old: Nat, +p: Dw.Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +h: Turn(p, waits, d, v, d1, u), +b: Dp.Both(v)) -> Pj.Ran([Tr.Act.turn{}], old, p, waits, False{}, d, v, d1, u):
+def ran.one(+old: Nat, +p: Dw.Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +h: Turn(p, waits, d, v, d1, u), +b: Exact(v)) -> Pj.Ran([Tr.Act.turn{}], old, p, waits, False{}, d, v, d1, u):
   (d1, (u, (False{}, (told(p, Sy.Is.old(old), waits, d, v, d1, u, h, b), ({==}, ({==}, {==}))))))
 
 def Fresh(as: Tr.Acts()) -> Data:
@@ -163,7 +171,7 @@ def Fresh(as: Tr.Acts()) -> Data:
     case _:
       Unit
 
-def alone.at(as: Tr.Acts(), -P: Goal(), +p: Dw.Part, +waits: Bool, +last: Bool, +group: Bool, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +t: Turn(p, waits, d, v, d1, u), +b: Dp.Both(v), +ba: Bare.at(d, v), fr: Fresh(as), ca: Pj.Came(as, p, waits, last, d, v, zh, vh), x: P(False{})(d1)(u)) -> Pj.Gone(P, p, waits, 1n, group, as, d, v, zh, vh):
+def alone.at(as: Tr.Acts(), -P: Goal(), +p: Dw.Part, +waits: Bool, +last: Bool, +group: Bool, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +t: Turn(p, waits, d, v, d1, u), +b: Exact(v), +ba: Bare.at(d, v), fr: Fresh(as), ca: Pj.Came(as, p, waits, last, d, v, zh, vh), x: P(False{})(d1)(u)) -> Pj.Gone(P, p, waits, 1n, group, as, d, v, zh, vh):
   match as fr ca:
     case Nil{} _ Tuple{+e1, Tuple{+e2, _}}:
       ([Tr.Act.turn{}], (d1, (u, (False{}, (((([Tr.Act.turn{}], Inr{{==}}), ({==}, (%Equal.sym(S.Cpu, zh, d, e1) : Wy.Cells(0n, [Tr.Act.turn{}], group, Dw.Part.two(p), _, vh); (%Equal.sym(Mm.Buffers, vh, v, e2) : Wy.Cells(0n, [Tr.Act.turn{}], group, Dw.Part.two(p), d, _); mark.at(group, Dw.Part.two(p), d, v, turn.mark(p, waits, d, v, d1, u, t)))))), ran.one(0n, p, waits, d, v, d1, u, t, b)), x)))))
@@ -210,10 +218,10 @@ def coming(+p: Dw.Part, +waits: Bool, +b: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: 
   +an = {extra.of(p, d, v, d1, w, x) : Gc.And(Fo.Answers(True{}, Gr.U(N.Pages.most()), v, w), N.Served.low(v, w))}
   next.of(Coming(p, waits, b, d, v, d1, u, w), waits, v, w, b, z, (%e2 : N.Break.next(waits, v, _, b); n), g => a => c => ((e1, e2), ((((%e2 : N.Break.puts(v, _, Dw.Part.two(p)); q), g), an), (a, c))))
 
-def ahead.step(+p: Dw.Part, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +g: Grow(Dw.Part.two(p), v, w), +b: Dp.Both(w), t: Turn(p, False{}, d, w, d1, u), +more: Bool) -> Pj.Told(Tr.Act.host{w}, True{}, more, p, False{}, False{}, d, v, d, w):
+def ahead.step(+p: Dw.Part, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +g: Grow(Dw.Part.two(p), v, w), +rg: Dp.Regs(Dw.call.of(p), v), +b: Dp.Both(w), t: Turn(p, False{}, d, w, d1, u), +more: Bool) -> Pj.Told(Tr.Act.host{w}, True{}, more, p, False{}, False{}, d, v, d, w):
   match t:
     case Tuple{_, Tuple{_, Tuple{+ga, _}}}:
-      hosted(p, more, False{}, d, v, w, g, {==}, ga, b)
+      hosted(p, more, False{}, d, v, w, g, {==}, ga, b, rg)
 
 def ahead.on(-P: Goal(), +p: Dw.Part, +group: Bool, +rest: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, t: @+more: Bool -> Pj.Told(Tr.Act.host{w}, True{}, more, p, False{}, False{}, d, v, d, w), h: Pj.Gone(P, p, False{}, 1n, group, rest, d, w, zh, vh)) -> Pj.Gone(P, p, False{}, 1n, group, Con{Tr.Act.host{w}, rest}, d, v, zh, vh):
   (+bs, h1) = h
@@ -235,24 +243,24 @@ def fresh(rest: Tr.Acts(), +w: Mm.Buffers, h: Wy.Single(Con{Tr.Act.host{w}, rest
     case Con{Tr.Act.host{_}, _} h0:
       h0
 
-def ahead.of(-P: Goal(), +p: Dw.Part, +last: Bool, +group: Bool, +rest: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +g: Grow(Dw.Part.two(p), v, w), +fr: Fresh(rest), +ca: Pj.Came(rest, p, False{}, last, d, w, zh, vh), h: Goes(P, p, False{}, d, w)) -> Pj.Gone(P, p, False{}, 1n, group, Con{Tr.Act.host{w}, rest}, d, v, zh, vh):
+def ahead.of(-P: Goal(), +p: Dw.Part, +last: Bool, +group: Bool, +rest: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +g: Grow(Dw.Part.two(p), v, w), +rg: Dp.Regs(Dw.call.of(p), v), +fr: Fresh(rest), +ca: Pj.Came(rest, p, False{}, last, d, w, zh, vh), h: Goes(P, p, False{}, d, w)) -> Pj.Gone(P, p, False{}, 1n, group, Con{Tr.Act.host{w}, rest}, d, v, zh, vh):
   (+d1, h1) = h
   (+u, h2) = h1
   ((+t, (+b, +ba)), x) = h2
-  ahead.on(P, p, group, rest, d, v, w, zh, vh, +more => ahead.step(p, d, v, w, d1, u, g, b, t, more), alone.at(rest, P, p, False{}, last, group, d, w, zh, vh, d1, u, t, b, ba, fr, ca, x))
+  ahead.on(P, p, group, rest, d, v, w, zh, vh, +more => ahead.step(p, d, v, w, d1, u, g, rg, exact(w, b), t, more), alone.at(rest, P, p, False{}, last, group, d, w, zh, vh, d1, u, t, b, ba, fr, ca, x))
 
 # what may be there when the lane takes its turn
 def Here(+p: Dw.Part, +waits: Bool, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.Alt({w == v : Mm.Buffers}, Gc.And({waits == False{} : Bool}, Grow(Dw.Part.two(p), v, w)))
 
-def ahead(-P: Goal(), +p: Dw.Part, +waits: Bool, +b: Bool, +last: Bool, +group: Bool, +rest: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, c: Coming(p, waits, b, d, v, d1, u, w), +fr: Fresh(rest), +ca: Pj.Came(rest, p, b, last, d1, u, zh, vh),
+def ahead(-P: Goal(), +p: Dw.Part, +waits: Bool, +b: Bool, +last: Bool, +group: Bool, +rest: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, c: Coming(p, waits, b, d, v, d1, u, w), +rg: Dp.Regs(Dw.call.of(p), v), +fr: Fresh(rest), +ca: Pj.Came(rest, p, b, last, d1, u, zh, vh),
   h: @+w: Mm.Buffers -> Here(p, waits, v, w) -> Goes(P, p, waits, d, w)) -> Pj.Gone(P, p, waits, 1n, group, Con{Tr.Act.host{w}, rest}, d, v, zh, vh):
   ((+e1, +e2), (+g, (+a, +c0))) = c
   +ca1 = {(%e1 : Pj.Came(rest, p, False{}, last, _, w, zh, vh); (%e2 : Pj.Came(rest, p, False{}, last, d1, _, zh, vh); (%c0 : Pj.Came(rest, p, _, last, d1, u, zh, vh); ca))) : Pj.Came(rest, p, False{}, last, d, w, zh, vh)}
   %Equal.sym(Bool, waits, False{}, a) : Pj.Gone(P, p, _, 1n, group, Con{Tr.Act.host{w}, rest}, d, v, zh, vh)
-  ahead.of(P, p, last, group, rest, d, v, w, zh, vh, g, fr, ca1, (%a : Goes(P, p, _, d, w); h(w)(Inr{(a, g)})))
+  ahead.of(P, p, last, group, rest, d, v, w, zh, vh, g, rg, fr, ca1, (%a : Goes(P, p, _, d, w); h(w)(Inr{(a, g)})))
 
-def one.of(as: Tr.Acts(), -P: Goal(), +p: Dw.Part, +waits: Bool, +last: Bool, +group: Bool, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +z: S.Control.is(v, 0, 0), ca: Pj.Came(as, p, waits, last, d, v, zh, vh), sg: Wy.Single(as),
+def one.of(as: Tr.Acts(), -P: Goal(), +p: Dw.Part, +waits: Bool, +last: Bool, +group: Bool, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +z: S.Control.is(v, 0, 0), +rg: Dp.Regs(Dw.call.of(p), v), ca: Pj.Came(as, p, waits, last, d, v, zh, vh), sg: Wy.Single(as),
   h: @+w: Mm.Buffers -> Here(p, waits, v, w) -> Goes(P, p, waits, d, w)) -> Pj.Gone(P, p, waits, 1n, group, as, d, v, zh, vh):
   match as ca sg:
     case Nil{} ca0 _:
@@ -262,8 +270,8 @@ def one.of(as: Tr.Acts(), -P: Goal(), +p: Dw.Part, +waits: Bool, +last: Bool, +g
     case Con{Tr.Act.bulk{+d2, +w}, +rest} ca0 _:
       alone(Con{Tr.Act.bulk{d2, w}, rest}, P, p, waits, last, group, d, v, zh, vh, Unit{}, ca0, h(v)(Inl{{==}}))
     case Con{Tr.Act.host{+w}, +rest} Tuple{+d1, Tuple{+u, Tuple{+b, Tuple{s, +more}}}} sg0:
-      ahead(P, p, waits, b, last, group, rest, d, v, d1, u, w, zh, vh, coming(p, waits, b, d, v, d1, u, w, z, s), fresh(rest, w, sg0), more, h)
+      ahead(P, p, waits, b, last, group, rest, d, v, d1, u, w, zh, vh, coming(p, waits, b, d, v, d1, u, w, z, s), rg, fresh(rest, w, sg0), more, h)
 
 # LEMMA
-def one(-P: Goal(), +p: Dw.Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +z: S.Control.is(v, 0, 0), h: @+w: Mm.Buffers -> Here(p, waits, v, w) -> Goes(P, p, waits, d, w)) -> Pj.Legs(P, p, waits, 1n, d, v):
-  +group => +as => +last => +zh => +vh => +ca => +sg => one.of(as, P, p, waits, last, group, d, v, zh, vh, z, ca, sg, h)
+def one(-P: Goal(), +p: Dw.Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +z: S.Control.is(v, 0, 0), +rg: Dp.Regs(Dw.call.of(p), v), h: @+w: Mm.Buffers -> Here(p, waits, v, w) -> Goes(P, p, waits, d, w)) -> Pj.Legs(P, p, waits, 1n, d, v):
+  +group => +as => +last => +zh => +vh => +ca => +sg => one.of(as, P, p, waits, last, group, d, v, zh, vh, z, rg, ca, sg, h)

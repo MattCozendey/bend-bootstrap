@@ -27,7 +27,6 @@ import ./lanes_solo_grown.bend as Sg
 import ./lanes_grow.bend as Q
 import ./lanes_grow_started.bend as St
 import ./lanes_grow_bond.bend as Gb
-import ./lanes_grow_loaded.bend as Ld
 import ./lanes_done_grow.bend as Dg
 import ./lanes_like_host.bend as Lh
 import ./lanes_boots.bend as Br
@@ -145,10 +144,20 @@ def held.at(+v: Mm.Buffers, +most: U32, a: U32, pa: H.Place(a), h: Gc.And(Held(v
       h2
 
 # the count is that of the memory
-def counted(+v: Mm.Buffers, +o: U32, h: Hp.Ex(U32, p => Ld.Count(v, p)), +are: N.Pages.are(v, 1, o)) -> S.Control.is(v, 34, o):
-  (+p, (a, (+b, +c))) = h
+def counted(+v: Mm.Buffers, +o: U32, h: N.Pages.exact(v), +are: N.Pages.are(v, 1, o)) -> S.Control.is(v, 34, o):
+  (+p, (a, (+c, +b))) = h
   (+lo, +so) = are
   (%Dg.same.page(p, o, c, lo, K.some.inj(U32, U32.mul(p, 16384), U32.mul(o, 16384), Equal.trans(Mu(), Some{U32.mul(p, 16384)}, W.Size(v, 1), Some{U32.mul(o, 16384)}, Equal.sym(Mu(), W.Size(v, 1), Some{U32.mul(p, 16384)}, b), so))) : S.Control.is(v, 34, _); a)
+
+# the lanes ask for themselves, so the count is exact
+def exact(+v: Mm.Buffers, +a: U32, +p: U32, +m: U32, q: St.Own(a, p, m), h: N.Question.pages(v, 2, p, m)) -> N.Pages.exact(v):
+  match q h:
+    case _ Inr{x}:
+      x
+    case Tuple{_, Inl{Tuple{+e, _}}} Inl{Tuple{_, +n}}:
+      K.ft(N.Pages.exact(v), (%e : H.No(U32.is_eq(_, G.Mode.asked())); n))
+    case Tuple{_, Inr{Tuple{_, +e}}} Inl{Tuple{+n, _}}:
+      K.ft(N.Pages.exact(v), (%e : H.No(U32.is_eq(_, 2)); n))
 
 # THE QUESTION
 # ------------
@@ -172,23 +181,23 @@ def mine.of(+two: Nat, +v: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +t: Nat, 
   (+k, z) = g
   own(two, v, x, most, t, a, p, m, n, o, k, fs, bg, h0, h3, h4, h5, w, q, ct, z)
 
-def mine.held(+two: Nat, +v: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +t: Nat, +a: U32, +p: U32, +m: U32, +n: U32, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +bg: Lo.Big(v), +h0: S.Control.is(v, 0, 4), +h3: S.Control.is(v, 3, 1), +h4: S.Control.is(v, 4, n), +h5: S.Control.is(v, 5, 0), +w: St.Words(v, two, a, p, m), +q: St.Own(a, p, m), +hm: S.Yes(U32.is_lt(most, 65536)), c: N.Counted(v), g: Held(v, 1, most)) -> Served(two, v, x, most, t):
+def mine.held(+two: Nat, +v: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +t: Nat, +a: U32, +p: U32, +m: U32, +n: U32, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +bg: Lo.Big(v), +h0: S.Control.is(v, 0, 4), +h3: S.Control.is(v, 3, 1), +h4: S.Control.is(v, 4, n), +h5: S.Control.is(v, 5, 0), +w: St.Words(v, two, a, p, m), +q: St.Own(a, p, m), +hm: S.Yes(U32.is_lt(most, 65536)), c: N.Pages.exact(v), g: Held(v, 1, most)) -> Served(two, v, x, most, t):
   (+o, (+are, +le)) = g
-  mine.of(two, v, x, most, t, a, p, m, n, fs, bg, h0, h3, h4, h5, w, q, o, counted(v, o, Ld.count.of(v, c), are), gives(v, 1, n, x, most, o, Inl{{==}}, are, hm, le))
+  mine.of(two, v, x, most, t, a, p, m, n, fs, bg, h0, h3, h4, h5, w, q, o, counted(v, o, c, are), gives(v, 1, n, x, most, o, Inl{{==}}, are, hm, le))
 
 # what the host knows of the buffers
 def Known(+two: Nat, +v: Mm.Buffers, +most: U32) -> Data:
   Gc.And(Gc.And(S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), Lo.Big(v)), Gc.And(Gc.And(H.Whole(v, 1), H.Whole(v, 2)), Gc.And(Br.Pages.most(v, most), Gc.And(N.Counted(v), S.Yes(U32.is_lt(most, 65536))))))
 
-def asked(+two: Nat, +v: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +t: Nat, +n: U32, +h4: S.Control.is(v, 4, n), kn: Known(two, v, most), +s: U32, +c: U32, +a: U32, +p: U32, +m: U32, +h0: S.Control.is(v, 0, s), +h3: S.Control.is(v, 3, c), +w: St.Words(v, two, a, p, m), h5: Gc.Alt({s == 0 : U32}, S.Control.is(v, 5, 0)), q: H.Cases(s, c, a, p, m), +z: Gc.Alt({s == 0 : U32}, {s == 4 : U32})) -> Served(two, v, x, most, t):
-  match kn q z:
-    case Tuple{Tuple{fs, _}, _} Inl{Tuple{_, qc}} Inl{+e}:
+def asked(+two: Nat, +v: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +t: Nat, +n: U32, +h4: S.Control.is(v, 4, n), kn: Known(two, v, most), +s: U32, +c: U32, +a: U32, +p: U32, +m: U32, +h0: S.Control.is(v, 0, s), +h3: S.Control.is(v, 3, c), +w: St.Words(v, two, a, p, m), h5: Gc.Alt({s == 0 : U32}, S.Control.is(v, 5, 0)), q: H.Cases(s, c, a, p, m), pg: N.Question.pages(v, 2, p, m), +z: Gc.Alt({s == 0 : U32}, {s == 4 : U32})) -> Served(two, v, x, most, t):
+  match kn q pg z:
+    case Tuple{Tuple{fs, _}, _} Inl{Tuple{_, qc}} _ Inl{+e}:
       calm(two, v, x, most, t, c, a, p, m, fs, (%e : S.Control.is(v, 0, _); h0), h3, w, qc)
-    case _ Inl{Tuple{no, _}} Inr{+e}:
+    case _ Inl{Tuple{no, _}} _ Inr{+e}:
       K.ft(Served(two, v, x, most, t), (%e : {U32.is_eq(_, 4) == False{} : Bool}; no))
-    case Tuple{Tuple{fs, bg}, Tuple{Tuple{w1, w2}, Tuple{pm, Tuple{ct, hm}}}} Inr{Inl{Tuple{+e, Tuple{+ec, qo}}}} _:
-      mine.held(two, v, x, most, t, a, p, m, n, fs, bg, (%e : S.Control.is(v, 0, _); h0), (%ec : S.Control.is(v, 3, _); h3), h4, five(v, (%e : Gc.Alt({_ == 0 : U32}, S.Control.is(v, 5, 0)); h5)), w, qo, hm, ct, K.p2.fst(Held(v, 1, most), Held(v, 2, most), held(v, most, w1, w2, pm)))
-    case Tuple{Tuple{fs, bg}, Tuple{Tuple{w1, w2}, Tuple{pm, Tuple{_, hm}}}} Inr{Inr{Tuple{+e, Tuple{Tuple{+ec, +pa}, _}}}} _:
+    case Tuple{Tuple{fs, bg}, Tuple{Tuple{w1, w2}, Tuple{pm, Tuple{_, hm}}}} Inr{Inl{Tuple{+e, Tuple{+ec, +qo}}}} pg _:
+      mine.held(two, v, x, most, t, a, p, m, n, fs, bg, (%e : S.Control.is(v, 0, _); h0), (%ec : S.Control.is(v, 3, _); h3), h4, five(v, (%e : Gc.Alt({_ == 0 : U32}, S.Control.is(v, 5, 0)); h5)), w, qo, hm, exact(v, a, p, m, qo, pg), K.p2.fst(Held(v, 1, most), Held(v, 2, most), held(v, most, w1, w2, pm)))
+    case Tuple{Tuple{fs, bg}, Tuple{Tuple{w1, w2}, Tuple{pm, Tuple{_, hm}}}} Inr{Inr{Tuple{+e, Tuple{Tuple{+ec, +pa}, _}}}} _ _:
       said.held(two, v, x, most, t, a, p, m, n, pa, fs, bg, (%e : S.Control.is(v, 0, _); h0), (%ec : S.Control.is(v, 3, _); h3), h4, five(v, (%e : Gc.Alt({_ == 0 : U32}, S.Control.is(v, 5, 0)); h5)), w, hm, held.at(v, most, a, pa, held(v, most, w1, w2, pm)))
 
 def status(+v: Mm.Buffers, +s: U32, +q: U32, a: S.Control.is(v, 0, s), b: S.Control.is(v, 0, q), h: Gc.Alt({q == 0 : U32}, {q == 4 : U32})) -> Gc.Alt({s == 0 : U32}, {s == 4 : U32}):
@@ -197,8 +206,8 @@ def status(+v: Mm.Buffers, +s: U32, +q: U32, a: S.Control.is(v, 0, s), b: S.Cont
 
 # LEMMA: what the host does for the question
 def served(+two: Nat, +v: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +t: Nat, +n: U32, +q: U32, +h4: S.Control.is(v, 4, n), +hq: S.Control.is(v, 0, q), +z: Gc.Alt({q == 0 : U32}, {q == 4 : U32}), kn: Known(two, v, most), h: N.Question.now(v, two)) -> Served(two, v, x, most, t):
-  (+s, (+c, (+a, (+p, (+m, ((+h0, (+h3, +w)), (qu, (h5, _)))))))) = h
-  asked(two, v, x, most, t, n, h4, kn, s, c, a, p, m, h0, h3, w, h5, qu, status(v, s, q, h0, hq, z))
+  (+s, (+c, (+a, (+p, (+m, ((+h0, (+h3, +w)), (qu, (h5, (_, pg))))))))) = h
+  asked(two, v, x, most, t, n, h4, kn, s, c, a, p, m, h0, h3, w, h5, qu, pg, status(v, s, q, h0, hq, z))
 
 # The pages after the act
 # -----------------------

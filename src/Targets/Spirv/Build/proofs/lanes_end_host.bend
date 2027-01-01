@@ -21,6 +21,8 @@ import ../../Machine/proofs/owner_text.bend as Tx
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_exact_word.bend as Xw
+import ../../Machine/proofs/writes.bend as W
 import ./lanes_lane.bend as L
 import ./lanes_owner.bend as Ob
 import ./lanes_end_first.bend as Fw
@@ -173,7 +175,13 @@ def stay(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Nat, +x: U32, +e: Stays
   %Equal.sym(U32, U32.add(Gr.U(Sl.Slice.links(two)), Gr.U(q)), Em.At.word(0n, two, n), j) : {Me.Read(z, 0, _) == Some{x} : Maybe<&2, U32>}
   Equal.trans(Maybe<&2, U32>, Me.Read(z, 0, Em.At.word(0n, two, n)), Me.Read(yb, 0, Em.At.word(0n, two, n)), Some{x}, e, (%j : {Me.Read(yb, 0, _) == Some{x} : Maybe<&2, U32>}; h))
 
-def question.of(w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +s: U32, +x: U32, +a: U32, +p: U32, +m: U32, +k1: Stays(two, yb, z, 123n), +k2: Stays(two, yb, z, 49n), +k3: Stays(two, yb, z, 20n), +hs: S.Control.is(yb, 0, s), +hx: S.Control.is(yb, 3, x), +ha: S.Link.is(yb, two, G.At.asks(), a), +hp: S.Link.is(yb, two, G.At.short(), p), +hm: S.Link.is(yb, two, G.At.mode(), m), wa: Was(s, x, a, p, m), re: Rest(s, m, S.Link.is(yb, two, 20, 0)), h: Tells(w, v, two, b, c, yb, cs, z)) -> N.Question.now(z, two):
+# what the clause on the pages says, by the words of after
+def asks.pages(+z: Mm.Buffers, +s: U32, +st: U32, +p: U32, +q: U32, +m: U32, +es: {s == st : U32}, +eq: {p == q : U32}, h: N.Question.pages(z, 2, Bool.pick(U32, Ask(s, p), 2, p), m)) -> N.Question.pages(z, 2, Bool.pick(U32, Ask(st, q), 2, q), m):
+  %es : N.Question.pages(z, 2, Bool.pick(U32, Ask(_, q), 2, q), m)
+  %eq : N.Question.pages(z, 2, Bool.pick(U32, Ask(s, _), 2, _), m)
+  h
+
+def question.of(w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +s: U32, +x: U32, +a: U32, +p: U32, +m: U32, +k1: Stays(two, yb, z, 123n), +k2: Stays(two, yb, z, 49n), +k3: Stays(two, yb, z, 20n), +hs: S.Control.is(yb, 0, s), +hx: S.Control.is(yb, 3, x), +ha: S.Link.is(yb, two, G.At.asks(), a), +hp: S.Link.is(yb, two, G.At.short(), p), +hm: S.Link.is(yb, two, G.At.mode(), m), wa: Was(s, x, a, p, m), re: Rest(s, m, S.Link.is(yb, two, 20, 0)), ex34: N.Question.pages(z, 2, Bool.pick(U32, Ask(s, p), 2, p), m), h: Tells(w, v, two, b, c, yb, cs, z)) -> N.Question.now(z, two):
   match w v h:
     case Fw.Words{+st, +a3, +a4, +of, +tu, +a14, +a15, +e, +e0, +e1, +f0, +f1, +w0, +w1, +p0, +p1, +fr, +pg, +k, +ls, +cl, +q, +y0, +y1, +y2, +y3, +y4, +y5} Fw.Vals{+m2, +tn, +lf, +ag, +en} Tuple{Tuple{+c0, Tuple{+c3, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+l47, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+l54, Tuple{+l55, Tuple{_, Tuple{+l100, Tuple{+l89, _}}}}}}}}}}}}}}}}}}}}}}, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+h0, Tuple{+h3, Tuple{_, Tuple{+h5, _}}}}, Tuple{+h89, _}}}}}, _}}:
       +g = Ask(st, q)
@@ -182,13 +190,13 @@ def question.of(w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.B
       +eq = {Id.link.one(yb, two, G.At.short(), p, q, hp, Ob.link(yb, two, G.At.short(), q, l89)) : {p == q : U32}}
       +s1 = {Bool.pick(U32, g, 4, st) : U32}
       (s1, (Bool.pick(U32, g, 1, a3), (a, (Bool.pick(U32, g, 2, q), (m, ((h0, (h3, (stay(two, yb, z, 123n, a, k1, ha), (h89, stay(two, yb, z, 49n, m, k2, hm))))),
-        (asks(g, st, a3, a, q, m, {==}, (%es : Was(_, a3, a, q, m); %ex : Was(s, _, a, q, m); %eq : Was(s, x, a, _, m); wa)), (offer.if(U32.is_eq(s1, 0), s1, m2, ag, en, ls, of, z, {==}, h5), rest(g, st, m, S.Link.is(yb, two, 20, 0), S.Link.is(z, two, 20, 0), y => stay(two, yb, z, 20n, 0, k3, y), (%es : Rest(_, m, S.Link.is(yb, two, 20, 0)); re))))))))))
+        (asks(g, st, a3, a, q, m, {==}, (%es : Was(_, a3, a, q, m); %ex : Was(s, _, a, q, m); %eq : Was(s, x, a, _, m); wa)), (offer.if(U32.is_eq(s1, 0), s1, m2, ag, en, ls, of, z, {==}, h5), (rest(g, st, m, S.Link.is(yb, two, 20, 0), S.Link.is(z, two, 20, 0), y => stay(two, yb, z, 20n, 0, k3, y), (%es : Rest(_, m, S.Link.is(yb, two, 20, 0)); re)), asks.pages(z, s, st, p, q, m, es, eq, ex34))))))))))
 
 # LEMMA
-def question(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +k1: Stays(two, yb, z, 123n), +k2: Stays(two, yb, z, 49n), +k3: Stays(two, yb, z, 20n), +h: Tells(w, v, two, b, c, yb, cs, z), o: L.Question.open(yb, two)) -> N.Question.now(z, two):
+def question(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +k1: Stays(two, yb, z, 123n), +k2: Stays(two, yb, z, 49n), +k3: Stays(two, yb, z, 20n), +h: Tells(w, v, two, b, c, yb, cs, z), f: @+q: U32 -> S.Control.is(yb, 34, q) -> S.Control.is(z, 34, q), +sz: {W.Size(z, 1) == W.Size(yb, 1) : Maybe<&2, U32>}, o: L.Question.open(yb, two)) -> N.Question.now(z, two):
   match o:
-    case (+s, (+x, (+a, (+p, (+m, ((+hs, (+hx, (+ha, (+hp, +hm)))), (wa, re))))))):
-      question.of(w, v, two, b, c, yb, cs, z, s, x, a, p, m, k1, k2, k3, hs, hx, ha, hp, hm, wa, re, h)
+    case (+s, (+x, (+a, (+p, (+m, ((+hs, (+hx, (+ha, (+hp, +hm)))), ((+n2, wa), (re, pg)))))))):
+      question.of(w, v, two, b, c, yb, cs, z, s, x, a, p, m, k1, k2, k3, hs, hx, ha, hp, hm, (n2, wa), re, Xw.ends(yb, z, s, p, m, n2, f, sz, pg), h)
 
 # The question fits the program
 # -----------------------------

@@ -138,10 +138,6 @@ def Said(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
 def Watched(+q: Bool, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
   Either<&2, &2, S.Control.is(bs, G.Reg.start(), 0), K.P2(K.P2(S.Control.is(bs, 54, 8192), S.Control.is(ds, 54, 8192)), K.P2({Me.Read(ds, 1, 128) == Some{0} : Maybe<&2, U32>}, {Me.Read(ds, 1, 2046) == Some{To.Keeps(0, De.Md(q))} : Maybe<&2, U32>}))>
 
-# lv: in the mode new it looks for frames once there are registers. wa: the frame that it watches, or none
-def Late(+q: Bool, +lv: U32, +wa: U32) -> Data:
-  K.P2(Either<&2, &2, {lv == 0 : U32}, K.P2({q == True{} : Bool}, {lv == 2 : U32})>, Either<&2, &2, {wa == 0 : U32}, {wa == 4294967295 : U32}>)
-
 # where there are registers, Top ran. bs: the words before the start
 def Lefts(+two: Nat, +bs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers) -> Data:
   Either<&2, &2, S.Control.is(bs, G.Reg.start(), 0), Sigma<&2, &2, U32, cl => K.P2({Me.Read(bs, 0, A.Addr(RS(two), 0, 1n, G.At.class())) == Some{cl} : Maybe<&2, U32>}, De.Left(two, cl, ws, ds))>>
@@ -156,7 +152,7 @@ def lefts(+two: Nat, +sa: U32, +cl: U32, +bs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buf
 # WHAT THE START GIVES. i, j: a word that is as it was
 def Out(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +vs: Vs(), +bs: Mm.Buffers, +i: U32, +j: U32) -> Data:
   Sigma<&2, &2, Vs(), ws => Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, sf => Sigma<&2, &2, U32, rf => Sigma<&2, &2, U32, lv => Sigma<&2, &2, U32, wa =>
-    K.P2({First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}, K.P2(L.Room(ws), K.P2(L.Has.all(V.Un(De.Ready(two, b, q, tn, w, 0, 0, 0, pc, kp, ax, sp, ac, sf, rf, lv, wa), RS(two)), ws), K.P2(Late(q, lv, wa), K.P2(Watched(q, bs, ds), K.P2(Said(two, bs, ds), K.P2(C.Kept(bs, ds, i, j), K.P2(K.P2({Mm.Buffers.at(ds, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}), Lefts(two, bs, ws, ds)))))))))>>>>>>
+    K.P2({First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}, K.P2(L.Room(ws), K.P2(L.Has.all(V.Un(De.Ready(two, b, q, tn, w, 0, 0, 0, pc, kp, ax, sp, ac, sf, rf, lv, wa), RS(two)), ws), K.P2(De.Late(q, lv, wa, ws), K.P2(Watched(q, bs, ds), K.P2(Said(two, bs, ds), K.P2(C.Kept(bs, ds, i, j), K.P2(K.P2({Mm.Buffers.at(ds, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}), Lefts(two, bs, ws, ds)))))))))>>>>>>
 
 def first.is(+vs: Vs(), +bs: Mm.Buffers, +us: Vs(), +ws: Vs(), +ds: Mm.Buffers, +e: {T.Code(G.Group.start(), 0, vs, bs) == Some{Me.St{us, bs}} : Mst()}, +g: {Me.Code.run(Re.Loop(), 0, 0, 0, us, bs) == Some{Me.St{ws, ds}} : Mst()}) -> {First(vs, bs) == Some{Me.St{ws, ds}} : Mst()}:
   %Equal.sym(Mst(), T.Code(G.Group.start(), 0, vs, bs), Some{Me.St{us, bs}}, e) : {Me.St.then(_, ws => cs => Me.Code.run(Re.Loop(), 0, 0, 0, ws, cs)) == Some{Me.St{ws, ds}} : Mst()}

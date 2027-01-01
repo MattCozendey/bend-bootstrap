@@ -88,7 +88,7 @@ def ground(+g: N.Prog, +k: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells
 
 # LEMMA
 def question(+g: N.Prog, +k: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +h: Kp(g, k, rs, ls, cs, u, w), q: N.Question.now(u, N.Prog.two(g))) -> N.Question.now(w, N.Prog.two(g)):
-  Qh.now(N.Prog.two(g), u, w, ((raw2(0n, g, k, rs, ls, cs, u, w, {==}, h), (raw2(3n, g, k, rs, ls, cs, u, w, {==}, h), raw2(34n, g, k, rs, ls, cs, u, w, {==}, h))),
+  Qh.now(N.Prog.two(g), u, w, size2(1, g, k, rs, ls, cs, u, w, {==}, h), ((raw2(0n, g, k, rs, ls, cs, u, w, {==}, h), (raw2(3n, g, k, rs, ls, cs, u, w, {==}, h), raw2(34n, g, k, rs, ls, cs, u, w, {==}, h))),
     (lin2(U32.to_nat(G.At.asks()), g, k, rs, ls, cs, u, w, {==}, h), (lin2(U32.to_nat(G.At.short()), g, k, rs, ls, cs, u, w, {==}, h), lin2(U32.to_nat(G.At.mode()), g, k, rs, ls, cs, u, w, {==}, h)))), raw2(5n, g, k, rs, ls, cs, u, w, {==}, h), lin2(20n, g, k, rs, ls, cs, u, w, {==}, h), q)
 
 # LEMMA
