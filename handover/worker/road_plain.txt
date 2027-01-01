@@ -1,0 +1,10 @@
+T15 IS NOT ENOUGH FOR THE MODULE OF MANY LANES (package 18). ONE WORD in Road.at of lanes_boots.bend, a law text: Came(False{}, ..) becomes Came(True{}, ..). MORE IS SAID.
+The patch: handover/worker/road_plain.patch (lanes_boots, lanes_solo, lanes_done_road). lanes_boots_loop and the files lanes_call_* of this branch hold only with it.
+
+ The text asked for   Behind.law: Came(False{}, .., v) gives some e with Fives(two, e, v) and Stands(e) or Over(e). It can be shown, but the lane needs more: Call.law does not follow from it.
+ Counterexample, by reading   A way r with a turn that asks the host, then the answer (Served). It ends at e with the word 5 = 0, and the answer still waits (la = True in Walk). Take v = e but with 7 in the word 5.
+      Fives(e, v) holds, the status of v is 0, and Came(False{}) and the asked end of Behind.law hold of v. But the next turn of the lane reads 7 as the high half of the answer, and the walk reads 0.
+      N.Unread(True, e, v) is thus false, and no state of the lanes (L.Open.far) is there. The note of T15 "at the end of Came no answer waits" is true only of Came(True{}): False permits turns and answers on the way.
+ What changes   Came(True{}): each step of the way is an answer that no turn reads (Mute), so the way ends at the place of the call, and no answer waits.
+ Who gives it   lanes_solo.bend had Came(True{}) already, and made it weaker (came.loose) for Road.at. came.loose goes away. Nobody else makes a Came for a Road: lanes_done_road.bend only hands it on.
+ What follows   Behind.law is no premise any more. It is proven in lanes_call_behind.bend (LAW behind), with Fresh in place of Stands: Fresh is Stands and no answer waits. Call.law (lanes_call_law.bend) has one premise less.
