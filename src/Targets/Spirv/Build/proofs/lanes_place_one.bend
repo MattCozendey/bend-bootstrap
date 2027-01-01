@@ -11,6 +11,7 @@ import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_sim.bend as Sm
 import ./lanes_state.bend as S
+import ./lanes_meets.bend as Mt
 import ./lanes_holds.bend as H
 import ./lanes_now.bend as N
 import ./lanes_halt_frames.bend as Hf
@@ -66,22 +67,7 @@ def same.len(+js: S.Frames(), +gs: S.Frames(), +m: Words(), +w: Nt.Wd, +x: Nt.Wd
 # The words of the watched frames
 # -------------------------------
 
-# the text of Frames.new, number 5 of handover/gaps/INSIDE.txt
-def Apart(w: Nt.Wd, x: Nt.Wd) -> Data:
-  match w x:
-    case Nt.Wd.ptr{_, _, +a, _} Nt.Wd.ptr{_, _, +b, _}:
-      {Nat.is_eq(a, b) == False{} : Bool}
-    case _ _:
-      Unit
-
-def Lacks(xs: Words(), +w: Nt.Wd) -> Data:
-  match xs:
-    case Nil{}:
-      Unit
-    case Con{+x, rest}:
-      Gc.And(Apart(w, x), Lacks(rest, w))
-
-def none.apart(w: Nt.Wd) -> Apart(w, Nt.Wd.none{}):
+def none.apart(w: Nt.Wd) -> Mt.Apart(w, Nt.Wd.none{}):
   match w:
     case Nt.Wd.ptr{_, _, _, _}:
       Unit{}
@@ -135,18 +121,18 @@ def At(xs: Words(), i: Nat) -> Nt.Wd:
     case Con{_, rest} 1n+p:
       At(rest, p)
 
-def apart.is(+w: Nt.Wd, +x: Nt.Wd, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +t2: Nt.Cell, +d2: Bool, +b: Nat, +o2: Bool, +e1: {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +e2: {x == Nt.Wd.ptr{t2, d2, b, o2} : Nt.Wd}, +h: Apart(w, x), +e: {Sm.ptr.adr(w) == Sm.ptr.adr(x) : Nat}) -> Empty:
-  +h1 = {(%e1 : Apart(_, x); h) : Apart(Nt.Wd.ptr{t, d, a, o}, x)}
-  +h2 = {(%e2 : Apart(Nt.Wd.ptr{t, d, a, o}, _); h1) : {Nat.is_eq(a, b) == False{} : Bool}}
+def apart.is(+w: Nt.Wd, +x: Nt.Wd, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +t2: Nt.Cell, +d2: Bool, +b: Nat, +o2: Bool, +e1: {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +e2: {x == Nt.Wd.ptr{t2, d2, b, o2} : Nt.Wd}, +h: Mt.Apart(w, x), +e: {Sm.ptr.adr(w) == Sm.ptr.adr(x) : Nat}) -> Empty:
+  +h1 = {(%e1 : Mt.Apart(_, x); h) : Mt.Apart(Nt.Wd.ptr{t, d, a, o}, x)}
+  +h2 = {(%e2 : Mt.Apart(Nt.Wd.ptr{t, d, a, o}, _); h1) : {Nat.is_eq(a, b) == False{} : Bool}}
   +g1 = {(%e1 : {Sm.ptr.adr(_) == Sm.ptr.adr(x) : Nat}; e) : {a == Sm.ptr.adr(x) : Nat}}
   +g2 = {(%e2 : {a == Sm.ptr.adr(_) : Nat}; g1) : {a == b : Nat}}
   K.ft(Empty, Equal.trans(Bool, True{}, Nat.is_eq(a, a), False{}, Equal.sym(Bool, Nat.is_eq(a, a), True{}, K.eq.refl(a)), (%Equal.sym(Nat, a, b, g2) : {Nat.is_eq(a, _) == False{} : Bool}; h2)))
 
-def apart.not(+w: Nt.Wd, +x: Nt.Wd, +h: Apart(w, x), s: Fr.Same(w, x)) -> Empty:
+def apart.not(+w: Nt.Wd, +x: Nt.Wd, +h: Mt.Apart(w, x), s: Fr.Same(w, x)) -> Empty:
   (((+t, (+d, (+a, (+o, +e1)))), (+t2, (+d2, (+b, (+o2, +e2))))), +e) = s
   apart.is(w, x, t, d, a, o, t2, d2, b, o2, e1, e2, h, e)
 
-def lacks.at(xs: Words(), i: Nat, +w: Nt.Wd, h: Lacks(xs, w)) -> Apart(w, At(xs, i)):
+def lacks.at(xs: Words(), i: Nat, +w: Nt.Wd, h: Mt.Lacks(xs, w)) -> Mt.Apart(w, At(xs, i)):
   match xs i h:
     case Nil{} _ _:
       none.apart(w)
@@ -163,7 +149,7 @@ def irr(n: Nat, h: Gc.Le(1n+n, n)) -> Empty:
       irr(p, h)
 
 # LEMMA
-def apart(+js: S.Frames(), +gs: S.Frames(), +b: Nat, +i: Nat, +xs: Words(), +m: Words(), +w: Nt.Wd, +n: {Len(gs) == 1n+b : Nat}, h: Fr.Held(js, m, w), t: Fr.Held(gs, m, At(xs, i)), f: Gc.Alt(Gc.Le(Len(js), b), Lacks(xs, w)), +s: Fr.Same(w, At(xs, i))) -> Empty:
+def apart(+js: S.Frames(), +gs: S.Frames(), +b: Nat, +i: Nat, +xs: Words(), +m: Words(), +w: Nt.Wd, +n: {Len(gs) == 1n+b : Nat}, h: Fr.Held(js, m, w), t: Fr.Held(gs, m, At(xs, i)), f: Gc.Alt(Gc.Le(Len(js), b), Mt.Lacks(xs, w)), +s: Fr.Same(w, At(xs, i))) -> Empty:
   match f:
     case Inl{+le}:
       irr(b, (%Equal.trans(Nat, Len(js), Len(gs), 1n+b, same.len(js, gs, m, w, At(xs, i), s, h, t), n) : Gc.Le(_, b); le))

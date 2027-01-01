@@ -27,6 +27,7 @@ import ./lanes_fail_writes.bend as Fw
 import ./lanes_fails_law.bend as Fa
 import ./lanes_lane.bend as L
 import ./lanes_main.bend as M
+import ./lanes_meets.bend as Mt
 import ./lanes_state.bend as S
 import ./lanes_halt_frames.bend as Hf
 import ./lanes_more_count.bend as Mc
@@ -41,7 +42,7 @@ def Vs() -> Data:
 
 # the frames and the words
 def Frames(+js: S.Frames(), +gs: S.Frames(), +b: Nat, +i: Nat, +xs: Fr.Words(), +m: Fr.Words(), +w: Nt.Wd) -> Data:
-  Gc.And(Gc.And({One.Len(gs) == 1n+b : Nat}, Gc.Alt(Gc.Le(One.Len(js), b), One.Lacks(xs, w))), Gc.And(Fr.Held(js, m, w), Fr.Held(gs, m, One.At(xs, i))))
+  Gc.And(Gc.And({One.Len(gs) == 1n+b : Nat}, Gc.Alt(Gc.Le(One.Len(js), b), Mt.Lacks(xs, w))), Gc.And(Fr.Held(js, m, w), Fr.Held(gs, m, One.At(xs, i))))
 
 # their halves in the variables
 def Halves(+n: Lr.Nums, +w: Nt.Wd, +x: Nt.Wd, +vs: Vs()) -> Data:
@@ -102,7 +103,7 @@ def other.if(q: Bool, +y: U32, +v: U32, +e: {U32.is_eq(y, v) == q : Bool}, no: {
     case True{} +e:
       Empty.absurd({U32.is_eq(y, v) == False{} : Bool}, no(Nop.eq.of(y, v, e)))
 
-def other.no(+n: Lr.Nums, +js: S.Frames(), +gs: S.Frames(), +b: Nat, +i: Nat, +xs: Fr.Words(), +m: Fr.Words(), +w: Nt.Wd, +y: U32, +h: U32, +v: U32, +k: U32, +n1: {One.Len(gs) == 1n+b : Nat}, +fr: Gc.Alt(Gc.Le(One.Len(js), b), One.Lacks(xs, w)), +h1: Fr.Held(js, m, w), +h2: Fr.Held(gs, m, One.At(xs, i)), +a: Lr.Is(n, w, y, h), +c: Lr.Is(n, One.At(xs, i), v, k), +e: {y == v : U32}) -> Empty:
+def other.no(+n: Lr.Nums, +js: S.Frames(), +gs: S.Frames(), +b: Nat, +i: Nat, +xs: Fr.Words(), +m: Fr.Words(), +w: Nt.Wd, +y: U32, +h: U32, +v: U32, +k: U32, +n1: {One.Len(gs) == 1n+b : Nat}, +fr: Gc.Alt(Gc.Le(One.Len(js), b), Mt.Lacks(xs, w)), +h1: Fr.Held(js, m, w), +h2: Fr.Held(gs, m, One.At(xs, i)), +a: Lr.Is(n, w, y, h), +c: Lr.Is(n, One.At(xs, i), v, k), +e: {y == v : U32}) -> Empty:
   One.apart(js, gs, b, i, xs, m, w, n1, h1, h2, fr, adr.same(n, w, One.At(xs, i), y, h, k, One.points(js, m, w, h1), One.points(gs, m, One.At(xs, i), h2), a, (%Equal.sym(U32, y, v, e) : Lr.Is(n, One.At(xs, i), _, k); c)))
 
 def past(+vs: Vs(), t: Tells(vs)) -> Pw.Past(vs):
