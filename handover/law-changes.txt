@@ -1288,3 +1288,8 @@ V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law a
    old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
    new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
    Who shows it  Turns.law (open). Road.law and First.law of lanes_meets.bend pass it on (proven)
+ X2 2 Change.law of src/Targets/Spirv/Build/proofs/lanes_x2_ask.bend (inner, open law; proofs only; the program and the frozen laws did not change; the main agent said yes): IT SPEAKS OF THE BUFFERS THAT THE HOST MADE.
+    old  for all buffers bs
+    new  for On.Fresh(ds, n): what the last dispatch left, with a new word 0 and the turn n in the word 2
+    Why  The first lane works on only when its buffers are such (X.Heard), and the premises only read words. So buffers that read the same, but whose tree has no leaf for the word 0, were a counterexample: handover/worker/x2-change.txt
+    Same Its only user (named) has just On.Fresh(ds, t) there.
