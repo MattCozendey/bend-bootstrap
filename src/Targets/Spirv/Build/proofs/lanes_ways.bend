@@ -50,7 +50,7 @@ def Fresh(+f: Nt.Fn, +two: Nat, +v: Mm.Buffers) -> Data:
 
 # the machine z with the slice v is before the first instruction of f, with the words us and the memory st. Its buffers have whole pages (Starts of ./lanes_follow.bend)
 def Begins(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.And(Ls.Stands(ev, st, v), Gc.And(Fresh(f, Nat.double(I.Env.top(ev)), v), Gc.And(Gc.And(I.Env.pe(ev, v), Fo.Paged(Md.Has.host(I.Env.most(ev)), v)), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
+  Gc.And(Ls.Stands(ev, st, v), Gc.And(Fresh(f, Nat.double(I.Env.top(ev)), v), Gc.And(Gc.And(I.Env.pe(ev, v), Fo.Paged(Md.Has.host(I.Env.most(ev)), Nat.double(I.Env.top(ev)), v)), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
     {z == S.Cpu{U32.inc(at_f), Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu})))))))
 
 # it is before the return of the word w, in some function
