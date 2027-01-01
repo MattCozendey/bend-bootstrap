@@ -592,6 +592,21 @@ T. THE LAST CALL OF A TURN (src/Targets/Spirv/Build/proofs). Done.law was false 
        Why  A buffer of 65535 pages and one word more kept the old text. The next question for pages there has no answer with less than 65536 pages.
     3. Road.pages says that the buffer that the program asks pages for has whole pages (Whole). Host.law gives Pages.said for the buffer 2 too, and Boots says nothing of its size.
        Who gives it: N.Pages.are of the state. Early.pages of lanes_solo.bend is as it was: it is for the memory, and there Memory says it.
+ T4 Br.Near (lanes_boots.bend) and So.Near (lanes_solo.bend): MORE IS SAID of the pages behind the other dispatch. Every road (Br.Road, So.Way, So.Early) goes on from such buffers, so the roads have more to go on.
+    1. The word 34, the pages of the memory.
+       old  Pages.near: it is the true number, or it is as it was. (As it was: also when the memory got longer.)
+       new  Memory.pages: it is the true number; or it is as it was, and the memory is as long as it was, for a reason (Told.all: the first lane did not ask for itself, or the answer was not more than the word 34. So.Near has no reason);
+            or it is as it was, and it says more pages than the memory has (Over).
+       Why  Counterexample: a free driver. The memory has p pages, the other dispatch lets it grow to 2p and leaves the word 34 at p. The machine asks for p + 1 pages, which are there, and the free driver says no. The road then ends with the status 5, and Road.at does not allow it.
+       True The start of a dispatch writes the word 34 when the first lane asked for itself and the answer is more (Owner.start of Machine/group.bend). No one else lets the memory grow between two turns of the first lane.
+    2. Grown: a buffer that is not the same has the same size as before, and its first words. Old: it may be longer (Sized). The word 38, the pages of the arrays, was allowed to keep its old number there, with the same counterexample.
+    3. A road that waits for an answer (keep = True): the memory is as long as it was. Old: nothing of its size.
+    Who gives it: lanes_boots_start (Memory.stays), lanes_boots_near, and At of lanes_boots_loop.bend, which now says that the first lane does not ask for itself behind the start of a dispatch (Moded).
+ T5 Takes.law, First.law, Said.law and Asks.law (lanes_done_parts.bend, open): the form of all four, Way.
+    1. waits is a parameter of Way. It is True in Takes.law and First.law: the host has just answered.
+       Why  Counterexample: behind the answer for an input the first instruction of Turn.out is `move Reg.answer() -> local 0`. So the first turn reads the word 4 of control, and Says with waits = False allows no turn to read it.
+    2. A premise: no two answers of the host are side by side (Single of lanes_ways.bend). With it the way says that the program reads true counts of pages (Counted). Without it that is false: the memory gets longer while an answer waits, and the program writes the old number.
+    3. MORE IS SAID: which turn comes next at a mark (Cells of lanes_ways.bend, for both modules), and that the bytes of a question or an input are behind the base of the first lane, or there are none (Past): the start of a dispatch writes the spare word in front of it.
 
 X4, more (layer x2) One.like has the cases Word.said, Word.next and Unused: when the host has said "ready", the word 1 is 1 and control is as `Unused` says.
 X5 (layer x2) First. Before: First held Rest.one, all that is left of the turn. Now it holds Way and Fixed.enough, how the module came here, and rest of lanes_x2_rest.bend makes the other from it. Asked has the status 6 too, with Stuck: a program whose turn ends with no result.
