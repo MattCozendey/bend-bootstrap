@@ -213,27 +213,39 @@ def ends.room(+k: Nat, +s: Ps.Pass, +lo: Nat, +hi: Nat, +end: Nat, +end2: Nat, +
 def Here(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +s: Ts.Kept, +v: Mm.Buffers) -> Data:
   Bf.State(n, top, [Nt.Wd.adr{Tn.Kept.x(s)}], cs, bank, most, pg, Nt.State{Ts.Kept.words(s), Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{Sst.Up(s)}), pg, max, Nil{}}, v)
 
+# the lane is at the cell x2, which is not before x
+def Near(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +p: Ps.Pass, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Nat, x2 => Hp.Ex(Ss.Ws(), ws => Hp.Ex(Nat, t => Hp.Ex(Nat, pg2 => Gc.And(Li.Le(x, x2), Gc.And(Li.Le(pg, pg2), Gc.And(Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws, Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), pg2, max, [Nt.Wd.adr{x2}], cs, bank, v, most),
+    Gc.And(Hp.Ex(Nat, pe => {e == Bm.Scan.done(p, At.words(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), ws, pe, max)) : Bm.Entry}), Lf.Scan.way(k, ws, Lf.Lo(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), Lf.Hi(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), x2, Lf.Tp(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t})), Lf.Words(pg2), p)))))))))
+
+def near.head(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +p: Ps.Pass, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, h: Near(n, top, cs, bank, most, gs, pg, max, x, p, e, k, v)) -> Lf.Head(Nt.Fn.rt{11n}, k, n, top, cs, bank, most, pg, e, v):
+  (+x2, (+ws, (+t, (+pg2, (_, (+le, (+st, ((+pe, +ee), +w)))))))) = h
+  ([Nt.Wd.adr{x2}], (ws, (Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), (pg2, (max, (le, (st, (x2, (p, (pe, (({==}, ee), w)))))))))))
+
 # k and last are 0: the scan is between two rounds
-def head.zero(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +end: Nat, +p: Ps.Pass, +K: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, +ws: Ss.Ws(), +t: Nat, +x2: Nat, +lk: Li.Le(k, K), +bx: Li.Le(x, x2), +xt: Li.Le(x2, t),
-  kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), end, p, K, e), h: Bf.State(n, top, [Nt.Wd.adr{x2}], cs, bank, most, pg, Nt.State{ws, Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), pg, max, Nil{}}, v), +w: Rw.Ends(k, Pass0(ws, t, x2), Lf.Lo(gs), Lf.Hi(gs), end, p)) -> Lf.Head(Nt.Fn.rt{11n}, k, n, top, cs, bank, most, pg, e, v):
+def near.zero(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +end: Nat, +p: Ps.Pass, +K: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, +ws: Ss.Ws(), +t: Nat, +x2: Nat, +lk: Li.Le(k, K), +bx: Li.Le(x, x2), +xt: Li.Le(x2, t),
+  kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), end, p, K, e), h: Bf.State(n, top, [Nt.Wd.adr{x2}], cs, bank, most, pg, Nt.State{ws, Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), pg, max, Nil{}}, v), +w: Rw.Ends(k, Pass0(ws, t, x2), Lf.Lo(gs), Lf.Hi(gs), end, p)) -> Near(n, top, cs, bank, most, gs, pg, max, x, p, e, k, v):
   ((+lo, (+hx, _)), ((+kk, +ee), (+pt, (+pe, +eq)))) = kp
   (+pg2, (+le, +st)) = h
   +wl = {Bp.le.mul(pg, pg2, Nt.Page.words(), le) : Li.Le(Lf.Words(pg), Lf.Words(pg2))}
   +tl = {(%Equal.sym(Nat, Bm.Pass.top(p), end, pt) : Li.Le(_, Lf.Words(pg2)); K.le.trans(end, Lf.Words(pg), Lf.Words(pg2), ee, wl)) : Li.Le(Bm.Pass.top(p), Lf.Words(pg2))}
-  ([Nt.Wd.adr{x2}], (ws, (Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), (pg2, (max, (le, (st, (x2, (p, (pe, (({==}, Equal.trans(Bm.Entry, e, Bm.Scan.done(p, At.words(gs, m, pe, max)), Bm.Scan.done(p, At.words(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), ws, pe, max)), eq, done.same(p, gs, m, ws, t, pe, max))),
-    way.at(k, gs, ws, t, x2, Lf.Words(pg2), p, ((lo, (K.le.trans(Lf.Hi(gs), x, x2, hx, bx), xt)), ((K.le.trans(k, K, Bm.Many(Lf.Words(pg2)), lk, K.le.trans(K, Bm.Many(Lf.Words(pg)), Bm.Many(Lf.Words(pg2)), kk, Br.many(Lf.Words(pg), Lf.Words(pg2), wl))), tl), ends.room(k, Pass0(ws, t, x2), Lf.Lo(gs), Lf.Hi(gs), end, Lf.Words(pg2), p, tl, w)))))))))))))))
+  (x2, (ws, (t, (pg2, (bx, (le, (st, ((pe, Equal.trans(Bm.Entry, e, Bm.Scan.done(p, At.words(gs, m, pe, max)), Bm.Scan.done(p, At.words(Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{t}), ws, pe, max)), eq, done.same(p, gs, m, ws, t, pe, max))),
+    way.at(k, gs, ws, t, x2, Lf.Words(pg2), p, ((lo, (K.le.trans(Lf.Hi(gs), x, x2, hx, bx), xt)), ((K.le.trans(k, K, Bm.Many(Lf.Words(pg2)), lk, K.le.trans(K, Bm.Many(Lf.Words(pg)), Bm.Many(Lf.Words(pg2)), kk, Br.many(Lf.Words(pg), Lf.Words(pg2), wl))), tl), ends.room(k, Pass0(ws, t, x2), Lf.Lo(gs), Lf.Hi(gs), end, Lf.Words(pg2), p, tl, w))))))))))))
 
-def head.at(s: Ts.Kept, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +end: Nat, +p: Ps.Pass, +K: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, +lk: Li.Le(k, K), +kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), end, p, K, e), no: N.Scan.none(v, Nat.double(top)), +ft: {Nm.fits(Nms.n29(), Ts.Kept.left(s)) == True{} : Bool},
-  a: Sc.At(n, Nat.double(top), Lf.Lo(gs), Lf.Hi(gs), x, end, p, Bf.Cpu(pc, top, cs, bank, acc), v, s, k), +st: Here(n, top, cs, bank, most, gs, pg, max, s, v)) -> Lf.Head(Nt.Fn.rt{11n}, k, n, top, cs, bank, most, pg, e, v):
+def near.at(s: Ts.Kept, +n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +end: Nat, +p: Ps.Pass, +K: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, +lk: Li.Le(k, K), +kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), end, p, K, e), no: N.Scan.none(v, Nat.double(top)), +ft: {Nm.fits(Nms.n29(), Ts.Kept.left(s)) == True{} : Bool},
+  a: Sc.At(n, Nat.double(top), Lf.Lo(gs), Lf.Hi(gs), x, end, p, Bf.Cpu(pc, top, cs, bank, acc), v, s, k), +st: Here(n, top, cs, bank, most, gs, pg, max, s, v)) -> Near(n, top, cs, bank, most, gs, pg, max, x, p, e, k, v):
   match s no a:
     case Ts.Kept{+ws, +t, +x2, +l, +kk, +a1, +c1} Tuple{+n1, +n2} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+good, Tuple{_, Tuple{_, Tuple{Tuple{+hf, +hm}, _}}}}, Tuple{Tuple{_, Tuple{Tuple{+bx, +xt}, _}}, +w}}}}}}:
       +e1 = num.no(kk, ft, same.some(Me.Read(v, 0, U32.add(Sc.Rel(Nat.double(top)), 97)), U32.from_nat(kk), 0, hm, n2))
       +e2 = bit.no(l, same.some(Me.Read(v, 0, U32.add(Sc.Rel(Nat.double(top)), 96)), Me.Bit(l), 0, hf, n1))
-      head.zero(n, top, cs, bank, most, m, gs, pg, max, x, end, p, K, e, k, v, ws, t, x2, lk, bx, xt, kp, st, (%pass.at(kk, l, ws, t, x2, a1, c1, e1, e2) : Rw.Ends(k, _, Lf.Lo(gs), Lf.Hi(gs), end, p); w))
+      near.zero(n, top, cs, bank, most, m, gs, pg, max, x, end, p, K, e, k, v, ws, t, x2, lk, bx, xt, kp, st, (%pass.at(kk, l, ws, t, x2, a1, c1, e1, e2) : Rw.Ends(k, _, Lf.Lo(gs), Lf.Hi(gs), end, p); w))
+
+def near(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +end: Nat, +p: Ps.Pass, +K: Nat, +e: Bm.Entry, +k: Nat, +i: Nat, +v: Mm.Buffers, +kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), end, p, K, e), +no: N.Scan.none(v, Nat.double(top)), h: Mid(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, end, p, K, k, i, v)) -> Near(n, top, cs, bank, most, gs, pg, max, x, p, e, k, v):
+  ((+s, (_, (+a, +st))), +l) = h
+  near.at(s, n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, end, p, K, e, k, v, l, kp, no, small.at(s, n, top, cs, bank, pc, acc, Lf.Lo(gs), Lf.Hi(gs), x, end, p, k, v, a), a, st)
 
 def heads(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +end: Nat, +p: Ps.Pass, +K: Nat, +e: Bm.Entry, +k: Nat, +i: Nat, +v: Mm.Buffers, +kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), end, p, K, e), +no: N.Scan.none(v, Nat.double(top)), h: Mid(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, end, p, K, k, i, v)) -> Lf.Head(Nt.Fn.rt{11n}, k, n, top, cs, bank, most, pg, e, v):
-  ((+s, (_, (+a, +st))), +l) = h
-  head.at(s, n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, end, p, K, e, k, v, l, kp, no, small.at(s, n, top, cs, bank, pc, acc, Lf.Lo(gs), Lf.Hi(gs), x, end, p, k, v, a), a, st)
+  near.head(n, top, cs, bank, most, gs, pg, max, x, p, e, k, v, near(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, end, p, K, e, k, i, v, kp, no, h))
 
 # The law
 # -------
@@ -249,20 +261,22 @@ def Out(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32
 def Mid.at(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +p: Ps.Pass, +K: Nat, +k: Nat, +i: Nat, +v: Mm.Buffers) -> Data:
   Mid(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, K, k, i, v)
 
+# between two turns of the cells: the scan started at x, and comes to p
+def Ep(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +e: Bm.Entry, +x: Nat, +p: Ps.Pass, +K: Nat, +k: Nat, +i: Nat, +v: Mm.Buffers) -> Data:
+  Gc.And(Bsc.Firm(top, cs, bank, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg)), Gc.And(Kept(m, gs, pg, max, x, Lf.Tp(gs), Te(m, gs, x, pg), p, K, e), Mid.at(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, p, K, k, i, v)))
+
+def Start(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat) -> Data:
+  Hp.Ex(Nat, x => Hp.Ex(Ps.Pass, p => Gc.And({us == [Nt.Wd.adr{x}] : Ss.Ws()}, Hp.Ex(Nat, i => Ep(n, top, cs, bank, most, pc, acc, m, gs, pg, max, e, x, p, k, k, i, v)))))
+
 def law.all(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +v: Mm.Buffers, +p: Ps.Pass, +k: Nat, +pe: Nat, +e: {Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{Lf.Tp(gs)}) == gs : Ss.Ws()}, +fc: Bsc.Firm(top, cs, bank, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg)),
   +kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), Te(m, gs, x, pg), p, k, Bm.Scan.done(p, At.words(gs, m, pe, max))), +a: Sc.At(n, Nat.double(top), Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, Bf.Cpu(pc, top, cs, bank, acc), v, Bsc.First(m, Lf.Tp(gs), x), k), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, [Nt.Wd.adr{x}], cs, bank, v, most)) ->
-  Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], Bm.Scan.done(p, At.words(gs, m, pe, max)), v, k):
-  (k1 => i1 => v1 => Mid.at(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, p, k, k1, i1, v1), (0n, (((Bsc.First(m, Lf.Tp(gs), x), ({==}, (a, (pg, (K.le.refl(pg), Sll.set.on(n, top, U32.from_nat(Nat.double(top)), m, gs, Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{Lf.Tp(gs)}), pg, max, [Nt.Wd.adr{x}], cs, bank, v, most, e, st)))))), K.le.refl(k)),
-    (+k1 => +i => +v1 => +vs => at => +from => goes.at(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, k, k1, i, v1, vs, from, fc, at),
-      (+k1 => +i => +v1 => +vs => +ws => +u => +d => at => +from => +b => +c => turn.at(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, m, k, pe, k1, i, v1, vs, ws, u, d, from, b, c, fc, at),
-        (+k1 => +i => +v1 => +w => at => +b => +gr => keep => hosts.at(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, k, k1, i, v1, w, b, gr, keep, fc, at),
-          (+k1 => +i => +v1 => at => +no => heads(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, Te(m, gs, x, pg), p, k, Bm.Scan.done(p, At.words(gs, m, pe, max)), k1, i, v1, kp, no, at),
-            +k1 => +i => +v1 => at => small(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, k, k1, i, v1, at))))))))
+  Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], Bm.Scan.done(p, At.words(gs, m, pe, max)), v, k):
+  (x, (p, ({==}, (0n, (fc, (kp, ((Bsc.First(m, Lf.Tp(gs), x), ({==}, (a, (pg, (K.le.refl(pg), Sll.set.on(n, top, U32.from_nat(Nat.double(top)), m, gs, Nt.Wds.set(gs, Nt.Reg.top(), Nt.Wd.adr{Lf.Tp(gs)}), pg, max, [Nt.Wd.adr{x}], cs, bank, v, most, e, st)))))), K.le.refl(k))))))))
 
 def law.start(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +v: Mm.Buffers, +p: Ps.Pass, +k: Nat, +pe: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 2), +sl: Lst.Slice(top, v), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, [Nt.Wd.adr{x}], cs, bank, v, most),
   +r: Bsc.Right(m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg)), +e2: {Bsc.End(m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg)) == p : Ps.Pass}, +kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), Te(m, gs, x, pg), p, k, Bm.Scan.done(p, At.words(gs, m, pe, max))), +w: Rw.Ends(k, Pass0(m, Lf.Tp(gs), x), Lf.Lo(gs), Lf.Hi(gs), Te(m, gs, x, pg), p),
   +ge: Li.Le(128n, Nat.double(Ss.Slot(cs, top, bank))), +lt: Li.Le(2n+Nat.double(Ss.Slot(cs, top, bank)), Sl.Slice.links(Nat.double(top))), +lm: Sst.Lim(Nat.double(top)), h: Gc.And(Sll.Reg(gs, Nt.Reg.from()), Gc.And(Sll.Reg(gs, Nt.Reg.to()), Sll.Reg(gs, Nt.Reg.top())))) ->
-  Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], Bm.Scan.done(p, At.words(gs, m, pe, max)), v, k):
+  Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], Bm.Scan.done(p, At.words(gs, m, pe, max)), v, k):
   (+rf, (+rt, (+ra, +rb))) = h
   +a0 = Bsc.start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, v, mk, none, calm, sl, lt, rf, rt, (ra, rb), r, st)
   +a1 = {(%e2 : Sc.At(n, Nat.double(top), Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), _, Bf.Cpu(pc, top, cs, bank, acc), v, Bsc.First(m, Lf.Tp(gs), x), Bm.Many(Lf.Words(pg))); a0) : Sc.At(n, Nat.double(top), Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, Bf.Cpu(pc, top, cs, bank, acc), v, Bsc.First(m, Lf.Tp(gs), x), Bm.Many(Lf.Words(pg)))}
@@ -272,7 +286,7 @@ def law.start(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +mos
 def law.mid(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +v: Mm.Buffers, +p: Ps.Pass, +k: Nat, +pe: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 2), +sl: Lst.Slice(top, v), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, [Nt.Wd.adr{x}], cs, bank, v, most),
   +ed: Gc.And(Gc.And(Li.Le(2n, Lf.Lo(gs)), Li.Le(Lf.Lo(gs), Lf.Hi(gs))), Gc.And(Li.Le(Lf.Hi(gs), x), Li.Le(x, Lf.Tp(gs)))), +km: Li.Le(k, Bm.Many(Lf.Words(pg))), +pt: Li.Le(Bm.Pass.top(p), Lf.Words(pg)), +w: Rw.Ends(k, Pass0(m, Lf.Tp(gs), x), Lf.Lo(gs), Lf.Hi(gs), Lf.Words(pg), p),
   h: Gc.And({Bm.Scan.right(m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg)) == True{} : Bool}, {Ps.Pass.steps(Bm.Many(Lf.Words(pg)), Pass0(m, Lf.Tp(gs), x), Lf.Lo(gs), Lf.Hi(gs)) == p : Ps.Pass})) ->
-  Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], Bm.Scan.done(p, At.words(gs, m, pe, max)), v, k):
+  Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], Bm.Scan.done(p, At.words(gs, m, pe, max)), v, k):
   (+ok, +e2) = h
   +r = {Bsc.right.of(m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg), ok) : Bsc.Right(m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg))}
   +et = {Equal.cong(Ps.Pass, Nat, q => Bm.Pass.top(q), p, Bsc.End(m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg)), Equal.sym(Ps.Pass, Bsc.End(m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg)), p, e2)) : {Bm.Pass.top(p) == Te(m, gs, x, pg) : Nat}}
@@ -281,19 +295,36 @@ def law.mid(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most:
     Sst.frame.ge(top, Ss.Slot(cs, top, bank), cs, ss), Sst.frame.lt(top, Ss.Slot(cs, top, bank), cs, ss), Sst.lim(top, Ss.Slot(cs, top, bank), cs, v, ss, Bsc.state.room(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, [Nt.Wd.adr{x}], cs, bank, v, most, st)), Bsc.regs.of(m, gs, x, Lf.Words(pg), r))
 
 def law.way(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +x: Nat, +v: Mm.Buffers, +p: Ps.Pass, +k: Nat, +pe: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 2), +sl: Lst.Slice(top, v), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, [Nt.Wd.adr{x}], cs, bank, v, most),
-  h: Lf.Scan.way(k, m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg), p)) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], Bm.Scan.done(p, At.words(gs, m, pe, max)), v, k):
+  h: Lf.Scan.way(k, m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), Lf.Words(pg), p)) -> Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], Bm.Scan.done(p, At.words(gs, m, pe, max)), v, k):
   (((+l2, +lh), (+hx, +xt)), ((+km, +pt), (+es, (+z, +f)))) = h
   +te = {K.le.trans(Lf.Tp(gs), Bm.Pass.top(p), Lf.Words(pg), (%es : Li.Le(Lf.Tp(gs), Bm.Pass.top(_)); Bk.steps.top(k, Pass0(m, Lf.Tp(gs), x), Lf.Lo(gs), Lf.Hi(gs), Lf.Words(pg), f)), pt) : Li.Le(Lf.Tp(gs), Lf.Words(pg))}
   law.mid(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, v, p, k, pe, t1, deep, mk, sl, none, calm, st, ((l2, lh), (hx, xt)), km, pt, (es, (z, f)), Br.right.mid(m, Lf.Lo(gs), Lf.Hi(gs), x, Lf.Tp(gs), k, Lf.Words(pg), p, l2, lh, hx, xt, te, km, Lf.Words(pg), es, z, f, pt))
 
 def law.of(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, +t1: Li.Le(1n, top), +deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()), +mk: Mt.Marked(v, pc, 2), +sl: Lst.Slice(top, v), +none: N.Scan.none(v, Nat.double(top)), +calm: S.Control.is(v, 0, 0), +st: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, us, cs, bank, v, most),
-  h: Lf.Scan.left(k, us, At.words(gs, m, pg, max), e)) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k):
+  h: Lf.Scan.left(k, us, At.words(gs, m, pg, max), e)) -> Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k):
   (+x, (+p, (+pe, ((+eu, +ee), +w)))) = h
-  %Equal.sym(Ss.Ws(), us, [Nt.Wd.adr{x}], eu) : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, _, e, v, k)
-  %Equal.sym(Bm.Entry, e, Bm.Scan.done(p, At.words(gs, m, pe, max)), ee) : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], _, v, k)
+  %Equal.sym(Ss.Ws(), us, [Nt.Wd.adr{x}], eu) : Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, _, e, v, k)
+  %Equal.sym(Bm.Entry, e, Bm.Scan.done(p, At.words(gs, m, pe, max)), ee) : Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], _, v, k)
   law.way(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, v, p, k, pe, t1, deep, mk, sl, none, calm, (%eu : Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, _, cs, bank, v, most); st), w)
+
+def out.end(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +e: Bm.Entry, +x: Nat, +p: Ps.Pass, +k: Nat, +i: Nat, +v: Mm.Buffers, +fc: Bsc.Firm(top, cs, bank, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg)), +kp: Kept(m, gs, pg, max, x, Lf.Tp(gs), Te(m, gs, x, pg), p, k, e), +a: Mid.at(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, p, k, k, i, v), h: Hp.Ex(Nat, pe => {e == Bm.Scan.done(p, At.words(gs, m, pe, max)) : Bm.Entry})) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], e, v, k):
+  (+pe, +ee) = h
+  +kp2 = {(%ee : Kept(m, gs, pg, max, x, Lf.Tp(gs), Te(m, gs, x, pg), p, k, _); kp) : Kept(m, gs, pg, max, x, Lf.Tp(gs), Te(m, gs, x, pg), p, k, Bm.Scan.done(p, At.words(gs, m, pe, max)))}
+  %Equal.sym(Bm.Entry, e, Bm.Scan.done(p, At.words(gs, m, pe, max)), ee) : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, [Nt.Wd.adr{x}], _, v, k)
+  (k1 => i1 => v1 => Mid.at(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, p, k, k1, i1, v1), (i, (a,
+    (+k1 => +i => +v1 => +vs => at => +from => goes.at(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, k, k1, i, v1, vs, from, fc, at),
+      (+k1 => +i => +v1 => +vs => +ws => +u => +d => at => +from => +b => +c => turn.at(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, m, k, pe, k1, i, v1, vs, ws, u, d, from, b, c, fc, at),
+        (+k1 => +i => +v1 => +w => at => +b => +gr => keep => hosts.at(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, k, k1, i, v1, w, b, gr, keep, fc, at),
+          (+k1 => +i => +v1 => at => +no => heads(n, top, cs, bank, most, pc, acc, m, gs, pg, max, x, Te(m, gs, x, pg), p, k, Bm.Scan.done(p, At.words(gs, m, pe, max)), k1, i, v1, kp2, no, at),
+            +k1 => +i => +v1 => at => small(n, top, cs, bank, most, pc, acc, gs, pg, max, Lf.Lo(gs), Lf.Hi(gs), x, Te(m, gs, x, pg), p, k, k1, i, v1, at))))))))
+
+def out.of(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +pc: U32, +acc: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +us: Ss.Ws(), +e: Bm.Entry, +v: Mm.Buffers, +k: Nat, h: Start(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k)) -> Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k):
+  (+x, (+p, (+eu, (+i, (+fc, (+kp, +a)))))) = h
+  (_, (_, (_, +ee))) = kp
+  %Equal.sym(Ss.Ws(), us, [Nt.Wd.adr{x}], eu) : Out(n, top, cs, bank, most, pc, acc, m, gs, pg, max, _, e, v, k)
+  out.end(n, top, cs, bank, most, pc, acc, m, gs, pg, max, e, x, p, k, i, v, fc, kp, a, ee)
 
 # LAW
 def scan() -> Lf.Left.law(Nt.Fn.rt{11n}):
   +n => +top => +cs => +bank => +most => +pc => +acc => +us => +m => +gs => +pg => +max => +e => +v => +k => +t1 => +deep => +mark => +slice => +none => +calm => +state => left =>
-    law.of(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, t1, deep, mark, slice, none, calm, state, left)
+    out.of(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, law.of(n, top, cs, bank, most, pc, acc, m, gs, pg, max, us, e, v, k, t1, deep, mark, slice, none, calm, state, left))
