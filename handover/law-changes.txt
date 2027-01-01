@@ -756,6 +756,12 @@ T18 Dp.Wants (lanes_done_parts.bend), the start of Asks.law: ONE MORE PLACE, so 
     Asks.law stays proven (lanes_part_asks_law.bend). Said.law may end at any of the three places, but there is no other way to end than before.
     New, open: Boot.law (from the first buffers to the last jump of Boot.out, or the run ends) and Goes.law (from there to the first call). LEMMA ahead of lanes_done_boot.bend: the two give Ahead.law.
     Judged: lanes_done_boot, _end, lanes_part_back, lanes_part_asks_law in one book, 9706 found, 0 refused.
+T13 Done.steps (lanes_done_steps.bend), the number of steps behind the last call, which Done.law, Tail.law and Ends.law name: ONE MORE.
+    old  two times the turns of the four parts        new  one more than that
+    Why  Each turn is one step and the host may answer behind each: that is two times the turns. At the end comes one more step, in which the first lane does not go on, and Road(0) is Empty. Counterexample by counting: each turn is made, and the host answers behind each.
+    The number is still one of the program, the value, the input and nothing else. No user opens it.
+    Judged: lanes_done_ends, _stand, _start, lanes_many_stand, lanes_x2_over, _ask_heard, _boots, _start, _works in one book, 12419 found, 0 refused.
+
 T19 B.Near (lanes_boots.bend) and So.Near (lanes_solo.bend), from the end of a turn to the start of the next one in the slice of the first lane: MORE IS SAID, control keeps its size. Step of lanes_boots_road.bend says it too.
     Why  The ways (B.Road, So.Way, So.Early) go on at each u that is Near. What they have to show there (B.Came by Ca.Over, and So.Roomy) says how long control is. Counterexample: u is v, but control ends behind the word links + 99. Each word that Near names is the same, and no lane can have its slice there.
          The dispatch keeps the size of each buffer, and both places are slices of control of the same length (S.View.of), so each place that gives Near gives this too.
