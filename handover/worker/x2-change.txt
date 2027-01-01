@@ -1,3 +1,5 @@
+REPAIRED (handover/law-changes.txt, X2 2): the proposal below is the text of Change.law now.
+
 COUNTEREXAMPLE: Change.law (lanes_x2_ask.bend) is false as written. It speaks of ANY buffers bs, but the place Place.works needs buffers that the host wrote.
 
 Where   X.Heard(True{}, ..) in X.Work asks for u and n with  settle(bs) == settle(On.Fresh(v, n)).  On.Fresh writes the words 0 and 2, so the tree of control has a leaf for each of them.
