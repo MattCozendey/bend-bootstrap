@@ -21,6 +21,7 @@ import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/group_turn.bend as Gt
 import ./lanes_on_view.bend as V
 import ./lanes_state.bend as S
+import ./lanes_most_turns.bend as Tn
 import ./lanes_now.bend as N
 import ./lanes_lane.bend as L
 import ./lanes_main.bend as M
@@ -218,7 +219,7 @@ def by.comes(j: Nat, +g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd
 def gathers.stop(g: N.Prog, +j: Nat, +most: Nat, +cs: S.Cells, +s: S.Space, +x1: S.Cpu, +u1: Mm.Buffers, +m: Ah.Wds(), +ks: Ah.Spots(), +z: S.Cpu, +t: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, on: Ah.Gathers.on(g, cs, s, x1, u1, m, ks, 1n+j, z, t, False{}, ws, w), b: Af.Bound(most), f: Ah.Stops(N.Prog.two(g), x1, u1)) -> Gc.Le(1n+j, most):
   match g on b f:
     case N.Prog{_, _, _, _, +two, _} Tuple{+y, _} b f:
-      Af.steps(1n+j, most, two, x1, u1, z, t, (False{}, y), b, f)
+      Af.steps(1n+j, most, two, x1, u1, z, t, (False{}, Tn.collects(1n+j, two, x1, u1, z, t, False{}, y)), b, f)
 
 def gathers.out(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +q0: L.Deed, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +a: S.All, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +c: Ss.Call, +es: Es(), +s: S.Space, +k: Nt.Wd, +x0: S.Cpu, +x1: S.Cpu, +u1: Mm.Buffers, +m: Ah.Wds(), +ks: Ah.Spots(), +j: Nat, +last: Bool, +xn: Ah.Notes(), +bf: Ah.Before(q0, St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, N.Far.gathers{j, last}, cs, xs, ys, None{}, c, es), +pr: Pre(g, q, sp, r, e, wd, d, 0n, w0, most, b, j0, b0, q0, vs, bs, us, a, N.Far.gathers{j, last}, cs, xs, ys, None{}, c, es, s), +bd: Af.Bound(most), +bc: Ah.Before.call(g, c, es, k, cs, s, x0, x1, u1, m, ks), +mo: N.Gathers.mode(So.Out(N.Prog.two(g), vs, Qs.At(0n, N.Prog.two(g), bs)), N.Prog.two(g)), +nf: N.Noted.fine(xn, c, N.Entries.deep(es, 0n)),
   +hw: N.Task.words(None{}, c, k, es, xn, Nil{}, So.Out(N.Prog.two(g), vs, Qs.At(0n, N.Prog.two(g), bs)), N.Prog.two(g), Se.Cells.seen(cs, m, ks), s), o: L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, a) & Ah.Gathered(g, cs, s, x1, u1, m, ks, j, Bk.Of.machine(vs), Bk.Of.lane(vs), Qs.At(0n, N.Prog.two(g), bs)), Sk.Goes(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, Some{cs}))) -> L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, a) & St.Ran(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, N.Far.gathers{j, last}, cs, None{}, c, es), Sk.Goes(St.H(N.Turn{g, q, sp, r, e, wd}, d, 0n, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, Some{cs})):
