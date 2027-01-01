@@ -10,11 +10,16 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Model/shared/memory.bend as Mm
+import ../../Model/shared/shared/tree.bend as Tt
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/spared.bend as Sp
+import ../../Machine/proofs/together_marks.bend as Mz
+import ../../Machine/proofs/touched_there.bend as Th
+import ../../Machine/proofs/group.bend as Sl
+import ../../Link/proofs/lane_start.bend as Ln
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Machine/proofs/may.bend as My
 import ../../Machine/proofs/writes.bend as W
@@ -137,3 +142,46 @@ def rest(host: Bool, +most: U32, +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers,
       Unit{}
     case True{} +l0 a0 Tuple{s, _}:
       (Hk.answered(most, m, v, m, u, Inl{v0}, Hk.grows.refl(m, u, l0), l0, a0, s), Unit{})
+
+# What each start asks
+# --------------------
+
+def slice(+top: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +e: F.Size.same(v, u, 0), h: Ln.Slice(top, v)) -> Ln.Slice(top, u):
+  (a, b) = h
+  (Equal.trans(Mu(), W.Size(u, 0), W.Size(v, 0), Some{Gr.U(Sl.Slice.size(Nat.double(top)))}, e, a), b)
+
+def keep(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, +e: F.Word.same(v, u, i), h: S.Control.is(v, i, x)) -> S.Control.is(u, i, x):
+  Equal.trans(Mu(), Me.Read(u, 0, i), Me.Read(v, 0, i), Some{x}, e, h)
+
+def clean(+host: Bool, +top: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +e0: F.Size.same(v, u, 0), +e2: F.Size.same(v, u, 2), +w1: F.Word.same(v, u, 1), +w5: F.Word.same(v, u, 5), +p: F.Paged(host, Nat.double(top), u), h: Hb.Clean(host, top, v)) -> Hb.Clean(host, top, u):
+  (s, ((a1, a5), (_, q))) = h
+  (slice(top, v, u, e0, s), ((keep(v, u, 1, 0, w1, a1), keep(v, u, 5, 0, w5, a5)), (p, Pd.pages.on(v, u, e2, q))))
+
+def paged.of(+host: Bool, +top: Nat, +v: Mm.Buffers, h: Hb.Clean(host, top, v)) -> F.Paged(host, Nat.double(top), v):
+  (_, (_, (p, _))) = h
+  p
+
+def clean.turn(+host: Bool, +top: Nat, +vs: Tr.Vs(), +d: S.Cpu, +v: Mm.Buffers, +ws: Tr.Vs(), +d1: S.Cpu, +u: Mm.Buffers, +f: Tr.From(Nat.double(top), vs, d), +t: S.Vars.cpu(ws, d1), +tv: N.Turned(Nat.double(top), vs, v, ws, u), +two: U32, +l: Yes(Ls.Touches.may(two, F.Turn.touches(vs, v))), +h: Hb.Clean(host, top, v)) -> Hb.Clean(host, top, u):
+  (_, +run) = tv
+  clean(host, top, v, u, Kp.run.size(vs, v, ws, u, run, 0), Kp.run.size(vs, v, ws, u, run, 2), Sts.kept(two, vs, v, ws, u, run, l, 1, {==}), Sts.kept(two, vs, v, ws, u, run, l, 5, {==}),
+    Pd.turn(host, Nat.double(top), d, v, d1, u, N.Turn.half(ws, u), paged.of(host, top, v, h), (vs, (ws, (f, (tv, (t, {==})))))), h)
+
+def bulk.size(+us: Tr.Vs(), +v: Mm.Buffers, +ws: Tr.Vs(), +u: Mm.Buffers, +b: U32, +run: {Mk.Turn(us, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}) -> F.Size.same(v, u, b):
+  K.trans3(Mu(), W.Size(u, b), Tt.Tree.get(U32, Mz.Sizes(u), b), Tt.Tree.get(U32, Mz.Sizes(v), b), W.Size(v, b), Equal.sym(Mu(), Tt.Tree.get(U32, Mz.Sizes(u), b), W.Size(u, b), Mz.size.at(u, b)),
+    Equal.cong(Tt.Tree<U32>, Mu(), y => Tt.Tree.get(U32, y, b), Mz.Sizes(u), Mz.Sizes(v), Th.sizes(G.Group.turn(), 0, 0, 0, With(us), v, Mz.Sizes(v), Me.St{ws, u}, run, {==})), Mz.size.at(v, b))
+
+def clean.bulk(+host: Bool, +top: Nat, +us: Tr.Vs(), +m: Mm.Buffers, +ws: Tr.Vs(), +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +run: {Mk.Turn(us, v) == Some{Me.St{ws, u}} : Maybe<&2, Me.St>}, +te: {F.Bulk.touches(With(us), v) == F.Bulk.touches(With(us), m) : T.Touches()}, +h: Yes(Mk.Touches.may(Mk.Turn.touches(us, m))), +s: Tr.Step(Tr.Act.bulk{d1, u}, Nat.double(top), d, v, d1, u, Nil{}), +g: Hb.Clean(host, top, v)) -> Hb.Clean(host, top, u):
+  clean(host, top, v, u, bulk.size(us, v, ws, u, 0, run), bulk.size(us, v, ws, u, 2, run), bulk.word(us, m, v, ws, u, 1, {==}, run, te, h), bulk.word(us, m, v, ws, u, 5, {==}, run, te, h), Pd.bulk(host, Nat.double(top), d, v, d1, u, paged.of(host, top, v, g), s), g)
+
+def arrays(host: Bool, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers, h: Hp.Ex(U32, q => F.Pages(v, 2, q)), a: F.Answers(host, most, v, w)) -> Hp.Ex(U32, q => F.Pages(w, 2, q)):
+  match host h a:
+    case True{} h0 Tuple{a1, Tuple{a2, _}}:
+      Pd.arrays(most, v, w, h0, a1, a2)
+    case False{} h0 Tuple{_, Tuple{_, Tuple{_, e}}}:
+      Pd.pages.on(v, w, e, h0)
+
+def clean.host(+most: U32, +top: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +b: N.Break.puts(v, w, Nat.double(top)), +p: F.Puts(Md.Has.host(most), most, v, w), +h: Hb.Clean(Md.Has.host(most), top, v)) -> Hb.Clean(Md.Has.host(most), top, w):
+  (_, (_, e0)) = b
+  (+a, (w1, w5)) = p
+  (s, ((v1, _), (g, q))) = h
+  (slice(top, v, w, e0, s), ((keep(v, w, 1, 0, w1, v1), w5), (Pd.host(Md.Has.host(most), most, Nat.double(top), v, w, g, b, a), arrays(Md.Has.host(most), most, v, w, q, a))))
