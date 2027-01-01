@@ -243,6 +243,18 @@ def last.same(+w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +e: S.Words.both(5
     case Inr{a}:
       Inr{Tk.six(5n, w, v, u, a, e)}
 
+def read.at(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat, +hi: Gc.Le(1n+i, 128n), +q: Q.Sim(False{}, r, two, v, u)) -> {Me.Read(v, 0, Gr.U(i)) == Me.Read(u, 0, Gr.U(i)) : Mu()}:
+  Equal.sym(Mu(), Me.Read(u, 0, Gr.U(i)), Me.Read(v, 0, Gr.U(i)), Q.same(False{}, r, two, v, u, i, Q.first.lt(two, i, hi), {==}, q))
+
+def reads(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +q: Q.Sim(False{}, r, two, v, u)) -> Tk.Reads(v, u):
+  ((read.at(r, two, v, u, 5n, {==}, q), (read.at(r, two, v, u, 4n, {==}, q), (read.at(r, two, v, u, 3n, {==}, q), Unit{}))), Equal.sym(Mu(), Me.Read(v, 0, 0), Me.Read(u, 0, 0), read.at(r, two, v, u, 0n, {==}, q)))
+
+def other.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Entries(), +cs: S.Cells, +p: S.Space, +x: S.Cpu, +z: S.Cpu, +u0: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +j: Nat, +hs: N.Halfs(), +k: Nt.Wd, +last: Bool, +i: Nat, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +rl: Hd.Real(y, cs, 1n+i, p, v), +q: Q.Sim(False{}, r, two, v, u), h: Tk.Goes(bs, n, y, top, two, ms, 1n+i, own, c, es, cs, p, x, z, u0, w, m, ks, j, hs, k, last, v)) -> Tk.Goes(bs, n, y, top, two, ms, 1n+i, own, c, es, cs, p, x, z, u0, w, m, ks, j, hs, k, last, u):
+  match h:
+    case (a1, (a2, ((a3, ((a4, a5), a6)), (+xs, (+ys, (+t, (a7, (a8, (a9, ((b1, b2), b3)))))))))):
+      (a1, (a2, ((L.stands(z, False{}, r, two, v, u, q, a3), ((last.same(w, v, u, Q.status(False{}, r, two, v, u, q), a4), Tk.unread(last, w, v, u, Inl{reads(r, two, v, u, q)}, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((Hd.held(i, y, ks, cs, p, m, r, two, t, v, u, q, rl, b1), L.scan.same(False{}, r, two, t, v, u, q, b2)),
+        L.task.words(own, c, k, es, xs, ys, False{}, r, two, v, u, Se.Cells.seen(cs, m, ks), p, q, b3)))))))))))
+
 # A collection
 # ------------
 
