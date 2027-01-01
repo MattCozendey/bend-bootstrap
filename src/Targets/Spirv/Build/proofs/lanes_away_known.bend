@@ -103,9 +103,13 @@ def asks(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e:
 # STATEMENT
 # ---------
 
+# what does not speak of the entries
+def Before(+two: Nat, +w: Nat, +w0: Nat, +r: U32, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +xs: Xs()) -> Data:
+  Gc.And(Gc.And(Gc.And(Hk.Long(two, bs), Le.Enough(vs)), Gc.And(N.Asks.now(bs, two), M.Answered(two, bs))), Gc.And(S.Link.is(bs, two, G.At.epoch(), e), Gc.And(N.Shows(xs, bs, two, N.Other(r), e), Gc.And({List.length(&2, U32, xs) == Nat.min(w, w0) : Nat}, Bt.Board.read(vs, xs)))))
+
 # the words of the state, for the entries m, jo, se, rd, fc and rp of the variables
 def Words(+two: Nat, +w: Nat, +w0: Nat, +r: U32, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +us: Mm.Buffers, +xs: Xs(), +m: Nat, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32) -> Data:
-  Gc.And(Gc.And(Ad.Got(two, vs, bs, m, jo, se, rd, fc, rp), As.Same(two, us, U32.from_nat(m), jo, se, rd, fc, rp)), Gc.And(Gc.And(Gc.And(Hk.Long(two, bs), Le.Enough(vs)), Gc.And(N.Asks.now(bs, two), M.Answered(two, bs))), Gc.And(S.Link.is(bs, two, G.At.epoch(), e), Gc.And(N.Shows(xs, bs, two, N.Other(r), e), Gc.And({List.length(&2, U32, xs) == Nat.min(w, w0) : Nat}, Bt.Board.read(vs, xs))))))
+  Gc.And(Gc.And(Ad.Got(two, vs, bs, m, jo, se, rd, fc, rp), As.Same(two, us, U32.from_nat(m), jo, se, rd, fc, rp)), Before(two, w, w0, r, e, vs, bs, xs))
 
 def Known(t: N.Turn, +w0: Nat, +vs: Xs(), +bs: Mm.Buffers, +us: Mm.Buffers) -> Data:
   match t:
