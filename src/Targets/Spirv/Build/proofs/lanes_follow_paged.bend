@@ -24,15 +24,14 @@ import ./lanes_like_rest.bend as Lr
 def Mu() -> Data:
   Maybe<&2, U32>
 
-def moved(host: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +e1: F.Size.same(v, u, 1), +e2: F.Size.same(v, u, 2), h: F.Paged(host, v)) -> F.Paged(host, u):
+def moved(host: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +e1: F.Size.same(v, u, 1), +e2: F.Size.same(v, u, 2), h: F.Paged.at(host, v)) -> F.Paged.at(host, u):
   match host h:
     case True{} Tuple{Tuple{+p, +a}, Tuple{+q, +b}}:
       ((p, Lr.pages.move(v, u, 1, p, a, e1)), (q, Lr.pages.move(v, u, 2, q, b, e2)))
     case False{} Tuple{Tuple{+p, +a}, Tuple{+n, +b}}:
       ((p, Lr.pages.move(v, u, 1, p, a, e1)), (n, Equal.trans(Mu(), W.Size(u, 2), W.Size(v, 2), Some{n}, e2, b)))
 
-# LEMMA
-def turn(+host: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +ks: N.Halfs(), +h: F.Paged(host, v), s: Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, ks)) -> F.Paged(host, u):
+def turn.at(+host: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +ks: N.Halfs(), +h: F.Paged.at(host, v), s: Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, ks)) -> F.Paged.at(host, u):
   (+vs, h1) = s
   (+ws, h2) = h1
   (_, h3) = h2
@@ -40,8 +39,7 @@ def turn(+host: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.B
   (_, +run) = h4
   moved(host, v, u, Pu.sizes(Ma.Turn(), 1, 0, 0, vs, v, ws, u, run), Pu.sizes(Ma.Turn(), 2, 0, 0, vs, v, ws, u, run), h)
 
-# LEMMA
-def bulk(+host: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +h: F.Paged(host, v), s: Tr.Step(Tr.Act.bulk{d1, u}, two, d, v, d1, u, Nil{})) -> F.Paged(host, u):
+def bulk.at(+host: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +h: F.Paged.at(host, v), s: Tr.Step(Tr.Act.bulk{d1, u}, two, d, v, d1, u, Nil{})) -> F.Paged.at(host, u):
   (_, h0) = s
   (+vs, h1) = h0
   (+ws, h2) = h1
@@ -107,10 +105,25 @@ def arrays(+most: U32, +v: Mm.Buffers, +w: Mm.Buffers, +h: Hp.Ex(U32, p => F.Pag
     case Inr{Tuple{+b0, Tuple{_, Tuple{_, Tuple{+q, Tuple{Tuple{f, Tuple{v3, _}}, Tuple{Tuple{_, pw}, _}}}}}}} Inl{Tuple{_, +t}}:
       granted.at(v, w, b0, q, t, f, v3, pw)
 
-# LEMMA
-def host(hs: Bool, +most: U32, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: F.Paged(hs, v), +p: N.Break.puts(v, w, two), a: F.Answers(hs, most, v, w)) -> F.Paged(hs, w):
+def host.at(hs: Bool, +most: U32, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: F.Paged.at(hs, v), +p: N.Break.puts(v, w, two), a: F.Answers(hs, most, v, w)) -> F.Paged.at(hs, w):
   match hs h a:
     case True{} Tuple{_, +h2} Tuple{a1, Tuple{a2, _}}:
       (memory(v, w, two, p), arrays(most, v, w, h2, a1, a2))
     case False{} Tuple{_, h2} _:
       (memory(v, w, two, p), there(Mm.Buffers.at(v, 2), Mm.Buffers.at(w, 2), stay(v, w, two, p), h2))
+
+def both(+host: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: F.Paged(host, two, v), f: F.Paged.at(host, v) -> F.Paged.at(host, u)) -> F.Paged(host, two, u):
+  (a, b) = h
+  (a, f(b))
+
+# LEMMA
+def turn(+host: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +ks: N.Halfs(), h: F.Paged(host, two, v), +s: Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, ks)) -> F.Paged(host, two, u):
+  both(host, two, v, u, h, +a => turn.at(host, two, d, v, d1, u, ks, a, s))
+
+# LEMMA
+def bulk(+host: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: F.Paged(host, two, v), +s: Tr.Step(Tr.Act.bulk{d1, u}, two, d, v, d1, u, Nil{})) -> F.Paged(host, two, u):
+  both(host, two, v, u, h, +a => bulk.at(host, two, d, v, d1, u, a, s))
+
+# LEMMA
+def host(+hs: Bool, +most: U32, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: F.Paged(hs, two, v), +p: N.Break.puts(v, w, two), +a: F.Answers(hs, most, v, w)) -> F.Paged(hs, two, w):
+  both(hs, two, v, w, h, +b => host.at(hs, most, two, v, w, b, p, a))
