@@ -356,6 +356,14 @@ J12 N.Lane.goes.far (lanes_now.bend), a lane on its way from a call: MORE IS SAI
     Is it so in the machine? By reading: a turn writes the word 34 only with the answer of the host, which is the number of pages that there are then, and the memory does not get shorter. Done.law must give it at the call.
     Judged with it, 0 refused: lanes_arrives_real 1949 (the state there has it), lanes_solo 2250, _solo_on 2898, _solo_came 2776, _solo_turns 2270, _solo_first 2511.
 
+J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_turns.bend): MORE IS SAID of a collection on the way.
+    old  nothing of it: Lc.take(i, zs) at the next call may have fewer trees than zs, and nobody knows from which turn on
+    new  Whole: either no turn of the way is a return from a collection (Never; Back is goto_one with 1920 in XH) and i is the count of zs or more; or Again: the way is b1, such a return, and b2 with no other one. Behind the return the lane stands at the
+         SAME call c (Stands, Fresh) with the trees Lc.take(i, zs), in the memory, the space and the words after the collection. It pushed no fork before. The notes and the shown cells are those of c, Watch.holds holds, and the places of the others stay
+    Why  a collection keeps 64 - x - q of the watched frames, x = 24 when the first lane is alone. With more frames it drops the last ones, and the walk N.Since from the old state does not fit any more. So the user starts again at Again.
+    Note i is not a free choice: Lane.tight of the next call finds the number of the watched frames in the memory (Lc.Marks).
+    Not proven: as all of Turns.law. The proof needs of Block.law that the run of Native comes to c again when the count gets less; its text says only the count (Kept).
+
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
     old  Cpu.saved(z, v)                      (the words 6 to 10 of the slice are pc, frame, alt, stack, acc)
