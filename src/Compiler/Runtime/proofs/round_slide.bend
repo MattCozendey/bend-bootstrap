@@ -202,23 +202,23 @@ def word.of(w: Nt.Wd, +x: Nat, +to: Nat, +top: Nat, b: Bool, +ask: {Nt.Test.run(
     case Nt.Wd.exp{+f}:
       Inl{(({==}, Unit{}), {==})}
     case Nt.Wd.none{}:
-      Inl{(({==}, Unit{}), {==})}
+      K.none.some(Bool, Me0.Slides.word(x, to, top, Nt.Wd.none{}), b, ask)
     case Nt.Wd.hdr{+n, +f}:
       Inl{(({==}, Unit{}), {==})}
     case Nt.Wd.fwd{+a}:
       Inl{(({==}, Unit{}), {==})}
     case Nt.Wd.adr{+a}:
-      Inl{(({==}, Unit{}), {==})}
+      K.none.some(Bool, Me0.Slides.word(x, to, top, Nt.Wd.adr{a}), b, ask)
     case Nt.Wd.num{+n}:
-      Inl{(({==}, Unit{}), {==})}
+      K.none.some(Bool, Me0.Slides.word(x, to, top, Nt.Wd.num{n}), b, ask)
     case Nt.Wd.arr{+a, +s, +k, +u}:
       Inl{(({==}, Unit{}), {==})}
     case Nt.Wd.flat{+ws, +p}:
-      Inl{(({==}, Unit{}), {==})}
+      K.none.some(Bool, Me0.Slides.word(x, to, top, Nt.Wd.flat{ws, p}), b, ask)
     case Nt.Wd.slot{+a, +n}:
-      Inl{(({==}, Unit{}), {==})}
+      K.none.some(Bool, Me0.Slides.word(x, to, top, Nt.Wd.slot{a, n}), b, ask)
     case Nt.Wd.raw{+bs}:
-      Inl{(({==}, Unit{}), {==})}
+      K.none.some(Bool, Me0.Slides.word(x, to, top, Nt.Wd.raw{bs}), b, ask)
 
 # LEMMA: a round of Rt.slide, when there is a word to move
 def round(+rl: Ck.Rule, +q: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +hp: Nt.Wd, +lim: Nt.Wd, +from: Nt.Wd, +to: Nat, +top: Nat, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.slide()}) == Some{Me0.Slide.fun()} : Maybe<&2, Nt.Fun>},
