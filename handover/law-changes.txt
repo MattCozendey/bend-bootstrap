@@ -1682,3 +1682,13 @@ I1 Four texts of the state between two turns and of the walk (inner; proofs only
     Why  With i = gathers{n, False{}}, n > 0, the lane that gets ready to collect would begin again at gathers{0n, False{}}, and the measure Left would grow. Read from the texts; it is no closed counterexample. Who shows Starts uses Nc.Far.next, which is this number.
     With 2 and 3, Place.law of lanes_more_roomy.bend (inner, open) says both too: they are in the state before, where its Lc.Place comes from.
    Not in yet  number 5 of the list (Cells.moved of lanes_meets.bend). It is needed for one case: exactly one new frame on the frames that waited, with the function and the values of the watched one. LEMMA same.len of lanes_place_one.bend gives the other cases: one cell holds one number of frames. It comes behind number 34 of the round, which makes Frames.new where the run of Native is proven.
+
+the guard of a turn (inner; proofs only; the program and the frozen laws did not change; part of number 48 of handover/worker/round.txt): MORE IS ASKED, for the room of a lane (handover/gaps/ROOM.txt).
+   Turn.more of src/Targets/Spirv/Machine/proofs/host/more.bend, and Run.asked of src/Targets/Spirv/Link/proofs/asked.bend
+   1 each lane     new: nothing goes into the registers 12, 17, 19 and 20 (in the machine 20, 25, 27 and 28): where the space of the lane is
+   2 a helper      new: the end of the memory (6) gets what it has
+   3 the first     new: 0, 1, 2 and 4 get a high half 0. 13 gets what it has or what 20 has. 14 gets the number 0
+   4 the first     new: the end of the memory gets State.pages pages of Native. In the machine: whole pages that the buffer 1 has
+   5 each lane     was of the first lane only: what goes to the word that counts the watched frames. New: the same for the last of these words, 959 behind it
+   Asked.law: Regs.start also says for the first lane that the register 2 has a high half 0. Zero.law of lanes_hops_asked_law.bend also says what Count.law says.
+   Tried to break them, by reading: a major collection in a stop (13 gets 20), a memory of 65536 pages (Fits rules it out), a saved register 2 that comes back (so Regs.start). The registers 3 and 5 of the first lane may pass 2^29 words, so nothing is asked of them.
