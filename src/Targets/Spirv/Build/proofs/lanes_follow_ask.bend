@@ -499,8 +499,8 @@ def ask.if(host: Bool, +two: Nat, +most: U32, +n: Nat, +d: S.Cpu, +v: Mm.Buffers
       ask.host(two, most, n, d, v, w, gv, hh, st, p, x, t)
     case False{} Tuple{Inl{z}, _}:
       Lr.not.four(Fw.Ask.at(two, most, n, d, v, w), v, z, st)
-    case False{} Tuple{Inr{Tuple{x, y}}, t}:
-      at.of(None{}, two, most, n, d, v, w, ask.none(two, most, n, d, v, w, None{}, gv, hh, st, p, x, y, t))
+    case False{} Tuple{Inr{Tuple{x, y}}, Tuple{t, Tuple{u, _}}}:
+      at.of(None{}, two, most, n, d, v, w, ask.none(two, most, n, d, v, w, None{}, gv, hh, st, p, x, y, (t, u)))
 
 def plain(+two: Nat, +most: U32, +n: Nat, e: Fw.Env(two, most, n)) -> {Md.Plain(most) == False{} : Bool}:
   (_, e1) = e

@@ -911,6 +911,11 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     new  with those of the function where the lane is: I.Env.n(I.Env.at(ev, f)), f of the spot
     Why  the numbers say whether the code is that of a marked def, and so whether the operation of the jump has the mark (Re.Op.here). ev has the marks of one function, and a way goes through others. The counterexample: ev of a def without a mark, and the way
          jumps out of a def with one: there the word in the code has the mark, and the old text says that it has none.
+ O18 N.Served of lanes_now.bend for a lane with l >= 1, and Answers of lanes_follow.bend for a lane without a host (src/Targets/Spirv/Build/proofs; the program did not change): MORE IS SAID.
+    old  the answer is 0, and the two counts stay (the words 34 and 38)
+    new  and the size of the arrays stays (Size.stays, Size.same)
+    Why  Ways.hops.law asks at each start of a function for arrays of whole pages (St.Counts in Begins). The counterexample: memory comes for a helper, and with it arrays of a size that is no number of pages. Arrays.stay speaks of their words only, and Longer lets them be longer.
+    Who makes it: served of lanes_asks_walk.bend, where the answer to a helper changes the words 4 and 5 and nothing else; `without` of lanes_follow_answer.bend for the model.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
