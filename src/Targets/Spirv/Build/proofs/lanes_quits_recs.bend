@@ -26,6 +26,7 @@ import ./lanes_make_numbers.bend as Mn
 import ./lanes_noted_left.bend as Nl
 import ./lanes_all.bend as Al
 import ./lanes_all_lists.bend as Ls2
+import ./lanes_quits_bare.bend as Qe
 import ./lanes_rest.bend as Re
 import ./lanes_rest_all.bend as Ra
 import ./lanes_rest_records.bend as Rr
@@ -180,19 +181,19 @@ def known(es: Es(), +b: U32, +w: Mm.Buffers, +ids: Nats(), +h: Qn.Bank(b)) -> Re
 def Three(+rs: Re.Recs(), +as: Nats(), +bs: Nats(), +cs: Nats()) -> Data:
   Gc.And(Rr.Values(rs, as), Gc.And(Rr.Quiets(rs, bs), Rr.Zeros(rs, cs)))
 
-def three.con(+id: Nat, +i: U32, +x: U32, +rs: Re.Recs(), +as: Nats(), +bs: Nats(), +cs: Nats(), f: Far(i), h: Three(rs, as, bs, cs)) -> Three(Con{Re.Rec{id, i, x}, rs}, as, bs, cs):
+def three.con(+id: Nat, +i: U32, +x: U32, +rs: Re.Recs(), +as: Nats(), +bs: Nats(), +cs: Nats(), +nb: {S.Nats.has(bs, id) == False{} : Bool}, f: Far(i), h: Three(rs, as, bs, cs)) -> Three(Con{Re.Rec{id, i, x}, rs}, as, bs, cs):
   match f h:
     case Tuple{+f2, Tuple{f4, f6}} Tuple{a, Tuple{b, c}}:
-      ((Inr{(f4, Inl{f2})}, a), ((Inr{Inl{f2}}, b), (Inr{Inl{f6}}, c)))
+      ((Inr{(f4, Inl{f2})}, a), ((Inl{nb}, b), (Inr{Inl{f6}}, c)))
 
-def three(es: Es(), +b: U32, +w: Mm.Buffers, +as: Nats(), +bs: Nats(), +cs: Nats(), +h: Qn.Bank(b)) -> Three(Marks(es, b, w), as, bs, cs):
-  match es:
-    case Nil{}:
+def three(es: Es(), +b: U32, +w: Mm.Buffers, +as: Nats(), +bs: Nats(), +cs: Nats(), +h: Qn.Bank(b), nn: Qe.Nones(es, bs)) -> Three(Marks(es, b, w), as, bs, cs):
+  match es nn:
+    case Nil{} _:
       (Unit{}, (Unit{}, Unit{}))
-    case Con{S.Entry.closed{_, _}, +rest}:
-      three(rest, b, w, as, bs, cs, h)
-    case Con{S.Entry{+id, _, _, _}, +rest}:
-      three.con(id, U32.add(9, J.Other(b)), Val(w, id, U32.add(9, J.Other(b))), Marks(rest, b, w), as, bs, cs, far(b, h), three(rest, b, w, as, bs, cs, h))
+    case Con{S.Entry.closed{_, _}, +rest} nn:
+      three(rest, b, w, as, bs, cs, h, nn)
+    case Con{S.Entry{+id, _, _, _}, +rest} Tuple{+nb, nn}:
+      three.con(id, U32.add(9, J.Other(b)), Val(w, id, U32.add(9, J.Other(b))), Marks(rest, b, w), as, bs, cs, nb, far(b, h), three(rest, b, w, as, bs, cs, h, nn))
 
 # Nobody minds that the own record is closed
 # ------------------------------------------
@@ -210,10 +211,23 @@ def two(+b: U32, h: Qn.Bank(b)) -> Two(U32.add(2, J.Other(b))):
       %Equal.sym(U32, b, 1, e) : Two(U32.add(2, J.Other(_)))
       (Inl{{==}}, ({==}, {==}))
 
-def three.own(+id: Nat, +i: U32, +rs: Re.Recs(), +as: Nats(), +bs: Nats(), +cs: Nats(), +n: {S.Nats.has(as, id) == False{} : Bool}, f: Two(i), h: Three(rs, as, bs, cs)) -> Three(Con{Re.Rec{id, i, 3}, rs}, as, bs, cs):
+# not the word 9 or 10
+def Ten(+i: U32) -> Data:
+  Gc.And({U32.is_eq(i, 9) == False{} : Bool}, {U32.is_eq(i, 10) == False{} : Bool})
+
+def ten(+b: U32, h: Qn.Bank(b)) -> Ten(U32.add(2, J.Other(b))):
+  match h:
+    case Inl{e}:
+      %Equal.sym(U32, b, 0, e) : Ten(U32.add(2, J.Other(_)))
+      ({==}, {==})
+    case Inr{e}:
+      %Equal.sym(U32, b, 1, e) : Ten(U32.add(2, J.Other(_)))
+      ({==}, {==})
+
+def three.own(+id: Nat, +i: U32, +rs: Re.Recs(), +as: Nats(), +bs: Nats(), +cs: Nats(), +n: {S.Nats.has(as, id) == False{} : Bool}, +te: Ten(i), f: Two(i), h: Three(rs, as, bs, cs)) -> Three(Con{Re.Rec{id, i, 3}, rs}, as, bs, cs):
   match f h:
     case Tuple{_, f6} Tuple{a, Tuple{b, c}}:
-      ((Inl{n}, a), ((Inr{Inr{Inr{{==}}}}, b), (Inr{Inl{f6}}, c)))
+      ((Inl{n}, a), ((Inr{Inr{Inr{({==}, te)}}}, b), (Inr{Inl{f6}}, c)))
 
 # no half 2 or 3 but the own one, and that one the lane has said to all: fo
 def freshes(es: Es(), +b: U32, +x: Mm.Buffers, +ids: Nats(), +t: N.Turn, +o: Nat, +owns: Nats(), +w: Mm.Buffers, +h: Qn.Bank(b)) -> Rr.Freshes(Marks(es, b, x), ids, t, o, owns, w):
@@ -281,9 +295,9 @@ def two.fst(+i: U32, h: Two(i)) -> Gc.Alt({i == 2 : U32}, {i == 3 : U32}):
 
 def quiet.of(+id: Nat, +said: Nats(), +u: Mm.Buffers, +n: {S.Nats.has(said, id) == False{} : Bool}, h: Fw.Quiet.one(id, said, u)) -> N.Record.quiet(u, id):
   match h:
-    case Inl{a}:
+    case Tuple{Inl{a}, _}:
       K.ft(N.Record.quiet(u, id), Equal.trans(Bool, True{}, S.Nats.has(said, id), False{}, Equal.sym(Bool, S.Nats.has(said, id), True{}, a), n))
-    case Inr{a}:
+    case Tuple{Inr{a}, _}:
       a
 
 def no.of(b: Bool, h: Yes(Bool.not(b))) -> {b == False{} : Bool}:
@@ -351,14 +365,20 @@ def own.it(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p:
   +ow = S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys))
   off.right(S.Nats.has(ow, id), (%Gu.has.app(ow, Nil{}, id) : Yes(_); Gu.owned(zs, id, o, fs, S.Hand.runs{l}, p, es, ys, Nil{})))
 
-# LEMMA
-def right(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: Es(), +ys: Fw.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +b: U32, +w: Mm.Buffers, +u: Mm.Buffers, +h: Qn.Bank(b), +k: Ls2.Once(Ls2.On(S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss))),
-  +n: {S.Nats.has(S.Said.ids(ss), id) == False{} : Bool}, rq: N.Records.quiet(S.Tasks.wants(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss), u), +t: N.Turn, fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), w, id)) -> Ra.Recs.right(Recs(id, es, b, w), l, S.All{Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, u, t, w):
-  +ts = {Bef(zs, id, o, fs, l, p, es, ys) : Fw.Tasks()}
+def right.of(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: Es(), +ys: Fw.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +b: U32, +w: Mm.Buffers, +u: Mm.Buffers, +h: Qn.Bank(b), +k: Ls2.Once(Ls2.On(S.Tasks.owns(Bef(zs, id, o, fs, l, p, Nil{}, ys)), S.Said.ids(ss))),
+  +n: {S.Nats.has(S.Said.ids(ss), id) == False{} : Bool}, rq: N.Records.quiet(S.Tasks.wants(Bef(zs, id, o, fs, l, p, Nil{}, ys)), S.Said.ids(ss), u), +t: N.Turn, fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Bef(zs, id, o, fs, l, p, Nil{}, ys)), w, id), nn: Qe.Nones(es, S.Tasks.wants(Bef(zs, id, o, fs, l, p, Nil{}, ys)))) -> Ra.Recs.right(Recs(id, es, b, w), l, S.All{Bef(zs, id, o, fs, l, p, Nil{}, ys), ss, ck}, u, t, w):
+  +ts = {Bef(zs, id, o, fs, l, p, Nil{}, ys) : Fw.Tasks()}
   +less = {Re.Tasks.but(ts, l) : Fw.Tasks()}
   +said = {S.Said.ids(ss) : Nats()}
   +i = U32.add(2, J.Other(b))
-  ((neither(S.Tasks.owns(less), S.Tasks.wants(less), id, u, i, none.else(zs, id, o, fs, l, p, es, ys, said, k), wanted(S.Nats.has(S.Tasks.wants(less), id), ts, l, said, u, id, i, {==}, n, two(b, h), rq)), harmless(es, b, w, List.append(&2, Nat, S.Tasks.owns(less), S.Tasks.wants(less)), u, h)),
-    (((Inl{Gu.owned(zs, id, o, fs, S.Hand.runs{l}, p, es, ys, List.append(&2, Nat, S.Tasks.wants(ts), said))}, known(es, b, w, List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), said)), h)),
-      (Inl{own.it(zs, id, o, fs, l, p, es, ys)}, works(es, b, w, S.Tasks.owns(ts), h))),
-      marked(id, i, es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), t, 1n+l, S.Tasks.owns(ts), w, h, fo, three.own(id, i, Marks(es, b, w), said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), n, two(b, h), three(es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), h)))))
+  ((neither(S.Tasks.owns(less), S.Tasks.wants(less), id, u, i, none.else(zs, id, o, fs, l, p, Nil{}, ys, said, k), wanted(S.Nats.has(S.Tasks.wants(less), id), ts, l, said, u, id, i, {==}, n, two(b, h), rq)), harmless(es, b, w, List.append(&2, Nat, S.Tasks.owns(less), S.Tasks.wants(less)), u, h)),
+    (((Inl{Gu.owned(zs, id, o, fs, S.Hand.runs{l}, p, Nil{}, ys, List.append(&2, Nat, S.Tasks.wants(ts), said))}, known(es, b, w, List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), said)), h)),
+      (Inl{own.it(zs, id, o, fs, l, p, Nil{}, ys)}, works(es, b, w, S.Tasks.owns(ts), h))),
+      marked(id, i, es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), t, 1n+l, S.Tasks.owns(ts), w, h, fo, three.own(id, i, Marks(es, b, w), said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), n, ten(b, h), two(b, h), three(es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), h, nn)))))
+
+# LEMMA: with the bare task of ./lanes_quits_bare.bend. The entries were wanted ones, and behind the turn their records are marked
+def right(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: Es(), +ys: Fw.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +b: U32, +w: Mm.Buffers, +u: Mm.Buffers, +h: Qn.Bank(b), +k: Ls2.Once(Ls2.On(S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss))),
+  +n: {S.Nats.has(S.Said.ids(ss), id) == False{} : Bool}, rq: N.Records.quiet(S.Tasks.wants(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss), u), +t: N.Turn, fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), w, id), +wo: Ls2.Once(S.Tasks.wants(Bef(zs, id, o, fs, l, p, es, ys)))) -> Ra.Recs.right(Recs(id, es, b, w), l, S.All{Bef(zs, id, o, fs, l, p, Nil{}, ys), ss, ck}, u, t, w):
+  +os = Qe.owns.same(zs, id, o, fs, l, p, es, ys)
+  right.of(zs, id, o, fs, l, p, es, ys, ss, ck, b, w, u, h, (%os : Ls2.Once(Ls2.On(_, S.Said.ids(ss))); k), n, Fw.quiet(S.Tasks.wants(Bef(zs, id, o, fs, l, p, Nil{}, ys)), S.Tasks.wants(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss), u, Qe.wants(zs, id, o, fs, l, p, es, ys), rq), t,
+    (%os : N.Fresh.one(t, 1n+l, _, w, id); fo), Qe.nones(zs, id, o, fs, l, p, es, ys, wo))
