@@ -756,6 +756,16 @@ T18 Dp.Wants (lanes_done_parts.bend), the start of Asks.law: ONE MORE PLACE, so 
     Asks.law stays proven (lanes_part_asks_law.bend). Said.law may end at any of the three places, but there is no other way to end than before.
     New, open: Boot.law (from the first buffers to the last jump of Boot.out, or the run ends) and Goes.law (from there to the first call). LEMMA ahead of lanes_done_boot.bend: the two give Ahead.law.
     Judged: lanes_done_boot, _end, lanes_part_back, lanes_part_asks_law in one book, 9706 found, 0 refused.
+T13 Done.steps (lanes_done_steps.bend), the number of steps behind the last call, which Done.law, Tail.law and Ends.law name: ONE MORE.
+    old  two times the turns of the four parts        new  one more than that
+    Why  Each turn is one step and the host may answer behind each: that is two times the turns. At the end comes one more step, in which the first lane does not go on, and Road(0) is Empty. Counterexample by counting: each turn is made, and the host answers behind each.
+    The number is still one of the program, the value, the input and nothing else. No user opens it.
+    Judged: lanes_done_ends, _stand, _start, lanes_many_stand, lanes_x2_over, _ask_heard, _boots, _start, _works in one book, 12419 found, 0 refused.
+
+T19 B.Near (lanes_boots.bend) and So.Near (lanes_solo.bend), from the end of a turn to the start of the next one in the slice of the first lane: MORE IS SAID, control keeps its size. Step of lanes_boots_road.bend says it too.
+    Why  The ways (B.Road, So.Way, So.Early) go on at each u that is Near. What they have to show there (B.Came by Ca.Over, and So.Roomy) says how long control is. Counterexample: u is v, but control ends behind the word links + 99. Each word that Near names is the same, and no lane can have its slice there.
+         The dispatch keeps the size of each buffer, and both places are slices of control of the same length (S.View.of), so each place that gives Near gives this too.
+    Judged, each list in one book: the files of B 8495 found, of So 3458, of X 9265, of lanes_done 10239, the others (lanes_done_boot, lanes_many_*, lanes_x2_ask_before) 10809; 0 refused. One def that did not change (olds of lanes_solo_real.bend) came to the limit of the solver here, and was found before.
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
@@ -1486,12 +1496,13 @@ LV1 N.Makes of src/Targets/Spirv/Build/proofs/lanes_now.bend, so N.Lane.jumps, N
     Also with the status 0  the word 34 may be old for more than one dispatch, as a dispatch may be one turn.
     Ways out  (1) N.Counted says: the word 34 says no more pages than there are (as Told of lanes_done_told.bend). Owner.start writes that word only for a question of the group itself. The program does not change, but all who read N.Counted do.
          (2) group.bend writes the word 34 when the modules change. The program changes, so this is for the owner of the project.
- X2 4 Want.alone of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Ways.law and Ways.hops.law (inner; proofs only): THE TEXTS ARE FALSE for some lists fns. They are not changed yet: the main agent must say how.
+ X2 4 Want.alone of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Ways.law and Ways.hops.law (inner; proofs only): THE TEXTS WERE FALSE for some lists fns. REPAIRED (number 12 of round.txt): a premise of both laws asks for more.
     Counterexample  lanes_hops_names.bend (5 found; that a run does so is by reading): fns has the function of the runtime with the number 16777221, and the run comes to the one with the number 5. For Alone.run this is none of fns (Fns.has compares the functions).
          For the machine it is one: a key has 24 bits of the number (Key.of of Link/impl.bend). So Enters is True behind the jump, and Want.clear says False.
          By reading, a second one: ProgEnv lets two functions of the program with the same words have one place. With one of them in fns, and a jump to the other, the same happens.
-    A way out  Want.alone asks also Nx.Apart(I.Env.fs(ev), I.Env.n(ev), fns) of lanes_hops_next.bend: no function of the program is at the place of another one that is in fns; and that each of fns is in the program (else its place may be in the middle of
-         a body, and Still of lanes_hops_clear.bend fails). With Apart, LEMMA clear of lanes_hops_clear.bend gives Want.clear (53 found).
+    old  Want.alone for Some{fns}: Ex i. Alone.run(i, fns, ..)
+    new  the same, and Known(fns, fs) is True: each of fns is in the program (else its place may be in the middle of a body), and Apart(fs, n, fns) is True: no function of the program is at the place of another one that is in fns.
+    Who pays  each user that asks with Some{fns}. LEMMA clear of lanes_hops_clear.bend takes both from there, with no premise of its own.
  X2 5 Jump of src/Targets/Spirv/Build/proofs/lanes_hops.bend, so Ways.hops.law (inner, open): THE TEXT SAYS TOO LITTLE for Want.clear. It is not shown false.
     What is missing  for a goto How.ins says only that the operation is goto or goto_one. Tr.Backs(True) needs goto_one, and only the compiler knows it: Goto.put of Code/impl.bend makes goto just for no words.
     A way out  Jump says also Around of lanes_hops_clear.bend: a goto by the word hdr{0, g} with one word or more has Turn.back 1. LEMMA jump of lanes_hops_jump.bend gives it when the operation is goto_one, and the walk must carry that from the code.
