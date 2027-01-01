@@ -314,7 +314,7 @@ def On(t: N.Turn, +w0: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(N.Body(N.Turn{g, q, s, r, e, w}, 0n, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 0n, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 0n, w0, N.All.tasks(a), cs, bs),
-        Gc.And(N.Heard.pages(0n, w0, bs, N.Prog.two(g), N.Other(r), e, cs, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))), Gc.And(N.Said.first(0n, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, 0n, w))))
+        Gc.And(N.Heard.pages(0n, w0, w, bs, N.Prog.two(g), N.Other(r), e, cs, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))), Gc.And(N.Said.first(0n, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, 0n, w))))
 
 def Rel() -> De.Rel():
   +t => +w0 => +a => +bs => +xs => Gc.Alt(Hp.Ex(S.Cells, cs => Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c => Gc.And(On(t, w0, a, cs, bs, m, p, k, c), {xs == Places.on(t, a, cs, bs, p, k, c) : Dd.Places()})))))),

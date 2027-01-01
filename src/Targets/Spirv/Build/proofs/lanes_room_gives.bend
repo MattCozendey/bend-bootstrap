@@ -42,7 +42,7 @@ def not.first(l: Nat, A: Data, h: Al.Not.first(l, A)) -> Fs.Not.first(l, A):
 def but(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32,
   h: Gc.And(Al.Body.but(i, N.Turn{g, q, s, r, e, wd}, l, a, cs, bs, m, p, k, c), Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, bs, m, p, k, c))) -> Fs.But(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, bs, m, p, k, c):
   match h:
-    case Tuple{Tuple{Tuple{Tuple{c1, Tuple{Tuple{o, f}, _}}, Tuple{ta, Tuple{sa, Tuple{re, Tuple{ec, la}}}}}, Tuple{bo, Tuple{Tuple{_, Tuple{dm, _}}, Tuple{me, Tuple{Tuple{ep, ro}, Tuple{md, pl}}}}}}, Tuple{Tuple{x1, Tuple{x2, Tuple{_, x3}}}, x4}}:
+    case Tuple{Tuple{Tuple{Tuple{c1, Tuple{Tuple{o, f}, _}}, Tuple{ta, Tuple{sa, Tuple{re, Tuple{ec, la}}}}}, Tuple{bo, Tuple{Tuple{_, Tuple{dm, _}}, Tuple{me, Tuple{Tuple{ep, ro}, Tuple{md, pl}}}}}}, Tuple{Tuple{x1, Tuple{x2, x3}}, x4}}:
       ((c1, (o, f)), (ta, ((sa, re), ((not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(a), S.Said.ids(N.All.said(a))), ec), la), (bo, (((dm, me), ((ep, firsts(l, N.Root.idle(g, N.All.tasks(a), cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r), ro)), (md, pl))), ((x1, (x2, x3)), x4)))))))
 
 # LEMMA: for each change of the task of the lane that Less allows
