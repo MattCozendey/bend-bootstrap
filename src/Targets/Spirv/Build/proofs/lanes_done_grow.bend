@@ -28,7 +28,6 @@ import ./lanes_follow_grant.bend as Fr
 import ./lanes_follow_hat.bend as Fh
 import ./lanes_like_host.bend as Lh
 import ./lanes_lists.bend as Lc
-import ./lanes_rides.bend as Ri
 import ./lanes_done_like.bend as Dl
 import ./lanes_done_near.bend as Ne
 import ./lanes_done_put.bend as Pt
@@ -166,7 +165,7 @@ def size.of(+v: Mm.Buffers, +u: Mm.Buffers, +lo: N.Longer(v, u, 1), +t: Ne.Told(
 # The step of the host on the way
 # -------------------------------
 def Ps(+y: U32) -> Pt.Puts():
-  [Pt.Put{34, y}, Pt.Put{4, y}]
+  [Pt.Put{34, y}, Pt.Put{4, y}, Pt.Put{5, 0}]
 
 def Way(+m: Mm.Buffers, +y: U32, +d: Mm.Buffer) -> Mm.Buffers:
   Pt.Do(Ps(y), Fr.Given(m, 1, y, d))
@@ -197,11 +196,9 @@ def bond(+two: Nat, +b: U32, +m: Mm.Buffers, +u: Mm.Buffers, +y: U32, +d: Mm.Buf
     (((Gi.longer.eq(x, u, U32.mul(y, 16384), Gi.new.size(Ps(y), m, 1, y, d, {==}), n), (Equal.trans(MB(), Mm.Buffers.at(x, 2), Mm.Buffers.at(m, 2), Mm.Buffers.at(u, 2), s2, w2), Equal.trans(MB(), Mm.Buffers.at(x, 3), Mm.Buffers.at(m, 3), Mm.Buffers.at(u, 3), s3, w3))), Equal.sym(Mu(), W.Size(x, 1), W.Size(u, 1), Gi.size.cong(x, u, 1, n))),
       (Inl{{==}}, ow)))
 
-def size.zero(+m: Mm.Buffers, +y: U32, +d: Mm.Buffer, +b: Lo.Big(Fr.Given(m, 1, y, d))) -> N.Size.stays(m, Way(m, y, d), 0):
+def size.zero(+m: Mm.Buffers, +y: U32, +d: Mm.Buffer) -> N.Size.stays(m, Way(m, y, d), 0):
   +g = Fr.Given(m, 1, y, d)
-  +h = Sv.Spirv.with_control(g, 4, y)
-  +e = {Ri.size.put(g, 4, y, b, {==}) : {W.Size(h, 0) == W.Size(g, 0) : Mu()}}
-  Equal.trans(Mu(), W.Size(Way(m, y, d), 0), W.Size(h, 0), W.Size(m, 0), Ri.size.put(h, 34, y, Lo.big.move(g, h, b, e), {==}), Equal.trans(Mu(), W.Size(h, 0), W.Size(g, 0), W.Size(m, 0), e, Gi.size.cong(g, m, 0, Fr.given.other(d, m, 1, y, 0, {==}))))
+  Equal.trans(Mu(), W.Size(Way(m, y, d), 0), W.Size(g, 0), W.Size(m, 0), Pt.do.zero(Ps(y), g), Gi.size.cong(g, m, 0, Fr.given.other(d, m, 1, y, 0, {==})))
 
 # LEMMA
 def host(+two: Nat, +cap: U32, +m: Mm.Buffers, +y: U32, +d: Mm.Buffer, +p: U32, +n2: U32, +gv: {Md.Gives(cap) == True{} : Bool}, +f: {Nm.fits(Nu.n32(), An.Size(two)) == True{} : Bool}, +bm: Lo.Big(m), +st: S.Control.is(m, 0, 0), +pm: N.Pages.are(m, 1, p), +s2: {W.Size(m, 2) == Some{n2} : Mu()}, +ly: Yes(U32.is_lt(y, 65536)), +lt: Yes(U32.is_lt(p, y)), +lo: N.Longer(m, Way(m, y, d), 1)) ->
@@ -223,4 +220,4 @@ def host(+two: Nat, +cap: U32, +m: Mm.Buffers, +y: U32, +d: Mm.Buffer, +p: U32, 
   +known = {(p, (y, ((pm, pw), (Lh.le.of.nat(p, y, le), Inr{Inl{w34}})))) : N.Pages.known(m, w)}
   +reads = {(Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(m, 0, 0), Some{0}, Pt.out(Ps(y), g, m, 0, eg, {==}), st), (Pt.stay(23n, 11n, Ps(y), g, m, eg, {==}), ((Inl{st}, known), rest))) : N.Break.reads(m, w, two)}
   +an = {(Inl{st}, (Inr{(Gi.size.cong(w, m, 2, a2), k)}, (p, (y, ((pm, pw), Inr{(Inl{w34}, (Lh.le.of.nat(p, y, le), An.below(y, cap, gv, ly)))}))))) : F.Answers(True{}, cap, m, w)}
-  (((reads, (An.arrays(m, w, g2), size.zero(m, y, d, b))), an), Inr{((st, (p, (y, ((pm, pw), lt)))), ({==}, Inl{{==}}))})
+  ((((reads, (An.arrays(m, w, g2), size.zero(m, y, d))), (Pt.out(Ps(y), g, m, 1, eg, {==}), Gi.word(Ps(y), g, 5, 0, b, {==}, {==}))), an), Inr{((st, (p, (y, ((pm, pw), lt)))), ({==}, Inl{{==}}))})

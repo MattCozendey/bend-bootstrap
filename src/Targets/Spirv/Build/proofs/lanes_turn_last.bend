@@ -230,9 +230,16 @@ def op(+n: U32, +x: Me.St, e: Last(L.Deed.op(n, x))) -> Kinds(n, x):
 def Seen(+n: U32, +x: Me.St) -> Data:
   Gc.And({L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)) == False{} : Bool}, Kinds(n, Fetched(n, x)))
 
+def ran(+n: U32, +x: Me.St, m: Maybe<&2, Me.St>, e: Last(L.Deed.ran(n, m))) -> Last(L.Deed.op(n, L.From(m, x))):
+  match m:
+    case None{}:
+      is.not(Last(L.Deed.op(n, x)), L.Deed.plain{}, Unit{}, e)
+    case Some{+y}:
+      e
+
 # FACT
 def seen(+n: U32, +x: Me.St, e: Last(L.Deed.of(n, x))) -> Seen(n, x):
-  then({L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)) == False{} : Bool}, Last(L.Deed.op(n, Fetched(n, x))), Kinds(n, Fetched(n, x)), no(L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)), L.Deed.fails{}, L.Deed.op(n, Fetched(n, x)), Unit{}, e), g => op(n, Fetched(n, x), g))
+  then({L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)) == False{} : Bool}, Last(L.Deed.ran(n, L.Does(L.Fetch.code(), n, x))), Kinds(n, Fetched(n, x)), no(L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)), L.Deed.fails{}, L.Deed.ran(n, L.Does(L.Fetch.code(), n, x)), Unit{}, e), g => op(n, Fetched(n, x), ran(n, x, L.Does(L.Fetch.code(), n, x), g)))
 
 # It is the return
 # ----------------

@@ -109,6 +109,16 @@ def Vals(+two: Nat, +zs: Xs(), +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Link.is(v, two, 44, T.D(zs, G.Fc())), Gc.And(S.Link.is(v, two, 22, T.D(zs, G.Spec())), Gc.And(S.Link.is(v, two, 21, T.D(zs, G.Join())), Gc.And(S.Link.is(v, two, 20, T.D(zs, G.Ent())), S.Link.is(v, two, 45, T.D(zs, G.Ripe())))))),
     Gc.And(S.Control.is(v, 10, T.D(zs, Ma.Acc())), Gc.And(S.Control.is(v, 9, T.D(zs, Ma.Sp())), Gc.And(S.Control.is(v, 8, T.D(zs, Ma.Alt())), Gc.And(S.Control.is(v, 7, T.D(zs, Ma.Fp())), S.Control.is(v, 6, T.D(zs, Ma.Pc())))))))
 
+# all but the link 22
+def Has(+two: Nat, +zs: Xs(), +v: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(S.Link.is(v, two, 44, T.D(zs, G.Fc())), Gc.And(S.Link.is(v, two, 21, T.D(zs, G.Join())), Gc.And(S.Link.is(v, two, 20, T.D(zs, G.Ent())), S.Link.is(v, two, 45, T.D(zs, G.Ripe()))))),
+    Gc.And(S.Control.is(v, 10, T.D(zs, Ma.Acc())), Gc.And(S.Control.is(v, 9, T.D(zs, Ma.Sp())), Gc.And(S.Control.is(v, 8, T.D(zs, Ma.Alt())), Gc.And(S.Control.is(v, 7, T.D(zs, Ma.Fp())), S.Control.is(v, 6, T.D(zs, Ma.Pc())))))))
+
+def has(+two: Nat, +zs: Xs(), +v: Mm.Buffers, h: Vals(two, zs, v)) -> Has(two, zs, v):
+  match h:
+    case Tuple{Tuple{+a, Tuple{_, +b}}, +c}:
+      ((a, b), c)
+
 # WHAT IS KNOWN OF THE VARIABLES
 def Rests(+two: Nat, +l: Nat, +zs: Xs()) -> Data:
   Gc.And(Le.Room(zs), Gc.And(Gc.And(S.Vars.has(zs, G.Fail(), 0), S.Vars.has(zs, G.Rel(), Ko.Rel(two))), Gc.And(Sc.Based(zs, Ko.Start(l, two)), {So.Asks(zs) == False{} : Bool})))
@@ -117,7 +127,7 @@ def over(+two: Nat, +vs: Xs(), +v: Mm.Buffers, e: {So.Asks(vs) == False{} : Bool
   %Equal.sym(Bool, So.Asks(vs), False{}, e) : {Bool.and(_, U32.is_eq(So.Rec(two, vs, v), 0)) == False{} : Bool}
   {==}
 
-def stands(+two: Nat, +zs: Xs(), +v: Mm.Buffers, +e: {So.Asks(zs) == False{} : Bool}, h: Vals(two, zs, v)) -> Rs.Stands(two, zs, v):
+def stands(+two: Nat, +zs: Xs(), +v: Mm.Buffers, +e: {So.Asks(zs) == False{} : Bool}, h: Has(two, zs, v)) -> Rs.Stands(two, zs, v):
   match h:
     case Tuple{Tuple{+a, +b}, +c}:
       (((%Equal.sym(U32, So.Fc.on(two, zs, v), T.D(zs, G.Fc()), Ns.over.no(two, zs, v, over(two, zs, v, e))) : S.Link.is(v, two, 44, _); a), b), c)
@@ -129,7 +139,7 @@ def moved.on(+two: Nat, +l: Nat, +zs: Xs(), +u: Mm.Buffers, +bs: Mm.Buffers, +y:
   +e: {La.Does(La.Save.code(), Gr.U(l), Me.St{zs, bs}) == Some{y} : Maybe<&2, Me.St>}) -> Mv.Moved(two, l, T.D(zs, G.Ready()), u, C.St.bs(y)):
   match h:
     case Tuple{+r, Tuple{+fr, Tuple{+ba, +no}}}:
-      (v, (So.Out(two, zs, v), ((vu, So.found(two, Gr.U(l), zs, v, bs, Ko.Start(l, two), 0, y, ((r, sz), (fr, (s0, {==}))), se, e)), (Rs.sim(two, zs, v, sz, stands(two, zs, v, no, hv)), Ns.six.ready(two, zs, v, Ns.written(two, zs, v, sz))))))
+      (v, (So.Out(two, zs, v), ((vu, So.found(two, Gr.U(l), zs, v, bs, Ko.Start(l, two), 0, y, ((r, sz), (fr, (s0, {==}))), se, e)), (Rs.sim(two, zs, v, sz, stands(two, zs, v, no, has(two, zs, v, hv))), Ns.six.ready(two, zs, v, Ns.written(two, zs, v, sz))))))
 
 def sized(+two: Nat, +l: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +f: {Nm.fits(Nu.n30(), Ko.Size(two)) == True{} : Bool}, vw: S.View.of(bs, l, two, v)) -> So.Sized(two, v):
   match vw:

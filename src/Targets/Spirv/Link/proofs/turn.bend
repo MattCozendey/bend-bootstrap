@@ -57,6 +57,8 @@ import ./may_slots.bend as Ms
 import ./exp.bend as Ex
 import ../../Machine/proofs/may.bend as My
 import ../../Machine/proofs/answers.bend as An
+import ../../Machine/proofs/starts.bend as Be
+import ../../Machine/proofs/may_start.bend as Mst
 import ./host_step.bend as Hs
 import ../../../../Shared/proofs/nums.bend as Nms
 
@@ -2124,12 +2126,13 @@ def turn.call.one.cps(-R: Type, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<
                       +hp_arg_pl : {T.Puts(m3, 0, S.Place(U32.add(64, U32.mul(1, two)), U32.from_nat(e_nat)), xl, xh) == Some{m4} : Maybe<&2, Mm.Buffers>} =
                         (%Equal.sym(U32, U32.add(64, U32.mul(1, two)), U32.from_nat(fp1), efp1) : {T.Puts(m3, 0, S.Place(_, U32.from_nat(e_nat)), xl, xh) == Some{m4} : Maybe<&2, Mm.Buffers>};
                          %Equal.sym(U32, S.Place(U32.from_nat(fp1), U32.from_nat(e_nat)), St.At(k_arg), Sp.place.comm(fp1, e_nat)) : {T.Puts(m3, 0, _, xl, xh) == Some{m4} : Maybe<&2, Mm.Buffers>}; hp_arg)
-                      hturn = D.one(68, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, U32.from_nat(e_nat), d, xl, xh, at_f, 0, m2,
+                      # a turn of the start: it may write the words 64 and 65, the place of the call at the depth 0
+                      hturn = Be.does_one(68, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, U32.from_nat(e_nat), d, xl, xh, at_f, 0, m2,
                         False{}, U32.add(at_f, 1), U32.add(64, U32.mul(1, two)), U32.add(U32.add(64, U32.mul(1, two)), O.Right(two, 1n)), 1, acc,
-                        U32.from_nat(e_nat), xl, xh, U32.add(64, U32.mul(1, two)), m3, m4, hins,
-                        Ch.call_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, U32.from_nat(e_nat), d, xl, xh, at_f, 0, m2, m3, hp_save, Ms.saved.puts(two, 0n, {==})), ({==}, {==}), hp_arg_pl,
-                        (%Equal.sym(U32, U32.add(64, U32.mul(1, two)), U32.from_nat(fp1), efp1) : My.Yes(My.Puts(two, S.Place(_, U32.from_nat(e_nat)))); Ms.local.puts(m3, top, two, 1n, False{}, e_nat, Sp.inv.r4(n, top, two, s, args_pre, [Fr.Saved{pc, bank, vs}], False{}, m3, hinv3), hroom3, {==}, hpre)))
-                      +hat4 = Aw.going(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
+                        U32.from_nat(e_nat), xl, xh, U32.add(64, U32.mul(1, two)), m3, m4, Ms.ins.start(two, m2, pc, U32.from_nat(fp), 68, U32.from_nat(e_nat), d, xl, xh, at_f, 0, hins),
+                        Be.changes_call_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, U32.from_nat(e_nat), d, xl, xh, at_f, 0, m2, m3, hp_save, {==}), ({==}, {==}), hp_arg_pl,
+                        (%Equal.sym(U32, U32.add(64, U32.mul(1, two)), U32.from_nat(fp1), efp1) : My.Yes(Mst.Puts(two, S.Place(_, U32.from_nat(e_nat)))); Ms.start.puts(two, S.Place(U32.from_nat(fp1), U32.from_nat(e_nat)), Ms.local.puts(m3, top, two, 1n, False{}, e_nat, Sp.inv.r4(n, top, two, s, args_pre, [Fr.Saved{pc, bank, vs}], False{}, m3, hinv3), hroom3, {==}, hpre))))
+                      +hat4 = Aw.going.start(Sure.Steps(k1, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), 0, acc, m2,
                         U32.add(at_f, 1), U32.add(64, U32.mul(1, two)), U32.add(U32.add(64, U32.mul(1, two)), O.Right(two, 1n)), 1, acc, m4, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
                       +s3_all = Bf.trans(3, m4, m3, m,
                         Bl.same3.put(m3, 0, St.At(k_arg), xl, xh, m4, hp_arg, {==}),

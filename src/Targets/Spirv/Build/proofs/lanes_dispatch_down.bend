@@ -25,6 +25,7 @@ import ./lanes_main.bend as M
 import ./lanes_main_proof.bend as Mp
 import ./lanes_main_stay.bend as St
 import ./lanes_stay_one.bend as So
+import ./lanes_most_over.bend as Ov
 import ./lanes_stay_dispatch.bend as Sd
 import ./lanes_far_plain.bend as Fp
 import ./lanes_open.bend as Op
@@ -125,26 +126,26 @@ def ordered(+t: N.Turn, +d: M.Disp, +most: Nat, +ds: D.Deals(), +a0: S.All, +j: 
         Sq.still(n, 0n, G.Group.shader(), M.Vars(d), M.Disp.k(d), ds, cs, v, 0, 1, q, no, k), x)
 
 def walked(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +ds: D.Deals(), +a: S.All, +j: N.Far, +bs: Mm.Buffers, ones: Sd.Ones(M.Turn.w(t), t, d, Of), rests: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), rests2: M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))), outs: So.Outs(Nat.sub(M.Disp.n(d), M.Turn.w(t)), Of),
-  +f: Mp.Fits(t, d, bs), +y: M.Answered(M.Turn.two(t), bs), +s: So.Start(t, d, w0, a, bs, ds, Of), h: Sd.At(t, d, 0n, w0, most, a, j, bs)) -> Sd.Gone(M.Turn.w(t), 0n, Nat.sub(M.Disp.n(d), M.Turn.w(t)), t, d, w0, most, ds, a, j, bs):
+  +bo: Ov.Bound(most), +f: Mp.Fits(t, d, bs), +y: M.Answered(M.Turn.two(t), bs), +s: So.Start(t, d, w0, a, bs, ds, Of), h: Sd.At(t, d, 0n, w0, most, a, j, bs)) -> Sd.Gone(M.Turn.w(t), 0n, Nat.sub(M.Disp.n(d), M.Turn.w(t)), t, d, w0, most, ds, a, j, bs):
   +w = M.Turn.w(t)
   +n = M.Disp.n(d)
   +sum = K.le.sub(w, n, Mp.fits.le(d, M.Turn.two(t), w, bs, f))
-  Sd.walk(w, Nat.sub(n, w), Of, t, d, ones, rests, rests2, outs, 0n, w0, most, a, ds, bs, a, j, bs, K.add.zero(w), Equal.trans(Nat, Nat.add(Nat.sub(n, w), w), Nat.add(w, Nat.sub(n, w)), n, K.add.comm(Nat.sub(n, w), w), sum), s, {==}, Inr{y}, h)
+  Sd.walks(Nat.sub(n, w), Of, t, d, ones, rests, rests2, outs, w0, most, ds, bs, a, j, K.add.zero(w), Equal.trans(Nat, Nat.add(Nat.sub(n, w), w), Nat.add(w, Nat.sub(n, w)), n, K.add.comm(Nat.sub(n, w), w), sum), s, y, bo, h)
 
 # what the walk starts with: the laws of its lanes, and the facts of a (a call takes few arguments)
 def Tools(+t: N.Turn, +d: M.Disp, -Of: So.Rel()) -> Type:
   Sd.Ones(M.Turn.w(t), t, d, Of) & (M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & M.Rest.laws(Nat.sub(M.Disp.n(d), M.Turn.w(t))) & So.Outs(Nat.sub(M.Disp.n(d), M.Turn.w(t)), Of))
 
 def Knows(+t: N.Turn, +d: M.Disp, +most: Nat, +a0: S.All, +a: S.All, +j: N.Far, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Mp.Fits(t, d, bs), M.Answered(M.Turn.two(t), bs)), Gc.And(Cl.Grounded(M.Turn.two(t), N.All.check(a), from(t, bs)), Free(t, a0, W.Left(most, j), from(t, bs), a)))
+  Gc.And(Gc.And(Gc.And(Mp.Fits(t, d, bs), Ov.Bound(most)), M.Answered(M.Turn.two(t), bs)), Gc.And(Cl.Grounded(M.Turn.two(t), N.All.check(a), from(t, bs)), Free(t, a0, W.Left(most, j), from(t, bs), a)))
 
 def Dealt(+t: N.Turn, +d: M.Disp, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.Buffers) -> Type:
   Sigma<&2, &1, D.Deals(), ds => Gc.And(So.Yes(D.Deals.fine(ds)), Sq.Nobody(M.Disp.n(d), 0n, ds, 0, 1)) & Ran(t, d, most, ds, a0, j, bs)>
 
 def dealt.ran(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +a0: S.All, +ds: D.Deals(), +a: S.All, +j: N.Far, +bs: Mm.Buffers, tools: Tools(t, d, Of), +kn: Knows(t, d, most, a0, a, j, bs), +s: So.Start(t, d, w0, a, bs, ds, Of), h: Sd.At(t, d, 0n, w0, most, a, j, bs)) -> Ran(t, d, most, ds, a0, j, bs):
   match tools kn:
-    case Tuple{ones, Tuple{rests, Tuple{rests2, outs}}} Tuple{Tuple{+f, +y}, Tuple{+gr, +fr}}:
-      ran.of(t, d, w0, most, ds, a0, a, j, bs, K.le.sub(M.Turn.w(t), M.Disp.n(d), Mp.fits.le(d, M.Turn.two(t), M.Turn.w(t), bs, f)), Mp.fits.one(d, M.Turn.two(t), M.Turn.w(t), bs, f), gr, fr, walked(t, d, w0, most, Of, ds, a, j, bs, ones, rests, rests2, outs, f, y, s, h))
+    case Tuple{ones, Tuple{rests, Tuple{rests2, outs}}} Tuple{Tuple{Tuple{+f, +bo}, +y}, Tuple{+gr, +fr}}:
+      ran.of(t, d, w0, most, ds, a0, a, j, bs, K.le.sub(M.Turn.w(t), M.Disp.n(d), Mp.fits.le(d, M.Turn.two(t), M.Turn.w(t), bs, f)), Mp.fits.one(d, M.Turn.two(t), M.Turn.w(t), bs, f), gr, fr, walked(t, d, w0, most, Of, ds, a, j, bs, ones, rests, rests2, outs, bo, f, y, s, h))
 
 def dealt(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +a0: S.All, +a: S.All, +j: N.Far, +bs: Mm.Buffers, tools: Tools(t, d, Of), +kn: Knows(t, d, most, a0, a, j, bs), h: Sd.At(t, d, 0n, w0, most, a, j, bs),
   k: Sigma<&2, &2, D.Deals(), ds => Gc.And(So.Start(t, d, w0, a, bs, ds, Of), Sq.Nobody(M.Disp.n(d), 0n, ds, 0, 1))>) -> Dealt(t, d, most, a0, j, bs):
@@ -157,13 +158,13 @@ def dealt.to(+t: N.Turn, +d: M.Disp, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.
     case Tuple{+ds, Tuple{Tuple{+fine, +no}, x}}:
       ordered(t, d, most, ds, a0, j, bs, ls, c, r, order, m, fine, no, x)
 
-def begun(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Sd.Laws(t, d, Of), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)), +y: M.Answered(M.Turn.two(t), Mm.Buffers.settle(bs)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), +ne: W.Near(most, j),
+def begun(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Sd.Laws(t, d, Of), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)), +y: M.Answered(M.Turn.two(t), Mm.Buffers.settle(bs)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), +bo: Ov.Bound(most), +ne: W.Near(most, j),
   h: Starts(t, w0, most, a0, j, from(t, Mm.Buffers.settle(bs)))) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
   match laws h:
     case Tuple{ones, Tuple{Tuple{rests, Tuple{rests2, outs}}, Tuple{deal, _}}} Tuple{+a, Tuple{means, Tuple{+wi, Tuple{+gr, +fr}}}}:
-      dealt.to(t, d, most, a0, j, bs, ls, c, r, order, m, dealt(t, d, w0, most, Of, a0, a, j, Mm.Buffers.settle(bs), Tuple{ones, Tuple{rests, Tuple{rests2, outs}}}, Tuple{Tuple{f, y}, Tuple{gr, fr}}, Tuple{means, Tuple{wi, Tuple{f, ne}}}, deal(t)(d)(w0)(a)(Mm.Buffers.settle(bs))(f)(y)(Fp.within(Some{j}, t, 0n, w0, a, from(t, Mm.Buffers.settle(bs)), wi))))
+      dealt.to(t, d, most, a0, j, bs, ls, c, r, order, m, dealt(t, d, w0, most, Of, a0, a, j, Mm.Buffers.settle(bs), Tuple{ones, Tuple{rests, Tuple{rests2, outs}}}, Tuple{Tuple{Tuple{f, bo}, y}, Tuple{gr, fr}}, Tuple{means, Tuple{wi, Tuple{f, ne}}}, deal(t)(d)(w0)(a)(Mm.Buffers.settle(bs))(f)(y)(Fp.within(Some{j}, t, 0n, w0, a, from(t, Mm.Buffers.settle(bs)), wi))))
 
 # LEMMA
 def down(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +a0: S.All, +j: N.Far, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, laws: Sd.Laws(t, d, Of), +o: Gc.Le(1n, w0), +f: Mp.Fits(t, d, Mm.Buffers.settle(bs)), +wh: M.Whole(Mm.Buffers.settle(bs), 1), +y: M.Answered(M.Turn.two(t), Mm.Buffers.settle(bs)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)),
-  +ne: W.Near(most, j), means: N.Means(t, a0), +h: N.Between.far(Some{j}, M.Turn.last(t, w0), a0, from(t, Mm.Buffers.settle(bs)))) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
-  begun(t, d, w0, most, Of, a0, j, bs, ls, c, r, order, laws, f, y, m, ne, starts(t, d, w0, most, a0, j, from(t, Mm.Buffers.settle(bs)), o, Ls.fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), Ls.whole(M.Turn.two(t), Mm.Buffers.settle(bs), 1, wh), means, h))
+  +bo: Ov.Bound(most), +ne: W.Near(most, j), means: N.Means(t, a0), +h: N.Between.far(Some{j}, M.Turn.last(t, w0), a0, from(t, Mm.Buffers.settle(bs)))) -> Down(t, d, most, a0, j, bs, ls, c, r, order):
+  begun(t, d, w0, most, Of, a0, j, bs, ls, c, r, order, laws, f, y, m, bo, ne, starts(t, d, w0, most, a0, j, from(t, Mm.Buffers.settle(bs)), o, Ls.fits(d, M.Turn.two(t), M.Turn.w(t), Mm.Buffers.settle(bs), f), Ls.whole(M.Turn.two(t), Mm.Buffers.settle(bs), 1, wh), means, h))

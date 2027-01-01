@@ -143,7 +143,7 @@ def two.fits(+two: Nat, +f: Ac.Fits(two)) -> Fn.Fits(two):
 # a word behind the machine of the lane
 def past(+two: Nat, +f: Ac.Fits(two), +p: Nat, +l: {Nat.is_lt(p, 128n) == True{} : Bool}) -> Off(Ls.Writes(Gr.U(two), Gr.U(Nat.add(Sl.Slice.links(two), p)))):
   +i = {Nat.add(Sl.Slice.links(two), p) : Nat}
-  and.off(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], Gr.U(i))), Ls.Under(Gr.U(two), Gr.U(i)), (%Nm.u32.from(two) : Lf.Past(_, Gr.U(i)); Bd.past(two, i, two.fits(two, f), Ac.link.fits(p, two, f, l), K.le.add(Sl.Slice.links(two), p))))
+  and.off(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], Gr.U(i))), Ls.Under(Gr.U(two), Gr.U(i)), (%Nm.u32.from(two) : Lf.Past(_, Gr.U(i)); Bd.past(two, i, two.fits(two, f), Ac.link.fits(p, two, f, l), K.le.add(Sl.Slice.links(two), p))))
 
 def words(n: Nat, +two: Nat, +f: Ac.Fits(two), +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +run: Runs(vs, v, ws, w), +h: Yes(Ls.Touches.may(Gr.U(two), T0(vs, v))), +l: Gc.Le(n, 128n)) -> S.Words.both(n, v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)):
   match n:
@@ -415,7 +415,7 @@ def turned.q(+q: U32, +two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, 
   (+fu, (+cz, (+t, (+hr, +hl)))) = rn
   (ws, (q, (((run, ((Lg.full.back(ws, Gt.turn.full(vs, v, ws, w, Lg.full.to(vs, fu), run)), (cy, (Wm.two.turn(vs, v, ws, w, Gr.U(two), t, run), counts(vs, v, ws, w, i, q, hr, hl, (%s : Sa.Alt(Yes(Mst.Nope(_)), Mst.Stopped(ws)); Mst.stops(Gr.U(two), vs, v, ws, w, z0, may, run)), run, Gt.mid(vs, v, Me.St{ws, w}, run))))),
       (s, (words(128n, two, f, vs, v, ws, w, run, may, {==}), (placed(y, z, q, more, vs, ws, Me.Read(w, 0, 3), Me.Read(w, 0, 5), cz, cy, pl, h, (%s : Sa.Alt(Yes(Mst.Nope(_)), {Mst.At(ws, Ma.Fp()) == Mst.At(vs, Ma.Fp()) : Mu()}); Msf.stays(Gr.U(two), vs, v, ws, w, z0, may, run))),
-        ((status(more, q, Ru.Asks.of(Some{q}, Some{Sy.Cpu.fp(y)}, Me.Read(w, 0, 3), Me.Read(w, 0, 5)), h, ends.at(more, w, q, s, ok)), grows(U32.is_eq(q, 4), q, more, Sy.Cpu.fp(y), w, {==}, h)), kept(Gr.U(two), vs, v, ws, w, run, may, 52, {==}))))))),
+        ((status(more, q, Ru.Asks.of(Some{q}, Some{Sy.Cpu.fp(y)}, Me.Read(w, 0, 3), Me.Read(w, 0, 5)), h, ends.at(more, w, q, s, ok)), grows(U32.is_eq(q, 4), q, more, Sy.Cpu.fp(y), w, {==}, h)), (kept(Gr.U(two), vs, v, ws, w, run, may, 52, {==}), kept(Gr.U(two), vs, v, ws, w, run, may, 5, {==})))))))),
     (blind(Gr.U(two), vs, v, may), Inr{sc})), mo)))
 
 def turned.at(a: Mu(), +two: Nat, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, +ws: Vs(), +y: S.Cpu, +w: Mm.Buffers, +r: Ck.Rule, +more: Bool, +f: Ac.Fits(two), +rn: B.Runs(vs, two, z, i), +run: Runs(vs, v, ws, w), +cy: S.Vars.cpu(ws, y), pl: S.Placed(z), +z0: S.Control.is(v, 0, 0), sc: N.Scan.none(v, two),

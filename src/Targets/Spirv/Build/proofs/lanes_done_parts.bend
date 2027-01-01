@@ -95,6 +95,18 @@ def Before(as: Tr.Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers) -> Data:
     case Con{+a, +rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, N.Prog.two(g), d, v, d1, u, gs), Gc.And(Between(rest, g, d1), Before(rest, g, d1, u))))))
 
+# the words 34 and 38 say how many pages there are
+def Both(+v: Mm.Buffers) -> Data:
+  Gc.And(N.Counted(v), Wy.Count.true(v, 38, 2))
+
+# as Counted of ./lanes_ways.bend, for both words
+def Counted(as: Tr.Acts(), +waits: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match as:
+    case Nil{}:
+      Unit
+    case Con{+a, +rest}:
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Hp.Ex(Bool, b => Gc.And(Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Sy.Waits(a, waits, v, u, b)), Gc.And(Wy.Looks(a, two, d, v), Gc.And(Bool.pick(Data, b, Unit, Both(u)), Counted(rest, b, two, d1, u))))))))
+
 # The two words of the memory that the start of a dispatch writes: how many frames the lane watches, which is 0, and the spare word. Each question for pages needs them too (Count.zero of ./lanes_boots.bend)
 def Two(+y: Rt.Layout) -> List<&2, Gc.Spot>:
   [Gc.Spot{Nat.sub(Rt.Layout.start(y), 960n), 1n}, Gc.Spot{Nat.sub(Rt.Layout.start(y), 1n), 1n}]
@@ -106,7 +118,7 @@ def Way(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +waits: Bool, +z: X.Fixe
   +two = {N.Prog.two(g) : Nat}
   @+group: Bool -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Tr.Track(as, two, d, v, zh, vh, hh) -> Sy.Hosted(as, waits, 0n, two, d, v) -> Wy.Single(as) -> Bool.pick(Data, Free(z), Wy.Gives(as, X.Fixed.most(z), two, d, v), Unit) ->
     Sigma<Tr.Acts(), bs => Sigma<S.Cpu, e => Sigma<Mm.Buffers, u => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), n), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, two, zh, vh))), Gc.And(Tr.Track(bs, two, d, v, e, u, Nil{}), Gc.And(Bool.pick(Data, call, Before(bs, g, d, v), Unit),
-      Gc.And(Wy.Counted(bs, waits, two, d, v), Hp.Ex(Ck.Rule, q => Sy.Says(bs, List.length(&2, Tr.Act, as), waits, q, Two(N.Prog.layout(g)), two, d, v)))))) & P(e)(u)>>>
+      Gc.And(Counted(bs, waits, two, d, v), Hp.Ex(Ck.Rule, q => Sy.Says(bs, List.length(&2, Tr.Act, as), waits, q, Two(N.Prog.layout(g)), two, d, v)))))) & P(e)(u)>>>
 
 # The places between the parts
 # ----------------------------

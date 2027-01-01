@@ -366,9 +366,18 @@ def Pages(+q: U32, +w: Mm.Buffers) -> Data:
   Gc.And(Status(q), Grows(q, w))
 
 # what each turn does besides, as in Turned of lanes_boots.bend: the words behind the machine are not written, and the frame register is not 0
-# the word of control that says that the host gave control for all lanes stays: only the start of a program writes it
+# the word of control that says that the host gave control for all lanes stays: only the start of a program writes it. So does the high half of an answer of the host: the first module never writes it
 def Wide(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  {Me.Read(w, 0, 52) == Me.Read(v, 0, 52) : Mu()}
+  Gc.And({Me.Read(w, 0, 52) == Me.Read(v, 0, 52) : Mu()}, {Me.Read(w, 0, 5) == Me.Read(v, 0, 5) : Mu()})
+
+def wide.then(+u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, a: Wide(u, v), b: Wide(v, w)) -> Wide(u, w):
+  (a1, a2) = a
+  (b1, b2) = b
+  (Equal.trans(Mu(), Me.Read(w, 0, 52), Me.Read(v, 0, 52), Me.Read(u, 0, 52), b1, a1), Equal.trans(Mu(), Me.Read(w, 0, 5), Me.Read(v, 0, 5), Me.Read(u, 0, 5), b2, a2))
+
+def wide.back(+v: Mm.Buffers, +w: Mm.Buffers, h: Wide(v, w)) -> Wide(w, v):
+  (a, b) = h
+  (Equal.sym(Mu(), Me.Read(w, 0, 52), Me.Read(v, 0, 52), a), Equal.sym(Mu(), Me.Read(w, 0, 5), Me.Read(v, 0, 5), b))
 
 def Turns(+two: Nat, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32) -> Data:
   Gc.And({Tn.Turn(vs, v) == Some{Me.St{ws, w}} : Tn.Mst()}, Gc.And(B.Ran(ws, two, y, i, q), Gc.And(S.Control.is(w, 0, q), Gc.And(S.Words.both(128n, v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), Gc.And(S.Placed(y), Gc.And(Pages(q, w), Wide(v, w)))))))
@@ -469,9 +478,13 @@ def fits.run(+w: Mm.Buffers, +v2: Mm.Buffers, +two: Nat, +q: U32, +h: Qu.Rides(t
       (s, Inr{(Ri.low(two, w, v2, 5n, 0, {==}, {==}, h, a), (b, (Ri.low(two, w, v2, 3n, b, {==}, {==}, h, c), t)))})
 
 def wide(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +h: Qu.Rides(two, e, v), +g: Qu.Rides(two, w, u), a: Wide(e, w)) -> Wide(v, u):
-  +lt : {Nat.is_lt(52n, Sl.Slice.size(two)) == True{} : Bool} = K.lt.le.lt(52n, 53n, Sl.Slice.size(two), {==}, {==})
-  Equal.trans(Mu(), Me.Read(u, 0, 52), Me.Read(w, 0, 52), Me.Read(v, 0, 52), Equal.sym(Mu(), Me.Read(w, 0, 52), Me.Read(u, 0, 52), Ri.read(two, w, u, 52n, lt, {==}, g)),
-    Equal.trans(Mu(), Me.Read(w, 0, 52), Me.Read(e, 0, 52), Me.Read(v, 0, 52), a, Ri.read(two, e, v, 52n, lt, {==}, h)))
+  (a1, a2) = a
+  +l1 : {Nat.is_lt(52n, Sl.Slice.size(two)) == True{} : Bool} = K.lt.le.lt(52n, 53n, Sl.Slice.size(two), {==}, {==})
+  +l2 : {Nat.is_lt(5n, Sl.Slice.size(two)) == True{} : Bool} = K.lt.le.lt(5n, 6n, Sl.Slice.size(two), {==}, {==})
+  (Equal.trans(Mu(), Me.Read(u, 0, 52), Me.Read(w, 0, 52), Me.Read(v, 0, 52), Equal.sym(Mu(), Me.Read(w, 0, 52), Me.Read(u, 0, 52), Ri.read(two, w, u, 52n, l1, {==}, g)),
+    Equal.trans(Mu(), Me.Read(w, 0, 52), Me.Read(e, 0, 52), Me.Read(v, 0, 52), a1, Ri.read(two, e, v, 52n, l1, {==}, h))),
+    Equal.trans(Mu(), Me.Read(u, 0, 5), Me.Read(w, 0, 5), Me.Read(v, 0, 5), Equal.sym(Mu(), Me.Read(w, 0, 5), Me.Read(u, 0, 5), Ri.read(two, w, u, 5n, l2, {==}, g)),
+      Equal.trans(Mu(), Me.Read(w, 0, 5), Me.Read(e, 0, 5), Me.Read(v, 0, 5), a2, Ri.read(two, e, v, 5n, l2, {==}, h))))
 
 # what the turn from e does, that from v does too
 def turns(+two: Nat, +i: U32, +vs: B.Vars(), +e: Mm.Buffers, +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +v2: Mm.Buffers, +q: U32, +fw: Ac.Fits(two), +h: Qu.Rides(two, e, v), +r: {Tn.Turn(vs, v) == Some{Me.St{ws, v2}} : Tn.Mst()}, +h2: Qu.Rides(two, w, v2), t: Turns(two, i, vs, e, ws, y, w, q)) -> Turns(two, i, vs, v, ws, y, v2, q):

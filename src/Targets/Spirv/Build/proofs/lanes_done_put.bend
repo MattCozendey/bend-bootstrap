@@ -11,6 +11,7 @@ import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/impl.bend as Sv
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/host/fresh.bend as Fe
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/areas.bend as Ar
 import ../../Machine/proofs/group.bend as Sl
@@ -247,3 +248,11 @@ def own(+two: Nat, +b: U32, +qs: Puts(), +h: Mm.Buffers, +u: Mm.Buffers, +f: Fit
   +s = Do(qs, h)
   ((%Ne.span.at(50n, Nat.sub(o, 50n), u, s, G.Reg.base(), {==}, stay(Nat.sub(o, 50n), 50n, qs, h, u, eh, clear.four(two, qs, f, cq))) : {_ == Some{b} : Mu()}; eb),
     (Ne.top(two, u, s, stay(Nat.sub(o, 50n), 50n, qs, h, u, eh, clear.four(two, qs, f, cq)), t), Ne.capped.of(two, b, u, s, w, Bh.mode.same(two, u, s, stay(1n, Nat.add(o, 49n), qs, h, u, eh, clear.link(two, 1n, 49n, qs, f, {==}, cq))), c)))
+
+# control is as long as before
+def do.zero(ps: Puts(), +g: Mm.Buffers) -> {W.Size(Do(ps, g), 0) == W.Size(g, 0) : Mu()}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Put{+i, +x}, +rest}:
+      Equal.trans(Mu(), W.Size(Sv.Spirv.with_control(Do(rest, g), i, x), 0), W.Size(Do(rest, g), 0), W.Size(g, 0), Fe.size(Do(rest, g), i, x), do.zero(rest, g))

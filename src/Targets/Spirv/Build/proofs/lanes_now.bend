@@ -297,13 +297,20 @@ def Served.memory(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
 def Served.first(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Served.pages(v, w)), Gc.And(Gc.Alt(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 2)), Gc.And(Size.stays(v, w, 2), Word.stays(v, w, 38))), Served.memory(v, w)))
 
+# no host writes the word 1, and behind each answer the word 5 is 0
+def Served.low(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(Word.stays(v, w, 1), S.Control.is(w, 5, 0))
+
 # a helper has no host: the answer is 0, and its counts stay
-def Served(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+def Served.of(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match l:
     case 0n:
       Served.first(v, w)
     case 1n+_:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.stays(v, w, 34), Word.stays(v, w, 38)))
+
+def Served(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(Served.low(v, w), Served.of(l, v, w))
 
 # nobody asks the host for anything in w, or the question is that of v
 def Unasked(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
@@ -1834,7 +1841,7 @@ def Rows(n: Nat, +i: Nat, +f: Nat, +v: Mm.Buffers, +two: Nat, +b: Bool) -> Data:
     case 0n:
       Unit
     case 1n+p:
-      Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(Nat.add(i, f)))), x), Gc.And(S.Link.is(v, two, Gr.U(Bt.Place(b, 1n+i)), x), {U32.is_eq(x, 0) == False{} : Bool}))), Rows(p, 1n+i, f, v, two, b))
+      Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, Gr.U(Nat.add(64n, Nat.double(Nat.add(i, f)))), x), Gc.And(S.Link.is(v, two, Gr.U(Bt.Place(b, 1n+i)), x), Gc.And({U32.is_eq(x, 0) == False{} : Bool}, Gc.Le(1n+Nat.add(i, f), Offers.most()))))), Rows(p, 1n+i, f, v, two, b))
 
 # the first lane says no pages
 def First.pages(l: Nat, +w: U32) -> Data:

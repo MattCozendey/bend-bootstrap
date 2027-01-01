@@ -154,7 +154,7 @@ def right.or(+bs: T.Blocks(), +s: Fl.Step, +o: T.Offer, +gs: P.Fs(), +r: V.Real(
       (_, (b, _)) = rt
       b(o)(r)(w)
     case Inr{w}:
-      (_, (_, (t, _))) = rt
+      (_, (_, t)) = rt
       right.refused(bs, s, o, gs, r, t, w)
 
 # LEMMA: in a program that is right the work for an offer comes to no wrong step

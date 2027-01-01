@@ -165,8 +165,15 @@ def op(+n: U32, +x: Me.St, e: Learns(L.Deed.op(n, x))) -> One(n, x):
     by(L.Is(L.Op.exp(Ma.Op.jump_two{}), n, x), Lt.Way.two{}, n, x, By(Lt.Way.goto{}, n, x, Tl.Others(n, x)), {==}, e1, e2 =>
       by(L.Is(L.Op.exp(Ma.Op.goto_one{}), n, x), Lt.Way.goto{}, n, x, Tl.Others(n, x), {==}, e2, +e3 => is.not(One(n, x), Tl.Others(n, x), others(n, x), e3))))
 
+def came(+n: U32, +x: Me.St, m: Maybe<&2, Me.St>, e: Learns(L.Deed.ran(n, m))) -> Learns(L.Deed.op(n, L.From(m, x))):
+  match m:
+    case None{}:
+      is.not(Learns(L.Deed.op(n, x)), L.Deed.plain{}, Unit{}, e)
+    case Some{+y}:
+      e
+
 def seen(+n: U32, +x: Me.St, e: Learns(L.Deed.of(n, x))) -> One(n, Tl.Fetched(n, x)):
-  op(n, Tl.Fetched(n, x), no(L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)), L.Deed.fails{}, L.Deed.op(n, Tl.Fetched(n, x)), Unit{}, e))
+  op(n, Tl.Fetched(n, x), came(n, x, L.Does(L.Fetch.code(), n, x), no(L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)), L.Deed.fails{}, L.Deed.ran(n, L.Does(L.Fetch.code(), n, x)), Unit{}, e)))
 
 # The run of the operation
 # ------------------------

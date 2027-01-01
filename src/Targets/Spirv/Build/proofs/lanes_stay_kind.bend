@@ -52,13 +52,29 @@ def With(w: Cells(), +h: L.Here, +i: N.Far, +a: S.All, +u: Mm.Buffers) -> Data:
 # From one to the next
 # --------------------
 
-# u: the buffers before. A turn that ends in a stop, or that the lane makes alone in a stop, has nothing to say
+# one step. u: the buffers before
+def Moved(+h: L.Here, +u: Mm.Buffers, +cs: S.Cells, +ds: S.Cells) -> Data:
+  Hp.Ex(Re.Recs(), rs => Hp.Ex(List<&2, Gc.Spot>, gone => Gc.And(Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, gone, cs, ds), Re.Gone.right(L.Here.l(h), Prog(h), gone, cs, u))))
+
+# one step after the other, over the cells ms. Each is of a lane that has its space, so nothing is gone. The memory of the first lane can end later behind a step than before it, and then the next step writes where the lane had no room before the first one
+def Steps(ms: List<&2, S.Cells>, +h: L.Here, +cs: S.Cells, +ds: S.Cells) -> Data:
+  match ms:
+    case Nil{}:
+      Hp.Ex(Re.Recs(), rs => Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds))
+    case Con{+m, rest}:
+      Gc.And(Hp.Ex(Re.Recs(), rs => Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, Nil{}, cs, m)), Steps(rest, h, m, ds))
+
+# A turn that ends in a stop, or that the lane makes alone in a stop, has nothing to say
 def Turned(w: Cells(), z: Cells(), +h: L.Here, +u: Mm.Buffers) -> Data:
   match w z:
     case Some{+cs} Some{+ds}:
-      Hp.Ex(Re.Recs(), rs => Hp.Ex(List<&2, Gc.Spot>, gone => Gc.And(Re.Cells.step(N.Prog.layout(Prog(h)), L.Here.l(h), rs, gone, cs, ds), Re.Gone.right(L.Here.l(h), Prog(h), gone, cs, u))))
+      Gc.Alt(Moved(h, u, cs, ds), Hp.Ex(List<&2, S.Cells>, ms => Steps(ms, h, cs, ds)))
     case _ _:
       Unit
+
+# LEMMA: one step is enough
+def moved(+h: L.Here, +u: Mm.Buffers, +cs: S.Cells, +ds: S.Cells, k: Moved(h, u, cs, ds)) -> Turned(Some{cs}, Some{ds}, h, u):
+  Inl{k}
 
 def Has(ts: Tasks(), +t: S.Task) -> Data:
   match ts:

@@ -14,6 +14,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Link/proofs/rel.bend as Lr
+import ../../Link/proofs/state.bend as Ls
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
@@ -56,6 +57,14 @@ def Sames(ps: List<&2, Nat>, +l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers)
 
 def Link.same(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +i: U32) -> Data:
   {S.Link(w, two, i) == S.Link(u, two, i) : Mu()}
+
+# a word of the memory is as it was, or it is 0
+def Kept.zero(+u: Mm.Buffers, +w: Mm.Buffers, +i: U32) -> Data:
+  Gc.Alt({Me.Read(w, 1, i) == Me.Read(u, 1, i) : Mu()}, {Me.Read(w, 1, i) == Some{0} : Mu()})
+
+# so are the high halves of the two words of the lane that count (Highs of ./lanes_rest_parks.bend): a parked program has 0 there, and it stays so
+def Counts(+s: S.Space, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(Kept.zero(u, w, U32.add(Ls.At(Nat.sub(S.Space.watch(s, 0n), 1n)), 1)), Kept.zero(u, w, U32.add(Ls.At(S.Space.watch(s, 958n)), 1)))
 
 def Steady(l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match l:
