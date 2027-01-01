@@ -24,7 +24,7 @@ import ../../Machine/proofs/reads.bend as Re
 import ./lanes_state.bend as S
 import ./lanes_boots_act.bend as A
 import ./lanes_first_turn.bend as Ft
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 
 def Vs() -> Data:
   List<&2, U32>

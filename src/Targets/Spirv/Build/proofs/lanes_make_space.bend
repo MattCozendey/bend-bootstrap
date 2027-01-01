@@ -51,7 +51,7 @@ def slack() -> {U32.to_nat(G.Slack()) == Mn.W(8n) : Nat}:
 def near.slack(+w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat, +ro: Mr.Room(w, cl, le, ep, top)) -> Mn.Near(Nat.add(U32.to_nat(G.Slack()), Mn.W(Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))))):
   %Equal.sym(Nat, U32.to_nat(G.Slack()), Mn.W(8n), slack()) : Mn.Near(Nat.add(_, Mn.W(Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))))))
   %Mn.words.add(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))) : Mn.Near(_)
-  Mn.whole.near(Nat.add(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), ro)
+  Mn.whole.near(Nat.add(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), Mr.room.near(w, cl, le, ep, top, ro))
 
 def near.v(+w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat, +ro: Mr.Room(w, cl, le, ep, top)) -> Mn.Near(Mn.W(Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))):
   Mn.whole.near(Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)), K.le.trans(Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)), Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))), U32.to_nat(65535), K.le.right(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))), Mr.q.most(w, cl, le, ep, top, ro)))

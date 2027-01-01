@@ -270,7 +270,7 @@ def again.of(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +p: U3
   +sm: Sw.Small(two), +vw: S.View.of(bs, 1n+i, two, v), +en: Ew.Enters(i, two, b, p, k, c, lt, md, vs0, bs, id, us), +pc: Es3.Pieces(i, p, k, c), +ln: Es3.Lane(two, top, v, e), +hd: S.Link.is(v, two, G.At.made(), U32.inc(e)),
   +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +st: Dp.Stands(Tune.layout(), m, shown, notes, ss, q), +td: Se.Spots.told(Es3.Told(shown, notes), n, ms, m, v), +hn: Gc.Spots.has(notes, id, 6n), +ho: S.Holds(m, S.Lay{Nil{}, Nil{}}, shown, Re.Frames.tree(Con{S.Offer.frame(o), fs}), Nt.Mem.get(m, id)),
   +nm: {n == Lw.Marked(n, ms) : Lr.Nums}, +of: Ap.Of(ss, 1n+i, Had(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la)), +b64: Gc.Le(64n, j), +ix: Cc.Idle(n, v, start, lim, 960n+j, old, end, next), +ct: Counts(n, v, Had(start, lim, j, old, hp, li, from, to, tp, lm, end, next, la), a, x),
-  +f: Gc.Le(1n+old, end), +ee: {end == Nat.add(En.Words(c), En.Place(i, p, c)) : Nat}, +ly: Lies(start, lim, j, old, end, Dp.Total(q)), r: Es3.Reads(n, v, id, o, b, Nt.Mem.get(m, id), at)) -> Again(i, n, ms, two, top, p, c, id, o, fs, vs0, us, v, bs, m, shown, notes, ss, start, lim, j, old, end, next, a, x, at, b, q):
+  +f: Gc.Le(old, end), +ee: {end == Nat.add(En.Words(c), En.Place(i, p, c)) : Nat}, +ly: Lies(start, lim, j, old, end, Dp.Total(q)), r: Es3.Reads(n, v, id, o, b, Nt.Mem.get(m, id), at)) -> Again(i, n, ms, two, top, p, c, id, o, fs, vs0, us, v, bs, m, shown, notes, ss, start, lim, j, old, end, next, a, x, at, b, q):
   (+sp, (+ik, (+i63, +pm))) = pc
   (+tp0, (+sz, +hep)) = ln
   ((+j4, (+s4, +jt)), ((+js, +sl), (+lo, +et))) = ly
@@ -292,7 +292,7 @@ def again.of(+i: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +two: Nat, +top: Nat, +p: U3
   +t4 = {K.le.trans(4n, 6n+id, t, {==}, hid) : Gc.Le(4n, t)}
   +sh = {Ga.holds(q, m, ps, shown, Re.Frames.tree(Con{S.Offer.frame(o), fs}), Nt.Mem.get(m, id), t4, Inl{({==}, {==})}, Es2.more(shown, Ap.app(shown, notes), Se.Bottom(), Es2.left.of(shown, shown, notes, Es2.all.self(shown))), shown.in(m, shown, notes, ss, q, st), ho) : S.Holds(mm, S.Lay{Nil{}, Nil{}}, shown, Re.Frames.tree(Con{S.Offer.frame(o), fs}), Nt.Mem.get(m, id))}
   +cn = {counts.at(n, ms, v, s, a, x, j, nm, w0, w9, ct) : K.P2(Lw.Has(n, ms, Nt.Wd.num{a}, v, 1, j), Lw.Has(n, ms, Nt.Wd.num{x}, v, 1, 959n+j))}
-  +ot = {K.le.trans(old, end, t, K.le.trans(old, 1n+old, end, K.le.right(1n, old), f), et) : Gc.Le(old, t)}
+  +ot = {K.le.trans(old, end, t, f, et) : Gc.Le(old, t)}
   +o4 = {K.le.trans(4n, start, old, s4, K.le.trans(start, Nat.add(64n, lim), old, sl, lo)) : Gc.Le(4n, old)}
   (xw, (Ew.word.of(n, v, id, o, b, l, h, Nt.Mem.get(m, id), at, xw, rc),
     Ew.again(i, n, ms, two, top, p, k, c, id, o, fs, vs0, us, v, bs, S.Cells{Td2.Mem(mm, j, a, x), shown, notes, ss}, start, lim, 960n+j, old, hp, li, from, to, tp, lm, end, next, la, e, l, h, Nt.Mem.get(m, id), at, b, xw, lt, md, sm, vw, Es3.not.first(i, i63), en,

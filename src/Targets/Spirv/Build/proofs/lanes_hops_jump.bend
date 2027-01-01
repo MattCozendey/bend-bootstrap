@@ -35,6 +35,7 @@ import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
 import ./lanes_turns.bend as Tu
 import ./lanes_walks_view.bend as Wv
+import ../../Machine/proofs/host/more.bend as Mo
 import ./lanes_hops.bend as Ho
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lanes_hops_kind.bend as Hk
@@ -364,7 +365,7 @@ def at(how: Isq.How, +q: Ck.Rule, +n: Re.Nums, +two: Nat, +pc: U32, +fp: U32, +a
       (Goes(op, x2), ((op, (x1, (x2, (ho, (wd, {==}))))), back(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, f, tm, t, w, q, op, e, d, x1, x2, y1, y2, i)))
 
 # LEMMA
-def jump(+how: Isq.How, +q: Ck.Rule, +n: Re.Nums, +two: Nat, d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Ho.Jump(how, q, n, two, d, v, d1, u)) -> Goal(how, n, two, d, v, d1, u):
+def jump(+how: Isq.How, +q: Ck.Rule, +ak: Mo.Asks, +n: Re.Nums, +two: Nat, d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Ho.Jump(how, q, ak, n, two, d, v, d1, u)) -> Goal(how, n, two, d, v, d1, u):
   match d h:
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+us, Tuple{+m, Tuple{+ws, Tuple{Tuple{Tuple{+f, +w}, Tuple{Tuple{Tuple{+m2, +tm}, +t}, _}}, +i}}}}:
       at(how, q, n, two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, tm, t, w, i)

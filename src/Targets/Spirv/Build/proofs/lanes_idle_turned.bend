@@ -65,7 +65,7 @@ import ./lanes_idle_ready.bend as Rd
 import ./lanes_idle_clock.bend as Ck
 import ./lanes_idle_lane.bend as Lo2
 import ./lanes_idle_all.bend as Al
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_idle_says.bend as Sa
 import ../../Machine/proofs/banks_steps_text.bend as Bs
 import ./lanes_boards.bend as Bo
@@ -88,7 +88,7 @@ import ../../Machine/proofs/banks_run.bend as Bu
 # The state after a lane without work
 # ===================================
 #
-# The clauses of the state of lanes_now.bend and lanes_boots.bend that speak of the slices, one by one, for the memory ds that the lane l leaves (After of ./lanes_idle_after.bend).
+# The clauses of the state of lanes_now.bend and lanes_boots.bend that speak of the slices, one by one, for the memory ds that the lane l leaves (After of ./lanes_idle_past.bend).
 
 def Xs() -> Data:
   List<&2, U32>
