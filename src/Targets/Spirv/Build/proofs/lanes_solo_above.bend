@@ -30,6 +30,7 @@ import ./lanes_road_law.bend as Rw
 import ./lanes_next_turn.bend as Nx
 import ./lanes_since_flag.bend as Sf
 import ./lanes_solo_near.bend as Ne
+import ./lanes_big.bend as Bg
 import ./lanes_solo_call.bend as Ca
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lanes_boots.bend as B
@@ -145,7 +146,7 @@ def call.past(+last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: M
   match kn h:
     case _ Inl{Tuple{_, +j}}:
       of.cut(as, bs, Nil{}, Some{Mt.Pose.call(d)}, g, x, c, z, v, zh, vh, hh, pl, ab, i, al, j)
-    case Tuple{Tuple{+e, _}, _} Inr{Tuple{+p, Tuple{_, +j}}}:
+    case Tuple{Tuple{Tuple{+e, _}, _}, _} Inr{Tuple{+p, Tuple{_, +j}}}:
       Inl{Ne.call.not(g, x, 0n, c, z, v, cs, as, zh, vh, hh, bs, p, d, z2, u, hs, e, j, lt, tr, i, nx)}
 
 def end.past(f: Maybe<&2, Nt.Res>, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), +e: Tu.Stops(g, 0n, z2, u, f), +al: Tu.Clear(bs, None{}, g, z, v), +why: Rl.Why(0n, x, Mt.Pose.call(c), f),
@@ -155,8 +156,8 @@ def end.past(f: Maybe<&2, Nt.Res>, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.P
       of.cut(as, bs, Nil{}, None{}, g, x, c, z, v, zh, vh, hh, pl, ab, i, al, j)
     case None{} _ why _ Inr{_}:
       K.ff(Road(g, x, c, zh, vh), why)
-    case Some{+f} +e +why Tuple{Tuple{_, +o}, Tuple{Tuple{+on, _}, _}} Inr{Tuple{+p, Tuple{_, +j}}}:
-      Inr{Inr{Ne.past(f, p, g, x, 0n, c, z2, u, zh, vh, o, why, e, Ov.ups.cut(bs, p, N.Prog.two(g), z, v, z2, u, hs, zh, vh, tr, (%j : Ov.Ups(_, N.Prog.two(g), z, v, zh, vh); Ov.ups.on(as, g, z, v, zh, vh, hh, on))))}}
+    case Some{+f} +e +why Tuple{Tuple{Tuple{_, +b}, +o}, Tuple{Tuple{+on, _}, _}} Inr{Tuple{+p, Tuple{_, +j}}}:
+      Inr{Inr{Ne.past(f, p, g, x, 0n, c, z2, u, zh, vh, o, why, e, Bg.root(0n, bs, N.Prog.two(g), z, v, z2, u, hs, tr, b), Ov.ups.cut(bs, p, N.Prog.two(g), z, v, z2, u, hs, zh, vh, tr, (%j : Ov.Ups(_, N.Prog.two(g), z, v, zh, vh); Ov.ups.on(as, g, z, v, zh, vh, hh, on))))}}
 
 # LEMMA
 def road(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), pl: Plain(as), +ab: N.Above(z), +i: Tr.In(as, g, z, v, zh, vh, hh), +kn: Nx.Know(last, g, x, 0n, z, v, as, zh, vh, hh), h: Rl.Road(q, Nil{}, g, x, 0n, c, z, v, cs, Tr.Join(as, [T()]))) -> Road(g, x, c, zh, vh):

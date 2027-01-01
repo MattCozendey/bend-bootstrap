@@ -51,6 +51,7 @@ import ./lanes_solo_near.bend as Ne
 import ./lanes_solo_above.bend as Ab
 import ./lanes_solo_begin.bend as Sb
 import ./lanes_solo_call.bend as Ca
+import ./lanes_big.bend as Bg
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -217,8 +218,8 @@ def stood.way(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: 
   match h w:
     case Inl{w} _:
       Inl{w}
-    case Inr{he} Tuple{+as, Tuple{pl, Tuple{+i, Tuple{ho, fl}}}}:
-      Inr{(k, (x0, (u, (as, (la, (he, ((pl, ab), (i, ((e, st), ((Tr.in.on(as, g, x0, u, z, v, hs, i), ho), fl))))))))))}
+    case Inr{+he} Tuple{+as, Tuple{pl, Tuple{+i, Tuple{ho, fl}}}}:
+      Inr{(k, (x0, (u, (as, (la, (he, ((pl, ab), (i, (((e, Bg.here(0n, g, R(fx), Sb.Pose(c, k, m, x), x0, u, B.One(m, x), he)), st), ((Tr.in.on(as, g, x0, u, z, v, hs, i), ho), fl))))))))))}
 
 def Parts(+g: N.Prog, +fx: Ss.Fix, +v: Mm.Buffers) -> Data:
   Gc.And(Tu.Prog.has(g, fx, v), Gc.And({Me.Read(v, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Maybe<&2, U32>}, Gc.And({N.Prog.layout(g) == Tn.layout() : Rt.Layout}, Ss.Fix.fine(fx))))
@@ -261,8 +262,8 @@ def step.of(r1: Rl.Road.law(), r2: Rl.Road.law(), +g: N.Prog, +fx: Ss.Fix, +s: F
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{Tuple{+k, Tuple{+x0, Tuple{+u, Tuple{+as, Tuple{+la, Tuple{+he, Tuple{Tuple{+pl, +ab}, Tuple{+i, Tuple{Tuple{+e, +st}, +ho}}}}}}}}}}:
-      steps(g, fx, s, c, m, x, hs, z, v, k, x0, u, as, la, (he, ((pl, ab), (i, ((e, st), ho)))), seen.of(g, R(fx), s, c, k, m, x, la, B.One(m, x), z, v, e, run, sees(r1, r2, la, g, R(fx), Sb.Pose(c, k, m, x), x0, u, B.One(m, x), as, z, v, hs, sc, i, pl, ab, ((e, st), ho), he)))
+    case Inr{Tuple{+k, Tuple{+x0, Tuple{+u, Tuple{+as, Tuple{+la, Tuple{+he, Tuple{Tuple{+pl, +ab}, Tuple{+i, Tuple{Tuple{Tuple{+e, +b}, +st}, +ho}}}}}}}}}}:
+      steps(g, fx, s, c, m, x, hs, z, v, k, x0, u, as, la, (he, ((pl, ab), (i, (((e, b), st), ho)))), seen.of(g, R(fx), s, c, k, m, x, la, B.One(m, x), z, v, e, run, sees(r1, r2, la, g, R(fx), Sb.Pose(c, k, m, x), x0, u, B.One(m, x), as, z, v, hs, sc, i, pl, ab, (((e, b), st), ho), he)))
 
 def stand.run(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, h: Ca.Stand(g, fx, s, c, m, x, hs, z, v)) -> Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), N.Scan.none(v, N.Prog.two(g))):
   ((r, _), (_, (_, (sc, _)))) = h

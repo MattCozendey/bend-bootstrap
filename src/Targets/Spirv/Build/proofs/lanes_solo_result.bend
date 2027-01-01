@@ -372,7 +372,7 @@ def steps(kl: Lm.Keeps.law(), pa: Past.law(), +g: N.Prog, +fx: Ss.Fix, +s: Fl.St
       Empty.absurd(Did(g, fx, s, m, x, i, vs, z, v), nv(n)(w))
     case Inr{Tuple{+k, Tuple{+x0, Tuple{+u, Tuple{+as, Tuple{+la, Tuple{_, Inl{p}}}}}}}}:
       pa(g)(fx)(s)(c)(k)(m)(x)(hs)(z)(v)(vs)(i)(nv)(fw)(ho)(pl)(sd)(z0)(rn)(p)
-    case Inr{Tuple{+k, Tuple{+x0, Tuple{+u, Tuple{+as, Tuple{+la, Tuple{Tuple{+he, Tuple{_, Tuple{+inn, Tuple{Tuple{+eb, _}, _}}}}, Inr{Tuple{+p, Tuple{+y, Tuple{+w, Tuple{+gs, Tuple{Tuple{+st, +ab}, Tuple{+more, Tuple{+says, a}}}}}}}}}}}}}}}:
+    case Inr{Tuple{+k, Tuple{+x0, Tuple{+u, Tuple{+as, Tuple{+la, Tuple{Tuple{+he, Tuple{_, Tuple{+inn, Tuple{Tuple{Tuple{+eb, _}, _}, _}}}}, Inr{Tuple{+p, Tuple{+y, Tuple{+w, Tuple{+gs, Tuple{Tuple{+st, +ab}, Tuple{+more, Tuple{+says, a}}}}}}}}}}}}}}}:
       after(kl, g, fx, s, c, k, m, x, hs, x0, u, as, i, vs, z, v, y, w, p, more, la, gs, nv, bd, fw, ho, pl, sd, z0, rn, eb, he, ab, Rd.track.snoc(as, N.Prog.two(g), x0, u, z, v, hs, y, w, gs, Tr.in.track(as, g, x0, u, z, v, hs, inn), st), st, says, a)
 
 # LAW. r1, r2: Road.law of ./lanes_road.bend, which ./lanes_road_law.bend proves from Turns.law
