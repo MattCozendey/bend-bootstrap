@@ -42,6 +42,7 @@ import ./lanes_end_ids.bend as Id
 import ./lanes_end_there.bend as Et
 import ./lanes_own_law.bend as Ol
 import ./lanes_quits_saves.bend as Qs
+import ./lanes_grows.bend as Gg9
 import ./lanes_inside_law.bend as I
 import ./lanes_stay_kind.bend as Sk
 import ./lanes_next_opens.bend as Nx
@@ -128,7 +129,7 @@ def Step(+w: Sk.Cells(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far)
 def turned(w: Sk.Cells(), +h: L.Here, +u: Mm.Buffers, f: Fine(w, N.Prog.layout(Sk.Prog(h)))) -> Sk.Turned(w, w, h, u):
   match w f:
     case Some{+cs} Tuple{+f, Tuple{+o, +k}}:
-      Sk.moved(h, u, cs, cs, (Nil{}, (Nil{}, (Dr.cells(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), cs, f, o, k), Inl{{==}}))))
+      Sk.moved(h, u, cs, cs, (Nil{}, (Nil{}, (Dr.cells(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), cs, f, o, k), (Inl{{==}}, Gg9.grows.same(h, cs))))))
     case None{} _:
       Unit{}
 

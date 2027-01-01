@@ -41,7 +41,7 @@ def One(-Of: So.Rel()) -> Type:
   Sl.One.law(Ws.Seen(Of)) & L.Lane.law() & Wy.Start.law() & (@+q: L.Way -> Wy.Way.at(q)) & (@+l: Nat -> Ag.Kepts(l, Of))
 
 def Rights(+t: N.Turn, +d: M.Disp) -> Type:
-  L.Rights(3n+M.Disp.k(d), t) & L.Rights(4n+M.Disp.k(d), t)
+  L.Rights(3n+M.Disp.k(d), t) & M.Right(t) & Sl.Rights(3n+M.Disp.k(d), t)
 
 def Ones(n: Nat, +t: N.Turn, +d: M.Disp, -Of: So.Rel()) -> Type:
   match n:
@@ -116,7 +116,7 @@ def before(+h: L.Here, +w: Maybe<&2, S.Cells>, me: N.Means(L.Here.t(h), L.Here.a
     case Tuple{mi, ne}:
       (me, (Wy.within(w, Some{L.Here.j(h)}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), L.Here.a(h), N.Now(L.Here.l(h), L.Here.two(h), L.Here.bs(h)), mi), ne))
 
-def null.ran(+h: L.Here, +zs: Zo.Zones(), -Of: So.Rel(), one: Sl.One.law(Ws.Seen(Of)), rights: L.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +le: I.Wide(h), +w: Maybe<&2, S.Cells>, +sw: Ws.Saw(Of, h, zs), me: N.Means(L.Here.t(h), L.Here.a(h)), s: Ch.Stands(w, h)) -> Ag.Ran(h, zs):
+def null.ran(+h: L.Here, +zs: Zo.Zones(), -Of: So.Rel(), one: Sl.One.law(Ws.Seen(Of)), rights: Sl.Rights(3n+M.Disp.k(L.Here.d(h)), L.Here.t(h)), +le: I.Wide(h), +w: Maybe<&2, S.Cells>, +sw: Ws.Saw(Of, h, zs), me: N.Means(L.Here.t(h), L.Here.a(h)), s: Ch.Stands(w, h)) -> Ag.Ran(h, zs):
   match s:
     case Tuple{b, Tuple{+f, +y}}:
       ran(h, zs, one(h)(zs)(rights)(le)(f)(y)(sw)(before(h, w, me, b)))
@@ -131,7 +131,7 @@ def beside.next(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most:
 def Both(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers) -> Type:
   Zo.Inside(So.Touched(d, l, u), D.Zones(l, ds)) & Beside(Of, t, d, 1n+l, w0, most, ds, bs)
 
-def both.of(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +v: Mm.Buffers, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers, one: Sl.One.law(Ws.Seen(Of)), start: Wy.Start.law(), way: @+q: L.Way -> Wy.Way.at(q), kept: Ag.Kepts(l, Of), rights: L.Rights(3n+M.Disp.k(d), t), right: M.Right(t), +le: Gc.Le(1n+l, M.Turn.w(t)), +past: So.Past(l, d, ds, bs, u),
+def both.of(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +v: Mm.Buffers, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers, one: Sl.One.law(Ws.Seen(Of)), start: Wy.Start.law(), way: @+q: L.Way -> Wy.Way.at(q), kept: Ag.Kepts(l, Of), rights: Sl.Rights(3n+M.Disp.k(d), t), right: M.Right(t), +le: Gc.Le(1n+l, M.Turn.w(t)), +past: So.Past(l, d, ds, bs, u),
   me: N.Means(t, a) & N.Means(t, a), k: Stood(Of, here(t, d, l, w0, most, a, j, v), ds, bs)) -> Both(Of, t, d, l, w0, most, ds, bs, u):
   match me k:
     case Tuple{m1, m2} Tuple{+h0, Tuple{+c0, Tuple{+w, Tuple{Tuple{+e, +bo}, Tuple{Tuple{+r, +c}, +st}}}}}:
@@ -140,7 +140,7 @@ def both.of(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat
       (Ag.real(Of, h0, c0, ds, h, w, kn, kept, u, (%Equal.sym(Mm.Buffers, L.Here.bs(h0), bs, e) : So.Past(l, d, ds, _, u); past), null.ran(h, D.Zones(l, ds), Of, one, rights, le, w, (h0, (c0, (ds, (w, ({==}, (kn, bo)))))), m1, st)),
         beside.next(Of, t, d, l, w0, most, a, j, v, ds, bs, h0, c0, w, e, bo, r, c, st, le, Ch.step(h, w, start, way, right, le, m2, st)))
 
-def both(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers, one: Sl.One.law(Ws.Seen(Of)), start: Wy.Start.law(), way: @+q: L.Way -> Wy.Way.at(q), kept: Ag.Kepts(l, Of), rights: L.Rights(3n+M.Disp.k(d), t), right: M.Right(t), +le: Gc.Le(1n+l, M.Turn.w(t)), +past: So.Past(l, d, ds, bs, u), b: Beside(Of, t, d, l, w0, most, ds, bs)) -> Both(Of, t, d, l, w0, most, ds, bs, u):
+def both(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers, one: Sl.One.law(Ws.Seen(Of)), start: Wy.Start.law(), way: @+q: L.Way -> Wy.Way.at(q), kept: Ag.Kepts(l, Of), rights: Sl.Rights(3n+M.Disp.k(d), t), right: M.Right(t), +le: Gc.Le(1n+l, M.Turn.w(t)), +past: So.Past(l, d, ds, bs, u), b: Beside(Of, t, d, l, w0, most, ds, bs)) -> Both(Of, t, d, l, w0, most, ds, bs, u):
   match b:
     case Tuple{+a, Tuple{+j, Tuple{+v, Tuple{me, +k}}}}:
       both.of(Of, t, d, l, w0, most, a, j, v, ds, bs, u, one, start, way, kept, rights, right, le, past, Mt.means(t, a, me), k)
