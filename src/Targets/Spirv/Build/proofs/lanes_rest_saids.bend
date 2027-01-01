@@ -240,8 +240,8 @@ def far.small(+g: N.Prog, +cs: S.Cells, +id: Nat, +h: Gc.Spots.has(N.Cells.notes
 def value.word(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +id: Nat, +h: S.Yes(S.Nats.has(ids, id)), +hm: Gc.Spots.has(N.Cells.notes(cs), id, 6n), v: Rr.Values(rs, ids),
   k: Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w), +c: H.Clear(N.Prog.layout(g), l, gone, cs, id)) -> {Nt.Mem.get(S.Cells.mem(cs2), Nat.add(2n, id)) == Nt.Mem.get(S.Cells.mem(cs), Nat.add(2n, id)) : Nt.Wd}:
   match k c:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{r, Tuple{_, Tuple{_, wr}}}}}} Tuple{Tuple{+n, +are}, +d}:
-      word(N.Prog.layout(g), l, rs, gone, cs, S.Cells.mem(cs), S.Cells.mem(cs2), id, ((n, are), d), away(rs, cs, u, w, ids, id, h, are, hm, v, r), wr)
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{r, Tuple{_, Tuple{_, wr}}}}}} Tuple{Tuple{Tuple{+n, +are}, +fi}, +d}:
+      word(N.Prog.layout(g), l, rs, gone, cs, S.Cells.mem(cs), S.Cells.mem(cs2), id, (((n, are), fi), d), away(rs, cs, u, w, ids, id, h, are, hm, v, r), wr)
 
 def value(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +id: Nat, +z: Gc.Tree, +h: S.Yes(S.Nats.has(ids, id)), +hm: Gc.Spots.has(N.Cells.notes(cs), id, 6n), +hn: Gc.Spots.has(N.Cells.notes(cs2), id, 6n), +v: Rr.Values(rs, ids),
   t: Told(g, l, rs, ls, gone, cs, cs2, u, w), a: S.Holds.shown(S.Cells.mem(cs), Se.Cells.shown(cs), z, Nat.add(2n, id))) -> S.Holds.shown(S.Cells.mem(cs2), Se.Cells.shown(cs2), z, Nat.add(2n, id)):

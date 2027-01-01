@@ -76,8 +76,8 @@ def Start(+l: Nat, +two: Nat) -> Nat:
 # only the zones of control have words of control
 def rest.no(+g: N.Prog, +l: Nat, +cs: S.Cells, +j: U32, +h: No(Zo.Zones.have(Sa.Control(Start(l, N.Prog.two(g)), N.Prog.two(g)), Wo.At0(j)))) -> No(Zo.Zones.have(Zones(g, l, cs), Wo.At0(j))):
   +two = N.Prog.two(g)
-  +last = {Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
-  Wo.app(Sa.Control(Start(l, two), two), List.append(&2, Zo.Zone, Sa.Arrays(l), last), Wo.At0(j), h, Wo.app(Sa.Arrays(l), last, Wo.At0(j), Wo.arrays.no(l, j), Wo.spots.no(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), j)))
+  +last = {Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
+  Wo.app(Sa.Control(Start(l, two), two), List.append(&2, Zo.Zone, Sa.Arrays(l), last), Wo.At0(j), h, Wo.app(Sa.Arrays(l), last, Wo.At0(j), Wo.arrays.no(l, j), Wo.spots.no(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), j)))
 
 def Top(+a: Nat, +two: Nat) -> Nat:
   Nat.add(Nat.add(a, Sl.Slice.links(two)), 104n)

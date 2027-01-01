@@ -82,11 +82,11 @@ def Same(+two: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +a: Nat) -> Data:
 
 def same(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +a: Nat, +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1), h: No2.World(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +j: Gc.Spots.has(ns, a, Nat.add(24n, N.Prog.two(g)))) -> Gc.And(Gc.Spots.has(ns2, a, Nat.add(24n, N.Prog.two(g))), Same(N.Prog.two(g), v, x, a)):
   match h:
-    case Tuple{Tuple{+kp, Tuple{+c1, Tuple{+c2, Tuple{+r, Tuple{+rf, Tuple{+had, +wr}}}}}}, Tuple{Tuple{Tuple{+are, +ap}, Tuple{+p1, Tuple{+p2, Tuple{+p3, Tuple{+p4, Tuple{+fn, +p5}}}}}}, Tuple{+b1, Tuple{+b2, Tuple{+b3, Tuple{+b4, +z}}}}}}:
+    case Tuple{Tuple{+kp, Tuple{+c1, Tuple{+c2, Tuple{+r, Tuple{+rf, Tuple{+had, +wr}}}}}}, Tuple{Tuple{Tuple{+are, +ap}, Tuple{+p1, Tuple{+p2, Tuple{Tuple{+p3, +he}, Tuple{+p4, Tuple{+fn, +p5}}}}}}, Tuple{+b1, Tuple{+b2, Tuple{+b3, Tuple{+b4, +z}}}}}}:
       +n = Nat.add(24n, N.Prog.two(g))
       +kn = {(kp, (c1, (c2, (r, (rf, (had, wr)))))) : Sn.Known(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w)}
-      (No2.note(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, a, n, z, (kn, (((are, ap), (p1, (p2, (p3, (p4, (fn, p5)))))), (b1, (b2, (b3, (b4, z)))))), j),
-        Sn.move(Nat.double(n), u, w, v, x, 1, Nat.double(a), ev, ex, Sn.both(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, a, n, Cl.fit.at(ns, a, n, fn, j), kn, Cl.note(N.Prog.layout(g), l, S.Cells{m, shown, ns, ss}, rs, gone, u, w, a, n, {==}, z, had, r, are, ap, j))))
+      (No2.note(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, a, n, z, (kn, (((are, ap), (p1, (p2, ((p3, he), (p4, (fn, p5)))))), (b1, (b2, (b3, (b4, z)))))), j),
+        Sn.move(Nat.double(n), u, w, v, x, 1, Nat.double(a), ev, ex, Sn.both(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, a, n, Cl.fit.at(ns, a, n, fn, j), kn, Cl.note(N.Prog.layout(g), l, S.Cells{m, shown, ns, ss}, rs, gone, u, w, a, n, {==}, z, had, r, are, ap, he, j))))
 
 def next.in(+d: Nat, +p: Nat, +q: Nat, +lt: Gc.Le(Nat.add(d, 1n+p), q)) -> Gc.Le(1n+Nat.add(d, p), q):
   %K.add.succ(d, p) : Gc.Le(_, q)

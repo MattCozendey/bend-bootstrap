@@ -162,8 +162,8 @@ def bottom(+ps: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, h: Se.Spots.both(Con{
 
 def low(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, t: St.Turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b)) -> Gc.And({W.Size(w, 1) == W.Size(u, 1) : Mu()}, Se.Spots.both([Se.Bottom()], u, w)):
   match t:
-    case Tuple{_, Tuple{_, Tuple{Tuple{+kn, +pa}, _}}}:
-      (St.size(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, kn, pa), bottom(shown, u, w, Hd.snd(Hp.Spots.same(Con{Se.Bottom(), shown}, m, k), Se.Spots.both(Con{Se.Bottom(), shown}, u, w), Sn.seen(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, kn, pa))))
+    case Tuple{_, Tuple{Tuple{_, +nz}, Tuple{Tuple{+kn, +pa}, _}}}:
+      (St.size(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, nz, kn, pa), bottom(shown, u, w, Hd.snd(Hp.Spots.same(Con{Se.Bottom(), shown}, m, k), Se.Spots.both(Con{Se.Bottom(), shown}, u, w), Sn.seen(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, kn, pa))))
 
 def aside.at(+i: Far(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +e: U32, +c: Ss.Call, +b: Nat, +t: St.Turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b), z: Gc.And({W.Size(w, 1) == W.Size(u, 1) : Mu()}, Se.Spots.both([Se.Bottom()], u, w)), h: N.Root.aside.far(i, g, q, e, c, b, u)) -> N.Root.aside.far(i, g, q, e, c, b, w):
   match z h:

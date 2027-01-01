@@ -75,7 +75,7 @@ def Left(+h: L.Here, +i: N.Far) -> Nat:
   We.Left(L.Here.most(h), i)
 
 def Went(moved: Bool, +h: L.Here, +b: S.All, +j: N.Far, +w: Mm.Buffers) -> Data:
-  L.Went.now(moved, Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.bs(h)), Left(h, L.Here.j(h)), L.Here.bs(h), Seen(h, b, w), Left(h, j), w)
+  L.Went.now(moved, Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.now(h)), Left(h, L.Here.j(h)), L.Here.now(h), Seen(h, b, w), Left(h, j), w)
 
 # what is known of the state before the pass, but for its meaning, which can be used once
 def Old(+h: L.Here, +a: S.All, +i: N.Far, +u: Mm.Buffers) -> Data:
@@ -178,7 +178,7 @@ def new(+moved: Bool, +h: L.Here, +y: Me.St, +u: Me.St, +z: Me.St, +a: S.All, +i
   (_, (_, (+s0, (_, +we)))) = old
   +j = {Next(L.Here.l(h), i) : N.Far}
   (k, (sv, (op, (fi, (Nx.sizes(L.Here.bs(h), C.St.bs(u), C.St.bs(z), s0, sz), ((ne, walked(moved, L.Here.l(h), i)),
-    went.now(moved, h, a, j, C.St.bs(z), Nx.went(False{}, L.Here.l(h), Tn(h), Seen(h, L.Here.a(h), L.Here.bs(h)), Left(h, L.Here.j(h)), L.Here.bs(h), Seen(h, a, C.St.bs(u)), Left(h, i), C.St.bs(u), Seen(h, a, C.St.bs(z)), Left(h, j), C.St.bs(z), we,
+    went.now(moved, h, a, j, C.St.bs(z), Nx.went(False{}, L.Here.l(h), Tn(h), Seen(h, L.Here.a(h), L.Here.now(h)), Left(h, L.Here.j(h)), L.Here.now(h), Seen(h, a, C.St.bs(u)), Left(h, i), C.St.bs(u), Seen(h, a, C.St.bs(z)), Left(h, j), C.St.bs(z), we,
       Co.step(L.Here.l(h), Tn(h), a, Left(h, i), Left(h, j), C.St.bs(u), C.St.bs(z), on, sm, tu)))))))))
 
 def saved(+moved: Bool, +h: L.Here, +y: Me.St, +z: Me.St, +a: S.All, +j: N.Far, me: N.Means(Tn(h), a), n: New(moved, h, y, z, a, j)) -> L.Saved(moved, h, y):

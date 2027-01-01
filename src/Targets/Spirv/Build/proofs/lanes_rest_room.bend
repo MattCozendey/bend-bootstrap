@@ -22,6 +22,7 @@ import ./lanes_apart.bend as Ap
 import ./lanes_now.bend as N
 import ./lanes_told_words.bend as Tw
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_clear.bend as Cl
 import ./lanes_rest_seen.bend as Sn
 import ./lanes_rest_notes.bend as No2
@@ -117,9 +118,9 @@ def moved(+n: Lr.Nums, +m: H.Mem(), +k: H.Mem(), +v: Mm.Buffers, +x: Mm.Buffers,
 def spans.mem(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +t: S.Space, +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(N.Cells.lanes(cs), i, t), +k: Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w), p: Sn.Parts(g, cs)) ->
   Hp.Spots.same(S.Space.spans(N.Prog.layout(g), t), S.Cells.mem(cs), S.Cells.mem(cs2)):
   match p:
-    case Tuple{Tuple{_, +na}, Tuple{_, Tuple{+are, _}}}:
+    case Tuple{Tuple{_, +na}, Tuple{_, Tuple{+are, Tuple{Tuple{_, +he}, _}}}}:
       +y = N.Prog.layout(g)
-      Sn.sames(S.Space.spans(y, t), g, l, rs, ls, gone, cs, cs2, u, w, k, Sn.clears(S.Space.spans(y, t), g, l, rs, ls, gone, cs, cs2, u, w, k, Cl.other(N.Cells.lanes(cs), y, l, i, t, ne, ei, are),
+      Sn.sames(S.Space.spans(y, t), g, l, rs, ls, gone, cs, cs2, u, w, k, Sn.clears(S.Space.spans(y, t), g, l, rs, ls, gone, cs, cs2, u, w, k, Wh.joins(S.Space.spans(y, t), N.Cells.lanes(cs), l, y, Cl.other(N.Cells.lanes(cs), y, l, i, t, ne, ei, are), Wh.other(y, cs, l, i, t, ne, ei, he)),
         Ap.apart.sym(N.Cells.notes(cs), S.Space.spans(y, t), Ap.spans.of(N.Cells.lanes(cs), y, i, t, N.Cells.notes(cs), ei, na))))
 
 def frame.at(+base: Nat) -> {Nat.sub(base, 960n) == Nat.sub(Nat.add(Nat.sub(base, 959n), 0n), 1n) : Nat}:

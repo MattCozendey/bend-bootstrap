@@ -2029,9 +2029,9 @@ def Between.lanes.far(+i: Maybe<&2, Far>, +t: Turn, +a: S.All, +bs: Mm.Buffers) 
 def Between.lanes(+t: Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   Between.lanes.far(None{}, t, a, bs)
 
-# the word 34 of control says no more pages than the memory has
+# the word 34 of control says how many pages the memory has
 def Counted(+bs: Mm.Buffers) -> Data:
-  Hp.Ex(U32, p => Hp.Ex(U32, n => Gc.And(S.Control.is(bs, 34, p), Gc.And({W.Size(bs, 1) == Some{n} : Maybe<&2, U32>}, Gc.Le(Nat.mul(U32.to_nat(p), Page.words()), U32.to_nat(U32.shrn(n, 1n)))))))
+  Hp.Ex(U32, p => Hp.Ex(U32, n => Gc.And(S.Control.is(bs, 34, p), Gc.And({W.Size(bs, 1) == Some{n} : Maybe<&2, U32>}, Gc.And(S.Yes(U32.is_lt(p, 65536)), {n == U32.mul(p, 16384) : U32})))))
 
 # n places from that of Back.fn(i) on, at the words tb + 42 + i of the code: the function of ../../../../Compiler/Runtime/lanes.bend that loads i words and goes to the next one
 def Back.places(n: Nat, +i: Nat, +nn: Lr.Nums, +tb: U32, +v: Mm.Buffers) -> Data:
@@ -2255,6 +2255,46 @@ def Question.now(+bs: Mm.Buffers, +two: Nat) -> Data:
       Gc.Alt(Gc.And({s == 4 : U32}, Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, {U32.is_eq(p, 2) == False{} : Bool}), Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {p == 2 : U32}))))),
         Gc.And({s == 4 : U32}, Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
       Gc.And(Gc.Alt({s == 0 : U32}, S.Control.is(bs, 5, 0)), Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0)))))))))))))
+
+# THE START OF A DISPATCH. The host answered, and the first lane has not read it yet: the word i of control that counts the pages gets the answer, the word 4, first of all (Owner.start of ../../Machine/group.bend). The first lane asked for the memory
+# (At.asks is 1, or it asked for pages of its own) or for the arrays (At.asks is 2). Before that the word i is the old count, and the lanes are at the walk of a state that has the new one
+def Word.says(m: Maybe<&2, U32>, +x: U32) -> Bool:
+  match m:
+    case Some{y}:
+      U32.is_eq(y, x)
+    case None{}:
+      False{}
+
+def Owed.own(+two: Nat, +bs: Mm.Buffers) -> Bool:
+  Bool.and(Word.says(S.Link(bs, two, G.At.asks()), 0), Bool.or(Word.says(S.Link(bs, two, G.At.short()), 2), Word.says(S.Link(bs, two, G.At.mode()), G.Mode.asked())))
+
+def Owed.word(+two: Nat, +bs: Mm.Buffers) -> Maybe<&2, U32>:
+  Bool.pick(Maybe<&2, U32>, Bool.or(Word.says(S.Link(bs, two, G.At.asks()), 1), Owed.own(two, bs)), Some{34}, Bool.pick(Maybe<&2, U32>, Word.says(S.Link(bs, two, G.At.asks()), 2), Some{38}, None{}))
+
+# the word that the first lane writes first of all
+def Owed(+two: Nat, +bs: Mm.Buffers) -> Maybe<&2, U32>:
+  Bool.pick(Maybe<&2, U32>, Word.says(Me.Read(bs, 0, 0), 0), Owed.word(two, bs), None{})
+
+def Started.put(i: Maybe<&2, U32>, +bs: Mm.Buffers) -> Maybe<&2, Mm.Buffers>:
+  Maybe.bind(&2, U32, Mm.Buffers, i, +j => Maybe.bind(&2, U32, Mm.Buffers, Me.Read(bs, 0, 4), +q => Me.Write(bs, 0, j, q)))
+
+def Started.or(m: Maybe<&2, Mm.Buffers>, bs: Mm.Buffers) -> Mm.Buffers:
+  match m:
+    case Some{u}:
+      u
+    case None{}:
+      bs
+
+def Started(+two: Nat, +bs: Mm.Buffers) -> Mm.Buffers:
+  Started.or(Started.put(Owed(two, bs), bs), bs)
+
+# the buffers that the lane l finds at its start, as the state has them: the lanes after the first one find the words written
+def Now(l: Nat, +two: Nat, +bs: Mm.Buffers) -> Mm.Buffers:
+  match l:
+    case 0n:
+      Started(two, bs)
+    case 1n+_:
+      bs
 
 def Within.lanes.far(+i: Maybe<&2, Far>, +t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Gc.And(Gc.Alt(Mid.on.far(i, t, o, w0, a, bs), Gc.Alt(Mid.off.far(i, t, o, w0, a, bs), Mid.stop.far(i, t, o, w0, a, bs))), Said.first(o, Gc.And(Question.now(bs, Turn.two(t)), Asks.fit(Turn.stuck(t), Turn.two(t), a, bs))))

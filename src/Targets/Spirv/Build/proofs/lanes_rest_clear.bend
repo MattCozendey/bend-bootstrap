@@ -22,7 +22,7 @@ import ./lanes_pieces.bend as P
 import ./lanes_now.bend as N
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
-import ./lanes_rest_whole.bend as Wh
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_places.bend as Pl
 
 def No(b: Bool) -> Data:
