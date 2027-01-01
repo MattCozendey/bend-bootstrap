@@ -20,9 +20,12 @@ import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/lane_opens.bend as Op
 import ../../Machine/proofs/lets.bend as L
 import ../../Machine/proofs/puts.bend as Pu
+import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/width_text.bend as W
 import ../../Machine/proofs/writes.bend as Wr
 import ./lanes_first.bend as Fi
+import ./lanes_first_writes.bend as Fw
+import ./lanes_idle_apart.bend as Ap
 import ./lanes_idle_clock.bend as Ck
 import ./lanes_idle_lane.bend as Lo2
 import ./lanes_idle_law.bend as Il
@@ -31,6 +34,7 @@ import ./lanes_idle_slice.bend as Is
 import ./lanes_idle_words.bend as Wd
 import ./lanes_links.bend as Ln
 import ./lanes_main.bend as M
+import ./lanes_make_words.bend as Mw
 
 # The first lane writes its clock and says its word again
 # =======================================================
@@ -130,3 +134,110 @@ def ends(+vs: Xs(), +two: Nat, +b: Bool, +bs: Mm.Buffers, +i: U32, +j: U32, k: K
       +no = {(%Equal.sym(Bool, U32.is_eq(i, 1), False{}, ni) : {Bool.not(_) == True{} : Bool}; {==}) : {Bool.not(U32.is_eq(i, 1)) == True{} : Bool}}
       after(c, b, Me.Code.run(G.Group.slice(G.Echo()), 0, 0, 0, vs, bs), vs, E.Facts(0, b), x, u0, u1, bs, Rs(two, id), i, j,
         Ec.proven()(vs)(bs)(Ln.Halves(two))(id)(0)(0)(b)(Some{c})(x)(u0)(u1)(i)(j)(f3)(ro)((h1, (h2, (h3, Unit{}))))(al)((n1, (n2, (either(Bool.not(U32.is_eq(i, 1)), Bool.not(U32.is_eq(j, Ar.Addr(Rs(two, id), 0, 2n, 2))), no), (either(Bool.not(U32.is_eq(i, 1)), Bool.not(U32.is_eq(j, Ar.Addr(Rs(two, id), 0, 2n, 3))), no), Unit{}))))))
+
+def echoed.of(+vs: Xs(), +bs: Mm.Buffers, +i: U32, +j: U32, h: Ends(vs, bs, i, j)) -> Hp.Ex(Mm.Buffers, cs => Run(vs, bs, cs)):
+  match h:
+    case Tuple{+cs, Tuple{+run, _}}:
+      (cs, run)
+
+# LEMMA
+def echoed(+vs: Xs(), +two: Nat, +b: Bool, +bs: Mm.Buffers, k: Knows(vs, two, b), +fi: Ar.Areas.fine(Ln.Areas(Ln.Halves(two))), h: Asks(two, bs)) -> Hp.Ex(Mm.Buffers, cs => Run(vs, bs, cs)):
+  echoed.of(vs, bs, 3, 4, ends(vs, two, b, bs, 3, 4, k, fi, ({==}, {==}), {==}, h))
+
+# Both
+# ----
+
+# from bs, the clock gives cs, and the echo ds
+def Began(+two: Nat, +b: Bool, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
+  Gc.And(Ck.Put(bs, cs, two, 0n), Gc.And(Run(vs, cs, ds), Gc.And(Knows(vs, two, b), Asks(two, cs))))
+
+# the three words of control that they write
+def Three() -> V.Cells():
+  [V.Cell{1n, 23, Ar.Num{0}}, V.Cell{1n, 104, Ar.Num{0}}, V.Cell{1n, 105, Ar.Num{0}}]
+
+def kept.run(+vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +i: U32, +j: U32, +run: Run(vs, bs, cs), h: Ends(vs, bs, i, j)) -> Ce.Kept(bs, cs, i, j):
+  match h:
+    case Tuple{+ds, Tuple{+go, +k}}:
+      %Pu.bufs(vs, ds, vs, cs, K.some.inj(Me.St, Me.St{vs, ds}, Me.St{vs, cs}, Equal.trans(Maybe<&2, Me.St>, Some{Me.St{vs, ds}}, Me.Code.run(G.Group.slice(G.Echo()), 0, 0, 0, vs, bs), Some{Me.St{vs, cs}}, Equal.sym(Maybe<&2, Me.St>, Me.Code.run(G.Group.slice(G.Echo()), 0, 0, 0, vs, bs), Some{Me.St{vs, ds}}, go), run))) : Ce.Kept(bs, _, i, j)
+      k
+
+def then(+bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +i: U32, +j: U32, a: Ce.Kept(bs, cs, i, j), b: Ce.Kept(cs, ds, i, j)) -> Ce.Kept(bs, ds, i, j):
+  match a b:
+    case Tuple{+a1, +a2} Tuple{+b1, +b2}:
+      (Equal.trans(Maybe<&2, U32>, Me.Read(ds, i, j), Me.Read(cs, i, j), Me.Read(bs, i, j), b1, a1), Equal.trans(Maybe<&2, U32>, Wr.Size(ds, i), Wr.Size(cs, i), Wr.Size(bs, i), b2, a2))
+
+def clock.kept(+two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +i: U32, +j: U32, +h: {Wr.Apart(0, Ar.Addr(Ln.Areas(Ln.Halves(two)), 0, 1n, 23), i, j) == True{} : Bool}, p: Ck.Put(bs, cs, two, 0n)) -> Ce.Kept(bs, cs, i, j):
+  match p:
+    case Tuple{+y, +w}:
+      +g = {(%Ln.place(two, 0n, Ln.Halves(two), 23n, Ln.halves(two)) : {Wr.Apart(0, _, i, j) == True{} : Bool}; h) : {Wr.Apart(0, Gr.U(Ck.Clock(two, 0n)), i, j) == True{} : Bool}}
+      (Wr.other(bs, 0, Gr.U(Ck.Clock(two, 0n)), y, cs, i, j, w, g), Wr.size(bs, 0, Gr.U(Ck.Clock(two, 0n)), y, cs, i, w))
+
+# LEMMA. Each other word, but those of the records, is as before
+def kept(+two: Nat, +b: Bool, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +i: U32, +j: U32, +fi: Ar.Areas.fine(Ln.Areas(Ln.Halves(two))), m: R.Miss(Three(), Ln.Areas(Ln.Halves(two)), 0, i, j), +ni: {U32.is_eq(i, 1) == False{} : Bool}, h: Began(two, b, vs, bs, cs, ds)) -> Ce.Kept(bs, ds, i, j):
+  match m h:
+    case Tuple{+m0, Tuple{+m1, Tuple{+m2, _}}} Tuple{+p, Tuple{+run, Tuple{+k, +a}}}:
+      then(bs, cs, ds, i, j, clock.kept(two, bs, cs, i, j, m0, p), kept.run(vs, cs, ds, i, j, run, ends(vs, two, b, cs, i, j, k, fi, (m1, m2), ni, a)))
+
+def same(+bs: Mm.Buffers, +ds: Mm.Buffers, +i: U32, +j: U32, h: Ce.Kept(bs, ds, i, j)) -> {Me.Read(ds, i, j) == Me.Read(bs, i, j) : Maybe<&2, U32>}:
+  match h:
+    case Tuple{+e, _}:
+      e
+
+# a word that stays has the value that it had
+def still(+bs: Mm.Buffers, +ds: Mm.Buffers, +i: U32, +j: U32, +x: U32, k: Ce.Kept(bs, ds, i, j), h: {Me.Read(bs, i, j) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(ds, i, j) == Some{x} : Maybe<&2, U32>}:
+  Equal.trans(Maybe<&2, U32>, Me.Read(ds, i, j), Me.Read(bs, i, j), Some{x}, same(bs, ds, i, j, k), h)
+
+# Words of the first slice
+# ------------------------
+
+def Others(ps: V.Cells(), +rs: Ar.Areas()) -> Bool:
+  match ps:
+    case Nil{}:
+      True{}
+    case Con{V.Cell{+r, +q, _}, rest}:
+      (Nat.is_lt(r, 2n) && Ar.Has(rs, r, q)) && (Mw.Free(Three(), r, q, rs) && Others(rest, rs))
+
+def cell(+two: Nat, +r: Nat, +q: U32, +x: U32, +bs: Mm.Buffers, +ds: Mm.Buffers, +hr: {Nat.is_lt(r, 2n) == True{} : Bool}, k: Ce.Kept(bs, ds, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), 0, r, q)), h: V.Holds(r, q, x, Ln.Areas(Ln.Halves(two)), 0, bs)) -> V.Holds(r, q, x, Ln.Areas(Ln.Halves(two)), 0, ds):
+  match k h:
+    case Tuple{+k1, _} Tuple{+e, +g}:
+      +rs = Ln.Areas(Ln.Halves(two))
+      (Equal.trans(Maybe<&2, U32>, Me.Read(ds, Ar.Buf(rs, r), Ar.Addr(rs, 0, r, q)), Me.Read(bs, Ar.Buf(rs, r), Ar.Addr(rs, 0, r, q)), Some{x},
+        (%Equal.sym(U32, Ar.Buf(rs, r), 0, Ap.buf(two, r, hr)) : {Me.Read(ds, _, Ar.Addr(rs, 0, r, q)) == Me.Read(bs, _, Ar.Addr(rs, 0, r, q)) : Maybe<&2, U32>}; k1), e), g)
+
+# LEMMA
+def cells(ps: V.Cells(), +two: Nat, +b: Bool, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +fi: Ar.Areas.fine(Ln.Areas(Ln.Halves(two))), +o: {Others(ps, Ln.Areas(Ln.Halves(two))) == True{} : Bool}, +m: Began(two, b, vs, bs, cs, ds), h: V.All(ps, Ln.Areas(Ln.Halves(two)), 0, bs)) -> V.All(ps, Ln.Areas(Ln.Halves(two)), 0, ds):
+  match ps o h:
+    case Nil{} _ _:
+      Unit{}
+    case Con{V.Cell{+r, +q, +v}, +rest} +o Tuple{+a, more}:
+      +rs = Ln.Areas(Ln.Halves(two))
+      +o1 = K.and.l(Nat.is_lt(r, 2n) && Ar.Has(rs, r, q), Mw.Free(Three(), r, q, rs) && Others(rest, rs), o)
+      +o2 = K.and.r(Nat.is_lt(r, 2n) && Ar.Has(rs, r, q), Mw.Free(Three(), r, q, rs) && Others(rest, rs), o)
+      +hr = K.and.l(Nat.is_lt(r, 2n), Ar.Has(rs, r, q), o1)
+      (cell(two, r, q, Ar.Real(v, rs), bs, ds, hr, kept(two, b, vs, bs, cs, ds, 0, Ar.Addr(rs, 0, r, q), fi, Mw.misses(Three(), r, q, rs, fi, K.and.r(Nat.is_lt(r, 2n), Ar.Has(rs, r, q), o1), Ap.buf(two, r, hr), K.and.l(Mw.Free(Three(), r, q, rs), Others(rest, rs), o2)), {==}, m), a),
+        cells(rest, two, b, vs, bs, cs, ds, fi, K.and.r(Mw.Free(Three(), r, q, rs), Others(rest, rs), o2), m, more))
+
+# The boards of all lanes
+# -----------------------
+
+# LEMMA
+def slot(l: Nat, +two: Nat, +b: Bool, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +i: Nat, +x: U32, +fi: Ar.Areas.fine(Ln.Areas(Ln.Halves(two))), +f: Fw.Fit(two), +h6: Li.Le(1n+l, 64n), +hi: Li.Le(1n+i, 128n), +g: {Ar.Has(Ln.Areas(Ln.Halves(two)), 1n, Gr.U(i)) == True{} : Bool}, +fr: {Mw.Free(Three(), 1n, Gr.U(i), Ln.Areas(Ln.Halves(two))) == True{} : Bool}, +m: Began(two, b, vs, bs, cs, ds), h: Bt.Slot.is(bs, two, l, i, x)) -> Bt.Slot.is(ds, two, l, i, x):
+  match l:
+    case 0n:
+      +rs = Ln.Areas(Ln.Halves(two))
+      +a = Ar.Addr(rs, 0, 1n, Gr.U(i))
+      +y = Gr.U(Nat.add(Sl.Slice.links(two), i))
+      still(bs, ds, 0, y, x, (%Equal.sym(U32, y, a, Fw.link.at(two, i)) : Ce.Kept(bs, ds, 0, _); kept(two, b, vs, bs, cs, ds, 0, a, fi, Mw.misses(Three(), 1n, Gr.U(i), rs, fi, g, {==}, fr), {==}, m)), h)
+    case 1n+(+p):
+      +j = Nat.add(Sl.Slice.links(two), i)
+      still(bs, ds, 0, Fw.At(two, 1n+p, j), x, kept(two, b, vs, bs, cs, ds, 0, Fw.At(two, 1n+p, j), fi, Fw.miss(Three(), two, 1n+p, j, f, K.le.of_zero(p), h6, Sl.link.word(two, i, hi), {==}), {==}, m), h)
+
+# LEMMA
+def shown(xs: Xs(), +l: Nat, +two: Nat, +b: Bool, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +c: Bool, +e: U32, +fi: Ar.Areas.fine(Ln.Areas(Ln.Halves(two))), +f: Fw.Fit(two), +h6: Li.Le(Nat.add(List.length(&2, U32, xs), l), 64n), +hi: Li.Le(1n+Bt.Place(c, 0n), 128n), +g: {Ar.Has(Ln.Areas(Ln.Halves(two)), 1n, Gr.U(Bt.Place(c, 0n))) == True{} : Bool}, +fr: {Mw.Free(Three(), 1n, Gr.U(Bt.Place(c, 0n)), Ln.Areas(Ln.Halves(two))) == True{} : Bool}, +m: Began(two, b, vs, bs, cs, ds), h: Bt.Shown(xs, l, bs, two, c, e)) -> Bt.Shown(xs, l, ds, two, c, e):
+  match xs h:
+    case Nil{} _:
+      Unit{}
+    case Con{+x, +rest} Tuple{(+w, (+a, +z)), t}:
+      +n = List.length(&2, U32, rest)
+      ((w, (slot(l, two, b, vs, bs, cs, ds, Bt.Place(c, 0n), w, fi, f, K.le.trans(1n+l, 1n+Nat.add(n, l), 64n, K.le.right(n, l), h6), hi, g, fr, m, a), z)),
+        shown(rest, 1n+l, two, b, vs, bs, cs, ds, c, e, fi, f, (%Li.lineq([n, l], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}) : Li.Le(_, 64n); h6), hi, g, fr, m, t))
