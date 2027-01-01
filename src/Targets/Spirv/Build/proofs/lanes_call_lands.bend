@@ -9,6 +9,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as Nm
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/numop.bend as Nmo
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -93,6 +94,14 @@ def room(g: N.Prog, +fx: Ss.Fix, +m: Ca.Words(), +x: S.Space, h: Ca.Space(g, fx,
 # The state
 # ---------
 
+def pow.one(k: Nat) -> Gc.Le(1n, Bn.Pow(k)):
+  match k:
+    case 0n:
+      {==}
+    case 1n++p:
+      %Equal.sym(Nat, Nat.double(Bn.Pow(p)), Nat.add(Bn.Pow(p), Bn.Pow(p)), Nmo.twice(Bn.Pow(p))) : Gc.Le(1n, _)
+      K.le.trans(1n, Bn.Pow(p), Nat.add(Bn.Pow(p), Bn.Pow(p)), pow.one(p), K.le.add(Bn.Pow(p), Bn.Pow(p)))
+
 def State(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +us: Mm.Buffers) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Bool, la => L.Open.far(Some{N.Far.on{j, la}}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, 0n, w0, N.Alone(c, None{}), us)))
 
@@ -101,7 +110,7 @@ def state.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +
   +ld: N.Loaded(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, us)) -> State(g, fx, s, b, e, k, w0, c, us):
   match t:
     case Tuple{+j, Tuple{+la, +task}}:
-      (j, (la, Cp.open(j, la, g, fx, s, b, e, Bn.Pow(k), w0, c, m, x, us, sm, sp, pl, task, qu, rq, he, cal, w64, ld)))
+      (j, (la, Cp.open(j, la, g, fx, s, b, e, Bn.Pow(k), w0, c, m, x, us, sm, sp, pl, task, qu, rq, he, cal, w64, pow.one(k), ld)))
 
 # LEMMA
 def opened(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +y: S.Cpu, +e0: Mm.Buffers, +bs: Mm.Buffers, +zs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +md: U32, +sh: U32, +k1: U32, +d1: Mm.Buffer, +d2: Mm.Buffer, +d3: Mm.Buffer,
