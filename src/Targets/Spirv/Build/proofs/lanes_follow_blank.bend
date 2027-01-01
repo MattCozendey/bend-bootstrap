@@ -2,7 +2,7 @@
 # ============================================
 #
 # For Tail.law of ./lanes_follow_way.bend. Behind the last round the model finds its pages by what the turn does on the buffers before they come (Blind of ../../Machine/proofs/host/sure.bend). LEMMA up: a turn that asks and does not
-# read the word 34 asks with the pages too.
+# read the word 34 asks with the pages too. LEMMA down: a turn that looks, and that does not read the word with the pages, asks before they come.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -21,6 +21,7 @@ import ../../Machine/proofs/together_marks.bend as Mz
 import ../../Machine/proofs/touched_there.bend as Th
 import ../../Machine/proofs/loose_same.bend as Lo2
 import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/shorter_same.bend as Sh2
 import ../../Machine/proofs/like_same.bend as Sa
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/model.bend as Md
@@ -230,3 +231,35 @@ def up.run(s: Maybe<&2, Me.St>, +us: Tr.Vs(), +two: Nat, +m: Mm.Buffers, +g: Nat
 # LEMMA
 def up(+us: Tr.Vs(), +two: Nat, +m: Mm.Buffers, +g: Nat, +most: U32, +p: U32, +q: U32, +bg: Lo.Big(m), +l: Yes(U32.is_le(p, q)), +pm: F.Pages(m, 1, p), +h: Fh.Hatted(two, m, Su.Given(m, g, most), q), +n: Off(Ls.Touches.pages(Su.Turn.touches(us, m))), +a: Yes(Su.Asks(us, m))) -> Yes(Su.Asks(us, Su.Given(m, g, most))):
   up.run(Me.Code.run(Ma.Turn(), 0, 0, 0, us, m), us, two, m, g, most, p, q, bg, l, pm, h, n, {==}, a)
+
+# The other way
+# -------------
+
+def if.mk(s: Bool, +w: Bool, +b: U32, +i: U32, +two: Nat, +m: Mm.Buffers, +g: Nat, +most: U32, +p: U32, +q: U32, +es: {Ls.Touch.pages(T.Touch{w, b, i}) == s : Bool}, +bg: Lo.Big(m), +l: Yes(U32.is_le(p, q)), +pm: F.Pages(m, 1, p), +h: Fh.Hatted(two, m, Su.Given(m, g, most), q)) -> Sh2.If(s, Lo2.One(w, b, i, m, Su.Given(m, g, most))):
+  match s:
+    case True{}:
+      Unit{}
+    case False{}:
+      one(U32.is_eq(b, 0), U32.is_eq(b, 1), w, b, i, two, m, g, most, p, q, {==}, {==}, bg, l, pm, h, es)
+
+def agree.all(ts: T.Touches(), +two: Nat, +m: Mm.Buffers, +g: Nat, +most: U32, +p: U32, +q: U32, +bg: Lo.Big(m), +l: Yes(U32.is_le(p, q)), +pm: F.Pages(m, 1, p), +h: Fh.Hatted(two, m, Su.Given(m, g, most), q)) -> Sh2.Agree(ts, m, Su.Given(m, g, most)):
+  match ts:
+    case Nil{}:
+      Unit{}
+    case Con{T.Touch{+w, +b, +i}, +rest}:
+      (if.mk(Ls.Touch.pages(T.Touch{w, b, i}), w, b, i, two, m, g, most, p, q, {==}, bg, l, pm, h), agree.all(rest, two, m, g, most, p, q, bg, l, pm, h))
+
+def blind.of(a: Bool, b: Bool, n: Off(a), h: Yes(a || b)) -> Yes(b && Bool.not(a)):
+  match a b:
+    case True{} _:
+      K.ft(Yes(b && False{}), n)
+    case False{} True{}:
+      {==}
+    case False{} False{}:
+      h
+
+# LEMMA
+def down(+us: Tr.Vs(), +two: Nat, +m: Mm.Buffers, +g: Nat, +most: U32, +p: U32, +q: U32, +bg: Lo.Big(m), +l: Yes(U32.is_le(p, q)), +pm: F.Pages(m, 1, p), +h: Fh.Hatted(two, m, Su.Given(m, g, most), q), +lk: Yes(Su.Looks(us, m)), +n: Off(Ls.Touches.pages(Su.Turn.touches(us, Su.Given(m, g, most))))) -> Yes(Su.Blind(us, m)):
+  +ts = Su.Turn.touches(us, m)
+  +r = {Sh2.code(Ma.Turn(), 0, 0, 0, us, ts, m, Su.Given(m, g, most), n, Tl.subs.all(ts), agree.all(ts, two, m, g, most, p, q, bg, l, pm, h)) : Sh2.Out(ts, ts, Me.Code.run(Ma.Turn(), 0, 0, 0, us, m), Me.Code.run(Ma.Turn(), 0, 0, 0, us, Su.Given(m, g, most)))}
+  blind.of(Ls.Touches.pages(ts), Su.Asks(us, m), K.p2.fst(Sh2.Calm(ts), Lo2.Alt({Me.Code.run(Ma.Turn(), 0, 0, 0, us, m) == None{} : Maybe<&2, Me.St>}, Sh2.Both(ts, Me.Code.run(Ma.Turn(), 0, 0, 0, us, m), Me.Code.run(Ma.Turn(), 0, 0, 0, us, Su.Given(m, g, most)))), r), lk)
