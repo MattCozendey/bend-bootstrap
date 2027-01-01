@@ -1,7 +1,7 @@
 GAPS OF TURNS: Turns.law (lanes_turns.bend), the text of Ways.order.law (lanes_turns_order.bend), and Ends.law of lanes_inside_stay.bend (the end of each walk)
 =================================================================================================================================================
 
-THE WHOLE LAW: lanes_turns_whole.bend, LEMMA turns(follows, order, frames, land, forks, clear, cend, whole, wend, quit, cut, flat) -> Turns.new.law(), 4704 found, 0 refused. The texts of gaps 2 and 5 stand there as defs, so they are well said.
+THE WHOLE LAW: lanes_turns_whole.bend, LEMMA turns(follows, order, frames, land, forks, clear, cend, whole, wend, quit, cut, flat, apart) -> Turns.new.law(), 4710 found, 0 refused. The texts of gaps 2 and 5 stand there as defs, so they are well said.
 For Ends.law there is no such file yet (lanes_ends_whole.bend comes next): its gaps 6 and 7 are read, not judged.
 TRUE and WHY below are by reading, if nothing else is said. I ran no concrete program.
 
@@ -61,7 +61,7 @@ LAW     Ends.law of lanes_inside_stay.bend (Start.stops)
 TEXT    lanes_most_turns.bend, Stops: the step of N.Within.go in place of St.Step, so Stops takes waits, l and g, and the key of a state has one word more, for waits.
 WHY     main has accepted it (Since without Passes). With St.Step a walk goes on through the calls behind c, and f that calls f has no end.
 TRUE    a walk in c has at most Bound(x, n) turns. Between two turns there is at most one answer to a question, and each other answer gives more pages (Break.grown), which are fewer than 65536.
-        OPEN: Kept.next.law can also give Mt.Near, and then there is no way and no bound. Somebody must say that a lane in the state is not Near for some number of pages. I look for it when I write the file.
+        Kept.next.law can also give Mt.Near, and then there is no way. near.at of lanes_inside_goes.bend shows that a lane in the state is not Near, from Right, Means and Low, and Told has these.
 MAKERS  me, with its users (lanes_inside_*, lanes_halt_*, lanes_call_law, lanes_lane, lanes_most_*, lanes_null_kept).
 
 NUMBER 23, what I show in Nx.Next.law
@@ -71,7 +71,7 @@ NUMBER 23, what I show in Nx.Next.law
   Frees of the turn that gives up, asked before: follows from Touches.may(q, ..) in Ahead when q shuts the noted words, so with q = Behind.
 
 PREMISES
-OTHER   Hm.Follows.law (WALKS).  Ot.Ways.order.law (ORDER, older).  Whole.next.law and Whole.end.law: for Native again_law.bend (WATCHED), the way of the machine is mine.
+OTHER   Hm.Follows.law (WALKS).  Apart.law: Known and Apart of number 12 (X2).  Ot.Ways.order.law (ORDER, older).  Whole.next.law and Whole.end.law: for Native again_law.bend (WATCHED), the way of the machine is mine.
 MINE    Frames.law (from GAP 3, with lanes_wider_noted.bend), Land.law, Forks.law, Clear.next.law, Clear.end.law, Quit.law, Cut.law, Flat.law (from GAP 5), Host.law.
         Tried to break them by reading: no words, no frames, nothing watched; an empty schedule; the first lane (Cut and Flat ask for l > 0); a helper whose first turn gives up (the way is empty then, and Ends allows it); the second module (that is GAP 1).
 
