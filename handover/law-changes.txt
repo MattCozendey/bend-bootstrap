@@ -885,6 +885,11 @@ X13 THE PROGRAM CHANGES, one word (Top in src/Targets/Spirv/Machine/group.bend),
            f) Bs.Watched: the word that the first pass leaves is the number of its mode.
            g) Ca.Stays, so Ca.Next.law (open): MORE IS ASKED. A turn that stays in the call leaves the word of the cap as it was. Who gives it: the turns of the first module, where only Watch.most loads it, and no turn stores it. OPEN.
               `at` of lanes_solo_next.bend takes B.Spare.at for the buffers behind the turn (sq).
+           h) THE RULE OF A LANE (Gv9.rule of src/Compiler/Runtime/proofs/wide_seen.bend, with Wd of src/Targets/Spirv/Build/proofs/kept_here.bend): MORE IS SAID of each run from a call to the next one, so of Kr.Rule too.
+              old  a run may load and store each word of the watched frames
+              new  it may load each, and store each but the last one (w+959 in the numbers of the collector, the word of the cap)
+              Who gives it: the collector as it was; only its keep.exp (seen_col/plain_lane_code.bend, seen_far/plain_lane_code.bend) reads this word. Ck.Rule itself is as before: the word is in its seen words, and in its shut ones.
+              LEMMA stays of lanes_cap_stays.bend: so a turn of such a walk leaves the word as it was. That is the fact that g) asks.
     Ro.Kept of lanes_real_offer.bend is 0 now (mode many), and so are the images of lanes_arrives_real.bend (mode new). lanes_home_real.bend has 24 (mode off).
 X14 N.Unread of lanes_now.bend (proofs only; part of the state, nothing in frozen/): MORE IS SAID.
     new  when an answer of the host waits for the program, no other question is there (N.Unasked): the status is 0, or that of the walk
