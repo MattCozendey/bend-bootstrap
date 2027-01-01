@@ -10,6 +10,7 @@ import Base
 import ./lanes_behind_ends.bend as Bq
 import ../../Shader/proofs/code.bend as C
 import ./lanes_lane_call.bend as Lc
+import ./lanes_grows.bend as Gg9
 import ./lanes_lane_named.bend as Lnm
 import ./lanes_lane_quiet.bend as Lq
 import ./lanes_lane.bend as Lx
@@ -64,7 +65,7 @@ def self.step(+i: N.Far, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffer
 def self(+h: Lx.Here, +z: Me.St, +cs: S.Cells, +b: S.All, +i: N.Far, +w: Me.St, +v: Mm.Buffers, op: Lnm.Called.open(h, z, cs, b, i, w)) -> Skd.Turned(Some{cs}, Some{cs}, h, v):
   match op:
     case Tuple{Tuple{_, Tuple{o, _}}, _}:
-      Inr{(Nil{}, (Nil{}, self.step(i, Lx.Here.t(h), Lx.Here.l(h), Lx.Here.w0(h), b, C.St.bs(w), cs, o)))}
+      Inr{(Nil{}, (Nil{}, (self.step(i, Lx.Here.t(h), Lx.Here.l(h), Lx.Here.w0(h), b, C.St.bs(w), cs, o), Gg9.grows.same(h, cs))))}
 
 # LEMMA. u: what the lane would save at z if nothing more came, w: what it saves now. ds, b: the cells and the tasks of u, es, b2, i: those of w
 def after(+c: Shx.Code, +h: Lx.Here, +z: Me.St, +z1: Me.St, +u: Me.St, +w: Me.St, +ds: S.Cells, +es: S.Cells, +b: S.All, +b2: S.All, +i: N.Far, +bd: Lc.Bound(h), me: N.Means(Lx.Here.t(h), b2), +v: Lnm.Called.vars(c, h, z1), +r: Lnm.Called.runs(h, z1, w), +op: Lnm.Called.open(h, z1, es, b2, i, w),

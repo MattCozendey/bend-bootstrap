@@ -19,6 +19,7 @@ import ./lanes_grown.bend as Gw
 import ./lanes_grown_next.bend as Gn
 import ./lanes_holds.bend as H
 import ./lanes_inside_law.bend as I
+import ./lanes_grows.bend as Gg
 import ./lanes_joins_opens_off.bend as Of
 import ./lanes_rest.bend as Re
 import ./lanes_joins_opens_on.bend as On
@@ -84,8 +85,8 @@ def fine(+g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +d: 
 
 def front.of(+h: L.Here, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +w: Mm.Buffers, +le: Gc.Le(1n+L.Here.l(h), 64n), f: St.Fine(Some{S.Cells{m, shown, notes, ss}}, N.Prog.layout(Sk.Prog(h))), sp: Op.Cells(Sk.Prog(h), q, ck, L.Here.l(h), s, s2, m, shown, notes, ss, w)) -> Be2.Front(h, S.Cells{m, shown, notes, ss}, Js.Now(m, shown, notes, ss, L.Here.l(h), s2)):
   match f sp:
-    case Tuple{f, Tuple{od, fw}} Tuple{of, Tuple{Tuple{sa, _}, Tuple{f2, _}}}:
-      ((Nil{}, Js.cells(N.Prog.layout(Sk.Prog(h)), m, shown, notes, ss, L.Here.l(h), s, s2, le, of, sa, f, f2, od, fw)), ((s2, Nx.put.of(ss, L.Here.l(h), s2, Tk.eq.self(L.Here.l(h)))), {==}))
+    case Tuple{f, Tuple{od, fw}} Tuple{+of, Tuple{Tuple{+sa, +sh}, Tuple{f2, _}}}:
+      ((Nil{}, Js.cells(N.Prog.layout(Sk.Prog(h)), m, shown, notes, ss, L.Here.l(h), s, s2, le, of, sa, f, f2, od, fw)), ((s2, Nx.put.of(ss, L.Here.l(h), s2, Tk.eq.self(L.Here.l(h)))), ({==}, Gg.grow(h, q, ck, m, shown, notes, ss, s, s2, of, (sa, sh)))))
 
 def count(+g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a0: S.All, +j0: N.Far, +b0: Mm.Buffers, +i: N.Far, +u: Mm.Buffers, +w: Mm.Buffers, +xs: St.Ts(), +ys: St.Ts(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es(), +z: Me.St,
   +bg: {S.Call.is_own(own, e) == False{} : Bool}, +h8: Gc.Le(List.length(&2, S.Entry, es), 8n), gr: Gw.Grown(N.Turn{g, q, s0, r, e0, wd}, l, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), We.Left(most, Nc.Far.next(l, i)), w), g2: Gw.Grown(N.Turn{g, q, s0, r, e0, wd}, l, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), We.Left(most, Nc.Far.next(l, i)), w),

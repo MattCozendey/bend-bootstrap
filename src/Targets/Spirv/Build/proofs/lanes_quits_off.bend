@@ -18,6 +18,7 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/areas_then.bend as T
 import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/slot_view.bend as Sw
+import ./lanes_sees.bend as Se
 import ./lanes_state.bend as S
 import ./lanes_holds.bend as H
 import ./lanes_now.bend as N
@@ -201,13 +202,25 @@ def stepped(+g: N.Prog, +j: Nat, +a: S.All, +ps: Wi.Ps(), +id: Nat, +es: Es(), +
 def Gives(+i: N.Far, +t0: N.Turn, +g: N.Prog, +j: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(L.Open.off.far(Some{i}, t0, 1n+j, w0, S.All{Q.Aft(t, xs, ys), ss, ck}, w), Qw.Left(N.Prog.two(g), id, S.Tasks.wants(Gu.Now(t, xs, ys)), u, w))
 
-def join(off: Ro.Off.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +cx: Ss.Call, +es: Es(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd,
+# the cells behind it. rs: the records that it wrote
+def Cells(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +cs: S.Cells, +ds: S.Cells) -> Data:
+  Gc.And(Re.Cells.step(N.Prog.layout(g), l, rs, Nil{}, cs, ds), {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>})
+
+def cells(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, h: Re.Step(g, l, rs, ls, Nil{}, S.Cells{m, shown, notes, sl}, Ro2.Now(rs, S.Cells{m, shown, notes, sl}, l, s, e, nx), u, w)) -> Cells(g, l, rs, S.Cells{m, shown, notes, sl}, Ro2.Now(rs, S.Cells{m, shown, notes, sl}, l, s, e, nx)):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{+st, _}}}:
+      (st, {==})
+
+def Gives.with(+i: N.Far, +t0: N.Turn, +g: N.Prog, +j: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +w: Mm.Buffers, +rs: Re.Recs(), +cs: S.Cells, +ds: S.Cells) -> Data:
+  Gc.And(Lc.Off.with(Some{i}, t0, 1n+j, w0, S.All{Q.Aft(t, xs, ys), ss, ck}, w, ds), Gc.And(Qw.Left(N.Prog.two(g), id, S.Tasks.wants(Gu.Now(t, xs, ys)), u, w), Cells(g, 1n+j, rs, cs, ds)))
+
+def join.with(off: Ro.Off.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +cx: Ss.Call, +es: Es(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd,
   +vu: Mm.Buffers, +u: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +xv: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +p: U32, +k: U32, +c: U32, +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}),
   +ri: Qc.Right(1n+j, ps, sl), ev: Env(g, j, r, wd, w0, u), go: Goes(g, j, sl, s, e, nx, vu, u, e0), tk: Qu.Took(g, 1n+j, S.Cells{m, shown, notes, sl}, ps, id, es, N.Other(r), u, us, ds, v, xv, y, w),
   +ha: Has(g, S.All{Qr.Bef(Con{t, xs}, id, o, fs, 1n+j, S.Point.call{cx}, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u),
   +bf: Fs.But.off(Some{i}, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{Qr.Bef(Con{t, xs}, id, o, fs, 1n+j, S.Point.call{cx}, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u, p, k, c),
   +la: Re.Own.lane(N.Turn{g, q, s0, r, e0, wd}, g, e0, 2n+j, Qr.Bef(Con{t, xs}, id, o, fs, 1n+j, S.Point.call{cx}, es, ys), S.Said.ids(ss), S.Cells{m, shown, notes, sl}, u, p, k, c, j)) ->
-    Gives(i, N.Turn{g, q, s0, r, e0, wd}, g, j, w0, t, xs, ys, id, ss, ck, u, w):
+    Gives.with(i, N.Turn{g, q, s0, r, e0, wd}, g, j, w0, t, xs, ys, id, ss, ck, u, w, Qr.Recs(id, es, N.Other(r), w), S.Cells{m, shown, notes, sl}, Ro2.Now(Qr.Recs(id, es, N.Other(r), w), S.Cells{m, shown, notes, sl}, 1n+j, s, e, nx)):
   match ev go tk:
     case Tuple{Tuple{+hw, Tuple{+h0, Tuple{+hr, +hl}}}, Tuple{Tuple{+ro, +sm}, Tuple{+ws, +wh}}} Tuple{Tuple{+of, Tuple{+en, +ho}}, Tuple{+had, Tuple{+vw, Tuple{+ec, +ep}}}} Tuple{Tuple{+tu, Tuple{+lf, Tuple{Tuple{+kp, +kb}, +th}}}, Tuple{+bt, Tuple{+ds1, +vd}}}:
       +two = N.Prog.two(g)
@@ -230,14 +243,28 @@ def join(off: Ro.Off.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0
       +oa = {Lo.fst(S.All.once(a), N.Noted(N.Numbers(a), notes), on) : S.All.once(a)}
       +no = {Lo.snd(S.All.once(a), N.Noted(N.Numbers(a), notes), on) : N.Noted(N.Numbers(a), notes)}
       +fr = {cells.of(g, a, cs, u, ha) : Gc.And(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs))}
-      (Q.quits.off(Some{i}, g, q, s0, r, e0, wd, j, w0, t, xs, ys, id, o, fs, pt, es, ss, ck, Ro2.Now(rs, cs, l, s, e, nx), w, p, k, c, oa, ob, hr, Qr.back(b, w, id, hb, Qon.said(l, two, y, w, id, U32.add(2, J.Other(b)), 3, vy, Qon.last(Sw2.Calm(two), v, y, two, id, es, b, lf))),
+      (Q.quits.off.with(Some{i}, g, q, s0, r, e0, wd, j, w0, t, xs, ys, id, o, fs, pt, es, ss, ck, Ro2.Now(rs, cs, l, s, e, nx), w, p, k, c, oa, ob, hr, Qr.back(b, w, id, hb, Qon.said(l, two, y, w, id, U32.add(2, J.Other(b)), 3, vy, Qon.last(Sw2.Calm(two), v, y, two, id, es, b, lf))),
           Qsl.other(g, ps, j, rs, m, shown, notes, sl, s, e, nx, N.Turn{g, q, s0, r, e0, wd}, 2n+j, e0, id, es, b, Qr.Bef(zs, id, o, fs, l, pt, es, ys), S.Said.ids(ss), u, ds, w, vu, v, y, p, k, c, en, sm, vw, vd, vy, th, lf, bt, ep, had, lq, la),
           rested(off, i, g, q, s0, r, e0, wd, j, w0, a, rs, m, shown, notes, sl, s, e, nx, u, w, vu, cx, p, k, c, hw, h0, hr, of, en, vw, ec, sz, mv, ha, st, bf)),
-        Qg2.left(g, l, ps, rs, S.Tasks.wants(Gu.Now(t, xs, ys)), m, shown, notes, sl, es, id, b, u, v, y, w, hb, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), Lo.snd(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), wh,
+        (Qg2.left(g, l, ps, rs, S.Tasks.wants(Gu.Now(t, xs, ys)), m, shown, notes, sl, es, id, b, u, v, y, w, hb, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), Lo.snd(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), wh,
           Qb.noted.wants(Qr.Bef(zs, id, o, fs, l, pt, es, ys), ss, ck, S.Entries.ids(es), notes, Qb.own.wants(zs, id, o, fs, l, pt, es, ys), no), Qb.left.noted(t, xs, id, o, fs, l, pt, es, ys, ss, ck, notes, no), ro,
           Qg2.losts(S.Tasks.wants(Gu.Now(t, xs, ys)), g, l, ps, m, shown, notes, sl, u, ds, v, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr),
             Hd.parts(g, m, shown, notes, sl, u, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), Lo.snd(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr)), ri, ds1,
-            Tk.same.one(v, ds, Tk.shared.at(v, ds, Ln.Start(l, two), Sl.Slice.size(two), vd)), Qb.left.noted(t, xs, id, o, fs, l, pt, es, ys, ss, ck, notes, no)), Tk.same.one(y, w, Tk.shared.at(y, w, Ln.Start(l, two), Sl.Slice.size(two), vy)), lf, kp, th))
+            Tk.same.one(v, ds, Tk.shared.at(v, ds, Ln.Start(l, two), Sl.Slice.size(two), vd)), Qb.left.noted(t, xs, id, o, fs, l, pt, es, ys, ss, ck, notes, no)), Tk.same.one(y, w, Tk.shared.at(y, w, Ln.Start(l, two), Sl.Slice.size(two), vy)), lf, kp, th), cells(g, l, rs, Qz.Links(), m, shown, notes, sl, s, e, nx, u, w, st)))
+
+def forget(+i: N.Far, +t0: N.Turn, +g: N.Prog, +j: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +w: Mm.Buffers, +rs: Re.Recs(), +cs: S.Cells, +ds: S.Cells, h: Gives.with(i, t0, g, j, w0, t, xs, ys, id, ss, ck, u, w, rs, cs, ds)) -> Gives(i, t0, g, j, w0, t, xs, ys, id, ss, ck, u, w):
+  match t0 h:
+    case N.Turn{_, _, _, _, _, _} Tuple{+o, Tuple{+x, _}}:
+      ((ds, o), x)
+
+def join(off: Ro.Off.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +t: S.Task, +xs: Tasks(), +ys: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +cx: Ss.Call, +es: Es(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd,
+  +vu: Mm.Buffers, +u: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +xv: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +p: U32, +k: U32, +c: U32, +ob: S.All.once(S.All{Q.Aft(t, xs, ys), ss, ck}),
+  +ri: Qc.Right(1n+j, ps, sl), ev: Env(g, j, r, wd, w0, u), go: Goes(g, j, sl, s, e, nx, vu, u, e0), tk: Qu.Took(g, 1n+j, S.Cells{m, shown, notes, sl}, ps, id, es, N.Other(r), u, us, ds, v, xv, y, w),
+  +ha: Has(g, S.All{Qr.Bef(Con{t, xs}, id, o, fs, 1n+j, S.Point.call{cx}, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u),
+  +bf: Fs.But.off(Some{i}, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{Qr.Bef(Con{t, xs}, id, o, fs, 1n+j, S.Point.call{cx}, es, ys), ss, ck}, S.Cells{m, shown, notes, sl}, u, p, k, c),
+  +la: Re.Own.lane(N.Turn{g, q, s0, r, e0, wd}, g, e0, 2n+j, Qr.Bef(Con{t, xs}, id, o, fs, 1n+j, S.Point.call{cx}, es, ys), S.Said.ids(ss), S.Cells{m, shown, notes, sl}, u, p, k, c, j)) ->
+    Gives(i, N.Turn{g, q, s0, r, e0, wd}, g, j, w0, t, xs, ys, id, ss, ck, u, w):
+  forget(i, N.Turn{g, q, s0, r, e0, wd}, g, j, w0, t, xs, ys, id, ss, ck, u, w, Qr.Recs(id, es, N.Other(r), w), S.Cells{m, shown, notes, sl}, Ro2.Now(Qr.Recs(id, es, N.Other(r), w), S.Cells{m, shown, notes, sl}, 1n+j, s, e, nx), join.with(off, ps, i, g, q, s0, r, e0, wd, j, w0, t, xs, ys, id, o, fs, cx, es, ss, ck, m, shown, notes, sl, s, e, nx, vu, u, us, ds, v, xv, y, w, p, k, c, ob, ri, ev, go, tk, ha, bf, la))
 
 # The task of the lane
 # --------------------

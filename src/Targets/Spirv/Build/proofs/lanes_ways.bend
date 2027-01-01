@@ -32,6 +32,7 @@ import ../../Link/proofs/ruled_ins_walk.bend as Wr
 import ../../Link/proofs/lane_start.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lane_twice.bend as Tw
 import ./lanes_block.bend as Bl
 import ./lanes_quits.bend as Qt
 import ./lanes_track.bend as Tr
@@ -147,14 +148,14 @@ def Fns.has(fns: List<&2, Nt.Fn>, +f: Nt.Fn) -> Bool:
     case Con{g, rest}:
       Nt.Fn.is_eq(g, f) || Fns.has(rest, f)
 
-# The function f with the words us goes on with others, m of them, and then comes to e at once. None of these is one of fns, or it comes right behind the function that collects: that one goes back to the function that asked for room
+# The function f with the words us goes on with others, m of them, and then comes to e at once. None of these is one of fns, or it comes right behind the function that collects, which goes back to the function that asked for room (Tw.Asked). That one has a word at least, that of its frame
 def Alone.run(m: Nat, +fns: List<&2, Nt.Fn>, +fs: P.Fs(), +n: Nat, +f: Nt.Fn, +us: Bl.Words(), +s: Nt.State, +e: Nt.Res) -> Data:
   match m:
     case 0n:
       Hp.Ex(Nt.Ins, c => Gc.And({Wk.Code(f, us, fs) == Some{c} : Maybe<&2, Nt.Ins>}, {Ho.run(n, c, us, s, fs) == e : Nt.Res}))
     case 1n+m0:
       Hp.Ex(Nt.Ins, c => Hp.Ex(Nat, j => Hp.Ex(Nt.Fn, g => Hp.Ex(Bl.Words(), ws => Hp.Ex(Nt.State, t => Gc.And({Wk.Code(f, us, fs) == Some{c} : Maybe<&2, Nt.Ins>}, Gc.And({Ho.run(n, c, us, s, fs) == Ho.tail(j, g, ws, t) : Nt.Res},
-        Gc.And(Gc.Alt({Fns.has(fns, g) == False{} : Bool}, {f == Nt.Fn.rt{Sl.Rt.collect(Nat.sub(List.length(&2, Nt.Wd, us), 2n))} : Nt.Fn}), Alone.run(m0, fns, fs, j, g, ws, t, e)))))))))
+        Gc.And(Gc.Alt({Fns.has(fns, g) == False{} : Bool}, Hp.Ex(Nt.Wd, v => Hp.Ex(Bl.Words(), vs => Hp.Ex(Nt.Wd, w => Tw.Asked(fs, f, Con{v, vs}, w, us, g))))), Alone.run(m0, fns, fs, j, g, ws, t, e)))))))))
 
 # the end of the last function before the aim
 def Aim.goal(a: Wk.Aim) -> Nt.Res:
