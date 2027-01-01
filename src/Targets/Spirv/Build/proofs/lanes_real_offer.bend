@@ -949,7 +949,7 @@ def olds() -> Yes(Olds(60n)):
 
 # the first lane, and what the lanes from 1 on have
 def others() -> N.Others.now(Turn(), 4n, All(), Tasks(), Cs(), Bs(), 1, 2, 3):
-  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, ((((Inr{((0, ({==}, Inl{{==}})), (0, ({==}, Inl{{==}})))}, Unit{}), (Inl{({==}, {==})}, (Inl{({==}, {==})}, Unit{}))), (Unit{}, (Inr{({==}, {==})}, Unit{}))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
+  (((cells(), (places(), Se.spots.told(Con{Se.Bottom(), List.append(&2, Gc.Spot, Shown(), Notes())}, Nums(), Marks(), Mem(), V(0n), Bs(), {==}, memory(0n)))), (((({==}, {==}), (({==}, {==}), Unit{})), ({==}, ({==}, Unit{}))), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((Inl{root.task()}, (Inl{help.task()}, Unit{})), (Unit{}, ((((Inr{((0, ({==}, Inl{{==}})), (0, ({==}, Inl{{==}})))}, Unit{}), (Inl{({==}, {==})}, (Inl{({==}, {==})}, Unit{}))), (Unit{}, ((Inr{({==}, {==})}, Unit{}), (Inl{({==}, {==})}, Unit{})))), (Inl{reads(488, 0, {==})}, lanes(60n, olds()))))))
 
 def board.word(+l: Nat, +x: S.Board, +v: Yes(Slice(l)), e: Yes(Is(U32.add(Start(l), 493), S.Board.word(x, 1)))) -> N.Lane.link(Bs(), 8n, l, 109, S.Board.word(x, 1)):
   (V(l), (view(l, v), at(l, 493, S.Board.word(x, 1), v, {==}, e)))

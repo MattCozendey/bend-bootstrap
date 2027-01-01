@@ -1228,6 +1228,21 @@ def Flags.now(ids: List<&2, Nat>, +lefts: List<&2, Nat>, +bs: Mm.Buffers) -> Dat
     case Con{+id, rest}:
       Gc.And(Gc.Alt(S.Yes(S.Nats.has(lefts, id)), Gc.And(S.Note.is(bs, id, 6, 0), S.Note.is(bs, id, 7, 0))), Flags.now(rest, lefts, bs))
 
+# Who works for an offer has not said yet what comes of it, and nobody did before: the words 2 and 3 of its record are 0. So are they when nobody works for it and it can still be taken. Else the offer was given away in this dispatch, and
+# its lane, which has not had its turn, will see so; or a lane said it just now, and has still to write the other half
+def Fresh.one(t: Turn, +o: Nat, +owns: List<&2, Nat>, +bs: Mm.Buffers, +id: Nat) -> Data:
+  match t:
+    case Turn{+g, +q, +s, +r, +e, +w}:
+      Gc.Alt(Gc.And(S.Note.is(bs, id, 2, 0), S.Note.is(bs, id, 3, 0)), Gc.Alt(Gc.And(S.Yes(Bool.not(S.Nats.has(owns, id))), Taken(Turn{g, q, s, r, e, w}, o, bs, id)),
+        Hp.Ex(U32, i => Hp.Ex(U32, x => Gc.And(Gc.Alt({i == 2 : U32}, {i == 3 : U32}), Echo.waits(bs, Prog.two(g), e, 0n, id, i, x))))))
+
+def Fresh.now(ids: List<&2, Nat>, +t: Turn, +o: Nat, +owns: List<&2, Nat>, +bs: Mm.Buffers) -> Data:
+  match ids:
+    case Nil{}:
+      Unit
+    case Con{+id, rest}:
+      Gc.And(Fresh.one(t, o, owns, bs, id), Fresh.now(rest, t, o, owns, bs))
+
 # u is one of ts
 def Task.in(ts: List<&2, S.Task>, +u: S.Task) -> Data:
   match ts:
@@ -1540,7 +1555,8 @@ def Others.now.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +a: S.All, +us: List<&2
     case Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(Gc.And(Gc.And(S.Cells.fine(Prog.layout(g), cs), Gc.And(Cells.real(Prog.layout(g), bs, cs), Se.Cells.told(Prog.nums(g), Prog.marks(g), bs, cs))), Gc.And(Gc.And(Spaces.order(Cells.lanes(cs), Prog.layout(g)), Spaces.few(Cells.lanes(cs))), S.All.once(a))), Gc.And(Tasks.now.far(i, us, Turn{g, q, s, r, e, w}, o, S.Said.ids(All.said(a)), cs, bs), Gc.And(Saids.now(All.said(a), Turn{g, q, s, r, e, w}, o, cs, bs),
         Gc.And(Gc.And(Gc.And(Records.quiet(S.Tasks.wants(All.tasks(a)), S.Said.ids(All.said(a)), bs), Noted(Numbers(a), Cells.notes(cs))), Gc.And(Opens.now(Tasks.open(All.tasks(a)), Turn{g, q, s, r, e, w}, o, List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), S.Said.ids(All.said(a))), bs),
-            Flags.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Tasks.lefts(All.tasks(a)), bs))),
+            Gc.And(Flags.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Tasks.lefts(All.tasks(a)), bs),
+              Fresh.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Turn{g, q, s, r, e, w}, o, S.Tasks.owns(All.tasks(a)), bs)))),
           Gc.And(Echo.now(Turn{g, q, s, r, e, w}, o, Prog.two(g), bs, bs, Cells.notes(cs), All.tasks(a), S.Said.ids(All.said(a))), Lanes.now(Nat.sub(Lanes.most(), 1n), Turn{g, q, s, r, e, w}, g, e, o, All.tasks(a), S.Said.ids(All.said(a)), cs, bs, p, k, c))))))
 
 def Others.now(t: Turn, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:

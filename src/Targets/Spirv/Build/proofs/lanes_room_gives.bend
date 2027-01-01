@@ -48,7 +48,7 @@ def but(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd
 # LEMMA: for each change of the task of the lane that Less allows
 def gives(rule: Al.Rest.law(), +i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +ts: Re.Tasks(), +us: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +w0: Nat, +p: U32, +k: U32, +c: U32,
   +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +lay: Gc.Layout.fine(N.Prog.layout(g)), +ws: Gc.Le(S.Watch.words(), Rt.Layout.start(N.Prog.layout(g))), +hk: Rs.Some.call(ck), up: E.Ends.up(u, w),
-  mv: Rr2.Moves(g, l, rs, ls, S.All{ts, ss, ck}, cs, s, e, nx, u, w), +body: L.Body.far(i, N.Turn{g, q, s0, r, e0, wd}, l, S.All{ts, ss, ck}, cs, u, G.Mode.many(), p, k, c), reads: Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, S.All{ts, ss, ck}, cs, u, G.Mode.many(), p, k, c),
+  mv: Rr2.Moves(g, l, rs, ls, S.All{ts, ss, ck}, cs, s, e, nx, u, w, N.Turn{g, q, s0, r, e0, wd}), +body: L.Body.far(i, N.Turn{g, q, s0, r, e0, wd}, l, S.All{ts, ss, ck}, cs, u, G.Mode.many(), p, k, c), reads: Al.Reads(N.Turn{g, q, s0, r, e0, wd}, l, w0, S.All{ts, ss, ck}, cs, u, G.Mode.many(), p, k, c),
   le: Fs.Less(ts, us, ss, ck, l, G.Mode.many()), ow: Fs.Tasks.own(us, i, l, N.Turn{g, q, s0, r, e0, wd}, S.Said.ids(ss), Ro2.Now(rs, cs, l, s, e, nx), w), so: Fs.Slot.own(l, N.Turn{g, q, s0, r, e0, wd}, S.All{us, ss, ck}, Ro2.Now(rs, cs, l, s, e, nx), w, p, k, c)) ->
     L.Open.on.far(i, N.Turn{g, q, s0, r, e0, wd}, l, w0, S.All{us, ss, ck}, w):
   +c2 = {Ro2.Now(rs, cs, l, s, e, nx) : S.Cells}

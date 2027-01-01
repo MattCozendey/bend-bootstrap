@@ -42,6 +42,22 @@ def Zeros(rs: Re.Recs(), +ids: Re.Nats()) -> Data:
     case Con{Re.Rec{id, +i, +x}, rest}:
       Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(i, 6) == False{} : Bool}, {U32.is_eq(i, 7) == False{} : Bool}), {x == 0 : U32})), Zeros(rest, ids))
 
+# when one of these halves is the half 2 or 3 of one of ids, it is 0, or after the turn the state knows why it is not (Fresh.one of ./lanes_now.bend)
+def Freshes(rs: Re.Recs(), +ids: Re.Nats(), +t: N.Turn, +o: Nat, +owns: Re.Nats(), +w: Mm.Buffers) -> Data:
+  match rs:
+    case Nil{}:
+      Unit
+    case Con{Re.Rec{+id, +i, +x}, rest}:
+      Gc.And(Gc.Alt({S.Nats.has(ids, id) == False{} : Bool}, Gc.Alt(Gc.And({U32.is_eq(i, 2) == False{} : Bool}, {U32.is_eq(i, 3) == False{} : Bool}), Gc.Alt({x == 0 : U32}, N.Fresh.one(t, o, owns, w, id)))), Freshes(rest, ids, t, o, owns, w))
+
+# the two things that the last clause on records asks of them
+def Marks(rs: Re.Recs(), +ids: Re.Nats(), +t: N.Turn, +o: Nat, +owns: Re.Nats(), +w: Mm.Buffers) -> Data:
+  match rs:
+    case Nil{}:
+      Unit
+    case Con{+x, +rest}:
+      Gc.And(Zeros(Con{x, rest}, ids), Freshes(Con{x, rest}, ids, t, o, owns, w))
+
 # each of ids is a record among the notes
 def Noted(ids: Re.Nats(), +cs: S.Cells) -> Data:
   match ids:
@@ -69,3 +85,9 @@ def Opens.law() -> Type:
 def Flags.law() -> Type:
   @+g: N.Prog -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
     @+ids: Re.Nats() -> @+lefts: Re.Nats() -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs) -> Noted(ids, cs2) -> Zeros(rs, ids) -> N.Flags.now(ids, lefts, u) -> N.Flags.now(ids, lefts, w)
+
+# LAW: fresh.law of ./lanes_rest_fresh.bend. The offers that have no result yet
+def Fresh.law() -> Type:
+  @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
+    @+ids: Re.Nats() -> @+owns: Re.Nats() -> @+o: Nat -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> S.Yes(U32.is_lt(r, 2)) -> Re.Links.boards(ls) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs) -> Noted(ids, cs2) -> Re.Echo.over(g, l, ls, u) ->
+      Freshes(rs, ids, N.Turn{g, q, s, r, e, wd}, o, owns, w) -> N.Fresh.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, u) -> N.Fresh.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, w)
