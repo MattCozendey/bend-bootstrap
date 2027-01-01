@@ -1,9 +1,7 @@
 import Base
-import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
-import ../../shared/word.bend as Wo
 import ../impl.bend as Ma
 import ./run.bend as R
 import ./fetch.bend as F
@@ -25,11 +23,6 @@ def new(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, 
     R.put(e0 => {e0 == Some{Me.St{[Bool.pick(U32, False{}, 0, run), left, pc, U32.add(pc, 4), fp, alt, sp, two, 4294967295, 49, e, pa, pb, d, x1, x2, y1, y2, a, U32.add(y2, U32.and(acc, x1)), 1, fp, ok, a, w, fs, fe, fm], m2}} : R.End()}, 0, Ma.K(16), Ma.Add(Ma.V(Ma.U()), Ma.V(Ma.YL())), Ma.Let(Ma.Acc(), Ma.K(4294967295), Ma.Let(Ma.Many.var(), Ma.K(1), Ma.End())), 49, 49, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 49, e, pa, pb, d, x1, x2, y1, y2, a, U32.add(y2, U32.and(acc, x1)), 0, fp, ok, a, w, fs, fe, fm], m, 16, U32.add(a, y1), m2, {==}, {==}, hw,
     R.set(e0 => {e0 == Some{Me.St{[Bool.pick(U32, False{}, 0, run), left, pc, U32.add(pc, 4), fp, alt, sp, two, 4294967295, 49, e, pa, pb, d, x1, x2, y1, y2, a, U32.add(y2, U32.and(acc, x1)), 1, fp, ok, a, w, fs, fe, fm], m2}} : R.End()}, Ma.Acc(), Ma.K(4294967295), Ma.Let(Ma.Many.var(), Ma.K(1), Ma.End()), 49, 49, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 49, e, pa, pb, d, x1, x2, y1, y2, a, U32.add(y2, U32.and(acc, x1)), 0, fp, ok, a, w, fs, fe, fm], m2, 4294967295, {==},
     R.set(e0 => {e0 == Some{Me.St{[Bool.pick(U32, False{}, 0, run), left, pc, U32.add(pc, 4), fp, alt, sp, two, 4294967295, 49, e, pa, pb, d, x1, x2, y1, y2, a, U32.add(y2, U32.and(acc, x1)), 1, fp, ok, a, w, fs, fe, fm], m2}} : R.End()}, Ma.Many.var(), Ma.K(1), Ma.End(), 49, 49, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, 4294967295, 49, e, pa, pb, d, x1, x2, y1, y2, a, U32.add(y2, U32.and(acc, x1)), 0, fp, ok, a, w, fs, fe, fm], m2, 1, {==}, {==}))))))))
-
-def move_two(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) ->
-  S.Does(50, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, False{}, U32.add(pc, 4), fp, alt, sp, acc, d, x1, x2, fp, 2, m):
-  +run => +left => +pa => +pb => +ok => +u => +w => +fs => +fe => +fm => (u, (w,
-    {==}))
 
 def arg(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers) ->
   S.Does(51, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, False{}, U32.add(pc, 4), fp, alt, sp, acc, d, x1, x2, alt, 1, m):

@@ -247,13 +247,6 @@ def size.nz(+e: Nat, g: Nat, +nz: {Nat.is_eq(g, 0n) == False{} : Bool}) -> {Nat.
       %Equal.sym(Nat, Nat.add(Q.times2(23n, e), 1n+p), 1n+Nat.add(Q.times2(23n, e), p), K.add.succ(Q.times2(23n, e), p)) : {Nat.is_eq(_, 0n) == False{} : Bool}
       {==}
 
-def num.abs.nz(+x: U32, +s: Bool, +e: Nat, +g: Nat, +h: Vi.Number<x, s, e, g>) -> {U32.is_eq(Vi.Abs(x), 0) == False{} : Bool}:
-  match h:
-    case Vi.Number{+sz, _, _, _, +all, +some, _, _, _, _}:
-      %Equal.sym(U32, x, Vi.X(s, Cl.Size(e, g)), sz) : {U32.is_eq(Vi.Abs(_), 0) == False{} : Bool}
-      %Equal.sym(U32, Vi.Abs(Vi.X(s, Cl.Size(e, g))), Gr.U(Cl.Size(e, g)), Vi.abs(s, Cl.Size(e, g), all)) : {U32.is_eq(_, 0) == False{} : Bool}
-      Equal.trans(Bool, U32.is_eq(Gr.U(Cl.Size(e, g)), 0), Nat.is_eq(Cl.Size(e, g), 0n), False{}, Nu.eq(Cl.Size(e, g), 0n, Nu.small(31n, Cl.Size(e, g), {==}, all), {==}), size.nz(e, g, some))
-
 def num.abs.nz2(+x: U32, +s: Bool, +e: Nat, +g: Nat, +sz: {x == Vi.X(s, Cl.Size(e, g)) : U32}, +all: Ne.Fits(31n, Cl.Size(e, g)), +some: {Nat.is_eq(g, 0n) == False{} : Bool}) -> {U32.is_eq(Vi.Abs(x), 0) == False{} : Bool}:
   %Equal.sym(U32, x, Vi.X(s, Cl.Size(e, g)), sz) : {U32.is_eq(Vi.Abs(_), 0) == False{} : Bool}
   %Equal.sym(U32, Vi.Abs(Vi.X(s, Cl.Size(e, g))), Gr.U(Cl.Size(e, g)), Vi.abs(s, Cl.Size(e, g), all)) : {U32.is_eq(_, 0) == False{} : Bool}
@@ -281,12 +274,6 @@ def or.one.l(b: U32) -> {U32.is_ne(U32.or(1, b), 0) == True{} : Bool}:
     case U32{WCon{_, +t}}:
       ne.odd(Word.or(31n, Word.zero(31n), t))
 
-def or.one.r(a: U32) -> {U32.is_ne(U32.or(a, 1), 0) == True{} : Bool}:
-  match a:
-    case U32{WCon{+b, +t}}:
-      %Equal.sym(Bool, Bool.or(b, True{}), True{}, K.or.t(b)) : {U32.is_ne(U32{WCon{_, Word.or(31n, t, Word.zero(31n))}}, 0) == True{} : Bool}
-      ne.odd(Word.or(31n, t, Word.zero(31n)))
-
 def or.zero.l(b: U32) -> {U32.or(0, b) == b : U32}:
   match b:
     case U32{+w}:
@@ -313,13 +300,6 @@ def bit.ne.zero(b: Bool, h: {U32.is_eq(Me.Bit(b), 0) == True{} : Bool}) -> {b ==
       K.ff({True{} == False{} : Bool}, h)
     case False{}:
       {==}
-
-def bit.eq.one(b: Bool, h: {U32.is_eq(Me.Bit(b), 0) == False{} : Bool}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.ft({False{} == True{} : Bool}, h)
 
 def or.eq.zero.b(b: Bool, +x: U32, h: {U32.is_ne(U32.or(Me.Bit(b), x), 0) == False{} : Bool}) -> K.P2({b == False{} : Bool}, {U32.is_ne(x, 0) == False{} : Bool}):
   match b:
@@ -1476,21 +1456,6 @@ def mul.le.l(a: Nat, +x: Nat, +y: Nat, +h: Li.Le(x, y)) -> Li.Le(Nat.mul(a, x), 
     case 1n++p:
       +ih = mul.le.l(p, x, y, h)
       Li.le([x, Nat.mul(p, x), y, Nat.mul(p, y)], [Li.Two{Li.E.v{0n}, Li.E.v{2n}}, Li.Two{Li.E.v{1n}, Li.E.v{3n}}], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}, (h, (ih, Unit{})), {==})
-
-def mul.le.r(a: Nat, b: Nat, +c: Nat, h: Li.Le(a, b)) -> Li.Le(Nat.mul(a, c), Nat.mul(b, c)):
-  match a b:
-    case 0n _:
-      K.le.of_zero(Nat.mul(b, c))
-    case 1n+_ 0n:
-      K.ff(Li.Le(Nat.mul(a, c), 0n), h)
-    case 1n++p 1n++q:
-      +ih = mul.le.r(p, q, c, h)
-      Li.le([c, Nat.mul(p, c), Nat.mul(q, c)], [Li.Two{Li.E.v{1n}, Li.E.v{2n}}], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, (ih, Unit{}), {==})
-
-def times2.le.cancel(+k: Nat, +a: Nat, +b: Nat, h: Li.Le(Q.times2(k, a), Q.times2(k, b))) -> Li.Le(a, b):
-  %Dg.halved.times2(k, a) : Li.Le(_, b)
-  %Dg.halved.times2(k, b) : Li.Le(Q.halved(k, Q.times2(k, a)), _)
-  Dg.halved.mono(k, Q.times2(k, a), Q.times2(k, b), h)
 
 def dbl.lt.cancel(a: Nat, b: Nat, h: Li.Le(1n+Nat.double(a), Nat.double(b))) -> Li.Le(1n+a, b):
   match a b:

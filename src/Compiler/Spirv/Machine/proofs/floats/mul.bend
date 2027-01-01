@@ -6,9 +6,7 @@ import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../../../Spirv/shared/memory.bend as Mm
 import ../../../Shader/impl.bend as Sh
@@ -561,13 +559,6 @@ def or.one.l(b: U32) -> {U32.is_ne(U32.or(1, b), 0) == True{} : Bool}:
     case U32{WCon{_, +t}}:
       Equal.cong(Bool, Bool, x => Bool.not(x), Cmp.is_eq(Word.cmp.fin(True{}, False{}, Word.cmp(31n, Word.or(31n, Word.zero(31n), t), Word.zero(31n)))), False{},
         fin.tf(Word.cmp(31n, Word.or(31n, Word.zero(31n), t), Word.zero(31n))))
-
-def or.one.r(a: U32) -> {U32.is_ne(U32.or(a, 1), 0) == True{} : Bool}:
-  match a:
-    case U32{WCon{+x, +t}}:
-      %Equal.sym(Bool, Bool.or(x, True{}), True{}, K.or.t(x)) : {Bool.not(Cmp.is_eq(Word.cmp.fin(_, False{}, Word.cmp(31n, Word.or(31n, t, Word.zero(31n)), Word.zero(31n))))) == True{} : Bool}
-      Equal.cong(Bool, Bool, z => Bool.not(z), Cmp.is_eq(Word.cmp.fin(True{}, False{}, Word.cmp(31n, Word.or(31n, t, Word.zero(31n)), Word.zero(31n)))), False{},
-        fin.tf(Word.cmp(31n, Word.or(31n, t, Word.zero(31n)), Word.zero(31n))))
 
 def or.mid.one(a: U32, c: U32) -> {U32.is_ne(U32.or(a, U32.or(1, c)), 0) == True{} : Bool}:
   match a c:

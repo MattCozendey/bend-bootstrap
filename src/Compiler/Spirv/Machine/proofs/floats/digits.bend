@@ -1,13 +1,8 @@
 import Base
-import ../../../../../Shared/shared.bend as Sd
-import ../../../../../Shared/num/float.bend as Fl
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
-import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/double.bend as D
 import ./linear.bend as Li
-import ./group.bend as Gr
 
 # Digits that are lost
 # ====================
@@ -53,13 +48,6 @@ def odd.more(n: Nat) -> {Q.odd(1n+Nat.double(n)) == True{} : Bool}:
       {==}
     case 1n+p:
       odd.more(p)
-
-def odd.bit(b: Bool, n: Nat) -> {Q.odd(Q.bit(b, n)) == b : Bool}:
-  match b:
-    case True{}:
-      odd.more(n)
-    case False{}:
-      odd.double(n)
 
 def times2.add(a: Nat, +b: Nat, +n: Nat) -> Eq(Q.times2(Nat.add(a, b), n), Q.times2(b, Q.times2(a, n))):
   match a:
@@ -222,18 +210,6 @@ def jam.odd(b: Bool, +m: Nat) -> {Q.odd(Jam(b, m)) == Bool.or(b, Q.odd(m)) : Boo
     case True{}:
       odd.more(Q.half(m))
     case False{}:
-      {==}
-
-def jam.or(a: Bool, b: Bool, +m: Nat) -> Eq(Jam(Bool.or(a, b), m), Jam(b, Jam(a, m))):
-  match a b:
-    case True{} True{}:
-      %Equal.sym(Nat, Q.half(Q.bit(True{}, Q.half(m))), Q.half(m), Q.bit.half(True{}, Q.half(m))) : Eq(Q.bit(True{}, Q.half(m)), Q.bit(True{}, _))
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
       {==}
 
 def or.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.or(Bool.or(a, b), c) == Bool.or(a, Bool.or(b, c)) : Bool}:

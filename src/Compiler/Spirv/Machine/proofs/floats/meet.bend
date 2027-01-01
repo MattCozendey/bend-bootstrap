@@ -6,26 +6,15 @@ import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
-import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
-import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/sums.bend as Su
-import ../../../Shader/proofs/meaning.bend as Me
-import ../operand.bend as O
-import ../words.bend as Wo
-import ../../../../../Shared/proofs/u32.bend as Uu
-import ../../../../../Shared/proofs/eight.bend as Ei
 import ./linear.bend as Li
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
 import ./nearest.bend as Ne
 import ./finish.bend as Fi
-import ./length.bend as Le
-import ./half.bend as Ha
 
-import ../../../../../Shared/proofs/nat.bend as Na
 import ./round.bend as Ro
 import ./put.bend as Pu
 import ./rounded.bend as Rd
@@ -99,10 +88,6 @@ def number.if(c: Bool, +s: Bool, +m: Nat, +y: Nat, +e: Dg.Eq(Q.halved(23n, m), y
 def number.done(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +fb: Ne.Fits(31n, b)) -> Number(Fi.Done(s, b, t)):
   number.if(U32.is_ge(Gr.U(Nat.add(b, Q.halved(23n, Fi.Keep(t)))), 255), s, Nat.add(Q.times2(23n, b), Fi.Keep(t)), Nat.add(b, Q.halved(23n, Fi.Keep(t))), Dg.halved.sum(23n, b, Fi.Keep(t)),
     Su.fits.sum(b, Q.halved(23n, Fi.Keep(t)), 31n, fb, N.fits.le(31n, Q.halved(23n, Fi.Keep(t)), 2n, Pu.keep.le(t, h), {==})), {==})
-
-def number.eq(a: Word(32n), -b: Word(32n), h: {a == b : Word(32n)}, n: Number(a)) -> Number(b):
-  %h : Number(_)
-  n
 
 def number.of.if(o: Bool, +s: Bool, +t: Nat, +x: Nat, +c: Nat, +fx: Ne.Fits(31n, x), +fc: Ne.Fits(31n, c), +hc: {65410 == Gr.U(c) : U32}, +ht: Ne.Fits(26n, t), +z: {Nat.is_lt(x, c) == o : Bool}) -> Number(Fi.Final(s, t, Gr.U(x), U32.max(Gr.U(x), 65410))):
   match o:
@@ -182,9 +167,6 @@ def out.inf(+w: Nat, s: Bool) -> {Out(w, Fl.Float.Class.inf{s}) == U32.or(213909
       {==}
     case False{}:
       {==}
-
-def out.nan(+w: Nat, c: Bool) -> {Out(w, Fl.Float.Class.nan{c}) == 2143289344 : U32}:
-  {==}
 
 # One number, in two ways
 # -----------------------

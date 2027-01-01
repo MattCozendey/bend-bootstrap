@@ -1,26 +1,18 @@
 import Base
 import ../../../../../Shared/shared.bend as Sd
-import ../../../../../Shared/num/float.bend as Fl
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
-import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
-import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../Shader/proofs/meaning.bend as Me
-import ../operand.bend as O
-import ../words.bend as Wo
 import ./linear.bend as Li
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
 import ./nearest.bend as Ne
 import ./finish.bend as Fi
-import ./length.bend as Le
-import ./half.bend as Ha
 
 import ../../../../../Shared/proofs/nat.bend as Na
 import ./round.bend as Ro
@@ -76,13 +68,6 @@ def carry(n: Nat, +a: Nat, +f: Ne.Fits(1n+n, a), h: Dg.Eq(Q.halved(n, 1n+a), 2n)
 
 def le.not(+a: Nat, +b: Nat, -G: Type, +h: Li.Le(1n+b, a), g: Li.Le(a, b)) -> G:
   K.ff(G, (%Na.succ.not(b) : {_ == True{} : Bool}; K.le.trans(1n+b, a, b, h, g) : {False{} == True{} : Bool}))
-
-def one.le(b: Bool) -> Li.Le(Fi.One(b), 1n):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def one.next(b: Bool, +n: Nat, +a: Nat) -> Li.Le(Q.halved(n, Nat.add(Fi.One(b), a)), 1n+Q.halved(n, a)):
   match b:
