@@ -280,7 +280,7 @@ def Plain(+g: N.Prog, +hs: N.Halfs(), +ws: B.Vars(), +w: Mm.Buffers) -> Data:
 
 # the turn went from v to ws, y and w. It stays in the call: the bottom frame is as it was, and once there is a fork the machine comes to no function of the program
 def Stays(+g: N.Prog, +m: Words(), +x: S.Space, +hs: N.Halfs(), +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers) -> Data:
-  Gc.And(Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y)))
+  Gc.And(Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y, w)))
 
 # when the turn asks for pages (4), it is for the memory or for the arrays, and the high half of the answer is 0
 def Grows(+q: U32, +w: Mm.Buffers) -> Data:
@@ -367,7 +367,7 @@ def some(+two: U32, +z: S.Cpu, +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.
 
 # the walk gets one turn longer
 def since(+j: Nat, +la: Bool, +g: N.Prog, +x0: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +vs: B.Vars(), +ws: B.Vars(), +st: S.Control.is(v, 0, 0), h: N.Since(j, 0n, g, x0, u, z, v, la, hs), +pl: Wm.May(N.Prog.two(g), z, v),
-  +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, Gr.U(N.Prog.two(g))), +c: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y))) -> N.Since(1n+j, 0n, g, x0, u, y, w, False{}, List.append(&2, N.Half, hs, N.Turn.half(ws, w))):
+  +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, Gr.U(N.Prog.two(g))), +c: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y, w))) -> N.Since(1n+j, 0n, g, x0, u, y, w, False{}, List.append(&2, N.Half, hs, N.Turn.half(ws, w))):
   match o:
     case Inl{Tuple{+n, Tuple{+b, +fr}}}:
       %Equal.sym(N.Halfs(), hs, Nil{}, n) : N.Since(1n+j, 0n, g, x0, u, y, w, False{}, List.append(&2, N.Half, _, N.Turn.half(ws, w)))
@@ -412,7 +412,7 @@ def turns(+two: Nat, +i: U32, +vs: B.Vars(), +e: Mm.Buffers, +v: Mm.Buffers, +ws
   (r, (ran, (Ri.low(two, w, v2, 0n, q, {==}, {==}, h2, st), (Ri.links(two, e, v, w, v2, fw, h, h2, b), (pl, (fits.run(w, v2, two, q, h2, pg), wide(two, e, v, w, v2, h, h2, wi)))))))
 
 def stay(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +v2: Mm.Buffers, +vs: B.Vars(), +ws: B.Vars(), h: Stand(g, fx, s, c, m, x, hs, z, v), +st: S.Control.is(v, 0, 0), +ap: Wm.May(N.Prog.two(g), z, v),
-  +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, Gr.U(N.Prog.two(g))), +cp: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), +sz: {W.Size(w, 1) == W.Size(v, 1) : Mu()}, told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y)), pl: S.Placed(y),
+  +fv: Gt.Full(vs), +a: S.Vars.cpu(vs, z), +t: Wm.Two.is(vs, Gr.U(N.Prog.two(g))), +cp: S.Vars.cpu(ws, y), +e: Wm.Turns.to(vs, v, ws, w), +sz: {W.Size(w, 1) == W.Size(v, 1) : Mu()}, told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y, w)), pl: S.Placed(y),
   rd: Qu.Rides(N.Prog.two(g), w, v2)) -> Fresh.walk(g, fx, s, y, v2):
   (ca, (b, (p, (+x0, (+u, (+k, (+j, (+la, (r, n))))))))) = h
   (pl, (c, (m, (x, (List.append(&2, N.Half, hs, N.Turn.half(ws, w)), (w, ((ca, (b, (places(g, m, x, v, w, sz, p, told), (x0, (u, (k, (1n+j, (r, since(j, la, g, x0, u, hs, z, v, y, w, vs, ws, st, n, ap, fv, a, t, cp, e, o))))))))), rd)))))))
@@ -427,7 +427,7 @@ def turns.run(+two: Nat, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), 
 
 # v: where the walk ends, u: where the lane is
 def stays.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +vs: B.Vars(), +i: U32, +h: Stand(g, fx, s, c, m, x, hs, z, v), +st: S.Control.is(v, 0, 0), rn: B.Runs(vs, N.Prog.two(g), z, i),
-  +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32, +tn: Turns(N.Prog.two(g), i, vs, v, ws, y, w, q), +ap: Wm.May(N.Prog.two(g), z, v), told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y)),
+  +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +q: U32, +tn: Turns(N.Prog.two(g), i, vs, v, ws, y, w, q), +ap: Wm.May(N.Prog.two(g), z, v), told: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, B.One(m, x)), o: Gc.Alt(Plain(g, hs, ws, w), N.Rests(g, y, w)),
   co: Home(g, fx, u), +v2: Mm.Buffers, +tu: Turns(N.Prog.two(g), i, vs, u, ws, y, v2, q), rd: Qu.Rides(N.Prog.two(g), w, v2)) -> Stepped(g, fx, s, i, vs, u):
   (f, (a, (t2, _))) = rn
   (+e, (+ran, (_, (+b, (+pl, _))))) = tn
