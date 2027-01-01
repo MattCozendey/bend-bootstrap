@@ -23,6 +23,7 @@ import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 import ./lanes_sees.bend as Se
 import ./lanes_state.bend as S
+import ./lanes_grows.bend as Gs9
 import ./lanes_stay_kind.bend as Ki
 import ./lanes_stay_ways.bend as Wy
 import ./lanes_turned.bend as T
@@ -171,14 +172,14 @@ def leaves(a: S.All, +cs: S.Cells, +l: Nat, +n: Nat) -> Wy.Tasked(Some{cs}, l, N
 # ---------
 
 # LEMMA. Nothing is taken and nothing is shown. rs: the records that it wrote
-def moved(+h: L.Here, +u0: Mm.Buffers, +cs: S.Cells, +ds: S.Cells, +rs: Re.Recs(), +st: Re.Cells.step(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds), +sh: {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>}) -> Wy.Moved(Some{cs}, Some{ds}, h, u0):
-  (Inl{(rs, (Nil{}, (st, Inl{{==}})))}, sh)
+def moved(+h: L.Here, +u0: Mm.Buffers, +cs: S.Cells, +ds: S.Cells, +rs: Re.Recs(), +st: Re.Cells.step(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds), +sh: {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>}, +gr: Ki.Grows(h, cs, ds)) -> Wy.Moved(Some{cs}, Some{ds}, h, u0):
+  (Inl{(rs, (Nil{}, (st, (Inl{{==}}, gr))))}, sh)
 
 # LEMMA. The same cells
 def same(+h: L.Here, +u0: Mm.Buffers, +cs: S.Cells, e: Dr.Cells(Ki.Prog(h), cs, u0)) -> Wy.Moved(Some{cs}, Some{cs}, h, u0):
   match e:
     case Tuple{+f, Tuple{_, Tuple{+o, +w}}}:
-      moved(h, u0, cs, cs, Nil{}, Dr.cells(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), cs, f, o, w), {==})
+      moved(h, u0, cs, cs, Nil{}, Dr.cells(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), cs, f, o, w), {==}, Gs9.grows.same(h, cs))
 
 # The landings, when what the lane has comes with the state
 # ---------------------------------------------------------

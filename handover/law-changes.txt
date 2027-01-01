@@ -1246,3 +1246,28 @@ V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend
    old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
    new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
    Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.
+
+ Q5 Turn.touch(Of, q) of src/Targets/Spirv/Build/proofs/lanes_stay_mine.bend (inner, open law; proofs only): TWO PREMISES MORE. With it Sl.Turn.law, Back.law, Resume.law and Decide.law of lanes_stay_lane.bend take the right of the turn as a pair (Sl.Right).
+    old  from the state (Stand) alone, a turn of the kind q touches only the zones of its lane
+    new  the same, when the program is right for the turn (M.Right) and its tasks mean their runs (N.Means)
+    Why  A number of a wrong program may be any address, so a load may touch a word of another lane. Who uses the law has both (turn.at of lanes_stay_laws.bend).
+    Counterexample  by reading: a load at a number that is an address in the slice of another lane. It is no closed term.
+
+ Q6 Stand, Past and Links of lanes_stay_mine.bend (what the touch laws know of the way of a lane): MORE IS SAID.
+    old  Stand: the place of the lane, its state now, and a way of cells and tasks from its start
+    new  also Same(h, u): for each lane but the first, the word U32.add(G.At.pieces(), the other bank) of the first lane is what it was where the lane began. Links says for each state on the way Same, and from the second one on that it is a state with these cells and tasks (Ki.With)
+    Why  A lane that gets its piece looks there whether it was given out. With the cells and the tasks alone nothing said that the word is still the old one, nor that the states on the way are states.
+    Who shows it  Same.law(Of), a new open law beside the touch laws: no start, no pass that stays in the zones of the lane, and none of the three codes that save writes this word. ./lanes_stay_laws.bend and lanes_null_kept.bend make Same of each state from it.
+    The first state on the way has no Ki.With: there the lane has only said its first numbers, and Began says what holds (Wy.Came).
+
+ Q7 Ki.Moved and Ki.Steps of lanes_stay_kind.bend, and the arm Grown of Wy.Moved (lanes_stay_ways.bend): MORE IS SAID of the first lane (Ki.Grows). So Kind.law, Way.at, Back.at and Resume.at say more behind a turn.
+    old  one step of the cells after the other (Re.Cells.step)
+    new  for the lane 0 also: each place that the lane has behind a step is in one where it could write before it (Own.spans in Own.all)
+    Why  Cells.step lets the lane 0 have any other space behind a step, so the zones of a later turn were not in those of the dispatch.
+    Who shows it  lanes_grows.bend (LEMMA grow, for the step of a call, and grows.same). Each file that makes a step is proven again; no premise was needed.
+
+ Q8 Back.at and Resume.at of lanes_stay_ways.bend (inner, open laws), and the side of Mi.Link for them: THEY SAY WHAT A WAY SAYS, NOT A TURN.
+    old  the passes end as those of a turn (Ki.Goes): Ki.Turned and Ki.Tasked
+    new  they end in Wy.Went: Wy.Moved, and Wy.Tasked when the lane works on. Link has this as its first side, so it also asks the tasks only of a lane that works on
+    Why  The lane that goes back, or that takes its task up again, had that task parked or left, and no task that runs. Ki.Tasked says that the task of the lane ran before. So both laws were false.
+    Counterexample  lanes_back_tasked.bend (8 defs, found).
