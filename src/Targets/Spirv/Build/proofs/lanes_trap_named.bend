@@ -11,6 +11,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
+import ./lanes_trap_grows.bend as Tg
 import ./lanes_lane_call.bend as Lc
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -26,7 +27,7 @@ import ./lanes_quits_state.bend as Q
 
 # the cells behind the turn are those before after one step
 def Stepped(+g: N.Prog, +l: Nat, +cs: S.Cells, +ds: S.Cells) -> Data:
-  Hp.Ex(Re.Recs(), rs => Re.Cells.step(N.Prog.layout(g), l, rs, Nil{}, cs, ds))
+  Hp.Ex(Re.Recs(), rs => Gc.And(Re.Cells.step(N.Prog.layout(g), l, rs, Nil{}, cs, ds), Tg.Grow(N.Prog.layout(g), l, cs, ds)))
 
 # the state, with cells that are one step from cs
 def On(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.Buffers, +cs: S.Cells) -> Data:
@@ -35,16 +36,16 @@ def On(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.B
 def Off(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.Buffers, +cs: S.Cells) -> Data:
   Hp.Ex(S.Cells, ds => Gc.And(Lc.Off.with(Some{i}, t, l, w0, a, w, ds), Stepped(g, l, cs, ds)))
 
-def stepped(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w)) -> Stepped(g, l, cs, ds):
+def stepped(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w), +gr: Tg.Grow(N.Prog.layout(g), l, cs, ds)) -> Stepped(g, l, cs, ds):
   match h:
     case Tuple{_, Tuple{_, Tuple{+x, _}}}:
-      (rs, x)
+      (rs, (x, gr))
 
-def on(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Lc.On.with(Some{i}, t, l, w0, a, w, ds), st: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w)) -> On(i, t, g, l, w0, a, w, cs):
-  (ds, (h, stepped(g, l, rs, ls, cs, ds, u, w, st)))
+def on(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Lc.On.with(Some{i}, t, l, w0, a, w, ds), st: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w), +gr: Tg.Grow(N.Prog.layout(g), l, cs, ds)) -> On(i, t, g, l, w0, a, w, cs):
+  (ds, (h, stepped(g, l, rs, ls, cs, ds, u, w, st, gr)))
 
-def off(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Lc.Off.with(Some{i}, t, l, w0, a, w, ds), st: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w)) -> Off(i, t, g, l, w0, a, w, cs):
-  (ds, (h, stepped(g, l, rs, ls, cs, ds, u, w, st)))
+def off(+i: N.Far, +t: N.Turn, +g: N.Prog, +l: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +ls: List<&2, U32>, +cs: S.Cells, +ds: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, h: Lc.Off.with(Some{i}, t, l, w0, a, w, ds), st: Re.Step(g, l, rs, ls, Nil{}, cs, ds, u, w), +gr: Tg.Grow(N.Prog.layout(g), l, cs, ds)) -> Off(i, t, g, l, w0, a, w, cs):
+  (ds, (h, stepped(g, l, rs, ls, cs, ds, u, w, st, gr)))
 
 def Tasks() -> Data:
   List<&2, S.Task>
