@@ -49,10 +49,17 @@ def Fit.reg(+i: Nat, +lo: U32, +ds: Bs.Dos(), s: Ln.State) -> Data:
         Gc.Alt(Gc.And(Far(i, G.Reg.start()), Far(i, G.Reg.base())), Gc.Alt(Gc.And(Far(i, G.Reg.base()), Lb.Has(rs, 27n, Ln.Reg{27n, 0, 0})),
           Gc.And(Gc.And({i == 27n : Nat}, {lo == G.Start.bytes() : U32}), Gc.And(S.Yes(U32.is_le(1, q1)), S.Yes(U32.is_le(1, q2))))))))
 
+# at a question the count of the collector is still 0 (the register of the watched frames is 0), or the base of the nursery is there and so are the arrays and the
+# bytes (B.Count.zero of ./lanes_boots.bend): the answer must keep one of them
+def Ready(s: Ln.State) -> Data:
+  match s:
+    case Ln.State{_, +q1, +q2, _, +rs}:
+      Gc.Alt(Lb.Has(rs, 20n, Ln.Reg{20n, 0, 0}), Gc.And(Hp.Ex(U32, hi => Lb.Has(rs, 27n, Ln.Reg{27n, G.Start.bytes(), hi})), Gc.And(S.Yes(U32.is_le(1, q1)), S.Yes(U32.is_le(1, q2)))))
+
 def Fit(d: Ln.Do, +ds: Bs.Dos(), +z: X.Fixed, +s: Ln.State) -> Data:
   match d:
     case Ln.Do.ask{_, _}:
-      Bs.Is.more(ds)
+      Gc.And(Bs.Is.more(ds), Ready(s))
     case Ln.Do.less{+k, +on}:
       Gc.Alt({U32.is_lt(Ln.State.ans(s), k) == False{} : Bool}, Gc.Alt({on == True{} : Bool}, {Bs.Free(z) == False{} : Bool}))
     case Ln.Do.set{+i, +x}:
@@ -165,13 +172,21 @@ def first.lo(nn: Re.Nums) -> {Re.Lo(nn, Cd.Wd.ref(Lb.First())) == G.Start.bytes(
 def no(+z: X.Fixed, +ds: Bs.Dos(), +s: Ln.State, e: {False{} == True{} : Bool}) -> Know(ds, z, s):
   K.ft(Know(ds, z, s), Equal.sym(Bool, False{}, True{}, e))
 
+def kept.one(+n: U32, +most: U32, +q0: U32, +q1: U32, +q2: U32, h: Lb.Kept(n, most, q0, q1, q2)) -> S.Yes(U32.is_le(1, q1)):
+  (_, (+h1, _)) = h
+  Ow.le.trans(1, Lb.Pages(), q1, {==}, h1)
+
+def kept.two(+n: U32, +most: U32, +q0: U32, +q1: U32, +q2: U32, h: Lb.Kept(n, most, q0, q1, q2)) -> S.Yes(U32.is_le(1, q2)):
+  (_, (_, (+h2, _))) = h
+  h2
+
 def slices(+z: X.Fixed, +q0: U32, +q1: U32, +q2: U32, +a: U32, +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +h: Lb.Kept(Pages(z), X.Fixed.most(z), q0, q1, q2)) ->
   All(Lb.Slices(True{}, Pages(z), Wides(z), True{}), z, Lb.Known(Bs.Nums(z), q0, q1, q2, a)):
   +n = Pages(z)
   +all = Wides(z)
   +most = X.Fixed.most(z)
   +nn = Bs.Nums(z)
-  (Unit{}, +x => _ =>
+  ((Unit{}, Inr{((Re.Hi(nn, Cd.Wd.ref(Lb.First())), Equal.cong(U32, Maybe<&2, Ln.Reg>, y => Some{Ln.Reg{27n, y, Re.Hi(nn, Cd.Wd.ref(Lb.First()))}}, Re.Lo(nn, Cd.Wd.ref(Lb.First())), G.Start.bytes(), first.lo(nn))), (kept.one(n, most, q0, q1, q2, h), kept.two(n, most, q0, q1, q2, h)))}), +x => _ =>
     (Inr{Inl{{==}}}, (_ => _ => Lb.known.fine(nn, n, all, most, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), q1, q2, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), Lb.kept.more(n, most, q0, q1, q2, x, U32.sub(all, n), l, hm, h)),
       e => ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inr{Unit{}}, Inl{({==}, {==})})))), Lb.known.wide(nn, n, all, most, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), q1, q2, Sv.Spirv.grown(x, q0, U32.sub(all, n), most), Lb.kept.more(n, most, q0, q1, q2, x, U32.sub(all, n), l, hm, h), Oi.u32.lt_not_le(Sv.Spirv.grown(x, q0, U32.sub(all, n), most), all, e))))))
 
@@ -183,13 +198,13 @@ def words(+z: X.Fixed, +q0: U32, +q1: U32, +q2: U32, +l: {U32.is_lt(q0, 65536) =
 def bytes(+z: X.Fixed, +q0: U32, +q1: U32, +a: U32, +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +r: Rich(z), +h0: {U32.is_le(Pages(z), q0) == True{} : Bool}, +h1: {U32.is_le(Lb.Pages(), q1) == True{} : Bool}, +g1: {U32.is_le(q1, X.Fixed.most(z)) == True{} : Bool}) ->
   All(Lb.Bytes(True{}, Pages(z), Wides(z), True{}), z, Ln.State{q0, q1, 0, a, [Ln.Reg{17n, q1, 0}, Lb.Const(Bs.Nums(z), 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}):
   +most = X.Fixed.most(z)
-  (Unit{}, +x => +d => (got.one(z, x, 0, 1, d, r, {==}, {==}), (_ => o => no(z, Nil{}, Ln.State{q0, q1, Sv.Spirv.grown(x, 0, 1, most), Sv.Spirv.grown(x, 0, 1, most), [Ln.Reg{17n, q1, 0}, Lb.Const(Bs.Nums(z), 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
+  ((Unit{}, Inl{{==}}), +x => +d => (got.one(z, x, 0, 1, d, r, {==}, {==}), (_ => o => no(z, Nil{}, Ln.State{q0, q1, Sv.Spirv.grown(x, 0, 1, most), Sv.Spirv.grown(x, 0, 1, most), [Ln.Reg{17n, q1, 0}, Lb.Const(Bs.Nums(z), 16n, Lb.Pages()), Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
     +e => ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})}))), words(z, q0, q1, Sv.Spirv.grown(x, 0, 1, most), l, hm, (h0, (h1, (Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, 1, most), 1, e), (g1, Bt.grown.le.most(x, 0, 1, most, Lb.nothing(most)))))), Ow.le.trans(1, Lb.Pages(), q1, {==}, h1), Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, 1, most), 1, e)))))))
 
 def cells(+z: X.Fixed, +q0: U32, +a: U32, +l: {U32.is_lt(q0, 65536) == True{} : Bool}, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +r: Rich(z), +h0: {U32.is_le(Pages(z), q0) == True{} : Bool}) ->
   All(Lb.Cells(True{}, Pages(z), Wides(z), True{}), z, Ln.State{q0, 0, 0, a, [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}):
   +most = X.Fixed.most(z)
-  (Unit{}, +x => +d => (got.one(z, x, 0, Lb.Pages(), d, r, {==}, {==}), (_ => o => no(z, Nil{}, Ln.State{q0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), 0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
+  ((Unit{}, Inl{{==}}), +x => +d => (got.one(z, x, 0, Lb.Pages(), d, r, {==}, {==}), (_ => o => no(z, Nil{}, Ln.State{q0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), 0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
     +e => ((({==}, ({==}, ({==}, {==}))), (Unit{}, (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})})))), ((({==}, ({==}, ({==}, {==}))), (({==}, (({==}, {==}), ({==}, {==}))), (Inl{{==}}, Inl{({==}, {==})}))), bytes(z, q0, Sv.Spirv.grown(x, 0, Lb.Pages(), most), Sv.Spirv.grown(x, 0, Lb.Pages(), most), l, hm, r, h0, Oi.u32.lt_not_le(Sv.Spirv.grown(x, 0, Lb.Pages(), most), Lb.Pages(), e), Bt.grown.le.most(x, 0, Lb.Pages(), most, Lb.nothing(most))))))))
 
 def steps(b: Bool, +z: X.Fixed, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{} : Bool}, +r: Rich(z), +e: {U32.is_lt(1, Pages(z)) == b : Bool}) ->
@@ -200,7 +215,7 @@ def steps(b: Bool, +z: X.Fixed, +hm: {U32.is_lt(X.Fixed.most(z), 65536) == True{
     case True{}:
       +most = X.Fixed.most(z)
       +n = Pages(z)
-      (Unit{}, +x => +d => (frames(z, x, d, r, e), (_ => o => no(z, Nil{}, Ln.State{Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), 0, 0, Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
+      ((Unit{}, Inl{{==}}), +x => +d => (frames(z, x, d, r, e), (_ => o => no(z, Nil{}, Ln.State{Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), 0, 0, Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), [Ln.Reg{26n, 0, 0}, Ln.Reg{22n, 0, 0}, Ln.Reg{23n, 0, 0}, Ln.Reg{24n, 0, 0}, Ln.Reg{20n, 0, 0}, Ln.Reg{27n, 0, 0}]}, o),
         +e1 => cells(z, Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), K.p2.snd({U32.is_le(1, Sv.Spirv.grown(x, 1, U32.sub(n, 1), most)) == True{} : Bool}, {U32.is_lt(Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), 65536) == True{} : Bool}, Bt.grown.ge.lt(x, 1, U32.sub(n, 1), most, {==}, hm)), hm, r, Oi.u32.lt_not_le(Sv.Spirv.grown(x, 1, U32.sub(n, 1), most), n, e1)))))
 
 # LAW

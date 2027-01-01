@@ -341,8 +341,9 @@ def said(+z: X.Fixed, +i: Nat, +ds: Bs.Dos(), +s: Ln.State, +pc: U32, +kc: U32, 
 def one(d: Ln.Do, +z: X.Fixed, +ds: Bs.Dos(), +s: Ln.State, +pc: U32, +kc: U32, +u: Mm.Buffers, +n: U32, +vs: B.Vars(), +fine: X.Fixed.fine(z), +co: Bs.Common(z, 0, u), +nw: Bs.Narrow(u), +r4: S.Control.is(u, 4, Ln.State.ans(s)), +me: Bs.Means(s, u), +re: Bs.Reached(z, Con{d, ds}, s), +fit: Ru.Fit(d, ds, z, s),
   +bl: Bl.Block(Ln.Lines(Con{d, ds}), Bs.Nums(z), u, pc, kc), rn: B.Runs(vs, Bs.Two(z), Cp(z, pc), n)) -> Bw.Turned(z, Bs.Line.next(z, Con{d, ds}, s), vs, n, u):
   match d re fit bl:
-    case Ln.Do.ask{+b, +req} +re +fit +bl:
-      ask(z, b, req, ds, s, pc, kc, u, n, vs, fine, co, nw, me, re, fit, bl, rn)
+    case Ln.Do.ask{+b, +req} +re fit0 +bl:
+      (+more, _) = fit0
+      ask(z, b, req, ds, s, pc, kc, u, n, vs, fine, co, nw, me, re, more, bl, rn)
     case Ln.Do.less{+k, +on} +re +fit +bl:
       less(z, k, on, ds, s, pc, kc, u, n, vs, fine, co, nw, r4, me, re, fit, bl, rn)
     case Ln.Do.set{+i, +x} +re +fit +bl:
