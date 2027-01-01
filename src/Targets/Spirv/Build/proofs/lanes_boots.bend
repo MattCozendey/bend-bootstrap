@@ -231,8 +231,14 @@ def Mute(plain: Bool, +two: Nat, +v0: Mm.Buffers, +v: Mm.Buffers) -> Data:
     case False{}:
       Unit
 
+# The word 5 is the high half of an answer. The module of many lanes writes another number there when a dispatch ends with no question open (Owner.end of ../../Machine/group.bend), and the next dispatch finds it. No turn reads it before the
+# host answers, and then it is 0. e: the buffers of the way, v: what the lane has. Nothing else may differ
+def Fives(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, x => S.View.of(v, 0n, two, Sv.Spirv.with_control(e, 5, x)))
+
+# the way goes to e
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Mute(plain, N.Prog.two(g), v0, v)), Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Mm.Buffers, e => Gc.And(Fives(N.Prog.two(g), e, v), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Mute(plain, N.Prog.two(g), v0, e)), Qu.Track(r, N.Prog.two(g), z0, v0, z, e, hs))))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------

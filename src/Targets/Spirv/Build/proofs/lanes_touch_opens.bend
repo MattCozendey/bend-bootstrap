@@ -268,8 +268,13 @@ def start.base(+two: Nat, +l: Nat, +tn: U32, +ws: Vs(), +r: L.Room(ws)) -> St.Ba
 def Owed(+n: Nat, +two: Nat, +l: Nat, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +bs: Mm.Buffers) -> Type:
   @+k: Ts.Hears(two, l, b, bs) -> Ts.Says(two, l, b, bs, Zs(n, two, l, b, code, arr, xs))
 
+def put.size(+bs: Mm.Buffers, +cs: Mm.Buffers, +two: Nat, +l: Nat, p: Ck.Put(bs, cs, two, l)) -> {Wr.Size(cs, 1) == Wr.Size(bs, 1) : Maybe<&2, U32>}:
+  match p:
+    case Tuple{+y, +e}:
+      Wr.size(bs, 0, Gr.U(Ck.Clock(two, l)), y, cs, 1, e)
+
 def owed.same(+n: Nat, +two: Nat, +l: Nat, +b: Bool, +code: Nat, +arr: Nat, +xs: Dd.Places(), +bs: Mm.Buffers, +cs: Mm.Buffers, +f30: Wd.Fits(two), +lt: Li.Le(1n+l, 64n), +p: Ck.Put(bs, cs, two, l), s: Owed(n, two, l, b, code, arr, xs, bs)) -> Owed(n, two, l, b, code, arr, xs, cs):
-  +k => Ts.says.same(two, l, b, bs, cs, Zs(n, two, l, b, code, arr, xs), Inl{own.same(l, 104n, bs, cs, two, f30, lt, {==}, {==}, p)}, s(hears(l, b, bs, cs, two, f30, lt, p, k)))
+  +k => Ts.says.same(two, l, b, bs, cs, Zs(n, two, l, b, code, arr, xs), Inl{own.same(l, 104n, bs, cs, two, f30, lt, {==}, {==}, p)}, put.size(bs, cs, two, l, p), s(hears(l, b, bs, cs, two, f30, lt, p, k)))
 
 def Touches(+n: Nat, +size: U32, +l: Nat, +bs: Mm.Buffers) -> T.Touches():
   T.Code.touches(Pa.Start(), Gr.U(l), 0, 0, Wt.Vars(n, size), bs)

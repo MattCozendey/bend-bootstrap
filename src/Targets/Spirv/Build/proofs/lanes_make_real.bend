@@ -82,9 +82,9 @@ def Two() -> Nt.Wd:
 def Cell(ws: H.Mem()) -> H.Mem():
   Con{Two(), Con{Ro.Bottom(), ws}}
 
-# a cell at the word 263168, and k words behind it one more
+# a cell at the word 263168, and k words behind it one more. The word 1023, in front of the memory of the first lane, has the cap word of the mode off
 def Mem(ws: H.Mem()) -> H.Mem():
-  Ro.Raws(2n, Con{Ro.Done(), Con{Nt.Wd.none{}, Ro.Raws(U32.to_nat(263164), Cell(ws))}})
+  Ro.Raws(2n, Con{Ro.Done(), Con{Nt.Wd.none{}, Ro.Raws(1019n, Con{Nt.Wd.num{24n}, Ro.Raws(U32.to_nat(262144), Cell(ws))})}})
 
 # The buffers
 # -----------
@@ -256,7 +256,7 @@ def told(+xs: List<&2, Jr.Spot>, +ws: H.Mem()) -> Mk.Told(Prog(), Mem(ws), U32.t
 
 def first.now() -> Mk.Alone.now(Prog(), Fix(), None{}, 0n, 3, 0, 1, S.Cells{Mem(Nil{}), Nil{}, Nil{}, [S.Lane{0n, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds())}]}, Ck.Before(U32.to_nat(1024), U32.to_nat(263104), 1024n, U32.to_nat(263168), U32.to_nat(1024), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}, First.olds()), Bs(First())):
   ((first.fine(), ((({==}, {==}), Unit{}), first.there())), ((first.regs(), (first.idle(), first.arrays())),
-    ((first.check(), (first.kept(), (({==}, ({==}, {==})), Unit{}))), ((({==}, (none(Nil{}), closed(Nil{}))), (first.pages(), {==})), ((reads(First(), 484, 3, {==}), {==}), ((reads(First(), 441, 0, {==}), reads(First(), 431, 1, {==})), reads(First(), 511, 0, {==})))))))
+    ((first.check(), (first.kept(), (({==}, ({==}, {==})), {==}))), ((({==}, (none(Nil{}), closed(Nil{}))), (first.pages(), {==})), ((reads(First(), 484, 3, {==}), {==}), ((reads(First(), 441, 0, {==}), reads(First(), 431, 1, {==})), reads(First(), 511, 0, {==})))))))
 
 def first.close() -> Ss.Here.tight(Fix(), Ss.Here{Mem(Nil{}), Gc.Regs{U32.to_nat(1024), U32.to_nat(263104), At(263168), At(263232), U32.to_nat(263170), U32.to_nat(263232), U32.to_nat(270336), Nt.Wd.num{0n}}, Eng(33n), Nil{}, First.olds()}):
   first.tight(Nil{})
