@@ -20,6 +20,7 @@ import ./lanes_rest_others.bend as Ot
 import ./lanes_rest_told.bend as Td
 import ./lanes_rest_view.bend as V
 import ./lanes_lane.bend as La
+import ./lanes_idle_bare.bend as Ib
 import ./lanes_inside_stop.bend as Ih
 import ./lanes_still.bend as Q
 import ./lanes_still_first.bend as Sf
@@ -90,7 +91,7 @@ def lanes(j: Nat, +t: N.Turn, +g: N.Prog, +ep: U32, +o: Nat, +o2: Nat, +k: Nat, 
 def all(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +k: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +l63: Gc.Le(1n+k, 63n), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ro: Re.Room(N.Prog.two(g)), +kp: F.Keep(g, k, None.cells(), u, w), +mv: Mw.Moved(N.Prog.two(g), 1n+k, u, w), +h: N.Lanes.now(63n, N.Turn{g, q, s, r, e, wd}, g, e, 1n+k, Nil{}, Nil{}, None.cells(), u, 0, 0, 0)) -> N.Lanes.now(63n, N.Turn{g, q, s, r, e, wd}, g, e, 2n+k, Nil{}, Nil{}, None.cells(), w, 0, 0, 0):
   +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
   Ot.fill(63n, t, g, e, k, Nil{}, Nil{}, 2n+k, None.cells(), w, 0, 0, 0, lanes(63n, t, g, e, 1n+k, 2n+k, k, u, w, {==}, (ro, kp), h),
-    Mw.slot(g, q, s, r, e, wd, k, None.cells(), u, w, hw, hr, (kp, (ro, (Unit{}, Unit{}))), Nil{}, Nil{}, 0, 0, 0, mv, same.of(t, g, e, 1n+k, 2n+k, k, u, Rd.lane.at(63n, k, t, g, e, 1n+k, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, h, l63))))
+    Ib.slot(g, q, s, r, e, wd, k, u, w, hw, hr, (kp, (ro, (Unit{}, Unit{}))), Nil{}, Nil{}, 0, 0, 0, mv, same.of(t, g, e, 1n+k, 2n+k, k, u, Rd.lane.at(63n, k, t, g, e, 1n+k, Nil{}, Nil{}, None.cells(), u, 0, 0, 0, h, l63))))
 
 # The first lane
 # --------------
