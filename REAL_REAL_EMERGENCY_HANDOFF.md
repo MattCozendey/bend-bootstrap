@@ -2,7 +2,7 @@
 
 **`feature/refactor-2` does not merge until everything in this file is done. No part is optional, and no part moves to a later PR.**
 
-**STATUS (2027-01-01, 11:50 UTC): IN WORK, not ready to merge. 176 laws of the lanes have no proof.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
+**STATUS (2027-01-01, 11:50 UTC): IN WORK, not ready to merge. 175 laws of the lanes have no proof.** Section 0 says where it stands and how to go on. Where section 0 and a later section disagree, section 0 rules.
 
 `AGENTS.md` and `README.md` rule over this file. Where this file and `HANDOFF.md`, `HANDOFF2.md`, `REWRITE.md` or `TODO.md` disagree about this merge, this file rules.
 
@@ -21,7 +21,7 @@ Words used here:
 - **The goal:** one PR, number 53, from `claude/pensive-turing-ksfraf` into `main`: the shared code of WASM and SPIR-V, the pair WASM + GPU, and the many lanes of the GPU, all proven.
 - **In the PR and checked:** everything but the lanes. Our solver finds 178,399 of 178,399 definitions there.
 - **Not in the PR:** the lanes. Their code is finished and runs. Their proof is on the branch `claude/lucid-cori-bykx9j`.
-- **The count:** 481 laws of the lanes are written down. 229 are proven. 65 are proven from laws that are still open. 187 have no proof, and 11 of these are not needed. So **176 are left**, and the list below has each one. Seven of them say the same as another one in the list. Some more laws are not written down at all yet: see the end of the list.
+- **The count:** 481 laws of the lanes are written down. 230 are proven. 65 are proven from laws that are still open. 186 have no proof, and 11 of these are not needed. So **175 are left**, and the list below has each one. Seven of them say the same as another one in the list. Some more laws are not written down at all yet: see the end of the list.
 - **The work left, in order:** 1) the open laws; 2) build the whole book and let our solver find every definition; 3) the last steps (Lean, final binaries, refreeze, the owner's GPU run).
 - CI is red, and that is expected until the last steps.
 
@@ -104,7 +104,7 @@ The counterexamples here were found by reading. No solver has judged them.
 - A **named premise** is something that a proof uses and that another file must still prove.
 - **Files** without a folder below are in `src/Targets/Spirv/Build/proofs/`.
 
-### The 176 open laws
+### The 175 open laws
 
 `*` marks the 105 laws that the top law uses already. The others belong to lemmas that are not joined to it yet, so this mark does not say that a law can be left out. "Found" and "refused" are counts of our solver, mostly from before the last joins. A name in capitals such as `TURNS.txt` is a file in `handover/gaps/`.
 
@@ -311,10 +311,10 @@ The counterexamples here were found by reading. No solver has judged them.
 | 162 | `Done.laid.law` | `lanes_part_behind` | No function starts inside another one. | The same as `Laid.law` above. |
 | 163 | `Blank.law` * | `lanes_first_part_law` | A lane told "no bytes" still gets room for its answer. | With `Takes.law`. |
 | 164 | `Calls.law` * | `lanes_first_part_law` | A lane with its answer is at the start of `Rt.run` after 2 turns. | **Text to mend first:** place 8, not 9. |
-| 165 | `Runs.law` * | `lanes_first_part_law` | That run ends at the first call, or returns "none". | From `Run.run.law`. |
+| 165 | `Runs.law` * | `lanes_first_part_law` | That run ends at the first call, or returns "none". | From `Run.run.law`, which is proven now, with a new text. |
 | 166 | `None.law` * | `lanes_first_part_law` | Behind "none" the lane stops with status 6. | Widen `Ps.Bare.at`, then seven turns. |
 
-#### I. The start of a program, and the runs of the runtime (10)
+#### I. The start of a program, and the runs of the runtime (9)
 
 | # | Law | File | What it says | State, next step |
 |---|---|---|---|---|
@@ -326,8 +326,7 @@ The counterexamples here were found by reading. No solver has judged them.
 | 172 | `Ends.law` | `lanes_boot_laws` | Behind the last step the heap is there and each lane has its slice, or the answer is no. | `BOOT.txt`. |
 | 173 | `Alloc.keeps.law` | `lanes_x2_runs` | The run of `Rt.alloc` keeps the rule of the lane. | `X2.txt`. |
 | 174 | `Alloc.enough.law` | `lanes_x2_runs` | The registers stay in the limit there. | `X2.txt`. |
-| 175 | `Run.run.law` | `lanes_x2_runs` | The run of `Rt.run` keeps its rule up to the first call. | `X2.txt`. |
-| 176 | `Done.run.law` | `lanes_x2_runs` | The run of `Rt.done` keeps its rule. | As `Native.law` in group H. |
+| 175 | `Done.run.law` | `lanes_x2_runs` | The run of `Rt.done` keeps its rule. | As `Native.law` in group H. |
 
 **Not in this list, because no text exists yet:** `Eyes.law` (group D: the last watched word stays the last one when a turn goes to a next call), `Back.at` and `Resume.at` (group G: a lane that goes back, or goes on after a stop), the start of a step for a helper (`Start.law` for a lane other than the first, `IDLE.txt`), `Kind.law` for the kinds `last`, `returns`, `again` (`LEAVES.txt`) and `wants`, `says`, `asks` with `Wants.at` (`WANTS.txt`), and `Way.at` for a lane that works (`ENTERS.txt`).
 
