@@ -93,6 +93,8 @@ import ./lanes_end_root.bend as Root
 import ./lanes_still_end.bend as E
 import ./lanes_end_other.bend as Ot
 import ./lanes_boots.bend as Boots
+import ./lanes_far_plain.bend as Pl
+import ./lanes_still_stood.bend as Sd
 
 def Vs() -> Data:
   List<&2, U32>
@@ -142,6 +144,38 @@ def lo.is(+i: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, +us
   +lb = {(%Equal.sym(U32, U32.add(G.At.pieces(), Me.Bit(b)), Gr.U(k), place.is(b)) : S.Link.is(bs, two, _, p); Ho.stay(two, ds, bs, k, p, Equal.sym(Maybe<&2, U32>, Me.Read(ds, 0, j), Me.Read(bs, 0, j), st), (%place.is(b) : S.Link.is(ds, two, _, p); lk))) : S.Link.is(bs, two, U32.add(G.At.pieces(), Me.Bit(b)), p)}
   +h = {Ru.keep(G.Lo(), Pg.Lo.of(p, i), Gr.U(1n+i), vs, bs, us, ds, {==}, e, Fm.lo(i, two, b, w, vs, bs, p, rm, g, fx, me.is(1n+i, two, b, w, vs, fx), lb, wo, lc)) : Ef.Has(us, G.Lo(), Pg.Lo.of(p, i))}
   K.some.inj(U32, y, Pg.Lo.of(p, i), Equal.trans(Maybe<&2, U32>, Some{y}, Me.At(U32, us, G.Lo(), 0), Some{Pg.Lo.of(p, i)}, Equal.sym(Maybe<&2, U32>, Me.At(U32, us, G.Lo(), 0), Some{y}, hy), h))
+
+# The state without the place of the first lane
+# --------------------------------------------
+
+def plain.body(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Lane.Body.far(i, t, l, a, cs, bs, m, p, k, c)) -> Lane.Body(t, l, a, cs, bs, m, p, k, c):
+  match t h:
+    case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{x, y}:
+      (Pl.others(i, N.Turn{g, q, s, r, e, w}, 1n+l, a, N.All.tasks(a), cs, bs, p, k, c, x), y)
+
+def plain.stood(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +e: U32, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, h: Lane.Root.stood.far(i, g, q, e, a, cs, bs)) -> Lane.Root.stood.far(None{}, g, q, e, a, cs, bs):
+  match h:
+    case Tuple{+b, Tuple{p, Inl{Tuple{+c, Tuple{x, Tuple{Tuple{+v, Tuple{y, z}}, u}}}}}}:
+      (b, (p, Inl{(c, (x, ((v, (y, Pl.halts.first(i, g, q, c, N.All.check(a), b, cs, v, z))), u)))}))
+    case Tuple{+b, Tuple{p, Inr{Tuple{+c, Tuple{x, Tuple{y, Tuple{z, u}}}}}}}:
+      (b, (p, Inr{(c, (x, (y, (Pl.aside(i, g, q, U32.inc(e), c, b, bs, z), u))))}))
+
+def plain.new(l: Nat, +i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +r: U32, +e: U32, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, -A: Data, h: Lane.Either.lane(l, Lane.Root.stood.far(i, g, q, e, a, cs, bs), Gc.And(N.Root.stood.far(i, g, q, r, e, a, cs, bs), A))) -> Lane.Either.lane(l, Lane.Root.stood.far(None{}, g, q, e, a, cs, bs), Gc.And(N.Root.stood.far(None{}, g, q, r, e, a, cs, bs), A)):
+  match l h:
+    case 0n h:
+      plain.stood(i, g, q, e, a, cs, bs, h)
+    case 1n+_ Tuple{x, y}:
+      (Pl.stood(i, g, q, r, e, a, cs, bs, x), y)
+
+def plain.off(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, h: Lane.Open.off.far(i, t, l, w0, a, bs)) -> Lane.Open.off(t, l, w0, a, bs):
+  match t h:
+    case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{+cs, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{x1, Tuple{x2, Tuple{x3, x4}}}}}}}:
+      (cs, (p, (k, (c, (x1, (x2, (plain.new(l, i, g, q, r, e, a, cs, bs, Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)), x3), x4)))))))
+
+def plain.stop(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, h: Lane.Open.stop.far(i, t, l, w0, a, bs)) -> Lane.Open.stop(t, l, w0, a, bs):
+  match t h:
+    case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{Tuple{+c, Tuple{+ck, Tuple{x, Tuple{+v, Tuple{y, z}}}}}, rest}:
+      ((c, (ck, (x, (v, (y, Pl.halts(i, g, q, c, ck, v, z)))))), rest)
 
 # A lane from 1 on
 # ----------------
@@ -196,8 +230,8 @@ def epoch.open(+ix: Maybe<&2, N.Far>, +t: N.Turn, +i: Nat, +w0: Nat, +a: S.All, 
     case (_, (x, _)):
       x
 
-def helper.tells(+g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +i: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +bk: N.Banks.now(z, N.Prog.two(g), Me.Bit(r), 2n+i, w), +ep: N.Lane.link(yb, N.Prog.two(g), 1n+i, G.At.epoch(), e), +kn: He.Knows(q, en, jo, rd, i, N.Prog.two(g), r, yb, cs, z)) -> E.Tells(g, q0, s, r, e, w, 1n+i, w0, a, yb, z):
-  (+ks => +m => +p => +k => +c => h => rp => He.on.epoch(g, q0, s, r, e, w, q, en, jo, rd, i, a, yb, cs, z, ks, m, p, k, c, kn, ep, h, rp),
-    (h => He.off.epoch(g, q0, s, r, e, w, q, en, jo, rd, i, w0, a, yb, cs, z, kn, ep, h),
-      (+c => _ => _ => no => K.zero.succ(N.Board.now(z, N.Prog.two(g), Me.Bit(r), U32.inc(e), N.All.tasks(N.Alone(c, None{})), 0n), i, Equal.sym(Nat, 1n+i, 0n, no)),
-        (h => He.in.stop(g, q0, s, r, e, w, q, en, jo, rd, i, w0, a, yb, cs, z, kn, ep, h), (bk, Inl{K.le.of_zero(i)})))))
+def helper.tells(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +i: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +bk: N.Banks.now(z, N.Prog.two(g), Me.Bit(r), 2n+i, w), +an: As.Ended(1n+i, r, N.Prog.two(g), yb, z), +ep: N.Lane.link(yb, N.Prog.two(g), 1n+i, G.At.epoch(), e), +kn: He.Knows(q, en, jo, rd, i, N.Prog.two(g), r, yb, cs, z)) -> E.Tells(ix, g, q0, s, r, e, w, 1n+i, w0, a, yb, z):
+  (+ks => +m => +p => +k => +c => h => rp => He.on.epoch(g, q0, s, r, e, w, q, en, jo, rd, i, a, yb, cs, z, ks, m, p, k, c, kn, an, ep, plain.body(ix, Tn(g, q0, s, r, e, w), 1n+i, a, ks, yb, m, p, k, c, h), rp),
+    (h => He.off.epoch(g, q0, s, r, e, w, q, en, jo, rd, i, w0, a, yb, cs, z, kn, ep, plain.off(ix, Tn(g, q0, s, r, e, w), 1n+i, w0, a, yb, h)),
+      (+c => _ => _ => no => K.zero.succ(Sd.Boarded(g, r, e, c, z), i, Equal.sym(Nat, 1n+i, 0n, no)),
+        (h => He.in.stop(g, q0, s, r, e, w, q, en, jo, rd, i, w0, a, yb, cs, z, kn, ep, plain.stop(ix, Tn(g, q0, s, r, e, w), 1n+i, w0, a, yb, h)), (bk, Inl{K.le.of_zero(i)})))))
