@@ -41,7 +41,7 @@ def Reads.in(+two: U32, +i: U32) -> Bool:
   Reads(i) && Under(two, i)
 
 def Writes(+two: U32, +i: U32) -> Bool:
-  Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
+  Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
 
 # both words from i on
 def Loads.in(+two: U32, +i: U32) -> Bool:
@@ -138,9 +138,12 @@ def drop.if(b: Bool, +x: Bool, +y: Bool, h: Yes(Bool.not(b || x)), go: Yes(Bool.
       go(h)
 
 # The last words that no turn writes: 2 says how many turns a dispatch has, in 6 to 10 the machine keeps its variables between two dispatches, and 52 and 53 are those of
-# Wait.wide of ../group.bend, which only the start of the program writes
+# Wait.wide of ../group.bend. 40 and 41 say where the memory of the program starts, and 54 and 55 where its watched frames are. Only the start of the program writes 52 and 53 and these four
+def Fixed() -> List<&2, U32>:
+  [40, 41, 54, 55]
+
 def Own() -> List<&2, U32>:
-  [2, 6, 7, 8, 9, 10, 52, 53]
+  [2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55]
 
 def Within(hs: List<&2, U32>, +ks: List<&2, U32>) -> Bool:
   match hs:
@@ -171,9 +174,16 @@ def within(hs: List<&2, U32>, +ks: List<&2, U32>, +i: U32, +s: Yes(Within(hs, ks
     case Con{+a, +rest}:
       none(U32.is_eq(a, i), Among(rest, i), other(U32.is_eq(a, i), ks, a, i, {==}, K.and.l(Among(ks, a), Within(rest, ks), s), h), within(rest, ks, i, K.and.r(Among(ks, a), Within(rest, ks), s), h))
 
+def joined(hs: List<&2, U32>, +ks: List<&2, U32>, +i: U32, h: Yes(Bool.not(Among(hs, i))), +t: Yes(Bool.not(Among(ks, i)))) -> Yes(Bool.not(Among(List.append(&2, U32, hs, ks), i))):
+  match hs:
+    case Nil{}:
+      t
+    case Con{+a, +rest}:
+      drop.if(U32.is_eq(a, i), Among(rest, i), Among(List.append(&2, U32, rest, ks), i), h, g => joined(rest, ks, i, g, t))
+
 # what a turn does not read, it does not write
-def own.of(+i: U32, +h: Yes(Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i)))) -> Yes(Bool.not(Among(Own(), i))):
-  within(Own(), [2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i, {==}, h)
+def own.of(+i: U32, +h: Yes(Bool.not(Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i))), +t: Yes(Bool.not(Among(Fixed(), i)))) -> Yes(Bool.not(Among(Own(), i))):
+  joined([2, 6, 7, 8, 9, 10, 52, 53], Fixed(), i, within([2, 6, 7, 8, 9, 10, 52, 53], [2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i, {==}, h), t)
 
 def drop.two(hs: List<&2, U32>, +i: U32, h: Yes(Bool.not(Among(List.append(&2, U32, hs, Own()), i)))) -> Yes(Bool.not(Among(hs, i))):
   match hs:
@@ -183,11 +193,7 @@ def drop.two(hs: List<&2, U32>, +i: U32, h: Yes(Bool.not(Among(List.append(&2, U
       drop.if(U32.is_eq(a, i), Among(List.append(&2, U32, rest, Own()), i), Among(rest, i), h, g => drop.two(rest, i, g))
 
 def with.two(hs: List<&2, U32>, +i: U32, h: Yes(Bool.not(Among(hs, i))), +t: Yes(Bool.not(Among(Own(), i)))) -> Yes(Bool.not(Among(List.append(&2, U32, hs, Own()), i))):
-  match hs:
-    case Nil{}:
-      t
-    case Con{+a, +rest}:
-      drop.if(U32.is_eq(a, i), Among(rest, i), Among(List.append(&2, U32, rest, Own()), i), h, g => with.two(rest, i, g, t))
+  joined(hs, Own(), i, h, t)
 
 # a turn that may not write the word 34 writes no word that none may
 def less(a: Bool, b: Bool, +c: Bool, h: Yes(Bool.not(a || (b || c)))) -> Yes(Bool.not(a || c)):
@@ -199,8 +205,8 @@ def less(a: Bool, b: Bool, +c: Bool, h: Yes(Bool.not(a || (b || c)))) -> Yes(Boo
     case False{} False{} h0:
       h0
 
-def writes(+i: U32, +x: Bool, +h: Yes(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)) && x)) -> Yes(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)) && x):
-  K.and.i(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), x, less(U32.is_eq(1, i), U32.is_eq(34, i), Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i), K.and.l(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), x, h)), K.and.r(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), x, h))
+def writes(+i: U32, +x: Bool, +h: Yes(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)) && x)) -> Yes(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)) && x):
+  K.and.i(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), x, less(U32.is_eq(1, i), U32.is_eq(34, i), Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i), K.and.l(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), x, h)), K.and.r(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), x, h))
 
 def no.of(a: Bool, +x: Bool, c: Bool, f: Yes(x) -> Yes(Bool.not(c)), h: Yes(Bool.not(a) || x)) -> {(a && c) == False{} : Bool}:
   match a c:
@@ -372,7 +378,7 @@ def map(-A: Data, -B: Data, -C: Data, -D: Data, h: K.P2(A, B), f: A -> C, g: B -
 def Word.quiet(w: Bool, +c: U32) -> Bool:
   match w:
     case True{}:
-      Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], c)) && U32.is_lt(c, 128)
+      Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], c)) && U32.is_lt(c, 128)
     case False{}:
       Reads(c) && U32.is_lt(c, 128)
 
@@ -411,8 +417,8 @@ def word.quiet(w: Bool, +b: U32, +c: U32, +two: U32, h: Yes(Bool.not(U32.is_eq(b
   match w:
     case True{}:
       or.map(Bool.not(U32.is_eq(b, 0)), Word.quiet(True{}, c), Writes(two, c), h, +g =>
-        K.and.i(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], c)), U32.is_lt(c, 128) || U32.is_lt(c, End(two)), K.and.l(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], c)), U32.is_lt(c, 128), g),
-          or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], c)), U32.is_lt(c, 128), g))))
+        K.and.i(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], c)), U32.is_lt(c, 128) || U32.is_lt(c, End(two)), K.and.l(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], c)), U32.is_lt(c, 128), g),
+          or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], c)), U32.is_lt(c, 128), g))))
     case False{}:
       or.map(Bool.not(U32.is_eq(b, 0)), Word.quiet(False{}, c), Reads.in(two, c), h, +g =>
         K.and.i(Reads(c), Under(two, c), K.and.l(Reads(c), U32.is_lt(c, 128), g), or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Reads(c), U32.is_lt(c, 128), g))))

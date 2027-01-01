@@ -120,7 +120,7 @@ def ins(c: Nt.Ins, +w: Bool, +n: Nat, +fs: Fs(), +hs: Fs(), +ds: List<&2, Nat>, 
     case Nt.Ins.store{+a, +q, +e, +c2}:
       up(Va.Exp.is_valid(a, n) && Va.Exp.is_valid(e, n), Va.Ins.is_valid(w, c2, n, fs, ds, d), Va.Ins.is_valid(w, c2, n, hs, ds, d), h, x => ins(c2, w, n, fs, hs, ds, d, k, x))
     case Nt.Ins.set{+i, +e, +c2}:
-      up(Va.Reg.is_valid(i) && Va.Exp.is_valid(e, n), Va.Ins.is_valid(w, c2, n, fs, ds, d), Va.Ins.is_valid(w, c2, n, hs, ds, d), h, x => ins(c2, w, n, fs, hs, ds, d, k, x))
+      up(Va.Reg.is_set(i) && Va.Exp.is_valid(e, n), Va.Ins.is_valid(w, c2, n, fs, ds, d), Va.Ins.is_valid(w, c2, n, hs, ds, d), h, x => ins(c2, w, n, fs, hs, ds, d, k, x))
     case Nt.Ins.put{+a, +x1, +e, +c2}:
       up(Va.Exp.is_valid(a, n) && Va.Exp.is_valid(x1, n) && Va.Exp.is_valid(e, n), Va.Ins.is_valid(w, c2, n, fs, ds, d), Va.Ins.is_valid(w, c2, n, hs, ds, d), h, x => ins(c2, w, n, fs, hs, ds, d, k, x))
     case Nt.Ins.grow{+e, +c2}:

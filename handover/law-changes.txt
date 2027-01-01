@@ -756,6 +756,12 @@ W11 Ca.Next.law of lanes_solo_call.bend (open), by the walk behind a call (Walk,
     Exception  The start of the program (Boot.out of Build/group.bend) writes 52 and 53 once, so the rule was false for that turn. It has a rule of its own, may_start.bend: as may.bend, and these two words may be written. Turn.may of host/sure.bend allows it beside the others, and
          the touches of a turn that is allowed there are in may_wide.bend. The guard of the steps with a rule (Owns of host/rule.bend) asks for may_loose.bend, without the exception: so it says more too.
     Proof of the code  valid.bend: no code of a function names the register 18 (Reg.is_lane), and host/behind.bend: the end of a dispatch writes only at fixed places below 128.
+W17 The same rule, for the registers 12 and 19 (the words 40, 41, 54 and 55 of control: where the memory of the lane starts, and its base). MORE IS SAID of each turn of a function. The program did not change.
+    old  a turn of a function writes none of the words of W16
+    new  nor 40, 41, 54 and 55. It may read them.
+    Why  Each question for pages needs that the base word still counts from the same place (Count.zero of lanes_boots.bend), behind EACH turn. Ways.law gives the words of the lane only at the end of a run, and nothing gave it in between.
+    Exception  The start of the program writes both registers once. It keeps the rule of its own of W16 (may_start.bend), which allows these four words.
+    Proof of the code  valid.bend: an instruction `set` of a function that is valid does not name the register 12 or 19 (Reg.is_set). To read them stays valid (Reg.is_valid).
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.

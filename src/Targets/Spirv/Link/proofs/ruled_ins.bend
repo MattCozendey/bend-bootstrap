@@ -1391,7 +1391,7 @@ def exec.store.of(+nr: Ck.Rule, ma: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: 
 def exec.set.of(+nr: Ck.Rule, me: Maybe<&2, Nt.Wd>, +nf: Nat, +i: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: Own.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: Own.St, +mc: Own.Mch, +pc: U32, +kc: U32, +d: Nat,
   eme: {ExpRun(nr, e, vs, st) == me : Maybe<&2, Nt.Wd>},
-  +hi8: {Va.Reg.is_valid(i) == True{} : Bool}, +eo: EnvOk(nr, ev, cl, Own.Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Own.Env.top(ev)),
+  +hi8: {Va.Reg.is_set(i) == True{} : Bool}, +eo: EnvOk(nr, ev, cl, Own.Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), Own.Env.top(ev)),
   +htop_o: Own.BTop(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, Nv.Wds.length(vs), r)),
   +hve: {Va.Exp.is_valid(e, Nv.Wds.length(vs)) == True{} : Bool},
   +hiw: Own.Iwo(ev, Cd.Ins.code(Nt.Ins.set{i, e, d_ins}, Nv.Wds.length(vs), r)),
@@ -3192,10 +3192,10 @@ def exec.none(+nr: Ck.Rule, nf: Nat, c: Nt.Ins, +r: Cd.Out, +ev: Own.Env, +cl: O
     case +nf0 Nt.Ins.set{+i, +e, +d_ins} Tuple{+hvi0, Tuple{+hvs_top, Tuple{+htop0, Tuple{+hiw0, hb0}}}} cn0:
       +fs = Own.Env.fs(ev)
       +t = Nv.Wds.length(vs)
-      +v1 = K.and.l(Va.Reg.is_valid(i) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(Re.Nums.has_host(Own.Env.n(ev)), d_ins, t, fs, Own.Env.ds(ev), d), hvi0)
-      +hvd = K.and.r(Va.Reg.is_valid(i) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(Re.Nums.has_host(Own.Env.n(ev)), d_ins, t, fs, Own.Env.ds(ev), d), hvi0)
-      +hi8 = K.and.l(Va.Reg.is_valid(i), Va.Exp.is_valid(e, t), v1)
-      +hve = K.and.r(Va.Reg.is_valid(i), Va.Exp.is_valid(e, t), v1)
+      +v1 = K.and.l(Va.Reg.is_set(i) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(Re.Nums.has_host(Own.Env.n(ev)), d_ins, t, fs, Own.Env.ds(ev), d), hvi0)
+      +hvd = K.and.r(Va.Reg.is_set(i) && Va.Exp.is_valid(e, t), Va.Ins.is_valid(Re.Nums.has_host(Own.Env.n(ev)), d_ins, t, fs, Own.Env.ds(ev), d), hvi0)
+      +hi8 = K.and.l(Va.Reg.is_set(i), Va.Exp.is_valid(e, t), v1)
+      +hve = K.and.r(Va.Reg.is_set(i), Va.Exp.is_valid(e, t), v1)
       exec.set.of(nr, ExpRun(nr, e, vs, st), nf0, i, e, d_ins, r, ev, cl, bank, vs, st, mc, pc, kc, d,
         {==}, hi8, eo, hvs_top, htop0, hve, hiw0, hsi, hb0, at,
         +st2 => +k1 => +m1 => +pc1 => +kc1 => +s3 => po => hsi1 => at1 =>
