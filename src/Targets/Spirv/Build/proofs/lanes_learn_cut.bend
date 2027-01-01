@@ -38,7 +38,7 @@ import ./lanes_note_law.bend as Nl
 import ./lanes_topped.bend as Td2
 import ./lanes_stack.bend as Sk
 import ./lanes_learned.bend as Ld
-import ./lanes_few.bend as Fw
+import ./lanes_few_forks.bend as Fw
 
 # What notes leave
 # ----------------

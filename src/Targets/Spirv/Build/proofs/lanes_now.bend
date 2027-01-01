@@ -35,6 +35,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/assign.bend as As
 import ../../Machine/proofs/board_text.bend as Bt
@@ -439,6 +440,14 @@ def Enters(g: Prog, d: S.Cpu) -> Bool:
 def Inside(+g: Prog, +vs: List<&2, U32>) -> Data:
   Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(vs, d), {Enters(g, d) == False{} : Bool}))
 
+# A turn with a mark goes from the word pc to the word q and stays in its function: it is the mark of Rt.slide or Rt.scan, or the machine goes on where the instruction says (its word 3). The turn at the front of a block may also go
+# to the early copy of the block (Go.early of ../../Machine/group.bend): there the lane is at a new call, and no walk goes over it
+def Stays(+v: Mm.Buffers, +pc: U32, +q: U32) -> Data:
+  Gc.Alt({Mk.At(v, pc) == True{} : Bool}, Hp.Ex(U32, n => Gc.And({Me.Read(v, 3, U32.add(pc, 3)) == Some{n} : Maybe<&2, U32>}, {q == U32.add(pc, n) : U32})))
+
+def Bulk.stays(+vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>) -> Data:
+  Hp.Ex(U32, pc => Hp.Ex(U32, q => Gc.And(S.Vars.has(vs, Ma.Pc(), pc), Gc.And(S.Vars.has(ws, Ma.Pc(), q), Stays(v, pc, q)))))
+
 # as Walk.go, and no turn comes to a function of the program
 def Within.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: Halfs()) -> Data:
   match j:
@@ -446,7 +455,7 @@ def Within.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2
       Gc.And({hs == Nil{} : Halfs()}, Gc.And({w == v : Mm.Buffers}, Gc.And(S.Vars.cpu(vs, d), {last == waits : Bool})))
     case 1n+k:
       Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(Halfs(), gs => Gc.And(Gc.And(Turned(Prog.two(g), vs, v, ws, u), Inside(g, ws)),
-        Gc.And({hs == List.append(&2, Half, Turn.half(ws, u), gs) : Halfs()}, Within.go(k, False{}, last, l, g, ws, u, d, w, gs)))))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Within.go(k, False{}, last, l, g, ws, u, d, w, hs)))),
+        Gc.And({hs == List.append(&2, Half, Turn.half(ws, u), gs) : Halfs()}, Within.go(k, False{}, last, l, g, ws, u, d, w, gs)))))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Bulk.stays(vs, v, ws)), Within.go(k, False{}, last, l, g, ws, u, d, w, hs)))),
           Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Gc.And(Break.next(waits, v, u, b), Served(l, v, u))), Within.go(k, b, last, l, g, vs, u, d, w, hs))))))
 
 # After a turn the variables still say what it did. Not 0: it gave a value to a frame, but not that of a collection, or it went to a function of a def (the mark of ../../Machine/group.bend). These are the jumps where Before
@@ -469,7 +478,7 @@ def Since.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2,
       Within.go(0n, waits, last, l, g, vs, v, d, w, hs)
     case 1n+k:
       Gc.Alt(Within.go(1n+k, waits, last, l, g, vs, v, d, w, hs), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Turned(Prog.two(g), vs, v, ws, u), Gc.And({Turn.half(ws, u) == Nil{} : Halfs()}, Gc.Alt(Inside(g, ws), Passes(ws, u)))), Since.go(k, False{}, last, l, g, ws, u, d, w, hs)))),
-        Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Since.go(k, False{}, last, l, g, ws, u, d, w, hs)))), Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Gc.And(Break.next(waits, v, u, b), Served(l, v, u))), Since.go(k, b, last, l, g, vs, u, d, w, hs)))))))
+        Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Bulk.stays(vs, v, ws)), Since.go(k, False{}, last, l, g, ws, u, d, w, hs)))), Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Gc.And(Break.next(waits, v, u, b), Served(l, v, u))), Since.go(k, b, last, l, g, vs, u, d, w, hs)))))))
 
 # as Walk.on
 def Since(+j: Nat, +l: Nat, +g: Prog, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +last: Bool, +hs: Halfs()) -> Data:

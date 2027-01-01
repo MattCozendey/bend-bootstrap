@@ -389,6 +389,17 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Why  Turns.law and First.law ask for a walk with the host of the lane (Hosted of lanes_says.bend). Break.puts allows for any lane the answer 0, and the answer with pages. So a walk of the first lane could have the answer of a helper, and a helper could
          get pages. Nothing in the state said which lane walks.
     Who gives it: lanes_solo_serve and lanes_solo_goes (a question of the first module), lanes_rides (LEMMA served: the same where the walk ends). Next of lanes_unasked.bend has it for the first lane, so Track there, and B.Came, say more too.
+ J18 Nc.At.start (lanes_next_call.bend), and with it Task.start, Task.now, Lc.Start.now, Saves of lanes_next_opens: LESS IS ASKED of a helper.
+    old  Sees(two, u, v)         of the buffers u at the call and the slice v of now, for each lane: the cells, the arrays and the code are the same
+    new  Seen(l, two, u, v)      the same text, but the arrays are the same for the first lane only, as in Rest.both of lanes_sees.bend. Sees stays as it was, and gives Seen (LEMMA seen).
+    Why  For a helper N.Call.at says of u that the first 17 words of the arrays are 0 (S.Arrays.at). So with Sees they are 0 in v, which has the real arrays (Sc.View). But the first lane may make its first array while a helper works:
+         Arrays(c) of group.bend lets a helper read 0 for this case. Then the next jump of this helper has no such u. Found by reading; there is no state written out.
+    N.Lane.goes, and so the state of the lanes, is as before: it had this form already. The proof of Anew.law takes the weaker premise.
+    Who gives it: as before, by LEMMA seen. lanes_shows_views, _same, _base, _save, _start, _turn pass it on.
+ J18 N.Since.go and N.Within.go: LESS IS ALLOWED for a turn with a mark (N.Bulk). It stays in its function (N.Bulk.stays): the mark is one of Rt.slide or Rt.scan, or the machine goes on where the instruction says.
+    Why  The turn at the front of a block may go to the early copy of the block (Go.early of Machine/group.bend). There the lane is at a new call, and the walk from the old call went over it. Hosted of lanes_says.bend asks for the same (Stays of lanes_follow.bend).
+ J19 First.law of lanes_meets.bend (open): ONE PREMISE MORE, Hosted for the steps of the lane. Meets.law stays as it is: lanes_hosted.bend proves that N.Since gives Hosted (LEMMA of.since).
+    Why  Turns.law needs it: with an answer that no host gives, the lane does not go as Native does. So First.law was false without it.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
@@ -474,3 +485,6 @@ X6 THE PROGRAM CHANGES, a little. Boot.out of Build/group.bend asks for the page
     The module never touched words past its frames, so the old program was right. The text of the state was not.
 X7 So.Begins (lanes_solo.bend) has B.Memory too. So.Early.at: at the first call it says Early.came, which is B.Came of the slice, with Roomy (control has this slice) and B.Memory. Before it said B.Came of all buffers, which have another size than a slice. Came of lanes_solo_early.bend also has that the word Wait.wide is 0.
 X8 Ca.Next.law (lanes_solo_call.bend, open): a turn behind a call leaves the word Wait.wide as it was (Wide). Only Boot.out writes it. Without it Unused of lanes_x2.bend could not go over a dispatch.
+
+X9 Blanks and Ahead.early of lanes_x2.bend (between two dispatches, before control has the slices): MORE IS SAID. Control has 128 words or more (it starts with a page), and a dispatch may also begin as the first one of all: the word of the frame is 0 and the
+   start of the dispatch gives the first values (Wakes). The old text asked for saved registers, which are not there before the first dispatch.

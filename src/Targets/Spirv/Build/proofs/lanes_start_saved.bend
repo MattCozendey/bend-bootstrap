@@ -315,8 +315,8 @@ def at.start(g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List
   match g:
     case Nw.Prog{_, +n, _, +top, +two, +ms}:
       %Equal.sym(S.Cells, Se.Cells.seen(Now(l, cs, m, s), m, Se.Cells.shown(cs)), Now(l, cs, m, s), seen(l, cs, m, s)) :
-        Gc.And(Gc.And(Nw.Scan.none(w, two), Gc.And(S.Cpu.stands(z, Out(two, ws, w)), Nx.Sees(two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
-      ((d, (machine.on(z, two, ws, w, sz, b), sees(two, ws, w, sz))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), (memory(l, cs, m, s), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
+        Gc.And(Gc.And(Nw.Scan.none(w, two), Gc.And(S.Cpu.stands(z, Out(two, ws, w)), Nx.Seen(l, two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
+      ((d, (machine.on(z, two, ws, w, sz, b), Nx.seen(l, two, w, Out(two, ws, w), sees(two, ws, w, sz)))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), (memory(l, cs, m, s), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
 
 def at.now(+g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +w: Mm.Buffers, +v: Mm.Buffers, h: Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, v)) ->
   Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, S.Cells.mem(Now(l, cs, m, s)), Se.Cells.shown(Now(l, cs, m, s)), k, z, w, v):
