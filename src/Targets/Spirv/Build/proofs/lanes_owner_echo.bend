@@ -1,13 +1,14 @@
 # The state lets a lane owe another word than that of the value
 # =============================================================
 #
-# A counterexample for Start.law of ./lanes_stay_ways.bend, as the text of N.Echo.now is now. The offer 1000 has a value: both halves of its record say 2 (said). The first lane still owes the half 2 of this record, and the word that it owes is 3: no value.
-# N.Echo.now and N.Echo.first let this through (owes, first): nobody has an offer with this number open, and that no value was said is not asked. Echo of ../../Machine/group.bend, in the first code of a dispatch, writes the 3 (now). Then the half 2 says 3,
+# A counterexample for Start.law of ./lanes_stay_ways.bend, with the old text of N.Echo.now, which is Was here. The offer 1000 has a value: both halves of its record say 2 (said). The first lane still owes the half 2 of this record, and the word that it owes is 3: no value.
+# Was and N.Echo.first let this through (owes, first): nobody has an offer with this number open, and that no value was said is not asked. Echo of ../../Machine/group.bend, in the first code of a dispatch, writes the 3 (now). Then the half 2 says 3,
 # and no lane owes a 2 for it: N.Word.comes of N.Said.now is false (not.said). These are the words that the code reads, not a whole state. That no other clause of the state looks at the owed word is by reading.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Tr
@@ -36,7 +37,14 @@ def Vs() -> List<&2, U32>:
 def said() -> Gc.And(N.Word.comes(Bs(), 8n, 7, 0n, 1000n, 2, 2), N.Word.comes(Bs(), 8n, 7, 0n, 1000n, 3, 2)):
   (Inl{{==}}, Inl{{==}})
 
-def owes(+t: N.Turn) -> N.Echo.now(t, 0n, 8n, Bs(), Bs(), [Gc.Spot{1000n, 6n}], Nil{}, [1000n]):
+# N.Echo.now as it was
+def Was(+t: N.Turn, +o: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +ts: List<&2, S.Task>, +said: List<&2, Nat>) -> Data:
+  Gc.Alt(S.Link.is(v, two, G.At.echo(), 0), Hp.Ex(Nat, id => Hp.Ex(U32, i => Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n))), Gc.And(S.Link.is(v, two, U32.inc(G.At.echo()), x),
+    Gc.And(Gc.Alt({i == 2 : U32}, {i == 3 : U32}), Gc.And(Gc.Spots.has(notes, id, S.Record.words()), Gc.And(S.Yes(Bool.not(S.Nats.has(S.Tasks.owns(ts), id))),
+      Gc.Alt(Gc.And({x == 3 : U32}, Gc.Alt(S.Yes(Bool.not(S.Nats.has(N.Tasks.open(ts), id))), N.Taken(t, o, bs, id))),
+        Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id))))))))))))))
+
+def owes(+t: N.Turn) -> Was(t, 0n, 8n, Bs(), Bs(), [Gc.Spot{1000n, 6n}], Nil{}, [1000n]):
   Inr{(1000n, (2, (3, ({==}, ({==}, (Inl{{==}}, (Inl{({==}, {==})}, ({==}, Inl{({==}, Inl{{==}})}))))))))}
 
 def first() -> N.Echo.first(0n, Bs(), 8n, 0):

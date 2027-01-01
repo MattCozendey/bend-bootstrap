@@ -51,21 +51,21 @@ def No(b: Bool) -> Data:
 def Owes(+t: N.Turn, +o: Nat, +two: Nat, +bs: Mm.Buffers, +l: Nat, +notes: List<&2, Gc.Spot>, +ts: T.Tasks(), +said: T.Nats()) -> Data:
   Gc.Alt(Bt.Slot.is(bs, two, l, 104n, 0), Hp.Ex(Nat, id => Hp.Ex(U32, i => Hp.Ex(U32, x => Gc.And(Bt.Slot.is(bs, two, l, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n))),
     Gc.And(Gc.Alt({i == 2 : U32}, {i == 3 : U32}), Gc.And(Gc.Spots.has(notes, id, S.Record.words()),
-      Gc.Alt(Gc.And({x == 3 : U32}, Gc.Alt(S.Yes(Bool.not(S.Nats.has(N.Tasks.open(ts), id))), N.Taken(t, o, bs, id))),
-        Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id))))))))))))
+      Gc.Alt(Gc.And(Gc.And({x == 3 : U32}, S.Yes(Bool.not(S.Nats.has(said, id)))), Gc.Alt(S.Yes(Bool.not(S.Nats.has(N.Tasks.open(ts), id))), N.Taken(t, o, bs, id))),
+        Gc.And({x == 2 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id)))))))))))))
 
 def owes.first(+t: N.Turn, +o: Nat, +two: Nat, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +ts: T.Tasks(), +said: T.Nats(), h: N.Echo.now(t, o, two, bs, bs, notes, ts, said)) -> Owes(t, o, two, bs, 0n, notes, ts, said):
   match h:
     case Inl{a}:
       Inl{Fb.to.slot(bs, two, 104n, G.At.echo(), 0, {==}, a)}
-    case Inr{(+id, (+i, (+x, (a, (_, (b, (c, (_, d))))))))}:
+    case Inr{(+id, (+i, (+x, (a, (_, ((b, _), (c, (_, d))))))))}:
       Inr{(id, (i, (x, (Fb.to.slot(bs, two, 104n, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n)), {==}, a), (b, (c, d))))))}
 
 def owes.view(+t: N.Turn, +o: Nat, +two: Nat, +bs: Mm.Buffers, +l: Nat, +v: Mm.Buffers, +notes: List<&2, Gc.Spot>, +ts: T.Tasks(), +said: T.Nats(), +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), h: N.Echo.now(t, o, two, v, bs, notes, ts, said)) -> Owes(t, o, two, bs, l, notes, ts, said):
   match h:
     case Inl{a}:
       Inl{Sw.link.slot(bs, l, two, v, 104n, 0, Ln.fits(two, sm), vw, a)}
-    case Inr{(+id, (+i, (+x, (a, (_, (b, (c, (_, d))))))))}:
+    case Inr{(+id, (+i, (+x, (a, (_, ((b, _), (c, (_, d))))))))}:
       Inr{(id, (i, (x, (Sw.link.slot(bs, l, two, v, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), Ln.fits(two, sm), vw, a), (b, (c, d))))))}
 
 def owes.one(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: T.Tasks(), +said: T.Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +sm: Sw.Small(N.Prog.two(g)), h: Rd.One(l, t, g, e, o, ts, said, cs, bs, p, n, c), ep: N.Lane.link(bs, N.Prog.two(g), 1n+l, G.At.epoch(), e)) ->
@@ -143,16 +143,16 @@ def says.not(-G: Type, b: Bool, h: S.Yes(b), k: S.Yes(Bool.not(b))) -> G:
     case False{}:
       K.ff(G, h)
 
-def owes.why(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, +id: Nat, +x: U32, +ts: T.Tasks(), +said: T.Nats(), o: Open(ts, said, id), h: Gc.Alt(Gc.And({x == 3 : U32}, Gc.Alt(S.Yes(Bool.not(S.Nats.has(N.Tasks.open(ts), id))), N.Taken(N.Turn{g, q, s, r, e, w}, w, bs, id))),
-  Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id)))))) -> Empty:
+def owes.why(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, +id: Nat, +x: U32, +ts: T.Tasks(), +said: T.Nats(), o: Open(ts, said, id), h: Gc.Alt(Gc.And(Gc.And({x == 3 : U32}, S.Yes(Bool.not(S.Nats.has(said, id)))), Gc.Alt(S.Yes(Bool.not(S.Nats.has(N.Tasks.open(ts), id))), N.Taken(N.Turn{g, q, s, r, e, w}, w, bs, id))),
+  Gc.And({x == 2 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id))))))) -> Empty:
   match o h:
     case Tuple{op, _} Inl{Tuple{_, Inl{n}}}:
       says.not(Empty, S.Nats.has(N.Tasks.open(ts), id), op, n)
     case _ Inl{Tuple{_, Inr{k}}}:
       T.taken.none(g, q, s, r, e, w, bs, id, k)
-    case Tuple{_, Tuple{_, no}} Inr{Inl{y}}:
+    case Tuple{_, Tuple{_, no}} Inr{Tuple{_, Inl{y}}}:
       clash(Empty, S.Nats.has(said, id), y, no)
-    case Tuple{_, Tuple{wa, _}} Inr{Inr{n}}:
+    case Tuple{_, Tuple{wa, _}} Inr{Tuple{_, Inr{n}}}:
       says.not(Empty, S.Nats.has(S.Tasks.wants(ts), id), wa, n)
 
 def near.note(cs: S.Cells, +y: Rt.Layout, +bs: Mm.Buffers, +id: Nat, rl: N.Cells.real(y, bs, cs), wh: M.Whole(bs, 1), h: Gc.Spots.has(N.Cells.notes(cs), id, S.Record.words())) -> Mn.Near(1n+id):
