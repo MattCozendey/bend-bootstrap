@@ -71,7 +71,7 @@ def Arrays.words(flat: Bool, +nn: Lr.Nums, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
 
 # f: this word after the way back. With arrays only their end and their pages stay. Without, all stays
 def Arrays(flat: Bool, +nn: Lr.Nums, +max: Nat, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(As.Flat.is(f, Nil{}, max), As.Flat.is(f, Nil{}, N.Pages.most())), Arrays.words(flat, nn, f, bs))
+  Gc.And(Gc.And(As.Flat.is(f, Nil{}, max), As.Flat.is(f, Nil{}, N.Pages.most())), Gc.And(Arrays.words(flat, nn, f, bs), S.Arrays.zero(bs, f)))
 
 # the words that the turn leaves, but for those of the checkpoint. p: the pages of the memory
 def Rest(+flat: Bool, +nn: Lr.Nums, +max: Nat, +y: Rt.Layout, +tp: Nat, +two: Nat, +b: Nat, +e: Nat, +p: Nat, +next: Nt.Wd, +f: Nt.Wd, +bs: Mm.Buffers) -> Data:

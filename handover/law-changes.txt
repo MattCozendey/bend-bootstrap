@@ -264,6 +264,20 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Judged with it, 0 refused: lanes_now 3155, _close 3339, _joins_lane 1306, _ready_slice 2163 (its `comes` was refused on the base since E4), _rests_slice 892, _still_state 2373, _rest_others 1705, _enter_told 1441, _real_offer 2894 (changed);
     lanes_open 3853, _reads 956, _boots_act 1126, _counted_proof 2504, _quits_state 2372, _rest_whole 2145, _fewer 822, _halt_pieces 418, _make_real 2747, _first 3256, _still_end 3740, _own_state 3300, _joins_on 2216, _joins_off 4571,
     _rest_all 2157, _stay_places 3285, _enter_runs 7084, _room_state 2010 (not changed).
+ J7 S.Arrays.at (lanes_state), the arrays as the first lane has them: MORE IS SAID.
+    old  Ls.Arrays(w, n, v) & Ex p. ..                       w: the word of the arrays in the memory of the program
+    new  (Ls.Arrays(w, n, v) & Arrays.zero(v, w)) & Ex p. ..
+         Arrays.zero(v, w) = Ce.FlatZero(v, length of Nt.Flat.ws(w)): in the buffer 2 all words behind the last one that Native has are 0. A lane from 1 on has no arrays, as before.
+    Why  Native reads 0 in an array that nobody has written yet (Flat.word), and Ls.Arrays says nothing of the words behind its list. State: a list of 14 words, and 7 in the word 40 of the buffer 2. The program makes an array there and reads it:
+         Native has 0, the machine 7. So Follow.law was false from such a state. The laws of the arrays (slide_state, push) ask for FlatZero.
+    Is it so in the machine? By reading, each writer of the buffer 2. flat_set writes the one place that Flat.sets sets. A new array is a list of these writes, so a stop in the middle of it has the list that Native has. flat_set is an
+         operation of the first lane alone, and the others only read. grow changes the size and not the words (Spirv.grow, with_pages of Model). The way back writes only 0 (proven, lanes_home_zero).
+    Who makes it: the start (buffer 2 has no word); the way back: Go.Arrays of lanes_home_goes.bend, a premise of Goes.law, says Arrays.zero too, and zeros of lanes_home_zero.bend (new) gives it behind the turn. Goes.law stays proven. All other
+         makers leave the buffer 2 as it is: the turn that makes the pieces (lanes_make_space), the stops (lanes_halt_same), a turn that shows (lanes_shows_pages, _top), the function that loads a call (lanes_loads_turns).
+    OPEN, a step of the host: N.Host.rest (lanes_now) says Longer(v, w, 2), and nothing of the words in the new pages. So it does not give Arrays.zero for w. The model of the host leaves the words of the buffer as they are (only the size changes).
+    Judged with it, 0 refused, found: lanes_home_zero 1073 (new), _home_goes_proof 3332, _home_goes_real 3444, _home_again 2096, _home_real 1967, _loads_proof 2147, _halt_enter 2591, _halt_enter_real 2812, _halt_state 2677, _halt_ground 5232,
+         _halt_again 3080, _real_offer 2905, _arrives_real 1944, _shows_lane 2270, _make_real 2753, _link 2124 (changed: it takes the pair apart). The users, in books of some files each: 4108, 9210, 5156, 7406, and alone as in the list of
+         J6. Refused, and on the base before J7 too: lanes_end_few, lanes_end_root (5 each), lanes_rest_off_back.comes, lanes_rest_off_stood.body (mended on the base since).
  J9 B.Turn.law (lanes_boots) and First.law (lanes_boots_turn), a dispatch of Boots: ONE MORE PREMISE, the program is in buffer 3.
     old  Right(t) -> 1 <= w0 -> Boots(..) -> Few(..) -> Fits(..) -> Starts(..) -> ..          First.law: Right(t) -> 1 <= w0 -> Fits(..) -> Few(..) -> Boots(..) -> ..
     new  .. Few(..) -> Code.of(t, settle(bs)) -> ..
