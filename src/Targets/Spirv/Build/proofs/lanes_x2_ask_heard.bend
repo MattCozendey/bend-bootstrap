@@ -161,13 +161,13 @@ def T(+z: X.Fixed, +s: Fl.Step) -> N.Turn:
 def RankOf(+t: N.Turn, +a: S.All, +bs: Mm.Buffers, +most: Nat, +n: Nat) -> Data:
   Hp.Ex(N.Far, f => Gc.And(N.Between.far(Some{f}, t, a, bs), Gc.And(We.Near(most, f), Rk.Rank(t, We.Top(most), a, We.Left(most, f), bs, n))))
 
-def ranked(q: Maybe<&2, Nat>, +most: Nat, +em: {most == Mc.Calls(Tn.big()) : Nat}, +z: X.Fixed, +s: Fl.Step, +cs: Mm.Buffers, +c: Ss.Call, +j: Nat, +la: Bool, +far: N.Between.far(Some{N.Far.on{j, la}}, T(z, s), N.Alone(c, None{}), cs), +at: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(X.Fixed.g(z)), s) == Ss.Call.step(N.Prog.blocks(X.Fixed.g(z)), c) : Fl.Step}), en: L.Ends(q, z, s)) ->
+def ranked(q: Maybe<&2, Nat>, +most: Nat, +em: {most == Mc.Calls(Tn.big()) : Nat}, +z: X.Fixed, +s: Fl.Step, +cs: Mm.Buffers, +c: Ss.Call, +j: Nat, +la: Bool, +far: N.Between.far(Some{N.Far.on{False{}, j, la}}, T(z, s), N.Alone(c, None{}), cs), +at: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(X.Fixed.g(z)), s) == Ss.Call.step(N.Prog.blocks(X.Fixed.g(z)), c) : Fl.Step}), en: L.Ends(q, z, s)) ->
   X.Ranked(Starts(q, z), z, T(z, s), N.Alone(c, None{}), cs):
   match q at en:
     case None{} _ _:
       Unit{}
     case Some{+b} Tuple{+n, +e} Tuple{+v, +h}:
-      +x = {(N.Far.on{j, la}, (far, (We.near.on(most, j, la), Rk.begins(X.Fixed.g(z), X.Fixed.x(z), s, 0, 0, 1n, We.Top(most), b, v, c, None{}, n, We.Left(most, N.Far.on{j, la}), cs, We.near.on(most, j, la), h, e)))) : RankOf(T(z, s), N.Alone(c, None{}), cs, most, Rk.Cap(b, We.Top(most)))}
+      +x = {(N.Far.on{False{}, j, la}, (far, (We.near.on(False{}, most, j, la), Rk.begins(X.Fixed.g(z), X.Fixed.x(z), s, 0, 0, 1n, We.Top(most), b, v, c, None{}, n, We.Left(most, N.Far.on{False{}, j, la}), cs, We.near.on(False{}, most, j, la), h, e)))) : RankOf(T(z, s), N.Alone(c, None{}), cs, most, Rk.Cap(b, We.Top(most)))}
       %em : RankOf(T(z, s), N.Alone(c, None{}), cs, _, Rk.Cap(b, We.Top(_)))
       x
 
@@ -185,6 +185,6 @@ def work(+most: Nat, +em: {most == Mc.Calls(Tn.big()) : Nat}, +z: X.Fixed, +s: F
   (+c, (+j, (+la, (me, (+far, +at))))) = h
   +cs = Mm.Buffers.settle(One.Fresh(ds, n))
   +a = {N.Alone(c, None{}) : S.All}
-  +b = {Tu.between(N.Far.on{j, la}, T(z, s), a, cs, far) : N.Between(T(z, s), a, cs)}
+  +b = {Tu.between(N.Far.on{False{}, j, la}, T(z, s), a, cs, far) : N.Between(T(z, s), a, cs)}
   +e = {Equal.sym(Mm.Buffers, N.Started(X.Fixed.two(z), cs), cs, started(X.Fixed.two(z), cs, o)) : {cs == N.Started(X.Fixed.two(z), cs) : Mm.Buffers}}
   (a, (me, (((%e : N.Between(T(z, s), a, _); b), (%e : X.Ranked(Starts(q, z), z, T(z, s), a, _); ranked(q, most, em, z, s, cs, c, j, la, far, at, en))), heard(z, s, ds, n, a, b, r))))

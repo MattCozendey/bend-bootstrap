@@ -475,7 +475,7 @@ def answered(r: Q.Host, +two: Nat, +j: Nat, +la: Bool, +x: S.Cpu, +z: S.Cpu, +o:
     case Q.Host{+b, +a, +t, Q.Reply.more{}} +s:
       step(Q.Host{b, a, t, Q.Reply.more{}}, two, j, la, x, z, o, v, u, w, fs, Unit{}, s, h)
 
-def later(k: Q.Reply, +j: Nat, +la: Bool) -> {Q.Later(k, N.Far.on{j, la}) == N.Far.on{Steps(k, j), Go.Next(k, la)} : N.Far}:
+def later(k: Q.Reply, +j: Nat, +la: Bool) -> {Q.Later(k, N.Far.on{False{}, j, la}) == N.Far.on{False{}, Steps(k, j), Go.Next(k, la)} : N.Far}:
   match k:
     case Q.Reply.stay{}:
       {==}
@@ -500,19 +500,19 @@ def body(+r: Q.Host, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is
     case Tuple{+o, Tuple{+w, Tuple{Tuple{a, Tuple{b, Tuple{Tuple{d, Tuple{e, f}}, Tuple{_, k}}}}, y}}}:
       new(r, g, q, c, ck, u, x, z, j, la, ps, o, a, L.stands(z, True{}, r, N.Prog.two(g), v, u, s, d), links(r, N.Prog.two(g), v, u, s, f), answered(r, N.Prog.two(g), j, la, x, z, o, v, u, w, fs, s, (b, (e, (y, k)))))
 
-def halts.ix(ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots(), h: N.Asked(ix, 0n, N.Far.on{j, la}, New.at(g, q, c, ck, u, x, z, j, la, ps))) -> N.Halts.at.far(ix, g, q, c, ck, u):
+def halts.ix(ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots(), h: N.Asked(ix, 0n, N.Far.on{False{}, j, la}, New.at(g, q, c, ck, u, x, z, j, la, ps))) -> N.Halts.at.far(ix, g, q, c, ck, u):
   match ix h:
     case None{} Tuple{+o, Tuple{+w, a}}:
       (x, (z, (o, (w, (j, (la, (ps, a)))))))
     case Some{+f} Tuple{e, Tuple{+o, Tuple{+w, a}}}:
       (x, (z, (o, (w, (j, (la, (ps, (e, a))))))))
 
-def halts.to(+r: Q.Host, +ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots(), h: N.Asked(Q.Ix(r, ix), 0n, N.Far.on{Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la)}, New(r, g, q, c, ck, u, x, z, j, la, ps))) -> N.Halts.at.far(Q.Ix(r, ix), g, q, c, ck, u):
+def halts.to(+r: Q.Host, +ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots(), h: N.Asked(Q.Ix(r, ix), 0n, N.Far.on{False{}, Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la)}, New(r, g, q, c, ck, u, x, z, j, la, ps))) -> N.Halts.at.far(Q.Ix(r, ix), g, q, c, ck, u):
   halts.ix(Q.Ix(r, ix), g, q, c, ck, u, x, z, Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la), ps, h)
 
 # LEMMA
 def halts(+r: Q.Host, +ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +good: Ss.T(Ss.Call.is_good(c)), +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +u: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(N.Prog.two(g)))), +s: Q.Sim(True{}, r, N.Prog.two(g), v, u), h: N.Halts.at.far(ix, g, q, c, ck, v)) -> N.Halts.at.far(Q.Ix(r, ix), g, q, c, ck, u):
   match h:
     case Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{+la, Tuple{+ps, a}}}}}}}:
-      halts.to(r, ix, g, q, c, ck, u, x, z, j, la, ps, Go.ix(r, ix, N.Far.on{j, la}, N.Far.on{Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la)}, N.Halts.body(g, q, c, ck, v, x, z, o, w, j, la, ps), New(r, g, q, c, ck, u, x, z, j, la, ps), later(Go.Sort(r), j, la),
+      halts.to(r, ix, g, q, c, ck, u, x, z, j, la, ps, Go.ix(r, ix, N.Far.on{False{}, j, la}, N.Far.on{False{}, Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la)}, N.Halts.body(g, q, c, ck, v, x, z, o, w, j, la, ps), New(r, g, q, c, ck, u, x, z, j, la, ps), later(Go.Sort(r), j, la),
         y => body(r, g, q, c, good, ck, v, u, x, z, j, la, ps, fs, s, Hs.settled(g, q, c, good, ck, v, x, z, o, w, j, la, ps, y)), a))

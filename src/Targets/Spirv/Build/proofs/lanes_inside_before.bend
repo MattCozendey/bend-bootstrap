@@ -118,7 +118,7 @@ def machine(+z: S.Cpu, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +sz: So.Sized(two, 
 # --------------
 
 def Goes(+i: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +vs: Vs(), +v: Mm.Buffers) -> Data:
-  Hp.Ex(Ah.At, at => Hp.Ex(Ah.Now, now => Hp.Ex(Nt.Wd, k => Gc.And(Gc.And(Ah.Start.is(g, l, own, c, es, k, cs, s, at), Ah.Count.is(l, i, Ah.Number(now))), Gc.And(Ah.Goes.on(g, l, own, es, cs, s, at, now, Bu.Of.machine(vs), v), Cl.Words(g, own, c, es, k, cs, s, at, So.Out(N.Prog.two(g), vs, v)))))))
+  Hp.Ex(Ah.At, at => Hp.Ex(Ah.Now, now => Hp.Ex(Nt.Wd, k => Gc.And(Gc.And(Ah.Start.is(g, l, own, c, es, k, cs, s, at), Ah.Count.is(g, l, c, s, i, Ah.Number(now))), Gc.And(Ah.Goes.on(g, l, own, es, cs, s, at, now, Bu.Of.machine(vs), v), Cl.Words(g, own, c, es, k, cs, s, at, So.Out(N.Prog.two(g), vs, v)))))))
 
 def Alone(+l: Nat, +own: Maybe<&2, S.Own>) -> Data:
   Gc.And({l == 0n : Nat}, {own == None{} : Maybe<&2, S.Own>})
@@ -144,11 +144,11 @@ def On(+i: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es:
 
 def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +vs: Vs(), +v: Mm.Buffers, +sz: So.Sized(N.Prog.two(g), v), +r: Le.Room(vs), +n: {List.length(&2, U32, vs) == 88n : Nat}, h: N.Lane.goes.far(Some{i}, g, l, own, c, es, cs, s, So.Out(N.Prog.two(g), vs, v))) -> Goes(i, g, l, own, c, es, cs, s, vs, v):
   match g l h:
-    case N.Prog{+bs, +ns, +y, +top, +two, +ms} 0n Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{ei, Tuple{st, Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{+xs, Tuple{+ys, Tuple{+t, Tuple{nf, Tuple{hv, Tuple{nk, Tuple{Tuple{he, sc}, wd}}}}}}}}}}}}}}}}}}}}}:
+    case N.Prog{+bs, +ns, +y, +top, +two, +ms} 0n Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, Tuple{ei, Tuple{ro, Tuple{st, Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{+xs, Tuple{+ys, Tuple{+t, Tuple{nf, Tuple{hv, Tuple{nk, Tuple{Tuple{he, sc}, wd}}}}}}}}}}}}}}}}}}}}}}}:
       +o = {So.Out(two, vs, v) : Mm.Buffers}
       +se = {sees.back(two, v, o, Ns.sees(two, vs, v, sz)) : Nc.Sees(two, o, v)}
-      (Ah.At{x, u, m, ks, hs, xs, ys}, (Ah.Now{j, z, w, t, last}, (k, (((st, (nf, hv)), ei), ((si, ((machine(z, two, vs, v, sz, r, n, mc), ((status(0n, two, vs, w, v, sz, s1), unread(last, two, vs, w, v, sz, s2)), ar)), (nk, (Cl.held(0n, y, ks, cs, s, m, t, o, v, two, se, mode(two, vs, v, sz), he), Cl.scan(two, t, o, v, se, sc))))), wd)))))
-    case N.Prog{+bs, +ns, +y, +top, +two, +ms} 1n+(+q) Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{st, Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{+xs, Tuple{+ys, Tuple{+t, Tuple{nf, Tuple{hv, Tuple{nk, Tuple{Tuple{he, sc}, wd}}}}}}}}}}}}}}}}}}}}:
+      (Ah.At{x, u, m, ks, hs, xs, ys}, (Ah.Now{j, z, w, t, last}, (k, (((st, (nf, hv)), (ag, (ei, ro))), ((si, ((machine(z, two, vs, v, sz, r, n, mc), ((status(0n, two, vs, w, v, sz, s1), unread(last, two, vs, w, v, sz, s2)), ar)), (nk, (Cl.held(0n, y, ks, cs, s, m, t, o, v, two, se, mode(two, vs, v, sz), he), Cl.scan(two, t, o, v, se, sc))))), wd)))))
+    case N.Prog{+bs, +ns, +y, +top, +two, +ms} 1n+(+q) Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{_, Tuple{_, Tuple{st, Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{+xs, Tuple{+ys, Tuple{+t, Tuple{nf, Tuple{hv, Tuple{nk, Tuple{Tuple{he, sc}, wd}}}}}}}}}}}}}}}}}}}}}}:
       +o = {So.Out(two, vs, v) : Mm.Buffers}
       +se = {sees.back(two, v, o, Ns.sees(two, vs, v, sz)) : Nc.Sees(two, o, v)}
       (Ah.At{x, u, m, ks, hs, xs, ys}, (Ah.Now{j, z, w, t, last}, (k, (((st, (nf, hv)), Unit{}), ((si, ((machine(z, two, vs, v, sz, r, n, mc), ((status(1n+q, two, vs, w, v, sz, s1), unread(last, two, vs, w, v, sz, s2)), ar)), (nk, (Cl.held(1n+q, y, ks, cs, s, m, t, o, v, two, se, Unit{}, he), Cl.scan(two, t, o, v, se, sc))))), wd)))))

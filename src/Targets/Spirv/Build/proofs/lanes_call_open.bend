@@ -174,9 +174,9 @@ def tail(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
   (a, (Inl{{==}}, d))
 
 def on.of(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers, +md: U32,
-  +bd: L.Body.far(Some{N.Far.on{j, la}}, N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, r, e, w}, 0n, N.Alone(c, None{}), B.One(m, x), us, md, 0, 0, 0),
+  +bd: L.Body.far(Some{N.Far.on{False{}, j, la}}, N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, r, e, w}, 0n, N.Alone(c, None{}), B.One(m, x), us, md, 0, 0, 0),
   h: Gc.And(Gc.And(N.Read.now(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, r, e, w}, 1n, w0, Program(c), us), Gc.And(N.Deal.now(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, r, e, w}, 1n, w0, Program(c), B.One(m, x), us), Gc.And(L.Heard.now(0n, us, two, w, B.One(m, x), md, 0, 0, 0), N.Read.pieces(us, two, N.Other(r), 0, 0, 0, B.One(m, x))))), N.Banks.now(us, two, r, 0n, w))) ->
-  L.Open.on.far(Some{N.Far.on{j, la}}, N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, r, e, w}, 0n, w0, N.Alone(c, None{}), us):
+  L.Open.on.far(Some{N.Far.on{False{}, j, la}}, N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, r, e, w}, 0n, w0, N.Alone(c, None{}), us):
   match h:
     case Tuple{+a, +d}:
       (B.One(m, x), (md, (0, (0, (0, (bd, tail(ps, n, y, top, two, ms, q, s, r, e, w, w0, c, m, x, us, md, a, d)))))))
@@ -186,8 +186,8 @@ def status(+two: Nat, +us: Mm.Buffers, h: Calm(two, us)) -> S.Control.is(us, 0, 
     case Tuple{+st, _}:
       st
 
-def joined(+j: Nat, +la: Bool, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +c: Ss.Call, +us: Mm.Buffers, +md: U32, +cm: B.Calm.mode(md), +lm: S.Link.is(us, N.Prog.two(g), G.At.mode(), md), +on: L.Open.on.far(Some{N.Far.on{j, la}}, N.Turn{g, q, s, r, e, w}, 0n, w0, N.Alone(c, None{}), us), +cal: Calm(N.Prog.two(g), us), +w64: Gc.Le(w0, N.Lanes.most()), +ld: N.Loaded(N.Turn{g, q, s, r, e, w}, us)) ->
-  L.Open.far(Some{N.Far.on{j, la}}, N.Turn{g, q, s, r, e, w}, 0n, w0, N.Alone(c, None{}), us):
+def joined(+j: Nat, +la: Bool, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +c: Ss.Call, +us: Mm.Buffers, +md: U32, +cm: B.Calm.mode(md), +lm: S.Link.is(us, N.Prog.two(g), G.At.mode(), md), +on: L.Open.on.far(Some{N.Far.on{False{}, j, la}}, N.Turn{g, q, s, r, e, w}, 0n, w0, N.Alone(c, None{}), us), +cal: Calm(N.Prog.two(g), us), +w64: Gc.Le(w0, N.Lanes.most()), +ld: N.Loaded(N.Turn{g, q, s, r, e, w}, us)) ->
+  L.Open.far(Some{N.Far.on{False{}, j, la}}, N.Turn{g, q, s, r, e, w}, 0n, w0, N.Alone(c, None{}), us):
   ((Inl{on}, (question(N.Prog.two(g), us, md, cm, lm, cal), Inl{(0, (status(N.Prog.two(g), us, cal), Inl{{==}}))})), (Unit{}, (w64, ld)))
 
 def spare.of(+y: Rt.Layout, +two: Nat, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +md: U32, +z: S.Link.is(v, two, G.At.mode(), md), h: B.Spare.at(y, two, m, x, v)) -> N.Spare.kept(y, m, md):
@@ -196,11 +196,11 @@ def spare.of(+y: Rt.Layout, +two: Nat, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffe
   k
 
 # LEMMA
-def open(+j: Nat, +la: Bool, g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +w: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), sp: Ca.Space(g, q, m, x, us), +pl: Ca.Places(g, m, x, us), +task: Task(Some{N.Far.on{j, la}}, g, e, c, m, x, us), +qu: A.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, us), rq: B.Root.quiet(N.Prog.two(g), e, us),
-  h: Heard(g, b, e, w, w0, us), +cal: Calm(N.Prog.two(g), us), +w64: Gc.Le(w0, N.Lanes.most()), +hw: Gc.Le(1n, w), +ld: N.Loaded(N.Turn{g, q, s, Me.Bit(Bool.not(b)), e, w}, us)) -> L.Open.far(Some{N.Far.on{j, la}}, N.Turn{g, q, s, Me.Bit(Bool.not(b)), e, w}, 0n, w0, N.Alone(c, None{}), us):
+def open(+j: Nat, +la: Bool, g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +w: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), sp: Ca.Space(g, q, m, x, us), +pl: Ca.Places(g, m, x, us), +task: Task(Some{N.Far.on{False{}, j, la}}, g, e, c, m, x, us), +qu: A.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, us), rq: B.Root.quiet(N.Prog.two(g), e, us),
+  h: Heard(g, b, e, w, w0, us), +cal: Calm(N.Prog.two(g), us), +w64: Gc.Le(w0, N.Lanes.most()), +hw: Gc.Le(1n, w), +ld: N.Loaded(N.Turn{g, q, s, Me.Bit(Bool.not(b)), e, w}, us)) -> L.Open.far(Some{N.Far.on{False{}, j, la}}, N.Turn{g, q, s, Me.Bit(Bool.not(b)), e, w}, 0n, w0, N.Alone(c, None{}), us):
   match g sp rq h:
     case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+fine, Tuple{Tuple{+order, Tuple{+watch, +spare}}, Tuple{+pages, Tuple{+limits, +rest}}}} Tuple{Tuple{+l17, Tuple{+l20, Tuple{+l21, Tuple{+l44, +l45}}}}, Tuple{Tuple{Tuple{+lp, +echo}, Tuple{Tuple{+md, Tuple{+lm, +cm}}, Tuple{+le, +el}}}, Tuple{Tuple{+cl, Tuple{+lc, +c4}}, Tuple{+lg, Tuple{+lh, Tuple{+ll, Tuple{+lu, Tuple{+lw, +ls}}}}}}}} Tuple{+f, Tuple{+bq, +bk}}:
       +r = Me.Bit(Bool.not(b))
       +g1 = {N.Prog{ps, n, y, top, two, ms} : N.Prog}
-      joined(j, la, g1, q, s, r, e, w, w0, c, us, md, cm, lm, on.of(j, la, ps, n, y, top, two, ms, q, s, r, e, w, w0, c, m, x, us, md, body(Some{N.Far.on{j, la}}, g1, q, s, r, e, w, c, m, x, us, md, cl, fine, pl, order, pages, limits, rest, task, qu, l20, l21, l44, l45, echo, lm, cm, le, el, lc, c4, lg, lh, ll, lu, (lw, ls), asks(two, us, cal), spare.of(y, two, m, x, us, md, lm, spare)),
+      joined(j, la, g1, q, s, r, e, w, w0, c, us, md, cm, lm, on.of(j, la, ps, n, y, top, two, ms, q, s, r, e, w, w0, c, m, x, us, md, body(Some{N.Far.on{False{}, j, la}}, g1, q, s, r, e, w, c, m, x, us, md, cl, fine, pl, order, pages, limits, rest, task, qu, l20, l21, l44, l45, echo, lm, cm, le, el, lc, c4, lg, lh, ll, lu, (lw, ls), asks(two, us, cal), spare.of(y, two, m, x, us, md, lm, spare)),
         front(g1, q, s, b, e, w, w0, c, m, x, us, md, Us.heard.none(0n, two, w, us, md, B.One(m, x), 0, 0, 0, no.many(md, cm), hw, lu, lw, (x, {==})), sm, (f, (bq, bk)))), cal, w64, ld)

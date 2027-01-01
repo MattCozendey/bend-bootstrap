@@ -39,7 +39,7 @@ def Given(+h: L.Here, +z: Me.St, +ds: S.Cells, +b: S.All, +i: N.Far, +w: Me.St) 
 
 # the number of the first lane when it has stopped
 def Zero() -> N.Far:
-  N.Far.on{0n, False{}}
+  N.Far.on{False{}, 0n, False{}}
 
 # the run of the rest of the pass, and the save
 def Ran(+h: L.Here, +z: Me.St, +y: Me.St, +z2: Me.St) -> Data:
@@ -95,8 +95,7 @@ def Asks.law() -> Type:
 # --------
 
 def near(+most: Nat) -> We.Near(most, Zero()):
-  %Equal.sym(Nat, Nat.sub(most, 0n), most, Cw.sub.zero(most)) : Gc.Le(1n+Nat.add(most, _), We.Top(most))
-  K.le.both(Nat.add(most, most), Nat.add(most, Nat.add(most, most)), K.le.mono(most, most, Nat.add(most, most), K.le.add(most, most)))
+  We.near.on(False{}, most, 0n, False{})
 
 def off(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +b: S.All, +ds: S.Cells, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, ro: Root(g, q, e, b, ds, v), la: Lanes(N.Turn{g, q, s, r, e, wd}, w0, b, ds, v, p, k, c), li: Links(g, r, e, wd, v)) -> Lc.Off.with(Some{Zero()}, N.Turn{g, q, s, r, e, wd}, 0n, w0, b, v, ds):
   (ot, (re, (de, ol))) = la

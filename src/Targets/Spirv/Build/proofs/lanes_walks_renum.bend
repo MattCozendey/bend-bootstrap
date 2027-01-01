@@ -1,7 +1,7 @@
 # The number of the first lane, when it comes to its call
 # =======================================================
 #
-# A first lane with no turn left before its call (Far.to{0}) is also one that made no turn from it (Far.on{0, False}): start of ./lanes_walks_start.bend. LEMMAS body, open, before: the state says so too. Each clause is as in ./lanes_far_plain.bend.
+# A first lane with no turn left before its call (Far.to{0}) is also one that made no turn from it (Far.on{False{}, 0, False}): start of ./lanes_walks_start.bend. LEMMAS body, open, before: the state says so too. Each clause is as in ./lanes_far_plain.bend.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -33,7 +33,7 @@ def I0() -> N.Far:
   N.Far.to{0n}
 
 def I1() -> N.Far:
-  N.Far.on{0n, False{}}
+  N.Far.on{False{}, 0n, False{}}
 
 def Es() -> Data:
   List<&2, S.Entry>
@@ -66,7 +66,7 @@ def counted(+two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +vw: S.View.of(bs, 0n, t
 
 def Num(f: N.Far) -> Nat:
   match f:
-    case N.Far.on{_, _}:
+    case N.Far.on{_, _, _}:
       0n
     case N.Far.to{n}:
       1n+n
@@ -84,8 +84,8 @@ def Lanes(+i: N.Far, +g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(),
 
 def goes.no(-G: Type, g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.goes.far(Some{I0()}, g, 0n, own, c, es, cs, s, v)) -> G:
   match g h:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{e, _}}}}}}}}}}}:
-      no(G, num(N.Far.on{j, last}, e))
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, Tuple{e, _}}}}}}}}}}}}:
+      no(G, num(N.Far.on{ag, j, last}, e))
 
 def gathers.no(-G: Type, g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.gathers.far(Some{I0()}, g, 0n, own, c, es, cs, s, v)) -> G:
   match g h:

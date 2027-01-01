@@ -98,7 +98,7 @@ def blank(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +sz: So.Sized(two, w), h: Idle(v
 # ----------------------
 
 def Goes(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, j => Hp.Ex(Bool, la => N.Lane.goes.far(Some{N.Far.on{j, la}}, g, 0n, None{}, c, Nil{}, B.One(m, x), x, v)))
+  Hp.Ex(Nat, j => Hp.Ex(Bool, la => N.Lane.goes.far(Some{N.Far.on{False{}, j, la}}, g, 0n, None{}, c, Nil{}, B.One(m, x), x, v)))
 
 def moved(+y: Rt.Layout, +m: Ca.Words(), +x: S.Space, +e: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +two: Nat, s: Nx.Sees(two, w, v), md: Se.Mode.goes(0n, w, v, two), +h: Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e, w, two)) -> Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e, v, two):
   match s:
@@ -122,8 +122,8 @@ def goes.of(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(),
       +lane = {moved(y, m, x, e0, w, v, two, sees, Sa.mode(0n, two, vs, w, sz), moved(y, m, x, e0, e, w, two, Fi.sees(two, e, w, f, fv), Fi.mode(two, e, w, f, fv), Ss2.held(y, B.One(m, x), x, e0, e, two, k, s1, f, rd, nc))) : Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e0, So.Out(two, vs, w), two)}
       +scan = {scanned(e0, w, v, two, sees, scanned(e0, e, w, two, Fi.sees(two, e, w, f, fv), Ss2.scan(two, e0, e, f, rd))) : N.Scan.same(e0, So.Out(two, vs, w), two)}
       +zero = {Equal.trans(Mu(), Me.Read(So.Out(two, vs, w), 0, 0), Me.Read(w, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(w, 0, 0), Me.Read(So.Out(two, vs, w), 0, 0), low(two, vs, w, 0n, sz, {==}, {==})), st) : S.Control.is(So.Out(two, vs, w), 0, 0)}
-      (j, (False{}, (x0, (z, (u, (e0, (m, (Nil{}, (j, (hs, (a, (False{}, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{(Ri.high(two, e0, e, 0n, 0, {==}, {==}, rd, ze), Inl{zero})}, Inl{{==}}), Unit{})),
-        (Nil{}, (Nil{}, (e0, (Unit{}, ((hs, {==}), (({==}, {==}), ((lane, scan), (count, (l20, (Unit{}, (Unit{}, ((Inr{(l21, ({==}, Np.spares(c)))}, Inl{l21}), (room, Unit{})))))))))))))))))))))))))))))
+      (j, (False{}, (x0, (z, (u, (e0, (m, (Nil{}, (j, (hs, (a, (False{}, (False{}, ({==}, (Inl{{==}}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{(Ri.high(two, e0, e, 0n, 0, {==}, {==}, rd, ze), Inl{zero})}, Inl{{==}}), Unit{})),
+        (Nil{}, (Nil{}, (e0, (Unit{}, ((hs, {==}), (({==}, {==}), ((lane, scan), (count, (l20, (Unit{}, (Unit{}, ((Inr{(l21, ({==}, Np.spares(c)))}, Inl{l21}), (room, Unit{})))))))))))))))))))))))))))))))
 
 def goes(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e0: Mm.Buffers, +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(e, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
   +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e0, e), +fv: B.Fives(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), +nc: Se.Cap.now(0n, x, e, N.Prog.two(g)), h: Ca.Walk.read(g, c, m, x, hs, z, e0)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
@@ -138,7 +138,7 @@ def Root(+two: Nat, +ep: U32, +v: Mm.Buffers) -> Data:
 
 # LEMMA
 def task(+g: N.Prog, +ep: U32, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +us: Mm.Buffers, +uw: S.View.of(us, 0n, N.Prog.two(g), v), r: Root(N.Prog.two(g), ep, v), b: Blank(N.Prog.two(g), v), h: Goes(g, c, m, x, v)) ->
-  Hp.Ex(Nat, j => Hp.Ex(Bool, la => N.Task.goes.far(Some{N.Far.on{j, la}}, g, ep, Nil{}, B.One(m, x), us, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}))):
+  Hp.Ex(Nat, j => Hp.Ex(Bool, la => N.Task.goes.far(Some{N.Far.on{False{}, j, la}}, g, ep, Nil{}, B.One(m, x), us, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}))):
   match r b h:
     case Tuple{+l47, Tuple{+l17, +l119}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, +l103}}}} Tuple{+j, Tuple{+la, +go}}:
       (j, (la, (Unit{}, (v, (uw, (l47, ((l17, (l119, (0, (l103, (Unit{}, {==}))))), (x, ({==}, Inl{go})))))))))

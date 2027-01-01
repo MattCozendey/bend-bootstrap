@@ -76,8 +76,8 @@ def inner(+bs: S.Blocks(), +n: Lr.Nums, +y: Rl.Layout, +top: Nat, +two: Nat, +ms
 
 def finds(+ix: Rt.Far(), g: N.Prog, +l: Nat, +own: S.Own, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +ec: S.Link.is(v, N.Prog.two(g), G.At.echo(), 0), h: N.Lane.goes.far(ix, g, l, Some{own}, c, es, cs, s, v)) -> Finds(N.Prog.two(g), own, es, v):
   match g h:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, a}}}}}}}}}}:
-      inner(bs, n, y, top, two, ms, l, own, c, es, cs, s, x, z, u, w, m, ks, j, hs, k, last, v, ec, strip(Sk.Goes(bs, n, y, top, two, ms, l, Some{own}, c, es, cs, s, x, z, u, w, m, ks, j, hs, k, last, v), ix, l, N.Far.on{j, last}, a))
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, a}}}}}}}}}}}:
+      inner(bs, n, y, top, two, ms, l, own, c, es, cs, s, x, z, u, w, m, ks, j, hs, k, last, v, ec, K.p2.snd(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, s), Sk.Goes(bs, n, y, top, two, ms, l, Some{own}, c, es, cs, s, x, z, u, w, m, ks, j, hs, k, last, v), strip(Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, s), Sk.Goes(bs, n, y, top, two, ms, l, Some{own}, c, es, cs, s, x, z, u, w, m, ks, j, hs, k, last, v)), ix, l, N.Far.on{ag, j, last}, a)))
 
 # LEMMA
 def mine(+ix: Rt.Far(), +g: N.Prog, +e: U32, +l: Nat, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +own: S.Own, +c: Ss.Call, +es: Es(), h: N.Task.goes.far(ix, g, e, said, cs, bs, Rt.Work(own, l, c, es))) -> Mine(ix, g, l, own, c, es, cs, bs):

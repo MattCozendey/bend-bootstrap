@@ -14,8 +14,8 @@ def goes(i: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.
   match i g l h:
     case None{} N.Prog{_, _, _, _, _, _} _ h:
       h
-    case Some{_} N.Prog{_, _, _, _, _, _} 0n Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{_, b}}}}}}}}}}}:
-      (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, b))))))))))
+    case Some{_} N.Prog{_, _, _, _, _, _} 0n Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, Tuple{_, b}}}}}}}}}}}}:
+      (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (ag, b)))))))))))
     case Some{_} N.Prog{_, _, _, _, _, _} 1n+_ h:
       h
 

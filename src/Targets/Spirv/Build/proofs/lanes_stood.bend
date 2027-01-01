@@ -25,7 +25,7 @@ def two(-A: Data, -B: Data, h: Gc.And(A, B)) -> B:
 def halts(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Nat, +cs: S.Cells, +v: Mm.Buffers, h: N.Halts.first.far(i, g, q, c, ck, b, cs, v)) -> N.Halts.at.far(i, g, q, c, ck, v):
   match h:
     case Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+last, Tuple{+ps, a}}}}}}:
-      (x, (z, (u, (w, (0n, (last, (ps, T.asked(i, 0n, N.Far.on{0n, last}, Gc.And(P.Cover(ps, N.Root.places(N.Prog.layout(g), b, cs)), N.Halts.body(g, q, c, ck, v, x, z, u, w, 0n, last, ps)), N.Halts.body(g, q, c, ck, v, x, z, u, w, 0n, last, ps),
+      (x, (z, (u, (w, (0n, (last, (ps, T.asked(i, 0n, N.Far.on{False{}, 0n, last}, Gc.And(P.Cover(ps, N.Root.places(N.Prog.layout(g), b, cs)), N.Halts.body(g, q, c, ck, v, x, z, u, w, 0n, last, ps)), N.Halts.body(g, q, c, ck, v, x, z, u, w, 0n, last, ps),
         h => two(P.Cover(ps, N.Root.places(N.Prog.layout(g), b, cs)), N.Halts.body(g, q, c, ck, v, x, z, u, w, 0n, last, ps), h), a))))))))
 
 def walk(+i: Maybe<&2, N.Far>, +g: N.Prog, +e: U32, +c: Ss.Call, +m: List<&2, Nt.Wd>, +x: S.Space, +bs: Mm.Buffers, h: N.Root.walk.far(i, g, e, c, S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]}, x, bs)) -> N.Task.goes.far(i, g, e, Nil{}, S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]}, bs, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}):

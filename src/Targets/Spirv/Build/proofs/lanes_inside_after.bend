@@ -48,13 +48,13 @@ def Es() -> Data:
 def After(+j: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Type:
   @+own2: Vs() -> @+sz: So.Sized(N.Prog.two(g), w) -> @+ls: Sm.Ls(N.Prog.two(g), So.Out(N.Prog.two(g), vs, v), So.Out(N.Prog.two(g), Gt.Lane.vars(ws, own2), w)) -> Cl.Way(j, g, l, own, c, es, cs, s, So.Out(N.Prog.two(g), Gt.Lane.vars(ws, own2), w))
 
-def count.next(l: Nat, +i: N.Far, now: Ah.Now, next: Ah.Now, ei: Ah.Count.is(l, i, Ah.Number(now)), la: Ah.Later(1n+Ah.Turns(now), next)) -> Ah.Count.is(l, I.Next(l, i), Ah.Number(next)):
+def count.next(+g: N.Prog, l: Nat, +c: Ss.Call, +s: S.Space, +i: N.Far, now: Ah.Now, next: Ah.Now, ei: Ah.Count.is(g, l, c, s, i, Ah.Number(now)), la: Ah.Later(1n+Ah.Turns(now), next)) -> Ah.Count.is(g, l, c, s, I.Next(l, i), Ah.Number(next)):
   match l now next ei la:
-    case 0n Ah.Now{+j, _, _, _, +last} Ah.Now{+j2, _, _, _, +last2} ei Tuple{+a, +b}:
-      %Equal.sym(N.Far, i, N.Far.on{j, last}, ei) : {I.Next(0n, _) == N.Far.on{j2, last2} : N.Far}
-      %Equal.sym(Nat, j2, 1n+j, a) : {N.Far.on{1n+j, False{}} == N.Far.on{_, last2} : N.Far}
-      %Equal.sym(Bool, last2, False{}, b) : {N.Far.on{1n+j, False{}} == N.Far.on{1n+j, _} : N.Far}
-      {==}
+    case 0n Ah.Now{+j, _, _, _, +last} Ah.Now{+j2, _, _, _, +last2} Tuple{+ag, Tuple{+ei, +ro}} Tuple{+a, +b}:
+      %Equal.sym(N.Far, i, N.Far.on{ag, j, last}, ei) : Hp.Ex(Bool, a9 => Gc.And({I.Next(0n, _) == N.Far.on{a9, j2, last2} : N.Far}, N.Roomed(a9, g, c, s)))
+      %Equal.sym(Nat, j2, 1n+j, a) : Hp.Ex(Bool, a9 => Gc.And({N.Far.on{ag, 1n+j, False{}} == N.Far.on{a9, _, last2} : N.Far}, N.Roomed(a9, g, c, s)))
+      %Equal.sym(Bool, last2, False{}, b) : Hp.Ex(Bool, a9 => Gc.And({N.Far.on{ag, 1n+j, False{}} == N.Far.on{a9, 1n+j, _} : N.Far}, N.Roomed(a9, g, c, s)))
+      (ag, ({==}, ro))
     case 1n+_ Ah.Now{_, _, _, _, _} Ah.Now{_, _, _, _, _} _ _:
       Unit{}
 
@@ -69,7 +69,7 @@ def words.forks(+g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: 
       Sm.words(own, c, k, es, xs, ys, N.Prog.two(g), v, u, Se.Cells.seen(cs, m, ks), s, ls, wd)
 
 # LEMMA
-def goes(+g: N.Prog, +l: Nat, +j: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +at: Ah.At, +next: Ah.Now, +gs: N.Halfs(), +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +ei: Ah.Count.is(l, j, Ah.Number(next)), +st: Ah.Start.is(g, l, own, c, es, k, cs, s, at),
+def goes(+g: N.Prog, +l: Nat, +j: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +at: Ah.At, +next: Ah.Now, +gs: N.Halfs(), +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +ei: Ah.Count.is(g, l, c, s, j, Ah.Number(next)), +st: Ah.Start.is(g, l, own, c, es, k, cs, s, at),
   +h: Ah.Goes.on(g, l, own, es, cs, s, Ah.Forks(at, gs), next, ws, w), +wd: Cl.Words(g, own, c, es, k, cs, s, at, So.Out(N.Prog.two(g), vs, v))) -> After(j, g, l, own, c, es, cs, s, vs, v, ws, w):
   +two = N.Prog.two(g)
   +own2 => +sz => +ls => Inl{Cl.goes(g, l, j, own, c, es, k, cs, s, Ah.Forks(at, gs), next, Gt.Lane.vars(ws, own2), ws, own2, w, sz, {==}, ei, start.forks(g, l, own, c, es, k, cs, s, at, gs, st), h, words.forks(g, own, c, es, k, cs, s, at, gs, So.Out(two, vs, v), So.Out(two, Gt.Lane.vars(ws, own2), w), ls, wd))}
@@ -88,12 +88,12 @@ def words.now(+g: N.Prog, +c: Ss.Call, +k: Nt.Wd, cs: S.Cells, +s: S.Space, +x: 
     case S.Cells{_, _, _, _} wd:
       wd
 
-def count.now(next: Ah.Now, la: Ah.Later(1n, next)) -> Ah.Count.is(0n, N.Far.on{1n, False{}}, Ah.Number(next)):
+def count.now(+g: N.Prog, +c: Ss.Call, +s: S.Space, next: Ah.Now, la: Ah.Later(1n, next)) -> Ah.Count.is(g, 0n, c, s, N.Far.on{False{}, 1n, False{}}, Ah.Number(next)):
   match next la:
     case Ah.Now{+j2, _, _, _, +last2} Tuple{+a, +b}:
-      %Equal.sym(Nat, j2, 1n, a) : {N.Far.on{1n, False{}} == N.Far.on{_, last2} : N.Far}
-      %Equal.sym(Bool, last2, False{}, b) : {N.Far.on{1n, False{}} == N.Far.on{1n, _} : N.Far}
-      {==}
+      %Equal.sym(Nat, j2, 1n, a) : Hp.Ex(Bool, a9 => Gc.And({N.Far.on{False{}, 1n, False{}} == N.Far.on{a9, _, last2} : N.Far}, N.Roomed(a9, g, c, s)))
+      %Equal.sym(Bool, last2, False{}, b) : Hp.Ex(Bool, a9 => Gc.And({N.Far.on{False{}, 1n, False{}} == N.Far.on{a9, 1n, _} : N.Far}, N.Roomed(a9, g, c, s)))
+      (False{}, ({==}, Inl{{==}}))
 
 def many(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +ls: Sm.Ls(two, v, u), h: Bf.Many.not(two, v)) -> Bf.Many.not(two, u):
   ((+m, (a, b)), (((+k, (c, d)), (s, n)), r)) = h
@@ -156,16 +156,16 @@ def later(+j: Nat, next: Ah.Now, +most: Nat, la: Ah.Later(j, next), h: Gc.Le(Ah.
       h
 
 # LEMMA
-def less.goes(l: Nat, +most: Nat, +i: N.Far, now: Ah.Now, ei: Ah.Count.is(l, i, Ah.Number(now)), h: Gc.Le(1n+Ah.Turns(now), most)) -> Co.Turns(l, We.Left(most, i), We.Left(most, I.Next(l, i))):
+def less.goes(+g: N.Prog, l: Nat, +c: Ss.Call, +s: S.Space, +most: Nat, +i: N.Far, now: Ah.Now, ei: Ah.Count.is(g, l, c, s, i, Ah.Number(now)), h: Gc.Le(1n+Ah.Turns(now), most)) -> Co.Turns(l, We.Left(most, i), We.Left(most, I.Next(l, i))):
   match l now ei h:
-    case 0n Ah.Now{+j, _, _, _, +last} ei h:
-      %Equal.sym(N.Far, i, N.Far.on{j, last}, ei) : Gc.Le(1n+We.Left(most, I.Next(0n, _)), We.Left(most, _))
-      We.on.falls(most, j, False{}, last, h)
+    case 0n Ah.Now{+j, _, _, _, +last} Tuple{+ag, Tuple{ei, _}} h:
+      %Equal.sym(N.Far, i, N.Far.on{ag, j, last}, ei) : Gc.Le(1n+We.Left(most, I.Next(0n, _)), We.Left(most, _))
+      We.on.falls(ag, most, j, False{}, last, h)
     case 1n+_ _ _ _:
       {==}
 
 # LEMMA
-def less.now(+most: Nat, h: Gc.Le(1n, most)) -> Co.Turns(0n, We.Left(most, N.Far.to{0n}), We.Left(most, N.Far.on{1n, False{}})):
-  %Equal.sym(Nat, Nat.add(most, 0n), most, K.add.zero(most)) : Gc.Le(1n+We.Left(most, N.Far.on{1n, False{}}), 1n+Nat.add(most, _))
-  %K.sub.zero(most) : Gc.Le(1n+We.Left(most, N.Far.on{1n, False{}}), 1n+Nat.add(most, _))
-  We.on.falls(most, 0n, False{}, False{}, h)
+def less.now(+most: Nat, h: Gc.Le(1n, most)) -> Co.Turns(0n, We.Left(most, N.Far.to{0n}), We.Left(most, N.Far.on{False{}, 1n, False{}})):
+  %Equal.sym(Nat, Nat.add(most, 0n), most, K.add.zero(most)) : Gc.Le(1n+We.Left(most, N.Far.on{False{}, 1n, False{}}), 2n+Nat.add(most, Nat.add(most, _)))
+  %K.sub.zero(most) : Gc.Le(1n+We.Left(most, N.Far.on{False{}, 1n, False{}}), 2n+Nat.add(most, Nat.add(most, _)))
+  We.on.falls(False{}, most, 0n, False{}, False{}, h)

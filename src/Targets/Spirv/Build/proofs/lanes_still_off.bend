@@ -113,7 +113,7 @@ def others(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, 
   +ep: S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), h: N.Others.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, bs, p, k, c)) -> N.Others.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, cs, p, k, c):
   match l n an ho h:
     case 0n +n Tuple{_, +ow} +ho h:
-      +f = {N.Far.on{0n, False{}} : N.Far}
+      +f = {N.Far.on{False{}, 0n, False{}} : N.Far}
       Pl.others(Some{f}, N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, cs, p, k, c,
         A.others(Some{f}, g, q, s, e, w, o, 0n, r, a, us, ks, bs, cs, p, k, c, n, (Inr{{==}}, ow), hw, ho, far(f, g, q, s, Me.Bit(r), e, w, o, a, us, ks, bs, p, k, c, K.p2.fst(Sw.Small(N.Prog.two(g)), Q.Near(0n, r, N.Prog.two(g), bs, cs), n), ep, h)))
     case 1n++i +n Tuple{Inl{+t}, _} +ho h:

@@ -73,7 +73,7 @@ def Mu() -> Data:
 
 def later.stay(r: Q.Host, +f: N.Far, k: St.Is.stay(r)) -> {Q.Later(Go.Sort(r), f) == f : N.Far}:
   match r f k:
-    case Q.Host{_, _, _, Q.Reply.stay{}} N.Far.on{_, _} _:
+    case Q.Host{_, _, _, Q.Reply.stay{}} N.Far.on{_, _, _} _:
       {==}
     case Q.Host{_, _, _, Q.Reply.stay{}} N.Far.to{_} _:
       {==}
@@ -84,10 +84,10 @@ def later.stay(r: Q.Host, +f: N.Far, k: St.Is.stay(r)) -> {Q.Later(Go.Sort(r), f
     case Q.Host{_, _, _, Q.Reply.more{}} +f k:
       Empty.absurd({Q.Later(Q.Reply.more{}, f) == f : N.Far}, k)
 
-def later.on(r: Q.Host, +j: Nat, +last: Bool, k: Go.Is.step(r)) -> {Q.Later(Go.Sort(r), N.Far.on{j, last}) == N.Far.on{1n+j, Go.Next(Go.Sort(r), last)} : N.Far}:
+def later.on(r: Q.Host, +ag: Bool, +j: Nat, +last: Bool, k: Go.Is.step(r)) -> {Q.Later(Go.Sort(r), N.Far.on{ag, j, last}) == N.Far.on{ag, 1n+j, Go.Next(Go.Sort(r), last)} : N.Far}:
   match r k:
     case Q.Host{_, _, _, Q.Reply.stay{}} k:
-      Empty.absurd({Q.Later(Q.Reply.stay{}, N.Far.on{j, last}) == N.Far.on{1n+j, last} : N.Far}, k)
+      Empty.absurd({Q.Later(Q.Reply.stay{}, N.Far.on{ag, j, last}) == N.Far.on{ag, 1n+j, last} : N.Far}, k)
     case Q.Host{_, _, _, Q.Reply.said{}} _:
       {==}
     case Q.Host{_, _, _, Q.Reply.more{}} _:
@@ -121,23 +121,23 @@ def take(i: Maybe<&2, N.Far>, +f: N.Far, -X: Data, h: N.Asked(i, 0n, f, X)) -> X
 # A lane that goes on
 # -------------------
 
-def goes.new(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +p: S.Space, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ns: List<&2, Gc.Spot>, +j: Nat, +hs: N.Halfs(), +k: Nt.Wd, +last: Bool, +next: Bool, +i: Maybe<&2, N.Far>, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +e: {Q.Later(Go.Sort(r), N.Far.on{j, last}) == N.Far.on{1n+j, next} : N.Far}, +a: N.Asked(i, 0n, N.Far.on{j, last}, Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v)), q: Go.New(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, next, u))
+def goes.new(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +p: S.Space, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ns: List<&2, Gc.Spot>, +j: Nat, +hs: N.Halfs(), +k: Nt.Wd, +last: Bool, +ag: Bool, +next: Bool, +i: Maybe<&2, N.Far>, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +e: {Q.Later(Go.Sort(r), N.Far.on{ag, j, last}) == N.Far.on{ag, 1n+j, next} : N.Far}, +a: N.Asked(i, 0n, N.Far.on{ag, j, last}, Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v))), q: Go.New(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, next, u))
   -> N.Lane.goes.far(Q.Ix(r, i), N.Prog{bs, n, y, top, two, ms}, 0n, own, c, es, cs, p, u):
   match q:
     case Tuple{+w2, +d}:
-      (x, (z, (o, (w2, (m, (ns, (1n+j, (hs, (k, (next, Go.ix(r, i, N.Far.on{j, last}, N.Far.on{1n+j, next}, Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w2, m, ns, 1n+j, hs, k, next, u), e, _ => d, a)))))))))))
+      (x, (z, (o, (w2, (m, (ns, (1n+j, (hs, (k, (next, (ag, Go.ix(r, i, N.Far.on{ag, j, last}, N.Far.on{ag, 1n+j, next}, Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v)), Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w2, m, ns, 1n+j, hs, k, next, u)), e, t => N.Roomed.and(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w2, m, ns, 1n+j, hs, k, next, u), _ => d, t), a))))))))))))
 
 def goes.first(g: N.Prog, +i: Maybe<&2, N.Far>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +p: S.Space, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(N.Prog.two(g)))), +s: Q.Sim(True{}, r, N.Prog.two(g), v, u), k: Gc.Alt(St.Is.stay(r), Go.Is.step(r)), h: N.Lane.goes.far(i, g, 0n, own, c, es, cs, p, v)) -> N.Lane.goes.far(Q.Ix(r, i), g, 0n, own, c, es, cs, p, u):
   match g fs s k h:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} +fs +s Inl{+ok} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, +a}}}}}}}}}}:
-      (x, (z, (o, (w, (m, (ns, (j, (hs, (k, (last, Go.ix(r, i, N.Far.on{j, last}, N.Far.on{j, last}, Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u), later.stay(r, N.Far.on{j, last}, ok), t => Go.goes.stay(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, r, v, u, ok, fs, s, t), a)))))))))))
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} +fs +s Inr{+ok} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, +a}}}}}}}}}}:
-      goes.new(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, Go.Next(Go.Sort(r), last), i, r, v, u, later.on(r, j, last, ok), a, Go.goes.step(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, r, v, u, ok, fs, s, take(i, N.Far.on{j, last}, Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), a)))
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} +fs +s Inl{+ok} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, +a}}}}}}}}}}}:
+      (x, (z, (o, (w, (m, (ns, (j, (hs, (k, (last, (ag, Go.ix(r, i, N.Far.on{ag, j, last}, N.Far.on{ag, j, last}, Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v)), Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u)), later.stay(r, N.Far.on{ag, j, last}, ok), t => N.Roomed.and(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u), a9 => Go.goes.stay(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, r, v, u, ok, fs, s, a9), t), a))))))))))))
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} +fs +s Inr{+ok} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, +a}}}}}}}}}}}:
+      goes.new(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, ag, Go.Next(Go.Sort(r), last), i, r, v, u, later.on(r, ag, j, last, ok), a, Go.goes.step(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, r, v, u, ok, fs, s, K.p2.snd(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), take(i, N.Far.on{ag, j, last}, Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v)), a))))
 
 def goes.other(g: N.Prog, +i: Maybe<&2, N.Far>, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +p: S.Space, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(False{}, r, N.Prog.two(g), v, u), +rl: Hd.Real(N.Prog.layout(g), cs, 1n+l, p, v), h: N.Lane.goes.far(i, g, 1n+l, own, c, es, cs, p, v)) -> N.Lane.goes.far(Q.Ix(r, i), g, 1n+l, own, c, es, cs, p, u):
   match g s rl h:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} +s +rl Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, +a}}}}}}}}}}:
-      (x, (z, (o, (w, (m, (ns, (j, (hs, (k, (last, Go.other.of(i, Q.Ix(r, i), l, N.Far.on{j, last}, N.Far.on{j, last}, Tk.Goes(bs, n, y, top, two, ms, 1n+l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), Tk.Goes(bs, n, y, top, two, ms, 1n+l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u), t => Go.other.in(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, l, r, v, u, rl, s, t), a)))))))))))
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} +s +rl Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, +a}}}}}}}}}}}:
+      (x, (z, (o, (w, (m, (ns, (j, (hs, (k, (last, (ag, Go.other.of(i, Q.Ix(r, i), l, N.Far.on{ag, j, last}, N.Far.on{ag, j, last}, Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 1n+l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v)), Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 1n+l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u)), t => N.Roomed.and(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Tk.Goes(bs, n, y, top, two, ms, 1n+l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), Tk.Goes(bs, n, y, top, two, ms, 1n+l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u), a9 => Go.other.in(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, l, r, v, u, rl, s, a9), t), a))))))))))))
 
 # LEMMA
 def goes(+g: N.Prog, +i: Maybe<&2, N.Far>, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +p: S.Space, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(N.Prog.two(g)))), s: Q.Sim(Nat.is_eq(l, 0n), r, N.Prog.two(g), v, u), rl: Hd.Real(N.Prog.layout(g), cs, l, p, v), h: N.Lane.goes.far(i, g, l, own, c, es, cs, p, v)) -> N.Lane.goes.far(Q.Ix(r, i), g, l, own, c, es, cs, p, u):

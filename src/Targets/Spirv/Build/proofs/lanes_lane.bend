@@ -218,9 +218,13 @@ def Wants(l: Nat, +two: Nat, +x: Me.St) -> Data:
 def Watches(+n: U32, +x: Me.St) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Me.St, y => Gc.And(Passes(j, n, y, x), Gc.And(Stays(G.Top(), n, y), Gc.And(Same.var(y, x, G.Ent()), Gc.And(Same.var(y, x, G.Fc()), Gc.And(Same.var(y, x, G.Watch()), Same.var(y, x, G.Phase()))))))))
 
-# Late.var is 2 when the lane has to learn its entries yet: Learn of ../../Machine/group.bend begins with none, so a lane that has some would lose them. Only a program that has not offered yet has to, and it had no entry since the dispatch began
-def Learns(+x: Me.St) -> Data:
-  Gc.Alt(Var(x, G.Late.var(), 0), Gc.Alt(Var(x, G.Late.var(), 1), Gc.And(Gc.And(Var(x, G.Late.var(), 2), Var(x, G.Aged(), 0)), Gc.And(Var(x, G.Mode(), G.Mode.new()), Gc.And(Var(x, G.Ent(), 0), Var(x, G.Join(), 0))))))
+# an entry that this lane runs itself has its result
+def Late.there(+n: U32, +x: Me.St) -> Data:
+  Hp.Ex(Nat, i => Gc.And(Gc.Le(1n+i, 8n), Gc.And({Is(Ma.Lt(G.K(U32.from_nat(i)), G.V(G.Fc())), n, x) == True{} : Bool}, Gc.And({Is(Ma.Eq(G.M(G.Entry(U32.from_nat(i), 1)), G.K(2)), n, x) == True{} : Bool}, {Is(G.Entry.done(G.K(U32.from_nat(i))), n, x) == True{} : Bool}))))
+
+# Late.var is 2 when the lane has to learn its entries yet: Learn of ../../Machine/group.bend begins with none, so a lane that has some would lose them. Only a program that has not offered yet has to, and it had no entry since the dispatch began In a turn with work, 1 says that such an entry is there
+def Learns(+n: U32, +x: Me.St) -> Data:
+  Gc.Alt(Var(x, G.Late.var(), 0), Gc.Alt(Gc.And(Var(x, G.Late.var(), 1), Gc.Alt(Var(x, Ma.Run(), 0), Late.there(n, x))), Gc.And(Gc.And(Var(x, G.Late.var(), 2), Var(x, G.Aged(), 0)), Gc.And(Var(x, G.Mode(), G.Mode.new()), Gc.And(Var(x, G.Ent(), 0), Var(x, G.Join(), 0))))))
 
 # The phase of the last entry is the word that the slice has now, or 0. Top of ../../Machine/group.bend sets it, and who writes that word calls Top in the same turn
 def Phase.code() -> Sh.Code:
@@ -263,7 +267,7 @@ def Sound(+n: U32, +x: Me.St) -> Data:
 
 # What a lane has in its variables between two turns, and does not save. It still knows the epoch of this dispatch: who begins another one takes no more turn
 def Knows(+h: Here, +x: Me.St) -> Data:
-  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x),
+  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(Here.n(h), x),
     Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))), Gc.And(Stays(Phase.code(), Here.n(h), x), Gc.And(Stops(Here.l(h), Turn.e(Here.t(h))), Gc.And(Sound(Here.n(h), x), Alone(Here.l(h), Here.two(h), C.St.bs(x)))))))))))))
 
 # What the lane saves
@@ -375,7 +379,7 @@ def Went.now(moved: Bool, +t: N.Turn, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffe
 # when the first lane made a turn, no answer of the host waits for it: what it says to the host at its end may stand where the answer was
 def Walked(moved: Bool, l: Nat, i: N.Far) -> Data:
   match moved l i:
-    case True{} 0n N.Far.on{_, last}:
+    case True{} 0n N.Far.on{_, _, last}:
       {last == False{} : Bool}
     case True{} 0n N.Far.gathers{_, last}:
       {last == False{} : Bool}
@@ -405,7 +409,7 @@ def Over(+h: Here, +x: Me.St) -> Type:
 
 # The same of a lane that is on its way back to its place. Only Top sets the variable Phase, and it did not run since the lane came: so Phase.code may still change it. Nobody reads Phase before the next Top
 def Knows.back(+h: Here, +x: Me.St) -> Data:
-  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(x),
+  Gc.And(Known(h, x), Gc.And(Stays(Lo.code(Here.l(h)), Here.n(h), x), Gc.And(Wants(Here.l(h), Here.two(h), x), Gc.And(Var(x, G.Fail(), 0), Gc.And(Var(x, G.Goes(), 0), Gc.And(Var(x, G.Again(), 0), Gc.And(Learns(Here.n(h), x),
     Gc.And(N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), G.At.epoch(), Turn.e(Here.t(h))), Gc.And(Stops(Here.l(h), Turn.e(Here.t(h))), Gc.And(Sound(Here.n(h), x), Alone(Here.l(h), Here.two(h), C.St.bs(x))))))))))))
 
 # THE FIRST LANE GOES BACK TO ITS PLACE. It has read no word of it yet, and when it ended here it would be away still

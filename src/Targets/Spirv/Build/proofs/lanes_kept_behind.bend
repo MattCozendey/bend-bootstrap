@@ -18,6 +18,7 @@ import ./lanes_kept_rule.bend as Kr
 import ./lanes_kept_next.bend as Kn
 import ./lanes_kept_next_law.bend as Kl
 import ./seen_law/behind.bend as Bh
+import ./seen_law/asks.bend as As9
 import ./seen_law/behind_law.bend as Bw
 import ./lane_law.bend as Ll
 
@@ -30,7 +31,7 @@ def Rule(+n9: Nat, +x: Ss.Fix, +p: Bl.Where) -> Ck.Rule:
 
 # the call c does not go to the collector: there is room for the words that its function asks for
 def Roomy(+x: Ss.Fix, +h: Ss.Here, +c: Ss.Call) -> Data:
-  {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), c), Bh.Here.regs(h)) == False{} : Bool}
+  {As9.Asks(As9.Call.room(Ss.Fix.bs(x), c), As9.Here.regs(h)) == False{} : Bool}
 
 # FACT: kept of ./lanes_kept_rule.bend with this rule
 def kept(+n9: Nat, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +b: Nat, +fine: Nm.Fix.fine(x), +lanes: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +goes: Ss.T(Rd.Call.goes(c)), +good: Ss.T(Ss.Call.is_good(c)), +tight: Bl.Lane.tight(x, p, h, zs),

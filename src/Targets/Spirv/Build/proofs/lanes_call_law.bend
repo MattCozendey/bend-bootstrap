@@ -241,7 +241,7 @@ def called(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n:
   Mi.Called(th, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match r h:
     case Me.St{+xv, +us2} Tuple{+a2, Tuple{+i, Tuple{me, Tuple{+wi, Tuple{+ft, Tuple{_, Tuple{+ne, +mo}}}}}}}:
-      (xv, (us2, (close(p, vs, cs, m, zs, ds, y, Me.St{xv, us2}, a, h1, h2), (eo, ((c, (j, (la, (us, (a2, (i, (me, (comes.of(g, s, c, cal), (wi, (ne, (%nn : We.Moved(True{}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, We.Seen(N.Prog.two(g), N.Alone(c, None{}), _), We.Left(Mc.Calls(th), N.Far.on{j, la}), _, We.Seen(N.Prog.two(g), a2, us2), We.Left(Mc.Calls(th), i), us2); mo))))))))))), ft)))))
+      (xv, (us2, (close(p, vs, cs, m, zs, ds, y, Me.St{xv, us2}, a, h1, h2), (eo, ((c, (j, (la, (us, (a2, (i, (me, (comes.of(g, s, c, cal), (wi, (ne, (%nn : We.Moved(True{}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, We.Seen(N.Prog.two(g), N.Alone(c, None{}), _), We.Left(Mc.Calls(th), N.Far.on{False{}, j, la}), _, We.Seen(N.Prog.two(g), a2, us2), We.Left(Mc.Calls(th), i), us2); mo))))))))))), ft)))))
 
 # What is known where the lane is at the call
 # -------------------------------------------
@@ -353,7 +353,7 @@ def knows(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: 
       +rq = {quiet.of(g, b, e, w0, k, bs, be) : B.Root.quiet(N.Prog.two(g), e, bs)}
       +lcd = {Hl.of.view(N.Prog.two(g), w, ds, 100n, cl, {==}, vw, lc) : S.Link.is(ds, N.Prog.two(g), G.At.class(), cl)}
       +ep = {Hl.carry(N.Prog.two(g), bs, ds, 47n, e, {==}, ca, K.p2.fst(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.park(), 0), S.Link.is(bs, N.Prog.two(g), G.At.echo(), 0)), still(N.Prog.two(g), e, bs, rq))) : S.Link.is(ds, N.Prog.two(g), G.At.epoch(), e)}
-      Kn.knows(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, N.Alone(c, None{}), N.Far.on{j, la}, us, zs, w, ds, tn, md, cl, rm, sm, status(tw, w, ds, vw, st), (w, (vw, Ld.back(tw, w, ds, 47n, e, {==}, vw, ep))), few, ln, second(tw, w, ds, vw),
+      Kn.knows(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, N.Alone(c, None{}), N.Far.on{False{}, j, la}, us, zs, w, ds, tn, md, cl, rm, sm, status(tw, w, ds, vw, st), (w, (vw, Ld.back(tw, w, ds, 47n, e, {==}, vw, ep))), few, ln, second(tw, w, ds, vw),
         far.link(tw, w, ds, vw, Cq.some(w, ds, 0n, tw, 63n, {==}, sm, vw)), class(tw, e, bs, ds, cl, ca, lcd, rq), ha, hp, pc, fl, lat, ow, fi,
         words(tw, b, e, tn, md, cl, bs, ds, sa, ca, par, h2, Hl.of.view(tw, w, ds, 49n, md, {==}, vw, hm), lcd, Mi.fits.memory(n, size, kk, tw, Bn.Pow(k), ds, fd), still(tw, e, bs, rq)))
 
@@ -373,7 +373,7 @@ def parks(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: 
 
 def works(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +tn: U32, +md: U32, +i: U32, +sh: U32, +c: Ss.Call, +y: S.Cpu, +bs: Mm.Buffers, +zs: Vs(), +w: Mm.Buffers, +ds: Mm.Buffers, +us: Mm.Buffers, +ws: Vs(), +most: Nat, +j: Nat, +la: Bool,
   +r: {Me.Code.run(G.Group.slice(L.Save.code()), 0, 0, 0, zs, ds) == Some{Me.St{ws, us}} : Mst()}, +fu: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), us), +qk: Kept(g, fx, s, b, e, k, n, size, kk, w0, tn, bs, w, ds), +ql: Lane(g, b, k, n, size, kk, tn, md, i, sh, y, zs, w, ds), +cal: Ca.Called(g, s, c),
-  +o: L.Open.far(Some{N.Far.on{j, la}}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, 0n, w0, N.Alone(c, None{}), us)) -> L.Works(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), Me.St{zs, ds}):
+  +o: L.Open.far(Some{N.Far.on{False{}, j, la}}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, 0n, w0, N.Alone(c, None{}), us)) -> L.Works(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), Me.St{zs, ds}):
   match ql:
     case Tuple{+q1, Tuple{Tuple{+cp, Tuple{+ow, Tuple{+fi, +q2}}}, Tuple{+q3, Tuple{+q4, Tuple{+q5, +sn}}}}}:
       +tw = N.Prog.two(g)

@@ -38,7 +38,7 @@ def Yes(b: Bool) -> Data:
 # ------------
 
 def Args(+q0: L.Deed, +h: L.Here, +y: Me.St, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +t: Mm.Buffers, +j: Nat, +last: Bool, +ps: Re.Spots()) -> Data:
-  Gc.And(Gc.And({L.Here.l(h) == 0n : Nat}, Ht.Before(q0, h, y, us, N.Alone(c, ck), N.Far.on{j, last})), Gc.And(Ah.Cut(C.St.vs(y), Bk.Of.machine(C.St.vs(y)), Bk.Of.lane(C.St.vs(y))), Gc.And(Ha.Links(L.Here.two(h), So.Out(L.Here.two(h), C.St.vs(y), Ah.V(h, y))), Ha.On(St.Prog(I.Tn(h)), St.Fix(I.Tn(h)), c, ck, x, z, u, t, j, last, ps, Bk.Of.machine(C.St.vs(y)), Ah.V(h, y)))))
+  Gc.And(Gc.And({L.Here.l(h) == 0n : Nat}, Ht.Before(q0, h, y, us, N.Alone(c, ck), N.Far.on{False{}, j, last})), Gc.And(Ah.Cut(C.St.vs(y), Bk.Of.machine(C.St.vs(y)), Bk.Of.lane(C.St.vs(y))), Gc.And(Ha.Links(L.Here.two(h), So.Out(L.Here.two(h), C.St.vs(y), Ah.V(h, y))), Ha.On(St.Prog(I.Tn(h)), St.Fix(I.Tn(h)), c, ck, x, z, u, t, j, last, ps, Bk.Of.machine(C.St.vs(y)), Ah.V(h, y)))))
 
 # The next turn of the collection
 # -------------------------------

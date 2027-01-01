@@ -147,7 +147,7 @@ def three(n: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: S.Words.bot
 # no answer waits behind these turns
 def Done(f: N.Far) -> Data:
   match f:
-    case N.Far.on{_, last}:
+    case N.Far.on{_, _, last}:
       {last == False{} : Bool}
     case N.Far.to{_}:
       Unit
@@ -274,8 +274,8 @@ def gathers.mode(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, 
 
 def goes(g: N.Prog, +i: Maybe<&2, N.Far>, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +p: S.Space, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(False{}, r, N.Prog.two(g), v, u), an: Answer(i, l, N.Prog.two(g), v, u), h: N.Lane.goes.far(i, g, l, own, c, es, cs, p, v)) -> N.Lane.goes.far(i, g, l, own, c, es, cs, p, u):
   match g s an h:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} +s Tuple{an, +ow} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, a}}}}}}}}}}:
-      (x, (z, (o, (w, (m, (ns, (j, (hs, (k, (last, asked.done(i, l, N.Far.on{j, last}, Reads(v, u), Goes(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), Goes(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u), an, d => t => goes.in(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, False{}, r, v, u, s, d, ow, t), a)))))))))))
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} +s Tuple{an, +ow} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+m, Tuple{+ns, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, a}}}}}}}}}}}:
+      (x, (z, (o, (w, (m, (ns, (j, (hs, (k, (last, (ag, asked.done(i, l, N.Far.on{ag, j, last}, Reads(v, u), Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Goes(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v)), Gc.And(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Goes(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u)), an, d => t => N.Roomed.and(N.Roomed(ag, N.Prog{bs, n, y, top, two, ms}, c, p), Goes(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, v), Goes(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, u), a9 => goes.in(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, z, o, w, m, ns, j, hs, k, last, False{}, r, v, u, s, d, ow, a9), t), a))))))))))))
 
 def comes(g: N.Prog, +i: Maybe<&2, N.Far>, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +p: S.Space, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(False{}, r, N.Prog.two(g), v, u), +wi: Q.Wish.lane(l, N.Prog.two(g), v, u), h: N.Lane.comes.far(i, g, l, own, c, es, cs, p, v)) -> N.Lane.comes.far(i, g, l, own, c, es, cs, p, u):
   match g s wi h:

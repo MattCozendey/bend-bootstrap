@@ -58,10 +58,10 @@ def Bank(r: Host) -> Bool:
 # how far the first lane is then
 def Later(k: Reply, +f: N.Far) -> N.Far:
   match k f:
-    case Reply.said{} N.Far.on{+j, _}:
-      N.Far.on{1n+j, True{}}
-    case Reply.more{} N.Far.on{+j, +last}:
-      N.Far.on{1n+j, last}
+    case Reply.said{} N.Far.on{+ag, +j, _}:
+      N.Far.on{ag, 1n+j, True{}}
+    case Reply.more{} N.Far.on{+ag, +j, +last}:
+      N.Far.on{ag, 1n+j, last}
     case Reply.said{} N.Far.gathers{+j, _}:
       N.Far.gathers{1n+j, True{}}
     case Reply.more{} N.Far.gathers{+j, +last}:

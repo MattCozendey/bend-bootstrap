@@ -65,6 +65,7 @@ import ./lanes_offer_real.bend as Of
 import ./lanes_pieces.bend as P
 import ./lanes_sees.bend as Se
 import ./lanes_words.bend as Lw
+import ./seen_law/asks.bend as Ak
 import ./lanes_program.bend as Pr
 
 # The program
@@ -899,9 +900,9 @@ def Helper.far(l: Nat, +y: Rt.Layout, +u: Mm.Buffers, +ks: List<&2, Gc.Spot>, +s
       Gc.And(Hp.Ex(U32, q => Pages.are(u, 1, q)), Hp.Ex(U32, n => Gc.And({W.Size(u, 1) == Some{n} : Maybe<&2, U32>}, Ap.Within(List.append(&2, Gc.Spot, ks, S.Space.spans(y, s)), 0n, U32.to_nat(U32.shrn(n, 1n))))))
 
 # HOW FAR THE FIRST LANE IS, for the progress of a turn (./lanes_went.bend): so many turns since the start of its call, or so many before it on the way back, or so many since it began to collect for a call that it then makes again.
-# last: the last step was an answer of the host, and no turn has read it yet (Unread)
+# again: the call started again after a collection (Roomed). last: the last step was an answer of the host, and no turn has read it yet (Unread)
 type Far is Data:
-  Far.on{n: Nat, last: Bool}
+  Far.on{again: Bool, n: Nat, last: Bool}
   Far.to{n: Nat}
   Far.gathers{n: Nat, last: Bool}
 
@@ -915,14 +916,29 @@ def Asked(i: Maybe<&2, Far>, l: Nat, +f: Far, X: Data) -> Data:
     case Some{_} 1n+_:
       X
 
+# the registers of the heap
+def Space.heap(s: S.Space) -> Gc.Regs:
+  match s:
+    case S.Space{_, _, _, _, r, _}:
+      r
+
+# again: a collection made room for the call c, and the call started again. So it does not ask for it a second time
+def Roomed(+again: Bool, +g: Prog, +c: Ss.Call, +s: S.Space) -> Data:
+  Gc.Alt({again == False{} : Bool}, {Ak.Asks(Ak.Call.room(Prog.blocks(g), c), Space.heap(s)) == False{} : Bool})
+
+def Roomed.and(-R: Data, -A: Data, -B: Data, f: A -> B, h: Gc.And(R, A)) -> Gc.And(R, B):
+  match h:
+    case Tuple{r, a}:
+      (r, f(a))
+
 # As S.Lane.runs, with answers of the host. t is what the turns since the call left, with the notes. m, ks: the memory and the shown cells of the time of the call, see ./lanes_sees.bend
 def Lane.goes.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   match g:
     case Prog{+bs, +n, +y, +top, +two, +ms}:
-      Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Halfs(), hs => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Asked(i, l, Far.on{j, last},
+      Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Halfs(), hs => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Hp.Ex(Bool, again => Asked(i, l, Far.on{again, j, last}, Gc.And(Roomed(again, Prog{bs, n, y, top, two, ms}, c, s),
         Gc.And(Gc.And(Gc.And(Calls.in(u, two), Helper.far(l, y, u, ks, s)), Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(Since(j, l, Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(l, two, w, v), Unread(last, w, v)), Arrays.none(l, w))),
           Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Halfs(), ys => Hp.Ex(Mm.Buffers, t => Gc.And(Noted.fine(xs, c, Entries.deep(es, S.Own.depth(own))), Gc.And(Halves.start(ys, hs), Gc.And(Notes.kept(ys, Task.count(own, es, xs), s, w, t),
-            Gc.And(Gc.And(Se.Lane.held(l, y, ks, cs, s, m, t, v, two), Scan.same(t, v, two)), Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), s))))))))))))))))))))))
+            Gc.And(Gc.And(Se.Lane.held(l, y, ks, cs, s, m, t, v, two), Scan.same(t, v, two)), Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), s))))))))))))))))))))))))
 
 def Lane.goes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   Lane.goes.far(None{}, g, l, own, c, es, cs, s, v)
@@ -2085,7 +2101,7 @@ def Halts.body(+g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: M
   Gc.And(Gc.And(Calls.in(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Collects.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Stop.links(v, Prog.two(g)))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
 
 def Halts.at.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
-  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{j, last}, Halts.body(g, q, c, ck, v, x, z, u, w, j, last, ps)))))))))
+  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{False{}, j, last}, Halts.body(g, q, c, ck, v, x, z, u, w, j, last, ps)))))))))
 
 def Halts.at(+g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
   Halts.at.far(None{}, g, q, c, ck, v)
@@ -2301,7 +2317,7 @@ def Root.places(+y: Rt.Layout, +b: Nat, cs: S.Cells) -> List<&2, Gc.Spot>:
 
 # as Halts.at, in the dispatch that begins the stop
 def Halts.first.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Nat, +cs: S.Cells, +v: Mm.Buffers) -> Data:
-  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{0n, last}, Gc.And(P.Cover(ps, Root.places(Prog.layout(g), b, cs)), Halts.body(g, q, c, ck, v, x, z, u, w, 0n, last, ps)))))))))
+  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{False{}, 0n, last}, Gc.And(P.Cover(ps, Root.places(Prog.layout(g), b, cs)), Halts.body(g, q, c, ck, v, x, z, u, w, 0n, last, ps)))))))))
 
 # as Root.back, while others still work: the memory and the cells of the program are before b, and it is on the way back to its call c. It takes no turn in this dispatch
 def Root.walk.far(+i: Maybe<&2, Far>, +g: Prog, +e: U32, +c: Ss.Call, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:
