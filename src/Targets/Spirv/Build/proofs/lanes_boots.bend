@@ -413,7 +413,7 @@ def Pages.most(+v: Mm.Buffers, +most: U32) -> Data:
 def Code.there(g: N.Prog, +q: Ss.Fix, +bs: Mm.Buffers) -> Data:
   match g:
     case N.Prog{+ps, +n, +y, +top, +two, +ms}:
-      Gc.And(Pr.Loaded(q, ps, n, y, top, two, ms, bs), Gc.And(Hp.Ex(U32, tb => N.Back.table(n, tb, bs)), {y == Tn.layout() : Rt.Layout}))
+      Gc.And(Pr.Loaded(q, ps, n, y, top, two, ms, bs), Gc.And(Hp.Ex(U32, tb => N.Back.table(n, tb, bs)), Gc.And({y == Tn.layout() : Rt.Layout}, Ss.Fix.fine(q))))
 
 def Code.of(t: N.Turn, +bs: Mm.Buffers) -> Data:
   match t:
