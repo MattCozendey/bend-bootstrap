@@ -2,7 +2,7 @@
 # ===========================================================
 #
 # The memory m that a lane sees at a call has all words of the buffer. That of the state has those of each lane as they were at its call. So of the places of another lane nothing ties the two: a pass in the call writes there, and leaves the
-# cells of the state. They are the same at the places where more than one lane looks (Open). LEMMA back: a turn that gives cells from m gives some from the memory of the state too, which take its words at the places of the others (Mix).
+# cells of the state. They are the same at the places where more than one lane looks (Open of ./lanes_sees.bend). LEMMA back: a turn that gives cells from m gives some from the memory of the state too, which take its words at the places of the others (Mix).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -12,7 +12,8 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as M
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
-import ../../../../Shared/proofs/numop.bend as Q
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ssp
+import ../../Model/shared/memory.bend as Mm
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
@@ -21,17 +22,9 @@ import ./lanes_apart.bend as Ap
 import ./lanes_pieces.bend as P
 import ./lanes_shows_next.bend as Nx
 import ./lanes_next_call.bend as Nc
-
-# the bottom frame, what is shown, and the notes
-def Open(c: S.Cells) -> H.Spots():
-  match c:
-    case S.Cells{_, +shown, +notes, _}:
-      Con{Se.Bottom(), List.append(&2, Gc.Spot, shown, notes)}
-
-def others.open(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m: H.Mem(), h: N.Stay(N.Lane.others(l, y, S.Cells{m0, shown, notes, ss}), m, m0)) -> N.Stay(Open(S.Cells{m0, shown, notes, ss}), m, m0):
-  (b, +t) = h
-  +qs = S.Spaces.spans(P.Lanes.less(ss, l), y)
-  (b, Nx.stay.app(shown, notes, m, m0, Nx.stay.left(shown, Ap.app(notes, qs), m, m0, t), Nx.stay.left(notes, qs, m, m0, Nx.stay.right(shown, Ap.app(notes, qs), m, m0, t))))
+import ./lanes_enter_step.bend as Es
+import ./lanes_records_stay.bend as Rs
+import ./lanes_lane_call.bend as Lc
 
 # The writes that give the words of m0
 # ------------------------------------
@@ -147,5 +140,77 @@ def in.copies(ps: H.Spots(), +m0: H.Mem()) -> S.Puts.in(Copies(ps, m0), ps):
 # ---------
 
 # m with the words that m0 has at the places of the other lanes
-def Mix(+l: Nat, +y: Rt.Layout, +ss: List<&2, S.Lane>, +m0: H.Mem(), +m: H.Mem()) -> H.Mem():
-  S.Puts.on(Copies(S.Spaces.spans(P.Lanes.less(ss, l), y), m0), m)
+def Mix(+os: H.Spots(), +m0: H.Mem(), +m: H.Mem()) -> H.Mem():
+  S.Puts.on(Copies(os, m0), m)
+
+def Others(+l: Nat, +y: Rt.Layout, +ss: List<&2, S.Lane>) -> H.Spots():
+  S.Spaces.spans(P.Lanes.less(ss, l), y)
+
+# m0: the memory of the state
+def Cells.mix(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), ds: S.Cells) -> S.Cells:
+  match ds:
+    case S.Cells{+m, +shown, +notes, +ss}:
+      S.Cells{Mix(Others(l, y, ss), m0, m), shown, notes, ss}
+
+# what is shown and the notes are as in m
+def Same(+os: H.Spots(), +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots()) -> Data:
+  Gc.And(Hp.Spots.same([Se.Bottom()], m, Mix(os, m0, m)), Gc.And(Hp.Spots.same(shown, m, Mix(os, m0, m)), Hp.Spots.same(notes, m, Mix(os, m0, m))))
+
+def open(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss})) -> Same(Others(l, y, ss), m0, m, shown, notes):
+  +all = S.Spaces.spans(ss, y)
+  +os = Others(l, y, ss)
+  +us = Copies(os, m0)
+  +i = {in.copies(os, m0) : S.Puts.in(us, os)}
+  +r = {Ap.are.app(shown, Ap.app(notes, all), Ap.places.are(y, m, shown, notes, ss, fine)) : Gc.And(S.Yes(S.Spots.are_apart(Ap.app(notes, all))), Ap.Apart(shown, Ap.app(notes, all)))}
+  +r2 = {L.fst(S.Yes(S.Spots.are_apart(Ap.app(notes, all))), Ap.Apart(shown, Ap.app(notes, all)), r) : S.Yes(S.Spots.are_apart(Ap.app(notes, all)))}
+  +q = {Ap.are.app(notes, all, r2) : Gc.And(S.Yes(S.Spots.are_apart(all)), Ap.Apart(notes, all))}
+  +a = {P.less.apart(ss, l, y, shown, L.snd(Ap.Apart(shown, notes), Ap.Apart(shown, all), Ap.apart.right(shown, notes, all, L.snd(S.Yes(S.Spots.are_apart(Ap.app(notes, all))), Ap.Apart(shown, Ap.app(notes, all)), r)))) : Ap.Apart(shown, os)}
+  +b = {P.less.apart(ss, l, y, notes, L.snd(S.Yes(S.Spots.are_apart(all)), Ap.Apart(notes, all), q)) : Ap.Apart(notes, os)}
+  +l0 = {Ap.apart.app(shown, Ap.app(notes, all), 0n, 4n, Ap.places.low(y, m, shown, notes, ss, fine)) : Gc.And(Hp.Spots.apart(shown, 0n, 4n), Hp.Spots.apart(Ap.app(notes, all), 0n, 4n))}
+  +l1 = {Ap.apart.app(notes, all, 0n, 4n, L.snd(Hp.Spots.apart(shown, 0n, 4n), Hp.Spots.apart(Ap.app(notes, all), 0n, 4n), l0)) : Gc.And(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(all, 0n, 4n))}
+  +lo = {Ap.one.within(0n, 4n, 4n, 2n, 2n, os, {==}, {==}, {==}, P.less.low(ss, l, y, L.snd(Hp.Spots.apart(notes, 0n, 4n), Hp.Spots.apart(all, 0n, 4n), l1))) : Hp.Spots.apart(os, 2n, 2n)}
+  (Ap.puts.spots([Se.Bottom()], us, m, os, (lo, Unit{}), i), (Ap.puts.spots(shown, us, m, os, a, i), Ap.puts.spots(notes, us, m, os, b, i)))
+
+# what is shown, the notes, and the places of the other lanes are as in m0. s: the space of the lane after its turn
+def rest.of(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, o: Same(Others(l, y, ss), m0, m, shown, notes), w: Gc.And(N.Stay(Con{Se.Bottom(), shown}, m, m0), N.Stay(notes, m, m0))) ->
+  Gc.And(N.Stay(Nx.Rest(y, shown, ss, l), Mix(Others(l, y, P.Lanes.put(ss, l, s)), m0, m), m0), N.Stay(notes, Mix(Others(l, y, P.Lanes.put(ss, l, s)), m0, m), m0)):
+  ((+b1, _), (+a, +n)) = o
+  (w1, w2) = w
+  +os = Others(l, y, ss)
+  +k = Mix(os, m0, m)
+  %Equal.sym(List<&2, S.Lane>, P.Lanes.less(P.Lanes.put(ss, l, s), l), P.Lanes.less(ss, l), Es.put.less(ss, l, s)) : Gc.And(N.Stay(Nx.Rest(y, shown, ss, l), Mix(S.Spaces.spans(_, y), m0, m), m0), N.Stay(notes, Mix(S.Spaces.spans(_, y), m0, m), m0))
+  (Nx.both(shown, os, k, m0, Nx.stay.trans(Con{Se.Bottom(), shown}, k, m, m0, (b1, Nx.stay.of(shown, m, k, a)), w1), stay(os, m0)(m)), Nx.stay.trans(notes, k, m, m0, Nx.stay.of(notes, m, k, n), w2))
+
+# LEMMA next. fine: the cells before the turn with the memory of now; f2: those after it. new, olds: what the lane showed, ns: its notes
+def next(+l: Nat, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +new: H.Spots(), +olds: H.Spots(), +ns: H.Spots(), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), w: Gc.And(N.Stay(Con{Se.Bottom(), shown}, m, m0), N.Stay(notes, m, m0)),
+  f2: S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, s)})) -> Nc.Cells.next(l, y, S.Cells{m0, shown, notes, ss}, Cells.mix(l, y, m0, S.Cells{m, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, s)})):
+  Nx.next(l, y, m0, Mix(Others(l, y, P.Lanes.put(ss, l, s)), m0, m), shown, notes, ss, s, new, olds, ns, rest.of(l, y, m0, m, shown, notes, ss, s, open(l, y, m0, m, shown, notes, ss, fine), w), f2)
+
+def back(ps: H.Spots(), +m: H.Mem(), +k: H.Mem(), h: Hp.Spots.same(ps, m, k)) -> N.Stay(ps, m, k):
+  match ps h:
+    case Nil{} _:
+      Unit{}
+    case Con{Gc.Spot{+a, +n}, rest} Tuple{x, t}:
+      (Equal.sym(H.Mem(), Hp.Mem.words(n, k, a), Hp.Mem.words(n, m, a), x), back(rest, m, k, t))
+
+def at.start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +sm: Hp.Spots.same(Con{Se.Bottom(), shown}, Mix(Others(l, y, ss), m0, m), m),
+  h: Nc.At.start(g, l, own, e, es, xs, S.Cells{m, shown, notes, ss}, s, m, shown, k, x, u, v)) -> Nc.At.start(g, l, own, e, es, xs, Cells.mix(l, y, m0, S.Cells{m, shown, notes, ss}), s, m, shown, k, x, u, v):
+  match g h:
+    case N.Prog{_, _, _, _, _, _} Tuple{a, Tuple{b, Tuple{Tuple{c, _}, d}}}:
+      (a, (b, ((c, sm), d)))
+
+def start.of(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>, o: Same(Others(l, y, ss), m0, m, shown, notes),
+  h: Nc.Task.now(g, ep, said, S.Cells{m, shown, notes, ss}, bs, l, own, e, es)) -> Lc.Start.now(g, ep, said, Cells.mix(l, y, m0, S.Cells{m, shown, notes, ss}), bs, l, own, e, es):
+  ((+b1, _), (+a, +n)) = o
+  (+re, (+v, (vo, (ek, (ow, (+s, (sp, (+xs, (+w, (+x, (+u, at))))))))))) = h
+  +k = Mix(Others(l, y, ss), m0, m)
+  +b2 = {Equal.sym(H.Mem(), Hp.Mem.words(2n, k, 2n), Hp.Mem.words(2n, m, 2n), b1) : {Hp.Mem.words(2n, m, 2n) == Hp.Mem.words(2n, k, 2n) : H.Mem()}}
+  +ka = {back(shown, m, k, a) : N.Stay(shown, m, k)}
+  +kn = {back(notes, m, k, n) : N.Stay(notes, m, k)}
+  (Rs.all(es, shown, notes, ss, ss, k, m, (b1, (Nx.stay.of(shown, m, k, a), Nx.stay.of(notes, m, k, n))), re),
+    (v, (vo, (ek, (ow, (s, (sp, (m, ((b2, Nx.stay.app(shown, notes, m, k, ka, kn)), (xs, (w, (x, (u, at.start(g, l, own, e, es, xs, y, m0, m, shown, notes, ss, s, w, x, u, v, (b2, Rs.same(shown, m, k, ka)), at))))))))))))))
+
+# LEMMA start. The task of the lane goes on in the cells of the state too
+def start(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>, fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}),
+  h: Nc.Task.now(g, ep, said, S.Cells{m, shown, notes, ss}, bs, l, own, e, es)) -> Lc.Start.now(g, ep, said, Cells.mix(l, y, m0, S.Cells{m, shown, notes, ss}), bs, l, own, e, es):
+  start.of(g, ep, said, y, m0, m, shown, notes, ss, bs, l, own, e, es, open(l, y, m0, m, shown, notes, ss, fine), h)

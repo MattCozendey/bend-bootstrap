@@ -38,6 +38,7 @@ import ./lanes_shows_lists.bend as Ls
 import ./lanes_shows_keeps.bend as Kp
 import ./lanes_shows_places.bend as Pl
 import ./lanes_shows_free.bend as Fe
+import ./lanes_sees.bend as Se
 import ./lanes_shows_next.bend as Nx
 import ./lanes_next_call.bend as Nc
 
@@ -104,14 +105,14 @@ def rest.le(+j: Nat, +n: Nat, +k: Nat, +c: Nat, +f: Nat, +base: Nat, +hp: Nat, +
 # what the state says of the memory after the turn. k: the memory, fs: the watched frames, n: how many
 def After(+y: Rt.Layout, +l: Nat, +m0: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +shown2: H.Spots(), +notes: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +s2: S.Space, +fs: Ls.Frs(), +n: Nat, +w: Nt.Wd, +c: Ssp.Call, +es: Ta.Entries()) -> Data:
   K.P2(K.P2(K.P2(H.Flat.none(k), S.Holds(k, S.Space.lay(s2), shown2, Rf.Frames.tree(S.Call.frames(c)), w)), K.P2(N.Room.now(k, s2, n), N.Watched.at(fs, k, S.Space.lay(s2), shown2, S.Space.watch(s2, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c))))),
-    K.P2(S.Records.at(es, S.Cells{k, shown2, Ap.app(ns, notes), P.Lanes.put(ss, l, s2)}), K.P2(S.Cells.fine(y, S.Cells{k, shown2, Ap.app(ns, notes), P.Lanes.put(ss, l, s2)}), Gc.And(N.Stay(Nx.Rest(y, shown, ss, l), k, m0), N.Stay(notes, k, m0)))))
+    K.P2(S.Records.at(es, S.Cells{k, shown2, Ap.app(ns, notes), P.Lanes.put(ss, l, s2)}), K.P2(S.Cells.fine(y, S.Cells{k, shown2, Ap.app(ns, notes), P.Lanes.put(ss, l, s2)}), Gc.And(N.Stay(Con{Se.Bottom(), shown}, k, m0), N.Stay(notes, k, m0)))))
 
 # LAW. m0: the memory of the state, m: that at the call c, whose frames the word w has. t: where the registers to and full point after the turn
 def shows(+b: Bool, +q: Bool, +g: Bool, +l: Nat, +y: Rt.Layout, +t: Nat, +own: Maybe<&2, S.Own>, +c: Ssp.Call, +w: Nt.Wd, +os: Ta.Entries(), +xs: Rl.News(), +zs: Ta.Noteds(), +ps: Rs.Ones(), +qs: Rs.Ones(), +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>,
   +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +lr: Nat, +fr: Nat, +to: Nt.Wd, +tp: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +new: H.Spots(), +olds: H.Spots(), +np: Nat,
   +hq: Pa.Quiet(ps), +hr: Pa.Quiet(qs), +ej: {Nat.add(S.Own.count(own), Ls.Len(os)) == Pa.Up(ps, 0n) : Nat}, +e: Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, S.Lay{new, olds}}), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, ss}), +sp: {Rt.Layout.spare(y) == 64n : Nat}, +l9: Gc.Le(964n, base), +bs: Gc.Le(base, start), +od: Gc.Le(Sh.Near(y, lim), old), +ti: Gc.Le(hp, lr), +a4: Gc.Le(4n, hp), +fm: H.Flat.none(m),
   +hl: Mn.Near(lr), +hm: Mn.Near(lim), +eb: {U32.is_eq(S.Bytes(lr), S.Bytes(lim)) == b : Bool}, +le: Gc.Le(End(ps, xs, qs, hp), Nat.add(48n, hp)), +far: Gc.Le(64n, Ss.Far(np, Ss.At(b, tp, End(ps, xs, qs, hp)))), +f: Fe.Fits(q, g, l, Ss.At(b, tp, End(ps, xs, qs, hp)), en, np), +cn: Gc.Le(N.Task.count(own, os, Ta.All(xs, zs)), 24n),
-  +hw: S.Holds(m, S.Lay{new, olds}, shown, Rf.Frames.tree(S.Call.frames(c)), w), +stay: N.Stay(N.Lane.others(l, y, S.Cells{m0, shown, notes, ss}), m, m0), recs: S.Records.at(os, S.Cells{m, shown, notes, ss}), room: N.Room.now(m, S.Space{start, lim, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, S.Lay{new, olds}}, N.Task.count(own, os, Ta.All(xs, zs))),
+  +hw: S.Holds(m, S.Lay{new, olds}, shown, Rf.Frames.tree(S.Call.frames(c)), w), +stay: N.Stay(Se.Open(S.Cells{m0, shown, notes, ss}), m, m0), recs: S.Records.at(os, S.Cells{m, shown, notes, ss}), room: N.Room.now(m, S.Space{start, lim, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, S.Lay{new, olds}}, N.Task.count(own, os, Ta.All(xs, zs))),
   +watch: N.Watched.at(S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(os, S.Watched.noted(Ta.All(xs, zs)))), m, S.Lay{new, olds}, shown, First(base), w, List.length(&2, Fl.Frame, S.Call.frames(c)))) ->
   After(y, l, m0, Mem(ps, xs, qs, hp, base, m), shown, H.Show.of(S.Lay{new, olds}, shown), notes, Notes(ps, xs, qs, hp), ss, Ss.Showed(b, q, g, t, End(ps, xs, qs, hp), start, lim, tp, en, base, np, next), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(os, S.Watched.noted(Ta.All(xs, zs)))), N.Task.count(own, os, Ta.All(xs, zs)), w, c, Ta.Es(os, xs, hp)):
   +s = {S.Space{start, lim, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, S.Lay{new, olds}} : S.Space}
@@ -152,4 +153,4 @@ def shows(+b: Bool, +q: Bool, +g: Bool, +l: Nat, +y: Rt.Layout, +t: Nat, +own: M
   +f2 = Pl.shows(b, q, g, l, y, t, m, shown, notes, ss, start, lim, base, old, hp, lr, fr, to, tp, full, en, next, new, olds, p, ns, np, e, fine, sp, h4, bs, od, ti, hl, hm, eb, Rk.fit(es, hp), le, far, f, are, fit)
   (((fk, H.show(k, lay, shown, Rf.Frames.tree(S.Call.frames(c)), w, fk, Rp.frames(S.Call.frames(c)), H.keep(m, lay, shown, k, lay, shown, Rf.Frames.tree(S.Call.frames(c)), w, kp, g0, hw))), (Ll.room(es, hp, f0, m, start, lim, base, old, r, lay, start, lim, old, r, lay, n, l6, bh, room), wt)),
     (records(own, S.Call.is_own(own, c), os, xs, zs, ps, qs, hp, base, m, shown, shown2, notes, ss, P.Lanes.put(ss, l, s2), w, List.length(&2, Fl.Frame, S.Call.frames(c)), hq, hr, ej, fk, Re.bare(m, k, lay, shown, kp), g0, sn, sa, wt, recs),
-      (f2, (%Equal.sym(H.Mem(), k, S.Puts.on(vs, m), ek) : Gc.And(N.Stay(Nx.Rest(y, shown, ss, l), _, m0), N.Stay(notes, _, m0)); Nx.stays(l, y, m0, m, shown, notes, ss, s, ls, vs, e, fine, cv, gi, Nx.order(l, y, m0, m, shown, notes, ss, stay))))))
+      (f2, (%Equal.sym(H.Mem(), k, S.Puts.on(vs, m), ek) : Gc.And(N.Stay(Con{Se.Bottom(), shown}, _, m0), N.Stay(notes, _, m0)); Nx.stays(l, y, m0, m, shown, notes, ss, s, ls, vs, e, fine, cv, gi, Nx.order(m0, m, shown, notes, ss, stay))))))
