@@ -35,6 +35,7 @@ import ./lanes_first_saves.bend as Fs
 import ./lanes_solo_kept.bend as Sk
 import ./lanes_close.bend as Cl
 import ./lanes_turn_leads.bend as Tl
+import ./lanes_most_over.bend as Ov
 import ./lanes_dispatch_down.bend as Dd
 import ./lanes_sized_kept.bend as Kt
 import ./lanes_most_turns.bend as Tn
@@ -182,7 +183,7 @@ def works.end(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +
 
 # the premises of Works.law that `down` takes, for the first lane at j
 def Ready(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +a0: S.All, +j: N.Far, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(X.Lanes.fine(w0), M.Answered(X.Fixed.two(z), bs)), Gc.And(We.Near(most, j), N.Between.far(Some{j}, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, begin(z, bs))))
+  Gc.And(Gc.And(X.Lanes.fine(w0), M.Answered(X.Fixed.two(z), bs)), Gc.And(Gc.And(Ov.Bound(most), We.Near(most, j)), N.Between.far(Some{j}, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, begin(z, bs))))
 
 def whole.one(+z: X.Fixed, +bs: Mm.Buffers, h: L.Kept(z, bs)) -> M.Whole(bs, 1):
   match h:
@@ -192,24 +193,29 @@ def whole.one(+z: X.Fixed, +bs: Mm.Buffers, h: L.Kept(z, bs)) -> M.Whole(bs, 1):
 def go(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +most: Nat, -Of: So.Rel(), +bs: Mm.Buffers, +ls: Od.Lanes(), +k: Ln.Code, +m: Nat, +order: List<&2, Nat>, +a0: S.All, +j: N.Far, laws: Sd.Laws(X.Turn.of(z, s, r, e, w), d, Of), sts: M.Starts(d, ls, k, m, Mm.Buffers.settle(bs)), means: N.Means(X.Turn.of(z, s, r, e, w), a0), +sy: Stays(z, w, d, Mm.Buffers.settle(bs)),
   h: Ready(z, s, r, e, w, d, w0, most, a0, j, Mm.Buffers.settle(bs))) -> Dd.Down(X.Turn.of(z, s, r, e, w), d, most, a0, j, bs, ls, k, m, order):
   match sy h:
-    case Tuple{+f, Tuple{+kp, _}} Tuple{Tuple{Tuple{+o, _}, +y}, Tuple{+ne, +bt}}:
-      Dd.down(X.Turn.of(z, s, r, e, w), d, w0, most, Of, a0, j, bs, ls, k, m, order, laws, o, f, whole.one(z, Mm.Buffers.settle(bs), kp), y, sts, ne, means, bt)
+    case Tuple{+f, Tuple{+kp, _}} Tuple{Tuple{Tuple{+o, _}, +y}, Tuple{Tuple{+bo, +ne}, +bt}}:
+      Dd.down(X.Turn.of(z, s, r, e, w), d, w0, most, Of, a0, j, bs, ls, k, m, order, laws, o, f, whole.one(z, Mm.Buffers.settle(bs), kp), y, sts, bo, ne, means, bt)
 
 # where the first lane is, and the count there
 def Found(+c: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a0: S.All, +bs: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, most => Hp.Ex(N.Far, j => Gc.And(Gc.And(We.Near(most, j), N.Between.far(Some{j}, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, bs)), Count(c, X.Turn.of(z, s, r, e, w), most, a0, j, bs))))
+  Hp.Ex(Nat, most => Hp.Ex(N.Far, j => Gc.And(Gc.And(Gc.And(Ov.Bound(most), We.Near(most, j)), N.Between.far(Some{j}, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, bs)), Count(c, X.Turn.of(z, s, r, e, w), most, a0, j, bs))))
+
+def found.near(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a0: S.All, +bs: Mm.Buffers, +j: N.Far, +bt: N.Between.far(Some{j}, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, bs), h: Hp.Ex(Nat, most => Gc.And(Ov.Bound(most), We.Near(most, j)))) -> Found(None{}, z, s, r, e, w, w0, a0, bs):
+  match h:
+    case Tuple{+most, +nb}:
+      (most, (j, ((nb, bt), Unit{})))
 
 def found.none(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a0: S.All, +bs: Mm.Buffers, h: Hp.Ex(N.Far, f => N.Between.far(Some{f}, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, bs))) -> Found(None{}, z, s, r, e, w, w0, a0, bs):
   match h:
     case Tuple{+j, +bt}:
-      Tuple{Pf.Self(j), Tuple{j, Tuple{Tuple{Pf.near(j), bt}, Unit{}}}}
+      found.near(z, s, r, e, w, w0, a0, bs, j, bt, Ov.for.each(Tn.big(), j))
 
 def found(c: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a0: S.All, +bs: Mm.Buffers, +bt: N.Between(M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, bs), rk: X.Ranked(c, z, M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, bs)) -> Found(c, z, s, r, e, w, w0, a0, bs):
   match c rk:
     case None{} _:
       found.none(z, s, r, e, w, w0, a0, bs, Pf.some(M.Turn.last(X.Turn.of(z, s, r, e, w), w0), a0, bs, bt))
     case Some{+n} Tuple{+j, Tuple{+bf, Tuple{+ne, +ra}}}:
-      Tuple{Mc.Calls(Tn.big()), Tuple{j, Tuple{Tuple{ne, bf}, Tuple{{==}, Rk.turned(X.Fixed.g(z), X.Fixed.x(z), s, N.Other(r), e, w0, X.Fixed.x(z), r, e, w, We.Top(Mc.Calls(Tn.big())), a0, We.Left(Mc.Calls(Tn.big()), j), bs, n, ra)}}}}
+      Tuple{Mc.Calls(Tn.big()), Tuple{j, Tuple{Tuple{(Mc.bounds(Tn.big()), ne), bf}, Tuple{{==}, Rk.turned(X.Fixed.g(z), X.Fixed.x(z), s, N.Other(r), e, w0, X.Fixed.x(z), r, e, w, We.Top(Mc.Calls(Tn.big())), a0, We.Left(Mc.Calls(Tn.big()), j), bs, n, ra)}}}}
 
 def works.at(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +c: Maybe<&2, Nat>, +bs: Mm.Buffers, +ls: Od.Lanes(), +k: Ln.Code, +m: Nat, +order: List<&2, Nat>, -Of: So.Rel(), +a0: S.All, laws: Sd.Laws(X.Turn.of(z, s, r, e, w), d, Of), sts: M.Starts(d, ls, k, m, Mm.Buffers.settle(bs)), means: N.Means(X.Turn.of(z, s, r, e, w), a0), +sy: Stays(z, w, d, Mm.Buffers.settle(bs)),
   +ra: Gc.And(X.Lanes.fine(w0), M.Answered(X.Fixed.two(z), Mm.Buffers.settle(bs))), h: Found(c, z, s, r, e, w, w0, a0, begin(z, Mm.Buffers.settle(bs)))) -> L.Works.after(z, s, r, e, w, d, w0, c, bs, ls, k, m, order):
