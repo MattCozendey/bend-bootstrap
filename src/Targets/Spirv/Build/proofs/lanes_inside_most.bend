@@ -54,7 +54,7 @@ def jobs(+bl: S.Blocks(), +two: Nat, +c: Ss.Call, +bs: Mm.Buffers, h: Jobs(bl, t
     case Inl{j}:
       alone(bl, c, bs, j)
     case Inr{q}:
-      K.ff(Empty, lex(We.After(two, N.Alone(c, None{}), 1n, bs), We.No(), q))
+      K.ff(Empty, lex(We.After(two, N.Alone(c, None{}), 2n, bs), We.No(), q))
 
 def Rest(+bl: S.Blocks(), +two: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Gc.Alt(Gc.Le(1n, 0n), We.Lex(We.Place(two, a, bs), We.Place(two, a, bs), Jobs(bl, two, a, bs)))
@@ -67,7 +67,7 @@ def rest(+bl: S.Blocks(), +two: Nat, +c: Ss.Call, +bs: Mm.Buffers, h: Rest(bl, t
       jobs(bl, two, c, bs, lex(We.Place(two, N.Alone(c, None{}), bs), Jobs(bl, two, N.Alone(c, None{}), bs), p))
 
 def stuck(+bl: S.Blocks(), +two: Nat, +c: Ss.Call, +n: Nat, +x: Bool, +y: Bool, +bs: Mm.Buffers,
-  h: We.First.went(bl, two, 0n, N.Alone(c, None{}), We.Left(0n, N.Far.on{n, x}), bs, N.Alone(c, None{}), We.Left(0n, N.Far.on{1n+n, y}), bs)) -> Empty:
+  h: We.First.went(bl, two, 0n, N.Alone(c, None{}), We.Left(0n, N.Far.on{False{}, n, x}), bs, N.Alone(c, None{}), We.Left(0n, N.Far.on{False{}, 1n+n, y}), bs)) -> Empty:
   rest(bl, two, c, bs, lex(We.Before(two, N.Alone(c, None{}), bs), Rest(bl, two, N.Alone(c, None{}), bs), h))
 
 # THE BOUND THAT IS THERE: the number that lanes_x2.bend picks for each call (Mc.Calls of ./lanes_most_calls.bend) meets Bounds of ./lanes_lane.bend, whatever the lane is

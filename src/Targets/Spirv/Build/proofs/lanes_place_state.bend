@@ -102,11 +102,11 @@ def words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Na.Wd, +es: Le.Es(), +xs: Lis
 
 def goes.words(ix: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.goes.far(ix, g, l, own, c, es, cs, p, v)) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Offers.at(es, v, N.Prog.two(g), Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))):
   match ix g l h:
-    case None{} N.Prog{_, _, _, _, +two, _} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}}}}}}}}}}}:
+    case None{} N.Prog{_, _, _, _, +two, _} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}}}}}}}}}}}}}:
       words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), p, a)
-    case Some{_} N.Prog{_, _, _, _, +two, _} 0n Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}}}}}}}}}}}}:
+    case Some{_} N.Prog{_, _, _, _, +two, _} 0n Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}}}}}}}}}}}}}}:
       words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), p, a)
-    case Some{_} N.Prog{_, _, _, _, +two, _} 1n+_ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}}}}}}}}}}}:
+    case Some{_} N.Prog{_, _, _, _, +two, _} 1n+_ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}}}}}}}}}}}}}:
       words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), p, a)
 
 def comes.words(ix: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Le.Es(), +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.comes.far(ix, g, l, own, c, es, cs, p, v)) -> Gc.And(N.Entries.count(v, N.Prog.two(g), S.Own.count(own), es), S.Offers.at(es, v, N.Prog.two(g), Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))))):

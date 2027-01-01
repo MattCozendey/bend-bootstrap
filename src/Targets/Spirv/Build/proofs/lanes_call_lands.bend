@@ -105,10 +105,10 @@ def pow.one(k: Nat) -> Gc.Le(1n, Bn.Pow(k)):
       K.le.trans(1n, Bn.Pow(p), Nat.add(Bn.Pow(p), Bn.Pow(p)), pow.one(p), K.le.add(Bn.Pow(p), Bn.Pow(p)))
 
 def State(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +us: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, j => Hp.Ex(Bool, la => L.Open.far(Some{N.Far.on{j, la}}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, 0n, w0, N.Alone(c, None{}), us)))
+  Hp.Ex(Nat, j => Hp.Ex(Bool, la => L.Open.far(Some{N.Far.on{False{}, j, la}}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, 0n, w0, N.Alone(c, None{}), us)))
 
 def state.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sp: Ca.Space(g, fx, m, x, us), +pl: Ca.Places(g, m, x, us),
-  t: Hp.Ex(Nat, j => Hp.Ex(Bool, la => Cp.Task(Some{N.Far.on{j, la}}, g, e, c, m, x, us))), +qu: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, us), +rq: B.Root.quiet(N.Prog.two(g), e, us), +he: Cp.Heard(g, b, e, Bn.Pow(k), w0, us), +cal: Cp.Calm(N.Prog.two(g), us), +w64: Gc.Le(w0, N.Lanes.most()),
+  t: Hp.Ex(Nat, j => Hp.Ex(Bool, la => Cp.Task(Some{N.Far.on{False{}, j, la}}, g, e, c, m, x, us))), +qu: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, us), +rq: B.Root.quiet(N.Prog.two(g), e, us), +he: Cp.Heard(g, b, e, Bn.Pow(k), w0, us), +cal: Cp.Calm(N.Prog.two(g), us), +w64: Gc.Le(w0, N.Lanes.most()),
   +ld: N.Loaded(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, us)) -> State(g, fx, s, b, e, k, w0, c, us):
   match t:
     case Tuple{+j, Tuple{+la, +task}}:

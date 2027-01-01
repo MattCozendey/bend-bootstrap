@@ -106,8 +106,8 @@ def tasks.any(+i: Maybe<&2, N.Far>, ts: List<&2, S.Task>, +t: N.Turn, +o: Nat, +
 
 def goes.some(g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.goes(g, 0n, own, c, es, cs, s, v)) -> Hp.Ex(N.Far, f => N.Lane.goes.far(Some{f}, g, 0n, own, c, es, cs, s, v)):
   match g h:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, r}}}}}}}}}}:
-      (N.Far.on{j, last}, (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, ({==}, r))))))))))))
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, r}}}}}}}}}}}:
+      (N.Far.on{ag, j, last}, (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (ag, ({==}, r)))))))))))))
 
 def comes.some(g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.comes(g, 0n, own, c, es, cs, s, v)) -> Hp.Ex(N.Far, f => N.Lane.comes.far(Some{f}, g, 0n, own, c, es, cs, s, v)):
   match g h:
@@ -215,7 +215,7 @@ def works(t: N.Turn, +a: S.All, +bs: Mm.Buffers, h: N.Works.now(t, a, bs)) -> Hp
 def halts(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, h: N.Halts.at(g, q, c, ck, v)) -> Hp.Ex(N.Far, f => N.Halts.at.far(Some{f}, g, q, c, ck, v)):
   match h:
     case Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+j, Tuple{+last, Tuple{+ps, r}}}}}}}:
-      (N.Far.on{j, last}, (x, (z, (u, (w, (j, (last, (ps, ({==}, r)))))))))
+      (N.Far.on{False{}, j, last}, (x, (z, (u, (w, (j, (last, (ps, ({==}, r)))))))))
 
 def stops(t: N.Turn, +a: S.All, +bs: Mm.Buffers, h: N.Stops.now(t, a, bs)) -> Hp.Ex(N.Far, f => N.Stops.now.far(Some{f}, t, a, bs)):
   match t h:
@@ -233,7 +233,7 @@ def some(+t: N.Turn, +a: S.All, +bs: Mm.Buffers, h: N.Between(t, a, bs)) -> Hp.E
 # the count is near for itself
 def Self(f: N.Far) -> Nat:
   match f:
-    case N.Far.on{+n, _}:
+    case N.Far.on{_, +n, _}:
       n
     case N.Far.to{+n}:
       n
@@ -242,8 +242,8 @@ def Self(f: N.Far) -> Nat:
 
 def near(f: N.Far) -> We.Near(Self(f), f):
   match f:
-    case N.Far.on{+n, +a}:
-      We.near.on(n, n, a)
+    case N.Far.on{+ag, +n, +a}:
+      We.near.on(ag, n, n, a)
     case N.Far.to{+n}:
       We.near.to(n, n, K.le.refl(n))
     case N.Far.gathers{+n, +a}:

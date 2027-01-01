@@ -51,7 +51,7 @@ def I0() -> N.Far:
   N.Far.to{0n}
 
 def I1() -> N.Far:
-  N.Far.on{0n, False{}}
+  N.Far.on{False{}, 0n, False{}}
 
 def Vs() -> Data:
   List<&2, U32>
@@ -70,7 +70,7 @@ def epoch.with(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U3
 def stop.no(-G: Type, t: N.Turn, +w0: Nat, +a: S.All, +u: Mm.Buffers, h: L.Open.stop.far(Some{I0()}, t, 0n, w0, a, u)) -> G:
   match t h:
     case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{Tuple{+c, Tuple{+ck, Tuple{_, Tuple{+v, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+j, Tuple{+last, Tuple{_, Tuple{ei, _}}}}}}}}}}}}}, _}:
-      Wr.no(G, Wr.num(N.Far.on{j, last}, ei))
+      Wr.no(G, Wr.num(N.Far.on{False{}, j, last}, ei))
 
 def on(t: N.Turn, +w0: Nat, +a: S.All, +u: Mm.Buffers, +rd: Wr.Ready(Wr.G0(t), u), h: L.Open.on.far(Some{I0()}, t, 0n, w0, a, u)) -> L.Open.on.far(Some{I1()}, t, 0n, w0, a, u):
   match t rd h:
@@ -88,7 +88,7 @@ def alt(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.
       stop.no(L.Open.on.far(Some{I1()}, N.Turn{g, q, sp, r, e, wd}, 0n, w0, a, C.St.bs(u)), N.Turn{g, q, sp, r, e, wd}, w0, a, C.St.bs(u), o)
 
 def left(+most: Nat) -> {We.Left(most, I0()) == We.Left(most, I1()) : Nat}:
-  Equal.cong(Nat, Nat, z => 1n+Nat.add(most, z), Nat.add(most, 0n), Nat.sub(most, 0n), Equal.trans(Nat, Nat.add(most, 0n), most, Nat.sub(most, 0n), K.add.zero(most), Equal.sym(Nat, Nat.sub(most, 0n), most, K.sub.zero(most))))
+  Equal.cong(Nat, Nat, z => 2n+Nat.add(most, Nat.add(most, z)), Nat.add(most, 0n), Nat.sub(most, 0n), Equal.trans(Nat, Nat.add(most, 0n), most, Nat.sub(most, 0n), K.add.zero(most), Equal.sym(Nat, Nat.sub(most, 0n), most, K.sub.zero(most))))
 
 def near(+most: Nat, h: We.Near(most, I0())) -> We.Near(most, I1()):
   %left(most) : Gc.Le(_, We.Top(most))
@@ -128,7 +128,7 @@ def ready(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: 
 
 def Kd(f: N.Far) -> Nat:
   match f:
-    case N.Far.on{_, _}:
+    case N.Far.on{_, _, _}:
       0n
     case N.Far.to{_}:
       1n

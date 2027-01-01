@@ -14,12 +14,12 @@ import ./lanes_now.bend as N
 
 def goes(i: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.goes.far(i, g, l, own, c, es, cs, s, v)) -> N.Lane.goes(g, l, own, c, es, cs, s, v):
   match i g l h:
-    case None{} N.Prog{+bs, +n, +y, +top, +two, +ms} +l Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, r}}}}}}}}}}:
-      (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, r))))))))))
-    case Some{_} N.Prog{+bs, +n, +y, +top, +two, +ms} 0n Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{_, r}}}}}}}}}}}:
-      (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, r))))))))))
-    case Some{_} N.Prog{+bs, +n, +y, +top, +two, +ms} 1n+l Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, r}}}}}}}}}}:
-      (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, r))))))))))
+    case None{} N.Prog{+bs, +n, +y, +top, +two, +ms} +l Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, r}}}}}}}}}}}:
+      (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (ag, r)))))))))))
+    case Some{_} N.Prog{+bs, +n, +y, +top, +two, +ms} 0n Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, Tuple{_, r}}}}}}}}}}}}:
+      (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (ag, r)))))))))))
+    case Some{_} N.Prog{+bs, +n, +y, +top, +two, +ms} 1n+l Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{+ag, r}}}}}}}}}}}:
+      (x, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (ag, r)))))))))))
 
 def comes(i: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.comes.far(i, g, l, own, c, es, cs, s, v)) -> N.Lane.comes(g, l, own, c, es, cs, s, v):
   match i g l h:

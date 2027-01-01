@@ -39,7 +39,7 @@ def stops(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Nat,
 def halts(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Nat, +ks: S.Cells, +i: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(i, r, N.Prog.two(g), v, u), an: T.Answer(ix, 0n, N.Prog.two(g), v, u), h: N.Halts.first.far(ix, g, q, c, ck, b, ks, v)) -> N.Halts.first.far(ix, g, q, c, ck, b, ks, u):
   match an h:
     case Tuple{an, +ow} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+last, Tuple{+ps, a}}}}}}:
-      (x, (z, (o, (w, (last, (ps, T.asked.done(ix, 0n, N.Far.on{0n, last}, T.Reads(v, u), Stops(g, q, c, ck, b, ks, x, z, o, w, last, ps, v), Stops(g, q, c, ck, b, ks, x, z, o, w, last, ps, u), an, d => t => stops(g, q, c, ck, b, ks, x, z, o, w, last, ps, i, r, v, u, m, d, ow, t), a)))))))
+      (x, (z, (o, (w, (last, (ps, T.asked.done(ix, 0n, N.Far.on{False{}, 0n, last}, T.Reads(v, u), Stops(g, q, c, ck, b, ks, x, z, o, w, last, ps, v), Stops(g, q, c, ck, b, ks, x, z, o, w, last, ps, u), an, d => t => stops(g, q, c, ck, b, ks, x, z, o, w, last, ps, i, r, v, u, m, d, ow, t), a)))))))
 
 def Halted(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Nat, +ks: S.Cells, +bs: Mm.Buffers) -> Data:
   Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.first.far(ix, g, q, c, ck, b, ks, v)))

@@ -268,7 +268,7 @@ def halts.in(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S
 def halts(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), an: T.Answer(ix, 0n, N.Prog.two(g), v, u), h: N.Halts.at.far(ix, g, q, c, ck, v)) -> N.Halts.at.far(ix, g, q, c, ck, u):
   match an h:
     case Tuple{an, +ow} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{+last, Tuple{+ps, a}}}}}}}:
-      (x, (z, (o, (w, (j, (last, (ps, T.asked.done(ix, 0n, N.Far.on{j, last}, T.Reads(v, u), Halts(g, q, c, ck, x, z, o, w, j, last, ps, v), Halts(g, q, c, ck, x, z, o, w, j, last, ps, u), an, d => t => halts.in(g, q, c, ck, x, z, o, w, j, last, ps, b, r, v, u, m, d, ow, t), a))))))))
+      (x, (z, (o, (w, (j, (last, (ps, T.asked.done(ix, 0n, N.Far.on{False{}, j, last}, T.Reads(v, u), Halts(g, q, c, ck, x, z, o, w, j, last, ps, v), Halts(g, q, c, ck, x, z, o, w, j, last, ps, u), an, d => t => halts.in(g, q, c, ck, x, z, o, w, j, last, ps, b, r, v, u, m, d, ow, t), a))))))))
 
 def halts.seen(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +l: Nat, +r: Bool, +bs: Mm.Buffers, +v: Mm.Buffers, +cs: Mm.Buffers, +vw: S.View.of(bs, 0n, N.Prog.two(g), v), +an: A.Answer(ix, l, N.Prog.two(g), bs, cs), +n: A.Ended(l, r, N.Prog.two(g), bs, cs), h: N.Halts.at.far(ix, g, q, c, ck, v), z: Q.Seen(Nat.is_eq(0n, l), r, 0n, N.Prog.two(g), v, cs)) ->
   Hp.Ex(Mm.Buffers, u => Gc.And(S.View.of(cs, 0n, N.Prog.two(g), u), N.Halts.at.far(ix, g, q, c, ck, u))):

@@ -183,8 +183,8 @@ def bank(+r: U32, hr: S.Yes(U32.is_lt(r, 2))) -> Qn.Bank(N.Other(r)):
 # the first lane is not the last that arrives: a task is open
 def Nxt(l: Nat, i: N.Far) -> N.Far:
   match l i:
-    case 0n N.Far.on{+n, _}:
-      N.Far.on{n, False{}}
+    case 0n N.Far.on{+ag, +n, _}:
+      N.Far.on{ag, n, False{}}
     case 0n N.Far.gathers{+n, _}:
       N.Far.gathers{n, False{}}
     case 0n N.Far.to{+n}:
@@ -194,13 +194,13 @@ def Nxt(l: Nat, i: N.Far) -> N.Far:
 
 def walked(l: Nat, i: N.Far) -> L.Walked(True{}, l, Nxt(l, i)):
   match l i:
-    case 0n N.Far.on{_, _}:
+    case 0n N.Far.on{_, _, _}:
       {==}
     case 0n N.Far.gathers{_, _}:
       {==}
     case 0n N.Far.to{_}:
       Unit{}
-    case 1n+_ N.Far.on{_, _}:
+    case 1n+_ N.Far.on{_, _, _}:
       Unit{}
     case 1n+_ N.Far.gathers{_, _}:
       Unit{}

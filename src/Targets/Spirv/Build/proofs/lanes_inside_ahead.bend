@@ -166,11 +166,21 @@ def Cut(+vs: Vs(), +vm: Vs(), +more: Vs()) -> Data:
 def Space.is(+l: Nat, +cs: S.Cells, +s: S.Space) -> Data:
   {S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}
 
-# the first lane has the number f
-def Count.is(l: Nat, +i: N.Far, +f: N.Far) -> Data:
+# the number f, with again: a collection made room for the call
+def Again(+ag: Bool, f: N.Far) -> N.Far:
+  match f:
+    case N.Far.on{_, j, last}:
+      N.Far.on{ag, j, last}
+    case N.Far.gathers{j, last}:
+      N.Far.gathers{j, last}
+    case N.Far.to{j}:
+      N.Far.to{j}
+
+# the first lane has the number f since its call c
+def Count.is(+g: N.Prog, l: Nat, +c: Ss.Call, +s: S.Space, +i: N.Far, +f: N.Far) -> Data:
   match l:
     case 0n:
-      {i == f : N.Far}
+      Hp.Ex(Bool, ag => Gc.And({i == Again(ag, f) : N.Far}, N.Roomed(ag, g, c, s)))
     case 1n+_:
       Unit
 
@@ -193,7 +203,7 @@ def Forks(at: At, +gs: N.Halfs()) -> At:
 def Number(now: Now) -> N.Far:
   match now:
     case Now{j, _, _, _, last}:
-      N.Far.on{j, last}
+      N.Far.on{False{}, j, last}
 
 # the walks from the machine x and the buffers u come to an end
 def Stops(+two: Nat, +x: S.Cpu, +u: Mm.Buffers) -> Type:
@@ -221,7 +231,7 @@ def Went(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +
 # PREMISE
 def Goes.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+own: Maybe<&2, S.Own> -> @+c: Ss.Call -> @+es: Es() -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+at: At -> @+now: Now ->
-    M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, i, cs, xs, ys, own, c, es) -> Cut(C.St.vs(x), vm, more) -> Space.is(L.Here.l(h), cs, s) -> Start.is(St.Prog(I.Tn(h)), L.Here.l(h), own, c, es, k, cs, s, at) -> Count.is(L.Here.l(h), i, Number(now)) ->
+    M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, i, cs, xs, ys, own, c, es) -> Cut(C.St.vs(x), vm, more) -> Space.is(L.Here.l(h), cs, s) -> Start.is(St.Prog(I.Tn(h)), L.Here.l(h), own, c, es, k, cs, s, at) -> Count.is(St.Prog(I.Tn(h)), L.Here.l(h), c, s, i, Number(now)) ->
       Goes.on(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, now, vm, V(h, x)) -> Words(St.Prog(I.Tn(h)), own, c, es, k, cs, s, at, So.Out(N.Prog.two(St.Prog(I.Tn(h))), C.St.vs(x), V(h, x))) -> L.OneOf(N.Means(I.Tn(h), a) & Went(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, Turns(now), vm, more, V(h, x)), Sk.Goes(h, x, u, a, Some{cs}))
 
 def Came(j: Nat, +g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Type:

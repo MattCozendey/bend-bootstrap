@@ -85,11 +85,11 @@ def Comes(t: N.Turn, +c: Ss.Call) -> Data:
 # THE CALL CAME in this dispatch, and l lanes are done since: what moved from there on (us) to v
 def Reached(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +l: Nat, +w0: Nat, +v: Mm.Buffers) -> Type:
   Sigma<&2, &1, Ss.Call, c => Sigma<&2, &1, Nat, j => Sigma<&2, &1, Bool, la => Sigma<&2, &1, Mm.Buffers, us => Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(t, b) &
-    K.P2(Comes(t, c), K.P2(N.Within.far(Some{i}, t, l, w0, b, v), K.P2(We.Near(Mc.Calls(h), i), Ws.Moved(True{}, t, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{j, la}, us, b, i, v))))>>>>>>
+    K.P2(Comes(t, c), K.P2(N.Within.far(Some{i}, t, l, w0, b, v), K.P2(We.Near(Mc.Calls(h), i), Ws.Moved(True{}, t, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{False{}, j, la}, us, b, i, v))))>>>>>>
 
 # and the dispatch is over
 def Gone(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +u: Mm.Buffers) -> Type:
-  Sigma<&2, &1, Ss.Call, c => Sigma<&2, &1, Nat, j => Sigma<&2, &1, Bool, la => Sigma<&2, &1, Mm.Buffers, us => Dd.After(t, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{j, la}, us, u) & Comes(t, c)>>>>
+  Sigma<&2, &1, Ss.Call, c => Sigma<&2, &1, Nat, j => Sigma<&2, &1, Bool, la => Sigma<&2, &1, Mm.Buffers, us => Dd.After(t, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{False{}, j, la}, us, u) & Comes(t, c)>>>>
 
 # the first lane came nearer to the call, or the call came
 def First.gives(+t: N.Turn, +w0: Nat, +k: Nat, +h: B.Driver, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers) -> Type:
@@ -314,16 +314,16 @@ def right.of(+n: Nat, +l: Nat, +t: N.Turn, +d: M.Disp, +w0: Nat, +k: Nat, +h: B.
       (u, (g, Inr{(e, mid)}))
 
 # p lanes from l on have their turn since the call, and then q lanes take no part
-def reached.more(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +b: S.All, +i: N.Far, +v: Mm.Buffers, +u: Mm.Buffers, +co: Comes(t, c), +mo: Ws.Moved(True{}, t, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{j, la}, us, b, i, v),
+def reached.more(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +b: S.All, +i: N.Far, +v: Mm.Buffers, +u: Mm.Buffers, +co: Comes(t, c), +mo: Ws.Moved(True{}, t, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{False{}, j, la}, us, b, i, v),
   x: L.After(L.Here{t, d, 1n+l, w0, Mc.Calls(h), b, i, v}, u)) -> Reached(h, t, 2n+l, w0, u) & Mp.Fits(t, d, u):
   match x:
     case Tuple{+b2, Tuple{+i2, Tuple{means, Tuple{+w, Tuple{+f, Tuple{_, Tuple{+ne, +m}}}}}}}:
-      ((c, (j, (la, (us, (b2, (i2, (means, (co, (w, (ne, We.after(True{}, False{}, t, We.Seen(M.Turn.two(t), N.Alone(c, None{}), us), We.Left(Mc.Calls(h), N.Far.on{j, la}), us, We.Seen(M.Turn.two(t), b, v), We.Left(Mc.Calls(h), i), v, We.Seen(M.Turn.two(t), b2, u), We.Left(Mc.Calls(h), i2), u, mo, m))))))))))), f)
+      ((c, (j, (la, (us, (b2, (i2, (means, (co, (w, (ne, We.after(True{}, False{}, t, We.Seen(M.Turn.two(t), N.Alone(c, None{}), us), We.Left(Mc.Calls(h), N.Far.on{False{}, j, la}), us, We.Seen(M.Turn.two(t), b, v), We.Left(Mc.Calls(h), i), v, We.Seen(M.Turn.two(t), b2, u), We.Left(Mc.Calls(h), i2), u, mo, m))))))))))), f)
 
 def Lane.goes(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
   Sigma<&2, &1, Me.St, x => {M.Run(d, 1n+l, bs) == Some{x} : Maybe<&2, Me.St>} & (Reached(h, t, 2n+l, w0, T.St.buffers(x)) & Mp.Fits(t, d, T.St.buffers(x)))>
 
-def lane.ran(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +b: S.All, +i: N.Far, +v: Mm.Buffers, +co: Comes(t, c), +mo: Ws.Moved(True{}, t, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{j, la}, us, b, i, v),
+def lane.ran(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +b: S.All, +i: N.Far, +v: Mm.Buffers, +co: Comes(t, c), +mo: Ws.Moved(True{}, t, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{False{}, j, la}, us, b, i, v),
   x: Sigma<&2, &1, Me.St, x => {M.Run(d, 1n+l, v) == Some{x} : Maybe<&2, Me.St>} & L.After(L.Here{t, d, 1n+l, w0, Mc.Calls(h), b, i, v}, C.St.bs(x))>) -> Lane.goes(h, t, d, l, w0, v):
   match x:
     case Tuple{Me.St{+ys, +u}, Tuple{+e, a}}:
@@ -385,7 +385,7 @@ def gone(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +w0: Nat, +u: Mm.Buffers, +
   match y:
     case Tuple{+c, Tuple{+j, Tuple{+la, Tuple{+us, Tuple{+b, Tuple{+i, Tuple{means, Tuple{+co, Tuple{+w, Tuple{+ne, +mo}}}}}}}}}}:
       +a = {N.Alone(c, None{}) : S.All}
-      (c, (j, (la, (us, (Dd.ran.close(t, Mc.Calls(h), a, a, N.Far.on{j, la}, us, u, b, i, ne, Inr{Inr{{==}}}, Inl{{==}}, mo, Cl.closes.rose(Some{i}, t, w0, b, u, w1, means, w)), co)))))
+      (c, (j, (la, (us, (Dd.ran.close(t, Mc.Calls(h), a, a, N.Far.on{False{}, j, la}, us, u, b, i, ne, Inr{Inr{{==}}}, Inl{{==}}, mo, Cl.closes.rose(Some{i}, t, w0, b, u, w1, means, w)), co)))))
 
 def asked(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +u: Mm.Buffers, y: Gone(h, t, u)) -> N.Question.now(u, M.Turn.two(t)) & Gone(h, t, u):
   match y:

@@ -28,7 +28,7 @@ import ./lanes_road.bend as Rl
 import ./lane_named.bend as Nm
 import ./lanes_road_law.bend as Rw
 import ./lanes_kept_behind.bend as Kb
-import ./seen_law/behind.bend as Bh
+import ./seen_law/asks.bend as As9
 import ./lanes_behind_road.bend as Br
 import ./lanes_behind_jump.bend as Ju
 import ./lanes_jump_rest.bend as Jr
@@ -121,7 +121,7 @@ def cases(+n9: Nat, +p: Nat, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +
 # PREMISE: the call c of a lane asks for more words than there are. So it goes to the collector and starts again. A lane that did so since c and noted a fork is past the run of c, or this run is wrong
 def Asks.law() -> Type:
   @+n9: Nat -> @+last: Bool -> @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
-    Nm.Fix.fine(x) -> Bl.Fix.lanes(x) -> Bl.Where.fine(p, zs) -> {Ss.Call.is_good(c) == True{} : Bool} -> {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), c), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == True{} : Bool} -> Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) -> Tr.On(as, g, z, v, zh, vh, hh) -> S.Control.is(vh, 0, 0) ->
+    Nm.Fix.fine(x) -> Bl.Fix.lanes(x) -> Bl.Where.fine(p, zs) -> {Ss.Call.is_good(c) == True{} : Bool} -> {As9.Asks(As9.Call.room(Ss.Fix.bs(x), c), As9.Here.regs(Rw.Now(s, cs, e, Nil{}))) == True{} : Bool} -> Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) -> Tr.On(as, g, z, v, zh, vh, hh) -> S.Control.is(vh, 0, 0) ->
       Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Gc.Alt({hh == Nil{} : N.Halfs()}, Nx.There(Kb.Rule(n9, x, p), last, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, cs, zh, vh)))
 
 def Laws() -> Type:
@@ -152,7 +152,7 @@ def place(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +a: Mt.Pose, +
 
 def at.if(b: Bool, +n9: Nat, +p: Nat, laws: Laws(), +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p0: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +le: Gc.Le(1n+Mt.Len(as), 1n+p), f: Loop(n9, p, last, g, x, l, zh, vh, hh),
   +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p0, zs), +gd: {Ss.Call.is_good(d) == True{} : Bool}, +gi: Tu.Given(g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh), +kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), +on: Tr.On(as, g, z, v, zh, vh, hh), +st: S.Control.is(vh, 0, 0), +eb: {Nat.add(Os.Where.list(p0), S.Watch.words()) == Jr.Base(s) : Nat},
-  +q: {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), d), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == b : Bool}) -> Fd(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, zh, vh, hh):
+  +q: {As9.Asks(As9.Call.room(Ss.Fix.bs(x), d), As9.Here.regs(Rw.Now(s, cs, e, Nil{}))) == b : Bool}) -> Fd(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, zh, vh, hh):
   match b laws q:
     case True{} Tuple{_, Tuple{_, asks}} q:
       asked(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb, asks(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(on)(st))
@@ -167,7 +167,7 @@ def at(+n9: Nat, +p: Nat, laws: Laws(), +last: Bool, +g: N.Prog, +x: Ss.Fix, +l:
       +to = {K.p2.fst(Tr.On(as, g, z, v, zh, vh, hh), Sy.Hosted(as, False{}, l, N.Prog.two(g), z, v), on) : Tr.On(as, g, z, v, zh, vh, hh)}
       %Equal.sym(Nt.Wd, w, N.Call.word(d, ws), ew) : Fd(n9, last, g, x, l, Mt.Pose{d, _, m, s, zs}, zh, vh, hh)
       %em : Fd(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), _, s, zs}, zh, vh, hh)
-      at.if(Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), d), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))), n9, p, laws, last, g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh, le, f, fi, la, wf, gd,
+      at.if(As9.Asks(As9.Call.room(Ss.Fix.bs(x), d), As9.Here.regs(Rw.Now(s, cs, e, Nil{}))), n9, p, laws, last, g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh, le, f, fi, la, wf, gd,
         ((sd, (fr, hw)), (Tr.on.track(as, g, z, v, zh, vh, hh, to), K.p2.snd(Tr.On(as, g, z, v, zh, vh, hh), Sy.Hosted(as, False{}, l, N.Prog.two(g), z, v), on))), (((bl, Bg.start(l, g, x, d, z, v, cs, s, p0, e, zs, ws, o, sd)), st), (on, fl)), to, st,
         Jr.base.of(l, N.Prog.layout(g), cs, s, p0, Nx.where.of(g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, sd)), {==})
 

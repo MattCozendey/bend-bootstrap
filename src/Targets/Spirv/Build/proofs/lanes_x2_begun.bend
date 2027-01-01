@@ -86,14 +86,14 @@ def rank.more(+t: N.Turn, +turns: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +n: 
     case Tuple{+most, Tuple{+o, Tuple{+ta, Tuple{+b, Tuple{+l, +le}}}}}:
       (most, (o, (ta, (b, (l, K.le.succ(Rk.Number(t, turns, a, most, o, T.Sum(ta), r, bs), n, le))))))
 
-def count(q: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +most: Nat, +em: {most == Mc.Calls(Tn.big()) : Nat}, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +co: Tu.Comes(X.Turn.of(z, s, r, e, w), c), en: L.Ends(q, z, s)) -> Do.Count(L.Start(q, z), X.Turn.of(z, s, r, e, w), most, N.Alone(c, None{}), N.Far.on{j, la}, us):
+def count(q: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +most: Nat, +em: {most == Mc.Calls(Tn.big()) : Nat}, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +co: Tu.Comes(X.Turn.of(z, s, r, e, w), c), en: L.Ends(q, z, s)) -> Do.Count(L.Start(q, z), X.Turn.of(z, s, r, e, w), most, N.Alone(c, None{}), N.Far.on{False{}, j, la}, us):
   match q co en:
     case None{} _ _:
       Unit{}
     case Some{+b} Tuple{+n, +at} Tuple{+v, +h}:
-      +x = {Rk.begins(X.Fixed.g(z), X.Fixed.x(z), s, r, e, w, We.Top(most), b, v, c, None{}, n, We.Left(most, N.Far.on{j, la}), us, We.near.on(most, j, la), h, at) : Rk.Rank(X.Turn.of(z, s, r, e, w), We.Top(most), N.Alone(c, None{}), We.Left(most, N.Far.on{j, la}), us, Rk.Cap(b, We.Top(most)))}
-      (em, rank.more(X.Turn.of(z, s, r, e, w), We.Top(most), N.Alone(c, None{}), We.Left(most, N.Far.on{j, la}), us, X.Cap(X.Fixed.size(z), b),
-        (%em : Rk.Rank(X.Turn.of(z, s, r, e, w), We.Top(most), N.Alone(c, None{}), We.Left(most, N.Far.on{j, la}), us, Rk.Cap(b, We.Top(_))); x)))
+      +x = {Rk.begins(X.Fixed.g(z), X.Fixed.x(z), s, r, e, w, We.Top(most), b, v, c, None{}, n, We.Left(most, N.Far.on{False{}, j, la}), us, We.near.on(False{}, most, j, la), h, at) : Rk.Rank(X.Turn.of(z, s, r, e, w), We.Top(most), N.Alone(c, None{}), We.Left(most, N.Far.on{False{}, j, la}), us, Rk.Cap(b, We.Top(most)))}
+      (em, rank.more(X.Turn.of(z, s, r, e, w), We.Top(most), N.Alone(c, None{}), We.Left(most, N.Far.on{False{}, j, la}), us, X.Cap(X.Fixed.size(z), b),
+        (%em : Rk.Rank(X.Turn.of(z, s, r, e, w), We.Top(most), N.Alone(c, None{}), We.Left(most, N.Far.on{False{}, j, la}), us, Rk.Cap(b, We.Top(_))); x)))
 
 # After it
 # --------
@@ -107,7 +107,7 @@ def begun.at(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +q: Maybe<&2, 
 def begun(+h: Hp.Ex(Nat, t => Tn.Big(t)), +em: {Mc.Calls(h) == Mc.Calls(Tn.big()) : Nat}, +z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +u: Mm.Buffers, +cl: {Mm.Buffers.settle(u) == u : Mm.Buffers}, +sm: Sw.Small(X.Fixed.two(z)), +kp: L.Kept(z, u), +y: L.Quiet(X.Run.free(X.Fixed.run(z)), Some{u}), g: Tu.Gone(h, X.Turn.of(z, s, r, e, w), u)) -> L.Begun(z, s, r, w, u):
   match g:
     case Tuple{+c, Tuple{+j, Tuple{+la, Tuple{+us, Tuple{af, +co}}}}}:
-      +q => +en => begun.at(z, s, r, e, w, q, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{j, la}, us, u, cl, sm, kp, y, count(q, z, s, r, e, w, Mc.Calls(h), em, c, j, la, us, co, en), af)
+      +q => +en => begun.at(z, s, r, e, w, q, Mc.Calls(h), N.Alone(c, None{}), N.Far.on{False{}, j, la}, us, u, cl, sm, kp, y, count(q, z, s, r, e, w, Mc.Calls(h), em, c, j, la, us, co, en), af)
 
 def came(+h: Hp.Ex(Nat, t => Tn.Big(t)), +t: N.Turn, +u: Mm.Buffers, g: Tu.Gone(h, t, u)) -> Came.now(t, u) & Tu.Gone(h, t, u):
   match g:

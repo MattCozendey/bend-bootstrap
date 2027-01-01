@@ -67,22 +67,22 @@ def Solo(+j: Nat, +last: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top
     Gc.And(Gc.And(N.Calls.in(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(Fi.One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, 0n, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(S.Control.is(w, 0, 0), S.Control.is(v, 0, 0)), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, Fi.One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), N.Room.now(k, s, 0n))))))))))))
 
 def goes(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: Ca.Words(), +s: S.Space, +v: Mm.Buffers, +zv: Fi.Zero(128n, v, two), h: Solo(j, la, ps, n, y, top, two, ms, c, m, s, v)) ->
-  N.Lane.goes.far(Some{N.Far.on{j, la}}, N.Prog{ps, n, y, top, two, ms}, 0n, None{}, c, Nil{}, Fi.One(m, s), s, v):
+  N.Lane.goes.far(Some{N.Far.on{False{}, j, la}}, N.Prog{ps, n, y, top, two, ms}, 0n, None{}, c, Nil{}, Fi.One(m, s), s, v):
   match h:
     case (+x, (+z, (+u, (+w, (+k, (+hs, (+a, ((+hq, +ha), (+h2, ((+h3, ((+o0, +v0), +h7)), (+h5, +h6))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (Fi.zero.at(128n, v, two, 44n, zv, {==}), (0, (Fi.zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
-      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (la, ({==}, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), ({==}, (h5,
-        (count, (Fi.zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(Fi.zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{})))))))))))))))))))))))))))
+      (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (la, (False{}, ({==}, (Inl{{==}}, (((hq, Unit{}), ha), (h2, ((h3, ((Inl{(o0, Inl{v0})}, h7), Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), ({==}, (h5,
+        (count, (Fi.zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(Fi.zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{})))))))))))))))))))))))))))))
 
 def works(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +bs: Mm.Buffers,
   +room: S.Cells.fine(y, Fi.One(m, x)), +real: Gc.And(N.Cells.real(y, bs, Fi.One(m, x)), Se.Cells.told(n, ms, bs, Fi.One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], y), +pages: N.Spaces.pages([S.Lane{0n, x}], y), +limits: N.Root.limits([S.Lane{0n, x}], y, q, None{}), +rested: N.Rested(y, None{}, 0n, 0, x), +spare: N.Spare.kept(y, m, 0), +view: S.View.of(bs, 0n, two, v), +zv: Fi.Zero(128n, v, two), +zbs: Fi.Zero(128n, bs, two), +others: Fi.Silent(63n, bs, two), +runs: Solo(j, la, ps, n, y, top, two, ms, c, m, x, v)) ->
-  N.Works.now.far(Some{N.Far.on{j, la}}, N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, N.Alone(c, None{}), bs):
+  N.Works.now.far(Some{N.Far.on{False{}, j, la}}, N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, N.Alone(c, None{}), bs):
   +g : N.Prog = N.Prog{ps, n, y, top, two, ms}
-  +task : N.Task.now.far(Some{N.Far.on{j, la}}, N.Turn{g, q, s, 0, 0, 1n}, 1n, Nil{}, Fi.One(m, x), bs, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}) =
+  +task : N.Task.now.far(Some{N.Far.on{False{}, j, la}}, N.Turn{g, q, s, 0, 0, 1n}, 1n, Nil{}, Fi.One(m, x), bs, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}) =
     Inl{(Unit{}, (v, (view, (Fi.zero.at(128n, v, two, 47n, zv, {==}), ((Fi.zero.at(128n, v, two, 17n, zv, {==}), (Fi.zero.at(128n, v, two, 119n, zv, {==}), (0, (Fi.zero.at(128n, v, two, 103n, zv, {==}), (Unit{}, {==}))))),
       (x, ({==}, Inl{goes(j, la, ps, n, y, top, two, ms, c, m, x, v, zv, runs)})))))))}
   +rest : N.Lanes.now(63n, N.Turn{g, q, s, 0, 0, 1n}, g, 0, 1n, Fi.Program(c), Nil{}, Fi.One(m, x), bs, 0, 0, 0) = Fi.lanes(63n, g, q, s, c, m, x, bs, others)
-  +inside : N.Others.now.far(Some{N.Far.on{j, la}}, N.Turn{g, q, s, 0, 0, 1n}, 1n, N.Alone(c, None{}), Fi.Program(c), Fi.One(m, x), bs, 0, 0, 0) =
+  +inside : N.Others.now.far(Some{N.Far.on{False{}, j, la}}, N.Turn{g, q, s, 0, 0, 1n}, 1n, N.Alone(c, None{}), Fi.Program(c), Fi.One(m, x), bs, 0, 0, 0) =
     (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{}))), (Inl{Fi.zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
   +root : N.Root.now(bs, two) = ((0, (Fi.zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (Fi.zero.at(128n, bs, two, 100n, zbs, {==}), {==})), Us.used.none(two, bs, 0, Fi.zero.at(128n, bs, two, 49n, zbs, {==}), Fi.zero.at(128n, bs, two, 80n, zbs, {==}), Fi.zero.at(128n, bs, two, 84n, zbs, {==}))))
   +board : N.Board.now(bs, two, 0, 0, Fi.Program(c), 0n) = (v, (view, (0, (Fi.zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, (S.Board{False{}, Nil{}, False{}, 0}, ({==}, (((({==}, (Nil{}, {==})), Inl{{==}}), {==}), Unit{}))))}))))
@@ -97,7 +97,7 @@ def works(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top:
 def between(+j: Nat, +la: Bool, +ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, +bs: Mm.Buffers,
   +room: S.Cells.fine(y, Fi.One(m, x)), +real: Gc.And(N.Cells.real(y, bs, Fi.One(m, x)), Se.Cells.told(n, ms, bs, Fi.One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], y), +pages: N.Spaces.pages([S.Lane{0n, x}], y), +limits: N.Root.limits([S.Lane{0n, x}], y, q, None{}), +rested: N.Rested(y, None{}, 0n, 0, x), +spare: N.Spare.kept(y, m, 0),
   +view: S.View.of(bs, 0n, two, v), +zv: Fi.Zero(128n, v, two), +zbs: Fi.Zero(128n, bs, two), +others: Fi.Silent(63n, bs, two), +runs: Solo(j, la, ps, n, y, top, two, ms, c, m, x, v), +loaded: N.Loaded(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, bs), +asks: S.Control.is(bs, 0, 0)) ->
-  N.Between.far(Some{N.Far.on{j, la}}, N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, N.Alone(c, None{}), bs):
+  N.Between.far(Some{N.Far.on{False{}, j, la}}, N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, N.Alone(c, None{}), bs):
   (Inl{works(j, la, ps, n, y, top, two, ms, q, s, c, m, x, v, bs, room, real, order, pages, limits, rested, spare, view, zv, zbs, others, runs)}, (loaded, Inl{(0, (asks, Inl{{==}}))}))
 
 # The lane in the new buffers
@@ -216,7 +216,7 @@ def space(+g: N.Prog, +fx: Ss.Fix, +m: Ca.Words(), +x: S.Space, +w: Mm.Buffers, 
 
 # the lanes are at the call c alone, after j steps, in the buffers cs
 def At(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +cs: Mm.Buffers, +c: Ss.Call, +j: Nat, +la: Bool) -> Type:
-  N.Means(N.Turn{g, fx, s, 0, 0, 1n}, N.Alone(c, None{})) & Gc.And(N.Between.far(Some{N.Far.on{j, la}}, N.Turn{g, fx, s, 0, 0, 1n}, N.Alone(c, None{}), cs), Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}))
+  N.Means(N.Turn{g, fx, s, 0, 0, 1n}, N.Alone(c, None{})) & Gc.And(N.Between.far(Some{N.Far.on{False{}, j, la}}, N.Turn{g, fx, s, 0, 0, 1n}, N.Alone(c, None{}), cs), Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}))
 
 def Begun(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +cs: Mm.Buffers) -> Type:
   Sigma<&2, &1, Ss.Call, c => Sigma<&2, &1, Nat, j => Sigma<&2, &1, Bool, la => At(g, fx, s, cs, c, j, la)>>>

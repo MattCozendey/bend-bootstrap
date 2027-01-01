@@ -74,7 +74,7 @@ def Went(+h: L.Here, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu
 # PREMISE. One turn of a stop
 def Turn.law(+q0: L.Deed) -> Type:
   @+h: L.Here -> @+y: Me.St -> @+us: Me.St -> @+c: Ss.Call -> @+ck: Maybe<&2, Ss.Call> -> @+x: S.Cpu -> @+z: S.Cpu -> @+u: Mm.Buffers -> @+t: Mm.Buffers -> @+j: Nat -> @+last: Bool -> @+ps: Re.Spots() ->
-    {L.Here.l(h) == 0n : Nat} -> M.Right(I.Tn(h)) -> N.Means(I.Tn(h), N.Alone(c, ck)) -> Before(q0, h, y, us, N.Alone(c, ck), N.Far.on{j, last}) -> Ah.Cut(C.St.vs(y), Bk.Of.machine(C.St.vs(y)), Bk.Of.lane(C.St.vs(y))) ->
+    {L.Here.l(h) == 0n : Nat} -> M.Right(I.Tn(h)) -> N.Means(I.Tn(h), N.Alone(c, ck)) -> Before(q0, h, y, us, N.Alone(c, ck), N.Far.on{False{}, j, last}) -> Ah.Cut(C.St.vs(y), Bk.Of.machine(C.St.vs(y)), Bk.Of.lane(C.St.vs(y))) ->
       Ha.Links(L.Here.two(h), So.Out(L.Here.two(h), C.St.vs(y), Ah.V(h, y))) -> Ha.On(St.Prog(I.Tn(h)), St.Fix(I.Tn(h)), c, ck, x, z, u, t, j, last, ps, Bk.Of.machine(C.St.vs(y)), Ah.V(h, y)) ->
         L.OneOf(N.Means(I.Tn(h), N.Alone(c, ck)) & Went(h, St.Fix(I.Tn(h)), c, ck, x, u, ps, j, y), Sk.Goes(h, y, us, N.Alone(c, ck), None{}))
 
@@ -104,14 +104,14 @@ def links.of(+js: Vs(), +g: N.Prog, +h: L.Here, +x: Me.St, +y: Me.St, +v: Mm.Buf
   a
 
 # LEMMA
-def halted(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +u: Mm.Buffers, +ps: Re.Spots(), +j: Nat, +last: Bool, +cs: S.Cells, +s: S.Space, +ws: Vs(), +w: Mm.Buffers, +z: S.Cpu, +t: Mm.Buffers, +pr: Pre(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, N.Alone(c, ck), N.Far.on{j, last}),
-  mo: Passed(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), g, cs, s, Me.St{vs, bs}, Qs.At(0n, N.Prog.two(g), bs), ws, w), +on: Ha.On(g, q, c, ck, x, z, u, t, 1n+j, False{}, ps, ws, w), +tn: Co.Turns(0n, We.Left(most, N.Far.on{j, last}), We.Left(most, N.Far.on{1n+j, False{}})), +pg: Ky.Pages.word(0n, Qs.At(0n, N.Prog.two(g), bs), w)) -> St.Halted(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), N.Far.on{j, last}):
+def halted(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +u: Mm.Buffers, +ps: Re.Spots(), +j: Nat, +last: Bool, +cs: S.Cells, +s: S.Space, +ws: Vs(), +w: Mm.Buffers, +z: S.Cpu, +t: Mm.Buffers, +pr: Pre(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, N.Alone(c, ck), N.Far.on{False{}, j, last}),
+  mo: Passed(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), g, cs, s, Me.St{vs, bs}, Qs.At(0n, N.Prog.two(g), bs), ws, w), +on: Ha.On(g, q, c, ck, x, z, u, t, 1n+j, False{}, ps, ws, w), +tn: Co.Turns(0n, We.Left(most, N.Far.on{False{}, j, last}), We.Left(most, N.Far.on{False{}, 1n+j, False{}})), +pg: Ky.Pages.word(0n, Qs.At(0n, N.Prog.two(g), bs), w)) -> St.Halted(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), N.Far.on{False{}, j, last}):
   match pr mo:
     case Tuple{Tuple{Tuple{+hl, +wl}, Tuple{+ft, +rd}}, Tuple{Tuple{+wk, +rn}, Tuple{+old, +li}}} Tuple{+js, Tuple{+own2, Tuple{+ds, Tuple{+st, Tuple{+lv, Tuple{+sw, +ls}}}}}}:
       +two = N.Prog.two(g)
       +zs = {Gt.Lane.vars(ws, own2) : Vs()}
       +v = {Qs.At(0n, N.Prog.two(g), bs) : Mm.Buffers}
-      halted.saved(js, g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, c, ck, N.Far.on{j, last}, cs, s, w, zs, ds, (((hl, wl), (ft, rd)), ((wk, rn), (old, li))), st, lv, tn,
+      halted.saved(js, g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, c, ck, N.Far.on{False{}, j, last}, cs, s, w, zs, ds, (((hl, wl), (ft, rd)), ((wk, rn), (old, li))), st, lv, tn,
         (x, (z, (u, (t, (1n+j, (False{}, (ps, ({==}, Ha.body(g, q, c, ck, x, z, u, t, 1n+j, False{}, ps, ws, own2, w, sw, on, Ha.links(two, vs, v, zs, w, size.before(two, vs, bs, C.St.bs(us), rd), sw, ls, links.of(js, g, Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, Me.St{zs, ds}, v, w, st), li)))))))))), pg,
         Rn.saved(g, q, sp, r, e, wd, d, 0n, w0, most, b, j0, b0, vs, bs, us, zs, ds, cs, None{}, s, w, js, hl, ft, rn, rd, st, lv))
 
@@ -125,11 +125,11 @@ def page(+v: Mm.Buffers, +w: Mm.Buffers, h: Ah.Rises(0n, v, w)) -> Ky.Pages.word
   (a, _) = h
   a
 
-def out(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +u: Mm.Buffers, +ps: Re.Spots(), +j: Nat, +last: Bool, +bd: Af.Bound(most), +pr: Pre(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, N.Alone(c, ck), N.Far.on{j, last}),
-  o: L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, N.Alone(c, ck)) & Went(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), q, c, ck, x, u, ps, j, Me.St{vs, bs}), Sk.Goes(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), None{}))) -> L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, N.Alone(c, ck)) & St.Halted(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), N.Far.on{j, last}), Sk.Goes(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), None{})):
+def out(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +u: Mm.Buffers, +ps: Re.Spots(), +j: Nat, +last: Bool, +bd: Af.Bound(most), +pr: Pre(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, N.Alone(c, ck), N.Far.on{False{}, j, last}),
+  o: L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, N.Alone(c, ck)) & Went(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), q, c, ck, x, u, ps, j, Me.St{vs, bs}), Sk.Goes(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), None{}))) -> L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, N.Alone(c, ck)) & St.Halted(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), N.Far.on{False{}, j, last}), Sk.Goes(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), None{})):
   match o:
     case Inl{Tuple{me, Tuple{+ws, Tuple{+w, Tuple{Tuple{Tuple{+cs, Tuple{+s, +mo}}, Tuple{+z, Tuple{+t, +on}}}, Tuple{f, up}}}}}}:
-      Inl{(me, halted(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, c, ck, x, u, ps, j, last, cs, s, ws, w, z, t, pr, mo, on, We.on.falls(most, j, False{}, last, most.of(g, q, c, ck, x, z, u, t, j, ps, ws, w, most, on, bd, f)), page(Qs.At(0n, N.Prog.two(g), bs), w, up)))}
+      Inl{(me, halted(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, c, ck, x, u, ps, j, last, cs, s, ws, w, z, t, pr, mo, on, We.on.falls(False{}, most, j, False{}, last, most.of(g, q, c, ck, x, z, u, t, j, ps, ws, w, most, on, bd, f)), page(Qs.At(0n, N.Prog.two(g), bs), w, up)))}
     case Inr{z}:
       Inr{z}
 
@@ -142,9 +142,9 @@ def good(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +c: S
 
 # what the lane knows, and the walk
 def Found(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +i: N.Far) -> Data:
-  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, t => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(Re.Spots(), ps => Gc.And({i == N.Far.on{j, last} : N.Far}, Gc.And(Ha.On(g, q, c, ck, x, z, u, t, j, last, ps, Bk.Of.machine(vs), Qs.At(0n, N.Prog.two(g), bs)), Ha.Links(N.Prog.two(g), So.Out(N.Prog.two(g), vs, Qs.At(0n, N.Prog.two(g), bs))))))))))))
+  Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, t => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(Re.Spots(), ps => Gc.And({i == N.Far.on{False{}, j, last} : N.Far}, Gc.And(Ha.On(g, q, c, ck, x, z, u, t, j, last, ps, Bk.Of.machine(vs), Qs.At(0n, N.Prog.two(g), bs)), Ha.Links(N.Prog.two(g), So.Out(N.Prog.two(g), vs, Qs.At(0n, N.Prog.two(g), bs))))))))))))
 
-def found.settled(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +i: N.Far, +x: S.Cpu, +z: S.Cpu, +j: Nat, +last: Bool, +ps: Re.Spots(), +ei: {i == N.Far.on{j, last} : N.Far}, +sz: So.Sized(N.Prog.two(g), Qs.At(0n, N.Prog.two(g), bs)), +rm: Lt.Room(vs), +n: {List.length(&2, U32, vs) == 88n : Nat}, h: Hs.Settled(g, q, c, ck, So.Out(N.Prog.two(g), vs, Qs.At(0n, N.Prog.two(g), bs)), x, z, j, last, ps)) -> Found(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, c, ck, i):
+def found.settled(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +i: N.Far, +x: S.Cpu, +z: S.Cpu, +j: Nat, +last: Bool, +ps: Re.Spots(), +ei: {i == N.Far.on{False{}, j, last} : N.Far}, +sz: So.Sized(N.Prog.two(g), Qs.At(0n, N.Prog.two(g), bs)), +rm: Lt.Room(vs), +n: {List.length(&2, U32, vs) == 88n : Nat}, h: Hs.Settled(g, q, c, ck, So.Out(N.Prog.two(g), vs, Qs.At(0n, N.Prog.two(g), bs)), x, z, j, last, ps)) -> Found(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, c, ck, i):
   (+u, (+t, (bo, vw))) = h
   (x, (z, (u, (t, (j, (last, (ps, (ei, Ha.on.of(g, q, c, ck, x, z, u, t, j, last, ps, vs, Qs.At(0n, N.Prog.two(g), bs), sz, rm, n, bo, vw)))))))))
 
@@ -171,9 +171,9 @@ def run(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.
   match bf h:
     case Tuple{Tuple{+wl, Tuple{+bd, +dq}}, Tuple{Tuple{+wk, +rn}, Tuple{Tuple{+old, +tl}, +op}}} Tuple{+x, Tuple{+z, Tuple{+u, Tuple{+t, Tuple{+j, Tuple{+last, Tuple{+ps, Tuple{+ei, Tuple{+on, +li}}}}}}}}}:
       +cu = {Bf.cut(vs, known(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, wk)) : Ah.Cut(vs, Bk.Of.machine(vs), Bk.Of.lane(vs))}
-      +b2 = {(%ei : Before(q0, Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), _); ((wl, (bd, dq)), ((wk, rn), ((old, tl), op)))) : Before(q0, Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), N.Far.on{j, last})}
-      +o2 = {(%ei : I.Old(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), N.Alone(c, ck), _, C.St.bs(us)); old) : I.Old(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), N.Alone(c, ck), N.Far.on{j, last}, C.St.bs(us))}
-      %Equal.sym(N.Far, i, N.Far.on{j, last}, ei) : L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, N.Alone(c, ck)) & St.Halted(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), _), Sk.Goes(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), None{}))
+      +b2 = {(%ei : Before(q0, Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), _); ((wl, (bd, dq)), ((wk, rn), ((old, tl), op)))) : Before(q0, Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), N.Far.on{False{}, j, last})}
+      +o2 = {(%ei : I.Old(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), N.Alone(c, ck), _, C.St.bs(us)); old) : I.Old(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), N.Alone(c, ck), N.Far.on{False{}, j, last}, C.St.bs(us))}
+      %Equal.sym(N.Far, i, N.Far.on{False{}, j, last}, ei) : L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, N.Alone(c, ck)) & St.Halted(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), _), Sk.Goes(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), None{}))
       out(g, q, sp, r, e, wd, d, w0, most, b, j0, b0, vs, bs, us, c, ck, x, u, ps, j, last, bd, ((({==}, wl), (ft, rd)), ((wk, rn), (o2, li))), rule(Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, c, ck, x, z, u, t, j, last, ps, {==}, right, me, b2, cu, li, on))
 
 def run.good(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +q0: L.Deed, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +i: N.Far, rule: Turn.law(q0), right: M.Right(N.Turn{g, q, sp, r, e, wd}), +bf: Before(q0, Ha.H(g, q, sp, r, e, wd, d, w0, most, b, j0, b0), Me.St{vs, bs}, us, N.Alone(c, ck), i), +rd: Rn.Ready(0n, N.Prog.two(g), vs, bs, C.St.bs(us)), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(us)), +n: {List.length(&2, U32, vs) == 88n : Nat},

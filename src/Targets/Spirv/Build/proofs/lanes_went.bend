@@ -4,7 +4,7 @@
 # UNFINISHED: for Lane.law of lanes_main.bend, which nothing here proves. That the state is there again after a dispatch does not say that a run of dispatches ends: the same state could come for ever. Went says what moved, so that the
 # number of handover/progress.txt falls. It is a chain of steps (Step), and in the chain of the first lane one step or more is progress. FACT after: so Went from A to B and from B to C gives Went from A to C.
 #
-# r: the turns that the first lane still has in its call, at most (Left). At the start of a call this is the most that any call takes. A collection that calls the same function again is a part of the call.
+# r: the turns that the first lane still has in its call, at most (Left). At the start of a call this is the most that any call takes. A collection for the call starts it again (again of N.Far), once: then fewer are left than before it.
 #
 # The parts of the number, the one that counts most first. All but Own and Jobs are functions of the state (Before, Place, After):
 #   Again   1, and 0 when there is no way back any more: no checkpoint, and the mode is off or the program is at its value
@@ -506,19 +506,22 @@ def one(k: Bool, +t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q:
 # -------------------------
 
 # THE TURNS THAT THE FIRST LANE HAS LEFT IN ITS CALL, at most, when no call takes more than most. f: the number that the state has of it (N.Lane.goes.far): each turn in the call is one more since its start. On the way back to a call it
-# comes to the start in so many turns. When it collects for its call, before the lanes come, nothing else says so (Before, Place and Jobs stay): so that counts less than all of the call. After that collection the mode is another one
+# comes to the start in so many turns. When it collects for its call, before the lanes come, nothing else says so (Before, Place and Jobs stay): so that counts less than all of the call. After that collection the mode is another one.
+# A collection in the middle of the turn starts the call again, and it does not ask for one a second time (N.Roomed): so each turn before it counts more than all of the call after it
 def Left(+most: Nat, f: N.Far) -> Nat:
   match f:
     case N.Far.gathers{n, _}:
       Nat.sub(most, n)
-    case N.Far.on{n, _}:
+    case N.Far.on{True{}, n, _}:
       1n+Nat.add(most, Nat.sub(most, n))
+    case N.Far.on{False{}, n, _}:
+      2n+Nat.add(most, Nat.add(most, Nat.sub(most, n)))
     case N.Far.to{n}:
-      1n+Nat.add(most, Nat.add(most, n))
+      2n+Nat.add(most, Nat.add(most, Nat.add(most, n)))
 
 # this is enough for all
 def Top(+most: Nat) -> Nat:
-  1n+Nat.add(most, Nat.add(most, most))
+  2n+Nat.add(most, Nat.add(most, Nat.add(most, most)))
 
 def Near(+most: Nat, +f: N.Far) -> Data:
   Gc.Le(Left(most, f), Top(most))
@@ -548,31 +551,53 @@ def add.le(m: Nat, +x: Nat) -> Gc.Le(m, Nat.add(m, x)):
       add.le(p, x)
 
 # FACTS: each turn leaves one less. A turn that stays in its call
-def on.falls(+most: Nat, +n: Nat, +a: Bool, +b: Bool, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.on{1n+n, a}), Left(most, N.Far.on{n, b})):
-  add.falls(most, Nat.sub(most, 1n+n), Nat.sub(most, n), sub.falls(most, n, h))
+def on.falls(again: Bool, +most: Nat, +n: Nat, +a: Bool, +b: Bool, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.on{again, 1n+n, a}), Left(most, N.Far.on{again, n, b})):
+  match again:
+    case True{}:
+      add.falls(most, Nat.sub(most, 1n+n), Nat.sub(most, n), sub.falls(most, n, h))
+    case False{}:
+      add.falls(most, Nat.add(most, Nat.sub(most, 1n+n)), Nat.add(most, Nat.sub(most, n)), add.falls(most, Nat.sub(most, 1n+n), Nat.sub(most, n), sub.falls(most, n, h)))
+
+# one behind which the call starts again
+def again.falls(+most: Nat, +n: Nat, +a: Bool, +b: Bool) -> Gc.Le(1n+Left(most, N.Far.on{True{}, 0n, a}), Left(most, N.Far.on{False{}, n, b})):
+  %Equal.sym(Nat, Nat.sub(most, 0n), most, K.sub.zero(most)) : Gc.Le(2n+Nat.add(most, _), 2n+Nat.add(most, Nat.add(most, Nat.sub(most, n))))
+  K.le.mono(most, most, Nat.add(most, Nat.sub(most, n)), add.le(most, Nat.sub(most, n)))
 
 # one of a collection for the call
 def gathers.falls(+most: Nat, +n: Nat, +a: Bool, +b: Bool, h: Gc.Le(1n+n, most)) -> Gc.Le(1n+Left(most, N.Far.gathers{1n+n, a}), Left(most, N.Far.gathers{n, b})):
   sub.falls(most, n, h)
 
 # one that begins it
-def begins.falls(+most: Nat, +n: Nat, +k: Nat, +a: Bool, +b: Bool) -> Gc.Le(1n+Left(most, N.Far.gathers{k, a}), Left(most, N.Far.on{n, b})):
-  K.le.trans(Nat.sub(most, k), most, Nat.add(most, Nat.sub(most, n)), K.sub.le(most, k), add.le(most, Nat.sub(most, n)))
+def begins.falls(again: Bool, +most: Nat, +n: Nat, +k: Nat, +a: Bool, +b: Bool) -> Gc.Le(1n+Left(most, N.Far.gathers{k, a}), Left(most, N.Far.on{again, n, b})):
+  match again:
+    case True{}:
+      K.le.trans(Nat.sub(most, k), most, Nat.add(most, Nat.sub(most, n)), K.sub.le(most, k), add.le(most, Nat.sub(most, n)))
+    case False{}:
+      K.le.trans(Nat.sub(most, k), most, 1n+Nat.add(most, Nat.add(most, Nat.sub(most, n))), K.sub.le(most, k),
+        K.le.trans(most, Nat.add(most, Nat.add(most, Nat.sub(most, n))), 1n+Nat.add(most, Nat.add(most, Nat.sub(most, n))), add.le(most, Nat.add(most, Nat.sub(most, n))), K.le.right(1n, Nat.add(most, Nat.add(most, Nat.sub(most, n))))))
 
 # one on the way back to it
 def to.falls(+most: Nat, +n: Nat) -> Gc.Le(1n+Left(most, N.Far.to{n}), Left(most, N.Far.to{1n+n})):
-  add.falls(most, Nat.add(most, n), Nat.add(most, 1n+n), add.falls(most, n, 1n+n, K.le.refl(n)))
+  add.falls(most, Nat.add(most, Nat.add(most, n)), Nat.add(most, Nat.add(most, 1n+n)), add.falls(most, Nat.add(most, n), Nat.add(most, 1n+n), add.falls(most, n, 1n+n, K.le.refl(n))))
 
 # and the last one of these, which ends at the start of the call
-def there.falls(+most: Nat, +a: Bool) -> Gc.Le(1n+Left(most, N.Far.on{0n, a}), Left(most, N.Far.to{1n})):
-  %Equal.sym(Nat, Nat.sub(most, 0n), most, K.sub.zero(most)) : Gc.Le(2n+Nat.add(most, _), 1n+Nat.add(most, Nat.add(most, 1n)))
-  add.falls(most, most, Nat.add(most, 1n), (%K.add.comm(1n, most) : Gc.Le(1n+most, _); K.le.refl(1n+most)))
+def there.falls(+most: Nat, +a: Bool) -> Gc.Le(1n+Left(most, N.Far.on{False{}, 0n, a}), Left(most, N.Far.to{1n})):
+  %Equal.sym(Nat, Nat.sub(most, 0n), most, K.sub.zero(most)) : Gc.Le(3n+Nat.add(most, Nat.add(most, _)), 2n+Nat.add(most, Nat.add(most, Nat.add(most, 1n))))
+  add.falls(most, Nat.add(most, most), Nat.add(most, Nat.add(most, 1n)), add.falls(most, most, Nat.add(most, 1n), (%K.add.comm(1n, most) : Gc.Le(1n+most, _); K.le.refl(1n+most))))
 
-def near.on(+most: Nat, +n: Nat, +a: Bool) -> Near(most, N.Far.on{n, a}):
-  K.le.mono(most, Nat.sub(most, n), Nat.add(most, most), K.le.trans(Nat.sub(most, n), most, Nat.add(most, most), K.sub.le(most, n), add.le(most, most)))
+def near.on(again: Bool, +most: Nat, +n: Nat, +a: Bool) -> Near(most, N.Far.on{again, n, a}):
+  match again:
+    case True{}:
+      K.le.trans(Nat.add(most, Nat.sub(most, n)), Nat.add(most, Nat.add(most, Nat.add(most, most))), 1n+Nat.add(most, Nat.add(most, Nat.add(most, most))),
+        K.le.mono(most, Nat.sub(most, n), Nat.add(most, Nat.add(most, most)), K.le.trans(Nat.sub(most, n), most, Nat.add(most, Nat.add(most, most)), K.sub.le(most, n), add.le(most, Nat.add(most, most)))),
+        K.le.right(1n, Nat.add(most, Nat.add(most, Nat.add(most, most)))))
+    case False{}:
+      +t = {K.le.trans(Nat.sub(most, n), most, Nat.add(most, most), K.sub.le(most, n), add.le(most, most)) : Gc.Le(Nat.sub(most, n), Nat.add(most, most))}
+      K.le.mono(most, Nat.add(most, Nat.sub(most, n)), Nat.add(most, Nat.add(most, most)), K.le.mono(most, Nat.sub(most, n), Nat.add(most, most), t))
 
 def near.gathers(+most: Nat, +n: Nat, +a: Bool) -> Near(most, N.Far.gathers{n, a}):
-  K.le.trans(Nat.sub(most, n), most, Top(most), K.sub.le(most, n), K.le.trans(most, Nat.add(most, Nat.add(most, most)), Top(most), add.le(most, Nat.add(most, most)), K.le.right(1n, Nat.add(most, Nat.add(most, most)))))
+  +m3 = {Nat.add(most, Nat.add(most, Nat.add(most, most))) : Nat}
+  K.le.trans(Nat.sub(most, n), most, 2n+m3, K.sub.le(most, n), K.le.trans(most, m3, 2n+m3, add.le(most, Nat.add(most, Nat.add(most, most))), K.le.right(2n, m3)))
 
 def near.to(+most: Nat, +n: Nat, h: Gc.Le(n, most)) -> Near(most, N.Far.to{n}):
-  K.le.mono(most, Nat.add(most, n), Nat.add(most, most), K.le.mono(most, n, most, h))
+  K.le.mono(most, Nat.add(most, Nat.add(most, n)), Nat.add(most, Nat.add(most, most)), K.le.mono(most, Nat.add(most, n), Nat.add(most, most), K.le.mono(most, n, most, h)))

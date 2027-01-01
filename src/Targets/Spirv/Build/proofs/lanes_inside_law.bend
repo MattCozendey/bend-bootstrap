@@ -84,12 +84,12 @@ def Old(+h: L.Here, +a: S.All, +i: N.Far, +u: Mm.Buffers) -> Data:
 # one turn more since the call, or one turn less before it. A lane from 1 on says nothing of the first one
 def Next(l: Nat, i: N.Far) -> N.Far:
   match l i:
-    case 0n N.Far.on{+j, _}:
-      N.Far.on{1n+j, False{}}
+    case 0n N.Far.on{+ag, +j, _}:
+      N.Far.on{ag, 1n+j, False{}}
     case 0n N.Far.gathers{+j, _}:
       N.Far.gathers{1n+j, False{}}
     case 0n N.Far.to{0n}:
-      N.Far.on{1n, False{}}
+      N.Far.on{False{}, 1n, False{}}
     case 0n N.Far.to{1n+(+j)}:
       N.Far.to{j}
     case 1n+_ i:
@@ -131,7 +131,7 @@ def sizes(+h: L.Here, x: Me.St, y: Me.St, u: Me.St, z: Me.St, +le: Wide(h), +kx:
 
 def walked(moved: Bool, l: Nat, i: N.Far) -> L.Walked(moved, l, Next(l, i)):
   match moved l i:
-    case True{} 0n N.Far.on{_, _}:
+    case True{} 0n N.Far.on{_, _, _}:
       {==}
     case True{} 0n N.Far.gathers{_, _}:
       {==}

@@ -174,13 +174,13 @@ def pre.space(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, 
 # The three ways
 # --------------
 
-def goes.out(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +q0: L.Deed, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +s: S.Space, +k: Nt.Wd, +at: Ah.At, +now: Ah.Now, +bf: Ah.Before(q0, St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, i, cs, xs, ys, own, c, es), +pr: Pre(g, q, sp, r, e, wd, d, l, w0, most, b, j0, b0, q0, vs, bs, us, a, i, cs, xs, ys, own, c, es, s), +bd: Af.Bound(most), +st: Ah.Start.is(g, l, own, c, es, k, cs, s, at), +ei: Ah.Count.is(l, i, Ah.Number(now)),
+def goes.out(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +b: S.All, +j0: N.Far, +b0: Mm.Buffers, +q0: L.Deed, +vs: Vs(), +bs: Mm.Buffers, +us: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +s: S.Space, +k: Nt.Wd, +at: Ah.At, +now: Ah.Now, +bf: Ah.Before(q0, St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, i, cs, xs, ys, own, c, es), +pr: Pre(g, q, sp, r, e, wd, d, l, w0, most, b, j0, b0, q0, vs, bs, us, a, i, cs, xs, ys, own, c, es, s), +bd: Af.Bound(most), +st: Ah.Start.is(g, l, own, c, es, k, cs, s, at), +ei: Ah.Count.is(g, l, c, s, i, Ah.Number(now)),
   +hw: Cl.Words(g, own, c, es, k, cs, s, at, So.Out(N.Prog.two(g), vs, Qs.At(l, N.Prog.two(g), bs))), o: L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, a) & Ah.Went(g, l, own, es, cs, s, at, Ah.Turns(now), Bk.Of.machine(vs), Bk.Of.lane(vs), Qs.At(l, N.Prog.two(g), bs)), Sk.Goes(St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, Some{cs}))) -> L.OneOf(N.Means(N.Turn{g, q, sp, r, e, wd}, a) & St.Ran(St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, i, cs, own, c, es), Sk.Goes(St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, b, j0, b0), Me.St{vs, bs}, us, a, Some{cs})):
   match o:
     case Inl{Tuple{me, Tuple{+ws, Tuple{+w, Tuple{+next, Tuple{Tuple{+di, Tuple{+la, +on}}, Tuple{f, up}}}}}}}:
       +gs = {N.Turn.half(ws, w) : N.Halfs()}
-      Inl{(me, finish.both(g, q, sp, r, e, wd, d, l, w0, most, b, j0, b0, q0, vs, bs, us, a, i, cs, xs, ys, own, c, es, s, ws, w, bf, pr, di, Af.goes(g, l, I.Next(l, i), own, c, es, k, cs, s, at, next, gs, vs, Qs.At(l, N.Prog.two(g), bs), ws, w, Af.count.next(l, i, now, next, ei, la), st, on, hw),
-        (Af.less.goes(l, most, i, now, ei, Af.later(1n+Ah.Turns(now), next, most, la, Af.since.goes(g, l, own, es, cs, s, at, gs, next, ws, w, most, on, bd, f))), up)))}
+      Inl{(me, finish.both(g, q, sp, r, e, wd, d, l, w0, most, b, j0, b0, q0, vs, bs, us, a, i, cs, xs, ys, own, c, es, s, ws, w, bf, pr, di, Af.goes(g, l, I.Next(l, i), own, c, es, k, cs, s, at, next, gs, vs, Qs.At(l, N.Prog.two(g), bs), ws, w, Af.count.next(g, l, c, s, i, now, next, ei, la), st, on, hw),
+        (Af.less.goes(g, l, c, s, most, i, now, ei, Af.later(1n+Ah.Turns(now), next, most, la, Af.since.goes(g, l, own, es, cs, s, at, gs, next, ws, w, most, on, bd, f))), up)))}
     case Inr{z}:
       Inr{z}
 
@@ -195,7 +195,7 @@ def comes.now(+g: N.Prog, +q: Ss.Fix, +sp: Fl.Step, +r: U32, +e: U32, +wd: Nat, 
     case Inl{Tuple{me, Tuple{+ws, Tuple{+w, Tuple{+next, Tuple{Tuple{+di, Tuple{+la, +go}}, Tuple{f, up}}}}}}}:
       +gs = {N.Turn.half(ws, w) : N.Halfs()}
       +at = {Af.At.of(y, t, cs) : Ah.At}
-      Inl{(me, finish.both(g, q, sp, r, e, wd, d, 0n, w0, most, b, j0, b0, q0, vs, bs, us, a, N.Far.to{0n}, cs, xs, ys, None{}, c, Nil{}, s, ws, w, bf, pr, di, Af.goes(g, 0n, N.Far.on{1n, False{}}, None{}, c, Nil{}, k, cs, s, at, next, gs, vs, Qs.At(0n, N.Prog.two(g), bs), ws, w, Af.count.now(next, la), Af.start.now(g, c, k, cs, s, y, t, Bk.Of.machine(vs), Qs.At(0n, N.Prog.two(g), bs), on), go, Af.words.now(g, c, k, cs, s, y, t, So.Out(N.Prog.two(g), vs, Qs.At(0n, N.Prog.two(g), bs)), hw)),
+      Inl{(me, finish.both(g, q, sp, r, e, wd, d, 0n, w0, most, b, j0, b0, q0, vs, bs, us, a, N.Far.to{0n}, cs, xs, ys, None{}, c, Nil{}, s, ws, w, bf, pr, di, Af.goes(g, 0n, N.Far.on{False{}, 1n, False{}}, None{}, c, Nil{}, k, cs, s, at, next, gs, vs, Qs.At(0n, N.Prog.two(g), bs), ws, w, Af.count.now(g, c, s, next, la), Af.start.now(g, c, k, cs, s, y, t, Bk.Of.machine(vs), Qs.At(0n, N.Prog.two(g), bs), on), go, Af.words.now(g, c, k, cs, s, y, t, So.Out(N.Prog.two(g), vs, Qs.At(0n, N.Prog.two(g), bs)), hw)),
         (Af.less.now(most, Af.later(1n, next, most, la, Af.since.goes(g, 0n, None{}, Nil{}, cs, s, at, gs, next, ws, w, most, go, bd, f))), up)))}
     case Inr{z}:
       Inr{z}

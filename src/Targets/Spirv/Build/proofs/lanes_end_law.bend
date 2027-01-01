@@ -213,7 +213,7 @@ def fresh(l: Nat, i: N.Far, h: Lane.Walked(True{}, l, i)) -> First(Some{i}, l):
   match l i h:
     case 1n+_ _ _:
       Unit{}
-    case 0n N.Far.on{_, last} h:
+    case 0n N.Far.on{_, _, last} h:
       h
     case 0n N.Far.gathers{_, last} h:
       h

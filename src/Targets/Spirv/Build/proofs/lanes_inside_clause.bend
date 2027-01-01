@@ -131,19 +131,19 @@ def Words(+g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd,
   Ah.Words(g, own, c, es, k, cs, s, at, u)
 
 # LEMMA. w: the slice after the turn, and ws the variables. The machine is the first ones of them, wm
-def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, at: Ah.At, now: Ah.Now, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: Ah.Count.is(l, i, Ah.Number(now)),
+def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, at: Ah.At, now: Ah.Now, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: Ah.Count.is(g, l, c, s, i, Ah.Number(now)),
   st: Ah.Start.is(g, l, own, c, es, k, cs, s, at), h: Ah.Goes.on(g, l, own, es, cs, s, at, now, wm, w), wd: Words(g, own, c, es, k, cs, s, at, So.Out(N.Prog.two(g), ws, w))) -> N.Lane.goes.far(Some{i}, g, l, own, c, es, cs, s, So.Out(N.Prog.two(g), ws, w)):
   match g l at now ei st h wd:
-    case N.Prog{+bs, +n, +y, +top, +two, +ms} 0n Ah.At{+x, +u, +m, +ks, +hs, +xs, +ys} Ah.Now{+j, +z, +v, +t, +last} ei Tuple{Tuple{sn, ca}, Tuple{nf, hv}} Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{nk, Tuple{he, sc}}}} wd:
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} 0n Ah.At{+x, +u, +m, +ks, +hs, +xs, +ys} Ah.Now{+j, +z, +v, +t, +last} Tuple{+ag, Tuple{ei, ro}} Tuple{Tuple{sn, ca}, Tuple{nf, hv}} Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{nk, Tuple{he, sc}}}} wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
-      (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, (ei, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(0n, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
-        ((held(0n, y, ks, cs, s, m, t, w, o, two, se, mode(two, ws, w, sz), he), scan(two, t, w, o, se, sc)), wd)))))))))))))))))))))
+      (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, (ag, (ei, (ro, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(0n, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
+        ((held(0n, y, ks, cs, s, m, t, w, o, two, se, mode(two, ws, w, sz), he), scan(two, t, w, o, se, sc)), wd)))))))))))))))))))))))
     case N.Prog{+bs, +n, +y, +top, +two, +ms} 1n+(+q) Ah.At{+x, +u, +m, +ks, +hs, +xs, +ys} Ah.Now{+j, +z, +v, +t, +last} ei Tuple{Tuple{sn, ca}, Tuple{nf, hv}} Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{nk, Tuple{he, sc}}}} wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
-      (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(1n+q, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
-        ((held(1n+q, y, ks, cs, s, m, t, w, o, two, se, Unit{}, he), scan(two, t, w, o, se, sc)), wd))))))))))))))))))))
+      (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, (False{}, (Inl{{==}}, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(1n+q, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
+        ((held(1n+q, y, ks, cs, s, m, t, w, o, two, se, Unit{}, he), scan(two, t, w, o, se, sc)), wd))))))))))))))))))))))
 
 # LEMMA. m: in the mode of the lane a collection keeps 24 roots fewer
 def comes(g: N.Prog, +i: N.Far, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +j: Nat, +x: S.Cpu, +u: Mm.Buffers, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +m: U32, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: {i == N.Far.to{j} : N.Far}, h: Ah.Comes.on(g, c, k, cs, s, j, x, u, wm, w),

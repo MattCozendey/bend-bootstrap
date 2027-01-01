@@ -196,7 +196,9 @@ def out(+l: Nat, +ps: Wi.Ps(), rest: Al.Rest.law(), off: Ro.Off.law(), room: Ro2
 
 def left(l: Nat, +most: Nat, i: N.Far) -> {We.Left(most, Qb.Nxt(l, i)) == We.Left(most, i) : Nat}:
   match l i:
-    case 0n N.Far.on{_, _}:
+    case 0n N.Far.on{True{}, _, _}:
+      {==}
+    case 0n N.Far.on{False{}, _, _}:
       {==}
     case 0n N.Far.gathers{_, _}:
       {==}

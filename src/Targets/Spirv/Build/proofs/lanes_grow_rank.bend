@@ -290,10 +290,14 @@ def one.more(+m: Nat, +j: Nat) -> Gc.Le(Nat.sub(m, 1n+j), Nat.sub(m, j)):
 # FACT: after the answer the first lane has no more turns left
 def later(+m: Nat, k: Q.Reply, f: N.Far) -> Gc.Le(W.Left(m, Q.Later(k, f)), W.Left(m, f)):
   match k f:
-    case Q.Reply.said{} N.Far.on{+j, _}:
+    case Q.Reply.said{} N.Far.on{True{}, +j, _}:
       K.le.mono(m, Nat.sub(m, 1n+j), Nat.sub(m, j), one.more(m, j))
-    case Q.Reply.more{} N.Far.on{+j, _}:
+    case Q.Reply.said{} N.Far.on{False{}, +j, _}:
+      K.le.mono(m, Nat.add(m, Nat.sub(m, 1n+j)), Nat.add(m, Nat.sub(m, j)), K.le.mono(m, Nat.sub(m, 1n+j), Nat.sub(m, j), one.more(m, j)))
+    case Q.Reply.more{} N.Far.on{True{}, +j, _}:
       K.le.mono(m, Nat.sub(m, 1n+j), Nat.sub(m, j), one.more(m, j))
+    case Q.Reply.more{} N.Far.on{False{}, +j, _}:
+      K.le.mono(m, Nat.add(m, Nat.sub(m, 1n+j)), Nat.add(m, Nat.sub(m, j)), K.le.mono(m, Nat.sub(m, 1n+j), Nat.sub(m, j), one.more(m, j)))
     case Q.Reply.said{} N.Far.gathers{+j, _}:
       one.more(m, j)
     case Q.Reply.more{} N.Far.gathers{+j, _}:

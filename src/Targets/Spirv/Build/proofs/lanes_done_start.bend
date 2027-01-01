@@ -117,7 +117,7 @@ def words.rest(+two: Nat, +v: Mm.Buffers, +c: Fl.Val, +k: Nt.Wd, +xs: List<&2, S
 # of each of the three places where the lane may be
 def goes.rest(g: N.Prog, +v: Mm.Buffers, +c: Fl.Val, +cs: S.Cells, +s: S.Space, +h17: S.Link.is(v, N.Prog.two(g), 17, 0), +hp: S.Link.is(v, N.Prog.two(g), G.At.park(), 0), h: N.Lane.goes.far(None{}, g, 0n, None{}, Ss.Call.done{c}, Nil{}, cs, s, v)) -> Rests(N.Prog.two(g), v):
   match g h:
-    case N.Prog{_, _, _, _, +two, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +h}}}}}}}}}}}}}}}}}}}}:
+    case N.Prog{_, _, _, _, +two, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+m, Tuple{+ks, Tuple{_, Tuple{_, Tuple{+k, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+xs, Tuple{+ys, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +h}}}}}}}}}}}}}}}}}}}}}}:
       words.rest(two, v, c, k, xs, ys, Se.Cells.seen(cs, m, ks), s, h17, hp, h)
 
 def comes.rest(g: N.Prog, +v: Mm.Buffers, +c: Fl.Val, +cs: S.Cells, +s: S.Space, +h17: S.Link.is(v, N.Prog.two(g), 17, 0), +hp: S.Link.is(v, N.Prog.two(g), G.At.park(), 0), h: N.Lane.comes.far(None{}, g, 0n, None{}, Ss.Call.done{c}, Nil{}, cs, s, v)) -> Rests(N.Prog.two(g), v):

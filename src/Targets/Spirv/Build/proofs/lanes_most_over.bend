@@ -72,8 +72,8 @@ def over(h: Mc.Big(), +n: Nat) -> Hp.Ex(Nat, most => Gc.And(Bound(most), Gc.Le(n
 
 def near(f: N.Far, +most: Nat, h: Gc.Le(Pf.Self(f), most)) -> We.Near(most, f):
   match f:
-    case N.Far.on{+n, +a}:
-      We.near.on(most, n, a)
+    case N.Far.on{+ag, +n, +a}:
+      We.near.on(ag, most, n, a)
     case N.Far.to{+n}:
       We.near.to(most, n, h)
     case N.Far.gathers{+n, +a}:

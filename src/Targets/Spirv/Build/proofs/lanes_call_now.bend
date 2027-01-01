@@ -38,8 +38,8 @@ def goes(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
   q: N.Calls.in(u, two), d: S.Cpu.stands(x, v), d0: N.Status.now(l, two, u, v), d1: N.Arrays.none(l, u), fa: N.Helper.far(l, y, u, shown, s), +w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, two, S.Cells{m, shown, notes, ss}, s)) ->
   N.Lane.goes(N.Prog{bs, n, y, top, two, ms}, l, own, c, es, S.Cells{m, shown, notes, ss}, s, v):
   +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
-  (x, (x, (u, (u, (m, (shown, (0n, (Nil{}, (k, (False{}, (((q, fa), a), (({==}, ({==}, (vars(x, Gr.U(two)), {==}))), ((d, ((d0, Inl{{==}}), d1)), (Nil{}, (Nil{}, (u, (Unit{}, ((Nil{}, {==}), (({==}, Nc.room(S.Cells{m, shown, notes, ss}, own, c, k, es, Nil{}, v, two, m, shown, s, w)),
-    ((Se.held.moved(l, y, shown, cs, s, m, u, u, v, two, e1, e2, e3, _ => cb, md, Se.held.refl(l, y, cs, s, u, two, z, sz, cp)), sc), w))))))))))))))))))))
+  (x, (x, (u, (u, (m, (shown, (0n, (Nil{}, (k, (False{}, (False{}, (Inl{{==}}, (((q, fa), a), (({==}, ({==}, (vars(x, Gr.U(two)), {==}))), ((d, ((d0, Inl{{==}}), d1)), (Nil{}, (Nil{}, (u, (Unit{}, ((Nil{}, {==}), (({==}, Nc.room(S.Cells{m, shown, notes, ss}, own, c, k, es, Nil{}, v, two, m, shown, s, w)),
+    ((Se.held.moved(l, y, shown, cs, s, m, u, u, v, two, e1, e2, e3, _ => cb, md, Se.held.refl(l, y, cs, s, u, two, z, sz, cp)), sc), w))))))))))))))))))))))
 
 # the lane reads 0 in place of the arrays at its call, as Call.at says
 def arrays(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: H.Mem(), +s: S.Space, h: S.Arrays.at(l, n, v, m, s)) -> N.Arrays.none(l, v):
