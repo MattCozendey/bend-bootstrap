@@ -271,8 +271,8 @@ def flag.host(+waits: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +b: Bool, +c: Bool, 
   match h k:
     case Inl{Tuple{_, e}} Inl{Tuple{_, f}}:
       Equal.trans(Bool, b, True{}, c, e, Equal.sym(Bool, c, True{}, f))
-    case Inr{Tuple{_, Tuple{e, _}}} Inr{Tuple{_, Tuple{f, _}}}:
-      Equal.trans(Bool, b, waits, c, e, Equal.sym(Bool, c, waits, f))
+    case Inr{Tuple{_, Tuple{_, e}}} Inr{Tuple{_, Tuple{_, f}}}:
+      Equal.trans(Bool, b, False{}, c, e, Equal.sym(Bool, c, False{}, f))
     case Inl{Tuple{+z, _}} Inr{Tuple{g, _}}:
       Empty.absurd({b == c : Bool}, flag.grown(waits, v, u, b, z, g))
     case Inr{Tuple{g, _}} Inl{Tuple{+z, _}}:

@@ -28,6 +28,7 @@ import ./alone_tight.bend as Ti
 import ./alone_law.bend as Al
 import ./alone_stop.bend as So
 import ./alone_words.bend as Wo
+import ./wrong_near.bend as Wn
 
 def Words() -> Data:
   List<&2, Nt.Wd>
@@ -150,12 +151,12 @@ def pass.of(+z: Lone, +h: Ss.Here, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words()
 # ---------
 
 def round.of(+z: Lone, +h: Ss.Here, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +good: Ss.T(Ss.Call.is_good(c)),
-  l: Gc.Alt(Ss.Ends.wrong(fixed(z), Ss.Call.step(bs(z), c)), Gc.Alt(Gc.And(Ss.Ends.stuck(fixed(z), Ss.Call.step(bs(z), c), Ss.Go.run(n, o, ws, state(z, h), fs(z))), Bl.Ends.last(fixed(z), place(z), h, n, o, ws, Ss.Go.run(n, o, ws, state(z, h), fs(z)))),
+  l: Gc.Alt(Wn.Block(fixed(z), c), Gc.Alt(Gc.And(Ss.Ends.stuck(fixed(z), Ss.Call.step(bs(z), c), Ss.Go.run(n, o, ws, state(z, h), fs(z))), Bl.Ends.last(fixed(z), place(z), h, n, o, ws, Ss.Go.run(n, o, ws, state(z, h), fs(z)))),
     Gc.Alt(Ss.Ends.more(Nat.add(3n, Gc.Steps(max(z))), n, Ss.Go.run(n, o, ws, state(z, h), fs(z))), Gc.Alt(Gc.And(Ss.Ends.memory(fixed(z), Ss.Call.step(bs(z), c), Ss.Go.run(n, o, ws, state(z, h), fs(z))), Bl.Ends.last(fixed(z), place(z), h, n, o, ws, Ss.Go.run(n, o, ws, state(z, h), fs(z)))),
       Gc.Alt(Bl.Ends.call(fixed(z), place(z), h, Nil0(), c, n, o, ws), Bl.Ends.pass(fixed(z), place(z), h, Nil0(), c, n, o, ws))))))) -> Round(z, Nat.add(3n, Gc.Steps(max(z))), 3n, n, c, Ss.Go.run(n, o, ws, state(z, h), fs(z))):
   match l:
     case Inl{w}:
-      Inl{w}
+      Inl{Wn.block.ends(fixed(z), c, w)}
     case Inr{Inl{Tuple{s, _}}}:
       Inr{Inl{s}}
     case Inr{Inr{Inl{m}}}:

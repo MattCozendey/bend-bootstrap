@@ -407,21 +407,12 @@ def grown(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Ride
   (high(two, e, v, 0n, 0, {==}, {==}, h, z0), (p, (q, ((are(e, v, 1, p, one(two, e, v, h), a1), a2), l))))
 
 # LEMMA
-def unasked(+e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +r: {Me.Read(e, 0, 0) == Me.Read(v, 0, 0) : Mu()}, h: N.Unasked(v, w)) -> N.Unasked(e, w):
-  match h:
-    case Inl{a}:
-      Inl{a}
-    case Inr{a}:
-      Inr{Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Me.Read(e, 0, 0), a, Equal.sym(Mu(), Me.Read(e, 0, 0), Me.Read(v, 0, 0), r))}
-
 def next(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +la: Bool, +b: Bool, +h: Qu.Rides(two, e, v), a: N.Break.next(la, v, w, b)) -> N.Break.next(la, e, w, b):
   match a:
     case Inl{Tuple{a, x}}:
       Inl{(high(two, e, v, 0n, 4, {==}, {==}, h, a), x)}
-    case Inr{Tuple{a, Tuple{x, Inl{r}}}}:
-      Inr{(grown(two, e, v, w, h, a), (x, Inl{r}))}
-    case Inr{Tuple{a, Tuple{x, Inr{Tuple{r, q}}}}}:
-      Inr{(grown(two, e, v, w, h, a), (x, Inr{(Bh.both.trans(3n, e, v, w, 3n, three(two, e, v, h), r), unasked(e, v, w, read(two, e, v, 0n, {==}, {==}, h), q))}))}
+    case Inr{Tuple{a, x}}:
+      Inr{(grown(two, e, v, w, h, a), x)}
 
 # The end of a dispatch with no question
 # --------------------------------------

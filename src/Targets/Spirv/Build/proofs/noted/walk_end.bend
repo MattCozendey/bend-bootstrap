@@ -22,13 +22,13 @@ import ../lane_tops.bend as Tp
 
 def give.by(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +p: Nat, +s: Fl.State, +v: Fl.Val, +ea: Nt.Exp, +k: Nt.Exp, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +w: Nt.Wd, +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
   +fs: List<&2, Fl.Frame>, +gf: Ss.T(SgQ.Frames.good(own9, fs)), +wk: Nt.Wd, +gk: {Nt.State.exp(SsQ.Here.state(own9, h), k, ls) == Some{wk} : Maybe<&2, Nt.Wd>}, +hk: SsQ.Here.holds(own9, h, Re.Frames.tree(fs), wk), r: Own9.Returns(x, s, v, fs), +a: Sv.Ad, +e: {w == Sv.Val.word(v, a) : Nt.Wd}) ->
-  Ss9Q0.Ends(own9, Tp.Top{wk, Tp.Len(fs)}, gs, h, x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Lg.run(p, Sl.Ins.give(ea, k), ls, SsQ.Here.state(own9, h), gs)):
+  Ss9Q0.Ends.tail(own9, Tp.Top{wk, Tp.Len(fs)}, gs, h, x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Lg.run(p, Sl.Ins.give(ea, k), ls, SsQ.Here.state(own9, h), gs)):
   (step, tail) = r
-  Tl9Q0.give.end(own9, gs, fs, x, fine, p, s, v, ea, k, ls, h, live, a, (%e : {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g), (%e : SsQ.Here.holds(own9, h, Re.Tree.of(v), _); holds), good, gf, Tl.give.term(v, fs, term), wk, gk, hk, step, tail)
+  Tl9Q0.give.end.t(own9, gs, fs, x, fine, p, s, v, ea, k, ls, h, live, a, (%e : {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g), (%e : SsQ.Here.holds(own9, h, Re.Tree.of(v), _); holds), good, gf, Tl.give.term(v, fs, term), wk, gk, hk, step, tail)
 
 def give(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +p: Nat, +s: Fl.State, +v: Fl.Val, +ea: Nt.Exp, +k: Nt.Exp, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: SsQ.Here.tight(own9, x, h), +w: Nt.Wd, +g: {Nt.State.exp(SsQ.Here.state(own9, h), ea, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
   +fs: List<&2, Fl.Frame>, +gf: Ss.T(SgQ.Frames.good(own9, fs)), +wk: Nt.Wd, +gk: {Nt.State.exp(SsQ.Here.state(own9, h), k, ls) == Some{wk} : Maybe<&2, Nt.Wd>}, +hk: SsQ.Here.holds(own9, h, Re.Frames.tree(fs), wk), r: Own9.Returns(x, s, v, fs), i: Hp.Ex(Sv.Ad, a => {w == Sv.Val.word(v, a) : Nt.Wd})) ->
-  Ss9Q0.Ends(own9, Tp.Top{wk, Tp.Len(fs)}, gs, h, x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Lg.run(p, Sl.Ins.give(ea, k), ls, SsQ.Here.state(own9, h), gs)):
+  Ss9Q0.Ends.tail(own9, Tp.Top{wk, Tp.Len(fs)}, gs, h, x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Lg.run(p, Sl.Ins.give(ea, k), ls, SsQ.Here.state(own9, h), gs)):
   match i:
     case Tuple{+a, e}:
       give.by(own9, gs, x, fine, p, s, v, ea, k, ls, h, live, w, g, holds, term, good, fs, gf, wk, gk, hk, r, a, e)
