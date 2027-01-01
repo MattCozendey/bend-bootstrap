@@ -16,6 +16,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/calls.bend as Nc
 import ../../../../Compiler/Native/proofs/value.bend as Nv
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Select/forks.bend as Fk
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -37,6 +38,7 @@ import ../../Link/proofs/state.bend as Ls
 import ../../Link/proofs/cells.bend as Ce
 import ../../../../Compiler/Native/proofs/view.bend as Vi
 import ../../Link/proofs/frames.bend as Fr
+import ./lanes_sizes.bend as Z
 
 def Blocks() -> Data:
   List<&2, Fl.Block>
@@ -67,10 +69,27 @@ def Offer.frame(o: Offer) -> Fl.Frame:
     case Offer{f, _}:
       f
 
-def Offer.fine(+bs: Blocks(), o: Offer) -> Type:
+# the code of f comes to the call b
+def Offer.comes(+bs: Blocks(), o: Offer) -> Data:
   match o:
     case Offer{+f, +b}:
-      Sigma<Nat, k => {Nc.Frame.beside(k, bs, [0n], f, Fl.Val.opq{}) == Some{b} : Maybe<&2, Nc.Beside>}>
+      Hp.Ex(Nat, k => {Nc.Frame.beside(k, bs, [0n], f, Fl.Val.opq{}) == Some{b} : Maybe<&2, Nc.Beside>})
+
+# what stands in the place of b when there is no call beside. It has one frame more than f, so nothing that waits is taken for it
+def Offer.none(+f: Fl.Frame) -> Nc.Beside:
+  Nc.Beside{Fl.Code.stuck{}, Fl.Val.opq{}, Nil{}, f, Nil{}, [f]}
+
+# A BLANK OFFER: the compiler sets the flag for the whole block of f, and with the values of f this block comes to no call beside. The machine makes an offer of it all the same, and
+# who takes it gives it up at the end of the block (Quiet.choice and Gives.up of ./lanes_quiet_choice.bend)
+def Offer.blank(+bs: Blocks(), o: Offer) -> Data:
+  match o:
+    case Offer{Fl.Frame{+g, +vs}, +b}:
+      Gc.And({b == Offer.none(Fl.Frame{g, vs}) : Nc.Beside}, Hp.Ex(Fl.Block, a => Gc.And({Fl.Block.find(bs, g) == Some{a} : Maybe<&2, Fl.Block>}, Gc.And(Yes(Fk.Block.is_quiet(a)),
+        {Nc.Frame.beside(Z.Block.size(a), bs, [0n], Fl.Frame{g, vs}, Fl.Val.opq{}) == None{} : Maybe<&2, Nc.Beside>}))))
+
+# ./lanes_blank.bend says what a blank offer cannot be
+def Offer.fine(+bs: Blocks(), +o: Offer) -> Data:
+  Gc.Alt(Offer.comes(bs, o), Offer.blank(bs, o))
 
 # An offer that a task made, at the frame f of the offer on the frames fs. id: the place of its record, which no other offer has.
 type Phase is Data:
@@ -183,7 +202,7 @@ def Beside.go(+r: Nc.Beside, +fs: Frames()) -> Fl.Step:
   Nc.Beside.start(r, Nc.Beside.values(r), Nc.Beside.frames(r, fs))
 
 # The program came to the point p from its start s. Work for an offer enters its frame with a hole, or runs its call beside,
-# on frames that it never takes: so its value is that of the call, whatever is below
+# on frames that it never takes: so its value is that of the call, whatever is below. The work for a blank offer only enters its frame
 def Task.comes(+bs: Blocks(), +s: Fl.Step, own: Maybe<&2, Own>, +p: Point) -> Type:
   match own:
     case None{}:
@@ -191,7 +210,7 @@ def Task.comes(+bs: Blocks(), +s: Fl.Step, own: Maybe<&2, Own>, +p: Point) -> Ty
     case Some{Own{_, +o, +fs}}:
       +b = Offer.beside(o)
       +gs = Nc.Beside.frames(b, fs)
-      Offer.fine(bs, o) & Either<{p == Point.call{Offer.enter(o, fs)} : Point}, Comes.above(bs, Beside.go(b, fs), Point.step(bs, p), gs) & On(Point.stay(p), gs)>
+      Either<Gc.And(Offer.blank(bs, o), {p == Point.call{Offer.enter(o, fs)} : Point}), Offer.comes(bs, o) & Either<{p == Point.call{Offer.enter(o, fs)} : Point}, Comes.above(bs, Beside.go(b, fs), Point.step(bs, p), gs) & On(Point.stay(p), gs)>>
 
 # where a task starts
 def Task.start(+bs: Blocks(), s: Fl.Step, own: Maybe<&2, Own>) -> Fl.Step:
@@ -207,7 +226,7 @@ def Entry.fine(+bs: Blocks(), +s: Fl.Step, +p: Point, e: Entry) -> Type:
   match e:
     case Entry{_, +o, Phase.self{+r}, +fs}:
       +gs = Nc.Beside.frames(r, fs)
-      Offer.fine(bs, o) & Nc.Beside.is_like(Offer.beside(o), r) & Comes(bs, s, Beside.go(r, fs)) & Comes.above(bs, Beside.go(r, fs), Point.step(bs, p), gs) & On(Point.stay(p), gs)
+      Offer.comes(bs, o) & Nc.Beside.is_like(Offer.beside(o), r) & Comes(bs, s, Beside.go(r, fs)) & Comes.above(bs, Beside.go(r, fs), Point.step(bs, p), gs) & On(Point.stay(p), gs)
     case Entry.closed{+f, +fs}:
       On(Point.stay(p), Con{f, fs})
     case Entry{_, +o, _, +fs}:
@@ -275,7 +294,7 @@ def Point.suits(+bs: Blocks(), p: Point, h: Hand) -> Type:
     case Point.waits{_, _, _, _} Hand.runs{_}:
       Empty
     case Point.waits{_, +o, +r, +fs} _:
-      Offer.fine(bs, o) & Nc.Beside.is_like(Offer.beside(o), r) & {Re.Frames.are_good(Nc.Beside.frames(r, fs)) == True{} : Bool}
+      Offer.comes(bs, o) & Nc.Beside.is_like(Offer.beside(o), r) & {Re.Frames.are_good(Nc.Beside.frames(r, fs)) == True{} : Bool}
     case _ _:
       Empty
 
@@ -294,7 +313,7 @@ def Tasks.fine(ts: List<&2, Task>, +bs: Blocks(), +s: Fl.Step) -> Type:
 # The value may be a list, as a call may give one to a frame: Flow asks only the last value of a run to be a term. That it is good is what the task that
 # takes it needs
 def Said.one(+bs: Blocks(), +o: Offer, +y: Fl.Val) -> Type:
-  Offer.fine(bs, o) & Nc.Beside.gives(bs, Offer.beside(o), y) & {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}
+  Offer.comes(bs, o) & Nc.Beside.gives(bs, Offer.beside(o), y) & {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}
 
 def Said.fine(ss: List<&2, Said>, +bs: Blocks()) -> Type:
   match ss:
