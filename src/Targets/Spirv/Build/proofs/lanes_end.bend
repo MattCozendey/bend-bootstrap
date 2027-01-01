@@ -25,7 +25,7 @@ def End.fine() -> Type:
 
 # STATEMENT: the next turn starts at the call c with one lane
 def Start.fine() -> Type:
-  @+bs: T.Blocks() -> @+c: Ss.Call -> {Ss.Call.is_good(c) == True{} : Bool} -> T.All.fine(bs, Ss.Call.step(bs, c), Alone(c))
+  @+bs: T.Blocks() -> @+c: Ss.Call -> T.Call.suits(bs, c) -> T.All.fine(bs, Ss.Call.step(bs, c), Alone(c))
 
 def Step.is_over(s: Fl.Step) -> Bool:
   match s:

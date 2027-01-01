@@ -36,7 +36,7 @@ def Own.on(+bs: T.Blocks(), own: Maybe<&2, T.Own>, +c: Ss.Call) -> Type:
 # STATEMENT: a call goes on by Flow, as the law block says it
 def Goes.far() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+l: Nat -> @+c: Ss.Call -> @+d: Ss.Call -> @+es: List<&2, T.Entry> -> @+i: Nat -> @+u: Fl.State ->
-    T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}) -> Far(bs, i, u, Ss.Call.step(bs, c), d) -> {Ss.Call.is_good(d) == True{} : Bool} -> Own.on(bs, own, c) -> S.Entries.low(es, S.Call.rest(bs, c)) ->
+    T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}) -> Far(bs, i, u, Ss.Call.step(bs, c), d) -> T.Call.suits(bs, d) -> Own.on(bs, own, c) -> S.Entries.low(es, S.Call.rest(bs, c)) ->
       T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es})
 
 def first(s: Fl.Step, i: Nat, +bs: P.Bls(), +gs: P.Fs(), +fs: P.Fs(), h: Ss.Above(i, bs, s, gs), o: P.Over(Ss.Step.frames(s), fs)) -> Ss.Above(0n, bs, s, fs):
@@ -117,7 +117,7 @@ def comes.on(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +i: Nat, +u: Fl.S
       own.some(bs, o, fs, i, u, c, d, k, l, h)
 
 def goes.with(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: List<&2, T.Entry>, +i: Nat, +u: Fl.State, k: T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}), +h: Far(bs, i, u, Ss.Call.step(bs, c), d),
-  +g: {Ss.Call.is_good(d) == True{} : Bool}, o: Own.on(bs, own, c), w: S.Entries.low(es, S.Call.rest(bs, c))) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
+  +g: T.Call.suits(bs, d), o: Own.on(bs, own, c), w: S.Entries.low(es, S.Call.rest(bs, c))) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
   (a, (_, b)) = k
   (comes.on(own, bs, s, i, u, c, d, a, o, h), (g, E.entries.on(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Point.call{d}, S.Call.rest(bs, c), b, w,
     far.zero(bs, i, u, Ss.Call.step(bs, c), d, S.Call.rest(bs, c), h, E.over.refl(S.Call.rest(bs, c))), far.up(bs, i, u, Ss.Call.step(bs, c), d, S.Call.rest(bs, c), h, E.over.refl(S.Call.rest(bs, c))),
