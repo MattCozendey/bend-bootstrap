@@ -145,7 +145,7 @@ def ground(+g0: N.Prog, +g1: N.Prog, +q: Ss.Fix, +n: H.Mem(), +s: S.Space, +o: N
     case N.Prog{_, _, _, _, _, _} f _ h:
       f(h)
 
-def check.none(g: N.Prog, cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: Nat, h: N.Check.told(None{}, g, cs, u, o)) -> N.Check.told(None{}, g, cs, w, o):
+def check.none(g: N.Prog, cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: Nat, h: N.Check.told(None{}, g, cs, u, G.Mode.off(), o)) -> N.Check.told(None{}, g, cs, w, G.Mode.off(), o):
   match g cs h:
     case N.Prog{_, _, _, _, _, _} S.Cells{_, _, _, _} h0:
       h0

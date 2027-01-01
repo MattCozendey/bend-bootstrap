@@ -130,7 +130,7 @@ def Space.of(+y: Rt.Layout, +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2,
 def Room(+z: X.Fixed, +ev: I.Env, +l: Ls.Lane(), +w: Nat, +us: Words(), +m: Words(), +r: Gc.Regs, +pg: Nat, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +v: Mm.Buffers) -> Data:
   +y = {N.Prog.layout(X.Fixed.g(z)) : Rt.Layout}
   +s = {Space.of(y, r, new, old) : S.Space}
-  Gc.And(Gc.And(Ca.Space(X.Fixed.g(z), X.Fixed.x(z), m, s), Ca.Places(X.Fixed.g(z), m, s, v)), Gc.And(Gc.And({Nat.add(w, S.Watch.words()) == Rt.Layout.start(y) : Nat}, Hp.Ex(Words(), m0 => {Ls.rec(l) == La.Rec(Bl.Space.places(s), Nil{}, w, m0, Eng(pg)) : Ls.Rec})),
+  Gc.And(Gc.And(Ca.Space(X.Fixed.g(z), X.Fixed.x(z), m, s, v), Ca.Places(X.Fixed.g(z), m, s, v)), Gc.And(Gc.And({Nat.add(w, S.Watch.words()) == Rt.Layout.start(y) : Nat}, Hp.Ex(Words(), m0 => {Ls.rec(l) == La.Rec(Bl.Space.places(s), Nil{}, w, m0, Eng(pg)) : Ls.Rec})),
     Gc.And(Lo.Given(Gc.Lim.none{}, l, y, us, I.Env.fs(ev), w, Eng(pg)), Gc.And(Ls.Live(l, y, Gc.Lim.none{}, Max(), r, Eng(pg), new, old), Ow.Flats(Ls.own(l), m, Max())))))
 
 # The code from there on is that of `runs` in Turn.out, which calls Rt.run

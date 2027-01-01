@@ -702,9 +702,9 @@ def Notes.put(ys: Halfs(), +n: Nat, +s: S.Space, u: Mm.Buffers) -> Maybe<&2, Mm.
     case Con{+h, +rest}:
       Maybe.bind(&2, Mm.Buffers, Mm.Buffers, Halves.put(Con{h, rest}, S.Space.watch(s, n), Some{u}), t => Note.put(Nat.sub(S.Space.watch(s, 0n), 1n), 0, Gr.U(Nat.add(n, 1n+List.length(&2, Half, rest))), t))
 
-# and, in the last word of the list, how many fewer than 64 frames a collection may keep: the start of each dispatch writes it, by the mode. Before the first one it is as the call left it
+# The last word of the list is none of them: the start of each dispatch writes what is there already (Cap.now of ./lanes_sees.bend)
 def Notes.kept(+ys: Halfs(), +n: Nat, +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers) -> Data:
-  Gc.Alt({Notes.put(ys, n, s, u) == Some{t} : Maybe<&2, Mm.Buffers>}, Hp.Ex(U32, x => Gc.And(Gc.Le(U32.to_nat(x), 24n), Hp.Ex(Mm.Buffers, v => Gc.And({Notes.put(ys, n, s, u) == Some{v} : Maybe<&2, Mm.Buffers>}, {Note.put(S.Space.watch(s, 958n), 0, x, v) == Some{t} : Maybe<&2, Mm.Buffers>})))))
+  {Notes.put(ys, n, s, u) == Some{t} : Maybe<&2, Mm.Buffers>}
 
 # how many frames the lane watched at the call: the one of its own work, the offers, and those that it noted
 def Task.count(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>) -> Nat:
@@ -760,7 +760,7 @@ def Join.now(+v: Mm.Buffers, +two: Nat, +c: Ss.Call, +own: Bool, +xs: List<&2, S
 def Room.now(+m: List<&2, Nt.Wd>, +s: S.Space, +n: Nat) -> Data:
   Gc.And({Nt.Mem.get(m, Nat.sub(S.Space.watch(s, 0n), 1n)) == Nt.Wd.num{n} : Nt.Wd}, Hp.Ex(Nat, x => Gc.And({Nt.Mem.get(m, S.Space.watch(s, 958n)) == Nt.Wd.num{x} : Nt.Wd}, Gc.And(Gc.Le(x, 24n), Gc.Le(n, 24n)))))
 
-# with the pieces, and in a stop, a collection keeps 64 frames, and else 40
+# with the pieces, in a stop, and in the mode new, a collection keeps 64 frames, and else 40
 def Room.keeps(+m: List<&2, Nt.Wd>, +s: S.Space, +x: Nat) -> Data:
   {Nt.Mem.get(m, S.Space.watch(s, 958n)) == Nt.Wd.num{x} : Nt.Wd}
 
@@ -1723,21 +1723,21 @@ def Root.room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +two:
     case _ _:
       Unit
 
-# The last word before the first nursery of one lane: with the first lane alone a collection keeps 40 frames, 24 fewer than 64. In the modes many and stop it is 0, and there is a checkpoint then
-def Spare.kept(+y: Rt.Layout, +m: List<&2, Nt.Wd>) -> Data:
-  {Nt.Mem.get(m, Nat.sub(Rt.Layout.start(y), 1n)) == Nt.Wd.num{24n} : Nt.Wd}
+# The last word before the first nursery of one lane is the one that the first lane writes in the mode o: 0 in the mode new, and 24 when it is alone, so a collection keeps 40 frames then. In the modes many and stop it is 0 too, and there is a checkpoint then
+def Spare.kept(+y: Rt.Layout, +m: List<&2, Nt.Wd>, +o: U32) -> Data:
+  {Nt.Mem.get(m, Nat.sub(Rt.Layout.start(y), 1n)) == Nt.Wd.num{Se.Cap.of(o)} : Nt.Wd}
 
 # the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there. Without a checkpoint: Spare.kept
-def Check.told(ck: Maybe<&2, Ss.Call>, g: Prog, cs: S.Cells, +v: Mm.Buffers, +b: Nat) -> Data:
+def Check.told(ck: Maybe<&2, Ss.Call>, g: Prog, cs: S.Cells, +v: Mm.Buffers, +o: U32, +b: Nat) -> Data:
   match ck g cs:
     case None{} Prog{_, _, +y, _, _, _} S.Cells{+m, _, _, _}:
-      Spare.kept(y, m)
+      Spare.kept(y, m, o)
     case Some{_} Prog{_, +n, +y, _, +two, +ms} S.Cells{+m, _, _, _}:
       Hp.Ex(Nat, t => Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 4), S.Bytes(t)), Gc.And(Gc.Le(t, b), Lw.Words(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y)))))
 
 # the checkpoint while the lanes work, and no stop is the last one of the turn
 def Check.now(+g: Prog, +q: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +m: U32, +ck: Maybe<&2, Ss.Call>) -> Data:
-  Hp.Ex(Nat, b => Gc.And(Check.at(g, q, cs, v, ck, b), Gc.And(Check.kept(Prog.layout(g), ck, b, m, cs), Gc.And(Hole.now(v, Prog.two(g), b, m, cs), Gc.And(S.Link.is(v, Prog.two(g), G.At.last(), 0), Gc.And(Root.rests(Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, m, ck, b), Gc.And(Root.room(ck, Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, b), Check.told(ck, g, cs, v, b))))))))
+  Hp.Ex(Nat, b => Gc.And(Check.at(g, q, cs, v, ck, b), Gc.And(Check.kept(Prog.layout(g), ck, b, m, cs), Gc.And(Hole.now(v, Prog.two(g), b, m, cs), Gc.And(S.Link.is(v, Prog.two(g), G.At.last(), 0), Gc.And(Root.rests(Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, m, ck, b), Gc.And(Root.room(ck, Cells.lanes(cs), Prog.layout(g), Prog.two(g), v, b), Check.told(ck, g, cs, v, m, b))))))))
 
 # the memory of each lane has whole pages, as many as the runtime starts with, or more
 def Regs.ends(r: Gc.Regs) -> Data:

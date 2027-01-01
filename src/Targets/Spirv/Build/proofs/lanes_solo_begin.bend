@@ -46,7 +46,7 @@ def rested.of(+y: Rt.Layout, s: S.Space, h: N.Rested(y, None{}, 0n, 0, s)) -> Gc
       (c, a)
 
 def at.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +y2: Rt.Layout, +lm: Gc.Lim, +mx: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +z: S.Cpu, +u: Mm.Buffers,
-  +e: {y2 == y : Rt.Layout}, +eb: {bs == La.Blocks(st, ps) : S.Blocks()}, +ly: {y == Tl.layout() : Rt.Layout}, +few: La.Few(st), +fi: Nm.Fix.fine(Ss.Fix{y2, Gc.Lim.none{}, N.Pages.most(), st, ps}), +sp: Ca.Space(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y2, lm, mx, st, ps}, m, x), +t: S.Call.suits(bs, c), sc: N.Scan.none(u, two),
+  +e: {y2 == y : Rt.Layout}, +eb: {bs == La.Blocks(st, ps) : S.Blocks()}, +ly: {y == Tl.layout() : Rt.Layout}, +few: La.Few(st), +fi: Nm.Fix.fine(Ss.Fix{y2, Gc.Lim.none{}, N.Pages.most(), st, ps}), +sp: Ca.Space(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y2, lm, mx, st, ps}, m, x, u), +t: S.Call.suits(bs, c), sc: N.Scan.none(u, two),
   +a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 0n, c, k, z, u, B.One(m, x), x), +sl: Fi.Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y2, Gc.Lim.none{}, N.Pages.most(), st, ps}, u, m)) ->
   He.At(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y2, Gc.Lim.none{}, N.Pages.most(), st, ps}, 0n, c, k, m, x, Wt.Trees(Nil{}), z, u, B.One(m, x)):
   (+fine, ((+or, (+rm, _)), (+pg, (+li, re)))) = sp
@@ -66,7 +66,7 @@ def fine.with(x: Ss.Fix, +n: Nat, h: Ss.Fix.fine(x)) -> Nm.Fix.fine(He.With(x, n
       Nm.fine.weak(Ss.Fix{y, l, m, st, ps}, h)
 
 # LEMMA: a run of the call is wrong, or the lane stands there
-def at(g: N.Prog, fx: Ss.Fix, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +z: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, co: B.Code.there(g, fx, v), few: He.Fix.few(fx), sp: Ca.Space(g, fx, m, x), t: S.Call.suits(N.Prog.blocks(g), c), sc: N.Scan.none(u, N.Prog.two(g)),
+def at(g: N.Prog, fx: Ss.Fix, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +z: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, co: B.Code.there(g, fx, v), few: He.Fix.few(fx), sp: Ca.Space(g, fx, m, x, u), t: S.Call.suits(N.Prog.blocks(g), c), sc: N.Scan.none(u, N.Prog.two(g)),
   a: N.Prog.calls(g, 0n, c, k, z, u, B.One(m, x), x), sl: Fi.Slice(g, He.With(fx, N.Pages.most()), u, m)) -> He.At(g, He.With(fx, N.Pages.most()), 0n, c, k, m, x, Wt.Trees(Nil{}), z, u, B.One(m, x)):
   match g fx co few sp t sc a sl:
     case N.Prog{+bs, +ns, +y, +top, +two, +ms} Ss.Fix{+y2, +lm, +mx, +st, +ps} Tuple{_, Tuple{_, Tuple{+ly, +fi}}} +few +sp +t sc +a +sl:

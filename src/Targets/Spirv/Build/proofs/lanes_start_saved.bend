@@ -305,23 +305,39 @@ def machine.on(+z: S.Cpu, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +s: So.Sized(two
 def sees(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +s: So.Sized(two, v)) -> Nx.Sees(two, v, Out(two, vs, v)):
   Sv.sees(two, T.D(vs, Ma.Pc()), T.D(vs, Ma.Fp()), T.D(vs, Ma.Alt()), T.D(vs, Ma.Sp()), T.D(vs, Ma.Acc()), T.D(vs, G.Ripe()), T.D(vs, G.Ent()), T.D(vs, G.Join()), T.D(vs, G.Spec()), So.Fc.on(two, vs, v), T.D(vs, G.Ready()), Nil{}, v, So.links.of(two, v, s), Unit{}, So.there(two, vs, v, s))
 
+# the save writes no mode, and no word of the memory
+def mode(l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +s: So.Sized(two, v)) -> Se.Mode.goes(l, v, Out(two, vs, v), two):
+  match l:
+    case 0n:
+      +m => h => on(two, vs, v, G.At.mode(), m, stays(two, vs, v, 49n, s, {==}, six(49, {==}, {==}, {==}, {==}, {==}, {==})), h)
+    case 1n+_:
+      Unit{}
+
+def sees.one(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, h: Nx.Sees(two, u, v)) -> Sc.Buffer.same(u, v, 1):
+  match h:
+    case Tuple{Tuple{e, _}, _}:
+      e
+
+def cap(+l: Nat, +s: S.Space, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +z: So.Sized(two, v), h: Se.Cap.now(l, s, v, two)) -> Se.Cap.now(l, s, Out(two, vs, v), two):
+  Se.cap.same(l, s, v, Out(two, vs, v), two, sees.one(two, v, Out(two, vs, v), sees(two, vs, v, z)), mode(l, two, vs, v, z), h)
+
 # WHAT THE OWNER OF THE TURN SHOWS, on the view w with the variables ws after it. k: the word of the frames of e, z: the machine there
 def Turned(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers) -> Data:
   +two = Nw.Prog.two(g)
-  Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), Nw.Scan.none(w, two))), Gc.And(Gc.And(Links(two, w, ep, l, own, es, said, T.D(ws, G.Ready())), Stands(own, e, es, xs, cs, m, s, k)),
+  Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), Gc.And(Nw.Scan.none(w, two), Se.Cap.now(l, s, w, two)))), Gc.And(Gc.And(Links(two, w, ep, l, own, es, said, T.D(ws, G.Ready())), Stands(own, e, es, xs, cs, m, s, k)),
     Gc.And(Gc.And(Counts(own, es, xs, two, ws, w), Tracked(own, es, xs, ws, w, two)), Gc.And(S.Records.at(es, Now(l, cs, m, s)), Nw.Join.now(Out(two, ws, w), two, e, S.Call.is_own(own, e), Frames(own, e, es, xs))))))
 
 def size.in(+two: Nat, +v: Mm.Buffers, s: So.Sized(two, v)) -> {W.Size(v, 0) == Some{Gr.U(Ko.Size(two))} : Maybe<&2, U32>}:
   (_, a) = s
   a
 
-def at.start(g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), a: Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), b: Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), d: Nw.Scan.none(w, Nw.Prog.two(g)), +t: Stands(own, e, es, xs, cs, m, s, k),
+def at.start(g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), a: Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), b: Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), d: Gc.And(Nw.Scan.none(w, Nw.Prog.two(g)), Se.Cap.now(l, s, w, Nw.Prog.two(g))), +t: Stands(own, e, es, xs, cs, m, s, k),
   c: Counts(own, es, xs, Nw.Prog.two(g), ws, w), r: Tracked(own, es, xs, ws, w, Nw.Prog.two(g)), j: Nw.Join.now(Out(Nw.Prog.two(g), ws, w), Nw.Prog.two(g), e, S.Call.is_own(own, e), Frames(own, e, es, xs))) -> Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, Out(Nw.Prog.two(g), ws, w)):
-  match g:
-    case Nw.Prog{_, +n, _, +top, +two, +ms}:
+  match g a d c r j:
+    case Nw.Prog{_, +n, _, +top, +two, +ms} a Tuple{sn, cp} c r j:
       %Equal.sym(S.Cells, Se.Cells.seen(Now(l, cs, m, s), m, Se.Cells.shown(cs)), Now(l, cs, m, s), seen(l, cs, m, s)) :
-        Gc.And(Gc.And(Nw.Calls.in(w, two), Gc.And(S.Cpu.stands(z, Out(two, ws, w)), Nx.Seen(l, two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
-      (((d, K.p2.snd({N.fits(Nu.n30(), Ko.Size(two)) == True{} : Bool}, {W.Size(w, 0) == Some{Gr.U(Ko.Size(two))} : Maybe<&2, U32>}, sz)), (machine.on(z, two, ws, w, sz, b), Nx.seen(l, two, w, Out(two, ws, w), sees(two, ws, w, sz)))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), (memory(l, cs, m, s), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
+        Gc.And(Gc.And(Nw.Calls.in(w, two), Gc.And(S.Cpu.stands(z, Out(two, ws, w)), Nx.Seen(l, two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Se.Cap.now(l, s, Out(two, ws, w), two)), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
+      (((sn, K.p2.snd({N.fits(Nu.n30(), Ko.Size(two)) == True{} : Bool}, {W.Size(w, 0) == Some{Gr.U(Ko.Size(two))} : Maybe<&2, U32>}, sz)), (machine.on(z, two, ws, w, sz, b), Nx.seen(l, two, w, Out(two, ws, w), sees(two, ws, w, sz)))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), ((memory(l, cs, m, s), cap(l, s, two, ws, w, sz, cp)), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
 
 def at.now(+g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +w: Mm.Buffers, +v: Mm.Buffers, h: Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, v)) ->
   Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, S.Cells.mem(Now(l, cs, m, s)), Se.Cells.shown(Now(l, cs, m, s)), k, z, w, v):

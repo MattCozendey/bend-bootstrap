@@ -107,13 +107,9 @@ def All.own(ts: T.Touches(), +l: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space
     case Con{+t, rest}:
       Gc.And(Touch.own(t, l, y, ks, s, two, last, w), All.own(rest, l, y, ks, s, two, last, w))
 
-# the words that the lane notes since its call, and the last one of their list
-def Notes(+ys: N.Halfs(), +n: Nat, +s: S.Space, +x: U32) -> O.Ps():
-  List.append(&2, Nc.Note, On.Notes(ys, n, s), [On.Cell(S.Space.watch(s, 958n), 0, x)])
-
 # ALL THAT IS ASKED OF THE TOUCHES: each word is the lane's own, and none is one of its notes
 def Touches.own(+ts: T.Touches(), +l: Nat, +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +two: Nat, +last: Bool, +w: Mm.Buffers) -> Data:
-  Gc.And(All.own(ts, l, y, ks, s, two, last, w), O.Frees(Notes(ys, n, s, 0), ts))
+  Gc.And(All.own(ts, l, y, ks, s, two, last, w), O.Frees(On.Notes(ys, n, s), ts))
 
 # What the state says of the walk and of the lane
 # -----------------------------------------------
@@ -179,57 +175,17 @@ def puts.size(ps: O.Ps(), +c: U32, +m: Mm.Buffers, +u: Mm.Buffers, e: {O.Puts(ps
 
 # The notes of the state are a list of writes
 def Kept(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps()) -> Data:
-  Gc.Alt({ps == On.Notes(ys, n, s) : O.Ps()}, Hp.Ex(U32, x => Gc.And(Gc.Le(U32.to_nat(x), 24n), {ps == Notes(ys, n, s, x) : O.Ps()})))
-
-def kept.last(+ys: N.Halfs(), +n: Nat, +s: S.Space, +x: U32, +w: Mm.Buffers, +k: Mm.Buffers, +t: Mm.Buffers, +e: {N.Notes.put(ys, n, s, w) == Some{k} : Ms()}, +p: {N.Note.put(S.Space.watch(s, 958n), 0, x, k) == Some{t} : Ms()}) -> {O.Puts(Notes(ys, n, s, x), w) == Some{t} : Ms()}:
-  +q = {[On.Cell(S.Space.watch(s, 958n), 0, x)] : O.Ps()}
-  +f = {Equal.trans(Ms(), O.Puts(On.Notes(ys, n, s), w), N.Notes.put(ys, n, s, w), Some{k}, Equal.sym(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), On.notes(ys, n, s, w)), e) : {O.Puts(On.Notes(ys, n, s), w) == Some{k} : Ms()}}
-  K.trans3(Ms(), O.Puts(Notes(ys, n, s, x), w), On.After(O.Puts(On.Notes(ys, n, s), w), q), On.After(Some{k}, q), Some{t}, On.puts.app(On.Notes(ys, n, s), q, w), Equal.cong(Ms(), Ms(), z => On.After(z, q), O.Puts(On.Notes(ys, n, s), w), Some{k}, f),
-    Equal.trans(Ms(), On.After(Some{k}, q), N.Note.put(S.Space.watch(s, 958n), 0, x, k), Some{t}, On.bind.some(N.Note.put(S.Space.watch(s, 958n), 0, x, k)), p))
+  {ps == On.Notes(ys, n, s) : O.Ps()}
 
 def kept.to(+ys: N.Halfs(), +n: Nat, +s: S.Space, +w: Mm.Buffers, +t: Mm.Buffers, h: N.Notes.kept(ys, n, s, w, t)) -> Hp.Ex(O.Ps(), ps => Gc.And(Kept(ys, n, s, ps), {O.Puts(ps, w) == Some{t} : Ms()})):
-  match h:
-    case Inl{e}:
-      (On.Notes(ys, n, s), (Inl{{==}}, Equal.trans(Ms(), O.Puts(On.Notes(ys, n, s), w), N.Notes.put(ys, n, s, w), Some{t}, Equal.sym(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), On.notes(ys, n, s, w)), e)))
-    case Inr{Tuple{+x, Tuple{l, Tuple{+k, Tuple{+e, +p}}}}}:
-      (Notes(ys, n, s, x), (Inr{(x, (l, {==}))}, kept.last(ys, n, s, x, w, k, t, e, p)))
-
-def last.mid(+ys: N.Halfs(), +n: Nat, +s: S.Space, +x: U32, +w: Mm.Buffers, +t: Mm.Buffers, +r: Ms(), +a: {O.Puts(On.Notes(ys, n, s), w) == r : Ms()}, h: {On.After(r, [On.Cell(S.Space.watch(s, 958n), 0, x)]) == Some{t} : Ms()}) ->
-  Hp.Ex(Mm.Buffers, k => Gc.And({N.Notes.put(ys, n, s, w) == Some{k} : Ms()}, {N.Note.put(S.Space.watch(s, 958n), 0, x, k) == Some{t} : Ms()})):
-  match r a h:
-    case None{} _ h:
-      K.none.some(Mm.Buffers, Hp.Ex(Mm.Buffers, k => Gc.And({N.Notes.put(ys, n, s, w) == Some{k} : Ms()}, {N.Note.put(S.Space.watch(s, 958n), 0, x, k) == Some{t} : Ms()})), t, h)
-    case Some{+k} +a +h:
-      (k, (Equal.trans(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), Some{k}, On.notes(ys, n, s, w), a), Equal.trans(Ms(), N.Note.put(S.Space.watch(s, 958n), 0, x, k), On.After(Some{k}, [On.Cell(S.Space.watch(s, 958n), 0, x)]), Some{t}, Equal.sym(Ms(), On.After(Some{k}, [On.Cell(S.Space.watch(s, 958n), 0, x)]), N.Note.put(S.Space.watch(s, 958n), 0, x, k), On.bind.some(N.Note.put(S.Space.watch(s, 958n), 0, x, k))), h)))
+  (On.Notes(ys, n, s), ({==}, Equal.trans(Ms(), O.Puts(On.Notes(ys, n, s), w), N.Notes.put(ys, n, s, w), Some{t}, Equal.sym(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), On.notes(ys, n, s, w)), h)))
 
 def kept.back(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps(), +w: Mm.Buffers, +t: Mm.Buffers, k: Kept(ys, n, s, ps), +e: {O.Puts(ps, w) == Some{t} : Ms()}) -> N.Notes.kept(ys, n, s, w, t):
-  match k:
-    case Inl{+q}:
-      Inl{Equal.trans(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), Some{t}, On.notes(ys, n, s, w), (%q : {O.Puts(_, w) == Some{t} : Ms()}; e))}
-    case Inr{Tuple{+x, Tuple{l, +q}}}:
-      Inr{(x, (l, last.mid(ys, n, s, x, w, t, O.Puts(On.Notes(ys, n, s), w), {==}, Equal.trans(Ms(), On.After(O.Puts(On.Notes(ys, n, s), w), [On.Cell(S.Space.watch(s, 958n), 0, x)]), O.Puts(Notes(ys, n, s, x), w), Some{t},
-        Equal.sym(Ms(), O.Puts(Notes(ys, n, s, x), w), On.After(O.Puts(On.Notes(ys, n, s), w), [On.Cell(S.Space.watch(s, 958n), 0, x)]), On.puts.app(On.Notes(ys, n, s), [On.Cell(S.Space.watch(s, 958n), 0, x)], w)), (%q : {O.Puts(_, w) == Some{t} : Ms()}; e)))))}
+  Equal.trans(Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), Some{t}, On.notes(ys, n, s, w), (%k : {O.Puts(_, w) == Some{t} : Ms()}; e))
 
-# whatever the last word of the list is, its place is the same
-def frees.app.more(+b: U32, +j: U32, +c: U32, +rest: O.Ps(), +a: Nat, +i: U32, +z: U32, +ts: T.Touches(), +f: Nc.Free(ts, b, j), h: Gc.And(O.Frees(rest, ts), O.Frees(List.append(&2, Nc.Note, rest, [On.Cell(a, i, z)]), ts))) -> Gc.And(O.Frees(Con{Nc.Note{b, j, c}, rest}, ts), O.Frees(List.append(&2, Nc.Note, Con{Nc.Note{b, j, c}, rest}, [On.Cell(a, i, z)]), ts)):
-  (g, r) = h
-  ((f, g), (f, r))
-
-def frees.app(ps: O.Ps(), +a: Nat, +i: U32, +x: U32, +z: U32, +ts: T.Touches(), h: O.Frees(List.append(&2, Nc.Note, ps, [On.Cell(a, i, x)]), ts)) -> Gc.And(O.Frees(ps, ts), O.Frees(List.append(&2, Nc.Note, ps, [On.Cell(a, i, z)]), ts)):
-  match ps h:
-    case Nil{} h:
-      (Unit{}, h)
-    case Con{Nc.Note{+b, +j, +c}, +rest} Tuple{+f, r}:
-      frees.app.more(b, j, c, rest, a, i, z, ts, f, frees.app(rest, a, i, x, z, ts, r))
-
-def frees.of(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps(), +ts: T.Touches(), k: Kept(ys, n, s, ps), h: O.Frees(Notes(ys, n, s, 0), ts)) -> O.Frees(ps, ts):
-  match k:
-    case Inl{+q}:
-      %Equal.sym(O.Ps(), ps, On.Notes(ys, n, s), q) : O.Frees(_, ts)
-      K.p2.fst(O.Frees(On.Notes(ys, n, s), ts), O.Frees(Notes(ys, n, s, 0), ts), frees.app(On.Notes(ys, n, s), S.Space.watch(s, 958n), 0, 0, 0, ts, h))
-    case Inr{Tuple{+x, Tuple{_, +q}}}:
-      %Equal.sym(O.Ps(), ps, Notes(ys, n, s, x), q) : O.Frees(_, ts)
-      K.p2.snd(O.Frees(On.Notes(ys, n, s), ts), O.Frees(Notes(ys, n, s, x), ts), frees.app(On.Notes(ys, n, s), S.Space.watch(s, 958n), 0, 0, x, ts, h))
+def frees.of(+ys: N.Halfs(), +n: Nat, +s: S.Space, +ps: O.Ps(), +ts: T.Touches(), k: Kept(ys, n, s, ps), h: O.Frees(On.Notes(ys, n, s), ts)) -> O.Frees(ps, ts):
+  %Equal.sym(O.Ps(), ps, On.Notes(ys, n, s), k) : O.Frees(_, ts)
+  h
 
 # An own word is the same in both
 # -------------------------------
@@ -440,7 +396,7 @@ def noted(+c: Sh.Code, +l: Nat, +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +
   joined(c, l, y, ks, ys, n, s, two, vs, t, v, ws, w, w2, t2, et, no, kept.back(ys, n, s, ps, w2, t2, kp, e2), a, Bo.run(c, 0, vs, t, v, ws, t2, rt, m))
 
 def code.of(+c: Sh.Code, +l: Nat, +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +two: Nat, +last: Bool, +vs: Vs(), +t: Mm.Buffers, +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +w2: Mm.Buffers, +run: {Me.Code.run(c, 0, 0, 0, vs, w) == Some{Me.St{ws, w2}} : Mst()}, +z0: {W.Size(v, 0) == W.Size(w, 0) : Mu()},
-  +u: N.Unread(last, w, v), +no: N.Arrays.none(l, w2), +a: View(l, y, ks, s, t, v, two), +o: All.own(Touches(c, vs, w), l, y, ks, s, two, last, w), +f0: O.Frees(Notes(ys, n, s, 0), Touches(c, vs, w)), h: Hp.Ex(O.Ps(), ps => Gc.And(Kept(ys, n, s, ps), {O.Puts(ps, w) == Some{t} : Ms()}))) -> After(c, l, y, ks, ys, n, s, two, vs, t, v, ws, w, w2):
+  +u: N.Unread(last, w, v), +no: N.Arrays.none(l, w2), +a: View(l, y, ks, s, t, v, two), +o: All.own(Touches(c, vs, w), l, y, ks, s, two, last, w), +f0: O.Frees(On.Notes(ys, n, s), Touches(c, vs, w)), h: Hp.Ex(O.Ps(), ps => Gc.And(Kept(ys, n, s, ps), {O.Puts(ps, w) == Some{t} : Ms()}))) -> After(c, l, y, ks, ys, n, s, two, vs, t, v, ws, w, w2):
   (+ps, (+kp, +e)) = h
   +ts = {Touches(c, vs, w) : T.Touches()}
   +f = {frees.of(ys, n, s, ps, ts, kp, f0) : O.Frees(ps, ts)}
