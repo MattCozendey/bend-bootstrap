@@ -7,15 +7,11 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ./sim_spec.bend as Ss
 import ./walk_val.bend as W
 import ./tree_num.bend as Tn
 import ./tree_flow.bend as Tf
-
-def No() -> Maybe<&2, Fl.Val>:
-  None{}
 
 # Numbers
 # -------
@@ -126,9 +122,6 @@ def Snd(+a: Fl.Val, +c: Fl.Val, r: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
 def look.leaf(+e: Fl.Val, +n: Nat, +i: Nat) -> {Fl.Val.look(W.Leaf(e), n, i) == Fl.Val.when(Nat.is_eq(n, 1n) && Nat.is_eq(i, 0n) && Fl.Val.is_data(e), Some{e}) : Maybe<&2, Fl.Val>}:
   {==}
 
-def look.node(+a: Fl.Val, +c: Fl.Val, +n: Nat, +i: Nat) -> {Fl.Val.look(W.Node(a, c), n, i) == Fl.Val.when(Fl.Half.is(n, Nt.Nat.half(n)), Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Same(a, c, Fl.Val.look(a, Nt.Nat.half(n), i)), Same(a, c, Fl.Val.look(c, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)))))) : Maybe<&2, Fl.Val>}:
-  {==}
-
 # the numbers do not fit
 def look.both.none(+b: Bool, +c: Bool, +x: Fl.Val, +y: Fl.Val, r: Maybe<&2, Fl.Val>, q: Maybe<&2, Fl.Val>, e: {r == None{} : Maybe<&2, Fl.Val>}, f: {q == None{} : Maybe<&2, Fl.Val>}) -> {Fl.Val.when(b, Fl.Pick.val(c, Same(x, y, r), Same(x, y, q))) == None{} : Maybe<&2, Fl.Val>}:
   %Equal.sym(Maybe<&2, Fl.Val>, r, None{}, e) : {Fl.Val.when(b, Fl.Pick.val(c, Same(x, y, _), Same(x, y, q))) == None{} : Maybe<&2, Fl.Val>}
@@ -219,9 +212,6 @@ def look.hit(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +i: Nat, +lt: Tn.Lt(i, 
 # -----
 
 def put.leaf(+e: Fl.Val, +n: Nat, +i: Nat, +v: Fl.Val) -> {Fl.Val.write(W.Leaf(e), n, i, v) == Fl.Val.when(Nat.is_eq(n, 1n) && Nat.is_eq(i, 0n), Some{W.Leaf(v)}) : Maybe<&2, Fl.Val>}:
-  {==}
-
-def put.node(+a: Fl.Val, +c: Fl.Val, +n: Nat, +i: Nat, +v: Fl.Val) -> {Fl.Val.write(W.Node(a, c), n, i, v) == Fl.Val.when(Fl.Half.is(n, Nt.Nat.half(n)), Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Fst(a, c, Fl.Val.write(a, Nt.Nat.half(n), i, v)), Snd(a, c, Fl.Val.write(c, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), v)))) : Maybe<&2, Fl.Val>}:
   {==}
 
 # the numbers do not fit
@@ -316,4 +306,3 @@ def put.hit(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +i: Nat, +v: Fl.Val, +lt
       K.ff({Fl.Val.write(W.Tr.val(W.Tr.node{a, b}), W.Size(0n), i, v) == Some{W.Tr.val(W.Tr.put(0n, W.Tr.node{a, b}, i, v))} : Maybe<&2, Fl.Val>}, ist)
     case 1n+(+p) W.Tr.leaf{+e}:
       K.ff({Fl.Val.write(W.Tr.val(W.Tr.leaf{e}), W.Size(1n+p), i, v) == Some{W.Tr.val(W.Tr.put(1n+p, W.Tr.leaf{e}, i, v))} : Maybe<&2, Fl.Val>}, ist)
-

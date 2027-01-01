@@ -881,35 +881,12 @@ def words.less(l: Nat, b: Nat, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +a: Nat
 def Bound(+x: Ss.Fix, +p: Nat) -> Nat:
   Nat.add(17n, Nat.add(p, Ss.Far(x)))
 
-# the words of a new cell p are kept, wherever it went
-def spot.words(small: Bool, +a: Nat, +k: Nat, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, -m: List<&2, Nt.Wd>, -n: List<&2, Nt.Wd>, -new2: List<&2, Gc.Spot>, -old2: List<&2, Gc.Spot>,
-  keeps: Ah.Keeps(m, Hp.New.add(small, Gc.Spot{a, k}, new), Hp.Old.add(small, Gc.Spot{a, k}, old), n, new2, old2)) -> {Hp.Mem.words(k, n, a) == Hp.Mem.words(k, m, a) : List<&2, Nt.Wd>}:
-  match small keeps:
-    case True{} Tuple{Tuple{Tuple{w, _}, _}, _}:
-      w
-    case False{} Tuple{Tuple{_, Tuple{Tuple{w, _}, _}}, _}:
-      w
-
 def add.keeps(small: Bool, +p: Gc.Spot, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +m: List<&2, Nt.Wd>) -> Ah.Keeps(m, new, old, m, Hp.New.add(small, p, new), Hp.Old.add(small, p, old)):
   match small:
     case True{}:
       ((Hk.same.refl(new, m), (Hk.same.refl(old, m), (([p], {==}), (Hk.more.refl(old), {==})))), Ah.grows.refl(m))
     case False{}:
       ((Hk.same.refl(new, m), (Hk.same.refl(old, m), (Hk.more.refl(new), (([p], {==}), {==})))), Ah.grows.refl(m))
-
-def Res.mem(r: Nt.Res) -> List<&2, Nt.Wd>:
-  match r:
-    case Nt.Res.ret{_, Nt.State{m, _, _, _, _}}:
-      m
-    case _:
-      Nil{}
-
-def Res.is_ret(r: Nt.Res) -> Bool:
-  match r:
-    case Nt.Res.ret{_, _}:
-      True{}
-    case _:
-      False{}
 
 def Here.top(h: Ss.Here) -> Nat:
   Nat.add(16n, Here.hp(h))
@@ -938,24 +915,10 @@ def State.mem(s: Nt.State) -> List<&2, Nt.Wd>:
     case Nt.State{m, _, _, _, _}:
       m
 
-def Res.state(r: Nt.Res) -> List<&2, Nt.Wd>:
-  match r:
-    case Nt.Res.ret{_, s}:
-      State.mem(s)
-    case _:
-      Nil{}
-
 def mem.of(+m: List<&2, Nt.Wd>, r: Gc.Regs, g: Hp.Eng) -> {State.mem(Hp.State.of(m, r, g)) == m : List<&2, Nt.Wd>}:
   match r g:
     case Gc.Regs{_, _, _, _, _, _, _, _} Hp.Eng{_, _, _}:
       {==}
-
-# two results of one run have the same memory
-def mem.same(+r0: Nt.Res, +t: Nt.Wd, +mc: List<&2, Nt.Wd>, +rc: Gc.Regs, +gc: Hp.Eng, +e1: {r0 == Nt.Res.ret{t, Hp.State.of(mc, rc, gc)} : Nt.Res}, +t2: Nt.Wd, +md: List<&2, Nt.Wd>, +rd: Gc.Regs, +gd: Hp.Eng, +e2: {r0 == Nt.Res.ret{t2, Hp.State.of(md, rd, gd)} : Nt.Res}) -> {md == mc : List<&2, Nt.Wd>}:
-  +one = {Nt.Res.ret{t, Hp.State.of(mc, rc, gc)} : Nt.Res}
-  +two = {Nt.Res.ret{t2, Hp.State.of(md, rd, gd)} : Nt.Res}
-  Equal.trans(List<&2, Nt.Wd>, md, Res.state(two), mc, Equal.sym(List<&2, Nt.Wd>, Res.state(two), md, mem.of(md, rd, gd)),
-    Equal.trans(List<&2, Nt.Wd>, Res.state(two), Res.state(one), mc, Equal.cong(Nt.Res, List<&2, Nt.Wd>, r => Res.state(r), two, one, Equal.trans(Nt.Res, two, r0, one, Equal.sym(Nt.Res, r0, two, e2), e1)), mem.of(mc, rc, gc)))
 
 def fits.at(+y: Rt.Layout, r: Gc.Regs, +room: Gc.Regs.room(r, 16n), +some: Gc.Le(32n, Rt.Layout.spare(y))) -> Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(Hp.Regs.at(r, Nat.add(16n, Gc.Regs.hp(r))))), Hp.Regs.most(y, Hp.Regs.at(r, Nat.add(16n, Gc.Regs.hp(r))))):
   match r:
@@ -1324,9 +1287,6 @@ def set.hp(h: Ss.Here, +m: List<&2, Nt.Wd>, +e: Nat, +b: Nat) -> {Nt.State.set(S
 # the heap i, with new cells before the place, where the fields vs are, and a word v of the tree z
 def Lifted(+x: Ss.Fix, +h: Ss.Here, +vs: Fl.Val, +z: Gc.Tree, +v: Nt.Wd, +s: Nt.State, +i: Ss.Here) -> Data:
   Gc.And(Over(x, h, i), Hp.Ex(List<&2, Nt.Wd>, n => Gc.And(Filled(x, i, n, Here.top(i), vs), Gc.And({Nt.State.set(s, Nt.Reg.hp(), Nt.Wd.adr{Here.top(h)}) == Ss.Here.state(At(i, n, Here.top(i))) : Nt.State}, Ss.Here.holds(At(i, n, Here.top(i)), z, v)))))
-
-def lift.sum(+j: Nat, +hp: Nat, +lim: Nat, +s: Nat, +e: Gc.Le(hp, 8n+j), +room: Gc.Le(24n+j, lim)) -> Gc.Le(Nat.add(16n, hp), Nat.add(s, lim)):
-  L.lin([j, hp, lim, s], L.P{L.C{16n}, L.V{1n}}, L.P{L.V{3n}, L.V{2n}}, [L.F{L.V{1n}, L.P{L.C{8n}, L.V{0n}}}, L.F{L.P{L.C{24n}, L.V{0n}}, L.V{2n}}], (e, (room, Unit{})), {==})
 
 def lift.regs(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +room: Gc.Regs.room(r, 16n), +m: List<&2, Nt.Wd>, +keeps0: Ah.Keeps(m0, new, old, m, new, old), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Gc.Regs.hp(r)),
   +j: Nat, +ej: {Gc.Regs.hp(r) == 8n+j : Nat}, +n: List<&2, Nt.Wd>, +s: Gc.Regs, +i: Hp.Eng, +new2: List<&2, Gc.Spot>, +old2: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, s, i, new2, old2), +flats: Ah.Flats(n, max), +keeps: Ah.Keeps(m, new, old, n, new2, old2), +asked: Ah.Asked(g, i), +b: Nat, +es: {s == Hp.Regs.at(r, b) : Gc.Regs}, +le: Gc.Le(b, 8n+j), +z: Gc.Tree, +v: Nt.Wd, +hv: Ah.Holds(z, n, new2, old2, v),

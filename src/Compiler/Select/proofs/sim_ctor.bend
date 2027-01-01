@@ -12,11 +12,8 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
-import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
 import ./sim_val.bend as Sv
-import ./sim_good.bend as Sg
-import ./sim_env.bend as Se
 import ./sim_pt.bend as Sp
 import ./sim_end.bend as Sn
 import ./sim_test.bend as St
@@ -25,6 +22,9 @@ import ./sim_call.bend as Sc
 import ./sim_atoms.bend as Sa
 import ./sim_make.bend as Mk
 import ./sim_op.bend as So
+import ./sim_heap.bend as Sh
+import ./sim_good.bend as Sg
+import ./sim_env.bend as Se
 import ./rt_help.bend as Rh
 
 # A cell with the fields
@@ -165,9 +165,6 @@ def top.false(a: Bool, b: Bool, h: Ss.T(a), e: {Bool.and(a, Bool.not(b)) == Fals
       Equal.sym(Bool, True{}, False{}, e)
     case False{} +b0:
       K.ff(Ss.T(b0), h)
-
-def succ.fits(+n1: Nat, fits: Ss.T(Nt.Nat.fits(n1))) -> {Nt.Op.run(Nt.Op.succ{}, Nt.Wd.nat{n1}, Nt.Wd.none{}) == Nt.Op.fit(Nt.Nat.fits(1n+n1), Nt.Wd.nat{1n+n1}) : Maybe<&2, Nt.Wd>}:
-  {==}
 
 def succ.nat(b: Bool, +n1: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +k0: List<&2, Word(8n)>, +es: {Nt.Special.of(k0) == Nt.Special.succ{} : Nt.Special}, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(1n, room)), +i: Sv.Ad, +eb: {Nt.Nat.is_top(n1) == b : Bool}, +term: Ss.T(Fl.Val.is_term(Fl.Val.nat{n1})), +good: Ss.T(Re.Val.is_good(Fl.Val.nat{n1}, Re.Place.value{})), +g: {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, a), ls) == Some{Sv.Val.word(Fl.Val.nat{n1}, i)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(Fl.Val.nat{n1}), Sv.Val.word(Fl.Val.nat{n1}, i)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.pack.of(Nt.Special.succ{}, k0, Fl.Val.con{Fl.Val.nat{n1}, Fl.Val.nil{}})), fs}}, Nt.Ins.run(n, Nt.Ins.fix{Nt.Test.small{}, Sl.Atom.exp(env, a), Sl.Exp.any(), Nt.Exp.op{Nt.Op.succ{}, Sl.Atom.exp(env, a), Sl.Exp.any()}, Sl.Rt.box(Nt.Special.succ{}), [Sl.Atom.exp(env, a)], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match b:

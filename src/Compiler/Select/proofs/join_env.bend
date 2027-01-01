@@ -7,11 +7,7 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../impl.bend as Sl
-import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_heap.bend as Hp
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -587,18 +583,6 @@ def vals.hold(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, +vs: Fl.Val, h: Va
       Empty.absurd({Fl.Atom.vals(g, Con{b, bs1}) == Some{vs} : Mv()}, h)
     case Con{+a, +as1} Nil{}:
       Empty.absurd({Fl.Atom.vals(g, Nil{}) == Some{vs} : Mv()}, h)
-
-def vals.len(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, h: Vals(as, e, bs, g)) -> {List.length(&2, Fl.Atom, as) == List.length(&2, Fl.Atom, bs) : Nat}:
-  match as bs:
-    case Nil{} Nil{}:
-      {==}
-    case Con{+a, +as1} Con{+b, +bs1}:
-      (_, q) = h
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Fl.Atom, as1), List.length(&2, Fl.Atom, bs1), vals.len(as1, e, bs1, g, q))
-    case Nil{} Con{+b, +bs1}:
-      Empty.absurd({0n == 1n+List.length(&2, Fl.Atom, bs1) : Nat}, h)
-    case Con{+a, +as1} Nil{}:
-      Empty.absurd({1n+List.length(&2, Fl.Atom, as1) == 0n : Nat}, h)
 
 # an atom that is a term
 def term.get.go(m: Maybe<&2, Fl.Val>, +q: Maybe<&2, Fl.Val>, -G: Type, e: {q == m : Mv()}, h: T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, m, Fl.Val.nil{}))), k: @+v: Fl.Val -> @a: {q == Some{v} : Mv()} -> @b: T(Fl.Val.is_term(v)) -> G) -> G:

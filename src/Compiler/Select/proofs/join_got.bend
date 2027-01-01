@@ -6,12 +6,10 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
-import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Drive/proofs/call_does.bend as Cd
 import ./join_env.bend as E
@@ -108,12 +106,6 @@ def then.ctor(r: Sl.Got, +a: Fl.Atom, +o: Fl.Op, +n: Nat, +as: Y.Atms(), +e: Fl.
       match k:
         case Tuple{+g1, Tuple{p, Tuple{+x, Tuple{q, w}}}}:
           (g1, ((v, (t, (f, (c, p)))), (E.ext.trans(g, Fl.Val.snoc(g, v), g1, E.ext.snoc(g, v), x), (q, ((E.hold.ext(Fl.Atom.val(e, a), Fl.Val.snoc(g, v), g1, Sl.Loc(n), x, h), y), w)))))
-
-def pack.pair(+vs: Fl.Val) -> {Fl.Val.pack(Sl.Name.tuple(), vs) == Y.Tupled(vs) : Fl.Val}:
-  {==}
-
-def Pick() -> Type:
-  Nat -> Sl.Got
 
 # the atom a, when it holds the place of a size, is not in a cell
 def Keeps(+a: Fl.Atom, s: Sl.Sym) -> Data:
@@ -544,13 +536,6 @@ def first.go(+a: Fl.Atom, +b: Fl.Atom, +x0: Fl.Atom, +y0: Fl.Atom, +i: Nat, +z: 
         %ex : {Fl.Op.run(Fl.Op.pick{Nt.Rel.lt{}, a, b, _, Sl.Atom.bool(False{})}, g) == Some{v} : E.Mv()};
         %ey : {Fl.Op.run(Fl.Op.pick{Nt.Rel.lt{}, a, b, x0, _}, g) == Some{v} : E.Mv()}; r))) : {Fl.Atom.val(g, z) == Some{_} : E.Mv()}
       q
-
-def Rels(o: Maybe<&2, Fl.Op>) -> Maybe<&2, Nt.Rel>:
-  match o:
-    case Some{Fl.Op.pick{r, _, _, _, _}}:
-      Some{r}
-    case _:
-      None{}
 
 def first.of(o: Maybe<&2, Fl.Op>, +ks: List<&2, Sl.Known>, +z: Fl.Atom, +i: Nat, +j: Nat, +g: Fl.Val, +x: U32, +y: U32, +k: Y.Knowns(ks, g), +e: {Sl.Known.at(ks, z) == o : Maybe<&2, Fl.Op>}, +nx: {Fl.Val.at(g, j) == Some{Fl.Val.u32{x}} : E.Mv()}, +ny: {Fl.Val.at(g, i) == Some{Fl.Val.u32{y}} : E.Mv()},
   +h: E.T(Sl.Op.is_first(o, Fl.Atom.loc{i}, Fl.Atom.loc{j}, ks))) -> {Fl.Atom.val(g, z) == Some{Fl.Val.bool(U32.is_lt(y, U32.shr(x)))} : E.Mv()}:

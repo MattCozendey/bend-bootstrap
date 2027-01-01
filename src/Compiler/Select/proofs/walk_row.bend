@@ -599,13 +599,6 @@ def end.cap(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -r: Gc.Regs, +g: Hp.Eng, -new:
   ((_, (_, (_, (le, h)))), _) = live
   Ft.cap.of(Gc.Pages.most(), Hp.Eng.pages(g), L.tr(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), le, Ft.upto.le(Hp.Eng.max(g), Gc.Pages.most(), h)))
 
-def Whole.cell(z: Gc.Tree, +k: List<&2, Word(8n)>, +n: Nat) -> Data:
-  match z:
-    case Gc.Tree.cell{+t, +d, +xs}:
-      Gc.And({t == Nt.Cell.ctor{k, n} : Nt.Cell}, Wholes(xs))
-    case _:
-      Unit
-
 def inside.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +xs: Gc.Tree, +k: List<&2, Word(8n)>, +n: Nat, +e: Bool, +a: Nat,
   +inner: Inner(Gc.Tree.cell{t, d, xs}), h: Open(y, m, r, t, d, xs, k, n, e, a)) -> Ash.Inside(Hp.State.of(m, r, g), Nt.Cell.ctor{k, n}, a):
   (+et, (_, (+ds, (len, (+some, (+pl, says)))))) = h

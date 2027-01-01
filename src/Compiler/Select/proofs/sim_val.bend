@@ -917,60 +917,6 @@ def View.count(c: Maybe<&2, Fl.View>) -> Nat:
     case None{}:
       0n
 
-def word.number.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.number(Tree.word(Re.Ctor.tree(n, k, d, xs), a)) == None{} : Maybe<&2, Nt.Number>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      either(w => {Nt.Wd.number(w) == None{} : Maybe<&2, Nt.Number>}, Sl.Tree.if(d, Sl.Tree.of(k, 1n+p)), a, Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p}, d, Ad.a(a), Ad.u(a)}, {==}, +b => +s => +j => +u0 => {==})
-
-def word.number.fun(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.number(Tree.word(Re.Held.tree(n, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, xs), a)) == None{} : Maybe<&2, Nt.Number>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.number.exp(n: Nat, +f: Nt.Fn, +xs: Gc.Tree, +a: Ad) -> {Nt.Wd.number(Tree.word(Re.Held.tree(n, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, xs), a)) == None{} : Maybe<&2, Nt.Number>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.number(v: Fl.Val, +a: Ad, term: Ss.T(Fl.Val.is_term(v))) -> {Nt.Wd.number(Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}:
-  match v:
-    case Fl.Val.lab{+k}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{+q, +x, +z}:
-      {==}
-    case Fl.Val.ctor{+k, +vs}:
-      word.number.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), a)
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(+n)}:
-      {==}
-    case Fl.Val.u32{U32{+u}}:
-      {==}
-    case Fl.Val.word{0n, +w}:
-      {==}
-    case Fl.Val.word{1n+(+n), WCon{+b, +t}}:
-      {==}
-    case Fl.Val.odd{+k}:
-      K.ff({Nt.Wd.number(Val.word(Fl.Val.odd{k}, a)) == Fl.Val.number(Fl.Val.odd{k}) : Maybe<&2, Nt.Number>}, term)
-    case Fl.Val.fun{+f, +vs}:
-      word.number.fun(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
-    case Fl.Val.exp{+f, +vs}:
-      word.number.exp(Fl.Val.length(vs), f, Re.Val.tree(vs, True{}), a)
-    case Fl.Val.nil{}:
-      K.ff({Nt.Wd.number(Val.word(Fl.Val.nil{}, a)) == Fl.Val.number(Fl.Val.nil{}) : Maybe<&2, Nt.Number>}, term)
-    case Fl.Val.con{+x, +z}:
-      K.ff({Nt.Wd.number(Val.word(Fl.Val.con{x, z}, a)) == Fl.Val.number(Fl.Val.con{x, z}) : Maybe<&2, Nt.Number>}, term)
-
 def word.label.ctor(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat, +uc: Bool) -> {Nt.Wd.label(Tree.cell(Re.Ctor.tree(n, k, d, xs), a, uc)) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}:
   match n:
     case 0n:

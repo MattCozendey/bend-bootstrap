@@ -20,13 +20,6 @@ def is_next(s: Fl.Step) -> Bool:
     case _:
       False{}
 
-def is_wrong(s: Fl.Step) -> Bool:
-  match s:
-    case Fl.Step.wrong{}:
-      True{}
-    case _:
-      False{}
-
 # a step that goes on for ever is where it was
 def run.end(n: Nat, -bs: List<&2, Fl.Block>, t: Fl.Step, h: {is_next(t) == False{} : Bool}) -> {Fl.State.run(n, bs, t) == t : Fl.Step}:
   match n t:

@@ -26,9 +26,6 @@ import ./walks.bend as Ws
 def when.ok(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +n: Nat, ho: V.T(Nt.Test.is_valid(o)), hx: V.Exp.ok(x, n), hy: V.Exp.ok(y, n), ha: V.Exp.ok(a, n)) -> V.Exp.ok(Sl.Exp.when(o, x, y, a), n):
   (ho, (hx, (hy, (ha, {==}))))
 
-def arr.ok(+e: Nt.Exp, +a: Nt.Exp, +b: Nt.Exp, +n: Nat, he: V.Exp.ok(e, n), ha: V.Exp.ok(a, n), hb: V.Exp.ok(b, n)) -> V.Exp.ok(Sl.Exp.arr(e, a, b), n):
-  ({==}, (he, ({==}, (ha, hb))))
-
 def kept.ok(+e: Nt.Exp, +x: Nt.Exp, +n: Nat, +he: V.Exp.ok(e, n), hx: V.Exp.ok(x, n)) -> V.Exp.ok(Sl.Exp.kept(e, x), n):
   ({==}, (he, ({==}, (({==}, (he, ({==}, ({==}, hx)))), {==}))))
 

@@ -200,11 +200,6 @@ def set.leaf.wrong(+bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +el
 # Numbers
 # -------
 
-# the numbers of a half
-def num.half(+p: Nat, +n: Nat, +e: {n == W.Size(1n+p) : Nat}, +f: W.Fits(W.Size(1n+p))) -> {U32.shr(U.U(n)) == U.U(W.Size(p)) : U32}:
-  %Equal.sym(Nat, n, W.Size(1n+p), e) : {U32.shr(U.U(_)) == U.U(W.Size(p)) : U32}
-  W.shr.size(p, f)
-
 def Half(+n: Nat) -> Nat:
   Q.half(n)
 

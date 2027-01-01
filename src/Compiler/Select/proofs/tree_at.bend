@@ -10,7 +10,6 @@ import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_lin.bend as L
 import ../../Runtime/proofs/gc_does.bend as D
 import ../../Runtime/proofs/arr_spec.bend as A
@@ -83,9 +82,6 @@ def Node.go(b: Bool) -> Nt.Ins:
 
 def Node.in() -> Nt.Ins:
   Rt.If.rel(Nt.Rel.lt{}, Rt.L(2n), Rt.L(3n), Node.go(True{}), Node.go(False{}))
-
-def Node.test() -> Nt.Ins:
-  Rt.If1(Tk.Node.test(), Rt.L(0n), Rt.Tree.half(Rt.L(1n), 3n, Node.in()), Tu.None.code())
 
 def Leaf.only() -> Nt.Ins:
   Rt.If1(Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Tu.None.code())

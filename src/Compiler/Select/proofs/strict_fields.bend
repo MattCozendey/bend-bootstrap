@@ -300,10 +300,6 @@ def packed.step(-x: Ss.Fix, -h: Given, -k: List<&2, Word(8n)>, -c: Maybe<&2, Fl.
     case Inr{(+m, (+e1, (g1, s)))}:
       Inr{(m, (e1, (Equal.trans(Nt.Res, r, q, Nt.Res.ret{Rf.Pack.of(c, k, Place()), Ss.Here.state(At(h, m, e1))}, e, g1), s)))}
 
-def packed.eq(-x: Ss.Fix, -h: Given, -k: List<&2, Word(8n)>, -c: Maybe<&2, Fl.Val>, -b: Nat, -n: Nat, -r: Nt.Res, -q: Nt.Res, e: {r == q : Nt.Res}, g: Packed(x, h, k, c, b, n, q)) -> Packed(x, h, k, c, b, n, r):
-  %Equal.sym(Nt.Res, r, q, e) : Packed(x, h, k, c, b, n, _)
-  g
-
 def packed.more(-x: Ss.Fix, -h: Given, -k: List<&2, Word(8n)>, -c: Maybe<&2, Fl.Val>, +a: Nat, +b: Nat, +le: Gc.Le(a, b), +n: Nat, -r: Nt.Res, g: Packed(x, h, k, c, a, n, r)) -> Packed(x, h, k, c, b, n, r):
   match g:
     case Inl{(m, lt)}:
