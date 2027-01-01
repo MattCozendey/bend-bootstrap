@@ -1647,9 +1647,13 @@ def Away.now(+bs: Mm.Buffers, +two: Nat, +w: Nat, +ss: List<&2, S.Lane>) -> Data
 def Used.now(+bs: Mm.Buffers, +two: Nat) -> Data:
   Hp.Ex(U32, m => Hp.Ex(U32, u => Hp.Ex(U32, a => Gc.And(Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.used(), u), S.Link.is(bs, two, G.At.away.now(), a))), Gc.Alt({m == G.Mode.many() : U32}, Gc.And({u == 0 : U32}, {a == 0 : U32}))))))
 
+# HOW OFTEN THE HOST REFUSED, AS A SHIFT: each answer without room for the smallest pieces halves their number, and the most of all lanes is 63. Pieces.most of ../../Machine/group.bend shifts 63 by it, and a shift counts only the low 5 bits of its number
+def Less.now(+bs: Mm.Buffers, +two: Nat) -> Data:
+  Hp.Ex(U32, n => Gc.And(S.Link.is(bs, two, G.At.less(), n), Gc.Le(U32.to_nat(n), 6n)))
+
 # what else the first lane has at all times
 def Root.now(+bs: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(Asks.now(bs, two), Gc.And(Class.now(bs, two), Used.now(bs, two)))
+  Gc.And(Asks.now(bs, two), Gc.And(Class.now(bs, two), Gc.And(Less.now(bs, two), Used.now(bs, two))))
 
 def Spot.start(a: Gc.Spot) -> Nat:
   match a:
@@ -2097,9 +2101,10 @@ def Between.lanes.far(+i: Maybe<&2, Far>, +t: Turn, +a: S.All, +bs: Mm.Buffers) 
 def Between.lanes(+t: Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   Between.lanes.far(None{}, t, a, bs)
 
-# the word 34 of control says how many pages the memory has
+# The word 34 of control says no more pages than the memory has. It says fewer from an answer of the host on until the program writes it: a collection in the first module may have asked, and the module of many lanes comes before the program does so
+# p: what the word says, n: the words of the memory, q: its pages
 def Counted(+bs: Mm.Buffers) -> Data:
-  Hp.Ex(U32, p => Hp.Ex(U32, n => Gc.And(S.Control.is(bs, 34, p), Gc.And({W.Size(bs, 1) == Some{n} : Maybe<&2, U32>}, Gc.And(S.Yes(U32.is_lt(p, 65536)), {n == U32.mul(p, 16384) : U32})))))
+  Hp.Ex(U32, p => Hp.Ex(U32, n => Gc.And(S.Control.is(bs, 34, p), Gc.And({W.Size(bs, 1) == Some{n} : Maybe<&2, U32>}, Gc.And(S.Yes(U32.is_lt(p, 65536)), Hp.Ex(U32, q => Gc.And(Gc.And(S.Yes(U32.is_lt(q, 65536)), {n == U32.mul(q, 16384) : U32}), S.Yes(U32.is_le(p, q)))))))))
 
 # n places from that of Back.fn(i) on, at the words tb + 42 + i of the code: the function of ../../../../Compiler/Runtime/lanes.bend that loads i words and goes to the next one
 def Back.places(n: Nat, +i: Nat, +nn: Lr.Nums, +tb: U32, +v: Mm.Buffers) -> Data:
@@ -2315,14 +2320,34 @@ def Mid.stop.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs:
 def Mid.stop(t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Mid.stop.far(None{}, t, o, w0, a, bs)
 
+# the word 34 is the number of the pages of the memory. Counted says only that it is no more
+def Pages.exact(+bs: Mm.Buffers) -> Data:
+  Hp.Ex(U32, q => Gc.And(S.Control.is(bs, 34, q), Pages.are(bs, 1, q)))
+
+# When the first lane asks for its own memory, the word 34 is exact: with fewer pages in it, the program would take a refusal for more memory. Own memory is asked for when At.short is own, or in the mode asked. own is 1 before the end of the turn has asked, and 2 behind it
+def Question.pages(+bs: Mm.Buffers, +own: U32, +p: U32, +m: U32) -> Data:
+  Gc.Alt(Gc.And({U32.is_eq(p, own) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}), Pages.exact(bs))
+
+# As Question.pages with own 1. Also in the mode many: there the first lane may find in its turn that it is short, and sets At.short to 1
+def Question.pages.first(+bs: Mm.Buffers, +p: U32, +m: U32) -> Data:
+  Gc.Alt(Gc.And({U32.is_eq(p, 1) == False{} : Bool}, Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(m, G.Mode.many()) == False{} : Bool})), Pages.exact(bs))
+
 # What the first lane asks the host after its turn. s: the status, x: the word 3, a: At.asks, which says for which buffer the program asks for pages, p: At.short, m: the mode. Either nobody asks for
 # pages; or the first lane asks for its own memory, for pieces or as it is short; or the program asks. The last ones to end a turn are alone, without entries (lanes_boots.bend)
-def Question.now(+bs: Mm.Buffers, +two: Nat) -> Data:
+def Question.words(+bs: Mm.Buffers, +two: Nat) -> Data:
   Hp.Ex(U32, s => Hp.Ex(U32, x => Hp.Ex(U32, a => Hp.Ex(U32, p => Hp.Ex(U32, m => Gc.And(Gc.And(S.Control.is(bs, 0, s), Gc.And(S.Control.is(bs, 3, x), Gc.And(S.Link.is(bs, two, G.At.asks(), a), Gc.And(S.Link.is(bs, two, G.At.short(), p), S.Link.is(bs, two, G.At.mode(), m))))),
     Gc.And(Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))),
       Gc.Alt(Gc.And({s == 4 : U32}, Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, {U32.is_eq(p, 2) == False{} : Bool}), Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {p == 2 : U32}))))),
         Gc.And({s == 4 : U32}, Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
       Gc.And(Gc.Alt({s == 0 : U32}, S.Control.is(bs, 5, 0)), Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0)))))))))))))
+
+# As Question.words, and the word 34 is exact when the first lane asks for its own memory
+def Question.now(+bs: Mm.Buffers, +two: Nat) -> Data:
+  Hp.Ex(U32, s => Hp.Ex(U32, x => Hp.Ex(U32, a => Hp.Ex(U32, p => Hp.Ex(U32, m => Gc.And(Gc.And(S.Control.is(bs, 0, s), Gc.And(S.Control.is(bs, 3, x), Gc.And(S.Link.is(bs, two, G.At.asks(), a), Gc.And(S.Link.is(bs, two, G.At.short(), p), S.Link.is(bs, two, G.At.mode(), m))))),
+    Gc.And(Gc.Alt(Gc.And({U32.is_eq(s, 4) == False{} : Bool}, Gc.And({a == 0 : U32}, Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))),
+      Gc.Alt(Gc.And({s == 4 : U32}, Gc.And({x == 1 : U32}, Gc.And({a == 0 : U32}, Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, {U32.is_eq(p, 2) == False{} : Bool}), Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {p == 2 : U32}))))),
+        Gc.And({s == 4 : U32}, Gc.And(Gc.And({x == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), Gc.And({U32.is_eq(p, 2) == False{} : Bool}, {U32.is_eq(m, G.Mode.asked()) == False{} : Bool}))))),
+      Gc.And(Gc.Alt({s == 0 : U32}, S.Control.is(bs, 5, 0)), Gc.And(Gc.Alt({s == 0 : U32}, Gc.Alt({s == 4 : U32}, Gc.Alt(Gc.Alt({s == 5 : U32}, {s == 6 : U32}), Gc.And(Gc.Alt({m == G.Mode.none() : U32}, {m == G.Mode.new() : U32}), S.Link.is(bs, two, 20, 0))))), Question.pages(bs, 2, p, m))))))))))
 
 # THE START OF A DISPATCH. The host answered, and the first lane has not read it yet: the word i of control that counts the pages gets the answer, the word 4, first of all (Owner.start of ../../Machine/group.bend). The first lane asked for the memory
 # (At.asks is 1, or it asked for pages of its own) or for the arrays (At.asks is 2). Before that the word i is the old count, and the lanes are at the walk of a state that has the new one

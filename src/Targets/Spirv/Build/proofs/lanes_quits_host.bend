@@ -17,6 +17,7 @@ import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_exact_word.bend as Xw
 import ./lanes_lane.bend as L
 import ./lanes_saved.bend as Sa
 import ./lanes_quits_thin.bend as Qh
@@ -109,11 +110,11 @@ def early.at(+m: U32, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +e: {G.Mode.man
 def early(+m: U32, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +z: S.Link.is(u, two, G.At.mode(), G.Mode.many()), +lm: S.Link.is(u, two, G.At.mode(), m), h: Late(m, two, u)) -> Late(m, two, w):
   early.at(m, two, u, w, K.some.inj(U32, G.Mode.many(), m, Equal.trans(Mu(), Some{G.Mode.many()}, S.Link(u, two, G.At.mode()), Some{m}, Equal.sym(Mu(), S.Link(u, two, G.At.mode()), Some{G.Mode.many()}, z), lm)), h)
 
-def open(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, k: Kept(two, u, w), +z: S.Link.is(u, two, G.At.mode(), G.Mode.many()), h: L.Question.open(u, two)) -> L.Question.open(w, two):
+def open(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +sz: {W.Size(w, 1) == W.Size(u, 1) : Mu()}, k: Kept(two, u, w), +z: S.Link.is(u, two, G.At.mode(), G.Mode.many()), h: L.Question.open(u, two)) -> L.Question.open(w, two):
   match k h:
-    case Tuple{Tuple{k0, Tuple{k3, _}}, Tuple{ka, Tuple{ks, +km}}} Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{c0, Tuple{c3, Tuple{la, Tuple{lp, +lm}}}}, Tuple{q, y}}}}}}}:
+    case Tuple{Tuple{k0, Tuple{k3, +k4}}, Tuple{ka, Tuple{ks, +km}}} Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{c0, Tuple{c3, Tuple{la, Tuple{lp, +lm}}}}, Tuple{q, Tuple{y, pg}}}}}}}}:
       (s, (x, (a, (p, (m, ((raw(u, w, 0, s, k0, c0), (raw(u, w, 3, x, k3, c3), (lin(two, u, w, G.At.asks(), a, ka, la), (lin(two, u, w, G.At.short(), p, ks, lp), lin(two, u, w, G.At.mode(), m, km, lm))))),
-        (q, why(s, m, two, u, w, b => early(m, two, u, w, z, lm, b), y))))))))
+        (q, (why(s, m, two, u, w, b => early(m, two, u, w, z, lm, b), y), Xw.first(u, w, p, m, i => b => raw(u, w, 34, i, k4, b), sz, pg)))))))))
 
 def Five(+s: U32, +bs: Mm.Buffers) -> Data:
   Gc.Alt({s == 0 : U32}, S.Control.is(bs, 5, 0))
@@ -130,18 +131,22 @@ def late(+m: U32, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, e: Lin(two, u, w, 2
     case Tuple{a, b}:
       (a, lin(two, u, w, 20, 0, e, b))
 
-def now(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, k: Kept(two, u, w), e5: Raw(u, w, 5), +e20: Lin(two, u, w, 20), h: N.Question.now(u, two)) -> N.Question.now(w, two):
+def now(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +sz: {W.Size(w, 1) == W.Size(u, 1) : Mu()}, k: Kept(two, u, w), e5: Raw(u, w, 5), +e20: Lin(two, u, w, 20), h: N.Question.now(u, two)) -> N.Question.now(w, two):
   match k h:
-    case Tuple{Tuple{k0, Tuple{k3, _}}, Tuple{ka, Tuple{ks, km}}} Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{c0, Tuple{c3, Tuple{la, Tuple{lp, lm}}}}, Tuple{q, Tuple{f, y}}}}}}}}:
+    case Tuple{Tuple{k0, Tuple{k3, +k4}}, Tuple{ka, Tuple{ks, km}}} Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{c0, Tuple{c3, Tuple{la, Tuple{lp, lm}}}}, Tuple{q, Tuple{f, Tuple{y, pg}}}}}}}}}:
       (s, (x, (a, (p, (m, ((raw(u, w, 0, s, k0, c0), (raw(u, w, 3, x, k3, c3), (lin(two, u, w, G.At.asks(), a, ka, la), (lin(two, u, w, G.At.short(), p, ks, lp), lin(two, u, w, G.At.mode(), m, km, lm))))),
-        (q, (five(u, w, s, e5, f), why(s, m, two, u, w, b => late(m, two, u, w, e20, b), y)))))))))
+        (q, (five(u, w, s, e5, f), (why(s, m, two, u, w, b => late(m, two, u, w, e20, b), y), Xw.move(u, w, 2, p, m, i => b => raw(u, w, 34, i, k4, b), sz, pg))))))))))
+
+def size.one(+l: Nat, +g: N.Prog, +cs: S.Cells, +rs: Re.Recs(), +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, k: Wrote(l, g, cs, rs, ks, u, w)) -> {W.Size(w, 1) == W.Size(u, 1) : Mu()}:
+  (_, (+kp, _)) = k
+  Rr.size.keeps(Re.Zones(g, l, cs, rs, Qz.Links(), Nil{}), u, w, 1, kp, {==})
 
 def question(l: Nat, +g: N.Prog, +cs: S.Cells, +rs: Re.Recs(), +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(l, g, cs, rs, ks, u, w), z: Many(l, N.Prog.two(g), u), h: L.Either.lane(l, L.Question.open(u, N.Prog.two(g)), N.Question.now(u, N.Prog.two(g)))) -> L.Either.lane(l, L.Question.open(w, N.Prog.two(g)), N.Question.now(w, N.Prog.two(g))):
   match l k z h:
     case 0n +k z h:
-      open(N.Prog.two(g), u, w, kept(0n, g, cs, rs, ks, u, w, k), z, h)
+      open(N.Prog.two(g), u, w, size.one(0n, g, cs, rs, ks, u, w, k), kept(0n, g, cs, rs, ks, u, w, k), z, h)
     case 1n+(+i) Tuple{Tuple{+hl, +ro}, Tuple{+kp, +t}} _ h:
-      now(N.Prog.two(g), u, w, kept(1n+i, g, cs, rs, ks, u, w, ((hl, ro), (kp, t))), far.raw(i, g, cs, rs, u, w, 5n, {==}, ro, kp), far.lin(i, g, cs, rs, u, w, 20n, {==}, ro, kp), h)
+      now(N.Prog.two(g), u, w, size.one(1n+i, g, cs, rs, ks, u, w, ((hl, ro), (kp, t))), kept(1n+i, g, cs, rs, ks, u, w, ((hl, ro), (kp, t))), far.raw(i, g, cs, rs, u, w, 5n, {==}, ro, kp), far.lin(i, g, cs, rs, u, w, 20n, {==}, ro, kp), h)
 
 # The epoch of the lane, and the program
 # --------------------------------------

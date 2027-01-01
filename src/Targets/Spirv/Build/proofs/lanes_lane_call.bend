@@ -130,15 +130,38 @@ def start(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buff
   (re, (+v, (vo, (ek, (ow, (+s, (sp, (+m, (_, (+xs, (+k, (+x, (+u, at))))))))))))) = h
   (re, (v, (vo, (ek, (ow, (s, (sp, (xs, (m, (Se.Cells.shown(cs), (k, (x, (u, at)))))))))))))
 
-# the own task of the lane is at the start of the call e, in the cells cs. u: the buffers with what the lane saves
-def Starts(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +z: Me.St) -> Data:
+# the call e is not the end of the program: no jump goes there, as the turn of the program ends in the same pass
+def Live(e: Ss.Call) -> Data:
+  match e:
+    case Ss.Call.done{_}:
+      Empty
+    case _:
+      Unit
+
+# the first lane has made a turn, so at the start of a call the number of its turns since then is 0, and it collects nothing (Nc.Far.next)
+def Begun(l: Nat, i: Maybe<&2, N.Far>) -> Data:
+  match l i:
+    case 0n Some{+j}:
+      {j == N.Far.on{0n, False{}} : N.Far}
+    case _ _:
+      Unit
+
+def begun(l: Nat, +i: N.Far) -> Begun(l, Some{Nc.Far.next(l, i)}):
+  match l:
+    case 0n:
+      {==}
+    case 1n+_:
+      Unit{}
+
+# the own task of the lane is at the start of the call e, in the cells cs. i: the number of the first lane. u: the buffers with what the lane saves
+def Starts(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +z: Me.St) -> Data:
   match t:
     case N.Turn{+g, _, _, _, +ep, _}:
       Hp.Ex(List<&2, S.Task>, xs => Hp.Ex(List<&2, S.Task>, ys => Hp.Ex(Maybe<&2, S.Own>, own => Hp.Ex(Ss.Call, e => Hp.Ex(List<&2, S.Entry>, es =>
-        Gc.And({N.All.tasks(a) == Al.Tasks.at(xs, Nc.Runs(l, own, e, es), ys) : List<&2, S.Task>}, Gc.And(Place(g, e, z), Start.now(g, ep, S.Said.ids(N.All.said(a)), cs, u, l, own, e, es))))))))
+        Gc.And({N.All.tasks(a) == Al.Tasks.at(xs, Nc.Runs(l, own, e, es), ys) : List<&2, S.Task>}, Gc.And(Place(g, e, z), Gc.And(Gc.And(Live(e), Begun(l, i)), Start.now(g, ep, S.Said.ids(N.All.said(a)), cs, u, l, own, e, es)))))))))
 
 def Opens(+i: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +z: Me.St) -> Data:
-  Gc.And(L.Open.far(i, t, l, w0, a, u), Hp.Ex(S.Cells, cs => Gc.And(Gc.Alt(On.with(i, t, l, w0, a, u, cs), Off.with(i, t, l, w0, a, u, cs)), Starts(t, l, a, cs, u, z))))
+  Gc.And(L.Open.far(i, t, l, w0, a, u), Hp.Ex(S.Cells, cs => Gc.And(Gc.Alt(On.with(i, t, l, w0, a, u, cs), Off.with(i, t, l, w0, a, u, cs)), Starts(i, t, l, a, cs, u, z))))
 
 # the variables of the lane there
 def Lane.vars(+h: L.Here, +z: Me.St) -> Data:

@@ -127,7 +127,7 @@ def fits(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, h: A.Rest(g, r,
 
 # who asks, and the state stays for more use
 def known.at(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +k: Nat, +o: Br.Says, +xs: X.Bs(), +bs: Mm.Buffers, +t: A.Told(X.Turn.of(z, s, r, e, w), X.Fixed.g(z), r, e, w, Mm.Buffers.settle(bs)),
-  h: N.Question.now(Mm.Buffers.settle(bs), X.Fixed.two(z)) & Br.Root(False{}, k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, e, o, xs, Mm.Buffers.settle(bs))) -> Bk.Asks(Br.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)) & Plain(z, s, r, e, w, k, o, xs, bs):
+  h: N.Question.words(Mm.Buffers.settle(bs), X.Fixed.two(z)) & Br.Root(False{}, k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, e, o, xs, Mm.Buffers.settle(bs))) -> Bk.Asks(Br.Status(bs), Sv.Spirv.control(Mm.Buffers.settle(bs), 3)) & Plain(z, s, r, e, w, k, o, xs, bs):
   match h:
     case Tuple{q, root}:
       (Bk.question(bs, X.Fixed.two(z), q), (root, t))
