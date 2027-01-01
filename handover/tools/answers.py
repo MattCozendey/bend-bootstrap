@@ -11,7 +11,8 @@ MAY = M + 'may.bend'
 DECODE = BASE + 'Link/proofs/decode.bend'
 KINDS = [(M + 'may_answer.bend', M + 'answers.bend', BASE + 'Link/proofs/decode_answers.bend', 'reads the answer of the host', 'may read the words 4 and 5 of control'),
          (M + 'may_pages.bend', M + 'pages.bend', BASE + 'Link/proofs/decode_pages.bend', 'reads how many pages there are', 'may read the word 34 of control'),
-         (M + 'may_arrays.bend', M + 'arrays.bend', BASE + 'Link/proofs/decode_arrays.bend', 'reads how many pages the arrays have', 'may read the word 38 of control')]
+         (M + 'may_arrays.bend', M + 'arrays.bend', BASE + 'Link/proofs/decode_arrays.bend', 'reads how many pages the arrays have', 'may read the word 38 of control'),
+         (M + 'may_counted.bend', M + 'answers_counted.bend', None, 'reads the answer for the arrays', 'may read the words 4 and 5 of control, and does not write the word 34')]
 ROOTS = [(M + 'does.bend', 'none'), (M + 'does.bend', 'one'), (M + 'tests.bend', 'turn'), (M + 'values.bend', 'move'), (M + 'changes.bend', 'set'), (M + 'changes.bend', 'host'),
          (M + 'step.bend', 'Turns'), (DECODE, 'instr')]
 ORDER = ['operand', 'operand_may', 'step', 'given', 'op_may', 'does', 'tests', 'values', 'changes', 'decode']
@@ -117,6 +118,8 @@ for rule, main, decode, does, may in KINDS:
 # As the lemmas of ./operand.bend, ./step.bend, ./given.bend, ./does.bend, ./tests.bend, ./values.bend and ./changes.bend, for a turn that
 # {may} (./{basename(rule)}). Made from these files by handover/tools/answers.py: run it again when one of them changes.
 ''')
+    if decode is None:
+        continue
     make(rule, main, decode, decode, f'''# The code of an instruction that {does}
 # {'=' * (32 + len(does))}
 #
