@@ -1,0 +1,18 @@
+HOPS: Bound.law, Far.law, Track.law, Said.law of src/Targets/Spirv/Build/proofs/lanes_hops_law.bend (P = that folder).
+
+DONE
+  Bound.law   P/lanes_hops_part_bound.bend, as it stands
+  Far.law     P/lanes_hops_part_far.bend, with the text of GAP 1
+
+GAP 1 (file lanes_hops_law.bend; nobody else has to change anything)
+  LAW     Far.law
+  TEXT    import ./lanes_hops_ends_jump.bend as Ej
+          Far.law: in place of the premise  run(x, b, q, ev, a)  this one:  Ej.Ends(a, ev, q, n, c)
+          reach.met: in place of  +go: Wr.To(..)  the parameter  +en: Ej.Ends(a, Env(ev, xs), q, n, c) ; it gives  far(..)(jo)(en)
+          reach.front: the old reach, without go, with  r: Ej.Front(Most, ak, q, a, Env(ev, xs), nf, f, b, us, st, oks, c) , and  (+n, (+le, (+pa, +en))) = r
+          reach: as now from outside; its body is  reach.front(.., Ej.runs(Most, ak, q, a, Env(ev, xs), nf, f, b, us, st, oks, c, go, r))
+          with Most = Itq.Most(nf, Wr.Hop.most(I.Env.fs(ev), nf), I.Env.fs(ev))
+          The def run of the file is then used by nobody.
+  WHY     Path may go on behind its last jump: n jumps to g, and then steps inside the function that come back to its start. End asks only that the model is at the start, with the stop of Native as it was. Then the last act of the lane may be a bulk or an answer of the host, and Far is false of it. The run does not exclude it.
+  TRUE    Each path to a stop has a front that ends with its last jump (LEMMA front of lanes_hops_ends_jump.bend): the run takes a step of Native at each jump (LEMMA less of lanes_hops_less.bend), so there is a jump. The cut is made before Meet, so the lane's way is that of the front.
+  MAKERS  none. Judged with this text in place: lanes_hops_law.bend 77 found, 0 refused; lanes_hops_part_far.bend 13 found, 0 refused.

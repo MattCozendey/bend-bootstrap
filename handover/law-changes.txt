@@ -756,6 +756,16 @@ T18 Dp.Wants (lanes_done_parts.bend), the start of Asks.law: ONE MORE PLACE, so 
     Asks.law stays proven (lanes_part_asks_law.bend). Said.law may end at any of the three places, but there is no other way to end than before.
     New, open: Boot.law (from the first buffers to the last jump of Boot.out, or the run ends) and Goes.law (from there to the first call). LEMMA ahead of lanes_done_boot.bend: the two give Ahead.law.
     Judged: lanes_done_boot, _end, lanes_part_back, lanes_part_asks_law in one book, 9706 found, 0 refused.
+T13 Done.steps (lanes_done_steps.bend), the number of steps behind the last call, which Done.law, Tail.law and Ends.law name: ONE MORE.
+    old  two times the turns of the four parts        new  one more than that
+    Why  Each turn is one step and the host may answer behind each: that is two times the turns. At the end comes one more step, in which the first lane does not go on, and Road(0) is Empty. Counterexample by counting: each turn is made, and the host answers behind each.
+    The number is still one of the program, the value, the input and nothing else. No user opens it.
+    Judged: lanes_done_ends, _stand, _start, lanes_many_stand, lanes_x2_over, _ask_heard, _boots, _start, _works in one book, 12419 found, 0 refused.
+
+T19 B.Near (lanes_boots.bend) and So.Near (lanes_solo.bend), from the end of a turn to the start of the next one in the slice of the first lane: MORE IS SAID, control keeps its size. Step of lanes_boots_road.bend says it too.
+    Why  The ways (B.Road, So.Way, So.Early) go on at each u that is Near. What they have to show there (B.Came by Ca.Over, and So.Roomy) says how long control is. Counterexample: u is v, but control ends behind the word links + 99. Each word that Near names is the same, and no lane can have its slice there.
+         The dispatch keeps the size of each buffer, and both places are slices of control of the same length (S.View.of), so each place that gives Near gives this too.
+    Judged, each list in one book: the files of B 8495 found, of So 3458, of X 9265, of lanes_done 10239, the others (lanes_done_boot, lanes_many_*, lanes_x2_ask_before) 10809; 0 refused. One def that did not change (olds of lanes_solo_real.bend) came to the limit of the solver here, and was found before.
 
 T20 Nl.May (lanes_near_law.bend), what the first lane has when it works, so Next.may.law and Nl.May.copies, which Call.law takes: LESS IS SAID of one number (gap 27 of the round).
     old  Low(vs, G.Ent()): it has at most 8 entries
@@ -1567,3 +1577,13 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
          Frame of lanes_behind_stays.bend: each word that the turn writes in its frames is from 66 on (was: from 64 on).
          By reading both are so: 64 and 65 are the word 0 of the frame 0, which says where its return goes, and no turn gives a value there.
     Also  More.law of lanes_inside_more.bend (open) says more, as Is.Named of lanes_inside_slice.bend and lanes_told_slice.bend have the eleven words too.
+ J60 THE GUARD: Turn.more of src/Targets/Spirv/Machine/proofs/host/more.bend, Follows.more and Follows.law of src/Targets/Spirv/Build/proofs/lanes_hops_more.bend (inner, OPEN; proofs only; the program and the frozen laws did not change; numbers 11, 25 and 28 of handover/worker/round.txt, accepted by the main agent).
+    1  The clauses first, frames, sets, ends, counts are on the words that a turn has. Follows.more asks for them only where the run of Native passes Asked (new: src/Targets/Spirv/Link/proofs/asked.bend), one premise more behind To. With Asks.words = False they are not asked, and Asked holds at once: so Ways.law keeps its text.
+       first went there too, against the plan: the rule of a lane (Kr.Rule) allows a store in the word 0, since Rt.output makes it. So it does not follow from the rule.
+    2  Asks: count is the address of the word (not the half), and words is new. ends is asked of the first lane only. Stays.vars has no case for Run 0 any more.
+    3  Follows.law gives no ak by an Ex: it holds for each ak with q as the rule for frames, each list ss of starts with Apart(ev, ss) (no function starts inside the code of a function). Starts(fs, ps) is the list of all starts. With Nil, Apart is laid.none.
+    4  Answers: all that is said of the answers oks stands in Follows.more. New are Gave -> Cg.Fair (GAP 2 of OLDER) and, for each list as0 with Asked of lanes_framed.bend, Ordered of what the steps of the model push (GAP 1 of ORDER).
+    5  Host: the status is 4 or more (GAP 1 of OLDER). Turn.tells (GAP 3 of OLDER), in More.at.
+    6  Half.at, Pushed, Ordered, Framed.last, Framed, Asked moved from lanes_turns_order.bend to lanes_framed.bend, as they were.
+    Asked.law  (new, OPEN) lanes_hops_asked.bend: the real run of a lane passes Asked. A helper only up to the start of Rt.output. It has one premise that the state must give: Regs.start, in a helper the registers 2 and 3 have a high half 0, the gaps are 0, and the registers 13 and 20 are the same.
+    Judged  more 42, asked 38, lanes_framed 6, lanes_hops_more 21, lanes_turns_order 3, lanes_hops_asked 11, lanes_ways_law 4: 0 refused.
