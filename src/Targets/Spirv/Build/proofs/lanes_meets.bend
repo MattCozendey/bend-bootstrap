@@ -35,19 +35,25 @@ import ./lane_named.bend as Nm
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ./lanes_quits.bend as Qt
+import ./path_ways.bend as Pw
 
 # Blocks
 # ------
 
 # From the start of the call c, where Flow is at s, to the state u, which goes over into the call d by one step: as Ends.call of ./lanes_block.bend. It is Far of ./lanes_far.bend, but for Ends.in: u may also evaluate a pair, and then
-# d is Rt.eval of its value, which is no call at the end of a block
-def Goes(+bs: S.Blocks(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call) -> Data:
-  Gc.And(Ss.Path(i, bs, s, u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, Th.Ends.in(u, d)))
+# d is Rt.eval of its value, which is no call at the end of a block. aw: c gives no value to a frame. When it does, no step before u leaves the block (Path of ./path_ways.bend)
+def Goes(+aw: Bool, +bs: S.Blocks(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call) -> Data:
+  Gc.And(Pw.Path(aw, i, bs, s, u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, Th.Ends.in(u, d)))
+
+# LEMMA: without what it says of the block
+def goes.plain(+aw: Bool, +bs: S.Blocks(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call, h: Goes(aw, bs, i, u, s, d)) -> Gc.And(Ss.Path(i, bs, s, u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, d) : Fl.Step}, Th.Ends.in(u, d))):
+  ((p, _), r) = h
+  (p, r)
 
 # or c goes over into d, and Flow stands where it was: as Ends.pass there. Rt.eval, Rt.apply and Rt.call do this, also when Rt.eval gives a value that is there to a frame. That is a new call for the lane, since the frame has its
 # value then
 def Hop(+bs: S.Blocks(), +c: Ss.Call, +d: Ss.Call) -> Data:
-  Gc.Alt(Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And(Goes(bs, i, u, Ss.Call.step(bs, c), d), Be.Keeps(bs, c)))), Gc.And({Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, Th.Goes.over(c, d)))
+  Gc.Alt(Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And(Goes(Pw.Call.away(c), bs, i, u, Ss.Call.step(bs, c), d), Be.Keeps(bs, c)))), Gc.And({Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, Th.Goes.over(c, d)))
 
 # A lane at the start of the call c: w is the word of its frames in the memory m, s its space, and its watched frames hold the trees zs
 type Pose is Data:
@@ -395,7 +401,7 @@ def near.way(n: Nat, +x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(n, Ss.Fix.bs(x), 
 
 def wrong.lift(+x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(1n, Ss.Fix.bs(x), c, d), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(d)))) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))):
   match h w:
-    case Tuple{+f, Tuple{Tuple{Inl{Tuple{+i, Tuple{+u, Tuple{Tuple{Tuple{+p0, _}, Tuple{+s, _}}, _}}}}, _}, Tuple{_, +q}}} Tuple{+k, +r}:
+    case Tuple{+f, Tuple{Tuple{Inl{Tuple{+i, Tuple{+u, Tuple{Tuple{Tuple{Tuple{+p0, _}, _}, Tuple{+s, _}}, _}}}}, _}, Tuple{_, +q}}} Tuple{+k, +r}:
       +bs = Ss.Fix.bs(x)
       (Nat.add(i, 1n+k), Equal.trans(Fl.Step, Fl.State.run(Nat.add(i, 1n+k), bs, Ss.Call.step(bs, Pose.call(c))), Fl.State.run(k, bs, Ss.Call.step(bs, Pose.call(f))), Fl.Step.wrong{}, Rf.run.on(i, k, bs, Ss.Call.step(bs, Pose.call(c)), u, Ss.Call.step(bs, Pose.call(f)), p0, s),
         (%Equal.sym(Pose, f, d, q) : {Fl.State.run(k, bs, Ss.Call.step(bs, Pose.call(_))) == Fl.Step.wrong{} : Fl.Step}; r)))

@@ -29,6 +29,7 @@ import ./lanes_next_way.bend as Nw
 import ./lanes_next_on.bend as No
 import ./lanes_next_means.bend as Me2
 import ./lanes_meets.bend as Mt
+import ./path_ways.bend as Pw
 import ./lanes_there_hop.bend as Tp
 import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ./lanes_next_near.bend as Ne
@@ -96,7 +97,8 @@ def over.not(-G: Type, +g: Nt.Fn, +vs: Fl.Val, +x: Fl.Val, +fs: P.Fs(), +d: Ss.C
 def pop(+bs: T.Blocks(), +s: Fl.Step, +xs: S.Tasks(), +ys: S.Tasks(), +ss: J.Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, T.Own>, +l: Nat, +as: J.Entries(), +id: Nat, +g: Nt.Fn, +vs: Fl.Val, +b: Nc.Beside, +x: Fl.Val, +fs: P.Fs(), +d: Ss.Call, +su: T.Call.suits(bs, d), h: Mt.Hop(bs, Enter(g, vs, x, fs), d),
   m: J.Means(bs, s, Me2.All(xs, ys, ss, ck, own, l, Enter(g, vs, x, fs), Snoc(as, Last(id, g, vs, b, fs))))) -> J.Means(bs, s, Me2.All(xs, ys, ss, ck, own, l, d, as)):
   match h:
-    case Inl{Tuple{+i, Tuple{+u, Tuple{+go, _}}}}:
+    case Inl{Tuple{+i, Tuple{+u, Tuple{+g0, _}}}}:
+      +go = Mt.goes.plain(Pw.Call.away(Enter(g, vs, x, fs)), bs, i, u, Ss.Call.step(bs, Enter(g, vs, x, fs)), d, g0)
       Jo.runs(bs, s, xs, ys, ss, ck, own, l, Enter(g, vs, x, fs), d, i, u, as, [Last(id, g, vs, b, fs)], Jo.open(bs, s, xs, T.Task{own, T.Hand.runs{l}, T.Point.call{Enter(g, vs, x, fs)}, Snoc(as, Last(id, g, vs, b, fs))}, ys, ss, ck, m), (go, (su, Inr{Inr{{==}}})))
     case Inr{Tuple{_, o}}:
       over.not(J.Means(bs, s, Me2.All(xs, ys, ss, ck, own, l, d, as)), g, vs, x, fs, d, o)
