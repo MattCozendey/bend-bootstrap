@@ -99,7 +99,7 @@ def first.cells(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a:
     case Tuple{+w, +mi}:
       +h = {here(t, d, 0n, w0, most, a, j, bs) : L.Here}
       +st = {((mi, ne), (f, Inr{y})) : Ch.Stands(w, h)}
-      (h, (w, (w, (({==}, bo), (((({==}, s), st), ({==}, {==})), st)))))
+      (h, (w, (w, (({==}, bo), (((({==}, s), (st, bo)), ({==}, {==})), st)))))
 
 def beside.first(-Of: So.Rel(), +t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +ds: D.Deals(), +bs: Mm.Buffers, +s: So.Start(t, d, w0, a, bs, ds, Of), +y: M.Answered(M.Turn.two(t), bs), +bo: L.Bounds(here(t, d, 0n, w0, most, a, j, bs)), h: At(t, d, 0n, w0, most, a, j, bs)) -> Beside(Of, t, d, 0n, w0, most, ds, bs):
   match h:
