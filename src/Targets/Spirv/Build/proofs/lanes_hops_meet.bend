@@ -20,6 +20,7 @@ import ../../Model/shared/memory.bend as Mm
 import ./lanes_follow.bend as F
 import ./lanes_follow_cut.bend as Cu
 import ./lanes_hops.bend as Ho
+import ./lanes_now.bend as N
 import ./lanes_hops_law.bend as Hl
 import ./lanes_hops_step.bend as Hq
 import ./lanes_says.bend as Sy
@@ -89,3 +90,261 @@ def met.cuts(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b:
   +ce = {(%ea : Wy.Cells(List.length(&2, Tr.Act, _), bs, group, Hq.Two(ev), zh, vh); cells.pre(bs, as2, group, Hq.Two(ev), zh, vh)) : Wy.Cells(List.length(&2, Tr.Act, as), bs, group, Hq.Two(ev), zh, vh)}
   +la = {(%ea : Hl.Late(bs, List.length(&2, Tr.Act, _), Hq.Two(ev), d, v); late.pre(bs, as2, False{}, I.Env.most(ev), Hq.Two(ev), d, v, ha)) : Hl.Late(bs, List.length(&2, Tr.Act, as), Hq.Two(ev), d, v)}
   (bs, (d1, (u, ((ss, (last, (({==}, es), (pa, ((so, pr), hosted.pre(bs, as2, False{}, I.Env.most(ev), Hq.Two(ev), d, v, ha)))))), ((as2, Inl{Equal.sym(Tr.Acts(), List.append(&2, Tr.Act, bs, as2), as, ea)}), (ce, la))))))
+
+# Two parts of a way
+# ------------------
+
+def Ss() -> Data:
+  List<&2, F.Side>
+
+def acts.app(ss: Ss(), +ts: Ss()) -> {F.Lane.acts(List.append(&2, F.Side, ss, ts)) == List.append(&2, Tr.Act, F.Lane.acts(ss), F.Lane.acts(ts)) : Tr.Acts()}:
+  match ss:
+    case Nil{}:
+      {==}
+    case Con{F.Side.turn{}, +rest}:
+      Equal.cong(Tr.Acts(), Tr.Acts(), z => Con{Tr.Act.turn{}, z}, F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.append(&2, Tr.Act, F.Lane.acts(rest), F.Lane.acts(ts)), acts.app(rest, ts))
+    case Con{F.Side.bulk{+d, +w}, +rest}:
+      Equal.cong(Tr.Acts(), Tr.Acts(), z => Con{Tr.Act.bulk{d, w}, z}, F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.append(&2, Tr.Act, F.Lane.acts(rest), F.Lane.acts(ts)), acts.app(rest, ts))
+    case Con{F.Side.front{+d, +w}, +rest}:
+      Equal.cong(Tr.Acts(), Tr.Acts(), z => Con{Tr.Act.bulk{d, w}, z}, F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.append(&2, Tr.Act, F.Lane.acts(rest), F.Lane.acts(ts)), acts.app(rest, ts))
+    case Con{F.Side.end{}, +rest}:
+      acts.app(rest, ts)
+    case Con{F.Side.ask{+w, _}, +rest}:
+      Equal.cong(Tr.Acts(), Tr.Acts(), z => Con{Tr.Act.host{w}, z}, F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.append(&2, Tr.Act, F.Lane.acts(rest), F.Lane.acts(ts)), acts.app(rest, ts))
+    case Con{F.Side.rest{+w}, +rest}:
+      Equal.cong(Tr.Acts(), Tr.Acts(), z => Con{Tr.Act.host{w}, z}, F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.append(&2, Tr.Act, F.Lane.acts(rest), F.Lane.acts(ts)), acts.app(rest, ts))
+
+def steps.app(ss: Ss(), +ts: Ss()) -> {F.Model.steps(List.append(&2, F.Side, ss, ts)) == Nat.add(F.Model.steps(ss), F.Model.steps(ts)) : Nat}:
+  match ss:
+    case Nil{}:
+      {==}
+    case Con{F.Side.rest{_}, +rest}:
+      steps.app(rest, ts)
+    case Con{F.Side.turn{}, +rest}:
+      Equal.cong(Nat, Nat, z => 1n+z, F.Model.steps(List.append(&2, F.Side, rest, ts)), Nat.add(F.Model.steps(rest), F.Model.steps(ts)), steps.app(rest, ts))
+    case Con{F.Side.bulk{_, _}, +rest}:
+      Equal.cong(Nat, Nat, z => 1n+z, F.Model.steps(List.append(&2, F.Side, rest, ts)), Nat.add(F.Model.steps(rest), F.Model.steps(ts)), steps.app(rest, ts))
+    case Con{F.Side.front{_, _}, +rest}:
+      Equal.cong(Nat, Nat, z => 1n+z, F.Model.steps(List.append(&2, F.Side, rest, ts)), Nat.add(F.Model.steps(rest), F.Model.steps(ts)), steps.app(rest, ts))
+    case Con{F.Side.end{}, +rest}:
+      Equal.cong(Nat, Nat, z => 1n+z, F.Model.steps(List.append(&2, F.Side, rest, ts)), Nat.add(F.Model.steps(rest), F.Model.steps(ts)), steps.app(rest, ts))
+    case Con{F.Side.ask{_, _}, +rest}:
+      Equal.cong(Nat, Nat, z => 1n+z, F.Model.steps(List.append(&2, F.Side, rest, ts)), Nat.add(F.Model.steps(rest), F.Model.steps(ts)), steps.app(rest, ts))
+
+# the two Pars are one: the second starts where the first ends
+def par.app(ss: Ss(), +ts: Ss(), +two: Nat, +most: U32, +waits: Bool, +l1: Bool, +l2: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +cm: Md.Cfg, +dm: S.Cpu, +um: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers,
+  h: F.Par(ss, two, most, waits, l1, c, d, v, cm, dm, um), g: F.Par(ts, two, most, l1, l2, cm, dm, um, c2, d2, w)) -> F.Par(List.append(&2, F.Side, ss, ts), two, most, waits, l2, c, d, v, c2, d2, w):
+  match ss h:
+    case Nil{} Tuple{_, Tuple{+el, Tuple{+ec, Tuple{+ed, +ev}}}}:
+      %el : F.Par(ts, two, most, _, l2, c, d, v, c2, d2, w)
+      %ec : F.Par(ts, two, most, l1, l2, _, d, v, c2, d2, w)
+      %ed : F.Par(ts, two, most, l1, l2, cm, _, v, c2, d2, w)
+      %ev : F.Par(ts, two, most, l1, l2, cm, dm, _, c2, d2, w)
+      g
+    case Con{F.Side.turn{}, +rest} Tuple{+me, Tuple{+d1, Tuple{+u, Tuple{+x, +p}}}}:
+      (me, (d1, (u, (x, par.app(rest, ts, two, most, False{}, l1, l2, Mk.Step(c, most), d1, u, cm, dm, um, c2, d2, w, p, g)))))
+    case Con{F.Side.bulk{+d1, +u}, +rest} Tuple{+me, Tuple{+x, +p}}:
+      (me, (x, par.app(rest, ts, two, most, False{}, l1, l2, Mk.Step(c, most), d1, u, cm, dm, um, c2, d2, w, p, g)))
+    case Con{F.Side.front{+d1, +u}, +rest} Tuple{+me, Tuple{+x, +p}}:
+      (me, (x, par.app(rest, ts, two, most, False{}, l1, l2, Mk.Step(c, most), d1, u, cm, dm, um, c2, d2, w, p, g)))
+    case Con{F.Side.end{}, +rest} Tuple{+me, Tuple{+x, +p}}:
+      (me, (x, par.app(rest, ts, two, most, waits, l1, l2, Mk.Step(c, most), d, v, cm, dm, um, c2, d2, w, p, g)))
+    case Con{F.Side.ask{+u, _}, +rest} Tuple{+me, Tuple{+x, Tuple{+y, +p}}}:
+      (me, (x, (y, par.app(rest, ts, two, most, True{}, l1, l2, Mk.Step(c, most), d, u, cm, dm, um, c2, d2, w, p, g))))
+    case Con{F.Side.rest{+u}, +rest} Tuple{+me, Tuple{+x, Tuple{+y, +p}}}:
+      (me, (x, (y, par.app(rest, ts, two, most, waits, l1, l2, c, d, u, cm, dm, um, c2, d2, w, p, g))))
+
+# no side is a rest, so the last one is a step of the model
+def solid.quiet(ts: Ss(), q: F.Quiet(ts)) -> Cu.Solid(ts):
+  match ts q:
+    case Nil{} _:
+      Unit{}
+    case Con{F.Side.rest{+u}, +r} q:
+      Empty.absurd(Cu.Solid(Con{F.Side.rest{u}, r}), q)
+    case Con{F.Side.ask{_, _}, +rest} Tuple{_, +q2}:
+      solid.quiet(rest, q2)
+    case Con{F.Side.turn{}, +rest} q:
+      solid.quiet(rest, q)
+    case Con{F.Side.bulk{_, _}, +rest} q:
+      solid.quiet(rest, q)
+    case Con{F.Side.front{_, _}, +rest} q:
+      solid.quiet(rest, q)
+    case Con{F.Side.end{}, +rest} q:
+      solid.quiet(rest, q)
+
+def solid.con(x: F.Side, +y: F.Side, +r: Ss(), s: Cu.Solid(Con{y, r})) -> Cu.Solid(Con{x, Con{y, r}}):
+  match x:
+    case F.Side.rest{_}:
+      s
+    case F.Side.turn{}:
+      s
+    case F.Side.bulk{_, _}:
+      s
+    case F.Side.front{_, _}:
+      s
+    case F.Side.end{}:
+      s
+    case F.Side.ask{_, _}:
+      s
+
+def solid.two(+x: F.Side, rest: Ss(), +t: F.Side, +tt: Ss(), s: Cu.Solid(List.append(&2, F.Side, rest, Con{t, tt}))) -> Cu.Solid(Con{x, List.append(&2, F.Side, rest, Con{t, tt})}):
+  match rest:
+    case Nil{}:
+      solid.con(x, t, tt, s)
+    case Con{+y, +r}:
+      solid.con(x, y, List.append(&2, F.Side, r, Con{t, tt}), s)
+
+def solid.app(ss: Ss(), +t: F.Side, +tt: Ss(), +s: Cu.Solid(Con{t, tt})) -> Cu.Solid(List.append(&2, F.Side, ss, Con{t, tt})):
+  match ss:
+    case Nil{}:
+      s
+    case Con{+x, +rest}:
+      solid.two(x, rest, t, tt, solid.app(rest, t, tt, s))
+
+# Cells behind the first acts: those of the next act
+def cells.app(as: Tr.Acts(), +xs: Tr.Acts(), +group: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, h: Wy.Cells(0n, xs, group, two, z, v)) -> Wy.Cells(List.length(&2, Tr.Act, as), List.append(&2, Tr.Act, as, xs), group, two, z, v):
+  match as:
+    case Nil{}:
+      h
+    case Con{_, +rest}:
+      cells.app(rest, xs, group, two, z, v, h)
+
+def pc.same(z: S.Cpu) -> {F.Cpu.pc(z) == Sy.Cpu.pc(z) : U32}:
+  match z:
+    case S.Cpu{_, _, _, _, _}:
+      {==}
+
+def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      Equal.sym(Bool, False{}, True{}, h)
+    case False{}:
+      {==}
+
+def turn.cells(group: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, h: {(group && Mk.At(v, F.Cpu.pc(z))) == False{} : Bool}) -> Wy.Cells.at(Tr.Act.turn{}, group, two, z, v):
+  match group:
+    case True{}:
+      %pc.same(z) : {Mk.At(v, _) == False{} : Bool}
+      h
+    case False{}:
+      Unit{}
+
+def bulk.cells(group: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, h: {(group || Bool.not(Mk.Whole(v, two))) == True{} : Bool}) -> Wy.Cells.at(Tr.Act.bulk{d, w}, group, two, z, v):
+  match group:
+    case True{}:
+      Unit{}
+    case False{}:
+      not.true(Mk.Whole(v, two), h)
+
+# the first act behind the way is as First says
+def first.cells(ts: Ss(), +group: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, f: F.First(group, ts, two, z, v)) -> Wy.Cells(0n, F.Lane.acts(ts), group, two, z, v):
+  match ts f:
+    case Nil{} _:
+      Unit{}
+    case Con{F.Side.end{}, +rest} f:
+      first.cells(rest, group, two, z, v, f)
+    case Con{F.Side.turn{}, _} f:
+      turn.cells(group, two, z, v, f)
+    case Con{F.Side.bulk{+d, +w}, _} f:
+      bulk.cells(group, two, z, v, d, w, f)
+    case Con{F.Side.front{+d, +w}, _} f:
+      bulk.cells(group, two, z, v, d, w, f)
+    case Con{F.Side.ask{_, _}, _} _:
+      Unit{}
+    case Con{F.Side.rest{_}, _} _:
+      Unit{}
+
+# A turn that the model and the lane make together is a step of the lane
+def turn.step(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: F.Turn.both(two, most, c, d, v, d1, u)) -> Hp.Ex(N.Halfs(), gs => Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs)):
+  (+us, (_, (_, (_, (+ws, (_, (_, ((+fr, +cp), ((_, +tu), _))))))))) = h
+  (N.Turn.half(ws, u), (F.Full(us, most), (ws, (fr, (tu, (cp, {==}))))))
+
+def late.turn(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +n: Nat, +xs: Tr.Acts(), s: Hp.Ex(N.Halfs(), gs => Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs)), h: Hl.Late(xs, Nat.sub(n, 1n), two, d1, u)) -> Hl.Late(Con{Tr.Act.turn{}, xs}, n, two, d, v):
+  (+gs, st) = s
+  (d1, (u, (gs, (st, h))))
+
+# Late of a way that the model follows, with no rest and no answer of itself: each answer comes to a lane that asks
+def late.par0(ss: Ss(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, p: F.Par(ss, two, most, waits, last, c, d, v, c2, d2, w), q: F.Quiet(ss)) -> Hl.Late(F.Lane.acts(ss), 0n, two, d, v):
+  match ss p q:
+    case Nil{} _ _:
+      Unit{}
+    case Con{F.Side.turn{}, +rest} Tuple{_, Tuple{+d1, Tuple{+u, Tuple{Tuple{Tuple{+tb, _}, _}, +p2}}}} q:
+      late.turn(two, d, v, d1, u, 0n, F.Lane.acts(rest), turn.step(two, most, c, d, v, d1, u, tb), late.par0(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w, p2, q))
+    case Con{F.Side.bulk{+d1, +u}, +rest} Tuple{_, Tuple{_, +p2}} q:
+      late.par0(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w, p2, q)
+    case Con{F.Side.front{+d1, +u}, +rest} Tuple{_, Tuple{_, +p2}} q:
+      late.par0(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w, p2, q)
+    case Con{F.Side.end{}, +rest} Tuple{_, Tuple{_, +p2}} q:
+      late.par0(rest, two, most, waits, last, Mk.Step(c, most), d, v, c2, d2, w, p2, q)
+    case Con{F.Side.ask{+u, _}, +rest} Tuple{_, Tuple{Tuple{_, +ct}, Tuple{_, +p2}}} Tuple{_, +q2}:
+      (ct, late.par0(rest, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w, p2, q2))
+    case Con{F.Side.rest{+u}, +r} _ q:
+      Empty.absurd(Hl.Late(F.Lane.acts(Con{F.Side.rest{u}, r}), 0n, two, d, v), q)
+
+def late.sub(+xs: Tr.Acts(), +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, h: Hl.Late(xs, l, two, d, v)) -> Hl.Late(xs, Nat.sub(l, 0n), two, d, v):
+  %Equal.sym(Nat, Nat.sub(l, 0n), l, sub.zero(l)) : Hl.Late(xs, _, two, d, v)
+  h
+
+# Late of a way with a front ss and the rest ts behind it: the acts of the front are old
+def late.par(ss: Ss(), +ts: Ss(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers,
+  p: F.Par(List.append(&2, F.Side, ss, ts), two, most, waits, last, c, d, v, c2, d2, w), +q: F.Quiet(ts)) -> Hl.Late(F.Lane.acts(List.append(&2, F.Side, ss, ts)), List.length(&2, Tr.Act, F.Lane.acts(ss)), two, d, v):
+  match ss p:
+    case Nil{} p:
+      late.par0(ts, two, most, waits, last, c, d, v, c2, d2, w, p, q)
+    case Con{F.Side.turn{}, +rest} Tuple{_, Tuple{+d1, Tuple{+u, Tuple{Tuple{Tuple{+tb, _}, _}, +p2}}}}:
+      late.turn(two, d, v, d1, u, 1n+List.length(&2, Tr.Act, F.Lane.acts(rest)), F.Lane.acts(List.append(&2, F.Side, rest, ts)), turn.step(two, most, c, d, v, d1, u, tb),
+        late.sub(F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.length(&2, Tr.Act, F.Lane.acts(rest)), two, d1, u, late.par(rest, ts, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w, p2, q)))
+    case Con{F.Side.bulk{+d1, +u}, +rest} Tuple{_, Tuple{_, +p2}}:
+      late.sub(F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.length(&2, Tr.Act, F.Lane.acts(rest)), two, d1, u, late.par(rest, ts, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w, p2, q))
+    case Con{F.Side.front{+d1, +u}, +rest} Tuple{_, Tuple{_, +p2}}:
+      late.sub(F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.length(&2, Tr.Act, F.Lane.acts(rest)), two, d1, u, late.par(rest, ts, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w, p2, q))
+    case Con{F.Side.end{}, +rest} Tuple{_, Tuple{_, +p2}}:
+      late.par(rest, ts, two, most, waits, last, Mk.Step(c, most), d, v, c2, d2, w, p2, q)
+    case Con{F.Side.ask{+u, _}, +rest} Tuple{_, Tuple{_, Tuple{_, +p2}}}:
+      (Unit{}, late.sub(F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.length(&2, Tr.Act, F.Lane.acts(rest)), two, d, u, late.par(rest, ts, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w, p2, q)))
+    case Con{F.Side.rest{+u}, +rest} Tuple{_, Tuple{_, Tuple{_, +p2}}}:
+      (Unit{}, late.sub(F.Lane.acts(List.append(&2, F.Side, rest, ts)), List.length(&2, Tr.Act, F.Lane.acts(rest)), two, d, u, late.par(rest, ts, two, most, waits, last, c, d, u, c2, d2, w, p2, q)))
+
+# The model goes on beside the lane
+# ---------------------------------
+
+# a way of the model of 1 + i steps has a side that is a step
+def solid.goes(bs: Ss(), +ss: Ss(), +i: Nat, +e: {F.Model.steps(bs) == 1n+i : Nat}, +q: F.Quiet(bs)) -> Cu.Solid(List.append(&2, F.Side, ss, bs)):
+  match bs:
+    case Nil{}:
+      K.zero.succ(Cu.Solid(List.append(&2, F.Side, ss, Nil{})), i, e)
+    case Con{+t, +tt}:
+      solid.app(ss, t, tt, solid.quiet(Con{t, tt}, q))
+
+# before the n steps of the path the model neither ends nor says a request
+def Shut(+k: Nat, +i: Nat, +c: Md.Cfg, +most: U32) -> Type:
+  @+j: Nat -> Gc.Lt(j, 1n+i) -> Gc.Alt({F.Is.end(Mk.Steps(1n+Nat.add(k, j), c, most)) == True{} : Bool}, F.Over(Mk.Steps(Nat.add(k, j), c, most), 3)) -> Empty
+
+def j.of(+j: Nat, +i: Nat, +k: Nat, +c: Md.Cfg, +most: U32, sh: Shut(k, i, c, most),
+  h: Gc.Alt({j == 1n+i : Nat}, Gc.And(Gc.Lt(j, 1n+i), Gc.Alt({F.Is.end(Mk.Steps(1n+Nat.add(k, j), c, most)) == True{} : Bool}, F.Over(Mk.Steps(Nat.add(k, j), c, most), 3))))) -> {j == 1n+i : Nat}:
+  match h:
+    case Inl{+e}:
+      e
+    case Inr{Tuple{+lt, +o}}:
+      Empty.absurd({j == 1n+i : Nat}, sh(j)(lt)(o))
+
+def met.goes(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +group: Bool, +k: Nat, +i: Nat, +c: Md.Cfg, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers,
+  +pa: Hl.Path(ev, q, ak, a, x, b, n, c), +en: {n == Nat.add(k, 1n+i) : Nat}, sh: Shut(k, i, c, I.Env.most(ev)), g: F.Goes.on(group, k, 1n+i, c, Hq.Two(ev), I.Env.most(ev), as, d, v, zh, vh)) ->
+    Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, d2 => Hp.Ex(Mm.Buffers, w => Hl.Met(ev, q, ak, a, x, b, n, bs, group, as, c, d, v, zh, vh, d2, w)))):
+  (+ss, (+last, ((+ea, +es), (+p1, (+bs, (+j, (+b2, (+d3, (+u, ((+ej, (+qb, +fb)), (+p2, (+ho2, +alt)))))))))))) = g
+  +two = Hq.Two(ev)
+  +most = I.Env.most(ev)
+  +ji = {j.of(j, i, k, c, most, sh, alt) : {j == 1n+i : Nat}}
+  +ekj = {Equal.trans(Nat, Nat.add(k, j), Nat.add(k, 1n+i), n, Equal.cong(Nat, Nat, z => Nat.add(k, z), j, 1n+i, ji), Equal.sym(Nat, n, Nat.add(k, 1n+i), en)) : {Nat.add(k, j) == n : Nat}}
+  +pc = {par.app(ss, bs, two, most, False{}, last, b2, c, d, v, Mk.Steps(k, c, most), zh, vh, Mk.Steps(Nat.add(k, j), c, most), d3, u, p1, p2) : F.Par(List.append(&2, F.Side, ss, bs), two, most, False{}, b2, c, d, v, Mk.Steps(Nat.add(k, j), c, most), d3, u)}
+  +pn = {(%ekj : F.Par(List.append(&2, F.Side, ss, bs), two, most, False{}, b2, c, d, v, Mk.Steps(_, c, most), d3, u); pc) : F.Par(List.append(&2, F.Side, ss, bs), two, most, False{}, b2, c, d, v, Mk.Steps(n, c, most), d3, u)}
+  +sx = {(%Equal.sym(Nat, F.Model.steps(ss), k, es) : {Nat.add(_, F.Model.steps(bs)) == n : Nat}; (%Equal.sym(Nat, F.Model.steps(bs), j, ej) : {Nat.add(k, _) == n : Nat}; ekj)) : {Nat.add(F.Model.steps(ss), F.Model.steps(bs)) == n : Nat}}
+  +stn = {Equal.trans(Nat, F.Model.steps(List.append(&2, F.Side, ss, bs)), Nat.add(F.Model.steps(ss), F.Model.steps(bs)), n, steps.app(ss, bs), sx) : {F.Model.steps(List.append(&2, F.Side, ss, bs)) == n : Nat}}
+  +cs = F.Lane.acts(List.append(&2, F.Side, ss, bs))
+  +aeq = {Equal.trans(Tr.Acts(), cs, List.append(&2, Tr.Act, F.Lane.acts(ss), F.Lane.acts(bs)), List.append(&2, Tr.Act, as, F.Lane.acts(bs)), acts.app(ss, bs), Equal.cong(Tr.Acts(), Tr.Acts(), z => List.append(&2, Tr.Act, z, F.Lane.acts(bs)), F.Lane.acts(ss), as, ea)) : {cs == List.append(&2, Tr.Act, as, F.Lane.acts(bs)) : Tr.Acts()}}
+  +back = {Equal.sym(Tr.Acts(), cs, List.append(&2, Tr.Act, as, F.Lane.acts(bs)), aeq) : {List.append(&2, Tr.Act, as, F.Lane.acts(bs)) == cs : Tr.Acts()}}
+  +hs = {(%back : F.Hosted(_, False{}, most, two, d, v); ho2) : F.Hosted(cs, False{}, most, two, d, v)}
+  +so = {solid.goes(bs, ss, i, Equal.trans(Nat, F.Model.steps(bs), j, 1n+i, ej, ji), qb) : Cu.Solid(List.append(&2, F.Side, ss, bs))}
+  +ce = {(%back : Wy.Cells(List.length(&2, Tr.Act, as), _, group, two, zh, vh); cells.app(as, F.Lane.acts(bs), group, two, zh, vh, first.cells(bs, group, two, zh, vh, fb))) : Wy.Cells(List.length(&2, Tr.Act, as), cs, group, two, zh, vh)}
+  +la = {(%ea : Hl.Late(cs, List.length(&2, Tr.Act, _), two, d, v); late.par(ss, bs, two, most, False{}, b2, c, d, v, Mk.Steps(n, c, most), d3, u, pn, qb)) : Hl.Late(cs, List.length(&2, Tr.Act, as), two, d, v)}
+  (cs, (d3, (u, ((List.append(&2, F.Side, ss, bs), (b2, (({==}, stn), (pa, ((so, pn), hs))))), ((F.Lane.acts(bs), Inr{aeq}), (ce, la))))))
