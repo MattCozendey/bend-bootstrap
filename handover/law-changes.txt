@@ -589,3 +589,15 @@ O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). 
     Who gives it: head.no of lane_enter.bend. The program has the scan and the slide under their names, their code does not begin with the question for room, and that of a function with a head does. So goes.eq and goes.pass have the same premises as before.
  O3 Gone, for the same reason; nothing used them: go and fun (seen/own_tree_kit.bend), fn.run (seen/plain_rt_kit.bend), fix.ret, fix.none and fix.more (seen/sim_call.bend), gives and part.runs (seen/own_rt_list.bend), fun.code (plain_gc_steps.bend of seen_col and seen_far).
     The same names with free. before them say it for a function without a mark.
+ O4 Gone from seen_col, for the same reason: the lemmas that went through the scan and the slide step by step (plain_gc_pass, plain_gc_slide, plain_gc_scan, plain_gc_look; slide.end to slide.step of plain_lane_slide.bend), and plain_gc_move, plain_gc_done and plain_gc_fresh, which only those files used.
+    Why  Counterexample: each step is a jump of the function to itself. Where no mark may be the checked run finds no such function and is wrong, so after one step it is not the run from the next word.
+    Now  One proof for the whole call: mark.run of plain_gc_all.bend (the scan) and slide.run of plain_lane_slide.bend, with fun.mark of mark_call.bend. scan.all has the text that it had.
+ O5 slide.run and slide.lane of seen_col/plain_lane_slide.bend: TWO PREMISES ARE OTHERS. Before: the n words from j on are not shut. Now: all the words from j to the end of the old space are not shut, and the word to is not 0.
+    Why  Counterexample: j = 10, i = 20, top = 25, and the word 16 is shut. The plain run writes 10 to 14, and the mark asks for all places from 10 to 24 (Rt.writes of bulk_mark.bend), so the checked run is wrong. And Slide.right asks for 1 <= to.
+    Who gives it: slid of plain_lane_whole.bend, from the same facts as before.
+ O6 seen_col/plain_lane_regs.bend: run, same.wide and same have the text that they had. The lemmas between them speak of the run at a call (Go) and of Plain.find at a jump. mark_wide.bend (new): what a mark does is the same with more registers.
+
+X11 One.like of lanes_x2.bend (the state of the first module: the real buffers against those of the machine with one lane): MORE IS SAID.
+    new  behind the end of control both have only 0 in the tree of its words (Zeros of lanes_control_zero.bend), and control has whole pages
+    Why  The program of one lane may ask for pages of control at its start. Then the new words of both must be the same. Nothing said what the tree has behind the end: put a 5 there on one side, and the two differ behind the answer.
+    Who gives it: the start (Spirv.first has control with no words), each run of a module (LEMMA run of lanes_control_zero.bend), each answer of the host (lanes_x2_both.bend).

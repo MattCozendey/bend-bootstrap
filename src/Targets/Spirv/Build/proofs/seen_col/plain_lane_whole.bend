@@ -104,7 +104,8 @@ def slid(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat
   +fr = Me0.far.app(rest, js, d, top, d, top, Sm.far.of(rest, d, top, d, top, Yo.shut.out(rest, o2, d, d, top, d, shut, K.le.refl(d), K.le.refl(d))), fj)
   +ex = Equal.trans(Nat, Nat.add(x, d), Nat.add(d, x), t, K.add.comm(x, d), K.le.sub(d, t, dt))
   (m3, (Ls0.slide.lane(own9, k, cz, x, t, d, m2, start, lim, Nt.Wd.adr{b}, t, top, full, end, next, g, y, q, us, placed, fs, found, end, pg, c, fd, te, dt, {==}, Sl.sub.le(t, d, dt), K.le.trans(t, top, end, tt, te), tt, sum, fuel,
-      Dl.slides.of(zs, x, d, t, top, m2, ns, Kp.app(rest, js), Gv9.four(own9, d, fd), dt, ft, fr, hz), Gv9.lane.out(own9, ks, o, hi, d, cz, out, sk9, od, K.le.trans(Nat.add(cz, d), top, hi, (%sum : Sp.Le(Nat.add(cz, d), _); K.le.mono(cz, d, t, dt)), K.le.trans(top, end, hi, te, eh)))),
+      Dl.slides.of(zs, x, d, t, top, m2, ns, Kp.app(rest, js), Gv9.four(own9, d, fd), dt, ft, fr, hz), K.le.trans(1n, d, t, K.le.trans(1n, 2n, d, {==}, Gv9.two(own9, d, fd)), dt),
+      Gv9.lane.out(own9, ks, o, hi, d, Nat.sub(top, d), out, sk9, od, (%Equal.sym(Nat, Nat.add(Nat.sub(top, d), d), top, Al0.span(d, top, K.le.trans(d, t, top, dt, tt))) : Sp.Le(_, hi); K.le.trans(top, end, hi, te, eh)))),
     (M.flat.low(m2, Ls.Shift.words(x, t, top, Hp.Mem.words(cz, m2, t)), d, fl, Gv9.two(own9, d, fd), f2),
       (Dl.slid.list(xs, zs, x, d, t, top, m2, ns, Kp.app(rest, js), Gv9.four(own9, d, fd), ex, ft, fr, hz, sum, hx, nz), (Dl.slid.list(zs, zs, x, d, t, top, m2, ns, Kp.app(rest, js), Gv9.four(own9, d, fd), ex, ft, fr, hz, sum, hz, K.le.refl(cz)),
         (Me0.keeps.all(ks, m2, m3, Dl.slid.keeps(cz, x, d, t, top, m2, ks, Gv9.four(own9, d, fd), dt, sum, fk)), Dl.slid.went(xs, zs, x, d, t, top, m2, ns, Kp.app(rest, js), Gv9.four(own9, d, fd), ex, ft, fr, hz, sum, hx, nz)))))))

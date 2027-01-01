@@ -38,6 +38,8 @@ import ../../Machine/proofs/host/fine.bend as Hf
 import ../../Machine/proofs/host/fresh.bend as Fr
 import ../../Machine/proofs/host/may.bend as May
 import ../../Machine/proofs/host/settle.bend as Se
+import ../../Model/proofs/up.bend as Up
+import ./lanes_control_zero.bend as Ze
 import ./lanes_state.bend as S
 import ./lanes_boots_host.bend as Bh
 import ./lanes_wait_starts.bend as Wt
@@ -235,6 +237,14 @@ def left(+b: Bool, +w: Mm.Buffers, +w2: Mm.Buffers, +u: Mm.Buffers, +size: Nat, 
     case (+c, (+s, (+r, (+wd, (_, (_, (_, (_, (+hw, +k))))))))):
       left.if(Wa.Is.asking(s, r, wd, U32.add(c, 1)), b, w2, u, size, ts, wd, hw, e => wide.if(U32.is_eq(wd, 0), s, r, wd, U32.add(c, 1), {==}, e), nm, k)
 
+# what the host writes for the next dispatch is before the end of control
+def ready(+size: Nat, +m: Mm.Buffers, +n: Nat, +rm: Wa.Room(size), +es: {W.Size(Md.Ready(m, n), 0) == Some{Gr.U(size)} : MU()}, z: Ze.Zeros(m)) -> Ze.Zeros(Md.Ready(m, n)):
+  +m1 = {Sv.Spirv.with_control(m, 0, 0) : Mm.Buffers}
+  +e1 = {Equal.trans(MU(), W.Size(m1, 0), W.Size(Md.Ready(m, n), 0), Some{Gr.U(size)}, Equal.sym(MU(), W.Size(Md.Ready(m, n), 0), W.Size(m1, 0), Fr.size(m1, 2, U32.from_nat(n))), es) : {W.Size(m1, 0) == Some{Gr.U(size)} : MU()}}
+  +e0 = {Equal.trans(MU(), W.Size(m, 0), W.Size(m1, 0), Some{Gr.U(size)}, Equal.sym(MU(), W.Size(m1, 0), W.Size(m, 0), Fr.size(m, 0, 0)), e1) : {W.Size(m, 0) == Some{Gr.U(size)} : MU()}}
+  Ze.write(m1, 0, 2, U32.from_nat(n), Md.Ready(m, n), Wh.puts(m1, 2, U32.from_nat(n), Wa.room.in(m1, 2n, size, rm, e1, {==}, {==}, {==})),
+    Ze.write(m, 0, 0, 0, m1, Wh.puts(m, 0, 0, Wa.room.in(m, 0n, size, rm, e0, {==}, {==}, {==})), z))
+
 # nobody writes the code
 def coded(+z: X.Fixed, +m: Mm.Buffers, +t: Nat, +ws: List<&2, U32>, +u: Mm.Buffers, +run: Oe.EndsIn(m, t, ws, u), +h: X.Coded(z, m)) -> X.Coded(z, u):
   +m1 = {Sv.Spirv.with_control(m, 0, 0) : Mm.Buffers}
@@ -262,26 +272,27 @@ def came(+c: Maybe<&2, Nat>, +n: Nat, +hs: X.Hops(), +z: X.Fixed, +xs: X.Bs(), +
     case Tuple{+en, +way}:
       Tuple{en, Tuple{way, Tuple{one, run}}}
 
-def goes.on(+z: X.Fixed, +fine: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +xs: X.Bs(), +qs: X.Bs(), +bs: Mm.Buffers, +b: Bool, +c: Maybe<&2, Nat>, +n: Nat, +hs: X.Hops(), +m: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, +zero: S.Control.is(Buf(bs, ts), 1, 0), +cd: X.Coded(z, m), +cm: X.Came(True{}, c, n, hs, z, xs, qs, m), +run: Oe.EndsIn(m, Turns(ts), ws, u),
-  +size: Nat, +rm: Wa.Room(size), +a: Bool, +st: Wa.Start(Buf(bs, ts), Md.Ready(m, Turns(ts)), size, a), +sd: X.Word.said(a, b, Buf(bs, ts)), +one: {Sv.Spirv.control(m, 1) == 0 : U32}, +go: Gone(c, X.Way.steps(hs), 1n+Oe.Long(m, Turns(ts)), n), +fi: Sc.Yes(Wa.Touches.are_fine(Wa.Touched(1n+Turns(ts), Md.Ready(m, Turns(ts))), Wa.Asks())),
+def goes.on(+z: X.Fixed, +fine: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +xs: X.Bs(), +qs: X.Bs(), +bs: Mm.Buffers, +b: Bool, +c: Maybe<&2, Nat>, +n: Nat, +hs: X.Hops(), +m: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, +zero: S.Control.is(Buf(bs, ts), 1, 0), +cd: X.Coded(z, m), +cm: X.Came(True{}, c, n, hs, z, xs, qs, m), +run: Oe.EndsIn(m, Turns(ts), ws, u), +zb: Ze.Zeros(Buf(bs, ts)), +zm: Ze.Zeros(m),
+  +size: Nat, +rm: Wa.Room(size), +pg: Up.Paged(Gr.U(size)), +a: Bool, +st: Wa.Start(Buf(bs, ts), Md.Ready(m, Turns(ts)), size, a), +sd: X.Word.said(a, b, Buf(bs, ts)), +one: {Sv.Spirv.control(m, 1) == 0 : U32}, +go: Gone(c, X.Way.steps(hs), 1n+Oe.Long(m, Turns(ts)), n), +fi: Sc.Yes(Wa.Touches.are_fine(Wa.Touched(1n+Turns(ts), Md.Ready(m, Turns(ts))), Wa.Asks())),
   h: Sigma<&2, &2, Mm.Buffers, w2 => K.P2({Ss.Shader.run(G.Wait.shader(), 1n+Turns(ts), 0, Buf(bs, ts)) == Some{Me.St{ws, w2}} : Maybe<&2, Me.St>}, Wa.Ends(Buf(bs, ts), w2, u, size, Wa.Touched(1n+Turns(ts), Md.Ready(m, Turns(ts)))))>) -> Left(z, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u):
   match h:
     case (+w2, (+e, +en)):
       +t = {Turns(ts) : Nat}
       +nm = {names(a, b, Buf(bs, ts), w2, zero, sd, Ww.word(1n+t, Buf(bs, ts), Md.Ready(m, t), size, a, ws, u, w2, rm, st, fi, run, e)) : Names(b, w2)}
       +es = {K.p2.fst({W.Size(Buf(bs, ts), 0) == Some{Gr.U(size)} : MU()}, {W.Size(Md.Ready(m, t), 0) == Some{Gr.U(size)} : MU()}, sizes(a, Buf(bs, ts), Md.Ready(m, t), size, st)) : {W.Size(Buf(bs, ts), 0) == Some{Gr.U(size)} : MU()}}
-      left.flat(z, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u, w2, Tuple{size, Tuple{rm, left(b, Buf(bs, ts), w2, u, size, Wa.Touched(1n+t, Md.Ready(m, t)), nm, en)}}, coded(z, m, t, ws, u, run, cd), came(c, n, hs, z, xs, qs, m, t, ws, u, one, run, cm), go,
+      +em = {K.p2.snd({W.Size(Buf(bs, ts), 0) == Some{Gr.U(size)} : MU()}, {W.Size(Md.Ready(m, t), 0) == Some{Gr.U(size)} : MU()}, sizes(a, Buf(bs, ts), Md.Ready(m, t), size, st)) : {W.Size(Md.Ready(m, t), 0) == Some{Gr.U(size)} : MU()}}
+      left.flat(z, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u, w2, Tuple{Tuple{Ze.run(G.Wait.shader(), 1n+t, 0, Buf(bs, ts), Me.St{ws, w2}, e, zb), Ze.run(Ma.Machine.shader(), 1n+t, 0, Md.Ready(m, t), Me.St{ws, u}, run, ready(size, m, t, rm, em, zm))}, Tuple{size, Tuple{Tuple{rm, pg}, left(b, Buf(bs, ts), w2, u, size, Wa.Touched(1n+t, Md.Ready(m, t)), nm, en)}}}, coded(z, m, t, ws, u, run, cd), came(c, n, hs, z, xs, qs, m, t, ws, u, one, run, cm), go,
         flat(z, order, ts, gs, xs, qs, bs, w2, Xw.served(z, order, ts, gs, xs, qs, bs, size, 1n+t, ws, w2, fine, rm, es, zero, K.le.refl(1n+t), e)))
 
-def goes.of(+z: X.Fixed, +fine: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +xs: X.Bs(), +qs: X.Bs(), +bs: Mm.Buffers, +b: Bool, +c: Maybe<&2, Nat>, +n: Nat, +hs: X.Hops(), +m: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, +zero: S.Control.is(Buf(bs, ts), 1, 0), +cd: X.Coded(z, m), +cm: X.Came(True{}, c, n, hs, z, xs, qs, m), +run: Oe.EndsIn(m, Turns(ts), ws, u),
-  +size: Nat, +rm: Wa.Room(size), +a: Bool, +st: Wa.Start(Buf(bs, ts), Md.Ready(m, Turns(ts)), size, a), +sd: X.Word.said(a, b, Buf(bs, ts)), al: Alone(c, X.Way.steps(hs), n, m, Turns(ts), ws, u)) -> Left(z, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u):
+def goes.of(+z: X.Fixed, +fine: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +xs: X.Bs(), +qs: X.Bs(), +bs: Mm.Buffers, +b: Bool, +c: Maybe<&2, Nat>, +n: Nat, +hs: X.Hops(), +m: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, +zero: S.Control.is(Buf(bs, ts), 1, 0), +cd: X.Coded(z, m), +cm: X.Came(True{}, c, n, hs, z, xs, qs, m), +run: Oe.EndsIn(m, Turns(ts), ws, u), +zb: Ze.Zeros(Buf(bs, ts)), +zm: Ze.Zeros(m),
+  +size: Nat, +rm: Wa.Room(size), +pg: Up.Paged(Gr.U(size)), +a: Bool, +st: Wa.Start(Buf(bs, ts), Md.Ready(m, Turns(ts)), size, a), +sd: X.Word.said(a, b, Buf(bs, ts)), al: Alone(c, X.Way.steps(hs), n, m, Turns(ts), ws, u)) -> Left(z, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u):
   match al:
     case (+one, (+go, +fi)):
-      goes.on(z, fine, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u, zero, cd, cm, run, size, rm, a, st, sd, one, go, fi, Wa.wait(1n+Turns(ts), Buf(bs, ts), Md.Ready(m, Turns(ts)), size, a, ws, u, K.p2.fst(Sc.Yes(N.fits(Nu.n30(), size)), {Nat.is_le(64n, size) == True{} : Bool}, rm), K.p2.snd(Sc.Yes(N.fits(Nu.n30(), size)), {Nat.is_le(64n, size) == True{} : Bool}, rm), st, fi, run))
+      goes.on(z, fine, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u, zero, cd, cm, run, zb, zm, size, rm, pg, a, st, sd, one, go, fi, Wa.wait(1n+Turns(ts), Buf(bs, ts), Md.Ready(m, Turns(ts)), size, a, ws, u, K.p2.fst(Sc.Yes(N.fits(Nu.n30(), size)), {Nat.is_le(64n, size) == True{} : Bool}, rm), K.p2.snd(Sc.Yes(N.fits(Nu.n30(), size)), {Nat.is_le(64n, size) == True{} : Bool}, rm), st, fi, run))
 
 # LEMMA
 def goes(+z: X.Fixed, +fine: X.Fixed.fine(z), +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +xs: X.Bs(), +qs: X.Bs(), +bs: Mm.Buffers, +b: Bool, +c: Maybe<&2, Nat>, +n: Nat, +hs: X.Hops(), +m: Mm.Buffers, +ws: List<&2, U32>, +u: Mm.Buffers, +zero: S.Control.is(Buf(bs, ts), 1, 0), +cd: X.Coded(z, m), +cm: X.Came(True{}, c, n, hs, z, xs, qs, m), +run: Oe.EndsIn(m, Turns(ts), ws, u),
   lk: X.One.like(True{}, b, Buf(bs, ts), m), rest: X.Rest.one(True{}, c, X.Less(X.Way.steps(hs), n), z, xs, qs, m)) -> Left(z, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u):
   match lk:
-    case Tuple{+size, Tuple{+rm, Tuple{+n0, Tuple{+a, Tuple{+st, +sd}}}}}:
-      goes.of(z, fine, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u, zero, cd, cm, run, size, rm, a, start(size, rm, a, bs, ts, m, n0, st), sd, alone(c, X.Way.steps(hs), n, m, Turns(ts), ws, u, z, xs, qs, run, rest))
+    case Tuple{Tuple{+zb, +zm}, Tuple{+size, Tuple{Tuple{+rm, +pg}, Tuple{+n0, Tuple{+a, Tuple{+st, +sd}}}}}}:
+      goes.of(z, fine, order, ts, gs, xs, qs, bs, b, c, n, hs, m, ws, u, zero, cd, cm, run, zb, zm, size, rm, pg, a, start(size, rm, a, bs, ts, m, n0, st), sd, alone(c, X.Way.steps(hs), n, m, Turns(ts), ws, u, z, xs, qs, run, rest))

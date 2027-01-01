@@ -35,6 +35,7 @@ import ./lanes_first_rest.bend as Fr
 import ./lanes_first_turn.bend as Ft
 import ./lanes_solo.bend as So
 import ./lanes_solo_host.bend as Sh
+import ../../Machine/proofs/code_kept.bend as Ckd
 
 def Mst() -> Data:
   Maybe<&2, Me.St>
@@ -49,9 +50,26 @@ def Turn(+vs: B.Vars(), +u: Mm.Buffers) -> Mst():
 def Asked(+q: U32) -> Bool:
   Bool.not(U32.is_eq(q, 0))
 
-# what stays: the words behind the machine, and how long each buffer is
+# no turn makes a buffer longer, and none writes the program
+def Like(+u: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And({Mz.Sizes(w) == Mz.Sizes(u) : Tr.Tree<U32>}, {Mm.Buffers.at(w, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})
+
+def like.then(+u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, a: Like(u, v), b: Like(v, w)) -> Like(u, w):
+  (a1, a2) = a
+  (b1, b2) = b
+  (Equal.trans(Tr.Tree<U32>, Mz.Sizes(w), Mz.Sizes(v), Mz.Sizes(u), b1, a1), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), b2, a2))
+
+def like.sizes(+u: Mm.Buffers, +w: Mm.Buffers, h: Like(u, w)) -> {Mz.Sizes(w) == Mz.Sizes(u) : Tr.Tree<U32>}:
+  (e, _) = h
+  e
+
+def like.code(+u: Mm.Buffers, +w: Mm.Buffers, h: Like(u, w)) -> {Mm.Buffers.at(w, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>}:
+  (_, e) = h
+  e
+
+# what stays: the words behind the machine, how long each buffer is, and the program
 def Same(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), {Mz.Sizes(w) == Mz.Sizes(u) : Tr.Tree<U32>})
+  Gc.And(S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)), Like(u, w))
 
 # and what all buffers cs2 are after the run, when they were cs: w is the view of the first lane
 def Held(+two: Nat, +cs: Mm.Buffers, +cs2: Mm.Buffers, +w: Mm.Buffers) -> Data:
@@ -88,15 +106,18 @@ def loop.stop(m: Nat, +vs: B.Vars(), +u: Mm.Buffers, r: S.Vars.has(vs, Ma.Run(),
       {==}
 
 def same.refl(+two: Nat, +u: Mm.Buffers) -> Same(two, u, u):
-  (Bh.both(128n, u, 0, Sl.Slice.links(two)), {==})
+  (Bh.both(128n, u, 0, Sl.Slice.links(two)), ({==}, {==}))
 
 def same.then(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, a: Same(two, u, v), b: Same(two, v, w)) -> Same(two, u, w):
   (a1, a2) = a
   (b1, b2) = b
-  (Bh.both.trans(128n, u, v, w, Sl.Slice.links(two), a1, b1), Equal.trans(Tr.Tree<U32>, Mz.Sizes(w), Mz.Sizes(v), Mz.Sizes(u), b2, a2))
+  (Bh.both.trans(128n, u, v, w, Sl.Slice.links(two), a1, b1), like.then(u, v, w, a2, b2))
+
+def like.turn(+vs: B.Vars(), +u: Mm.Buffers, +ws: B.Vars(), +w: Mm.Buffers, +e: {Turn(vs, u) == Some{Me.St{ws, w}} : Mst()}) -> Like(u, w):
+  (Tt.sizes(Ma.Turn(), 0, 0, 0, vs, u, Mz.Sizes(u), Me.St{ws, w}, e, {==}), Ckd.code(Ma.Turn(), 0, 0, 0, vs, u, 3, Me.St{ws, w}, {==}, e))
 
 def same.turn(+two: Nat, +vs: B.Vars(), +u: Mm.Buffers, +ws: B.Vars(), +w: Mm.Buffers, e: {Turn(vs, u) == Some{Me.St{ws, w}} : Mst()}, b: S.Words.both(128n, u, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two))) -> Same(two, u, w):
-  (b, Tt.sizes(Ma.Turn(), 0, 0, 0, vs, u, Mz.Sizes(u), Me.St{ws, w}, e, {==}))
+  (b, like.turn(vs, u, ws, w, e))
 
 # One turn less
 # -------------

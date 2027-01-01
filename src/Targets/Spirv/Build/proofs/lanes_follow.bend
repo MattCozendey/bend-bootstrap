@@ -136,14 +136,18 @@ def Words.like(n: Nat, +asked: Bool, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffer
     case 1n++p:
       Gc.And(Gc.Alt({Free(Gr.U(p), asked, waits) == True{} : Bool}, Word.same(m, v, Gr.U(p))), Words.like(p, asked, waits, m, v))
 
+# behind a question for pages no turn of the model may read the word that counts them, until the program writes it (Stale of ../../Machine/proofs/host/sure.bend)
+def Untold(+m: Mm.Buffers, +i: U32) -> Data:
+  S.Control.is(m, i, 65536)
+
 # With a host, the lane has no fewer pages of the memory than the model. Its word 34 is the one of the model, or a number of pages between the two: so a program that finds the number of its pages in the model finds that of the lane
 # after the model gave as many. While the lane asks for more, the word is not said: the answer comes before a turn that reads it. The arrays have as many pages in both, and the word 38 of the lane says how many, or it is the one of the
-# model. Without a host both words are the same
+# model, or no turn of the model may read it (Untold). Without a host both words are the same
 def Pages.like(host: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
   match host:
     case True{}:
-      Gc.And(Gc.And(Size.same(m, v, 2), Gc.Alt(Word.same(m, v, 38), Hp.Ex(U32, x => Gc.And(Pages(v, 2, x), S.Control.is(v, 38, x))))), Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And({U32.is_le(p, q) == True{} : Bool}, Gc.And(Gc.And(Pages(m, 1, p), Pages(v, 1, q)),
-        Gc.Alt(Word.same(m, v, 34), Gc.Alt(Wants(v), Hp.Ex(U32, z => Gc.And(S.Control.is(v, 34, z), Gc.And({U32.is_le(p, z) == True{} : Bool}, {U32.is_le(z, q) == True{} : Bool}))))))))))
+      Gc.And(Gc.And(Size.same(m, v, 2), Gc.Alt(Word.same(m, v, 38), Gc.Alt(Hp.Ex(U32, x => Gc.And(Pages(v, 2, x), S.Control.is(v, 38, x))), Untold(m, 38)))), Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And({U32.is_le(p, q) == True{} : Bool}, Gc.And(Gc.And(Pages(m, 1, p), Pages(v, 1, q)),
+        Gc.Alt(Word.same(m, v, 34), Gc.Alt(Wants(v), Gc.Alt(Hp.Ex(U32, z => Gc.And(S.Control.is(v, 34, z), Gc.And({U32.is_le(p, z) == True{} : Bool}, {U32.is_le(z, q) == True{} : Bool}))), Untold(m, 34)))))))))
     case False{}:
       Gc.And(Word.same(m, v, 34), Word.same(m, v, 38))
 
