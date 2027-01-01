@@ -179,7 +179,7 @@ def loaded(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: N
 # The question fits the program: it goes, as there is work for an offer
 # ---------------------------------------------------------------------
 
-def goes(+u: Mm.Buffers, +w: Mm.Buffers, e: Raw(u, w, 0), h: N.Goes(u)) -> N.Goes(w):
+def goes(-p: Data, +u: Mm.Buffers, +w: Mm.Buffers, e: Raw(u, w, 0), h: N.Goes(p, u)) -> N.Goes(p, w):
   match h:
     case Tuple{+q, Tuple{c, a}}:
       (q, (raw(u, w, 0, q, e, c), a))
@@ -213,20 +213,20 @@ def two.not(-P: Type, +t: S.Task, +w: S.Task, +xs: List<&2, S.Task>, +ys: List<&
 def Rest(t: N.Turn, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +wd}:
-      Gc.And(Gc.And(L.Either.lane(l, L.Question.open(bs, N.Prog.two(g)), N.Question.now(bs, N.Prog.two(g))), N.Goes(bs)), Gc.And(L.Either.lane(l, Unit, N.Lane.link(bs, N.Prog.two(g), l, G.At.epoch(), e)), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, wd}, bs))))
+      Gc.And(Gc.And(L.Either.lane(l, L.Question.open(bs, N.Prog.two(g)), N.Question.now(bs, N.Prog.two(g))), N.Goes(N.Stuck(g, s), bs)), Gc.And(L.Either.lane(l, Unit, N.Lane.link(bs, N.Prog.two(g), l, G.At.epoch(), e)), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, wd}, bs))))
 
 def rest(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +cs: S.Cells, +rs: Re.Recs(), +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +k: Wrote(l, g, cs, rs, ks, u, w), +z: Many(l, N.Prog.two(g), u), h: Rest(N.Turn{g, q, s, r, e, wd}, l, w0, u)) -> Rest(N.Turn{g, q, s, r, e, wd}, l, w0, w):
   match h:
     case Tuple{Tuple{a, f}, Tuple{b, Tuple{c, d}}}:
-      ((question(l, g, cs, rs, ks, u, w, k, z, a), goes(u, w, zero(N.Prog.two(g), u, w, kept(l, g, cs, rs, ks, u, w, k)), f)), (epoch(l, g, cs, rs, ks, u, w, e, k, b), (c, loaded(g, q, s, r, e, wd, l, cs, rs, ks, u, w, k, d))))
+      ((question(l, g, cs, rs, ks, u, w, k, z, a), goes(N.Stuck(g, s), u, w, zero(N.Prog.two(g), u, w, kept(l, g, cs, rs, ks, u, w, k)), f)), (epoch(l, g, cs, rs, ks, u, w, e, k, b), (c, loaded(g, q, s, r, e, wd, l, cs, rs, ks, u, w, k, d))))
 
 # fit of the state before
-def fit(+t: S.Task, +xs: List<&2, S.Task>, +w: S.Task, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, h: N.Asks.fit(S.All{Con{t, List.append(&2, S.Task, xs, Con{w, ys})}, ss, ck}, u)) -> N.Goes(u):
+def fit(-p: Data, +two: Nat, +t: S.Task, +xs: List<&2, S.Task>, +w: S.Task, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, h: N.Asks.fit(p, two, S.All{Con{t, List.append(&2, S.Task, xs, Con{w, ys})}, ss, ck}, u)) -> N.Goes(p, u):
   match h:
     case Inl{a}:
       a
-    case Inr{Tuple{+v, e}}:
-      two.not(N.Goes(u), t, w, xs, ys, ss, ck, Ss.Call.done{v}, e)
+    case Inr{Tuple{Tuple{+v, e}, _}}:
+      two.not(N.Goes(p, u), t, w, xs, ys, ss, ck, Ss.Call.done{v}, e)
 
 # The sizes, the program and the turns
 # ------------------------------------
@@ -247,9 +247,9 @@ def sized(+l: Nat, +g: N.Prog, +cs: S.Cells, +rs: Re.Recs(), +ks: List<&2, U32>,
 def Asked(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +wd}:
-      Gc.And(Gc.And(L.Either.lane(l, L.Question.open(bs, N.Prog.two(g)), N.Question.now(bs, N.Prog.two(g))), N.Asks.fit(a, bs)), Gc.And(L.Either.lane(l, Unit, N.Lane.link(bs, N.Prog.two(g), l, G.At.epoch(), e)), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, wd}, bs))))
+      Gc.And(Gc.And(L.Either.lane(l, L.Question.open(bs, N.Prog.two(g)), N.Question.now(bs, N.Prog.two(g))), N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, bs)), Gc.And(L.Either.lane(l, Unit, N.Lane.link(bs, N.Prog.two(g), l, G.At.epoch(), e)), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, wd}, bs))))
 
 def asked(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +t: S.Task, +xs: List<&2, S.Task>, +w: S.Task, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, h: Asked(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{Con{t, List.append(&2, S.Task, xs, Con{w, ys})}, ss, ck}, u)) -> Rest(N.Turn{g, q, s, r, e, wd}, l, w0, u):
   match h:
     case Tuple{Tuple{a, f}, b}:
-      ((a, fit(t, xs, w, ys, ss, ck, u, f)), b)
+      ((a, fit(N.Stuck(g, s), N.Prog.two(g), t, xs, w, ys, ss, ck, u, f)), b)

@@ -75,19 +75,19 @@ def not.over(+a: S.All, -X: Type, k: Hp.Ex(Nat, n => {Sole(a) == 1n+n : Nat}), h
     case Tuple{+n, +e} Tuple{+v, +f}:
       K.zero.succ(X, n, Equal.trans(Nat, 0n, Sole(a), 1n+n, Equal.sym(Nat, Sole(a), 0n, Equal.cong(S.All, Nat, z => Sole(z), a, N.Alone(Ss.Call.done{v}, None{}), f)), e))
 
-def fits(l: Nat, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +b: S.All, +u: Mm.Buffers, +w: Mm.Buffers, z: Rs.Zero(l, u, w), h: N.Asks.fit(Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u)) -> N.Asks.fit(b, u):
+def fits(-p: Data, +two: Nat, l: Nat, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +b: S.All, +u: Mm.Buffers, +w: Mm.Buffers, z: Rs.Zero(l, u, w), h: N.Asks.fit(p, two, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u)) -> N.Asks.fit(p, two, b, u):
   match l z h:
     case 0n Tuple{z, _} _:
       Inl{(0, (z, Inl{{==}}))}
     case 1n+_ _ Inl{x}:
       Inl{x}
-    case 1n++j _ Inr{x}:
-      not.over(Nc.With(xs, Nc.Runs(1n+j, own, c, es), ys, sd, ck), N.Asks.fit(b, u), sole(j, xs, own, c, es, ys, sd, ck), x)
+    case 1n++j _ Inr{Tuple{x, _}}:
+      not.over(Nc.With(xs, Nc.Runs(1n+j, own, c, es), ys, sd, ck), N.Asks.fit(p, two, b, u), sole(j, xs, own, c, es, ys, sd, ck), x)
 
 def told(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +b: S.All, +u: Mm.Buffers, +w: Mm.Buffers, z: Rs.Zero(l, u, w), h: Rs.Rest(N.Turn{g, q, s, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u)) -> Rs.Rest(N.Turn{g, q, s, r, e0, wd}, l, w0, b, u):
   match h:
     case Tuple{Tuple{a, f}, k}:
-      ((a, fits(l, xs, ys, sd, ck, own, c, es, b, u, w, z, f)), k)
+      ((a, fits(N.Stuck(g, s), N.Prog.two(g), l, xs, ys, sd, ck, own, c, es, b, u, w, z, f)), k)
 
 def wrote(+g: N.Prog, +ps: H.Spots(), +r: U32, +wd: Nat, +l: Nat, +w0: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, bd: Of.Bound(g, r, wd, l, w0, u), sy: Jl.Stays(g, l, ps, cs, u, w)) -> Rs.Wrote(g, l, cs, Nil{}, u, w):
   match bd sy:

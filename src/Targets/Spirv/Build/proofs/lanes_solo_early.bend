@@ -16,6 +16,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Tr
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/touched_there.bend as Tt
@@ -50,7 +51,7 @@ def Begins(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Sa
 
 # the call is here, or some steps ago
 def Came(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +m: Nat, +vs: B.Vars(), +cs: Mm.Buffers) -> Type:
-  Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, cs2 => Sigma<U32, i => Sigma<Nat, n => Gc.And(Goes(g, m, vs, cs, ws, y, cs2, i, n), Gc.And(So.Early.count(cs2), Gc.And({o == B.Says.has{} : B.Says}, S.Placed(y)))) & B.Came(True{}, g, fx, s, y, cs2)>>>>>
+  Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, cs2 => Sigma<U32, i => Sigma<Nat, n => Gc.And(Goes(g, m, vs, cs, ws, y, cs2, i, n), Gc.And(So.Early.count(cs2), Gc.And({o == B.Says.has{} : B.Says}, Gc.And(S.Placed(y), S.Control.is(cs2, G.Wait.wide(), 0))))) & So.Early.came(g, fx, s, y, cs2)>>>>>
 
 def After(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +m: Nat, +vs: B.Vars(), +cs: Mm.Buffers) -> Type:
   Either<Halted(k, d, g, fx, s, o, xs, m, vs, cs), Either<Begins(k, d, g, fx, s, o, xs, m, vs, cs), Came(g, fx, s, o, m, vs, cs)>>
@@ -139,11 +140,11 @@ def turn(m: Nat, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o
 def At(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +q: Nat, +o: B.Says) -> Type:
   So.Early.at(Later(p, d, g, fx, s), d, g, fx, s, xs, z, u, q, o)
 
-def at(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +m: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +cs: Mm.Buffers, +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), +st: S.Control.is(cs, 0, 0), +sz: Sized(cs), c: So.Early.count(cs), pl: S.Placed(z), go: Rest(p, d, g, fx, s, o, xs),
+def at(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +m: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +cs: Mm.Buffers, +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), +st: S.Control.is(cs, 0, 0), +sz: Sized(cs), c: So.Early.count(cs), pl: S.Placed(z), wd: S.Control.is(cs, G.Wait.wide(), 0), go: Rest(p, d, g, fx, s, o, xs),
   h: At(p, d, g, fx, s, xs, z, cs, 0n, o)) -> After(1n+p, d, g, fx, s, o, xs, m, vs, cs):
   match o go h:
     case B.Says.has{} _ Inl{a}:
-      Inr{Inr{(vs, (z, (cs, (i, (m, ((({==}, ((runs, le), (same.refl(N.Prog.two(g), cs, sz), st))), (c, ({==}, pl))), a))))))}}
+      Inr{Inr{(vs, (z, (cs, (i, (m, ((({==}, ((runs, le), (same.refl(N.Prog.two(g), cs, sz), st))), (c, ({==}, (pl, wd)))), a))))))}}
     case B.Says.has{} f Inr{t}:
       turn(m, p, d, g, fx, s, B.Says.has{}, xs, i, vs, z, cs, le, runs, sz, f, t)
     case B.Says.wants{} f t:
@@ -162,6 +163,6 @@ def turns(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says
       Bh.never(After(0n, d, g, fx, s, o, xs, m, vs, cs), no)
     case 1n++p Inl{b}:
       way(1n+p, d, g, fx, s, o, xs, m, i, vs, z, cs, keep, le, runs, st, kept, sz, b)
-    case 1n++p Inr{Tuple{Tuple{_, pl}, f}}:
-      at(o, p, d, g, fx, s, xs, m, i, vs, z, cs, le, runs, st, sz, c, pl, +m2 => +i2 => +us => +y => +ds => +keep2 => +l2 => +r2 => +s2 => +k2 => c2 => +z2 => x2 => turns(p, d, g, fx, s, o, xs, m2, i2, us, y, ds, keep2, l2, r2, s2, k2, c2, z2, x2),
+    case 1n++p Inr{Tuple{Tuple{+wd, pl}, f}}:
+      at(o, p, d, g, fx, s, xs, m, i, vs, z, cs, le, runs, st, sz, c, pl, wd, +m2 => +i2 => +us => +y => +ds => +keep2 => +l2 => +r2 => +s2 => +k2 => c2 => +z2 => x2 => turns(p, d, g, fx, s, o, xs, m2, i2, us, y, ds, keep2, l2, r2, s2, k2, c2, z2, x2),
         (%Tn.status(cs, st) : At(p, d, g, fx, s, xs, z, cs, _, o); f(cs)(Sh.near.refl(keep, N.Prog.two(g), cs, kept))))

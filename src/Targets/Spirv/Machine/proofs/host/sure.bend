@@ -219,11 +219,26 @@ def Idle(gives: Bool, c: M.Cfg) -> M.Cfg:
     case False{}:
       c
 
+# the word that counts the pages of the buffer a: 34 for the memory, 38 for the arrays
+def Count(+a: U32) -> U32:
+  Bool.pick(U32, U32.is_eq(a, 1), 34, 38)
+
+# Behind a question for pages nobody knows the word that counts them, until the program writes it: in the first module it is the old number, and with many lanes Owner.start of ../../group.bend puts the new one there. So here it is
+# a number that no buffer has, and no turn may read it (Told, Counted). Only with the host of many lanes
+def Stale(gives: Bool, c: M.Cfg) -> M.Cfg:
+  match gives c:
+    case True{} M.Cfg.on{vs, +m, b, r}:
+      M.Cfg.on{vs, Sv.Spirv.with_control(m, Count(Sv.Spirv.control(m, 3)), 65536), b, r}
+    case _ c0:
+      c0
+
 # st: what the machine asked. c: what the host did
 def After(st: U32, c: M.Cfg, +most: U32) -> M.Cfg:
   match st:
     case 0:
       Idle(M.Shared(most), c)
+    case 4:
+      Stale(M.Gives(most), c)
     case _:
       c
 
