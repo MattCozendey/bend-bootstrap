@@ -11,6 +11,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
@@ -21,11 +22,10 @@ import ../../Machine/proofs/writes.bend as W
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_lane.bend as L
-import ./lanes_rest_ahead.bend as Ahe
-import ../../../../Compiler/Runtime/impl.bend as Rt
 import ./lanes_all.bend as Tl
 import ./lanes_ground.bend as E
 import ./lanes_next_call.bend as Nc
+import ./lanes_rest_ahead.bend as Ahe
 import ./lanes_rest.bend as Re
 import ./lanes_rest_all.bend as Al
 import ./lanes_rest_real.bend as Rr
@@ -87,6 +87,11 @@ def count(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: N
     case Tuple{_, Tuple{_, Tuple{_, lo}}}:
       counted(g, q, s, r, e, wd, u, lo)
 
+def old(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, h: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, u)) -> Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, lo}}}:
+      Ahe.loaded(g, q, s, r, e, wd, u, lo)
+
 def space(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +u: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, h: Lc.Start.now(g, ep, said, cs, u, l, own, e, es)) -> Hp.Ex(S.Space, s => {S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}):
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+s, Tuple{e1, _}}}}}}}:
@@ -106,8 +111,8 @@ def body.once(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, 
     case Tuple{o, _}:
       Jo.once.of(Some{i}, g, q, s, r, e, wd, 1n+l, a, N.All.tasks(a), cs, u, p, k, c, o)
 
-def on.of(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +k0: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +lo: Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))),
-  +k: Le.Wrote(g, l, cs, li, u, w), +mv: Tt.Moved(N.Prog.two(g), l, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es), pa: Io.Parts(N.Turn{g, q, s, r, e, wd}, l, Tl.Tasks.at(xs, Nc.Runs(l, ow, cl, es), ys), S.Said.ids(sd), Some{i}, cs, u, m), +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), cs, u, m, p, k0, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), cs, u, m, p, k0, c)) ->
+def on.of(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +k0: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)),
+  +k: Le.Wrote(g, l, cs, li, u, w), +mv: Tt.Moved(N.Prog.two(g), l, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +lo: Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es), pa: Io.Parts(N.Turn{g, q, s, r, e, wd}, l, Tl.Tasks.at(xs, Nc.Runs(l, ow, cl, es), ys), S.Said.ids(sd), Some{i}, cs, u, m), +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), cs, u, m, p, k0, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), cs, u, m, p, k0, c)) ->
     Lc.On.with(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), w, cs):
   match pa:
     case Tuple{+ta, Tuple{+mb, +lm}}:
@@ -120,14 +125,14 @@ def on.of(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd:
       +f = {(k, (f1, (bu, (f2, f3)))) : On.Facts(g, l, a, cs, li, u, w)}
       +o1 = {body.once(i, g, q, s, r, e, wd, l, a, cs, u, m, p, k0, c, body) : S.All.once(a)}
       +o2 = {Tt.own(Some{i}, g, q, s, r, e, wd, l, xs, ys, sd, ck, ow, cl, es, cs, u, w, mv, mo, o1, ta) : Al.Tasks.own(Some{i}, ts, l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(sd), cs, w)}
-      On.on(i, g, q, s, r, e, wd, l, a, cs, li, u, w, w0, m, p, k0, c, hw, h0, hr, f, up(l, N.Prog.two(g), u, w, mv), lo, o2, body, rd)
+      On.on(i, g, q, s, r, e, wd, l, a, cs, li, u, w, w0, m, p, k0, c, hw, h0, hr, lo, f, up(l, N.Prog.two(g), u, w, mv), o2, body, rd)
 
-def on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +lo: Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))),
-  +k: Le.Wrote(g, l, cs, li, u, w), +mv: Tt.Moved(N.Prog.two(g), l, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es), h: Lc.On.with(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs)) ->
+def on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)),
+  +k: Le.Wrote(g, l, cs, li, u, w), +mv: Tt.Moved(N.Prog.two(g), l, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +lo: Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es), h: Lc.On.with(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs)) ->
     Lc.On.with(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), w, cs):
   match h:
     case Tuple{+m, Tuple{+p, Tuple{+k0, Tuple{+c, Tuple{+body, rd}}}}}:
-      on.of(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, m, p, k0, c, hw, h0, hr, lo, k, mv, mo, sa, Io.parts(Some{i}, g, q, s, r, e, wd, l, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), cs, u, m, p, k0, c, body), body, rd)
+      on.of(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, m, p, k0, c, hw, h0, hr, k, mv, mo, lo, sa, Io.parts(Some{i}, g, q, s, r, e, wd, l, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), cs, u, m, p, k0, c, body), body, rd)
 
 # Off
 # ---
@@ -163,11 +168,11 @@ def off(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: N
 def Either.of(+i: N.Far, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, +cs: S.Cells) -> Data:
   Gc.Alt(Lc.On.with(Some{i}, t, l, w0, a, u, cs), Lc.Off.with(Some{i}, t, l, w0, a, u, cs))
 
-def either(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +lo: Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))),
-  +k: Le.Wrote(g, l, cs, li, u, w), +mv: Tt.Moved(N.Prog.two(g), l, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es), h: Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs)) -> Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), w, cs):
+def either(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)),
+  +k: Le.Wrote(g, l, cs, li, u, w), +mv: Tt.Moved(N.Prog.two(g), l, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +lo: Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es), h: Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs)) -> Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), w, cs):
   match h:
     case Inl{x}:
-      Inl{on(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, lo, k, mv, mo, sa, x)}
+      Inl{on(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, k, mv, mo, lo, sa, x)}
     case Inr{x}:
       Inr{off(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, k, mv, sa, x)}
 
@@ -179,16 +184,12 @@ def place(g: N.Prog, +e: Ss.Call, +y: Me.St, +z: Me.St, +kf: {Me.At(U32, C.St.vs
 def close(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +b: S.All, +w: Mm.Buffers, +cs: S.Cells, re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, b, w), h: Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, b, w, cs)) -> L.Open.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, b, w):
   Jo.far(i, g, q, s, r, e, wd, l, w0, b, w, cs, re, h)
 
-def above(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers, h: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, u)) -> Gc.Le(1n, Rt.Layout.old(N.Prog.layout(g))):
-  (_, (_, (_, lo))) = h
-  Ahe.loaded(g, q, s, r, e, wd, u, lo)
-
 def join(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Ts(), +ys: Ts(), +sd: Said(), +ck: Check(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +kf: {Me.At(U32, C.St.vs(z), G.KF(), 0) == Me.At(U32, C.St.vs(y), G.KF(), 0) : Maybe<&2, U32>},
   +wr: Write(g, l, cs, li, u, w), +mo: Ms.Many(l, N.Prog.two(g), u), +re: Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u), h: Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), u, cs), pl: Lc.Place(g, cl, y), +sa: Lc.Start.now(g, e, S.Said.ids(sd), cs, u, l, ow, cl, es)) ->
     Lc.Opens(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck), w, z):
   (+k, +mv) = wr
   +a = {Nc.With(xs, Nc.Runs(l, ow, cl, es), ys, sd, ck) : S.All}
-  +kd = {either(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, above(g, q, s, r, e, wd, l, w0, a, u, re), k, mv, mo, sa, h) : Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs)}
+  +kd = {either(i, g, q, s, r, e, wd, l, w0, xs, ys, sd, ck, ow, cl, es, cs, li, u, w, hw, h0, hr, k, mv, mo, old(g, q, s, r, e, wd, l, w0, a, u, re), sa, h) : Either.of(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs)}
   +rr = {Rs.rest(g, q, s, r, e, wd, l, w0, a, cs, li, u, w, k, zero(l, g, cs, li, e, S.Said.ids(sd), u, w, ow, cl, es, wr, sa, count(g, q, s, r, e, wd, l, w0, a, u, re)), re) : Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, w)}
   (close(i, g, q, s, r, e, wd, l, w0, a, w, cs, rr, kd), (cs, (kd, (xs, (ys, (ow, (cl, (es, ({==}, (place(g, cl, y, z, kf, pl), St.now(g, e, S.Said.ids(sd), cs, u, w, l, ow, cl, es, mv, sa)))))))))))
 

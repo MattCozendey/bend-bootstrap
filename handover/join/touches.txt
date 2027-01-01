@@ -1,0 +1,43 @@
+THE TOUCHES OF A TURN: WHAT EACH KIND STILL GIVES (1 January)
+
+Stay.law needs that what a lane shows, notes and gets in its turn was its own before. L.Goes hides the cells, so it does not say this. The owner of a kind shows no touches. He gives Goes of Build/proofs/lanes_stay_kind.bend in the
+place of L.Goes: the same result, with the cells named. It asks two clauses more than L.Goes:
+  Turned   Cells.step and Gone.right of lanes_rest.bend, from the cells cs before the turn to those behind it. Nothing when a stop is before or behind it
+  Tasked   only when the lane works on: the tasks are the same, or its own task has entries that it had or whose record is apart from the notes before, or the lane took the task that waited for its value and was left
+
+WHERE TO PUT IT. The cells before are named already in the laws of the families, so only the result changes:
+  F1  Run.law of lanes_inside_step.bend (cells cs) and Halt.law (None): the second side of OneOf. The first side, Ran and Halted, stays: there the cells and the tasks stay, and `steps` gives both clauses
+  F2  Open.law of lanes_behind_ground.bend (cells cs)
+  F3  Kind.law of lanes_stay_kind.bend itself, or Open.law when the kind begins from a Ground
+LEMMA turn of lanes_stay_kind.bend: Kind.law(q) gives L.Turn.law(q). So one law for each kind, not two.
+
+KIND        FAMILY  OWNER    STATE OF Kind.law
+plain       F1      inside   open
+arrays      F1      inside   open
+bulk        F1      inside   open
+pushes      F1      inside   open
+inner       F1      inside   open
+calls       F2      joins    open
+notes       F2      joins    open
+pops        F2      joins    open
+joins       F2      joins    open (L.Turn.law from Lens, Comes, Count)
+skips       F2      joins    open
+gets        F2      joins    open
+adopts      F2      joins    open
+beside      F2      joins    open
+collected   F2      joins    open
+lates       F2      joins    open
+learns      F2      joins    open
+fails       F3      room     open (L.Turn.law from Room, Past)
+says        F3      room     open
+leaves      F3      room     open
+parks       F3      room     open
+returns     F3      room     open
+last        F3      room     open
+asks        F3      room     open
+again       F3      room     open
+halts       F3      room     open
+wants       F3      room     open
+shows       F3      room     open
+
+Not for the owners (agent ends): the ways of Decide, Back, Resume, Start and End with their cells, the touches of all passes, and that they are in the deal.

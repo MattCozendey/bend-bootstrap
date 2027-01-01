@@ -50,6 +50,7 @@ import ./lanes_still_loaded.bend as Ld
 import ./lanes_next_joined.bend as Jo
 import ./lanes_next_call.bend as Ne
 import ./lanes_stands_first.bend as Fi
+import ./lane_called.bend as Lc
 import ./lanes_stands_piece.bend as Pi
 import ./lanes_here_state.bend as He
 
@@ -150,14 +151,14 @@ def has(g: N.Prog, +x: Ss.Fix, +v: Mm.Buffers, +u: Mm.Buffers, +e: Same(v, u), h
 # The sizes
 # ---------
 
-def small(+p: U32, h: {U32.is_lt(p, 65536) == True{} : Bool}) -> Gc.Le(U32.to_nat(p), N.Pages.most()):
-  K.le.trans(U32.to_nat(p), 1n+U32.to_nat(p), U32.to_nat(65536), K.le.right(1n, U32.to_nat(p)), K.lt.le(U32.to_nat(p), U32.to_nat(65536), Q.lt.nat(p, 65536, h)))
+def small(+p: U32, h: {U32.is_lt(p, 65536) == True{} : Bool}) -> Gc.Le(U32.to_nat(p), N.Pages.all()):
+  Lc.q.most(U32.to_nat(p), Q.lt.nat(p, 65536, h))
 
-def pages.of(+q: Nat, +u: Mm.Buffers, +b: U32, +l: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, e: {W.Size(u, b) == Some{U32.mul(U32.from_nat(q), 16384)} : Mu()}) -> Hp.Ex(U32, p => Gc.And(Fo.Pages(u, b, p), Gc.Le(U32.to_nat(p), N.Pages.most()))):
+def pages.of(+q: Nat, +u: Mm.Buffers, +b: U32, +l: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, e: {W.Size(u, b) == Some{U32.mul(U32.from_nat(q), 16384)} : Mu()}) -> Hp.Ex(U32, p => Gc.And(Fo.Pages(u, b, p), Gc.Le(U32.to_nat(p), N.Pages.all()))):
   +s = Gw.page.small(q, l)
   (U32.from_nat(q), ((s, e), small(U32.from_nat(q), s)))
 
-def pages(+h: Bool, +u: Mm.Buffers, +b: U32, +i: Nat, +p: Nat, c: St.Counts(h, u, b, i, p)) -> Hp.Ex(U32, q => Gc.And(Fo.Pages(u, b, q), Gc.Le(U32.to_nat(q), N.Pages.most()))):
+def pages(+h: Bool, +u: Mm.Buffers, +b: U32, +i: Nat, +p: Nat, c: St.Counts(h, u, b, i, p)) -> Hp.Ex(U32, q => Gc.And(Fo.Pages(u, b, q), Gc.Le(U32.to_nat(q), N.Pages.all()))):
   (+q, (_, (l, (e, _)))) = c
   pages.of(q, u, b, l, e)
 
@@ -170,9 +171,9 @@ def arrays(+n: Lr.Nums, +u: Mm.Buffers, +m: Words(), s: S.Space, h: S.Arrays.at(
       (z, (pages(True{}, u, 1, 16n, p, d), pages(Lr.Nums.has_host(n), u, 2, Nm.n18(), Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())), c)))
 
 # LEMMA. v: the buffers of now, e: LEMMA back. The words 3, 4 and f come from Fits of the dispatch
-def first(+g: N.Prog, +x: Ss.Fix, +v: Mm.Buffers, +u: Mm.Buffers, +m: Words(), +s: S.Space, h: Tu.Prog.has(g, x, v), +e: Same(v, u), r: {Me.Read(v, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Mu()}, f: {Nu.fits(Nm.n30(), Sl.Slice.size(N.Prog.two(g))) == True{} : Bool}, c: N.Calls.in(u, N.Prog.two(g)), a: S.Arrays.at(0n, N.Prog.nums(g), u, m, s)) -> Fi.Slice(g, He.With(x, N.Pages.most()), u, m):
+def first(+g: N.Prog, +x: Ss.Fix, +v: Mm.Buffers, +u: Mm.Buffers, +m: Words(), +s: S.Space, h: Tu.Prog.has(g, x, v), +e: Same(v, u), r: {Me.Read(v, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Mu()}, f: {Nu.fits(Nm.n30(), Sl.Slice.size(N.Prog.two(g))) == True{} : Bool}, c: N.Calls.in(u, N.Prog.two(g)), a: S.Arrays.at(0n, N.Prog.nums(g), u, m, s)) -> Fi.Slice(g, He.With(x, N.Pages.all()), u, m):
   (_, z) = c
-  (has.fix(g, x, N.Pages.most(), u, has(g, x, v, u, e, h)), ((z, f), (four(v, u, N.Prog.two(g), e, r), arrays(N.Prog.nums(g), u, m, s, a))))
+  (has.fix(g, x, N.Pages.all(), u, has(g, x, v, u, e, h)), ((z, f), (four(v, u, N.Prog.two(g), e, r), arrays(N.Prog.nums(g), u, m, s, a))))
 
 # LEMMA
 def piece(+g: N.Prog, +x: Ss.Fix, +j: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Words(), h: Tu.Prog.has(g, x, v), +e: Same(v, u), r: {Me.Read(v, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Mu()}, f: {Nu.fits(Nm.n30(), Sl.Slice.size(N.Prog.two(g))) == True{} : Bool}, c: N.Calls.in(u, N.Prog.two(g)),
