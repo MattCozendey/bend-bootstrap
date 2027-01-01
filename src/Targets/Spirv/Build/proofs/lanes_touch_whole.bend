@@ -1,12 +1,11 @@
 # Each touch of a lane, as a whole
 # ================================
 #
-# The round (handover/worker/round.txt): Turn.touch, Back.touch, Resume.touch, Decide.touch and End.touch of ./lanes_stay_mine.bend, each from named premises. The texts that they need and that the state does not say yet stand here as defs, so that they are well
+# The round (handover/worker/round.txt): Turn.touch, Back.touch, Resume.touch, Decide.touch and End.touch of ./lanes_stay_mine.bend, each from named premises. The texts that the state does not say yet stand here as defs, so that they are well
 # said: handover/gaps/TOUCH.txt tells why.
 #
-#   Near      GAP 1, a clause for Ki.Kind.law and the ways: what the lane may come to was shown before the first lane, or by itself
-#   Last      GAP 2, a premise for End.touch: the pass that came to this end
-#   Gone.sole GAP 3, a clause of the state: no two lanes leave the same offer
+#   Near      Number 45, a clause for Ki.Kind.law and the ways: what the lane may come to was shown before the first lane, or by itself
+#   Gone.sole Number 45, a clause of the state: no two lanes leave the same offer
 #   *.parts   PREMISES, mine: what one pass touches in the memory (buffer 1), and in the others
 
 import Base
@@ -74,7 +73,7 @@ def Cells() -> Data:
 def Nats() -> Data:
   List<&2, Nat>
 
-# GAP 1: the cells c, where only the places ps are shown
+# Number 45: the cells c, where only the places ps are shown
 def Only(+ps: Spots(), c: S.Cells) -> S.Cells:
   match c:
     case S.Cells{m, _, notes, ss}:
@@ -157,18 +156,7 @@ def Root.shown(c0: Cells()) -> Spots():
 def Sees(+c0: Cells(), +h: L.Here, +w: Cells(), +c: Cells(), +a: S.All, +u: Mm.Buffers) -> Data:
   Nearer(h, w, c, Root.shown(c0), a, u)
 
-# GAP 2: how the lane came to its last state x. By the pass that decides, or by its last step
-def Last(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +z: Me.St, +b: S.All, +k: N.Far) -> Data:
-  Gc.Alt(Hp.Ex(Me.St, y => Hp.Ex(Me.St, u => Hp.Ex(Cells(), c => Gc.And(Ch.Began(h, w, y, u, c), Gc.And(L.Pass(L.Here.n(h), y, x), Wy.Ends(h, u, c, x, z, b, k)))))),
-    Hp.Ex(Me.St, y => Hp.Ex(Me.St, u => Hp.Ex(Cells(), c => Hp.Ex(S.All, a => Hp.Ex(N.Far, i => Hp.Ex(Nat, j => Gc.And(Gc.And(Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), Sees(c0, h, w, c, a, Cd.St.bs(u))), Gc.And(Gc.Alt(Gc.And(I.Works(h, y), I.New(False{}, h, y, u, a, i)), Gc.Alt(Mi.At.back()(h)(y)(u)(a)(i), Mi.At.resume()(h)(y)(u)(a)(i))),
-      Gc.And(L.Turns(1n+j, L.Here.n(h), y, x), Gc.Alt(Ki.Ends(h, c, a, u, x, z, b, k), Wy.Went.ends(h, c, a, u, x, z, b, k))))))))))))
-
-# End.touch with it
-def End.touch(-Of: So.Rel()) -> Type:
-  @+e: Bool -> @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+x: Me.St -> @+u: Me.St -> @+c: Cells() -> @+a: S.All -> @+i: N.Far -> Mi.Stand(e, Of, h0, c0, ds, h, w, zs, u, c, a, i) ->
-    Last(Of, h0, c0, ds, h, w, zs, x, u, a, i) -> L.Stopped(L.Here.n(h), x) -> I.New(True{}, h, x, u, a, i) -> Sl.Ending(h, x, zs)
-
-# GAP 3: beside Sole of ./lanes_touch_record.bend
+# Number 45: beside Sole of ./lanes_touch_record.bend
 def Gone.sole(+bs: Mm.Buffers, +two: Nat, +e: U32) -> Data:
   {S.Nats.once(Pl.Ids(Pl.Gones(N.Lanes.most(), bs, two, e))) == True{} : Bool}
 
@@ -230,7 +218,7 @@ def within(j: Nat, +n: U32, +zs: Zo.Zones(), +x: Me.St, +y: Me.St, first: @+z: M
     case Tuple{+z, Tuple{+p, +r}}:
       (z, ((parts(Tt.Of(n, x), zs, first(z)(p)), p), walk(z)(j)(y)(p)(r)))
 
-# Back.touch and Resume.touch, with GAP 1. Knows: Mi.At.back() or Mi.At.resume()
+# Back.touch and Resume.touch, with Number 45. Knows: Mi.At.back() or Mi.At.resume()
 def Passes.touch(-Of: So.Rel(), -Knows: L.Here -> Me.St -> Me.St -> S.All -> N.Far -> Data) -> Type:
   @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+x: Me.St -> @+u: Me.St -> @+c: Cells() -> @+a: S.All -> @+i: N.Far -> Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i) -> Sees(c0, h, w, c, a, Cd.St.bs(u)) -> Knows(h)(x)(u)(a)(i) ->
     @+j: Nat -> @+y: Me.St -> @+z: Me.St -> @+b: S.All -> @+k: N.Far -> L.Turns(1n+j, L.Here.n(h), x, y) -> Wy.Went.ends(h, c, a, u, y, z, b, k) -> Sl.Within(1n+j, L.Here.n(h), x, y, zs)
@@ -240,7 +228,7 @@ def passes.touch(-Of: So.Rel(), -Knows: L.Here -> Me.St -> Me.St -> S.All -> N.F
   +h0 => +c0 => +ds => +h => +w => +zs => +x => +u => +c => +a => +i => +st => +se => +kn => +j => +y => +z => +b => +k => ts => en =>
     within(j, L.Here.n(h), zs, x, y, first(h0)(c0)(ds)(h)(w)(zs)(x)(u)(c)(a)(i)(st)(se)(kn), walk(h0)(c0)(ds)(h)(w)(zs)(x)(u)(c)(a)(i)(st)(se)(kn), ts)
 
-# Turn.touch, with GAP 1
+# Turn.touch, with Number 45
 def Turn.touch(-Of: So.Rel(), +q: L.Deed) -> Type:
   @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+x: Me.St -> @+u: Me.St -> @+c: Cells() -> @+a: S.All -> @+i: N.Far -> M.Right(L.Here.t(h)) -> N.Means(L.Here.t(h), a) -> Mi.Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i) -> Sees(c0, h, w, c, a, Cd.St.bs(u)) -> Mi.At.turn(q, h, x, u, a, i) ->
     @+j: Nat -> @+y: Me.St -> @+z: Me.St -> @+b: S.All -> @+k: N.Far -> L.Turns(1n+j, L.Here.n(h), x, y) -> Ki.Ends(h, c, a, u, y, z, b, k) -> Sl.Within(1n+j, L.Here.n(h), x, y, zs)
@@ -275,8 +263,8 @@ def decide.touch(-Of: So.Rel(), +q: L.Way, sees: Sees.start(Of), all: Decide.par
 # PREMISE, mine: the last code
 def End.parts(-Of: So.Rel()) -> Type:
   @+e: Bool -> @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+x: Me.St -> @+u: Me.St -> @+c: Cells() -> @+a: S.All -> @+i: N.Far -> Mi.Stand(e, Of, h0, c0, ds, h, w, zs, u, c, a, i) ->
-    Last(Of, h0, c0, ds, h, w, zs, x, u, a, i) -> L.Stopped(L.Here.n(h), x) -> I.New(True{}, h, x, u, a, i) -> Parts(T.Code.touches(L.End(), L.Here.n(h), 0, 0, Cd.St.vs(x), Cd.St.bs(x)), zs)
+    Mi.Last(Of, h0, c0, ds, h, w, zs, x, u, a, i) -> L.Stopped(L.Here.n(h), x) -> I.New(True{}, h, x, u, a, i) -> Parts(T.Code.touches(L.End(), L.Here.n(h), 0, 0, Cd.St.vs(x), Cd.St.bs(x)), zs)
 
 # LAW
-def end.touch(-Of: So.Rel(), all: End.parts(Of)) -> End.touch(Of):
+def end.touch(-Of: So.Rel(), all: End.parts(Of)) -> Mi.End.touch(Of):
   +e => +h0 => +c0 => +ds => +h => +w => +zs => +x => +u => +c => +a => +i => st => la => +sp => +nw => parts(T.Code.touches(L.End(), L.Here.n(h), 0, 0, Cd.St.vs(x), Cd.St.bs(x)), zs, all(e)(h0)(c0)(ds)(h)(w)(zs)(x)(u)(c)(a)(i)(st)(la)(sp)(nw))

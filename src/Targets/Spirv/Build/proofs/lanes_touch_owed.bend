@@ -84,7 +84,7 @@ def said(+t: N.Turn, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32,
   +es = Pl.Echoes(N.Lanes.most(), bs, two, Pl.Turn.e(t))
   +gs = Pl.Gones(N.Lanes.most(), bs, two, Pl.Turn.e(t))
   +u = {T.Touch{True{}, 1, Et.Aims(id, z)} : T.Touch}
-  +v = Pl.Else(Pl.Leaves.of(Pl.Waits.of(ts, id)), Pl.Find(gs, id))
+  +v = Pl.Else(Pl.Leaver.of(Pl.Waits.of(ts, id), ts, sd, id), Pl.Find(gs, id))
   +q = Pl.Waiter.of(Pl.Waits.of(ts, id), ts, sd)
   dealt(t, code, arr, Pl.Places.on(t, a, cs, bs, p, k, c), ds, Gc.Spot{id, 6n}, Pl.Record(Pl.Late.notes(t, a, bs, p, k, c), De.Bank(t), id), l, u, f, among(cs, Pl.Turn.y(t), De.Bank(t), Pl.Late.notes(t, a, bs, p, k, c), Pl.Memory(bs), p, k, c, id, nt),
     (%Equal.sym(Nat, Pl.Worker(ts, sd, id), 0n, Re.nobody(ts, sd, id, ow)) : Yes(Zo.Zones.have(D.Zones(l, C.Row(Cu.Record(De.Bank(t), Pl.Else(_, Pl.Find(es, id)), _, v, q), 1, Nat.double(id))), u));

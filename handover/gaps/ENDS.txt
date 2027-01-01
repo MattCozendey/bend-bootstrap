@@ -1,6 +1,6 @@
 ENDS: Done.law and Tail.law (lanes_x2_laws.bend, lanes_done_start.bend): from the last call of a turn to the first call of the next turn, in the module of many lanes.
 
-THE WHOLE LAW: lanes_done_gtail.bend, LAW tail (Tail.law) and LAW whole (Done.law), from the named premises below: 10055 found, 0 refused, 0 unknown. Each clause below is a def or a premise there, so its text is checked as Bend.
+THE WHOLE LAW: lanes_done_gtail.bend, LAW tail (Tail.law) and LAW whole (Done.law), from the named premises below: 10072 found, 0 refused, 0 unknown. Each clause below is a def or a premise there, so its text is checked as Bend.
 
 STATE
 
@@ -13,14 +13,14 @@ GAP 1
   WHY    The old text says nothing of the frame. Counterexample: a frame with the flag bit 0. With Late.var 0, or with no turn left, Before goes to Under and Note, and Note makes an entry: then Ent is 1 and B.Idle is false. With more than one
          frame the look for forks takes more than one pass, and B.Looked says one.
   TRUE   Fun.run of ../Link writes the bottom frame at 2n with Rt.done and no fork; Fun.turn jumps to Rt.start, or goes to the function that the program left, and gives this frame. High half 1920 comes only from a collection that goes back.
-  MAKERS First.law (PARTS)
+  MAKERS First.law (ways)
 
 GAP 2
   LAW    Tail.law, each step of the last part
   TEXT   lanes_done_parts.bend, Counted: one conjunct more at each step a: Bool.pick(Data, call, B.Regs.there(v), Unit)
   WHY    B.Turned asks Tops.stay, and with Says.has that is B.Regs.there(v) before the turn. No part says it.
   TRUE   Only the start of a program and the first lane's own code for pieces and stops write the register Reg.start(), and never 0. The program asks for an input after it has its registers.
-  MAKERS First.law (PARTS)
+  MAKERS First.law (ways)
 
 GAP 3
   LAW    Tail.law, the look for forks at the jump to the first call
@@ -53,16 +53,31 @@ GAP 6 (one number; not a false law)
   ELSE   I can make Few tighter in my own copies. That is more work, and no shared text changes.
   MAKERS none
 
+GAP 7 (number 49, done in the text)
+  LAW    Tail.law, each step that is a turn
+  TEXT   lanes_done_parts.bend, Jump, the case of a turn: Flagged and Fresh, where Flagged was. Fresh: behind the turn, when its operation is `new` and the new pointer is a frame, the word of its flags is in the memory, and its bit 1 is 0.
+         lanes_part_laws.bend, Flags: Flagged and Noted. Noted says only that the word is in the memory (Made of lanes_flagged.bend). LEMMA fresh of lanes_done_gfresh.bend: Noted and a step that pushes no fork give Fresh.
+  WHY    Pushed of ../../Machine/group.bend reads this word behind each new frame, and notes a fork at the depth 1. Then Ent is 1, and B.Idle is false. The turn of impl.bend does not read the word, so its run does not say that it is there.
+  TRUE   The memory has the whole frame that the lane writes next, and the ways of these parts push no fork (Tr.Track(.., Nil{})).
+  MAKERS First.law and the other part laws; Ways.quiet.law for Noted
+
+WHAT First.law HAS TO SHOW MORE than the text before the numbers 39 and 49 (agent ways)
+  At each step a of the schedule, in Counted(bs, call, ..):
+  1. Regs(call, v): with call == True the program has its registers before the step: B.Regs.there(v).
+  2. Flagged, for a turn: a jump to a frame has the word of its flags in the memory.
+  3. Fresh, for a turn: as in gap 7. From Noted and the track with Nil{} by LEMMA fresh.
+  4. Plain, or the first call. For the first call (call == True and N.Enters(g, d1) == True) also Bottomed: the words 4 and 5 of the memory are there; the jump is no goto with XHi == 1920; the high half that it gives is no frame, or the low half is
+     G.Bottom.bytes(), the flags of the bottom frame have the bit 1 at 0, and the jump is no goto to the function of this frame.
+
 ACCEPTED CHANGES 18 AND 19
   18 is good for me: the way that I give ends at the call itself, with no step behind it.
   19 is good for me: this part asks Touches.may of ../Machine/proofs/first_may.bend, which lets the first lane write the words 64 and 65. My copies of the turn lemmas take Step.says, so I repair them behind the change.
 
 OTHER
-  Said.law, Asks.law, Takes.law, First.law of lanes_done_parts.bend (PARTS)
+  Said.law, Asks.law, Takes.law of lanes_done_parts.bend (PARTS), First.law (ways)
   Comes.law of lanes_done_gtail.bend: the arrival is B.Came. Agent tail proves the lemma for the module of one; the step from there to the copies lanes_many_* is mine.
 
 MINE (lanes_done_gtail.bend)
-  Near.law    B.Near gives So.Near
   Plain.law   one step: a turn that is a plain one
   Jump.law    one step: the jump to the first call, with the look for forks or without it. Needs gaps 1, 2, 3
   Mark.law    one step: a turn in bulk. Needs gap 2

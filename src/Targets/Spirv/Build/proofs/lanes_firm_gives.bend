@@ -43,7 +43,7 @@ def value(+k: Nat, +n: U32, +x: Me.St, +l: Tl.Long(x), h: Vd.Value(k, n, x)) -> 
       K.and.i(L.Is(N.Sure(), n, x), L.Is(G.IsFrame(G.V(G.KH())), n, Kd.Keys(n, x)), sure(n, x, l, hc, no), frame(n, x, l, hc, fr))
 
 # LEMMA
-def firm(+k: Nat, +n: U32, +x: Me.St, +l: Tl.Long(x), h: Vd.Deeds(k, n, x)) -> {Fm.Firm(n, x) == True{} : Bool}:
+def firm(+k: Nat, +n: U32, +x: Me.St, +l: Tl.Long(x), h: Vd.Deeds(k, n, x)) -> {Fm.Framed(n, x) == True{} : Bool}:
   (_, v) = h
   value(k, n, Kd.Fetched(n, x), Tl.len(L.Fetch.code(), n, x, l), v)
 
@@ -52,16 +52,16 @@ def long(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +
     case Tuple{Tuple{_, Tuple{Tuple{_, +len}, _}}, _}:
       len
 
-def none(-X: Type, +k: Nat, +n: U32, +x: Me.St, +l: Tl.Long(x), +h: Vd.Deeds(k, n, x), +f: {Fm.Firm(n, x) == False{} : Bool}) -> X:
-  K.ft(X, Equal.trans(Bool, True{}, Fm.Firm(n, x), False{}, Equal.sym(Bool, Fm.Firm(n, x), True{}, firm(k, n, x, l, h)), f))
+def none(-X: Type, +q: L.Deed, +k: Nat, +n: U32, +x: Me.St, +l: Tl.Long(x), +e: {L.Deed.of(n, x) == q : L.Deed}, +s: {Fm.Still(q, n, x) == True{} : Bool}, +h: Vd.Deeds(k, n, x), +f: {Fm.Firm(n, x) == False{} : Bool}) -> X:
+  K.ft(X, Equal.trans(Bool, True{}, Fm.Firm(n, x), False{}, Equal.sym(Bool, Fm.Firm(n, x), True{}, Fm.of(q, n, x, e, s, firm(k, n, x, l, h))), f))
 
 def pops.of(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +s: S.Space, +dq: {L.Deed.of(L.Here.n(h), x) == L.Deed.pops{} : L.Deed}, +f: {Fm.Firm(L.Here.n(h), x) == False{} : Bool}, +gr: Bg.Ground(h, x, u, a, i, cs, xs, ys, own, c, es, s)) -> Sk.Goes(h, x, u, a, Some{cs}):
   +l = {long(h, x, u, a, i, cs, xs, ys, own, c, es, s, gr) : Tl.Long(x)}
-  none(Sk.Goes(h, x, u, a, Some{cs}), 3n, L.Here.n(h), x, l, Vd.pops(L.Here.n(h), x, l, dq), f)
+  none(Sk.Goes(h, x, u, a, Some{cs}), L.Deed.pops{}, 3n, L.Here.n(h), x, l, dq, {==}, Vd.pops(L.Here.n(h), x, l, dq), f)
 
 def joins.of(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +s: S.Space, +dq: {L.Deed.of(L.Here.n(h), x) == L.Deed.joins{} : L.Deed}, +f: {Fm.Firm(L.Here.n(h), x) == False{} : Bool}, +gr: Bg.Ground(h, x, u, a, i, cs, xs, ys, own, c, es, s)) -> Sk.Goes(h, x, u, a, Some{cs}):
   +l = {long(h, x, u, a, i, cs, xs, ys, own, c, es, s, gr) : Tl.Long(x)}
-  none(Sk.Goes(h, x, u, a, Some{cs}), 5n, L.Here.n(h), x, l, Vd.joins(L.Here.n(h), x, l, dq), f)
+  none(Sk.Goes(h, x, u, a, Some{cs}), L.Deed.joins{}, 5n, L.Here.n(h), x, l, dq, {==}, Vd.joins(L.Here.n(h), x, l, dq), f)
 
 # LEMMAs
 def pops() -> Bl2.Rest.law(L.Deed.pops{}):

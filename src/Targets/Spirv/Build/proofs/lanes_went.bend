@@ -580,3 +580,25 @@ def near.gathers(+most: Nat, +n: Nat, +a: Bool) -> Near(most, N.Far.gathers{n, a
 
 def near.to(+most: Nat, +n: Nat, h: Gc.Le(n, most)) -> Near(most, N.Far.to{n}):
   K.le.mono(most, Nat.add(most, n), Nat.add(most, most), K.le.mono(most, n, most, h))
+
+# THE WAY TO A JUMP. A stop behind the turn makes the place worse, so the last step of the turn is more than the place
+# --------------------------------------------------------------------------------------------------------------------
+
+def Above(+two: Nat, +n: Nat, +a: S.All, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers) -> Data:
+  Lex(Before(two, a, bs), Before(two, b, u), Ran(n, a, b))
+
+# the last step of the turn is one of these
+def Goes(t: N.Turn, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +u: Mm.Buffers) -> Data:
+  match t:
+    case N.Turn{+g, +x, +s, +r0, +e, +w}:
+      Hp.Ex(List<&2, Bool>, ks => Hp.Ex(S.All, c => Hp.Ex(Nat, i => Hp.Ex(Mm.Buffers, v => Gc.And(Chain(ks, N.Turn{g, x, s, r0, e, w}, a, r, bs, c, i, v), Hp.Ex(Nat, n =>
+        Gc.And(Root.went(N.All.tasks(c), N.All.tasks(b), N.Prog.blocks(g), Had(c, Lost(c, v)), Had(b, Lost(b, u)), n),
+          Gc.And(Gc.And(S.All.once(b), Jobs.went(S.Tasks.rest(N.All.tasks(b)), N.Prog.blocks(g), S.Tasks.rest(N.All.tasks(c)), Free(c, Lost(c, v)), Had(c, Lost(c, v)), Had(b, Lost(b, u)))), Above(N.Prog.two(g), n, c, v, b, u)))))))))
+
+# the program is at hand: a first lane that works for an offer has parked it, and stops nobody
+def When.runs(b: S.All, x: Data) -> Data:
+  match b:
+    case S.All{Con{S.Task{_, S.Hand.runs{_}, _, _}, _}, _, _}:
+      x
+    case _:
+      Unit

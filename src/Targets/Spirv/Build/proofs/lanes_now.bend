@@ -2047,6 +2047,10 @@ def Halted.at(g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, x: S.Cp
             Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(W.Holds(v, 0, Ls.At(Nat.add(Fr.Fp(1n, top, bank), List.length(&2, Nt.Wd, ws))), 0, 0), Gc.And(W.Holds(v, 0, Ls.At(Nat.add(Fr.Fp(1n, top, bank), 1n+List.length(&2, Nt.Wd, ws))), at, 1920),
               Gc.And(Lw.Words(m, n, ms, v, 1, 0n), Halted.memory(Prog{bs, n, y, top, two, ms}, q, c, ck, ws, m, v, ps)))))))))))))))
 
+# the words of the first lane in a stop: no fork parks, it offers no call (44, 45), it still has its entries (20), 24 at most, and no call beside waits (21)
+def Stop.links(+v: Mm.Buffers, +two: Nat) -> Data:
+  Gc.And(S.Link.is(v, two, G.At.park(), 0), Gc.And(S.Link.is(v, two, 44, 0), Gc.And(S.Link.is(v, two, 45, 0), Gc.And(Gc.And(Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, 20, x), Gc.Le(U32.to_nat(x), 24n))), S.Link.is(v, two, 21, 0)), Epoch.stops(v, two)))))
+
 # In the dispatch in which the first lane starts the stop, the other lanes go on and write cells of their own. The first lane takes no turn of the stop then: so only the places ps are as they were. From its first turn on
 # nobody else writes, and the walk has the whole memory
 def Halted.held(+j: Nat, +ps: List<&2, Gc.Spot>, +w: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Data:
@@ -2055,7 +2059,7 @@ def Halted.held(+j: Nat, +ps: List<&2, Gc.Spot>, +w: Mm.Buffers, +v: Mm.Buffers,
 
 # the first lane in a stop of the program at the call c, on its slice v
 def Halts.body(+g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>) -> Data:
-  Gc.And(Gc.And(Calls.in(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Collects.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), Gc.And(S.Link.is(v, Prog.two(g), 45, 0), Epoch.stops(v, Prog.two(g))))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
+  Gc.And(Gc.And(Calls.in(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Collects.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Stop.links(v, Prog.two(g)))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
 
 def Halts.at.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{j, last}, Halts.body(g, q, c, ck, v, x, z, u, w, j, last, ps)))))))))
