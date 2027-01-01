@@ -103,7 +103,7 @@ def low(+k: Nat, +q: Nat, +two: Gc.Le(2n, k), +l: Gc.Le(q, 2n)) -> Gc.Le(Nat.add
 def ground(l: Nat, +n: Lr.Nums, +top: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +k: Nat, +two: Gc.Le(2n, k), +s: Sw.Slots(k, u, v), c: Count(l, u, v), +e34: Sw.Same(u, v, 34), +e36: Sw.Same(u, v, 36), +e38: Sw.Same(u, v, 38), h: N.Ground.frame(l, n, top, v)) -> N.Ground.frame(l, n, top, u):
   match l c h:
     case 0n _ Tuple{+t, Tuple{+bank, Tuple{p, Tuple{a, b}}}}:
-      (t, (bank, (p, (now(u, v, 64, U32.add(t, 37), slot(k, u, v, 64n, {==}, low(k, 1n, two, {==}), s), a), now(u, v, 65, Gr.U(Fr.Fp(0n, top, bank)), slot(k, u, v, 65n, {==}, low(k, 2n, two, {==}), s), b)))))
+      (t, (bank, (p, (now(u, v, 64, U32.add(t, 33), slot(k, u, v, 64n, {==}, low(k, 1n, two, {==}), s), a), now(u, v, 65, Gr.U(Fr.Fp(0n, top, bank)), slot(k, u, v, 65n, {==}, low(k, 2n, two, {==}), s), b)))))
     case 1n+_ e32 Tuple{Tuple{a, b}, Tuple{Tuple{c0, d}, Tuple{f, g}}}:
       ((now(u, v, 64, 0, slot(k, u, v, 64n, {==}, low(k, 1n, two, {==}), s), a), now(u, v, 65, 0, slot(k, u, v, 65n, {==}, low(k, 2n, two, {==}), s), b)), ((now(u, v, 32, 0, e32, c0), now(u, v, 34, 0, e34, d)), (now(u, v, 36, 0, e36, f), now(u, v, 38, 0, e38, g))))
 

@@ -917,3 +917,11 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     new  the same, and the frame 0 of the slice is as at the call (N.Ground.frame): the words 64 and 65 say where this return goes
     Why  Next.law has to follow this return into Turn.out, and nothing said where it goes.
     Who gives it: Turns.law, which shows it at the next call already (N.Call.at). Not proven yet. Who uses it: Past.law of lanes_solo_result.bend.
+    Also: Returns of lanes_quits.bend now says the instruction of this return with its operands (Ins of ../../Machine/proofs/step.bend), and no longer only what the head of the turn leaves. This says more: the head of the turn follows from it.
+
+ W22 N.Ground.frame of src/Targets/Spirv/Build/proofs/lanes_now.bend, the frame 0 in the slice of the first lane (proofs only; the program did not change). It was FALSE at each call of the first lane.
+    old  the word 64 is the place of Turn.out + 37
+    new  the word 64 is the place of Turn.out + 33
+    Why  a call saves its own place, and the return goes on 4 words behind it (Call and the case of the return in ../../Machine/impl.bend). The call of the run is the instruction 8 of Turn.out (Turn.xs8 of ../../Link/proofs/turn.bend), so its
+         place is t + 1 + 4 * 8. With + 37 the return would leave out the first load, and give the status to the local 3. The proofs of one lane have + 33 (Saved in turn.bend, line 4040).
+    Who gives it: the start of the first lane, which is not proven yet. Who uses it: Past.law of lanes_solo_result.bend.

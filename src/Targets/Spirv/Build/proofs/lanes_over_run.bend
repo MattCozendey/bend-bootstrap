@@ -29,6 +29,7 @@ import ../../Link/proofs/cells.bend as Ce
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_quits.bend as Qt
+import ../../Machine/proofs/step.bend as Ms
 import ./lanes_track.bend as Tr
 
 def Vs() -> Data:
@@ -78,15 +79,14 @@ def Ret(z: S.Cpu, +u: Mm.Buffers) -> Data:
     case S.Cpu{+pc, _, _, +sp, _}:
       Gc.And({sp == 1 : U32}, Hp.Ex(U32, k => Gc.And({Me.Read(u, 3, pc) == Some{k} : Mu()}, {U32.and(U32.and(k, 255), 127) == 69 : U32})))
 
-def ret.of(+pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +two: U32, +u: Mm.Buffers, +xs: Vs(), +k: U32, +e: {sp == 1 : U32}, +run: Gt.Runs(Ks.Turn.head(), 0, 0, S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, two), u, xs, u), +a: R.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, u, 69), +r: {Me.Read(u, 3, pc) == Some{k} : Mu()}) -> Ret(S.Cpu{pc, fp, alt, sp, acc}, u):
-  (e, (k, (r, K.some.inj(U32, U32.and(U32.and(k, 255), 127), 69, Equal.trans(Mu(), Some{U32.and(U32.and(k, 255), 127)}, Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, xs, u), Some{69},
-    Equal.sym(Mu(), Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, xs, u), Some{U32.and(U32.and(k, 255), 127)}, code.is(xs, u, U32.and(k, 255), head.code(S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, two), u, pc, k, xs, u, (Nil{}, {==}), {==}, r, run))), a)))))
+def ret.of(+pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +two: U32, +u: Mm.Buffers, +e: {sp == 1 : U32}, +f: U32, +d: U32, +lo: U32, +hi: U32, +yl: U32, +yh: U32, h: Ms.Ins(two, u, pc, fp, 69, f, d, lo, hi, yl, yh)) -> Ret(S.Cpu{pc, fp, alt, sp, acc}, u):
+  (+c, (_, (_, (_, (_, ((a, _), ((+b, _), _))))))) = h
+  (e, (c, (a, (%Equal.sym(U32, U32.and(c, 255), 69, b) : {U32.and(_, 127) == 69 : U32}; {==}))))
 
 def of.returns(+g: N.Prog, +l: Nat, z: S.Cpu, +u: Mm.Buffers, +w: Nt.Wd, +t: Nt.State, h: Qt.Quits(g, l, z, u, Nt.Res.ret{w, t})) -> Ret(z, u):
   match z h:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{_, Tuple{+xs, Tuple{_, Tuple{_, Tuple{+e, Tuple{+run, Tuple{+a, _}}}}}}}:
-      +vs = S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(N.Prog.two(g)))
-      X.given(U32, Me.St, Ret(S.Cpu{pc, fp, alt, sp, acc}, u), Me.Read(u, 3, pc), k => R.Run(Ks.Seq(La.Head.mid(), La.Head.end()), 0, 0, Me.With(U32, vs, Ma.Code(), 0, k), u), Me.St{xs, u}, run, +k => +r => _ => ret.of(pc, fp, alt, sp, acc, Gr.U(N.Prog.two(g)), u, xs, k, e, run, a, r))
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{_, Tuple{+f, Tuple{+d, Tuple{+lo, Tuple{+hi, Tuple{+yl, Tuple{+yh, Tuple{+e, Tuple{i, _}}}}}}}}}:
+      ret.of(pc, fp, alt, sp, acc, Gr.U(N.Prog.two(g)), u, e, f, d, lo, hi, yl, yh, i)
 
 # A turn from there
 # -----------------
