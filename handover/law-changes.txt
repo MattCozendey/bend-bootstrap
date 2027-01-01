@@ -264,6 +264,15 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Judged with it, 0 refused: lanes_now 3155, _close 3339, _joins_lane 1306, _ready_slice 2163 (its `comes` was refused on the base since E4), _rests_slice 892, _still_state 2373, _rest_others 1705, _enter_told 1441, _real_offer 2894 (changed);
     lanes_open 3853, _reads 956, _boots_act 1126, _counted_proof 2504, _quits_state 2372, _rest_whole 2145, _fewer 822, _halt_pieces 418, _make_real 2747, _first 3256, _still_end 3740, _own_state 3300, _joins_on 2216, _joins_off 4571,
     _rest_all 2157, _stay_places 3285, _enter_runs 7084, _room_state 2010 (not changed).
+ J9 B.Turn.law (lanes_boots) and First.law (lanes_boots_turn), a dispatch of Boots: ONE MORE PREMISE, the program is in buffer 3.
+    old  Right(t) -> 1 <= w0 -> Boots(..) -> Few(..) -> Fits(..) -> Starts(..) -> ..          First.law: Right(t) -> 1 <= w0 -> Fits(..) -> Few(..) -> Boots(..) -> ..
+    new  .. Few(..) -> Code.of(t, settle(bs)) -> ..
+         Code.there(g, q, bs) = program.Loaded & (Ex tb. Back.table) & the layout is Tn.layout(): what N.Loaded says of buffer 3. Call.law of lanes_boots_mids has it too.
+    Why  when the call comes, the law gives N.Mid, which has N.Loaded, and nothing said that the code is there. By reading: change one word of a function that this turn never reaches. Each premise stays, no turn reads the word, N.Loaded is
+         false after the dispatch. It is the misfit 15 of x2-laws.txt: Boots.law of lanes_x2_laws has it already (Kept, Sized, Coded).
+    Who gives it: lanes_x2_code.bend, new, 8465 found, 0 refused. LEMMA there: Fixed.fine and Coded give Code.there. lanes_x2_boots does not change: it uses Boots.law, not Turn.law. The maker of Boots.law from Turn.law uses `there`.
+    N.Counted, the other clause of N.Loaded, is NOT a premise. It is a fact of the turns since the call (Behind.law).
+    Judged with it, 0 refused: lanes_boots_turn 6714 (taking of lanes_idle_quiet was refused on the base since 28c1ddf11, repaired), lanes_boots_mids 6187.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
