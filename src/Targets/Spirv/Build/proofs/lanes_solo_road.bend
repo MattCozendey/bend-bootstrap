@@ -141,16 +141,20 @@ def near(rl: Rl.Road.law(), +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +c
       Inl{e}
     case Inr{Inl{Inl{Tuple{_, Tuple{+y, Tuple{+w, Tuple{+gs, Tuple{+st, _}}}}}}}}:
       turn(rl, last, g, x, c, z, v, cs, as, zh, vh, hh, i, pl, ab, kn, he, (y, (w, (gs, st))))
-    case Inr{Inl{Inr{b}}}:
-      turn(rl, last, g, x, c, z, v, cs, as, zh, vh, hh, i, pl, ab, kn, he, bulk(N.Prog.two(g), zh, vh, sc, b))
+    case Inr{Inl{Inr{Tuple{+d3, Tuple{+w3, Tuple{+z1, Tuple{+u1, Tuple{+gs, Tuple{+b, _}}}}}}}}}:
+      turn(rl, last, g, x, c, z, v, cs, as, zh, vh, hh, i, pl, ab, kn, he, bulk(N.Prog.two(g), zh, vh, sc, (d3, (w3, (z1, (u1, (gs, b)))))))
     case Inr{Inr{Inl{p}}}:
       Inr{Inl{p}}
     case Inr{Inr{Inr{Tuple{l, _}}}}:
       K.ff(Sees(last, g, x, c, cs, zh, vh), l)
 
+# the first lane gives up nowhere
+def no.stuck(+q: Ck.Rule, +last: Bool, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers) -> Nx.Stuck(q, last, 0n, g, z, v, as, zh, vh):
+  +bs => +r => +z2 => +u => +hs => l => j => ho => tr => y => K.ff(Nx.Gave.head(q, last, g, zh, vh), l)
+
 def sees.with(r2: Rl.Road.law(), +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +sc: N.Scan.none(vh, N.Prog.two(g)), +i: Tr.In(as, g, z, v, zh, vh, hh), +pl: Ab.Plain(as), +ab: N.Above(z), +kn: Nx.Know(last, g, x, 0n, z, v, as, zh, vh, hh), +he: Mt.Here(g, x, 0n, c, z, v, cs), h: Roads(g, x, c, z, v, cs, as)) -> Sees(last, g, x, c, cs, zh, vh):
   (+p, (_, rd)) = h
-  near(r2, Kr.Rule(0n, x, p), last, g, x, c, z, v, cs, as, zh, vh, hh, sc, i, pl, ab, kn, he, Ne.first(Kr.Rule(0n, x, p), last, g, x, 0n, c, z, v, cs, as, zh, vh, hh, i, kn, rd))
+  near(r2, Kr.Rule(0n, x, p), last, g, x, c, z, v, cs, as, zh, vh, hh, sc, i, pl, ab, kn, he, Ne.first(Kr.Rule(0n, x, p), last, g, x, 0n, c, z, v, cs, as, zh, vh, hh, i, kn, no.stuck(Kr.Rule(0n, x, p), last, g, z, v, as, zh, vh), rd))
 
 # LEMMA, with the way since the call named
 def sees(r1: Rl.Road.law(), r2: Rl.Road.law(), +last: Bool, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +sc: N.Scan.none(vh, N.Prog.two(g)), +i: Tr.In(as, g, z, v, zh, vh, hh), +pl: Ab.Plain(as), +ab: N.Above(z), +kn: Nx.Know(last, g, x, 0n, z, v, as, zh, vh, hh), +he: Mt.Here(g, x, 0n, c, z, v, cs)) -> Sees(last, g, x, c, cs, zh, vh):

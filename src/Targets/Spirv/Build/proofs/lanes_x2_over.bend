@@ -42,6 +42,7 @@ import ./lanes_solo_state.bend as Sst
 import ./lanes_x2.bend as X
 import ./lanes_x2_laws.bend as L
 import ./lanes_x2_zeros.bend as Ze
+import ./lanes_control_zero.bend as Cz
 
 def MU() -> Data:
   Maybe<&2, U32>
@@ -184,17 +185,26 @@ def count.saves(+y: S.Cpu, +w: Mm.Buffers, +g: Fs.Wrote5(y, w), h: So.Early.coun
     case Inr{c}:
       Inr{Fs.count.saves(y, w, g, c)}
 
+def zeros.saves(+y: S.Cpu, +w: Mm.Buffers, h: Fs.Wrote5(y, w), z: Cz.Zeros(w)) -> Cz.Zeros(Fs.Saves(y, w)):
+  match y h:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{Tuple{+m1, Tuple{+m2, Tuple{+m3, Tuple{+m4, Tuple{w1, Tuple{w2, Tuple{w3, Tuple{w4, w5}}}}}}}}, _}:
+      Cz.write(m4, 0, 10, acc, Fs.Saves(S.Cpu{pc, fp, alt, sp, acc}, w), w5, Cz.write(m3, 0, 9, sp, m4, w4, Cz.write(m2, 0, 8, alt, m3, w3, Cz.write(m1, 0, 7, fp, m2, w2, Cz.write(w, 0, 6, pc, m1, w1, z)))))
+
+def early.back(+two: Nat, +y: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +f: A.Fits(two), +h: Fs.Wrote5(y, w), n: So.Early.near(two, Fs.Saves(y, w), u)) -> So.Early.near(two, w, u):
+  ((a, e), g) = n
+  ((Fs.back(True{}, two, y, w, u, f, h, a), Equal.trans(MU(), Me.Read(w, 0, 1), Me.Read(Fs.Saves(y, w), 0, 1), Me.Read(u, 0, 1), Fs.near(y, w, 1, {==}, {==}, {==}, {==}, {==}, h), e)), z => g(zeros.saves(y, w, h, z)))
+
 # LEMMA. bl: of the words behind the machine, when the lane has saved
 def stays(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +start: Bool, +p: Nat, +ws: Br.Vars(), +y: S.Cpu, +cs2: Mm.Buffers, +q: U32, +le: Gc.Le(2n+p, k), +r: {Fs.Run(m, cs) == Some{Me.St{ws, Fs.Saves(y, cs2)}} : Mst()}, +st: S.Control.is(cs2, 0, q),
   +c: So.Early.count(cs2), +five: S.Control.is(cs2, 5, 0), +bf: {b == False{} : Bool}, +wi: S.Control.is(cs2, G.Wait.wide(), 0), +pl: S.Placed(y), +g5: Fs.Wrote5(y, cs2), bl: X.Blanks(start, X.Fixed.g(z), Fs.Saves(y, cs2)),
-  f: @+u: Mm.Buffers -> So.Near(Tn.Asked(q), N.Prog.two(X.Fixed.g(z)), cs2, u) -> So.Early.at(keep2 => o2 => ys => y2 => w => So.Early(p, start, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep2, o2, ys, y2, w), X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, xs, y, u, Br.Status(u), o)) -> Ahead(z, b, k, o, s, xs, m, cs):
+  f: @+u: Mm.Buffers -> So.Early.near(N.Prog.two(X.Fixed.g(z)), cs2, u) -> So.Early.at(keep2 => o2 => ys => y2 => w => So.Early(p, start, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep2, o2, ys, y2, w), X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, xs, y, u, Br.Status(u), o)) -> Ahead(z, b, k, o, s, xs, m, cs):
   +two = N.Prog.two(X.Fixed.g(z))
   +u = Fs.Saves(y, cs2)
   +st2 = {Fs.moved(y, cs2, 0, q, Fs.near(y, cs2, 0, {==}, {==}, {==}, {==}, {==}, g5), st) : S.Control.is(u, 0, q)}
   +wi2 = {Fs.moved(y, cs2, G.Wait.wide(), 0, Fs.far(y, cs2, G.Wait.wide(), {==}, g5), wi) : S.Control.is(u, G.Wait.wide(), 0)}
   +kq = {(%Equal.sym(U32, Sv.Spirv.control(u, 0), q, Bh.control(u, 0, q, st2)) : {Tn.Asked(q) == X.Nonzero(_) : Bool}; {==}) : {Tn.Asked(q) == X.Nonzero(Sv.Spirv.control(u, 0)) : Bool}}
   (ws, (u, (r, (1n+p, (le, Inr{(y, (Tn.Asked(q), (start, ((((wi2, bf), (Fs.saved(y, cs2, g5), kq)), (Fs.five.saves(y, cs2, g5, five), (count.saves(y, cs2, g5, c), bl))),
-    Inr{((wi2, pl), +u2 => nr => f(u2)(Fs.back(Tn.Asked(q), two, y, cs2, u2, fw, g5, nr)))}))))})))))
+    Inr{((wi2, pl), +u2 => nr => f(u2)(early.back(two, y, cs2, u2, fw, g5, nr)))}))))})))))
 
 # The turn ended
 # --------------

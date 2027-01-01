@@ -77,7 +77,7 @@ def Links(+two: Nat, +o: Mm.Buffers) -> Data:
 # the walk of the stop, on the variables vm of the machine and the slice v
 def On(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +t: Mm.Buffers, +j: Nat, +last: Bool, +ps: Re.Spots(), +vm: Vs(), +v: Mm.Buffers) -> Data:
   +two = N.Prog.two(g)
-  Gc.And(Gc.And(N.Scan.none(u, two), N.Halted.at(g, q, c, ck, x, u, ps)), Gc.And(N.Collects.on(j, two, x, u, z, t, last), Gc.And(Gc.And(Ah.Machine(z, vm), Gc.And(N.Status.now(0n, two, t, v), N.Unread(last, t, v))), Gc.And(S.View.same(0n, t, v, two), N.Scan.same(t, v, two)))))
+  Gc.And(Gc.And(N.Calls.in(u, two), N.Halted.at(g, q, c, ck, x, u, ps)), Gc.And(N.Collects.on(j, two, x, u, z, t, last), Gc.And(Gc.And(Ah.Machine(z, vm), Gc.And(N.Status.now(0n, two, t, v), N.Unread(last, t, v))), Gc.And(S.View.same(0n, t, v, two), N.Scan.same(t, v, two)))))
 
 def buffer(+t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +k: U32, a: Sc.Buffer.same(t, v, k), b: Sc.Buffer.same(v, u, k)) -> Sc.Buffer.same(t, u, k):
   Equal.trans(Mb(), Mm.Buffers.at(t, k), Mm.Buffers.at(v, k), Mm.Buffers.at(u, k), a, b)

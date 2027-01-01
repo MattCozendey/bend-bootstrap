@@ -121,6 +121,13 @@ def join(+two: Nat, +v: Bs(), +u: Bs(), +c: Ss.Call, +own: Bool, +fs: List<&2, S
     case Inr{(a, b)}:
       Inr{(link(21, 0, two, v, u, s, {==}, a), b)}
 
+def given(+two: Nat, +v: Bs(), +u: Bs(), +es: List<&2, S.Entry>, +s: Ls(two, v, u), h: N.Join.given(v, two, es)) -> N.Join.given(u, two, es):
+  match h:
+    case Inl{x}:
+      Inl{link(21, 0, two, v, u, s, {==}, x)}
+    case Inr{y}:
+      Inr{y}
+
 # the two words of an offer
 def Entry(+two: Nat, +v: Bs(), +u: Bs(), +i: U32) -> Data:
   Gc.And({S.Link(u, two, i) == S.Link(v, two, i) : Mu()}, {S.Link(u, two, U32.inc(i)) == S.Link(v, two, U32.inc(i)) : Mu()})
@@ -171,10 +178,10 @@ def rest.le(o: Maybe<&2, S.Own>, +n: Nat, h: Gc.Le(Nat.add(S.Own.count(o), n), 8
 
 def words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +two: Nat, +v: Bs(), +u: Bs(), cs: S.Cells, +p: S.Space, +s: Ls(two, v, u), h: N.Task.words(own, c, w, es, xs, Nil{}, v, two, cs, p)) -> N.Task.words(own, c, w, es, xs, Nil{}, u, two, cs, p):
   match cs h:
-    case S.Cells{+m, +shown, _, _} Tuple{+a, Tuple{b, Tuple{d, Tuple{e, Tuple{f, g}}}}}:
+    case S.Cells{+m, +shown, _, _} Tuple{+a, Tuple{b, Tuple{d, Tuple{e, Tuple{Tuple{f, f2}, g}}}}}:
       (count(two, v, u, S.Own.count(own), es, s, a), (link(20, Gr.U(Nat.add(N.Task.count(own, es, xs), 0n)), two, v, u, s, {==}, b), (own.at(own, two, v, u, s, d),
         (offers(es, Nat.sub(8n, S.Own.count(own)), two, v, u, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))), rest.le(own, List.length(&2, S.Entry, es), most(v, two, S.Own.count(own), es, a)), eight(own, two, v, u, s), e),
-          (join(two, v, u, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), s, f), g)))))
+          ((join(two, v, u, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), s, f), given(two, v, u, es, s, f2)), g)))))
 
 # The task
 # --------
