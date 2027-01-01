@@ -77,7 +77,7 @@ def stood(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +r: U32, +e: U32, +k: Na
 # what stays of the first lane
 def Root(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +p: U32, +m: U32, +c: U32) -> Data:
   Gc.And(Gc.And(Gc.And(N.Boards.known(Nat.sub(1n+k, 1n), u, N.Prog.two(g), r, e), N.Board.quiet(u, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(u, N.Prog.two(g), r, U32.inc(e), wd, 0, 0, 0, 0)), Gc.And(N.Old.pieces(u, N.Prog.two(g), N.Other(r), p, m, c, cs), Gc.And(N.Root.stood.far(i, g, q, r, e, a, cs, u),
-    Gc.And(Gc.And(S.Link.is(u, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(u, N.Prog.two(g))), Gc.And(N.Banks.now(u, N.Prog.two(g), r, 1n+k, wd), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294))))))))
+    Gc.And(Gc.And(S.Link.is(u, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(u, N.Prog.two(g))), Gc.And(N.Banks.now(u, N.Prog.two(g), r, 1n+k, wd), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), N.Epoch.end()))))))))
 
 def Mid(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +p: U32, +m: U32, +c: U32) -> Data:
   Gc.And(N.Others.now(N.Turn{g, q, s, r, e, wd}, 1n+k, a, S.Tasks.rest(N.All.tasks(a)), cs, u, p, m, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, wd}, 1n+k, w0, N.All.tasks(a), u), N.Deal.now(N.Turn{g, q, s, r, e, wd}, 1n+k, w0, N.All.tasks(a), cs, u)), Root(i, g, q, s, r, e, wd, w0, k, a, cs, u, p, m, c)))

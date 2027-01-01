@@ -219,7 +219,7 @@ def behind(l: Nat, +ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +r: Bool, +e: 
 
 def off.join(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +w: Nat, +l: Nat, +w0: Nat, +a: S.All, +ks: S.Cells, +p: U32, +k: U32, +c: U32, +cs: Mm.Buffers, ot: N.Others.now(Turn(g, q, s, r, e, w), 1n+l, a, S.Tasks.rest(N.All.tasks(a)), ks, cs, p, k, c), kn: N.Boards.known(Nat.sub(1n+l, 1n), cs, N.Prog.two(g), Me.Bit(r), e),
   x1: N.Read.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), cs), x2: N.Deal.now(Turn(g, q, s, r, e, w), 1n+l, w0, N.All.tasks(a), ks, cs), xp: N.Old.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(r)), p, k, c, ks), y: Whose(ix, g, q, r, e, w, a, ks, cs), ep: Gc.And(S.Link.is(cs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(cs, N.Prog.two(g))),
-  bank: N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w), z: Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294)))) -> N.Mid.off.far(ix, Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
+  bank: N.Banks.now(cs, N.Prog.two(g), Me.Bit(r), 1n+l, w), z: Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), N.Epoch.end())))) -> N.Mid.off.far(ix, Turn(g, q, s, r, e, w), 1n+l, w0, a, cs):
   match y:
     case (y1, (y2, y3)):
       (ks, (p, (k, (c, (K.le.of_zero(l), (ot, ((kn, y2), ((x1, (x2, xp)), (y1, (ep, (y3, (bank, z))))))))))))

@@ -703,3 +703,12 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     The oks   For the first lane, when the host gives what it has (Gives): Fair of Compiler/Native/proofs/checked_grows.bend, at each grow of k pages in a state with pg, also inside calls: a no comes only when most < pg + 2k. It is 2k and not k, since the host may have given pages
               that the program has not counted yet. An aim at Rt.ensure would say nothing: it is only called, and an aim is a function that comes by a jump.
     Who pays: FACT way of lanes_runs.bend has the premise that the run of Native keeps a rule with marks (Kept, in Made), and with it ends.along, allocs.along and first.along. The checked runs of Rt.done, Rt.alloc and Rt.run give it. OPEN.
+
+H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
+ H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
+    old  e < 4294967294, and after a stop also inc(e) < 4294967294
+    new  between two stops e < Epoch.top(mode, checkpoint): 4294967288 with pieces, 4294967289 with a checkpoint and no pieces, 4294967292 without one. In a stop e < 4294967292, and Epoch.stops says the tight bound for each value of At.last, and that the
+         checkpoint is still there.
+    Why  Works.law has to give Epoch.few of the next turn: inc(e2) < 4294967294, where e2 can be inc(e). The old state says only inc(e) < 4294967294, so with e = 4294967292 a stop was allowed in the text and Works.law was false.
+         The machine makes no pieces from 4294967288 on (Pieces.most of group.bend), and after that a turn has at most three more stops.
+    Who gives it: a turn that keeps the mode and the checkpoint passes it on. Halts.law and the turns that change the mode show it, with the lemmas of lanes_epoch_top.bend.
