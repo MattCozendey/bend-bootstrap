@@ -6,7 +6,6 @@
 # bound the frame (own) and the rest (two).
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -20,9 +19,6 @@ import ./weight_low.bend as Lo
 import ./weight_spec.bend as Ws
 import ./weight_trim.bend as Tr
 import ./weight_wait.bend as Wt
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Mask() -> Data:
   List<&2, Bool>

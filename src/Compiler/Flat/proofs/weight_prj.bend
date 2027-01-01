@@ -2,7 +2,6 @@
 # ==================================================================================
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -13,9 +12,6 @@ import ./weight_spec.bend as Ws
 import ./weight_kit.bend as Kt
 import ./weight_fun.bend as Fu
 import ./weight_lam.bend as La
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # Its code
 # --------

@@ -22,9 +22,6 @@ import ./weight_trim.bend as Tr
 import ./weight_wait.bend as Wa
 import ./weight_fun.bend as Fn
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Pends() -> Data:
   List<&2, Nv.Pend>
 

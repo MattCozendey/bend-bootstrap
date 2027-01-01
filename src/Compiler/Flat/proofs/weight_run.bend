@@ -17,9 +17,6 @@ import ./weight_low.bend as Lo
 import ./weight_spec.bend as Ws
 import ./weight_two.bend as Tw
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Mask() -> Data:
   List<&2, Bool>
 

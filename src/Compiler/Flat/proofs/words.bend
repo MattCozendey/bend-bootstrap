@@ -10,7 +10,6 @@
 
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
@@ -23,9 +22,6 @@ import ./asks.bend as A
 
 def Me() -> Data:
   Maybe<&2, List<&2, Word(8n)>>
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}

@@ -6,7 +6,6 @@
 # holds all the code of a term (runs).
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -15,9 +14,6 @@ import ./bytes.bend as By
 import ./weight_kit.bend as Kt
 import ./weight_nums.bend as Nu
 import ./weight_place.bend as Pc
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Mask() -> Data:
   List<&2, Bool>

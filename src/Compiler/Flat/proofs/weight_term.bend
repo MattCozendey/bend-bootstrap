@@ -20,7 +20,6 @@ import ./bytes.bend as By
 import ./weight_place.bend as Pc
 import ./weight_spec.bend as Ws
 import ./weight_lam.bend as La
-# the proofs of the laws that are used here
 import ./weight_arg.bend as Q1
 import ./weight_mat.bend as Q2
 import ./weight_unit.bend as Q3
@@ -31,9 +30,7 @@ import ./weight_let.bend as Q7
 import ./weight_tup.bend as Q8
 import ./weight_lift.bend as Q9
 import ./weight_run.bend as Q10
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+# the proofs of the laws that are used here
 
 # Shapes
 # ------

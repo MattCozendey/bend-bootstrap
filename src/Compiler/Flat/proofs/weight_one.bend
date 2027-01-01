@@ -4,9 +4,7 @@
 # The laws const, ref, ref_list, var and ann of weight_spec.bend.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
-import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/lin.bend as Li
@@ -15,9 +13,6 @@ import ./weight_nums.bend as Nu
 import ./weight_place.bend as Pc
 import ./weight_low.bend as Lo
 import ./weight_spec.bend as Ws
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # Constants
 # ---------

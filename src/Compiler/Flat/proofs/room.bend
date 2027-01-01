@@ -27,9 +27,6 @@ import ./cost.bend as C
 import ./asks.bend as A
 import ./words.bend as W
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
 

@@ -5,7 +5,6 @@
 # this code; in the case tree it runs when an argument waits, else the def waits for one.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -14,9 +13,6 @@ import ./weight_nums.bend as Nu
 import ./bytes.bend as By
 import ./weight_place.bend as Pc
 import ./weight_kit.bend as Kt
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # As a value
 # ----------

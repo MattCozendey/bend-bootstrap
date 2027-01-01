@@ -6,7 +6,6 @@
 # the pair apart before.
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
@@ -16,9 +15,6 @@ import ./weight_nums.bend as Nu
 import ./weight_place.bend as Pc
 import ./weight_low.bend as Lo
 import ./weight_spec.bend as Ws
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # No argument waits
 # -----------------

@@ -17,9 +17,6 @@ import ./weight_trim.bend as Tr
 import ./weight_fun.bend as Fn
 import ./weight_mat.bend as Ma
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # no field is left to pay for
 def fields.zero(z: Pc.Size) -> {Nat.is_le(Pc.Fields.all(0n, z), 0n) == True{} : Bool}:
   match z:

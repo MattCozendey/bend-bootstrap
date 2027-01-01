@@ -13,9 +13,6 @@ import ./weight_spec.bend as Ws
 import ./weight_kit.bend as Kt
 import ./weight_fun.bend as Fu
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # The environment list
 # --------------------
 
