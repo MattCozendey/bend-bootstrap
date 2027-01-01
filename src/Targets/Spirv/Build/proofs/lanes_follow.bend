@@ -313,8 +313,8 @@ def Over(c: Md.Cfg, +st: U32) -> Data:
 # The first turn of a dispatch is the one behind an answer: so a turn with no answer never writes the word 34 (G.Go.early)
 def Heeds(+waits: Bool, c: Md.Cfg) -> Data:
   match c:
-    case Md.Cfg.on{+us, _, _, _}:
-      S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1))
+    case Md.Cfg.on{+us, _, _, r}:
+      Gc.And(S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), Gc.And(S.Vars.has(us, Ma.Run(), 1), {Su.is.none(Md.Rest.reqs(r)) == False{} : Bool}))
     case _:
       Empty
 
@@ -322,8 +322,16 @@ def Heeds(+waits: Bool, c: Md.Cfg) -> Data:
 def Fed(+most: U32, c: Md.Cfg, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   match c:
     case Md.Cfg.on{_, +m, _, _}:
-      Gc.Alt({Md.Has.host(most) == False{} : Bool}, Gc.Alt(S.Control.is(v, 3, 2), Hp.Ex(U32, p => Gc.And(Pages(m, 1, p), Pages(u, 1, p)))))
+      Gc.Alt({Md.Has.host(most) == False{} : Bool}, Gc.Alt(Gc.And(S.Control.is(v, 3, 2), Untold(m, 38)), Hp.Ex(U32, p => Gc.And(Pages(m, 1, p), Pages(u, 1, p)))))
     case _:
+      Empty
+
+# with a host the model c1, one step behind c, has as many pages of the memory as c, or more
+def Swells(+most: U32, c: Md.Cfg, c1: Md.Cfg) -> Data:
+  match c c1:
+    case Md.Cfg.on{_, +m, _, _} Md.Cfg.on{_, +m1, _, _}:
+      Gc.Alt({Md.Has.host(most) == False{} : Bool}, Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(Pages(m, 1, p), Pages(m1, 1, q)), {U32.is_le(p, q) == True{} : Bool}))))
+    case _ _:
       Empty
 
 # From the model c and the lane at d with v, to the model c2 and the lane at d2 with w. They meet at each place of the way. waits, last: whether an answer of the host waits at the start, and at the end
@@ -332,15 +340,15 @@ def Par(ss: Sides(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cf
     case Nil{}:
       Gc.And(Meets(two, most, waits, c, d, v), Gc.And({last == waits : Bool}, Gc.And({c2 == c : Md.Cfg}, Gc.And({d2 == d : S.Cpu}, {w == v : Mm.Buffers}))))
     case Con{Side.turn{}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Turn.both(two, most, c, d, v, d1, u), Heeds(waits, c)), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))))
+      Gc.And(Meets(two, most, waits, c, d, v), Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Gc.And(Turn.both(two, most, c, d, v, d1, u), Heeds(waits, c)), Swells(most, c, Mk.Step(c, most))), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))))
     case Con{Side.bulk{+d1, +u}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Bulk.both(two, most, c, d, v, d1, u), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Bulk.both(two, most, c, d, v, d1, u), Swells(most, c, Mk.Step(c, most))), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))
     case Con{Side.front{+d1, +u}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Front.both(two, most, c, d, v, d1, u), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Front.both(two, most, c, d, v, d1, u), Swells(most, c, Mk.Step(c, most))), Par(rest, two, most, False{}, last, Mk.Step(c, most), d1, u, c2, d2, w)))
     case Con{Side.end{}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Over(c, 0), Par(rest, two, most, waits, last, Mk.Step(c, most), d, v, c2, d2, w)))
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Over(c, 0), Gc.And({waits == False{} : Bool}, Swells(most, c, Mk.Step(c, most)))), Par(rest, two, most, waits, last, Mk.Step(c, most), d, v, c2, d2, w)))
     case Con{Side.ask{+u, +lots}, rest}:
-      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Over(c, 4), S.Control.is(v, 0, 4)), Gc.And(Gc.And(N.Break.puts(v, u, two), Gc.And(Lots(lots, most, v, u), Fed(most, Mk.Step(c, most), v, u))), Par(rest, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w))))
+      Gc.And(Meets(two, most, waits, c, d, v), Gc.And(Gc.And(Over(c, 4), S.Control.is(v, 0, 4)), Gc.And(Gc.And(Gc.And(N.Break.puts(v, u, two), Gc.And(Lots(lots, most, v, u), Fed(most, Mk.Step(c, most), v, u))), Swells(most, c, Mk.Step(c, most))), Par(rest, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w))))
     case Con{Side.rest{+u}, rest}:
       Gc.And(Meets(two, most, waits, c, d, v), Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Break.puts(v, u, two), Par(rest, two, most, waits, last, c, d, u, c2, d2, w))))
 
