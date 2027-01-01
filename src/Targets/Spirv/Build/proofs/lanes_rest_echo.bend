@@ -148,7 +148,7 @@ def own(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots
   +j = U32.add(Gr.U(a), Gr.U(q))
   +hq = {Ss.in.slice(two, p, hp) : Gc.Le(1n+q, Sl.Slice.size(two))}
   +e = {Equal.trans(Nat, U32.to_nat(j), Nat.add(a, q), Nat.add(k, p), V.here(l, two, q, V.places.fit(l, two, q, hl, hq, V.fits(two, room))), Equal.sym(Nat, Nat.add(k, p), Nat.add(a, q), K.add.assoc(a, Sl.Slice.links(two), p))) : {U32.to_nat(j) == Nat.add(k, p) : Nat}}
-  +r = List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))))
+  +r = List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))))))
   +c = {T.Touch{True{}, 0, j} : T.Touch}
   Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, j,
     Ss.have.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), r), c, control(a, two, p, j, e, o),

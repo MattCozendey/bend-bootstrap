@@ -254,7 +254,7 @@ def app.no(xs: Zo.Zones(), +ys: Zo.Zones(), +i: U32, h: No(Has(xs, i)), +g: No(H
 def zones.no(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +i: U32, +q: U32, +e: {U32.to_nat(i) == At(Nat.mul(l, Sl.Slice.size(N.Prog.two(g))), N.Prog.two(g), U32.to_nat(q)) : Nat}, +h: Named(q), +m: Re.Links.boards(ls)) -> No(Has(Re.Zones(g, l, cs, rs, ls, gone), i)):
   +two = N.Prog.two(g)
   +a = Nat.mul(l, Sl.Slice.size(two))
-  +ps = S.Spaces.spans(Re.Lanes.only(N.Cells.lanes(cs), l), N.Prog.layout(g))
+  +ps = Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))
   +z1 = List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(ps))
   +z2 = List.append(&2, Zo.Zone, Sa.Arrays(l), z1)
   +z3 = List.append(&2, Zo.Zone, Re.Rec.zones(rs), z2)
