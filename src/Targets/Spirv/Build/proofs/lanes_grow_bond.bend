@@ -147,3 +147,148 @@ def scan.t(+ps: O.Ps(), +old: Nat, +two: Nat, +w: Mm.Buffers, +t: Mm.Buffers, +v
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{x, _}}}}}}}:
       x
+
+# the word of a list of words that the scan has
+def far.at(+two: Nat) -> Nat:
+  Nat.add(Nat.add(Sl.Slice.links(two), 96n), 0n)
+
+def links.lt(+two: Nat, +q: Nat, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +hq: Gc.Le(1n+q, 128n)) -> S.Yes(Nu.fits(Nm.n32(), Nat.add(Sl.Slice.links(two), q))):
+  Nu.fits.le(Nm.n32(), Nat.add(Sl.Slice.links(two), q), Sl.Slice.size(two), K.lt.weak(Nat.add(Sl.Slice.links(two), q), Sl.Slice.size(two), K.le.lt(Nat.add(Sl.Slice.links(two), q), Sl.Slice.size(two), Sl.link.word(two, q, hq))), fs)
+
+# v has the link that says for which buffer the question is, so it has all words before it
+def lane.has(+two: Nat, +v: Mm.Buffers, +x: U32, +p: Nat, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +le: Gc.Le(p, Nat.add(Sl.Slice.links(two), 123n)), h: S.Link.is(v, two, G.At.asks(), x)) -> H.Has(v, Gr.U(p)):
+  +q = {Nat.add(Sl.Slice.links(two), 123n) : Nat}
+  +fq = {links.lt(two, 123n, fs, {==}) : S.Yes(Nu.fits(Nm.n32(), q))}
+  B.has.le(v, p, q, Nu.fits.le(Nm.n32(), p, q, le, fq), fq, le, Q.has.move(v, v, Gr.U(q), {==}, (x, (%Equal.sym(U32, Gr.U(q), U32.add(Gr.U(Sl.Slice.links(two)), 123), Gr.nat(Sl.Slice.links(two), 123n)) : S.Control.is(v, _, x); h))))
+
+def far.le(+two: Nat) -> Gc.Le(far.at(two), Nat.add(Sl.Slice.links(two), 123n)):
+  +l = {Sl.Slice.links(two) : Nat}
+  %Equal.sym(Nat, far.at(two), Nat.add(l, 96n), K.add.zero(Nat.add(l, 96n))) : Gc.Le(_, Nat.add(l, 123n))
+  K.le.mono(l, 96n, 123n, {==})
+
+def first.le(+two: Nat) -> Gc.Le(38n, far.at(two)):
+  +l = {Sl.Slice.links(two) : Nat}
+  %Equal.sym(Nat, far.at(two), Nat.add(l, 96n), K.add.zero(Nat.add(l, 96n))) : Gc.Le(38n, _)
+  %K.add.comm(96n, l) : Gc.Le(38n, _)
+  K.le.trans(38n, 96n, Nat.add(96n, l), {==}, K.le.add(96n, l))
+
+def has.same(+v: Mm.Buffers, +w: Mm.Buffers, +j: U32, +e: {Me.Read(v, 0, j) == Me.Read(w, 0, j) : Mu()}, +h: H.Has(v, j)) -> H.Has(w, j):
+  Q.has.move(v, w, j, e, Q.has.read(v, j, h))
+
+def back.at(+w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +j: U32, +e: {Mm.Buffers.at(t, 0) == Mm.Buffers.at(w, 0) : MB()}, +f: {Me.Read(t, 0, j) == Me.Read(v, 0, j) : Mu()}) -> {Me.Read(v, 0, j) == Me.Read(w, 0, j) : Mu()}:
+  Equal.trans(Mu(), Me.Read(v, 0, j), Me.Read(t, 0, j), Me.Read(w, 0, j), Equal.sym(Mu(), Me.Read(t, 0, j), Me.Read(v, 0, j), f), Q.at.read(w, t, 0, j, e))
+
+# LEMMA: so the walk's buffers have the word 38 too
+def walk.has(+ps: O.Ps(), +old: Nat, +two: Nat, +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +x: U32, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +h: Bond(ps, old, two, w, t, v), +a: S.Link.is(v, two, G.At.asks(), x)) -> H.Has(w, 38):
+  +q = {far.at(two) : Nat}
+  +fq = {Nu.fits.le(Nm.n32(), q, Nat.add(Sl.Slice.links(two), 123n), far.le(two), links.lt(two, 123n, fs, {==})) : S.Yes(Nu.fits(Nm.n32(), q))}
+  B.has.le(w, 38n, q, {==}, fq, first.le(two), has.same(v, w, Gr.U(q), back.at(w, t, v, Gr.U(q), zero.at(ps, old, two, w, t, v, h), scan.t(ps, old, two, w, t, v, h)), lane.has(two, v, x, q, fs, far.le(two), a)))
+
+# The question
+# ------------
+
+def four.zero(-X: Type, +w: Mm.Buffers, +x: U32, +h: {U32.is_eq(x, 4) == False{} : Bool}, a: S.Control.is(w, 0, x), b: S.Control.is(w, 0, 4)) -> X:
+  K.ft(X, (%K.some.inj(U32, x, 4, Equal.trans(Mu(), Some{x}, Me.Read(w, 0, 0), Some{4}, Equal.sym(Mu(), Me.Read(w, 0, 0), Some{x}, a), b)) : {U32.is_eq(_, 4) == False{} : Bool}; h))
+
+def asks.two(-X: Type, +v: Mm.Buffers, +two: Nat, +x: U32, +y: U32, +h: {U32.is_eq(x, y) == False{} : Bool}, a: S.Link.is(v, two, G.At.asks(), x), b: S.Link.is(v, two, G.At.asks(), y)) -> X:
+  K.ff(X, Equal.trans(Bool, False{}, U32.is_eq(x, y), True{}, Equal.sym(Bool, U32.is_eq(x, y), False{}, h), (%K.some.inj(U32, x, y, Equal.trans(Mu(), Some{x}, Me.Read(v, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.asks())), Some{y}, Equal.sym(Mu(), Me.Read(v, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.asks())), Some{x}, a), b)) : {U32.is_eq(x, _) == True{} : Bool}; Qn.eq.same(x))))
+
+# what the walk was asked for: the words 0 to 4 are those of the lane
+def Same5(+w: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  S.Words.both(5n, w, 0, 0n, v, 0, 0n)
+
+def status.said(+two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +a: U32, pa: H.Place(a), +v0: S.Control.is(v, 0, 4), +as: S.Link.is(v, two, G.At.asks(), a), h: N.Status.first(two, w, v)) -> Same5(w, v):
+  match pa h:
+    case _ Inr{Tuple{s, _}}:
+      s
+    case _ Inl{Tuple{_, Inl{z}}}:
+      four.zero(Same5(w, v), v, 0, {==}, z, v0)
+    case Inl{e} Inl{Tuple{_, Inr{Tuple{_, k}}}}:
+      asks.two(Same5(w, v), v, two, 0, 1, {==}, k, (%e : S.Link.is(v, two, G.At.asks(), _); as))
+    case Inr{e} Inl{Tuple{_, Inr{Tuple{_, k}}}}:
+      asks.two(Same5(w, v), v, two, 0, 2, {==}, k, (%e : S.Link.is(v, two, G.At.asks(), _); as))
+
+def word.zero(+w: Mm.Buffers, +v: Mm.Buffers, h: Same5(w, v)) -> {Me.Read(w, 0, 0) == Me.Read(v, 0, 0) : Mu()}:
+  match h:
+    case (_, (_, (_, (_, (x, _))))):
+      x
+
+def word.three(+w: Mm.Buffers, +v: Mm.Buffers, h: Same5(w, v)) -> {Me.Read(w, 0, 3) == Me.Read(v, 0, 3) : Mu()}:
+  match h:
+    case (_, (x, _)):
+      x
+
+def word.four(+w: Mm.Buffers, +v: Mm.Buffers, h: Same5(w, v)) -> {Me.Read(w, 0, 4) == Me.Read(v, 0, 4) : Mu()}:
+  match h:
+    case (x, _):
+      x
+
+def more.walk(+ps: O.Ps(), +old: Nat, +two: Nat, +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +a: U32, +k: U32, +pa: H.Place(a), +h: Bond(ps, old, two, w, t, v), +e: {Me.Read(w, 0, 4) == Me.Read(v, 0, 4) : Mu()}, m: N.Pages.more(v, a, k)) -> N.Pages.more(w, a, k):
+  match m:
+    case Tuple{+y, Tuple{+p, Tuple{+c, Tuple{x, o}}}}:
+      (y, (p, (Equal.trans(Mu(), Me.Read(w, 0, 4), Me.Read(v, 0, 4), Some{y}, e, c), (are(ps, old, two, w, t, v, a, p, pa, h, x), o))))
+
+# LEMMA: the program asked, so the walk has the question
+def asked.said(+ps: O.Ps(), +old: Nat, +two: Nat, +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +a: U32, +k: U32, +pa: H.Place(a), +h: Bond(ps, old, two, w, t, v), +v0: S.Control.is(v, 0, 4), +v3: S.Control.is(v, 3, a), +m: N.Pages.more(v, a, k), +s: Same5(w, v)) -> Gc.And(S.Control.is(w, 0, 4), Gc.And(S.Control.is(w, 3, a), N.Pages.more(w, a, k))):
+  (Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Some{4}, word.zero(w, v, s), v0), (Equal.trans(Mu(), Me.Read(w, 0, 3), Me.Read(v, 0, 3), Some{a}, word.three(w, v, s), v3), more.walk(ps, old, two, w, t, v, a, k, pa, h, word.four(w, v, s), m)))
+
+# LEMMA: the lane asked for pages of its own, so the walk asks for nothing
+def status.more(+two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +v0: S.Control.is(v, 0, 4), +as: S.Link.is(v, two, G.At.asks(), 0), h: N.Status.first(two, w, v)) -> S.Control.is(w, 0, 0):
+  match h:
+    case Inl{Tuple{z, _}}:
+      z
+    case Inr{Tuple{+s, Inl{Tuple{+q, Tuple{+c, +n}}}}}:
+      four.zero(S.Control.is(w, 0, 0), w, q, n, c, Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Some{4}, word.zero(w, v, s), v0))
+    case Inr{Tuple{_, Inr{Inl{b}}}}:
+      asks.two(S.Control.is(w, 0, 0), v, two, 0, 1, {==}, as, b)
+    case Inr{Tuple{_, Inr{Inr{b}}}}:
+      asks.two(S.Control.is(w, 0, 0), v, two, 0, 2, {==}, as, b)
+
+# and no answer waits
+def unread.more(+last: Bool, +w: Mm.Buffers, +v: Mm.Buffers, +v0: S.Control.is(v, 0, 4), +w0: S.Control.is(w, 0, 0), h: N.Unread(last, w, v)) -> {last == False{} : Bool}:
+  match h:
+    case Inl{e}:
+      e
+    case Inr{Tuple{_, Inl{z}}}:
+      four.zero({last == False{} : Bool}, v, 0, {==}, z, v0)
+    case Inr{Tuple{_, Inr{+e}}}:
+      four.zero({last == False{} : Bool}, w, 0, {==}, w0, Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(v, 0, 0), Some{4}, Equal.sym(Mu(), Me.Read(v, 0, 0), Me.Read(w, 0, 0), e), v0))
+
+# The premises of the break
+# -------------------------
+
+def zero.some(+v: Mm.Buffers, h: H.Has(v, 38)) -> Hp.Ex(U32, n => {W.Size(v, 0) == Some{n} : Mu()}):
+  Q.size.some(v, B.has.le(v, 0n, 38n, {==}, {==}, {==}, h))
+
+# LEMMA
+def here(+ps: O.Ps(), +old: Nat, +two: Nat, +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +a: U32, +k: U32, +x: U32, +d: Mm.Buffer, +e: Mm.Buffer, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +h: Bond(ps, old, two, w, t, v), +pa: H.Place(a), +f: H.Fine(v, Act(a, k)), +lk: S.Yes(U32.is_lt(k, 65536)), +h2: H.Whole(v, 2), +as: S.Link.is(v, two, G.At.asks(), x), m: Two(w, u, d, e)) -> B.Here(a, k, two, w, d, e):
+  match m:
+    case Tuple{Tuple{+dw, _}, Tuple{+sh, +le}}:
+      +hh = {walk.has(ps, old, two, w, t, v, x, fs, h, as) : H.Has(w, 38)}
+      ((pa, (fine(ps, old, two, w, t, v, a, k, h, f), lk)), ((Q.whole.move(w, v, 2, arrays(ps, old, two, w, t, v, h), h2), (hh, zero.some(w, hh))), (dw, (sh, le))))
+
+# The memory of the lane after the answer
+# ---------------------------------------
+
+def one.up(+x: H.Act, +t: Nat, +v: Mm.Buffers, +b: U32, +h: H.No(U32.is_eq(b, 0))) -> {Mm.Buffers.at(Gh.Up(x, t, v), b) == Mm.Buffers.at(H.Done(v, x), b) : MB()}:
+  Equal.trans(MB(), Mm.Buffers.at(Gh.Up(x, t, v), b), Mm.Buffers.at(H.To(v, x, t), b), Mm.Buffers.at(H.Done(v, x), b), Q.say.at(x, H.To(v, x, t), b, h), H.to.at(v, x, t, b, h))
+
+def said.one(+k: U32, +v: Mm.Buffers, +t: Nat, +h4: H.Has(v, 4), h: N.Pages.said(H.To(v, Act(1, k), t), 1)) -> {W.Size(H.To(v, Act(1, k), t), 1) == Some{U32.mul(k, 16384)} : Mu()}:
+  match h:
+    case Tuple{+p, Tuple{+e4, +s}}:
+      %H.one(H.To(v, Act(1, k), t), 4, p, k, e4, B.to.four(1, k, t, v, Inl{{==}}, h4)) : {W.Size(H.To(v, Act(1, k), t), 1) == Some{U32.mul(_, 16384)} : Mu()}
+      s
+
+# LEMMA: it has k pages when the answer was for it
+def new.one(+k: U32, +t: Nat, +v: Mm.Buffers, +e: Mm.Buffer, +f: H.Fine(v, Act(1, k)), +h4: H.Has(v, 4), +eu: {Mm.Buffers.at(Gh.Up(Act(1, k), t, v), 1) == Some{e} : MB()}) -> {Mm.Buffer.size(e) == U32.mul(k, 16384) : U32}:
+  K.some.inj(U32, Mm.Buffer.size(e), U32.mul(k, 16384), Equal.trans(Mu(), Some{Mm.Buffer.size(e)}, W.Size(H.To(v, Act(1, k), t), 1), Some{U32.mul(k, 16384)},
+    Equal.cong(MB(), Mu(), m => W.Size.of(m), Some{e}, Mm.Buffers.at(H.To(v, Act(1, k), t), 1), Equal.trans(MB(), Some{e}, Mm.Buffers.at(Gh.Up(Act(1, k), t, v), 1), Mm.Buffers.at(H.To(v, Act(1, k), t), 1), Equal.sym(MB(), Mm.Buffers.at(Gh.Up(Act(1, k), t, v), 1), Some{e}, eu), Q.say.at(Act(1, k), H.To(v, Act(1, k), t), 1, {==}))),
+    said.one(k, v, t, h4, H.said(v, 1, k, t, f, h4))))
+
+# LEMMA: it is as long as before when the answer was for the arrays
+def new.two(+ps: O.Ps(), +old: Nat, +two: Nat, +w: Mm.Buffers, +t0: Mm.Buffers, +k: U32, +t: Nat, +v: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +h: Bond(ps, old, two, w, t0, v), +dw: {Mm.Buffers.at(w, 1) == Some{d} : MB()}, +eu: {Mm.Buffers.at(Gh.Up(Act(2, k), t, v), 1) == Some{e} : MB()}) -> {Mm.Buffer.size(e) == Mm.Buffer.size(d) : U32}:
+  +up = {Gh.Up(Act(2, k), t, v) : Mm.Buffers}
+  +a = {Equal.trans(MB(), Mm.Buffers.at(up, 1), Mm.Buffers.at(H.Done(v, Act(2, k)), 1), Mm.Buffers.at(v, 1), one.up(Act(2, k), t, v, 1, {==}), Equal.trans(MB(), Mm.Buffers.at(H.Done(v, Act(2, k)), 1), Mm.Buffers.at(H.Grown(v, 2, k), 1), Mm.Buffers.at(v, 1), H.put.at(H.Grown(v, 2, k), 4, k, 1, {==}), H.grown.other(v, 2, k, 1, {==}))) : {Mm.Buffers.at(up, 1) == Mm.Buffers.at(v, 1) : MB()}}
+  K.some.inj(U32, Mm.Buffer.size(e), Mm.Buffer.size(d), Equal.trans(Mu(), Some{Mm.Buffer.size(e)}, W.Size(v, 1), Some{Mm.Buffer.size(d)},
+    Equal.cong(MB(), Mu(), m => W.Size.of(m), Some{e}, Mm.Buffers.at(v, 1), Equal.trans(MB(), Some{e}, Mm.Buffers.at(up, 1), Mm.Buffers.at(v, 1), Equal.sym(MB(), Mm.Buffers.at(up, 1), Some{e}, eu), a)),
+    Equal.trans(Mu(), W.Size(v, 1), W.Size(w, 1), Some{Mm.Buffer.size(d)}, Equal.sym(Mu(), W.Size(w, 1), W.Size(v, 1), sizes(ps, old, two, w, t0, v, 1, Inl{{==}}, h)), B.size.d(w, d, dw))))

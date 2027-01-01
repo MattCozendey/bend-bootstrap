@@ -43,6 +43,7 @@ import ./lanes_inside_slice.bend as Is
 import ./lanes_inside_links.bend as Il
 import ./lanes_inside_save.bend as Sv
 import ./lanes_inside_busy.bend as Bu
+import ./lanes_stay_kind.bend as Sk
 import ./lanes_inside_step.bend as St
 import ./lanes_inside_mute.bend as Mu
 import ./lanes_saves_on.bend as So
@@ -222,7 +223,7 @@ def Went(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +
 def Goes.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+own: Maybe<&2, S.Own> -> @+c: Ss.Call -> @+es: Es() -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+at: At -> @+now: Now ->
     M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, i, cs, xs, ys, own, c, es) -> Cut(C.St.vs(x), vm, more) -> Space.is(L.Here.l(h), cs, s) -> Start.is(St.Prog(I.Tn(h)), L.Here.l(h), own, c, es, k, cs, s, at) -> Count.is(L.Here.l(h), i, Number(now)) ->
-      Goes.on(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, now, vm, V(h, x)) -> Words(St.Prog(I.Tn(h)), own, c, es, k, cs, s, at, So.Out(N.Prog.two(St.Prog(I.Tn(h))), C.St.vs(x), V(h, x))) -> L.OneOf(N.Means(I.Tn(h), a) & Went(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, Turns(now), vm, more, V(h, x)), L.Goes(h, x))
+      Goes.on(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, now, vm, V(h, x)) -> Words(St.Prog(I.Tn(h)), own, c, es, k, cs, s, at, So.Out(N.Prog.two(St.Prog(I.Tn(h))), C.St.vs(x), V(h, x))) -> L.OneOf(N.Means(I.Tn(h), a) & Went(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, Turns(now), vm, more, V(h, x)), Sk.Goes(h, x, u, a, Some{cs}))
 
 def Came(j: Nat, +g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Type:
   match j:
@@ -235,7 +236,7 @@ def Came(j: Nat, +g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, 
 def Comes.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+c: Ss.Call -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+j: Nat -> @+y: S.Cpu -> @+t: Mm.Buffers ->
     {L.Here.l(h) == 0n : Nat} -> M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, N.Far.to{j}, cs, xs, ys, None{}, c, Nil{}) -> Cut(C.St.vs(x), vm, more) -> Space.is(0n, cs, s) ->
-      Comes.on(St.Prog(I.Tn(h)), c, k, cs, s, j, y, t, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Came(j, St.Prog(I.Tn(h)), c, k, cs, s, y, t, vm, more, V(h, x)), L.Goes(h, x))
+      Comes.on(St.Prog(I.Tn(h)), c, k, cs, s, j, y, t, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Came(j, St.Prog(I.Tn(h)), c, k, cs, s, y, t, vm, more, V(h, x)), Sk.Goes(h, x, u, a, Some{cs}))
 
 # the call before which the first lane collects, at the machine x0
 def Before.call(g: N.Prog, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots()) -> Data:
@@ -251,4 +252,4 @@ def Gathered(+g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +
 def Gathers.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+c: Ss.Call -> @+es: Es() -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+x0: S.Cpu -> @+x1: S.Cpu -> @+u1: Mm.Buffers -> @+m: Wds() -> @+ks: Spots() -> @+j: Nat -> @+z: S.Cpu -> @+w: Mm.Buffers -> @+last: Bool ->
     {L.Here.l(h) == 0n : Nat} -> M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, N.Far.gathers{j, last}, cs, xs, ys, None{}, c, es) -> Cut(C.St.vs(x), vm, more) -> Space.is(0n, cs, s) -> Before.call(St.Prog(I.Tn(h)), c, es, k, cs, s, x0, x1, u1, m, ks) ->
-      Gathers.on(St.Prog(I.Tn(h)), cs, s, x1, u1, m, ks, j, z, w, last, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Gathered(St.Prog(I.Tn(h)), cs, s, x1, u1, m, ks, j, vm, more, V(h, x)), L.Goes(h, x))
+      Gathers.on(St.Prog(I.Tn(h)), cs, s, x1, u1, m, ks, j, z, w, last, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Gathered(St.Prog(I.Tn(h)), cs, s, x1, u1, m, ks, j, vm, more, V(h, x)), Sk.Goes(h, x, u, a, Some{cs}))

@@ -130,7 +130,7 @@ def Made(+more: Bool, +last: Bool, +q: Ck.Rule, +g: N.Prog, +z: S.Cpu, +w: Mm.Bu
 def Site.law(+r: Site, +q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+own: Maybe<&2, S.Own> -> @+c: Ss.Call -> @+es: Es() -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+at: Ah.At -> @+j: Nat -> @+z: S.Cpu -> @+w: Mm.Buffers -> @+t: Mm.Buffers -> @+last: Bool -> @+pg: Nat -> @+d: Mt.Pose -> @+p: Bl.Where -> @+n: Nat -> @+goes: Bool -> @+z1: S.Cpu -> @+u1: Mm.Buffers -> @+gs: N.Halfs() ->
     M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Go.Told(q, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, at, Ah.Now{j, z, w, t, last}) -> Me2.Low(own, es, Bl.Call.below(c)) -> Go.Past.call(h, own, c, es, s, k, at, Ah.Now{j, z, w, t, last}, pg, d, p, n) ->
-      Made(goes, last, Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), St.Prog(I.Tn(h)), z, w, z1, u1, gs) -> Site.is(r, goes, St.Prog(I.Tn(h)), Go.Fx(h, pg), L.Here.l(h), d, S.Cells.with(Go.Cells.of(L.Here.l(h), s, at), Mt.Pose.mem(d)), z, w, z1, u1) -> Go.Ends(h, x, a, cs, own, es, vm, more, s, at, Ah.Now{j, z, w, t, last})
+      Made(goes, last, Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), St.Prog(I.Tn(h)), z, w, z1, u1, gs) -> Site.is(r, goes, St.Prog(I.Tn(h)), Go.Fx(h, pg), L.Here.l(h), d, S.Cells.with(Go.Cells.of(L.Here.l(h), s, at), Mt.Pose.mem(d)), z, w, z1, u1) -> Go.Ends(h, x, u, a, cs, own, es, vm, more, s, at, Ah.Now{j, z, w, t, last})
 
 def Sites(+q: L.Deed) -> Type:
   Site.law(Site.stay{}, q) & Site.law(Site.trap{}, q) & Site.law(Site.call{}, q) & Site.law(Site.back{}, q)
@@ -220,7 +220,7 @@ def found.at(+more: Bool, +last: Bool, +q: Ck.Rule, +g: N.Prog, +x: Ss.Fix, +l: 
 # --------
 
 def by(+q: L.Deed, +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +vm: Vs(), +more: Vs(), +s: S.Space, +k: Nt.Wd, +at: Ah.At, +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +t: Mm.Buffers, +last: Bool, +pg: Nat, +d: Mt.Pose, +p: Bl.Where, +n: Nat, +goes: Bool, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(), rules: Sites(q), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +to: Go.Told(q, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, at, Ah.Now{j, z, w, t, last}), +lo: Me2.Low(own, es, Bl.Call.below(c)), +pc: Go.Past.call(h, own, c, es, s, k, at, Ah.Now{j, z, w, t, last}, pg, d, p, n),
-  +m: Made(goes, last, Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), St.Prog(I.Tn(h)), z, w, z1, u1, gs), f: Found(goes, St.Prog(I.Tn(h)), Go.Fx(h, pg), L.Here.l(h), d, S.Cells.with(Go.Cells.of(L.Here.l(h), s, at), Mt.Pose.mem(d)), z, w, z1, u1)) -> Go.Ends(h, x, a, cs, own, es, vm, more, s, at, Ah.Now{j, z, w, t, last}):
+  +m: Made(goes, last, Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), St.Prog(I.Tn(h)), z, w, z1, u1, gs), f: Found(goes, St.Prog(I.Tn(h)), Go.Fx(h, pg), L.Here.l(h), d, S.Cells.with(Go.Cells.of(L.Here.l(h), s, at), Mt.Pose.mem(d)), z, w, z1, u1)) -> Go.Ends(h, x, u, a, cs, own, es, vm, more, s, at, Ah.Now{j, z, w, t, last}):
   match rules f:
     case Tuple{f, _} Tuple{Site.stay{}, +y}:
       f(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(at)(j)(z)(w)(t)(last)(pg)(d)(p)(n)(goes)(z1)(u1)(gs)(right)(me)(to)(lo)(pc)(m)(y)
@@ -232,13 +232,13 @@ def by(+q: L.Deed, +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: 
       f(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(vm)(more)(s)(k)(at)(j)(z)(w)(t)(last)(pg)(d)(p)(n)(goes)(z1)(u1)(gs)(right)(me)(to)(lo)(pc)(m)(y)
 
 def step.at(+q: L.Deed, +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +vm: Vs(), +more: Vs(), +s: S.Space, +k: Nt.Wd, +at: Ah.At, +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +t: Mm.Buffers, +last: Bool, +pg: Nat, +d: Mt.Pose, +p: Bl.Where, +n: Nat, rules: Sites(q), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +to: Go.Told(q, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, at, Ah.Now{j, z, w, t, last}), +lo: Me2.Low(own, es, Bl.Call.below(c)), +pc: Go.Past.call(h, own, c, es, s, k, at, Ah.Now{j, z, w, t, last}, pg, d, p, n),
-  y: Nx.Step(Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), last, St.Prog(I.Tn(h)), Go.Fx(h, pg), L.Here.l(h), d, S.Cells.with(Go.Cells.of(L.Here.l(h), s, at), Mt.Pose.mem(d)), z, w)) -> Go.Ends(h, x, a, cs, own, es, vm, more, s, at, Ah.Now{j, z, w, t, last}):
+  y: Nx.Step(Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), last, St.Prog(I.Tn(h)), Go.Fx(h, pg), L.Here.l(h), d, S.Cells.with(Go.Cells.of(L.Here.l(h), s, at), Mt.Pose.mem(d)), z, w)) -> Go.Ends(h, x, u, a, cs, own, es, vm, more, s, at, Ah.Now{j, z, w, t, last}):
   match y:
     case Tuple{+goes, Tuple{+z1, Tuple{+u1, Tuple{+gs, Tuple{+st, Tuple{+sy, +ah}}}}}}:
       by(q, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, at, j, z, w, t, last, pg, d, p, n, goes, z1, u1, gs, rules, right, me, to, lo, pc, (st, sy), found.at(goes, last, Kr.Rule(Hs.Word.count(), Go.Fx(h, pg), p), St.Prog(I.Tn(h)), Go.Fx(h, pg), L.Here.l(h), d, S.Cells.with(Go.Cells.of(L.Here.l(h), s, at), Mt.Pose.mem(d)), z, w, z1, u1, ah, sy))
 
 def step.now(+q: L.Deed, +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +vm: Vs(), +more: Vs(), +s: S.Space, +k: Nt.Wd, +at: Ah.At, now: Ah.Now, +pg: Nat, +d: Mt.Pose, +p: Bl.Where, +n: Nat, rules: Sites(q), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +to: Go.Told(q, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, at, now), +lo: Me2.Low(own, es, Bl.Call.below(c)), +pc: Go.Past.call(h, own, c, es, s, k, at, now, pg, d, p, n),
-  y: Go.Next(Go.Case.step{}, h, s, at, now, pg, d, p)) -> Go.Ends(h, x, a, cs, own, es, vm, more, s, at, now):
+  y: Go.Next(Go.Case.step{}, h, s, at, now, pg, d, p)) -> Go.Ends(h, x, u, a, cs, own, es, vm, more, s, at, now):
   match now right me to lo pc y:
     case Ah.Now{+j, +z, +w, +t, +last} right me +to +lo +pc y:
       step.at(q, h, x, u, a, i, cs, xs, ys, own, c, es, vm, more, s, k, at, j, z, w, t, last, pg, d, p, n, rules, right, me, to, lo, pc, y)

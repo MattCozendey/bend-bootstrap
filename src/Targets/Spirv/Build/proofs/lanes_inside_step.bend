@@ -1,7 +1,7 @@
 # From what a pass does to the state behind it
 # ============================================
 #
-# Step.law of ./lanes_inside_law.bend from two laws on the pass alone. Each is told the whole state before it, with the cells and the task of the lane named, and gives what the pass did (Move and Halt of ./lanes_inside_open.bend).
+# Kind.law of ./lanes_stay_kind.bend from two laws on the pass alone. Each is told the whole state before it, with the cells and the task of the lane named, and gives what the pass did (Move and Halt of ./lanes_inside_open.bend).
 #
 #   Run.law     PREMISE: a lane in its task
 #   Halt.law    PREMISE: the first lane in a stop
@@ -13,6 +13,7 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
@@ -42,6 +43,9 @@ import ./lanes_end_there.bend as Et
 import ./lanes_own_law.bend as Ol
 import ./lanes_quits_saves.bend as Qs
 import ./lanes_inside_law.bend as I
+import ./lanes_stay_kind.bend as Sk
+import ./lanes_next_opens.bend as Nx
+import ./lanes_decide_rests.bend as Dr
 import ./lanes_inside_count.bend as Co
 import ./lanes_inside_find.bend as Fi
 import ./lanes_inside_on.bend as On
@@ -86,7 +90,7 @@ def Ran(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +o
 def Run.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+cs: S.Cells -> @+xs: Ts() -> @+ys: Ts() -> @+own: Maybe<&2, S.Own> -> @+c: Ss.Call -> @+es: Es() -> M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> I.Wide(h) -> L.Bounds(h) -> {L.Deed.of(L.Here.n(h), x) == q : L.Deed} -> I.Works(h, x) -> I.Saves(h, x, u) -> I.Old(h, a, i, C.St.bs(u)) ->
     Bu.Told(L.Here.l(h), L.Here.two(h), C.St.bs(u)) -> Open(h, a, i, cs, C.St.bs(u)) -> {N.All.tasks(a) == Tl.Tasks.at(xs, Nc.Runs(L.Here.l(h), own, c, es), ys) : Ts()} -> N.Task.goes.far(Some{i}, Prog(I.Tn(h)), L.Turn.e(I.Tn(h)), S.Said.ids(N.All.said(a)), cs, C.St.bs(u), Nc.Runs(L.Here.l(h), own, c, es)) ->
-      L.OneOf(N.Means(I.Tn(h), a) & Ran(h, x, u, a, i, cs, own, c, es), L.Goes(h, x))
+      L.OneOf(N.Means(I.Tn(h), a) & Ran(h, x, u, a, i, cs, own, c, es), Sk.Goes(h, x, u, a, Some{cs}))
 
 def Halted(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far) -> Data:
   Hp.Ex(Me.St, y => Hp.Ex(Me.St, z => Hp.Ex(Re.Spots(), ps => Gc.And(Past(h, x, u, a, i, y, z), Op.Halt(I.Next(0n, i), Prog(I.Tn(h)), Fix(I.Tn(h)), a, ps, C.St.bs(u), C.St.bs(z))))))
@@ -94,7 +98,7 @@ def Halted(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far) -> Data:
 # LAW, open
 def Halt.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> {L.Here.l(h) == 0n : Nat} -> M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> I.Wide(h) -> L.Bounds(h) -> {L.Deed.of(L.Here.n(h), x) == q : L.Deed} -> I.Works(h, x) -> I.Saves(h, x, u) -> I.Old(h, a, i, C.St.bs(u)) ->
-    Bu.Told(L.Here.l(h), L.Here.two(h), C.St.bs(u)) -> L.Open.stop.far(Some{i}, I.Tn(h), L.Here.l(h), L.Here.w0(h), a, C.St.bs(u)) -> L.OneOf(N.Means(I.Tn(h), a) & Halted(h, x, u, a, i), L.Goes(h, x))
+    Bu.Told(L.Here.l(h), L.Here.two(h), C.St.bs(u)) -> L.Open.stop.far(Some{i}, I.Tn(h), L.Here.l(h), L.Here.w0(h), a, C.St.bs(u)) -> L.OneOf(N.Means(I.Tn(h), a) & Halted(h, x, u, a, i), Sk.Goes(h, x, u, a, None{}))
 
 # The state behind the pass
 # -------------------------
@@ -105,9 +109,58 @@ def Mst() -> Data:
 def H(+t: N.Turn, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers) -> L.Here:
   L.Here{t, d, l, w0, most, b, j, b0}
 
-def stays(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +y: Me.St, +z: Me.St, +on: S.All.once(a), p: Past(h, x, u, a, i, y, z), op: I.Opened(h, I.Next(L.Here.l(h), i), a, C.St.bs(z))) -> I.Stays(h, x, u, a, i):
-  (p1, (sv, (sm, nt))) = p
-  (y, (z, (p1, (sv, (op, ((on, sm), nt))))))
+# of some cells
+def Fine(w: Sk.Cells(), +y: Rt.Layout) -> Data:
+  match w:
+    case Some{+cs}:
+      Gc.And(S.Cells.fine(y, cs), Gc.And(N.Spaces.order(N.Cells.lanes(cs), y), N.Spaces.few(N.Cells.lanes(cs))))
+    case None{}:
+      Unit
+
+# the state behind the pass, for the same cells w and the same tasks a
+def Stays(+w: Sk.Cells(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far) -> Data:
+  Hp.Ex(Me.St, y => Hp.Ex(Me.St, z => Gc.And(Past(h, x, u, a, i, y, z), Gc.And(Gc.And(S.All.once(a), Fine(w, N.Prog.layout(Sk.Prog(h)))), Gc.And(I.Opened(h, I.Next(L.Here.l(h), i), a, C.St.bs(z)), Sk.With(w, h, I.Next(L.Here.l(h), i), a, C.St.bs(z)))))))
+
+# the lane goes on in its call, or the pass is one of another owner
+def Step(+w: Sk.Cells(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far) -> Type:
+  L.OneOf(N.Means(I.Tn(h), a) & Stays(w, h, x, u, a, i), Sk.Goes(h, x, u, a, w))
+
+def turned(w: Sk.Cells(), +h: L.Here, +u: Mm.Buffers, f: Fine(w, N.Prog.layout(Sk.Prog(h)))) -> Sk.Turned(w, w, h, u):
+  match w f:
+    case Some{+cs} Tuple{+f, Tuple{+o, +k}}:
+      (Nil{}, (Nil{}, (Dr.cells(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), cs, f, o, k), Inl{{==}})))
+    case None{} _:
+      Unit{}
+
+def tasked(w: Sk.Cells(), +l: Nat, +ts: Ts()) -> Sk.Tasked(w, l, ts, ts):
+  match w:
+    case Some{_}:
+      Inl{{==}}
+    case None{}:
+      Unit{}
+
+def ends(+w: Sk.Cells(), +h: L.Here, +u: Me.St, +y: Me.St, +z: Me.St, +a: S.All, +j: N.Far, o: Sk.With(w, h, j, a, C.St.bs(z)), f: Fine(w, N.Prog.layout(Sk.Prog(h))), r: Gc.Alt(I.Works(h, y), L.Stopped(L.Here.n(h), y)), n: @+moved: Bool -> I.New(moved, h, y, z, a, j)) -> Sk.Ends(h, w, a, u, y, z, a, j):
+  match r:
+    case Inl{k}:
+      (w, ((o, turned(w, h, C.St.bs(u), f)), Inl{((k, n(False{})), tasked(w, L.Here.l(h), N.All.tasks(a)))}))
+    case Inr{k}:
+      (w, ((o, turned(w, h, C.St.bs(u), f)), Inr{(k, n(True{}))}))
+
+def goes(+w: Sk.Cells(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, me: N.Means(I.Tn(h), a), +le: I.Wide(h), +wk: I.Works(h, x), +su: I.Saves(h, x, u), +old: I.Old(h, a, i, C.St.bs(u)), s: Stays(w, h, x, u, a, i)) -> Sk.Goes(h, x, u, a, w):
+  (_, (+f0, _)) = old
+  (+y, (+z, (((+pa, ((+k0, +k1), r)), (+sv, (+sm, (+ne, +tu)))), ((+on, +fi), (+op, +o))))) = s
+  +f = {I.sizes(h, x, y, u, z, le, I.known.of(h, x, wk), k0, pa, su, sv, f0) : Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(I.Tn(h)), C.St.bs(z)), Bo.Sizes(C.St.bs(u), C.St.bs(z)))}
+  (0n, (y, (z, (a, (I.Next(L.Here.l(h), i), (me, ((y, (pa, {==})), ends(w, h, u, y, z, a, I.Next(L.Here.l(h), i), o, fi, r, +moved => I.new(moved, h, y, u, z, a, i, (k0, k1), sv, op, on, sm, ne, tu, f, old)))))))))
+
+def step(+w: Sk.Cells(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +le: I.Wide(h), +wk: I.Works(h, x), +su: I.Saves(h, x, u), +old: I.Old(h, a, i, C.St.bs(u)), s: Step(w, h, x, u, a, i)) -> Sk.Goes(h, x, u, a, w):
+  match s:
+    case Inl{Tuple{me, k}}:
+      goes(w, h, x, u, a, i, me, le, wk, su, old, k)
+    case Inr{g}:
+      g
+
+def stays(+w: Sk.Cells(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +y: Me.St, +z: Me.St, +on: S.All.once(a), fi: Fine(w, N.Prog.layout(Sk.Prog(h))), p: Past(h, x, u, a, i, y, z), op: Gc.And(I.Opened(h, I.Next(L.Here.l(h), i), a, C.St.bs(z)), Sk.With(w, h, I.Next(L.Here.l(h), i), a, C.St.bs(z)))) -> Stays(w, h, x, u, a, i):
+  (y, (z, (p, ((on, fi), op))))
 
 # what the state before the pass gives in each kind
 def Fact(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers) -> Data:
@@ -115,15 +168,25 @@ def Fact(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +u: Mm.Buffers) -> Data:
     case N.Turn{+g, +q, +s, +r, +e, +wd}:
       Gc.And(Gc.And(Gc.Le(wd, 64n), Gc.And(Gc.Le(w0, 64n), S.Yes(U32.is_lt(r, 2)))), Gc.And(Op.Quiet(l, u), Rs.Rest(N.Turn{g, q, s, r, e, wd}, l, w0, a, u)))
 
-def on.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +ts: Ts(), +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +cs: S.Cells, +xs: Ts(), +ys: Ts(), +own: Maybe<&2, S.Own>, +cl: Ss.Call, +es: Es(), +m: U32, +p: U32, +k: U32, +c: U32, +on: S.All.once(S.All{ts, sd, ck}),
+def close.on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +w: Mm.Buffers, +cs: S.Cells, h: Gc.And(L.Open.far(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w), Lc.On.with(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs))) ->
+    Gc.And(L.Open.far(Some{I.Next(l, i)}, N.Turn{g, q, s, r, e, wd}, l, w0, a, w), Nx.Open.with(I.Next(l, i), N.Turn{g, q, s, r, e, wd}, l, w0, a, w, cs)):
+  (o, k) = h
+  (o, Inl{k})
+
+def close.off(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +n: Nat, +w0: Nat, +a: S.All, +w: Mm.Buffers, +cs: S.Cells, h: Gc.And(L.Open.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, a, w), Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, a, w, cs))) ->
+    Gc.And(L.Open.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, a, w), Nx.Open.with(i, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, a, w, cs)):
+  (o, k) = h
+  (o, Inr{k})
+
+def on.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +ts: Ts(), +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +cs: S.Cells, +xs: Ts(), +ys: Ts(), +own: Maybe<&2, S.Own>, +cl: Ss.Call, +es: Es(), +m: U32, +p: U32, +k: U32, +c: U32, +on: S.All.once(S.All{ts, sd, ck}), +fi: Fine(Some{cs}, N.Prog.layout(g)),
   +eq: {ts == Tl.Tasks.at(xs, Nc.Runs(l, own, cl, es), ys) : Ts()}, f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, S.All{ts, sd, ck}, cs, C.St.bs(u), m, p, k, c), rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, cs, C.St.bs(u), m, p, k, c),
-  ra: Ran(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i, cs, own, cl, es)) -> I.Stays(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+  ra: Ran(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i, cs, own, cl, es)) -> Stays(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
   ((hw, (h0, hr)), (qu, re)) = f
   (+y, r1) = ra
   (+z, r2) = r1
   (r3, up) = r2
   (pa, +mv) = r3
-  stays(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i, y, z, on, pa, Op.on(i, g, q, s, r, e, wd, l, w0, ts, xs, ys, sd, ck, own, cl, es, cs, C.St.bs(u), C.St.bs(z), m, p, k, c, hw, h0, hr, eq, mv, up, qu, re, body, rd))
+  stays(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i, y, z, on, fi, pa, close.on(i, g, q, s, r, e, wd, l, w0, S.All{ts, sd, ck}, C.St.bs(z), cs, Op.on(i, g, q, s, r, e, wd, l, w0, ts, xs, ys, sd, ck, own, cl, es, cs, C.St.bs(u), C.St.bs(z), m, p, k, c, hw, h0, hr, eq, mv, up, qu, re, body, rd)))
 
 # a lane from 1 on says no number, so it can name any
 def numbers(+ix: N.Far, +j: Nat, g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +w: Mm.Buffers, h: N.Task.goes.far(Some{ix}, g, e, said, cs, w, Nc.Runs(1n+j, own, c, es))) -> N.Task.goes.far(None{}, g, e, said, cs, w, Nc.Runs(1n+j, own, c, es)):
@@ -140,15 +203,15 @@ def moves(+ix: N.Far, +j: Nat, +g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, 
   (a, (b, (d, (f, go)))) = mv
   (a, (b, (d, (f, numbers(ix, j, g, own, c, es, e, said, cs, w, go)))))
 
-def off.of(rule: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +n: Nat, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +t0: S.Task, +ts: Ts(), +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +cs: S.Cells, +xs: Ts(), +ys: Ts(), +own: Maybe<&2, S.Own>, +cl: Ss.Call, +es: Es(), +on: S.All.once(S.All{Con{t0, ts}, sd, ck}),
+def off.of(rule: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +n: Nat, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +t0: S.Task, +ts: Ts(), +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +cs: S.Cells, +xs: Ts(), +ys: Ts(), +own: Maybe<&2, S.Own>, +cl: Ss.Call, +es: Es(), +on: S.All.once(S.All{Con{t0, ts}, sd, ck}), +fi: Fine(Some{cs}, N.Prog.layout(g)),
   +eq: {ts == Tl.Tasks.at(xs, Nc.Runs(1n+n, own, cl, es), ys) : Ts()}, f: Fact(N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{Con{t0, ts}, sd, ck}, C.St.bs(u)), +of: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{Con{t0, ts}, sd, ck}, C.St.bs(u), cs),
-  ra: Ran(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Con{t0, ts}, sd, ck}, i, cs, own, cl, es)) -> I.Stays(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Con{t0, ts}, sd, ck}, i):
+  ra: Ran(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Con{t0, ts}, sd, ck}, i, cs, own, cl, es)) -> Stays(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Con{t0, ts}, sd, ck}, i):
   ((hw, (h0, hr)), (_, re)) = f
   (+y, r1) = ra
   (+z, r2) = r1
   (r3, _) = r2
   (pa, +mv) = r3
-  stays(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Con{t0, ts}, sd, ck}, i, y, z, on, pa, Op.off(rule, i, g, q, s, r, e, wd, n, w0, t0, ts, xs, ys, sd, ck, own, cl, es, cs, C.St.bs(u), C.St.bs(z), hw, h0, hr, on, eq, moves(i, n, g, own, cl, es, e, S.Said.ids(sd), cs, C.St.bs(u), C.St.bs(z), mv), re, of))
+  stays(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Con{t0, ts}, sd, ck}, i, y, z, on, fi, pa, close.off(i, g, q, s, r, e, wd, n, w0, S.All{Con{t0, ts}, sd, ck}, C.St.bs(z), cs, Op.off(rule, i, g, q, s, r, e, wd, n, w0, t0, ts, xs, ys, sd, ck, own, cl, es, cs, C.St.bs(u), C.St.bs(z), hw, h0, hr, on, eq, moves(i, n, g, own, cl, es, e, S.Said.ids(sd), cs, C.St.bs(u), C.St.bs(z), mv), re, of)))
 
 def alone(+a: S.All, h: Hp.Ex(Ss.Call, c => Hp.Ex(Maybe<&2, Ss.Call>, ck => {a == N.Alone(c, ck) : S.All}))) -> S.All.once(a):
   match h:
@@ -162,13 +225,13 @@ def named(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd:
       (c, (ck, e1))
 
 def stop.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, f: Fact(N.Turn{g, q, s, r, e, wd}, 0n, w0, a, C.St.bs(u)), +st: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 0n, w0, a, C.St.bs(u)),
-  ra: Halted(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, a, i)) -> I.Stays(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, a, i):
+  ra: Halted(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, a, i)) -> Stays(None{}, H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, a, i):
   ((_, (h0, +hr)), (qu, re)) = f
   (+y, (+z, (+ps, (pa, mv)))) = ra
-  stays(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, a, i, y, z, alone(a, named(i, g, q, s, r, e, wd, 0n, w0, a, C.St.bs(u), st)), pa, Op.stop(i, g, q, s, r, e, wd, w0, a, ps, C.St.bs(u), C.St.bs(z), h0, Rb.other(r, hr), mv, qu, re, st))
+  stays(None{}, H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, a, i, y, z, alone(a, named(i, g, q, s, r, e, wd, 0n, w0, a, C.St.bs(u), st)), Unit{}, pa, Op.stop(i, g, q, s, r, e, wd, w0, a, ps, C.St.bs(u), C.St.bs(z), h0, Rb.other(r, hr), mv, qu, re, st))
 
 # a pass of one of the two laws
-def pick(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, -R: Type, f: R -> I.Stays(h, x, u, a, i), o: L.OneOf(N.Means(I.Tn(h), a) & R, L.Goes(h, x))) -> I.Step(h, x, u, a, i):
+def pick(+w: Sk.Cells(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, -R: Type, f: R -> Stays(w, h, x, u, a, i), o: L.OneOf(N.Means(I.Tn(h), a) & R, Sk.Goes(h, x, u, a, w))) -> Step(w, h, x, u, a, i):
   match o:
     case Inl{Tuple{me, r}}:
       Inl{(me, f(r))}
@@ -182,31 +245,39 @@ def once.on(+g: N.Prog, +q: Ss.Fix, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m:
   (_, (_, (_, (_, (on, _))))) = h
   on
 
+def fine.on(+g: N.Prog, +q: Ss.Fix, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, h: Rm.Has(g, q, a, cs, u, m)) -> Fine(Some{cs}, N.Prog.layout(g)):
+  (f, (_, (o, (w, _)))) = h
+  (f, (o, w))
+
+def fine.off(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, h: Of.Has(g, a, cs, u)) -> Fine(Some{cs}, N.Prog.layout(g)):
+  ((f, (_, (o, w))), _) = h
+  (f, (o, w))
+
 def once.off(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, h: Of.Has(g, a, cs, u)) -> S.All.once(a):
   (_, (on, _)) = h
   on
 
 def on.run(+q0: L.Deed, rule: Run.law(q0), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +l: Nat, +ts: Ts(), +cs: S.Cells, +m: U32, +p: U32, +k: U32, +c: U32, right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)),
-  +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, S.All{ts, sd, ck}, cs, C.St.bs(u), m, p, k, c), +rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, cs, C.St.bs(u), m, p, k, c), fo: Fi.Found(Some{i}, ts, l, g, e, S.Said.ids(sd), cs, C.St.bs(u))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+  +body: L.Body.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, S.All{ts, sd, ck}, cs, C.St.bs(u), m, p, k, c), +rd: Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, cs, C.St.bs(u), m, p, k, c), fo: Fi.Found(Some{i}, ts, l, g, e, S.Said.ids(sd), cs, C.St.bs(u))) -> Step(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
   (+xs, (+ys, (+own, (+cl, (+es, (+eq, +go)))))) = fo
   +h = {H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0) : L.Here}
   +a = {S.All{ts, sd, ck} : S.All}
-  pick(h, x, u, a, i, Ran(h, x, u, a, i, cs, own, cl, es), ra => on.of(g, q, s, r, e, wd, d, l, w0, most, b, j, b0, x, u, ts, sd, ck, i, cs, xs, ys, own, cl, es, m, p, k, c, once.on(g, q, a, cs, C.St.bs(u), m, Rm.has(Some{i}, g, q, s, r, e, wd, l, a, cs, C.St.bs(u), m, p, k, c, body)), eq, f, body, rd, ra),
+  pick(Some{cs}, h, x, u, a, i, Ran(h, x, u, a, i, cs, own, cl, es), ra => on.of(g, q, s, r, e, wd, d, l, w0, most, b, j, b0, x, u, ts, sd, ck, i, cs, xs, ys, own, cl, es, m, p, k, c, once.on(g, q, a, cs, C.St.bs(u), m, Rm.has(Some{i}, g, q, s, r, e, wd, l, a, cs, C.St.bs(u), m, p, k, c, body)), fine.on(g, q, a, cs, C.St.bs(u), m, Rm.has(Some{i}, g, q, s, r, e, wd, l, a, cs, C.St.bs(u), m, p, k, c, body)), eq, f, body, rd, ra),
     rule(h)(x)(u)(a)(i)(cs)(xs)(ys)(own)(cl)(es)(right)(me)(le)(bd)(dq)(wk)(su)(old)(to)(Inl{(m, (p, (k, (c, (body, rd)))))})(eq)(go))
 
 def off.run(+q0: L.Deed, rule: Run.law(q0), st: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +n: Nat, +t0: S.Task, +ts: Ts(), +cs: S.Cells, right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{Con{t0, ts}, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(1n+n), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), S.All{Con{t0, ts}, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(1n+n, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{Con{t0, ts}, sd, ck}, C.St.bs(u)),
-  +of: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{Con{t0, ts}, sd, ck}, C.St.bs(u), cs), fo: Fi.Found(None{}, ts, 1n+n, g, e, S.Said.ids(sd), cs, C.St.bs(u))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Con{t0, ts}, sd, ck}, i):
+  +of: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{Con{t0, ts}, sd, ck}, C.St.bs(u), cs), fo: Fi.Found(None{}, ts, 1n+n, g, e, S.Said.ids(sd), cs, C.St.bs(u))) -> Step(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Con{t0, ts}, sd, ck}, i):
   (+xs, (+ys, (+own, (+cl, (+es, (+eq, +go)))))) = fo
   +h = {H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0) : L.Here}
   +a = {S.All{Con{t0, ts}, sd, ck} : S.All}
   +at = {Tl.Tasks.at(xs, Nc.Runs(1n+n, own, cl, es), ys) : Ts()}
-  pick(h, x, u, a, i, Ran(h, x, u, a, i, cs, own, cl, es), ra => off.of(st, g, q, s, r, e, wd, d, n, w0, most, b, j, b0, x, u, t0, ts, sd, ck, i, cs, xs, ys, own, cl, es, once.off(g, a, cs, C.St.bs(u), Of.has(Some{i}, g, q, s, r, e, wd, 1n+n, w0, a, C.St.bs(u), cs, of)), eq, f, of, ra),
+  pick(Some{cs}, h, x, u, a, i, Ran(h, x, u, a, i, cs, own, cl, es), ra => off.of(st, g, q, s, r, e, wd, d, n, w0, most, b, j, b0, x, u, t0, ts, sd, ck, i, cs, xs, ys, own, cl, es, once.off(g, a, cs, C.St.bs(u), Of.has(Some{i}, g, q, s, r, e, wd, 1n+n, w0, a, C.St.bs(u), cs, of)), fine.off(g, a, cs, C.St.bs(u), Of.has(Some{i}, g, q, s, r, e, wd, 1n+n, w0, a, C.St.bs(u), cs, of)), eq, f, of, ra),
     rule(h)(x)(u)(a)(i)(cs)(Con{t0, xs})(ys)(own)(cl)(es)(right)(me)(le)(bd)(dq)(wk)(su)(old)(to)(Inr{of})(Equal.cong(Ts(), Ts(), +z => Con{t0, z}, ts, at, eq))(numbered(i, n, g, own, cl, es, e, S.Said.ids(sd), cs, C.St.bs(u), go)))
 
-def stop.run(+q0: L.Deed, halt: Halt.law(q0), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(0n), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(0n, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, 0n, w0, S.All{ts, sd, ck}, C.St.bs(u)), +st: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 0n, w0, S.All{ts, sd, ck}, C.St.bs(u))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+def stop.run(+q0: L.Deed, halt: Halt.law(q0), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(0n), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(0n, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, 0n, w0, S.All{ts, sd, ck}, C.St.bs(u)), +st: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 0n, w0, S.All{ts, sd, ck}, C.St.bs(u))) -> Step(None{}, H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
   +h = {H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0) : L.Here}
   +a = {S.All{ts, sd, ck} : S.All}
-  pick(h, x, u, a, i, Halted(h, x, u, a, i), ra => stop.of(g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, a, i, f, st, ra), halt(h)(x)(u)(a)(i)({==})(right)(me)(le)(bd)(dq)(wk)(su)(old)(to)(st))
+  pick(None{}, h, x, u, a, i, Halted(h, x, u, a, i), ra => stop.of(g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, a, i, f, st, ra), halt(h)(x)(u)(a)(i)({==})(right)(me)(le)(bd)(dq)(wk)(su)(old)(to)(st))
 
 # The first lane is not in the state off
 def no.vars(+two: Nat, +b: Bool, +wd: Nat, +e: U32, +vs: List<&2, U32>, +bs: Mm.Buffers, +yv: List<&2, U32>, +yb: Mm.Buffers, +rn: {L.Does(L.Save.code(), Gr.U(0n), Me.St{vs, bs}) == Some{Me.St{yv, yb}} : Mst()}, ep: N.Lane.link(bs, two, 0n, G.At.epoch(), e), h: Gc.And(S.Link.is(yb, two, G.At.epoch(), U32.inc(e)), S.Yes(U32.is_lt(e, 4294967294))), v: Gc.And(Len.Enough(vs), El.Vars(0n, two, b, wd, vs, bs))) -> Empty:
@@ -275,45 +346,40 @@ def off.none(+g: N.Prog, +e: U32, +n: Nat, +said: List<&2, Nat>, +cs: S.Cells, +
   K.ff(G, Op.busy(Nil{}, xs, ys, 1n+n, own, cl, es, eq))
 
 def off.at(+q0: L.Deed, rule: Run.law(q0), st: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +n: Nat, +ts: Ts(), +cs: S.Cells, right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(1n+n), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(1n+n, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{ts, sd, ck}, C.St.bs(u)),
-  +of: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{ts, sd, ck}, C.St.bs(u), cs), fo: Fi.Found(None{}, S.Tasks.rest(ts), 1n+n, g, e, S.Said.ids(sd), cs, C.St.bs(u))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+  +of: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{ts, sd, ck}, C.St.bs(u), cs), fo: Fi.Found(None{}, S.Tasks.rest(ts), 1n+n, g, e, S.Said.ids(sd), cs, C.St.bs(u))) -> Step(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
   match ts me old of fo:
     case Nil{} _ _ _ fo:
-      off.none(g, e, n, S.Said.ids(sd), cs, C.St.bs(u), I.Step(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Nil{}, sd, ck}, i), fo)
+      off.none(g, e, n, S.Said.ids(sd), cs, C.St.bs(u), Step(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{Nil{}, sd, ck}, i), fo)
     case Con{+t0, +rest} me +old +of fo:
       off.run(q0, rule, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, n, t0, rest, cs, right, me, le, bd, dq, wk, su, old, to, f, of, fo)
 
-def off.with(+q0: L.Deed, rule: Run.law(q0), st: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +n: Nat, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(1n+n), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(1n+n, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{ts, sd, ck}, C.St.bs(u)), +hl: Gc.Le(2n+n, 64n), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +ep: N.Lane.link(C.St.bs(u), N.Prog.two(g), 1n+n, G.At.epoch(), e), h: L.Open.off.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+n, w0, S.All{ts, sd, ck}, C.St.bs(u))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
-  match h:
-    case Tuple{+cs, +of}:
-      off.at(q0, rule, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, n, ts, cs, right, me, le, bd, dq, wk, su, old, to, f, of, found.off(g, q, s, r, e, wd, d, n, w0, S.All{ts, sd, ck}, i, C.St.bs(u), cs, hl, ft, to, ep, of))
-
-def off.any(l: Nat, +q0: L.Deed, rule: Run.law(q0), st: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +ep: L.Either.lane(l, Unit, N.Lane.link(C.St.bs(u), N.Prog.two(g), l, G.At.epoch(), e)), +h: L.Open.off.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+def off.any(l: Nat, +q0: L.Deed, rule: Run.law(q0), st: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +ep: L.Either.lane(l, Unit, N.Lane.link(C.St.bs(u), N.Prog.two(g), l, G.At.epoch(), e)), +cs: S.Cells, +h: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u), cs)) -> Step(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
   match l le bd dq wk su old to f hl ep h:
     case 0n _ _ _ +wk +su _ _ _ _ _ +h:
-      Empty.absurd(I.Step(H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i), no.off(g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, hr, ft, su, off.epoch(Some{i}, g, q, s, r, e, wd, 0n, w0, S.All{ts, sd, ck}, C.St.bs(u), h), wk))
+      Empty.absurd(Step(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, 0n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i), no.off(g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, hr, ft, su, off.epoch(Some{i}, g, q, s, r, e, wd, 0n, w0, S.All{ts, sd, ck}, C.St.bs(u), (cs, h)), wk))
     case 1n++n +le +bd +dq +wk +su +old +to +f +hl +ep +h:
-      off.with(q0, rule, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, n, ts, right, me, le, bd, dq, wk, su, old, to, f, hl, ft, ep, h)
+      off.at(q0, rule, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, n, ts, cs, right, me, le, bd, dq, wk, su, old, to, f, h, found.off(g, q, s, r, e, wd, d, n, w0, S.All{ts, sd, ck}, i, C.St.bs(u), cs, hl, ft, to, ep, h))
 
-def stop.any(l: Nat, +q0: L.Deed, halt: Halt.law(q0), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +ep: L.Either.lane(l, Unit, N.Lane.link(C.St.bs(u), N.Prog.two(g), l, G.At.epoch(), e)), +h: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+def stop.any(l: Nat, +q0: L.Deed, halt: Halt.law(q0), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +ep: L.Either.lane(l, Unit, N.Lane.link(C.St.bs(u), N.Prog.two(g), l, G.At.epoch(), e)), +h: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u))) -> Step(None{}, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
   match l le bd dq wk su old to f hl ep h:
     case 0n +le +bd +dq +wk +su +old +to +f _ _ +h:
       stop.run(q0, halt, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, ts, right, me, le, bd, dq, wk, su, old, to, f, h)
     case 1n++n _ _ _ _ _ _ +to _ +hl +ep +h:
-      no.stop(g, q, s, r, e, wd, d, n, w0, S.All{ts, sd, ck}, i, C.St.bs(u), I.Step(H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i), hl, ft, to, ep, h)
+      no.stop(g, q, s, r, e, wd, d, n, w0, S.All{ts, sd, ck}, i, C.St.bs(u), Step(None{}, H(N.Turn{g, q, s, r, e, wd}, d, 1n+n, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i), hl, ft, to, ep, h)
 
-def on.any(+q0: L.Deed, rule: Run.law(q0), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +l: Nat, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +ep: L.Either.lane(l, Unit, N.Lane.link(C.St.bs(u), N.Prog.two(g), l, G.At.epoch(), e)), h: L.Open.on.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+def on.any(+q0: L.Deed, rule: Run.law(q0), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +l: Nat, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +ep: L.Either.lane(l, Unit, N.Lane.link(C.St.bs(u), N.Prog.two(g), l, G.At.epoch(), e)), +cs: S.Cells, h: Lc.On.with(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u), cs)) -> Step(Some{cs}, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
   match h:
-    case Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{+body, +rd}}}}}}:
+    case Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{+body, +rd}}}}}:
       on.run(q0, rule, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, l, ts, cs, m, p, k, c, right, me, le, bd, dq, wk, su, old, to, f, body, rd, found.on(l, g, q, s, r, e, wd, d, S.All{ts, sd, ck}, i, C.St.bs(u), cs, m, p, k, c, hl, ft, to, ep, body))
 
 def kinds(+q0: L.Deed, rule: Run.law(q0), halt: Halt.law(q0), st: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +l: Nat, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +f: Fact(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +ep: L.Either.lane(l, Unit, N.Lane.link(C.St.bs(u), N.Prog.two(g), l, G.At.epoch(), e)),
-  h: Gc.Alt(L.Open.on.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), Gc.Alt(L.Open.off.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u)), L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{ts, sd, ck}, C.St.bs(u))))) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
-  match h:
-    case Inl{o}:
-      on.any(q0, rule, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, l, ts, right, me, le, bd, dq, wk, su, old, to, f, hl, ft, hr, ep, o)
-    case Inr{Inl{o}}:
-      off.any(l, q0, rule, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, ts, right, me, le, bd, dq, wk, su, old, to, f, hl, ft, hr, ep, o)
-    case Inr{Inr{o}}:
+  w: Sk.Cells(), h: Sk.With(w, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), i, S.All{ts, sd, ck}, C.St.bs(u))) -> Step(w, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+  match w h:
+    case Some{+cs} Inl{o}:
+      on.any(q0, rule, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, l, ts, right, me, le, bd, dq, wk, su, old, to, f, hl, ft, hr, ep, cs, o)
+    case Some{+cs} Inr{o}:
+      off.any(l, q0, rule, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, ts, right, me, le, bd, dq, wk, su, old, to, f, hl, ft, hr, ep, cs, o)
+    case None{} o:
       stop.any(l, q0, halt, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, ts, right, me, le, bd, dq, wk, su, old, to, f, hl, ft, hr, ep, o)
 
 def quiet(l: Nat, +two: Nat, +u: Mm.Buffers, h: Bu.Told(l, two, u)) -> Op.Quiet(l, u):
@@ -327,22 +393,23 @@ def bounds(+h: L.Here, +a: S.All, +i: N.Far, +u: Mm.Buffers, old: I.Old(h, a, i,
   (op, _) = old
   Lq.open.facts(Some{i}, I.Tn(h), L.Here.l(h), L.Here.w0(h), a, u, op)
 
-def all.told(+q0: L.Deed, rule: Run.law(q0), halt: Halt.law(q0), st: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +l: Nat, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +hw: Gc.Le(wd, 64n)) -> I.Step(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
+def all.told(+q0: L.Deed, rule: Run.law(q0), halt: Halt.law(q0), st: Of.Still.law(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +b: S.All, +j: N.Far, +b0: Mm.Buffers, +x: Me.St, +u: Me.St, +sd: Op.Said(), +ck: Op.Check(), +i: N.Far, +l: Nat, +ts: Ts(), right: M.Right(N.Turn{g, q, s, r, e, wd}), me: N.Means(N.Turn{g, q, s, r, e, wd}, S.All{ts, sd, ck}), +le: I.Wide(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +bd: L.Bounds(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0)), +dq: {L.Deed.of(Gr.U(l), x) == q0 : L.Deed}, +wk: I.Works(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x), +su: I.Saves(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u), +old: I.Old(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.All{ts, sd, ck}, i, C.St.bs(u)), +to: Bu.Told(l, N.Prog.two(g), C.St.bs(u)), +ft: M.Fits(d, N.Prog.two(g), wd, C.St.bs(u)), +hl: Gc.Le(1n+l, 64n), +hr: {U32.is_lt(r, 2) == True{} : Bool}, +hw: Gc.Le(wd, 64n), +w: Sk.Cells(), o: Sk.With(w, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), i, S.All{ts, sd, ck}, C.St.bs(u))) -> Step(w, H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), x, u, S.All{ts, sd, ck}, i):
   match old:
     case Tuple{Tuple{Tuple{+k0, +qu}, Tuple{+ep, Tuple{+h0, +lo}}}, +rest}:
-      kinds(q0, rule, halt, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, l, ts, right, me, le, bd, dq, wk, su, (((k0, qu), (ep, (h0, lo))), rest), to, ((hw, (h0, hr)), (quiet(l, N.Prog.two(g), C.St.bs(u), to), (qu, (ep, (h0, lo))))), hl, ft, hr, ep, k0)
+      kinds(q0, rule, halt, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, l, ts, right, me, le, bd, dq, wk, su, (((k0, qu), (ep, (h0, lo))), rest), to, ((hw, (h0, hr)), (quiet(l, N.Prog.two(g), C.St.bs(u), to), (qu, (ep, (h0, lo))))), hl, ft, hr, ep, w, o)
 
 def fits(+h: L.Here, +a: S.All, +i: N.Far, +u: Mm.Buffers, old: I.Old(h, a, i, u)) -> M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(I.Tn(h)), u):
   (_, (f, _)) = old
   f
 
 def all.bound(+q0: L.Deed, rule: Run.law(q0), halt: Halt.law(q0), st: Of.Still.law(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +le: I.Wide(h), +bd: L.Bounds(h), +dq: {L.Deed.of(L.Here.n(h), x) == q0 : L.Deed}, +wk: I.Works(h, x), +su: I.Saves(h, x, u), +old: I.Old(h, a, i, C.St.bs(u)),
-  +bo: Gc.And({U32.is_lt(L.Turn.r(I.Tn(h)), 2) == True{} : Bool}, Gc.Le(M.Turn.w(I.Tn(h)), 64n)), +ft: M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(I.Tn(h)), C.St.bs(u))) -> I.Step(h, x, u, a, i):
-  match h a right me le bd dq wk su old bo ft:
-    case L.Here{N.Turn{+g, +q, +s, +r, +e, +wd}, +d, +l, +w0, +most, +b, +j, +b0} S.All{+ts, +sd, +ck} right me +le +bd +dq +wk +su +old Tuple{+hr, +hw} +ft:
+  +bo: Gc.And({U32.is_lt(L.Turn.r(I.Tn(h)), 2) == True{} : Bool}, Gc.Le(M.Turn.w(I.Tn(h)), 64n)), +ft: M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(I.Tn(h)), C.St.bs(u)), +w: Sk.Cells(), o: Sk.With(w, h, i, a, C.St.bs(u))) -> Step(w, h, x, u, a, i):
+  match h a right me le bd dq wk su old bo ft o:
+    case L.Here{N.Turn{+g, +q, +s, +r, +e, +wd}, +d, +l, +w0, +most, +b, +j, +b0} S.All{+ts, +sd, +ck} right me +le +bd +dq +wk +su +old Tuple{+hr, +hw} +ft o:
       +hl = {K.le.trans(1n+l, wd, 64n, le, hw) : Gc.Le(1n+l, 64n)}
-      all.told(q0, rule, halt, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, l, ts, right, me, le, bd, dq, wk, su, old, Bu.told(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, x, u, hl, hr, ft, su, wk), ft, hl, hr, hw)
+      all.told(q0, rule, halt, st, g, q, s, r, e, wd, d, w0, most, b, j, b0, x, u, sd, ck, i, l, ts, right, me, le, bd, dq, wk, su, old, Bu.told(H(N.Turn{g, q, s, r, e, wd}, d, l, w0, most, b, j, b0), S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, x, u, hl, hr, ft, su, wk), ft, hl, hr, hw, w, o)
 
-# LEMMA. Step.law of a kind
-def steps(+q0: L.Deed, rule: Run.law(q0), halt: Halt.law(q0), st: Of.Still.law()) -> I.Step.law(q0):
-  +h => +x => +u => +a => +i => right => me => +le => +bd => +dq => +wk => +su => +old => all.bound(q0, rule, halt, st, h, x, u, a, i, right, me, le, bd, dq, wk, su, old, bounds(h, a, i, C.St.bs(u), old), fits(h, a, i, C.St.bs(u), old))
+# LEMMA. Kind.law of ./lanes_stay_kind.bend
+def steps(+q0: L.Deed, rule: Run.law(q0), halt: Halt.law(q0), st: Of.Still.law()) -> Sk.Kind.law(q0):
+  +h => +x => +u => +a => +i => +w => right => me => +le => +bd => +dq => +wk => +su => +old => o =>
+    step(w, h, x, u, a, i, le, wk, su, old, all.bound(q0, rule, halt, st, h, x, u, a, i, right, me, le, bd, dq, wk, su, old, bounds(h, a, i, C.St.bs(u), old), fits(h, a, i, C.St.bs(u), old), w, o))

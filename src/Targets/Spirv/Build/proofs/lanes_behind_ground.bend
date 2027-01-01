@@ -54,6 +54,7 @@ import ./lanes_inside_after.bend as Af
 import ./lanes_inside_run.bend as Ru
 import ./lanes_inside_plain.bend as Pl
 import ./lanes_inside_still.bend as Sl
+import ./lanes_stay_kind.bend as Sk
 
 def Vs() -> Data:
   List<&2, U32>
@@ -92,11 +93,11 @@ def Ground(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells,
 # LAW, open, of each kind
 def Open.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+own: Maybe<&2, S.Own> -> @+c: Ss.Call -> @+es: Es() -> @+s: S.Space ->
-    M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> I.Wide(h) -> L.Bounds(h) -> {L.Deed.of(L.Here.n(h), x) == q : L.Deed} -> Ground(h, x, u, a, i, cs, xs, ys, own, c, es, s) -> L.Goes(h, x)
+    M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> I.Wide(h) -> L.Bounds(h) -> {L.Deed.of(L.Here.n(h), x) == q : L.Deed} -> Ground(h, x, u, a, i, cs, xs, ys, own, c, es, s) -> Sk.Goes(h, x, u, a, Some{cs})
 
 def told(+q0: L.Deed, rule: Open.law(q0), +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +wi: I.Wide(h), +bd: L.Bounds(h), +dq: {L.Deed.of(L.Here.n(h), Me.St{vs, bs}) == q0 : L.Deed}, +hl: Gc.Le(1n+L.Here.l(h), 64n), +bo: Gc.And({U32.is_lt(L.Turn.r(I.Tn(h)), 2) == True{} : Bool}, Gc.Le(M.Turn.w(I.Tn(h)), 64n)), +ft: M.Fits(L.Here.d(h), Two(h), M.Turn.w(I.Tn(h)), C.St.bs(u)),
   +la: Iv.Lane(L.Here.l(h), Two(h), vs, bs, Qs.At(L.Here.l(h), Two(h), bs), C.St.bs(u)), +wk: I.Works(h, Me.St{vs, bs}), +sv: I.Saves(h, Me.St{vs, bs}, u), +st: State(h, u, a, i, cs, xs, ys, own, c, es), +sz: So.Sized(Two(h), Qs.At(L.Here.l(h), Two(h), bs)), +rm: Le.Room(vs), +ln: {List.length(&2, U32, vs) == 88n : Nat},
-  tk: Bf.Task(i, St.Prog(I.Tn(h)), L.Turn.e(I.Tn(h)), S.Said.ids(N.All.said(a)), L.Here.l(h), own, c, es, cs, So.Out(Two(h), vs, Qs.At(L.Here.l(h), Two(h), bs)))) -> L.Goes(h, Me.St{vs, bs}):
+  tk: Bf.Task(i, St.Prog(I.Tn(h)), L.Turn.e(I.Tn(h)), S.Said.ids(N.All.said(a)), L.Here.l(h), own, c, es, cs, So.Out(Two(h), vs, Qs.At(L.Here.l(h), Two(h), bs)))) -> Sk.Goes(h, Me.St{vs, bs}, u, a, Some{cs}):
   match tk:
     case Tuple{+rc, Tuple{+to, Tuple{+s, Tuple{+sa, +wy}}}}:
       rule(h)(Me.St{vs, bs})(u)(a)(i)(cs)(xs)(ys)(own)(c)(es)(s)(right)(me)(wi)(bd)(dq)((((((hl, Qs.room(L.Here.d(h), Two(h), M.Turn.w(I.Tn(h)), C.St.bs(u), ft)), bo), (ft, Bf.few(i, St.Prog(I.Tn(h)), L.Here.l(h), own, c, es, cs, s, vs, Qs.At(L.Here.l(h), Two(h), bs), sz, wy))), ((Bf.cut(vs, ln), ln), (la, (wk, sv)))),
@@ -104,12 +105,12 @@ def told(+q0: L.Deed, rule: Open.law(q0), +h: L.Here, +vs: Vs(), +bs: Mm.Buffers
 
 def found(+q0: L.Deed, rule: Open.law(q0), +h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +wi: I.Wide(h), +bd: L.Bounds(h), +dq: {L.Deed.of(L.Here.n(h), Me.St{vs, bs}) == q0 : L.Deed}, +hl: Gc.Le(1n+L.Here.l(h), 64n), +bo: Gc.And({U32.is_lt(L.Turn.r(I.Tn(h)), 2) == True{} : Bool}, Gc.Le(M.Turn.w(I.Tn(h)), 64n)), +ft: M.Fits(L.Here.d(h), Two(h), M.Turn.w(I.Tn(h)), C.St.bs(u)),
   +la: Iv.Lane(L.Here.l(h), Two(h), vs, bs, Qs.At(L.Here.l(h), Two(h), bs), C.St.bs(u)), +wk: I.Works(h, Me.St{vs, bs}), +sv: I.Saves(h, Me.St{vs, bs}, u), +st: State(h, u, a, i, cs, xs, ys, own, c, es), +tk: N.Task.goes.far(Some{i}, St.Prog(I.Tn(h)), L.Turn.e(I.Tn(h)), S.Said.ids(N.All.said(a)), cs, C.St.bs(u), Nc.Runs(L.Here.l(h), own, c, es)),
-  z: Gc.And(Gc.And(Le.Room(vs), So.Sized(Two(h), Qs.At(L.Here.l(h), Two(h), bs))), S.View.of(C.St.bs(u), L.Here.l(h), Two(h), So.Out(Two(h), vs, Qs.At(L.Here.l(h), Two(h), bs))))) -> L.Goes(h, Me.St{vs, bs}):
+  z: Gc.And(Gc.And(Le.Room(vs), So.Sized(Two(h), Qs.At(L.Here.l(h), Two(h), bs))), S.View.of(C.St.bs(u), L.Here.l(h), Two(h), So.Out(Two(h), vs, Qs.At(L.Here.l(h), Two(h), bs))))) -> Sk.Goes(h, Me.St{vs, bs}, u, a, Some{cs}):
   ((+rm, +sz), +vu) = z
   told(q0, rule, h, vs, bs, u, a, i, cs, xs, ys, own, c, es, right, me, wi, bd, dq, hl, bo, ft, la, wk, sv, st, sz, rm, Lv.Known.len(h, Me.St{vs, bs}, Pl.known(h, Me.St{vs, bs}, wk)), Bf.task(i, St.Prog(I.Tn(h)), L.Turn.e(I.Tn(h)), S.Said.ids(N.All.said(a)), L.Here.l(h), own, c, es, cs, C.St.bs(u), So.Out(Two(h), vs, Qs.At(L.Here.l(h), Two(h), bs)), vu, tk))
 
 def open(+q0: L.Deed, rule: Open.law(q0), h: L.Here, x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +cs: S.Cells, +xs: St.Ts(), +ys: St.Ts(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), right: M.Right(I.Tn(h)), me: N.Means(I.Tn(h), a), +wi: I.Wide(h), +bd: L.Bounds(h), +dq: {L.Deed.of(L.Here.n(h), x) == q0 : L.Deed}, +wk: I.Works(h, x), +sv: I.Saves(h, x, u), +old: I.Old(h, a, i, C.St.bs(u)), +tl: Bu.Told(L.Here.l(h), L.Here.two(h), C.St.bs(u)), +op: St.Open(h, a, i, cs, C.St.bs(u)), +eq: {N.All.tasks(a) == Tl.Tasks.at(xs, Nc.Runs(L.Here.l(h), own, c, es), ys) : St.Ts()},
-  +tk: N.Task.goes.far(Some{i}, St.Prog(I.Tn(h)), L.Turn.e(I.Tn(h)), S.Said.ids(N.All.said(a)), cs, C.St.bs(u), Nc.Runs(L.Here.l(h), own, c, es))) -> L.Goes(h, x):
+  +tk: N.Task.goes.far(Some{i}, St.Prog(I.Tn(h)), L.Turn.e(I.Tn(h)), S.Said.ids(N.All.said(a)), cs, C.St.bs(u), Nc.Runs(L.Here.l(h), own, c, es))) -> Sk.Goes(h, x, u, a, Some{cs}):
   match h x right me wi bd dq wk sv old tl op eq tk:
     case L.Here{N.Turn{+g, +q, +sp, +r, +e, +wd}, +d, +l, +w0, +most, +b, +j0, +b0} Me.St{+vs, +bs} right me +wi +bd +dq +wk +sv +old +tl +op +eq +tk:
       +h = {St.H(N.Turn{g, q, sp, r, e, wd}, d, l, w0, most, b, j0, b0) : L.Here}
@@ -126,4 +127,4 @@ def run(+q0: L.Deed, rule: Open.law(q0)) -> St.Run.law(q0):
 
 # LEMMA
 def turn(+q0: L.Deed, rule: Open.law(q0), halt: St.Halt.law(q0)) -> L.Turn.law(q0):
-  I.turn(q0, St.steps(q0, run(q0, rule), halt, Sl.still()))
+  Sk.turn(q0, St.steps(q0, run(q0, rule), halt, Sl.still()))
