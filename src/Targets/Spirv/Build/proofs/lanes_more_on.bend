@@ -31,7 +31,7 @@ import ./lanes_more_tasks.bend as Mt
 def Turned(t: N.Turn, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +m: U32) -> Data:
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +wd}:
-      Gc.And(Gc.And(Re.Step(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w), Gc.And(Re.Links.miss(ls), Re.Back.fine(l, g, Nil{}, Nil{}, cs, u))), Gc.And(Gc.And(Re.Echo.over(g, l, ls, u), Al.Told.new(g, Nil{}, cs, cs2, w)),
+      Gc.And(Gc.And(Re.Step(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w), Gc.And(Re.Links.miss(ls), Re.Back.fine(l, g, Nil{}, Nil{}, cs, u))), Gc.And(Gc.And(Re.Echo.right(g, l, ls, S.Tasks.owns(N.All.tasks(a)), u, w), Al.Told.new(g, Nil{}, cs, cs2, w)),
         Gc.And(Gc.And(Al.Ids.noted(a, cs), Al.Ids.noted(a, cs2)), Gc.And(Ro.Grows(l, g, q, Nil{}, cs, cs2, N.All.check(a)), Gc.And(Ro.Alone.right(l, g, r, Nil{}, cs, cs2, u), Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)))))))
 
 # The others
@@ -75,7 +75,7 @@ def on.turn(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w
   (+re, (+pi, +kl)) = x
   +a = {S.All{Mt.At(xs, l, ow, cl, es, ys), ss, ck} : S.All}
   on.join(i, g, q, s, r, e, wd, l, w0, xs, ys, ow, cl, es, ds, ss, ck, ls, cs, cs2, u, w, p, k, c, nw, on, own, slot, dones(Some{i}, g, q, s, r, e, wd, l, a, cs, u, G.Mode.many(), p, k, c, h),
-    heads(g, q, s, r, e, wd, l, ls, ds, Mt.At(xs, l, ow, cl, es, ys), S.Said.ids(ss), cs, cs2, u, w, G.Mode.many(), p, k, c, hw, hr, st, mi, over, re, pi, kl, od, heads.in(Some{i}, g, q, s, r, e, wd, l, a, cs, u, G.Mode.many(), p, k, c, h)),
+    heads(g, q, s, r, e, wd, l, ls, ds, Mt.At(xs, l, ow, cl, es, ys), S.Said.ids(ss), cs, cs2, u, w, G.Mode.many(), p, k, c, hw, hr, st, mi, Re.right.over(g, l, ls, S.Tasks.owns(N.All.tasks(a)), u, w, over), re, pi, kl, od, heads.in(Some{i}, g, q, s, r, e, wd, l, a, cs, u, G.Mode.many(), p, k, c, h)),
     Rj.rest.but()(Some{i})(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs2)(u)(w)(a)(w0)(G.Mode.many())(p)(k)(c)(hw)(h0)(hr)(st)(mi)(ba)(over)((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(n1)(n2)(tn)(gr)(ar)(ch)(h)(rd))
 
 # LEMMA. w0: the turns that were there; the epoch is in the mode many

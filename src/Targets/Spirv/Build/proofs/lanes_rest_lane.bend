@@ -112,12 +112,19 @@ def join.now(+two: Nat, +c: Ss.Call, +own: Bool, +xs: List<&2, S.Frames()>, +v: 
     case Inr{Tuple{a, y}}:
       Inr{(link(v, x, two, 21, 0, e, a), y)}
 
+def given(+two: Nat, +es: List<&2, S.Entry>, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Join.given(v, two, es)) -> N.Join.given(x, two, es):
+  match h:
+    case Inl{a}:
+      Inl{link(v, x, two, 21, 0, e, a)}
+    case Inr{y}:
+      Inr{y}
+
 def task.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +k: Nt.Wd, +es: Es(), +xs: List<&2, S.Noted>, +ys: N.Halfs(), +two: Nat, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +p: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x),
   h: N.Task.words(own, c, k, es, xs, ys, v, two, S.Cells{m, shown, ns, ss}, p)) -> N.Task.words(own, c, k, es, xs, ys, x, two, S.Cells{m, shown, ns2, ss2}, p):
   match h:
-    case Tuple{x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{x5, x6}}}}}:
+    case Tuple{x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{Tuple{x5, y5}, x6}}}}}:
       (entries.count(two, S.Own.count(own), es, v, x, e, x1), (link(v, x, two, 20, Gr.U(Nat.add(N.Task.count(own, es, xs), List.length(&2, N.Half, ys))), e, x2), (own.at(own, two, v, x, e, x3), (offers.at(es, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))), v, x, e, x4),
-        (join.now(two, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), v, x, e, x5), x6)))))
+        ((join.now(two, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), v, x, e, x5), given(two, es, v, x, e, y5)), x6)))))
 
 def ready(+two: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +said: List<&2, Nat>, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Ready.of(v, two, own, es, said)) -> N.Ready.of(x, two, own, es, said):
   match h:

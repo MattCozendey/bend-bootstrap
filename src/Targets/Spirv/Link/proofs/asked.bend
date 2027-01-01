@@ -5,7 +5,7 @@
 # Native: it goes along the run that keeps the rule nr, also into the functions that it calls, and looks at each word. A place where that run is wrong, or has no more steps, asks nothing.
 #
 #   first    a helper stores nothing in the word 0
-#   sets     in a helper: register 7 gets nothing, the registers 13 (where the old space starts) and 14 (the gaps) get what they have, each other one a word with a high half that is 0
+#   sets     in a helper: the registers 7 to 11, and those from 21 on, get nothing (the machine has its counts of the pages in 8 to 11), the registers 13 (where the old space starts) and 14 (the gaps) get what they have, each other one a word with a high half that is 0
 #   ends     in the first lane: the end of the memory gets an address that is no lower, with a high half that is 0
 #   counts   only a store goes to the word that counts the watched frames, of a word with a high half that is 0
 #   frames   a new frame, and a frame that is the last word of a jump or a goto, is at an address that the rule of ak lets the lane load
@@ -82,7 +82,7 @@ def Last(ws: Wds(), +zo: Ck.Rule) -> Bool:
 def Set.in(helper: Bool, +i: Nat, +w: Nt.Wd, +s: Nt.State) -> Bool:
   match helper:
     case True{}:
-      Bool.not(Nat.is_eq(i, Nt.Reg.next())) && (Low(w) && Mo.Then(Nat.is_eq(i, Rl.Reg.old()) || Nat.is_eq(i, Rl.Reg.gaps()), Same(Reg(s, i), w)))
+      (Nat.is_lt(i, Nt.Reg.next()) || (Nat.is_le(12n, i) && Nat.is_le(i, Rl.Reg.slide()))) && (Low(w) && Mo.Then(Nat.is_eq(i, Rl.Reg.old()) || Nat.is_eq(i, Rl.Reg.gaps()), Same(Reg(s, i), w)))
     case False{}:
       Mo.Then(Nat.is_eq(i, Nt.Reg.end()), Low(w) && Rises(Reg(s, i), w))
 

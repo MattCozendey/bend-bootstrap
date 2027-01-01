@@ -37,7 +37,7 @@ def At(+z: X.Fixed, +p: Nat, +zc: S.Cpu, +u: Mm.Buffers, +q: Nat) -> Type:
 # ---------------------------------------
 
 def Stays() -> Type:
-  Bw.Near.law() & Bw.Move.law()
+  Bw.Move.law()
 
 def Kits(ds: Bs.Dos()) -> Type:
   match ds:
@@ -67,15 +67,19 @@ def placed(+z: X.Fixed, +p: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, h: Bs.Here(z, 
   ((_, pl), _) = h
   pl
 
-def stand.at(+z: X.Fixed, +pl: Bs.Place, +p: Nat, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +keep: Bool, +h: Bs.Here(z, pl, zc, v), +nr: So.Near(keep, Bs.Two(z), v, u), st: Stays(), f: @+u: Mm.Buffers -> Bs.Here(z, pl, zc, u) -> At(z, p, zc, u, U32.to_nat(Bs.Place.status(pl)))) -> At(z, p, zc, u, B.Status(u)):
-  (ne, mo) = st
-  +hu = {mo(z)(pl)(zc)(v)(u)(h)(ne(z)(pl)(zc)(v)(u)(keep)(h)(nr)) : Bs.Here(z, pl, zc, u)}
+def near(+z: X.Fixed, +pl: Bs.Place, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u)) -> Bw.Near(Bs.Two(z), v, u):
+  (((_, (_, ((_, (ze, _)), _))), _), _) = h
+  ((n, e), g) = nr
+  ((n, g(ze)), e)
+
+def stand.at(+z: X.Fixed, +pl: Bs.Place, +p: Nat, +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +h: Bs.Here(z, pl, zc, v), nr: So.Early.near(Bs.Two(z), v, u), st: Stays(), f: @+u: Mm.Buffers -> Bs.Here(z, pl, zc, u) -> At(z, p, zc, u, U32.to_nat(Bs.Place.status(pl)))) -> At(z, p, zc, u, B.Status(u)):
+  +hu = {st(z)(pl)(zc)(v)(u)(h)(near(z, pl, zc, v, u, h, nr)) : Bs.Here(z, pl, zc, u)}
   %Equal.sym(U32, Sv.Spirv.control(u, 0), Bs.Place.status(pl), Bh.control(u, 0, Bs.Place.status(pl), status(z, pl, zc, u, hu))) : At(z, p, zc, u, U32.to_nat(_))
   f(u)(hu)
 
 # the next dispatch finds the place, whatever lies between
 def stand(+z: X.Fixed, +pl: Bs.Place, +p: Nat, +zc: S.Cpu, +v: Mm.Buffers, +keep: Bool, +h: Bs.Here(z, pl, zc, v), +nw: Bs.Narrow(v), st: Stays(), f: @+u: Mm.Buffers -> Bs.Here(z, pl, zc, u) -> At(z, p, zc, u, U32.to_nat(Bs.Place.status(pl)))) -> Early(z, 1n+p, keep, zc, v):
-  Inr{((nw, placed(z, pl, zc, v, h)), +u => +nr => stand.at(z, pl, p, zc, v, u, keep, h, nr, st, f))}
+  Inr{((nw, placed(z, pl, zc, v, h)), +u => nr => stand.at(z, pl, p, zc, v, u, h, nr, st, f))}
 
 def Goes.on(+z: X.Fixed, +q: Bs.Place, +p: Nat) -> Type:
   @+y: S.Cpu -> @+w: Mm.Buffers -> Bs.Here(z, q, y, w) -> Early(z, p, Bool.not(U32.is_eq(Bs.Place.status(q), 0)), y, w)

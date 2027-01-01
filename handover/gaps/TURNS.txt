@@ -5,14 +5,10 @@ THE WHOLE LAW: lanes_turns_whole.bend, LEMMA turns(follows, order, frames, land,
 For Ends.law there is no such file yet (lanes_ends_whole.bend comes next): its gaps 6 and 7 are read, not judged.
 TRUE and WHY below are by reading, if nothing else is said. I ran no concrete program.
 
-GAP 1  the word 1 at the start of a way
-LAW     Ways.hops.law, Ways.law, Ways.order.law (premise Wy.Begins)
-TEXT    lanes_ways.bend, Begins:  Ls.Stands(ev, st, Sv.Spirv.with_control(v, 1, 0))   in place of   Ls.Stands(ev, st, v).   Sv is the import of lanes_follow.bend (its Begin has the same words). The other clauses keep v.
-        The same in Wy.Meets for the buffers at the goal, where it says Begins of the next function.
-WHY     T14 took the word 1 out of N.Calm, because it is 1 in the module of many lanes. Stands asks for 0 (Quiet of Link/proofs/lane_start.bend). So no lane of the second module has Begins, and Turns.law cannot start there.
-        Until the change this stands as a premise in More of lanes_turns_whole.bend: S.Control.is(v, 1, 0). Road.law cannot give it, so without the change Road.law does not close.
-TRUE    Starts of Follow.law asks nothing of the word 1, and its Begin gives the model with 0 there. No turn reads or writes the word (not.one of like_turn.bend), and Served.low says that the host leaves it.
-MAKERS  Start.law of lanes_hops_law.bend (Ways.hops.law); mine: lanes_turns_begin.bend.
+GAP 1  the word 1 at the start of a way: CLOSED (number 32)
+TEXT    One(v) = Sv.Spirv.with_control(v, 1, 0) of lanes_ways.bend. Begins: Ls.Stands(ev, st, One(v)). Returns, so Meets for the aim last: H.SI(.., One(v)). The other clauses keep v.
+HELP    lanes_one.bend (at, word, size, zero, longer, likes) and lanes_one_holds.bend (stands). Clean of lanes_hops_begin.bend does not say the word 1 any more.
+LEFT    Start.law of lanes_hops_law.bend, by older.
 
 GAP 2  the text of Turns.law
 LAW     Turns.law. This text is mine and its only user is lanes_road_law.bend. Road.law keeps its text. It is not shown false.

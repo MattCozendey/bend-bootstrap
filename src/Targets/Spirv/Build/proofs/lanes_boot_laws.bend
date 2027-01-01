@@ -1,7 +1,7 @@
 # The laws of the steps of the start
 # ==================================
 #
-# What Boot.law of ./lanes_done_boot.bend needs of each place of ./lanes_boot_steps.bend. All are open. Near.law is the clause that So.Early does not say yet: see handover/gaps/BOOT.txt
+# What Boot.law of ./lanes_done_boot.bend needs of each place of ./lanes_boot_steps.bend. All are open
 import Base
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -26,13 +26,9 @@ def Two(+z: X.Fixed) -> Nat:
 # Between two dispatches
 # ----------------------
 
-# before the lanes begin, only the host and the registers of the lane change control: the question, its answer and the size stay, and nothing is behind the end
+# So.Early.near for buffers that have nothing behind the end of control
 def Near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And(So.Near(True{}, two, v, u), Gc.And(Gc.And(B.Same.size(v, u, 0), Ze.Zeros(u)), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>}))
-
-# STATE
-def Near.law() -> Type:
-  @+z: X.Fixed -> @+p: Bs.Place -> @+zc: S.Cpu -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> @+keep: Bool -> Bs.Here(z, p, zc, v) -> So.Near(keep, Two(z), v, u) -> Near(Two(z), v, u)
+  Gc.And(Gc.And(So.Near(True{}, two, v, u), Ze.Zeros(u)), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>})
 
 # MINE: the place stays
 def Move.law() -> Type:

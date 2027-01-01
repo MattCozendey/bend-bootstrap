@@ -87,13 +87,20 @@ def join(+u: Mm.Buffers, +v: Mm.Buffers, +e: Wa.Same0(u, v), +two: Nat, +c: Ssp.
     case Inr{Tuple{a, no}}:
       Inr{(Wa.link0(u, v, e, two, 21, 0, a), no)}
 
+def given(+u: Mm.Buffers, +v: Mm.Buffers, +e: Wa.Same0(u, v), +two: Nat, +es: List<&2, S.Entry>, h: N.Join.given(u, two, es)) -> N.Join.given(v, two, es):
+  match h:
+    case Inl{x}:
+      Inl{Wa.link0(u, v, e, two, 21, 0, x)}
+    case Inr{y}:
+      Inr{y}
+
 # LEMMA: k is the memory of the buffers u, and k2 that of v
 def words(+own: Maybe<&2, S.Own>, +c: Ssp.Call, +w: Nt.Wd, +es: Ta.Entries(), +zs: Ta.Noteds(), +u: Mm.Buffers, +v: Mm.Buffers, +e: Wa.Same0(u, v), +two: Nat, +k: H.Mem(), +k2: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, room: N.Room.now(k2, s, N.Task.count(own, es, zs)),
   watch: N.Watched.at(S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(zs))), k2, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c))), h: N.Task.words(own, c, w, es, zs, Nil{}, u, two, S.Cells{k, shown, notes, ss}, s)) ->
   N.Task.words(own, c, w, es, zs, Nil{}, v, two, S.Cells{k2, shown, notes, ss}, s):
-  (a, (l20, (o, (f, (j, _))))) = h
+  (a, (l20, (o, (f, ((j, j2), _))))) = h
   +fs = S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(zs)))
-  (count(u, v, e, two, S.Own.count(own), es, a), (Wa.link0(u, v, e, two, 20, Gr.U(Nat.add(N.Task.count(own, es, zs), 0n)), l20), (Wa.own0(own, u, v, e, two, o), (Wa.offers0(es, u, v, e, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))), f), (join(u, v, e, two, c, S.Call.is_own(own, c), fs, j), (room, watch))))))
+  (count(u, v, e, two, S.Own.count(own), es, a), (Wa.link0(u, v, e, two, 20, Gr.U(Nat.add(N.Task.count(own, es, zs), 0n)), l20), (Wa.own0(own, u, v, e, two, o), (Wa.offers0(es, u, v, e, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own)))), f), ((join(u, v, e, two, c, S.Call.is_own(own, c), fs, j), given(u, v, e, two, es, j2)), (room, watch))))))
 
 def place(own: Maybe<&2, S.Own>, +u: Mm.Buffers, +v: Mm.Buffers, +e: Wa.Same0(u, v), +two: Nat, h: N.Own.place(own, u, two)) -> N.Own.place(own, v, two):
   match own:

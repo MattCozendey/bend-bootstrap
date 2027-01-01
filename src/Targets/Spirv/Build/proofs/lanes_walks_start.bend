@@ -31,6 +31,7 @@ import ./lanes_next_moved.bend as Mv
 import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
 import ./lanes_state.bend as S
+import ./lanes_ways.bend as Wy
 import ./lanes_told_words.bend as Tw
 import ./lanes_topped.bend as Td2
 import ./lanes_topped_cap.bend as Cp
@@ -103,13 +104,12 @@ def call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss.Call, +k: Nt
 # The pages
 # ---------
 
-# the count of the pages is the same word in both, and it is the size
-def size(+n: Lr.Nums, +m: H.Mem(), +two: Nat, s: S.Space, +u: Mm.Buffers, +v: Mm.Buffers, +b: S.Words.both(Mv.Long(two), u, 0, 16n, v, 0, 16n), cn: N.Counted(v), h: S.Arrays.at(0n, n, u, m, s)) -> {W.Size(v, 1) == W.Size(u, 1) : Mu()}:
+# The count of the pages is the same word in both, and it is the size. For v that is more than N.Counted of ./lanes_now.bend says
+def size(+n: Lr.Nums, +m: H.Mem(), +two: Nat, s: S.Space, +u: Mm.Buffers, +v: Mm.Buffers, +b: S.Words.both(Mv.Long(two), u, 0, 16n, v, 0, 16n), cn: Wy.Count.true(v, 34, 1), h: S.Arrays.at(0n, n, u, m, s)) -> {W.Size(v, 1) == W.Size(u, 1) : Mu()}:
   match s cn h:
-    case S.Space{_, _, _, _, +r, _} Tuple{+x, Tuple{+z, Tuple{a, Tuple{d, Tuple{_, +e}}}}} Tuple{_, Tuple{+p, Tuple{_, Tuple{+q, Tuple{_, Tuple{_, Tuple{f, Tuple{_, Tuple{g, _}}}}}}}}}:
+    case S.Space{_, _, _, _, +r, _} Tuple{+x, Tuple{a, Tuple{_, d}}} Tuple{_, Tuple{+p, Tuple{_, Tuple{+q, Tuple{_, Tuple{_, Tuple{f, Tuple{_, Tuple{g, _}}}}}}}}}:
       +i = {K.some.inj(U32, U32.from_nat(q), x, Equal.trans(Mu(), Some{U32.from_nat(q)}, Me.Read(u, 0, 34), Some{x}, Equal.sym(Mu(), Me.Read(u, 0, 34), Some{U32.from_nat(q)}, g), Equal.trans(Mu(), Me.Read(u, 0, 34), Me.Read(v, 0, 34), Some{x}, Bh.both.at(Mv.Long(two), 18n, u, 0, 16n, v, {==}, b), a))) : {U32.from_nat(q) == x : U32}}
-      Equal.trans(Mu(), W.Size(v, 1), Some{z}, W.Size(u, 1), d, Equal.sym(Mu(), W.Size(u, 1), Some{z}, Equal.trans(Mu(), W.Size(u, 1), Some{U32.mul(U32.from_nat(q), 16384)}, Some{z}, f,
-        (%Equal.sym(U32, z, U32.mul(x, 16384), e) : {Some{U32.mul(U32.from_nat(q), 16384)} == Some{_} : Mu()}; %i : {Some{U32.mul(U32.from_nat(q), 16384)} == Some{U32.mul(_, 16384)} : Mu()}; {==}))))
+      Equal.trans(Mu(), W.Size(v, 1), Some{U32.mul(x, 16384)}, W.Size(u, 1), d, Equal.sym(Mu(), W.Size(u, 1), Some{U32.mul(x, 16384)}, (%i : {W.Size(u, 1) == Some{U32.mul(_, 16384)} : Mu()}; f)))
 
 # The word of the frames that a collection keeps
 # ----------------------------------------------
@@ -173,7 +173,7 @@ def calls(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +e: Sc.Buffer.same(w, u, 0)
     case Tuple{Tuple{a, b}, z}:
       ((Wa.link0(u, w, e, two, G.At.follow(), 0, a), Wa.link0(u, w, e, two, G.At.copy(), 0, b)), Equal.trans(Mu(), W.Size(w, 0), W.Size(u, 0), Some{Gr.U(Sl.Slice.size(two))}, Hz.size(0, u, w, e), z))
 
-def start.at(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), +mx: Mixed(u, v, w), +st: S.Cpu.stands(x, v), +z: S.Control.is(v, 0, 0), +ld: N.Loads.same(S.Cells.mem(cs), u, v, N.Prog.two(g)), +sc: N.Scan.same(u, v, N.Prog.two(g)), +zu: S.Control.is(u, 0, 0), +ca: N.Calls.in(u, N.Prog.two(g)), +cn: N.Counted(v), +ke: Keeps(v, N.Prog.two(g)), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n),
+def start.at(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), +mx: Mixed(u, v, w), +st: S.Cpu.stands(x, v), +z: S.Control.is(v, 0, 0), +ld: N.Loads.same(S.Cells.mem(cs), u, v, N.Prog.two(g)), +sc: N.Scan.same(u, v, N.Prog.two(g)), +zu: S.Control.is(u, 0, 0), +ca: N.Calls.in(u, N.Prog.two(g)), +cn: Wy.Count.true(v, 34, 1), +ke: Keeps(v, N.Prog.two(g)), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n),
   +tw: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, N.Prog.two(g), cs, s), +h: N.Prog.calls(g, 0n, c, k, x, u, cs, s)) -> N.Lane.goes.far(Some{N.Far.on{0n, False{}}}, g, 0n, None{}, c, Nil{}, cs, s, v):
   match g cs mx ld sc ca cn ke ro tw h:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} S.Cells{+m, +ks, +ns, +ss} Tuple{+e0, Tuple{+e1, Tuple{+e2, +e3}}} Tuple{+a1, Tuple{+a2, Tuple{+a3, +a0}}} +sc +ca +cn +ke +ro +tw +h:
@@ -184,13 +184,13 @@ def start.at(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, cs: S.Cells, +s: S.Space, +x: S.
         ((calls(two, u, w, e0, ca), (st, ((e1, (e2, e3)), (Mv.control(Mv.Long(two), 16n, w, u, v, e0, a0), (Mv.control(4n, Nat.add(Sl.Slice.links(two), 96n), w, u, v, e0, sc), Equal.trans(Mu(), Me.Read(v, 0, 0), Some{0}, Me.Read(w, 0, 0), z, Equal.sym(Mu(), Me.Read(w, 0, 0), Some{0}, says(u, w, 0, 0, e0, zu)))))))),
           (call(n, ms, top, two, c, k, x, u, w, S.Cells{m, ks, ns, ss}, s, e0, u2, z1, Tw.kept(m, Lw.Marked(n, ms), v, w, 0n, e1, wv), h), ((((Nil{}, {==}), Se.same.refl(Con{Se.Bottom(), ks}, m)), Cp.now(0n, s, 24n, v, two, kept(s, m, Lw.Marked(n, ms), 24n, v, lo, ro, wv), ke)), (Unit{}, tw)))))
 
-def start.of(+g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), mw: Hp.Ex(Mm.Buffers, w => Mixed(u, v, w)), +st: S.Cpu.stands(x, v), +z: S.Control.is(v, 0, 0), +ld: N.Loads.same(S.Cells.mem(cs), u, v, N.Prog.two(g)), +sc: N.Scan.same(u, v, N.Prog.two(g)), +zu: S.Control.is(u, 0, 0), +ca: N.Calls.in(u, N.Prog.two(g)), +cn: N.Counted(v), +ke: Keeps(v, N.Prog.two(g)), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n),
+def start.of(+g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), mw: Hp.Ex(Mm.Buffers, w => Mixed(u, v, w)), +st: S.Cpu.stands(x, v), +z: S.Control.is(v, 0, 0), +ld: N.Loads.same(S.Cells.mem(cs), u, v, N.Prog.two(g)), +sc: N.Scan.same(u, v, N.Prog.two(g)), +zu: S.Control.is(u, 0, 0), +ca: N.Calls.in(u, N.Prog.two(g)), +cn: Wy.Count.true(v, 34, 1), +ke: Keeps(v, N.Prog.two(g)), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n),
   +tw: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, N.Prog.two(g), cs, s), +h: N.Prog.calls(g, 0n, c, k, x, u, cs, s)) -> N.Lane.goes.far(Some{N.Far.on{0n, False{}}}, g, 0n, None{}, c, Nil{}, cs, s, v):
   (+w, +mx) = mw
   start.at(g, c, k, cs, s, x, u, v, w, lo, mx, st, z, ld, sc, zu, ca, cn, ke, ro, tw, h)
 
 # LEMMA
-def start(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), +st: S.Cpu.stands(x, v), +z: S.Control.is(v, 0, 0), +ld: N.Loads.same(S.Cells.mem(cs), u, v, N.Prog.two(g)), +sc: N.Scan.same(u, v, N.Prog.two(g)), +zu: S.Control.is(u, 0, 0), +ca: N.Calls.in(u, N.Prog.two(g)), +cn: N.Counted(v), +ke: Keeps(v, N.Prog.two(g)), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n),
+def start(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +lo: Gc.Le(960n, Sd.Base(s)), +st: S.Cpu.stands(x, v), +z: S.Control.is(v, 0, 0), +ld: N.Loads.same(S.Cells.mem(cs), u, v, N.Prog.two(g)), +sc: N.Scan.same(u, v, N.Prog.two(g)), +zu: S.Control.is(u, 0, 0), +ca: N.Calls.in(u, N.Prog.two(g)), +cn: Wy.Count.true(v, 34, 1), +ke: Keeps(v, N.Prog.two(g)), +ro: N.Room.keeps(S.Cells.mem(cs), s, 24n),
   +tw: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, N.Prog.two(g), cs, s), +h: N.Prog.calls(g, 0n, c, k, x, u, cs, s)) -> N.Lane.goes.far(Some{N.Far.on{0n, False{}}}, g, 0n, None{}, c, Nil{}, cs, s, v):
   match g ca h:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{+sn, +zs} +h:

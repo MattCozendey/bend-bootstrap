@@ -123,7 +123,7 @@ def goes.of(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(),
       +scan = {scanned(e0, w, v, two, sees, scanned(e0, e, w, two, Fi.sees(two, e, w, f, fv), Ss2.scan(two, e0, e, f, rd))) : N.Scan.same(e0, So.Out(two, vs, w), two)}
       +zero = {Equal.trans(Mu(), Me.Read(So.Out(two, vs, w), 0, 0), Me.Read(w, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(w, 0, 0), Me.Read(So.Out(two, vs, w), 0, 0), low(two, vs, w, 0n, sz, {==}, {==})), st) : S.Control.is(So.Out(two, vs, w), 0, 0)}
       (j, (False{}, (x0, (z, (u, (e0, (m, (Nil{}, (j, (hs, (a, (False{}, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{(Ri.high(two, e0, e, 0n, 0, {==}, {==}, rd, ze), Inl{zero})}, Inl{{==}}), Unit{})),
-        (Nil{}, (Nil{}, (e0, (Unit{}, ((hs, {==}), (({==}, {==}), ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, ({==}, Np.spares(c)))}, (room, Unit{})))))))))))))))))))))))))))))
+        (Nil{}, (Nil{}, (e0, (Unit{}, ((hs, {==}), (({==}, {==}), ((lane, scan), (count, (l20, (Unit{}, (Unit{}, ((Inr{(l21, ({==}, Np.spares(c)))}, Inl{l21}), (room, Unit{})))))))))))))))))))))))))))))
 
 def goes(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e0: Mm.Buffers, +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(e, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
   +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e0, e), +fv: B.Fives(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), +nc: Se.Cap.now(0n, x, e, N.Prog.two(g)), h: Ca.Walk.read(g, c, m, x, hs, z, e0)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
