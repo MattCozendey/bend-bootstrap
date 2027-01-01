@@ -29,6 +29,7 @@ import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/words.bend as Mw
 import ../../../shared/word.bend as Wo
 import ../../Machine/proofs/host/rule.bend as Qr
+import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/quiet.bend as Qu
 import ../../Model/shared/memory.bend as Mm
 import ./ruled_ops.bend as Qo
@@ -356,10 +357,15 @@ def cell_two.mem(+zo: Ck.Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U3
        %Equal.sym(U32, U32.add(Place(h, i), 2), St.At(1n+b), ea2) : Mz.Yes(Mo.Half.put(zo, _) && Mo.Half.put(zo, U32.add(_, 1)));
        stores(zo, 1n+b, f2, K.and.r(Ck.Put.ok(zo, b), Ck.Put.ok(zo, 1n+b), o))))
 
+# that turn is at no mark
+def new.free(+zo: Ck.Rule, +two: U32, +m: Mm.Buffers, +pc: U32, +fp: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: Mt.Ins.got(zo, m, pc, fp, 49, e, d, xl, xh, yl, yh)) -> Qr.Free(two, m, pc):
+  (+c, (_, (_, (_, (_, ((+ec, _), ((+en, _), _))))))) = i
+  (Mk.other(m, pc, c, 49, ec, en, {==}), Mk.sure(m, U32.to_nat(two), pc, c, 49, ec, en, {==}))
+
 # the turn that makes the cell
 def new.fine(+ru: Qr.Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers,
   +i: Mt.Ins(two, Qr.Rule.zo(ru), m, pc, fp, 49, e1, d1, x1, x2, y1, y2), h: Qr.Fine.end(ru, two, pc, fp, alt, sp, acc, m)) -> Qr.Fine(ru, two, pc, fp, alt, sp, acc, m):
-  (Qr.fine.may(ru, 49, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.ins.got(two, Qr.Rule.zo(ru), m, pc, fp, 49, e1, d1, x1, x2, y1, y2, i), Qr.still(Qr.Rule.zo(ru), 49, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, {==})), h)
+  (Qr.fine.may(ru, 49, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.ins.got(two, Qr.Rule.zo(ru), m, pc, fp, 49, e1, d1, x1, x2, y1, y2, i), new.free(Qr.Rule.zo(ru), two, m, pc, fp, e1, d1, x1, x2, y1, y2, Mt.ins.got(two, Qr.Rule.zo(ru), m, pc, fp, 49, e1, d1, x1, x2, y1, y2, i)), Qr.still(Qr.Rule.zo(ru), 49, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, {==})), h)
 
 # The words of a cell
 # -------------------
