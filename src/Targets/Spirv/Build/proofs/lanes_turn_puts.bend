@@ -264,12 +264,18 @@ def More.may(w: More, +two: Nat, +fp: U32, +alt: U32, +pd: U32, +pe: U32) -> Dat
 def Numbers(+two: Nat, +k: Nat, +fp: U32, +alt: U32) -> Data:
   K.P2(Cs.Fits(two), K.P2(Tr2.Fits(two), K.P2(Yes(Nat.is_lt(k, 7n)), K.P2(Frame(two, fp), Frame(two, alt)))))
 
+def big(+f: Nat, +lo: Yes(Nat.is_le(64n, f))) -> Li.Le(212n, Nat.add(Nat.add(f, f), 84n)):
+  Li.lin([f], [Li.Hy{2n, Li.Ex.k{64n}, Li.Ex.v{0n}}], Li.Ex.k{212n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.k{84n}}, {==}, (lo, {==}))
+
+def none.room(+f: Nat, +h: Yes(Nat.is_le(Nat.add(Nat.add(f, f), 84n), 128n)), +lo: Yes(Nat.is_le(64n, f))) -> {False{} == True{} : Bool}:
+  K.le.trans(212n, Nat.add(Nat.add(f, f), 84n), 128n, big(f, lo), h)
+
 def one.of(two: Nat, +f: Nat, h: Yes(Nat.is_le(Nat.add(Nat.add(f, f), 84n), Co.Rel(two))), +lo: Yes(Nat.is_le(64n, f))) -> Yes(Nat.is_le(1n, two)):
   match two h:
     case 0n h:
-      K.ff(Yes(Nat.is_le(1n, 0n)), K.le.trans(212n, Nat.add(Nat.add(f, f), 84n), 128n, Li.lin([f], [Li.Hy{2n, Li.Ex.k{64n}, Li.Ex.v{0n}}], Li.Ex.k{212n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.k{84n}}, {==}, (lo, {==})), h))
-    case 1n+_ _:
-      {==}
+      none.room(f, h, lo)
+    case 1n+(+p) _:
+      K.le.add(1n, p)
 
 def one(+two: Nat, +fp: U32, h: Frame(two, fp)) -> Yes(Nat.is_le(1n, two)):
   match h:
