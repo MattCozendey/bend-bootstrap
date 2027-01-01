@@ -306,7 +306,7 @@ def status(+v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), e: {Me.R
   Equal.cong(U32, Nat, y => U32.to_nat(y), 6, Sv.Spirv.control(u, 0), Equal.sym(U32, Sv.Spirv.control(u, 0), 6, H.control(u, 0, 6, Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{6}, Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, 0), Me.Read(u, 0, 0), e), six))))
 
 def ends(+d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +keep: Bool, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +six: S.Control.is(v, 0, 6), n: B.Near(keep, N.Prog.two(g), v, u)) -> B.Road.at(H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, B.Status(u), Ended()):
-  (e, _) = n
+  ((e, _), _) = n
   %status(v, u, six, e) : B.Road.at(H.Later(0n, d, g, fx, s), d, g, fx, s, xs, z, u, _, Ended())
   Unit{}
 

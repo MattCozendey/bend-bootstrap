@@ -58,7 +58,7 @@ import ./lanes_boots_opens.bend as Op
 import ./lanes_boots_near.bend as Ne
 import ./lanes_boots_end.bend as En
 import ./lanes_boots_loop.bend as Bl
-import ./lanes_idle_mid.bend as Mi2
+import ./lanes_idle_turned.bend as Mi2
 import ./lanes_solo_turns.bend as Sot
 import ../../../../Compiler/Flow/impl.bend as Fl2
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss2
@@ -69,6 +69,7 @@ import ./lanes_boots_close.bend as Cl
 import ./lanes_owner.bend as Ob
 import ../../Machine/proofs/banks_steps_text.bend as X2
 import ./lanes_boots_road.bend as Rod
+import ../../Machine/proofs/host/fresh.bend as Hf
 import ./lanes_idle_shows.bend as Sh2
 import ./lanes_report.bend as Rp2
 import ./lanes_boots_at.bend as Vt
@@ -387,7 +388,6 @@ def body(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k
     ((low.word(two, ds, zs, w1, u2, vw, uw, 34n, {==}, En.stays.low(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 34n, {==}, Ne.low.le(two, 35n, {==}), h)), low.word(two, ds, zs, w1, u2, vw, uw, 38n, {==}, En.stays.low(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 38n, {==}, Ne.low.le(two, 39n, {==}), h))),
       ((bulk(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, h), mode(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, h)), buffers.view(w1, u2, ds, zs, Op.shared(two, ds, w1, vw), Op.shared(two, zs, u2, uw), En.buffers(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, h)))))
 
-# the status is 0 again
 def zero.ok(+two: Nat, +zs: Mm.Buffers, +u2: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), uw: S.View.of(zs, 0n, two, u2)) -> Act.Act.fine(Hh.Zero(), u2):
   match uw:
     case Tuple{_, Tuple{+s, _}}:
@@ -421,10 +421,10 @@ def body.served(+two: Nat, +w1: Mm.Buffers, +u2: Mm.Buffers, +fs: Bw.Fits(Sl.Sli
         ((Equal.trans(Maybe<&2, U32>, Me.Read(w1, 0, 34), Me.Read(u2, 0, 34), Me.Read(B.Served(u2), 0, 34), a4, served(u2, 34n, {==}, {==}, fine)), Equal.trans(Maybe<&2, U32>, Me.Read(w1, 0, 38), Me.Read(u2, 0, 38), Me.Read(B.Served(u2), 0, 38), a5, served(u2, 38n, {==}, {==}, fine))),
           ((served.both(4n, two, w1, u2, Nat.add(o, 96n), K.le.trans(5n, o, Nat.add(o, 96n), Ne.low.le(two, 5n, {==}), K.le.add(o, 96n)), bulk.le(two), fs, fine, a6), served.both(1n, two, w1, u2, Nat.add(o, 49n), K.le.trans(5n, o, Nat.add(o, 49n), Ne.low.le(two, 5n, {==}), K.le.add(o, 49n)), mode.le(two), fs, fine, a7)), (served.buffer(w1, u2, 1, {==}, s1), (served.buffer(w1, u2, 2, {==}, s2), served.buffer(w1, u2, 3, {==}, s3))))))
 
-def step.of(+keep: Bool, +two: Nat, +w1: Mm.Buffers, +u2: Mm.Buffers, +e0: {Me.Read(w1, 0, 0) == Me.Read(u2, 0, 0) : Maybe<&2, U32>}, +k: Gc.Alt({keep == False{} : Bool}, S.Words.both(2n, w1, 0, 3n, u2, 0, 3n)), h: Body(two, w1, u2)) -> Rod.Step(keep, two, w1, u2):
+def step.of(+keep: Bool, +two: Nat, +w1: Mm.Buffers, +u2: Mm.Buffers, +e0: {Me.Read(w1, 0, 0) == Me.Read(u2, 0, 0) : Maybe<&2, U32>}, +sz: B.Same.size(w1, u2, 0), +k: Gc.Alt({keep == False{} : Bool}, S.Words.both(2n, w1, 0, 3n, u2, 0, 3n)), h: Body(two, w1, u2)) -> Rod.Step(keep, two, w1, u2):
   match h:
     case Tuple{+a, Tuple{+c, Tuple{Tuple{+d, +m}, +s}}}:
-      (e0, (k, (a, (c, ((d, Hh.mode.same(two, w1, u2, m)), s)))))
+      ((e0, sz), (k, (a, (c, ((d, Hh.mode.same(two, w1, u2, m)), s)))))
 
 # The root after the turn
 # -----------------------
@@ -458,18 +458,18 @@ def Now(+j: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.Say
   B.Root.now(False{}, j, d, g, fx, s, o, xs, z, v)
 
 def now.said(+j: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.Says, +xs: Md3.Bytes(), +z: S.Cpu, +q: U32, +sh: U32, +w1: Mm.Buffers, +u2: Mm.Buffers, +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +sw: B.Short.is(N.Prog.two(g), w1, False{}), +hw: S.Control.is(w1, 0, q), +h0: S.Control.is(u2, 0, q), +hs: S.Link.is(u2, N.Prog.two(g), G.At.short(), sh), +e3: Ne.Reads(w1, u2, 3n), +e4: Ne.Reads(w1, u2, 4n), +el: Link.same(N.Prog.two(g), w1, u2, 123n),
-  +as: B.Asks.open(N.Prog.two(g), w1, q), +h5: Either<&2, &2, {q == 0 : U32}, S.Control.is(u2, 5, 0)>, +bo: Body(N.Prog.two(g), w1, u2), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, z, w1)) -> Now(j, d, g, fx, s, o, xs, z, u2):
-  +st = {step.of(Sot.Asked(q), N.Prog.two(g), w1, u2, Equal.trans(Maybe<&2, U32>, Me.Read(w1, 0, 0), Some{q}, Me.Read(u2, 0, 0), hw, Equal.sym(Maybe<&2, U32>, Me.Read(u2, 0, 0), Some{q}, h0)), Inr{three.four(w1, u2, e3, e4)}, bo) : Rod.Step(Sot.Asked(q), N.Prog.two(g), w1, u2)}
+  +as: B.Asks.open(N.Prog.two(g), w1, q), +h5: Either<&2, &2, {q == 0 : U32}, S.Control.is(u2, 5, 0)>, +sz: B.Same.size(w1, u2, 0), +bo: Body(N.Prog.two(g), w1, u2), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, z, w1)) -> Now(j, d, g, fx, s, o, xs, z, u2):
+  +st = {step.of(Sot.Asked(q), N.Prog.two(g), w1, u2, Equal.trans(Maybe<&2, U32>, Me.Read(w1, 0, 0), Some{q}, Me.Read(u2, 0, 0), hw, Equal.sym(Maybe<&2, U32>, Me.Read(u2, 0, 0), Some{q}, h0)), sz, Inr{three.four(w1, u2, e3, e4)}, bo) : Rod.Step(Sot.Asked(q), N.Prog.two(g), w1, u2)}
   Inl{(((sh, (hs, nsh)), (q, (h0, (kept.fin(q, u2, h5), asks.fin(N.Prog.two(g), w1, u2, q, e3, el, as))))), (%Equal.sym(U32, Sv2.Spirv.control(u2, 0), q, Hh.control(u2, 0, q, h0)) : B.Road(j, d, g, fx, s, Bool.not(U32.is_eq(_, 0)), o, xs, z, u2); Rod.road(j, d, g, fx, s, Sot.Asked(q), o, xs, z, w1, u2, sw, st, road)))}
 
 def now.asks(+j: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.Says, +xs: Md3.Bytes(), +z: S.Cpu, +q: U32, +w1: Mm.Buffers, +u2: Mm.Buffers, +eq: {q == 0 : U32}, +fs: Bw.Fits(Sl.Slice.size(N.Prog.two(g))), fine: Act.Act.fine(Hh.Zero(), u2), +sw: B.Short.is(N.Prog.two(g), w1, False{}), +hw: S.Control.is(w1, 0, q), +h0: S.Control.is(u2, 0, 4), +hs: S.Link.is(u2, N.Prog.two(g), G.At.short(), 2), +h3: S.Control.is(u2, 3, 1), h4: Sigma<&2, &2, U32, x => S.Control.is(u2, 4, x)>, +h5: S.Control.is(u2, 5, 0), +el: Link.same(N.Prog.two(g), w1, u2, 123n),
-  +as: B.Asks.open(N.Prog.two(g), w1, q), +bo: Body(N.Prog.two(g), w1, u2), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, z, w1)) -> Now(j, d, g, fx, s, o, xs, z, u2):
+  +as: B.Asks.open(N.Prog.two(g), w1, q), +sz: B.Same.size(w1, u2, 0), +bo: Body(N.Prog.two(g), w1, u2), road: B.Road(j, d, g, fx, s, Sot.Asked(q), o, xs, z, w1)) -> Now(j, d, g, fx, s, o, xs, z, u2):
   match fine h4:
     case Tuple{+f1, +f2} Tuple{+n, +a4}:
       +tw = N.Prog.two(g)
       +e0 = {Equal.trans(Maybe<&2, U32>, Me.Read(w1, 0, 0), Some{0}, Me.Read(B.Served(u2), 0, 0), (%eq : S.Control.is(w1, 0, _); hw), Equal.sym(Maybe<&2, U32>, Me.Read(B.Served(u2), 0, 0), Some{0}, Hh.zero.read(u2, f2))) : {Me.Read(w1, 0, 0) == Me.Read(B.Served(u2), 0, 0) : Maybe<&2, U32>}}
       +fine2 = {(f1, f2) : Act.Act.fine(Hh.Zero(), u2)}
-      +st = {step.of(False{}, tw, w1, B.Served(u2), e0, Inl{{==}}, body.served(tw, w1, u2, fs, fine2, bo)) : Rod.Step(False{}, tw, w1, B.Served(u2))}
+      +st = {step.of(False{}, tw, w1, B.Served(u2), e0, B.size.back(w1, u2, B.Served(u2), 0, sz, Hf.size(u2, 0, 0)), Inl{{==}}, body.served(tw, w1, u2, fs, fine2, bo)) : Rod.Step(False{}, tw, w1, B.Served(u2))}
       Inr{(((hs, (h0, (h5, (n, (h3, a4))))), link.to(tw, w1, u2, 123n, 0, el, Bl.asks.none(tw, w1, (%eq : B.Asks.open(tw, w1, _); as)))), Rod.road(j, d, g, fx, s, False{}, o, xs, z, w1, B.Served(u2), sw, st, (%eq : B.Road(j, d, g, fx, s, Sot.Asked(_), o, xs, z, w1); road)))}
 
 def now.of(+j: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.Says, +xs: Md3.Bytes(), +z: S.Cpu, +q: U32, +sh: U32, +ds: Mm.Buffers, +zs: Mm.Buffers, +w1: Mm.Buffers, +u2: Mm.Buffers, +vw: S.View.of(ds, 0n, N.Prog.two(g), w1), +uw: S.View.of(zs, 0n, N.Prog.two(g), u2), +fs: Bw.Fits(Sl.Slice.size(N.Prog.two(g))), +nsh: {U32.is_eq(sh, 2) == False{} : Bool}, +sw: B.Short.is(N.Prog.two(g), w1, False{}), +hw: S.Control.is(w1, 0, q),
@@ -477,7 +477,7 @@ def now.of(+j: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss2.Fix, +s: Fl2.Step, +o: B.
   match h:
     case Inl{Tuple{_, Tuple{+s0, Tuple{+ss, Tuple{Tuple{+k3, +k4}, +s5}}}}}:
       +tw = N.Prog.two(g)
-      now.said(j, d, g, fx, s, o, xs, z, q, sh, w1, u2, nsh, sw, hw, control.view(tw, zs, u2, uw, 0n, q, {==}, s0), Bf.in.u(tw, u2, zs, 89n, sh, {==}, uw, ss), low.word(tw, ds, zs, w1, u2, vw, uw, 3n, {==}, k3), low.word(tw, ds, zs, w1, u2, vw, uw, 4n, {==}, k4), el, as, five.view(tw, q, zs, u2, uw, s5), bo, road)
+      now.said(j, d, g, fx, s, o, xs, z, q, sh, w1, u2, nsh, sw, hw, control.view(tw, zs, u2, uw, 0n, q, {==}, s0), Bf.in.u(tw, u2, zs, 89n, sh, {==}, uw, ss), low.word(tw, ds, zs, w1, u2, vw, uw, 3n, {==}, k3), low.word(tw, ds, zs, w1, u2, vw, uw, 4n, {==}, k4), el, as, five.view(tw, q, zs, u2, uw, s5), B.size.views(tw, ds, zs, w1, u2, vw, uw), bo, road)
     case Inr{Tuple{+eq, Tuple{+s0, Tuple{+ss, Tuple{+s3, Tuple{Tuple{+n, +s4}, +s5}}}}}}:
       +tw = N.Prog.two(g)
-      now.asks(j, d, g, fx, s, o, xs, z, q, w1, u2, eq, fs, zero.ok(tw, zs, u2, fs, uw), sw, hw, control.view(tw, zs, u2, uw, 0n, 4, {==}, s0), Bf.in.u(tw, u2, zs, 89n, 2, {==}, uw, ss), control.view(tw, zs, u2, uw, 3n, 1, {==}, s3), (n, control.view(tw, zs, u2, uw, 4n, n, {==}, s4)), control.view(tw, zs, u2, uw, 5n, 0, {==}, s5), el, as, bo, road)
+      now.asks(j, d, g, fx, s, o, xs, z, q, w1, u2, eq, fs, zero.ok(tw, zs, u2, fs, uw), sw, hw, control.view(tw, zs, u2, uw, 0n, 4, {==}, s0), Bf.in.u(tw, u2, zs, 89n, 2, {==}, uw, ss), control.view(tw, zs, u2, uw, 3n, 1, {==}, s3), (n, control.view(tw, zs, u2, uw, 4n, n, {==}, s4)), control.view(tw, zs, u2, uw, 5n, 0, {==}, s5), el, as, B.size.views(tw, ds, zs, w1, u2, vw, uw), bo, road)

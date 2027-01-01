@@ -21,7 +21,7 @@ import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_boots_near.bend as Ne
 import ./lanes_boots_loop.bend as Bl
 import ./lanes_boots_act.bend as Ac

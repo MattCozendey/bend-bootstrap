@@ -73,12 +73,12 @@ def in.top(+a: Nat, +two: Nat, +n: Nat, +h: Gc.Le(Nat.add(n, 1n), 106n)) -> Gc.L
   %Equal.sym(Nat, Nat.add(Nat.add(c, n), 1n), Nat.add(c, Nat.add(n, 1n)), K.add.assoc(c, n, 1n)) : Gc.Le(_, Nat.add(c, 106n))
   K.le.mono(c, Nat.add(n, 1n), 106n, h)
 
-def ups.low(+a: Nat, +two: Nat) -> V.Low(Ups(a, two), Nat.add(a, 64n), Top(a, two)):
-  (Inr{(Js.past(a, two, 87n), in.top(a, two, 87n, {==}))}, (Inr{(Js.past(a, two, 104n), in.top(a, two, 104n, {==}))}, (Inr{(Js.past(a, two, 105n), in.top(a, two, 105n, {==}))}, (Inr{(Js.past(a, two, 17n), in.top(a, two, 17n, {==}))}, (Inr{(Js.past(a, two, 88n), in.top(a, two, 88n, {==}))}, Unit{})))))
+def ups.low(+a: Nat, +two: Nat) -> V.Low(Ups(a, two), Nat.add(a, 66n), Top(a, two)):
+  (Inr{(Js.past(a, two, 87n), in.top(a, two, 87n, {==}))}, (Inr{(Js.past(a, two, 104n), in.top(a, two, 104n, {==}))}, (Inr{(Js.past(a, two, 105n), in.top(a, two, 105n, {==}))}, (Inr{(Js.past(a, two, 17n), in.top(a, two, 17n, {==}))}, (Inr{(Js.past(a, two, 88n), in.top(a, two, 88n, {==}))}, (Inr{(Js.past(a, two, 65n), in.top(a, two, 65n, {==}))}, (Inr{(Js.past(a, two, 67n), in.top(a, two, 67n, {==}))}, (Inr{(Js.past(a, two, 69n), in.top(a, two, 69n, {==}))}, (Inr{(Js.past(a, two, 71n), in.top(a, two, 71n, {==}))}, (Inr{(Js.past(a, two, 73n), in.top(a, two, 73n, {==}))}, (Inr{(Js.past(a, two, 75n), in.top(a, two, 75n, {==}))}, (Inr{(Js.past(a, two, 77n), in.top(a, two, 77n, {==}))}, (Inr{(Js.past(a, two, 79n), in.top(a, two, 79n, {==}))}, Unit{})))))))))))))
 
 def ups.no(+a: Nat, +two: Nat, +p: Nat, +j: U32, +e: {U32.to_nat(j) == Nat.add(a, p) : Nat}, h: Js.Low(p)) -> No(Zo.Zones.have(Ups(a, two), Wo.At0(j))):
   (_, +b) = h
-  V.out(Ups(a, two), j, Nat.add(a, 64n), Top(a, two), ups.low(a, two), Inl{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(a, p), e) : Gc.Le(1n+_, Nat.add(a, 64n)); (%K.add.succ(a, p) : Gc.Le(_, Nat.add(a, 64n)); K.le.mono(a, 1n+p, 64n, b)))})
+  V.out(Ups(a, two), j, Nat.add(a, 66n), Top(a, two), ups.low(a, two), Inl{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(a, p), e) : Gc.Le(1n+_, Nat.add(a, 66n)); (%K.add.succ(a, p) : Gc.Le(_, Nat.add(a, 66n)); K.le.mono(a, 1n+p, 66n, b)))})
 
 def zones.no(+l: Nat, +two: Nat, +ks: Xs(), +j: U32, +a: No(Zo.Zones.have(Jk.Thin(Jk.Start(l, two), two), Wo.At0(j))), +b: No(Zo.Zones.have(Ups(Jk.Start(l, two), two), Wo.At0(j)))) -> No(Zo.Zones.have(Qh.Zones(l, two, ks), Wo.At0(j))):
   +s = Jk.Start(l, two)
@@ -133,6 +133,10 @@ def blank(+l: Nat, +two: Nat, +ks: Xs(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.
   (Cc.has.kept(n, t, v, x, 15n, low(l, two, ks, u, w, v, x, 30n, (Inr{{==}}, {==}), h), low(l, two, ks, u, w, v, x, 31n, (Inr{{==}}, {==}), h), a), (Cc.has.kept(n, Nt.Wd.num{0n}, v, x, 22n, low(l, two, ks, u, w, v, x, 44n, (Inr{{==}}, {==}), h), low(l, two, ks, u, w, v, x, 45n, (Inr{{==}}, {==}), h), b),
     ((zero(l, two, ks, u, w, v, x, 17n, (Inr{{==}}, {==}), 0, h, c1), (zero(l, two, ks, u, w, v, x, 19n, (Inr{{==}}, {==}), 0, h, c2), (zero(l, two, ks, u, w, v, x, 21n, (Inr{{==}}, {==}), 0, h, c3), (zero(l, two, ks, u, w, v, x, 23n, (Inr{{==}}, {==}), 0, h, c4), (zero(l, two, ks, u, w, v, x, 25n, (Inr{{==}}, {==}), 0, h, c5), zero(l, two, ks, u, w, v, x, 27n, (Inr{{==}}, {==}), 0, h, c6)))))),
       (zero(l, two, ks, u, w, v, x, 29n, (Inr{{==}}, {==}), 0, h, d1), (zero(l, two, ks, u, w, v, x, 41n, (Inr{{==}}, {==}), 0, h, d2), (zero(l, two, ks, u, w, v, x, 43n, (Inr{{==}}, {==}), 0, h, d3), (zero(l, two, ks, u, w, v, x, 51n, (Inr{{==}}, {==}), 0, h, d4), zero(l, two, ks, u, w, v, x, 55n, (Inr{{==}}, {==}), 0, h, d5))))))))
+
+def helper(+l: Nat, +two: Nat, +ks: Xs(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +n: Lr.Nums, +h: Views(l, two, ks, u, w, v, x), s: Fc.Helper(n, v)) -> Fc.Helper(n, x):
+  (b, (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10))))))))))) = s
+  (blank(l, two, ks, u, w, v, x, n, Nt.Wd.raw{Nil{}}, h, b), (zero(l, two, ks, u, w, v, x, 57n, (Inr{{==}}, {==}), 0, h, k0), (zero(l, two, ks, u, w, v, x, 64n, (Inr{{==}}, {==}), 0, h, k1), (zero(l, two, ks, u, w, v, x, 65n, (Inr{{==}}, {==}), 0, h, k2), (zero(l, two, ks, u, w, v, x, 32n, (Inr{{==}}, {==}), 0, h, k3), (zero(l, two, ks, u, w, v, x, 33n, (Inr{{==}}, {==}), 0, h, k4), (zero(l, two, ks, u, w, v, x, 34n, (Inr{{==}}, {==}), 0, h, k5), (zero(l, two, ks, u, w, v, x, 35n, (Inr{{==}}, {==}), 0, h, k6), (zero(l, two, ks, u, w, v, x, 36n, (Inr{{==}}, {==}), 0, h, k7), (zero(l, two, ks, u, w, v, x, 37n, (Inr{{==}}, {==}), 0, h, k8), (zero(l, two, ks, u, w, v, x, 38n, (Inr{{==}}, {==}), 0, h, k9), zero(l, two, ks, u, w, v, x, 39n, (Inr{{==}}, {==}), 0, h, k10))))))))))))
 
 def made(+l: Nat, +two: Nat, +ks: Xs(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +k: U32, +h: Views(l, two, ks, u, w, v, x), s: N.Made.before(v, two, k)) -> N.Made.before(x, two, k):
   (+y, (a, b)) = s

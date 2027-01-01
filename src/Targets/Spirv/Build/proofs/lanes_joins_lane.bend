@@ -149,7 +149,7 @@ def piece(+g: N.Prog, +ps: Spots(), +e: U32, +i: Nat, cs: S.Cells, +mm: List<&2,
       Inl{((Js.links(1n+i, N.Prog.two(g), ps, u, w, v, x, G.At.made(), U32.inc(e), {==}, {==}, vw, a), l), (s2, (Ns2.put.of(ss, 1n+i, s2, K.eq.refl(1n+i)),
         ((%Equal.sym(Spots(), S.Space.spans(N.Prog.layout(g), s2), S.Space.spans(N.Prog.layout(g), s), spans(N.Prog.layout(g), s, s2, kp)) : N.Piece.has(N.Piece.spot(i, p, c), _, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), kept.last(s, s2, kp)) : N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(N.Prog.layout(g), s), _); (%q : N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(N.Prog.layout(g), _), N.Space.last(_)); f))),
           (((%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), olds(s, s2, kept.same(s, s2, kp))) : S.Control.is(x, G.Reg.old(), S.Bytes(_)); (%q : S.Control.is(x, G.Reg.old(), S.Bytes(N.Space.old(_))); Js.zero(1n+i, N.Prog.two(g), ps, u, w, v, x, 42n, (Inr{{==}}, {==}), S.Bytes(N.Space.old(t)), vw, o))),
-            (%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), olds(s, s2, kept.same(s, s2, kp))) : Gc.Le(1n+_, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), kept.last(s, s2, kp)) : Gc.Le(1n+N.Space.old(s), _); (%q : Gc.Le(1n+N.Space.old(_), N.Space.last(_)); o1)))), Inl{b})))))}
+            (%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), olds(s, s2, kept.same(s, s2, kp))) : Gc.Le(_, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), kept.last(s, s2, kp)) : Gc.Le(N.Space.old(s), _); (%q : Gc.Le(N.Space.old(_), N.Space.last(_)); o1)))), Inl{b})))))}
     case S.Cells{+m, +shown, +notes, +ss} Inr{Tuple{_, Tuple{z, _}}}:
       none.not(N.Piece.now(g, e, i, S.Cells{mm, shown, notes, P.Lanes.put(ss, 1n+i, s2)}, w, x, p, k, c, b2), s, S.Spaces.of(ss, 1n+i), sp, z)
 
@@ -178,7 +178,7 @@ def lane(+g: N.Prog, +ps: Spots(), +i: Nat, +cs: S.Cells, +mm: List<&2, Nt.Wd>, 
       +two = N.Prog.two(g)
       +t = {N.Turn{g, q, st, r, e, wd} : N.Turn}
       +vw = {((hl, ro), (stays.thin(g, ps, 1n+i, cs, u, w, k), (vo, y))) : Js.Views(1n+i, two, ps, u, w, v, x)}
-      (x, ((y, (Js.status(1n+i, two, ps, u, w, v, x, vw, sr), Js.blank(1n+i, two, ps, u, w, v, x, N.Prog.nums(g), Nt.Wd.raw{Nil{}}, vw, bl))), Inr{(Js.links(1n+i, two, ps, u, w, v, x, G.At.epoch(), e, {==}, {==}, vw, ep), (Js.full(1n+i, two, ps, u, w, v, x, vw, fr),
+      (x, ((y, (Js.status(1n+i, two, ps, u, w, v, x, vw, sr), Js.helper(1n+i, two, ps, u, w, v, x, N.Prog.nums(g), vw, bl))), Inr{(Js.links(1n+i, two, ps, u, w, v, x, G.At.epoch(), e, {==}, {==}, vw, ep), (Js.full(1n+i, two, ps, u, w, v, x, vw, fr),
         ((%Equal.sym(Spots(), N.Cells.notes(Ns2.Now(1n+i, cs, mm, s2)), N.Cells.notes(cs), notes.now(1n+i, cs, mm, s2)) : N.Echo.now(t, 2n+i, two, x, w, _, N.All.tasks(b), S.Said.ids(N.All.said(b))); (%sa : N.Echo.now(t, 2n+i, two, x, w, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(_));
           Fw.echo(t, 2n+i, two, x, w, N.Cells.notes(cs), N.All.tasks(a), N.All.tasks(b), S.Said.ids(N.All.said(a)), sm, echo(g, ps, 1n+i, cs, Ns2.Now(1n+i, cs, mm, s2), u, w, q, st, r, e, wd, 2n+i, K.le.refl(2n+i), hw, hr, he, ro, k, N.All.tasks(a), S.Said.ids(N.All.said(a)), two, v, x,
             Js.link(1n+i, two, ps, u, w, v, x, G.At.echo(), {==}, {==}, vw), Js.link(1n+i, two, ps, u, w, v, x, U32.inc(G.At.echo()), {==}, {==}, vw), ec)))),
