@@ -17,6 +17,9 @@ import ./lanes_boots.bend as B
 import ./lanes_boots_host.bend as Bh
 import ./lanes_solo.bend as So
 import ./lanes_done_like.bend as Dl
+import ./lanes_sees.bend as Se
+import ./lanes_now.bend as N
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 
 # From the end of a dispatch to the start of the next one
 # =======================================================
@@ -130,12 +133,12 @@ def control.if(b: Bool, +links: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, 
       %Equal.sym(Bool, Ck.In(Dl.Control.kept(links, thirty, eight, waits), U32.to_nat(i)), False{}, eb) : Dl.Same(Me.Read(m, 0, i), Me.Read(u, 0, i), Bool.not(_), Nat.is_le(links, U32.to_nat(i)))
       same.free(Me.Read(m, 0, i), Me.Read(u, 0, i), Nat.is_le(links, U32.to_nat(i)), under(Nat.is_le(links, U32.to_nat(i)), links, i, u, {==}, t))
 
-def control(+links: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +spare: U32, +m: Mm.Buffers, +u: Mm.Buffers, +h: Alls(Dl.Control.kept(links, thirty, eight, waits), m, u), +t: Top(links, u), n: Nat) -> Dl.Each(n, Dl.Free{links, thirty, eight, waits, spare}, m, u, 0):
+def control(+links: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +h: Alls(Dl.Control.kept(links, thirty, eight, waits), m, u), +t: Top(links, u), n: Nat) -> Dl.Each(n, Dl.Free{links, thirty, eight, waits}, m, u, 0):
   match n:
     case 0n:
       Unit{}
     case 1n++p:
-      (control.if(Ck.In(Dl.Control.kept(links, thirty, eight, waits), U32.to_nat(Gr.U(p))), links, thirty, eight, waits, m, u, Gr.U(p), {==}, h, t), control(links, thirty, eight, waits, spare, m, u, h, t, p))
+      (control.if(Ck.In(Dl.Control.kept(links, thirty, eight, waits), U32.to_nat(Gr.U(p))), links, thirty, eight, waits, m, u, Gr.U(p), {==}, h, t), control(links, thirty, eight, waits, m, u, h, t, p))
 
 # The memory
 # ----------
@@ -144,79 +147,114 @@ def control(+links: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +spare: U32,
 def Spare(+b: U32) -> U32:
   U32.sub(U32.shrn(b, 2n), 2)
 
+# the spare word is the number for the mode of now
+def Capped(+two: Nat, +b: U32, +v: Mm.Buffers) -> Data:
+  B.Spare.most(two, v, Me.Read(v, 1, Spare(b)))
+
 def Mem(+m: Mm.Buffers, +u: Mm.Buffers, +i: U32) -> Data:
   {Me.Read(m, 1, i) == Me.Read(u, 1, i) : Mu()}
 
-# the word i of the memory: the same, or the spare one and there
-def Cell(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32) -> Data:
-  Gc.Alt(Mem(m, u, i), K.P2({i == Spare(b) : U32}, Some.at(u, 1, i)))
+def cap.one(+x: Mu(), +y: Mu(), +o: U32, +q: U32, e: {Some{o} == Some{q} : Mu()}, h: {x == Some{U32.from_nat(Se.Cap.of(o))} : Mu()}, k: {y == Some{U32.from_nat(Se.Cap.of(q))} : Mu()}) -> {x == y : Mu()}:
+  Equal.trans(Mu(), x, Some{U32.from_nat(Se.Cap.of(o))}, y, h, Equal.sym(Mu(), y, Some{U32.from_nat(Se.Cap.of(o))}, (%Equal.sym(U32, o, q, K.some.inj(U32, o, q, e)) : {y == Some{U32.from_nat(Se.Cap.of(_))} : Mu()}; k)))
 
-def cell.spare(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, +eb: S.Control.is(m, G.Reg.base(), b), h: B.Spare.is(m, i), g: Some.at(u, 1, i)) -> Cell(m, u, b, i):
+def cap.same(+two: Nat, +m: Mm.Buffers, +x: Mu(), +y: Mu(), h: B.Spare.most(two, m, x), k: B.Spare.most(two, m, y)) -> {x == y : Mu()}:
+  (+o, (+e, a)) = h
+  (+q, (+f, b)) = k
+  cap.one(x, y, o, q, Equal.trans(Mu(), Some{o}, Me.Read(m, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode())), Some{q}, Equal.sym(Mu(), Me.Read(m, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode())), Some{o}, e), f), a, b)
+
+def cell.spare(+two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, +eb: S.Control.is(m, G.Reg.base(), b), +cp: Capped(two, b, m), h: B.Spare.is(m, i), g: B.Spare.most(two, m, Me.Read(u, 1, i))) -> Mem(m, u, i):
   (+c, h1) = h
   (+ec, e) = h1
-  Inr{((%K.some.inj(U32, c, b, Equal.trans(Mu(), Some{c}, Me.Read(m, 0, G.Reg.base()), Some{b}, Equal.sym(Mu(), Me.Read(m, 0, G.Reg.base()), Some{c}, ec), eb)) : {i == U32.sub(U32.shrn(_, 2n), 2) : U32}; e), g)}
+  +ei = {(%K.some.inj(U32, c, b, Equal.trans(Mu(), Some{c}, Me.Read(m, 0, G.Reg.base()), Some{b}, Equal.sym(Mu(), Me.Read(m, 0, G.Reg.base()), Some{c}, ec), eb)) : {i == U32.sub(U32.shrn(_, 2n), 2) : U32}; e) : {i == Spare(b) : U32}}
+  cap.same(two, m, Me.Read(m, 1, i), Me.Read(u, 1, i), (%Equal.sym(U32, i, Spare(b), ei) : B.Spare.most(two, m, Me.Read(m, 1, _)); cp), g)
 
-def cell.of(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, +eb: S.Control.is(m, G.Reg.base(), b), h: Gc.Alt(Mem(m, u, i), Gc.And(B.Spare.is(m, i), {Me.Read(u, 1, i) == Some{B.Spare.most()} : Mu()}))) -> Cell(m, u, b, i):
+# the word i of the memory
+def cell.of(+two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, +eb: S.Control.is(m, G.Reg.base(), b), +cp: Capped(two, b, m), h: Gc.Alt(Mem(m, u, i), Gc.And(B.Spare.is(m, i), B.Spare.most(two, m, Me.Read(u, 1, i))))) -> Mem(m, u, i):
   match h:
     case Inl{e}:
-      Inl{e}
+      e
     case Inr{Tuple{s, e}}:
-      cell.spare(m, u, b, i, eb, s, (B.Spare.most(), e))
+      cell.spare(two, m, u, b, i, eb, cp, s, e)
 
-def words.if(t: Bool, +p: Nat, +i: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +e: {Nat.is_eq(i, p) == t : Bool}, x: Cell(m, u, b, Gr.U(p)), h: Yes(Nat.is_lt(i, 1n+p)), r: Yes(Nat.is_lt(i, p)) -> Cell(m, u, b, Gr.U(i))) -> Cell(m, u, b, Gr.U(i)):
-  match t:
-    case True{}:
-      %Equal.sym(Nat, i, p, K.eq.nat(i, p, e)) : Cell(m, u, b, Gr.U(_))
-      x
-    case False{}:
-      r(K.lt.before(i, p, h, e))
-
-def words.at(n: Nat, +i: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +eb: S.Control.is(m, G.Reg.base(), b), h: Yes(Nat.is_lt(i, n)), w: B.Memory.words(n, m, u)) -> Cell(m, u, b, Gr.U(i)):
+def longer.go(n: Nat, +two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +eb: S.Control.is(m, G.Reg.base(), b), +cp: Capped(two, b, m), w: B.Memory.words(n, two, m, u)) -> S.Words.both(n, m, 1, 0n, u, 1, 0n):
   match n w:
     case 0n _:
-      K.lt.zero(Cell(m, u, b, Gr.U(i)), i, h)
-    case 1n++p Tuple{x, rest}:
-      words.if(Nat.is_eq(i, p), p, i, m, u, b, {==}, cell.of(m, u, b, Gr.U(p), eb, x), h, l => words.at(p, i, m, u, b, eb, l, rest))
-
-# a word of the old memory
-def cell.long(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, +eb: S.Control.is(m, G.Reg.base(), b), +n: U32, +en: {W.Size(m, 1) == Some{n} : Mu()}, w: B.Memory.words(U32.to_nat(n), m, u), h: W.In(m, 1, i)) -> Cell(m, u, b, i):
-  (+k, h1) = h
-  (+ek, +l) = h1
-  +kn = {K.some.inj(U32, k, n, Equal.trans(Mu(), Some{k}, W.Size(m, 1), Some{n}, Equal.sym(Mu(), W.Size(m, 1), Some{k}, ek), en)) : {k == n : U32}}
-  %Ar.as.nat(i) : Cell(m, u, b, _)
-  words.at(U32.to_nat(n), U32.to_nat(i), m, u, b, eb, (%kn : Yes(Nat.is_lt(U32.to_nat(i), U32.to_nat(_))); (%Ng.lt.to(i, k) : Yes(_); K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, k), l))), w)
-
-def cell.same(+x: Mu(), +y: Mu(), +i: U32, +s: U32, h: Gc.Alt({x == y : Mu()}, K.P2({i == s : U32}, Sigma<&2, &2, U32, z => {y == Some{z} : Mu()}>))) -> Dl.Same(x, y, U32.is_eq(i, s), False{}):
-  match h:
-    case Inl{e}:
-      same.eq(x, y, U32.is_eq(i, s), False{}, e)
-    case Inr{Tuple{e, g}}:
-      %e : Dl.Same(x, y, U32.is_eq(i, _), False{})
-      %Equal.sym(Bool, U32.is_eq(i, i), True{}, Q.eq.same(i)) : Dl.Same(x, y, _, False{})
-      same.free(x, y, False{}, Inr{g})
-
-def memory.at(x: Mu(), +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, +ex: {Me.Read(m, 1, i) == x : Mu()}, k: W.In(m, 1, i) -> Cell(m, u, b, i)) -> Dl.Same(Me.Read(m, 1, i), Me.Read(u, 1, i), U32.is_eq(i, Spare(b)), False{}):
-  match x:
-    case None{}:
-      %Equal.sym(Mu(), Me.Read(m, 1, i), None{}, ex) : Dl.Same(_, Me.Read(u, 1, i), U32.is_eq(i, Spare(b)), False{})
       Unit{}
-    case Some{+y}:
-      cell.same(Me.Read(m, 1, i), Me.Read(u, 1, i), i, Spare(b), k(K.p2.snd({Sa.Raw(m, 1, i) == Some{y} : Mu()}, W.In(m, 1, i), Sa.raw.read(m, 1, i, y, ex))))
+    case 1n++p Tuple{x, rest}:
+      (cell.of(two, m, u, b, Gr.U(p), eb, cp, x), longer.go(p, two, m, u, b, eb, cp, rest))
 
-def memory.long(n: Nat, +links: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +eb: S.Control.is(m, G.Reg.base(), b), +z: U32, +en: {W.Size(m, 1) == Some{z} : Mu()}, +w: B.Memory.words(U32.to_nat(z), m, u)) -> Dl.Each(n, Dl.Free{links, thirty, eight, waits, Spare(b)}, m, u, 1):
+def words.same(n: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +e: {Mm.Buffers.at(m, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}) -> S.Words.both(n, m, b, 0n, u, b, 0n):
   match n:
     case 0n:
       Unit{}
     case 1n++p:
-      (memory.at(Me.Read(m, 1, Gr.U(p)), m, u, b, Gr.U(p), {==}, h => cell.long(m, u, b, Gr.U(p), eb, z, en, w, h)), memory.long(p, links, thirty, eight, waits, m, u, b, eb, z, en, w))
+      ((%e : {Me.Read(m, b, Gr.U(p)) == W.Read.at(_, Gr.U(p)) : Mu()}; {==}), words.same(p, m, u, b, e))
 
-# LEMMA
-def memory(+n: Nat, +links: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +eb: S.Control.is(m, G.Reg.base(), b), h: B.Memory.near(m, u)) -> Dl.Each(n, Dl.Free{links, thirty, eight, waits, Spare(b)}, m, u, 1):
-  match h:
-    case Inl{e}:
-      Dl.each.whole(n, Dl.Free{links, thirty, eight, waits, Spare(b)}, m, u, 1, e)
-    case Inr{Tuple{+z, Tuple{+en, Tuple{_, +w}}}}:
-      memory.long(n, links, thirty, eight, waits, m, u, b, eb, z, en, w)
+# LEMMA: the start of a dispatch leaves the words of the memory
+def longer(+two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +eb: S.Control.is(m, G.Reg.base(), b), +cp: Capped(two, b, m), z: Hp.Ex(U32, n => {W.Size(m, 1) == Some{n} : Mu()}), h: B.Memory.near(two, m, u)) -> N.Longer(m, u, 1):
+  match z h:
+    case Tuple{+n, +en} Inl{+e}:
+      (n, (en, words.same(U32.to_nat(n), m, u, 1, e)))
+    case _ Inr{Tuple{+n, Tuple{+en, Tuple{_, +w}}}}:
+      (n, (en, longer.go(U32.to_nat(n), two, m, u, b, eb, cp, w)))
+
+# Longer, as Likes says it
+# ------------------------
+
+def words.if(t: Bool, +p: Nat, +i: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +e: {Nat.is_eq(i, p) == t : Bool}, x: Mem(m, u, Gr.U(p)), h: Yes(Nat.is_lt(i, 1n+p)), r: Yes(Nat.is_lt(i, p)) -> Mem(m, u, Gr.U(i))) -> Mem(m, u, Gr.U(i)):
+  match t:
+    case True{}:
+      %Equal.sym(Nat, i, p, K.eq.nat(i, p, e)) : Mem(m, u, Gr.U(_))
+      x
+    case False{}:
+      r(K.lt.before(i, p, h, e))
+
+def words.at(n: Nat, +i: Nat, +m: Mm.Buffers, +u: Mm.Buffers, h: Yes(Nat.is_lt(i, n)), w: S.Words.both(n, m, 1, 0n, u, 1, 0n)) -> Mem(m, u, Gr.U(i)):
+  match n w:
+    case 0n _:
+      K.lt.zero(Mem(m, u, Gr.U(i)), i, h)
+    case 1n++p Tuple{x, rest}:
+      words.if(Nat.is_eq(i, p), p, i, m, u, {==}, x, h, l => words.at(p, i, m, u, l, rest))
+
+# a word of the old memory
+def longer.at(+m: Mm.Buffers, +u: Mm.Buffers, +i: U32, w: N.Longer(m, u, 1), h: W.In(m, 1, i)) -> Mem(m, u, i):
+  (+n, w1) = w
+  (+en, w2) = w1
+  (+k, h1) = h
+  (+ek, +l) = h1
+  +kn = {K.some.inj(U32, k, n, Equal.trans(Mu(), Some{k}, W.Size(m, 1), Some{n}, Equal.sym(Mu(), W.Size(m, 1), Some{k}, ek), en)) : {k == n : U32}}
+  %Ar.as.nat(i) : Mem(m, u, _)
+  words.at(U32.to_nat(n), U32.to_nat(i), m, u, (%kn : Yes(Nat.is_lt(U32.to_nat(i), U32.to_nat(_))); (%Ng.lt.to(i, k) : Yes(_); K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, k), l))), w2)
+
+def memory.at(x: Mu(), +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +ex: {Me.Read(m, 1, i) == x : Mu()}, w: N.Longer(m, u, 1)) -> Dl.Same(Me.Read(m, 1, i), Me.Read(u, 1, i), False{}, False{}):
+  match x:
+    case None{}:
+      %Equal.sym(Mu(), Me.Read(m, 1, i), None{}, ex) : Dl.Same(_, Me.Read(u, 1, i), False{}, False{})
+      Unit{}
+    case Some{+y}:
+      same.eq(Me.Read(m, 1, i), Me.Read(u, 1, i), False{}, False{}, longer.at(m, u, i, w, K.p2.snd({Sa.Raw(m, 1, i) == Some{y} : Mu()}, W.In(m, 1, i), Sa.raw.read(m, 1, i, y, ex))))
+
+def memory(n: Nat, +f: Dl.Free, +m: Mm.Buffers, +u: Mm.Buffers, +w: N.Longer(m, u, 1)) -> Dl.Each(n, f, m, u, 1):
+  match n f:
+    case 0n _:
+      Unit{}
+    case 1n++p Dl.Free{+a, +c, +d, +e}:
+      (memory.at(Me.Read(m, 1, Gr.U(p)), m, u, Gr.U(p), {==}, w), memory(p, Dl.Free{a, c, d, e}, m, u, w))
+
+def both.trans1(n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: S.Words.both(n, m, 1, 0n, v, 1, 0n), b: S.Words.both(n, v, 1, 0n, u, 1, 0n)) -> S.Words.both(n, m, 1, 0n, u, 1, 0n):
+  match n a b:
+    case 0n _ _:
+      Unit{}
+    case 1n++p Tuple{x, a1} Tuple{y, b1}:
+      (Equal.trans(Mu(), Me.Read(m, 1, Gr.U(p)), Me.Read(v, 1, Gr.U(p)), Me.Read(u, 1, Gr.U(p)), x, y), both.trans1(p, m, v, u, a1, b1))
+
+def longer.trans(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: B.Same.size(m, v, 1), a: N.Longer(m, v, 1), b: N.Longer(v, u, 1)) -> N.Longer(m, u, 1):
+  (+n, a1) = a
+  (+en, a2) = a1
+  (+k, b1) = b
+  (+ek, b2) = b1
+  +nk = {K.some.inj(U32, k, n, Equal.trans(Mu(), Some{k}, W.Size(v, 1), Some{n}, Equal.sym(Mu(), W.Size(v, 1), Some{k}, ek), Equal.trans(Mu(), W.Size(v, 1), W.Size(m, 1), Some{n}, s, en))) : {k == n : U32}}
+  (n, (en, both.trans1(U32.to_nat(n), m, v, u, a2, (%nk : S.Words.both(U32.to_nat(_), v, 1, 0n, u, 1, 0n); b2))))
 
 # Both
 # ----
@@ -252,12 +290,144 @@ def top(+two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +w: S.Words.both(Nat.sub(Sl.S
   +lt = {(%K.add.comm(50n, Nat.sub(Sl.Slice.links(two), 50n)) : Yes(Nat.is_lt(U32.to_nat(j), _)); (%Equal.sym(Nat, Nat.add(50n, Nat.sub(Sl.Slice.links(two), 50n)), Sl.Slice.links(two), K.le.sub(50n, Sl.Slice.links(two), {==})) : Yes(Nat.is_lt(U32.to_nat(j), _)); (%Equal.sym(Nat, Sl.Slice.links(two), 1n+U32.to_nat(j), ej) : Yes(Nat.is_lt(U32.to_nat(j), _)); K.lt.next(U32.to_nat(j))))) : Yes(Nat.is_lt(U32.to_nat(j), Nat.add(Nat.sub(Sl.Slice.links(two), 50n), 50n)))}
   (j, (ej, (y, (%span.at(50n, Nat.sub(Sl.Slice.links(two), 50n), m, u, j, K.and.i(Nat.is_le(50n, U32.to_nat(j)), Nat.is_lt(U32.to_nat(j), Nat.add(Nat.sub(Sl.Slice.links(two), 50n), 50n)), le, lt), w) : {_ == Some{y} : Mu()}; gy))))
 
-# the free words behind the start of a dispatch
-def Loose(+two: Nat, +waits: Bool, +b: U32) -> Dl.Free:
-  Dl.Free{Sl.Slice.links(two), True{}, True{}, waits, Spare(b)}
+# The lane on its way, and the real one
+# -------------------------------------
 
-# LEMMA
-def likes(+keep: Bool, +waits: Bool, +two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +eb: S.Control.is(m, G.Reg.base(), b), hv: Halves(waits, keep, m), t: Top(Sl.Slice.links(two), m), n: So.Near(keep, two, m, u), ar: Dl.Whole(m, u, 2)) -> Dl.Likes(Loose(two, waits, b), m, u):
-  (e0, (c, ((w16, (w35, (w39, +w50))), (_, (w96, (mem, (_, pr))))))) = n
-  (U32.to_nat(1073741824), ({==}, (control(Sl.Slice.links(two), True{}, True{}, waits, Spare(b), m, u, waiting(waits, keep, Dl.Control.kept(Sl.Slice.links(two), True{}, True{}, False{}), m, u, hv, c, (one(m, u, 0, e0), (w16, (w35, (w39, (w50, (w96, Unit{}))))))), top(two, m, u, w50, t), U32.to_nat(1073741824)),
-    (memory(U32.to_nat(1073741824), Sl.Slice.links(two), True{}, True{}, waits, m, u, b, eb, mem), (ar, pr)))))
+def Kept(+two: Nat, +waits: Bool) -> Ck.Spans():
+  Dl.Control.kept(Sl.Slice.links(two), True{}, True{}, waits)
+
+# what holds for the real lane alone. b: its base. keep: as in B.Near. last: whether an answer of the host waits
+def Own(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +v: Mm.Buffers) -> Data:
+  Gc.And(S.Control.is(v, G.Reg.base(), b), Gc.And(Top(Sl.Slice.links(two), v), Gc.And(Capped(two, b, v), Halves(last, keep, v))))
+
+# the words of a question
+def Asked(+keep: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.Alt({keep == False{} : Bool}, S.Words.both(2n, m, 0, 3n, v, 0, 3n))
+
+# the counts of pages: as on the way, or the true ones
+def Counts(+m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(B.Pages.near(m, v, 34, 1), B.Pages.near(m, v, 38, 2))
+
+def Buffers(+m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(N.Longer(m, v, 1), Gc.And(Dl.Whole(m, v, 2), Dl.Whole(m, v, 3)))
+
+# m: the buffers on the way, v: the real ones
+def Bond(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Alls(Kept(two, last), m, v), Counts(m, v)), Gc.And(Gc.And(Buffers(m, v), B.Same.size(m, v, 1)), Gc.And(Asked(keep, m, v), Own(two, b, keep, last, v))))
+
+def alls.trans(ps: Ck.Spans(), +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: Alls(ps, m, v), b: Alls(ps, v, u)) -> Alls(ps, m, u):
+  match ps a b:
+    case Nil{} _ _:
+      Unit{}
+    case Con{Ck.Span{+i, +n}, +rest} Tuple{x, a1} Tuple{y, b1}:
+      (Bh.both.trans(n, m, v, u, i, x, y), alls.trans(rest, m, v, u, a1, b1))
+
+# LEMMA: what the start of a dispatch leaves of control
+def near.alls(+keep: Bool, +waits: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, hv: Halves(waits, keep, v), n: So.Near(keep, two, v, u)) -> Alls(Kept(two, waits), v, u):
+  (e0, (c, ((w16, (w35, (w39, w50))), (_, ((w96, _), _))))) = n
+  waiting(waits, keep, Kept(two, False{}), v, u, hv, c, (one(v, u, 0, e0), (w16, (w35, (w39, (w50, (w96, Unit{})))))))
+
+def near.buffers(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +b: U32, +eb: S.Control.is(v, G.Reg.base(), b), +cp: Capped(two, b, v), z: Hp.Ex(U32, n => {W.Size(v, 1) == Some{n} : Mu()}), n: So.Near(keep, two, v, u)) -> Buffers(v, u):
+  (_, (_, (_, (_, (_, (mem, (ar, pr))))))) = n
+  (longer(two, v, u, b, eb, cp, z, mem), (ar, pr))
+
+def buffers.trans(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: B.Same.size(m, v, 1), a: Buffers(m, v), b: Buffers(v, u)) -> Buffers(m, u):
+  (a1, (a2, a3)) = a
+  (b1, (b2, b3)) = b
+  (longer.trans(m, v, u, s, a1, b1), (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 2), Mm.Buffers.at(v, 2), Mm.Buffers.at(u, 2), a2, b2), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), a3, b3)))
+
+# the count of one buffer, when it did not get longer
+def count.same(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +c: U32, +s: B.Same.size(v, u, c), +e: {Me.Read(v, 0, i) == Me.Read(u, 0, i) : Mu()}, a: B.Pages.near(m, v, i, c)) -> B.Pages.near(m, u, i, c):
+  match a:
+    case Inl{x}:
+      Inl{Equal.trans(Mu(), Me.Read(m, 0, i), Me.Read(v, 0, i), Me.Read(u, 0, i), x, e)}
+    case Inr{Tuple{+y, Tuple{x, Tuple{l, z}}}}:
+      Inr{(y, ((%e : {_ == Some{y} : Mu()}; x), (l, Equal.trans(Mu(), W.Size(u, c), W.Size(v, c), Some{U32.mul(y, 16384)}, s, z))))}
+
+def count.near(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +c: U32, +s: B.Same.size(v, u, c), h: B.Pages.near(v, u, i, c), a: B.Pages.near(m, v, i, c)) -> B.Pages.near(m, u, i, c):
+  match h:
+    case Inl{e}:
+      count.same(m, v, u, i, c, s, e, a)
+    case Inr{x}:
+      Inr{x}
+
+def count.memory(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: B.Same.size(v, u, 1), h: B.Memory.pages(Unit, v, u), a: B.Pages.near(m, v, 34, 1)) -> B.Pages.near(m, u, 34, 1):
+  match h:
+    case Inl{x}:
+      Inr{x}
+    case Inr{Tuple{e, _}}:
+      count.same(m, v, u, 34, 1, s, e, a)
+
+def whole.size(+v: Mm.Buffers, +u: Mm.Buffers, +c: U32, +e: Dl.Whole(v, u, c)) -> B.Same.size(v, u, c):
+  Equal.sym(Mu(), W.Size(v, c), W.Size(u, c), Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), x => W.Size.of(x), Mm.Buffers.at(v, c), Mm.Buffers.at(u, c), e))
+
+def near.counts(+keep: Bool, +two: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: B.Same.size(v, u, 1), a: Counts(m, v), n: So.Near(keep, two, v, u)) -> Counts(m, u):
+  (a1, a2) = a
+  (_, (_, (_, ((p1, p2), (_, (_, (+ar, _))))))) = n
+  (count.memory(m, v, u, s, p1, a1), count.near(m, v, u, 38, 2, whole.size(v, u, 2, ar), p2, a2))
+
+def near.asked(keep: Bool, +two: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: Asked(keep, m, v), n: So.Near(keep, two, v, u)) -> Asked(keep, m, u):
+  match keep a n:
+    case False{} _ _:
+      Inl{{==}}
+    case True{} Inl{e} _:
+      K.ft(Asked(True{}, m, u), e)
+    case True{} Inr{_} Tuple{_, Tuple{Inl{e}, _}}:
+      K.ft(Asked(True{}, m, u), e)
+    case True{} Inr{x} Tuple{_, Tuple{Inr{Tuple{y, _}}, _}}:
+      Inr{Bh.both.trans(2n, m, v, u, 3n, x, y)}
+
+def halves.near(last: Bool, +keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, a: Halves(last, keep, v), n: So.Near(keep, two, v, u)) -> Halves(last, keep, u):
+  match last a n:
+    case False{} _ _:
+      Inl{{==}}
+    case True{} Inl{e} _:
+      K.ft(Halves(True{}, keep, u), e)
+    case True{} Inr{Tuple{+e, _}} Tuple{_, Tuple{Inl{g}, _}}:
+      K.ft(Halves(True{}, keep, u), Equal.trans(Bool, True{}, keep, False{}, Equal.sym(Bool, keep, True{}, e), g))
+    case True{} Inr{Tuple{+e, _}} Tuple{_, Tuple{Inr{Tuple{_, Tuple{g, _}}}, _}}:
+      Inr{(e, g)}
+
+def capped.of(+two: Nat, +b: U32, +v: Mm.Buffers, +u: Mm.Buffers, +w: N.Longer(v, u, 1), +e: {S.Link(v, two, G.At.mode()) == S.Link(u, two, G.At.mode()) : Mu()}, h: Capped(two, b, v)) -> Capped(two, b, u):
+  (+o, (+a, +c)) = h
+  (o, ((%e : {_ == Some{o} : Mu()}; a), (%longer.at(v, u, Spare(b), w, K.p2.snd({Sa.Raw(v, 1, Spare(b)) == Some{U32.from_nat(Se.Cap.of(o))} : Mu()}, W.In(v, 1, Spare(b)), Sa.raw.read(v, 1, Spare(b), U32.from_nat(Se.Cap.of(o)), c))) : {_ == Some{U32.from_nat(Se.Cap.of(o))} : Mu()}; c)))
+
+def near.own(+keep: Bool, +last: Bool, +two: Nat, +b: U32, +v: Mm.Buffers, +u: Mm.Buffers, +w: N.Longer(v, u, 1), h: Own(two, b, keep, last, v), +n: So.Near(keep, two, v, u)) -> Own(two, b, keep, last, u):
+  (+eb, (t, (c, a))) = h
+  (_, (_, ((_, (_, (_, +w50))), (_, ((_, +e), _))))) = n
+  ((%span.at(50n, Nat.sub(Sl.Slice.links(two), 50n), v, u, G.Reg.base(), {==}, w50) : {_ == Some{b} : Mu()}; eb), (top(two, v, u, w50, t), (capped.of(two, b, v, u, w, e, c), halves.near(last, keep, two, v, u, a, n))))
+
+def own.base(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +v: Mm.Buffers, h: Own(two, b, keep, last, v)) -> S.Control.is(v, G.Reg.base(), b):
+  (x, _) = h
+  x
+
+def own.top(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +v: Mm.Buffers, h: Own(two, b, keep, last, v)) -> Top(Sl.Slice.links(two), v):
+  (_, (x, _)) = h
+  x
+
+def own.cap(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +v: Mm.Buffers, h: Own(two, b, keep, last, v)) -> Capped(two, b, v):
+  (_, (_, (x, _))) = h
+  x
+
+def own.half(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +v: Mm.Buffers, h: Own(two, b, keep, last, v)) -> Halves(last, keep, v):
+  (_, (_, (_, x))) = h
+  x
+
+def buffers.longer(+m: Mm.Buffers, +v: Mm.Buffers, h: Buffers(m, v)) -> N.Longer(m, v, 1):
+  (x, _) = h
+  x
+
+def size.real(+m: Mm.Buffers, +v: Mm.Buffers, h: N.Longer(m, v, 1), +s: B.Same.size(m, v, 1)) -> Hp.Ex(U32, n => {W.Size(v, 1) == Some{n} : Mu()}):
+  (+n, h1) = h
+  (+e, _) = h1
+  (n, Equal.trans(Mu(), W.Size(v, 1), W.Size(m, 1), Some{n}, s, e))
+
+def buffers.size(+m: Mm.Buffers, +v: Mm.Buffers, h: Buffers(m, v), +s: B.Same.size(m, v, 1)) -> Hp.Ex(U32, n => {W.Size(v, 1) == Some{n} : Mu()}):
+  size.real(m, v, buffers.longer(m, v, h), s)
+
+# LEMMA: behind the start of a dispatch that gives the memory no new pages
+def bond.near(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, h: Bond(two, b, keep, last, m, v), +n: So.Near(keep, two, v, u), +s: B.Same.size(v, u, 1)) -> Bond(two, b, keep, last, m, u):
+  ((al, co), ((+bu, +sz), (ak, +ow))) = h
+  +bv = {near.buffers(keep, two, v, u, b, own.base(two, b, keep, last, v, ow), own.cap(two, b, keep, last, v, ow), buffers.size(m, v, bu, sz), n) : Buffers(v, u)}
+  ((alls.trans(Kept(two, last), m, v, u, al, near.alls(keep, last, two, v, u, own.half(two, b, keep, last, v, ow), n)), near.counts(keep, two, m, v, u, s, co, n)),
+    ((buffers.trans(m, v, u, sz, bu, bv), Equal.trans(Mu(), W.Size(u, 1), W.Size(v, 1), W.Size(m, 1), s, sz)), (near.asked(keep, two, m, v, u, ak, n), near.own(keep, last, two, b, v, u, buffers.longer(v, u, bv), ow, n))))

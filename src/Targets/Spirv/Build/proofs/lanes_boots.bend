@@ -112,18 +112,14 @@ def Memory.words(n: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def Memory.near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Gc.Alt({Mm.Buffers.at(v, 1) == Mm.Buffers.at(u, 1) : Maybe<&2, Mm.Buffer>}, Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Gc.And(Sized(v, u, 1), Memory.words(U32.to_nat(n), two, v, u)))))
 
-# the buffer b has all that it had, and nothing more
-def Grown(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
-  Gc.Alt({Mm.Buffers.at(v, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}, Gc.And(Same.size(v, u, b), N.Longer(v, u, b)))
-
-# From the end of a turn to the start of the next one, in the slice of the first lane: v at the end, u at the start. The same are the status, the registers, the frames, the program, the four words of the
-# collector in bulk, and all that the memory and the arrays had, but for one word (Spare.is). The words 34 and 38 are the pages that both have. keep: a question of the program is open, or its answer is not read yet. Then the words of
+# From the end of a turn to the start of the next one, in the slice of the first lane: v at the end, u at the start. The same are the status, the mode, the registers, the frames, the program, the arrays, the four
+# words of the collector in bulk, and all that the memory had, but for one word (Spare.is). The words 34 and 38 are the pages that both have. keep: a question of the program is open, or its answer is not read yet. Then the words of
 # the question or of the answer stay too, and the high half of the answer is 0: Owner.end of ../../Machine/group.bend writes these words else
 def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), Same.size(v, u, 1)))),
     Gc.And(Gc.And(S.Words.both(18n, v, 0, 16n, u, 0, 16n), Gc.And(S.Words.both(3n, v, 0, 35n, u, 0, 35n), S.Words.both(Nat.sub(Sl.Slice.links(two), 39n), v, 0, 39n, u, 0, 39n))),
-      Gc.And(Gc.And(Memory.pages(Told.all(two, v), v, u), Pages.near(v, u, 38, 2)), Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)),
-        Gc.And(Memory.near(two, v, u), Gc.And(Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
+      Gc.And(Gc.And(Memory.pages(Told.all(two, v), v, u), Pages.near(v, u, 38, 2)), Gc.And(Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)), {S.Link(v, two, G.At.mode()) == S.Link(u, two, G.At.mode()) : Maybe<&2, U32>}),
+        Gc.And(Memory.near(two, v, u), Gc.And({Mm.Buffers.at(v, 2) == Mm.Buffers.at(u, 2) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
 
 # The first lane writes how many frames it watches into the memory at the start of each dispatch, once it has registers (Top of ../../Machine/group.bend): that is 0, and the word is 0 already. The register of
 # its watched frames is the one of the start: so with whole pages both words that Top writes are there. The arrays have their first word then too: the program asks for it before it has registers, and the start of each dispatch reads it (simfacts)
