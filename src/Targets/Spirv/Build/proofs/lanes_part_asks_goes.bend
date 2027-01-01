@@ -99,7 +99,7 @@ def goes.two(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: 
   ((+o, +h), ((+a, _), +b)) = s0
   +q = {Pa.three(v, h) : Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v)))}
   +as = {Pa.asked(v, h) : Gc.And(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0))}
-  goes.on(z, f, d, v, pc, fp, alt, c, b, as, r, q, s, Pq.host(Dw.Part.of(z, False{}, False{}), False{}, n, pc, fp, alt, 4294967295, kc, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, o), a, h, bl, Unit{}, K.p2.fst(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0), as), q))
+  goes.on(z, f, d, v, pc, fp, alt, c, b, as, r, q, s, Pq.host(Dw.Part.of(z, False{}, False{}), False{}, n, pc, fp, alt, 4294967295, kc, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, o), a, h, bl, Unit{}, K.p2.fst(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0), as), q, Unit{}))
 
 def goes.at(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, 1n, Pq.Next(d), v), fr: Pq.Front(d, v), +s: Pq.Still(N.Prog.two(X.Fixed.g(z)), v)) -> Ps.Goes(+y => +e => +u => Goal(z, f, y, e, u), Dw.Part.of(z, False{}, False{}), False{}, d, v):
   (+n, (+pc, (+fp, (+alt, (+kc, (+c, +b)))))) = fr

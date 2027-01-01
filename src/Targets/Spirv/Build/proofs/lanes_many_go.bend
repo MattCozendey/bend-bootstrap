@@ -10,7 +10,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/may_first.bend as Fi
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../tuning.bend as Tun
 import ./lanes_state.bend as S
@@ -117,7 +117,7 @@ def one.eq(+u: Mm.Buffers, +i: U32, +a: U32, +b: U32, x: S.Control.is(u, i, a), 
 # what the real lane did with the variables vs, and where it stands then
 def Turn(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +o: B.Says, +xs: X.Bs(), +u: Mm.Buffers, +i: U32, +vs: B.Vars()) -> Data:
   Hp.Ex(B.Vars(), ws => Hp.Ex(S.Cpu, y => Hp.Ex(Mm.Buffers, w => Hp.Ex(U32, q =>
-    Gc.And(Gc.And(Td.Runs(vs, u, ws, w), Yes(Ls.Touches.may(Gr.U(St.Two(z)), Td.T0(vs, u)))), Gc.And(Gc.And(B.Ran(ws, St.Two(z), y, i, q), S.Placed(y)), Gc.And(Gc.And(So.Five(u, w), S.Control.is(w, 0, q)), Gc.And(B.Count.zero(w), St.Stand(p, z, s, k, NZ(q), o, xs, y, w)))))))))
+    Gc.And(Gc.And(Td.Runs(vs, u, ws, w), Yes(Fi.Touches.may(Gr.U(St.Two(z)), Td.T0(vs, u)))), Gc.And(Gc.And(B.Ran(ws, St.Two(z), y, i, q), S.Placed(y)), Gc.And(Gc.And(So.Five(u, w), S.Control.is(w, 0, q)), Gc.And(B.Count.zero(w), St.Stand(p, z, s, k, NZ(q), o, xs, y, w)))))))))
 
 # as the way stands behind a turn with the status q. a: q is 0
 def Stood(+z: X.Fixed, +a: Bool, +as: Tr.Acts(), +m: Mm.Buffers, +w: Mm.Buffers) -> Data:

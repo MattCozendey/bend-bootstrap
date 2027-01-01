@@ -1,0 +1,55 @@
+PARTS: Said.law, Takes.law and First.law (lanes_done_parts.bend), and Done.behind.law (lanes_behind_road.bend). Asks.law holds already (lanes_part_asks_law.bend).
+
+THE WHOLE LAWS
+  lanes_part_whole.bend    LAW said.law, LAW takes.law, LAW first.law
+  lanes_part_behind.bend   LAW behind
+Each one is written from the named premises below, and each premise is a def there, so its text is checked as Bend.
+
+I FOUND NO NEW GAP. Four numbers of the round are about these laws:
+
+GAP 1 (number 19, made)
+  LAW    Takes.law, First.law
+  TEXT   lanes_says.bend, Step.says: def May
+  WHY    a call at the depth 0 writes the words 64 and 65, and Turn.out calls Rt.alloc and Rt.run there
+  TRUE   handover/law-changes.txt, R19
+  MAKERS mine
+
+GAP 2 (numbers 32 and 35, made)
+  LAW    Done.behind.law
+  TEXT   Wy.Begins speaks of the buffers with 0 in the word 1; End of lanes_road.bend has a bound on the turns
+  TRUE   lanes_part_behind.bend is written against both texts. Done.kept.law names the number of steps that End counts, Nat.add(3n, Gc.Steps(max))
+
+GAP 3 (numbers 29 and 39, made)
+  LAW    First.law, and Said.law and Takes.law for the word 34
+  TEXT   Both with Count.true(v, 34, 1); Jumps with Bottomed and with Regs when call is True; Counted with Regs.there
+  TRUE   Count.true of 34 comes from Lt.Stands at each start (LEMMA count of lanes_part_asks.bend). Regs.there: the register start is a word of the heap in Room, and it is not 0. Bottomed: Fun.run writes the bottom frame with no fork. By reading
+  MAKERS mine, in Runs.law. Ways.quiet.law has to hand on Regs when call is True
+
+OTHER
+  Hm.Follows.law, Ot.Ways.order.law     Done.behind.law
+  Pl.Alloc.law (X2, package 16)         Gets.law
+  Done.laid.law (the linker)            Done.behind.law: the same as Laid.law of lanes_turns_whole.bend
+  Done.run.law, Run.run.law (X2)        Done.law and Runs.law: a free driver has the pages
+
+NO OWNER
+  Pl.Ways.quiet.law     Done.law, Gets.law, Runs.law: a call in Turn.out runs to its return. The walk is that of Ways.hops.law
+
+MINE
+  lanes_part_whole.bend
+    Done.law   from the last call to the end of the run of Rt.done
+    Ends.law   from there to the question 2 or 3, or to the status 5 or 6
+    Gets.law   from the length of an input to a place for it
+    Puts.law   the question for the bytes
+    Skip.law   no bytes
+    Runs.law   the run of Rt.run to the first call, or to the status 5 or 6
+  lanes_part_behind.bend
+    Done.kept.law    the run of Rt.done ends and keeps the rule without the watched words
+    Done.quit.law    the machine at the end of that run
+    Done.clear.law   no start of a function of the program on the way
+    Done.whole.law   no collection on the way
+    Done.apart.law   the same as Apart.law of lanes_turns_whole.bend
+
+  Tried with: no bytes; bytes up to the end of the largest memory; a driver that is free, and one that refuses pages; a value that is no result (status 6); a request with the function of the next turn; counts of pages that are wrong at the start; an old space that is not that of the layout; a helper at the last call.
+  By reading, not as closed terms. What broke is in the list above; for the last three the premises say enough (S.Arrays.at, N.Rested, and the rule lets a lane store the word 0).
+
+When OTHER, NO OWNER and MINE hold and the numbers are made, 4 laws close: Said.law, Takes.law, First.law and Done.behind.law.

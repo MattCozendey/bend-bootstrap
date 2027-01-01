@@ -79,10 +79,10 @@ def flagged(+two: Nat, +waits: Bool, +n: U32, +pc: U32, +fp: U32, +alt: U32, +ac
       flagged.by(two, n, pc, fp, alt, acc, v, k, us, (full, ((hv, cu), tw)), full, hv, o, Ld.head.of(us, v, (ws, (u, run))))
 
 def turn(+p: Dw.Part, +waits: Bool, +n: U32, +pc: U32, +fp: U32, +alt: U32, +acc: U32, +v: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +w: Mm.Buffers, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +f: Re.Fits(Dw.Part.two(p)), +z0: S.Control.is(v, 0, 0), +k: Kind.ok(n),
-  +i: Ms.Ins(Gr.U(Dw.Part.two(p)), v, pc, fp, n, e, d, x1, x2, y1, y2), t: Ms.Turns(Gr.U(Dw.Part.two(p)), pc, fp, alt, 0, acc, v, stop, pc2, fp2, alt2, sp2, acc2, w), m: Ps.Mild(v, w), s: Sy.Status(S.Cpu{pc2, fp2, alt2, sp2, acc2}, w, False{}), g: Dw.Gate(p, S.Cpu{pc, fp, alt, 0, acc})) ->
+  +i: Ms.Ins(Gr.U(Dw.Part.two(p)), v, pc, fp, n, e, d, x1, x2, y1, y2), t: Ms.Turns(Gr.U(Dw.Part.two(p)), pc, fp, alt, 0, acc, v, stop, pc2, fp2, alt2, sp2, acc2, w), m: Ps.Mild(v, w), s: Sy.Status(S.Cpu{pc2, fp2, alt2, sp2, acc2}, w, False{}), g: Dw.Gate(p, S.Cpu{pc, fp, alt, 0, acc}), +rg: Dp.Regs(Dw.call.of(p), v)) ->
   Gc.And(Ps.Turn(p, waits, S.Cpu{pc, fp, alt, 0, acc}, v, S.Cpu{pc2, fp2, alt2, sp2, acc2}, w), Ps.Bare.at(S.Cpu{pc, fp, alt, 0, acc}, v)):
   ((+a, +b), ((+c, +h), (+q, +nf))) = k
   +o = {Pt.op.of(Gr.U(Dw.Part.two(p)), v, pc, fp, n, e, d, x1, x2, y1, y2, i) : Pt.Op(v, pc, n)}
   +su = {Pt.sure(Dw.Part.two(p), waits, n, pc, fp, alt, 0, acc, v, stop, pc2, fp2, alt2, sp2, acc2, w, f, z0, Tk.plain(Gr.U(Dw.Part.two(p)), n, v, pc, a, fp, e, d, x1, x2, y1, y2, i), b, o, t) : Pt.Sure(Dw.Part.two(p), waits, S.Cpu{pc, fp, alt, 0, acc}, v, S.Cpu{pc2, fp2, alt2, sp2, acc2}, w)}
   ((su,
-    ((m, s), (g, ((flagged(Dw.Part.two(p), waits, n, pc, fp, alt, acc, v, S.Cpu{pc2, fp2, alt2, sp2, acc2}, w, nf, o, su), Inl{Inl{no.hop(v, pc, n, h, o)}}), Pt.no.mark(v, pc, n, c, o))))), bare(pc, fp, alt, 0, acc, v, n, q, o))
+    ((m, s), (g, ((rg, (flagged(Dw.Part.two(p), waits, n, pc, fp, alt, acc, v, S.Cpu{pc2, fp2, alt2, sp2, acc2}, w, nf, o, su), Inl{Inl{no.hop(v, pc, n, h, o)}})), Pt.no.mark(v, pc, n, c, o))))), bare(pc, fp, alt, 0, acc, v, n, q, o))
