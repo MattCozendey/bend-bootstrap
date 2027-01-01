@@ -1277,6 +1277,11 @@ J54 Leads.law(q), Heads.law(q), Trap.law(q) and Puts.law(q) of src/Targets/Spirv
     Why  The limit counts from the old space of the layout (Gc.Full.most), a collection counts from that of the lane. With an old space that starts 1000 words later, a collection that keeps u words sets full to 1000 words more than the limit counts for u: for u near l this is over Full.most (handover/worker/limit_false.txt).
          The good values are not shown to be necessary: the run of Native asks for them (Called of lane_collect.bend and Turns with the trees of the call).
     Who shows it  limit of lanes_solo_result.bend: N.Rested is in Space of lanes_solo_call.bend, the good values are in Here of lanes_meets.bend (7 and 69 found, 0 refused).
+L3 Keeps.law again (Way of src/Targets/Spirv/Build/proofs/lanes_limit.bend; inner, open law, proofs only): THE TEXT OF L2 WAS STILL FALSE.
+    old  the steps of the lane from c to d (Tr.Track)
+    new  the same, and each turn of them is one of this run of the program (Ov.Ups of lanes_over_run.bend: behind a turn the machine is in its call, or on its way to the end of the run)
+    Why  The run may end on the way, the host gives the next input, and the lane comes to a call of the next run. Limited speaks of the run from s only, and the next one may have more words alive: with l = 100 and 1000 words in the next run full is 330204 behind a collection, and the limit allows 328914 (handover/worker/limit_false.txt).
+    Who shows it  limit of lanes_solo_result.bend: its way is that of Know (Tr.In) and one turn more, to the call d (7 and 77 found, 0 refused).
 X2 1 Alone.run of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Want.alone in the premise of Ways.law and Ways.hops.law, and Alone.run of lanes_turns.bend, so Near.call and Near.end, which Goes.law and the laws beside it get (proofs only; the program and the frozen laws did not change; the main agent said yes): THE WAY OVER THE COLLECTOR SAYS MORE.
     old  a function g of fns may come behind f, when f has the number of a collector: f == Rt.collect(len(us) - 2)
     new  Tw.Asked (lane_twice.bend): f is the collector for the words ws and has the code of it, and us is ws, then one word, then hdr{0, g}. In lanes_ways.bend ws has one word at least
