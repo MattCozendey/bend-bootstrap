@@ -39,32 +39,18 @@ def MB() -> Data:
 # The walk
 # --------
 
-def within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Wm.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +u: Mm.Buffers, +next: Bool, +p: N.Break.puts(w, u, N.Prog.two(g)), +q: N.Break.next(la, w, u, next), +sv: N.Served(l, w, u), h: N.Within.go(j, a, la, l, g, vs, v, d, w, hs)) ->
+# LEMMA
+def walk(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Wm.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +u: Mm.Buffers, +next: Bool, +p: N.Break.puts(w, u, N.Prog.two(g)), +q: N.Break.next(la, w, u, next), +sv: N.Served(l, w, u), h: N.Within.go(j, a, la, l, g, vs, v, d, w, hs)) ->
   N.Within.go(1n+j, a, next, l, g, vs, v, d, u, hs):
   match j h:
     case 0n Tuple{e, Tuple{+e2, Tuple{c, +e3}}}:
       Inr{Inr{(u, (next, (((%e2 : N.Break.puts(_, u, N.Prog.two(g)); p), ((%e3 : N.Break.next(_, v, u, next); (%e2 : N.Break.next(la, _, u, next); q)), (%e2 : N.Served(l, _, u); sv))), (e, ({==}, (c, {==}))))))}}
     case 1n+(+k) Inl{Tuple{+ws, Tuple{+u1, Tuple{+gs, Tuple{r, Tuple{e, rest}}}}}}:
-      Inl{(ws, (u1, (gs, (r, (e, within(k, False{}, la, l, g, ws, u1, d, w, gs, u, next, p, q, sv, rest))))))}
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u1, Tuple{r, rest}}}}}:
-      Inr{Inl{(ws, (u1, (r, within(k, False{}, la, l, g, ws, u1, d, w, hs, u, next, p, q, sv, rest))))}}
-    case 1n+(+k) Inr{Inr{Tuple{+u1, Tuple{+b, Tuple{r, rest}}}}}:
-      Inr{Inr{(u1, (b, (r, within(k, b, la, l, g, vs, u1, d, w, hs, u, next, p, q, sv, rest))))}}
-
-# LEMMA
-def walk(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Wm.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +u: Mm.Buffers, +next: Bool, +p: N.Break.puts(w, u, N.Prog.two(g)), +q: N.Break.next(la, w, u, next), +sv: N.Served(l, w, u), h: N.Since.go(j, a, la, l, g, vs, v, d, w, hs)) ->
-  N.Since.go(1n+j, a, next, l, g, vs, v, d, u, hs):
-  match j h:
-    case 0n Tuple{e, Tuple{+e2, Tuple{c, +e3}}}:
-      Inr{Inr{Inr{(u, (next, (((%e2 : N.Break.puts(_, u, N.Prog.two(g)); p), ((%e3 : N.Break.next(_, v, u, next); (%e2 : N.Break.next(la, _, u, next); q)), (%e2 : N.Served(l, _, u); sv))), (e, ({==}, (c, {==}))))))}}}
-    case 1n+(+k) Inl{x}:
-      Inl{within(1n+k, a, la, l, g, vs, v, d, w, hs, u, next, p, q, sv, x)}
+      Inl{(ws, (u1, (gs, (r, (e, walk(k, False{}, la, l, g, ws, u1, d, w, gs, u, next, p, q, sv, rest))))))}
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u1, Tuple{r, rest}}}}}:
       Inr{Inl{(ws, (u1, (r, walk(k, False{}, la, l, g, ws, u1, d, w, hs, u, next, p, q, sv, rest))))}}
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u1, Tuple{r, rest}}}}}}:
-      Inr{Inr{Inl{(ws, (u1, (r, walk(k, False{}, la, l, g, ws, u1, d, w, hs, u, next, p, q, sv, rest))))}}}
-    case 1n+(+k) Inr{Inr{Inr{Tuple{+u1, Tuple{+b, Tuple{r, rest}}}}}}:
-      Inr{Inr{Inr{(u1, (b, (r, walk(k, b, la, l, g, vs, u1, d, w, hs, u, next, p, q, sv, rest))))}}}
+    case 1n+(+k) Inr{Inr{Tuple{+u1, Tuple{+b, Tuple{r, rest}}}}}:
+      Inr{Inr{(u1, (b, (r, walk(k, b, la, l, g, vs, u1, d, w, hs, u, next, p, q, sv, rest))))}}
 
 # The memory
 # ----------
