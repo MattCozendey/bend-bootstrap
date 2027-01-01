@@ -276,3 +276,55 @@ def up(+k: Nat, +c: Md.Cfg, +most: U32, +b: Bool, +zo: Ck.Rule, +b2: Bool, +f2: 
   +h = {Kt.kept(q, k, c, most, (%Equal.sym(Md.Cfg, Qr.Steps(q, k, c, most), d, e) : May.Sound(_); s)) : {Kt.Steps.kept(q, k, c, most) == True{} : Bool}}
   +m = {Equal.trans(Md.Cfg, Mk.Steps(k, c, most), Qr.Steps(q, k, c, most), d, Equal.sym(Md.Cfg, Qr.Steps(q, k, c, most), Mk.Steps(k, c, most), steps.kept(k, q, c, most, h)), e) : {Mk.Steps(k, c, most) == d : Md.Cfg}}
   ((Equal.trans(Md.Cfg, Qr.Steps(q2, k, c, most), Mk.Steps(k, c, most), d, steps.kept(k, q2, c, most, steps.more(k, c, most, b, Nil{}, zo, b2, f2, g, u, {==}, h)), m), m), ord.nil(k, zo, b, c, most, h))
+
+# The same words
+# --------------
+
+def Forks.of(a: Ck.Rule) -> Maybe<&2, List<&2, Nat>>:
+  match a:
+    case Ck.Rule{_, _, _, _, f, _}:
+      f
+
+def with.same(a: Ck.Rule) -> {With(a, Forks.of(a)) == a : Ck.Rule}:
+  match a:
+    case Ck.Rule{_, _, _, _, _, _}:
+      {==}
+
+# the rule with the forks at fs alone
+def Only(+zo: Ck.Rule, +fs: Lows()) -> Qr.Rule:
+  Qr.Rule{Some{fs}, zo, False{}}
+
+def steps.same(+k: Nat, +c: Md.Cfg, +most: U32, +b: Bool, +fs: Lows(), +zo: Ck.Rule, +b2: Bool, +f2: Maybe<&2, Lows()>, +u: {Bool.or(Bool.not(b), b2) == True{} : Bool},
+  +al: {All(fs, Qr.Rule{f2, zo, b2}) == True{} : Bool}, +h: {Kt.Steps.kept(Qr.Rule{Some{fs}, zo, b}, k, c, most) == True{} : Bool}) -> {Kt.Steps.kept(Qr.Rule{f2, zo, b2}, k, c, most) == True{} : Bool}:
+  %with.same(zo) : {Kt.Steps.kept(Qr.Rule{f2, _, b2}, k, c, most) == True{} : Bool}
+  steps.more(k, c, most, b, fs, zo, b2, f2, Forks.of(zo), u, (%Equal.sym(Ck.Rule, With(zo, Forks.of(zo)), zo, with.same(zo)) : {All(fs, Qr.Rule{f2, _, b2}) == True{} : Bool}; al), h)
+
+# steps of the rule q to a place that is fine are those of the model, and each one keeps it
+def sound.kept(+q: Qr.Rule, +k: Nat, +c: Md.Cfg, +most: U32, s: May.Sound(Qr.Steps(q, k, c, most))) -> K.P2({Kt.Steps.kept(q, k, c, most) == True{} : Bool}, {Qr.Steps(q, k, c, most) == Mk.Steps(k, c, most) : Md.Cfg}):
+  +h = {Kt.kept(q, k, c, most, s) : {Kt.Steps.kept(q, k, c, most) == True{} : Bool}}
+  (h, steps.kept(k, q, c, most, h))
+
+# j1 steps without a fork, and j2 more with those at as
+def Joined(+zo: Ck.Rule, +as: Lows(), +j1: Nat, +j2: Nat, +c: Md.Cfg, +most: U32) -> Data:
+  K.P2({Qr.Steps(Only(zo, as), Nat.add(j1, j2), c, most) == Qr.Steps(Only(zo, as), j2, Qr.Steps(Only(zo, Nil{}), j1, c, most), most) : Md.Cfg}, Ord(Nat.add(j1, j2), as, c, most))
+
+def join.cfg(+zo: Ck.Rule, +as: Lows(), +j1: Nat, +j2: Nat, +c: Md.Cfg, +most: U32, h: Joined(zo, as, j1, j2, c, most)) -> {Qr.Steps(Only(zo, as), Nat.add(j1, j2), c, most) == Qr.Steps(Only(zo, as), j2, Qr.Steps(Only(zo, Nil{}), j1, c, most), most) : Md.Cfg}:
+  (e, _) = h
+  e
+
+def join.ord(+zo: Ck.Rule, +as: Lows(), +j1: Nat, +j2: Nat, +c: Md.Cfg, +most: U32, h: Joined(zo, as, j1, j2, c, most)) -> Ord(Nat.add(j1, j2), as, c, most):
+  (_, o) = h
+  o
+
+def join.of(+zo: Ck.Rule, +as: Lows(), +j1: Nat, +j2: Nat, +c: Md.Cfg, +most: U32, k: K.P2({Kt.Steps.kept(Only(zo, Nil{}), j1, c, most) == True{} : Bool}, {Qr.Steps(Only(zo, Nil{}), j1, c, most) == Mk.Steps(j1, c, most) : Md.Cfg}),
+  o: Ord(j2, as, Qr.Steps(Only(zo, Nil{}), j1, c, most), most)) -> Joined(zo, as, j1, j2, c, most):
+  (+h, +e) = k
+  +qa : Qr.Rule = Only(zo, as)
+  +d = Qr.Steps(Only(zo, Nil{}), j1, c, most)
+  +ha = {steps.same(j1, c, most, False{}, Nil{}, zo, False{}, Some{as}, {==}, {==}, h) : {Kt.Steps.kept(qa, j1, c, most) == True{} : Bool}}
+  +ea = {Equal.trans(Md.Cfg, Qr.Steps(qa, j1, c, most), Mk.Steps(j1, c, most), d, steps.kept(j1, qa, c, most, ha), Equal.sym(Md.Cfg, d, Mk.Steps(j1, c, most), e)) : {Qr.Steps(qa, j1, c, most) == d : Md.Cfg}}
+  ((%ea : {Qr.Steps(qa, Nat.add(j1, j2), c, most) == Qr.Steps(qa, j2, _, most) : Md.Cfg}; Qr.steps.add(j1, qa, j2, c, most)),
+    ord.add(j1, j2, Nil{}, as, c, most, ord.nil(j1, zo, False{}, c, most, h), (%e : Ord(j2, as, _, most); o)))
+
+def join(+zo: Ck.Rule, +as: Lows(), +j1: Nat, +j2: Nat, +c: Md.Cfg, +most: U32, s: May.Sound(Qr.Steps(Only(zo, Nil{}), j1, c, most)), o: Ord(j2, as, Qr.Steps(Only(zo, Nil{}), j1, c, most), most)) -> Joined(zo, as, j1, j2, c, most):
+  join.of(zo, as, j1, j2, c, most, sound.kept(Only(zo, Nil{}), j1, c, most, s), o)
