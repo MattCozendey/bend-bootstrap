@@ -5,9 +5,9 @@
 # Native: it goes along the run that keeps the rule nr, also into the functions that it calls, and looks at each word. A place where that run is wrong, or has no more steps, asks nothing.
 #
 #   first    a helper stores nothing in the word 0
-#   sets     in a helper: the registers 7 to 11, and those from 21 on, get nothing (the machine has its counts of the pages in 8 to 11), the registers 13 (where the old space starts) and 14 (the gaps) get what they have, each other one a word with a high half that is 0
-#   ends     in the first lane: the end of the memory gets an address that is no lower, with a high half that is 0
-#   counts   only a store goes to the word that counts the watched frames, of a word with a high half that is 0
+#   sets     no lane writes the registers 12, 17, 19 and 20, which say where its space is. In a helper: the registers 7 to 11, and those from 21 on, get nothing (the machine has its counts of the pages in 8 to 11), the registers 6 (the end of the memory), 13 (where the old space starts) and 14 (the gaps) get what they have, each other one a word with a high half that is 0
+#   ends     in the first lane: the end of the memory gets the end of the pages that there are, an address that is no lower, with a high half that is 0. 13 gets what it has or what 20 has, 14 the number 0. 0, 1, 2 and 4 get a word with a high half that is 0
+#   counts   only a store goes to the word that counts the watched frames and to the last one of these words, of a word with a high half that is 0
 #   frames   a new frame, and a frame that is the last word of a jump or a goto, is at an address that the rule of ak lets the lane load
 
 import Base
@@ -79,12 +79,29 @@ def Last(ws: Wds(), +zo: Ck.Rule) -> Bool:
 # One step
 # --------
 
+# the registers that say where the space of a lane is
+def Fixed(+i: Nat) -> Bool:
+  (Nat.is_eq(i, Rl.Reg.start()) || Nat.is_eq(i, Rl.Reg.lim())) || (Nat.is_eq(i, Rl.Reg.base()) || Nat.is_eq(i, Rl.Reg.slide()))
+
+# the end of the pages of s
+def Top(s: Nt.State) -> Nat:
+  match s:
+    case Nt.State{_, _, pages, _, _}:
+      Nat.mul(pages, Nt.Page.words())
+
+def Set.help(+i: Nat, +w: Nt.Wd, +s: Nt.State) -> Bool:
+  (Nat.is_lt(i, Nt.Reg.next()) || (Nat.is_le(12n, i) && Nat.is_le(i, Rl.Reg.slide()))) && (Low(w) && Mo.Then(Nat.is_eq(i, Nt.Reg.end()) || (Nat.is_eq(i, Rl.Reg.old()) || Nat.is_eq(i, Rl.Reg.gaps())), Same(Reg(s, i), w)))
+
+def Set.first(+i: Nat, +w: Nt.Wd, +s: Nt.State) -> Bool:
+  (Mo.Then(Nat.is_lt(i, Nt.Reg.to()) || Nat.is_eq(i, Nt.Reg.top()), Low(w)) && Mo.Then(Nat.is_eq(i, Nt.Reg.end()), Low(w) && (Rises(Reg(s, i), w) && Same(Some{Nt.Wd.adr{Top(s)}}, w)))) &&
+    (Mo.Then(Nat.is_eq(i, Rl.Reg.old()), Same(Reg(s, i), w) || Same(Reg(s, Rl.Reg.slide()), w)) && Mo.Then(Nat.is_eq(i, Rl.Reg.gaps()), Same(Some{Nt.Wd.num{0n}}, w)))
+
 def Set.in(helper: Bool, +i: Nat, +w: Nt.Wd, +s: Nt.State) -> Bool:
   match helper:
     case True{}:
-      (Nat.is_lt(i, Nt.Reg.next()) || (Nat.is_le(12n, i) && Nat.is_le(i, Rl.Reg.slide()))) && (Low(w) && Mo.Then(Nat.is_eq(i, Rl.Reg.old()) || Nat.is_eq(i, Rl.Reg.gaps()), Same(Reg(s, i), w)))
+      Bool.not(Fixed(i)) && Set.help(i, w, s)
     case False{}:
-      Mo.Then(Nat.is_eq(i, Nt.Reg.end()), Low(w) && Rises(Reg(s, i), w))
+      Bool.not(Fixed(i)) && Set.first(i, w, s)
 
 def Sets(ak: Mo.Asks, +i: Nat, +w: Nt.Wd, +s: Nt.State) -> Bool:
   match ak:
@@ -102,6 +119,14 @@ def Is(c: Maybe<&2, Nat>, +b: Nat) -> Bool:
       Nat.is_eq(a, b)
     case None{}:
       False{}
+
+# the last one of the words for the watched frames
+def Last.at(c: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
+  match c:
+    case Some{a}:
+      Some{Nat.add(Mo.Last(), a)}
+    case None{}:
+      None{}
 
 # the count is none of the n words from a on
 def Off(c: Maybe<&2, Nat>, +a: Nat, +n: Nat) -> Bool:
@@ -132,16 +157,16 @@ def Zero(ak: Mo.Asks) -> Maybe<&2, Nat>:
       None{}
 
 def Store(+ak: Mo.Asks, +b: Nat, +w: Nt.Wd) -> Bool:
-  Bool.not(Is(Zero(ak), b)) && Mo.Then(Is(Count(ak), b), Low(w))
+  Bool.not(Is(Zero(ak), b)) && Mo.Then(Is(Count(ak), b) || Is(Last.at(Count(ak)), b), Low(w))
 
 def Put(+ak: Mo.Asks, p: Nt.Place) -> Bool:
   match p:
     case Nt.Place{+a, _}:
-      Bool.not(Is(Zero(ak), a)) && Bool.not(Is(Count(ak), a))
+      Bool.not(Is(Zero(ak), a)) && Bool.not(Is(Count(ak), a) || Is(Last.at(Count(ak)), a))
 
-# what is stored at once is neither of the two words
+# what is stored at once is none of these words
 def Clears(+ak: Mo.Asks, +ps: List<&2, Sp.Spot>) -> Bool:
-  Offs(ps, Zero(ak)) && Offs(ps, Count(ak))
+  Offs(ps, Zero(ak)) && (Offs(ps, Count(ak)) && Offs(ps, Last.at(Count(ak))))
 
 # Along a run
 # -----------

@@ -75,7 +75,7 @@ def told(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +x: Bs()
   Hp.Ex(Mm.Buffers, w => Gc.And({Sv.Spirv.put(Pa.Ask(v), 0, 0, x) == Some{w} : MS()}, Dp.Told(z, f, x, d, B.Served(w)))):
   ((o, h), ((a, c), +b)) = s
   (Ph.asks(Pa.Ask(v), x), (put(v, x, fx, K.p2.fst(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v)), q), four(v, x, q), buffer(v, b)),
-    told.at(z, f, d, v, x, fx, r, Pa.move(N.Prog.two(X.Fixed.g(z)), v, U32.from_nat(Dp.Len(x)), h, Ps.exact(v, b), o, a, c, q))))
+    told.at(z, f, d, v, x, fx, r, Pa.move(N.Prog.two(X.Fixed.g(z)), v, U32.from_nat(Dp.Len(x)), h, b, o, a, c, q))))
 
 def goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, 1n, d, v), +q: Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v))), +s: Pq.Still(N.Prog.two(X.Fixed.g(z)), v), a: Gc.And(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0))) -> Dp.Asks.goal(z, f, d, Pa.Ask(v)):
   (a, +x => +fx => told(z, f, d, v, x, fx, r, q, s))
@@ -100,7 +100,7 @@ def goes.two(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: 
   ((+o, +h), ((+a, _), +b)) = s0
   +q = {Pa.three(v, h) : Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v)))}
   +as = {Pa.asked(v, h) : Gc.And(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0))}
-  goes.on(z, f, d, v, pc, fp, alt, c, b, as, r, q, s, Pq.host(Dw.Part.of(z, False{}, False{}), False{}, n, pc, fp, alt, 4294967295, kc, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, o), a, h, bl, Unit{}, K.p2.fst(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0), as), q))
+  goes.on(z, f, d, v, pc, fp, alt, c, b, as, r, q, s, Pq.host(Dw.Part.of(z, False{}, False{}), False{}, n, pc, fp, alt, 4294967295, kc, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, o), a, h, bl, Unit{}, Unit{}, K.p2.fst(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0), as), q))
 
 def goes.at(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, 1n, Pq.Next(d), v), fr: Pq.Front(d, v), +s: Pq.Still(N.Prog.two(X.Fixed.g(z)), v)) -> Ps.Goes(+y => +e => +u => Goal(z, f, y, e, u), Dw.Part.of(z, False{}, False{}), False{}, d, v):
   (+n, (+pc, (+fp, (+alt, (+kc, (+c, +b)))))) = fr

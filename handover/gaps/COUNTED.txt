@@ -1,0 +1,16 @@
+COUNTED: the word 34 of control, and who needs it to be exact.
+
+GAP 1 (STATE)
+  LAW     Exact.law of lanes_walks_first.bend (premise of LEMMA first and LEMMA comes there, so of Comes.law of lanes_inside_ahead.bend for the kinds plain and arrays)
+  TEXT    lanes_now.bend, Lane.comes.far: with Silent(v, two) also
+          {W.Size(v, 1) == W.Size(u, 1) : Maybe<&2, U32>}
+          (not written and not judged in the state; u is what the lane left, v is now)
+  WHY     N.Counted says now only that the word 34 is no more than the pages. Lane.goes.far of the same lane needs buffers with the memory of v whose word 34 is exact (S.Arrays.at). Where v has more pages than its word 34 says, Lane.comes.far may hold and Lane.goes.far does not.
+          Not shown: whether the program can come to such a state.
+  TRUE    by reading: the words 16 and on of control are the same in u and v (Loads.same), and the word 34 is one of them. When the host gives memory in the module of many lanes, Owner.start writes this word. So no memory came between u and v.
+  MAKERS  all that build Lane.comes.far for other buffers: lanes_grow_stay, _hush_lane, _hush_task, _inside_clause, _ready_slice, _renew_lane, _renew_task, _rest_kinds, _rest_off_back, _still_lane, _still_task (each has its own loads.same or the like).
+          With the clause, Exact.law follows as in LEMMA size of lanes_walks_start.bend.
+
+OTHER   none
+MINE    Exact.law(q)
+CLOSES  Comes.law(q) again from Goes.law(q) alone, for the kinds plain and arrays.

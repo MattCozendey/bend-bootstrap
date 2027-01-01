@@ -69,7 +69,7 @@ def jumped.of(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +b:
 
 def jumped(+i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Pk.Back(), rest} : List<&2, Cd.Instr>}, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, i, d, v)) -> Ps.Goes(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v):
   +s = {Pq.rests.still(z, f, i, d, v, r) : Pq.Still(N.Prog.two(X.Fixed.g(z)), v)}
-  jumped.of(z, f, d, v, both.of(N.Prog.two(X.Fixed.g(z)), v, s), Pk.back(Parts(z), False{}, i, rest, ei, z, f, d, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, s), Unit{}, r))
+  jumped.of(z, f, d, v, both.of(N.Prog.two(X.Fixed.g(z)), v, s), Pk.back(Parts(z), False{}, i, rest, ei, z, f, d, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, s), Unit{}, Unit{}, r))
 
 def jump(+i: Nat, +rest: List<&2, Cd.Instr>, +ei: {Dp.Turn.code(i) == Con{Pk.Back(), rest} : List<&2, Cd.Instr>}, +z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, i, d, v)) -> Pj.Legs(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, 1n, d, v):
   Ps.one(+y => +e => +u => Started(z, f, y, e, u), Parts(z), False{}, d, v, zero.of(N.Prog.two(X.Fixed.g(z)), v, Pq.rests.still(z, f, i, d, v, r)), Unit{}, +w => h => jumped(i, rest, ei, z, f, d, w, here(z, f, i, d, v, w, r, h)))

@@ -17,7 +17,6 @@ import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ./lanes_boots.bend as B
-import ./lanes_done_parts.bend as Dp
 import ./lanes_follow_same.bend as Fs
 import ./lanes_part_grow.bend as Pg
 import ./lanes_part_host.bend as Ph
@@ -107,14 +106,14 @@ def given(+u: Mm.Buffers, +k: U32, +h: Lof.Big(u)) -> Gc.And(S.Control.is(B.Serv
 def mild(+v: Mm.Buffers, +h: Lof.Lows(Three(), v, Ask(v))) -> Ps.Mild(v, Ask(v)):
   ((Bf.low(Three(), v, Ask(v), 1, {==}, h), Bf.low(Three(), v, Ask(v), 2, {==}, h)), (Fs.lows.off(Three(), v, Ask(v), 34, h, ({==}, ({==}, ({==}, Unit{})))), Fs.lows.off(Three(), v, Ask(v), 38, h, ({==}, ({==}, ({==}, Unit{}))))))
 
-def move.at(+two: Nat, +v: Mm.Buffers, +k: U32, +b: Dp.Both(v), +o: Pg.One(two, v), +z: S.Control.is(v, 0, 0), +c5: S.Control.is(v, 5, 0), +f: Lof.Lows(Five(k), v, Given(v, k)), t: Gc.And(S.Control.is(Given(v, k), 0, 0), S.Control.is(Given(v, k), 4, k))) -> Gc.And(Pg.Move(two, v, Given(v, k)), S.Control.is(Given(v, k), 4, k)):
+def move.at(+two: Nat, +v: Mm.Buffers, +k: U32, +b: Ps.Exact(v), +o: Pg.One(two, v), +z: S.Control.is(v, 0, 0), +c5: S.Control.is(v, 5, 0), +f: Lof.Lows(Five(k), v, Given(v, k)), t: Gc.And(S.Control.is(Given(v, k), 0, 0), S.Control.is(Given(v, k), 4, k))) -> Gc.And(Pg.Move(two, v, Given(v, k)), S.Control.is(Given(v, k), 4, k)):
   (+t0, t4) = t
   +ok = {({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))) : Fs.Off(Five(k), 5)}
   (Ph.move.of(two, Five(k), v, Given(v, k), b, o, z, t0, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))), ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))), ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))), ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))),
     Equal.trans(Mu(), Me.Read(Given(v, k), 0, 5), Me.Read(v, 0, 5), Some{0}, Fs.lows.off(Five(k), v, Given(v, k), 5, f, ok), c5), f), t4)
 
 # FACT. the host gives an input, and the memory is that of before
-def move(+two: Nat, +v: Mm.Buffers, +k: U32, +h: Lof.Big(v), +b: Dp.Both(v), +o: Pg.One(two, v), +z: S.Control.is(v, 0, 0), +c5: S.Control.is(v, 5, 0), q: Gc.And(Lof.Lows(Three(), v, Ask(v)), Lof.Big(Ask(v)))) -> Gc.And(Pg.Move(two, v, Given(v, k)), S.Control.is(Given(v, k), 4, k)):
+def move(+two: Nat, +v: Mm.Buffers, +k: U32, +h: Lof.Big(v), +b: Ps.Exact(v), +o: Pg.One(two, v), +z: S.Control.is(v, 0, 0), +c5: S.Control.is(v, 5, 0), q: Gc.And(Lof.Lows(Three(), v, Ask(v)), Lof.Big(Ask(v)))) -> Gc.And(Pg.Move(two, v, Given(v, k)), S.Control.is(Given(v, k), 4, k)):
   (+l, +b3) = q
   +f = {five(v, k, (l, b3)) : Lof.Lows(Five(k), v, Given(v, k))}
   +t = {given(Ask(v), k, b3) : Gc.And(S.Control.is(Given(v, k), 0, 0), S.Control.is(Given(v, k), 4, k))}

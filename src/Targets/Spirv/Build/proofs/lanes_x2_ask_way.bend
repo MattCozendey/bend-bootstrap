@@ -8,7 +8,6 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
-import ../../../shared/skeletons/proofs/spec.bend as Ss
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me

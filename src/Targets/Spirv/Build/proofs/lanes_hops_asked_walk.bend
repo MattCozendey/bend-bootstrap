@@ -4,8 +4,8 @@
 # Run.asked of ../../Link/proofs/asked.bend looks at each word of a run for all that the machine asks. Walk is the same run with one of its clauses (Part), so each clause has a proof of its own. LEMMA join: a run that passes its three parts passes Run.asked.
 #   sets     a helper: what goes into a register
 #   ends     the first lane: the end of the memory
-#   zero     a helper: nothing goes to the word 0
-#   count    the first lane: what goes to the word a, which counts the watched frames
+#   zero     a helper: nothing goes to the word 0. And count
+#   count    the first lane: what goes to the word a, which counts the watched frames, and to the last one of these words
 #   frames   a new frame, and one that is the last word of a jump, is where the rule zo lets a lane load
 
 import Base
@@ -21,7 +21,7 @@ import ../../Link/proofs/asked.bend as Ad
 type Part is Data:
   Part.sets{}
   Part.ends{}
-  Part.zero{}
+  Part.zero{a: Nat}
   Part.count{a: Nat}
   Part.frames{zo: Ck.Rule}
 
@@ -37,21 +37,25 @@ def At.set(pt: Part, +i: Nat, +w: Nt.Wd, +s: Nt.State) -> Bool:
     case _:
       True{}
 
+# b is one of the two words
+def Two(+a: Nat, +b: Nat) -> Bool:
+  Nat.is_eq(a, b) || Nat.is_eq(Nat.add(Mo.Last(), a), b)
+
 def At.store(pt: Part, +b: Nat, +w: Nt.Wd) -> Bool:
   match pt:
-    case Part.zero{}:
-      Bool.not(Nat.is_eq(0n, b))
-    case Part.count{a}:
-      Mo.Then(Nat.is_eq(a, b), Ad.Low(w))
+    case Part.zero{+a}:
+      Bool.not(Nat.is_eq(0n, b)) && Mo.Then(Two(a, b), Ad.Low(w))
+    case Part.count{+a}:
+      Mo.Then(Two(a, b), Ad.Low(w))
     case _:
       True{}
 
 def At.put.of(pt: Part, +a: Nat) -> Bool:
   match pt:
-    case Part.zero{}:
-      Bool.not(Nat.is_eq(0n, a))
-    case Part.count{c}:
-      Bool.not(Nat.is_eq(c, a))
+    case Part.zero{+c}:
+      Bool.not(Nat.is_eq(0n, a)) && Bool.not(Two(c, a))
+    case Part.count{+c}:
+      Bool.not(Two(c, a))
     case _:
       True{}
 
@@ -62,10 +66,10 @@ def At.put(pt: Part, p: Nt.Place) -> Bool:
 
 def At.clears(pt: Part, +ps: List<&2, Sp.Spot>) -> Bool:
   match pt:
-    case Part.zero{}:
-      Ad.Offs(ps, Some{0n})
+    case Part.zero{+c}:
+      Ad.Offs(ps, Some{0n}) && (Ad.Offs(ps, Some{c}) && Ad.Offs(ps, Some{Nat.add(Mo.Last(), c)}))
     case Part.count{+c}:
-      Ad.Offs(ps, Some{c})
+      Ad.Offs(ps, Some{c}) && Ad.Offs(ps, Some{Nat.add(Mo.Last(), c)})
     case _:
       True{}
 
@@ -143,16 +147,9 @@ def Walk(+pt: Part, +nr: Ck.Rule, n: Nat, c: Nt.Ins, +j: Maybe<&2, Nat>, +ls: Ad
 # The parts of a lane
 # -------------------
 
-def Cnt(helper: Bool, +a: Nat) -> Maybe<&2, Nat>:
-  match helper:
-    case True{}:
-      None{}
-    case False{}:
-      Some{a}
-
-# what is asked of a lane. a: the word that counts the watched frames of the first one
+# what is asked of a lane. a: the word that counts its watched frames
 def Ask(+helper: Bool, +a: Nat, +zo: Ck.Rule, +ss: Mo.Vs()) -> Mo.Asks:
-  Mo.Asks{zo, helper, Cnt(helper, a), ss, True{}}
+  Mo.Asks{zo, helper, Some{a}, ss, True{}}
 
 def Regs(helper: Bool) -> Part:
   match helper:
@@ -164,7 +161,7 @@ def Regs(helper: Bool) -> Part:
 def Words(helper: Bool, +a: Nat) -> Part:
   match helper:
     case True{}:
-      Part.zero{}
+      Part.zero{a}
     case False{}:
       Part.count{a}
 
@@ -181,14 +178,14 @@ def set.join(h: Bool, +a: Nat, +zo: Ck.Rule, +ss: Mo.Vs(), +i: Nat, +w: Nt.Wd, +
 def store.join(h: Bool, +a: Nat, +zo: Ck.Rule, +ss: Mo.Vs(), +b: Nat, +w: Nt.Wd, e: T(At.store(Words(h, a), b, w))) -> T(Ad.Store(Ask(h, a, zo, ss), b, w)):
   match h:
     case True{}:
-      K.and.i(Bool.not(Nat.is_eq(0n, b)), True{}, e, {==})
+      e
     case False{}:
       e
 
 def put.join(h: Bool, +a: Nat, +zo: Ck.Rule, +ss: Mo.Vs(), p: Nt.Place, e: T(At.put(Words(h, a), p))) -> T(Ad.Put(Ask(h, a, zo, ss), p)):
   match h p:
-    case True{} Nt.Place{+b, _}:
-      K.and.i(Bool.not(Nat.is_eq(0n, b)), True{}, e, {==})
+    case True{} Nt.Place{_, _}:
+      e
     case False{} Nt.Place{_, _}:
       e
 
@@ -202,9 +199,9 @@ def offs.none(ps: List<&2, Sp.Spot>) -> T(Ad.Offs(ps, None{})):
 def clears.join(h: Bool, +a: Nat, +zo: Ck.Rule, +ss: Mo.Vs(), +ps: List<&2, Sp.Spot>, e: T(At.clears(Words(h, a), ps))) -> T(Ad.Clears(Ask(h, a, zo, ss), ps)):
   match h:
     case True{}:
-      K.and.i(Ad.Offs(ps, Some{0n}), Ad.Offs(ps, None{}), e, offs.none(ps))
+      e
     case False{}:
-      K.and.i(Ad.Offs(ps, None{}), Ad.Offs(ps, Some{a}), offs.none(ps), e)
+      K.and.i(Ad.Offs(ps, None{}), Ad.Offs(ps, Some{a}) && Ad.Offs(ps, Some{Nat.add(Mo.Last(), a)}), offs.none(ps), e)
 
 # Three runs as one
 # -----------------

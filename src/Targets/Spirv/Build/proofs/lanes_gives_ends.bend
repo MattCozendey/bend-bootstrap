@@ -26,7 +26,7 @@ import ./lanes_gives_host.bend as Ho
 import ./lanes_gives_many.bend as Gm
 import ./lanes_gives_off.bend as Ow
 import ./lanes_gives_on.bend as On
-import ./lanes_gives_open.bend as Go
+import ./lanes_gives_opened.bend as Go
 import ./lanes_gives_pass.bend as Gp
 import ./lanes_gives_save.bend as Gv2
 import ./lanes_gives_slice.bend as Gs

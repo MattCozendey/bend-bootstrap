@@ -73,10 +73,13 @@ def fits(+two: Nat, +cs: Mm.Buffers, +b: Bool, +id: Nat, +x: U32, +idle: U32, +s
       Fo.fine(two, id, sm, f)
 
 # what the second half knows
-def facts(+ws: Xs(), +two: Nat, +id: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, h: L.Has.all(Am.Stay(two, b, p, k, lt, ea), ws), g: L.Has.all(Am.Later(k, rv, q, fr, pc), ws)) -> L.Has.all(Aw.Facts(0, b, p, q, Half(two), id), ws):
-  match h g:
+def facts.aged(+ws: Xs(), +two: Nat, +id: Nat, +b: Bool, +p: U32, +k: Nat, +g: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, h: L.Has.all(Am.Stay(two, b, p, k, lt, ea), ws), la: L.Has.all(Am.Later(g, rv, q, fr, pc), ws)) -> L.Has.all(Aw.Facts(0, b, p, q, Half(two), id), ws):
+  match h la:
     case Tuple{_, Tuple{+a1, Tuple{+a2, Tuple{_, Tuple{+a4, Tuple{+a5, Tuple{_, Tuple{_, Tuple{_, Tuple{+a9, _}}}}}}}}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+w, _}}}}}:
       (Kn.rel.sum(ws, two, a2), (a1, (a5, (a4, (a9, (w, Unit{}))))))
+
+def facts(+ws: Xs(), +two: Nat, +id: Nat, +b: Bool, +p: U32, +k: Nat, +lt: U32, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, h: L.Has.all(Am.Stay(two, b, p, k, lt, ea), ws), g: L.Has.all(Am.Later(k, rv, q, fr, pc), ws)) -> L.Has.all(Aw.Facts(0, b, p, q, Half(two), id), ws):
+  facts.aged(ws, two, id, b, p, k, k, lt, ea, rv, q, fr, pc, h, g)
 
 def Done(+v0: Xs(), +b0: Mm.Buffers, +ws: Xs(), +cs: Mm.Buffers, +two: Nat, +b: Bool, +q: Bool, +p: U32, +id: Nat, +x: U32, +idle: U32, +solo: U32) -> Data:
   Ae.Done(0, v0, b0, L.Puts(Aw.Off(), ws), cs, Half(two), id, 0, b, x, Me.Bit(q), idle, solo, p)

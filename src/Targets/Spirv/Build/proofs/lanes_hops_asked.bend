@@ -32,17 +32,13 @@ def Helper(l: Nat) -> Bool:
     case 1n+_:
       True{}
 
-# the word that counts the watched frames, for the first lane
-def Count(l: Nat, +s: S.Space) -> Maybe<&2, Nat>:
-  match l:
-    case 0n:
-      Some{Nat.sub(S.Space.watch(s, 0n), 1n)}
-    case 1n+_:
-      None{}
+# the word that counts the watched frames
+def Count(+s: S.Space) -> Maybe<&2, Nat>:
+  Some{Nat.sub(S.Space.watch(s, 0n), 1n)}
 
 # what is asked of the turns of the lane l. ss: where the functions of the program start
 def Lane.asks(+l: Nat, +s: S.Space, +q: Ck.Rule, +ss: Mo.Vs()) -> Mo.Asks:
-  Mo.Asks{q, Helper(l), Count(l, s), ss, True{}}
+  Mo.Asks{q, Helper(l), Count(s), ss, True{}}
 
 def Is.low(w: Maybe<&2, Nt.Wd>) -> Bool:
   match w:
@@ -58,11 +54,11 @@ def Alike(w: Maybe<&2, Nt.Wd>, v: Maybe<&2, Nt.Wd>) -> Bool:
     case None{}:
       False{}
 
-# The registers of a helper when it begins. A collection saves the registers 2 and 3 and gives them back, so their high halves are 0 from the start. Out of a stop there are no gaps, and a collection of all the old space leaves it where it starts
+# The registers of a lane when it begins. A collection saves the registers 2 and 3 and gives them back, so their high halves are 0 from the start. That of 3 may be 1 in the first lane. Out of a stop there are no gaps, and a collection of all the old space leaves it where it starts
 def Regs.start(l: Nat, +s: Nt.State) -> Data:
   match l:
     case 0n:
-      Unit
+      {Is.low(Ad.Reg(s, Nt.Reg.from())) == True{} : Bool}
     case 1n+_:
       Gc.And(Gc.And({Is.low(Ad.Reg(s, Nt.Reg.from())) == True{} : Bool}, {Is.low(Ad.Reg(s, Nt.Reg.to())) == True{} : Bool}), Gc.And({Ad.Same(Ad.Reg(s, Rl.Reg.gaps()), Nt.Wd.num{0n}) == True{} : Bool}, {Alike(Ad.Reg(s, Rl.Reg.old()), Ad.Reg(s, Rl.Reg.slide())) == True{} : Bool}))
 

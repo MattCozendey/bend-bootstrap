@@ -16,6 +16,7 @@ import ./lanes_block.bend as Bl
 import ./lanes_far.bend as Fa
 import ./lanes_jump_held.bend as H
 import ./lanes_meets.bend as Mt
+import ./path_ways.bend as Pw
 import ./lanes_next_on.bend as No
 import ./lanes_next_way.bend as Nw
 import ./lanes_now.bend as N
@@ -464,13 +465,14 @@ def ends.over(-s: Fl.State -> Data, +d: Ss.Call, +e: Ss.Call, k: Gc.Alt({Wide(d)
       Inr{(u, (a, tells.over(u, d, e, t, q)))}
 
 def hop.far(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +d: Ss.Call, +e: Ss.Call, +a: N.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)), +o: P.Over(Bl.Call.below(d), Nc.Beside.frames(r, fs)), +i: Nat, +u: Fl.State,
-  +go: Mt.Goes(bs, i, u, Ss.Call.step(bs, d), e), +k: Kf.Keeps(bs, d)) -> Behind(bs, r, fs, e):
+  +g0: Mt.Goes(Pw.Call.away(d), bs, i, u, Ss.Call.step(bs, d), e), +k: Kf.Keeps(bs, d)) -> Behind(bs, r, fs, e):
   +gs = Nc.Beside.frames(r, fs)
   +s = T.Beside.go(r, fs)
   +t = Ss.Call.step(bs, d)
+  +go = Mt.goes.plain(Pw.Call.away(d), bs, i, u, t, e, g0)
   +z = {Fa.far.zero(bs, i, u, t, e, gs, go, E.over.trans(Ss.Step.frames(t), Bl.Call.below(d), gs, No.keeps.over(bs, d, k), o)) : Ss.Above(0n, bs, t, gs)}
   +y = {B.path.down(t, i, bs, u, gs, Wf.far.path(bs, i, u, t, e, go), z) : Ss.Above(i, bs, t, gs)}
-  (chain(bs, s, t, Ss.Call.step(bs, e), gs, a, z, (1n+i, (Wf.far.run(bs, i, u, t, e, go), (%Equal.sym(Nat, Nat.sub(i, 0n), i, B.sub.zero(i)) : Ss.Above(_, bs, t, gs); y)))), (No.hop(bs, d, e, gs, Inl{(i, (u, (go, k)))}, o),
+  (chain(bs, s, t, Ss.Call.step(bs, e), gs, a, z, (1n+i, (Wf.far.run(bs, i, u, t, e, go), (%Equal.sym(Nat, Nat.sub(i, 0n), i, B.sub.zero(i)) : Ss.Above(_, bs, t, gs); y)))), (No.hop(bs, d, e, gs, Inl{(i, (u, (g0, k)))}, o),
     Inr{(u, (chain(bs, s, t, Fl.Step.next{u}, gs, a, z, (i, (B.path.run(i, bs, t, u, Wf.far.path(bs, i, u, t, e, go)), Tw.above.less(i, bs, t, gs, y)))), B.in.tail(u, e, K.p2.snd({Fl.State.step(bs, u) == Ss.Call.step(bs, e) : Fl.Step}, Th.Ends.in(u, e), K.p2.snd(Ss.Path(i, bs, t, u), Gc.And({Fl.State.step(bs, u) == Ss.Call.step(bs, e) : Fl.Step}, Th.Ends.in(u, e)), go)))))}))
 
 def hop.pass(+bs: T.Blocks(), +r: Nc.Beside, +fs: P.Fs(), +d: Ss.Call, +e: Ss.Call, m: Behind(bs, r, fs, d), +o: P.Over(Bl.Call.below(d), Nc.Beside.frames(r, fs)), +q: {Ss.Call.step(bs, d) == Ss.Call.step(bs, e) : Fl.Step}, +g: Th.Goes.over(d, e)) -> Behind(bs, r, fs, e):
