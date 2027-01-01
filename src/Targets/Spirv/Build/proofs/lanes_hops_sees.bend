@@ -184,7 +184,7 @@ def ins(+two: U32, +zo: Ck.Rule, +us: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest
 # The jump of a hop
 def how(w: Isq.How, +n: Re.Nums, +two: U32, +zo: Ck.Rule, +us: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +most: U32, +pc: U32, +fp: U32, +bg: Lo.Big(m), +g: Moves(m, Su.Turn.sees(us, m, r, most)), h: Isq.How.ins(w, n, two, zo, m, pc, fp)) -> Isq.How.ins(w, n, two, zo, Su.Turn.sees(us, m, r, most), pc, fp):
   match w h:
-    case Isq.How.jump{+f} h0:
+    case Isq.How.jump{+f, _} h0:
       (+o, (+e, (+xl, (+xh, (+yl, (+yh, (k, i))))))) = h0
       (o, (e, (xl, (xh, (yl, (yh, (k, ins(two, zo, us, m, r, most, pc, fp, Ma.Op.number(Re.Op.here(n, o, f)), e, Re.Number(n, f), xl, xh, yl, yh, bg, g, i))))))))
     case Isq.How.goto{+f, _} h0:
