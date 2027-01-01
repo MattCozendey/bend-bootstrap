@@ -349,8 +349,12 @@ def Size.is(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
 def Sizes(+m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   K.P2(Size.is(m, u, 0), K.P2(Size.is(m, u, 1), Size.is(m, u, 2)))
 
+# u is as long as m, or it has all the words that a code can read
+def Long(+u: Mm.Buffers, +b: U32, +p: U32) -> Data:
+  Sigma<&2, &2, U32, q => K.P2({W.Size(u, b) == Some{q} : Mu()}, Alt(Yes(U32.is_le(p, q)), Yes(U32.is_le(1073741824, q))))>
+
 def Less(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
-  Sigma<&2, &2, U32, p => Sigma<&2, &2, U32, q => K.P2({W.Size(m, b) == Some{p} : Mu()}, K.P2({W.Size(u, b) == Some{q} : Mu()}, Yes(U32.is_le(p, q))))>>
+  Sigma<&2, &2, U32, p => K.P2({W.Size(m, b) == Some{p} : Mu()}, Alt({p == 0 : U32}, Long(u, b, p)))>
 
 def Lesses(+m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   K.P2(Less(m, u, 0), K.P2(Less(m, u, 1), Less(m, u, 2)))
@@ -398,15 +402,28 @@ def four.if(-G: U32 -> Data, c0: Bool, c1: Bool, c2: Bool, c3: Bool, +b: U32, e0
 def four(-G: U32 -> Data, +b: U32, h: Yes(U32.is_eq(b, 0) || (U32.is_eq(b, 1) || (U32.is_eq(b, 2) || U32.is_eq(b, 3)))), g0: G(0), g1: G(1), g2: G(2), g3: G(3)) -> G(b):
   four.if(G, U32.is_eq(b, 0), U32.is_eq(b, 1), U32.is_eq(b, 2), U32.is_eq(b, 3), b, {==}, {==}, {==}, {==}, h, g0, g1, g2, g3)
 
+def long.lt(+i: U32, +p: U32, +q: U32, +l: Yes(U32.is_lt(i, 1073741824) && U32.is_lt(i, p)), h: Alt(Yes(U32.is_le(p, q)), Yes(U32.is_le(1073741824, q)))) -> Yes(U32.is_lt(i, q)):
+  match h:
+    case Inl{a}:
+      Q.lt.le.trans(i, p, q, K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l), a)
+    case Inr{a}:
+      Q.lt.le.trans(i, 1073741824, q, K.and.l(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l), a)
+
+def long.in(+u: Mm.Buffers, +b: U32, +i: U32, +p: U32, +l: Yes(U32.is_lt(i, 1073741824) && U32.is_lt(i, p)), h: Alt({p == 0 : U32}, Long(u, b, p))) -> W.In(u, b, i):
+  match h:
+    case Inl{e}:
+      K.lt.zero(W.In(u, b, i), U32.to_nat(i), Q.lt.nat(i, 0, (%e : Yes(U32.is_lt(i, _)); K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l))))
+    case Inr{Tuple{+q, Tuple{eq, le}}}:
+      (q, (eq, K.and.i(U32.is_lt(i, 1073741824), U32.is_lt(i, q), K.and.l(U32.is_lt(i, 1073741824), U32.is_lt(i, p), l), long.lt(i, p, q, l, le))))
+
 def less.in(+m0: Mm.Buffers, +u0: Mm.Buffers, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, l: Less(m0, u0, b), s: Size.is(m0, m, b), t: Size.is(u0, u, b), g: W.In(m, b, i)) -> W.In(u, b, i):
   (+p, l1) = l
-  (+q, l2) = l1
-  (ep, l3) = l2
-  (eq, le) = l3
+  (ep, le) = l1
   (+n, g1) = g
   (en, +g2) = g1
   +x : {n == p : U32} = K.some.inj(U32, n, p, K.trans3(Mu(), Some{n}, W.Size(m, b), W.Size(m0, b), Some{p}, Equal.sym(Mu(), W.Size(m, b), Some{n}, en), s, ep))
-  (q, (Equal.trans(Mu(), W.Size(u, b), W.Size(u0, b), Some{q}, t, eq), K.and.i(U32.is_lt(i, 1073741824), U32.is_lt(i, q), K.and.l(U32.is_lt(i, 1073741824), U32.is_lt(i, n), g2), Q.lt.le.trans(i, n, q, K.and.r(U32.is_lt(i, 1073741824), U32.is_lt(i, n), g2), (%Equal.sym(U32, n, p, x) : Yes(U32.is_le(_, q)); le)))))
+  %Equal.sym(Mu(), W.Size(u, b), W.Size(u0, b), t) : Sigma<&2, &2, U32, n => K.P2({_ == Some{n} : Mu()}, {Bool.and(U32.is_lt(i, 1073741824), U32.is_lt(i, n)) == True{} : Bool})>
+  long.in(u0, b, i, p, (%x : Yes(U32.is_lt(i, 1073741824) && U32.is_lt(i, _)); g2), le)
 
 def in.some.of(a: Maybe<&2, Mm.Buffer>, +i: U32, +n: U32, e: {W.Size.of(a) == Some{n} : Mu()}) -> Sigma<&2, &2, U32, y => {Raw.of(a, i) == Some{y} : Mu()}>:
   match a:

@@ -161,8 +161,7 @@ def longer.one.go(k: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +n: U32, +j: Nat, +hs:
 
 def longer.one.of(+m: Mm.Buffers, +v: Mm.Buffers, +j: Nat, +hs: Hs(), +a: Mems(j, hs, m, v), +t: Sa.Less(m, v, 1), +z: {j == U32.to_nat(1073741824) : Nat}, s: Sa.Less(m, v, 1)) -> N.Longer(m, v, 1):
   (+n, h1) = s
-  (_, h2) = h1
-  (+e, _) = h2
+  (+e, _) = h1
   (n, (e, longer.one.go(U32.to_nat(n), m, v, n, j, hs, a, t, z, e, K.le.refl(U32.to_nat(n)))))
 
 def longer.two.go(k: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +n: U32, +a: {Sa.Words.of(Mm.Buffers.at(m, 2)) == Sa.Words.of(Mm.Buffers.at(v, 2)) : Sa.Ws()}, +t: Sa.Less(m, v, 2), +e: {W.Size(m, 2) == Some{n} : Mu()}, +l: Gc.Le(k, U32.to_nat(n))) -> S.Words.both(k, m, 2, 0n, v, 2, 0n):
@@ -174,8 +173,7 @@ def longer.two.go(k: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +n: U32, +a: {Sa.Words
 
 def longer.two.of(+m: Mm.Buffers, +v: Mm.Buffers, +a: {Sa.Words.of(Mm.Buffers.at(m, 2)) == Sa.Words.of(Mm.Buffers.at(v, 2)) : Sa.Ws()}, +t: Sa.Less(m, v, 2), s: Sa.Less(m, v, 2)) -> N.Longer(m, v, 2):
   (+n, h1) = s
-  (_, h2) = h1
-  (+e, _) = h2
+  (+e, _) = h1
   (n, (e, longer.two.go(U32.to_nat(n), m, v, n, a, t, e, K.le.refl(U32.to_nat(n)))))
 
 # LEMMA
