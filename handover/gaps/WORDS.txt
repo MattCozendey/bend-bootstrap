@@ -42,3 +42,23 @@ GAP 5  number 19 of round.txt
 LAW     Words.law, when Step.says lets the turn at the depth 0 write 64 and 65
 TEXT    a premise that the depth BEFORE the turn is not 0. Deep speaks of the depth behind it, and a call at the depth 0 leaves the depth 1.
 MAKERS  the callers of Words.law in lanes_more_whole.bend
+
+STATE WHEN THE WORK STOPPED
+===========================
+The guard of the base has changed since the gaps above were written (Paged in Mo.Ends): GAP 4 is closed. Case `guarded4` of handover/worker/words_case.bend is refused now, as it must be (48 found, 1 refused): remove the case `end` there. The other three cases hold.
+GAP 1, 2 and 3 have a text now: Turn.places (places, pages, aims) of src/Targets/Spirv/Machine/proofs/host/more_places.bend. Nobody has proven that the turns have it (number 55 of round.txt, GUARD). GAP 2 is still NOT SURE.
+GAP 5 is open only when Step.says lets a turn write 64 and 65. Today it does not.
+
+DONE, with our own solver, 0 refused
+  lanes_words_turn.bend         120 found   what set, store, host and goto leave at the end of a turn
+  more_places.bend               12 found   the text of the missing clauses
+  lanes_more_words.bend          15 found   Text (Words.law with Turn.places) from Firsts.law, Stays.law, High.law, Count.law, Ends.law
+  lanes_more_words_proof.bend    43 found   Firsts.law (LEMMA firsts). Also stood, place.at, two, helped, led, hosted for the other four
+
+OPEN in lanes_more_words_proof.bend (its header names these, they are not written): stays, high, count, ends, words
+  Stays.law  for each word of Is.Named: stood. Stored: place.at and Pl.Spot say that the turn sets the register i >> 1. 15, 20, 25, 27, 28: Set.one is False. Odd word: XHi is 0 (two), and it was 0 (Blank). Even word: Stands, Same. 64 and 65: Ls.Writes. Start(0n, two) by zero.add of lanes_boots_act
+  High.law   host: the status is PD, 4 or more (Wt.host). goto and goto_one with Many.var 0: Wt.goto and Wt.goto.one give the status 6, or no store in the word 0. Else Pl.Spot has only words from 16 on
+  Count.law  stood in the buffer 1 at High.at(a). Stored: Counts gives Op.store and YHi = 0, Aims gives U, Wt.store the rest
+  Ends.law   the word 34: Pages and two with the register 17. The words 28 and 29: set with PD = 14 by two, End.one and low8.ge of slide_word; XL is Low8 of XL >> 3, since Paged says that its low bits are 0. Else they stay
+Blank.law    NOT STARTED. First look at Fc.Helper (read by lanes_inside_slice.helper) and Regs.start (number 41 of round.txt)
+lanes_more_whole.bend (of WALKS) has to take Turn.places as a premise of Words.law, and Guard.law has to give it
