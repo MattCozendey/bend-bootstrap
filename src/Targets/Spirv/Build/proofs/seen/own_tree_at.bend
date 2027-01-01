@@ -136,8 +136,8 @@ def node.go(+own9: Ow.Own, +p: Nat, q: Nat, +b: Bool, +x: Ss.Fix, +h: Ss.Here, +
       K.ff(Me0.Fd(own9, x, h, Fl.Val.look(v, Nt.Nat.half(n), Me9.Place(b, i, Nt.Nat.half(n))), TkQ0.Run(own9, x, 0n, Me9.Node.go(b), Me9.Ls4(w, n, i), h)), L.lin([p, TuQ.End(own9, h)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.C{13n}, L.V{1n}}}, L.C{0n}}], (steps, Unit{}), {==}))
     case 1n+(+q1) Tuple{+y, Tuple{g, holds}}:
       +m = Nt.Nat.half(n)
-      TkQ0.go(own9, r => Me0.Fd(own9, x, h, Fl.Val.look(v, m, Me9.Place(b, i, m)), r), x, q1, Sl.Rt.tree.at(), Me9.Side.es(b), Me9.Ls4(w, n, i), h, Me9.Args(y, m, Me9.Place(b, i, m)), side.exps(own9, b, h, w, n, i, y, g, e),
-        ih(v)(y)(m)(Me9.Place(b, i, m))(q1)(fv)(holds)(Tu.fits.next(p, n, fp))(Tn.fits.half(n, fn))(Me9.place.fits(b, i, m, fi))(L.lin([p, TuQ.End(own9, h), q1], L.P{L.V{0n}, L.P{L.C{12n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{13n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}}], (steps, Unit{}), {==})))
+      TkQ0.free.go(own9, r => Me0.Fd(own9, x, h, Fl.Val.look(v, m, Me9.Place(b, i, m)), r), x, q1, Sl.Rt.tree.at(), Me9.Side.es(b), Me9.Ls4(w, n, i), h, Me9.Args(y, m, Me9.Place(b, i, m)), side.exps(own9, b, h, w, n, i, y, g, e),
+        ih(v)(y)(m)(Me9.Place(b, i, m))(q1)(fv)(holds)(Tu.fits.next(p, n, fp))(Tn.fits.half(n, fn))(Me9.place.fits(b, i, m, fi))(L.lin([p, TuQ.End(own9, h), q1], L.P{L.V{0n}, L.P{L.C{12n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{13n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}}], (steps, Unit{}), {==})), {==})
 
 def node.side(+own9: Ow.Own, e: Nat, +b: Bool, +q: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +a: Fl.Val, +c: Fl.Val, +good: Ss.T(Re.Val.is_good(W.Node(a, c), Re.Place.value{})), +w: Nt.Wd, +deep: Tv.Deep(w), +holds: SsQ.Here.holds(own9, h, Re.Tree.of(W.Node(a, c)), w), +n: Nat, +i: Nat, +fe: {N.fits(e, n) == True{} : Bool}, +fn: W.Fits(n), +fi: W.Fits(i),
   +steps: Gc.Le(Nat.add(e, 12n+TuQ.End(own9, h)), q), +e1: {Fl.Half.is(n, Nt.Nat.half(n)) == True{} : Bool}, +eb: {Nat.is_lt(i, Nt.Nat.half(n)) == b : Bool}, ih: Before(own9, e, x, h)) -> Me0.Fd(own9, x, h, Fl.Val.look(W.Node(a, c), n, i), TkQ0.Run(own9, x, q, Me9.Node.go(b), Me9.Ls4(w, n, i), h)):
@@ -264,7 +264,7 @@ def step(+own9: Ow.Own, +e: Nat, +q: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, 
   Me0.Fd(own9, x, h, Fl.Val.look(v, n, i), SsQ0.Helper.run(own9, x, q, Sl.Rt.tree.at(), Me9.Args(w, n, i), h)):
   match f:
     case Tuple{+term, +good}:
-      TkQ0.fun(own9, r => Me0.Fd(own9, x, h, Fl.Val.look(v, n, i), r), x, q, Sl.Rt.tree.at(), 3n, Me9.Code(), Me9.Args(w, n, i), h, Tk.at.found(x), {==}, view(own9, e, q, x, fine, h, live, room, v, term, good, w, holds, n, i, fe, fn, fi, steps, TvQ.view(own9, x, h, live, v, term, good, w, holds), ih))
+      TkQ0.free.fun(own9, r => Me0.Fd(own9, x, h, Fl.Val.look(v, n, i), r), x, q, Sl.Rt.tree.at(), 3n, Me9.Code(), Me9.Args(w, n, i), h, Tk.at.found(x), {==}, view(own9, e, q, x, fine, h, live, room, v, term, good, w, holds, n, i, fe, fn, fi, steps, TvQ.view(own9, x, h, live, v, term, good, w, holds), ih), {==})
 
 def walk(+own9: Ow.Own, e: Nat, +q: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +v: Fl.Val, f: Tk.Fine(v), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +n: Nat, +i: Nat, +fe: {N.fits(e, n) == True{} : Bool}, +fn: W.Fits(n), +fi: W.Fits(i), +steps: Gc.Le(Nat.add(e, 12n+TuQ.End(own9, h)), q)) ->
   Me0.Fd(own9, x, h, Fl.Val.look(v, n, i), SsQ0.Helper.run(own9, x, q, Sl.Rt.tree.at(), Me9.Args(w, n, i), h)):

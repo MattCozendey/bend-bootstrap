@@ -44,6 +44,7 @@ import ./lanes_room_rest.bend as Rm
 import ./lanes_state.bend as S
 import ./lanes_waits_off.bend as Wo
 import ./lanes_waits_old.bend as Od
+import ./lanes_used.bend as Us
 import ./lanes_waits_on.bend as Wn
 import ./lanes_waits_open.bend as O
 import ./lanes_waits_turn.bend as Tu
@@ -119,7 +120,7 @@ def on.join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d
       opens(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w, i, co, on, Inl{on.at(g, q, s, c, e, wd, d, k, w0, most, ts, ss, ck, j, us, vs, bs, cs, cl, id, t, ds, v, w, m, p, n, z, i, em, on, co, who(i), one, ou)}, m1, ho)
 
 def on.boards(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +z: U32, +em: {m == G.Mode.many() : U32}, +sz: Tu.Sizes(g, Me.Bit(c), wd, k, cs), +qu: Cn.Quits(cs, N.Prog.two(g), 1n+k, Me.Bit(c)), +co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), who: Who(Some{j}, ts, g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), m1: N.Means(O.T(g, q, s, c, e, wd), S.All{ts, ss, ck}), ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs),
-  +ot: N.Others.now.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, S.All{ts, ss, ck}, ts, cl, cs, p, n, z), +hb: N.Body.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, S.All{ts, ss, ck}, cl, cs, m, p, n, z), +rd: N.Read.now(O.T(g, q, s, c, e, wd), 1n+k, w0, ts, cs), +dl: N.Deal.now(O.T(g, q, s, c, e, wd), 1n+k, w0, ts, cl, cs), +rp: N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(c)), p, n, z, cl),
+  +ot: N.Others.now.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, S.All{ts, ss, ck}, ts, cl, cs, p, n, z), +hb: N.Body.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, S.All{ts, ss, ck}, cl, cs, m, p, n, z), +rd: N.Read.now(O.T(g, q, s, c, e, wd), 1n+k, w0, ts, cs), +dl: N.Deal.now(O.T(g, q, s, c, e, wd), 1n+k, w0, ts, cl, cs), +rp: Gc.And(La.Heard.now(1n+k, cs, N.Prog.two(g), wd, cl, m, p, n, z), N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(c)), p, n, z, cl)),
   +fi: N.Said.first(1n+k, N.Firsts(cs, N.Prog.two(g), Me.Bit(c), e, wd, m, p, n, z)), +ba: N.Banks.now(cs, N.Prog.two(g), Me.Bit(c), 1n+k, wd), h: Hp.Ex(Xs(), xs => Cn.Boards(xs, g, Me.Bit(c), e, wd, w0, cs))) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us), w):
   match h:
     case Tuple{+xs, +xb}:
@@ -134,10 +135,10 @@ def mode.of(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32,
 def on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +z: U32, +l64: Gc.Le(2n+k, 64n), +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(cs, 1), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +ep: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), +w4: S.Link.is(v, N.Prog.two(g), 17, 4), +co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), who: Who(Some{j}, ts, g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), m1: N.Means(O.T(g, q, s, c, e, wd), S.All{ts, ss, ck}),
   +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs), ha: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs), +hc: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), h: Wn.On(g, q, s, c, e, wd, k, w0, S.All{ts, ss, ck}, j, cs, cl, m, p, n, z)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us), w):
   match ha hc h:
-    case Tuple{Tuple{+hw, +h0}, Tuple{_, Tuple{+tw, Tuple{+ec, _}}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+w64, _}, _}}}}}} Tuple{+hb, Tuple{Tuple{+rd, Tuple{+dl, Tuple{_, +rp}}}, Tuple{+fi, Tuple{+lt, +bn}}}}:
+    case Tuple{Tuple{+hw, +h0}, Tuple{_, Tuple{+tw, Tuple{+ec, _}}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+w64, _}, _}}}}}} Tuple{+hb, Tuple{Tuple{+rd, Tuple{+dl, Tuple{+aw, +rp}}}, Tuple{+fi, Tuple{+lt, +bn}}}}:
       +two = N.Prog.two(g)
       on.boards(g, q, s, c, e, wd, d, k, w0, most, ts, ss, ck, j, us, vs, bs, cs, cl, id, t, ds, v, w, m, p, n, z, Gm.many(cs, two, k, Me.Bit(c), e, ts, 1n+k, m, v, sm, l64, vw, ep, mode.of(Some{j}, g, q, s, Me.Bit(c), e, wd, k, S.All{ts, ss, ck}, cl, cs, m, p, n, z, hb), Inr{w4}), ((hw, w64), (lt, (wh, sm))), Wn.quits(two, k, c, bs, cs, sm, K.p2.fst(Ks.Same(cs, bs), Sc.Shared.same(cs, bs), tw), (v, vw), ec), co, who, m1, ho,
-        Wn.others(g, q, s, Me.Bit(c), e, wd, 1n+k, S.All{ts, ss, ck}, Some{j}, cl, cs, m, p, n, z, hb), hb, rd, dl, rp, fi, (lt, bn), Tu.words(g, q, s, Me.Bit(c), e, wd, w0, 1n+k, ts, cs, sm, lt, rd))
+        Wn.others(g, q, s, Me.Bit(c), e, wd, 1n+k, S.All{ts, ss, ck}, Some{j}, cl, cs, m, p, n, z, hb), hb, rd, dl, ((Unit{}, Us.away.less(two, wd, cs, N.Cells.lanes(cl), 1n+k, aw)), rp), fi, (lt, bn), Tu.words(g, q, s, Me.Bit(c), e, wd, w0, 1n+k, ts, cs, sm, lt, rd))
 
 # The first lane has begun a new epoch
 # ------------------------------------

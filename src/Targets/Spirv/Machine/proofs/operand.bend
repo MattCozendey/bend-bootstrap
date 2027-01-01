@@ -43,16 +43,16 @@ def Two(-m: Mm.Buffers, -b: U32, -i: U32, -l: U32, -h: U32) -> Data:
   K.P2(F.At(m, b, i, l), F.At(m, b, U32.add(i, 1), h))
 
 # the operand a, which is where o says, has the halves l and h; and it is no word of control that a turn may not read
-def Arg(o: Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
+def Arg(o: Mode, -two: U32, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32) -> Data:
   match o:
     case Mode.local{}:
-      K.P2(My.Yes(My.Loads(Left(U32.add(a, fp), 1n))), Two(m, 0, Left(U32.add(a, fp), 1n), l, h))
+      K.P2(My.Yes(My.Loads.in(two, Left(U32.add(a, fp), 1n))), Two(m, 0, Left(U32.add(a, fp), 1n), l, h))
     case Mode.const{}:
       Two(m, 3, U32.add(pc, a), l, h)
     case Mode.cell{p}:
-      K.P2(My.Yes(My.Reads(Left(U32.add(fp, a), 1n))), K.P2(F.At(m, 0, Left(U32.add(fp, a), 1n), p), Two(m, 1, U32.add(Right(p, 2n), Left(e, 1n)), l, h)))
+      K.P2(My.Yes(My.Reads.in(two, Left(U32.add(fp, a), 1n))), K.P2(F.At(m, 0, Left(U32.add(fp, a), 1n), p), Two(m, 1, U32.add(Right(p, 2n), Left(e, 1n)), l, h)))
     case Mode.reg{}:
-      K.P2(My.Yes(My.Loads(Left(U32.add(a, 0), 1n))), Two(m, 0, Left(U32.add(a, 0), 1n), l, h))
+      K.P2(My.Yes(My.Loads.in(two, Left(U32.add(a, 0), 1n))), Two(m, 0, Left(U32.add(a, 0), 1n), l, h))
 
 # the words u and u + 1 of the buffer b go to the operand x
 def load.x(-P: R.End() -> Data, +b: U32, +k: U32, +i: U32, +m: Mm.Buffers, +run: U32, +left: U32, +pc: U32, +next: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +l: U32, +h: U32, g: F.At(m, b, u, l), q: F.At(m, b, U32.add(u, 1), h),
@@ -61,7 +61,7 @@ def load.x(-P: R.End() -> Data, +b: U32, +k: U32, +i: U32, +m: Mm.Buffers, +run:
     R.set(P, Ma.XHi(), Sh.Exp.at{b, Ma.Add(Ma.V(Ma.U()), Ma.K(1))}, Ma.End(), k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, l, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m, h, q, go))
 
 def x(-P: R.End() -> Data, o: Mode, +c: Sh.Code, +k: U32, +i: U32, +m: Mm.Buffers, +run: U32, +left: U32, +pc: U32, +next: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +l: U32, +h: U32,
-  e: {U32.and(Right(code, 8n), 3) == Mode.number(o) : U32}, g: Arg(o, pa, pe, pc, fp, m, l, h), go: @+u2: U32 -> @+w2: U32 -> P(R.Run(c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, l, h, yl, yh, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m))) ->
+  e: {U32.and(Right(code, 8n), 3) == Mode.number(o) : U32}, g: Arg(o, two, pa, pe, pc, fp, m, l, h), go: @+u2: U32 -> @+w2: U32 -> P(R.Run(c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, l, h, yl, yh, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m))) ->
   P(R.Run(Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 8), Ma.PA(), Ma.XL(), Ma.XHi(), c), k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m)):
   match o:
     case Mode.local{}:
@@ -97,7 +97,7 @@ def load.y(-P: R.End() -> Data, +b: U32, +k: U32, +i: U32, +m: Mm.Buffers, +run:
     R.set(P, Ma.YHi(), Sh.Exp.at{b, Ma.Add(Ma.V(Ma.U()), Ma.K(1))}, Ma.End(), k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, l, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m, h, q, go))
 
 def y(-P: R.End() -> Data, o: Mode, +c: Sh.Code, +k: U32, +i: U32, +m: Mm.Buffers, +run: U32, +left: U32, +pc: U32, +next: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +l: U32, +h: U32,
-  e: {U32.and(Right(code, 10n), 3) == Mode.number(o) : U32}, g: Arg(o, pb, pe, pc, fp, m, l, h), go: @+u2: U32 -> @+w2: U32 -> P(R.Run(c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, l, h, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m))) ->
+  e: {U32.and(Right(code, 10n), 3) == Mode.number(o) : U32}, g: Arg(o, two, pb, pe, pc, fp, m, l, h), go: @+u2: U32 -> @+w2: U32 -> P(R.Run(c, k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, l, h, rl, rh, many, to, ok, u2, w2, fs, fe, fm], m))) ->
   P(R.Run(Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 10), Ma.PB(), Ma.YL(), Ma.YHi(), c), k, i, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m)):
   match o:
     case Mode.local{}:

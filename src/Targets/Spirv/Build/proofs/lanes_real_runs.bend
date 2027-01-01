@@ -12,7 +12,6 @@ import ../../Model/impl.bend as Sv
 import ../../Link/proofs/boot_line.bend as Ln
 import ../../Link/proofs/rel.bend as Re
 import ../../Machine/proofs/host/model.bend as Md
-import ../impl.bend as Bui
 import ./lanes_linked.bend as Lk
 import ./lanes_loaded.bend as Ld
 import ./lanes_compiled.bend as Lc
@@ -26,7 +25,7 @@ def Runs(+n: Nat, +ds: List<&2, Bk.Def>, +nf: Nat, +rounds: List<&2, Sv.Spirv.Ro
 def runs.of(+n: Nat, +ds: List<&2, Bk.Def>, +small: Lc.Small(ds), +nf: Nat, +rounds: List<&2, Sv.Spirv.Round>, +grows: Ln.Grants(), +i: Re.Bs(), +qs: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool},
   t: Rb.Taken(ds, Bd.Known.of(~Tune.limits(), n, ds))) -> Runs(n, ds, nf, rounds, grows, i, qs, most):
   (_, (+code, +e)) = t
-  +c = {(Bui.Locals.few(), e) : Lk.Coded(Ld.Got(n, ds), True{}, code)}
+  +c = {e : Lk.Coded(Ld.Got(n, ds), True{}, code)}
   (code, (c, Lc.whole(n, ds, small, code, nf, rounds, grows, i, qs, most, hm, c)))
 
 # FACT: for each input, each driver that allows fewer than 2^16 pages, and any number of rounds

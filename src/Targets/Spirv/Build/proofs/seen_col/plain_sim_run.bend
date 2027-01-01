@@ -30,4 +30,4 @@ def run.if(+own9: Gv9.Low, n: Nat, b: Bool, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
 
 def run.jump(+own9: Gv9.Low, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, a: {Gv9.State.exps(own9, s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}) ->
   {Gv9.Ins.run(own9, 1n+p, Nt.Ins.jump{f, es}, ls, s, fs) == Gc0.Fn.at(own9, p, f, ws, s, fs) : Nt.Res}:
-  Me0.res.words(Gv9.State.exps(own9, s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, f), Nv.Wds.length(ws)), b => Gv9.Ins.run(own9, p, b, ws, s, fs)), a)
+  Me0.res.words(Gv9.State.exps(own9, s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, f), Nv.Wds.length(ws)), b => Gv9.Ins.run(own9, p, b, ws, s, fs)), a)
