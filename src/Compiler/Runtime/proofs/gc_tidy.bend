@@ -4,7 +4,6 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
-import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -27,20 +26,17 @@ import ./arr_state.bend as As
 import ./arr_ops.bend as Ao
 import ./arr_heap.bend as Ah
 import ./arr_heal.bend as He
-import ./arr_copy.bend as Ac
-import ./gc_inv.bend as In
 import ./arr_mem.bend as Am
-import ./arr_marks.bend as Mk
-import ./arr_walk.bend as Wa
 import ./arr_sweep.bend as Sw
 import ./gc_kept.bend as Ke
 import ./gc_olds.bend as Gw
+import ./arr_copy.bend as Ac
+import ./gc_inv.bend as In
+import ./arr_marks.bend as Mk
+import ./arr_walk.bend as Wa
 
 # Words 0 and 4 of the memory of arrays
 # -------------------------------------
-
-def adr.at(+x: Nat) -> {Some{Nt.Wd.adr{x}} == Some{Nt.Wd.adr{x}} : Maybe<&2, Nt.Wd>}:
-  {==}
 
 def is.zero(w: Nt.Wd) -> Bool:
   match w:
@@ -144,10 +140,6 @@ def due(+f: Nt.Wd, +z: Nat, +some: Sp.Le(1n, z), +ds: List<&2, A.Blk>, +max: Nat
 def flat.eight(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, flat: A.Flat.is(f, ds, max)) -> Sp.Le(8n, A.Flat.end(f)):
   (_, (_, (_, (le, _)))) = flat
   K.le.trans(8n, A.Dir.end(ds), A.Flat.end(f), Am.end.low(ds), le)
-
-def flat.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, flat: A.Flat.is(f, ds, max)) -> Sp.Le(A.Dir.end(ds), Nat.mul(max, Nt.Page.words())):
-  (_, (_, (_, (le, (_, pm))))) = flat
-  K.le.trans(A.Dir.end(ds), A.Flat.end(f), Nat.mul(max, Nt.Page.words()), le, L.le.mul(Nt.Flat.pages(f), max, Nt.Page.words(), pm))
 
 # The law
 # -------

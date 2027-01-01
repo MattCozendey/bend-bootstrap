@@ -4,7 +4,6 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
-import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -14,14 +13,14 @@ import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
 import ./arr_spec.bend as A
 import ./arr_marks.bend as Mk
-import ./arr_walk.bend as Wa
-import ./arr_sweep.bend as Sw
 import ./gc_kept.bend as Ke
 import ./arr_heal.bend as He
 import ./arr_half.bend as Afh
 import ./arr_state.bend as As
 import ./gc_inv.bend as In
 import ./gc_fits.bend as Ft
+import ./arr_walk.bend as Wa
+import ./arr_sweep.bend as Sw
 import ./arr_ops.bend as Ao
 
 # Words
@@ -306,10 +305,6 @@ def within.has(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +n: Nat, w: W
 # Trees
 # -----
 
-def sum.eq(+a: Nat, +b: Nat, +c: Nat, +e: Nat, +p: {a == b : Nat}, +q: {c == e : Nat}) -> {Nat.add(a, c) == Nat.add(b, e) : Nat}:
-  %Equal.sym(Nat, a, b, p) : {Nat.add(_, c) == Nat.add(b, e) : Nat}
-  Equal.cong(Nat, Nat, x => Nat.add(b, x), c, e, q)
-
 def sims.count(xs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, h: Ke.Sims(xs, ys, ds, es)) -> {Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}:
   match xs ys h:
     case Sp.Tree.con{+x, +rest} Sp.Tree.con{+y, +more} Tuple{_, g}:
@@ -344,42 +339,6 @@ def sims.count(xs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.B
       Empty.absurd({Sp.Tree.count(Sp.Tree.cell{u, e, js}) == Sp.Tree.count(Sp.Tree.con{x, rest}) : Nat}, h0)
     case Sp.Tree.con{+x, +rest} Sp.Tree.nil{} h0:
       Empty.absurd({Sp.Tree.count(Sp.Tree.nil{}) == Sp.Tree.count(Sp.Tree.con{x, rest}) : Nat}, h0)
-
-def sims.words(xs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, h: Ke.Sims(xs, ys, ds, es)) -> {Sp.Tree.words(ys) == Sp.Tree.words(xs) : Nat}:
-  match xs ys h:
-    case Sp.Tree.leaf{_} Sp.Tree.leaf{_} _:
-      {==}
-    case Sp.Tree.nil{} Sp.Tree.nil{} _:
-      {==}
-    case Sp.Tree.con{+x, +rest} Sp.Tree.con{+y, +more} Tuple{a, b}:
-      sum.eq(Sp.Tree.words(y), Sp.Tree.words(x), Sp.Tree.words(more), Sp.Tree.words(rest), sims.words(x, y, ds, es, a), sims.words(rest, more, ds, es, b))
-    case Sp.Tree.cell{_, _, +ks} Sp.Tree.cell{_, _, +js} Tuple{_, Tuple{_, g0}}:
-      +g = {g0 : Ke.Sims(ks, js, ds, es)}
-      sum.eq(Sp.Tree.count(js), Sp.Tree.count(ks), Sp.Tree.words(js), Sp.Tree.words(ks), sims.count(ks, js, ds, es, g), sims.words(ks, js, ds, es, g))
-    case Sp.Tree.leaf{+v} Sp.Tree.cell{+u, +e, +js} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.cell{u, e, js}) == Sp.Tree.words(Sp.Tree.leaf{v}) : Nat}, h0)
-    case Sp.Tree.leaf{+v} Sp.Tree.nil{} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.nil{}) == Sp.Tree.words(Sp.Tree.leaf{v}) : Nat}, h0)
-    case Sp.Tree.leaf{+v} Sp.Tree.con{+y, +more} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.con{y, more}) == Sp.Tree.words(Sp.Tree.leaf{v}) : Nat}, h0)
-    case Sp.Tree.cell{+t, +d, +ks} Sp.Tree.leaf{+w} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.leaf{w}) == Sp.Tree.words(Sp.Tree.cell{t, d, ks}) : Nat}, h0)
-    case Sp.Tree.cell{+t, +d, +ks} Sp.Tree.nil{} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.nil{}) == Sp.Tree.words(Sp.Tree.cell{t, d, ks}) : Nat}, h0)
-    case Sp.Tree.cell{+t, +d, +ks} Sp.Tree.con{+y, +more} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.con{y, more}) == Sp.Tree.words(Sp.Tree.cell{t, d, ks}) : Nat}, h0)
-    case Sp.Tree.nil{} Sp.Tree.leaf{+w} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.leaf{w}) == Sp.Tree.words(Sp.Tree.nil{}) : Nat}, h0)
-    case Sp.Tree.nil{} Sp.Tree.cell{+u, +e, +js} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.cell{u, e, js}) == Sp.Tree.words(Sp.Tree.nil{}) : Nat}, h0)
-    case Sp.Tree.nil{} Sp.Tree.con{+y, +more} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.con{y, more}) == Sp.Tree.words(Sp.Tree.nil{}) : Nat}, h0)
-    case Sp.Tree.con{+x, +rest} Sp.Tree.leaf{+w} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.leaf{w}) == Sp.Tree.words(Sp.Tree.con{x, rest}) : Nat}, h0)
-    case Sp.Tree.con{+x, +rest} Sp.Tree.cell{+u, +e, +js} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.cell{u, e, js}) == Sp.Tree.words(Sp.Tree.con{x, rest}) : Nat}, h0)
-    case Sp.Tree.con{+x, +rest} Sp.Tree.nil{} h0:
-      Empty.absurd({Sp.Tree.words(Sp.Tree.nil{}) == Sp.Tree.words(Sp.Tree.con{x, rest}) : Nat}, h0)
 
 # the bottom frame has no arrays
 def leaves.same(xs: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +m: List<&2, Nt.Wd>, +a: Nat, h: Sp.Holds.leaves(xs, m, a)) -> Ke.Sims(xs, xs, ds, es):

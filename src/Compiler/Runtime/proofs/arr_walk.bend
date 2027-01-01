@@ -4,7 +4,6 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
-import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
@@ -13,7 +12,6 @@ import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
-import ./gc_steps.bend as Ss
 import ./arr_spec.bend as A
 import ./arr_mem.bend as Am
 import ./arr_ops.bend as Ao
@@ -22,11 +20,12 @@ import ./arr_take.bend as Ak
 import ./arr_bare.bend as Ab
 import ./arr_push.bend as Au
 import ./arr_fill.bend as Af
-import ./arr_get.bend as Ag
 import ./arr_look.bend as Al
 import ./arr_gap.bend as Agp
 import ./arr_marks.bend as Mk
 import ./arr_live.bend as Li
+import ./gc_steps.bend as Ss
+import ./arr_get.bend as Ag
 
 # What stays
 # ----------
@@ -51,15 +50,6 @@ def Keep(ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +e: Na
     case Con{+x, +rest}:
       +b = A.Dir.end(rest)
       Sp.And(Sp.Alt(Dead(ws, e, b, x), A.Dir.has(es, b, Ab.Bare(x))), Keep(rest, es, ws, e))
-
-def keep.con(ds: List<&2, A.Blk>, +z: A.Blk, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +e: Nat, h: Keep(ds, es, ws, e)) -> Keep(ds, Con{z, es}, ws, e):
-  match ds h:
-    case Nil{} _:
-      Unit{}
-    case Con{+x, +rest} Tuple{Inl{d}, more}:
-      (Inl{d}, keep.con(rest, z, es, ws, e, more))
-    case Con{+x, +rest} Tuple{Inr{k}, more}:
-      (Inr{Inr{k}}, keep.con(rest, z, es, ws, e, more))
 
 # One block
 # ---------

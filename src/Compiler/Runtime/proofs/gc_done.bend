@@ -4,17 +4,16 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
-import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
-import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
 import ./gc_sim.bend as Sm
 import ./gc_words.bend as W
 import ./gc_marks.bend as Mk
 import ./gc_inv.bend as In
+import ./gc_mem.bend as M
 
 # Cells of two lists
 # ------------------
@@ -27,13 +26,6 @@ def has.left(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, h:
       Inl{e}
     case Con{Sp.Spot{_, _}, +rest} Inr{t}:
       Inr{has.left(rest, ps, a, k, t)}
-
-def fit.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +mid: Nat, +base: Nat, +hi: Nat, h: Sp.Spots.fit(ks, base, hi), +g: Sp.Spots.fit(ps, lo, mid), +le: Sp.Le(mid, base)) -> Sp.Spots.fit(Kp.app(ks, ps), lo, hi):
-  match ks h:
-    case Nil{} e:
-      Wr.fit.up(ps, lo, mid, hi, g, K.le.trans(mid, base, hi, le, e))
-    case Con{Sp.Spot{+a, +k}, +rest} Tuple{some, Tuple{e, f}}:
-      (some, (e, fit.app(rest, ps, lo, mid, base, a, f, g, le)))
 
 # Places
 # ------

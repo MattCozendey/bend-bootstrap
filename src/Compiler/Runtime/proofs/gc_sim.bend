@@ -15,11 +15,11 @@ import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_lin.bend as L
-import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
 import ./gc_held.bend as Hd
 import ./gc_ops.bend as O
+import ./gc_mem.bend as M
 
 # Cells that stay
 # ---------------
@@ -158,9 +158,6 @@ def same.flag(-t: Nt.Cell, -d: Bool, -a: Nat, -o: Bool, -u: Nt.Cell, -e: Bool, -
 
 def same.adr(-t: Nt.Cell, -d: Bool, -a: Nat, -o: Bool, -u: Nt.Cell, -e: Bool, -b: Nat, -p: Bool, h: {Nt.Wd.ptr{t, d, a, o} == Nt.Wd.ptr{u, e, b, p} : Nt.Wd}) -> {a == b : Nat}:
   Equal.cong(Nt.Wd, Nat, w => ptr.adr(w), Nt.Wd.ptr{t, d, a, o}, Nt.Wd.ptr{u, e, b, p}, h)
-
-def same.u(-t: Nt.Cell, -d: Bool, -a: Nat, -o: Bool, -u: Nt.Cell, -e: Bool, -b: Nat, -p: Bool, h: {Nt.Wd.ptr{t, d, a, o} == Nt.Wd.ptr{u, e, b, p} : Nt.Wd}) -> {o == p : Bool}:
-  Equal.cong(Nt.Wd, Bool, w => Nt.Wd.u(w), Nt.Wd.ptr{t, d, a, o}, Nt.Wd.ptr{u, e, b, p}, h)
 
 def same.fwd(-a: Nat, -b: Nat, h: {Nt.Wd.fwd{a} == Nt.Wd.fwd{b} : Nt.Wd}) -> {a == b : Nat}:
   Equal.cong(Nt.Wd, Nat, w => ptr.adr(w), Nt.Wd.fwd{a}, Nt.Wd.fwd{b}, h)

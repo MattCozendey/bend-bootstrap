@@ -164,16 +164,6 @@ def pick.zero(b: Bool, +k: Nat) -> Sp.Le(Bool.pick(Nat, b, 0n, k), k):
     case False{}:
       K.le.refl(k)
 
-def left.le(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +m: List<&2, Nt.Wd>, fits: Sp.Spots.fit(ps, lo, hi)) -> Sp.Le(Nat.add(Left(ps, m), lo), hi):
-  match ps fits:
-    case Nil{} e:
-      e
-    case Con{Sp.Spot{+a, +k}, +rest} Tuple{_, Tuple{e, f}}:
-      +x = Bool.pick(Nat, Hd.Wd.is_fwd(Nt.Mem.get(m, a)), 0n, k)
-      +z = Left(rest, m)
-      L.lin([x, z, lo, k, a, hi], L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{5n}, [L.F{L.V{0n}, L.V{3n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{4n}}, L.F{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}],
-        (pick.zero(Hd.Wd.is_fwd(Nt.Mem.get(m, a)), k), (left.le(rest, lo, a, m, f), (e, Unit{}))), {==})
-
 def pick.eq(-w: Nt.Wd, -v: Nt.Wd, +k: Nat, e: {w == v : Nt.Wd}) -> {Bool.pick(Nat, Hd.Wd.is_fwd(w), 0n, k) == Bool.pick(Nat, Hd.Wd.is_fwd(v), 0n, k) : Nat}:
   %e : {Bool.pick(Nat, Hd.Wd.is_fwd(w), 0n, k) == Bool.pick(Nat, Hd.Wd.is_fwd(_), 0n, k) : Nat}
   {==}
