@@ -103,17 +103,17 @@ def Holds.of(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: 
   (b1, (+b2, +b3)) = b
   (holds(Lr.Nums{ps, ls, ms}, v, m, r, us, p, Md.Max(most), Nil{}, a, b1, w, d, e), (z, (s1, (s2, (one, regs.fit(r, us, b2, b3))))))
 
-def Quiet.of(+v: Mm.Buffers, +top: Nat, calm: N.Calm(v), r4: {Me.Read(v, 3, 4) == Some{Two(top)} : Maybe<&2, U32>}) -> Ls.Quiet(U32.from_nat(Nat.double(top)), v):
-  (c0, (c1, c5)) = calm
+def Quiet.of(+v: Mm.Buffers, +top: Nat, calm: N.Calm(v), c1: S.Control.is(v, 1, 0), r4: {Me.Read(v, 3, 4) == Some{Two(top)} : Maybe<&2, U32>}) -> Ls.Quiet(U32.from_nat(Nat.double(top)), v):
+  (c0, c5) = calm
   (c0, (c1, (c5, (%Equal.sym(U32, U32.from_nat(Nat.double(top)), Two(top), Nm.u32.from(Nat.double(top))) : {Me.Read(v, 3, 4) == Some{_} : Maybe<&2, U32>}; r4))))
 
-# LEMMA slice: what ../../Link/proofs/lane_start.bend asks, for the memory m, the registers r of Native with those of the lane behind them, and p pages
+# LEMMA slice: what ../../Link/proofs/lane_start.bend asks, for the memory m, the registers r of Native with those of the lane behind them, and p pages. c1: the model makes a step only when the word 1 is 0, and the state says nothing of that word
 def slice(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +ps: Pl.Places, +ls: Lb.Labels, +ms: Lr.Marks(), +qs: Md.Bytes(), +most: U32, +v: Mm.Buffers, +m: Words(), +r: Gc.Regs, +us: Words(), +p: Nat,
-  +sz: {W.Size(v, 0) == Some{Gr.U(Sc.Slice.size(Nat.double(top)))} : Maybe<&2, U32>}, +ft: {Nm.fits(Nu.n30(), Sc.Slice.size(Nat.double(top))) == True{} : Bool}, +r4: {Me.Read(v, 3, 4) == Some{Two(top)} : Maybe<&2, U32>}, +calm: N.Calm(v),
+  +sz: {W.Size(v, 0) == Some{Gr.U(Sc.Slice.size(Nat.double(top)))} : Maybe<&2, U32>}, +ft: {Nm.fits(Nu.n30(), Sc.Slice.size(Nat.double(top))) == True{} : Bool}, +r4: {Me.Read(v, 3, 4) == Some{Two(top)} : Maybe<&2, U32>}, +calm: N.Calm(v), c1: S.Control.is(v, 1, 0),
   a: St.Words(Gc.Regs.words(r), Lr.Nums{ps, ls, ms}, v, 0, 8n), b: Tu.Regs.fit(Bl.Where{Rg.Places{0n, 0n, 0n}, us, Nil{}, 0n, 0n, None{}}, Lr.Nums{ps, ls, ms}, v), w: St.Words(m, Lr.Nums{ps, ls, ms}, v, 1, 0n), d: St.Counts(Lr.Nums.has_host(Lr.Nums{ps, ls, ms}), v, 1, Nu.n16(), p),
   e: St.Arrays(Nt.Mem.get(m, Nt.Flat.at()), Lr.Nums{ps, ls, ms}, v), z: Ce.FlatZero(v, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at())))), s1: Gw.SizeBound(v, 1, most), s2: Gw.SizeBound(v, 2, most), one: Li.Le(1n, p)) ->
   Ls.Stands(Env.of(c, ds, top, ps, ls, ms, qs, most), I.St{m, Regs(r, us), p}, v):
-  ((sz, ft), (Quiet.of(v, top, calm, r4), Holds.of(c, ds, top, ps, ls, ms, qs, most, v, m, r, us, p, sz, ft, r4, calm, a, b, w, d, e, z, s1, s2, one)))
+  ((sz, ft), (Quiet.of(v, top, calm, c1, r4), Holds.of(c, ds, top, ps, ls, ms, qs, most, v, m, r, us, p, sz, ft, r4, calm, a, b, w, d, e, z, s1, s2, one)))
 
 # The program
 # -----------
@@ -174,13 +174,13 @@ def first(+c: Ss.Call, +ds: List<&2, Nat>, +top: Nat, +n: Lr.Nums, +ms: Lr.Marks
   +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +r: Gc.Regs, +lay: S.Lay, +us: Words(), +ws: Words(), +pages: Nat, +en: {n == Nums.of(n, ms) : Lr.Nums}, +pe: Ic.ProgEnv(src, ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), Marks(ms), v),
   h: N.Call.at(n, ms, top, 0n, c, w, S.Cpu{pc, fp, alt, sp, acc}, v, S.Cells{m, shown, notes, ls}, S.Space{start, lim, base, old, r, lay}),
   wb: Tu.Words.at(N.Prog{Nil{}, n, Rt.Layout{0, 0, 0, 0, 0, 0, 0, 0n}, top, 0n, ms}, S.Cpu{pc, fp, alt, sp, acc}, v, ws), rg: Tu.Regs.fit(Bl.Where{Rg.Places{0n, 0n, 0n}, us, Nil{}, 0n, 0n, None{}}, n, v), bf: Tu.Buffers.fit(0n, Nat.double(top), v, m),
-  +host: {Lr.Marks.has_host(ms) == True{} : Bool}, d: St.Counts(True{}, v, 1, Nu.n16(), pages), s1: Gw.SizeBound(v, 1, most), s2: Gw.SizeBound(v, 2, most), one: Li.Le(1n, pages)) ->
+  w1: S.Control.is(v, 1, 0), +host: {Lr.Marks.has_host(ms) == True{} : Bool}, d: St.Counts(True{}, v, 1, Nu.n16(), pages), s1: Gw.SizeBound(v, 1, most), s2: Gw.SizeBound(v, 2, most), one: Li.Le(1n, pages)) ->
   Ready(src, ds, top, n, ms, qs, most, v, I.St{m, Regs(r, us), pages}, Ss.Call.fn(c), ws, S.Cpu{pc, fp, alt, sp, acc}):
   (_, (+at, (_, ((+e1, _), (+pl, (+e2, (_, (_, (mm, ((rr, _), (_, (((fl, _), _), (_, (+e3, (calm, _))))))))))))))) = h
   (+bank, ((+f1, +f2), wx)) = wb
   (b1, (b2, b3)) = rg
   ((sz, ft), (r4, (z0, _))) = bf
-  (slice(src, ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), Marks(ms), qs, most, v, m, r, us, pages, sz, ft, r4, calm,
+  (slice(src, ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), Marks(ms), qs, most, v, m, r, us, pages, sz, ft, r4, calm, w1,
       words.link(Gc.Regs.words(r), n, ms, v, 0, 8n, (%en : St.Words(Gc.Regs.words(r), _, v, 0, 8n); rr)), (words.link(us, n, ms, v, 0, 16n, (%en : St.Words(us, _, v, 0, 16n); b1)), (b2, b3)), words.link(m, n, ms, v, 1, 0n, mm),
       (%Equal.sym(Bool, Lr.Marks.has_host(ms), True{}, host) : St.Counts(_, v, 1, Nu.n16(), pages); d), arrays.link(Nt.Mem.get(m, Nt.Flat.at()), n, ms, v, (%en : St.Arrays(Nt.Mem.get(m, Nt.Flat.at()), _, v); fl)), z0, s1, s2, one),
     (pe, (bank, (at, (words.link(ws, n, ms, v, 0, Fr.Fp(1n, top, bank), (%en : St.Words(ws, _, v, 0, Fr.Fp(1n, top, bank)); wx)), ((%en : Lr.Place.at(_, Ss.Call.fn(c), at); pl), cpu.of(pc, fp, alt, sp, acc, U32.inc(at), Gr.U(Fr.Fp(1n, top, bank)), Gr.U(Fr.Alt(1n, top, bank)), e2, f1, f2, e1, e3)))))))

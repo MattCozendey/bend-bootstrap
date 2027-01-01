@@ -65,7 +65,7 @@ def Turn(+j: Nat, +last: Bool, +g: N.Prog, +l: Nat, +n: Nat, +s: S.Space, +ks: S
 
 # the machine z1 and the buffers u1 of the walk are at the next call; t2: with the notes. p: where the call is, and what the turn was there
 def Came(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +a: Mt.Pose, +n: Nat, +s: S.Space, +m: Words(), +ks: Spots(), +ms: N.Halfs(), +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +t: Mm.Buffers, +v: Mm.Buffers, +ws: Bs.Vs(), +v2: Mm.Buffers, +z1: S.Cpu, +u1: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Hp.Ex(Nat, k => Hp.Ex(Mt.Pose, e => Mt.Next(1n+k, g, x, l, a, Ht.Thin(l, m, ks, s), e, z1, u1, hh))), Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(l, N.Prog.layout(g), Ht.Thin(l, m, ks, s), s, p), Gc.And(Ju.Said(Kr.Rule(n9, x, p), last, g, zh, w, z1, u1), Ai.Aimed(g, zh, w))))),
+  Gc.And(Gc.And(Hp.Ex(Nat, k => Hp.Ex(Mt.Pose, e => Mt.Next(1n+k, g, x, l, a, Ht.Thin(l, m, ks, s), e, z1, u1, hh))), Hp.Ex(Bl.Where, p => Gc.And(Bl.Where.is(l, N.Prog.layout(g), Ht.Thin(l, m, ks, s), s, p), Gc.And(Ju.Said(Kr.Rule(n9, x, p), last, g, zh, w, z1, u1), Ai.Aims(Ai.Top(g), zh, w))))),
     Gc.And(S.Vars.cpu(ws, z1), Hp.Ex(Bs.Vs(), vs => Hp.Ex(Mm.Buffers, t2 => Gc.And(Gc.And(Wt.Sees(l, N.Prog.layout(g), ks, ms, n, s, N.Prog.two(g), False{}, u1, t2, v2), {Me.Read(v2, 0, 0) == Me.Read(t2, 0, 0) : Mu()}), Wt.Same(t, v, Bs.Touched(vs, w), t2, v2))))))
 
 # z, v0: the lane at the call

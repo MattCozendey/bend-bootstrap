@@ -92,21 +92,28 @@ def before(+two: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +a: Nat, +e: Gc.And(Stays(
     case Tuple{+e1, Tuple{+e2, +e3}} Tuple{+p, Tuple{+q, Tuple{+c, Tuple{b1, Tuple{b2, Tuple{b3, b4}}}}}}:
       (p, (q, (c, (link(two, v, x, G.At.base(), p, e1, b1), (link(two, v, x, G.At.many(), q, e2, b2), (link(two, v, x, G.At.class(), c, e3, b3), b4))))))
 
-def clean(t: S.Space, t2: S.Space, +end: Nat, +next: Nt.Wd, h: Go.Same(t, t2)) -> {N.Space.clean(t2, end, next) == N.Space.clean(t, end, next) : S.Space}:
-  match t t2 h:
-    case S.Space{+start, +lim, +base, +old, _, _} S.Space{+start2, +lim2, +base2, +old2, _, _} Tuple{+a, Tuple{+b, Tuple{+c, +d}}}:
-      %Equal.sym(Nat, start2, start, a) : {N.Space.clean(S.Space{_, lim2, base2, old2, Zero(), S.Lay{Nil{}, Nil{}}}, end, next) == N.Space.clean(S.Space{start, lim, base, old, Zero(), S.Lay{Nil{}, Nil{}}}, end, next) : S.Space}
-      %Equal.sym(Nat, lim2, lim, b) : {N.Space.clean(S.Space{start, _, base2, old2, Zero(), S.Lay{Nil{}, Nil{}}}, end, next) == N.Space.clean(S.Space{start, lim, base, old, Zero(), S.Lay{Nil{}, Nil{}}}, end, next) : S.Space}
-      %Equal.sym(Nat, base2, base, c) : {N.Space.clean(S.Space{start, lim, _, old2, Zero(), S.Lay{Nil{}, Nil{}}}, end, next) == N.Space.clean(S.Space{start, lim, base, old, Zero(), S.Lay{Nil{}, Nil{}}}, end, next) : S.Space}
-      %Equal.sym(Nat, old2, old, d) : {N.Space.clean(S.Space{start, lim, base, _, Zero(), S.Lay{Nil{}, Nil{}}}, end, next) == N.Space.clean(S.Space{start, lim, base, old, Zero(), S.Lay{Nil{}, Nil{}}}, end, next) : S.Space}
-      {==}
+# the base of the space is the same
+def Based(t: S.Space, t2: S.Space) -> Data:
+  match t t2:
+    case S.Space{_, _, +base, _, _, _} S.Space{_, _, +base2, _, _, _}:
+      {base2 == base : Nat}
 
-def watch(t: S.Space, t2: S.Space, +i: Nat, h: Go.Same(t, t2)) -> {S.Space.watch(t2, i) == S.Space.watch(t, i) : Nat}:
+def based(t: S.Space, t2: S.Space, h: Go.Same(t, t2)) -> Based(t, t2):
   match t t2 h:
-    case S.Space{_, _, +base, _, _, _} S.Space{_, _, +base2, _, _, _} Tuple{_, Tuple{_, Tuple{+c, _}}}:
+    case S.Space{_, _, +base, _, _, _} S.Space{_, _, +base2, _, _, _} Tuple{_, Tuple{_, Tuple{c, _}}}:
+      c
+
+def clean(t: S.Space, t2: S.Space, p: S.Space, +next: Nt.Wd, h: Based(t, t2)) -> {N.Space.clean(t2, p, next) == N.Space.clean(t, p, next) : S.Space}:
+  match t t2 p h:
+    case S.Space{_, _, +base, _, _, _} S.Space{_, _, +base2, _, _, _} S.Space{+start, +lim, +bp, +old, Gc.Regs{_, _, _, _, _, _, +end, _}, _} +c:
+      Equal.cong(Nat, S.Space, b => N.Space.clean(S.Space{0n, 0n, b, 0n, Zero(), S.Lay{Nil{}, Nil{}}}, S.Space{start, lim, bp, old, Gc.Regs{0n, 0n, Nt.Wd.adr{0n}, Nt.Wd.adr{0n}, 0n, 0n, end, Nt.Wd.adr{0n}}, S.Lay{Nil{}, Nil{}}}, next), base2, base, c)
+
+def watch(t: S.Space, t2: S.Space, +i: Nat, h: Based(t, t2)) -> {S.Space.watch(t2, i) == S.Space.watch(t, i) : Nat}:
+  match t t2 h:
+    case S.Space{_, _, +base, _, _, _} S.Space{_, _, +base2, _, _, _} +c:
       Equal.cong(Nat, Nat, b => S.Space.watch(S.Space{0n, 0n, b, 0n, Zero(), S.Lay{Nil{}, Nil{}}}, i), base2, base, c)
 
-def view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +said: Re.Nats(), +id: Nat, +r: Nc.Beside, +fs: S.Frames(), +es: Es(), +t: S.Space, +t2: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +wo: No2.World(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1), +ab: Sc.Buffer.same(v, x, 2), +pg: Sc.Buffer.same(v, x, 3), +lk: Links(N.Prog.two(g), v, x), +sa: Go.Same(t, t2), +hi: Pk.Highs(t2, x),
+def view(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +said: Re.Nats(), +id: Nat, +r: Nc.Beside, +fs: S.Frames(), +es: Es(), +t: S.Space, +t2: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +wo: No2.World(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +ev: Sc.Buffer.same(v, u, 1), +ex: Sc.Buffer.same(x, w, 1), +ab: Sc.Buffer.same(v, x, 2), +pg: Sc.Buffer.same(v, x, 3), +lk: Links(N.Prog.two(g), v, x), +sa: Based(t, t2), +hi: Pk.Highs(t2, x),
   a: N.Root.parks(g, es, r, fs, id, said, S.Cells{m, shown, ns, ss}, t, v)) -> N.Root.parks(g, es, r, fs, id, said, S.Cells{k, shown2, ns2, ss2}, t2, x):
   match lk a:
     case Tuple{Tuple{+k1, Tuple{+k2, +k4}}, +k3} Tuple{+q, Tuple{+c, Tuple{+z, Tuple{+o, Tuple{+ks, Tuple{+rs2, Tuple{l1, Tuple{Tuple{l2, Tuple{+ak, Tuple{al, an}}}, Tuple{Tuple{+j, Tuple{pb, ar}}, Tuple{pk, Tuple{Tuple{n1, Tuple{n2, Tuple{n3, Tuple{n4, Tuple{+bw, hg}}}}}, Tuple{few, Tuple{Tuple{me, Tuple{s2, s3}}, Tuple{+en, Tuple{+nx, +ju}}}}}}}}}}}}}}}:

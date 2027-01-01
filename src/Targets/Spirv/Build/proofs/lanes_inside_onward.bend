@@ -95,7 +95,7 @@ def since.of(+j: Nat, +last: Bool, +l: Nat, +g: N.Prog, +x0: S.Cpu, +u0: Mm.Buff
   (+fv, (+cv, +tv)) = f
   ((+q, ma), +run) = t
   +tw = {Gr.U(N.Prog.two(g)) : U32}
-  Snc.more.may(j, False{}, last, l, g, tw, S.Cpu.vars(x0, tw), u0, z, w, hs, d, u, gs, full.vars(x0, tw), two.vars(x0, tw), r, q, h, may.back(N.Prog.two(g), vs, z, w, cv, ma), some(l, N.Prog.two(g), vs, z, w, ws, u, d, gs, fv, cv, tv, run, c, e, po))
+  Snc.more.within(j, False{}, last, l, g, tw, S.Cpu.vars(x0, tw), u0, z, w, hs, d, u, gs, full.vars(x0, tw), two.vars(x0, tw), r, q, h, may.back(N.Prog.two(g), vs, z, w, cv, ma), some(l, N.Prog.two(g), vs, z, w, ws, u, d, gs, fv, cv, tv, run, c, e, po))
 
 # What the lane knows of the walk
 # -------------------------------
