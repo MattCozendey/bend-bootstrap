@@ -35,7 +35,7 @@ def View(+epoch: U32) -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 0, Mm.Buffer{512, Jr.Words([Jr.Spot{431, epoch}, Jr.Spot{488, 8008}, Jr.Spot{489, 2}]), Tr.Tree.none{}})
 
 def owes(+t: N.Turn, +two: Nat) -> Gc.And(N.Echo.now(t, 0n, 8n, View(7), Bs(), [Gc.Spot{1000n, 6n}], Nil{}, [1000n]), {Me.Read(View(7), 0, 488) == Me.Read(Bs(), 0, 1000) : Maybe<&2, U32>}):
-  (Inr{(1000n, (2, (2, ({==}, ({==}, (Inl{{==}}, (Inl{({==}, {==})}, ({==}, Inr{Inl{{==}}}))))))))}, {==})
+  (Inr{(1000n, (2, (2, ({==}, ({==}, ((Inl{{==}}, {==}), (Inl{({==}, {==})}, ({==}, Inr{({==}, Inl{{==}})}))))))))}, {==})
 
 def link(l: Bool, i: Bool) -> {Pc.Link(Bs(), 8n, Bool.pick(Nat, l, 1n, 2n), Bool.pick(U32, i, 47, 104)) == Bool.pick(U32, i, 7, 8008) : U32}:
   match l i:

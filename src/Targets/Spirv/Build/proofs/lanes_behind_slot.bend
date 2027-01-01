@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Link/proofs/frames.bend as Fr
 import ../../Machine/group.bend as G
+import ../../../../Shared/proofs/numop.bend as Nq
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/floats/numbers.bend as Fn
 import ../../Machine/proofs/group.bend as Sl
@@ -37,6 +38,7 @@ import ./lanes_bulk_touches.bend as Bu
 import ./lanes_echo_touched.bend as En2
 import ./lanes_enter_places.bend as Ep
 import ./lanes_lane.bend as L
+import ./lanes_sprung.bend as Sp
 import ./lanes_lane_call.bend as Lc
 import ./lanes_links.bend as Ln
 import ./lanes_main.bend as M
@@ -233,9 +235,27 @@ def one.two(+two: Nat, +z: Me.St, +i: Nat, +y: U32, +hm: L.Var(z, Ma.Many.var(),
     case Inr{+e}:
       Inr{((%e : L.Var(z, Ma.Many.var(), _); hm), (%e : Gc.Le(Nat.add(Nat.double(U32.to_nat(_)), i), Sl.Slice.links(two)); l))}
 
-# LEMMA. z: behind the operation of the jump. Its value goes to the frame a, which is now that of the lane (To and Fp)
+def jumped.if(+x: U32, +n: U32, +e: {U32.is_eq(x, n) == True{} : Bool}, +f: {U32.is_lt(n, 6) == False{} : Bool}) -> {U32.is_lt(x, 6) == False{} : Bool}:
+  %Equal.sym(U32, x, n, Nq.eq.of(x, n, e)) : {U32.is_lt(_, 6) == False{} : Bool}
+  f
+
+# one of the three jumps is no test
+def springs.far(+c: U32, h: Sp.Springs(c)) -> {U32.is_lt(U32.and(c, 127), 6) == False{} : Bool}:
+  match h:
+    case Inl{+e}:
+      %Equal.sym(U32, c, 66, Nq.eq.of(c, 66, e)) : {U32.is_lt(U32.and(_, 127), 6) == False{} : Bool}
+      {==}
+    case Inr{Inl{+e}}:
+      jumped.if(U32.and(c, 127), 63, e, {==})
+    case Inr{Inr{+e}}:
+      jumped.if(U32.and(c, 127), 64, e, {==})
+
+def untested(+z: Me.St, +c: U32, +hc: L.Var(z, Ma.Code(), c), h: Sp.Springs(c)) -> Lc.Untested(z):
+  (c, (hc, springs.far(c, h)))
+
+# LEMMA. z: behind the operation of the jump, which is none of the tests. Its value goes to the frame a, which is now that of the lane (To and Fp)
 def slot(+two: Nat, +top: Nat, +bank: Bool, +z: Me.St, +a: U32, +b: U32, +y: U32, +f: U32, +e: {two == Nat.double(top) : Nat}, +sm: Sw.Small(two), +ea: {a == Gr.U(Fr.Fp(1n, top, bank)) : U32}, +ht: L.Var(z, Ma.To(), a), +hf: L.Var(z, Ma.Fp(), a), +hb: L.Var(z, Ma.PD(), b), +hy: L.Var(z, Ma.Many.var(), y), +hk: L.Var(z, G.KF(), f),
-  +h12: Gc.Alt({y == 1 : U32}, {y == 2 : U32}), g: Given(top, C.St.bs(z), f, b, y)) -> Lc.Slot(two, z):
+  +h12: Gc.Alt({y == 1 : U32}, {y == 2 : U32}), +jd: Lc.Untested(z), g: Given(top, C.St.bs(z), f, b, y)) -> Lc.Slot(two, z):
   match g:
     case Tuple{+n, Tuple{+r, Tuple{+l1, +l2}}}:
       +fn = Fr.Fp(1n, top, bank)
@@ -244,8 +264,8 @@ def slot(+two: Nat, +top: Nat, +bank: Bool, +z: Me.St, +a: U32, +b: U32, +y: U32
       +w2 = {K.p2.snd(Gc.Le(64n, fn), Gc.Le(Nat.add(top, fn), Ln.Halves(two)), w) : Gc.Le(Nat.add(top, fn), Ln.Halves(two))}
       +i = Nat.double(Nat.add(fn, U32.to_nat(b)))
       +en = {%Equal.sym(U32, a, Gr.U(fn), ea) : {U32.to_nat(_) == fn : Nat}; number(two, top, fn, sm, w2) : {U32.to_nat(a) == fn : Nat}}
-      (a, (b, (i, ((ht, hb), (spot(fn, a, b, ea), (low(fn, U32.to_nat(b), w1), (one.two(two, z, i, y, hy, links(two, Nat.add(Nat.double(U32.to_nat(y)), i), over(U32.to_nat(y), U32.to_nat(b), U32.to_nat(n), top, fn, Ln.Halves(two), l1, l2, w2)), h12),
-        (f, (a, (n, (y, ((hk, hf), ((r, hy), (%Equal.sym(Nat, U32.to_nat(a), fn, en) : Gc.Le(Nat.add(Nat.double(U32.to_nat(y)), i), Nat.double(Nat.add(_, U32.to_nat(n)))); twice(U32.to_nat(y), U32.to_nat(b), U32.to_nat(n), fn, l1)))))))))))))))
+      (jd, (a, (b, (i, ((ht, hb), (spot(fn, a, b, ea), (low(fn, U32.to_nat(b), w1), (one.two(two, z, i, y, hy, links(two, Nat.add(Nat.double(U32.to_nat(y)), i), over(U32.to_nat(y), U32.to_nat(b), U32.to_nat(n), top, fn, Ln.Halves(two), l1, l2, w2)), h12),
+        (f, (a, (n, (y, ((hk, hf), ((r, hy), (%Equal.sym(Nat, U32.to_nat(a), fn, en) : Gc.Le(Nat.add(Nat.double(U32.to_nat(y)), i), Nat.double(Nat.add(_, U32.to_nat(n)))); twice(U32.to_nat(y), U32.to_nat(b), U32.to_nat(n), fn, l1))))))))))))))))
 
 # A late value
 # ------------

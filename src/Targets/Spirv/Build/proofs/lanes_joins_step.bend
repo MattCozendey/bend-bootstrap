@@ -181,7 +181,7 @@ def rest.of(rule: Al.Rest.law(), +nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, 
   +ck = N.All.check(a)
   +sz = {Rr.size.keeps(Re.Zones(g, l, cs, Nil{}, ls, Nil{}), u, w, 1, kp, {==}) : {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}}
   +st = {step(g, ls, m, shown, notes, ss, l, s, s2, u, w, hl, ro, of, shift.same(g, q, l, ck, s, s2, sh), kp, lf, en, mf, h, f2, od, fw) : Re.Step(g, l, Nil{}, ls, Nil{}, cs, c2, u, w)}
-  rule(nr)(g)(q)(s0)(r)(e0)(wd)(l)(Nil{})(ls)(Nil{})(cs)(c2)(u)(w)(a)(w0)(mo)(p)(k)(c)(hw)(h0)(hr)(st)(mi)(ba)(ov)((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))))(Rr2.ids(a, cs, no))(Rr2.ids(a, c2, no))(To.new(g, Nil{}, cs, u, w, sz, re, Unit{}, Fz.fits.of(u, w, sz, mf)))(
+  rule(nr)(g)(q)(s0)(r)(e0)(wd)(l)(Nil{})(ls)(Nil{})(cs)(c2)(u)(w)(a)(w0)(mo)(p)(k)(c)(hw)(h0)(hr)(st)(mi)(ba)(ov)((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(Rr2.ids(a, cs, no))(Rr2.ids(a, c2, no))(To.new(g, Nil{}, cs, u, w, sz, re, Unit{}, Fz.fits.of(u, w, sz, mf)))(
     Inr{(Rs.pages.of(g, q, c2, u, mo, ck, memory(g, q, m, shown, notes, ss, l, s, s2, u, mo, ck, lay, of, sh, h, me)), grows.lane(l, g, q, m, shown, notes, ss, s, s2, ck, of, sh, hk))})(alone(l, g, r, m, shown, notes, ss, s2, u))(
       check(l, g, q, ls, m, shown, notes, ss, s, s2, u, w, mo, ck, lay, of, sh, h, st, mi, re, up, me))(body)(reads)
 
