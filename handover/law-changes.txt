@@ -495,3 +495,11 @@ X10 (program and proofs, no frozen law text named here)
   The contract of the host (src/Targets/Spirv/Model/impl.bend) says that after the status 7 the host writes only the word 4,
   so the word 5 needs no copy. Without this the host could read a wrong address after a question.
   Asks of Machine/proofs/wait.bend loses the word 3: the two runs agree on it after each dispatch.
+W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
+ W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
+    old  Goal (it works on, or it is done) or Backs (the first lane goes back to its place)
+    new  Goal, or Backs, or Resumes: a helper that said it leaves finds the result, and goes on with its task. The state is then the one in which the lane still leaves (the link 17 back at 4), and the lane knows that the result is there.
+         Resume.law, new and open: Resumes(h, x) -> Goes(h, x), the text of Back.law. lanes_lane_proof and lanes_stay_lane take it among their laws.
+    Why  Counterexample, by reading: the lane has 17 = 4, its last entry has the phase 5, and the record of this entry has a value. Leave.end writes 17 := 1 and nothing else. No clause of the state allows 17 = 1 with the phase 5: a task that runs has the phases 0, 1, 2 or 4, and a lane without a task has 17 = 0 or 4.
+         Before its next turn the lane is thus in no state of lanes_now.bend, and the old law asked for one. In that turn it makes the same jump again, and the entry goes away.
+    No dispatch ends between the two: the loop ends when the variable Run is 0, the pass that decides leaves Run 1, and only a turn (Group.turn, when Left is 0) puts 0 there, after its jump. Backs rests on the same fact.
