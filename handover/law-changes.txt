@@ -1333,6 +1333,13 @@ V8 Engine.is of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Given of Tur
     new  they end in Wy.Went: Wy.Moved, and Wy.Tasked when the lane works on. Link has this as its first side, so it also asks the tasks only of a lane that works on
     Why  The lane that goes back, or that takes its task up again, had that task parked or left, and no task that runs. Ki.Tasked says that the task of the lane ran before. So both laws were false.
     Counterexample  lanes_back_tasked.bend (8 defs, found).
+
+ Q9 Road.turn of src/Targets/Spirv/Build/proofs/lanes_boots.bend (what the one who uses a Road shows before each turn; proofs only): THE USER SHOWS ONE WORD MORE.
+    old  the word G.At.asks() of the first lane is 0
+    new  also its word G.At.ground() is 0
+    Why  Road.turn answers with a turn of the group (Turned). With a checkpoint (ground is not 0) the group does not stop at a question of the program: Asked of Machine/group.bend goes back to the checkpoint when the status is 5. Then no such turn exists, so no Road could be shown for a program that asks.
+    Counterexample  By reading, no closed term: control 0 and asks are 0, ground is not 0, and the next turn of the program is a host instruction with the status 5.
+    Who shows it  Root.quiet has the word as 0, and no turn of the first module writes it (Links.stay): Still and ground of lanes_boots_loop.bend carry it. lanes_boots_first.bend and lanes_call_law.bend are adapted.
 V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law and Road.law in the conclusion, and Arrived of lanes_meets.bend, so First.law there (J54, asked by joins): THE LAWS SAY MORE.
    old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
    new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
