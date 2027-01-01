@@ -6,20 +6,15 @@ import ../../../../Spirv/shared/shared/tree.bend as Tr
 import ../../../../Spirv/shared/shared/proofs/tree.bend as T
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../../Spirv/shared/lane.bend as Ln
-import ../impl.bend as Sh
 import ./tree.bend as Tt
 import ./meaning.bend as Me
 import ./lane.bend as L
 import ./steps.bend as Sp
 import ./facts.bend as F
-import ./env.bend as E
 import ./exp.bend as X
 
 # From one block to the next
 # ==========================
-
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # More steps are fine
 # -------------------
@@ -55,10 +50,6 @@ def Jump(+f: F.Fix, +to: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat) -> Ty
   @+vt: F.Vals() -> @+b: U32 -> @+e: Sx.Term -> @+vals: F.Vals() -> @+bs: Mm.Buffers -> @+left: Nat -> @+env: X.Env(X.Here{f, b, e, vs, vt, m}, Nil{}, Nil{}, vals, bs) ->
     @+le: L.Le(r, left) -> L.After(Ln.Stepped.on(Ln.Lane.goto(X.At(X.Here{f, b, e, vs, vt, m}, vals, Nil{}, left), F.Fix.c(f), to), bs),
       x => ds => L.Goes(r, F.Fix.c(f), F.Fix.t(f), x, ds), F.Fix.t(f))
-
-def then.le(+f: F.Fix, +t: Tt.Tail, +vs: List<&2, U32>, +m: Mm.Buffers, +a: Nat, +b: Nat, +h: L.Le(a, b), next: Then(f, t, vs, m, a)) -> Then(f, t, vs, m, b):
-  vt => q => vals => bs => left => env => le => goes.le(a, b, F.Fix.c(f), F.Fix.t(f), X.At(X.Here{f, q, Tt.Tail.end(t), vs, vt, m}, vals, Tt.Tail.code(t), left), bs, h,
-    next(vt)(q)(vals)(bs)(left)(env)(K.le.trans(a, b, left, h, le)))
 
 def jump.le(+f: F.Fix, +to: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +a: Nat, +b: Nat, +h: L.Le(a, b), next: Jump(f, to, vs, m, a)) -> Jump(f, to, vs, m, b):
   vt => q => e => vals => bs => left => env => le =>
