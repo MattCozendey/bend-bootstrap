@@ -15,6 +15,7 @@ import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_walk.bend as Wk
 import ../../Link/proofs/ruled_ins_walk.bend as Wr
+import ../../Link/proofs/ruled_ins.bend as Iq
 import ../../Link/proofs/ruled_ins_hop.bend as Hr
 import ../../Link/proofs/lane_ways.bend as Wa
 import ./lanes_state.bend as S
@@ -33,7 +34,7 @@ def Kept(+q: Ck.Rule, +n: Nat, +ev: I.Env, +st: I.St, +us: List<&2, Nt.Wd>, +c: 
 
 # the lane made the steps as since the start of f
 def Made.lane(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts()) -> Data:
-  Gc.And(Gc.And({I.Env.xs(ev) == Nil{} : Md.Bytes()}, Gc.And(Gc.And({Md.Plain(I.Env.most(ev)) == False{} : Bool}, {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}), {True{} == Lr.Nums.has_host(I.Env.n(ev)) : Bool})), Gc.And({Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>},
+  Gc.And(Gc.And(Gc.And({I.Env.xs(ev) == Nil{} : Md.Bytes()}, Iq.Runs(I.Env.fs(ev))), Gc.And(Gc.And({Md.Plain(I.Env.most(ev)) == False{} : Bool}, {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}), {True{} == Lr.Nums.has_host(I.Env.n(ev)) : Bool})), Gc.And({Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>},
     Gc.And(Wy.Begins(ev, st, f, us, z, v), Gc.And(Hp.Ex(S.Cpu, zh => Hp.Ex(Mm.Buffers, vh => Hp.Ex(N.Halfs(), hh => Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh)))), Sy.Hosted(as, False{}, 0n, Nat.double(I.Env.top(ev)), z, v)))))
 
 # and its run keeps a rule with marks
@@ -51,5 +52,5 @@ def way.of(+n: Nat, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: 
 # FACT way
 def way(all: Wy.Ways.law(), +n: Nat, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), m: Made(n, ev, st, f, us, c, z, v, as)) ->
   Sigma<&2, &1, List<&2, Bool>, oks => @+a: Wk.Aim -> Wa.Natural(a, n, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) -> Reaches(a, ev, z, v, as)>:
-  (((+hx, ((+hp, +hm), +ho)), (+e, (+b, ((+zh, (+vh, (+hh, +t))), +hs)))), (+q, (+mk, kept))) = m
-  way.of(n, ev, st, f, us, c, z, v, as, q, zh, vh, kept, all(0n)(False{})(ev)(st)(f)(us)(c)(z)(v)(n)(q)(Nil{})(as)(zh)(vh)(hh)(hx)(hp)(hm)(ho)(mk)(e)(b)(t)(hs)({==}))
+  ((((+hx, +hr), ((+hp, +hm), +ho)), (+e, (+b, ((+zh, (+vh, (+hh, +t))), +hs)))), (+q, (+mk, kept))) = m
+  way.of(n, ev, st, f, us, c, z, v, as, q, zh, vh, kept, all(0n)(False{})(ev)(st)(f)(us)(c)(z)(v)(n)(q)(Nil{})(as)(zh)(vh)(hh)(hx)(hp)(hm)(ho)(mk)(hr)(e)(b)(t)(hs)({==}))

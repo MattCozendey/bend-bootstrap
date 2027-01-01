@@ -7,6 +7,7 @@ import ../../../../Compiler/Native/proofs/hop.bend as Ho
 import ../../../../Compiler/Native/proofs/passes.bend as P
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../../../Compiler/Runtime/proofs/gc_funs.bend as Fu
 import ../../../../Compiler/Select/impl.bend as Sl
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/impl.bend as Ma
@@ -23,7 +24,10 @@ import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_hop.bend as H
 import ../../Link/proofs/ins_walk.bend as Wk
 import ../../Link/proofs/layout.bend as Ly
+import ../../Link/proofs/ruled_ins.bend as Iq
 import ../../Link/proofs/ruled_ins_hop.bend as Hr
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../Link/proofs/ruled_ins_walk.bend as Wr
 import ../../Link/proofs/lane_start.bend as Ls
 import ./lanes_state.bend as S
@@ -44,9 +48,9 @@ import ./lanes_says.bend as Sy
 def Fresh(+f: Nt.Fn, +two: Nat, +v: Mm.Buffers) -> Data:
   Gc.And({Ly.Fn.is_bulk(f) == False{} : Bool}, N.Scan.none(v, two))
 
-# the machine z with the slice v is before the first instruction of f, with the words us and the memory st
+# the machine z with the slice v is before the first instruction of f, with the words us and the memory st. Its buffers have whole pages (Starts of ./lanes_follow.bend)
 def Begins(+ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.And(Ls.Stands(ev, st, v), Gc.And(Fresh(f, Nat.double(I.Env.top(ev)), v), Gc.And(I.Env.pe(ev, v), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
+  Gc.And(Ls.Stands(ev, st, v), Gc.And(Fresh(f, Nat.double(I.Env.top(ev)), v), Gc.And(Gc.And(I.Env.pe(ev, v), Fo.Paged(Md.Has.host(I.Env.most(ev)), v)), Hp.Ex(Bool, bank => Hp.Ex(U32, at_f => Gc.And(St.Words(us, I.Env.n(ev), v, 0, Fr.Fp(1n, I.Env.top(ev), bank)), Gc.And(Lr.Place.at(I.Env.n(ev), f, at_f),
     {z == S.Cpu{U32.inc(at_f), Gr.U(Fr.Fp(1n, I.Env.top(ev), bank)), Gr.U(Fr.Alt(1n, I.Env.top(ev), bank)), 1, 4294967295} : S.Cpu})))))))
 
 # it is before the return of the word w, in some function
@@ -88,14 +92,21 @@ def Turns(as: Tr.Acts()) -> Nat:
     case Con{_, rest}:
       1n+Turns(rest)
 
-# At a mark the lane moves some cells in each turn, and the model of the link all of them in one step. So many turns are enough for each step: a mark has two numbers that go down one after the other (Less of ./lanes_bulk_fn.bend), and both are words
-def Marks() -> Nat:
-  +w = {U32.to_nat(4294967295) : Nat}
-  Nat.add(1n, Nat.mul(w, w))
+# A call of Rt.scan or Rt.slide is one step in the model of the link, and many turns of the lane. A mark has two numbers that go down one after the other (Less of ./lanes_bulk_fn.bend): the rounds that are left, and the words that are still to copy. Both are words. The lane makes a
+# round with the turns that move cells, or with the plain code of the function, which calls no mark: such a round is a run of fewer than Top() steps of Native
+def Top() -> Nat:
+  U32.to_nat(4294967295)
 
-# of a run of nf steps of Native, in turns
+def Marked.most(+fs: P.Fs()) -> Nat:
+  +w = Top()
+  Nat.mul(Nat.add(Iq.BoundPrev(0n, w, fs), w), w)
+
+# the turns of a run of nf steps of Native from one function to the next, when a marked call takes h turns at most; and the turns of the way, which comes to nf functions at most
+def Most.of(+h: Nat, +nf: Nat, +fs: P.Fs()) -> Nat:
+  Nat.mul(1n+nf, 2n+Iq.BoundPrev(h, 1n+nf, fs))
+
 def Most(+nf: Nat, +ev: I.Env) -> Nat:
-  Nat.mul(Marks(), I.FnBound(nf, I.Env.fs(ev)))
+  Most.of(Marked.most(I.Env.fs(ev)), nf, I.Env.fs(ev))
 
 # The first mark
 # --------------
@@ -292,10 +303,17 @@ def Aims.all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Wo
 def Marked(+q: Ck.Rule) -> Data:
   {Ck.Marked(q, Nt.Fn.rt{11n}) == True{} : Bool}
 
+# The premise Iq.Runs of the law: the program has the functions of the collector that a mark stands for (Rt.scan, and the words to which Rl.Slide.code goes) and those that they call. Without it another code may stand under these numbers. LEMMA: a program that has the functions of the
+# runtime of a lane has them
+def runs.of(+y: Rt.Layout, +fs: P.Fs(), +h: Gc.Funs.in(Rl.Runtime.funs(y), fs)) -> Iq.Runs(fs):
+  +ds = Rl.Runtime.funs(y)
+  ((Fu.find(ds, 9n, Rt.Fun.copy(), fs, h, {==}), (Fu.find(ds, 10n, Rt.Fun.move(), fs, h, {==}), Fu.find(ds, 103n, Rt.Fun.follow(), fs, h, {==}))),
+    (Fu.find(ds, 11n, Rt.Fun.scan(), fs, h, {==}), Fu.find(ds, 12n, Nt.Fun{Nt.Fn.rt{12n}, 2n, Rl.Slide.code()}, fs, h, {==})))
+
 # LAW, open. l: the lane; group: which module it goes on with; c: the code of f; nf: steps of Native. The lane made the steps as since the start of f. Then Native has some answers oks, the same for all aims: where its run under the rule q goes, there the lane is on the way as, or on one that
 # goes on from it. gs: the answers of the host that the walk had
 def Ways.law() -> Type:
   @+l: Nat -> @+group: Bool -> @+ev: I.Env -> @+st: I.St -> @+f: Nt.Fn -> @+us: Bl.Words() -> @+c: Nt.Ins -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+nf: Nat -> @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
-    {I.Env.xs(ev) == Nil{} : Md.Bytes()} -> {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Marked(q) -> {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>} ->
+    {I.Env.xs(ev) == Nil{} : Md.Bytes()} -> {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>} ->
       Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} ->
         Sigma<&2, &1, List<&2, Bool>, oks => Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ps, as, zh, vh, oks)>
