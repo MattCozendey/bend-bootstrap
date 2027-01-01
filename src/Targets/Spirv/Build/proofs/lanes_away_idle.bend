@@ -1,7 +1,7 @@
 # The pass of the first lane away, when it has no work
 # ====================================================
 #
-# Cases 1 and 2 of handover/away/table.txt: the links 17, 44 and 45 are 0. The lane gives no offer, and looks at the record its program waits for: the pass ends in Ae.Done, whole.
+# Cases 1 and 2 of handover/away/table.txt: the links 17, 44 and 45 are 0. The lane gives no offer, and looks at the record its program waits for: the pass ends as ./lanes_away_ends.bend says, whole.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -25,6 +25,9 @@ import ../../Machine/proofs/takes_text.bend as X
 import ../../Machine/proofs/work_start.bend as Ws
 import ../../Machine/proofs/writes.bend as W
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/lets.bend as L
+import ../../Machine/proofs/work_away.bend as Wa
+import ./lanes_away_ends.bend as En
 import ./lanes_away_front.bend as Af
 import ./lanes_away_half.bend as Ah
 import ./lanes_away_kept.bend as Ak
@@ -62,7 +65,7 @@ def reg(+bs: Mm.Buffers, +two: Nat, h: Hk.Long(two, bs)) -> Hp.Ex(U32, x => {Me.
 # -------------------
 
 def End(+two: Nat, +b: Bool, +pk: U32, +ws: Xs(), +cs: Mm.Buffers, +q: Bool, +us: Xs(), +id: Nat, +x: U32, +idle: U32, +solo: U32) -> Data:
-  Gc.And(Al.Look(two, cs, b, id, x, idle, solo, pk), Ar.Done(ws, cs, us, cs, two, b, q, pk, id, x, idle, solo))
+  Gc.And(Al.Look(two, cs, b, id, x, idle, solo, pk), Hp.Ex(Mm.Buffers, ds => En.Ends(ws, cs, L.Puts(Wa.Off(), us), cs, Ar.Half(two), id, b, x, Me.Bit(q), idle, solo, pk, ds)))
 
 # what there is at Work.start, and the pass ends from there
 def Idles(+two: Nat, +b: Bool, +pk: U32, +pc: U32, +k: Nat, +ea: U32, +rv: U32, +vs: Xs(), +bs: Mm.Buffers, +xs: Xs(), +ep: U32, +w: U32) -> Data:
@@ -73,7 +76,7 @@ def ends(+two: Nat, +b: Bool, +pk: U32, +pc: U32, +k: Nat, +ea: U32, +rv: U32, +
     h: Ah.Second(ws, cs, cs, f, two, b, pk, k, 0, ea, rv, q, fr, pc)) -> Hp.Ex(Xs(), us => Gc.And(Am.Ready(two, b, pk, k, 0, ea, rv, q, fr, pc, us), Hp.Ex(Nat, id => Hp.Ex(U32, x => Hp.Ex(U32, idle => Hp.Ex(U32, solo => End(two, b, pk, ws, cs, q, us, id, x, idle, solo))))))):
   match h:
     case Tuple{+us, Tuple{+run, Tuple{_, Tuple{_, +rd}}}}:
-      (us, (rd, (id, (x, (idle, (solo, (lk, Ar.rests(ws, cs, us, cs, two, b, pk, k, 0, ea, rv, q, fr, pc, 0, sa, id, x, idle, solo, sm, Ws.goes.of(ws, cs, us, cs, 0, run), {==}, {==}, pz, l17, rg, rd, lk))))))))
+      (us, (rd, (id, (x, (idle, (solo, (lk, En.ends(ws, cs, us, cs, two, b, pk, k, 0, ea, rv, q, fr, pc, 0, sa, id, x, idle, solo, sm, Ws.goes.of(ws, cs, us, cs, 0, run), {==}, {==}, pz, l17, rg, rd, lk))))))))
 
 def idles.at(+two: Nat, +b: Bool, +pk: U32, +pc: U32, +k: Nat, +ea: U32, +rv: U32, +vs: Xs(), +bs: Mm.Buffers, +xs: Xs(), +ep: U32, +w: U32, +e: Lo.End, +kk: Nat, +cs: Mm.Buffers, +q: Bool, +fr: U32, +ws: Xs(), +sm: Sw.Small(two), +pz: {U32.is_ne(pk, 0) == True{} : Bool}, +n64: As.Yes(Nat.is_le(List.length(&2, U32, xs), 64n)), +o: {As.Open(Gr.Nth(0n, xs)) == 0n : Nat}, +g: {X.Goes(xs, 0n, pk) == False{} : Bool}, +l17: S.Link.is(bs, two, 17, 0),
     +fo: Af.Front(two, b, pk, pc, k, 0n, ea, rv, vs, bs, xs, ep, w, e, kk, cs, q, fr, ws), h: Af.Front(two, b, pk, pc, k, 0n, ea, rv, vs, bs, xs, ep, w, e, kk, cs, q, fr, ws), rg: Hp.Ex(U32, x => {Me.Read(bs, 0, G.Reg.start()) == Some{x} : Maybe<&2, U32>}), l: Al.Looks(two, bs, b, pk)) -> Idles(two, b, pk, pc, k, ea, rv, vs, bs, xs, ep, w):
