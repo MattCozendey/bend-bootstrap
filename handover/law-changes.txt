@@ -502,6 +502,16 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Why  The places of a state (N.Spaces.order) say only that the frames end at or before the nursery. For a first lane that was stopped, the nursery starts behind its old words and the pieces of the helpers are in front of it. A helper may change these words, so the rule must not let the first lane read them.
     Who gives it: the proofs of the collector as before. Kin of low_seen.bend has the start of the nursery as one parameter more.
     Judged: kept_here with low_seen and wide_seen 2086, the 17 files of seen_col and seen_far that change 4604 and 6279, seen_law/lane_law with seen_law/up and lanes_block 13187, lanes_kept_rule with lanes_kept_next, lanes_road_law and lanes_meets 14331 found, 0 refused, 0 unknown.
+ J40 Vars.may of src/Targets/Spirv/Machine/proofs/host/rule.bend, the rule of the guarded steps, so Follow.law and the ruled lemmas of Link (proofs only, nothing in frozen/; the program did not change): ONE MORE CLAUSE, Counts.
+    old  a turn is at no mark with cells, leaves no cell half moved, and touches only the words of the memory that the rule allows
+    new  and Counts(vs, u): a turn that may read the answer (may_answer.bend) writes the word 34, how many pages the memory has, only when the word 38, how many pages the arrays have, is below 65536. Behind a question for the arrays
+         the word 38 is stale (65536), so there the word 34 is not written. may_counted.bend is that rule, and answers_counted.bend its lemmas, made by handover/tools/answers.py.
+    Why  The tail of Follow.law is false without it. Run: the model has 1 page of the memory and 34 = 1, the lane has 3 and 34 = 3 (others asked). The rest of the walk asks for a page of the arrays, and the host gives the
+         first one: the word 4 is 1. Code A then writes the word 4 to 34, as the rule allowed, and reads 34: the lane reads 1, so the model must take no page. Code B does not write, and reads 34: the lane reads 3, so the model must
+         take 2 pages. The number that the model takes is fixed before the run, so none fits both.
+    Who gives it: put.tells of Link/proofs/ruled_grow.bend (the program writes 34 behind a question for the memory, and 38 behind one for the arrays). FirstTurns of rule.bend asks for Tells now: the turn that begins the run in a
+         ruled Boot needs tells.word (38 is below 65536) or tells.counted (the turn does not write 34).
+    Judged: rule 1645, ruled_grow 3130, lanes_follow_any 2714, touch with ruled_ins_step and ruled_cells 7684 found, 0 refused, 0 unknown.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.

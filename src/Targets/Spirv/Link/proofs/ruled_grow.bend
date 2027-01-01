@@ -23,6 +23,7 @@ import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/rule.bend as Sure
 import ../../Machine/proofs/may.bend as My
 import ../../Machine/proofs/answers.bend as An
+import ../../Machine/proofs/answers_counted.bend as An2
 import ../../Machine/proofs/pages.bend as Pa
 import ../../Machine/proofs/arrays.bend as Aa
 import ../../Machine/proofs/may_pages.bend as Pg
@@ -52,6 +53,7 @@ import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/host/sure.bend as Sl0
 import ./ruled_ops.bend as Qo
 import ../../Machine/proofs/turn_memory.bend as Mt
+import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./grow.bend as Own
 
 # Generated from grow.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
@@ -545,6 +547,29 @@ def serve.grow.con(+ru: Qr.Rule, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32,
   serve.grow.con.split(ru, c, m, m5, ws, ts, k, pc, fp, alt, sp, two, acc, b, n, sz1, q2, io, most, hm,
     hb, hb0, hb3, eq2, nz, hk, ec, l, g5, one5, r5_5, r4_5, hkept, Hs.buf.split(Mm.Buffers.at(m5, b), sz1, hsz5))
 
+# Behind a question for pages of the memory the word 38 says how many the arrays have, and behind one for the arrays the word 34 is not written (Counts of ../../Machine/proofs/host/rule.bend)
+def arrays.small(w: Bool, +m: Mm.Buffers, +p: Nat, h: St.Counts(w, m, 2, Nms.n18(), p)) -> {U32.is_lt(Sv.Spirv.control(m, 38), 65536) == True{} : Bool}:
+  match w h:
+    case True{} Tuple{+q, Tuple{_, Tuple{+lq, Tuple{_, Tuple{_, Tuple{r38, _}}}}}}:
+      %Equal.sym(U32, Sv.Spirv.control(m, 38), U32.from_nat(q), Lo.control(m, 38, U32.from_nat(q), r38)) : {U32.is_lt(_, 65536) == True{} : Bool}
+      Own.page.small(q, lq)
+    case False{} Tuple{+q, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{r38, _}}}}}}:
+      %Equal.sym(U32, Sv.Spirv.control(m, 38), 0, Lo.control(m, 38, 0, r38)) : {U32.is_lt(_, 65536) == True{} : Bool}
+      {==}
+
+def mid.small(+n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, h: Own.Gb.Mid(False{}, n, top, ws, gs, pg, vs, cs, bank, m)) -> {U32.is_lt(Sv.Spirv.control(m, 38), 65536) == True{} : Bool}:
+  (_, (_, (_, ((_, c), _)))) = h
+  arrays.small(Re.Nums.has_host(n), m, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())), c)
+
+def put.tells(fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +zo: Ck.Rule, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: U32, +y1: U32, +y2: U32, +m1: Mm.Buffers, +m2: Mm.Buffers,
+  hp: W.Put(m1, 0, St.At(Own.Gb.qn(fl)), v, 0, m2), mid: Own.Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m1), ins: Mt.Ins.answer(two, zo, m1, pc, fp, 58, 0, Own.Gb.q(fl), v, 0, y1, y2)) -> Qr.Tells(two, pc, fp, alt, sp, acc, m1):
+  match fl hp mid ins:
+    case False{} _ mid0 _:
+      Qr.tells.word(two, pc, fp, alt, sp, acc, m1, mid.small(n, top, ws, gs, pg, vs, cs, bank, m1, mid0))
+    case True{} hp0 _ ins0:
+      Qr.tells.counted(two, pc, fp, alt, sp, acc, m1, False{}, U32.add(pc, 4), fp, alt, sp, acc, m2, An2.does_none(58, two, pc, fp, alt, sp, acc, 0, 19, v, 0, y1, y2, m1, False{}, U32.add(pc, 4), fp, alt, sp, acc, 19, v, 0, fp, m2,
+        Qr.ins.counted(two, m1, pc, fp, 58, 0, 19, v, 0, y1, y2, Qr.answer.plain(two, zo, m1, pc, fp, 58, 0, 19, v, 0, y1, y2, ins0)), An2.changes_set(two, pc, fp, alt, sp, acc, 0, 19, v, 0, y1, y2, m1, m2, hp0, {==}), ({==}, {==})))
+
 def step.host.grow.gen.put(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +q2: Nat, +z: U32, +t: Nat, +lv: U32, +y1: U32, +y2: U32,
@@ -558,7 +583,7 @@ def step.host.grow.gen.put(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two
   +hgs: St.Regs(gs), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +ht_hi: Li.Le(1n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
   hcalm1: Aw.Calm(m1, two),
-  mid1: Own.Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m1),
+  +mid1: Own.Gb.Mid(fl, n, top, ws, gs, pg, vs, cs, bank, m1),
   r5_1: Ov.Reads(m1, 0, 5, 0),
   hlt1: W.Holds(m1, 0, St.At(Nat.add(t, Fr.Fp(Fr.Depth(cs), top, bank))), lv, 0),
   hup: Aw.First(Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), m1, left, U32.add(pc, 4), U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Md.Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io)}),
@@ -574,7 +599,7 @@ def step.host.grow.gen.put(+ru: Qr.Rule, +fl: Bool, +n: Re.Nums, +top: Nat, +two
   +alt = U32.from_nat(Fr.Alt(sp, top, bank))
   +pc2 = U32.add(U32.add(pc, 4), 4)
   +at2 = Qr.going.first(ru, Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), left, two, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, m1, pc2, fp, alt, U32.from_nat(sp), acc, m2, b, ts, Sv.Spirv.rest(Maybe<&2, Nat>, Sp.grants(io)), Sp.inputs(io), Sp.replies(io), most, hup,
-    (Qr.fine.answer(ru, 58, two, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, 0, Own.Gb.q(fl), U32.from_nat(q2), 0, y1, y2, m1, ins, ({==}, {==})), An.does_none(58, two, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, 0, Own.Gb.q(fl), U32.from_nat(q2), 0, y1, y2, m1, False{}, pc2, fp, alt, U32.from_nat(sp), acc, Own.Gb.q(fl), U32.from_nat(q2), 0, fp, m2,
+    ((Qr.fine.answer(ru, 58, two, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, 0, Own.Gb.q(fl), U32.from_nat(q2), 0, y1, y2, m1, ins, ({==}, {==})), put.tells(fl, n, top, two, ws, gs, pg, vs, cs, bank, Qr.Rule.zo(ru), U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, U32.from_nat(q2), y1, y2, m1, m2, hp, mid1, ins)), An.does_none(58, two, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, 0, Own.Gb.q(fl), U32.from_nat(q2), 0, y1, y2, m1, False{}, pc2, fp, alt, U32.from_nat(sp), acc, Own.Gb.q(fl), U32.from_nat(q2), 0, fp, m2,
       Qr.answer.plain(two, Qr.Rule.zo(ru), m1, U32.add(pc, 4), fp, 58, 0, Own.Gb.q(fl), U32.from_nat(q2), 0, y1, y2, ins), Own.gb.ch.setq(fl, two, U32.add(pc, 4), fp, alt, U32.from_nat(sp), acc, U32.from_nat(q2), 0, y1, y2, m1, m2, hp, Own.gb.q.puts(two, fl)), ({==}, {==}))))
   +res = Own.gb.mid.setq(fl, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, q2, z, t, lv, m1, m2, hp, hsz1, hr, hgs, hvs, ht_hi, hsp, hcalm1, mid1, r5_1, hlt1)
   +hi2 = K.p2.fst(Sp.Inv5(n, top, two, Nt.State{ws, gs, pg, cap, ok}, vs, cs, bank, m2),
