@@ -40,7 +40,7 @@ type Free is Data:
 
 def Control.free(+i: U32, +links: Nat, +thirty: Bool, +eight: Bool, +waits: Bool) -> Bool:
   match i:
-    case 0: True{}
+    case 0: False{}
     case 1: True{}
     case 2: True{}
     case 3: True{}

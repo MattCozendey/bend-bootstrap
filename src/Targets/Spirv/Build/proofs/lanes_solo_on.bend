@@ -52,7 +52,7 @@ def runs(+ws: B.Vars(), +two: Nat, +y: S.Cpu, +i: U32, +n: Nat, +le: Gc.Le(U32.t
   match h:
     case Tuple{f, Tuple{cpu, Tuple{t, Inl{Tuple{+on, Tuple{run, left}}}}}}:
       Inl{(U32.sub(i, 1), ((f, (cpu, (t, (run, left)))), (%Tn.pred(i, on) : Gc.Le(_, n); le)))}
-    case Tuple{f, Tuple{cpu, Tuple{_, Inr{Tuple{_, off}}}}}:
+    case Tuple{f, Tuple{cpu, Tuple{_, Inr{off}}}}:
       Inr{((f, cpu), off)}
 
 # the turn ended in this dispatch, at the last call: the machine is there, with n passes of the loop l left. The same words stay as in Halted
@@ -94,7 +94,7 @@ def went.on(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(
       +i0 : {U32.is_lt(0, i) == True{} : Bool} = K.and.r(U32.is_eq(q, 0), U32.is_lt(0, i), on)
       lift(g, fx, s, m, vs, v, cs, ws, w, cs1, Tn.loop.step(m, vs, cs, ws, cs1, r, e1), Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b), wi, Tn.like.turn(vs, cs, ws, cs1, e1), t,
         go(U32.sub(i, 1))(ws)(y)(w)(cs1)((%Tn.pred(i, i0) : Gc.Le(_, m); le))((f, (cpu, (two, (run, left)))))(v1)((%q0 : S.Control.is(w, 0, _); st))(n))
-    case Tuple{f, Tuple{cpu, Tuple{_, Inr{Tuple{_, off}}}}}:
+    case Tuple{f, Tuple{cpu, Tuple{_, Inr{off}}}}:
       Inl{(ws, (y, (w, (cs1, (q, ((Equal.trans(Tn.Mst(), Tn.Loop(1n+m, vs, cs), Tn.Loop(m, ws, cs1), Some{Me.St{ws, cs1}}, Tn.loop.step(m, vs, cs, ws, cs1, r, e1), Tn.loop.stop(m, ws, cs1, off)),
         (cpu, ((st, pg), ((Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b), wi), (v1, t))))), n))))))}
 
