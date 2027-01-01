@@ -96,9 +96,9 @@ def ground(+n: Lr.Nums, +top: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +e: Sc.Buffer
 
 def call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss.Call, +k: Nt.Wd, x: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, cs: S.Cells, +s: S.Space, +e: Sc.Buffer.same(w, u, 0), +e2: Sc.Buffer.same(w, u, 2), +z: {W.Size(w, 1) == W.Size(u, 1) : Mu()}, wo: Lw.Words(S.Cells.mem(cs), n, ms, w, 1, 0n), h: N.Call.at(n, ms, top, 0n, c, k, x, u, cs, s)) -> N.Call.at(n, ms, top, 0n, c, k, x, w, cs, s):
   match x cs wo h:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} S.Cells{+m, +shown, _, _} wo Tuple{+bank, Tuple{+p, Tuple{+ws, Tuple{r, Tuple{pl, Tuple{ep, Tuple{wh, Tuple{ho, Tuple{_, Tuple{spc, Tuple{Tuple{ti, Tuple{hz, old}}, Tuple{ar, Tuple{fl, Tuple{ea, Tuple{+ca, Tuple{gr, ba}}}}}}}}}}}}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} S.Cells{+m, +shown, _, _} wo Tuple{+bank, Tuple{+p, Tuple{+ws, Tuple{r, Tuple{pl, Tuple{ep, Tuple{wh, Tuple{ho, Tuple{_, Tuple{spc, Tuple{Tuple{ti, Tuple{Tuple{hz, lo}, old}}, Tuple{ar, Tuple{fl, Tuple{ea, Tuple{+ca, Tuple{gr, ba}}}}}}}}}}}}}}}}:
       +o = {((ca, (calm(u, w, e, ca), Wa.read0(u, w, e, 1))), both(Mv.Long(two), 16n, w, u, back(u, w, e))) : Mv.Control(two, u, w)}
-      (bank, (p, (ws, (r, (pl, (ep, (Hz.words(ws, n, 0, Fr.Fp(1n, top, bank), u, w, e, wh), (ho, (wo, (Mv.space(two, n, u, w, s, o, spc), ((ti, (says(u, w, 57, 0, e, hz), Wa.has0(u, w, e, n, Nt.Wd.adr{N.Space.old(s)}, 28n, old))),
+      (bank, (p, (ws, (r, (pl, (ep, (Hz.words(ws, n, 0, Fr.Fp(1n, top, bank), u, w, e, wh), (ho, (wo, (Mv.space(two, n, u, w, s, o, spc), ((ti, ((says(u, w, 57, 0, e, hz), lo), Wa.has0(u, w, e, n, Nt.Wd.adr{N.Space.old(s)}, 28n, old))),
         (Hn.arrays(n, m, s, u, w, both(48n, 16n, u, w, e), e2, z, ar), (fl, (ea, (calm(u, w, e, ca), (ground(n, top, u, w, e, gr), ba))))))))))))))))
 
 # The pages

@@ -656,12 +656,30 @@ def Space.old(s: S.Space) -> Nat:
     case S.Space{_, _, _, old, _, _}:
       old
 
+# the words that a word with the high half 0 names
+def Words.low() -> Nat:
+  Nat.mul(U32.to_nat(65536), Nt.Page.words())
+
+# A helper turns no word with a high half that is not 0 into a register (../../Link/proofs/asked.bend), so its collections may not come near 4 GB: to and full get as much as its memory may hold, twice, and the slack.
+# This is so since the pages that are free behind the pieces are more than that (Spare.pages). The first lane has no such bound: its old space ends where the memory does
+def Space.low(s: S.Space) -> Data:
+  match s:
+    case S.Space{_, _, +base, _, Gc.Regs{_, _, +from, +to, _, _, +end, _}, _}:
+      Gc.And(Gc.And(Gc.Le(1n+Gc.Wd.place(from), Words.low()), Gc.Le(1n+Gc.Wd.place(to), Words.low())), Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Nat.add(end, Nat.sub(end, base))), Words.low()))
+
+def Helper.low(l: Nat, +s: S.Space) -> Data:
+  match l:
+    case 0n:
+      Unit
+    case 1n+_:
+      Space.low(s)
+
 def Call.at(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space) -> Data:
   match x cs:
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} S.Cells{+m, +shown, _, _}:
       Hp.Ex(Bool, bank => Hp.Ex(U32, at => Hp.Ex(List<&2, Nt.Wd>, ws => Gc.And(Gc.And({sp == 1 : U32}, Gc.And({fp == Gr.U(Fr.Fp(1n, top, bank)) : U32}, {alt == Gr.U(Fr.Alt(1n, top, bank)) : U32})),
         Gc.And(Lr.Place.at(n, Ss.Call.fn(c), at), Gc.And({pc == U32.inc(at) : U32},
-          Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(Gc.And({w == Call.word(c, ws) : Nt.Wd}, S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws)), Gc.And(Lw.Words(m, n, ms, v, 1, 0n), Gc.And(S.Space.at(n, v, s), Gc.And(Gc.And(S.Space.is_tight(s), Gc.And(Highs.zero(v), Ls.Has(n, Nt.Wd.adr{Space.old(s)}, v, 0, 28n))), Gc.And(S.Arrays.at(l, n, v, m, s), Gc.And(Ah.Flats(m, Pages.most()), Gc.And({acc == 4294967295 : U32}, Gc.And(Calm(v), Gc.And(Ground.frame(l, n, top, v), Bare(l, m)))))))))))))))))
+          Gc.And(Ls.Words(ws, n, v, 0, Fr.Fp(1n, top, bank)), Gc.And(Gc.And({w == Call.word(c, ws) : Nt.Wd}, S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws)), Gc.And(Lw.Words(m, n, ms, v, 1, 0n), Gc.And(S.Space.at(n, v, s), Gc.And(Gc.And(S.Space.is_tight(s), Gc.And(Gc.And(Highs.zero(v), Helper.low(l, s)), Ls.Has(n, Nt.Wd.adr{Space.old(s)}, v, 0, 28n))), Gc.And(S.Arrays.at(l, n, v, m, s), Gc.And(Ah.Flats(m, Pages.most()), Gc.And({acc == 4294967295 : U32}, Gc.And(Calm(v), Gc.And(Ground.frame(l, n, top, v), Bare(l, m)))))))))))))))))
 
 def Prog.calls(g: Prog, +l: Nat, +c: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space) -> Data:
   match g:

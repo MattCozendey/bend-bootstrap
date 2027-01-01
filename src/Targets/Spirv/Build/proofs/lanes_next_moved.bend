@@ -238,13 +238,13 @@ def holds.all(+m: H.Mem(), +k: H.Mem(), +y: S.Lay, +ks: H.Spots(), +shown: H.Spo
 
 def moved.of(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +c: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +q: Nat, +y: Rt.Layout, +s: S.Space, +ks: H.Spots(), +shown: H.Spots(), +notes: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +m1: H.Mem(), +m0: H.Mem(), +vs: List<&2, S.Put>, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers,
   +et: {two == Nat.double(top) : Nat}, +wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), top), +e: {Nt.Mem.get(Nm.Now(q, y, s, shown, notes, m1, m0, vs), Nt.Flat.at()) == Ga.Arr(Nt.Mem.get(m0, Nt.Flat.at())) : Nt.Wd}, kp: Nm.Kept(m0, Nm.Now(q, y, s, shown, notes, m1, m0, vs), S.Space.lay(s), ks, shown), wo: Lw.Words(Nm.Now(q, y, s, shown, notes, m1, m0, vs), n, ms, v, 1, 0n),
-  co: Gc.And(Control(two, u, v), Firsts(l, u, v)), pa: Parts(n, l, u, m0, s), h: N.Call.at(n, ms, top, l, c, w, x, u, S.Cells{m0, ks, ns, ss}, s)) -> N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{Nm.Now(q, y, s, shown, notes, m1, m0, vs), shown, notes, ss2}, s):
+  co: Gc.And(Control(two, u, v), Firsts(l, u, v)), pa: Parts(n, l, u, m0, s), +h: N.Call.at(n, ms, top, l, c, w, x, u, S.Cells{m0, ks, ns, ss}, s)) -> N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{Nm.Now(q, y, s, shown, notes, m1, m0, vs), shown, notes, ss2}, s):
   match kp co pa:
     case Tuple{_, +kk} Tuple{+o, f} Tuple{Tuple{sp, Tuple{ti, sd}}, Tuple{ar, Tuple{+fl, ba}}}:
       +k = Nm.Now(q, y, s, shown, notes, m1, m0, vs)
       +g = Nm.grows(m0, k, e, fl)
       Ca.move(n, ms, top, two, l, c, w, x, v, u, m0, k, ks, shown, ns, notes, ss, ss2, s, s, Slot(two), et, halves(two), {==}, wide, slots(Slot(two), two, u, v, K.le.refl(Slot(two)), o), sames(two, u, v, o), count(l, two, u, v, o),
-        ws => ho => holds.all(m0, k, S.Space.lay(s), ks, shown, Ss.Call.trees(c), ws, kk, g, ho), wo, space(two, n, u, v, s, o, sp), ti, arrays(l, two, n, u, v, m0, k, s, o, f, e, ar), Nm.flats.of(m0, k, N.Pages.most(), e, fl), bare(l, m0, k, e, ba), has(two, 20n, n, Nt.Wd.adr{N.Space.old(s)}, u, v, {==}, o, sd), h)
+        ws => ho => holds.all(m0, k, S.Space.lay(s), ks, shown, Ss.Call.trees(c), ws, kk, g, ho), wo, space(two, n, u, v, s, o, sp), ti, arrays(l, two, n, u, v, m0, k, s, o, f, e, ar), Nm.flats.of(m0, k, N.Pages.most(), e, fl), bare(l, m0, k, e, ba), has(two, 20n, n, Nt.Wd.adr{N.Space.old(s)}, u, v, {==}, o, sd), Ca.helped(n, ms, top, l, c, w, x, u, S.Cells{m0, ks, ns, ss}, s, h), h)
 
 def first(-A: Data, -B: Data, h: Gc.And(A, B)) -> A:
   (a, _) = h

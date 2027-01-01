@@ -1,0 +1,37 @@
+ENTERS: the gap list. STOPPED BEFORE THE END: number 41 is half judged, and the way `works` is not written.
+P = src/Targets/Spirv/Build/proofs
+
+NEW CLAUSES
+
+41. LAW   After.law of P/lanes_enter_decides.bend, and the collections of each helper.
+    TEXT  P/lanes_now.bend, new defs Words.low, Space.low, Helper.low; the clause Helper.low(l, s) stands in Call.at, beside Highs.zero(v).
+          For a helper: 1 + place(from) <= 2^29, 1 + place(to) <= 2^29, 1 + Slack + end + (end - base) <= 2^29 (words).
+    WHY   A helper turns no word with a high half that is not 0 into a register. It is in Call.at and not in Helper.far, because the law of a turn takes and gives Call.at.
+          The slack is in the bound because the major collection sets full to top + half + slack. base and not old, because old moves when a lane shows a tree.
+    TRUE  By the numbers, not by a proof: a piece of class 3 has 8 pages, the slack 8, and the spare pages of that class are 20 (Pieces.are).
+    MAKERS  The shows turns (lanes_shows_call, _join, _after, _lane, _top) and lanes_next_moved are repaired. enters must show it from Pieces.are: not done.
+    JUDGED 0 refused with the last text: lanes_shows_call, _join, _after, _top, _lane, lanes_next_moved, lanes_arrives_real, lanes_loads_proof, lanes_walks_start, lanes_x2_ask_call
+          (all but _lane and lanes_x2_ask_call were judged before the last merge of the base).
+    CHANGED, NOT JUDGED: lanes_real_offer, lanes_sure_real.
+    NOT LOOKED AT: lanes_home_real (line 207 and on), lanes_halt_enter_real, lanes_owner_real may need the new part. The sweep of the 586 files that reach Call.at did not end.
+    NO ENTRY in handover/law-changes.txt yet.
+    FOR WALKS: the slack of the layout of the program must be <= Slack(); no text says it now. base <= old is also needed, to go from base to old.
+
+TAKEN FROM THE LIST OF THE ROUND
+30. Needed.now in Others.now.far (the words 9 and 10 of a wanted record are 0): Gone.law needs it.
+
+AFTER.LAW OF enters
+It is written whole in P/lanes_enters_opens.bend (40 found, 0 refused) from four premises of P/lanes_enters_case.bend (19 found, 0 refused). Both judged before number 41 and before the last merge.
+All four are MINE and NOT PROVEN:
+  Ends.law    the run of the pass ends with the task taken or dropped
+  Board.law   taken: the board and the kinds after it
+  Rest.law    taken: what the other lanes have stays
+  Gone.law    dropped: the task is gone (needs number 30)
+When they hold, 1 law of mine closes. They were tried by extreme cases, by hand only; no gap of the state was found but 41 and 30.
+
+Way.at(works)
+NOT written whole. Its parts are proven: lanes_works_way, _task, _start, _board, _marks, _pass. It will take Room.law of P/lanes_room.bend. Its gaps are not known.
+
+REFUSED ON THE BASE TOO, NOT FROM 41
+  lanes_first: goes, and lanes_turns_whole: by.code (seen on the base before the last merge, not judged after it)
+  lanes_x2_ask_solo: goes was refused in my tree; not compared with the base

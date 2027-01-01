@@ -11,6 +11,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ssp
+import ../../Machine/group.bend as G
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/writes.bend as W
@@ -46,6 +47,7 @@ import ./lanes_shows_arrays.bend as Sa
 import ./lanes_shows_words.bend as Sw
 import ./lanes_shows_holds.bend as Sh
 import ./lanes_shows_after.bend as Af
+import ./lanes_shows_call.bend as Cal
 
 # the registers that a state speaks of, one by one
 def same(+u: Mm.Buffers, +v: Mm.Buffers, h: Sw.Sames(Sw.Regs(), u, v)) -> K.P2(K.P2(Sw.Same(u, v, 33), K.P2(Sw.Same(u, v, 34), Sw.Same(u, v, 35))), K.P2(K.P2(Sw.Same(u, v, 36), Sw.Same(u, v, 37)), K.P2(Sw.Same(u, v, 38), Sw.Same(u, v, 39)))):
@@ -138,7 +140,7 @@ def owner(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
   +r32 = Sp.count(es, b, q, g, t, mb, b3, b0, Gr.U(lk), cs, bs, Ra.Halves(qq), hp, lr, tp, Mn.W(pu), pu, Gr.U(pa), st, lm, np, nb, nu, K.p2.fst({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(0, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(o), S.Bytes(Mn.W(pu)), nd, Gr.U(pa), nb) == q : Bool}, Af.in.room(b, q, g, t, mb, b3, b0, 0, nd, sh, e, lr, tp, Mn.W(pu), Gr.U(pa), st, lm, nb, an)), by, sl, tu, far,
     Re.regs(n, cs, bs, hp, lr, old, fr, to, tp, full, Mn.W(pu), next, st, lm, base, y, Gr.U(pu), Gr.U(pa), th, h32, h34, sa))
   +sm = same(u, v, Sw.lows(Sw.Regs(), es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, Ra.Halves(qq), by, sl, th, tu, Sw.regs.low()))
-  Af.shows(es, b, q, g, t, mb, b3, b0, lk, cs, bs, qq, ba, j, n, ms, top, two, 0n, c, w, x, m, shown, notes, notes2, ss, ss2, hp, lr, old, fr, to, tp, full, Mn.W(pu), next, st, lm, base, y, pu, Gr.U(pa), 0, nd, sh, np, nb, fq, pg, pl, sl, th, k, by, ct, ps, et, ej, el, j2, wide, a4, f, keeps, nu, qu, ne, nr, a6, nl, inn, le, far, h32, h34, rm, an, Unit{}, counted(b, q, g, n, u, v, m, Ra.All.mem(es, hp, ba, m, m), Sp.Tn(b, q, e, tp, np), e, st, lm, tp, base, np, next, pu, pa, Sh.flat(es, hp, ba, m, a4), e2, sm, Pg.used(q, g, b, 0, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), e, tp, S.Bytes(Mn.W(pu)), nd, pa, pu, nb, np, nu, no, hpa, hup, {==}, hq), hpa, Equal.trans(Maybe<&2, U32>, W.Size(u, 1), W.Size(bs, 1), Some{U32.mul(U32.from_nat(pa), 16384)}, St.after.size(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs, 1, tu), sz), r32, z33, h34, z35, af), h)
+  Af.shows(es, b, q, g, t, mb, b3, b0, lk, cs, bs, qq, ba, j, n, ms, top, two, 0n, c, w, x, m, shown, notes, notes2, ss, ss2, hp, lr, old, fr, to, tp, full, Mn.W(pu), next, st, lm, base, y, pu, Gr.U(pa), 0, nd, sh, np, nb, fq, pg, pl, sl, th, k, by, ct, ps, et, ej, el, j2, wide, a4, f, keeps, nu, qu, ne, nr, a6, nl, inn, le, far, h32, h34, rm, an, Unit{}, counted(b, q, g, n, u, v, m, Ra.All.mem(es, hp, ba, m, m), Sp.Tn(b, q, e, tp, np), e, st, lm, tp, base, np, next, pu, pa, Sh.flat(es, hp, ba, m, a4), e2, sm, Pg.used(q, g, b, 0, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), e, tp, S.Bytes(Mn.W(pu)), nd, pa, pu, nb, np, nu, no, hpa, hup, {==}, hq), hpa, Equal.trans(Maybe<&2, U32>, W.Size(u, 1), W.Size(bs, 1), Some{U32.mul(U32.from_nat(pa), 16384)}, St.after.size(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs, 1, tu), sz), r32, z33, h34, z35, af), Unit{}, h)
 
 # a count of no page
 def zero(c: Bool, +u: Mm.Buffers, +v: Mm.Buffers, +x: Nat, e: {c == False{} : Bool}, h: S.Control.is(u, 32, Gr.U(Ss.At(c, x, 0n))), z: S.Control.is(v, 32, 0)) -> Sw.Same(u, v, 32):
@@ -159,6 +161,33 @@ def helped(+i: Nat, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k
   sm: K.P2(K.P2(Sw.Same(u, v, 33), K.P2(Sw.Same(u, v, 34), Sw.Same(u, v, 35))), K.P2(K.P2(Sw.Same(u, v, 36), Sw.Same(u, v, 37)), K.P2(Sw.Same(u, v, 38), Sw.Same(u, v, 39)))), +z: {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}, h: S.Arrays.at(1n+i, n, v, m, s)) -> S.Arrays.at(1n+i, n, u, k, s2):
   ((e33, (e34, e35)), ((e36, e37), (e38, e39))) = sm
   Pg.helper(i, n, u, v, m, k, s, s2, ef, e, (e32, e33), (e34, e35), (e36, e37), (e38, e39), z, h)
+
+# its room stays low. The old space ends in its memory, which gets no longer
+def less(+t: Nat, +s: Nat, +e: Nat, +z: Nat, +le: Gc.Le(t, e)) -> Gc.Le(1n+Nat.add(s, t), 1n+Nat.add(s, Nat.add(e, z))):
+  Li.le([t, s, e, z], [Li.Two{Li.E.v{0n}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}, (le, Unit{}), {==})
+
+def more(+t: Nat, +s: Nat) -> Gc.Le(1n+t, 1n+Nat.add(s, t)):
+  Li.le([t, s], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}, Unit{}, {==})
+
+def low.of(+t: Nat, +en: Nat, +base: Nat, +le: Gc.Le(t, en), +h: Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Nat.add(en, Nat.sub(en, base))), N.Words.low())) -> Gc.And(Gc.And(Gc.Le(1n+t, N.Words.low()), Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), t), N.Words.low())), Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Nat.add(en, Nat.sub(en, base))), N.Words.low())):
+  +a = {K.le.trans(1n+Nat.add(U32.to_nat(G.Slack()), t), 1n+Nat.add(U32.to_nat(G.Slack()), Nat.add(en, Nat.sub(en, base))), N.Words.low(), less(t, U32.to_nat(G.Slack()), en, Nat.sub(en, base), le), h) : Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), t), N.Words.low())}
+  ((K.le.trans(1n+t, 1n+Nat.add(U32.to_nat(G.Slack()), t), N.Words.low(), more(t, U32.to_nat(G.Slack())), a), a), h)
+
+def low.at(q: Bool, +g: Bool, +o: Nat, +en: Nat, +base: Nat, +np: Nat, n0: {Bool.and(q, g) == False{} : Bool}, +oe: Gc.Le(o, en), fe: Bool.pick(Data, q, Gc.Le(Ss.Far(np, o), en), Unit), +h: Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Nat.add(en, Nat.sub(en, base))), N.Words.low())) ->
+  Gc.And(Gc.And(Gc.Le(1n+Ss.At(q, Ss.Far(np, o), o), N.Words.low()), Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Ss.At(q, Ss.Far(np, o), o)), N.Words.low())), Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Nat.add(Ss.At(Bool.and(q, g), Mn.W(Mn.Pages(Ss.Far(np, o))), en), Nat.sub(Ss.At(Bool.and(q, g), Mn.W(Mn.Pages(Ss.Far(np, o))), en), base))), N.Words.low())):
+  match q n0 fe:
+    case True{} n0 +fe:
+      %Equal.sym(Bool, g, False{}, n0) : Gc.And(Gc.And(Gc.Le(1n+Ss.Far(np, o), N.Words.low()), Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Ss.Far(np, o)), N.Words.low())), Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Nat.add(Ss.At(_, Mn.W(Mn.Pages(Ss.Far(np, o))), en), Nat.sub(Ss.At(_, Mn.W(Mn.Pages(Ss.Far(np, o))), en), base))), N.Words.low()))
+      low.of(Ss.Far(np, o), en, base, fe, h)
+    case False{} _ _:
+      low.of(o, en, base, oe, h)
+
+def far.end(q: Bool, +me: U32, +p: U32, +lm: U32, +o: Nat, +en: Nat, +nd: U32, +al: U32, +nb: U32, +np: Nat, +nu: Rm.Nursery(nb, np), +oe: Gc.Le(o, en), +he: Mn.Near(en), +m: {U32.is_ne(me, 0) == True{} : Bool}, h: {Sc.Takes(me, p, lm, S.Bytes(o), S.Bytes(en), nd, al, nb) == q : Bool}) -> Bool.pick(Data, q, Gc.Le(Ss.Far(np, o), en), Unit):
+  match q:
+    case True{}:
+      Rm.other(me, p, lm, o, en, nd, al, nb, np, nu, oe, he, h, m)
+    case False{}:
+      Unit{}
 
 # LAW: the lane 1 + i shows. oe: its old space ends in its memory
 def helper(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3: Bool, +b0: Bool, +lk: Nat, +cs: St.Stores(), +bs: Mm.Buffers, +qq: Nat, +ba: Nat, +j: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +i: Nat, +c: Ssp.Call, +w: Nt.Wd, +x: S.Cpu,
@@ -186,7 +215,8 @@ def helper(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b
   +sa = K.p2.fst(S.Space.at(n, v, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}), N.Highs.zero(v), Af.parts(m, n, ms, top, 1n+i, c, w, x, v, shown, notes, ss, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, h))
   +r32 = Sp.count(es, b, q, g, t, mb, b3, b0, Gr.U(lk), cs, bs, Ra.Halves(qq), hp, lr, tp, en, 0n, 0, st, lm, np, nb, nu, K.p2.fst({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(o), S.Bytes(en), nd, 0, nb) == q : Bool}, Af.in.room(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, an)), by, sl, tu, far,
     Re.regs(n, cs, bs, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, Gr.U(0n), 0, th, h32, h34, sa))
-  +e32 = {zero(Bool.and(q, g), u, v, Mn.Pages(Ss.Far(np, o)), stays(q, g, me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), o, en, nd, 0, nb, np, nu, oe, nn, mm, hq, longer(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, np, nu, an)), r32, h32) : Sw.Same(u, v, 32)}
+  +n0 = {stays(q, g, me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), o, en, nd, 0, nb, np, nu, oe, nn, mm, hq, longer(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, np, nu, an)) : {Bool.and(q, g) == False{} : Bool}}
+  +e32 = {zero(Bool.and(q, g), u, v, Mn.Pages(Ss.Far(np, o)), n0, r32, h32) : Sw.Same(u, v, 32)}
   Af.shows(es, b, q, g, t, mb, b3, b0, lk, cs, bs, qq, ba, j, n, ms, top, two, 1n+i, c, w, x, m, shown, notes, notes2, ss, ss2, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, 0n, 0, me, nd, sh, np, nb, fq, pg, pl, sl, th, k, by, ct, ps, et, ej, el, j2, wide, a4, f, keeps, nu, qu, ne, nr, a6, nl, inn, le, far, h32, h34, rm, an, e32, helped(i, n, u, v, m, Ra.All.mem(es, hp, ba, m, m), S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, Ss.Showed(b, q, g, Sp.Tn(b, q, e, tp, np), e, st, lm, tp, en, base, np, next), Sh.flat(es, hp, ba, m, a4), e2, e32, same(u, v, Sw.lows(Sw.Regs(), es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, Ra.Halves(qq), by, sl, th, tu, Sw.regs.low())),
     Equal.trans(Maybe<&2, U32>, W.Size(u, 1), W.Size(bs, 1), W.Size(v, 1), St.after.size(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs, 1, tu), Equal.sym(Maybe<&2, U32>, W.Size(v, 1), W.Size(bs, 1), St.after.size(cs, bs, 1, th))),
-    arrays.of(n, ms, top, 1n+i, c, w, x, v, m, shown, notes, ss, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, h)), h)
+    arrays.of(n, ms, top, 1n+i, c, w, x, v, m, shown, notes, ss, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, h)), low.at(q, g, o, en, base, np, n0, oe, far.end(q, me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), o, en, nd, 0, nb, np, nu, oe, nn, mm, hq), K.p2.snd(Gc.And(Gc.Le(1n+fr, N.Words.low()), Gc.Le(1n+Gc.Wd.place(to), N.Words.low())), Gc.Le(1n+Nat.add(U32.to_nat(G.Slack()), Nat.add(en, Nat.sub(en, base))), N.Words.low()), Cal.helped(n, ms, top, 1n+i, c, w, x, v, S.Cells{m, shown, notes, ss}, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, h))), h)
