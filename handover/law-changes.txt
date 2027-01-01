@@ -1446,6 +1446,20 @@ LV1 N.Makes of src/Targets/Spirv/Build/proofs/lanes_now.bend, so N.Lane.jumps, N
     Cost The state says more, so who makes it must show more: a lane whose turn passes a start by a jump that is not sure has the state of the next call, after 0 turns (package inside). No proof in the tree made a walk with Passes, so no new premise.
     Same On and First.law of lanes_track.bend and lanes_meets.bend still allow such a pass; Meets.law and the laws on top of it did not change.
 
+ Q11 B.Idle of src/Targets/Spirv/Build/proofs/lanes_boots.bend (the own variables of the first lane before its first call; a part of Road.turn and of Road.pages): ONE MORE CLAUSE.
+    old  18 own variables have a value of their own; nothing is said of Vars, how many lanes there are
+    new  also: Vars has some value
+    Why  Each jump of the module of many lanes asks if a turn of the lanes is due (Soon of Machine/group.bend), and this reads Vars at once. With a list of variables that ends before it, a jump has no end, and Road.turn says that there is one.
+    Counterexample  By reading, no closed term: own variables up to the index 85, and a jump.
+    Who shows it  The start of the lane: it reads Vars from control (lanes_boots_at). A turn leaves it as it is (LEMMA idle of lane_group).
+
+ T17 Jumps of src/Targets/Spirv/Build/proofs/lanes_done_parts.bend (a part of what the four open part laws give), and Quiet.gets of lanes_part_laws.bend (the conclusion of the open Ways.quiet.law, in the line Arrays): MORE IS SAID.
+    old  each turn is Plain, or it is the jump to the first call
+    new  also Flagged: when the turn is a jump with one or two values or a goto with two, and the last value is a frame, then the word behind the head of this frame is in the memory. It is the first half of Frames of lanes_inside_more.bend, in lanes_flagged.bend
+    Why  At a jump to a frame the lane reads the flags of this frame (Marked of Machine/group.bend), at each depth. The turn of the machine does not read them. When the word is not in the memory the turn of the lane has no end.
+    Counterexample  By reading, no closed term: a jump whose last value is a frame with an address behind the memory.
+    Who shows it  The four part laws and Ways.quiet.law (open).
+
  H2 Slot of src/Targets/Spirv/Build/proofs/lanes_lane_call.bend, so Called.vars (lanes_lane_named.bend), Called.by, and Vars of lanes_behind_put.bend (inner; proofs only; the main agent said yes): ONE FACT MORE. HALTS.AT WAS FALSE WITHOUT IT.
     old  the state behind the operation says nothing of the operation
     new  Untested: the operation is no test, so its number (the word Code without the high bit) is not 0 to 5
@@ -1503,3 +1517,10 @@ X2 6  lanes_x2_ask.bend, Steps.law: one more premise, Ze.Zeros(m) (behind the en
     new  .. -> Fix.fine(x) -> Fix.lanes(x) -> Marked(q) -> Shut(ps, q) -> Given(..) -> ..
     Why  With a limit in x (Gc.Lim) the run of Native collects when the words alive are over it, and the machine does not know this limit. So the text asked for a way that no machine makes. Fix.fine gives that the names of the functions are apart. Not run as a counterexample.
     Users  Road.law only (lanes_road_law.bend 3898 found, 0 refused). Its text is the same.
+R1 N.Piece.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, and the same text in lanes_rest_others.bend (the state between passes; proofs only; the program and the frozen laws did not change; number 6 of handover/worker/round.txt): LESS IS SAID.
+   old  1 + Space.old(s) <= Space.last(s): a piece has a word behind the old space of its lane
+   new  Space.old(s) <= Space.last(s)
+   Why  A lane that shows its cells moves its old space up to the end of what it shows (Freeze of src/Targets/Spirv/Machine/group.bend). A helper in its last nursery, with 32769 words left in the old space before a small collection: that one asks only that top + n + used is no more than the end, so the old
+        space may end where the memory of the lane ends, and 1 + old is more than the last word (by reading, not run).
+   Who used it  only `per` of lanes_behind_off.bend, for the number of pages of the piece: it has the strict fact now from the watched frames, which are 960 words before the nursery (LEMMA above). All others use it as old <= last.
+   Judged  the 106 files that name Piece.now, Own.lane or Lanes.now, or use a file that changed: 0 refused
