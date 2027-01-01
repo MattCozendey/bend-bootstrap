@@ -831,7 +831,7 @@ def saved(+l: Nat, +v: Yes(Slice(l)), +pc: U32, a: Yes(Is(U32.add(Start(l), 6), 
   (at(l, 6, pc, v, {==}, a), (at(l, 7, 72, v, {==}, b), (at(l, 8, 76, v, {==}, c), (at(l, 9, 1, v, {==}, d), at(l, 10, 4294967295, v, {==}, e)))))
 
 def root.words() -> N.Task.words(None{}, Sn.Call.a(), Frame(), Entries(), Nil{}, Nil{}, V(0n), 8n, Cs(), Root()):
-  ((Entries(), (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (root(0n, 428, 1, {==}, {==}, {==}), (1, (root(0n, 429, 1, {==}, {==}, {==}), Inl{{==}}))))))))), (root(0n, 404, 1, {==}, {==}, {==}), (Unit{}, (((root(0n, 448, S.Bytes(Id()), {==}, {==}, {==}), root(0n, 449, 1, {==}, {==}, {==})), Unit{}), (Inr{(root(0n, 405, 0, {==}, {==}, {==}), ({==}, Unit{}))}, (({==}, (0n, ({==}, ({==}, {==})))), ((frame.at(65n, {==}), ({==}, {==})), Unit{})))))))
+  ((Entries(), (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (root(0n, 428, 1, {==}, {==}, {==}), (1, (root(0n, 429, 1, {==}, {==}, {==}), Inl{{==}}))))))))), (root(0n, 404, 1, {==}, {==}, {==}), (Unit{}, (((root(0n, 448, S.Bytes(Id()), {==}, {==}, {==}), root(0n, 449, 1, {==}, {==}, {==})), Unit{}), ((Inr{(root(0n, 405, 0, {==}, {==}, {==}), ({==}, Unit{}))}, Inl{root(0n, 405, 0, {==}, {==}, {==})}), (({==}, (0n, ({==}, ({==}, {==})))), ((frame.at(65n, {==}), ({==}, {==})), Unit{})))))))
 
 def root.goes() -> N.Lane.goes(Prog(), 0n, None{}, Sn.Call.a(), Entries(), Cs(), Root(), V(0n)):
   now(0n, None{}, Sn.Call.a(), Entries(), Mem(), Shown(), Notes(), N.Cells.lanes(Cs()), Root(), V(0n), Cpu(6), Frame(), root.call(), ({==}, ({==}, ({==}, ({==}, {==})))), (saved(0n, {==}, 6, {==}, {==}, {==}, {==}, {==}), {==}), root(0n, 0, 0, {==}, {==}, {==}), Unit{}, Unit{},

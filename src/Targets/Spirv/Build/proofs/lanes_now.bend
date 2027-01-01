@@ -795,6 +795,28 @@ def Room.now(+m: List<&2, Nt.Wd>, +s: S.Space, +n: Nat) -> Data:
 def Room.keeps(+m: List<&2, Nt.Wd>, +s: S.Space, +x: Nat) -> Data:
   {Nt.Mem.get(m, S.Space.watch(s, 958n)) == Nt.Wd.num{x} : Nt.Wd}
 
+# the phase of the last entry
+def Entry.phase(e: S.Entry) -> S.Phase:
+  match e:
+    case S.Entry{_, _, p, _}:
+      p
+    case S.Entry.closed{_, _}:
+      S.Phase.open{}
+
+def Entries.phase(es: List<&2, S.Entry>, d: S.Phase) -> S.Phase:
+  match es:
+    case Nil{}:
+      d
+    case Con{e, rest}:
+      Entries.phase(rest, Entry.phase(e))
+
+def Last.given(+es: List<&2, S.Entry>) -> Data:
+  {Entries.phase(es, S.Phase.given{}) == S.Phase.given{} : S.Phase}
+
+# The next jump is the call beside only for the own work of the lane, or for an offer that another lane has. For an offer whose call beside the lane runs itself (the phase self), a value that comes to the frame does not set the word 21
+def Join.given(+v: Mm.Buffers, +two: Nat, +es: List<&2, S.Entry>) -> Data:
+  Gc.Alt(S.Link.is(v, two, 21, 0), Last.given(es))
+
 # as S.Task.words: what the task watches, and the words of its slice. ys: what it noted since the call. The count in the list is that at the call
 def Task.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +ys: Halfs(), +v: Mm.Buffers, +two: Nat, cs: S.Cells, +s: S.Space) -> Data:
   match cs:
@@ -802,7 +824,7 @@ def Task.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: List<&2, S.E
       +n = Task.count(own, es, xs)
       +fs = S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs)))
       Gc.And(Entries.count(v, two, S.Own.count(own), es), Gc.And(S.Link.is(v, two, 20, Gr.U(Nat.add(n, List.length(&2, Half, ys)))), Gc.And(S.Own.at(own, v, two), Gc.And(S.Offers.at(es, v, two, Gr.U(Nat.add(64n, Nat.double(S.Own.count(own))))),
-        Gc.And(Join.now(v, two, c, S.Call.is_own(own, c), fs), Gc.And(Room.now(m, s, n), Watched.at(fs, m, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c)))))))))
+        Gc.And(Gc.And(Join.now(v, two, c, S.Call.is_own(own, c), fs), Join.given(v, two, es)), Gc.And(Room.now(m, s, n), Watched.at(fs, m, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c)))))))))
 
 # A task that waits: it gave all its offers, and the last frame that it watches is the one below the call beside, which c, the start of this call, has
 def Waits.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: List<&2, S.Entry>, +gs: S.Frames(), cs: S.Cells, +s: S.Space) -> Data:

@@ -256,12 +256,19 @@ def join.now(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +c: 
     case Inr{Tuple{x, y}}:
       Inr{(Q.link.at(False{}, r, two, v, u, 21n, 0, s, {==}, {==}, x), y)}
 
+def given(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +es: List<&2, S.Entry>, +s: Q.Sim(False{}, r, two, v, u), h: N.Join.given(v, two, es)) -> N.Join.given(u, two, es):
+  match h:
+    case Inl{x}:
+      Inl{Q.link.at(False{}, r, two, v, u, 21n, 0, s, {==}, {==}, x)}
+    case Inr{y}:
+      Inr{y}
+
 def task.words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: Entries(), +xs: List<&2, S.Noted>, +ys: N.Halfs(), +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, cs: S.Cells, +p: S.Space, +s: Q.Sim(False{}, r, two, v, u), h: N.Task.words(own, c, w, es, xs, ys, v, two, cs, p)) -> N.Task.words(own, c, w, es, xs, ys, u, two, cs, p):
   match cs h:
-    case S.Cells{+m, +shown, _, _} Tuple{+x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{x5, x6}}}}}:
+    case S.Cells{+m, +shown, _, _} Tuple{+x1, Tuple{x2, Tuple{x3, Tuple{x4, Tuple{Tuple{x5, y5}, x6}}}}}:
       (entries.count(False{}, r, two, v, u, S.Own.count(own), es, s, x1), (Q.link.at(False{}, r, two, v, u, 20n, Gr.U(Nat.add(N.Task.count(own, es, xs), List.length(&2, N.Half, ys))), s, {==}, {==}, x2), (own.at(own, False{}, r, two, v, u, s, x3),
         (offers.at(es, S.Own.count(own), False{}, r, two, v, u, s, entries.count.eight(v, two, S.Own.count(own), es, x1), x4),
-          (join.now(False{}, r, two, v, u, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), s, x5), x6)))))
+          ((join.now(False{}, r, two, v, u, c, S.Call.is_own(own, c), S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(xs))), s, x5), given(False{}, r, two, v, u, es, s, y5)), x6)))))
 
 def ready(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +own: Maybe<&2, S.Own>, +es: Entries(), +said: List<&2, Nat>, +s: Q.Sim(False{}, r, two, v, u), h: N.Ready.of(v, two, own, es, said)) -> N.Ready.of(u, two, own, es, said):
   match h:
