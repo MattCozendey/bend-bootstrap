@@ -110,8 +110,8 @@ def plain.of(how: Isq.How, +g: Nt.Fn, +p: Nat, +vs: Bl.Words(), +t: I.St, +oks: 
   match how:
     case Isq.How.jump{+f}:
       Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Ho.tail(p, g, vs, I.St.nt(t, ev, oks)), K.p2.snd({f == Cd.Word32.fn{g} : Cd.Word32}, {r == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}, h))
-    case Isq.How.goto{+x}:
-      Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)), h)
+    case Isq.How.goto{+x, +some}:
+      Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)), K.p2.snd({some == Isq.How.any(vs) : Bool}, {r == Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}, h))
 
 # LEMMA
 def run.of(+how: Isq.How, +q: Ck.Rule, +ev: I.Env, +nf: Nat, +c: Nt.Ins, +us: Bl.Words(), +s: Nt.State, +g: Nt.Fn, +p: Nat, +vs: Bl.Words(), +t: I.St, +oks: List<&2, Bool>, +h: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, Tg.run(q, nf, c, us, s, I.Env.fs(ev)))) ->
@@ -162,7 +162,7 @@ def low.of(how: Isq.How, +g: Nt.Fn, +p: Nat, +vs: Bl.Words(), +t: I.St, +oks: Li
   match how h:
     case Isq.How.jump{_} Tuple{_, +e}:
       (%e : Go.Low(_, n); k)
-    case Isq.How.goto{_} +e:
+    case Isq.How.goto{_, _} Tuple{_, +e}:
       (%e : Go.Low(_, n); k)
 
 # LEMMA: the next function has fewer steps
