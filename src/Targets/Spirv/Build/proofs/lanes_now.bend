@@ -454,17 +454,21 @@ def Within.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2
 def Sure() -> Sh.Exp:
   Ma.Join(Ma.And(G.Op.is(Ma.Op.goto_one{}), Ma.Ne(Ma.XH(), Ma.K(1920))), Ma.And(Ma.Shr(Ma.V(Ma.Code()), 7), Ma.Join(Ma.Eq(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_one{}))), Ma.Eq(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.K(Ma.Op.number(Ma.Op.jump_two{}))))))
 
-# Not 0: the turn gave the value of a collection to a frame. The machine is at the start of the call that began to collect, and this call begins anew
+# After such a turn: not 0 when a collection went back to its function. The lane begins a new walk there, since the collection may have dropped some of the frames that it watches (Collected of ../../Machine/group.bend)
 def Back() -> Sh.Exp:
   Ma.And(G.Op.is(Ma.Op.goto_one{}), Ma.Eq(Ma.XH(), Ma.K(1920)))
 
-# as Walk.go, once there is a fork no turn comes to a function of the program, and before it none by a jump that is sure: there the next call begins. Nor by the return from a collection
+# the turn that left ws and u went to a function, but by no jump that is sure, and back from no collection
+def Passes(+ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
+  Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})
+
+# as Walk.go, once there is a fork no turn comes to a function of the program, and before it none by a jump that is sure: there the next call begins
 def Since.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: Halfs()) -> Data:
   match j:
     case 0n:
       Within.go(0n, waits, last, l, g, vs, v, d, w, hs)
     case 1n+k:
-      Gc.Alt(Within.go(1n+k, waits, last, l, g, vs, v, d, w, hs), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Turned(Prog.two(g), vs, v, ws, u), Gc.And({Turn.half(ws, u) == Nil{} : Halfs()}, Gc.Alt(Inside(g, ws), Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})))), Since.go(k, False{}, last, l, g, ws, u, d, w, hs)))),
+      Gc.Alt(Within.go(1n+k, waits, last, l, g, vs, v, d, w, hs), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Turned(Prog.two(g), vs, v, ws, u), Gc.And({Turn.half(ws, u) == Nil{} : Halfs()}, Gc.Alt(Inside(g, ws), Passes(ws, u)))), Since.go(k, False{}, last, l, g, ws, u, d, w, hs)))),
         Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Bulk(Prog.two(g), vs, v, ws, u), Since.go(k, False{}, last, l, g, ws, u, d, w, hs)))), Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, Prog.two(g)), Gc.And(Break.next(waits, v, u, b), Served(l, v, u))), Since.go(k, b, last, l, g, vs, u, d, w, hs)))))))
 
 # as Walk.on

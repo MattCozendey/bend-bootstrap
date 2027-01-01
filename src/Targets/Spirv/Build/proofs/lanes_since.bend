@@ -89,9 +89,9 @@ def of.within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: W.Vars(), +
 def Tw(+g: N.Prog) -> Nat:
   N.Prog.two(g)
 
-# a turn without a fork: it comes to no function of the program, or it is not sure to come to the next call, and no return from a collection
+# a turn without a fork: it comes to no function of the program, or it is not sure to come to the next call, and goes back from no collection
 def Free(+g: N.Prog, +ws: W.Vars(), +u: Mm.Buffers) -> Data:
-  Gc.Alt(N.Inside(g, ws), Gc.And({Me.Exp.eval(N.Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(N.Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>}))
+  Gc.Alt(N.Inside(g, ws), N.Passes(ws, u))
 
 # as More of lanes_walk_more.bend, for a turn without a fork
 def More.none(+g: N.Prog, +two: U32, +d: S.Cpu, +w: Mm.Buffers, +d2: S.Cpu, +w2: Mm.Buffers) -> Type:
