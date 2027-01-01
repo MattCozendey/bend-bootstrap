@@ -37,6 +37,7 @@ import ./lanes_links.bend as Ln
 import ./lanes_own_zones.bend as Oz
 import ./lanes_quits_thin.bend as Qh
 import ./lanes_quits_words.bend as Qw
+import ./lanes_quits_wide.bend as Wi
 import ./lanes_rest.bend as Re
 import ./lanes_rest_slots.bend as Sx
 import ./lanes_rest_view.bend as V
@@ -73,7 +74,7 @@ def in.top(+a: Nat, +two: Nat, +n: Nat, +h: Gc.Le(Nat.add(n, 1n), 106n)) -> Gc.L
   K.le.mono(c, Nat.add(n, 1n), 106n, h)
 
 def ups.low(+a: Nat, +two: Nat) -> V.Low(Ups(a, two), Nat.add(a, 64n), Top(a, two)):
-  (Inr{(Js.past(a, two, 87n), in.top(a, two, 87n, {==}))}, (Inr{(Js.past(a, two, 104n), in.top(a, two, 104n, {==}))}, (Inr{(Js.past(a, two, 105n), in.top(a, two, 105n, {==}))}, (Inr{(Js.past(a, two, 17n), in.top(a, two, 17n, {==}))}, Unit{}))))
+  (Inr{(Js.past(a, two, 87n), in.top(a, two, 87n, {==}))}, (Inr{(Js.past(a, two, 104n), in.top(a, two, 104n, {==}))}, (Inr{(Js.past(a, two, 105n), in.top(a, two, 105n, {==}))}, (Inr{(Js.past(a, two, 17n), in.top(a, two, 17n, {==}))}, (Inr{(Js.past(a, two, 88n), in.top(a, two, 88n, {==}))}, Unit{})))))
 
 def ups.no(+a: Nat, +two: Nat, +p: Nat, +j: U32, +e: {U32.to_nat(j) == Nat.add(a, p) : Nat}, h: Js.Low(p)) -> No(Zo.Zones.have(Ups(a, two), Wo.At0(j))):
   (_, +b) = h
@@ -81,7 +82,7 @@ def ups.no(+a: Nat, +two: Nat, +p: Nat, +j: U32, +e: {U32.to_nat(j) == Nat.add(a
 
 def zones.no(+l: Nat, +two: Nat, +ks: Xs(), +j: U32, +a: No(Zo.Zones.have(Jk.Thin(Jk.Start(l, two), two), Wo.At0(j))), +b: No(Zo.Zones.have(Ups(Jk.Start(l, two), two), Wo.At0(j)))) -> No(Zo.Zones.have(Qh.Zones(l, two, ks), Wo.At0(j))):
   +s = Jk.Start(l, two)
-  Wo.app(Jk.Thin(s, two), List.append(&2, Zo.Zone, Ups(s, two), Qh.Cells(ks)), Wo.At0(j), a, Wo.app(Ups(s, two), Qh.Cells(ks), Wo.At0(j), b, Qh.cells.no(ks, j)))
+  Wo.app(Jk.Thin(s, two), List.append(&2, Zo.Zone, Ups(s, two), Wi.Cells(ks)), Wo.At0(j), a, Wo.app(Ups(s, two), Wi.Cells(ks), Wo.At0(j), b, Wi.cells.no(ks, j)))
 
 # The words that stay
 # -------------------
