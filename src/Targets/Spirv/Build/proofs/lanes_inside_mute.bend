@@ -442,9 +442,17 @@ def to.six(+k: U32, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start:
 # The operations
 # --------------
 
-# a lane that does not have the arrays, and the word is one that says where they are
+# the word is one that says where the arrays are
+def Header(+us: Vs(), +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, z => Gc.And(R.Is(Gt.Arrays.test(), us, v, z), Yes(U32.is_ne(z, 0))))
+
+# the lane is not the first one
+def Helper(+us: Vs(), +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, m => Gc.And(R.Is(Ma.V(G.Me()), us, v, m), Yes(U32.is_ne(m, 0))))
+
+# a helper, which has no arrays, and the word is one of these
 def Heads(+k: U32, +us: Vs(), +v: Mm.Buffers) -> Data:
-  Gc.And({k == Ma.Op.number(Ma.Op.flat_get{}) : U32}, Hp.Ex(U32, z => Gc.And(R.Is(Gt.Arrays.test(), us, v, z), Yes(U32.is_ne(z, 0)))))
+  Gc.And({k == Ma.Op.number(Ma.Op.flat_get{}) : U32}, Gc.And(Header(us, v), Helper(us, v)))
 
 # what is asked of the three jumps with a value
 def Frames(+k: U32, +us: Vs(), +v: Mm.Buffers) -> Data:
@@ -495,25 +503,33 @@ def mine(+n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size
     bin.of(Sh.Bin.ge{}, Ma.Sub(Ma.X(), Ma.V(G.Lo())), Ma.Shl(Ma.V(G.Piece()), 16), us, v, worth(Ma.Sub(Ma.X(), Ma.V(G.Lo())), n, us, v, bs, start, size, w, c, {==}), shifted(us, v, worth(Ma.V(G.Piece()), n, us, v, bs, start, size, w, c, {==})), x => y => Ap.bin(Sh.Bin.ge{}, x, y, {==})), x => y => Ap.bin(Sh.Bin.and{}, x, y, {==}))
 
 def get.if(b: Bool, +z: U32, +d: Sh.Code, +k: U32, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +h: R.Is(Gt.Arrays.test(), us, v, z), +e: {U32.is_ne(z, 0) == b : Bool}, no: Gt.Runs(G.Arrays(d), k, k, us, v, Gave(us), v) -> Empty) ->
-  Gc.Alt(K.P2(Gt.Zero(Gt.Arrays.test(), us, v), Gt.Zero(G.Lent(), us, v)), Hp.Ex(U32, z => Gc.And(R.Is(Gt.Arrays.test(), us, v, z), Yes(U32.is_ne(z, 0))))):
+  Gc.Alt(K.P2(Gt.Zero(Gt.Arrays.test(), us, v), Gt.Zero(G.Lent(), us, v)), Header(us, v)):
   match b:
     case True{}:
       Inr{(z, (h, e))}
     case False{}:
       +h0 = {(%zero.is(U32.is_eq(z, 0), z, {==}, e) : R.Is(Gt.Arrays.test(), us, v, _); h) : R.Is(Gt.Arrays.test(), us, v, 0)}
-      Inl{(h0, none(G.Lent(), d, k, k, us, v, worth(G.Lent(), n, us, v, bs, start, size, w, c, {==}), r => no(Gt.skip(Gt.Arrays.test(), Ma.Both(Ma.K(0), Ma.K(0)), G.Alone(d), k, k, us, v, Gave(us), v, h0, r))))}
+      Inl{(h0, none(G.Lent(), d, k, k, us, v, worth(G.Lent(), n, us, v, bs, start, size, w, c, {==}), r => no(Gt.skip(Gt.Arrays.test(), Gt.Heads(d), G.Alone(d), k, k, us, v, Gave(us), v, h0, r))))}
 
 def get.of(+d: Sh.Code, +k: U32, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), wo: Worth(Gt.Arrays.test(), us, v), no: Gt.Runs(G.Arrays(d), k, k, us, v, Gave(us), v) -> Empty) ->
-  Gc.Alt(K.P2(Gt.Zero(Gt.Arrays.test(), us, v), Gt.Zero(G.Lent(), us, v)), Hp.Ex(U32, z => Gc.And(R.Is(Gt.Arrays.test(), us, v, z), Yes(U32.is_ne(z, 0))))):
+  Gc.Alt(K.P2(Gt.Zero(Gt.Arrays.test(), us, v), Gt.Zero(G.Lent(), us, v)), Header(us, v)):
   (+z, +h) = wo
   get.if(U32.is_ne(z, 0), z, d, k, n, us, v, bs, start, size, w, c, h, {==}, no)
 
-def get.to(+us: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Gc.Alt(K.P2(Gt.Zero(Gt.Arrays.test(), us, v), Gt.Zero(G.Lent(), us, v)), Hp.Ex(U32, z => Gc.And(R.Is(Gt.Arrays.test(), us, v, z), Yes(U32.is_ne(z, 0)))))) -> One(Ma.Op.flat_get{}, us, v, ws, u):
-  match h:
-    case Inl{a}:
-      Inl{a}
-    case Inr{b}:
-      Inr{({==}, b)}
+# the first lane reads the word itself
+def get.heads(b: Bool, +m: U32, +us: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Header(us, v), +hm: R.Is(Ma.V(G.Me()), us, v, m), +e: {U32.is_ne(m, 0) == b : Bool}) -> One(Ma.Op.flat_get{}, us, v, ws, u):
+  match b h:
+    case True{} h:
+      Inr{({==}, (h, (m, (hm, e))))}
+    case False{} Tuple{+z, hz}:
+      Inl{Inr{(z, (hz, (%zero.is(U32.is_eq(m, 0), m, {==}, e) : R.Is(Ma.V(G.Me()), us, v, _); hm)))}}
+
+def get.to(+us: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, wo: Worth(Ma.V(G.Me()), us, v), h: Gc.Alt(K.P2(Gt.Zero(Gt.Arrays.test(), us, v), Gt.Zero(G.Lent(), us, v)), Header(us, v))) -> One(Ma.Op.flat_get{}, us, v, ws, u):
+  match wo h:
+    case _ Inl{a}:
+      Inl{Inl{a}}
+    case Tuple{+m, +hm} Inr{b}:
+      get.heads(U32.is_ne(m, 0), m, us, v, ws, u, b, hm, {==})
 
 # the new cell is no frame
 def new(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.new{})), +hy: S.Vars.has(ws, Ma.YHi(), T.D(us, Ma.YHi())), mu: Mute(L.Deed.op(n, Me.St{us, bs}))) -> Gt.New.quiet(ws, u):
@@ -568,7 +584,7 @@ def one.put(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: 
   Inl{none(Gt.Mine.test(), Ma.Op.code(Ma.Op.put{}), Ma.Op.number(Ma.Op.put{}), Ma.Op.number(Ma.Op.put{}), us, v, mine(n, us, v, bs, start, size, w, c), no({==}))}
 
 def one.flat_get(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.flat_get{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.flat_get{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.flat_get{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.flat_get{}))) -> Cases(Ma.Op.number(Ma.Op.flat_get{}), us, v) -> Empty) -> One(Ma.Op.flat_get{}, us, v, ws, u):
-  get.to(us, v, ws, u, get.of(Ma.Op.code(Ma.Op.flat_get{}), Ma.Op.number(Ma.Op.flat_get{}), n, us, v, bs, start, size, w, c, worth(Gt.Arrays.test(), n, us, v, bs, start, size, w, c, {==}), no({==})))
+  get.to(us, v, ws, u, worth(Ma.V(G.Me()), n, us, v, bs, start, size, w, c, {==}), get.of(Ma.Op.code(Ma.Op.flat_get{}), Ma.Op.number(Ma.Op.flat_get{}), n, us, v, bs, start, size, w, c, worth(Gt.Arrays.test(), n, us, v, bs, start, size, w, c, {==}), no({==})))
 
 def one.flat_set(+ws: Vs(), +u: Mm.Buffers, +n: U32, +us: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +c: Ctx(us, v, bs, start, size, w), +a: R.Is(Num(), us, v, Ma.Op.number(Ma.Op.flat_set{})), +ca: Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.flat_set{}), 0, us, v, ws, u), +rw: Le.Room(ws), fr: Frames(Ma.Op.number(Ma.Op.flat_set{}), us, v), mu: Mute(L.Deed.op(n, Me.St{us, bs})), no: Yes(Between(Ma.Op.number(Ma.Op.flat_set{}))) -> Cases(Ma.Op.number(Ma.Op.flat_set{}), us, v) -> Empty) -> One(Ma.Op.flat_set{}, us, v, ws, u):
   Inl{none(G.Lent(), Ma.Let(G.Flat(), Ma.K(1), Ma.Op.code(Ma.Op.flat_set{})), Ma.Op.number(Ma.Op.flat_set{}), Ma.Op.number(Ma.Op.flat_set{}), us, v, worth(G.Lent(), n, us, v, bs, start, size, w, c, {==}), no({==}))}

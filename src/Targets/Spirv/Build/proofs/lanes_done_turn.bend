@@ -224,15 +224,16 @@ def near(+m: Mm.Buffers, +u: Mm.Buffers, +m2: Mm.Buffers, +u2: Mm.Buffers, +su: 
 # The words of a question
 # -----------------------
 
+# a lane with the status 6 is at its end
 def Keep(+q: U32) -> Bool:
-  Bool.not(U32.is_eq(q, 0))
+  Bool.not(U32.is_eq(q, 0)) && Bool.not(U32.is_eq(q, 6))
 
-def asked(+q: U32, +m2: Mm.Buffers, +u2: Mm.Buffers, +eq: S.Control.is(m2, 0, q), +n6: {U32.is_eq(q, 6) == False{} : Bool}, a: Da.Asked(Me.Read(m2, 0, 0), m2, u2)) -> Ne.Asked(Keep(q), m2, u2):
+def asked(+q: U32, +m2: Mm.Buffers, +u2: Mm.Buffers, +eq: S.Control.is(m2, 0, q), a: Da.Asked(Me.Read(m2, 0, 0), m2, u2)) -> Ne.Asked(Keep(q), m2, u2):
   match a:
     case Inl{Inl{e}}:
       Inl{(%Equal.sym(U32, q, 0, K.some.inj(U32, q, 0, Equal.trans(Mu(), Some{q}, Me.Read(m2, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(m2, 0, 0), Some{q}, eq), e))) : {Keep(_) == False{} : Bool}; {==})}
     case Inl{Inr{e}}:
-      K.ft(Ne.Asked(Keep(q), m2, u2), (%K.some.inj(U32, q, 6, Equal.trans(Mu(), Some{q}, Me.Read(m2, 0, 0), Some{6}, Equal.sym(Mu(), Me.Read(m2, 0, 0), Some{q}, eq), e)) : {U32.is_eq(_, 6) == False{} : Bool}; n6))
+      Inl{(%Equal.sym(U32, q, 6, K.some.inj(U32, q, 6, Equal.trans(Mu(), Some{q}, Me.Read(m2, 0, 0), Some{6}, Equal.sym(Mu(), Me.Read(m2, 0, 0), Some{q}, eq), e))) : {Keep(_) == False{} : Bool}; {==})}
     case Inr{Tuple{x, y}}:
       Inr{(y, (x, Unit{}))}
 
@@ -280,7 +281,7 @@ def wholes(+f: Dl.Free, +m: Mm.Buffers, +u: Mm.Buffers, h: Dl.Likes(f, m, u)) ->
   x
 
 # LEMMA. q is the status of the turn, and it is not 6
-def bond(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +t: Bool, +e: Bool, +q: U32, +m: Mm.Buffers, +u: Mm.Buffers, +m2: Mm.Buffers, +u2: Mm.Buffers, +f: Fits(two), +zm: Sizes(m, m2), +zu: Sizes(u, u2), +l: Dl.Likes(Dr.Fr(two, t, e, last), m2, u2), +as: Da.Asked(Me.Read(m2, 0, 0), m2, u2), +ol: Da.Olds(u, m, m2, u2), +eq: S.Control.is(m2, 0, q), +n6: {U32.is_eq(q, 6) == False{} : Bool}, +eb: S.Control.is(u2, G.Reg.base(), b), +md: Mode(two, u, u2), +sp: Spares(b, m, m2), h: Ne.Bond(two, b, keep, last, m, u)) -> Ne.Bond(two, b, Keep(q), False{}, m2, u2):
+def bond(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +t: Bool, +e: Bool, +q: U32, +m: Mm.Buffers, +u: Mm.Buffers, +m2: Mm.Buffers, +u2: Mm.Buffers, +f: Fits(two), +zm: Sizes(m, m2), +zu: Sizes(u, u2), +l: Dl.Likes(Dr.Fr(two, t, e, last), m2, u2), +as: Da.Asked(Me.Read(m2, 0, 0), m2, u2), +ol: Da.Olds(u, m, m2, u2), +eq: S.Control.is(m2, 0, q), +eb: S.Control.is(u2, G.Reg.base(), b), +md: Mode(two, u, u2), +sp: Spares(b, m, m2), h: Ne.Bond(two, b, keep, last, m, u)) -> Ne.Bond(two, b, Keep(q), False{}, m2, u2):
   (sm0, (+sm1, sm2)) = zm
   (+su0, (+su1, su2)) = zu
   (o34, o38) = ol
@@ -288,4 +289,4 @@ def bond(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +t: Bool, +e: Bool, +q: U
   +w2 = {longer(Dr.Fr(two, t, e, last), m, u, m2, u2, l, sm1, su1, w) : N.Longer(m2, u2, 1)}
   (((own(two, t, e, last, f, m, u, m2, u2, l, sm0, su0, own.of(last, two, m, u, a)), (said(m, u, m2, u2, sm1, su1, o34, c1), near(m, u, m2, u2, su2, o38, c2))),
     (((w2, wholes(Dr.Fr(two, t, e, last), m2, u2, l)), size.chain(m, u, m2, u2, sm1, su1, s)),
-      (asked(q, m2, u2, eq, n6, as), (eb, (top(Sl.Slice.links(two), u, u2, su0, tp), (capped(two, b, m, u, m2, u2, sm1, w, w2, md, sp, cp), Inl{{==}})))))))
+      (asked(q, m2, u2, eq, as), (eb, (top(Sl.Slice.links(two), u, u2, su0, tp), (capped(two, b, m, u, m2, u2, sm1, w, w2, md, sp, cp), Inl{{==}})))))))

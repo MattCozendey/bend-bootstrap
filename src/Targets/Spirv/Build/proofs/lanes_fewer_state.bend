@@ -6,6 +6,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
+import ./lanes_lane_call.bend as Lc
 import ./lanes_state.bend as S
 import ./lanes_sees.bend as Se
 import ./lanes_now.bend as N
@@ -210,10 +211,10 @@ def close(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd:
   bo: Gc.And(Gc.And(N.Boards.now(l, bs, N.Prog.two(g), r, e, us), N.Lines(l, 0n, bs, N.Prog.two(g), r, e)), N.Boards.pages(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e, cs, p, k, c)), me: Gc.And(N.Done.mode(us, G.Mode.many()), N.Memory.now(g, q, cs, bs, G.Mode.many(), ck)),
   ro: Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.many()), Gc.And(N.Pieces.are(bs, N.Prog.two(g), G.Mode.many(), p, k, c, cs), S.Yes(U32.is_lt(e, N.Epoch.top(G.Mode.many(), ck)))))),
   rd: Gc.And(N.Read.now(N.Turn{g, q, s, r, e, wd}, 1n+l, w0, us, bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, wd}, 1n+l, w0, us, cs, bs), Gc.And(L.Heard.now(l, bs, N.Prog.two(g), wd, cs, G.Mode.many(), p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))), la: Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, wd, G.Mode.many(), p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, wd))) ->
-  L.Open.on.far(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{us, ss, ck}, bs):
+  Lc.On.with(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{us, ss, ck}, bs, cs):
   match h1 re hd me ro rd:
     case Tuple{c1, ta} Tuple{r1, r2} Tuple{Tuple{ec, ls}, Tuple{id, ef}} Tuple{dm, mm} Tuple{ep, Tuple{md, Tuple{pi, le}}} Tuple{x1, Tuple{x2, x3}}:
-      (cs, (G.Mode.many(), (p, (k, (c, (((c1, (ta, (sa, ((r1, r2), (ec, ls))))), (bo, ((Inl{{==}}, (dm, (Inl{{==}}, Inl{{==}}))), (mm, ((ep, (id, ef)), (md, (pi, le))))))), ((x1, (x2, x3)), la)))))))
+      (G.Mode.many(), (p, (k, (c, (((c1, (ta, (sa, ((r1, r2), (ec, ls))))), (bo, ((Inl{{==}}, (dm, (Inl{{==}}, Inl{{==}}))), (mm, ((ep, (id, ef)), (md, (pi, le))))))), ((x1, (x2, x3)), la))))))
 
 # LEMMA
 def fewer(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +ts: Re.Tasks(), +us: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, le: Less(ts, us, ss, ck, l, G.Mode.many()), ow: Tasks.own(us, i, l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, bs),
@@ -221,9 +222,9 @@ def fewer(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd:
   match le h:
     case Tuple{Tuple{+y, +f}, Tuple{n, Tuple{+lf, Tuple{dm, on}}}} Tuple{Tuple{c1, c2}, Tuple{ta, Tuple{Tuple{sa, re}, Tuple{Tuple{ec, la}, Tuple{Tuple{Tuple{b1, b2}, b3}, Tuple{Tuple{Tuple{_, me}, Tuple{Tuple{r1, Tuple{r2, r3}}, r4}}, Tuple{Tuple{x1, Tuple{x2, x3}}, x4}}}}}}}:
       +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
-      close(i, g, q, s, r, e, wd, l, w0, us, ss, ck, cs, bs, p, k, c, ((c1, (c2, on)), tasks(us, i, l, t, S.Said.ids(ss), cs, bs, ow, (%y : N.Tasks.now.far(i, _, t, 1n+l, S.Said.ids(ss), cs, bs); ta))), sa, records(g, q, s, r, e, wd, l, ts, us, ss, ck, cs, bs, f, n, lf, re),
+      (cs, close(i, g, q, s, r, e, wd, l, w0, us, ss, ck, cs, bs, p, k, c, ((c1, (c2, on)), tasks(us, i, l, t, S.Said.ids(ss), cs, bs, ow, (%y : N.Tasks.now.far(i, _, t, 1n+l, S.Said.ids(ss), cs, bs); ta))), sa, records(g, q, s, r, e, wd, l, ts, us, ss, ck, cs, bs, f, n, lf, re),
         heads(l, Nat.sub(N.Lanes.most(), 1n), g, q, s, r, e, wd, us, ss, ck, cs, bs, p, k, c, lanes(Nat.sub(N.Lanes.most(), 1n), ts, us, l, y, f, t, g, e, 1n+l, S.Said.ids(ss), cs, bs, p, k, c, la), echo.old(l, ts, us, f, t, N.Prog.two(g), bs, N.Cells.notes(cs), S.Said.ids(ss), ec), idle.old(ts, us, l, g, cs, bs, y, r2), r3, so),
-        ((Wh.boards(l, ts, us, l, K.le.refl(l), y, bs, N.Prog.two(g), r, e, b1), b2), b3), (dm, me), (r1, r4), (read(g, q, s, r, e, wd, l, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, l, w0, ts, us, cs, bs, y, x2), x3)), x4)
+        ((Wh.boards(l, ts, us, l, K.le.refl(l), y, bs, N.Prog.two(g), r, e, b1), b2), b3), (dm, me), (r1, r4), (read(g, q, s, r, e, wd, l, w0, ts, us, bs, y, x1), (Wh.deal(g, q, s, r, e, wd, l, w0, ts, us, cs, bs, y, x2), x3)), x4))
 
 # When the first lane has begun an epoch
 # --------------------------------------

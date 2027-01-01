@@ -9,10 +9,13 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/passes.bend as Pa
+import ./lanes_after_at.bend as At
 import ./lanes_ended_pass.bend as Ep
 import ./lanes_lane.bend as La
 import ./lanes_left_law.bend as Ll
 import ./lanes_main.bend as M
+import ./lanes_now.bend as N
+import ./lanes_stay_ways.bend as Wz
 
 # A lane whose work nobody needs any more decides
 # ===============================================
@@ -32,33 +35,33 @@ def Reads.law() -> Type:
 
 # THE STATE RIGHT AFTER THE PASS. Open
 def After.law() -> Type:
-  @+h: La.Here -> @+x: Me.St -> M.Right(La.Here.t(h)) -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.ended{} : La.Way} -> La.Decides(h, x) -> @+i: Ep.Words -> Reads.right(i, La.Here.l(h), C.St.vs(x), C.St.bs(x)) ->
-    @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} -> La.Saved(True{}, h, y)
+  @+h: La.Here -> @+x: Me.St -> @+u: Me.St -> @+wc: Wz.Cells() -> M.Right(La.Here.t(h)) -> Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))) -> {La.Way.of(h, x) == La.Way.ended{} : La.Way} -> N.Means(La.Here.t(h), La.Here.a(h)) -> Wz.Decides(wc, h, x, u) -> @+i: Ep.Words -> Reads.right(i, La.Here.l(h), C.St.vs(x), C.St.bs(x)) ->
+    @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} -> At.Saved(True{}, h, wc, C.St.bs(u), y)
 
 # The law
 # -------
 
-def go.rests(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, +ru: Bt.Vars.has(vs, Ma.Run(), 1), g: Ep.Rests(La.Here.n(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> La.Saved(True{}, h, y)) -> La.Decided(h, Me.St{vs, bs}):
+def go.rests(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, +u: Me.St, +wc: Wz.Cells(), +ru: Bt.Vars.has(vs, Ma.Run(), 1), g: Ep.Rests(La.Here.n(h), vs, bs), after: @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> At.Saved(True{}, h, wc, C.St.bs(u), y)) -> Wz.Decided(h, Me.St{vs, bs}, u, wc):
   match g:
     case Tuple{+ys, Tuple{+cs, Tuple{+go, Tuple{_, Tuple{+r0, _}}}}}:
-      (Me.St{ys, cs}, (((1, (ru, {==})), go), Inl{Inr{(r0, after(Me.St{ys, cs})(go))}}))
+      At.stopped(h, Me.St{vs, bs}, u, wc, Me.St{ys, cs}, ((1, (ru, {==})), go), r0, after(Me.St{ys, cs})(go))
 
 def runs(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, s: Ll.Seen(h, Me.St{vs, bs})) -> Bt.Vars.has(vs, Ma.Run(), 1):
   match s:
     case Tuple{Tuple{Tuple{_, Tuple{a, _}}, _}, _}:
       a
 
-def found(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, +ru: Bt.Vars.has(vs, Ma.Run(), 1), w: Hp.Ex(Ep.Words, i => Reads.right(i, La.Here.l(h), vs, bs)),
-    after: @+i: Ep.Words -> Reads.right(i, La.Here.l(h), vs, bs) -> @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> La.Saved(True{}, h, y)) -> La.Decided(h, Me.St{vs, bs}):
+def found(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, +u: Me.St, +wc: Wz.Cells(), +ru: Bt.Vars.has(vs, Ma.Run(), 1), w: Hp.Ex(Ep.Words, i => Reads.right(i, La.Here.l(h), vs, bs)),
+    after: @+i: Ep.Words -> Reads.right(i, La.Here.l(h), vs, bs) -> @+y: Me.St -> {La.Run(Pa.Pass(), La.Here.n(h), Me.St{vs, bs}) == Some{y} : Maybe<&2, Me.St>} -> At.Saved(True{}, h, wc, C.St.bs(u), y)) -> Wz.Decided(h, Me.St{vs, bs}, u, wc):
   match w:
     case Tuple{+i, Tuple{+e, +f}}:
-      go.rests(h, vs, bs, ru, (%e : Ep.Rests(Gr.U(_), vs, bs); Ep.rests(i, vs, bs, f)), after(i)((e, f)))
+      go.rests(h, vs, bs, u, wc, ru, (%e : Ep.Rests(Gr.U(_), vs, bs); Ep.rests(i, vs, bs, f)), after(i)((e, f)))
 
-def go(reads: Reads.law(), after: After.law(), +h: La.Here, x: Me.St, right: M.Right(La.Here.t(h)), +le: Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))), +e: {La.Way.of(h, x) == La.Way.ended{} : La.Way}, b: Ll.Both(h, x)) -> La.Decided(h, x):
-  match x e b:
-    case Me.St{+vs, +bs} +e Tuple{+s, d}:
-      found(h, vs, bs, runs(h, vs, bs, s), reads(h)(Me.St{vs, bs})(le)(e)(s), after(h)(Me.St{vs, bs})(right)(le)(e)(d))
+def go(reads: Reads.law(), after: After.law(), +h: La.Here, x: Me.St, +u: Me.St, +wc: Wz.Cells(), right: M.Right(La.Here.t(h)), +le: Gc.Le(1n+La.Here.l(h), M.Turn.w(La.Here.t(h))), +e: {La.Way.of(h, x) == La.Way.ended{} : La.Way}, me: N.Means(La.Here.t(h), La.Here.a(h)), +d: Wz.Decides(wc, h, x, u)) -> Wz.Decided(h, x, u, wc):
+  match x e d:
+    case Me.St{+vs, +bs} +e +d:
+      found(h, vs, bs, u, wc, runs(h, vs, bs, Ll.seen(h, Me.St{vs, bs}, u, wc, d)), reads(h)(Me.St{vs, bs})(le)(e)(Ll.seen(h, Me.St{vs, bs}, u, wc, d)), after(h)(Me.St{vs, bs})(u)(wc)(right)(le)(e)(me)(d))
 
-# LEMMA: Decide.law of this way, from what the lane reads and the state after it
-def ended(reads: Reads.law(), after: After.law()) -> La.Decide.law(La.Way.ended{}):
-  +h => +x => right => +le => +e => d => go(reads, after, h, x, right, le, e, Ll.both(h, x, d))
+# LEMMA: Way.at of this way, from what the lane reads and the state after it
+def ended(reads: Reads.law(), after: After.law()) -> Wz.Way.at(La.Way.ended{}):
+  +h => +x => +u => +wc => right => +le => +e => me => +d => go(reads, after, h, x, u, wc, right, le, e, me, d)

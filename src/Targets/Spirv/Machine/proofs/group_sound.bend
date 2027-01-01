@@ -34,18 +34,18 @@ def ok.b() -> Yes(Gw.CodeOk(Go.Turns(), False{})): {==}
 def End() -> Nat:
   Gv.End(Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z())
 
-def end.is() -> {U32.from_nat(End()) == 21303 : U32}: {==}
+def end.is() -> {U32.from_nat(End()) == 21351 : U32}: {==}
 def end.fits() -> Yes(N.fits(32n, End())): {==}
-def bound.is() -> {Dv.Bound(Dv.Whole{Gi.Count(), Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z(), Go.Constants(), Go.Wide()}) == 21303 : U32}: {==}
+def bound.is() -> {Dv.Bound(Dv.Whole{Gi.Count(), Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z(), Go.Constants(), Go.Wide()}) == 21351 : U32}: {==}
 
 def Whole() -> Dv.Whole:
   Dv.Whole{Gi.Count(), Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z(), Go.Constants(), Go.Wide()}
 
 # the premises come as parameters, so that nobody computes the code here
-def check.of(+words: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +e: {Dv.Bound(Dv.Whole{86, a, t, b, c, Gi.Constants(), 277}) == 21303 : U32},
-  h: Yes(Va.Module.check(Gv.Before(Gv.Body(a, t, b, c)), 66816, 21303, Dt.Module(words, 86, a, t, b, c, Gi.Constants(), 277)))) ->
+def check.of(+words: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +e: {Dv.Bound(Dv.Whole{86, a, t, b, c, Gi.Constants(), 277}) == 21351 : U32},
+  h: Yes(Va.Module.check(Gv.Before(Gv.Body(a, t, b, c)), 66816, 21351, Dt.Module(words, 86, a, t, b, c, Gi.Constants(), 277)))) ->
   Yes(Va.Module.check(Dv.Raws(Dv.Whole{86, a, t, b, c, Gi.Constants(), 277}), 66816, Dv.Bound(Dv.Whole{86, a, t, b, c, Gi.Constants(), 277}), Dv.Module(words, Dv.Whole{86, a, t, b, c, Gi.Constants(), 277}))):
-  %Equal.sym(U32, Dv.Bound(Dv.Whole{86, a, t, b, c, Gi.Constants(), 277}), 21303, e) : Yes(Va.Module.check(Gv.Before(Gv.Body(a, t, b, c)), 66816, _, Dt.Module(words, 86, a, t, b, c, Gi.Constants(), 277)))
+  %Equal.sym(U32, Dv.Bound(Dv.Whole{86, a, t, b, c, Gi.Constants(), 277}), 21351, e) : Yes(Va.Module.check(Gv.Before(Gv.Body(a, t, b, c)), 66816, _, Dt.Module(words, 86, a, t, b, c, Gi.Constants(), 277)))
   h
 
 def check(+words: Nat) -> Yes(Va.Module.check(Dv.Raws(Whole()), 66816, Dv.Bound(Whole()), Dv.Module(words, Whole()))):
@@ -53,7 +53,7 @@ def check(+words: Nat) -> Yes(Va.Module.check(Dv.Raws(Whole()), 66816, Dv.Bound(
     Gv.checked(words, Go.A(), Ma.V(Ma.Run()), Go.Turns(), Go.Z(), Gt.struct.a(), Gt.struct.b(), Gt.struct.z(), ok.a(), ok.t(), ok.b(), ok.z(), end.fits(), end.is()))
 
 def low() -> Yes(U32.is_lt(Dv.Bound(Whole()), 4194304)):
-  %Equal.sym(U32, Dv.Bound(Whole()), 21303, bound.is()) : Yes(U32.is_lt(_, 4194304))
+  %Equal.sym(U32, Dv.Bound(Whole()), 21351, bound.is()) : Yes(U32.is_lt(_, 4194304))
   {==}
 
 # LAW: the host takes the words of the module for many lanes

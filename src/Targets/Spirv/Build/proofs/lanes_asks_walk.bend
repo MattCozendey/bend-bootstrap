@@ -198,11 +198,21 @@ def answer(+two: Nat, +v: Mm.Buffers, +b: Both, +n1: U32, +n2: U32, +fits: Pc.Fi
     (Inl{Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h))}, (Inl{Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h))},
       (longer(w, u, v, 1, U32.mul(n1, 16384), size.of(v, n1, s1), buffers(v, b, 1, {==}, h)), (longer(w, u, v, 2, n2, s2, buffers(v, b, 2, {==}, h)), Equal.sym(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), meet(w, u, v, 3, buffers(v, b, 3, {==}, h))))))))))))), (Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(u, 2), Mm.Buffers.at(w, 2), meet.back(w, u, v, 2, buffers(v, b, 2, {==}, h))), both.size(v, b, h)))
 
+# the word 1 is the same in both
+def one(+v: Mm.Buffers, b: Both, h: Both.is(v, b)) -> N.Word.stays(Both.w(b), Both.u(b), 1):
+  match b:
+    case Both{+x, +y, +a3, +a4, +w, +u5, +u}:
+      ((+w3, (+w4, +w0)), (+z4, +z5)) = h
+      +l = Equal.trans(Mu(), Me.Read(w, 0, 1), Me.Read(a4, 0, 1), Me.Read(v, 0, 1), W.other(a4, 0, 0, 4, w, 0, 1, w0, {==}),
+        Equal.trans(Mu(), Me.Read(a4, 0, 1), Me.Read(a3, 0, 1), Me.Read(v, 0, 1), W.other(a3, 0, 4, y, a4, 0, 1, w4, {==}), W.other(v, 0, 3, x, a3, 0, 1, w3, {==})))
+      +r = Equal.trans(Mu(), Me.Read(u, 0, 1), Me.Read(u5, 0, 1), Me.Read(v, 0, 1), W.other(u5, 0, 5, 0, u, 0, 1, z5, {==}), W.other(v, 0, 4, 0, u5, 0, 1, z4, {==}))
+      Equal.trans(Mu(), Me.Read(u, 0, 1), Me.Read(v, 0, 1), Me.Read(w, 0, 1), r, Equal.sym(Mu(), Me.Read(w, 0, 1), Me.Read(v, 0, 1), l))
+
 # the answer is the one that a helper gets (Served of lanes_now.bend, for each lane but the first one)
 def served(+v: Mm.Buffers, +b: Both, +h: Both.is(v, b)) -> N.Served(1n, Both.w(b), Both.u(b)):
   +w = Both.w(b)
   +u = Both.u(b)
-  (Inr{(nothing(v, b, h), five(v, b, h))}, (Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h)), Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h))))
+  ((one(v, b, h), five(v, b, h)), (Inr{(nothing(v, b, h), five(v, b, h))}, (Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h)), Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h)))))
 
 # Both ends are at the same place
 # -------------------------------

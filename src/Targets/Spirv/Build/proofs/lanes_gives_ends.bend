@@ -16,6 +16,7 @@ import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ./lanes_after_at.bend as At
 import ./lanes_counted.bend as Cn
 import ./lanes_decide_counts.bend as Dc
 import ./lanes_flag_join.bend as Fj
@@ -35,13 +36,17 @@ import ./lanes_gives_two.bend as Gt
 import ./lanes_gives_went.bend as Gw
 import ./lanes_kept_same.bend as Ks
 import ./lanes_lane.bend as La
+import ./lanes_lane_call.bend as Lc
 import ./lanes_main.bend as M
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 import ./lanes_rest_all.bend as Al
 import ./lanes_rest_records.bend as Rr
 import ./lanes_room_rest.bend as Rm
+import ./lanes_sees.bend as Se
 import ./lanes_state.bend as S
+import ./lanes_stay_kind.bend as Ki
+import ./lanes_stay_ways.bend as Wy
 import ./lanes_waits_off.bend as Wo
 import ./lanes_waits_old.bend as Od
 import ./lanes_used.bend as Us
@@ -100,20 +105,35 @@ def epoch(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: 
     case Tuple{_, Tuple{Tuple{+vw, Tuple{+v1, Tuple{+wr, +fr}}}, Tuple{_, Tuple{_, Tuple{+ep, _}}}}}:
       epoch.of(N.Prog.two(g), 1n+k, id, Bool.not(c), cs, ds, v, v1, w, e, wr, vw, ep, fr)
 
-def opens(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +n: Nat, +co: Com(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w), +on: S.All.once(a), +st: O.Kinds(g, q, s, c, e, wd, k, w0, Go.B(k, n, a), j, w), m1: N.Means(O.T(g, q, s, c, e, wd), a), ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
-  Go.opens(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, Gt.Rc(id, Bool.not(c)), [17], cl, n, w, keeps(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w, co), on, losts(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w, n, co), epoch(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w, co), st, m1, ho)
+def sees(c: S.Cells, +id: Nat, +b: Bool) -> {Se.Cells.shown(St.Told(id, b, c)) == Se.Cells.shown(c) : List<&2, Gc.Spot>}:
+  match c:
+    case S.Cells{_, _, _, _}:
+      {==}
+
+def told.of(+g: N.Prog, +k: Nat, +id: Nat, +b: Bool, +cl: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +h: La.Here, +e: {Ki.Prog(h) == g : N.Prog}, +l: {La.Here.l(h) == 1n+k : Nat}, st: Re.Step(g, 1n+k, Gt.Rc(id, b), [17], Nil{}, cl, St.Told(id, b, cl), u, w)) -> Wy.Moved(Some{cl}, Some{St.Told(id, b, cl)}, h, u):
+  match st:
+    case Tuple{_, Tuple{_, Tuple{x, _}}}:
+      At.moved(h, u, cl, St.Told(id, b, cl), Gt.Rc(id, b), (%Equal.sym(N.Prog, Ki.Prog(h), g, e) : Re.Cells.step(N.Prog.layout(_), La.Here.l(h), Gt.Rc(id, b), Nil{}, cl, St.Told(id, b, cl)); %Equal.sym(Nat, La.Here.l(h), 1n+k, l) : Re.Cells.step(N.Prog.layout(g), _, Gt.Rc(id, b), Nil{}, cl, St.Told(id, b, cl)); x), sees(cl, id, b))
+
+def told(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, h: Com(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w)) -> Wy.Moved(Some{cl}, Some{St.Told(id, Bool.not(c), cl)}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), cs):
+  match h:
+    case Tuple{+wr, _}:
+      told.of(g, k, id, Bool.not(c), cl, cs, w, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), {==}, {==}, On.step(g, k, id, Bool.not(c), t, cl, cs, bs, ds, w, wr))
+
+def opens(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +n: Nat, +co: Com(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w), +on: S.All.once(a), +st: O.Kinds(g, q, s, c, e, wd, k, w0, Go.B(k, n, a), j, w, St.Told(id, Bool.not(c), cl)), m1: N.Means(O.T(g, q, s, c, e, wd), a), ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w):
+  Go.opens(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, Gt.Rc(id, Bool.not(c)), [17], cl, n, w, keeps(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w, co), on, losts(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w, n, co), epoch(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w, co), St.Told(id, Bool.not(c), cl), st, told(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w, co), m1, ho)
 
 # All lanes work
 # --------------
 
 def on.at(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +z: U32, +i: Nat, +em: {m == G.Mode.many() : U32}, +on: S.All.once(S.All{ts, ss, ck}), co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), kr: Gc.And(On.Knows(Some{j}, g, q, s, Me.Bit(c), e, wd, k, Gv.Tasks.give(1n+k, i, ts), S.Said.ids(ss), id, Bool.not(c), cl, v, w), Fj.Right(id, Gp.Later(Bool.not(c)), 1n+k, Gv.All.give(1n+k, i, S.All{ts, ss, ck}))),
-  +one: Tu.One(g, q, s, Me.Bit(c), e, wd, k, Gv.All.give(1n+k, i, S.All{ts, ss, ck}), cl, cs, p, n, z), +ou: Dc.Out(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, 1n+k, Gv.All.give(1n+k, i, S.All{ts, ss, ck}), cl, cs, m, p, n, z)) -> La.Open.on.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, Go.B(k, i, S.All{ts, ss, ck}), w):
+  +one: Tu.One(g, q, s, Me.Bit(c), e, wd, k, Gv.All.give(1n+k, i, S.All{ts, ss, ck}), cl, cs, p, n, z), +ou: Dc.Out(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, 1n+k, Gv.All.give(1n+k, i, S.All{ts, ss, ck}), cl, cs, m, p, n, z)) -> Lc.On.with(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, Go.B(k, i, S.All{ts, ss, ck}), w, St.Told(id, Bool.not(c), cl)):
   match co kr:
     case Tuple{+wr, Tuple{+sw, Tuple{_, Tuple{+no, Tuple{_, Tuple{Tuple{+hw, +h0}, +hr}}}}}} Tuple{+kn, +rr}:
       On.on(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, Gv.Tasks.give(1n+k, i, ts), ss, ck, id, Bool.not(c), t, cl, cs, bs, ds, v, w, m, p, n, z, hw, h0, hr, em, wr, rr, noted(S.All{ts, ss, ck}, 1n+k, i, cl, no), Gv.once(ts, ss, ck, 1n+k, i, on), sw, kn, one, ou)
 
 def on.join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +z: U32, +xs: Xs(), +em: {m == G.Mode.many() : U32}, +on: S.All.once(S.All{ts, ss, ck}), +co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), who: Who(Some{j}, ts, g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), m1: N.Means(O.T(g, q, s, c, e, wd), S.All{ts, ss, ck}), ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs),
-  h: Tu.Begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{ts, ss, ck}, cl, cs, m, p, n, z, xs)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us), w):
+  h: Tu.Begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{ts, ss, ck}, cl, cs, m, p, n, z, xs)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us), Some{cl}, cs, w):
   match h:
     case Tuple{+ou, +one}:
       +i = As.Gives(xs, 1n+k)
@@ -121,7 +141,7 @@ def on.join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d
 
 def on.boards(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +z: U32, +em: {m == G.Mode.many() : U32}, +sz: Tu.Sizes(g, Me.Bit(c), wd, k, cs), +qu: Cn.Quits(cs, N.Prog.two(g), 1n+k, Me.Bit(c)), +co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), who: Who(Some{j}, ts, g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), m1: N.Means(O.T(g, q, s, c, e, wd), S.All{ts, ss, ck}), ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs),
   +ot: N.Others.now.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, S.All{ts, ss, ck}, ts, cl, cs, p, n, z), +hb: N.Body.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, S.All{ts, ss, ck}, cl, cs, m, p, n, z), +rd: N.Read.now(O.T(g, q, s, c, e, wd), 1n+k, w0, ts, cs), +dl: N.Deal.now(O.T(g, q, s, c, e, wd), 1n+k, w0, ts, cl, cs), +rp: Gc.And(La.Heard.now(1n+k, cs, N.Prog.two(g), wd, cl, m, p, n, z), N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(c)), p, n, z, cl)),
-  +fi: N.Said.first(1n+k, N.Firsts(cs, N.Prog.two(g), Me.Bit(c), e, wd, m, p, n, z)), +ba: N.Banks.now(cs, N.Prog.two(g), Me.Bit(c), 1n+k, wd), h: Hp.Ex(Xs(), xs => Cn.Boards(xs, g, Me.Bit(c), e, wd, w0, cs))) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us), w):
+  +fi: N.Said.first(1n+k, N.Firsts(cs, N.Prog.two(g), Me.Bit(c), e, wd, m, p, n, z)), +ba: N.Banks.now(cs, N.Prog.two(g), Me.Bit(c), 1n+k, wd), h: Hp.Ex(Xs(), xs => Cn.Boards(xs, g, Me.Bit(c), e, wd, w0, cs))) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us), Some{cl}, cs, w):
   match h:
     case Tuple{+xs, +xb}:
       on.join(g, q, s, c, e, wd, d, k, w0, most, ts, ss, ck, j, us, vs, bs, cs, cl, id, t, ds, v, w, m, p, n, z, xs, em, Wn.once.of(Some{j}, g, q, s, Me.Bit(c), e, wd, 1n+k, S.All{ts, ss, ck}, ts, cl, cs, p, n, z, ot), co, who, m1, ho, Tu.begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{ts, ss, ck}, cl, cs, m, p, n, z, xs, sz, qu, xb, ot, hb, rd, dl, rp, fi, ba))
@@ -133,7 +153,7 @@ def mode.of(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32,
 
 # LEMMA. w4: the lane is the one that left
 def on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +z: U32, +l64: Gc.Le(2n+k, 64n), +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(cs, 1), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +ep: S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), +w4: S.Link.is(v, N.Prog.two(g), 17, 4), +co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), who: Who(Some{j}, ts, g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), m1: N.Means(O.T(g, q, s, c, e, wd), S.All{ts, ss, ck}),
-  +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs), ha: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs), +hc: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), h: Wn.On(g, q, s, c, e, wd, k, w0, S.All{ts, ss, ck}, j, cs, cl, m, p, n, z)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us), w):
+  +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs), ha: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs), +hc: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), h: Wn.On(g, q, s, c, e, wd, k, w0, S.All{ts, ss, ck}, j, cs, cl, m, p, n, z)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{ts, ss, ck}, j, us), Some{cl}, cs, w):
   match ha hc h:
     case Tuple{Tuple{+hw, +h0}, Tuple{_, Tuple{+tw, Tuple{+ec, _}}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+w64, _}, _}}}}}} Tuple{+hb, Tuple{Tuple{+rd, Tuple{+dl, Tuple{+aw, +rp}}}, Tuple{+fi, Tuple{+lt, +bn}}}}:
       +two = N.Prog.two(g)
@@ -144,20 +164,20 @@ def on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.D
 # ------------------------------------
 
 def off.at(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +t0: S.Task, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +p: U32, +n: U32, +z: U32, +i: Nat, co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), kr: Gc.And(On.Knows(None{}, g, q, s, Me.Bit(c), e, wd, k, Gv.Tasks.give(1n+k, i, ts), S.Said.ids(ss), id, Bool.not(c), cl, v, w), Fj.Right(id, Gp.Later(Bool.not(c)), 1n+k, Gv.All.give(1n+k, i, S.All{Con{t0, ts}, ss, ck}))),
-  h: Wo.Begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, i, t0, ts, ss, ck, cl, cs, p, n, z)) -> La.Open.off.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, Go.B(k, i, S.All{Con{t0, ts}, ss, ck}), w):
+  h: Wo.Begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, i, t0, ts, ss, ck, cl, cs, p, n, z)) -> Lc.Off.with(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, Go.B(k, i, S.All{Con{t0, ts}, ss, ck}), w, St.Told(id, Bool.not(c), cl)):
   match co kr h:
     case Tuple{+wr, Tuple{+sw, Tuple{_, Tuple{+no, Tuple{_, Tuple{Tuple{+hw, +h0}, +hr}}}}}} Tuple{+kn, +rr} Tuple{+bo, Tuple{+one, Tuple{+on, _}}}:
       Ow.off(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, Gv.Task.give(1n+k, i, t0), Gv.Tasks.give(1n+k, i, ts), ss, ck, id, Bool.not(c), t, cl, cs, bs, ds, v, w, p, n, z, hw, h0, hr, wr, rr, noted(S.All{Con{t0, ts}, ss, ck}, 1n+k, i, cl, no), on, sw, kn, one, bo)
 
 def off.boards(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +t0: S.Task, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +p: U32, +n: U32, +z: U32, +sz: Tu.Sizes(g, Me.Bit(c), wd, k, cs), +qu: Cn.Quits(cs, N.Prog.two(g), 1n+k, Me.Bit(c)), +on: S.All.once(S.All{Con{t0, ts}, ss, ck}), +co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), who: Who(None{}, ts, g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), m1: N.Means(O.T(g, q, s, c, e, wd), S.All{Con{t0, ts}, ss, ck}), ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs), +md: Wo.Mid(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{Con{t0, ts}, ss, ck}, cl, cs, p, n, z),
-  h: Hp.Ex(Xs(), xs => Cn.Boards(xs, g, Me.Bit(c), e, wd, w0, cs))) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us), w):
+  h: Hp.Ex(Xs(), xs => Cn.Boards(xs, g, Me.Bit(c), e, wd, w0, cs))) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us), Some{cl}, cs, w):
   match h:
     case Tuple{+xs, +xb}:
       +i = As.Gives(xs, 1n+k)
-      opens(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w, i, co, on, Inr{Inl{off.at(g, q, s, c, e, wd, d, k, w0, most, t0, ts, ss, ck, j, us, vs, bs, cs, cl, id, t, ds, v, w, p, n, z, i, co, who(i), Wo.begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, t0, ts, ss, ck, cl, cs, p, n, z, xs, sz, qu, xb, md))}}, m1, ho)
+      opens(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w, i, co, on, Inr{off.at(g, q, s, c, e, wd, d, k, w0, most, t0, ts, ss, ck, j, us, vs, bs, cs, cl, id, t, ds, v, w, p, n, z, i, co, who(i), Wo.begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, t0, ts, ss, ck, cl, cs, p, n, z, xs, sz, qu, xb, md))}, m1, ho)
 
 def off.some(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +t0: S.Task, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +p: U32, +n: U32, +z: U32, +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(cs, 1), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), who: Who(None{}, ts, g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), m1: N.Means(O.T(g, q, s, c, e, wd), S.All{Con{t0, ts}, ss, ck}),
-  +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs), ha: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs), +hc: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), +h: Wo.Mid(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{Con{t0, ts}, ss, ck}, cl, cs, p, n, z), hh: Wo.Mid(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{Con{t0, ts}, ss, ck}, cl, cs, p, n, z)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us), w):
+  +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs), ha: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs), +hc: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), +h: Wo.Mid(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{Con{t0, ts}, ss, ck}, cl, cs, p, n, z), hh: Wo.Mid(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{Con{t0, ts}, ss, ck}, cl, cs, p, n, z)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{Con{t0, ts}, ss, ck}, j, us), Some{cl}, cs, w):
   match ha hc hh:
     case Tuple{Tuple{+hw, +h0}, Tuple{_, Tuple{+tw, Tuple{+ec, _}}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+w64, _}, _}}}}}} Tuple{Tuple{Tuple{_, Tuple{_, +on}}, _}, Tuple{Tuple{+rd, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+lt, _}, _}}}}}}}:
       +two = N.Prog.two(g)
@@ -165,9 +185,9 @@ def off.some(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +
 
 # LEMMA
 def off(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +us0: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +p: U32, +n: U32, +z: U32, +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(cs, 1), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +co: Com(g, q, s, c, e, wd, d, k, w0, most, S.All{us0, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), who: Who(None{}, S.Tasks.rest(us0), g, q, s, c, e, wd, d, k, w0, most, S.All{us0, ss, ck}, j, us, vs, bs, cs, cl, id, t, ds, v, w), m1: N.Means(O.T(g, q, s, c, e, wd), S.All{us0, ss, ck}),
-  +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{us0, ss, ck}, j, us, vs, bs, cs), +h: Wo.Mid(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{us0, ss, ck}, cl, cs, p, n, z)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{us0, ss, ck}, j, us), w):
+  +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, S.All{us0, ss, ck}, j, us, vs, bs, cs), +h: Wo.Mid(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, S.All{us0, ss, ck}, cl, cs, p, n, z)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{us0, ss, ck}, j, us), Some{cl}, cs, w):
   match us0 co who m1 ho h:
     case Nil{} +co who m1 +ho +h:
-      Empty.absurd(La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{Nil{}, ss, ck}, j, us), w), Od.none(g, q, s, c, e, wd, d, k, w0, most, ss, ck, j, us, vs, bs, cs, cl, p, n, z, w, h))
+      Empty.absurd(At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, S.All{Nil{}, ss, ck}, j, us), Some{cl}, cs, w), Od.none(g, q, s, c, e, wd, d, k, w0, most, ss, ck, j, us, vs, bs, cs, cl, p, n, z, w, h))
     case Con{+t0, +ts} +co who m1 +ho +h:
       off.some(g, q, s, c, e, wd, d, k, w0, most, t0, ts, ss, ck, j, us, vs, bs, cs, cl, id, t, ds, v, w, p, n, z, sm, wh, vw, co, who, m1, ho, ho, co, h, h)
