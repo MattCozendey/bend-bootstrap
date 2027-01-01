@@ -1115,3 +1115,9 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  A pass with a jump can change the cells two times: the jump, and then the lane shows its cells. One step asks that each new note is in the room that the lane had before. For the first lane the state says only that its memory does not end before
          (Later of lanes_next_space.bend): when it ends later behind the jump, the new note can be behind the old end. Read from the texts; there is no closed picture of such a run.
     LEMMA moved of lanes_stay_kind.bend: one step is enough. So who shows one step changes one line.
+
+ J50 Ways.law(q) of src/Targets/Spirv/Build/proofs/lanes_behind_goes.bend (inner, open law; proofs only): ONE LAW IS NOW THREE.
+    old  the turn of the block runs to a sure jump with a status that is not 6, and the lane is not at the enter of its own offer
+    new  Leads.law(q), of the kind: the head of the turn says a sure jump, and the lane is not at that enter. Trap.law(q), of the kind: the whole pass when the function takes another number of words (status 6).
+         Free.law, for all kinds: the turn touches no place of the collector that is free (Jr.Frees.law).
+    Why  The old law is false when the number of words is another: the first lane traps then. That the turn runs is now proven (LEMMA led of lanes_behind_lead.bend with LEMMA jumped of lanes_behind_op.bend), so no kind must show it.
