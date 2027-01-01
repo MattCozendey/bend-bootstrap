@@ -12,6 +12,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/calc.bend as Nc
 import ../../Prims/impl.bend as Pm
 import ../../Prims/spec.bend as Ps
 import ../../Prims/proofs/good.bend as G
@@ -325,4 +326,4 @@ def run(two: Bool, +o: F32.Flo, +a: Word(32n), +b: Word(32n), h: {F32.Flo.is_two
   %h : {Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, a}, Nt.Number.word{32n, b}) == Nt.Flo.number(_, o, Some{a}, Some{b}) : Maybe<&2, Nt.Number>}
   %float(a) : {Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, a}, Nt.Number.word{32n, b}) == Nt.Flo.number(F32.Flo.is_two(o), o, _, Some{b}) : Maybe<&2, Nt.Number>}
   %float(b) : {Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, a}, Nt.Number.word{32n, b}) == Nt.Flo.number(F32.Flo.is_two(o), o, Nt.Number.float(Nt.Number.word{32n, a}), _) : Maybe<&2, Nt.Number>}
-  {==}
+  Nc.flo(o, Nt.Number.word{32n, a}, Nt.Number.word{32n, b})
