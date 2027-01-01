@@ -1,0 +1,45 @@
+AWAY: package 6, where the work stopped
+=======================================
+All files named are in src/Targets/Spirv/Build/proofs. No law of the package is closed. No proof with the whole of Runs.law or After.law is written yet: the parts below are not joined.
+
+NOT JUDGED  lanes_away_sees was judged on the base 13cd89123 (23 found, 0 refused). All other lanes_away_* files had 0 refused before that merge of 130 commits, and were NOT judged again after it.
+
+OPEN LAWS
+---------
+Runs.law (lanes_away_law)    how the pass of a lane that is away runs: it ends in Turns, Rest or Home. FALSE as written (GAP 1). 10 of the 11 cases of handover/away/table.txt have a proof; open: the case Due of the lane 0 (11), and the join.
+After.law (lanes_away_law)   what the state shows after that pass (Now). Not started. It is the larger half.
+Way.at(away)                 `away` of lanes_away_law gives it from the two laws above (judged before the merge).
+Back.at, Resume.at (lanes_stay_ways)   a lane that goes back, or goes on after a stop, ends in Went. Not started.
+
+GAP 1  (STATE, found by reading; no closed state is built)
+  LAW     Runs.law, case Due of the lane 0
+  TEXT    lanes_now.bend, Room.idle
+            old  Gc.Alt(Made.not(n, v, two, e), Hp.Ex(S.Space, ..))
+            new  Gc.Alt(Gc.And(Gc.Le(1n, l), Made.not(n, v, two, e)), Hp.Ex(S.Space, ..))
+  WHY     handover/away/due_false.txt: with Made.not the words 40 and 54 of the first lane are free. Enter does not call Fresh for the lane 0, and Root.put stores outside the buffer 1: the run is None.
+  TRUE    the first lane has its memory from the boot on. room.root of lanes_reads.bend makes Room.at(0n, ..) from Root.idle and always takes the right case.
+  MAKERS  the lemmas that move Room.idle pass one fact more: lanes_{enter_told,grow_state,hush_state,paid_state,renew_state,still_state,rest_idle,reads}.bend. Not written: the change waited for an answer.
+
+GAP 2  (premise of Runs.law; no change of a shared text)
+  Runs.law does not have N.Means, and the case Due needs it: the place of the function of the offer (Place.law of lanes_enter_fn.bend, from Real).
+  After.law and Way.at have N.Means. Way out without a change of the text: prove Wz.Way.at(La.Way.away{}) directly, with `go` of lanes_away_law.bend as the model.
+  Or give Runs.law the premise N.Means(La.Here.t(h), La.Here.a(h)).
+
+PREMISE OTHER
+  Room.law of lanes_room.bend, as `room: Ro2.Room.law()`: the words 40 and 54 of the first lane at work (lanes_away_done.bend, `done`).
+
+WHAT IS THERE FOR Runs.law
+  lanes_away_split   split: the state gives Lands, or a Task that is one of: works, due, leaves (two boards)
+  lanes_away_left    left: the cases 3 to 7 (leaves)
+  lanes_away_done    done: the cases 8 to 10 (works), from Room.law
+  lanes_away_idle    the cases 1 and 2 (no offer)
+  lanes_away_clean   begin: Begin at the lane 0 gives the new space and its state (Ran, Has, Numbers)
+  lanes_away_sees    regs, idle.space, told, word: the registers and the memory that the first lane sees at the offer are those of the state
+
+CASE Due, NEXT STEPS (from Room.rests of the lane 0, which GAP 1 gives)
+  1  Enter for the lane 0: a twin of again.of (lanes_enter_had) and made (lanes_enter_join), with C.begin of lanes_away_clean in place of Eb0.made; the cells come with lanes_away_sees. Result: Lx.Goal and E.Has.
+  2  The half of the pass with Goes = 1: Af.Front and Ah.Second exist for Goes = 0 only. Ap.Seconds(0, v0, b0, us, ds) is the aim. takes_run `works` gives the run to Enter.
+  3  The words that stay over Enter: for a word i of control that is no store of Cleaned, of `own` or of E.Rest.links: St.kept and J.stay. lanes_enters_left (`miss`, `word`) does it for i < 66.
+     Needed: 40 and 54, the words of Look (links 119 to 122), link 124, the word 0 of the buffer 2, the size of control. Then On.Solid holds after Enter.
+  4  The landing: ends.aged of lanes_away_done, with own = id, m = n = 1, and g = the count before (the age of the entries is separate from their count now).
+  5  The join: split, then left, done or Due; then Lands to Turns, Rest or Home.

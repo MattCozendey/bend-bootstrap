@@ -57,7 +57,7 @@ def room.of(+g: N.Prog, +r: U32, +wd: Nat, +l: Nat, +w0: Nat, +u: Mm.Buffers, h:
   (_, (_, (_, (a, _)))) = h
   a
 
-def close(+j: N.Far, +t: N.Turn, +l: Nat, +w0: Nat, +b: S.All, +w: Mm.Buffers, +cs: S.Cells, +z: Me.St, st: Lc.Starts(t, l, b, cs, w, z), h: Gc.And(L.Open.far(Some{j}, t, l, w0, b, w), Nx.Open.with(j, t, l, w0, b, w, cs))) -> Ln.Opens.at(j, t, l, w0, cs, b, w, z):
+def close(+j: N.Far, +t: N.Turn, +l: Nat, +w0: Nat, +b: S.All, +w: Mm.Buffers, +cs: S.Cells, +z: Me.St, st: Lc.Starts(Some{j}, t, l, b, cs, w, z), h: Gc.And(L.Open.far(Some{j}, t, l, w0, b, w), Nx.Open.with(j, t, l, w0, b, w, cs))) -> Ln.Opens.at(j, t, l, w0, cs, b, w, z):
   (o, x) = h
   (o, (x, st))
 
@@ -68,6 +68,6 @@ def opens(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +w
   Ln.Opens.at(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, Js.Now(m, shown, notes, ss, l, s2), Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, z):
   +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
   +ds = {Js.Now(m, shown, notes, ss, l, s2) : S.Cells}
-  close(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, ds, z, (xs, (ys, (own, (e, (es, ({==}, (pl, sa))))))),
+  close(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, ds, z, (xs, (ys, (own, (e, (es, ({==}, (pl, ((en, Lc.begun(l, i)), sa)))))))),
     Jo.opens(i, g, q, Nil{}, s0, r, e0, wd, l, w0, m, shown, notes, ss, s, s2, u, w, xs, ys, sd, ck, own, c, e, es, bd, wh, lay, Br.up(l, g, cs, u, w, room.of(g, r, wd, l, w0, u, bd), k), jump(g, q, ck, l, s, s2, m, shown, notes, ss, u, w, k, sp), Br.highs(l, g, cs, s, s2, u, w, li, k), en, nw, Br.zero(l, g, cs, u, w, room.of(g, r, wd, l, w0, u, bd), z0, ct, k),
       Lc.start(g, e0, S.Said.ids(sd), ds, w, l, own, e, es, sa), op, h))

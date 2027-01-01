@@ -5,7 +5,7 @@
 #   Nx.Next.law   where the walk of a lane is                            ./lanes_next_turn.bend
 #   Pc.Laws       both frames are in their places                        ./lanes_near_places.bend
 #   Act.law       for the kind of the turn: it runs on the slice, and does what a step of the machine does
-# Here the meaning is used for the walk only. Act.law is told the place as data (Where of ./lanes_near_walk.bend).
+# Here the meaning is used for the walk only. Act.law is told the place as data (Where of ./lanes_near_site.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -28,7 +28,7 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/turn_state.bend as Ts
 import ./lanes_near_frames.bend as Fm
-import ./lanes_near_walk.bend as Wk
+import ./lanes_near_site.bend as Wk
 import ./lanes_near_places.bend as Pc
 import ./lanes_near_takes.bend as Nt2
 import ./lanes_placed.bend as Pl

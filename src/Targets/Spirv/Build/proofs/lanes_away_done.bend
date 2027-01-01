@@ -100,7 +100,7 @@ def failed(+two: Nat, +vs: Xs(), +bs: Mm.Buffers, +v0: Xs(), +b0: Mm.Buffers, +f
 # The second half
 # ---------------
 
-def ends(+two: Nat, +b: Bool, +pk: U32, +w: Bool, +own: Nat, +m: Nat, +n: Nat, +p: Nat, +ea: U32, +rv: U32, +fr: U32, +pc: U32, +fc: U32, +vs: Xs(), +bs: Mm.Buffers, +v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +sm: Sw.Small(two), +h1: Gc.Le(1n, n), +h24: Gc.Le(n, 24n), +em: {U32.from_nat(m) == U32.from_nat(n) : U32}, +fo: Front(vs, bs, v0, b0), +ru: Bt.Vars.has(vs, Ma.Run(), 1), +hf: Bt.Vars.has(us, G.Fc(), fc), +so: On.Solid(two, p, ds), +rd: Am.Ready(two, b, pk, m, 0, ea, rv, w, fr, pc, us),
+def ends.aged(+two: Nat, +b: Bool, +pk: U32, +w: Bool, +own: Nat, +m: Nat, +g: Nat, +n: Nat, +p: Nat, +ea: U32, +rv: U32, +fr: U32, +pc: U32, +fc: U32, +vs: Xs(), +bs: Mm.Buffers, +v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +sm: Sw.Small(two), +h1: Gc.Le(1n, n), +h24: Gc.Le(n, 24n), +em: {U32.from_nat(m) == U32.from_nat(n) : U32}, +fo: Front(vs, bs, v0, b0), +ru: Bt.Vars.has(vs, Ma.Run(), 1), +hf: Bt.Vars.has(us, G.Fc(), fc), +so: On.Solid(two, p, ds), +rd: Am.Aged(two, b, pk, m, g, 0, ea, rv, w, fr, pc, us),
     h: Wo.Ends(v0, b0, us, ds, two, b, pk, w, own)) -> Lands(two, vs, bs):
   match h:
     case Inl{x}:
@@ -108,7 +108,11 @@ def ends(+two: Nat, +b: Bool, +pk: U32, +w: Bool, +own: Nat, +m: Nat, +n: Nat, +
     case Inr{Inl{x}}:
       homed(two, vs, bs, v0, b0, fo, ru, x)
     case Inr{Inr{+x}}:
-      turned(two, vs, bs, v0, b0, fo, ru, On.onward(v0, b0, us, ds, two, b, pk, w, own, m, n, p, ea, rv, fr, pc, fc, sm, h1, h24, em, hf, so, x, rd))
+      turned(two, vs, bs, v0, b0, fo, ru, On.onward(v0, b0, us, ds, two, b, pk, w, own, m, g, n, p, ea, rv, fr, pc, fc, sm, h1, h24, em, hf, so, x, rd))
+
+def ends(+two: Nat, +b: Bool, +pk: U32, +w: Bool, +own: Nat, +m: Nat, +n: Nat, +p: Nat, +ea: U32, +rv: U32, +fr: U32, +pc: U32, +fc: U32, +vs: Xs(), +bs: Mm.Buffers, +v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +sm: Sw.Small(two), +h1: Gc.Le(1n, n), +h24: Gc.Le(n, 24n), +em: {U32.from_nat(m) == U32.from_nat(n) : U32}, +fo: Front(vs, bs, v0, b0), +ru: Bt.Vars.has(vs, Ma.Run(), 1), +hf: Bt.Vars.has(us, G.Fc(), fc), +so: On.Solid(two, p, ds), +rd: Am.Ready(two, b, pk, m, 0, ea, rv, w, fr, pc, us),
+    h: Wo.Ends(v0, b0, us, ds, two, b, pk, w, own)) -> Lands(two, vs, bs):
+  ends.aged(two, b, pk, w, own, m, m, n, p, ea, rv, fr, pc, fc, vs, bs, v0, b0, us, ds, sm, h1, h24, em, fo, ru, hf, so, rd, h)
 
 def came(+two: Nat, +vs: Xs(), +bs: Mm.Buffers, +b: Bool, +pk: U32, +cl: U32, +k: Nat, +f: Nat, +ea: U32, +rv: U32, +xs: Xs(), +ep: U32, +w: U32, +e: Lo.End, +kk: Nat, +cs: Mm.Buffers, +q: Bool, +fr: U32, +ws: Xs(), +ds: Mm.Buffers, h: Bu.Half(two, b, pk, cl, k, f, ea, rv, vs, bs, xs, ep, w, e, kk, cs, q, fr, ws, ds)) -> Front(vs, bs, ws, cs):
   match h:

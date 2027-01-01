@@ -51,8 +51,9 @@ def buffer.of(+v: Mm.Buffers, +n: U32, h: Sigma<&2, &2, Mm.Buffer, c => K.P2({Mm
   (+c, (e, _)) = h
   (c, e)
 
-def buffer(+v: Mm.Buffers, h: Dp.Both(v)) -> Hp.Ex(Mm.Buffer, b => {Mm.Buffers.at(v, 1) == Some{b} : MB()}):
-  ((_, (+n, (_, (s, _)))), _) = h
+def buffer(+v: Mm.Buffers, h: Ps.Exact(v)) -> Hp.Ex(Mm.Buffer, b => {Mm.Buffers.at(v, 1) == Some{b} : MB()}):
+  ((+p, (_, (_, s))), _) = h
+  +n = U32.mul(p, 16384)
   buffer.of(v, n, Di.buffer.of(Mm.Buffers.at(v, 1), v, n, {==}, s))
 
 def put(+v: Mm.Buffers, +x: Bs(), +fx: {Sv.Spirv.input.fits(Dp.Len(x)) == True{} : Bool}, +l: Lof.Lows(Pa.Three(), v, Pa.Ask(v)), +k: Lof.Lows([Lof.Low{4, U32.from_nat(Dp.Len(x))}], Pa.Ask(v), Ph.asks(Pa.Ask(v), x)), b: Hp.Ex(Mm.Buffer, b => {Mm.Buffers.at(v, 1) == Some{b} : MB()})) -> {Sv.Spirv.put(Pa.Ask(v), 0, 0, x) == Some{Ph.asks(Pa.Ask(v), x)} : MS()}:
@@ -87,7 +88,7 @@ def two.fits(+two: Nat, +v: Mm.Buffers, o: Pg.One(two, v)) -> Re.Fits(two):
   +m = Nat.mul(31n, two)
   Nm.fits.le(Nms.n32(), two, Sl.Slice.size(two), K.le.trans(two, Nat.add(two, m), Nat.add(256n, Nat.add(two, m)), K.le.add(two, m), K.le.right(256n, Nat.add(two, m))), Nm.fits.more(Nms.n30(), 2n, Sl.Slice.size(two), f))
 
-def goes.on(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +c: {d == S.Cpu{pc, fp, alt, 0, 4294967295} : S.Cpu}, +b: Dp.Both(v), +a: Gc.And(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0)), +r: Dp.Rests(z, f, 1n, Pq.Next(d), v), +q: Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v))), +s: Pq.Still(N.Prog.two(X.Fixed.g(z)), v),
+def goes.on(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +c: {d == S.Cpu{pc, fp, alt, 0, 4294967295} : S.Cpu}, +b: Ps.Exact(v), +a: Gc.And(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0)), +r: Dp.Rests(z, f, 1n, Pq.Next(d), v), +q: Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v))), +s: Pq.Still(N.Prog.two(X.Fixed.g(z)), v),
   t: Gc.And(Ps.Turn(Dw.Part.of(z, False{}, False{}), False{}, S.Cpu{pc, fp, alt, 0, 4294967295}, v, S.Cpu{U32.add(pc, 4), fp, alt, 0, 4294967295}, Pa.Ask(v)), Ps.Bare.at(S.Cpu{pc, fp, alt, 0, 4294967295}, v))) ->
   Ps.Goes(+y => +e => +u => Goal(z, f, y, e, u), Dw.Part.of(z, False{}, False{}), False{}, d, v):
   (+t1, +ba) = t
@@ -99,7 +100,7 @@ def goes.two(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: 
   ((+o, +h), ((+a, _), +b)) = s0
   +q = {Pa.three(v, h) : Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v)))}
   +as = {Pa.asked(v, h) : Gc.And(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0))}
-  goes.on(z, f, d, v, pc, fp, alt, c, b, as, r, q, s, Pq.host(Dw.Part.of(z, False{}, False{}), False{}, n, pc, fp, alt, 4294967295, kc, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, o), a, h, bl, Unit{}, K.p2.fst(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0), as), q))
+  goes.on(z, f, d, v, pc, fp, alt, c, b, as, r, q, s, Pq.host(Dw.Part.of(z, False{}, False{}), False{}, n, pc, fp, alt, 4294967295, kc, v, two.fits(N.Prog.two(X.Fixed.g(z)), v, o), a, h, bl, Unit{}, Unit{}, K.p2.fst(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0), as), q))
 
 def goes.at(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, 1n, Pq.Next(d), v), fr: Pq.Front(d, v), +s: Pq.Still(N.Prog.two(X.Fixed.g(z)), v)) -> Ps.Goes(+y => +e => +u => Goal(z, f, y, e, u), Dw.Part.of(z, False{}, False{}), False{}, d, v):
   (+n, (+pc, (+fp, (+alt, (+kc, (+c, +b)))))) = fr

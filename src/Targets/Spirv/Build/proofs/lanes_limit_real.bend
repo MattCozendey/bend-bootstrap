@@ -1,9 +1,8 @@
 # The words of a call of the run
 # ==============================
 #
-# For ./lanes_limit.bend. The state of the lanes says of a call c that the run of the program comes to the step of c (Ss.Call.step). That does not bound the words that c itself holds (FACT drops, FACT many), so a collection at such a call keeps more than the limit counts. Small is what the
-# calls of a run have: no more words than the states of the run, but for the numbers of Rg.Load.
-# LEMMA next, LEMMA pass: from such a call the next one is so too. LEMMA load: then its words are in the limit.
+# For ./lanes_limit.bend. Why Small of ./lanes_small.bend is asked of a call: FACT drops, FACT many. The run from the step of a call may have no words, and the call as many as one likes. So a collection at this call keeps more than the limit counts.
+# LEMMA load: a call that is Small is in the limit.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -22,6 +21,7 @@ import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ./alone_words.bend as Wo
 import ./lanes_bound.bend as Bo
 import ./lanes_now.bend as N
+import ./lanes_small.bend as Sm
 import ./lanes_state.bend as S
 
 # A call with more words than its run
@@ -59,34 +59,6 @@ def lives.none(+v: Fl.Val) -> Bo.Lives(Blocks(), First(v), 0n):
 def many() -> Gc.Le(100n, Rd.Call.words(Holds(List.of(50n)))):
   {==}
 
-# The words of a call
-# -------------------
-
-# no more words than the states of some steps of the run
-def Small(+bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call) -> Data:
-  Hp.Ex(Nat, n => Gc.Le(Rg.Load(c), Nat.add(Nu.n36(), Fs.Run.words(n, bs, s))))
-
-def more(a: Nat, +x: Nat, +y: Nat, h: Gc.Le(x, y)) -> Gc.Le(Nat.add(a, x), Nat.add(a, y)):
-  match a:
-    case 0n:
-      h
-    case 1n+(+b):
-      K.le.both(Nat.add(b, x), Nat.add(b, y), more(b, x, y, h))
-
-# a call that has few words at all
-def few(+bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, h: Gc.Le(Rg.Load(c), Nu.n36())) -> Small(bs, s, c):
-  (0n, K.le.trans(Rg.Load(c), Nu.n36(), Nat.add(Nu.n36(), Fs.Run.words(0n, bs, s)), h, K.le.add(Nu.n36(), Fs.Run.words(0n, bs, s))))
-
-# LEMMA: the run comes to the state u, which makes the call d
-def next(+bs: S.Blocks(), +s: Fl.Step, +d: Ss.Call, +i: Nat, +u: Fl.State, +e: {Fl.State.run(i, bs, s) == Fl.Step.next{u} : Fl.Step}, +m: Th.Ends.in(u, d), +good: {Ss.Call.is_good(d) == True{} : Bool}) -> Small(bs, s, d):
-  +w = {Fs.Run.words(Nat.add(i, 1n), bs, s) : Nat}
-  (Nat.add(i, 1n), Rg.few.next(w, d, Fs.State.words(u), Wo.in(u, d, m, good), K.p2.fst(Gc.Le(Fs.State.words(u), w), Gc.Le(Fs.Run.words(0n, bs, Fl.State.step(bs, u)), w), Rf.within(i, 0n, bs, s, u, e))))
-
-# LEMMA: a call that stands for the call c
-def pass(+bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +d: Ss.Call, +o: Th.Goes.over(c, d), +lt: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)), +good: {Ss.Call.is_good(c) == True{} : Bool}, h: Small(bs, s, c)) -> Small(bs, s, d):
-  (+n, +le) = h
-  (n, Rg.few.pass(Fs.Run.words(n, bs, s), c, d, lt, Wo.over(c, d, o, good), le))
-
 # In the limit
 # ------------
 
@@ -109,8 +81,15 @@ def words.end(n: Nat, e: Nat, +bs: S.Blocks(), t: Fl.Step, h: Bo.Ends(Fl.State.r
     case 1n+(+p) 1n+(+q) Fl.Step.next{+u} h:
       both(Fs.State.words(u), Fs.Run.words(p, bs, Fl.State.step(bs, u)), Fs.Run.words(q, bs, Fl.State.step(bs, u)), words.end(p, q, bs, Fl.State.step(bs, u), h))
 
+def more(a: Nat, +x: Nat, +y: Nat, h: Gc.Le(x, y)) -> Gc.Le(Nat.add(a, x), Nat.add(a, y)):
+  match a:
+    case 0n:
+      h
+    case 1n+(+b):
+      K.le.both(Nat.add(b, x), Nat.add(b, y), more(b, x, y, h))
+
 # LEMMA
-def load(+bs: S.Blocks(), +s: Fl.Step, +l: Nat, +c: Ss.Call, v: Bo.Lives(bs, s, l), h: Small(bs, s, c)) -> Gc.Le(Rg.Load(c), Nat.add(Nu.n36(), l)):
+def load(+bs: S.Blocks(), +s: Fl.Step, +l: Nat, +c: Ss.Call, v: Bo.Lives(bs, s, l), h: Sm.Small(bs, s, c)) -> Gc.Le(Rg.Load(c), Nat.add(Nu.n36(), l)):
   (+e, (en, le)) = v
   (+n, +few) = h
   K.le.trans(Rg.Load(c), Nat.add(Nu.n36(), Fs.Run.words(n, bs, s)), Nat.add(Nu.n36(), l), few, more(Nu.n36(), Fs.Run.words(n, bs, s), l, K.le.trans(Fs.Run.words(n, bs, s), Fs.Run.words(e, bs, s), l, words.end(n, e, bs, s, en), le)))

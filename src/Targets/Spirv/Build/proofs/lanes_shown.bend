@@ -10,6 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/calls.bend as Nc
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ./lanes_small.bend as Sm
 import ./lanes_state.bend as T
 import ./lanes_tasks.bend as Tk
 import ./lanes_tasks_entries.bend as Te
@@ -242,7 +243,7 @@ def held.a() -> R.Held([Fr()], None{}, Bs(), Start()):
 
 # The offer that the lane 1 takes is one of the program, and so is its task
 def shown.real(+id: Nat) -> R.Task.real(Bs(), Start(), T.Task.new(id, Off(), Nil{}, 1n)):
-  R.new()(Bs(), Start(), 1n, id, Off(), Nil{}, R.entry()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), (Unit{}, held.a())))
+  R.new()(Bs(), Start(), 1n, id, Off(), Nil{}, R.entry()(Bs(), Start(), None{}, T.Hand.runs{0n}, T.Point.call{Call.a()}, Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, Nil{}, {==}, offers(T.Phase.given{}, {==}), (Unit{}, (held.a(), Sm.few(Bs(), Start(), Call.a(), {==})))))
 
 # The first call of the program, with what the law block says of it
 def shown.far() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.f()}, Ent(T.Phase.given{})}):

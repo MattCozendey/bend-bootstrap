@@ -18,7 +18,7 @@ import ./lanes_now.bend as N
 import ./lanes_sent.bend as Se
 import ./lanes_state.bend as S
 import ./lanes_track.bend as Tr
-import ./lanes_turns_order.bend as Oo
+import ./lanes_framed.bend as Fd
 import Base
 
 # The frames that the steps of the model make, and the forks of the lane beside them
@@ -68,7 +68,7 @@ def part.cat(ks: N.Halfs(), +gs: N.Halfs(), +hs: N.Halfs(), +ls: N.Halfs(), h: P
     case Con{+k, +rest} Inr{p}:
       Inr{part.cat(rest, gs, hs, ls, p, t)}
 
-def skip(gs: N.Halfs(), +a: Nat, +as: List<&2, Nat>, +n: Lr.Nums, h: Oo.Pushed(as, n, gs)) -> Oo.Pushed(Con{a, as}, n, gs):
+def skip(gs: N.Halfs(), +a: Nat, +as: List<&2, Nat>, +n: Lr.Nums, h: Fd.Pushed(as, n, gs)) -> Fd.Pushed(Con{a, as}, n, gs):
   match gs h:
     case Nil{} _:
       Unit{}
@@ -76,18 +76,18 @@ def skip(gs: N.Halfs(), +a: Nat, +as: List<&2, Nat>, +n: Lr.Nums, h: Oo.Pushed(a
       Inr{h}
 
 # LEMMA: the order of a list is the order of each part
-def pushed(as: List<&2, Nat>, +n: Lr.Nums, +ks: N.Halfs(), +gs: N.Halfs(), h: Oo.Pushed(as, n, ks), +p: Part(gs, ks)) -> Oo.Pushed(as, n, gs):
+def pushed(as: List<&2, Nat>, +n: Lr.Nums, +ks: N.Halfs(), +gs: N.Halfs(), h: Fd.Pushed(as, n, ks), +p: Part(gs, ks)) -> Fd.Pushed(as, n, gs):
   match as ks h p:
     case Nil{} Nil{} _ e:
-      %Equal.sym(N.Halfs(), gs, Nil{}, e) : Oo.Pushed(Nil{}, n, _)
+      %Equal.sym(N.Halfs(), gs, Nil{}, e) : Fd.Pushed(Nil{}, n, _)
       Unit{}
     case Nil{} Con{_, _} h _:
-      Empty.absurd(Oo.Pushed(Nil{}, n, gs), h)
+      Empty.absurd(Fd.Pushed(Nil{}, n, gs), h)
     case Con{+a, +rest} Nil{} _ e:
-      %Equal.sym(N.Halfs(), gs, Nil{}, e) : Oo.Pushed(Con{a, rest}, n, _)
+      %Equal.sym(N.Halfs(), gs, Nil{}, e) : Fd.Pushed(Con{a, rest}, n, _)
       Unit{}
     case Con{+a, +rest} Con{+k, +ks0} Inl{Tuple{at, h0}} Inl{Tuple{+g, Tuple{e, p0}}}:
-      %Equal.sym(N.Halfs(), gs, Con{k, g}, e) : Oo.Pushed(Con{a, rest}, n, _)
+      %Equal.sym(N.Halfs(), gs, Con{k, g}, e) : Fd.Pushed(Con{a, rest}, n, _)
       Inl{(at, pushed(rest, n, ks0, g, h0, p0))}
     case Con{+a, +rest} Con{+k, +ks0} Inl{Tuple{_, h0}} Inr{p0}:
       skip(gs, a, rest, n, pushed(rest, n, ks0, gs, h0, p0))

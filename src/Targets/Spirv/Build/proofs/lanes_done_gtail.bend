@@ -107,15 +107,15 @@ def On(+z: X.Fixed, +s: Fl.Step, +n: Nat) -> B.Later():
 # a turn that is no jump where the lane may look for forks
 def Plains(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Acts(), as => Hp.Ex(Bool, last => Hp.Ex(Mm.Buffers, m => Hp.Ex(Bool, more => Hp.Ex(Ck.Rule, q => Hp.Ex(Bool, b => Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, m2 =>
-    Gc.And(Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2), Gc.And(Dp.Flagged(St.Two(z), zc, m), Dp.Plain(St.Two(z), zc, m)))))))))))
+    Gc.And(Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2), Gc.And(Gc.And(Dp.Flagged(St.Two(z), zc, m), Dp.Fresh(St.Two(z), zc, m)), Dp.Plain(St.Two(z), zc, m)))))))))))
 
 # the jump to the first call
 def Jumps(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Acts(), as => Hp.Ex(Bool, last => Hp.Ex(Mm.Buffers, m => Hp.Ex(Bool, more => Hp.Ex(Ck.Rule, q => Hp.Ex(Bool, b => Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, m2 =>
-    Gc.And(Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2), Gc.And(Dp.Flagged(St.Two(z), zc, m), Gc.And({St.Call(p) == True{} : Bool}, Gc.And({N.Enters(X.Fixed.g(z), d1) == True{} : Bool}, Dp.Bottomed(St.Two(z), zc, m)))))))))))))
+    Gc.And(Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2), Gc.And(Gc.And(Dp.Flagged(St.Two(z), zc, m), Dp.Fresh(St.Two(z), zc, m)), Gc.And({St.Call(p) == True{} : Bool}, Gc.And({N.Enters(X.Fixed.g(z), d1) == True{} : Bool}, Dp.Bottomed(St.Two(z), zc, m)))))))))))))
 
 def side(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +as: Tr.Acts(), +last: Bool, +m: Mm.Buffers, +more: Bool, +q: Ck.Rule, +b: Bool, +d1: S.Cpu, +m2: Mm.Buffers, +h: Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2),
-  j: Gc.And(Dp.Flagged(St.Two(z), zc, m), Gc.Alt(Dp.Plain(St.Two(z), zc, m), Gc.And({St.Call(p) == True{} : Bool}, Gc.And({N.Enters(X.Fixed.g(z), d1) == True{} : Bool}, Dp.Bottomed(St.Two(z), zc, m)))))) -> Gc.Alt(Plains(p, z, s, n, keep, o, xs, zc, u), Jumps(p, z, s, n, keep, o, xs, zc, u)):
+  j: Gc.And(Gc.And(Dp.Flagged(St.Two(z), zc, m), Dp.Fresh(St.Two(z), zc, m)), Gc.Alt(Dp.Plain(St.Two(z), zc, m), Gc.And({St.Call(p) == True{} : Bool}, Gc.And({N.Enters(X.Fixed.g(z), d1) == True{} : Bool}, Dp.Bottomed(St.Two(z), zc, m)))))) -> Gc.Alt(Plains(p, z, s, n, keep, o, xs, zc, u), Jumps(p, z, s, n, keep, o, xs, zc, u)):
   match j:
     case Tuple{+f, Inl{+pl}}:
       Inl{(as, (last, (m, (more, (q, (b, (d1, (m2, (h, (f, pl))))))))))}

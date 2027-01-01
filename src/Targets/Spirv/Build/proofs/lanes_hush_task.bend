@@ -212,7 +212,7 @@ def Goes(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
             Gc.And(Gc.And(Se.Lane.held(l, y, ks, cs, s, m, t, v, two), N.Scan.same(t, v, two)), N.Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), s)))))))))))
 
 def Comes(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +j: Nat, +k: Nt.Wd, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Cpu.stands(x, v), Gc.And(N.Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(N.Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})), N.Silent(v, two)))))), Gc.And(Gc.And(N.Calls.in(u, two), N.Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
+  Gc.And(Gc.And(S.Cpu.stands(x, v), Gc.And(N.Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(N.Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})), N.Silent.back(v, two)))))), Gc.And(Gc.And(N.Calls.in(u, two), N.Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
           Gc.And(N.Room.keeps(S.Cells.mem(cs), s, 24n), N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s))))
 
 def Gathers(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: List<&2, Gc.Spot>, +j: Nat, +k: Nt.Wd, +last: Bool, +v: Mm.Buffers) -> Data:
@@ -250,8 +250,8 @@ def asks.flat(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +q:
 
 def comes.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +j: Nat, +k: Nt.Wd, +b: Bool, +r: Bool, +v: Mm.Buffers, +d: Mm.Buffers, +q: Q.Sim(b, r, two, v, d), +wi: Q.Wish(two, v, d), h: Comes(bs, n, y, top, two, ms, l, own, c, es, cs, s, x, u, j, k, v)) -> Comes(bs, n, y, top, two, ms, l, own, c, es, cs, s, x, u, j, k, d):
   match h:
-    case ((a1, (a2, (a3, (a4, (a5, a9))))), (a6, (a7, a8))):
-      ((L.stands(x, b, r, two, v, d, q, a1), (L.loads.same(S.Cells.mem(cs), b, r, two, u, v, d, q, a2), (L.scan.same(b, r, two, u, v, d, q, a3), (a4, (mode.not(b, r, two, v, d, q, a5), silent(b, r, two, v, d, q, wi, a9)))))), (a6, (a7, L.task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, b, r, two, v, d, cs, s, q, a8))))
+    case ((a1, (a2, (a3, (a4, (a5, (a9, aa)))))), (a6, (a7, a8))):
+      ((L.stands(x, b, r, two, v, d, q, a1), (L.loads.same(S.Cells.mem(cs), b, r, two, u, v, d, q, a2), (L.scan.same(b, r, two, u, v, d, q, a3), (a4, (mode.not(b, r, two, v, d, q, a5), (silent(b, r, two, v, d, q, wi, a9), Q.link(b, r, two, v, d, 104n, 0, q, {==}, {==}, aa))))))), (a6, (a7, L.task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, b, r, two, v, d, cs, s, q, a8))))
 
 def gathers.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: List<&2, Gc.Spot>, +j: Nat, +k: Nt.Wd, +last: Bool, +b: Bool, +r: Bool, +v: Mm.Buffers, +d: Mm.Buffers, +q: Q.Sim(b, r, two, v, d), an: Gc.Alt(Reads(v, d), {last == False{} : Bool}), ow: Own(0n, two, v, d), h: Gathers(bs, n, y, top, two, ms, l, own, c, es, cs, s, x0, x, z, u, w, m, ks, j, k, last, v)) -> Gathers(bs, n, y, top, two, ms, l, own, c, es, cs, s, x0, x, z, u, w, m, ks, j, k, last, d):
   match h:

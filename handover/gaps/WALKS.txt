@@ -1,8 +1,9 @@
-GAPS OF WALKS (package 10): More.law, More.call.law, Follows.law; Gathers.law and Steady are not in this list yet
-=================================================================================================================
+GAPS OF WALKS (package 10): More.law, More.call.law, Follows.law, Gathers.law. Comes.law and Steady are done
+============================================================================================================
 
 Whole laws from named premises, 0 refused:
   lanes_more_whole.bend    More.law (lanes_inside_stay) and More.call.law (lanes_inside_hop_ran), for each kind q    Guard.law, Blank.law, Free.law, Words.law
+  lanes_gathers_whole.bend Gathers.law (lanes_inside_ahead), for each kind q    Next.law, and Kind.law for the four ways runs, bulks, asks, backs
   lanes_ways_law.bend      Ways.law    Ways.hops.law, Follows.law
 
 GAP 1  the guard on the buffers of the lane (for `older`)
@@ -13,7 +14,7 @@ WHY     m is the buffers of the model, v those of the lane. Three clauses of Tur
 TRUE    The state of the two runs (Hq.Inv) has the same words of control. The words 34 and 38 can differ only where there is a host, so in the first lane only, and there no clause compares them. By reading.
 MAKERS  LEMMA both of lanes_hops_turn.bend, and its callers in lanes_hops_step and lanes_hops_walk. All others only hand Both on.
 
-GAP 2  the registers of a helper when a call begins (STATE)
+GAP 2  the registers of a helper when a call begins (STATE). This is number 41 of round.txt
 -----------------------------------------------------------
 LAW     Asked.law (premise Regs.start), so Guard.law
 TEXT    not written. What is needed at each call of a lane l >= 1: the registers 2 and 3 have a high half 0; the gaps (14) are the number 0; the registers 13 and 20 are the same. And Blank.law: the words of Highs (lanes_more_whole.bend) are 0
@@ -22,13 +23,24 @@ TRUE    Out of a stop the gaps are 0 and a collection of all the old space leave
         NOT LOOKED UP: whether the state of today gives 13 == 20 for a lane that showed its frames (Show moves the old space).
 MAKERS  to look up. Perhaps there is no change: then Blank.law and Regs.start are only proofs.
 
+STEADY
+------
+Done: LEMMA calm of lanes_inside_stays.bend. For the first lane it takes nothing of the turn; for a helper it takes Mr.Stays, which is in More.law.
+
 PREMISES
 --------
-OTHER   Ways.hops.law with the premise Asked (older); Free.law (package 12: no noted word is touched, and no flags of one are loaded); Kept.next.law (proven); Asked.law (free: a new session can take it)
+OTHER   Ways.hops.law with the premise Asked (older); Free.law (package 12: no noted word is touched, and no flags of one are loaded); Kept.next.law (proven); Asked.law (GUARD; with its GAP 1 the premise Fits comes to Guard.law too, and whoever uses Guard.law shows it from the state)
 MINE    Follows.law          Turn.more of each step, the fair answers, the forks in order
         Guard.law            from Ways.hops.law, Follows.law, Asked.law, Kept.next.law, GAP 1, GAP 2, and that the turn of the lane is the next one of the way
         Blank.law            GAP 2
         Words.law            one turn alone. By reading. The words 64 and 65 need that the turn does not leave the call (Deep): a return at the depth 1 writes there
-Tried to break them: a helper whose Native asks for pages (the host answers 0, so the registers 16 to 19 get what they have); a helper that ends in Rt.output (asked only up to its start); the last return and the trap (the way stops in front of them).
+        Ga.Next.law(q)       lanes_gathers_whole.bend. The next turn of the collection for the call c. From Ways.hops.law, Follows.law and the run of the collector with the rule of the lane (collector and collect of seen_col/plain_lane_enter.bend). The start is good for Wy.Begins: the collector starts in the same buffers u as the call, and N.Call.at says acc, the words 0 and 5, and the cells; N.Calls.in says the size
+        Ga.Kind.law(q, runs)   plain and arrays: the pass of Went, with Ruled in place of the whole memory of lanes_halt_step; inner: Blank of lanes_inside_ahead; pushes: open how; bulk: impossible
+        Ga.Kind.law(q, bulks)  bulk: the pass of lanes_bulk, and the answer is Goes; the others: impossible, as in lanes_halt_stood
+        Ga.Kind.law(q, asks)   impossible: no kind of Among asks the host
+        Ga.Kind.law(q, backs)  impossible: that turn has the kind collected
+        These four are the same work as Kind.law of lanes_halt_laws (INSIDE): what INSIDE shows there from Stood can serve here.
+Tried to break Gathers.law: the turn behind must leave the word 0 of the arrays at 0. The collector sweeps the arrays only if this word is 64 pages or more (Fun.tidy of Runtime/impl.bend), and in this state it is 0 (Gathers.mode), so it writes none of their words. By reading; the clause is in Runs, and Next.law gives it.
+Tried to break the others: a helper whose Native asks for pages (the host answers 0, so the registers 16 to 19 get what they have); a helper that ends in Rt.output (asked only up to its start); the last return and the trap (the way stops in front of them).
 
-CLOSED  when all of this holds: More.law and More.call.law for the kinds that are walks.
+CLOSED  when all of this holds: More.law, More.call.law and Gathers.law for the kinds that are walks.

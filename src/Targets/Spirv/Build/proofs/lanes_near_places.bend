@@ -1,7 +1,7 @@
 # Both frames of the first lane are in their places
 # ==================================================
 #
-# The place of the walk (Where of ./lanes_near_walk.bend) says where the frames are (Banks of ./lanes_near_frames.bend). LEMMA placed: the variables Fp and Alt of the lane have such frames, in each case of Where. From the laws of the places:
+# The place of the walk (Where of ./lanes_near_site.bend) says where the frames are (Banks of ./lanes_near_frames.bend). LEMMA placed: the variables Fp and Alt of the lane have such frames, in each case of Where. From the laws of the places:
 #   Fm.Way.law     a turn of the run of its last call                  ./lanes_near_frames.bend
 #   Past.law       behind this run
 #   Deep.law       on a way whose last entry is not below its call
@@ -32,7 +32,7 @@ import ./lanes_behind_ground.bend as Bg
 import ./lanes_track.bend as Tr
 import ./lanes_inside_step.bend as St
 import ./lanes_near_frames.bend as Fm
-import ./lanes_near_walk.bend as Wk
+import ./lanes_near_site.bend as Wk
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./lanes_inside_goes.bend as Go
 import ../../../../Shared/proofs/num.bend as Num

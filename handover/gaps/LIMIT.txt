@@ -1,0 +1,62 @@
+LIMIT (package 2: the registers keep the limit, and no dispatch ends for want of memory)
+
+THE WHOLE LAW: src/Targets/Spirv/Build/proofs/lanes_limit_whole.bend, 16 found, 0 refused.
+  LAW keeps(le: @n. Copies(n)) -> Keeps.law()       from Leg.law alone: one leg of the way, from a call to the next one or to the end
+  Enough.law is not needed (main). Limits.law, Memory.law and Boots.memory.law have no whole proof yet: gaps 3 and 4 say why.
+
+GAP 1, number 17 of the round, made: Small(blocks, s, c) in Way of lanes_limit.bend, Task.real, Check.real, Calls and Called. See L4 of handover/law-changes.txt.
+  One thing is left for who makes the jumps values, gets, alone, again and late for the root task: Jump.law asks there that the call itself is small (Jump.words). No session makes these jumps yet.
+
+GAP 2 is closed: the word 1 of control (number 32 of the round, Begins with One(v)). Keeps.law needs no more clause.
+
+GAP 3 (DONE, number 57, in the smaller text of L5 in handover/law-changes.txt), Limits.law of lanes_behind_goes.bend WAS FALSE as it stood
+  LAW     Limits.law
+  WHY     It takes the state at the call c (Here, at z and b) and the state at the next call e (Next, at z1 and u1), and no way from one to the other. Next speaks of the cells and the registers at z1 alone, so the registers s2 may be any that are legal there.
+          Counterexample by reading: at c the registers of a lane behind a collection that left 0 words alive, so they keep the limit; z1, u1 the same lane behind a run whose program has more words alive than l. Both premises hold, and s2 does not keep the limit.
+  TEXT    lanes_behind_goes.bend, Limits.law, in place of Mt.Here(..) -> Mt.Next(..):
+            Ah.Start.is(N.Prog{bl, nu, y, top, two, mk}, l, own, c, es, k, S.Cells{m1, shown, notes, ss}, s, Ah.At{z, b, m0, ks, hs, ns, ys}) ->
+            Ah.Goes.on(N.Prog{bl, nu, y, top, two, mk}, l, own, es, S.Cells{m1, shown, notes, ss}, s, Ah.At{z, b, m0, ks, hs, ns, ys}, Ah.Now{j, zh, wh, t, last}, Blk.Of.machine(vs), Qs.At(l, two, bs)) ->
+            Met(n9, N.Prog{bl, nu, y, top, two, mk}, q, pg, l, Bo.Pose(own, c, es, ns, k, Be.Mem(l, m0), s), z, b, n, s, Be.Mem(l, m0), ks, ys, zh, wh, hs, t, v, last, ws, v2, z1, u1, k1, a2, t2) ->
+            N.Means(N.Turn{N.Prog{bl, nu, y, top, two, mk}, q, s0, r, e0, wd}, Nc.With(tx, Nc.Runs(l, own, c, es), ty, sd, ck)) ->
+          Met is there already: it holds Here, Next and the last turn. Means gives Small of the call c (gap 1). The names n, v, ws, v2, a2, t2 are bound in front.
+  TRUE    The way is that of the machine from c to e, so the collections on it are those of this run.
+  MAKERS  none has more to show: came.limit, the only user, has Start.is, Goes.on and Met. It needs Means too, which its callers hand on with Trap.law.
+  TESTED  The machine watches frames there, and a collection copies their cells (Full.most of the limit counts 40 roots). Mode new, the only one without a checkpoint: at most 24 watched frames and the words of the call.
+          A call that comes from a state of Flow has at most w + 2 words of arguments, and 24 + the rest is paid by the 36 + w of the limit; a call of the runtime has at most 5 arguments, so 29 roots. Both are below 40 + 36 + w. So the count holds.
+
+GAP 4, Memory.law and Boots.memory.law: no text is shown false, and I ask for no clause yet
+  The status 5 comes from one place: the first lane is refused memory, and the word At.ground is 0 (else it goes back to its checkpoint). Then no piece is given out, and the lane is as one alone.
+  MINE, to prove by induction over the passes of the dispatch:
+    Ask.small     between two dispatches, with a limit and no ground: the pages there and the pages asked are at most the most pages, or the question is the leap
+    Pass.five     in a dispatch that began with that question and its answer, no pass writes 5
+  If Pass.five needs to know in the middle of a dispatch that the answer was yes, this becomes a clause of the state (Goes of lanes_now.bend, the arm q == 5). I say so as soon as I know.
+
+Which clauses of Turn.more and Turn.stays I use: none by themselves. I use Alive and Hop.may of Inside and Jump (lanes_hops.bend).
+
+PROVEN for Leg.law: lanes_limit_seat.bend (asks, side, round), lanes_limit_walk, lanes_limit_stops, lanes_limit_begin.
+Few.law (number 43): mine, next; from LEMMA turn of lanes_wide.bend and Never.
+
+PREMISES
+  OTHER   Ways.hops.law (agent older), Follows.law (WALKS)
+  MINE    Leg.law, Ask.small, Pass.five; and for Limits.law: a collection with watched trees whose cells are in the trees of the call copies each cell once
+
+CLOSED when the premises hold: Keeps.law. With gap 3: Limits.law. Memory.law and Boots.memory.law from Ask.small and Pass.five.
+
+STATE WHEN THE WORK STOPPED
+  The base is merged up to ef4157e4c.
+  JUDGED there        lanes_behind_jump 38 found, 0 refused (I also repaired like.trans, like.same and where.back, which number 44 broke in the base); lanes_behind_open 16 and lanes_behind_lane 17, 0 refused
+  NOT JUDGED          with the new text of Limits.law: lanes_behind_goes, lanes_behind_own, lanes_inside_call (edited, the checks were stopped before they gave a result), and the files that hand the law on: lanes_behind_law, lanes_halts_open, lanes_joins_top. Also lanes_calls_puts, which reads Met
+  JUDGED ON AN OLDER BASE ALONE   lanes_limit_whole 16 found, lanes_limit_seat 13 found, 0 refused; not since the merges
+  The checks of lanes_behind_goes, lanes_behind_own and lanes_inside_call take 2 to 5 GB each: run one at a time, with more than 170 s
+
+OPEN LAWS, AND THE NEXT STEP
+  Keeps.law           `keeps` of lanes_limit_whole.bend proves it from Leg.law alone
+  Leg.law             (lanes_limit_whole.bend) from a call whose registers keep the limit, to a later state d of the run: a step is wrong, or d keeps the limit, or d is behind a later call e (Left)
+    1. No turn in the trip, or acts of the host and of bulk behind the last turn: the words of the registers stay (from Sy.Hosted). Not written
+    2. Turns.law (premise) with its own answers, and Kept.next.law, give the steps bs1 to the next call or the end. If bs1 is a proper part of the trip: Left at e, with Lm.At(e) from Arrives and Calls.at. Else d is the target
+    3. Ways.hops.law (premise) for the target, then `round` of lanes_limit_seat.bend with its answers, then Found of lanes_limit_stops.bend, and Aims.all: steps bs2. It needs Wy.Apart, the premise Apart.law of lanes_turns_whole.bend
+    4. The trip is a part of bs2: `walk` of lanes_limit_walk.bend, then `bounds` of lanes_limit_regs.bend. bs2 is a proper part of the trip: absurd; at a stop by the Clear of Turns.law, at an end by a new LEMMA behind (Ret or status 6, then Ups and a turn that enters). lanes_over_run.bend has such facts only for a last step with no fork
+  Limits.law          (lanes_behind_goes.bend, text of L5) the registers at the next call keep the limit. Next: the lemma that a collection copies the watched trees inside the trees of the call once; then the count of TESTED above, with N.All.real for the words of c, and the way of Leg.law from c by Goes.on and Stepped
+  Memory.law          (lanes_x2_laws.bend) and
+  Boots.memory.law    (lanes_x2_begun.bend) the status 5 comes only when the memory is used up. Next: Ask.small and Pass.five of GAP 4, by induction over the passes. Only thought about, nothing written
+  Collector fact      asked by the main session: no sure jump and no N.Back inside the run of the collector. Not begun
