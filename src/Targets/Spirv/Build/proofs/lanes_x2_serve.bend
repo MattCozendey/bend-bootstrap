@@ -186,12 +186,6 @@ def by.three(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, 
     case Br.Says.has{}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(3, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
 
-# the turn gets stuck after its input, so it ended without a value
-def stuck.ends(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), wh: X.Goes.where(z, t, n, us, asked, k, j, s, xs, qs), h: N.Stuck(X.Fixed.g(z), s)) -> X.Ended(z, t, n, us, asked, k, j, Fs.Turn.none{}):
-  match wh h:
-    case Tuple{+at, Tuple{+es, _}} Tuple{+m, +e}:
-      Tuple{at, Tuple{m, (%es : {Fs.Step.turn(Fl.State.run(m, X.Fixed.blocks(z), _)) == Fs.Turn.none{} : Fs.Turn}; (%Equal.sym(Fl.Step, Fl.State.run(m, X.Fixed.blocks(z), s), Fl.Step.stuck{}, e) : {Fs.Step.turn(_) == Fs.Turn.none{} : Fs.Turn}; {==}))}}
-
 def by.six(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +i: Nat, +left: Maybe<&2, Nat>, +w: X.Pos, +el: {left == X.Pos.left(w) : Maybe<&2, Nat>}, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +ds: Mm.Buffers, +gr: X.Grants(X.Run.free(X.Fixed.run(z)), gs), +fine: X.Fixed.fine(z), +fw: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +wh: X.Says.where(o, z, t, n, us, asked, k, j, s, xs, qs), +cn: X.Counts(left, X.Place.boots{o, i}, z, s, xs), +fg: Fits(6n, o, z, s, ds), h: L.Boots.keeps(Br.Host.does(6n, ds, o, xs, Sv.Spirv.answer(gs), X.Fixed.most(z), Sv.Spirv.turn(ts)), z, X.Turn.of(z, s, X.Bank(odd), e, w0), i)) -> X.Hosted(z, w, Sv.Spirv.serve(6, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)):
   match o:
     case Br.Says.gives{Fs.Turn.halt{+a}}:
@@ -207,7 +201,7 @@ def by.six(o: Br.Says, module: L.Module.law(), +z: X.Fixed, +t: Nat, +n: Nat, +u
     case Br.Says.wants{}:
       Empty.absurd(X.Hosted(z, w, Sv.Spirv.serve(6, X.Fixed.host(z), ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)), fg)
     case Br.Says.has{}:
-      Inl{Tuple{Oc.Outcome.no_result{}, Tuple{{==}, En.none(z, t, n, us, asked, k, j, fine, stuck.ends(z, t, n, us, asked, k, j, s, xs, qs, wh, fg))}}}
+      Inl{Tuple{Oc.Outcome.no_result{}, Tuple{{==}, En.none(z, t, n, us, asked, k, j, fine, Ho.stuck.ends(z, t, n, us, asked, k, j, s, xs, qs, wh, fg))}}}
 
 def five(o: Br.Says, +z: X.Fixed, +s: Fl.Step, +ds: Mm.Buffers, fg: Fits(5n, o, z, s, ds)) -> {X.Run.free(X.Fixed.run(z)) == False{} : Bool}:
   match o:

@@ -1301,9 +1301,24 @@ def Boards.quiet(k: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32) -> Data:
     case 1n++p:
       Gc.And(Board.quiet(bs, two, r, e, p), Boards.quiet(p, bs, two, r, e))
 
-# in each mode but the one with many lanes the program is alone, and nobody shows anything
+# THE LANE l IS CALM: when it has seen the epoch e, nobody reads its work (17), and it says nothing at its next start (104)
+def Lane.calm(+bs: Mm.Buffers, +two: Nat, +e: U32, +l: Nat) -> Data:
+  Gc.Alt(Hp.Ex(U32, x => Gc.And(Lane.link(bs, two, l, G.At.epoch(), x), {U32.is_eq(x, e) == False{} : Bool})), Gc.And(Lane.link(bs, two, l, 17, 0), Lane.link(bs, two, l, G.At.echo(), 0)))
+
+# the lanes from 1 to k are, but for the lane l. With l = 0 all of them
+def Lanes.calm(k: Nat, +l: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32) -> Data:
+  match k:
+    case 0n:
+      Unit
+    case 1n++p:
+      Gc.And(Gc.Alt({Nat.is_eq(1n+p, l) == True{} : Bool}, Lane.calm(bs, two, e, 1n+p)), Lanes.calm(p, l, bs, two, e))
+
+# in each mode but the one with many lanes the program is alone, nobody shows anything, and all others are calm. Mode.but: what the lane l has to say of itself is not in it
+def Mode.but(+l: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +ts: List<&2, S.Task>, +o: Nat, +m: U32) -> Data:
+  Gc.Alt({m == G.Mode.many() : U32}, Gc.And(Gc.And(S.Tasks.are_one(ts), S.Yes(S.Nats.has(S.Tasks.lanes(ts), 0n))), Gc.And(Boards.quiet(o, bs, two, r, e), Lanes.calm(Nat.sub(Lanes.most(), 1n), l, bs, two, e))))
+
 def Mode.now(+bs: Mm.Buffers, +two: Nat, +r: U32, +e: U32, +ts: List<&2, S.Task>, +o: Nat, +m: U32) -> Data:
-  Gc.Alt({m == G.Mode.many() : U32}, Gc.And(Gc.And(S.Tasks.are_one(ts), S.Yes(S.Nats.has(S.Tasks.lanes(ts), 0n))), Boards.quiet(o, bs, two, r, e)))
+  Mode.but(0n, bs, two, r, e, ts, o, m)
 
 # Words of the first lane for all others
 # --------------------------------------
@@ -1382,6 +1397,18 @@ def Asks.now(+bs: Mm.Buffers, +two: Nat) -> Data:
 # a piece has all pages that it may have, a half, a quarter or an eighth of them
 def Class.now(+bs: Mm.Buffers, +two: Nat) -> Data:
   Hp.Ex(U32, c => Gc.And(S.Link.is(bs, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4))))
+
+# WHO HAS MEMORY SAYS SO. Each lane of ss is among the first w
+def Lanes.below(ss: List<&2, S.Lane>, +w: Nat) -> Data:
+  match ss:
+    case Nil{}:
+      Unit
+    case Con{S.Lane{+l, _}, rest}:
+      Gc.And(Gc.Le(1n+l, w), Lanes.below(rest, w))
+
+# each lane with memory, of ss, was in the last dispatch, of w lanes, and its board says its pages. Or the first lane knows that one was away, and counts all pages of the pieces
+def Away.now(+bs: Mm.Buffers, +two: Nat, +w: Nat, +ss: List<&2, S.Lane>) -> Data:
+  Gc.Alt(S.Link.is(bs, two, G.At.away.now(), 1), Lanes.below(ss, w))
 
 # what the first lane has heard of the pieces, in two words: how many pages the others use (At.used), and whether a lane was away and has said too little (At.away.now). It hears only while there are pieces, and who stops forgets both. So without
 # pieces both are 0, and the pieces that come next begin with that
@@ -1915,18 +1942,6 @@ def Read.now(t: Turn, +o: Nat, +w0: Nat, +ts: List<&2, S.Task>, +bs: Mm.Buffers)
 # the first lane has written its words for the next dispatch, once it had its turn
 def Said.first(+o: Nat, f: Data) -> Data:
   Gc.Alt({o == 0n : Nat}, f)
-
-# WHO HAS MEMORY SAYS SO. Each lane of ss is among the first w
-def Lanes.below(ss: List<&2, S.Lane>, +w: Nat) -> Data:
-  match ss:
-    case Nil{}:
-      Unit
-    case Con{S.Lane{+l, _}, rest}:
-      Gc.And(Gc.Le(1n+l, w), Lanes.below(rest, w))
-
-# each lane with memory, of ss, was in the last dispatch, of w lanes, and its board says its pages. Or the first lane knows that one was away, and counts all pages of the pieces
-def Away.now(+bs: Mm.Buffers, +two: Nat, +w: Nat, +ss: List<&2, S.Lane>) -> Data:
-  Gc.Alt(S.Link.is(bs, two, G.At.away.now(), 1), Lanes.below(ss, w))
 
 # all lanes go on
 # the boards that the first lane reads say the pages of now: nobody had a turn since

@@ -53,12 +53,14 @@ import ../../Machine/proofs/host/may.bend as May
 import ./lanes_offer_real.bend as Of
 import ../../Machine/proofs/wait.bend as Wa
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/once.bend as Oe
 import ./lanes_four.bend as R
 import ./lanes_loop.bend as Lo
 import ./lanes_host_starts.bend as Hs
 import ./lanes_linked_prog.bend as Lp
 import ./lanes_done_steps.bend as Dn
 import ./lanes_x2_reserve.bend as Rv
+import ./lanes_x2_enough.bend as En
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
 import ./lanes_went.bend as We
@@ -144,6 +146,11 @@ def Fixed.most(z: Fixed) -> U32:
   match z:
     case Fixed{_, _, pages, _, _}:
       Sv.Spirv.most(pages)
+
+def Fixed.pages(z: Fixed) -> Word(64n):
+  match z:
+    case Fixed{_, _, pages, _, _}:
+      pages
 
 def Fixed.lim(z: Fixed) -> Gc.Lim:
   match z:
@@ -373,11 +380,136 @@ def One.stops(c: Maybe<&2, Nat>, +p: Nat, +x: Md.Cfg, +most: U32) -> Data:
       Unit
 
 # whatever the driver does from here on, that machine ends as Flow does, or is not at its end; with c it is at its end after p turns; and no turn writes a word of control that is not its own, so the count of the dispatches is right
-# (Touches.are_fine of ../../Machine/proofs/wait.bend)
+# (Touches.are_fine of ../../Machine/proofs/wait.bend). The state does not say this: it follows from Way, as often as one wants (lanes_x2_rest.bend)
 def Rest.one(+said: Bool, +c: Maybe<&2, Nat>, +p: Nat, +z: Fixed, +xs: Bs(), +qs: Bs(), +m: Mm.Buffers) -> Type:
   @+ts: Rounds() -> @+gs: Grows() -> Grants(Run.free(Fixed.run(z)), gs) ->
     (@+f: Nat -> One.fine(Md.Steps(f, One.next(said, m, Md.Rest{ts, gs, xs, qs}, Fixed.most(z)), Fixed.most(z)), z)) & One.stops(c, p, One.next(said, m, Md.Rest{ts, gs, xs, qs}, Fixed.most(z)), Fixed.most(z)) &
       (@+f: Nat -> {May.Steps.may(f, One.next(said, m, Md.Rest{ts, gs, xs, qs}, Fixed.most(z)), Fixed.most(z)) == True{} : Bool})
+
+# What happened so far
+# --------------------
+#
+# What the host is asked for. pages: x is its answer
+type Asking is Data:
+  Asking.none{}
+  Asking.input{}
+  Asking.said{}
+  Asking.pages{x: Maybe<&2, Nat>}
+
+# the status that says so
+def Asking.status(k: Asking) -> U32:
+  match k:
+    case Asking.none{}:
+      0
+    case Asking.input{}:
+      1
+    case Asking.said{}:
+      3
+    case Asking.pages{_}:
+      4
+
+# A hop: a dispatch of 1 + t turns on the buffers m, where the machine ends with the variables ws; or the answer of the host to the buffers u, when it still had xs, and the requests were qs
+type Hop is Data:
+  Hop.ran{t: Nat, m: Mm.Buffers, ws: List<&2, U32>}
+  Hop.host{k: Asking, u: Mm.Buffers, xs: Bs(), qs: Bs()}
+
+def Hops() -> Data:
+  List<&2, Hop>
+
+# what the host has after an answer that the next dispatch follows
+type Told is Data:
+  Told{m: Mm.Buffers, xs: Bs(), qs: Bs()}
+
+def Told.with(m: Maybe<&2, Mm.Buffers>, +xs: Bs(), +qs: Bs()) -> Maybe<&2, Told>:
+  match m:
+    case Some{+d}:
+      Some{Told{d, xs, qs}}
+    case None{}:
+      None{}
+
+def Told.input(ok: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: T.Bytes(), +xs: Bs(), +qs: Bs()) -> Maybe<&2, Told>:
+  match ok:
+    case True{}:
+      Told.with(Sv.Spirv.put(m, a, n, x), Bool.pick(Bs(), Sv.Spirv.is_short(x, n), Con{x, xs}, xs), qs)
+    case False{}:
+      None{}
+
+def Told.ask(x: Maybe<&2, T.Bytes()>, +m: Mm.Buffers, +xs: Bs(), +qs: Bs()) -> Maybe<&2, Told>:
+  match x:
+    case Some{+y}:
+      Some{Told{m, xs, Con{y, qs}}}
+    case None{}:
+      None{}
+
+# the words 3 and 4 of control are a and n
+def Answer(k: Asking, +m: Mm.Buffers, +a: U32, +n: U32, xs: Bs(), +qs: Bs(), +most: U32) -> Maybe<&2, Told>:
+  match k xs:
+    case Asking.none{} +ys:
+      Some{Told{m, ys, qs}}
+    case Asking.input{} Con{+x, +ys}:
+      Told.input(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), m, a, n, x, ys, qs)
+    case Asking.input{} Nil{}:
+      None{}
+    case Asking.said{} +ys:
+      Told.ask(Sv.Spirv.said(m, a, n), m, ys, qs)
+    case Asking.pages{+x} +ys:
+      Told.with(Md.Granted(m, a, n, x, most), ys, qs)
+
+def Served(+k: Asking, +u: Mm.Buffers, +xs: Bs(), +qs: Bs(), +most: U32) -> Maybe<&2, Told>:
+  Answer(k, u, Sv.Spirv.control(u, 3), Sv.Spirv.control(u, 4), xs, qs, most)
+
+# the grows before the answer, when gs are those behind it
+def Asking.grows(k: Asking, +gs: Grows()) -> Grows():
+  match k:
+    case Asking.none{}:
+      gs
+    case Asking.input{}:
+      gs
+    case Asking.said{}:
+      gs
+    case Asking.pages{+x}:
+      Con{x, gs}
+
+# the last hop comes first
+def Way(hs: Hops(), said: Bool, +z: Fixed, +m: Mm.Buffers, +xs: Bs(), +qs: Bs()) -> Data:
+  match hs said:
+    case Nil{} True{}:
+      Gc.And({m == Sv.Spirv.first(Made.code(Fixed.m(z))) : Mm.Buffers}, Gc.And({xs == Con{Run.i(Fixed.run(z)), Run.rs(Fixed.run(z))} : Bs()}, {qs == Nil{} : Bs()}))
+    case Con{Hop.ran{+t, +m0, +ws}, +hs1} False{}:
+      Gc.And(Way(hs1, True{}, z, m0, xs, qs), Gc.And({Sv.Spirv.control(m0, 1) == 0 : U32}, Oe.EndsIn(m0, t, ws, m)))
+    case Con{Hop.host{+k, +u, +xs0, +qs0}, +hs1} True{}:
+      Gc.And(Way(hs1, False{}, z, u, xs0, qs0), Gc.And(Grants(Run.free(Fixed.run(z)), Asking.grows(k, Nil{})), Gc.And({Sv.Spirv.control(u, 0) == Asking.status(k) : U32}, {Served(k, u, xs0, qs0, Fixed.most(z)) == Some{Told{m, xs, qs}} : Maybe<&2, Told>})))
+    case _ _:
+      {True{} == False{} : Bool}
+
+# how many steps the machine took
+def Way.steps(hs: Hops()) -> Nat:
+  match hs:
+    case Nil{}:
+      0n
+    case Con{Hop.ran{+t, +m, _}, hs1}:
+      Nat.add(Way.steps(hs1), 1n+Oe.Long(m, t))
+    case Con{Hop.host{_, _, _, _}, hs1}:
+      Way.steps(hs1)
+
+def Pred(n: Nat) -> Nat:
+  match n:
+    case 0n:
+      0n
+    case 1n+k:
+      k
+
+# what is left of n behind f steps
+def Less(f: Nat, n: Nat) -> Nat:
+  match f:
+    case 0n:
+      n
+    case 1n+g:
+      Less(g, Pred(n))
+
+# n turns are enough from the start on
+def Fixed.enough(+z: Fixed, +c: Maybe<&2, Nat>, +n: Nat) -> Data:
+  En.Enough(Run.free(Fixed.run(z)), c, Run.q(Fixed.run(z)), Run.i(Fixed.run(z)), Run.rs(Fixed.run(z)), Fixed.pages(z), n)
 
 # the host has given control a slice for each lane: only then the first module asks for the other one
 def Wide(+m: Mm.Buffers) -> Data:
@@ -469,9 +601,14 @@ def Opened(said: Bool, +m: Mm.Buffers, +n: Nat) -> Mm.Buffers:
     case False{}:
       m
 
-# THE STATE OF THE FIRST MODULE between two dispatches. said: the host has answered. c: after p turns of c the whole rest is done, if it stays here. b: the module of many lanes comes next
+# how the first module came to m, and what is left of the n turns that are enough from the start on
+def Came(+said: Bool, +c: Maybe<&2, Nat>, +n: Nat, +hs: Hops(), +z: Fixed, +xs: Bs(), +qs: Bs(), +m: Mm.Buffers) -> Data:
+  Gc.And(Fixed.enough(z, c, n), Way(hs, said, z, m, xs, qs))
+
+# THE STATE OF THE FIRST MODULE between two dispatches. said: the host has answered. c: with c the whole rest is done after Less(steps, n) turns, if it stays here. b: the module of many lanes comes next
 def First(+said: Bool, +c: Maybe<&2, Nat>, +o: Br.Says, +z: Fixed, +s: Fl.Step, +xs: Bs(), +qs: Bs(), +bs: Mm.Buffers) -> Type:
-  Sigma<Mm.Buffers, m => Sigma<Bool, b => One.like(said, b, Mm.Buffers.settle(bs), m) & Coded(z, m) & Sigma<Nat, p => Rest.one(said, c, p, z, xs, qs, m) & (@+n: Nat -> Middle(said, b, c, p, z, o, s, xs, Opened(said, m, n)))>>>
+  Sigma<Mm.Buffers, m => Sigma<Bool, b => One.like(said, b, Mm.Buffers.settle(bs), m) & Coded(z, m) & Sigma<Nat, n => Sigma<Hops(), hs => Came(said, c, n, hs, z, xs, qs, m) &
+    (@+t: Nat -> Middle(said, b, c, Less(Way.steps(hs), n), z, o, s, xs, Opened(said, m, t)))>>>>
 
 # What a number of dispatches may depend on: the program, the most pages of a buffer, and how many words the code has. One number has to do for all drivers of a size, so nothing of their choices is here, and not how many lanes they start
 type Size is Data:
@@ -552,17 +689,21 @@ def Place.control(p: Place, +said: Bool, +bs: Mm.Buffers) -> Data:
     case Place.works{_} _:
       S.Control.is(bs, 1, 1)
 
-# What the first lane left in control and in its slice for the host, once the dispatch is over and the turn is not: N.Question.now, and the status is 0, 4, or 5: then it has no memory left, and the driver has limits
-def Asked(+two: Nat, +free: Bool, +bs: Mm.Buffers) -> Data:
-  Gc.And(N.Question.now(bs, two), Gc.And(Hp.Ex(U32, n => S.Control.is(bs, 4, n)), Hp.Ex(U32, q => Gc.And(S.Control.is(bs, 0, q), Gc.Alt({q == 0 : U32}, Gc.Alt({q == 4 : U32}, Gc.And({q == 5 : U32}, {free == False{} : Bool})))))))
+# the statuses of a turn at s that is not over. 5: it has no memory left, and the driver has limits. 6: it is stuck, and so is Flow
+def Asked.by(+z: Fixed, +s: Fl.Step, +q: U32) -> Data:
+  Gc.Alt({q == 0 : U32}, Gc.Alt({q == 4 : U32}, Gc.Alt(Gc.And({q == 5 : U32}, {Run.free(Fixed.run(z)) == False{} : Bool}), Gc.And({q == 6 : U32}, N.Stuck(Fixed.g(z), s)))))
+
+# What the first lane left in control and in its slice for the host, once the dispatch is over and the turn at s is not: N.Question.now, and the status
+def Asked(+z: Fixed, +s: Fl.Step, +bs: Mm.Buffers) -> Data:
+  Gc.And(N.Question.now(bs, Fixed.two(z)), Gc.And(Hp.Ex(U32, n => S.Control.is(bs, 4, n)), Hp.Ex(U32, q => Gc.And(S.Control.is(bs, 0, q), Asked.by(z, s, q)))))
 
 # and what is true of these words when the next dispatch begins, or when one ended
-def Asks(said: Bool, +two: Nat, +free: Bool, +bs: Mm.Buffers) -> Data:
+def Asks(said: Bool, +z: Fixed, +s: Fl.Step, +bs: Mm.Buffers) -> Data:
   match said:
     case True{}:
-      M.Answered(two, bs)
+      M.Answered(Fixed.two(z), bs)
     case False{}:
-      Asked(two, free, bs)
+      Asked(z, s, bs)
 
 # How many dispatches are left
 # ----------------------------
@@ -639,7 +780,7 @@ def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> T
     case Place.boots{+o, +k}:
       Br.Boots(said, k, Fixed.driver(z), o, Pos.turn(z, w), Pos.xs(w), bs) & Sized(z, Mm.Buffers.settle(bs))
     case Place.works{+c}:
-      Work(z, Pos.turn(z, w), bs, c) & Gc.And(Sized(z, Mm.Buffers.settle(bs)), Asks(said, Fixed.two(z), Run.free(Fixed.run(z)), Mm.Buffers.settle(bs)))
+      Work(z, Pos.turn(z, w), bs, c) & Gc.And(Sized(z, Mm.Buffers.settle(bs)), Asks(said, z, Pos.s(w), Mm.Buffers.settle(bs)))
 
 # WHAT HOLDS OF THE BUFFERS bs. said: the host has answered, and the next dispatch may begin. Else a dispatch just ended
 def Held(+said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
