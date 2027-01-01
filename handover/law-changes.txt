@@ -314,6 +314,17 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Break.reads is the old text of Break.puts. Only lanes_turn_steps.bend takes it: there a step goes from one buffer to another which reads the same, and what is behind the end is not read. So Stops of lanes_most_turns.bend, a premise, is as before.
     Who gives it, all proven: lanes_host, lanes_asks_walk, lanes_rides, lanes_solo_serve. Judged, 0 refused, found: these 1060, 1364, 1229, 2309; lanes_most_turns 1421, _zero_host 275, _solo_came 2777, _solo_goes 2666, _scans 2781, _slides 2472, _slide_law 2770,
          _bulk_scan 3098, _track 1357, _boots 3723, _own_notes 781, _scan_view 788; in three books the other files that use a walk (lanes_turns, _follow, _meets, _ways, _ticks, lane_group and so on): 4342, 5224, 15830.
+J12 N.Lane.goes.far (lanes_now.bend), a lane on its way from a call: MORE IS SAID of a helper. Slice and `stands` of lanes_stands_piece.bend: LESS IS ASKED.
+    old  .. & Scan.none(u, two) & Call.at(.., u, seen(cs, m, ks), s) & ..                  nothing says how long the memory of u was
+         Slice: .. & size of the buffer 1 in u == its size now & the memory of now has q pages; then the lane 1 + j stands at its call with all places of others of now
+    new  .. & Scan.none(u, two) & Helper.far(l, y, u, ks, s) & Call.at(..) & ..            Helper.far: nothing for the first lane; for a helper, the memory of u has whole pages, and the shown cells ks that it sees and its own places are in it
+         Slice: without these two; then the lane stands at its call with the cells Then: its memory, ks, and those places of the others that ended in the memory of that time
+    Why  the sizes need not be the same. Counterexample, by reading group.bend: a helper is on its way in a call over the end of a dispatch. In the mode many the first lane came to the end of its memory (At.short is 2), and Owner.start of the next dispatch takes more
+         pages from the host. So the buffer 1 is longer now than in u, and the first lane may have places behind the end of u: they are in cs, and not in the memory of the call.
+    Who gives it: the maker of the state at a new call, lanes_helper_far.bend (LEMMA far, new), from N.Cells.real of the same state and from the whole pages of the memory (Whole there; the host gives no others, M.Fits of the dispatch says so). So Task.law and
+         Own.next of lanes_next_call.bend, and Others.at of lanes_next_opens.bend ask for Held (both), and `opens` of lanes_joins_opens.bend asks for Whole. The same clause is in Start.is of lanes_inside_ahead.bend and in lanes_still_task.bend.
+    Judged, 0 refused, 0 unknown: lanes_helper_far 334, _next_call 3563, _next_opens 3346, _real_offer 2910, _first 3272, _sure_real 1859, _joins_opens_off 5095, _joins_opens 6327, _stands_piece 2832; all other files that name Lane.goes, in two books: 7744, 6541.
+         lanes_x2_first with its imports: 3 refused (stops of lanes_x2_one, go of lanes_native, stops.at of lanes_x2_first), the same 3 on the base without J12.
  J12 B.Came (lanes_boots), the lane is at a call or behind one: MORE IS SAID of the buffers.
     old  Came(..) = the state is 0 & (some steps back, the lane was at the call)
     new  Came(..) = (the state is 0 & Counted(v) & Regs.there(v)) & (some steps back, the lane was at the call)        Counted (lanes_now): the word 34 of control says no more pages than the buffer 1 has.
@@ -351,6 +362,10 @@ X1 (layer x2, lanes_x2.bend) Ahead. Before: Early of lanes_solo.bend held of the
    ends where one slice ends. Now: Ahead is either a Way on the slice (Body and Asked of lanes_solo_host.bend, and the words behind the machines are 0), or Early on the buffers as they are.
 X2 (layer x2, lanes_x2.bend) Rest.one, First, Under. Before: one number c was both the turns to the end and the bound of the steps before the call, but a dispatch of j turns takes j off the first and only 1 off the second, so Under failed
    after it. Now: p turns and k steps, with p + k <= c. Rest.one also says that no turn of the first module writes a word of control that is not its own (proven in lanes_may.bend).
+X3 (layer x2, lanes_x2.bend) First, before a dispatch. Before: the place of the program (Middle) was said of the buffers m as the last answer left them. Now: of the buffers that the first lane finds, for each number of turns
+   (Opened: the host has cleared the status and said how many turns come). Ahead.law says it in the same way. Not weaker: it is what the next dispatch reads.
+X4 (layer x2, lanes_x2.bend) One.like, Held. Before: after a dispatch of the first module the word 1 of control was said to be 0. That is false when the host has said "ready": then it is 1, and the many lanes come next.
+   Now: One.like says which (Word.next): a question, or the other module comes next, or neither; and that the first module asks only when control has a slice for each lane (Wide). It also says how large control is (Wa.Room).
 L. WHAT REST.LAW ASKS (src/Targets/Spirv/Build/proofs/lanes_rest.bend)
  L1 Told.links, the links that a turn under Rest.law must not write: LESS IS ASKED, so the law gets stronger. 88 (count) is out, as 87 (full) already is: no clause of the state names it, only the own lane reads it.
     Why  Behind a collection the turn adds 1 to the link 88 of its own lane. So Links.miss of its links could not hold, and Rest.law could not be used for a lane that fails there (Settles.law of lanes_fails_law).

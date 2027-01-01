@@ -56,11 +56,6 @@ def Cpu.pc(d: S.Cpu) -> U32:
     case S.Cpu{pc, _, _, _, _}:
       pc
 
-# A turn with a mark stays at its instruction (Rt.slide and Rt.scan have more to do), or goes on behind it: by 4 words there, and by 8 at the front of a block (Bulk.words and Words.left of ../group.bend). The turn at a front may go to
-# the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane is at a new call, and the way ends before it
-def Stays(+d: S.Cpu, +d1: S.Cpu) -> Data:
-  Fo.Stays(d, d1)
-
 # What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
 # than the first one has no host
 def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -72,7 +67,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Hosted(rest, False{}, l, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
-      Gc.And(Stays(d, d1), Hosted(rest, False{}, l, two, d1, u))
+      Gc.And(Fo.Stays(v, d, d1), Hosted(rest, False{}, l, two, d1, u))
 
 # What holds at each step of the way
 # ----------------------------------

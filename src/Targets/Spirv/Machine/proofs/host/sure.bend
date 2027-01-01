@@ -41,17 +41,26 @@ def Early(+vs: List<&2, U32>, r: M.Rest) -> Bool:
 # The first of many lanes asks the host for more pages by itself, at the end of a dispatch in which the program asked for nothing. The answer goes to the word 34, where the program has how many pages the memory has
 # (At.short of ../../group.bend: Owner.end and Owner.start). So between two turns the memory may get longer, and this word greater. The program sees nothing of it before a turn that looks: one that reads this word, or that
 # asks for pages of the memory. So here the pages come right before such a turn. How many the memory has then: the number of groups in the next round, of which these steps have no other use, and behind the last round the number of
-# the inputs, of which a lane takes none. Only the host M.Unasked gives them. A plain host, that of a program with one lane, does not, and with it these steps are those of the model.
+# the inputs behind the first two, for a turn that reads the word, and the length of the second one for a turn that asks: the word may say less than there is. A lane takes no input, and the first one may be too long to be taken. Only the host M.Unasked gives them. A plain host, that of a program with one lane, does not, and with it these steps are those of the model.
 
 def Rounds() -> Data:
   List<&2, Sv.Spirv.Round>
 
-def Goal(r: M.Rest) -> Nat:
-  match r:
-    case M.Rest{Con{Sv.Spirv.Round{_, k, _}, _}, _, _, _}:
+def Goal.in(asks: Bool, xs: M.Bytes()) -> Nat:
+  match asks xs:
+    case False{} Con{_, Con{_, rest}}:
+      List.length(&2, List<&2, Word(8n)>, rest)
+    case True{} Con{_, Con{x, _}}:
+      List.length(&2, Word(8n), x)
+    case _ _:
+      0n
+
+def Goal(asks: Bool, r: M.Rest) -> Nat:
+  match asks r:
+    case _ M.Rest{Con{Sv.Spirv.Round{_, k, _}, _}, _, _, _}:
       U32.to_nat(U32{Sd.Word.pad(16n, 16n, k)})
-    case M.Rest{Nil{}, _, xs, _}:
-      List.length(&2, List<&2, Word(8n)>, xs)
+    case ask0 M.Rest{Nil{}, _, xs, _}:
+      Goal.in(ask0, xs)
 
 def Pages.of(b: Maybe<&2, Mm.Buffer>) -> Nat:
   match b:
@@ -61,8 +70,8 @@ def Pages.of(b: Maybe<&2, Mm.Buffer>) -> Nat:
       U32.to_nat(Sv.Spirv.pages(d))
 
 # how many pages come
-def Gift(+m: Mm.Buffers, r: M.Rest) -> Nat:
-  Nat.sub(Goal(r), Pages.of(Mm.Buffers.at(m, 1)))
+def Gift(+m: Mm.Buffers, asks: Bool, r: M.Rest) -> Nat:
+  Nat.sub(Goal(asks, r), Pages.of(Mm.Buffers.at(m, 1)))
 
 # the memory with p pages, and p in the words 34 and 35, a number of 64 bits
 def Paged(+m: Mm.Buffers, b: Mm.Buffer, +p: U32) -> Mm.Buffers:
@@ -122,6 +131,10 @@ def Asks.of(s: Maybe<&2, Me.St>) -> Bool:
 def Asks(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
   Asks.of(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m))
 
+# It asks, and does not read how many pages there are. A turn that reads the number m has there may ask, and the same turn does not when it finds the right one (Turn.dry): so for a turn that reads it, the number is that for a reader
+def Blind(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
+  Asks(vs, m) && Bool.not(Ls.Touches.pages(Turn.touches(vs, m)))
+
 # a turn that looks how many pages there are
 def Looks(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
   Ls.Touches.pages(Turn.touches(vs, m)) || Asks(vs, m)
@@ -162,7 +175,7 @@ def Turn.fits(+vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +most: U32) ->
 
 # the buffers of the turn
 def Turn.sees(+vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32) -> Mm.Buffers:
-  Bool.pick(Mm.Buffers, Looks(vs, m) && M.Gives(most), Given(m, Gift(m, r), most), m)
+  Bool.pick(Mm.Buffers, Looks(vs, m) && M.Gives(most), Given(m, Gift(m, Blind(vs, m), r), most), m)
 
 # each turn of theirs
 def touches.or(+ts: T.Touches(), +two: U32, +y: Bool, a: Bool, b: Bool, +e: {Pg.Touches.may(two, ts) == a : Bool}, +f: {Ar.Touches.may(two, ts) == b : Bool}, h: {(a || (b || (An.Touches.may(two, ts) && y))) == True{} : Bool}) -> {Ls.Touches.may(two, ts) == True{} : Bool}:
