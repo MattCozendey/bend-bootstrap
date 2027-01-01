@@ -133,11 +133,11 @@ def Facts(k: Reply, x: H.Act, +two: Nat, +v: Mm.Buffers) -> Data:
     case Reply.stay{} H.Act.idle{}:
       S.Control.is(v, 0, 0)
     case Reply.stay{} H.Act.more{+a, +k}:
-      Gc.And({a == 1 : U32}, Gc.And(S.Control.is(v, 0, 4), Gc.And(S.Link.is(v, two, G.At.asks(), 0), {W.Size(v, 1) == Some{U32.mul(k, 16384)} : Mu()})))
+      Gc.And({a == 1 : U32}, Gc.And(S.Control.is(v, 0, 4), Gc.And(S.Link.is(v, two, G.At.asks(), 0), Gc.And({W.Size(v, 1) == Some{U32.mul(k, 16384)} : Mu()}, S.Control.is(v, 34, k)))))
     case Reply.said{} H.Act.more{+a, +k}:
-      Gc.And(S.Control.is(v, 0, 4), Gc.And(S.Control.is(v, 3, a), Gc.And(S.Control.is(v, 5, 0), S.Link.is(v, two, G.At.asks(), a))))
+      Gc.And(S.Control.is(v, 0, 4), Gc.And(S.Control.is(v, 3, a), Gc.And(S.Control.is(v, 5, 0), Gc.And(S.Link.is(v, two, G.At.asks(), a), Gc.And(S.Yes(U32.is_lt(k, 65536)), N.Pages.more(v, a, k))))))
     case Reply.more{} H.Act.more{+a, +k}:
-      Gc.And({a == 1 : U32}, Gc.And(S.Control.is(v, 0, 4), Gc.And(S.Control.is(v, 3, 1), Gc.And(S.Control.is(v, 5, 0), Gc.And(S.Link.is(v, two, G.At.asks(), 0), Hp.Ex(U32, p => Gc.And(N.Pages.are(v, 1, p), S.Yes(U32.is_lt(p, k)))))))))
+      Gc.And({a == 1 : U32}, Gc.And(S.Control.is(v, 0, 4), Gc.And(S.Control.is(v, 3, 1), Gc.And(S.Control.is(v, 5, 0), Gc.And(S.Link.is(v, two, G.At.asks(), 0), Gc.And(S.Yes(U32.is_lt(k, 65536)), Hp.Ex(U32, p => Gc.And(N.Pages.are(v, 1, p), S.Yes(U32.is_lt(p, k))))))))))
     case _ _:
       Empty
 
@@ -577,25 +577,30 @@ def one.same(+bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, vw: S.View.of(bs, 0n, t
     case (_, (_, (e, _))):
       e
 
-def facts.move(k: Reply, x: H.Act, +two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +f: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, 0n, two, v), h: Facts(k, x, two, bs)) -> Facts(k, x, two, v):
-  match k x h:
-    case Reply.stay{} H.Act.idle{} a:
+def more.move(+bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +a: U32, +k: U32, +pa: H.Place(a), +vw: S.View.of(bs, 0n, two, v), h: N.Pages.more(bs, a, k)) -> N.Pages.more(v, a, k):
+  match vw h:
+    case Tuple{+w, Tuple{+s, +e}} Tuple{+y, Tuple{+p, Tuple{c, Tuple{Tuple{l, +z}, o}}}}:
+      (y, (p, (control.move(bs, two, v, 4n, y, {==}, (w, (s, e)), c), ((l, size.move(v, bs, a, U32.mul(p, 16384), pa, e, z)), o))))
+
+def facts.move(k: Reply, x: H.Act, +two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +f: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, 0n, two, v), fb: H.Fine(bs, x), h: Facts(k, x, two, bs)) -> Facts(k, x, two, v):
+  match k x fb h:
+    case Reply.stay{} H.Act.idle{} _ a:
       control.move(bs, two, v, 0n, 0, {==}, vw, a)
-    case Reply.stay{} H.Act.more{+a, +k} Tuple{e, Tuple{b, Tuple{c, +d}}}:
-      (e, (control.move(bs, two, v, 0n, 4, {==}, vw, b), (asks.move(bs, two, v, 0, f, vw, c), at.size(bs, v, 1, U32.mul(k, 16384), one.same(bs, two, v, vw), d))))
-    case Reply.said{} H.Act.more{+a, +k} Tuple{b, Tuple{c, Tuple{d, e}}}:
-      (control.move(bs, two, v, 0n, 4, {==}, vw, b), (control.move(bs, two, v, 3n, a, {==}, vw, c), (control.move(bs, two, v, 5n, 0, {==}, vw, d), asks.move(bs, two, v, a, f, vw, e))))
-    case Reply.more{} H.Act.more{+a, +k} Tuple{e, Tuple{b, Tuple{c, Tuple{d, Tuple{g, Tuple{+p, Tuple{Tuple{+p1, +p2}, l}}}}}}}:
-      (e, (control.move(bs, two, v, 0n, 4, {==}, vw, b), (control.move(bs, two, v, 3n, 1, {==}, vw, c), (control.move(bs, two, v, 5n, 0, {==}, vw, d), (asks.move(bs, two, v, 0, f, vw, g), (p, ((p1, at.size(bs, v, 1, U32.mul(p, 16384), one.same(bs, two, v, vw), p2)), l)))))))
-    case Reply.said{} H.Act.idle{} a:
+    case Reply.stay{} H.Act.more{+a, +k} _ Tuple{e, Tuple{b, Tuple{c, Tuple{+d, i}}}}:
+      (e, (control.move(bs, two, v, 0n, 4, {==}, vw, b), (asks.move(bs, two, v, 0, f, vw, c), (at.size(bs, v, 1, U32.mul(k, 16384), one.same(bs, two, v, vw), d), control.move(bs, two, v, 34n, k, {==}, vw, i)))))
+    case Reply.said{} H.Act.more{+a, +k} Tuple{+pa, _} Tuple{b, Tuple{c, Tuple{d, Tuple{e, Tuple{i, +m}}}}}:
+      (control.move(bs, two, v, 0n, 4, {==}, vw, b), (control.move(bs, two, v, 3n, a, {==}, vw, c), (control.move(bs, two, v, 5n, 0, {==}, vw, d), (asks.move(bs, two, v, a, f, vw, e), (i, more.move(bs, two, v, a, k, pa, vw, m))))))
+    case Reply.more{} H.Act.more{+a, +k} _ Tuple{e, Tuple{b, Tuple{c, Tuple{d, Tuple{g, Tuple{i, Tuple{+p, Tuple{Tuple{+p1, +p2}, l}}}}}}}}:
+      (e, (control.move(bs, two, v, 0n, 4, {==}, vw, b), (control.move(bs, two, v, 3n, 1, {==}, vw, c), (control.move(bs, two, v, 5n, 0, {==}, vw, d), (asks.move(bs, two, v, 0, f, vw, g), (i, (p, ((p1, at.size(bs, v, 1, U32.mul(p, 16384), one.same(bs, two, v, vw), p2)), l))))))))
+    case Reply.said{} H.Act.idle{} _ a:
       Empty.absurd(Facts(Reply.said{}, H.Act.idle{}, two, v), a)
-    case Reply.more{} H.Act.idle{} a:
+    case Reply.more{} H.Act.idle{} _ a:
       Empty.absurd(Facts(Reply.more{}, H.Act.idle{}, two, v), a)
 
 def base.move(r: Host, +two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +f: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +vw: S.View.of(bs, 0n, two, v), h: Base(r, two, bs)) -> Base(r, two, v):
   match r vw h:
-    case Host{_, +x, _, +k} Tuple{+w, Tuple{+s, Tuple{+e1, Tuple{+e2, +e3}}}} Tuple{a, Tuple{Tuple{b, c}, d}}:
-      (fine.move(v, bs, x, (e1, (e2, e3)), a), ((whole.move(v, bs, 1, e1, b), whole.move(v, bs, 2, e2, c)), facts.move(k, x, two, bs, v, f, (w, (s, (e1, (e2, e3)))), d)))
+    case Host{_, +x, _, +k} Tuple{+w, Tuple{+s, Tuple{+e1, Tuple{+e2, +e3}}}} Tuple{+a, Tuple{Tuple{b, c}, d}}:
+      (fine.move(v, bs, x, (e1, (e2, e3)), a), ((whole.move(v, bs, 1, e1, b), whole.move(v, bs, 2, e2, c)), facts.move(k, x, two, bs, v, f, (w, (s, (e1, (e2, e3)))), a, d)))
 
 def Longs(m: MB(), +k: U32) -> MB():
   Maybe.map(&2, Mm.Buffer, Mm.Buffer, d => H.Long(k, d), m)
