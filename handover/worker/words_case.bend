@@ -1,0 +1,122 @@
+# The checked counterexample to Words.law of lanes_more_whole.bend (./words_false.txt): no(s, w) gives Empty from the law.
+# ONE, no. A helper (l = 1) at the depth 1 takes one turn: `move` of a constant to the local 20 of the frame 1. So it writes the words 42 and 43, where its old space starts, and every premise holds
+# TWO, pages. The first lane (l = 0) sets the register 17: the word 34, how many pages the memory has. Guarded asks nothing of it
+
+import Base
+import ../../src/Shared/proofs/kit.bend as K
+import ../../src/Shared/proofs/u32_group.bend as Gr
+import ../../src/Compiler/Native/proofs/checked.bend as Ck
+import ../../src/Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../src/Targets/Spirv/Model/shared/memory.bend as Mm
+import ../../src/Targets/Spirv/Model/shared/shared/tree.bend as Tr
+import ../../src/Targets/Spirv/Machine/impl.bend as Ma
+import ../../src/Targets/Spirv/Shader/proofs/meaning.bend as Me
+import ../../src/Targets/Spirv/Build/proofs/lanes_state.bend as S
+import ../../src/Targets/Spirv/Build/proofs/lanes_now.bend as N
+import ../../src/Targets/Spirv/Build/proofs/lanes_says.bend as Lss
+import ../../src/Targets/Spirv/Build/proofs/lanes_track.bend as Trk
+import ../../src/Targets/Spirv/Build/proofs/lanes_more_whole.bend as Wh
+
+def Vs() -> Data:
+  List<&2, U32>
+
+def Filled(xs: Vs(), +i: U32, b: Mm.Buffer) -> Mm.Buffer:
+  match xs:
+    case Nil{}:
+      b
+    case Con{x, rest}:
+      Filled(rest, U32.inc(i), Mm.Buffer.with_word(b, i, Me.Word.of(x)))
+
+def Of(n: U32, xs: Vs()) -> Mm.Buffer:
+  Filled(xs, 0, Mm.Buffer{n, Tr.Tree.none{}, Tr.Tree.none{}})
+
+# 1286: the operation 6 (move), both operands constants. They are 4 words after it, and d is 20
+def Code() -> Vs():
+  [1286, 4, 4, 20, 7, 0]
+
+def W() -> Mm.Buffers:
+  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 0, Of(512, Nil{})), 3, Of(6, Code()))
+
+# 1 at Run, 5 at Left, 0 at Pc, 1 at Fp, 4 at Alt, 1 at Sp, 8 at Two
+def V() -> Vs():
+  [1, 5, 0, 0, 1, 4, 1, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+def Vars(m: Maybe<&2, Me.St>) -> Vs():
+  match m:
+    case Some{Me.St{vs, _}}:
+      vs
+    case None{}:
+      Nil{}
+
+def Bufs(m: Maybe<&2, Me.St>) -> Mm.Buffers:
+  match m:
+    case Some{Me.St{_, u}}:
+      u
+    case None{}:
+      Mm.Buffers{Tr.Tree.none{}}
+
+def Run() -> Maybe<&2, Me.St>:
+  Me.Code.run(Ma.Turn(), 0, 0, 0, V(), W())
+
+def Z() -> S.Cpu:
+  S.Cpu{0, 1, 4, 1, 0}
+
+def Z1() -> S.Cpu:
+  S.Cpu{4, 1, 4, 1, 0}
+
+def zeros() -> Wh.Blank(1n, W()):
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))
+
+def read(+s: S.Space, h: Wh.Still(1n, 8n, s, V(), W(), Vars(Run()), Bufs(Run()))) -> {Some{7} == Some{0} : Maybe<&2, U32>}:
+  ((_, ((_, (_, (_, (_, (_, (_, (_, (_, (_, (_, (e, _))))))))))), _)), _) = h
+  e
+
+def from() -> Trk.From(8n, V(), Z()):
+  ({==}, (({==}, ({==}, ({==}, ({==}, {==})))), {==}))
+
+def turned() -> N.Turned(8n, V(), W(), Vars(Run()), Bufs(Run())):
+  (({==}, Inl{(0, (1286, ({==}, ({==}, {==}))))}), {==})
+
+def behind() -> S.Vars.cpu(Vars(Run()), Z1()):
+  ({==}, ({==}, ({==}, ({==}, {==}))))
+
+def says() -> Lss.Step.says(Trk.Act.turn{}, False{}, True{}, False{}, Ck.Rule.all(), 8n, Z(), W(), Z1(), Bufs(Run())):
+  ({==}, (V(), (from(), ({==}, ({==}, {==})))))
+
+def guarded(+s: S.Space) -> Wh.Guarded(1n, s, Ck.Rule.all(), V(), W(), Vars(Run())):
+  ({==}, (1, ({==}, {==})))
+
+def unlike(e: {Some{7} == Some{0} : Maybe<&2, U32>}) -> Empty:
+  K.ft(Empty, Equal.cong(U32, Bool, x => U32.is_eq(x, 7), 7, 0, K.some.inj(U32, 7, 0, e)))
+
+def no(+s: S.Space, w: Wh.Words.law()) -> Empty:
+  unlike(read(s, w(1n)(8n)(Ck.Rule.all())(s)(True{})(False{})(Z())(Z1())(V())(Vars(Run()))(W())(Bufs(Run()))(from())(turned())(behind())(says())(zeros())(guarded(s))))
+
+# TWO
+# ---
+
+# 1338: the operation 58 (set), both operands constants. d is 17
+def W2() -> Mm.Buffers:
+  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 0, Of(512, Nil{})), 3, Of(6, [1338, 4, 4, 17, 7, 0]))
+
+def Run2() -> Maybe<&2, Me.St>:
+  Me.Code.run(Ma.Turn(), 0, 0, 0, V(), W2())
+
+def turned2() -> N.Turned(8n, V(), W2(), Vars(Run2()), Bufs(Run2())):
+  (({==}, Inl{(0, (1338, ({==}, ({==}, {==}))))}), {==})
+
+def behind2() -> S.Vars.cpu(Vars(Run2()), Z1()):
+  ({==}, ({==}, ({==}, ({==}, {==}))))
+
+def says2() -> Lss.Step.says(Trk.Act.turn{}, False{}, True{}, False{}, Ck.Rule.all(), 8n, Z(), W2(), Z1(), Bufs(Run2())):
+  ({==}, (V(), (from(), ({==}, ({==}, {==})))))
+
+def guarded2(+s: S.Space) -> Wh.Guarded(0n, s, Ck.Rule.all(), V(), W2(), Vars(Run2())):
+  ({==}, (1, ({==}, {==})))
+
+def read2(+s: S.Space, h: Wh.Still(0n, 8n, s, V(), W2(), Vars(Run2()), Bufs(Run2()))) -> {Some{7} == Some{0} : Maybe<&2, U32>}:
+  (_, (e, _)) = h
+  e
+
+def pages(+s: S.Space, w: Wh.Words.law()) -> Empty:
+  unlike(read2(s, w(0n)(8n)(Ck.Rule.all())(s)(True{})(False{})(Z())(Z1())(V())(Vars(Run2()))(W2())(Bufs(Run2()))(from())(turned2())(behind2())(says2())(Unit{})(guarded2(s))))
