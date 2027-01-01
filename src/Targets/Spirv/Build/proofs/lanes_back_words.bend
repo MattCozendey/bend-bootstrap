@@ -228,7 +228,7 @@ def passed(+i: Lp.Words, +j: La.Tops, +vs: Xs(), +bs: Mm.Buffers, +ys: Xs(), +cs
 def Vars(i: Lp.Words, +vs: Xs(), +ys: Xs()) -> Data:
   match i:
     case Lp.W{+two, +l, +tn, +b, +p, +m, +jo, +se, +rd, +fc, +rp, +f, +r0, +p0, +r1, +p1, +r2, +p2, +r3, +p3, +r4, +p4, +r5, +p5, +r6, +p6, +r7, +p7, +v0, +v1, +v2, +v3, +v4, +v5, +v6, +v7, +w, +hd, +lf, +y, +t, +x, +o, +own, +bw, +e, +xs, +sa}:
-      Bp.Vars(Bp.Stay(l, two, tn, b, p, m, jo, vs), m, Gr.U(fc), rp, ys)
+      Bp.Vars(Bp.Stay(l, two, tn, b, p, m, jo, vs), m, Gr.U(fc), rp, Dl.Results(Gr.U(fc), rd, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, v0, v1, v2, v3, v4, v5, v6, v7), ys)
 
 def Got(+i: Lp.Words, +j: La.Tops, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   Hp.Ex(Xs(), ys => Hp.Ex(Mm.Buffers, cs => Gc.And(Ran(i, vs, bs, ys, cs), Gc.And(Gc.And({Me.Read(cs, 0, Bs.L17(Twos(i), Lane(i))) == Some{1} : Mu()}, Known(i, j, cs)), Vars(i, vs, ys)))))
