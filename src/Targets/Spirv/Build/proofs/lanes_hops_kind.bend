@@ -29,6 +29,7 @@ import ../../Machine/proofs/lane_same.bend as La
 import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/asks_turn.bend as At
+import ../../Machine/proofs/host/more.bend as Mo
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Link/proofs/ruled_ins.bend as Iq
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
@@ -320,14 +321,6 @@ def bad.jump(+c: U32, +e: Gc.Alt({U32.and(c, 127) == 63 : U32}, {U32.and(c, 127)
 # A turn inside a function
 # ------------------------
 
-# the turn begins with turns left
-def Alive(+us: Vs()) -> Data:
-  Gc.And(La.V(us, Ma.Run(), 1), Hp.Ex(U32, l => Gc.And(La.V(us, Ma.Left(), l), {U32.is_ne(l, 0) == True{} : Bool})))
-
-# Inside of ./lanes_hops.bend, with turns left
-def Inside(+q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs()) -> Data:
-  Hp.Ex(Vs(), us => Hp.Ex(Bs(), m => Hp.Ex(Vs(), ws => Gc.And(Gc.And(Ho.Both(q, two, us, m, ws, d, v, d1, u), Alive(us)), {Qr.Hop.may(Iq.Host(q), us, m) == True{} : Bool}))))
-
 def Goal(+two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs()) -> Data:
   Gc.And(Gc.Alt(Tu.Turn.back(two, d, v, d1, u, 0), Tu.Traps(two, d, v)), Tu.Unsure(two, d, v, d1))
 
@@ -371,7 +364,7 @@ def trapped.at(+two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), 
       (d1, (u, (N.Turn.half(ws, u), ((us, (ws, (f, (t, (w, {==}))))), six))))
 
 # a jump where the machine halts, with turns left: it trapped
-def trapped(+two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), al: Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +j: Gc.Alt(Jumps(c), Gotos(c)), +h: {Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m)) == True{} : Bool}) -> Tu.Traps(two, d, v):
+def trapped(+two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), al: Ho.Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +j: Gc.Alt(Jumps(c), Gotos(c)), +h: {Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m)) == True{} : Bool}) -> Tu.Traps(two, d, v):
   match al:
     case Tuple{+r1, Tuple{+l, Tuple{+hl, +n}}}:
       trapped.at(two, d, v, d1, u, us, m, m2, ws, f, tm, t, w, r1, h, turn(l, us, v, ws, u, K.p2.fst(Gt.Full(us), Gc.And(S.Vars.cpu(us, d), Wm.Two.is(us, Gr.U(two))), f), hl, n, c, hc, j, K.p2.snd(Gc.And(S.Control.is(v, 0, 0), N.Turn.may(two, us, v)), {R.Run(Ma.Turn(), 0, 0, us, v) == Some{Me.St{ws, u}} : R.End()}, t)))
@@ -386,7 +379,7 @@ def deep(+us: Vs(), +ws: Vs(), d1: S.Cpu, +sp: U32, +h: La.V(us, Ma.Sp(), sp), w
       deep.at(us, ws, sp, sp1, h, h1, s, e)
 
 # a jump_one or a jump_two: at the depth 1 it trapped
-def jumped(one: Bool, +two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +sp: U32, +hs: La.V(us, Ma.Sp(), sp), +eo: {U32.is_eq(sp, 1) == one : Bool},
+def jumped(one: Bool, +two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Ho.Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +sp: U32, +hs: La.V(us, Ma.Sp(), sp), +eo: {U32.is_eq(sp, 1) == one : Bool},
   +j: Gc.Alt({U32.and(c, 127) == 63 : U32}, {U32.and(c, 127) == 64 : U32}), +no: {U32.is_eq(c, 66) == False{} : Bool}, +h: {(Bool.not(Qr.Hop.bad(one, c)) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}) -> Goal(two, d, v, d1, u):
   match one:
     case True{}:
@@ -395,17 +388,17 @@ def jumped(one: Bool, +two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us:
     case False{}:
       (Inl{back(two, d, v, d1, u, us, ws, f, t, w, c, hc, no)}, Inl{deep(us, ws, d1, sp, hs, w, depth(us, v, ws, u, c, hc, Inr{j}, K.p2.snd(Gc.And(S.Control.is(v, 0, 0), N.Turn.may(two, us, v)), {R.Run(Ma.Turn(), 0, 0, us, v) == Some{Me.St{ws, u}} : R.End()}, t)), eo)})
 
-def case.back(+two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +sp: U32, +hs: La.V(us, Ma.Sp(), sp),
+def case.back(+two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Ho.Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +sp: U32, +hs: La.V(us, Ma.Sp(), sp),
   +h: {(Bool.not(Qr.Hop.bad(U32.is_eq(sp, 1), c)) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}, +e1: {U32.is_eq(c, 66) == True{} : Bool}) -> Goal(two, d, v, d1, u):
   +j = {(%Equal.sym(U32, c, 66, U32p.u32.eq(c, 66, e1)) : {U32.and(_, 127) == 66 : U32}; {==}) : {U32.and(c, 127) == 66 : U32}}
   +x = {trapped(two, d, v, d1, u, us, m, m2, ws, f, tm, t, w, al, c, hc, Inr{Inr{j}}, may.of(Qr.Hop.bad(U32.is_eq(sp, 1), c), Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m)), h, bad.goto(U32.is_eq(sp, 1), c, e1))) : Tu.Traps(two, d, v)}
   (Inr{x}, Inr{Inr{x}})
 
-def case.none(+two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +sp: U32, +hs: La.V(us, Ma.Sp(), sp),
+def case.none(+two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Ho.Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +sp: U32, +hs: La.V(us, Ma.Sp(), sp),
   +h: {(Bool.not(Qr.Hop.bad(U32.is_eq(sp, 1), c)) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}, +e1: {U32.is_eq(c, 66) == False{} : Bool}, +e2: {U32.is_eq(U32.and(c, 127), 63) == False{} : Bool}, +e3: {U32.is_eq(U32.and(c, 127), 64) == False{} : Bool}) -> Goal(two, d, v, d1, u):
   (Inl{back(two, d, v, d1, u, us, ws, f, t, w, c, hc, e1)}, Inr{Inl{sure.none(two, d, v, u, us, ws, f, t, c, hc, e1, e2, e3, sure.value(ws, u, c, hc, e1, e2, e3, La.total(Ma.XH(), ws, u, {==}, Sp.back.full(two, d, us, v, ws, u, f, t))))}})
 
-def cases(b1: Bool, b2: Bool, b3: Bool, +two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +sp: U32, +hs: La.V(us, Ma.Sp(), sp),
+def cases(b1: Bool, b2: Bool, b3: Bool, +two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, d), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Ho.Alive(us), +c: U32, +hc: La.V(ws, Ma.Code(), c), +sp: U32, +hs: La.V(us, Ma.Sp(), sp),
   +h: {(Bool.not(Qr.Hop.bad(U32.is_eq(sp, 1), c)) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}, +e1: {U32.is_eq(c, 66) == b1 : Bool}, +e2: {U32.is_eq(U32.and(c, 127), 63) == b2 : Bool}, +e3: {U32.is_eq(U32.and(c, 127), 64) == b3 : Bool}) -> Goal(two, d, v, d1, u):
   match b1 b2 b3:
     case True{} _ _:
@@ -417,21 +410,21 @@ def cases(b1: Bool, b2: Bool, b3: Bool, +two: Nat, +d: S.Cpu, +v: Bs(), +d1: S.C
     case False{} False{} False{}:
       case.none(two, d, v, d1, u, us, m, m2, ws, f, tm, t, w, al, c, hc, sp, hs, h, e1, e2, e3)
 
-def inside.at(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Alive(us), +hp: La.V(us, Ma.Pc(), pc), +hs: La.V(us, Ma.Sp(), sp),
+def inside.at(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), +f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Ho.Alive(us), +hp: La.V(us, Ma.Pc(), pc), +hs: La.V(us, Ma.Sp(), sp),
   +h: {(Bool.not(Qr.Hop.at(Qr.Hop.one(Me.At(U32, us, Ma.Sp(), 0)), m, Me.At(U32, us, Ma.Pc(), 0))) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}, g: Sp.Headed(m, pc, ws)) -> Goal(two, S.Cpu{pc, fp, alt, sp, acc}, v, d1, u):
   match g:
     case Tuple{+k, Tuple{+r, +hc}}:
       cases(U32.is_eq(U32.and(k, 255), 66), U32.is_eq(U32.and(U32.and(k, 255), 127), 63), U32.is_eq(U32.and(U32.and(k, 255), 127), 64), two, S.Cpu{pc, fp, alt, sp, acc}, v, d1, u, us, m, m2, ws, f, tm, t, w, al, U32.and(k, 255), hc, sp, hs,
         (%at.is(us, m, pc, sp, k, hp, hs, r) : {(Bool.not(_) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}; h), {==}, {==}, {==})
 
-def inside.of(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +g: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Alive(us),
+def inside.of(+two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Bs(), +d1: S.Cpu, +u: Bs(), +us: Vs(), +m: Bs(), +m2: Bs(), +ws: Vs(), f: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +g: Tr.From(two, us, S.Cpu{pc, fp, alt, sp, acc}), +tm: N.Turned(two, us, m, ws, m2), +t: N.Turned(two, us, v, ws, u), +w: S.Vars.cpu(ws, d1), +al: Ho.Alive(us),
   +h: {(Bool.not(Qr.Hop.at(Qr.Hop.one(Me.At(U32, us, Ma.Sp(), 0)), m, Me.At(U32, us, Ma.Pc(), 0))) || Qr.Hop.halts(R.Run(Ma.Turn(), 0, 0, us, m))) == True{} : Bool}) -> Goal(two, S.Cpu{pc, fp, alt, sp, acc}, v, d1, u):
   match f:
     case Tuple{+full, Tuple{Tuple{+hp, Tuple{_, Tuple{_, Tuple{+hs, _}}}}, _}}:
       inside.at(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, g, tm, t, w, al, hp, hs, h, Sp.turned(us, m, pc, ws, m2, Ov.fits.full(us, full), hp, K.p2.snd(Gc.And(S.Control.is(m, 0, 0), N.Turn.may(two, us, m)), {R.Run(Ma.Turn(), 0, 0, us, m) == Some{Me.St{ws, m2}} : R.End()}, tm)))
 
-# LEMMA: a turn inside a function, with turns left, is no return from a collection, or it trapped; and it is no jump that is sure
-def inside(+q: Ck.Rule, +two: Nat, d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), h: Inside(q, two, d, v, d1, u)) -> Goal(two, d, v, d1, u):
+# LEMMA: a turn inside a function is no return from a collection, or it trapped; and it is no jump that is sure
+def inside(+q: Ck.Rule, +ak: Mo.Asks, +two: Nat, d: S.Cpu, +v: Bs(), +d1: S.Cpu, +u: Bs(), h: Ho.Inside(q, ak, two, d, v, d1, u)) -> Goal(two, d, v, d1, u):
   match d h:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+us, Tuple{+m, Tuple{+ws, Tuple{Tuple{Tuple{Tuple{+f, +w}, Tuple{Tuple{Tuple{+m2, +tm}, +t}, _}}, +al}, +hm}}}}:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+us, Tuple{+m, Tuple{+ws, Tuple{Tuple{Tuple{+f, +w}, Tuple{Tuple{Tuple{+m2, +tm}, +t}, Tuple{_, Tuple{+al, _}}}}, Tuple{+hm, _}}}}}:
       inside.of(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, f, tm, t, w, al, hm)

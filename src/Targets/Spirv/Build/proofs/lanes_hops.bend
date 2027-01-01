@@ -14,10 +14,12 @@ import ../../../../Compiler/Native/proofs/tagged_hop.bend as Tg
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
+import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may.bend as My
 import ../../Machine/proofs/may_memory.bend as Mz
 import ../../Machine/proofs/host/model.bend as Md
+import ../../Machine/proofs/host/more.bend as Mo
 import ../../Machine/proofs/host/sure.bend as Su
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Code/impl.bend as Cd
@@ -34,6 +36,7 @@ import ./lanes_block.bend as Bl
 import ./lanes_track.bend as Tr
 import ./lanes_says.bend as Sy
 import ./lanes_ways.bend as Wy
+import ./lanes_hops_more.bend as Hm
 
 # One turn
 # --------
@@ -42,13 +45,17 @@ import ./lanes_ways.bend as Wy
 def Ruled(+q: Ck.Rule, +us: List<&2, U32>, +m: Mm.Buffers) -> Data:
   Gc.And(My.Yes(Mz.Touches.may(q, Su.Turn.touches(us, m))), My.Yes(Qr.Owns(us, m)))
 
-# The turn of the lane from d and v to d1 and u, and the same turn on the buffers m of the model. us, ws: the variables before and behind it. Both touch the same words and read the same, so the variables are the same
-def Both(+q: Ck.Rule, +two: Nat, +us: List<&2, U32>, +m: Mm.Buffers, +ws: List<&2, U32>, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Tr.From(two, us, d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(Hp.Ex(Mm.Buffers, m2 => N.Turned(two, us, m, ws, m2)), N.Turned(two, us, v, ws, u)), Gc.And({Su.Turn.touches(us, v) == Su.Turn.touches(us, m) : T.Touches()}, Ruled(q, us, m))))
+# the turn begins with turns left, as the machine of the model takes each turn (Full of ../../Machine/proofs/host/sure.bend): without one a jump stops the machine, and the rule lets it be
+def Alive(+us: List<&2, U32>) -> Data:
+  Gc.And(S.Vars.has(us, Ma.Run(), 1), Hp.Ex(U32, l => Gc.And(S.Vars.has(us, Ma.Left(), l), {U32.is_ne(l, 0) == True{} : Bool})))
 
-# a turn inside a function goes to no other one: no goto at any depth, and no jump at the depth 1, or it is the trap
-def Inside(+q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
-  Hp.Ex(List<&2, U32>, us => Hp.Ex(Mm.Buffers, m => Hp.Ex(List<&2, U32>, ws => Gc.And(Both(q, two, us, m, ws, d, v, d1, u), {Qr.Hop.may(Iq.Host(q), us, m) == True{} : Bool}))))
+# The turn of the lane from d and v to d1 and u, and the same turn on the buffers m of the model. us, ws: the variables before and behind it. Both touch the same words and read the same, so the variables are the same. ak: what the turn does beyond its rule
+def Both(+q: Ck.Rule, +ak: Mo.Asks, +two: Nat, +us: List<&2, U32>, +m: Mm.Buffers, +ws: List<&2, U32>, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Tr.From(two, us, d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(Hp.Ex(Mm.Buffers, m2 => N.Turned(two, us, m, ws, m2)), N.Turned(two, us, v, ws, u)), Gc.And(Gc.And({Su.Turn.touches(us, v) == Su.Turn.touches(us, m) : T.Touches()}, Ruled(q, us, m)), Gc.And(Alive(us), {Mo.Turn.more(ak, us, m) == True{} : Bool}))))
+
+# a turn inside a function goes to no other one: no goto at any depth, and no jump at the depth 1, or it is the trap. And behind it the lane is not at the start of a function at the depth 1, or its run is over (Turn.stays)
+def Inside(+q: Ck.Rule, +ak: Mo.Asks, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+  Hp.Ex(List<&2, U32>, us => Hp.Ex(Mm.Buffers, m => Hp.Ex(List<&2, U32>, ws => Gc.And(Both(q, ak, two, us, m, ws, d, v, d1, u), Gc.And({Qr.Hop.may(Iq.Host(q), us, m) == True{} : Bool}, {Mo.Turn.stays(ak, us, m) == True{} : Bool})))))
 
 # the instruction at the machine d is the jump how
 def Comes.at(how: Isq.How, +q: Ck.Rule, +n: Lr.Nums, +two: U32, +m: Mm.Buffers, d: S.Cpu) -> Data:
@@ -57,8 +64,8 @@ def Comes.at(how: Isq.How, +q: Ck.Rule, +n: Lr.Nums, +two: U32, +m: Mm.Buffers, 
       Isq.How.ins(how, n, two, q, m, pc, fp)
 
 # the turn is the jump how
-def Jump(+how: Isq.How, +q: Ck.Rule, +n: Lr.Nums, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
-  Hp.Ex(List<&2, U32>, us => Hp.Ex(Mm.Buffers, m => Hp.Ex(List<&2, U32>, ws => Gc.And(Both(q, two, us, m, ws, d, v, d1, u), Comes.at(how, q, n, Gr.U(two), m, d)))))
+def Jump(+how: Isq.How, +q: Ck.Rule, +ak: Mo.Asks, +n: Lr.Nums, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+  Hp.Ex(List<&2, U32>, us => Hp.Ex(Mm.Buffers, m => Hp.Ex(List<&2, U32>, ws => Gc.And(Both(q, ak, two, us, m, ws, d, v, d1, u), Comes.at(how, q, n, Gr.U(two), m, d)))))
 
 # One hop of Native
 # -----------------
@@ -115,17 +122,17 @@ def Over(a: Wk.Aim, +x: Spot, +q: Ck.Rule, +ev: I.Env) -> Data:
       Hp.Ex(Nt.Ins, c => Gc.And(Spot.code(x, c, q, ev), Wr.To(q, a, Spot.run(x, c, q, ev), I.Env.fs(ev))))
 
 # The way as from d and v, which are in the function at x. Each turn is inside, or it is the jump of this hop, and then the next one begins
-def Hops(as: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Spot, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+def Hops(as: Tr.Acts(), +a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +x: Spot, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
       Over(a, x, q, ev)
     case Con{Tr.Act.host{+w}, rest}:
-      Hops(rest, a, q, ev, two, x, d, w)
+      Hops(rest, a, q, ak, ev, two, x, d, w)
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
-      Hops(rest, a, q, ev, two, x, d1, u)
+      Hops(rest, a, q, ak, ev, two, x, d1, u)
     case Con{Tr.Act.turn{}, +rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.Alt(Gc.And(Inside(q, two, d, v, d1, u), Hops(rest, a, q, ev, two, x, d1, u)),
-        Hp.Ex(Isq.How, how => Hp.Ex(Spot, y => Hp.Ex(Nt.Ins, c => Gc.And(Gc.And(Spot.code(x, c, q, ev), Gone(how, y, ev, Spot.tags(x, c, q, ev))), Gc.And(Gc.And(Jump(how, q, I.Env.n(I.Env.at(ev, Spot.f(x))), two, d, v, d1, u), Spot.begins(y, ev, d1, u)), Hops(rest, a, q, ev, two, y, d1, u)))))))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Gc.Alt(Gc.And(Inside(q, ak, two, d, v, d1, u), Hops(rest, a, q, ak, ev, two, x, d1, u)),
+        Hp.Ex(Isq.How, how => Hp.Ex(Spot, y => Hp.Ex(Nt.Ins, c => Gc.And(Gc.And(Spot.code(x, c, q, ev), Gone(how, y, ev, Spot.tags(x, c, q, ev))), Gc.And(Gc.And(Jump(how, q, ak, I.Env.n(I.Env.at(ev, Spot.f(x))), two, d, v, d1, u), Spot.begins(y, ev, d1, u)), Hops(rest, a, q, ak, ev, two, y, d1, u)))))))))
 
 # The law
 # -------
@@ -146,16 +153,16 @@ def Forked(as: Maybe<&2, List<&2, U32>>, +hs: N.Halfs()) -> Data:
       My.Yes(Forked.in(ls, hs))
 
 # as Reaches of ./lanes_ways.bend, and the way is hop by hop that of Native
-def Reaches(+w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +x: Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
+def Reaches(+w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +two: Nat, +x: Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), Wy.Most(nf, ev)), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, two, zh, vh))), Gc.And(Wy.Far(a, bs), Gc.And(Tr.Track(bs, two, z, v, z2, u, hs),
-    Gc.And(Gc.And(Wy.Meets(a, ev, two, z2, u), Gc.And(Hops(bs, a, q, ev, two, x, z, v), Forked(Iq.Forks(q), hs))), Gc.And(Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v), Wy.Want.gets(w, a, ev, two, z, v, bs))))))))))
+    Gc.And(Gc.And(Wy.Meets(a, ev, two, z2, u), Gc.And(Hops(bs, a, q, ak, ev, two, x, z, v), Forked(Iq.Forks(q), hs))), Gc.And(Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v), Wy.Want.gets(w, a, ev, two, z, v, bs))))))))))
 
-def Aims.all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>) -> Type:
-  @+a: Wk.Aim -> @+w: Wy.Want -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Reaches(w, group, a, ev, q, ps, Nat.double(I.Env.top(ev)), Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh)
+def Aims.all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>) -> Type:
+  @+a: Wk.Aim -> @+w: Wy.Want -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Reaches(w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh)
 
-# LAW, open: Ways.law with Hops. It asks the same
+# LAW, open: Ways.law with Hops. It asks the same, and that the steps of the model do what ak asks (./lanes_hops_more.bend)
 def Ways.hops.law() -> Type:
-  @+l: Nat -> @+group: Bool -> @+ev: I.Env -> @+st: I.St -> @+f: Nt.Fn -> @+us: Bl.Words() -> @+c: Nt.Ins -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+nf: Nat -> @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
+  @+l: Nat -> @+group: Bool -> @+ev: I.Env -> @+st: I.St -> @+f: Nt.Fn -> @+us: Bl.Words() -> @+c: Nt.Ins -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+nf: Nat -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+ps: Bl.Spots() -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
     {I.Env.xs(ev) == Nil{} : Md.Bytes()} -> {Md.Plain(I.Env.most(ev)) == False{} : Bool} -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> {Sy.Is.first(l) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>} ->
-      Wy.Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} ->
-        Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ps, as, zh, vh, oks)>
+      Wy.Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} -> Hm.Follows.any(ak, q, ev) ->
+        Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)>

@@ -194,5 +194,5 @@ def looks(+c: Sh.Code, +l: Nat, +two: Nat, +b: Nat, +e: Nat, +x: U32, +vs: Vs(),
 # LEMMA
 def slot(+two: Nat, +vs: Vs(), +bs: Bs(), +ds: Bs(), +e: {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}, h: Lc.Slot(two, Me.St{vs, bs})) -> Lc.Slot(two, Me.St{vs, ds}):
   match h:
-    case (a, (b, (i, (v, (k, (lo, (m, (+f, (p, (n, (y, (x1, ((r, x2), x3))))))))))))):
-      (a, (b, (i, (v, (k, (lo, (m, (f, (p, (n, (y, (x1, ((Equal.trans(Mu(), Me.Read(ds, 3, f), Me.Read(bs, 3, f), Some{n}, Pe.buf.read(bs, ds, 3, f, e), r), x2), x3)))))))))))))
+    case (jd, (a, (b, (i, (v, (k, (lo, (m, (+f, (p, (n, (y, (x1, ((r, x2), x3)))))))))))))):
+      (jd, (a, (b, (i, (v, (k, (lo, (m, (f, (p, (n, (y, (x1, ((Equal.trans(Mu(), Me.Read(ds, 3, f), Me.Read(bs, 3, f), Some{n}, Pe.buf.read(bs, ds, 3, f, e), r), x2), x3))))))))))))))
