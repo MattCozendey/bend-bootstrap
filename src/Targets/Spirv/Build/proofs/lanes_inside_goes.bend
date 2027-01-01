@@ -173,7 +173,7 @@ def Case.is(r: Case, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, 
     case Case.past{}:
       Nx.Past(g, x, l, d, z, w)
     case Case.gave{}:
-      Nx.Gave(l, g, z, w)
+      Nx.Gave(q, last, l, g, z, w)
 
 def Next(+r: Case, +h: L.Here, +s: S.Space, +at: Ah.At, now: Ah.Now, +pg: Nat, +d: Mt.Pose, +p: Bl.Where) -> Data:
   match now:

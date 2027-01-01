@@ -111,7 +111,7 @@ def words.count(+two: Nat, +v: Mm.Buffers, h: N.Entries.count(v, two, 0n, Nil{})
 
 def words.rest(+two: Nat, +v: Mm.Buffers, +c: Fl.Val, +k: Nt.Wd, +xs: List<&2, S.Noted>, +ys: N.Halfs(), cs: S.Cells, +s: S.Space, +h17: S.Link.is(v, two, 17, 0), +hp: S.Link.is(v, two, G.At.park(), 0), h: N.Task.words(None{}, Ss.Call.done{c}, k, Nil{}, xs, ys, v, two, cs, s)) -> Rests(two, v):
   match cs h:
-    case S.Cells{+m, +shown, _, _} Tuple{+a, Tuple{_, Tuple{_, Tuple{_, Tuple{+j, _}}}}}:
+    case S.Cells{+m, +shown, _, _} Tuple{+a, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+j, _}, _}}}}}:
       (h17, (words.join(two, v, c, S.Watched.own(None{}, False{}, S.Watched.entries(Nil{}, S.Watched.noted(xs))), j), (words.count(two, v, a), hp)))
 
 # of each of the three places where the lane may be
@@ -227,7 +227,7 @@ def used.of(+v: Mm.Buffers, +two: Nat, +m: U32, +hm: S.Link.is(v, two, G.At.mode
 # what the whole control says of the first lane. u: its view
 def Firm(+two: Nat, +e: U32, +bs: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Link.is(bs, two, G.At.echo(), 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Br.Calm.mode(m))), Gc.And(S.Link.is(bs, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, N.Epoch.end()))))),
-    Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(bs, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(bs, two, G.At.ground(), 0), Gc.And(S.Link.is(bs, two, G.At.hole(), 0), Gc.And(S.Link.is(bs, two, G.At.last(), 0), Used(two, bs))))))
+    Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(bs, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(bs, two, G.At.ground(), 0), Gc.And(S.Link.is(bs, two, G.At.hole(), 0), Gc.And(S.Link.is(bs, two, G.At.last(), 0), Gc.And(Used(two, bs), N.Less.now(bs, two)))))))
 
 def class.to(+two: Nat, +u: Mm.Buffers, +bs: Mm.Buffers, +uw: S.View.of(bs, 0n, two, u), h: Hp.Ex(U32, c => Gc.And(S.Link.is(bs, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4))))) -> Hp.Ex(U32, c => Gc.And(S.Link.is(u, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))):
   match h:
@@ -241,10 +241,10 @@ def mode.to(+two: Nat, +u: Mm.Buffers, +bs: Mm.Buffers, +uw: S.View.of(bs, 0n, t
 
 def quiet(+two: Nat, +e: U32, +u: Mm.Buffers, +v: Mm.Buffers, +bs: Mm.Buffers, +uw: S.View.of(bs, 0n, two, u), +vw: S.View.of(bs, 0n, two, v), +h20: S.Link.is(u, two, 20, 0), r: Rests(two, v), f: Firm(two, e, bs)) -> Br.Root.quiet(two, e, u):
   match r f:
-    case Tuple{+h17, Tuple{+h21, Tuple{Tuple{+h44, +h45}, +hp}}} Tuple{Tuple{+ho, Tuple{+hm, Tuple{+he, +lt}}}, Tuple{+hc, Tuple{+hg, Tuple{+hh, Tuple{+hl, Tuple{+hu, +ha}}}}}}:
+    case Tuple{+h17, Tuple{+h21, Tuple{Tuple{+h44, +h45}, +hp}}} Tuple{Tuple{+ho, Tuple{+hm, Tuple{+he, +lt}}}, Tuple{+hc, Tuple{+hg, Tuple{+hh, Tuple{+hl, Tuple{Tuple{+hu, +ha}, Tuple{+ln, Tuple{+hn, +l6}}}}}}}}:
       (((over(two, v, u, bs, 17n, 0, {==}, vw, uw, h17), (h20, (over(two, v, u, bs, 21n, 0, {==}, vw, uw, h21), (over(two, v, u, bs, 44n, 0, {==}, vw, uw, h44), over(two, v, u, bs, 45n, 0, {==}, vw, uw, h45))))),
         (((over(two, v, u, bs, 119n, 0, {==}, vw, uw, hp), into(two, u, bs, 104n, 0, {==}, uw, ho)), (mode.to(two, u, bs, uw, hm), (into(two, u, bs, 47n, e, {==}, uw, he), lt))),
-          (class.to(two, u, bs, uw, hc), (into(two, u, bs, 124n, 0, {==}, uw, hg), (into(two, u, bs, 125n, 0, {==}, uw, hh), (into(two, u, bs, 127n, 0, {==}, uw, hl), (into(two, u, bs, 80n, 0, {==}, uw, hu), into(two, u, bs, 84n, 0, {==}, uw, ha)))))))))
+          (class.to(two, u, bs, uw, hc), (into(two, u, bs, 124n, 0, {==}, uw, hg), (into(two, u, bs, 125n, 0, {==}, uw, hh), (into(two, u, bs, 127n, 0, {==}, uw, hl), (into(two, u, bs, 80n, 0, {==}, uw, hu), (into(two, u, bs, 84n, 0, {==}, uw, ha), (ln, (into(two, u, bs, 57n, ln, {==}, uw, hn), l6)))))))))))
 
 # Boots
 # -----
@@ -280,12 +280,12 @@ def lanes.of(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +d: Fl.Val, +m: List<&2, 
 
 def settled(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: Fl.Val, +bs: Mm.Buffers, h: N.Works.now(N.Turn{g, q, s, r, e, w}, Over(d), bs)) -> Settled(g, r, e, w, bs):
   match h:
-    case Tuple{S.Cells{+mm, +shown, +notes, +ss}, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{Tuple{Tuple{_, Tuple{+ts, Tuple{_, Tuple{_, Tuple{+ec, +ls}}}}}, Tuple{_, Tuple{Tuple{+mo, Tuple{+dm, _}}, Tuple{Tuple{Tuple{+b, Tuple{+ca, Tuple{Tuple{+no, Tuple{+e1, +e2}}, Tuple{+ho, Tuple{+la, _}}}}}, _}, Tuple{Tuple{Tuple{+ep, Tuple{_, Tuple{+cl, +us}}}, _}, Tuple{+hm, Tuple{+pc, +lt}}}}}}}, Tuple{+fs, Tuple{+ba, _}}}}}}}}:
+    case Tuple{S.Cells{+mm, +shown, +notes, +ss}, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{Tuple{Tuple{_, Tuple{+ts, Tuple{_, Tuple{_, Tuple{+ec, +ls}}}}}, Tuple{_, Tuple{Tuple{+mo, Tuple{+dm, _}}, Tuple{Tuple{Tuple{+b, Tuple{+ca, Tuple{Tuple{+no, Tuple{+e1, +e2}}, Tuple{+ho, Tuple{+la, _}}}}}, _}, Tuple{Tuple{Tuple{+ep, Tuple{_, Tuple{+cl, Tuple{+sl, +us}}}}, _}, Tuple{+hm, Tuple{+pc, +lt}}}}}}}, Tuple{+fs, Tuple{+ba, _}}}}}}}}:
       +two = N.Prog.two(g)
       ((lanes.of(N.Turn{g, q, s, r, e, w}, g, e, w, d, mm, shown, notes, ss, bs, p, k, c, e2, alone.of(bs, two, m, p, k, c, S.Cells{mm, shown, notes, ss}, no, pc), ls), boards.of(two, bs, r, e, d, w, m, no, mo)),
         ((firsts.of(bs, two, r, e, w, m, p, k, c, no, fs), ba), (task.rest(g, q, s, r, e, w, w, d, S.Cells{mm, shown, notes, ss}, bs, ts),
           ((echo.zero(N.Turn{g, q, s, r, e, w}, w, two, bs, bs, Task(d), (%e2 : N.Echo.now(N.Turn{g, q, s, r, e, w}, w, two, bs, bs, _, Task(d), Nil{}); ec)), ((m, (hm, dm)), (ep, lt))),
-            (cl, (ground.of(g, q, S.Cells{mm, shown, notes, ss}, bs, b, ca), (hole.of(bs, two, b, m, S.Cells{mm, shown, notes, ss}, no, ho), (la, used.of(bs, two, m, hm, no, us)))))))))
+            (cl, (ground.of(g, q, S.Cells{mm, shown, notes, ss}, bs, b, ca), (hole.of(bs, two, b, m, S.Cells{mm, shown, notes, ss}, no, ho), (la, (used.of(bs, two, m, hm, no, us), sl)))))))))
 
 def size.view(+v: Mm.Buffers, +bs: Mm.Buffers, +two: Nat, h: S.View.of(bs, 0n, two, v)) -> {W.Size(v, 1) == W.Size(bs, 1) : Maybe<&2, U32>}:
   match h:

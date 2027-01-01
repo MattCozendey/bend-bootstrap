@@ -55,10 +55,10 @@ def saved(+a: A.Act, z: S.Cpu, +v: Mm.Buffers, +fine: A.Act.fine(a, v), h: S.Cpu
       (word(a, v, 6, pc, fine, {==}, h1), (word(a, v, 7, fp, fine, {==}, h2), (word(a, v, 8, alt, fine, {==}, h3), (word(a, v, 9, sp, fine, {==}, h4), word(a, v, 10, acc, fine, {==}, h5)))))
 
 def quiet(+a: A.Act, +two: Nat, +e: U32, +v: Mm.Buffers, +fine: A.Act.fine(a, v), +f: A.Fits(two), h: B.Root.quiet(two, e, v)) -> B.Root.quiet(two, e, A.Act.do(a, v)):
-  ((h1, (h2, (h3, (h5, h6)))), (((h7, he), ((+m0, (h8, cm)), (h9, l))), ((+c, (h10, m)), (h11, (h12, (h13, (h80, h84))))))) = h
+  ((h1, (h2, (h3, (h5, h6)))), (((h7, he), ((+m0, (h8, cm)), (h9, l))), ((+c, (h10, m)), (h11, (h12, (h13, (h80, (h84, (+ln, (h57, l6)))))))))) = h
   ((A.root(a, v, two, 17, 0, fine, f, {==}, h1), (A.root(a, v, two, 20, 0, fine, f, {==}, h2), (A.root(a, v, two, 21, 0, fine, f, {==}, h3), (A.root(a, v, two, 44, 0, fine, f, {==}, h5), A.root(a, v, two, 45, 0, fine, f, {==}, h6))))),
     (((A.root(a, v, two, G.At.park(), 0, fine, f, {==}, h7), A.root(a, v, two, G.At.echo(), 0, fine, f, {==}, he)), ((m0, (A.root(a, v, two, G.At.mode(), m0, fine, f, {==}, h8), cm)), (A.root(a, v, two, G.At.epoch(), e, fine, f, {==}, h9), l))),
-      ((c, (A.root(a, v, two, G.At.class(), c, fine, f, {==}, h10), m)), (A.root(a, v, two, G.At.ground(), 0, fine, f, {==}, h11), (A.root(a, v, two, G.At.hole(), 0, fine, f, {==}, h12), (A.root(a, v, two, G.At.last(), 0, fine, f, {==}, h13), (A.root(a, v, two, G.At.used(), 0, fine, f, {==}, h80), A.root(a, v, two, G.At.away.now(), 0, fine, f, {==}, h84))))))))
+      ((c, (A.root(a, v, two, G.At.class(), c, fine, f, {==}, h10), m)), (A.root(a, v, two, G.At.ground(), 0, fine, f, {==}, h11), (A.root(a, v, two, G.At.hole(), 0, fine, f, {==}, h12), (A.root(a, v, two, G.At.last(), 0, fine, f, {==}, h13), (A.root(a, v, two, G.At.used(), 0, fine, f, {==}, h80), (A.root(a, v, two, G.At.away.now(), 0, fine, f, {==}, h84), (ln, (A.root(a, v, two, G.At.less(), ln, fine, f, {==}, h57), l6))))))))))
 
 # What Boots says but for the Road and the memory: v is the view of the first lane, and cs all buffers
 def Side(+g: N.Prog, +r: U32, +e: U32, +w: Nat, +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers) -> Data:
