@@ -45,6 +45,7 @@ import ./lanes_boot_goes.bend as Go
 import ./lanes_done_answer.bend as Da
 import ../../Link/proofs/boot.bend as Bt
 import ../../Link/proofs/block.bend as Bl
+import ../../Code/impl.bend as Cd
 import ./lanes_boot_laws.bend as Bw
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/group.bend as Sl
@@ -386,3 +387,139 @@ def count.got(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +lo: N.Longer(u, 
 def common.got(+z: X.Fixed, +fine: X.Fixed.fine(z), +u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +lo: N.Longer(u, Fr.Given(u, a, q, d), a), +in4: Wa.In(Fr.Given(u, a, q, d), 4), +in0: Wa.In(Gave(u, a, q, d), 0),
   +cz: B.Count.zero(u), c4: Bs.Common(z, 4, Fr.Given(u, a, q, d))) -> Bs.Common(z, 0, Got(u, a, q, d)):
   Ke.common(z, 4, 0, [4, 0], Fr.Given(u, a, q, d), Got(u, a, q, d), fine, puts.got(u, a, q, d, in4, in0), {==}, {==}, control.zero(u, a, q, d, in0), Inr{count.got(u, a, q, d, lo, in4, in0, cz)}, c4)
+
+# The sizes behind the end
+# ------------------------
+
+def size.got.zero(+u: Mm.Buffers, +q: U32, +d: Mm.Buffer) -> {W.Size(Got(u, 0, q, d), 0) == Some{U32.mul(q, 16384)} : Mu()}:
+  Equal.trans(Mu(), W.Size(Got(u, 0, q, d), 0), W.Size(Fr.Given(u, 0, q, d), 0), Some{U32.mul(q, 16384)}, Pt.do.zero(Gi.Qs(q), Fr.Given(u, 0, q, d)), Fr.given.size(d, u, 0, q))
+
+def size.got.a(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +na: {U32.is_eq(a, 0) == False{} : Bool}) -> {W.Size(Got(u, a, q, d), a) == Some{U32.mul(q, 16384)} : Mu()}:
+  Equal.trans(Mu(), W.Size(Got(u, a, q, d), a), W.Size(Fr.Given(u, a, q, d), a), Some{U32.mul(q, 16384)}, Gi.size.cong(Got(u, a, q, d), Fr.Given(u, a, q, d), a, Pt.do.at(Gi.Qs(q), Fr.Given(u, a, q, d), a, na)), Fr.given.size(d, u, a, q))
+
+def size.got.c(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +c: U32, +nc: {U32.is_eq(c, 0) == False{} : Bool}, +ca: {U32.is_eq(c, a) == False{} : Bool}) -> {W.Size(Got(u, a, q, d), c) == W.Size(u, c) : Mu()}:
+  Gi.size.cong(Got(u, a, q, d), u, c, Equal.trans(MB(), Mm.Buffers.at(Got(u, a, q, d), c), Mm.Buffers.at(Fr.Given(u, a, q, d), c), Mm.Buffers.at(u, c), Pt.do.at(Gi.Qs(q), Fr.Given(u, a, q, d), c, nc), Fr.given.other(d, u, a, q, c, ca)))
+
+def size.got.z(+u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +na: {U32.is_eq(0, a) == False{} : Bool}) -> {W.Size(Got(u, a, q, d), 0) == W.Size(u, 0) : Mu()}:
+  Equal.trans(Mu(), W.Size(Got(u, a, q, d), 0), W.Size(Fr.Given(u, a, q, d), 0), W.Size(u, 0), Pt.do.zero(Gi.Qs(q), Fr.Given(u, a, q, d)), Gi.size.cong(Fr.Given(u, a, q, d), u, 0, Fr.given.other(d, u, a, q, 0, na)))
+
+def pages.move(+m: Mm.Buffers, +w: Mm.Buffers, +b: U32, +p: U32, +e: {W.Size(w, b) == W.Size(m, b) : Mu()}, h: Ln.Pages(m, b, p)) -> Ln.Pages(w, b, p):
+  (+s, +l) = h
+  (Equal.trans(Mu(), W.Size(w, b), W.Size(m, b), Some{U32.mul(p, 16384)}, e, s), l)
+
+# The place behind the end
+# ------------------------
+
+def at.got(+z: X.Fixed, js: List<&2, Cd.Instr>, +zc: S.Cpu, +u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +n3: {U32.is_eq(3, a) == False{} : Bool}, h: Bs.At(z, js, zc, u)) -> Bs.At(z, js, zc, Got(u, a, q, d)):
+  (+pc, (+kc, (+e, +b))) = h
+  (pc, (kc, (e, Bl.block.same3(js, Bs.Nums(z), u, Got(u, a, q, d), pc, kc, Equal.trans(MB(), Mm.Buffers.at(Got(u, a, q, d), 3), Mm.Buffers.at(Fr.Given(u, a, q, d), 3), Mm.Buffers.at(u, 3), Pt.do.at(Gi.Qs(q), Fr.Given(u, a, q, d), 3, {==}), Fr.given.other(d, u, a, q, 3, n3)), b))))
+
+def narrow.got(ds: Bs.Dos(), +u: Mm.Buffers, +a: U32, +q: U32, +d: Mm.Buffer, +lo: N.Longer(u, Fr.Given(u, a, q, d), a), +in4: Wa.In(Fr.Given(u, a, q, d), 4), +in0: Wa.In(Gave(u, a, q, d), 0), +nw: Bs.Narrow(u)) -> Bs.Line.narrow(ds, Got(u, a, q, d)):
+  match ds:
+    case Nil{}:
+      Unit{}
+    case Con{_, _}:
+      got.zero(u, a, q, d, lo, in4, in0, G.Wait.wide(), 0, {==}, {==}, nw)
+
+def real.at(m: MB(), +u: Mm.Buffers, +a: U32, +n: U32, e: {Mm.Buffers.at(u, a) == m : MB()}, +h: {W.Size(u, a) == Some{n} : Mu()}) -> Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(u, a) == Some{d} : MB()}):
+  match m e:
+    case Some{+d} e0:
+      (d, e0)
+    case None{} e0:
+      K.none.some(U32, Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(u, a) == Some{d} : MB()}), n, (%e0 : {Maybe.map(&2, Mm.Buffer, U32, c => Mm.Buffer.size(c), _) == Some{n} : Mu()}; h))
+
+def ready.fit(+z: X.Fixed, +b: Ln.Buf, +req: U32, +ds: Bs.Dos(), +s: Ln.State, f: Ru.Fit(Ln.Do.ask{b, req}, ds, z, s)) -> Ru.Ready(s):
+  (_, +r) = f
+  r
+
+# The law
+# -------
+
+def Goal(+z: X.Fixed, +b: Ln.Buf, +req: U32, +ds: Bs.Dos(), +s: Ln.State, +zc: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>) -> Data:
+  Hp.Ex(U32, a => Hp.Ex(U32, n => Hp.Ex(Mm.Buffers, w => Gc.And(Gc.And(Gc.And({U32.is_lt(a, 3) == True{} : Bool}, B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, X.Fixed.most(z)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))),
+    Bs.Here(z, Bs.Line{ds, Bs.Answered(z, b, req, s, x)}, zc, B.Served(w))))))
+
+def case.control(+z: X.Fixed, +fine: X.Fixed.fine(z), +r: Ru.Rich(z), +req: U32, +ds: Bs.Dos(), +q0: U32, +q1: U32, +q2: U32, +an: U32, +rs: List<&2, Ln.Reg>, +zc: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>, +dg: B.Driver.gives(X.Fixed.driver(z), x),
+  dd: Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(u, 0) == Some{d} : MB()}), co: Bs.Common(z, 4, u), +pl: S.Placed(zc), +at: Bs.At(z, Ln.Lines(ds), zc, u), +nw: Bs.Narrow(u), ask: B.Asked(u, 0, req),
+  +s0: {W.Size(u, 0) == Some{U32.mul(q0, 16384)} : Mu()}, +l0: Yes(U32.is_lt(q0, 65536)), +s1: {W.Size(u, 1) == Some{U32.mul(q1, 16384)} : Mu()}, +l1: Yes(U32.is_lt(q1, 65536)), +s2: {W.Size(u, 2) == Some{U32.mul(q2, 16384)} : Mu()}, +l2: Yes(U32.is_lt(q2, 65536)),
+  +rg: Bs.Regs(rs, u), +re: Bs.Reached(z, Con{Ln.Do.ask{Ln.Buf.control{}, req}, ds}, Ln.State{q0, q1, q2, an, rs})) -> Goal(z, Ln.Buf.control{}, req, ds, Ln.State{q0, q1, q2, an, rs}, zc, u, x):
+  (+d, +ed) = dd
+  ((+c0, (+c1, +c5)), ((+prog, (+b1, +b2)), ((+cl, (+ze, +bi)), +ec))) = co
+  (+c3, +c4) = ask
+  +hm = {Li.fine.most(z, fine) : Yes(U32.is_lt(X.Fixed.most(z), 65536))}
+  +p = q0
+  +q = {Sv.Spirv.grown(x, q0, req, X.Fixed.most(z)) : U32}
+  +le = {K.p2.fst({U32.is_le(q0, q) == True{} : Bool}, {U32.is_lt(q, 65536) == True{} : Bool}, Bt.grown.ge.lt(x, q0, req, X.Fixed.most(z), l0, hm)) : Yes(U32.is_le(q0, q))}
+  +lq = {K.p2.snd({U32.is_le(q0, q) == True{} : Bool}, {U32.is_lt(q, 65536) == True{} : Bool}, Bt.grown.ge.lt(x, q0, req, X.Fixed.most(z), l0, hm)) : Yes(U32.is_lt(q, 65536))}
+  +lo = {longer(u, 0, q0, q, d, ed, l0, lq, le, s0) : N.Longer(u, Fr.Given(u, 0, q, d), 0)}
+  +in4 = {in.four(u, 0, q, d, lo, req, c4) : Wa.In(Fr.Given(u, 0, q, d), 4)}
+  +in0 = {in.zero(u, 0, q, d, lo, in4, 4, c0) : Wa.In(Gave(u, 0, q, d), 0)}
+  +cz = {count.of(Ln.State{q0, q1, q2, an, rs}, u, (((s0, l0), ((s1, l1), (s2, l2))), rg), b1, b2, ready.fit(z, Ln.Buf.control{}, req, ds, Ln.State{q0, q1, q2, an, rs}, Ru.known(z, Con{Ln.Do.ask{Ln.Buf.control{}, req}, ds}, Ln.State{q0, q1, q2, an, rs}, hm, r, re))) : B.Count.zero(u)}
+  +co2 = {((c0, (c1, c5)), ((prog, (b1, b2)), ((cl, (ze, bi)), ec))) : Bs.Common(z, 4, u)}
+  (0, (req, (Gave(u, 0, q, d), ((({==}, (c3, c4)), (Fr.grow(d, u, 0, q0, req, q, x, X.Fixed.most(z), {==}, ed, Da.page.of(u, 0, q0, d, l0, ed, (l0, s0)), {==}), count.gave(u, 0, q, d, lo, in4, cz))),
+    ((common.got(z, fine, u, 0, q, d, lo, in4, in0, cz, common.control(z, u, q0, q, d, ed, lo, l0, lq, le, s0, co2)), pl),
+      (at.got(z, Ln.Lines(ds), zc, u, 0, q, d, {==}, at), (narrow.got(ds, u, 0, q, d, lo, in4, in0, nw),
+        ((control.four(u, 0, q, d, in4, in0), (((size.got.zero(u, q, d), lq), (pages.move(u, Got(u, 0, q, d), 1, q1, size.got.c(u, 0, q, d, 1, {==}, {==}), (s1, l1)), pages.move(u, Got(u, 0, q, d), 2, q2, size.got.c(u, 0, q, d, 2, {==}, {==}), (s2, l2)))), regs.got(rs, u, 0, q, d, lo, in4, in0, rg))),
+          Go.ask(z, Ln.Buf.control{}, req, ds, Ln.State{q0, q1, q2, an, rs}, x, dg, re)))))))))
+
+def case.cells(+z: X.Fixed, +fine: X.Fixed.fine(z), +r: Ru.Rich(z), +req: U32, +ds: Bs.Dos(), +q0: U32, +q1: U32, +q2: U32, +an: U32, +rs: List<&2, Ln.Reg>, +zc: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>, +dg: B.Driver.gives(X.Fixed.driver(z), x),
+  dd: Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(u, 1) == Some{d} : MB()}), co: Bs.Common(z, 4, u), +pl: S.Placed(zc), +at: Bs.At(z, Ln.Lines(ds), zc, u), +nw: Bs.Narrow(u), ask: B.Asked(u, 1, req),
+  +s0: {W.Size(u, 0) == Some{U32.mul(q0, 16384)} : Mu()}, +l0: Yes(U32.is_lt(q0, 65536)), +s1: {W.Size(u, 1) == Some{U32.mul(q1, 16384)} : Mu()}, +l1: Yes(U32.is_lt(q1, 65536)), +s2: {W.Size(u, 2) == Some{U32.mul(q2, 16384)} : Mu()}, +l2: Yes(U32.is_lt(q2, 65536)),
+  +rg: Bs.Regs(rs, u), +re: Bs.Reached(z, Con{Ln.Do.ask{Ln.Buf.cells{}, req}, ds}, Ln.State{q0, q1, q2, an, rs})) -> Goal(z, Ln.Buf.cells{}, req, ds, Ln.State{q0, q1, q2, an, rs}, zc, u, x):
+  (+d, +ed) = dd
+  ((+c0, (+c1, +c5)), ((+prog, (+b1, +b2)), ((+cl, (+ze, +bi)), +ec))) = co
+  (+c3, +c4) = ask
+  +hm = {Li.fine.most(z, fine) : Yes(U32.is_lt(X.Fixed.most(z), 65536))}
+  +p = q1
+  +q = {Sv.Spirv.grown(x, q1, req, X.Fixed.most(z)) : U32}
+  +le = {K.p2.fst({U32.is_le(q1, q) == True{} : Bool}, {U32.is_lt(q, 65536) == True{} : Bool}, Bt.grown.ge.lt(x, q1, req, X.Fixed.most(z), l1, hm)) : Yes(U32.is_le(q1, q))}
+  +lq = {K.p2.snd({U32.is_le(q1, q) == True{} : Bool}, {U32.is_lt(q, 65536) == True{} : Bool}, Bt.grown.ge.lt(x, q1, req, X.Fixed.most(z), l1, hm)) : Yes(U32.is_lt(q, 65536))}
+  +lo = {longer(u, 1, q1, q, d, ed, l1, lq, le, s1) : N.Longer(u, Fr.Given(u, 1, q, d), 1)}
+  +in4 = {in.four(u, 1, q, d, lo, req, c4) : Wa.In(Fr.Given(u, 1, q, d), 4)}
+  +in0 = {in.zero(u, 1, q, d, lo, in4, 4, c0) : Wa.In(Gave(u, 1, q, d), 0)}
+  +cz = {count.of(Ln.State{q0, q1, q2, an, rs}, u, (((s0, l0), ((s1, l1), (s2, l2))), rg), b1, b2, ready.fit(z, Ln.Buf.cells{}, req, ds, Ln.State{q0, q1, q2, an, rs}, Ru.known(z, Con{Ln.Do.ask{Ln.Buf.cells{}, req}, ds}, Ln.State{q0, q1, q2, an, rs}, hm, r, re))) : B.Count.zero(u)}
+  +co2 = {((c0, (c1, c5)), ((prog, (b1, b2)), ((cl, (ze, bi)), ec))) : Bs.Common(z, 4, u)}
+  (1, (req, (Gave(u, 1, q, d), ((({==}, (c3, c4)), (Fr.grow(d, u, 1, q1, req, q, x, X.Fixed.most(z), {==}, ed, Da.page.of(u, 1, q1, d, l1, ed, (l1, s1)), {==}), count.gave(u, 1, q, d, lo, in4, cz))),
+    ((common.got(z, fine, u, 1, q, d, lo, in4, in0, cz, common.cells(z, u, q1, q, d, ed, lo, l1, lq, le, s1, co2)), pl),
+      (at.got(z, Ln.Lines(ds), zc, u, 1, q, d, {==}, at), (narrow.got(ds, u, 1, q, d, lo, in4, in0, nw),
+        ((control.four(u, 1, q, d, in4, in0), ((pages.move(u, Got(u, 1, q, d), 0, q0, size.got.z(u, 1, q, d, {==}), (s0, l0)), ((size.got.a(u, 1, q, d, {==}), lq), pages.move(u, Got(u, 1, q, d), 2, q2, size.got.c(u, 1, q, d, 2, {==}, {==}), (s2, l2)))), regs.got(rs, u, 1, q, d, lo, in4, in0, rg))),
+          Go.ask(z, Ln.Buf.cells{}, req, ds, Ln.State{q0, q1, q2, an, rs}, x, dg, re)))))))))
+
+def case.bytes(+z: X.Fixed, +fine: X.Fixed.fine(z), +r: Ru.Rich(z), +req: U32, +ds: Bs.Dos(), +q0: U32, +q1: U32, +q2: U32, +an: U32, +rs: List<&2, Ln.Reg>, +zc: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>, +dg: B.Driver.gives(X.Fixed.driver(z), x),
+  dd: Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(u, 2) == Some{d} : MB()}), co: Bs.Common(z, 4, u), +pl: S.Placed(zc), +at: Bs.At(z, Ln.Lines(ds), zc, u), +nw: Bs.Narrow(u), ask: B.Asked(u, 2, req),
+  +s0: {W.Size(u, 0) == Some{U32.mul(q0, 16384)} : Mu()}, +l0: Yes(U32.is_lt(q0, 65536)), +s1: {W.Size(u, 1) == Some{U32.mul(q1, 16384)} : Mu()}, +l1: Yes(U32.is_lt(q1, 65536)), +s2: {W.Size(u, 2) == Some{U32.mul(q2, 16384)} : Mu()}, +l2: Yes(U32.is_lt(q2, 65536)),
+  +rg: Bs.Regs(rs, u), +re: Bs.Reached(z, Con{Ln.Do.ask{Ln.Buf.bytes{}, req}, ds}, Ln.State{q0, q1, q2, an, rs})) -> Goal(z, Ln.Buf.bytes{}, req, ds, Ln.State{q0, q1, q2, an, rs}, zc, u, x):
+  (+d, +ed) = dd
+  ((+c0, (+c1, +c5)), ((+prog, (+b1, +b2)), ((+cl, (+ze, +bi)), +ec))) = co
+  (+c3, +c4) = ask
+  +hm = {Li.fine.most(z, fine) : Yes(U32.is_lt(X.Fixed.most(z), 65536))}
+  +p = q2
+  +q = {Sv.Spirv.grown(x, q2, req, X.Fixed.most(z)) : U32}
+  +le = {K.p2.fst({U32.is_le(q2, q) == True{} : Bool}, {U32.is_lt(q, 65536) == True{} : Bool}, Bt.grown.ge.lt(x, q2, req, X.Fixed.most(z), l2, hm)) : Yes(U32.is_le(q2, q))}
+  +lq = {K.p2.snd({U32.is_le(q2, q) == True{} : Bool}, {U32.is_lt(q, 65536) == True{} : Bool}, Bt.grown.ge.lt(x, q2, req, X.Fixed.most(z), l2, hm)) : Yes(U32.is_lt(q, 65536))}
+  +lo = {longer(u, 2, q2, q, d, ed, l2, lq, le, s2) : N.Longer(u, Fr.Given(u, 2, q, d), 2)}
+  +in4 = {in.four(u, 2, q, d, lo, req, c4) : Wa.In(Fr.Given(u, 2, q, d), 4)}
+  +in0 = {in.zero(u, 2, q, d, lo, in4, 4, c0) : Wa.In(Gave(u, 2, q, d), 0)}
+  +cz = {count.of(Ln.State{q0, q1, q2, an, rs}, u, (((s0, l0), ((s1, l1), (s2, l2))), rg), b1, b2, ready.fit(z, Ln.Buf.bytes{}, req, ds, Ln.State{q0, q1, q2, an, rs}, Ru.known(z, Con{Ln.Do.ask{Ln.Buf.bytes{}, req}, ds}, Ln.State{q0, q1, q2, an, rs}, hm, r, re))) : B.Count.zero(u)}
+  +co2 = {((c0, (c1, c5)), ((prog, (b1, b2)), ((cl, (ze, bi)), ec))) : Bs.Common(z, 4, u)}
+  (2, (req, (Gave(u, 2, q, d), ((({==}, (c3, c4)), (Fr.grow(d, u, 2, q2, req, q, x, X.Fixed.most(z), {==}, ed, Da.page.of(u, 2, q2, d, l2, ed, (l2, s2)), {==}), count.gave(u, 2, q, d, lo, in4, cz))),
+    ((common.got(z, fine, u, 2, q, d, lo, in4, in0, cz, common.bytes(z, u, q2, q, d, ed, lo, l2, lq, le, s2, co2)), pl),
+      (at.got(z, Ln.Lines(ds), zc, u, 2, q, d, {==}, at), (narrow.got(ds, u, 2, q, d, lo, in4, in0, nw),
+        ((control.four(u, 2, q, d, in4, in0), ((pages.move(u, Got(u, 2, q, d), 0, q0, size.got.z(u, 2, q, d, {==}), (s0, l0)), (pages.move(u, Got(u, 2, q, d), 1, q1, size.got.c(u, 2, q, d, 1, {==}, {==}), (s1, l1)), (size.got.a(u, 2, q, d, {==}), lq))), regs.got(rs, u, 2, q, d, lo, in4, in0, rg))),
+          Go.ask(z, Ln.Buf.bytes{}, req, ds, Ln.State{q0, q1, q2, an, rs}, x, dg, re)))))))))
+
+def answer.of(+z: X.Fixed, +fine: X.Fixed.fine(z), +r: Ru.Rich(z), b: Ln.Buf, +req: U32, +ds: Bs.Dos(), s: Ln.State, +zc: S.Cpu, +u: Mm.Buffers, h: Bs.Here(z, Bs.Asked{b, req, ds, s}, zc, u), +x: Maybe<&2, Nat>, +dg: B.Driver.gives(X.Fixed.driver(z), x)) ->
+  Goal(z, b, req, ds, s, zc, u, x):
+  match b s h:
+    case Ln.Buf.control{} Ln.State{+q0, +q1, +q2, +an, +rs} h0:
+      ((+co, +pl), (+at, ((+nw, _), ((+ask, (((+s0, +l0), ((+s1, +l1), (+s2, +l2))), +rg)), +re)))) = h0
+      case.control(z, fine, r, req, ds, q0, q1, q2, an, rs, zc, u, x, dg, real.at(Mm.Buffers.at(u, 0), u, 0, U32.mul(q0, 16384), {==}, s0), co, pl, at, nw, ask, s0, l0, s1, l1, s2, l2, rg, re)
+    case Ln.Buf.cells{} Ln.State{+q0, +q1, +q2, +an, +rs} h0:
+      ((+co, +pl), (+at, ((+nw, _), ((+ask, (((+s0, +l0), ((+s1, +l1), (+s2, +l2))), +rg)), +re)))) = h0
+      case.cells(z, fine, r, req, ds, q0, q1, q2, an, rs, zc, u, x, dg, real.at(Mm.Buffers.at(u, 1), u, 1, U32.mul(q1, 16384), {==}, s1), co, pl, at, nw, ask, s0, l0, s1, l1, s2, l2, rg, re)
+    case Ln.Buf.bytes{} Ln.State{+q0, +q1, +q2, +an, +rs} h0:
+      ((+co, +pl), (+at, ((+nw, _), ((+ask, (((+s0, +l0), ((+s1, +l1), (+s2, +l2))), +rg)), +re)))) = h0
+      case.bytes(z, fine, r, req, ds, q0, q1, q2, an, rs, zc, u, x, dg, real.at(Mm.Buffers.at(u, 2), u, 2, U32.mul(q2, 16384), {==}, s2), co, pl, at, nw, ask, s0, l0, s1, l1, s2, l2, rg, re)
+
+def answer(rich: Li.Riches()) -> Bw.Answer.law():
+  +z => +fine => +b => +req => +ds => +s => +zc => +u => h => +x => +dg => answer.of(z, fine, rich(z)(fine), b, req, ds, s, zc, u, h, x, dg)
