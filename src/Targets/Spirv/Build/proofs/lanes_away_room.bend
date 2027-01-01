@@ -1,10 +1,11 @@
 # What Top reads of the first lane, when it works for an offer
 # ============================================================
 #
-# As ./lanes_left_watch.bend, for the lane 0 and any number of entries, also none. Where its room starts and where its watched frames are follows from Room.law of ./lanes_room.bend, which is a premise here, as it is for the way `ended`.
+# As ./lanes_left_watch.bend, for the lane 0 and any number of entries up to 24. Where its room starts and where its watched frames are follows from Room.law of ./lanes_room.bend, which is a premise here, as it is for the way `ended`.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/nums.bend as Nm
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -90,7 +91,7 @@ def found(room: Ro2.Room.law(), +i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +e
 def Last.words(+two: Nat, +a: Nat, +k: Nat, +bs: Mm.Buffers) -> Data:
   Hp.Ex(A.Val, wa => Hp.Ex(U32, ph => V.All(To.Lasts(k, wa, A.Num{ph}), To.Areas(Y.Halves(two), a), 0, bs)))
 
-def last(+two: Nat, +a: Nat, k: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +sm: Sw.Small(two), +vw: S.View.of(bs, 0n, two, v), h8: Gc.Le(k, 8n), h: Nd.Has.word(bs, a, Nat.double(k))) -> Last.words(two, a, k, bs):
+def last(+two: Nat, +a: Nat, k: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +sm: Sw.Small(two), +vw: S.View.of(bs, 0n, two, v), h8: Gc.Le(k, 24n), h: Nd.Has.word(bs, a, Nat.double(k))) -> Last.words(two, a, k, bs):
   match k h8 h:
     case 0n _ _:
       (A.Num{0}, (0, Unit{}))
@@ -110,8 +111,40 @@ def last(+two: Nat, +a: Nat, k: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +sm: Sw.Sm
       (A.Num{x}, (Tk.Val(v, two, 77), (Wa.hold(a, two, 0, 14, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 77n, 77, sm, vw, {==}, {==}, {==}), Unit{}))))
     case 8n _ Tuple{+x, +e}:
       (A.Num{x}, (Tk.Val(v, two, 79), (Wa.hold(a, two, 0, 16, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 79n, 79, sm, vw, {==}, {==}, {==}), Unit{}))))
-    case 9n+(+i) h8 _:
-      K.ff(Last.words(two, a, 9n+i, bs), h8)
+    case 9n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 81), (Wa.hold(a, two, 0, 18, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 81n, 81, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 10n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 83), (Wa.hold(a, two, 0, 20, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 83n, 83, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 11n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 85), (Wa.hold(a, two, 0, 22, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 85n, 85, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 12n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 87), (Wa.hold(a, two, 0, 24, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 87n, 87, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 13n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 89), (Wa.hold(a, two, 0, 26, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 89n, 89, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 14n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 91), (Wa.hold(a, two, 0, 28, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 91n, 91, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 15n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 93), (Wa.hold(a, two, 0, 30, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 93n, 93, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 16n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 95), (Wa.hold(a, two, 0, 32, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 95n, 95, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 17n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 97), (Wa.hold(a, two, 0, 34, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 97n, 97, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 18n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 99), (Wa.hold(a, two, 0, 36, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 99n, 99, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 19n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 101), (Wa.hold(a, two, 0, 38, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 101n, 101, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 20n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 103), (Wa.hold(a, two, 0, 40, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 103n, 103, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 21n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 105), (Wa.hold(a, two, 0, 42, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 105n, 105, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 22n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 107), (Wa.hold(a, two, 0, 44, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 107n, 107, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 23n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 109), (Wa.hold(a, two, 0, 46, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 109n, 109, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 24n _ Tuple{+x, +e}:
+      (A.Num{x}, (Tk.Val(v, two, 111), (Wa.hold(a, two, 0, 48, x, bs, e, {==}), (Tk.read(bs, two, 0n, v, 111n, 111, sm, vw, {==}, {==}, {==}), Unit{}))))
+    case 25n+(+i) h8 _:
+      K.ff(Last.words(two, a, 25n+i, bs), h8)
 
 # sa: the start of the room
 def Reads(+k: Nat, +two: Nat, +cs: Mm.Buffers) -> Data:
@@ -123,15 +156,11 @@ def all(+k: Nat, +two: Nat, +a: Nat, +cs: Mm.Buffers, +sa: U32, +hs: S.Control.i
     case Tuple{+o0, +e0} Tuple{+o1, +e1} Tuple{+wa, Tuple{+ph, +la}}:
       (sa, (a, (o0, (o1, (wa, (ph, (hs, (nz, (ft, (hb, (Wa.hold(a, two, 0, 0, o0, cs, e0, {==}), (Wa.hold(a, two, 0, 1918, o1, cs, e1, {==}), la))))))))))))
 
-def even(k: Nat, +h8: Gc.Le(k, 8n)) -> Gc.Le(1n+Nat.double(k), 1920n):
-  match k h8:
-    case 0n _:
-      {==}
-    case 1n+(+j) +h8:
-      K.le.trans(3n+Nat.double(j), 1920n, 1920n, Wa.even(j, h8), {==})
+def even(+k: Nat, +h8: Gc.Le(k, 24n)) -> Gc.Le(1n+Nat.double(k), 1920n):
+  Li.le([k], [Li.Two{Li.E.v{0n}, Li.E.k{24n}}, Li.Two{Li.E.v{0n}, Li.E.k{24n}}], Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{1920n}, (h8, (h8, Unit{})), {==})
 
 # LEMMA. v: the slice of the lane
-def reads(s: S.Space, +k: Nat, +two: Nat, +cs: Mm.Buffers, +v: Mm.Buffers, +q: Nat, +z: Nd.Sized(cs, q), +lt: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, +sm: Sw.Small(two), +vw: S.View.of(cs, 0n, two, v), +h8: Gc.Le(k, 8n), p: Wa.Placed(q, s), r: Two.words(cs, s)) -> Reads(k, two, cs):
+def reads(s: S.Space, +k: Nat, +two: Nat, +cs: Mm.Buffers, +v: Mm.Buffers, +q: Nat, +z: Nd.Sized(cs, q), +lt: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, +sm: Sw.Small(two), +vw: S.View.of(cs, 0n, two, v), +h8: Gc.Le(k, 24n), p: Wa.Placed(q, s), r: Two.words(cs, s)) -> Reads(k, two, cs):
   match s p r:
     case S.Space{+start, +lim, +base, +old, +rr, +yy} Tuple{Tuple{+a4, +le}, Tuple{+s4, +sl}} Tuple{+hs, +hb}:
       +a = Nat.sub(base, 960n)
