@@ -112,20 +112,24 @@ def which(o: Bool, q: Bool, +v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffe
       Inr{Inr{onward(v0, b0, us, ds, two, b, p, own, id, x, idle, solo, y, gr, False{}, {==}, e, sm, fo, r, ha, ao, ri, at.of(False{}, {==}, v0, b0, us, ds, Ar.Half(two), own, id, b, y, p, x, idle, solo, e, h))}}
 
 # LEMMA. sa: where the room starts. gr: the checkpoint
-def ends(+v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +two: Nat, +b: Bool, +p: U32, +k: Nat, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +own: Nat, +y: U32, +sa: U32, +gr: U32, +id: Nat, +x: U32, +idle: U32, +solo: U32, +sm: Sw.Small(two), +e0: Ap.Seconds(0, v0, b0, us, ds), +pz: {U32.is_ne(p, 0) == True{} : Bool}, +l17: S.Link.is(ds, two, 17, 1), +lo: S.Link.is(ds, two, G.At.own(), S.Bytes(own)), +fo: A.Area.fits(Nr.Rec(own)), +ny: S.Note.is(ds, own, U32.add(9, Me.Bit(b)), y),
-    +rg: {Me.Read(ds, 0, G.Reg.start()) == Some{sa} : Maybe<&2, U32>}, +ki: Ne.Kin(two, own, id), +lk: Al.Look(two, ds, b, id, x, idle, solo, p), +ri: Ho.Rich(two, ds, gr), +hr: Am.Ready(two, b, p, k, 0, ea, rv, q, fr, pc, us), h: Am.Ready(two, b, p, k, 0, ea, rv, q, fr, pc, us)) -> Ends(v0, b0, us, ds, two, b, p, q, own):
+def ends.aged(+v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +two: Nat, +b: Bool, +p: U32, +k: Nat, +g: Nat, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +own: Nat, +y: U32, +sa: U32, +gr: U32, +id: Nat, +x: U32, +idle: U32, +solo: U32, +sm: Sw.Small(two), +e0: Ap.Seconds(0, v0, b0, us, ds), +pz: {U32.is_ne(p, 0) == True{} : Bool}, +l17: S.Link.is(ds, two, 17, 1), +lo: S.Link.is(ds, two, G.At.own(), S.Bytes(own)), +fo: A.Area.fits(Nr.Rec(own)), +ny: S.Note.is(ds, own, U32.add(9, Me.Bit(b)), y),
+    +rg: {Me.Read(ds, 0, G.Reg.start()) == Some{sa} : Maybe<&2, U32>}, +ki: Ne.Kin(two, own, id), +lk: Al.Look(two, ds, b, id, x, idle, solo, p), +ri: Ho.Rich(two, ds, gr), +hr: Am.Aged(two, b, p, k, g, 0, ea, rv, q, fr, pc, us), h: Am.Aged(two, b, p, k, g, 0, ea, rv, q, fr, pc, us)) -> Ends(v0, b0, us, ds, two, b, p, q, own):
   match h:
     case (+r, (Tuple{+me, +st}, Tuple{+sg, +la})):
       +links = Ar.Half(two)
       +f1 = {Fo.fine(two, own, sm, fo) : A.Areas.fine(P.Areas(links, own))}
       +f2 = {Ar.fits(two, ds, b, id, x, idle, solo, p, sm, lk) : A.Areas.fine(Lk.Areas(links, id))}
-      +ha = {Ar.facts(us, two, id, b, p, k, 0, ea, rv, q, fr, pc, (me, st), (sg, la)) : L.Has.all(Aw.Facts(0, b, p, q, links, id), us)}
+      +ha = {Ar.facts.aged(us, two, id, b, p, k, g, 0, ea, rv, q, fr, pc, (me, st), (sg, la)) : L.Has.all(Aw.Facts(0, b, p, q, links, id), us)}
       +a17 = {Ar.link(ds, two, own, 17, 1, l17, {==}) : V.Holds(1n, 17, 1, P.Areas(links, own), 0, ds)}
       +ao = {cells(two, ds, own, b, y, lo, ny) : V.All(Lf.Own(b, y), P.Areas(links, own), 0, ds)}
       +al = {Ar.words(two, ds, b, id, x, idle, solo, p, lk) : V.All(Lk.Words(b, x, idle, solo, p), Lk.Areas(links, id), 0, ds)}
       +e1 = {Ws.stays()(us)(ds)(links)(0)(0)(0)(p)(1)(Ar.lent(p, pz))({==})(Ln.fine(two, sm))(r)(Ap.facts.start(0, b, p, q, links, id, 0, us, me, ha))((a17, Unit{})) : {T.Code(W.Second(), 0, us, ds) == T.Code(P.Part(), 0, us, ds) : Maybe<&2, Me.St>}}
-      which(U32.is_ne(y, 0), q, v0, b0, us, ds, two, b, p, own, id, x, idle, solo, y, sa, gr, {==}, sm, Equal.trans(Maybe<&2, Me.St>, T.Code(G.Work.start(), 0, v0, b0), T.Code(W.Second(), 0, us, ds), T.Code(P.Part(), 0, us, ds), e0, e1), pz, f1, f2, ki, r, Ho.keep.of(two, b, p, k, ea, rv, q, fr, pc, us, hr), ha, (a17, ao), lk, al, rg, ri,
+      which(U32.is_ne(y, 0), q, v0, b0, us, ds, two, b, p, own, id, x, idle, solo, y, sa, gr, {==}, sm, Equal.trans(Maybe<&2, Me.St>, T.Code(G.Work.start(), 0, v0, b0), T.Code(W.Second(), 0, us, ds), T.Code(P.Part(), 0, us, ds), e0, e1), pz, f1, f2, ki, r, Ho.keep.aged(two, b, p, k, g, ea, rv, q, fr, pc, us, hr), ha, (a17, ao), lk, al, rg, ri,
         Wr.works(v0, b0, us, ds, links, own, id, 0, 0, b, 0, y, p, q, x, idle, solo, p, sa, e0, Ar.lent(p, pz), pz, f1, f2, ki, Ln.fine(two, sm), r, sg, me, ha, a17, ao, al, rg))
+
+def ends(+v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +two: Nat, +b: Bool, +p: U32, +k: Nat, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +own: Nat, +y: U32, +sa: U32, +gr: U32, +id: Nat, +x: U32, +idle: U32, +solo: U32, +sm: Sw.Small(two), +e0: Ap.Seconds(0, v0, b0, us, ds), +pz: {U32.is_ne(p, 0) == True{} : Bool}, +l17: S.Link.is(ds, two, 17, 1), +lo: S.Link.is(ds, two, G.At.own(), S.Bytes(own)), +fo: A.Area.fits(Nr.Rec(own)), +ny: S.Note.is(ds, own, U32.add(9, Me.Bit(b)), y),
+    +rg: {Me.Read(ds, 0, G.Reg.start()) == Some{sa} : Maybe<&2, U32>}, +ki: Ne.Kin(two, own, id), +lk: Al.Look(two, ds, b, id, x, idle, solo, p), +ri: Ho.Rich(two, ds, gr), +hr: Am.Ready(two, b, p, k, 0, ea, rv, q, fr, pc, us), h: Am.Ready(two, b, p, k, 0, ea, rv, q, fr, pc, us)) -> Ends(v0, b0, us, ds, two, b, p, q, own):
+  ends.aged(v0, b0, us, ds, two, b, p, k, k, ea, rv, q, fr, pc, own, y, sa, gr, id, x, idle, solo, sm, e0, pz, l17, lo, fo, ny, rg, ki, lk, ri, hr, h)
 
 # the checkpoint, and that there are no arrays
 def rich(+two: Nat, +gr: U32, +e: Lo.End, +kk: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +sm: Sw.Small(two), +en: {Am.Many(e) == True{} : Bool}, +n: Ak.Near(e, kk, two, bs, cs), +w: Mr.Wrote(two, cs, ds), +l: S.Link.is(bs, two, G.At.ground(), gr), h: Wn.Has(bs, gr)) -> Ho.Rich(two, ds, gr):
