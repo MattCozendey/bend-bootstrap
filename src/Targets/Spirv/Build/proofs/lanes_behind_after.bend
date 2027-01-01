@@ -17,6 +17,7 @@ import ./lanes_behind_told.bend as Bt
 import ./lanes_boots.bend as Bo
 import ./lanes_grown.bend as Gw
 import ./lanes_grown_next.bend as Gn
+import ./lanes_halts_goes.bend as Hg
 import ./lanes_holds.bend as H
 import ./lanes_inside_law.bend as I
 import ./lanes_grows.bend as Gg
@@ -57,7 +58,7 @@ def Lanes() -> Data:
 
 # the state at e. z: the lane behind the operation
 def Then(+h: L.Here, +cs: S.Cells, +ds: S.Cells, +b: S.All, +i: N.Far, +w: Mm.Buffers, +z: Me.St) -> Type:
-  N.Means(L.Here.t(h), b) & Gw.Grown(L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), b, We.Left(L.Here.most(h), i), w) &
+  N.Means(L.Here.t(h), b) & Lc.Called.moved(h, b, i, w) &
     Gc.And(Gc.And(S.All.once(b), Be2.Front(h, cs, ds)), Gc.And(Ln.Opens.at(i, L.Here.t(h), L.Here.l(h), L.Here.w0(h), ds, b, w, z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), w),
     Gc.And(Bo.Sizes(L.Here.bs(h), w), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(True{}, L.Here.l(h), i)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), We.Seen(L.Here.two(h), b, w), We.Left(L.Here.most(h), i), w))))))
 
@@ -88,14 +89,16 @@ def front.of(+h: L.Here, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss:
     case Tuple{f, Tuple{od, fw}} Tuple{+of, Tuple{Tuple{+sa, +sh}, Tuple{f2, _}}}:
       ((Nil{}, Js.cells(N.Prog.layout(Sk.Prog(h)), m, shown, notes, ss, L.Here.l(h), s, s2, le, of, sa, f, f2, od, fw)), ((s2, Nx.put.of(ss, L.Here.l(h), s2, Tk.eq.self(L.Here.l(h)))), ({==}, Gg.grow(h, q, ck, m, shown, notes, ss, s, s2, of, (sa, sh)))))
 
-def count(+g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a0: S.All, +j0: N.Far, +b0: Mm.Buffers, +i: N.Far, +u: Mm.Buffers, +w: Mm.Buffers, +xs: St.Ts(), +ys: St.Ts(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es(), +z: Me.St,
+def count(+g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a0: S.All, +j0: N.Far, +b0: Mm.Buffers, +i: N.Far, +u: Mm.Buffers, +w: Mm.Buffers, +xs: St.Ts(), +ys: St.Ts(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +n: Nat, +c: Ss.Call, +e: Ss.Call, +es: Es(), +z: Me.St,
   +bg: {S.Call.is_own(own, e) == False{} : Bool}, +h8: Gc.Le(List.length(&2, S.Entry, es), 8n), gr: Gw.Grown(N.Turn{g, q, s0, r, e0, wd}, l, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), We.Left(most, Nc.Far.next(l, i)), w), g2: Gw.Grown(N.Turn{g, q, s0, r, e0, wd}, l, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), We.Left(most, Nc.Far.next(l, i)), w),
   +cs: S.Cells, +ds: S.Cells, fo: Be2.Front(St.H(N.Turn{g, q, s0, r, e0, wd}, d, l, w0, most, a0, j0, b0), cs, ds), op: Ln.Opens.at(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, ds, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, z), ft: M.Fits(d, N.Prog.two(g), wd, w), sz: Bo.Sizes(b0, w), nr: Gc.And(We.Near(most, Nc.Far.next(l, i)), L.Walked(True{}, l, Nc.Far.next(l, i))),
+  +co: Bc.Counted(g, l, cs, ck, own, c, e, n, u, w), +wt: L.Went.now(False{}, N.Turn{g, q, s0, r, e0, wd}, l, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), We.Seen(N.Prog.two(g), Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u), We.Left(most, i), u),
   me: N.Means(N.Turn{g, q, s0, r, e0, wd}, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck)) & Gc.And(S.All.once(Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck)), Bt.Told(N.Prog.blocks(g), own, e, es))) ->
   Then(St.H(N.Turn{g, q, s0, r, e0, wd}, d, l, w0, most, a0, j0, b0), cs, ds, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), Nc.Far.next(l, i), w, z):
   (me, ot) = me
   (+on, +to) = ot
-  (me, (gr, ((on, fo), (op, (ft, (sz, (nr, Bc.went(g, q, s0, r, e0, wd, l, own, e, es, xs, ys, sd, ck, We.Left(most, Nc.Far.next(l, i)), w, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), g2, on, fits.of(N.Prog.blocks(g), own, l, e, es, bg, h8, to)))))))))
+  +fi = {fits.of(N.Prog.blocks(g), own, l, e, es, bg, h8, to) : Gw.Task.fits(N.Prog.blocks(g), Wn.Runs(l, own, e, es))}
+  (me, ((gr, Hg.goes(l, g, q, s0, r, e0, wd, n, own, c, e, es, xs, ys, sd, ck, We.Left(most, i), cs, u, w, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), on, fi, co, wt)), ((on, fo), (op, (ft, (sz, (nr, Bc.went(g, q, s0, r, e0, wd, l, own, e, es, xs, ys, sd, ck, We.Left(most, Nc.Far.next(l, i)), w, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), g2, on, fi))))))))
 
 def wide(+g: N.Prog, +r: U32, +wd: Nat, +l: Nat, +w0: Nat, +u: Mm.Buffers, h: Of.Bound(g, r, wd, l, w0, u)) -> Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g))):
   match h:
@@ -114,10 +117,11 @@ def after(+g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +d:
       +lr = {wide(g, r, wd, l, w0, u, bd) : Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g)))}
       +ro = {K.p2.snd(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g)), lr) : Re.Room(N.Prog.two(g))}
       +bg = {K.p2.snd(W.Point.went(own, N.Prog.blocks(g), S.Point.call{c}, S.Point.call{e}, n), W.Point.begun(own, S.Point.call{e}), K.p2.snd(Gn.How(N.Prog.blocks(g), c, e, n), Gc.And(W.Point.went(own, N.Prog.blocks(g), S.Point.call{c}, S.Point.call{e}, n), W.Point.begun(own, S.Point.call{e})), sp2)) : {S.Call.is_own(own, e) == False{} : Bool}}
-      count(g, q, s0, r, e0, wd, d, l, w0, most, a0, j0, b0, i, u, w, xs, ys, sd, ck, own, e, es, z, bg, h8,
+      count(g, q, s0, r, e0, wd, d, l, w0, most, a0, j0, b0, i, u, w, xs, ys, sd, ck, own, n, c, e, es, z, bg, h8,
         Bc.grown(g, q, s0, r, e0, wd, l, n, own, c, e, es, xs, ys, sd, ck, most, i, S.Cells{m, shown, notes, ss}, u, w, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), (lr, (sp2, (k, sk))), wt),
         Bc.grown(g, q, s0, r, e0, wd, l, n, own, c, e, es, xs, ys, sd, ck, most, i, S.Cells{m, shown, notes, ss}, u, w, We.Seen(N.Prog.two(g), a0, N.Now(l, N.Prog.two(g), b0)), We.Left(most, j0), N.Now(l, N.Prog.two(g), b0), (lr, (sp2, (k, sk))), wt),
         S.Cells{m, shown, notes, ss}, Js.Now(m, shown, notes, ss, l, s2), front.of(St.H(N.Turn{g, q, s0, r, e0, wd}, d, l, w0, most, a0, j0, b0), m, shown, notes, ss, s, s2, q, ck, w, K.p2.fst(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g)), lr), fine(g, q, s0, r, e0, wd, d, l, w0, most, a0, j0, b0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), i, S.Cells{m, shown, notes, ss}, u, op), sp),
         Op.opens(i, g, q, s0, r, e0, wd, l, w0, m, shown, notes, ss, s, s2, u, w, xs, ys, sd, ck, own, c, e, es, z, bd, wh, lay, k, sp, li, z0, ct, en, nw, sa, pl, of, with(N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), i, S.Cells{m, shown, notes, ss}, u, d, most, a0, j0, b0, op)),
         Bc.fits(d, g, wd, l, S.Cells{m, shown, notes, ss}, u, w, ro, k, ft), Bc.sizes(g, l, S.Cells{m, shown, notes, ss}, b0, u, w, k, sz), Bc.near(most, l, i, nr),
+        (lr, (sp2, (k, sk))), wt,
         Bt.told(g, q, s0, r, e0, wd, xs, ys, sd, ck, own, l, e, es, me))

@@ -1682,3 +1682,19 @@ I1 Four texts of the state between two turns and of the walk (inner; proofs only
     Why  With i = gathers{n, False{}}, n > 0, the lane that gets ready to collect would begin again at gathers{0n, False{}}, and the measure Left would grow. Read from the texts; it is no closed counterexample. Who shows Starts uses Nc.Far.next, which is this number.
     With 2 and 3, Place.law of lanes_more_roomy.bend (inner, open) says both too: they are in the state before, where its Lc.Place comes from.
    Not in yet  number 5 of the list (Cells.moved of lanes_meets.bend). It is needed for one case: exactly one new frame on the frames that waited, with the function and the values of the watched one. LEMMA same.len of lanes_place_one.bend gives the other cases: one cell holds one number of frames. It comes behind number 34 of the round, which makes Frames.new where the run of Native is proven.
+ H3 Three texts of the count and of the state behind a jump (inner; proofs only; the program and the frozen laws did not change; number 26 of handover/worker/round.txt, handover/gaps/HALTS.txt; the main agent said yes).
+   1 First.went of src/Targets/Spirv/Build/proofs/lanes_went.bend: WEAKER
+       old  behind Before: n >= 1, or the place
+       new  behind Before: Ran(n, a, b), or the place. Ran: n >= 1, or the first task has fewer passes
+       Why  a jump of Rt.eval into Rt.eval has n = 0 and fewer passes. A stop behind it makes the place worse, so the old text was false there.
+       Kept  the number of the dispatches falls with the new case too (`forth` of lanes_rank.bend, whose digit Own is passes + 3*steps).
+   2 Wishing of lanes_lane.bend: MORE IS SAID
+       old  the third case: the variable Wish is 2
+       new  and the variable Mode is none
+       Why  with the mode asked a question would be open behind the stop, and with the mode off the count rises.
+       True  Wish 2 is written at two places of Machine/group.bend, both with the mode none. By reading.
+   3 Called.by of lanes_lane_call.bend, Called.at of lanes_lane_named.bend, Then of lanes_behind_after.bend: MORE IS SAID. Called.open is as it was.
+       new  Called.first: for the lane 0, When.runs(b, Goes(..)). Goes: the last step of the turn is more than the place. When.runs: only when the program is at hand, and not parked
+       Why  the count said only that the turn went on, and that can be by the place alone. A stop behind it changes the place, so nothing was left.
+       Why the guard  when the program is parked and the lane 0 works for an offer, the first task does not move, so Goes is false. Nothing is lost: such a lane stops nobody (LEMMA none of lanes_halts_own.bend).
+       Made  `count` of lanes_behind_after.bend, by LEMMA goes of the new lanes_halts_goes.bend. The other maker is the open Last.law(beside) of lanes_beside_open.bend.
