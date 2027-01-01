@@ -116,6 +116,15 @@ def like.big(+m: Mm.Buffers, +g: Mm.Buffers, +b: Lo.Big(m), h: Like(m, g)) -> Lo
   (a, _) = h
   Lo.big.move(m, g, b, Equal.cong(Mbu(), Mu(), x => W.Size.of(x), Mm.Buffers.at(g, 0), Mm.Buffers.at(m, 0), a))
 
+def like.zero(+m: Mm.Buffers, +g: Mm.Buffers, h: Like(m, g)) -> {Mm.Buffers.at(g, 0) == Mm.Buffers.at(m, 0) : Mbu()}:
+  (a, _) = h
+  a
+
+def like.three(+m: Mm.Buffers, +g: Mm.Buffers, h: Like(m, g)) -> {Mm.Buffers.at(g, 3) == Mm.Buffers.at(m, 3) : Mbu()}:
+  (_, h1) = h
+  (a, _) = h1
+  a
+
 # what the two sides need to know of z, the buffers of the model: m behind the answer x
 def Now(+n: Nat, +x: U32, +m: Mm.Buffers, +z: Mm.Buffers) -> Data:
   K.P2(K.P2(Fv.Keep(n, m, z), K.P2(S.Control.is(z, 0, 0), K.P2(S.Control.is(z, 4, x), S.Control.is(z, 5, 0)))), K.P2(K.P2(F.Word.same(m, z, 1), F.Size.same(m, z, 0)), K.P2({Mm.Buffers.at(z, 3) == Mm.Buffers.at(m, 3) : Mbu()},
