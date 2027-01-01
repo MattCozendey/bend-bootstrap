@@ -1246,3 +1246,6 @@ V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend
    old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
    new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
    Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.
+
+W1 Works.host.law (lanes_x2_laws.bend), inner law: it takes the bank as a Bool (X.Bank(odd)) and no longer any word, and it gets one premise more, X.Lanes.fine(w): a dispatch has 1 to 64 lanes. Its only user (lanes_x2_host.bend) has both. Without them the state between two dispatches says nothing of the bank that the lanes read. Proven in lanes_x2_act.bend (60 found, 0 refused).
+W2 N.Rows (lanes_now.bend) says one thing more: the numbers of its offers are less than the most offers (Gc.Le(1n+Nat.add(i, f), Offers.most())). The walk over the rows needs it.
