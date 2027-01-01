@@ -3,7 +3,7 @@
 #
 # The first lane has begun a new epoch in this dispatch, and the lane 1 + j still works in the old one. As ./lanes_joins_off.bend, but the tasks and the cells stay (./lanes_inside_lens.bend). t0 is the task of the program.
 #
-#   Still.law   PREMISE: Off.law of ./lanes_rest_off.bend for the same cells. There it asks that a checkpoint holds (Grows.lane), and the state "off" with the mode stop does not say that. When the cells stay it is not needed
+#   Still.law   PREMISE: Off.law of ./lanes_rest_off.bend for the same cells. Proven in ./lanes_inside_still.bend
 #   off         LEMMA, from it
 
 import Base
@@ -33,10 +33,10 @@ def Saids() -> Data:
 def less(+t0: S.Task, +ts: Re.Tasks(), +sd: Saids(), +ck: Maybe<&2, Ss.Call>, +j: Nat, +on: S.All.once(S.All{Con{t0, ts}, sd, ck})) -> Jo.Less(t0, ts, ts, sd, ck, j):
   (({==}, {==}), ((Fw.self(S.Tasks.owns(Con{t0, ts})), (Fw.self(S.Tasks.wants(Con{t0, ts})), Fw.self(N.Tasks.open(Con{t0, ts})))), (Fw.self(N.Numbers(S.All{Con{t0, ts}, sd, ck})), ({==}, on))))
 
-# LAW, open
+# LAW
 def Still.law() -> Type:
   @+nr: Maybe<&2, N.Far> -> @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+j: Nat -> @+cs: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+a: S.All -> @+w0: Nat -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Gc.Le(wd, 64n) -> Gc.Le(w0, 64n) -> S.Yes(U32.is_lt(r, 2)) ->
-    Re.Step(g, 1n+j, Nil{}, Nil{}, Nil{}, cs, cs, u, w) -> Al.Ids.noted(a, cs) -> Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, u, p, k, c) -> Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, w, p, k, c)
+    Re.Step(g, 1n+j, Nil{}, Nil{}, Nil{}, cs, cs, u, w) -> Al.Ids.noted(a, cs) -> S.All.once(a) -> Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, u, p, k, c) -> Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, w, p, k, c)
 
 # what the state says of the cells
 def Has(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers) -> Data:
@@ -50,8 +50,8 @@ def has(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: 
 # all that is not of the lane
 def rest(rule: Still.law(), +nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +w0: Nat, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +wr: Le.Wrote(g, 1n+j, cs, u, w), f: Has(g, a, cs, u),
   h: Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, u, p, k, c)) -> Fs.But.off(nr, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, cs, w, p, k, c):
-  (ce, (_, no)) = f
-  rule(nr)(g)(q)(s)(r)(e)(wd)(j)(cs)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(Dr.step(g, 1n+j, Nil{}, cs, u, w, ce, On.dr(g, 1n+j, cs, u, w, wr)))(Rm.ids(a, cs, no))(h)
+  (ce, (on, no)) = f
+  rule(nr)(g)(q)(s)(r)(e)(wd)(j)(cs)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(Dr.step(g, 1n+j, Nil{}, cs, u, w, ce, On.dr(g, 1n+j, cs, u, w, wr)))(Rm.ids(a, cs, no))(on)(h)
 
 def Asks(+g: N.Prog, +j: Nat, +ts: Re.Tasks(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Le.Wrote(g, 1n+j, cs, u, w), Gc.And(Is.Steady(1n+j, N.Prog.two(g), u, w), S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+j))))

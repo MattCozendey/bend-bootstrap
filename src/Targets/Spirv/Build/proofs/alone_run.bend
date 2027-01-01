@@ -223,11 +223,18 @@ def goes(+q: Gc.Lim, +n: Nat, +st: Bls(), +ps: Pts(), +i: In(), +rs: List<&2, In
 def Told(+e: Nt.End, +z: Nt.End) -> Data:
   Gc.Alt({Sp.End.said(e) == z : Nt.End}, {e == Nt.End.memory{} : Nt.End})
 
+def told.of(-A: Data, -B: Data, h: A | B) -> Gc.Alt(A, B):
+  match h:
+    case Inl{a}:
+      Inl{a}
+    case Inr{b}:
+      Inr{b}
+
 def flow.at(+n: Nat, +st: Bls(), +ps: Pts(), +i: In(), +rs: List<&2, In()>, +max: Nat, +oks: Oks(), +g: Good(st, ps), +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +few: Gc.Le(Rt.Layout.pages(Y()), max), +j: Nat, +said: {Sp.End.is_said(Flow(1n+j, st, ps, i, rs)) == True{} : Bool}, +le: Gc.Le(Bound(Gc.Lim.none{}, max, st, ps, i, rs, 1n+j), n)) -> Told(Turns(n, Prog(st, ps), i, rs, max, oks), Flow(1n+j, st, ps, i, rs)):
   +a = Fs.Turn.words(1n+j, Lf.Blocks(st, ps), None{}, i)
   +b = Fs.Flow.turns.words(rs, Fs.Flow.turn(1n+j, Lf.Blocks(st, ps), None{}, i), 1n+j, Lf.Blocks(st, ps))
-  Pf.flow.law(Turns(n, Prog(st, ps), i, rs, max, oks), Flow(1n+j, st, ps, i, rs), n, Bound(Gc.Lim.none{}, max, st, ps, i, rs, 1n+j), le,
-    goes(Gc.Lim.none{}, n, st, ps, i, rs, max, oks, g, most, few, Unit{}, Nat.max(a, b), Unit{}, j, Unit{}, Rf.max.l(a, b), Rf.max.r(a, b), said))
+  told.of({Sp.End.said(Turns(n, Prog(st, ps), i, rs, max, oks)) == Flow(1n+j, st, ps, i, rs) : Nt.End}, {Turns(n, Prog(st, ps), i, rs, max, oks) == Nt.End.memory{} : Nt.End}, Pf.flow.law(Turns(n, Prog(st, ps), i, rs, max, oks), Flow(1n+j, st, ps, i, rs), n, Bound(Gc.Lim.none{}, max, st, ps, i, rs, 1n+j), le,
+    goes(Gc.Lim.none{}, n, st, ps, i, rs, max, oks, g, most, few, Unit{}, Nat.max(a, b), Unit{}, j, Unit{}, Rf.max.l(a, b), Rf.max.r(a, b), said)))
 
 def flow.if(c: Bool, +n: Nat, +st: Bls(), +ps: Pts(), +i: In(), +rs: List<&2, In()>, +max: Nat, +oks: Oks(), +g: Good(st, ps), +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), few: {Nat.is_le(Rt.Layout.pages(Y()), max) == c : Bool}, +j: Nat, +said: {Sp.End.is_said(Flow(1n+j, st, ps, i, rs)) == True{} : Bool}, +le: Gc.Le(Bound(Gc.Lim.none{}, max, st, ps, i, rs, 1n+j), n)) -> Told(Nt.Program.run.if(c, _ => Turns(n, Prog(st, ps), i, rs, max, oks)), Flow(1n+j, st, ps, i, rs)):
   match c few:
