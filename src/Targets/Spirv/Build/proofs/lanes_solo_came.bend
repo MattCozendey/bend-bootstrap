@@ -160,7 +160,7 @@ def walk.of(+g: N.Prog, +c: Sx.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs()
   r: Gc.And(N.Scan.none(u0, N.Prog.two(g)), N.Prog.calls(g, 0n, c, k, x0, u0, B.One(m, x), x)), n: N.Since(j, g, x0, u0, z, v, False{}, hs), +nx: Bool, +q: N.Break.next(False{}, v, w, nx)) -> Ca.Walk(g, c, m, x, hs, z, w):
   (x0, (u0, (k, (1n+j, (nx, (r, Br.walk(j, False{}, False{}, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u0, z, v, hs, w, nx, p, q, n)))))))
 
-def host.real(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +t: Small(w), pl: B.Placed(z), +c: Sx.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(),
+def host.real(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +t: Small(w), pl: S.Placed(z), +c: Sx.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(),
   h: Gc.And(Ca.Calls(g, s, c), Gc.And(Ca.Space(g, fx, m, x), Gc.And(Ca.Places(g, m, x, e), Ca.Walk.read(g, c, m, x, hs, z, e)))), +nx: Bool, +q: N.Break.next(False{}, e, w, nx), +p: N.Break.puts(e, w, N.Prog.two(g))) -> Ca.Stands(g, fx, s, z, w):
   (a, (b, (o, (+x0, (+u0, (+k, (+j, (r, n)))))))) = h
   (_, (_, (_, (_, (_, (_, (_, (_, (+l, _))))))))) = p
@@ -299,7 +299,7 @@ def split(a: Nat, +b: Nat, +g: N.Prog, +s: Fl.Step, h: Ca.Uses(Nat.add(a, b), g,
     case 1n++p Tuple{u, more}:
       joined(p, b, g, s, u, split(p, b, g, s, more))
 
-def came.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +n: Nat, +z0: S.Cpu, +v0: Mm.Buffers, +r: Tk.Acts(), +hs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), u: Ca.Uses(Len(r), g, s) & Ca.Uses(n, g, s), +m: B.Memory(v), pl: B.Placed(z0), +f: {B.Acts.fine(r, True{}, False{}) == True{} : Bool}, +t: Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs), a: B.Arrives(g, fx, s, z0, v0)) -> Ca.Stands(g, fx, s, z, v) & Ca.Uses(n, g, s):
+def came.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +n: Nat, +z0: S.Cpu, +v0: Mm.Buffers, +r: Tk.Acts(), +hs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), u: Ca.Uses(Len(r), g, s) & Ca.Uses(n, g, s), +m: B.Memory(v), pl: S.Placed(z0), +f: {B.Acts.fine(r, True{}, False{}) == True{} : Bool}, +t: Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs), a: B.Arrives(g, fx, s, z0, v0)) -> Ca.Stands(g, fx, s, z, v) & Ca.Uses(n, g, s):
   (us, more) = u
   (along(r, False{}, g, fx, s, z0, v0, z, v, hs, fw, us, f, paged(v, m), t, Ca.entered(g, fx, s, z0, v0, pl, a)), more)
 

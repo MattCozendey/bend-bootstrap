@@ -81,7 +81,7 @@ def Way(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool,
     case 0n:
       Empty
     case 1n+p:
-      B.Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, fx, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o))
+      S.Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Way.at(keep2 => o2 => ys => y => w => Way(p, d, g, fx, s, keep2, o2, ys, y, w), keep2 => o2 => ys => y => w => B.Road(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o))
 
 # Before control has the slices
 # -----------------------------
@@ -147,7 +147,7 @@ def Early(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Boo
     case 0n:
       Empty
     case 1n+p:
-      Either<Begins(1n+p, d, g, fx, s, keep, o, xs, z, v), (Gc.And(S.Control.is(v, G.Wait.wide(), 0), B.Placed(z)) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
+      Either<Begins(1n+p, d, g, fx, s, keep, o, xs, z, v), (Gc.And(S.Control.is(v, G.Wait.wide(), 0), S.Placed(z)) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
         Early.at(keep2 => o2 => ys => y => w => Early(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o)))>
 
 # The start of the lanes
