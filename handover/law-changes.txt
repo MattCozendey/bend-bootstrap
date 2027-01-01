@@ -1246,3 +1246,10 @@ V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend
    old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
    new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
    Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.
+
+ L1 Keeps.law of src/Targets/Spirv/Build/proofs/lanes_limit.bend (At and Way; inner, open law, proofs only): THE OLD TEXT WAS FALSE.
+    old  At: the lane stands at the call, with any watched frames (some zs). Way: the steps of the lane (Track)
+    new  At: it watches no frame (Gc.Tree.nil{}). Way: also what a host may put on it (Sy.Hosted)
+    Why  Nothing tied zs to the call, so the limit did not count these words, and a collection keeps them. With l = 100, a watched frame of 65746 words and a full old space, Reg.full is 427323 or more behind the collection, and the limit allows 328914 (counted by hand, handover/worker/limit_false.txt).
+         Hosted is not shown to be necessary: Turns.law asks for it, which gives the steps.
+    Who shows it  the one user, limit of lanes_solo_result.bend: it has nil at both calls, and Hosted from Know of lanes_next_turn.bend (68 found, 0 refused).
