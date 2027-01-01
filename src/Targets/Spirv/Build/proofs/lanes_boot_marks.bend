@@ -8,7 +8,7 @@ import ../../../../Shared/proofs/num.bend as Nm
 import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../Model/shared/memory.bend as Mm
-import ../../Machine/proofs/group.bend as Sl
+import ../../Link/proofs/state.bend as Sl
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Link/proofs/state.bend as St
 import ../../Machine/proofs/writes.bend as W
