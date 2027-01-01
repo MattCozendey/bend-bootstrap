@@ -65,6 +65,11 @@ def records(+g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone:
         (Fw.flags(fl, fl, g, l, id0, i0, ls, gone, cs, cs2, u, w, N.Tasks.lefts(ts), st, re, wh, Fg.subs.all(fl), a3, b3, h3),
           Rf.fresh.law()(g)(q)(s)(r)(e)(wd)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(fl)(S.Tasks.owns(ts))(1n+l)(K.le.refl(1n+l))(hw)(hr)(mb)(re)(a3)(b3)(over)(Fw.freshes(fl, id0, i0, N.Turn{g, q, s, r, e, wd}, 1n+l, S.Tasks.owns(ts), w, h6))(hf)))))
 
+def worked(+id0: Nat, +i0: U32, +l: Nat, +a: S.All, rr: Right(id0, i0, l, a)) -> Rr.Works(Fw.Rs(id0, i0), S.Tasks.owns(N.All.tasks(a))):
+  match rr:
+    case Tuple{h6, _}:
+      Fo.works(id0, i0, S.Tasks.owns(N.All.tasks(a)), h6)
+
 def lanes(+g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +m: U32, +p: U32, +k: U32, +c: U32, +st: Re.Step(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls), +over: Re.Echo.over(g, l, ls, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), rr: Right(id0, i0, l, a), pi: N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs), cl: N.Class.now(u, N.Prog.two(g)),
   h: Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, u, p, k, c)) -> Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs2, w, p, k, c):
   match rr:
@@ -82,7 +87,7 @@ def others(+nr: Maybe<&2, N.Far>, +g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls:
   match h:
     case Tuple{Tuple{Tuple{_, Tuple{+re, to}}, Tuple{Tuple{od, _}, on}}, Tuple{tk, Tuple{sa, Tuple{rc, Tuple{ec, la}}}}}:
       Rj.others.of(nr, g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, p, k, c, Rj.after(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st), l1(g)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(re), Rj.told(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, re, l2, tn, to), on, tasks(nr, g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, st, hw, hr, ba, over, re, rr, od, mb, ((st, mb), (re, (m, (p, (k, (c, ((pi, cl), rp))))))), tk), records(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, st, hw, hr, mb, over, re, rr, n1, n2, sa, rc),
-        Rj.echo(l, g, q, s, r, e, wd, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, N.All.tasks(a), S.Said.ids(N.All.said(a)), hw, hr, mb, ec), lanes(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la))
+        Rj.echo(l, g, q, s, r, e, wd, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w, st, N.All.tasks(a), S.Said.ids(N.All.said(a)), hw, hr, mb, re, worked(id0, i0, l, a, rr), ec), lanes(g, l, id0, i0, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la))
 
 def body(+nr: Maybe<&2, N.Far>, +g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +m: U32, +p: U32, +k: U32, +c: U32, +st: Re.Step(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ba: Re.Back.fine(l, g, Fw.Rs(id0, i0), gone, cs, u), +over: Re.Echo.over(g, l, ls, u), +rr: Right(id0, i0, l, a), +n1: Al.Ids.noted(a, cs), +n2: Al.Ids.noted(a, cs2), +tn: Al.Told.new(g, Fw.Rs(id0, i0), cs, cs2, w),
   +gr: Ro.Grows(l, g, q, gone, cs, cs2, N.All.check(a)), +ar: Ro.Alone.right(l, g, r, gone, cs, cs2, u), +rp: N.Read.pieces(u, N.Prog.two(g), N.Other(r), p, k, c, cs), ck: Ro.Check.right(l, g, q, cs2, w, m, N.All.check(a)), l1: Ce.Real.law(), l2: Ce.Told.law(), h: Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c)) -> Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs2, w, m, p, k, c):

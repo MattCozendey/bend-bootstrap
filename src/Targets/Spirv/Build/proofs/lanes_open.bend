@@ -218,12 +218,12 @@ def echo(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Na
         Inl{(ne, Inl{(%Equal.sym(T.Nats(), N.Tasks.open(V.With(t, gs, rest)), N.Tasks.open(Con{t, rest}), V.open.with(t, gs, rest)) : S.Yes(Bool.not(S.Nats.has(_, id))); z)})}))))))))}
     case Inr{(+id, (_, (_, (_, (_, (_, (_, (_, Inl{(_, Inr{z})}))))))))}:
       Empty.absurd(N.Echo.now(N.Turn{g, q, s, r, e, w}, 0n, N.Prog.two(g), v, bs, notes, V.With(t, gs, rest), vs), T.taken.none(g, q, s, N.Other(r), e, w0, bs, id, z))
-    case Inr{(+id, (+i, (+x, (a, (c, (d, (n, (o, Inr{Inl{+z}}))))))))}:
-      Inr{(id, (i, (x, (a, (c, (d, (n, (owns.old(t, gs, rest, id, old.is(S.Nats.has(S.Tasks.owns(V.News(gs)), id), gs, Con{t, rest}, vs, xs, cs, bs, two, b, hi, id, {==}, f, Inr{z}), o), Inr{Inl{z}}))))))))}
-    case Inr{(+id, (+i, (+x, (a, (c, (d, (n, (o, Inr{Inr{+z}}))))))))}:
+    case Inr{(+id, (+i, (+x, (a, (c, (d, (n, (o, Inr{(k2, Inl{+z})}))))))))}:
+      Inr{(id, (i, (x, (a, (c, (d, (n, (owns.old(t, gs, rest, id, old.is(S.Nats.has(S.Tasks.owns(V.News(gs)), id), gs, Con{t, rest}, vs, xs, cs, bs, two, b, hi, id, {==}, f, Inr{z}), o), Inr{(k2, Inl{z})}))))))))}
+    case Inr{(+id, (+i, (+x, (a, (c, (d, (n, (o, Inr{(k2, Inr{+z})}))))))))}:
       +op = T.open.none(Con{t, rest}, id, K.not.t(S.Nats.has(S.Tasks.wants(Con{t, rest}), id), z))
       Inr{(id, (i, (x, (a, (c, (d, (n, (owns.old(t, gs, rest, id, old.is(S.Nats.has(S.Tasks.owns(V.News(gs)), id), gs, Con{t, rest}, vs, xs, cs, bs, two, b, hi, id, {==}, f, Inl{op}), o),
-        Inr{Inr{(%Equal.sym(T.Nats(), S.Tasks.wants(V.With(t, gs, rest)), S.Tasks.wants(Con{t, rest}), V.wants.with(t, gs, rest)) : S.Yes(Bool.not(S.Nats.has(_, id))); z)}}))))))))}
+        Inr{(k2, Inr{(%Equal.sym(T.Nats(), S.Tasks.wants(V.With(t, gs, rest)), S.Tasks.wants(Con{t, rest}), V.wants.with(t, gs, rest)) : S.Yes(Bool.not(S.Nats.has(_, id))); z)})}))))))))}
 
 def busy(+x: Bool, +y: Bool, +f: Gc.Alt({x == False{} : Bool}, S.Yes(y)), -A: Data, h: Gc.Alt(S.Yes(x), A)) -> Gc.Alt(S.Yes(y), A):
   match f h:
