@@ -121,6 +121,26 @@ def Passes(j: Nat, +n: U32, +x: Me.St, +y: Me.St) -> Data:
     case 1n+i:
       Hp.Ex(Me.St, z => Gc.And(Pass(n, x, z), Passes(i, n, z, y)))
 
+# the lane is on a walk of several passes: to its parked place (10) or back from it (11), or over the frames that are there, to find its entries (12). Such a pass is no turn
+def Walks(+x: Me.St) -> Data:
+  Gc.Alt(Var(x, G.Stage(), 10), Gc.Alt(Var(x, G.Stage(), 11), Var(x, G.Stage(), 12)))
+
+# j passes from x to y, and none of them is a turn
+def Between(j: Nat, +n: U32, +x: Me.St, +y: Me.St) -> Data:
+  match j:
+    case 0n:
+      {x == y : Me.St}
+    case 1n+i:
+      Hp.Ex(Me.St, z => Gc.And(Gc.And(Walks(x), Pass(n, x, z)), Between(i, n, z, y)))
+
+# j passes from x to y, where only the first one may be a turn
+def Turns(j: Nat, +n: U32, +x: Me.St, +y: Me.St) -> Data:
+  match j:
+    case 0n:
+      {x == y : Me.St}
+    case 1n+i:
+      Hp.Ex(Me.St, z => Gc.And(Pass(n, x, z), Between(i, n, z, y)))
+
 # the loop has ended
 def Stopped(+n: U32, +x: Me.St) -> Data:
   {Me.Exp.eval(Pa.Test(), n, C.St.vs(x), C.St.bs(x)) == Some{0} : Maybe<&2, U32>}
@@ -467,9 +487,9 @@ def OneOf(-A: Type, -B: Type) -> Type:
 def Goal(+h: Here, +y: Me.St) -> Type:
   OneOf(Works(h, y), Over(h, y))
 
-# one pass or more, and then the lane works on, or it is done
+# one pass or more, of which only the first one may be a turn, and then the lane works on, or it is done
 def Goes(+h: Here, +x: Me.St) -> Type:
-  Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Passes(1n+j, Here.n(h), x, y) & Goal(h, y)>>
+  Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Turns(1n+j, Here.n(h), x, y) & Goal(h, y)>>
 
 # LAW, open. The end of a lane gives the state.
 def End.law() -> Type:

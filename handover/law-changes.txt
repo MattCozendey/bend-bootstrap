@@ -736,3 +736,11 @@ Q. WHAT THE LANES TOUCH IN A DISPATCH OF THE STOP BETWEEN TWO CALLS (src/Targets
  Q3 Call.law of lanes_boots_mids.bend also says that the passes from the first turn on, and the last code, stay in the first lane's part of the deal.
     Who gives it: lanes_call_law.bend, from the open Call.stay.law there, which is about the lane from the turn of the call on.
  Q4 B.Turned and B.Looked of lanes_boots.bend also say which words of control the turn and the look for forks touch (Touching). Boots.law has to show it with each turn.
+
+R. THE PASSES BETWEEN TWO STATES OF A LANE (src/Targets/Spirv/Build/proofs, proofs only). The program did not change.
+ R1 L.Goes of lanes_lane.bend, which Turn.law of each kind, Back.law and Resume.law give: MORE IS SAID.
+    old  some passes, and then the lane works on, or it is done
+    now  the same, and each pass after the first one starts at the Stage 10, 11 or 12 (the way to the parked place, the way back, the walk over the frames for the entries). So only the first one may be a turn.
+    Why  Call.stay.law of lanes_call_law.bend says what the lane touches in all its passes. Of a turn between two states nothing was known.
+    Who gives it: with one pass there is nothing to show, and the term is as before. Turn.law of learns and parks, and Back.law, have the stage of their passes already.
+    LEMMA turns of lanes_lane_proof.bend: these passes are passes (L.Passes).
