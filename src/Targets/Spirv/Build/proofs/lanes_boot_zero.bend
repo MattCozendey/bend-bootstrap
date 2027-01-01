@@ -59,17 +59,22 @@ def read(+m: Mm.Buffers, +sz: U32, h: Clear(m, sz), +j: U32, +a: {U32.is_lt(j, 1
 # The words
 # ---------
 
-# the words ws are blank or the number 0
+# the word w is blank or the number 0
+def is_zero(w: Nt.Wd) -> Bool:
+  match w:
+    case Nt.Wd.num{0n}:
+      True{}
+    case Nt.Wd.raw{Nil{}}:
+      True{}
+    case _:
+      False{}
+
 def are_zero(ws: List<&2, Nt.Wd>) -> Bool:
   match ws:
     case Nil{}:
       True{}
-    case Con{Nt.Wd.num{0n}, rest}:
-      are_zero(rest)
-    case Con{Nt.Wd.raw{Nil{}}, rest}:
-      are_zero(rest)
-    case Con{_, _}:
-      False{}
+    case Con{w, rest}:
+      is_zero(w) && are_zero(rest)
 
 # the slot i < 1024 stays in the first 2048 words
 def slot.lo(+i: Nat, +h: Li.Le(1n+i, Nms.n1024())) -> {U32.is_lt(St.At(i), 16384) == True{} : Bool}:
@@ -108,19 +113,25 @@ def has.num(n: Re.Nums, +m: Mm.Buffers, +i: Nat, +h: Wr.Holds(m, 1, St.At(i), 0,
 def has.raw(+n: Re.Nums, +m: Mm.Buffers, +i: Nat, +h: Wr.Holds(m, 1, St.At(i), 0, 0)) -> St.Has(n, Nt.Wd.raw{Nil{}}, m, 1, i):
   (0, (0, (Unit{}, h)))
 
+# a word that is blank or 0 is there
+def has.zero(+w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers, +i: Nat, +h: Wr.Holds(m, 1, St.At(i), 0, 0), z: {is_zero(w) == True{} : Bool}) -> St.Has(n, w, m, 1, i):
+  match w z:
+    case Nt.Wd.num{0n} _:
+      has.num(n, m, i, h)
+    case Nt.Wd.raw{Nil{}} _:
+      has.raw(n, m, i, h)
+    case +w0 z0:
+      K.ff(St.Has(n, w0, m, 1, i), z0)
+
 # LEMMA words: a clear buffer stands for words that are blank or 0
 def words(ws: List<&2, Nt.Wd>, +n: Re.Nums, +m: Mm.Buffers, +sz: U32, +c: Clear(m, sz), +big: {U32.is_le(16384, sz) == True{} : Bool}, +i: Nat, +h: Li.Le(Nat.add(List.length(&2, Nt.Wd, ws), i), Nms.n1024()), z: {are_zero(ws) == True{} : Bool}) -> St.Words(ws, n, m, 1, i):
   match ws h z:
     case Nil{} _ _:
       Unit{}
-    case Con{Nt.Wd.num{0n}, +rest} +h +z:
+    case Con{+w, +rest} +h +z:
       +le = Li.le([List.length(&2, Nt.Wd, rest), i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}}], Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{Nms.n1024()}, (h, Unit{}), {==})
       +nx = Li.le([List.length(&2, Nt.Wd, rest), i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}, (h, Unit{}), {==})
-      (has.num(n, m, i, holds(m, sz, c, big, i, le)), words(rest, n, m, sz, c, big, 1n+i, nx, z))
-    case Con{Nt.Wd.raw{Nil{}}, +rest} +h +z:
-      +le = Li.le([List.length(&2, Nt.Wd, rest), i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}}], Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{Nms.n1024()}, (h, Unit{}), {==})
-      +nx = Li.le([List.length(&2, Nt.Wd, rest), i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}, (h, Unit{}), {==})
-      (has.raw(n, m, i, holds(m, sz, c, big, i, le)), words(rest, n, m, sz, c, big, 1n+i, nx, z))
+      (has.zero(w, n, m, i, holds(m, sz, c, big, i, le), K.and.l(is_zero(w), are_zero(rest), z)), words(rest, n, m, sz, c, big, 1n+i, nx, K.and.r(is_zero(w), are_zero(rest), z)))
 
 # The first memory of the lane
 # ----------------------------

@@ -73,13 +73,8 @@ def Go(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss.Call, +cs: S.C
 
 def go(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +c: Ss.Call, +m: H.Mem(), +s: S.Space, +a: S.Cpu, +o: Mm.Buffers, +j: Nat, +q: Nt.Wd, +b: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +le: Gc.Le(List.length(&2, Nt.Wd, m), b), t: Kept(b, v, x), h: Go(n, ms, top, two, c, Only(m, s), s, a, o, j, q, v)) -> Go(n, ms, top, two, c, Only(m, s), s, a, o, j, q, x):
   match t h:
-<<<<<<< HEAD
-    case Tuple{+e0, t} Tuple{Tuple{Tuple{s1, sp}, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+z, Tuple{mv, mn}}}}}}, Tuple{s5, Tuple{rk, tw}}}:
-      (((La.saved(a, v, x, e0, s1), sp), (loads(m, two, b, o, v, x, le, (e0, t), s2), (La.right(4n, o, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (z, (La.link(v, x, two, G.At.mode(), z, e0, mv), mn)))))),
-=======
     case Tuple{+e0, t} Tuple{Tuple{Tuple{s1, pl}, Tuple{s2, Tuple{s3, Tuple{s4, Tuple{+z, Tuple{mv, mn}}}}}}, Tuple{s5, Tuple{rk, tw}}}:
       (((La.saved(a, v, x, e0, s1), pl), (loads(m, two, b, o, v, x, le, (e0, t), s2), (La.right(4n, o, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e0, s3), (s4, (z, (La.link(v, x, two, G.At.mode(), z, e0, mv), mn)))))),
->>>>>>> bf932796b
         (s5, (rk, La.task.words(None{}, c, q, Nil{}, Nil{}, Nil{}, two, m, Nil{}, Nil{}, [S.Lane{0n, s}], Nil{}, [S.Lane{0n, s}], s, v, x, e0, tw))))
 
 def comes(+i: Far(), g: N.Prog, +c: Ss.Call, +m: H.Mem(), +s: S.Space, +b: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +le: Gc.Le(List.length(&2, Nt.Wd, m), b), +t: Kept(b, v, x), h: N.Lane.comes.far(i, g, 0n, None{}, c, Nil{}, Only(m, s), s, v)) -> N.Lane.comes.far(i, g, 0n, None{}, c, Nil{}, Only(m, s), s, x):
