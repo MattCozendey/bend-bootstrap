@@ -3,33 +3,40 @@ GAPS OF ROOM: Shows.at, Room.law, the lane that fails, the blank offer
 
 P = src/Targets/Spirv/Build/proofs.
 WHOLE, 0 refused, from named premises:
-  lanes_room_walk.bend    Room.law of lanes_room.bend                        Walk.law (gap 1); Begin, Step, Done.law
+  lanes_room_walk.bend    Room.law of lanes_room.bend                        Walk.law (falls away, gap 1); Begin, Step, Done.law
   lanes_more_roomy.bend   Shows.at of lanes_lane_named.bend (with gap 2)     Front, Vars, Far, Slots, Place, Went, Means, Kept.law
   lanes_fails_kind.bend   Kind.law of lanes_stay_kind.bend for fails         Lent.law (OTHER); Gives.law
 NOT WHOLE YET: the blank offer (gap 3 is from reading, no file is judged for it).
 
-GAP 1  what a turn of the walk leaves of the room of the lane
--------------------------------------------------------------
+GAP 1  what a turn of the walk leaves of the room of the lane. THE TEXT IS MADE (number 48), its users are NOT all repaired
+--------------------------------------------------------------------------------------------------------------------------
 LAW     Room.law, and so Ends.law, `ended`, Quits, Settles, Falls, Trap.law
-TEXT    lanes_now.bend, N.Within.go.
-          the arm of a turn:          Gc.And(Inside(l, g, ws, u), Keeps(l, Prog.nums(g), v, u))          in place of   Inside(l, g, ws, u)
-          the arm of a turn in bulk:  Gc.And(Bulk.stays(vs, v, ws), Keeps(l, Prog.nums(g), v, u))        in place of   Bulk.stays(vs, v, ws)
-          the arm of the host: nothing. Break.puts and Served say it (MINE).
-        Keeps and the ten small defs under it go from lanes_room_walk.bend to lanes_now.bend as they stand there: Same, Same.all, Zero, Zero.all, Fixed, Zeros, Paged, Up, Sizes, Ends, Count, Counts.
-        In words, from v to u:
-          the registers 20, 21, 25, 27 (words 40 to 43, 50, 51, 54, 55) stay
-          the words 17, 19, 21, 25 (high halves of 8, 9, 10, 12) and 44, 45 (the count of the gaps) stay or become 0
-          a helper: the registers 14 and 15 stay. The first lane: the memory does not get smaller; the register 14 stays, or it grows to p * 65536 with high half 0, p below 65536, no more than Pages.most, and the memory has p pages; the register 15 stays or holds a word of the program
-          the word before the watched frames and the last of them (bytes of register 27 / 4, less 1920 and less 2) are there; their high halves stay or become 0
-WHY     N.Since says where the machine is, and nothing of the registers of the room. Counterexample (by reading, not run): one turn that stores 0 in the word 40 is a turn of such a walk, and the lane has no N.Room.rests behind it.
-TRUE    By reading Machine/group.bend and the code of Runtime, not run on a state. The start and the limit of the nursery and the base are written only by Nursery.next, Freeze, Pieces and Make: each runs at a jump to a call, or before a lane works, and a walk does not go over that (Enters). The old space is set at a collection, to the
-        same value at a call. The count of the gaps is only set to 0. The end of the memory is set only behind a grant of pages, by the first lane. The register 15 is set only by the root program.
-MAKERS  the kinds that stay in a call: More.law of lanes_inside_stay.bend (INSIDE) through Turn.more: `sets` also for the first lane, for the registers 20, 21, 22, 25, 27; a helper also 14 and 15; `counts` also for the last watched word; `ends` with Paged
-        the turn with a mark: Mark.law(bulk) of lanes_inside_cases.bend and lanes_bulk.bend (INSIDE)
-        the walk of one lane alone: Goes.go of lanes_solo_call.bend, from the same run (ORDER, X2)
-        If sets, ends and counts are in the run Asked (number 11): Asked.law (WALKS).
+FORM    the smaller one: N.Within.go stays as it was. N.Lane.goes.far of lanes_now.bend says Kept(l, u, w) of lanes_keeps.bend beside Arrays.none(l, w): w is u, the start of the call, or Keeps(l, u, w). No numbers are needed (the first wish had Prog.nums).
+        Keeps, from v to u, in words:
+          the words 40, 41, 50, 51, 54, 55, 56, 57 stay (registers 20, 25, 27, 28: start, lim, base, slide)
+          the words 17, 19, 21, 25 (high halves) and 44, 45 (gaps) stay or become 0
+          the words 42, 43 (old) stay, or get what 56, 57 (slide) have: a collection of all the old space does this. At the start of a call slide is old (Call.at), so Begin and Done can close it
+          a helper: 28 to 31 stay. The first lane: the memory does not get smaller, its end stays or grows to whole pages that the memory has, and 30 and 31 can be read
+          the word before the watched frames and the last of them can be read, and their high halves stay or become 0
+WHY     as before: N.Since says where the machine is, and nothing of the registers of the room.
+DONE    lanes_keeps.bend (the defs). lanes_keeps_on.bend: LEMMA on, the walk keeps and one turn more (392 found, 0 refused).
+        The guard says what Words.law needs: a4b85c092 (handover/law-changes.txt). lanes_hops_asked_law 1729 found, 0 refused.
+        Keeps of one turn stands beside Count: def Left of lanes_inside_stay.bend, used by More.says, and by Still of Words.law in lanes_more_whole.bend. told.to of lanes_inside_onward.bend makes the walk longer with it. lanes_more_whole.bend 4398 found, 0 refused, with all that it reaches.
+NOT DONE
+  1 The starts of a walk have to give Inl{{==}} for Kept, beside Arrays.none: lanes_call_now, lanes_next_call, lanes_next_walk, lanes_next_over, lanes_next_done, lanes_next_joined, lanes_real_offer, lanes_sure_real, lanes_behind_next. None is repaired.
+  2 The carriers that hand the tuple on or take it apart: lanes_walk_turn, lanes_inside_gave, _back, _after, _kind, _blank, lanes_touch, lanes_grow_goes, and others. Not repaired, not judged.
+  3 One run over the last 97 of the 247 users that reach no import cycle. 0 unknown, and refused:
+      lanes_paid_lane quiets, task.words      lanes_paid_first halts      lanes_paid_stood stops      lanes_quits_recs three.con, three.own, quiet.of
+      lanes_real_offer now, help.words, others      lanes_sure_real of      lanes_next_call walk.far      lanes_told_vars machine      lanes_turns_whole by.code
+    NOT KNOWN which of them come from this change, and which the base had before: there was no run without the change.
+  4 The first 150 users are not judged. In two lots the compiler said: an application past its head's known type. The file is not found (the search was stopped).
+  5 53 users reach an import cycle of the base and cannot be judged: lanes_idle_says/_after/_mid/_none with lanes_call_quiet and lanes_works_board; lanes_idle_after/_mid/_state/_save with lanes_waits_save, lanes_rests_regs and lanes_boots_at/_near; lanes_behind_rest/_law/_goes with _after, _called, _pass, _put, _count, _opens, _task.
+  6 lanes_hops_ends_jump `runs` is refused. Not from this change: Runs of lanes_hops_more.bend got more clauses in 8b9b00a87 or before.
+  7 lanes_room_walk.bend still has the old form (its own copy of Keeps, and Walk.law). Walk.law falls away: take Kept from goes.far, and then Step.law one time for w to v.
+  8 The turn in bulk and the step of the host: Keeps of them has no proof. Host: Break.reads and Host.rest say that the words 16 to 33 and from 39 on stay; Pages.known gives Sizes. Bulk: by reading it writes the next cell and the top, not looked up if it writes their high halves.
+WORDS   what Words.law has to show more, with the guard of a4b85c092: Keeps(l, w, u) for one turn. A cell, and a mark, write the next cell with no `set`: not looked up if they write the word 17.
 
-GAP 2  the program is right, where a lane shows its state
+GAP 2  the program is right, where a lane shows its state. ACCEPTED, NOT MADE
 ---------------------------------------------------------
 LAW     Shows.at
 TEXT    lanes_lane_named.bend, Shows.at:   M.Right(L.Here.t(h))   in place of   M.Knows(L.Here.t(h))
@@ -38,7 +45,7 @@ TRUE    M.Right is a premise of the laws on top, and Kind.law has it. Knows is a
 MAKERS  none has to prove anything. The users pass Right on: lanes_behind_ends (3 places), _fewer (1), _goes (18), _own (15), lanes_beside_open (2), lanes_entries_ends (1), lanes_lane_call (2), lanes_lane_named (2), lanes_lane_quiet (3).
         A user that has the fact only one time and needs Knows too takes both.
 
-GAP 3  the turns of a helper at the enter of a blank offer
+GAP 3  the turns of a helper at the enter of a blank offer. ACCEPTED, NOT MADE: first judge a small file that the blank offer is a real case (blank of lanes_shows_blank.bend is a start)
 ----------------------------------------------------------
 LAW     Enter.law(q) of lanes_inside_goes.bend for plain, arrays, bulk, pushes, inner, where the task is at the enter of its own blank offer. (SITE has Enter.law as open; the other two cases, the last entry and an own offer that is not blank, are SITE's.)
 TEXT    lanes_inside_goes.bend, Case.law, and Mark.law of lanes_inside_cases.bend:
@@ -53,13 +60,25 @@ WHY     At that enter the call has one frame more than the frames under the offe
 TRUE    Low serves only to show that the block is not wrong. At a blank enter the block is quiet and has no call beside (lanes_quiet_choice.bend): with the hole it makes the same steps as with the value, to its end, where the pass gives up (Kind.law of fails).
 MAKERS  the users of Low in the five kinds (SITE, INSIDE). NOT SURE that Alt is enough for the place call: there the pass gives up, so the deed is fails and the case has to be refuted.
 
-PREMISES
---------
-OTHER   Lent.law    for fails. INSIDE has it in lanes_place_lent.bend. I need the form of lanes_fails_kind.bend: it takes I.Works, I.Saves and I.Old by parts, and gives Right and Means back. The old form gives L.Works, which hides the cells.
-STATE   Walk.law    (gap 1) then it is an induction over N.Within.go
-MINE    Room.law    Begin.law, Step.law, Done.law
-        Shows.at    Front.law, Vars.law, Far.law, Slots.law, Place.law, Went.law, Means.law, Kept.law
-        fails       Gives.law
-        blank       the run of the quiet block with the hole; the jump at its end gives up
+OPEN LAWS OF ROOM
+-----------------
+lanes_room_walk.bend, for Room.law
+  Begin.law   at the start of a call the registers are those of the space of the lane, and the two count words are numbers. Next: take goes.far apart; Call.at (Space.at, Highs.zero, slide is old) gives the registers, Room.now with Lw.Words the two words; then Kept.
+  Step.law    what holds of the room holds after steps that Keeps. Next: one step is enough now; by cases of Keeps. For a new end: p * 65536 bytes are p pages.
+  Done.law    from there to Moved of lanes_room.bend. Next: for the first lane, the end is whole pages and the memory has them: N.Memory.now for the old end, Paged for a new one.
+  Walk.law    falls away with gap 1.
+lanes_more_roomy.bend, for Shows.at (the first argument of the state is given by `found` of lanes_told_*)
+  Front.law   the lane is in the state at a call, so its memory, its frames and its words are known. Next: lanes_behind_facts, N.Loaded, lanes_shows_less, lanes_here_piece, lanes_wide. The largest one.
+  Vars.law    the variables behind Show are those of a lane in this state. Next: lanes_told_vars, lanes_told_looks.
+  Far.law     the lanes behind this one have their state (Open.far).
+  Slots.law   the same with the cells, in both modes. Next: lanes_more_on, lanes_more_off want Slot.own; for l = 0 N.Echo.now, N.Root.idle; for l = 1+j Own.lane.
+  Place.law   the jump still goes to the call, and the buffers have their sizes. Lc.Starts says more now (WA1 of handover/law-changes.txt): the call is not done, and the number of the first lane is on{0n, False} there; it has a new first argument Some{i}. Bring it in.
+  Went.law    the offers that the lane makes count as one step. Next: `next` of lanes_grown_next.bend.
+  Means.law   the new offers are calls that the task itself would make. Next: Pj.offers of lanes_jump_proof.bend.
+  Kept.law    the first lane keeps its places, and only its own task has more offers. Next: Skd.Grows, Skd.Tasked.
+lanes_fails_kind.bend, for Kind.law(fails)
+  Gives.law   a lane that gives up puts its words and frames back, and the state holds again. Next: the chain of lanes_quits_law, _after, _off, _state; Turned from Cells.step by Skd.moved.
+  Lent.law    OTHER (INSIDE, lanes_place_lent.bend): at a jump to a call the memory of the lane still has its place. I need it by parts, and it has to give Right and Means back.
+blank offer   the run of the quiet block with the hole; the jump at its end gives up (gap 3). No text in a file yet.
 ORDER   Room.law, then the parts of Shows.at, then fails, then blank.
 CLOSED when all hold: Room.law, Shows.at, Kind.law(fails): 3 laws, and one case of Enter.law(q) for five kinds.
