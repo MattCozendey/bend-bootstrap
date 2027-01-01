@@ -694,7 +694,7 @@ def Helper.far(l: Nat, +y: Rt.Layout, +u: Mm.Buffers, +ks: List<&2, Gc.Spot>, +s
     case 0n:
       Unit
     case 1n+_:
-      Hp.Ex(U32, n => Gc.And({W.Size(u, 1) == Some{n} : Maybe<&2, U32>}, Ap.Within(List.append(&2, Gc.Spot, ks, S.Space.spans(y, s)), 0n, U32.to_nat(U32.shrn(n, 1n)))))
+      Gc.And(Hp.Ex(U32, q => Pages.are(u, 1, q)), Hp.Ex(U32, n => Gc.And({W.Size(u, 1) == Some{n} : Maybe<&2, U32>}, Ap.Within(List.append(&2, Gc.Spot, ks, S.Space.spans(y, s)), 0n, U32.to_nat(U32.shrn(n, 1n))))))
 
 # HOW FAR THE FIRST LANE IS, for the progress of a turn (./lanes_went.bend): so many turns since the start of its call, or so many before it on the way back, or so many since it began to collect for a call that it then makes again.
 # last: the last step was an answer of the host, and no turn has read it yet (Unread)
