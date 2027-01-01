@@ -29,6 +29,7 @@ import ./lanes_rest_told.bend as Td
 import ./lanes_rest_view.bend as V
 import ./lanes_rest_word.bend as Wo
 import ./lanes_still_loaded.bend as Ld
+import ./lanes_run_sizes.bend as Ra
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -226,3 +227,18 @@ def fit(+t: S.Task, +xs: List<&2, S.Task>, +w: S.Task, +ys: List<&2, S.Task>, +s
       a
     case Inr{Tuple{+v, e}}:
       two.not(N.Goes(u), t, w, xs, ys, ss, ck, Ss.Call.done{v}, e)
+
+# The sizes, the program and the turns
+# ------------------------------------
+
+def count(l: Nat, +g: N.Prog, +cs: S.Cells, +rs: Re.Recs(), +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, h: Wrote(l, g, cs, rs, ks, u, w)) -> Raw(u, w, 2):
+  match l h:
+    case 0n Tuple{Tuple{_, +ro}, Tuple{_, +t}}:
+      Qh.word(N.Prog.two(g), ks, u, w, 2, {==}, {==}, t)
+    case 1n+(+i) Tuple{Tuple{_, +ro}, Tuple{+k, _}}:
+      far.raw(i, g, cs, rs, u, w, 2n, {==}, ro, k)
+
+def sized(+l: Nat, +g: N.Prog, +cs: S.Cells, +rs: Re.Recs(), +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +h: Wrote(l, g, cs, rs, ks, u, w)) -> Ra.Kept(True{}, u, w):
+  +zs = Re.Zones(g, l, cs, rs, Qz.Links(), Nil{})
+  +kp = {keep(l, g, cs, rs, ks, u, w, h) : Sa.Keeps(zs, u, w)}
+  ((Rr.size.keeps(zs, u, w, 0, kp, {==}), (Rr.size.keeps(zs, u, w, 1, kp, {==}), (Rr.size.keeps(zs, u, w, 2, kp, {==}), Rr.size.keeps(zs, u, w, 3, kp, {==})))), (V.program(g, l, rs, Qz.Links(), Nil{}, cs, u, w, kp), count(l, g, cs, rs, ks, u, w, h)))
