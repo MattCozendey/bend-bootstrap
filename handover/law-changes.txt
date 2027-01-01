@@ -1562,3 +1562,10 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
          Frame of lanes_behind_stays.bend: each word that the turn writes in its frames is from 66 on (was: from 64 on).
          By reading both are so: 64 and 65 are the word 0 of the frame 0, which says where its return goes, and no turn gives a value there.
     Also  More.law of lanes_inside_more.bend (open) says more, as Is.Named of lanes_inside_slice.bend and lanes_told_slice.bend have the eleven words too.
+ R16 Begins and Returns of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Ways.law, Ways.hops.law and Ways.order.law (inner, OPEN; proofs only; number 32 of handover/worker/round.txt): THE OLD TEXT LEFT THE MODULE OF MANY LANES OUT.
+    old  Begins: Ls.Stands(ev, st, v).                 Returns: H.SI(I.Env.at(ev, f), H.Low(), bank, us, st, v)
+    new  Begins: Ls.Stands(ev, st, One(v)).            Returns: H.SI(I.Env.at(ev, f), H.Low(), bank, us, st, One(v)).     One(v) = Sv.Spirv.with_control(v, 1, 0)
+    Why  both ask that the word 1 of control is 0, and it is 1 in the module of many lanes (T14). So no lane of that module was at a start. Every other clause keeps v.
+         A way asks less at its start, and says less at its end: what Native knows of the lane holds with 0 in that word. Nothing says at an end what the word is, and no turn writes it.
+    Also Clean of lanes_hops_begin.bend (what the walk keeps) does not say the word 1. Ready of lanes_link.bend says Stood: Stands without that word, and it does not ask for it. More of lanes_turns_whole.bend loses its clause on the word.
+    Shown  LEMMA stands of lanes_one_holds.bend: Stood for v gives Stands for One(v).
