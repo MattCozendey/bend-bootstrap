@@ -65,7 +65,7 @@ def until(+j: Nat, +i: Nat, +c: Md.Cfg, +most: U32, h: Until(j, i, Mk.Step(c, mo
     case Inr{Tuple{l, o}}:
       Inr{(l, o)}
 
-def turn(+gr: Bool, +g2: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +me: F.Meets(two, most, waits, c, d, v), +tb: F.Turn.both(two, most, c, d, v, d1, u), +st: Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), +fi: Off(gr && Mk.At(v, F.Cpu.pc(d))),
+def turn(+gr: Bool, +g2: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +me: F.Meets(two, most, waits, c, d, v), +tb: F.Turn.both(two, most, c, d, v, d1, u), +hd: F.Heeds(waits, c), +st: Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), +fi: Off(gr && Mk.At(v, F.Cpu.pc(d))),
   t: Fw.Tail(g2, two, most, i, False{}, Mk.Step(c, most), d1, u)) -> Fw.Tail(gr, two, most, 1n+i, waits, c, d, v):
   (+bs, t1) = t
   (+j, t2) = t1
@@ -77,7 +77,7 @@ def turn(+gr: Bool, +g2: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c:
   (+qt, _) = a1
   (+p, t7) = t6
   (+h, e) = t7
-  (Con{F.Side.turn{}, bs}, (1n+j, (b, (d3, (u3, ((Equal.cong(Nat, Nat, x => 1n+x, F.Model.steps(bs), j, ss), (qt, fi)), ((me, (d1, (u, (tb, p)))), ((d1, (u, (gs, (st, h)))), until(j, i, c, most, e)))))))))
+  (Con{F.Side.turn{}, bs}, (1n+j, (b, (d3, (u3, ((Equal.cong(Nat, Nat, x => 1n+x, F.Model.steps(bs), j, ss), (qt, fi)), ((me, (d1, (u, ((tb, hd), p)))), ((d1, (u, (gs, (st, h)))), until(j, i, c, most, e)))))))))
 
 def bulk(+gr: Bool, +g2: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +me: F.Meets(two, most, waits, c, d, v), +bb: F.Bulk.both(two, most, c, d, v, d1, u), +st: F.Stays(v, d, d1), +fi: Yes(gr || Bool.not(Mk.Whole(v, two))),
   t: Fw.Tail(g2, two, most, i, False{}, Mk.Step(c, most), d1, u)) -> Fw.Tail(gr, two, most, 1n+i, waits, c, d, v):
@@ -105,7 +105,7 @@ def end(+gr: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c: Md.Cfg, +d:
   (+h, e) = t7
   (Con{F.Side.end{}, bs}, (1n+j, (b, (d3, (u3, ((Equal.cong(Nat, Nat, x => 1n+x, F.Model.steps(bs), j, ss), a1), ((me, (ov, p)), (h, until(j, i, c, most, e)))))))))
 
-def ask(+gr: Bool, +g2: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +me: F.Meets(two, most, waits, c, d, v), +ov: F.Over(c, 4), +v0: S.Control.is(v, 0, 4), +bp: N.Break.puts(v, w, two), +an: F.Puts(Md.Has.host(most), most, v, w), +lo: F.Lots(True{}, most, v, w),
+def ask(+gr: Bool, +g2: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +me: F.Meets(two, most, waits, c, d, v), +ov: F.Over(c, 4), +v0: S.Control.is(v, 0, 4), +bp: N.Break.puts(v, w, two), +an: F.Puts(Md.Has.host(most), most, v, w), +lo: F.Lots(True{}, most, v, w), +fd: F.Fed(most, Mk.Step(c, most), v, w),
   t: Fw.Tail(g2, two, most, i, True{}, Mk.Step(c, most), d, w)) -> Fw.Tail(gr, two, most, 1n+i, waits, c, d, v):
   (+bs, t1) = t
   (+j, t2) = t1
@@ -117,7 +117,7 @@ def ask(+gr: Bool, +g2: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c: 
   (+qt, _) = a1
   (+p, t7) = t6
   (+h, e) = t7
-  (Con{F.Side.ask{w, True{}}, bs}, (1n+j, (b, (d3, (u3, ((Equal.cong(Nat, Nat, x => 1n+x, F.Model.steps(bs), j, ss), (({==}, qt), Unit{})), ((me, ((ov, v0), ((bp, lo), p))), ((True{}, ((Inl{(v0, {==})}, an), h)), until(j, i, c, most, e)))))))))
+  (Con{F.Side.ask{w, True{}}, bs}, (1n+j, (b, (d3, (u3, ((Equal.cong(Nat, Nat, x => 1n+x, F.Model.steps(bs), j, ss), (({==}, qt), Unit{})), ((me, ((ov, v0), ((bp, (lo, fd)), p))), ((True{}, ((Inl{(v0, {==})}, an), h)), until(j, i, c, most, e)))))))))
 
 # no step more: there are as many as were asked for, or the run ends here
 def stay(+gr: Bool, +two: Nat, +most: U32, +i: Nat, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +me: F.Meets(two, most, waits, c, d, v), e: Until(0n, i, c, most)) -> Fw.Tail(gr, two, most, i, waits, c, d, v):
