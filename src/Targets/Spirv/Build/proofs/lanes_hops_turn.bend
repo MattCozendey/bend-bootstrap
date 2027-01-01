@@ -6,6 +6,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/num.bend as Nm
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
@@ -14,6 +15,11 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/tail.bend as Kn
+import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/host/awake.bend as Aw
+import ../../Machine/proofs/host/low.bend as Lo
+import ../../Machine/proofs/host/live.bend as Li
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Machine/proofs/may_memory.bend as Mz
 import ../../Machine/proofs/run.bend as R
@@ -22,7 +28,12 @@ import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/kept.bend as Kt
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/host/sure.bend as Su
+import ../../Link/proofs/frames.bend as Fr
+import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ruled_ins.bend as Iq
+import ../../Link/proofs/ruled_ins_step.bend as Isq
+import ../../Link/proofs/ruled_ins_turns.bend as Itq
+import ../../Link/proofs/rel.bend as Lr
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
@@ -30,7 +41,9 @@ import ./lanes_follow.bend as F
 import ./lanes_follow_keeps.bend as Kp
 import ./lanes_follow_turn.bend as Fu
 import ./lanes_follow_tail_turn.bend as Tt
+import ./lanes_follow_swells.bend as Sw
 import ./lanes_hops.bend as Ho
+import ./lanes_hops_sees.bend as Hs
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -155,3 +168,59 @@ def inside(+nr: Ck.Rule, +waits: Bool, +two: Nat, +us: Tr.Vs(), +m: Mm.Buffers, 
   +h: Facts(Iq.Host(nr), waits, F.Full(us, most), F.Sees(us, m, r, most), v)) -> Ho.Inside(nr, two, d, v, d1, u):
   ((_, +hp), _) = h
   (F.Full(us, most), (F.Sees(us, m, r, most), (ws, (both(Iq.Host(nr), nr, {==}, waits, two, us, m, r, most, ws, m2, d, v, d1, u, f, tz, tv, te, h), hp))))
+
+# The jump of a hop
+# -----------------
+
+def Jumps.at(how: Isq.How, +n: Lr.Nums, +two: U32, +zo: Ck.Rule, +fp: U32, c: Md.Cfg) -> Data:
+  match c:
+    case Md.Cfg.on{+us, +m, _, _}:
+      Hp.Ex(U32, pc => Gc.And(Gc.And(S.Vars.has(us, Ma.Pc(), pc), S.Vars.has(us, Ma.Fp(), fp)), Isq.How.ins(how, n, two, zo, m, pc, fp)))
+    case _:
+      Unit
+
+def live(+how: Isq.How, +n: Lr.Nums, +two: U32, +zo: Ck.Rule, +m: Mm.Buffers, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two2: U32, +acc: U32, +b: Nat, +r: Md.Rest, o: Li.Other, i: Isq.How.ins(how, n, two, zo, m, pc, fp)) -> Jumps.at(how, n, two, zo, fp, Md.Cfg.on{Li.Vars(Kn.Kept{1, left, pc, fp, alt, sp, two2, acc, m}, o), m, b, r}):
+  match o:
+    case Li.Other{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+      (pc, (({==}, {==}), i))
+
+def jumps.at(+how: Isq.How, +n: Lr.Nums, +two: U32, +zo: Ck.Rule, +c: Md.Cfg, +m: Mm.Buffers, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two2: U32, +acc: U32, +b: Nat, +r: Md.Rest, h: Aw.Up(c, m, left, pc, fp, alt, sp, two2, acc, b, r), i: Isq.How.ins(how, n, two, zo, m, pc, fp)) -> Jumps.at(how, n, two, zo, fp, c):
+  ((+o, e), _) = h
+  %Equal.sym(Md.Cfg, c, Md.Cfg.on{Li.Vars(Kn.Kept{1, left, pc, fp, alt, sp, two2, acc, m}, o), m, b, r}, e) : Jumps.at(how, n, two, zo, fp, _)
+  live(how, n, two, zo, m, left, pc, fp, alt, sp, two2, acc, b, r, o, i)
+
+def jumps.is(+how: Isq.How, +nr: Ck.Rule, +ev: I.Env, +c: Md.Cfg, h: Itq.Ins.at(how, nr, ev, c)) -> Hp.Ex(U32, fp => Jumps.at(how, I.Env.n(ev), I.Env.two(ev), nr, fp, c)):
+  (+bank, (+m, (+pc, (+left, (+b, (+r, (u, i))))))) = h
+  (U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), jumps.at(how, I.Env.n(ev), I.Env.two(ev), nr, c, m, left, pc, U32.from_nat(Fr.Fp(1n, I.Env.top(ev), bank)), U32.from_nat(Fr.Alt(1n, I.Env.top(ev), bank)), 1, I.Env.two(ev), 4294967295, b, r, u, i))
+
+def full.has(short: Bool, us: Tr.Vs(), +i: Bool, +x: U32, h: S.Vars.has(us, Bool.pick(U32, i, Ma.Pc(), Ma.Fp()), x)) -> S.Vars.has(Su.Full(short, us), Bool.pick(U32, i, Ma.Pc(), Ma.Fp()), x):
+  match short us i h:
+    case False{} _ _ h0:
+      h0
+    case True{} Nil{} _ h0:
+      h0
+    case True{} Con{_, Nil{}} True{} h0:
+      h0
+    case True{} Con{_, Nil{}} False{} h0:
+      h0
+    case True{} Con{_, Con{_, _}} True{} h0:
+      h0
+    case True{} Con{_, Con{_, _}} False{} h0:
+      h0
+
+def same(+vs: Tr.Vs(), +i: U32, +x: U32, +y: U32, a: S.Vars.has(vs, i, x), b: S.Vars.has(vs, i, y)) -> {x == y : U32}:
+  K.some.inj(U32, x, y, Equal.trans(Maybe<&2, U32>, Some{x}, Me.At(U32, vs, i, 0), Some{y}, Equal.sym(Maybe<&2, U32>, Me.At(U32, vs, i, 0), Some{x}, a), b))
+
+def comes.at(+how: Isq.How, +n: Lr.Nums, +two: Nat, +nr: Ck.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, d: S.Cpu, +bg: Lo.Big(m), +g: Hs.Moves(m, F.Sees(us, m, r, most)), f: Tr.From(two, F.Full(us, most), d), h: Hp.Ex(U32, fp => Hp.Ex(U32, pc => Gc.And(Gc.And(S.Vars.has(us, Ma.Pc(), pc), S.Vars.has(us, Ma.Fp(), fp)), Isq.How.ins(how, n, Gr.U(two), nr, m, pc, fp))))) -> Ho.Comes.at(how, nr, n, Gr.U(two), F.Sees(us, m, r, most), d):
+  match d f:
+    case S.Cpu{+pc2, +fp2, _, _, _} f0:
+      (_, ((c1, (c2, _)), _)) = f0
+      (+fp, (+pc, ((a, b), i))) = h
+      %same(F.Full(us, most), Ma.Pc(), pc, pc2, full.has(Su.Short(us, most), us, True{}, pc, a), c1) : Isq.How.ins(how, n, Gr.U(two), nr, F.Sees(us, m, r, most), _, fp2)
+      %same(F.Full(us, most), Ma.Fp(), fp, fp2, full.has(Su.Short(us, most), us, False{}, fp, b), c2) : Isq.How.ins(how, n, Gr.U(two), nr, F.Sees(us, m, r, most), pc, _)
+      Hs.how(how, n, Gr.U(two), nr, F.Full(us, most), m, r, most, pc, fp, bg, g, i)
+
+def jump(+how: Isq.How, +nr: Ck.Rule, +ev: I.Env, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +f: Gc.And(Tr.From(Nat.double(I.Env.top(ev)), F.Full(us, most), d), S.Vars.cpu(ws, d1)), +tz: N.Turned(Nat.double(I.Env.top(ev)), F.Full(us, most), F.Sees(us, m, r, most), ws, m2), +tv: N.Turned(Nat.double(I.Env.top(ev)), F.Full(us, most), v, ws, u),
+  +te: {F.Turn.touches(F.Full(us, most), v) == F.Turn.touches(F.Full(us, most), F.Sees(us, m, r, most)) : T.Touches()}, +h: Facts(Iq.Hop(nr), waits, F.Full(us, most), F.Sees(us, m, r, most), v), +bg: Lo.Big(m), +g: Hs.Moves(m, F.Sees(us, m, r, most)), i: Itq.Ins.at(how, nr, ev, Md.Cfg.on{us, m, b, r})) -> Ho.Jump(how, nr, I.Env.n(ev), Nat.double(I.Env.top(ev)), d, v, d1, u):
+  (f0, _) = f
+  (F.Full(us, most), (F.Sees(us, m, r, most), (ws, (both(Iq.Hop(nr), nr, {==}, waits, Nat.double(I.Env.top(ev)), us, m, r, most, ws, m2, d, v, d1, u, f, tz, tv, te, h), comes.at(how, I.Env.n(ev), Nat.double(I.Env.top(ev)), nr, us, m, r, most, d, bg, g, f0, (%Nm.u32.from(Nat.double(I.Env.top(ev))) : Hp.Ex(U32, fp => Jumps.at(how, I.Env.n(ev), _, nr, fp, Md.Cfg.on{us, m, b, r})); jumps.is(how, nr, ev, Md.Cfg.on{us, m, b, r}, i)))))))
