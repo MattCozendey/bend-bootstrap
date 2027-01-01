@@ -43,12 +43,12 @@ def Yes(b: Bool) -> Data:
 def Es() -> Data:
   List<&2, S.Entry>
 
-# the links that change
+# the links that change. The last ones: whether the entries are given away, which the pass writes when others take them
 def Links() -> List<&2, U32>:
-  [87, 104, 105, 17, 88]
+  [87, 104, 105, 17, 88, 65, 67, 69, 71, 73, 75, 77, 79]
 
 def fine() -> Re.Links.fine(Links()):
-  (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))
+  (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), (({==}, {==}), Unit{})))))))))))))
 
 def Zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +id: Nat, +es: Es(), +b: U32, +w: Mm.Buffers) -> Zo.Zones():
   Re.Zones(g, l, cs, Qr.Recs(id, es, b, w), Links(), Nil{})
