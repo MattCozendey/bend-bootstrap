@@ -3552,15 +3552,14 @@ def with.prog.ok.of(A: Type, +bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>,
   k: Li.Le(8n, Lk.Bodies.top(bs, 8n)) ->
     Pk.BodiesLocalsLe(bs, Lk.Bodies.top(bs, 8n)) ->
     {N.fits(24n, Lk.Bodies.top(bs, 8n)) == True{} : Bool} ->
-    {Lk.Bodies.lack(all_bs, Lk.Places.of(all_bs, 5, Nm.Trie.empty{})) == False{} : Bool} ->
     {Lk.Labels.fit(Lk.Labels.of(all_bs, Lk.Labels.new())) == True{} : Bool} ->
     Ln.DistinctKeys(all_bs) ->
     {code == Bt.EntryCode(U32.mul(2, U32.from_nat(Lk.Bodies.top(bs, 8n))),
       Lk.Bodies.link(all_bs,
         Lk.Places.of(all_bs, 5, Nm.Trie.empty{}),
         Lk.Labels.trie(Lk.Labels.of(all_bs, Lk.Labels.new())))) : List<&2, U32>} -> A) -> A:
-  (ht8, (hlocs, (ht24, (_, (hlack, (hlfit, (hdist, (ecode, _)))))))) = hpok
-  k(ht8)(hlocs)(ht24)(hlack)(hlfit)(hdist)(ecode)
+  (ht8, (hlocs, (ht24, (_, (hlfit, (hdist, (ecode, _))))))) = hpok
+  k(ht8)(hlocs)(ht24)(hlfit)(hdist)(ecode)
 
 def with.prog.ok.closed(A: Type, +bs: List<&2, Cd.Body>, +most_c: U32, +code: List<&2, U32>,
   h: Pk.ProgOkClosed(bs, most_c, code),
@@ -3591,13 +3590,6 @@ def with.place(A: Type, +n: Re.Nums, +fn: Nt.Fn,
   k: @+at: U32 -> Re.Place.at(n, fn, at) -> A) -> A:
   (+at, hpl) = h
   k(at)(hpl)
-
-def with.bodies.lack(A: Type, b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +lt: Nm.Trie<U32>,
-  h: Ln.BodiesPlaces(Con{b1, Con{b2, bs}}, Re.Nums{ps, lt}),
-  k: Ln.BodiesPlaces(bs, Re.Nums{ps, lt}) -> A) -> A:
-  match b1 b2 h:
-    case Cd.Body{_, _, _, _} Cd.Body{_, _, _, _} Tuple{_, Tuple{_, hbs}}:
-      k(hbs)
 
 def with.labels.prog(A: Type, b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>,
   h: K.P2(Ln.LabelsOk(Lk.Labels.trie(Lk.Labels.of(Con{b1, Con{b2, bs}}, Lk.Labels.new())), Ln.Labels.n(Lk.Labels.of(Con{b1, Con{b2, bs}}, Lk.Labels.new()))),
@@ -3742,7 +3734,6 @@ def compiled.prog.inner(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word
   +ht8: Li.Le(8n, top),
   hlocs: Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), top),
   +ht24: {N.fits(24n, top) == True{} : Bool},
-  hlack: {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps) == False{} : Bool},
   hlfit: {Lk.Labels.fit(ls) == True{} : Bool},
   +hdist: Ln.DistinctKeys(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}})) ->
   CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked):
@@ -3779,16 +3770,13 @@ def compiled.prog.inner(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word
                           fun.find.mem(Program.funs(c_src), Nt.Fn.rt{Rt.Rt.run()}, Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, body_run}, hfind_run)),
                         hbin_bs)),
                     +at_run => hpl_run =>
-                      with.bodies.lack(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src), ps, Lk.Labels.trie(ls),
-                        Ln.bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps, Lk.Labels.trie(ls), hlack),
-                        hbp_bs =>
                           labels.prog.free(CompiledProgOf(c_src, ds, w, regs, top, ps, ls, linked), b_boot, b_turn, Ls.Source.bodies(c_src),
                             U32.mul(2, U32.from_nat(top)), ps, ls, linked, els, elinked, hlim, hlfit,
                             hlok => hbl_bs =>
                               (at_turn, (at_alloc, (at_run, (body_alloc, (body_run,
                                 (ew, (hlim, (ht8, (ht24, (hpl_turn, (hpl_alloc, (hpl_run, (hfind_alloc, (hfind_run,
-                                  ((valid, (ht8, (ht24, (hlocs, (hbp_bs, (hlok, (hbl_bs, (distinct.drop2(b_boot, b_turn, Ls.Source.bodies(c_src), hdist), hbin_bs)))))))),
-                                   Tu.turn.out.block(Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), at_turn, hcd_turn)))))))))))))))))))))))
+                                  ((valid, (ht8, (ht24, (hlocs, (Ln.bodies.places(Ls.Source.bodies(c_src), Re.Nums{ps, Lk.Labels.trie(ls)}), (hlok, (hbl_bs, (distinct.drop2(b_boot, b_turn, Ls.Source.bodies(c_src), hdist), hbin_bs)))))))),
+                                   Tu.turn.out.block(Re.Nums{ps, Lk.Labels.trie(ls)}, Sv.Spirv.first(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked)), at_turn, hcd_turn))))))))))))))))))))))
 
 def compiled.prog.mk(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
   +regs: List<&2, Nt.Wd>, +top: Nat, +b_boot: Cd.Body, +b_turn: Cd.Body,
@@ -3807,7 +3795,6 @@ def compiled.prog.mk(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n
   +ht8: Li.Le(8n, top),
   hlocs: Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), top),
   +ht24: {N.fits(24n, top) == True{} : Bool},
-  hlack: {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, ps) == False{} : Bool},
   hlfit: {Lk.Labels.fit(ls) == True{} : Bool},
   +hdist: Ln.DistinctKeys(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}})) ->
   CompiledProg(c_src, ds, w):
@@ -3823,7 +3810,7 @@ def compiled.prog.mk(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n
         bodies.len.at(regs, top, c_src)),
        (%ecode : {w == Ls.Code.bytes(Ma.Machine.words(), _) : List<&2, Word(8n)>}; ew0),
        (%ecode : Dp.CodeFits(_); hlim0),
-       ht8, hlocs, ht24, hlack, hlfit, hdist)))))))))
+       ht8, hlocs, ht24, hlfit, hdist)))))))))
 
 def compiled.prog.nums(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>,
   +regs: List<&2, Nt.Wd>, +top: Nat, +b_boot: Cd.Body, +b_turn: Cd.Body,
@@ -3844,7 +3831,6 @@ def compiled.prog.nums(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(
   +ht8: Li.Le(8n, top),
   hlocs: Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), top),
   +ht24: {N.fits(24n, top) == True{} : Bool},
-  hlack0: {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{})) == False{} : Bool},
   hlfit0: {Lk.Labels.fit(Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new())) == True{} : Bool},
   +hdist: Ln.DistinctKeys(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}})) ->
   CompiledProg(c_src, ds, w):
@@ -3858,8 +3844,6 @@ def compiled.prog.nums(+c_src: Rp.Source, +ds: List<&2, Nat>, +w: List<&2, Word(
          Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}), Lk.Labels.trie(_))) : List<&2, U32>};
      ecode0),
     ht8, hlocs, ht24,
-    (%Equal.sym(Nm.Trie<U32>, ps, Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}), eps) :
-       {Lk.Bodies.lack(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, _) == False{} : Bool}; hlack0),
     (%Equal.sym(Lk.Labels, ls, Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new()), els) :
        {Lk.Labels.fit(_) == True{} : Bool}; hlfit0),
     hdist)
@@ -3876,7 +3860,7 @@ def compiled.prog.bodies(+c_src: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w
   hpok: Pk.ProgOkOf(Ls.Source.bodies(c_src), Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, most_c, lim, code)) ->
   CompiledProg(c_src, ds, w):
   with.prog.ok.of(CompiledProg(c_src, ds, w), Ls.Source.bodies(c_src), Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, most_c, lim, code, hpok,
-    ht8 => hlocs => ht24 => hlack0 => hlfit0 => hdist => ecode0 =>
+    ht8 => hlocs => ht24 => hlfit0 => hdist => ecode0 =>
       compiled.prog.nums(c_src, ds, w, regs, top, b_boot, b_turn,
         Lk.Places.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, 5, Nm.Trie.empty{}),
         Lk.Labels.of(Con{b_boot, Con{b_turn, Ls.Source.bodies(c_src)}}, Lk.Labels.new()),
@@ -3889,7 +3873,7 @@ def compiled.prog.bodies(+c_src: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w
         (%Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n), etop) : Li.Le(8n, _); ht8),
         (%Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n), etop) : Pk.BodiesLocalsLe(Ls.Source.bodies(c_src), _); hlocs),
         (%Equal.sym(Nat, top, Lk.Bodies.top(Ls.Source.bodies(c_src), 8n), etop) : {N.fits(24n, _) == True{} : Bool}; ht24),
-        hlack0, hlfit0, hdist))
+        hlfit0, hdist))
 
 def compiled.prog.top(+c_src: Rp.Source, +ds: List<&2, Nat>, +most_c: U32, +w: List<&2, Word(8n)>,
   +regs: List<&2, Nt.Wd>, +lim: U32, +code: List<&2, U32>, +top: Nat,

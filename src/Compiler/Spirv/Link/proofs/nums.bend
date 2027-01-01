@@ -75,20 +75,6 @@ def not.f(a: Bool, h: {a == False{} : Bool}) -> {Bool.not(a) == True{} : Bool}:
   %Equal.sym(Bool, a, False{}, h) : {Bool.not(_) == True{} : Bool}
   {==}
 
-def or.f.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def or.f.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == False{} : Bool}, h)
-    case False{}:
-      h
-
 def or.true.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
   match a:
     case True{}:
@@ -1527,38 +1513,22 @@ def BodiesPlaces(bs: List<&2, Cd.Body>, +n: Re.Nums) -> Data:
     case Con{Cd.Body{_, _, _, ws}, rest}:
       K.P2(WordsPlaces(ws, n), BodiesPlaces(rest, n))
 
-def is_none.some(m: Maybe<&2, U32>, h: {Maybe.is_none(&2, U32, m) == False{} : Bool}) ->
-  Sigma<&2, &2, U32, x => {m == Some{x} : Maybe<&2, U32>}>:
-  match m h:
-    case None{} hf:
-      K.ft(Sigma<&2, &2, U32, x => {None{} == Some{x} : Maybe<&2, U32>}>, hf)
-    case Some{x} _:
-      (x, {==})
-
-# LAW: Words.lack == False implies every Word32.fn in ws has a Re.Place
-def words.lack(ws: List<&2, Cd.Word32>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>,
-  +h: {Lk.Words.lack(ws, ps) == False{} : Bool}) -> WordsPlaces(ws, Re.Nums{ps, ls}):
-  match ws h:
-    case Nil{} _:
+def words.places(ws: List<&2, Cd.Word32>, +n: Re.Nums) -> WordsPlaces(ws, n):
+  match ws:
+    case Nil{}:
       Unit{}
-    case Con{Cd.Word32.fn{+f}, +rest} hl:
-      +h1 = or.f.l(Maybe.is_none(&2, U32, Nm.Trie.get(U32, Lk.Fn.key(f), ps)), Lk.Words.lack(rest, ps), hl)
-      +h2 = or.f.r(Maybe.is_none(&2, U32, Nm.Trie.get(U32, Lk.Fn.key(f), ps)), Lk.Words.lack(rest, ps), hl)
-      (is_none.some(Nm.Trie.get(U32, Lk.Fn.key(f), ps), h1), words.lack(rest, ps, ls, h2))
-    case Con{Cd.Word32.k{_}, +rest} hl:
-      words.lack(rest, ps, ls, hl)
-    case Con{Cd.Word32.label{_}, +rest} hl:
-      words.lack(rest, ps, ls, hl)
-    case Con{Cd.Word32.high{_, _}, +rest} hl:
-      words.lack(rest, ps, ls, hl)
+    case Con{Cd.Word32.fn{_}, rest}:
+      (Unit{}, words.places(rest, n))
+    case Con{Cd.Word32.k{_}, rest}:
+      words.places(rest, n)
+    case Con{Cd.Word32.label{_}, rest}:
+      words.places(rest, n)
+    case Con{Cd.Word32.high{_, _}, rest}:
+      words.places(rest, n)
 
-# LAW: Bodies.lack == False implies every Word32.fn in bs has a Re.Place
-def bodies.lack(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>,
-  +h: {Lk.Bodies.lack(bs, ps) == False{} : Bool}) -> BodiesPlaces(bs, Re.Nums{ps, ls}):
-  match bs h:
-    case Nil{} _:
+def bodies.places(bs: List<&2, Cd.Body>, +n: Re.Nums) -> BodiesPlaces(bs, n):
+  match bs:
+    case Nil{}:
       Unit{}
-    case Con{Cd.Body{_, _, _, +ws}, +rest} hl:
-      +h1 = or.f.l(Lk.Words.lack(ws, ps), Lk.Bodies.lack(rest, ps), hl)
-      +h2 = or.f.r(Lk.Words.lack(ws, ps), Lk.Bodies.lack(rest, ps), hl)
-      (words.lack(ws, ps, ls, h1), bodies.lack(rest, ps, ls, h2))
+    case Con{Cd.Body{_, _, _, ws}, rest}:
+      (words.places(ws, n), bodies.places(rest, n))

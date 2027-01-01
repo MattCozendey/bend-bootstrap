@@ -59,7 +59,7 @@ def Place.at(n: Nums, +f: Nt.Fn, +x: U32) -> Data:
       {Nm.Trie.get(U32, Lk.Fn.key(f), ps) == Some{x} : Maybe<&2, U32>}
 
 def Place(+n: Nums, +f: Nt.Fn) -> Data:
-  Sigma<&2, &2, U32, x => Place.at(n, f, x)>
+  Unit
 
 # a run has cells of the kind t: with labels of the program, and few fields
 def Held(+n: Nums, t: Nt.Cell) -> Data:

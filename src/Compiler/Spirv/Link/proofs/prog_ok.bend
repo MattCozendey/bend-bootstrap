@@ -328,54 +328,23 @@ def maybe.bind.some(-A: Data, -B: Data, x: Maybe<&2, A>, -f: A -> Maybe<&2, B>, 
     case Some{a} h0:
       (a, ({==}, h0))
 
-def and3.split(a: Bool, b: Bool, c: Bool, h: {a && b && c == True{} : Bool}) ->
-  K.P2({a == True{} : Bool}, K.P2({b == True{} : Bool}, {c == True{} : Bool})):
-  match a b c h:
-    case True{} True{} True{} _:
-      ({==}, ({==}, {==}))
-    case False{} _ _ hf:
-      K.ff(K.P2({False{} == True{} : Bool}, K.P2({b == True{} : Bool}, {c == True{} : Bool})), hf)
-    case True{} False{} _ hf:
-      K.ff(K.P2({True{} == True{} : Bool}, K.P2({False{} == True{} : Bool}, {c == True{} : Bool})), hf)
-    case True{} True{} False{} hf:
-      K.ff(K.P2({True{} == True{} : Bool}, K.P2({True{} == True{} : Bool}, {False{} == True{} : Bool})), hf)
-
-def not.t.f(a: Bool, h: {Bool.not(a) == True{} : Bool}) -> {a == False{} : Bool}:
-  match a h:
-    case False{} _:
-      {==}
-    case True{} hf:
-      K.ff({True{} == False{} : Bool}, hf)
-
 def BodiesCodeOk(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>) -> Data:
   +ps = Lk.Places.of(bs, 5, Nm.Trie.empty{})
   +ls = Lk.Labels.of(bs, Lk.Labels.new())
-  K.P2({Lk.Bodies.lack(bs, ps) == False{} : Bool},
-    K.P2({Lk.Labels.fit(ls) == True{} : Bool},
-      K.P2(Nu.DistinctKeys(bs),
-        {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, Lk.Labels.trie(ls))}}}}} : List<&2, U32>})))
-
-def bodies.code.ok.split(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
-  hsp: K.P2({Bool.not(Lk.Bodies.lack(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{}))) == True{} : Bool},
-         K.P2({Lk.Labels.fit(Lk.Labels.of(bs, Lk.Labels.new())) == True{} : Bool},
-              {Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool})),
-  ecode: {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{}), Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new())))}}}}} : List<&2, U32>}) ->
-  BodiesCodeOk(bs, n, code):
-  (hnlack, (hlfit, hdist)) = hsp
-  (not.t.f(Lk.Bodies.lack(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{})), hnlack), (hlfit, (places.distinct.to.keys(bs, hdist), ecode)))
+  K.P2({Lk.Labels.fit(ls) == True{} : Bool},
+    K.P2(Nu.DistinctKeys(bs),
+      {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, Lk.Labels.trie(ls))}}}}} : List<&2, U32>}))
 
 def bodies.code.ok.of(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
-  r: K.P2({Bool.not(Lk.Bodies.lack(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{}))) && Lk.Labels.fit(Lk.Labels.of(bs, Lk.Labels.new())) && Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool},
+  r: K.P2({Lk.Labels.fit(Lk.Labels.of(bs, Lk.Labels.new())) && Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool},
        {code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, Lk.Places.of(bs, 5, Nm.Trie.empty{}), Lk.Labels.trie(Lk.Labels.of(bs, Lk.Labels.new())))}}}}} : List<&2, U32>})) ->
   BodiesCodeOk(bs, n, code):
-  (hcond, ecode) = r
-  +ps = Lk.Places.of(bs, 5, Nm.Trie.empty{})
+  (+hcond, ecode) = r
   +ls = Lk.Labels.of(bs, Lk.Labels.new())
-  bodies.code.ok.split(bs, n, code,
-    and3.split(Bool.not(Lk.Bodies.lack(bs, ps)), Lk.Labels.fit(ls), Lk.Places.distinct(bs, Nm.Trie.empty{}), hcond),
-    ecode)
+  +d = Lk.Places.distinct(bs, Nm.Trie.empty{})
+  (K.and.l(Lk.Labels.fit(ls), d, hcond), (places.distinct.to.keys(bs, K.and.r(Lk.Labels.fit(ls), d, hcond)), ecode))
 
-# LAW: Bodies.code(bs, n) == Some{code} yields Bodies.lack == False, Labels.fit == True, DistinctKeys, and exact code words
+# LAW: Bodies.code(bs, n) == Some{code} yields Labels.fit == True, DistinctKeys, and exact code words
 def bodies.code.ok(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
   h: {Lk.Bodies.code(bs, n) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   BodiesCodeOk(bs, n, code):
@@ -383,7 +352,7 @@ def bodies.code.ok(+bs: List<&2, Cd.Body>, +n: U32, +code: List<&2, U32>,
   +ls = Lk.Labels.of(bs, Lk.Labels.new())
   bodies.code.ok.of(bs, n, code,
     pick.some.none(List<&2, U32>,
-      Bool.not(Lk.Bodies.lack(bs, ps)) && Lk.Labels.fit(ls) && Lk.Places.distinct(bs, Nm.Trie.empty{}),
+      Lk.Labels.fit(ls) && Lk.Places.distinct(bs, Nm.Trie.empty{}),
       Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Lk.Bodies.link(bs, ps, Lk.Labels.trie(ls))}}}}},
       code, h))
 
@@ -396,11 +365,10 @@ def ProgOkOf(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +li
     K.P2(BodiesLocalsLe(bs, top),
       K.P2({N.fits(24n, top) == True{} : Bool},
         K.P2(L.Le(top, U32.to_nat(most)),
-          K.P2({Lk.Bodies.lack(all_bs, ps) == False{} : Bool},
             K.P2({Lk.Labels.fit(ls) == True{} : Bool},
               K.P2(Nu.DistinctKeys(all_bs),
                 K.P2({code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))}}}}} : List<&2, U32>},
-                  {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool}))))))))
+                  {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool})))))))
 
 # Full unpacked certificate for Program.code.with(regs, bs, most, lim) == Some{code}
 def ProgOk(regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>) -> Data:
@@ -413,7 +381,7 @@ def program.code.fit.split(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +
   hbc: BodiesCodeOk(all_bs, U32.from_nat(Lk.Bodies.top(bs, 8n)), ws)) ->
   ProgOkOf(bs, all_bs, most, lim, code):
   (hlen, +ecw) = hf
-  (hlack, (hlfit, (hdist, ews))) = hbc
+  (hlfit, (hdist, ews)) = hbc
   +top = Lk.Bodies.top(bs, 8n)
   +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
   +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
@@ -425,7 +393,7 @@ def program.code.fit.split(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +
     (bodies.top.locals(bs, 8n),
       (top.fits24(top, most, hle_cap),
         (K.le.trans(top, U32.to_nat(Cap(most)), U32.to_nat(most), hle_cap, cap.le.most(most)),
-          (hlack, (hlfit, (hdist, (ecode, hlen_c))))))))
+          (hlfit, (hdist, (ecode, hlen_c)))))))
 
 def program.code.fit.of(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>,
   +hle_cap: L.Le(Lk.Bodies.top(bs, 8n), U32.to_nat(Cap(most))),

@@ -2238,9 +2238,3 @@ def rt.ok.status.ast(+y: Rt.Layout) -> {FunsAstRtOk(128n, Rt.Runtime.funs.of(y))
 
 def rt.ok.status(+y: Rt.Layout) -> {FunsRtOkAt(128n, Rt.Runtime.funs.of(y)) == True{} : Bool}:
   funs.rt_ok.from(128n, Rt.Runtime.funs.of(y), rt.ok.status.ast(y))
-
-def rt.ok.full.ast(+y: Rt.Layout) -> {FunsAstRtOk(129n, Rt.Runtime.funs.of(y)) == True{} : Bool}:
-  {==}
-
-def rt.ok.full(+y: Rt.Layout) -> {FunsRtOkAt(129n, Rt.Runtime.funs.of(y)) == True{} : Bool}:
-  funs.rt_ok.from(129n, Rt.Runtime.funs.of(y), rt.ok.full.ast(y))

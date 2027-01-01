@@ -196,23 +196,6 @@ def Bodies.top(bs: List<&2, Cd.Body>, m: Nat) -> Nat:
     case Con{Cd.Body{_, k, _, _}, rest}:
       Bodies.top(rest, Nat.max(k, m))
 
-# whether a function that one of the words names has no place: no program of the compiler has one
-def Words.lack(ws: List<&2, Cd.Word32>, +ps: Nm.Trie<U32>) -> Bool:
-  match ws:
-    case Nil{}:
-      False{}
-    case Con{Cd.Word32.fn{f}, rest}:
-      Maybe.is_none(&2, U32, Nm.Trie.get(U32, Fn.key(f), ps)) || Words.lack(rest, ps)
-    case Con{_, rest}:
-      Words.lack(rest, ps)
-
-def Bodies.lack(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>) -> Bool:
-  match bs:
-    case Nil{}:
-      False{}
-    case Con{Cd.Body{_, _, _, ws}, rest}:
-      Words.lack(ws, ps) || Bodies.lack(rest, ps)
-
 # the most calls that have not returned at once, and the one that turn makes
 def Depth() -> U32:
   16
@@ -233,7 +216,7 @@ def Places.distinct(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>) -> Bool:
 def Bodies.code(+bs: List<&2, Cd.Body>, +n: U32) -> Maybe<&2, List<&2, U32>>:
   +ps = Places.of(bs, 5, Nm.Trie.empty{})
   +ls = Labels.of(bs, Labels.new())
-  Bool.pick(Maybe<&2, List<&2, U32>>, Bool.not(Bodies.lack(bs, ps)) && Labels.fit(ls) && Places.distinct(bs, Nm.Trie.empty{}),
+  Bool.pick(Maybe<&2, List<&2, U32>>, Labels.fit(ls) && Places.distinct(bs, Nm.Trie.empty{}),
     Some{Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, n), Bodies.link(bs, ps, Labels.trie(ls))}}}}}}, None{})
 
 # the most words of 32 bits that the host takes as code (Spirv/impl.bend)

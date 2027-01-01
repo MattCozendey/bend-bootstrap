@@ -49,7 +49,6 @@ import ../../Link/spec.bend as Ls
 import ./status.bend as St
 import ./walk_ends.bend as We
 import ./rt_labs.bend as Rl
-import ./walk_prog.bend as Wp
 
 # Labels invariant via missing-key potential
 # ------------------------------------------
@@ -379,7 +378,7 @@ def labels.of.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +ls: Lk.Labels)
     case Con{Cd.Body{_, _, _, +ws}, +rest}:
       labels.of.app(rest, ys, Lk.Labels.words(ws, ls))
 
-# SPIR-V Code preserves label membership (Sp.Ins.only -> Body.only)
+# SPIR-V Code preserves label membership (Ins.only -> Body.only)
 # -----------------------------------------------------------------
 
 def Ref.only(r: Cd.Ref, +xs: N.Keys()) -> Data:
@@ -497,76 +496,6 @@ def out.body.only(o: Cd.Out, +f: Nt.Fn, +k: Nat, -xs: N.Keys(), h: Out.only(o, x
 
 # Native -> SPIR-V Out label preservation
 # ---------------------------------------
-
-def Sp.Test.only(o: Nt.Test, +xs: N.Keys()) -> Data:
-  match o:
-    case Nt.Test.ctor{+k}:
-      N.In(xs, k)
-    case Nt.Test.exact{+k, _}:
-      N.In(xs, k)
-    case Nt.Test.lab{+k}:
-      N.In(xs, k)
-    case _:
-      Unit
-
-def Sp.Exp.only(e: Nt.Exp, +xs: N.Keys()) -> Data:
-  match e:
-    case Nt.Exp.imm{w}:
-      E.Wd.only(w, xs)
-    case Nt.Exp.load{x, _}:
-      Sp.Exp.only(x, xs)
-    case Nt.Exp.field{_, x, _}:
-      Sp.Exp.only(x, xs)
-    case Nt.Exp.byte{x, y}:
-      K.P2(Sp.Exp.only(x, xs), Sp.Exp.only(y, xs))
-    case Nt.Exp.op{_, x, y}:
-      K.P2(Sp.Exp.only(x, xs), Sp.Exp.only(y, xs))
-    case Nt.Exp.if{o, x, y, a, b}:
-      K.P2(Sp.Test.only(o, xs), K.P2(Sp.Exp.only(x, xs), K.P2(Sp.Exp.only(y, xs), K.P2(Sp.Exp.only(a, xs), Sp.Exp.only(b, xs)))))
-    case _:
-      Unit
-
-def Sp.Exps.only(es: List<&2, Nt.Exp>, +xs: N.Keys()) -> Data:
-  match es:
-    case Nil{}:
-      Unit
-    case Con{e, rest}:
-      K.P2(Sp.Exp.only(e, xs), Sp.Exps.only(rest, xs))
-
-def Sp.Ins.only(c: Nt.Ins, +xs: N.Keys()) -> Data:
-  match c:
-    case Nt.Ins.let{e, d}:
-      K.P2(Sp.Exp.only(e, xs), Sp.Ins.only(d, xs))
-    case Nt.Ins.if{o, x, y, h, m}:
-      K.P2(Sp.Test.only(o, xs), K.P2(Sp.Exp.only(x, xs), K.P2(Sp.Exp.only(y, xs), K.P2(Sp.Ins.only(h, xs), Sp.Ins.only(m, xs)))))
-    case Nt.Ins.cell{t, es, d}:
-      K.P2(E.Cell.only(t, xs), K.P2(Sp.Exps.only(es, xs), Sp.Ins.only(d, xs)))
-    case Nt.Ins.call{_, es, d}:
-      K.P2(Sp.Exps.only(es, xs), Sp.Ins.only(d, xs))
-    case Nt.Ins.fix{o, x, y, a, _, es, d}:
-      K.P2(Sp.Test.only(o, xs), K.P2(Sp.Exp.only(x, xs), K.P2(Sp.Exp.only(y, xs), K.P2(Sp.Exp.only(a, xs), K.P2(Sp.Exps.only(es, xs), Sp.Ins.only(d, xs))))))
-    case Nt.Ins.jump{_, es}:
-      Sp.Exps.only(es, xs)
-    case Nt.Ins.goto{e, es}:
-      K.P2(Sp.Exp.only(e, xs), Sp.Exps.only(es, xs))
-    case Nt.Ins.ret{e}:
-      Sp.Exp.only(e, xs)
-    case Nt.Ins.trap{}:
-      Unit
-    case Nt.Ins.store{a, _, e, d}:
-      K.P2(Sp.Exp.only(a, xs), K.P2(Sp.Exp.only(e, xs), Sp.Ins.only(d, xs)))
-    case Nt.Ins.set{_, e, d}:
-      K.P2(Sp.Exp.only(e, xs), Sp.Ins.only(d, xs))
-    case Nt.Ins.put{a, x, e, d}:
-      K.P2(Sp.Exp.only(a, xs), K.P2(Sp.Exp.only(x, xs), K.P2(Sp.Exp.only(e, xs), Sp.Ins.only(d, xs))))
-    case Nt.Ins.grow{e, d}:
-      K.P2(Sp.Exp.only(e, xs), Sp.Ins.only(d, xs))
-    case Nt.Ins.flat_get{e, d}:
-      K.P2(Sp.Exp.only(e, xs), Sp.Ins.only(d, xs))
-    case Nt.Ins.flat_set{a, e, d}:
-      K.P2(Sp.Exp.only(a, xs), K.P2(Sp.Exp.only(e, xs), Sp.Ins.only(d, xs)))
-    case Nt.Ins.flat_grow{e, d}:
-      K.P2(Sp.Exp.only(e, xs), Sp.Ins.only(d, xs))
 
 def ptr.high.only(t: Nt.Cell, +d: Bool, +u: Bool, -xs: N.Keys(), h: E.Cell.only(t, xs)) -> W32.only(Cd.Ptr.high(t, d, u), xs):
   match t h:
@@ -758,7 +687,7 @@ def rel.steps.only(r: Nt.Rel, -x: Cd.Ref, -y: Cd.Ref, -xs: N.Keys(),
       ((hx, (Unit{}, Unit{})), Unit{})
 
 def test.steps.only(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref, -xs: N.Keys(),
-  ho: Sp.Test.only(o, xs), +hx: Ref.only(x, xs), +hy: Ref.only(y, xs)) -> Steps.only(Cd.Test.steps(o, x, y), xs):
+  ho: E.Test.only(o, xs), +hx: Ref.only(x, xs), +hy: Ref.only(y, xs)) -> Steps.only(Cd.Test.steps(o, x, y), xs):
   match o ho:
     case Nt.Test.eq{} _:
       ((hx, hy), Unit{})
@@ -852,7 +781,7 @@ def load.ref.only(ok: Bool, e: Nt.Exp, +i: Nat, +t: Nat, -xs: N.Keys()) ->
     case False{} _:
       Unit{}
 
-def exp.ref.only(e: Nt.Exp, +ok: Bool, +t: Nat, -xs: N.Keys(), he: Sp.Exp.only(e, xs)) ->
+def exp.ref.only(e: Nt.Exp, +ok: Bool, +t: Nat, -xs: N.Keys(), he: E.Exp.only(e, xs)) ->
   Ref.only(Cd.Exp.ref(e, ok, t), xs):
   match e he:
     case Nt.Exp.loc{_} _:
@@ -1064,7 +993,7 @@ def field.put.only(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out, -xs:
       field.put.non(Nt.Special.u32{}, i, x, d, r, xs, hx, hr)
 
 def exp.put.only(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  he: Sp.Exp.only(e, xs), +hr: Out.only(r, xs)) -> Out.only(Cd.Exp.put(e, d, t, r), xs):
+  he: E.Exp.only(e, xs), +hr: Out.only(r, xs)) -> Out.only(Cd.Exp.put(e, d, t, r), xs):
   match e he:
     case Nt.Exp.loc{+i} _:
       give.only(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r, xs, Unit{}, Unit{}, hr)
@@ -1082,19 +1011,13 @@ def exp.put.only(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
         pick.out.only(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o1, Cd.Exp.put(x, t, t, o2), xs,
           give.only(Ma.Op.load{}, Cd.Exp.ref(x, False{}, t), Cd.Num(i), d, r, xs, exp.ref.only(x, False{}, t, xs, hx), (Unit{}, Unit{}), hr),
           exp.put.only(x, t, t, o2, xs, hx, give.only(Ma.Op.load{}, Cd.Ref.local{t}, Cd.Num(i), d, r, xs, Unit{}, (Unit{}, Unit{}), hr))))
-    case Nt.Exp.field{+k, +x, +i} +hx:
+    case Nt.Exp.field{+k, +x, +i} Tuple{_, +hx}:
       +o = Cd.Field.put(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r)
       +ho = field.put.only(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r, xs, exp.ref.only(x, False{}, t, xs, hx), hr)
       pick.out.only(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o, Cd.Exp.put(x, t, t, o), xs, ho, exp.put.only(x, t, t, o, xs, hx, ho))
-    case Nt.Exp.byte{+x, +y} Tuple{+hx, +hy}:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +o = Cd.Give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r)
-      +ho = give.only(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r, xs, exp.ref.only(x, True{}, t, xs, hx), exp.ref.only(y, ok, u, xs, hy), hr)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o))
-      +hp = pick.out.only(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o), xs, ho, exp.put.only(y, u, u, o, xs, hy, ho))
-      pick.out.only(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), xs, hp, exp.put.only(x, t, t, p, xs, hx, hp))
-    case Nt.Exp.op{+op, +x, +y} Tuple{+hx, +hy}:
+    case Nt.Exp.byte{+x, +y} hn:
+      K.ff(Out.only(Cd.Exp.put(Nt.Exp.byte{x, y}, d, t, r), xs), hn)
+    case Nt.Exp.op{+op, +x, +y} Tuple{_, Tuple{+hx, +hy}}:
       +u = Cd.Exp.next(x, True{}, t)
       +ok = Cd.Exp.ok2(x, True{}, t)
       +q = Cd.Calc.put(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r)
@@ -1118,16 +1041,16 @@ def exp.put.only(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
       pick.out.only(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), xs, hp, exp.put.only(x, t, t, p, xs, hx, hp))
 
 def exp.need.only(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  he: Sp.Exp.only(e, xs), +hr: Out.only(r, xs)) -> Out.only(Cd.Exp.need(e, ok, t, r), xs):
+  he: E.Exp.only(e, xs), +hr: Out.only(r, xs)) -> Out.only(Cd.Exp.need(e, ok, t, r), xs):
   pick.out.only(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, ok)), r, Cd.Exp.put(e, t, t, r), xs, hr, exp.put.only(e, t, t, r, xs, he, hr))
 
 def args.one.only(+one: Ma.Op, +x: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  +hx: Sp.Exp.only(x, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Args.one(one, x, i, t, r), xs):
+  +hx: E.Exp.only(x, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Args.one(one, x, i, t, r), xs):
   exp.need.only(x, True{}, t, Cd.Put(one, Cd.Exp.ref(x, True{}, t), Cd.Ref.any{}, i, r), xs, hx,
     put.only(one, Cd.Exp.ref(x, True{}, t), Cd.Ref.any{}, i, r, xs, exp.ref.only(x, True{}, t, xs, hx), Unit{}, hr))
 
 def args.two.only(+two: Ma.Op, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  +hx: Sp.Exp.only(x, xs), +hy: Sp.Exp.only(y, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Args.two(two, x, y, i, t, r), xs):
+  +hx: E.Exp.only(x, xs), +hy: E.Exp.only(y, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Args.two(two, x, y, i, t, r), xs):
   +u = Cd.Exp.next(x, True{}, t)
   +ok = Cd.Exp.ok2(x, True{}, t)
   +o = Cd.Put(two, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), i, r)
@@ -1136,7 +1059,7 @@ def args.two.only(+two: Ma.Op, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.
       exp.ref.only(x, True{}, t, xs, hx), exp.ref.only(y, ok, u, xs, hy), hr)))
 
 def jump.put.only(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  +hf: W32.only(f, xs), hes: Sp.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Jump.put(es, f, i, t, r), xs):
+  +hf: W32.only(f, xs), hes: E.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Jump.put(es, f, i, t, r), xs):
   match es hes:
     case Nil{} _:
       last.only(Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0n, f, r, xs, Unit{}, Unit{}, hf, hr)
@@ -1155,7 +1078,7 @@ def jump.put.only(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.
         jump.put.only(Con{z, rest}, f, 2n+i, t, r, xs, hf, hzr, hr))
 
 def goto.put.only(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  +hg: Sp.Exp.only(g, xs), +hn: W32.only(n, xs), hes: Sp.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Goto.put(es, g, n, i, t, r), xs):
+  +hg: E.Exp.only(g, xs), +hn: W32.only(n, xs), hes: E.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Goto.put(es, g, n, i, t, r), xs):
   match es hes:
     case Nil{} _:
       exp.need.only(g, False{}, t, Cd.Last(Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0n, n, r), xs, hg,
@@ -1175,7 +1098,7 @@ def goto.put.only(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: 
         goto.put.only(Con{z, rest}, g, n, 2n+i, t, r, xs, hg, hn, hzr, hr))
 
 def call.put.only(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  +hf: Ref.only(f, xs), hes: Sp.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Call.put(es, f, d, i, t, r), xs):
+  +hf: Ref.only(f, xs), hes: E.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Call.put(es, f, d, i, t, r), xs):
   match es hes:
     case Nil{} _:
       out.uses.only(Cd.Last(Ma.Op.call{}, Cd.Ref.any{}, f, 0n, Cd.Word32.k{U32.from_nat(d)}, r), d, xs,
@@ -1194,7 +1117,7 @@ def call.put.only(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +
         call.put.only(Con{z, rest}, f, d, 2n+i, t, r, xs, hf, hzr, hr))
 
 def exps.need.only(es: List<&2, Nt.Exp>, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  hes: Sp.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Exps.need(es, t, r), xs):
+  hes: E.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Exps.need(es, t, r), xs):
   match es hes:
     case Nil{} _:
       hr
@@ -1203,7 +1126,7 @@ def exps.need.only(es: List<&2, Nt.Exp>, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
         exps.need.only(rest, Cd.Exp.next(e, False{}, t), r, xs, hrest, hr))
 
 def fields.put.only(es: List<&2, Nt.Exp>, +i: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  hes: Sp.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Fields.put(es, i, t, r), xs):
+  hes: E.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Fields.put(es, i, t, r), xs):
   match es hes:
     case Nil{} _:
       hr
@@ -1217,7 +1140,7 @@ def fields.put.only(es: List<&2, Nt.Exp>, +i: Nat, +t: Nat, +r: Cd.Out, -xs: N.K
         fields.put.only(rest, 2n+i, v, r, xs, hrest, hr))
 
 def cell.fields.two.other(+x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out, -xs: N.Keys(),
-  +hx: Sp.Exp.only(x, xs), +hy: Sp.Exp.only(y, xs), hr: Out.only(r, xs)) ->
+  +hx: E.Exp.only(x, xs), +hy: E.Exp.only(y, xs), hr: Out.only(r, xs)) ->
   Out.only(Cd.Exp.need(x, True{}, i, Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, i), Cd.Exp.next(x, True{}, i),
     Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, i), Cd.Exp.next(x, True{}, i)), 0n, r))), xs):
   +u = Cd.Exp.next(x, True{}, i)
@@ -1228,7 +1151,7 @@ def cell.fields.two.other(+x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out, -xs: N.Ke
       exp.ref.only(x, True{}, i, xs, hx), exp.ref.only(y, ok, u, xs, hy), hr)))
 
 def cell.fields.only(ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out, -xs: N.Keys(),
-  hes: Sp.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Cell.fields(ty, es, i, r), xs):
+  hes: E.Exps.only(es, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Cell.fields(ty, es, i, r), xs):
   match ty es hes:
     case Nt.Cell.pair{Bk.Quan.Q0{}} Con{+x, Con{+y, Nil{}}} Tuple{+hx, Tuple{+hy, _}}:
       +u = Cd.Exp.next(x, False{}, i)
@@ -1309,53 +1232,36 @@ def cell.fields.only(ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out, -xs
       +es0 : List<&2, Nt.Exp> = Con{x, Con{y, Con{z, rest}}}
       exps.need.only(es0, i, Cd.Fields.put(es0, 0n, i, r), xs, h, fields.put.only(es0, 0n, i, r, xs, h, hr))
 
-def grow.put.only(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
-  +hx: Ref.only(x, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Grow.put(b, x, d, t, r), xs):
-  +p = U32.add(14, U32.shln(b, 1n))
-  +q = U32.inc(p)
-  +l = Cd.Local(t)
-  +no = Cd.Give(Ma.Op.move{}, Cd.None64(), Cd.Ref.any{}, d, r)
-  +hno = give.only(Ma.Op.move{}, Cd.None64(), Cd.Ref.any{}, d, r, xs, (Unit{}, Unit{}), Unit{}, hr)
-  +yes = Cd.Give(Ma.Op.move{}, Cd.Ref.reg{p}, Cd.Ref.any{}, d, Cd.Reg.put(p, l, Cd.Go(Cd.Out.count(r), no)))
-  +hyes = give.only(Ma.Op.move{}, Cd.Ref.reg{p}, Cd.Ref.any{}, d, Cd.Reg.put(p, l, Cd.Go(Cd.Out.count(r), no)), xs, Unit{}, Unit{},
-    out.ins.only(Cd.Go(Cd.Out.count(r), no), Cd.Instr{Ma.Op.set{}, l, Cd.Ref.any{}, 0, Cd.Word32.k{p}}, xs, (Unit{}, (Unit{}, Unit{})),
-      go.only(Cd.Out.count(r), no, xs, hno)))
-  +n = Cd.Out.count(no)
-  +ask = Cd.Host.put(Cd.Status.pages(), Cd.Const(b, 0), Cd.Ref.local{1n+t}, Cd.Reg.put(q, Cd.Ref.reg{2}, Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, n, yes)))
-  +hask = out.ins.only(Cd.Reg.put(q, Cd.Ref.reg{2}, Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, n, yes)),
-    Cd.Instr{Ma.Op.host{}, Cd.Const(b, 0), Cd.Ref.local{1n+t}, 0, Cd.Word32.k{Cd.Status.pages()}}, xs, ((Unit{}, Unit{}), (Unit{}, Unit{})),
-    out.ins.only(Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, n, yes),
-      Cd.Instr{Ma.Op.set{}, Cd.Ref.reg{2}, Cd.Ref.any{}, 0, Cd.Word32.k{q}}, xs, (Unit{}, (Unit{}, Unit{})),
-      test.only(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, n, yes, xs, Unit{}, Unit{}, hyes)))
-  test.only(Ma.Op.lt{}, x, Cd.Const(65536, 0), n,
-    Cd.Give(Ma.Op.add{}, Cd.Ref.reg{p}, x, t, Cd.Test(Ma.Op.lt{}, l, Cd.Const(65536, 0), n,
-      Cd.Test(Ma.Op.lt{}, Cd.Ref.reg{q}, l, Cd.Out.count(yes), Cd.Give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask)))), xs,
-    hx, (Unit{}, Unit{}),
-    give.only(Ma.Op.add{}, Cd.Ref.reg{p}, x, t, Cd.Test(Ma.Op.lt{}, l, Cd.Const(65536, 0), n,
-      Cd.Test(Ma.Op.lt{}, Cd.Ref.reg{q}, l, Cd.Out.count(yes), Cd.Give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask))), xs,
-      Unit{}, hx,
-      test.only(Ma.Op.lt{}, l, Cd.Const(65536, 0), n,
-        Cd.Test(Ma.Op.lt{}, Cd.Ref.reg{q}, l, Cd.Out.count(yes), Cd.Give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask)), xs,
-        Unit{}, (Unit{}, Unit{}),
-        test.only(Ma.Op.lt{}, Cd.Ref.reg{q}, l, Cd.Out.count(yes), Cd.Give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask), xs,
-          Unit{}, Unit{}, give.only(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask, xs, Unit{}, Unit{}, hask)))))
+# a test of x and y, then h or m
+def ask.only(+op: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +n: Nat, +m: Cd.Out, +h: Cd.Out, -xs: N.Keys(), hop: E.Test.only(op, xs),
+  +rx: Ref.only(Cd.Exp.ref(x, True{}, n), xs), +ry: Ref.only(Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, n), Cd.Exp.next(x, True{}, n)), xs),
+  px: @+o: Cd.Out -> Out.only(o, xs) -> Out.only(Cd.Exp.need(x, True{}, n, o), xs),
+  py: @+o: Cd.Out -> Out.only(o, xs) -> Out.only(Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, n), Cd.Exp.next(x, True{}, n), o), xs), hh: Out.only(h, xs)) ->
+  Out.only(Cd.Exp.need(x, True{}, n, Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, n), Cd.Exp.next(x, True{}, n),
+    Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, n), Cd.Exp.next(x, True{}, n))), Cd.Out.count(h), Cd.Out.count(m), h))), xs):
+  +u = Cd.Exp.next(x, True{}, n)
+  +ok = Cd.Exp.ok2(x, True{}, n)
+  +ss = Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u))
+  +st = Cd.Steps.put(ss, Cd.Out.count(h), Cd.Out.count(m), h)
+  px(Cd.Exp.need(y, ok, u, st), py(st, steps.put.only(ss, Cd.Out.count(h), Cd.Out.count(m), h, xs, test.steps.only(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u), xs, hop, rx, ry), hh)))
+
+def ask.of(+op: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +n: Nat, +m: Cd.Out, +h: Cd.Out, -xs: N.Keys(), hop: E.Test.only(op, xs), +hx: E.Exp.only(x, xs), +hy: E.Exp.only(y, xs), hh: Out.only(h, xs)) ->
+  Out.only(Cd.Exp.need(x, True{}, n, Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, n), Cd.Exp.next(x, True{}, n),
+    Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, n), Cd.Exp.next(x, True{}, n))), Cd.Out.count(h), Cd.Out.count(m), h))), xs):
+  +u = Cd.Exp.next(x, True{}, n)
+  +ok = Cd.Exp.ok2(x, True{}, n)
+  ask.only(op, x, y, n, m, h, xs, hop, exp.ref.only(x, True{}, n, xs, hx), exp.ref.only(y, ok, u, xs, hy),
+    +o => ho => exp.need.only(x, True{}, n, o, xs, hx, ho), +o => ho => exp.need.only(y, ok, u, o, xs, hy, ho), hh)
 
 def ins.code.only(c: Nt.Ins, +n: Nat, +r: Cd.Out, -xs: N.Keys(),
-  hc: Sp.Ins.only(c, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Ins.code(c, n, r), xs):
+  hc: E.Ins.only(c, xs), hr: Out.only(r, xs)) -> Out.only(Cd.Ins.code(c, n, r), xs):
   match c hc:
     case Nt.Ins.let{+e, +d} Tuple{he, hd}:
       exp.put.only(e, n, n, Cd.Ins.code(d, 1n+n, r), xs, he, ins.code.only(d, 1n+n, r, xs, hd, hr))
     case Nt.Ins.if{+op, +x, +y, +a, +b} Tuple{hop, Tuple{+hx, Tuple{+hy, Tuple{ha, hb}}}}:
-      +u = Cd.Exp.next(x, True{}, n)
-      +ok = Cd.Exp.ok2(x, True{}, n)
       +m = Cd.Ins.code(b, n, r)
-      +hm = ins.code.only(b, n, r, xs, hb, hr)
       +h = Cd.Ins.code(a, n, m)
-      +hh = ins.code.only(a, n, m, xs, ha, hm)
-      +st = Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
-      +hst = steps.put.only(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h, xs,
-        test.steps.only(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u), xs, hop, exp.ref.only(x, True{}, n, xs, hx), exp.ref.only(y, ok, u, xs, hy)), hh)
-      exp.need.only(x, True{}, n, Cd.Exp.need(y, ok, u, st), xs, hx, exp.need.only(y, ok, u, st, xs, hy, hst))
+      ask.of(op, x, y, n, m, h, xs, hop, hx, hy, ins.code.only(a, n, m, xs, ha, ins.code.only(b, n, r, xs, hb, hr)))
     case Nt.Ins.cell{+ty, +es, +d} Tuple{hty, Tuple{hes, hd}}:
       +g = Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ty), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ty, False{}, True{})}, n, Cd.Ins.code(d, 1n+n, r))
       cell.fields.only(ty, es, n, g, xs, hes,
@@ -1365,8 +1271,6 @@ def ins.code.only(c: Nt.Ins, +n: Nat, +r: Cd.Out, -xs: N.Keys(),
       call.put.only(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, n, 0n, n, Cd.Ins.code(d, 1n+n, r), xs,
         (Unit{}, Unit{}), hes, ins.code.only(d, 1n+n, r, xs, hd, hr))
     case Nt.Ins.fix{+op, +x, +y, +a, +f, +es, +d} Tuple{hop, Tuple{+hx, Tuple{+hy, Tuple{ha, Tuple{hes, hd}}}}}:
-      +u = Cd.Exp.next(x, True{}, n)
-      +ok = Cd.Exp.ok2(x, True{}, n)
       +q = Cd.Ins.code(d, 1n+n, r)
       +hq = ins.code.only(d, 1n+n, r, xs, hd, hr)
       +m0 = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{n}, Cd.None64(), Cd.Out.count(q), Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q))
@@ -1376,52 +1280,22 @@ def ins.code.only(c: Nt.Ins, +n: Nat, +r: Cd.Out, -xs: N.Keys(),
       +hm = call.put.only(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{f}}, Cd.Word32.k{0}}, n, 0n, n, m0, xs, (Unit{}, Unit{}), hes, hm0)
       +h = Cd.Exp.put(a, n, n, Cd.Go(Cd.Out.count(q), m))
       +hh = exp.put.only(a, n, n, Cd.Go(Cd.Out.count(q), m), xs, ha, go.only(Cd.Out.count(q), m, xs, hm))
-      +st = Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
-      +hst = steps.put.only(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h, xs,
-        test.steps.only(op, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u), xs, hop, exp.ref.only(x, True{}, n, xs, hx), exp.ref.only(y, ok, u, xs, hy)), hh)
-      exp.need.only(x, True{}, n, Cd.Exp.need(y, ok, u, st), xs, hx, exp.need.only(y, ok, u, st, xs, hy, hst))
-    case Nt.Ins.store{+a, +i, +e, +d} Tuple{+ha, Tuple{+he, hd}}:
-      +u = Cd.Exp.next(a, False{}, n)
-      +o = Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, n), Cd.Exp.ref(e, True{}, u), i, Cd.Ins.code(d, n, r))
-      exp.need.only(a, False{}, n, Cd.Exp.need(e, True{}, u, o), xs, ha,
-        exp.need.only(e, True{}, u, o, xs, he,
-          put.only(Ma.Op.store{}, Cd.Exp.ref(a, False{}, n), Cd.Exp.ref(e, True{}, u), i, Cd.Ins.code(d, n, r), xs,
-            exp.ref.only(a, False{}, n, xs, ha), exp.ref.only(e, True{}, u, xs, he), ins.code.only(d, n, r, xs, hd, hr))))
-    case Nt.Ins.set{+i, +e, +d} Tuple{+he, hd}:
-      +o = Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, n), Cd.Ins.code(d, n, r))
-      exp.need.only(e, True{}, n, o, xs, he,
-        out.ins.only(Cd.Ins.code(d, n, r), Cd.Instr{Ma.Op.set{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, 0, Cd.Word32.k{U32.add(8, U32.from_nat(i))}}, xs,
-          (exp.ref.only(e, True{}, n, xs, he), (Unit{}, Unit{})), ins.code.only(d, n, r, xs, hd, hr)))
-    case Nt.Ins.put{+a, +x, +e, +d} Tuple{+ha, Tuple{+hx, Tuple{+he, hd}}}:
-      +u = Cd.Exp.next(a, True{}, n)
-      +ok = Cd.Exp.ok2(a, True{}, n)
-      +o1 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{n}, Cd.Exp.ref(e, True{}, 1n+n), 0n, Cd.Ins.code(d, n, r))
-      +ho1 = put.only(Ma.Op.put{}, Cd.Ref.local{n}, Cd.Exp.ref(e, True{}, 1n+n), 0n, Cd.Ins.code(d, n, r), xs,
-        Unit{}, exp.ref.only(e, True{}, 1n+n, xs, he), ins.code.only(d, n, r, xs, hd, hr))
-      +o2 = Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(x, ok, u), n, Cd.Exp.need(e, True{}, 1n+n, o1))
-      +ho2 = give.only(Ma.Op.add{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(x, ok, u), n, Cd.Exp.need(e, True{}, 1n+n, o1), xs,
-        exp.ref.only(a, True{}, n, xs, ha), exp.ref.only(x, ok, u, xs, hx), exp.need.only(e, True{}, 1n+n, o1, xs, he, ho1))
-      exp.need.only(a, True{}, n, Cd.Exp.need(x, ok, u, o2), xs, ha, exp.need.only(x, ok, u, o2, xs, hx, ho2))
-    case Nt.Ins.grow{+e, +d} Tuple{+he, hd}:
-      exp.need.only(e, False{}, n, Cd.Grow.put(1, Cd.Exp.ref(e, False{}, n), n, 1n+n, Cd.Ins.code(d, 1n+n, r)), xs, he,
-        grow.put.only(1, Cd.Exp.ref(e, False{}, n), n, 1n+n, Cd.Ins.code(d, 1n+n, r), xs, exp.ref.only(e, False{}, n, xs, he), ins.code.only(d, 1n+n, r, xs, hd, hr)))
-    case Nt.Ins.flat_get{+e, +d} Tuple{+he, hd}:
-      +o = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, n, Cd.Ins.code(d, 1n+n, r))
-      exp.need.only(e, True{}, n, o, xs, he,
-        give.only(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, n, Cd.Ins.code(d, 1n+n, r), xs,
-          exp.ref.only(e, True{}, n, xs, he), Unit{}, ins.code.only(d, 1n+n, r, xs, hd, hr)))
-    case Nt.Ins.flat_set{+a, +e, +d} Tuple{+ha, Tuple{+he, hd}}:
-      +u = Cd.Exp.next(a, True{}, n)
-      +ok = Cd.Exp.ok2(a, True{}, n)
-      +o = Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(e, ok, u), 0n, Cd.Ins.code(d, n, r))
-      exp.need.only(a, True{}, n, Cd.Exp.need(e, ok, u, o), xs, ha,
-        exp.need.only(e, ok, u, o, xs, he,
-          put.only(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, n), Cd.Exp.ref(e, ok, u), 0n, Cd.Ins.code(d, n, r), xs,
-            exp.ref.only(a, True{}, n, xs, ha), exp.ref.only(e, ok, u, xs, he), ins.code.only(d, n, r, xs, hd, hr))))
-    case Nt.Ins.flat_grow{+e, +d} Tuple{+he, hd}:
-      exp.need.only(e, False{}, n, Cd.Grow.put(2, Cd.Exp.ref(e, False{}, n), n, 1n+n, Cd.Ins.code(d, 1n+n, r)), xs, he,
-        grow.put.only(2, Cd.Exp.ref(e, False{}, n), n, 1n+n, Cd.Ins.code(d, 1n+n, r), xs, exp.ref.only(e, False{}, n, xs, he), ins.code.only(d, 1n+n, r, xs, hd, hr)))
-    case Nt.Ins.jump{+f, +es} hes:
+      ask.of(op, x, y, n, m, h, xs, hop, hx, hy, hh)
+    case Nt.Ins.store{+a, +i, +e, +d} hn:
+      K.ff(Out.only(Cd.Ins.code(Nt.Ins.store{a, i, e, d}, n, r), xs), hn)
+    case Nt.Ins.set{+i, +e, +d} hn:
+      K.ff(Out.only(Cd.Ins.code(Nt.Ins.set{i, e, d}, n, r), xs), hn)
+    case Nt.Ins.put{+a, +x, +e, +d} hn:
+      K.ff(Out.only(Cd.Ins.code(Nt.Ins.put{a, x, e, d}, n, r), xs), hn)
+    case Nt.Ins.grow{+e, +d} hn:
+      K.ff(Out.only(Cd.Ins.code(Nt.Ins.grow{e, d}, n, r), xs), hn)
+    case Nt.Ins.flat_get{+e, +d} hn:
+      K.ff(Out.only(Cd.Ins.code(Nt.Ins.flat_get{e, d}, n, r), xs), hn)
+    case Nt.Ins.flat_set{+a, +e, +d} hn:
+      K.ff(Out.only(Cd.Ins.code(Nt.Ins.flat_set{a, e, d}, n, r), xs), hn)
+    case Nt.Ins.flat_grow{+e, +d} hn:
+      K.ff(Out.only(Cd.Ins.code(Nt.Ins.flat_grow{e, d}, n, r), xs), hn)
+    case Nt.Ins.jump{+f, +es} Tuple{_, hes}:
       jump.put.only(es, Cd.Word32.fn{f}, 0n, n, r, xs, Unit{}, hes, hr)
     case Nt.Ins.goto{+e, +es} Tuple{he, hes}:
       goto.put.only(es, e, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r, xs, he, Unit{}, hes, hr)
@@ -1431,551 +1305,33 @@ def ins.code.only(c: Nt.Ins, +n: Nat, +r: Cd.Out, -xs: N.Keys(),
     case Nt.Ins.trap{} _:
       out.ins.only(r, Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}, xs, (Unit{}, (Unit{}, Unit{})), hr)
 
-def Fun.ins(f: Nt.Fun) -> Nt.Ins:
-  match f:
-    case Nt.Fun{_, _, c}:
-      c
+# A function of plain code, and its test for room
+# -----------------------------------------------
 
-def fun.body.only(f: Nt.Fun, -xs: N.Keys(), hf: Sp.Ins.only(Fun.ins(f), xs)) ->
-  Body.only(Cd.Fun.body(f), xs):
-  match f hf:
-    case Nt.Fun{+g, +n, +c} hc:
-      out.body.only(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}}), g, n, xs, ins.code.only(c, n, Cd.Out{0, n, Nil{}}, xs, hc, Unit{}))
-
-# Select preserves label membership (S.Blocks.only -> Bodies.only)
-# ----------------------------------------------------------------
-
-def Sp.Opt.only(m: Maybe<&2, Nt.Exp>, +xs: N.Keys()) -> Data:
-  match m:
-    case Some{e}:
-      Sp.Exp.only(e, xs)
-    case None{}:
-      Unit
-
-def sp.or.any(m: Maybe<&2, Nt.Exp>, -xs: N.Keys(), h: Sp.Opt.only(m, xs)) -> Sp.Exp.only(Sl.Exp.or(m), xs):
-  match m h:
-    case Some{_} he:
-      he
-    case None{} _:
-      Unit{}
-
-def sp.get(es: List<&2, Nt.Exp>, i: Nat, -xs: N.Keys(), h: Sp.Exps.only(es, xs)) -> Sp.Opt.only(List.get(&2, Nt.Exp, es, i), xs):
-  match es i h:
-    case Nil{} 0n _:
-      Unit{}
-    case Nil{} 1n+_ _:
-      Unit{}
-    case Con{_, _} 0n Tuple{a, _}:
-      a
-    case Con{_, +rest} 1n+p Tuple{_, b}:
-      sp.get(rest, p, xs, b)
-
-def Sp.Env.only(env: Sl.Env, +xs: N.Keys()) -> Data:
-  match env:
-    case Sl.Env{_, es}:
-      Sp.Exps.only(es, xs)
-
-def sp.at(env: Sl.Env, +i: Nat, -xs: N.Keys(), h: Sp.Env.only(env, xs)) -> Sp.Exp.only(Sl.Env.at(env, i), xs):
-  match env h:
-    case Sl.Env{+n, +es} hes:
-      sp.or.any(List.get(&2, Nt.Exp, es, Nat.sub(n, 1n+i)), xs, sp.get(es, Nat.sub(n, 1n+i), xs, hes))
-
-def sp.snoc(env: Sl.Env, -e: Nt.Exp, -xs: N.Keys(), h: Sp.Env.only(env, xs), g: Sp.Exp.only(e, xs)) -> Sp.Env.only(Sl.Env.snoc(env, e), xs):
-  match env h:
-    case Sl.Env{_, _} hes:
-      (g, hes)
-
-def sp.with(es: List<&2, Nt.Exp>, +env: Sl.Env, -xs: N.Keys(), a: Sp.Exps.only(es, xs), h: Sp.Env.only(env, xs)) -> Sp.Env.only(Sl.Env.with(es, env), xs):
-  match es a:
-    case Nil{} _:
-      h
-    case Con{+e, +rest} Tuple{i, j}:
-      sp.with(rest, Sl.Env.snoc(env, e), xs, j, sp.snoc(env, e, xs, h, i))
-
-def sp.env.of(+es: List<&2, Nt.Exp>, -xs: N.Keys(), a: Sp.Exps.only(es, xs)) -> Sp.Env.only(Sl.Env.of(es), xs):
-  sp.with(es, Sl.Env{0n, Nil{}}, xs, a, Unit{})
-
-def sp.atom(+env: Sl.Env, a: Fl.Atom, -xs: N.Keys(), h: Sp.Env.only(env, xs), g: S.Atom.only(a, xs)) -> Sp.Exp.only(Sl.Atom.exp(env, a), xs):
-  match a g:
-    case Fl.Atom.loc{+i} _:
-      sp.at(env, i, xs, h)
-    case Fl.Atom.imm{+v} hv:
-      S.wd(v, xs, hv)
-
-def sp.atoms(+env: Sl.Env, as: List<&2, Fl.Atom>, -xs: N.Keys(), +h: Sp.Env.only(env, xs), g: S.Atoms.only(as, xs)) -> Sp.Exps.only(Sl.Atom.exps(env, as), xs):
-  match as g:
-    case Nil{} _:
-      Unit{}
-    case Con{+a, +rest} Tuple{i, j}:
-      (sp.atom(env, a, xs, h, i), sp.atoms(env, rest, xs, h, j))
-
-def sp.app(es: List<&2, Nt.Exp>, -fs: List<&2, Nt.Exp>, -xs: N.Keys(), h: Sp.Exps.only(es, xs), g: Sp.Exps.only(fs, xs)) -> Sp.Exps.only(List.append(&2, Nt.Exp, es, fs), xs):
-  match es h:
-    case Nil{} _:
-      g
-    case Con{_, +rest} Tuple{i, j}:
-      (i, sp.app(rest, fs, xs, j, g))
-
-def sp.locs(n: Nat, +i: Nat, -es: List<&2, Nt.Exp>, -xs: N.Keys(), h: Sp.Exps.only(es, xs)) -> Sp.Exps.only(Sl.Exp.locs(n, i, es), xs):
-  match n:
-    case 0n:
-      h
-    case 1n+p:
-      (Unit{}, sp.locs(p, 1n+i, es, xs, h))
-
-def sp.loads(n: Nat, +l: Nat, +i: Nat, -xs: N.Keys()) -> Sp.Exps.only(Sl.Exp.loads(n, l, i), xs):
-  match n:
-    case 0n:
-      Unit{}
-    case 1n+p:
-      (Unit{}, sp.loads(p, l, 1n+i, xs))
-
-def sp.held(n: Nat, -x: Nt.Exp, +l: Nat, +i: Nat, -xs: N.Keys(), h: Sp.Exp.only(x, xs)) -> Sp.Exps.only(Sl.Held.env(n, x, l, i), xs):
-  match n:
-    case 0n:
-      Unit{}
-    case 1n+p:
-      (h, sp.loads(p, l, i, xs))
-
-def sp.exp.code(-e: Nt.Exp, -xs: N.Keys(), +h: Sp.Exp.only(e, xs)) -> Sp.Exp.only(Sl.Exp.code(e), xs):
-  (Unit{}, (h, (Unit{}, (h, h))))
-
-def sp.give(-e: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), h: Sp.Exp.only(e, xs), +g: Sp.Exp.only(k, xs)) -> Sp.Ins.only(Sl.Ins.give(e, k), xs):
-  (g, (h, (g, Unit{})))
-
-def sp.words(d: Bool, -f: Nt.Exp, -x: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), hf: Sp.Exp.only(f, xs), hx: Sp.Exp.only(x, xs), hk: Sp.Exp.only(k, xs)) -> Sp.Exps.only(Sl.Call.words(d, f, x, k), xs):
-  match d:
-    case False{}:
-      (hf, (hx, (hk, Unit{})))
-    case True{}:
-      (hf, (hx, (hk, (Unit{}, Unit{}))))
-
-def sp.app.any(+d: Bool, -f: Nt.Exp, -x: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), +hf: Sp.Exp.only(f, xs), hx: Sp.Exp.only(x, xs), hk: Sp.Exp.only(k, xs)) ->
-  Sp.Ins.only(Nt.Ins.if{Nt.Test.fun{}, f, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(f), Sl.Call.words(d, f, x, k)}, Sl.Ins.stuck()}, xs):
-  (Unit{}, (hf, (Unit{}, ((sp.exp.code(f, xs, hf), sp.words(d, f, x, k, xs, hf, hx, hk)), Unit{}))))
-
-def sp.ins.app(+d: Bool, f: Nt.Exp, -x: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), hf: Sp.Exp.only(f, xs), hx: Sp.Exp.only(x, xs), hk: Sp.Exp.only(k, xs)) -> Sp.Ins.only(Sl.Ins.app(d, f, x, k), xs):
-  match f:
-    case Nt.Exp.imm{Nt.Wd.fun{+g}}:
-      (Unit{}, sp.words(d, Nt.Exp.imm{Nt.Wd.fun{g}}, x, k, xs, Unit{}, hx, hk))
-    case Nt.Exp.loc{+a}:
-      sp.app.any(d, Nt.Exp.loc{a}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.reg{+a}:
-      sp.app.any(d, Nt.Exp.reg{a}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.load{+a, +b}:
-      sp.app.any(d, Nt.Exp.load{a, b}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.field{+a, +b, +c}:
-      sp.app.any(d, Nt.Exp.field{a, b, c}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.byte{+a, +b}:
-      sp.app.any(d, Nt.Exp.byte{a, b}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.op{+a, +b, +c}:
-      sp.app.any(d, Nt.Exp.op{a, b, c}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.if{+a, +b, +c, +i, +j}:
-      sp.app.any(d, Nt.Exp.if{a, b, c, i, j}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.ptr{+a, +b, +c, +uw}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.ptr{a, b, c, uw}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.ctor{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.ctor{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.odd{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.odd{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.lab{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.lab{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.rfl{}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.rfl{}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.opq{}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.opq{}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.nil{}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.nil{}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.nat{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.nat{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.word{+a, +b}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.word{a, b}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.u32{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.u32{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.exp{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.exp{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.none{}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.none{}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.hdr{+a, +b}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.hdr{a, b}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.fwd{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.fwd{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.adr{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.adr{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.num{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.num{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.slot{+a, +b}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.slot{a, b}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.raw{+a}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.raw{a}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.flat{+ws, +pg}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.flat{ws, pg}}, x, k, xs, hf, hx, hk)
-    case Nt.Exp.imm{Nt.Wd.arr{+ax, +sx, +kx, +uw}}:
-      sp.app.any(d, Nt.Exp.imm{Nt.Wd.arr{ax, sx, kx, uw}}, x, k, xs, hf, hx, hk)
-
-def sp.eval(-e: Nt.Exp, -k: Nt.Exp, -xs: N.Keys(), +h: Sp.Exp.only(e, xs), +g: Sp.Exp.only(k, xs)) -> Sp.Ins.only(Sl.Ins.eval(e, k), xs):
-  (Unit{}, (h, (Unit{}, (sp.give(e, k, xs, h, g), (Unit{}, (h, (Unit{}, ((sp.exp.code(e, xs, h), (h, (g, Unit{}))), (h, (g, Unit{}))))))))))
-
-def sp.pair(-e: Nt.Exp, -c: Nt.Ins, -xs: N.Keys(), +h: Sp.Exp.only(e, xs), g: Sp.Ins.only(c, xs)) -> Sp.Ins.only(Sl.Ins.pair(e, c), xs):
-  (Unit{}, (h, (Unit{}, (h, ((h, Unit{}), g)))))
-
-def sp.norm(-e: Nt.Exp, -c: Nt.Ins, -xs: N.Keys(), +h: Sp.Exp.only(e, xs), g: Sp.Ins.only(c, xs)) -> Sp.Ins.only(Sl.Ins.norm(e, c), xs):
-  (Unit{}, (h, (Unit{}, (h, ((h, Unit{}), g)))))
-
-def sp.first(d: Bool, -xs: N.Keys()) -> Sp.Test.only(Sl.Test.first(d), xs):
-  match d:
-    case True{}:
-      Unit{}
-    case False{}:
-      Unit{}
-
-def sp.fields(n: Nat, +k: N.Key(), -e: Nt.Exp, +i: Nat, -c: Nt.Ins, -xs: N.Keys(), +h: Sp.Exp.only(e, xs), g: Sp.Ins.only(c, xs)) -> Sp.Ins.only(Sl.Ins.fields(n, k, e, i, c), xs):
-  match n:
-    case 0n:
-      g
-    case 1n+p:
-      (h, sp.fields(p, k, e, 1n+i, c, xs, h, g))
-
-def sp.hold(es: List<&2, Nt.Exp>, -w: Nt.Wd, -t: Nt.Cell, -f: Nt.Fn, -c: Nt.Ins, -xs: N.Keys(), h: Sp.Exps.only(es, xs), a: E.Wd.only(w, xs), b: E.Cell.only(t, xs), g: Sp.Ins.only(c, xs)) -> Sp.Ins.only(Sl.Hold.cell(es, w, t, f, c), xs):
-  match es:
-    case Nil{}:
-      (a, g)
-    case Con{_, _}:
-      (b, ((Unit{}, h), g))
-
-def sp.op(o: Fl.Op, +env: Sl.Env, +l: Nat, -c: Nt.Ins, -xs: N.Keys(), +h: Sp.Env.only(env, xs), a: S.Op.only(o, xs), g: Sp.Ins.only(c, xs)) -> Sp.Ins.only(Sl.Op.ins(o, env, l, c), xs):
-  match o a:
-    case Fl.Op.tup{_, +x, +y} Tuple{i, j}:
-      (Unit{}, ((sp.atom(env, x, xs, h, i), (sp.atom(env, y, xs, h, j), Unit{})), g))
-    case Fl.Op.con{+x, +y} Tuple{i, j}:
-      ((sp.atom(env, x, xs, h, i), (sp.atom(env, y, xs, h, j), Unit{})), g)
-    case Fl.Op.fun{+f, +as} ha:
-      sp.hold(Sl.Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, c, xs, sp.atoms(env, as, xs, h, ha), Unit{}, Unit{}, g)
-    case Fl.Op.exp{+f, +as} ha:
-      sp.hold(Sl.Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, c, xs, sp.atoms(env, as, xs, h, ha), Unit{}, Unit{}, g)
-    case Fl.Op.ctor{+k, +as} ha:
-      K.ff(Sp.Ins.only(Sl.Op.ins(Fl.Op.ctor{k, as}, env, l, c), xs), ha)
-    case Fl.Op.prim{+p, +x, +y} ha:
-      K.ff(Sp.Ins.only(Sl.Op.ins(Fl.Op.prim{p, x, y}, env, l, c), xs), ha)
-    case Fl.Op.pick{+r, +x, +y, +u, +v} ha:
-      K.ff(Sp.Ins.only(Sl.Op.ins(Fl.Op.pick{r, x, y, u, v}, env, l, c), xs), ha)
-    case Fl.Op.whole{+x} ha:
-      +ax = sp.atom(env, x, xs, h, ha)
-      (Unit{}, (((Unit{}, (ax, (Unit{}, (ax, ax)))), ((Unit{}, (ax, (Unit{}, (ax, ax)))), Unit{})), ((Unit{}, (ax, (Unit{}, (Unit{}, ax)))), g)))
-
-def Sp.Gen.only(g: Sl.Gen, +xs: N.Keys()) -> Data:
-  match g:
-    case Sl.Gen{c, _}:
-      Sp.Ins.only(c, xs)
-
-def sp.gen.with(g: Sl.Gen, -m: Nat, -f: Nt.Ins -> Nt.Ins, -xs: N.Keys(), h: Sp.Gen.only(g, xs), k: @+c: Nt.Ins -> Sp.Ins.only(c, xs) -> Sp.Ins.only(f(c), xs)) -> Sp.Gen.only(Sl.Gen.with(g, m, f), xs):
-  match g h:
-    case Sl.Gen{+c, _} hc:
-      k(c, hc)
-
-def sp.gen.twice(-m: Nat, g: Sl.Gen, -f: Nt.Ins -> Nt.Ins, -d: Nt.Ins -> Nt.Ins, -xs: N.Keys(), h: Sp.Gen.only(g, xs), k: @+c: Nt.Ins -> Sp.Ins.only(c, xs) -> Sp.Ins.only(d(f(c)), xs)) -> Sp.Gen.only(Sl.Gen.with(Sl.Gen.with(g, m, f), 0n, d), xs):
-  match g h:
-    case Sl.Gen{+c, _} hc:
-      k(c, hc)
-
-def sp.gen.or(g: Sl.Gen, h: Sl.Gen, -f: Nt.Ins -> Nt.Ins -> Nt.Ins, -xs: N.Keys(), a: Sp.Gen.only(g, xs), b: Sp.Gen.only(h, xs), k: @+c: Nt.Ins -> @+d: Nt.Ins -> Sp.Ins.only(c, xs) -> Sp.Ins.only(d, xs) -> Sp.Ins.only(f(c, d), xs)) -> Sp.Gen.only(Sl.Gen.or(g, h, f), xs):
-  match g h a b:
-    case Sl.Gen{+c, _} Sl.Gen{+d, _} hc hd:
-      k(c, d, hc, hd)
-
-def sp.gen.or3(g: Sl.Gen, h: Sl.Gen, i: Sl.Gen, -f: Nt.Ins -> Nt.Ins -> Nt.Ins -> Nt.Ins, -xs: N.Keys(), a: Sp.Gen.only(g, xs), b: Sp.Gen.only(h, xs), c: Sp.Gen.only(i, xs),
-  k: @+x: Nt.Ins -> @+y: Nt.Ins -> @+z: Nt.Ins -> Sp.Ins.only(x, xs) -> Sp.Ins.only(y, xs) -> Sp.Ins.only(z, xs) -> Sp.Ins.only(f(x, y, z), xs)) -> Sp.Gen.only(Sl.Gen.or3(g, h, i, f), xs):
-  match g h i a b c:
-    case Sl.Gen{+x, _} Sl.Gen{+y, _} Sl.Gen{+z, _} hx hy hz:
-      k(x, y, z, hx, hy, hz)
-
-def sp.arm.let(+r: Nat, +k: N.Key(), +e: Nt.Exp, +n: Nat, +env: Sl.Env, go: S.Go(), -xs: N.Keys(), h: Sp.Env.only(env, xs), he: Sp.Exp.only(e, xs), hg: @+v: Sl.Env -> @+m: Nat -> Sp.Env.only(v, xs) -> Sp.Gen.only(go(v, m), xs)) ->
-  Sp.Gen.only(Sl.Gen.with(go(Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env), Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, e, 0n, c)), xs):
-  +v = Sl.Env.with(Sl.Exp.locs(r, n, Nil{}), env)
-  sp.gen.with(go(v, Nat.add(r, n)), 0n, c => Sl.Ins.fields(r, k, e, 0n, c), xs, hg(v, Nat.add(r, n), sp.with(Sl.Exp.locs(r, n, Nil{}), env, xs, sp.locs(r, n, Nil{}, xs, Unit{}), h)), +c => g => sp.fields(r, k, e, 0n, c, xs, he, g))
-
-def sp.arm.none(s: Sl.Fields, +r: Nat, +k: N.Key(), e: Nt.Exp, +n: Nat, +env: Sl.Env, go: S.Go(), -xs: N.Keys(), h: Sp.Env.only(env, xs), he: Sp.Exp.only(e, xs), hg: @+v: Sl.Env -> @+m: Nat -> Sp.Env.only(v, xs) -> Sp.Gen.only(go(v, m), xs)) ->
-  Sp.Gen.only(Sl.Arm.gen(s, Sl.Tree.none{}, r, k, e, n, env, go), xs):
-  match s e:
-    case Sl.Fields.load{} Nt.Exp.loc{+l}:
-      hg(Sl.Env.with(Sl.Exp.loads(r, l, 0n), env), n, sp.with(Sl.Exp.loads(r, l, 0n), env, xs, sp.loads(r, l, 0n, xs), h))
-    case Sl.Fields.load{} Nt.Exp.reg{+a}:
-      sp.arm.let(r, k, Nt.Exp.reg{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.load{+a, +b}:
-      sp.arm.let(r, k, Nt.Exp.load{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.field{+a, +b, +c}:
-      sp.arm.let(r, k, Nt.Exp.field{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.byte{+a, +b}:
-      sp.arm.let(r, k, Nt.Exp.byte{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.op{+a, +b, +c}:
-      sp.arm.let(r, k, Nt.Exp.op{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.if{+a, +b, +c, +i, +j}:
-      sp.arm.let(r, k, Nt.Exp.if{a, b, c, i, j}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.imm{+a}:
-      sp.arm.let(r, k, Nt.Exp.imm{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} +e0:
-      sp.arm.let(r, k, e0, n, env, go, xs, h, he, hg)
-
-def sp.half(d: Bool, +l: Nat, -xs: N.Keys()) -> Sp.Exp.only(Sl.Exp.half(l, d), xs):
-  match d:
-    case True{}:
-      (Unit{}, (Unit{}, (Unit{}, ((Unit{}, Unit{}), Unit{}))))
-    case False{}:
-      (Unit{}, (Unit{}, (Unit{}, ((Unit{}, Unit{}), Unit{}))))
-
-def sp.env.two(+env: Sl.Env, +n: Nat, -xs: N.Keys(), h: Sp.Env.only(env, xs)) -> Sp.Env.only(Sl.Env.with([Nt.Exp.loc{n}, Nt.Exp.loc{1n+n}], env), xs):
-  sp.with([Nt.Exp.loc{n}, Nt.Exp.loc{1n+n}], env, xs, (Unit{}, (Unit{}, Unit{})), h)
-
-def sp.arm.node.any(+a: Nt.Exp, +n: Nat, +env: Sl.Env, go: S.Go(), -xs: N.Keys(), h: Sp.Env.only(env, xs), he: Sp.Exp.only(a, xs),
-  hg: @+v: Sl.Env -> @+m: Nat -> Sp.Env.only(v, xs) -> Sp.Gen.only(go(v, m), xs)) ->
-  Sp.Gen.only(Sl.Gen.with(Sl.Gen.with(go(Sl.Env.with([Nt.Exp.loc{1n+n}, Nt.Exp.loc{1n+1n+n}], env), 3n+n), 0n, S.Halves(n)), 0n, c0 => Nt.Ins.let{a, c0}), xs):
-  sp.gen.twice(0n, go(Sl.Env.with([Nt.Exp.loc{1n+n}, Nt.Exp.loc{1n+1n+n}], env), 3n+n), S.Halves(n), c0 => Nt.Ins.let{a, c0}, xs,
-    hg(Sl.Env.with([Nt.Exp.loc{1n+n}, Nt.Exp.loc{1n+1n+n}], env), 3n+n, sp.env.two(env, 1n+n, xs, h)),
-    +c0 => g => (he, (sp.half(True{}, n, xs), (sp.half(False{}, n, xs), g))))
-
-def sp.arm.node(s: Sl.Fields, +r: Nat, +k: N.Key(), e: Nt.Exp, +n: Nat, +env: Sl.Env, go: S.Go(), -xs: N.Keys(), h: Sp.Env.only(env, xs), he: Sp.Exp.only(e, xs), hg: @+v: Sl.Env -> @+m: Nat -> Sp.Env.only(v, xs) -> Sp.Gen.only(go(v, m), xs)) ->
-  Sp.Gen.only(Sl.Arm.gen(s, Sl.Tree.node{}, r, k, e, n, env, go), xs):
-  match s e:
-    case Sl.Fields.load{} Nt.Exp.loc{+l}:
-      sp.gen.with(go(Sl.Env.with([Nt.Exp.loc{n}, Nt.Exp.loc{1n+n}], env), 2n+n), 0n, S.Halves(l), xs, hg(Sl.Env.with([Nt.Exp.loc{n}, Nt.Exp.loc{1n+n}], env), 2n+n, sp.env.two(env, n, xs, h)), +c => g => (sp.half(True{}, l, xs), (sp.half(False{}, l, xs), g)))
-    case Sl.Fields.load{} Nt.Exp.imm{+a}:
-      sp.arm.node.any(Nt.Exp.imm{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.reg{+a}:
-      sp.arm.node.any(Nt.Exp.reg{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.load{+a, +b}:
-      sp.arm.node.any(Nt.Exp.load{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.field{+a, +b, +c}:
-      sp.arm.node.any(Nt.Exp.field{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.byte{+a, +b}:
-      sp.arm.node.any(Nt.Exp.byte{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.op{+a, +b, +c}:
-      sp.arm.node.any(Nt.Exp.op{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.if{+a, +b, +c, +i, +j}:
-      sp.arm.node.any(Nt.Exp.if{a, b, c, i, j}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.loc{+l}:
-      sp.gen.with(go(Sl.Env.with([Nt.Exp.loc{n}, Nt.Exp.loc{1n+n}], env), 2n+n), 0n, S.Halves(l), xs, hg(Sl.Env.with([Nt.Exp.loc{n}, Nt.Exp.loc{1n+n}], env), 2n+n, sp.env.two(env, n, xs, h)), +c => g => (sp.half(True{}, l, xs), (sp.half(False{}, l, xs), g)))
-    case Sl.Fields.let{} Nt.Exp.imm{+a}:
-      sp.arm.node.any(Nt.Exp.imm{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.reg{+a}:
-      sp.arm.node.any(Nt.Exp.reg{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.load{+a, +b}:
-      sp.arm.node.any(Nt.Exp.load{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.field{+a, +b, +c}:
-      sp.arm.node.any(Nt.Exp.field{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.byte{+a, +b}:
-      sp.arm.node.any(Nt.Exp.byte{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.op{+a, +b, +c}:
-      sp.arm.node.any(Nt.Exp.op{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.if{+a, +b, +c, +i, +j}:
-      sp.arm.node.any(Nt.Exp.if{a, b, c, i, j}, n, env, go, xs, h, he, hg)
-
-def sp.arm.leaf.any(+a: Nt.Exp, +n: Nat, +env: Sl.Env, go: S.Go(), -xs: N.Keys(), h: Sp.Env.only(env, xs), he: Sp.Exp.only(a, xs),
-  hg: @+v: Sl.Env -> @+m: Nat -> Sp.Env.only(v, xs) -> Sp.Gen.only(go(v, m), xs)) ->
-  Sp.Gen.only(Sl.Gen.with(Sl.Gen.with(go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), Sl.Row.most(), S.Leaf(n)), 0n, c0 => Nt.Ins.let{a, c0}), xs):
-  sp.gen.twice(Sl.Row.most(), go(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n), S.Leaf(n), c0 => Nt.Ins.let{a, c0}, xs,
-    hg(Sl.Env.snoc(env, Nt.Exp.loc{1n+n}), 2n+n, sp.snoc(env, Nt.Exp.loc{1n+n}, xs, h, Unit{})),
-    +c0 => g => (he, (Unit{}, (Unit{}, (Unit{}, (Unit{}, ((Unit{}, Unit{}), g)))))))
-
-def sp.arm.leaf(s: Sl.Fields, +r: Nat, +k: N.Key(), e: Nt.Exp, +n: Nat, +env: Sl.Env, go: S.Go(), -xs: N.Keys(), h: Sp.Env.only(env, xs), he: Sp.Exp.only(e, xs), hg: @+v: Sl.Env -> @+m: Nat -> Sp.Env.only(v, xs) -> Sp.Gen.only(go(v, m), xs)) ->
-  Sp.Gen.only(Sl.Arm.gen(s, Sl.Tree.leaf{}, r, k, e, n, env, go), xs):
-  match s e:
-    case Sl.Fields.load{} Nt.Exp.loc{+l}:
-      sp.gen.with(go(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n), Sl.Row.most(), S.Leaf(l), xs, hg(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{})), +c => g => (Unit{}, (Unit{}, (Unit{}, (Unit{}, ((Unit{}, Unit{}), g))))))
-    case Sl.Fields.load{} Nt.Exp.imm{+a}:
-      sp.arm.leaf.any(Nt.Exp.imm{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.reg{+a}:
-      sp.arm.leaf.any(Nt.Exp.reg{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.load{+a, +b}:
-      sp.arm.leaf.any(Nt.Exp.load{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.field{+a, +b, +c}:
-      sp.arm.leaf.any(Nt.Exp.field{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.byte{+a, +b}:
-      sp.arm.leaf.any(Nt.Exp.byte{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.op{+a, +b, +c}:
-      sp.arm.leaf.any(Nt.Exp.op{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.load{} Nt.Exp.if{+a, +b, +c, +i, +j}:
-      sp.arm.leaf.any(Nt.Exp.if{a, b, c, i, j}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.loc{+l}:
-      sp.gen.with(go(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n), Sl.Row.most(), S.Leaf(l), xs, hg(Sl.Env.snoc(env, Nt.Exp.loc{n}), 1n+n, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{})), +c => g => (Unit{}, (Unit{}, (Unit{}, (Unit{}, ((Unit{}, Unit{}), g))))))
-    case Sl.Fields.let{} Nt.Exp.imm{+a}:
-      sp.arm.leaf.any(Nt.Exp.imm{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.reg{+a}:
-      sp.arm.leaf.any(Nt.Exp.reg{a}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.load{+a, +b}:
-      sp.arm.leaf.any(Nt.Exp.load{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.field{+a, +b, +c}:
-      sp.arm.leaf.any(Nt.Exp.field{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.byte{+a, +b}:
-      sp.arm.leaf.any(Nt.Exp.byte{a, b}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.op{+a, +b, +c}:
-      sp.arm.leaf.any(Nt.Exp.op{a, b, c}, n, env, go, xs, h, he, hg)
-    case Sl.Fields.let{} Nt.Exp.if{+a, +b, +c, +i, +j}:
-      sp.arm.leaf.any(Nt.Exp.if{a, b, c, i, j}, n, env, go, xs, h, he, hg)
-
-def sp.arm(t: Sl.Tree, +s: Sl.Fields, +r: Nat, +k: N.Key(), e: Nt.Exp, +n: Nat, +env: Sl.Env, go: S.Go(), -xs: N.Keys(), h: Sp.Env.only(env, xs), he: Sp.Exp.only(e, xs), hg: @+v: Sl.Env -> @+m: Nat -> Sp.Env.only(v, xs) -> Sp.Gen.only(go(v, m), xs)) ->
-  Sp.Gen.only(Sl.Arm.gen(s, t, r, k, e, n, env, go), xs):
-  match t:
-    case Sl.Tree.none{}:
-      sp.arm.none(s, r, k, e, n, env, go, xs, h, he, hg)
-    case Sl.Tree.node{}:
-      sp.arm.node(s, r, k, e, n, env, go, xs, h, he, hg)
-    case Sl.Tree.leaf{}:
-      sp.arm.leaf(s, r, k, e, n, env, go, xs, h, he, hg)
-
-def sp.seen(t: Sl.Tree, +e: Nt.Exp, -xs: N.Keys(), h: S.Seen.only(t, xs), +he: Sp.Exp.only(e, xs)) -> Sp.Exp.only(Sl.Exp.seen(t, e), xs):
-  match t h:
-    case Sl.Tree.none{} _:
-      he
-    case Sl.Tree.leaf{} Tuple{a, b}:
-      (Unit{}, (he, (Unit{}, ((Unit{}, ((he, Unit{}), (Unit{}, (a, b)))), he))))
-    case Sl.Tree.node{} Tuple{a, b}:
-      (Unit{}, (he, (Unit{}, ((Unit{}, ((he, Unit{}), (Unit{}, (a, b)))), he))))
-
-def sp.arm.ins(only: Bool, -k: N.Key(), -n: Nat, -e: Nt.Exp, -a: Nt.Ins, -b: Nt.Ins, -c: Nt.Ins, -xs: N.Keys(), +hk: N.In(xs, k), +he: Sp.Exp.only(e, xs), ha: Sp.Ins.only(a, xs), hb: Sp.Ins.only(b, xs), hc: Sp.Ins.only(c, xs)) -> Sp.Ins.only(Sl.Arm.ins(only, k, n, e, a, b, c), xs):
-  match only:
-    case True{}:
-      (hk, (he, (Unit{}, (ha, hc))))
-    case False{}:
-      (hk, (he, (Unit{}, ((Unit{}, (he, (Unit{}, (ha, hb)))), hc))))
-
-def sp.code(c: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +n: Nat, -xs: N.Keys(), +h: Sp.Env.only(env, xs), +hk: Sp.Exp.only(k, xs), g: S.Code.only(c, xs)) -> Sp.Gen.only(Sl.Code.gen(c, env, k, n), xs):
-  match c g:
-    case Fl.Code.op{Fl.Op.whole{+x}, +d} Tuple{a, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{1n+n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 2n+n), 2n, i => Sl.Whole.ins(Sl.Atom.exp(env, x), n, i), xs, sp.code(d, env2, k, 2n+n, xs, sp.snoc(env, Nt.Exp.loc{1n+n}, xs, h, Unit{}), hk, b), +i => j => sp.op(Fl.Op.whole{x}, env, n, i, xs, h, a, j))
-    case Fl.Code.op{Fl.Op.tup{+q_o, +a_o, +b_o}, +d} Tuple{a, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.tup{q_o, a_o, b_o}), i => Sl.Op.ins(Fl.Op.tup{q_o, a_o, b_o}, env, n, i), xs, sp.code(d, env2, k, 1n+n, xs, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => sp.op(Fl.Op.tup{q_o, a_o, b_o}, env, n, i, xs, h, a, j))
-    case Fl.Code.op{Fl.Op.con{+a_o, +b_o}, +d} Tuple{a, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.con{a_o, b_o}), i => Sl.Op.ins(Fl.Op.con{a_o, b_o}, env, n, i), xs, sp.code(d, env2, k, 1n+n, xs, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => sp.op(Fl.Op.con{a_o, b_o}, env, n, i, xs, h, a, j))
-    case Fl.Code.op{Fl.Op.ctor{+k_o, +as_o}, +d} Tuple{a, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.ctor{k_o, as_o}), i => Sl.Op.ins(Fl.Op.ctor{k_o, as_o}, env, n, i), xs, sp.code(d, env2, k, 1n+n, xs, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => sp.op(Fl.Op.ctor{k_o, as_o}, env, n, i, xs, h, a, j))
-    case Fl.Code.op{Fl.Op.fun{+f_o, +as_o}, +d} Tuple{a, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.fun{f_o, as_o}), i => Sl.Op.ins(Fl.Op.fun{f_o, as_o}, env, n, i), xs, sp.code(d, env2, k, 1n+n, xs, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => sp.op(Fl.Op.fun{f_o, as_o}, env, n, i, xs, h, a, j))
-    case Fl.Code.op{Fl.Op.exp{+f_o, +as_o}, +d} Tuple{a, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.exp{f_o, as_o}), i => Sl.Op.ins(Fl.Op.exp{f_o, as_o}, env, n, i), xs, sp.code(d, env2, k, 1n+n, xs, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => sp.op(Fl.Op.exp{f_o, as_o}, env, n, i, xs, h, a, j))
-    case Fl.Code.op{Fl.Op.prim{+p_o, +a_o, +b_o}, +d} Tuple{a, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.prim{p_o, a_o, b_o}), i => Sl.Op.ins(Fl.Op.prim{p_o, a_o, b_o}, env, n, i), xs, sp.code(d, env2, k, 1n+n, xs, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => sp.op(Fl.Op.prim{p_o, a_o, b_o}, env, n, i, xs, h, a, j))
-    case Fl.Code.op{Fl.Op.pick{+r_o, +a_o, +b_o, +x_o, +y_o}, +d} Tuple{a, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Op.room(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}), i => Sl.Op.ins(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, i), xs, sp.code(d, env2, k, 1n+n, xs, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => sp.op(Fl.Op.pick{r_o, a_o, b_o, x_o, y_o}, env, n, i, xs, h, a, j))
-    case Fl.Code.push{+f, +as, +d} Tuple{a, b}:
-      +m = Nat.add(2n, List.length(&2, Fl.Atom, as))
-      sp.gen.with(Sl.Code.gen(d, env, Nt.Exp.loc{n}, 1n+n), m, i => Nt.Ins.cell{Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{m, f}}, Con{k, Sl.Atom.exps(env, as)}}, i}, xs, sp.code(d, env, Nt.Exp.loc{n}, 1n+n, xs, h, Unit{}, b),
-        +i => j => (Unit{}, ((Unit{}, (hk, sp.atoms(env, as, xs, h, a))), j)))
-    case Fl.Code.open{+a, +d} Tuple{a1, b}:
-      +e = Sl.Atom.exp(env, a)
-      +he = sp.atom(env, a, xs, h, a1)
-      +env2 = Sl.Env.with(Sl.Exp.locs(2n, n, Nil{}), env)
-      sp.gen.with(Sl.Code.gen(d, env2, k, 2n+n), 0n, i => Nt.Ins.call{Sl.Rt.head(), [e], Nt.Ins.call{Sl.Rt.tail(), [e], i}}, xs, sp.code(d, env2, k, 2n+n, xs, sp.with(Sl.Exp.locs(2n, n, Nil{}), env, xs, sp.locs(2n, n, Nil{}, xs, Unit{}), h), hk, b),
-        +i => j => ((he, Unit{}), ((he, Unit{}), j)))
-    case Fl.Code.more{+a, +c1, +c2} Tuple{a1, Tuple{b1, b2}}:
-      sp.gen.or(Sl.Code.gen(c1, env, k, n), Sl.Code.gen(c2, env, k, n), i => j => Nt.Ins.if{Nt.Test.nil{}, Sl.Atom.exp(env, a), Sl.Exp.any(), j, i}, xs, sp.code(c1, env, k, n, xs, h, hk, b1), sp.code(c2, env, k, n, xs, h, hk, b2),
-        +i => +j => p => q => (Unit{}, (sp.atom(env, a, xs, h, a1), (Unit{}, (q, p)))))
-    case Fl.Code.split{+q, +a, +d} Tuple{a1, b}:
-      +env2 = Sl.Env.with(Sl.Exp.loads(2n, n, 0n), env)
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Split.room(), i => Sl.Ins.pair(Sl.Atom.exp(env, a), Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n}, Sl.Exp.any(), i, Sl.Ins.stuck()}), xs, sp.code(d, env2, k, 1n+n, xs, sp.with(Sl.Exp.loads(2n, n, 0n), env, xs, sp.loads(2n, n, 0n, xs), h), hk, b),
-        +i => j => sp.pair(Sl.Atom.exp(env, a), Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n}, Sl.Exp.any(), i, Sl.Ins.stuck()}, xs, sp.atom(env, a, xs, h, a1), (sp.first(q, xs), (Unit{}, (Unit{}, (j, Unit{}))))))
-    case Fl.Code.unpair{+a, +d} Tuple{Tuple{q0, q1}, Tuple{a1, b}}:
-      +ls = {Con{Nt.Exp.loc{1n+n}, Sl.Exp.loads(2n, n, 0n)} : List<&2, Nt.Exp>}
-      +env2 = Sl.Env.with(ls, env)
-      sp.gen.with(Sl.Code.gen(d, env2, k, 2n+n), Fl.Split.room(), i => Sl.Ins.pair(Sl.Atom.exp(env, a), Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{n}), i}), xs, sp.code(d, env2, k, 2n+n, xs, sp.with(ls, env, xs, (Unit{}, sp.loads(2n, n, 0n, xs)), h), hk, b),
-        +i => j => sp.pair(Sl.Atom.exp(env, a), Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{n}), i}, xs, sp.atom(env, a, xs, h, a1), ((Unit{}, (Unit{}, (Unit{}, (q0, q1)))), j)))
-    case Fl.Code.pair{+q, +a, +d} Tuple{a1, b}:
-      +env2 = Sl.Env.with(Sl.Exp.loads(2n, n, 0n), env)
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), 0n, i => Nt.Ins.let{Sl.Atom.exp(env, a), Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n}, Sl.Exp.any(), i, Sl.Ins.stuck()}}, xs, sp.code(d, env2, k, 1n+n, xs, sp.with(Sl.Exp.loads(2n, n, 0n), env, xs, sp.loads(2n, n, 0n, xs), h), hk, b),
-        +i => j => (sp.atom(env, a, xs, h, a1), (sp.first(q, xs), (Unit{}, (Unit{}, (j, Unit{}))))))
-    case Fl.Code.data{+a, +d} Tuple{a1, b}:
-      sp.gen.with(Sl.Code.gen(d, env, k, n), 0n, i => Nt.Ins.if{Nt.Test.data{}, Sl.Atom.exp(env, a), Sl.Exp.any(), i, Sl.Ins.stuck()}, xs, sp.code(d, env, k, n, xs, h, hk, b), +i => j => (Unit{}, (sp.atom(env, a, xs, h, a1), (Unit{}, (j, Unit{})))))
-    case Fl.Code.rfl{+a, +d} Tuple{a1, b}:
-      sp.gen.with(Sl.Code.gen(d, env, k, n), 0n, i => Nt.Ins.if{Nt.Test.rfl{}, Sl.Atom.exp(env, a), Sl.Exp.any(), i, Sl.Ins.stuck()}, xs, sp.code(d, env, k, n, xs, h, hk, b), +i => j => (Unit{}, (sp.atom(env, a, xs, h, a1), (Unit{}, (j, Unit{})))))
-    case Fl.Code.mat{+a, +l, +c1, +c2} Tuple{a1, Tuple{hl, Tuple{b1, b2}}}:
-      +e = Sl.Atom.exp(env, a)
-      +he = sp.atom(env, a, xs, h, a1)
-      sp.gen.or(Sl.Code.gen(c1, env, k, n), Sl.Code.gen(c2, env, k, n), i => j => Nt.Ins.if{Nt.Test.lab{l}, e, Sl.Exp.any(), i, Nt.Ins.if{Nt.Test.is_lab{}, e, Sl.Exp.any(), j, Sl.Ins.stuck()}}, xs, sp.code(c1, env, k, n, xs, h, hk, b1), sp.code(c2, env, k, n, xs, h, hk, b2),
-        +i => +j => p => q => (hl, (he, (Unit{}, (p, (Unit{}, (he, (Unit{}, (q, Unit{})))))))))
-    case Fl.Code.norm{+a, +d} Tuple{a1, b}:
-      +env2 = Sl.Env.snoc(env, Nt.Exp.loc{n})
-      sp.gen.with(Sl.Code.gen(d, env2, k, 1n+n), Fl.Norm.room(), i => Sl.Ins.norm(Sl.Atom.exp(env, a), i), xs, sp.code(d, env2, k, 1n+n, xs, sp.snoc(env, Nt.Exp.loc{n}, xs, h, Unit{}), hk, b), +i => j => sp.norm(Sl.Atom.exp(env, a), i, xs, sp.atom(env, a, xs, h, a1), j))
-    case Fl.Code.arm{+a, +l, +r, +c1, +c2, +c3} Tuple{a1, Tuple{hl, Tuple{Tuple{_, ht}, Tuple{b1, Tuple{b2, b3}}}}}:
-      +e = Sl.Atom.exp(env, a)
-      +he = sp.atom(env, a, xs, h, a1)
-      +e2 = Sl.Exp.seen(Sl.Tree.named(l), e)
-      +only = Sl.Arm.is_exact(Sl.Fields.of(Nt.Special.of(l)), c2, c3, a, l, r)
-      sp.gen.or3(Sl.Arm.gen(Sl.Fields.of(Nt.Special.of(l)), Sl.Tree.of(l, r), r, l, e, n, env, v => m => Sl.Code.gen(c1, v, k, m)), Sl.Code.gen(c2, env, k, n), Sl.Code.gen(c3, env, k, n), i => j => m => Sl.Arm.ins(only, l, r, e2, i, j, m), xs,
-        sp.arm(Sl.Tree.of(l, r), Sl.Fields.of(Nt.Special.of(l)), r, l, e, n, env, v => m => Sl.Code.gen(c1, v, k, m), xs, h, he, +v => +m => hv => sp.code(c1, v, k, m, xs, hv, hk, b1)), sp.code(c2, env, k, n, xs, h, hk, b2), sp.code(c3, env, k, n, xs, h, hk, b3),
-        +i => +j => +m => p => q => s => sp.arm.ins(only, l, r, e2, i, j, m, xs, hl, sp.seen(Sl.Tree.named(l), e, xs, ht, he), p, q, s))
-    case Fl.Code.num{+t, +a, +c1, +c2} hn:
-      K.ff(Sp.Gen.only(Sl.Code.gen(Fl.Code.num{t, a, c1, c2}, env, k, n), xs), hn)
-    case Fl.Code.test{+r, +a, +b, +c1, +c2} hn:
-      K.ff(Sp.Gen.only(Sl.Code.gen(Fl.Code.test{r, a, b, c1, c2}, env, k, n), xs), hn)
-    case Fl.Code.len{+za, +zx, +zy} hn:
-      K.ff(Sp.Gen.only(Sl.Code.gen(Fl.Code.len{za, zx, zy}, env, k, n), xs), hn)
-    case Fl.Code.at{+za, +zv, +zi, +zx, +zy} hn:
-      K.ff(Sp.Gen.only(Sl.Code.gen(Fl.Code.at{za, zv, zi, zx, zy}, env, k, n), xs), hn)
-    case Fl.Code.put{+za, +zv, +zi, +zw, +zx, +zy} hn:
-      K.ff(Sp.Gen.only(Sl.Code.gen(Fl.Code.put{za, zv, zi, zw, zx, zy}, env, k, n), xs), hn)
-    case Fl.Code.ret{+a} ha:
-      sp.give(Sl.Atom.exp(env, a), k, xs, sp.atom(env, a, xs, h, ha), hk)
-    case Fl.Code.eval{+a} ha:
-      sp.eval(Sl.Atom.exp(env, a), k, xs, sp.atom(env, a, xs, h, ha), hk)
-    case Fl.Code.app{+d, +f, +x} Tuple{i, j}:
-      sp.ins.app(d, Sl.Atom.exp(env, f), Sl.Atom.exp(env, x), k, xs, sp.atom(env, f, xs, h, i), sp.atom(env, x, xs, h, j), hk)
-    case Fl.Code.apply{_, +f, +p} Tuple{i, j}:
-      (sp.atom(env, f, xs, h, i), (sp.atom(env, p, xs, h, j), (hk, Unit{})))
-    case Fl.Code.min{+a, +b} Tuple{i, j}:
-      ((sp.atom(env, a, xs, h, i), (sp.atom(env, b, xs, h, j), Unit{})), (Unit{}, (Unit{}, (Unit{}, (Unit{}, sp.give(Nt.Exp.loc{n}, k, xs, Unit{}, hk))))))
-    case Fl.Code.jump{_, +as} Tuple{_, j}:
-      sp.app(Sl.Atom.exps(env, as), [k], xs, sp.atoms(env, as, xs, h, j), (hk, Unit{}))
-    case Fl.Code.stuck{} _:
-      Unit{}
-
-def sp.fun.of(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, -xs: N.Keys(), h: Sp.Ins.only(c, xs)) ->
-  Body.only(Cd.Fun.body(Sl.Fun.of(m, f, n, c)), xs):
+def fun.of.only(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, -xs: N.Keys(), h: E.Ins.only(c, xs)) -> Body.only(Cd.Fun.body(Sl.Fun.of(m, f, n, c)), xs):
   match m:
     case 0n:
-      fun.body.only(Nt.Fun{f, n, c}, xs, h)
-    case 1n++p:
+      out.body.only(Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}}), f, n, xs, ins.code.only(c, n, Cd.Out{0, n, Nil{}}, xs, h, Unit{}))
+    case 1n+(+p):
       +ls = {[Nt.Exp.imm{Nt.Wd.num{1n+p}}, Nt.Exp.imm{Nt.Wd.hdr{0n, f}}] : List<&2, Nt.Exp>}
-      fun.body.only(Sl.Fun.of(1n+p, f, n, c), xs,
-        (Unit{}, (Unit{}, ((Unit{}, Unit{}), (sp.locs(n, 0n, ls, xs, (Unit{}, (Unit{}, Unit{}))), h)))))
+      +a = {Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.collect(n)}, Sl.Exp.locs(n, 0n, ls)} : Nt.Ins}
+      +x = {Nt.Exp.reg{Nt.Reg.lim()} : Nt.Exp}
+      +y = {Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{1n+p}}} : Nt.Exp}
+      +r = {Cd.Out{0, n, Nil{}} : Cd.Out}
+      +m0 = Cd.Ins.code(c, n, r)
+      +h0 = Cd.Ins.code(a, n, m0)
+      out.body.only(Cd.Ins.code(Nt.Ins.if{Nt.Test.lt{}, x, y, a, c}, n, r), f, n, xs,
+        ask.only(Nt.Test.lt{}, x, y, n, m0, h0, xs, Unit{}, Unit{}, Unit{}, +o => ho => ho,
+          +o => ho => calc.put.only(Cd.Op.calc(Nt.Op.plus{}, Cd.Exp.ref(Nt.Exp.reg{Nt.Reg.hp()}, True{}, n), Cd.Exp.ref(Nt.Exp.imm{Nt.Wd.num{1n+p}}, True{}, n)), n, o, xs, (Unit{}, (Unit{}, Unit{})), ho),
+          ins.code.only(a, n, m0, xs, (Unit{}, S.locs(n, 0n, ls, xs, (Unit{}, (Unit{}, Unit{})))), ins.code.only(c, n, r, xs, h, Unit{}))))
 
-def sp.gen.fun(g: Sl.Gen, +f: Nt.Fn, +n: Nat, -xs: N.Keys(), h: Sp.Gen.only(g, xs)) ->
-  Body.only(Cd.Fun.body(Sl.Gen.fun(g, f, n)), xs):
-  match g h:
-    case Sl.Gen{+c, +m} hc:
-      sp.fun.of(m, f, n, c, xs, hc)
-
-def sp.block(+f: Nt.Fn, w: Fl.Way, +n: Nat, +c: Fl.Code, -xs: N.Keys(), h: S.Code.only(c, xs)) ->
-  Body.only(Cd.Fun.body(Sl.Block.fun(Fl.Block{f, w, n, c})), xs):
-  match w:
-    case Fl.Way.run{}:
-      +es = Sl.Exp.locs(n, 0n, Nil{})
-      sp.gen.fun(Sl.Code.gen(c, Sl.Env.of(es), Nt.Exp.loc{n}, 1n+n), f, 1n+n, xs, sp.code(c, Sl.Env.of(es), Nt.Exp.loc{n}, 1n+n, xs, sp.env.of(es, xs, sp.locs(n, 0n, Nil{}, xs, Unit{})), Unit{}, h))
-    case Fl.Way.fun{+d}:
-      +es = Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)
-      +m = Sl.Fun.words(d)
-      sp.gen.fun(Sl.Code.gen(c, Sl.Env.of(es), Nt.Exp.loc{2n}, m), f, m, xs, sp.code(c, Sl.Env.of(es), Nt.Exp.loc{2n}, m, xs, sp.env.of(es, xs, sp.held(n, Nt.Exp.loc{1n}, 0n, 1n, xs, Unit{})), Unit{}, h))
-    case Fl.Way.exp{}:
-      +es = Sl.Exp.loads(n, 0n, 1n)
-      sp.gen.fun(Sl.Code.gen(c, Sl.Env.of(es), Nt.Exp.loc{1n}, 2n), f, 2n, xs, sp.code(c, Sl.Env.of(es), Nt.Exp.loc{1n}, 2n, xs, sp.env.of(es, xs, sp.loads(n, 0n, 1n, xs)), Unit{}, h))
-    case Fl.Way.frame{}:
-      +es = Sl.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n)
-      +k = {Nt.Exp.load{Nt.Exp.loc{1n}, 1n} : Nt.Exp}
-      sp.gen.fun(Sl.Code.gen(c, Sl.Env.of(es), k, 2n), f, 2n, xs, sp.code(c, Sl.Env.of(es), k, 2n, xs, sp.env.of(es, xs, sp.held(n, Nt.Exp.loc{0n}, 1n, 2n, xs, Unit{})), Unit{}, h))
-
-def sp.blocks(bs: List<&2, Fl.Block>, -xs: N.Keys(), h: S.Blocks.only(bs, xs)) ->
+def blocks.only(bs: List<&2, Fl.Block>, -xs: N.Keys(), h: S.Blocks.only(bs, xs)) ->
   Bodies.only(Ls.Funs.bodies(Sl.Blocks.each(bs), Nil{}), xs):
   match bs h:
     case Nil{} _:
       Unit{}
     case Con{Fl.Block{+f, +w, +n, +c}, +rest} Tuple{h1, hr}:
-      (sp.block(f, w, n, c, xs, h1), sp.blocks(rest, xs, hr))
+      (S.block(g => Body.only(Cd.Fun.body(g), xs), f, w, n, c, xs, h1, m => +j => +i => hi => fun.of.only(m, f, j, i, xs, hi)), blocks.only(rest, xs, hr))
 
 # Plain sides of a def: label keys and bounds
 # -------------------------------------------
@@ -2180,7 +1536,7 @@ def def.bodies.only(+sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +s
         Bodies.only(Ls.Funs.bodies(Sl.Home.funs(_), Nil{}), Side.keys(s, d0))
       %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(s, ns, ds0, cd)) :
         Bodies.only(Ls.Funs.bodies(_, Nil{}), Side.keys(s, d0))
-      sp.blocks(bs, Side.keys(s, d0), any.side.only(Nv.Term.is_fun(v), Nv.Term.arity(v), s, fd, sg, ns, ds0, k, v))
+      blocks.only(bs, Side.keys(s, d0), any.side.only(Nv.Term.is_fun(v), Nv.Term.arity(v), s, fd, sg, ns, ds0, k, v))
 
 # Sum of label budgets across distinct homes <= Form.size.defs(ds) / 4
 # --------------------------------------------------------------------
@@ -2591,7 +1947,7 @@ def start.bodies.only(+sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool) 
         (Unit{}, {==})))
   %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.start(Rt.Rt.start(), ns, c)) :
     Bodies.only(Ls.Funs.bodies(_, Nil{}), Nil{})
-  sp.blocks(bs, Nil{}, hb)
+  blocks.only(bs, Nil{}, hb)
 
 def w32.labs.eq(w: Cd.Word32) -> {W32.labs(w) == Rl.W32.labs(w) : Nat}:
   match w:
