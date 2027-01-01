@@ -69,7 +69,7 @@ def kept.move(+c: Md.Cfg, +d: Md.Cfg, +z: T.Kept, +b: Nat, +q: Md.Rest, e: {c ==
   l
 
 def idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +ts: List<&2, Sv.Spirv.Round>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +a: U32, +n: U32, +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
-  +m5: Mm.Buffers, e: {Su.Step(c, most) == Su.After(0, Md.Serve(0, m5, a, n, Md.Rest{ts, gs, xs, qs}, most), most) : Md.Cfg}, k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
+  +m5: Mm.Buffers, e: {Su.Step(c, most) == Su.After(0, a, Md.Serve(0, m5, a, n, Md.Rest{ts, gs, xs, qs}, most), most) : Md.Cfg}, k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
   Woke(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most):
   +t = Sv.Spirv.turn(ts)
   +g5 = Lo.big.move(m, m5, g, Lo.size(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 0, l))
