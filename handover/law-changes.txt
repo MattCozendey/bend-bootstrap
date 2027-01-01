@@ -325,7 +325,7 @@ J12 N.Lane.goes.far (lanes_now.bend), a lane on its way from a call: MORE IS SAI
          Own.next of lanes_next_call.bend, and Others.at of lanes_next_opens.bend ask for Held (both), and `opens` of lanes_joins_opens.bend asks for Whole. The same clause is in Start.is of lanes_inside_ahead.bend and in lanes_still_task.bend.
     Judged, 0 refused, 0 unknown: lanes_helper_far 334, _next_call 3563, _next_opens 3346, _real_offer 2910, _first 3272, _sure_real 1859, _joins_opens_off 5095, _joins_opens 6327, _stands_piece 2832; all other files that name Lane.goes, in two books: 7744, 6541.
          lanes_x2_first with its imports: 3 refused (stops of lanes_x2_one, go of lanes_native, stops.at of lanes_x2_first), the same 3 on the base without J12.
- J12 B.Came (lanes_boots), the lane is at a call or behind one: MORE IS SAID of the buffers.
+ J15 B.Came (lanes_boots), the lane is at a call or behind one: MORE IS SAID of the buffers.
     old  Came(..) = the state is 0 & (some steps back, the lane was at the call)
     new  Came(..) = (the state is 0 & Counted(v) & Regs.there(v)) & (some steps back, the lane was at the call)        Counted (lanes_now): the word 34 of control says no more pages than the buffer 1 has.
          Regs.there: the program has its registers, so the word 40 is not 0. Tops.stay says it of each turn before the call; when the call comes in the first turn of a dispatch, nothing said it.
