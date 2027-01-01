@@ -42,6 +42,8 @@ import ./lanes_holds.bend as H
 import ./lanes_show_room.bend as Rm
 import ./lanes_shows_words.bend as Sw
 import ./lanes_shows_arrays.bend as Sa
+import ../../Link/proofs/cells.bend as Ce
+import ../../../../Compiler/Native/proofs/view.bend as Vi
 
 # The numbers
 # -----------
@@ -88,13 +90,18 @@ def zeros(n: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +e: Sa.Same2(v, u), h: S.Words
     case 1n+(+p) Tuple{a, more}:
       (Equal.trans(Maybe<&2, U32>, Me.Read(u, 2, Gr.U(p)), Me.Read(v, 2, Gr.U(p)), Some{0}, Tu.read.same.buf(v, u, 2, Gr.U(p), e), a), zeros(p, u, v, e, more))
 
+def zero(+u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +ef: {Nt.Mem.get(k, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +e: Sa.Same2(v, u), h: S.Arrays.zero(v, Nt.Mem.get(m, Nt.Flat.at()))) -> S.Arrays.zero(u, Nt.Mem.get(k, Nt.Flat.at())):
+  %Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), ef) : S.Arrays.zero(u, _)
+  Ce.flat.zero.move(v, u, Vi.Wds.length(Nt.Flat.ws(Nt.Mem.get(m, Nt.Flat.at()))), e, h)
+
 # LAW: for the first lane. r32: the count of the pages after the turn
 def owner(+b: Bool, +q: Bool, +g: Bool, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +t9: Nat, +hp: Nat, +st: Nat, +lm: Nat, +tp: Nat, +base: Nat, +np: Nat, +next: Nt.Wd, +pu: Nat, +pa: Nat,
   +ef: {Nt.Mem.get(k, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +e: Sa.Same2(v, u), +e33: Sw.Same(u, v, 33), +e34: Sw.Same(u, v, 34), +e35: Sw.Same(u, v, 35), +e36: Sw.Same(u, v, 36), +e37: Sw.Same(u, v, 37), +e38: Sw.Same(u, v, 38), +e39: Sw.Same(u, v, 39),
   +us: Gc.Le(Ss.Used(b, q, g, hp, tp, pu, np), pa), +ha: Gc.Le(pa, U32.to_nat(65535)), +sz: Size(u, pa), +r32: S.Control.is(u, 32, Gr.U(Ss.Used(b, q, g, hp, tp, pu, np))), +h33: S.Control.is(v, 33, 0), +h34: S.Control.is(v, 34, Gr.U(pa)), +h35: S.Control.is(v, 35, 0),
-  ar: Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v)) -> S.Arrays.at(0n, n, u, k, Ss.Showed(b, q, g, t9, hp, st, lm, tp, Mn.W(pu), base, np, next)):
+  aa: Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), S.Arrays.zero(v, Nt.Mem.get(m, Nt.Flat.at())))) -> S.Arrays.at(0n, n, u, k, Ss.Showed(b, q, g, t9, hp, st, lm, tp, Mn.W(pu), base, np, next)):
+  (ar, +az) = aa
   +p = Ss.Used(b, q, g, hp, tp, pu, np)
-  ((%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), ef) : Ls.Arrays(_, n, u); arrays(Nt.Mem.get(m, Nt.Flat.at()), n, u, v, e, e36, e37, e38, e39, ar)),
+  (((%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), ef) : Ls.Arrays(_, n, u); arrays(Nt.Mem.get(m, Nt.Flat.at()), n, u, v, e, e36, e37, e38, e39, ar)), zero(u, v, m, k, ef, e, az)),
     (p, (at.words(Bool.and(q, g), Mn.Pages(Ss.Far(np, Ss.At(b, tp, hp))), pu), (pa, (us, (K.le.lt(pa, Nm.n65536(), K.le.trans(1n+pa, 1n+U32.to_nat(65535), Nm.n65536(), ha, Rm.few())), (sz,
       (((%Equal.sym(U32, U32.from_nat(p), Gr.U(p), Nu.u32.from(p)) : S.Control.is(u, 32, _); r32), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 33), Me.Read(v, 0, 33), Some{0}, e33, h33)),
         ((%Equal.sym(U32, U32.from_nat(pa), Gr.U(pa), Nu.u32.from(pa)) : S.Control.is(u, 34, _); Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 34), Me.Read(v, 0, 34), Some{Gr.U(pa)}, e34, h34)), Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 35), Me.Read(v, 0, 35), Some{0}, e35, h35))))))))))

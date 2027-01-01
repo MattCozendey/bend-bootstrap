@@ -176,7 +176,7 @@ def taking(+g: N.Prog, +q: Ss2.Fix, +s0: Fl.Step, +r: U32, +e: U32, +w0: Nat, +w
       +lt = K.le.trans(2n+l, w, 64n, hl, Ig.wide.in(n, w, ew))
       +er = Equal.sym(U32, Me.Bit(b), r, Br.bit.of(r, hr))
       +ow = Ig.own(N.Prog.nums(g), bs, two, 1n+l, e, f, Ig.pick(63n, N.Prog.nums(g), l, two, e, bs, Ac.quiet.of(63n, N.Turn{g, q, s0, r, e, w0}, g, e, w0, bs, la), lt))
-      runs(two, w, n, size, kk, l, w0, b, e, bs, fw, hl, hw0, ew, K.p2.snd({w == Wt.Wide(n) : Nat}, Li.Le(w, n), wi), fi, K.p2.fst(Rd.Rests(bs, two, 1n+l, e), S.Yes(U32.is_lt(Ls.Get(bs, two, 1n+l, 1n, 86), U32.inc(e))), ow), bank(bs, two, 1n+l, r, w0, f, w1, K.le.of_zero(l), lt, (hr, more)),
+      runs(two, w, n, size, kk, l, w0, b, e, bs, fw, hl, hw0, ew, K.p2.snd({w == Wt.Wide(n) : Nat}, Li.Le(w, n), wi), fi, Ig.own.rests(bs, two, 1n+l, e, ow), bank(bs, two, 1n+l, r, w0, f, w1, K.le.of_zero(l), lt, (hr, more)),
         Sa.told(bs, two, r, b, e, w0, er, f0),
         +u => le => Sa.listed(Nat.min(u, Wt.Wide(n)), 0n, w0, bs, two, b, e, f, (%er : N.Boards.quiet(w0, bs, two, _, e); bq),
           (%Equal.sym(Nat, Nat.add(Nat.min(u, Wt.Wide(n)), 0n), Nat.min(u, Wt.Wide(n)), K.add.zero(Nat.min(u, Wt.Wide(n)))) : Li.Le(_, w0); K.le.trans(Nat.min(u, Wt.Wide(n)), u, w0, Mx.min.l(u, Wt.Wide(n)), le))))

@@ -25,7 +25,7 @@ def live.yes(+own9: Gv9.Low, s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, 
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{1n}, s0}, found, {==},
-        (Nt.Wd.num{1n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{1n}, hf, {==}, in, i), Inr{({==}, (Nt.Wd.num{1n}, ({==}, {==})))})))
+        (Nt.Wd.num{1n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{1n}, hf, {==}, in, i), Inr{({==}, (Nt.Wd.num{1n}, ({==}, {==})))})), {==})
 
 def live.last(+own9: Gv9.Low, s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Live.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +in: Sp.Le(1n+x, A.Flat.end(f)), +i: A.Is(Nt.Flat.ws(f), x, Nt.Wd.num{0n}), +eq: {x == e : Nat}) -> {Live.run(own9, 1n+q, x, e, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}:
   match s:
@@ -33,7 +33,7 @@ def live.last(+own9: Gv9.Low, s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd,
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
         (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf, {==}, in, i), Inl{({==},
-          Inl{(O.some(Bool, Nat.is_eq(x, e), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})})))
+          Inl{(O.some(Bool, Nat.is_eq(x, e), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})})), {==})
 
 def live.next(+own9: Gv9.Low, s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Me0.Live.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +fx: {Nt.Nat.fits(1n+x) == True{} : Bool}, +in: Sp.Le(1n+x, A.Flat.end(f)), +i: A.Is(Nt.Flat.ws(f), x, Nt.Wd.num{0n}), +lt: Sp.Le(1n+x, e),
   h: {Live.run(own9, q, 1n+x, e, s, fs) == o : Nt.Res}) -> {Live.run(own9, 1n+q, x, e, s, fs) == o : Nt.Res}:
@@ -43,7 +43,7 @@ def live.next(+own9: Gv9.Low, s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd,
       D0.fun.run(own9, Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
         (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf, {==}, in, i), Inl{({==},
           Inr{(O.some(Bool, Nat.is_eq(x, e), False{}, M.ne.lt(x, e, lt)), ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{e}],
-            (Ao.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{1n}), Nt.Wd.adr{1n+x}, Some{[Nt.Wd.adr{e}]}, [Nt.Wd.adr{e}], Ao.plus(x, 1n, 1n+x, {==}, fx), {==}), h)))})})))
+            (Ao.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{1n}), Nt.Wd.adr{1n+x}, Some{[Nt.Wd.adr{e}]}, [Nt.Wd.adr{e}], Ao.plus(x, 1n, 1n+x, {==}, fx), {==}), h)))})})), {==})
 
 def live.run(+own9: Gv9.Low, n: Nat, +j: Nat, +x: Nat, +e: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Live.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +ee: {Nat.add(n, x) == e : Nat}, +hi: Sp.Le(1n+e, A.Flat.end(f)), h: Mk.Bits(1n+n, Nt.Flat.ws(f), x)) ->
   Me0.Lives(n, Nt.Flat.ws(f), x, s, Live.run(own9, Nat.add(n, 1n+j), x, e, s, fs)):

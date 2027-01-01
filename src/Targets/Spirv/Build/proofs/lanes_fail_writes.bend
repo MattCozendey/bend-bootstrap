@@ -10,6 +10,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/half.bend as Hf
 import ../../../../Shared/proofs/u32.bend as Uu
+import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
@@ -22,6 +23,7 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/zones.bend as Zo
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/turn_touches.bend as Tt
+import ../../Machine/proofs/writes.bend as Wr
 import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/slice.bend as Sc
@@ -1132,9 +1134,9 @@ type St is Data:
 def Sts() -> Data:
   List<&2, St>
 
-# what the save reads
+# what the save reads, and what Fixed, Words and Lo of ./lanes_lane.bend read and set
 def Kept() -> Xs():
-  [G.Rel(), G.Base(), G.Fc(), G.Ready(), G.Bank(), G.Me(), G.Aside()]
+  [G.Rel(), G.Base(), G.Fc(), G.Ready(), G.Bank(), G.Me(), G.Aside(), G.Vars(), G.Turns(), Ma.Two(), G.On(), G.Mode(), G.Piece(), G.Lo(), 87]
 
 # where the turn began, behind its head: its variables and buffers, and the place of its links
 type Amb is Data:
@@ -1152,10 +1154,18 @@ def Stay(js: Xs(), +ws: Xs(), +us: Xs()) -> Data:
     case Con{+j, rest}:
       Gc.And({Me.At(U32, us, j, 0) == Me.At(U32, ws, j, 0) : Mu()}, Stay(rest, ws, us))
 
+# the link that a turn may write
+def Spot(+b: U32, +rl: U32) -> U32:
+  U32.add(b, U32.add(rl, G.At.full()))
+
+# what the turn may leave in this link: what was there, 0, or 1
+def Bits(+j: U32, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.Alt({Me.Read(u, 0, j) == Me.Read(v, 0, j) : Mu()}, Gc.Alt({Me.Read(u, 0, j) == Some{0} : Mu()}, {Me.Read(u, 0, j) == Some{1} : Mu()}))
+
 def Clean(+a: Amb, +us: Xs(), +u: Mm.Buffers) -> Data:
   match a:
     case Amb{+ws, +v, +b, +rl}:
-      Gc.And(Stay(Kept(), ws, us), Sa.From(Words(b, rl), v, u))
+      Gc.And(Stay(Kept(), ws, us), Gc.And(Sa.From(Words(b, rl), v, u), Bits(Spot(b, rl), v, u)))
 
 def St.now(+a: Amb, x: St, +us: Xs(), +u: Mm.Buffers) -> Data:
   match x:
@@ -1611,17 +1621,66 @@ def Lets(+i: U32, +e: Sh.Exp, xs: Sts()) -> Sts():
     case Con{x, rest}:
       Con{Let.st(i, e, x), Lets(i, e, rest)}
 
-def Put.st(+b: U32, +e: Sh.Exp, x: St) -> St:
+# whether an expression is 0 or 1
+def Is.truth(o: Sh.Bin) -> Bool:
+  match o:
+    case Sh.Bin.add{}:
+      False{}
+    case Sh.Bin.sub{}:
+      False{}
+    case Sh.Bin.mul{}:
+      False{}
+    case Sh.Bin.div{}:
+      False{}
+    case Sh.Bin.mod{}:
+      False{}
+    case Sh.Bin.and{}:
+      False{}
+    case Sh.Bin.or{}:
+      False{}
+    case Sh.Bin.xor{}:
+      False{}
+    case Sh.Bin.shl{}:
+      False{}
+    case Sh.Bin.shr{}:
+      False{}
+    case Sh.Bin.eq{}:
+      True{}
+    case Sh.Bin.ne{}:
+      True{}
+    case Sh.Bin.lt{}:
+      True{}
+    case Sh.Bin.ge{}:
+      True{}
+
+def Is.bit(f: Sh.Exp) -> Bool:
+  match f:
+    case Sh.Exp.k{+x}:
+      U32.is_eq(x, 0) || U32.is_eq(x, 1)
+    case Sh.Exp.var{_}:
+      False{}
+    case Sh.Exp.at{_, _}:
+      False{}
+    case Sh.Exp.op{o, _, _}:
+      Is.truth(o)
+    case Sh.Exp.ones{_}:
+      False{}
+    case Sh.Exp.pick{_, _, _}:
+      False{}
+    case Sh.Exp.lane{}:
+      False{}
+
+def Put.st(+b: U32, +e: Sh.Exp, +f: Sh.Exp, x: St) -> St:
   match x:
     case St{cl, t0, fs}:
-      St{cl && (U32.is_eq(b, 0) && Is.own(e)), t0, fs}
+      St{cl && ((U32.is_eq(b, 0) && Is.own(e)) && Is.bit(f)), t0, fs}
 
-def Puts(+b: U32, +e: Sh.Exp, xs: Sts()) -> Sts():
+def Puts(+b: U32, +e: Sh.Exp, +f: Sh.Exp, xs: Sts()) -> Sts():
   match xs:
     case Nil{}:
       Nil{}
     case Con{x, rest}:
-      Con{Put.st(b, e, x), Puts(b, e, rest)}
+      Con{Put.st(b, e, f, x), Puts(b, e, f, rest)}
 
 def Flow(c: Sh.Code, +xs: Sts()) -> Sts():
   match c:
@@ -1629,8 +1688,8 @@ def Flow(c: Sh.Code, +xs: Sts()) -> Sts():
       xs
     case Sh.Code.set{+i, +e, d}:
       Flow(d, Merge(Lets(i, e, xs)))
-    case Sh.Code.put{+b, +e, _, d}:
-      Flow(d, Merge(Puts(b, e, xs)))
+    case Sh.Code.put{+b, +e, +f, d}:
+      Flow(d, Merge(Puts(b, e, f, xs)))
     case Sh.Code.if{+t, a, b, d}:
       Flow(d, Merge(app(Flow(a, On(t, xs)), Flow(b, Off(t, xs)))))
     case Sh.Code.switch{_, cs, d}:
@@ -2006,11 +2065,121 @@ def base(+ws: Xs(), +us: Xs(), +b: U32, h: S.Vars.has(ws, G.Base(), b), g: Stay(
     case Tuple{_, Tuple{a, _}}:
       Equal.trans(Mu(), Me.At(U32, us, G.Base(), 0), Me.At(U32, ws, G.Base(), 0), Some{b}, a, h)
 
-def clean.put(+a: Amb, +b: U32, +e: Sh.Exp, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +x: U32, +w: Mm.Buffers, ar: Amb.right(a), +g: Ev(e, n, us, u, j), +wr: {Me.Write(u, b, j, x) == Some{w} : Maybe<&2, Mm.Buffers>}, +o: Yes(U32.is_eq(b, 0) && Is.own(e)), h: Clean(a, us, u)) -> Clean(a, us, w):
+def Bit.is(+z: U32) -> Data:
+  Gc.Alt({z == 0 : U32}, {z == 1 : U32})
+
+def bit.is(b: Bool, +z: U32, t: {Some{Me.Bit(b)} == Some{z} : Mu()}) -> Bit.is(z):
+  match b t:
+    case True{} t:
+      Inr{Equal.sym(U32, 1, z, K.some.inj(U32, 1, z, t))}
+    case False{} t:
+      Inl{Equal.sym(U32, 0, z, K.some.inj(U32, 0, z, t))}
+
+def test.of(o: Sh.Bin, +a: U32, +b: U32, +z: U32, h: Yes(Is.truth(o)), t: {Me.Bin.eval(o, a, b) == Some{z} : Mu()}) -> Bit.is(z):
+  match o h t:
+    case Sh.Bin.add{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.sub{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.mul{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.div{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.mod{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.and{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.or{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.xor{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.shl{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.shr{} h _:
+      K.ff(Bit.is(z), h)
+    case Sh.Bin.eq{} _ t:
+      bit.is(U32.is_eq(a, b), z, t)
+    case Sh.Bin.ne{} _ t:
+      bit.is(U32.is_ne(a, b), z, t)
+    case Sh.Bin.lt{} _ t:
+      bit.is(U32.is_lt(a, b), z, t)
+    case Sh.Bin.ge{} _ t:
+      bit.is(U32.is_ge(a, b), z, t)
+
+def bit.k(b: Bool, +x: U32, +e: {U32.is_eq(x, 0) == b : Bool}, h: Yes(b || U32.is_eq(x, 1))) -> Bit.is(x):
+  match b e h:
+    case True{} e _:
+      Inl{Uu.u32.eq(x, 0, e)}
+    case False{} _ h:
+      Inr{Uu.u32.eq(x, 1, h)}
+
+def bit.of(f: Sh.Exp, +n: U32, +us: Xs(), +u: Mm.Buffers, +y: U32, +h: Yes(Is.bit(f)), g: Ev(f, n, us, u, y)) -> Bit.is(y):
+  match f h g:
+    case Sh.Exp.k{+x} +h g:
+      %K.some.inj(U32, x, y, g) : Bit.is(_)
+      bit.k(U32.is_eq(x, 0), x, {==}, h)
+    case Sh.Exp.var{_} h _:
+      K.ff(Bit.is(y), h)
+    case Sh.Exp.at{_, _} h _:
+      K.ff(Bit.is(y), h)
+    case Sh.Exp.op{+o, +a, +b} +h g:
+      both(Bit.is(y), o, a, b, n, us, u, y, g, +p => +q => _ => _ => t => test.of(o, p, q, y, h, t))
+    case Sh.Exp.ones{_} h _:
+      K.ff(Bit.is(y), h)
+    case Sh.Exp.pick{_, _, _} h _:
+      K.ff(Bit.is(y), h)
+    case Sh.Exp.lane{} h _:
+      K.ff(Bit.is(y), h)
+
+def pin(a: Nat, n: Nat, h: Yes(Nat.is_le(a, n) && Nat.is_lt(n, Nat.add(a, 1n)))) -> {a == n : Nat}:
+  match a n:
+    case 0n 0n:
+      {==}
+    case 0n 1n+(+m):
+      K.ft({0n == 1n+m : Nat}, Equal.sym(Bool, False{}, True{}, K.lt.le(1n+m, 1n, h)))
+    case 1n+a 0n:
+      K.ft({1n+a == 0n : Nat}, Equal.sym(Bool, False{}, True{}, h))
+    case 1n+(+a) 1n+(+m):
+      Equal.cong(Nat, Nat, k => 1n+k, a, m, pin(a, m, h))
+
+def or.no(a: Bool, h: Yes(a || False{})) -> Yes(a):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+# the one word of the zone
+def spot.is(+b: U32, +rl: U32, +j: U32, h: Yes(Tt.Writes(Words(b, rl), 0, j))) -> {Spot(b, rl) == j : U32}:
+  +w = Spot(b, rl)
+  +e = pin(U32.to_nat(w), U32.to_nat(j), or.no(Nat.is_le(U32.to_nat(w), U32.to_nat(j)) && Nat.is_lt(U32.to_nat(j), Nat.add(U32.to_nat(w), 1n)), h))
+  K.trans3(U32, w, U32.from_nat(U32.to_nat(w)), U32.from_nat(U32.to_nat(j)), j, Equal.sym(U32, U32.from_nat(U32.to_nat(w)), w, Na.from.to(w)), Equal.cong(Nat, U32, k => U32.from_nat(k), U32.to_nat(w), U32.to_nat(j), e), Na.from.to(j))
+
+def bits.put(+v: Mm.Buffers, +w: Mm.Buffers, +j: U32, +x: U32, r: {Me.Read(w, 0, j) == Some{x} : Mu()}, h: Bit.is(x)) -> Bits(j, v, w):
+  match h:
+    case Inl{e}:
+      Inr{Inl{(%e : {Me.Read(w, 0, j) == Some{_} : Mu()}; r)}}
+    case Inr{e}:
+      Inr{Inr{(%e : {Me.Read(w, 0, j) == Some{_} : Mu()}; r)}}
+
+def bits.then(+j: U32, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, h: Bits(j, v, u), g: Bits(j, u, w)) -> Bits(j, v, w):
+  match h g:
+    case _ Inr{x}:
+      Inr{x}
+    case Inl{a} Inl{b}:
+      Inl{Equal.trans(Mu(), Me.Read(w, 0, j), Me.Read(u, 0, j), Me.Read(v, 0, j), b, a)}
+    case Inr{Inl{a}} Inl{b}:
+      Inr{Inl{Equal.trans(Mu(), Me.Read(w, 0, j), Me.Read(u, 0, j), Some{0}, b, a)}}
+    case Inr{Inr{a}} Inl{b}:
+      Inr{Inr{Equal.trans(Mu(), Me.Read(w, 0, j), Me.Read(u, 0, j), Some{1}, b, a)}}
+
+def clean.put(+a: Amb, +b: U32, +e: Sh.Exp, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +x: U32, +w: Mm.Buffers, ar: Amb.right(a), +g: Ev(e, n, us, u, j), bx: Bit.is(x), +wr: {Me.Write(u, b, j, x) == Some{w} : Maybe<&2, Mm.Buffers>}, +o: Yes(U32.is_eq(b, 0) && Is.own(e)), h: Clean(a, us, u)) -> Clean(a, us, w):
   match a ar h:
-    case Amb{+ws, +v, +b0, +rl} Tuple{hr, hb} Tuple{+p, q}:
-      (p, Pl.from.then(Words(b0, rl), v, u, w, q, Pl.from.put(Words(b0, rl), u, b, j, x, w, wr, (%Equal.sym(U32, b, 0, Uu.u32.eq(b, 0, K.and.l(U32.is_eq(b, 0), Is.own(e), o))) : {Tt.Writes(Words(b0, rl), _, j) == True{} : Bool};
-        writes(e, b0, rl, n, us, u, j, rel(ws, us, rl, hr, p), base(ws, us, b0, hb, p), K.and.r(U32.is_eq(b, 0), Is.own(e), o), g)))))
+    case Amb{+ws, +v, +b0, +rl} Tuple{hr, hb} Tuple{+p, Tuple{q, _}}:
+      +z = {Uu.u32.eq(b, 0, K.and.l(U32.is_eq(b, 0), Is.own(e), o)) : {b == 0 : U32}}
+      +y = {writes(e, b0, rl, n, us, u, j, rel(ws, us, rl, hr, p), base(ws, us, b0, hb, p), K.and.r(U32.is_eq(b, 0), Is.own(e), o), g) : Yes(Tt.Writes(Words(b0, rl), 0, j))}
+      (p, (Pl.from.then(Words(b0, rl), v, u, w, q, Pl.from.put(Words(b0, rl), u, b, j, x, w, wr, (%Equal.sym(U32, b, 0, z) : {Tt.Writes(Words(b0, rl), _, j) == True{} : Bool}; y))),
+        (%Equal.sym(U32, Spot(b0, rl), j, spot.is(b0, rl, j, y)) : Bits(_, v, w); bits.put(v, w, j, x, (%z : {Me.Read(w, _, j) == Some{x} : Mu()}; Wr.there(u, b, j, x, w, wr)), bx))))
 
 def may(+a: Bool, b: Bool, -A: Data, -B: Data, h: Gc.Alt(No(a), A), f: Yes(b) -> A -> B) -> Gc.Alt(No(a && b), B):
   match b h:
@@ -2021,19 +2190,19 @@ def may(+a: Bool, b: Bool, -A: Data, -B: Data, h: Gc.Alt(No(a), A), f: Yes(b) ->
     case True{} Inr{x}:
       Inr{f({==})(x)}
 
-def put.one(x: St, +b: U32, +e: Sh.Exp, +a: Amb, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +y: U32, +w: Mm.Buffers, +ar: Amb.right(a), +g: Ev(e, n, us, u, j), +wr: {Me.Write(u, b, j, y) == Some{w} : Maybe<&2, Mm.Buffers>}, h: St.now(a, x, us, u)) -> St.now(a, Put.st(b, e, x), us, w):
+def put.one(x: St, +b: U32, +e: Sh.Exp, +f: Sh.Exp, +a: Amb, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +y: U32, +w: Mm.Buffers, +ar: Amb.right(a), +g: Ev(e, n, us, u, j), +gf: Ev(f, n, us, u, y), +wr: {Me.Write(u, b, j, y) == Some{w} : Maybe<&2, Mm.Buffers>}, h: St.now(a, x, us, u)) -> St.now(a, Put.st(b, e, f, x), us, w):
   match x h:
-    case St{+cl, _, _} Tuple{hf, Tuple{c, f}}:
-      (hf, (may(cl, U32.is_eq(b, 0) && Is.own(e), Clean(a, us, u), Clean(a, us, w), c, +o => q => clean.put(a, b, e, n, us, u, j, y, w, ar, g, wr, o, q)), f))
+    case St{+cl, _, _} Tuple{hf, Tuple{c, l}}:
+      (hf, (may(cl, (U32.is_eq(b, 0) && Is.own(e)) && Is.bit(f), Clean(a, us, u), Clean(a, us, w), c, +o => q => clean.put(a, b, e, n, us, u, j, y, w, ar, g, bit.of(f, n, us, u, y, K.and.r(U32.is_eq(b, 0) && Is.own(e), Is.bit(f), o), gf), wr, K.and.l(U32.is_eq(b, 0) && Is.own(e), Is.bit(f), o), q)), l))
 
-def puts(xs: Sts(), +b: U32, +e: Sh.Exp, +a: Amb, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +y: U32, +w: Mm.Buffers, +ar: Amb.right(a), +g: Ev(e, n, us, u, j), +wr: {Me.Write(u, b, j, y) == Some{w} : Maybe<&2, Mm.Buffers>}, h: Now(a, xs, us, u)) -> Now(a, Puts(b, e, xs), us, w):
+def puts(xs: Sts(), +b: U32, +e: Sh.Exp, +f: Sh.Exp, +a: Amb, +n: U32, +us: Xs(), +u: Mm.Buffers, +j: U32, +y: U32, +w: Mm.Buffers, +ar: Amb.right(a), +g: Ev(e, n, us, u, j), +gf: Ev(f, n, us, u, y), +wr: {Me.Write(u, b, j, y) == Some{w} : Maybe<&2, Mm.Buffers>}, h: Now(a, xs, us, u)) -> Now(a, Puts(b, e, f, xs), us, w):
   match xs h:
     case Nil{} e0:
       e0
     case Con{+x, _} Inl{p}:
-      Inl{put.one(x, b, e, a, n, us, u, j, y, w, ar, g, wr, p)}
+      Inl{put.one(x, b, e, f, a, n, us, u, j, y, w, ar, g, gf, wr, p)}
     case Con{_, +rest} Inr{r}:
-      Inr{puts(rest, b, e, a, n, us, u, j, y, w, ar, g, wr, r)}
+      Inr{puts(rest, b, e, f, a, n, us, u, j, y, w, ar, g, gf, wr, r)}
 
 # A run ends in one of the states
 # -------------------------------
@@ -2069,9 +2238,9 @@ def sound(c: Sh.Code, +xs: Sts(), +a: Amb, +n: U32, +k: U32, +i: U32, +us: Xs(),
         sound(d, Merge(Lets(j, e, xs)), a, n, k, i, Me.With(U32, us, j, 0, y), u, s, ar, merge(Lets(j, e, xs), a, Me.With(U32, us, j, 0, y), u, sets(xs, j, e, a, n, us, u, y, p, h)), r))
     case Sh.Code.put{+b, +e, +f, +d}:
       X.given(U32, Me.St, Ends(a, Flow(Sh.Code.put{b, e, f, d}, xs), s), Me.Exp.eval(e, n, us, u), +j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(f, n, us, u), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(u, b, j, x), w => Me.Code.run(d, n, k, i, us, w))), s, r0, +j => +p => r =>
-        X.given(U32, Me.St, Ends(a, Flow(Sh.Code.put{b, e, f, d}, xs), s), Me.Exp.eval(f, n, us, u), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(u, b, j, x), w => Me.Code.run(d, n, k, i, us, w)), s, r, +y => q => r2 =>
+        X.given(U32, Me.St, Ends(a, Flow(Sh.Code.put{b, e, f, d}, xs), s), Me.Exp.eval(f, n, us, u), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(u, b, j, x), w => Me.Code.run(d, n, k, i, us, w)), s, r, +y => +q => r2 =>
           X.given(Mm.Buffers, Me.St, Ends(a, Flow(Sh.Code.put{b, e, f, d}, xs), s), Me.Write(u, b, j, y), w => Me.Code.run(d, n, k, i, us, w), s, r2, +w => t => r3 =>
-            sound(d, Merge(Puts(b, e, xs)), a, n, k, i, us, w, s, ar, merge(Puts(b, e, xs), a, us, w, puts(xs, b, e, a, n, us, u, j, y, w, ar, p, t, h)), r3))))
+            sound(d, Merge(Puts(b, e, f, xs)), a, n, k, i, us, w, s, ar, merge(Puts(b, e, f, xs), a, us, w, puts(xs, b, e, f, a, n, us, u, j, y, w, ar, p, q, t, h)), r3))))
     case Sh.Code.if{+t, +p, +q, +d}:
       +ys = Flow(p, On(t, xs))
       +zs = Flow(q, Off(t, xs))
@@ -2425,7 +2594,7 @@ def stays(js: Xs(), +ws: Xs()) -> Stay(js, ws, ws):
 def starts(+gs: Grds(), j: Maybe<&2, U32>, me: Maybe<&2, U32>, +xs: Xs(), +v: Mm.Buffers, +b0: U32, +rl: U32, b: Between(xs), g: Grds.now(gs, xs), hj: Fact.now(Fact{G.Join(), j}, xs), hm: Gc.And(Fact.now(Fact{G.Me(), me}, xs), Fact.now(Fact{G.Aside(), me}, xs))) -> Now(Amb{xs, v, b0, rl}, Start(gs, j, me), xs, v):
   match b hm:
     case Tuple{b1, Tuple{b2, Tuple{b3, Tuple{b4, Tuple{b5, _}}}}} Tuple{m1, m2}:
-      Inl{((b1, (b2, (b3, (b4, (b5, (hj, (m1, (m2, Unit{})))))))), (Inr{(stays(Kept(), xs), Pl.from.none(Words(b0, rl), v))}, g))}
+      Inl{((b1, (b2, (b3, (b4, (b5, (hj, (m1, (m2, Unit{})))))))), (Inr{(stays(Kept(), xs), (Pl.from.none(Words(b0, rl), v), Inl{{==}}))}, g))}
 
 def thens(+gs: Grds(), +j: Maybe<&2, U32>, +me: Maybe<&2, U32>, +xs: Xs(), +v: Mm.Buffers, +b0: U32, +rl: U32, +n: U32, +z: U32, +m: Me.St, +s: Me.St, +hr: Gc.And(S.Vars.has(xs, G.Rel(), rl), S.Vars.has(xs, G.Base(), b0)), +g: Yes(Each(Ma.Ops.all(), Start(gs, j, me))), +g0: Yes(Good(Flow(Tail(), Start(gs, j, me)))), +h: Now(Amb{xs, v, b0, rl}, Start(gs, j, me), xs, v),
   r: {Me.Code.run(Cases(Ma.Ops.all()), n, z, 0, xs, v) == Some{m} : End()}, t: {Me.Code.run(Tail(), n, 0, 0, C.St.vs(m), C.St.bs(m)) == Some{s} : End()}) -> Fine(Amb{xs, v, b0, rl}, s):
@@ -2558,8 +2727,8 @@ def fine.then(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +xs: Xs(), +u: Mm.Bu
   match c h:
     case _ Inl{z}:
       Inl{z}
-    case Tuple{p, q} Inr{Tuple{o, Tuple{k, l}}}:
-      Inr{(o, (stay.then(Kept(), vs, xs, C.St.vs(s), p, k), Pl.from.then(Words(b, rl), v, u, C.St.bs(s), q, l)))}
+    case Tuple{p, Tuple{q, q1}} Inr{Tuple{o, Tuple{k, Tuple{l, l1}}}}:
+      Inr{(o, (stay.then(Kept(), vs, xs, C.St.vs(s), p, k), (Pl.from.then(Words(b, rl), v, u, C.St.bs(s), q, l), bits.then(Spot(b, rl), v, u, C.St.bs(s), q1, l1))))}
 
 # between two turns, before the head
 def Rests(+vs: Xs()) -> Data:
@@ -2582,7 +2751,7 @@ def headed(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +xs: Xs(), +u:
 # the variables behind the head
 def head(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +xs: Xs(), +u: Mm.Buffers, +hr: Gc.And(S.Vars.has(vs, G.Rel(), rl), S.Vars.has(vs, G.Base(), b)), +h: Rests(vs), +e: {Me.Code.run(Head(), n, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()}) -> Now(Amb{vs, v, b, rl}, [St{True{}, Nil{}, Ins(Some{0})}], xs, u):
   %head.good() : Now(Amb{vs, v, b, rl}, _, xs, u)
-  sound(Head(), [St{True{}, Nil{}, Ins(None{})}], Amb{vs, v, b, rl}, n, 0, 0, vs, v, Me.St{xs, u}, hr, Inl{(h, (Inr{(stays(Kept(), vs), Pl.from.none(Words(b, rl), v))}, Unit{}))}, e)
+  sound(Head(), [St{True{}, Nil{}, Ins(None{})}], Amb{vs, v, b, rl}, n, 0, 0, vs, v, Me.St{xs, u}, hr, Inl{(h, (Inr{(stays(Kept(), vs), (Pl.from.none(Words(b, rl), v), Inl{{==}}))}, Unit{}))}, e)
 
 def turned(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +n: U32, +s: Me.St, +hr: Gc.And(S.Vars.has(vs, G.Rel(), rl), S.Vars.has(vs, G.Base(), b)), +h: Rests(vs), k: @+xs: Xs() -> @+u: Mm.Buffers -> {Me.Code.run(Head(), n, 0, 0, vs, v) == Some{Me.St{xs, u}} : End()} -> Calm(xs), p: Parts(Head(), G.Group.slice(Gt.Group.sw()), n, vs, v, s)) -> Fine(Amb{vs, v, b, rl}, s):
   match p:

@@ -52,9 +52,9 @@ def Lows(as: List<&2, Nat>) -> List<&2, U32>:
 
 def Forks(nr: Ck.Rule) -> Maybe<&2, List<&2, U32>>:
   match nr:
-    case Ck.Rule{_, _, _, _, Some{as}}:
+    case Ck.Rule{_, _, _, _, Some{as}, _}:
       Some{Lows(as)}
-    case Ck.Rule{_, _, _, _, None{}}:
+    case Ck.Rule{_, _, _, _, None{}, _}:
       None{}
 
 def Host(+nr: Ck.Rule) -> Qr.Rule:
@@ -80,19 +80,19 @@ def among(as: List<&2, Nat>, +h: Nat, e: {Ck.Among(as, h) == True{} : Bool}) -> 
 # a cell that the rule of the run allows is one that the rule for the machine allows
 def cell.host(+nr: Ck.Rule, +t: Nt.Cell, +h: Nat, e: {Ck.Fork.ok(nr, t, h) == True{} : Bool}) -> {Qo.Cell.ok(Host(nr), t, h) == True{} : Bool}:
   match nr t e:
-    case Ck.Rule{_, _, _, _, Some{+as}} Nt.Cell.frame{} o:
+    case Ck.Rule{_, _, _, _, Some{+as}, _} Nt.Cell.frame{} o:
       among(as, h, o)
-    case Ck.Rule{_, _, _, _, None{}} Nt.Cell.frame{} _:
+    case Ck.Rule{_, _, _, _, None{}, _} Nt.Cell.frame{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.ctor{_, _} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.ctor{_, _} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.pair{_} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.pair{_} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.con{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.con{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.fun{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.fun{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.exp{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.exp{} _:
       {==}
 
 # an expression that has a value under the rule has it without the rule

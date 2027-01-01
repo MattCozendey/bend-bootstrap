@@ -297,7 +297,7 @@ def byte.seen(+ru: Qr.Rule, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +yl: U32
 # a word that may be stored may be loaded
 def put.ok(zo: Ck.Rule, +x: Nat, h: {Ck.Put.ok(zo, x) == True{} : Bool}) -> {Ck.Ok(zo, x) == True{} : Bool}:
   match zo h:
-    case Ck.Rule{+lo, +seen, +off, +shut, _} +g:
+    case Ck.Rule{+lo, +seen, +off, +shut, _, _} +g:
       +l = K.and.l(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)), g)
       +r = K.and.l(Bool.not(Ck.In(off, x)), Bool.not(Ck.In(shut, x)), K.and.r(Nat.is_le(lo, x), Bool.not(Ck.In(off, x)) && Bool.not(Ck.In(shut, x)), g))
       %Equal.sym(Bool, Nat.is_le(lo, x), True{}, l) : {(_ && Bool.not(Ck.In(off, x))) || Ck.In(seen, x) == True{} : Bool}

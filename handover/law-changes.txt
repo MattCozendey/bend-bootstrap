@@ -264,6 +264,38 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Judged with it, 0 refused: lanes_now 3155, _close 3339, _joins_lane 1306, _ready_slice 2163 (its `comes` was refused on the base since E4), _rests_slice 892, _still_state 2373, _rest_others 1705, _enter_told 1441, _real_offer 2894 (changed);
     lanes_open 3853, _reads 956, _boots_act 1126, _counted_proof 2504, _quits_state 2372, _rest_whole 2145, _fewer 822, _halt_pieces 418, _make_real 2747, _first 3256, _still_end 3740, _own_state 3300, _joins_on 2216, _joins_off 4571,
     _rest_all 2157, _stay_places 3285, _enter_runs 7084, _room_state 2010 (not changed).
+ J7 S.Arrays.at (lanes_state), the arrays as the first lane has them: MORE IS SAID.
+    old  Ls.Arrays(w, n, v) & Ex p. ..                       w: the word of the arrays in the memory of the program
+    new  (Ls.Arrays(w, n, v) & Arrays.zero(v, w)) & Ex p. ..
+         Arrays.zero(v, w) = Ce.FlatZero(v, length of Nt.Flat.ws(w)): in the buffer 2 all words behind the last one that Native has are 0. A lane from 1 on has no arrays, as before.
+    Why  Native reads 0 in an array that nobody has written yet (Flat.word), and Ls.Arrays says nothing of the words behind its list. State: a list of 14 words, and 7 in the word 40 of the buffer 2. The program makes an array there and reads it:
+         Native has 0, the machine 7. So Follow.law was false from such a state. The laws of the arrays (slide_state, push) ask for FlatZero.
+    Is it so in the machine? By reading, each writer of the buffer 2. flat_set writes the one place that Flat.sets sets. A new array is a list of these writes, so a stop in the middle of it has the list that Native has. flat_set is an
+         operation of the first lane alone, and the others only read. grow changes the size and not the words (Spirv.grow, with_pages of Model). The way back writes only 0 (proven, lanes_home_zero).
+    Who makes it: the start (buffer 2 has no word); the way back: Go.Arrays of lanes_home_goes.bend, a premise of Goes.law, says Arrays.zero too, and zeros of lanes_home_zero.bend (new) gives it behind the turn. Goes.law stays proven. All other
+         makers leave the buffer 2 as it is: the turn that makes the pieces (lanes_make_space), the stops (lanes_halt_same), a turn that shows (lanes_shows_pages, _top), the function that loads a call (lanes_loads_turns).
+    OPEN, a step of the host: N.Host.rest (lanes_now) says Longer(v, w, 2), and nothing of the words in the new pages. So it does not give Arrays.zero for w. The model of the host leaves the words of the buffer as they are (only the size changes).
+    Judged with it, 0 refused, found: lanes_home_zero 1073 (new), _home_goes_proof 3332, _home_goes_real 3444, _home_again 2096, _home_real 1967, _loads_proof 2147, _halt_enter 2591, _halt_enter_real 2812, _halt_state 2677, _halt_ground 5232,
+         _halt_again 3080, _real_offer 2905, _arrives_real 1944, _shows_lane 2270, _make_real 2753, _link 2124 (changed: it takes the pair apart). The users, in books of some files each: 4108, 9210, 5156, 7406, and alone as in the list of
+         J6. Refused, and on the base before J7 too: lanes_end_few, lanes_end_root (5 each), lanes_rest_off_back.comes, lanes_rest_off_stood.body (mended on the base since).
+ J9 B.Turn.law (lanes_boots) and First.law (lanes_boots_turn), a dispatch of Boots: ONE MORE PREMISE, the program is in buffer 3.
+    old  Right(t) -> 1 <= w0 -> Boots(..) -> Few(..) -> Fits(..) -> Starts(..) -> ..          First.law: Right(t) -> 1 <= w0 -> Fits(..) -> Few(..) -> Boots(..) -> ..
+    new  .. Few(..) -> Code.of(t, settle(bs)) -> ..
+         Code.there(g, q, bs) = program.Loaded & (Ex tb. Back.table) & the layout is Tn.layout(): what N.Loaded says of buffer 3. Call.law of lanes_boots_mids has it too.
+    Why  when the call comes, the law gives N.Mid, which has N.Loaded, and nothing said that the code is there. By reading: change one word of a function that this turn never reaches. Each premise stays, no turn reads the word, N.Loaded is
+         false after the dispatch. It is the misfit 15 of x2-laws.txt: Boots.law of lanes_x2_laws has it already (Kept, Sized, Coded).
+    Who gives it: lanes_x2_code.bend, new, 8465 found, 0 refused. LEMMA there: Fixed.fine and Coded give Code.there. lanes_x2_boots does not change: it uses Boots.law, not Turn.law. The maker of Boots.law from Turn.law uses `there`.
+    N.Counted, the other clause of N.Loaded, is NOT a premise. It is a fact of the turns since the call (Behind.law).
+    Judged with it, 0 refused: lanes_boots_turn 6714 (taking of lanes_idle_quiet was refused on the base since 28c1ddf11, repaired), lanes_boots_mids 6187.
+ J8 N.Turned (lanes_now), a turn of the machine in a walk: MORE IS ALLOWED.
+    old  Turned(vs, v, ws, u)       = (the state is 0 & Unmarked(vs, v)) & Ma.Turn goes from vs, v to ws, u
+    new  Turned(two, vs, v, ws, u)  = (the state is 0 & Turn.may(two, vs, v)) & Ma.Turn goes from vs, v to ws, u            Turn.may: Unmarked(vs, v), or Scan.none(v, two) (the words 96 and 97 of the lane are 0: no cell is half moved)
+    Why  The first module (Wait of ../../Machine/group.bend) runs Ma.Turn at each instruction, also at one with the code 189: the start of a function that has a form for many lanes, Rt.scan and Rt.slide. The old text has no such turn, so
+         Next.law of lanes_solo_call was false: lanes_solo_marked broken, 1819 found, 0 refused. Unmarked (b193247c8) stays as a text; the makers give it (Inl).
+    The machine does not change. Steps, Walk, Within and Since have `two` and give it. New lemmas beside the old ones: more.may of lanes_walk_more, none.may and more.may of lanes_since: a turn more where Plain holds or no cell is half moved.
+    The bound of the turns (lanes_ticks, lanes_most_turns) is the same: it counts states, and not what a turn does.
+    Judged with it: the 47 files of this folder that speak of Turned, Steps, Walk, Within, Since or Track, in one book: 13566 found, 0 refused, 0 unknown. Not in it: lanes_end_law (We.Since is not defined, also without this change);
+         lanes_runs and the three lane_*_way files (in work).
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.

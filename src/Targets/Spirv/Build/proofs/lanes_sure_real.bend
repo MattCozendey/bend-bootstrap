@@ -72,11 +72,11 @@ def W2() -> Vs():
 def Mid() -> S.Cpu:
   S.Cpu{306, 76, 72, 1, 4294967295}
 
-def first() -> N.Turned(W0(), V(305), W1(), V(305)):
-  (({==}, (6, (Goes(1024), ({==}, ({==}, {==}))))), {==})
+def first() -> N.Turned(N.Prog.two(Ro.Prog()), W0(), V(305), W1(), V(305)):
+  (({==}, Inl{(6, (Goes(1024), ({==}, ({==}, {==}))))}), {==})
 
-def second() -> N.Turned(W1(), V(305), W2(), V(305)):
-  (({==}, (306, (Goes(0), ({==}, ({==}, {==}))))), {==})
+def second() -> N.Turned(N.Prog.two(Ro.Prog()), W1(), V(305), W2(), V(305)):
+  (({==}, Inl{(306, (Goes(0), ({==}, ({==}, {==}))))}), {==})
 
 # FACT: the first jump is sure, and comes to no function of the program. The second one comes to one, and is not sure
 def sure() -> {Me.Exp.eval(N.Sure(), 0, W1(), V(305)) == Some{1} : Maybe<&2, U32>}:
@@ -99,8 +99,8 @@ def since() -> N.Since(2n, Ro.Prog(), Ro.Cpu(6), V(305), Ro.Cpu(6), V(305), Fals
 def Last() -> Vs():
   Next(W0(), 205)
 
-def last() -> N.Turned(W0(), V(205), Last(), V(205)):
-  (({==}, (6, (Goes(1024), ({==}, ({==}, {==}))))), {==})
+def last() -> N.Turned(N.Prog.two(Ro.Prog()), W0(), V(205), Last(), V(205)):
+  (({==}, Inl{(6, (Goes(1024), ({==}, ({==}, {==}))))}), {==})
 
 def ends() -> Gc.And(S.Vars.cpu(Last(), S.Cpu{206, 76, 72, 1, 4294967295}), Gc.And({N.Enters(Ro.Prog(), S.Cpu{206, 76, 72, 1, 4294967295}) == True{} : Bool}, {Me.Exp.eval(N.Sure(), 0, Last(), V(205)) == Some{1} : Maybe<&2, U32>})):
   (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, {==}))

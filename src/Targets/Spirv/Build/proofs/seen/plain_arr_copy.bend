@@ -66,7 +66,7 @@ def copy.does(+own9: Ow.Own, +q: Nat, +w: Nt.Wd, +i: Nat, +n: Nat, +r: Nat, +z: 
   (Nt.Wd.num{n}, (a, (Nt.Wd.num{r}, (c, ([Nt.Wd.num{z}], (x, (t, (b, (room, g)))))))))
 
 def copy.head(+own9: Ow.Own, +q: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, found: Me0.Copy.found(fs), h: D0.Does(own9, D.Fun.body(Rt.Fun.array.copy()), q, [w, Nt.Wd.num{i}, v, tw], s, fs, o)) -> {Copy.run(own9, 1n+q, w, i, v, tw, s, fs) == o : Nt.Res}:
-  D0.fun.run(own9, Rt.Fun.array.copy(), q, [w, Nt.Wd.num{i}, v, tw], s, fs, o, Me0.copy.fun(fs, found), {==}, h)
+  D0.fun.run(own9, Rt.Fun.array.copy(), q, [w, Nt.Wd.num{i}, v, tw], s, fs, o, Me0.copy.fun(fs, found), {==}, h, {==})
 
 def copy.no(+own9: Ow.Own, +q: Nat, +ls: List<&2, Nt.Wd>, +t: Nt.State, +fs: List<&2, Nt.Fun>, +has: {Nt.Wds.get(ls, 6n) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}) -> D0.Does(own9, Me0.Copy.if(), q, ls, t, fs, Nt.Res.ret{Nt.Wd.none{}, t}):
   Inl{(Ar0.none.test(own9, t, 6n, Nt.Wd.none{}, True{}, ls, has, {==}), Ar0.ret.does(own9, t, q, Nt.Wd.none{}, ls, fs))}

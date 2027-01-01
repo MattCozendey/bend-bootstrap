@@ -68,9 +68,9 @@ def counts(+u: Mm.Buffers, +v: Mm.Buffers, +p: Nat, +e: Wa.Same0(v, u), +z: {W.S
 
 def arrays(l: Nat, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), s: S.Space, +e: Wa.Same0(v, u), +e2: Sa.Same2(v, u), +z: {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}, +ef: {Nt.Mem.get(k, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, h: S.Arrays.at(l, n, v, m, s)) -> S.Arrays.at(l, n, u, k, s):
   match l s h:
-    case 0n S.Space{_, _, _, _, +r, _} Tuple{ar, Tuple{+p, Tuple{en, c}}}:
-      ((%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), ef) : Ls.Arrays(_, n, u);
-        Pg.arrays(Nt.Mem.get(m, Nt.Flat.at()), n, u, v, e2, Wa.read0(v, u, e, 36), Wa.read0(v, u, e, 37), Wa.read0(v, u, e, 38), Wa.read0(v, u, e, 39), ar)), (p, (en, counts(u, v, p, e, z, c))))
+    case 0n S.Space{_, _, _, _, +r, _} Tuple{Tuple{ar, az}, Tuple{+p, Tuple{en, c}}}:
+      (((%Equal.sym(Nt.Wd, Nt.Mem.get(k, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), ef) : Ls.Arrays(_, n, u);
+        Pg.arrays(Nt.Mem.get(m, Nt.Flat.at()), n, u, v, e2, Wa.read0(v, u, e, 36), Wa.read0(v, u, e, 37), Wa.read0(v, u, e, 38), Wa.read0(v, u, e, 39), ar)), Pg.zero(u, v, m, k, ef, e2, az)), (p, (en, counts(u, v, p, e, z, c))))
     case 1n+_ S.Space{_, _, _, _, _, _} _:
       Pg.zeros(17n, u, v, e2, h)
 

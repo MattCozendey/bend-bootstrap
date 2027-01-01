@@ -24,7 +24,7 @@ def move.old(+own9: Gv9.Low, +q: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, 
   D0.fun.run(own9, Rt.Fun.move(), q, [Nt.Wd.ptr{t, d, a, o}], Hp.State.of(m, r, g), fs, Nt.Res.ret{Nt.Wd.ptr{t, d, b, o}, Hp.State.of(m, r, g)}, found, {==},
     (Nt.Wd.fwd{b}, (Equal.trans(Maybe<&2, Nt.Wd>, Gv9.Mem.load(own9, m, Hp.Eng.pages(g), Nt.Wd.ptr{t, d, a, o}, 0n), Some{Nt.Mem.get(m, a)}, Some{Nt.Wd.fwd{b}}, O0.load.ptr(own9, m, Hp.Eng.pages(g), end, t, d, a, o, 0n, e, la, low9), O.some(Nt.Wd, Nt.Mem.get(m, a), Nt.Wd.fwd{b}, mark)),
       Inl{({==}, (Nt.Wd.ptr{t, d, b, o}, (Me0.with.at(Nt.Op.move{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.fwd{b}, Me0.any()), Nt.Wd.ptr{t, d, a, o}, Nt.Wd.adr{b}, Some{Nt.Wd.ptr{t, d, b, o}}, O.adr.fwd(b, Me0.any(), Ft.below(b, end, c, K.le.trans(b, 1n+b, end, K.le.succ(b, b, K.le.refl(b)), lb))),
-        O.move(t, d, a, o, b, Ft.eight(b, end, c, lb))), {==})))})))
+        O.move(t, d, a, o, b, Ft.eight(b, end, c, lb))), {==})))})), {==})
 
 def Rest(+own9: Gv9.Low, +j: Nat, +i: Nat, +p: Nat, +q: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +b: Nat, +v: Nt.Wd, +n: Nat) -> Data:
   D0.Does(own9, Rt.Copy.words(j, i, Rt.L(0n), Rt.L(3n), Rt.L(2n), Nt.Ins.ret{Rt.L(4n)}, Me0.Call()), q, [Nt.Wd.ptr{t, d, a, o}, v, Nt.Wd.num{n}, Nt.Wd.adr{b}, Nt.Wd.ptr{t, d, b, o}], Hp.State.of(m, r, g), fs,
@@ -102,7 +102,7 @@ def move.new(+own9: Gv9.Low, +q: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, 
             (a, (f, (Hp.State.of(m2, r2, g), ({==}, (O.fwd(top, Me0.any(), Ft.eight(top, end, c, lt)), (O0.store(own9, m1, r2, g, end, a, f, e, la, two, fa9),
               (Nt.Wd.ptr{t, d, top, o}, (O.move(t, d, a, o, top, Ft.eight(top, end, c, lt)),
                 (%same : D0.Does(own9, code, q, ls, Hp.State.of(m2, r2, g), fs, Nt.Res.ret{Nt.Wd.ptr{t, d, top, o}, Hp.State.of(_, r2, g)}); rest
-                  : D0.Does(own9, code, q, ls, Hp.State.of(m2, r2, g), fs, Nt.Res.ret{Nt.Wd.ptr{t, d, top, o}, Hp.State.of(Me0.Mem.moved(1n+p, m, a, top), r2, g)})))))))))))))))))))))))})))
+                  : D0.Does(own9, code, q, ls, Hp.State.of(m2, r2, g), fs, Nt.Res.ret{Nt.Wd.ptr{t, d, top, o}, Hp.State.of(Me0.Mem.moved(1n+p, m, a, top), r2, g)})))))))))))))))))))))))})), {==})
 
 def move.cell(+own9: Gv9.Low, +q: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, k: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.move()}) == Some{Rt.Fun.move()} : Maybe<&2, Nt.Fun>}, +copy: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.copy()}) == Some{Rt.Fun.copy()} : Maybe<&2, Nt.Fun>},

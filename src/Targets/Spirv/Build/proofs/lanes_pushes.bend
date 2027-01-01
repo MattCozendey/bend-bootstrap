@@ -18,6 +18,8 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/host/quiet.bend as Qu
 import ../../Machine/proofs/host/other.bend as Ot
 import ../../Machine/proofs/host/rule.bend as Ru
+import ../../Machine/proofs/host/mark.bend as Mk
+import ../../../../Shared/proofs/u32.bend as Ue
 import ../../Machine/proofs/host/kept.bend as Kt
 import ./lanes_now.bend as N
 
@@ -251,10 +253,30 @@ def cfg.has(d: Md.Cfg, +q: Ru.Rule, h: {Ru.Cfg.fine(q, d) == True{} : Bool}) -> 
     case Md.Cfg.bad{}:
       {==}
 
-def Cases.has(n: Nat, +b: Bool, +hs: N.Halfs()) -> Sr.Cases(n, _ => K.P2({b == b : Bool}, {hs == hs : N.Halfs()})):
+def Cases.push(n: Nat, +hs: N.Halfs()) -> Sr.Cases(n, _ => {hs == hs : N.Halfs()}):
   match n:
     case 0n: {==}
-    case 1n+p: (r => ({==}, {==}), Cases.has(p, b, hs))
+    case 1n+p: (r => {==}, Cases.push(p, hs))
+
+def Bits(x: U32) -> Word(Nu.n32()):
+  match x:
+    case U32{w}:
+      w
+
+# a word that is not zero is not the number 0
+def zero.not(b: Bool, +w: Word(Nu.n32()), +z: {Sr.Zero(Nu.n32(), w) == False{} : Bool}, +e: {U32.is_eq(U32{w}, 0) == b : Bool}) -> {U32.is_eq(U32{w}, 0) == False{} : Bool}:
+  match b:
+    case False{}:
+      e
+    case True{}:
+      K.ft({U32.is_eq(U32{w}, 0) == False{} : Bool}, (%Ue.u32.eq(U32{w}, 0, e) : {Sr.Zero(Nu.n32(), Bits(_)) == False{} : Bool}; z))
+
+def fine.pick(b: Bool, +k: Bool, +y: Bool, h: {b == False{} : Bool}, g: {Bool.pick(Bool, b, k, y) == True{} : Bool}) -> {y == True{} : Bool}:
+  match b:
+    case True{}:
+      K.ft({y == True{} : Bool}, h)
+    case False{}:
+      g
 
 def word.has(z: Bool, +k: Bool, +y: Bool, +w: Word(Nu.n32()), +d: Md.Cfg, +q: Ru.Rule, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, h: {Ru.Run.fine(Some{U32{w}}, k, y, q, d) == True{} : Bool}) -> {All.has(Run.push(Some{U32{w}}, d), q) == True{} : Bool}:
   match z:
@@ -262,9 +284,8 @@ def word.has(z: Bool, +k: Bool, +y: Bool, +w: Word(Nu.n32()), +d: Md.Cfg, +q: Ru
       %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), Sr.zero.is(Nu.n32(), w, e)) : {All.has(Run.push(Some{U32{_}}, d), q) == True{} : Bool}
       {==}
     case False{}:
-      +s = Sr.lowest(Nu.n32(), x => K.P2({Ru.Run.fine(Some{U32{x}}, k, y, q, d) == (y && Ru.Cfg.fine(q, d)) : Bool}, {Run.push(Some{U32{x}}, d) == Cfg.half(d) : N.Halfs()}), w, e, Cases.has(Nu.n32(), y && Ru.Cfg.fine(q, d), Cfg.half(d)))
-      %Equal.sym(N.Halfs(), Run.push(Some{U32{w}}, d), Cfg.half(d), K.p2.snd({Ru.Run.fine(Some{U32{w}}, k, y, q, d) == (y && Ru.Cfg.fine(q, d)) : Bool}, {Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, s)) : {All.has(_, q) == True{} : Bool}
-      cfg.has(d, q, K.and.r(y, Ru.Cfg.fine(q, d), (%K.p2.fst({Ru.Run.fine(Some{U32{w}}, k, y, q, d) == (y && Ru.Cfg.fine(q, d)) : Bool}, {Run.push(Some{U32{w}}, d) == Cfg.half(d) : N.Halfs()}, s) : {_ == True{} : Bool}; h)))
+      %Equal.sym(N.Halfs(), Run.push(Some{U32{w}}, d), Cfg.half(d), Sr.lowest(Nu.n32(), x => {Run.push(Some{U32{x}}, d) == Cfg.half(d) : N.Halfs()}, w, e, Cases.push(Nu.n32(), Cfg.half(d)))) : {All.has(_, q) == True{} : Bool}
+      cfg.has(d, q, K.and.r(y, Ru.Cfg.fine(q, d), fine.pick(U32.is_eq(U32{w}, 0), k, y && Ru.Cfg.fine(q, d), zero.not(U32.is_eq(U32{w}, 0), w, e, {==}), h)))
 
 def run.has(x: Maybe<&2, U32>, +k: Bool, +y: Bool, +d: Md.Cfg, +q: Ru.Rule, h: {Ru.Run.fine(x, k, y, q, d) == True{} : Bool}) -> {All.has(Run.push(x, d), q) == True{} : Bool}:
   match x:
@@ -276,16 +297,31 @@ def run.has(x: Maybe<&2, U32>, +k: Bool, +y: Bool, +d: Md.Cfg, +q: Ru.Rule, h: {
 def push.has(c: Md.Cfg, +d: Md.Cfg, +q: Ru.Rule, +most: U32, h: {Ru.Guard(q, c, d, most) == True{} : Bool}) -> {All.has(Cfg.push(c, d), q) == True{} : Bool}:
   match c:
     case Md.Cfg.on{+vs, +m, _, +r}:
-      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), Ru.Vars.may(q, Su.Full(Su.Short(vs, most), vs), Su.Turn.sees(Su.Full(Su.Short(vs, most), vs), m, r, most)), d, q, h)
+      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), Ru.Vars.may(q, Mk.Chosen(vs, m, r), Su.Full(Su.Short(vs, most), vs), Su.Turn.sees(Su.Full(Su.Short(vs, most), vs), m, r, most)), d, q, h)
     case Md.Cfg.end{_}:
       {==}
     case Md.Cfg.bad{}:
       {==}
 
-def within(k: Nat, +q: Ru.Rule, +c: Md.Cfg, +most: U32, h: {Kt.Steps.kept(q, k, c, most) == True{} : Bool}) -> {All.has(Pushes(k, c, most), q) == True{} : Bool}:
+# The steps of ../../Machine/proofs/host/mark.bend: at a mark the machine makes no cell
+def Forks(k: Nat, +c: Md.Cfg, +most: U32) -> N.Halfs():
+  match k:
+    case 0n:
+      Nil{}
+    case 1n+p:
+      List.append(&2, N.Half, Bool.pick(N.Halfs(), Mk.Cfg.mark(c), Nil{}, Cfg.push(c, Su.Step(c, most))), Forks(p, Mk.Step(c, most), most))
+
+def fork.has(mark: Bool, +c: Md.Cfg, +q: Ru.Rule, +most: U32, +y: Bool, h: {Bool.pick(Bool, mark, y, Ru.Guard(q, c, Su.Step(c, most), most)) == True{} : Bool}) -> {All.has(Bool.pick(N.Halfs(), mark, Nil{}, Cfg.push(c, Su.Step(c, most))), q) == True{} : Bool}:
+  match mark:
+    case True{}:
+      {==}
+    case False{}:
+      push.has(c, Su.Step(c, most), q, most, h)
+
+def within(k: Nat, +q: Ru.Rule, +c: Md.Cfg, +most: U32, h: {Kt.Steps.kept(q, k, c, most) == True{} : Bool}) -> {All.has(Forks(k, c, most), q) == True{} : Bool}:
   match k h:
     case 0n _:
       {==}
     case 1n++p +h0:
-      +d = Md.Step(c, most)
-      all.add(Cfg.push(c, d), Pushes(p, d, most), q, push.has(c, d, q, most, K.and.l(Ru.Guard(q, c, d, most), Kt.Steps.kept(q, p, d, most), h0)), within(p, q, d, most, K.and.r(Ru.Guard(q, c, d, most), Kt.Steps.kept(q, p, d, most), h0)))
+      +d = Mk.Step(c, most)
+      all.add(Bool.pick(N.Halfs(), Mk.Cfg.mark(c), Nil{}, Cfg.push(c, Su.Step(c, most))), Forks(p, d, most), q, fork.has(Mk.Cfg.mark(c), c, q, most, Mk.Mark.may(Ru.Rule.zo(q), c, Mk.Mark(c)), K.and.l(Kt.Step.kept(q, c, most), Kt.Steps.kept(q, p, d, most), h0)), within(p, q, d, most, K.and.r(Kt.Step.kept(q, c, most), Kt.Steps.kept(q, p, d, most), h0)))

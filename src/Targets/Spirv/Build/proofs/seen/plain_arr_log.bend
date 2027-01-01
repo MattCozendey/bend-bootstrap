@@ -39,7 +39,7 @@ def size.exps(+own9: Ow.Own, s: Nt.State) -> {Gv9.State.exps(own9, s, [Rt.N(Rt.L
       {==}
 
 def chunk.head(+own9: Ow.Own, +q: Nat, +w: Nt.Wd, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +found: Me0.Chunk.code(fs), +e: {Arg0.Room.run(own9, q, Rt.Log.chunk(), s, fs) == Nt.Res.ret{w, u} : Nt.Res}, h: D0.Does(own9, Me0.Chunk.rest(), q, [w], u, fs, o)) -> {Chunk.run(own9, 1n+q, s, fs) == o : Nt.Res}:
-  D0.fun.run(own9, Rt.Fun.array.chunk(), q, [], s, fs, o, found, {==}, ([Nt.Wd.num{Rt.Log.chunk()}], (w, (u, (size.exps(own9, s), (e, h))))))
+  D0.fun.run(own9, Rt.Fun.array.chunk(), q, [], s, fs, o, found, {==}, ([Nt.Wd.num{Rt.Log.chunk()}], (w, (u, (size.exps(own9, s), (e, h))))), {==})
 
 def chunk.none(+own9: Ow.Own, +q: Nat, +u: Nt.State, +fs: List<&2, Nt.Fun>) -> D0.Does(own9, Me0.Chunk.rest(), q, [Nt.Wd.none{}], u, fs, Nt.Res.ret{Nt.Wd.none{}, u}):
   Inl{(Ar0.none.test(own9, u, 0n, Nt.Wd.none{}, True{}, [Nt.Wd.none{}], {==}, {==}), Ar0.ret.does(own9, u, q, Nt.Wd.none{}, [Nt.Wd.none{}], fs))}
@@ -113,7 +113,7 @@ def log.none(+own9: Ow.Own, s: Nt.State, +q: Nat, +n: Nat, +f: Nt.Wd, +fs: List<
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.array.log(), q, [Nt.Wd.num{n}], s0, fs, o, found, {==},
-        (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{5n}}, 5n, Nt.Wd.num{0n}, hf, {==}, in5, i5), Inl{({==}, (Nil{}, ({==}, h)))})))
+        (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{5n}}, 5n, Nt.Wd.num{0n}, hf, {==}, in5, i5), Inl{({==}, (Nil{}, ({==}, h)))})), {==})
 
 def log.arm(+own9: Ow.Own, +q: Nat, s: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +n: Nat, +c: Nat, +m: Nat, +e: Nat, +hx: {Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{c}, Nt.Wd.num{3n+m}) == Some{Nt.Wd.num{Nat.add(3n+m, c)}} : Maybe<&2, Nt.Wd>},
   +hy: {Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{e}, Nt.Wd.num{n}) == Some{Nt.Wd.num{Nat.add(n, e)}} : Maybe<&2, Nt.Wd>}, +fc: {Nt.Nat.fits(c) == True{} : Bool},
@@ -145,7 +145,7 @@ def log.some(+own9: Ow.Own, s: Nt.State, +q: Nat, +n: Nat, +c: Nat, +m: Nat, +e:
         (Nt.Wd.num{c}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{5n}}, 5n, Nt.Wd.num{c}, hf, {==}, in5, i5), Inr{(O.some(Bool, Nat.is_eq(c, 0n), False{}, M.ne.gt(c, 0n, K.le.trans(1n, 8n, c, {==}, low))),
           (Nt.Wd.num{3n+m}, (Ao.fetch(s0, f, Nt.Exp.op.run(Nt.Op.plus{}, ec, Some{Nt.Wd.num{1n}}), 1n+c, Nt.Wd.num{3n+m}, hf, Me0.adr.plus(c, 1n, fc, Ft.below(1n+c, end, cap, K.le.trans(1n+c, 2n+c, end, L.le.up(1n, 1n+c), in1))), in1, i1),
             (Nt.Wd.num{e}, (Ao.fetch(s0, f, Nt.Exp.op.run(Nt.Op.plus{}, ec, Some{Nt.Wd.num{2n}}), 2n+c, Nt.Wd.num{e}, hf, Me0.adr.plus(c, 2n, fc, Ft.below(2n+c, end, cap, in1)), in2, i2),
-              log.arm(own9, q, s0, fs, o, n, c, m, e, hx, hy, fc, h))))))})))
+              log.arm(own9, q, s0, fs, o, n, c, m, e, hx, hy, fc, h))))))})), {==})
 
 def log.pick(+own9: Ow.Own, +q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.Log.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +flat: A.Flat.is(f, ds, max), +new: Me0.Got(ds, max, n, s, Chunk.run(own9, q, s, fs)),
   +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +has: A.Dir.has(ds, c, A.Log{m, vs}), +i5: A.Is(Nt.Flat.ws(f), 5n, Nt.Wd.num{c}), +i1: A.Is(Nt.Flat.ws(f), 1n+c, Nt.Wd.num{3n+m}), +i2: A.Is(Nt.Flat.ws(f), 2n+c, Nt.Wd.num{A.Ents.end(vs, c)}), +low: Sp.Le(8n, c), +hi: Sp.Le(Nat.add(3n+m, c), A.Flat.end(f)),

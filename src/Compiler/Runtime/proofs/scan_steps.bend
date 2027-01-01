@@ -97,7 +97,7 @@ def Past(+b: Nat, +lo: Nat, +hi: Nat) -> Data:
 
 # or to one of them: this has moved, or it is whole, below the old space's end, and there is room for it
 def Cell(+t: Nt.Cell, +b: Nat, +ws: Ws(), +top: Nat, +lo: Nat, +hi: Nat, +end: Nat) -> Data:
-  Sp.And(Sp.And(Sp.Le(lo, b), Sp.Le(1n+b, hi)), Sp.Alt(Hp.Ex(Nat, c => Sp.And({Nt.Mem.get(ws, b) == Nt.Wd.fwd{c} : Nt.Wd}, Sp.Le(1n+c, end))),
+  Sp.And(Sp.And(Sp.Le(lo, b), Sp.Le(1n+b, hi)), Sp.Alt(Hp.Ex(Nat, c => Sp.And({Nt.Mem.get(ws, b) == Nt.Wd.fwd{c} : Nt.Wd}, Sp.Le(1n+c, top))),
     Hp.Ex(Nat, k => Sp.And(Sp.And({Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(ws, b), Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, {Nt.Op.size.of(t, Nt.Mem.get(ws, b)) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}),
       Sp.And(Sp.Le(1n, k), Sp.And(Sp.Le(Nat.add(k, b), hi), Sp.And(Sp.Le(Nat.add(k, b), top), Sp.Le(Nat.add(k, top), end))))))))
 

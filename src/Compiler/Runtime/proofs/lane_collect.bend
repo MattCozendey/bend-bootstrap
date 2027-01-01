@@ -131,10 +131,18 @@ def Collected(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words
 # The premises
 # ------------
 
-# the program has the function, which has n words and asks for a words. x fewer than 64 words may be kept: 24 where memory is counted
-def Asks(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +n: Nat, +x: Nat, +a: Nat) -> Data:
+# the most words that a collection keeps: those of the call, and the frames zs up to 64 - x words
+def Kept.most(zs: Sp.Tree, +x: Nat) -> Nat:
+  match zs:
+    case Sp.Tree.nil{}:
+      40n
+    case _:
+      Nat.sub(64n, x)
+
+# the program has the function, which has n words and asks for a words. Where memory is counted, 40 words may be kept: so no frames, or x is 24
+def Asks(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +n: Nat, +x: Nat, +a: Nat, +zs: Sp.Tree) -> Data:
   Sp.And(Sp.Layout.fine(y), Sp.And(Rv.Wide(y), Sp.And(Sp.And(Sp.Funs.in(W.Funs(y), fs), {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(n)}) == Some{Lc.Collect.fun(n)} : Maybe<&2, Nt.Fun>}),
-    Sp.And(Sp.And(Sp.Le(n, Nu.n40()), Sp.And(Sp.Le(x, 24n), Lm.Few(lq, Nat.sub(64n, x)))), Sp.And(Lm.Asked(lq, a), Sp.Le(a, U32.to_nat(Sp.Ask.most())))))))
+    Sp.And(Sp.And(Sp.Le(n, Nu.n40()), Sp.And(Sp.Le(x, 24n), Lm.Few(lq, Kept.most(zs, x)))), Sp.And(Lm.Asked(lq, a), Sp.Le(a, U32.to_nat(Sp.Ask.most())))))))
 
 # the arrays that the trees have
 def Arrays(+m: Words(), +g: Hp.Eng, +xs: Sp.Tree, +zs: Sp.Tree, +ds: List<&2, A.Blk>) -> Data:
@@ -146,7 +154,7 @@ def Marked(+ks: Spots(), +w: Nat) -> Spots():
 
 # what the lemma collect.lane says, with the words of the cells counted
 def Collects(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>) -> Type:
-  @+m: Words() -> @+r: Sp.Regs -> @+g: Hp.Eng -> @+new: Spots() -> @+old: Spots() -> @+ws: Words() -> @+asks: Asks(y, lq, fs, Sp.Tree.count(xs), x, a) -> @+place: Place(y, q, lq, ks, us, w, G.Most(g)) ->
+  @+m: Words() -> @+r: Sp.Regs -> @+g: Hp.Eng -> @+new: Spots() -> @+old: Spots() -> @+ws: Words() -> @+asks: Asks(y, lq, fs, Sp.Tree.count(xs), x, a, zs) -> @+place: Place(y, q, lq, ks, us, w, G.Most(g)) ->
     @+space: Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs) -> @+within: Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))) -> @+arrays: Arrays(m, g, xs, zs, ds) ->
       @+much: Sp.Le(8n+Nat.double(Nat.double(G.Most(g))), k) -> @+steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))) ->
         Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds)

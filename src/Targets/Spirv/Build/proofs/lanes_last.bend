@@ -21,7 +21,7 @@ def Funs() -> Data:
   List<&2, Nt.Fun>
 
 def Frames.only(+as: List<&2, Nat>) -> Ck.Rule:
-  Ck.Rule{0n, Nil{}, Nil{}, Nil{}, Some{as}}
+  Ck.Rule{0n, Nil{}, Nil{}, Nil{}, Some{as}, False{}}
 
 # as are the addresses of frames of d, each above the one before, as Forks.at of ./lanes_block.bend. w: the word of the frames of d, in the memory m
 def News(as: List<&2, Nat>, +d: Ss.Call, +m: Words(), +w: Nt.Wd, +k: Nat) -> Data:
