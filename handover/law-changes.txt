@@ -934,6 +934,14 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     new  and the size of the arrays stays (Size.stays, Size.same)
     Why  Ways.hops.law asks at each start of a function for arrays of whole pages (St.Counts in Begins). The counterexample: memory comes for a helper, and with it arrays of a size that is no number of pages. Arrays.stay speaks of their words only, and Longer lets them be longer.
     Who makes it: served of lanes_asks_walk.bend, where the answer to a helper changes the words 4 and 5 and nothing else; `without` of lanes_follow_answer.bend for the model.
+ O19 Both, Inside, Jump, Hops, Reaches, Aims.all and Ways.hops.law (lanes_hops.bend): MORE IS SAID, and the law has one more premise. All of them take ak : Asks (Machine/proofs/host/more.bend).
+    new  Both: the turn begins with turns left (Alive: Run is 1, Left is not 0), and Turn.more(ak, us, m). Inside: also Turn.stays(ak, us, m).
+         Ways.hops.law: a premise Follows.any(ak, q, ev) of lanes_hops_more.bend: the steps of `follows` (ruled_ins_turns) do what ak asks, with any inputs. lanes_ways_law takes Follows.law, open: for each lane there is such an ak.
+    Why  WATCHED: Inside held of a return from a collection with no turns left (lanes_hops_left.bend), for then Hop.halts lets each jump be. WALKS: the clauses of a turn that no rule says.
+ O20 Short (Machine/proofs/host/sure.bend), a definition of the machine of the model that only proofs use: the last turn of a dispatch is taken as if one more came for EACH lane among others.
+    old  Gives(most) && Left == 0
+    new  Shared(most) && Left == 0
+    Why  From of lanes_follow.bend begins each way with Left 0. A lane without a host took its turns so, and then each jump stops the machine: Alive was false for it, and Turn.stays said nothing. The memory and the cpu behind a turn are the same, a plain host has no such turn.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
