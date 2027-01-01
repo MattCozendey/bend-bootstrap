@@ -24,7 +24,7 @@ import ./lanes_follow.bend as F
 import ./lanes_hops.bend as Hs
 import ./lanes_hops_more.bend as Hm
 import ./lanes_now.bend as N
-import ./lanes_pushes.bend as Pu
+import ./lanes_order_frames.bend as Fm
 import ./lanes_says.bend as Sy
 import ./lanes_state.bend as S
 import ./lanes_track.bend as Tr
@@ -38,11 +38,10 @@ import Base
 # Ways.order.law of ./lanes_turns_order.bend speaks of the answers of the collector that Follows.any gives (./lanes_hops_more.bend). Nothing says which answers these are, so the order of the forks that another proof shows with its own answers cannot be joined to them. So the order has to stand there,
 # at the same answers and the same steps:
 #
-#   Follows.sent      TEXT: Follows.more of ./lanes_hops_more.bend, and for each list as that Native makes on the way to a stop (Asked), the forks that these steps of the model push are some of as in this order. With None it is Follows.more (LEMMA plain)
+#   Follows.sent      TEXT: Follows.more of ./lanes_hops_more.bend, and for each list as that Native makes on the way to a stop (Asked), the frames that these steps of the model make (Frames of ./lanes_order_frames.bend) are some of as in this order. With None it is Follows.more (LEMMA plain)
 #   Ways.with.law     OPEN, for the agent of Ways.hops.law: that law with any clause E on the steps of the model, when Follows gives it there (Follows.with). The way of the lane goes beside these steps (Par). The proof does not look at E
-#   Sides.forks.law   OPEN: the lane pushes beside the model what the model pushes
 #
-# LEMMA order: Ways.order.law with Follows.sent in place of Follows.any, from the two laws. LEMMA hops: Ways.hops.law, from Ways.with.law alone.
+# LEMMA order: Ways.order.law with Follows.sent in place of Follows.any, from Ways.with.law alone. LEMMA hops: Ways.hops.law, from Ways.with.law alone.
 
 # A clause on the steps
 # ---------------------
@@ -89,11 +88,6 @@ def Ways.with.law() -> Type:
       Wy.Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} -> Follows.with.any(X, G, E, ak, q, ev) ->
         Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Aims.with(X, G, E, l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)>
 
-# LAW, open
-def Sides.forks.law() -> Type:
-  @+ss: F.Sides() -> @+two: Nat -> @+most: U32 -> @+waits: Bool -> @+last: Bool -> @+c: Md.Cfg -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+c2: Md.Cfg -> @+d2: S.Cpu -> @+w: Mm.Buffers -> @+hs: N.Halfs() -> F.Par(ss, two, most, waits, last, c, d, v, c2, d2, w) -> Tr.Track(F.Lane.acts(ss), two, d, v, d2, w, hs) ->
-    {hs == Pu.Forks(F.Model.steps(ss), c, most) : N.Halfs()}
-
 # The order
 # ---------
 
@@ -101,7 +95,7 @@ def Lists() -> Data:
   Maybe<&2, List<&2, Nat>>
 
 def Sent(+as: Lists(), +n: Lr.Nums, +k: Nat, +c: Md.Cfg, +most: U32) -> Data:
-  Oo.Ordered(as, n, Pu.Forks(k, c, most))
+  Oo.Ordered(as, n, Fm.Frames(k, c, most))
 
 def Asked(+as: Lists(), +a: Wk.Aim, +g: P.Stop, +fs: P.Fs()) -> Data:
   Oo.Asked(as, a, g, fs)
@@ -117,30 +111,36 @@ def Ways.sent.law() -> Type:
       Wy.Begins(ev, st, f, us, z, v) -> Tr.Track(as, Nat.double(I.Env.top(ev)), z, v, zh, vh, hh) -> Sy.Hosted(as, False{}, l, Nat.double(I.Env.top(ev)), z, v) -> {Sy.Shut(ps, q) == True{} : Bool} -> Follows.sent(ak, q, ev) ->
         Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Oo.Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)>
 
-def ordered(+as: Lists(), +ev: I.Env, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +bs: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), t: Tr.Track(bs, two, z, v, z2, u, hs), h: Beside(Lists(), x => n => k => c => most => Sent(x, n, k, c, most), as, ev, two, z, v, bs, z2, u), forks: Sides.forks.law()) -> Oo.Ordered(as, I.Env.n(ev), hs):
-  (+ss, (+c, (+c2, (+last, (+e, (+p, +o)))))) = h
-  %Equal.sym(N.Halfs(), hs, Pu.Forks(F.Model.steps(ss), c, I.Env.most(ev)), forks(ss)(two)(I.Env.most(ev))(False{})(last)(c)(z)(v)(c2)(z2)(u)(hs)(p)((%e : Tr.Track(_, two, z, v, z2, u, hs); t))) : Oo.Ordered(as, I.Env.n(ev), _)
-  o
+def order.part(as: Lists(), +n: Lr.Nums, +ks: N.Halfs(), +hs: N.Halfs(), h: Oo.Ordered(as, n, ks), p: Fm.Part(hs, ks)) -> Oo.Ordered(as, n, hs):
+  match as h:
+    case None{} _:
+      Unit{}
+    case Some{+ls} o:
+      Fm.pushed(ls, n, ks, hs, o, p)
 
-def reaches(+as0: Lists(), +w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +two: Nat, +x: Hs.Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, forks: Sides.forks.law(),
+def ordered(+as: Lists(), +ev: I.Env, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +bs: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), t: Tr.Track(bs, two, z, v, z2, u, hs), h: Beside(Lists(), x => n => k => c => most => Sent(x, n, k, c, most), as, ev, two, z, v, bs, z2, u)) -> Oo.Ordered(as, I.Env.n(ev), hs):
+  (+ss, (+c, (+c2, (+last, (+e, (+p, +o)))))) = h
+  order.part(as, I.Env.n(ev), Fm.Frames(F.Model.steps(ss), c, I.Env.most(ev)), hs, o, Fm.forks(ss, two, I.Env.most(ev), False{}, last, c, z, v, c2, z2, u, hs, p, (%e : Tr.Track(_, two, z, v, z2, u, hs); t)))
+
+def reaches(+as0: Lists(), +w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +two: Nat, +x: Hs.Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers,
   h: Reaches(Lists(), y => n => k => c => most => Sent(y, n, k, c, most), as0, w, group, a, ev, q, ak, ps, two, x, nf, z, v, as, zh, vh)) -> Oo.Reaches(as0, w, group, a, ev, q, ak, ps, two, x, nf, z, v, as, zh, vh):
   (+bs, (+z2, (+u, (+hs, (h1, (h2, (+h3, ((h4, (h5, (h6, h7))), h8)))))))) = h
-  (bs, (z2, (u, (hs, (h1, (h2, (h3, ((h4, (h5, (h6, ordered(as0, ev, two, z, v, bs, z2, u, hs, h3, h7, forks)))), h8))))))))
+  (bs, (z2, (u, (hs, (h1, (h2, (h3, ((h4, (h5, (h6, ordered(as0, ev, two, z, v, bs, z2, u, hs, h3, h7)))), h8))))))))
 
-def all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>, fair: Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks), forks: Sides.forks.law(),
+def all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>, fair: Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks),
   go: Aims.with(Lists(), x => a => g => fs => Asked(x, a, g, fs), x => n => k => c1 => most => Sent(x, n, k, c1, most), l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)) -> Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Oo.Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks):
-  (fair, +a => +w => +as0 => hi => hg => ht => reaches(as0, w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Hs.Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh, forks, go(a)(w)(as0)(hi)(hg)(ht)))
+  (fair, +a => +w => +as0 => hi => hg => ht => reaches(as0, w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Hs.Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh, go(a)(w)(as0)(hi)(hg)(ht)))
 
-def some(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, forks: Sides.forks.law(),
+def some(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers,
   h: Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Aims.with(Lists(), x => a => g => fs => Asked(x, a, g, fs), x => n => k => c1 => most => Sent(x, n, k, c1, most), l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)>) ->
   Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Oo.Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)>:
   (+oks, (fair, go)) = h
-  (oks, all(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks, fair, forks, go))
+  (oks, all(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks, fair, go))
 
 # LEMMA
-def order(way: Ways.with.law(), forks: Sides.forks.law()) -> Ways.sent.law():
+def order(way: Ways.with.law()) -> Ways.sent.law():
   +l => +group => +ev => +st => +f => +us => +c => +z => +v => +nf => +q => +ak => +ps => +as => +zh => +vh => +hh => p1 => p2 => p3 => p4 => p5 => p6 => p7 => p8 => p9 => p10 => p11 => p12 =>
-    some(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, forks,
+    some(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh,
       way(Lists())(x => a => g => fs => Asked(x, a, g, fs))(x => n => k => c1 => most => Sent(x, n, k, c1, most))(l)(group)(ev)(st)(f)(us)(c)(z)(v)(nf)(q)(ak)(ps)(as)(zh)(vh)(hh)(p1)(p2)(p3)(p4)(p5)(p6)(p7)(p8)(p9)(p10)(p11)(p12))
 
 # The other ways round
