@@ -318,14 +318,20 @@ def at.start(g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List
         Gc.And(Gc.And(Nw.Scan.none(w, two), Gc.And(S.Cpu.stands(z, Out(two, ws, w)), Nx.Sees(two, w, Out(two, ws, w)))), Gc.And(Nw.Call.at(n, ms, top, l, e, k, z, w, _, s), Gc.And(Se.Lane.memory(Se.Cells.shown(cs), Now(l, cs, m, s), m), Gc.And(Nw.Noted.fine(xs, e, Nw.Entries.deep(es, S.Own.depth(own))), Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, ws, w), two, _, s)))))
       ((d, (machine.on(z, two, ws, w, sz, b), sees(two, ws, w, sz))), (calls(n, ms, top, l, e, k, z, w, cs, m, s, a), (memory(l, cs, m, s), (fine(own, e, es, xs, cs, m, s, k, t), words(own, e, k, es, xs, two, ws, w, l, cs, m, s, sz, c, r, j, t)))))
 
+def at.now(+g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +w: Mm.Buffers, +v: Mm.Buffers, h: Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, v)) ->
+  Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, S.Cells.mem(Now(l, cs, m, s)), Se.Cells.shown(Now(l, cs, m, s)), k, z, w, v):
+  match cs h:
+    case S.Cells{_, _, _, _} h:
+      h
+
 # LEMMA. bs: the buffers after the save, of which the lane sees Out
 def start(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +bs: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), vi: S.View.of(bs, l, Nw.Prog.two(g), Out(Nw.Prog.two(g), ws, w)), h: Turned(g, ep, said, cs, l, own, e, es, xs, m, s, k, z, ws, w)) ->
-  Nx.Task.start(g, ep, said, Now(l, cs, m, s), bs, l, own, e, es):
+  Nx.Task.now(g, ep, said, Now(l, cs, m, s), bs, l, own, e, es):
   ((a, (b, d)), (((lo, (l17, (pl, rn))), +t), ((c, r), (re, j)))) = h
   +two = Nw.Prog.two(g)
   +six6 = {written(two, ws, w, sz) : Six(two, ws, w)}
   (re, (Out(two, ws, w), (vi, (on(two, ws, w, G.At.epoch(), ep, stays(two, ws, w, 47n, sz, {==}, six(47, {==}, {==}, {==}, {==}, {==}, {==})), lo), ((on(two, ws, w, 17, S.Doing(l, own), stays(two, ws, w, 17n, sz, {==}, six(17, {==}, {==}, {==}, {==}, {==}, {==})), l17), (place(own, two, ws, w, sz, pl), (T.D(ws, G.Ready()), (six.ready(two, ws, w, six6), rn)))),
-    (s, (now.space(l, cs, m, s), (xs, (m, (Se.Cells.shown(cs), (k, (z, (w, at.start(g, l, own, e, es, xs, cs, m, s, k, z, ws, w, sz, a, b, d, t, c, r, j))))))))))))))
+    (s, (now.space(l, cs, m, s), (xs, (k, (z, (w, at.now(g, l, own, e, es, xs, cs, m, s, k, z, w, Out(two, ws, w), at.start(g, l, own, e, es, xs, cs, m, s, k, z, ws, w, sz, a, b, d, t, c, r, j)))))))))))))
 
 # No question is open
 # -------------------
