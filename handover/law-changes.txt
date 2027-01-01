@@ -1131,6 +1131,12 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  Stay.law needs what the lane showed, noted and got in its turn (handover/join/touches.txt), and L.Goes hides the cells.
     LEMMA steps of lanes_inside_step.bend gives now Kind.law of lanes_stay_kind.bend (it was Step.law of lanes_inside_law.bend, which is gone with its lemmas): in Ran and Halted the cells and the tasks stay, so it gives both clauses itself. The LEMMAs on, off and stop of lanes_inside_open.bend name the cells behind the turn.
 
+ J49 Turned of src/Targets/Spirv/Build/proofs/lanes_stay_kind.bend, how the cells behind a turn belong to those before it (proofs only; the program and the frozen laws did not change): LESS IS ASKED.
+    old  one Cells.step from the cells before to the cells behind, with Gone.right
+    new  that (Moved), or a list of cells with one Cells.step to each next one (Steps), and nothing gone in each of them
+    Why  A pass with a jump can change the cells two times: the jump, and then the lane shows its cells. One step asks that each new note is in the room that the lane had before. For the first lane the state says only that its memory does not end before
+         (Later of lanes_next_space.bend): when it ends later behind the jump, the new note can be behind the old end. Read from the texts; there is no closed picture of such a run.
+    LEMMA moved of lanes_stay_kind.bend: one step is enough. So who shows one step changes one line.
  V1 New open law Ways.hops.law of src/Targets/Spirv/Build/proofs/lanes_hops.bend, beside Ways.law (proofs only; the program, the frozen laws and the text of Ways.law did not change). It has the premises of Ways.law, and no other.
     What it says more, of the same way:
     1. Hops: each turn is inside a function of Native (Inside: no goto at any depth and no jump at the depth 1, or the machine stops there), or it is the jump to the next function (Jump, with the instruction), and behind it that function begins with the words that
@@ -1148,3 +1154,26 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  A pass with a jump can change the cells two times: the jump, and then the lane shows its cells. One step asks that each new note is in the room that the lane had before. For the first lane the state says only that its memory does not end before
          (Later of lanes_next_space.bend): when it ends later behind the jump, the new note can be behind the old end. Read from the texts; there is no closed picture of such a run.
     LEMMA moved of lanes_stay_kind.bend: one step is enough. So who shows one step changes one line.
+
+ W25 Left.code of src/Targets/Spirv/Build/proofs/lanes_lane.bend, the save that the states Resumes and Left are said behind (proofs only; it is no code of the program, and the program and the frozen laws did not change): THE OLD TEXT WAS FALSE.
+    old  the save, and then the word 17 := 4
+    new  that (Left.save), and then the word 103 := Ready & ((1 << (Ent - 1)) - 1): the results without that of the last entry
+    Counterexample  a helper 1 + k that left its task while it waits for the offer id. The task is S.Task{Some{own}, leaves{1 + k}, waits{id, ..}, es}, and the lane has j + 1 entries, j = 1 + length es; the last one is id, with the phase 5. Another lane
+         writes the value: the record of id says 2. In its next turn the loop of Group.pass sets the bit j of Ready (the record is not 0, j < Fc, the phase is not 3, the word says 2). Group.top cuts Ready with the mask of Ent = j + 1, so the bit j stays, and
+         the save writes it in the word 103. But N.Task.leaves asks N.Ready.of(v, two, own, es, said), and that ends with U32.shrn(rs, 1 + length es) == 0: the bit j is not set. No other state fits these buffers. With the record 3 (there never is a value)
+         the old text holds.
+    Why  The program is right: the lane takes its last entry away in its next turn, and for that it needs the bit. So the mend is in the code that only the proofs have. Nobody may say anything of the real word 103 from this state; only the lane reads it.
+    LEMMA cuts of lanes_back_cut.bend: the save runs to such an end.
+ X22 A CHANGE OF THE PROGRAM: Arrays of src/Targets/Spirv/Machine/group.bend, what a lent lane reads of the first 64 words of the buffer 2 (the main agent said yes to it). No frozen law changed.
+    old  each lent lane (a helper, and the first lane away from its place) gets 0 for a word below 64, but for the word 2
+    new  only a helper (Me is not 0) gets 0. The first lane away from its place reads the real word of its program
+    Why  The turn of the first lane away from its place has to be the turn of the one lane that Turn.law compares it with, and that lane reads the real words. The state says only that the word 0 is 0. Counterexample: the word 4 of the buffer 2 is 5 and the word 0
+         is 0. Rt.tidy reads 5 in the walk and 0 in the lane, so the two differ in a variable. Goes.law for the kind arrays is false with the old text.
+    Same A lent lane still gives up at the word 2, at each word from 64 on, and at each flat_set, so nobody writes the buffer 2 while lanes work. The code of a lane that is not lent is word for word as it was.
+    Cost one test more, and only for a lent lane at such a read. The module of the lanes is a little longer: its ids end at 21351 (they ended at 21303; group_valid.bend, group_sound.bend).
+    Proofs Heads, Arrays.real and heads.none of group_turn.bend; Header, Helper and get of lanes_inside_mute.bend; Seen and Blank of lanes_inside_ahead.bend (inner, open texts: a turn reads made-up zeros only for a helper); blank of lanes_inside_turned.bend.
+    The machine shader is in the compiler, so all of bin/ has to be made again (handover/binaries.txt).
+
+ F9 The counts of the lane shader, src/Targets/Spirv/Machine/proofs/took_cut.bend and took_real.bend (closed numbers, inner; not from X22: they were refused on 7ec10b280 too, after an earlier change of the program).
+    Each of the four pieces has 4 steps more: bd.top 120 (116), bd.decide 2527 (2523), bd.walk 445 (441), bd.ready 1095 (1091). So a turn has at most 5886 (5882), and the weights Real are 812, 2548, 5895, 1095 (812, 2544, 5891, 1091).
+    What rests on them did not change its text: the bound 81921 of group_long.bend still holds.

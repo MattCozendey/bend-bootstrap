@@ -412,8 +412,16 @@ def Heard.exp() -> Sh.Exp:
   G.Rec(G.M(G.Last(0)), Ma.Add(G.K(2), G.V(G.Bank())))
 
 # the save, with the word 17 as it was before the lane decided
-def Left.code() -> Sh.Code:
+def Left.save() -> Sh.Code:
   G.Seq(Save.code(), G.Hold(G.K(17), G.K(4), Ma.End()))
+
+# a bit for each entry before the last one
+def Left.bits() -> Sh.Exp:
+  Ma.Sub(Ma.Shift(Sh.Bin.shl{}, G.K(1), Ma.Sub(G.V(G.Ent()), G.K(1))), G.K(1))
+
+# and the results without that of the last entry: it has one when the lane hears a value, and the state in which a lane leaves has none for what it waits for. This is no code of the program: there the lane itself reads the word next, and it needs the bit
+def Left.code() -> Sh.Code:
+  G.Seq(Left.save(), G.Hold(G.K(G.At.ready()), Ma.And(G.V(G.Ready()), Left.bits()), Ma.End()))
 
 # A HELPER GOES ON WITH THE TASK THAT IT SAID IT LEAVES: what it waited for is there now. It makes the same jump again in its next turn, and that takes the last entry away. Until then the phase of this entry is 5, which no entry of a task
 # that runs has, so the state is the one in which the lane still leaves. No dispatch ends here: the lane has turns, and only a turn takes them away

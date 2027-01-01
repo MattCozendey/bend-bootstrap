@@ -39,6 +39,7 @@ import ./lanes_rest.bend as Re
 import ./lanes_rests_first.bend as F
 import ./lanes_rests_known.bend as Kn
 import ./lanes_state.bend as S
+import ./lanes_stay_ways.bend as Wz
 import ./lanes_still_lane.bend as Sl2
 import ./lanes_waits_now.bend as Wn
 import ./lanes_waits_open.bend as O
@@ -139,12 +140,9 @@ def epoch(+two: Nat, +l: Nat, +id: Nat, +b: Bool, +bs: Mm.Buffers, +ds: Mm.Buffe
 # What it knows
 # -------------
 
-def After(+h: La.Here, +zs: Xs(), +bs: Mm.Buffers) -> Type:
-  Wn.After(h, zs, bs)
-
-def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +id: Nat, +ds: Mm.Buffers, +c2: Mm.Buffers, +v2: Mm.Buffers, +tn: U32, +p: U32, +v: Mm.Buffers, +zs: Xs(), +r: L.Room(zs), +ln: {List.length(&2, U32, zs) == List.length(&2, U32, vs) : Nat}, +ks: Ks.Same(bs, cs), +hp: S.Link.is(cs, N.Prog.two(g), U32.add(G.At.pieces(), Me.Bit(Bool.not(c))), p), +ep: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0),
+def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +ds: Mm.Buffers, +c2: Mm.Buffers, +v2: Mm.Buffers, +tn: U32, +p: U32, +v: Mm.Buffers, +zs: Xs(), +r: L.Room(zs), +ln: {List.length(&2, U32, zs) == List.length(&2, U32, vs) : Nat}, +ks: Ks.Same(bs, cs), +hp: S.Link.is(cs, N.Prog.two(g), U32.add(G.At.pieces(), Me.Bit(Bool.not(c))), p), +ep: N.Lane.link(bs, N.Prog.two(g), 1n+k, G.At.epoch(), e), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +s0: S.Control.is(v, 0, 0),
   +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +fi: Gt.First(id, Bool.not(c), bs, ds), +th: Gt.Then(N.Prog.two(g), 1n+k, ds, c2), +w2: S.View.of(c2, 1n+k, N.Prog.two(g), v2),
-  dc: Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), kn: La.Known(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{vs, bs}), wh: Wn.Where(k, N.Prog.two(g), tn, Bool.not(c), p, vs, zs), sv: Wn.After(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), zs, c2)) -> Ll.Now(False{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{zs, c2}):
+  dc: Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), kn: La.Known(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{vs, bs}), wh: Wn.Where(k, N.Prog.two(g), tn, Bool.not(c), p, vs, zs), sv: Wn.After(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), zs, c2, Some{cl}, cs)) -> Ll.Now(False{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Me.St{zs, c2}, Some{cl}, cs):
   match dc kn wh:
     case Tuple{Tuple{_, Tuple{+sl, +sm}}, Tuple{_, Tuple{_, Tuple{Tuple{+c0, +c4}, _}}}} Tuple{_, Tuple{_, Tuple{_, Tuple{+hv, +hn}}}} Tuple{+wa, Tuple{+wb, +wc}}:
       +two = N.Prog.two(g)
@@ -160,8 +158,8 @@ def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M
 # ------------------
 
 # LEMMA. c2: the memory after the pass
-def ended(+h: La.Here, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +zs: Xs(), +c2: Mm.Buffers, +y: Me.St, +q: Bool, +a: {Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs) == Some{Me.St{zs, c2}} : Out()}, +r0: Bt.Vars.has(zs, Ma.Run(), 0), +run: {La.Run(Pa.Pass(), n, Me.St{vs, bs}) == Some{y} : Out()}, +v: La.Var(y, Ma.Run(), Me.Bit(q)), w: Ll.Now(False{}, h, Me.St{zs, c2})) -> Ll.Now(q, h, y):
+def ended(+h: La.Here, +wc: Wz.Cells(), +u0: Mm.Buffers, +n: U32, +vs: Xs(), +bs: Mm.Buffers, +zs: Xs(), +c2: Mm.Buffers, +y: Me.St, +q: Bool, +a: {Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs) == Some{Me.St{zs, c2}} : Out()}, +r0: Bt.Vars.has(zs, Ma.Run(), 0), +run: {La.Run(Pa.Pass(), n, Me.St{vs, bs}) == Some{y} : Out()}, +v: La.Var(y, Ma.Run(), Me.Bit(q)), w: Ll.Now(False{}, h, Me.St{zs, c2}, wc, u0)) -> Ll.Now(q, h, y, wc, u0):
   +e = {Wn.one.of(Me.Code.run(Pa.Pass(), n, 0, 0, vs, bs), Me.St{zs, c2}, y, a, run) : {Me.St{zs, c2} == y : Me.St}}
-  %e : Ll.Now(q, h, _)
-  %Wn.quiet(q, zs, r0, (%Equal.sym(Me.St, Me.St{zs, c2}, y, e) : La.Var(_, Ma.Run(), Me.Bit(q)); v)) : Ll.Now(_, h, Me.St{zs, c2})
+  %e : Ll.Now(q, h, _, wc, u0)
+  %Wn.quiet(q, zs, r0, (%Equal.sym(Me.St, Me.St{zs, c2}, y, e) : La.Var(_, Ma.Run(), Me.Bit(q)); v)) : Ll.Now(_, h, Me.St{zs, c2}, wc, u0)
   w

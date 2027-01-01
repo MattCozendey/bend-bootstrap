@@ -28,8 +28,10 @@ import ../../Machine/proofs/passes.bend as Pa
 import ../../Machine/proofs/search.bend as Sr
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/slot_view.bend as Sw
+import ./lanes_after_at.bend as At
 import ./lanes_counted.bend as Cn
 import ./lanes_counted_proof.bend as Cp
+import ./lanes_decide_rests.bend as Dr
 import ./lanes_give.bend as Gv
 import ./lanes_kept_same.bend as Ks
 import ./lanes_known_on.bend as Ko
@@ -116,18 +118,18 @@ def once.of(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
 
 def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +m: U32, +p: U32, +n: U32, +z: U32, +xs: Xs(), +w: Mm.Buffers, +l64: Gc.Le(2n+k, 64n), +w64: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +lt: S.Yes(U32.is_lt(Me.Bit(c), 2)), +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +mf: Re.Memory.fits(cs),
   +vx: Hp.Ex(Mm.Buffers, v => S.View.of(cs, 1n+k, N.Prog.two(g), v)), +on: S.All.once(a), +mv: Mw.Moved(N.Prog.two(g), 1n+k, cs, w), +kp: F.Keep(g, k, cl, cs, w), ow: @+i: Nat -> Own(g, q, s, c, e, wd, k, a, j, cl, w, i), m1: N.Means(O.T(g, q, s, c, e, wd), a), +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs),
-  +ca: Tu.Calm(m, cs, N.Prog.two(g), e, k), h: Tu.Begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, a, cl, cs, m, p, n, z, xs)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
+  +ca: Tu.Calm(m, cs, N.Prog.two(g), e, k), h: Tu.Begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, a, cl, cs, m, p, n, z, xs)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w):
   match h:
     case Tuple{+out, +one}:
       +i = As.Gives(xs, 1n+k)
-      O.opens(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, i, w, sm, vx, on, mv, F.rest(g, k, cl, cs, w, ro, kp, mv),
+      O.opens(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, i, w, cl, cl, At.same(O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), cs, cl, K.p2.fst(Dr.Cells(g, cl, cs), N.Noted(N.Numbers(Tu.Given(xs, k, a)), N.Cells.notes(cl)), Dr.seen(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, 1n+k, Tu.Given(xs, k, a), cl, cs, m, p, n, z, out))), sm, vx, on, mv, F.rest(g, k, cl, cs, w, ro, kp, mv),
         Inl{Tu.closes(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, Tu.Given(xs, k, a), cl, cs, w, m, p, n, z, l64, w64, h0, lt, ro, kp, mf, mv, one, own.of(g, q, s, c, e, wd, k, a, j, cl, w, i, ow(i)), ca, out)}, m1, ho)
 
 # the boards of the last dispatch
 def boards(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +m: U32, +p: U32, +n: U32, +z: U32, +w: Mm.Buffers, +hw: Gc.Le(2n+k, wd), +w64: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +lt: S.Yes(U32.is_lt(Me.Bit(c), 2)), +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(cs, 1),
   +vx: Hp.Ex(Mm.Buffers, v => S.View.of(cs, 1n+k, N.Prog.two(g), v)), +qu: Cn.Quits(cs, N.Prog.two(g), 1n+k, Me.Bit(c)), +mv: Mw.Moved(N.Prog.two(g), 1n+k, cs, w), +kp: F.Keep(g, k, cl, cs, w), ow: @+i: Nat -> Own(g, q, s, c, e, wd, k, a, j, cl, w, i), m1: N.Means(O.T(g, q, s, c, e, wd), a), +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs),
   +ot: N.Others.now.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, a, N.All.tasks(a), cl, cs, p, n, z), +hb: N.Body.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, a, cl, cs, m, p, n, z), +rd: N.Read.now(O.T(g, q, s, c, e, wd), 1n+k, w0, N.All.tasks(a), cs), +dl: N.Deal.now(O.T(g, q, s, c, e, wd), 1n+k, w0, N.All.tasks(a), cl, cs), +rp: Gc.And(La.Heard.now(1n+k, cs, N.Prog.two(g), wd, cl, m, p, n, z), N.Read.pieces(cs, N.Prog.two(g), N.Other(Me.Bit(c)), p, n, z, cl)),
-  +fi: N.Said.first(1n+k, N.Firsts(cs, N.Prog.two(g), Me.Bit(c), e, wd, m, p, n, z)), +ba: N.Banks.now(cs, N.Prog.two(g), Me.Bit(c), 1n+k, wd), h: Hp.Ex(Xs(), xs => Cn.Boards(xs, g, Me.Bit(c), e, wd, w0, cs))) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
+  +fi: N.Said.first(1n+k, N.Firsts(cs, N.Prog.two(g), Me.Bit(c), e, wd, m, p, n, z)), +ba: N.Banks.now(cs, N.Prog.two(g), Me.Bit(c), 1n+k, wd), h: Hp.Ex(Xs(), xs => Cn.Boards(xs, g, Me.Bit(c), e, wd, w0, cs))) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w):
   match h:
     case Tuple{+xs, +xb}:
       join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, m, p, n, z, xs, w, K.le.trans(2n+k, wd, 64n, hw, w64), w64, h0, lt, ro, sm, Qo.fits(cs, Nl.pages(cs, wh)), vx, once.of(Some{j}, g, q, s, Me.Bit(c), e, wd, 1n+k, a, N.All.tasks(a), cl, cs, p, n, z, ot), mv, kp, ow, m1, ho,
@@ -141,7 +143,7 @@ def others(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: N
 
 # LEMMA. w: the memory after the save
 def saves(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +m: U32, +p: U32, +n: U32, +z: U32, +w: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +wh: Gc.And(M.Whole(cs, 1), Gc.Le(wd, 64n)), +vx: Hp.Ex(Mm.Buffers, v => S.View.of(cs, 1n+k, N.Prog.two(g), v)),
-  +mv: Mw.Moved(N.Prog.two(g), 1n+k, cs, w), +kp: F.Keep(g, k, cl, cs, w), ow: @+i: Nat -> Own(g, q, s, c, e, wd, k, a, j, cl, w, i), m1: N.Means(O.T(g, q, s, c, e, wd), a), +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs), ha: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs), h: On(g, q, s, c, e, wd, k, w0, a, j, cs, cl, m, p, n, z)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
+  +mv: Mw.Moved(N.Prog.two(g), 1n+k, cs, w), +kp: F.Keep(g, k, cl, cs, w), ow: @+i: Nat -> Own(g, q, s, c, e, wd, k, a, j, cl, w, i), m1: N.Means(O.T(g, q, s, c, e, wd), a), +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs), ha: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs), h: On(g, q, s, c, e, wd, k, w0, a, j, cs, cl, m, p, n, z)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w):
   match ha h:
     case Tuple{Tuple{+hw, +h0}, Tuple{_, Tuple{+tw, Tuple{+ec, _}}}} Tuple{+hb, Tuple{Tuple{+rd, Tuple{+dl, Tuple{+aw, +rp}}}, Tuple{+fi, Tuple{+lt, +bn}}}}:
       +two = N.Prog.two(g)

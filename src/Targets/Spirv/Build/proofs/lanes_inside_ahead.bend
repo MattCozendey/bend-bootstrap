@@ -127,20 +127,20 @@ def Aside(l: Nat, own: Maybe<&2, S.Own>, +s: S.Space, +v: Mm.Buffers, +w: Mm.Buf
     case _ _:
       Unit
 
-# the turn reads no word of the arrays that a lent lane does not have
+# the turn reads no word of the arrays that a helper does not have
 def Seen(m: Gt.Mid, +more: Vs()) -> Data:
   match m:
     case Gt.Mid{+k, +xs, +y, _, _}:
-      Gt.Only(U32.is_eq(k, Ma.Op.number(Ma.Op.flat_get{})), Gt.Zero(Gt.Arrays.test(), Gt.Lane.vars(xs, more), y))
+      Gt.Only(U32.is_eq(k, Ma.Op.number(Ma.Op.flat_get{})), Gc.Alt(Gt.Zero(Gt.Arrays.test(), Gt.Lane.vars(xs, more), y), Gt.Zero(Ma.V(G.Me()), Gt.Lane.vars(xs, more), y)))
 
 # a jump with a frame finds the flags of the frame (Frames of ./lanes_inside_mute.bend)
 def Looks(+vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Data:
   Hp.Ex(Gt.Mid, m => Gc.And(Gt.Mid.is(vs, v, m), Gc.And(Mu.Mid.frames(m), Seen(m, more))))
 
-# a lane that is lent reads 0 in place of the first words of the arrays, whatever they are in v (Arrays of ../../Machine/group.bend). So its turn is no turn of the machine on v
+# a helper reads 0 in place of the first words of the arrays, whatever they are in v (Arrays of ../../Machine/group.bend). So its turn is no turn of the machine on v
 def Blank(+vs: Vs(), +more: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
-  Hp.Ex(Vs(), us => Hp.Ex(Mm.Buffers, y => Hp.Ex(U32, x => Gc.And(Gc.And(Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, us, y), R.Is(Mu.Num(), us, y, Ma.Op.number(Ma.Op.flat_get{}))), Gc.And(Gc.And(R.Is(Gt.Arrays.test(), Gt.Lane.vars(us, more), y, x), {U32.is_ne(x, 0) == True{} : Bool}),
-    Gt.Runs(Ma.Tested(Ks.Turn.tail()), 0, 0, Gt.Heads.none(us), y, ws, w))))))
+  Hp.Ex(Vs(), us => Hp.Ex(Mm.Buffers, y => Gc.And(Gc.And(Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, us, y), R.Is(Mu.Num(), us, y, Ma.Op.number(Ma.Op.flat_get{}))), Gc.And(Gc.And(Mu.Header(Gt.Lane.vars(us, more), y), Mu.Helper(Gt.Lane.vars(us, more), y)),
+    Gt.Runs(Ma.Tested(Ks.Turn.tail()), 0, 0, Gt.Heads.none(us), y, ws, w)))))
 
 def Turned(+vs: Vs(), +more: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
   Gc.Alt(Gc.And(Gt.Runs(Ma.Turn(), 0, 0, vs, v, ws, w), Looks(vs, more, v)), Blank(vs, more, v, ws, w))

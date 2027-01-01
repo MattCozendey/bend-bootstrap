@@ -101,6 +101,11 @@ def parts(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
 def Begun(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +n: Nat, +t0: S.Task, +ts: Re.Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +u: Mm.Buffers, +p: U32, +m: U32, +c: U32) -> Data:
   Gc.And(Fs.But.off(i, N.Turn{g, q, s, r, e, wd}, 1n+k, w0, Gv.All.give(1n+k, n, S.All{Con{t0, ts}, ss, ck}), cs, u, p, m, c), Gc.And(Tu.One(g, q, s, r, e, wd, k, Gv.All.give(1n+k, n, S.All{Con{t0, ts}, ss, ck}), cs, u, p, m, c), Gc.And(S.All.once(Gv.All.give(1n+k, n, S.All{Con{t0, ts}, ss, ck})), Io.Has(g, Gv.All.give(1n+k, n, S.All{Con{t0, ts}, ss, ck}), cs, u))))
 
+def cells(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +n: Nat, +t0: S.Task, +ts: Re.Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +u: Mm.Buffers, +p: U32, +m: U32, +c: U32, h: Begun(i, g, q, s, r, e, wd, w0, k, n, t0, ts, ss, ck, cs, u, p, m, c)) -> Dr.Cells(g, cs, u):
+  match h:
+    case Tuple{Tuple{Tuple{Tuple{f, Tuple{re, _}}, x}, _}, _}:
+      (f, (re, x))
+
 # LEMMA. xs: the boards
 def begun(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +t0: S.Task, +ts: Re.Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +u: Mm.Buffers, +p: U32, +m: U32, +c: U32, +xs: Xs(), +sz: Tu.Sizes(g, r, wd, k, u), +qu: C.Quits(u, N.Prog.two(g), 1n+k, r), +xb: C.Boards(xs, g, r, e, wd, w0, u), h: Mid(i, g, q, s, r, e, wd, w0, k, S.All{Con{t0, ts}, ss, ck}, cs, u, p, m, c)) ->
   Begun(i, g, q, s, r, e, wd, w0, k, As.Gives(xs, 1n+k), t0, ts, ss, ck, cs, u, p, m, c):
@@ -129,10 +134,10 @@ def own.as(ts: Re.Tasks(), +l: Nat, +t: N.Turn, +said: Re.Nats(), +cs: S.Cells, 
 
 # LEMMA
 def closes(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +n: Nat, +t0: S.Task, +ts: Re.Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +p: U32, +m: U32, +c: U32, +l64: Gc.Le(2n+k, 64n), +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ro: Re.Room(N.Prog.two(g)), +kp: F.Keep(g, k, cs, u, w), +mf: Re.Memory.fits(u),
-  +mv: Mw.Moved(N.Prog.two(g), 1n+k, u, w), ow: Al.Tasks.own(None{}, Gv.Tasks.give(1n+k, n, ts), 1n+k, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, w), h: Begun(i, g, q, s, r, e, wd, w0, k, n, t0, ts, ss, ck, cs, u, p, m, c)) -> La.Open.off.far(i, N.Turn{g, q, s, r, e, wd}, 1n+k, w0, Gv.All.give(1n+k, n, S.All{Con{t0, ts}, ss, ck}), w):
+  +mv: Mw.Moved(N.Prog.two(g), 1n+k, u, w), ow: Al.Tasks.own(None{}, Gv.Tasks.give(1n+k, n, ts), 1n+k, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, w), h: Begun(i, g, q, s, r, e, wd, w0, k, n, t0, ts, ss, ck, cs, u, p, m, c)) -> Lc.Off.with(i, N.Turn{g, q, s, r, e, wd}, 1n+k, w0, Gv.All.give(1n+k, n, S.All{Con{t0, ts}, ss, ck}), w, cs):
   match h:
     case Tuple{+bo, Tuple{+la, Tuple{+on, +ha}}}:
       +b = {Gv.All.give(1n+k, n, S.All{Con{t0, ts}, ss, ck}) : S.All}
       +wr = {Tu.wrote(g, k, cs, u, w, l64, ro, kp, mf) : Dr.Wrote(g, 1n+k, Nil{}, cs, u, w)}
-      (cs, Jo.close(i, g, q, s, r, e, wd, k, w0, Gv.Task.give(1n+k, n, t0), Gv.Tasks.give(1n+k, n, ts), Gv.Tasks.give(1n+k, n, ts), ss, ck, cs, w, p, m, c, Io.less(Gv.Task.give(1n+k, n, t0), Gv.Tasks.give(1n+k, n, ts), ss, ck, k, on), own.as(Gv.Tasks.give(1n+k, n, ts), 1n+k, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, w, ow),
-        Mw.slot(g, q, s, r, e, wd, k, cs, u, w, hw, hr, (kp, (ro, (Unit{}, Unit{}))), N.All.tasks(b), S.Said.ids(ss), p, m, c, mv, la), off(i, g, q, s, r, e, wd, w0, k, b, cs, u, w, p, m, c, hw, h0, hr, wr, on, ha, bo)))
+      Jo.close(i, g, q, s, r, e, wd, k, w0, Gv.Task.give(1n+k, n, t0), Gv.Tasks.give(1n+k, n, ts), Gv.Tasks.give(1n+k, n, ts), ss, ck, cs, w, p, m, c, Io.less(Gv.Task.give(1n+k, n, t0), Gv.Tasks.give(1n+k, n, ts), ss, ck, k, on), own.as(Gv.Tasks.give(1n+k, n, ts), 1n+k, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, w, ow),
+        Mw.slot(g, q, s, r, e, wd, k, cs, u, w, hw, hr, (kp, (ro, (Unit{}, Unit{}))), N.All.tasks(b), S.Said.ids(ss), p, m, c, mv, la), off(i, g, q, s, r, e, wd, w0, k, b, cs, u, w, p, m, c, hw, h0, hr, wr, on, ha, bo))
