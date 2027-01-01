@@ -129,7 +129,7 @@ def snd(-A: Data, -B: Data, h: Gc.And(A, B)) -> B:
 
 def dr(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, h: Le.Wrote(g, l, cs, li, u, w)) -> Dr.Wrote(g, l, [Is.Li(li)], cs, u, w):
   (a, (k, (f, _))) = h
-  (a, (k, (fst(Re.Links.fine([Is.Li(li)]), Re.Links.boards([Is.Li(li)]), Le.fine(li)), (miss(li), (over(li, g, l, u), f)))))
+  (a, (k, (fst(Re.Links.fine([Is.Li(li)]), Re.Links.boards([Is.Li(li)]), Le.fine(li)), (miss(li), (over(li), f)))))
 
 def alone(l: Nat, +g: N.Prog, +r: U32, +cs: S.Cells, +u: Mm.Buffers, h: Hp.Ex(S.Space, s => {S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>})) -> Ro.Alone.right(l, g, r, Nil{}, cs, cs, u):
   match l:
