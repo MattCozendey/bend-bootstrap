@@ -88,7 +88,7 @@ def places(+g: N.Prog, +m: Ca.Words(), +x: S.Space, +e0: Mm.Buffers, +w: Mm.Buff
 
 def room(g: N.Prog, +fx: Ss.Fix, +m: Ca.Words(), +x: S.Space, h: Ca.Space(g, fx, m, x)) -> N.Room.now(m, x, 0n):
   match g h:
-    case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{Tuple{_, +r}, _}}:
+    case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{Tuple{_, Tuple{+r, _}}, _}}:
       r
 
 # The state

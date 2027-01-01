@@ -145,13 +145,15 @@ def ground(+g0: N.Prog, +g1: N.Prog, +q: Ss.Fix, +n: H.Mem(), +s: S.Space, +o: N
     case N.Prog{_, _, _, _, _, _} f _ h:
       f(h)
 
-def check.none(g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: Nat, h: N.Check.told(None{}, g, cs, u, o)) -> N.Check.told(None{}, g, cs, w, o):
-  Unit{}
+def check.none(g: N.Prog, cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: Nat, h: N.Check.told(None{}, g, cs, u, o)) -> N.Check.told(None{}, g, cs, w, o):
+  match g cs h:
+    case N.Prog{_, _, _, _, _, _} S.Cells{_, _, _, _} h0:
+      h0
 
 def memory(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, +q: Ss.Fix, +n: H.Mem(), +s: S.Space, +t: St.Turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b), h: N.Memory.now(g, q, Only(n, s), u, G.Mode.off(), None{})) -> N.Memory.now(g, q, Only(n, s), w, G.Mode.off(), None{}):
   match h:
-    case Tuple{Tuple{+o, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, _}}}}}}, c}:
-      ((o, (ground(g, g, q, n, s, o, u, w, z => link(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, G.At.ground(), 0, {==}, t, z), {==}, a1), (a2, (hole(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, n, s, o, t, a3), (link(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, G.At.last(), 0, {==}, t, a4), (rests(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, s, o, t, a5), (Unit{}, Unit{}))))))), c)
+    case Tuple{Tuple{+o, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{_, a6}}}}}}}, c}:
+      ((o, (ground(g, g, q, n, s, o, u, w, z => link(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, G.At.ground(), 0, {==}, t, z), {==}, a1), (a2, (hole(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, n, s, o, t, a3), (link(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, G.At.last(), 0, {==}, t, a4), (rests(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, s, o, t, a5), (Unit{}, check.none(g, Only(n, s), u, w, o, a6)))))))), c)
 
 def bottom(+ps: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, h: Se.Spots.both(Con{Se.Bottom(), ps}, u, w)) -> Se.Spots.both([Se.Bottom()], u, w):
   match h:
