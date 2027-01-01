@@ -51,7 +51,7 @@ def Long(+two: Nat) -> Nat:
   Nat.sub(Sl.Slice.links(two), 16n)
 
 def Control(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(N.Calm(u), N.Calm(v)), S.Words.both(Long(two), u, 0, 16n, v, 0, 16n))
+  Gc.And(Gc.And(N.Calm(u), Gc.And(N.Calm(v), Sw.Same(v, u, 1))), S.Words.both(Long(two), u, 0, 16n, v, 0, 16n))
 
 # the notes write none of it
 def control(n: Nat, +i: Nat, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +e: Sc.Buffer.same(u, t, 0), h: S.Words.both(n, t, 0, i, v, 0, i)) -> S.Words.both(n, u, 0, i, v, 0, i):
@@ -79,8 +79,8 @@ def zero(+u: Mm.Buffers, +v: Mm.Buffers, +i: U32, a: S.Control.is(u, i, 0), b: S
   Equal.trans(Mu(), Me.Read(v, 0, i), Some{0}, Me.Read(u, 0, i), b, Equal.sym(Mu(), Me.Read(u, 0, i), Some{0}, a))
 
 def sames(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +h: Control(two, u, v)) -> Sw.Sames(Sw.Regs(), v, u):
-  (((a0, (a1, a5)), (b0, (b1, b5))), _) = h
-  (zero(u, v, 0, a0, b0), (zero(u, v, 1, a1, b1), (zero(u, v, 5, a5, b5), (at(two, 1n, u, v, {==}, h), (at(two, 3n, u, v, {==}, h), (at(two, 5n, u, v, {==}, h), (at(two, 9n, u, v, {==}, h), (at(two, 13n, u, v, {==}, h),
+  (((a0, a5), ((b0, b5), w1)), _) = h
+  (zero(u, v, 0, a0, b0), (w1, (zero(u, v, 5, a5, b5), (at(two, 1n, u, v, {==}, h), (at(two, 3n, u, v, {==}, h), (at(two, 5n, u, v, {==}, h), (at(two, 9n, u, v, {==}, h), (at(two, 13n, u, v, {==}, h),
     (at(two, 17n, u, v, {==}, h), (at(two, 18n, u, v, {==}, h), (at(two, 19n, u, v, {==}, h), (at(two, 20n, u, v, {==}, h), (at(two, 21n, u, v, {==}, h), (at(two, 22n, u, v, {==}, h), (at(two, 23n, u, v, {==}, h), (at(two, 25n, u, v, {==}, h),
       (at(two, 27n, u, v, {==}, h), (at(two, 28n, u, v, {==}, h), (at(two, 29n, u, v, {==}, h), (at(two, 35n, u, v, {==}, h), (at(two, 38n, u, v, {==}, h), (at(two, 39n, u, v, {==}, h), (at(two, 41n, u, v, {==}, h), Unit{})))))))))))))))))))))))
 
