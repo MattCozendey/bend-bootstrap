@@ -23,7 +23,6 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/sizes_kept.bend as Sk
 import ../../Machine/proofs/together_marks.bend as Mz
 import ../../Machine/proofs/host/low.bend as Lw
-import ../../Model/proofs/up.bend as Up
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_first.bend as Fi
@@ -33,6 +32,7 @@ import ./lanes_boots.bend as Br
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as Bh
 import ./lanes_solo.bend as So
+import ./lanes_main.bend as Mn
 import ./lanes_solo_turns.bend as Tn
 import ./lanes_solo_first.bend as Fs
 import ./lanes_solo_early.bend as Es
@@ -108,7 +108,7 @@ def wide(+two: Nat, +cs: Mm.Buffers, +u: Mm.Buffers, +e: {W.Size(u, 0) == W.Size
 # -------
 
 def Sized(+z: X.Fixed, +cs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Br.Memory(cs), Hp.Ex(U32, n => Gc.And({W.Size(cs, 2) == Some{n} : MU()}, Up.Paged(n)))), Br.Pages.most(cs, X.Fixed.most(z)))
+  Gc.And(Gc.And(Br.Memory(cs), Mn.Whole(cs, 2)), Br.Pages.most(cs, X.Fixed.most(z)))
 
 # what it gives for one r. G: what is true of the buffers where the road P begins
 def Ends.to(-P: Br.Driver -> Br.Says -> Fl.Step -> Nat -> Type, +z: X.Fixed, +s: Fl.Step, +xs: X.Bs()) -> Type:
@@ -229,13 +229,13 @@ def memory(+z: X.Fixed, +v: Mm.Buffers, h: Sized(z, v)) -> Br.Memory(v):
   m
 
 # LEMMA. The turn ended in a dispatch with the slices of all lanes
-def past.way(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +u0: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +has: {o == Br.Says.has{} : Br.Says}, +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs), +sz: Sized(z, cs), law: Ends.way(z, s, xs), h: Son.Passes(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u0)) -> Out(z, b, k, o, s, xs, m, cs):
+def past.way(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +u0: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +has: {o == Br.Says.has{} : Br.Says}, +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs), +sz: Sized(z, cs), lw1: Ends.way(z, s, xs), h: Son.Passes(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u0)) -> Out(z, b, k, o, s, xs, m, cs):
   (+v, ((_, (+t, +sh)), (+ws, (+y, (+w, (+cs2, (+n, ((+l, (rn, (+st, (((_, +lw), _), (+vw, +t2))))), ov)))))))) = h
   +two = N.Prog.two(X.Fixed.g(z))
   +t3 = {trans(two, cs, u0, cs2, t, t2) : Fr.Tail(two, cs, cs2)}
   +bw = {blank(two, cs, cs2, w, vw, t3, wd) : So.Blank(w, two)}
   +sw = {sized(z, w, cs, sz, Fs.shares(v, w, cs, lw, sh)) : Sized(z, w)}
-  way.of(z, b, k, o, s, xs, m, cs, fw, has, wd, ws, y, w, cs2, n, l, rn, st, vw, t3, bw, memory(z, w, sw), law(y)(w)(ov)(sw)(bw))
+  way.of(z, b, k, o, s, xs, m, cs, fw, has, wd, ws, y, w, cs2, n, l, rn, st, vw, t3, bw, memory(z, w, sw), lw1(y)(w)(ov)(sw)(bw))
 
 # Without the slices
 # ------------------
@@ -293,10 +293,10 @@ def early.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs
   ended(z, b, k, o, s, xs, m, cs, r, (has, to), early.halts(z, b, 1n+d, Said(r), Then(s, xs, r), xs, m, cs, fw, start, bl, bf, ws, cs2, n, l, e, early.runs(d, z, Then(s, xs, r), r, xs, n, ws, y, cs2, has.size(X.Fixed.g(z), False{}, cs2, blanks(X.Fixed.g(z), start, cs, cs2, e, bl)), st, c, x, rn)))
 
 # LEMMA. The turn ended in a dispatch without the slices. lk: from the start of the dispatch to u0
-def past.early(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +u0: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +has: {o == Br.Says.has{} : Br.Says}, +start: Bool, +bl: X.Blanks(start, X.Fixed.g(z), cs), +bf: {b == False{} : Bool}, +wi: S.Control.is(u0, G.Wait.wide(), 0), +lk: {W.Size(u0, 0) == W.Size(cs, 0) : MU()}, +sz: Sized(z, cs), law: Ends.early(z, s, xs),
+def past.early(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +u0: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +has: {o == Br.Says.has{} : Br.Says}, +start: Bool, +bl: X.Blanks(start, X.Fixed.g(z), cs), +bf: {b == False{} : Bool}, +wi: S.Control.is(u0, G.Wait.wide(), 0), +lk: {W.Size(u0, 0) == W.Size(cs, 0) : MU()}, +sz: Sized(z, cs), lw1: Ends.early(z, s, xs),
   h: Son.Passes(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, u0)) -> Out(z, b, k, o, s, xs, m, cs):
   (+v, ((+v0, (_, +sh)), (+ws, (+y, (+w, (+cs2, (+n, ((+l, (rn, (+st, (((_, +lw), (+wv, (+ez, _))), (+vw, _))))), ov)))))))) = h
   +two = N.Prog.two(X.Fixed.g(z))
   +wi2 = {Equal.trans(MU(), Me.Read(cs2, 0, 52), Me.Read(w, 0, 52), Some{0}, Equal.sym(MU(), Me.Read(w, 0, 52), Me.Read(cs2, 0, 52), Son.viewed(two, w, cs2, vw)), Equal.trans(MU(), Me.Read(w, 0, 52), Me.Read(v, 0, 52), Some{0}, wv, Equal.trans(MU(), Me.Read(v, 0, 52), Me.Read(u0, 0, 52), Some{0}, Son.viewed(two, v, u0, v0), wi))) : S.Control.is(cs2, G.Wait.wide(), 0)}
   +st2 = {Equal.trans(MU(), Me.Read(cs2, 0, 0), Me.Read(w, 0, 0), Some{0}, Equal.sym(MU(), Me.Read(w, 0, 0), Me.Read(cs2, 0, 0), Ft.inside(w, cs2, Sl.Slice.size(two), 0n, K.lt.le.lt(0n, 1n, Sl.Slice.size(two), {==}, {==}), vw)), st) : S.Control.is(cs2, 0, 0)}
-  early.of(z, b, k, o, s, xs, m, cs, fw, has, start, bl, bf, ws, y, cs2, n, l, rn, st2, Equal.trans(MU(), W.Size(cs2, 0), W.Size(u0, 0), W.Size(cs, 0), Fs.size.like(u0, cs2, 0, ez), lk), law(y)(w)(cs2)(ov)(sized(z, w, cs, sz, Fs.shares(v, w, cs, lw, sh)))(vw)(wi2))
+  early.of(z, b, k, o, s, xs, m, cs, fw, has, start, bl, bf, ws, y, cs2, n, l, rn, st2, Equal.trans(MU(), W.Size(cs2, 0), W.Size(u0, 0), W.Size(cs, 0), Fs.size.like(u0, cs2, 0, ez), lk), lw1(y)(w)(cs2)(ov)(sized(z, w, cs, sz, Fs.shares(v, w, cs, lw, sh)))(vw)(wi2))
