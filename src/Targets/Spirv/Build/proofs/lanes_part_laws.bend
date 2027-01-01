@@ -3,7 +3,7 @@
 #
 # TWO LAWS, open. They are premises of the laws of ./lanes_done_parts.bend that go through a call of Rt.alloc.
 #
-#   Ways.quiet.law   Ways.hops.law of ./lanes_hops.bend with these clauses more. A run through functions of which none asks for more pages of the flat arrays (Quiet) keeps the count of these pages, the word 38, true at each step. It leaves the frames of the depth 0 as they are, where Turn.out has its locals (Under). At its return no answer of the host waits, and no scan is open (Quits). Ways.hops.law says it of the word 34 (Wy.Want.counts).
+#   Ways.quiet.law   Ways.hops.law of ./lanes_hops.bend with these clauses more. A run through functions of which none asks for more pages of the flat arrays (Quiet) keeps the count of these pages, the word 38, true at each step, and each turn that jumps to a frame has the flags of this frame in the memory. It leaves the frames of the depth 0 as they are, where Turn.out has its locals (Under). At its return no answer of the host waits, and no scan is open (Quits). Ways.hops.law says it of the word 34 (Wy.Want.counts).
 #                    In general it is false: behind an answer that made the arrays longer the program writes the word 38 some turns later (Grow.put of ../../Code/impl.bend), and in the first module nobody else does.
 #   Alloc.law        Rt.alloc for an input, between two turns of the program: its run keeps a rule that lets no fork be made and shuts the two words Two of ./lanes_done_parts.bend; and with a free driver it gets its memory
 
@@ -119,13 +119,21 @@ def Quiet.given(w: Quiet, +a: Wk.Aim, +ev: I.Env, +f: Nt.Fn, +us: Words(), +nf: 
     case Quiet.some{+ts, +ns}:
       Gc.And(Gc.And(Milds(ts, True{}, ns, I.Env.fs(ev)), Milds(ns, False{}, ns, I.Env.fs(ev))), Gc.And(Hp.Ex(Nat, m => Within(m, ts, I.Env.fs(ev), nf, f, us, s, Wy.Aim.goal(a))), Wy.Count.true(v, 38, 2)))
 
-# behind each step of as the word 38 says how many pages the arrays have
+# a turn that jumps to a frame has the flags of this frame in the memory
+def Flags(a: Tr.Act, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match a:
+    case Tr.Act.turn{}:
+      Dp.Flagged(two, d, v)
+    case _:
+      Unit
+
+# behind each step of as the word 38 says how many pages the arrays have; and Flags of each
 def Arrays(as: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
       Unit
     case Con{+a, rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Wy.Count.true(u, 38, 2), Arrays(rest, two, d1, u))))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Gc.And(Wy.Count.true(u, 38, 2), Flags(a, two, d, v)), Arrays(rest, two, d1, u))))))
 
 # the place of the call at the depth 0, and the two frames of this depth, are the same in control: a run at the depth 1 has its words behind them
 def Under(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
