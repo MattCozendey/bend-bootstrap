@@ -205,8 +205,8 @@ def pages(k: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers
 
 def asks(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, two, v, u), h: N.Root.now(v, two)) -> N.Root.now(u, two):
   match h:
-    case ((+x, (a, c)), ((+y, (d, e)), us)):
-      ((x, (Q.link(b, r, two, v, u, 123n, x, m, {==}, {==}, a), c)), ((y, (Q.link(b, r, two, v, u, 100n, y, m, {==}, {==}, d), e)), Us.used(two, v, u, +z => z0 => Q.link(b, r, two, v, u, 49n, z, m, {==}, {==}, z0), +z => z0 => Q.link(b, r, two, v, u, 80n, z, m, {==}, {==}, z0), +z => z0 => Q.link(b, r, two, v, u, 84n, z, m, {==}, {==}, z0), us)))
+    case ((+x, (a, c)), ((+y, (d, e)), (ls, us))):
+      ((x, (Q.link(b, r, two, v, u, 123n, x, m, {==}, {==}, a), c)), ((y, (Q.link(b, r, two, v, u, 100n, y, m, {==}, {==}, d), e)), (Us.less(two, v, u, +z => z0 => Q.link(b, r, two, v, u, 57n, z, m, {==}, {==}, z0), ls), Us.used(two, v, u, +z => z0 => Q.link(b, r, two, v, u, 49n, z, m, {==}, {==}, z0), +z => z0 => Q.link(b, r, two, v, u, 80n, z, m, {==}, {==}, z0), +z => z0 => Q.link(b, r, two, v, u, 84n, z, m, {==}, {==}, z0), us))))
 
 def pieces(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +z: U32, +p: U32, +k: U32, +c: U32, +ks: S.Cells, +m: Q.Sim(b, r, two, v, u), h: N.Pieces.are(v, two, z, p, k, c, ks)) -> N.Pieces.are(u, two, z, p, k, c, ks):
   match h:

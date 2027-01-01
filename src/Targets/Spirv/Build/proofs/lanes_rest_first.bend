@@ -41,8 +41,8 @@ def word() -> Ro.Word.law():
 # LAW: Root.law
 def root.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), h: N.Root.now(u, N.Prog.two(g))) -> N.Root.now(w, N.Prog.two(g)):
   match h:
-    case Tuple{Tuple{+x, Tuple{a, b}}, Tuple{Tuple{+c, Tuple{d, e}}, us}}:
-      ((x, (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.asks(), x, {==}, a), b)), ((c, (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.class(), c, {==}, d), e)), Us.used(N.Prog.two(g), u, w, +z => z0 => Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.mode(), z, {==}, z0), +z => z0 => Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.used(), z, {==}, z0), +z => z0 => Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.away.now(), z, {==}, z0), us)))
+    case Tuple{Tuple{+x, Tuple{a, b}}, Tuple{Tuple{+c, Tuple{d, e}}, Tuple{lx, us}}}:
+      ((x, (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.asks(), x, {==}, a), b)), ((c, (Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.class(), c, {==}, d), e)), (Us.less(N.Prog.two(g), u, w, +z => z0 => Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.less(), z, {==}, z0), lx), Us.used(N.Prog.two(g), u, w, +z => z0 => Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.mode(), z, {==}, z0), +z => z0 => Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.used(), z, {==}, z0), +z => z0 => Wo.first(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, G.At.away.now(), z, {==}, z0), us))))
 
 def root() -> Ro.Root.law():
   +g => +l => +rs => +ls => +gone => +cs => +cs2 => +u => +w => +st => +mi => h => root.of(g, l, rs, ls, gone, cs, cs2, u, w, st, mi, h)

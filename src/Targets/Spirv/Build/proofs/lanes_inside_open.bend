@@ -15,6 +15,7 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ./lanes_state.bend as S
+import ../../Shader/proofs/meaning.bend as Me
 import ./lanes_now.bend as N
 import ./lanes_lane.bend as L
 import ./lanes_all.bend as Tl
@@ -45,16 +46,16 @@ def Said() -> Data:
 def Check() -> Data:
   Maybe<&2, Ss.Call>
 
-# the first lane counts its pages
-def Count(l: Nat, +w: Mm.Buffers) -> Data:
+# the first lane counts its pages, and the word of them is the same
+def Count(l: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   match l:
     case 0n:
-      N.Counted(w)
+      Gc.And(N.Counted(w), {Me.Read(w, 0, 34) == Me.Read(u, 0, 34) : Maybe<&2, U32>})
     case 1n+_:
       Unit
 
 def Move(+ix: Maybe<&2, N.Far>, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +g: N.Prog, +e: U32, +said: List<&2, Nat>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Le.Wrote(g, l, cs, u, w), Gc.And(Is.Steady(l, N.Prog.two(g), u, w), Gc.And(Ow.Aside(l, own, cs, u, w), Gc.And(Count(l, w), N.Task.goes.far(ix, g, e, said, cs, w, Nc.Runs(l, own, c, es))))))
+  Gc.And(Le.Wrote(g, l, cs, u, w), Gc.And(Is.Steady(l, N.Prog.two(g), u, w), Gc.And(Ow.Aside(l, own, cs, u, w), Gc.And(Count(l, u, w), N.Task.goes.far(ix, g, e, said, cs, w, Nc.Runs(l, own, c, es))))))
 
 # the word 0 of the first lane before the pass
 def Quiet(l: Nat, +u: Mm.Buffers) -> Data:
@@ -67,7 +68,7 @@ def Quiet(l: Nat, +u: Mm.Buffers) -> Data:
 # The rest of the state
 # ---------------------
 
-def zero(l: Nat, +u: Mm.Buffers, +w: Mm.Buffers, a: Quiet(l, u), b: Count(l, w)) -> Rs.Zero(l, u, w):
+def zero(l: Nat, +u: Mm.Buffers, +w: Mm.Buffers, a: Quiet(l, u), b: Count(l, u, w)) -> Rs.Zero(l, u, w):
   match l:
     case 0n:
       (a, b)
@@ -186,7 +187,7 @@ def off(rule: Of.Still.law(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r
 
 # what the pass did in a stop
 def Halt(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +a: S.All, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(St.Wrote(g, ps, u, w), Gc.And(N.Counted(w), St.Machine(i, g, q, a, w)))
+  Gc.And(St.Wrote(g, ps, u, w), Gc.And(Count(0n, u, w), St.Machine(i, g, q, a, w)))
 
 def halt.wrote(+g: N.Prog, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, h: St.Wrote(g, ps, u, w)) -> Rs.Wrote(g, 0n, St.None.cells(), ps, u, w):
   (ro, k) = h

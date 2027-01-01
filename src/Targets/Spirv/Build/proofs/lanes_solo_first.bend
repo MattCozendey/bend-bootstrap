@@ -217,10 +217,10 @@ def link(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, +i: U32, +x: U32, +b: Behind
     Equal.sym(Mu(), Me.Read(v, 0, Gr.U(Nat.add(o, k))), Me.Read(w, 0, Gr.U(Nat.add(o, k))), Bh.both.at(128n, k, v, 0, o, w, j, b))), h)
 
 def quiet(+two: Nat, +e: U32, +v: Mm.Buffers, +w: Mm.Buffers, +b: Behind(two, v, w), h: B.Root.quiet(two, e, v)) -> B.Root.quiet(two, e, w):
-  ((h1, (h2, (h3, (h5, h6)))), (((h7, he), ((+m0, (h8, cm)), (h9, l))), ((+c, (h10, m)), (h11, (h12, (h13, (h80, h84))))))) = h
+  ((h1, (h2, (h3, (h5, h6)))), (((h7, he), ((+m0, (h8, cm)), (h9, l))), ((+c, (h10, m)), (h11, (h12, (h13, (h80, (h84, (+ln, (h57, l6)))))))))) = h
   ((link(v, w, two, 17, 0, b, {==}, h1), (link(v, w, two, 20, 0, b, {==}, h2), (link(v, w, two, 21, 0, b, {==}, h3), (link(v, w, two, 44, 0, b, {==}, h5), link(v, w, two, 45, 0, b, {==}, h6))))),
     (((link(v, w, two, G.At.park(), 0, b, {==}, h7), link(v, w, two, G.At.echo(), 0, b, {==}, he)), ((m0, (link(v, w, two, G.At.mode(), m0, b, {==}, h8), cm)), (link(v, w, two, G.At.epoch(), e, b, {==}, h9), l))),
-      ((c, (link(v, w, two, G.At.class(), c, b, {==}, h10), m)), (link(v, w, two, G.At.ground(), 0, b, {==}, h11), (link(v, w, two, G.At.hole(), 0, b, {==}, h12), (link(v, w, two, G.At.last(), 0, b, {==}, h13), (link(v, w, two, G.At.used(), 0, b, {==}, h80), link(v, w, two, G.At.away.now(), 0, b, {==}, h84))))))))
+      ((c, (link(v, w, two, G.At.class(), c, b, {==}, h10), m)), (link(v, w, two, G.At.ground(), 0, b, {==}, h11), (link(v, w, two, G.At.hole(), 0, b, {==}, h12), (link(v, w, two, G.At.last(), 0, b, {==}, h13), (link(v, w, two, G.At.used(), 0, b, {==}, h80), (link(v, w, two, G.At.away.now(), 0, b, {==}, h84), (ln, (link(v, w, two, G.At.less(), ln, b, {==}, h57), l6))))))))))
 
 def blank(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +b: Behind(two, v, w), h: So.Blank(v, two)) -> So.Blank(w, two):
   (q, (x, y)) = h

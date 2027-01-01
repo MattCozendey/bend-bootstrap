@@ -1,7 +1,7 @@
 # What the host is asked for, when the call has not come yet
 # ===========================================================
 #
-# N.Question.now of lanes_now.bend, from what Boots of lanes_boots.bend says of the first lane before the host has answered.
+# N.Question.words of lanes_now.bend, from what Boots of lanes_boots.bend says of the first lane before the host has answered.
 
 import Base
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
@@ -71,7 +71,7 @@ def Same(+bs: Mm.Buffers, +two: Nat, +q: U32, +a: U32, +p: U32, +m: U32) -> Data
 
 # the program asked, or nobody did
 def program(+bs: Mm.Buffers, +two: Nat, +q: U32, +a: U32, +p: U32, +m: U32, +v: Mm.Buffers, +f: Act.Fits(two), +vw: S.View.of(bs, 0n, two, v), w: Same(bs, two, q, a, p, m), +np: {U32.is_eq(p, 2) == False{} : Bool}, +cm: B.Calm.mode(m), +l20: S.Link.is(bs, two, 20, 0), +fv: Gc.Alt({q == 0 : U32}, S.Control.is(bs, 5, 0)),
-    h: Gc.Alt(Gc.And({a == 0 : U32}, {U32.is_eq(q, 4) == False{} : Bool}), Gc.And(Gc.Alt({a == 1 : U32}, {a == 2 : U32}), Gc.And({q == 4 : U32}, S.Control.is(v, 3, a)))), t: Sigma<&2, &2, U32, x => S.Control.is(bs, 3, x)>) -> N.Question.now(bs, two):
+    h: Gc.Alt(Gc.And({a == 0 : U32}, {U32.is_eq(q, 4) == False{} : Bool}), Gc.And(Gc.Alt({a == 1 : U32}, {a == 2 : U32}), Gc.And({q == 4 : U32}, S.Control.is(v, 3, a)))), t: Sigma<&2, &2, U32, x => S.Control.is(bs, 3, x)>) -> N.Question.words(bs, two):
   match w h t:
     case Tuple{c0, Tuple{la, Tuple{lp, lm}}} Inl{Tuple{+a0, +n4}} Tuple{+x, +c3}:
       (q, (x, (a, (p, (m, ((c0, (c3, (la, (lp, lm)))), (Inl{(n4, (a0, (np, calm(m, cm))))}, (fv, Inr{Inr{Inr{(cm, l20)}}}))))))))
@@ -79,7 +79,7 @@ def program(+bs: Mm.Buffers, +two: Nat, +q: U32, +a: U32, +p: U32, +m: U32, +v: 
       (q, (a, (a, (p, (m, ((c0, (Act.view.read(v, bs, two, 3, a, f, vw, c3), (la, (lp, lm)))), (Inr{Inr{(q4, (({==}, a12), (np, calm(m, cm))))}}, (fv, Inr{Inr{Inr{(cm, l20)}}}))))))))
 
 # LEMMA. The state stays for more use
-def question(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +e: U32, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +f: Act.Fits(N.Prog.two(g)), h: B.Root(False{}, k, d, g, fx, s, e, o, xs, bs)) -> N.Question.now(bs, N.Prog.two(g)) & B.Root(False{}, k, d, g, fx, s, e, o, xs, bs):
+def question(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +e: U32, +o: B.Says, +xs: Md.Bytes(), +bs: Mm.Buffers, +f: Act.Fits(N.Prog.two(g)), h: B.Root(False{}, k, d, g, fx, s, e, o, xs, bs)) -> N.Question.words(bs, N.Prog.two(g)) & B.Root(False{}, k, d, g, fx, s, e, o, xs, bs):
   match h:
     case (+v, (+z, (Tuple{+vw, Tuple{+cpu, Tuple{Tuple{Tuple{+l17, Tuple{+l20, +l21}}, Tuple{Tuple{+pk, Tuple{Tuple{+m, Tuple{+hm, +cm}}, +ep}}, +more}}, +mem}}}, Inl{Tuple{Tuple{Tuple{+p, Tuple{+hp, +np}}, Tuple{+q, Tuple{+c0, Tuple{+kp, Tuple{+a, Tuple{+ha, +alt}}}}}}, road}}))):
       +two = N.Prog.two(g)
