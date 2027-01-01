@@ -319,8 +319,8 @@ def Jumped(how: Isq.How, +n: Re.Nums, +y: U32) -> Data:
   match how:
     case Isq.How.jump{_}:
       {y == 0 : U32}
-    case Isq.How.goto{+w}:
-      Hp.Ex(U32, op => Hp.Ex(U32, xl => Hp.Ex(U32, xh => Gc.And({U32.is_lt(U32.sub(op, 65), 2) == True{} : Bool}, Gc.And(Re.Is(n, w, xl, xh), {y == Goes(op, xh) : U32})))))
+    case Isq.How.goto{+w, +some}:
+      Hp.Ex(U32, op => Hp.Ex(U32, xl => Hp.Ex(U32, xh => Gc.And({op == Isq.How.code(some) : U32}, Gc.And(Re.Is(n, w, xl, xh), {y == Goes(op, xh) : U32})))))
 
 def Goal(+how: Isq.How, +n: Re.Nums, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(U32, y => Gc.And(Jumped(how, n, y), Tu.Turn.back(two, d, v, d1, u, y)))
@@ -361,7 +361,7 @@ def at(how: Isq.How, +q: Ck.Rule, +n: Re.Nums, +two: Nat, +pc: U32, +fp: U32, +a
     case Isq.How.jump{+g} Tuple{+o, Tuple{+e, Tuple{+x1, Tuple{+x2, Tuple{+y1, Tuple{+y2, Tuple{+ho, +i}}}}}}}:
       +op = {Ma.Op.number(Re.Op.here(n, o, g)) : U32}
       (Goes(op, x2), (zero(op, x2, jumps(o, n, g, ho)), back(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, f, tm, t, w, q, op, e, Re.Number(n, g), x1, x2, y1, y2, i)))
-    case Isq.How.goto{+x} Tuple{+op, Tuple{+e, Tuple{+d, Tuple{+x1, Tuple{+x2, Tuple{+y1, Tuple{+y2, Tuple{+ho, Tuple{+wd, +i}}}}}}}}}:
+    case Isq.How.goto{+x, +some} Tuple{+op, Tuple{+e, Tuple{+d, Tuple{+x1, Tuple{+x2, Tuple{+y1, Tuple{+y2, Tuple{Tuple{_, +ho}, Tuple{+wd, +i}}}}}}}}}:
       (Goes(op, x2), ((op, (x1, (x2, (ho, (wd, {==}))))), back(two, pc, fp, alt, sp, acc, v, d1, u, us, m, m2, ws, f, f, tm, t, w, q, op, e, d, x1, x2, y1, y2, i)))
 
 # LEMMA
