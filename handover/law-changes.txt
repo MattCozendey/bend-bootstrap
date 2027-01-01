@@ -196,6 +196,11 @@ I5 Starts and Begin of lanes_follow.bend, a premise of Follow.law and what it gi
     old  Begin: the model starts with the control of the lane. Starts: the status is 0 and the lane is like itself.
     new  Begin: the same with 0 in the word 1. Starts: and the code is there (Lo.Big) and its word 4 is two.
     Why  the step of the model stands only on a word 1 that is 0 (Next of host/model.bend). Run: the lanes of the second module run with 1 there ("ready"); then the model with the same words makes no step, and the lane makes one.
+I6 Answers and Granted of lanes_follow.bend, what the host puts on a way (Hosted, a premise of Follow.law, Ways.law and Turns.law): MORE IS ALLOWED, so the premise asks less.
+    old  the program asked for pages: the word that counts them (34 or 38) is the new number q. The memory has more pages than before: the word 34 is q
+    new  the program asked for pages: that word is q, or it stays. The memory has more pages than before: the word 34 is q, or the program asked for the memory and the word stays
+    Why  the first module has no Owner.start. Behind its question for p + y pages the word 34 is still p, until Grow.put writes it in the next turn (E1, Pages.asked). Run: p = 1, y = 1, q = 2: v has 34 = 1, 0 = 4, 3 = 1, 4 = 1; w has 34 = 1, 4 = 2 and
+         2 pages. N.Break.puts holds, the old Answers does not.
 J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/proofs/lanes_now.bend, lanes_lane.bend, lanes_lane_call.bend, lanes_fewer_state.bend)
  J1 Mid.off, Open.off, Off.with, But.off: MORE IS SAID of the program. Root.new and Halts.at have the same text: at the end of a dispatch and in a stop nothing changes.
     old  ... Root.new.far(i, g, q, r, e, a, bs) ...                        (it does not name the cells cs that the other lanes work on)
