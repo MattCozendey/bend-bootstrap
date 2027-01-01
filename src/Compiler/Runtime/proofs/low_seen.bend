@@ -1,7 +1,7 @@
 # A run in words from a place on
 # ==============================
 #
-# The runs of ../../Native/proofs/checked.bend with the rule that no word before 4n+w9 is loaded, stored or made, and none of the places ks9 is stored. A collection of a lane is such a run, from the list of watched frames on (../../../Targets/Spirv/Build/proofs/seen_col).
+# The runs of ../../Native/proofs/checked.bend with the rule that no word before 4n+w9 is loaded, stored or made, and none of the places ks9 is loaded or stored. A collection of a lane is such a run, from the list of watched frames on (../../../Targets/Spirv/Build/proofs/seen_col).
 
 import Base
 import ../../../Shared/proofs/kit.bend as K

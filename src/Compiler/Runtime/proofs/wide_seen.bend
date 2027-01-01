@@ -74,7 +74,7 @@ def Off(+own9: Wide) -> Ck.Spans():
   Con{Ck.Span{1n, 3n+Lw.Low.first(low(own9))}, Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Os.Spans.of(Lw.Low.shut(low(own9)))}}
 
 def rule(+own9: Wide) -> Ck.Rule:
-  Ck.Rule{0n, Wide.seen(own9), Off(own9), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}}
+  Ck.Rule{0n, Wide.seen(own9), Off(own9), Nil{}, None{}, True{}}
 
 # the n words from a on are in the piece, and none is shut
 def Free(+own9: Wide, +a: Nat, +n: Nat) -> Data:
@@ -176,8 +176,7 @@ def may(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) ->
 
 def put.of(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n), +f: Lw.Free(low(own9), x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
   +a = Ck.In(Off(own9), x)
-  +b = Ck.In(Os.Spans.of(Lw.Low.shut(low(own9))), x)
-  Lw.and.two(Nat.is_le(0n, x), Bool.not(a) && Bool.not(b), K.le.of_zero(x), Lw.and.two(Bool.not(a), Bool.not(b), Lw.not.of(a, past(own9, x, h, nk)), Lw.not.of(b, Lw.out.of(Lw.Low.shut(low(own9)), x, f))))
+  Lw.and.two(Nat.is_le(0n, x), Bool.not(a) && True{}, K.le.of_zero(x), Lw.and.two(Bool.not(a), True{}, Lw.not.of(a, past(own9, x, h, nk)), {==}))
 
 def put(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
   put.of(own9, x, h, nk, L.fst(Lw.Free(low(own9), x, 1n), Sp.Le(1n+x, Hi(own9)), nk))
@@ -237,7 +236,7 @@ def locs.run(+own9: Wide, +o: Ow.Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp
 # ----------------------------
 
 def more(+own9: Wide) -> Cm.More(Ch.High(Lo(own9), Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), rule(own9)):
-  (K.le.of_zero(Lo(own9)), (Unit{}, ((Inl{(%Equal.sym(Nat, Nat.add(3n+Lw.Low.first(low(own9)), 1n), 4n+Lw.Low.first(low(own9)), K.add.comm(3n+Lw.Low.first(low(own9)), 1n)) : Sp.Le(_, Lo(own9)); K.le.refl(Lo(own9)))}, (Inr{Inl{(K.le.refl(Hi(own9)), K.le.refl(Nat.add(Wide.n9(own9), Hi(own9))))}}, Cm.cover.of(Os.Spans.of(Lw.Low.shut(low(own9))), Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Os.Spans.of(Lw.Low.shut(low(own9)))}, Lo(own9), Cm.within.more(Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), Ck.Span{Hi(own9), Wide.n9(own9)}, Cm.within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))))))), (Cm.within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))), ({==}, {==})))))
+  (K.le.of_zero(Lo(own9)), (Unit{}, ((Inl{(%Equal.sym(Nat, Nat.add(3n+Lw.Low.first(low(own9)), 1n), 4n+Lw.Low.first(low(own9)), K.add.comm(3n+Lw.Low.first(low(own9)), 1n)) : Sp.Le(_, Lo(own9)); K.le.refl(Lo(own9)))}, (Inr{Inl{(K.le.refl(Hi(own9)), K.le.refl(Nat.add(Wide.n9(own9), Hi(own9))))}}, Cm.cover.of(Os.Spans.of(Lw.Low.shut(low(own9))), Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Os.Spans.of(Lw.Low.shut(low(own9)))}, Lo(own9), Cm.within.more(Os.Spans.of(Lw.Low.shut(low(own9))), Os.Spans.of(Lw.Low.shut(low(own9))), Ck.Span{Hi(own9), Wide.n9(own9)}, Cm.within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))))))), (Unit{}, ({==}, {==})))))
 
 def ret.sub(+a: Nt.Res, +b: Nt.Res, +w: Nt.Wd, +t: Nt.State, +e: {a == Nt.Res.ret{w, t} : Nt.Res}, h: Cm.Sub(a, b)) -> {b == Nt.Res.ret{w, t} : Nt.Res}:
   match h:

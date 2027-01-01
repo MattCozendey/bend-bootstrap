@@ -8,7 +8,7 @@
 #   Bulk      a turn with a mark
 #   Ret       the machine is before the return at the depth 1: the run has its end
 #   Exits     it is behind this return, on its way to say the status to the host (Exits of ./lanes_now.bend)
-#   Gave      a helper gives up there
+#   Gave      a helper gives up there, in its call
 #
 # LEMMA next.
 import Base
@@ -71,7 +71,7 @@ def Bulk(+g: N.Prog, +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
 
 # a helper gave up at z2 and u, and the host put something since then
 def Gave(+g: N.Prog, +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
-  Hp.Ex(Tr.Acts(), q => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), ks => Gc.And(Tu.Hosts(q), Gc.And(Tr.Track(q, N.Prog.two(g), z2, u, zh, vh, ks), Tu.Gives.up(N.Prog.two(g), z2, u)))))))
+  Hp.Ex(Tr.Acts(), q => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), ks => Gc.And(Tu.Hosts(q), Gc.And(Tr.Track(q, N.Prog.two(g), z2, u, zh, vh, ks), Gc.And(Tu.Gives.up(N.Prog.two(g), z2, u), N.Above(z2))))))))
 
 # the run has its end there, or had it
 def Past(+zh: S.Cpu, +vh: Mm.Buffers) -> Data:
@@ -454,12 +454,12 @@ def end.past(+w: Nt.Res, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: N
     case Tuple{Tuple{_, +o}, Tuple{Tuple{+on, _}, _}}:
       past(w, r, q, last, g, x, l, c, cs, z2, u, zh, vh, o, e, Ov.ups.cut(bs, r, N.Prog.two(g), z, v, z2, u, hs, zh, vh, tr, (%j : Ov.Ups(_, N.Prog.two(g), z, v, zh, vh); Ov.ups.on(as, g, z, v, zh, vh, hh, on))))
 
-def gave.of(+g: N.Prog, +q: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, ho: Tu.Hosts(q), y: Tu.Gives.up(N.Prog.two(g), z2, u), h: Hp.Ex(N.Halfs(), ks => Tr.Track(q, N.Prog.two(g), z2, u, zh, vh, ks))) -> Gave(g, zh, vh):
+def gave.of(+g: N.Prog, +q: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, ho: Tu.Hosts(q), y: Gc.And(Tu.Gives.up(N.Prog.two(g), z2, u), N.Above(z2)), h: Hp.Ex(N.Halfs(), ks => Tr.Track(q, N.Prog.two(g), z2, u, zh, vh, ks))) -> Gave(g, zh, vh):
   match h:
     case Tuple{+ks, t}:
       (q, (z2, (u, (ks, (ho, (t, y))))))
 
-def end.gave(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +j: {as == Tr.Join(bs, r) : Tr.Acts()}, ho: Tu.Hosts(r), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), e: Tu.Gives.up(N.Prog.two(g), z2, u), kn: Know(last, g, x, l, z, v, as, zh, vh, hh)) ->
+def end.gave(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +j: {as == Tr.Join(bs, r) : Tr.Acts()}, ho: Tu.Hosts(r), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), e: Gc.And(Tu.Gives.up(N.Prog.two(g), z2, u), N.Above(z2)), kn: Know(last, g, x, l, z, v, as, zh, vh, hh)) ->
   There(q, last, g, x, l, c, cs, zh, vh):
   match kn:
     case Tuple{_, Tuple{Tuple{+on, _}, _}}:
