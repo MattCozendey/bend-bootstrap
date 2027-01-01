@@ -32,6 +32,7 @@ import ./lanes_main.bend as M
 import ./lanes_boots.bend as Br
 import ./lanes_loop.bend as Lo
 import ./lanes_x2.bend as X
+import ./lanes_bound.bend as Bo
 
 # The program
 # -----------
@@ -44,6 +45,10 @@ def Legal(+z: X.Fixed, +s: Fl.Step) -> Data:
 # LAW, lanesmajor: spirv.right of lanes_right_turn.bend, for the blocks of z. It is proven alone, so it can be used for each lane and each pass
 def Right.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> Legal(z, s) -> M.Right(X.Turn.of(z, s, r, e, w))
+
+# LAW, lanesmajor: the program stays in the limit that the state says
+def Bound.law() -> Type:
+  @+z: X.Fixed -> @+s: Fl.Step -> Legal(z, s) -> Bo.Bound(X.Fixed.g(z), X.Fixed.x(z), s)
 
 # LAW, codec: with a free driver, which has the memory of the law, an input that starts a turn has fewer than 2^32 bytes. A response that no turn reads may have more: the law asks for no memory for it
 def Fit.law() -> Type:

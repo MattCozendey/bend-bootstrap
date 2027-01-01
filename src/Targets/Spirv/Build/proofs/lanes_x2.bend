@@ -60,7 +60,7 @@ import ./lanes_loop.bend as Lo
 import ./lanes_host_starts.bend as Hs
 import ./lanes_linked_prog.bend as Lp
 import ./lanes_done_steps.bend as Dn
-import ./lanes_x2_reserve.bend as Rv
+import ./lanes_bound.bend as Bo
 import ./lanes_x2_enough.bend as En
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
@@ -312,7 +312,7 @@ def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
 def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
   match free:
     case True{}:
-      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Rv.Leaves(lim, U32.to_nat(Sv.Spirv.most(pages)))), Lives(q, i, rs, l, m)))))
+      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Bo.Leaves(lim, U32.to_nat(Sv.Spirv.most(pages)))), Lives(q, i, rs, l, m)))))
     case False{}:
       {lim == Gc.Lim.none{} : Gc.Lim}
 
