@@ -25,6 +25,7 @@ import ./lanes_hops.bend as Hs
 import ./lanes_hops_more.bend as Hm
 import ./lanes_now.bend as N
 import ./lanes_order_frames.bend as Fm
+import ./lanes_sent.bend as Se
 import ./lanes_says.bend as Sy
 import ./lanes_state.bend as S
 import ./lanes_track.bend as Tr
@@ -38,7 +39,7 @@ import Base
 # Ways.order.law of ./lanes_turns_order.bend speaks of the answers of the collector that Follows.any gives (./lanes_hops_more.bend). Nothing says which answers these are, so the order of the forks that another proof shows with its own answers cannot be joined to them. So the order has to stand there,
 # at the same answers and the same steps:
 #
-#   Follows.sent      TEXT: Follows.more of ./lanes_hops_more.bend, and for each list as that Native makes on the way to a stop (Asked), the frames that these steps of the model make (Frames of ./lanes_order_frames.bend) are some of as in this order. With None it is Follows.more (LEMMA plain)
+#   Follows.sent      TEXT: Follows.more of ./lanes_hops_more.bend, and for each list as that Native makes on the way to a stop (Asked), the frames that these steps of the model make (Frames of ./lanes_sent.bend) are some of as in this order. With None it is Follows.more (LEMMA plain)
 #   Ways.with.law     OPEN, for the agent of Ways.hops.law: that law with any clause E on the steps of the model, when Follows gives it there (Follows.with). The way of the lane goes beside these steps (Par). The proof does not look at E
 #
 # LEMMA order: Ways.order.law with Follows.sent in place of Follows.any, from Ways.with.law alone. LEMMA hops: Ways.hops.law, from Ways.with.law alone.
@@ -95,7 +96,7 @@ def Lists() -> Data:
   Maybe<&2, List<&2, Nat>>
 
 def Sent(+as: Lists(), +n: Lr.Nums, +k: Nat, +c: Md.Cfg, +most: U32) -> Data:
-  Oo.Ordered(as, n, Fm.Frames(k, c, most))
+  Oo.Ordered(as, n, Se.Frames(k, c, most))
 
 def Asked(+as: Lists(), +a: Wk.Aim, +g: P.Stop, +fs: P.Fs()) -> Data:
   Oo.Asked(as, a, g, fs)
@@ -120,7 +121,7 @@ def order.part(as: Lists(), +n: Lr.Nums, +ks: N.Halfs(), +hs: N.Halfs(), h: Oo.O
 
 def ordered(+as: Lists(), +ev: I.Env, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +bs: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), t: Tr.Track(bs, two, z, v, z2, u, hs), h: Beside(Lists(), x => n => k => c => most => Sent(x, n, k, c, most), as, ev, two, z, v, bs, z2, u)) -> Oo.Ordered(as, I.Env.n(ev), hs):
   (+ss, (+c, (+c2, (+last, (+e, (+p, +o)))))) = h
-  order.part(as, I.Env.n(ev), Fm.Frames(F.Model.steps(ss), c, I.Env.most(ev)), hs, o, Fm.forks(ss, two, I.Env.most(ev), False{}, last, c, z, v, c2, z2, u, hs, p, (%e : Tr.Track(_, two, z, v, z2, u, hs); t)))
+  order.part(as, I.Env.n(ev), Se.Frames(F.Model.steps(ss), c, I.Env.most(ev)), hs, o, Fm.forks(ss, two, I.Env.most(ev), False{}, last, c, z, v, c2, z2, u, hs, p, (%e : Tr.Track(_, two, z, v, z2, u, hs); t)))
 
 def reaches(+as0: Lists(), +w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +two: Nat, +x: Hs.Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers,
   h: Reaches(Lists(), y => n => k => c => most => Sent(y, n, k, c, most), as0, w, group, a, ev, q, ak, ps, two, x, nf, z, v, as, zh, vh)) -> Oo.Reaches(as0, w, group, a, ev, q, ak, ps, two, x, nf, z, v, as, zh, vh):
