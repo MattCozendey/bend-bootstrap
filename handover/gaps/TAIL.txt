@@ -17,4 +17,13 @@ OTHER   Said.law, Takes.law, First.law (package 15; Asks.law is proven). Many.la
 MINE    None open: Comes.law is LEMMA comes of lanes_done_comes.bend, and Starts.law is LEMMA starts of lanes_done_starts.bend.
         Tried to break them by reading: no input; an answer of 0 pages; the last turn of a part; a slice alone in control, and a slice among others; a spare word left from the turn before; no steps left (T13 came from that).
 
+THE LAST CALL OF A TURN: Done.law (lanes_road_law.bend) and Done.behind.law (lanes_behind_road.bend)
+WHOLE, 0 refused (5141 found): lanes_done_rule.bend. ONE law, Done.any.law: for each rule q with marks that the run of Rt.done keeps (Runs). LEMMA any proves it; LEMMAs done and behind give the two old laws, whose texts stay.
+        "Each rule that shuts what Kr.Rule shuts" is too much: a rule that shuts everything makes the run wrong, and then there is no end. So the law asks Runs of the rule.
+OTHER   Ways.order.law (ORDER), Hm.Follows.law (HOPS). Laid.law (the linker) and Apart.law (X2): as those of lanes_turns_whole.bend, but the call is done. Nothing of done is in them, so one text without Rd.Call.goes(c) is enough for both.
+MINE    Native.law: the run of Rt.done and Rt.output returns in 3 + Steps steps and keeps both rules (Kr.Rule, Kb.Rule), and it comes to no function that a call of Flow goes to.
+        Clear.law, Never.law, Quit.law: what each turn is, no collection, and the machine at the return.
+TRUE    By reading. Steps: Done.steps of done_spec.bend (the size of the value) is too much for 3 + Steps, as a byte with no cell has a size too. But the loop takes one step for each cell of the list, and the cells are in the memory. Nobody has this bound yet; it is a part of Native.law.
+NOTE    Hm.Follows.law has one premise more now (Mo.Then). by.code of lanes_turns_whole.bend needs one more argument ({==}) behind laid(..).
+
 CLOSED when these hold: Ends.law, Goes.law, and Ahead.law with Boot.law (3).
