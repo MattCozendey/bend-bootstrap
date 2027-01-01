@@ -330,3 +330,7 @@ K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.b
          Counterexample, by reading: the registers of v at which the saved instruction writes old (21) or the end (14) before the call. Lane.leaves speaks of them only behind that turn (Lane.jumps: Call.at of w), so v may have any word there, and the state
          after the pass does not hold. The memory of now has no clause either: Lane.memory ties m to cs only where cells are shown. The same is needed when another lane ends the offer (Lane.gone has no task).
     Who gives it: the maker of the state, as for Space.regs: Moved of lanes_room.bend at the last turn before. The turns of others keep it (rests of lanes_rest_room), and so does the save.
+
+L. WHAT REST.LAW ASKS (src/Targets/Spirv/Build/proofs/lanes_rest.bend)
+ L1 Told.links, the links that a turn under Rest.law must not write: LESS IS ASKED, so the law gets stronger. 88 (count) is out, as 87 (full) already is: no clause of the state names it, only the own lane reads it.
+    Why  Behind a collection the turn adds 1 to the link 88 of its own lane. So Links.miss of its links could not hold, and Rest.law could not be used for a lane that fails there (Settles.law of lanes_fails_law).
