@@ -171,6 +171,17 @@ def lanes(+two: Nat, +l: Nat, +b: Bool, +new: Bool, +asks: Bool, +e: U32, +ep: U
   +m = Gr.U(l)
   (same(Sh.Bin.or{}, m, 0, U32.or(m, 0), U32.add(U32.add(m, 0), 0), Equal.trans(U32, U32.or(m, 0), m, U32.add(U32.add(m, 0), 0), H.u32.or.zero(m), sym(m)), {==}), (same(Sh.Bin.and{}, m, 31, U32.and(m, 31), U32.add(U32.add(U32.and(m, 31), 0), 0), sym(U32.and(m, 31)), {==}), (gone(m), K.p2.fst(Kn.Rules.hold(Ik.Place.rules(), Syms(two, l, b, new, asks, e, ep, y, pa, ck, br, qs)), Unit, r))))
 
+def append(rs: List<&2, Kn.Rule>, +xs: List<&2, Kn.Rule>, +ss: Us(), h: Kn.Rules.hold(rs, ss), g: Kn.Rules.hold(xs, ss)) -> Kn.Rules.hold(List.append(&2, Kn.Rule, rs, xs), ss):
+  match rs h:
+    case Nil{} _:
+      g
+    case Con{Kn.Rule{+n, +ks, +d, +js, +e, +zs, +z}, +rest} Tuple{a, more}:
+      (a, append(rest, xs, ss, more, g))
+
+def lanes.with(+two: Nat, +l: Nat, +b: Bool, +new: Bool, +asks: Bool, +e: U32, +ep: U32, +y: U32, +pa: U32, +ck: U32, +br: U32, +qs: Us(), +xs: List<&2, Kn.Rule>, r: Kn.Rules.hold(Ik.Place.rules(), Syms(two, l, b, new, asks, e, ep, y, pa, ck, br, qs)), q: Kn.Rules.hold(xs, Syms(two, l, b, new, asks, e, ep, y, pa, ck, br, qs))) -> Kn.Rules.hold(List.append(&2, Kn.Rule, Ik.Lane.rules(), List.append(&2, Kn.Rule, Ik.Place.rules(), xs)), Syms(two, l, b, new, asks, e, ep, y, pa, ck, br, qs)):
+  +m = Gr.U(l)
+  (same(Sh.Bin.or{}, m, 0, U32.or(m, 0), U32.add(U32.add(m, 0), 0), Equal.trans(U32, U32.or(m, 0), m, U32.add(U32.add(m, 0), 0), H.u32.or.zero(m), sym(m)), {==}), (same(Sh.Bin.and{}, m, 31, U32.and(m, 31), U32.add(U32.add(U32.and(m, 31), 0), 0), sym(U32.and(m, 31)), {==}), (gone(m), append(Ik.Place.rules(), xs, Syms(two, l, b, new, asks, e, ep, y, pa, ck, br, qs), r, q))))
+
 def status(+y: U32, +h: {U32.is_eq(y, 6) == False{} : Bool}) -> Gives(Sh.Bin.eq{}, U32.add(U32.add(y, 0), 0), 6, 0):
   same(Sh.Bin.eq{}, y, 6, 0, 0, {==}, Equal.cong(Bool, Maybe<&2, U32>, q => Some{Me.Bit(q)}, U32.is_eq(y, 6), False{}, h))
 
