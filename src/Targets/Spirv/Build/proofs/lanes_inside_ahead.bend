@@ -35,6 +35,7 @@ import ./lanes_next_call.bend as Nc
 import ./lanes_jumps.bend as J
 import ./lanes_known_on.bend as Ko
 import ./lanes_rest_parks.bend as Pk
+import ./lanes_ground.bend as E
 import ./lanes_quits_saves.bend as Qs
 import ./lanes_inside_law.bend as I
 import ./lanes_inside_slice.bend as Is
@@ -128,6 +129,14 @@ def Touch(+g: N.Prog, +l: Nat, +cs: S.Cells, +vs: Vs(), +v: Mm.Buffers) -> Data:
 def Did(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +cs: S.Cells, +s: S.Space, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
   Gc.And(Gc.And(J.Runs(Ma.Turn(), vs, v, ws, w), S.Control.is(w, 0, 0)), Gc.And(Touch(g, l, cs, vs, v), Gc.And(Calm(l, N.Prog.two(g), v, w), Aside(l, own, s, v, w))))
 
+# the first lane keeps the word that says how many pages there are, and its memory does not end before where it ended
+def Rises(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Type:
+  match l:
+    case 0n:
+      {Me.Read(w, 0, G.Pages.all()) == Me.Read(v, 0, G.Pages.all()) : Maybe<&2, U32>} & E.Ends.up(v, w)
+    case 1n+_:
+      Unit
+
 # The premises
 # ------------
 
@@ -182,7 +191,7 @@ def Turns(now: Now) -> Nat:
       j
 
 def Went(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +s: S.Space, +at: At, +j: Nat, +vs: Vs(), +v: Mm.Buffers) -> Type:
-  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Sigma<&2, &1, Now, now => Gc.And(Did(g, l, own, cs, s, vs, v, ws, w), Gc.And(Later(1n+j, now), Goes.on(g, l, own, es, cs, s, Forks(at, N.Turn.half(ws, w)), now, ws, w))) & Start.stops(N.Prog.two(g), at)>>>
+  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Sigma<&2, &1, Now, now => Gc.And(Did(g, l, own, cs, s, vs, v, ws, w), Gc.And(Later(1n+j, now), Goes.on(g, l, own, es, cs, s, Forks(at, N.Turn.half(ws, w)), now, ws, w))) & (Start.stops(N.Prog.two(g), at) & Rises(l, v, w))>>>
 
 # PREMISE
 def Goes.law(+q: L.Deed) -> Type:
@@ -195,7 +204,7 @@ def Came(j: Nat, +g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, 
     case 0n:
       Went(g, 0n, None{}, Nil{}, cs, s, At{x, u, S.Cells.mem(cs), Se.Cells.shown(cs), Nil{}, Nil{}, Nil{}}, 0n, vs, v)
     case 1n+(+p):
-      Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Sigma<&2, &1, S.Cpu, y => Gc.And(Did(g, 0n, None{}, cs, s, vs, v, ws, w), Hp.Ex(Mm.Buffers, t => Comes.on(g, c, k, cs, s, p, y, t, ws, w))) & Unit>>>
+      Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Sigma<&2, &1, S.Cpu, y => Gc.And(Did(g, 0n, None{}, cs, s, vs, v, ws, w), Hp.Ex(Mm.Buffers, t => Comes.on(g, c, k, cs, s, p, y, t, ws, w))) & Rises(0n, v, w)>>>
 
 # PREMISE
 def Comes.law(+q: L.Deed) -> Type:
@@ -211,7 +220,7 @@ def Before.call(g: N.Prog, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: 
 
 # a collection leaves the word of the arrays 0
 def Gathered(+g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots(), +j: Nat, +vs: Vs(), +v: Mm.Buffers) -> Type:
-  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Gc.And(Did(g, 0n, None{}, cs, s, vs, v, ws, w), Gc.And({Me.Read(w, 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, t => Gathers.on(g, cs, s, x, u, m, ks, 1n+j, z, t, False{}, ws, w))))) & Stops(N.Prog.two(g), x, u)>>
+  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Gc.And(Did(g, 0n, None{}, cs, s, vs, v, ws, w), Gc.And({Me.Read(w, 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, t => Gathers.on(g, cs, s, x, u, m, ks, 1n+j, z, t, False{}, ws, w))))) & (Stops(N.Prog.two(g), x, u) & Rises(0n, v, w))>>
 
 # PREMISE
 def Gathers.law(+q: L.Deed) -> Type:
