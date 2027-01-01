@@ -108,12 +108,12 @@ def bare.one(+two: Nat, +l: Nat, +ds: Mm.Buffers, +vs: Xs(), +v: Mm.Buffers, +u:
 
 # the state has no entry of the lane
 def Free(+ds: Mm.Buffers, +two: Nat, +l: Nat) -> Data:
-  Hp.Ex(Mm.Buffers, u => Gc.And(S.View.of(ds, l, two, u), Gc.And(S.Link.is(u, two, 44, 0), S.Link.is(u, two, 45, 0))))
+  Hp.Ex(Mm.Buffers, u => Gc.And(S.View.of(ds, l, two, u), Gc.And(S.Link.is(u, two, 17, 0), Gc.And(S.Link.is(u, two, 44, 0), S.Link.is(u, two, 45, 0)))))
 
 # LEMMA
 def bare(+k: Nat, +two: Nat, +tn: U32, +b: Bool, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, h: Base(k, two, tn, b, e, vs, bs, v, ws, ds), f: Free(ds, two, 1n+k)) -> Bare(vs):
   match h f:
-    case Tuple{Tuple{Tuple{+en, +sl}, Tuple{+sm, +ff}}, Tuple{Tuple{+sa, +hl}, _}} Tuple{+u, Tuple{+vu, Tuple{+a, +c}}}:
+    case Tuple{Tuple{Tuple{+en, +sl}, Tuple{+sm, +ff}}, Tuple{Tuple{+sa, +hl}, _}} Tuple{+u, Tuple{+vu, Tuple{_, Tuple{+a, +c}}}}:
       +l = {1n+k : Nat}
       +nn = Gr.U(1n+k)
       +r = Le.room(vs, en)
@@ -121,6 +121,12 @@ def bare(+k: Nat, +two: Nat, +tn: U32, +b: Bool, +e: U32, +vs: Xs(), +bs: Mm.Buf
       +vq = {K.p2.fst(S.View.of(ds, l, two, Is.Us(two, vs, v)), Sc.Kept(Ln.Start(l, two), Sl.Slice.size(two), bs, ds, 0), Kb.end(l, two, nn, vs, bs, v, ws, ds, 0, sa)) : S.View.of(ds, l, two, Is.Us(two, vs, v))}
       +t = {Kb.there(two, vs, v, Kb.room(bs, two, l, v, sm, vw)) : St.There(Kb.Six(two, vs), v)}
       (bare.one(two, l, ds, vs, v, u, 44n, 44, G.Fc(), 0, sm, r, t, vq, vu, {==}, {==}, Fb.got.fc(two, vs, v), a), bare.one(two, l, ds, vs, v, u, 45n, 45, G.Ripe(), 0, sm, r, t, vq, vu, {==}, {==}, Fb.got.ripe(two, vs, v), c))
+
+# LEMMA. What it does is 0
+def zero(+k: Nat, +two: Nat, +tn: U32, +b: Bool, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +v: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, h: Base(k, two, tn, b, e, vs, bs, v, ws, ds), f: Free(ds, two, 1n+k)) -> Bt.Slot.is(bs, two, 1n+k, 17n, 0):
+  match h f:
+    case Tuple{Tuple{_, Tuple{+sm, +ff}}, Tuple{Tuple{+sa, +hl}, _}} Tuple{+u, Tuple{+vu, Tuple{+a, _}}}:
+      Kb.slot(1n+k, two, Gr.U(1n+k), vs, bs, v, ws, ds, 1n+k, 17n, 0, sa, ff, hl, hl, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), Sw.link.slot(ds, 1n+k, two, u, 17n, 0, Ln.fits(two, sm), vu, a))
 
 # the lane 1 + k of the state is free, or it has a task, or it is at a dispatch before
 def free.alt(+k: Nat, +two: Nat, +e: U32, +bs: Mm.Buffers, +ds: Mm.Buffers, +u: Mm.Buffers, +x: U32, +ep: Bt.Slot.is(bs, two, 1n+k, 47n, x), +eq: Bt.Slot.is(bs, two, 1n+k, 47n, e), +lt: S.Yes(U32.is_lt(x, e))) -> Empty:
@@ -136,8 +142,8 @@ def free(+k: Nat, +two: Nat, +tn: U32, +b: Bool, +vs: Xs(), +bs: Mm.Buffers, +v:
       Empty.absurd(Free(ds, two, 1n+k), free.alt(k, two, e, bs, ds, u, x, Kb.slot(1n+k, two, Gr.U(1n+k), vs, bs, v, ws, ds, 1n+k, 47n, x, sa, ff, l1, l1, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), sx), ep, lt))
     case +h Tuple{+u, Tuple{Tuple{+vu, _}, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{Inl{+y}, _}}}}}}}:
       K.ft(Free(ds, two, 1n+k), Equal.trans(Bool, True{}, S.Nats.has(S.Tasks.lanes(ts), 1n+k), False{}, Equal.sym(Bool, S.Nats.has(S.Tasks.lanes(ts), 1n+k), True{}, y), no))
-    case +h Tuple{+u, Tuple{Tuple{+vu, _}, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{Inr{Inl{Tuple{_, Tuple{+a4, +a5}}}}, _}}}}}}}:
-      (u, ((%et : S.View.of(ds, 1n+k, _, u); vu), ((%et : S.Link.is(u, _, 44, 0); a4), (%et : S.Link.is(u, _, 45, 0); a5))))
+    case +h Tuple{+u, Tuple{Tuple{+vu, _}, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{Inr{Inl{Tuple{+a1, Tuple{+a4, +a5}}}}, _}}}}}}}:
+      (u, ((%et : S.View.of(ds, 1n+k, _, u); vu), ((%et : S.Link.is(u, _, 17, 0); a1), ((%et : S.Link.is(u, _, 44, 0); a4), (%et : S.Link.is(u, _, 45, 0); a5)))))
     case Tuple{Tuple{+h1, Tuple{+sm, +ff}}, +h2} Tuple{+u, Tuple{Tuple{+vu, _}, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{Inr{Inr{Tuple{+a4, _}}}, _}}}}}}}:
       Empty.absurd(Free(ds, two, 1n+k), Nn.never(ds, two, 1n+k, u, 4, sm, (%et : S.View.of(ds, 1n+k, _, u); vu), (%et : S.Link.is(u, _, 17, 4); a4), Inr{{==}}, calm(k, two, tn, b, e, vs, bs, v, ws, ds, ((h1, (sm, ff)), h2))))
 

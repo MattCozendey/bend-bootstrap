@@ -10,6 +10,7 @@ import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
+import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_echo_touched.bend as Nb
 import ./lanes_idle_none.bend as Nn
@@ -70,7 +71,7 @@ def offers.none(ts: Tasks(), +l: Nat, h: {S.Nats.has(S.Tasks.lanes(ts), l) == Fa
 # ------------
 
 def Rest(+k: Nat, +two: Nat, +b: Bool, +e: U32, +vs: Xs(), +bs: Mm.Buffers) -> Data:
-  Gc.And(Is.Bare(vs), Is.Board(k, two, b, e, vs, bs))
+  Gc.And(Is.Bare(vs), Gc.And(Is.Board(k, two, b, e, vs, bs), Bt.Slot.is(bs, two, 1n+k, 17n, 0)))
 
 def small(+w0: Nat, +h0: Gc.Le(w0, 64n)) -> Gc.Le(U32.to_nat(Gr.U(w0)), w0):
   %Equal.sym(Nat, U32.to_nat(Gr.U(w0)), w0, Nb.number(w0, Nu.fits.le(Nm.n32(), w0, 64n, h0, {==}))) : Gc.Le(_, w0)
@@ -118,7 +119,7 @@ def stands(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool,
       +fr = Is.free(k, two, tn, b, vs, bs, v, ws, ds, T(g, q, s, c, e, wd), g, e, 1n+k, ts, said, cl, p, n, d, {==}, h, no, Rd.lane.at(63n, k, T(g, q, s, c, e, wd), g, e, 1n+k, ts, said, cl, ds, p, n, d, la, l63))
       +n0 = {Equal.trans(List<&2, Nat>, S.Tasks.offers(ts0, 1n+k), S.Tasks.offers(ts, 1n+k), Nil{}, Sh.same.first(Nat.sub(wd, 2n+k), k, wd, ts0, ts, Sh.less(wd, 1n+k, hw), sa), offers.none(ts, 1n+k, no)) : {S.Tasks.offers(ts0, 1n+k) == Nil{} : List<&2, Nat>}}
       +mu = {Is.mutes.lane(Nat.is_lt(1n+k, w0), ds, two, 1n+k, b, e, ts0, w0, sm, {==}, n0, (%Equal.sym(U32, Me.Bit(b), r, Lh.turn(c)) : N.Boards.now(w0, ds, two, _, e, ts0); bo)) : Is.Mutes(ds, two, 1n+k, b, e, w0)}
-      (bt, (Is.bare(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), Is.board(k, two, tn, b, e, wd, w0, vs, bs, v, ws, ds, h0, h, mu, to)))
+      (bt, (Is.bare(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), (Is.board(k, two, tn, b, e, wd, w0, vs, bs, v, ws, ds, h0, h, mu, to), Is.zero(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr))))
 
 # In a stop
 # ---------
@@ -134,7 +135,7 @@ def stop(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +
       +ce = {S.Cells{Nil{}, Nil{}, Nil{}, Nil{}} : S.Cells}
       +fr = Is.free(k, two, tn, b, vs, bs, v, ws, ds, T(g, q, s, c, e, wd), g, e, 1n+k, Nil{}, Nil{}, ce, 0, 0, 0, {==}, h, {==}, Rd.lane.at(63n, k, T(g, q, s, c, e, wd), g, e, 1n+k, Nil{}, Nil{}, ce, ds, 0, 0, 0, la, l63))
       +mu = {Is.mutes.quiet(Nat.is_lt(1n+k, w0), ds, two, 1n+k, b, e, w0, sm, {==}, (%Equal.sym(U32, Me.Bit(b), N.Other(Me.Bit(c)), Lh.turn(c)) : N.Boards.quiet(w0, ds, two, _, e); qt)) : Is.Mutes(ds, two, 1n+k, b, e, w0)}
-      (Is.bare(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), Is.board(k, two, tn, b, e, wd, w0, vs, bs, v, ws, ds, h0, h, mu, to))
+      (Is.bare(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr), (Is.board(k, two, tn, b, e, wd, w0, vs, bs, v, ws, ds, h0, h, mu, to), Is.zero(k, two, tn, b, e, vs, bs, v, ws, ds, h, fr)))
 
 # As ./lanes_stay_ways.bend names the states
 # ------------------------------------------
