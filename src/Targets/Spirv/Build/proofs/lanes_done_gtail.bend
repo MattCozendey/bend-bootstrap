@@ -71,6 +71,7 @@ import ../../Machine/impl.bend as Ma
 import ./lanes_steps.bend as Tt
 import ./lanes_jumps.bend as Ju
 import ./lanes_learn_deed.bend as Ld
+import ./lanes_x2_fair.bend as Fa
 import ./lanes_done_road.bend as Rd
 import ./lanes_many_page.bend as Pg
 import ./lanes_many_step.bend as Sp
@@ -110,21 +111,10 @@ def Plains(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Say
 # the jump to the first call
 def Jumps(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Acts(), as => Hp.Ex(Bool, last => Hp.Ex(Mm.Buffers, m => Hp.Ex(Bool, more => Hp.Ex(Ck.Rule, q => Hp.Ex(Bool, b => Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, m2 =>
-    Gc.And(Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2), Gc.And(Dp.Flagged(St.Two(z), zc, m), Gc.And({St.Call(p) == True{} : Bool}, {N.Enters(X.Fixed.g(z), d1) == True{} : Bool})))))))))))
-
-# STATE. Such a jump and its frame, in the words v of the way: it is no return of a collection, and the frame that it gives is the bottom one, whose flags say that it is no fork. bo, fl: the first two halves of the bottom frame
-def Bottomed(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
-  Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Hp.Ex(U32, bo => Hp.Ex(U32, fl => Gc.And(Gc.And(Tr.From(two, vs, d), Ju.Runs(Ks.Turn.head(), vs, v, xs, v)),
-    Gc.And(Gc.And({Me.Read(v, 1, 4) == Some{bo} : Maybe<&2, U32>}, {Me.Read(v, 1, 5) == Some{fl} : Maybe<&2, U32>}),
-      Gc.And({Bool.and(Ju.Jump.is_goto(Tt.D(xs, Ma.Code())), U32.is_eq(Tt.D(xs, Ma.XHi()), 1920)) == False{} : Bool},
-        Gc.Alt({Ju.Jump.is_frame(Ld.High(xs)) == False{} : Bool}, Gc.And({Ld.Low(xs) == G.Bottom.bytes() : U32}, Gc.And({U32.and(fl, 1) == 0 : U32}, {Bool.and(Ju.Jump.is_goto(Tt.D(xs, Ma.Code())), U32.is_eq(bo, Tt.D(xs, Ma.XL()))) == False{} : Bool}))))))))))
-
-def Jumped(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers) -> Data:
-  Hp.Ex(Tr.Acts(), as => Hp.Ex(Bool, last => Hp.Ex(Mm.Buffers, m => Hp.Ex(Bool, more => Hp.Ex(Ck.Rule, q => Hp.Ex(Bool, b => Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, m2 =>
-    Gc.And(Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2), Gc.And(Gc.And(Dp.Flagged(St.Two(z), zc, m), Bottomed(St.Two(z), zc, m)), Gc.And({St.Call(p) == True{} : Bool}, {N.Enters(X.Fixed.g(z), d1) == True{} : Bool})))))))))))
+    Gc.And(Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2), Gc.And(Dp.Flagged(St.Two(z), zc, m), Gc.And({St.Call(p) == True{} : Bool}, Gc.And({N.Enters(X.Fixed.g(z), d1) == True{} : Bool}, Dp.Bottomed(St.Two(z), zc, m)))))))))))))
 
 def side(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +as: Tr.Acts(), +last: Bool, +m: Mm.Buffers, +more: Bool, +q: Ck.Rule, +b: Bool, +d1: S.Cpu, +m2: Mm.Buffers, +h: Go.At(Tr.Act.turn{}, p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2),
-  j: Gc.And(Dp.Flagged(St.Two(z), zc, m), Gc.Alt(Dp.Plain(St.Two(z), zc, m), Gc.And({St.Call(p) == True{} : Bool}, {N.Enters(X.Fixed.g(z), d1) == True{} : Bool})))) -> Gc.Alt(Plains(p, z, s, n, keep, o, xs, zc, u), Jumps(p, z, s, n, keep, o, xs, zc, u)):
+  j: Gc.And(Dp.Flagged(St.Two(z), zc, m), Gc.Alt(Dp.Plain(St.Two(z), zc, m), Gc.And({St.Call(p) == True{} : Bool}, Gc.And({N.Enters(X.Fixed.g(z), d1) == True{} : Bool}, Dp.Bottomed(St.Two(z), zc, m)))))) -> Gc.Alt(Plains(p, z, s, n, keep, o, xs, zc, u), Jumps(p, z, s, n, keep, o, xs, zc, u)):
   match j:
     case Tuple{+f, Inl{+pl}}:
       Inl{(as, (last, (m, (more, (q, (b, (d1, (m2, (h, (f, pl))))))))))}
@@ -132,8 +122,8 @@ def side(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says,
       Inr{(as, (last, (m, (more, (q, (b, (d1, (m2, (h, (f, ca))))))))))}
 
 def sides(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, g: Go.Turns(p, z, s, n, keep, o, xs, zc, u)) -> Gc.Alt(Plains(p, z, s, n, keep, o, xs, zc, u), Jumps(p, z, s, n, keep, o, xs, zc, u)):
-  (+as, (+last, (+m, (+more, (+q, (+b, (+d1, (+m2, (+he, (((+st, (+sy, (+wa, ((+lk, +ju), +bo)))), +op), (+ce, +le))))))))))) = g
-  side(p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2, (he, (((st, (sy, (wa, ((lk, ju), bo)))), op), (ce, le))), ju)
+  (+as, (+last, (+m, (+more, (+q, (+b, (+d1, (+m2, (+he, (((+st, (+sy, (+wa, ((+lk, (+rg, +ju)), +bo)))), +op), (+ce, +le))))))))))) = g
+  side(p, z, s, n, keep, o, xs, zc, u, as, last, m, more, q, b, d1, m2, (he, (((st, (sy, (wa, ((lk, (rg, ju)), bo)))), op), (ce, le))), ju)
 
 # The premises
 # ------------
@@ -145,30 +135,6 @@ def Comes.law() -> Type:
 # MINE: what the start of a dispatch leaves in this module is what it leaves in the other one
 def Near.law() -> Type:
   @+z: X.Fixed -> @+keep: Bool -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> X.Fixed.fine(z) -> B.Near(keep, St.Two(z), v, u) -> So.Near(keep, St.Two(z), v, u)
-
-# STATE: to be a clause of Jumps in ./lanes_done_parts.bend
-def Bottom.law() -> Type:
-  @+p: St.Seg -> @+z: X.Fixed -> @+s: Fl.Step -> @+n: Nat -> @+keep: Bool -> @+o: B.Says -> @+xs: X.Bs() -> @+zc: S.Cpu -> @+u: Mm.Buffers -> Jumps(p, z, s, n, keep, o, xs, zc, u) -> Jumped(p, z, s, n, keep, o, xs, zc, u)
-
-# the program has its registers when it has its input
-def There(o: B.Says, +u: Mm.Buffers) -> Data:
-  match o:
-    case B.Says.has{}:
-      B.Regs.there(u)
-    case _:
-      Unit
-
-# STATE: to be a clause of Counted in ./lanes_done_parts.bend, for the last part
-def There.law() -> Type:
-  @+p: St.Seg -> @+z: X.Fixed -> @+s: Fl.Step -> @+n: Nat -> @+keep: Bool -> @+o: B.Says -> @+xs: X.Bs() -> @+zc: S.Cpu -> @+u: Mm.Buffers -> Lk.Go(p, z, s, n, True{}, keep, o, xs, zc, u) -> There(o, u)
-
-# a lane that is to look for forks has nothing ready, and it watches nothing: what the end of the look writes is there already
-def Unlooked(+more: B.Vars()) -> Data:
-  Gc.Alt(B.Own.is(more, G.Late.var(), 0), Gc.And(B.Own.is(more, G.Ready(), 0), Gc.And(B.Own.is(more, G.Phase(), 0), B.Own.is(more, G.Watch(), 4294967295))))
-
-# STATE: to be a clause of Looks in ./lanes_boots.bend
-def Late.law() -> Type:
-  @+two: Nat -> @+m: U32 -> @+more: B.Vars() -> B.Idle(two, m, more) -> Unlooked(more)
 
 # what the lane has in the variables before a turn
 def Ready(+z: X.Fixed, +zc: S.Cpu, +u: Mm.Buffers, +i: U32, +m: U32, +vs: B.Vars(), +more: B.Vars()) -> Data:
@@ -183,17 +149,17 @@ def Looked(+z: X.Fixed, +s: Fl.Step, +k: Nat, +o: B.Says, +xs: X.Bs(), +zc: S.Cp
 # MINE, one step: the turn of the many-lane module at a plain turn of the way
 def Plain.law() -> Type:
   @+p: St.Seg -> @+z: X.Fixed -> @+s: Fl.Step -> @+k: Nat -> @+keep: Bool -> @+o: B.Says -> @+xs: X.Bs() -> @+zc: S.Cpu -> @+u: Mm.Buffers -> @+i: U32 -> @+m: U32 -> @+vs: B.Vars() -> @+more: B.Vars() ->
-    X.Fixed.fine(z) -> There(o, u) -> Plains(p, z, s, 1n+k, keep, o, xs, zc, u) -> Ready(z, zc, u, i, m, vs, more) -> Turned(z, s, k, o, xs, u, i, m, vs, more)
+    X.Fixed.fine(z) -> Plains(p, z, s, 1n+k, keep, o, xs, zc, u) -> Ready(z, zc, u, i, m, vs, more) -> Turned(z, s, k, o, xs, u, i, m, vs, more)
 
 # MINE, one step: the jump to the first call. In the mode new the lane may look for forks there
 def Jump.law() -> Type:
   @+p: St.Seg -> @+z: X.Fixed -> @+s: Fl.Step -> @+k: Nat -> @+keep: Bool -> @+o: B.Says -> @+xs: X.Bs() -> @+zc: S.Cpu -> @+u: Mm.Buffers -> @+i: U32 -> @+m: U32 -> @+vs: B.Vars() -> @+more: B.Vars() ->
-    X.Fixed.fine(z) -> Gc.And(There(o, u), Unlooked(more)) -> Jumped(p, z, s, 1n+k, keep, o, xs, zc, u) -> Ready(z, zc, u, i, m, vs, more) -> Either<Turned(z, s, k, o, xs, u, i, m, vs, more), Looked(z, s, k, o, xs, zc, u, i, m, vs, more)>
+    X.Fixed.fine(z) -> Jumps(p, z, s, 1n+k, keep, o, xs, zc, u) -> Ready(z, zc, u, i, m, vs, more) -> Either<Turned(z, s, k, o, xs, u, i, m, vs, more), Looked(z, s, k, o, xs, zc, u, i, m, vs, more)>
 
 # MINE, one step: the turn in bulk, which writes many words of the memory at once
 def Mark.law() -> Type:
   @+p: St.Seg -> @+z: X.Fixed -> @+s: Fl.Step -> @+k: Nat -> @+keep: Bool -> @+o: B.Says -> @+xs: X.Bs() -> @+zc: S.Cpu -> @+u: Mm.Buffers -> @+i: U32 -> @+m: U32 -> @+vs: B.Vars() -> @+more: B.Vars() ->
-    X.Fixed.fine(z) -> There(o, u) -> Go.Bulks(p, z, s, 1n+k, keep, o, xs, zc, u) -> Ready(z, zc, u, i, m, vs, more) -> Turned(z, s, k, o, xs, u, i, m, vs, more)
+    X.Fixed.fine(z) -> Go.Bulks(p, z, s, 1n+k, keep, o, xs, zc, u) -> Ready(z, zc, u, i, m, vs, more) -> Turned(z, s, k, o, xs, u, i, m, vs, more)
 
 # the first lane, as the last dispatch of the turn left it. The two sides are those of Root.now of ./lanes_boots.bend, with the place in place of the road
 def Left(+z: X.Fixed, +n: Nat, +s: Fl.Step, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +v: Mm.Buffers) -> Type:
@@ -208,11 +174,9 @@ def Begun(+z: X.Fixed, +s: Fl.Step, +v: Fl.Val, +xs: X.Bs(), +bs: Mm.Buffers) ->
 def Went(+t: N.Turn, +v: Fl.Val, +bs: Mm.Buffers) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Bool, last => N.Works.now.far(Some{N.Far.on{j, last}}, t, Ts.Over(v), bs)))
 
-# STATE. A free driver has given all that the lane asked for since that call: there is such a way to the place where it is now
+# STATE. A free driver has given all that the lane asked for since that call
 def Gave(+z: X.Fixed, +s: Fl.Step, +v: Fl.Val, +bs: Mm.Buffers) -> Data:
-  Gc.Alt({Dp.Free(z) == False{} : Bool}, Hp.Ex(Dp.Words(), mm => Hp.Ex(S.Space, x => Hp.Ex(S.Cpu, d => Hp.Ex(Mm.Buffers, v0 => Hp.Ex(Tr.Acts(), as => Hp.Ex(S.Cpu, zc => Hp.Ex(Mm.Buffers, w => Hp.Ex(Bool, last => Hp.Ex(Mm.Buffers, u =>
-    Gc.And(Gc.And(Ca.Home(X.Fixed.g(z), X.Fixed.x(z), v0), Ca.At(X.Fixed.g(z), X.Fixed.x(z), s, Ss.Call.done{v}, mm, x, d, v0)), Gc.And(Gc.And(Wa.Made(as, St.Part(St.Seg.said{v}, z), False{}, last, d, v0, zc, w), Wy.Single(as)),
-      Gc.And(Gc.And(S.View.of(bs, 0n, St.Two(z), u), S.Cpu.saved(zc, u)), Gc.And(N.Status.now(0n, St.Two(z), w, u), Gc.And(N.Unread(last, w, u), N.Scan.same(w, u, St.Two(z)))))))))))))))))
+  Fa.Since(Dp.Free(z), X.Fixed.most(z), X.Fixed.g(z), X.Fixed.x(z), s, Ss.Call.done{v}, bs)
 
 # STATE: to be two clauses of L.Last
 def State.law() -> Type:
@@ -226,7 +190,7 @@ def Starts.law() -> Type:
 
 # The premises of one step. A law is a function, and is used once
 def Steps() -> Type:
-  (St.Laws() & St.Laws()) & (Near.law() & (Comes.law() & ((Bottom.law() & (There.law() & Late.law())) & (Plain.law() & (Jump.law() & Mark.law())))))
+  (St.Laws() & St.Laws()) & (Near.law() & (Comes.law() & (Plain.law() & (Jump.law() & Mark.law()))))
 
 def Copies(k: Nat) -> Type:
   match k:
@@ -244,28 +208,24 @@ def T(+z: X.Fixed, +s: Fl.Step, +k: Nat, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers
 def Pages(+z: X.Fixed, +s: Fl.Step, +k: Nat, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers) -> (B.Says -> Type):
   o => B.Road.pages(On(z, s, k), X.Fixed.driver(z), o, xs, zc, u)
 
-def idle.of(+z: X.Fixed, +zc: S.Cpu, +u: Mm.Buffers, +i: U32, +m: U32, +vs: B.Vars(), +more: B.Vars(), h: Ready(z, zc, u, i, m, vs, more)) -> B.Idle(St.Two(z), m, more):
-  (_, ((_, id), _)) = h
-  id
-
-def turn.side(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +i: U32, +m: U32, +vs: B.Vars(), +more: B.Vars(), +fi: X.Fixed.fine(z), +rd: Ready(z, zc, u, i, m, vs, more), +th: There(o, u), bt: Bottom.law(), la: Late.law(), pl: Plain.law(), ju: Jump.law(), h: Gc.Alt(Plains(p, z, s, 1n+k, keep, o, xs, zc, u), Jumps(p, z, s, 1n+k, keep, o, xs, zc, u))) ->
+def turn.side(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +i: U32, +m: U32, +vs: B.Vars(), +more: B.Vars(), +fi: X.Fixed.fine(z), +rd: Ready(z, zc, u, i, m, vs, more), pl: Plain.law(), ju: Jump.law(), h: Gc.Alt(Plains(p, z, s, 1n+k, keep, o, xs, zc, u), Jumps(p, z, s, 1n+k, keep, o, xs, zc, u))) ->
   Either<Turned(z, s, k, o, xs, u, i, m, vs, more), Looked(z, s, k, o, xs, zc, u, i, m, vs, more)>:
   match h:
     case Inl{+a}:
-      Inl{pl(p)(z)(s)(k)(keep)(o)(xs)(zc)(u)(i)(m)(vs)(more)(fi)(th)(a)(rd)}
+      Inl{pl(p)(z)(s)(k)(keep)(o)(xs)(zc)(u)(i)(m)(vs)(more)(fi)(a)(rd)}
     case Inr{+b}:
-      ju(p)(z)(s)(k)(keep)(o)(xs)(zc)(u)(i)(m)(vs)(more)(fi)((th, la(St.Two(z))(m)(more)(idle.of(z, zc, u, i, m, vs, more, rd))))(bt(p)(z)(s)(1n+k)(keep)(o)(xs)(zc)(u)(b))(rd)
+      ju(p)(z)(s)(k)(keep)(o)(xs)(zc)(u)(i)(m)(vs)(more)(fi)(b)(rd)
 
-def turn.at(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +i: U32, +m: U32, +vs: B.Vars(), +more: B.Vars(), +fi: X.Fixed.fine(z), +rd: Ready(z, zc, u, i, m, vs, more), +th: There(o, u), bt: Bottom.law(), la: Late.law(), pl: Plain.law(), ju: Jump.law(), ma: Mark.law(),
+def turn.at(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +i: U32, +m: U32, +vs: B.Vars(), +more: B.Vars(), +fi: X.Fixed.fine(z), +rd: Ready(z, zc, u, i, m, vs, more), pl: Plain.law(), ju: Jump.law(), ma: Mark.law(),
   h: Gc.Alt(Go.Turns(p, z, s, 1n+k, keep, o, xs, zc, u), Go.Bulks(p, z, s, 1n+k, keep, o, xs, zc, u))) -> Either<Turned(z, s, k, o, xs, u, i, m, vs, more), Looked(z, s, k, o, xs, zc, u, i, m, vs, more)>:
   match h:
     case Inl{+a}:
-      turn.side(p, z, s, k, keep, o, xs, zc, u, i, m, vs, more, fi, rd, th, bt, la, pl, ju, sides(p, z, s, 1n+k, keep, o, xs, zc, u, a))
+      turn.side(p, z, s, k, keep, o, xs, zc, u, i, m, vs, more, fi, rd, pl, ju, sides(p, z, s, 1n+k, keep, o, xs, zc, u, a))
     case Inr{+b}:
-      Inl{ma(p)(z)(s)(k)(keep)(o)(xs)(zc)(u)(i)(m)(vs)(more)(fi)(th)(b)(rd)}
+      Inl{ma(p)(z)(s)(k)(keep)(o)(xs)(zc)(u)(i)(m)(vs)(more)(fi)(b)(rd)}
 
-def turn(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +fi: X.Fixed.fine(z), bt: Bottom.law(), th: There.law(), la: Late.law(), pl: Plain.law(), ju: Jump.law(), ma: Mark.law()) -> Sp.Turns(T(z, s, k, xs, zc, u), p, z, s, k, keep, o, xs, zc, u):
-  +g => +e => +i => +m => +vs => +more => +cm => +rn => +id => +aa => turn.at(p, z, s, k, keep, o, xs, zc, u, i, m, vs, more, fi, ((e, cm), ((rn, id), aa)), th(p)(z)(s)(1n+k)(keep)(o)(xs)(zc)(u)(g), bt, la, pl, ju, ma, Go.split(p, z, s, 1n+k, keep, o, xs, zc, u, e, g))
+def turn(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +fi: X.Fixed.fine(z), pl: Plain.law(), ju: Jump.law(), ma: Mark.law()) -> Sp.Turns(T(z, s, k, xs, zc, u), p, z, s, k, keep, o, xs, zc, u):
+  +g => +e => +i => +m => +vs => +more => +cm => +rn => +id => +aa => turn.at(p, z, s, k, keep, o, xs, zc, u, i, m, vs, more, fi, ((e, cm), ((rn, id), aa)), pl, ju, ma, Go.split(p, z, s, 1n+k, keep, o, xs, zc, u, e, g))
 
 def page.of(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>, h: Pg.Pages(p, z, s, k, o, xs, zc, u, x)) ->
   Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Whole(u, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(X.Fixed.driver(z))) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & On(z, s, k)(True{})(o)(xs)(zc)(B.Served(w))>>>:
@@ -391,14 +351,14 @@ def by(q: Nat, +o: B.Says, -P: B.Later(), +z: X.Fixed, +s: Fl.Step, +xs: X.Bs(),
       x
 
 # the lane is on the way
-def stands(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +h: St.Stand(p, z, s, 1n+k, keep, o, xs, zc, v), +nr: So.Near(keep, St.Two(z), v, u), l1: St.Laws(), l2: St.Laws(), co: Comes.law(), bt: Bottom.law(), th: There.law(), la: Late.law(), pl: Plain.law(), ju: Jump.law(), ma: Mark.law()) ->
+def stands(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +h: St.Stand(p, z, s, 1n+k, keep, o, xs, zc, v), +nr: So.Near(keep, St.Two(z), v, u), l1: St.Laws(), l2: St.Laws(), co: Comes.law(), pl: Plain.law(), ju: Jump.law(), ma: Mark.law()) ->
   At(On(z, s, k), z, s, xs, zc, u, B.Status(u), o):
   by(B.Status(u), o, On(z, s, k), z, s, xs, zc, u, Sp.step(p, On(z, s, k), Calls(z, s, zc, u), T(z, s, k, xs, zc, u), Pages(z, s, k, xs, zc, u), z, s, k, keep, o, xs, zc, v, u, fi, h, nr, l1, l2,
-    +p2 => +keep2 => +o2 => +xs2 => +y => +w => +h2 => Inl{(p2, h2)}, co(z)(s)(1n+k)(keep)(xs)(zc)(u)(fi), turn(p, z, s, k, keep, o, xs, zc, u, fi, bt, th, la, pl, ju, ma), page(p, z, s, k, keep, o, xs, zc, v, u, fi, nr)))
+    +p2 => +keep2 => +o2 => +xs2 => +y => +w => +h2 => Inl{(p2, h2)}, co(z)(s)(1n+k)(keep)(xs)(zc)(u)(fi), turn(p, z, s, k, keep, o, xs, zc, u, fi, pl, ju, ma), page(p, z, s, k, keep, o, xs, zc, v, u, fi, nr)))
 
 def stands.by(+p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +h: St.Stand(p, z, s, 1n+k, keep, o, xs, zc, v), +nr: B.Near(keep, St.Two(z), v, u), c: Steps()) -> At(On(z, s, k), z, s, xs, zc, u, B.Status(u), o):
-  ((l1, l2), (ne, (co, ((bt, (th, la)), (pl, (ju, ma)))))) = c
-  stands(p, z, s, k, keep, o, xs, zc, v, u, fi, h, ne(z)(keep)(v)(u)(fi)(nr), l1, l2, co, bt, th, la, pl, ju, ma)
+  ((l1, l2), (ne, (co, (pl, (ju, ma))))) = c
+  stands(p, z, s, k, keep, o, xs, zc, v, u, fi, h, ne(z)(keep)(v)(u)(fi)(nr), l1, l2, co, pl, ju, ma)
 
 # the lane is at the call
 def at.call(+z: X.Fixed, +s: Fl.Step, +k: Nat, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +eo: {o == B.Says.has{} : B.Says}, h: S.Control.is(u, 0, 0) & Calls(z, s, zc, u)) -> At(On(z, s, k), z, s, xs, zc, u, B.Status(u), o):
