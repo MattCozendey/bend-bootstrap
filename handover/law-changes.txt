@@ -1558,3 +1558,8 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
          Frame of lanes_behind_stays.bend: each word that the turn writes in its frames is from 66 on (was: from 64 on).
          By reading both are so: 64 and 65 are the word 0 of the frame 0, which says where its return goes, and no turn gives a value there.
     Also  More.law of lanes_inside_more.bend (open) says more, as Is.Named of lanes_inside_slice.bend and lanes_told_slice.bend have the eleven words too.
+ E3 (number 22 of the round) Enter.law of src/Targets/Spirv/Build/proofs/lanes_enter.bend, with Goal of lanes_enter_law.bend and Facts of lanes_enter_pass.bend (inner; proofs only; the program and the frozen laws did not change; the main agent said yes): THE LAW SAYS MORE.
+    new  at the end: {Nt.Mem.get(m, S.Space.watch(s, 0n)) == w : Nt.Wd}. The word of the first watched frame is the word w of the call.
+    Why  the state asks for it at a task that works (Task.words, Watched.at: the first watched frame is the frame that the call enters). The proof wrote this word already, but the law did not say it.
+    Repaired  lanes_enter_law (made), lanes_enter_pass (topped, entered), lanes_enter_ready (runs.of), lanes_enter_outcome (drops).
+    Judged  the 16 files whose defs reach a changed one: lanes_enter 19, _law 52, _pass 30, _ready 38, _outcome 11, _join 50, _whole 24, _begins_real 5, _had 25, _piece 18, _state 23, lanes_enters_words 10, _all 6, _piece 10, _seen 8, _table 4: 0 refused.
