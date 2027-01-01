@@ -499,7 +499,7 @@ def joined(+v: Mm.Buffers, +two: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: 
 
 def words.join(+own: Maybe<&2, S.Own>, +c: Ss.Call, +k: Nt.Wd, +es: Es(), +v: Mm.Buffers, +two: Nat, cs: S.Cells, +s: S.Space, +z: U32, +a: S.Link.is(v, two, 21, z), +ne: {U32.is_ne(z, 0) == True{} : Bool}, h: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, two, cs, s)) -> Gc.Le(1n+Len(Bl.Call.below(c)), N.Entries.deep(es, S.Own.depth(own))):
   match cs h:
-    case S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+jn, _}}}}}:
+    case S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+jn, _}, _}}}}}:
       joined(v, two, own, c, es, z, a, ne, jn)
 
 def join.at(+w: Lt.Way, +n: U32, +x: Me.St, +l: Tl.Long(x), +h: Yes(Kd.Joins(n, Kd.Keys(n, Kd.Op(Lt.Op(w), n, x))))) -> {U32.is_ne(Vd.D(x, G.Join()), 0) == True{} : Bool}:

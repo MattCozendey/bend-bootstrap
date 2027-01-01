@@ -1487,6 +1487,12 @@ LV1 N.Makes of src/Targets/Spirv/Build/proofs/lanes_now.bend, so N.Lane.jumps, N
          The lane then leaves at the second jump: c is Rt.eval of the pair, and u evaluates v. Found by reading; the machine itself stops at the first jump. FACTs goes.over, in.first and in.not of lanes_leaves_makes.bend show the step of the program
     Same Of.Held for a task that waits (lanes_jump_held.bend): it used only this much
     Who shows it  LEMMAS begins, blocks and last of lanes_leaves_makes.bend (43 found, 0 refused), over any number of blocks
+LV2 N.Task.words of src/Targets/Spirv/Build/proofs/lanes_now.bend, so each state of a lane with a task in hand (proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+    old  the word 21 is 1 when the call gives its value to the frame that the last entry watches, else 0
+    new  and Join.given: the word 21 is 0, or the last entry is given (Last.given: its phase is given; no entries count as given)
+    Why  Open.law of leaves was false with the old text. An entry of the phase self, or a closed one, may watch the frame that the call beside gives to. With the word 21 at 1 the lane would leave, and the state behind a leave takes off a given entry. FACT self of lanes_leaves_last.bend shows such a state.
+         The machine sets Join only in Back, when Phase is 1, and in Enter, for the own work, when no entry is there
+    Who shows it  LEMMA given of lanes_given.bend (the turn of Back), LEMMA later of lanes_shows_given.bend (new entries: with the word 21 at 1 nothing was noted, so none is new); all others carry it over
  B3 N.Since of src/Targets/Spirv/Build/proofs/lanes_now.bend, so N.Lane.goes.far and all that says it (proofs only; the program and the frozen laws did not change; the main agent decided it): THE WALK STAYS IN ITS CALL.
     old  before its first fork a walk could pass the start of a function by a jump that is not sure (N.Passes)
     new  Since is Within.go: no turn of the walk comes to the start of a function, with a fork or without. N.Passes and Since.go are gone
