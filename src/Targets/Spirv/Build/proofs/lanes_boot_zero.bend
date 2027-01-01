@@ -5,7 +5,6 @@
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Runtime/lanes.bend as Rl
 import ../../../../Shared/proofs/kit.bend as K
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Link/proofs/rel.bend as Re
@@ -59,22 +58,20 @@ def read(+m: Mm.Buffers, +sz: U32, h: Clear(m, sz), +j: U32, +a: {U32.is_lt(j, 1
 # The words
 # ---------
 
-# the word w is blank or the number 0
-def is_zero(w: Nt.Wd) -> Bool:
-  match w:
-    case Nt.Wd.num{0n}:
-      True{}
-    case Nt.Wd.raw{Nil{}}:
-      True{}
-    case _:
-      False{}
+# the number 0, or a blank word
+def word(b: Bool) -> Nt.Wd:
+  match b:
+    case True{}:
+      Nt.Wd.num{0n}
+    case False{}:
+      Nt.Wd.raw{Nil{}}
 
-def are_zero(ws: List<&2, Nt.Wd>) -> Bool:
-  match ws:
+def words.of(bs: List<&2, Bool>) -> List<&2, Nt.Wd>:
+  match bs:
     case Nil{}:
-      True{}
-    case Con{w, rest}:
-      is_zero(w) && are_zero(rest)
+      Nil{}
+    case Con{b, rest}:
+      Con{word(b), words.of(rest)}
 
 # the slot i < 1024 stays in the first 2048 words
 def slot.lo(+i: Nat, +h: Li.Le(1n+i, Nms.n1024())) -> {U32.is_lt(St.At(i), 16384) == True{} : Bool}:
@@ -113,38 +110,31 @@ def has.num(n: Re.Nums, +m: Mm.Buffers, +i: Nat, +h: Wr.Holds(m, 1, St.At(i), 0,
 def has.raw(+n: Re.Nums, +m: Mm.Buffers, +i: Nat, +h: Wr.Holds(m, 1, St.At(i), 0, 0)) -> St.Has(n, Nt.Wd.raw{Nil{}}, m, 1, i):
   (0, (0, (Unit{}, h)))
 
-# a word that is blank or 0 is there
-def has.zero(+w: Nt.Wd, +n: Re.Nums, +m: Mm.Buffers, +i: Nat, +h: Wr.Holds(m, 1, St.At(i), 0, 0), z: {is_zero(w) == True{} : Bool}) -> St.Has(n, w, m, 1, i):
-  match w z:
-    case Nt.Wd.num{0n} _:
+def has(b: Bool, +n: Re.Nums, +m: Mm.Buffers, +i: Nat, +h: Wr.Holds(m, 1, St.At(i), 0, 0)) -> St.Has(n, word(b), m, 1, i):
+  match b:
+    case True{}:
       has.num(n, m, i, h)
-    case Nt.Wd.raw{Nil{}} _:
+    case False{}:
       has.raw(n, m, i, h)
-    case +w0 z0:
-      K.ff(St.Has(n, w0, m, 1, i), z0)
 
 # LEMMA words: a clear buffer stands for words that are blank or 0
-def words(ws: List<&2, Nt.Wd>, +n: Re.Nums, +m: Mm.Buffers, +sz: U32, +c: Clear(m, sz), +big: {U32.is_le(16384, sz) == True{} : Bool}, +i: Nat, +h: Li.Le(Nat.add(List.length(&2, Nt.Wd, ws), i), Nms.n1024()), z: {are_zero(ws) == True{} : Bool}) -> St.Words(ws, n, m, 1, i):
-  match ws h z:
-    case Nil{} _ _:
+def words(bs: List<&2, Bool>, +n: Re.Nums, +m: Mm.Buffers, +sz: U32, +c: Clear(m, sz), +big: {U32.is_le(16384, sz) == True{} : Bool}, +i: Nat, +h: Li.Le(Nat.add(List.length(&2, Bool, bs), i), Nms.n1024())) -> St.Words(words.of(bs), n, m, 1, i):
+  match bs h:
+    case Nil{} _:
       Unit{}
-    case Con{+w, +rest} +h +z:
-      +le = Li.le([List.length(&2, Nt.Wd, rest), i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}}], Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{Nms.n1024()}, (h, Unit{}), {==})
-      +nx = Li.le([List.length(&2, Nt.Wd, rest), i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}, (h, Unit{}), {==})
-      (has.zero(w, n, m, i, holds(m, sz, c, big, i, le), K.and.l(is_zero(w), are_zero(rest), z)), words(rest, n, m, sz, c, big, 1n+i, nx, K.and.r(is_zero(w), are_zero(rest), z)))
+    case Con{b, +rest} +h:
+      +le = Li.le([List.length(&2, Bool, rest), i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}}], Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{Nms.n1024()}, (h, Unit{}), {==})
+      +nx = Li.le([List.length(&2, Bool, rest), i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}}], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.k{Nms.n1024()}, (h, Unit{}), {==})
+      (has(b, n, m, i, holds(m, sz, c, big, i, le)), words(rest, n, m, sz, c, big, 1n+i, nx))
 
 # The first memory of the lane
 # ----------------------------
 
-# the memory with 0 in the word w and in the word that is Watch.back below the start
-def Mem0(+w: Nat) -> List<&2, Nt.Wd>:
-  Nt.Mem.put(Con{Nt.Wd.num{0n}, Nil{}}, Nt.Mem.put(Con{Nt.Wd.num{0n}, Nil{}}, Nil{}, w), Nat.add(Rl.Watch.back(), w))
-
-# LEMMA inv: the machine that stands for the state without words stands for the state with the words ws
-def inv(+n: Re.Nums, +top: Nat, +two: U32, +gs: List<&2, Nt.Wd>, +p: Nat, +max: Nat, +oks: List<&2, Bool>, +m: Mm.Buffers, +ws: List<&2, Nt.Wd>, +one: {Nat.is_le(1n, p) == True{} : Bool}, +z: {are_zero(ws) == True{} : Bool}, +flat: {Nt.Mem.get(ws, Nt.Flat.at()) == Nt.Wd.raw{Nil{}} : Nt.Wd},
-  +len: Li.Le(Nat.add(List.length(&2, Nt.Wd, ws), 0n), Nms.n1024()), +cl: {Bf.BufWords(m, 1) == Some{Tr.Tree.none{}} : Maybe<&2, Tr.Tree<Word(32n)>>}, h: Sp.Inv(n, top, two, Nt.State{Nil{}, gs, p, max, oks}, Nil{}, Nil{}, True{}, m)) ->
-  Sp.Inv(n, top, two, Nt.State{ws, gs, p, max, oks}, Nil{}, Nil{}, True{}, m):
+# LEMMA inv: the machine that stands for the state without words stands for the state with such words
+def inv(+n: Re.Nums, +top: Nat, +two: U32, +gs: List<&2, Nt.Wd>, +p: Nat, +max: Nat, +oks: List<&2, Bool>, +m: Mm.Buffers, +bs: List<&2, Bool>, +one: {Nat.is_le(1n, p) == True{} : Bool}, +flat: {Nt.Mem.get(words.of(bs), Nt.Flat.at()) == Nt.Wd.raw{Nil{}} : Nt.Wd},
+  +len: Li.Le(Nat.add(List.length(&2, Bool, bs), 0n), Nms.n1024()), +cl: {Bf.BufWords(m, 1) == Some{Tr.Tree.none{}} : Maybe<&2, Tr.Tree<Word(32n)>>}, h: Sp.Inv(n, top, two, Nt.State{Nil{}, gs, p, max, oks}, Nil{}, Nil{}, True{}, m)) ->
+  Sp.Inv(n, top, two, Nt.State{words.of(bs), gs, p, max, oks}, Nil{}, Nil{}, True{}, m):
   (calm, (room, ((a, (_, (+c1, u))), rest))) = h
   (+q, (le, (lt, (sz, hold)))) = c1
-  (calm, (room, ((a, (words(ws, n, m, U32.mul(U32.from_nat(q), 16384), (cl, sz), page(q, K.le.trans(1n, p, q, one, le), lt), 0n, len, z), (c1,
-    (%Equal.sym(Nt.Wd, Nt.Mem.get(ws, Nt.Flat.at()), Nt.Wd.raw{Nil{}}, flat) : St.Arrays(_, n, m); u)))), rest)))
+  (calm, (room, ((a, (words(bs, n, m, U32.mul(U32.from_nat(q), 16384), (cl, sz), page(q, K.le.trans(1n, p, q, one, le), lt), 0n, len), (c1,
+    (%Equal.sym(Nt.Wd, Nt.Mem.get(words.of(bs), Nt.Flat.at()), Nt.Wd.raw{Nil{}}, flat) : St.Arrays(_, n, m); u)))), rest)))
