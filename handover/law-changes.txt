@@ -590,3 +590,9 @@ O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). 
     Why  Counterexample: j = 10, i = 20, top = 25, and the word 16 is shut. The plain run writes 10 to 14, and the mark asks for all places from 10 to 24 (Rt.writes of bulk_mark.bend), so the checked run is wrong. And Slide.right asks for 1 <= to.
     Who gives it: slid of plain_lane_whole.bend, from the same facts as before.
  O6 seen_col/plain_lane_regs.bend: run, same.wide and same have the text that they had. The lemmas between them speak of the run at a call (Go) and of Plain.find at a jump. mark_wide.bend (new): what a mark does is the same with more registers.
+ O7 Task.went of src/Targets/Spirv/Build/proofs/lanes_went.bend, the step of one task by n steps of Flow (proofs only, nothing in frozen/). Before: new offers only with n >= 1, and with n = 0 no new offer.
+    Now  n >= 1 as before. With n = 0 (Task.over) one of two: no new offer, and Point.passes does not grow; or new offers, and Point.passes is less by 1 or more. Point.passes of a task that waits is 2, the most of any call, and was 0.
+    Why  Counterexample: a call Rt.eval goes over into Rt.apply, or Rt.apply into a function, with no step of Flow (Goes.over of sim_then.bend). The lane then makes the offers of that call in the same pass, so they are new with n = 0.
+         Why 2 for a task that waits: it goes on with its call beside with n = 0, and that call may be one of Rt.eval. A task comes to wait only with n >= 1.
+    Rank The cost of a job and of the program is 3 * steps + passes, and was the steps (Costs of lanes_costs.bend). It falls with each step and with each go. An offer starts at the enter of a frame, where no go is left, so it costs at most 3 * steps of its task.
+         Cap of lanes_rank.bend has Limit(b) = 2 + 3 * b in place of b. The names and the arguments of Rank, Cap, Top, Left and Went are as before, and so are the texts of went, begins, turned and answered.
