@@ -95,10 +95,10 @@ def ran(+n: U32, +x: Me.St, +ps: Vs(), +v: Mm.Buffers, +b4: Mm.Buffers, +start: 
   %e : {L.Run(Pa.Pass(), n, x) == L.Does(Lc.After.code(), n, _) : Maybe<&2, Me.St>}
   r
 
-def lane(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ps: Vs(), +b4: Mm.Buffers, +w: Pv.Way, +r: Le.Room(vs), +r2: Le.Room(ps), +k: Pv.Near(w, Pp.Back(), bs, b4), +j: J.Sets(vs, ps, Mid.vars()), +ta: S.Vars.has(ps, G.Taken(), 0), +la: S.Vars.has(ps, G.Late.var(), 0), +go: {L.Run(Pa.Pass(), L.Here.n(h), Me.St{vs, bs}) == L.Does(Lc.After.code(), L.Here.n(h), Me.St{ps, b4}) : Maybe<&2, Me.St>}, wk: L.Works(h, Me.St{vs, bs})) ->
+def lane(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ps: Vs(), +b4: Mm.Buffers, +w: Pv.Way, +r: Le.Room(vs), +r2: Le.Room(ps), +k: Pv.Near(w, Pp.Back(), bs, b4), +j: J.Sets(vs, ps, Mid.vars()), +ta: S.Vars.has(ps, G.Taken(), 0), +la: S.Vars.has(ps, G.Late.var(), 0), +go: {L.Run(Pa.Pass(), L.Here.n(h), Me.St{vs, bs}) == L.Does(Lc.After.code(), L.Here.n(h), Me.St{ps, b4}) : Maybe<&2, Me.St>}, wk: I.Works(h, Me.St{vs, bs})) ->
   Gc.And(Gc.And(Lc.Lane.vars(h, Me.St{ps, b4}), L.Busy(h, Me.St{ps, b4})), Lc.Looks.by(Lc.After.code(), L.Here.n(h), Me.St{ps, b4})):
   match wk:
-    case Tuple{Tuple{+st, Tuple{+rn, Tuple{+kn, Tuple{wa, bu}}}}, _}:
+    case Tuple{+st, Tuple{+rn, Tuple{+kn, Tuple{wa, bu}}}}:
       +pa = {phase.of(h, Me.St{vs, bs}, kn) : Gc.And(L.Stays(L.Phase.code(), L.Here.n(h), Me.St{vs, bs}), L.Var(Me.St{vs, bs}, G.Again(), 0))}
       ((Pv.vars(h, vs, ps, w, Pp.Back(), bs, b4, k, Mid.vars(), r, r2, j, clean(), kn, st, rn, ta, Inl{la}), Pv.busy(h, vs, ps, w, Pp.Back(), bs, b4, k, bu)),
         Pv.looks(Lc.After.code(), L.Here.n(h), vs, ps, w, Pp.Back(), bs, b4, k, Mid.vars(), r, r2, j, clean(), K.p2.fst(L.Stays(L.Phase.code(), L.Here.n(h), Me.St{vs, bs}), L.Var(Me.St{vs, bs}, G.Again(), 0), pa), K.p2.snd(L.Stays(L.Phase.code(), L.Here.n(h), Me.St{vs, bs}), L.Var(Me.St{vs, bs}, G.Again(), 0), pa), rn, go, wa))
@@ -106,7 +106,7 @@ def lane(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, +ps: Vs(), +b4: Mm.Buffers, +w:
 # LEMMA. ne: how many entries; top, pc: of the machine at the next call
 def vars(+h: L.Here, +e: Ss.Call, +top: Nat, +vs: Vs(), +bs: Mm.Buffers, +v: Mm.Buffers, +xs: Vs(), +g: U32, +ws: Vs(), +b4: Mm.Buffers, +start: U32, +size: Nat, +ne: Nat, +pc: U32, +l: Pt.Long(vs), +la: S.Vars.has(vs, G.Late.var(), 0), +fl: S.Vars.has(vs, G.Fail(), 0), +en: S.Vars.has(vs, G.Ent(), Gr.U(ne)), +le: Gc.Le(ne, 24n), +e2: {L.Here.two(h) == Nat.double(top) : Nat}, +sm: Sw.Small(L.Here.two(h)), +s: V.Sees(vs, v, bs, start, size), +jx: J.Sets(vs, xs, Pt.Head.vars()),
   f: Pp.Four(vs, v, xs, g, ws), +eb: {Lc.Behind(L.Here.n(h), Me.St{vs, bs}) == Me.St{Pp.Ps(xs, ws), b4} : Me.St}, +s4: V.Sees(Pp.Ps(xs, ws), v, b4, start, size), +fr: Cs.Framed(top, T.D(xs, Ma.Alt())), +gv: Bs.Given(top, b4, Cp.XL(xs), T.D(xs, Ma.PE()), 1), +ep: {pc == U32.add(Cp.XL(xs), 1) : U32}, pl: Hp.Ex(U32, at => Gc.And(Lr.Place.at(N.Prog.nums(St.Prog(I.Tn(h))), Ss.Call.fn(e), at), {pc == U32.inc(at) : U32})),
-  wk: L.Works(h, Me.St{vs, bs})) -> Pu.Vars(h, e, Me.St{Pp.Ps(xs, ws), b4}):
+  wk: I.Works(h, Me.St{vs, bs})) -> Pu.Vars(h, e, Me.St{Pp.Ps(xs, ws), b4}):
   match f:
     case Tuple{+f4, Tuple{_, Tuple{+j, Tuple{_, Tuple{+hk, +hg}}}}}:
       +n = {L.Here.n(h) : U32}
