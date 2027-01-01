@@ -22,7 +22,8 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Shader/proofs/code.bend as C
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
-import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/ks.bend as Ks
+import ../../Machine/proofs/run.bend as R
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/group_turn.bend as Gt
 import ./lanes_state.bend as S
@@ -39,7 +40,8 @@ import ./lanes_ground.bend as E
 import ./lanes_quits_saves.bend as Qs
 import ./lanes_inside_law.bend as I
 import ./lanes_inside_slice.bend as Is
-import ./lanes_inside_like.bend as Lk
+import ./lanes_inside_links.bend as Il
+import ./lanes_inside_save.bend as Sv
 import ./lanes_inside_busy.bend as Bu
 import ./lanes_inside_step.bend as St
 import ./lanes_inside_mute.bend as Mu
@@ -123,16 +125,27 @@ def Aside(l: Nat, own: Maybe<&2, S.Own>, +s: S.Space, +v: Mm.Buffers, +w: Mm.Buf
     case _ _:
       Unit
 
-def Touch(+g: N.Prog, +l: Nat, +cs: S.Cells, +vs: Vs(), +v: Mm.Buffers) -> Data:
-  Lk.Touches.ok(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v), Is.Zones(g, l, cs), Ko.Start(l, N.Prog.two(g)))
+# the turn reads no word of the arrays that a lent lane does not have
+def Seen(m: Gt.Mid, +more: Vs()) -> Data:
+  match m:
+    case Gt.Mid{+k, +xs, +y, _, _}:
+      Gt.Only(U32.is_eq(k, Ma.Op.number(Ma.Op.flat_get{})), Gt.Zero(Gt.Arrays.test(), Gt.Lane.vars(xs, more), y))
 
 # a jump with a frame finds the flags of the frame (Frames of ./lanes_inside_mute.bend)
-def Looks(+vs: Vs(), +v: Mm.Buffers) -> Data:
-  Hp.Ex(Gt.Mid, m => Gc.And(Gt.Mid.is(vs, v, m), Mu.Mid.frames(m)))
+def Looks(+vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Data:
+  Hp.Ex(Gt.Mid, m => Gc.And(Gt.Mid.is(vs, v, m), Gc.And(Mu.Mid.frames(m), Seen(m, more))))
+
+# a lane that is lent reads 0 in place of the first words of the arrays, whatever they are in v (Arrays of ../../Machine/group.bend). So its turn is no turn of the machine on v
+def Blank(+vs: Vs(), +more: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
+  Hp.Ex(Vs(), us => Hp.Ex(Mm.Buffers, y => Hp.Ex(U32, x => Gc.And(Gc.And(Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, us, y), R.Is(Mu.Num(), us, y, Ma.Op.number(Ma.Op.flat_get{}))), Gc.And(Gc.And(R.Is(Gt.Arrays.test(), Gt.Lane.vars(us, more), y, x), {U32.is_ne(x, 0) == True{} : Bool}),
+    Gt.Runs(Ma.Tested(Ks.Turn.tail()), 0, 0, Gt.Heads.none(us), y, ws, w))))))
+
+def Turned(+vs: Vs(), +more: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And(Gt.Runs(Ma.Turn(), 0, 0, vs, v, ws, w), Looks(vs, more, v)), Blank(vs, more, v, ws, w))
 
 # one turn of the machine, from vs and v to ws and w. It writes only what is of the lane, and asks nothing
-def Did(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +cs: S.Cells, +s: S.Space, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(J.Runs(Ma.Turn(), vs, v, ws, w), S.Control.is(w, 0, 0)), Gc.And(Touch(g, l, cs, vs, v), Gc.And(Calm(l, N.Prog.two(g), v, w), Gc.And(Aside(l, own, s, v, w), Looks(vs, v)))))
+def Did(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +cs: S.Cells, +s: S.Space, +vs: Vs(), +more: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Turned(vs, more, v, ws, w), S.Control.is(w, 0, 0)), Gc.And(Gc.And(Sv.Writes(g, l, cs, v, w), Il.Links(N.Prog.two(g), v, w)), Gc.And(Calm(l, N.Prog.two(g), v, w), Aside(l, own, s, v, w))))
 
 # the first lane keeps the word that says how many pages there are, and its memory does not end before where it ended
 def Rises(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Type:
@@ -195,27 +208,27 @@ def Turns(now: Now) -> Nat:
     case Now{j, _, _, _, _}:
       j
 
-def Went(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +s: S.Space, +at: At, +j: Nat, +vs: Vs(), +v: Mm.Buffers) -> Type:
-  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Sigma<&2, &1, Now, now => Gc.And(Did(g, l, own, cs, s, vs, v, ws, w), Gc.And(Later(1n+j, now), Goes.on(g, l, own, es, cs, s, Forks(at, N.Turn.half(ws, w)), now, ws, w))) & (Start.stops(N.Prog.two(g), at) & Rises(l, v, w))>>>
+def Went(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +s: S.Space, +at: At, +j: Nat, +vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Type:
+  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Sigma<&2, &1, Now, now => Gc.And(Did(g, l, own, cs, s, vs, more, v, ws, w), Gc.And(Later(1n+j, now), Goes.on(g, l, own, es, cs, s, Forks(at, N.Turn.half(ws, w)), now, ws, w))) & (Start.stops(N.Prog.two(g), at) & Rises(l, v, w))>>>
 
 # PREMISE
 def Goes.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+own: Maybe<&2, S.Own> -> @+c: Ss.Call -> @+es: Es() -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+at: At -> @+now: Now ->
     M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, i, cs, xs, ys, own, c, es) -> Cut(C.St.vs(x), vm, more) -> Space.is(L.Here.l(h), cs, s) -> Start.is(St.Prog(I.Tn(h)), L.Here.l(h), own, c, es, k, cs, s, at) -> Count.is(L.Here.l(h), i, Number(now)) ->
-      Goes.on(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, now, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Went(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, Turns(now), vm, V(h, x)), L.Goes(h, x))
+      Goes.on(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, now, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Went(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, Turns(now), vm, more, V(h, x)), L.Goes(h, x))
 
-def Came(j: Nat, +g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +vs: Vs(), +v: Mm.Buffers) -> Type:
+def Came(j: Nat, +g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Type:
   match j:
     case 0n:
-      Went(g, 0n, None{}, Nil{}, cs, s, At{x, u, S.Cells.mem(cs), Se.Cells.shown(cs), Nil{}, Nil{}, Nil{}}, 0n, vs, v)
+      Went(g, 0n, None{}, Nil{}, cs, s, At{x, u, S.Cells.mem(cs), Se.Cells.shown(cs), Nil{}, Nil{}, Nil{}}, 0n, vs, more, v)
     case 1n+(+p):
-      Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Sigma<&2, &1, S.Cpu, y => Gc.And(Did(g, 0n, None{}, cs, s, vs, v, ws, w), Hp.Ex(Mm.Buffers, t => Comes.on(g, c, k, cs, s, p, y, t, ws, w))) & Rises(0n, v, w)>>>
+      Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Sigma<&2, &1, S.Cpu, y => Gc.And(Did(g, 0n, None{}, cs, s, vs, more, v, ws, w), Hp.Ex(Mm.Buffers, t => Comes.on(g, c, k, cs, s, p, y, t, ws, w))) & Rises(0n, v, w)>>>
 
 # PREMISE
 def Comes.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+c: Ss.Call -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+j: Nat -> @+y: S.Cpu -> @+t: Mm.Buffers ->
     {L.Here.l(h) == 0n : Nat} -> M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, N.Far.to{j}, cs, xs, ys, None{}, c, Nil{}) -> Cut(C.St.vs(x), vm, more) -> Space.is(0n, cs, s) ->
-      Comes.on(St.Prog(I.Tn(h)), c, k, cs, s, j, y, t, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Came(j, St.Prog(I.Tn(h)), c, k, cs, s, y, t, vm, V(h, x)), L.Goes(h, x))
+      Comes.on(St.Prog(I.Tn(h)), c, k, cs, s, j, y, t, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Came(j, St.Prog(I.Tn(h)), c, k, cs, s, y, t, vm, more, V(h, x)), L.Goes(h, x))
 
 # the call before which the first lane collects, at the machine x0
 def Before.call(g: N.Prog, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots()) -> Data:
@@ -224,11 +237,11 @@ def Before.call(g: N.Prog, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: 
       Gc.And(N.Scan.none(u, two), Gc.And(N.Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), N.Gathers.at(n, top, c, x0, x, u)))
 
 # a collection leaves the word of the arrays 0
-def Gathered(+g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots(), +j: Nat, +vs: Vs(), +v: Mm.Buffers) -> Type:
-  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Gc.And(Did(g, 0n, None{}, cs, s, vs, v, ws, w), Gc.And({Me.Read(w, 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, t => Gathers.on(g, cs, s, x, u, m, ks, 1n+j, z, t, False{}, ws, w))))) & (Stops(N.Prog.two(g), x, u) & Rises(0n, v, w))>>
+def Gathered(+g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots(), +j: Nat, +vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Type:
+  Sigma<&2, &1, Vs(), ws => Sigma<&2, &1, Mm.Buffers, w => Gc.And(Did(g, 0n, None{}, cs, s, vs, more, v, ws, w), Gc.And({Me.Read(w, 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, t => Gathers.on(g, cs, s, x, u, m, ks, 1n+j, z, t, False{}, ws, w))))) & (Stops(N.Prog.two(g), x, u) & Rises(0n, v, w))>>
 
 # PREMISE
 def Gathers.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+c: Ss.Call -> @+es: Es() -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+x0: S.Cpu -> @+x1: S.Cpu -> @+u1: Mm.Buffers -> @+m: Wds() -> @+ks: Spots() -> @+j: Nat -> @+z: S.Cpu -> @+w: Mm.Buffers -> @+last: Bool ->
     {L.Here.l(h) == 0n : Nat} -> M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, N.Far.gathers{j, last}, cs, xs, ys, None{}, c, es) -> Cut(C.St.vs(x), vm, more) -> Space.is(0n, cs, s) -> Before.call(St.Prog(I.Tn(h)), c, es, k, cs, s, x0, x1, u1, m, ks) ->
-      Gathers.on(St.Prog(I.Tn(h)), cs, s, x1, u1, m, ks, j, z, w, last, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Gathered(St.Prog(I.Tn(h)), cs, s, x1, u1, m, ks, j, vm, V(h, x)), L.Goes(h, x))
+      Gathers.on(St.Prog(I.Tn(h)), cs, s, x1, u1, m, ks, j, z, w, last, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Gathered(St.Prog(I.Tn(h)), cs, s, x1, u1, m, ks, j, vm, more, V(h, x)), L.Goes(h, x))
