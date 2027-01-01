@@ -1738,3 +1738,11 @@ L4 THE WORDS OF A CALL (number 17 of the round; proofs only; the program and the
     Why  A step does not name its call. Two calls with one step can have different words, and Limited speaks of the words of the states of the run alone: the collector at c copies the words of c, so the limit of the law does not cover them (handover/worker/limit_false.txt, the fourth counterexample)
     Jump.law gets one premise more, Jump.words: for the jumps values, gets, alone, again and late the call itself has to be shown small; for the other eleven it is Unit. In the jumps runs, waits and enters a state of the run makes the call, and in the jump passes the call before is small: the proof shows it from that. Its callers today are waits of lanes_leaves_tasks.bend (Unit) and the examples of lanes_jump_shown.bend
     Who shows it  next, pass and few of lanes_small.bend; the program starts from a call with few words.
+
+L5 THE WAY TO THE NEXT CALL (number 57 of the round; proofs only; the program and the frozen laws did not change; the main agent said yes): Limits.law of lanes_behind_goes.bend
+    old  the state at the call c (Here) and the state at the next call e (Next), and no way from one to the other
+    new  also Start.is and Goes.on (the walk from c to the last turn), Stepped (the last turn, from there to e), and N.All.real (the words of c are few, number 17)
+    Why  Next speaks of the cells and the registers at e alone, so any legal registers were allowed there, also those that no run of the machine gives (gap 3 of handover/gaps/LIMIT.txt)
+    Less than the text of the number  Met had ws, v2 and t2, which lanes_inside_call.bend does not have. Stepped is what both makers have. N.All.real is the half of N.Means that says the words are few
+    Who shows it  came.limit (lanes_behind_goes.bend, lanes_behind_own.bend) from Met; closes (lanes_inside_call.bend) from Cas.Made
+    For that, MORE IS SAID by Said of lanes_behind_jump.bend, so by Came (lanes_behind_open.bend) and Met: the turn itself, a step of the machine with no fork. Made by `ahead` from Jump, which has it

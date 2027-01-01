@@ -87,7 +87,7 @@ def wrong.one(+g: N.Prog, +x: Ss.Fix, +n: Nat, +c: Mt.Pose, +d: Mt.Pose, +e: {N.
 # --------
 
 def Said(+q: Ck.Rule, +last: Bool, +g: N.Prog, +zh: S.Cpu, +vh: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers) -> Data:
-  Sy.Step.says(T(), False{}, False{}, last, q, N.Prog.two(g), zh, vh, z2, u)
+  Gc.And(Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), Sy.Step.says(T(), False{}, False{}, last, q, N.Prog.two(g), zh, vh, z2, u))
 
 def Done(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +d: Mt.Pose, +zh: S.Cpu, +vh: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.Alt(Wrong(x, d), Gc.And({N.Enters(g, z2) == True{} : Bool}, Said(q, last, g, zh, vh, z2, u)))
@@ -115,7 +115,7 @@ def ahead(more: Bool, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat,
     case True{} Tuple{a, _}:
       alone.not(Done(q, last, g, x, d, zh, vh, z2, u), g, zh, vh, z2, u, j, a)
     case False{} Inl{Inl{Tuple{+e, Tuple{+hs, Tuple{_, k}}}}}:
-      next.of(q, last, g, x, l, d, cs, e, zh, vh, z2, u, hs, eb, y, k)
+      next.of(q, last, g, x, l, d, cs, e, zh, vh, z2, u, hs, eb, (K.p2.fst(Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), Gc.And(Tr.Jumps(True{}, N.Prog.two(g), zh, vh), Gc.And(First(z2), Hp.Ex(U32, k => Gc.And({Me.Read(u, 0, 0) == Some{k} : Mu()}, {U32.is_eq(6, k) == False{} : Bool})))), j), y), k)
     case False{} Inl{Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +b}}}}}}}:
       alone.not(Done(q, last, g, x, d, zh, vh, z2, u), g, zh, vh, z2, u, j, Inr{b})
     case False{} Inr{Tuple{_, Tuple{Tuple{a, _}, _}}}:
@@ -149,8 +149,8 @@ def there(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Mt.Pose
 
 def like.trans(a: S.Space, b: S.Space, c: S.Space, h: Tu.Space.like(a, b), k: Tu.Space.like(b, c)) -> Tu.Space.like(a, c):
   match a b c h k:
-    case S.Space{+s1, +l1, +b1, +o1, _, _} S.Space{+s2, +l2, +b2, +o2, _, _} S.Space{+s3, +l3, +b3, +o3, _, _} Tuple{+p1, Tuple{+p2, Tuple{+p3, +p4}}} Tuple{+q1, Tuple{+q2, Tuple{+q3, +q4}}}:
-      (Equal.trans(Nat, s3, s2, s1, q1, p1), (Equal.trans(Nat, l3, l2, l1, q2, p2), (Equal.trans(Nat, b3, b2, b1, q3, p3), Equal.trans(Nat, o3, o2, o1, q4, p4))))
+    case S.Space{+s1, +l1, +b1, +o1, +r1, _} S.Space{+s2, +l2, +b2, +o2, +r2, _} S.Space{+s3, +l3, +b3, +o3, +r3, _} Tuple{+p1, Tuple{+p2, Tuple{+p3, Tuple{+p4, +p5}}}} Tuple{+q1, Tuple{+q2, Tuple{+q3, Tuple{+q4, +q5}}}}:
+      (Equal.trans(Nat, s3, s2, s1, q1, p1), (Equal.trans(Nat, l3, l2, l1, q2, p2), (Equal.trans(Nat, b3, b2, b1, q3, p3), (Equal.trans(Nat, o3, o2, o1, q4, p4), K.le.trans(Gc.Regs.end(r1), Gc.Regs.end(r2), Gc.Regs.end(r3), p5, q5)))))
 
 def stays.like(c: Mt.Pose, d: Mt.Pose, h: Mt.Stays(c, d)) -> Tu.Space.like(Nx.Pose.space(c), Nx.Pose.space(d)):
   match c d h:
@@ -159,8 +159,8 @@ def stays.like(c: Mt.Pose, d: Mt.Pose, h: Mt.Stays(c, d)) -> Tu.Space.like(Nx.Po
 
 def like.same(a: S.Space) -> Tu.Space.like(a, a):
   match a:
-    case S.Space{_, _, _, _, _, _}:
-      ({==}, ({==}, ({==}, {==})))
+    case S.Space{_, _, _, _, +r, _}:
+      ({==}, ({==}, ({==}, ({==}, K.le.refl(Gc.Regs.end(r))))))
 
 def like.far(n: Nat, +bs: S.Blocks(), +c: Mt.Pose, +d: Mt.Pose, h: Mt.Blocks(n, bs, c, d)) -> Tu.Space.like(Nx.Pose.space(c), Nx.Pose.space(d)):
   match n h:
@@ -172,7 +172,7 @@ def like.far(n: Nat, +bs: S.Blocks(), +c: Mt.Pose, +d: Mt.Pose, h: Mt.Blocks(n, 
 
 def where.back(+l: Nat, +y: Rt.Layout, cs: S.Cells, +m: Bl.Words(), a: S.Space, b: S.Space, p: Bl.Where, k: Tu.Space.like(a, b), h: Bl.Where.is(l, y, S.Cells.with(cs, m), b, p)) -> Bl.Where.is(l, y, cs, a, p):
   match cs a b p k h:
-    case S.Cells{_, _, _, _} S.Space{+s1, +l1, +b1, +o1, _, _} S.Space{+s2, +l2, +b2, +o2, _, _} Bl.Where{+q, _, +ks, +w, +x, +far} Tuple{+p1, Tuple{+p2, Tuple{+p3, +p4}}} Tuple{+e, Tuple{+e2, Tuple{+e3, +r}}}:
+    case S.Cells{_, _, _, _} S.Space{+s1, +l1, +b1, +o1, _, _} S.Space{+s2, +l2, +b2, +o2, _, _} Bl.Where{+q, _, +ks, +w, +x, +far} Tuple{+p1, Tuple{+p2, Tuple{+p3, Tuple{+p4, _}}}} Tuple{+e, Tuple{+e2, Tuple{+e3, +r}}}:
       ((%p1 : {q == R.Places{_, l1, o1} : R.Places}; (%p2 : {q == R.Places{s2, _, o1} : R.Places}; (%p4 : {q == R.Places{s2, l2, _} : R.Places}; e))), (e2, ((%p3 : {Nat.add(w, S.Watch.words()) == _ : Nat}; e3), r)))
 
 # LEMMA
