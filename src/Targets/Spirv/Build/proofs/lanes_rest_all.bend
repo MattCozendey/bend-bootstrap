@@ -32,7 +32,7 @@ def Others.but(+nr: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +us: Re.Tas
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Cells.real(N.Prog.layout(g), bs, cs), Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), bs, cs))), Gc.And(Gc.And(N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)), N.Spaces.few(N.Cells.lanes(cs))), S.All.once(a))),
-        Gc.And(N.Tasks.now.far(nr, Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, w}, 1n+l, S.Said.ids(N.All.said(a)), cs, bs), Gc.And(N.Saids.now(N.All.said(a), Con{l, S.Tasks.lanes(N.All.tasks(a))}, N.Turn{g, q, s, r, e, w}, 1n+l, cs, bs),
+        Gc.And(N.Tasks.now.far(nr, Re.Tasks.but(us, l), N.Turn{g, q, s, r, e, w}, 1n+l, S.Said.ids(N.All.said(a)), cs, bs), Gc.And(N.Saids.now(N.All.said(a), N.Turn{g, q, s, r, e, w}, 1n+l, cs, bs),
           Gc.And(Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(N.All.tasks(a)), S.Said.ids(N.All.said(a)), bs), N.Noted(N.Numbers(a), N.Cells.notes(cs))), Gc.And(N.Opens.now(N.Tasks.open(N.All.tasks(a)), N.Turn{g, q, s, r, e, w}, 1n+l, List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), S.Said.ids(N.All.said(a))), bs),
             Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Tasks.lefts(N.All.tasks(a)), bs), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Turn{g, q, s, r, e, w}, 1n+l, S.Tasks.owns(N.All.tasks(a)), bs)))),
             Gc.And(Not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, w}, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(a), S.Said.ids(N.All.said(a)))),
@@ -107,7 +107,7 @@ def Slot.own(l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +b: S.All, +cs: S.Cells, +
     case 0n:
       Gc.And(Gc.And(N.Echo.now(t, 1n, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b))), N.Root.idle(g, N.All.tasks(b), cs, bs)), Gc.And(N.New.now(bs, N.Prog.two(g), m), N.Echo.first(1n, bs, N.Prog.two(g), r)))
     case 1n++i:
-      Gc.And(Re.Own.lane(t, g, e, 2n+i, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, k, c, i), So.Gone.left(bs, N.Prog.two(g), e, S.Tasks.lanes(N.All.tasks(b)), 1n+i))
+      Re.Own.lane(t, g, e, 2n+i, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, k, c, i)
 
 # LAW, open. With the lane's own two clauses the state is whole again. For a turn that stays in its call b is a. Alike does not see an entry that is no offer: so the owner says that it made none, or that the mode is many
 def Fill.law() -> Type:

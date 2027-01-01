@@ -21,7 +21,7 @@ Words used here:
 - **The goal:** one PR, number 53, from `claude/pensive-turing-ksfraf` into `main`: the shared code of WASM and SPIR-V, the pair WASM + GPU, and the many lanes of the GPU, all proven.
 - **In the PR and checked:** everything but the lanes. Our solver finds 178,399 of 178,399 definitions there.
 - **Not in the PR:** the lanes. Their code is finished and runs. Their proof is on the branch `claude/lucid-cori-bykx9j`.
-- **The count:** 468 laws of the lanes are written down. 229 are proven. 62 are proven from laws that are still open. 177 have no proof, and 11 of these are not needed. So **166 are left**, and the list below has each one.
+- **The count:** 469 laws of the lanes are written down. 229 are proven. 63 are proven from laws that are still open. 177 have no proof, and 11 of these are not needed. So **166 are left**, and the list below has each one.
 - **The work left, in order:** 1) the open laws; 2) build the whole book and let our solver find every definition; 3) the last steps (Lean, final binaries, refreeze, the owner's GPU run).
 - CI is red, and that is expected until the last steps.
 
@@ -37,7 +37,10 @@ Words used here:
 | What | Where | State |
 |---|---|---|
 | Number 38 (`again` in `Far.on`, `Roomed`) | `origin/claude/lanes-behind2`, `e7e3985e1` | Done there, but not joined: conflicts in 7 files |
-| Number 43 (premises of `Go.Puts.law`) | `origin/claude/lanes-behind`, `2430292de` | Done there, but not joined: conflicts in `lanes_behind_goes` and `lanes_calls_vars` |
+| Number 43 (premises of `Go.Puts.law`) | `origin/claude/lanes-behind`, `70d95db0f` | Done there, but not joined: conflicts in `lanes_behind_goes` and `lanes_calls_vars` |
+| The last work of PARTS and LEAVES | `origin/claude/lanes-parts`, `origin/claude/lanes-leaves` | Not joined: conflicts in 5 files `lanes_part_*`, and in `alone_law` |
+| One clause on offers (number 45, GAP 3) | `origin/claude/lanes-touch`, `0782b01ff` | Begun. Its texts are not in the branch: the users of `N.Saids.now` do not follow yet |
+| Number 34 (the order of new frames) | joined | `moved`, `next.any` and `split` of `lanes_road_law` are refused |
 | Number 48 (the walk keeps its room) | `6491616b9` | Half done. In the history, its texts are not in the branch. The files that start a walk are not repaired |
 | Number 20 (which word is the last watched one) | `3ed3e6471` | Half done. In the history, its texts are not in the branch. `goal` of `lanes_lane_quiet` is refused |
 | The proof part of `Turns.law` | `lanes_turns_whole.bend` | The last commit lost 290 lines. They are in `4fd33e9d3`, for an older text. `lanes_done_rule` needs four of its definitions |
@@ -51,8 +54,8 @@ Words used here:
 | Two clauses on the steps of a path | `HOPS.txt`, GAP 3 and 4 | Tried in a copy, not put in |
 | A run that never asks for pages of buffer 2 | `OLDER.txt`, GAP 1 | Accepted, not put in |
 | `Asked.law`: premise `Fits`, and the case "a step is wrong" | `GUARD.txt` | Accepted, not put in |
-| Files that do not build | | `lanes_calls_puts`, `lanes_links_same` (its import `lanes_links_rise` was missing at this time); `lanes_order_whole` and `lanes_order_frames` did not build before the last commit of ORDER |
-| Refused when last judged | | `lanes_calls_slot` (`slot`, `after.of`), `lanes_calls_written` (`frame.of`, `frame`), `lanes_enter_begins` (`new`), `lanes_paid_lane` (`task.words`), `lanes_part_op` (`turn`) |
+| Files that do not build | | `lanes_done_rule`, `lanes_behind_last`; `lanes_calls_puts` is repaired on `claude/lanes-behind` |
+| Refused when last judged | | `lanes_calls_slot` (`slot`, `after.of`), `lanes_calls_written` (`frame.of`, `frame`), `lanes_enter_begins` (`new`), `lanes_paid_lane` (`task.words`), `lanes_part_op` (`turn`), `lanes_owed_due` (`waits.at`), `lanes_wants_wrote` (`keeps`, `ws.of`) |
 
 The counterexamples here were found by reading. No solver has judged them.
 
@@ -62,7 +65,7 @@ The counterexamples here were found by reading. No solver has judged them.
 |---|---|
 | The checked version, which is PR 53 | `claude/pensive-turing-ksfraf` |
 | **The lanes, all joined** | `claude/lucid-cori-bykx9j`. The joined state was not judged as a whole |
-| The last work of each session | `claude/lanes-*`. All are joined but `claude/lanes-behind` and `claude/lanes-behind2`. A session may have pushed a last commit after this text: look with `git branch -r --no-merged` |
+| The last work of each session | `claude/lanes-*`. All are joined but the branches `lanes-behind`, `lanes-behind2`, `lanes-parts` and `lanes-leaves`, and the last commit of `lanes-touch`. Look with `git branch -r --no-merged` |
 | The final GPU code and its random runs | `wip/stop`, `wip/random` |
 | Cures that make proofs cheap for Lean, for the end | `wip/engine` `a32210af2` and `wip/kernel2` |
 | Older tracks and notes | `wip/*`, `wip/orchestrator` |
@@ -119,7 +122,7 @@ The counterexamples here were found by reading. No solver has judged them.
 | 10 | `Cut.law` | `lanes_turns_whole` | A helper that gives up on the way comes to no call. | Such a turn contradicts `Poor` of `Hosted`. |
 | 11 | `Apart.law` | `lanes_turns_whole` | Each function of the program is in the module, and no other one has its place. | The linker's facts. |
 | 12 | `Laid.law` | `lanes_turns_whole` | No function starts inside the code of another one. | The linker's facts. |
-| 13 | `Follows.law` * | `lanes_hops_more` | Each step of a lane does what the run of the program asks. The biggest single law here. | The mark goes into `Qr.Rule` (option A, accepted, not begun). See `WALKS.txt`. |
+| 13 | `Hop.law` * | `lanes_follows_law` | One hop of a lane does what the run of the program asks. `Follows.law`, the biggest single law, comes from it. | The last two definitions of `lanes_follows_law.bend` do not hold yet; 77 others do. `WALKS.txt`. |
 | 14 | `Meet.law` * | `lanes_hops_law` | The way goes on until the model has made its steps, and the lane meets it there. | Shut the bad cases of `Cuts` and `Goes.on` with the path. |
 | 15 | `Flat.law` * | `lanes_hops_law` | A helper at the next call still has its arrays as at the start, or it gave up when it wrote one. | Begun in `lanes_hops_arrays.bend`, not judged. |
 | 16 | `Gets.law` * | `lanes_hops_law` | The lane's count of its pages is true where no answer waits. | From `Turn.tells` of each turn. |

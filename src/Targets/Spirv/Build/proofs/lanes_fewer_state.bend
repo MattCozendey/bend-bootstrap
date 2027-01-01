@@ -48,7 +48,7 @@ def Cells.but(+g: N.Prog, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
 def Records.but(+t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   +ts = N.All.tasks(a)
   +said = S.Said.ids(N.All.said(a))
-  Gc.And(N.Saids.now(N.All.said(a), Con{l, S.Tasks.lanes(ts)}, t, 1n+l, cs, bs), Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(ts), said, bs), N.Noted(N.Numbers(a), N.Cells.notes(cs))),
+  Gc.And(N.Saids.now(N.All.said(a), t, 1n+l, cs, bs), Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(ts), said, bs), N.Noted(N.Numbers(a), N.Cells.notes(cs))),
     Gc.And(N.Opens.now(N.Tasks.open(ts), t, 1n+l, List.append(&2, Nat, S.Tasks.owns(ts), said), bs), Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), N.Tasks.lefts(ts), bs), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), t, 1n+l, S.Tasks.owns(ts), bs)))))
 
 def Lanes.but(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
@@ -100,7 +100,7 @@ def Slot.own(l: Nat, t: N.Turn, +b: S.All, +cs: S.Cells, +bs: Mm.Buffers, +p: U3
     case 0n N.Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(N.Echo.now(N.Turn{g, q, s, r, e, w}, 1n, N.Prog.two(g), bs, bs, N.Cells.notes(cs), N.All.tasks(b), S.Said.ids(N.All.said(b))), Gc.And(N.Root.idle(g, N.All.tasks(b), cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r)))
     case 1n++j N.Turn{+g, +q, +s, +r, +e, +w}:
-      Gc.And(Re.Own.lane(N.Turn{g, q, s, r, e, w}, g, e, 2n+j, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, k, c, j), So.Gone.left(bs, N.Prog.two(g), e, S.Tasks.lanes(N.All.tasks(b)), 1n+j))
+      Re.Own.lane(N.Turn{g, q, s, r, e, w}, g, e, 2n+j, N.All.tasks(b), S.Said.ids(N.All.said(b)), cs, bs, p, k, c, j)
 
 # What is different in a and b
 # ----------------------------
@@ -205,7 +205,7 @@ def records(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l:
 
 def close(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +us: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
   h1: Gc.And(Gc.And(Gc.And(S.Cells.fine(N.Prog.layout(g), cs), Gc.And(N.Cells.real(N.Prog.layout(g), bs, cs), Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), bs, cs))), Gc.And(Gc.And(N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)), N.Spaces.few(N.Cells.lanes(cs))), S.All.once(S.All{us, ss, ck}))), N.Tasks.now.far(i, us, N.Turn{g, q, s, r, e, wd}, 1n+l, S.Said.ids(ss), cs, bs)),
-  sa: N.Saids.now(ss, S.Tasks.lanes(us), N.Turn{g, q, s, r, e, wd}, 1n+l, cs, bs),
+  sa: N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, 1n+l, cs, bs),
   re: Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(us), S.Said.ids(ss), bs), N.Noted(N.Numbers(S.All{us, ss, ck}), N.Cells.notes(cs))), Gc.And(N.Opens.now(N.Tasks.open(us), N.Turn{g, q, s, r, e, wd}, 1n+l, List.append(&2, Nat, S.Tasks.owns(us), S.Said.ids(ss)), bs), Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(us), N.Tasks.open(us)), N.Tasks.lefts(us), bs), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(us), N.Tasks.open(us)), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Tasks.owns(us), bs)))),
   hd: Gc.And(Gc.And(N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), us, S.Said.ids(ss)), N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, us, S.Said.ids(ss), cs, bs, p, k, c)), Gc.And(N.Root.idle(g, us, cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r))),
   bo: Gc.And(Gc.And(N.Boards.now(l, bs, N.Prog.two(g), r, e, us), N.Lines(l, 0n, bs, N.Prog.two(g), r, e)), N.Boards.pages(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e, cs, p, k, c)), me: Gc.And(N.Done.mode(us, G.Mode.many()), N.Memory.now(g, q, cs, bs, G.Mode.many(), ck)),

@@ -166,11 +166,11 @@ def Saids.each(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Bu
     case Con{x, rest}:
       Gc.And(Said.now(t, o, cs, bs, x), Saids.each(rest, t, o, cs, bs))
 
-# the values, and no two lanes owe a half of the same record, or left with the same offer (./lanes_sole.bend). ls: the lanes that have a task
-def Saids.now(+ss: List<&2, S.Said>, +ls: List<&2, Nat>, t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+# the values, and no two lanes owe a half of the same record (./lanes_sole.bend)
+def Saids.now(+ss: List<&2, S.Said>, t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
-      Gc.And(Ow.Soles(bs, Prog.two(g), e, ls), Saids.each(ss, Turn{g, q, s, r, e, w}, o, cs, bs))
+      Gc.And(Ow.Sole(bs, Prog.two(g), e), Saids.each(ss, Turn{g, q, s, r, e, w}, o, cs, bs))
 
 def Record.quiet(+bs: Mm.Buffers, +id: Nat) -> Data:
   Gc.And(Word.quiet(bs, id, 2), Word.quiet(bs, id, 3))
@@ -1712,7 +1712,7 @@ def Noted(ids: List<&2, Nat>, +notes: List<&2, Gc.Spot>) -> Data:
 def Others.now.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
-      Gc.And(Gc.And(Gc.And(S.Cells.fine(Prog.layout(g), cs), Gc.And(Cells.real(Prog.layout(g), bs, cs), Se.Cells.told(Prog.nums(g), Prog.marks(g), bs, cs))), Gc.And(Gc.And(Spaces.order(Cells.lanes(cs), Prog.layout(g)), Spaces.few(Cells.lanes(cs))), S.All.once(a))), Gc.And(Tasks.now.far(i, us, Turn{g, q, s, r, e, w}, o, S.Said.ids(All.said(a)), cs, bs), Gc.And(Saids.now(All.said(a), S.Tasks.lanes(All.tasks(a)), Turn{g, q, s, r, e, w}, o, cs, bs),
+      Gc.And(Gc.And(Gc.And(S.Cells.fine(Prog.layout(g), cs), Gc.And(Cells.real(Prog.layout(g), bs, cs), Se.Cells.told(Prog.nums(g), Prog.marks(g), bs, cs))), Gc.And(Gc.And(Spaces.order(Cells.lanes(cs), Prog.layout(g)), Spaces.few(Cells.lanes(cs))), S.All.once(a))), Gc.And(Tasks.now.far(i, us, Turn{g, q, s, r, e, w}, o, S.Said.ids(All.said(a)), cs, bs), Gc.And(Saids.now(All.said(a), Turn{g, q, s, r, e, w}, o, cs, bs),
         Gc.And(Gc.And(Gc.And(Records.quiet(S.Tasks.wants(All.tasks(a)), S.Said.ids(All.said(a)), bs), Noted(Numbers(a), Cells.notes(cs))), Gc.And(Opens.now(Tasks.open(All.tasks(a)), Turn{g, q, s, r, e, w}, o, List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), S.Said.ids(All.said(a))), bs),
             Gc.And(Flags.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Tasks.lefts(All.tasks(a)), bs),
               Fresh.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Turn{g, q, s, r, e, w}, o, S.Tasks.owns(All.tasks(a)), bs)))),
