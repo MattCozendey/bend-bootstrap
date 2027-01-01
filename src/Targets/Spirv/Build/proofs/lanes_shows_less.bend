@@ -33,6 +33,8 @@ import ./lanes_inside_ran.bend as Ir
 import ./lanes_known_on.bend as Ko
 import ./lanes_lane.bend as L
 import ./lanes_lane_call.bend as Lc
+import ./lanes_lane_named.bend as Ln
+import ./lanes_after_quiet.bend as Aq
 import ./lanes_lane_ends.bend as En
 import ./lanes_lane_quiet.bend as Lq
 import ./lanes_main.bend as M
@@ -84,9 +86,9 @@ import ./lanes_shows_tail.bend as Ta
 # Nothing comes
 # -------------
 
-def quiet(+h: L.Here, +vs: Vs(), +bs: Bs(), +bd: Lc.Bound(h), +st: Tw.Stays(G.Group.slice(Lc.Due.code()), L.Here.n(h), vs, bs), q: Lc.Called(h, Me.St{vs, bs})) -> Lq.Goes.on(h, Me.St{vs, bs}):
+def quiet(+h: L.Here, +vs: Vs(), +bs: Bs(), +w: Me.St, +cc: S.Cells, +ba: S.All, +ia: N.Far, +bd: Lc.Bound(h), +st: Tw.Stays(G.Group.slice(Lc.Due.code()), L.Here.n(h), vs, bs), +v: Ln.Called.vars(Lc.After.code(), h, Me.St{vs, bs}), +r: Ln.Called.runs(h, Me.St{vs, bs}, w), op: Jn.Open(h, C.St.bs(w), Me.St{vs, bs}, cc, ba, ia)) -> Ln.After.at(h, Me.St{vs, bs}, cc, ba, Me.St{Nil{}, C.St.bs(w)}):
   +e = Ss2.due.does(L.Here.n(h), vs, bs, bs, st)
-  Lq.quiet.join(h, Me.St{vs, bs}, e, Lq.tail.go(Lc.After.code(), h, vs, bs, bd, q, e))
+  Ss2.done(Lc.After.code(), h, Me.St{vs, bs}, Me.St{vs, bs}, C.St.bs(w), w, cc, ba, ia, bd, v, r, e, e, op)
 
 # What the lane saves, without the function that the end of the pass is
 def Fin(+l: Nat, +two: Nat, +vs: Vs(), +v: Bs(), +i: Nat, +t: U32, +ws: Vs(), +us: Bs()) -> Data:
@@ -196,13 +198,13 @@ def fail(+h: L.Here, +z: Me.St, v: Lc.Lane.vars(h, z)) -> L.Var(z, G.Fail(), 0):
 
 def arm(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e0: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +jj: N.Far, +b0: Bs(), +b: Nat, +c: Nat, +i: Nat, +t: U32, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +xs: Vs(), +us: Bs(), +bd: Lc.Bound(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0)), +e: En.Ended(l, N.Prog.two(g), b, vs, bs, ws, cs), +ht: Ed.Here(l, N.Prog.two(g), b, vs, bs, v, i, t), +en: Fin(l, N.Prog.two(g), vs, v, i, t, ws, us),
   +va: Lc.Lane.vars(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}), +bu: L.Busy(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}), +lk: Lc.Looks.by(Lc.After.code(), Gr.U(l), Me.St{vs, bs}), +sl: Lc.Slot(N.Prog.two(g), Me.St{vs, bs}), +he: Tw.Is(vs, G.Ent(), Gr.U(c)), +lc: Gc.Le(c, 24n), +fw: Cu.Few(ws), +fi: Jn.Fine(N.Turn{g, x, s, r0, e0, wd}, w0), +ro: Re.Room(N.Prog.two(g)), +mu: Re.Memory.fits(us),
-  +rq: {L.Does(Lc.Quiet.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Ms()}, +rs: {L.Does(L.Save.code(), Gr.U(l), Me.St{ws, cs}) == Some{Me.St{xs, us}} : Ms()}, op: Jn.Open(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), us, Me.St{vs, bs}), +ak: Ak.Asks(Gr.U(l), vs, bs), w: Sq.Does(N.Prog.two(g), vs, v)) -> Lq.Goes.on(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}):
+  +rq: {L.Does(Lc.Quiet.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Ms()}, +rs: {L.Does(L.Save.code(), Gr.U(l), Me.St{ws, cs}) == Some{Me.St{xs, us}} : Ms()}, +cc: S.Cells, +ba: S.All, +ia: N.Far, op: Jn.Open(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), us, Me.St{vs, bs}, cc, ba, ia), +ak: Ak.Asks(Gr.U(l), vs, bs), w: Sq.Does(N.Prog.two(g), vs, v)) -> Ln.After.at(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}, cc, ba, Me.St{Nil{}, us}):
   match ht w:
     case Tuple{Tuple{+se, Tuple{+sz, +sm}}, _} Inl{+z}:
       +two = N.Prog.two(g)
-      quiet(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), vs, bs, bd, Sq.still(Gr.U(l), vs, v, bs, Ko.Start(l, two), Ko.Size(two), se, ak, z), (((va, bu), (lk, (sl, (c, (he, lc))))), (Me.St{ws, cs}, (rq, (Me.St{xs, us}, (rs, op))))))
+      quiet(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), vs, bs, Me.St{xs, us}, cc, ba, ia, bd, Sq.still(Gr.U(l), vs, v, bs, Ko.Start(l, two), Ko.Size(two), se, ak, z), ((va, bu), (lk, (sl, (c, (he, lc))))), (Me.St{ws, cs}, (rq, rs)), op)
     case Tuple{Tuple{+se, Tuple{+sz, +sm}}, Tuple{Tuple{+rm, +pl}, Tuple{Tuple{+lo, _}, _}}} Inr{Tuple{+li, Tuple{+rd, +zr}}}:
       +two = N.Prog.two(g)
       +r = run(l, two, b, vs, bs, ws, cs, e)
       Ss2.told(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0, li, b, c, i, t, vs, v, bs, ws, us, bd, low(l, two, b, vs, bs, ws, cs, e), he, lc, ht, va, bu, lk, sl, bound(Gr.U(l), vs, bs, ws, cs, r, Lq.looks.again(Lc.After.code(), Gr.U(l), vs, bs, lk), fw), ro, mu, memory(Gr.U(l), vs, bs, ws, cs, xs, us, r, rs, mu), fi, was(l, li, two, vs, v, i, t, ws, us, sm, sz, lo, en, zr), many(l, two, b, vs, v, bs, i, t, ws, us, sm, lo, rm, se, pl, en, words(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}, va), ak),
-        Pi.pair(Lc.Due.code(), l, two, b, Ak.Num(li), c, i, t, vs, v, bs, ws, cs, xs, us, Wt.tells(li), {==}, {==}, fw, e, fail(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}, va), he, lc, rq, rs, rd, ht), op)
+        Pi.pair(Lc.Due.code(), l, two, b, Ak.Num(li), c, i, t, vs, v, bs, ws, cs, xs, us, Wt.tells(li), {==}, {==}, fw, e, fail(Jn.H(g, x, s, r0, e0, wd, d, l, w0, most, a, jj, b0), Me.St{vs, bs}, va), he, lc, rq, rs, rd, ht), cc, ba, ia, op)

@@ -554,14 +554,22 @@ def Cases(+s: U32, +b: U32, +a: U32, +p: U32, +m: U32) -> Data:
     Gc.Alt(Gc.And({s == 4 : U32}, Gc.And({b == 1 : U32}, Gc.And({a == 0 : U32}, Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, No(U32.is_eq(p, 2))), Gc.And(No(U32.is_eq(m, G.Mode.asked())), {p == 2 : U32}))))),
       Gc.And({s == 4 : U32}, Gc.And(Gc.And({b == a : U32}, Gc.Alt({a == 1 : U32}, {a == 2 : U32})), Gc.And(No(U32.is_eq(p, 2)), No(U32.is_eq(m, G.Mode.asked())))))))
 
+# it asks for one thing only
+def alone(+p: U32, +m: U32, h: Gc.Alt(Gc.And({m == G.Mode.asked() : U32}, No(U32.is_eq(p, 2))), Gc.And(No(U32.is_eq(m, G.Mode.asked())), {p == 2 : U32}))) -> Gc.Alt(No(U32.is_eq(m, G.Mode.asked())), No(U32.is_eq(p, 2))):
+  match h:
+    case Inl{Tuple{_, e}}:
+      Inr{e}
+    case Inr{Tuple{e, _}}:
+      Inl{e}
+
 def answered.of(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +f: Fine(v, x), ac: Acted(v, x), old: Told(v, x, t, two), +s: U32, +b: U32, +a: U32, +p: U32, +m: U32,
   hs: S.Control.is(v, 0, s), hb: S.Control.is(v, 3, b), wa: S.Link.is(To(v, x, t), two, G.At.asks(), a), wp: S.Link.is(To(v, x, t), two, G.At.short(), p), wm: S.Link.is(To(v, x, t), two, G.At.mode(), m),
   h5: Gc.Alt({s == 0 : U32}, S.Control.is(v, 5, 0)), q: Cases(s, b, a, p, m)) -> M.Answered(two, To(v, x, t)):
   match q:
     case Inl{Tuple{_, Tuple{ea, Tuple{np, nm}}}}:
       (old, ((m, (p, (wm, (wp, Inl{(nm, np)})))), (a, (wa, Inl{ea}))))
-    case Inr{Inl{Tuple{+es, Tuple{+eb, Tuple{ea, _}}}}}:
-      (old, ((m, (p, (wm, (wp, Inr{told(v, x, t, 1, f, (%es : S.Control.is(v, 0, _); hs), (%eb : S.Control.is(v, 3, _); hb), (%es : Gc.Alt({_ == 0 : U32}, S.Control.is(v, 5, 0)); h5), ac)})))), (a, (wa, Inl{ea}))))
+    case Inr{Inl{Tuple{+es, Tuple{+eb, Tuple{ea, +one}}}}}:
+      (old, ((m, (p, (wm, (wp, Inr{(alone(p, m, one), told(v, x, t, 1, f, (%es : S.Control.is(v, 0, _); hs), (%eb : S.Control.is(v, 3, _); hb), (%es : Gc.Alt({_ == 0 : U32}, S.Control.is(v, 5, 0)); h5), ac))})))), (a, (wa, Inl{ea}))))
     case Inr{Inr{Tuple{+es, Tuple{Tuple{+eb, _}, Tuple{np, nm}}}}}:
       (old, ((m, (p, (wm, (wp, Inl{(nm, np)})))), (a, (wa, Inr{told(v, x, t, a, f, (%es : S.Control.is(v, 0, _); hs), (%eb : S.Control.is(v, 3, _); hb), (%es : Gc.Alt({_ == 0 : U32}, S.Control.is(v, 5, 0)); h5), ac)}))))
 
