@@ -11,6 +11,8 @@ import ../may_loose.bend as Ls
 import ../may_answer.bend as An
 import ../may_pages.bend as Pg
 import ../may_arrays.bend as Ar
+import ../may_start.bend as Bo
+import ../may_wide.bend as Wd
 import ./model.bend as M
 
 # Steps that touch only the words of control that they may touch
@@ -108,7 +110,7 @@ def Turn.two(+vs: List<&2, U32>) -> U32:
 
 # the turn from the variables vs on
 def Turn.may(+vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest) -> Bool:
-  Pg.Touches.may(Turn.two(vs), Turn.touches(vs, m)) || (Ar.Touches.may(Turn.two(vs), Turn.touches(vs, m)) || (An.Touches.may(Turn.two(vs), Turn.touches(vs, m)) && Early(vs, r)))
+  Pg.Touches.may(Turn.two(vs), Turn.touches(vs, m)) || (Ar.Touches.may(Turn.two(vs), Turn.touches(vs, m)) || ((An.Touches.may(Turn.two(vs), Turn.touches(vs, m)) && Early(vs, r)) || Bo.Touches.may(Turn.two(vs), Turn.touches(vs, m))))
 
 # the question for pages of the memory: the status 4, with the buffer 1
 def Question.of(s: U32, a: U32) -> Bool:
@@ -178,17 +180,19 @@ def Turn.sees(+vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32) -> Mm.
   Bool.pick(Mm.Buffers, Looks(vs, m) && M.Gives(most), Given(m, Gift(m, Blind(vs, m), r), most), m)
 
 # each turn of theirs
-def touches.or(+ts: T.Touches(), +two: U32, +y: Bool, a: Bool, b: Bool, +e: {Pg.Touches.may(two, ts) == a : Bool}, +f: {Ar.Touches.may(two, ts) == b : Bool}, h: {(a || (b || (An.Touches.may(two, ts) && y))) == True{} : Bool}) -> {Ls.Touches.may(two, ts) == True{} : Bool}:
-  match a b:
-    case True{} _:
-      Pg.loose(ts, two, e)
-    case False{} True{}:
-      Ar.loose(ts, two, f)
-    case False{} False{}:
-      An.loose(ts, two, K.and.l(An.Touches.may(two, ts), y, h))
+def touches.or(+ts: T.Touches(), +two: U32, +y: Bool, a: Bool, b: Bool, c: Bool, +e: {Pg.Touches.may(two, ts) == a : Bool}, +f: {Ar.Touches.may(two, ts) == b : Bool}, +g: {(An.Touches.may(two, ts) && y) == c : Bool}, h: {(a || (b || (c || Bo.Touches.may(two, ts)))) == True{} : Bool}) -> {Wd.Touches.may(two, ts) == True{} : Bool}:
+  match a b c:
+    case True{} _ _:
+      Wd.wide(ts, two, Pg.loose(ts, two, e))
+    case False{} True{} _:
+      Wd.wide(ts, two, Ar.loose(ts, two, f))
+    case False{} False{} True{}:
+      Wd.wide(ts, two, An.loose(ts, two, K.and.l(An.Touches.may(two, ts), y, g)))
+    case False{} False{} False{}:
+      Bo.loose(ts, two, h)
 
-def touches(+vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, h: {Turn.may(vs, m, r) == True{} : Bool}) -> {Ls.Touches.may(Turn.two(vs), Turn.touches(vs, m)) == True{} : Bool}:
-  touches.or(Turn.touches(vs, m), Turn.two(vs), Early(vs, r), Pg.Touches.may(Turn.two(vs), Turn.touches(vs, m)), Ar.Touches.may(Turn.two(vs), Turn.touches(vs, m)), {==}, {==}, h)
+def touches(+vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, h: {Turn.may(vs, m, r) == True{} : Bool}) -> {Wd.Touches.may(Turn.two(vs), Turn.touches(vs, m)) == True{} : Bool}:
+  touches.or(Turn.touches(vs, m), Turn.two(vs), Early(vs, r), Pg.Touches.may(Turn.two(vs), Turn.touches(vs, m)), Ar.Touches.may(Turn.two(vs), Turn.touches(vs, m)), An.Touches.may(Turn.two(vs), Turn.touches(vs, m)) && Early(vs, r), {==}, {==}, {==}, h)
 
 def Turn.if(ok: Bool, c: M.Cfg) -> M.Cfg:
   match ok:

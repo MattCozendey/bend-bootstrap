@@ -65,6 +65,10 @@ import ./layout.bend as La
 import ./may_slots.bend as Ms
 import ../../Machine/proofs/may.bend as My
 import ../../Machine/proofs/may_answer.bend as Am
+import ../../Machine/proofs/may_start.bend as Mst
+import ../../Machine/proofs/may_wide.bend as Mw
+import ../../Machine/proofs/may_loose.bend as Ls
+import ../../Machine/proofs/starts.bend as Be
 import ../../Machine/proofs/answers.bend as An
 import ./host_step.bend as Hs
 import ../../../../Shared/proofs/nums.bend as Nms
@@ -1497,14 +1501,38 @@ def Slot.good(+two: U32, +i: Nat) -> Data:
   K.P2({N.fits(Nms.n31(), i) == True{} : Bool}, K.P2(My.Yes(Am.Puts(two, St.At(i))),
     K.P2({U32.is_lt(St.At(i), 127) == True{} : Bool}, {U32.is_lt(U32.add(St.At(i), 1), 127) == True{} : Bool})))
 
-# the same for a turn that reads no answer: it is not the count of the pages (the register 17)
+# a turn of the start reads what most turns read
+def arg.start(o: O.Mode, +two: U32, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, x: O.Arg(o, two, a, e, pc, fp, m, l, h)) -> Be.operand_Arg(o, two, a, e, pc, fp, m, l, h):
+  match o:
+    case O.Mode.local{}:
+      x
+    case O.Mode.const{}:
+      x
+    case O.Mode.cell{_}:
+      x
+    case O.Mode.reg{}:
+      x
+
+def ins.start(+two: U32, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, h: S.Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Be.step_Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh):
+  (+c, (+a, (+b, (+p, (+q, (f, (g, (x, y)))))))) = h
+  (c, (a, (b, (p, (q, (f, (g, (arg.start(p, two, a, e, pc, fp, m, xl, xh, x), arg.start(q, two, b, e, pc, fp, m, yl, yh, y)))))))))
+
+# a word that most turns may write, a turn of the start may write
+def start.word(+two: U32, +i: U32, h: My.Yes(My.Writes(two, i))) -> My.Yes(Mst.Writes(two, i)):
+  Ls.under(Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Ls.Under(two, i), +g => Mw.no.more(U32.is_eq(1, i), Ls.Among([34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i), Ls.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i), g,
+    +f => Mw.shorter([46, 47, 48, 49, 2, 6, 7, 8, 9, 10], [52, 53], i, Mst.not.next(U32.is_eq(34, i), Ls.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i), f))), h)
+
+def start.puts(+two: U32, +i: U32, +h: My.Yes(My.Puts(two, i))) -> My.Yes(Mst.Puts(two, i)):
+  K.and.i(Mst.Writes(two, i), Mst.Writes(two, U32.add(i, 1)), start.word(two, i, K.and.l(My.Writes(two, i), My.Writes(two, U32.add(i, 1)), h)), start.word(two, U32.add(i, 1), K.and.r(My.Writes(two, i), My.Writes(two, U32.add(i, 1)), h)))
+
+# the same for a turn that reads no answer: it may be the word that says how many lanes wait (the register 18)
 def Slot.free(+two: U32, +i: Nat) -> Data:
-  K.P2({N.fits(Nms.n31(), i) == True{} : Bool}, K.P2(My.Yes(My.Puts(two, St.At(i))),
+  K.P2({N.fits(Nms.n31(), i) == True{} : Bool}, K.P2(My.Yes(Mst.Puts(two, St.At(i))),
     K.P2({U32.is_lt(St.At(i), 127) == True{} : Bool}, {U32.is_lt(U32.add(St.At(i), 1), 127) == True{} : Bool})))
 
 def slot.free.low(+two: U32, +i: Nat, +hi_lo: Li.Le(8n, i), +hi_hi: Li.Le(1n+i, 17n)) -> Slot.free(two, i):
   +hi = Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{17n}}], Li.E.v{0n}, Li.E.k{Nms.n19()}, (hi_hi, Unit{}), {==})
-  (N.fits.le(Nms.n31(), i, Nms.n19(), hi, {==}), (Ms.puts.low(two, i, Ms.loads.first(i, hi_lo, hi_hi), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{17n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}, (hi_hi, Unit{}), {==})),
+  (N.fits.le(Nms.n31(), i, Nms.n19(), hi, {==}), (start.puts(two, St.At(i), Ms.puts.low(two, i, Ms.loads.first(i, hi_lo, hi_hi), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{17n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}, (hi_hi, Unit{}), {==}))),
     (ctl.slot.lt0(i, hi), ctl.slot.lt1(i, hi))))
 
 def slot.good.low(+two: U32, +i: Nat, +hi_lo: Li.Le(8n, i), +hi_hi: Li.Le(i, Nms.n19())) -> Slot.good(two, i):
@@ -1528,11 +1556,11 @@ def boot.reg.const.can(-R: Type, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +m2: M
   +hbl2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.set{}, Cd.Ref.const{lo, hi}, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, m2, pc, kc, Bl.same3.low(ws, m, m2, lw), hbl)
   +y1 = De.Pack(Ma.Op.number(Ma.Op.set{}), 1, 1, 0)
   +y2 = U32.sub(kc, pc)
-  +hins = reg.const.ins(two, U32.from_nat(i), lo, hi, rest, n, m2, pc, kc, fp, hbl2)
-  hturn = D.none(58, two, pc, fp, alt, sp, acc, 0, U32.from_nat(i), Re.Number(n, lo), Re.Hi.of(n, lo, hi), y1, y2, m2,
+  +hins = ins.start(two, m2, pc, fp, 58, 0, U32.from_nat(i), Re.Number(n, lo), Re.Hi.of(n, lo, hi), y1, y2, reg.const.ins(two, U32.from_nat(i), lo, hi, rest, n, m2, pc, kc, fp, hbl2))
+  hturn = Be.does_none(58, two, pc, fp, alt, sp, acc, 0, U32.from_nat(i), Re.Number(n, lo), Re.Hi.of(n, lo, hi), y1, y2, m2,
     False{}, U32.add(pc, 4), fp, alt, sp, acc, U32.from_nat(i), Re.Number(n, lo), Re.Hi.of(n, lo, hi), fp, m3,
-    hins, Ch.set(two, pc, fp, alt, sp, acc, 0, U32.from_nat(i), Re.Number(n, lo), Re.Hi.of(n, lo, hi), y1, y2, m2, m3, hp, gp), ({==}, {==}))
-  +hat3 = Aw.going(Sure.Steps(k1, c, most), left, two, pc, fp, alt, sp, acc, m2, U32.add(pc, 4), fp, alt, sp, acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
+    hins, Be.changes_set(two, pc, fp, alt, sp, acc, 0, U32.from_nat(i), Re.Number(n, lo), Re.Hi.of(n, lo, hi), y1, y2, m2, m3, hp, gp), ({==}, {==}))
+  +hat3 = Aw.going.start(Sure.Steps(k1, c, most), left, two, pc, fp, alt, sp, acc, m2, U32.add(pc, 4), fp, alt, sp, acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, hup, hturn)
   +s3_all = Bf.trans(3, m3, m2, m,
     Bl.same3.put(m2, 0, St.At(i), Re.Number(n, lo), Re.Hi.of(n, lo, hi), m3, hp, {==}), Bl.same3.low(ws, m, m2, lw))
   +hne2 = K.lt.ne(2n, i, K.le.lt(2n, i, Li.le([i], [Li.Two{Li.E.k{6n}, Li.E.v{0n}}], Li.E.k{3n}, Li.E.v{0n}, (hi_lo, Unit{}), {==})))
