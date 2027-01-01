@@ -101,6 +101,24 @@ def Last.rules(+asks: Bool, +new: Bool) -> List<&2, Kn.Rule>:
 def Side(+c: U32, +asks: Bool, +new: Bool) -> Kn.Side:
   Kn.Side{[3, 18], Con{Sub(Nil{}, U32.add(90, c)), List.append(&2, Kn.Rule, Last.rules(asks, new), List.append(&2, Kn.Rule, Lane.rules(), Place.rules()))}, Words()}
 
+# 20 is how many lanes the dispatch before had, 21 how many this one has, in the first code alone. few: this one has less
+def Begin.env(+c: U32, +new: Bool) -> Kn.Env:
+  Kn.Env{Con{Blank(G.J()), Con{Blank(G.T2()), Con{Blank(G.U0()), Con{Kn.Var{G.Vars(), Sym(21)}, Start.vars(U32.shln(1, U32.to_nat(c)))}}}}, Con{Kn.Cell{[1, 2, 6, 4], 82, Sym(20)}, Start.cells(new, c)}}
+
+def Begin.side(+c: U32, +new: Bool, +few: Bool) -> Kn.Side:
+  Kn.Side{[3, 18], Con{Kn.Rule{12, [21], 0, [20], 0, [], Bool.pick(U32, few, 1, 0)}, Con{Sub(Nil{}, U32.add(90, c)), List.append(&2, Kn.Rule, Last.rules(True{}, new), List.append(&2, Kn.Rule, Lane.rules(), Place.rules()))}}, Words()}
+
+# how many boards it looks at
+def Begin.after(+few: Bool) -> Kn.Env:
+  Kn.Env{[Kn.Var{G.J(), Sym(Bool.pick(U32, few, 21, 20))}, Kn.Var{G.T2(), Num(0)}, Kn.Var{G.U0(), Num(0)}], Nil{}}
+
+# the words of the first lane that it reads are not its own
+def Begin.fars() -> List<&2, Kn.Far>:
+  Con{Kn.Far{[1, 2], 128, [1, 2, 6, 4], 83}, Con{Kn.Far{[1], 128, [1, 2, 6, 4], 83}, Fars()}}
+
+def Begin.known(+c: U32, +new: Bool, +few: Bool) -> Bool:
+  Le.Under(Kn.Code.known(G.Group.slice(G.Group.start()), Begin.env(c, new), Begin.fars(), Begin.side(c, new, few)), Begin.after(few))
+
 # A pass
 # ------
 

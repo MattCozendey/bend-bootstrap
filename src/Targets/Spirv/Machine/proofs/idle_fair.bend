@@ -139,6 +139,90 @@ def start.under(k: Nat, asks: Bool, new: Bool, +h: Yes(Nat.is_lt(k, 6n))) -> Yes
     case 6n++p +asks2 +new2:
       K.lt.zero(Yes(Ik.Under(Start(), Ik.Start.env(C(6n+p), new2), Ik.Side(C(6n+p), asks2, new2), Ik.Pass.env(Stage(asks2), Ik.Num(0), []))), p, h)
 
+# and how many boards it is about to look at
+def reads.a(new: Bool, few: Bool) -> Yes(Ik.Begin.known(C(0n), new, few)):
+  match new few:
+    case False{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      {==}
+
+def reads.b(new: Bool, few: Bool) -> Yes(Ik.Begin.known(C(1n), new, few)):
+  match new few:
+    case False{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      {==}
+
+def reads.c(new: Bool, few: Bool) -> Yes(Ik.Begin.known(C(2n), new, few)):
+  match new few:
+    case False{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      {==}
+
+def reads.d(new: Bool, few: Bool) -> Yes(Ik.Begin.known(C(3n), new, few)):
+  match new few:
+    case False{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      {==}
+
+def reads.e(new: Bool, few: Bool) -> Yes(Ik.Begin.known(C(4n), new, few)):
+  match new few:
+    case False{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      {==}
+
+def reads.f(new: Bool, few: Bool) -> Yes(Ik.Begin.known(C(5n), new, few)):
+  match new few:
+    case False{} False{}:
+      {==}
+    case False{} True{}:
+      {==}
+    case True{} False{}:
+      {==}
+    case True{} True{}:
+      {==}
+
+def start.reads(k: Nat, +new: Bool, +few: Bool, +h: Yes(Nat.is_lt(k, 6n))) -> Yes(Ik.Begin.known(C(k), new, few)):
+  match k:
+    case 0n:
+      reads.a(new, few)
+    case 1n:
+      reads.b(new, few)
+    case 2n:
+      reads.c(new, few)
+    case 3n:
+      reads.d(new, few)
+    case 4n:
+      reads.e(new, few)
+    case 5n:
+      reads.f(new, few)
+    case 6n++p:
+      K.lt.zero(Yes(Ik.Begin.known(C(6n+p), new, few)), p, h)
+
 # THE DECISION
 def last.fair(k: Nat, asks: Bool, new: Bool, +h: Yes(Nat.is_lt(k, 6n))) -> Yes(Ik.Fair(Pass(), Ik.Last.env(), Ik.Side(C(k), asks, new), Ik.Zones(C(k)))):
   match k asks new:
