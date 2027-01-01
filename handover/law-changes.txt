@@ -905,3 +905,15 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     old  one turn behind a call leaves a status, and the machine is in the call or at the next one
     new  the same, and with the status 6 the turn of the program that starts at s is stuck in Flow too (Six)
     Why  the end of a dispatch has to say it (X.Asked.by of lanes_x2.bend).
+
+ W20 Loaded of src/Targets/Spirv/Build/proofs/lanes_program.bend (the clause of the state for the program in the buffer 3) (proofs only; the program did not change): MORE IS SAID.
+    old  the buffer 3 has the functions of the program
+    new  the same, and the function Turn.out of the linker is there at its place (Turn.in)
+    Why  Turn.out calls the program and says the status to the host. It is no function of the program, so the state did not say where it is, and nothing followed for the turns behind the last return.
+    Who gives it: the link (turn.at of lanes_loaded.bend). Who uses it: Past.law of lanes_solo_result.bend, and the laws of lanes_done_parts.bend.
+
+ W21 Quits of src/Targets/Spirv/Build/proofs/lanes_quits.bend, where the machine is at the end of a run, in Turns.law, beside J42 (proofs only; the program did not change): MORE IS SAID.
+    old  at the end `ret` the machine is before a return with this status, in no call of the runtime, and the word 0 is 0
+    new  the same, and the frame 0 of the slice is as at the call (N.Ground.frame): the words 64 and 65 say where this return goes
+    Why  Next.law has to follow this return into Turn.out, and nothing said where it goes.
+    Who gives it: Turns.law, which shows it at the next call already (N.Call.at). Not proven yet. Who uses it: Past.law of lanes_solo_result.bend.

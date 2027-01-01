@@ -82,11 +82,11 @@ def ret.of(+pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +two: U32, +u: Mm
   (e, (k, (r, K.some.inj(U32, U32.and(U32.and(k, 255), 127), 69, Equal.trans(Mu(), Some{U32.and(U32.and(k, 255), 127)}, Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, xs, u), Some{69},
     Equal.sym(Mu(), Me.Exp.eval(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), 0, xs, u), Some{U32.and(U32.and(k, 255), 127)}, code.is(xs, u, U32.and(k, 255), head.code(S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, two), u, pc, k, xs, u, (Nil{}, {==}), {==}, r, run))), a)))))
 
-def of.returns(+n: Lr.Nums, +two: Nat, z: S.Cpu, +u: Mm.Buffers, +w: Nt.Wd, h: Gc.And(S.Control.is(u, 0, 0), Qt.Returns(n, two, z, u, w))) -> Ret(z, u):
+def of.returns(+g: N.Prog, +l: Nat, z: S.Cpu, +u: Mm.Buffers, +w: Nt.Wd, +t: Nt.State, h: Qt.Quits(g, l, z, u, Nt.Res.ret{w, t})) -> Ret(z, u):
   match z h:
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{_, Tuple{+xs, Tuple{_, Tuple{_, Tuple{+e, Tuple{+run, Tuple{+a, _}}}}}}}:
-      +vs = S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two))
-      X.given(U32, Me.St, Ret(S.Cpu{pc, fp, alt, sp, acc}, u), Me.Read(u, 3, pc), k => R.Run(Ks.Seq(La.Head.mid(), La.Head.end()), 0, 0, Me.With(U32, vs, Ma.Code(), 0, k), u), Me.St{xs, u}, run, +k => +r => _ => ret.of(pc, fp, alt, sp, acc, Gr.U(two), u, xs, k, e, run, a, r))
+      +vs = S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(N.Prog.two(g)))
+      X.given(U32, Me.St, Ret(S.Cpu{pc, fp, alt, sp, acc}, u), Me.Read(u, 3, pc), k => R.Run(Ks.Seq(La.Head.mid(), La.Head.end()), 0, 0, Me.With(U32, vs, Ma.Code(), 0, k), u), Me.St{xs, u}, run, +k => +r => _ => ret.of(pc, fp, alt, sp, acc, Gr.U(N.Prog.two(g)), u, xs, k, e, run, a, r))
 
 # A turn from there
 # -----------------
@@ -374,10 +374,10 @@ def trap.not(q: Tr.Acts(), -X: Type, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +zh:
       six.open(X, v, r, host.open(v, y, N.Prog.two(g), s))
 
 # LEMMA: from the end of a run the walk q, and then one more turn to the start of a function: there is no such way
-def over(+q: Tr.Acts(), -X: Type, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, r: Nt.Res, e: Qt.Quits(N.Prog.nums(g), N.Prog.two(g), d, v, r), +zh: S.Cpu, +vh: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, h: Ups(q, N.Prog.two(g), d, v, zh, vh), +st: Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}), +en: {N.Enters(g, z2) == True{} : Bool}) -> X:
+def over(+q: Tr.Acts(), -X: Type, +g: N.Prog, +l: Nat, +d: S.Cpu, +v: Mm.Buffers, r: Nt.Res, e: Qt.Quits(g, l, d, v, r), +zh: S.Cpu, +vh: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, h: Ups(q, N.Prog.two(g), d, v, zh, vh), +st: Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}), +en: {N.Enters(g, z2) == True{} : Bool}) -> X:
   match r e:
-    case Nt.Res.ret{+w, _} e:
-      ret.not(q, X, g, d, v, zh, vh, z2, u, of.returns(N.Prog.nums(g), N.Prog.two(g), d, v, w, e), h, st, en)
+    case Nt.Res.ret{+w, +t} e:
+      ret.not(q, X, g, d, v, zh, vh, z2, u, of.returns(g, l, d, v, w, t, e), h, st, en)
     case Nt.Res.trap{} +e:
       trap.not(q, X, g, d, v, zh, vh, z2, u, e, h, st)
     case Nt.Res.wrong{} e:

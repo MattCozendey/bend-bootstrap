@@ -153,9 +153,9 @@ def Kept(+more: Bool, +g: N.Prog, +x: Ss.Fix, +c: Ss.Call, +y: S.Cpu, +w: Mm.Buf
   Gc.And(St.Ends(more, w), Gc.And(N.Rests(g, y, w), Hp.Ex(Nt.Res, r => Gc.Alt({more == True{} : Bool}, Gc.And(Rl.Why.end(x, c, r), Gc.Alt(S.Control.is(w, 0, 0), {r == Nt.Res.trap{} : Nt.Res}))))))
 
 def rest.end(r: Nt.Res, +more: Bool, +g: N.Prog, +x: Ss.Fix, +c: Ss.Call, +i: U32, +vs: Vs(), +z: S.Cpu, +v: Mm.Buffers, +y: S.Cpu, +w: Mm.Buffers, +q: Ck.Rule, +last: Bool, +rn: B.Runs(vs, N.Prog.two(g), z, i), +z0: S.Control.is(v, 0, 0), m: Lg.Makes(vs, v, y, w), says: Sy.Step.says(Tr.Act.turn{}, False{}, more, last, q, N.Prog.two(g), z, v, y, w), ab: N.Above(z),
-  en: {N.Enters(g, y) == False{} : Bool}, wy: Rl.Why.end(x, c, r), s: Qt.Quits(N.Prog.nums(g), N.Prog.two(g), y, w, r)) -> Kept(more, g, x, c, y, w):
+  en: {N.Enters(g, y) == False{} : Bool}, wy: Rl.Why.end(x, c, r), s: Qt.Quits(g, 0n, y, w, r)) -> Kept(more, g, x, c, y, w):
   match r wy s:
-    case Nt.Res.ret{+k, +t} wy Tuple{+a, b}:
+    case Nt.Res.ret{+k, +t} wy Tuple{Tuple{+a, _}, b}:
       (Inr{(0, (a, Inl{{==}}))}, ((en, Inl{above.one(N.Prog.nums(g), N.Prog.two(g), y, w, k, b)}), (Nt.Res.ret{k, t}, Inr{(wy, Inl{a})})))
     case Nt.Res.trap{} wy +a:
       (Inr{(6, (a, Inr{Inr{Inr{{==}}}}))}, ((en, Inl{above(N.Prog.two(g), i, vs, z, v, y, w, q, more, last, rn, z0, m, says, ab, nope.six(w, a))}), (Nt.Res.trap{}, Inr{(wy, Inr{{==}})})))
