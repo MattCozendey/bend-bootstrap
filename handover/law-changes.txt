@@ -695,7 +695,7 @@ X10 (program and proofs, no frozen law text named here)
   Asks of Machine/proofs/wait.bend loses the word 3: the two runs agree on it after each dispatch.
 T8 Sy.Step.says (lanes_says.bend), what a way says of a turn with cells (Tr.Act.bulk): MORE IS SAID. Before it said nothing of it.
     Why  The real buffers are not those of the way: the end and the start of a dispatch write some words of control and the spare word of the memory. Done.law must show that a turn with cells goes the same way on both, so it must know what such a turn touches.
-    What Step.cells: the machine is at the instruction of Rt.scan, Rt.slide or the copy of a closure (1, 2 or 3), and its frame is in the slice. From this ./lanes_bulk_touches.bend says what the turn touches. Ways.law has to prove it (open).
+    What Step.cells: the machine is at the instruction 189 for the work of one of the three functions 1, 2 and 3 (Bo.Code), and its frame is in the slice. From this ./lanes_bulk_touches.bend says what the turn touches. Ways.law has to prove it (open).
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
