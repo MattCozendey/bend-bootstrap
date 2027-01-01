@@ -80,23 +80,16 @@ def memory(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: Mm.Buffers, +e: {Mm.Bu
     case Inr{Tuple{+n, Tuple{+s, Tuple{+z, +w}}}}:
       Inr{(n, (Equal.trans(Maybe<&2, U32>, W.Size(v, 1), W.Size(u, 1), Some{n}, size(v, u, 1, e), s), (sized(v, u, x, 1, e, z), memory.words(U32.to_nat(n), two, v, u, x, e, eb, w))))}
 
-def grown(+v: Mm.Buffers, +u: Mm.Buffers, +x: Mm.Buffers, +b: U32, +e: {Mm.Buffers.at(v, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}, h: B.Grown(u, x, b)) -> B.Grown(v, x, b):
-  match h:
-    case Inl{+f}:
-      Inl{Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, b), Mm.Buffers.at(u, b), Mm.Buffers.at(x, b), e, f)}
-    case Inr{Tuple{+z, Tuple{+n, Tuple{+s, +w}}}}:
-      Inr{(Equal.trans(Maybe<&2, U32>, W.Size(x, b), W.Size(u, b), W.Size(v, b), z, Equal.sym(Maybe<&2, U32>, W.Size(v, b), W.Size(u, b), size(v, u, b, e))), (n, (Equal.trans(Maybe<&2, U32>, W.Size(v, b), W.Size(u, b), Some{n}, size(v, u, b, e), s), Hh.same.words(U32.to_nat(n), v, u, x, b, e, w))))}
-
 def low.mid(+two: Nat) -> {Nat.is_lt(15n, Nat.sub(Sl.Slice.links(two), 39n)) == True{} : Bool}:
   {==}
 
 # LEMMA. The first lane does not ask for itself in v
 def near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: Mm.Buffers, +sh: B.Short.is(two, v, False{}), a: Step(keep, two, v, u), n: B.Near(keep, two, u, x)) -> B.Near(keep, two, v, x):
   match a n:
-    case Tuple{+a0, Tuple{+ak, Tuple{Tuple{+a1, Tuple{+a2, +a3}}, Tuple{Tuple{+a4, +a5}, Tuple{Tuple{+a6, +am}, Tuple{+m1, Tuple{+m2, +m3}}}}}}} Tuple{+n0, Tuple{+nk, Tuple{Tuple{+n1, Tuple{+n2, +n3}}, Tuple{Tuple{+n4, +n5}, Tuple{+n6, Tuple{+g1, Tuple{+g2, +g3}}}}}}}:
+    case Tuple{+a0, Tuple{+ak, Tuple{Tuple{+a1, Tuple{+a2, +a3}}, Tuple{Tuple{+a4, +a5}, Tuple{Tuple{+a6, +am}, Tuple{+m1, Tuple{+m2, +m3}}}}}}} Tuple{+n0, Tuple{+nk, Tuple{Tuple{+n1, Tuple{+n2, +n3}}, Tuple{Tuple{+n4, +n5}, Tuple{Tuple{+n6, +nm}, Tuple{+g1, Tuple{+g2, +g3}}}}}}}:
       +o = Sl.Slice.links(two)
       (Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, 0), Me.Read(u, 0, 0), Me.Read(x, 0, 0), a0, n0), (Hh.low.back(keep, v, u, x, size(v, u, 1, m1), ak, nk), ((Hh.both.trans(18n, v, u, x, 16n, a1, n1), (Hh.both.trans(3n, v, u, x, 35n, a2, n2), Hh.both.trans(Nat.sub(o, 39n), v, u, x, 39n, a3, n3))),
-        ((Hh.count.back(B.Told.all(two, u), B.Told.all(two, v), v, u, x, a4, size(v, u, 1, m1), _ => Inl{sh}, n4), pages(v, u, x, 38, 2, a5, n5)), (Hh.both.trans(4n, v, u, x, Nat.add(o, 96n), a6, n6), (memory(two, v, u, x, m1, (Hh.both.at(Nat.sub(o, 39n), 15n, v, 0, 39n, u, low.mid(two), a3), am), g1), (grown(v, u, x, 2, m2, g2), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), Mm.Buffers.at(x, 3), m3, g3))))))))
+        ((Hh.count.back(B.Told.all(two, u), B.Told.all(two, v), v, u, x, a4, size(v, u, 1, m1), _ => Inl{sh}, n4), pages(v, u, x, 38, 2, a5, n5)), ((Hh.both.trans(4n, v, u, x, Nat.add(o, 96n), a6, n6), Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), S.Link(u, two, G.At.mode()), S.Link(x, two, G.At.mode()), am, nm)), (memory(two, v, u, x, m1, (Hh.both.at(Nat.sub(o, 39n), 15n, v, 0, 39n, u, low.mid(two), a3), am), g1), (Hh.arrays.back(v, u, x, m2, g2), Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), Mm.Buffers.at(x, 3), m3, g3))))))))
 
 # LEMMA. The Road goes on after such a step
 def road(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +sh: B.Short.is(N.Prog.two(g), v, False{}), +a: Step(keep, N.Prog.two(g), v, u), h: B.Road(k, d, g, fx, s, keep, o, xs, z, v)) -> B.Road(k, d, g, fx, s, keep, o, xs, z, u):

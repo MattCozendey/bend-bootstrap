@@ -74,8 +74,8 @@ def bulk.code(q: Bool, +f: Nt.Fn, +n: Re.Nums, +m: Mm.Buffers, +at: U32, +ws: Li
   h: De.Code(De.Link.words(Ly.Body.ws(Bool.pick(Cd.Body, q, Cd.Body{f, top, len, ws}, Bg.Bulk.body(Bg.Bulk.number(f), Cd.Body{f, top, len, ws}))), n, Nil{}), m, at)) -> Ly.Codes(f, n, m, at, ws):
   match q s:
     case True{} _: Inl{h}
-    case False{} Tuple{+i, Tuple{l, ek}}:
-      Inr{Inr{(i, (l, ((%Equal.sym(Bool, U32.is_eq(Bg.Bulk.number(f), 0), False{}, e) : {Bool.not(_) == True{} : Bool}; {==}),
+    case False{} Tuple{+i, Tuple{l, +ek}}:
+      Inr{Inr{(i, ((l, ek), ((%Equal.sym(Bool, U32.is_eq(Bg.Bulk.number(f), 0), False{}, e) : {Bool.not(_) == True{} : Bool}; {==}),
         (%ek : De.Code(De.Link.words(Bg.Bulk.words(_, ws), n, Nil{}), m, at); h))))}}
 
 def left.code(q: Bool, +f: Nt.Fn, +n: Re.Nums, +m: Mm.Buffers, +at: U32, +ws: List<&2, Cd.Word32>, +top: Nat, +len: U32, +d: {Ly.Fn.is_def(f) == True{} : Bool},
