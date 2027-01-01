@@ -20,6 +20,7 @@ import ./lanes_boots.bend as Bo
 import ./lanes_grown.bend as Gw
 import ./lanes_lane.bend as L
 import ./lanes_lane_call.bend as Lc
+import ./lanes_lane_named.bend as Ln
 import ./lanes_main.bend as M
 import ./lanes_next_call.bend as Nc
 import ./lanes_now.bend as N
@@ -100,10 +101,9 @@ def went(l: Nat, li: Bool, +g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U3
 # The state
 # ---------
 
-def Open(+h: L.Here, +u: Mm.Buffers, +z: Me.St) -> Type:
-  Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(L.Here.t(h), b) & Gw.Grown(L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), b, We.Left(L.Here.most(h), i), u) &
-    Gc.And(Lc.Opens(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, u, z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), u),
-    Gc.And(Bo.Sizes(L.Here.bs(h), u), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(True{}, L.Here.l(h), i)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), We.Seen(L.Here.two(h), b, u), We.Left(L.Here.most(h), i), u)))))>>
+# cs, b, i: the cells, the tasks and the way of the lane. u: what the lane saves
+def Open(+h: L.Here, +u: Mm.Buffers, +z: Me.St, +cs: S.Cells, +b: S.All, +i: N.Far) -> Type:
+  N.Means(L.Here.t(h), b) & Ln.Called.grown(h, b, i, Me.St{Nil{}, u}) & Ln.Called.open(h, z, cs, b, i, Me.St{Nil{}, u})
 
 def once(t: N.Turn, b: S.All, m: N.Means(t, b)) -> S.All.once(b) & N.Means(t, b):
   match t b m:
@@ -124,17 +124,17 @@ def H(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +wd: Nat, +d: M.Di
 
 def on.of(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +li: Bool, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far,
   fi: Fine(N.Turn{g, x, s, r0, e, wd}, w0), kf: same.key(y, z), wr: Op.Writes(g, l, li, u, w), +k: Op.Write(g, l, cs, li, u, w), +k1: Le.Wrote(g, l, cs, li, u, w), +wa: Was(l, li, N.Prog.two(g), u), +mo: Ms.Many(l, N.Prog.two(g), u), me: S.All.once(b) & N.Means(N.Turn{g, x, s, r0, e, wd}, b),
-  gr: Gw.Grown(N.Turn{g, x, s, r0, e, wd}, l, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u), op: Lc.Opens(Some{i}, N.Turn{g, x, s, r0, e, wd}, l, w0, b, u, y), ft: M.Fits(d, N.Prog.two(g), wd, u), sz: Bo.Sizes(bs, u), nr: Gc.And(We.Near(most, i), L.Walked(True{}, l, i)),
-  we: L.Went.now(True{}, N.Turn{g, x, s, r0, e, wd}, l, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), We.Seen(N.Prog.two(g), b, u), We.Left(most, i), u)) -> Open(H(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs), w, z):
+  gr: Gw.Grown(N.Turn{g, x, s, r0, e, wd}, l, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u), op: Ln.Opens.at(i, N.Turn{g, x, s, r0, e, wd}, l, w0, cs, b, u, y), ft: M.Fits(d, N.Prog.two(g), wd, u), sz: Bo.Sizes(bs, u), nr: Gc.And(We.Near(most, i), L.Walked(True{}, l, i)),
+  we: L.Went.now(True{}, N.Turn{g, x, s, r0, e, wd}, l, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), We.Seen(N.Prog.two(g), b, u), We.Left(most, i), u)) -> Open(H(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs), w, z, cs, b, i):
   match fi me:
     case Tuple{hw, Tuple{h0, hr}} Tuple{+o, m}:
-      (b, (i, (m, (grown(l, li, g, x, s, r0, e, wd, cs, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u, w, k, wa, gr),
-        (Op.opens(i, g, x, s, r0, e, wd, l, w0, b, li, u, w, y, z, hw, h0, hr, kf, wr, mo, op), (Sm.fits(d, g, wd, l, cs, li, u, w, k, k1, ft), (Nc.sizes(bs, u, w, sz, Sm.sizes(g, l, cs, li, u, w, k1)),
-          (nr, went(l, li, g, x, s, r0, e, wd, cs, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u, w, o, k, wa, we)))))))))
+      (m, (grown(l, li, g, x, s, r0, e, wd, cs, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u, w, k, wa, gr),
+        (Op.opens.at(i, g, x, s, r0, e, wd, l, w0, b, cs, li, u, w, y, z, hw, h0, hr, kf, wr, mo, op), (Sm.fits(d, g, wd, l, cs, li, u, w, k, k1, ft), (Nc.sizes(bs, u, w, sz, Sm.sizes(g, l, cs, li, u, w, k1)),
+          (nr, went(l, li, g, x, s, r0, e, wd, cs, We.Seen(N.Prog.two(g), a, N.Now(l, N.Prog.two(g), bs)), We.Left(most, j), N.Now(l, N.Prog.two(g), bs), b, We.Left(most, i), u, w, o, k, wa, we)))))))
 
 # LEMMA
-def on(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +li: Bool, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St,
-  fi: Fine(N.Turn{g, x, s, r0, e, wd}, w0), kf: same.key(y, z), wr: Op.Writes(g, l, li, u, w), +k: Op.Write(g, l, cs, li, u, w), +wa: Was(l, li, N.Prog.two(g), u), +mo: Ms.Many(l, N.Prog.two(g), u), o: Open(H(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs), u, y)) -> Open(H(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs), w, z):
+def on(+g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +wd: Nat, +d: M.Disp, +l: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +bs: Mm.Buffers, +li: Bool, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far,
+  fi: Fine(N.Turn{g, x, s, r0, e, wd}, w0), kf: same.key(y, z), wr: Op.Writes(g, l, li, u, w), +k: Op.Write(g, l, cs, li, u, w), +wa: Was(l, li, N.Prog.two(g), u), +mo: Ms.Many(l, N.Prog.two(g), u), o: Open(H(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs), u, y, cs, b, i)) -> Open(H(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs), w, z, cs, b, i):
   match o:
-    case Tuple{+b, Tuple{+i, Tuple{me, Tuple{gr, Tuple{op, Tuple{ft, Tuple{sz, Tuple{nr, we}}}}}}}}:
+    case Tuple{me, Tuple{gr, Tuple{op, Tuple{ft, Tuple{sz, Tuple{nr, we}}}}}}:
       on.of(g, x, s, r0, e, wd, d, l, w0, most, a, j, bs, li, cs, u, w, y, z, b, i, fi, kf, wr, k, Sm.prior(Le.Wrote(g, l, cs, li, u, w), Tt.Moved(N.Prog.two(g), l, u, w), k), wa, mo, once(N.Turn{g, x, s, r0, e, wd}, b, me), gr, op, ft, sz, nr, we)
