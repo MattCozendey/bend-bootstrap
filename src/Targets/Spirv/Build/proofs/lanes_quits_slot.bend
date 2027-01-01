@@ -86,11 +86,11 @@ def piece(+g: N.Prog, +n0: U32, +j: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.
   +sp: Ap.Of(ss, 1n+j, s), +kp: Jl.Kept(s, Ro2.Grown(s, e, nx)), +vw: Qi.Views(1n+j, N.Prog.two(g), ks, u, w, v, y), +ro: N.Room.rests(N.Prog.nums(g), Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 1n+j, s, e, nx), y, Ro2.Grown(s, e, nx)), h: N.Piece.now(g, n0, j, S.Cells{m, shown, notes, ss}, u, v, p, k, c, busy)) ->
   N.Piece.now(g, n0, j, Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 1n+j, s, e, nx), w, y, p, k, c, False{}):
   match h:
-    case Inl{Tuple{a, Tuple{+t, Tuple{+d, Tuple{f, Tuple{Tuple{o, o1}, _}}}}}}:
+    case Inl{Tuple{Tuple{a, lk}, Tuple{+t, Tuple{+d, Tuple{f, Tuple{Tuple{o, o1}, _}}}}}}:
       +q = {Jl.some.eq(s, t, S.Spaces.of(ss, 1n+j), sp, d) : {t == s : S.Space}}
       +s2 = Ro2.Grown(s, e, nx)
       +y0 = N.Prog.layout(g)
-      Inl{(Qi.links(1n+j, N.Prog.two(g), ks, u, w, v, y, G.At.made(), U32.inc(n0), {==}, {==}, {==}, vw, a), (s2, (Ns2.put.of(ss, 1n+j, s2, K.eq.refl(1n+j)),
+      Inl{((Qi.links(1n+j, N.Prog.two(g), ks, u, w, v, y, G.At.made(), U32.inc(n0), {==}, {==}, {==}, vw, a), lk), (s2, (Ns2.put.of(ss, 1n+j, s2, K.eq.refl(1n+j)),
         ((%Equal.sym(H.Spots(), S.Space.spans(y0, s2), S.Space.spans(y0, s), Jl.spans(y0, s, s2, kp)) : N.Piece.has(N.Piece.spot(j, p, c), _, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), Jl.kept.last(s, s2, kp)) : N.Piece.has(N.Piece.spot(j, p, c), S.Space.spans(y0, s), _); (%q : N.Piece.has(N.Piece.spot(j, p, c), S.Space.spans(y0, _), N.Space.last(_)); f))),
           (((%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), Jl.olds(s, s2, Jl.kept.same(s, s2, kp))) : S.Control.is(y, G.Reg.old(), S.Bytes(_)); (%q : S.Control.is(y, G.Reg.old(), S.Bytes(N.Space.old(_))); Qi.zero(1n+j, N.Prog.two(g), ks, u, w, v, y, 42n, (Inr{{==}}, {==}), S.Bytes(N.Space.old(t)), vw, o))),
             (%Equal.sym(Nat, N.Space.old(s2), N.Space.old(s), Jl.olds(s, s2, Jl.kept.same(s, s2, kp))) : Gc.Le(1n+_, N.Space.last(s2)); (%Equal.sym(Nat, N.Space.last(s2), N.Space.last(s), Jl.kept.last(s, s2, kp)) : Gc.Le(1n+N.Space.old(s), _); (%q : Gc.Le(1n+N.Space.old(_), N.Space.last(_)); o1)))), Inr{ro})))))}
