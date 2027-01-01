@@ -125,17 +125,21 @@ def less.zero(+two: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +es: {W
 
 # The counts of the pages
 # -----------------------
+def Two(+m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.Alt(F.Word.same(m, v, 38), Gc.Alt(Hp.Ex(U32, x => Gc.And(F.Pages(v, 2, x), S.Control.is(v, 38, x))), F.Untold(m, 38)))
 
-def two.move(+m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +s: F.Size.same(v, w, 2), +e: F.Word.same(v, w, 38), h: Gc.Alt(F.Word.same(m, v, 38), Hp.Ex(U32, x => Gc.And(F.Pages(v, 2, x), S.Control.is(v, 38, x))))) -> Gc.Alt(F.Word.same(m, w, 38), Hp.Ex(U32, x => Gc.And(F.Pages(w, 2, x), S.Control.is(w, 38, x)))):
+def two.move(+m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +s: F.Size.same(v, w, 2), +e: F.Word.same(v, w, 38), h: Two(m, v)) -> Two(m, w):
   match h:
     case Inl{a}:
       Inl{Equal.trans(Mu(), Me.Read(w, 0, 38), Me.Read(v, 0, 38), Me.Read(m, 0, 38), e, a)}
-    case Inr{Tuple{+x, Tuple{a, b}}}:
-      Inr{(x, (pages.move(v, w, 2, x, a, s), Equal.trans(Mu(), Me.Read(w, 0, 38), Me.Read(v, 0, 38), Some{x}, e, b)))}
+    case Inr{Inl{Tuple{+x, Tuple{a, b}}}}:
+      Inr{Inl{(x, (pages.move(v, w, 2, x, a, s), Equal.trans(Mu(), Me.Read(w, 0, 38), Me.Read(v, 0, 38), Some{x}, e, b)))}}
+    case Inr{Inr{a}}:
+      Inr{Inr{a}}
 
 # what the word 34 may be
 def Thirty(+m: Mm.Buffers, +v: Mm.Buffers, +p: U32, +q: U32) -> Data:
-  Gc.Alt(F.Word.same(m, v, 34), Gc.Alt(F.Wants(v), Hp.Ex(U32, z => Gc.And(S.Control.is(v, 34, z), Gc.And({U32.is_le(p, z) == True{} : Bool}, {U32.is_le(z, q) == True{} : Bool})))))
+  Gc.Alt(F.Word.same(m, v, 34), Gc.Alt(F.Wants(v), Gc.Alt(Hp.Ex(U32, z => Gc.And(S.Control.is(v, 34, z), Gc.And({U32.is_le(p, z) == True{} : Bool}, {U32.is_le(z, q) == True{} : Bool}))), F.Untold(m, 34))))
 
 def le.same(+p: U32) -> Yes(U32.is_le(p, p)):
   Lh.le.of.nat(p, p, K.le.refl(U32.to_nat(p)))
@@ -146,26 +150,180 @@ def thirty.as(+m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +p: U32, +q: U32, 
       Inl{Equal.trans(Mu(), Me.Read(w, 0, 34), Me.Read(v, 0, 34), Me.Read(m, 0, 34), e, a)}
     case Inr{Inl{a}}:
       Empty.absurd(Thirty(m, w, p, q), nw(a))
-    case Inr{Inr{Tuple{+z, Tuple{a, b}}}}:
-      Inr{Inr{(z, (Equal.trans(Mu(), Me.Read(w, 0, 34), Me.Read(v, 0, 34), Some{z}, e, a), b))}}
+    case Inr{Inr{Inl{Tuple{+z, Tuple{a, b}}}}}:
+      Inr{Inr{Inl{(z, (Equal.trans(Mu(), Me.Read(w, 0, 34), Me.Read(v, 0, 34), Some{z}, e, a), b))}}}
+    case Inr{Inr{Inr{a}}}:
+      Inr{Inr{Inr{a}}}
 
 def thirty.now(+m: Mm.Buffers, +w: Mm.Buffers, +p: U32, +q: U32, +l: Yes(U32.is_le(p, q)), a: S.Control.is(w, 34, q)) -> Thirty(m, w, p, q):
-  Inr{Inr{(q, (a, (l, le.same(q))))}}
+  Inr{Inr{Inl{(q, (a, (l, le.same(q))))}}}
+
+# how the memory of the lane got longer
+def Grew(+v: Mm.Buffers, +w: Mm.Buffers, +most: U32, +a: U32, +b: U32) -> Data:
+  Gc.Alt(Gc.And({a == b : U32}, Gc.Alt(F.Word.same(v, w, 34), S.Control.is(w, 34, b))), Gc.And(Gc.Alt(S.Control.is(w, 34, b), Gc.And(F.Wants(v), F.Word.same(v, w, 34))), Gc.And({U32.is_le(a, b) == True{} : Bool}, {U32.is_le(b, Md.Cap(most)) == True{} : Bool})))
+
+def One(+m: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Hp.Ex(U32, a => Hp.Ex(U32, b => Gc.And({U32.is_le(a, b) == True{} : Bool}, Gc.And(Gc.And(F.Pages(m, 1, a), F.Pages(w, 1, b)), Thirty(m, w, a, b)))))
+
+def grew(+m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +most: U32, +p: U32, +q: U32, +b: U32, nw: F.Wants(v) -> Empty, +l: Yes(U32.is_le(p, q)), pm: F.Pages(m, 1, p), +pb: F.Pages(w, 1, b), t: Thirty(m, v, p, q), h: Grew(v, w, most, q, b)) -> One(m, w):
+  match h:
+    case Inl{Tuple{+f, Inl{c}}}:
+      (p, (q, (l, ((pm, (%Equal.sym(U32, q, b, f) : F.Pages(w, 1, _); pb)), thirty.as(m, v, w, p, q, nw, c, t)))))
+    case Inl{Tuple{+f, Inr{c}}}:
+      (p, (q, (l, ((pm, (%Equal.sym(U32, q, b, f) : F.Pages(w, 1, _); pb)), thirty.now(m, w, p, q, l, (%Equal.sym(U32, q, b, f) : S.Control.is(w, 34, _); c))))))
+    case Inr{Tuple{Inl{c}, Tuple{+d, _}}}:
+      +k = {Lh.le.both(p, q, b, l, d) : Yes(U32.is_le(p, b))}
+      (p, (b, (k, ((pm, pb), thirty.now(m, w, p, b, k, c)))))
+    case Inr{Tuple{Inr{Tuple{c, _}}, _}}:
+      Empty.absurd(One(m, w), nw(c))
 
 # the pages of the lane are more now, or as many. p: those of the model
 def one.move(+m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +most: U32, +p: U32, +q: U32, nw: F.Wants(v) -> Empty, +l: Yes(U32.is_le(p, q)), pm: F.Pages(m, 1, p), +pv: F.Pages(v, 1, q), t: Thirty(m, v, p, q),
-  h: Hp.Ex(U32, a => Hp.Ex(U32, b => Gc.And(Gc.And(F.Pages(v, 1, a), F.Pages(w, 1, b)), Gc.Alt(Gc.And({a == b : U32}, Gc.Alt(F.Word.same(v, w, 34), S.Control.is(w, 34, b))), Gc.And(S.Control.is(w, 34, b), Gc.And({U32.is_le(a, b) == True{} : Bool}, {U32.is_le(b, Md.Cap(most)) == True{} : Bool}))))))) ->
-  Hp.Ex(U32, a => Hp.Ex(U32, b => Gc.And({U32.is_le(a, b) == True{} : Bool}, Gc.And(Gc.And(F.Pages(m, 1, a), F.Pages(w, 1, b)), Thirty(m, w, a, b))))):
+  h: Hp.Ex(U32, a => Hp.Ex(U32, b => Gc.And(Gc.And(F.Pages(v, 1, a), F.Pages(w, 1, b)), Grew(v, w, most, a, b))))) -> One(m, w):
   (+a, h1) = h
   (+b, h2) = h1
   (h3, h4) = h2
   (pa, pb) = h3
-  +e = {pages.same(v, 1, q, a, pv, pa) : {q == a : U32}}
-  match h4:
-    case Inl{Tuple{+f, Inl{c}}}:
-      (p, (q, (l, ((pm, (%Equal.sym(U32, q, b, Equal.trans(U32, q, a, b, e, f)) : F.Pages(w, 1, _); pb)), thirty.as(m, v, w, p, q, nw, c, t)))))
-    case Inl{Tuple{+f, Inr{c}}}:
-      (p, (q, (l, ((pm, (%Equal.sym(U32, q, b, Equal.trans(U32, q, a, b, e, f)) : F.Pages(w, 1, _); pb)), thirty.now(m, w, p, q, l, (%Equal.sym(U32, q, b, Equal.trans(U32, q, a, b, e, f)) : S.Control.is(w, 34, _); c))))))
-    case Inr{Tuple{c, Tuple{+d, _}}}:
-      +k = {Lh.le.both(p, q, b, l, (%Equal.sym(U32, q, a, e) : Yes(U32.is_le(_, b)); d)) : Yes(U32.is_le(p, b))}
-      (p, (b, (k, ((pm, pb), thirty.now(m, w, p, b, k, c)))))
+  grew(m, v, w, most, p, q, b, nw, l, pm, pb, t, (%Equal.sym(U32, q, a, pages.same(v, 1, q, a, pv, pa)) : Grew(v, w, most, _, b); h4))
+
+def one.of(+m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +most: U32, nw: F.Wants(v) -> Empty, o: One(m, v), h: Hp.Ex(U32, a => Hp.Ex(U32, b => Gc.And(Gc.And(F.Pages(v, 1, a), F.Pages(w, 1, b)), Grew(v, w, most, a, b))))) -> One(m, w):
+  (+p, o1) = o
+  (+q, o2) = o1
+  (+l, o3) = o2
+  (o4, t) = o3
+  (pm, pv) = o4
+  one.move(m, v, w, most, p, q, nw, l, pm, pv, t, h)
+
+# the machine asked nothing
+def not.four(-G: Type, +v: Mm.Buffers, +z: S.Control.is(v, 0, 0), h: S.Control.is(v, 0, 4)) -> G:
+  K.ft(G, Equal.cong(Mu(), Bool, x => U32.is_eq(Maybe.default(&2, U32, x, 0), 0), Some{0}, Some{4}, Equal.trans(Mu(), Some{0}, Me.Read(v, 0, 0), Some{4}, Equal.sym(Mu(), Me.Read(v, 0, 0), Some{0}, z), h)))
+
+def no.wants(+v: Mm.Buffers, +z: S.Control.is(v, 0, 0), h: F.Wants(v)) -> Empty:
+  (a, _) = h
+  not.four(Empty, v, z, a)
+
+def arrays.same(+v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), h: Gc.Alt(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 2)), Gc.And(F.Size.same(v, w, 2), F.Word.same(v, w, 38)))) -> K.P2(F.Size.same(v, w, 2), F.Word.same(v, w, 38)):
+  match h:
+    case Inl{Tuple{a, _}}:
+      not.four(K.P2(F.Size.same(v, w, 2), F.Word.same(v, w, 38)), v, z, a)
+    case Inr{Tuple{a, b}}:
+      (a, b)
+
+def arrays.move(+m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +e: F.Size.same(m, v, 2), +t: Two(m, v), h: K.P2(F.Size.same(v, w, 2), F.Word.same(v, w, 38))) -> Gc.And(F.Size.same(m, w, 2), Two(m, w)):
+  (+a, +b) = h
+  (Equal.trans(Mu(), W.Size(w, 2), W.Size(v, 2), W.Size(m, 2), a, e), two.move(m, v, w, a, b, t))
+
+def word.move(+m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, a: F.Word.same(m, v, i), b: F.Word.same(v, w, i)) -> F.Word.same(m, w, i):
+  Equal.trans(Mu(), Me.Read(w, 0, i), Me.Read(v, 0, i), Me.Read(m, 0, i), b, a)
+
+def pages.like(host: Bool, +most: U32, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), p: F.Pages.like(host, m, v), a: F.Answers(host, most, v, w)) -> F.Pages.like(host, m, w):
+  match host p a:
+    case True{} Tuple{Tuple{e, t}, o} Tuple{_, Tuple{x, y}}:
+      (arrays.move(m, v, w, e, t, arrays.same(v, w, z, x)), one.of(m, v, w, most, no.wants(v, z), o, y))
+    case False{} Tuple{e, t} Tuple{_, Tuple{x, y}}:
+      (word.move(m, v, w, 34, e, x), word.move(m, v, w, 38, t, y))
+
+# Control
+# -------
+def keep.all(k: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +a: Bool, +b: Bool, +c: Bool, +d: Bool) -> Sa.All(~Lw.Four, ~Lw.Keep, Lw.Four{m, v, m, w, a, b, c, d}, k):
+  match k:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      (Inr{{==}}, keep.all(p, m, v, w, a, b, c, d))
+
+def olds(k: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +z: Mm.Buffers, +w: Mm.Buffers, +a: Bool, +b: Bool, +c: Bool, +d: Bool, h: Sa.All(~L.Pt, ~L.Wd, L.Pt{m, v, a, b}, k)) -> Sa.All(~Lw.Four, ~Lw.Old, Lw.Four{m, v, z, w, a, b, c, d}, k):
+  match k:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      (x, y) = h
+      (x, olds(p, m, v, z, w, a, b, c, d, y))
+
+def news(k: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +z: Mm.Buffers, +w: Mm.Buffers, +a: Bool, +b: Bool, +c: Bool, +d: Bool, h: Sa.All(~Lw.Four, ~Lw.New, Lw.Four{m, v, z, w, a, b, c, d}, k)) -> Sa.All(~L.Pt, ~L.Wd, L.Pt{z, w, c, d}, k):
+  match k:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      (x, y) = h
+      (x, news(p, m, v, z, w, a, b, c, d, y))
+
+# the word i, of which the program reads the answer
+def held(+f: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, e: {f == False{} : Bool}, h: Sa.Alt(Yes(f), Sa.Is(m, v, 0, i)), g: {Me.Read(v, 0, i) == Me.Read(w, 0, i) : Mu()}) -> Sa.Is(m, w, 0, i):
+  Equal.trans(Mu(), Me.Read(m, 0, i), Me.Read(v, 0, i), Me.Read(w, 0, i), L.word.fixed(f, m, v, i, e, h), g)
+
+def answer(waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +o4: L.Wd(L.Pt{m, v, False{}, waits}, 4), +o5: L.Wd(L.Pt{m, v, False{}, waits}, 5), u: N.Unread(waits, v, w)) -> K.P2(L.Wd(L.Pt{m, w, False{}, waits}, 4), L.Wd(L.Pt{m, w, False{}, waits}, 5)):
+  match waits o4 o5 u:
+    case False{} _ _ _:
+      (Inl{{==}}, Inl{{==}})
+    case True{} x4 x5 Inl{e}:
+      K.ft(K.P2(L.Wd(L.Pt{m, w, False{}, True{}}, 4), L.Wd(L.Pt{m, w, False{}, True{}}, 5)), e)
+    case True{} x4 x5 Inr{Tuple{a, Tuple{b, _}}}:
+      (Inr{held(False{}, m, v, w, 4, {==}, x4, b)}, Inr{held(False{}, m, v, w, 5, {==}, x5, a)})
+
+def talks(+waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +o0: L.Wd(L.Pt{m, v, False{}, waits}, 0), +z: S.Control.is(v, 0, 0), +y: S.Control.is(w, 0, 0), a: K.P2(L.Wd(L.Pt{m, w, False{}, waits}, 4), L.Wd(L.Pt{m, w, False{}, waits}, 5))) -> Lw.Talks(Lw.Four{m, v, m, w, False{}, waits, False{}, waits}):
+  (Inr{held(False{}, m, v, w, 0, {==}, o0, Equal.trans(Mu(), Me.Read(v, 0, 0), Some{0}, Me.Read(w, 0, 0), z, Equal.sym(Mu(), Me.Read(w, 0, 0), Some{0}, y)))}, (Inl{{==}}, a))
+
+def control(+two: Nat, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), +y: S.Control.is(w, 0, 0), +o: L.Words(two, False{}, waits, m, v), u: N.Unread(waits, v, w), a: S.Words.both(23n, v, 0, 11n, w, 0, 11n), b: S.Words.both(3n, v, 0, 35n, w, 0, 35n),
+  c: S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n)) -> L.Words(two, False{}, waits, m, w):
+  +p = {Lw.Four{m, v, m, w, False{}, waits, False{}, waits} : Lw.Four}
+  +n = Sl.Slice.size(two)
+  +q = {olds(n, m, v, m, w, False{}, waits, False{}, waits, o) : Sa.All(~Lw.Four, ~Lw.Old, p, n)}
+  news(n, m, v, m, w, False{}, waits, False{}, waits, Lw.words(p, two, talks(waits, m, v, w, Lw.old.at(p, n, 0n, q, {==}), z, y, answer(waits, m, v, w, Lw.old.at(p, n, 4n, q, {==}), Lw.old.at(p, n, 5n, q, {==}), u)), keep.all(n, m, v, w, False{}, waits, False{}, waits), q, a, b, c))
+
+# All of it
+# ---------
+def lesses(+two: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +es: {W.Size(m, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, bg: Lo.Big(m), h: Sa.Lesses(m, v), +r: S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), +g1: N.Longer(v, w, 1), +g2: N.Longer(v, w, 2)) -> Sa.Lesses(m, w):
+  (a, h1) = h
+  (b, c) = h1
+  (less.zero(two, m, v, w, es, bg, a, r), (Lh.less(m, v, w, 1, b, g1), Lh.less(m, v, w, 2, c, g2)))
+
+def mats(+two: Nat, +n: Nat, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +es: {W.Size(m, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, bg: Lo.Big(m), h: L.Mats(n, Con{w, hs}, m, v), +r: S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), +g1: N.Longer(v, w, 1), +g2: N.Longer(v, w, 2),
+  st: N.Arrays.stay(v, w)) -> L.Mats(n, hs, m, w):
+  (a, h1) = h
+  (b, c) = h1
+  (later(n, m, v, w, hs, g1, a), (Equal.trans(Sa.Ws(), Sa.Words.of(Mm.Buffers.at(m, 2)), Sa.Words.of(Mm.Buffers.at(v, 2)), Sa.Words.of(Mm.Buffers.at(w, 2)), b, Equal.sym(Sa.Ws(), Sa.Words.of(Mm.Buffers.at(w, 2)), Sa.Words.of(Mm.Buffers.at(v, 2)), words.all(Mm.Buffers.at(w, 2), Mm.Buffers.at(v, 2), st))),
+    lesses(two, m, v, w, es, bg, c, r, g1, g2)))
+
+# what no step changes, for another lane with the same code
+def fixed(+two: Nat, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, e: {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, h: L.Fixed(two, n, m, v)) -> L.Fixed(two, n, m, w):
+  (a, h1) = h
+  (b, c) = h1
+  (a, (Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(w, 3), b, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), e)), c))
+
+def fixed.size(+two: Nat, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, h: L.Fixed(two, n, m, v)) -> {W.Size(m, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}:
+  (a, _) = h
+  a
+
+def fixed.big(+two: Nat, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, h: L.Fixed(two, n, m, v)) -> Lo.Big(m):
+  (_, h1) = h
+  (_, h2) = h1
+  (_, h3) = h2
+  (_, h4) = h3
+  (a, _) = h4
+  a
+
+def even.no(+m: Mm.Buffers, +w: Mm.Buffers, e: {F.Asked(w) == False{} : Bool}) -> L.Even(m, w):
+  Inr{(%Equal.sym(Bool, F.Asked(w), False{}, e) : {(_ && U32.is_eq(Sv.Spirv.control(w, 3), 1)) == False{} : Bool}; {==})}
+
+# LEMMA. The model makes no step
+def rest(+host: Bool, +most: U32, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), u: N.Unread(waits, v, w), p: N.Break.puts(v, w, two), a: F.Answers(host, most, v, w), h: L.Sim(host, two, n, waits, Con{w, hs}, m, v)) ->
+  L.Sim(host, two, n, waits, hs, m, w):
+  (p0, st) = p
+  (+y, p1) = p0
+  (w1, p2) = p1
+  (_, p3) = p2
+  (_, p4) = p3
+  (w2, p5) = p4
+  (+w3, p6) = p5
+  (_, p7) = p6
+  (_, p8) = p7
+  (+g1, p9) = p8
+  (+g2, b3) = p9
+  (ws, h1) = h
+  (pe, h2) = h1
+  (pg, _) = pe
+  (mt, +fx) = h2
+  +ew = {asked.is(w, 0, y) : {F.Asked(w) == False{} : Bool}}
+  ((%Equal.sym(Bool, F.Asked(w), False{}, ew) : L.Words(two, _, waits, m, w); control(two, waits, m, v, w, z, y, (%asked.is(v, 0, z) : L.Words(two, _, waits, m, v); ws), u, w1, w2, w3)),
+    ((pages.like(host, most, m, v, w, z, pg, a), even.no(m, w, ew)), (mats(two, n, hs, m, v, w, fixed.size(two, n, m, v, fx), fixed.big(two, n, m, v, fx), mt, w3, g1, g2, st), fixed(two, n, m, v, w, b3, fx))))
