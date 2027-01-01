@@ -28,6 +28,7 @@ import ./lanes_tasks_waits.bend as H
 import ./lanes_tasks_gets.bend as I
 import ./lanes_jump_tasks.bend as J
 import ./lanes_jump_fine.bend as Fi
+import ./lanes_there_gives.bend as Gv
 
 # Two ways from one step
 # ----------------------
@@ -171,7 +172,7 @@ def went.rest(+bs: P.Bls(), +s: Fl.Step, +c: Ss.Call, +r: Nc.Beside, +fs: P.Fs()
   (+z0, +z1) = z
   +q = {Equal.sym(Fl.Step, Ss.Call.step(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs))), Fl.Step.ret(bs, y, Nc.Beside.frames(r, fs)), C.give.step(bs, y, Nc.Beside.frames(r, fs))) : {Fl.Step.ret(bs, y, Nc.Beside.frames(r, fs)) == Ss.Call.step(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs))) : Fl.Step}}
   (Cc.chain(bs, s, T.Beside.go(r, fs), Ss.Call.step(bs, Ss.Give.call(y, Nc.Beside.frames(r, fs))), m, (%q : T.Comes(bs, T.Beside.go(r, fs), _); G.up.comes(bs, T.Beside.go(r, fs), Fl.Step.ret(bs, y, Nc.Beside.frames(r, fs)), fs, w))),
-    (g, E.entries.on(es, 0n, bs, s, T.Point.call{c}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, fs, e, l1, z0, (%q : E.Up(bs, Ss.Call.step(bs, c), _, fs); z1),
+    (Gv.suits(bs, y, Nc.Beside.frames(r, fs), g), E.entries.on(es, 0n, bs, s, T.Point.call{c}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, fs, e, l1, z0, (%q : E.Up(bs, Ss.Call.step(bs, c), _, fs); z1),
       (%Equal.sym(P.Fs(), T.Call.frames(Ss.Give.call(y, Nc.Beside.frames(r, fs))), Nc.Beside.frames(r, fs), B.give.frames(y, Nc.Beside.frames(r, fs))) : P.Over(_, fs); G.beside.over(r, fs)))))
 
 def went.if(+bs: P.Bls(), +s: Fl.Step, +c: Ss.Call, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +y: Fl.Val, +es: J.Entries(), m: T.Comes(bs, s, T.Beside.go(r, fs)), +a: E.Up(bs, T.Beside.go(r, fs), Ss.Call.step(bs, c), Nc.Beside.frames(r, fs)),
@@ -202,5 +203,5 @@ def late.nest(+bs: P.Bls(), +s: Fl.Step, +c: Ss.Call, +id: Nat, +o: T.Offer, +r:
 # the program is wrong, or the task goes on with the value y in place of the call beside r
 def late(+bs: P.Bls(), +s: Fl.Step, +c: Ss.Call, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +y: Fl.Val, +es: J.Entries(), +more: J.Entries(),
   k: T.Task.fine(bs, s, T.Task{None{}, T.Hand.runs{0n}, T.Point.call{c}, List.append(&2, T.Entry, es, Con{T.Entry{id, o, T.Phase.self{r}, fs}, more})}), v: T.Said.one(bs, o, y)) -> Either<T.Comes(bs, s, Fl.Step.wrong{}), Went(bs, s, r, fs, y, es)>:
-  (_, (g, e)) = k
+  (_, ((g, _), e)) = k
   late.nest(bs, s, c, id, o, r, fs, y, es, more, g, Fi.nested(List.append(&2, T.Entry, es, Con{T.Entry{id, o, T.Phase.self{r}, fs}, more}), 0n, bs, s, T.Point.call{c}, e), v)

@@ -442,11 +442,14 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
  J27 Turns.law (lanes_turns.bend): THE FUNCTION OF THE CALL IS THERE, AND A HELPER COMES TO THE NEXT CALL OR GIVES UP.
     a) Fresh says There(bs, c) too: Flow is not stuck at a call of a block (Fl.Way.fun with the other flag). It is a premise for c and a part of the result for d.
        Why  At such a call the code in Native takes another number of words. The run of Native traps there, and a machine that stood at the start of the code would run it: Turns.law was false. No lane is there: the jump to it stops with a 6.
-       Who gives it: of d, Turns.law, by LEMMA on of lanes_there.bend (the run comes to d, so the code is there). Of the call of a lane in the state, the state (S.Point.suits, where is_good is): not yet done, it needs the clause There(bs, c).
+       Who gives it: of d, Turns.law, by LEMMA on of lanes_there.bend (the run comes to d, so the code is there). Of the call of a lane in the state, the state: see e).
     b) Helper.calls and Helper.ends ask nothing of the arrays in k or r. They say: the lane comes to d, or to r, or it gives up on the way. So Made and Helper.traps are gone.
        Why  Before, one had to decide if two memories have the same arrays. The code on the way decides it at once: an instruction of an array is there, or not.
     c) Next.call, Next.end and what they use are those of lanes_block.bend. lanes_turns.bend had a second copy, with the same text.
     d) Call of lanes_road.bend: the lane comes to the next call, or a collection was on the way (Returned). After a collection it may have fewer watched frames, and then Next is false.
+    e) THE STATE SAYS IT TOO. There and Is.stuck are in lanes_state.bend now, and Call.suits(bs, c) is is_good(c) and There(bs, c). It stands in place of is_good(c) for the call of a lane that runs (Point.suits), for the call that waits for its check (Check.comes), for the
+       call of a lane that is about to jump (N.Lane.jumps), for the first call (Arrives of lanes_boots.bend, Calls of lanes_solo_call.bend, Start.law of lanes_end.bend), and for the next call d in the laws of the jumps (lanes_tasks, lanes_far, lanes_past, lanes_wrong, lanes_jump_tasks and what rests on it).
+       Who gives it: for a call that gives a value to a frame, also of a taken offer or behind a return, nobody has to: LEMMAS gives and suits of lanes_there_gives.bend (Flow is stuck at a block only when a function gets its argument). For each other next call, Meets.law (Here of lanes_meets.bend has Fresh).
     Judged: lanes_there 1459, lanes_road_law (LEMMA road: Road.law from Turns.law, Kept.next.law and Done.law) 4031 found, 0 refused, 0 unknown.
  J28 Hop of lanes_meets.bend, Ends.call of seen_law/lanes_block.bend, lanes_kept_rule.bend and lanes_kept_next.bend, Round of seen/sim_round.bend and kept_ends.bend: MORE IS SAID.
     new  Keeps(bs, c) of src/Compiler/Select/proofs/sim_below.bend, new: the step of the call c has the frames below c, and maybe some above them.

@@ -195,21 +195,21 @@ def Numbers(+ts: A.Tasks(), +ss: Saids()) -> List<&2, Nat>:
 def Jump.asks(k: Jump, +bs: T.Blocks(), +ts: A.Tasks(), +ss: Saids()) -> Data:
   match k:
     case Jump.runs{+own, _, +c, +d, +i, +u, +es, +more}:
-      Gc.And(Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Runs.past(bs, own, c, es, more)))
+      Gc.And(Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), Gc.And(T.Call.suits(bs, d), Runs.past(bs, own, c, es, more)))
     case Jump.values{_, _, +c, +v, _}:
       Gc.And({Ss.Call.step(bs, c) == Fl.Step.ret(bs, v, T.Call.frames(c)) : Fl.Step}, Gc.And({Call.gives(c) == False{} : Bool}, {Ss.Call.is_good(Ss.Give.call(v, T.Call.frames(c))) == True{} : Bool}))
     case Jump.passes{_, _, +c, +d, _}:
-      Gc.And({Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, Gc.And(Th.Goes.over(c, d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Rt.there(bs))))
+      Gc.And({Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, Gc.And(Th.Goes.over(c, d), Gc.And(T.Call.suits(bs, d), Rt.there(bs))))
     case Jump.enters{_, +o, +fs, _, +d, +i, +u, _}:
-      Gc.And(Hop(bs, i, u, T.Offer.enter(o, fs), d), {Ss.Call.is_good(d) == True{} : Bool})
+      Gc.And(Hop(bs, i, u, T.Offer.enter(o, fs), d), T.Call.suits(bs, d))
     case Jump.waits{_, _, +x, _, +o, +q, +fs, +d, +i, +u, _}:
-      Gc.And(Hop(bs, i, u, Ss.Give.call(x, Con{T.Offer.frame(o), fs}), d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, {S.Phase.is_self(q) == False{} : Bool}))
+      Gc.And(Hop(bs, i, u, Ss.Give.call(x, Con{T.Offer.frame(o), fs}), d), Gc.And(T.Call.suits(bs, d), {S.Phase.is_self(q) == False{} : Bool}))
     case Jump.gets{+own, +h, +id, _, _, _, _, +l, +q, +y, +vs, +ws}:
       Gc.And({ss == Saids.at(vs, T.Said{id, q, y}, ws) : Saids()}, Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l)))
     case Jump.alone{_, _, _, +r, +fs, _, +d}:
-      Gc.And(N.Makes(bs, r, fs, d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Lane.none(ts, 0n)))
+      Gc.And(N.Makes(bs, r, fs, d), Gc.And(T.Call.suits(bs, d), Lane.none(ts, 0n)))
     case Jump.again{+own, +h, _, _, +r, +fs, _, +l, +d}:
-      Gc.And(N.Makes(bs, r, fs, d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l))))
+      Gc.And(N.Makes(bs, r, fs, d), Gc.And(T.Call.suits(bs, d), Gc.And(Lane.suits(own, l), Lane.goes(h, ts, l))))
     case Jump.late{_, _, +id, _, _, _, _, +q, +y, +vs, +ws}:
       {ss == Saids.at(vs, T.Said{id, q, y}, ws) : Saids()}
     case Jump.offers{+own, _, +c, +es, +id, +o, +fs}:
