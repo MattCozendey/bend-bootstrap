@@ -126,7 +126,7 @@ def Look.more.vars() -> List<&2, Kn.Var>:
 
 # the pass s + 1 looks at the lanes from 8 s on
 def Look.env(+s: U32) -> Kn.Env:
-  Pass.env(U32.inc(s), Kn.Fact.none{}, Look.more.vars())
+  Pass.env(U32.add(s, 1), Kn.Fact.none{}, Look.more.vars())
 
 def Looks(k: Nat, +s: U32, +i: U32) -> List<&2, Kn.Rule>:
   match k:
