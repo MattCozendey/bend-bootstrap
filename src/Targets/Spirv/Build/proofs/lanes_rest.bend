@@ -158,6 +158,25 @@ def Shown.new(js: Spots(), +ps: Spots()) -> Data:
 def Own.spans(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> Spots():
   S.Spaces.spans(Lanes.only(ss, l), y)
 
+# how many cells all words have that a number of 32 bits names
+def Ahead() -> Nat:
+  2147483648n
+
+# The first lane writes two more places in its own call, which no other lane has: the word 0, where a program leaves its output, and all words from its old space on. The memory grows there before the call ends, and the state has the new end only
+# after it. os is the lane alone
+def Whole(l: Nat, os: List<&2, S.Lane>) -> Spots():
+  match l os:
+    case 0n Con{S.Lane{_, S.Space{_, _, _, +old, _, _}}, _}:
+      [Gc.Spot{0n, 1n}, Gc.Spot{old, Ahead()}]
+    case 0n Nil{}:
+      Nil{}
+    case 1n+_ _:
+      Nil{}
+
+# all places of its own where the lane l may write
+def Own.all(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> Spots():
+  List.append(&2, Gc.Spot, Whole(l, Lanes.only(ss, l)), Own.spans(ss, l, y))
+
 def Places.rest(ps: Spots()) -> Spots():
   match ps:
     case Nil{}:
@@ -193,7 +212,7 @@ def Cells.step(+y: Rt.Layout, +l: Nat, +rs: Recs(), +gone: Spots(), cs: S.Cells,
 def Zones(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Recs(), +ls: List<&2, U32>, +gone: Spots()) -> Zo.Zones():
   +a = Nat.mul(l, Sl.Slice.size(N.Prog.two(g)))
   List.append(&2, Zo.Zone, Sa.Control(a, N.Prog.two(g)), List.append(&2, Zo.Zone, Link.zones(ls, a, N.Prog.two(g)), List.append(&2, Zo.Zone, Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l),
-    List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))))))
+    List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))))))))
 
 def Piece.gone(l: Nat, +g: N.Prog, +gone: Spots(), +cs: S.Cells, +u: Mm.Buffers) -> Data:
   match l:

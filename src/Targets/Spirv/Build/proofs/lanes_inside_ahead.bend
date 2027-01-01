@@ -45,6 +45,7 @@ import ./lanes_inside_save.bend as Sv
 import ./lanes_inside_busy.bend as Bu
 import ./lanes_inside_step.bend as St
 import ./lanes_inside_mute.bend as Mu
+import ./lanes_saves_on.bend as So
 import ./lanes_most_turns.bend as Tn
 
 def Vs() -> Data:
@@ -178,6 +179,12 @@ def Start.is(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(),
     case N.Prog{_, +n, +y, +top, +two, +ms} At{+x, +u, +m, +ks, +hs, +xs, +ys}:
       Gc.And(Gc.And(Gc.And(N.Calls.in(u, two), N.Helper.far(l, y, u, ks, s)), N.Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), N.Halves.start(ys, hs)))
 
+# what the state says of the words of the task, on a view u of the lane
+def Words(+g: N.Prog, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, at: At, +u: Mm.Buffers) -> Data:
+  match at:
+    case At{_, _, +m, +ks, _, +xs, +ys}:
+      N.Task.words(own, c, k, es, xs, ys, u, N.Prog.two(g), Se.Cells.seen(cs, m, ks), s)
+
 def Forks(at: At, +gs: N.Halfs()) -> At:
   match at:
     case At{x, u, m, ks, hs, xs, ys}:
@@ -215,7 +222,7 @@ def Went(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells, +
 def Goes.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+cs: S.Cells -> @+xs: St.Ts() -> @+ys: St.Ts() -> @+own: Maybe<&2, S.Own> -> @+c: Ss.Call -> @+es: Es() -> @+vm: Vs() -> @+more: Vs() -> @+s: S.Space -> @+k: Nt.Wd -> @+at: At -> @+now: Now ->
     M.Right(I.Tn(h)) -> N.Means(I.Tn(h), a) -> Before(q, h, x, u, a, i, cs, xs, ys, own, c, es) -> Cut(C.St.vs(x), vm, more) -> Space.is(L.Here.l(h), cs, s) -> Start.is(St.Prog(I.Tn(h)), L.Here.l(h), own, c, es, k, cs, s, at) -> Count.is(L.Here.l(h), i, Number(now)) ->
-      Goes.on(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, now, vm, V(h, x)) -> L.OneOf(N.Means(I.Tn(h), a) & Went(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, Turns(now), vm, more, V(h, x)), L.Goes(h, x))
+      Goes.on(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, now, vm, V(h, x)) -> Words(St.Prog(I.Tn(h)), own, c, es, k, cs, s, at, So.Out(N.Prog.two(St.Prog(I.Tn(h))), C.St.vs(x), V(h, x))) -> L.OneOf(N.Means(I.Tn(h), a) & Went(St.Prog(I.Tn(h)), L.Here.l(h), own, es, cs, s, at, Turns(now), vm, more, V(h, x)), L.Goes(h, x))
 
 def Came(j: Nat, +g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Type:
   match j:

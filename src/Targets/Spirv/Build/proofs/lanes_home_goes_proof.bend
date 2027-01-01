@@ -110,7 +110,7 @@ def comes(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, 
   match x:
     case (_, (ek, ((l3, (tl, l41)), hb))):
       Lp.loads()(nn)(ms)(Hh.Mem(f, b, m))(Hm.Space(Hh.Y(), from, to, top, full, e, next, olds))(tp)(two)(a)(fw)(1920)(ar)(kk)(U32.add(z, 1))(kc)(Vw.View(ds, two))(c)(e2)(l3)(tl)(l41)(ek)(Mp.fits8(a, na))(kp)(Bl.block.same3(Lo.Code(kk, 0n, ar), nn, bs, Vw.View(ds, two), U32.add(z, 1), kc, Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Vw.View(ds, two), 3), Mm.Buffers.at(ds, 3), Mm.Buffers.at(bs, 3), Ke.three(ds, two, Vw.shared(ds, two, lg)), e3), hb))(pl)(
-        (%by.len(ws, Hh.Mem(f, b, m), a, U32.to_nat(ar), el, wm) : S.Holds.all(Hh.Mem(f, b, m), S.Lay{Nil{}, olds}, Nil{}, Ss.Call.trees(c), _); ho))({==})((Nil{}, fl))
+        (%by.len(ws, Hh.Mem(f, b, m), a, U32.to_nat(ar), el, wm) : S.Holds.all(Hh.Mem(f, b, m), S.Lay{Nil{}, olds}, Nil{}, Ss.Call.trees(c), _); ho))(({==}, {==}))((Nil{}, fl))
 
 def fetch.of(+nn: Lr.Nums, +tp: Nat, +fw: U32, +ar: U32, +kk: Nat, +z: U32, +kc: U32, +bs: Mm.Buffers, x: Go.Loader(nn, tp, fw, ar, kk, z, kc, bs)) -> Fe.At(bs, 3, fw, ar):
   match x:
@@ -158,7 +158,7 @@ def joined(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32,
   +l2: S.Link.is(bs, two, U32.add(G.At.back(), 2), S.Bytes(Gc.Wd.place(from))), +l3: S.Link.is(bs, two, U32.add(G.At.back(), 3), S.Bytes(Gc.Wd.place(to))), +l4: S.Link.is(bs, two, U32.add(G.At.back(), 4), S.Bytes(top)), +l5: S.Link.is(bs, two, U32.add(G.At.back(), 5), S.Bytes(full)), +ho: S.Holds.all(Hh.Mem(f, b, m), S.Lay{Nil{}, olds}, Nil{}, Ss.Call.trees(c), ws),
   fit: Hp2.Fit(from, to, top, e0, olds), re: Go.Rest(flat, nn, Ss.Fix.max(q), Hh.Y(), tp, two, b, e, p, next, f, bs), +lo: Go.Loader(nn, tp, fw, ar, kk, z, kc, bs)) -> N.Root.aside.far(None{}, N.Prog{bb, nn, Hh.Y(), tp, two, ms}, q, U32.add(ep, 1), c, b, ds):
   match fit re:
-    case Tuple{Tuple{+ef, Tuple{+et, +ag}}, _} Tuple{+hz, Tuple{Tuple{Tuple{+ee, +be}, Tuple{+yp, +pm}}, Tuple{Tuple{+he, +ct}, Tuple{+hn, Tuple{Tuple{Tuple{_, +fl}, Tuple{+aw, +az}}, Tuple{Tuple{+z1, +z2}, Tuple{+sc, Tuple{+cn, Tuple{+rm, +gf}}}}}}}}}:
+    case Tuple{Tuple{+ef, Tuple{+et, +ag}}, _} Tuple{+hz, Tuple{Tuple{Tuple{+ee, +be}, Tuple{+yp, +pm}}, Tuple{Tuple{+he, +ct}, Tuple{+hn, Tuple{Tuple{Tuple{_, +fl}, Tuple{+aw, +az}}, Tuple{Tuple{+z1, +z2}, Tuple{Tuple{+sc, +qa}, Tuple{+cn, Tuple{+rm, +gf}}}}}}}}}:
       +nb = {near(b, e, p, bs, be, ee, ct) : Mn.Near(b)}
       +lim2 = {Mn.T(13n, U32.to_nat(65535)) : Nat}
       +nt = {K.le.trans(top, b, lim2, tob, nb) : Mn.Near(top)}
@@ -172,7 +172,7 @@ def joined(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32,
       +kw = {St2.cells(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, ms, b, m, h, r, al, nb, l, K.p2.snd(Gc.And(Lw.Has(nn, ms, f, bs, 1, 1n), Gc.And(Lw.Has(nn, ms, Nt.Mem.get(m, 2n), bs, 1, 2n), Lw.Has(nn, ms, Nt.Mem.get(m, 3n), bs, 1, 3n))), Lw.Words(Hp.Mem.words(Eg.Below(Hh.Y(), b), m, Hh.Old()), nn, ms, bs, 1, Hh.Old()), ce)) : Lw.Words(Hp.Mem.words(Eg.Below(Hh.Y(), b), m, Hh.Old()), nn, ms, ds, 1, Hh.Old())}
       +fe = {fetch.of(nn, tp, fw, ar, kk, z, kc, bs, lo) : Fe.At(bs, 3, fw, ar)}
       Ha.aside()(N.Prog{bb, nn, Hh.Y(), tp, two, ms})(q)(c)(Hh.Mem(f, b, m))(from)(to)(top)(full)(e0)(next0)(g0)(e)(next)(olds)(U32.add(ep, 1))(Fw.Cpu(tp, z))(Vw.View(ds, two))(ds)(b)(long(f, b, m, l))(tob)({==})(ey)(ft)(Vw.view(ds, two, lg))(go)(St2.was(flat, vs, bs, two, n, tb, k, z, le, cs, ds, q, Hh.Mem(f, b, m), from, to, top, full, e0, next0, g0, e, p, olds, h, r, al, ti, le0, ee, yp, pm, ct))(St2.told(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, ms, b, m, f, Hm.Space(Hh.Y(), from, to, top, full, e, next, olds), h, r, al, ce))(
-        St2.leaves(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, tp, ep, b, m, f, from, to, top, full, e, next, olds, h, r, al, lg, e2, hh, xe, sc, cn))(
+        St2.leaves(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, tp, ep, b, m, f, from, to, top, full, e, next, olds, h, r, al, lg, e2, hh, xe, qa, sc, cn))(
         comes(flat, vs, bs, two, n, tb, k, z, le, cs, ds, bb, nn, tp, ms, q, c, b, m, e, p, next, f, from, to, top, full, e0, next0, g0, olds, a, fw, ws, ar, kk, kc, ep, ho, wm, el, pl, e2, lg, b3, K.le.trans(a, b, lim2, ab, nb), fl, Ke.keep(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, ms, tp, b, m, f, from, to, top, full, e, next, olds, a, fw, ar, p, h, r, al, lg, e2, b3, hz, rm, k0, k1, fe, Ke.call(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, ms, b, a, ar, m, f, lg, en, l, oa, ja2, kw), sp, gf, (Aw.arrays(flat, vs, bs, two, n, tb, k, z, le, cs, ds, nn, f, h, r, a2, cl, aw), Hz0.zeros(flat, vs, bs, two, n, tb, k, z, le, cs, ds, Vi.Wds.length(Nt.Flat.ws(f)), a2, r, az)), cds, ee, mem), lo))
 
 def ready.long(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le)) -> Hk.Long(two, bs):

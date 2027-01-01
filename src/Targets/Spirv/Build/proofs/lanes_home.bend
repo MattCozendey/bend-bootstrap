@@ -56,7 +56,7 @@ def Zeros(js: List<&2, U32>, +v: Mm.Buffers, +two: Nat) -> Data:
 
 # no work, no place, no offer, no wish, no checkpoint
 def Idle.words() -> List<&2, U32>:
-  [17, G.At.park(), G.At.echo(), G.At.ready(), 20, 21, 44, 45, G.At.ground(), G.At.hole(), G.At.last()]
+  [17, G.At.park(), G.At.echo(), G.At.ready(), 20, 21, 44, 45, G.At.ground(), G.At.hole(), G.At.last(), G.At.short(), G.At.asks()]
 
 # x: where the machine is. e: the new epoch
 def Leaves(+n: Lr.Nums, +two: Nat, +e: U32, +m: H.Mem(), +s: S.Space, +x: S.Cpu, +v: Mm.Buffers) -> Data:

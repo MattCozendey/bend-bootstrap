@@ -674,11 +674,12 @@ def Space.fit(+y: Rt.Layout, s: Space) -> Data:
         Gc.And({Nat.is_eq(l, lim) == False{} : Bool}, Gc.And(Gc.Le(start, Nat.add(Rt.Layout.spare(y), lim)), Gc.And(Gc.Le(old, l), Gc.And({new == Nil{} : List<&2, Gc.Spot>}, Gc.And(Gc.Regs.aged(from, to, olds, old, hp),
           Gc.And(Gc.Le(hp, Nat.add(Rt.Layout.spare(y), l)), Gc.And(Gc.Le(Nat.add(Rt.Layout.spare(y), l), end), Gc.Le(top, end))))))))))
 
-# at a call there are no words past the room: only a function takes some of the spare ones
+# at a call there are no words past the room: only a function takes some of the spare ones. The nursery starts before its limit, also while the lane has a room in its old space: so a lane that shows
+# and finds no place for a new nursery has the old one
 def Space.is_tight(s: Space) -> Data:
   match s:
-    case Space{_, _, _, _, Gc.Regs{hp, l, _, _, _, _, _, _}, _}:
-      Gc.Le(hp, l)
+    case Space{start, lim, _, _, Gc.Regs{hp, l, _, _, _, _, _, _}, _}:
+      Gc.And(Gc.Le(hp, l), Gc.Le(start, lim))
 
 def Watch.words() -> Nat:
   960n

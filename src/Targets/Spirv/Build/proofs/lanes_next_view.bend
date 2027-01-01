@@ -20,6 +20,7 @@ import ./lanes_holds.bend as H
 import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
 import ./lanes_state.bend as S
+import ./lanes_room.bend as Ro
 import ./lanes_turns.bend as Tu
 import ./lanes_walk_turn.bend as Wt
 import ./lanes_watch.bend as Wa
@@ -88,12 +89,12 @@ def old.of(+old: Nat, +end: Nat, +q: Nat, +fq: Wa.Fits16(q), +t: Mm.Buffers, +v:
   less(Nat.double(Nat.sub(Q.times2(13n, q), old)), Nat.double(Nat.sub(end, old)), t, 1, Nat.double(old), v, 1, Nat.double(old), K.double.le(Nat.sub(end, old), Nat.sub(Q.times2(13n, q), old), mono(old, end, Q.times2(13n, q), le)), g)
 
 # the words of the old space, for each lane
-def old(l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old0: Nat, +r: Gc.Regs, +ly: S.Lay, +r2: Gc.Regs, +q: Nat, +fq: Wa.Fits16(q), +t: Mm.Buffers, +v: Mm.Buffers, st: Wa.Pages(t, q), h: Ends(l, Gc.Regs.end(r), Gc.Regs.end(r2), q), a: S.Words.both(Nat.double(Nat.sub(Gc.Regs.end(r), old0)), t, 1, Nat.double(old0), v, 1, Nat.double(old0)),
+def old(l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old0: Nat, +r: Gc.Regs, +ly: S.Lay, +r2: Gc.Regs, +q: Nat, +fq: Wa.Fits16(q), +t: Mm.Buffers, +v: Mm.Buffers, st: Ro.First.has(l, Wa.Pages(t, q)), h: Ends(l, Gc.Regs.end(r), Gc.Regs.end(r2), q), a: S.Words.both(Nat.double(Nat.sub(Gc.Regs.end(r), old0)), t, 1, Nat.double(old0), v, 1, Nat.double(old0)),
   re: Se.Rest.both(l, S.Space{start, lim, base, old0, r, ly}, t, v)) -> S.Words.both(Nat.double(Nat.sub(Gc.Regs.end(r2), old0)), t, 1, Nat.double(old0), v, 1, Nat.double(old0)):
-  match l h re:
-    case 0n le Tuple{_, Tuple{_, Tuple{+n, Tuple{e, Tuple{_, b}}}}}:
+  match l st h re:
+    case 0n st le Tuple{_, Tuple{_, Tuple{+n, Tuple{e, Tuple{_, b}}}}}:
       old.of(old0, Gc.Regs.end(r2), q, fq, t, v, n, le, st, e, b)
-    case 1n+_ e _:
+    case 1n+_ _ e _:
       %Equal.sym(Nat, Gc.Regs.end(r2), Gc.Regs.end(r), e) : S.Words.both(Nat.double(Nat.sub(_, old0)), t, 1, Nat.double(old0), v, 1, Nat.double(old0))
       a
 
@@ -104,14 +105,14 @@ def rest(l: Nat, +start: Nat, +lim: Nat, +base: Nat, +old0: Nat, +r: Gc.Regs, +l
     case 1n+_ _:
       Unit{}
 
-def view.at(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +start: Nat, +lim: Nat, +base: Nat, +old0: Nat, +r: Gc.Regs, +ly: S.Lay, +r2: Gc.Regs, +ly2: S.Lay, +q: Nat, +fq: Wa.Fits16(q), +t: Mm.Buffers, +v: Mm.Buffers, +two: Nat, st: Wa.Pages(t, q), e: Ends(l, Gc.Regs.end(r), Gc.Regs.end(r2), q),
+def view.at(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +start: Nat, +lim: Nat, +base: Nat, +old0: Nat, +r: Gc.Regs, +ly: S.Lay, +r2: Gc.Regs, +ly2: S.Lay, +q: Nat, +fq: Wa.Fits16(q), +t: Mm.Buffers, +v: Mm.Buffers, +two: Nat, st: Ro.First.has(l, Wa.Pages(t, q)), e: Ends(l, Gc.Regs.end(r), Gc.Regs.end(r2), q),
   h: Wt.View(l, y, ks, S.Space{start, lim, base, old0, r, ly}, t, v, two)) -> Wt.View(l, y, ks, S.Space{start, lim, base, old0, r2, ly2}, t, v, two):
   match h:
     case Tuple{Tuple{a, Tuple{Tuple{b, Tuple{c, Tuple{d, _}}}, Tuple{+re, f}}}, g}:
       ((a, ((b, (c, (old(l, start, lim, base, old0, r, ly, r2, q, fq, t, v, st, e, d, re), Unit{}))), (rest(l, start, lim, base, old0, r, ly, r2, ly2, t, v, re), f))), g)
 
-# LEMMA
-def view(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), s: S.Space, s2: S.Space, +q: Nat, +fq: Wa.Fits16(q), +t: Mm.Buffers, +v: Mm.Buffers, +two: Nat, st: Wa.Pages(t, q), k: Tu.Space.like(s, s2), e: Ends(l, N.Space.last(s), N.Space.last(s2), q), h: Wt.View(l, y, ks, s, t, v, two)) -> Wt.View(l, y, ks, s2, t, v, two):
+# LEMMA. Only the first lane needs the pages
+def view(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), s: S.Space, s2: S.Space, +q: Nat, +fq: Wa.Fits16(q), +t: Mm.Buffers, +v: Mm.Buffers, +two: Nat, st: Ro.First.has(l, Wa.Pages(t, q)), k: Tu.Space.like(s, s2), e: Ends(l, N.Space.last(s), N.Space.last(s2), q), h: Wt.View(l, y, ks, s, t, v, two)) -> Wt.View(l, y, ks, s2, t, v, two):
   match s s2 k e h:
     case S.Space{+start, +lim, +base, +old0, +r, +ly} S.Space{+start2, +lim2, +base2, +old2, +r2, +ly2} Tuple{e1, Tuple{e2, Tuple{e3, e4}}} e h:
       %Equal.sym(Nat, start2, start, e1) : Wt.View(l, y, ks, S.Space{_, lim2, base2, old2, r2, ly2}, t, v, two)
