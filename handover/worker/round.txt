@@ -48,5 +48,9 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   17 Way of lanes_limit: Small(blocks, s, c); with Task.real, Check.real, Ca.Calls and their producers   LIMIT
   18 Road.at of lanes_boots, status 0 with has: Came(True{}, ..)                             FIVES
   19 Step.says of a turn: the rule Touches.may; or the depth of d is 0 and the same rule without the words 64 and 65   PARTS
+  20 N.Far with Far.seen{k, lo, far}; Looked in N.Lane.goes.far; Works of lanes_lane says Var(x, Watch, lo): the variable Watch is the low half of the last frame that the task watched when its walk began   agent inside
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
+
+NOT NEEDED. python3 handover/tools/live_laws.py lanes_x2_join,lanes_x2_limit,lanes_x2_given walks from the top law down. These open laws are used by nothing on that way; do not prove them (if you know that one is needed, tell main which def takes it):
+  lanes_behind_slot Aims.law and Runs.law, lanes_below_wrote Wrote.law, lanes_bulk_fn Bulk.fn.law, lanes_quits Quits.law, lanes_saved Saved.law, lanes_solo_enough Enough.law, lanes_touch Touch.law, lanes_boots Done.law, lanes_lane_call Behind.law

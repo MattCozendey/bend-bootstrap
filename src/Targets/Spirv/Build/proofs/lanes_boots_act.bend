@@ -219,7 +219,7 @@ def rests.to(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +l: Nat, +bs: Mm.Buffers,
 
 # the words of a slice that no lane without work writes: the high halves of its registers are among them
 def Halves() -> List<&2, Nat>:
-  [30n, 31n, 44n, 45n, 17n, 19n, 21n, 23n, 25n, 27n, 29n, 41n, 43n, 51n, 55n]
+  [30n, 31n, 44n, 45n, 17n, 19n, 21n, 23n, 25n, 27n, 29n, 41n, 43n, 51n, 55n, 57n, 64n, 65n, 32n, 33n, 34n, 35n, 36n, 37n, 38n, 39n]
 
 # these words of v are those of u
 def Alikes(ps: List<&2, Nat>, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
@@ -237,17 +237,18 @@ def alikes(ps: List<&2, Nat>, +v: Mm.Buffers, +u: Mm.Buffers, +a: Alike(v, u)) -
       (read.at(v, u, a, U32.from_nat(i)), alikes(rest, v, u, a))
 
 def Blank(+n: Lr.Nums, +v: Mm.Buffers) -> Data:
-  Fc.Blank(n, v, Nt.Wd.raw{Nil{}})
+  Fc.Helper(n, v)
 
 def carry(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, e: {Me.Read(u, 0, i) == Me.Read(v, 0, i) : Maybe<&2, U32>}, h: {Me.Read(v, 0, i) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(u, 0, i) == Some{x} : Maybe<&2, U32>}:
   Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, i), Me.Read(v, 0, i), Some{x}, e, h)
 
 def blank(+n: Lr.Nums, +v: Mm.Buffers, +u: Mm.Buffers, a: Alikes(Halves(), v, u), h: Blank(n, v)) -> Blank(n, u):
-  (e30, (e31, (e44, (e45, (e17, (e19, (e21, (e23, (e25, (e27, (e29, (e41, (e43, (e51, (e55, _))))))))))))))) = a
-  ((+lo, (+hi, (rp, (p, q)))), ((+lo2, (+hi2, (rp2, (p2, q2)))), ((h17, (h19, (h21, (h23, (h25, h27))))), (h29, (h41, (h43, (h51, h55))))))) = h
-  ((lo, (hi, (rp, (carry(v, u, 30, lo, e30, p), carry(v, u, 31, hi, e31, q))))), ((lo2, (hi2, (rp2, (carry(v, u, 44, lo2, e44, p2), carry(v, u, 45, hi2, e45, q2))))),
+  (e30, (e31, (e44, (e45, (e17, (e19, (e21, (e23, (e25, (e27, (e29, (e41, (e43, (e51, (e55, (e57, (e64, (e65, (e32, (e33, (e34, (e35, (e36, (e37, (e38, (e39, _)))))))))))))))))))))))))) = a
+  (((+lo, (+hi, (rp, (p, q)))), ((+lo2, (+hi2, (rp2, (p2, q2)))), ((h17, (h19, (h21, (h23, (h25, h27))))), (h29, (h41, (h43, (h51, h55))))))), (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10))))))))))) = h
+  (((lo, (hi, (rp, (carry(v, u, 30, lo, e30, p), carry(v, u, 31, hi, e31, q))))), ((lo2, (hi2, (rp2, (carry(v, u, 44, lo2, e44, p2), carry(v, u, 45, hi2, e45, q2))))),
     ((carry(v, u, 17, 0, e17, h17), (carry(v, u, 19, 0, e19, h19), (carry(v, u, 21, 0, e21, h21), (carry(v, u, 23, 0, e23, h23), (carry(v, u, 25, 0, e25, h25), carry(v, u, 27, 0, e27, h27)))))),
-      (carry(v, u, 29, 0, e29, h29), (carry(v, u, 41, 0, e41, h41), (carry(v, u, 43, 0, e43, h43), (carry(v, u, 51, 0, e51, h51), carry(v, u, 55, 0, e55, h55))))))))
+      (carry(v, u, 29, 0, e29, h29), (carry(v, u, 41, 0, e41, h41), (carry(v, u, 43, 0, e43, h43), (carry(v, u, 51, 0, e51, h51), carry(v, u, 55, 0, e55, h55)))))))),
+    (carry(v, u, 57, 0, e57, k0), (carry(v, u, 64, 0, e64, k1), (carry(v, u, 65, 0, e65, k2), (carry(v, u, 32, 0, e32, k3), (carry(v, u, 33, 0, e33, k4), (carry(v, u, 34, 0, e34, k5), (carry(v, u, 35, 0, e35, k6), (carry(v, u, 36, 0, e36, k7), (carry(v, u, 37, 0, e37, k8), (carry(v, u, 38, 0, e38, k9), carry(v, u, 39, 0, e39, k10))))))))))))
 
 def Zeros(ps: List<&2, Nat>, +v: Mm.Buffers) -> Data:
   match ps:
@@ -263,8 +264,8 @@ def zero.word(n: Lr.Nums) -> Lr.Is(n, Nt.Wd.num{0n}, 0, 0):
       (({==}, Unit{}), ({==}, {==}))
 
 def blank.zero(+n: Lr.Nums, +v: Mm.Buffers, h: Zeros(Halves(), v)) -> Blank(n, v):
-  (n0, (n1, (g0, (g1, (h0, (h1, (h2, (h3, (h4, (h5, (h6, (h7, (h8, (h9, (ha, _))))))))))))))) = h
-  ((0, (0, (Unit{}, (n0, n1)))), ((0, (0, (zero.word(n), (g0, g1)))), ((h0, (h1, (h2, (h3, (h4, h5))))), (h6, (h7, (h8, (h9, ha)))))))
+  (n0, (n1, (g0, (g1, (h0, (h1, (h2, (h3, (h4, (h5, (h6, (h7, (h8, (h9, (ha, (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, (k10, _)))))))))))))))))))))))))) = h
+  (((0, (0, (Unit{}, (n0, n1)))), ((0, (0, (zero.word(n), (g0, g1)))), ((h0, (h1, (h2, (h3, (h4, h5))))), (h6, (h7, (h8, (h9, ha))))))), (k0, (k1, (k2, (k3, (k4, (k5, (k6, (k7, (k8, (k9, k10)))))))))))
 
 # what N.Lanes.now says of each lane, with work or without
 def Sound(+n: Lr.Nums, +v: Mm.Buffers) -> Data:

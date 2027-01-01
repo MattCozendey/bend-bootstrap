@@ -52,3 +52,11 @@ With main: Works.host.law and the top join (x2), Ways.hops.law, Turns.law, Kept.
   LAW Boot.law of lanes_done_boot.bend (agent `tail` wrote the statement): for each z that is fine there is a number b, so that for each k and each round n of the first dispatch: if k steps (or any more) are enough from the LAST JUMP of Boot.out on, then b + k steps are enough from the first buffers on.
   It speaks only of Boot.out of Machine/group.bend: pages, registers, slices. The same lines are proven for the plain machine in lanes_boot.bend (LAW start, 91 steps): begin from there.
   The two premises Alone.goes and Slices.goes hold for k steps and more, so each path may take fewer steps than b. When the driver is free, enough memory for Boot.out comes from X.Fixed.fine (Ample). B.Near and So.Near get "control keeps its size" (number 8 of round.txt): one premise more for you, nothing less. The engines of the first module of agent `tail` (lanes_done_end, _join, _step, _early) show how a turn becomes steps.
+
+21 HOPS (parts of Ways.hops.law, the law that blocks the most)
+  Agent `older` wrote Ways.hops.law from top to bottom: lanes_hops_law.bend, on the joined walk of lanes_hops_walk.bend. Each part is an open law with its statement there. Yours, in this order, each in a file of its own (lanes_hops_part_<name>.bend):
+    Bound.law   Turns counts no answer, and Wy.Most is the larger number
+    Far.law     a path to another start has a jump, its last step is one, and that is a turn
+    Track.law   Ruled of each turn says that the address of a fork is one that the rule names
+    Said.law    what each step says and touches
+  `older` keeps Start, Ready, Meet, Falls and the text; X2 has Want.clear for Gets.law; WALKS has the guard (lanes_hops_more.bend). First read each of your four statements and try to break it with an extreme case (path of no step, a hop with no word, an answer as the last act, Nil). If one is false, tell main and propose the right text; do not edit lanes_hops_law.bend yourself.

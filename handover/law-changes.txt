@@ -1419,6 +1419,12 @@ J57 Jumped of src/Targets/Spirv/Build/proofs/lanes_behind_jump.bend, Came of lan
     Why  The old text let both be there together. Then Owner.start refuses the pieces, asks again for a word of its own, and takes its own question in the word 4 for the answer of the host: it writes a wrong count of the pages, so N.Counted is false behind it.
          Way.at(Way.owner{}) was false with it. The counterexample is lanes_owner_short.bend (the old text is Was there; with the new one these words are no state). That no other clause of the state names At.short there is by reading.
     Who shows it  the host: lanes_host.answered.of, from N.Question.now, which always said this (Cases). The readers lanes_asks.due and lanes_starts.due only skip it.
+
+ E1 Notes.kept of src/Targets/Spirv/Build/proofs/lanes_now.bend (the state between passes; proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+    old  the slice w of the walk, with the forks ys noted behind n others, is t
+    new  also: n and the number of ys are 24 or less together
+    Why  Way.at(Way.works{}) was false without it: the words of the slice for an entry from 24 on are those of other things, so a lane with too many notes reads a wrong board
+    Who shows it  a call has no notes yet, and Room.now says it of n (lanes_next_call.bend, LEMMA room). A note is made when Ent is below 24 (Few of lanes_behind_now.bend). Kept of lanes_walk_turn.bend carries it through a turn, puts.to of lanes_grow_walk.bend asks for it
 J58 N.Lane.comes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, so the states Lane.comes, Root.walk.far and Task.goes.far, and with them Comes of lanes_inside_before.bend (the state; proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
    old  the first lane on its way back to a call is not in the mode many
    new  it is in a mode in which a collection keeps 24 roots fewer (Se.Cap.of of the mode is 24): not many, not stop, not new
@@ -1531,3 +1537,23 @@ R1 N.Piece.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, and the same te
         space may end where the memory of the lane ends, and 1 + old is more than the last word (by reading, not run).
    Who used it  only `per` of lanes_behind_off.bend, for the number of pages of the piece: it has the strict fact now from the watched frames, which are 960 words before the nursery (LEMMA above). All others use it as old <= last.
    Judged  the 106 files that name Piece.now, Own.lane or Lanes.now, or use a file that changed: 0 refused
+Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_ways.bend, and Ran, Turns and Home of lanes_away_law.bend (inner; proofs only; the main agent said yes): THE FIRST LANE THAT GOES BACK TO ITS PLACE SAYS NOTHING OF THE PHASE. Way.at(Way.away) AND Runs.law WERE FALSE.
+    old  Backs has L.Knows, and that has Stays(Phase.code): the variable Phase is the word 1 of the last entry when all entries are offered, and 0 else. Ran (so Turns and Home) has Ag.Still of the same code.
+    new  Backs has Knows.back: Knows without this clause, all others as they are. Ag.Still goes from Ran to Turns: the lane that works has it, the lane that goes back has not.
+    Why  only Top sets Phase, and Top does not run in a pass that ends on the way back (stage 11). So Phase is the one from before the pass, and no premise says anything of that one.
+         Counterexample: handover/away/phase_false.txt (its step of the machine is LEMMA leaves of lanes_away_phase.bend; the rest is read from the definitions).
+    No fault of the shader  nobody reads Phase at the stage 11. The last step of Park.pass calls Top, which sets it.
+    Cost Back.at, Back.law (lanes_lane.bend, lanes_stay_lane.bend) and Back.touch have a weaker premise. Works, Over and Resumes did not change.
+    Repaired  lanes_null_land.bend and lanes_null_lands.bend read a word of Knows out of Backs: LEMMAS sound.back and fail.back.
+    Judged    every file whose defs reach a changed one: lanes_lane 127, _stay_ways 59, _away_law 20, _after_at 31, _dispatch_down 24, _ended_law 9, _enter_decides 7, _lane_proof 38, _left_law 43, _left_read_law 23, _left_top 1, _null_agree 12, _null_chain 19, _null_kept 30, _null_land 47, _null_lands 34,
+              _stay_all 40, _stay_dispatch 33, _stay_lane 48, _stay_laws 65, _stay_mine 28, _x2_down 35: 0 refused, 0 unknown.
+ E2 N.Lanes.now of src/Targets/Spirv/Build/proofs/lanes_now.bend (and the same text in Rd.One, Re.Own.lane and the other copies of it), a clause of the state between two turns (proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+    old  the slice v of a helper: Status.right(v) and Fc.Blank(n, v, 0)
+    new  Status.right(v) and Fc.Helper(n, v) of lanes_fresh_code.bend: Fc.Blank as before, and Fc.Clear(v): the words 57, 64, 65 and 32 to 39 are 0
+    Why  enters makes the machine of a helper. Call.at then asks for Highs.zero, and for Ground.frame (64, 65, 32, 34, 36, 38 are 0), and no turn of this way writes them. Without the clause the way `enters` of After.law was false (handover/worker/enters_false.txt).
+    It is for each helper, not only for one without work: a lane that an end of the dispatch stopped in its work begins the next epoch without work, and then nothing else says these words. It is not in Fc.Blank: the first lane uses Fc.Blank too (Room.idle), and its words 32 to 39 are not 0.
+    Two premises that nobody has proven yet say more with it
+         Pt.Slot of lanes_pops_turn.bend (for joins and the last return): the value goes to a word from 66 on (was: from 64 on).
+         Frame of lanes_behind_stays.bend: each word that the turn writes in its frames is from 66 on (was: from 64 on).
+         By reading both are so: 64 and 65 are the word 0 of the frame 0, which says where its return goes, and no turn gives a value there.
+    Also  More.law of lanes_inside_more.bend (open) says more, as Is.Named of lanes_inside_slice.bend and lanes_told_slice.bend have the eleven words too.
