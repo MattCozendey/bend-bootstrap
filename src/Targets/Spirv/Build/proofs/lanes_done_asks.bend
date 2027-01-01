@@ -1060,7 +1060,7 @@ def writes(+r: Run, +q: Now, +q2: Now, +w: Lf.Put.at, +u: Bu(), a: Rel(r, q, Lf.
       (+ev, g3) = g2
       (+wi, g4) = g3
       (+sb, +h) = g4
-      wrote.all(q, q2, f0, two, ts, u0, b, yy, e, d, n, k, i, vs, v, x, m, u, z, f, ey, ev, wi, sb, h, c, my, ol, bo, Dl.write(f0, m, u, z, b, v, x, l, Sa.four.is(b, lo), h))
+      wrote.all(q, q2, f0, two, ts, u0, b, yy, e, d, n, k, i, vs, v, x, m, u, z, f, ey, ev, wi, sb, h, c, my, ol, bo, Dl.write(f0, m, u, z, b, v, x, l, Sa.four.is(b, lo), Dl.bar.put(ts, f0, b, v, wi, c), h))
 
 def turn.flow() -> {Lf.Flow(~Now, ~clear, ~puts, ~meet, Ma.Turn(), Begin()) == Some{End()} : Maybe<&2, Now>}:
   {==}
