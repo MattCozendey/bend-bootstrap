@@ -72,7 +72,7 @@ def cut.rest(+ss: F.Sides(), +j: Nat, +c: Md.Cfg, +two: Nat, +most: U32, +waits:
       (Con{F.Side.rest{y}, Con{s, r}}, (as2, (last, (d3, (u, ((Equal.cong(Tr.Acts(), Tr.Acts(), z => Con{Tr.Act.host{y}, z}, List.append(&2, Tr.Act, F.Lane.acts(Con{s, r}), as2), as, ea1), es1), (sl1, (me, (cl, (bp, pr1))))))))))
 
 def far.rest(+gr: Bool, +k: Nat, +j: Nat, +c: Md.Cfg, +two: Nat, +most: U32, +waits: Bool, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +y: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +me: F.Meets(two, most, waits, c, d, v), +cl: S.Control.is(v, 0, 0), +bp: N.Break.puts(v, y, two), +nx: N.Break.next(waits, v, y, waits),
-  +an: F.Answers(Md.Has.host(most), most, v, y), h: Far(gr, k, j, c, two, most, waits, as, d, y, d2, w)) -> Far(gr, k, j, c, two, most, waits, Con{Tr.Act.host{y}, as}, d, v, d2, w):
+  +an: F.Puts(Md.Has.host(most), most, v, y), h: Far(gr, k, j, c, two, most, waits, as, d, y, d2, w)) -> Far(gr, k, j, c, two, most, waits, Con{Tr.Act.host{y}, as}, d, v, d2, w):
   match h:
     case Inl{Tuple{+ss, Tuple{+as2, Tuple{+last, Tuple{+d3, Tuple{+u, Tuple{Tuple{+ea, +es}, Tuple{sl, pr}}}}}}}}:
       Inl{cut.rest(ss, j, c, two, most, waits, as, as2, last, d, v, y, d3, u, me, cl, bp, ea, es, sl, pr)}
@@ -142,7 +142,7 @@ def end.step(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, 
   far.end(gr, k, j, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, gs, xs, Con{x, qs}), two, most, False{}, as, d, v, d2, w, me, bo, step.far(gr, k, j, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, gs, xs, Con{x, qs}), Fw.On(us2, m2, 1n, ts, gs, xs, Con{x, qs}), two, most, False{}, as, d, v, d2, w, e, f(us2)(m2)(st)(Fw.good.next(q, j, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, gs, xs, Con{x, qs}), Fw.On(us2, m2, 1n, ts, gs, xs, Con{x, qs}), most, sm, e, ok))))
 
 def ask.step(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +k: Nat, +j: Nat, +q: Qr.Rule, +ts: Fw.Rs(), +gs: Fw.Grants(), +xs: Md.Bytes(), +us: Fw.Vs(), +m: Mm.Buffers, +y: Maybe<&2, Nat>, +g: Word(16n), +b: Bool, +rdy: Fw.Stopped(two, most, n, Con{u, Fw.Hosts(as)}, us, m, d, v), +ok: Fw.Good(Qr.Steps(q, 1n+j, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most)), +cl: S.Control.is(v, 0, 4), +bp: N.Break.puts(v, u, two),
-  +an: F.Answers(Md.Has.host(most), most, v, u), l: K.P2(Fw.Same(q, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most), K.P2(F.Over(Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), 4), Fw.To.ready(two, most, n, True{}, Fw.Hosts(as), Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), ts, gs, xs, Con{x, qs}, d, u))),
+  +an: F.Puts(Md.Has.host(most), most, v, u), l: K.P2(Fw.Same(q, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most), K.P2(F.Over(Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), 4), Fw.To.ready(two, most, n, True{}, Fw.Hosts(as), Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), ts, gs, xs, Con{x, qs}, d, u))),
   f: @+us: Fw.Vs() -> @+m: Mm.Buffers -> Fw.Ready(two, most, n, True{}, Fw.Hosts(as), us, m, d, u) -> Fw.Good(Qr.Steps(q, j, Fw.On(us, m, 1n, ts, gs, xs, Con{x, qs}), most)) -> Far(gr, k, j, Fw.On(us, m, 1n, ts, gs, xs, Con{x, qs}), two, most, True{}, as, d, u, d2, w)) -> Far(gr, 1n+k, 1n+j, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), two, most, False{}, Con{Tr.Act.host{u}, as}, d, v, d2, w):
   (+sm, l1) = l
   (+bo, l2) = l1
@@ -185,7 +185,7 @@ def stopped.end(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)
   (1n+k, (ts, (gs, (xs, +q => +j => +us => +m => +g => +b => +rdy => +ok => split(gr, 1n+k, j, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, gs, xs, Con{x, qs}), two, most, False{}, as, d, v, d2, w, Fw.stopped.meets(two, most, n, Fw.Hosts(as), us, m, d, v, 0n, Md.Rest{Con{Fw.Rd(g, b), ts}, gs, xs, Con{x, qs}}, rdy), q, ok, +j2 => +ok2 => end.step(gr, two, most, n, x, qs, as, d, v, d2, w, k, j2, q, ts, gs, xs, us, m, g, b, rdy, ok2,
     l(two)(most)(n)(d)(v)(e)(cl)(q)(Fw.Hosts(as))(us)(m)(ts)(gs)(xs)(x)(qs)(g)(b)(rdy)(Fw.good.head(q, j2, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, gs, xs, Con{x, qs}), most, ok2)), h(q)(j2)))))))
 
-def stopped.ask(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +cl: S.Control.is(v, 0, 4), +bp: N.Break.puts(v, u, two), +an: F.Answers(Md.Has.host(most), most, v, u), l: Fw.Ask.at(two, most, n, d, v, u), f: Way.ready(gr, as, two, most, n, x, qs, True{}, d, u, d2, w)) -> Way.stopped(gr, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, d, v, d2, w):
+def stopped.ask(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +cl: S.Control.is(v, 0, 4), +bp: N.Break.puts(v, u, two), +an: F.Puts(Md.Has.host(most), most, v, u), l: Fw.Ask.at(two, most, n, d, v, u), f: Way.ready(gr, as, two, most, n, x, qs, True{}, d, u, d2, w)) -> Way.stopped(gr, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, d, v, d2, w):
   (+y, l1) = l
   (+k, f1) = f
   (+ts, f2) = f1
@@ -194,13 +194,13 @@ def stopped.ask(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)
   (1n+k, (ts, (Con{y, gs}, (xs, +q => +j => +us => +m => +g => +b => +rdy => +ok => split(gr, 1n+k, j, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), two, most, False{}, Con{Tr.Act.host{u}, as}, d, v, d2, w, Fw.stopped.meets(two, most, n, Con{u, Fw.Hosts(as)}, us, m, d, v, 0n, Md.Rest{Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}}, rdy), q, ok, +j2 => +ok2 => ask.step(gr, two, most, n, x, qs, as, d, v, d2, w, u, k, j2, q, ts, gs, xs, us, m, y, g, b, rdy, ok2, cl, bp, an,
     l1(q)(Fw.Hosts(as))(us)(m)(ts)(gs)(xs)(x)(qs)(g)(b)(rdy)(Fw.good.head(q, j2, Fw.On(us, m, 0n, Con{Fw.Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most, ok2)), h(q)(j2)))))))
 
-def ready.rest(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +e: Fw.Env(two, most, n), +gw: N.Break.grown(v, u), +wf: {waits == False{} : Bool}, +bp: N.Break.puts(v, u, two), +an: F.Answers(Md.Has.host(most), most, v, u), l: Fw.Rest.law(), f: Way.ready(gr, as, two, most, n, x, qs, waits, d, u, d2, w)) -> Way.ready(gr, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):
+def ready.rest(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +e: Fw.Env(two, most, n), +gw: N.Break.grown(v, u), +wf: {waits == False{} : Bool}, +bp: N.Break.puts(v, u, two), +an: F.Puts(Md.Has.host(most), most, v, u), l: Fw.Rest.law(), f: Way.ready(gr, as, two, most, n, x, qs, waits, d, u, d2, w)) -> Way.ready(gr, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):
   (+k, f1) = f
   (+ts, f2) = f1
   (+gs, f3) = f2
   (+xs, h) = f3
   (k, (ts, (gs, (xs, +q => +j => +us => +m => +rdy => +ok => far.rest(gr, k, j, Fw.On(us, m, 1n, ts, gs, xs, Con{x, qs}), two, most, waits, as, d, v, u, d2, w, Fw.ready.meets(two, most, n, waits, Con{u, Fw.Hosts(as)}, us, m, d, v, 1n, Md.Rest{ts, gs, xs, Con{x, qs}}, rdy),
-    Fw.ready.status(two, most, n, x, qs, waits, Con{u, Fw.Hosts(as)}, us, m, d, v, d2, w, rdy), bp, Inr{(gw, (wf, wf))}, an, h(q)(j)(us)(m)(l(two)(most)(n)(waits)(Fw.Hosts(as))(us)(m)(d)(v)(u)(e)(gw)(Inl{wf})(bp)(an)(rdy))(ok))))))
+    Fw.ready.status(two, most, n, x, qs, waits, Con{u, Fw.Hosts(as)}, us, m, d, v, d2, w, rdy), bp, Inr{(gw, (wf, wf))}, an, h(q)(j)(us)(m)(l(two)(most)(n)(waits)(Fw.Hosts(as))(us)(m)(d)(v)(u)(e)(gw)(Inl{wf})(bp)(F.puts.of(Md.Has.host(most), most, v, u, an))(rdy))(ok))))))
 
 def ready.nil(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +a: {d2 == d : S.Cpu}, +b: {w == v : Mm.Buffers}, l: Fw.Tail.at(gr, two, most, n, d, v)) -> Way.ready(gr, Nil{}, two, most, n, x, qs, waits, d, v, d2, w):
   (+h, l0) = l
@@ -263,14 +263,14 @@ def way.mark(+gr: Bool, +st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Na
   (en, _) = p3
   way.both(gr, st, Con{Tr.Act.bulk{d1, u}, as}, two, most, n, x, qs, waits, d, v, d2, w, e, Fw.bulk.status(two, d, v, d1, u, d1, u, tr), en, way.bulk(gr, Mk.At(v, F.Cpu.pc(d)), st, as, two, most, n, x, qs, waits, d, v, d2, w, d1, u, e, tr, sy, {==}, sy, fl, bl, f))
 
-def way.ask(+gr: Bool, st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +e: Fw.Env(two, most, n), +cl: S.Control.is(v, 0, 4), +bp: N.Break.puts(v, u, two), +an: F.Answers(Md.Has.host(most), most, v, u), l: Fw.Ask.law(), f: Way.ready(gr, as, two, most, n, x, qs, True{}, d, u, d2, w)) -> Way(gr, st, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):
+def way.ask(+gr: Bool, st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +e: Fw.Env(two, most, n), +cl: S.Control.is(v, 0, 4), +bp: N.Break.puts(v, u, two), +an: F.Puts(Md.Has.host(most), most, v, u), l: Fw.Ask.law(), f: Way.ready(gr, as, two, most, n, x, qs, True{}, d, u, d2, w)) -> Way(gr, st, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):
   match st:
     case False{}:
       ready.no(gr, two, most, n, x, qs, Con{Tr.Act.host{u}, as}, waits, d, v, d2, w, cl)
     case True{}:
-      stopped.ask(gr, two, most, n, x, qs, as, d, v, d2, w, u, cl, bp, an, l(two)(most)(n)(d)(v)(u)(e)(cl)(bp)(an), f)
+      stopped.ask(gr, two, most, n, x, qs, as, d, v, d2, w, u, cl, bp, an, l(two)(most)(n)(d)(v)(u)(e)(cl)(bp)(F.puts.of(Md.Has.host(most), most, v, u, an)), f)
 
-def way.host(+gr: Bool, +st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +b: Bool, +e: Fw.Env(two, most, n), +bp: N.Break.puts(v, u, two), +an: F.Answers(Md.Has.host(most), most, v, u), nx: N.Break.next(Fw.Wt(st, waits), v, u, b), en: Fw.End.law(), ak: Fw.Ask.law(), rs: Fw.Rest.law(), f: Way.ready(gr, as, two, most, n, x, qs, b, d, u, d2, w)) ->
+def way.host(+gr: Bool, +st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +b: Bool, +e: Fw.Env(two, most, n), +bp: N.Break.puts(v, u, two), +an: F.Puts(Md.Has.host(most), most, v, u), nx: N.Break.next(Fw.Wt(st, waits), v, u, b), en: Fw.End.law(), ak: Fw.Ask.law(), rs: Fw.Rest.law(), f: Way.ready(gr, as, two, most, n, x, qs, b, d, u, d2, w)) ->
   Way(gr, st, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):
   match nx:
     case Inl{Tuple{+cl, +q}}:
@@ -278,7 +278,7 @@ def way.host(+gr: Bool, +st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Na
     case Inr{Tuple{+gw, Tuple{+q0, +q1}}}:
       way.both(gr, st, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w, e, Fw.grown.status(v, u, gw), en, ready.rest(gr, two, most, n, x, qs, as, Fw.Wt(st, waits), d, v, d2, w, u, e, gw, q0, bp, an, rs, (%N.next.same(Fw.Wt(st, waits), b, q0, q1) : Way.ready(gr, as, two, most, n, x, qs, _, d, u, d2, w); f)))
 
-def way.puts(+gr: Bool, +st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +b: Bool, +e: Fw.Env(two, most, n), +bp: N.Break.puts(v, u, two), +an: F.Answers(Md.Has.host(most), most, v, u), nx: N.Break.next(Fw.Wt(st, waits), v, u, b), p: Fw.Pack(), f: Way.ready(gr, as, two, most, n, x, qs, b, d, u, d2, w)) ->
+def way.puts(+gr: Bool, +st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +b: Bool, +e: Fw.Env(two, most, n), +bp: N.Break.puts(v, u, two), +an: F.Puts(Md.Has.host(most), most, v, u), nx: N.Break.next(Fw.Wt(st, waits), v, u, b), p: Fw.Pack(), f: Way.ready(gr, as, two, most, n, x, qs, b, d, u, d2, w)) ->
   Way(gr, st, Con{Tr.Act.host{u}, as}, two, most, n, x, qs, waits, d, v, d2, w):
   (_, p1) = p
   (_, p2) = p1
@@ -310,7 +310,7 @@ def way(as: Tr.Acts(), +gr: Bool, +st: Bool, +two: Nat, +most: U32, +n: Nat, +x:
       (h2, h3) = h1
       (nx, +an) = h2
       (+bp, hr) = h3
-      way.puts(gr, st, rest, two, most, n, x, qs, waits, d, v, d2, w, u, b, e, bp, an, nx, p, way(rest, gr, False{}, two, most, n, x, qs, b, d, u, d2, w, e, Pd.host(Md.Has.host(most), most, two, v, u, pg, bp, an), ls, hr))
+      way.puts(gr, st, rest, two, most, n, x, qs, waits, d, v, d2, w, u, b, e, bp, an, nx, p, way(rest, gr, False{}, two, most, n, x, qs, b, d, u, d2, w, e, Pd.host(Md.Has.host(most), most, two, v, u, pg, bp, F.puts.of(Md.Has.host(most), most, v, u, an)), ls, hr))
 
 def Ends(+gr: Bool, +two: Nat, +most: U32, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +d2: S.Cpu, +w: Mm.Buffers, +x: List<&2, Word(8n)>, +qs: Md.Bytes()) -> Type:
   Sigma<&2, &1, Nat, k => Sigma<&2, &1, Fw.Rs(), ts => Sigma<&2, &1, Fw.Grants(), gs => Sigma<&2, &1, Md.Bytes(), xs => Sigma<&2, &1, Mm.Buffers, m => F.Begin(v, m) &
