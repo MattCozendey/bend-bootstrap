@@ -296,6 +296,16 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     The bound of the turns (lanes_ticks, lanes_most_turns) is the same: it counts states, and not what a turn does.
     Judged with it: the 47 files of this folder that speak of Turned, Steps, Walk, Within, Since or Track, in one book: 13566 found, 0 refused, 0 unknown. Not in it: lanes_end_law (We.Since is not defined, also without this change);
          lanes_runs and the three lane_*_way files (in work).
+ J10 Start.now (lanes_lane_call), the task of the lane at a new call, with the memory m that the lane sees: LESS IS ASKED of m. Comes.law and After.law of lanes_joins_law have the same change, and On of lanes_shows_views.
+    old  N.Stay(N.Lane.others(l, y, cs), m, mem(cs))      the bottom frame, the shown cells, the notes AND the places of all other lanes have in m the words that the state has
+    new  N.Stay(Se.Open(cs), m, mem(cs))                  Open (new, lanes_sees): the bottom frame, the shown cells, the notes
+    Why  Lane 2 wrote 5 in its new space since its call, where mem(cs) has 0. Its clause (Lane.goes.far) says so of its own memory, and a pass in the call leaves the cells of the state.
+         Lane 1 jumps: m has all words of the buffer 1, so 5. The old text wants 0 there, so it is false with more than one lane at work.
+    Comes of lanes_joins_law said Cells.next(cs, Now(cs, m, s)), the same fault: now Cells.fine of these cells only. After.law gives the cells After(h, cs, m, s): m, with the words of mem(cs) at the places of the others.
+    Cells.next and the state do not change: there the places of the others are as they were. So a turn that makes a state does not take m for it. lanes_mixed.bend, new, 1232 found, 0 refused: LEMMA next gives Cells.next and LEMMA start gives
+    Start.now for the cells with m mixed so (Cells.mix), from Task.now (new, lanes_next_call: the lane sees the memory of the cells itself). The laws of a turn that shows use both; their premise asks less too (Open).
+    Judged with it, 0 refused, found: lanes_start_saved 1475, _records_stay 572, _joins_law 5816, _joins_after 6240 (proven as before), _next_opens 3319, _shows_memory 1609, _shows_turn 2585, _shows_same 1057, and in one book _joins_opens, _last_behind,
+         _pass_behind, _own_law, _lane_quiet, _inside_clause, _quits_off 10038.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
@@ -313,3 +323,10 @@ K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.b
     Judged with it: the 33 files that changed and lanes_placed.bend in one book, 10511 found, 0 refused, 0 unknown.
          Leaves of lanes_home.bend (a premise of its laws, what a turn of the program leaves) says Cpu.stands too. Who gives it: placed of lanes_home_frame.bend. After the merge of b7e5b588d the lanes_home files, lanes_loads_proof and lanes_left_outcome
          in one book: 3978 found, 0 refused, 0 unknown.
+ K3 Lane.leaves of lanes_now.bend, a lane that said that it leaves its offer: MORE IS SAID.
+    old  .. & Waits.at & Space.regs(v, s)
+    new  .. & Waits.at & Space.regs(v, s) & Room.rests(cs, v, s)      Room.rests: what N.Piece.now asks of a lane without a task (the registers that Clean reads, and the two words of its watched frames that count are numbers)
+    Why  After.law of the way leaves, the case that the lane gives its offer up: the task is left then, so the lane has no task (busy is False), and Piece.now asks Room.rests of the same registers and the same memory; the pass writes none of them.
+         Counterexample, by reading: the registers of v at which the saved instruction writes old (21) or the end (14) before the call. Lane.leaves speaks of them only behind that turn (Lane.jumps: Call.at of w), so v may have any word there, and the state
+         after the pass does not hold. The memory of now has no clause either: Lane.memory ties m to cs only where cells are shown. The same is needed when another lane ends the offer (Lane.gone has no task).
+    Who gives it: the maker of the state, as for Space.regs: Moved of lanes_room.bend at the last turn before. The turns of others keep it (rests of lanes_rest_room), and so does the save.

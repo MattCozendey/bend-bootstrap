@@ -49,7 +49,7 @@ def distinct(+c: Rp.Source, +bs: List<&2, Cd.Body>, +forks: Bool, +ms: Re.Marks(
   +ss = Ls.Source.bodies(c)
   Fr.same.distinct(hs, ss, Fr.subs.same(hs, ss, nn, Fr.source.subs(c, nn, nn)), Fr.same.distinct(bs, hs, Fr.subs.same(bs, hs, nn, Fr.fronts.subs(hs, bs, nn, nn, o)), Se.distinct.of(Bg.Collects.body(), Lk2.Boot(Lk2.Top(bs), forks), Lk2.Turn(), bs, d)))
 
-def of.code(+c: Rp.Source, +bs: List<&2, Cd.Body>, +forks: Bool, +ms: Re.Marks(), +code: List<&2, U32>, +o: Se.Of(c, bs, forks, ms), x: Lk2.Fits(bs, forks, code)) -> Nu.DistinctKeys(Ls.Source.bodies(c)):
+def names.code(+c: Rp.Source, +bs: List<&2, Cd.Body>, +forks: Bool, +ms: Re.Marks(), +code: List<&2, U32>, +o: Se.Of(c, bs, forks, ms), x: Lk2.Fits(bs, forks, code)) -> Nu.DistinctKeys(Ls.Source.bodies(c)):
   (_, (_, (d, _))) = x
   distinct(c, bs, forks, ms, o, d)
 
@@ -72,7 +72,7 @@ def valid.ok(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +i: {Fs.Prog.is_ok
 # LEMMA: the source of the program hs of the book is valid, when the compiler makes code of it
 def valid(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +small: Small(ds), +ok: Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), +bs: List<&2, Cd.Body>, +forks: Bool, +ms: Re.Marks(), +code: List<&2, U32>, +o: Se.Of(Ld.Src(n, ds, hs), bs, forks, ms), +e: Lk2.Coded(bs, forks, code)) ->
   {Va.Program.is_valid(True{}, Se.Prog(Ld.Src(n, ds, hs)), V.Depths()) == True{} : Bool}:
-  valid.ok(Ld.St(n, ds), Ld.Ps(n, ds, hs), is_ok(n, ds, hs, small, ok), of.code(Ld.Src(n, ds, hs), bs, forks, ms, code, o, Lk2.code.is(bs, forks, code, e)))
+  valid.ok(Ld.St(n, ds), Ld.Ps(n, ds, hs), is_ok(n, ds, hs, small, ok), names.code(Ld.Src(n, ds, hs), bs, forks, ms, code, o, Lk2.code.is(bs, forks, code, e)))
 
 # The program with many lanes
 # ---------------------------

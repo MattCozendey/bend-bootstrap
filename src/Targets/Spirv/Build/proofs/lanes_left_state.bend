@@ -93,7 +93,7 @@ def regs.of(+n: Lr0.Nums, s: S.Space, +v: Mm.Buffers, h: N.Space.regs(n, v, s)) 
 # the registers of a lane that leaves
 def regs(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.leaves(g, l, own, es, r, fs, id, cs, s, v)) -> Wa.Regs(N.Prog.nums(g), v, s):
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, a}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}}}}}}}}}}:
       regs.of(N.Prog.nums(g), s, v, a)
 
 # its own work, and its memory. id: the record that it waits for

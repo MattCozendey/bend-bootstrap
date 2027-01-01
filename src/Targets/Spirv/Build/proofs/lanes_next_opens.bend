@@ -122,32 +122,32 @@ def same.left(ps: H.Spots(), +qs: H.Spots(), +m: H.Mem(), +k: H.Mem(), h: N.Stay
       (x, same.left(rest, qs, m, k, t))
 
 # the memory m that the lane sees has the bottom and the shown cells as m1 has them
-def same.shown(+l: Nat, +y: Rt.Layout, +m1: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +m: H.Mem(), h: N.Stay(N.Lane.others(l, y, S.Cells{m1, ks, ns, ss}), m, m1)) -> Hp.Spots.same(Con{Se.Bottom(), ks}, m1, m):
+def same.shown(+m1: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +m: H.Mem(), h: N.Stay(Se.Open(S.Cells{m1, ks, ns, ss}), m, m1)) -> Hp.Spots.same(Con{Se.Bottom(), ks}, m1, m):
   match h:
     case Tuple{a, b}:
-      (a, same.left(ks, List.append(&2, Gc.Spot, ns, S.Spaces.spans(P.Lanes.less(ss, l), y)), m, m1, b))
+      (a, same.left(ks, ns, m, m1, b))
 
 # m1: the memory of the state. m: the memory that the lane sees
 def at.start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +xs: List<&2, S.Noted>, cs: S.Cells, +s: S.Space, +m1: H.Mem(), +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers,
-  c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s), st: N.Stay(N.Lane.others(l, N.Prog.layout(g), Now(l, cs, m1, s)), m, m1)) ->
+  c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s), st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, m1)) ->
     Nc.At.start(g, l, own, e, fs, xs, Now(l, cs, m1, s), s, m, Shown(Now(l, cs, m1, s)), k, x, u, v):
   match g cs:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} S.Cells{+m0, +ks, +ns, +ss}:
       +rs = P.Lanes.put(ss, l, s)
-      (sv, (calls.now(n, ms, top, l, e, k, x, u, m, ks, ns, ss, rs, s, c), (((Nil{}, {==}), same.shown(l, y, m1, ks, ns, rs, m, st)), (nf, task.words(own, e, k, fs, xs, v, two, m, ks, ns, rs, s, w)))))
+      (sv, (calls.now(n, ms, top, l, e, k, x, u, m, ks, ns, ss, rs, s, c), (((Nil{}, {==}), same.shown(m1, ks, ns, rs, m, st)), (nf, task.words(own, e, k, fs, xs, v, two, m, ks, ns, rs, s, w)))))
 
-def stay.mem(+l: Nat, cs: S.Cells, +m1: H.Mem(), +s: S.Space, +y: Rt.Layout, +m: H.Mem(), h: N.Stay(N.Lane.others(l, y, Now(l, cs, m1, s)), m, S.Cells.mem(Now(l, cs, m1, s)))) -> N.Stay(N.Lane.others(l, y, Now(l, cs, m1, s)), m, m1):
+def stay.mem(+l: Nat, cs: S.Cells, +m1: H.Mem(), +s: S.Space, +m: H.Mem(), h: N.Stay(Se.Open(Now(l, cs, m1, s)), m, S.Cells.mem(Now(l, cs, m1, s)))) -> N.Stay(Se.Open(Now(l, cs, m1, s)), m, m1):
   match cs h:
     case S.Cells{_, _, _, _} h:
       h
 
 # LEMMA. c: the machine is at e, as Meets.law gives it (At of ./lanes_meets.bend). m1: the memory of the state
 def start(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +s: S.Space, +m1: H.Mem(), +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers,
-  re: S.Records.at(fs, Now(l, cs, m1, s)), +st: N.Stay(N.Lane.others(l, N.Prog.layout(g), Now(l, cs, m1, s)), m, S.Cells.mem(Now(l, cs, m1, s))), sl: Slice(g, ep, said, bs, l, own, fs, v), c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s)) ->
+  re: S.Records.at(fs, Now(l, cs, m1, s)), +st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, S.Cells.mem(Now(l, cs, m1, s))), sl: Slice(g, ep, said, bs, l, own, fs, v), c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s)) ->
     Lc.Start.now(g, ep, said, Now(l, cs, m1, s), bs, l, own, e, fs):
   match sl:
     case Tuple{a, Tuple{b, Tuple{c1, Tuple{d, f}}}}:
-      (re, (v, (a, (b, ((c1, (d, f)), (s, (now.space(l, cs, m1, s), (m, (st, (xs, (k, (x, (u, at.start(g, l, own, e, fs, xs, cs, s, m1, m, k, x, u, v, c, sv, nf, w, stay.mem(l, cs, m1, s, N.Prog.layout(g), m, st)))))))))))))))
+      (re, (v, (a, (b, ((c1, (d, f)), (s, (now.space(l, cs, m1, s), (m, (st, (xs, (k, (x, (u, at.start(g, l, own, e, fs, xs, cs, s, m1, m, k, x, u, v, c, sv, nf, w, stay.mem(l, cs, m1, s, m, st)))))))))))))))
 
 # The state before
 # ----------------

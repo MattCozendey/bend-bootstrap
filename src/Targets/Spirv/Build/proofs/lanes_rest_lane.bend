@@ -10,6 +10,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/calls.bend as Nc
+import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
@@ -23,6 +24,8 @@ import ./lanes_sees.bend as Se
 import ./lanes_holds.bend as H
 import ./lanes_now.bend as N
 import ./lanes_rest_view.bend as Vi
+import ./lanes_clean_code.bend as Cc
+import ../../Code/impl.bend as Cd
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -176,13 +179,30 @@ def space.regs(+n: Lr.Nums, s: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(
     case S.Space{+start, _, +base, _, _, _} Tuple{a, b}:
       (has.on(n, Nt.Wd.adr{start}, 20n, v, x, e, a), has.on(n, Nt.Wd.adr{base}, 27n, v, x, e, b))
 
-# LAW. The same for a lane that leaves its task
+def read.on(+j: U32, +y: U32, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: {Me.Read(v, 0, j) == Some{y} : Mu()}) -> {Me.Read(x, 0, j) == Some{y} : Mu()}:
+  Equal.trans(Mu(), Me.Read(x, 0, j), Me.Read(v, 0, j), Some{y}, Vi.at.read(v, x, 0, j, e), h)
+
+def adr.on(+i: Nat, +a: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: Cc.Adr(v, i, a)) -> Cc.Adr(x, i, a):
+  (a1, a2) = h
+  (read.on(Ls.At(i), Cd.Low8(a), v, x, e, a1), read.on(U32.add(Ls.At(i), 1), 0, v, x, e, a2))
+
+def idle.regs(+n: Lr.Nums, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +next: Nt.Wd, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: Cc.Idle(n, v, start, lim, base, old, end, next)) -> Cc.Idle(n, x, start, lim, base, old, end, next):
+  ((a1, (a2, (a3, (a4, a5)))), (b1, (b2, (c1, (c2, (c3, c4)))))) = h
+  ((adr.on(20n, start, v, x, e, a1), (adr.on(25n, lim, v, x, e, a2), (adr.on(27n, base, v, x, e, a3), (adr.on(21n, old, v, x, e, a4), adr.on(14n, end, v, x, e, a5))))),
+    (has.on(n, next, 15n, v, x, e, b1), (has.on(n, Nt.Wd.num{0n}, 22n, v, x, e, b2), (read.on(17, 0, v, x, e, c1), (read.on(19, 0, v, x, e, c2), (read.on(21, 0, v, x, e, c3), read.on(25, 0, v, x, e, c4)))))))
+
+def idle.on(s: S.Space, +n: Lr.Nums, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Space.idle(n, v, s)) -> N.Space.idle(n, x, s):
+  match s:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{_, _, _, _, _, _, +end, +next}, _}:
+      idle.regs(n, start, lim, base, old, end, next, v, x, e, h)
+
+# LAW. The same for a lane that leaves its task. h3: its two words that count
 def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +q: Nc.Beside, +fs: S.Frames(), +id: Nat, +n: H.Mem(), +sh: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +n2: H.Mem(), +sh2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +p: S.Space, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x),
-  h: N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n, sh, ns, ss}, p, v), h2: @+ks: H.Spots() -> @+m: H.Mem() -> @+t: Mm.Buffers -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n, sh, ns, ss}, p, m, t, v, N.Prog.two(g)) -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n2, sh2, ns2, ss2}, p, m, t, x, N.Prog.two(g))) ->
+  h: N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n, sh, ns, ss}, p, v), h2: @+ks: H.Spots() -> @+m: H.Mem() -> @+t: Mm.Buffers -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n, sh, ns, ss}, p, m, t, v, N.Prog.two(g)) -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n2, sh2, ns2, ss2}, p, m, t, x, N.Prog.two(g)), h3: N.Room.rests(N.Prog.nums(g), S.Cells{n, sh, ns, ss}, v, p) -> N.Room.rests(N.Prog.nums(g), S.Cells{n2, sh2, ns2, ss2}, x, p)) ->
   N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n2, sh2, ns2, ss2}, p, x):
   match h:
-    case Tuple{+a, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{b1, Tuple{b2, Tuple{a3, Tuple{a4, Tuple{l1, Tuple{l2, Tuple{Tuple{l3, Tuple{l4, l5}}, Tuple{l6, l7}}}}}}}}}}}}:
+    case Tuple{+a, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{b1, Tuple{b2, Tuple{a3, Tuple{a4, Tuple{l1, Tuple{l2, Tuple{Tuple{l3, Tuple{l4, l5}}, Tuple{l6, Tuple{l7, l8}}}}}}}}}}}}}:
       +two = N.Prog.two(g)
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
       (a, (u, (m, (ks, (h2(ks)(m)(u)(b1), (right(4n, u, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2), (stands(a, v, x, e, a3), (jumps(g, l, own, es, q, fs, a, u, m, ks, ns, ss, ns2, ss2, p, a4),
-        (link(v, x, two, 17, 4, e, l1), (link(v, x, two, 21, 1, e, l2), ((link(v, x, two, 20, k, e, l3), (link(v, x, two, 44, k, e, l4), link(v, x, two, 45, k, e, l5))), (waits(two, own, es, id, v, x, e, l6), space.regs(N.Prog.nums(g), p, v, x, e, l7)))))))))))))
+        (link(v, x, two, 17, 4, e, l1), (link(v, x, two, 21, 1, e, l2), ((link(v, x, two, 20, k, e, l3), (link(v, x, two, 44, k, e, l4), link(v, x, two, 45, k, e, l5))), (waits(two, own, es, id, v, x, e, l6), (space.regs(N.Prog.nums(g), p, v, x, e, l7), h3(l8))))))))))))))
