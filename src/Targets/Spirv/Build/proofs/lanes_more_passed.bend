@@ -1,7 +1,7 @@
 # The pass of a lane that shows
 # =============================
 #
-# passed: Due, the rest of the pass and the save, for a lane at its call that has room (pass of ./lanes_more_run.bend), and what it saves is what it would have saved without Show, with the words of Show, of Top and its variables over it
+# passed: Due, the rest of the pass and the save, for a lane at its call that has room (pass of ./lanes_more_runs_pass.bend), and what it saves is what it would have saved without Show, with the words of Show, of Top and its variables over it
 # (orders of ./lanes_more_runs.bend).
 
 import Base
@@ -22,7 +22,7 @@ import ./lanes_more_due.bend as Mdu
 import ./lanes_more_gaps.bend as Mga
 import ../../Model/shared/memory.bend as Mm
 import ./lanes_more_runs.bend as Mr
-import ./lanes_more_run.bend as Mru
+import ./lanes_more_runs_pass.bend as Mru
 import ./lanes_more_shown.bend as Msh
 import ./lanes_more_sets.bend as Mss
 import ./lanes_more_step.bend as Mst
