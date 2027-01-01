@@ -26,17 +26,11 @@ def same.word(+v: Mm.Buffers, +pc: U32, +k: U32, +k2: U32, +r: {Me.Read(v, 3, pc
 
 def jump.case(+c: U32, h: Hh.Goes(c)) -> Jc.Yes(Jc.Case.calm(Jc.Ops(), U32.and(c, 127), 0)):
   match h:
-    case Inl{Inl{+e}}:
-      %Equal.sym(U32, U32.and(c, 127), 62, e) : Jc.Yes(Jc.Case.calm(Jc.Ops(), _, 0))
-      {==}
-    case Inl{Inr{Inl{+e}}}:
+    case Inl{+e}:
       %Equal.sym(U32, U32.and(c, 127), 63, e) : Jc.Yes(Jc.Case.calm(Jc.Ops(), _, 0))
       {==}
-    case Inl{Inr{Inr{+e}}}:
-      %Equal.sym(U32, U32.and(c, 127), 64, e) : Jc.Yes(Jc.Case.calm(Jc.Ops(), _, 0))
-      {==}
     case Inr{Inl{+e}}:
-      %Equal.sym(U32, U32.and(c, 127), 65, e) : Jc.Yes(Jc.Case.calm(Jc.Ops(), _, 0))
+      %Equal.sym(U32, U32.and(c, 127), 64, e) : Jc.Yes(Jc.Case.calm(Jc.Ops(), _, 0))
       {==}
     case Inr{Inr{+e}}:
       %Equal.sym(U32, U32.and(c, 127), 66, e) : Jc.Yes(Jc.Case.calm(Jc.Ops(), _, 0))

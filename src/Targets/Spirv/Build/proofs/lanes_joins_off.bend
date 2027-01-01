@@ -41,6 +41,7 @@ import ./lanes_reads.bend as Rd
 import ./lanes_joins_alike.bend as Ja
 import ./lanes_apart.bend as Ap
 import ./lanes_goes.bend as Go
+import ./lanes_echo_half.bend as Eh
 
 def Tasks() -> Data:
   List<&2, S.Task>
@@ -120,10 +121,15 @@ def few(+t0: S.Task, +xs: Tasks(), +ys: Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss
     case Tuple{_, Tuple{f, Tuple{_, Tuple{_, o}}}}:
       (f, o)
 
+def held(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +p: U32, +k: U32, +c: U32, h: Fs.But.off(i, N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, u, p, k, c)) -> Eh.Held(g, u, cs):
+  match h:
+    case Tuple{Tuple{Tuple{f, Tuple{r, _}}, _}, _}:
+      (r, f)
+
 def off.of(+i: Maybe<&2, N.Far>, +g: N.Prog, +ps: H.Spots(), +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +t0: S.Task, +ts: Tasks(), +xs: Tasks(), +ys: Tasks(), +sd: Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +p: U32, +k: U32, +c: U32,
   +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +hl: Gc.Le(2n+j, 64n), +ro: Re.Room(N.Prog.two(g)), sl: Jn.Slice(g, ps, 1n+j, S.Cells{m, shown, notes, ss}, ss, s, s2, u, w), le: Less(t0, ts, Tl.Tasks.at(xs, Nc.Runs(1n+j, own, e, es), ys), sd, ck, j), fo: Gc.And(Fw.Few(Con{t0, ts}, Con{t0, Tl.Tasks.at(xs, Nc.Runs(1n+j, own, e, es), ys)}), S.All.once(S.All{Con{t0, Tl.Tasks.at(xs, Nc.Runs(1n+j, own, e, es), ys)}, sd, ck})),
   +ow: N.Task.goes.far(None{}, g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, 1n+j, s2), w, Nc.Runs(1n+j, own, e, es)), vw: Hp.Ex(Mm.Buffers, x => S.View.of(w, 1n+j, N.Prog.two(g), x)),
-  la: Re.Own.lane(N.Turn{g, q, s0, r, e0, wd}, g, e0, 2n+j, Con{t0, ts}, S.Said.ids(sd), S.Cells{m, shown, notes, ss}, u, p, k, c, j), h: Fs.But.off(i, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, Js.Now(m, shown, notes, ss, 1n+j, s2), w, p, k, c)) ->
+  +he: Eh.Held(g, u, S.Cells{m, shown, notes, ss}), la: Re.Own.lane(N.Turn{g, q, s0, r, e0, wd}, g, e0, 2n+j, Con{t0, ts}, S.Said.ids(sd), S.Cells{m, shown, notes, ss}, u, p, k, c, j), h: Fs.But.off(i, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, Js.Now(m, shown, notes, ss, 1n+j, s2), w, p, k, c)) ->
     Lc.Off.with(i, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{Con{t0, Tl.Tasks.at(xs, Nc.Runs(1n+j, own, e, es), ys)}, sd, ck}, w, Js.Now(m, shown, notes, ss, 1n+j, s2)):
   match sl fo vw:
     case Tuple{st, Tuple{of, Tuple{ke, en}}} Tuple{+f, +o2} Tuple{+x, +y}:
@@ -131,7 +137,7 @@ def off.of(+i: Maybe<&2, N.Far>, +g: N.Prog, +ps: H.Spots(), +q: Ss.Fix, +s0: Fl
       +us = {Tl.Tasks.at(xs, Nc.Runs(1n+j, own, e, es), ys) : Tasks()}
       +ds = {Js.Now(m, shown, notes, ss, 1n+j, s2) : S.Cells}
       close(i, g, q, s0, r, e0, wd, j, w0, t0, ts, us, sd, ck, ds, w, p, k, c, le, rest.own(t0, us, None{}, 1n+j, t, S.Said.ids(sd), ds, w, Jw.own(Con{t0, xs}, 1n+j, ys, sd, ck, own, e, es, None{}, t, ds, w, o2, Unit{}, Inl{ow})),
-        Jl.lane(g, ps, j, S.Cells{m, shown, notes, ss}, m, s, s2, u, w, q, s0, r, e0, wd, hl, hw, hr, ro, st, S.All{Con{t0, ts}, sd, ck}, S.All{Con{t0, us}, sd, ck}, G.Mode.many(), p, k, c, {==}, f, Jn.has(Con{t0, xs}, 1n+j, own, e, es, ys), of, Jn.kept(1n+j, j, {==}, s, s2, ke, en), x, y, la), h)
+        Jl.lane(g, ps, j, S.Cells{m, shown, notes, ss}, m, s, s2, u, w, q, s0, r, e0, wd, hl, hw, hr, he, ro, st, S.All{Con{t0, ts}, sd, ck}, S.All{Con{t0, us}, sd, ck}, G.Mode.many(), p, k, c, {==}, f, Jn.has(Con{t0, xs}, 1n+j, own, e, es, ys), of, Jn.kept(1n+j, j, {==}, s, s2, ke, en), x, y, la), h)
 
 def off.parts(+i: Maybe<&2, N.Far>, +g: N.Prog, +ps: H.Spots(), +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +t0: S.Task, +ts: Tasks(), +xs: Tasks(), +ys: Tasks(), +sd: Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>,
   +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +hl: Gc.Le(2n+j, 64n), +ro: Re.Room(N.Prog.two(g)), sl: Jn.Slice(g, ps, 1n+j, S.Cells{m, shown, notes, ss}, ss, s, s2, u, w), +le: Less(t0, ts, Tl.Tasks.at(xs, Nc.Runs(1n+j, own, e, es), ys), sd, ck, j), +ow: N.Task.goes.far(None{}, g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, 1n+j, s2), w, Nc.Runs(1n+j, own, e, es)),
@@ -139,10 +145,10 @@ def off.parts(+i: Maybe<&2, N.Far>, +g: N.Prog, +ps: H.Spots(), +q: Ss.Fix, +s0:
   f: @+p: U32 -> @+k: U32 -> @+c: U32 -> Fs.But.off(i, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, S.Cells{m, shown, notes, ss}, u, p, k, c) -> Fs.But.off(i, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, Js.Now(m, shown, notes, ss, 1n+j, s2), w, p, k, c)) ->
     Lc.Off.with(i, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{Con{t0, Tl.Tasks.at(xs, Nc.Runs(1n+j, own, e, es), ys)}, sd, ck}, w, Js.Now(m, shown, notes, ss, 1n+j, s2)):
   match h:
-    case Tuple{+p, Tuple{+k, Tuple{+c, Tuple{b, la}}}}:
+    case Tuple{+p, Tuple{+k, Tuple{+c, Tuple{+b, la}}}}:
       +ds = {Js.Now(m, shown, notes, ss, 1n+j, s2) : S.Cells}
       +us = {Tl.Tasks.at(xs, Nc.Runs(1n+j, own, e, es), ys) : Tasks()}
-      off.of(i, g, ps, q, s0, r, e0, wd, j, w0, m, shown, notes, ss, s, s2, u, w, t0, ts, xs, ys, sd, ck, own, e, es, p, k, c, hw, hr, hl, ro, sl, le, few(t0, ts, us, sd, ck, j, le), ow, Jn.view(None{}, g, e0, S.Said.ids(sd), ds, w, 1n+j, own, e, es, ow), la, f(p)(k)(c)(b))
+      off.of(i, g, ps, q, s0, r, e0, wd, j, w0, m, shown, notes, ss, s, s2, u, w, t0, ts, xs, ys, sd, ck, own, e, es, p, k, c, hw, hr, hl, ro, sl, le, few(t0, ts, us, sd, ck, j, le), ow, Jn.view(None{}, g, e0, S.Said.ids(sd), ds, w, 1n+j, own, e, es, ow), held(i, g, q, s0, r, e0, wd, 1n+j, w0, S.All{Con{t0, ts}, sd, ck}, S.Cells{m, shown, notes, ss}, u, p, k, c, b), la, f(p)(k)(c)(b))
 
 # LEMMA. ts: the tasks before, behind that of the program
 def off(+i: Maybe<&2, N.Far>, +g: N.Prog, +ps: H.Spots(), +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +t0: S.Task, +ts: Tasks(), +xs: Tasks(), +ys: Tasks(), +sd: Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>,
