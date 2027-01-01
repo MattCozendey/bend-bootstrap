@@ -1223,3 +1223,8 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     old  Leads.law: the lane is not at the enter of its own offer, and the head of its turn runs on its view and says a jump that is sure. Free.law had that head as a premise
     new  Leads.law: not at the enter, and the word at pc is a jump (Sprung). Heads.law: when the head runs, the jump is sure. Free.law has Sprung as its premise
     Why  That the head runs on the view needs Free.law (the head must read no free place), so the old cut went round in a circle. With the word alone the walk has its turn there, and from that the whole turn of the lane runs (LEMMAs led and head.of of lanes_behind_lead.bend).
+
+V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend, so Follow.law and Follow.cut.law in the conclusion (the premise Starts has only {x == x} more): THE LAWS SAY MORE.
+   old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
+   new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
+   Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.

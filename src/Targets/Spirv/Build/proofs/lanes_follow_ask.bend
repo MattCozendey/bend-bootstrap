@@ -459,10 +459,28 @@ def ask.which(+two: Nat, +most: U32, +n: Nat, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.
     case Inr{+e}:
       ask.two(two, most, n, d, v, w, gv, hh, st, p, y, r, k, (%e : S.Control.is(v, 3, _); v3), v4, (%e : F.Pages(v, _, r); pv), (%e : F.Pages(w, _, k); pw), w4, w5, y0, gg, t)
 
-def paid.drop(+q: Qr.Rule, +two: Nat, +most: U32, +n: Nat, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +c: Md.Cfg, +ts: Fw.Rs(), +gs: Fw.Grants(), +xs: Md.Bytes(), +qs: Md.Bytes(), +d: S.Cpu, +w: Mm.Buffers, h: K.P2(Fw.Same(q, c, most), K.P2(F.Over(c, 4), To.paid(two, most, n, hs, m, v, c, ts, gs, xs, qs, d, w)))) -> K.P2(Fw.Same(q, c, most), K.P2(F.Over(c, 4), Fw.To.ready(two, most, n, True{}, hs, c, ts, gs, xs, qs, d, w))):
+# the two sides have as many pages of the memory now
+def fed.of(+most: U32, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +z: Mm.Buffers, +us: Fw.Vs(), +b: Nat, +r: Md.Rest, h: Paid(most, m, v, w, z)) -> F.Fed(most, Md.Cfg.on{us, z, b, r}, v, w):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{Inl{Tuple{_, Tuple{+k, Tuple{Tuple{pz, pw}, _}}}}}:
+      Inr{Inr{(k, (pz, pw))}}
+    case Inr{Inr{Tuple{v3, _}}}:
+      Inr{Inl{v3}}
+
+def fed(+two: Nat, +most: U32, +n: Nat, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +c: Md.Cfg, +ts: Fw.Rs(), +gs: Fw.Grants(), +xs: Md.Bytes(), +qs: Md.Bytes(), +d: S.Cpu, +w: Mm.Buffers, h: To.paid(two, most, n, hs, m, v, c, ts, gs, xs, qs, d, w)) -> F.Fed(most, Mk.Step(c, most), v, w):
+  (+us2, h1) = h
+  (+m2, h2) = h1
+  (e, h3) = h2
+  (_, p) = h3
+  %Equal.sym(Md.Cfg, Mk.Step(c, most), Fw.On(us2, m2, 1n, ts, gs, xs, qs), e) : F.Fed(most, _, v, w)
+  fed.of(most, m, v, w, m2, us2, 1n, Md.Rest{ts, gs, xs, qs}, p)
+
+def paid.drop(+q: Qr.Rule, +two: Nat, +most: U32, +n: Nat, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +c: Md.Cfg, +ts: Fw.Rs(), +gs: Fw.Grants(), +xs: Md.Bytes(), +qs: Md.Bytes(), +d: S.Cpu, +w: Mm.Buffers, h: K.P2(Fw.Same(q, c, most), K.P2(F.Over(c, 4), To.paid(two, most, n, hs, m, v, c, ts, gs, xs, qs, d, w)))) -> K.P2(Fw.Same(q, c, most), K.P2(F.Over(c, 4), K.P2(F.Fed(most, Mk.Step(c, most), v, w), Fw.To.ready(two, most, n, True{}, hs, c, ts, gs, xs, qs, d, w)))):
   (a, h1) = h
-  (b, h2) = h1
-  (a, (b, to.ready(two, most, n, hs, m, v, c, ts, gs, xs, qs, d, w, h2)))
+  (b, +h2) = h1
+  (a, (b, (fed(two, most, n, hs, m, v, c, ts, gs, xs, qs, d, w, h2), to.ready(two, most, n, hs, m, v, c, ts, gs, xs, qs, d, w, h2))))
 
 def at.of(+y0: Maybe<&2, Nat>, +two: Nat, +most: U32, +n: Nat, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, f: Ask.by(y0, two, most, n, d, v, w)) -> Fw.Ask.at(two, most, n, d, v, w):
   (y0, +q => +hs => +us => +m => +ts => +gs => +xs => +x => +qs => +g => +b => +o => +h =>
