@@ -17,6 +17,7 @@ import ../../Machine/proofs/areas.bend as A
 import ../../Machine/proofs/areas_eval.bend as V
 import ../../Machine/proofs/areas_run.bend as R
 import ../../Machine/proofs/board_text.bend as Bt
+import ../../Machine/proofs/lens.bend as Le
 import ../../Machine/proofs/lets.bend as L
 import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/start_text.bend as Y
@@ -104,7 +105,7 @@ def asks(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e:
 
 # the words of the state, for the entries m, jo, se, rd, fc and rp of the variables
 def Words(+two: Nat, +w: Nat, +w0: Nat, +r: U32, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +us: Mm.Buffers, +xs: Xs(), +m: Nat, +jo: U32, +se: U32, +rd: U32, +fc: U32, +rp: U32) -> Data:
-  Gc.And(Gc.And(Ad.Got(two, vs, bs, m, jo, se, rd, fc, rp), As.Same(two, us, U32.from_nat(m), jo, se, rd, fc, rp)), Gc.And(Gc.And(Hk.Long(two, bs), Gc.And(N.Asks.now(bs, two), M.Answered(two, bs))), Gc.And(S.Link.is(bs, two, G.At.epoch(), e), Gc.And(N.Shows(xs, bs, two, N.Other(r), e), Gc.And({List.length(&2, U32, xs) == Nat.min(w, w0) : Nat}, Bt.Board.read(vs, xs))))))
+  Gc.And(Gc.And(Ad.Got(two, vs, bs, m, jo, se, rd, fc, rp), As.Same(two, us, U32.from_nat(m), jo, se, rd, fc, rp)), Gc.And(Gc.And(Gc.And(Hk.Long(two, bs), Le.Enough(vs)), Gc.And(N.Asks.now(bs, two), M.Answered(two, bs))), Gc.And(S.Link.is(bs, two, G.At.epoch(), e), Gc.And(N.Shows(xs, bs, two, N.Other(r), e), Gc.And({List.length(&2, U32, xs) == Nat.min(w, w0) : Nat}, Bt.Board.read(vs, xs))))))
 
 def Known(t: N.Turn, +w0: Nat, +vs: Xs(), +bs: Mm.Buffers, +us: Mm.Buffers) -> Data:
   match t:
@@ -114,19 +115,19 @@ def Known(t: N.Turn, +w0: Nat, +vs: Xs(), +bs: Mm.Buffers, +us: Mm.Buffers) -> D
 def All(+t: N.Turn, +w0: Nat, +a: S.All, +j: N.Far, +vs: Xs(), +bs: Mm.Buffers) -> Data:
   Hp.Ex(Mm.Buffers, us => Gc.And(Ao.Opened(Some{j}, t, w0, a, vs, bs, us), Known(t, w0, vs, bs, us)))
 
-def known.of(+two: Nat, +w: Nat, +w0: Nat, +r: U32, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +gv: Lg.Given(two, w, bs), +rm: L.Room(vs), +sm: Sw.Small(two), +ow: L.Has.all(Fv.Own(two), vs), +run: {La.Does(La.Kept.code(), 0, Me.St{vs, bs}) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +lg: Hk.Long(two, bs), +ak: N.Asks.now(bs, two), +an: M.Answered(two, bs), +ep: S.Link.is(bs, two, G.At.epoch(), e), l: Ad.Gots(two, vs, bs), b: Board(w, w0, r, e, two, vs, bs)) ->
+def known.of(+two: Nat, +w: Nat, +w0: Nat, +r: U32, +e: U32, +vs: Xs(), +bs: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +gv: Lg.Given(two, w, bs), +rm: L.Room(vs), +sm: Sw.Small(two), +ow: L.Has.all(Fv.Own(two), vs), +run: {La.Does(La.Kept.code(), 0, Me.St{vs, bs}) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +lg: Hk.Long(two, bs), +eh: Le.Enough(vs), +ak: N.Asks.now(bs, two), +an: M.Answered(two, bs), +ep: S.Link.is(bs, two, G.At.epoch(), e), l: Ad.Gots(two, vs, bs), b: Board(w, w0, r, e, two, vs, bs)) ->
     Hp.Ex(Xs(), xs => Hp.Ex(Nat, m => Hp.Ex(U32, jo => Hp.Ex(U32, se => Hp.Ex(U32, rd => Hp.Ex(U32, fc => Hp.Ex(U32, rp => Words(two, w, w0, r, e, vs, bs, N.Started(two, ds), xs, m, jo, se, rd, fc, rp)))))))):
   match l b:
     case Tuple{+m, Tuple{+jo, Tuple{+se, Tuple{+rd, Tuple{+fc, Tuple{+rp, Tuple{+lo, +alt}}}}}}} Tuple{+xs, Tuple{+sh, Tuple{+ln, +br}}}:
-      (xs, (m, (jo, (se, (rd, (fc, (rp, (((lo, alt), As.saves(two, w, vs, bs, ws, ds, m, jo, se, rd, fc, rp, gv, rm, sm, ow, lo, run)), ((lg, (ak, an)), (ep, (sh, (ln, br))))))))))))
+      (xs, (m, (jo, (se, (rd, (fc, (rp, (((lo, alt), As.saves(two, w, vs, bs, ws, ds, m, jo, se, rd, fc, rp, gv, rm, sm, ow, lo, run)), (((lg, eh), (ak, an)), (ep, (sh, (ln, br))))))))))))
 
-def all.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +run: {La.Does(La.Kept.code(), 0, Me.St{vs, bs}) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +lo: La.Loaded(Ao.At(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0), Me.St{vs, bs}), +bo: La.Boarded(Ao.At(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0), Me.St{vs, bs}), +ep: N.Lane.link(bs, N.Prog.two(g), 0n, G.At.epoch(), e), +ft: M.Fits(d, N.Prog.two(g), w, bs), +rd: M.Ready(0n, N.Prog.two(g), bs), +op: Ao.Opened(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, vs, bs, N.Started(N.Prog.two(g), ds)),
+def all.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +run: {La.Does(La.Kept.code(), 0, Me.St{vs, bs}) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +lo: La.Loaded(Ao.At(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0), Me.St{vs, bs}), +bo: La.Boarded(Ao.At(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0), Me.St{vs, bs}), +ep: N.Lane.link(bs, N.Prog.two(g), 0n, G.At.epoch(), e), +ft: M.Fits(d, N.Prog.two(g), w, bs), +rd: M.Ready(0n, N.Prog.two(g), bs), +op: Ao.Opened(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, vs, bs, N.Started(N.Prog.two(g), ds)), +eh: Le.Enough(vs),
     h: Ao.Opened(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, vs, bs, N.Started(N.Prog.two(g), ds))) -> All(N.Turn{g, q, s, r, e, w}, w0, a, j, vs, bs):
   match h:
     case (+tn, (+pk, (+cl, (+gr, (((+rm, (+gv, _)), ((_, (Tuple{+me, Tuple{+ba, +ow}}, (_, (Tuple{+bk, Tuple{+mo, +mv}}, _)))), _)), (_, (+wr, +pa))))))):
       +two = N.Prog.two(g)
       +sm = {Ab.small(two, w, bs, gv) : Sw.Small(two)}
-      (N.Started(two, ds), (op, known.of(two, w, w0, r, e, vs, bs, ws, ds, gv, rm, sm, (me, (ba, ow)), run, Ab.long(two, w, d, bs, ft), asks(Some{j}, g, q, s, r, e, w, w0, a, bs, N.Started(two, ds), sm, wr, pa), answered(two, bs, rd), epoch(two, bs, e, sm, ep), Ad.loaded(two, w, vs, bs, gv, rm, sm, (me, (ba, ow)), lost(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0, vs, bs, sm, lo)), boarded(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0, vs, bs, sees(two, vs, bs, rm, sm, ba, mo), bo))))
+      (N.Started(two, ds), (op, known.of(two, w, w0, r, e, vs, bs, ws, ds, gv, rm, sm, (me, (ba, ow)), run, Ab.long(two, w, d, bs, ft), eh, asks(Some{j}, g, q, s, r, e, w, w0, a, bs, N.Started(two, ds), sm, wr, pa), answered(two, bs, rd), epoch(two, bs, e, sm, ep), Ad.loaded(two, w, vs, bs, gv, rm, sm, (me, (ba, ow)), lost(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0, vs, bs, sm, lo)), boarded(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0, vs, bs, sees(two, vs, bs, rm, sm, ba, mo), bo))))
 
 # LEMMA
 def all(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +way: {La.Way.of(Ao.At(t, d, w0, most, a, j, b0), Me.St{vs, bs}) == La.Way.away{} : La.Way}, h: Ll.Seen(Ao.At(t, d, w0, most, a, j, b0), Me.St{vs, bs})) -> All(t, w0, a, j, vs, bs):
@@ -136,4 +137,4 @@ def all(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0:
       +rm = {Ho.room(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0, vs, bs, kn) : L.Room(vs)}
       +gv = {Lg.given(d, two, w, bs, ft) : Lg.Given(two, w, bs)}
       +op = {Ao.opened.on(g, q, s, r, e, w, d, w0, most, a, j, b0, vs, bs, ws, ds, rm, gv, way, st, ru, ea, z, run, wi, gv, Ao.known(two, w, bs, gv), kn) : Ao.Opened(Some{j}, N.Turn{g, q, s, r, e, w}, w0, a, vs, bs, N.Started(two, ds))}
-      all.of(g, q, s, r, e, w, d, w0, most, a, j, b0, vs, bs, ws, ds, run, lo, bo, ep, ft, rd, op, op)
+      all.of(g, q, s, r, e, w, d, w0, most, a, j, b0, vs, bs, ws, ds, run, lo, bo, ep, ft, rd, op, Ho.room.of(N.Turn{g, q, s, r, e, w}, d, w0, most, a, j, b0, vs, bs, kn), op)
