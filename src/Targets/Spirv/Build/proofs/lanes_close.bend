@@ -308,7 +308,7 @@ def ground.none(g: N.Prog, +q: Ss.Fix, cs: S.Cells, +bs: Mm.Buffers, +b: Nat, h:
 
 def stops.plain(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, h: N.Halts.at(g, q, c, ck, v)) -> N.Epoch.stops(v, N.Prog.two(g)):
   match h:
-    case (_, (_, (_, (_, (_, (_, (_, (_, (_, ((_, (_, (_, (_, (_, e))))), _)))))))))):
+    case (_, (_, (_, (_, (_, (_, (_, (_, (_, ((_, (_, (_, (_, (_, (_, e)))))), _)))))))))):
       e
 
 def stops.of(+fr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +k2: Maybe<&2, Ss.Call>, +bs: Mm.Buffers, h: Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.at.far(fr, g, q, c, ck, v)))) -> Grounded(N.Prog.two(g), k2, bs):

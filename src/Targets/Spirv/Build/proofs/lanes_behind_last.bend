@@ -136,7 +136,7 @@ def Stuck.behind.law() -> Type:
       Nx.Stuck(Kb.Rule(n9, x, p), last, l, g, z, v, as, zh, vh)
 
 def Laws() -> Type:
-  Tu.Turns.law() & (Br.Done.behind.law() & (Asks.law() & Stuck.behind.law()))
+  Tu.Turns.law() & (Br.Done.behind.law() & (Asks.law() & (Stuck.behind.law() & Rw.New.law())))
 
 # a function can be used once, and the way may go through more calls than one
 def All(k: Nat) -> Type:
@@ -167,8 +167,8 @@ def at.if(b: Bool, +n9: Nat, +p: Nat, laws: Laws(), +last: Bool, +g: N.Prog, +x:
   match b laws q:
     case True{} Tuple{_, Tuple{_, Tuple{asks, _}}} q:
       asked(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb, asks(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(on)(st))
-    case False{} Tuple{turns, Tuple{done, Tuple{_, stuck}}} +q:
-      cases(n9, p, Kb.Rule(n9, x, p0), last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as, zh, vh, hh, le, f, place(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb), kn, stuck(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(fl)(st), Br.by.call(turns, done, n9, Nil{}, g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh, fi, la, wf, {==}, gd, q, gi))
+    case False{} Tuple{turns, Tuple{done, Tuple{_, Tuple{stuck, news}}}} +q:
+      cases(n9, p, Kb.Rule(n9, x, p0), last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as, zh, vh, hh, le, f, place(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb), kn, stuck(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(fl)(st), Br.by.call(news, turns, done, n9, Nil{}, g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh, fi, la, wf, {==}, gd, q, gi))
 
 def clean.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, h: Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o)) -> Cn.Clean(p):
   (+w, (_, (_, (_, (ti, _))))) = h
