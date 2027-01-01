@@ -3,7 +3,6 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/nat.bend as Na
-import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Spirv/impl.bend as Sv
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../../Spirv/shared/shared/tree.bend as Tr
@@ -17,7 +16,6 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/floats/linear.bend as Li
-import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/law.bend as Lw
 import ../../Machine/proofs/host/over.bend as Ov
@@ -27,12 +25,10 @@ import ../impl.bend as Lk
 import ../spec.bend as Ls
 import ./rel.bend as Re
 import ./decode.bend as De
-import ./state.bend as St
 import ./frames.bend as Fr
 import ./block.bend as Bl
 import ./step.bend as Sp
 import ./refs.bend as Rf
-import ./writes.bend as Wr
 import ./layout.bend as Ly
 import ./nums.bend as Ln
 import ./prog_ok.bend as Pk
@@ -1463,14 +1459,6 @@ def bodies.len.source(c: Rp.Source) -> Ly.BodiesLen(Ls.Source.bodies(c)):
     case Rp.Source{+rs, +ss, +ps}:
       bodies.len.parts(ps, Ls.Funs.bodies(rs, Ls.Funs.bodies(ss, Nil{})),
         bodies.len.funs(rs, Ls.Funs.bodies(ss, Nil{}), bodies.len.funs(ss, Nil{}, Unit{})))
-
-def bodies.len.all(+regs: List<&2, Nt.Wd>, +c: Rp.Source) ->
-  Ly.BodiesLen(Pk.AllBodies(regs, Ls.Source.bodies(c))):
-  +bs = Ls.Source.bodies(c)
-  +top = Lk.Bodies.top(bs, 8n)
-  bodies.len.out(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n,
-    Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs},
-    bodies.len.out(Lk.Turn.out(), Lk.Fn.turn(), 0n, bs, bodies.len.source(c)))
 
 def body.in.same3(b: Cd.Body, +n: Re.Nums, +m: Mm.Buffers, +m2: Mm.Buffers, +s3: Bl.Same3(m, m2), h: Ly.BodyIn(n, m, b)) ->
   Ly.BodyIn(n, m2, b):
@@ -3634,12 +3622,6 @@ def with.bodies.in.all(A: Type, +b1: Cd.Body, b2: Cd.Body, +bs: List<&2, Cd.Body
   k: Ly.BodyIn(n, m, b2) -> Ly.BodiesIn(bs, n, m) -> A) -> A:
   (_, (hb2, hbs)) = h
   k(hb2)(hbs)
-
-def with.body.in(A: Type, +f: Nt.Fn, +ar: Nat, +len: U32, +ws: List<&2, Cd.Word32>, +n: Re.Nums, +m: Mm.Buffers,
-  h: Ly.BodyIn(n, m, Cd.Body{f, ar, len, ws}),
-  k: @+at_f: U32 -> Re.Place.at(n, f, at_f) -> De.Code(De.Link.words(ws, n, Nil{}), m, at_f) -> A) -> A:
-  (+at_f, (hpl, hcd)) = h
-  k(at_f)(hpl)(hcd)
 
 def with.out.body.in(A: Type, o: Cd.Out, +f: Nt.Fn, +ar: Nat, +n: Re.Nums, +m: Mm.Buffers,
   h: Ly.BodyIn(n, m, Cd.Out.body(o, f, ar)),

@@ -1,5 +1,4 @@
 import Base
-import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
@@ -8,7 +7,6 @@ import ../../../Names/impl.bend as Nm
 import ../../../Native/impl.bend as Nt
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
-import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/floats/linear.bend as Li
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu

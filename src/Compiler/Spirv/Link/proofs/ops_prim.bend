@@ -7,12 +7,10 @@ import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
-import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/divide.bend as Dv
 import ../../../../Shared/proofs/limits.bend as Lm
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/counts.bend as Ct
-import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../Names/impl.bend as Nm
 import ../../../Native/impl.bend as Nt
 import ../../Shader/proofs/meaning.bend as Me
@@ -1294,13 +1292,3 @@ def prim.maybe(+p: Nt.Prim, n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh:
     case Re.Nums{+ps, +ls}:
       prim.maybe.step1(p, ps, ls, rx, ry, xl, xh, yl, yh, x, y, r, irx, iry,
         bind.some(Nt.Number, Nt.Wd, Nt.Wd.number(x), +a => Maybe.bind(&2, Nt.Number, Nt.Wd, Nt.Number.second(Nt.Prim.is_two(p), a, Nt.Wd.number(y)), b => Maybe.map(&2, Nt.Number, Nt.Wd, z => Nt.Number.wd(z), Nt.Prim.run(p, a, b))), r, e))
-
-# LAW: pure word-level soundness for Nt.Op.run(Nt.Op.prim{p}, x, y)
-def prim(+p: Nt.Prim, n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
-  +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
-  irx: Re.Is(n, x, xl, xh),
-  iry: Re.Is(n, y, yl, yh),
-  e: {Nt.Op.run(Nt.Op.prim{p}, x, y) == Some{r} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Prim.calc(p, rx, ry), n, rx, ry, xl, xh, yl, yh, r):
-  +ec = K.p2.fst({Nt.Op.calc(Nt.Op.prim{p}, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, Ob.run.of(Nt.Op.prim{p}, x, y, r, e))
-  prim.maybe(p, n, rx, ry, xl, xh, yl, yh, x, y, r, irx, iry, ec)

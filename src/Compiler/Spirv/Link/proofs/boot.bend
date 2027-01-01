@@ -152,10 +152,6 @@ def u32.le.of.nat(+a: U32, +b: U32, h: Li.Le(U32.to_nat(a), U32.to_nat(b))) -> {
   %Equal.sym(Bool, U32.is_le(a, b), Nat.is_le(U32.to_nat(a), U32.to_nat(b)), Na.le.to(a, b)) : {_ == True{} : Bool}
   h
 
-def u32.lt.of.nat(+a: U32, +b: U32, h: Li.Le(1n+U32.to_nat(a), U32.to_nat(b))) -> {U32.is_lt(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_lt(a, b), Nat.is_lt(U32.to_nat(a), U32.to_nat(b)), Na.lt.to(a, b)) : {_ == True{} : Bool}
-  K.le.lt(U32.to_nat(a), U32.to_nat(b), h)
-
 def u32.le.refl(+a: U32) -> {U32.is_le(a, a) == True{} : Bool}:
   u32.le.of.nat(a, a, K.le.refl(U32.to_nat(a)))
 
@@ -1381,9 +1377,6 @@ def Stop5Instr() -> Cd.Instr:
 def BootOom.of(+bound: Nat, -c: Md.Cfg, -most: U32) -> Data:
   Sigma<&2, &2, Nat, k => K.P2(L.Le(k, bound), {Md.Steps(k, c, most) == Md.Cfg.end{Sv.Spirv.Outcome.out_of_memory{}} : Md.Cfg})>
 
-def BootOom(-c: Md.Cfg, -most: U32) -> Data:
-  BootOom.of(48n, c, most)
-
 def boot.oom.weaken(+b1: Nat, +b2: Nat, +c: Md.Cfg, +most: U32, hle: L.Le(b1, b2), h: BootOom.of(b1, c, most)) -> BootOom.of(b2, c, most):
   (+k, (hk, ec)) = h
   (k, (K.le.trans(k, b1, b2, hk, hle), ec))
@@ -2206,9 +2199,6 @@ def regs.fill.cps(-R: Type, todo: List<&2, Nt.Wd>, +done: List<&2, Nt.Wd>, +r: C
 def Boot.state.of(regs: List<&2, Nt.Wd>, max: Nat, oks: List<&2, Bool>) -> Nt.State:
   Nt.State{Nil{}, regs, Rt.Start.pages(), max, oks}
 
-def Boot.state(max: Nat, oks: List<&2, Bool>) -> Nt.State:
-  Boot.state.of(Rp.Start.regs(), max, oks)
-
 def BootDone.at(+bound: Nat, regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
   -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32, -gs_fin: List<&2, Maybe<&2, Nat>>) -> Data:
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m_fin =>
@@ -2221,14 +2211,6 @@ def BootDone.at(+bound: Nat, regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two
                 K.P2(Sp.Inv(n, top, two, Boot.state.of(regs, max, oks), Nil{}, Nil{}, True{}, m_fin),
                   Aw.At(Md.Steps(k, c, most), m_fin, U32.add(at_turn, 1),
                     U32.from_nat(Fr.Fp(0n, top, True{})), U32.from_nat(Fr.Alt(0n, top, True{})), 0, two, 4294967295, gs_fin, xs, qs))))))))>>
-
-def BootDone.of(regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32, -gs_fin: List<&2, Maybe<&2, Nat>>) -> Data:
-  BootDone.at(48n, regs, n, top, two, at_turn, max, oks, c, m, xs, qs, most, gs_fin)
-
-def BootDone(+n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32, -gs_fin: List<&2, Maybe<&2, Nat>>) -> Data:
-  BootDone.of(Rp.Start.regs(), n, top, two, at_turn, max, oks, c, m, xs, qs, most, gs_fin)
 
 def boot.done.weaken(+b1: Nat, +b2: Nat, +regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
   +c: Md.Cfg, +m: Mm.Buffers, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +gs_fin: List<&2, Maybe<&2, Nat>>,
@@ -2786,10 +2768,6 @@ def BootEither.of(regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +at_
   -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Data:
   BootEither.at(48n, 48n, regs, n, top, two, at_turn, max, oks, c, m, xs, qs, most)
 
-def BootEither(+n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Data:
-  BootEither.of(Rp.Start.regs(), n, top, two, at_turn, max, oks, c, m, xs, qs, most)
-
 def boot.either.weaken(+bo1: Nat, +bo2: Nat, +bd1: Nat, +bd2: Nat, +regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
   +c: Md.Cfg, +m: Mm.Buffers, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   ho: L.Le(bo1, bo2), hd: L.Le(bd1, bd2),
@@ -3058,10 +3036,6 @@ def BootGranted.at(+bound: Nat, regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +
 def BootGranted.of(regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
   -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Data:
   BootGranted.at(48n, regs, n, top, two, at_turn, max, oks, c, m, xs, qs, most)
-
-def BootGranted(+n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
-  -c: Md.Cfg, +m: Mm.Buffers, -xs: Md.Bytes(), -qs: Md.Bytes(), +most: U32) -> Data:
-  BootGranted.of(Rp.Start.regs(), n, top, two, at_turn, max, oks, c, m, xs, qs, most)
 
 def boot.granted.weaken(+b1: Nat, +b2: Nat, +regs: List<&2, Nt.Wd>, +n: Re.Nums, +top: Nat, +two: U32, +at_turn: U32, +max: Nat, +oks: List<&2, Bool>,
   +c: Md.Cfg, +m: Mm.Buffers, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,

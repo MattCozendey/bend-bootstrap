@@ -7,7 +7,6 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/double.bend as D
 import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/u32.bend as U321
-import ../../../../Shared/proofs/sums.bend as Su
 import ../../../../Spirv/impl.bend as Sv
 import ../../../../Spirv/shared/shared/syntax.bend as Sx
 import ../../../../Spirv/shared/shared/tree.bend as Tr
@@ -34,20 +33,17 @@ import ../../Machine/proofs/module.bend as Mo
 import ../../Machine/proofs/checks.bend as Ck
 import ../../Machine/proofs/turn.bend as Tu
 import ../../Machine/proofs/fetch.bend as F
-import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/floats/linear.bend as Li
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/law.bend as Lw
-import ../../Machine/proofs/host/proof.bend as Lwp
-import ../../Machine/proofs/host/low.bend as Llo
-import ../../Machine/proofs/host/over.bend as Ov
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../spec.bend as Ls
 import ./decode.bend as De
 import ./frames.bend as Fr
+import ../../Machine/proofs/host/proof.bend as Lwp
 
 # Decoding a linked SPIR-V program and bridging Spirv.run to Machine/host/law
 # ===========================================================================
@@ -293,9 +289,6 @@ def val.out.len(v: Sh.Val, -f: U32 -> Sh.Out -> Sh.Out, +a: Nat, +b: Nat, +m: Na
         Equal.trans(Nat, Nat.add(b, List.length(&2, U32, Rw.Out.ws(o2))), Nat.add(b, Nat.add(a, m)), Nat.add(Nat.add(b, a), m),
           Equal.cong(Nat, Nat, k => Nat.add(b, k), List.length(&2, U32, Rw.Out.ws(o2)), Nat.add(a, m), hv0),
           Equal.sym(Nat, Nat.add(Nat.add(b, a), m), Nat.add(b, Nat.add(a, m)), K.add.assoc(b, a, m))))
-
-def add.comm3(+a: Nat, +b: Nat, +c: Nat) -> {Nat.add(Nat.add(a, b), c) == Nat.add(Nat.add(b, a), c) : Nat}:
-  Equal.cong(Nat, Nat, k => Nat.add(k, c), Nat.add(a, b), Nat.add(b, a), K.add.comm(a, b))
 
 def exp.put.len(e: Sh.Exp, +ids: Sh.Ids, +o: Sh.Out) ->
   {List.length(&2, U32, Rw.Out.ws(Val.o(Sh.Exp.put(e, ids, o)))) == Nat.add(Exp.words(e), List.length(&2, U32, Rw.Out.ws(o))) : Nat}:
@@ -1716,50 +1709,6 @@ def run.goes_on(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List
 # Section 5: Initial buffer/layout facts on Sv.Spirv.first(code) and Source.bytes unpacking
 # -----------------------------------------------------------------------------------------
 
-def first.control.zero(+code: List<&2, U32>, +i: U32, +hlt: {U32.is_lt(i, 16384) == True{} : Bool}) ->
-  Ov.Reads(Sv.Spirv.first(code), 0, i, 0):
-  +h30 : {U32.is_lt(i, 1073741824) == True{} : Bool} = Q.lt.trans(i, 16384, 1073741824, hlt, {==})
-  +hhas : {Me.Has(Sv.Spirv.buffer(16384, Nil{}), i) == True{} : Bool} = K.and.i(U32.is_lt(i, 1073741824), U32.is_lt(i, 16384), h30, hlt)
-  %Equal.sym(Bool, Me.Has(Sv.Spirv.buffer(16384, Nil{}), i), True{}, hhas) :
-    {Bool.pick(Maybe<&2, U32>, _, Some{U32{Maybe.default(&2, Word(32n), Tr.Tree.get(Word(32n), Tr.Tree.none{}, i), Word.zero(32n))}}, None{}) == Some{0} : Maybe<&2, U32>}
-  %Equal.sym(Maybe<&2, Word(32n)>, Tr.Tree.get(Word(32n), Tr.Tree.none{}, i), None{}, Tp.none(Word(32n), i)) :
-    {Some{U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))}} == Some{0} : Maybe<&2, U32>}
-  {==}
-
-def first.control.val(+code: List<&2, U32>, +i: U32) -> {Sv.Spirv.control(Sv.Spirv.first(code), i) == 0 : U32}:
-  %Equal.sym(Maybe<&2, Word(32n)>, Tr.Tree.get(Word(32n), Tr.Tree.none{}, i), None{}, Tp.none(Word(32n), i)) :
-    {U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))} == 0 : U32}
-  {==}
-
-def first.control.six(+code: List<&2, U32>) ->
-  K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 0, 0),
-    K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 1, 0),
-      K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 2, 0),
-        K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 3, 0),
-          K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 4, 0),
-            Ov.Reads(Sv.Spirv.first(code), 0, 5, 0)))))):
-  (first.control.zero(code, 0, {==}),
-   (first.control.zero(code, 1, {==}),
-    (first.control.zero(code, 2, {==}),
-     (first.control.zero(code, 3, {==}),
-      (first.control.zero(code, 4, {==}),
-       first.control.zero(code, 5, {==}))))))
-
-def first.size0(+code: List<&2, U32>) -> {W.Size(Sv.Spirv.first(code), 0) == Some{16384} : Maybe<&2, U32>}:
-  {==}
-
-def first.size1(+code: List<&2, U32>) -> {W.Size(Sv.Spirv.first(code), 1) == Some{0} : Maybe<&2, U32>}:
-  {==}
-
-def first.size2(+code: List<&2, U32>) -> {W.Size(Sv.Spirv.first(code), 2) == Some{0} : Maybe<&2, U32>}:
-  {==}
-
-def first.size3(+code: List<&2, U32>) -> {W.Size(Sv.Spirv.first(code), 3) == Some{U32.from_nat(List.length(&2, U32, code))} : Maybe<&2, U32>}:
-  {==}
-
-def first.big(+code: List<&2, U32>) -> Llo.Big(Sv.Spirv.first(code)):
-  (16384, ({==}, {==}))
-
 def U32.word(u: U32) -> Word(32n):
   match u:
     case U32{w}:
@@ -1860,29 +1809,6 @@ def first.code(+code: List<&2, U32>, hlim: CodeFits(code)) ->
   first.code.go(code, 0n, List.length(&2, U32, code), Tr.Tree.none{}, Sv.Spirv.first(code), {==}, K.le.refl(List.length(&2, U32, code)),
     fits30.of.le(List.length(&2, U32, code), lim, hp, h))
 
-# LAW: Bundled initial layout facts on Sv.Spirv.first(code)
-def first.layout(+code: List<&2, U32>, hlim: CodeFits(code)) ->
-  K.P2(Llo.Big(Sv.Spirv.first(code)),
-    K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 0, 0),
-      K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 1, 0),
-        K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 2, 0),
-          K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 3, 0),
-            K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 4, 0),
-              K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 5, 0),
-                K.P2({W.Size(Sv.Spirv.first(code), 0) == Some{16384} : Maybe<&2, U32>},
-                  K.P2({W.Size(Sv.Spirv.first(code), 1) == Some{0} : Maybe<&2, U32>},
-                    K.P2({W.Size(Sv.Spirv.first(code), 2) == Some{0} : Maybe<&2, U32>},
-                      K.P2({W.Size(Sv.Spirv.first(code), 3) == Some{U32.from_nat(List.length(&2, U32, code))} : Maybe<&2, U32>},
-                        De.Code(code, Sv.Spirv.first(code), 0)))))))))))):
-  (first.big(code),
-   (first.control.zero(code, 0, {==}),
-    (first.control.zero(code, 1, {==}),
-     (first.control.zero(code, 2, {==}),
-      (first.control.zero(code, 3, {==}),
-       (first.control.zero(code, 4, {==}),
-        (first.control.zero(code, 5, {==}),
-         ({==}, ({==}, ({==}, ({==}, first.code(code, hlim))))))))))))
-
 # Unpacking Ls.Source.bytes / Lk.Program.code into code + length limit <= 1073725440
 # ----------------------------------------------------------------------------------
 
@@ -1934,12 +1860,6 @@ def program.code.fits.box(+b: Lk.Box, +bs: List<&2, Cd.Body>, +most: U32, +code:
   h: {Lk.Program.code.box(b, bs, most) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   CodeFits(code):
   program.code.fits.in(b, Lk.Box.regs(b), bs, most, Lk.Box.limit(b), code, elim, h)
-
-# LAW: Any code produced by Lk.Program.code satisfies the SPIR-V code size bound 1073725440
-def program.code.fits(+bs: List<&2, Cd.Body>, +most: U32, +code: List<&2, U32>,
-  h: {Lk.Program.code(bs, most) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
-  CodeFits(code):
-  program.code.fits.box(Lk.Box{}, bs, most, code, {==}, h)
 
 def code.bytes.box.eq.of(+b: Lk.Box, code: List<&2, U32>) ->
   {Ls.Code.bytes.box(b, code) == Ls.Code.bytes(Lk.Box.words(b), code) : List<&2, Word(8n)>}:

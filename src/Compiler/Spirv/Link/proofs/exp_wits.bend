@@ -1,7 +1,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Spirv/shared/memory.bend as Mm
-import ../../../Names/impl.bend as Nm
 import ../../../Native/impl.bend as Nt
 import ../../Shader/proofs/meaning.bend as Me
 import ../../shared/word.bend as Wo
@@ -11,7 +10,6 @@ import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/floats/linear.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
-import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
 import ./rel.bend as Re

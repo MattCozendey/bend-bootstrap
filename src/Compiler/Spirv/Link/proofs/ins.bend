@@ -1,5 +1,4 @@
 import Base
-import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
@@ -19,10 +18,8 @@ import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./rel.bend as Re
-import ./state.bend as St
 import ./frames.bend as Fr
 import ./block.bend as Bl
-import ./step.bend as Sp
 import ./nums.bend as Ln
 import ./host_step.bend as Hs
 import ./exp.bend as Ex

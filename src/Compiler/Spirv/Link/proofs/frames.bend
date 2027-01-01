@@ -7,8 +7,6 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as Su
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../Native/impl.bend as Nt
-import ../../Shader/proofs/meaning.bend as Me
-import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/floats/linear.bend as Li
 import ../../Machine/proofs/floats/group.bend as Gr

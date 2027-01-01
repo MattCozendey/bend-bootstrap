@@ -5,7 +5,6 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../Native/impl.bend as Nt
 import ../../Shader/proofs/meaning.bend as Me
-import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/floats/linear.bend as Li
@@ -39,10 +38,6 @@ def op.fit.true(+b: Bool, +w: Nt.Wd, +v: Nt.Wd, h: {Nt.Op.fit(b, w) == Some{v} :
       {==}
     case False{} h0:
       K.none.some(Nt.Wd, {False{} == True{} : Bool}, v, h0)
-
-def ptr.fits8(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, h: {Nt.Wd.fit(Nt.Wd.ptr{t, d, a, u}) == Some{Nt.Wd.ptr{t, d, a, u}} : Maybe<&2, Nt.Wd>}) ->
-  {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}:
-  fits8.fits(a, op.fit.true(Nt.Nat.fits8(a), Nt.Wd.ptr{t, d, a, u}, Nt.Wd.ptr{t, d, a, u}, h))
 
 def half.double(x: Nat) -> {Q.half(Nat.double(x)) == x : Nat}:
   match x:
@@ -102,37 +97,6 @@ def wds.get.eq(ws: List<&2, Nt.Wd>, i: Nat) -> {Nt.Wds.get(ws, i) == List.get(&2
 
 # Cell operand decoding: Ref.cell{j, i} -> O.Arg(O.Mode.cell{Low8(a)}, ...)
 # -------------------------------------------------------------------------
-
-def cell.arg.of(+j: Nat, +i: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +w: Nt.Wd,
-  n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +pc: U32,
-  hp: St.Has(n, Nt.Wd.ptr{t, d, a, u}, m, 0, Nat.add(j, fp)),
-  hf: St.Has(n, w, m, 1, Nat.add(Nat.add(a, i), 0n))) ->
-  Sigma<&2, &2, U32, fl => Sigma<&2, &2, U32, fh =>
-    K.P2(Re.Is(n, w, fl, fh), O.Arg(O.Mode.cell{Cd.Low8(a)}, U32.from_nat(j), U32.from_nat(i), pc, U32.from_nat(fp), m, fl, fh))>>:
-  match n hp hf:
-    case Re.Nums{+ps, +ls} Tuple{+pl, Tuple{+ph, Tuple{Tuple{Tuple{hfit, _}, Tuple{elo, _}}, Tuple{hplo, _}}}} Tuple{+fl, Tuple{+fh, Tuple{rw, hfh}}}:
-      +hf8 = ptr.fits8(t, d, a, u, hfit)
-      +hplo2 : F.At(m, 0, O.Left(U32.add(U32.from_nat(fp), U32.from_nat(j)), 1n), Cd.Low8(a)) =
-        (%elo : F.At(m, 0, O.Left(U32.add(U32.from_nat(fp), U32.from_nat(j)), 1n), _);
-         %St.at.place(fp, j) : F.At(m, 0, _, pl);
-         %K.add.comm(j, fp) : F.At(m, 0, St.At(_), pl); hplo)
-      +hfh2 : O.Two(m, 1, U32.add(O.Right(Cd.Low8(a), 2n), O.Left(U32.from_nat(i), 1n)), fl, fh) =
-        (%Equal.sym(U32, U32.add(O.Right(Cd.Low8(a), 2n), O.Left(U32.from_nat(i), 1n)), St.At(Nat.add(a, i)), cell.addr(a, i, hf8)) : O.Two(m, 1, _, fl, fh);
-         %K.add.zero(Nat.add(a, i)) : O.Two(m, 1, St.At(_), fl, fh); hfh)
-      (fl, (fh, (rw, (hplo2, hfh2))))
-
-# LAW: Ref.cell{j, i} decodes to O.Arg(O.Mode.cell{Low8(a)}, ...) when local j holds ptr(..., a, ...) and mem[a+i] == Some{w}
-def cell.arg(+ls: List<&2, Nt.Wd>, +mem: List<&2, Nt.Wd>, +j: Nat, +i: Nat,
-  +t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +w: Nt.Wd,
-  +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +pc: U32,
-  hls: St.Words(ls, n, m, 0, fp), hmem: St.Words(mem, n, m, 1, 0n),
-  ej: {List.get(&2, Nt.Wd, ls, j) == Some{Nt.Wd.ptr{t, d, a, u}} : Maybe<&2, Nt.Wd>},
-  ef: {List.get(&2, Nt.Wd, mem, Nat.add(a, i)) == Some{w} : Maybe<&2, Nt.Wd>}) ->
-  Sigma<&2, &2, U32, fl => Sigma<&2, &2, U32, fh =>
-    K.P2(Re.Is(n, w, fl, fh), O.Arg(O.Mode.cell{Cd.Low8(a)}, U32.from_nat(j), U32.from_nat(i), pc, U32.from_nat(fp), m, fl, fh))>>:
-  cell.arg.of(j, i, t, d, a, u, w, n, m, fp, pc,
-    St.word.get(ls, j, n, m, 0, fp, Nt.Wd.ptr{t, d, a, u}, hls, ej),
-    St.word.get(mem, Nat.add(a, i), n, m, 1, 0n, w, hmem, ef))
 
 # Reading an existing slot in buffer b (for raw{Nil{}} padding in Wds.set)
 # ------------------------------------------------------------------------

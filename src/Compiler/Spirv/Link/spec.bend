@@ -10,7 +10,6 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Spirv/impl.bend as Sv
 import ../../Native/impl.bend as Nt
 import ../../Runtime/program.bend as Rup
-import ../Machine/impl.bend as Ma
 import ../Code/impl.bend as Cd
 import ./impl.bend as Lk
 

@@ -55,9 +55,6 @@ def Boot.out.of(regs: List<&2, Nt.Wd>, +n: U32) -> Cd.Out:
     Pages.ask(2, 1, 1, Cd.Reg.put(18, Cd.Const(1, 0), Cd.Reg.put(19, Reg.answer(), o1))))))
   Bool.pick(Cd.Out, U32.is_lt(1, n), Pages.ask(0, U32.sub(n, 1), n, o2), o2)
 
-def Boot.out(+n: U32) -> Cd.Out:
-  Boot.out.of(Rp.Start.regs(), n)
-
 def Runtime.ref(u: Nat) -> Cd.Ref:
   Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}
 
@@ -245,9 +242,6 @@ def Code.limit() -> U32:
 
 def Code.fit.in(+ws: List<&2, U32>, lim: U32) -> Maybe<&2, List<&2, U32>>:
   Bool.pick(Maybe<&2, List<&2, U32>>, Nat.is_le(List.length(&2, U32, ws), U32.to_nat(lim)), Some{ws}, None{})
-
-def Code.fit(+ws: List<&2, U32>) -> Maybe<&2, List<&2, U32>>:
-  Code.fit.in(ws, Code.limit())
 
 # the code of a program of the functions bs, when it is not too large and no function uses more than
 # most locals: the frames are memory too

@@ -15,8 +15,6 @@ import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./nums.bend as Nu
-import ./places.bend as Pl
-import ./layout.bend as Ly
 
 # Program.code unpacking and Places.distinct <-> DistinctKeys
 # ===========================================================
@@ -135,43 +133,6 @@ def keys.to.places.distinct.go(bs: List<&2, Cd.Body>, +t: Nm.Trie<Unit>,
 def keys.to.places.distinct(+bs: List<&2, Cd.Body>, h: Nu.DistinctKeys(bs)) ->
   {Lk.Places.distinct(bs, Nm.Trie.empty{}) == True{} : Bool}:
   keys.to.places.distinct.go(bs, Nm.Trie.empty{}, h, all_none.empty(bs))
-
-# Bridges between Nu.DistinctKeys + Ly.BodiesLen and Pl.BodiesOk
-def key_absent.to.places(bs: List<&2, Cd.Body>, +k: Re.Bs(), h: Nu.KeyAbsent(bs, k)) -> Pl.KeyAbsent(bs, k):
-  match bs h:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{hne, hrest}:
-      (hne, key_absent.to.places(rest, k, hrest))
-
-def places.to.key_absent(bs: List<&2, Cd.Body>, +k: Re.Bs(), h: Pl.KeyAbsent(bs, k)) -> Nu.KeyAbsent(bs, k):
-  match bs h:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{hne, hrest}:
-      (hne, places.to.key_absent(rest, k, hrest))
-
-# LAW: Ly.BodiesLen(bs) + Nu.DistinctKeys(bs) implies Pl.BodiesOk(bs)
-def bodies_ok.of(bs: List<&2, Cd.Body>, hlen: Ly.BodiesLen(bs), hd: Nu.DistinctKeys(bs)) -> Pl.BodiesOk(bs):
-  match bs hlen hd:
-    case Nil{} _ _:
-      Unit{}
-    case Con{Cd.Body{+f, _, _, _}, +rest} Tuple{elen, hlen_r} Tuple{habs, hd_r}:
-      (elen, (key_absent.to.places(rest, Lk.Fn.key(f), habs), bodies_ok.of(rest, hlen_r, hd_r)))
-
-def bodies_ok.to.len(bs: List<&2, Cd.Body>, hok: Pl.BodiesOk(bs)) -> Ly.BodiesLen(bs):
-  match bs hok:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{_, _, _, _}, rest} Tuple{elen, Tuple{_, hok_r}}:
-      (elen, bodies_ok.to.len(rest, hok_r))
-
-def bodies_ok.to.keys(bs: List<&2, Cd.Body>, hok: Pl.BodiesOk(bs)) -> Nu.DistinctKeys(bs):
-  match bs hok:
-    case Nil{} _:
-      Unit{}
-    case Con{Cd.Body{+f, _, _, _}, +rest} Tuple{_, Tuple{habs, hok_r}}:
-      (places.to.key_absent(rest, Lk.Fn.key(f), habs), bodies_ok.to.keys(rest, hok_r))
 
 # 2. Structural bounds on Lk.Bodies.top and 24-bit Cap
 # ----------------------------------------------------
@@ -441,10 +402,6 @@ def ProgOkOf(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +li
                 K.P2({code == Con{U32.or(Ma.Op.number(Ma.Op.go{}), 1280), Con{0, Con{0, Con{6, Con{U32.mul(2, U32.from_nat(top)), Lk.Bodies.link(all_bs, ps, Lk.Labels.trie(ls))}}}}} : List<&2, U32>},
                   {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool}))))))))
 
-def AllBodies(regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>) -> List<&2, Cd.Body>:
-  +top = Lk.Bodies.top(bs, 8n)
-  Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}
-
 # Full unpacked certificate for Program.code.with(regs, bs, most, lim) == Some{code}
 def ProgOk(regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>) -> Data:
   +top = Lk.Bodies.top(bs, 8n)
@@ -508,19 +465,6 @@ def program.code.with.ok(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: 
   h: {Lk.Program.code.with(regs, bs, most, lim) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   ProgOk(regs, bs, most, lim, code):
   program.code.with.if(Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(Cap(most))), regs, bs, most, lim, code, {==}, h)
-
-def program.code.in.ok(b: Lk.Box, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>,
-  h: {Lk.Program.code.in(b, regs, bs, most, lim) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
-  ProgOk(regs, bs, most, lim, code):
-  match b h:
-    case Lk.Box{} h0:
-      program.code.with.ok(regs, bs, most, lim, code, h0)
-
-# LAW: unpack Lk.Program.code.box(b, bs, most) == Some{code} without unfolding Box.regs or Box.limit
-def program.code.box.ok(+b: Lk.Box, +bs: List<&2, Cd.Body>, +most: U32, +code: List<&2, U32>,
-  h: {Lk.Program.code.box(b, bs, most) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
-  ProgOk(Lk.Box.regs(b), bs, most, Lk.Box.limit(b), code):
-  program.code.in.ok(b, Lk.Box.regs(b), bs, most, Lk.Box.limit(b), code, h)
 
 # Existentially boxed certificate for Lk.Program.code(bs, most) == Some{code} (never unfolds 1073725440 or Start.regs)
 def ProgOkClosed(+bs: List<&2, Cd.Body>, +most: U32, +code: List<&2, U32>) -> Data:
