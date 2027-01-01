@@ -49,6 +49,7 @@ import ./lanes_next_view.bend as Nv
 import ./lanes_note_law.bend as Nl
 import ./lanes_now.bend as N
 import ./lanes_part_asks.bend as Pa
+import ./lanes_part_step.bend as Pst
 import ./lanes_part_grow.bend as Pg
 import ./lanes_program.bend as Pr
 import ./lanes_rides.bend as R
@@ -148,7 +149,7 @@ def Flat(+e: Mm.Buffers) -> Data:
 def arrays(+n: Lr.Nums, +e: Mm.Buffers, +k: Mem(), x: S.Space, +hh: {Lr.Nums.has_host(n) == True{} : Bool}, +fl: Ah.Flats(k, N.Pages.most()), h: S.Arrays.at(0n, n, e, k, x)) -> Flat(e):
   match x h:
     case S.Space{_, _, _, _, +r, _} Tuple{Tuple{+a, _}, Tuple{+p, Tuple{_, c}}}:
-      ((Pa.first(e, Pa.count(e, 1, 16n, p, c)), Cm.flat.count(n, e, Nt.Mem.get(k, Nt.Flat.at()), hh, a)), flat.in(n, e, Nt.Mem.get(k, Nt.Flat.at()), hh, flat.pages(k, N.Pages.most(), fl), a))
+      ((Pst.first(e, Pa.count(e, 1, 16n, p, c)), Cm.flat.count(n, e, Nt.Mem.get(k, Nt.Flat.at()), hh, a)), flat.in(n, e, Nt.Mem.get(k, Nt.Flat.at()), hh, flat.pages(k, N.Pages.most(), fl), a))
 
 # The spare word
 # --------------
