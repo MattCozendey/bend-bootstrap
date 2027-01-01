@@ -149,14 +149,22 @@ def Sliced(+two: Nat, +v: Mm.Buffers) -> Data:
 def Begins(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   Gc.And(Gc.And(B.Count.zero(v), Sliced(N.Prog.two(g), v)), B.Memory(v)) & (@+w: Mm.Buffers -> S.View.of(v, 0n, N.Prog.two(g), w) -> Way(k, d, g, fx, s, keep, o, xs, z, w))
 
+# only behind the start of the program control can get its slices: a program that went on without them never asks again
+def Begins.if(start: Bool, +k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+  match start:
+    case True{}:
+      Begins(k, d, g, fx, s, keep, o, xs, z, v)
+    case False{}:
+      Empty
+
 # WITHIN k STEPS a Way begins, or the first module comes to the next first call with the word still 0, or the run ends. v: the buffers as they are, and not a slice of them: control may be shorter than one slice at the start of the program
-def Early(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
+def Early(k: Nat, +start: Bool, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match k:
     case 0n:
       Empty
     case 1n+p:
-      Either<Begins(1n+p, d, g, fx, s, keep, o, xs, z, v), (Gc.And(S.Control.is(v, G.Wait.wide(), 0), S.Placed(z)) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
-        Early.at(keep2 => o2 => ys => y => w => Early(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o)))>
+      Either<Begins.if(start, 1n+p, d, g, fx, s, keep, o, xs, z, v), (Gc.And(S.Control.is(v, G.Wait.wide(), 0), S.Placed(z)) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) ->
+        Early.at(keep2 => o2 => ys => y => w => Early(p, start, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, B.Status(u), o)))>
 
 # The start of the lanes
 # ----------------------
