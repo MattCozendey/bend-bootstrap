@@ -259,7 +259,7 @@ def within.go(+t: Nat, +bt: Big(t), j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.
       none(t, N.Prog.two(g), vs, v)
     case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{+gs, Tuple{Tuple{r, _}, Tuple{_, rest}}}}}}:
       up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inl{r}, within.go(t, bt, k, False{}, la, l, g, ws, u, d, w, gs, rest))
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{b, rest}}}}}:
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{b, _}, rest}}}}}:
       up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inr{Inl{b}}, within.go(t, bt, k, False{}, la, l, g, ws, u, d, w, hs, rest))
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{p, Tuple{e, _}}, rest}}}}}:
       up(t, bt, k, N.Prog.two(g), vs, v, vs, u, Inr{Inr{({==}, answered(a, N.Prog.two(g), v, u, b, (p, e)))}}, within.go(t, bt, k, b, la, l, g, vs, u, d, w, hs, rest))
@@ -272,7 +272,7 @@ def since.go(+t: Nat, +bt: Big(t), j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.P
       within.go(t, bt, 1n+k, a, la, l, g, vs, v, d, w, hs, x)
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{r, _}, rest}}}}}:
       up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inl{r}, since.go(t, bt, k, False{}, la, l, g, ws, u, d, w, hs, rest))
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{b, rest}}}}}}:
+    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{b, _}, rest}}}}}}:
       up(t, bt, k, N.Prog.two(g), vs, v, ws, u, Inr{Inl{b}}, since.go(t, bt, k, False{}, la, l, g, ws, u, d, w, hs, rest))
     case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{p, Tuple{e, _}}, rest}}}}}}:
       up(t, bt, k, N.Prog.two(g), vs, v, vs, u, Inr{Inr{({==}, answered(a, N.Prog.two(g), v, u, b, (p, e)))}}, since.go(t, bt, k, b, la, l, g, vs, u, d, w, hs, rest))
