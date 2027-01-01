@@ -1,6 +1,7 @@
 # sim_spec.bend, for the run that notes the frames that it makes (Compiler/Native/proofs/logged.bend). Made by handover/inside/noted.py
 
 import Base
+import ../wrong_near.bend as Wn
 import ../../../../../Compiler/Native/proofs/logged.bend as Lg
 import ../../../../shared/roles/proofs/closed.bend as Cl
 import ../../../../../Compiler/Flow/impl.bend as Fl
@@ -75,4 +76,8 @@ def Ends.call(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: 
       Gc.And(Gc.And(Gc.Lt(p, n), Gc.Le(n, Nat.add(k, p))), Is.callk(own9, top9, gs, h0, x, c, p, r)))))))))
 
 def Ends(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
-  Gc.Alt(Own9.Ends.wrong(x, t), Gc.Alt(Me0.Ends.stuck(gs, x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Ends.memory(own9, gs, x, t, r), Ends.call(own9, top9, gs, h0, x, k, n, t, r)))))
+  Gc.Alt(Wn.Wrong(x, t), Gc.Alt(Me0.Ends.stuck(gs, x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Ends.memory(own9, gs, x, t, r), Ends.call(own9, top9, gs, h0, x, k, n, t, r)))))
+
+# a run that gives a value: it has too few steps, or it comes to the next call
+def Ends.tail(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
+  Gc.Alt(Own9.Ends.more(b, n, r), Ends.call(own9, top9, gs, h0, x, k, n, t, r))

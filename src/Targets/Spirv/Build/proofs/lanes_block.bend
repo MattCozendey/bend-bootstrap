@@ -42,6 +42,7 @@ import ../../../../Compiler/Native/proofs/checked_passes.bend as Pc
 import ../../../../Compiler/Native/proofs/checked_hop.bend as Hc
 import ../../../../Compiler/Native/proofs/hop.bend as Ho
 import ../../../../Compiler/Select/impl.bend as Sl
+import ./lane_twice.bend as Tw
 
 def Spots() -> Data:
   List<&2, Gc.Spot>
@@ -201,10 +202,10 @@ def Cells.same(p: Where, h: Ss.Here, +i: Nat, +c: Ss.Call, +ws: Words(), +d: Ss.
 def Code.is(+x: Ss.Fix, +f: Nt.Fn, +ws: Words(), +c: Nt.Ins) -> Data:
   {Nt.Fun.code(Nt.Fun.find(Lane.fs(x), f), List.length(&2, Nt.Wd, ws)) == Some{c} : Maybe<&2, Nt.Ins>}
 
-# from the function f to the function f1, by no step or by some functions that make no frame
+# from the function f to the function f1, by no step or by some functions that make no frame: Rt.collect alone, or this one and f again (Tw.Two)
 def Without(+x: Ss.Fix, +p: Where, +n: Nat, +f: Nt.Fn, +ws: Words(), +h: Ss.Here, +j: Nat, +f1: Nt.Fn, +us: Words(), +k: Ss.Here) -> Data:
   Gc.Alt(Gc.And({n == j : Nat}, Gc.And({f == f1 : Nt.Fn}, Gc.And({ws == us : Words()}, {h == k : Ss.Here}))),
-    Hp.Ex(Nt.Ins, c => Gc.And(Code.is(x, f, ws, c), Pc.Passes(La.Frames.only(Nil{}), n, c, ws, Lane.state(p, h), Lane.fs(x), Ps.Stop{j, f1, us, Lane.state(p, k)}))))
+    Hp.Ex(Nt.Ins, c => Gc.And(Code.is(x, f, ws, c), Gc.And(Pc.Passes(La.Frames.only(Nil{}), n, c, ws, Lane.state(p, h), Lane.fs(x), Ps.Stop{j, f1, us, Lane.state(p, k)}), Tw.Two(Lane.fs(x), n, f, c, ws, Lane.state(p, h), j, f1, us, Lane.state(p, k))))))
 
 def Here.mem(k: Ss.Here) -> Words():
   match k:
