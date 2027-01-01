@@ -149,6 +149,15 @@ def far(+b: U32, h: Qn.Bank(b)) -> Far(U32.add(9, J.Other(b))):
       %Equal.sym(U32, b, 1, e) : Far(U32.add(9, J.Other(_)))
       (({==}, {==}), (({==}, {==}), ({==}, {==})))
 
+def not.low(+b: U32, h: Qn.Bank(b)) -> Gc.And({U32.is_eq(U32.add(9, J.Other(b)), 2) == False{} : Bool}, {U32.is_eq(U32.add(9, J.Other(b)), 3) == False{} : Bool}):
+  match h:
+    case Inl{e}:
+      %Equal.sym(U32, b, 0, e) : Gc.And({U32.is_eq(U32.add(9, J.Other(_)), 2) == False{} : Bool}, {U32.is_eq(U32.add(9, J.Other(_)), 3) == False{} : Bool})
+      ({==}, {==})
+    case Inr{e}:
+      %Equal.sym(U32, b, 1, e) : Gc.And({U32.is_eq(U32.add(9, J.Other(_)), 2) == False{} : Bool}, {U32.is_eq(U32.add(9, J.Other(_)), 3) == False{} : Bool})
+      ({==}, {==})
+
 def harmless(es: Es(), +b: U32, +w: Mm.Buffers, +ids: Nats(), +u: Mm.Buffers, +h: Qn.Bank(b)) -> Re.Recs.harmless(Marks(es, b, w), ids, u):
   match es:
     case Nil{}:
@@ -205,6 +214,22 @@ def three.own(+id: Nat, +i: U32, +rs: Re.Recs(), +as: Nats(), +bs: Nats(), +cs: 
   match f h:
     case Tuple{_, f6} Tuple{a, Tuple{b, c}}:
       ((Inl{n}, a), ((Inr{Inr{Inr{{==}}}}, b), (Inr{Inl{f6}}, c)))
+
+# no half 2 or 3 but the own one, and that one the lane has said to all: fo
+def freshes(es: Es(), +b: U32, +x: Mm.Buffers, +ids: Nats(), +t: N.Turn, +o: Nat, +owns: Nats(), +w: Mm.Buffers, +h: Qn.Bank(b)) -> Rr.Freshes(Marks(es, b, x), ids, t, o, owns, w):
+  match es:
+    case Nil{}:
+      Unit{}
+    case Con{S.Entry.closed{_, _}, +rest}:
+      freshes(rest, b, x, ids, t, o, owns, w, h)
+    case Con{S.Entry{_, _, _, _}, +rest}:
+      (Inr{Inl{not.low(b, h)}}, freshes(rest, b, x, ids, t, o, owns, w, h))
+
+def marked(+id: Nat, +i: U32, +es: Es(), +b: U32, +x: Mm.Buffers, +as: Nats(), +bs: Nats(), +cs: Nats(), +t: N.Turn, +o: Nat, +owns: Nats(), +w: Mm.Buffers, +h: Qn.Bank(b), fo: N.Fresh.one(t, o, owns, w, id), z: Three(Con{Re.Rec{id, i, 3}, Marks(es, b, x)}, as, bs, cs)) ->
+  Gc.And(Rr.Values(Con{Re.Rec{id, i, 3}, Marks(es, b, x)}, as), Gc.And(Rr.Quiets(Con{Re.Rec{id, i, 3}, Marks(es, b, x)}, bs), Rr.Marks(Con{Re.Rec{id, i, 3}, Marks(es, b, x)}, cs, t, o, owns, w))):
+  match z:
+    case Tuple{a, Tuple{c, d}}:
+      (a, (c, (d, (Inr{Inr{Inr{fo}}}, freshes(es, b, x, cs, t, o, owns, w, h)))))
 
 def but.if(b: Bool, +x: S.Task, +less: Fw.Tasks(), +rest: Fw.Tasks(), h: Gc.And(Fw.Fewer(S.Tasks.owns(less), S.Tasks.owns(rest)), Fw.Fewer(S.Tasks.wants(less), S.Tasks.wants(rest)))) ->
   Gc.And(Fw.Fewer(S.Tasks.owns(Bool.pick(Fw.Tasks(), b, Con{x, less}, less)), S.Tasks.owns(Con{x, rest})), Fw.Fewer(S.Tasks.wants(Bool.pick(Fw.Tasks(), b, Con{x, less}, less)), S.Tasks.wants(Con{x, rest}))):
@@ -298,11 +323,11 @@ def none.else(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, 
 
 # LEMMA
 def right(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: Es(), +ys: Fw.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +b: U32, +w: Mm.Buffers, +u: Mm.Buffers, +h: Qn.Bank(b), +k: Ls2.Once(Ls2.On(S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss))),
-  +n: {S.Nats.has(S.Said.ids(ss), id) == False{} : Bool}, rq: N.Records.quiet(S.Tasks.wants(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss), u)) -> Ra.Recs.right(Recs(id, es, b, w), l, S.All{Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, u):
+  +n: {S.Nats.has(S.Said.ids(ss), id) == False{} : Bool}, rq: N.Records.quiet(S.Tasks.wants(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss), u), +t: N.Turn, fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), w, id)) -> Ra.Recs.right(Recs(id, es, b, w), l, S.All{Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, u, t, w):
   +ts = {Bef(zs, id, o, fs, l, p, es, ys) : Fw.Tasks()}
   +less = {Re.Tasks.but(ts, l) : Fw.Tasks()}
   +said = {S.Said.ids(ss) : Nats()}
   +i = U32.add(2, J.Other(b))
   ((neither(S.Tasks.owns(less), S.Tasks.wants(less), id, u, i, none.else(zs, id, o, fs, l, p, es, ys, said, k), wanted(S.Nats.has(S.Tasks.wants(less), id), ts, l, said, u, id, i, {==}, n, two(b, h), rq)), harmless(es, b, w, List.append(&2, Nat, S.Tasks.owns(less), S.Tasks.wants(less)), u, h)),
     ((Inl{Gu.owned(zs, id, o, fs, S.Hand.runs{l}, p, es, ys, List.append(&2, Nat, S.Tasks.wants(ts), said))}, known(es, b, w, List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), said)), h)),
-      three.own(id, i, Marks(es, b, w), said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), n, two(b, h), three(es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), h))))
+      marked(id, i, es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), t, 1n+l, S.Tasks.owns(ts), w, h, fo, three.own(id, i, Marks(es, b, w), said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), n, two(b, h), three(es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), h)))))

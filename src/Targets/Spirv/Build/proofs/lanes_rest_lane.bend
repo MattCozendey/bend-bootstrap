@@ -24,6 +24,7 @@ import ./lanes_sees.bend as Se
 import ./lanes_holds.bend as H
 import ./lanes_now.bend as N
 import ./lanes_rest_view.bend as Vi
+import ./lanes_still_task.bend as Tk
 import ./lanes_clean_code.bend as Cc
 import ../../Code/impl.bend as Cd
 
@@ -116,12 +117,8 @@ def place(own: Maybe<&2, S.Own>, +two: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +e: 
     case Some{_} h:
       link(v, x, two, G.At.echo(), 0, e, h)
 
-def status(+w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Status.now(w, v)) -> N.Status.now(w, x):
-  match h:
-    case Inl{a}:
-      Inl{a}
-    case Inr{a}:
-      Inr{right(5n, w, v, x, 0, 0n, e, a)}
+def status(+l: Nat, +two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Status.now(l, two, w, v)) -> N.Status.now(l, two, w, x):
+  Tk.status.same(l, two, w, v, x, (Vi.at.read(v, x, 0, 4, e), (Vi.at.read(v, x, 0, 3, e), (Vi.at.read(v, x, 0, 2, e), (Vi.at.read(v, x, 0, 1, e), (Vi.at.read(v, x, 0, 0, e), Unit{}))))), +k => a => link(v, x, two, G.At.asks(), k, e, a), h)
 
 def unread(+last: Bool, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Unread(last, w, v)) -> N.Unread(last, w, x):
   match h:
@@ -139,13 +136,13 @@ def goes(nr: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c: Ss
   N.Lane.goes.far(nr, g, l, own, c, es, S.Cells{n2, sh2, ns2, ss2}, p, x):
   match nr g l h h2:
     case None{} N.Prog{_, _, +y, _, +two, _} +l Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, Tuple{Tuple{a4, a5}, a6}}, Tuple{+xs, Tuple{+ys, Tuple{+t, Tuple{a7, Tuple{a8, Tuple{a9, Tuple{Tuple{b1, b2}, b3}}}}}}}}}}}}}}}}}}}} h2:
-      (S.Cpu{r1, r2, r3, r4, r5}, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (a1, (a2, ((stands(z, v, x, e, a3), ((status(w, v, x, e, a4), unread(last, w, v, x, e, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((h2(ks)(m)(t)(b1), right(4n, t, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
+      (S.Cpu{r1, r2, r3, r4, r5}, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (a1, (a2, ((stands(z, v, x, e, a3), ((status(l, two, w, v, x, e, a4), unread(last, w, v, x, e, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((h2(ks)(m)(t)(b1), right(4n, t, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
         task.words(own, c, k, es, xs, ys, two, m, ks, ns, ss, ns2, ss2, p, v, x, e, b3)))))))))))))))))))))
     case Some{_} N.Prog{_, _, +y, _, +two, _} 0n Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{e9, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, Tuple{Tuple{a4, a5}, a6}}, Tuple{+xs, Tuple{+ys, Tuple{+t, Tuple{a7, Tuple{a8, Tuple{a9, Tuple{Tuple{b1, b2}, b3}}}}}}}}}}}}}}}}}}}}} h2:
-      (S.Cpu{r1, r2, r3, r4, r5}, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (e9, (a1, (a2, ((stands(z, v, x, e, a3), ((status(w, v, x, e, a4), unread(last, w, v, x, e, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((h2(ks)(m)(t)(b1), right(4n, t, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
+      (S.Cpu{r1, r2, r3, r4, r5}, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (e9, (a1, (a2, ((stands(z, v, x, e, a3), ((status(0n, two, w, v, x, e, a4), unread(last, w, v, x, e, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((h2(ks)(m)(t)(b1), right(4n, t, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
         task.words(own, c, k, es, xs, ys, two, m, ks, ns, ss, ns2, ss2, p, v, x, e, b3))))))))))))))))))))))
     case Some{_} N.Prog{_, _, +y, _, +two, _} 1n+(+l) Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+hs, Tuple{+k, Tuple{+last, Tuple{a1, Tuple{a2, Tuple{Tuple{a3, Tuple{Tuple{a4, a5}, a6}}, Tuple{+xs, Tuple{+ys, Tuple{+t, Tuple{a7, Tuple{a8, Tuple{a9, Tuple{Tuple{b1, b2}, b3}}}}}}}}}}}}}}}}}}}} h2:
-      (S.Cpu{r1, r2, r3, r4, r5}, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (a1, (a2, ((stands(z, v, x, e, a3), ((status(w, v, x, e, a4), unread(last, w, v, x, e, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((h2(ks)(m)(t)(b1), right(4n, t, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
+      (S.Cpu{r1, r2, r3, r4, r5}, (z, (u, (w, (m, (ks, (j, (hs, (k, (last, (a1, (a2, ((stands(z, v, x, e, a3), ((status(1n+l, two, w, v, x, e, a4), unread(last, w, v, x, e, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((h2(ks)(m)(t)(b1), right(4n, t, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
         task.words(own, c, k, es, xs, ys, two, m, ks, ns, ss, ns2, ss2, p, v, x, e, b3)))))))))))))))))))))
 
 # LEMMA. The first lane collects before it makes pieces. Its walk is on buffers of its own
@@ -154,13 +151,13 @@ def gathers(nr: Maybe<&2, N.Far>, g: N.Prog, l: Nat, +own: Maybe<&2, S.Own>, +c:
   N.Lane.gathers.far(nr, g, l, own, c, es, S.Cells{n2, sh2, ns2, ss2}, p, x):
   match nr g l h h2:
     case None{} N.Prog{_, +ni, +y, +top, +two, +mk} +l Tuple{b0, Tuple{Tuple{g1, Tuple{g2, Tuple{+q, Tuple{g3, g4}}}}, Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{S.Cpu{+q1, +q2, +q3, +q4, +q5}, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+k, Tuple{+last, Tuple{Tuple{a1, Tuple{a2, a0}}, Tuple{a3, Tuple{Tuple{a4, Tuple{a5, a6}}, Tuple{+xs, Tuple{a7, Tuple{Tuple{b1, b2}, b3}}}}}}}}}}}}}}}}}} h2:
-      (b0, ((link(v, x, two, G.At.mode(), G.Mode.none(), e, g1), (Equal.trans(Maybe<&2, U32>, Me.Read(x, 2, 0), Me.Read(v, 2, 0), Some{0}, Vi.at.read(v, x, 2, 0, f), g2), (q, (link(v, x, two, G.At.many(), q, e, g3), g4)))), (S.Cpu{r1, r2, r3, r4, r5}, (S.Cpu{q1, q2, q3, q4, q5}, (z, (u, (w, (m, (ks, (j, (k, (last, ((a1, (a2, a0)), (a3, ((stands(z, v, x, e, a4), (status(w, v, x, e, a5), unread(last, w, v, x, e, a6))), (xs, (a7, ((h2(ks)(m)(w)(b1), right(4n, w, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
+      (b0, ((link(v, x, two, G.At.mode(), G.Mode.none(), e, g1), (Equal.trans(Maybe<&2, U32>, Me.Read(x, 2, 0), Me.Read(v, 2, 0), Some{0}, Vi.at.read(v, x, 2, 0, f), g2), (q, (link(v, x, two, G.At.many(), q, e, g3), g4)))), (S.Cpu{r1, r2, r3, r4, r5}, (S.Cpu{q1, q2, q3, q4, q5}, (z, (u, (w, (m, (ks, (j, (k, (last, ((a1, (a2, a0)), (a3, ((stands(z, v, x, e, a4), (status(0n, two, w, v, x, e, a5), unread(last, w, v, x, e, a6))), (xs, (a7, ((h2(ks)(m)(w)(b1), right(4n, w, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
         task.words(None{}, c, k, es, xs, Nil{}, two, m, ks, ns, ss, ns2, ss2, p, v, x, e, b3)))))))))))))))))))
     case Some{_} N.Prog{_, +ni, +y, +top, +two, +mk} 0n Tuple{b0, Tuple{Tuple{g1, Tuple{g2, Tuple{+q, Tuple{g3, g4}}}}, Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{S.Cpu{+q1, +q2, +q3, +q4, +q5}, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+k, Tuple{+last, Tuple{e9, Tuple{Tuple{a1, Tuple{a2, a0}}, Tuple{a3, Tuple{Tuple{a4, Tuple{a5, a6}}, Tuple{+xs, Tuple{a7, Tuple{Tuple{b1, b2}, b3}}}}}}}}}}}}}}}}}}} h2:
-      (b0, ((link(v, x, two, G.At.mode(), G.Mode.none(), e, g1), (Equal.trans(Maybe<&2, U32>, Me.Read(x, 2, 0), Me.Read(v, 2, 0), Some{0}, Vi.at.read(v, x, 2, 0, f), g2), (q, (link(v, x, two, G.At.many(), q, e, g3), g4)))), (S.Cpu{r1, r2, r3, r4, r5}, (S.Cpu{q1, q2, q3, q4, q5}, (z, (u, (w, (m, (ks, (j, (k, (last, (e9, ((a1, (a2, a0)), (a3, ((stands(z, v, x, e, a4), (status(w, v, x, e, a5), unread(last, w, v, x, e, a6))), (xs, (a7, ((h2(ks)(m)(w)(b1), right(4n, w, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
+      (b0, ((link(v, x, two, G.At.mode(), G.Mode.none(), e, g1), (Equal.trans(Maybe<&2, U32>, Me.Read(x, 2, 0), Me.Read(v, 2, 0), Some{0}, Vi.at.read(v, x, 2, 0, f), g2), (q, (link(v, x, two, G.At.many(), q, e, g3), g4)))), (S.Cpu{r1, r2, r3, r4, r5}, (S.Cpu{q1, q2, q3, q4, q5}, (z, (u, (w, (m, (ks, (j, (k, (last, (e9, ((a1, (a2, a0)), (a3, ((stands(z, v, x, e, a4), (status(0n, two, w, v, x, e, a5), unread(last, w, v, x, e, a6))), (xs, (a7, ((h2(ks)(m)(w)(b1), right(4n, w, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
         task.words(None{}, c, k, es, xs, Nil{}, two, m, ks, ns, ss, ns2, ss2, p, v, x, e, b3))))))))))))))))))))
     case Some{_} N.Prog{_, +ni, +y, +top, +two, +mk} 1n+(+l) Tuple{b0, Tuple{Tuple{g1, Tuple{g2, Tuple{+q, Tuple{g3, g4}}}}, Tuple{S.Cpu{+r1, +r2, +r3, +r4, +r5}, Tuple{S.Cpu{+q1, +q2, +q3, +q4, +q5}, Tuple{+z, Tuple{+u, Tuple{+w, Tuple{+m, Tuple{+ks, Tuple{+j, Tuple{+k, Tuple{+last, Tuple{Tuple{a1, Tuple{a2, a0}}, Tuple{a3, Tuple{Tuple{a4, Tuple{a5, a6}}, Tuple{+xs, Tuple{a7, Tuple{Tuple{b1, b2}, b3}}}}}}}}}}}}}}}}}} h2:
-      (b0, ((link(v, x, two, G.At.mode(), G.Mode.none(), e, g1), (Equal.trans(Maybe<&2, U32>, Me.Read(x, 2, 0), Me.Read(v, 2, 0), Some{0}, Vi.at.read(v, x, 2, 0, f), g2), (q, (link(v, x, two, G.At.many(), q, e, g3), g4)))), (S.Cpu{r1, r2, r3, r4, r5}, (S.Cpu{q1, q2, q3, q4, q5}, (z, (u, (w, (m, (ks, (j, (k, (last, ((a1, (a2, a0)), (a3, ((stands(z, v, x, e, a4), (status(w, v, x, e, a5), unread(last, w, v, x, e, a6))), (xs, (a7, ((h2(ks)(m)(w)(b1), right(4n, w, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
+      (b0, ((link(v, x, two, G.At.mode(), G.Mode.none(), e, g1), (Equal.trans(Maybe<&2, U32>, Me.Read(x, 2, 0), Me.Read(v, 2, 0), Some{0}, Vi.at.read(v, x, 2, 0, f), g2), (q, (link(v, x, two, G.At.many(), q, e, g3), g4)))), (S.Cpu{r1, r2, r3, r4, r5}, (S.Cpu{q1, q2, q3, q4, q5}, (z, (u, (w, (m, (ks, (j, (k, (last, ((a1, (a2, a0)), (a3, ((stands(z, v, x, e, a4), (status(0n, two, w, v, x, e, a5), unread(last, w, v, x, e, a6))), (xs, (a7, ((h2(ks)(m)(w)(b1), right(4n, w, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2)),
         task.words(None{}, c, k, es, xs, Nil{}, two, m, ks, ns, ss, ns2, ss2, p, v, x, e, b3)))))))))))))))))))
 
 # the next turn reads only the memory and the shown cells of that time

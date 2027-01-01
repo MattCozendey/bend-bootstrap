@@ -186,20 +186,27 @@ def legal(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn()
     case Tuple{Tuple{+at, Tuple{+es, _}}, +fine}:
       Tuple{fine, Tuple{t, Tuple{n, Tuple{us, Tuple{asked, Tuple{k, Tuple{j, Tuple{at, es}}}}}}}}
 
+# and with the responses that the host still has
+def turn.at(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), same: Same(z, t, n, us, asked, k, j, s, xs, qs)) -> L.Turn.at(z, s, xs):
+  match same:
+    case Tuple{Tuple{+at, Tuple{+es, Tuple{+ex, _}}}, +fine}:
+      %Equal.sym(X.Bs(), xs, us, ex) : L.Turn.at(z, s, _)
+      Tuple{fine, Tuple{t, Tuple{n, Tuple{asked, Tuple{k, Tuple{j, Tuple{at, es}}}}}}}
+
 # the turn is over
 def ended(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c0: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +u: Mm.Buffers, done: L.Done.law(), +same: Same(z, t, n, us, asked, k, j, s, xs, qs), +few: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +flat: Flat(u), +sz: X.Sized(z, u), +ct: S.Control.is(u, 1, 1),
-  +cn: X.Counts(left, X.Place.works{c0}, z, s, xs), +c2: Maybe<&2, Nat>, +fall: X.Fewer(c0, c2), +v: Fl.Val, r: Ran(z, s, X.Bank(odd), e, w0, v), +wk: N.Works.now(X.Turn.of(z, s, X.Bank(odd), e, w0), N.Alone(Ss.Call.done{v}, None{}), u)) -> Next(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u):
-  match sz r:
-    case Tuple{+s1, Tuple{+s2, Tuple{+s3, Tuple{+pm, +cd}}}} Tuple{Tuple{+a, +ea}, me}:
+  +cn: X.Counts(left, X.Place.works{c0}, z, s, xs), +c2: Maybe<&2, Nat>, +fall: X.Fewer(c0, c2), +v: Fl.Val, r: Ran(z, s, X.Bank(odd), e, w0, v), +wk: L.Last(z, X.Turn.of(z, s, X.Bank(odd), e, w0), v, u)) -> Next(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u):
+  match r:
+    case Tuple{Tuple{+a, +ea}, me}:
       +b = {Equal.sym(Mm.Buffers, Mm.Buffers.settle(u), u, flat) : {u == Mm.Buffers.settle(u) : Mm.Buffers}}
       +nx = {Br.Start.next(Fs.Val.turn(v), xs, s) : Fl.Step}
-      next.over(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u, v, a, ea, same, few, flat, Tuple{s1, Tuple{s2, Tuple{s3, Tuple{pm, cd}}}}, ct, counts.over(left, z, s, nx, xs, c0, c2, v, a, ea, cn, fall),
-        done(z)(s)(v)(xs)(X.Bank(odd))(e)(w0)(u)(legal(z, t, n, us, asked, k, j, s, xs, qs, same))(me)((%b : N.Works.now(X.Turn.of(z, s, X.Bank(odd), e, w0), N.Alone(Ss.Call.done{v}, None{}), _); wk))((%b : Br.Pages.most(_, X.Fixed.most(z)); pm)))
+      next.over(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u, v, a, ea, same, few, flat, sz, ct, counts.over(left, z, s, nx, xs, c0, c2, v, a, ea, cn, fall),
+        done(z)(s)(v)(xs)(X.Bank(odd))(e)(w0)(u)(turn.at(z, t, n, us, asked, k, j, s, xs, qs, same))(me)((%b : L.Last(z, X.Turn.of(z, s, X.Bank(odd), e, w0), v, _); wk)))
 
 def left.of(+z: X.Fixed, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +c0: Maybe<&2, Nat>, +left: Maybe<&2, Nat>, +u: Mm.Buffers, done: L.Done.law(), +same: Same(z, t, n, us, asked, k, j, s, xs, qs), +few: Gc.And(L.Epoch.few(e), X.Lanes.fine(w0)), +flat: Flat(u), +cn: X.Counts(left, X.Place.works{c0}, z, s, xs), h: L.Left(z, X.Turn.of(z, s, X.Bank(odd), e, w0), c0, u)) -> Next(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u):
   match h:
-    case Tuple{+c2, Tuple{Inl{Tuple{+v, Tuple{me, +wk}}}, Tuple{+fall, Tuple{+sz, +ct}}}}:
-      ended(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c0, left, u, done, same, few, flat, sz, ct, cn, c2, fall, v, ran(z, s, X.Bank(odd), e, w0, v, me), wk)
+    case Tuple{+c2, Tuple{Inl{Tuple{+v, Tuple{me, Tuple{+wk, Tuple{+ld, +qu}}}}}, Tuple{+fall, Tuple{+sz, +ct}}}}:
+      ended(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, c0, left, u, done, same, few, flat, sz, ct, cn, c2, fall, v, ran(z, s, X.Bank(odd), e, w0, v, me), Tuple{wk, Tuple{ld, Tuple{qu, Tuple{sz, ct}}}})
     case Tuple{+c2, Tuple{Inr{Tuple{st, +ask}}, Tuple{+fall, Tuple{+sz, +ct}}}}:
       next.on(z, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, u, same, few, flat, sz, ct, c2, counts.on(left, z, s, xs, c0, c2, cn, fall), st, ask)
 

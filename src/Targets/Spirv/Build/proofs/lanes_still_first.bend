@@ -305,19 +305,19 @@ def held(+j: Nat, +ps: List<&2, Gc.Spot>, +b: Bool, +r: Bool, +two: Nat, +w: Mm.
 
 # what the walk to the stop says of the lane
 def Halts(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(N.Scan.none(o, N.Prog.two(g)), N.Halted.at(g, q, c, ck, x, o, ps)), Gc.And(N.Steps.on(j, N.Prog.two(g), x, o, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(N.Status.now(w, v), N.Unread(last, w, v)), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, N.Prog.two(g), 44, 0), S.Link.is(v, N.Prog.two(g), 45, 0))))), Gc.And(N.Halted.held(j, ps, w, v, N.Prog.two(g)), N.Scan.same(w, v, N.Prog.two(g))))))
+  Gc.And(Gc.And(N.Scan.none(o, N.Prog.two(g)), N.Halted.at(g, q, c, ck, x, o, ps)), Gc.And(N.Steps.on(j, N.Prog.two(g), x, o, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(N.Status.now(0n, N.Prog.two(g), w, v), N.Unread(last, w, v)), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, N.Prog.two(g), 44, 0), S.Link.is(v, N.Prog.two(g), 45, 0))))), Gc.And(N.Halted.held(j, ps, w, v, N.Prog.two(g)), N.Scan.same(w, v, N.Prog.two(g))))))
 
-def halts.in(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), an: Gc.Alt(T.Reads(v, u), {last == False{} : Bool}), h: Halts(g, q, c, ck, x, z, o, w, j, last, ps, v)) -> Halts(g, q, c, ck, x, z, o, w, j, last, ps, u):
+def halts.in(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +x: S.Cpu, +z: S.Cpu, +o: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), an: Gc.Alt(T.Reads(v, u), {last == False{} : Bool}), ow: T.Own(0n, N.Prog.two(g), v, u), h: Halts(g, q, c, ck, x, z, o, w, j, last, ps, v)) -> Halts(g, q, c, ck, x, z, o, w, j, last, ps, u):
   match h:
     case (a1, (a2, ((a3, ((a4, a5), (p0, (n1, n2)))), (a6, a7)))):
       +two = {N.Prog.two(g) : Nat}
-      (a1, (a2, ((L.stands(z, b, r, two, v, u, m, a3), ((T.status(w, v, u, Q.status(b, r, two, v, u, m), a4), T.unread(last, w, v, u, an, a5)), (Q.link(b, r, two, v, u, 119n, 0, m, {==}, {==}, p0), (Q.link(b, r, two, v, u, 44n, 0, m, {==}, {==}, n1), Q.link(b, r, two, v, u, 45n, 0, m, {==}, {==}, n2))))),
+      (a1, (a2, ((L.stands(z, b, r, two, v, u, m, a3), ((T.status(0n, two, w, v, u, Q.status(b, r, two, v, u, m), ow, +x => a => Q.link(b, r, two, v, u, 123n, x, m, {==}, {==}, a), a4), T.unread(last, w, v, u, an, a5)), (Q.link(b, r, two, v, u, 119n, 0, m, {==}, {==}, p0), (Q.link(b, r, two, v, u, 44n, 0, m, {==}, {==}, n1), Q.link(b, r, two, v, u, 45n, 0, m, {==}, {==}, n2))))),
         (held(j, ps, b, r, two, w, v, u, m, a6), L.scan.same(b, r, two, w, v, u, m, a7)))))
 
-def halts(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), an: T.Answer(ix, 0n, v, u), h: N.Halts.at.far(ix, g, q, c, ck, v)) -> N.Halts.at.far(ix, g, q, c, ck, u):
-  match h:
-    case Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{+last, Tuple{+ps, a}}}}}}}:
-      (x, (z, (o, (w, (j, (last, (ps, T.asked.done(ix, 0n, N.Far.on{j, last}, T.Reads(v, u), Halts(g, q, c, ck, x, z, o, w, j, last, ps, v), Halts(g, q, c, ck, x, z, o, w, j, last, ps, u), an, d => t => halts.in(g, q, c, ck, x, z, o, w, j, last, ps, b, r, v, u, m, d, t), a))))))))
+def halts(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), an: T.Answer(ix, 0n, N.Prog.two(g), v, u), h: N.Halts.at.far(ix, g, q, c, ck, v)) -> N.Halts.at.far(ix, g, q, c, ck, u):
+  match an h:
+    case Tuple{an, +ow} Tuple{+x, Tuple{+z, Tuple{+o, Tuple{+w, Tuple{+j, Tuple{+last, Tuple{+ps, a}}}}}}}:
+      (x, (z, (o, (w, (j, (last, (ps, T.asked.done(ix, 0n, N.Far.on{j, last}, T.Reads(v, u), Halts(g, q, c, ck, x, z, o, w, j, last, ps, v), Halts(g, q, c, ck, x, z, o, w, j, last, ps, u), an, d => t => halts.in(g, q, c, ck, x, z, o, w, j, last, ps, b, r, v, u, m, d, ow, t), a))))))))
 
 def halts.seen(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +l: Nat, +r: Bool, +bs: Mm.Buffers, +v: Mm.Buffers, +cs: Mm.Buffers, +vw: S.View.of(bs, 0n, N.Prog.two(g), v), +an: A.Answer(ix, l, N.Prog.two(g), bs, cs), +n: A.Ended(l, r, N.Prog.two(g), bs, cs), h: N.Halts.at.far(ix, g, q, c, ck, v), z: Q.Seen(Nat.is_eq(0n, l), r, 0n, N.Prog.two(g), v, cs)) ->
   Hp.Ex(Mm.Buffers, u => Gc.And(S.View.of(cs, 0n, N.Prog.two(g), u), N.Halts.at.far(ix, g, q, c, ck, u))):

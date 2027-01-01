@@ -13,12 +13,6 @@ import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/sim_run.bend as Sr
 
-def fn.run(+own9: Ow.Own, +n: Nat, +f: Nt.Fn, +k: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, k, c}} : Maybe<&2, Nt.Fun>}, len: Ss.T(Nat.is_eq(k, Nv.Wds.length(ws)))) ->
-  {Gc0.Fn.run(own9, n, f, ws, s, fs) == Gv9.Ins.run(own9, n, c, ws, s, fs) : Nt.Res}:
-  %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, k, c}}, found) : {Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), d => Gv9.Ins.run(own9, n, d, ws, s, fs)) == Gv9.Ins.run(own9, n, c, ws, s, fs) : Nt.Res}
-  %Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code.if(Nat.is_eq(k, Nv.Wds.length(ws)), c), Some{c}, Me0.code.if(Nat.is_eq(k, Nv.Wds.length(ws)), c, len)) : {Nt.Res.code(_, d => Gv9.Ins.run(own9, n, d, ws, s, fs)) == Gv9.Ins.run(own9, n, c, ws, s, fs) : Nt.Res}
-  {==}
-
 def run.set(+own9: Ow.Own, n: Nat, +i: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +w: Nt.Wd, h: {Gv9.State.exp(own9, s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {Gv9.Ins.run(own9, n, Nt.Ins.set{i, e, d}, ls, s, fs) == Gv9.Ins.run(own9, n, d, ls, Nt.State.set(s, i, w), fs) : Nt.Res}:
   match n:
@@ -44,7 +38,7 @@ def run.store(+own9: Ow.Own, n: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d: Nt.Ins
 
 # A function without a mark
 # -------------------------
-# fn.run above does not hold at a mark, where a run does more than the code; these hold
+# at a mark a run does more than the code
 
 # the run at it is the run where no mark may be
 def free.at(+own9: Ow.Own, +n: Nat, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, no: {Ck.Is.bulk(f) == False{} : Bool}) -> {Gc0.Fn.run(own9, n, f, ws, s, fs) == Gc0.Fn.at(own9, n, f, ws, s, fs) : Nt.Res}:

@@ -354,6 +354,49 @@ def flags(+ts: T.Tasks(), +l: Nat, +n: Nat, +bs: Mm.Buffers, h: N.Flags.now(L.On
   %Equal.sym(T.Nats(), N.Tasks.lefts(us), N.Tasks.lefts(ts), Gv.lefts(ts, l, n)) : N.Flags.now(L.On(S.Tasks.owns(ts), N.Tasks.open(us)), _, bs)
   flags.join(S.Tasks.owns(ts), ts, l, n, N.Tasks.lefts(ts), bs, Op.flags.parts(S.Tasks.owns(ts), N.Tasks.open(ts), N.Tasks.lefts(ts), bs, h))
 
+# the words 2 and 3 of the offers: who has one takes none, and what is open yet is not one that the lane l gives
+def fresh.next(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +xs: Ls.Words(), +ts0: T.Tasks(), +ow: T.Nats(), +id: Nat, hl: Last(g, r, e, w0, l, a, cs, bs, xs, w, ts0), +i: Gc.Alt(S.Yes(S.Nats.has(ow, id)), S.Yes(S.Nats.has(N.Tasks.open(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a))), id))),
+    h: N.Fresh.one(N.Turn{g, q, s, r, e, w}, l, ow, bs, id)) -> N.Fresh.one(N.Turn{g, q, s, r, e, w}, 1n+l, ow, bs, id):
+  match i h:
+    case _ Inl{b}:
+      Inl{b}
+    case _ Inr{Inr{b}}:
+      Inr{Inr{b}}
+    case Inl{o} Inr{Inl{Tuple{+n, t}}}:
+      K.ft(N.Fresh.one(N.Turn{g, q, s, r, e, w}, 1n+l, ow, bs, id), Equal.trans(Bool, True{}, S.Nats.has(ow, id), False{}, Equal.sym(Bool, S.Nats.has(ow, id), True{}, o), K.not.t(S.Nats.has(ow, id), n)))
+    case Inr{o} Inr{Inl{Tuple{+n, t}}}:
+      Inr{Inl{(n, taken(g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, id, hl, t, o))}}
+
+def fresh.owns(js: T.Nats(), +ow: T.Nats(), +us: T.Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +xs: Ls.Words(), +ts0: T.Tasks(), +hl: Last(g, r, e, w0, l, a, cs, bs, xs, w, ts0), i: Subs(js, ow), h: N.Fresh.now(js, N.Turn{g, q, s, r, e, w}, l, ow, bs), f: N.Fresh.now(us, N.Turn{g, q, s, r, e, w}, 1n+l, ow, bs)) ->
+  N.Fresh.now(L.On(js, us), N.Turn{g, q, s, r, e, w}, 1n+l, ow, bs):
+  match js i h:
+    case Nil{} _ _:
+      f
+    case Con{+x, +rest} Tuple{+o, i} Tuple{b, h}:
+      (fresh.next(g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, ow, x, hl, Inl{o}, b), fresh.owns(rest, ow, us, g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, hl, i, h, f))
+
+def fresh.open(js: T.Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +xs: Ls.Words(), +ts0: T.Tasks(), +ow: T.Nats(), +hl: Last(g, r, e, w0, l, a, cs, bs, xs, w, ts0), i: Subs(js, N.Tasks.open(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a)))), +h: N.Fresh.now(N.Tasks.open(N.All.tasks(a)), N.Turn{g, q, s, r, e, w}, l, ow, bs)) ->
+  N.Fresh.now(js, N.Turn{g, q, s, r, e, w}, 1n+l, ow, bs):
+  match js i:
+    case Nil{} _:
+      Unit{}
+    case Con{+x, +rest} Tuple{+o, i}:
+      (fresh.next(g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, ow, x, hl, Inr{o}, Op.fresh.at(N.Tasks.open(N.All.tasks(a)), x, N.Turn{g, q, s, r, e, w}, l, ow, bs, h, was(N.All.tasks(a), l, As.Gives(xs, l), x, o))), fresh.open(rest, g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, ow, hl, i, h))
+
+def fresh.both(+us: T.Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +xs: Ls.Words(), +ts0: T.Tasks(), +ow: T.Nats(), +hl: Last(g, r, e, w0, l, a, cs, bs, xs, w, ts0), i: Subs(us, N.Tasks.open(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a)))),
+  h: Gc.And(N.Fresh.now(ow, N.Turn{g, q, s, r, e, w}, l, ow, bs), N.Fresh.now(N.Tasks.open(N.All.tasks(a)), N.Turn{g, q, s, r, e, w}, l, ow, bs))) -> N.Fresh.now(L.On(ow, us), N.Turn{g, q, s, r, e, w}, 1n+l, ow, bs):
+  match h:
+    case Tuple{x, +y}:
+      fresh.owns(ow, ow, us, g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, hl, subs(ow), x, fresh.open(us, g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, ow, hl, i, y))
+
+def fresh(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +xs: Ls.Words(), +ts0: T.Tasks(), +hl: Last(g, r, e, w0, l, a, cs, bs, xs, w, ts0), h: N.Fresh.now(L.On(S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Turn{g, q, s, r, e, w}, l, S.Tasks.owns(N.All.tasks(a)), bs)) ->
+  N.Fresh.now(L.On(S.Tasks.owns(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a))), N.Tasks.open(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a)))), N.Turn{g, q, s, r, e, w}, 1n+l, S.Tasks.owns(Gv.Tasks.give(l, As.Gives(xs, l), N.All.tasks(a))), bs):
+  +ts = N.All.tasks(a)
+  +n = As.Gives(xs, l)
+  +us = N.Tasks.open(Gv.Tasks.give(l, n, ts))
+  %Equal.sym(T.Nats(), S.Tasks.owns(Gv.Tasks.give(l, n, ts)), S.Tasks.owns(ts), Gv.owns(ts, l, n)) : N.Fresh.now(L.On(_, us), N.Turn{g, q, s, r, e, w}, 1n+l, _, bs)
+  fresh.both(us, g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, S.Tasks.owns(ts), hl, subs(us), Op.fresh.parts(S.Tasks.owns(ts), N.Tasks.open(ts), N.Turn{g, q, s, r, e, w}, l, S.Tasks.owns(ts), bs, h))
+
 # What a lane still has to say
 # ----------------------------
 
@@ -767,7 +810,7 @@ def others(+ix: Maybe<&2, N.Far>, +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Ma
     +nt: Notes(S.All{ts, ss, ck}, cs, N.Prog.layout(g), bs), +hl: Last(g, r, e, w0, l, S.All{ts, ss, ck}, cs, bs, xs, w, ts0), h: N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, l, S.All{ts, ss, ck}, us, cs, bs, p, k, c)) ->
       N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, 1n+l, Gv.All.give(l, As.Gives(xs, l), S.All{ts, ss, ck}), C.Less(l, us), cs, bs, p, k, c):
   match h:
-    case (((fi, re), (ord, on)), (ta, (sa, (((qi, ed), (+op, fl)), (ec, la))))):
+    case (((fi, re), (ord, on)), (ta, (sa, (((qi, ed), (+op, (fl, fh))), (ec, la))))):
       +n = As.Gives(xs, l)
       +a = {S.All{ts, ss, ck} : S.All}
       +vs = S.Said.ids(ss)
@@ -775,7 +818,7 @@ def others(+ix: Maybe<&2, N.Far>, +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Ma
       (((fi, re), (ord, Gv.once(ts, ss, ck, l, n, on))), (tasks(ix, us, g, q, s, r, e, w, l, vs, cs, bs, ta), (saids(ss, a, g, q, s, r, e, w, l, cs, bs, hr, sm, qu, nt, subs(vs), sa),
         ((((%Equal.sym(T.Nats(), S.Tasks.wants(vt), S.Tasks.wants(ts), Gv.wants(ts, l, n)) : N.Records.quiet(_, vs, bs); qi), noted(a, l, n, N.Cells.notes(cs), ed)),
           ((%Equal.sym(T.Nats(), S.Tasks.owns(vt), S.Tasks.owns(ts), Gv.owns(ts, l, n)) : N.Opens.now(N.Tasks.open(vt), N.Turn{g, q, s, r, e, w}, 1n+l, L.On(_, vs), bs);
-            opens(N.Tasks.open(vt), g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, L.On(S.Tasks.owns(ts), vs), hl, op, subs(N.Tasks.open(vt)))), flags(ts, l, n, bs, fl))),
+            opens(N.Tasks.open(vt), g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, L.On(S.Tasks.owns(ts), vs), hl, op, subs(N.Tasks.open(vt)))), (flags(ts, l, n, bs, fl), fresh(g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, hl, fh)))),
           (echo(g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, vs, N.Cells.notes(cs), bs, hl, ec), lanes(Nat.sub(N.Lanes.most(), 1n), g, q, s, r, e, w, w0, l, a, cs, bs, xs, ts0, vs, p, k, c, hl, la))))))
 
 def parts(+ix: Maybe<&2, N.Far>, +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +us: T.Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, h: N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, l, S.All{ts, ss, ck}, us, cs, bs, p, k, c)) -> Parts(g, S.All{ts, ss, ck}, cs, bs):
