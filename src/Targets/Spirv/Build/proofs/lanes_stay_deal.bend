@@ -57,7 +57,7 @@ def Rel() -> Type:
   N.Turn -> Nat -> S.All -> Mm.Buffers -> Dd.Places() -> Data
 
 def Of(-R: Rel()) -> So.Rel():
-  +t => +w0 => +a => +bs => +ds => Hp.Ex(Dd.Places(), xs => Gc.And(Shaped(t, Code(bs), Arrays(bs), xs, ds), R(t)(w0)(a)(bs)(xs)))
+  +t => +w0 => +a => +bs => +ds => Hp.Ex(Dd.Places(), xs => Gc.And(Shaped(t, Code(bs), Arrays(bs), xs, ds), R(t)(w0)(a)(N.Started(M.Turn.two(t), bs))(xs)))
 
 # The word that all lanes read
 # ----------------------------
@@ -119,11 +119,11 @@ def out(-R: Rel()) -> So.Out.law(Of(R)):
 
 # LAW, open. The places of the memory, with who may write each part: they are apart, and Rel holds of them
 def Places.law(-R: Rel()) -> Type:
-  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Mp.Fits(t, d, bs) -> M.Answered(M.Turn.two(t), bs) -> N.Within(t, 0n, w0, a, bs) ->
-    Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, Code(bs)), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), R(t)(w0)(a)(bs)(xs))>
+  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Mp.Fits(t, d, bs) -> M.Answered(M.Turn.two(t), bs) -> N.Within(t, 0n, w0, a, N.Started(M.Turn.two(t), bs)) ->
+    Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, Code(bs)), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), R(t)(w0)(a)(N.Started(M.Turn.two(t), bs))(xs))>
 
-def deal.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, -R: Rel(), +f: Mp.Fits(t, d, bs), +y: M.Answered(M.Turn.two(t), bs), +h: N.Within(t, 0n, w0, a, bs),
-  k: Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, Code(bs)), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), R(t)(w0)(a)(bs)(xs))>) ->
+def deal.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, -R: Rel(), +f: Mp.Fits(t, d, bs), +y: M.Answered(M.Turn.two(t), bs), +h: N.Within(t, 0n, w0, a, N.Started(M.Turn.two(t), bs)),
+  k: Sigma<&2, &2, Dd.Places(), xs => Gc.And(Gc.And(Gc.Le(5n, Code(bs)), Gc.And(Dd.Full(xs), Yes(Sp.Spots.are_apart(Dd.Spots(xs))))), R(t)(w0)(a)(N.Started(M.Turn.two(t), bs))(xs))>) ->
     Sigma<&2, &2, D.Deals(), ds => Gc.And(So.Start(t, d, w0, a, bs, ds, Of(R)), Sq.Nobody(M.Disp.n(d), 0n, ds, 0, 1))>:
   (+xs, ((+c, (full, apart)), r)) = k
   +code = Code(bs)

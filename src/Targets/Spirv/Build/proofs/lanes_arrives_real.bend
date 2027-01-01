@@ -98,7 +98,7 @@ def Cs() -> S.Cells:
 # -----------
 
 def Control() -> Mm.Buffer:
-  Mm.Buffer{512, Jr.Words(Ro.Join([Jr.Spot{2, 1000}, Jr.Spot{32, 18}, Jr.Spot{34, 18}, Jr.Spot{36, 1}, Jr.Spot{38, 1}, Jr.Spot{64, 342}, Jr.Spot{65, 68}, Jr.Spot{144, Lo(Ro.Bottom())}, Jr.Spot{145, Hi(Ro.Bottom())}], Ro.Join(Ro.Machine(0, 6), Ro.Regs(0, 8192, 8192, 11776, 12288, 1179648)))), Tr.Tree.none{}}
+  Mm.Buffer{512, Jr.Words(Ro.Join([Jr.Spot{2, 1000}, Jr.Spot{32, 18}, Jr.Spot{34, 18}, Jr.Spot{36, 1}, Jr.Spot{38, 1}, Jr.Spot{64, 338}, Jr.Spot{65, 68}, Jr.Spot{144, Lo(Ro.Bottom())}, Jr.Spot{145, Hi(Ro.Bottom())}], Ro.Join(Ro.Machine(0, 6), Ro.Regs(0, 8192, 8192, 11776, 12288, 1179648)))), Tr.Tree.none{}}
 
 def Cells() -> Mm.Buffer:
   Mm.Buffer{294912, Jr.Words([Jr.Spot{4, Lo(Ro.Done())}, Jr.Spot{5, Hi(Ro.Done())}, Jr.Spot{6, Lo(Nt.Wd.none{})}, Jr.Spot{7, Hi(Nt.Wd.none{})}, Jr.Spot{2046, Lo(Ro.Kept())}, Jr.Spot{2047, Hi(Ro.Kept())}]), Tr.Tree.none{}}
@@ -235,7 +235,7 @@ def holds() -> S.Holds.all(Mem(), S.Space.lay(Root()), Nil{}, Ss.Call.trees(Call
   (Inl{({==}, ({==}, ({==}, ({==}, Inr{Inr{Inr{({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))}}}))))}, Unit{})
 
 def call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Call(), Ro.Bottom(), Ro.Cpu(6), Bs(), Cs(), Root()):
-  (False{}, (5, (Args(), (({==}, ({==}, {==})), ({==}, ({==}, (args(), (({==}, holds()), (memory(), (space(), (({==}, (at(57, 0, {==}), adr(28n, 1536n, 12288, Rc.low(1536, 1536n, {==}, {==}), {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((at(0, 0, {==}), (at(1, 0, {==}), at(5, 0, {==}))), ((305, (True{}, ({==}, (at(64, 342, {==}), at(65, 68, {==}))))), Unit{}))))))))))))))))
+  (False{}, (5, (Args(), (({==}, ({==}, {==})), ({==}, ({==}, (args(), (({==}, holds()), (memory(), (space(), ((({==}, {==}), (at(57, 0, {==}), adr(28n, 1536n, 12288, Rc.low(1536, 1536n, {==}, {==}), {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((at(0, 0, {==}), (at(1, 0, {==}), at(5, 0, {==}))), ((305, (True{}, ({==}, (at(64, 338, {==}), at(65, 68, {==}))))), Unit{}))))))))))))))))
 
 def cells() -> S.Cells.fine(Ro.Layout(), Cs()):
   ((({==}, Inl{({==}, ({==}, ({==}, (({==}, ({==}, ({==}, {==}))), {==}))))}), Unit{}), (({==}, (Unit{}, (Unit{}, Unit{}))), {==}))

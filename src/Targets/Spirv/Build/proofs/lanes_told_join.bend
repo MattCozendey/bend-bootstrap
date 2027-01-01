@@ -101,9 +101,9 @@ def went(l: Nat, li: Bool, +g: N.Prog, +x: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U3
 # ---------
 
 def Open(+h: L.Here, +u: Mm.Buffers, +z: Me.St) -> Type:
-  Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(L.Here.t(h), b) & Gw.Grown(L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.bs(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.bs(h), b, We.Left(L.Here.most(h), i), u) &
+  Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(L.Here.t(h), b) & Gw.Grown(L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), b, We.Left(L.Here.most(h), i), u) &
     Gc.And(Lc.Opens(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), b, u, z), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), u),
-    Gc.And(Bo.Sizes(L.Here.bs(h), u), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(True{}, L.Here.l(h), i)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.bs(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.bs(h), We.Seen(L.Here.two(h), b, u), We.Left(L.Here.most(h), i), u)))))>>
+    Gc.And(Bo.Sizes(L.Here.bs(h), u), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(True{}, L.Here.l(h), i)), L.Went.now(True{}, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), We.Seen(L.Here.two(h), b, u), We.Left(L.Here.most(h), i), u)))))>>
 
 def once(t: N.Turn, b: S.All, m: N.Means(t, b)) -> S.All.once(b) & N.Means(t, b):
   match t b m:

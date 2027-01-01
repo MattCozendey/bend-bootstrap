@@ -108,7 +108,7 @@ def Quiet(free: Bool, x: Maybe<&2, Mm.Buffers>) -> Data:
 
 def Memory.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Type:
   +t0 = {M.Turn.last(X.Turn.of(z, s, r, e, w), w0) : N.Turn}
-  Legal(z, s) -> X.Lanes.fine(w0) -> N.Means(t0, a) -> Gc.And(N.Between(t0, a, bs), X.Heard(True{}, z, t0, a, bs)) -> M.Fits(d, X.Fixed.two(z), w, bs) -> M.Answered(X.Fixed.two(z), bs) -> Gc.And(Kept(z, bs), Epoch.few(e)) ->
+  Legal(z, s) -> X.Lanes.fine(w0) -> N.Means(t0, a) -> Gc.And(N.Between(t0, a, N.Started(X.Fixed.two(z), bs)), X.Heard(True{}, z, t0, a, bs)) -> M.Fits(d, X.Fixed.two(z), w, bs) -> M.Answered(X.Fixed.two(z), bs) -> Gc.And(Kept(z, bs), Epoch.few(e)) ->
     N.Means(t0, a) & Quiet(X.Run.free(X.Fixed.run(z)), Mp.Runs(M.Disp.n(d), 0n, d, bs))
 
 # LAW, lanesways: with a free driver no dispatch ends for want of memory (status 5). Such a driver says no only to what is more than the most pages (X.Heard). The program stays in its limit (Bound.law), so it is a leap that it says no to, and then the program asks for 16 pages, and they are there
@@ -120,7 +120,7 @@ def Memory.law() -> Type:
 
 # before the next dispatch
 def Before(+z: X.Fixed, +t: N.Turn, +a: S.All, +c: Maybe<&2, Nat>, +w: Mm.Buffers) -> Data:
-  Gc.And(N.Between(t, a, w), Gc.And(X.Ranked(c, z, t, a, w), Gc.And(M.Answered(X.Fixed.two(z), w), Gc.And(X.Sized(z, w), S.Control.is(w, 1, 1)))))
+  Gc.And(N.Between(t, a, N.Started(X.Fixed.two(z), w)), Gc.And(X.Ranked(c, z, t, a, N.Started(X.Fixed.two(z), w)), Gc.And(M.Answered(X.Fixed.two(z), w), Gc.And(X.Sized(z, w), S.Control.is(w, 1, 1)))))
 
 # status 5, and the driver has limits; or the host goes on with the buffers v
 def Works.host.after(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:

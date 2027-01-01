@@ -34,6 +34,7 @@ import ./lanes_joins_step.bend as Js
 import ./lanes_joins_lane.bend as Jl
 import ./lanes_joins_parked.bend as Jp
 import ./lanes_joins_opens_off.bend as Of
+import ./lanes_joins_alike.bend as Ja
 import ./lanes_joins_opens_on.bend as On
 
 def Tasks() -> Data:
@@ -165,7 +166,7 @@ def off(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U32
 # ---------
 
 def with(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +w0: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>,
-  +bd: Of.Bound(g, r, wd, l, w0, u), +wh: Hf.Whole(u), +lay: Gc.Layout.fine(N.Prog.layout(g)), up: E.Ends.up(u, w), +jp: Of.Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), hi: Jp.Highs(l, s, s2, u, w), en: Hp.Ex(Maybe<&2, S.Frames()>, x => S.Call.enters(e, x)), nw: On.News(g, l, u, w), +sa: Nc.Task.start(g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, l, s2), w, l, own, e, es),
+  +bd: Of.Bound(g, r, wd, l, w0, u), +wh: Hf.Whole(u), +lay: Gc.Layout.fine(N.Prog.layout(g)), up: E.Ends.up(u, w), +jp: Of.Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), hi: Jp.Highs(l, s, s2, u, w), +en: Ja.Live(e), nw: On.News(g, l, u, w), +sa: Nc.Task.start(g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, l, s2), w, l, own, e, es),
   h: Nx.Open.with(i, N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u, S.Cells{m, shown, notes, ss})) -> Nx.Open.with(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, Js.Now(m, shown, notes, ss, l, s2)):
   match h:
     case Inl{+x}:
@@ -187,7 +188,7 @@ def rest(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e0: U32, +wd:
 
 # LEMMA
 def opens(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +w0: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>,
-  +bd: Of.Bound(g, r, wd, l, w0, u), +wh: Hf.Whole(u), +lay: Gc.Layout.fine(N.Prog.layout(g)), up: E.Ends.up(u, w), +jp: Of.Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), hi: Jp.Highs(l, s, s2, u, w), en: Hp.Ex(Maybe<&2, S.Frames()>, x => S.Call.enters(e, x)), nw: On.News(g, l, u, w), +ze: Rs.Zero(l, u, w), +sa: Nc.Task.start(g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, l, s2), w, l, own, e, es),
+  +bd: Of.Bound(g, r, wd, l, w0, u), +wh: Hf.Whole(u), +lay: Gc.Layout.fine(N.Prog.layout(g)), up: E.Ends.up(u, w), +jp: Of.Jump(g, q, ps, l, ck, m, shown, notes, ss, s, s2, u, w), hi: Jp.Highs(l, s, s2, u, w), +en: Ja.Live(e), nw: On.News(g, l, u, w), +ze: Rs.Zero(l, u, w), +sa: Nc.Task.start(g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, l, s2), w, l, own, e, es),
   op: L.Open.far(Some{i}, N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u), h: Nx.Open.with(i, N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u, S.Cells{m, shown, notes, ss})) ->
     Gc.And(L.Open.far(Some{Nc.Far.next(l, i)}, N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w), Nx.Open.with(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, Js.Now(m, shown, notes, ss, l, s2))):
   +a = {Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck) : S.All}

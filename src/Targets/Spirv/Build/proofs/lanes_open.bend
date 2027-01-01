@@ -6,10 +6,8 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/word.bend as Wo
 import ../../../../Shared/proofs/u32_group.bend as Gr
-import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -18,7 +16,6 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/assign.bend as As
-import ../../Machine/proofs/board_text.bend as Bt
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_state.bend as S
 import ./lanes_all.bend as Al
@@ -323,9 +320,6 @@ def offers(n: Nat, +l: Nat, +t: S.Task, +gs: T.Gots(), +rest: T.Tasks()) -> N.Of
 
 # The new tasks begin in this dispatch
 # ------------------------------------
-
-def open.nil() -> {0n == As.Open(0) : Nat}:
-  {==}
 
 # who shows an offer is one of the list
 def nth.len(j: Nat, xs: List<&2, U32>, +k: Nat, h: S.Yes(Nat.is_lt(k, As.Open(Gr.Nth(j, xs))))) -> Gc.Le(1n+j, List.length(&2, U32, xs)):
@@ -959,18 +953,3 @@ def opens.from(+fr: Maybe<&2, N.Far>, t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All
     case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{x, Tuple{+l, _}}:
       opened(fr, g, q, s, r, e, w, w0, bs, a, opens.all(fr, g, q, s, r, e, w, w0, o, small.of(d, N.Prog.two(g), w, bs, f), K.p2.fst(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, w}, bs), loaded(g, q, s, r, e, w, w0, bs, wide(d, N.Prog.two(g), w, bs, f), l)), a, bs, m, x), loaded(g, q, s, r, e, w, w0, bs, wide(d, N.Prog.two(g), w, bs, f), l))
 
-def begun.mid(+fr: Maybe<&2, N.Far>, +t: N.Turn, +w0: Nat, +bs: Mm.Buffers, +a0: S.All, h: Begun(fr, t, w0, bs, a0)) -> N.Mid.far(fr, t, 0n, w0, bs):
-  match h:
-    case (a, (m, (x, _))):
-      (a, (m, x))
-
-def opens.turn(+fr: Maybe<&2, N.Far>, +t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +o: Gc.Le(1n, w0), +f: M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs), m: N.Means(t, a), h: N.Between.far(fr, M.Turn.last(t, w0), a, bs)) -> N.Mid.far(fr, t, 0n, w0, bs):
-  begun.mid(fr, t, w0, bs, a, opens.from(fr, t, d, w0, a, bs, o, f, m, h))
-
-# LAW: Open.law of lanes_main.bend
-def open() -> M.Open.law():
-  +t => +d => +w0 => +a => +bs => +o => f => _ => m => h => opens.turn(None{}, t, d, w0, a, bs, o, f, m, h)
-
-# the same, with the turns that the first lane has left in its call
-def open.far(+fr: Maybe<&2, N.Far>, +t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +o: Gc.Le(1n, w0), +f: M.Fits(d, M.Turn.two(t), M.Turn.w(t), bs), m: N.Means(t, a), h: N.Between.far(fr, M.Turn.last(t, w0), a, bs)) -> N.Mid.far(fr, t, 0n, w0, bs):
-  opens.turn(fr, t, d, w0, a, bs, o, f, m, h)

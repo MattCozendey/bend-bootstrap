@@ -45,5 +45,5 @@ def arrays(l: Nat, +n: Lr.Nums, +v: Mm.Buffers, +m: H.Mem(), +s: S.Space, h: S.A
   match l h:
     case 0n _:
       Unit{}
-    case 1n+_ z:
+    case 1n+_ Tuple{z, _}:
       z

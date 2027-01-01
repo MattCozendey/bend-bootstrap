@@ -64,6 +64,7 @@ import ./lanes_bound.bend as Bo
 import ./lanes_x2_enough.bend as En
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
+import ./lanes_most_calls.bend as Mc
 import ./lanes_went.bend as We
 import ../../Model/proofs/up.bend as Up
 import ./lanes_control_zero.bend as Ze
@@ -647,21 +648,9 @@ type Size is Data:
 def Fixed.size(+z: Fixed) -> Size:
   Size{Fixed.g(z), Fixed.x(z), Fixed.most(z), U32.from_nat(List.length(&2, U32, Made.code(Fixed.m(z))))}
 
-# the most steps of the machine that one call takes: Most of lanes_most_turns.bend, for a number of words that no buffer exceeds. It is one number for all programs
-def Words.of(h: Hp.Ex(Nat, t => Tn.Big(t))) -> Nat:
-  match h:
-    case (+t, _):
-      t
-
-def Words.most() -> Nat:
-  Words.of(Tn.big())
-
-def Calls() -> Nat:
-  Tn.Most(Words.most())
-
 # at most n dispatches from here on until the turn is over, where a is what the lanes do. f: how far the first lane is in its call (N.Far), and Left says how many turns it has left
 def Rank(+t: N.Turn, +a: S.All, +bs: Mm.Buffers, +n: Nat) -> Data:
-  Hp.Ex(N.Far, f => Gc.And(N.Between.far(Some{f}, t, a, bs), Gc.And(We.Near(Calls(), f), Rk.Rank(t, We.Top(Calls()), a, We.Left(Calls(), f), bs, n))))
+  Hp.Ex(N.Far, f => Gc.And(N.Between.far(Some{f}, t, a, bs), Gc.And(We.Near(Mc.Calls(Tn.big()), f), Rk.Rank(t, We.Top(Mc.Calls(Tn.big())), a, We.Left(Mc.Calls(Tn.big()), f), bs, n))))
 
 def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   match c:
@@ -672,7 +661,7 @@ def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers)
 
 # how many dispatches a turn takes at most that ends in b steps of Flow
 def Cap(+m: Size, +b: Nat) -> Nat:
-  Rk.Cap(b, We.Top(Calls()))
+  Rk.Cap(b, We.Top(Mc.Calls(Tn.big())))
 
 # the number k of Br.Done.law, as a function. It counts the pages of the driver, and not if it is free
 def Done.steps(m: Size, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
@@ -817,9 +806,17 @@ def Heard(said: Bool, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data
       Hp.Ex(Mm.Buffers, u => Hp.Ex(Maybe<&2, Nat>, x => Hp.Ex(Nat, n => Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(N.Between(t, a, Mm.Buffers.settle(u)), Asked(z, Turn.s(t), Mm.Buffers.settle(u))),
         Gc.And(Gc.And(Br.Driver.gives(Fixed.driver(z), x), Given(Sv.Spirv.control(u, 0), u, x, Fixed.most(z), v)), {bs == Mm.Buffers.settle(On.Fresh(v, n)) : Mm.Buffers}))))))
 
+# the buffers as the state has them. Before a dispatch the host may have answered, and the first lane writes the count of the pages first of all (Started of ./lanes_now.bend)
+def Opens.at(said: Bool, +z: Fixed, +bs: Mm.Buffers) -> Mm.Buffers:
+  match said:
+    case True{}:
+      N.Started(Fixed.two(z), bs)
+    case False{}:
+      bs
+
 # all lanes at work: N.State, and the rank of the same a
 def Work(+said: Bool, +z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
-  Sigma<S.All, a => N.Means(t, a) & Gc.And(Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs))), Heard(said, z, t, a, Mm.Buffers.settle(bs)))>
+  Sigma<S.All, a => N.Means(t, a) & Gc.And(Gc.And(N.Between(t, a, Opens.at(said, z, Mm.Buffers.settle(bs))), Ranked(c, z, t, a, Opens.at(said, z, Mm.Buffers.settle(bs)))), Heard(said, z, t, a, Mm.Buffers.settle(bs)))>
 
 def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   match p:

@@ -154,7 +154,7 @@ def With(+xs: List<&2, S.Task>, +t: S.Task, +ys: List<&2, S.Task>, +ss: List<&2,
 # what After.open says of the ghost a, and of the number i of the first lane
 def Is(moved: Bool, +h: L.Here, +a: S.All, +i: N.Far, +u: Mm.Buffers) -> Type:
   N.Means(L.Here.t(h), a) & Gc.And(L.Open.far(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), a, u), Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), u),
-    Gc.And(Bo.Sizes(L.Here.bs(h), u), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(moved, L.Here.l(h), i)), L.Went.now(moved, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.bs(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.bs(h), We.Seen(L.Here.two(h), a, u), We.Left(L.Here.most(h), i), u)))))
+    Gc.And(Bo.Sizes(L.Here.bs(h), u), Gc.And(Gc.And(We.Near(L.Here.most(h), i), L.Walked(moved, L.Here.l(h), i)), L.Went.now(moved, L.Here.t(h), L.Here.l(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), We.Seen(L.Here.two(h), a, u), We.Left(L.Here.most(h), i), u)))))
 
 # LAW. u: the buffers when the lane saves before the turn; y: the lane after the turn, and w: its buffers when it saves there. i: the number of the first lane before it.
 # Means is by Goes.far of ./lanes_far.bend, and Step is by the owner of the kind
@@ -184,8 +184,8 @@ def none.of(l: Nat, s: S.Space, +v: Mm.Buffers, +m: H.Mem(), +n: Lr.Nums, h: S.A
   match l h:
     case 0n _:
       Unit{}
-    case 1n+_ h:
-      h
+    case 1n+_ Tuple{z, _}:
+      z
 
 def arrays(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +e: Ss.Call, +k: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space, h: N.Call.at(n, ms, top, l, e, k, x, v, cs, s)) -> S.Arrays.at(l, n, v, S.Cells.mem(cs), s):
   match x cs h:
@@ -319,7 +319,7 @@ def saved(moved: Bool, +h: L.Here, +y: Me.St, +w: Me.St, +u: Mm.Buffers, +xs: Li
   +ne: We.Near(L.Here.most(h), Far.next(L.Here.l(h), i)), st: We.Step(Nat.is_eq(L.Here.l(h), 0n), L.Here.t(h), We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), We.Left(L.Here.most(h), i), u, We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), C.St.bs(w)), We.Left(L.Here.most(h), Far.next(L.Here.l(h), i)), C.St.bs(w))) -> L.Saved(True{}, h, y):
   match aa fi:
     case Tuple{_, Tuple{op, Tuple{_, Tuple{sz, Tuple{_, we}}}}} Tuple{fit, sz2}:
-      (kn, (w, (sv, (With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), (Far.next(L.Here.l(h), i), (me, (ot(goes.on(i, h, own, c, es, e, fs, u, C.St.bs(w), nx), op), (fit, (sizes(L.Here.bs(h), u, C.St.bs(w), sz, sz2), ((ne, walked(L.Here.l(h), i)), went(moved, L.Here.l(h), L.Here.t(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.bs(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.bs(h), We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), We.Left(L.Here.most(h), i), u, We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), C.St.bs(w)), We.Left(L.Here.most(h), Far.next(L.Here.l(h), i)), C.St.bs(w), we, st)))))))))))
+      (kn, (w, (sv, (With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), (Far.next(L.Here.l(h), i), (me, (ot(goes.on(i, h, own, c, es, e, fs, u, C.St.bs(w), nx), op), (fit, (sizes(L.Here.bs(h), u, C.St.bs(w), sz, sz2), ((ne, walked(L.Here.l(h), i)), went(moved, L.Here.l(h), L.Here.t(h), We.Seen(L.Here.two(h), L.Here.a(h), L.Here.now(h)), We.Left(L.Here.most(h), L.Here.j(h)), L.Here.now(h), We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, c, es), ys, ss, ck), u), We.Left(L.Here.most(h), i), u, We.Seen(L.Here.two(h), With(xs, Runs(L.Here.l(h), own, e, fs), ys, ss, ck), C.St.bs(w)), We.Left(L.Here.most(h), Far.next(L.Here.l(h), i)), C.St.bs(w), we, st)))))))))))
 
 # LAW
 def next() -> Next.law():

@@ -51,7 +51,7 @@ def mine(+l: Nat, +d: M.Disp, +ds: D.Deals(), +bs: Mm.Buffers, +u: Mm.Buffers, +
 
 # the state before the first lane, and its deal
 def Start(+t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +ds: D.Deals(), -Of: Rel()) -> Data:
-  Gc.And(Gc.And(Mp.Fits(t, d, bs), Gc.And(M.Answered(M.Turn.two(t), bs), N.Within(t, 0n, w0, a, bs))), Gc.And(Yes(D.Deals.fine(ds)), Of(t)(w0)(a)(bs)(ds)))
+  Gc.And(Gc.And(Mp.Fits(t, d, bs), Gc.And(M.Answered(M.Turn.two(t), bs), N.Within(t, 0n, w0, a, N.Started(M.Turn.two(t), bs)))), Gc.And(Yes(D.Deals.fine(ds)), Of(t)(w0)(a)(bs)(ds)))
 
 def fine.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +ds: D.Deals(), -Of: Rel(), s: Start(t, d, w0, a, bs, ds, Of)) -> Yes(D.Deals.fine(ds)):
   match s:
@@ -60,7 +60,7 @@ def fine.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +ds: D
 
 # LAW, open
 def Deal.law(-Of: Rel()) -> Type:
-  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Mp.Fits(t, d, bs) -> M.Answered(M.Turn.two(t), bs) -> N.Within(t, 0n, w0, a, bs) ->
+  @+t: N.Turn -> @+d: M.Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Mp.Fits(t, d, bs) -> M.Answered(M.Turn.two(t), bs) -> N.Within(t, 0n, w0, a, N.Started(M.Turn.two(t), bs)) ->
     Sigma<&2, &2, D.Deals(), ds => Gc.And(Start(t, d, w0, a, bs, ds, Of), Sq.Nobody(M.Disp.n(d), 0n, ds, 0, 1))>
 
 # LAW, open

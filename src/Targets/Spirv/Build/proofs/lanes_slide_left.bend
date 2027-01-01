@@ -127,17 +127,21 @@ def to.one(+gs: Ss.Ws(), +m: Ss.Ws(), +i: Nat, +j: Nat, +pg: Nat, h: Sll.Heap(gs
 
 # the lane is at the place j2, which is not before j
 def Near(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +j: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, i2 => Hp.Ex(Nat, j2 => Hp.Ex(Ss.Ws(), ws => Hp.Ex(Nat, pg2 => Gc.And(Gc.And(Li.Le(j, j2), Li.Le(j2, Lf.Tp(gs))), Gc.And(Li.Le(pg, pg2), Gc.And(Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs, pg2, max, Two(i2, j2), cs, bank, v, most), Lf.Slide.left(k, Two(i2, j2), Scl.At.words(gs, ws, pg2, max), e))))))))
+  Hp.Ex(Nat, i2 => Hp.Ex(Nat, j2 => Hp.Ex(Ss.Ws(), ws => Hp.Ex(Nat, pg2 => Gc.And(Gc.And(Li.Le(j, j2), Li.Le(j2, Lf.Tp(gs))), Gc.And(Li.Le(pg, pg2), Gc.And(Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs, pg2, max, Two(i2, j2), cs, bank, v, most), Lf.Slide.left(k, Two(i2, j2), Scl.At.words(gs, ws, pg, max), e))))))))
+
+# the same with more pages
+def left.more(+k: Nat, +us: Ss.Ws(), +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +pg2: Nat, +max: Nat, +e: Bm.Entry, +le: Li.Le(pg, pg2), h: Lf.Slide.left(k, us, Scl.At.words(gs, m, pg, max), e)) -> Lf.Slide.left(k, us, Scl.At.words(gs, m, pg2, max), e):
+  (+i, (+j, (+pe, (+q, ((+ji, (+sum, +te)), +r))))) = h
+  (i, (j, (pe, (q, ((ji, (sum, K.le.trans(Lf.Tp(gs), Lf.Words(pg), Lf.Words(pg2), te, Bp.le.mul(pg, pg2, Nt.Page.words(), le)))), r)))))
 
 def near.head(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +gs: Ss.Ws(), +pg: Nat, +max: Nat, +j: Nat, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, h: Near(n, top, cs, bank, most, gs, pg, max, j, e, k, v)) -> Lf.Head(Nt.Fn.rt{12n}, k, n, top, cs, bank, most, pg, e, v):
   (+i2, (+j2, (+ws, (+pg2, (_, (+le, (+st, +w))))))) = h
-  (Two(i2, j2), (ws, (gs, (pg2, (max, (le, (st, w)))))))
+  (Two(i2, j2), (ws, (gs, (pg2, (max, (le, (st, left.more(k, Two(i2, j2), ws, gs, pg, pg2, max, e, le, w))))))))
 
 def near.row(+n: Lr.Nums, +top: Nat, +cs: List<&2, Fr.Saved>, +bank: Bool, +most: U32, +m: Ss.Ws(), +gs: Ss.Ws(), +pg: Nat, +max: Nat, +i: Nat, +j: Nat, +pe: Nat, +c: Nat, +i2: Nat, +j2: Nat, +ws: Ss.Ws(), +v: Mm.Buffers, +hp: Sll.Heap(gs, m, i, j, pg), o: Sd.Ord(Sll.Gl(gs, m, i, j), Sd.Row{c, i2, j2, ws}), h: Bf.State(n, top, Two(i2, j2), cs, bank, most, pg, Nt.State{ws, gs, pg, max, Nil{}}, v)) -> Near(n, top, cs, bank, most, gs, pg, max, j, En(Long(gs, i), gs, m, pe, max, i, j), c, v):
   ((+ot, +ol), ((+lj, +ji), ((+ox, (+xt, +tt)), (+as, +od)))) = o
   (+pg2, (+le, +st)) = h
-  +wl = {Bp.le.mul(pg, pg2, Nt.Page.words(), le) : Li.Le(Lf.Words(pg), Lf.Words(pg2))}
-  +te = {K.le.trans(Lf.Tp(gs), Lf.Words(pg), Lf.Words(pg2), Sll.heap.end(gs, m, i, j, pg, hp), wl) : Li.Le(Lf.Tp(gs), Lf.Words(pg2))}
+  +te = {Sll.heap.end(gs, m, i, j, pg, hp) : Li.Le(Lf.Tp(gs), Lf.Words(pg))}
   +j2n = {K.le.trans(2n, j, j2, K.p2.fst(Li.Le(2n, j), Li.Le(j, i), Sll.heap.two(gs, m, i, j, pg, hp)), lj) : Li.Le(2n, j2)}
   (i2, (j2, (ws, (pg2, ((lj, K.le.trans(j2, i2, Lf.Tp(gs), ji, (%ot : Li.Le(i2, _); K.le.right(c, i2)))), (le, (st, (i2, (j2, (pe, (({==},
     end.same(gs, m, ws, pe, max, Long(gs, i), i, j, c, i2, j2, Equal.trans(Nat, Nat.add(Long(gs, i), i), Lf.Tp(gs), Nat.add(c, i2), Gst.gap(i, Lf.Tp(gs), Sll.heap.top(gs, m, i, j, pg, hp)), Equal.sym(Nat, Nat.add(c, i2), Lf.Tp(gs), ot)), Equal.sym(Nat, Nat.add(c, j2), Nat.add(Long(gs, i), j), ol),

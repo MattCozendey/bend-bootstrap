@@ -27,6 +27,8 @@ import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/state.bend as Ls
+import ../../Link/proofs/cells.bend as Ce
+import ../../../../Compiler/Native/proofs/view.bend as Vi
 import ../../Model/shared/memory.bend as Mm
 import ../../tuning.bend as Tn
 import ./lanes_apart.bend as Ap
@@ -346,11 +348,28 @@ def shown.words(m: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, h: Lw.
       (x, (word.has(b, Lw.Marked(n, ms), v, y), t))
 
 # LEMMA
+# the arrays of a helper: no words, one page
+def one.page(+p: Nat, +v: Mm.Buffers, +h: Gc.Le(1n, p), c: Ls.Counts(False{}, v, 2, 18n, p)) -> Ls.Counts(False{}, v, 2, 18n, 1n):
+  (+q, (le, (lt, (sz, z)))) = c
+  (q, (K.le.trans(1n, p, q, h, le), (lt, (sz, z))))
+
+def bare.of(+n: Lr.Nums, +v: Mm.Buffers, +m: H.Mem(), +ds: List<&2, A.Blk>, fl: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, N.Pages.most()), h: S.Arrays.bare(n, v, Nt.Mem.get(m, Nt.Flat.at()))) -> S.Arrays.bare(n, v, Nt.Mem.get(Fresh(m), Nt.Flat.at())):
+  (_, (_, (_, (_, (le, _))))) = fl
+  (((_, c), (_, +z)), d) = h
+  +w = Nt.Mem.get(m, 1n)
+  %Equal.sym(Nt.Wd, Nt.Mem.get(Fresh(m), 1n), Arrs(w), get.one(m)) : S.Arrays.bare(n, v, _)
+  ((((%Equal.sym(H.Mem(), Nt.Flat.ws(Arrs(w)), Nil{}, word.ws(w)) : Ls.Words(_, n, v, 2, 0n); Unit{}), (%Equal.sym(Nat, Nt.Flat.pages(Arrs(w)), 1n, word.pages(w)) : Ls.Counts(False{}, v, 2, 18n, _); one.page(Nt.Flat.pages(w), v, le, c))),
+    ((%Equal.sym(H.Mem(), Nt.Flat.ws(Arrs(w)), Nil{}, word.ws(w)) : Ce.FlatZero(v, Vi.Wds.length(_)); z), z)), d)
+
+def bare(+n: Lr.Nums, +v: Mm.Buffers, +m: H.Mem(), f: Ah.Flats(m, N.Pages.most()), h: S.Arrays.bare(n, v, Nt.Mem.get(m, Nt.Flat.at()))) -> S.Arrays.bare(n, v, Nt.Mem.get(Fresh(m), Nt.Flat.at())):
+  (+ds, fl) = f
+  bare.of(n, v, m, ds, fl, h)
+
 def call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +j: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, +m: H.Mem(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +s: S.Space, kp: H.Keeps(m, S.Space.lay(s), ks, Fresh(m), S.Space.lay(s), ks), g: Ah.Grows(m, Fresh(m)),
   h: N.Call.at(n, ms, top, 1n+j, c, w, x, v, S.Cells{m, ks, notes, ss}, s)) -> N.Call.at(n, ms, top, 1n+j, c, w, x, v, S.Cells{Fresh(m), ks, notes, ss}, s):
   match x kp g h:
-    case S.Cpu{_, _, _, _, _} +kp +g Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{a, Tuple{b, Tuple{d, Tuple{e, Tuple{Tuple{f, ho}, Tuple{wo, Tuple{sp, Tuple{ti, Tuple{ar, Tuple{_, Tuple{ac, Tuple{cm, Tuple{gr, _}}}}}}}}}}}}}}}}:
-      (bank, (at, (ws, (a, (b, (d, (e, ((f, H.keep.all(m, S.Space.lay(s), ks, Fresh(m), S.Space.lay(s), ks, Ss.Call.trees(c), ws, kp, g, ho)), (shown.words(m, n, ms, v, wo), (sp, (ti, (ar, (flats(m), (ac, (cm, (gr, none(m)))))))))))))))))
+    case S.Cpu{_, _, _, _, _} +kp +g Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{a, Tuple{b, Tuple{d, Tuple{e, Tuple{Tuple{f, ho}, Tuple{wo, Tuple{sp, Tuple{ti, Tuple{Tuple{ar, br}, Tuple{+fl, Tuple{ac, Tuple{cm, Tuple{gr, _}}}}}}}}}}}}}}}}:
+      (bank, (at, (ws, (a, (b, (d, (e, ((f, H.keep.all(m, S.Space.lay(s), ks, Fresh(m), S.Space.lay(s), ks, Ss.Call.trees(c), ws, kp, g, ho)), (shown.words(m, n, ms, v, wo), (sp, (ti, ((ar, bare(n, v, m, fl, br)), (flats(m), (ac, (cm, (gr, none(m)))))))))))))))))
 
 def call.bare(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +j: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, +m: H.Mem(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +s: S.Space, h: N.Call.at(n, ms, top, 1n+j, c, w, x, v, S.Cells{m, ks, notes, ss}, s)) ->
   Gc.And(Ah.Grows(m, Fresh(m)), Hp.Ex(H.Mem(), ws => Gc.And({w == N.Call.word(c, ws) : Nt.Wd}, S.Holds.all(m, S.Space.lay(s), ks, Ss.Call.trees(c), ws)))):

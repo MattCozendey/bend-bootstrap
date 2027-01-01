@@ -700,6 +700,13 @@ X10 (program and proofs, no frozen law text named here)
 T8 Sy.Step.says (lanes_says.bend), what a way says of a turn with cells (Tr.Act.bulk): MORE IS SAID. Before it said nothing of it.
     Why  The real buffers are not those of the way: the end and the start of a dispatch write some words of control and the spare word of the memory. Done.law must show that a turn with cells goes the same way on both, so it must know what such a turn touches.
     What Step.cells: the machine is at the instruction 189 for the work of one of the three functions 1, 2 and 3 (Bo.Code), and its frame is in the slice. From this ./lanes_bulk_touches.bend says what the turn touches. Ways.law has to prove it (open).
+T9 B.Near (lanes_boots.bend) and So.Near (lanes_solo.bend), what the start of a dispatch does to the slice of the first lane: MORE IS SAID, two things.
+    a) The arrays. Before: buffer 2 has all that it had, or it is as long and has the same words. Now: it is the same buffer, as the program (buffer 3) was before.
+       Why  The start of a dispatch writes no array. The old text left open what is behind the last word, and the tracked way needs one buffer and not two that are alike.
+    b) The mode. New: the word of the mode is the same.
+       Why  Since X13 the spare word gets the number for the mode that was there at the end of the dispatch. The old text allowed a u with another mode, many for example. The next dispatch then writes another number in the spare word, and a lane
+            at the same place would find a word that its way does not have. So the two clauses together say: the memory and the arrays at the start of a dispatch are word for word those at the end of the last one, but for new pages.
+    Who gives it: near of lanes_boots_near.bend, near.act and near.back of lanes_boots_host.bend, near.act of lanes_solo_host.bend, back of lanes_solo_first.bend, near of lanes_boots_road.bend. Grown is gone. B.Road, So.Way and So.Early ask less now: they hold for these u only.
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
@@ -842,6 +849,11 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
        The old number has no proof, and its reason was wrong: FnBound counted a marked call as the code of the callee, run with the steps that are left. But the lane may mix turns that move cells with rounds of the plain code, and a plain round calls Rt.move and Rt.copy, whose turns
        do not depend on the steps that the run of Native has left. Now a marked call has a number of its own, Marked.most: for each round (one word of them) the turns of a plain round or the words still to copy. It depends on the program only.
     Who pays: Made.lane of lanes_runs.bend has (a) too, and (b) through Begins. So each maker of Made (lane_done_way, lane_alloc_way, lane_run_way) gives both: (a) by LEMMA runs.of.
+ O12 Lead and Codes of src/Targets/Spirv/Link/proofs/layout.bend (proofs only; the program did not change): MORE IS SAID.
+    old  before the code of Rt.scan and Rt.slide stands an instruction for the collector with a number k that is at most 3
+    new  the same, and k is the number of this function (Bulk.number of Build/group.bend)
+    Why  The turn that makes many steps of the collector at once reads this number. With "at most 3" the mark of Rt.scan could say Rt.slide.
+    Who gives it: LEMMA bulk.code of fronts.bend, from the code of the linker.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
@@ -919,6 +931,13 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     Why  Show makes a record for each frame that waits and has the flag. To say that its offer is fine (S1) the block of the frame must be there. Nothing said so: the code is not checked for the names that it puts on the frames, and a header
          also gets its flag from the new blocks of the hoist, which the program does not have.
     Who gives it: LEMMA live.right of lanes_live_proof.bend, from Live as before (Live says that the program goes on after the value comes back to the frame). The top theorem has no new premise.
+ S7 S.Space.is_tight of lanes_state.bend, what a lane has of its room at a call: MORE IS SAID.
+    old  the free memory starts before the limit of the room
+    new  that, and the nursery starts before its own limit
+    Why  Counterexample to Shows.law with the old text (found by reading, no run): the first lane calls while it has a room in its old space, and its nursery starts 64 words behind its limit, which Space.fit allows. Roomy sees that a nursery fits
+         behind the top of the old space. Show first moves this top to the end of the room, which is in a later page, and there no nursery fits. So the lane stays in the old nursery with its free memory behind the limit. Such a start is not real:
+         Show, the collection and the start of a dispatch end with a start before the limit, and no function moves it.
+    Who gives it: in the nursery it follows from the old text. A walk in the room has the start and the limit of the call before.
 
  J42 Quits of src/Targets/Spirv/Build/proofs/lanes_quits.bend, where the machine is at the end of a run, in Turns.law (proofs only; the program did not change): MORE IS SAID.
     old  at the end `ret` the machine is before a return with this status, in no call
@@ -998,6 +1017,42 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
          place is t + 1 + 4 * 8. With + 37 the return would leave out the first load, and give the status to the local 3. The proofs of one lane have + 33 (Saved in turn.bend, line 4040).
     Who gives it: the start of the first lane, which is not proven yet. Who uses it: Past.law of lanes_solo_result.bend.
 
+ X16 The start of a dispatch: Started and Now of src/Targets/Spirv/Build/proofs/lanes_now.bend (proofs only; the program did not change). The old text was FALSE after an answer of the host.
+    old  Between, Within and Mid speak of the buffers bs that the host leaves
+    new  they speak of Started(two, bs): bs, and when the status is 0 and an answer waits, with the answer (the word 4) in the word 34 (the memory: At.asks is 1, or At.asks is 0 and At.short is 2 or the mode is asked) or 38 (the arrays: At.asks is 2).
+         For a lane l: Now(l, two, bs), which is Started for the first lane and bs for the others
+    Why  the first lane writes that word first of all (Owner.start of ../../Machine/group.bend). Before that the word has the old count, so the first lane has words that no walk of the program gives: when the host gave pages that the program did not
+         ask for, no step of the machine makes that state. Found by reading when Works.host.law was proven; ways found the same.
+    Where: Here.now, Before, Came, Since, After and After.open of lanes_lane.bend; At and Gone of lanes_stay_dispatch.bend; Start, Deal.law and Places.law (lanes_stay_one, lanes_stay_deal); Ran and Down of lanes_dispatch_down.bend; Work(True) of lanes_x2.bend;
+         Memory.law and Before of lanes_x2_laws.bend. What a dispatch leaves for the host keeps its text.
+    Who gives it: Works.host.law. Who uses it: Start.law and the way `owner` of the first lane. Tools: lanes_open_now.bend (19 found, 0 refused).
+
+ X17 N.Counted of src/Targets/Spirv/Build/proofs/lanes_now.bend (proofs only; the program did not change): MORE IS SAID.
+    old  the word 34 says no more pages than the memory has
+    new  the word 34 says how many pages the memory has
+    Why  the host may answer with the same number of pages, and then the first lane writes that number. If the word was less before, the count changes and no pages came: no step of the machine does this.
+    Who gives it: Ways.law (Wy.Counted, when no answer waits), and the start of a program. Who uses it: Works.host.law, told.of of lanes_done_told.bend.
+
+ X18 The old way to X1, which nothing used (proofs only): REMOVED, NOT SHOWN FALSE, and no frozen law. X1.law, Open.law, Lane.law, Alone.law and Apart.law of lanes_main.bend with their joins in lanes_main_proof.bend, Stay.law and dispatch of lanes_main_stay.bend,
+    dispatch of lanes_stay_dispatch.bend, open of lanes_open.bend.
+    Why  Works.law of lanes_x2_laws.bend says more (the rank, the sizes, the question), and lanes_dispatch_down.bend proves it from the law of one lane (One.law of lanes_stay_lane.bend). The old laws would all need the change X16 for nothing.
+
+ X19 Goes.law of src/Targets/Spirv/Build/proofs/lanes_home_goes.bend, its premise Rest (proofs only): ONE MORE PREMISE.
+    old  the first lane is quiet, and nothing is said of what it asks the host    new  also At.asks is 0
+    Why  a lane that waits for an answer does not go home in this way: the answer comes first. Who gives it: Silent of lanes_now.bend (Hm.Idle.words).
+
+ X20 The closed pictures lanes_arrives_real, lanes_home_real, lanes_home_goes_real, lanes_real_offer and lanes_sure_real (data, no law): one more word of the slice is given (At.asks is 0), so the run of zeros behind it is shorter: 338 words, not 342.
+ J45 S.Arrays.at of src/Targets/Spirv/Build/proofs/lanes_state.bend, the arrays of a HELPER at its call, in the state (proofs only; the program and the frozen laws did not change). The state said too little.
+    old  the first 17 words of its buffer 2 are 0
+    new  also (Arrays.bare): all words of its buffer 2 are 0, and it shows the words of the flat array of its memory; its buffers 1 and 2 have whole pages, fewer than 65536; the words 32..39 of its control are 0.
+    Why  Ways.law starts a run with a memory m, and asks that the buffers show m with its arrays (Begins). Nothing in the state said what the buffer 2 of a helper has behind the word 16, nor that the words 33, 35, 37, 39 are 0.
+         The machine with a nonzero word 17 in buffer 2 was a state that the text allowed and that no run reaches: each helper has buffers of its own and gives up before it writes one of them.
+    Who gives it: all makers of the state hold with the new text (LEMMA helper and bare of lanes_shows_pages.bend).
+    Also: the examples lanes_arrives_real, lanes_real_offer, lanes_sure_real, lanes_home_real, lanes_home_goes_real have the word 64 as W22 says it.
+
+ J46 New LEMMA collect of src/Compiler/Runtime/proofs/lane_told.bend (nothing changed, the old lemmas stay). A collection of a lane with counted memory (Lim.most{l, m0}) and ANY answers of the engine: it ends and the registers are in Lim.bounds again, or there is
+    no memory and then the last question (Layout.grow pages) had (pages + asked) * Page.words <= Need.words(y, l, m0). collect.asks of lane_asked.bend says it only for an engine with no answers (oks == Nil), which refuses nothing below its most pages.
+    The folder src/Compiler/Runtime/proofs/told has the copies, made by handover/inside/told.py.
  F7 Zones of src/Targets/Spirv/Build/proofs/lanes_rest.bend, where the first lane may write in the buffer 1 (proofs only; the program did not change): IT MAY WRITE MORE. It was too narrow for the first lane.
     old  the zones in the memory are the spans of the lane as they are at its call (Own.spans), what it takes, and the records
     new  the first lane has two places more (Whole): the word 0, and all words from its old space on. Own.all is both together. The other lanes have what they had.

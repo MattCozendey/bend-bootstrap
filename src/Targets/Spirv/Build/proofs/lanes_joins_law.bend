@@ -134,10 +134,10 @@ def Left(+h: L.Here, +i: Nw.Far) -> Nat:
   We.Left(L.Here.most(h), i)
 
 def Went(+h: L.Here, +b: S.All, +j: Nw.Far, +w: Mm.Buffers) -> Data:
-  We.Went(Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.bs(h)), Left(h, L.Here.j(h)), L.Here.bs(h), Seen(h, b, w), Left(h, j), w)
+  We.Went(Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.now(h)), Left(h, L.Here.j(h)), L.Here.now(h), Seen(h, b, w), Left(h, j), w)
 
 def Went.now(moved: Bool, +h: L.Here, +b: S.All, +j: Nw.Far, +w: Mm.Buffers) -> Data:
-  L.Went.now(moved, Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.bs(h)), Left(h, L.Here.j(h)), L.Here.bs(h), Seen(h, b, w), Left(h, j), w)
+  L.Went.now(moved, Tn(h), L.Here.l(h), Seen(h, L.Here.a(h), L.Here.now(h)), Left(h, L.Here.j(h)), L.Here.now(h), Seen(h, b, w), Left(h, j), w)
 
 # from a, i and u to b and w, at a new call
 def Stepped(+h: L.Here, +a: S.All, +i: Nw.Far, +u: Mm.Buffers, +b: S.All, +w: Mm.Buffers) -> Data:
@@ -310,7 +310,7 @@ def fresh(+h: L.Here, +y: Me.St, +u: Me.St, +z: Me.St, +a: S.All, +b: S.All, +i:
   t: Stepped(h, a, i, C.St.bs(u), b, C.St.bs(z))) -> New(h, y, z, b, Next(h, i)):
   match k f old t:
     case Tuple{kn, wa} Tuple{fi, sz} Tuple{_, Tuple{_, Tuple{s0, Tuple{_, we}}}} Tuple{sn, st}:
-      (kn, (wa, (sv, (op, (fi, (Nx.sizes(L.Here.bs(h), C.St.bs(u), C.St.bs(z), s0, sz), (sn, Nx.went(False{}, L.Here.l(h), Tn(h), Seen(h, L.Here.a(h), L.Here.bs(h)), Left(h, L.Here.j(h)), L.Here.bs(h), Seen(h, a, C.St.bs(u)), Left(h, i), C.St.bs(u), Seen(h, b, C.St.bs(z)), Left(h, Next(h, i)), C.St.bs(z), we, st))))))))
+      (kn, (wa, (sv, (op, (fi, (Nx.sizes(L.Here.bs(h), C.St.bs(u), C.St.bs(z), s0, sz), (sn, Nx.went(False{}, L.Here.l(h), Tn(h), Seen(h, L.Here.a(h), L.Here.now(h)), Left(h, L.Here.j(h)), L.Here.now(h), Seen(h, a, C.St.bs(u)), Left(h, i), C.St.bs(u), Seen(h, b, C.St.bs(z)), Left(h, Next(h, i)), C.St.bs(z), we, st))))))))
 
 # the pass, and what is known of it. y: after it
 def Passed(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cells, +vs: List<&2, U32>, +bs: Mm.Buffers, +v: Mm.Buffers, +ws0: List<&2, U32>, +v0: Mm.Buffers, +ns: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +s: S.Space) -> Data:

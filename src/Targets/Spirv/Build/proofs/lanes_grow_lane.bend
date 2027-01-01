@@ -34,10 +34,10 @@ import ./lanes_grow.bend as Q
 # ----------
 
 def Memory.same(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  {Mm.Buffers.at(u, 1) == Mm.Buffers.at(v, 1) : Maybe<&2, Mm.Buffer>}
+  Q.Grows(v, u, 1)
 
 def note(+v: Mm.Buffers, +u: Mm.Buffers, +a: Nat, +i: U32, +x: U32, +e: Memory.same(v, u), h: S.Note.is(v, a, i, x)) -> S.Note.is(u, a, i, x):
-  Q.read(v, u, U32.add(Ls.At(a), i), Some{x}, e, h)
+  Q.read(v, u, U32.add(Ls.At(a), i), x, e, h)
 
 def quiet(+v: Mm.Buffers, +u: Mm.Buffers, +id: Nat, +i: U32, +e: Memory.same(v, u), h: N.Word.quiet(v, id, i)) -> N.Word.quiet(u, id, i):
   match h:
@@ -341,35 +341,6 @@ def scan.same(+b: Bool, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +
 
 def rest(+two: Nat) -> Gc.Le(Nat.add(16n, Nat.sub(Sl.Slice.links(two), 16n)), Sl.Slice.links(two)):
   K.le.refl(Sl.Slice.links(two))
-
-def view.shared(l: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, e: Sc.Shared.same(u, v), w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), h: S.View.same(l, t, v, two)) -> S.View.same(l, t, u, two):
-  match l e h:
-    case 0n Tuple{+e1, Tuple{+e2, +e3}} Tuple{Tuple{x1, Tuple{x2, x3}}, y}:
-      ((buffer(t, v, u, 1, e1, x1), (buffer(t, v, u, 2, e2, x2), buffer(t, v, u, 3, e3, x3))), w(y))
-    case 1n+_ Tuple{+e1, Tuple{_, +e3}} Tuple{x1, Tuple{x3, y}}:
-      (buffer(t, v, u, 1, e1, x1), (buffer(t, v, u, 3, e3, x3), w(y)))
-
-def view.same(+l: Nat, +b: Bool, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: S.View.same(l, t, v, two)) -> S.View.same(l, t, u, two):
-  view.shared(l, two, t, v, u, Q.shared(b, r, two, v, u, s), y => machine(Nat.sub(Sl.Slice.links(two), 16n), b, r, two, t, v, u, s, rest(two), y), h)
-
-# on the way back
-def loads.of(+m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, k: Sc.Shared.same(u, v), w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), h: N.Loads.same(m, t, v, two)) -> N.Loads.same(m, t, u, two):
-  match k h:
-    case Tuple{+e1, Tuple{+e2, +e3}} Tuple{a, Tuple{b, Tuple{c, d}}}:
-      (Se.words.moved(Nat.double(List.length(&2, Nt.Wd, m)), t, v, u, 0n, back(v, u, 1, e1), a), (buffer(t, v, u, 2, e2, b), (buffer(t, v, u, 3, e3, c), w(d))))
-
-def loads.same(+m: List<&2, Nt.Wd>, +b: Bool, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: N.Loads.same(m, t, v, two)) -> N.Loads.same(m, t, u, two):
-  loads.of(m, two, t, v, u, Q.shared(b, r, two, v, u, s), y => machine(Nat.sub(Sl.Slice.links(two), 16n), b, r, two, t, v, u, s, rest(two), y), h)
-
-# ./lanes_sees.bend
-def held.of(+l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, k: Sc.Shared.same(u, v),
-  w: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n), h: Se.Lane.held(l, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, p, m, t, u, two):
-  match k:
-    case Tuple{e1, Tuple{e2, e3}}:
-      Se.held.moved(l, y, ks, cs, p, m, t, v, u, two, back(v, u, 1, e1), back(v, u, 2, e2), back(v, u, 3, e3), w, h)
-
-def held(+l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +b: Bool, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: Se.Lane.held(l, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, p, m, t, u, two):
-  held.of(l, y, ks, cs, p, m, two, t, v, u, Q.shared(b, r, two, v, u, s), w => machine(Nat.sub(Sl.Slice.links(two), 16n), b, r, two, t, v, u, s, rest(two), w), h)
 
 def reg.word(+b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +j: U32, +p: Nat, +x: U32, +e: {j == Gr.U(p) : U32}, +s: Q.Sim(b, r, two, v, u), +hp: Gc.Le(1n+p, 128n), +nl: {Q.Is.loose(Sl.Slice.links(two), p) == False{} : Bool}, h: S.Control.is(v, j, x)) -> S.Control.is(u, j, x):
   %Equal.sym(U32, j, Gr.U(p), e) : S.Control.is(u, _, x)

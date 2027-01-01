@@ -507,7 +507,7 @@ def led(+f: Nt.Fn, +us: List<&2, Nt.Wd>, +bank: Bool, +st: I.St, +ev: I.Env, +mc
     case Inr{Inl{Tuple{_, Tuple{hf, e}}}}:
       %Equal.sym(U32, to, U32.add(at0, 8), e) : Led(us, bank, st, ev, mc, _)
       led.on(3n, 8, us, bank, st, ev, mc, at0, h4, hvs, Ld.front.skip(I.Mch.m(mc), U32.add(at0, 1), hf), si, at)
-    case Inr{Inr{Tuple{+i, Tuple{l, Tuple{_, Tuple{hf, e}}}}}}:
+    case Inr{Inr{Tuple{+i, Tuple{Tuple{l, _}, Tuple{_, Tuple{hf, e}}}}}}:
       %Equal.sym(U32, to, U32.add(at0, 4), e) : Led(us, bank, st, ev, mc, _)
       led.on(i, 4, us, bank, st, ev, mc, at0, K.le.trans(1n+i, 4n, I.Env.top(ev), l, h4), hvs, hf, si, at)
 
