@@ -94,9 +94,9 @@ def tells.if(b: Bool, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r0: U32, +e: U32, +w
   match b h:
     case True{} _:
       Ta.lead.tells(Sh.Rep.sees(r), ts, 1n+i, Ta.tasks(ts, g, q, s, r0, e, w, 1n+i, said, ks, yb, Sh.Rep.sees(r), so, see, ro, a, eb))
-    case False{} Inl{h}:
+    case False{} Tuple{_, Tuple{_, Inl{h}}}:
       K.ft(Sh.Tells(Sh.Rep.sees(r), ts, 1n+i), Equal.trans(Bool, True{}, S.Nats.has(S.Tasks.lanes(ts), 1n+i), False{}, Equal.sym(Bool, S.Nats.has(S.Tasks.lanes(ts), 1n+i), True{}, h), eb))
-    case False{} Inr{Tuple{+v, Tuple{vw, +no}}}:
+    case False{} Tuple{+v, Tuple{vw, Inr{Tuple{+no, _}}}}:
       idle.tells(Sh.Rep.sees(r), ts, 1n+i, v, N.Prog.two(g), eb, no, see(v)(vw))
 
 # a lane that offers nothing
@@ -112,9 +112,9 @@ def nothing.at(+r: Er.Rep, +v: Mm.Buffers, +two: Nat, +l: Nat, no: N.Offers.none
 
 def nothing(+r: Er.Rep, +i: Nat, +two: Nat, +yb: Mm.Buffers, +ts: Sh.Tasks(), see: Sh.All.see(1n+i, two, yb, Sh.Rep.sees(r)), +n: {S.Nats.has(S.Tasks.lanes(ts), 1n+i) == False{} : Bool}, h: Ot.Lane.idle(r, i, two, yb, ts)) -> {Sa.Rep.offers(r) == 0 : U32}:
   match h:
-    case Inl{h}:
+    case Tuple{_, Tuple{_, Inl{h}}}:
       K.ft({Sa.Rep.offers(r) == 0 : U32}, Equal.trans(Bool, True{}, S.Nats.has(S.Tasks.lanes(ts), 1n+i), False{}, Equal.sym(Bool, S.Nats.has(S.Tasks.lanes(ts), 1n+i), True{}, h), n))
-    case Inr{Tuple{+v, Tuple{vw, no}}}:
+    case Tuple{+v, Tuple{vw, Inr{Tuple{no, _}}}}:
       nothing.at(r, v, two, 1n+i, no, see(v)(vw))
 
 # The program is alone
