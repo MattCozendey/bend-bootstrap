@@ -64,6 +64,7 @@ import ./lanes_bound.bend as Bo
 import ./lanes_x2_enough.bend as En
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
+import ./lanes_most_calls.bend as Mc
 import ./lanes_went.bend as We
 import ../../Model/proofs/up.bend as Up
 import ./lanes_control_zero.bend as Ze
@@ -647,21 +648,9 @@ type Size is Data:
 def Fixed.size(+z: Fixed) -> Size:
   Size{Fixed.g(z), Fixed.x(z), Fixed.most(z), U32.from_nat(List.length(&2, U32, Made.code(Fixed.m(z))))}
 
-# the most steps of the machine that one call takes: Most of lanes_most_turns.bend, for a number of words that no buffer exceeds. It is one number for all programs
-def Words.of(h: Hp.Ex(Nat, t => Tn.Big(t))) -> Nat:
-  match h:
-    case (+t, _):
-      t
-
-def Words.most() -> Nat:
-  Words.of(Tn.big())
-
-def Calls() -> Nat:
-  Tn.Most(Words.most())
-
 # at most n dispatches from here on until the turn is over, where a is what the lanes do. f: how far the first lane is in its call (N.Far), and Left says how many turns it has left
 def Rank(+t: N.Turn, +a: S.All, +bs: Mm.Buffers, +n: Nat) -> Data:
-  Hp.Ex(N.Far, f => Gc.And(N.Between.far(Some{f}, t, a, bs), Gc.And(We.Near(Calls(), f), Rk.Rank(t, We.Top(Calls()), a, We.Left(Calls(), f), bs, n))))
+  Hp.Ex(N.Far, f => Gc.And(N.Between.far(Some{f}, t, a, bs), Gc.And(We.Near(Mc.Calls(Tn.big()), f), Rk.Rank(t, We.Top(Mc.Calls(Tn.big())), a, We.Left(Mc.Calls(Tn.big()), f), bs, n))))
 
 def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
   match c:
@@ -672,7 +661,7 @@ def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers)
 
 # how many dispatches a turn takes at most that ends in b steps of Flow
 def Cap(+m: Size, +b: Nat) -> Nat:
-  Rk.Cap(b, We.Top(Calls()))
+  Rk.Cap(b, We.Top(Mc.Calls(Tn.big())))
 
 # the number k of Br.Done.law, as a function. It counts the pages of the driver, and not if it is free
 def Done.steps(m: Size, +s: Fl.Step, +v: Fl.Val, +xs: Bs()) -> Nat:
