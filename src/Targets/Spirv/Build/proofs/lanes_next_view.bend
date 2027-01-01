@@ -141,5 +141,5 @@ def put(ys: N.Halfs(), +n: Nat, +s: S.Space, +s2: S.Space, +k: Tu.Space.like(s, 
 
 # LEMMA
 def kept(+ys: N.Halfs(), +n: Nat, +s: S.Space, +s2: S.Space, +k: Tu.Space.like(s, s2), +u: Mm.Buffers, +t: Mm.Buffers, h: N.Notes.kept(ys, n, s, u, t)) -> N.Notes.kept(ys, n, s2, u, t):
-  %Equal.sym(Maybe<&2, Mm.Buffers>, N.Notes.put(ys, n, s2, u), N.Notes.put(ys, n, s, u), put(ys, n, s, s2, k, u)) : {_ == Some{t} : Maybe<&2, Mm.Buffers>}
+  %Equal.sym(Maybe<&2, Mm.Buffers>, N.Notes.put(ys, n, s2, u), N.Notes.put(ys, n, s, u), put(ys, n, s, s2, k, u)) : Gc.And({_ == Some{t} : Maybe<&2, Mm.Buffers>}, Gc.Le(Nat.add(n, List.length(&2, N.Half, ys)), 24n))
   h

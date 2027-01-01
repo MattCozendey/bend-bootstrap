@@ -735,7 +735,7 @@ def Notes.put(ys: Halfs(), +n: Nat, +s: S.Space, u: Mm.Buffers) -> Maybe<&2, Mm.
 
 # The last word of the list is none of them: the start of each dispatch writes what is there already (Cap.now of ./lanes_sees.bend)
 def Notes.kept(+ys: Halfs(), +n: Nat, +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers) -> Data:
-  {Notes.put(ys, n, s, u) == Some{t} : Maybe<&2, Mm.Buffers>}
+  Gc.And({Notes.put(ys, n, s, u) == Some{t} : Maybe<&2, Mm.Buffers>}, Gc.Le(Nat.add(n, List.length(&2, Half, ys)), 24n))
 
 # how many frames the lane watched at the call: the one of its own work, the offers, and those that it noted
 def Task.count(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>) -> Nat:

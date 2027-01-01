@@ -51,6 +51,7 @@ import ../../Machine/proofs/together_same.bend as Sa
 import ../../Machine/proofs/together_seq.bend as Sq
 import ./lanes_stay_one.bend as So
 import ./lanes_null_chain.bend as Ch
+import ./lanes_stay_cells.bend as Sc2
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -59,7 +60,7 @@ def Cells() -> Data:
   Maybe<&2, S.Cells>
 
 def Root(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals()) -> Data:
-  Gc.And(Gc.And({L.Here.l(h0) == 0n : Nat}, So.Start(L.Here.t(h0), L.Here.d(h0), L.Here.w0(h0), L.Here.a(h0), L.Here.bs(h0), ds, Of)), Gc.And(Ch.Stands(c0, h0), L.Bounds(h0)))
+  Gc.And(Gc.And({L.Here.l(h0) == 0n : Nat}, So.Start(L.Here.t(h0), L.Here.d(h0), L.Here.w0(h0), L.Here.a(h0), L.Here.bs(h0), ds, Of)), Gc.And(Gc.And(Ch.Stands(c0, h0), L.Bounds(h0)), Sc2.From(c0, L.Here.t(h0), L.Here.w0(h0), L.Here.a(h0), L.Here.bs(h0), ds)))
 
 def Knows(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells()) -> Data:
   Gc.And(Gc.And(Root(Of, h0, c0, ds), Ch.Chain(L.Here.l(h), h0, c0, h, w)), Gc.And(Ch.Stands(w, h), I.Wide(h)))

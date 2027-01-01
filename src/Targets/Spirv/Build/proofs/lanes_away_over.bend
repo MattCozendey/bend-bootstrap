@@ -1,7 +1,7 @@
 # The first lane away without work: where its pass lands
 # ======================================================
 #
-# It waits on (Ll.Rest of ./lanes_left_law.bend), or it goes home (Homes: Home of ./lanes_away_law.bend without the clause of the phase, for which see handover/away/phase_false.txt).
+# It waits on (Ll.Rest of ./lanes_left_law.bend), or it goes home (Homes: Home of ./lanes_away_law.bend, of the first lane).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
