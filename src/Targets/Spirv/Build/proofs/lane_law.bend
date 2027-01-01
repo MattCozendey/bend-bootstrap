@@ -657,7 +657,7 @@ def kind.law(c: Ss.Call, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +
 def Rest(+x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Words(), +o: Ss.Go, +n: Nat, +b: Nat) -> Data:
   Gc.Alt(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Bl.Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x)))),
     Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Gc.Alt(Gc.And(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Bl.Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x)))),
-      Gc.Alt(Gc.And(Kf.Keeps(Ss.Fix.bs(x), c), Bl.Ends.call(x, p, h, zs, c, n, o, ws)), Bl.Ends.pass(x, p, h, zs, c, n, o, ws)))))
+      Gc.Alt(Gc.And(Kf.Keeps(Ss.Fix.bs(x), c), Ek.Next(x, p, h, zs, c, n, o, ws)), Bl.Ends.pass(x, p, h, zs, c, n, o, ws)))))
 
 def Goal(+x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Words(), +o: Ss.Go, +n: Nat, +b: Nat) -> Data:
   Gc.Alt(Wn.Block(x, c), Rest(x, p, h, zs, c, ws, o, n, b))

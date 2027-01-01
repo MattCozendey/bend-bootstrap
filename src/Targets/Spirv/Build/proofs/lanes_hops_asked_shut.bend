@@ -1,7 +1,7 @@
 # A word that a rule shuts is not stored along a run
 # ==================================================
 #
-# q0 is a rule that allows less than q and does not let the lane store the word of the part pt (Bars). Then the run that keeps q0 is the one that keeps q, and it stores that word nowhere.
+# q0 is a rule that allows less than q and does not let the lane store the words of the part pt (Bars). Then the run that keeps q0 is the one that keeps q, and it stores those words nowhere.
 #   FACT ends     for a run that returns
 #   FACT passes   for a run that comes to a stop
 
@@ -23,13 +23,17 @@ import ./lanes_hops_asked_walk.bend as Aw
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
 
-# q0 does not let the lane store the word of pt
+# q0 does not let the lane store the word a
+def Shut(+q0: Ck.Rule, +a: Nat) -> Data:
+  {Ck.Put.ok(q0, a) == False{} : Bool}
+
+# q0 does not let the lane store the words of pt
 def Bars(pt: Aw.Part, +q0: Ck.Rule) -> Data:
   match pt:
-    case Aw.Part.zero{}:
-      {Ck.Put.ok(q0, 0n) == False{} : Bool}
+    case Aw.Part.zero{+a}:
+      P.And(Shut(q0, 0n), P.And(Shut(q0, a), Shut(q0, Nat.add(Mo.Last(), a))))
     case Aw.Part.count{+a}:
-      {Ck.Put.ok(q0, a) == False{} : Bool}
+      P.And(Shut(q0, a), Shut(q0, Nat.add(Mo.Last(), a)))
     case Aw.Part.sets{}:
       Empty
     case Aw.Part.ends{}:
@@ -76,12 +80,24 @@ def or.r(a: Bool, -b: Bool, h: T(b)) -> T(a || b):
     case False{}:
       h
 
-def store.ok(pt: Aw.Part, +q0: Ck.Rule, +b: Nat, +w: Nt.Wd, ba: Bars(pt, q0), h: T(Ck.Put.ok(q0, b))) -> T(Aw.At.store(pt, b, w)):
+def nor(a: Bool, b: Bool, x: T(Bool.not(a)), y: T(Bool.not(b))) -> T(Bool.not(a || b)):
+  match a:
+    case True{}:
+      K.ft(T(Bool.not(True{} || b)), Equal.sym(Bool, False{}, True{}, x))
+    case False{}:
+      y
+
+# b is none of the two words
+def two(+q0: Ck.Rule, +a: Nat, +b: Nat, ba: P.And(Shut(q0, a), Shut(q0, Nat.add(Mo.Last(), a))), +h: T(Ck.Put.ok(q0, b))) -> T(Bool.not(Aw.Two(a, b))):
+  (+u, +v) = ba
+  nor(Nat.is_eq(a, b), Nat.is_eq(Nat.add(Mo.Last(), a), b), apart(q0, a, b, u, h), apart(q0, Nat.add(Mo.Last(), a), b, v, h))
+
+def store.ok(pt: Aw.Part, +q0: Ck.Rule, +b: Nat, +w: Nt.Wd, ba: Bars(pt, q0), +h: T(Ck.Put.ok(q0, b))) -> T(Aw.At.store(pt, b, w)):
   match pt ba:
-    case Aw.Part.zero{} +no:
-      apart(q0, 0n, b, no, h)
-    case Aw.Part.count{+a} +no:
-      or.l(Bool.not(Nat.is_eq(a, b)), Ad.Low(w), apart(q0, a, b, no, h))
+    case Aw.Part.zero{+a} Tuple{+z, no}:
+      K.and.i(Bool.not(Nat.is_eq(0n, b)), Mo.Then(Aw.Two(a, b), Ad.Low(w)), apart(q0, 0n, b, z, h), or.l(Bool.not(Aw.Two(a, b)), Ad.Low(w), two(q0, a, b, no, h)))
+    case Aw.Part.count{+a} no:
+      or.l(Bool.not(Aw.Two(a, b)), Ad.Low(w), two(q0, a, b, no, h))
     case Aw.Part.sets{} no:
       {==}
     case Aw.Part.ends{} no:
@@ -89,12 +105,12 @@ def store.ok(pt: Aw.Part, +q0: Ck.Rule, +b: Nat, +w: Nt.Wd, ba: Bars(pt, q0), h:
     case Aw.Part.frames{_} no:
       {==}
 
-def put.of(pt: Aw.Part, +q0: Ck.Rule, +b: Nat, ba: Bars(pt, q0), h: T(Ck.Put.ok(q0, b))) -> T(Aw.At.put.of(pt, b)):
+def put.of(pt: Aw.Part, +q0: Ck.Rule, +b: Nat, ba: Bars(pt, q0), +h: T(Ck.Put.ok(q0, b))) -> T(Aw.At.put.of(pt, b)):
   match pt ba:
-    case Aw.Part.zero{} +no:
-      apart(q0, 0n, b, no, h)
-    case Aw.Part.count{+a} +no:
-      apart(q0, a, b, no, h)
+    case Aw.Part.zero{+a} Tuple{+z, no}:
+      K.and.i(Bool.not(Nat.is_eq(0n, b)), Bool.not(Aw.Two(a, b)), apart(q0, 0n, b, z, h), two(q0, a, b, no, h))
+    case Aw.Part.count{+a} no:
+      two(q0, a, b, no, h)
     case Aw.Part.sets{} no:
       {==}
     case Aw.Part.ends{} no:
@@ -141,12 +157,16 @@ def offs(ps: List<&2, Sp.Spot>, +q0: Ck.Rule, +x: Nat, +no: {Ck.Put.ok(q0, x) ==
     case Con{Sp.Spot{+a, +n}, +r}:
       K.and.i(Ad.Off(Some{x}, a, n), Ad.Offs(r, Some{x}), off(q0, x, a, n, no, K.and.l(Ck.Puts.ok(q0, a, n), Ck.Spots.ok(q0, r), h)), offs(r, q0, x, no, K.and.r(Ck.Puts.ok(q0, a, n), Ck.Spots.ok(q0, r), h)))
 
+def off.two(+ps: List<&2, Sp.Spot>, +q0: Ck.Rule, +a: Nat, ba: P.And(Shut(q0, a), Shut(q0, Nat.add(Mo.Last(), a))), +h: T(Ck.Spots.ok(q0, ps))) -> T(Ad.Offs(ps, Some{a}) && Ad.Offs(ps, Some{Nat.add(Mo.Last(), a)})):
+  (+u, +v) = ba
+  K.and.i(Ad.Offs(ps, Some{a}), Ad.Offs(ps, Some{Nat.add(Mo.Last(), a)}), offs(ps, q0, a, u, h), offs(ps, q0, Nat.add(Mo.Last(), a), v, h))
+
 def clears.ok(pt: Aw.Part, +q0: Ck.Rule, +ps: List<&2, Sp.Spot>, ba: Bars(pt, q0), +h: T(Ck.Spots.ok(q0, ps))) -> T(Aw.At.clears(pt, ps)):
   match pt ba:
-    case Aw.Part.zero{} +no:
-      offs(ps, q0, 0n, no, h)
-    case Aw.Part.count{+a} +no:
-      offs(ps, q0, a, no, h)
+    case Aw.Part.zero{+a} Tuple{+z, no}:
+      K.and.i(Ad.Offs(ps, Some{0n}), Ad.Offs(ps, Some{a}) && Ad.Offs(ps, Some{Nat.add(Mo.Last(), a)}), offs(ps, q0, 0n, z, h), off.two(ps, q0, a, no, h))
+    case Aw.Part.count{+a} no:
+      off.two(ps, q0, a, no, h)
     case Aw.Part.sets{} no:
       {==}
     case Aw.Part.ends{} no:
@@ -156,7 +176,7 @@ def clears.ok(pt: Aw.Part, +q0: Ck.Rule, +ps: List<&2, Sp.Spot>, ba: Bars(pt, q0
 
 def last.ok(pt: Aw.Part, -q0: Ck.Rule, +ws: Ad.Wds(), ba: Bars(pt, q0)) -> T(Aw.At.last(pt, ws)):
   match pt ba:
-    case Aw.Part.zero{} no:
+    case Aw.Part.zero{_} no:
       {==}
     case Aw.Part.count{_} no:
       {==}
@@ -169,7 +189,7 @@ def last.ok(pt: Aw.Part, -q0: Ck.Rule, +ws: Ad.Wds(), ba: Bars(pt, q0)) -> T(Aw.
 
 def frame.ok(pt: Aw.Part, -q0: Ck.Rule, +w: Nt.Wd, ba: Bars(pt, q0)) -> T(Aw.At.frame(pt, w)):
   match pt ba:
-    case Aw.Part.zero{} no:
+    case Aw.Part.zero{_} no:
       {==}
     case Aw.Part.count{_} no:
       {==}
@@ -182,7 +202,7 @@ def frame.ok(pt: Aw.Part, -q0: Ck.Rule, +w: Nt.Wd, ba: Bars(pt, q0)) -> T(Aw.At.
 
 def set.ok(pt: Aw.Part, -q0: Ck.Rule, +i: Nat, +w: Nt.Wd, +s: Nt.State, ba: Bars(pt, q0)) -> T(Aw.At.set(pt, i, w, s)):
   match pt ba:
-    case Aw.Part.zero{} no:
+    case Aw.Part.zero{_} no:
       {==}
     case Aw.Part.count{_} no:
       {==}

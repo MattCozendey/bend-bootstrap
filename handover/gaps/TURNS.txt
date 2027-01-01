@@ -72,3 +72,48 @@ MINE    Frames.law (from GAP 3, with lanes_wider_noted.bend), Land.law, Forks.la
         Tried to break them by reading: no words, no frames, nothing watched; an empty schedule; the first lane (Cut and Flat ask for l > 0); a helper whose first turn gives up (the way is empty then, and Ends allows it); the second module (that is GAP 1).
 
 CLOSED when GAPS 1 to 5, OTHER and MINE hold: Turns.law, and with Done.law also Road.law. With 6 and 7: Ends.law.
+
+STATE AT THE STOP (this part is newer than the gaps above; where they differ, this part holds)
+==============================================================================================
+
+DONE   GAP 1; GAP 2 (the new text is in lanes_turns.bend); GAPS 5 and 6 (Flat.law and Asked.law are no premises any more); numbers 44, 53 and 54 are in the texts.
+         44  Space.like of lanes_turns.bend: also Regs.end(r) <= Regs.end(r2).
+         53  Bl.Where.is of lanes_block.bend: l = 0: far == None and base == Layout.start(y); l >= 1: far is some n, and 960 + start(y) <= base.
+         54  Tu.Stands of lanes_turns.bend: also Known, the lane stands there with the shown cells alone (Lane.tight and Lane.all for Shown(p, cs)).
+JUDGED with these texts (our solver, 0 refused, 0 unknown)
+         lanes_road_law.bend 4217 (Road.law from Turns.law, Kept.next.law and Done.law; the text of Road.law did not change), lanes_behind_road.bend 15787, lanes_road_sides.bend 637, lanes_says_rule.bend 1078.
+       before 53 and 54 came in: lanes_turns_whole.bend 3781 (Turns.law from its named laws), lanes_road_shown.bend 1971 (judged again inside lanes_road_law), lanes_road_rule.bend 272, ../../../../Compiler/Native/proofs/checked_passes_more.bend 791.
+NOT JUDGED, and some of them are refused for sure until they are repaired (their text is not touched yet)
+       take Space.like apart (one clause more, last): lanes_behind_jump (like.trans, stays.like, like.same, like.far, where.back), lanes_behind_last (base.like), lanes_behind_rest (watch, highs.of), lanes_behind_saved (cap.at), lanes_behind_spaces, lanes_behind_task,
+         lanes_next_way, lanes_solo_result, lanes_solo_near, lanes_solo_next, lanes_next_cells (within), lanes_meets.
+       take Stands or Given apart, or make one (Known is the last clause, behind Fits): lanes_next_turn (where.of), lanes_turns_begin (start), lanes_solo_near (again.at), lanes_behind_goes (here.of), lanes_inside_call (here), lanes_next_over, lanes_next_space,
+         lanes_stands_first, lanes_stands_piece, lanes_calls_start, lanes_big, lanes_limit, lanes_turns_whole.
+       make or read the last clause of Where.is: lanes_behind_jump (where.back), lanes_turns_real (place), lanes_here_thin and lanes_here_state (the makers), and each file with Where.is that looks into its last Alt.
+       use the old four parts of Turns.law or its old premises: git grep "Nexts.near\|Quits.near\|Helper.calls\|Helper.ends" in lanes_*.bend.
+       The merge of the base at 776cd69f9 is not judged as a whole.
+
+HOW TO REPAIR
+  Known at the next call: from Calls.at, which now speaks of Shown(p, cs) (known.at of lanes_road_law.bend is ready). At a first call: from Call.at, which says S.Holds.all over the shown cells for its own words; `words` and `wide` of lane_called.bend take it over.
+  Where.is, l = 0: Root.limits of lanes_now.bend says base == start(y). l >= 1: start(y) <= base by S.Space.fit, and the watched words [base - 960, base) are apart from those of the first lane (S.Spaces.spans, are_apart), so base >= start(y) + 960. This is by reading: first a small judged lemma.
+  like.trans and the like of Space.like: K.le.trans and K.le.refl for the new clause. Who makes Space.like for a turn shows that the end of the memory of the lane does not go down.
+
+FOUND OUT
+  The rule must be asked with more steps than n9: Kr.Rule(n9, x, p) does not shut a cell of another lane above the most pages when n9 is small. So Road.law asks Turns.law for Rule(n9 + the sum of the cells, x, p), which allows less, and goes back with LEMMA says of lanes_says_rule.bend.
+  Without number 53 Road.law was false in a state that is not reached: with base = start(y) + 5 and 953 watched frames, the push of a frame writes the word start(y) - 1.
+  Ends.law: between two answers of the host there is a turn (Break.next with waits), or the answer gives more pages, and these are fewer than 65536. So no endless walk is known; the bound is (1 + Turns) * (2 + pages), by reading.
+
+OPEN LAWS of this package, with the next step
+  Turns.law (lanes_turns.bend): the machine goes to the next call, or to the end, that the run of Native with the shown cells comes to. WHOLE in lanes_turns_whole.bend from named laws. Left of them:
+    Frames.law      the frames of the run to d are d's own, in order, above those that wait.   Next: take it from Next.call, which now says the noted run (number 13/34).
+    Land.law        where the machine is at d (Landed).                                         Next: from Begins; also the new clause of Space.like, and Stay from Shut of the other lanes.
+    Forks.law       the forks of the way wait at d, in the order of its frames.                 Next: after Frames.law, along the acts of the way.
+    Clear.next/end  what each turn is: Aimed, Hopped (jump 63, 64, 66 only), Unsure.            Next: from Ways.hops.law and Ways.order.law.
+    Whole.next/end  one collection on the way or none (Again, with Never).                      Next: ../proofs/seen_law/again_law.bend for the run of Native, lane_law.bend for the way.
+    Quit.law        the machine at an end: Stops, Tells, and where the return goes.             Next: from Goals of Ways.order.law at the aim stop.
+    Cut.law         a helper that gives up on its way comes to no call; its end is the first such turn.  Next: a turn with Gives.up is against Poor of Hosted; acts are determined (Tr.step.one).
+    Apart.law, Laid.law: facts of X2 and the linker, not mine.
+  Next.law and Host.law (lanes_next_turn.bend): the turn of a lane behind its last call, and the same behind the answers of the host; with the clauses of number 23 and There for both frames (51).  Next: from Road.law; Gave at zh, vh is true by reading.
+  Stuck.law (lanes_next_turn.bend): the turn of a helper that gives up does only what its rule allows.   Next: it is Ahead in Stops(None) now (Tells of lanes_turns.bend).
+  Way.law (lanes_near_frames.bend, by FIVES): at a turn Fp and Alt are the two banks of one depth, 12 at most.   Next: Road.law must carry the depth of the model at each step; the bound from Depths.
+  Ends.law (lanes_inside_stay.bend): each walk of the lane ends.   Next: number 36 (Stops of lanes_most_turns.bend with the step of N.Within.go, with waits in the key, and number 48), then lanes_ends_whole.bend: Count.law, Past.law, Short.law from the bound in Rl.Call and Rl.End, rule Kr.Rule, ps = Nil.
+  Done.law (lanes_road_law.bend) and Done.behind.law (lanes_behind_road.bend): the way from the call done. Not of this package, premises of Road.law.

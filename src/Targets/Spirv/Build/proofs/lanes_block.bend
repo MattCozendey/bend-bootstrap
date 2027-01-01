@@ -331,7 +331,7 @@ def Where.is(+l: Nat, +y: Rt.Layout, +cs: S.Cells, s: S.Space, p: Where) -> Data
   match s p:
     case S.Space{+start, +lim, +base, +old, _, _} Where{+q, _, +ks, +w, +x, +far}:
       Gc.And({q == R.Places{start, lim, old} : R.Places}, Gc.And({ks == Some.words(N.Lane.apart(l, y, cs)) : Spots()}, Gc.And({Nat.add(w, S.Watch.words()) == base : Nat}, Gc.And(Gc.Le(x, 24n),
-        Gc.Alt(Gc.And({l == 0n : Nat}, {far == None{} : Maybe<&2, Nat>}), Gc.And(Gc.Le(1n, l), Hp.Ex(Nat, n => {far == Some{n} : Maybe<&2, Nat>})))))))
+        Gc.Alt(Gc.And({l == 0n : Nat}, Gc.And({far == None{} : Maybe<&2, Nat>}, {base == Rt.Layout.start(y) : Nat})), Gc.And(Gc.Le(1n, l), Gc.And(Hp.Ex(Nat, n => {far == Some{n} : Maybe<&2, Nat>}), Gc.Le(Nat.add(960n, Rt.Layout.start(y)), base))))))))
 
 # the function has made no array. In the module a lane other than the first one gives up in place of that: this is no part of the law
 def Same.arrays(+l: Nat, h: Ss.Here, k: Ss.Here) -> Data:

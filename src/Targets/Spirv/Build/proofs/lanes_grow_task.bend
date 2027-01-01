@@ -212,8 +212,8 @@ def silent(+b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +q: 
 
 def comes.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +p: S.Space, +x: S.Cpu, +o: Mm.Buffers, +j: Nat, +k: Nt.Wd, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +s: Q.Sim(True{}, r, two, v, u), h: Tk.Comes(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, o, j, k, v)) -> Tk.Comes(bs, n, y, top, two, ms, l, own, c, es, cs, p, x, o, j, k, u):
   match h:
-    case ((a1, (a2, (a3, (a4, (a5, +a9))))), (a6, (a7, a8))):
-      ((L.stands(x, True{}, r, two, v, u, s, a1), (St.loads.same(S.Cells.mem(cs), r, two, o, v, u, Go.quiet(r, two, v, u, s, a9), fs, s, a2), (L.scan.same(True{}, r, two, o, v, u, s, a3), (a4, (mode.not(True{}, r, two, v, u, s, a5), silent(True{}, r, two, v, u, s, a9)))))), (a6, (a7, L.task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, True{}, r, two, v, u, cs, p, s, a8))))
+    case ((a1, (a2, (a3, (a4, (a5, (+a9, aa)))))), (a6, (a7, a8))):
+      ((L.stands(x, True{}, r, two, v, u, s, a1), (St.loads.same(S.Cells.mem(cs), r, two, o, v, u, Go.quiet(r, two, v, u, s, a9), fs, s, a2), (L.scan.same(True{}, r, two, o, v, u, s, a3), (a4, (mode.not(True{}, r, two, v, u, s, a5), (silent(True{}, r, two, v, u, s, a9), Q.link(True{}, r, two, v, u, 104n, 0, s, {==}, {==}, aa))))))), (a6, (a7, L.task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, True{}, r, two, v, u, cs, p, s, a8))))
 
 def later.to(k: Q.Reply, +j: Nat) -> {Q.Later(k, N.Far.to{j}) == N.Far.to{j} : N.Far}:
   match k:

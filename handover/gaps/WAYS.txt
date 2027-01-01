@@ -8,3 +8,46 @@ MINE: nothing is open. This package needs no new clause in a shared text.
 
 OTHER
   Room.law    lanes_room.bend: the room of a lane in a call (only Ends.law reads it). The laws of `fails` need it too.
+
+FIRST.LAW (number of the first part of a turn: from the kernel of the lane to the first call)
+=============================================================================================
+P = src/Targets/Spirv/Build/proofs, M = src/Targets/Spirv/Machine/proofs, L = src/Targets/Spirv/Link/proofs.
+
+Dp.First.law of P/lanes_done_parts.bend stands whole from four premises: P/lanes_first_part_law.bend, LEMMA first(blanks, calls, runs, none), 8308 found, 0 refused
+(judged before the last merge of the base, not after it).
+
+OPEN, in P/lanes_first_part_law.bend
+  Blank.law   A lane that was told "no bytes" takes the room of its answer: the room is too small, or the lane has an empty answer. Session PARTS, with Takes.law.
+  Calls.law   A lane that has its answer stands, 2 turns later, at the start of Rt.run, with its own frame saved.
+              Next: call_arg and call_one (places 7 and 8), two turns at the depth 0 through lanes_part_op.turn. The saved words 64 and 65 need number 19 (Step.says).
+  Runs.law    The run of Rt.run ends at the first call (Called), or at its return with the answer "none" when the program is stuck (Nothing).
+              Next: Ways.quiet.law (P/lanes_part_laws.bend) or Ways.hops.law (P/lanes_hops.bend), first.along (P/lane_run_way.bend), and Run.run.law (P/lanes_x2_runs.bend, X2).
+              Regs.there, the gate and Flagged hold along the way; Fresh (number 49) was with ENDS. At the end Returns with Nt.Status.none().
+  None.law    Behind a run that gives "none" the lane stops with the status 6, in at most 12 turns (7 are needed). Said.law of PARTS takes it as a premise too. Next: see below.
+
+CHANGE THE TEXT FIRST. These three are in my own open parts; no proven law uses them but LEMMA first, which must be judged again.
+  1. Behind() is 9n and must be 8n. The machine saves the place of the call itself (Ch.returns of M: the return reads the local from the word pc + 3, and goes on at pc + 4),
+     so the saved block is Turn.code(8), not Turn.code(9). With 9n Calls.law cannot be proven.
+  2. Nothing: the saved variables vs must be [Nt.Wd.num{len}, Nt.Wd.adr{a}] for some len and a. Now vs is any list, so the place of the local 2 is not known.
+  3. Held: add Pg.One(N.Prog.two(X.Fixed.g(z)), v) (the size of control, and that it fits; from Code.at by Cm.one.two), and say Ps.Exact(v) in place of Dp.Both(v).
+     Since the merge b7af5c4bc Ps.Goes asks Exact at each turn. At a return it comes from the counts in Wy.Returns (as Pq.both).
+  Not decided: the return of Rt.run is at the depth 1. Its gate needs that no function of the program starts at its place (N.Enters = False). Perhaps one more clause in Nothing.
+
+A TEXT OF PARTS TO WIDEN (not done): Ps.Bare.at of P/lanes_part_step.bend says that the bit 128 of the code is not set. But the tests "no eq" of Turn.out (places 3, 4, 11, 12)
+  have this bit, so no turn there is Bare. N.Marked asks for both (k & 127) == 61 and (k & 128) == 128. So say
+    {Bool.and(U32.is_eq(U32.and(k, 127), 61), U32.is_eq(U32.and(k, 128), 128)) == False{} : Bool}
+  in Bare.at, no.bulk.at, Kind.ok and bare of lanes_part_op. The {==} proofs should stay. Takes.law needs this too. Judge then lanes_part_step, _op, _back, _asks, _asks_goes, _asks_law.
+
+READY FOR None.law
+  P/lanes_first_part_kept.bend   921 found, 0 refused. What the host puts between two turns leaves each word that a turn may load (word, slot), and the operand of a return (ref).
+  P/lanes_first_part_base.bend   909 found, 0 refused. Base(two, v): what the turns of Turn.out read. It holds behind the host (moves) and behind a write of a variable (puts, mild, low).
+  P/lanes_first_part_flags.bend  Flagged for an instruction that makes no frame. lanes_part_op.turn and the files over it take the registers (rg) and work for any Dw.Part.
+THE SEVEN TURNS, each through Ps.one:
+  return (depth 1, operation 69)   puts the local 2, goes to place 9. lanes_part_op.turn is for the depth 0 only, so this turn needs its own lemma.
+  place 9, 10                      load the words 0 and 4 into the locals 3 and 4 (L/turn.bend, load.const.ins)
+  place 11, 12, 13                 no eq 0, no eq 1, eq 3, with a jump of 16 to place 17 (L/turn.bend, test.eq.ins; Mt.turn of M)
+  place 17                         host 6 (L/turn.bend, stop.ins; as host of P/lanes_part_asks.bend)
+  L/turn.bend, turn.after.run.none, is the same path for the model of one lane.
+
+NOT JUDGED AGAIN after the merge b7af5c4bc: lanes_first_part_law, lanes_first_part_flags, lanes_part_op, _back, _asks, _asks_goes, _asks_law (9113 found, 0 refused before it).
+  After it lanes_ended_top (11508) and lanes_left_top (13771) have 0 refused.

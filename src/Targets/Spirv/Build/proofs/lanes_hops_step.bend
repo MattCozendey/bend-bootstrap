@@ -55,6 +55,7 @@ import ./lanes_ways.bend as Wy
 import ../../Link/proofs/lane_floor.bend as Flo
 import ./lanes_hops_fine.bend as Fi
 import ./lanes_hops_keep.bend as He
+import ./lanes_hops_own.bend as Ow
 import ./lanes_hops_turn.bend as Ht
 
 def Two(+ev: I.Env) -> Nat:
@@ -141,13 +142,30 @@ def more.of(+inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, 
     case Inr{Inr{Tuple{+t, _}}}:
       t
 
+def more.fst(inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +z: Mm.Buffers, h: Hm.Turn.more(inside, ak, us, z)) -> Ht.Yes(Mo.Turn.more(ak, us, z)):
+  match inside h:
+    case True{} Tuple{a, _}:
+      a
+    case False{} a:
+      a
+
+# what the turn of the lane does beyond its rule
+def lane(+ev: I.Env, +ak: Mo.Asks, +waits: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +ws: Tr.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v), +me: F.Meets(Two(ev), I.Env.most(ev), waits, Md.Cfg.on{us, m, 1n+b, r}, d, v), +si: F.Sights(Two(ev), I.Env.most(ev), F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)), v), +tz: N.Turned(Two(ev), F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)), ws, m2), +tv: N.Turned(Two(ev), F.Full(us, I.Env.most(ev)), v, ws, u),
+  +te: {F.Turn.touches(F.Full(us, I.Env.most(ev)), v) == F.Turn.touches(F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev))) : T.Touches()}, +ao: Ht.Yes(Ho.Alone(ak, Md.Has.host(I.Env.most(ev)))), +mo: Ht.Yes(Mo.Turn.more(ak, F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev))))) -> Ht.Yes(Mo.Turn.more(ak, F.Full(us, I.Env.most(ev)), v)):
+  (_, +al) = me
+  Ow.lane(ak, Two(ev), I.Env.most(ev), waits, us, m, r, m2, v, ws, u, big(I.Env.top(ev), m, v, I.Env.most(ev), waits, al, Ha.slice.of(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v, cl)), al, si, tz, tv, te, ao, mo)
+
 # LEMMA: a turn inside a function
-def turn.in(+ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +mo: Hm.More.at(True{}, ak, c, I.Env.most(ev)), h: Known(ev, waits, Iq.Host(nr), c, d, v, d1, u)) -> Gc.And(Ho.Inside(nr, ak, Two(ev), d, v, d1, u), Inv(ev, False{}, u, Mk.Step(c, I.Env.most(ev)))):
-  (+us, (+m, (+b, (+r, (+ws, (+m2, (+ec, ((+f, ((+tz, +tv), (_, +te))), ((+fa, (+al, (+nm, +h1))), +i))))))))) = h
-  (Ht.inside(nr, ak, waits, Two(ev), us, m, r, I.Env.most(ev), ws, m2, d, v, d1, u, f, tz, tv, te, al, more.of(True{}, ak, us, m, b, r, I.Env.most(ev), nm, h1, (%ec : Hm.More.at(True{}, ak, _, I.Env.most(ev)); mo)), fa), i)
+def turn.in(+ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +mo: Hm.More.at(True{}, ak, c, I.Env.most(ev)), +cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v), +me: F.Meets(Two(ev), I.Env.most(ev), waits, c, d, v), +ao: Ht.Yes(Ho.Alone(ak, Md.Has.host(I.Env.most(ev)))), h: Known(ev, waits, Iq.Host(nr), c, d, v, d1, u)) -> Gc.And(Ho.Inside(nr, ak, Two(ev), d, v, d1, u), Inv(ev, False{}, u, Mk.Step(c, I.Env.most(ev)))):
+  (+us, (+m, (+b, (+r, (+ws, (+m2, (+ec, ((+f, ((+tz, +tv), (+si, +te))), ((+fa, (+al, (+nm, +h1))), +i))))))))) = h
+  +m0 = {more.of(True{}, ak, us, m, b, r, I.Env.most(ev), nm, h1, (%ec : Hm.More.at(True{}, ak, _, I.Env.most(ev)); mo)) : Hm.Turn.more(True{}, ak, F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)))}
+  +me0 = {(%ec : F.Meets(Two(ev), I.Env.most(ev), waits, _, d, v); me) : F.Meets(Two(ev), I.Env.most(ev), waits, Md.Cfg.on{us, m, 1n+b, r}, d, v)}
+  (Ht.inside(nr, ak, waits, Two(ev), us, m, r, I.Env.most(ev), ws, m2, d, v, d1, u, f, tz, tv, te, al, m0, lane(ev, ak, waits, us, m, b, r, ws, m2, d, v, u, cl, me0, si, tz, tv, te, ao, more.fst(True{}, ak, F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)), m0)), fa), i)
 
 # LEMMA: the turn of a jump, behind the start of the function f
-def turn.jump(+ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +how: Isq.How, +f0: Nt.Fn, +s: Fi.Sound(c), +cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v), +me: F.Meets(Two(ev), I.Env.most(ev), waits, c, d, v), +i: Itq.Ins.at(how, nr, I.Env.at(ev, f0), c), +mo: Hm.More.at(False{}, ak, c, I.Env.most(ev)), h: Known(ev, waits, Iq.Hop(nr), c, d, v, d1, u)) ->
+def turn.jump(+ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +how: Isq.How, +f0: Nt.Fn, +s: Fi.Sound(c), +cl: Hb.Clean(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v), +me: F.Meets(Two(ev), I.Env.most(ev), waits, c, d, v), +i: Itq.Ins.at(how, nr, I.Env.at(ev, f0), c), +mo: Hm.More.at(False{}, ak, c, I.Env.most(ev)), +ao: Ht.Yes(Ho.Alone(ak, Md.Has.host(I.Env.most(ev)))), h: Known(ev, waits, Iq.Hop(nr), c, d, v, d1, u)) ->
   Gc.And(Ho.Jump(how, nr, ak, I.Env.n(I.Env.at(ev, f0)), Two(ev), d, v, d1, u), Inv(ev, False{}, u, Mk.Step(c, I.Env.most(ev)))):
-  (+us, (+m, (+b, (+r, (+ws, (+m2, (+ec, ((+f, ((+tz, +tv), (_, +te))), ((+fa, (+al, (+nm, +h1))), +iv))))))))) = h
-  (Ht.jump(how, nr, ak, I.Env.at(ev, f0), waits, us, m, 1n+b, r, I.Env.most(ev), ws, m2, d, v, d1, u, f, tz, tv, te, al, more.of(False{}, ak, us, m, b, r, I.Env.most(ev), nm, h1, (%ec : Hm.More.at(False{}, ak, _, I.Env.most(ev)); mo)), fa, big.on(I.Env.top(ev), us, m, b, r, d, v, I.Env.most(ev), waits, Ha.slice.of(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v, cl), (%ec : F.Meets(Two(ev), I.Env.most(ev), waits, _, d, v); me)), Fi.moves(us, m, 1n+b, r, I.Env.most(ev), (%ec : Fi.Sound(_); s)), (%ec : Itq.Ins.at(how, nr, I.Env.at(ev, f0), _); i)), iv)
+  (+us, (+m, (+b, (+r, (+ws, (+m2, (+ec, ((+f, ((+tz, +tv), (+si, +te))), ((+fa, (+al, (+nm, +h1))), +iv))))))))) = h
+  +m0 = {more.of(False{}, ak, us, m, b, r, I.Env.most(ev), nm, h1, (%ec : Hm.More.at(False{}, ak, _, I.Env.most(ev)); mo)) : Hm.Turn.more(False{}, ak, F.Full(us, I.Env.most(ev)), F.Sees(us, m, r, I.Env.most(ev)))}
+  +me0 = {(%ec : F.Meets(Two(ev), I.Env.most(ev), waits, _, d, v); me) : F.Meets(Two(ev), I.Env.most(ev), waits, Md.Cfg.on{us, m, 1n+b, r}, d, v)}
+  (Ht.jump(how, nr, ak, I.Env.at(ev, f0), waits, us, m, 1n+b, r, I.Env.most(ev), ws, m2, d, v, d1, u, f, tz, tv, te, al, m0, lane(ev, ak, waits, us, m, b, r, ws, m2, d, v, u, cl, me0, si, tz, tv, te, ao, m0), fa, big.on(I.Env.top(ev), us, m, b, r, d, v, I.Env.most(ev), waits, Ha.slice.of(Md.Has.host(I.Env.most(ev)), I.Env.top(ev), v, cl), (%ec : F.Meets(Two(ev), I.Env.most(ev), waits, _, d, v); me)), Fi.moves(us, m, 1n+b, r, I.Env.most(ev), (%ec : Fi.Sound(_); s)), (%ec : Itq.Ins.at(how, nr, I.Env.at(ev, f0), _); i)), iv)
