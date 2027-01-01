@@ -15,8 +15,8 @@ import ./touched.bend as To
 # One fact for the two modules of a program with forks. The first module (./wait.bend) counts and asks in the words 1, 3 and 46 to 49 of control: a turn reads none of them, and
 # writes none of them but the word 3, its request. And the lanes have their words behind the machine of the first one (../../Build/proofs/lanes_first.bend): a turn writes none
 # of the words from the end of the frames on. A turn may touch each word of the other buffers. This is
-# the rule for a turn of the start of the program: it reads no more than most turns (./may.bend), and it may write the words 52 and 53, those of Wait.wide of ../group.bend.
-# Made from ./may_answer.bend.
+# the rule for a turn of the start of the program: it touches no more than most turns (./may.bend), but it may write the words 52 and 53, those of Wait.wide of ../group.bend.
+# Made from ./may_counted.bend.
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -43,7 +43,7 @@ def Reads.in(+two: U32, +i: U32) -> Bool:
   Reads(i) && Under(two, i)
 
 def Writes(+two: U32, +i: U32) -> Bool:
-  Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
+  Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
 
 # both words from i on
 def Loads.in(+two: U32, +i: U32) -> Bool:
@@ -97,7 +97,7 @@ def loose.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(Wd.Touc
     case T.Touch{False{}, +b, +i} h0:
       Ls.by(Bool.not(U32.is_eq(b, 0)), Reads.in(two, i), Ls.Reads.in(two, i), +g => Ls.under(Reads(i), Ls.Reads(i), Under(two, i), +g0 => reads.loose(i, g0), g), h0)
     case T.Touch{True{}, +b, +i} h0:
-      h0
+      Ls.by(Bool.not(U32.is_eq(b, 0)), Writes(two, i), Wd.Writes(two, i), +g => Ls.under(Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Ls.Under(two, i), +g0 => Wd.no.more(U32.is_eq(1, i), Ls.Among([34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i), Ls.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i), g0, f => not.next(U32.is_eq(34, i), Ls.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i), f)), g), h0)
 
 def loose.con(+two: U32, +t: T.Touch, +rest: T.Touches(), +h: Yes(Touch.may(two, t) && Touches.may(two, rest)), r: Yes(Wd.Touches.may(two, rest))) -> Yes(Wd.Touches.may(two, Con{t, rest})):
   K.and.i(Wd.Touch.may(two, t), Wd.Touches.may(two, rest), loose.touch(two, t, K.and.l(Touch.may(two, t), Touches.may(two, rest), h)), r)
@@ -293,7 +293,7 @@ def map(-A: Data, -B: Data, -C: Data, -D: Data, h: K.P2(A, B), f: A -> C, g: B -
 def Word.quiet(w: Bool, +c: U32) -> Bool:
   match w:
     case True{}:
-      Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], c)) && U32.is_lt(c, 128)
+      Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], c)) && U32.is_lt(c, 128)
     case False{}:
       Reads(c) && U32.is_lt(c, 128)
 
@@ -332,8 +332,8 @@ def word.quiet(w: Bool, +b: U32, +c: U32, +two: U32, h: Yes(Bool.not(U32.is_eq(b
   match w:
     case True{}:
       or.map(Bool.not(U32.is_eq(b, 0)), Word.quiet(True{}, c), Writes(two, c), h, +g =>
-        K.and.i(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], c)), U32.is_lt(c, 128) || U32.is_lt(c, End(two)), K.and.l(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], c)), U32.is_lt(c, 128), g),
-          or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Bool.not(Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], c)), U32.is_lt(c, 128), g))))
+        K.and.i(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], c)), U32.is_lt(c, 128) || U32.is_lt(c, End(two)), K.and.l(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], c)), U32.is_lt(c, 128), g),
+          or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Bool.not(Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], c)), U32.is_lt(c, 128), g))))
     case False{}:
       or.map(Bool.not(U32.is_eq(b, 0)), Word.quiet(False{}, c), Reads.in(two, c), h, +g =>
         K.and.i(Reads(c), Under(two, c), K.and.l(Reads(c), U32.is_lt(c, 128), g), or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Reads(c), U32.is_lt(c, 128), g))))

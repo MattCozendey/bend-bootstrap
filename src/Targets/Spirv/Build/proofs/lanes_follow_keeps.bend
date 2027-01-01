@@ -21,6 +21,7 @@ import ../../Machine/proofs/spared.bend as Sp
 import ../../Machine/proofs/may_pages.bend as Pg
 import ../../Machine/proofs/may_arrays.bend as Ar
 import ../../Machine/proofs/may_counted.bend as Ac
+import ../../Machine/proofs/may_start.bend as Bo
 import ../../Machine/proofs/like_same.bend as Sa
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/sure.bend as Su
@@ -169,21 +170,21 @@ def pg.one(t: T.Touch, +two: U32, h: Yes(Pg.Touch.may(two, t))) -> Yes(Sp.Touch.
     case T.Touch{False{}, _, _} _:
       {==}
     case T.Touch{True{}, +b, +i} h0:
-      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Pg.Among([46, 47, 48, 49, 2], i), Pg.Under(two, i), h0))
+      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Pg.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i), Pg.Under(two, i), h0))
 
 def ar.one(t: T.Touch, +two: U32, h: Yes(Ar.Touch.may(two, t))) -> Yes(Sp.Touch.spares(t, 0, 34)):
   match t h:
     case T.Touch{False{}, _, _} _:
       {==}
     case T.Touch{True{}, +b, +i} h0:
-      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Ar.Among([46, 47, 48, 49, 2], i), Ar.Under(two, i), h0))
+      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Ar.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i), Ar.Under(two, i), h0))
 
 def ac.one(t: T.Touch, +two: U32, h: Yes(Ac.Touch.may(two, t))) -> Yes(Sp.Touch.spares(t, 0, 34)):
   match t h:
     case T.Touch{False{}, _, _} _:
       {==}
     case T.Touch{True{}, +b, +i} h0:
-      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Ac.Among([46, 47, 48, 49, 2], i), Ac.Under(two, i), h0))
+      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Ac.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i), Ac.Under(two, i), h0))
 
 def pg.all(ts: T.Touches(), +two: U32, +h: Yes(Pg.Touches.may(two, ts))) -> Yes(Sp.Spares(ts, 0, 34)):
   match ts:
@@ -206,15 +207,29 @@ def ac.all(ts: T.Touches(), +two: U32, +h: Yes(Ac.Touches.may(two, ts))) -> Yes(
     case Con{+t, +rest}:
       K.and.i(Sp.Touch.spares(t, 0, 34), Sp.Spares(rest, 0, 34), ac.one(t, two, K.and.l(Ac.Touch.may(two, t), Ac.Touches.may(two, rest), h)), ac.all(rest, two, K.and.r(Ac.Touch.may(two, t), Ac.Touches.may(two, rest), h)))
 
+def bo.one(t: T.Touch, +two: U32, h: Yes(Bo.Touch.may(two, t))) -> Yes(Sp.Touch.spares(t, 0, 34)):
+  match t h:
+    case T.Touch{False{}, _, _} _:
+      {==}
+    case T.Touch{True{}, +b, +i} h0:
+      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Bo.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i), Bo.Under(two, i), h0))
+
+def bo.all(ts: T.Touches(), +two: U32, +h: Yes(Bo.Touches.may(two, ts))) -> Yes(Sp.Spares(ts, 0, 34)):
+  match ts:
+    case Nil{}:
+      {==}
+    case Con{+t, +rest}:
+      K.and.i(Sp.Touch.spares(t, 0, 34), Sp.Spares(rest, 0, 34), bo.one(t, two, K.and.l(Bo.Touch.may(two, t), Bo.Touches.may(two, rest), h)), bo.all(rest, two, K.and.r(Bo.Touch.may(two, t), Bo.Touches.may(two, rest), h)))
+
 # LEMMA. Without an answer no turn writes it
-def still(a: Bool, b: Bool, +two: U32, +ts: T.Touches(), +ea: {Pg.Touches.may(two, ts) == a : Bool}, +eb: {Ar.Touches.may(two, ts) == b : Bool}, h: Yes(a || (b || False{}))) -> Yes(Sp.Spares(ts, 0, 34)):
+def still(a: Bool, b: Bool, +two: U32, +ts: T.Touches(), +ea: {Pg.Touches.may(two, ts) == a : Bool}, +eb: {Ar.Touches.may(two, ts) == b : Bool}, h: Yes(a || (b || (False{} || Bo.Touches.may(two, ts))))) -> Yes(Sp.Spares(ts, 0, 34)):
   match a b:
     case True{} _:
       pg.all(ts, two, ea)
     case False{} True{}:
       ar.all(ts, two, eb)
     case False{} False{}:
-      K.ff(Yes(Sp.Spares(ts, 0, 34)), h)
+      bo.all(ts, two, h)
 
 def counts.if(a: Bool, b: Bool, c: Bool, +two: U32, +ts: T.Touches(), +ea: {Pg.Touches.may(two, ts) == a : Bool}, +eb: {Ar.Touches.may(two, ts) == b : Bool}, +ec: {Ac.Touches.may(two, ts) == c : Bool}, h: Yes(a || (b || (c || False{})))) -> Yes(Sp.Spares(ts, 0, 34)):
   match a b c:

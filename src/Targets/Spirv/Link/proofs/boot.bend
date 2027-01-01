@@ -1519,13 +1519,12 @@ def ins.start(+two: U32, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -
 
 # a word that most turns may write, a turn of the start may write
 def start.word(+two: U32, +i: U32, h: My.Yes(My.Writes(two, i))) -> My.Yes(Mst.Writes(two, i)):
-  Ls.under(Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Ls.Under(two, i), +g => Mw.no.more(U32.is_eq(1, i), Ls.Among([34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i), Ls.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i), g,
-    +f => Mw.shorter([46, 47, 48, 49, 2, 6, 7, 8, 9, 10], [52, 53], i, Mst.not.next(U32.is_eq(34, i), Ls.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i), f))), h)
+  Ls.under(Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Ls.Under(two, i), +g => Mw.shorter([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], [52, 53], i, g), h)
 
 def start.puts(+two: U32, +i: U32, +h: My.Yes(My.Puts(two, i))) -> My.Yes(Mst.Puts(two, i)):
   K.and.i(Mst.Writes(two, i), Mst.Writes(two, U32.add(i, 1)), start.word(two, i, K.and.l(My.Writes(two, i), My.Writes(two, U32.add(i, 1)), h)), start.word(two, U32.add(i, 1), K.and.r(My.Writes(two, i), My.Writes(two, U32.add(i, 1)), h)))
 
-# the same for a turn that reads no answer: it may be the word that says how many lanes wait (the register 18)
+# the same for a turn that reads no answer: it is not the count of the pages (the register 17), and it may be the word that says how many lanes wait (the register 18)
 def Slot.free(+two: U32, +i: Nat) -> Data:
   K.P2({N.fits(Nms.n31(), i) == True{} : Bool}, K.P2(My.Yes(Mst.Puts(two, St.At(i))),
     K.P2({U32.is_lt(St.At(i), 127) == True{} : Bool}, {U32.is_lt(U32.add(St.At(i), 1), 127) == True{} : Bool})))
