@@ -108,7 +108,7 @@ def there(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Mt.Pose, +
       Sp.ret.not(Apart(N.Prog.two(g), zh, w, ys, n, s), zh, w, sp, r)
     case Inr{Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Inr{r}}}}}}}}}:
       Sp.exit.not(Apart(N.Prog.two(g), zh, w, ys, n, s), zh, w, o0, sp, r)
-    case Inr{Inr{Tuple{_, Tuple{+a, Tuple{+z1, Tuple{+u1, Tuple{+ks, Tuple{o, Tuple{t, Tuple{q, _}}}}}}}}}}:
+    case Inr{Inr{Tuple{_, Tuple{_, Tuple{+a, Tuple{+z1, Tuple{+u1, Tuple{+ks, Tuple{o, Tuple{t, Tuple{q, _}}}}}}}}}}}:
       Sp.gives.not(Apart(N.Prog.two(g), zh, w, ys, n, s), N.Prog.two(g), z1, u1, Sp.hosts(a, N.Prog.two(g), z1, u1, zh, w, ks, o, t, sp), q)
 
 # no forks, so no notes
