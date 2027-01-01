@@ -1391,7 +1391,7 @@ def Root.idle(+g: Prog, +ts: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.Buffers) ->
 def Piece.now(+g: Prog, +e: U32, +l: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool) -> Data:
   match cs:
     case S.Cells{+m, +shown, +notes, +ss}:
-      Gc.Alt(Gc.And(Gc.And(S.Link.is(v, Prog.two(g), G.At.made(), U32.inc(e)), Gc.Le(1n+l, U32.to_nat(k))), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(ss, 1n+l) == Some{s} : Maybe<&2, S.Space>}, Gc.And(Piece.has(Piece.spot(l, p, c), S.Space.spans(Prog.layout(g), s), Space.last(s)), Gc.And(Gc.And(S.Control.is(v, G.Reg.old(), S.Bytes(Space.old(s))), Gc.Le(1n+Space.old(s), Space.last(s))), Gc.Alt(S.Yes(busy), Room.rests(Prog.nums(g), S.Cells{m, shown, notes, ss}, v, s))))))),
+      Gc.Alt(Gc.And(Gc.And(S.Link.is(v, Prog.two(g), G.At.made(), U32.inc(e)), Gc.Le(1n+l, U32.to_nat(k))), Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(ss, 1n+l) == Some{s} : Maybe<&2, S.Space>}, Gc.And(Piece.has(Piece.spot(l, p, c), S.Space.spans(Prog.layout(g), s), Space.last(s)), Gc.And(Gc.And(S.Control.is(v, G.Reg.old(), S.Bytes(Space.old(s))), Gc.Le(Space.old(s), Space.last(s))), Gc.Alt(S.Yes(busy), Room.rests(Prog.nums(g), S.Cells{m, shown, notes, ss}, v, s))))))),
         Gc.And(Made.before(v, Prog.two(g), e), Gc.And({S.Spaces.of(ss, 1n+l) == None{} : Maybe<&2, S.Space>},
           Gc.Alt(Gc.Le(1n+U32.to_nat(k), 1n+l), Notes.have(notes, Piece.spot(l, p, c))))))
 

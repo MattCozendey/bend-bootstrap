@@ -191,7 +191,7 @@ def pieced(+y: Rt.Layout, +s: S.Space, +i: Nat, +p: U32, +c: U32, +ey: {y == Tun
   %ey : N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(_, s), N.Space.last(s))
   h
 
-def old.one(s: S.Space, h: Gc.Le(1n+N.Space.old(s), N.Space.last(s))) -> Gc.Le(1n+Ap.Space.old(s), N.Space.last(s)):
+def old.one(s: S.Space, h: Gc.Le(N.Space.old(s), N.Space.last(s))) -> Gc.Le(Ap.Space.old(s), N.Space.last(s)):
   match s h:
     case S.Space{_, _, _, _, _, _} a:
       a
