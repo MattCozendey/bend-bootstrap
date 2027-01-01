@@ -1189,3 +1189,8 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     old  Deed.op of From(Does(Fetch.code)). When the fetch does not run, From gives the lane back as it was, so the kind came from the word Code of the turn before
     new  Deed.ran: plain when the fetch does not run, else Deed.op of the lane behind the fetch, as before
     Why  A lane could have the kind of a jump with no instruction there. Then each owner of a kind had to show that the fetch runs. Now only the owner of plain shows it, and for each other kind it is known. Read from the texts; it is no closed counterexample.
+
+ J52 Leads.law(q) and Free.law of src/Targets/Spirv/Build/proofs/lanes_behind_goes.bend (inner, open laws; proofs only): LEADS IS SPLIT, FREE SAYS MORE.
+    old  Leads.law: the lane is not at the enter of its own offer, and the head of its turn runs on its view and says a jump that is sure. Free.law had that head as a premise
+    new  Leads.law: not at the enter, and the word at pc is a jump (Sprung). Heads.law: when the head runs, the jump is sure. Free.law has Sprung as its premise
+    Why  That the head runs on the view needs Free.law (the head must read no free place), so the old cut went round in a circle. With the word alone the walk has its turn there, and from that the whole turn of the lane runs (LEMMAs led and head.of of lanes_behind_lead.bend).
