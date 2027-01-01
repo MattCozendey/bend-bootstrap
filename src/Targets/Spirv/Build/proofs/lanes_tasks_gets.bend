@@ -45,14 +45,10 @@ def is_nil(fs: P.Fs()) -> Bool:
       False{}
 
 def env(f: Fl.Frame) -> Fl.Val:
-  match f:
-    case Fl.Frame{_, vs}:
-      vs
+  T.Frame.env(f)
 
 def frame(r: Nc.Beside) -> Fl.Frame:
-  match r:
-    case Nc.Beside{_, _, _, g, _, _}:
-      g
+  T.Beside.frame(r)
 
 # A task that waited goes on
 # --------------------------
@@ -391,16 +387,17 @@ def gets.if(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T.O
     case Inr{Tuple{+d, +t}}:
       Inr{gets.on(bs, s, own, id, o, r, fs, es, l, y, m, e, g, a, got(fs, r, bs, T.Offer.beside(o), y, d, q, t, like, w))}
 
-def gets.with(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +es: List<&2, T.Entry>, +l: Nat, +y: Fl.Val, +m: Mine(own, bs, s, r, fs), e: Lows(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.waits{id, o, r, fs}), k: Suits(bs, o, r, fs), v: T.Said.one(bs, o, y)) ->
+# y is the value of the offer o on all frames
+def On.all(+bs: P.Bls(), +o: T.Offer, +y: Fl.Val) -> Type:
+  T.Offer.comes(bs, o) & Nc.Beside.gives(bs, T.Offer.beside(o), y) & {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}
+
+def gets.with(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +es: List<&2, T.Entry>, +l: Nat, +y: Fl.Val, +m: Mine(own, bs, s, r, fs), e: Lows(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.waits{id, o, r, fs}), k: Suits(bs, o, r, fs), v: On.all(bs, o, y)) ->
   Either<S.Task.wrong(bs, s, own), T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, es})>:
   (f, (like, g)) = k
   (_, (w, a)) = v
   gets.if(bs, s, own, id, o, r, fs, es, l, y, m, e, g, a, like, w, free.of(o, bs, G.fine.of(bs, o, f)), takes.or(bs, y, frame(r)))
 
-def gets.whole(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +h: T.Hand, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +es: List<&2, T.Entry>, +l: Nat, +y: Fl.Val, k: T.Task.fine(bs, s, T.Task{own, h, T.Point.waits{id, o, r, fs}, es}), v: T.Said.one(bs, o, y)) ->
+def gets.whole(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +h: T.Hand, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +es: List<&2, T.Entry>, +l: Nat, +y: Fl.Val, k: T.Task.fine(bs, s, T.Task{own, h, T.Point.waits{id, o, r, fs}, es}), v: On.all(bs, o, y)) ->
   Either<S.Task.wrong(bs, s, own), T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, es})>:
   (a, (b, c)) = k
   gets.with(bs, s, own, id, o, r, fs, es, l, y, mine.of(own, bs, s, id, o, r, fs, a), lows(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.waits{id, o, r, fs}, c), suits.of(h, bs, id, o, r, fs, b), v)
-
-def gets() -> S.Gets.fine():
-  +bs => +s => +own => +h => +id => +o => +r => +fs => +es => +l => +y => k => v => gets.whole(bs, s, own, h, id, o, r, fs, es, l, y, k, v)
