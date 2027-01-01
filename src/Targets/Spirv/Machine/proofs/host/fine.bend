@@ -259,11 +259,11 @@ def loop(k: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most
 # The dispatch
 # ------------
 
-# the code before and after the turns. Each place in control is fixed in its text, and none is a word of the question
-def Place.free(i: Sh.Exp) -> Bool:
+# The code before the turns reads the state, so the rule of a turn does not hold for it. Here each place of control is a number in the text
+def Place.free(k: Bool, i: Sh.Exp) -> Bool:
   match i:
     case Sh.Exp.k{+c}:
-      Bool.not(Wa.Words.has(Wa.Asks(), c))
+      Wa.Touch.is_fine(T.Touch{k, 0, c}, Wa.Asks())
     case _:
       False{}
 
@@ -271,61 +271,57 @@ def Sites.free(ss: To.Sites()) -> Bool:
   match ss:
     case Nil{}:
       True{}
-    case Con{To.Site{_, +b, i}, rest}:
-      (Bool.not(U32.is_eq(b, 0)) || Place.free(i)) && Sites.free(rest)
+    case Con{To.Site{k, b, i}, rest}:
+      (Bool.not(U32.is_eq(b, 0)) || Place.free(k, i)) && Sites.free(rest)
 
-def zero.free(k: Bool, +i: U32, h: Yes(Bool.not(Wa.Words.has(Wa.Asks(), i)))) -> Yes(Wa.Touch.is_fine(T.Touch{k, 0, i}, Wa.Asks())):
-  match k:
-    case True{}:
+def place.zero(i: Sh.Exp, +k: Bool, +j: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, e: {Me.Exp.eval(i, 0, ws, ds) == Some{j} : Maybe<&2, U32>}, h: Yes(Place.free(k, i))) -> Yes(Wa.Touch.is_fine(T.Touch{k, 0, j}, Wa.Asks())):
+  match i:
+    case Sh.Exp.k{+c}:
+      %K.some.inj(U32, c, j, e) : Yes(Wa.Touch.is_fine(T.Touch{k, 0, _}, Wa.Asks()))
       h
-    case False{}:
-      h
+    case Sh.Exp.var{_}:
+      K.ff(Yes(Wa.Touch.is_fine(T.Touch{k, 0, j}, Wa.Asks())), h)
+    case Sh.Exp.at{_, _}:
+      K.ff(Yes(Wa.Touch.is_fine(T.Touch{k, 0, j}, Wa.Asks())), h)
+    case Sh.Exp.op{_, _, _}:
+      K.ff(Yes(Wa.Touch.is_fine(T.Touch{k, 0, j}, Wa.Asks())), h)
+    case Sh.Exp.ones{_}:
+      K.ff(Yes(Wa.Touch.is_fine(T.Touch{k, 0, j}, Wa.Asks())), h)
+    case Sh.Exp.pick{_, _, _}:
+      K.ff(Yes(Wa.Touch.is_fine(T.Touch{k, 0, j}, Wa.Asks())), h)
+    case Sh.Exp.lane{}:
+      K.ff(Yes(Wa.Touch.is_fine(T.Touch{k, 0, j}, Wa.Asks())), h)
 
-def place.free(e: Sh.Exp, +i: U32, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, g: {Me.Exp.eval(e, n, ws, ds) == Some{i} : Maybe<&2, U32>}, h: Yes(Place.free(e))) -> Yes(Bool.not(Wa.Words.has(Wa.Asks(), i))):
-  match e g h:
-    case Sh.Exp.k{+c} g h:
-      %K.some.inj(U32, c, i, g) : Yes(Bool.not(Wa.Words.has(Wa.Asks(), _)))
-      h
-    case Sh.Exp.var{_} _ h:
-      K.ff(Yes(Bool.not(Wa.Words.has(Wa.Asks(), i))), h)
-    case Sh.Exp.at{_, _} _ h:
-      K.ff(Yes(Bool.not(Wa.Words.has(Wa.Asks(), i))), h)
-    case Sh.Exp.op{_, _, _} _ h:
-      K.ff(Yes(Bool.not(Wa.Words.has(Wa.Asks(), i))), h)
-    case Sh.Exp.ones{_} _ h:
-      K.ff(Yes(Bool.not(Wa.Words.has(Wa.Asks(), i))), h)
-    case Sh.Exp.pick{_, _, _} _ h:
-      K.ff(Yes(Bool.not(Wa.Words.has(Wa.Asks(), i))), h)
-    case Sh.Exp.lane{} _ h:
-      K.ff(Yes(Bool.not(Wa.Words.has(Wa.Asks(), i))), h)
-
-def site.free(z: Bool, +k: Bool, +w: Word(Nu.n32()), +i: U32, +e: Sh.Exp, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, +z0: {Sr.Zero(Nu.n32(), w) == z : Bool}, g: {Me.Exp.eval(e, n, ws, ds) == Some{i} : Maybe<&2, U32>}, h: Yes(Bool.not(U32.is_eq(U32{w}, 0)) || Place.free(e))) -> Yes(Wa.Touch.is_fine(T.Touch{k, U32{w}, i}, Wa.Asks())):
+def place.free(z: Bool, +i: Sh.Exp, +k: Bool, +w: Word(Nu.n32()), +j: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, +o: {Sr.Zero(Nu.n32(), w) == z : Bool}, +e: {Me.Exp.eval(i, 0, ws, ds) == Some{j} : Maybe<&2, U32>}, +h: Yes(Bool.not(U32.is_eq(U32{w}, 0)) || Place.free(k, i))) ->
+  Yes(Wa.Touch.is_fine(T.Touch{k, U32{w}, j}, Wa.Asks())):
   match z:
     case True{}:
-      +o = Sr.zero.is(Nu.n32(), w, z0)
-      %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), o) : Yes(Wa.Touch.is_fine(T.Touch{k, U32{_}, i}, Wa.Asks()))
-      zero.free(k, i, place.free(e, i, n, ws, ds, g, (%o : Yes(Bool.not(U32.is_eq(U32{_}, 0)) || Place.free(e)); h)))
+      +q = Sr.zero.is(Nu.n32(), w, o)
+      %Equal.sym(Word(Nu.n32()), w, Word.zero(Nu.n32()), q) : Yes(Wa.Touch.is_fine(T.Touch{k, U32{_}, j}, Wa.Asks()))
+      place.zero(i, k, j, ws, ds, e, (%q : Yes(Bool.not(U32.is_eq(U32{_}, 0)) || Place.free(k, i)); h))
     case False{}:
-      other(k, w, i, Wa.Asks(), z0)
+      other(k, w, j, Wa.Asks(), o)
 
-def sites.free.one(ss: To.Sites(), +t: T.Touch, +n: U32, +ws: List<&2, U32>, +ds: Mm.Buffers, +o: Yes(Sites.free(ss)), h: To.One.of(ss, t, n, ws, ds)) -> Yes(Wa.Touch.is_fine(t, Wa.Asks())):
+def sites.one(ss: To.Sites(), +t: T.Touch, +ws: List<&2, U32>, +ds: Mm.Buffers, h: To.One.of(ss, t, 0, ws, ds), q: Yes(Sites.free(ss))) -> Yes(Wa.Touch.is_fine(t, Wa.Asks())):
   match ss t h:
-    case Nil{} T.Touch{+k, +b, +i} z:
-      Empty.absurd(Yes(Wa.Touch.is_fine(T.Touch{k, b, i}, Wa.Asks())), z)
-    case Con{To.Site{+v, +c, +e}, +rest} T.Touch{+k, U32{+w}, +i} Inl{((_, eb), g)}:
-      site.free(Sr.Zero(Nu.n32(), w), k, w, i, e, n, ws, ds, {==}, g, (%Equal.sym(U32, U32{w}, c, eb) : Yes(Bool.not(U32.is_eq(_, 0)) || Place.free(e)); K.and.l(Bool.not(U32.is_eq(c, 0)) || Place.free(e), Sites.free(rest), o)))
-    case Con{To.Site{+v, +c, +e}, +rest} T.Touch{+k, +b, +i} Inr{z}:
-      sites.free.one(rest, T.Touch{k, b, i}, n, ws, ds, K.and.r(Bool.not(U32.is_eq(c, 0)) || Place.free(e), Sites.free(rest), o), z)
+    case Nil{} +t0 h0:
+      Empty.absurd(Yes(Wa.Touch.is_fine(t0, Wa.Asks())), h0)
+    case Con{To.Site{+v, +c, +e}, +rest} T.Touch{+k, U32{+w}, +j} Inl{((ev, eb), ej)}:
+      place.free(Sr.Zero(Nu.n32(), w), e, k, w, j, ws, ds, {==}, ej, (%Equal.sym(U32, U32{w}, c, eb) : Yes(Bool.not(U32.is_eq(_, 0)) || Place.free(k, e)); %Equal.sym(Bool, k, v, ev) : Yes(Bool.not(U32.is_eq(c, 0)) || Place.free(_, e));
+        K.and.l(Bool.not(U32.is_eq(c, 0)) || Place.free(v, e), Sites.free(rest), q)))
+    case Con{To.Site{+v, +c, +e}, +rest} +t0 Inr{h0}:
+      sites.one(rest, t0, ws, ds, h0, K.and.r(Bool.not(U32.is_eq(c, 0)) || Place.free(v, e), Sites.free(rest), q))
 
-def sites.free(ts: T.Touches(), +ss: To.Sites(), +n: U32, +vs: List<&2, U32>, +o: Yes(Sites.free(ss)), h: To.All.reached(ts, ss, Nil{}, n, vs)) -> Yes(Free(ts)):
+def sites.all(ts: T.Touches(), +ss: To.Sites(), +fs: List<&2, U32>, +vs: List<&2, U32>, h: To.All.reached(ts, ss, fs, 0, vs), +q: Yes(Sites.free(ss))) -> Yes(Free(ts)):
   match ts h:
     case Nil{} _:
       {==}
-    case Con{+t, +rest} Tuple{(+ws, (+ds, (_, a))), r}:
-      K.and.i(Wa.Touch.is_fine(t, Wa.Asks()), Free(rest), sites.free.one(ss, t, n, ws, ds, o, a), sites.free(rest, ss, n, vs, o, r))
+    case Con{+t, +rest} Tuple{(+ws, (+ds, (_, h0))), more}:
+      K.and.i(Wa.Touch.is_fine(t, Wa.Asks()), Free(rest), sites.one(ss, t, ws, ds, h0, q), sites.all(rest, ss, fs, vs, more, q))
 
+# the code before and after the turns
 def outside(+c: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +q: Yes(Sites.free(To.Code.sites(c, Nil{}))), +l: Yes(To.Code.leaves(c, Nil{}))) -> Yes(Free(T.Code.touches(c, 0, 0, 0, vs, m))):
-  sites.free(T.Code.touches(c, 0, 0, 0, vs, m), To.Code.sites(c, Nil{}), 0, vs, q, To.code(c, Nil{}, 0, 0, 0, Nil{}, vs, vs, m, l, Unit{}))
+  sites.all(T.Code.touches(c, 0, 0, 0, vs, m), To.Code.sites(c, Nil{}), Nil{}, vs, To.code(c, Nil{}, 0, 0, 0, Nil{}, vs, vs, m, l, Unit{}), q)
 
 # LEMMA. k: the turns that the dispatch has at most, not more than the b of the model. us and m1: the machine when it has read its state. vs and m2: after the last turn
 def dispatch(+k: Nat, +m: Mm.Buffers, +us: List<&2, U32>, +m1: Mm.Buffers, +vs: List<&2, U32>, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +le: L.Le(k, b), +start: Gt.Runs(Wa.Begin.code(), 0, 0, Wa.Zeros(), m, us, m1),

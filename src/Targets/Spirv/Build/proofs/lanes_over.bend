@@ -1,7 +1,7 @@
 # How a dispatch of all lanes ends
 # ================================
 #
-# N.State of lanes_now.bend also holds after the last call (Ss.Call.done) of the program, until the host answers a question that is not for pages (N.Status.now). Then the state is Boots (`last` of lanes_boots_last.bend). So a
+# N.State of lanes_now.bend also holds after the last call (Ss.Call.done) of the program, until the host answers a question that is not for pages (N.Status.now). Then the state is Boots (Done.law of lanes_x2_laws.bend). So a
 # dispatch leaves N.State, with nothing to answer but pages, or the turn is over.
 
 import Base
@@ -19,9 +19,9 @@ import ./lanes_now.bend as N
 def Over(+v: Fl.Val) -> S.All:
   N.Alone(Ss.Call.done{v}, None{})
 
-# the turn is over: these are the premises of Done.law of lanes_boots.bend
+# the turn is over, and the program is loaded
 def Last(+t: N.Turn, +bs: Mm.Buffers) -> Type:
-  Sigma<Fl.Val, v => N.Means(t, Over(v)) & N.Works.now(t, Over(v), Mm.Buffers.settle(bs))>
+  Sigma<Fl.Val, v => N.Means(t, Over(v)) & Gc.And(N.Works.now(t, Over(v), Mm.Buffers.settle(bs)), N.Loaded(t, Mm.Buffers.settle(bs)))>
 
 # the program asks for nothing, or for pages, or the run ends for want of memory, or as the turn gets stuck
 def Ends(+t: N.Turn, +bs: Mm.Buffers) -> Type:
@@ -47,10 +47,10 @@ def stops.not(+two: Nat, +a: S.All, +bs: Mm.Buffers, mode: S.Link.is(bs, two, G.
     case Tuple{_, Tuple{+x, Tuple{d, e}}}:
       mode.not(x, Equal.trans(Maybe<&2, U32>, Some{G.Mode.stop()}, S.Link(bs, two, G.At.mode()), Some{x}, Equal.sym(Maybe<&2, U32>, S.Link(bs, two, G.At.mode()), Some{G.Mode.stop()}, mode), d), e)
 
-def ends.last(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +u: Mm.Buffers, +a: S.All, means: N.Means(N.Turn{g, q, s, r, e, w}, a), +x: N.Lasts(N.Prog.two(g), a, Mm.Buffers.settle(u)), h: N.Between.lanes(N.Turn{g, q, s, r, e, w}, a, Mm.Buffers.settle(u))) -> Last(N.Turn{g, q, s, r, e, w}, u):
+def ends.last(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +u: Mm.Buffers, +a: S.All, means: N.Means(N.Turn{g, q, s, r, e, w}, a), +x: N.Lasts(N.Prog.two(g), a, Mm.Buffers.settle(u)), l: N.Loaded(N.Turn{g, q, s, r, e, w}, Mm.Buffers.settle(u)), h: N.Between.lanes(N.Turn{g, q, s, r, e, w}, a, Mm.Buffers.settle(u))) -> Last(N.Turn{g, q, s, r, e, w}, u):
   match x h:
     case Tuple{Tuple{+v, +e0}, _} Inl{h}:
-      (v, ((%e0 : N.Means(N.Turn{g, q, s, r, e, w}, _); means), (%e0 : N.Works.now(N.Turn{g, q, s, r, e, w}, _, Mm.Buffers.settle(u)); h)))
+      (v, ((%e0 : N.Means(N.Turn{g, q, s, r, e, w}, _); means), ((%e0 : N.Works.now(N.Turn{g, q, s, r, e, w}, _, Mm.Buffers.settle(u)); h), l)))
     case Tuple{+y0, +y1} Inr{Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{mode, _}}}}}, _}}:
       Empty.absurd(Last(N.Turn{g, q, s, r, e, w}, u), stops.not(N.Prog.two(g), a, Mm.Buffers.settle(u), mode, (y0, y1)))
 
@@ -59,7 +59,7 @@ def ends.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +u: 
     case Inl{+c}:
       Inl{((a, (means, (h, (l, Inl{c})))), c)}
     case Inr{+c}:
-      Inr{ends.last(g, q, s, r, e, w, u, a, means, c, h)}
+      Inr{ends.last(g, q, s, r, e, w, u, a, means, c, l, h)}
 
 # LEMMA: so a dispatch that leaves the state ends so
 def ends(t: N.Turn, +u: Mm.Buffers, h: N.State(t, u)) -> Ends(t, u):

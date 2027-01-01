@@ -51,13 +51,7 @@ def let(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +e: Nt.Exp,
 def ret(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, g: Exp.is(own9, h, e, ls, w), k: p(Nt.Res.ret{w, SsQ.Here.state(own9, h)})) -> p(Run(own9, x, n, Nt.Ins.ret{e}, ls, h)):
   Me9.res.same(p, Run(own9, x, n, Nt.Ins.ret{e}, ls, h), Nt.Res.ret{w, SsQ.Here.state(own9, h)}, Sr0.run.ret(own9, n, e, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x), w, g), k)
 
-def go(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, g: {Gv9.State.exps(own9, SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, k: p(SsQ0.Helper.run(own9, x, n, u, ws, h))) -> p(Run(own9, x, 1n+n, Rt.Go(u, es), ls, h)):
-  Me9.res.same(p, Run(own9, x, 1n+n, Rt.Go(u, es), ls, h), SsQ0.Helper.run(own9, x, n, u, ws, h), Sr0.run.jump(own9, n, Nt.Fn.rt{u}, es, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x), ws, g), k)
-
-def fun(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +u: Nat, +m: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Rt.Def(u, m, c)} : Maybe<&2, Nt.Fun>}, len: Ss.T(Nat.is_eq(m, List.length(&2, Nt.Wd, ws))), k: p(Run(own9, x, n, c, ws, h))) -> p(SsQ0.Helper.run(own9, x, n, u, ws, h)):
-  Me9.res.same(p, SsQ0.Helper.run(own9, x, n, u, ws, h), Run(own9, x, n, c, ws, h), Rk0.fn.run(own9, n, Nt.Fn.rt{u}, m, c, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), found, len), k)
-
-# go and fun for a function without a mark; they do not hold for one with a mark
+# for a function without a mark
 def free.go(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, g: {Gv9.State.exps(own9, SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, k: p(SsQ0.Helper.run(own9, x, n, u, ws, h)), no: {Ck.Is.bulk(Nt.Fn.rt{u}) == False{} : Bool}) -> p(Run(own9, x, 1n+n, Rt.Go(u, es), ls, h)):
   Me9.res.same(p, Run(own9, x, 1n+n, Rt.Go(u, es), ls, h), SsQ0.Helper.run(own9, x, n, u, ws, h), Equal.trans(Nt.Res, Run(own9, x, 1n+n, Rt.Go(u, es), ls, h), Gc0.Fn.at(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Sr0.run.jump(own9, n, Nt.Fn.rt{u}, es, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x), ws, g), Equal.sym(Nt.Res, Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Gc0.Fn.at(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Rk0.free.at(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), no))), k)
 

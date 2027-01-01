@@ -154,6 +154,16 @@ def flags(js: Re.Nats(), +ids: Re.Nats(), +g: N.Prog, +l: Nat, +id: Nat, +i: U32
     case Con{+j, +rest} Tuple{+a, s} Tuple{+hm, m} Tuple{+hn, n} Tuple{+b, h}:
       (flags.one(Nat.is_eq(j, id), ids, g, l, id, i, ls, gone, cs, cs2, u, w, lefts, st, rl, wh, j, {==}, a, hm, hn, b), flags(rest, ids, g, l, id, i, ls, gone, cs, cs2, u, w, lefts, st, rl, wh, s, m, n, h))
 
+# the half 6 or 7 is no result
+def freshes(+ids: Re.Nats(), +id: Nat, +i: U32, +t: N.Turn, +o: Nat, +owns: Re.Nats(), +w: Mm.Buffers, h: Six(i)) -> Rr.Freshes(Rs(id, i), ids, t, o, owns, w):
+  match h:
+    case Inl{+e}:
+      %Equal.sym(U32, i, 6, e) : Rr.Freshes(Rs(id, _), ids, t, o, owns, w)
+      (Inr{Inl{({==}, {==})}}, Unit{})
+    case Inr{+e}:
+      %Equal.sym(U32, i, 7, e) : Rr.Freshes(Rs(id, _), ids, t, o, owns, w)
+      (Inr{Inl{({==}, {==})}}, Unit{})
+
 # What the values and the quiet records ask
 # -----------------------------------------
 

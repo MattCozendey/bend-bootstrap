@@ -108,7 +108,7 @@ def moved(+y: Rt.Layout, +m: Ca.Words(), +x: S.Space, +e: Mm.Buffers, +w: Mm.Buf
 
 def scanned(+e: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +two: Nat, s: Nx.Sees(two, w, v), +h: N.Scan.same(e, w, two)) -> N.Scan.same(e, v, two):
   match s:
-    case Tuple{_, Tuple{_, +d}}:
+    case Tuple{_, Tuple{_, Tuple{+d, _}}}:
       Se.words.trans(4n, e, w, v, 0, Nat.add(Sl.Slice.links(two), 96n), h, d)
 
 # e: the buffers of the walk, w: what the lane sees before the save. k: how many words the memory has
@@ -121,7 +121,7 @@ def goes(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z
       +count = {(Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (l44, (0, (l45, Inl{{==}}))))))))) : N.Entries.count(So.Out(two, vs, w), two, 0n, Nil{})}
       +lane = {moved(y, m, x, e, w, v, two, sees, Ss2.held(y, B.One(m, x), x, e, w, two, k, s1, f, rd)) : Se.Lane.held(0n, y, Nil{}, B.One(m, x), x, m, e, So.Out(two, vs, w), two)}
       +scan = {scanned(e, w, v, two, sees, Ss2.scan(two, e, w, f, rd)) : N.Scan.same(e, So.Out(two, vs, w), two)}
-      (j, (la, (x0, (z, (u, (e, (m, (Nil{}, (j, (hs, (a, (la, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{Ri.high(two, e, w, 0n, 0, {==}, {==}, rd, st)}, Inr{three(two, vs, e, w, sz, Ri.three(two, e, w, rd))}), Unit{})),
+      (j, (la, (x0, (z, (u, (e, (m, (Nil{}, (j, (hs, (a, (la, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{(Ri.high(two, e, w, 0n, 0, {==}, {==}, rd, st), Inl{Equal.trans(Mu(), Me.Read(So.Out(two, vs, w), 0, 0), Me.Read(w, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(w, 0, 0), Me.Read(So.Out(two, vs, w), 0, 0), low(two, vs, w, 0n, sz, {==}, {==})), st)})}, Inr{three(two, vs, e, w, sz, Ri.three(two, e, w, rd))}), Unit{})),
         (Nil{}, (Nil{}, (e, (Unit{}, ((hs, {==}), (Inl{{==}}, ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, ({==}, Np.spares(c)))}, (room, Unit{})))))))))))))))))))))))))))))
 
 # The task

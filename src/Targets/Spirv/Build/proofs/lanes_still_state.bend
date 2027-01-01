@@ -78,9 +78,9 @@ def Kept.word(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: Nat) -> 
 def Threes(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
   Gc.And(Kept.word(l, two, bs, cs, 5n), Gc.And(Kept.word(l, two, bs, cs, 4n), Kept.word(l, two, bs, cs, 3n)))
 
-# they stay, or no answer waits there
+# they stay, or no answer waits there. And what the end leaves of the status
 def Answer(+ix: Maybe<&2, N.Far>, +l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
-  Gc.Alt(Threes(l, two, bs, cs), T.Fresh(ix, l))
+  Gc.And(Gc.Alt(Threes(l, two, bs, cs), T.Fresh(ix, l)), T.Own(l, two, bs, cs))
 
 def three.other(+r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(False{}, r, two, v, u)) -> T.Reads(v, u):
   (Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 5), Me.Read(v, 0, 5), Q.same(False{}, r, two, v, u, 5n, Q.first.lt(two, 5n, {==}), {==}, m)), (Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 4), Me.Read(v, 0, 4), Q.same(False{}, r, two, v, u, 4n, Q.first.lt(two, 4n, {==}), {==}, m)),
@@ -106,22 +106,36 @@ def three.own(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffe
     case (a, (b, c)):
       (three.word(l, two, bs, cs, v, u, 5n, sm, {==}, vw, uw, a), (three.word(l, two, bs, cs, v, u, 4n, sm, {==}, vw, uw, b), (three.word(l, two, bs, cs, v, u, 3n, sm, {==}, vw, uw, c), Unit{})))
 
-def answer.own(+ix: Maybe<&2, N.Far>, +l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), +uw: S.View.of(cs, l, two, u), h: Answer(ix, l, two, bs, cs)) -> T.Answer(ix, l, v, u):
-  match h:
-    case Inl{a}:
-      Inl{three.own(l, two, bs, cs, v, u, sm, vw, uw, a)}
-    case Inr{a}:
-      Inr{a}
+def link.view(+two: Nat, +bs: Mm.Buffers, +v: Mm.Buffers, +x: U32, +sm: Sw.Small(two), +vw: S.View.of(bs, 0n, two, v), h: S.Link.is(bs, two, G.At.asks(), x)) -> S.Link.is(v, two, G.At.asks(), x):
+  Sw.slot.link(bs, 0n, two, v, 123n, x, Ln.fits(two, sm), {==}, vw, Sw.first.slot(bs, two, 123n, x, h))
 
-def answer.if(q: Bool, +ix: Maybe<&2, N.Far>, +l: Nat, +i: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +sm: Sw.Small(two), +e: {Nat.is_eq(i, l) == q : Bool}, +vw: S.View.of(bs, i, two, v), +uw: S.View.of(cs, i, two, u), +an: Answer(ix, l, two, bs, cs), +m: Q.Sim(q, r, two, v, u)) -> T.Answer(ix, i, v, u):
+def own.view(l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), +uw: S.View.of(cs, l, two, u), h: T.Own(l, two, bs, cs)) -> T.Own(l, two, v, u):
+  match l vw uw h:
+    case 1n+_ _ _ _:
+      Unit{}
+    case 0n +vw +uw Inl{e}:
+      Inl{Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, 0), Me.Read(u, 0, 0), three.word(0n, two, bs, cs, v, u, 0n, sm, {==}, vw, uw, e))}
+    case 0n +vw _ Inr{Inl{a}}:
+      Inr{Inl{Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, 0), Me.Read(bs, 0, 0), Some{4}, view.word(bs, 0n, two, v, 0n, sm, view.lt(two, 0n, sm, {==}), vw), a)}}
+    case 0n +vw _ Inr{Inr{a}}:
+      Inr{Inr{link.view(two, bs, v, 0, sm, vw, a)}}
+
+def answer.own(+ix: Maybe<&2, N.Far>, +l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), +uw: S.View.of(cs, l, two, u), h: Answer(ix, l, two, bs, cs)) -> T.Answer(ix, l, two, v, u):
+  match h:
+    case Tuple{Inl{a}, o}:
+      (Inl{three.own(l, two, bs, cs, v, u, sm, vw, uw, a)}, own.view(l, two, bs, cs, v, u, sm, vw, uw, o))
+    case Tuple{Inr{a}, o}:
+      (Inr{a}, own.view(l, two, bs, cs, v, u, sm, vw, uw, o))
+
+def answer.if(q: Bool, +ix: Maybe<&2, N.Far>, +l: Nat, +i: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +sm: Sw.Small(two), +e: {Nat.is_eq(i, l) == q : Bool}, +vw: S.View.of(bs, i, two, v), +uw: S.View.of(cs, i, two, u), +an: Answer(ix, l, two, bs, cs), +m: Q.Sim(q, r, two, v, u)) -> T.Answer(ix, i, two, v, u):
   match q:
     case True{}:
       answer.own(ix, i, two, bs, cs, v, u, sm, vw, uw, (%Equal.sym(Nat, i, l, K.eq.nat(i, l, e)) : Answer(ix, _, two, bs, cs); an))
     case False{}:
-      Inl{three.other(r, two, v, u, m)}
+      (Inl{three.other(r, two, v, u, m)}, T.own.same(i, two, v, u, Q.same(False{}, r, two, v, u, 0n, Q.first.lt(two, 0n, {==}), {==}, m)))
 
 # LEMMA. What the end of the lane l leaves of the answer of the lane i
-def answer(+ix: Maybe<&2, N.Far>, +l: Nat, +i: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +vw: S.View.of(bs, i, two, v), +uw: S.View.of(cs, i, two, u), +an: Answer(ix, l, two, bs, cs), +m: Q.Sim(Nat.is_eq(i, l), r, two, v, u), n: Ended(l, r, two, bs, cs)) -> T.Answer(ix, i, v, u):
+def answer(+ix: Maybe<&2, N.Far>, +l: Nat, +i: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +vw: S.View.of(bs, i, two, v), +uw: S.View.of(cs, i, two, u), +an: Answer(ix, l, two, bs, cs), +m: Q.Sim(Nat.is_eq(i, l), r, two, v, u), n: Ended(l, r, two, bs, cs)) -> T.Answer(ix, i, two, v, u):
   match n:
     case (+sm, _):
       answer.if(Nat.is_eq(i, l), ix, l, i, r, two, bs, cs, v, u, sm, {==}, vw, uw, an, m)
@@ -545,14 +559,36 @@ def lane.link(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +i
     case (+v, (+vw, a)):
       linked(Nat.is_eq(i, l), r, two, i, v, cs, q, x, hq, nl, a, seen(l, r, two, bs, cs, n, i, v, hi, vw))
 
+def echo.waits(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: U32, +o: Nat, +id: Nat, +i: U32, +x: U32, +n: Ended(l, r, two, bs, cs), h: N.Echo.waits(bs, two, e, o, id, i, x)) -> N.Echo.waits(cs, two, e, o, id, i, x):
+  match h:
+    case Tuple{+m, Tuple{a1, Tuple{+a2, Tuple{a3, Tuple{a4, a5}}}}}:
+      +hm = {K.le.lt(m, 64n, a2) : {Nat.is_lt(m, 64n) == True{} : Bool}}
+      (m, (a1, (a2, (lane.link(l, r, two, bs, cs, m, 47n, e, n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 47n), {==}), a3), (lane.link(l, r, two, bs, cs, m, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 104n), {==}), a4),
+        lane.link(l, r, two, bs, cs, m, 105n, x, n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 105n), {==}), a5))))))
+
 def word(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: U32, +o: Nat, +id: Nat, +i: U32, +x: U32, +n: Ended(l, r, two, bs, cs), h: N.Word.comes(bs, two, e, o, id, i, x)) -> N.Word.comes(cs, two, e, o, id, i, x):
   match h:
     case Inl{a}:
       Inl{L.note(bs, cs, id, i, x, memory(l, r, two, bs, cs, n), a)}
-    case Inr{Tuple{Tuple{+y, Tuple{b1, b2}}, Tuple{+m, Tuple{a1, Tuple{+a2, Tuple{a3, Tuple{a4, a5}}}}}}}:
-      +hm = {K.le.lt(m, 64n, a2) : {Nat.is_lt(m, 64n) == True{} : Bool}}
-      Inr{((y, (L.note(bs, cs, id, i, y, memory(l, r, two, bs, cs, n), b1), b2)), (m, (a1, (a2, (lane.link(l, r, two, bs, cs, m, 47n, e, n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 47n), {==}), a3), (lane.link(l, r, two, bs, cs, m, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 104n), {==}), a4),
-        lane.link(l, r, two, bs, cs, m, 105n, x, n, hm, {==}, Q.loose.no(Nat.is_eq(m, l), Q.Is.link(r, 105n), {==}), a5)))))))}
+    case Inr{Tuple{Tuple{+y, Tuple{b1, b2}}, a}}:
+      Inr{((y, (L.note(bs, cs, id, i, y, memory(l, r, two, bs, cs, n), b1), b2)), echo.waits(l, r, two, bs, cs, e, o, id, i, x, n, a))}
+
+# the words 2 and 3 of the offers
+def fresh.one(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +owns: Nats(), +bs: Mm.Buffers, +cs: Mm.Buffers, +id: Nat, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o), h: N.Fresh.one(N.Turn{g, q, s, Me.Bit(r), e, w}, o, owns, bs, id)) -> N.Fresh.one(N.Turn{g, q, s, Me.Bit(r), e, w}, o, owns, cs, id):
+  match h:
+    case Inl{Tuple{a, b}}:
+      Inl{(L.note(bs, cs, id, 2, 0, memory(l, r, N.Prog.two(g), bs, cs, n), a), L.note(bs, cs, id, 3, 0, memory(l, r, N.Prog.two(g), bs, cs, n), b))}
+    case Inr{Inl{Tuple{a, b}}}:
+      Inr{Inl{(a, taken(g, q, s, e, w, o, l, r, bs, cs, id, n, hw, ho, b))}}
+    case Inr{Inr{Tuple{+i, Tuple{+y, Tuple{a, b}}}}}:
+      Inr{Inr{(i, (y, (a, echo.waits(l, r, N.Prog.two(g), bs, cs, e, 0n, id, i, y, n, b))))}}
+
+def fresh(ids: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +owns: Nats(), +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Ended(l, r, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o), h: N.Fresh.now(ids, N.Turn{g, q, s, Me.Bit(r), e, w}, o, owns, bs)) -> N.Fresh.now(ids, N.Turn{g, q, s, Me.Bit(r), e, w}, o, owns, cs):
+  match ids h:
+    case Nil{} _:
+      Unit{}
+    case Con{+id, +rest} Tuple{a, more}:
+      (fresh.one(g, q, s, e, w, o, l, r, owns, bs, cs, id, n, hw, ho, a), fresh(rest, g, q, s, e, w, o, l, r, owns, bs, cs, n, hw, ho, more))
 
 def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, x: S.Said, +n: Ended(l, r, N.Prog.two(g), bs, cs), h: N.Said.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, bs, x)) -> N.Said.now(N.Turn{g, q, s, Me.Bit(r), e, w}, o, ks, cs, x):
   match ks x h:
@@ -595,7 +631,7 @@ def goes.lane(+ix: Maybe<&2, N.Far>, +g: N.Prog, +e: U32, +said: Nats(), +ks: S.
     case (_, (_, (+p, (+a, _)))):
       low(N.Cells.lanes(ks), l, p, ord, a)
 
-def goes.view(+ix: Maybe<&2, N.Far>, +g: N.Prog, +e: U32, +said: Nats(), +ks: S.Cells, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), an: T.Answer(ix, i, v, u), h: At.goes(ix, g, e, said, ks, i, own, c, es, v)) -> At.goes(ix, g, e, said, ks, i, own, c, es, u):
+def goes.view(+ix: Maybe<&2, N.Far>, +g: N.Prog, +e: U32, +said: Nats(), +ks: S.Cells, +i: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +m: Q.Sim(b, r, N.Prog.two(g), v, u), an: T.Answer(ix, i, N.Prog.two(g), v, u), h: At.goes(ix, g, e, said, ks, i, own, c, es, v)) -> At.goes(ix, g, e, said, ks, i, own, c, es, u):
   match h:
     case Tuple{a1, Tuple{Tuple{a2, Tuple{a3, a4}}, Tuple{+p, Tuple{a5, Inl{a6}}}}}:
       (Q.link(b, r, N.Prog.two(g), v, u, 47n, e, m, {==}, {==}, a1), ((Q.link(b, r, N.Prog.two(g), v, u, 17n, S.Doing(i, own), m, {==}, {==}, a2), (L.place(own, b, r, N.Prog.two(g), v, u, m, a3), L.ready(b, r, N.Prog.two(g), v, u, own, es, said, m, a4))), (p, (a5, Inl{T.goes(g, ix, i, own, c, es, ks, p, b, r, v, u, m, an, a6)}))))
@@ -719,11 +755,11 @@ def real(+y: Rt.Layout, ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: L.Mem
 def others(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +e: U32, +w: Nat, +o: Nat, +l: Nat, +r: Bool, +a: S.All, +us: Tasks(), +ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +n: Ended(l, r, N.Prog.two(g), bs, cs), +an: Answer(ix, l, N.Prog.two(g), bs, cs), +hw: Gc.Le(w, 64n), +ho: Gc.Le(1n+l, o),
   h: N.Others.now.far(ix, N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, bs, p, k, c)) -> N.Others.now.far(ix, N.Turn{g, q, s, Me.Bit(r), e, w}, o, a, us, ks, cs, p, k, c):
   match h:
-    case (((a1, (a2, a0)), ((a3, +w3), a4)), (a5, (a6, (((a7, nt), (a8, a9)), (b1, b2))))):
+    case (((a1, (a2, a0)), ((a3, +w3), a4)), (a5, (a6, (((a7, nt), (a8, (a9, af))), (b1, b2))))):
       +two = {N.Prog.two(g) : Nat}
       +x = memory(l, r, two, bs, cs, n)
       +vs = {S.Said.ids(N.All.said(a)) : Nats()}
       +ts = {N.All.tasks(a) : Tasks()}
       (((a1, (real(N.Prog.layout(g), ks, bs, cs, x, a2), Se.cells.same(N.Prog.nums(g), N.Prog.marks(g), bs, cs, ks, L.back(bs, cs, 1, x), a0))), ((a3, w3), a4)), (tasks(us, ix, g, q, s, e, w, o, l, r, vs, ks, bs, cs, n, an, hw, w3, a5), (saids(N.All.said(a), g, q, s, e, w, o, l, r, ks, bs, cs, n, a6),
-        (((L.quiets(S.Tasks.wants(ts), vs, bs, cs, x, a7), nt), (opens(N.Tasks.open(ts), g, q, s, e, w, o, l, r, List.append(&2, Nat, S.Tasks.owns(ts), vs), bs, cs, n, hw, ho, a8), L.flags(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), N.Tasks.lefts(ts), bs, cs, x, a9))),
+        (((L.quiets(S.Tasks.wants(ts), vs, bs, cs, x, a7), nt), (opens(N.Tasks.open(ts), g, q, s, e, w, o, l, r, List.append(&2, Nat, S.Tasks.owns(ts), vs), bs, cs, n, hw, ho, a8), (L.flags(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), N.Tasks.lefts(ts), bs, cs, x, a9), fresh(List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), g, q, s, e, w, o, l, r, S.Tasks.owns(ts), bs, cs, n, hw, ho, af)))),
           (echo(g, q, s, e, w, o, l, r, Nat.is_eq(0n, l), bs, cs, bs, cs, N.Cells.notes(ks), ts, vs, n, hw, ho, first(l, r, two, bs, cs, n), b1), lanes(63n, g, q, s, e, w, o, l, r, bs, cs, ts, vs, ks, p, k, c, n, hw, ho, {==}, b2))))))

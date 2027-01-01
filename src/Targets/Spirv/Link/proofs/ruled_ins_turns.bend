@@ -116,6 +116,6 @@ def follows.of(+nr: Ck.Rule, +nf: Nat, +ev: I.Env, +hx: {I.Env.xs(ev) == Nil{} :
   (oks, (ho, +a => t => ends(nr, a, ev, vs, v, b, ts, gs, hx, go(a)(t))))
 
 def follows(+nr: Ck.Rule, +nf: Nat, +ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +c: Nt.Ins, +st: I.St, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(),
-  +pe: I.Env.pe(ev, v), +e: {Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, h: H.Comes(f, us, ev, H.Low(), st, v, gs, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)))) ->
+  +pe: I.Env.pe(ev, v), +e: {Wkq.Code(nr, f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, h: H.Comes(f, us, ev, H.Low(), st, v, gs, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)))) ->
   Sigma<&2, &1, List<&2, Bool>, oks => Ce.P2T(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), gs, oks), @+a: Wk.Aim -> Wkq.To(nr, a, Hq.HopRun(nr, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ends(nr, a, vs, v, b, ts, gs, ev))>:
   follows.of(nr, nf, ev, hx, us, c, st, vs, v, b, ts, gs, Wkq.walk(nr, nf, ev, hm)(f)(us)(c)(st)(Own.Begin(ev, vs, v, b, ts, gs))(pe)(e)(h))

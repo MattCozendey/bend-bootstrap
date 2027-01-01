@@ -128,8 +128,8 @@ def has(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: N
 # The step of the cells
 # ---------------------
 
-def Moves(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Re.Recs.now(rs, cs, u, w), Gc.And(Al.Recs.right(rs, l, a, u), Re.Memory.fits(u)))
+def Moves(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +t: N.Turn) -> Data:
+  Gc.And(Re.Recs.now(rs, cs, u, w), Gc.And(Al.Recs.right(rs, l, a, u, t, w), Re.Memory.fits(u)))
 
 def once.of(+g: N.Prog, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, h: Has(g, a, cs, u)) -> Gc.And(S.All.once(a), N.Noted(N.Numbers(a), N.Cells.notes(cs))):
   match h:
@@ -158,13 +158,13 @@ def now(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +id: Nat, +es:
       Qr.now(N.Prog.layout(g), cs, u, w, id, es, b, sz, re, wh, hb, a, n, mn)
 
 def moves(+g: N.Prog, +l: Nat, +zs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +p: S.Point, +es: Es(), +ys: Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +b: U32, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +y: Mm.Buffers, +hb: Qn.Bank(b), +wh: M.Whole(u, 1), +kp: Sa.Keeps(Qz.Zones(g, l, cs, id, es, b, w), u, w),
-  +vy: S.View.of(w, l, N.Prog.two(g), y), +lf: Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), +h: Has(g, S.All{Qr.Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, cs, u)) -> Moves(g, l, Qr.Recs(id, es, b, w), S.All{Qr.Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, cs, u, w):
+  +vy: S.View.of(w, l, N.Prog.two(g), y), +lf: Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), +h: Has(g, S.All{Qr.Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, cs, u), +t: N.Turn, +fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, p, es, ys)), w, id)) -> Moves(g, l, Qr.Recs(id, es, b, w), S.All{Qr.Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, cs, u, w, t):
   +a = {S.All{Qr.Bef(zs, id, o, fs, l, p, es, ys), ss, ck} : S.All}
   +two = N.Prog.two(g)
   +ow = {Q.once.owns(a, Lo.fst(S.All.once(a), N.Noted(N.Numbers(a), N.Cells.notes(cs)), once.of(g, a, cs, u, h))) : Ls2.Once(Ls2.On(S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss)))}
   +sz = {Rr.size.keeps(Qz.Zones(g, l, cs, id, es, b, w), u, w, 1, kp, {==}) : {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}}
   (now(g, cs, u, w, id, es, b, sz, wh, hb, Qon.said(l, two, y, w, id, U32.add(2, J.Other(b)), 3, vy, Qon.last(Sw2.Calm(two), v, y, two, id, es, b, lf)), told(g, l, zs, id, o, fs, p, es, ys, ss, ck, cs, u, h)),
-    (Qr.right(zs, id, o, fs, l, p, es, ys, ss, ck, b, w, u, hb, ow, Qb.said.none(zs, id, o, fs, l, p, es, ys, S.Said.ids(ss), ow), quiet.of(g, a, cs, u, h)), Qon.fits(u, Nl.pages(u, wh))))
+    (Qr.right(zs, id, o, fs, l, p, es, ys, ss, ck, b, w, u, hb, ow, Qb.said.none(zs, id, o, fs, l, p, es, ys, S.Said.ids(ss), ow), quiet.of(g, a, cs, u, h), t, fo), Qon.fits(u, Nl.pages(u, wh))))
 
 # The state before, without the task of the lane, and the lane
 # ------------------------------------------------------------
@@ -174,7 +174,7 @@ def Env(+g: N.Prog, +j: Nat, +r: U32, +wd: Nat, +w0: Nat, +u: Mm.Buffers) -> Dat
 
 # the cells and the other lanes behind the save
 def rested(off: Ro.Off.law(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +a: S.All, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +vu: Mm.Buffers, +cx: Ss.Call, +p: U32, +k: U32, +c: U32,
-  +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +of: Ap.Of(sl, 1n+j, s), +en: Ro2.Ends(1n+j, s, e), +vw: S.View.of(u, 1n+j, N.Prog.two(g), vu), +ec: S.Link.is(vu, N.Prog.two(g), G.At.echo(), 0), +sz: {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}, mv: Moves(g, 1n+j, rs, a, S.Cells{m, shown, notes, sl}, u, w),
+  +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +of: Ap.Of(sl, 1n+j, s), +en: Ro2.Ends(1n+j, s, e), +vw: S.View.of(u, 1n+j, N.Prog.two(g), vu), +ec: S.Link.is(vu, N.Prog.two(g), G.At.echo(), 0), +sz: {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}, mv: Moves(g, 1n+j, rs, a, S.Cells{m, shown, notes, sl}, u, w, N.Turn{g, q, s0, r, e0, wd}),
   +ha: Has(g, a, S.Cells{m, shown, notes, sl}, u), +st: Re.Step(g, 1n+j, rs, Qz.Links(), Nil{}, S.Cells{m, shown, notes, sl}, Ro2.Now(rs, S.Cells{m, shown, notes, sl}, 1n+j, s, e, nx), u, w), +bf: Fs.But.off(Some{i}, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, a, S.Cells{m, shown, notes, sl}, u, p, k, c)) ->
     Fs.But.off(Some{i}, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, a, Ro2.Now(rs, S.Cells{m, shown, notes, sl}, 1n+j, s, e, nx), w, p, k, c):
   match mv:
@@ -191,7 +191,7 @@ def rested(off: Ro.Off.law(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +
         (Some{cx}, Rs.grows.lane(1n+j, g, q, rs, m, shown, notes, sl, s, e, nx, Some{cx}, of, en, (cx, {==}))))(Inl{{==}})(Inl{{==}})(oc)(bf)
 
 def stepped(+g: N.Prog, +j: Nat, +a: S.All, +ps: Wi.Ps(), +id: Nat, +es: Es(), +b: U32, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +hl: Gc.Le(2n+j, 64n), +ro: Re.Room(N.Prog.two(g)), +ws: Gc.Le(S.Watch.words(), Rl.Layout.start(N.Prog.layout(g))), +of: Ap.Of(sl, 1n+j, s), +en: Ro2.Ends(1n+j, s, e), +ho: Ro2.Holds(u, e),
-  +ri: Qc.Right(1n+j, ps, sl), +co: Ro2.Counts(N.Prog.nums(g), u, s), +kp: Sa.Keeps(Qz.Zones(g, 1n+j, S.Cells{m, shown, notes, sl}, id, es, b, w), u, w), +kb: Sa.Keeps(Qz.Plus(g, 1n+j, Qo.Bare(m, shown, notes), id, es, b, w, ps), u, w), mv: Moves(g, 1n+j, Qr.Recs(id, es, b, w), a, S.Cells{m, shown, notes, sl}, u, w), ha: Has(g, a, S.Cells{m, shown, notes, sl}, u)) -> Qu.Laid(g, 1n+j, Qr.Recs(id, es, b, w), m, shown, notes, sl, s, e, nx, u, w):
+  +ri: Qc.Right(1n+j, ps, sl), +co: Ro2.Counts(N.Prog.nums(g), u, s), +kp: Sa.Keeps(Qz.Zones(g, 1n+j, S.Cells{m, shown, notes, sl}, id, es, b, w), u, w), +kb: Sa.Keeps(Qz.Plus(g, 1n+j, Qo.Bare(m, shown, notes), id, es, b, w, ps), u, w), +t: N.Turn, mv: Moves(g, 1n+j, Qr.Recs(id, es, b, w), a, S.Cells{m, shown, notes, sl}, u, w, t), ha: Has(g, a, S.Cells{m, shown, notes, sl}, u)) -> Qu.Laid(g, 1n+j, Qr.Recs(id, es, b, w), m, shown, notes, sl, s, e, nx, u, w):
   match mv ha:
     case Tuple{+rn, Tuple{_, +mf}} Tuple{Tuple{+h, +re}, Tuple{Tuple{+od, +fw}, _}}:
       +cw = {Qc.counts(g, 1n+j, id, es, b, m, shown, notes, sl, s, w, ps, u, w, ws, of, h, Hd.parts(g, m, shown, notes, sl, u, h, re), rn, kb, ri, co) : Ro2.Counts(N.Prog.nums(g), w, s)}
@@ -220,8 +220,9 @@ def join(off: Ro.Off.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0
       +rs = {Qr.Recs(id, es, b, w) : Re.Recs()}
       +vy = {Qon.view(l, two, us, v, ds, xv, y, w, tu) : S.View.of(w, l, two, y)}
       +hb = {Qb.bank(r, hr) : Qn.Bank(b)}
-      +mv = {moves(g, l, zs, id, o, fs, pt, es, ys, ss, ck, cs, b, u, w, v, y, hb, wh, kp, vy, lf, ha) : Moves(g, l, rs, a, cs, u, w)}
-      +lt = {stepped(g, j, a, ps, id, es, b, m, shown, notes, sl, s, e, nx, u, w, hl, ro, ws, of, en, Qon.holds(vu, u, e, Qon.size.view(l, two, vu, u, vw), ho), ri, Qu.counts.seen(g, l, s, e, nx, vu, u, vw, had), kp, kb, mv, ha) : Qu.Laid(g, l, rs, m, shown, notes, sl, s, e, nx, u, w)}
+      +t0 = {N.Turn{g, q, s0, r, e0, wd} : N.Turn}
+      +mv = {moves(g, l, zs, id, o, fs, pt, es, ys, ss, ck, cs, b, u, w, v, y, hb, wh, kp, vy, lf, ha, t0, Qon.still(g, q, s0, r, e0, wd, l, S.Tasks.owns(Qr.Bef(zs, id, o, fs, l, pt, es, ys)), cs, id, es, b, u, w, vu, v, y, hb, hl, ro, vw, ep, kp, vy, lf)) : Moves(g, l, rs, a, cs, u, w, t0)}
+      +lt = {stepped(g, j, a, ps, id, es, b, m, shown, notes, sl, s, e, nx, u, w, hl, ro, ws, of, en, Qon.holds(vu, u, e, Qon.size.view(l, two, vu, u, vw), ho), ri, Qu.counts.seen(g, l, s, e, nx, vu, u, vw, had), kp, kb, t0, mv, ha) : Qu.Laid(g, l, rs, m, shown, notes, sl, s, e, nx, u, w)}
       +lq = {Lo.fst(Qsl.Laid(g, l, rs, m, shown, notes, sl, s, u, w), Re.Step(g, l, rs, Qz.Links(), Nil{}, cs, Ro2.Now(rs, cs, l, s, e, nx), u, w), lt) : Qsl.Laid(g, l, rs, m, shown, notes, sl, s, u, w)}
       +st = {Lo.snd(Qsl.Laid(g, l, rs, m, shown, notes, sl, s, u, w), Re.Step(g, l, rs, Qz.Links(), Nil{}, cs, Ro2.Now(rs, cs, l, s, e, nx), u, w), lt) : Re.Step(g, l, rs, Qz.Links(), Nil{}, cs, Ro2.Now(rs, cs, l, s, e, nx), u, w)}
       +sz = {Rr.size.keeps(Qz.Zones(g, l, cs, id, es, b, w), u, w, 1, kp, {==}) : {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}}

@@ -38,6 +38,7 @@ import ./lanes_rest_cells_told.bend as Td
 import ./lanes_rest_all.bend as Al
 import ./lanes_rest_join.bend as Rj
 import ./lanes_flag.bend as Fw
+import ./lanes_rest_fresh.bend as Rf
 import ./lanes_flag_deal.bend as Fd
 import ./lanes_flag_tasks.bend as Ft
 import ./lanes_flag_others.bend as Fo
@@ -52,16 +53,17 @@ def Right(+id: Nat, +i: U32, +l: Nat, +a: S.All) -> Data:
   Gc.And(Fw.Six(i), Gc.And(No(S.Nats.has(S.Tasks.wants(Re.Tasks.but(N.All.tasks(a), l)), id)), Gc.Alt(S.Yes(S.Nats.has(N.Tasks.lefts(N.All.tasks(a)), id)), No(S.Nats.has(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), id)))))
 
 def records(+g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +st: Re.Step(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls), +over: Re.Echo.over(g, l, ls, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), rr: Right(id0, i0, l, a), n1: Al.Ids.noted(a, cs), n2: Al.Ids.noted(a, cs2), sa: N.Saids.now(N.All.said(a), N.Turn{g, q, s, r, e, wd}, 1n+l, cs, u),
-  h: Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(N.All.tasks(a)), S.Said.ids(N.All.said(a)), u), N.Noted(N.Numbers(a), N.Cells.notes(cs))), Gc.And(N.Opens.now(N.Tasks.open(N.All.tasks(a)), N.Turn{g, q, s, r, e, wd}, 1n+l, List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), S.Said.ids(N.All.said(a))), u), N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Tasks.lefts(N.All.tasks(a)), u)))) ->
+  h: Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(N.All.tasks(a)), S.Said.ids(N.All.said(a)), u), N.Noted(N.Numbers(a), N.Cells.notes(cs))), Gc.And(N.Opens.now(N.Tasks.open(N.All.tasks(a)), N.Turn{g, q, s, r, e, wd}, 1n+l, List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), S.Said.ids(N.All.said(a))), u), Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Tasks.lefts(N.All.tasks(a)), u), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Tasks.owns(N.All.tasks(a)), u))))) ->
   Gc.And(N.Saids.now(N.All.said(a), N.Turn{g, q, s, r, e, wd}, 1n+l, cs2, w), Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(N.All.tasks(a)), S.Said.ids(N.All.said(a)), w), N.Noted(N.Numbers(a), N.Cells.notes(cs2))), Gc.And(N.Opens.now(N.Tasks.open(N.All.tasks(a)), N.Turn{g, q, s, r, e, wd}, 1n+l, List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), S.Said.ids(N.All.said(a))), w),
-    N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Tasks.lefts(N.All.tasks(a)), w)))):
+    Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Tasks.lefts(N.All.tasks(a)), w), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Tasks.owns(N.All.tasks(a)), w))))):
   match rr n1 n2 h:
-    case Tuple{+h6, Tuple{_, +wh}} Tuple{a1, Tuple{a2, a3}} Tuple{+b1, Tuple{+b2, +b3}} Tuple{Tuple{h1, _}, Tuple{h2, h3}}:
+    case Tuple{+h6, Tuple{_, +wh}} Tuple{a1, Tuple{a2, +a3}} Tuple{+b1, Tuple{+b2, +b3}} Tuple{Tuple{h1, _}, Tuple{h2, Tuple{h3, hf}}}:
       +ts = N.All.tasks(a)
       +sd = S.Said.ids(N.All.said(a))
       +fl = List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts))
       (Sd.saids.law()(g)(q)(s)(r)(e)(wd)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(N.All.said(a))(1n+l)(K.le.refl(1n+l))(hr)(re)(a1)(b1)(Fw.values(sd, id0, i0, h6))(over)(sa), ((Fg.quiet.law()(g)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(S.Tasks.wants(ts))(sd)(re)(a2)(b2)(Fw.quiets(S.Tasks.wants(ts), id0, i0, h6))(h1), Rj.noted.all(S.Tasks.owns(ts), S.Tasks.wants(ts), sd, cs2, Rj.noted.left(S.Tasks.owns(ts), N.Tasks.open(ts), cs2, b3), b2, b1)), (Op.opens.law()(g)(q)(s)(r)(e)(wd)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(N.Tasks.open(ts))(List.append(&2, Nat, S.Tasks.owns(ts), sd))(1n+l)(K.le.refl(1n+l))(hw)(hr)(mb)(h2),
-        Fw.flags(fl, fl, g, l, id0, i0, ls, gone, cs, cs2, u, w, N.Tasks.lefts(ts), st, re, wh, Fg.subs.all(fl), a3, b3, h3))))
+        (Fw.flags(fl, fl, g, l, id0, i0, ls, gone, cs, cs2, u, w, N.Tasks.lefts(ts), st, re, wh, Fg.subs.all(fl), a3, b3, h3),
+          Rf.fresh.law()(g)(q)(s)(r)(e)(wd)(l)(Fw.Rs(id0, i0))(ls)(gone)(cs)(cs2)(u)(w)(st)(fl)(S.Tasks.owns(ts))(1n+l)(K.le.refl(1n+l))(hw)(hr)(mb)(re)(a3)(b3)(over)(Fw.freshes(fl, id0, i0, N.Turn{g, q, s, r, e, wd}, 1n+l, S.Tasks.owns(ts), w, h6))(hf)))))
 
 def lanes(+g: N.Prog, +l: Nat, +id0: Nat, +i0: U32, +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +m: U32, +p: U32, +k: U32, +c: U32, +st: Re.Step(g, l, Fw.Rs(id0, i0), ls, gone, cs, cs2, u, w), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls), +over: Re.Echo.over(g, l, ls, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), rr: Right(id0, i0, l, a), pi: N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs), cl: N.Class.now(u, N.Prog.two(g)),
   h: Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, u, p, k, c)) -> Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs2, w, p, k, c):

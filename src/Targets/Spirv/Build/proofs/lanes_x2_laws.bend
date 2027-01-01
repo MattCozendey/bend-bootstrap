@@ -7,7 +7,7 @@
 #   Works.host.law  codec         the host after such a dispatch
 #   Right.law       lanesmajor    M.Right at the start of each turn of a session. The other laws have the premise Legal and take it from there
 #   Boots.law       lanesorder    Turn.law of lanes_boots.bend, and what the next dispatch and the host need when the first call came in it
-#   Done.law        lanesorder    Done.law of lanes_boots.bend, with the number of steps as a function
+#   Done.law        lanesorder    after the last call the state is Boots, with the number of steps as a function
 #   Boots.host.law  lanesorder    Host.law of lanes_boots.bend, and that the buffers keep their sizes and the module
 
 import Base
@@ -68,9 +68,9 @@ def Module.law() -> Type:
   @+z: X.Fixed -> @+order: List<&2, Nat> -> @+ts: X.Rounds() -> @+gs: X.Grows() -> @+xs: X.Bs() -> @+qs: X.Bs() -> @+bs: Mm.Buffers -> X.Fixed.fine(z) -> S.Control.is(Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts))), 1, 1) ->
     X.Sized(z, Mm.Buffers.settle(On.Fresh(bs, Sv.Spirv.turn(ts)))) -> Started(z, order, ts, gs, xs, qs, bs)
 
-# the turn is at its last call, with the value v, and no other lane has work
+# the turn is at its last call, with the value v, and no other lane has work. The program is loaded, and the question for the host is one of those that a dispatch leaves
 def Over(+t: N.Turn, +u: Mm.Buffers) -> Type:
-  Sigma<Fl.Val, v => N.Means(t, N.Alone(Ss.Call.done{v}, None{})) & N.Works.now(t, N.Alone(Ss.Call.done{v}, None{}), u)>
+  Sigma<Fl.Val, v => N.Means(t, N.Alone(Ss.Call.done{v}, None{})) & Gc.And(N.Works.now(t, N.Alone(Ss.Call.done{v}, None{}), u), Gc.And(N.Loaded(t, u), N.Question.now(u, N.Turn.two(t))))>
 
 def Turn.s(t: N.Turn) -> Fl.Step:
   match t:
@@ -140,11 +140,22 @@ def Boots.host.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +k: Nat
 def Boots.host.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+k: Nat -> @+o: Br.Says -> @+xs: X.Bs() -> @+x: Maybe<&2, Nat> -> @+n: Nat -> @+bs: Mm.Buffers -> Boots.host.goes(z, s, r, e, w, k, o, xs, x, n, bs)
 
-# LAW, lanesorder: Br.Done.law with the number of steps X.Done.steps
+# as Legal, and the host still has the responses xs behind this turn. So a free driver has the memory for the next input
+def Turn.at(+z: X.Fixed, +s: Fl.Step, +xs: X.Bs()) -> Data:
+  Gc.And(X.Fixed.fine(z), Hp.Ex(Nat, t => Hp.Ex(Nat, n => Hp.Ex(X.Bs(), asked => Hp.Ex(F.Fn(), k => Hp.Ex(T.Bytes(), j =>
+    Gc.And(F.At(t, n, X.Fixed.blocks(z), None{}, X.Run.i(X.Fixed.run(z)), X.Run.rs(X.Fixed.run(z)), xs, asked, k, j), {s == X.Start(k, j) : Fl.Step})))))))
+
+# what the last dispatch of the turn leaves, as Left says it
+def Last(+z: X.Fixed, +t: N.Turn, +v: Fl.Val, +bs: Mm.Buffers) -> Data:
+  Gc.And(N.Works.now(t, N.Alone(Ss.Call.done{v}, None{}), bs), Gc.And(N.Loaded(t, bs), Gc.And(N.Question.now(bs, X.Fixed.two(z)), Kept(z, bs))))
+
+def Done.goes(+z: X.Fixed, +s: Fl.Step, +v: Fl.Val, +xs: X.Bs(), +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers) -> Type:
+  Turn.at(z, s, xs) -> N.Means(X.Turn.of(z, s, r, e, w), N.Alone(Ss.Call.done{v}, None{})) -> Last(z, X.Turn.of(z, s, r, e, w), v, Mm.Buffers.settle(bs)) ->
+    Br.Boots(False{}, X.Done.steps(X.Fixed.size(z), s, v, xs), X.Fixed.driver(z), Br.Says.gives{Fs.Val.turn(v)}, X.Turn.of(z, Br.Start.next(Fs.Val.turn(v), xs, s), r, e, w), xs, bs)
+
+# LAW, lanesorder: after the last call the state is Boots, with the number of steps X.Done.steps
 def Done.law() -> Type:
-  @+z: X.Fixed -> @+s: Fl.Step -> @+v: Fl.Val -> @+xs: X.Bs() -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+bs: Mm.Buffers -> Legal(z, s) -> N.Means(X.Turn.of(z, s, r, e, w), N.Alone(Ss.Call.done{v}, None{})) ->
-    N.Works.now(X.Turn.of(z, s, r, e, w), N.Alone(Ss.Call.done{v}, None{}), Mm.Buffers.settle(bs)) -> Br.Pages.most(Mm.Buffers.settle(bs), X.Fixed.most(z)) ->
-      Br.Boots(False{}, X.Done.steps(X.Fixed.size(z), s, v, xs), X.Fixed.driver(z), Br.Says.gives{Fs.Val.turn(v)}, X.Turn.of(z, Br.Start.next(Fs.Val.turn(v), xs, s), r, e, w), xs, bs)
+  @+z: X.Fixed -> @+s: Fl.Step -> @+v: Fl.Val -> @+xs: X.Bs() -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+bs: Mm.Buffers -> Done.goes(z, s, v, xs, r, e, w, bs)
 
 # Between two turns
 # -----------------

@@ -31,6 +31,7 @@ import ./lanes_next_call.bend as Nc
 import ./lanes_saves_on.bend as So
 import ./lanes_start_saved.bend as Ns
 import ./lanes_still_lane.bend as Sl2
+import ./lanes_still_task.bend as Tk
 import ./lanes_inside_same.bend as Sa
 import ./lanes_inside_ahead.bend as Ah
 
@@ -72,12 +73,12 @@ def first(n: Nat, +m: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: S.Words.both(Nat.a
     case 1n+p Tuple{_, r}:
       first(p, m, v, u, r)
 
-def status(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +v: Mm.Buffers, +sz: So.Sized(two, v), h: N.Status.now(w, v)) -> N.Status.now(w, So.Out(two, vs, v)):
-  match h:
-    case Inl{a}:
-      Inl{a}
-    case Inr{b}:
-      Inr{Se.words.trans(5n, w, v, So.Out(two, vs, v), 0, 0n, b, first(1n, 5n, v, So.Out(two, vs, v), six(two, vs, v, sz)))}
+# those of the slice after the save, as those before it
+def five(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +sz: So.Sized(two, v)) -> S.Words.both(5n, So.Out(two, vs, v), 0, 0n, v, 0, 0n):
+  (low(two, vs, v, 4n, sz, {==}, {==}), (low(two, vs, v, 3n, sz, {==}, {==}), (low(two, vs, v, 2n, sz, {==}, {==}), (low(two, vs, v, 1n, sz, {==}, {==}), (low(two, vs, v, 0n, sz, {==}, {==}), Unit{})))))
+
+def status(+l: Nat, +two: Nat, +vs: Vs(), +w: Mm.Buffers, +v: Mm.Buffers, +sz: So.Sized(two, v), h: N.Status.now(l, two, w, v)) -> N.Status.now(l, two, w, So.Out(two, vs, v)):
+  Tk.status.same(l, two, w, v, So.Out(two, vs, v), five(two, vs, v, sz), +x => a => Ns.on(two, vs, v, G.At.asks(), x, Ns.stays(two, vs, v, 123n, sz, {==}, Ns.six(123, {==}, {==}, {==}, {==}, {==}, {==})), a), h)
 
 def three(+w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: S.Words.both(3n, w, 0, 3n, v, 0, 3n), b: S.Words.both(6n, v, 0, 0n, u, 0, 0n)) -> S.Words.both(3n, w, 0, 3n, u, 0, 3n):
   match a b:
@@ -97,7 +98,7 @@ def held(+l: Nat, +y: Rt.Layout, +ks: Ah.Spots(), +cs: S.Cells, +s: S.Space, +m:
       Se.held.moved(l, y, ks, cs, s, m, t, v, u, two, e1, e2, e3, z => Se.words.trans(Nat.sub(Sl.Slice.links(two), 16n), t, v, u, 0, 16n, z, w), h)
 
 def scan(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, se: Nc.Sees(two, v, u), h: N.Scan.same(t, v, two)) -> N.Scan.same(t, u, two):
-  (_, (_, a)) = se
+  (_, (_, (a, _))) = se
   Se.words.trans(4n, t, v, u, 0, Nat.add(Sl.Slice.links(two), 96n), h, a)
 
 def back(+v: Mm.Buffers, +u: Mm.Buffers, +k: U32, e: Sc.Buffer.same(v, u, k)) -> Sc.Buffer.same(u, v, k):
@@ -133,12 +134,12 @@ def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} 0n Ah.At{+x, +u, +m, +ks, +hs, +xs, +ys} Ah.Now{+j, +z, +v, +t, +last} ei Tuple{Tuple{sn, ca}, Tuple{nf, hv}} Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{nk, Tuple{he, sc}}}} wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
-      (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, (ei, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
+      (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, (ei, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(0n, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
         ((held(0n, y, ks, cs, s, m, t, w, o, two, se, he), scan(two, t, w, o, se, sc)), wd)))))))))))))))))))))
     case N.Prog{+bs, +n, +y, +top, +two, +ms} 1n+(+q) Ah.At{+x, +u, +m, +ks, +hs, +xs, +ys} Ah.Now{+j, +z, +v, +t, +last} ei Tuple{Tuple{sn, ca}, Tuple{nf, hv}} Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{nk, Tuple{he, sc}}}} wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
-      (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
+      (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(1n+q, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
         ((held(1n+q, y, ks, cs, s, m, t, w, o, two, se, he), scan(two, t, w, o, se, sc)), wd))))))))))))))))))))
 
 # LEMMA. m: the lane is not in the mode of the many
@@ -158,7 +159,7 @@ def gathers(g: N.Prog, +i: N.Far, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cell
     case N.Prog{+bs, +n, +y, +top, +two, +ms} md b Tuple{st, Tuple{Tuple{mc, Tuple{s1, s2}}, Tuple{he, sc}}} wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
-      (({==}, {==}), (md, (x0, (x, (z, (u, (v, (m, (ks, (j, (k, (last, (ei, (b, (st, ((machine(z, two, ws, wm, more, w, sz, e, mc), (status(two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2))), (xs, (nf, ((held(0n, y, ks, cs, s, m, v, w, o, two, se, he), scan(two, v, w, o, se, sc)), wd)))))))))))))))))))
+      (({==}, {==}), (md, (x0, (x, (z, (u, (v, (m, (ks, (j, (k, (last, (ei, (b, (st, ((machine(z, two, ws, wm, more, w, sz, e, mc), (status(0n, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2))), (xs, (nf, ((held(0n, y, ks, cs, s, m, v, w, o, two, se, he), scan(two, v, w, o, se, sc)), wd)))))))))))))))))))
 
 # The task
 # --------
