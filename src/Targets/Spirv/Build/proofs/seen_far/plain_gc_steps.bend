@@ -73,11 +73,10 @@ def code.later(+own9: Gv9.Wide, +f: Nt.Fn, m: Maybe<&2, Nt.Ins>, +p: Nat, +k: Na
 def later(+own9: Gv9.Wide, +p: Nat, +k: Nat, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +w: Nt.Wd, +t: Nt.State, e: {Sp0.Fn.run(own9, k, f, ws, s, fs) == Nt.Res.ret{w, t} : Nt.Res}) -> Me0.Later(p, k, Sp0.Fn.run(own9, p, f, ws, s, fs), Nt.Res.ret{w, t}):
   code.later(own9, f, Nt.Fun.code(Nt.Fun.find(fs, f), Nv.Wds.length(ws)), p, k, ws, s, fs, w, t, e)
 
-def fun.code(+own9: Gv9.Wide, d: Nt.Fun, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, find: {Nt.Fun.find(fs, D.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>}, len: {Nat.is_eq(D.Fun.takes(d), Nv.Wds.length(ws)) == True{} : Bool}, no: {Ck.Is.bulk(D.Fun.name(d)) == False{} : Bool}) ->
+def fun.code(+own9: Gv9.Wide, d: Nt.Fun, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, find: {Nt.Fun.find(fs, D.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>}, len: {Nat.is_eq(D.Fun.takes(d), Nv.Wds.length(ws)) == True{} : Bool}) ->
   {Sp0.Fn.run(own9, q, D.Fun.name(d), ws, s, fs) == Gv9.Ins.run(own9, q, D.Fun.body(d), ws, s, fs) : Nt.Res}:
   match d:
     case Nt.Fun{+f, +n, +c}:
-      %Equal.sym(Bool, Ck.Marked(Gv9.rule(own9), f), False{}, At.unmarked(Gv9.rule(own9), f, no)) : {Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), Nv.Wds.length(ws)), +c => Ck.Call.if(_, Gv9.rule(own9), f, ws, s, Nt.Ins.run(q, c, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(Gv9.rule(own9), q, c, ws2, s0, fs))) == Gv9.Ins.run(own9, q, c, ws, s, fs) : Nt.Res}
       %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : {Nt.Res.code(Nt.Fun.code(_, Nv.Wds.length(ws)), c => Gv9.Ins.run(own9, q, c, ws, s, fs)) == Gv9.Ins.run(own9, q, c, ws, s, fs) : Nt.Res}
       %Equal.sym(Bool, Nat.is_eq(n, Nv.Wds.length(ws)), True{}, len) : {Nt.Res.code(Nt.Fun.code.if(_, c), c => Gv9.Ins.run(own9, q, c, ws, s, fs)) == Gv9.Ins.run(own9, q, c, ws, s, fs) : Nt.Res}
       {==}
