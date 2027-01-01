@@ -917,3 +917,10 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     Why  Next.law counts the turn that does this return, and a walk goes on only from the word 0. The end comes from the machine after its steps, and there a question of the program may still be open: then the answer of the
          host is one more step of the same way, and the end is behind it.
     Who gives it: Turns.law. Who uses it: the step to the next call (Ca.Next.law).
+
+ J38 N.Break.puts of src/Targets/Spirv/Build/proofs/lanes_now.bend, a break between two dispatches (proofs only; the program did not change): MORE IS SAID.
+    old  what the buffers say, and the arrays stay
+    new  the same, and the size of buffer 0 (control) is as before (Size.stays(v, w, 0))
+    Why  A lane is judged on a slice of control, the walk on the whole buffer. Were control longer after a break, a store behind the slice would go through on the walk and not in the lane.
+    Who gives it: the host (lanes_asks_walk, lanes_follow_answer, lanes_mark_wake, lanes_solo_serve), by its writes. `breaks` of lanes_rides.bend asks now that control has the size of a slice on both sides; its one user has it.
+    Who uses it: LEMMA since of lanes_since_size.bend, and with it the step to the next call.

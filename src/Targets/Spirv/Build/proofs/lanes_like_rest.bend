@@ -313,7 +313,7 @@ def even.no(host: Bool, +m: Mm.Buffers, +w: Mm.Buffers, e: {F.Asked(w) == False{
 # LEMMA. The model makes no step
 def rest(+host: Bool, +most: U32, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), u: N.Unread(waits, v, w), p: N.Break.puts(v, w, two), a: F.Answers(host, most, v, w), h: L.Sim(host, two, n, waits, Con{w, hs}, m, v)) ->
   L.Sim(host, two, n, waits, hs, m, w):
-  (p0, st) = p
+  (p0, sq) = p
   (+y, p1) = p0
   (w1, p2) = p1
   (_, p3) = p2
@@ -324,6 +324,7 @@ def rest(+host: Bool, +most: U32, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(),
   (_, p8) = p7
   (+g1, p9) = p8
   (+g2, b3) = p9
+  (st, _) = sq
   (ws, h1) = h
   (pe, h2) = h1
   (pg, _) = pe
