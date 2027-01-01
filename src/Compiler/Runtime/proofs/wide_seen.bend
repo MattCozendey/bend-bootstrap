@@ -123,6 +123,9 @@ def Mem.byte(+own9: Wide, m: Words(), pages: Nat, p: Nt.Place) -> Maybe<&2, Nt.W
 def Ins.run(+own9: Wide, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Ck.Ins.run(rule(own9), n, c, ls, s, fs)
 
+def Go(+own9: Wide, +p: Nat, +f: Nt.Fn, +b: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Ck.Call.run(rule(own9), f, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(rule(own9), p, b, ws2, s0, fs))
+
 def State.store(+own9: Wide, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
   Ck.State.store(rule(own9), s, a, w)
 

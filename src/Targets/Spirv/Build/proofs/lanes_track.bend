@@ -128,7 +128,7 @@ def From(+two: Nat, +vs: Vs(), +d: S.Cpu) -> Data:
 def Step(a: Act, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs()) -> Data:
   match a:
     case Act.turn{}:
-      Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Gc.And(From(two, vs, d), Gc.And(N.Turned(vs, v, ws, u), Gc.And(S.Vars.cpu(ws, d2), {gs == N.Turn.half(ws, u) : N.Halfs()})))))
+      Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Gc.And(From(two, vs, d), Gc.And(N.Turned(two, vs, v, ws, u), Gc.And(S.Vars.cpu(ws, d2), {gs == N.Turn.half(ws, u) : N.Halfs()})))))
     case Act.bulk{+d3, +w}:
       Gc.And(Gc.And({d2 == d3 : S.Cpu}, Gc.And({u == w : Mm.Buffers}, {gs == Nil{} : N.Halfs()})), Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Gc.And(From(two, vs, d), Gc.And(N.Bulk(two, vs, v, ws, u), S.Vars.cpu(ws, d2))))))
     case Act.host{+w}:
@@ -244,7 +244,7 @@ def same(as: Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Bu
 
 # the turn from the machine d is a jump that is sure (b), or not
 def Jumps(+b: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
-  Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(U32, x => Gc.And(From(two, vs, d), Gc.And(N.Turned(vs, v, ws, u), Gc.And(R.Is(N.Sure(), ws, u, x), {U32.is_ne(x, 0) == b : Bool})))))))
+  Hp.Ex(Vs(), vs => Hp.Ex(Vs(), ws => Hp.Ex(Mm.Buffers, u => Hp.Ex(U32, x => Gc.And(From(two, vs, d), Gc.And(N.Turned(two, vs, v, ws, u), Gc.And(R.Is(N.Sure(), ws, u, x), {U32.is_ne(x, 0) == b : Bool})))))))
 
 def jumps.of(-X: Type, +us: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +xs: Vs(), +w: Mm.Buffers, +x: U32, +y: U32, +a: R.Is(N.Sure(), ws, u, x), +b: R.Is(N.Sure(), xs, w, y), +p: {U32.is_ne(x, 0) == True{} : Bool}, +q: {U32.is_ne(y, 0) == False{} : Bool}, +run: {R.Run(Ma.Turn(), 0, 0, us, v) == Some{Me.St{xs, w}} : R.End()}, h: Ts.Same(More(), R.Run(Ma.Turn(), 0, 0, us, v), Me.St{ws, u})) -> X:
   match h:
@@ -390,7 +390,7 @@ def within(j: Nat, +a: Bool, +la: Bool, +g: N.Prog, +vs: Vs(), +d: S.Cpu, +v: Mm
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{Tuple{b, _}, rest}}}}}:
       in.con(Act.host{u}, g, d, v, d, u, Nil{}, hs, d2, w, hs, (({==}, ({==}, {==})), b), Unit{}, {==}, within(k, a2, la, g, vs, d, u, d2, w, hs, f, rest))
 
-def calm.of(+g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu, +c: S.Vars.cpu(ws, d1), +f: From(N.Prog.two(g), vs, d), +r: N.Turned(vs, v, ws, u), h: Gc.Alt(N.Inside(g, ws), {Me.Exp.eval(N.Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>})) -> Calm(Act.turn{}, g, d, v, d1):
+def calm.of(+g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu, +c: S.Vars.cpu(ws, d1), +f: From(N.Prog.two(g), vs, d), +r: N.Turned(N.Prog.two(g), vs, v, ws, u), h: Gc.Alt(N.Inside(g, ws), {Me.Exp.eval(N.Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>})) -> Calm(Act.turn{}, g, d, v, d1):
   match h:
     case Inl{Tuple{+e, Tuple{+x, o}}}:
       Inl{(%cpu.one(ws, e, d1, x, c) : {N.Enters(g, _) == False{} : Bool}; o)}

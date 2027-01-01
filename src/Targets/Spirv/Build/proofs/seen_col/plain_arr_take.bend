@@ -34,7 +34,7 @@ def take.start(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +m: Nat, +g: Nt.Wd
       +s0 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.array.take(), q, [Nt.Wd.adr{b}, Nt.Wd.num{m}], s0, fs, o, found, {==},
         (Nt.Wd.num{a}, (Ao.fetch(s0, g, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{a}, hf, {==}, in4, i4),
-          (Nt.Wd.num{v}, (Ao.With(s0, Me0.Left.f(g, v)), (ev, (Ao.store(s0, g, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{v}, hf, {==}, in4), h)))))))
+          (Nt.Wd.num{v}, (Ao.With(s0, Me0.Left.f(g, v)), (ev, (Ao.store(s0, g, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{v}, hf, {==}, in4), h)))))), {==})
 
 def tail.high(+own9: Gv9.Low, s4: Nt.State, +f4: Nt.Wd, +q: Nat, +b: Nat, +m: Nat, +a: Nat, +fs: List<&2, Nt.Fun>, +w: Nat, +hf: {Nt.State.flat(s4) == f4 : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f4)), +some: Sp.Le(1n, A.Flat.end(f4)), +hi: Sp.Le(Nat.add(m, b), A.Flat.end(f4)), +wb: Sp.Le(w, b), +i0: A.Is(Nt.Flat.ws(f4), 0n, Nt.Wd.num{w})) ->
   D0.Does(own9, Me0.Take.tail(), q, Me0.Take.ls(b, m, a), s4, fs, Nt.Res.ret{Nt.Wd.num{0n}, Me0.High.s(s4, f4, Nat.add(m, b))}):

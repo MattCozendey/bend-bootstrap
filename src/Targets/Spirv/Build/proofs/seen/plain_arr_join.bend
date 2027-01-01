@@ -342,7 +342,7 @@ def Join.run(+own9: Ow.Own, +k: Nat, +x: Nt.Wd, +y: Nt.Wd, +s: Nt.State, +fs: Li
   Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.array.join()}, [x, y], s, fs)
 
 def join.head(+own9: Ow.Own, +q: Nat, +x: Nt.Wd, +y: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.join()}) == Some{Rt.Fun.array.join()} : Maybe<&2, Nt.Fun>}, h: D0.Does(own9, Me0.Join.first(), q, [x, y], s, fs, r)) -> {Join.run(own9, 1n+q, x, y, s, fs) == r : Nt.Res}:
-  D0.fun.run(own9, Rt.Fun.array.join(), q, [x, y], s, fs, r, found, {==}, h)
+  D0.fun.run(own9, Rt.Fun.array.join(), q, [x, y], s, fs, r, found, {==}, h, {==})
 
 def Start(+own9: Ow.Own, +q: Nat, +k: Nat, +x: Nt.Wd, +y: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
   Sp.And(Sp.And(Arg.Room.found(fs), Sp.And(Af.All.found(fs), Ase.Seal.found(fs))), Sp.And(Sp.Le(max, U32.to_nat(Sp.Pages.most())), Sp.And({Sp.State.max(s) == max : Nat}, Sp.And(A.Flat.is(Nt.State.flat(s), ds, max),

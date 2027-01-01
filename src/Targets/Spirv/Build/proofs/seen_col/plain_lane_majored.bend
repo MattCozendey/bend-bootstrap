@@ -50,7 +50,7 @@ def Plain(+own9: Gv9.Low, +y: Rt.Layout, +q2: R.Places, +lq: Sp.Lim, +fl: Nt.Wd,
 def majored(+own9: Gv9.Low, +f: Bool, +y: Rt.Layout, +q2: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +k: Nat, +r: Nat, +n: Nat, +a: Nat, +m: Me0.Words(), +rg: Sp.Regs, +g: Hp.Eng, +us: Me0.Words(), +vs: Me0.Words(), +xs: Sp.Tree, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.major()}) == Some{M.Major.fun(y)} : Maybe<&2, Nt.Fun>},
   h: M0.Ends(own9, f, y, q2, lq, fl, dn, ks, was, g, xs, a, vs, M.Code.major(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}], Lm.St(m, rg, g, us), fs)) -> Majored(own9, f, y, q2, lq, fl, dn, ks, was, 1n+k, r, n, a, m, rg, g, us, vs, xs, fs):
   (+e, (run, got)) = h
-  (e, (D0.fun.run(own9, M.Major.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}], Lm.St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), vs), found, {==}, run), got))
+  (e, (D0.fun.run(own9, M.Major.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}], Lm.St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), vs), found, {==}, run, {==}), got))
 
 def None.ends(+own9: Gv9.Low, +m: Me0.Words(), +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +vs: Me0.Words(), +c: Nt.Ins, +k: Nat, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
   Hp.Ex(Rm.Got, e => Sp.And(D0.Does(own9, c, k, ls, s, fs, R.Res.wide(Rm.Got.res(e), vs)), Sp.And(Lm.Got.is(y, q, lq, fl, dn, ks, was, g, xs, a, e), Me0.Is.full(e, m))))
@@ -61,7 +61,7 @@ def Stuck(+own9: Gv9.Low, +y: Rt.Layout, +q2: R.Places, +lq: Sp.Lim, +fl: Nt.Wd,
 def stuck(+own9: Gv9.Low, +y: Rt.Layout, +q2: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +k: Nat, +r: Nat, +n: Nat, +a: Nat, +m: Me0.Words(), +rg: Sp.Regs, +g: Hp.Eng, +us: Me0.Words(), +xs: Sp.Tree, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.major()}) == Some{M.Major.fun(y)} : Maybe<&2, Nt.Fun>},
   h: None.ends(own9, m, y, q2, lq, fl, dn, ks, was, g, xs, a, us, M.Code.major(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}], Lm.St(m, rg, g, us), fs)) -> Stuck(own9, y, q2, lq, fl, dn, ks, was, 1n+k, r, n, a, m, rg, g, us, xs, fs):
   (+e, (run, got)) = h
-  (e, (D0.fun.run(own9, M.Major.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}], Lm.St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==}, run), got))
+  (e, (D0.fun.run(own9, M.Major.fun(y), k, [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}], Lm.St(m, rg, g, us), fs, R.Res.wide(Rm.Got.res(e), us), found, {==}, run, {==}), got))
 
 def stuck.of(+own9: Gv9.Low, +y: Rt.Layout, +q2: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +k: Nat, +r: Nat, +n: Nat, +a: Nat, +m: Me0.Words(), +rg: Sp.Regs, +g: Hp.Eng, +us: Me0.Words(), +xs: Sp.Tree, +fs: List<&2, Nt.Fun>, h: Stuck(own9, y, q2, lq, fl, dn, ks, was, k, r, n, a, m, rg, g, us, xs, fs)) -> Plain(own9, y, q2, lq, fl, dn, ks, was, k, r, n, a, m, rg, g, us, us, xs, fs):
   (+e, (run, (got, _))) = h

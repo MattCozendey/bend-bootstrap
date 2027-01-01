@@ -1,4 +1,7 @@
 # makes src/Compiler/Native/proofs/checked_pass.bend. Run it from the root of the repo: python3 handover/inside/checked_pass.py
+import sys
+sys.dont_write_bytecode=True
+from ck import called
 o=['''# A passage that keeps a rule is a plain one
 # ==========================================
 #
@@ -70,10 +73,21 @@ def then.same(r: Nt.Res, {FG}, h: P.In.then(r, f), {NX}) -> P.In.then(r, g):
     case Nt.Res.more{{}}:
       h
 
+def then.bad(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Data, e: {{Cs.Bad(r) == True{{}} : Bool}}, h: P.In.then(r, f)) -> Empty:
+  match r:
+    case Nt.Res.ret{{+w, +s}}:
+      K.ff(Empty, e)
+    case Nt.Res.trap{{}}:
+      h
+    case Nt.Res.wrong{{}}:
+      h
+    case Nt.Res.more{{}}:
+      h
+
 def then(+r: Nt.Res, -p: Nt.Res, u: Cs.Sub(r, p), {FG}, h: P.In.then(r, f), {NX}) -> P.In.then(p, g):
   match u:
     case Inl{{e}}:
-      Empty.absurd(P.In.then(p, g), (%e : P.In.then(_, f); h))
+      Empty.absurd(P.In.then(p, g), then.bad(r, f, e, h))
     case Inr{{e}}:
       %e : P.In.then(_, g)
       then.same(r, f, g, h, next)
@@ -81,7 +95,7 @@ def then(+r: Nt.Res, -p: Nt.Res, u: Cs.Sub(r, p), {FG}, h: P.In.then(r, f), {NX}
 def need(+r: Nt.Res, -p: Nt.Res, u: Cs.Sub(r, p), {FG}, h: P.In.need(r, f), {NX}) -> P.In.need(p, g):
   match u h:
     case Inl{{e}} Tuple{{+w, Tuple{{+s, Tuple{{+a, Tuple{{+b, i}}}}}}}}:
-      K.ff(P.In.need(p, g), Equal.cong(Nt.Res, Bool, z => is_ret(z), Nt.Res.wrong{{}}, Nt.Res.ret{{w, s}}, Equal.trans(Nt.Res, Nt.Res.wrong{{}}, r, Nt.Res.ret{{w, s}}, Equal.sym(Nt.Res, r, Nt.Res.wrong{{}}, e), a)))
+      K.ff(P.In.need(p, g), (%a : {{Cs.Bad(_) == True{{}} : Bool}}; e))
     case Inr{{e}} Tuple{{+w, Tuple{{+s, Tuple{{+a, Tuple{{+b, i}}}}}}}}:
       (w, (s, ((%e : {{_ == Nt.Res.ret{{w, s}} : Nt.Res}}; a), (b, next(w)(s)(i)))))
 
@@ -119,16 +133,25 @@ def fix(+x: Maybe<&2, Bool>, -y: Maybe<&2, Bool>, t: Cs.Un(Bool, x, y), +w: Mayb
       %e : P.In.fix(_, v, f2, g2)
       fix.same(x, w, v, u, f, g, f2, g2, h, yes, no)
 
-def enter(+p: Nat, +f: Nt.Fn, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, -A: Nt.Ins -> Data, -B: Nt.Ins -> Data, h: P.Enter(p, f, ws, s, fs, g, A), next: @+c: Nt.Ins -> A(c) -> B(c)) -> P.Enter(p, f, ws, s, fs, g, B):
+# a function that is found by a run that keeps a rule
+def code.up(+x: Maybe<&2, Nt.Ins>, -y: Maybe<&2, Nt.Ins>, u: Cs.Un(Nt.Ins, x, y), +c: Nt.Ins, h: {{x == Some{{c}} : Maybe<&2, Nt.Ins>}}) -> {{y == Some{{c}} : Maybe<&2, Nt.Ins>}}:
+  match u:
+    case Inl{{e}}:
+      K.none.some(Nt.Ins, {{y == Some{{c}} : Maybe<&2, Nt.Ins>}}, c, Equal.trans(Maybe<&2, Nt.Ins>, None{{}}, x, Some{{c}}, Equal.sym(Maybe<&2, Nt.Ins>, x, None{{}}, e), h))
+    case Inr{{e}}:
+      %e : {{_ == Some{{c}} : Maybe<&2, Nt.Ins>}}
+      h
+
+def enter(+q: Ck.Rule, +p: Nat, +f: Nt.Fn, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, -A: Nt.Ins -> Data, -B: Nt.Ins -> Data, h: Pc.Enter(q, p, f, ws, s, fs, g, A), next: @+c: Nt.Ins -> A(c) -> B(c)) -> P.Enter(p, f, ws, s, fs, g, B):
   match h:
     case Tuple{{+c, Tuple{{e, Tuple{{True{{}}, i}}}}}}:
-      (c, (e, (True{{}}, i)))
+      (c, (code.up(Nt.Fun.code(Ck.Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), Cs.s.code(fs, f, List.length(&2, Nt.Wd, ws)), c, e), (True{{}}, i)))
     case Tuple{{+c, Tuple{{e, Tuple{{False{{}}, i}}}}}}:
-      (c, (e, (False{{}}, next(c)(i))))
+      (c, (code.up(Nt.Fun.code(Ck.Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), Cs.s.code(fs, f, List.length(&2, Nt.Wd, ws)), c, e), (False{{}}, next(c)(i))))
 
-def named(x: Maybe<&2, Nt.Fn>, +p: Nat, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, -A: Nt.Ins -> Data, -B: Nt.Ins -> Data, h: Sigma<&2, &2, Nt.Fn, f => P.And({{x == Some{{f}} : Maybe<&2, Nt.Fn>}}, P.Enter(p, f, ws, s, fs, g, A))>, next: @+c: Nt.Ins -> A(c) -> B(c)) -> Sigma<&2, &2, Nt.Fn, f => P.And({{x == Some{{f}} : Maybe<&2, Nt.Fn>}}, P.Enter(p, f, ws, s, fs, g, B))>:
+def named(+q: Ck.Rule, x: Maybe<&2, Nt.Fn>, +p: Nat, +ws: P.Wds(), +s: Nt.State, +fs: P.Fs(), +g: P.Stop, -A: Nt.Ins -> Data, -B: Nt.Ins -> Data, h: Sigma<&2, &2, Nt.Fn, f => P.And({{x == Some{{f}} : Maybe<&2, Nt.Fn>}}, Pc.Enter(q, p, f, ws, s, fs, g, A))>, next: @+c: Nt.Ins -> A(c) -> B(c)) -> Sigma<&2, &2, Nt.Fn, f => P.And({{x == Some{{f}} : Maybe<&2, Nt.Fn>}}, P.Enter(p, f, ws, s, fs, g, B))>:
   (+f, (e, i)) = h
-  (f, (e, enter(p, f, ws, s, fs, g, A, B, i, next)))
+  (f, (e, enter(q, p, f, ws, s, fs, g, A, B, i, next)))
 ''')
 SE=lambda e:f'Ck.State.exp(q, s, {e}, ls), Nt.State.exp(s, {e}, ls), Cs.s.exp(q, s, {e}, ls)'
 SS='Ck.State.exps(q, s, es, ls), Nt.State.exps(s, es, ls), Cs.s.exps(q, s, es, ls)'
@@ -168,12 +191,13 @@ def arms(n,p):
         for c in('call{+f, +es, +d}','jump{+f, +es}','goto{+i, +es}','ret{+e}','trap{}'): L.append((c,'h'))
         L.append(('fix{+t, +x, +y, +a, +f, +es, +d}',FIX(('Empty','Empty','h'))))
     else:
-        run=lambda k:mk(k,'Ck.Ins.run(q, p, b, ws, s, fs)','Nt.Ins.run(p, b, ws, s, fs)','Cs.ins(q, p, b, ws, s, fs)','w s2',r(N,'s2'))
+        cl=called('q'); run=lambda k:mk(k,cl,'Nt.Ins.run(p, b, ws, s, fs)','Cs.call('+cl[len('Ck.Call.run('):-1]+', Cs.ins(q, p, b, ws, s, fs))','w s2',r(N,'s2')) if k=='then' else mk(k,'Ck.Ins.run(q, p, b, ws, s, fs)','Nt.Ins.run(p, b, ws, s, fs)','Cs.ins(q, p, b, ws, s, fs)','w s2',r(N,'s2'))
+        XC=(code.replace('Nt.Fun.find','Ck.Plain.find'),code,'Cs.s.code(fs, Nt.Fn.rt{f}, List.length(&2, Nt.Wd, ws))')
         L.append(('call{+f, +es, +d}',mk('words',*XS,'ws',same('code',code,'b',run('then')))[2]))
-        L.append(('fix{+t, +x, +y, +a, +f, +es, +d}',FIX(mk('words',*XS,'ws',same('code',code,'b',run('need'))))))
-        en=lambda f:(f'P.Enter(p, {f}, ws, s, fs, g, b => Pc.Passes(q, p, b, ws, s, fs, g))',f'P.Enter(p, {f}, ws, s, fs, g, b => P.Passes(p, b, ws, s, fs, g))',f'enter(p, {f}, ws, s, fs, g, b => Pc.Passes(q, p, b, ws, s, fs, g), b => P.Passes(p, b, ws, s, fs, g), h, +b => h => plain(q, p, b, ws, s, fs, g, h))')
+        L.append(('fix{+t, +x, +y, +a, +f, +es, +d}',FIX(mk('words',*XS,'ws',mk('code',*XC,'b',run('need'))))))
+        en=lambda f:(f'Pc.Enter(q, p, {f}, ws, s, fs, g, b => Pc.Passes(q, p, b, ws, s, fs, g))',f'P.Enter(p, {f}, ws, s, fs, g, b => P.Passes(p, b, ws, s, fs, g))',f'enter(q, p, {f}, ws, s, fs, g, b => Pc.Passes(q, p, b, ws, s, fs, g), b => P.Passes(p, b, ws, s, fs, g), h, +b => h => plain(q, p, b, ws, s, fs, g, h))')
         L.append(('jump{+f, +es}',mk('words',*XS,'ws',en('f'))[2]))
-        nmd=tuple(f'Sigma<&2, &2, Nt.Fn, f => P.And({{Nt.Wd.fn(x) == Some{{f}} : Maybe<&2, Nt.Fn>}}, {en("f")[j]})>' for j in(0,1))+('named(Nt.Wd.fn(x), p, ws, s, fs, g, b => Pc.Passes(q, p, b, ws, s, fs, g), b => P.Passes(p, b, ws, s, fs, g), h, +b => h => plain(q, p, b, ws, s, fs, g, h))',)
+        nmd=tuple(f'Sigma<&2, &2, Nt.Fn, f => P.And({{Nt.Wd.fn(x) == Some{{f}} : Maybe<&2, Nt.Fn>}}, {en("f")[j]})>' for j in(0,1))+('named(q, Nt.Wd.fn(x), p, ws, s, fs, g, b => Pc.Passes(q, p, b, ws, s, fs, g), b => P.Passes(p, b, ws, s, fs, g), h, +b => h => plain(q, p, b, ws, s, fs, g, h))',)
         L.append(('goto{+i, +es}',mk('words',*XS,'ws',mk('word',*E('i'),'x',nmd))[2]))
         L+= [('ret{+e}','h'),('trap{}','h')]
     return ''.join(f'    case {"1n+(+p)" if p else "0n"} Nt.Ins.{c}:\n      {t}\n' for c,t in L)

@@ -1,6 +1,85 @@
 # makes src/Compiler/Native/proofs/checked_more.bend from checked_same.bend. Run it from the root of the repo: python3 handover/inside/checked_more.py
-import re
+import re,sys
+sys.dont_write_bytecode=True
+from ck import called
 s=open('src/Compiler/Native/proofs/checked_same.bend').read()
+# a call may come to a mark in both runs, and the run of the whole code is the plain one in both; the other ways to a function are the same
+fa=s.index('def none.or('); fb=s.index('# leg.bend, run'); FUNS="""def s.code(+fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n: Nat) -> Un(Nt.Ins, Nt.Fun.code(Ck.Plain.find(fs, f), n), Nt.Fun.code(Ck.Plain.find(fs, f), n)):
+  Inr{{==}}
+
+def s.named(+fs: List<&2, Nt.Fun>, m: Maybe<&2, Nt.Fn>) -> Un(Nt.Fun, Ck.Plain.named(fs, m), Ck.Plain.named(fs, m)):
+  Inr{{==}}
+
+def spots(+o: Ck.Rule, +o2: Ck.Rule, ps: List<&2, Sp.Spot>, +mo: More(o, o2), +h: {Ck.Spots.ok(o, ps) == True{} : Bool}) -> {Ck.Spots.ok(o2, ps) == True{} : Bool}:
+  match ps:
+    case Nil{}:
+      {==}
+    case Con{Sp.Spot{+a, +n}, +r}:
+      K.and.i(Ck.Puts.ok(o2, a, n), Ck.Spots.ok(o2, r), puts(o, o2, a, n, mo, K.and.l(Ck.Puts.ok(o, a, n), Ck.Spots.ok(o, r), h)), spots(o, o2, r, mo, K.and.r(Ck.Puts.ok(o, a, n), Ck.Spots.ok(o, r), h)))
+
+def m.bad.at(b: Bool, +r: Nt.Res, e: {Bad(r) == True{} : Bool}) -> {Bad(Bool.pick(Nt.Res, b, r, Nt.Res.wrong{})) == True{} : Bool}:
+  match b:
+    case True{}:
+      e
+    case False{}:
+      {==}
+
+def m.bad(b: Bool, d: Bool, +t: Bool, +r: Nt.Res, e: {Bad(r) == True{} : Bool}) -> {Bad(Bool.pick(Nt.Res, b, Bool.pick(Nt.Res, d, Nt.Res.more{}, Bool.pick(Nt.Res, t, r, Nt.Res.wrong{})), Nt.Res.wrong{})) == True{} : Bool}:
+  match b d:
+    case True{} True{}:
+      {==}
+    case True{} False{}:
+      m.bad.at(t, r, e)
+    case False{} _:
+      {==}
+
+def m.ok(b: Bool, c: Bool, +r: Nt.Res, e: {b == True{} : Bool} -> {c == True{} : Bool}) -> Sub(Bool.pick(Nt.Res, b, r, Nt.Res.wrong{}), Bool.pick(Nt.Res, c, r, Nt.Res.wrong{})):
+  match b c e:
+    case False{} _ _:
+      Inl{{==}}
+    case True{} True{} _:
+      Inr{{==}}
+    case True{} False{} g:
+      K.ff(Sub(r, Nt.Res.wrong{}), g({==}))
+
+# all is the run of the whole code from ws and s
+def m.sub(+b: Bool, +c: Bool, +all: Nt.Res, +r: Nt.Res, +r2: Nt.Res, h: Sub(r, r2), e: {b == True{} : Bool} -> {c == True{} : Bool}) -> Sub(Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{}), Bool.pick(Nt.Res, c, Ck.Meet(all, r2), Nt.Res.wrong{})):
+  match h:
+    case Inl{g}:
+      Inl{m.bad(b, Ck.Is.more(all) || Ck.Is.more(r), Sm.Same(all, r), r, g)}
+    case Inr{g}:
+      %g : Sub(Bool.pick(Nt.Res, b, Ck.Meet(all, r), Nt.Res.wrong{}), Bool.pick(Nt.Res, c, Ck.Meet(all, _), Nt.Res.wrong{}))
+      m.ok(b, c, Ck.Meet(all, r), e)
+
+def m.run(e: Maybe<&2, Bm.Entry>, +b: Bool, +c: Bool, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Sub(go(ws)(s), go2(ws)(s)), k: {b == True{} : Bool} -> {c == True{} : Bool}) -> Sub(Ck.Mark.run(e, b, all, go), Ck.Mark.run(e, c, all, go2)):
+  match e:
+    case Some{Bm.Entry{+ws, +s}}:
+      m.sub(b, c, all, go(ws)(s), go2(ws)(s), h(ws)(s), k)
+    case None{}:
+      Inl{{==}}
+
+def call.if(b: Bool, +o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Sub(go(ws)(s), go2(ws)(s))) -> Sub(Ck.Call.if(b, o, f, ws, s, all, go), Ck.Call.if(b, o2, f, ws, s, all, go2)):
+  match b:
+    case True{}:
+      m.run(Bm.Fn.entry(f, ws, s), Ck.Spots.ok(o, Bm.Fn.writes(f, ws, s)), Ck.Spots.ok(o2, Bm.Fn.writes(f, ws, s)), all, go, go2, h, e => spots(o, o2, Bm.Fn.writes(f, ws, s), mo, e))
+    case False{}:
+      h(ws)(s)
+
+def call(+o: Ck.Rule, +o2: Ck.Rule, +mo: More(o, o2), +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, go2: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Sub(go(ws)(s), go2(ws)(s))) -> Sub(Ck.Call.run(o, f, ws, s, all, go), Ck.Call.run(o2, f, ws, s, all, go2)):
+  call.if(Ck.Is.bulk(f), o, o2, mo, f, ws, s, all, go, go2, h)
+
+"""
+s=s[:fa]+'@FUNS\n\n'+s[fb:]
+s=s.replace('Nt.Fun.named(fs, ','Ck.Plain.named(fs, ')
+def arm(a):
+    if not a.startswith('    case 1n+(+p) Nt.Ins.call{'): return a.replace('Nt.Fun.find(fs, ','Ck.Plain.find(fs, ')
+    X=called('o'); go=lambda o:X[X.index('+ws2'):-1].replace('Ck.Ins.run(o,',f'Ck.Ins.run({o},'); PL='Nt.Ins.run(p, b, ws, s, fs)'
+    k=f'call({X[len("Ck.Call.run("):-1]}, ins(o, p, b, ws, s, fs))'
+    if k not in a: return a
+    a=a.replace(k,'@CALL').replace(X,'@X').replace(PL,'@Y')
+    a=a.replace('@CALL',f'call(o, o2, mo, Nt.Fn.rt{{f}}, ws, s, @PL, {go("o")}, {go("o2")}, +ws2 => +s0 => ins(o, p, b, ws2, s0, fs))')
+    return a.replace('@X',X.replace(PL,'@PL')).replace('@Y',X.replace(PL,'@PL').replace('Call.run(o,','Call.run(o2,').replace('Ins.run(o,','Ins.run(o2,'))
+s=''.join(arm(a) for a in re.split(r'(?m)^(?=    case )',s))
 names=[m[1] for m in re.finditer(r'(?m)^def ([\w.]+)\(\+(?:o|own9): Ck\.Rule',s)]
 s=s.replace('+own9: Ck.Rule','@@')
 i=s.index('def Either2'); j=s.index('# Expressions'); head,mid,t=s[:i],s[i:j],s[j:]
@@ -254,4 +333,5 @@ BELOW='''def below(+lo: Nat, +lo2: Nat, +off: Ck.Spans(), +off2: Ck.Spans(), +x:
 RULE=RULE.replace('def ok(',BELOW+'def ok(',1)
 head=head.replace('A checked run that has a result is the run\n# ==========================================','A run that keeps a rule keeps each rule that allows more\n# ========================================================').replace('# For each rule o of ./checked.bend: a run of it is wrong, or it is the run of ../impl.bend (FACT ins). The same for the run up to its first jump, of ./leg.bend (Run, FACT leg). Made by handover/inside/checked_same.py','# For two rules of ./checked.bend, where o2 allows what o does (More): a run of o is wrong, or it is the run of o2 (FACT ins). The same for the run up to its first jump (Run, FACT leg). Made by handover/inside/checked_more.py from checked_same.bend')
 head=head.replace('import ./checked.bend as Ck\n','import ./checked.bend as Ck\nimport ./checked_same.bend as Cs\n')
-open('src/Compiler/Native/proofs/checked_more.bend','w').write(head+mid+RULE+t)
+head=head.replace('import ./same_res.bend as Sm\n','import ./same_res.bend as Sm\nimport ../../Runtime/proofs/gc_spec.bend as Sp\n')
+open('src/Compiler/Native/proofs/checked_more.bend','w').write((head+mid+RULE+t).replace('@FUNS\n',FUNS).replace('@PL','Nt.Ins.run(p, b, ws, s, fs)'))
